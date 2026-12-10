@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 177ec5e3cd1951ba158e9a6f7feef606
++ # `↯/s.151.1` — Il corpo di un ciclo non può essere compilato in un ciclo su corsie
+
+@ 0 2 0 08b0a3737b0cce8c0b0825e70b10b594
++ Sollevato in fase di compilazione dalla macro `simd` di Phalanx quando il corpo di un ciclo
++ contiene qualcosa che non fa parte del vocabolario delle corsie.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Causa
+
+@ 0 5 0 05c90c46d4602c77044627a5299cd74d
++ La lambda di un ciclo non viene mai eseguita: viene letta e compilata in istruzioni vettoriali.
++ Può quindi contenere solo ciò che ha un'istruzione: gli operatori di una corsia e di una
++ condizione, un `if` che sceglie tra due corsie o protegge una scrittura, un `val` che dà un nome
++ a una corsia intermedia, una scrittura e le riduzioni. Una chiamata a qualsiasi altro metodo su
++ una corsia, un'istruzione che non è una scrittura o una definizione che non è un `val` non si possono leggere.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Messaggio di esempio
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0147683ef1eb814c19fffaab6e5755d6
+
+% 1 1 0 00eac086f931f10005ed6c5b776a04e7
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Soluzione
+
+@ 0 2 0 0bad118b01f9770315789b245d3df1d4
++ Scrivi il corpo usando soltanto le operazioni di `Lane` e `Mask`. Un valore che non dipende
++ da una corsia può essere un'espressione qualsiasi, e viene valutato una volta, prima del ciclo.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Vedi anche
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Sorgente: `lib/phalanx/src/core/phalanx.protointernal.scala`

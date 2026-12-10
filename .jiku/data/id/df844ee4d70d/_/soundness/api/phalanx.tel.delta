@@ -1,0 +1,804 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 05e889b51e25976409796c10af1bd431
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 18966f7cd82ba4c01a73a7cc29c61e05
++ info   loop SIMD atas koleksi, ditulis sebagai lambda dan dikompilasi menjadi instruksi vektor
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 01e41d3e9ea8cda20da6849415e3d2b0
++     _Phalanx_ mengompilasi loop atas satu atau beberapa koleksi menjadi instruksi SIMD. Loop itu
++     ditulis sebagai lambda atas satu elemen setiap koleksi, sebuah `Lane`, dan lambda itu dibaca
++     oleh makro: lambda itu tidak pernah dijalankan. Setiap operasi pada lane menjadi satu instruksi
++     Vector API milik JVM, `jdk.incubator.vector`, yang diterapkan pada satu register penuh berisi elemen di setiap
++     langkah.
+
+% 2 1 0 0e41d657cc91d9911d6f309fd4a96be3
+
+% 3 1 0 1b9551eccd44979d17dbbc989603f5e5
+
+% 4 1 0 1a1fb8cd0ee0f41e09ea6400820bba83
+
+% 5 1 0 0e2781cbab2ce10d17ae2b6d205ac2e1
+
+% 0 1 0 1379f4dbe3e7bbaf16da8223808ce162
+
+% 0 1 0 116240d1f228aa3313cecaf5c63a0bdd
+
+% 0 1 0 1926208f74cac9b70dd98d2912e200a1
+
+% 1 1 0 1de1b1cd406a733304d66d0d52457777
+
+@ 0 3 0 0be6299c074c51280fa5c66150518df2
++     `simd` di dalam lambda `simd` lain menambahkan koleksinya ke loop yang sama, dan `x() = value`
++     menyimpan ke dalam koleksi sebuah lane. Koleksi mana yang ditulis sebuah loop dibaca dari badannya,
++     dan hanya koleksi itulah yang harus eksklusif:
+
+% 2 1 0 0d7a9add9dca49d1198cb3190b3c4d93
+
+% 3 1 0 09255f65135dca7c1a2d48699c26ffc3
+
+% 1 1 0 0ebb36858022482d0ca3365d6f71e091
+
+% 0 1 0 07b4e91d250760f019be46acf058c300
+
+% 0 1 0 06fb717305947ac20c09f884990d7d24
+
+% 0 1 0 141dab621b70139d14bffe0cc33be467
+
+% 0 1 0 1a7b5131c48ff1e91a768f20d8aacb1b
+
+% 0 1 0 18aa9ceb9cb81d611c5a72ec2a003db5
+
+% 0 1 0 146e468b21c59bdb0d6d85d8021f644f
+
+% 0 1 0 09fbc92d278f356b0fceb8ec9bb7c278
+
+% 1 1 0 196462ddaa7bac9a02934e9b8a297813
+
+@ 0 3 0 0f3ff11732e1902208d7de8ffe388a2f
++     Kursor atau stream juga dapat menjadi sumber sebuah loop: loop itu berjalan melintasi pengisian ulangnya,
++     dan loop yang hanya mencari meninggalkan sumbernya pada elemen yang ditemukannya. `Duct.simd` membuat
++     satu tahap stream dari sebuah lambda.
+
+% 2 1 0 182d6c814cb499031ee56eb3103b1a1c
+
+% 3 1 0 0eca16fc03a2b6af005a55cd59cb0717
+
+% 4 1 0 10308f6c70d5a92c16d1fc3cbd8c3ba0
+
+% 5 1 0 06f0c705effae9d60df2783227991262
+
+% 0 1 0 08bac152d6e7ec3202170ba456f2c035
+
+% 0 1 0 01e30adc2dd902520b43409ea553cb66
+
+% 0 1 0 0fc547df38301db814724c9ce0010315
+
+% 0 1 0 1567c03f776ffd99129e651e606cdf53
+
+% 1 1 0 1945af19331566410aa565a2bf2d8faf
+
+@ 0 5 0 013b500c57be3a181a489b5b410ebda5
++     Lambda yang sama juga dikompilasi menjadi loop sekuensial, yang berjalan di JVM yang dijalankan
++     tanpa `--add-modules jdk.incubator.vector`, serta di Scala.js dan Scala Native. Keduanya
++     memberikan hasil yang sama, dan di dalam loop sekuensial pencarian dilakukan delapan byte sekaligus
++     di mana pun kondisinya memungkinkan. Penyimpanan hanya dijangkau melalui `Region` dan
++     `Slate` milik zephyrine, sehingga tidak ada loop yang memerlukan `Unsafe`.
+
+@ 0 5 0 10ea3ab6b0bb51b5198f93baebe28396
++     Mana dari keduanya yang menjadi sebuah loop ditentukan oleh pilihan `SimdBackend`, yang diimpor dari
++     `simdBackends` di tempat loop ditulis: `adaptiveSimd` menghasilkan keduanya, dan setiap loop
++     menjalankan instruksi vektornya di tempat Vector API ditemukan; `jdkIncubatorVector`
++     hanya menghasilkan instruksi vektor; dan `soundnessSimd` hanya loop sekuensial.
++     Tidak ada bawaan, sehingga loop tidak dapat dikompilasi sampai salah satunya ada dalam cakupan.
+
+@ 0 4 0 1f3c40c8548749d206121b74e5e3743a
++     Lane berisi byte, short, int, long, float, atau double: koleksinya adalah array berisi
++     tipe-tipe itu, beku atau eksklusif, dan sumbernya adalah kursor dan stream byte. Total
++     float atau double memerlukan `simdPermits.permitReassociation`, karena loop vektor menjumlahkannya
++     dalam urutan lain.
+
+@ 0 5 0 051a104d0e0c9ab1117e064c24e7a6c4
++     Pustaka ini memiliki satu komponen, `phalanx.core`, yang kernel vektornya berada dalam source
++     set khusus JVM. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
++     `SimdBackend`, dan `Reassociation` diekspor ke payung `soundness`, bersama
++     paket pilihan `simdBackends` dan `simdPermits`, dan di JVM juga `Offheap`. `Lane` tidak diekspor, karena parasite mengekspor `Lane`
++     miliknya sendiri, dan loop jarang perlu menyebut tipe itu.
+
+% 0 1 0 0d83dc0e77a0a71815fb2b2a10cfc182
+
+% 0 1 0 00af8c01220d18e70cb58a71710acfa3
+
+% 0 1 0 01151169ee9673670781c08282c04a7f
+
+% 0 1 0 09281f654306f55b1bec0eaf9e20a4d3
+
+% 0 1 0 1efc22511bc4696b1676bba09c456fc1
+
+@ 0 1 0 07c46b74e01c7edc0283e63586bf179a
++ entry .simd   membawa sebuah koleksi ke dalam loop SIMD, dengan menamai salah satu elemennya sebagai `Lane`
+
+% 1 1 0 114b21da59906fc00c29b8eb3b1ebb8c
+
+@ 0 4 0 0bf8415301558dd30dc6f5a63accd3ba
++       `collection.simd(lane => body)` adalah loop atas koleksi itu. Badannya adalah ekspresi
++       atas lane, dan apa yang diberikan loop adalah apa yang diberikan badannya: nihil, jika badannya hanya
++       menyimpan; reduksi seperti `lane.total` atau `(lane == 0).first`; tuple reduksi,
++       yang dihitung dalam satu lintasan; atau array hasil `sweep`.
+
+@ 0 2 0 074df04eb763bd1b07d86aef18afffbf
++       Loop dikompilasi untuk `SimdBackend` yang ada dalam cakupan, dan tidak dapat dikompilasi
++       di tempat yang tidak memilikinya.
+
+@ 0 2 0 04405cfc042f1fcb1fe92b6e21dc13ff
++       `simd` di dalam badan menambahkan koleksi lain ke loop yang sama. Loop berjalan atas
++       elemen sebanyak yang dimuat koleksi terpendeknya.
+
+% 2 1 0 169d6d50ef1fcae908a05a63cc5077cf
+
+% 3 1 0 00ee5f4dec6dfd7612e950b276b70a38
+
+% 4 1 0 0b4810728da7f63d113dbd6cb0aaf49f
+
+% 5 1 0 176408ecb7d7063a0749c68a98c6dfec
+
+% 0 1 0 06886f8adca32d0f04a0012473fca8c2
+
+% 0 1 0 0f2c592911fb2a5906cf5644078c396d
+
+% 0 1 0 1fc8b60820dc56f31ab1081af9c978cb
+
+% 1 1 0 013458cc7cea331a0a5bc41bc6a36e66
+
+@ 0 5 0 09993a56995792691b1b198b9f94a752
++       Jendela byte dibawa ke dalam loop bersama intervalnya, sebagai `region.simd(range)` untuk
++       `Region` yang dipinjamkan untuk dibaca, dan `slate.simd(space)` untuk `Slate` yang
++       dipinjamkan untuk ditulis. Zephyrine meminjamkan jendela sebagai dua nilai, yaitu jendela itu dan
++       interval bermerek di dalamnya yang boleh dipakai; keduanya memberikan nilai-nilai itu kepada loop bersama-sama. Loop dapat membaca
++       `Region` tetapi tidak dapat menyimpan ke dalamnya; dengan `Slate`, loop dapat melakukan keduanya.
+
+% 2 1 0 15d0c793b915d5791b1d07a07a7b6ebc
+
+% 3 1 0 14b56d2e7b4e4aef13baaa66190203b0
+
+% 4 1 0 1682527380677090095ff0de1ea48fc6
+
+% 5 1 0 1d5933077cffcb2301f3fb4ce3815370
+
+% 0 1 0 0410ac9da8fe24de09c6359616afb979
+
+% 0 1 0 00b03dc55700cfde1cbfdec3bf7cbb1d
+
+% 0 1 0 0afbb85d4616770b1bf5189d2f22dd6a
+
+% 1 1 0 1ae6ddaeff03f6a205d616955c832461
+
+@ 0 2 0 093f6329a56f9e0b11e9e45e4a41a3d0
++       Pada `Duct`, `Duct.simd[Byte](lambda)` adalah sebuah duct, yang setiap elemen keluarannya adalah apa yang
++       dibuat lambda dari elemen pada tempat yang sama di masukannya.
+
+@ 0 3 0 0260534e105d5275020522cf6e83e7c7
++       Badan yang tidak dapat dikompilasi menjadi instruksi vektor adalah galat kompilasi, pada
++       ekspresi yang tidak dapat dikompilasi itu. Koleksi yang lane-nya menjadi tujuan penyimpanan harus `Updatable`
++       dan eksklusif; koleksi lainnya cukup `Vectorizable`, dan hanya dibaca.
+
+% 1 1 0 00f0bcf55eea26df03f4fd164967680b
+
+% 1 1 0 04f4ab43dcd9a79f0b671227aadefc15
+
+% 0 1 0 0337830178adaef80f41a2fd5e04eeb9
+
+@ 0 1 0 1eeacc6ea38be62104c8ab4b3cb90ea1
++ entry .Lane   satu elemen sebuah koleksi, di setiap posisi register SIMD sekaligus
+
+% 1 1 0 00323b9d06f8e76c19fa443fa2137903
+
+@ 0 4 0 1b1d1467ad7c3a510f39eda09328da46
++       `Lane[element]` adalah parameter lambda `simd`. Ia tidak pernah dikonstruksi, dan
++       metode-metodenya tidak pernah dipanggil: metode itu adalah kosakata badan loop, yang dikompilasi
++       makro. Aritmetika berputar pada lebar elemen, seperti instruksinya, sehingga
++       `x*2` pada lane byte adalah lane byte.
+
+@ 0 3 0 0846227ecd97c5dc09f977694c376f59
++       Operan kanan sebuah operator adalah lane lain, atau nilai dari luar loop,
++       yang dievaluasi sekali dan sama untuk setiap elemen. Setiap operator memiliki dua
++       bentuk: satu untuk lane atau bilangan, dan satu untuk nilai bertipe elemen itu sendiri.
+
+@ 0 1 0 00fbce09aad1374b02c69ace87131d0a
++       Elemennya adalah bilangan primitif, atau tipe yang `Broadcastable` sebagai salah satunya.
+
+% 1 1 0 01207cd70adca1e90c23b7a1670261ab
+
+@ 0 28 0 08b5f7106cd2a7ec07bde9ffd0417381
++   entry .Operand   apa yang boleh berada di sebelah kanan operator: lane, atau bilangan yang sama untuk setiap elemen
++   entry #+   jumlah dua lane, elemen demi elemen, berputar pada lebar elemen
++   entry #-   selisih dua lane, elemen demi elemen, berputar pada lebar elemen
++   entry #*   hasil kali dua lane, elemen demi elemen, berputar pada lebar elemen
++   entry #/   hasil bagi dua lane float atau double, elemen demi elemen
++   entry #&   konjungsi bitwise dua lane bilangan bulat
++   entry #|   disjungsi bitwise dua lane bilangan bulat
++   entry #^   disjungsi eksklusif bitwise dua lane bilangan bulat
++   entry #<<   setiap elemen dengan bit-bitnya digeser ke atas sejumlah posisi
++       Jumlah posisinya ditulis di dalam loop, dan lebih kecil daripada lebar elemen.
++       Lane float dan double tidak memiliki pergeseran.
++   entry #>>   setiap elemen dengan bit-bitnya digeser ke bawah sejumlah posisi, dengan mempertahankan tandanya
++   entry #>>>   setiap elemen dengan bit-bitnya digeser ke bawah sejumlah posisi, dengan mengisi nol
++   entry #unary_-   negasi setiap elemen
++   entry #unary_~   komplemen bitwise setiap elemen
++   entry #==   kondisi bahwa sebuah elemen sama dengan elemen lain
++   entry #!=   kondisi bahwa sebuah elemen berbeda dari elemen lain
++   entry #<   kondisi bahwa sebuah elemen lebih kecil daripada elemen lain
++   entry #<=   kondisi bahwa sebuah elemen tidak lebih besar daripada elemen lain
++   entry #>   kondisi bahwa sebuah elemen lebih besar daripada elemen lain
++   entry #>=   kondisi bahwa sebuah elemen tidak lebih kecil daripada elemen lain
++   entry #byte   lane berisi byte yang merupakan setiap elemen sebagai byte
++       Sebuah loop bekerja dalam satu tipe, dan konversi adalah cara koleksi bertipe lain ikut serta
++       di dalamnya. Elemen, tetangga, atau indeks dikonversi saat dimuat, dan apa yang disimpan loop
++       dikonversi saat disimpan ke dalam koleksi bertipe lain; ekspresi
++       di tengah loop tidak dikonversi. Konversinya adalah konversi milik primitif itu sendiri: bilangan bulat
++       yang terlalu besar untuk tipenya kehilangan bit-bit atasnya, dan pecahan dipotong. Elemen
++       bertipe tak bertanda dikonversi sebagai bilangan yang diwakilinya.
+
+% 2 1 0 0692f6cfd6d007c0089a2e3e2be52bad
+
+% 3 1 0 00ecafa03917bbd20b7609b89a3a4a0a
+
+% 4 1 0 1a1912ad37a430a6034c6067676ef587
+
+% 5 1 0 1e222b22bf2973041a236eb7ecab972a
+
+% 2 1 0 0af47b672f693ac119b38bc8cbedf348
+
+% 0 1 0 14998b767e078bc00a24434541556eb0
+
+% 1 1 0 0149689d6cfac76a08f93c0bea13157d
+
+@ 0 9 0 021fddacd683a65a1fbd69bc01791953
++   entry #short   lane berisi short yang merupakan setiap elemen sebagai short
++   entry #int   lane berisi int yang merupakan setiap elemen sebagai int
++   entry #long   lane berisi long yang merupakan setiap elemen sebagai long
++   entry #float   lane berisi float yang merupakan setiap elemen sebagai float
++   entry #double   lane berisi double yang merupakan setiap elemen sebagai double
++   entry #index   posisi setiap elemen, dihitung dari tempat loop dimulai, sebagai lane bertipe sama
++       Ia adalah operan seperti lane lainnya. Posisi dijadikan bilangan bertipe lane itu
++       seperti bilangan lainnya, sehingga dalam lane byte posisi berputar setelah 256 elemen. Atas kursor atau
++       stream, posisi dihitung melintasi bagian-bagiannya; lambda sebuah duct tidak dapat memakainya.
+
+% 2 1 0 10e47bf0d0da69b712c5ab345a156b8c
+
+% 3 1 0 1ef654e4033b2af71abbd2563e4d81ff
+
+% 4 1 0 147d1b485f3365df1a91a6f25f2a5af5
+
+% 0 1 0 1ae31808ba159f240d7a883dfa9cea4f
+
+% 0 1 0 1a6b9f678fda98490c1dfe1d77164011
+
+% 1 1 0 0eb231f79fa6c26a10c3f2f656eac842
+
+@ 0 6 0 12e788f420c55c32195d6c909545018d
++   entry #earlier   tetangga setiap elemen yang berada pada jarak tertentu sebelumnya di dalam koleksinya
++       Jika posisi itu berada sebelum elemen pertama loop, tetangganya bernilai nol.
++       Jaraknya dievaluasi sekali, dan sama untuk setiap elemen. Hanya elemen
++       sebuah koleksi yang memiliki tetangga, bukan nilai yang dibuat darinya; koleksi yang tetangganya
++       dibaca tidak dapat menjadi tujuan penyimpanan loop yang sama; dan kursor, stream, serta lambda
++       sebuah duct tidak memiliki tetangga untuk dibaca.
+
+% 2 1 0 0879af823172cb6410dad3b80e3f0e6b
+
+% 3 1 0 12727f67d3f8596a00b84b97ba77dce3
+
+% 4 1 0 199010d4d0712e9c067a98f86148111d
+
+% 6 1 0 086a8e9aa7f3576e1f824035da911537
+
+% 0 1 0 018dafc93344e08c18b7696eed0e1429
+
+% 0 1 0 13a76b4879dc026d01cebc32f95e92f2
+
+% 0 1 0 15a92692c631bd8e11e9b27602f52076
+
+% 0 1 0 022cdd408c6954601648ef016d0e3358
+
+% 1 1 0 1c9ce1fd758645f30bbc00467d1246ab
+
+@ 0 10 0 1084f4b1d53eb26506d45d041d326900
++   entry #later   tetangga setiap elemen yang berada pada jarak tertentu sesudahnya di dalam koleksinya
++       Jika posisi itu berada sesudah elemen terakhir loop, tetangganya bernilai nol.
++   entry #every   satu dari setiap kelompok elemen koleksi: lane berisi setiap elemen ke-`count`
++       `x.every(2)` adalah elemen pertama dari setiap pasangan elemen, dan `x.every(2, 1)` elemen kedua.
++       Loop yang mengambil koleksi dengan cara itu memiliki satu posisi untuk setiap kelompok utuh, dan sebanyak itu
++       elemennya di setiap posisi, sehingga memberikan lebih sedikit elemen daripada yang dibacanya; penyimpanan ke dalam satu dari
++       setiap kelompok, `x.every(2)() = y`, memberikan lebih banyak. Ukuran kelompok, dari dua sampai delapan, dan
++       tempat di dalamnya ditulis di dalam loop. Sebuah koleksi diambil dalam kelompok dengan satu ukuran saja,
++       dan lane-nya kemudian hanya dipakai dengan cara itu; kursor, stream, dan lambda sebuah duct tidak
++       diambil dalam kelompok.
+
+% 2 1 0 1d7a9146e3bfb26111c750d6d69be862
+
+% 3 1 0 1e62d30573c2edd60ac1fdf1c75b1fec
+
+% 4 1 0 0ca9d65b29622ebd07cbde2350270832
+
+% 5 1 0 01e40718cc5dfede189a2535b08cd1f0
+
+% 0 1 0 131140bd30c9f0d41e7f7392a0a2ad38
+
+% 0 1 0 194268362e6808fb14f0d18f3628f7da
+
+% 0 1 0 1e0254f44d2b98f51076357fc8d9d98f
+
+% 0 1 0 0e1dad6f9b8b8ac10d0e3de79f6f08fb
+
+% 0 1 0 10d71f36db191b171daaf840a35b46de
+
+% 1 1 0 09409355b68e14a10937041cd44275be
+
+@ 0 5 0 185a1475d6da6e59125d11084fcbecfb
++   entry #littleEndian   lane berisi elemen bertipe lain yang dibentuk byte-byte sebuah koleksi, dengan byte paling tidak signifikan lebih dulu
++       Setiap dua, empat, atau delapan byte dari koleksi byte, sesuai tipenya, adalah satu
++       elemen. Loop mengambil koleksi itu dalam kelompok berisi byte sebanyak itu, seperti yang dilakukan `#every`.
++       Elemennya dikonversi saat dimuat, seperti dalam `x.littleEndian[Short].int`, dan
++       penyimpanan ke dalam lane itu, `x.littleEndian[Int]() = y`, menulis byte-byte setiap elemen.
+
+% 2 1 0 1a80ae99d9a3ceed10c4c4bd520981fe
+
+% 3 1 0 1df61b803187f516022853642f6ee090
+
+% 4 1 0 011dbc3b1c463fb0088da05a3892051f
+
+% 0 1 0 1aab3f1f8dc2dadb06c6b48e9aebc7dd
+
+% 0 1 0 1fce5af129067247188c5918044372fb
+
+% 0 1 0 13cfbc7eb161197a0bb951e71847490d
+
+% 1 1 0 0d5b1c1de97a20e01f56d9ddce5cac1c
+
+@ 0 4 0 11aa925226b999e313b452d35a616842
++   entry #bigEndian   lane berisi elemen bertipe lain yang dibentuk byte-byte sebuah koleksi, dengan byte paling signifikan lebih dulu
++   entry #lookup   apa yang dimiliki tabel untuk setiap elemen: entri yang dinomori oleh empat bit terendahnya
++       Tabelnya memiliki enam belas entri; tabel dengan entri lebih sedikit bernilai nol di luar ujungnya. Tabel itu sama
++       untuk setiap elemen, dan hanya lane byte yang dapat dicari dalam tabel.
+
+% 2 1 0 1e299cbd6cede2c0028781dda9b9bbc8
+
+% 3 1 0 0a89b5811bf910941393b74e967d7550
+
+% 4 1 0 1350fce037acf8ee0175b7a120ad20a8
+
+% 5 1 0 06ba07c73c230e9c13e8afe3dab81731
+
+% 0 1 0 0743cf9552b138610dd2189dbee98162
+
+% 0 1 0 0ca60997f7f7214012f2eaac13f4c499
+
+% 0 1 0 161c1c1dca84dff309b77cec0b6f674c
+
+% 0 1 0 086f6a8f4bed4d11181d5a39346cc908
+
+% 1 1 0 0141b94bde83ef441edd650847a10079
+
+@ 0 4 0 0ef9a49bda3d2e0f091517e93d07260c
++   entry #totals   total berjalan: lane berisi total elemen-elemen sampai dengan dan termasuk setiap elemen
++       Total itu berputar seperti aritmetika elemennya. Total berjalan atas float atau double memerlukan
++       `simdPermits.permitReassociation`, seperti total biasanya. Atas kursor atau stream, total itu
++       dibawa melintasi bagian-bagiannya; lambda sebuah duct tidak dapat mempertahankannya.
+
+% 2 1 0 146170026c594066121fa53458b9c760
+
+% 3 1 0 167151223be1447e154acf217cf8abe8
+
+% 4 1 0 10ba9709847cc2b81277bf69f93ac69e
+
+% 6 1 0 0d15c816ed4502ab12686cf699d446ab
+
+% 0 1 0 150168dd62b9b69f1fb1b78013ca2296
+
+% 0 1 0 0371587481d08c3919523f29b0a815d0
+
+% 1 1 0 1e1fb0ef6328fc0700fdc875c6322e43
+
+@ 0 5 0 09d7398bc88251391828bf1524cb49c4
++   entry #filter   lane yang hanya berisi elemen-elemen yang memenuhi sebuah kondisi
++       Lane yang difilter direduksi, di-sweep, atau disimpan, dan bukan operan. `#total`,
++       `#minimum`, dan `#maximum`-nya diambil atas elemen-elemen yang ada; `#sweep` memberikan
++       array yang hanya berisi elemen-elemen itu, bersebelahan satu sama lain; dan bila disimpan, lane itu menjadi penyimpanan di tempat
++       kondisinya terpenuhi.
+
+% 2 1 0 0c19157083b03fed1b26dc4a5c3b4fe0
+
+% 3 1 0 1b9644bd010eaef606da2989cdb31f29
+
+% 4 1 0 06465f97c7bbfb8905c62a89da2cc6a1
+
+% 6 1 0 0a4f70b30ebae55810a9a66c22498db7
+
+% 0 1 0 159272823fd595910cbe91dd8e9f169e
+
+% 0 1 0 08373aaee4b2fceb1e2b3a6fbf31e69c
+
+% 1 1 0 04e45fefe4689008057dd7606e115292
+
+@ 0 12 0 16efd7896c6a90af12a6106e64043583
++   entry #update   menyimpan nilai ke dalam koleksi lane: `x() = x + y`
++       Elemen koleksi lane itu menjadi nilai tersebut, di setiap posisi loop.
++       Di bawah `if`, hanya elemen yang memenuhi kondisi yang disimpan. Lane itu tetap
++       mewakili elemen yang dimuat, sehingga urutan pernyataan dalam loop tidak
++       berpengaruh. Lane tidak dapat disimpan dua kali tanpa kondisi.
++   entry #total   jumlah setiap elemen, berputar pada lebar elemen
++       Total float atau double bergantung pada urutan penjumlahannya, yang diubah oleh loop
++       vektor, sehingga hanya dapat dikompilasi di tempat `simdPermits.permitReassociation` diimpor.
++   entry #minimum   elemen terkecil, atau `Unset` jika loop tidak memiliki elemen
++   entry #maximum   elemen terbesar, atau `Unset` jika loop tidak memiliki elemen
++   entry #sweep   nilai-nilai lane sebagai array beku baru, sepanjang loop
++       Ia hanya dapat menjadi keseluruhan hasil sebuah loop.
+
+@ 0 1 0 1957124a52a1644a06a65a4374cc8ba3
++ entry .Mask   apa yang diberikan perbandingan lane: satu nilai kebenaran untuk setiap elemen
+
+% 1 1 0 0b36e104f3c1d62a1d3d022230698091
+
+@ 0 4 0 19cbd114018ae7381eb1df4283036cc8
++       `Mask` dipakai sebagai kondisi `if`, tempat ia memilih di antara dua lane elemen
++       demi elemen, atau menentukan elemen mana yang dicapai sebuah penyimpanan. Ia direduksi menjadi nilai oleh
++       `#count`, `#exists`, `#all`, `#first`, atau `#last`, dan menjadi array oleh `#positions` atau
++       `#bitmap`. Seperti `Lane`, ia tidak pernah dikonstruksi.
+
+% 2 1 0 1dbc34a0d47544731828c268433d58ff
+
+% 3 1 0 1b20f60eb6bfc86c08f0f54172870055
+
+% 4 1 0 06eeb1df528e4ec91df5a3ac72685d22
+
+% 6 1 0 19bc2f208d623a8017694b51aa9133d9
+
+% 0 1 0 0867136e9f3529e717e8ab7855306779
+
+% 0 1 0 19ebdbfcd0604f1e1d6387f66926e227
+
+% 1 1 0 0db23cf7e33f527410ebcb6ac40fc4cb
+
+% 2 1 0 090540e78b1d790611c7ea4d5e47cead
+
+@ 0 14 0 173f9fe2a1cc303402e1cf00f77750bb
++   entry .condition   memungkinkan `Mask` berdiri sebagai kondisi `if` di dalam badan loop
++   entry #&&   kondisi bahwa kedua kondisi terpenuhi
++   entry #||   kondisi bahwa salah satu kondisi terpenuhi
++   entry #unary_!   kondisi bahwa sebuah kondisi tidak terpenuhi
++   entry #count   jumlah elemen yang memenuhi kondisi
++   entry #exists   apakah ada elemen yang memenuhi kondisi
++   entry #all   apakah setiap elemen memenuhi kondisi
++   entry #first   posisi elemen pertama yang memenuhi kondisi, atau `Unset`
++       Pencarian berhenti pada register pertama yang memuat elemen semacam itu.
++   entry #last   posisi elemen terakhir yang memenuhi kondisi, atau `Unset`
++   entry #positions   posisi setiap elemen yang memenuhi kondisi, secara berurutan, sebagai array beku baru
++       Ia hanya dapat menjadi keseluruhan hasil sebuah loop, dan tidak untuk loop atas kursor atau
++       stream. Loop berjalan dua kali: sekali untuk menghitung posisi-posisinya, dan sekali untuk menuliskannya ke dalam
++       array sepanjang itu.
+
+% 2 1 0 014d88fbeb057f7607e5f42fd39d4fe7
+
+% 3 1 0 1520845bde9677ff13b7d5a31f328b27
+
+% 4 1 0 061b0e4094ac67eb04e25e1d1f8f8440
+
+% 5 1 0 0568ccba96b505be19e83770c033b667
+
+% 0 1 0 12f0bc4177b1cd9e067955431d995bc1
+
+% 0 1 0 155f51f5135ac7970cf821713b796df1
+
+% 1 1 0 0c4ee9abdd5e9e061d213c3ac18d067b
+
+@ 0 3 0 099d3781467d434a022d734e97d809a3
++   entry #bitmap   satu bit untuk setiap elemen, menyala jika elemen itu memenuhi kondisi, sebagai array beku baru berisi word 64-bit
++       Bit terendah setiap word adalah elemen pertamanya. Ia hanya dapat menjadi keseluruhan
++       hasil sebuah loop, dan tidak untuk loop atas kursor atau stream.
+
+@ 0 1 0 0f1ab678d7acbbd2169b7c2acb33469b
++ entry .Vectorizable   apa yang dapat dibawa ke dalam loop SIMD dan dibaca: koleksi, atau sumber yang tiba bagian demi bagian
+
+% 1 1 0 11f182ffcdc86b910616b01e4911653e
+
+@ 0 7 0 08235c3c4f28135e1e02b241010ff589
++       Instans adalah salah satu dari tiga jenis, yang menyatakan cara penyimpanannya dijangkau dan karena itu apa yang
++       boleh dilakukan loop. Koleksi `Vectorizable.Contiguous` tersedia seluruhnya sekaligus, dan dapat
++       berbagi loop dengan koleksi lain. Sumber `Vectorizable.Chunked` meminjamkan satu bagian pada satu waktu,
++       dan merupakan satu-satunya koleksi dalam loop-nya. Koleksi `Offheap`, di JVM, juga tersedia seluruhnya
++       sekaligus, dan meminjamkan segmen memori sebagai ganti array. `Operand` adalah elemennya. Kedua jenis pertama mengambil
++       array yang dipinjamkannya dari salah satu jendela milik zephyrine, sebuah `Region`, sehingga apa yang diberikan
++       kepada loop berada dalam rentang secara konstruksi.
+
+@ 0 2 0 138974d7071dec770a0d6f0abd3a99f2
++       Instans memungkinkan loop membaca. Koleksi yang lane-nya menjadi tujuan penyimpanan juga harus
++       `Updatable`.
+
+% 0 1 0 0a29c59726301aa418bdecba36b69920
+
+@ 0 14 0 1b909df4dbffa6d60c3fd709dcbc3eac
++   entry .Contiguous   koleksi yang tersedia seluruhnya sekaligus, dipinjamkan utuh selama loop berjalan
++     entry #lend   meminjamkan array koleksi, beserta offset dan panjang bagian yang boleh dibaca, kepada sebuah lambda
++   entry .Chunked   sumber yang elemen-elemennya tiba bagian demi bagian, masing-masing dipinjamkan secara bergiliran
++     entry #relay   meminjamkan setiap bagian, sebagai array beserta offset dan panjangnya, kepada lambda yang memberikan jumlah elemen yang diambilnya
++         Jika lambda mengambil lebih sedikit elemen daripada yang dipinjamkan, tidak ada lagi yang diminta dari
++         sumber, yang ditinggalkan pada elemen pertama yang tidak diambil.
++   entry .For   instans yang diminta sebuah binder: instans untuk tipe koleksi, atau untuk tipe yang diperhalus oleh tipe itu
++   entry .primitives   array bertipe primitif apa pun, beku atau eksklusif
++   entry .cursor   kursor atas byte, dibaca dari tempatnya berada
++       Apa yang telah di-buffer kursor adalah satu bagian. Bagian berikutnya hanya diminta jika loop telah
++       mengambil seluruh bagian terakhir, sehingga pencarian tidak pernah menunggu input sesudah elemennya.
++   entry .stream   stream byte, dibaca satu pengisian ulang pada satu waktu
++       Stream yang dibaca sampai habis akan ditutup. Stream yang loop-nya sudah tuntas lebih awal dibiarkan terbuka, pada
++       elemen pertama yang tidak diambil loop.
+
+@ 0 1 0 0769d4a7318d2d3d114cbd65f62efaab
++ entry .Offheap   koleksi byte yang tidak harus berada di heap, dan meminjamkan segmen memori tempat byte-byte itu berada
+
+% 1 1 0 1298d12be574ad270eedc0a616ca90a2
+
+@ 0 6 0 12eb8c0b5fa323ad1b0bcc4a7c92ba99
++       Ia adalah salah satu jenis `Vectorizable`, sehingga loop mengambil koleksi semacam itu seperti mengambil
++       koleksi byte lainnya, dengan setiap operasi yang dimiliki lane byte. Apa yang dipinjamkan
++       kepada loop bukan array melainkan `java.lang.foreign.MemorySegment`, yang dibacanya di tempat ia
++       berada: berkas yang dipetakan ke memori, atau memori yang dialokasikan bahasa lain, tidak
++       disalin ke heap. `MemorySegment` sendiri juga merupakan koleksi semacam itu. Loop mengambil
++       segmen yang berukuran kurang dari 2³¹ byte; segmen yang lebih panjang diambil potongan demi potongan.
+
+@ 0 1 0 1a4aa2445e94b3870f81fc8e421cd404
++       Ia hanya ada di JVM.
+
+% 2 1 0 1ac03b14c668012400b1df21d0d1bbaa
+
+% 3 1 0 08c1f7c477906f5106acf283413655c1
+
+% 4 1 0 06cc23759aa5d5871558672ff63d8af3
+
+% 0 1 0 0233d97d312ad10710960e7e3f90aa07
+
+% 0 1 0 1c916fde9452e93917372170e8247992
+
+% 0 1 0 094b790272eee3ce0af81095318e2280
+
+% 0 1 0 1c45602040555d79107fe0f3f13ce86a
+
+% 0 1 0 14cb7d4e9e5b35eb1d1b09ed0b5a1e4f
+
+% 1 1 0 0b710ef3ed9bf6b011e949b72b0aa268
+
+% 2 1 0 0fb6cb94c40290281841f4eb8a6ea423
+
+@ 0 18 0 1bff0bd621f3e0cc105d9c37937c6b18
++   entry #lend   meminjamkan segmen memori yang memuat byte-byte koleksi kepada sebuah lambda
++   entry .Updatable   apa yang dapat menjadi tujuan penyimpanan loop, di antara koleksi yang meminjamkan segmen memori
++       Pasangan dari `phalanx.Updatable`, yang meminjamkan array. Ia hanya diminta di tempat
++       loop menyimpan ke dalam lane koleksi itu.
++     entry #entrust   meminjamkan segmen memori sebuah koleksi eksklusif kepada lambda, untuk ditulisi
++     entry .segment   segmen memori, yang dapat menjadi tujuan penyimpanan kecuali jika hanya-baca
++         Segmen itu sendiri yang menentukan apakah ia hanya-baca, sehingga penyimpanan ke dalam segmen yang hanya-baca gagal
++         saat loop berjalan.
++   entry .load8   byte sebuah segmen pada suatu tempat
++       Ini dan tujuh entri sesudahnya adalah alat yang dipakai loop yang mengambil satu elemen pada satu waktu untuk membaca
++       dan menulis segmen. Semuanya ditujukan bagi makro.
++   entry .load16   dua byte sebuah segmen mulai dari suatu tempat, sebagai short, dengan byte paling tidak signifikan lebih dulu
++   entry .load32   empat byte sebuah segmen mulai dari suatu tempat, sebagai int, dengan byte paling tidak signifikan lebih dulu
++   entry .load64   delapan byte sebuah segmen mulai dari suatu tempat, sebagai long, dengan byte paling tidak signifikan lebih dulu
++   entry .store8   menyimpan satu byte ke dalam segmen pada suatu tempat
++   entry .store16   menyimpan dua byte sebuah short ke dalam segmen, dengan byte paling tidak signifikan lebih dulu
++   entry .store32   menyimpan empat byte sebuah int ke dalam segmen, dengan byte paling tidak signifikan lebih dulu
++   entry .store64   menyimpan delapan byte sebuah long ke dalam segmen, dengan byte paling tidak signifikan lebih dulu
+
+@ 0 1 0 068bd00efcfdb1b51b1e7fbf141ab32b
++ entry .VectorizablePlatform   koleksi yang hanya dimiliki satu platform, yang instansnya ditemukan seperti instans `Vectorizable`
+
+% 1 1 0 0e682af172528ac50c8e2de21592a914
+
+@ 0 3 0 0a8b5cbbd9ab13d114cf49321b229ad6
++       Pendamping `Vectorizable` meng-extend-nya. Di JVM, ia memuat instans untuk
++       segmen memori; di Scala.js dan Scala Native, ia kosong.
++   entry .segment   segmen memori adalah koleksi byte-bytenya, dan meminjamkan dirinya sendiri
+
+@ 0 1 0 0ee10b14c0f544a20e54abe1f34c7a14
++ entry .Broadcastable   apa yang dapat menjadi elemen lane, selain bilangan primitif: tipe yang di baliknya merupakan salah satunya
+
+% 1 1 0 075300e0a399cd7b0bf2d05833bdf493
+
+@ 0 8 0 1843237faf7b25f307b8186b9a329581
++       `Form` adalah primitif yang merupakan wujud tipe itu, seperti `U8 is Broadcastable in Byte`. Sebuah
++       instans adalah salah satu dari tiga jenis, yang menyatakan apa nilai-nilai tipe itu: bilangan `Signed`,
++       yang diurutkan seperti bilangan primitifnya; bilangan `Unsigned`, yang diurutkan seperti bit-bitnya
++       jika tidak ada bit yang menjadi tanda; atau `Bitwise`, pola bit yang sama sekali bukan bilangan. Loop
++       atas array bertipe itu dikompilasi sebagai loop atas primitifnya, yang
++       perbandingan, nilai terkecil, dan nilai terbesarnya memakai instruksi tak bertanda jika tipenya
++       tak bertanda, dan yang hanya memiliki operasi bitwise dan kesamaan jika tipenya berupa
++       pola bit.
+
+@ 0 3 0 09271607ab59a0b607505955b3a78eaa
++       Instans menjanjikan bahwa tipe itu di-erase menjadi wujudnya, seperti alias opaque dari sebuah
++       primitif, dan bahwa tipe itu dibatasi oleh `AnyVal`, sehingga array bertipe itu adalah array
++       yang dapat dipinjamkan kepada loop.
+
+% 2 1 0 0ead38c2e0d9d0c10a9fec5d3f207d96
+
+% 3 1 0 0ec41f42c898a0e21989040445890e56
+
+% 4 1 0 055358f819b957841ac3954e99aa63d3
+
+% 0 1 0 053624475b423e780984087b61303adf
+
+% 0 1 0 0af78ae14a55bb35093c6beec3752922
+
+% 1 1 0 0443a9a90027c1b714d424b11462522c
+
+% 2 1 0 17fd8a5d7cc2b7ab13c46cd17cc9051d
+
+@ 0 20 0 0a65494b4d6a717c00a2cd5aa2975999
++   entry .Signed   tipe yang nilai-nilainya diurutkan seperti nilai primitifnya
++   entry .Unsigned   tipe yang nilai-nilainya diurutkan sebagai bilangan tak bertanda
++   entry .Bitwise   tipe yang nilai-nilainya berupa pola bit, dan bukan bilangan
++       Lane bertipe semacam itu memiliki `&`, `|`, `^`, `~`, `==`, dan `!=`, dan dapat disimpan,
++       difilter, di-sweep, dan dicari. Aritmetika, perbandingan berurutan, `total`, `minimum`,
++       `maximum`, `index`, dan konversi ke bilangan masing-masing merupakan galat kompilasi.
++   entry .u8   `U8` adalah byte tak bertanda
++   entry .u16   `U16` adalah short tak bertanda
++   entry .u32   `U32` adalah int tak bertanda
++   entry .u64   `U64` adalah long tak bertanda
++   entry .s8   `S8` adalah byte
++   entry .s16   `S16` adalah short
++   entry .s32   `S32` adalah int
++   entry .s64   `S64` adalah long
++   entry .b8   `B8` adalah delapan bit, disimpan dalam byte
++   entry .b16   `B16` adalah enam belas bit, disimpan dalam short
++   entry .b32   `B32` adalah tiga puluh dua bit, disimpan dalam int
++   entry .b64   `B64` adalah enam puluh empat bit, disimpan dalam long
++   entry .f32   `F32` adalah float
++   entry .f64   `F64` adalah double
+
+@ 0 1 0 0ae93b4334480dfb025c09d490ca775c
++ entry .Updatable   apa yang dapat menjadi tujuan penyimpanan loop SIMD: koleksi yang lane-nya menjadi sasaran `x() = value`
+
+% 1 1 0 0130048af20472a814a98a953ba57195
+
+@ 0 4 0 07a3049cd9693f780066a020cd6c3075
++       Ia hanya diminta di tempat loop menyimpan ke dalam sebuah lane, sehingga loop yang hanya membaca
++       tidak memerlukannya, dan tipe yang dapat dibaca tetapi tidak dapat ditulis, seperti kursor, memiliki
++       `Vectorizable` dan tidak memiliki `Updatable`. Penyimpanan ke dalam lane bertipe semacam itu adalah galat
++       kompilasi. `Operand` adalah elemennya.
+
+@ 0 3 0 1b505ecfd5c9681e0e00580b5bff6181
++       Referensi ke koleksi itu harus eksklusif. Tipe sebuah array tidak menyatakan
++       apakah array itu beku, sehingga array beku juga memiliki instans ini, dan capture
++       checking-lah yang menolak penyimpanan ke dalamnya, di tempat array itu dipinjamkan kepada loop.
+
+% 2 1 0 032eb8c05d660c0a1fb91ceed80a71f0
+
+% 3 1 0 08942a9a5eb5a8e20aeff2010faac148
+
+% 4 1 0 13cc7f413416cb0f051f1eec493cecf4
+
+% 6 1 0 0525f3dc2ce285480a97e823fa8d0ba5
+
+% 0 1 0 0270606c7ae8f4eb025bd26c9be81293
+
+% 1 1 0 0a0bae9f741369d4187fad90eee3850d
+
+% 2 1 0 031e19179c67bda61733d8ce647824a1
+
+@ 0 3 0 051202ad537a459306687f9985c03199
++   entry #entrust   meminjamkan array sebuah koleksi eksklusif, beserta offset dan panjang bagian yang boleh ditulis, kepada sebuah lambda
++   entry .For   instans yang diminta sebuah penyimpanan: instans untuk tipe koleksi, atau untuk tipe yang diperhalus oleh tipe itu
++   entry .primitives   array bertipe primitif apa pun
+
+@ 0 1 0 03f03c15d3382a250e2d7f1728206b55
++ entry .SimdBackend   cara loop-loop dalam sebuah cakupan dijalankan: dengan Vector API, tanpanya, atau dengan mana pun yang tersedia
+
+% 1 1 0 12f3f727a17fd4c1101478f8714a0870
+
+@ 0 5 0 00a170fbddc79fa919be57b0c51d4a3b
++       Loop dikompilasi di tempat ia ditulis, dan backend-nya menentukan kode yang
++       dihasilkan untuknya. Jadi backend-nya adalah backend yang ada dalam cakupan di loop itu, dipilih dengan mengimpor
++       anggota `simdBackends`, dan harus salah satu dari tiga tipe di sini: backend yang
++       baru diketahui saat loop berjalan, seperti parameter `using` bertipe `SimdBackend`,
++       adalah galat kompilasi.
+
+% 2 1 0 0b604330c552bd500600db4b85f24d56
+
+% 3 1 0 117f0721db98f2121fdeb3bd3924816f
+
+% 4 1 0 13a8e1b788b626f11d794d1a056bcece
+
+% 0 1 0 0aaf825d1845d4361b6da36ddec370b5
+
+% 2 1 0 0012a2fce69fb7e70712a9c55fd0e366
+
+% 0 1 0 16bb71efe6371198123da2f04bc87f6f
+
+% 1 1 0 017d1aec7ea87f6315b98cb57323123f
+
+% 0 1 0 0772a0b2e15e352e1d10e72440b33d3c
+
+@ 0 9 0 01aa0381a0f95da00ce1ac7669b2279d
++   entry .Adaptive   backend yang loop-loopnya memuat instruksi vektor sekaligus loop sekuensial, dan memilih saat berjalan
++       Loop menjalankan instruksi vektornya di tempat `jdk.incubator.vector` ditemukan dan
++       ada setidaknya pekerjaan senilai satu register, dan loop sekuensialnya dalam keadaan lain. Sweep atas
++       lane yang difilter selalu berjalan secara sekuensial, begitu pula loop yang mempertahankan total berjalan.
++       Di Scala.js dan Scala Native, setiap loop adalah loop sekuensial.
++   entry .JdkIncubatorVector   backend yang loop-loopnya hanya berupa instruksi vektor `jdk.incubator.vector`
++       Loop-loopnya gagal di-link di JVM yang dijalankan tanpa `--add-modules jdk.incubator.vector`,
++       dan backend ini merupakan galat kompilasi di Scala.js dan Scala Native.
++   entry .Soundness   backend yang loop-loopnya sekuensial, dan tidak menyebut apa pun dari Vector API
+
+@ 0 4 0 1954d03d80fe751815c8714fde834c7c
++ entry .simdBackends   paket pilihan berisi backend untuk loop SIMD
++   entry .adaptiveSimd   menjalankan setiap loop dengan Vector API di tempat JVM memilikinya, dan secara sekuensial di tempat JVM tidak memilikinya
++   entry .jdkIncubatorVector   menjalankan setiap loop dengan Vector API, yang wajib dimiliki JVM
++   entry .soundnessSimd   menjalankan setiap loop secara sekuensial, dengan kode Soundness sendiri
+
+@ 0 1 0 1b15f10b8c094e9b069ff1993f589b79
++ entry .Reassociation   izin bagi loop untuk menjumlahkan float atau double dalam urutan yang berbeda dari urutan letaknya
+
+% 1 1 0 0743596aadc1e9c30b96c54194e431b0
+
+@ 0 4 0 1ea74a30dfe696c209c31bec70f6d55f
++       Loop vektor menjumlahkan elemen-elemen setiap lane sebelum menjumlahkan lane-lane itu bersama, sehingga
++       jumlah float atau double-nya dapat berbeda pada digit-digit terakhir dari jumlah loop yang
++       mengambil satu elemen pada satu waktu, dan dari jumlahnya sendiri pada mesin yang registernya lebih
++       lebar. Loop yang membuat jumlah semacam itu hanya dapat dikompilasi di tempat izin ini ada dalam cakupan.
+
+% 2 1 0 1dddef93c9a596e3077215458822c287
+
+% 3 1 0 19e416916f80e1df048165e708cc50b8
+
+% 4 1 0 1793608041364030191378bf6e90962d
+
+% 0 1 0 04d7033909c2220900baa5f3c76c16b3
+
+% 0 1 0 1306a0d8ed9b232d07868f741b2e7395
+
+% 0 1 0 170d1bbfad5dbb11180abd14f21d3dbe
+
+% 0 1 0 11a94d0cdaab90231c7746b4e16765de
+
+% 1 1 0 1538a5b659233d28056dd6a8d4efe355
+
+@ 0 2 0 1d92540323c1d8fa03cb8baefb7c27c2
++ entry .simdPermits   paket pilihan berisi izin untuk loop SIMD
++   entry .permitReassociation   mengizinkan loop yang menjumlahkan float atau double dalam urutannya sendiri
+
+@ 0 4 0 177ae6d08d1974841aa552908faf40ab
++ entry .Engine   apakah Vector API milik JVM tersedia untuk dipakai loop
++   entry .vectorized   apakah `jdk.incubator.vector` dapat dimuat: selalu `false` di Scala.js dan Scala Native
++       Hal ini ditanyakan sekali, saat loop pertama berjalan. Loop yang dikompilasi untuk backend `Adaptive`
++       menjalankan instruksi vektornya jika nilainya `true` dan loop sekuensialnya jika tidak.
+
+@ 0 1 0 08a9beb55b0afa540715a8dc3e43aea3
++ entry .Vectors   generator kernel vektor sebuah loop, untuk makro
+
+% 1 1 0 1dffcea9f30e61cb1fd2d97f07b3560b
+
+@ 0 1 0 194a909025762feb062326c31f319acc
++ entry .internal   rumah bagi penanda yang ditinggalkan binder untuk makro
+
+% 1 1 0 00822007f5c9c8de1fe0bcf11bf7c92c
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 0d476652c4de7a50179f05f839954fcf
++       Bukan untuk dipakai langsung: `Scope` membedakan `simd` di dalam dari yang terluar, `bound` adalah hasil
++       ekspansi `simd` di dalam, dan `Kernel` adalah kelas tempat kernel vektor dikompilasi, sehingga
++       kelas yang memuat loop tetap dapat dimuat tanpa Vector API. `Stage` adalah duct
++       yang dibuat `Duct.simd`, dan `Loop` adalah loop-nya. `Window` adalah `Region` atau `Slate` yang dipinjamkan
++       beserta intervalnya, yang dibuat `region.simd(range)` dan `slate.simd(space)`
++       selama loop-nya berjalan: `Reading`-nya `Vectorizable`, dan `Writing`-nya
++       juga `Updatable`.
+
+@ 0 1 0 06409c04b16667281429734155439dae
++ entry .protointernal   makro yang membaca sarang lambda `simd` dan menghasilkan loop-loopnya
+
+% 1 1 0 0d2413e3c26662311b8693a29bb717b7

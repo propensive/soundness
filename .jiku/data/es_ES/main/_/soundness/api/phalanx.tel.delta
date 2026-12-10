@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 77 0 1994d5f7b91ae3cd0663c7835d42c3ba
++   entry .Operand   lo que puede ir a la derecha de un operador: un carril, o un número que es el mismo para todos los elementos
++   entry #+   la suma de dos carriles, elemento a elemento, que desborda al ancho del elemento
++   entry #-   la diferencia de dos carriles, elemento a elemento, que desborda al ancho del elemento
++   entry #*   el producto de dos carriles, elemento a elemento, que desborda al ancho del elemento
++   entry #/   el cociente de dos carriles de floats o doubles, elemento a elemento
++   entry #&   la conjunción a nivel de bits de dos carriles de números enteros
++   entry #|   la disyunción a nivel de bits de dos carriles de números enteros
++   entry #^   la disyunción exclusiva a nivel de bits de dos carriles de números enteros
++   entry #<<   cada elemento con sus bits desplazados hacia arriba un número de posiciones
++       El número de posiciones se escribe en el bucle, y es menor que el ancho de un elemento.
++       Los carriles de floats y doubles no tienen desplazamientos.
++   entry #>>   cada elemento con sus bits desplazados hacia abajo un número de posiciones, conservando su signo
++   entry #>>>   cada elemento con sus bits desplazados hacia abajo un número de posiciones, rellenando con ceros
++   entry #rotateLeft   cada elemento con sus bits desplazados hacia arriba un número de posiciones, y los que salen por arriba vuelven a entrar por abajo
++       El número de posiciones se escribe en el bucle, y es menor que el ancho de un elemento.
++       Un byte o un short se rota dentro de su propio ancho. Los carriles de floats y doubles no
++       se rotan. Los hashes como BLAKE3 mezclan sus palabras con rotaciones.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val words = Array[Int](1, 2, 3)
++
++       words.simd(_.rotateRight(1).sweep)   // -2147483648, 1, -2147483647
++       ```
++   entry #rotateRight   cada elemento con sus bits desplazados hacia abajo un número de posiciones, y los que salen por abajo vuelven a entrar por arriba
++   entry #unary_-   la negación de cada elemento
++   entry #unary_~   el complemento a nivel de bits de cada elemento
++   entry #min   el menor de dos elementos, elemento a elemento
++       Un elemento de un tipo sin signo se compara como el número que representa. El otro
++       operando es un carril o un valor que es el mismo para todos los elementos, como en `#+`.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val readings = Array.tabulate(1000)(index => (index*7919)%1000)
++
++       readings.simd(x => x.max(100).min(900).sweep)   // each reading held between 100 and 900
++       ```
++   entry #max   el mayor de dos elementos, elemento a elemento
++   entry #abs   la magnitud de cada elemento, sin su signo
++       El número más negativo de un tipo no tiene un positivo del mismo ancho, y es su
++       propia magnitud, como establece `Math.abs`. Un elemento de un tipo sin signo es su propia magnitud, así que un
++       carril de ellos no tiene `abs`.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](-128, -5, 7).simd(_.abs.sweep)   // -128, 5, 7
++       ```
++   entry #saturatingAdd   la suma de dos carriles de números enteros, topada en el menor o el mayor elemento que tiene el tipo en lugar de desbordar
++       Un elemento de un tipo sin signo se mantiene entre cero y su máximo. Los carriles de floats
++       y doubles no tienen aritmética de saturación.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](100, -100, 20).simd(x => x.saturatingAdd(x).sweep)   // 127, -128, 40
++       ```
++   entry #saturatingSubtract   la diferencia de dos carriles de números enteros, topada en el menor o el mayor elemento que tiene el tipo en lugar de desbordar
++   entry #==   la condición de que un elemento es igual a otro
++   entry #!=   la condición de que un elemento es distinto de otro
++   entry #<   la condición de que un elemento es menor que otro
++   entry #<=   la condición de que un elemento no es mayor que otro
++   entry #>   la condición de que un elemento es mayor que otro
++   entry #>=   la condición de que un elemento no es menor que otro
++   entry #byte   el carril de bytes que es cada elemento como byte
++       Un bucle trabaja en un solo tipo, y una conversión es la forma en que participa en él una colección
++       de otro tipo. Un elemento, un vecino o un índice se convierte al cargarse, y lo que un bucle
++       almacena se convierte al almacenarse en una colección de otro tipo; una expresión
++       en mitad de un bucle no se convierte. La conversión es la propia del primitivo: un número entero
++       demasiado grande para el tipo pierde sus bits superiores, y la parte fraccionaria se trunca. Un elemento de
++       un tipo sin signo se convierte como el número que representa.
+
+@ 0 7 0 13cf069ec0f06abd0094be1dd806276a
++   entry #bigEndian   el carril de los elementos de otro tipo que forman los bytes de una colección, con el byte más significativo primero
++   entry #lookup   lo que tiene una tabla para cada elemento: la entrada que numeran sus cuatro bits bajos
++       La tabla tiene dieciséis entradas; una con menos vale cero más allá de su final. Es la misma
++       para todos los elementos, y solo se busca con un carril de bytes. `x.lookup(table, bits)`, en cambio, busca
++       en una tabla de `2^bits` entradas, numeradas por los `bits` bits bajos del elemento: un
++       número de uno a seis escrito en el bucle, así que en una tabla de sesenta y cuatro, como los
++       dígitos de Base64, se busca con `x.lookup(alphabet, 6)`.
+
+% 0 1 0 09f423af1119413a0d0b6b332939d36f
+
+% 0 1 0 02101b1f0eb577910f1f273b8ab97585
+
+% 0 1 0 0e5f6c8d540025bb0f1a4b15a48ea25c
+
+@ 0 6 0 0098b1d3e380c11011abdac930121c76
++   entry #filter   el carril de solo aquellos elementos que cumplen una condición
++       Un carril filtrado se reduce, se barre o se almacena, y no es un operando. Su `#total`,
++       `#minimum`, `#maximum`, `#conjunction`, `#disjunction` y `#exclusion` se toman sobre
++       los elementos que están presentes; `#sweep` da
++       un array con solo esos elementos, uno junto a otro; y, almacenado, es un almacenamiento allí donde
++       se cumple la condición.
+
+@ 0 28 0 0069075b2c5a53b50444a02dc5a66963
++   entry #update   almacena un valor en la colección del carril: `x() = x + y`
++       El elemento de la colección del carril pasa a ser el valor, en cada posición del bucle.
++       Bajo un `if`, solo se almacenan los elementos que cumplen la condición. El carril sigue
++       representando el elemento que se cargó, así que el orden de las sentencias de un bucle no
++       importa. En un carril no se puede almacenar dos veces sin condición.
++   entry #total   la suma de todos los elementos, que desborda al ancho del elemento
++       Un total de floats o doubles depende del orden de las sumas, que un bucle vectorial
++       cambia, así que solo compila donde se ha importado `simdPermits.permitReassociation`.
++   entry #minimum   el menor elemento, o `Unset` si el bucle no tiene elementos
++   entry #maximum   el mayor elemento, o `Unset` si el bucle no tiene elementos
++   entry #conjunction   la conjunción a nivel de bits de todos los elementos: los bits que tienen todos los elementos
++       Un bucle sin elementos da todos los bits activados. Los carriles de floats y doubles no tienen
++       reducciones a nivel de bits.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val flags = Array[Byte](0x1f, 0x3c, 0x7e)
++
++       flags.simd(_.conjunction)   // 28, the bits which every element has
++       flags.simd(_.disjunction)   // 127, the bits which any element has
++       flags.simd(_.exclusion)     // 93, the bits which an odd number of elements have
++       ```
++   entry #disjunction   la disyunción a nivel de bits de todos los elementos: los bits que tiene alguno de ellos, o ninguno si el bucle no tiene elementos
++   entry #exclusion   la disyunción exclusiva a nivel de bits de todos los elementos: los bits que tiene un número impar de ellos, o ninguno si el bucle no tiene elementos
++   entry #sweep   los valores del carril como un array congelado nuevo, tan largo como el bucle
++       Solo puede ser la totalidad de lo que da un bucle.
+
+@ 0 6 0 0b656bbe18de7c2e0de6e8de1f799ddd
++   entry .Detached   una colección de bytes que no tiene por qué estar en un array en el heap, leída allí donde está
++       Un `Offheap`, como un fichero mapeado en memoria: está entero presente a la vez, y puede compartir
++       un bucle con otras colecciones. El bucle lo lee a través del propio `Offheap`, con instrucciones
++       vectoriales allí donde el `Offheap` presta su memoria, y almacena en él si es un
++       `Holding`, que no necesita ninguna instancia de `Updatable`.
++   entry .offheap   bytes que están allí donde los tenga un `Offheap`

@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 77 0 1994d5f7b91ae3cd0663c7835d42c3ba
++   entry .Operand   was rechts von einem Operator stehen darf: eine Lane oder eine Zahl, die für jedes Element dieselbe ist
++   entry #+   die Summe zweier Lanes, Element für Element, überlaufend bei der Breite des Elements
++   entry #-   die Differenz zweier Lanes, Element für Element, überlaufend bei der Breite des Elements
++   entry #*   das Produkt zweier Lanes, Element für Element, überlaufend bei der Breite des Elements
++   entry #/   der Quotient zweier Lanes von Floats oder Doubles, Element für Element
++   entry #&   die bitweise Konjunktion zweier Lanes ganzer Zahlen
++   entry #|   die bitweise Disjunktion zweier Lanes ganzer Zahlen
++   entry #^   die bitweise exklusive Disjunktion zweier Lanes ganzer Zahlen
++   entry #<<   jedes Element mit seinen Bits um eine Zahl von Stellen nach oben verschoben
++       Die Zahl der Stellen steht in der Schleife und ist kleiner als die Breite eines Elements.
++       Lanes von Floats und Doubles haben keine Shifts.
++   entry #>>   jedes Element mit seinen Bits um eine Zahl von Stellen nach unten verschoben, unter Erhalt des Vorzeichens
++   entry #>>>   jedes Element mit seinen Bits um eine Zahl von Stellen nach unten verschoben, mit Nullen aufgefüllt
++   entry #rotateLeft   jedes Element mit seinen Bits um eine Zahl von Stellen nach oben verschoben, wobei die oben hinausgeschobenen unten wieder hereinkommen
++       Die Zahl der Stellen steht in der Schleife und ist kleiner als die Breite eines Elements.
++       Ein Byte oder ein Short wird innerhalb seiner eigenen Breite rotiert. Lanes von Floats und Doubles werden nicht
++       rotiert. Hashfunktionen wie BLAKE3 mischen ihre Wörter mit Rotationen.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val words = Array[Int](1, 2, 3)
++
++       words.simd(_.rotateRight(1).sweep)   // -2147483648, 1, -2147483647
++       ```
++   entry #rotateRight   jedes Element mit seinen Bits um eine Zahl von Stellen nach unten verschoben, wobei die unten hinausgeschobenen oben wieder hereinkommen
++   entry #unary_-   die Negation jedes Elements
++   entry #unary_~   das bitweise Komplement jedes Elements
++   entry #min   das kleinere zweier Elemente, Element für Element
++       Ein Element eines vorzeichenlosen Typs wird als die Zahl verglichen, für die es steht. Der andere
++       Operand ist eine Lane oder ein Wert, der für jedes Element derselbe ist, wie bei `#+`.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val readings = Array.tabulate(1000)(index => (index*7919)%1000)
++
++       readings.simd(x => x.max(100).min(900).sweep)   // each reading held between 100 and 900
++       ```
++   entry #max   das größere zweier Elemente, Element für Element
++   entry #abs   der Betrag jedes Elements, ohne sein Vorzeichen
++       Die negativste Zahl eines Typs hat keine positive Entsprechung gleicher Breite und ist ihr
++       eigener Betrag, wie bei `Math.abs`. Ein Element eines vorzeichenlosen Typs ist sein eigener Betrag, daher
++       hat eine Lane davon kein `abs`.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](-128, -5, 7).simd(_.abs.sweep)   // -128, 5, 7
++       ```
++   entry #saturatingAdd   die Summe zweier Lanes ganzer Zahlen, am kleinsten oder größten Element des Typs festgehalten, statt überzulaufen
++       Ein Element eines vorzeichenlosen Typs wird zwischen null und seinem größten Wert festgehalten. Lanes von Floats
++       und Doubles haben keine sättigende Arithmetik.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](100, -100, 20).simd(x => x.saturatingAdd(x).sweep)   // 127, -128, 40
++       ```
++   entry #saturatingSubtract   die Differenz zweier Lanes ganzer Zahlen, am kleinsten oder größten Element des Typs festgehalten, statt überzulaufen
++   entry #==   die Bedingung, dass ein Element einem anderen gleicht
++   entry #!=   die Bedingung, dass ein Element sich von einem anderen unterscheidet
++   entry #<   die Bedingung, dass ein Element kleiner als ein anderes ist
++   entry #<=   die Bedingung, dass ein Element nicht größer als ein anderes ist
++   entry #>   die Bedingung, dass ein Element größer als ein anderes ist
++   entry #>=   die Bedingung, dass ein Element nicht kleiner als ein anderes ist
++   entry #byte   die Lane von Bytes, die jedes Element als Byte ist
++       Eine Schleife arbeitet in einem Typ, und eine Umwandlung ist die Art, wie eine Collection eines anderen Typs
++       an ihr teilnimmt. Ein Element, ein Nachbar oder ein Index wird beim Laden umgewandelt, und was eine Schleife
++       speichert, wird beim Speichern in eine Collection eines anderen Typs umgewandelt; ein Ausdruck
++       mitten in einer Schleife nicht. Die Umwandlung ist die des Primitivs selbst: Eine ganze Zahl,
++       die für den Typ zu groß ist, verliert ihre oberen Bits, und Nachkommastellen werden abgeschnitten. Ein Element
++       eines vorzeichenlosen Typs wird als die Zahl umgewandelt, für die es steht.
+
+@ 0 7 0 13cf069ec0f06abd0094be1dd806276a
++   entry #bigEndian   die Lane der Elemente eines anderen Typs, die die Bytes einer Collection darstellen, höchstwertiges Byte zuerst
++   entry #lookup   was eine Tabelle für jedes Element hat: den Eintrag, den seine unteren vier Bits nummerieren
++       Die Tabelle hat sechzehn Einträge; eine mit weniger ist jenseits ihres Endes null. Sie ist für
++       jedes Element dieselbe, und nachgeschlagen wird nur eine Lane von Bytes. `x.lookup(table, bits)` schlägt
++       stattdessen in einer Tabelle mit `2^bits` Einträgen nach, nummeriert durch die unteren `bits` Bits des Elements:
++       eine Zahl von eins bis sechs, die in der Schleife steht, sodass eine Tabelle mit vierundsechzig Einträgen, etwa die
++       Ziffern von Base64, mit `x.lookup(alphabet, 6)` nachgeschlagen wird.
+
+% 0 1 0 09f423af1119413a0d0b6b332939d36f
+
+% 0 1 0 02101b1f0eb577910f1f273b8ab97585
+
+% 0 1 0 0e5f6c8d540025bb0f1a4b15a48ea25c
+
+@ 0 6 0 0098b1d3e380c11011abdac930121c76
++   entry #filter   die Lane nur jener Elemente, die eine Bedingung erfüllen
++       Eine gefilterte Lane wird reduziert, gesweept oder gespeichert und ist kein Operand. Ihr `#total`,
++       `#minimum`, `#maximum`, `#conjunction`, `#disjunction` und `#exclusion` werden über
++       die vorhandenen Elemente genommen; `#sweep` liefert
++       ein Array genau dieser Elemente, dicht nebeneinander; und gespeichert ist sie eine Speicherung dort, wo
++       die Bedingung gilt.
+
+@ 0 28 0 0069075b2c5a53b50444a02dc5a66963
++   entry #update   speichert einen Wert in die Collection der Lane: `x() = x + y`
++       Das Element der Collection der Lane wird an jeder Position der Schleife zu dem Wert.
++       Unter einem `if` werden nur die Elemente gespeichert, die die Bedingung erfüllen. Die Lane steht weiterhin
++       für das Element, das geladen wurde, sodass die Reihenfolge der Anweisungen einer Schleife keine Rolle
++       spielt. In eine Lane kann ohne Bedingung nicht zweimal gespeichert werden.
++   entry #total   die Summe aller Elemente, überlaufend bei der Breite des Elements
++       Eine Summe von Floats oder Doubles hängt von der Reihenfolge der Additionen ab, die eine
++       Vektorschleife ändert, daher kompiliert sie nur, wo `simdPermits.permitReassociation` importiert ist.
++   entry #minimum   das kleinste Element oder `Unset`, wenn die Schleife keine Elemente hat
++   entry #maximum   das größte Element oder `Unset`, wenn die Schleife keine Elemente hat
++   entry #conjunction   die bitweise Konjunktion aller Elemente: die Bits, die jedes Element hat
++       Eine Schleife ohne Elemente liefert alle Bits gesetzt. Lanes von Floats und Doubles haben keine
++       bitweisen Reduktionen.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val flags = Array[Byte](0x1f, 0x3c, 0x7e)
++
++       flags.simd(_.conjunction)   // 28, the bits which every element has
++       flags.simd(_.disjunction)   // 127, the bits which any element has
++       flags.simd(_.exclusion)     // 93, the bits which an odd number of elements have
++       ```
++   entry #disjunction   die bitweise Disjunktion aller Elemente: die Bits, die irgendein Element hat, oder keine, wenn die Schleife keine Elemente hat
++   entry #exclusion   die bitweise exklusive Disjunktion aller Elemente: die Bits, die eine ungerade Anzahl von Elementen hat, oder keine, wenn die Schleife keine Elemente hat
++   entry #sweep   die Werte der Lane als neues eingefrorenes Array, so lang wie die Schleife
++       Es kann nur das Ganze dessen sein, was eine Schleife liefert.
+
+@ 0 6 0 0b656bbe18de7c2e0de6e8de1f799ddd
++   entry .Detached   eine Collection von Bytes, die nicht in einem Array auf dem Heap liegen muss, gelesen, wo sie liegt
++       Ein `Offheap`, etwa eine in den Speicher gemappte Datei: Sie ist ganz auf einmal da und kann
++       eine Schleife mit anderen teilen. Die Schleife liest sie über den `Offheap` selbst, mit
++       Vektorinstruktionen, wo immer der `Offheap` seinen Speicher verleiht, und speichert in sie, wenn er ein
++       `Holding` ist, das keine Instanz von `Updatable` braucht.
++   entry .offheap   Bytes, die dort liegen, wo ein `Offheap` sie hat

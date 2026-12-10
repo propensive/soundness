@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 1 0 19ff76c09af484a80a47a1cba57b798f
++ # `↯/s.151.8` — 管道的 lambda 无法用来构造管道
+
+@ 0 2 0 18bdb71ae63c29a416bb8dc0ed638dee
++ 当 `Duct.simd` 的 lambda 不是由输入中同一位置的元素
++ 给出输出的每个元素时，由 Phalanx 的 `Duct.simd` 宏在编译时抛出。
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 原因
+
+@ 0 4 0 0ddc6af513af26330bb639ba9f62251c
++ 由 lambda 构造的管道会为流经它的流的每一段各运行一次循环。
++ 它的 lambda 接受一个 byte 通道并给出一个通道：它不能归约、写入、过滤、在表中
++ 查找元素、维护累计和、分组获取元素，也不能使用元素的
++ 位置或相邻元素，因为管道的每次循环都从头开始。
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## 示例消息
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 1d778d0c1e4082360a44364e840bd220
+
+% 1 1 0 05e18552a63ca2f80d1d2914b1ae1c06
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 解决方法
+
+@ 0 1 0 19e913d3de057b5c089e660d4db1d19d
++ 给出一个从 byte 通道到通道的 lambda，例如 `byte => byte ^ key`。
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 另请参阅
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - 源码：`lib/phalanx/src/core/phalanx.protointernal.scala`

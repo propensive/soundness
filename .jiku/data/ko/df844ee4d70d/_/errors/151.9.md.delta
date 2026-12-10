@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 1ad67729deb2c2031025476f049df5f1
++ # `↯/s.151.9` — float나 double의 합계에는 허가가 필요함
+
+@ 0 3 0 0f1c792e2ce8ec5612d1fe0bc0db4b25
++ 루프가 float나 double 레인의 `total`을 만들거나 그 누적 합계 `totals`를 유지하는데
++ `simdPermits.permitReassociation`이 스코프에 없을 때 Phalanx의 `simd` 매크로가 컴파일
++ 타임에 발생시킵니다.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 원인
+
+@ 0 4 0 0c3fd8cab929bb0d132a54321eead8ad
++ float나 double의 합은 더하는 순서에 따라 달라집니다. 벡터 루프는 레인들을 서로 더하기 전에
++ 각 레인의 요소들을 더하므로, 그 합계는 한 번에 요소 하나씩 처리하는 루프의 합계와 마지막
++ 자릿수에서 다를 수 있으며, 레지스터가 더 넓은 기계에서 같은 루프가 낸 합계와도 다를 수
++ 있습니다.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## 메시지 예시
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0a78f92623c296bd133c28140b3e1ebf
+
+% 1 1 0 0de38d1f42b1b0191a2c5c4a0aeb48e7
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 해결 방법
+
+@ 0 2 0 197cfcb7185e12b40bad220511a7cc80
++ 차이를 받아들일 수 있다면 루프를 작성한 곳에서 `simdPermits.permitReassociation`을
++ 임포트하십시오. 정수의 합계는 정확하므로 허가가 필요 없습니다.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 함께 보기
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - 소스: `lib/phalanx/src/core/phalanx.protointernal.scala`

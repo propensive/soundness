@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 1 0 19acf57ef2cd8a081c4abf146f4e6c62
++ # `↯/s.151.10` — 循环没有可供编译的后端
+
+@ 0 2 0 04e5f8a7c8a0a6300f626a5b22d20951
++ 当作用域中的 `SimdBackend` 不是能够决定循环代码的后端时，
++ 由 Phalanx 的 `simd` 宏在编译时抛出。
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 原因
+
+@ 0 5 0 189109b988f8b3630f618dcced1a2e2e
++ 循环在编写它的地方、针对那里作用域中的后端进行编译，因此
++ 后端必须按其类型是 `simdBackends` 中的三者之一：类型为
++ `SimdBackend` 的 `using` 参数只有在循环运行时才能知道。而 `simdBackends.jdkIncubatorVector`
++ 只生成 JVM 的向量指令，因此它不能作为
++ 为 Scala.js 或 Scala Native 编译的循环的后端。
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## 示例消息
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 07aac19f82a6bbe813ab0a6b6cdab616
+
+% 1 1 0 1de0e666adf48db60c1fa07d38471011
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 解决方法
+
+@ 0 3 0 1d6aba8393c0418a162200edc0107c2c
++ 在编写循环的地方导入 `simdBackends.adaptiveSimd`、`simdBackends.jdkIncubatorVector` 和
++ `simdBackends.soundnessSimd` 之一；在 Scala.js 和 Scala Native 上，导入
++ 第一个或最后一个。
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 另请参阅
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - 源码：`lib/phalanx/src/core/phalanx.protointernal.scala`

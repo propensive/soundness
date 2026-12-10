@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 77 0 1994d5f7b91ae3cd0663c7835d42c3ba
++   entry .Operand   可以出现在运算符右侧的东西：一个通道，或对每个元素都相同的数
++   entry #+   两个通道逐元素的和，按元素的宽度回绕
++   entry #-   两个通道逐元素的差，按元素的宽度回绕
++   entry #*   两个通道逐元素的积，按元素的宽度回绕
++   entry #/   两个 float 或 double 通道逐元素的商
++   entry #&   两个整数通道的按位与
++   entry #|   两个整数通道的按位或
++   entry #^   两个整数通道的按位异或
++   entry #<<   每个元素的位左移若干位
++       移动的位数写在循环中，并且小于元素的宽度。
++       float 和 double 的通道没有移位。
++   entry #>>   每个元素的位右移若干位，保留其符号
++   entry #>>>   每个元素的位右移若干位，以零填充
++   entry #rotateLeft   每个元素的位循环左移若干位，从高端移出的位从低端移回
++       移动的位数写在循环中，并且小于元素的宽度。
++       byte 或 short 在其自身宽度内循环移位。float 和 double 的通道不能
++       循环移位。BLAKE3 等哈希用循环移位来混合它们的字。
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val words = Array[Int](1, 2, 3)
++
++       words.simd(_.rotateRight(1).sweep)   // -2147483648, 1, -2147483647
++       ```
++   entry #rotateRight   每个元素的位循环右移若干位，从低端移出的位从高端移回
++   entry #unary_-   每个元素取负
++   entry #unary_~   每个元素按位取反
++   entry #min   两个元素中较小的一个，逐元素选取
++       无符号类型的元素按它所代表的数来比较。另一个
++       操作数是一个通道，或对每个元素都相同的值，与 `#+` 一样。
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val readings = Array.tabulate(1000)(index => (index*7919)%1000)
++
++       readings.simd(x => x.max(100).min(900).sweep)   // each reading held between 100 and 900
++       ```
++   entry #max   两个元素中较大的一个，逐元素选取
++   entry #abs   每个元素的绝对值，不带符号
++       一种类型中最小的负数在同样宽度下没有对应的正数，它的绝对值
++       就是它自己，`Math.abs` 也是如此。无符号类型的元素的绝对值就是它自己，因此
++       无符号类型的通道没有 `abs`。
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](-128, -5, 7).simd(_.abs.sweep)   // -128, 5, 7
++       ```
++   entry #saturatingAdd   两个整数通道的和，不回绕，而是限定在该类型的最小或最大元素上
++       无符号类型的元素被限定在零和其最大值之间。float
++       和 double 的通道没有饱和算术。
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](100, -100, 20).simd(x => x.saturatingAdd(x).sweep)   // 127, -128, 40
++       ```
++   entry #saturatingSubtract   两个整数通道的差，不回绕，而是限定在该类型的最小或最大元素上
++   entry #==   一个元素等于另一个元素的条件
++   entry #!=   一个元素不同于另一个元素的条件
++   entry #<   一个元素小于另一个元素的条件
++   entry #<=   一个元素不大于另一个元素的条件
++   entry #>   一个元素大于另一个元素的条件
++   entry #>=   一个元素不小于另一个元素的条件
++   entry #byte   每个元素作为 byte 所构成的 byte 通道
++       一个循环只在一种类型中工作，而转换就是另一种类型的集合参与其中的方式。
++       元素、相邻元素或索引在加载时转换，循环
++       要写入的内容在写入另一种类型的集合时转换；循环中间的表达式
++       则不转换。转换就是基本类型自身的转换：对该类型而言过大的整数
++       会丢失高位，小数部分会被截去。无符号类型的元素
++       按它所代表的数来转换。
+
+@ 0 7 0 13cf069ec0f06abd0094be1dd806276a
++   entry #bigEndian   由集合的字节构成的另一种类型元素的通道，最高有效字节在前
++   entry #lookup   表中对应每个元素的内容：以元素的低四位为编号的条目
++       表有十六个条目；条目更少的表在其末尾之外为零。表对每个元素
++       都相同，并且只有 byte 通道可以查表。`x.lookup(table, bits)` 则在
++       有 `2^bits` 个条目的表中查找，以元素的低 `bits` 位编号：`bits` 是
++       写在循环中的一到六之间的数，因此有六十四个条目的表，例如
++       Base64 的数字，用 `x.lookup(alphabet, 6)` 查找。
+
+% 0 1 0 09f423af1119413a0d0b6b332939d36f
+
+% 0 1 0 02101b1f0eb577910f1f273b8ab97585
+
+% 0 1 0 0e5f6c8d540025bb0f1a4b15a48ea25c
+
+@ 0 6 0 0098b1d3e380c11011abdac930121c76
++   entry #filter   仅由满足条件的元素构成的通道
++       经过过滤的通道只能被归约、用 `sweep` 收集或写入，不能作为操作数。它的 `#total`、
++       `#minimum`、`#maximum`、`#conjunction`、`#disjunction` 和 `#exclusion` 只针对
++       存在的元素计算；`#sweep` 给出
++       只由这些元素紧挨着排列而成的数组；而写入它，就是在
++       条件成立的地方写入。
+
+@ 0 28 0 0069075b2c5a53b50444a02dc5a66963
++   entry #update   把一个值写入通道所属的集合：`x() = x + y`
++       在循环的每个位置上，通道所属集合中的元素都变为该值。
++       在 `if` 之下，只有满足条件的元素才被写入。通道仍然
++       代表被加载的那个元素，因此循环中语句的顺序无关
++       紧要。一个通道不能在无条件的情况下被写入两次。
++   entry #total   每个元素的和，按元素的宽度回绕
++       float 或 double 的总和取决于加法的顺序，而向量
++       循环会改变这一顺序，因此它只在导入了 `simdPermits.permitReassociation` 的地方才能通过编译。
++   entry #minimum   最小的元素，循环没有元素时为 `Unset`
++   entry #maximum   最大的元素，循环没有元素时为 `Unset`
++   entry #conjunction   每个元素的按位与：每个元素都有的位
++       没有元素的循环给出所有位都置位的值。float 和 double 的通道没有
++       按位归约。
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val flags = Array[Byte](0x1f, 0x3c, 0x7e)
++
++       flags.simd(_.conjunction)   // 28, the bits which every element has
++       flags.simd(_.disjunction)   // 127, the bits which any element has
++       flags.simd(_.exclusion)     // 93, the bits which an odd number of elements have
++       ```
++   entry #disjunction   每个元素的按位或：任一元素有的位，循环没有元素时则不置任何位
++   entry #exclusion   每个元素的按位异或：有奇数个元素具有的位，循环没有元素时则不置任何位
++   entry #sweep   通道的值作为一个新的冻结数组，长度与循环相同
++       它只能是循环所给出的全部内容。
+
+@ 0 6 0 0b656bbe18de7c2e0de6e8de1f799ddd
++   entry .Detached   不必位于堆上数组中的字节集合，在其所在之处读取
++       一个 `Offheap`，例如映射到内存中的文件：它一次全部就位，可以与其他集合
++       共享一个循环。循环通过 `Offheap` 本身读取它，只要 `Offheap` 借出它的内存，
++       就使用向量指令；如果它是 `Holding`，循环还会写入它，
++       这不需要 `Updatable` 的实例。
++   entry .offheap   位于 `Offheap` 所在之处的字节

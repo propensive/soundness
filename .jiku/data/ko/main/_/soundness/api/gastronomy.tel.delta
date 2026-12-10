@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 27 0 170dfaef9bbe626c063e2bd53d3fcead
++   entry .hash   `blake3`가 있는 프로바이더에서 얻는 `Hash in Blake3`: Soundness 프로바이더
++       이름은 `BLAKE3`이고 HMAC 이름은 `HMAC-BLAKE3`인데, 이를 구현하는 JCE 프로바이더는
++       없습니다. 키 지정 BLAKE3는 HMAC이 아니라 `.keyedHash`입니다. `Tuning.Simd`가 스코프에
++       있으면, 이 해시의 다이제스트 계산은 긴 입력의 청크를 벡터로 압축합니다.
++   entry .digestion   새 배타적 BLAKE3 `Digestion`, 32바이트 출력
++       `SoundnessHashing.blake3`가 제공하는 것입니다. 어떤 윈도로든 바이트를 덧붙이고 `digest()`를 한 번 호출하십시오.
++       `.hashOf`, `.keyedHash`, `.deriveKey`와 마찬가지로 `Tuning`을 받습니다.
++   entry .Tuning   긴 입력의 청크를 한 번에 하나씩 압축할지, 벡터로 여럿을 한꺼번에 압축할지
++       기본값인 `Scalar`, 또는 `import performanceTuning.simdBlake3Hashing`으로 고르는 `Simd`입니다.
++       `Simd`에서는 입력의 마지막 바이트 앞에 1킬로바이트짜리 완전한 청크가 16개 이상 있을 때마다,
++       그 청크들을 Phalanx 루프의 레인 하나에 청크 하나씩 대응시켜 함께 압축하고, 순서대로 트리에
++       잇습니다. 루트일 수도 있는 마지막 청크는 따로 압축됩니다.
++       다이제스트는 어느 쪽이든 같습니다. 벡터는
++       `--add-modules jdk.incubator.vector`로 시작한 JVM에서만 사용됩니다.
++   entry .hashOf   동결된 바이트 배열의 BLAKE3 해시, 임의의 출력 길이로
++       `Blake3.hashOf(input, length)`: 일반 해시로, `length`가 달리 말하지 않으면
++       32바이트입니다. BLAKE3의 출력은 확장 가능한 스트림이므로, 더 긴 길이는 다른 해시가
++       아니라 같은 스트림의 더 긴 접두사입니다.
++   entry .keyedHash   32바이트 키 아래에서 입력의 키 지정 BLAKE3 해시, 임의의 출력 길이로
++       `Blake3.keyedHash(key, input, length)`: 키가 알고리즘의 초기 상태를 대신하는 메시지
++       인증입니다. 키는 정확히 32바이트여야 하며, 그 밖의 길이는 패닉
++       _BLAKE3 key must be 32 bytes_입니다.
++   entry .deriveKey   컨텍스트 문자열과 입력으로부터 키 자료를 파생함, 임의의 출력 길이로
++       `Blake3.deriveKey(context, material, length)`: 컨텍스트(`t"myapp 2026-01-01 session key"`
++       같은, 고유하고 애플리케이션에 특화된 텍스트)는 derive-key-context 모드로 해싱되어
++       키가 되고, 그 키 아래에서 자료가 해싱되므로, 같은 자료에서 서로 다른 목적으로 파생한
++       키들은 서로 관련이 없습니다.
+
+@ 0 1 0 1a1379b0fe18ff48067f00a6eb391851
++ entry .performanceTuning   다이제스트를 하나도 바꾸지 않는 속도 튜닝, 각각 이름으로 임포트하는 given
+
+% 1 1 0 19201b4e83c226771ae98d3985506135
+
+@ 0 1 0 17f2c2ac696d0b760bf5489d61bf64b0
++       엄브렐라에서 병합되는 같은 패키지에 monotonous의 `simdHexEncoding`도 있습니다.
+
+% 2 1 0 1f88b9f2675c43bd0737703a1207996d
+
+% 3 1 0 015d4efb3883f50214206bfb81553669
+
+% 0 1 0 1f8f1a8aaac2f0500ff6949c29bb87c1
+
+% 1 1 0 1b37065c59bc85e70334f82a3ef5f552
+
+@ 0 2 0 19df2b0a5103baff12a3cac2b824c535
++   entry .simdBlake3Hashing   `Blake3.Tuning.Simd`: 긴 입력의 청크를 벡터로 압축함
++   entry .scalarBlake3Hashing   `Blake3.Tuning.Scalar`, 기본값: 청크를 하나씩 차례로 압축함

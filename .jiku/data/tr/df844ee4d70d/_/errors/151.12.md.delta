@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 1 0 1c18272d96936f240f347ca767fe6050
++ # `↯/s.151.12` — Bir koleksiyon bu biçimde gruplar hâlinde alınamıyor
+
+@ 0 2 0 114208853a0041b015c79063016db17a
++ Phalanx'ın `simd` makrosu tarafından, `every`, `littleEndian` ya da `bigEndian` ile bir döngünün
++ veremeyeceği bir şey istendiğinde derleme zamanında bildirilir.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Neden
+
+@ 0 10 0 07725effbcfb41910997fdbac9f2c286
++ Bir koleksiyonu gruplar hâlinde alan bir döngünün her konumunda o koleksiyonun birkaç öğesi vardır.
++ `every` her gruptan birini adlandırır; `littleEndian` ve `bigEndian` ise her grubun baytlarını
++ başka bir türün tek bir öğesi olarak alır. Böyle bir döngünün kodu, bir grubun boyutuna ve bir
++ öğenin gruptaki yerine bağlıdır; bu yüzden ikisi de döngüde yazılı sayılardır: 2 ile 8 arasında
++ bir boyut ve boyuttan küçük bir yer. Bir koleksiyon tek bir boyuttaki gruplar hâlinde alınır.
++ Bu durumda şeridinin bir konumda tek bir öğesi yoktur; bu yüzden yalnızca her gruptan biri ya da
++ grupların baytları olarak okunur ve yazılır, komşusu da yoktur. Yalnızca bir koleksiyonun öğeleri
++ gruplar hâlinde alınır, onlardan üretilmiş bir değer değil. Yalnızca bir bayt koleksiyonu, birden
++ fazla bayttan oluşan başka bir türün öğeleri olarak alınır. Ve bir döngü bir koleksiyona
++ ya her gruptan biri olarak ya da başka bir türün öğelerinin baytları olarak yazar, ikisi birden olarak değil.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Örnek ileti
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0c5e2ab96d4d6d460d2f41dac72c4d69
+
+% 1 1 0 0a4797a33e02c4be1bef71f914f4c243
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Çözüm
+
+@ 0 3 0 0aa1d70267cf067c11bf4d12c8346e5f
++ Grubun boyutunu ve gruptaki yeri sayı olarak yazın; bir koleksiyon için döngüsü boyunca tek bir
++ boyut kullanın; ve şeridini yalnızca `every`, `littleEndian` ya da `bigEndian` üzerinden okuyun.
++ Öğeleri tek tek de kullanmak için koleksiyonu ikinci bir döngüye alın.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Ayrıca bakınız
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Kaynak: `lib/phalanx/src/core/phalanx.protointernal.scala`

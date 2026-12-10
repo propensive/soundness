@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 1 0 1c18272d96936f240f347ca767fe6050
++ # `↯/s.151.12` — Una collezione non può essere presa a gruppi in questo modo
+
+@ 0 2 0 114208853a0041b015c79063016db17a
++ Sollevato in fase di compilazione dalla macro `simd` di Phalanx quando a `every`, `littleEndian` o `bigEndian`
++ si chiede qualcosa che un ciclo non può dare.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Causa
+
+@ 0 10 0 07725effbcfb41910997fdbac9f2c286
++ Un ciclo che prende una collezione a gruppi ha diversi suoi elementi in ogni posizione.
++ `every` indica uno di ciascun gruppo, e `littleEndian` e `bigEndian` prendono i byte di ciascun
++ gruppo come un elemento di un altro tipo. Il codice di un ciclo del genere dipende dalla dimensione di un gruppo
++ e dalla posizione di un elemento al suo interno, quindi entrambi sono numeri scritti nel ciclo: una dimensione da 2
++ a 8, e una posizione minore della dimensione. Una collezione si prende a gruppi di una sola dimensione.
++ La sua corsia quindi non ha un singolo elemento in una posizione, perciò si legge, e vi si scrive, solo come
++ uno di ciascun gruppo o come i loro byte, e non ha vicini. Solo gli elementi di una collezione
++ si prendono a gruppi, e non un valore ricavato da essi. Solo una collezione di byte si prende come
++ elementi di un altro tipo, che ha più di un byte. E un ciclo scrive in una collezione
++ come uno di ciascun gruppo, o come i byte di elementi di un altro tipo, e non in entrambi i modi.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Messaggio di esempio
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0c5e2ab96d4d6d460d2f41dac72c4d69
+
+% 1 1 0 0a4797a33e02c4be1bef71f914f4c243
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Soluzione
+
+@ 0 3 0 0aa1d70267cf067c11bf4d12c8346e5f
++ Scrivi come numeri la dimensione del gruppo e la posizione al suo interno; usa una sola dimensione per una collezione
++ in tutto il suo ciclo; e leggi la sua corsia solo tramite `every`, `littleEndian` o `bigEndian`.
++ Per usare anche gli elementi uno alla volta, prendi la collezione in un secondo ciclo.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Vedi anche
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Sorgente: `lib/phalanx/src/core/phalanx.protointernal.scala`

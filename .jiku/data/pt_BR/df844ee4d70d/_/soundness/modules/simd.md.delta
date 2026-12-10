@@ -1,0 +1,1049 @@
+jiku 2 language
+
+% 0 1 0 00079f32da60de59066448e39aa4f86f
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Visão geral
+
+@ 0 4 0 14764cb4bbfbb8f712b7408596d8596e
++ Um processador pode aplicar uma instrução a dezesseis, trinta e dois ou sessenta e quatro bytes de uma vez. Isso
++ é [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data), e torna uma
++ busca em um array de bytes, ou uma contagem deles, várias vezes mais rápida que um laço que
++ pega um byte por vez.
+
+@ 0 3 0 0f57fcf0112d1a1111a203f7d3c675bb
++ Um laço SIMD é escrito como uma lambda sobre um elemento de uma coleção. A lambda nunca é executada. Ela
++ é lida enquanto o código compila, e compilada em um laço de instruções vetoriais, de modo que o corpo é
++ escrito uma vez, para um elemento, e aplicado a um registrador inteiro de elementos a cada passo.
+
+@ 0 4 0 0aa6b26e5e277dd402106fbe96d9b509
++ As instruções vetoriais são as da [Vector API](https://openjdk.org/jeps/537) da JVM. A
++ mesma lambda também é compilada em um laço comum, que roda onde quer que a Vector API não esteja
++ disponível, e dá os mesmos resultados. Qual dos dois são os laços de um programa é a escolha
++ de um [backend](#backends), feita por um import.
+
+@ 0 1 0 05625bf9496e22a8118e1e8ff10e38e9
++ ### Sobre laços vetoriais
+
+@ 0 5 0 1e59e08a358975a909f30a231a22d2be
++ Um laço SIMD escrito à mão tem mais maneiras de dar errado que o laço que ele substitui. O array
++ precisa ser dividido em registradores inteiros e nos poucos elementos que sobram. Cada operação precisa ser
++ escolhida para a largura do elemento. Uma busca precisa transformar um registrador de respostas em uma única
++ posição. E o mesmo código ainda precisa rodar em uma máquina, ou em uma JVM, que não tem instruções
++ vetoriais a oferecer.
+
+@ 0 5 0 093fc8d7fc164e721948b7def91c8443
++ Nada disso é escrito aqui. O parâmetro da lambda é uma *lane*: um valor que representa
++ um elemento em todas as posições do registrador ao mesmo tempo. Seus operadores são o vocabulário
++ das instruções vetoriais e nada mais, de modo que uma expressão que não poderia se tornar instruções
++ vetoriais não compila. A divisão em registradores, os elementos que sobram e o
++ laço para uma JVM sem a Vector API são todos gerados a partir dessa única lambda.
+
+@ 0 3 0 0bfefa3261eac8bf0fe39ba22341fd03
++ A JVM já transforma sozinha os laços mais simples em instruções vetoriais. Ela não faz isso
++ com um laço que para cedo, como faz uma busca, nem com um que conta sob uma condição, e
++ esses são os laços que mais ganham.
+
+@ 0 3 0 0802a45c77b70f16093936cd19a39340
++ Tudo vem do pacote `soundness`. O segundo import escolhe a codificação do
++ texto nos exemplos, o terceiro escolhe o [backend](#backends) dos seus laços, e o último
++ permite que eles imprimam seus resultados:
+
+% 2 1 0 016f67236a34079f156c7975f8688d53
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 0ad8c67fd8bef5980269c09c59d9841c
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 09a64d8db38bf26b1bd5da855d003864
++ ### Contando e buscando
+
+@ 0 3 0 1871c163aa9fb9df1d75204625c60571
++ `simd` leva uma coleção para dentro de um laço e dá nome a um de seus elementos para a lambda. Uma
++ comparação desse elemento dá uma condição, e `count` é o número de elementos que
++ a satisfazem:
+
+% 2 1 0 05607fb4501a061f15def912fc22f40c
+
+% 0 1 0 074e34776adcae30091447954094816f
+
+% 0 1 0 1069a8481a8e284c08d962d0d6ef9177
+
+% 1 1 0 133da4b3181ba03f0731f3b2d8b08e7a
+
+@ 0 3 0 05b27aa916eeecc802dd456081aceead
++ `first` e `last` buscam. Cada um dá a posição de um elemento que satisfaz a
++ condição, ou `Unset` se não houver nenhum. `exists` pergunta apenas se há algum, e `all`
++ se todos os elementos satisfazem:
+
+% 2 1 0 1f7c634247ccec111e186b8186fd7ed0
+
+% 0 1 0 17c08d9b6f181a730dea3724233d2e65
+
+% 0 1 0 0eb54662f56c5b2000cb0f4c1414fd91
+
+% 0 1 0 0359494d0bf8ebda1ecf9b9beec56b70
+
+% 1 1 0 01cbaf053071b47405f8d083c14b1f0c
+
+% 3 1 0 1f53913f011d0ebc11df70a1934a48e6
+
+% 4 1 0 024f6521ed7e30bf103a573872232098
+
+% 5 1 0 035234cbddfd04ef0a2d479544b6f217
+
+% 0 1 0 07f588d9bd1220441c7f28b625db43f3
+
+% 0 1 0 1cab5d1ae4558b4109954594c4c8d248
+
+% 0 1 0 1696a426445ab646170e70317e0bccb8
+
+% 0 1 0 02767b9f18f7be851d96fe1768e77ac3
+
+% 1 1 0 1104efd74fa62a7a12396d93f6c2581a
+
+@ 0 3 0 094cc663660cdac20f9828f7472b127a
++ Uma posição é um `Ordinal`, que `inspect` escreve como o lugar que ele nomeia, de modo que a primeira vírgula
++ é o sexto byte. Um valor opcional presente é escrito entre colchetes de canto. Uma busca para
++ no primeiro registrador que contém uma resposta, e não lê o resto da coleção.
+
+@ 0 3 0 04b2c1db8d5fa10f068a245e2170d0e3
++ `positions` dá a posição de cada elemento que satisfaz a condição, em ordem, em
++ um array próprio. Esse é o índice que um parser faz das linhas ou dos campos de um
++ texto:
+
+% 2 1 0 1f77f6fefa6a885707bf22e845d7f439
+
+% 0 1 0 02d1f3ed078e6e4115e49b39de933083
+
+% 1 1 0 1516ebec4b690d180b00b91bd338d50e
+
+% 3 1 0 1f01ff6a8974483f19b46d2a8537a09f
+
+% 4 1 0 0ab9e5a770bc621d0655443bf5519e6b
+
+% 5 1 0 0fd28432525355740a7165b7984f13e2
+
+% 0 1 0 15e45898b543db050eb2f65715648037
+
+% 1 1 0 05efa3016ce4516e15ed9a12be4cd2c8
+
+@ 0 2 0 0d06e0b20f3270e5104af590505b30db
++ O laço roda duas vezes, uma para contar as posições e outra para escrevê-las, de modo que o array é
++ criado exatamente com o comprimento necessário.
+
+@ 0 4 0 1b5972468a6372600a3434cd7604adeb
++ `bitmap` dá a mesma resposta em outra forma: um bit para cada elemento, ligado onde o
++ elemento satisfaz a condição, em um array de palavras de 64 bits, com o bit mais baixo de cada palavra
++ primeiro. Um mapa desse tipo é o que um parser examina em busca da próxima aspa ou da próxima vírgula sem
++ olhar o texto de novo:
+
+% 2 1 0 11930364febe1e411497480274481299
+
+% 0 1 0 14f2624d6c3131fd00fee9a445a66179
+
+% 1 1 0 0ee205a117c5696618abe059c21552c6
+
+@ 0 1 0 0567eda95afa9a5e058203739e896b81
++ ### Redução
+
+@ 0 4 0 0ca1f7b70ebc9c6105ca63e959fadc0d
++ `total`, `minimum` e `maximum` reduzem os próprios elementos a um único valor: sua soma, o
++ menor deles e o maior. A aritmética é a das instruções vetoriais: um elemento
++ de uma coleção de bytes é um byte, então o total dá a volta em oito bits, como faz `x*2`. `minimum`
++ e `maximum` são `Unset` para uma coleção sem elementos.
+
+@ 0 1 0 0c77548c857e6682158067cfed22a966
++ Uma tupla de reduções é calculada em uma única passada:
+
+% 2 1 0 05d595f830b9f9da0865cb8c3fb9e7c3
+
+% 0 1 0 102b406bf2f9ed310f1d725487830a97
+
+% 1 1 0 1bfc2b2b5457fb861a44f20bdaac6578
+
+% 3 1 0 1c7c2c64fa8cb8c105157ea87da3c41f
+
+% 4 1 0 065f75cec6af97731ca8398cc7cf5511
+
+% 5 1 0 0192d79327e12d2b038cdf6b99751098
+
+% 0 1 0 0bbd541682de53e208a9203a6e47259d
+
+% 0 1 0 077bc243785dc2d01613d1a146811e35
+
+% 1 1 0 0af477c908db09c70bf680831f57eed2
+
+@ 0 1 0 05a2c03003271a1811bd2a6546f77bcd
++ ### Várias coleções
+
+@ 0 2 0 0e6ca6b374886fac1bd43a56efac7ded
++ Um `simd` dentro da lambda de outro acrescenta sua coleção ao mesmo laço. O aninhamento é um único
++ corpo de laço, em que cada lambda nomeia um elemento da sua própria coleção, na mesma posição:
+
+% 2 1 0 013914f7516a35190374f1e0bbf704e8
+
+% 0 1 0 16c8f0bd89b393181f5964549c90a14e
+
+% 0 1 0 163c5f1477b1c7c5124ba14cda3eca15
+
+% 0 1 0 1a658d56209d1e4b0c0c9c815c9b17fd
+
+% 0 1 0 1a4830b00b0bb9a519589d4ed0db171a
+
+% 0 1 0 0df770b8c26cd6a30645c2c18b988d3c
+
+% 0 1 0 01f02bab6e06c94d03cbd2dd2224fea6
+
+% 1 1 0 1730d11579f2f1e41cc92fca44c726d8
+
+% 3 1 0 1a3c76638bdbbc3007e01d27131cdfe8
+
+% 4 1 0 0b0456359c1daacc1e312cf5693615f4
+
+% 5 1 0 0e1b06d55dd2749809c1e026ae39261c
+
+% 0 1 0 130987ac5a3ebb861860d6a2e51d791e
+
+% 1 1 0 076327c94f26041506137b11c64a104d
+
+@ 0 1 0 07e54458719ca8c319085b2cc6c5aca9
++ O laço percorre tantos elementos quantos a menor de suas coleções contém.
+
+@ 0 1 0 069605434eebde7b180c61c4220aeb3d
++ ### Gravação
+
+@ 0 2 0 07c636eaf562ebf10b29030607b5a807
++ Grava-se em uma lane com `x() = value`, que reescreve o elemento na sua própria coleção.
++ Uma gravação sob uma condição deixa os outros elementos como estavam:
+
+% 2 1 0 0039ed49b6d8f01a1092a36cefde9912
+
+% 0 1 0 03786b612d63400512ec65e5a335e2f3
+
+% 0 1 0 162703044bda36941cc27e88eb5b4c7a
+
+% 1 1 0 1cb3749db3b93a7812e979b4c9776160
+
+% 0 1 0 113985515d47d2e311cfd2624cbd0c27
+
+% 1 1 0 1f431733ef11875f0acbd4c80ff7f5e2
+
+% 3 1 0 0df1a0e1c21aadf4126a2d85d2a93c94
+
+% 4 1 0 1e02e1afed68ba7a0de0a5e42470b679
+
+% 5 1 0 0c85b65ca3b0a04f0a50826b90a09aa6
+
+% 0 1 0 15fbf129e851f327185fc3ff8f79b1f2
+
+% 1 1 0 1f06f9c17d7b72841d4505a893455b8b
+
+@ 0 2 0 0fdf4cae08b874ad0bba97ddffa58efa
++ O resultado pode ser gravado em qualquer coleção do laço: a primeira, a segunda, ou uma terceira
++ que nem é lida. Aqui dois arrays são somados, e nenhum deles é alterado:
+
+% 2 1 0 0610657a2880c273020a8fe5351dd6aa
+
+% 0 1 0 009a57e5a02e64b515adc3196d238e49
+
+% 0 1 0 1fe0e03b80bb7e8607f974f115d8486d
+
+% 0 1 0 0648ae3f05a268ea1054849227a42274
+
+% 0 1 0 0e3c1faeeec69f0802d0c6d3209f391d
+
+% 0 1 0 0389123e5f754863060d5d834ef4c3f7
+
+% 0 1 0 077f1ff3aa0d995408d6e40f79d0adb5
+
+% 0 1 0 14da3e7fea4c606c1981a383c0ac48b9
+
+% 1 1 0 05a1ad6c45392c6807a7062a09646991
+
+@ 0 3 0 1134c5766ae7223a1f0e97bd5bb955f3
++ Uma lane sempre representa o elemento que foi carregado, mesmo depois de uma gravação nela. A ordem
++ das instruções em um laço, portanto, não importa, e dois resultados podem ser gravados em uma
++ passada, cada um calculado a partir dos elementos originais:
+
+% 2 1 0 030815247143fd181a37ba3d493aaa1a
+
+% 0 1 0 0394dd6a5109ef9d0392dda06780e830
+
+% 0 1 0 060e166edc0f9f59131e2c4b4415554a
+
+% 0 1 0 13a67f033247379e1930c4c533661ba6
+
+% 0 1 0 0e1f83f4eb4591af141a5ffa9120d791
+
+% 0 1 0 014f9f3acc3267850adcd355e03ebc3a
+
+% 0 1 0 017d2bbe2d80358e1a3d5bf923c19a7e
+
+% 1 1 0 131ced3a9242ae6009230b5628018b32
+
+@ 0 1 0 01d489ad86e6ac6308ea7dd56d5137f5
++ `sweep` dá o resultado como um novo array, sem que um tenha sido criado para ele:
+
+% 2 1 0 103b4ab838045af4105858f594dc4929
+
+% 0 1 0 0c47a8270db5700f11bd231dabaef1dc
+
+% 1 1 0 0a414558e53e74911bed60cb57fc8a46
+
+@ 0 1 0 1b0aa8579bdb15441c061be469a6523b
++ ### Números
+
+@ 0 3 0 02aa0c8b340b08e010f2754686f8ccb0
++ Uma lane é do tipo que sua coleção contém: bytes, shorts, ints, longs, floats ou doubles.
++ Um laço trabalha em um único tipo, e sua aritmética é a desse tipo, de modo que uma lane de ints dá a volta como
++ um `Int` faz:
+
+% 2 1 0 1dbbc419d1db36eb1ffd5904c1f84845
+
+% 0 1 0 0512f2a387b966cb146846ad41c80cd3
+
+% 0 1 0 0ca58bc6994a4f750e4e72b1e91ca173
+
+% 0 1 0 0bbf2b883773fbdf1e977a711680e52a
+
+% 1 1 0 08ace9bf1bc286411b117c6db7a2f43d
+
+@ 0 2 0 119591eaf5ba55091d00656c044540f7
++ Lanes de floats e doubles podem ser divididas, o que as outras não podem, e não têm operações
++ bit a bit:
+
+% 2 1 0 140868359a49722d156122da85d50bf6
+
+% 0 1 0 17970f7ca48ea00f0dfacfbaa06a574f
+
+% 0 1 0 1f4982168224f6b00fb9ed23459ef4dd
+
+% 0 1 0 0316696cdfd343260c1c4f6b8fd58747
+
+% 1 1 0 130a35dd3503e78d0238c592afea5568
+
+@ 0 3 0 1d97269b15ce1da517c21d4b0d910b65
++ Uma lane também pode ser de um tipo que, por baixo, é um desses números, como os tipos sem sinal
++ `U8` e `U32`. Sua aritmética é a do primitivo, e sua ordem é a do próprio tipo, de modo que um `U8`
++ de 200 é maior que um de 100, o que os bytes que eles são não seriam:
+
+% 2 1 0 0afeaf18c654d91c07ab0b87b173be3b
+
+% 0 1 0 1e045b3a8dbf9edd1f3d1b1ec8bec02c
+
+% 0 1 0 0b667aced3ceeb7e073b7332b5042ed4
+
+% 0 1 0 105b5f1eea6b3a970f874c77b26c64cf
+
+% 1 1 0 0a54dbf4e2ed8bd7100b0a6cb001e5e9
+
+% 3 1 0 13e12e90c4cb1c230d01b639608e01b7
+
+% 4 1 0 01d4fe5d1fca52c50f69dbb7551c8cf7
+
+% 5 1 0 18b9dcf12e80abca07319c9a14d1c0bc
+
+% 0 1 0 19cf8f04a3bc6a7e1f88477fd1039e51
+
+% 0 1 0 08af1560f6e457a01c3cfc083394915c
+
+% 1 1 0 0a09cef17f87d35e106192def8bce272
+
+@ 0 2 0 0da9e7972446447917ed1c382c6b7087
++ Um operando de fora de um laço assim é um literal que o tipo pode conter, ou um valor do
++ próprio tipo.
+
+@ 0 3 0 14a7703b74aa3c91021920442f934c83
++ `index` é a posição de cada elemento, como uma lane do mesmo tipo daquela a que ele é
++ pedido. É um operando como qualquer outro, então pode numerar os elementos de uma coleção, ou
++ ponderá-los:
+
+% 2 1 0 1cdf499e775738301064073102c77ad8
+
+% 0 1 0 14a7112a3bdb7a9b1b01f9f30e9ae9cc
+
+% 0 1 0 137650362846d7340cae3f22f9b76e51
+
+% 0 1 0 132ace01bcd1ea1b1e2a6413280e90c7
+
+% 1 1 0 1db26b123122f03d16a02869fbff0879
+
+@ 0 2 0 01921a983c2b250617bcd1ebbc96a4c5
++ O índice é um número do próprio tipo da lane. Em uma lane de bytes, ele dá a volta depois de 256 elementos,
++ como qualquer byte.
+
+@ 0 5 0 021cb7875bf0faf50d593a40e133760b
++ A soma de floats ou doubles depende da ordem em que eles são somados, e um laço vetorial
++ soma os elementos de cada lane antes de somar as lanes entre si. Seu resultado pode diferir nos
++ últimos dígitos do de um laço que pega um elemento por vez, e do seu próprio resultado em
++ uma máquina cujos registradores são mais largos. Um laço que faz uma soma assim, portanto, não
++ compila:
+
+% 2 1 0 0de3aac86eb97922073bc5a5b588d48e
+
+% 3 1 0 168f34baf5fa13fd1646af1ad5aa1fca
+
+% 4 1 0 1caee222f77facb409b4ac55b5fe7e64
+
+% 5 1 0 0055039d0e25cf320edbff5bfdbdbbf9
+
+% 0 1 0 138579e8cad8c38d1a579b68ff7a0f07
+
+% 1 1 0 118d60517e7e29570c8cde431162b6de
+
+@ 0 2 0 1988d8faa855b98c154919893fc78099
++ Um import declara que a diferença é aceitável. Somas de números inteiros são exatas e não precisam
++ de nenhum:
+
+% 2 1 0 1a7c79ff01f8314707924e8b5ca86bec
+
+% 0 1 0 1081a698db1fbc8a129c714cd595b2a7
+
+% 0 1 0 19f5822b3d624808014d5a919cd47b0b
+
+% 1 1 0 042754076ad85fd21fa151d73319541b
+
+% 3 1 0 1da41bc4d774e4a30a7b96b90da3a7f4
+
+% 4 1 0 161547679481ab390a5298afb764f72b
+
+% 5 1 0 0f750ef59771808d1280c7c53415fc8e
+
+% 0 1 0 06eb0385bc47115f1ac494cfb949ce17
+
+% 0 1 0 1655fa393637fe5e00756126e7403b8b
+
+% 0 1 0 07ffa8decd4d113305102655f5f91ca5
+
+% 0 1 0 1c3f9b550efcc7de1286cc8d047cbe8f
+
+% 1 1 0 1c036afb6276b6581594b8f4b8b39b90
+
+@ 0 1 0 08737c6c96eea49e0c59a8cbd3b7f115
++ ### Conversões
+
+@ 0 5 0 1af7984a095fbf201fc17632c27d11de
++ Um laço trabalha em um único tipo, que é o tipo de toda operação nele. Uma coleção de outro
++ tipo participa sendo convertida. Um elemento é convertido à medida que é carregado, com `byte`,
++ `short`, `int`, `long`, `float` ou `double`, que dão o que a conversão de um número para
++ esse tipo dá. Assim, os bytes de um texto podem ser totalizados como ints, e o total não dá a volta em
++ oito bits:
+
+% 2 1 0 1d0192aee5fa878e03d392c038d0e068
+
+% 0 1 0 0dcb1cc4402dba2a059f9ae5a653fa28
+
+% 1 1 0 146d5619632b04e11b4c543a412368a0
+
+@ 0 2 0 174611874be40001024ee92a85fe5451
++ O que um laço grava é convertido à medida que é gravado, quando é gravado em uma coleção de
++ um tipo diferente daquele em que o laço trabalha:
+
+% 2 1 0 111dadd3b4c97a220b0f679010306760
+
+% 0 1 0 1c0732d83cf77706144beee6399be881
+
+% 0 1 0 04ff83f34da9f6d80a10fb128cb63a9f
+
+% 2 1 0 1247312d0c203a97171603b2e9893d4d
+
+% 0 1 0 09d5010af455ac211b70759cb974f858
+
+% 0 1 0 068f58bc8632785e115c2c6d03ce3887
+
+% 0 1 0 096732266165478e0b997bda644e89c1
+
+% 0 1 0 068e79610df9e7e9013dcae7f8391fc9
+
+% 0 1 0 085c5112645d03b00e962dfc8c774d18
+
+% 1 1 0 0922804dc022d4a307d3cfb53329b983
+
+% 3 1 0 1de4007323371e510ececebe61954c32
+
+% 4 1 0 02b7627e2f51850f179d624d756d288e
+
+% 5 1 0 1186435e2f17ab13061ce42aba4192dc
+
+% 0 1 0 19dd48d78f0b068d1aa8c11b055184d3
+
+% 1 1 0 145ad1819e82d430193576eb37322c55
+
+@ 0 4 0 0dac2f01292bdb8f00c2ce6a1cf41787
++ Essas são as únicas conversões: de um elemento, de um vizinho ou de um índice à medida que é carregado, e de
++ tudo o que é gravado. Uma expressão no meio de um laço não é convertida, então
++ escreve-se `a.int + b.int`, e não `(a + b).int`. Um elemento de um tipo sem sinal, como
++ `U8`, é convertido como o número que ele representa.
+
+@ 0 3 0 00f3228a62a79ccc02c487a56b5b1ca2
++ Com a Vector API, cada passo de um laço assim pega tantos elementos quantos cabem em um registrador do
++ tipo mais largo nele: quatro por vez para bytes e ints, quando um registrador contém dezesseis bytes
++ ou quatro ints.
+
+@ 0 1 0 04607ee45d47a9fe1b354eae6f50bf50
++ ### Filtragem
+
+@ 0 4 0 18b2883319fd608208084ad1690bca92
++ `filter` dá a lane apenas dos elementos que satisfazem uma condição. O total, o
++ menor e o maior de uma lane filtrada são tomados apenas sobre esses elementos, e o menor
++ ou o maior de nenhum é `Unset`. Varrida com `sweep`, uma lane filtrada é um array apenas desses elementos,
++ um ao lado do outro:
+
+% 2 1 0 15d0cfbd7086f4b017b90390963b7424
+
+% 0 1 0 1b2f71143189557d02de7d5225e1fbb4
+
+% 0 1 0 0f9923581e3d7f1502745ba9c06600b3
+
+% 1 1 0 0925433893bc20830784f16f0f788135
+
+% 3 1 0 10d654ba6e646d671a221b3eeef48d73
+
+% 4 1 0 10814d54565da69b17d21e121bd95255
+
+% 5 1 0 09678bac61decded0bb76299a5a1cc93
+
+% 0 1 0 02431a8bd1139e70035c3cabce27646b
+
+% 0 1 0 08a85ea417f87afe143833bc73d798e3
+
+% 1 1 0 1f4f5db27819f58112d72337d759e221
+
+@ 0 2 0 14180405d616c0f418032e77fb3ed596
++ Uma lane filtrada não é um operando, já que seus elementos não estão mais um em cada posição. Ela
++ pode ser gravada, o que a grava apenas onde sua condição vale.
+
+@ 0 1 0 16f95e353f4a140201050a2df6ba1943
++ ### Vizinhos
+
+@ 0 3 0 10b9d9c50e5eebad11d9cdca8aa963e4
++ `earlier` e `later` dão os vizinhos de um elemento: o elemento da mesma coleção
++ que está a alguma distância antes dele, ou depois. Um laço que os usa calcula cada resultado
++ a partir de vários elementos, como faz uma diferença ou uma soma móvel:
+
+% 2 1 0 1839a81defceda080ef976f963f79236
+
+% 0 1 0 0c9bb0d49ead25d3135b7678b7680687
+
+% 0 1 0 0fd1574e5ca5e98811092a61d46f5abd
+
+% 0 1 0 06978e63c4627f7605932e329f61c5a2
+
+% 0 1 0 15b15aa3e756df2d14417442cb766d25
+
+% 0 1 0 1acd02253df7edc502a9aa8c790094d9
+
+% 1 1 0 10fe06f102f3dbe20bed42dcc761745b
+
+% 3 1 0 11da3cbf4531661c094ef260f1926a15
+
+% 4 1 0 149d636f55a472b61059a28a57c903f1
+
+% 5 1 0 0ba04596919a9dfb1de5f10a48a56f55
+
+% 0 1 0 09a5eb07133a964504e644c3d45dd3db
+
+% 1 1 0 074626aa34bcce4c0656bde6b9151799
+
+@ 0 3 0 0daba49dab01b9361ea8eb849887f0bd
++ Onde não há vizinho, porque ele estaria antes do primeiro elemento do laço ou
++ depois do último, o vizinho é zero. Assim, o primeiro dos `steps` é a própria primeira
++ leitura. A distância é avaliada uma vez, antes do laço, e é a mesma para todo elemento.
+
+@ 0 4 0 12b59cf7b2483f851da17f246a9b14c6
++ Só um elemento de uma coleção tem vizinhos, então escreve-se `x.earlier(1) + 1`, e não
++ `(x + 1).earlier(1)`. Uma coleção cujos vizinhos são lidos não pode ser gravada pelo
++ mesmo laço, já que um vizinho que já tivesse sido sobrescrito não seria mais o
++ elemento que estava ali: os resultados vão para outra coleção.
+
+@ 0 1 0 11a8d4ff66254d56186d1e1f38e0e62d
++ ### Bits e tabelas
+
+@ 0 3 0 1249e57ebc7471f5145faf6a4a70f739
++ Os bits de cada elemento de uma lane de números inteiros são deslocados por `<<`, `>>` e `>>>`, como os de um
++ `Int`: para cima; para baixo, mantendo o sinal; e para baixo, preenchendo com zeros. O número de posições
++ é escrito no laço, e é menor que a largura de um elemento.
+
+@ 0 4 0 0e7ff24de1d88f9a02a442bdf00e613b
++ `lookup` substitui cada elemento por uma entrada de uma tabela. A tabela tem dezesseis entradas, e
++ a entrada é escolhida pelos quatro bits mais baixos do elemento. Isso é uma única instrução, e muitas
++ transformações de bytes são feitas a partir dela: aqui cada byte é escrito como dois dígitos
++ hexadecimais, um obtido da sua metade superior e outro da inferior:
+
+% 2 1 0 1e8cf1414238b5d504b9b9960a7ca326
+
+% 0 1 0 0e76cd58d5f515011f572589481ddaa9
+
+% 0 1 0 1bbec1c9c90a58640000f13b10f7b7df
+
+% 0 1 0 1659a769b4966e38098f39acbeafb703
+
+% 1 1 0 180cfbf857b1e0ef0de3f81b48a24953
+
+% 3 1 0 1bf548aa3c67a2fa1d06e474c6d3082a
+
+% 4 1 0 0fff3667c6f77b9c101c665e80dcea66
+
+% 5 1 0 156c50778dcb6aca0c1689f3bdb2a504
+
+% 0 1 0 11213625c69049590bc7d038807e1863
+
+% 0 1 0 0b3f6377260137941d1dfb8c96930157
+
+% 1 1 0 0e4848097bd7c8ce11f0087733221b99
+
+@ 0 2 0 00025db4322eda8918a52d9cb8df8238
++ Uma tabela com menos de dezesseis entradas é zero além do seu fim, e só uma lane de bytes pode
++ ser consultada em uma tabela. A tabela é a mesma para todo elemento.
+
+@ 0 1 0 0d34132e853b6ad7098dc9c9bf075892
++ ### Totais acumulados
+
+@ 0 3 0 090daeff3b49bbc0037d161dfe65b46a
++ `totals` é a lane dos totais até ali: cada um de seus elementos é a soma dos elementos até
++ o da posição em questão, inclusive. É assim que um laço leva algo de cada
++ elemento para o seguinte:
+
+% 2 1 0 03e891183915841d1527f4f6bfc72b0d
+
+% 0 1 0 098fb6d4d97b59ff06140bc0ee3143ba
+
+% 0 1 0 17a9176a6b8b294d0beb1f568dc9245c
+
+% 1 1 0 081bb2f666928065151854bd048a782a
+
+% 3 1 0 0e99a239510def6e08be58280665bedc
+
+% 4 1 0 120d0c88df9010ea1da3f2b898c50bfb
+
+% 5 1 0 0f128e5dbc460640012f224bf63d39f0
+
+% 0 1 0 0f336c1d0f4be88311d2726c91929e90
+
+% 1 1 0 1326589cf3391b6f08f5cf9196d9c0f6
+
+@ 0 3 0 07e5cb8c5e44e16416ff8829a71d1a15
++ Um total acumulado é uma lane como qualquer outra, então pode ser um operando, ser comparado ou gravado. O
++ total acumulado de floats ou doubles precisa da mesma autorização que o seu total. Uma origem que
++ chega em partes leva seus totais acumulados de cada parte para a seguinte.
+
+@ 0 1 0 1bfa323b444a311514a70f445f5e9c01
++ ### Grupos de elementos
+
+@ 0 4 0 0b7b41a157d660fb0d04e39f91fb0b98
++ Todo laço até aqui deu um elemento para cada um que lê. `every` pega uma coleção em
++ grupos: `x.every(2)` é a lane do primeiro de cada par de elementos, e `x.every(2, 1)`
++ a lane do segundo. Um laço que pega uma coleção assim tem uma posição para cada grupo
++ inteiro, então dá menos elementos do que lê. Aqui dois dígitos hexadecimais se tornam um byte:
+
+% 2 1 0 1fbe6a2a781d20d00dfb76e7b592c752
+
+% 0 1 0 11ad273847469b371d5050c3a9318b29
+
+% 0 1 0 0236cc806ddc6cea167c0029e10e5f16
+
+% 0 1 0 0a9250c7f4bb8a231bc48ce4c34530d0
+
+% 0 1 0 15c82eb95f2e84bc123231e043acea19
+
+% 0 1 0 0b76fc1f3fcd700a1b87566858c48ca0
+
+% 1 1 0 09dc8b35f8dfb71a0ec7348fcda38631
+
+% 3 1 0 0261f824de52857306b392d9af3c6852
+
+% 4 1 0 10c135e6e9579fff080acde9cefe35b2
+
+% 5 1 0 0db8f1dc65a4e58413b7e68d3fff40d8
+
+% 0 1 0 0b8c5aa305de4a2a1a4391b0fe48f3f6
+
+% 1 1 0 09f7f0cf4439b32307e69c6ee704654c
+
+@ 0 2 0 0400405a0839d5da18480cbf236c7758
++ Uma gravação em um de cada grupo vai no sentido contrário, e dá mais elementos do que o laço
++ lê. Cada byte de `speech` se torna dois dígitos:
+
+% 2 1 0 1c1d42a77f2e272b1c917561f5b039d3
+
+% 0 1 0 17a5e71d51bca1b3056c1240ccdda101
+
+% 2 1 0 12e3475ceeddac97063e3dd78101e78e
+
+% 0 1 0 1760cf20053df1ce066ce4a123a29cbb
+
+% 0 1 0 0c9ec2e6b3705cc90d508ba3a03de12f
+
+% 0 1 0 18fa4fc63d9f97af18b8763e001a1349
+
+% 1 1 0 0408725c1fe3c4960aca5b9eccfb9a64
+
+@ 0 4 0 145d5b363385a391156aa2661c47245b
++ O tamanho de um grupo, de dois a oito, e o lugar de um elemento nele são escritos no
++ laço. Uma coleção é pega em grupos de um único tamanho, e sua lane passa a ser usada apenas por meio de
++ `every`. Os elementos que sobram no fim, que não formam um grupo inteiro, não fazem parte do
++ laço. Uma gravação em um lugar de cada grupo deixa os outros como estavam.
+
+@ 0 1 0 0984fe3524b0152f0e8b7846f4d793a5
++ ### Bytes como outros tipos
+
+@ 0 4 0 1fffd18bbbe19cd101f60f6bb937198f
++ Um formato binário guarda seus números como bytes. `littleEndian` e `bigEndian` pegam os bytes de
++ uma coleção de bytes como elementos de outro tipo, de dois, quatro ou oito bytes cada, com o
++ byte menos significativo primeiro ou o mais significativo. A coleção é lida onde está, sem ser
++ copiada para um array do tipo mais largo:
+
+% 2 1 0 03f494bcaac9b59d024dec32bd4dd261
+
+% 0 1 0 1e4f57e6c9b9791203fe7ce6d4cada4d
+
+% 0 1 0 10c3409ffdbf34b711e9ea94c39a8215
+
+% 0 1 0 1293d3dddb41ef2e06733dd9c6b2e0b9
+
+% 1 1 0 0751f1e3e1b65262054d7f882cda573c
+
+% 3 1 0 19406139aacca964148948cfa5e96e3c
+
+% 4 1 0 1aaf035e228082ec1a9d60c21f7adf68
+
+% 5 1 0 111f52de0251d9f01d6b999f6f6fb06b
+
+% 0 1 0 0e140d9a4b0d78fa0369d08683da7727
+
+% 0 1 0 1d11ee3d6c6efe391c3d80e782df876a
+
+% 1 1 0 186b3d59cfd8252b112a0dcacd4cc69c
+
+@ 0 3 0 0eeb56280364c9790b41f3ab91246280
++ Isso é um laço sobre grupos, como os que `every` cria, de tantos bytes quantos um elemento tem. O
++ elemento é convertido à medida que é carregado, como qualquer outro, então os shorts acima são totalizados como
++ ints. Uma gravação em uma lane assim, `x.bigEndian[Int]() = y`, escreve os bytes de cada elemento.
+
+@ 0 1 0 11dc8ee42a94f4151809c63e71725428
++ ### Cursores e streams
+
+@ 0 3 0 152dc100e2d29d551eb3a381eb2c0a49
++ Um [cursor](streams.md#parsing-with-a-cursor) ou um stream é uma origem cujos elementos chegam
++ em partes. Um laço sobre uma delas percorre as partes como se fossem uma única coleção, e o que ele
++ acumulou é levado de cada parte para a seguinte:
+
+% 2 1 0 184c9dee1149ca1d152c055c98f909e1
+
+% 0 1 0 1a069177d314c50d17245165bae6c3d9
+
+% 0 1 0 0dbb21f304a1bc520b5cff628eb54917
+
+% 1 1 0 19391d743a66bee7019a59c0c80bd923
+
+@ 0 2 0 0ed631d27d4e5cb201cf8ee92d4df88f
++ Um laço que apenas busca não lê além do necessário. Ele para no elemento que
++ decide a busca, e deixa a origem ali, de modo que a busca em um cursor é uma maneira de movê-lo:
+
+% 2 1 0 0de9ae3a09f09f6b133834c8253982a6
+
+% 0 1 0 14763a09c69ace3a0ef106f9bf686f62
+
+% 0 1 0 0693c0aa80b0048512d4c618034600aa
+
+% 0 1 0 073d00e7bae489910e3c5fb91082a7d2
+
+% 1 1 0 1dc368e74e6a69590097336d1b963fd1
+
+% 3 1 0 1378304051ef32ce12ab0d345b979f48
+
+% 4 1 0 193294bb6a891f0b12b671b93729039d
+
+% 5 1 0 1083f07b50efd6e5115d9824b16b7e45
+
+% 0 1 0 11aaae7fcfff4e831b29106f5341c955
+
+% 0 1 0 18444df8fe544c7d168bbb5e8625ee7a
+
+% 0 1 0 12388578082ea768173683a54322594f
+
+% 1 1 0 04d035e275a314dd1725e18ab14e602c
+
+@ 0 4 0 040020f5fa7c920b187c851505de37bf
++ Uma posição é contada a partir de onde a origem estava quando o laço começou. Nada depois do
++ elemento encontrado é pedido à origem, o que importa para um parser que lê de uma conexão
++ cuja outra ponta está esperando uma resposta. `first`, `exists` e `all` param assim. Todas as outras
++ reduções leem a origem até o fim, e um stream que foi lido até o fim é fechado.
+
+@ 0 3 0 0f14bd5c040b737f19ce7d1259cc30ca
++ Um laço sobre uma origem assim não tem outra coleção, já que as partes de duas não se alinhariam.
++ Ele não pode gravar, não pode criar um array com `sweep`, `positions` ou `bitmap`, e seus
++ elementos não têm vizinhos a ler e não são pegos em grupos.
+
+% 0 1 0 1a670f9437d7383a0a39ec766e840bbe
+
+@ 0 3 0 149b75a7113098e806435c0b9aedc9d4
++ Um [duct](streams.md#composing-a-pipeline) é um estágio de um stream. `Duct.simd` cria um a partir de
++ uma lambda, que dá cada elemento da saída a partir do elemento no mesmo lugar da
++ entrada. Seu argumento de tipo é o elemento:
+
+% 2 1 0 0f65714d6df61a620ae9ebf8728ec0cc
+
+% 0 1 0 086a4635549dcb910679ea4f2b054fe5
+
+% 0 1 0 0f456e1d78857bbe1a09fec8dbdd2c5f
+
+% 1 1 0 0e355bb38fd315b3168e85f0e9fbf091
+
+% 3 1 0 1613847d9c52732e0cd8e12860d8444e
+
+% 4 1 0 107992432c81e01608f9c43302e07942
+
+% 5 1 0 07a8a3256304f49c1212d4ba7ebbb21a
+
+% 0 1 0 03a60e1df8407b8710f118de001bed84
+
+% 1 1 0 0f7f6825f13789a70f4a872d8819d844
+
+@ 0 1 0 1a7bc212d33638b819ab8d4d923e1451
++ O estágio executa um laço para cada parte do stream que passa por ele.
+
+@ 0 1 0 1ad5eaaa472462cb03930817004296f3
++ ### Arrays exclusivos e congelados
+
+@ 0 4 0 04956ac26ebdb2240f94bef1480eb177
++ Quais coleções um laço escreve é lido do seu corpo. Só uma coleção cuja lane é
++ gravada precisa ser *exclusiva*: um array que pertence ao código que o criou, como um recém-saído
++ de `Array.allocate` ou `Array.thaw`. Toda outra coleção no laço é apenas lida, e pode
++ ser compartilhada.
+
+@ 0 3 0 0efb35ab85c424cc017b7b320910d038
++ Um array congelado, como um `Data`, nunca pode ser gravado, e a verificação de capturas rejeita um
++ laço que tente. É a mesma disciplina de todos os outros lugares em que um array é escrito,
++ a [mutação verificada](../../philosophy/checked-mutation.md).
+
+@ 0 1 0 036076c25e2f4f1e06968c4480d4829e
++ ### O vocabulário de um laço
+
+@ 0 3 0 196579a22ccd27c808293ca35257d2db
++ O corpo de um laço é uma expressão de lanes. Um valor de fora do laço pode ser usado nele
++ onde quer que uma lane possa: ele é avaliado uma vez, antes do laço, e é o mesmo para todo elemento.
++ Um `val` no corpo nomeia um resultado intermediário:
+
+% 2 1 0 1bc1bdf50f9a3021194782e839267b38
+
+% 0 1 0 0a83351219b79b820e39f22f87e1bc49
+
+% 0 1 0 0b8ca96d07094e611f9b0085d6fc57d3
+
+% 0 1 0 04644178516e15cd0458e5f3025844b5
+
+% 0 1 0 152440c496893dee1c0f9037af9fba44
+
+% 1 1 0 169494564ea3ee4e01a039d696903111
+
+@ 0 1 0 00c2ad85500b37731cec014d237e07fb
++ As operações de uma lane e de uma condição:
+
+% 2 1 0 139dccfa3e71623c047f3517292b0fb4
+
+@ 0 26 0 02f04f0ae8fae3991d2d63e940694a6c
++ column  Operação
++ column  Aplica-se a
++ column  Dá
++ row  `+`, `-`, `*`, `-` unário  lanes  uma lane, dando a volta na largura do elemento
++ row  `/`  lanes de floats ou doubles  uma lane
++ row  `&`, `|`, `^`, `~`  lanes de números inteiros  uma lane
++ row  `<<`, `>>`, `>>>`  uma lane de números inteiros e um número de posições  uma lane
++ row  `==`, `!=`, `<`, `<=`, `>`, `>=`  lanes  uma condição
++ row  `&&`, `||`, `!`  condições  uma condição
++ row  `if`…`then`…`else`  uma condição e duas lanes  uma lane, escolhida elemento a elemento
++ row  `byte`, `short`, `int`, `long`, `float`, `double`  um elemento, à medida que é carregado, ou o que é gravado  uma lane desse tipo
++ row  `index`  uma lane  a lane das posições de seus elementos
++ row  `earlier`, `later`  um elemento e uma distância  a lane de seus vizinhos
++ row  `every`  um elemento, o tamanho de um grupo e um lugar nele  a lane de um de cada grupo
++ row  `littleEndian`, `bigEndian`  um elemento de uma coleção de bytes  a lane dos elementos de outro tipo que os bytes formam
++ row  `lookup`  uma lane de bytes e uma tabela  a lane das entradas da tabela
++ row  `totals`  uma lane  a lane de seus totais acumulados
++ row  `filter`  uma lane e uma condição  a lane dos elementos que satisfazem a condição
++ row  `total`  uma lane  um elemento
++ row  `minimum`, `maximum`  uma lane  um elemento opcional
++ row  `sweep`  uma lane  um novo array congelado
++ row  `count`  uma condição  um `Int`
++ row  `exists`, `all`  uma condição  um `Boolean`
++ row  `first`, `last`  uma condição  um `Ordinal` opcional
++ row  `positions`  uma condição  um novo array congelado de `Ordinal`s
++ row  `bitmap`  uma condição  um novo array congelado de `B64`s
+
+% 1 1 0 19b0de048141493517f794dedac512f0
+
+@ 0 3 0 0d1439dfe83fa9500f60c4775d5107c1
++ Uma lane não pode ser usada de nenhuma outra maneira, já que nada mais tem uma instrução vetorial. Um laço
++ que desse uma lane como resultado também não teria significado, porque a lane só existe
++ dentro do laço:
+
+% 2 1 0 0c26175524ab18a51e59a51a2c37899a
+
+% 3 1 0 0435ae1897c827a505083d9876a09b3a
+
+% 4 1 0 1180cc709200e25e02acefafb03254f1
+
+% 5 1 0 1f253a60e4a6a504020ada07625e3db3
+
+% 0 1 0 0666fb94660f7d3a05518d56e193957d
+
+% 1 1 0 0759a8c7a91261aa0194cee30e444cd6
+
+% 0 1 0 0b6d14acc17da9fe1a29b138b4752d3a
+
+@ 0 3 0 1046e39b5fe9971d1d3ebf877bbe7353
++ Um laço é compilado onde é escrito, para o *backend* que está em escopo ali. Um backend
++ é escolhido por um import, e não há padrão: um laço não compila até que um dos
++ três tenha sido importado.
+
+% 2 1 0 1b0411d74fbc4ad50927fc553bc54328
+
+% 0 1 0 045ed05bf2334f7915bbdf3e5346fef9
+
+@ 0 4 0 07001ffb9be31243126015e874a501f3
++ column  O que é cada laço
++ row  `simdBackends.adaptiveSimd`  os dois laços, dos quais as instruções vetoriais rodam onde a JVM tem a Vector API, e o laço comum onde não tem
++ row  `simdBackends.jdkIncubatorVector`  apenas as instruções vetoriais
++ row  `simdBackends.soundnessSimd`  apenas o laço comum
+
+% 1 1 0 09359dd084dd341c1721f5fdf7c19950
+
+@ 0 5 0 045f2aa6d581c6f40ba1e6f3ce0d7705
++ A Vector API é um módulo em incubação da JVM, e uma JVM só a oferece quando é iniciada
++ com `--add-modules jdk.incubator.vector`. Com `adaptiveSimd`, um programa não precisa ser compilado
++ de outra forma por causa dela. Cada laço pergunta, ao começar, se o módulo está presente, e executa suas
++ instruções vetoriais se estiver, e seu laço comum se não estiver. No Scala.js e no Scala Native
++ há apenas o laço comum.
+
+@ 0 4 0 12425a7c0b9c967609bfa8643e1f3a58
++ `jdkIncubatorVector` é para um programa que é sempre iniciado com o módulo. Seus laços não perguntam
++ nada e não contêm laço comum, de modo que um que rode em uma JVM sem o módulo falha na
++ ligação, e o backend não compila para Scala.js nem para Scala Native. `soundnessSimd` é o seu
++ oposto: nenhum laço sequer menciona a Vector API.
+
+@ 0 3 0 1a241c5142d5c52f078863457f37e31b
++ Um backend precisa ser conhecido onde seu laço é escrito, já que ele decide o código que é
++ gerado. Um método que recebe um `SimdBackend` como parâmetro `using` não pode repassar a escolha
++ a um laço no seu corpo.
+
+@ 0 5 0 19ce6ec6d17698ec00592e0c27c21a93
++ Os backends dão os mesmos resultados, já que os dois laços são compilados a partir da mesma lambda. Só
++ a velocidade difere. Com a Vector API, uma contagem, uma busca ou um par de reduções sobre bytes roda
++ várias vezes mais rápido que um laço escrito à mão. Um laço que apenas grava um valor calculado
++ a partir de cada elemento ganha pouco, porque a JVM transforma esse laço em instruções vetoriais
++ seja quem for que o escreva.
+
+@ 0 4 0 1f7148484b94b5801bfb1771f82d3da7
++ Uma busca em bytes é rápida mesmo sem a Vector API. Quando sua condição é feita de
++ igualdades e limites superiores, como `byte == '"' || byte < ' '`, o laço comum testa
++ oito bytes por vez com a aritmética de uma palavra de 64 bits, e só examina um byte quando o
++ teste indica que ele pode ser o procurado.
+
+@ 0 7 0 13e2e33b41fbd19b01ce885be0e48f31
++ Há dois laços que `adaptiveSimd` sempre executa como laço comum. Um é o `sweep` de
++ uma lane filtrada. Juntar os elementos de um registrador que são mantidos é uma única
++ instrução em alguns processadores e uma imitação lenta de uma em outros, e o laço comum
++ é mais rápido que a imitação. O outro é um laço que mantém um total acumulado: cada total
++ depende do anterior, então um registrador deles leva várias instruções para ser montado, e
++ um elemento por vez é mais rápido. `jdkIncubatorVector` usa a Vector API para os dois
++ mesmo assim.
+
+@ 0 1 0 05f3f8b9dfadef6906b65f030c83668f
++ ### As coleções de um laço
+
+@ 0 4 0 0f622f58e55c96b90a69a46733309841
++ Uma coleção pode ser levada para um laço se for `Vectorizable`, e um laço pode gravar em uma
++ de suas lanes se a coleção também for `Updatable`. Cada instância empresta o armazenamento
++ da coleção ao laço por meio das mesmas janelas seguras quanto a limites pelas quais os [streams](streams.md) são
++ lidos, de modo que nenhum laço alcança fora das suas coleções.
+
+@ 0 3 0 1e9abf1afe71d4e7182790f94123ec02
++ Uma janela de bytes que um cursor, um stream ou um duct emprestou também é uma coleção. Uma janela
++ assim vem como uma `Region` e o intervalo dela que pode ser lido, e os dois são dados ao
++ laço juntos:
+
+% 2 1 0 0f7b5a61bcd5da3c035aeecae8f1053b
+
+% 0 1 0 04b376a4244def20195ad07523fe95a3
+
+% 0 1 0 1b87bc1d58eec5a31331bc02c4439d3f
+
+% 0 1 0 1946132075d79b5a070fa38d57977396
+
+% 1 1 0 0f4fc6c24f76482e05318f097cc2770c
+
+@ 0 3 0 1e1a33e8a2ece4650957740b00b76a38
++ O laço lê apenas o que foi emprestado, e não move o cursor. Uma `Slate`, a janela que um duct
++ recebe para sua saída, é levada para um laço da mesma forma, como `slate.simd(space)`, e
++ pode ser gravada; uma `Region` não pode.
+
+@ 0 4 0 0a220e49f0ca362f0ba25734330600ed
++ Bytes que não estão no heap também são uma coleção. Um `Offheap` é uma visão de bytes
++ onde quer que estejam: sobretudo os de um [arquivo mapeado na memória](filesystem.md). Um
++ laço pega um como pega um array de bytes, e o lê no lugar, sem copiar nada dele
++ para o heap:
+
+% 2 1 0 1a79ce0c4d45a0690d6faccf29aefa90
+
+% 0 1 0 1cb8c06e7b5c8c311928a7e5695e7a84
+
+% 0 1 0 0fcab198c9759bbe0c8dfbb4d26e5f72
+
+% 0 1 0 00309f6efe49e1ed0ff3b7f310eac39a
+
+% 1 1 0 0dfc79fd6161a7ef064c25c5fe44b087
+
+@ 0 3 0 0447d905fa5520711805eec82c671d56
++ Um `Offheap` é somente leitura. Um `Holding` é um `Offheap` que pode ser alterado onde está, e
++ um laço grava nele como grava em um array exclusivo. Nenhuma instância de `Updatable` é
++ pedida: basta que a coleção seja um `Holding`.
+
+% 2 1 0 1135c265b99737a2150d8498c1c7e572
+
+% 0 1 0 00d4a75ed3da68c717992c868db90719
+
+% 0 1 0 15ba8a1fedd714be11a90d1c6f358e3d
+
+% 1 1 0 0423a3ec9a71c3cd08f435543e7fcb8c
+
+% 1 1 0 0757833e56576a3d18abd98792667f20
+
+@ 0 5 0 1f420d9c1663c55d0373371ddca8b40a
++ Quando um `Offheap` pode dar a memória em que estão seus bytes, como faz um arquivo mapeado na JVM,
++ o laço executa suas instruções vetoriais sobre essa memória. Quando não pode, como no Scala.js e no
++ Scala Native, ou com as visões acima, que são de bytes no heap, o laço pega um
++ elemento por vez. Um laço aceita um `Offheap` de menos de 2³¹ bytes, e um mais longo é
++ pego uma fatia por vez.
+
+@ 0 4 0 1bc68b6cbe51633a1a9be5d63d963b35
++ Um tipo que, por baixo, é um primitivo pode ser o elemento de uma lane se for `Broadcastable`,
++ o que diz qual primitivo ele é, e se seus valores são números com sinal, números sem sinal
++ ou padrões de bits. Cada um dos tipos de largura fixa, de `U8` a `U64`, de `S8` a `S64`, de `B8` a
++ `B64`, `F32` e `F64`, é.
+
+@ 0 4 0 0347ddb61f69737413ad69668cf598d4
++ Um padrão de bits não é um número. Uma lane de `B8` a `B64` tem as operações bit a bit e a
++ igualdade, e pode ser gravada, filtrada, varrida e buscada; não tem aritmética, ordem,
++ total, menor nem maior, nem conversão para número, e um laço que peça uma delas não
++ compila.
+
+@ 0 4 0 11fbf77d29e1975b0d3f66ab3dc48370
++ Os arrays de todo tipo primitivo são as duas coisas. Cursores e streams de bytes são apenas
++ `Vectorizable`: o que foi lido deles já se foi, então não há onde gravar, e um laço
++ que tente não compila. A segunda instância só é pedida onde um laço grava, de modo que um
++ tipo que só pode ser lido precisa apenas da primeira.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Relacionados
+
+@ 0 3 0 17b547a3b88605d21a37dee23d4482b3
++ - [Dados binários](binary-data.md) lê registros de largura fixa dos mesmos arrays de bytes.
++ - [Streams](streams.md) trata de bytes que chegam em partes, e não estão todos em um único array.
++ - [Coleções](collections.md) descreve arrays, e como um array exclusivo é congelado.

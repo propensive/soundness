@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 1 0 0ef6667c4f01590b19ed8e0c647f5f04
++ # `↯/s.151.6` — 循环给出的结果不是它能给出的
+
+@ 0 2 0 06d8ab5ca02c6dd60768709209ef5436
++ 当循环的 lambda 给出的东西不是一个归约、一个归约元组或单个数组时，
++ 由 Phalanx 的 `simd` 宏在编译时抛出。
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## 原因
+
+@ 0 3 0 1ac35582f41ccb5f1c404d9b3c74b8a5
++ 循环所给出的元组，其每个元素都必须是归约。`sweep`、`positions` 和
++ `bitmap` 生成数组，只能是循环所给出的全部内容。经过过滤的通道只能被归约、
++ 用 `sweep` 收集或写入，不能作为其他任何东西的操作数。
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## 示例消息
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 01d9712c7c3a1ce315c2f391c8c2e975
+
+% 1 1 0 06d213fc96411c9b0f55f85b24cb69a1
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## 解决方法
+
+@ 0 2 0 03d8c063249ff2a706cc02c18ae9ad16
++ 给出一个归约、一个归约元组，或者一个 `sweep` 或 `positions`。要在算术中使用经过过滤的
++ 通道，请先做算术，再过滤其结果。
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## 另请参阅
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - 源码：`lib/phalanx/src/core/phalanx.protointernal.scala`

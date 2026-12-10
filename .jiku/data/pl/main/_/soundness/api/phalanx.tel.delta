@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 77 0 1994d5f7b91ae3cd0663c7835d42c3ba
++   entry .Operand   co może stać po prawej stronie operatora: pas albo liczba, która jest taka sama dla każdego elementu
++   entry #+   suma dwóch pasów, element po elemencie, zawijana przy szerokości elementu
++   entry #-   różnica dwóch pasów, element po elemencie, zawijana przy szerokości elementu
++   entry #*   iloczyn dwóch pasów, element po elemencie, zawijany przy szerokości elementu
++   entry #/   iloraz dwóch pasów wartości float lub double, element po elemencie
++   entry #&   bitowa koniunkcja dwóch pasów liczb całkowitych
++   entry #|   bitowa alternatywa dwóch pasów liczb całkowitych
++   entry #^   bitowa alternatywa wykluczająca dwóch pasów liczb całkowitych
++   entry #<<   każdy element z bitami przesuniętymi w górę o pewną liczbę miejsc
++       Liczbę miejsc zapisuje się w pętli i jest ona mniejsza niż szerokość elementu.
++       Pasy wartości float i double nie mają przesunięć.
++   entry #>>   każdy element z bitami przesuniętymi w dół o pewną liczbę miejsc, z zachowaniem znaku
++   entry #>>>   każdy element z bitami przesuniętymi w dół o pewną liczbę miejsc, z wypełnianiem zerami
++   entry #rotateLeft   każdy element z bitami przesuniętymi w górę o pewną liczbę miejsc, przy czym bity wysunięte na górze wracają na dole
++       Liczbę miejsc zapisuje się w pętli i jest ona mniejsza niż szerokość elementu.
++       Bajt lub short jest obracany w obrębie własnej szerokości. Pasów wartości float i double nie
++       można obracać. Funkcje skrótu, takie jak BLAKE3, mieszają swoje słowa za pomocą obrotów.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val words = Array[Int](1, 2, 3)
++
++       words.simd(_.rotateRight(1).sweep)   // -2147483648, 1, -2147483647
++       ```
++   entry #rotateRight   każdy element z bitami przesuniętymi w dół o pewną liczbę miejsc, przy czym bity wysunięte na dole wracają na górze
++   entry #unary_-   negacja każdego elementu
++   entry #unary_~   bitowe dopełnienie każdego elementu
++   entry #min   mniejszy z dwóch elementów, element po elemencie
++       Element typu bez znaku jest porównywany jako liczba, którą reprezentuje. Drugi
++       operand to pas albo wartość, która jest taka sama dla każdego elementu, tak jak dla `#+`.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val readings = Array.tabulate(1000)(index => (index*7919)%1000)
++
++       readings.simd(x => x.max(100).min(900).sweep)   // each reading held between 100 and 900
++       ```
++   entry #max   większy z dwóch elementów, element po elemencie
++   entry #abs   wielkość każdego elementu, bez jego znaku
++       Najbardziej ujemna liczba typu nie ma dodatniego odpowiednika tej samej szerokości i jest swoją
++       własną wielkością, tak jak w `Math.abs`. Element typu bez znaku jest swoją własną wielkością, więc
++       pas takich elementów nie ma `abs`.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](-128, -5, 7).simd(_.abs.sweep)   // -128, 5, 7
++       ```
++   entry #saturatingAdd   suma dwóch pasów liczb całkowitych, zatrzymywana na najmniejszym lub największym elemencie typu zamiast zawijania
++       Element typu bez znaku jest zatrzymywany między zerem a swoją największą wartością. Pasy wartości float
++       i double nie mają arytmetyki z nasyceniem.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](100, -100, 20).simd(x => x.saturatingAdd(x).sweep)   // 127, -128, 40
++       ```
++   entry #saturatingSubtract   różnica dwóch pasów liczb całkowitych, zatrzymywana na najmniejszym lub największym elemencie typu zamiast zawijania
++   entry #==   warunek, że element jest równy innemu
++   entry #!=   warunek, że element różni się od innego
++   entry #<   warunek, że element jest mniejszy od innego
++   entry #<=   warunek, że element nie jest większy od innego
++   entry #>   warunek, że element jest większy od innego
++   entry #>=   warunek, że element nie jest mniejszy od innego
++   entry #byte   pas bajtów, którymi są poszczególne elementy jako bajty
++       Pętla działa w jednym typie, a konwersja to sposób, w jaki bierze w niej udział kolekcja
++       innego typu. Element, sąsiad lub indeks jest konwertowany podczas wczytywania, a to, co pętla
++       zapisuje, jest konwertowane podczas zapisu do kolekcji innego typu; wyrażenie
++       w środku pętli – nie. Konwersja jest konwersją samego typu prymitywnego: liczba całkowita
++       zbyt duża dla typu traci starsze bity, a część ułamkowa jest odcinana. Element
++       typu bez znaku jest konwertowany jako liczba, którą reprezentuje.
+
+@ 0 7 0 13cf069ec0f06abd0094be1dd806276a
++   entry #bigEndian   pas elementów innego typu, którymi są bajty kolekcji, od najbardziej znaczącego bajtu
++   entry #lookup   to, co tablica przeglądowa ma dla każdego elementu: wpis o numerze danym przez jego cztery najmłodsze bity
++       Tablica ma szesnaście wpisów; tablica o mniejszej liczbie wpisów ma zera za swoim końcem. Jest taka sama
++       dla każdego elementu, a wyszukuje się w niej tylko pasy bajtów. `x.lookup(table, bits)` wyszukuje
++       natomiast w tablicy o `2^bits` wpisach, numerowanych najmłodszymi `bits` bitami elementu:
++       liczbą od jednego do sześciu zapisaną w pętli, więc w tablicy sześćdziesięciu czterech wpisów, takiej jak
++       cyfry Base64, wyszukuje się przez `x.lookup(alphabet, 6)`.
+
+% 0 1 0 09f423af1119413a0d0b6b332939d36f
+
+% 0 1 0 02101b1f0eb577910f1f273b8ab97585
+
+% 0 1 0 0e5f6c8d540025bb0f1a4b15a48ea25c
+
+@ 0 6 0 0098b1d3e380c11011abdac930121c76
++   entry #filter   pas tylko tych elementów, które spełniają warunek
++       Przefiltrowany pas się redukuje, zbiera przez `sweep` lub zapisuje i nie jest operandem. Jego `#total`,
++       `#minimum`, `#maximum`, `#conjunction`, `#disjunction` i `#exclusion` są obliczane z
++       obecnych elementów; `#sweep` daje
++       tablicę samych tych elementów, ułożonych jeden obok drugiego; a zapisany jest zapisem tam,
++       gdzie warunek jest spełniony.
+
+@ 0 28 0 0069075b2c5a53b50444a02dc5a66963
++   entry #update   zapisuje wartość do kolekcji pasa: `x() = x + y`
++       Element kolekcji pasa staje się tą wartością, na każdej pozycji pętli.
++       Pod `if` zapisywane są tylko elementy, które spełniają warunek. Pas nadal
++       reprezentuje element, który został wczytany, więc kolejność instrukcji pętli nie ma
++       znaczenia. Do pasa nie można zapisać dwukrotnie bez warunku.
++   entry #total   suma wszystkich elementów, zawijana przy szerokości elementu
++       Suma wartości float lub double zależy od kolejności dodawania, którą pętla wektorowa
++       zmienia, więc kompiluje się tylko tam, gdzie zaimportowano `simdPermits.permitReassociation`.
++   entry #minimum   najmniejszy element albo `Unset`, jeśli pętla nie ma elementów
++   entry #maximum   największy element albo `Unset`, jeśli pętla nie ma elementów
++   entry #conjunction   bitowa koniunkcja wszystkich elementów: bity, które ma każdy element
++       Pętla bez elementów daje wszystkie bity ustawione. Pasy wartości float i double nie mają
++       redukcji bitowych.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val flags = Array[Byte](0x1f, 0x3c, 0x7e)
++
++       flags.simd(_.conjunction)   // 28, the bits which every element has
++       flags.simd(_.disjunction)   // 127, the bits which any element has
++       flags.simd(_.exclusion)     // 93, the bits which an odd number of elements have
++       ```
++   entry #disjunction   bitowa alternatywa wszystkich elementów: bity, które ma którykolwiek element, albo żadne, jeśli pętla nie ma elementów
++   entry #exclusion   bitowa alternatywa wykluczająca wszystkich elementów: bity, które ma nieparzysta liczba elementów, albo żadne, jeśli pętla nie ma elementów
++   entry #sweep   wartości pasa jako nowa zamrożona tablica, tak długa jak pętla
++       Może być jedynie całością tego, co daje pętla.
+
+@ 0 6 0 0b656bbe18de7c2e0de6e8de1f799ddd
++   entry .Detached   kolekcja bajtów, które nie muszą leżeć w tablicy na stercie, czytana tam, gdzie leży
++       `Offheap`, taki jak plik zmapowany w pamięci: jest dostępny cały naraz i może dzielić
++       pętlę z innymi. Pętla czyta go przez sam `Offheap`, instrukcjami
++       wektorowymi wszędzie tam, gdzie `Offheap` pożycza swoją pamięć, i zapisuje do niego, jeśli jest
++       `Holding`, co nie wymaga instancji `Updatable`.
++   entry .offheap   bajty, które leżą tam, gdzie umieścił je `Offheap`

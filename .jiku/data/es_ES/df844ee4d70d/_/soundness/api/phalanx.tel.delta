@@ -1,0 +1,804 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 05e889b51e25976409796c10af1bd431
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 18966f7cd82ba4c01a73a7cc29c61e05
++ info   bucles SIMD sobre colecciones, escritos como lambdas y compilados en instrucciones vectoriales
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 01e41d3e9ea8cda20da6849415e3d2b0
++     _Phalanx_ compila un bucle sobre una o varias colecciones en instrucciones SIMD. El bucle se
++     escribe como una lambda sobre un elemento de cada colección, un `Lane`, y la lambda la lee
++     una macro: nunca se ejecuta. Cada operación sobre un carril se convierte en una instrucción de la
++     Vector API de la JVM, `jdk.incubator.vector`, aplicada a un registro entero de elementos en cada
++     paso.
+
+% 2 1 0 0e41d657cc91d9911d6f309fd4a96be3
+
+% 3 1 0 1b9551eccd44979d17dbbc989603f5e5
+
+% 4 1 0 1a1fb8cd0ee0f41e09ea6400820bba83
+
+% 5 1 0 0e2781cbab2ce10d17ae2b6d205ac2e1
+
+% 0 1 0 1379f4dbe3e7bbaf16da8223808ce162
+
+% 0 1 0 116240d1f228aa3313cecaf5c63a0bdd
+
+% 0 1 0 1926208f74cac9b70dd98d2912e200a1
+
+% 1 1 0 1de1b1cd406a733304d66d0d52457777
+
+@ 0 3 0 0be6299c074c51280fa5c66150518df2
++     Un `simd` dentro de la lambda de otro añade su colección al mismo bucle, y `x() = value`
++     almacena en la colección de un carril. Qué colecciones escribe un bucle se deduce de su cuerpo,
++     y solo esas deben ser exclusivas:
+
+% 2 1 0 0d7a9add9dca49d1198cb3190b3c4d93
+
+% 3 1 0 09255f65135dca7c1a2d48699c26ffc3
+
+% 1 1 0 0ebb36858022482d0ca3365d6f71e091
+
+% 0 1 0 07b4e91d250760f019be46acf058c300
+
+% 0 1 0 06fb717305947ac20c09f884990d7d24
+
+% 0 1 0 141dab621b70139d14bffe0cc33be467
+
+% 0 1 0 1a7b5131c48ff1e91a768f20d8aacb1b
+
+% 0 1 0 18aa9ceb9cb81d611c5a72ec2a003db5
+
+% 0 1 0 146e468b21c59bdb0d6d85d8021f644f
+
+% 0 1 0 09fbc92d278f356b0fceb8ec9bb7c278
+
+% 1 1 0 196462ddaa7bac9a02934e9b8a297813
+
+@ 0 3 0 0f3ff11732e1902208d7de8ffe388a2f
++     Un cursor o un flujo también puede ser la fuente de un bucle: el bucle recorre sus recargas,
++     y uno que solo busca deja la fuente en el elemento que encontró. `Duct.simd` construye
++     una etapa de un flujo a partir de una lambda.
+
+% 2 1 0 182d6c814cb499031ee56eb3103b1a1c
+
+% 3 1 0 0eca16fc03a2b6af005a55cd59cb0717
+
+% 4 1 0 10308f6c70d5a92c16d1fc3cbd8c3ba0
+
+% 5 1 0 06f0c705effae9d60df2783227991262
+
+% 0 1 0 08bac152d6e7ec3202170ba456f2c035
+
+% 0 1 0 01e30adc2dd902520b43409ea553cb66
+
+% 0 1 0 0fc547df38301db814724c9ce0010315
+
+% 0 1 0 1567c03f776ffd99129e651e606cdf53
+
+% 1 1 0 1945af19331566410aa565a2bf2d8faf
+
+@ 0 5 0 013b500c57be3a181a489b5b410ebda5
++     La misma lambda se compila también en un bucle secuencial, que se ejecuta en una JVM iniciada
++     sin `--add-modules jdk.incubator.vector`, y en Scala.js y Scala Native. Los dos
++     dan los mismos resultados, y el bucle secuencial busca de ocho en ocho bytes
++     siempre que su condición lo permite. Al almacenamiento solo se llega a través de la `Region` y el
++     `Slate` de zephyrine, así que ningún bucle necesita `Unsafe`.
+
+@ 0 5 0 10ea3ab6b0bb51b5198f93baebe28396
++     Cuál de los dos es un bucle lo elige un `SimdBackend`, importado de
++     `simdBackends` allí donde se escribe el bucle: `adaptiveSimd` genera ambos, y cada bucle
++     ejecuta sus instrucciones vectoriales donde encuentra la Vector API; `jdkIncubatorVector`
++     genera solo las instrucciones vectoriales; y `soundnessSimd`, solo el bucle secuencial.
++     No hay ninguno por defecto, así que un bucle no compila hasta que hay uno en el ámbito.
+
+@ 0 4 0 1f3c40c8548749d206121b74e5e3743a
++     Un carril es de bytes, shorts, ints, longs, floats o doubles: las colecciones son arrays de
++     ellos, congelados o exclusivos, y las fuentes son cursores y flujos de bytes. Un total de
++     floats o doubles necesita `simdPermits.permitReassociation`, ya que un bucle vectorial los suma
++     en otro orden.
+
+@ 0 5 0 051a104d0e0c9ab1117e064c24e7a6c4
++     La biblioteca tiene un único componente, `phalanx.core`, cuyos núcleos vectoriales están en un conjunto
++     de fuentes solo para la JVM. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
++     `SimdBackend` y `Reassociation` se exportan al paraguas `soundness`, junto con los
++     paquetes de elección `simdBackends` y `simdPermits`, y, en la JVM, `Offheap`. `Lane` no, ya que parasite exporta un `Lane`
++     propio, y un bucle rara vez necesita nombrar el tipo.
+
+% 0 1 0 0d83dc0e77a0a71815fb2b2a10cfc182
+
+% 0 1 0 00af8c01220d18e70cb58a71710acfa3
+
+% 0 1 0 01151169ee9673670781c08282c04a7f
+
+% 0 1 0 09281f654306f55b1bec0eaf9e20a4d3
+
+% 0 1 0 1efc22511bc4696b1676bba09c456fc1
+
+@ 0 1 0 07c46b74e01c7edc0283e63586bf179a
++ entry .simd   lleva una colección a un bucle SIMD, nombrando uno de sus elementos como un `Lane`
+
+% 1 1 0 114b21da59906fc00c29b8eb3b1ebb8c
+
+@ 0 4 0 0bf8415301558dd30dc6f5a63accd3ba
++       `collection.simd(lane => body)` es un bucle sobre la colección. El cuerpo es una expresión
++       del carril, y lo que da el bucle es lo que da el cuerpo: nada, cuando el cuerpo solo
++       almacena; una reducción como `lane.total` o `(lane == 0).first`; una tupla de reducciones,
++       calculada en una sola pasada; o el array de `sweep`.
+
+@ 0 2 0 074df04eb763bd1b07d86aef18afffbf
++       El bucle se compila para el `SimdBackend` que está en el ámbito, y no compila
++       donde no hay ninguno.
+
+@ 0 2 0 04405cfc042f1fcb1fe92b6e21dc13ff
++       Un `simd` en el cuerpo añade otra colección al mismo bucle. El bucle recorre tantos
++       elementos como contenga la más corta de sus colecciones.
+
+% 2 1 0 169d6d50ef1fcae908a05a63cc5077cf
+
+% 3 1 0 00ee5f4dec6dfd7612e950b276b70a38
+
+% 4 1 0 0b4810728da7f63d113dbd6cb0aaf49f
+
+% 5 1 0 176408ecb7d7063a0749c68a98c6dfec
+
+% 0 1 0 06886f8adca32d0f04a0012473fca8c2
+
+% 0 1 0 0f2c592911fb2a5906cf5644078c396d
+
+% 0 1 0 1fc8b60820dc56f31ab1081af9c978cb
+
+% 1 1 0 013458cc7cea331a0a5bc41bc6a36e66
+
+@ 0 5 0 09993a56995792691b1b198b9f94a752
++       Una ventana de bytes se lleva a un bucle con su intervalo, como `region.simd(range)` para
++       una `Region` que se prestó para leerse, y `slate.simd(space)` para un `Slate` que se
++       prestó para escribirse. Zephyrine presta una ventana como dos valores, la ventana y el
++       intervalo marcado de ella que puede usarse; estos métodos los dan juntos a un bucle. Un bucle puede leer
++       una `Region` pero no almacenar en ella; con un `Slate` puede hacer ambas cosas.
+
+% 2 1 0 15d0c793b915d5791b1d07a07a7b6ebc
+
+% 3 1 0 14b56d2e7b4e4aef13baaa66190203b0
+
+% 4 1 0 1682527380677090095ff0de1ea48fc6
+
+% 5 1 0 1d5933077cffcb2301f3fb4ce3815370
+
+% 0 1 0 0410ac9da8fe24de09c6359616afb979
+
+% 0 1 0 00b03dc55700cfde1cbfdec3bf7cbb1d
+
+% 0 1 0 0afbb85d4616770b1bf5189d2f22dd6a
+
+% 1 1 0 1ae6ddaeff03f6a205d616955c832461
+
+@ 0 2 0 093f6329a56f9e0b11e9e45e4a41a3d0
++       En `Duct`, `Duct.simd[Byte](lambda)` es un conducto en el que cada elemento de la salida es lo que
++       la lambda hace con el elemento que ocupa el mismo lugar en su entrada.
+
+@ 0 3 0 0260534e105d5275020522cf6e83e7c7
++       Un cuerpo que no se puede compilar en instrucciones vectoriales es un error de compilación, en la
++       expresión que no se puede compilar. Una colección en cuyo carril se almacena debe ser `Updatable`
++       y exclusiva; cualquier otra solo necesita ser `Vectorizable`, y solo se lee.
+
+% 1 1 0 00f0bcf55eea26df03f4fd164967680b
+
+% 1 1 0 04f4ab43dcd9a79f0b671227aadefc15
+
+% 0 1 0 0337830178adaef80f41a2fd5e04eeb9
+
+@ 0 1 0 1eeacc6ea38be62104c8ab4b3cb90ea1
++ entry .Lane   un elemento de una colección, en cada posición de un registro SIMD a la vez
+
+% 1 1 0 00323b9d06f8e76c19fa443fa2137903
+
+@ 0 4 0 1b1d1467ad7c3a510f39eda09328da46
++       Un `Lane[element]` es el parámetro de una lambda de `simd`. Nunca se construye, y sus
++       métodos nunca se llaman: son el vocabulario del cuerpo de un bucle, que la macro
++       compila. La aritmética desborda al ancho del elemento, como hacen las instrucciones, así que
++       `x*2` sobre un carril de bytes es un carril de bytes.
+
+@ 0 3 0 0846227ecd97c5dc09f977694c376f59
++       El operando derecho de un operador es otro carril, o un valor de fuera del bucle,
++       que se evalúa una sola vez y es el mismo para todos los elementos. Cada operador tiene dos
++       formas: una para un carril o un número, y otra para un valor del propio tipo del elemento.
+
+@ 0 1 0 00fbce09aad1374b02c69ace87131d0a
++       El elemento es un número primitivo, o un tipo que es `Broadcastable` como uno.
+
+% 1 1 0 01207cd70adca1e90c23b7a1670261ab
+
+@ 0 28 0 08b5f7106cd2a7ec07bde9ffd0417381
++   entry .Operand   lo que puede ir a la derecha de un operador: un carril, o un número que es el mismo para todos los elementos
++   entry #+   la suma de dos carriles, elemento a elemento, que desborda al ancho del elemento
++   entry #-   la diferencia de dos carriles, elemento a elemento, que desborda al ancho del elemento
++   entry #*   el producto de dos carriles, elemento a elemento, que desborda al ancho del elemento
++   entry #/   el cociente de dos carriles de floats o doubles, elemento a elemento
++   entry #&   la conjunción a nivel de bits de dos carriles de números enteros
++   entry #|   la disyunción a nivel de bits de dos carriles de números enteros
++   entry #^   la disyunción exclusiva a nivel de bits de dos carriles de números enteros
++   entry #<<   cada elemento con sus bits desplazados hacia arriba un número de posiciones
++       El número de posiciones se escribe en el bucle, y es menor que el ancho de un elemento.
++       Los carriles de floats y doubles no tienen desplazamientos.
++   entry #>>   cada elemento con sus bits desplazados hacia abajo un número de posiciones, conservando su signo
++   entry #>>>   cada elemento con sus bits desplazados hacia abajo un número de posiciones, rellenando con ceros
++   entry #unary_-   la negación de cada elemento
++   entry #unary_~   el complemento a nivel de bits de cada elemento
++   entry #==   la condición de que un elemento es igual a otro
++   entry #!=   la condición de que un elemento es distinto de otro
++   entry #<   la condición de que un elemento es menor que otro
++   entry #<=   la condición de que un elemento no es mayor que otro
++   entry #>   la condición de que un elemento es mayor que otro
++   entry #>=   la condición de que un elemento no es menor que otro
++   entry #byte   el carril de bytes que es cada elemento como byte
++       Un bucle trabaja en un solo tipo, y una conversión es la forma en que participa en él una colección
++       de otro tipo. Un elemento, un vecino o un índice se convierte al cargarse, y lo que un bucle
++       almacena se convierte al almacenarse en una colección de otro tipo; una expresión
++       en mitad de un bucle no se convierte. La conversión es la propia del primitivo: un número entero
++       demasiado grande para el tipo pierde sus bits superiores, y la parte fraccionaria se trunca. Un elemento de
++       un tipo sin signo se convierte como el número que representa.
+
+% 2 1 0 0692f6cfd6d007c0089a2e3e2be52bad
+
+% 3 1 0 00ecafa03917bbd20b7609b89a3a4a0a
+
+% 4 1 0 1a1912ad37a430a6034c6067676ef587
+
+% 5 1 0 1e222b22bf2973041a236eb7ecab972a
+
+% 2 1 0 0af47b672f693ac119b38bc8cbedf348
+
+% 0 1 0 14998b767e078bc00a24434541556eb0
+
+% 1 1 0 0149689d6cfac76a08f93c0bea13157d
+
+@ 0 9 0 021fddacd683a65a1fbd69bc01791953
++   entry #short   el carril de shorts que es cada elemento como short
++   entry #int   el carril de ints que es cada elemento como int
++   entry #long   el carril de longs que es cada elemento como long
++   entry #float   el carril de floats que es cada elemento como float
++   entry #double   el carril de doubles que es cada elemento como double
++   entry #index   la posición de cada elemento, contada desde donde empezó el bucle, como un carril del mismo tipo
++       Es un operando como cualquier otro carril. Una posición se convierte en un número del tipo del carril
++       como cualquier número, así que en un carril de bytes desborda tras 256 elementos. Sobre un cursor o
++       un flujo se cuenta a lo largo de las partes; la lambda de un conducto no puede usarla.
+
+% 2 1 0 10e47bf0d0da69b712c5ab345a156b8c
+
+% 3 1 0 1ef654e4033b2af71abbd2563e4d81ff
+
+% 4 1 0 147d1b485f3365df1a91a6f25f2a5af5
+
+% 0 1 0 1ae31808ba159f240d7a883dfa9cea4f
+
+% 0 1 0 1a6b9f678fda98490c1dfe1d77164011
+
+% 1 1 0 0eb231f79fa6c26a10c3f2f656eac842
+
+@ 0 6 0 12e788f420c55c32195d6c909545018d
++   entry #earlier   el vecino de cada elemento que está a una distancia dada antes de él en su colección
++       Donde eso quedaría antes del primer elemento del bucle, el vecino es cero.
++       La distancia se evalúa una sola vez, y es la misma para todos los elementos. Solo un elemento de
++       una colección tiene vecinos, no un valor construido a partir de uno; en una colección cuyos vecinos
++       se leen no puede almacenar el mismo bucle; y un cursor, un flujo y la lambda
++       de un conducto no tienen vecinos que leer.
+
+% 2 1 0 0879af823172cb6410dad3b80e3f0e6b
+
+% 3 1 0 12727f67d3f8596a00b84b97ba77dce3
+
+% 4 1 0 199010d4d0712e9c067a98f86148111d
+
+% 6 1 0 086a8e9aa7f3576e1f824035da911537
+
+% 0 1 0 018dafc93344e08c18b7696eed0e1429
+
+% 0 1 0 13a76b4879dc026d01cebc32f95e92f2
+
+% 0 1 0 15a92692c631bd8e11e9b27602f52076
+
+% 0 1 0 022cdd408c6954601648ef016d0e3358
+
+% 1 1 0 1c9ce1fd758645f30bbc00467d1246ab
+
+@ 0 10 0 1084f4b1d53eb26506d45d041d326900
++   entry #later   el vecino de cada elemento que está a una distancia dada después de él en su colección
++       Donde eso quedaría después del último elemento del bucle, el vecino es cero.
++   entry #every   uno de cada grupo de los elementos de la colección: el carril de cada `count`-ésimo
++       `x.every(2)` es el primero de cada par de elementos, y `x.every(2, 1)`, el segundo. Un
++       bucle que toma así una colección tiene una posición por cada grupo completo, y en cada una tantos
++       elementos de ella como tenga el grupo, así que da menos elementos de los que lee; un almacenamiento en uno de
++       cada grupo, `x.every(2)() = y`, da más. El tamaño de un grupo, de dos a ocho, y
++       el lugar dentro de él se escriben en el bucle. Una colección se toma en grupos de un único tamaño,
++       y su carril solo se usa entonces de esa forma; un cursor, un flujo y la lambda de un conducto no
++       se toman en grupos.
+
+% 2 1 0 1d7a9146e3bfb26111c750d6d69be862
+
+% 3 1 0 1e62d30573c2edd60ac1fdf1c75b1fec
+
+% 4 1 0 0ca9d65b29622ebd07cbde2350270832
+
+% 5 1 0 01e40718cc5dfede189a2535b08cd1f0
+
+% 0 1 0 131140bd30c9f0d41e7f7392a0a2ad38
+
+% 0 1 0 194268362e6808fb14f0d18f3628f7da
+
+% 0 1 0 1e0254f44d2b98f51076357fc8d9d98f
+
+% 0 1 0 0e1dad6f9b8b8ac10d0e3de79f6f08fb
+
+% 0 1 0 10d71f36db191b171daaf840a35b46de
+
+% 1 1 0 09409355b68e14a10937041cd44275be
+
+@ 0 5 0 185a1475d6da6e59125d11084fcbecfb
++   entry #littleEndian   el carril de los elementos de otro tipo que forman los bytes de una colección, con el byte menos significativo primero
++       Cada dos, cuatro u ocho bytes de una colección de bytes, según los que tenga el tipo, forman un
++       elemento. El bucle toma la colección en grupos de esa cantidad de bytes, como hace `#every`.
++       El elemento se convierte al cargarse, como en `x.littleEndian[Short].int`, y un
++       almacenamiento en el carril, `x.littleEndian[Int]() = y`, escribe los bytes de cada elemento.
+
+% 2 1 0 1a80ae99d9a3ceed10c4c4bd520981fe
+
+% 3 1 0 1df61b803187f516022853642f6ee090
+
+% 4 1 0 011dbc3b1c463fb0088da05a3892051f
+
+% 0 1 0 1aab3f1f8dc2dadb06c6b48e9aebc7dd
+
+% 0 1 0 1fce5af129067247188c5918044372fb
+
+% 0 1 0 13cfbc7eb161197a0bb951e71847490d
+
+% 1 1 0 0d5b1c1de97a20e01f56d9ddce5cac1c
+
+@ 0 4 0 11aa925226b999e313b452d35a616842
++   entry #bigEndian   el carril de los elementos de otro tipo que forman los bytes de una colección, con el byte más significativo primero
++   entry #lookup   lo que tiene una tabla para cada elemento: la entrada que numeran sus cuatro bits bajos
++       La tabla tiene dieciséis entradas; una con menos vale cero más allá de su final. Es la misma
++       para todos los elementos, y solo se busca con un carril de bytes.
+
+% 2 1 0 1e299cbd6cede2c0028781dda9b9bbc8
+
+% 3 1 0 0a89b5811bf910941393b74e967d7550
+
+% 4 1 0 1350fce037acf8ee0175b7a120ad20a8
+
+% 5 1 0 06ba07c73c230e9c13e8afe3dab81731
+
+% 0 1 0 0743cf9552b138610dd2189dbee98162
+
+% 0 1 0 0ca60997f7f7214012f2eaac13f4c499
+
+% 0 1 0 161c1c1dca84dff309b77cec0b6f674c
+
+% 0 1 0 086f6a8f4bed4d11181d5a39346cc908
+
+% 1 1 0 0141b94bde83ef441edd650847a10079
+
+@ 0 4 0 0ef9a49bda3d2e0f091517e93d07260c
++   entry #totals   el total acumulado: el carril de los totales de los elementos hasta cada uno, incluido
++       Desborda como lo hace la aritmética del elemento. Un total acumulado de floats o doubles necesita
++       `simdPermits.permitReassociation`, igual que su total. Sobre un cursor o un flujo
++       se lleva a lo largo de las partes; la lambda de un conducto no puede llevar uno.
+
+% 2 1 0 146170026c594066121fa53458b9c760
+
+% 3 1 0 167151223be1447e154acf217cf8abe8
+
+% 4 1 0 10ba9709847cc2b81277bf69f93ac69e
+
+% 6 1 0 0d15c816ed4502ab12686cf699d446ab
+
+% 0 1 0 150168dd62b9b69f1fb1b78013ca2296
+
+% 0 1 0 0371587481d08c3919523f29b0a815d0
+
+% 1 1 0 1e1fb0ef6328fc0700fdc875c6322e43
+
+@ 0 5 0 09d7398bc88251391828bf1524cb49c4
++   entry #filter   el carril de solo aquellos elementos que cumplen una condición
++       Un carril filtrado se reduce, se barre o se almacena, y no es un operando. Su `#total`,
++       `#minimum` y `#maximum` se toman sobre los elementos que están presentes; `#sweep` da
++       un array con solo esos elementos, uno junto a otro; y, almacenado, es un almacenamiento allí donde
++       se cumple la condición.
+
+% 2 1 0 0c19157083b03fed1b26dc4a5c3b4fe0
+
+% 3 1 0 1b9644bd010eaef606da2989cdb31f29
+
+% 4 1 0 06465f97c7bbfb8905c62a89da2cc6a1
+
+% 6 1 0 0a4f70b30ebae55810a9a66c22498db7
+
+% 0 1 0 159272823fd595910cbe91dd8e9f169e
+
+% 0 1 0 08373aaee4b2fceb1e2b3a6fbf31e69c
+
+% 1 1 0 04e45fefe4689008057dd7606e115292
+
+@ 0 12 0 16efd7896c6a90af12a6106e64043583
++   entry #update   almacena un valor en la colección del carril: `x() = x + y`
++       El elemento de la colección del carril pasa a ser el valor, en cada posición del bucle.
++       Bajo un `if`, solo se almacenan los elementos que cumplen la condición. El carril sigue
++       representando el elemento que se cargó, así que el orden de las sentencias de un bucle no
++       importa. En un carril no se puede almacenar dos veces sin condición.
++   entry #total   la suma de todos los elementos, que desborda al ancho del elemento
++       Un total de floats o doubles depende del orden de las sumas, que un bucle vectorial
++       cambia, así que solo compila donde se ha importado `simdPermits.permitReassociation`.
++   entry #minimum   el menor elemento, o `Unset` si el bucle no tiene elementos
++   entry #maximum   el mayor elemento, o `Unset` si el bucle no tiene elementos
++   entry #sweep   los valores del carril como un array congelado nuevo, tan largo como el bucle
++       Solo puede ser la totalidad de lo que da un bucle.
+
+@ 0 1 0 1957124a52a1644a06a65a4374cc8ba3
++ entry .Mask   lo que da una comparación de carriles: un valor de verdad por cada elemento
+
+% 1 1 0 0b36e104f3c1d62a1d3d022230698091
+
+@ 0 4 0 19cbd114018ae7381eb1df4283036cc8
++       Una `Mask` se usa como condición de un `if`, donde elige entre dos carriles elemento
++       a elemento, o decide a qué elementos llega un almacenamiento. Se reduce a un valor con
++       `#count`, `#exists`, `#all`, `#first` o `#last`, y a un array con `#positions` o
++       `#bitmap`. Igual que un `Lane`, nunca se construye.
+
+% 2 1 0 1dbc34a0d47544731828c268433d58ff
+
+% 3 1 0 1b20f60eb6bfc86c08f0f54172870055
+
+% 4 1 0 06eeb1df528e4ec91df5a3ac72685d22
+
+% 6 1 0 19bc2f208d623a8017694b51aa9133d9
+
+% 0 1 0 0867136e9f3529e717e8ab7855306779
+
+% 0 1 0 19ebdbfcd0604f1e1d6387f66926e227
+
+% 1 1 0 0db23cf7e33f527410ebcb6ac40fc4cb
+
+% 2 1 0 090540e78b1d790611c7ea4d5e47cead
+
+@ 0 14 0 173f9fe2a1cc303402e1cf00f77750bb
++   entry .condition   permite que una `Mask` actúe como condición de un `if` en el cuerpo de un bucle
++   entry #&&   la condición de que se cumplen ambas condiciones
++   entry #||   la condición de que se cumple alguna de las dos condiciones
++   entry #unary_!   la condición de que una condición no se cumple
++   entry #count   el número de elementos que cumplen la condición
++   entry #exists   si algún elemento cumple la condición
++   entry #all   si todos los elementos cumplen la condición
++   entry #first   la posición del primer elemento que cumple la condición, o `Unset`
++       La búsqueda se detiene en el primer registro que contiene un elemento así.
++   entry #last   la posición del último elemento que cumple la condición, o `Unset`
++   entry #positions   la posición de cada elemento que cumple la condición, en orden, como un array congelado nuevo
++       Solo puede ser la totalidad de lo que da un bucle, y no en un bucle sobre un cursor o un
++       flujo. El bucle se ejecuta dos veces: una para contar las posiciones y otra para escribirlas en
++       un array de esa longitud.
+
+% 2 1 0 014d88fbeb057f7607e5f42fd39d4fe7
+
+% 3 1 0 1520845bde9677ff13b7d5a31f328b27
+
+% 4 1 0 061b0e4094ac67eb04e25e1d1f8f8440
+
+% 5 1 0 0568ccba96b505be19e83770c033b667
+
+% 0 1 0 12f0bc4177b1cd9e067955431d995bc1
+
+% 0 1 0 155f51f5135ac7970cf821713b796df1
+
+% 1 1 0 0c4ee9abdd5e9e061d213c3ac18d067b
+
+@ 0 3 0 099d3781467d434a022d734e97d809a3
++   entry #bitmap   un bit por cada elemento, activado donde cumple la condición, como un array congelado nuevo de palabras de 64 bits
++       El bit más bajo de cada palabra es el primero de sus elementos. Solo puede ser la totalidad de
++       lo que da un bucle, y no en un bucle sobre un cursor o un flujo.
+
+@ 0 1 0 0f1ab678d7acbbd2169b7c2acb33469b
++ entry .Vectorizable   lo que puede llevarse a un bucle SIMD y leerse: una colección, o una fuente que llega por partes
+
+% 1 1 0 11f182ffcdc86b910616b01e4911653e
+
+@ 0 7 0 08235c3c4f28135e1e02b241010ff589
++       Una instancia es de una de tres clases, que indican cómo se llega al almacenamiento y, por tanto, qué
++       puede hacer un bucle. Una colección `Vectorizable.Contiguous` está entera presente a la vez, y puede
++       compartir un bucle con otras. Una fuente `Vectorizable.Chunked` presta una parte cada vez,
++       y es la única colección de su bucle. Una colección `Offheap`, en la JVM, también está entera
++       presente a la vez, y presta un segmento de memoria en lugar de un array. `Operand` es el elemento. Cualquiera de las clases toma
++       el array que presta de una de las ventanas de zephyrine, una `Region`, de modo que lo que recibe un bucle
++       está dentro del rango por construcción.
+
+@ 0 2 0 138974d7071dec770a0d6f0abd3a99f2
++       Una instancia permite leer a un bucle. Una colección en cuyo carril se almacena debe ser
++       también `Updatable`.
+
+% 0 1 0 0a29c59726301aa418bdecba36b69920
+
+@ 0 14 0 1b909df4dbffa6d60c3fd709dcbc3eac
++   entry .Contiguous   una colección que está entera presente a la vez, prestada completa mientras dura el bucle
++     entry #lend   presta el array de la colección, con el desplazamiento y la longitud de lo que puede leerse, a una lambda
++   entry .Chunked   una fuente cuyos elementos llegan por partes, prestadas una tras otra
++     entry #relay   presta cada parte, como un array con su desplazamiento y su longitud, a una lambda que da cuántos elementos tomó
++         Si la lambda toma menos elementos de los que se le prestaron, no se pide nada más a la
++         fuente, que queda en el primer elemento no tomado.
++   entry .For   la instancia que pide un enlazador: una para el tipo de la colección, o para un tipo que este refina
++   entry .primitives   un array de cualquier tipo primitivo, congelado o exclusivo
++   entry .cursor   un cursor sobre bytes, leído desde donde está
++       Lo que el cursor tiene en el búfer es una parte. La siguiente solo se pide cuando el bucle ha
++       tomado entera la anterior, así que una búsqueda nunca espera entrada posterior a su elemento.
++   entry .stream   un flujo de bytes, leído de recarga en recarga
++       Un flujo leído hasta el final se cierra. Uno cuyo bucle se resolvió antes queda abierto, en
++       el primer elemento que el bucle no tomó.
+
+@ 0 1 0 0769d4a7318d2d3d114cbd65f62efaab
++ entry .Offheap   una colección de bytes que no tiene por qué estar en el heap, y presta el segmento de memoria en el que están
+
+% 1 1 0 1298d12be574ad270eedc0a616ca90a2
+
+@ 0 6 0 12eb8c0b5fa323ad1b0bcc4a7c92ba99
++       Es una clase de `Vectorizable`, así que un bucle toma una colección así igual que toma cualquier
++       otra colección de bytes, con todas las operaciones que tiene un carril de bytes. Lo que se le
++       presta al bucle no es un array sino un `java.lang.foreign.MemorySegment`, que lee allí donde
++       está: un fichero mapeado en memoria, o memoria que reservó otro lenguaje, no se
++       copia al heap. Un `MemorySegment` es en sí mismo una colección así. Un bucle toma un
++       segmento de menos de 2³¹ bytes; uno más largo se toma de rebanada en rebanada.
+
+@ 0 1 0 1a4aa2445e94b3870f81fc8e421cd404
++       Solo existe en la JVM.
+
+% 2 1 0 1ac03b14c668012400b1df21d0d1bbaa
+
+% 3 1 0 08c1f7c477906f5106acf283413655c1
+
+% 4 1 0 06cc23759aa5d5871558672ff63d8af3
+
+% 0 1 0 0233d97d312ad10710960e7e3f90aa07
+
+% 0 1 0 1c916fde9452e93917372170e8247992
+
+% 0 1 0 094b790272eee3ce0af81095318e2280
+
+% 0 1 0 1c45602040555d79107fe0f3f13ce86a
+
+% 0 1 0 14cb7d4e9e5b35eb1d1b09ed0b5a1e4f
+
+% 1 1 0 0b710ef3ed9bf6b011e949b72b0aa268
+
+% 2 1 0 0fb6cb94c40290281841f4eb8a6ea423
+
+@ 0 18 0 1bff0bd621f3e0cc105d9c37937c6b18
++   entry #lend   presta a una lambda el segmento de memoria que contiene los bytes de la colección
++   entry .Updatable   aquello en lo que puede almacenar un bucle, de entre las colecciones que prestan un segmento de memoria
++       El gemelo de `phalanx.Updatable`, que presta un array. Solo se pide donde un
++       bucle almacena en el carril de la colección.
++     entry #entrust   presta a una lambda el segmento de memoria de una colección exclusiva, para escribir en él
++     entry .segment   un segmento de memoria, en el que se almacena salvo que sea de solo lectura
++         Si es de solo lectura lo dice el propio segmento, así que un almacenamiento en uno que lo es falla
++         cuando el bucle se ejecuta.
++   entry .load8   el byte de un segmento en una posición
++       Este y los siete siguientes son con lo que un bucle que toma un elemento cada vez lee
++       y escribe un segmento. Son para la macro.
++   entry .load16   los dos bytes de un segmento a partir de una posición, como un short, con el byte menos significativo primero
++   entry .load32   los cuatro bytes de un segmento a partir de una posición, como un int, con el byte menos significativo primero
++   entry .load64   los ocho bytes de un segmento a partir de una posición, como un long, con el byte menos significativo primero
++   entry .store8   almacena un byte en un segmento en una posición
++   entry .store16   almacena los dos bytes de un short en un segmento, con el byte menos significativo primero
++   entry .store32   almacena los cuatro bytes de un int en un segmento, con el byte menos significativo primero
++   entry .store64   almacena los ocho bytes de un long en un segmento, con el byte menos significativo primero
+
+@ 0 1 0 068bd00efcfdb1b51b1e7fbf141ab32b
++ entry .VectorizablePlatform   las colecciones que solo tiene una plataforma, cuyas instancias se encuentran igual que las de `Vectorizable`
+
+% 1 1 0 0e682af172528ac50c8e2de21592a914
+
+@ 0 3 0 0a8b5cbbd9ab13d114cf49321b229ad6
++       El objeto compañero de `Vectorizable` lo extiende. En la JVM contiene la instancia para un
++       segmento de memoria; en Scala.js y Scala Native está vacío.
++   entry .segment   un segmento de memoria es una colección de sus bytes, y se presta a sí mismo
+
+@ 0 1 0 0ee10b14c0f544a20e54abe1f34c7a14
++ entry .Broadcastable   lo que puede ser el elemento de un carril, además de los números primitivos: un tipo que por debajo es uno de ellos
+
+% 1 1 0 075300e0a399cd7b0bf2d05833bdf493
+
+@ 0 8 0 1843237faf7b25f307b8186b9a329581
++       `Form` es el primitivo que es el tipo, como en `U8 is Broadcastable in Byte`. Una
++       instancia es de una de tres clases, que indican qué son los valores del tipo: números
++       `Signed`, ordenados como los del primitivo; números `Unsigned`, ordenados como sus bits
++       cuando ningún bit es de signo; o `Bitwise`, patrones de bits que no son números en absoluto. Un
++       bucle sobre un array del tipo se compila como un bucle sobre el primitivo, cuyas
++       comparaciones, menor y mayor son las instrucciones sin signo si el tipo es
++       sin signo, y que solo tiene las operaciones a nivel de bits y la igualdad si el tipo es de
++       patrones de bits.
+
+@ 0 3 0 09271607ab59a0b607505955b3a78eaa
++       Una instancia promete que el tipo se borra a su forma, como un alias opaco de un
++       primitivo, y que está acotado por `AnyVal`, de modo que un array de él es un array
++       que puede prestarse a un bucle.
+
+% 2 1 0 0ead38c2e0d9d0c10a9fec5d3f207d96
+
+% 3 1 0 0ec41f42c898a0e21989040445890e56
+
+% 4 1 0 055358f819b957841ac3954e99aa63d3
+
+% 0 1 0 053624475b423e780984087b61303adf
+
+% 0 1 0 0af78ae14a55bb35093c6beec3752922
+
+% 1 1 0 0443a9a90027c1b714d424b11462522c
+
+% 2 1 0 17fd8a5d7cc2b7ab13c46cd17cc9051d
+
+@ 0 20 0 0a65494b4d6a717c00a2cd5aa2975999
++   entry .Signed   un tipo cuyos valores se ordenan como los de su primitivo
++   entry .Unsigned   un tipo cuyos valores se ordenan como números sin signo
++   entry .Bitwise   un tipo cuyos valores son patrones de bits, y no números
++       Un carril de un tipo así tiene `&`, `|`, `^`, `~`, `==` y `!=`, y puede almacenarse,
++       filtrarse, barrerse y usarse en búsquedas. La aritmética, una comparación de orden, `total`, `minimum`,
++       `maximum`, `index` y una conversión a número son, cada uno, un error de compilación.
++   entry .u8   `U8` es un byte sin signo
++   entry .u16   `U16` es un short sin signo
++   entry .u32   `U32` es un int sin signo
++   entry .u64   `U64` es un long sin signo
++   entry .s8   `S8` es un byte
++   entry .s16   `S16` es un short
++   entry .s32   `S32` es un int
++   entry .s64   `S64` es un long
++   entry .b8   `B8` son ocho bits, guardados en un byte
++   entry .b16   `B16` son dieciséis bits, guardados en un short
++   entry .b32   `B32` son treinta y dos bits, guardados en un int
++   entry .b64   `B64` son sesenta y cuatro bits, guardados en un long
++   entry .f32   `F32` es un float
++   entry .f64   `F64` es un double
+
+@ 0 1 0 0ae93b4334480dfb025c09d490ca775c
++ entry .Updatable   aquello en lo que puede almacenar un bucle SIMD: una colección cuyo carril es el destino de `x() = value`
+
+% 1 1 0 0130048af20472a814a98a953ba57195
+
+@ 0 4 0 07a3049cd9693f780066a020cd6c3075
++       Solo se pide donde un bucle almacena en un carril, así que un bucle que solo lee
++       no necesita ninguna, y un tipo que puede leerse pero no escribirse, como un cursor, tiene una instancia de
++       `Vectorizable` y ninguna de `Updatable`. Un almacenamiento en un carril de un tipo así es un error
++       de compilación. `Operand` es el elemento.
+
+@ 0 3 0 1b505ecfd5c9681e0e00580b5bff6181
++       La referencia a la colección debe ser exclusiva. El tipo de un array no indica
++       si está congelado, así que un array congelado también tiene la instancia, y es la comprobación
++       de capturas la que rechaza un almacenamiento en uno de ellos, allí donde el array se presta al bucle.
+
+% 2 1 0 032eb8c05d660c0a1fb91ceed80a71f0
+
+% 3 1 0 08942a9a5eb5a8e20aeff2010faac148
+
+% 4 1 0 13cc7f413416cb0f051f1eec493cecf4
+
+% 6 1 0 0525f3dc2ce285480a97e823fa8d0ba5
+
+% 0 1 0 0270606c7ae8f4eb025bd26c9be81293
+
+% 1 1 0 0a0bae9f741369d4187fad90eee3850d
+
+% 2 1 0 031e19179c67bda61733d8ce647824a1
+
+@ 0 3 0 051202ad537a459306687f9985c03199
++   entry #entrust   presta a una lambda el array de una colección exclusiva, con el desplazamiento y la longitud de lo que puede escribirse
++   entry .For   la instancia que pide un almacenamiento: una para el tipo de la colección, o para un tipo que este refina
++   entry .primitives   un array de cualquier tipo primitivo
+
+@ 0 1 0 03f03c15d3382a250e2d7f1728206b55
++ entry .SimdBackend   cómo se ejecutan los bucles de un ámbito: con la Vector API, sin ella, o con la que esté disponible
+
+% 1 1 0 12f3f727a17fd4c1101478f8714a0870
+
+@ 0 5 0 00a170fbddc79fa919be57b0c51d4a3b
++       Un bucle se compila allí donde se escribe, y su backend decide el código que se
++       genera para él. Por eso el backend es el que está en el ámbito en el bucle, elegido importando
++       un miembro de `simdBackends`, y debe ser uno de los tres tipos de aquí: un backend que
++       solo se conoce cuando el bucle se ejecuta, como un parámetro `using` de tipo `SimdBackend`,
++       es un error de compilación.
+
+% 2 1 0 0b604330c552bd500600db4b85f24d56
+
+% 3 1 0 117f0721db98f2121fdeb3bd3924816f
+
+% 4 1 0 13a8e1b788b626f11d794d1a056bcece
+
+% 0 1 0 0aaf825d1845d4361b6da36ddec370b5
+
+% 2 1 0 0012a2fce69fb7e70712a9c55fd0e366
+
+% 0 1 0 16bb71efe6371198123da2f04bc87f6f
+
+% 1 1 0 017d1aec7ea87f6315b98cb57323123f
+
+% 0 1 0 0772a0b2e15e352e1d10e72440b33d3c
+
+@ 0 9 0 01aa0381a0f95da00ce1ac7669b2279d
++   entry .Adaptive   el backend cuyos bucles contienen tanto instrucciones vectoriales como un bucle secuencial, y eligen al ejecutarse
++       Un bucle ejecuta sus instrucciones vectoriales donde se encontró `jdk.incubator.vector` y
++       hay al menos un registro de trabajo que hacer, y su bucle secuencial en caso contrario. El barrido de
++       un carril filtrado siempre se ejecuta de forma secuencial, igual que un bucle que lleva un total acumulado.
++       En Scala.js y Scala Native todos los bucles son el secuencial.
++   entry .JdkIncubatorVector   el backend cuyos bucles son solo las instrucciones vectoriales de `jdk.incubator.vector`
++       Sus bucles no llegan a enlazarse en una JVM iniciada sin `--add-modules jdk.incubator.vector`,
++       y es un error de compilación en Scala.js y Scala Native.
++   entry .Soundness   el backend cuyos bucles son secuenciales, y no nombran nada de la Vector API
+
+@ 0 4 0 1954d03d80fe751815c8714fde834c7c
++ entry .simdBackends   el paquete de elección de backends para bucles SIMD
++   entry .adaptiveSimd   ejecuta cada bucle con la Vector API donde la JVM la tiene, y de forma secuencial donde no
++   entry .jdkIncubatorVector   ejecuta todos los bucles con la Vector API, que la JVM debe tener
++   entry .soundnessSimd   ejecuta todos los bucles de forma secuencial, con el código propio de Soundness
+
+@ 0 1 0 1b15f10b8c094e9b069ff1993f589b79
++ entry .Reassociation   el permiso para que un bucle sume floats o doubles en un orden distinto de aquel en que están
+
+% 1 1 0 0743596aadc1e9c30b96c54194e431b0
+
+@ 0 4 0 1ea74a30dfe696c209c31bec70f6d55f
++       Un bucle vectorial suma los elementos de cada carril antes de sumar los carriles entre sí, así que su
++       suma de floats o doubles puede diferir en las últimas cifras de la suma de un bucle que
++       toma un elemento cada vez, y de su propia suma en una máquina cuyos registros son más
++       anchos. Un bucle que calcula una suma así solo compila donde el permiso está en el ámbito.
+
+% 2 1 0 1dddef93c9a596e3077215458822c287
+
+% 3 1 0 19e416916f80e1df048165e708cc50b8
+
+% 4 1 0 1793608041364030191378bf6e90962d
+
+% 0 1 0 04d7033909c2220900baa5f3c76c16b3
+
+% 0 1 0 1306a0d8ed9b232d07868f741b2e7395
+
+% 0 1 0 170d1bbfad5dbb11180abd14f21d3dbe
+
+% 0 1 0 11a94d0cdaab90231c7746b4e16765de
+
+% 1 1 0 1538a5b659233d28056dd6a8d4efe355
+
+@ 0 2 0 1d92540323c1d8fa03cb8baefb7c27c2
++ entry .simdPermits   el paquete de elección de permisos para bucles SIMD
++   entry .permitReassociation   permite bucles que suman floats o doubles en un orden propio
+
+@ 0 4 0 177ae6d08d1974841aa552908faf40ab
++ entry .Engine   si la Vector API de la JVM está disponible para que la usen los bucles
++   entry .vectorized   si se pudo cargar `jdk.incubator.vector`: siempre `false` en Scala.js y Scala Native
++       Se pregunta una vez, cuando se ejecuta el primer bucle. Un bucle compilado para el backend `Adaptive`
++       ejecuta sus instrucciones vectoriales si es `true`, y su bucle secuencial en caso contrario.
+
+@ 0 1 0 08a9beb55b0afa540715a8dc3e43aea3
++ entry .Vectors   el generador del núcleo vectorial de un bucle, para la macro
+
+% 1 1 0 1dffcea9f30e61cb1fd2d97f07b3560b
+
+@ 0 1 0 194a909025762feb062326c31f319acc
++ entry .internal   el hogar de los marcadores que los enlazadores dejan para la macro
+
+% 1 1 0 00822007f5c9c8de1fe0bcf11bf7c92c
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 0d476652c4de7a50179f05f839954fcf
++       No es para uso directo: `Scope` distingue un `simd` interior del más externo, `bound` es aquello en lo que
++       se expande uno interior, y `Kernel` es la clase en la que se compila un núcleo vectorial, de modo
++       que una clase que contiene un bucle sigue cargándose sin la Vector API. `Stage` es el conducto
++       que construye `Duct.simd`, y `Loop`, su bucle. `Window` es una `Region` o un `Slate` prestados
++       junto con su intervalo, que `region.simd(range)` y `slate.simd(space)` construyen
++       mientras se ejecuta su bucle: su `Reading` es `Vectorizable`, y su `Writing` es
++       además `Updatable`.
+
+@ 0 1 0 06409c04b16667281429734155439dae
++ entry .protointernal   la macro que lee un anidamiento de lambdas `simd` y genera sus bucles
+
+% 1 1 0 0d2413e3c26662311b8693a29bb717b7

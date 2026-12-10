@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 1 0 19ce50cbf8743e5702bc2095d9263967
++ # `↯/s.151.11` – Nie da się odczytać sąsiada
+
+@ 0 2 0 0419cebbfa897c7c08c8073b4813f85a
++ Zgłaszany w czasie kompilacji przez makro `simd` z Phalanx, gdy `earlier` lub `later` wywołano na
++ czymś, co nie ma sąsiadów, albo dla odległości, która nie jest taka sama dla każdego elementu.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Przyczyna
+
+@ 0 3 0 08379d6fd1561047052786451e27741c
++ Sąsiad to element kolekcji w pewnej odległości od bieżącej pozycji pętli, więc
++ `earlier` i `later` wywołuje się na elemencie kolekcji, a nie na wartości z niego
++ utworzonej. Odległość jest obliczana raz, przed pętlą, i nie może zależeć od pasa.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Przykładowy komunikat
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 191abaf2356d8eea18d8f1729bf3e300
+
+% 1 1 0 0268aa9b65b45b5202f11d84b6498c14
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Rozwiązanie
+
+@ 0 2 0 01e8644c4ebdd2fc108b292f895c7fbc
++ Należy pobrać sąsiada samego elementu, a arytmetykę wykonać później; odległość musi
++ być taka, która nie zależy od pasa.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Zobacz też
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Źródło: `lib/phalanx/src/core/phalanx.protointernal.scala`

@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 0d9bfa9555f9abf41ce12c7fc6e05768
++ # `↯/s.151.7` – Od źródła, które nadchodzi w częściach, oczekuje się więcej, niż może dać
+
+@ 0 2 0 07253be053f39a8c18aa112302c06bbb
++ Zgłaszany w czasie kompilacji przez makro `simd` z Phalanx, gdy pętla po kursorze lub strumieniu
++ wymaga, by wszystkie jej elementy były dostępne naraz.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Przyczyna
+
+@ 0 5 0 1d1f626c91f1b78019b8d4bdcf9bb354
++ Kursor lub strumień pożycza po jednej części naraz. Pętla po nim nie ma więc żadnej innej
++ kolekcji, ponieważ części dwóch źródeł nie pokrywałyby się ze sobą; nie może utworzyć tablicy przez `sweep`,
++ `positions` ani `bitmap`, której długość nie jest znana, dopóki źródło się nie wyczerpie; a jej
++ elementy nie mają sąsiadów do odczytania i nie są brane grupami, ponieważ sąsiad lub
++ reszta grupy mogą leżeć w części, która już minęła albo jeszcze nie nadeszła.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Przykładowy komunikat
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0023134c6822be0b1ce27e059757fc03
+
+% 1 1 0 0ba08ea7e826145b0352520e93dcf0b0
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Rozwiązanie
+
+@ 0 2 0 0ac98b606708c14f0a71b9c3908fe0f0
++ Źródło należy redukować lub przeszukiwać samodzielnie. Aby zrobić więcej, należy najpierw wczytać je do tablicy albo wziąć
++ pożyczane przez nie okno przez `region.simd(range)`.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Zobacz też
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Źródło: `lib/phalanx/src/core/phalanx.protointernal.scala`

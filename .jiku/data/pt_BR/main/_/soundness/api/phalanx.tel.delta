@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 77 0 1994d5f7b91ae3cd0663c7835d42c3ba
++   entry .Operand   o que pode ficar à direita de um operador: uma lane, ou um número que é o mesmo para todo elemento
++   entry #+   a soma de duas lanes, elemento a elemento, dando a volta na largura do elemento
++   entry #-   a diferença de duas lanes, elemento a elemento, dando a volta na largura do elemento
++   entry #*   o produto de duas lanes, elemento a elemento, dando a volta na largura do elemento
++   entry #/   o quociente de duas lanes de floats ou doubles, elemento a elemento
++   entry #&   a conjunção bit a bit de duas lanes de números inteiros
++   entry #|   a disjunção bit a bit de duas lanes de números inteiros
++   entry #^   a disjunção exclusiva bit a bit de duas lanes de números inteiros
++   entry #<<   cada elemento com seus bits deslocados para cima por um número de posições
++       O número de posições é escrito no laço, e é menor que a largura de um elemento.
++       Lanes de floats e doubles não têm deslocamentos.
++   entry #>>   cada elemento com seus bits deslocados para baixo por um número de posições, mantendo seu sinal
++   entry #>>>   cada elemento com seus bits deslocados para baixo por um número de posições, preenchendo com zeros
++   entry #rotateLeft   cada elemento com seus bits deslocados para cima por um número de posições, com os que saem por cima voltando por baixo
++       O número de posições é escrito no laço, e é menor que a largura de um elemento.
++       Um byte ou um short é rotacionado dentro da sua própria largura. Lanes de floats e doubles não são
++       rotacionadas. Hashes como o BLAKE3 misturam suas palavras com rotações.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val words = Array[Int](1, 2, 3)
++
++       words.simd(_.rotateRight(1).sweep)   // -2147483648, 1, -2147483647
++       ```
++   entry #rotateRight   cada elemento com seus bits deslocados para baixo por um número de posições, com os que saem por baixo voltando por cima
++   entry #unary_-   a negação de cada elemento
++   entry #unary_~   o complemento bit a bit de cada elemento
++   entry #min   o menor de dois elementos, elemento a elemento
++       Um elemento de um tipo sem sinal é comparado como o número que ele representa. O outro
++       operando é uma lane ou um valor que é o mesmo para todo elemento, como em `#+`.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val readings = Array.tabulate(1000)(index => (index*7919)%1000)
++
++       readings.simd(x => x.max(100).min(900).sweep)   // each reading held between 100 and 900
++       ```
++   entry #max   o maior de dois elementos, elemento a elemento
++   entry #abs   a magnitude de cada elemento, sem o seu sinal
++       O número mais negativo de um tipo não tem um positivo correspondente na mesma largura, e é a sua
++       própria magnitude, como em `Math.abs`. Um elemento de um tipo sem sinal é a sua própria magnitude, então uma
++       lane deles não tem `abs`.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](-128, -5, 7).simd(_.abs.sweep)   // -128, 5, 7
++       ```
++   entry #saturatingAdd   a soma de duas lanes de números inteiros, mantida no menor ou no maior elemento que o tipo tem em vez de dar a volta
++       Um elemento de um tipo sem sinal é mantido entre zero e o seu maior valor. Lanes de floats
++       e doubles não têm aritmética de saturação.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](100, -100, 20).simd(x => x.saturatingAdd(x).sweep)   // 127, -128, 40
++       ```
++   entry #saturatingSubtract   a diferença de duas lanes de números inteiros, mantida no menor ou no maior elemento que o tipo tem em vez de dar a volta
++   entry #==   a condição de que um elemento seja igual a outro
++   entry #!=   a condição de que um elemento seja diferente de outro
++   entry #<   a condição de que um elemento seja menor que outro
++   entry #<=   a condição de que um elemento não seja maior que outro
++   entry #>   a condição de que um elemento seja maior que outro
++   entry #>=   a condição de que um elemento não seja menor que outro
++   entry #byte   a lane de bytes que cada elemento é como byte
++       Um laço trabalha em um único tipo, e uma conversão é o modo como uma coleção de outro tipo participa
++       dele. Um elemento, um vizinho ou um índice é convertido à medida que é carregado, e o que um laço
++       grava é convertido à medida que é gravado em uma coleção de outro tipo; uma expressão
++       no meio de um laço não é. A conversão é a do próprio primitivo: um número inteiro
++       grande demais para o tipo perde seus bits superiores, e uma parte fracionária é descartada. Um elemento de
++       um tipo sem sinal é convertido como o número que ele representa.
+
+@ 0 7 0 13cf069ec0f06abd0094be1dd806276a
++   entry #bigEndian   a lane dos elementos de outro tipo que os bytes de uma coleção formam, com o byte mais significativo primeiro
++   entry #lookup   o que uma tabela tem para cada elemento: a entrada que seus quatro bits mais baixos numeram
++       A tabela tem dezesseis entradas; uma com menos é zero além do seu fim. Ela é a mesma
++       para todo elemento, e só uma lane de bytes pode ser consultada. `x.lookup(table, bits)` consulta,
++       em vez disso, uma tabela de `2^bits` entradas, numeradas pelos `bits` bits mais baixos do elemento: um
++       número de um a seis escrito no laço, de modo que uma tabela de sessenta e quatro, como os
++       dígitos do Base64, é consultada com `x.lookup(alphabet, 6)`.
+
+% 0 1 0 09f423af1119413a0d0b6b332939d36f
+
+% 0 1 0 02101b1f0eb577910f1f273b8ab97585
+
+% 0 1 0 0e5f6c8d540025bb0f1a4b15a48ea25c
+
+@ 0 6 0 0098b1d3e380c11011abdac930121c76
++   entry #filter   a lane apenas dos elementos que satisfazem uma condição
++       Uma lane filtrada é reduzida, varrida ou gravada, e não é um operando. Seus `#total`,
++       `#minimum`, `#maximum`, `#conjunction`, `#disjunction` e `#exclusion` são tomados sobre
++       os elementos que estão ali; `#sweep` dá
++       um array apenas desses elementos, um ao lado do outro; e, gravada, ela é uma gravação onde
++       a condição vale.
+
+@ 0 28 0 0069075b2c5a53b50444a02dc5a66963
++   entry #update   grava um valor na coleção da lane: `x() = x + y`
++       O elemento da coleção da lane se torna o valor, em cada posição do laço.
++       Sob um `if`, só os elementos que satisfazem a condição são gravados. A lane ainda
++       representa o elemento que foi carregado, então a ordem das instruções de um laço não
++       importa. Não se pode gravar em uma lane duas vezes sem condição.
++   entry #total   a soma de todos os elementos, dando a volta na largura do elemento
++       Um total de floats ou doubles depende da ordem das somas, que um laço vetorial
++       altera, por isso só compila onde `simdPermits.permitReassociation` é importado.
++   entry #minimum   o menor elemento, ou `Unset` se o laço não tem elementos
++   entry #maximum   o maior elemento, ou `Unset` se o laço não tem elementos
++   entry #conjunction   a conjunção bit a bit de todos os elementos: os bits que todo elemento tem
++       Um laço sem elementos dá todos os bits ligados. Lanes de floats e doubles não têm
++       reduções bit a bit.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val flags = Array[Byte](0x1f, 0x3c, 0x7e)
++
++       flags.simd(_.conjunction)   // 28, the bits which every element has
++       flags.simd(_.disjunction)   // 127, the bits which any element has
++       flags.simd(_.exclusion)     // 93, the bits which an odd number of elements have
++       ```
++   entry #disjunction   a disjunção bit a bit de todos os elementos: os bits que algum elemento tem, ou nenhum se o laço não tem elementos
++   entry #exclusion   a disjunção exclusiva bit a bit de todos os elementos: os bits que um número ímpar de elementos tem, ou nenhum se o laço não tem elementos
++   entry #sweep   os valores da lane como um novo array congelado, do comprimento do laço
++       Só pode ser tudo o que um laço dá.
+
+@ 0 6 0 0b656bbe18de7c2e0de6e8de1f799ddd
++   entry .Detached   uma coleção de bytes que não precisa estar em um array no heap, lida onde está
++       Um `Offheap`, como um arquivo mapeado na memória: está todo presente de uma vez, e pode compartilhar
++       um laço com outras coleções. O laço o lê por meio do próprio `Offheap`, com instruções
++       vetoriais onde quer que o `Offheap` empreste sua memória, e grava nele se for um
++       `Holding`, o que não precisa de instância de `Updatable`.
++   entry .offheap   bytes que estão onde quer que um `Offheap` os tenha

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 2 0 11b300d4f0905b6e0f401d1adefbdb28
++       o estado inicial do algoritmo. A chave precisa de ter exatamente 32 bytes; qualquer outro comprimento é um
++       pânico, _BLAKE3 key must be 32 bytes_.
+
+@ 0 4 0 0fa088c464c1209b12a0086be1d6c0fe
++       `Blake3.deriveKey(context, material, length)`: o contexto — um texto único e específico da aplicação,
++       como `t"myapp 2026-01-01 session key"` — recebe o hash no modo de contexto de derivação de chave, resultando
++       numa chave sob a qual o material recebe então o hash, de modo que chaves derivadas do mesmo material para
++       propósitos diferentes não têm relação entre si.

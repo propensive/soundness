@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 1 0 09cc06b47891ae6217a8589ce63330ab
++ # `↯/s.151.4` — As lanes de um laço não são de um tipo para o qual ele possa ser compilado
+
+@ 0 3 0 001a0a8356e0d85000a1e2c302787d0e
++ Lançado em tempo de compilação pela macro `simd` do Phalanx quando os elementos das coleções
++ de um laço são de um tipo sem instruções vetoriais, não são todos de um único tipo, ou recebem
++ uma operação que seu tipo não tem.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Causa
+
+@ 0 9 0 13de9cb7e1d5db7a1f482449205ae25b
++ Um laço é compilado sobre lanes de bytes, shorts, ints, longs, floats ou doubles, ou de um tipo
++ que seja `Broadcastable` como um deles. Um laço trabalha em um único tipo: toda lane com que ele faz
++ alguma coisa é desse tipo, e uma coleção de outro tipo participa sendo
++ convertida, um elemento à medida que é carregado, `x.int`, e o que é gravado à medida que é gravado,
++ `x() = y.byte`. Nada mais é convertido. Só lanes de floats e doubles podem ser divididas,
++ e só lanes de números inteiros têm operações bit a bit e deslocamentos. Só uma lane de bytes pode ser
++ consultada em uma tabela. Uma lane de padrões de bits, como
++ `B8`, tem apenas as operações bit a bit e a igualdade: não é um número, então não pode ser somada,
++ ordenada, totalizada nem convertida.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Mensagem de exemplo
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 10935fe2cf660d2f0bc8221c2a24c81d
+
+% 1 1 0 1812a5e10647f8a50cdd0f418d12d203
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Resolução
+
+@ 0 3 0 1aea5656e95d638313110a07bfbeacd5
++ Converta os elementos de cada coleção para o tipo em que o laço trabalha à medida que são carregados,
++ e o que o laço grava para o tipo da coleção em que é gravado; e use apenas as
++ operações que o tipo tem.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Veja também
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Código-fonte: `lib/phalanx/src/core/phalanx.protointernal.scala`

@@ -1,0 +1,1051 @@
+jiku 2 language
+
+% 0 1 0 00079f32da60de59066448e39aa4f86f
+
+@ 0 1 0 02ed9263154c2802081b650b8e2f33e5
++ ### Omówienie
+
+@ 0 4 0 14764cb4bbfbb8f712b7408596d8596e
++ Procesor potrafi zastosować jedną instrukcję naraz do szesnastu, trzydziestu dwóch lub sześćdziesięciu czterech bajtów. To
++ jest [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data), dzięki któremu
++ przeszukanie tablicy bajtów lub ich zliczenie przebiega kilkakrotnie szybciej niż w pętli, która
++ bierze po jednym bajcie.
+
+@ 0 3 0 0f57fcf0112d1a1111a203f7d3c675bb
++ Pętlę SIMD zapisuje się jako lambdę na jednym elemencie kolekcji. Lambda nigdy nie jest wykonywana.
++ Jest odczytywana podczas kompilacji kodu i kompilowana do pętli instrukcji wektorowych, więc ciało
++ pisze się raz, dla jednego elementu, a w każdym kroku stosuje się je do całego rejestru elementów.
+
+@ 0 4 0 0aa6b26e5e277dd402106fbe96d9b509
++ Instrukcje wektorowe pochodzą z [Vector API](https://openjdk.org/jeps/537) JVM. Ta
++ sama lambda jest też kompilowana do zwykłej pętli, która działa wszędzie tam, gdzie Vector API nie
++ jest dostępne, i daje te same wyniki. To, którą z tych dwóch są pętle programu, zależy od wyboru
++ [backendu](#backends), dokonywanego importem.
+
+@ 0 1 0 05625bf9496e22a8118e1e8ff10e38e9
++ ### O pętlach wektorowych
+
+@ 0 5 0 1e59e08a358975a909f30a231a22d2be
++ Ręcznie napisana pętla SIMD może się zepsuć na więcej sposobów niż pętla, którą zastępuje. Tablicę
++ trzeba podzielić na pełne rejestry i kilka pozostałych elementów. Każdą operację trzeba
++ dobrać do szerokości elementu. Wyszukiwanie musi zamienić rejestr odpowiedzi na jedną
++ pozycję. A ten sam kod musi nadal działać na maszynie lub JVM, które nie oferują instrukcji
++ wektorowych.
+
+@ 0 5 0 093fc8d7fc164e721948b7def91c8443
++ Nic z tego nie pisze się tutaj. Parametr lambdy to *pas*: wartość, która reprezentuje
++ jeden element na wszystkich pozycjach rejestru jednocześnie. Jego operatory to słownictwo
++ instrukcji wektorowych i nic ponadto, więc wyrażenie, które nie mogłoby stać się instrukcjami
++ wektorowymi, się nie kompiluje. Podział na rejestry, pozostałe elementy i
++ pętla dla JVM bez Vector API są generowane z tej jednej lambdy.
+
+@ 0 3 0 0bfefa3261eac8bf0fe39ba22341fd03
++ JVM sama zamienia najprostsze pętle na instrukcje wektorowe. Nie robi tego jednak
++ dla pętli, która kończy się wcześniej, jak wyszukiwanie, ani dla takiej, która zlicza pod warunkiem,
++ a to właśnie te pętle zyskują najwięcej.
+
+@ 0 3 0 0802a45c77b70f16093936cd19a39340
++ Wszystko pochodzi z pakietu `soundness`. Drugi import wybiera kodowanie
++ tekstu w przykładach, trzeci wybiera [backend](#backends) ich pętli, a ostatni
++ pozwala im wypisywać wyniki:
+
+% 2 1 0 016f67236a34079f156c7975f8688d53
+
+% 0 1 0 1bca28db88d8e18d0fbcefeaacfc679c
+
+% 0 1 0 0d72380027637f36161a75b41303b8f1
+
+% 0 1 0 0ad8c67fd8bef5980269c09c59d9841c
+
+% 0 1 0 149f2cfa079b858f01f357afe0e54643
+
+% 1 1 0 02a8d4cb9fa86f7a19de906d90204517
+
+@ 0 1 0 09a64d8db38bf26b1bd5da855d003864
++ ### Zliczanie i wyszukiwanie
+
+@ 0 3 0 1871c163aa9fb9df1d75204625c60571
++ `simd` wprowadza kolekcję do pętli i nazywa jeden z jej elementów na potrzeby lambdy.
++ Porównanie tego elementu daje warunek, a `count` to liczba elementów, które
++ go spełniają:
+
+% 2 1 0 05607fb4501a061f15def912fc22f40c
+
+% 0 1 0 074e34776adcae30091447954094816f
+
+% 0 1 0 1069a8481a8e284c08d962d0d6ef9177
+
+% 1 1 0 133da4b3181ba03f0731f3b2d8b08e7a
+
+@ 0 3 0 05b27aa916eeecc802dd456081aceead
++ `first` i `last` wyszukują. Każda z nich daje pozycję elementu, który spełnia
++ warunek, albo `Unset`, jeśli takiego nie ma. `exists` pyta tylko, czy taki istnieje, a `all`,
++ czy spełnia go każdy element:
+
+% 2 1 0 1f7c634247ccec111e186b8186fd7ed0
+
+% 0 1 0 17c08d9b6f181a730dea3724233d2e65
+
+% 0 1 0 0eb54662f56c5b2000cb0f4c1414fd91
+
+% 0 1 0 0359494d0bf8ebda1ecf9b9beec56b70
+
+% 1 1 0 01cbaf053071b47405f8d083c14b1f0c
+
+% 3 1 0 1f53913f011d0ebc11df70a1934a48e6
+
+% 4 1 0 024f6521ed7e30bf103a573872232098
+
+% 5 1 0 035234cbddfd04ef0a2d479544b6f217
+
+% 0 1 0 07f588d9bd1220441c7f28b625db43f3
+
+% 0 1 0 1cab5d1ae4558b4109954594c4c8d248
+
+% 0 1 0 1696a426445ab646170e70317e0bccb8
+
+% 0 1 0 02767b9f18f7be851d96fe1768e77ac3
+
+% 1 1 0 1104efd74fa62a7a12396d93f6c2581a
+
+@ 0 3 0 094cc663660cdac20f9828f7472b127a
++ Pozycja to `Ordinal`, który `inspect` zapisuje jako wskazywane przez niego miejsce, więc pierwszy przecinek
++ to szósty bajt. Obecna wartość opcjonalna jest zapisywana w nawiasach narożnych. Wyszukiwanie zatrzymuje się
++ na pierwszym rejestrze, który zawiera odpowiedź, i nie czyta reszty kolekcji.
+
+@ 0 3 0 04b2c1db8d5fa10f068a245e2170d0e3
++ `positions` daje pozycję każdego elementu, który spełnia warunek, po kolei, w postaci
++ osobnej tablicy. To indeks wierszy lub pól tekstu, jaki tworzy
++ parser:
+
+% 2 1 0 1f77f6fefa6a885707bf22e845d7f439
+
+% 0 1 0 02d1f3ed078e6e4115e49b39de933083
+
+% 1 1 0 1516ebec4b690d180b00b91bd338d50e
+
+% 3 1 0 1f01ff6a8974483f19b46d2a8537a09f
+
+% 4 1 0 0ab9e5a770bc621d0655443bf5519e6b
+
+% 5 1 0 0fd28432525355740a7165b7984f13e2
+
+% 0 1 0 15e45898b543db050eb2f65715648037
+
+% 1 1 0 05efa3016ce4516e15ed9a12be4cd2c8
+
+@ 0 2 0 0d06e0b20f3270e5104af590505b30db
++ Pętla wykonuje się dwukrotnie: raz, by policzyć pozycje, i drugi raz, by je zapisać, więc tablica
++ ma dokładnie taką długość, jaką mieć musi.
+
+@ 0 4 0 1b5972468a6372600a3434cd7604adeb
++ `bitmap` daje tę samą odpowiedź w innej postaci: jeden bit na każdy element, ustawiony tam, gdzie
++ element spełnia warunek, w tablicy 64-bitowych słów, od najmłodszego bitu każdego
++ słowa. Właśnie w takiej mapie parser szuka następnego cudzysłowu lub przecinka, bez
++ ponownego zaglądania do tekstu:
+
+% 2 1 0 11930364febe1e411497480274481299
+
+% 0 1 0 14f2624d6c3131fd00fee9a445a66179
+
+% 1 1 0 0ee205a117c5696618abe059c21552c6
+
+@ 0 1 0 0567eda95afa9a5e058203739e896b81
++ ### Redukowanie
+
+@ 0 4 0 0ca1f7b70ebc9c6105ca63e959fadc0d
++ `total`, `minimum` i `maximum` redukują same elementy do jednej wartości: ich sumy,
++ najmniejszego i największego z nich. Arytmetyka jest arytmetyką instrukcji wektorowych: element
++ kolekcji bajtów jest bajtem, więc suma zawija się przy ośmiu bitach, tak jak `x*2`. `minimum`
++ i `maximum` są `Unset` dla kolekcji bez elementów.
+
+@ 0 1 0 0c77548c857e6682158067cfed22a966
++ Krotkę redukcji oblicza się w jednym przebiegu:
+
+% 2 1 0 05d595f830b9f9da0865cb8c3fb9e7c3
+
+% 0 1 0 102b406bf2f9ed310f1d725487830a97
+
+% 1 1 0 1bfc2b2b5457fb861a44f20bdaac6578
+
+% 3 1 0 1c7c2c64fa8cb8c105157ea87da3c41f
+
+% 4 1 0 065f75cec6af97731ca8398cc7cf5511
+
+% 5 1 0 0192d79327e12d2b038cdf6b99751098
+
+% 0 1 0 0bbd541682de53e208a9203a6e47259d
+
+% 0 1 0 077bc243785dc2d01613d1a146811e35
+
+% 1 1 0 0af477c908db09c70bf680831f57eed2
+
+@ 0 1 0 05a2c03003271a1811bd2a6546f77bcd
++ ### Kilka kolekcji
+
+@ 0 2 0 0e6ca6b374886fac1bd43a56efac7ded
++ `simd` wewnątrz lambdy innego `simd` dodaje swoją kolekcję do tej samej pętli. Zagnieżdżenie to jedno
++ ciało pętli, w którym każda lambda nazywa jeden element własnej kolekcji, na tej samej pozycji:
+
+% 2 1 0 013914f7516a35190374f1e0bbf704e8
+
+% 0 1 0 16c8f0bd89b393181f5964549c90a14e
+
+% 0 1 0 163c5f1477b1c7c5124ba14cda3eca15
+
+% 0 1 0 1a658d56209d1e4b0c0c9c815c9b17fd
+
+% 0 1 0 1a4830b00b0bb9a519589d4ed0db171a
+
+% 0 1 0 0df770b8c26cd6a30645c2c18b988d3c
+
+% 0 1 0 01f02bab6e06c94d03cbd2dd2224fea6
+
+% 1 1 0 1730d11579f2f1e41cc92fca44c726d8
+
+% 3 1 0 1a3c76638bdbbc3007e01d27131cdfe8
+
+% 4 1 0 0b0456359c1daacc1e312cf5693615f4
+
+% 5 1 0 0e1b06d55dd2749809c1e026ae39261c
+
+% 0 1 0 130987ac5a3ebb861860d6a2e51d791e
+
+% 1 1 0 076327c94f26041506137b11c64a104d
+
+@ 0 1 0 07e54458719ca8c319085b2cc6c5aca9
++ Pętla obejmuje tyle elementów, ile zawiera najkrótsza z jej kolekcji.
+
+@ 0 1 0 069605434eebde7b180c61c4220aeb3d
++ ### Zapisywanie
+
+@ 0 2 0 07c636eaf562ebf10b29030607b5a807
++ Do pasa zapisuje się przez `x() = value`, co nadpisuje element w jego własnej kolekcji.
++ Zapis pod warunkiem pozostawia pozostałe elementy bez zmian:
+
+% 2 1 0 0039ed49b6d8f01a1092a36cefde9912
+
+% 0 1 0 03786b612d63400512ec65e5a335e2f3
+
+% 0 1 0 162703044bda36941cc27e88eb5b4c7a
+
+% 1 1 0 1cb3749db3b93a7812e979b4c9776160
+
+% 0 1 0 113985515d47d2e311cfd2624cbd0c27
+
+% 1 1 0 1f431733ef11875f0acbd4c80ff7f5e2
+
+% 3 1 0 0df1a0e1c21aadf4126a2d85d2a93c94
+
+% 4 1 0 1e02e1afed68ba7a0de0a5e42470b679
+
+% 5 1 0 0c85b65ca3b0a04f0a50826b90a09aa6
+
+% 0 1 0 15fbf129e851f327185fc3ff8f79b1f2
+
+% 1 1 0 1f06f9c17d7b72841d4505a893455b8b
+
+@ 0 2 0 0fdf4cae08b874ad0bba97ddffa58efa
++ Wynik można zapisać do dowolnej kolekcji pętli: pierwszej, drugiej lub trzeciej,
++ która w ogóle nie jest czytana. Tutaj dodaje się dwie tablice, a żadna z nich się nie zmienia:
+
+% 2 1 0 0610657a2880c273020a8fe5351dd6aa
+
+% 0 1 0 009a57e5a02e64b515adc3196d238e49
+
+% 0 1 0 1fe0e03b80bb7e8607f974f115d8486d
+
+% 0 1 0 0648ae3f05a268ea1054849227a42274
+
+% 0 1 0 0e3c1faeeec69f0802d0c6d3209f391d
+
+% 0 1 0 0389123e5f754863060d5d834ef4c3f7
+
+% 0 1 0 077f1ff3aa0d995408d6e40f79d0adb5
+
+% 0 1 0 14da3e7fea4c606c1981a383c0ac48b9
+
+% 1 1 0 05a1ad6c45392c6807a7062a09646991
+
+@ 0 3 0 1134c5766ae7223a1f0e97bd5bb955f3
++ Pas zawsze reprezentuje element, który został wczytany, nawet po zapisie do niego. Kolejność
++ instrukcji w pętli nie ma więc znaczenia, a dwa wyniki można zapisać w jednym
++ przebiegu, każdy obliczony z pierwotnych elementów:
+
+% 2 1 0 030815247143fd181a37ba3d493aaa1a
+
+% 0 1 0 0394dd6a5109ef9d0392dda06780e830
+
+% 0 1 0 060e166edc0f9f59131e2c4b4415554a
+
+% 0 1 0 13a67f033247379e1930c4c533661ba6
+
+% 0 1 0 0e1f83f4eb4591af141a5ffa9120d791
+
+% 0 1 0 014f9f3acc3267850adcd355e03ebc3a
+
+% 0 1 0 017d2bbe2d80358e1a3d5bf923c19a7e
+
+% 1 1 0 131ced3a9242ae6009230b5628018b32
+
+@ 0 1 0 01d489ad86e6ac6308ea7dd56d5137f5
++ `sweep` daje wynik jako nową tablicę, bez wcześniejszego tworzenia jej na ten cel:
+
+% 2 1 0 103b4ab838045af4105858f594dc4929
+
+% 0 1 0 0c47a8270db5700f11bd231dabaef1dc
+
+% 1 1 0 0a414558e53e74911bed60cb57fc8a46
+
+@ 0 1 0 1b0aa8579bdb15441c061be469a6523b
++ ### Liczby
+
+@ 0 3 0 02aa0c8b340b08e010f2754686f8ccb0
++ Pas jest tego typu, co zawartość jego kolekcji: bajtów, wartości short, int, long, float lub double.
++ Pętla działa w jednym typie, a jej arytmetyka jest arytmetyką tego typu, więc pas wartości int zawija się tak jak
++ `Int`:
+
+% 2 1 0 1dbbc419d1db36eb1ffd5904c1f84845
+
+% 0 1 0 0512f2a387b966cb146846ad41c80cd3
+
+% 0 1 0 0ca58bc6994a4f750e4e72b1e91ca173
+
+% 0 1 0 0bbf2b883773fbdf1e977a711680e52a
+
+% 1 1 0 08ace9bf1bc286411b117c6db7a2f43d
+
+@ 0 2 0 119591eaf5ba55091d00656c044540f7
++ Pasy wartości float i double można dzielić, w przeciwieństwie do pozostałych, ale nie mają one operacji
++ bitowych:
+
+% 2 1 0 140868359a49722d156122da85d50bf6
+
+% 0 1 0 17970f7ca48ea00f0dfacfbaa06a574f
+
+% 0 1 0 1f4982168224f6b00fb9ed23459ef4dd
+
+% 0 1 0 0316696cdfd343260c1c4f6b8fd58747
+
+% 1 1 0 130a35dd3503e78d0238c592afea5568
+
+@ 0 3 0 1d97269b15ce1da517c21d4b0d910b65
++ Pas może też być typu, który pod spodem jest jedną z tych liczb, jak typy bez znaku
++ `U8` i `U32`. Jego arytmetyka jest arytmetyką typu prymitywnego, a porządek – porządkiem samego typu, więc `U8`
++ o wartości 200 jest większy od takiego o wartości 100, czego nie dałoby się powiedzieć o bajtach, którymi są:
+
+% 2 1 0 0afeaf18c654d91c07ab0b87b173be3b
+
+% 0 1 0 1e045b3a8dbf9edd1f3d1b1ec8bec02c
+
+% 0 1 0 0b667aced3ceeb7e073b7332b5042ed4
+
+% 0 1 0 105b5f1eea6b3a970f874c77b26c64cf
+
+% 1 1 0 0a54dbf4e2ed8bd7100b0a6cb001e5e9
+
+% 3 1 0 13e12e90c4cb1c230d01b639608e01b7
+
+% 4 1 0 01d4fe5d1fca52c50f69dbb7551c8cf7
+
+% 5 1 0 18b9dcf12e80abca07319c9a14d1c0bc
+
+% 0 1 0 19cf8f04a3bc6a7e1f88477fd1039e51
+
+% 0 1 0 08af1560f6e457a01c3cfc083394915c
+
+% 1 1 0 0a09cef17f87d35e106192def8bce272
+
+@ 0 2 0 0da9e7972446447917ed1c382c6b7087
++ Operand spoza takiej pętli to literał, który typ może pomieścić, albo wartość samego
++ typu.
+
+@ 0 3 0 14a7703b74aa3c91021920442f934c83
++ `index` to pozycja każdego elementu, w postaci pasa tego samego typu co pas, na którym
++ go wywołano. Jest operandem jak każdy inny, więc może numerować elementy kolekcji lub nadawać
++ im wagi:
+
+% 2 1 0 1cdf499e775738301064073102c77ad8
+
+% 0 1 0 14a7112a3bdb7a9b1b01f9f30e9ae9cc
+
+% 0 1 0 137650362846d7340cae3f22f9b76e51
+
+% 0 1 0 132ace01bcd1ea1b1e2a6413280e90c7
+
+% 1 1 0 1db26b123122f03d16a02869fbff0879
+
+@ 0 2 0 01921a983c2b250617bcd1ebbc96a4c5
++ Indeks jest liczbą typu samego pasa. W pasie bajtów zawija się po 256 elementach,
++ jak każdy bajt.
+
+@ 0 5 0 021cb7875bf0faf50d593a40e133760b
++ Suma wartości float lub double zależy od kolejności ich dodawania, a pętla wektorowa
++ dodaje elementy każdego pasa, zanim doda pasy do siebie. Jej wynik może różnić się na
++ ostatnich cyfrach od wyniku pętli, która bierze po jednym elemencie, i od jej własnego wyniku na
++ maszynie o szerszych rejestrach. Pętla, która oblicza taką sumę, się więc nie
++ kompiluje:
+
+% 2 1 0 0de3aac86eb97922073bc5a5b588d48e
+
+% 3 1 0 168f34baf5fa13fd1646af1ad5aa1fca
+
+% 4 1 0 1caee222f77facb409b4ac55b5fe7e64
+
+% 5 1 0 0055039d0e25cf320edbff5bfdbdbbf9
+
+% 0 1 0 138579e8cad8c38d1a579b68ff7a0f07
+
+% 1 1 0 118d60517e7e29570c8cde431162b6de
+
+@ 0 2 0 1988d8faa855b98c154919893fc78099
++ Import stwierdza, że ta różnica jest dopuszczalna. Sumy liczb całkowitych są dokładne i nie potrzebują
++ go:
+
+% 2 1 0 1a7c79ff01f8314707924e8b5ca86bec
+
+% 0 1 0 1081a698db1fbc8a129c714cd595b2a7
+
+% 0 1 0 19f5822b3d624808014d5a919cd47b0b
+
+% 1 1 0 042754076ad85fd21fa151d73319541b
+
+% 3 1 0 1da41bc4d774e4a30a7b96b90da3a7f4
+
+% 4 1 0 161547679481ab390a5298afb764f72b
+
+% 5 1 0 0f750ef59771808d1280c7c53415fc8e
+
+% 0 1 0 06eb0385bc47115f1ac494cfb949ce17
+
+% 0 1 0 1655fa393637fe5e00756126e7403b8b
+
+% 0 1 0 07ffa8decd4d113305102655f5f91ca5
+
+% 0 1 0 1c3f9b550efcc7de1286cc8d047cbe8f
+
+% 1 1 0 1c036afb6276b6581594b8f4b8b39b90
+
+@ 0 1 0 08737c6c96eea49e0c59a8cbd3b7f115
++ ### Konwersje
+
+@ 0 5 0 1af7984a095fbf201fc17632c27d11de
++ Pętla działa w jednym typie, który jest typem każdej wykonywanej w niej operacji. Kolekcja innego
++ typu bierze w niej udział dzięki konwersji. Element jest konwertowany podczas wczytywania, za pomocą `byte`,
++ `short`, `int`, `long`, `float` lub `double`, które dają to samo, co konwersja liczby na
++ ten typ. Bajty tekstu można więc sumować jako wartości int, a suma nie zawija się przy
++ ośmiu bitach:
+
+% 2 1 0 1d0192aee5fa878e03d392c038d0e068
+
+% 0 1 0 0dcb1cc4402dba2a059f9ae5a653fa28
+
+% 1 1 0 146d5619632b04e11b4c543a412368a0
+
+@ 0 2 0 174611874be40001024ee92a85fe5451
++ To, co pętla zapisuje, jest konwertowane podczas zapisu, gdy zapisuje się to do kolekcji
++ typu innego niż ten, w którym działa pętla:
+
+% 2 1 0 111dadd3b4c97a220b0f679010306760
+
+% 0 1 0 1c0732d83cf77706144beee6399be881
+
+% 0 1 0 04ff83f34da9f6d80a10fb128cb63a9f
+
+% 2 1 0 1247312d0c203a97171603b2e9893d4d
+
+% 0 1 0 09d5010af455ac211b70759cb974f858
+
+% 0 1 0 068f58bc8632785e115c2c6d03ce3887
+
+% 0 1 0 096732266165478e0b997bda644e89c1
+
+% 0 1 0 068e79610df9e7e9013dcae7f8391fc9
+
+% 0 1 0 085c5112645d03b00e962dfc8c774d18
+
+% 1 1 0 0922804dc022d4a307d3cfb53329b983
+
+% 3 1 0 1de4007323371e510ececebe61954c32
+
+% 4 1 0 02b7627e2f51850f179d624d756d288e
+
+% 5 1 0 1186435e2f17ab13061ce42aba4192dc
+
+% 0 1 0 19dd48d78f0b068d1aa8c11b055184d3
+
+% 1 1 0 145ad1819e82d430193576eb37322c55
+
+@ 0 4 0 0dac2f01292bdb8f00c2ce6a1cf41787
++ To jedyne konwersje: elementu, sąsiada lub indeksu podczas wczytywania oraz
++ całości tego, co jest zapisywane. Wyrażenie w środku pętli nie jest konwertowane, więc
++ pisze się `a.int + b.int`, a nie `(a + b).int`. Element typu bez znaku, taki
++ jak `U8`, jest konwertowany jako liczba, którą reprezentuje.
+
+@ 0 3 0 00f3228a62a79ccc02c487a56b5b1ca2
++ Z Vector API każdy krok takiej pętli bierze tyle elementów, ile mieści się w rejestrze
++ najszerszego występującego w niej typu: po cztery dla bajtów i wartości int, gdy rejestr mieści szesnaście bajtów
++ lub cztery wartości int.
+
+@ 0 1 0 04607ee45d47a9fe1b354eae6f50bf50
++ ### Filtrowanie
+
+@ 0 4 0 18b2883319fd608208084ad1690bca92
++ `filter` daje pas samych tych elementów, które spełniają warunek. Suma, minimum i
++ maksimum przefiltrowanego pasa są obliczane tylko z tych elementów, a minimum
++ lub maksimum żadnego elementu to `Unset`. Po `sweep` przefiltrowany pas jest tablicą samych tych elementów,
++ ułożonych jeden obok drugiego:
+
+% 2 1 0 15d0cfbd7086f4b017b90390963b7424
+
+% 0 1 0 1b2f71143189557d02de7d5225e1fbb4
+
+% 0 1 0 0f9923581e3d7f1502745ba9c06600b3
+
+% 1 1 0 0925433893bc20830784f16f0f788135
+
+% 3 1 0 10d654ba6e646d671a221b3eeef48d73
+
+% 4 1 0 10814d54565da69b17d21e121bd95255
+
+% 5 1 0 09678bac61decded0bb76299a5a1cc93
+
+% 0 1 0 02431a8bd1139e70035c3cabce27646b
+
+% 0 1 0 08a85ea417f87afe143833bc73d798e3
+
+% 1 1 0 1f4f5db27819f58112d72337d759e221
+
+@ 0 2 0 14180405d616c0f418032e77fb3ed596
++ Przefiltrowany pas nie jest operandem, ponieważ jego elementy nie przypadają już po jednym na pozycję.
++ Można go zapisać, co zapisuje go tylko tam, gdzie jego warunek jest spełniony.
+
+@ 0 1 0 16f95e353f4a140201050a2df6ba1943
++ ### Sąsiedzi
+
+@ 0 3 0 10b9d9c50e5eebad11d9cdca8aa963e4
++ `earlier` i `later` dają sąsiadów elementu: element tej samej kolekcji,
++ który leży w pewnej odległości przed nim lub za nim. Pętla, która ich używa, oblicza każdy wynik
++ z kilku elementów, tak jak różnica czy suma ruchoma:
+
+% 2 1 0 1839a81defceda080ef976f963f79236
+
+% 0 1 0 0c9bb0d49ead25d3135b7678b7680687
+
+% 0 1 0 0fd1574e5ca5e98811092a61d46f5abd
+
+% 0 1 0 06978e63c4627f7605932e329f61c5a2
+
+% 0 1 0 15b15aa3e756df2d14417442cb766d25
+
+% 0 1 0 1acd02253df7edc502a9aa8c790094d9
+
+% 1 1 0 10fe06f102f3dbe20bed42dcc761745b
+
+% 3 1 0 11da3cbf4531661c094ef260f1926a15
+
+% 4 1 0 149d636f55a472b61059a28a57c903f1
+
+% 5 1 0 0ba04596919a9dfb1de5f10a48a56f55
+
+% 0 1 0 09a5eb07133a964504e644c3d45dd3db
+
+% 1 1 0 074626aa34bcce4c0656bde6b9151799
+
+@ 0 3 0 0daba49dab01b9361ea8eb849887f0bd
++ Tam, gdzie sąsiada nie ma, bo leżałby przed pierwszym elementem pętli lub
++ za ostatnim, sąsiad jest zerem. Pierwszy z `steps` to więc sam pierwszy odczyt.
++ Odległość jest obliczana raz, przed pętlą, i jest taka sama dla każdego elementu.
+
+@ 0 4 0 12b59cf7b2483f851da17f246a9b14c6
++ Sąsiadów ma tylko element kolekcji, więc pisze się `x.earlier(1) + 1`, a nie
++ `(x + 1).earlier(1)`. Do kolekcji, której sąsiadów się czyta, nie można zapisywać w tej
++ samej pętli, ponieważ sąsiad, który został już nadpisany, nie byłby już
++ elementem, który tam był: wyniki trafiają do innej kolekcji.
+
+@ 0 1 0 11a8d4ff66254d56186d1e1f38e0e62d
++ ### Bity i tablice przeglądowe
+
+@ 0 3 0 1249e57ebc7471f5145faf6a4a70f739
++ Bity każdego elementu pasa liczb całkowitych przesuwają `<<`, `>>` i `>>>`, tak jak bity
++ `Int`: w górę; w dół, z zachowaniem znaku; oraz w dół, z wypełnianiem zerami. Liczbę miejsc
++ zapisuje się w pętli i jest ona mniejsza niż szerokość elementu.
+
+@ 0 4 0 0e7ff24de1d88f9a02a442bdf00e613b
++ `lookup` zastępuje każdy element wpisem z tablicy przeglądowej. Tablica ma szesnaście wpisów, a
++ wpis wybierają cztery najmłodsze bity elementu. To jedna instrukcja, z której buduje się wiele
++ przekształceń bajtów: tutaj każdy bajt jest zapisywany jako dwie cyfry szesnastkowe,
++ jedna znaleziona na podstawie jego starszej połowy, a druga na podstawie młodszej:
+
+% 2 1 0 1e8cf1414238b5d504b9b9960a7ca326
+
+% 0 1 0 0e76cd58d5f515011f572589481ddaa9
+
+% 0 1 0 1bbec1c9c90a58640000f13b10f7b7df
+
+% 0 1 0 1659a769b4966e38098f39acbeafb703
+
+% 1 1 0 180cfbf857b1e0ef0de3f81b48a24953
+
+% 3 1 0 1bf548aa3c67a2fa1d06e474c6d3082a
+
+% 4 1 0 0fff3667c6f77b9c101c665e80dcea66
+
+% 5 1 0 156c50778dcb6aca0c1689f3bdb2a504
+
+% 0 1 0 11213625c69049590bc7d038807e1863
+
+% 0 1 0 0b3f6377260137941d1dfb8c96930157
+
+% 1 1 0 0e4848097bd7c8ce11f0087733221b99
+
+@ 0 2 0 00025db4322eda8918a52d9cb8df8238
++ Tablica o mniej niż szesnastu wpisach ma zera za swoim końcem, a wyszukuje się w niej tylko pasy
++ bajtów. Tablica jest taka sama dla każdego elementu.
+
+@ 0 1 0 0d34132e853b6ad7098dc9c9bf075892
++ ### Sumy bieżące
+
+@ 0 3 0 090daeff3b49bbc0037d161dfe65b46a
++ `totals` to pas dotychczasowych sum: każdy jego element to suma elementów aż
++ do elementu na tej pozycji włącznie. W ten sposób pętla przenosi coś z każdego
++ elementu do następnego:
+
+% 2 1 0 03e891183915841d1527f4f6bfc72b0d
+
+% 0 1 0 098fb6d4d97b59ff06140bc0ee3143ba
+
+% 0 1 0 17a9176a6b8b294d0beb1f568dc9245c
+
+% 1 1 0 081bb2f666928065151854bd048a782a
+
+% 3 1 0 0e99a239510def6e08be58280665bedc
+
+% 4 1 0 120d0c88df9010ea1da3f2b898c50bfb
+
+% 5 1 0 0f128e5dbc460640012f224bf63d39f0
+
+% 0 1 0 0f336c1d0f4be88311d2726c91929e90
+
+% 1 1 0 1326589cf3391b6f08f5cf9196d9c0f6
+
+@ 0 3 0 07e5cb8c5e44e16416ff8829a71d1a15
++ Suma bieżąca jest pasem jak każdy inny, więc może być operandem, można ją porównywać lub zapisywać.
++ Suma bieżąca wartości float lub double wymaga tego samego zezwolenia co ich suma. Źródło, które
++ nadchodzi w częściach, przenosi swoje sumy bieżące z każdej części do następnej.
+
+@ 0 1 0 1bfa323b444a311514a70f445f5e9c01
++ ### Grupy elementów
+
+@ 0 4 0 0b7b41a157d660fb0d04e39f91fb0b98
++ Każda dotychczasowa pętla dawała jeden element na każdy wczytany. `every` bierze kolekcję
++ grupami: `x.every(2)` to pas pierwszych elementów każdej pary, a `x.every(2, 1)` –
++ pas drugich. Pętla, która tak bierze kolekcję, ma jedną pozycję na każdą pełną
++ grupę, więc daje mniej elementów, niż czyta. Tutaj dwie cyfry szesnastkowe stają się jednym bajtem:
+
+% 2 1 0 1fbe6a2a781d20d00dfb76e7b592c752
+
+% 0 1 0 11ad273847469b371d5050c3a9318b29
+
+% 0 1 0 0236cc806ddc6cea167c0029e10e5f16
+
+% 0 1 0 0a9250c7f4bb8a231bc48ce4c34530d0
+
+% 0 1 0 15c82eb95f2e84bc123231e043acea19
+
+% 0 1 0 0b76fc1f3fcd700a1b87566858c48ca0
+
+% 1 1 0 09dc8b35f8dfb71a0ec7348fcda38631
+
+% 3 1 0 0261f824de52857306b392d9af3c6852
+
+% 4 1 0 10c135e6e9579fff080acde9cefe35b2
+
+% 5 1 0 0db8f1dc65a4e58413b7e68d3fff40d8
+
+% 0 1 0 0b8c5aa305de4a2a1a4391b0fe48f3f6
+
+% 1 1 0 09f7f0cf4439b32307e69c6ee704654c
+
+@ 0 2 0 0400405a0839d5da18480cbf236c7758
++ Zapis do jednego elementu każdej grupy działa w drugą stronę i daje więcej elementów, niż pętla
++ czyta. Każdy bajt `speech` staje się dwiema cyframi:
+
+% 2 1 0 1c1d42a77f2e272b1c917561f5b039d3
+
+% 0 1 0 17a5e71d51bca1b3056c1240ccdda101
+
+% 2 1 0 12e3475ceeddac97063e3dd78101e78e
+
+% 0 1 0 1760cf20053df1ce066ce4a123a29cbb
+
+% 0 1 0 0c9ec2e6b3705cc90d508ba3a03de12f
+
+% 0 1 0 18fa4fc63d9f97af18b8763e001a1349
+
+% 1 1 0 0408725c1fe3c4960aca5b9eccfb9a64
+
+@ 0 4 0 145d5b363385a391156aa2661c47245b
++ Rozmiar grupy, od dwóch do ośmiu, i miejsce elementu w niej zapisuje się w
++ pętli. Kolekcja jest brana grupami jednego rozmiaru, a jej pasa używa się wtedy tylko przez
++ `every`. Elementy pozostałe na końcu, które nie tworzą pełnej grupy, nie należą do
++ pętli. Zapis do jednego miejsca każdej grupy pozostawia pozostałe bez zmian.
+
+@ 0 1 0 0984fe3524b0152f0e8b7846f4d793a5
++ ### Bajty jako inne typy
+
+@ 0 4 0 1fffd18bbbe19cd101f60f6bb937198f
++ Format binarny przechowuje swoje liczby jako bajty. `littleEndian` i `bigEndian` traktują bajty
++ kolekcji bajtów jako elementy innego typu, po dwa, cztery lub osiem bajtów każdy, z
++ najmniej znaczącym albo najbardziej znaczącym bajtem na początku. Kolekcja jest czytana tam, gdzie leży, bez
++ kopiowania do tablicy szerszego typu:
+
+% 2 1 0 03f494bcaac9b59d024dec32bd4dd261
+
+% 0 1 0 1e4f57e6c9b9791203fe7ce6d4cada4d
+
+% 0 1 0 10c3409ffdbf34b711e9ea94c39a8215
+
+% 0 1 0 1293d3dddb41ef2e06733dd9c6b2e0b9
+
+% 1 1 0 0751f1e3e1b65262054d7f882cda573c
+
+% 3 1 0 19406139aacca964148948cfa5e96e3c
+
+% 4 1 0 1aaf035e228082ec1a9d60c21f7adf68
+
+% 5 1 0 111f52de0251d9f01d6b999f6f6fb06b
+
+% 0 1 0 0e140d9a4b0d78fa0369d08683da7727
+
+% 0 1 0 1d11ee3d6c6efe391c3d80e782df876a
+
+% 1 1 0 186b3d59cfd8252b112a0dcacd4cc69c
+
+@ 0 3 0 0eeb56280364c9790b41f3ab91246280
++ To pętla po grupach, takich jak te tworzone przez `every`, po tyle bajtów, ile ma element.
++ Element jest konwertowany podczas wczytywania, jak każdy inny, więc powyższe wartości short są sumowane jako
++ wartości int. Zapis do takiego pasa, `x.bigEndian[Int]() = y`, zapisuje bajty każdego elementu.
+
+@ 0 1 0 11dc8ee42a94f4151809c63e71725428
++ ### Kursory i strumienie
+
+@ 0 3 0 152dc100e2d29d551eb3a381eb2c0a49
++ [Kursor](streams.md#parsing-with-a-cursor) lub strumień to źródło, którego elementy nadchodzą
++ w częściach. Pętla po nim przebiega przez części tak, jakby były jedną kolekcją, a to, co
++ zgromadziła, jest przenoszone z każdej części do następnej:
+
+% 2 1 0 184c9dee1149ca1d152c055c98f909e1
+
+% 0 1 0 1a069177d314c50d17245165bae6c3d9
+
+% 0 1 0 0dbb21f304a1bc520b5cff628eb54917
+
+% 1 1 0 19391d743a66bee7019a59c0c80bd923
+
+@ 0 2 0 0ed631d27d4e5cb201cf8ee92d4df88f
++ Pętla, która tylko wyszukuje, nie czyta dalej, niż musi. Zatrzymuje się na elemencie, który
++ rozstrzyga wynik, i tam zostawia źródło, więc wyszukiwanie w kursorze jest sposobem na jego przesunięcie:
+
+% 2 1 0 0de9ae3a09f09f6b133834c8253982a6
+
+% 0 1 0 14763a09c69ace3a0ef106f9bf686f62
+
+% 0 1 0 0693c0aa80b0048512d4c618034600aa
+
+% 0 1 0 073d00e7bae489910e3c5fb91082a7d2
+
+% 1 1 0 1dc368e74e6a69590097336d1b963fd1
+
+% 3 1 0 1378304051ef32ce12ab0d345b979f48
+
+% 4 1 0 193294bb6a891f0b12b671b93729039d
+
+% 5 1 0 1083f07b50efd6e5115d9824b16b7e45
+
+% 0 1 0 11aaae7fcfff4e831b29106f5341c955
+
+% 0 1 0 18444df8fe544c7d168bbb5e8625ee7a
+
+% 0 1 0 12388578082ea768173683a54322594f
+
+% 1 1 0 04d035e275a314dd1725e18ab14e602c
+
+@ 0 4 0 040020f5fa7c920b187c851505de37bf
++ Pozycja jest liczona od miejsca, w którym stało źródło, gdy pętla się zaczęła. Źródło nie jest proszone o nic, co leży za
++ znalezionym elementem, co ma znaczenie dla parsera czytającego z połączenia,
++ którego drugi koniec czeka na odpowiedź. `first`, `exists` i `all` zatrzymują się w ten sposób. Każda inna
++ redukcja czyta źródło do końca, a strumień przeczytany do końca jest zamykany.
+
+@ 0 3 0 0f14bd5c040b737f19ce7d1259cc30ca
++ Pętla po takim źródle nie ma innej kolekcji, ponieważ części dwóch źródeł nie pokrywałyby się ze sobą.
++ Nie może zapisywać, nie może utworzyć tablicy przez `sweep`, `positions` ani `bitmap`, a jej
++ elementy nie mają sąsiadów do odczytania i nie są brane grupami.
+
+@ 0 1 0 1a670f9437d7383a0a39ec766e840bbe
++ ### Przewody
+
+@ 0 3 0 149b75a7113098e806435c0b9aedc9d4
++ [Przewód](streams.md#composing-a-pipeline) to etap strumienia. `Duct.simd` tworzy go z
++ lambdy, która daje każdy element wyjścia z elementu na tym samym miejscu
++ wejścia. Argumentem typu jest element:
+
+% 2 1 0 0f65714d6df61a620ae9ebf8728ec0cc
+
+% 0 1 0 086a4635549dcb910679ea4f2b054fe5
+
+% 0 1 0 0f456e1d78857bbe1a09fec8dbdd2c5f
+
+% 1 1 0 0e355bb38fd315b3168e85f0e9fbf091
+
+% 3 1 0 1613847d9c52732e0cd8e12860d8444e
+
+% 4 1 0 107992432c81e01608f9c43302e07942
+
+% 5 1 0 07a8a3256304f49c1212d4ba7ebbb21a
+
+% 0 1 0 03a60e1df8407b8710f118de001bed84
+
+% 1 1 0 0f7f6825f13789a70f4a872d8819d844
+
+@ 0 1 0 1a7bc212d33638b819ab8d4d923e1451
++ Etap uruchamia jedną pętlę dla każdej części strumienia, która przez niego przechodzi.
+
+@ 0 1 0 1ad5eaaa472462cb03930817004296f3
++ ### Tablice na wyłączność i zamrożone
+
+@ 0 4 0 04956ac26ebdb2240f94bef1480eb177
++ To, do których kolekcji pętla zapisuje, odczytuje się z jej ciała. Tylko kolekcja, do której pasa się zapisuje,
++ musi być *na wyłączność*: musi to być tablica należąca do kodu, który ją utworzył, na przykład świeżo
++ uzyskana z `Array.allocate` lub `Array.thaw`. Każda inna kolekcja w pętli jest tylko czytana i może
++ być współdzielona.
+
+@ 0 3 0 0efb35ab85c424cc017b7b320910d038
++ Do zamrożonej tablicy, takiej jak `Data`, nigdy nie można zapisywać, a sprawdzanie przechwytywania odrzuca
++ pętlę, która tego próbuje. To ta sama dyscyplina, co wszędzie tam, gdzie zapisuje się do tablicy:
++ [sprawdzana mutacja](../../philosophy/checked-mutation.md).
+
+@ 0 1 0 036076c25e2f4f1e06968c4480d4829e
++ ### Słownictwo pętli
+
+@ 0 3 0 196579a22ccd27c808293ca35257d2db
++ Ciało pętli jest wyrażeniem na pasach. Wartość spoza pętli może w nim wystąpić
++ wszędzie tam, gdzie pas: jest obliczana raz, przed pętlą, i jest taka sama dla każdego elementu.
++ `val` w ciele nazywa wynik pośredni:
+
+% 2 1 0 1bc1bdf50f9a3021194782e839267b38
+
+% 0 1 0 0a83351219b79b820e39f22f87e1bc49
+
+% 0 1 0 0b8ca96d07094e611f9b0085d6fc57d3
+
+% 0 1 0 04644178516e15cd0458e5f3025844b5
+
+% 0 1 0 152440c496893dee1c0f9037af9fba44
+
+% 1 1 0 169494564ea3ee4e01a039d696903111
+
+@ 0 1 0 00c2ad85500b37731cec014d237e07fb
++ Operacje pasa i warunku:
+
+% 2 1 0 139dccfa3e71623c047f3517292b0fb4
+
+@ 0 26 0 02f04f0ae8fae3991d2d63e940694a6c
++ column  Operacja
++ column  Argumenty
++ column  Wynik
++ row  `+`, `-`, `*`, unarny `-`  pasy  pas, zawijany przy szerokości elementu
++ row  `/`  pasy wartości float lub double  pas
++ row  `&`, `|`, `^`, `~`  pasy liczb całkowitych  pas
++ row  `<<`, `>>`, `>>>`  pas liczb całkowitych i liczba miejsc  pas
++ row  `==`, `!=`, `<`, `<=`, `>`, `>=`  pasy  warunek
++ row  `&&`, `||`, `!`  warunki  warunek
++ row  `if`…`then`…`else`  warunek i dwa pasy  pas, wybierany element po elemencie
++ row  `byte`, `short`, `int`, `long`, `float`, `double`  element podczas wczytywania lub to, co jest zapisywane  pas tego typu
++ row  `index`  pas  pas pozycji jego elementów
++ row  `earlier`, `later`  element i odległość  pas jego sąsiadów
++ row  `every`  element, rozmiar grupy i miejsce w niej  pas jednego elementu z każdej grupy
++ row  `littleEndian`, `bigEndian`  element kolekcji bajtów  pas elementów innego typu, którymi są te bajty
++ row  `lookup`  pas bajtów i tablica przeglądowa  pas wpisów tablicy
++ row  `totals`  pas  pas jego sum bieżących
++ row  `filter`  pas i warunek  pas elementów, które spełniają warunek
++ row  `total`  pas  element
++ row  `minimum`, `maximum`  pas  opcjonalny element
++ row  `sweep`  pas  nowa zamrożona tablica
++ row  `count`  warunek  `Int`
++ row  `exists`, `all`  warunek  `Boolean`
++ row  `first`, `last`  warunek  opcjonalny `Ordinal`
++ row  `positions`  warunek  nowa zamrożona tablica wartości `Ordinal`
++ row  `bitmap`  warunek  nowa zamrożona tablica wartości `B64`
+
+% 1 1 0 19b0de048141493517f794dedac512f0
+
+@ 0 3 0 0d1439dfe83fa9500f60c4775d5107c1
++ Pasa nie można użyć w żaden inny sposób, ponieważ nic innego nie ma instrukcji wektorowej. Pętla,
++ która dawałaby pas jako wynik, również nie ma sensu, ponieważ pas istnieje tylko
++ wewnątrz pętli:
+
+% 2 1 0 0c26175524ab18a51e59a51a2c37899a
+
+% 3 1 0 0435ae1897c827a505083d9876a09b3a
+
+% 4 1 0 1180cc709200e25e02acefafb03254f1
+
+% 5 1 0 1f253a60e4a6a504020ada07625e3db3
+
+% 0 1 0 0666fb94660f7d3a05518d56e193957d
+
+% 1 1 0 0759a8c7a91261aa0194cee30e444cd6
+
+@ 0 1 0 0b6d14acc17da9fe1a29b138b4752d3a
++ ### Backendy
+
+@ 0 3 0 1046e39b5fe9971d1d3ebf877bbe7353
++ Pętla jest kompilowana tam, gdzie ją napisano, dla *backendu*, który jest tam w zasięgu. Backend
++ wybiera się importem i nie ma domyślnego: pętla się nie kompiluje, dopóki nie zaimportuje się jednego z
++ trzech.
+
+% 2 1 0 1b0411d74fbc4ad50927fc553bc54328
+
+% 0 1 0 045ed05bf2334f7915bbdf3e5346fef9
+
+@ 0 4 0 07001ffb9be31243126015e874a501f3
++ column  Czym jest każda pętla
++ row  `simdBackends.adaptiveSimd`  obiema pętlami: instrukcje wektorowe działają tam, gdzie JVM ma Vector API, a zwykła pętla tam, gdzie go nie ma
++ row  `simdBackends.jdkIncubatorVector`  samymi instrukcjami wektorowymi
++ row  `simdBackends.soundnessSimd`  samą zwykłą pętlą
+
+% 1 1 0 09359dd084dd341c1721f5fdf7c19950
+
+@ 0 5 0 045f2aa6d581c6f40ba1e6f3ce0d7705
++ Vector API to inkubowany moduł JVM, a JVM udostępnia go tylko wtedy, gdy zostanie uruchomiona
++ z `--add-modules jdk.incubator.vector`. Przy `adaptiveSimd` programu nie trzeba z tego powodu kompilować
++ inaczej. Każda pętla przy starcie sprawdza, czy moduł jest dostępny, i wykonuje swoje
++ instrukcje wektorowe, jeśli jest, a zwykłą pętlę, jeśli go nie ma. Na Scala.js i Scala Native
++ jest tylko zwykła pętla.
+
+@ 0 4 0 12425a7c0b9c967609bfa8643e1f3a58
++ `jdkIncubatorVector` jest przeznaczony dla programu, który zawsze jest uruchamiany z tym modułem. Jego pętle o nic nie
++ pytają i nie zawierają zwykłej pętli, więc pętla uruchomiona na JVM bez modułu nie
++ linkuje się, a backend nie kompiluje się dla Scala.js ani Scala Native. `soundnessSimd` jest jego
++ przeciwieństwem: żadna pętla w ogóle nie odwołuje się do Vector API.
+
+@ 0 3 0 1a241c5142d5c52f078863457f37e31b
++ Backend musi być znany tam, gdzie napisano jego pętlę, ponieważ to on decyduje o kodzie, który jest
++ generowany. Metoda, która przyjmuje `SimdBackend` jako parametr `using`, nie może przekazać tego wyboru
++ dalej pętli w swoim ciele.
+
+@ 0 5 0 19ce6ec6d17698ec00592e0c27c21a93
++ Backendy dają te same wyniki, ponieważ obie pętle są kompilowane z tej samej lambdy. Różni się
++ tylko szybkość. Z Vector API zliczanie, wyszukiwanie lub para redukcji na bajtach działa
++ kilkakrotnie szybciej niż pętla napisana ręcznie. Pętla, która tylko zapisuje wartość obliczoną
++ z każdego elementu, zyskuje niewiele, ponieważ JVM zamienia taką pętlę na instrukcje wektorowe
++ niezależnie od tego, kto ją napisał.
+
+@ 0 4 0 1f7148484b94b5801bfb1771f82d3da7
++ Wyszukiwanie w bajtach jest szybkie nawet bez Vector API. Gdy jego warunek składa się z
++ równości i górnych ograniczeń, jak `byte == '"' || byte < ' '`, zwykła pętla sprawdza
++ osiem bajtów naraz arytmetyką 64-bitowego słowa i zagląda do pojedynczego bajtu dopiero wtedy, gdy
++ test wskazuje, że może to być ten szukany.
+
+@ 0 7 0 13e2e33b41fbd19b01ce885be0e48f31
++ Są dwie pętle, które `adaptiveSimd` zawsze wykonuje jako zwykłą pętlę. Jedną jest `sweep`
++ przefiltrowanego pasa. Zebranie zachowanych elementów rejestru to pojedyncza
++ instrukcja na niektórych procesorach, a na innych jej powolna imitacja, i zwykła pętla
++ jest szybsza od imitacji. Drugą jest pętla, która utrzymuje sumę bieżącą: każda suma
++ zależy od poprzedniej, więc utworzenie całego ich rejestru wymaga kilku instrukcji, a
++ branie po jednym elemencie jest szybsze. `jdkIncubatorVector` mimo to używa Vector API w obu
++ przypadkach.
+
+@ 0 1 0 05f3f8b9dfadef6906b65f030c83668f
++ ### Kolekcje pętli
+
+@ 0 4 0 0f622f58e55c96b90a69a46733309841
++ Kolekcję można wprowadzić do pętli, jeśli jest `Vectorizable`, a pętla może zapisywać do jednego
++ z jej pasów, jeśli kolekcja jest także `Updatable`. Każda instancja pożycza pętli pamięć
++ kolekcji przez te same bezpieczne względem granic okna, przez które czyta się [strumienie](streams.md),
++ więc żadna pętla nie sięga poza swoje kolekcje.
+
+@ 0 3 0 1e9abf1afe71d4e7182790f94123ec02
++ Okno bajtów pożyczone przez kursor, strumień lub przewód także jest kolekcją. Takie
++ okno przychodzi jako `Region` wraz z przedziałem, który wolno z niego czytać, i oba przekazuje się
++ pętli razem:
+
+% 2 1 0 0f7b5a61bcd5da3c035aeecae8f1053b
+
+% 0 1 0 04b376a4244def20195ad07523fe95a3
+
+% 0 1 0 1b87bc1d58eec5a31331bc02c4439d3f
+
+% 0 1 0 1946132075d79b5a070fa38d57977396
+
+% 1 1 0 0f4fc6c24f76482e05318f097cc2770c
+
+@ 0 3 0 1e1a33e8a2ece4650957740b00b76a38
++ Pętla czyta tylko to, co pożyczono, i nie przesuwa kursora. `Slate`, okno, które przewód
++ otrzymuje na swoje wyjście, wprowadza się do pętli w ten sam sposób, jako `slate.simd(space)`, i
++ można do niego zapisywać; do `Region` – nie.
+
+@ 0 4 0 0a220e49f0ca362f0ba25734330600ed
++ Bajty, które nie leżą na stercie, także są kolekcją. `Offheap` to widok bajtów,
++ gdziekolwiek leżą: przede wszystkim bajtów [pliku zmapowanego w pamięci](filesystem.md).
++ Pętla przyjmuje go tak jak tablicę bajtów i czyta go na miejscu, nie kopiując niczego
++ na stertę:
+
+% 2 1 0 1a79ce0c4d45a0690d6faccf29aefa90
+
+% 0 1 0 1cb8c06e7b5c8c311928a7e5695e7a84
+
+% 0 1 0 0fcab198c9759bbe0c8dfbb4d26e5f72
+
+% 0 1 0 00309f6efe49e1ed0ff3b7f310eac39a
+
+% 1 1 0 0dfc79fd6161a7ef064c25c5fe44b087
+
+@ 0 3 0 0447d905fa5520711805eec82c671d56
++ `Offheap` jest tylko do odczytu. `Holding` to `Offheap`, który można zmieniać tam, gdzie leży, a
++ pętla zapisuje do niego tak, jak do tablicy na wyłączność. Nie wymaga się instancji `Updatable`:
++ wystarczy, że kolekcja jest `Holding`.
+
+% 2 1 0 1135c265b99737a2150d8498c1c7e572
+
+% 0 1 0 00d4a75ed3da68c717992c868db90719
+
+% 0 1 0 15ba8a1fedd714be11a90d1c6f358e3d
+
+% 1 1 0 0423a3ec9a71c3cd08f435543e7fcb8c
+
+% 1 1 0 0757833e56576a3d18abd98792667f20
+
+@ 0 5 0 1f420d9c1663c55d0373371ddca8b40a
++ Gdy `Offheap` może udostępnić pamięć, w której leżą jego bajty, jak robi to zmapowany plik na JVM,
++ pętla wykonuje na tej pamięci swoje instrukcje wektorowe. Gdy nie może, jak na Scala.js i
++ Scala Native lub w przypadku powyższych widoków, które dotyczą bajtów na stercie, pętla bierze po jednym
++ elemencie. Pętla przyjmuje `Offheap` mniejszy niż 2³¹ bajtów, a dłuższy jest
++ brany po kawałku.
+
+@ 0 4 0 1bc68b6cbe51633a1a9be5d63d963b35
++ Typ, który pod spodem jest typem prymitywnym, może być elementem pasa, jeśli jest `Broadcastable`,
++ co określa, którym typem prymitywnym jest i czy jego wartości to liczby ze znakiem, liczby bez znaku
++ czy wzorce bitów. Jest nim każdy z typów o stałej szerokości: od `U8` do `U64`, od `S8` do `S64`, od `B8` do
++ `B64`, `F32` i `F64`.
+
+@ 0 4 0 0347ddb61f69737413ad69668cf598d4
++ Wzorzec bitów nie jest liczbą. Pas typów od `B8` do `B64` ma operacje bitowe i
++ równość, można go zapisywać, filtrować, zbierać przez `sweep` i przeszukiwać; nie ma arytmetyki, porządku,
++ sumy, minimum, maksimum ani konwersji na liczbę, a pętla, która o coś z tego prosi, się
++ nie kompiluje.
+
+@ 0 4 0 11fbf77d29e1975b0d3f66ab3dc48370
++ Tablice każdego typu prymitywnego są jednym i drugim. Kursory i strumienie bajtów są wyłącznie
++ `Vectorizable`: to, co z nich przeczytano, przepada, więc nie ma do czego zapisywać, a pętla,
++ która tego próbuje, się nie kompiluje. O drugą instancję prosi się tylko tam, gdzie pętla zapisuje, więc
++ typ, który można jedynie czytać, potrzebuje tylko pierwszej.
+
+@ 0 1 0 0a15ebad305c934c1527dd3a42e83d7a
++ ### Powiązane
+
+@ 0 3 0 17b547a3b88605d21a37dee23d4482b3
++ - [Dane binarne](binary-data.md) opisują odczyt rekordów o stałej szerokości z tych samych tablic bajtów.
++ - [Strumienie](streams.md) opisują bajty, które nadchodzą w częściach i nie leżą w całości w jednej tablicy.
++ - [Kolekcje](collections.md) opisują tablice i to, jak zamraża się tablicę na wyłączność.

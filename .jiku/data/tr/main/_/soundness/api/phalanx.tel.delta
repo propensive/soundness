@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 77 0 1994d5f7b91ae3cd0663c7835d42c3ba
++   entry .Operand   bir işlecin sağında bulunabilecek şey: bir şerit ya da her öğe için aynı olan bir sayı
++   entry #+   iki şeridin öğe öğe toplamı; öğenin genişliğinde başa sarar
++   entry #-   iki şeridin öğe öğe farkı; öğenin genişliğinde başa sarar
++   entry #*   iki şeridin öğe öğe çarpımı; öğenin genişliğinde başa sarar
++   entry #/   iki float ya da double şeridinin öğe öğe bölümü
++   entry #&   iki tam sayı şeridinin bit düzeyinde VE'si
++   entry #|   iki tam sayı şeridinin bit düzeyinde VEYA'sı
++   entry #^   iki tam sayı şeridinin bit düzeyinde dışlayıcı VEYA'sı
++   entry #<<   her öğe, bitleri belli sayıda basamak yukarı kaydırılmış olarak
++       Basamak sayısı döngüde yazılıdır ve bir öğenin genişliğinden küçüktür.
++       Float ve double şeritlerinin kaydırmaları yoktur.
++   entry #>>   her öğe, bitleri belli sayıda basamak aşağı kaydırılmış ve işareti korunmuş olarak
++   entry #>>>   her öğe, bitleri belli sayıda basamak aşağı kaydırılmış ve boşalan yerler sıfırlarla doldurulmuş olarak
++   entry #rotateLeft   her öğe, bitleri belli sayıda basamak yukarı kaydırılmış ve üstten çıkanlar alttan geri girmiş olarak
++       Basamak sayısı döngüde yazılıdır ve bir öğenin genişliğinden küçüktür.
++       Bir byte ya da short kendi genişliği içinde döndürülür. Float ve double şeritleri
++       döndürülmez. BLAKE3 gibi karmalar sözcüklerini döndürmelerle karıştırır.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val words = Array[Int](1, 2, 3)
++
++       words.simd(_.rotateRight(1).sweep)   // -2147483648, 1, -2147483647
++       ```
++   entry #rotateRight   her öğe, bitleri belli sayıda basamak aşağı kaydırılmış ve alttan çıkanlar üstten geri girmiş olarak
++   entry #unary_-   her öğenin olumsuzu
++   entry #unary_~   her öğenin bit düzeyinde tümleyeni
++   entry #min   iki öğeden küçük olanı, öğe öğe
++       İşaretsiz bir türün öğesi, temsil ettiği sayı olarak karşılaştırılır. Diğer
++       işlenen, `#+` için olduğu gibi bir şerit ya da her öğe için aynı olan bir değerdir.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val readings = Array.tabulate(1000)(index => (index*7919)%1000)
++
++       readings.simd(x => x.max(100).min(900).sweep)   // each reading held between 100 and 900
++       ```
++   entry #max   iki öğeden büyük olanı, öğe öğe
++   entry #abs   her öğenin işaretsiz büyüklüğü
++       Bir türün en negatif sayısının aynı genişlikte pozitif bir karşılığı yoktur ve `Math.abs`'te
++       olduğu gibi kendi büyüklüğüdür. İşaretsiz bir türün öğesi kendi büyüklüğüdür, bu yüzden
++       böyle öğelerden oluşan bir şeridin `abs` işlemi yoktur.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](-128, -5, 7).simd(_.abs.sweep)   // -128, 5, 7
++       ```
++   entry #saturatingAdd   iki tam sayı şeridinin toplamı; başa sarmak yerine türün en küçük ya da en büyük öğesinde tutulur
++       İşaretsiz bir türün öğesi sıfır ile en büyük değeri arasında tutulur. Float ve double
++       şeritlerinin doyumlu aritmetiği yoktur.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       Array[Byte](100, -100, 20).simd(x => x.saturatingAdd(x).sweep)   // 127, -128, 40
++       ```
++   entry #saturatingSubtract   iki tam sayı şeridinin farkı; başa sarmak yerine türün en küçük ya da en büyük öğesinde tutulur
++   entry #==   bir öğenin diğerine eşit olması koşulu
++   entry #!=   bir öğenin diğerinden farklı olması koşulu
++   entry #<   bir öğenin diğerinden küçük olması koşulu
++   entry #<=   bir öğenin diğerinden büyük olmaması koşulu
++   entry #>   bir öğenin diğerinden büyük olması koşulu
++   entry #>=   bir öğenin diğerinden küçük olmaması koşulu
++   entry #byte   her öğenin byte olarak karşılığından oluşan bayt şeridi
++       Bir döngü tek bir türde çalışır ve başka türden bir koleksiyon ona bir dönüşümle
++       katılır. Bir öğe, bir komşu ya da bir dizin yüklenirken dönüştürülür; bir döngünün yazdığı
++       şey de başka türden bir koleksiyona yazılırken dönüştürülür; bir döngünün ortasındaki
++       bir ifade ise dönüştürülmez. Dönüşüm ilkel türün kendi dönüşümüdür: tür için fazla büyük
++       bir tam sayı üst bitlerini yitirir, bir kesir ise atılır. İşaretsiz bir türün öğesi,
++       temsil ettiği sayı olarak dönüştürülür.
+
+@ 0 7 0 13cf069ec0f06abd0094be1dd806276a
++   entry #bigEndian   bir koleksiyonun baytlarının oluşturduğu başka türdeki öğelerin şeridi; en anlamlı bayt önce
++   entry #lookup   bir tablonun her öğe için tuttuğu şey: öğenin en düşük dört bitinin numaraladığı girdi
++       Tablonun on altı girdisi vardır; daha az girdili bir tablo sonunun ötesinde sıfırdır. Tablo
++       her öğe için aynıdır ve yalnızca bir bayt şeridi tabloda aranır. `x.lookup(table, bits)` ise
++       öğenin en düşük `bits` bitiyle numaralanan `2^bits` girdili bir tabloda arama yapar: `bits`
++       döngüde yazılı, birden altıya kadar bir sayıdır; bu yüzden Base64'ün rakamları gibi
++       altmış dört girdili bir tablo `x.lookup(alphabet, 6)` ile aranır.
+
+% 0 1 0 09f423af1119413a0d0b6b332939d36f
+
+% 0 1 0 02101b1f0eb577910f1f273b8ab97585
+
+% 0 1 0 0e5f6c8d540025bb0f1a4b15a48ea25c
+
+@ 0 6 0 0098b1d3e380c11011abdac930121c76
++   entry #filter   yalnızca bir koşulu sağlayan öğelerin şeridi
++       Süzülmüş bir şerit indirgenir, süpürülür ya da yazılır; bir işlenen değildir. `#total`,
++       `#minimum`, `#maximum`, `#conjunction`, `#disjunction` ve `#exclusion` değerleri
++       yalnızca orada bulunan öğeler üzerinden alınır; `#sweep` yalnızca bu öğelerden, yan yana
++       dizilmiş bir dizi verir; yazıldığında ise yalnızca
++       koşulun sağlandığı yerlere yazılır.
+
+@ 0 28 0 0069075b2c5a53b50444a02dc5a66963
++   entry #update   şeridin koleksiyonuna bir değer yazar: `x() = x + y`
++       Şeridin koleksiyonundaki öğe, döngünün her konumunda bu değer olur.
++       Bir `if` altında yalnızca koşulu sağlayan öğelere yazılır. Şerit yine de
++       yüklenen öğeyi temsil eder, bu yüzden bir döngünün deyimlerinin sırası
++       önemli değildir. Bir şeride koşulsuz olarak iki kez yazılamaz.
++   entry #total   her öğenin toplamı; öğenin genişliğinde başa sarar
++       Float ya da double değerlerin toplamı, bir vektör döngüsünün değiştirdiği toplama sırasına
++       bağlıdır; bu yüzden yalnızca `simdPermits.permitReassociation`'ın içe aktarıldığı yerde derlenir.
++   entry #minimum   en küçük öğe ya da döngünün hiç öğesi yoksa `Unset`
++   entry #maximum   en büyük öğe ya da döngünün hiç öğesi yoksa `Unset`
++   entry #conjunction   tüm öğelerin bit düzeyinde VE'si: her öğede bulunan bitler
++       Öğesi olmayan bir döngü her biti ayarlı bir değer verir. Float ve double şeritlerinin
++       bit düzeyinde indirgemeleri yoktur.
++
++       ```scala
++       import soundness.*
++       import simdBackends.adaptiveSimd
++
++       val flags = Array[Byte](0x1f, 0x3c, 0x7e)
++
++       flags.simd(_.conjunction)   // 28, the bits which every element has
++       flags.simd(_.disjunction)   // 127, the bits which any element has
++       flags.simd(_.exclusion)     // 93, the bits which an odd number of elements have
++       ```
++   entry #disjunction   tüm öğelerin bit düzeyinde VEYA'sı: herhangi bir öğede bulunan bitler ya da döngünün öğesi yoksa hiçbiri
++   entry #exclusion   tüm öğelerin bit düzeyinde dışlayıcı VEYA'sı: tek sayıda öğede bulunan bitler ya da döngünün öğesi yoksa hiçbiri
++   entry #sweep   şeridin değerleri, döngü uzunluğunda yeni, dondurulmuş bir dizi olarak
++       Yalnızca bir döngünün verdiği şeyin tamamı olabilir.
+
+@ 0 6 0 0b656bbe18de7c2e0de6e8de1f799ddd
++   entry .Detached   yığında bir dizide olması gerekmeyen, bulunduğu yerde okunan bir bayt koleksiyonu
++       Bellek eşlemli bir dosya gibi bir `Offheap`: tamamı aynı anda oradadır ve bir döngüyü
++       başkalarıyla paylaşabilir. Döngü onu `Offheap`'in kendisi üzerinden okur; `Offheap` belleğini
++       ödünç verdiği her yerde vektör komutlarıyla okur ve bir `Holding` ise ona yazar; bunun için
++       bir `Updatable` örneği gerekmez.
++   entry .offheap   bir `Offheap`'in onları tuttuğu her yerde bulunan baytlar

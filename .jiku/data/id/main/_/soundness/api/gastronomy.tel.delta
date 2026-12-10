@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 27 0 170dfaef9bbe626c063e2bd53d3fcead
++   entry .hash   `Hash in Blake3`, dari penyedia yang memiliki `blake3`: penyedia Soundness
++       Bernama `BLAKE3`, dengan nama HMAC `HMAC-BLAKE3`, yang tidak diimplementasikan penyedia
++       JCE mana pun; BLAKE3 berkunci adalah `.keyedHash`, bukan HMAC. Dengan `Tuning.Simd` dalam
++       cakupan, digestion-nya mengompresi chunk-chunk dari input yang panjang dalam vektor.
++   entry .digestion   `Digestion` BLAKE3 baru yang eksklusif, keluaran 32 byte
++       Apa yang disediakan `SoundnessHashing.blake3`: tambahkan byte dalam jendela apa pun lalu panggil `digest()` sekali.
++       Ia menerima sebuah `Tuning`, seperti halnya `.hashOf`, `.keyedHash`, dan `.deriveKey`.
++   entry .Tuning   apakah chunk-chunk dari input yang panjang dikompresi satu per satu atau banyak sekaligus dalam vektor
++       `Scalar`, bawaan, atau `Simd`, yang dipilih dengan `import performanceTuning.simdBlake3Hashing`.
++       Dengan `Simd`, setiap kali enam belas chunk utuh atau lebih berukuran satu kilobyte mendahului byte terakhir sebuah
++       input, chunk-chunk itu dikompresi bersama, satu chunk untuk setiap lane sebuah loop Phalanx, lalu digabungkan
++       ke pohon secara berurutan; chunk terakhir, yang mungkin merupakan akar, dikompresi sendirian.
++       Digest-nya sama dengan cara mana pun. Vektor hanya dipakai di JVM yang dijalankan dengan
++       `--add-modules jdk.incubator.vector`.
++   entry .hashOf   hash BLAKE3 dari array byte beku, pada panjang keluaran berapa pun
++       `Blake3.hashOf(input, length)`: hash biasa, 32 byte kecuali `length` menyatakan lain.
++       Keluaran BLAKE3 adalah stream yang dapat diperluas, sehingga panjang yang lebih besar adalah
++       prefiks yang lebih panjang dari stream yang sama, bukan hash yang berbeda.
++   entry .keyedHash   hash BLAKE3 berkunci dari input di bawah kunci 32 byte, pada panjang keluaran berapa pun
++       `Blake3.keyedHash(key, input, length)`: autentikasi pesan, dengan kunci menggantikan
++       keadaan awal algoritme. Kuncinya harus tepat 32 byte; panjang lain apa pun memicu
++       panic, _BLAKE3 key must be 32 bytes_.
++   entry .deriveKey   menurunkan materi kunci dari string konteks dan input, pada panjang keluaran berapa pun
++       `Blake3.deriveKey(context, material, length)`: konteksnya — teks unik yang spesifik aplikasi
++       seperti `t"myapp 2026-01-01 session key"` — di-hash dalam mode derive-key-context menjadi
++       kunci yang kemudian dipakai untuk meng-hash materi, sehingga kunci yang diturunkan untuk tujuan berbeda dari
++       materi yang sama tidak saling berkaitan.
+
+@ 0 1 0 1a1379b0fe18ff48067f00a6eb391851
++ entry .performanceTuning   penyetelan untuk kecepatan yang tidak mengubah digest apa pun, masing-masing sebuah given untuk diimpor berdasarkan nama
+
+% 1 1 0 19201b4e83c226771ae98d3985506135
+
+@ 0 1 0 17f2c2ac696d0b760bf5489d61bf64b0
++       Paket yang sama, digabungkan dalam payung, memuat `simdHexEncoding` milik monotonous.
+
+% 2 1 0 1f88b9f2675c43bd0737703a1207996d
+
+% 3 1 0 015d4efb3883f50214206bfb81553669
+
+% 0 1 0 1f8f1a8aaac2f0500ff6949c29bb87c1
+
+% 1 1 0 1b37065c59bc85e70334f82a3ef5f552
+
+@ 0 2 0 19df2b0a5103baff12a3cac2b824c535
++   entry .simdBlake3Hashing   `Blake3.Tuning.Simd`: chunk-chunk dari input yang panjang dikompresi dalam vektor
++   entry .scalarBlake3Hashing   `Blake3.Tuning.Scalar`, bawaan: satu chunk demi satu chunk

@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 1ad67729deb2c2031025476f049df5f1
++ # `↯/s.151.9` — Eine Summe von Floats oder Doubles braucht eine Erlaubnis
+
+@ 0 3 0 0f1c792e2ce8ec5612d1fe0bc0db4b25
++ Wird zur Kompilierzeit vom Makro `simd` von Phalanx ausgelöst, wenn eine Schleife ein `total` von Lanes von
++ Floats oder Doubles bildet oder deren laufende `totals` führt und `simdPermits.permitReassociation`
++ nicht im Geltungsbereich ist.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Ursache
+
+@ 0 4 0 0c3fd8cab929bb0d132a54321eead8ad
++ Die Summe von Floats oder Doubles hängt von der Reihenfolge ab, in der sie addiert werden. Eine Vektorschleife
++ addiert die Elemente jeder Lane, bevor sie die Lanes zusammenzählt, daher kann sich ihre Summe in
++ den letzten Stellen von der einer Schleife unterscheiden, die ein Element nach dem anderen nimmt, und von ihrer eigenen auf einer
++ Maschine mit breiteren Registern.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Beispielmeldung
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0a78f92623c296bd133c28140b3e1ebf
+
+% 1 1 0 0de38d1f42b1b0191a2c5c4a0aeb48e7
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Behebung
+
+@ 0 2 0 197cfcb7185e12b40bad220511a7cc80
++ Importieren Sie `simdPermits.permitReassociation` dort, wo die Schleife steht, wenn der Unterschied
++ hinnehmbar ist. Summen ganzer Zahlen sind exakt und brauchen keine Erlaubnis.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Siehe auch
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Quelle: `lib/phalanx/src/core/phalanx.protointernal.scala`

@@ -1,0 +1,46 @@
+jiku 2 language
+
+@ 0 1 0 1c18272d96936f240f347ca767fe6050
++ # `↯/s.151.12` — Eine Collection kann nicht so in Gruppen genommen werden
+
+@ 0 2 0 114208853a0041b015c79063016db17a
++ Wird zur Kompilierzeit vom Makro `simd` von Phalanx ausgelöst, wenn von `every`, `littleEndian` oder `bigEndian`
++ etwas verlangt wird, das eine Schleife nicht liefern kann.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Ursache
+
+@ 0 10 0 07725effbcfb41910997fdbac9f2c286
++ Eine Schleife, die eine Collection in Gruppen nimmt, hat an jeder Position mehrere ihrer Elemente.
++ `every` benennt eines aus jeder Gruppe, und `littleEndian` und `bigEndian` nehmen die Bytes jeder
++ Gruppe als ein Element eines anderen Typs. Der Code einer solchen Schleife hängt von der Größe einer Gruppe
++ und der Stelle eines Elements darin ab, daher sind beide Zahlen, die in der Schleife stehen: eine Größe von 2
++ bis 8 und eine Stelle, die kleiner als die Größe ist. Eine Collection wird in Gruppen einer Größe genommen.
++ Ihre Lane hat dann kein einzelnes Element an einer Position, wird also nur als eines aus jeder Gruppe oder
++ als deren Bytes gelesen und beschrieben und hat keine Nachbarn. Nur die Elemente einer Collection
++ werden in Gruppen genommen, kein daraus gebildeter Wert. Nur eine Collection von Bytes wird als
++ Elemente eines anderen Typs mit mehr als einem Byte genommen. Und eine Schleife speichert in eine Collection
++ entweder als eines aus jeder Gruppe oder als die Bytes von Elementen eines anderen Typs, nicht beides.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Beispielmeldung
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0c5e2ab96d4d6d460d2f41dac72c4d69
+
+% 1 1 0 0a4797a33e02c4be1bef71f914f4c243
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Behebung
+
+@ 0 3 0 0aa1d70267cf067c11bf4d12c8346e5f
++ Schreiben Sie die Größe der Gruppe und die Stelle darin als Zahlen; verwenden Sie für eine Collection
++ in ihrer ganzen Schleife eine Größe; und lesen Sie ihre Lane nur über `every`, `littleEndian` oder `bigEndian`.
++ Um die Elemente auch einzeln zu verwenden, nehmen Sie die Collection in eine zweite Schleife.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Siehe auch
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Quelle: `lib/phalanx/src/core/phalanx.protointernal.scala`

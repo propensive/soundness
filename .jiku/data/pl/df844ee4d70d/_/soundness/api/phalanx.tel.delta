@@ -1,0 +1,804 @@
+jiku 2 language
+
+% 0 1 0 0f04ec4b9ac2d4270a232409219e1f6b
+
+% 0 1 0 05e889b51e25976409796c10af1bd431
+
+% 0 1 0 0b5938ce7315323607e1922cbc4d93e2
+
+@ 0 1 0 18966f7cd82ba4c01a73a7cc29c61e05
++ info   pętle SIMD po kolekcjach, pisane jako lambdy i kompilowane do instrukcji wektorowych
+
+% 0 1 0 0ca6d61ddd9511ea1cdae38f1414f6fe
+
+@ 0 5 0 01e41d3e9ea8cda20da6849415e3d2b0
++     _Phalanx_ kompiluje pętlę po jednej lub kilku kolekcjach do instrukcji SIMD. Pętlę
++     zapisuje się jako lambdę na jednym elemencie każdej kolekcji, `Lane`, a lambdę odczytuje
++     makro: nigdy nie jest ona wykonywana. Każda operacja na pasie staje się jedną instrukcją
++     Vector API JVM, `jdk.incubator.vector`, stosowaną w każdym kroku do całego rejestru
++     elementów.
+
+% 2 1 0 0e41d657cc91d9911d6f309fd4a96be3
+
+% 3 1 0 1b9551eccd44979d17dbbc989603f5e5
+
+% 4 1 0 1a1fb8cd0ee0f41e09ea6400820bba83
+
+% 5 1 0 0e2781cbab2ce10d17ae2b6d205ac2e1
+
+% 0 1 0 1379f4dbe3e7bbaf16da8223808ce162
+
+% 0 1 0 116240d1f228aa3313cecaf5c63a0bdd
+
+% 0 1 0 1926208f74cac9b70dd98d2912e200a1
+
+% 1 1 0 1de1b1cd406a733304d66d0d52457777
+
+@ 0 3 0 0be6299c074c51280fa5c66150518df2
++     `simd` wewnątrz lambdy innego `simd` dodaje swoją kolekcję do tej samej pętli, a `x() = value`
++     zapisuje do kolekcji pasa. To, do których kolekcji pętla zapisuje, odczytuje się z jej ciała,
++     i tylko te muszą być na wyłączność:
+
+% 2 1 0 0d7a9add9dca49d1198cb3190b3c4d93
+
+% 3 1 0 09255f65135dca7c1a2d48699c26ffc3
+
+% 1 1 0 0ebb36858022482d0ca3365d6f71e091
+
+% 0 1 0 07b4e91d250760f019be46acf058c300
+
+% 0 1 0 06fb717305947ac20c09f884990d7d24
+
+% 0 1 0 141dab621b70139d14bffe0cc33be467
+
+% 0 1 0 1a7b5131c48ff1e91a768f20d8aacb1b
+
+% 0 1 0 18aa9ceb9cb81d611c5a72ec2a003db5
+
+% 0 1 0 146e468b21c59bdb0d6d85d8021f644f
+
+% 0 1 0 09fbc92d278f356b0fceb8ec9bb7c278
+
+% 1 1 0 196462ddaa7bac9a02934e9b8a297813
+
+@ 0 3 0 0f3ff11732e1902208d7de8ffe388a2f
++     Źródłem pętli może być też kursor lub strumień: pętla przebiega przez kolejne napełnienia bufora,
++     a pętla, która tylko wyszukuje, zostawia źródło na znalezionym elemencie. `Duct.simd` tworzy
++     z lambdy etap strumienia.
+
+% 2 1 0 182d6c814cb499031ee56eb3103b1a1c
+
+% 3 1 0 0eca16fc03a2b6af005a55cd59cb0717
+
+% 4 1 0 10308f6c70d5a92c16d1fc3cbd8c3ba0
+
+% 5 1 0 06f0c705effae9d60df2783227991262
+
+% 0 1 0 08bac152d6e7ec3202170ba456f2c035
+
+% 0 1 0 01e30adc2dd902520b43409ea553cb66
+
+% 0 1 0 0fc547df38301db814724c9ce0010315
+
+% 0 1 0 1567c03f776ffd99129e651e606cdf53
+
+% 1 1 0 1945af19331566410aa565a2bf2d8faf
+
+@ 0 5 0 013b500c57be3a181a489b5b410ebda5
++     Ta sama lambda jest też kompilowana do pętli sekwencyjnej, która działa na JVM uruchomionej
++     bez `--add-modules jdk.incubator.vector` oraz na Scala.js i Scala Native. Obie
++     dają te same wyniki, a w pętli sekwencyjnej wyszukiwanie odbywa się po osiem bajtów naraz
++     wszędzie tam, gdzie pozwala na to jego warunek. Do pamięci sięga się tylko przez `Region` i
++     `Slate` z zephyrine, więc żadna pętla nie potrzebuje `Unsafe`.
+
+@ 0 5 0 10ea3ab6b0bb51b5198f93baebe28396
++     To, którą z nich jest pętla, zależy od wyboru `SimdBackend`, importowanego z
++     `simdBackends` tam, gdzie napisano pętlę: `adaptiveSimd` generuje obie, a każda pętla
++     wykonuje swoje instrukcje wektorowe tam, gdzie znajdzie Vector API; `jdkIncubatorVector`
++     generuje same instrukcje wektorowe; a `soundnessSimd` samą pętlę sekwencyjną.
++     Nie ma domyślnego, więc pętla się nie kompiluje, dopóki jeden z nich nie znajdzie się w zasięgu.
+
+@ 0 4 0 1f3c40c8548749d206121b74e5e3743a
++     Pas składa się z bajtów, wartości short, int, long, float lub double: kolekcje to tablice
++     takich wartości, zamrożone lub na wyłączność, a źródła to kursory i strumienie bajtów. Suma
++     wartości float lub double wymaga `simdPermits.permitReassociation`, ponieważ pętla wektorowa
++     dodaje je w innej kolejności.
+
+@ 0 5 0 051a104d0e0c9ab1117e064c24e7a6c4
++     Biblioteka ma jeden komponent, `phalanx.core`, którego jądra wektorowe znajdują się w zbiorze
++     źródeł przeznaczonym tylko dla JVM. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
++     `SimdBackend` i `Reassociation` są eksportowane do parasola `soundness`, wraz z
++     pakietami wyboru `simdBackends` i `simdPermits`, a na JVM także `Offheap`. `Lane` nie jest, ponieważ parasite eksportuje własny
++     `Lane`, a pętla rzadko musi nazywać ten typ.
+
+% 0 1 0 0d83dc0e77a0a71815fb2b2a10cfc182
+
+% 0 1 0 00af8c01220d18e70cb58a71710acfa3
+
+% 0 1 0 01151169ee9673670781c08282c04a7f
+
+% 0 1 0 09281f654306f55b1bec0eaf9e20a4d3
+
+% 0 1 0 1efc22511bc4696b1676bba09c456fc1
+
+@ 0 1 0 07c46b74e01c7edc0283e63586bf179a
++ entry .simd   wprowadza kolekcję do pętli SIMD, nazywając jeden z jej elementów jako `Lane`
+
+% 1 1 0 114b21da59906fc00c29b8eb3b1ebb8c
+
+@ 0 4 0 0bf8415301558dd30dc6f5a63accd3ba
++       `collection.simd(lane => body)` to pętla po kolekcji. Ciało jest wyrażeniem
++       na pasie, a pętla daje to, co daje ciało: nic, gdy ciało tylko
++       zapisuje; redukcję, taką jak `lane.total` lub `(lane == 0).first`; krotkę redukcji,
++       obliczanych w jednym przebiegu; albo tablicę z `sweep`.
+
+@ 0 2 0 074df04eb763bd1b07d86aef18afffbf
++       Pętla jest kompilowana dla `SimdBackend`, który jest w zasięgu, i nie kompiluje się
++       tam, gdzie żadnego nie ma.
+
+@ 0 2 0 04405cfc042f1fcb1fe92b6e21dc13ff
++       `simd` w ciele dodaje do tej samej pętli kolejną kolekcję. Pętla obejmuje tyle
++       elementów, ile zawiera najkrótsza z jej kolekcji.
+
+% 2 1 0 169d6d50ef1fcae908a05a63cc5077cf
+
+% 3 1 0 00ee5f4dec6dfd7612e950b276b70a38
+
+% 4 1 0 0b4810728da7f63d113dbd6cb0aaf49f
+
+% 5 1 0 176408ecb7d7063a0749c68a98c6dfec
+
+% 0 1 0 06886f8adca32d0f04a0012473fca8c2
+
+% 0 1 0 0f2c592911fb2a5906cf5644078c396d
+
+% 0 1 0 1fc8b60820dc56f31ab1081af9c978cb
+
+% 1 1 0 013458cc7cea331a0a5bc41bc6a36e66
+
+@ 0 5 0 09993a56995792691b1b198b9f94a752
++       Okno bajtów wprowadza się do pętli wraz z jego przedziałem, jako `region.simd(range)` dla
++       `Region`, który pożyczono do odczytu, i `slate.simd(space)` dla `Slate`, który
++       pożyczono do zapisu. Zephyrine pożycza okno jako dwie wartości: okno i oznakowany
++       przedział, którego wolno użyć; te metody przekazują je pętli razem. Pętla może czytać
++       `Region`, ale nie może do niego zapisywać; ze `Slate` może robić jedno i drugie.
+
+% 2 1 0 15d0c793b915d5791b1d07a07a7b6ebc
+
+% 3 1 0 14b56d2e7b4e4aef13baaa66190203b0
+
+% 4 1 0 1682527380677090095ff0de1ea48fc6
+
+% 5 1 0 1d5933077cffcb2301f3fb4ce3815370
+
+% 0 1 0 0410ac9da8fe24de09c6359616afb979
+
+% 0 1 0 00b03dc55700cfde1cbfdec3bf7cbb1d
+
+% 0 1 0 0afbb85d4616770b1bf5189d2f22dd6a
+
+% 1 1 0 1ae6ddaeff03f6a205d616955c832461
+
+@ 0 2 0 093f6329a56f9e0b11e9e45e4a41a3d0
++       W `Duct` `Duct.simd[Byte](lambda)` to przewód, którego każdy element wyjścia jest tym,
++       co lambda tworzy z elementu na tym samym miejscu jego wejścia.
+
+@ 0 3 0 0260534e105d5275020522cf6e83e7c7
++       Ciało, którego nie da się skompilować do instrukcji wektorowych, jest błędem kompilacji w miejscu
++       wyrażenia, którego nie da się skompilować. Kolekcja, do której pasa się zapisuje, musi być `Updatable`
++       i na wyłączność; każda inna musi być tylko `Vectorizable` i jest tylko czytana.
+
+% 1 1 0 00f0bcf55eea26df03f4fd164967680b
+
+% 1 1 0 04f4ab43dcd9a79f0b671227aadefc15
+
+% 0 1 0 0337830178adaef80f41a2fd5e04eeb9
+
+@ 0 1 0 1eeacc6ea38be62104c8ab4b3cb90ea1
++ entry .Lane   jeden element kolekcji, na wszystkich pozycjach rejestru SIMD jednocześnie
+
+% 1 1 0 00323b9d06f8e76c19fa443fa2137903
+
+@ 0 4 0 1b1d1467ad7c3a510f39eda09328da46
++       `Lane[element]` to parametr lambdy `simd`. Nigdy się go nie konstruuje, a jego
++       metody nigdy nie są wywoływane: są słownictwem ciała pętli, które kompiluje
++       makro. Arytmetyka zawija się przy szerokości elementu, tak jak w instrukcjach, więc
++       `x*2` na pasie bajtów to pas bajtów.
+
+@ 0 3 0 0846227ecd97c5dc09f977694c376f59
++       Prawy operand operatora to inny pas albo wartość spoza pętli,
++       która jest obliczana raz i jest taka sama dla każdego elementu. Każdy operator ma dwie
++       postaci: jedną dla pasa lub liczby i jedną dla wartości typu samego elementu.
+
+@ 0 1 0 00fbce09aad1374b02c69ace87131d0a
++       Element jest prymitywną liczbą albo typem, który jest `Broadcastable` jako taka liczba.
+
+% 1 1 0 01207cd70adca1e90c23b7a1670261ab
+
+@ 0 28 0 08b5f7106cd2a7ec07bde9ffd0417381
++   entry .Operand   co może stać po prawej stronie operatora: pas albo liczba, która jest taka sama dla każdego elementu
++   entry #+   suma dwóch pasów, element po elemencie, zawijana przy szerokości elementu
++   entry #-   różnica dwóch pasów, element po elemencie, zawijana przy szerokości elementu
++   entry #*   iloczyn dwóch pasów, element po elemencie, zawijany przy szerokości elementu
++   entry #/   iloraz dwóch pasów wartości float lub double, element po elemencie
++   entry #&   bitowa koniunkcja dwóch pasów liczb całkowitych
++   entry #|   bitowa alternatywa dwóch pasów liczb całkowitych
++   entry #^   bitowa alternatywa wykluczająca dwóch pasów liczb całkowitych
++   entry #<<   każdy element z bitami przesuniętymi w górę o pewną liczbę miejsc
++       Liczbę miejsc zapisuje się w pętli i jest ona mniejsza niż szerokość elementu.
++       Pasy wartości float i double nie mają przesunięć.
++   entry #>>   każdy element z bitami przesuniętymi w dół o pewną liczbę miejsc, z zachowaniem znaku
++   entry #>>>   każdy element z bitami przesuniętymi w dół o pewną liczbę miejsc, z wypełnianiem zerami
++   entry #unary_-   negacja każdego elementu
++   entry #unary_~   bitowe dopełnienie każdego elementu
++   entry #==   warunek, że element jest równy innemu
++   entry #!=   warunek, że element różni się od innego
++   entry #<   warunek, że element jest mniejszy od innego
++   entry #<=   warunek, że element nie jest większy od innego
++   entry #>   warunek, że element jest większy od innego
++   entry #>=   warunek, że element nie jest mniejszy od innego
++   entry #byte   pas bajtów, którymi są poszczególne elementy jako bajty
++       Pętla działa w jednym typie, a konwersja to sposób, w jaki bierze w niej udział kolekcja
++       innego typu. Element, sąsiad lub indeks jest konwertowany podczas wczytywania, a to, co pętla
++       zapisuje, jest konwertowane podczas zapisu do kolekcji innego typu; wyrażenie
++       w środku pętli – nie. Konwersja jest konwersją samego typu prymitywnego: liczba całkowita
++       zbyt duża dla typu traci starsze bity, a część ułamkowa jest odcinana. Element
++       typu bez znaku jest konwertowany jako liczba, którą reprezentuje.
+
+% 2 1 0 0692f6cfd6d007c0089a2e3e2be52bad
+
+% 3 1 0 00ecafa03917bbd20b7609b89a3a4a0a
+
+% 4 1 0 1a1912ad37a430a6034c6067676ef587
+
+% 5 1 0 1e222b22bf2973041a236eb7ecab972a
+
+% 2 1 0 0af47b672f693ac119b38bc8cbedf348
+
+% 0 1 0 14998b767e078bc00a24434541556eb0
+
+% 1 1 0 0149689d6cfac76a08f93c0bea13157d
+
+@ 0 9 0 021fddacd683a65a1fbd69bc01791953
++   entry #short   pas wartości short, którymi są poszczególne elementy jako short
++   entry #int   pas wartości int, którymi są poszczególne elementy jako int
++   entry #long   pas wartości long, którymi są poszczególne elementy jako long
++   entry #float   pas wartości float, którymi są poszczególne elementy jako float
++   entry #double   pas wartości double, którymi są poszczególne elementy jako double
++   entry #index   pozycja każdego elementu, liczona od miejsca, w którym zaczęła się pętla, jako pas tego samego typu
++       Jest operandem jak każdy inny pas. Pozycja staje się liczbą typu pasa tak jak
++       każda liczba, więc w pasie bajtów zawija się po 256 elementach. W kursorze lub
++       strumieniu jest liczona przez wszystkie części; lambda przewodu nie może jej używać.
+
+% 2 1 0 10e47bf0d0da69b712c5ab345a156b8c
+
+% 3 1 0 1ef654e4033b2af71abbd2563e4d81ff
+
+% 4 1 0 147d1b485f3365df1a91a6f25f2a5af5
+
+% 0 1 0 1ae31808ba159f240d7a883dfa9cea4f
+
+% 0 1 0 1a6b9f678fda98490c1dfe1d77164011
+
+% 1 1 0 0eb231f79fa6c26a10c3f2f656eac842
+
+@ 0 6 0 12e788f420c55c32195d6c909545018d
++   entry #earlier   sąsiad każdego elementu, który leży w danej odległości przed nim w jego kolekcji
++       Tam, gdzie leżałby przed pierwszym elementem pętli, sąsiad jest zerem.
++       Odległość jest obliczana raz i jest taka sama dla każdego elementu. Sąsiadów ma tylko element
++       kolekcji, a nie wartość z niego utworzona; do kolekcji, której sąsiadów się czyta,
++       ta sama pętla nie może zapisywać; a kursor, strumień i lambda
++       przewodu nie mają sąsiadów do odczytania.
+
+% 2 1 0 0879af823172cb6410dad3b80e3f0e6b
+
+% 3 1 0 12727f67d3f8596a00b84b97ba77dce3
+
+% 4 1 0 199010d4d0712e9c067a98f86148111d
+
+% 6 1 0 086a8e9aa7f3576e1f824035da911537
+
+% 0 1 0 018dafc93344e08c18b7696eed0e1429
+
+% 0 1 0 13a76b4879dc026d01cebc32f95e92f2
+
+% 0 1 0 15a92692c631bd8e11e9b27602f52076
+
+% 0 1 0 022cdd408c6954601648ef016d0e3358
+
+% 1 1 0 1c9ce1fd758645f30bbc00467d1246ab
+
+@ 0 10 0 1084f4b1d53eb26506d45d041d326900
++   entry #later   sąsiad każdego elementu, który leży w danej odległości za nim w jego kolekcji
++       Tam, gdzie leżałby za ostatnim elementem pętli, sąsiad jest zerem.
++   entry #every   jeden element z każdej grupy elementów kolekcji: pas co `count`-tego elementu
++       `x.every(2)` to pierwszy element każdej pary, a `x.every(2, 1)` – drugi.
++       Pętla, która tak bierze kolekcję, ma jedną pozycję na każdą pełną grupę i tyle jej
++       elementów na każdej, więc daje mniej elementów, niż czyta; zapis do jednego elementu
++       każdej grupy, `x.every(2)() = y`, daje więcej. Rozmiar grupy, od dwóch do ośmiu, i
++       miejsce w niej zapisuje się w pętli. Kolekcja jest brana grupami jednego rozmiaru,
++       a jej pasa używa się wtedy tylko w ten sposób; kursora, strumienia i lambdy przewodu nie
++       bierze się grupami.
+
+% 2 1 0 1d7a9146e3bfb26111c750d6d69be862
+
+% 3 1 0 1e62d30573c2edd60ac1fdf1c75b1fec
+
+% 4 1 0 0ca9d65b29622ebd07cbde2350270832
+
+% 5 1 0 01e40718cc5dfede189a2535b08cd1f0
+
+% 0 1 0 131140bd30c9f0d41e7f7392a0a2ad38
+
+% 0 1 0 194268362e6808fb14f0d18f3628f7da
+
+% 0 1 0 1e0254f44d2b98f51076357fc8d9d98f
+
+% 0 1 0 0e1dad6f9b8b8ac10d0e3de79f6f08fb
+
+% 0 1 0 10d71f36db191b171daaf840a35b46de
+
+% 1 1 0 09409355b68e14a10937041cd44275be
+
+@ 0 5 0 185a1475d6da6e59125d11084fcbecfb
++   entry #littleEndian   pas elementów innego typu, którymi są bajty kolekcji, od najmniej znaczącego bajtu
++       Każde dwa, cztery lub osiem bajtów kolekcji bajtów, zależnie od typu, to jeden
++       element. Pętla bierze kolekcję grupami po tyle bajtów, tak jak `#every`.
++       Element jest konwertowany podczas wczytywania, jak w `x.littleEndian[Short].int`, a
++       zapis do pasa, `x.littleEndian[Int]() = y`, zapisuje bajty każdego elementu.
+
+% 2 1 0 1a80ae99d9a3ceed10c4c4bd520981fe
+
+% 3 1 0 1df61b803187f516022853642f6ee090
+
+% 4 1 0 011dbc3b1c463fb0088da05a3892051f
+
+% 0 1 0 1aab3f1f8dc2dadb06c6b48e9aebc7dd
+
+% 0 1 0 1fce5af129067247188c5918044372fb
+
+% 0 1 0 13cfbc7eb161197a0bb951e71847490d
+
+% 1 1 0 0d5b1c1de97a20e01f56d9ddce5cac1c
+
+@ 0 4 0 11aa925226b999e313b452d35a616842
++   entry #bigEndian   pas elementów innego typu, którymi są bajty kolekcji, od najbardziej znaczącego bajtu
++   entry #lookup   to, co tablica przeglądowa ma dla każdego elementu: wpis o numerze danym przez jego cztery najmłodsze bity
++       Tablica ma szesnaście wpisów; tablica o mniejszej liczbie wpisów ma zera za swoim końcem. Jest taka sama
++       dla każdego elementu, a wyszukuje się w niej tylko pasy bajtów.
+
+% 2 1 0 1e299cbd6cede2c0028781dda9b9bbc8
+
+% 3 1 0 0a89b5811bf910941393b74e967d7550
+
+% 4 1 0 1350fce037acf8ee0175b7a120ad20a8
+
+% 5 1 0 06ba07c73c230e9c13e8afe3dab81731
+
+% 0 1 0 0743cf9552b138610dd2189dbee98162
+
+% 0 1 0 0ca60997f7f7214012f2eaac13f4c499
+
+% 0 1 0 161c1c1dca84dff309b77cec0b6f674c
+
+% 0 1 0 086f6a8f4bed4d11181d5a39346cc908
+
+% 1 1 0 0141b94bde83ef441edd650847a10079
+
+@ 0 4 0 0ef9a49bda3d2e0f091517e93d07260c
++   entry #totals   suma bieżąca: pas sum elementów aż do każdego z nich włącznie
++       Zawija się tak, jak arytmetyka elementu. Suma bieżąca wartości float lub double wymaga
++       `simdPermits.permitReassociation`, tak jak ich suma. W kursorze lub strumieniu
++       jest przenoszona przez części; lambda przewodu nie może jej utrzymywać.
+
+% 2 1 0 146170026c594066121fa53458b9c760
+
+% 3 1 0 167151223be1447e154acf217cf8abe8
+
+% 4 1 0 10ba9709847cc2b81277bf69f93ac69e
+
+% 6 1 0 0d15c816ed4502ab12686cf699d446ab
+
+% 0 1 0 150168dd62b9b69f1fb1b78013ca2296
+
+% 0 1 0 0371587481d08c3919523f29b0a815d0
+
+% 1 1 0 1e1fb0ef6328fc0700fdc875c6322e43
+
+@ 0 5 0 09d7398bc88251391828bf1524cb49c4
++   entry #filter   pas tylko tych elementów, które spełniają warunek
++       Przefiltrowany pas się redukuje, zbiera przez `sweep` lub zapisuje i nie jest operandem. Jego `#total`,
++       `#minimum` i `#maximum` są obliczane z obecnych elementów; `#sweep` daje
++       tablicę samych tych elementów, ułożonych jeden obok drugiego; a zapisany jest zapisem tam,
++       gdzie warunek jest spełniony.
+
+% 2 1 0 0c19157083b03fed1b26dc4a5c3b4fe0
+
+% 3 1 0 1b9644bd010eaef606da2989cdb31f29
+
+% 4 1 0 06465f97c7bbfb8905c62a89da2cc6a1
+
+% 6 1 0 0a4f70b30ebae55810a9a66c22498db7
+
+% 0 1 0 159272823fd595910cbe91dd8e9f169e
+
+% 0 1 0 08373aaee4b2fceb1e2b3a6fbf31e69c
+
+% 1 1 0 04e45fefe4689008057dd7606e115292
+
+@ 0 12 0 16efd7896c6a90af12a6106e64043583
++   entry #update   zapisuje wartość do kolekcji pasa: `x() = x + y`
++       Element kolekcji pasa staje się tą wartością, na każdej pozycji pętli.
++       Pod `if` zapisywane są tylko elementy, które spełniają warunek. Pas nadal
++       reprezentuje element, który został wczytany, więc kolejność instrukcji pętli nie ma
++       znaczenia. Do pasa nie można zapisać dwukrotnie bez warunku.
++   entry #total   suma wszystkich elementów, zawijana przy szerokości elementu
++       Suma wartości float lub double zależy od kolejności dodawania, którą pętla wektorowa
++       zmienia, więc kompiluje się tylko tam, gdzie zaimportowano `simdPermits.permitReassociation`.
++   entry #minimum   najmniejszy element albo `Unset`, jeśli pętla nie ma elementów
++   entry #maximum   największy element albo `Unset`, jeśli pętla nie ma elementów
++   entry #sweep   wartości pasa jako nowa zamrożona tablica, tak długa jak pętla
++       Może być jedynie całością tego, co daje pętla.
+
+@ 0 1 0 1957124a52a1644a06a65a4374cc8ba3
++ entry .Mask   to, co daje porównanie pasów: jedna wartość logiczna dla każdego elementu
+
+% 1 1 0 0b36e104f3c1d62a1d3d022230698091
+
+@ 0 4 0 19cbd114018ae7381eb1df4283036cc8
++       `Mask` służy jako warunek `if`, gdzie wybiera między dwoma pasami element
++       po elemencie, albo decyduje, do których elementów sięga zapis. Do wartości redukuje się ją przez
++       `#count`, `#exists`, `#all`, `#first` lub `#last`, a do tablicy przez `#positions` lub
++       `#bitmap`. Tak jak `Lane`, nigdy nie jest konstruowana.
+
+% 2 1 0 1dbc34a0d47544731828c268433d58ff
+
+% 3 1 0 1b20f60eb6bfc86c08f0f54172870055
+
+% 4 1 0 06eeb1df528e4ec91df5a3ac72685d22
+
+% 6 1 0 19bc2f208d623a8017694b51aa9133d9
+
+% 0 1 0 0867136e9f3529e717e8ab7855306779
+
+% 0 1 0 19ebdbfcd0604f1e1d6387f66926e227
+
+% 1 1 0 0db23cf7e33f527410ebcb6ac40fc4cb
+
+% 2 1 0 090540e78b1d790611c7ea4d5e47cead
+
+@ 0 14 0 173f9fe2a1cc303402e1cf00f77750bb
++   entry .condition   pozwala `Mask` pełnić rolę warunku `if` w ciele pętli
++   entry #&&   warunek, że oba warunki są spełnione
++   entry #||   warunek, że którykolwiek z warunków jest spełniony
++   entry #unary_!   warunek, że warunek nie jest spełniony
++   entry #count   liczba elementów, które spełniają warunek
++   entry #exists   czy którykolwiek element spełnia warunek
++   entry #all   czy każdy element spełnia warunek
++   entry #first   pozycja pierwszego elementu, który spełnia warunek, albo `Unset`
++       Wyszukiwanie zatrzymuje się na pierwszym rejestrze, który zawiera taki element.
++   entry #last   pozycja ostatniego elementu, który spełnia warunek, albo `Unset`
++   entry #positions   pozycja każdego elementu, który spełnia warunek, po kolei, jako nowa zamrożona tablica
++       Może być jedynie całością tego, co daje pętla, i nie może jej dawać pętla po kursorze lub
++       strumieniu. Pętla wykonuje się dwukrotnie: raz, by policzyć pozycje, i drugi raz, by zapisać je do
++       tablicy tej długości.
+
+% 2 1 0 014d88fbeb057f7607e5f42fd39d4fe7
+
+% 3 1 0 1520845bde9677ff13b7d5a31f328b27
+
+% 4 1 0 061b0e4094ac67eb04e25e1d1f8f8440
+
+% 5 1 0 0568ccba96b505be19e83770c033b667
+
+% 0 1 0 12f0bc4177b1cd9e067955431d995bc1
+
+% 0 1 0 155f51f5135ac7970cf821713b796df1
+
+% 1 1 0 0c4ee9abdd5e9e061d213c3ac18d067b
+
+@ 0 3 0 099d3781467d434a022d734e97d809a3
++   entry #bitmap   jeden bit na każdy element, ustawiony tam, gdzie spełnia on warunek, jako nowa zamrożona tablica 64-bitowych słów
++       Najmłodszy bit każdego słowa odpowiada pierwszemu z jego elementów. Może być jedynie całością
++       tego, co daje pętla, i nie może jej dawać pętla po kursorze lub strumieniu.
+
+@ 0 1 0 0f1ab678d7acbbd2169b7c2acb33469b
++ entry .Vectorizable   co można wprowadzić do pętli SIMD i czytać: kolekcja albo źródło, które nadchodzi w częściach
+
+% 1 1 0 11f182ffcdc86b910616b01e4911653e
+
+@ 0 7 0 08235c3c4f28135e1e02b241010ff589
++       Instancja jest jednego z trzech rodzajów, które mówią, jak sięga się do pamięci, a więc co
++       pętla może robić. Kolekcja `Vectorizable.Contiguous` jest dostępna cała naraz i może
++       dzielić pętlę z innymi. Źródło `Vectorizable.Chunked` pożycza po jednej części naraz
++       i jest jedyną kolekcją swojej pętli. Kolekcja `Offheap`, na JVM, także jest dostępna
++       cała naraz i zamiast tablicy pożycza segment pamięci. `Operand` to element. Każdy z rodzajów pobiera
++       pożyczaną tablicę z jednego z okien zephyrine, `Region`, więc to, co pętla
++       otrzymuje, mieści się w zakresie z konstrukcji.
+
+@ 0 2 0 138974d7071dec770a0d6f0abd3a99f2
++       Instancja pozwala pętli czytać. Kolekcja, do której pasa się zapisuje, musi być też
++       `Updatable`.
+
+% 0 1 0 0a29c59726301aa418bdecba36b69920
+
+@ 0 14 0 1b909df4dbffa6d60c3fd709dcbc3eac
++   entry .Contiguous   kolekcja dostępna cała naraz, pożyczana w całości na czas działania pętli
++     entry #lend   pożycza lambdzie tablicę kolekcji wraz z przesunięciem i długością tego, co wolno czytać
++   entry .Chunked   źródło, którego elementy nadchodzą w częściach, pożyczanych po kolei
++     entry #relay   pożycza każdą część, jako tablicę z przesunięciem i długością, lambdzie, która podaje, ile elementów pobrała
++         Jeśli lambda pobierze mniej elementów, niż jej pożyczono, źródło nie jest już o nic
++         proszone i zostaje na pierwszym niepobranym elemencie.
++   entry .For   instancja, o którą prosi binder: dla typu kolekcji albo dla typu, który ten typ uściśla
++   entry .primitives   tablica dowolnego typu prymitywnego, zamrożona lub na wyłączność
++   entry .cursor   kursor po bajtach, czytany od miejsca, w którym stoi
++       To, co kursor zbuforował, jest jedną częścią. O następną prosi się dopiero wtedy, gdy pętla
++       pobrała całą poprzednią, więc wyszukiwanie nigdy nie czeka na wejście po swoim elemencie.
++   entry .stream   strumień bajtów, czytany po jednym napełnieniu bufora naraz
++       Strumień przeczytany do końca jest zamykany. Strumień, którego pętla rozstrzygnęła się wcześniej, pozostaje otwarty, na
++       pierwszym elemencie, którego pętla nie pobrała.
+
+@ 0 1 0 0769d4a7318d2d3d114cbd65f62efaab
++ entry .Offheap   kolekcja bajtów, które nie muszą leżeć na stercie, pożyczająca segment pamięci, w którym leżą
+
+% 1 1 0 1298d12be574ad270eedc0a616ca90a2
+
+@ 0 6 0 12eb8c0b5fa323ad1b0bcc4a7c92ba99
++       Jest rodzajem `Vectorizable`, więc pętla przyjmuje taką kolekcję tak, jak każdą
++       inną kolekcję bajtów, ze wszystkimi operacjami pasa bajtów. To, co pętla
++       otrzymuje w pożyczce, nie jest tablicą, lecz `java.lang.foreign.MemorySegment`, który czyta tam, gdzie
++       leży: plik zmapowany w pamięci ani pamięć zaalokowana przez inny język nie są
++       kopiowane na stertę. Sam `MemorySegment` też jest taką kolekcją. Pętla przyjmuje
++       segment mniejszy niż 2³¹ bajtów; dłuższy jest brany po kawałku.
+
+@ 0 1 0 1a4aa2445e94b3870f81fc8e421cd404
++       Istnieje tylko na JVM.
+
+% 2 1 0 1ac03b14c668012400b1df21d0d1bbaa
+
+% 3 1 0 08c1f7c477906f5106acf283413655c1
+
+% 4 1 0 06cc23759aa5d5871558672ff63d8af3
+
+% 0 1 0 0233d97d312ad10710960e7e3f90aa07
+
+% 0 1 0 1c916fde9452e93917372170e8247992
+
+% 0 1 0 094b790272eee3ce0af81095318e2280
+
+% 0 1 0 1c45602040555d79107fe0f3f13ce86a
+
+% 0 1 0 14cb7d4e9e5b35eb1d1b09ed0b5a1e4f
+
+% 1 1 0 0b710ef3ed9bf6b011e949b72b0aa268
+
+% 2 1 0 0fb6cb94c40290281841f4eb8a6ea423
+
+@ 0 18 0 1bff0bd621f3e0cc105d9c37937c6b18
++   entry #lend   pożycza lambdzie segment pamięci, który przechowuje bajty kolekcji
++   entry .Updatable   do czego pętla może zapisywać spośród kolekcji, które pożyczają segment pamięci
++       Bliźniak `phalanx.Updatable`, który pożycza tablicę. Wymaga się go tylko tam, gdzie
++       pętla zapisuje do pasa kolekcji.
++     entry #entrust   pożycza lambdzie segment pamięci kolekcji na wyłączność, do zapisu
++     entry .segment   segment pamięci, do którego się zapisuje, chyba że jest tylko do odczytu
++         To, czy jest tylko do odczytu, określa sam segment, więc zapis do takiego segmentu kończy się
++         błędem w czasie działania pętli.
++   entry .load8   bajt segmentu w danym miejscu
++       Ta i siedem kolejnych to funkcje, którymi pętla biorąca po jednym elemencie czyta
++       segment i zapisuje do niego. Są przeznaczone dla makra.
++   entry .load16   dwa bajty segmentu od danego miejsca, jako short, od najmniej znaczącego bajtu
++   entry .load32   cztery bajty segmentu od danego miejsca, jako int, od najmniej znaczącego bajtu
++   entry .load64   osiem bajtów segmentu od danego miejsca, jako long, od najmniej znaczącego bajtu
++   entry .store8   zapisuje bajt do segmentu w danym miejscu
++   entry .store16   zapisuje dwa bajty wartości short do segmentu, od najmniej znaczącego bajtu
++   entry .store32   zapisuje cztery bajty wartości int do segmentu, od najmniej znaczącego bajtu
++   entry .store64   zapisuje osiem bajtów wartości long do segmentu, od najmniej znaczącego bajtu
+
+@ 0 1 0 068bd00efcfdb1b51b1e7fbf141ab32b
++ entry .VectorizablePlatform   kolekcje, które ma tylko jedna platforma, a których instancje są znajdowane tak jak instancje `Vectorizable`
+
+% 1 1 0 0e682af172528ac50c8e2de21592a914
+
+@ 0 3 0 0a8b5cbbd9ab13d114cf49321b229ad6
++       Obiekt towarzyszący `Vectorizable` go rozszerza. Na JVM zawiera instancję dla
++       segmentu pamięci; na Scala.js i Scala Native jest pusty.
++   entry .segment   segment pamięci jest kolekcją swoich bajtów i pożycza sam siebie
+
+@ 0 1 0 0ee10b14c0f544a20e54abe1f34c7a14
++ entry .Broadcastable   co oprócz prymitywnych liczb może być elementem pasa: typ, który pod spodem jest jedną z nich
+
+% 1 1 0 075300e0a399cd7b0bf2d05833bdf493
+
+@ 0 8 0 1843237faf7b25f307b8186b9a329581
++       `Form` to typ prymitywny, którym jest dany typ, jak w `U8 is Broadcastable in Byte`.
++       Instancja jest jednego z trzech rodzajów, które mówią, czym są wartości typu: liczbami `Signed`,
++       uporządkowanymi tak jak wartości typu prymitywnego; liczbami `Unsigned`, uporządkowanymi tak jak ich bity,
++       gdy żaden bit nie jest znakiem; albo `Bitwise`, wzorcami bitów, które w ogóle nie są liczbami. Pętla
++       po tablicy tego typu jest kompilowana jako pętla po typie prymitywnym, której
++       porównania, minimum i maksimum to instrukcje bez znaku, jeśli typ jest
++       bez znaku, i która ma tylko operacje bitowe i równość, jeśli typ składa się ze
++       wzorców bitów.
+
+@ 0 3 0 09271607ab59a0b607505955b3a78eaa
++       Instancja gwarantuje, że typ jest wymazywany do swojej formy, tak jak nieprzezroczysty alias
++       typu prymitywnego, i że jest ograniczony przez `AnyVal`, więc tablica tego typu jest tablicą,
++       którą można pożyczyć pętli.
+
+% 2 1 0 0ead38c2e0d9d0c10a9fec5d3f207d96
+
+% 3 1 0 0ec41f42c898a0e21989040445890e56
+
+% 4 1 0 055358f819b957841ac3954e99aa63d3
+
+% 0 1 0 053624475b423e780984087b61303adf
+
+% 0 1 0 0af78ae14a55bb35093c6beec3752922
+
+% 1 1 0 0443a9a90027c1b714d424b11462522c
+
+% 2 1 0 17fd8a5d7cc2b7ab13c46cd17cc9051d
+
+@ 0 20 0 0a65494b4d6a717c00a2cd5aa2975999
++   entry .Signed   typ, którego wartości są uporządkowane tak jak wartości jego typu prymitywnego
++   entry .Unsigned   typ, którego wartości są uporządkowane jako liczby bez znaku
++   entry .Bitwise   typ, którego wartości są wzorcami bitów, a nie liczbami
++       Pas takiego typu ma `&`, `|`, `^`, `~`, `==` i `!=` i można go zapisywać,
++       filtrować, zbierać przez `sweep` i przeszukiwać. Arytmetyka, porównanie porządkowe, `total`, `minimum`,
++       `maximum`, `index` i konwersja na liczbę są błędami kompilacji.
++   entry .u8   `U8` to bajt bez znaku
++   entry .u16   `U16` to short bez znaku
++   entry .u32   `U32` to int bez znaku
++   entry .u64   `U64` to long bez znaku
++   entry .s8   `S8` to bajt
++   entry .s16   `S16` to short
++   entry .s32   `S32` to int
++   entry .s64   `S64` to long
++   entry .b8   `B8` to osiem bitów przechowywanych w bajcie
++   entry .b16   `B16` to szesnaście bitów przechowywanych w wartości short
++   entry .b32   `B32` to trzydzieści dwa bity przechowywane w wartości int
++   entry .b64   `B64` to sześćdziesiąt cztery bity przechowywane w wartości long
++   entry .f32   `F32` to float
++   entry .f64   `F64` to double
+
+@ 0 1 0 0ae93b4334480dfb025c09d490ca775c
++ entry .Updatable   do czego pętla SIMD może zapisywać: kolekcja, której pas jest celem `x() = value`
+
+% 1 1 0 0130048af20472a814a98a953ba57195
+
+@ 0 4 0 07a3049cd9693f780066a020cd6c3075
++       Wymaga się go tylko tam, gdzie pętla zapisuje do pasa, więc pętla, która tylko czyta,
++       nie potrzebuje go wcale, a typ, który można czytać, ale nie można do niego pisać, taki jak kursor, ma
++       `Vectorizable`, a nie ma `Updatable`. Zapis do pasa takiego typu jest błędem
++       kompilacji. `Operand` to element.
+
+@ 0 3 0 1b505ecfd5c9681e0e00580b5bff6181
++       Referencja do kolekcji musi być na wyłączność. Typ tablicy nie mówi,
++       czy jest ona zamrożona, więc zamrożona tablica też ma tę instancję, a zapis do niej odrzuca
++       sprawdzanie przechwytywania, w miejscu, gdzie tablica jest pożyczana pętli.
+
+% 2 1 0 032eb8c05d660c0a1fb91ceed80a71f0
+
+% 3 1 0 08942a9a5eb5a8e20aeff2010faac148
+
+% 4 1 0 13cc7f413416cb0f051f1eec493cecf4
+
+% 6 1 0 0525f3dc2ce285480a97e823fa8d0ba5
+
+% 0 1 0 0270606c7ae8f4eb025bd26c9be81293
+
+% 1 1 0 0a0bae9f741369d4187fad90eee3850d
+
+% 2 1 0 031e19179c67bda61733d8ce647824a1
+
+@ 0 3 0 051202ad537a459306687f9985c03199
++   entry #entrust   pożycza lambdzie tablicę kolekcji na wyłączność wraz z przesunięciem i długością tego, co wolno zapisać
++   entry .For   instancja, o którą prosi zapis: dla typu kolekcji albo dla typu, który ten typ uściśla
++   entry .primitives   tablica dowolnego typu prymitywnego
+
+@ 0 1 0 03f03c15d3382a250e2d7f1728206b55
++ entry .SimdBackend   jak wykonywane są pętle danego zasięgu: z Vector API, bez niego albo z tym, co jest dostępne
+
+% 1 1 0 12f3f727a17fd4c1101478f8714a0870
+
+@ 0 5 0 00a170fbddc79fa919be57b0c51d4a3b
++       Pętla jest kompilowana tam, gdzie ją napisano, a jej backend decyduje o kodzie, który jest
++       dla niej generowany. Backendem jest więc ten, który jest w zasięgu przy pętli, wybrany przez import
++       składowej `simdBackends`, i musi on być jednym z trzech tutejszych typów: backend, który
++       jest znany dopiero w czasie działania pętli, taki jak parametr `using` typu `SimdBackend`,
++       jest błędem kompilacji.
+
+% 2 1 0 0b604330c552bd500600db4b85f24d56
+
+% 3 1 0 117f0721db98f2121fdeb3bd3924816f
+
+% 4 1 0 13a8e1b788b626f11d794d1a056bcece
+
+% 0 1 0 0aaf825d1845d4361b6da36ddec370b5
+
+% 2 1 0 0012a2fce69fb7e70712a9c55fd0e366
+
+% 0 1 0 16bb71efe6371198123da2f04bc87f6f
+
+% 1 1 0 017d1aec7ea87f6315b98cb57323123f
+
+% 0 1 0 0772a0b2e15e352e1d10e72440b33d3c
+
+@ 0 9 0 01aa0381a0f95da00ce1ac7669b2279d
++   entry .Adaptive   backend, którego pętle zawierają zarówno instrukcje wektorowe, jak i pętlę sekwencyjną, i wybierają w czasie działania
++       Pętla wykonuje swoje instrukcje wektorowe tam, gdzie znaleziono `jdk.incubator.vector` i
++       jest do zrobienia co najmniej rejestr pracy, a w przeciwnym razie swoją pętlę sekwencyjną. `sweep`
++       przefiltrowanego pasa zawsze działa sekwencyjnie, podobnie jak pętla, która utrzymuje sumę bieżącą.
++       Na Scala.js i Scala Native każda pętla jest sekwencyjna.
++   entry .JdkIncubatorVector   backend, którego pętle składają się wyłącznie z instrukcji wektorowych `jdk.incubator.vector`
++       Jego pętle nie linkują się na JVM uruchomionej bez `--add-modules jdk.incubator.vector`,
++       a na Scala.js i Scala Native jest on błędem kompilacji.
++   entry .Soundness   backend, którego pętle są sekwencyjne i nie odwołują się do niczego z Vector API
+
+@ 0 4 0 1954d03d80fe751815c8714fde834c7c
++ entry .simdBackends   pakiet wyboru backendów pętli SIMD
++   entry .adaptiveSimd   wykonuje każdą pętlę z Vector API tam, gdzie JVM je ma, a sekwencyjnie tam, gdzie go nie ma
++   entry .jdkIncubatorVector   wykonuje każdą pętlę z Vector API, które JVM musi mieć
++   entry .soundnessSimd   wykonuje każdą pętlę sekwencyjnie, własnym kodem Soundness
+
+@ 0 1 0 1b15f10b8c094e9b069ff1993f589b79
++ entry .Reassociation   zezwolenie dla pętli na dodawanie wartości float lub double w innej kolejności niż ta, w której stoją
+
+% 1 1 0 0743596aadc1e9c30b96c54194e431b0
+
+@ 0 4 0 1ea74a30dfe696c209c31bec70f6d55f
++       Pętla wektorowa dodaje elementy każdego pasa, zanim doda pasy do siebie, więc jej
++       suma wartości float lub double może różnić się na ostatnich cyfrach od sumy pętli, która
++       bierze po jednym elemencie, i od jej własnej sumy na maszynie o szerszych
++       rejestrach. Pętla, która oblicza taką sumę, kompiluje się tylko tam, gdzie zezwolenie jest w zasięgu.
+
+% 2 1 0 1dddef93c9a596e3077215458822c287
+
+% 3 1 0 19e416916f80e1df048165e708cc50b8
+
+% 4 1 0 1793608041364030191378bf6e90962d
+
+% 0 1 0 04d7033909c2220900baa5f3c76c16b3
+
+% 0 1 0 1306a0d8ed9b232d07868f741b2e7395
+
+% 0 1 0 170d1bbfad5dbb11180abd14f21d3dbe
+
+% 0 1 0 11a94d0cdaab90231c7746b4e16765de
+
+% 1 1 0 1538a5b659233d28056dd6a8d4efe355
+
+@ 0 2 0 1d92540323c1d8fa03cb8baefb7c27c2
++ entry .simdPermits   pakiet wyboru zezwoleń dla pętli SIMD
++   entry .permitReassociation   zezwala pętlom sumować wartości float lub double we własnej kolejności
+
+@ 0 4 0 177ae6d08d1974841aa552908faf40ab
++ entry .Engine   czy Vector API JVM jest dostępne dla pętli
++   entry .vectorized   czy udało się załadować `jdk.incubator.vector`: na Scala.js i Scala Native zawsze `false`
++       Sprawdza się to raz, gdy działa pierwsza pętla. Pętla skompilowana dla backendu `Adaptive`
++       wykonuje swoje instrukcje wektorowe, jeśli to `true`, a w przeciwnym razie swoją pętlę sekwencyjną.
+
+@ 0 1 0 08a9beb55b0afa540715a8dc3e43aea3
++ entry .Vectors   generator jądra wektorowego pętli, dla makra
+
+% 1 1 0 1dffcea9f30e61cb1fd2d97f07b3560b
+
+@ 0 1 0 194a909025762feb062326c31f319acc
++ entry .internal   miejsce znaczników, które bindery zostawiają dla makra
+
+% 1 1 0 00822007f5c9c8de1fe0bcf11bf7c92c
+
+% 1 1 0 0f71597c1b0bc6cb112bae74ffdfb433
+
+@ 0 7 0 0d476652c4de7a50179f05f839954fcf
++       Nie do bezpośredniego użytku: `Scope` odróżnia wewnętrzne `simd` od najbardziej zewnętrznego, `bound` to to,
++       do czego rozwija się wewnętrzne, a `Kernel` to klasa, do której kompilowane jest jądro wektorowe, tak
++       aby klasa zawierająca pętlę nadal ładowała się bez Vector API. `Stage` to przewód,
++       który tworzy `Duct.simd`, a `Loop` – jego pętla. `Window` to pożyczony `Region` lub `Slate`
++       wraz z jego przedziałem, który `region.simd(range)` i `slate.simd(space)` tworzą
++       na czas działania swojej pętli: jego `Reading` jest `Vectorizable`, a jego `Writing` jest
++       także `Updatable`.
+
+@ 0 1 0 06409c04b16667281429734155439dae
++ entry .protointernal   makro, które odczytuje zagnieżdżenie lambd `simd` i generuje ich pętle
+
+% 1 1 0 0d2413e3c26662311b8693a29bb717b7

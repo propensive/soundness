@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 27 0 170dfaef9bbe626c063e2bd53d3fcead
++   entry .hash   `blake3`'ü olan bir sağlayıcıdan `Hash in Blake3`: Soundness sağlayıcısı
++       Adı `BLAKE3`, HMAC adı ise hiçbir JCE sağlayıcısının gerçeklemediği `HMAC-BLAKE3`'tür;
++       anahtarlı bir BLAKE3, bir HMAC değil `.keyedHash`'tir. Kapsamda `Tuning.Simd` varken
++       özet hesaplaması uzun bir girdinin öbeklerini vektörlerle sıkıştırır.
++   entry .digestion   taze, özel bir BLAKE3 `Digestion`'ı, 32 baytlık çıktı
++       `SoundnessHashing.blake3`'ün sağladığı şey: baytları istenen pencerelerle ekleyin ve bir kez `digest()` edin.
++       `.hashOf`, `.keyedHash` ve `.deriveKey` gibi bir `Tuning` alır.
++   entry .Tuning   uzun bir girdinin öbeklerinin tek tek mi yoksa vektörlerle birçoğunun birden mi sıkıştırılacağı
++       Varsayılan `Scalar` ya da `import performanceTuning.simdBlake3Hashing` ile seçilen `Simd`.
++       `Simd` ile, bir girdinin son baytından önce bir kilobaytlık on altı ya da daha fazla tam öbek
++       bulunduğunda bunlar birlikte, her biri bir Phalanx döngüsünün bir şeridine düşecek biçimde sıkıştırılır ve
++       sırayla ağaca eklenir; kök olabilecek son öbek ise tek başına sıkıştırılır.
++       Özet her iki durumda da aynıdır. Vektörler yalnızca
++       `--add-modules jdk.incubator.vector` ile başlatılmış bir JVM'de kullanılır.
++   entry .hashOf   dondurulmuş bir bayt dizisinin herhangi bir çıktı uzunluğundaki BLAKE3 karması
++       `Blake3.hashOf(input, length)`: düz karma; `length` aksini söylemedikçe 32 bayt.
++       BLAKE3'ün çıktısı genişletilebilir bir akıştır, bu yüzden daha uzun bir uzunluk aynı akışın daha
++       uzun bir önekidir, farklı bir karma değil.
++   entry .keyedHash   girdinin 32 baytlık bir anahtar altındaki, herhangi bir çıktı uzunluğundaki anahtarlı BLAKE3 karması
++       `Blake3.keyedHash(key, input, length)`: anahtarın algoritmanın başlangıç durumunun yerini aldığı
++       ileti doğrulaması. Anahtar tam olarak 32 bayt olmalıdır; başka herhangi bir uzunluk
++       bir paniktir: _BLAKE3 key must be 32 bytes_.
++   entry .deriveKey   bir bağlam dizesinden ve girdiden, herhangi bir çıktı uzunluğunda anahtar malzemesi türetir
++       `Blake3.deriveKey(context, material, length)`: bağlam — `t"myapp 2026-01-01 session key"` gibi
++       benzersiz, uygulamaya özgü bir metin — anahtar türetme bağlamı kipinde karma olarak hesaplanıp bir
++       anahtara dönüştürülür ve malzemenin karması bu anahtar altında hesaplanır; böylece aynı malzemeden farklı
++       amaçlar için türetilen anahtarlar birbiriyle ilişkisizdir.
+
+@ 0 1 0 1a1379b0fe18ff48067f00a6eb391851
++ entry .performanceTuning   her özeti değiştirmeden bırakan hız ayarları; her biri ada göre içe aktarılacak bir given
+
+% 1 1 0 19201b4e83c226771ae98d3985506135
+
+@ 0 1 0 17f2c2ac696d0b760bf5489d61bf64b0
++       Şemsiye modülde birleşen aynı paket, monotonous'un `simdHexEncoding`'ini de barındırır.
+
+% 2 1 0 1f88b9f2675c43bd0737703a1207996d
+
+% 3 1 0 015d4efb3883f50214206bfb81553669
+
+% 0 1 0 1f8f1a8aaac2f0500ff6949c29bb87c1
+
+% 1 1 0 1b37065c59bc85e70334f82a3ef5f552
+
+@ 0 2 0 19df2b0a5103baff12a3cac2b824c535
++   entry .simdBlake3Hashing   `Blake3.Tuning.Simd`: uzun bir girdinin öbekleri vektörlerle sıkıştırılır
++   entry .scalarBlake3Hashing   `Blake3.Tuning.Scalar`, varsayılan: öbekler birbiri ardına

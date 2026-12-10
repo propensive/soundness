@@ -1,0 +1,38 @@
+jiku 2 language
+
+@ 0 1 0 19ff76c09af484a80a47a1cba57b798f
++ # `↯/s.151.8` — A lambda de um duct não é uma a partir da qual um duct possa ser criado
+
+@ 0 2 0 18bdb71ae63c29a416bb8dc0ed638dee
++ Lançado em tempo de compilação pela macro `Duct.simd` do Phalanx quando sua lambda não dá cada
++ elemento da saída a partir do elemento no mesmo lugar da entrada.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Causa
+
+@ 0 4 0 0ddc6af513af26330bb639ba9f62251c
++ Um duct criado a partir de uma lambda executa um laço para cada parte do stream que passa por ele.
++ Sua lambda recebe uma lane de bytes e dá uma lane: não pode reduzir, gravar, filtrar, consultar
++ um elemento em uma tabela, manter um total acumulado, pegar seus elementos em grupos, nem usar a
++ posição ou os vizinhos de um elemento, já que cada um dos laços do duct recomeça do zero.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Mensagem de exemplo
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 1d778d0c1e4082360a44364e840bd220
+
+% 1 1 0 05e18552a63ca2f80d1d2914b1ae1c06
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Resolução
+
+@ 0 1 0 19e913d3de057b5c089e660d4db1d19d
++ Dê uma lambda de uma lane de bytes para uma lane, como `byte => byte ^ key`.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Veja também
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Código-fonte: `lib/phalanx/src/core/phalanx.protointernal.scala`

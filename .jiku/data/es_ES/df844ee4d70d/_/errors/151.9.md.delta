@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 1 0 1ad67729deb2c2031025476f049df5f1
++ # `↯/s.151.9` — Un total de floats o doubles necesita un permiso
+
+@ 0 3 0 0f1c792e2ce8ec5612d1fe0bc0db4b25
++ Lo lanza en tiempo de compilación la macro `simd` de Phalanx cuando un bucle calcula un `total` de carriles de
++ floats o doubles, o lleva sus `totals` acumulados, y `simdPermits.permitReassociation` no
++ está en el ámbito.
+
+@ 0 1 0 1d8ed6a2d2412a231ea0d46e12dff5b7
++ ## Causa
+
+@ 0 4 0 0c3fd8cab929bb0d132a54321eead8ad
++ La suma de floats o doubles depende del orden en que se suman. Un bucle vectorial
++ suma los elementos de cada carril antes de sumar los carriles entre sí, así que su total puede diferir en
++ las últimas cifras del de un bucle que toma un elemento cada vez, y del suyo propio en una
++ máquina cuyos registros son más anchos.
+
+@ 0 1 0 1dde240f21b5409104721a1bcf5ec317
++ ## Mensaje de ejemplo
+
+% 1 1 0 1abf28c8819c4a100ba2af9cc74b39c0
+
+% 0 1 0 0a78f92623c296bd133c28140b3e1ebf
+
+% 1 1 0 0de38d1f42b1b0191a2c5c4a0aeb48e7
+
+@ 0 1 0 0a3dc9137d3cf72f0228e7373e7a2cbf
++ ## Solución
+
+@ 0 2 0 197cfcb7185e12b40bad220511a7cc80
++ Importa `simdPermits.permitReassociation` allí donde se escribe el bucle, si la diferencia es
++ aceptable. Los totales de números enteros son exactos y no necesitan permiso.
+
+@ 0 1 0 004f241cb4a4ed0405cb108ee75b2611
++ ## Véase también
+
+@ 0 1 0 04cc89feef81754b0197b65f5a9bc51e
++ - Código fuente: `lib/phalanx/src/core/phalanx.protointernal.scala`

@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 27 0 170dfaef9bbe626c063e2bd53d3fcead
++   entry .hash   `Hash in Blake3`, de un proveedor con `blake3`: el proveedor de Soundness
++       Se llama `BLAKE3`, con el nombre HMAC `HMAC-BLAKE3`, que ningún proveedor JCE implementa; un
++       BLAKE3 con clave es `.keyedHash`, no un HMAC. Con `Tuning.Simd` en el ámbito, su cálculo del resumen
++       comprime en vectores los fragmentos de una entrada larga.
++   entry .digestion   una `Digestion` de BLAKE3 nueva y exclusiva, con salida de 32 bytes
++       Lo que suministra `SoundnessHashing.blake3`: se añaden bytes en ventanas de cualquier tamaño y se aplica `digest()` una vez.
++       Toma un `Tuning`, como hacen `.hashOf`, `.keyedHash` y `.deriveKey`.
++   entry .Tuning   si los fragmentos de una entrada larga se comprimen de uno en uno o muchos a la vez en vectores
++       `Scalar`, el valor por defecto, o `Simd`, que se elige con `import performanceTuning.simdBlake3Hashing`.
++       Con `Simd`, siempre que dieciséis o más fragmentos completos de un kilobyte precedan al último byte de una
++       entrada, se comprimen juntos, un fragmento en cada carril de un bucle de Phalanx, y se unen
++       al árbol en orden; el último fragmento, que puede ser la raíz, se comprime por separado. El
++       resumen es el mismo en ambos casos. Los vectores solo se usan en una JVM iniciada con
++       `--add-modules jdk.incubator.vector`.
++   entry .hashOf   el hash BLAKE3 de un array de bytes congelado, con cualquier longitud de salida
++       `Blake3.hashOf(input, length)`: el hash simple, de 32 bytes salvo que `length` diga otra cosa.
++       La salida de BLAKE3 es un flujo extensible, así que una longitud mayor es un prefijo más largo del
++       mismo flujo, no un hash distinto.
++   entry .keyedHash   el hash BLAKE3 con clave de una entrada bajo una clave de 32 bytes, con cualquier longitud de salida
++       `Blake3.keyedHash(key, input, length)`: autenticación de mensajes, en la que la clave sustituye
++       al estado inicial del algoritmo. La clave debe tener exactamente 32 bytes; cualquier otra longitud provoca un
++       pánico, _BLAKE3 key must be 32 bytes_.
++   entry .deriveKey   deriva material de clave a partir de una cadena de contexto y una entrada, con cualquier longitud de salida
++       `Blake3.deriveKey(context, material, length)`: el contexto —un texto único y propio de la aplicación,
++       como `t"myapp 2026-01-01 session key"`— se resume en el modo de contexto de derivación de claves para
++       obtener una clave con la que después se resume el material, de modo que las claves derivadas para propósitos distintos
++       a partir del mismo material no guardan relación entre sí.
+
+@ 0 1 0 1a1379b0fe18ff48067f00a6eb391851
++ entry .performanceTuning   ajustes de velocidad que no cambian ningún resumen, cada uno un given que se importa por nombre
+
+% 1 1 0 19201b4e83c226771ae98d3985506135
+
+@ 0 1 0 17f2c2ac696d0b760bf5489d61bf64b0
++       El mismo paquete, fusionado en el paraguas, contiene el `simdHexEncoding` de monotonous.
+
+% 2 1 0 1f88b9f2675c43bd0737703a1207996d
+
+% 3 1 0 015d4efb3883f50214206bfb81553669
+
+% 0 1 0 1f8f1a8aaac2f0500ff6949c29bb87c1
+
+% 1 1 0 1b37065c59bc85e70334f82a3ef5f552
+
+@ 0 2 0 19df2b0a5103baff12a3cac2b824c535
++   entry .simdBlake3Hashing   `Blake3.Tuning.Simd`: los fragmentos de una entrada larga, comprimidos en vectores
++   entry .scalarBlake3Hashing   `Blake3.Tuning.Scalar`, el valor por defecto: un fragmento tras otro
