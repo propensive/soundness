@@ -374,6 +374,15 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
               sh"$tool echo world".exec[Text]()
             . check(_ == t"world")
 
+            // The launcher's path as `dir/../dir/tool`, which the client passes on as written.
+            test(m"a launcher started through a path with `..` is served"):
+              val path: String = tool.encode.s
+              val name: Int = path.lastIndexOf('/')
+              val directory: Int = path.lastIndexOf('/', name - 1)
+              val dotted: Text = (path.substring(0, name).nn+"/.."+path.substring(directory).nn).tt
+              sh"$dotted echo dotted".exec[Text]()
+            . check(_ == t"dotted")
+
             test(m"exit code 0 is returned on success"):
               sh"$tool".exec[Exit]()
             . check(_ == Exit.Ok)
@@ -1409,6 +1418,27 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
 
       safely(sh"pkill $selfuName".exec[Exit]())
       sh"rm -rf $selfuStateDir $selfuDataDir $selfuWork".exec[Unit]()
+
+      suite(m"Launcher path"):
+        test(m"a launcher's path with `..` resolves to the directory it names"):
+          launcherPath(t"/usr/local/share/../bin/fuel").encode
+
+        . assert(_ == t"/usr/local/bin/fuel")
+
+        test(m"a launcher's path with `.` and repeated slashes resolves"):
+          launcherPath(t"/usr/./local//bin/./fuel").encode
+
+        . assert(_ == t"/usr/local/bin/fuel")
+
+        test(m"a `..` at the root stays at the root"):
+          launcherPath(t"/../usr/bin/fuel").encode
+
+        . assert(_ == t"/usr/bin/fuel")
+
+        test(m"a launcher's path without `.` or `..` is unchanged"):
+          launcherPath(t"/opt/tools/fuel").encode
+
+        . assert(_ == t"/opt/tools/fuel")
 
       suite(m"Launcher protocol"):
         // The wire contract shared with the Rust runner: `bintel.rs` pins the same
