@@ -300,7 +300,12 @@ object internal:
 
     // A window which was lent to be read. It is `Vectorizable` and not `Updatable`: there is
     // nothing to write through.
-    final class Reading(val region: Region[Data])(val range: Interval in region.type)
+    final class Reading(val region: Region[Data])(val range: Interval in region.type):
+      // What `lend` gives its lambda, each on its own, so that a loop over a window takes
+      // them directly, with no lambda to make.
+      def array: scala.Array[Byte] = region.borrow[scala.Array[Byte]](range)((array, _, _) => array)
+      def offset: Int = region.borrow[Int](range)((_, offset, _) => offset)
+      def length: Int = region.borrow[Int](range)((_, _, length) => length)
 
     object Writing:
       given vectorizable: Writing is Vectorizable.Contiguous:

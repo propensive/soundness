@@ -3405,8 +3405,30 @@ object protointernal:
                       ${within('lent.untyped, Unset, '{0}, '{lent.length})}
                     }
 
+          // A window of bytes, which `region.simd(range)` makes, gives its array, offset and
+          // length directly too.
+          def windowed: Boolean =
+            strip(binder.instance).symbol.lay(false): symbol =>
+              symbol.name.s == "vectorizable" &&
+                symbol.owner.lay(false): owner =>
+                  owner.fullName.s.replace("$", "").nn.startsWith("phalanx.internal.Window.Reading")
+
+          def window: Expr[result] =
+            val collection: Expr[phalanx.internal.Window.Reading] =
+              binder.collection.narrow[phalanx.internal.Window.Reading].expr
+
+            ' {
+                val window: phalanx.internal.Window.Reading = $collection
+                val lent: scala.Array[Byte] = window.array
+                val start: Int = window.offset
+                val size: Int = window.length
+                ${within('lent.untyped, Unset, 'start, 'size)}
+              }
+
           def reading: Expr[result] =
-            if primitive(binder.instance, "phalanx.Vectorizable".tt) then direct(false) else
+            if primitive(binder.instance, "phalanx.Vectorizable".tt) then direct(false)
+            else if windowed then window
+            else
               Term.Apply
                 ( binder.instance.call("lend".tt, Type[result])(binder.collection),
                   lending(false) )
