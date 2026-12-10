@@ -224,25 +224,27 @@ object internal:
 
     recur(0, 0L)
 
-  // The first sixteen entries of a table, in an array of sixty-four: long enough to be loaded
-  // as a vector of any width, and nought where the table has no entry.
-  def padded[element <: AnyVal](table: Array[element]^{}, tag: scala.reflect.ClassTag[element])
+  // The first `2^bits` entries of a table, nought where the table has no entry, in an array
+  // long enough to be loaded as a vector of any width, or for a table of more than sixteen
+  // entries, as four of them.
+  def padded[element <: AnyVal]
+    ( table: Array[element]^{}, tag: scala.reflect.ClassTag[element], bits: Int )
   :   Array[element]^{} =
 
-    val buffer: Array[element]^ = Array.allocate[element](64)(using tag)
+    val buffer: Array[element]^ = Array.allocate[element](if bits <= 4 then 64 else 256)(using tag)
 
     Vectorizable.primitives[element].lend[Unit](table): (source, offset, length) =>
-      java.lang.System.arraycopy(source, offset, buffer.raw, 0, Math.min(16, length))
+      java.lang.System.arraycopy(source, offset, buffer.raw, 0, Math.min(1 << bits, length))
 
     Array.freeze(buffer)
 
   // Lends a table to a loop, padded.
   def tabled[element <: AnyVal, result]
-    ( table: Array[element]^{}, tag: scala.reflect.ClassTag[element] )
+    ( table: Array[element]^{}, tag: scala.reflect.ClassTag[element], bits: Int )
     ( lambda: (scala.Array[element], Int, Int) => result )
   :   result =
 
-    Vectorizable.primitives[element].lend[result](padded[element](table, tag))(lambda)
+    Vectorizable.primitives[element].lend[result](padded[element](table, tag, bits))(lambda)
 
   // How the map of what a loop found leaves it, as a swept lane does.
   final class Charted(val array: Array[B64]^{})

@@ -128,9 +128,10 @@ object protointernal:
     // one the loop works in as an element of a collection of that kind would be.
     case Packed(lane: Int, kind: Kind, unsigned: Boolean, big: Boolean)
 
-    // What a table has for each element: the entry which the low four bits of a value number,
-    // of the table of that number. Unlike the two above, it is made from another value, so it
-    // is worked out once the lanes it is made from are there, and takes its place then.
+    // What a table has for each element: the entry which the low bits of a value number, as
+    // many as the table has, of the table of that number. Unlike the two above, it is made
+    // from another value, so it is worked out once the lanes it is made from are there, and
+    // takes its place then.
     case Lookup(table: Int, index: Value)
 
     // The total of a value so far: of its elements up to and including the one at the loop's
@@ -140,8 +141,12 @@ object protointernal:
 
   // A table which a loop looks elements up in: sixteen entries, lent to the loop as an array
   // which is long enough to be loaded as a vector of any width.
+  // A table of `2^bits` entries, numbered by the low `bits` bits of an element.
   case class Table
-    ( collection: Term, array: Optional[Term] = Unset, offset: Optional[Expr[Int]] = Unset )
+    ( collection: Term,
+      bits:       Int                 = 4,
+      array:      Optional[Term]      = Unset,
+      offset:     Optional[Expr[Int]] = Unset )
 
   // Which way an element's bits are moved: up; down, with the sign bit kept in the places
   // left empty; or down, with noughts there; or round, up or down, with the bits moved out of
@@ -630,6 +635,26 @@ object protointernal:
       case other =>
         other
 
+    // The entry of a table of `2^bits` entries for each element of a lane of bytes.
+    def lookup(receiver: Term, table: Term, bits: Int, term: Term): Value =
+      val operand: Value = whole(receiver)
+
+      if kind.lay(true)(_ != Kind.Bytes) then
+        val message = m"only lanes of bytes are looked up in a table"
+        halt(151, 4, message, term.position)
+
+      if duct then
+        val message = m"the lambda of a duct cannot look an element up in a table"
+        halt(151, 8, message, term.position)
+
+      if mentions(table) then
+        val message = m"a table is the same for every element of a loop"
+        halt(151, 3, message, table.position)
+
+      tables = List.append(tables, Table(table, bits))
+      extras = List.append(extras, Extra.Lookup(List.size(tables) - 1, operand))
+      Value.Extra(List.size(extras) - 1)
+
     // A value, which is of the type the loop works in; or a conversion to that type of
     // something a kernel loads, which is of its collection's.
     def value(term: Term): Value =
@@ -714,23 +739,24 @@ object protointernal:
 
         case Term.Apply(Term.Select(receiver, name), table)
         if laned(receiver) && name.s == "lookup" =>
-          val operand: Value = whole(receiver)
+          lookup(receiver, table, 4, stripped)
 
-          if kind.lay(true)(_ != Kind.Bytes) then
-            val message = m"only lanes of bytes are looked up in a table"
-            halt(151, 4, message, stripped.position)
+        case Term.Apply(Term.Select(receiver, name), table, bits)
+        if laned(receiver) && name.s == "lookup" =>
+          val size: Int = strip(bits) match
+            case Term.Literal(value: Int) if value >= 1 && value <= 6 =>
+              value
 
-          if duct then
-            val message = m"the lambda of a duct cannot look an element up in a table"
-            halt(151, 8, message, stripped.position)
+            case _ =>
+              val message =
+                m"""
+                  the bits which number an entry of a table are from one to six, written in the
+                  loop
+                """
 
-          if mentions(table) then
-            val message = m"a table is the same for every element of a loop"
-            halt(151, 3, message, table.position)
+              halt(151, 3, message, bits.position)
 
-          tables = List.append(tables, Table(table))
-          extras = List.append(extras, Extra.Lookup(List.size(tables) - 1, operand))
-          Value.Extra(List.size(extras) - 1)
+          lookup(receiver, table, size, stripped)
 
         case Term.Select(receiver, name) if laned(receiver) && name.s == "totals" =>
           numeric(stripped)
@@ -2586,7 +2612,8 @@ object protointernal:
         found.array.let: array =>
           found.offset.let: offset =>
             val entries: Expr[scala.Array[Byte]] = array.narrow[scala.Array[Byte]].expr
-            '{$entries($offset + ($operand & 15))}.untyped.narrow[element].expr
+            val mask: Expr[Int] = Expr((1 << found.bits) - 1)
+            '{$entries($offset + ($operand & $mask))}.untyped.narrow[element].expr
 
       case _ =>
         Unset
@@ -3342,8 +3369,9 @@ object protointernal:
             neighboring[element, result](plan, arrays, targets):
               leaf(length, targets, offsets, constants)
 
-    // The tables of a loop, each lent as its first sixteen entries in an array of sixty-four:
-    // the padding is nought, which is what a table has beyond its end.
+    // The tables of a loop, each lent as its first `2^bits` entries in an array long enough
+    // for every vector a lookup loads: the padding is nought, which is what a table has
+    // beyond its end.
     def tabled(tables: List[Table], done: List[Table])(body: List[Table] => Expr[result])
     :   Expr[result] =
 
@@ -3370,7 +3398,8 @@ object protointernal:
 
               val lender: Term =
                 '{phalanx.internal}.untyped
-                . call("tabled".tt, lane, Type[result])(table.collection, tag.untyped)
+                . call("tabled".tt, lane, Type[result])
+                  ( table.collection, tag.untyped, Expr(table.bits).untyped )
 
               Term.Apply(lender, lambda.untyped).narrow[result].expr
 

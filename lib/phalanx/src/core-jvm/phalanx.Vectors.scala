@@ -70,6 +70,17 @@ object Vectors:
     case Kind.Floats  => Type[java.lang.Float]
     case Kind.Doubles => Type[java.lang.Double]
 
+  // How many vectors a table is loaded as.
+  private def pieces(table: protointernal.Table): Int = if table.bits <= 4 then 1 else 4
+
+  // Where the vectors of a loop's table of that number start, among those of all its tables.
+  private def placed(plan: protointernal.Plan, table: Int): Int =
+    def recur(index: Int, total: Int): Int =
+      if index >= table then total
+      else recur(index + 1, total + pieces(List.at(plan.tables, index)))
+
+    recur(0, 0)
+
   private def preferred[boxed: Lucid](kind: Kind)(using Quotes): Expr[VectorSpecies[boxed]] =
     val species: Term = kind match
       case Kind.Bytes   => '{ByteVector.SPECIES_PREFERRED.nn}.untyped
@@ -925,11 +936,36 @@ object Vectors:
                 totals
               }
 
+          // A table of more than sixteen entries is chosen from two vectors at once, or, if a
+          // vector has fewer lanes than half the table's entries, from each half of it, and the
+          // halves blended by which half each element numbers.
           case protointernal.Extra.Lookup(table, index) =>
-            val entries: Expr[Vector[boxed]] = List.at(tables, table)
+            val found: protointernal.Table = List.at(plan.tables, table)
+            val start: Int = placed(plan, table)
             val operand: Expr[Vector[boxed]] = vector(index, lanes, constants)
-            val nibbles = '{$operand.lanewise(VectorOperators.AND.nn, 15L).nn}
-            '{$nibbles.selectFrom($entries).nn}
+            val size: Int = 1 << found.bits
+            val numbers = '{$operand.lanewise(VectorOperators.AND.nn, ${Expr(size - 1L)}).nn}
+            val first: Expr[Vector[boxed]] = List.at(tables, start)
+
+            if found.bits <= 4 then '{$numbers.selectFrom($first).nn} else
+              val second: Expr[Vector[boxed]] = List.at(tables, start + 1)
+              val third: Expr[Vector[boxed]] = List.at(tables, start + 2)
+              val fourth: Expr[Vector[boxed]] = List.at(tables, start + 3)
+
+              ' {
+                  val numbered: Vector[boxed] = $numbers
+                  val length: Int = $species.length()
+
+                  if ${Expr(size)} <= length then numbered.selectFrom($first).nn
+                  else if ${Expr(size)} <= 2*length then numbered.selectFrom($first, $second).nn
+                  else
+                    val upper: VectorMask[boxed] =
+                      numbered.compare(VectorOperators.GE.nn, 2L*length).nn
+
+                    numbered.selectFrom($first, $second).nn
+                    . blend(numbered.selectFrom($third, $fourth).nn, upper)
+                    . nn
+                }
 
           case _ =>
             Unset
@@ -1519,15 +1555,26 @@ object Vectors:
         List.map(constants, constant => broadcast(kind, species, constant.untyped))
 
       // Each table is a vector, loaded once: its array is long enough for one of any width.
-      def entries(table: protointernal.Table): Expr[Vector[boxed]] =
-        val loaded: Optional[Expr[Vector[boxed]]] = table.array.let: array =>
-          table.offset.let: offset =>
-            '{$species.fromArray(${array.narrow[AnyRef].expr}, $offset).nn}
+      // A table of more than sixteen entries is four, one after another, which is as many as
+      // a vector of sixteen lanes, the narrowest a lookup has, needs for sixty-four.
+      def entries(table: protointernal.Table): List[Expr[Vector[boxed]]] =
+        def recur(piece: Int): List[Expr[Vector[boxed]]] =
+          if piece >= pieces(table) then List() else
+            val loaded: Optional[Expr[Vector[boxed]]] = table.array.let: array =>
+              table.offset.let: offset =>
+                val start: Expr[Int] = '{$offset + $species.length()*${Expr(piece)}}
+                '{$species.fromArray(${array.narrow[AnyRef].expr}, $start).nn}
 
-        loaded.or(broadcast(kind, species, protointernal.integral(kind, 0)))
+            loaded.or(broadcast(kind, species, protointernal.integral(kind, 0))) :: recur(piece + 1)
+
+        recur(0)
+
+      def flat(tables: List[protointernal.Table]): List[Expr[Vector[boxed]]] = tables match
+        case table :: tail => List.concat(entries(table), flat(tail))
+        case _             => List()
 
       protointernal.lets[Vector[boxed], Unit](broadcasts): constants =>
-        protointernal.lets[Vector[boxed], Unit](List.map(plan.tables, entries)): tables =>
+        protointernal.lets[Vector[boxed], Unit](flat(plan.tables)): tables =>
           accumulate(plan.reductions, species): vectors =>
             ' {
                 while ${more(bound, step, mixing)} && $proceed do

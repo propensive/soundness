@@ -783,6 +783,51 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             tally(size)(index => (one(index) & 15) == 0)
       . assert(_ == List())
 
+      // The Base64 digit of a number from nought to sixty-three.
+      def letter(number: Int): Byte =
+        val sextet = number & 63
+
+        if sextet < 26 then ('A' + sextet).toByte
+        else if sextet < 52 then ('a' + sextet - 26).toByte
+        else if sextet < 62 then ('0' + sextet - 52).toByte
+        else if sextet == 62 then '+'.toByte
+        else '/'.toByte
+
+      val alphabet: Data = Array.tabulate(64)(letter(_))
+
+      test(m"Each element is looked up in a table of 64 by its low six bits"):
+        failures: size =>
+          data(1, size).simd(byte => byte.lookup(alphabet, 6).sweep).to[List] ==
+            expected(size)(index => letter(one(index)))
+      . assert(_ == List())
+
+      test(m"Tables of two, eight and thirty-two entries take as many bits"):
+        failures: size =>
+          val squares: Data = Array.tabulate(32)(index => (index*index + 1).toByte)
+
+          data(1, size).simd: byte =>
+            (byte.lookup(squares, 1) + byte.lookup(squares, 3) + byte.lookup(squares, 5)).sweep
+          . to[List] ==
+            expected(size): index =>
+              def square(bits: Int): Int = (one(index) & bits)*(one(index) & bits) + 1
+              square(1) + square(7) + square(31)
+      . assert(_ == List())
+
+      test(m"Tables of sixteen and sixty-four entries are looked up in one loop"):
+        failures: size =>
+          data(1, size).simd(byte => (byte.lookup(digits) ^ byte.lookup(alphabet, 6)).sweep)
+          . to[List] ==
+            expected(size)(index => digit(one(index)) ^ letter(one(index)))
+      . assert(_ == List())
+
+      test(m"A table of 64 with fewer entries is nought beyond its end"):
+        failures: size =>
+          val short: Data = Array.tabulate(40)(index => (index + 1).toByte)
+
+          data(1, size).simd(byte => (byte.lookup(short, 6) == 0).count) ==
+            tally(size)(index => (one(index) & 63) >= 40)
+      . assert(_ == List())
+
     suite(m"Running totals"):
       def int(index: Int): Int = (index*7919)%1000 - 300
       def ints(size: Int): Array[Int]^{} = Array.tabulate(size)(int(_))
@@ -2178,6 +2223,15 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           Array.tabulate(8)(index => index.toFloat).simd(_.disjunction)
         . map(_.message.contains("no bitwise operations"))
       . assert(_ == List(true))
+
+      test(m"A table is numbered by one to six bits, written in the loop"):
+        demilitarize:
+          val table: Data = Array.tabulate(64)(_.toByte)
+          val bits: Int = 6
+          Array.tabulate(8)(_.toByte).simd(x => x.lookup(table, 7).sweep)
+          Array.tabulate(8)(_.toByte).simd(x => x.lookup(table, bits).sweep)
+        . map(_.message.contains("from one to six"))
+      . assert(_ == List(true, true))
 
       test(m"Lanes of floats have no saturating additions"):
         demilitarize:
