@@ -128,18 +128,15 @@ private[stratiform] object RatelWriter:
     layout.indexes.each: index => entries.add(java.util.ArrayList())
 
     // The indexes at each site, by table and slot.
-    val sites: java.util.HashMap[Long, List[(RatelLayout.Index, Int)]] = java.util.HashMap()
-
-    layout.indexes.to[List].zip(List.range(0, layout.indexes.length)).each: (index, number) =>
-      val site = index.table.toLong << 32 | index.slot.number
-
-      val before: List[(RatelLayout.Index, Int)] =
-        if sites.containsKey(site) then sites.get(site) else Nil
-
-      sites.put(site, before + List((index, number)))
+    val sites: Map[Long, List[(RatelLayout.Index, Int)]] =
+      Map.build[Long, List[(RatelLayout.Index, Int)]]: sites =>
+        layout.indexes.to[List].zip(List.range(0, layout.indexes.length)).each: (index, number) =>
+          val site = index.table.toLong << 32 | index.slot.number
+          sites(site) = sites.fetch(site, Nil) + List((index, number))
 
     val strings: java.util.ArrayList[Data] = java.util.ArrayList()
-    val interned: java.util.HashMap[String, Long] = java.util.HashMap()
+    // In a cell, since the definitions which write it call one another.
+    val interned: Registry.Shared[String, Long] = Registry.Shared()
     val variable: java.util.ArrayList[Data] = java.util.ArrayList()
     var stringsSize: Long = 0L
     var variableSize: Long = 0L
@@ -183,13 +180,13 @@ private[stratiform] object RatelWriter:
       if !scalar.intern then vary(body) else
         val key = scalar.encoding.or(t"").s+"\u0000"+text.s
 
-        if interned.containsKey(key) then interned.get(key).toLong else
+        interned(_.at(key)).or:
           val ref = stringsSize
           val item = RatelBytes.item(body.length, body)
           strings.add(item)
           stringsSize += item.length
           if stringsSize > Int.MaxValue then fail(Reason.Oversized)
-          interned.put(key, ref)
+          interned(_(key) = ref)
           ref
 
     // Adds an entry to an index, to be sorted when every entry is known.
@@ -277,7 +274,7 @@ private[stratiform] object RatelWriter:
           val site = table.toLong << 32 | slot.number
 
           val indexes: List[(RatelLayout.Index, Int)] =
-            if sites.containsKey(site) then sites.get(site) else Nil
+            sites.at(site).or(Nil)
 
           // A required member which is not repeatable has a value in every valid document.
           val needed = slot.kind match

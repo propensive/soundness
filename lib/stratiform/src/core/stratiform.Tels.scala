@@ -468,22 +468,24 @@ object Tels extends Tels2:
       // their BASE-256 rendering, since `Data` has no structural
       // equality.
       class Memory() extends Store:
-        private val bySignature = scala.collection.concurrent.TrieMap.empty[Text, Data]
-        private val byReference = scala.collection.concurrent.TrieMap.empty[Text, Data]
+        private val bySignature: Registry.Shared[Text, Data] = Registry.Shared()
+        private val byReference: Registry.Shared[Text, Data] = Registry.Shared()
 
         def apply(signature: Data): Optional[Data] =
-          bySignature.get(Base256.encode(signature)).optional
+          val key = Base256.encode(signature)
+          bySignature(_.at(key))
 
         def reference(domain: Text, name: Text): Optional[Data] =
-          byReference.get(t"$domain/$name").optional
+          byReference(_.at(t"$domain/$name"))
 
         def cache(signature: Data, body: Data): Unit =
-          bySignature(Base256.encode(signature)) = body
+          val key = Base256.encode(signature)
+          bySignature(_(key) = body)
 
         // Seed a bare development reference with a local working copy,
         // as `tel schema add` does for the developer's cache.
         def install(domain: Text, name: Text, body: Data): Unit =
-          byReference(t"$domain/$name") = body
+          byReference(_(t"$domain/$name") = body)
 
     // Any content-addressed store may serve resolution steps 2–3: a
     // hash lookup is order-independent, because any store's answer for

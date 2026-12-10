@@ -34,7 +34,6 @@ package kaleidoscope
 
 import java.util.regex as jur
 
-import scala.collection.concurrent.TrieMap
 import scala.language.experimental.pureFunctions
 
 import anticipation.*
@@ -49,7 +48,16 @@ import vacuous.*
 import Regex.Error.Reason.*
 
 object Regex:
-  private[kaleidoscope] val cache: TrieMap[String, jur.Pattern] = TrieMap()
+  // Each cache is an immutable map in an atomic cell, so the read a match makes takes no lock.
+  private val cache: Atomic.Ref[Map[String, jur.Pattern]] = Atomic.Ref(Map())
+
+  // The compiled form of a pattern. Two threads may both compile one which is new, and
+  // either's is as good as the other's.
+  private[kaleidoscope] def compiled(pattern: String): jur.Pattern =
+    cache().at(pattern).or:
+      val made = jur.Pattern.compile(pattern).nn
+      cache.revise(_.define(pattern, made))
+      made
 
   // Compile-time backend selector for the `r""` and `g""` interpolators: the macro summons a
   // `Regex.Backend[Re2]` during expansion, so `import regexBackends.re2` switches a literal to the
@@ -58,7 +66,7 @@ object Regex:
   sealed trait Backend[form]
 
   object Engine:
-    private val motifs: TrieMap[String, Motif] = TrieMap()
+    private val motifs: Atomic.Ref[Map[String, Motif]] = Atomic.Ref(Map())
 
     // The praxinoscope form of `regex`, by its rendered pattern. Every `Regex in Re2` was
     // admitted to the cache when it was made: an `r"…"` literal compiled under
@@ -67,21 +75,23 @@ object Regex:
     private[kaleidoscope] def motif(regex: Regex): Motif =
       val pattern: Text = regex.plainPattern
 
-      motifs.get(pattern.s).getOrElse:
+      motifs().at(pattern.s).or:
         panic(m"the pattern $pattern was never admitted for the RE2 engine")
 
     // Pre-seeds the cache with a Motif staged at compile time, so an `r"…"` literal compiled
     // under `regexBackends.re2` never parses or compiles its pattern at runtime.
     private[kaleidoscope] def install(motif: Motif): Unit =
-      if !motifs.contains(motif.pattern.s) then motifs(motif.pattern.s) = motif
+      val key = motif.pattern.s
+      motifs.revise { map => if map.defines(key) then map else map.define(key, motif) }
 
     // The praxinoscope form of a group's body within an admitted pattern, cached like the
     // whole: a sub-expression of a pattern in the RE2 subset is in the subset too, so a body
     // which does not parse is a defect of the admission.
     private def compile(pattern: Text): Motif =
-      motifs.getOrElseUpdate
-        ( pattern.s,
-          safely(Motif.parse(pattern)).or(panic(m"the group body $pattern is not RE2")) )
+      motifs().at(pattern.s).or:
+        val made = safely(Motif.parse(pattern)).or(panic(m"the group body $pattern is not RE2"))
+        motifs.revise(_.define(pattern.s, made))
+        made
 
     // `Re2`'s companion sits below this library, so per issue #1632 the instance lives in the
     // typeclass companion. It bridges to praxinoscope: the pattern is re-rendered with a plain
@@ -606,7 +616,7 @@ case class Regex(pattern: Text, groups: List[Regex.Group]) extends Formal:
   def captureGroups: List[Regex.Group] = allGroups.filter(_.capture)
 
   private[kaleidoscope] lazy val javaPattern: jur.Pattern =
-    Regex.cache.getOrElseUpdate(capturePattern.s, jur.Pattern.compile(capturePattern.s).nn)
+    Regex.compiled(capturePattern.s)
 
 package regexBackends:
   given javaBaseRegex: Regex.Backend[JavaBaseRegex] = new Regex.Backend[JavaBaseRegex] {}

@@ -36,7 +36,6 @@ import java.net as jn
 import java.util.concurrent as juc
 
 import scala.caps
-import scala.collection.mutable as scm
 
 import anticipation.*, abstractables.millisecondsAbstractable
 import capricious.*
@@ -202,7 +201,8 @@ object Mdns:
     import Cache.*, Cache.Transition.*
 
     private val mutex: Mutex = Mutex()
-    private val entries: scm.HashMap[(Dns.Name, Dns.Type, Dns.Rdata), Entry] = scm.HashMap()
+    private val entries: Registry.Shared[(Dns.Name, Dns.Type, Dns.Rdata), Entry] =
+      Registry.Shared()
 
     def absorb(records: List[Dns.Record], now: Long): List[Transition] = mutex:
       var transitions: List[Transition] = Nil
@@ -211,52 +211,53 @@ object Mdns:
         val key = record.key
 
         if record.ttl == 0 then
-          entries.get(key).foreach: entry => entries(key) = entry.copy(expiry = now + second)
+          entries(_.at(key)).let: entry =>
+            entries(_(key) = entry.copy(expiry = now + second))
         else
           if record.flush then
-            entries.foreach: (key2, entry) =>
+            entries(_.snapshot()).each: (key2, entry) =>
               val sameSet = key2 != key && key2(0) == key(0) && key2(1) == key(1)
 
               if sameSet && entry.received < now - second
-              then entries(key2) = entry.copy(expiry = (now + second).min(entry.expiry))
+              then entries(_(key2) = entry.copy(expiry = (now + second).min(entry.expiry)))
 
-          val known = entries.contains(key)
-          entries(key) = Entry(record, now, now + record.ttl*second)
+          val known = entries(_.defines(key))
+          entries(_(key) = Entry(record, now, now + record.ttl*second))
           transitions = (if known then Refreshed(record) else Added(record)) :: transitions
 
       transitions.reverse
 
     // Drops every lapsed record, reporting each.
     def sweep(now: Long): List[Transition] = mutex:
-      val lapsed = List.from(entries.values.filter(_.expiry <= now).map(_.record))
-      lapsed.each: record => entries.remove(record.key)
+      val lapsed = entries(_.values).filter(_.expiry <= now).map(_.record)
+      lapsed.each: record => entries(_.remove(record.key))
       lapsed.map(Removed(_))
 
     // The unexpired records of a name and type.
     def lookup(name: Dns.Name, rtype: Dns.Type, now: Long): List[Dns.Record] = mutex:
-      List.from:
-        entries.values.filter: entry =>
-          entry.record.name == name && entry.record.rtype == rtype && entry.expiry > now
+      entries(_.values).filter: entry =>
+        entry.record.name == name && entry.record.rtype == rtype && entry.expiry > now
 
-        . map(_.record)
+      . map(_.record)
 
     // The records worth telling a responder we already know (RFC 6762 §7.1): those with more
     // than half their TTL remaining, with the TTL that remains.
     def knownAnswers(name: Dns.Name, rtype: Dns.Type, now: Long): List[Dns.Record] = mutex:
-      List.from:
-        entries.values.filter: entry =>
-          entry.record.name == name && entry.record.rtype == rtype &&
-            (entry.expiry - now)*2 > (entry.expiry - entry.received)
+      entries(_.values).filter: entry =>
+        entry.record.name == name && entry.record.rtype == rtype &&
+          (entry.expiry - now)*2 > (entry.expiry - entry.received)
 
-        . map: entry => entry.record.copy(ttl = ((entry.expiry - now)/second).toInt)
+      . map: entry => entry.record.copy(ttl = ((entry.expiry - now)/second).toInt)
 
     def earliestExpiry(name: Dns.Name, rtype: Dns.Type): Optional[Long] = mutex:
-      val expiries = entries.values.filter: entry =>
+      val expiries = entries(_.values).filter: entry =>
         entry.record.name == name && entry.record.rtype == rtype
 
-      if expiries.isEmpty then Unset else expiries.map(_.expiry).min
+      var earliest: Optional[Long] = Unset
+      expiries.each: entry => earliest = earliest.lay(entry.expiry)(_.min(entry.expiry))
+      earliest
 
-    def size: Int = mutex(entries.size)
+    def size: Int = entries(_.size)
 
   // ── Tiebreaking ─────────────────────────────────────────────────────────────────────────────
   // The order RFC 6762 §8.2.1 puts records in to break a tie between two hosts probing for one

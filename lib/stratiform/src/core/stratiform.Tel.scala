@@ -1253,7 +1253,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     private def keywordMap(parent: Tels.Struct, schema: Tels)
     :   Map[Text, KeywordEntry] raises Tel.Error =
 
-      val builder = scala.collection.mutable.LinkedHashMap.empty[Text, KeywordEntry]
+      val builder = Registry[Text, KeywordEntry]()
       var idx = 0
       var flatIdx = 0
 
@@ -1283,7 +1283,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
         idx += 1
 
-      builder.to(Map)
+      Map.freeze(builder)
 
     private def atomAssignable(member: Tels.Member, schema: Tels): Boolean raises Tel.Error =
       member match
@@ -1927,11 +1927,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // resolved at most once per run, a cached `Unset` recording a
     // definitive "unknown name" answer.
     final class Resolver(bindings: Bindings):
-      private val cache =
-        scala.collection.mutable.HashMap.empty[Text, Optional[Tel.Codec]]
+      private val cache: Registry.Shared[Text, Optional[Tel.Codec]] = Registry.Shared()
 
+      // The binding is looked up outside the cache's block, which it might otherwise enter.
       def apply(name: Text): Optional[Tel.Codec] =
-        cache.getOrElseUpdate(name, bindings(name))
+        if cache(_.defines(name)) then cache(_.fetch(name, Unset)) else
+          val resolved = bindings(name)
+          cache(_(name) = resolved)
+          resolved
 
     // BinTEL §8.4 `base-256`: the accepted texts are the BASE-256 strings
     // (including the empty string); `encode` is the BASE-256 decoder and

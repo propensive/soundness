@@ -113,8 +113,7 @@ object JavaBaseRegex:
                 else
                   val subpattern = regex.pattern.s.substring(group.start, group.end).nn
 
-                  val compiled =
-                    Regex.cache.getOrElseUpdate(subpattern, jur.Pattern.compile(subpattern).nn)
+                  val compiled = Regex.compiled(subpattern)
 
                   val submatcher = compiled.matcher(matchedText).nn
                   var submatches: List[Text] = Nil

@@ -1252,24 +1252,26 @@ object Ratel:
       // Whether a child is one of a host's: for an array, a position within it, and for a
       // collection of records, a row which its child list names. The rows of one host are
       // kept, since the entries of an index come a host at a time.
-      val listed: java.util.HashSet[Long] = java.util.HashSet()
+      // In a cell, since the definitions which write it call one another.
+      val listed: Pool.Shared[Long] = Pool.Shared()
       var listing: Long = -1L
 
       def among(host: Long, child: Long): Boolean = slot.kind match
         case Kind.Children(_, _) =>
           if listing != host then
-            listed.clear()
+            listed(_.clear())
             val rows = children(host)
 
             @scala.annotation.tailrec
             def recur(position: Long): Unit = if position < rows.length then
-              listed.add(word(rows.offset + 4*position))
+              val row = word(rows.offset + 4*position)
+              listed(_.add(row))
               recur(position + 1)
 
             recur(0L)
             listing = host
 
-          listed.contains(child)
+          listed(_.has(child))
 
         case _ =>
           child < children(host).length
@@ -1406,18 +1408,18 @@ object Ratel:
   // One walk over the rows of an image, which reaches each at most once (↯/t.5.16). A strict
   // walk is a verifying reader's, which also checks what a lazy reader takes on trust.
   private[stratiform] final class Walk(val strict: Boolean):
-    private val visited: java.util.HashMap[Int, java.util.BitSet] = java.util.HashMap()
+    private val visited: Registry.Shared[Int, java.util.BitSet] = Registry.Shared()
 
     // Whether a row had been reached before now, when it is.
     def seen(table: Int, row: Int): Boolean =
-      if !visited.containsKey(table) then visited.put(table, java.util.BitSet())
-      val rows = visited.get(table)
-      val before = rows.get(row)
-      rows.set(row)
-      before
+      visited: registry =>
+        val rows = registry.establish(table)(java.util.BitSet())
+        val before = rows.get(row)
+        rows.set(row)
+        before
 
     def reached(table: Int, row: Int): Boolean =
-      visited.containsKey(table) && visited.get(table).get(row)
+      visited(_.at(table)).lay(false)(_.get(row))
 
   // A reader for this module's own use, whose brand nothing outside can name.
   private final class Unbranded(offheap: Offheap^, opening: Opening) extends Reader(opening):

@@ -34,7 +34,6 @@ package exoskeleton
 
 import java.lang as jl
 
-import scala.collection.mutable as scm
 
 import ambience.*
 import anticipation.*
@@ -65,12 +64,12 @@ object Completions:
     def next: Tab = copy(count = count + 1)
     def zero: Tab = copy(count = 0)
 
-  private val cache: scm.HashMap[Text, Tab] = scm.HashMap()
+  private val cache: Registry.Shared[Text, Tab] = Registry.Shared()
 
   def tab(tty: Text, tab0: Tab): Ordinal =
-    cache.at(tty).let: tab => tab.next.unless(_ => tab.zero != tab0)
+    cache(_.at(tty)).let: tab => tab.next.unless(_ => tab.zero != tab0)
     . or(tab0)
-    . tap: value => cache(tty) = value
+    . tap: value => cache(_(tty) = value)
     . count
     . z
 

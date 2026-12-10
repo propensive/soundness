@@ -240,17 +240,17 @@ object Acme:
 
     // A store which lasts as long as it is referred to.
     def memory(): Store = new Store:
-      private val enrolments: juc.ConcurrentHashMap[Text, Enrolment] = juc.ConcurrentHashMap()
-      private val holdings: juc.ConcurrentHashMap[Text, Holding] = juc.ConcurrentHashMap()
+      private val enrolments: Registry.Shared[Text, Enrolment] = Registry.Shared()
+      private val holdings: Registry.Shared[Text, Holding] = Registry.Shared()
 
-      def enrolment(authority: Text): Optional[Enrolment] = Optional(enrolments.get(authority))
-      def holding(names: List[Text]): Optional[Holding] = Optional(holdings.get(names.join(t",")))
+      def enrolment(authority: Text): Optional[Enrolment] = enrolments(_.at(authority))
+      def holding(names: List[Text]): Optional[Holding] = holdings(_.at(names.join(t",")))
 
       def enrol(authority: Text, enrolment: Enrolment)(using Tactic[Acme.Error]): Unit =
-        enrolments.put(authority, enrolment)
+        enrolments(_(authority) = enrolment)
 
       def hold(names: List[Text], holding: Holding)(using Tactic[Acme.Error]): Unit =
-        holdings.put(names.join(t","), holding)
+        holdings(_(names.join(t",")) = holding)
 
   trait Store:
     // The account with the authority whose directory is at the given URL. Reading gives
@@ -284,13 +284,13 @@ object Acme:
   // the `supervise` it was started under, and is told to stop through a flag they share.
   final class Certified private[chaparral]
     ( val identities: Tls.Identities,
-      files:          juc.ConcurrentHashMap[Text, Text],
+      files:          Registry.Shared[Text, Text],
       stopped:        juca.AtomicBoolean ):
 
     val tls: Tls = Tls.keyed(identities)
 
     // What to answer a request for `path` with, if it is one of the authority's.
-    def response(path: Text): Optional[Text] = Optional(files.get(path))
+    def response(path: Text): Optional[Text] = files(_.at(path))
 
     // The renewals stop at their next look at the clock. An attempt which is under way is
     // finished, and what it obtains is published and stored.
@@ -327,7 +327,7 @@ object Acme:
 
     val names = hosts.map(_.show)
     val identities = Tls.Identities()
-    val files: juc.ConcurrentHashMap[Text, Text] = juc.ConcurrentHashMap()
+    val files: Registry.Shared[Text, Text] = Registry.Shared()
     val current: juca.AtomicReference[Store.Holding | Null] = juca.AtomicReference(null)
     val deadline: juca.AtomicLong = juca.AtomicLong(Long.MinValue)
     val failures: juca.AtomicInteger = juca.AtomicInteger(0)
@@ -376,12 +376,12 @@ object Acme:
       holder.authorizations(order).each: authorization =>
         if authorization.status != Status.Valid then
           val challenge = authorization.challenge[Http01]
-          files.put(challenge.path, challenge.response)
+          files(_(challenge.path) = challenge.response)
 
           try
             holder.accept(challenge)
             holder.await(authorization)
-          finally files.remove(challenge.path)
+          finally files(_.remove(challenge.path))
 
       val key = PrivateKey.generate[Ecdsa[256]]()
 

@@ -33,7 +33,6 @@
 package telekinesis
 
 import scala.caps
-import scala.collection.concurrent as scc
 
 import anticipation.{Data as Bytes}
 import coaxial.*
@@ -589,17 +588,17 @@ object Http2:
           false
 
         case Frame.Headers(id, block, endStream, _) =>
-          conn.streams.get(id).foreach: stream =>
+          conn.streams(_.at(id)).let: stream =>
             stream.acceptHeaders(decoder.decode(block))
 
             if endStream then
               stream.end()
-              conn.streams.remove(id)
+              conn.streams(_.remove(id))
 
           true
 
         case Frame.Data(id, payload, endStream) =>
-          conn.streams.get(id).foreach: stream =>
+          conn.streams(_.at(id)).let: stream =>
             // No replenishment here: the peer's window refills only as the
             // application drains the body (see `Stream.Body`), so an unread
             // body backpressures the peer at the advertised window.
@@ -607,16 +606,16 @@ object Http2:
 
             if endStream then
               stream.end()
-              conn.streams.remove(id)
+              conn.streams(_.remove(id))
 
           true
 
         case Frame.RstStream(id, _) =>
-          conn.streams.get(id).foreach: stream =>
+          conn.streams(_.at(id)).let: stream =>
             stream.end()
-            conn.streams.remove(id)
+            conn.streams(_.remove(id))
 
-          conn.streamWindows.remove(id)
+          conn.streamWindows(_.remove(id))
           true
 
         // An inbound WINDOW_UPDATE grants send credit: on stream 0 it tops up
@@ -624,7 +623,7 @@ object Http2:
         // §6.9) — releasing a request-body upload parked at exhaustion.
         case Frame.WindowUpdate(id, increment) =>
           if id == 0 then conn.connWindow.release(increment)
-          else conn.streamWindows.get(id).foreach(_.release(increment))
+          else conn.streamWindows(_.at(id)).let(_.release(increment))
 
           true
 
@@ -644,7 +643,7 @@ object Http2:
   class Connection(duplex: Duplex, window: Int = Connection.receiveWindow)(using Monitor, Probate):
     import Http2.Connection.*
 
-    private val streams: scc.TrieMap[Int, Http2.Stream] = scc.TrieMap()
+    private val streams: Registry.Shared[Int, Http2.Stream] = Registry.Shared()
     private val nextId: Atomic[Int] = Atomic(1)
     private val outbound: Relay[Frame] = Relay()
     private val started: Promise[Unit] = Promise()
@@ -659,7 +658,7 @@ object Http2:
     // connection window, per-stream windows created lazily at the peer's
     // advertised initial size, and the peer's advertised limits from SETTINGS.
     private[telekinesis] val connWindow: FlowWindow = FlowWindow(defaultWindow)
-    private[telekinesis] val streamWindows: scc.TrieMap[Int, FlowWindow] = scc.TrieMap()
+    private[telekinesis] val streamWindows: Registry.Shared[Int, FlowWindow] = Registry.Shared()
 
     private[telekinesis] val peerInitialWindow: Atomic[Int] =
       Atomic(defaultWindow)
@@ -694,7 +693,7 @@ object Http2:
     // spool so the writer exits.
     private def tearDown(): Unit =
       started.cancel()
-      streams.values.each(_.end())
+      streams(_.values).each(_.end())
       outbound.stop()
 
     // The writer drains the outbound spool to the socket, serialising all writes (so no
@@ -762,7 +761,7 @@ object Http2:
       // rim rather than tracked into the stream.
       // [field-purity] consumption callback stored into stream
       val stream = Http2.Stream(id, scala.caps.unsafe.unsafeAssumePure(consumed))
-      streams(id) = stream
+      streams(_(id) = stream)
       val noBody = body.absent
 
       send(Frame.Headers(id, Hpack.encode(headerBlock), endStream = noBody, endHeaders = true))
@@ -771,7 +770,7 @@ object Http2:
       // limit, so a large upload parks this (requesting) fiber at window
       // exhaustion until the peer's WINDOW_UPDATEs grant more.
       body.let: payload =>
-        val streamWindow = streamWindows.getOrElseUpdate(id, FlowWindow(peerInitialWindow()))
+        val streamWindow = streamWindows(_.establish(id)(FlowWindow(peerInitialWindow())))
 
         sendFlowControlled
           ( id, payload, endStream = true, connWindow, streamWindow, peerMaxFrame(), send )
@@ -942,13 +941,13 @@ object Http2:
     // than the connection, which a daemon's body may not capture.
     private def drop
       ( started:  Promise[Unit],
-        streams:  scc.TrieMap[Int, Http2.Stream],
+        streams:  Registry.Shared[Int, Http2.Stream],
         outbound: Relay[Frame],
         accepted: Relay[Http2.Stream] )
     :   Unit =
 
       started.cancel()
-      streams.values.foreach(_.end())
+      streams(_.values).each(_.end())
       outbound.stop()
       accepted.stop()
 
@@ -995,29 +994,29 @@ object Http2:
           false
 
         case Frame.Headers(id, block, endStream, _) =>
-          conn.streams.get(id) match
-            case Some(stream) =>
+          conn.streams(_.at(id)) match
+            case stream: Http2.Stream =>
               // A second HEADERS block on a live stream: request trailers.
               stream.acceptHeaders(decoder.decode(block))
 
               if endStream then
                 stream.end()
-                conn.streams.remove(id)
+                conn.streams(_.remove(id))
 
-            case None =>
+            case Unset =>
               val stream = Http2.Stream(id, conn.consumed)
               stream.acceptHeaders(decoder.decode(block))
 
               // A request which is complete already has nothing more to be given, so it is
               // not kept: most requests have no body, and would otherwise stay for as long as
               // the connection does.
-              if endStream then stream.end() else conn.streams(id) = stream
+              if endStream then stream.end() else conn.streams(_(id) = stream)
               conn.accepted.put(stream)
 
           true
 
         case Frame.Data(id, payload, endStream) =>
-          conn.streams.get(id).foreach: stream =>
+          conn.streams(_.at(id)).let: stream =>
             // No replenishment here: the peer's window refills only as the
             // handler drains the request body (see `Stream.Body`), so an
             // unread body backpressures the peer at the advertised window.
@@ -1025,23 +1024,23 @@ object Http2:
 
             if endStream then
               stream.end()
-              conn.streams.remove(id)
+              conn.streams(_.remove(id))
 
           true
 
         case Frame.RstStream(id, _) =>
-          conn.streams.get(id).foreach: stream =>
+          conn.streams(_.at(id)).let: stream =>
             stream.end()
-            conn.streams.remove(id)
+            conn.streams(_.remove(id))
 
-          conn.streamWindows.remove(id)
+          conn.streamWindows(_.remove(id))
           true
 
         // An inbound WINDOW_UPDATE grants send credit: on stream 0 it tops up the
         // connection window, otherwise the named stream's window (RFC 7540 §6.9).
         case Frame.WindowUpdate(id, increment) =>
           if id == 0 then conn.connWindow.release(increment)
-          else conn.streamWindows.get(id).foreach(_.release(increment))
+          else conn.streamWindows(_.at(id)).let(_.release(increment))
 
           true
 
@@ -1067,7 +1066,7 @@ object Http2:
     // the reader/writer daemons (and reaches `close`) as a neutral `AnyRef` rim.
     private val duplexRef: AnyRef = Universal.cast[AnyRef](duplex)
 
-    private[telekinesis] val streams: scc.TrieMap[Int, Http2.Stream] = scc.TrieMap()
+    private[telekinesis] val streams: Registry.Shared[Int, Http2.Stream] = Registry.Shared()
     private val outbound: Relay[Frame] = Relay()
     private[telekinesis] val started: Promise[Unit] = Promise()
 
@@ -1075,7 +1074,7 @@ object Http2:
     // window created lazily at the peer's advertised initial size, and that
     // advertised size (updated by the peer's SETTINGS).
     private[telekinesis] val connWindow: FlowWindow = FlowWindow(defaultWindow)
-    private[telekinesis] val streamWindows: scc.TrieMap[Int, FlowWindow] = scc.TrieMap()
+    private[telekinesis] val streamWindows: Registry.Shared[Int, FlowWindow] = Registry.Shared()
     private[telekinesis] val peerInitialWindow: Atomic[Int] = Atomic(defaultWindow)
 
     private[telekinesis] val peerMaxFrame: Atomic[Int] =
@@ -1111,7 +1110,7 @@ object Http2:
     // the spools so the writer and the serve loop exit.
     private def tearDown(): Unit =
       started.cancel()
-      streams.values.foreach(_.end())
+      streams(_.values).each(_.end())
       outbound.stop()
       accepted.stop()
 
@@ -1215,19 +1214,20 @@ object Http2:
     // windows and frame-size limit; see `sendFlowControlled`. Blocks the
     // calling (per-stream) fiber at window exhaustion.
     def sendData(streamId: Int, payload: Bytes, endStream: Boolean): Unit =
-      val streamWindow = streamWindows.getOrElseUpdate(streamId, FlowWindow(peerInitialWindow()))
+      val streamWindow = streamWindows(_.establish(streamId)(FlowWindow(peerInitialWindow())))
 
       sendFlowControlled
         ( streamId, payload, endStream, connWindow, streamWindow, peerMaxFrame(), send )
 
       // The response is complete: its window is of no more use.
-      if endStream then streamWindows.remove(streamId)
+      if endStream then streamWindows(_.remove(streamId))
 
     // Abandon the response to `streamId`, telling the peer why.
     def reset(streamId: Int, code: ErrorCode): Unit =
       send(Frame.RstStream(streamId, code.code))
-      streams.remove(streamId).foreach(_.end())
-      streamWindows.remove(streamId)
+      streams(_.at(streamId)).let(_.end())
+      streams(_.remove(streamId))
+      streamWindows(_.remove(streamId))
 
     // Send a trailing HEADERS block (always end-stream) on `streamId` — the
     // response trailers, e.g. gRPC's `grpc-status`. A response with trailers must
@@ -1235,7 +1235,7 @@ object Http2:
     // stream. Encoded with a fresh (always-literal) HPACK encoder.
     def sendTrailers(streamId: Int, entries: List[Hpack.Entry]): Unit =
       send(Frame.Headers(streamId, Hpack.encode(entries), endStream = true, endHeaders = true))
-      streamWindows.remove(streamId)
+      streamWindows(_.remove(streamId))
 
     def close(): Unit =
       send(Frame.GoAway(0, ErrorCode.NoError.code, Array.empty[Byte]))

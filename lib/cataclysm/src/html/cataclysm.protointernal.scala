@@ -49,8 +49,7 @@ import vacuous.*
 // resource is read and parsed during macro expansion (cached per path), and a
 // requested name is checked against the stylesheet's class and id names.
 private[cataclysm] object protointernal:
-  private val cache: scala.collection.mutable.HashMap[Text, (Set[Text], Set[Text])] =
-    scala.collection.mutable.HashMap()
+  private val cache: Registry.Shared[Text, (Set[Text], Set[Text])] = Registry.Shared()
 
   // Every `type X = …` member of a (possibly nested) refinement type, as a map.
   private def refinements(tpe: Type)(using Quotes): Map[Text, Type] = tpe.dealias match
@@ -71,7 +70,10 @@ private[cataclysm] object protointernal:
       case _                           => halt(m"the stylesheet path is not a string literal")
 
   private def references(path: Text)(using Quotes): (Set[Text], Set[Text]) =
-    cache.getOrElseUpdate(path, parseResource(path))
+    cache(_.at(path)).or:
+      val parsed = parseResource(path)
+      cache(_(path) = parsed)
+      parsed
 
   private def parseResource(path: Text)(using Quotes): (Set[Text], Set[Text]) =
     val stream = Optional(runtimeClass(this).getResourceAsStream(path.s)).or:

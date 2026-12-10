@@ -65,7 +65,7 @@ case class Completion
 extends Cli:
   private lazy val parameters: interpreter.Topic = interpreter.interpret(arguments)
 
-  val flags: Registry.Shared[Flag, Discoverable] = Registry.Shared()
+  val flags: Register.Shared[Flag, Discoverable] = Register.Shared()
   val operandNames: Registry.Shared[Flag, Text] = Registry.Shared()
   val globalFlags: Pool.Shared[Flag] = Pool.Shared()
   val seenFlags: Pool.Shared[Flag] = Pool.Shared()

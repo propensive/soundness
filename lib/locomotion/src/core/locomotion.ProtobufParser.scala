@@ -33,7 +33,6 @@
 package locomotion
 
 import scala.caps
-import scala.collection.mutable as scm
 import scala.language.experimental.pureFunctions
 
 import anticipation.*
@@ -213,13 +212,13 @@ object ProtobufParser:
 
     // The number-keyed form, for `fields(data)`'s callers; not on the decoding path.
     def map: Map[Int, List[Protobuf]] =
-      val accumulator = scm.LinkedHashMap.empty[Int, List[Protobuf]]
+      val accumulator = Registry[Int, List[Protobuf]]()
 
       List.range(0, count).each: index =>
         val number = numbers.readUnchecked(index)
-        if !accumulator.contains(number) then accumulator(number) = gather(number, count, Nil)
+        if !accumulator.defines(number) then accumulator(number) = gather(number, count, Nil)
 
-      accumulator.to(Map)
+      Map.freeze(accumulator)
 
   // Splits a packed `repeated` payload (a single length-delimited field holding
   // concatenated scalar values) into one wire value per element. `wireType` is the

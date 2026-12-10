@@ -134,7 +134,8 @@ object LaneDagDiagram extends LaneDagStyles:
 
         directOut(r) = directs.nonEmpty
 
-        val occupied = scm.HashSet.from(continuing.keys)
+        val occupied = Pool[Int]()
+        continuing.keys.foreach(occupied.add(_))
 
         val newLanes = indirects.map: target =>
           val col = nearestFree(chosenCol, occupied)
@@ -166,18 +167,18 @@ object LaneDagDiagram extends LaneDagStyles:
 
       LaneDagDiagram(rows.to(List))
 
-  private def nearestFree(center: Int, taken: scm.HashSet[Int]): Int =
-    if !taken(center) then center else
+  private def nearestFree(center: Int, taken: Pool[Int]^): Int =
+    if !taken.has(center) then center else
       var i = 1
       var found = -1
 
       while found < 0 do
         val low = center - i
 
-        if low >= 0 && !taken(low) then found = low
+        if low >= 0 && !taken.has(low) then found = low
         else
           val high = center + i
-          if !taken(high) then found = high
+          if !taken.has(high) then found = high
 
         i += 1
 

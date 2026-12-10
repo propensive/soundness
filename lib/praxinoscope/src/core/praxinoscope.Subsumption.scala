@@ -138,7 +138,8 @@ object Subsumption:
   // a class, every `Symbol` op either accepts all members or none, so exploring one
   // representative per class covers the whole alphabet.
   private def representatives(programs: scala.List[Program]): scala.Array[Int] =
-    val cuts = HashSet[Int](0)
+    val cuts = Pool[Int]()
+    cuts.add(0)
 
     def collect(program: Program): Unit =
       var index = 0
@@ -149,9 +150,9 @@ object Subsumption:
             var span = 0
 
             while span < bounds.length do
-              cuts += bounds.readUnchecked(span)
+              cuts.add(bounds.readUnchecked(span))
               val upper = bounds.readUnchecked(span + 1)
-              if upper < Ranges.maxSymbol then cuts += upper + 1
+              if upper < Ranges.maxSymbol then cuts.add(upper + 1)
               span += 2
 
           case _ =>
@@ -160,7 +161,13 @@ object Subsumption:
         index += 1
 
     programs.foreach(collect(_))
-    val result = cuts.toArray
+    val result = new scala.Array[Int](cuts.size)
+    var filled = 0
+
+    cuts.each: cut =>
+      result(filled) = cut
+      filled += 1
+
     java.util.Arrays.sort(result)
     result
 
@@ -291,7 +298,7 @@ object Subsumption:
     val reps = representatives(scala.List(first, second))
 
     if left.accepts(0 :: Nil, true) && right.accepts(0 :: Nil, true) then true else
-      val visited = HashSet[(Int, Int)]()
+      val visited = Pool[(Int, Int)]()
       val queue = ArrayBuffer[(Int, Int)]()
       var head = 0
       var result = false
@@ -301,7 +308,7 @@ object Subsumption:
 
       leftStart.each: pcLeft =>
         rightStart.each: pcRight =>
-          if visited.add((pcLeft, pcRight)) then queue += ((pcLeft, pcRight))
+          if visited.admit((pcLeft, pcRight)) then queue += ((pcLeft, pcRight))
 
       while !result && head < queue.size do
         if visited.size > maxStates then abort(Motif.Error(0, BudgetExceeded))
@@ -324,6 +331,6 @@ object Subsumption:
             else
               left.symbols(leftRaw, false).each: pcLeft2 =>
                 right.symbols(rightRaw, false).each: pcRight2 =>
-                  if visited.add((pcLeft2, pcRight2)) then queue += ((pcLeft2, pcRight2))
+                  if visited.admit((pcLeft2, pcRight2)) then queue += ((pcLeft2, pcRight2))
 
       result

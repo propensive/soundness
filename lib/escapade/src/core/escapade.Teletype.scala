@@ -230,7 +230,7 @@ object Teletype:
   class Builder(size: Optional[Int] = Unset) extends anticipation.Builder[Teletype]:
     private val builder: TextBuilder = TextBuilder()
     private val styles: Scroll[Long] = Scroll[Long]()
-    private val hyperlinks: scm.HashMap[Int, Text] = scm.HashMap()
+    private val hyperlinks: Registry.Shared[Int, Text] = Registry.Shared()
     private val insertions: scm.TreeMap[Int, Text] = scm.TreeMap()
 
     // [field-purity] plain offset var in non-Stateful Builder
@@ -243,7 +243,7 @@ object Teletype:
       offset = 0
       builder.clear()
       styles.clear()
-      hyperlinks.clear()
+      hyperlinks(_.clear())
       insertions.clear()
 
     protected def put(text: Teletype): Unit =
@@ -254,7 +254,8 @@ object Teletype:
         styles.append(text.styleAt(i))
         i += 1
 
-      text.hyperlinks.each: (k, v) => hyperlinks(k + offset) = v
+      val shift = offset
+      text.hyperlinks.each: (k, v) => hyperlinks(_(k + shift) = v)
       text.insertions.each: (k, v) => insertions(k + offset) = v
 
       offset += text.plain.length
@@ -274,7 +275,7 @@ object Teletype:
       Teletype
         ( plainText,
           newStyles,
-          hyperlinks.to(Map),
+          hyperlinks(_.snapshot()),
           insertions.to(TreeMap),
           newBoundaries )
 

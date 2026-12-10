@@ -33,7 +33,6 @@
 package prophesy
 
 import scala.collection.immutable as sci
-import scala.collection.mutable as scm
 import scala.quoted.*
 import scala.util.control.NonFatal
 
@@ -66,8 +65,8 @@ object Elaboration:
   def scan(using quotes: Quotes)(root: quotes.reflect.Tree): List[Elaboration] =
     import quotes.reflect.*
 
-    val calls: scm.LinkedHashMap[(Text, Int, Int), (sci.List[Syntax], sci.List[Instance])] =
-      scm.LinkedHashMap()
+    val calls: Register.Shared[(Text, Int, Int), (sci.List[Syntax], sci.List[Instance])] =
+      Register.Shared()
 
     def peel(term: Term): Term = term match
       case Apply(fun, _)     => peel(fun)
@@ -91,8 +90,8 @@ object Elaboration:
         Unset
 
     def merge(key: (Text, Int, Int), types: sci.List[Syntax], givens: sci.List[Instance]): Unit =
-      val (types0, givens0) = calls.getOrElse(key, (sci.List(), sci.List()))
-      calls(key) = (types0 ++ types, givens0 ++ givens)
+      val (types0, givens0) = calls(_.fetch(key, (sci.List(), sci.List())))
+      calls(_(key) = (types0 ++ types, givens0 ++ givens))
 
     def record(term: Term): Unit = term match
       case TypeApply(fun, targs) =>
@@ -133,10 +132,13 @@ object Elaboration:
 
     try walker.foldTree((), root)(root.symbol) catch case NonFatal(_) => ()
 
-    val results = calls.toSeq.map: (key, entry) =>
-      Elaboration(key(0), key(1), key(2), List(entry(0)*), List(entry(1)*))
+    var results: sci.List[Elaboration] = sci.Nil
 
-    List(results.sortBy(_.start)*)
+    calls: calls =>
+      calls.each: (key, entry) =>
+        results = Elaboration(key(0), key(1), key(2), List(entry(0)*), List(entry(1)*)) :: results
+
+    List(results.reverse.sortBy(_.start)*)
 
 // One call site the typer elaborated beyond its source text: `method` is the callee's simple
 // name and `start`/`end` its source offsets (the hoverable token), `typeArguments` the

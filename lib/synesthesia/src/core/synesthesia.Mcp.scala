@@ -33,7 +33,6 @@
 package synesthesia
 
 import scala.annotation.*
-import scala.collection.mutable as scm
 
 import anticipation.*
 import beneficence.*
@@ -697,8 +696,7 @@ object Mcp:
     :   Unit
 
   object Interface:
-    private val cache: scm.HashMap[Text, Interface] = scm.HashMap()
-    private val cacheMutex: Mutex = Mutex()
+    private val cache: Registry.Shared[Text, Interface] = Registry.Shared()
 
     // Sse values are records, so the interface streams on the boxed medium.
     given streamable: Interface is Streamable by Array[Sse] over zephyrine.Credit =
@@ -709,20 +707,19 @@ object Mcp:
       ( using spec: server.type is Mcp.Specification )
     :   Interface =
 
-      cacheMutex:
-        cache.establish(sessionId):
-          new Interface(sessionId, server, spec)
+      cache(_.establish(sessionId)(new Interface(sessionId, server, spec)))
 
     // Forgets the interface of a terminated session, ending its event stream so that an open
     // `GET` finishes. Answers whether there was one.
     private[synesthesia] def evict(sessionId: Text): Boolean =
-      cacheMutex(cache.remove(sessionId)) match
-        case Some(interface) =>
-          interface.stop()
-          true
+      val evicted = cache: cache =>
+        val interface = cache.at(sessionId)
+        cache.remove(sessionId)
+        interface
 
-        case None =>
-          false
+      evicted.lay(false): interface =>
+        interface.stop()
+        true
 
   class Interface
     (     sessionId: Text,
@@ -938,19 +935,23 @@ object Mcp:
   trait Server():
     import Mcp.*
 
-    private val sessions: scm.HashMap[Text, Session] = scm.HashMap()
+    private val sessions: Registry.Shared[Text, Session] = Registry.Shared()
     private val sessionsMutex: Mutex = Mutex()
 
     type Session <: Mcp.Session
     type Origin = Mcp.Client
 
-    def session(id: Text): Session = sessionsMutex(sessions.establish(id)(initialize()))
+    def session(id: Text): Session = sessionsMutex:
+      sessions(_.at(id)).or:
+        val session = initialize()
+        sessions(_(id) = session)
+        session
 
     // Ends a session, forgetting its state and its interface together, since an interface is only
     // meaningful while its session exists. Answers whether the session was known.
     def terminate(id: Text): Boolean =
       val interface = Mcp.Interface.evict(id)
-      sessionsMutex(sessions.remove(id)).isDefined || interface
+      sessions(_.remove(id)) || interface
 
     def initialize(): Session
 

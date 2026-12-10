@@ -32,8 +32,6 @@
                                                                                                   */
 package digression
 
-import java.util.concurrent as juc
-
 import scala.language.experimental.pureFunctions
 
 import anticipation.*
@@ -42,8 +40,7 @@ import beneficence.*
 object Codepoint:
   inline given default: Codepoint = ${digression.internal.location}
 
-  private[digression] val idempotentActions: juc.ConcurrentHashMap[Codepoint, Unit] =
-    juc.ConcurrentHashMap()
+  private[digression] val idempotentActions: Pool.Shared[Codepoint] = Pool.Shared()
 
 case class Codepoint(source: Text, line: Int) extends Findable:
   def text: Text = Text(s"${source.s.split("/").nn.last}:$line")

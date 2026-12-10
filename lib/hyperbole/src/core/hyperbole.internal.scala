@@ -32,7 +32,6 @@
                                                                                                   */
 package hyperbole
 
-import scala.collection.mutable as scm
 import scala.quoted.{Type, *}
 
 import dotty.tools.*, dotc.util as dtdu
@@ -84,15 +83,19 @@ object internal:
     import quotes.reflect.*
 
     val inlining = inlining0.valueOrAbort
-    val sources: scm.HashMap[Text, SourceCode] = scm.HashMap()
+    val sources: Registry.Shared[Text, SourceCode] = Registry.Shared()
 
     def source(tree: Tree): Text = tree.pos match
       case position: dtdu.SourcePosition =>
         val init: Ordinal = position.lineContent.tt.where(_ != ' ').or(Prim)
 
         val content: Text =
-          val sourceCode = sources.establish(position.source.path.tt):
-            Scala.highlight(position.source.textContent.tt)
+          val path = position.source.path.tt
+
+          val sourceCode = sources(_.at(path)).or:
+            val highlighted = Scala.highlight(position.source.textContent.tt)
+            sources(_(path) = highlighted)
+            highlighted
 
           // An inlined tree may be positioned in a source whose content is unavailable, so the
           // line may not exist at all: the read is inside the `try` as well as the segment.

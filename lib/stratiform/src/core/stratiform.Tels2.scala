@@ -303,11 +303,11 @@ object TelSchematic:
   // Layers of the same name, contributed by several fields or nested records, merged into one,
   // in order of first appearance.
   def merge(layers: List[Tels.Layer]): List[Tels.Layer] =
-    val buffer = scala.collection.mutable.LinkedHashMap.empty[Text, Tels.Layer]
+    val buffer = Register[Text, Tels.Layer]()
 
     layers.each: layer =>
-      buffer.get(layer.name) match
-        case scala.Some(existing) =>
+      buffer.at(layer.name) match
+        case existing: Tels.Layer =>
           val members =
             existing.overlay.members + layer.overlay.members
 
@@ -320,10 +320,10 @@ object TelSchematic:
           val overlay = Tels.Struct(members, validators)
           buffer(layer.name) = Tels.Layer(layer.name, overlay, records, scalars, selects)
 
-        case scala.None =>
+        case Unset =>
           buffer(layer.name) = layer
 
-    proscenium.List.from(buffer.values)
+    buffer.values
 
   // A layer's `select` definitions with those of the same name combined: a sum reached through
   // several members contributes its layer's excludes once each, since the second `exclude` of a

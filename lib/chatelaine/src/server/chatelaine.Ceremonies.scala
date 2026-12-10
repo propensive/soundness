@@ -32,7 +32,7 @@
                                                                                                   */
 package chatelaine
 
-import java.util.concurrent as juc
+import rudiments.at
 
 import beneficence.*
 import enigmatic.*
@@ -43,16 +43,18 @@ import vacuous.*
 // sent, kept between making a ceremony's options and checking its answer. A challenge is
 // handed back once and then forgotten, so that an answer cannot be offered twice.
 class Ceremonies() extends Findable:
-  private val pending: juc.ConcurrentHashMap[Session, WebAuthn.Challenge] =
-    juc.ConcurrentHashMap()
+  private val pending: Registry.Shared[Session, WebAuthn.Challenge] = Registry.Shared()
 
   // Begins a ceremony for the session: a fresh challenge, which replaces any the session
   // had not answered.
   def begin(session: Session)(using Crypto): WebAuthn.Challenge =
     val challenge = WebAuthn.Challenge()
-    pending.put(session, challenge)
+    pending(_(session) = challenge)
     challenge
 
   // Ends the session's ceremony, giving the challenge its answer must echo — or `Unset` if
   // the session has none pending, which is the case for an answer offered a second time.
-  def conclude(session: Session): Optional[WebAuthn.Challenge] = Optional(pending.remove(session))
+  def conclude(session: Session): Optional[WebAuthn.Challenge] = pending: pending =>
+    val challenge = pending.at(session)
+    pending.remove(session)
+    challenge

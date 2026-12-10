@@ -32,7 +32,6 @@
                                                                                                   */
 package embarcadero
 
-import scala.collection.mutable as scm
 
 import anticipation.*
 import contingency.*
@@ -41,6 +40,7 @@ import fulminate.*
 import gesticulate.*
 import gossamer.*
 import prepositional.*
+import rudiments.at
 import spectacular.*
 import vacuous.*
 
@@ -298,11 +298,11 @@ object Oci:
       // Each file entry's body by name, indexed once: the entries are held for the handle's
       // lifetime anyway, so a lookup need not walk them. Where a name recurs, the first entry wins,
       // as a search of the list would find it.
-      private val bodies: scm.HashMap[Text, Archive.Body] = scm.HashMap()
+      private val bodies: Registry.Shared[Text, Archive.Body] = Registry.Shared()
 
       entries.each:
         case file: Tar.Entry.File =>
-          if !bodies.contains(file.entryName) then bodies(file.entryName) = file.data
+          bodies(_.establish(file.entryName)(file.data))
 
         case _ =>
           ()
@@ -315,8 +315,7 @@ object Oci:
 
         val name = t"blobs/sha256/${digest.encoded}"
 
-        if bodies.contains(name) then bodies(name)
-        else abort(Oci.Error(Oci.Error.Reason.MissingBlob(digest)))
+        bodies(_.at(name)).or(abort(Oci.Error(Oci.Error.Reason.MissingBlob(digest))))
 
       // The blob addressed by a canonical `sha256:<hex>` digest, as a stream of its stored
       // (for layers: compressed) chunks — undecoded and unverified. (An explicit `Tactic`
@@ -426,7 +425,7 @@ object Oci:
 
       // The gathered bytes of a named top-level document (`oci-layout` or `index.json`).
       private def document(name: Text, reason: Oci.Error.Reason)(using Tactic[Oci.Error]): Data =
-        val body = if bodies.contains(name) then bodies(name) else abort(Oci.Error(reason))
+        val body = bodies(_.at(name)).or(abort(Oci.Error(reason)))
         body.memoize
 
       // Runs a JSON decode, translating any failure — parse, JSON or media-type errors,

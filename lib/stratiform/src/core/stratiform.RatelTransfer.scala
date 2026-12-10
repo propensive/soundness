@@ -158,21 +158,19 @@ private[stratiform] object RatelTransfer:
       if found == 0L then fail(Reason.BadRecordIndex) else found - 1
 
     // The indexes at each site, by table and slot.
-    val sites: java.util.HashMap[Long, List[(RatelLayout.Index, Int)]] = java.util.HashMap()
-
-    indexes.zip(List.range(0, indexCount)).each: (index, number) =>
-      val site = index.table.toLong << 32 | index.slot.number
-
-      val before: List[(RatelLayout.Index, Int)] =
-        if sites.containsKey(site) then sites.get(site) else Nil
-
-      sites.put(site, before + List((index, number)))
+    val sites: Map[Long, List[(RatelLayout.Index, Int)]] =
+      Map.build[Long, List[(RatelLayout.Index, Int)]]: sites =>
+        indexes.zip(List.range(0, indexCount)).each: (index, number) =>
+          val site = index.table.toLong << 32 | index.slot.number
+          sites(site) = sites.fetch(site, Nil) + List((index, number))
 
     // What the two walks keep count of: the rows each table has been given, and how much of
     // each region is taken. The second walk also writes, at the places the first one found.
     val cursors: java.util.ArrayList[Long] = java.util.ArrayList()
     val rowsAt: java.util.ArrayList[Long] = java.util.ArrayList()
-    val interned: java.util.HashMap[String, Long] = java.util.HashMap()
+    // In a cell, since the definitions which write it call one another, and a registry which
+    // such definitions capture cannot be shown to have one writer.
+    val interned: Registry.Shared[String, Long] = Registry.Shared()
     var writing: Boolean = false
     var stringsSize: Long = 0L
     var variableSize: Long = 0L
@@ -220,13 +218,13 @@ private[stratiform] object RatelTransfer:
       if !intern then append(RatelBytes.item(body.length, body)) else
         val known = name(scalar, body)
 
-        if interned.containsKey(known) then interned.get(known).toLong else
+        interned(_.at(known)).or:
           val ref = stringsSize
           val item = RatelBytes.item(body.length, body)
           if writing then target.write(stringsAt + ref, item)
           stringsSize += item.length
           if stringsSize > limit then fail(Reason.Oversized)
-          interned.put(known, ref)
+          interned(_(known) = ref)
           ref
 
     // The room which a value's item takes in the variable region.
@@ -322,7 +320,7 @@ private[stratiform] object RatelTransfer:
           val site = table.toLong << 32 | slot.number
 
           val indexed: List[(RatelLayout.Index, Int)] =
-            if writing || !sites.containsKey(site) then Nil else sites.get(site)
+            if writing then Nil else sites.at(site).or(Nil)
 
           slot.kind match
             case Kind.Always    => ()
@@ -449,7 +447,7 @@ private[stratiform] object RatelTransfer:
     def walk(): Unit =
       cursors.clear()
       List.range(0, tableCount).each: table => cursors.add(0L)
-      interned.clear()
+      interned(_.clear())
       stringsSize = 0L
       variableSize = 0L
       emit(0, 0L, allocate(0, 0L), 0, none, RatelBytes.unlinked)

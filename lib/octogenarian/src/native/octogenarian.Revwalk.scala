@@ -60,21 +60,21 @@ private[octogenarian] object Revwalk:
       case (Git.Object.Kind.Commit, data) =>
         val parsed = Objects.parseCommit(hash, data)
         // A shallow clone's boundary commits have parents the repository does not hold.
-        if parsed.parents != Nil && shallow(objects).contains(hash) then parsed.copy(parents = Nil)
+        if parsed.parents != Nil && shallow(objects)(_.has(hash)) then parsed.copy(parents = Nil)
         else parsed
 
       case _ => abort(Git.Error(Reason.NoSuchObject(hash.text)))
 
   // The commits listed in the repository's `shallow` file, whose parents are absent by design.
   private def shallow(objects: Path on Local)(using Tactic[Io.Error], Tactic[Git.Error])
-  :   java.util.HashSet[Git.Hash] =
+  :   Pool.Shared[Git.Hash] =
 
-    val set = java.util.HashSet[Git.Hash]()
+    val set = Pool.Shared[Git.Hash]()
     val file: Optional[Path on Local] = objects.parent.let(Refstore.descend(_, List(t"shallow")))
 
     def load(file: Path on Local): Unit = if file.existent() then
       Objects.text(file.read[Data]).cut(t"\n").filter(_.length == 40).each: line =>
-        set.add(Git.Hash.unsafe(line))
+        set(_.add(Git.Hash.unsafe(line)))
 
     file.let(load(_))
 
@@ -184,18 +184,17 @@ private[octogenarian] object Revwalk:
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   List[Git.Hash] =
 
-    val excluded = until.lay(java.util.HashSet[Git.Hash]())(ancestors(objects, _))
+    val excluded = until.lay(Pool.Shared[Git.Hash]())(ancestors(objects, _))
 
     // Newest committer date first.
     val comparator: java.util.Comparator[(Long, Git.Hash)] =
       (left, right) => java.lang.Long.compare(right.nn(0), left.nn(0))
 
     val queue = java.util.PriorityQueue[(Long, Git.Hash)](comparator)
-    val seen = java.util.HashSet[Git.Hash]()
+    val seen = Pool.Shared[Git.Hash]()
 
     def enqueue(hash: Git.Hash): Unit =
-      if !seen.contains(hash) && !excluded.contains(hash) then
-        seen.add(hash)
+      if !excluded(_.has(hash)) && seen(_.admit(hash)) then
         queue.add((commit(objects, hash).committer.timestamp.seconds, hash))
 
     enqueue(peel(objects, from))
@@ -219,16 +218,14 @@ private[octogenarian] object Revwalk:
 
   // Every commit reachable from `from`, itself included, as a set to test membership of.
   def ancestors(objects: Path on Local, from: Git.Hash)(using Tactic[Git.Error], Tactic[Io.Error])
-  :   java.util.HashSet[Git.Hash] =
+  :   Pool.Shared[Git.Hash] =
 
-    val seen = java.util.HashSet[Git.Hash]()
+    val seen = Pool.Shared[Git.Hash]()
 
     def recur(pending: List[Git.Hash]): Unit = pending match
       case hash :: rest =>
-        if seen.contains(hash) then recur(rest)
-        else
-          seen.add(hash)
-          recur(commit(objects, hash).parents + rest)
+        if seen(_.admit(hash)) then recur(commit(objects, hash).parents + rest)
+        else recur(rest)
 
       case _ => ()
 
@@ -249,9 +246,9 @@ private[octogenarian] object Revwalk:
     val fromLeft = 1
     val fromRight = 2
     val stale = 4
-    val commits = java.util.HashMap[Git.Hash, Commit]()
-    val marks = java.util.HashMap[Git.Hash, Int]()
-    val queued = java.util.HashSet[Git.Hash]()
+    val commits = Registry.Shared[Git.Hash, Commit]()
+    val marks = Registry.Shared[Git.Hash, Int]()
+    val queued = Pool.Shared[Git.Hash]()
 
     // Newest committer date first.
     val comparator: java.util.Comparator[(Long, Git.Hash)] =
@@ -263,12 +260,12 @@ private[octogenarian] object Revwalk:
     var fresh = 0
 
     def read(hash: Git.Hash): Commit =
-      Optional(commits.get(hash)).or:
+      commits(_.at(hash)).or:
         val found = commit(objects, hash)
-        commits.put(hash, found)
+        commits(_(hash) = found)
         found
 
-    def marked(hash: Git.Hash): Int = Optional(marks.get(hash)).or(0)
+    def marked(hash: Git.Hash): Int = marks(_.fetch(hash, 0))
 
     // A commit whose marks change is taken again, so that its parents have them too.
     def mark(hash: Git.Hash, bits: Int): Unit =
@@ -276,12 +273,12 @@ private[octogenarian] object Revwalk:
       val next = former | bits
 
       if next != former then
-        marks.put(hash, next)
+        marks(_(hash) = next)
 
-        if queued.contains(hash) then
+        if queued(_.has(hash)) then
           if (former & stale) == 0 && (next & stale) != 0 then fresh -= 1
         else
-          queued.add(hash)
+          queued(_.add(hash))
           queue.add((read(hash).committer.timestamp.seconds, hash))
           if (next & stale) == 0 then fresh += 1
 
@@ -295,7 +292,7 @@ private[octogenarian] object Revwalk:
     def recur(found: List[Git.Hash]): List[Git.Hash] =
       if settled.present || fresh == 0 then found else
         val (_, hash) = queue.poll().nn
-        queued.remove(hash)
+        queued(_.remove(hash))
         val own = marked(hash)
         if (own & stale) == 0 then fresh -= 1
         val both = (own & (fromLeft | fromRight | stale)) == (fromLeft | fromRight)

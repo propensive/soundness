@@ -33,7 +33,6 @@
 package vivisection
 
 import scala.caps
-import scala.collection.concurrent as scc
 
 import anticipation.*
 import contingency.*
@@ -89,7 +88,7 @@ extends caps.ExclusiveCapability:
   @scala.caps.unsafe.untrackedCaptures
   private var capabilities0: Optional[Jdwp.Capabilities] = Unset
 
-  private val plumbing0: scc.TrieMap[(Long, Long), Boolean] = scc.TrieMap()
+  private val plumbing0: Registry.Shared[(Long, Long), Boolean] = Registry.Shared()
 
   // The VM's advertised capabilities, fetched once and memoized; a frontend forwards several of
   // these flags when it announces what it supports.
@@ -186,7 +185,12 @@ extends caps.ExclusiveCapability:
           Plumbing.flagged(info) || Plumbing.lazyAccessor(info.name, methods) || trivial(info)
       }
 
-    plumbing0.getOrElseUpdate((location.cls.long, location.method.long), classify())
+    val key = (location.cls.long, location.method.long)
+
+    plumbing0(_.at(key)).or:
+      val plumbing = classify()
+      plumbing0(_(key) = plumbing)
+      plumbing
 
   // The logical reading of a location: the source position it stands for — the innermost
   // inline origin for a synthetic line, or the raw position for a real one — and, for

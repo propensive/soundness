@@ -723,21 +723,21 @@ object Typescript:
         // Overload groups are folded here rather than in the grammar: consecutive signatures under
         // one name and kind are one member with several signatures, in declaration order, because
         // that order is what TypeScript's overload resolution reads.
-        val merged = scala.collection.mutable.LinkedHashMap[Text, Typescript.Member]()
+        val merged = Register[Text, Typescript.Member]()
 
         members.toList.foreach: member =>
           val selector = member.selector
 
-          merged.get(selector) match
-            case scala.Some(existing) =>
+          merged.at(selector) match
+            case existing: Typescript.Member =>
               val signatures: List[Typescript.Type] =
                 existing.signatures + member.signatures
 
-              merged.put(selector, existing.copy(signatures = signatures))
+              merged(selector) = existing.copy(signatures = signatures)
 
-            case scala.None => merged.put(selector, member)
+            case Unset => merged(selector) = member
 
-        merged.values.toList.to(List)
+        merged.values
 
       private update def member()(using Tactic[Typescript.Error]): Optional[Typescript.Member] =
         if skip(t";") then Unset

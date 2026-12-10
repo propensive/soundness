@@ -82,10 +82,22 @@ object Axml:
   // resource-map order: Android pairs the i-th pool string with the i-th resource-map ID, so an
   // `android:` attribute is recognized only when its name string and its ID share an index.
   private class Strings:
-    private val indices: scm.LinkedHashMap[Text, Int] = scm.LinkedHashMap()
-    def intern(string: Text): Int = indices.getOrElseUpdate(string, indices.size)
-    def count: Int = indices.size
-    def ordered: List[Text] = (indices.toList.sortBy(_(1)).map(_(0))).to(List)
+    private val indices: Register.Shared[Text, Int] = Register.Shared()
+
+    // An index is never negative, so a negative one stands for a string which is not there.
+    def intern(string: Text): Int = indices: register =>
+      val known = register.fetch(string, -1)
+
+      if known >= 0 then known else
+        val index = register.size
+        register(string) = index
+        index
+
+    def count: Int = indices(_.size)
+
+    // Each string was given the next index when it was first interned, so the order in which
+    // they were written is the order of their indices.
+    def ordered: List[Text] = indices(_.keys)
 
   // A growable little-endian byte buffer with the back-patching the chunked format needs: chunk
   // sizes and the total file size are only known after their contents are written.
@@ -115,7 +127,8 @@ object Axml:
 
     // Pass 1: the resource-mapped names first (in first-seen order), so they take the low pool
     // indices the resource map addresses.
-    val resourceMap: scm.LinkedHashMap[Text, Int] = scm.LinkedHashMap()
+    // In a cell, since the definition which writes it calls itself.
+    val resourceMap: Register.Shared[Text, Int] = Register.Shared()
 
     def collectResources(element: Element): Unit =
       element.attributes.each: attribute =>
@@ -124,8 +137,8 @@ object Axml:
         val resourceId: Optional[Int] = attribute.resourceId
 
         resourceId.let: id =>
-          if !resourceMap.contains(attribute.name) then
-            resourceMap(attribute.name) = id
+          if !resourceMap(_.defines(attribute.name)) then
+            resourceMap(_(attribute.name) = id)
             strings.intern(attribute.name)
 
       element.children.each(collectResources(_))
@@ -157,7 +170,7 @@ object Axml:
     out.u32(0)
 
     writeStringPool(out, strings.ordered)
-    writeResourceMap(out, resourceMap.values.toList.to(List))
+    writeResourceMap(out, resourceMap(_.values))
 
     val android = strings.intern(androidUri)
     val prefix = strings.intern(androidPrefix)

@@ -32,7 +32,6 @@
                                                                                                   */
 package exoskeleton
 
-import scala.collection.mutable as scm
 
 import ambience.*
 import anticipation.*
@@ -137,10 +136,10 @@ def helpTree
     // structure is being probed is noted, so that the variables it consults can be documented
     // without being listed by hand. Only reads made before the `execute` block are seen, since
     // that block is not run in completion mode.
-    val variables: scm.LinkedHashSet[Text] = scm.LinkedHashSet()
+    val variables: Register.Shared[Text, Unit] = Register.Shared()
 
     val recording: Environment = name =>
-      variables += name
+      variables(_(name) = ())
       environment.variable(name)
 
     val completion =
@@ -166,7 +165,7 @@ def helpTree
         completion.requiredFlags(_.snapshot()),
         completion.operandNames(_.snapshot()),
         completion.statuses(_.keys),
-        variables.to(scala.List).to(List) )
+        variables(_.keys) )
 
   def build
     ( prefix:      List[Text],

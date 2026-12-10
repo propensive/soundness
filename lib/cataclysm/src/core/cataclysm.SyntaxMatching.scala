@@ -56,11 +56,13 @@ trait SyntaxMatching:
 
     Dictionary(pairs*)
 
-  private val cache: scala.collection.mutable.HashMap[Text, Optional[Css.Syntax]] =
-    scala.collection.mutable.HashMap()
+  private val cache: Registry.Shared[Text, Optional[Css.Syntax]] = Registry.Shared()
 
   private def composite(name: Text): Optional[Css.Syntax] =
-    cache.getOrElseUpdate(name, rawComposites(name).let(parsed))
+    if cache(_.defines(name)) then cache(_.fetch(name, Unset)) else
+      val syntax = rawComposites(name).let(parsed)
+      cache(_(name) = syntax)
+      syntax
 
   private def parsed(raw: Text): Optional[Css.Syntax] = safely(SyntaxParser.parse(raw))
 
@@ -108,7 +110,8 @@ trait SyntaxMatching:
       val matcher = Matcher()
 
       if matcher.consume(grammar, tokens).exists(_.nil) then Outcome.Valid
-      else if matcher.unsupported.nonEmpty then Outcome.Unsupported(matcher.unsupported.to(List))
+      else if matcher.unsupported(_.size) > 0
+      then Outcome.Unsupported(matcher.unsupported(_.keys))
       else Outcome.Invalid
 
   // ── the backtracking matcher ─────────────────────────────────────────────
@@ -117,11 +120,9 @@ trait SyntaxMatching:
   // `syntax` against a prefix of `tokens`. A full match exists when some
   // remainder is empty.
   private class Matcher:
-    val unsupported: scala.collection.mutable.LinkedHashSet[Text] =
-      scala.collection.mutable.LinkedHashSet()
-
-    private val resolving: scala.collection.mutable.HashSet[Text] =
-      scala.collection.mutable.HashSet()
+    // The names which could not be matched, in the order each was first met.
+    val unsupported: Register.Shared[Text, Unit] = Register.Shared()
+    private val resolving: Pool.Shared[Text] = Pool.Shared()
 
     def consume(syntax: Css.Syntax, tokens: List[ValueToken]): List[List[ValueToken]] = syntax match
       case Css.Syntax.Keyword(name) =>
@@ -227,20 +228,20 @@ trait SyntaxMatching:
           guarded(t"<$name>", consume(property.grammar, tokens))
 
         case _ =>
-          unsupported += name
+          unsupported(_(name) = ())
           Nil
 
     // Resolve a named reference, guarding against cycles in recursive grammars.
     private inline def guarded(name: Text, inline block: => List[List[ValueToken]])
     :   List[List[ValueToken]] =
 
-      if resolving.contains(name) then
-        unsupported += name
+      if resolving(_.has(name)) then
+        unsupported(_(name) = ())
         Nil
       else
-        resolving += name
+        resolving(_.add(name))
         val result = block
-        resolving -= name
+        resolving(_.remove(name))
         result
 
     private def functionMatch(name: Text, body: Css.Syntax, tokens: List[ValueToken])
@@ -333,7 +334,7 @@ trait SyntaxMatching:
           identLeaf(tokens)
 
         case _ =>
-          unsupported += name
+          unsupported(_(name) = ())
           Nil
 
     // Accept a `calc()`/`min()`/… wherever a numeric primitive is expected;
