@@ -206,6 +206,37 @@ object Tests extends Suite("json", m"Jacinta Tests"):
 
     // A missing `Inspectable` is never a compile error, so coverage is held in place by
     // asserting on the renderings: `fallbacks` returns those which used a marked fallback.
+    suite(m"Equality"):
+      test(m"A number is the same number however it is written"):
+        ( t"1".read[Json] == t"1.0".read[Json], t"100".read[Json] == t"1e2".read[Json],
+          t"0.5".read[Json] == t"5e-1".read[Json], t"1".read[Json] == t"2".read[Json] )
+      . assert(_ == (true, true, true, false))
+
+      test(m"An object is the same object with its members in another order"):
+        val first = t"""{"a": 1, "b": [1, 2]}""".read[Json]
+        val second = t"""{"b": [1.0, 2], "a": 1}""".read[Json]
+
+        ( first == second, Universal.equal(first, second),
+          Universal.hashCode(first) == Universal.hashCode(second) )
+      . assert(_ == (true, true, true))
+
+      test(m"Objects with different members are different"):
+        t"""{"a": 1, "b": 2}""".read[Json] == t"""{"a": 1, "b": 3}""".read[Json]
+      . assert(_ == false)
+
+      test(m"The order of an object's members can be made significant"):
+        import equalities.representationalJsonEquality
+        val first = t"""{"a": 1, "b": 2}""".read[Json]
+        val second = t"""{"b": 2, "a": 1}""".read[Json]
+
+        (first == second, first == t"""{"a": 1, "b": 2}""".read[Json])
+      . assert(_ == (false, true))
+
+      test(m"How a number is written can be made significant"):
+        import equalities.representationalJsonEquality
+        (t"1".read[Json] == t"1.0".read[Json], t"1.0".read[Json] == t"1.0".read[Json])
+      . assert(_ == (false, true))
+
     suite(m"Native-rendering coverage"):
       test(m"a Json document inspects compactly, whatever formatting is in scope"):
         t"puck".in[Json].inspect

@@ -43,6 +43,9 @@ package formatting:
 package performanceTuning:
   export jacinta.performanceTuning.{simdJsonParsing, scalarJsonParsing}
 
+package equalities:
+  export jacinta.equalities.representationalJsonEquality
+
 package numberModes:
   export jacinta.numberModes.{fullNumberMode, bcdNumberMode, doubleNumberMode}
 

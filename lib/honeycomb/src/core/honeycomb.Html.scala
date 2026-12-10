@@ -71,6 +71,65 @@ object Html extends Tag.Container
     boundary    = true ), Format:
   private type BaseText = anticipation.Text
 
+  // What a node or a fragment is, in a form in which two can be compared and hashed. In the
+  // canonical form, an element's attributes are in no order, and a fragment of one node is
+  // that node. In the literal form, an element is its attributes in the order they are in,
+  // and a fragment of one node is a fragment. An attribute with no value is not one whose
+  // value is empty, in either.
+  private[honeycomb] enum Shape derives Discernible:
+    case Remark(text: BaseText)
+    case Declaration(text: BaseText)
+    case Words(text: BaseText)
+
+    case Tagged
+      ( label:      BaseText,
+        foreign:    Boolean,
+        attributes: Map[BaseText, Optional[BaseText]],
+        children:   List[Shape] )
+
+    case Written
+      ( label:      BaseText,
+        foreign:    Boolean,
+        attributes: List[Optional[BaseText]],
+        children:   List[Shape] )
+
+    case Several(nodes: List[Shape])
+
+  private[honeycomb] def shape(html: Html, canonical: Boolean): Shape = html match
+    case Comment(text) => Shape.Remark(text)
+    case Doctype(text) => Shape.Declaration(text)
+    case Text(text)    => Shape.Words(text)
+
+    case Element(label, attributes, children, foreign) =>
+      val nodes =
+        List.tabulate(children.length) { index => shape(children.readUnchecked(index), canonical) }
+
+      val pairs = honeycomb.internal.Attributes.storage(attributes)
+
+      def part(index: Int): Optional[BaseText] = pairs(index) match
+        case null          => Unset
+        case value: String => value.tt
+
+      if canonical then
+        val unordered = Map.build[BaseText, Optional[BaseText]]: entries =>
+          var index = 0
+
+          while index < pairs.length do
+            entries(pairs(index).nn.tt) = part(index + 1)
+            index += 2
+
+        Shape.Tagged(label, foreign, unordered, nodes)
+      else Shape.Written(label, foreign, List.tabulate(pairs.length)(part(_)), nodes)
+
+    case Fragment(nodes*) =>
+      if canonical && nodes.length == 1 then shape(nodes(0), true)
+      else Shape.Several(List.tabulate(nodes.length) { index => shape(nodes(index), canonical) })
+
+  // Two nodes are the same whatever order their attributes were written in, and a fragment of
+  // one node is that node: see `equalities.representationalHtmlEquality` for the instance
+  // which tells them apart.
+  given discernible: Html is Discernible = Discernible.by[Html](html => shape(html, true))
+
   // Controls how an `Html` document is serialized by `emit`. `indented` lays whitespace-mode
   // elements out one per indented line (the default); `compactHtmlFormatting` keeps it on one line.
   // (`.show` of a bare node is always compact.) Bundled as `formatting.indentedHtmlFormatting`

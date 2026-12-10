@@ -95,6 +95,31 @@ object Tests extends Suite("yaml", m"Ypsiloid Tests"):
            Yaml.Ast.Str(t"puck").inspect )
       . assert(_ == Nil)
 
+    suite(m"Equality"):
+      test(m"An integer is not the floating-point number of the same value"):
+        ( t"1".read[Yaml] == t"1.0".read[Yaml], t"1".read[Yaml] == t"1".read[Yaml],
+          t"1.0".read[Yaml] == t"1.00".read[Yaml] )
+      . assert(_ == (false, true, true))
+
+      test(m"A mapping is the same mapping with its entries in another order"):
+        val first = t"a: 1\nb: [1, 2]".read[Yaml]
+        val second = t"b: [1, 2]\na: 1".read[Yaml]
+
+        ( first == second, Universal.equal(first, second),
+          Universal.hashCode(first) == Universal.hashCode(second) )
+      . assert(_ == (true, true, true))
+
+      test(m"Mappings with different entries are different"):
+        t"a: 1\nb: 2".read[Yaml] == t"a: 1\nb: 3".read[Yaml]
+      . assert(_ == false)
+
+      test(m"The order of a mapping's entries can be made significant"):
+        import equalities.representationalYamlEquality
+        val first = t"a: 1\nb: 2".read[Yaml]
+
+        (first == t"b: 2\na: 1".read[Yaml], first == t"a: 1\nb: 2".read[Yaml])
+      . assert(_ == (false, true))
+
     suite(m"Plain scalar parsing"):
       test(m"Parse a plain integer"):
         t"42".read[Yaml].as[Int]

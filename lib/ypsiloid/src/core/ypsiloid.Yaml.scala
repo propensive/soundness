@@ -492,6 +492,77 @@ trait Yaml1 extends Yaml2:
     Codecs.strictFailure[value]("ypsiloid")
 
 object Yaml extends Yaml1, Dynamic:
+  // What a value is, in a form in which two values can be compared and hashed. In the
+  // canonical form, two values are the same when YAML says they are: scalars with the same
+  // tag and the same canonical form, so that an integer is not a floating-point number of the
+  // same value, though each is itself however many digits it was written with; and mappings
+  // with the same entries, in whichever order. In the literal form, a number is what it is
+  // held as, and a mapping is its entries in the order they are in.
+  private[ypsiloid] enum Form derives Discernible:
+    case Integer(value: String)
+    case Fraction(value: String)
+    case Whole(value: Long)
+    case Real(value: Double)
+    case Decimal(digits: String)
+    case Words(value: String)
+    case Flag(value: Boolean)
+    case Null
+    case Absent
+    case Items(values: List[Form])
+    case Mapping(values: Map[Form, Form])
+    case Entries(values: List[Form])
+
+  // A number written with a point or an exponent is a floating-point number, and any other is
+  // an integer; either is its value, written one way.
+  private def number(digits: String): Form =
+    val value = new java.math.BigDecimal(digits)
+
+    if digits.indexOf('.') >= 0 || digits.indexOf('e') >= 0 || digits.indexOf('E') >= 0
+    then Form.Fraction(Universal.toString(value.stripTrailingZeros.nn))
+    else Form.Integer(Universal.toString(value.toBigInteger.nn))
+
+  private[ypsiloid] def form(ast: Ast, canonical: Boolean): Form =
+    import Ast.*
+
+    if ast.isString then Form.Words(Universal.cast[String](ast))
+    else if ast.isBoolean then Form.Flag(Universal.cast[Boolean](ast))
+    else if ast.isLong then
+      val value = Universal.cast[Long](ast)
+      if canonical then Form.Integer(java.lang.Long.toString(value)) else Form.Whole(value)
+    else if ast.isDouble then
+      val value = Universal.cast[Double](ast)
+
+      if !canonical || value.nan || java.lang.Double.isInfinite(value) then Form.Real(value) else
+        val decimal = new java.math.BigDecimal(java.lang.Double.toString(value))
+        Form.Fraction(Universal.toString(decimal.stripTrailingZeros.nn))
+    else if ast.isBcd then
+      val digits = hypotenuse.Bcd.adopt(Universal.cast[scala.Array[Double]](ast)).text
+      if canonical then number(digits) else Form.Decimal(digits)
+    else if ast.isNull then Form.Null
+    else if ast.isArray then
+      Form.Items(List.tabulate(ast.arrayLength) { index => form(ast.arrayElement(index), canonical) })
+    else if ast.isObject then
+      val pairs = Universal.cast[Array[Ast]^{}](ast)
+      val size = ast.objectSize
+
+      if canonical then
+        Form.Mapping:
+          Map.build[Form, Form]: entries =>
+            var index = 0
+
+            while index < size do
+              entries(form(pairs.readUnchecked(index*2), true)) =
+                form(pairs.readUnchecked(index*2 + 1), true)
+
+              index += 1
+      else Form.Entries(List.tabulate(size*2) { index => form(pairs.readUnchecked(index), false) })
+    else Form.Absent
+
+  // Two values are the same when YAML says they are: see
+  // `equalities.representationalYamlEquality` for the instance which tells apart what YAML
+  // does not.
+  given discernible: Yaml is Discernible = Discernible.by[Yaml](yaml => form(yaml.root, true))
+
   // In the companion (implicit scope), delegating to the block emitter in the package.
   given showable: Formatting => Yaml is Showable = unseal(_).show
 
@@ -6924,8 +6995,9 @@ extends Dynamic derives CanEqual:
           out.place(arr, index*2 + 2, index*2, len - index*2 - 2)
           Yaml.ast(Yaml.Ast.mapFromAnyArray(Array.freeze(out)))
 
-  override def hashCode: Int = Yaml.Ast.deepHash(root)
+  // By the canonical form, as the `Discernible` instance in the companion compares and hashes.
+  override def hashCode: Int = Yaml.discernible.hash(this).toInt
 
   override def equals(right: Any): Boolean = right match
-    case right: Yaml => Yaml.Ast.deepEquals(root, right.root)
+    case right: Yaml => Yaml.discernible.equal(this, right)
     case _           => false

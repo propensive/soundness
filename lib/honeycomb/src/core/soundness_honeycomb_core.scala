@@ -38,6 +38,9 @@ export
       Html4Transitional, Preload, Rel, Renderable, Rev, ClassList, Tag, Target, Unattributive,
       Whatwg }
 
+package equalities:
+  export honeycomb.equalities.representationalHtmlEquality
+
 package htmlDoms:
   export honeycomb.htmlDoms.whatwg
   export honeycomb.htmlDoms.html4Transitional
