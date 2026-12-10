@@ -209,6 +209,24 @@ object Tests extends Suite("show", m"Spectacular Tests"):
         Tuple1(72).inspect
       . assert(_ == t"(72)")
 
+      // The standard library's list is not Soundness's, and without an instance of its own
+      // it is derived, as the cells it is made of.
+      test(m"serialize a standard-library list"):
+        scala.collection.immutable.List(1, 2).inspect
+      . assert(_ == t"List(1, 2)")
+
+      test(m"serialize a standard-library list of texts"):
+        scala.collection.immutable.List(t"a", t"b").map(identity(_)).inspect
+      . assert(_ == t"List(t\"a\", t\"b\")")
+
+      test(m"serialize a standard-library cons cell"):
+        scala.collection.immutable.::(1, scala.collection.immutable.Nil).inspect
+      . assert(_ == t"List(1)")
+
+      test(m"serialize the standard library's empty list"):
+        scala.collection.immutable.Nil.inspect
+      . assert(_ == t"List()")
+
       test(m"serialize named tuple nested in a tuple"):
         (t"Lear", (width = 3, height = 4)).inspect
       . assert(_ == t"(t\"Lear\" ╱ (width:3 ╱ height:4))")
