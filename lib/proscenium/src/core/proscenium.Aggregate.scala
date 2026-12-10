@@ -52,13 +52,18 @@ object Aggregate:
   private inline def erased(instance: Discernible): Discernible.Derived[Any] =
     scala.Universal.cast[Discernible.Derived[Any]](instance)
 
-  // A `List` or a `Sequence`: both are the standard library's sequences beneath.
-  final class Sequential[self] private[proscenium] (part: Discernible)
+  // A `List`, a `Sequence` or a `Ledger`: each is one of the standard library's collections
+  // beneath, read here in the order it yields its elements. `agrees` says whether that is
+  // also how the collection's own `equals` compares it, which a ledger's is not: the map
+  // beneath it is equal to one with the same entries in another order.
+  final class Sequential[self] private[proscenium] (part: Discernible, agrees: Boolean)
   extends Discernible.Derived[self]:
+    private[proscenium] def this(part: Discernible) = this(part, true)
+
     private val each = erased(part)
 
     private def elements(value: self): Iterator[Any] =
-      scala.Universal.cast[sci.Seq[Any]](value).iterator
+      scala.Universal.cast[sci.Iterable[Any]](value).iterator
 
     def digest(value: self): Long =
       val iterator = elements(value)
@@ -94,7 +99,7 @@ object Aggregate:
         same && !lefts.hasNext && !rights.hasNext
 
     def residual(left: self, right: self): Boolean = equal(left, right)
-    private[proscenium] override def native: Boolean = each.native
+    private[proscenium] override def native: Boolean = agrees && each.native
 
   // An array which can no longer be written: its elements in order, as a `List`'s are. An
   // array of bytes is folded eight to a word, and compared as the JVM compares one. An array
