@@ -52,6 +52,12 @@ package providers:
   given javaBaseProvider: Provider.JavaBase.type = Provider.JavaBase
   given soundnessProvider: SoundnessHashing.type = SoundnessHashing
 
+// Whether BLAKE3 compresses a long input's chunks many at once in vectors (see `Blake3.Tuning`).
+// Scalar is the default; the hash is the same either way.
+package performanceTuning:
+  given simdBlake3Hashing:   Blake3.Tuning = Blake3.Tuning.Simd
+  given scalarBlake3Hashing: Blake3.Tuning = Blake3.Tuning.Scalar
+
 // Opt-in permits for sub-optimal cryptography, named after NIST SP 800-131A's
 // algorithm statuses. Each is an (erased) intersection of fine-grained `Permit`s,
 // covering both hashes (here) and ciphers (added downstream by enigmatic). The

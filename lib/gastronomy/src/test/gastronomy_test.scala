@@ -116,10 +116,10 @@ object Tests extends Suite("hashing", m"Gastronomy tests"):
     . assert: digest =>
         digest == t"AF1349B9F5F9A1A6A0404DEA36DCC9499BCB25C9ADC112B7CC9A93CAE41F3262"
 
-    suite(m"Blake3 official test vectors"):
-      val key: Array[Byte]^{} = Array.unsafeFrozen(Blake3TestVectors.Key.getBytes("UTF-8").nn)
-      val context: Text = Blake3TestVectors.ContextString.tt
+    val key: Array[Byte]^{} = Array.unsafeFrozen(Blake3TestVectors.Key.getBytes("UTF-8").nn)
+    val context: Text = Blake3TestVectors.ContextString.tt
 
+    suite(m"Blake3 official test vectors"):
       Blake3TestVectors.cases.each: vector =>
         val input = Array.tabulate(vector.inputLen)(i => (i % 251).toByte)
         val expectedHash      = vector.hash.toUpperCase.nn.tt
@@ -137,6 +137,30 @@ object Tests extends Suite("hashing", m"Gastronomy tests"):
         test(m"deriveKey, inputLen=${vector.inputLen}"):
           Blake3.deriveKey(context, input, 131).serialize[Hex]
         . assert(_ == expectedDerived)
+
+    // The same vectors with the chunks compressed in vectors: from 8193 bytes, some chunks are
+    // compressed together, and at 102400 in two batches, the second numbered from the 65th chunk.
+    suite(m"Blake3 official test vectors, tuned for vectors"):
+      import performanceTuning.simdBlake3Hashing
+
+      Blake3TestVectors.cases.each: vector =>
+        val input = Array.tabulate(vector.inputLen)(i => (i % 251).toByte)
+
+        test(m"tuned hash, inputLen=${vector.inputLen}"):
+          Blake3.hashOf(input, 131).serialize[Hex]
+        . assert(_ == vector.hash.toUpperCase.nn.tt)
+
+        test(m"tuned keyedHash, inputLen=${vector.inputLen}"):
+          Blake3.keyedHash(key, input, 131).serialize[Hex]
+        . assert(_ == vector.keyedHash.toUpperCase.nn.tt)
+
+        test(m"tuned deriveKey, inputLen=${vector.inputLen}"):
+          Blake3.deriveKey(context, input, 131).serialize[Hex]
+        . assert(_ == vector.deriveKey.toUpperCase.nn.tt)
+
+        test(m"tuned digest through Hash, inputLen=${vector.inputLen}"):
+          input.digest[Blake3].serialize[Hex]
+        . assert(_ == vector.hash.toUpperCase.nn.tt.keep(64))
 
     // The pure-Scala hash implementations (used off the JVM, where `MessageDigest` is absent) are
     // exercised directly here against the NIST/RFC "abc" vectors and cross-validated against the
@@ -264,6 +288,10 @@ object Tests extends Suite("hashing", m"Gastronomy tests"):
 
       test(m"windowed BLAKE3 matches whole-value append"):
         windowed(Blake3.digestion())
+      . assert(_ == whole(Blake3.digestion()))
+
+      test(m"windowed BLAKE3 tuned for vectors matches the scalar hash"):
+        windowed(Blake3.digestion()(using Blake3.Tuning.Simd))
       . assert(_ == whole(Blake3.digestion()))
 
       test(m"windowed JDK SHA-256 matches whole-value append"):

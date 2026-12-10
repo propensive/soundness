@@ -41,6 +41,9 @@ export
 package providers:
   export gastronomy.providers.{javaBaseProvider, soundnessProvider}
 
+package performanceTuning:
+  export gastronomy.performanceTuning.{simdBlake3Hashing, scalarBlake3Hashing}
+
 package cryptoPermits:
   export gastronomy.cryptoPermits.{permitUnauthenticatedCrypto, permitDeprecatedCrypto,
       permitLegacyCrypto,

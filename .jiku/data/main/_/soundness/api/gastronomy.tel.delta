@@ -1,0 +1,28 @@
+jiku 2 release
+
+@ 0 1 0 1b3ff7c2589d24150290d0b4767f7410
++       keyed BLAKE3 is `.keyedHash`, not an HMAC. With `Tuning.Simd` in scope, its digestion
++       compresses a long input's chunks in vectors.
+
+@ 1 0 0 0a3d9beb96088f3416ba2b739e31b548
++       It takes a `Tuning`, as `.hashOf`, `.keyedHash` and `.deriveKey` do.
++   entry .Tuning   whether a long input's chunks are compressed one at a time or many at once in vectors
++       `Scalar`, the default, or `Simd`, chosen with `import performanceTuning.simdBlake3Hashing`.
++       With `Simd`, whenever sixteen or more whole chunks of a kilobyte precede the last byte of an
++       input, they are compressed together, one chunk to each lane of a Phalanx loop, and joined
++       to the tree in order; the last chunk, which may be the root, is compressed alone. The
++       digest is the same either way. Vectors are used only in a JVM started with
++       `--add-modules jdk.incubator.vector`.
+
+@ 2 0 0 09f2ed2f7484fb8a085d7a7263d1440c
++ entry .performanceTuning   tunings for speed which leave every digest unchanged, each a given to import by name
++   detail
++       The same package, merged in the umbrella, holds monotonous's `simdHexEncoding`.
++
++       ```scala
++       import soundness.*
++       import performanceTuning.simdBlake3Hashing
++       ```
++   entry .simdBlake3Hashing   `Blake3.Tuning.Simd`: a long input's chunks compressed in vectors
++   entry .scalarBlake3Hashing   `Blake3.Tuning.Scalar`, the default: one chunk after another
++
