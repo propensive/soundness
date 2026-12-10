@@ -71,6 +71,23 @@ object PositionTests extends Suite("json-positions", m"Jacinta position-index te
         json.locate(JsonPointer())
       . assert(_ == at(1, 1, 3))
 
+    // Lineation is reconciled eight bytes at a time: elements on lines of every indentation
+    // and length put the newlines and the elements in every lane of a word.
+    suite(m"Lines of every length"):
+      test(m"Locate every element of a long multi-line array"):
+        val indents = (0 until 80).map(index => index%13)
+        val lengths = (0 until 80).map(index => (index*7)%50)
+
+        val lines = (0 until 80).map: index =>
+          " ".repeat(indents(index)).nn+"\""+"x".repeat(lengths(index)).nn+"\""
+
+        val json = ("[\n"+lines.mkString(",\n")+"\n]").tt.read[Json]
+
+        (0 until 80).count: index =>
+          json.locate(JsonPointer()(index.z)) != at(index + 2, indents(index) + 1, lengths(index) + 2)
+
+      . assert(_ == 0)
+
     suite(m"Single-line objects"):
       test(m"Locate the root object"):
         val json = t"""{"a":1,"b":2}""".read[Json]
