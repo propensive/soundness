@@ -428,6 +428,47 @@ object internal:
 
     if List.size(arguments) == List.size(parameters) then arguments else Unset
 
+  // A type without the `@uncheckedVariance` which a declaration puts on a use of its own type
+  // parameter, at any depth in its type arguments. The annotation means nothing outside the
+  // declaration, but it is carried into every type made from one: the standard library's `::`
+  // has the field `next: List[A @uncheckedVariance]`, so the `next` of a `::[Int]` is a
+  // `List[Int @uncheckedVariance]`, whose own `::` has a `next` which is annotated twice, and
+  // so on without end, each a type which is shown differently and so never one already seen.
+  // Any other annotation stays: a capture set is one (see `bindField`).
+  private def unvarying(tpe: Type)(using Quotes): Type = tpe match
+    case annotated @ Type.Annotated(underlying) =>
+      if annotated.annotation.tpe <:< Type[scala.annotation.unchecked.uncheckedVariance]
+      then unvarying(underlying)
+      else annotated.annotating(unvarying(underlying))
+
+    case Type.Applied(constructor, arguments*) =>
+      if arguments.exists(varying(_))
+      then Type.Applied(constructor, arguments.map(unvarying(_))*)
+      else tpe
+
+    case Type.Union(left, right) =>
+      if varying(left) || varying(right) then Type.Union(unvarying(left), unvarying(right))
+      else tpe
+
+    case Type.Intersection(left, right) =>
+      if varying(left) || varying(right)
+      then Type.Intersection(unvarying(left), unvarying(right))
+      else tpe
+
+    case other =>
+      other
+
+  // Whether `unvarying` would change a type.
+  private def varying(tpe: Type)(using Quotes): Boolean = tpe match
+    case annotated @ Type.Annotated(underlying) =>
+      annotated.annotation.tpe <:< Type[scala.annotation.unchecked.uncheckedVariance]
+      || varying(underlying)
+
+    case Type.Applied(_, arguments*)    => arguments.exists(varying(_))
+    case Type.Union(left, right)        => varying(left) || varying(right)
+    case Type.Intersection(left, right) => varying(left) || varying(right)
+    case _                              => false
+
   // A "wrapper" given supplies `typeclass[T]` at a bare type parameter `T` — the derivation's own
   // `derived`, or a `summonFrom` catch-all routing data types in — unlike a structural codec like
   // `List[T] is Encodable` whose argument is an applied type. These are ignored during
@@ -605,10 +646,18 @@ object internal:
       // sibling). The root is always derived structurally — never probed (it would otherwise find
       // its own `derives` companion given and make the block self-reference, a lazy-val cycle).
       def visit(raw: Type, isRoot: Boolean): Unit =
-        val tpe = raw.dealias
+        val tpe = unvarying(raw.dealias)
         val key = tpe.show
 
-        if !seen.has(key) then
+        // A variant is visited as `variant & parent`, which is shown differently from the bare
+        // `variant` though it may be the same type: a `::[Int]` is derived, its field `next` is
+        // a `List[Int]`, and that has the variant `::[Int] & List[Int]`. Two givens for it
+        // would be ambiguous, so one which is already to be derived is not derived again.
+        def derived: Boolean = tpe match
+          case Type.Intersection(_, _) => reachable.values.exists(_ =:= tpe)
+          case _                       => false
+
+        if !seen.has(key) && !derived then
           seen += key
           val arguments = tpe.arguments
 

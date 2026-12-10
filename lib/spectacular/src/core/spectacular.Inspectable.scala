@@ -480,6 +480,25 @@ object Inspectable extends Inspectable2:
 
     list[element](using inspectable).contramap(list => list)
 
+  // The standard library's list is not the `List` above, which is opaque, so it would miss
+  // that instance and be derived instead, as the sealed type of `::` and `Nil` which it is:
+  // `::(head:1 ╱ next:::(head:2 ╱ next:Nil))`. It is shown as the source which makes it,
+  // which the brackets of a `List` cannot be confused with. Its two cases have an instance
+  // each, since `Self` is exact here as well.
+  given standardList: [element] => (inspectable: => element is Inspectable)
+  =>  scala.collection.immutable.List[element] is Inspectable =
+
+    // [by-name-capture]
+    val insp: () -> (element is Inspectable) = caps.unsafe.unsafeAssumePure: () => inspectable
+    list => list.iterator.map(insp().text(_).s).mkString("List(", ", ", ")").tt
+
+  given standardCons: [element] => (inspectable: => element is Inspectable)
+  =>  scala.collection.immutable.::[element] is Inspectable =
+
+    standardList[element](using inspectable).contramap(list => list)
+
+  given standardNil: scala.collection.immutable.Nil.type is Inspectable = nil => "List()".tt
+
   given populatedSet: [element] => (inspectable: => element is Inspectable)
   =>  (Set[element] & Populated) is Inspectable =
 
