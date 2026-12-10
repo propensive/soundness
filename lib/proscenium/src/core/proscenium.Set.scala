@@ -54,8 +54,24 @@ object Set extends scala.caps.Pure:
   private[proscenium] def of[element](set: sci.Set[element]): Set[element] =
     Universal.cast[Set[element]](set)
 
-  def apply[element](elements: element*): Set[element] = of(sci.Set(elements*))
-  def empty[element]: Set[element] = of(sci.Set.empty[element])
+  // Every set is made with the `Discernible` found for its elements where it is made, and
+  // keeps them by it, as a `Map` keeps its keys.
+  def apply[element](elements: element*)(using discernible: element is Discernible)
+  :   Set[element] =
+
+    from(elements)
+
+  // `Set()` and `Set.empty` are inline, and find the instance as they are inlined, when the
+  // element type has been decided (see `Map.empty`).
+  inline def apply[element](): Set[element] =
+    vacant[element](scala.compiletime.summonInline[element is Discernible])
+
+  inline def empty[element]: Set[element] =
+    vacant[element](scala.compiletime.summonInline[element is Discernible])
+
+  def vacant[element](discernible: element is Discernible): Set[element] =
+    if discernible.native then of(sci.Set.empty[element])
+    else of(KeyedSet.empty[element](Hashtable.policy(discernible)))
 
   // A branded set (`& Populated`, as the literal constructors mint) compares with a plain one:
   // `CanEqual` is sought in the companions of the compared types, and the brand, a refinement of
@@ -66,8 +82,23 @@ object Set extends scala.caps.Pure:
   given populatedEqualityReversed: [left, right] => CanEqual[Set[left], Set[right] & Populated] =
     CanEqual.derived
 
-  def from[element](elements: IterableOnce[element]^): Set[element] =
-    of(sci.Set.from(elements))
+  // A set kept by the same instance is handed back as it is; anything else is gathered
+  // afresh, by the instance.
+  def from[element](elements: IterableOnce[element]^)(using discernible: element is Discernible)
+  :   Set[element] =
+
+    if discernible.native then
+      if elements.isInstanceOf[KeyedSet[?]]
+         && Universal.cast[KeyedSet[element]](elements).policy != null
+      then of(sci.Set.from(elements.iterator))
+      else of(sci.Set.from(elements))
+    else
+      val policy = Hashtable.policy(discernible)
+
+      if elements.isInstanceOf[KeyedSet[?]]
+         && Universal.eq(Universal.cast[KeyedSet[element]](elements).policy, policy)
+      then of(Universal.cast[KeyedSet[element]](elements))
+      else of(KeyedSet.from[element](elements, policy))
 
   // Allocate → mutate → freeze, for a set, as `Map.build` is for a map: the block is lent an
   // exclusive `Pool` to fill in place, and what it has filled comes back as an ordinary
@@ -97,7 +128,7 @@ object Set extends scala.caps.Pure:
 
   // `.to[Set]` support (see `List`): the conversion is on `Set.type` only, so it cannot
   // expose members of `Set` values.
-  given factory: [element]
+  given factory: [element] => (discernible: element is Discernible)
   =>  Conversion[Set.type, scala.collection.Factory[element, Set[element]]] =
     _ =>
       new scala.collection.Factory[element, Set[element]]:
@@ -105,7 +136,7 @@ object Set extends scala.caps.Pure:
           Set.from(elements)
 
         def newBuilder: scala.collection.mutable.Builder[element, Set[element]] =
-          sci.Set.newBuilder[element].mapResult(of(_))
+          sci.List.newBuilder[element].mapResult(Set.from(_))
 
   extension [element](set: Set[element])
     inline def stdlib: sci.Set[element] = Universal.cast[sci.Set[element]](set)
@@ -115,15 +146,21 @@ object Set extends scala.caps.Pure:
   given toExpr: [element: {scala.quoted.Type, scala.quoted.ToExpr}]
   =>  scala.quoted.ToExpr[Set[element]]:
     def apply(set: Set[element])(using scala.quoted.Quotes): scala.quoted.Expr[Set[element]] =
-      '{Set.from(${scala.quoted.Expr.ofList(set.toList.map(scala.quoted.Expr(_)))})}
+      val instance = scala.quoted.Expr.summon[element is Discernible].getOrElse:
+        scala.quoted.quotes.reflect.report.errorAndAbort
+          ( "proscenium: the elements of a set which is lifted must have a Discernible instance" )
+
+      val entries = scala.quoted.Expr.ofList(set.toList.map(scala.quoted.Expr(_)))
+      '{Set.from($entries)(using $instance)}
 
   given fromExpr: [element: {scala.quoted.Type, scala.quoted.FromExpr}]
+  =>  (element is Discernible)
   =>  scala.quoted.FromExpr[Set[element]]:
     def unapply(expr: scala.quoted.Expr[Set[element]])(using scala.quoted.Quotes)
     :   Option[Set[element]] =
 
       expr match
-        case '{Set.from($elements: sci.List[`element`])} =>
+        case '{Set.from($elements: sci.List[`element`])(using $instance)} =>
           scala.quoted.FromExpr.ListFromExpr[element].unapply(elements).map(Set.from(_))
 
         case _ => None
@@ -141,8 +178,12 @@ object Set extends scala.caps.Pure:
 
   def except[element](left: Set[element], right: Set[element]): Set[element] = left.diff(right)
 
-  def map[element, element2](set: Set[element], lambda: element => element2): Set[element2] =
-    set.map(lambda)
+  // A set of other elements is gathered afresh, by the instance found for them.
+  def map[element, element2](set: Set[element], lambda: element => element2)
+    ( using element2 is Discernible )
+  :   Set[element2] =
+
+    from(set.iterator.map(lambda))
 
   def iterator[element](set: Set[element]): Iterator[element] = set.iterator
 

@@ -553,7 +553,9 @@ extension [value](iterable: Iterable[value])
   transparent inline def tri: Iterable[(value, value, value)] =
     iterable.map: value => (value, value, value)
 
-  def indexBy[value2](lambda: value => value2): Map[value2, value] =
+  def indexBy[value2](lambda: value => value2)(using value2 is Discernible)
+  :   Map[value2, value] =
+
     // `Map.from`, not a conversion: the conversion route lets the (vacuous, strict-map)
     // `lambda` capture contaminate the result, where `from`'s signature is pure.
     Map.from(iterable.map { value => (lambda(value), value) })

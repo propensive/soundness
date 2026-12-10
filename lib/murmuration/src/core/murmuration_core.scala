@@ -65,13 +65,18 @@ extension [self](self: self)(using traversable: self is Traversable)
 
   // `subsumes` tests whether `subsequence` occurs as a contiguous run of elements within `self` — a
   // substring, for `Text`. The empty subsequence is always present.
-  def subsumes(subsequence: self): Boolean =
+  def subsumes(subsequence: self)(using discernible: traversable.Operand is Discernible)
+  :   Boolean =
+
     val whole = Array.gather[Any]: array => traversable.traverse(self).each(array.add(_))
     val part = Array.gather[Any]: array => traversable.traverse(subsequence).each(array.add(_))
     val last = whole.length - part.length
 
     part.length == 0 || scala.Range.inclusive(0, last).exists: start =>
-      scala.Range(0, part.length).forall: offset => whole(start + offset) == part(offset)
+      scala.Range(0, part.length).forall: offset =>
+        discernible.equal
+          ( Universal.cast[traversable.Operand](whole(start + offset)),
+            Universal.cast[traversable.Operand](part(offset)) )
 
   // The preferred name for monadic binding at explicit call sites; `flatMap` (below) is the same
   // operation, retained solely because `for`-comprehensions desugar to that name.
@@ -154,37 +159,43 @@ extension [self](self: self)(using traversable: self is Traversable)
 
   // Each group is rebuilt in the source's own shape.
   inline def group[key, result](lambda: traversable.Operand => key)
-    ( using reshapable: self is Reshapable by traversable.Operand to result )
+    ( using reshapable:  self is Reshapable by traversable.Operand to result,
+            discernible: key is Discernible )
   :   Map[key, result] =
 
-    grouped[key, result](lambda)(using reshapable, scala.compiletime.summonInline[Map.Shape[key, result]])
+    grouped[key, result](lambda)
+      ( using reshapable, discernible, scala.compiletime.summonInline[Map.Shape[key, result]] )
 
   // `group`, with the shape of its map: found by `group` once its types are decided.
   def grouped[key, result](lambda: traversable.Operand => key)
-    ( using reshapable: self is Reshapable by traversable.Operand to result,
-            shape:      Map.Shape[key, result] )
+    ( using reshapable:  self is Reshapable by traversable.Operand to result,
+            discernible: key is Discernible,
+            shape:       Map.Shape[key, result] )
   :   Map[key, result] =
 
-    val groups =
-      List.build[traversable.Operand]: list => traversable.traverse(self).each(list.add(_))
-      . stdlib
-      . groupBy(lambda)
+    // The elements of each group gather in the order they are met, under the key's instance.
+    val groups = Register[key, scala.collection.mutable.ListBuffer[traversable.Operand]]()
+
+    traversable.traverse(self).each: element =>
+      groups.establish(lambda(element))(scala.collection.mutable.ListBuffer()).addOne(element)
 
     Map.build[key, result]: map =>
-      groups.foreachEntry: (key, elements) =>
+      groups.each: (key, elements) =>
         map(key) = reshapable.reshape(Iterator.from(elements.iterator))
 
   def distinct[result]
     ( using reshapable: self is Reshapable.Stable by traversable.Operand to result )
+    ( using discernible: traversable.Operand is Discernible )
   :   result =
 
-    reshapable.reshape(traversable.traverse(self).distinct)
+    reshapable.reshape(traversable.traverse(self).distinct[traversable.Operand])
 
   // The first element for each value of `lambda`, in first-occurrence order (the stdlib's
   // `distinctBy`). Which occurrence survives is positional, so — like `distinct` — this is
   // honestly unavailable on unordered shapes.
   def deduplicate[key, result](lambda: traversable.Operand => key)
     ( using reshapable: self is Reshapable.Stable by traversable.Operand to result )
+    ( using discernible: key is Discernible )
   :   result =
 
     reshapable.reshape(traversable.traverse(self).deduplicate(lambda))

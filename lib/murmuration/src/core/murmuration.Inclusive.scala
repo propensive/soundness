@@ -53,24 +53,30 @@ object Inclusive extends Inclusive.Fallback:
   // `X is Inclusive` query the compiler otherwise reports it ambiguous with the per-alias
   // instances below, without ever reducing `Element` to discover the mismatch.
   trait Fallback:
-    given iterable: [collection <: Iterable[?]] => collection is Inclusive by Element[collection] =
-      (collection, value) => collection.exists(_ == value)
+    given iterable: [collection <: Iterable[?]]
+    =>  ( discernible: Element[collection] is Discernible )
+    =>  collection is Inclusive by Element[collection] =
+      (collection, value) =>
+        collection.exists: element =>
+          discernible.equal(Universal.cast[Element[collection]](element), value)
 
   // The frozen array, `Array[element]^{}`; distinct from the bare `scala.Array`
   // instance below.
-  given frozenArray: [element <: Matchable] => (Array[element]^{}) is Inclusive by element =
+  given frozenArray: [element <: Matchable] => (discernible: element is Discernible)
+  =>  (Array[element]^{}) is Inclusive by element =
     (array, value) =>
       var index = 0
       var found = false
 
       while !found && index < array.length do
-        found = array.readUnchecked(index) == value
+        found = discernible.equal(array.readUnchecked(index), value)
         index += 1
 
       found
 
   // Opaque `Sequence` is no longer an `Iterable` subtype, so it needs its own instance.
-  given sequence: [element, sequence <: Sequence[element]] => sequence is Inclusive by element =
+  given sequence: [element, sequence <: Sequence[element]] => (element is Discernible)
+  =>  sequence is Inclusive by element =
     (sequence, value) => Sequence.has(sequence, value)
 
   // Opaque `Set` likewise.
@@ -78,11 +84,13 @@ object Inclusive extends Inclusive.Fallback:
     (set, value) => Set.has(set, value)
 
   // Opaque `List` likewise (membership is a single linear pass, so ungated).
-  given list: [element, list <: List[element]] => list is Inclusive by element =
+  given list: [element, list <: List[element]] => (element is Discernible)
+  =>  list is Inclusive by element =
     (list, value) => List.has(list, value)
 
-  given array: [element <: Matchable] => scala.Array[element] is Inclusive by element =
-    (array, value) => array.exists(_ == value)
+  given array: [element <: Matchable] => (discernible: element is Discernible)
+  =>  scala.Array[element] is Inclusive by element =
+    (array, value) => array.exists(discernible.equal(_, value))
 
   // `Text` (opaque over `String`) is not an `Iterable`, so it needs its own
   // instance for `text.has(char)`; substring containment is `subsumes` instead.

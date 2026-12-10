@@ -149,11 +149,38 @@ object Chain extends scala.caps.Pure:
   // Multiset intersection and difference, in the left operand's order: an element of `right`
   // accounts for at most one equal element of `left`. The right operand is read in full, so
   // it must be finite; the left is read only as far as the result is.
-  def intersect[element](left: Chain[element], right: Chain[element]): Chain[element] =
-    left.intersect(right)
+  def intersect[element](left: Chain[element], right: Chain[element])
+    ( using element is Discernible, Map.Shape[element, Int] )
+  :   Chain[element] =
 
-  def except[element](left: Chain[element], right: Chain[element]): Chain[element] =
-    left.diff(right)
+    selected(left, right, true)
+
+  def except[element](left: Chain[element], right: Chain[element])
+    ( using element is Discernible, Map.Shape[element, Int] )
+  :   Chain[element] =
+
+    selected(left, right, false)
+
+  // The counts are kept in a shared cell, which the lazy filter may hold: they are made, and
+  // `right` read, when the first element of the result is asked for.
+  private def selected[element](left: Chain[element], right: Chain[element], common: Boolean)
+    ( using element is Discernible, Map.Shape[element, Int] )
+  :   Chain[element] =
+
+    lazy val counts: Registry.Shared[element, Int] =
+      val cell = Registry.Shared[element, Int]()
+
+      cell: registry =>
+        right.foreach: next =>
+          registry.put(next, registry.lookup(next, 0) + 1)
+
+      cell
+
+    left.filter: next =>
+      counts: registry =>
+        val count = registry.lookup(next, 0)
+        if count > 0 then registry.put(next, count - 1)
+        (count > 0) == common
 
   def map[element, element2](chain: Chain[element], lambda: element => element2): Chain[element2] =
     chain.map(lambda)

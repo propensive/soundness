@@ -430,3 +430,44 @@ extends sci.AbstractMap[key, value]:
 
   def updated[value2 >: value](key: key, value: value2): sci.Map[key, value2] =
     persistent.updated(key, value)
+
+// Multiset intersection and difference by a `Discernible`, for the ordered collections: an
+// element of `right` accounts for at most one element of `left` which its instance calls the
+// same, and what is kept of `left` stays in its order.
+private[proscenium] object Multiset:
+  // How many times each element of `right` occurs.
+  private def tally[element]
+    ( right: scala.collection.Iterator[element]^, policy: Hashtable.Policy | Null )
+  :   Registry[element, Int]^ =
+
+    val counts: Registry[element, Int]^ = new Registry[element, Int](policy)
+
+    // Terminated by the source's own state.
+    while right.hasNext do
+      val next = right.next()
+      counts.put(next, counts.lookup(next, 0) + 1)
+
+    counts
+
+  // The elements of `left` which `right` accounts for, if `common`, or those it does not.
+  def select[element, result]
+    ( left:    scala.collection.Iterator[element]^,
+      right:   scala.collection.Iterator[element]^,
+      common:  Boolean,
+      builder: scala.collection.mutable.Builder[element, result] )
+    ( using discernible: element is Discernible )
+  :   result =
+
+    val counts = tally(right, if discernible.native then null else Hashtable.policy(discernible))
+
+    // Terminated by the source's own state.
+    while left.hasNext do
+      val next = left.next()
+      val count = counts.lookup(next, 0)
+
+      if count > 0 then
+        counts.put(next, count - 1)
+        if common then builder.addOne(next)
+      else if !common then builder.addOne(next)
+
+    builder.result()
