@@ -116,7 +116,7 @@ lib/octogenarian/src/native/octogenarian.Transfer.scala	0	0	0	0	0	4	0
 lib/orthodoxy/src/server/orthodoxy.Authorizations.scala	0	0	0	0	0	2	0
 lib/parasite/src/core/parasite.Strand.scala	0	0	1	2	0	0	0
 lib/parasite/src/test/parasite_test.scala	0	0	0	0	0	1	0
-lib/phalanx/src/test/phalanx_test.scala	0	0	1	0	0	0	0
+lib/phalanx/src/test/phalanx_test.scala	0	1	0	0	0	0	0
 lib/phoenicia/src/core/phoenicia.Face.scala	0	0	1	2	0	0	0
 lib/phoenicia/src/core/phoenicia.Typeface.scala	0	0	1	2	0	0	0
 lib/phoenicia/src/core/phoenicia.internal.scala	0	0	0	0	0	2	0
@@ -137,7 +137,7 @@ lib/prophesy/src/core/prophesy.Elaboration.scala	0	0	0	0	0	2	0
 lib/proscenium/src/bench/proscenium.Benchmarks.scala	0	0	2	0	0	6	0
 lib/proscenium/src/bench/proscenium.IntData.scala	0	0	0	0	0	2	0
 lib/proscenium/src/core/proscenium.Chain.scala	0	0	0	0	4	0	0
-lib/proscenium/src/core/proscenium.Discernible.scala	10	2	0	0	0	0	0
+lib/proscenium/src/core/proscenium.Discernible.scala	11	2	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Equatable.scala	2	3	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Hashtable.scala	1	1	1	0	0	1	0
 lib/proscenium/src/core/proscenium.KeyedMap.scala	4	0	0	0	0	0	0

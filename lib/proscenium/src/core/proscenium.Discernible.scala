@@ -318,11 +318,31 @@ object Discernible extends Aggregate:
         val mask = (1L << bits) - 1L
         '{($state << ${Expr(bits)}) | (${wordOf(member, value, None)} & ${Expr(mask)})}
 
+    // Whether a part's type leads back to the type being derived: it is that type, or has it
+    // among its type arguments, or is a case class or a sealed type whose own fields or
+    // variants lead back to it. Two records which each hold the other are each a part of
+    // themselves, and neither instance can be built by first building the other.
     private def recursive(tpe: TypeRepr): Boolean =
-      val plain = tpe.dealias
+      !scala.Universal.equal(rootSymbol, Symbol.noSymbol) && reaches(tpe, scala.Nil)
 
-      !scala.Universal.equal(rootSymbol, Symbol.noSymbol) &&
-        (scala.Universal.equal(plain.typeSymbol, rootSymbol) || plain.typeArgs.exists(recursive(_)))
+    private def reaches(tpe: TypeRepr, seen: scala.List[Symbol]): Boolean = tpe.dealias match
+      case OrType(left, right)  => reaches(left, seen) || reaches(right, seen)
+      case AndType(left, right) => reaches(left, seen) || reaches(right, seen)
+
+      case plain =>
+        val symbol = plain.typeSymbol
+
+        def within: Boolean =
+          if !symbol.isClassDef || seen.exists(scala.Universal.equal(_, symbol)) then false
+          else if symbol.flags.is(Flags.Case) then
+            symbol.caseFields.exists { field => reaches(plain.memberType(field), symbol :: seen) }
+          else if symbol.flags.is(Flags.Sealed) then
+            symbol.children.exists: child =>
+              child.isClassDef && reaches(child.typeRef, symbol :: seen)
+          else false
+
+        scala.Universal.equal(symbol, rootSymbol) || plain.typeArgs.exists(reaches(_, seen))
+        || within
 
     private def precision(instance: Term): Part =
       if instance.tpe.widen <:< TypeRepr.of[Exact[?]] then Part.Precise else Part.Lossy

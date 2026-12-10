@@ -63,7 +63,8 @@ object settings:
   // for the module and its platform variants. The set shrinks to nothing, and then the flag
   // moves into `scalaOptions` and this goes.
   val universalEquality: Set[String] = Set
-    ( // Compiled without Proscenium as a root import, so with no `==` in scope at all.
+    ( // Compiled without Proscenium as a root import, so with no `==` in scope at all, and
+      // comparing the compiler's own names and Java's nulls throughout.
       "abscission.engine", "beneficence.plugin", "larceny.plugin", "probably.coverage",
       "probably.instrument", "umbrageous.plugin",
       // A class here overrides `equals` or `hashCode`, which the flag forbids.
