@@ -307,12 +307,12 @@ private[stratiform] object RatelLayout:
       val numbers: List[Int] = List.range(0, count)
       val presences: List[Int] = numbers.filter(drafts.get(_).optional)
       val bitmapBytes = (presences.size + 7)/8
-      val bits: java.util.HashMap[Int, Int] = java.util.HashMap()
-      presences.zip(List.range(0, presences.size)).each(bits.put(_, _))
+      val bits = Registry[Int, Int]()
+      presences.zip(List.range(0, presences.size)).each { (number, bit) => bits(number) = bit }
 
       // Slots are packed by descending alignment, each pass in slot order, after the row's
       // header and its presence bitmap.
-      val offsets: java.util.HashMap[Int, Int] = java.util.HashMap()
+      val offsets = Registry[Int, Int]()
 
       val end = List(8, 4, 2, 1).fuse(8 + bitmapBytes):
         val align = next
@@ -322,12 +322,12 @@ private[stratiform] object RatelLayout:
 
           if kind.size == 0 || kind.align != align then state else
             val offset = (state + align - 1)/align*align
-            offsets.put(next, offset)
+            offsets(next) = offset
             offset + kind.size
 
       val slots: List[Slot] = numbers.map: number =>
         val draft = drafts.get(number)
-        val offset = if offsets.containsKey(number) then offsets.get(number).toInt else 0
+        val offset = offsets.fetch(number, 0)
 
         val link = if !draft.kind.linking then -1 else
           linked += 1
@@ -335,7 +335,7 @@ private[stratiform] object RatelLayout:
 
         Slot
           ( number, draft.keywordIndex, draft.keyword, draft.required, draft.kind, offset,
-            if bits.containsKey(number) then bits.get(number).toInt else -1, draft.indexes,
+            bits.fetch(number, -1), draft.indexes,
             link )
 
       val indexed: java.util.ArrayList[Slot] = java.util.ArrayList()

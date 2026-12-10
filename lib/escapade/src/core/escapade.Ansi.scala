@@ -110,7 +110,7 @@ object Ansi extends Ansi2:
   class State:
     val plain: TextBuilder = TextBuilder()
     val styles: Scroll[Long] = Scroll[Long]()
-    val hyperlinks: scm.HashMap[Int, Text] = scm.HashMap.empty
+    val hyperlinks: Registry.Shared[Int, Text] = Registry.Shared()
     val insertions: scm.TreeMap[Int, Text] = scm.TreeMap.empty
     // [field-purity] plain mutable var in non-Stateful parse State
     @scala.caps.unsafe.untrackedCaptures
@@ -162,7 +162,8 @@ object Ansi extends Ansi2:
 
       if triggerLink then linkArmed = false
 
-      if !text.hyperlinks.nil then text.hyperlinks.each: (k, v) => hyperlinks(n + k) = v
+      if !text.hyperlinks.nil then text.hyperlinks.each: (k, v) =>
+        hyperlinks(_(n + k) = v)
 
       if text.insertions.nonEmpty then text.insertions.each: (k, v) => insertions(n + k) = v
 
@@ -178,7 +179,8 @@ object Ansi extends Ansi2:
 
     def pushLinkFrame(bracket: Char, url: Text): Unit =
       stack = Frame.Link(bracket) :: stack
-      hyperlinks(plain.length) = url
+      val start = plain.length
+      hyperlinks(_(start) = url)
       linkArmed = true
 
     def pushEscapeFrame(bracket: Char, on: Text, off: Text): Unit =
@@ -330,7 +332,7 @@ object Ansi extends Ansi2:
       Teletype
         ( plainText,
           newStyles,
-          state.hyperlinks.to(Map),
+          state.hyperlinks(_.snapshot()),
           state.insertions.to(TreeMap),
           newBoundaries )
 

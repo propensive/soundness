@@ -48,4 +48,4 @@ object Session:
   given inspectable: [session <: Session] => session is Inspectable = session =>
     t"Session(${session.key.inspect})"
 
-case class Session(key: Text) extends Findable
+case class Session(key: Text) extends Findable derives Discernible

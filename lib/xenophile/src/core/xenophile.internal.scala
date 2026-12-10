@@ -195,20 +195,20 @@ object Xenophile:
   // Reads the definitions resource at `path` and parses it with the grammar for `origin`.
   // Parsed definitions are cached by resource path for the lifetime of a compilation run, so that
   // navigating a chain like `play.scene.play` parses each resource once instead of per access.
-  private val parsed: scala.collection.mutable.HashMap[Text, Map[Text, Map[Text, Prototype]]] =
-    scala.collection.mutable.HashMap()
+  // A resource is parsed outside the cache's block, so two threads may both parse one which is
+  // new; each stores the same definitions.
+  private val parsed: Registry.Shared[Text, Map[Text, Map[Text, Prototype]]] = Registry.Shared()
 
   def definitions(origin: Type, path: Text)(using Quotes): Map[Text, Map[Text, Prototype]] =
-    Universal.synchronized(parsed):
-      parsed.at(path).or:
-        val stream = Optional(runtimeClass(this).getResourceAsStream(path.s)).or:
-          halt(m"could not read foreign definitions at $path on the classpath")
+    parsed(_.at(path)).or:
+      val stream = Optional(runtimeClass(this).getResourceAsStream(path.s)).or:
+        halt(m"could not read foreign definitions at $path on the classpath")
 
-        val content = scala.io.Source.fromInputStream(stream).mkString.tt
-        val result = dialectFor(origin).parse(content)
-        parsed(path) = result
+      val content = scala.io.Source.fromInputStream(stream).mkString.tt
+      val result = dialectFor(origin).parse(content)
+      parsed(_(path) = result)
 
-        result
+      result
 
   // Collects every `type X = …` member from a (possibly nested) refinement type into a map.
   private[xenophile] def refinements(tpe: Type)(using Quotes)

@@ -41,7 +41,7 @@ import dotty.tools.tasty.{TastyBuffer, TastyFormat, TastyHeaderUnpickler, TastyR
     UnpickleException}
 
 import anticipation.*
-import rudiments.at
+import rudiments.{at, each}
 import vacuous.*
 
 import Pickled.*
@@ -151,19 +151,27 @@ object Unpickler:
     import reader.*
     import TastyFormat.*
 
-    private val types = mutable.HashMap[Int, Type]()
-    private val trees = mutable.HashMap[Int, Tree]()
-    private val definitions = mutable.LinkedHashMap[Int, Tree]()
+    // Each is read and written in a block of its own: what is read between the two reaches
+    // other addresses, and so these tables, itself.
+    private val types: Registry.Shared[Int, Type] = Registry.Shared()
+    private val trees: Registry.Shared[Int, Tree] = Registry.Shared()
+    private val definitions: Registry.Shared[Int, Tree] = Registry.Shared()
 
     def readFile(): File =
       val statements = until(endAddr)(readTopLevel())
 
-      val binders = types.collect:
-        case (address, binder @ (Type.Method(_, _, _, _, _) | Type.Poly(_, _, _, _)
-            | Type.Lambda(_, _, _, _) | Type.Recursive(_, _))) =>
-          address -> binder
+      val binders = Registry[Int, Type]()
 
-      File(statements.to(List), definitions.to(Map), binders.to(Map))
+      types(_.snapshot()).each: (address, tpe) =>
+        tpe match
+          case Type.Method(_, _, _, _, _) | Type.Poly(_, _, _, _) | Type.Lambda(_, _, _, _)
+              | Type.Recursive(_, _) =>
+            binders(address) = tpe
+
+          case _ =>
+            ()
+
+      File(statements.to(List), definitions(_.snapshot()), Map.freeze(binders))
 
     private def name(): Name = names(readNameRef().index)
     private def text(): Text = name().text
@@ -319,27 +327,30 @@ object Unpickler:
         case THIS => Type.This(readType())
 
         case RECtype =>
-          types.get(start) match
-            case Some(tpe) =>
+          types(_.probe(start, Unset)) match
+            case tpe: Type =>
               skipTree(tag)
               tpe
 
-            case None =>
+            case Unset =>
               val recursive = Type.Recursive(start, readType())
-              types(start) = recursive
+              types(_(start) = recursive)
               recursive
 
         case RECthis => Type.RecursiveThis(readAddr().index)
 
         case SHAREDtype =>
           val address = readAddr().index
-          types.getOrElseUpdate(address, at(address)(readType()))
+          types(_.probe(address, Unset)).or:
+            val shared = at(address)(readType())
+            types(_(address) = shared)
+            shared
 
         case BYNAMEtype => Type.ByName(readType())
         case _          => Type.Literal(readConstant(tag))
 
       val result = if tag < firstLengthTreeTag then simpleType() else lengthType()
-      types(start) = result
+      types(_(start) = result)
       result
 
     private def readConstant(tag: Int): Constant = tag match
@@ -478,12 +489,12 @@ object Unpickler:
     private def readDefinition(): Tree =
       val start = currentAddr.index
 
-      trees.get(start) match
-        case Some(tree) =>
+      trees(_.probe(start, Unset)) match
+        case tree: Tree =>
           skipTree()
           tree
 
-        case None =>
+        case Unset =>
           val tag = readByte()
           val end = readEnd()
           val name = this.name()
@@ -516,8 +527,8 @@ object Unpickler:
               throw UnpickleException(s"unknown definition tag ${astTagToString(other)}")
 
           finish(tag, end)
-          trees(start) = tree
-          definitions(start) = tree
+          trees(_(start) = tree)
+          definitions(_(start) = tree)
           tree
 
     // Parameter clauses: runs of type parameters or term parameters, an `EMPTYCLAUSE` for `()`,
@@ -579,7 +590,10 @@ object Unpickler:
       case SHAREDterm =>
         readByte()
         val address = readAddr().index
-        trees.getOrElseUpdate(address, at(address)(readTpt()))
+        trees(_.probe(address, Unset)).or:
+          val shared = at(address)(readTpt())
+          trees(_(address) = shared)
+          shared
 
       case BLOCK =>
         // A type tree may be preceded by the type aliases it needs, as a block.
@@ -642,7 +656,10 @@ object Unpickler:
       def simpleTree(): Tree = tag match
         case SHAREDterm =>
           val address = readAddr().index
-          trees.getOrElseUpdate(address, at(address)(readTree()))
+          trees(_.probe(address, Unset)).or:
+            val shared = at(address)(readTree())
+            trees(_(address) = shared)
+            shared
 
         case IDENT =>
           val name = this.name()
@@ -780,7 +797,7 @@ object Unpickler:
             val tpe = readType()
             val pattern = readTree()
             val bind = Tree.Bind(start, name, tpe, pattern, readModifiers(end))
-            definitions(start) = bind
+            definitions(_(start) = bind)
             bind
 
           case ALTERNATIVE => Tree.Alternative(until(end)(readTree()).to(List))
@@ -872,7 +889,7 @@ object Unpickler:
         result
 
       val tree = if tag < firstLengthTreeTag then simpleTree() else lengthTree()
-      trees(start) = tree
+      trees(_(start) = tree)
       tree
 
     // Skips the subtree at the current address, by its tag's category. A number is stepped over

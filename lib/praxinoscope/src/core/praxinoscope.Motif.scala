@@ -32,7 +32,6 @@
                                                                                                   */
 package praxinoscope
 
-import scala.collection.concurrent.TrieMap
 import scala.collection.mutable.ArrayBuffer
 
 import anticipation.*
@@ -68,7 +67,7 @@ object Motif:
   // The largest repetition bound RE2 accepts in `{n,m}`.
   val maxRepetition: Int = 1000
 
-  private val stagedMotifs: TrieMap[String, Motif] = TrieMap()
+  private val stagedMotifs: Atomic.Ref[Map[String, Motif]] = Atomic.Ref(Map())
 
   // Reconstructs a compile-time-staged Motif. A `case r"…" =>` expansion runs its extractor
   // construction on EVERY match, so the program (by-name) is materialized only on the first
@@ -77,7 +76,13 @@ object Motif:
   // structural node plays no part in matching once compiled, so it is not staged and a staged
   // Motif's `node` is `Empty`.
   def staged(pattern: Text, captures: Int, program: => Program): Motif =
-    stagedMotifs.getOrElseUpdate(pattern.s, Motif(pattern, Node.Empty, captures, program))
+    val key = pattern.s
+
+    stagedMotifs().at(key).or:
+      val made = Motif(pattern, Node.Empty, captures, program)
+
+      stagedMotifs.revise { map => if map.defines(key) then map else map.define(key, made) }
+      . at(key).or(made)
 
   def apply(text: Text): Motif raises Motif.Error = parse(text)
 
@@ -863,15 +868,19 @@ object Motif:
           "word"   -> word,
           "xdigit" -> Ranges('0', '9').union(Ranges('A', 'F')).union(Ranges('a', 'f')) )
 
-    private val unicodeClasses: scala.collection.concurrent.TrieMap[String, Optional[Ranges]] =
-      scala.collection.concurrent.TrieMap()
+    private val unicodeClasses: Atomic.Ref[Map[String, Optional[Ranges]]] = Atomic.Ref(Map())
 
     // A Unicode general category (`L`, `Lu`, `Nd`, …) or script (`Greek`, `Han`, …) by the name
     // RE2's `\p{…}` uses, or `Unset` if no such class exists. `Any` is RE2's name for the whole
     // domain. General categories are matched by prefix, so the one-letter `L` is the union of
     // `Lu`, `Ll`, `Lt`, `Lm` and `Lo`, exactly as RE2 defines it.
     def unicode(name: String): Optional[Ranges] =
-      unicodeClasses.getOrElseUpdate(name, compute(name))
+      val known = unicodeClasses()
+
+      if known.defines(name) then known.at(name) else
+        val made = compute(name)
+        unicodeClasses.revise(_.define(name, made))
+        made
 
     private def compute(name: String): Optional[Ranges] =
       if name == "Any" then anySymbol

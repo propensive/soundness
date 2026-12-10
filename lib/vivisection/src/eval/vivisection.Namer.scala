@@ -32,7 +32,6 @@
                                                                                                   */
 package vivisection
 
-import scala.collection.concurrent as scc
 
 import anticipation.*
 import digression.*
@@ -54,7 +53,7 @@ class Namer(classpath: LocalClasspath):
   private lazy val classloader: Classloader =
     classpath.classloader(Classloader.Delegation.Preferential)
 
-  private val files: scc.TrieMap[Text, Optional[Tasty.File]] = scc.TrieMap()
+  private val files: Registry.Shared[Text, Optional[Tasty.File]] = Registry.Shared()
 
   def define(cls: Text, path: Text, line: Int): Optional[Text] =
     load(cls).let: tasty =>
@@ -66,7 +65,10 @@ class Namer(classpath: LocalClasspath):
           if owner == t"" then name else t"$owner.$name"
 
   private def load(name: Text): Optional[Tasty.File] =
-    files.getOrElseUpdate(name, fetch(name.s))
+    if files(_.defines(name)) then files(_.fetch(name, Unset)) else
+      val file = fetch(name.s)
+      files(_(name) = file)
+      file
 
   // The resource path keeps the binary name exactly as the SMAP records it — `$u002E` escapes
   // are part of the file name on the classpath — and a miss walks outwards through `$`-joined

@@ -637,7 +637,7 @@ object internal:
       // duplicate. (`locomotion`'s optic tests hit exactly this: `wisteria$1` and `wisteria$10`
       // both matching `Encodable in Protobuf`.) The pretty-print is the price of a canonical key;
       // the `=:=` fallback below covers lookups, but dedup has to be right at insertion.
-      val reachable = scala.collection.mutable.LinkedHashMap[Text, Type]()
+      val reachable = Register[Text, Type]()
       val seen = Pool[Text]()
 
       // A codec (`List[T]`, …) is matched first and its element types followed, so a structural
@@ -645,7 +645,10 @@ object internal:
       // non-codec type already resolves elsewhere (skip it) or must be derived structurally (a
       // sibling). The root is always derived structurally — never probed (it would otherwise find
       // its own `derives` companion given and make the block self-reference, a lazy-val cycle).
-      def visit(raw: Type, isRoot: Boolean, seen: Pool[Text]^): Unit =
+      def visit
+        ( raw: Type, isRoot: Boolean, seen: Pool[Text]^, reachable: Register[Text, Type]^ )
+      :   Unit =
+
         val tpe = unvarying(raw.dealias)
         val key = tpe.show
 
@@ -653,9 +656,14 @@ object internal:
         // `variant` though it may be the same type: a `::[Int]` is derived, its field `next` is
         // a `List[Int]`, and that has the variant `::[Int] & List[Int]`. Two givens for it
         // would be ambiguous, so one which is already to be derived is not derived again.
-        def derived: Boolean = tpe match
-          case Type.Intersection(_, _) => reachable.values.exists(_ =:= tpe)
-          case _                       => false
+        val derived: Boolean = tpe match
+          case Type.Intersection(_, _) =>
+            var found = false
+            reachable.each { (name, kept) => if kept =:= tpe then found = true }
+            found
+
+          case _ =>
+            false
 
         if !seen.has(key) && !derived then
           seen.add(key)
@@ -671,12 +679,12 @@ object internal:
           // whose key uses a different typeclass) is simply not made a sibling here; it resolves at
           // the field site.
           if isCodec(tpe, arguments) || codecProbe(tpe, arguments)
-          then arguments.each(visit(_, false, seen))
+          then arguments.each(visit(_, false, seen, reachable))
           else if isSumType(tpe) then
             if isRoot || !resolvableNonStructural(typeclassConstructor, tpe) then
               reachable(key) = tpe
 
-              variants(tpe).each: child => visit(variantWith(child, tpe), false, seen)
+              variants(tpe).each: child => visit(variantWith(child, tpe), false, seen, reachable)
           else if isProductType(tpe) then
             // A path-carrier (a specialised spine type) is always derived; else probe as before.
             val carrier = refinementMember(tpe, "VRoot").present
@@ -692,7 +700,7 @@ object internal:
               fields(product).each: field =>
                 val fieldType = product.memberType(field)
 
-                context.lay(visit(fieldType, false, seen)): context =>
+                context.lay(visit(fieldType, false, seen, reachable)): context =>
                   // Spine field → specialised carrier sibling; overridden leaf → no sibling (the
                   // value comes from the given's runtime map); else a shared default sibling.
                   val childPath = context.child(field.name.s)
@@ -703,9 +711,9 @@ object internal:
                   if context.keys.lay(false)(_.has(childPath)) then
                     ()
                   else if spinal(context.keys, typeclassConstructor, fieldType, childPath) then
-                    visit(carrierType(fieldType, context.root, childPath), false, seen)
+                    visit(carrierType(fieldType, context.root, childPath), false, seen, reachable)
                   else
-                    visit(fieldType, false, seen)
+                    visit(fieldType, false, seen, reachable)
           else
             tpe match
               // An alias like `Optional[P]` dealiases to a union (`Unset | P`) with no type
@@ -719,7 +727,8 @@ object internal:
               // expands capability givens at macro time, which perturbs capture-checking state.
               case Type.Union(left, right) =>
                 def branch(part: Type): Unit =
-                  if !(part.dealias <:< Type[scala.Singleton]) then visit(part, false, seen)
+                  if !(part.dealias <:< Type[scala.Singleton])
+                  then visit(part, false, seen, reachable)
 
                 branch(left)
                 branch(right)
@@ -728,18 +737,21 @@ object internal:
                 ()
 
       val rootType = Type[derivation].dealias
-      visit(rootType, isRoot = true, seen)
+      visit(rootType, isRoot = true, seen, reachable)
 
       // One given for each type reached, whose body is `self.derivedOne[tpe]`. The `field`
       // resolutions inside `derivedOne` are made when that is expanded, in the given's own scope —
       // where the sibling givens are.
       val siblings: List[(Text, Type, Definition.Val)] =
-        reachable.iterator.zipWithIndex.map: (entry, index) =>
-          val (key, tpe) = entry
-          val body = Term.TypeApply(self.select(derivedOne), tpe)
-          (key, tpe, Definition.Given(("wisteria$"+index).tt, instanceOf(tpe), body))
+        val builder = scala.List.newBuilder[(Text, Type, Definition.Val)]
+        var index = 0
 
-        . to(List)
+        reachable.each: (key, tpe) =>
+          val body = Term.TypeApply(self.select(derivedOne), tpe)
+          builder += ((key, tpe, Definition.Given(("wisteria$"+index).tt, instanceOf(tpe), body)))
+          index += 1
+
+        builder.result().to(List)
 
       val siblingByKey: Map[Text, Definition.Val] =
         siblings.map { (key, _, definition) => key -> definition }.to[Map]

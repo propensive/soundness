@@ -32,7 +32,7 @@
                                                                                                   */
 package orthodoxy
 
-import java.util.concurrent as juc
+import rudiments.at
 
 import beneficence.*
 import inimitable.*
@@ -55,7 +55,7 @@ object Authorizations:
 // The web application's store of each session's authorization, for the `oauth` and `require`
 // middleware
 class Authorizations() extends Findable:
-  private val data: juc.ConcurrentHashMap[Session, Authorizations.State] = juc.ConcurrentHashMap()
+  private val data: Registry.Shared[Session, Authorizations.State] = Registry.Shared()
 
-  def update(session: Session, state: Authorizations.State): Unit = data.put(session, state)
-  def apply(session: Session): Optional[Authorizations.State] = Optional(data.get(session))
+  def update(session: Session, state: Authorizations.State): Unit = data(_(session) = state)
+  def apply(session: Session): Optional[Authorizations.State] = data(_.at(session))

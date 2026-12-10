@@ -38,7 +38,7 @@ import java.nio.channels as jnc
 import java.util.concurrent.atomic as juca
 
 import anticipation.*
-import rudiments.Mutex
+import rudiments.{Mutex, at}
 import vacuous.*
 import zephyrine.u8
 
@@ -170,18 +170,18 @@ extends SegmentOffheap(segment), FilesystemBackend.Mapping:
 private[galilei] object SharedLocks:
   private final class Held(val channel: jnc.FileChannel, val lock: jnc.FileLock, var count: Int)
 
-  private val held: java.util.HashMap[String, Held] = java.util.HashMap()
+  private val held: Registry.Shared[String, Held] = Registry.Shared()
   private val mutex: Mutex = Mutex()
 
   // The channel through which a file is mapped by its readers, or nothing if another has the
   // file for changing.
   def acquire(key: String, path: java.nio.file.Path): Option[jnc.FileChannel] = mutex:
-    val found: Held | Null = held.get(key)
+    val found: Optional[Held] = held(_.at(key))
 
-    if found != null then
+    found.let: found =>
       found.count += 1
       Some(found.channel)
-    else
+    . or:
       val channel = jnc.FileChannel.open(path, java.nio.file.StandardOpenOption.READ).nn
 
       val lock: jnc.FileLock | Null =
@@ -192,15 +192,14 @@ private[galilei] object SharedLocks:
         channel.close()
         None
       else
-        held.put(key, Held(channel, lock, 1))
+        val holding = Held(channel, lock, 1)
+        held(_(key) = holding)
         Some(channel)
 
   def release(key: String): Unit = mutex:
-    val found: Held | Null = held.get(key)
-
-    if found != null then
+    held(_.at(key)).let: found =>
       found.count -= 1
 
       if found.count == 0 then
-        held.remove(key)
+        held(_.remove(key))
         try found.lock.release() finally found.channel.close()

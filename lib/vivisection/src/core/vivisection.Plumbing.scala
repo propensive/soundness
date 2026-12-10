@@ -32,7 +32,6 @@
                                                                                                   */
 package vivisection
 
-import scala.collection.concurrent as scc
 
 import anticipation.*
 import gossamer.*
@@ -78,70 +77,71 @@ private[vivisection] object Plumbing:
     siblings.exists(_.name.starts(t"$name$$lzyINIT"))
 
   object Pool:
-    val empty: Pool = Pool(scc.TrieMap())
+    val empty: Pool = Pool(Map())
 
     // Parses `count - 1` entries in classfile order. Only the entries a method reference chains
     // through are kept — Utf8, the three reference kinds and NameAndType — and every other kind
     // is skipped by its fixed width. Longs and doubles occupy two indices.
     def parse(count: Int, reader: Jdwp.Reader^): Pool =
-      val entries: scc.TrieMap[Int, Entry] = scc.TrieMap()
+      val entries = Registry[Int, Entry]()
 
-      def recur(index: Int): Unit = if index < count && reader.remaining > 0 then
-        val tag = reader.byte() & 0xff
+      def recur(index: Int, entries: Registry[Int, Entry]^): Unit =
+        if index < count && reader.remaining > 0 then
+          val tag = reader.byte() & 0xff
 
-        tag match
-          case 1 =>
-            val length = reader.short() & 0xffff
-            entries(index) = Entry.Utf8(reader.modifiedUtf8(length))
-            recur(index + 1)
+          tag match
+            case 1 =>
+              val length = reader.short() & 0xffff
+              entries(index) = Entry.Utf8(reader.modifiedUtf8(length))
+              recur(index + 1, entries)
 
-          case 9 | 10 | 11 =>
-            val cls = reader.short() & 0xffff
-            entries(index) = Entry.Ref(cls, reader.short() & 0xffff)
-            recur(index + 1)
+            case 9 | 10 | 11 =>
+              val cls = reader.short() & 0xffff
+              entries(index) = Entry.Ref(cls, reader.short() & 0xffff)
+              recur(index + 1, entries)
 
-          case 12 =>
-            val name = reader.short() & 0xffff
-            entries(index) = Entry.NameAndType(name, reader.short() & 0xffff)
-            recur(index + 1)
+            case 12 =>
+              val name = reader.short() & 0xffff
+              entries(index) = Entry.NameAndType(name, reader.short() & 0xffff)
+              recur(index + 1, entries)
 
-          case 5 | 6 =>
-            reader.skip(8)
-            recur(index + 2)
+            case 5 | 6 =>
+              reader.skip(8)
+              recur(index + 2, entries)
 
-          case 3 | 4 | 17 | 18 =>
-            reader.skip(4)
-            recur(index + 1)
+            case 3 | 4 | 17 | 18 =>
+              reader.skip(4)
+              recur(index + 1, entries)
 
-          case 15 =>
-            reader.skip(3)
-            recur(index + 1)
+            case 15 =>
+              reader.skip(3)
+              recur(index + 1, entries)
 
-          case 7 | 8 | 16 | 19 | 20 =>
-            reader.skip(2)
-            recur(index + 1)
+            case 7 | 8 | 16 | 19 | 20 =>
+              reader.skip(2)
+              recur(index + 1, entries)
 
-          case _ =>
-            () // an unknown tag: its width is unknown too, so the rest of the pool is lost
+            case _ =>
+              () // an unknown tag: its width is unknown too, so the rest of the pool is lost
 
-      recur(1)
-      Pool(entries)
+      recur(1, entries)
+      Pool(entries.snapshot())
 
   enum Entry:
     case Utf8(text: Text)
     case Ref(cls: Int, nameAndType: Int)
     case NameAndType(name: Int, descriptor: Int)
 
-  class Pool(entries: scc.TrieMap[Int, Entry]):
-    private def utf8(index: Int): Optional[Text] = entries.get(index) match
-      case scala.Some(Entry.Utf8(text)) => text
-      case _                            => Unset
+  class Pool(entries: Map[Int, Entry]):
+    private def utf8(index: Int): Optional[Text] = entries.at(index) match
+      case Entry.Utf8(text) => text
+      case _                => Unset
 
     // The name of the member a method-reference entry names.
-    def memberName(index: Int): Optional[Text] = entries.get(index) match
-      case scala.Some(Entry.Ref(_, nameAndType)) => entries.get(nameAndType) match
-        case scala.Some(Entry.NameAndType(name, _)) => utf8(name)
-        case _                                      => Unset
+    def memberName(index: Int): Optional[Text] = entries.at(index) match
+      case Entry.Ref(_, nameAndType) => entries.at(nameAndType) match
+        case Entry.NameAndType(name, _) => utf8(name)
+        case _                          => Unset
 
       case _ =>
         Unset

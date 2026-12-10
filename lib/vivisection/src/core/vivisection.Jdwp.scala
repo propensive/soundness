@@ -38,7 +38,6 @@ import java.nio.charset as jnc
 import java.util.concurrent as juc
 
 import scala.caps
-import scala.collection.concurrent as scc
 
 import anticipation.*
 import coaxial.*
@@ -49,7 +48,7 @@ import coaxial.*
 // caller's argument lists, of a handful of elements.
 import denominative.dysasymptotics.linearSize
 import denominative.size
-import rudiments.{Atomic, collect, each}
+import rudiments.{Atomic, at, collect, each}
 import contingency.*
 import fulminate.*
 import gossamer.*
@@ -838,7 +837,7 @@ object Jdwp:
   class Connection private[vivisection] (monitor: Monitor, note: Diagnostics)
   extends anticipation.Durable:
     private val counter: Atomic[Int] = Atomic(0)
-    private val pending: scc.TrieMap[Int, Promise[Connection.Reply]] = scc.TrieMap()
+    private val pending: Registry.Shared[Int, Promise[Connection.Reply]] = Registry.Shared()
     private[vivisection] val outgoing: Relay[Data] = Relay()
 
     // Composite events queue here for the dispatcher: a plain blocking queue rather than a relay,
@@ -854,10 +853,10 @@ object Jdwp:
     // Registered breakpoint handlers, keyed by (event kind, request id), and the composites no
     // handler claimed. A handler captures session capabilities, which the map cannot carry, so it
     // is held behind an untracked field; every handler dies with this sealed session anyway.
-    private val handlers: scc.TrieMap[(Int, Int), Connection.Slot] = scc.TrieMap()
-    private val preparers: scc.TrieMap[Int, Connection.PrepareSlot] = scc.TrieMap()
-    private val smaps: scc.TrieMap[Long, Optional[digression.Smap]] = scc.TrieMap()
-    private val pools: scc.TrieMap[Long, Plumbing.Pool] = scc.TrieMap()
+    private val handlers: Registry.Shared[(Int, Int), Connection.Slot] = Registry.Shared()
+    private val preparers: Registry.Shared[Int, Connection.PrepareSlot] = Registry.Shared()
+    private val smaps: Registry.Shared[Long, Optional[digression.Smap]] = Registry.Shared()
+    private val pools: Registry.Shared[Long, Plumbing.Pool] = Registry.Shared()
     private[vivisection] val unclaimed: Relay[Event.Composite] = Relay()
 
     // [synchronized] negotiated id-sizes var in Connection
@@ -867,18 +866,20 @@ object Jdwp:
     def sizes: IdSizes = sizes0
 
     private[vivisection] def register(kind: EventKind, request: Int)(handler: Halt => Unit): Unit =
-      handlers((kind.id, request)) = Connection.Slot(handler)
+      val slot = Connection.Slot(handler)
+      handlers(_((kind.id, request)) = slot)
 
     private[vivisection] def unregister(kind: EventKind, request: Int): Unit =
-      handlers.remove((kind.id, request))
+      handlers(_.remove((kind.id, request)))
 
     private[vivisection] def registerPrepare(request: Int)(handler: Event.ClassPrepared => Unit)
     :   Unit =
 
-      preparers(request) = Connection.PrepareSlot(handler)
+      val slot = Connection.PrepareSlot(handler)
+      preparers(_(request) = slot)
 
     private[vivisection] def unregisterPrepare(request: Int): Unit =
-      preparers.remove(request)
+      preparers(_.remove(request))
 
     // Drains composites until the connection closes, then closes the unclaimed stream that
     // `Debug.events` reads. The wait is a bounded poll re-checking `closed0`, never an unbounded
@@ -918,7 +919,7 @@ object Jdwp:
           cause:    Halt.Cause = Halt.Cause.Stopped )
       :   Unit =
 
-        handlers.get((kind.id, request)).foreach: slot =>
+        handlers(_.at((kind.id, request))).let: slot =>
           claimed = true
           suspended = thread
 
@@ -964,7 +965,7 @@ object Jdwp:
               Halt.Cause.Modification(cls, field, target, incoming))
 
         case event: Event.ClassPrepared =>
-          preparers.get(event.request).foreach: slot =>
+          preparers(_.at(event.request)).let: slot =>
             claimed = true
             suspended = event.thread
             slot.run(event)
@@ -983,10 +984,16 @@ object Jdwp:
     // Routes a decoded packet: a reply fulfils its pending promise (with the error code, or the
     // payload); a Composite command (command set 64, command 100) is enqueued for the dispatcher.
     private[vivisection] def dispatch(packet: Packet): Unit =
-      if packet.reply then pending.remove(packet.id).foreach: promise =>
-        promise.offer:
-          if packet.code != 0 then Connection.Reply.Failed(packet.code)
-          else Connection.Reply.Ok(packet.body)
+      if packet.reply then
+        val settled = pending: promises =>
+          val promise = promises.at(packet.id)
+          promises.remove(packet.id)
+          promise
+
+        settled.let: promise =>
+          promise.offer:
+            if packet.code != 0 then Connection.Reply.Failed(packet.code)
+            else Connection.Reply.Ok(packet.body)
       else if packet.commandSet == 64 && packet.command == 100 then
         composites.put(Event.composite(Reader(packet.body, sizes0)))
 
@@ -995,8 +1002,12 @@ object Jdwp:
     // settled before (or without) meeting the sentinel.
     private[vivisection] def disconnect(): Unit =
       closed0() = true
-      pending.values.foreach(_.offer(Connection.Reply.Failed(-1)))
-      pending.clear()
+      val unsettled = pending: promises =>
+        val all = promises.values
+        promises.clear()
+        all
+
+      unsettled.each(_.offer(Connection.Reply.Failed(-1)))
       composites.put(Connection.Terminate)
 
     // The seam beneath every command: allocate an id, frame the request, and await the raw reply.
@@ -1007,7 +1018,7 @@ object Jdwp:
       val writer = Writer(sizes0)
       write(writer)
       val promise = Promise[Connection.Reply]()
-      pending(id) = promise
+      pending(_(id) = promise)
       outgoing.put(Packet.command(id, set, command, writer.data))
 
       // On the dispatcher itself — a handler issuing a command — the reply is awaited by pumping
@@ -1155,8 +1166,10 @@ object Jdwp:
     // The class's parsed SMAP, memoized for the session — including its absence, so a class
     // with no debug extension (or a VM without the capability) costs one round trip, ever.
     def smap(cls: ReferenceTypeId)(using Tactic[Debugger.Error]): Optional[digression.Smap] =
-      smaps.getOrElseUpdate
-        ( cls.long, safely(sourceDebugExtension(cls)).let(digression.Smap.parse(_)) )
+      if smaps(_.defines(cls.long)) then smaps(_.fetch(cls.long, Unset)) else
+        val parsed = safely(sourceDebugExtension(cls)).let(digression.Smap.parse(_))
+        smaps(_(cls.long) = parsed)
+        parsed
 
     def sourceDebugExtension(cls: ReferenceTypeId)
       ( using Tactic[Debugger.Error] )
@@ -1180,7 +1193,10 @@ object Jdwp:
     // carry, and memoized: the step filter consults it for every class it first lands in. Needs
     // `canGetConstantPool`; without it the pool is empty and no forwarder is recognised.
     def constantPool(cls: ReferenceTypeId)(using Tactic[Debugger.Error]): Plumbing.Pool =
-      pools.getOrElseUpdate(cls.long, safely(constantPool0(cls)).or(Plumbing.Pool.empty))
+      pools(_.at(cls.long)).or:
+        val pool = safely(constantPool0(cls)).or(Plumbing.Pool.empty)
+        pools(_(cls.long) = pool)
+        pool
 
     private def constantPool0(cls: ReferenceTypeId)(using Tactic[Debugger.Error])
     :   Plumbing.Pool =

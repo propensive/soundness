@@ -36,7 +36,6 @@ import java.io as ji
 import java.net as jn
 import java.net.http as jnh
 import java.nio.channels as jnc
-import java.util.concurrent as juc
 import javax.net.ssl as jns
 
 import anticipation.*
@@ -49,6 +48,7 @@ import rudiments.*
 import telekinesis.*
 import turbulence.*
 import urticose.*
+import vacuous.*
 import zephyrine.*
 
 // Build the underlying Java client with redirect-following disabled — the
@@ -57,18 +57,22 @@ import zephyrine.*
 // cap and would shadow the limit we summon. Java clients are immutable per
 // SSL configuration, so one is built and cached for each distinct
 // `TlsAcceptance` in use.
-private val javaClients: juc.ConcurrentHashMap[TlsAcceptance, jnh.HttpClient] =
-  juc.ConcurrentHashMap()
+private val javaClients: Registry.Shared[TlsAcceptance, jnh.HttpClient] = Registry.Shared()
 
+// Two threads which first ask for the same acceptance may each build a client; the first to be
+// kept is the one both then use.
 private def javaClient(using acceptance: TlsAcceptance): jnh.HttpClient =
-  javaClients.computeIfAbsent(acceptance, { acceptance0 =>
-    val (context, parameters) = acceptance0.nn.materialize()
+  javaClients(_.at(acceptance)).or:
+    val (context, parameters) = acceptance.materialize()
 
-    jnh.HttpClient.newBuilder.nn
-    . followRedirects(jnh.HttpClient.Redirect.NEVER).nn
-    . sslContext(context).nn
-    . sslParameters(parameters).nn
-    . build.nn }).nn
+    val client =
+      jnh.HttpClient.newBuilder.nn
+      . followRedirects(jnh.HttpClient.Redirect.NEVER).nn
+      . sslContext(context).nn
+      . sslParameters(parameters).nn
+      . build.nn
+
+    javaClients(_.establish(acceptance)(client))
 
 private def buildJavaRequest
   ( uri:         jn.URI,

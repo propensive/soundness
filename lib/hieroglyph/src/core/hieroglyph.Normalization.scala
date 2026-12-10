@@ -41,6 +41,7 @@ import anticipation.*
 import denominative.*
 import fulminate.*
 import rudiments.*
+import rudiments.sortingAlgorithms.timsort
 import vacuous.*
 
 // Canonical decomposition (NFD), from `UnicodeData.txt` version 16.0.0: combining classes
@@ -69,7 +70,7 @@ object Normalization:
       . or(panic(m"could not find hieroglyph/UnicodeData.txt on the classpath"))
 
     val cccPairs = scm.ArrayBuffer[(Int, Int)]()
-    val rawDecompositions = scm.HashMap[Int, sci.Vector[Int]]()
+    val rawDecompositions = Registry[Int, sci.Vector[Int]]()
 
     scala.io.Source.fromInputStream(in).getLines().foreach: line =>
       val fields = line.split(";", -1).nn
@@ -90,13 +91,16 @@ object Normalization:
 
     // Close the mappings recursively (canonical decompositions are acyclic and shallow) so that
     // runtime decomposition is a single table hit.
-    val closed = scm.HashMap[Int, sci.Vector[Int]]()
+    val closures = Registry[Int, sci.Vector[Int]]()
+    val raw: Map[Int, sci.Vector[Int]] = rawDecompositions.snapshot()
 
-    def close(codepoint: Int): sci.Vector[Int] = closed.getOrElseUpdate(
-      codepoint,
-      rawDecompositions.get(codepoint) match
-        case Some(decomposition) => decomposition.flatMap(close)
-        case None                => sci.Vector(codepoint))
+    def close(codepoint: Int, closed: Registry[Int, sci.Vector[Int]]^): sci.Vector[Int] =
+      closed.at(codepoint).or:
+        val made = raw.at(codepoint).lay(sci.Vector(codepoint)): decomposition =>
+          decomposition.flatMap(close(_, closed))
+
+        closed(codepoint) = made
+        made
 
     val sortedCcc = cccPairs.sortBy(_(0))
     val cccCodepoints = Array.allocate[Int](sortedCcc.length)
@@ -109,18 +113,20 @@ object Normalization:
       cccValues(index) = sortedCcc(index)(1).toByte
       index += 1
 
-    val sortedDecompositions =
-      rawDecompositions.keysIterator.to(sci.Vector).sorted.map: cp => (cp, close(cp))
+    val sortedDecompositions: List[(Int, sci.Vector[Int])] =
+      rawDecompositions.keys.to[List].sort.map: codepoint =>
+        (codepoint, close(codepoint, closures))
 
-    val decompCodepoints = Array.allocate[Int](sortedDecompositions.length)
-    val decompOffsets = Array.allocate[Int](sortedDecompositions.length + 1)
-    val dataLength = sortedDecompositions.iterator.map(_(1).length).sum
+    val decompCodepoints = Array.allocate[Int](rawDecompositions.size)
+    val decompOffsets = Array.allocate[Int](rawDecompositions.size + 1)
+    var dataLength = 0
+    sortedDecompositions.each { (codepoint, decomposition) => dataLength += decomposition.length }
     val decompData = Array.allocate[Int](dataLength)
 
     index = 0
     var offset = 0
 
-    sortedDecompositions.foreach: (codepoint, decomposition) =>
+    sortedDecompositions.each: (codepoint, decomposition) =>
       decompCodepoints(index) = codepoint
       decompOffsets(index) = offset
 

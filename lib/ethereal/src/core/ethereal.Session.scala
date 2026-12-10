@@ -38,7 +38,6 @@ import java.nio.file as jnf
 import java.util as ju
 
 import scala.caps
-import scala.collection.concurrent as scc
 import scala.unsafeExceptions.canThrowAny
 
 import anticipation.*
@@ -313,16 +312,16 @@ class Session
   private val creditLock: Mutex = Mutex()
   // A stream has been granted credit, or the launcher is gone.
   private val credited: Mutex.Condition = creditLock.condition()
-  private val credits: ju.HashMap[Text, Long] = ju.HashMap()
+  private val credits: Registry.Shared[Text, Long] = Registry.Shared()
   // Set once, by `gone`, while it holds `creditLock`, so that no waiter for credit can miss
   // it; an atomic cell because `terminal` also reads it, holding `exitLock` instead.
   private val launcherGone: Atomic.Bool = Atomic(false)
 
   private def openCredit(stream: Text): Unit = creditLock:
-    credits.put(stream, Session.window)
+    credits(_(stream) = Session.window)
 
   private def grant(stream: Text, bytes: Long): Unit = creditLock:
-    if credits.containsKey(stream) then credits.put(stream, credits.get(stream).nn + bytes)
+    credits { credits => credits.at(stream).let { credit => credits(stream) = credit + bytes } }
     credited.broadcast()
 
   // Waits until the stream has credit, then takes up to `want` of it; zero once the launcher
@@ -332,13 +331,12 @@ class Session
     var waiting = true
 
     while waiting do
-      if launcherGone() || !credits.containsKey(stream) then waiting = false
-      else
-        val credit: Long = credits.get(stream).nn
+      val held: Optional[Long] = if launcherGone() then Unset else credits(_.at(stream))
 
+      held.lay({ waiting = false }): credit =>
         if credit > 0 then
           allowed = want.min(credit.toInt).min(Session.chunk)
-          credits.put(stream, credit - allowed)
+          credits(_(stream) = credit - allowed)
           waiting = false
         else
           credited.await()
@@ -347,8 +345,8 @@ class Session
 
   // ── The streams ──────────────────────────────────────────────────────────────────────────
 
-  private val inputs: scc.TrieMap[Text, SessionInput] = scc.TrieMap()
-  private val outputs: scc.TrieMap[Text, SessionOutput] = scc.TrieMap()
+  private val inputs: Registry.Shared[Text, SessionInput] = Registry.Shared()
+  private val outputs: Registry.Shared[Text, SessionOutput] = Registry.Shared()
 
   private def input(stream: Text): SessionInput =
     // [field-purity] credit callback over session stored in stream's field
@@ -360,7 +358,7 @@ class Session
       if stream == t"stdin" then caps.unsafe.unsafeAssumePure { () => reading() } else () => ()
 
     val stream0 = SessionInput(stream, credit, reading0)
-    inputs(stream) = stream0
+    inputs(_(stream) = stream0)
     stream0
 
   private def output(stream: Text): SessionOutput =
@@ -373,7 +371,7 @@ class Session
         enqueue(encode(Message.Data(stream, chunk)), priority = false)
 
     val stream0 = SessionOutput(stream, allowance0, emit)
-    outputs(stream) = stream0
+    outputs(_(stream) = stream0)
     stream0
 
   val stdin: SessionInput = input(t"stdin")
@@ -420,8 +418,8 @@ class Session
       dead = true
       pending.broadcast()
 
-    inputs.values.foreach(_.end())
-    outputs.values.foreach(_.severed() = true)
+    inputs(_.values).each(_.end())
+    outputs(_.values).each(_.severed() = true)
     exitLock(reported.broadcast())
 
   def start(): Unit =
@@ -440,10 +438,10 @@ class Session
     while running do
       next() match
         case Message.Data(stream, bytes) =>
-          inputs.get(stream).foreach(_.push(bytes))
+          inputs(_.at(stream)).let(_.push(bytes))
 
         case Message.End(stream) =>
-          inputs.get(stream).foreach(_.end())
+          inputs(_.at(stream)).let(_.end())
 
         case Message.Credit(stream, bytes) =>
           grant(stream, bytes)
@@ -453,7 +451,7 @@ class Session
 
         case Message.Closed(stream) =>
           log(DaemonLogEvent.Closed(stream))
-          outputs.get(stream).foreach(_.severed() = true)
+          outputs(_.at(stream)).let(_.severed() = true)
 
         case Message.Signal(name, columns, rows, deadline) =>
           val interrupt: UnixSignal | WindowsSignal =
@@ -553,12 +551,12 @@ class Session
     finally
       source.let: source =>
         if !source.isEnded then send(Message.Closed(name))
-        inputs.remove(name)
+        inputs(_.remove(name))
 
       sink.let: sink =>
         sink.flush()
         send(Message.End(name))
-        outputs.remove(name)
+        outputs(_.remove(name))
 
   private def handle(source: Optional[SessionInput], sink: Optional[SessionOutput]): Handle =
     val reader: () -> Chain[Data] = () => source match

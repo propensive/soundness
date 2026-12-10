@@ -73,8 +73,7 @@ private[octogenarian] object Store:
   // are listed again only when a hash is in none of them, or one of them has gone; a pack whose
   // index is still there when they are is not loaded again, and one whose index has gone is
   // retired. They are listed by one thread at a time, so that no pack is loaded twice.
-  private val loaded: java.util.concurrent.ConcurrentHashMap[Text, List[Packfile]] =
-    java.util.concurrent.ConcurrentHashMap()
+  private val loaded: Registry.Shared[Text, List[Packfile]] = Registry.Shared()
 
   private val mutex: Mutex = Mutex()
 
@@ -83,38 +82,42 @@ private[octogenarian] object Store:
   :   List[Packfile] =
 
     val key = objects.encode
-    val cached = loaded.get(key)
+    val cached = if relist then Unset else loaded(_.at(key))
 
-    if cached != null && !relist then cached else mutex:
-      val current = loaded.get(key)
-      val known: List[Packfile] = if current == null then Nil else current
-      val directory = objects / "pack"
+    cached.or(mutex(relisted(objects, key)))
 
-      val listed: List[Packfile] =
-        if !directory.existent() then Nil else
-          def recur(paths: List[Path on Local], acc: List[Packfile]): List[Packfile] =
-            paths match
-              case path :: rest =>
-                if path.name.ends(t".idx") then
-                  val pack = Refstore.descend(directory, List(t"${path.name.skip(4, Rtl)}.pack"))
-                  val same = known.find(_.pack.encode == pack.encode)
+  private def relisted(objects: Path on Local, key: Text)
+    ( using Tactic[Git.Error], Tactic[Io.Error] )
+  :   List[Packfile] =
 
-                  recur
-                    ( rest,
-                      same.or(Packfile(pack, Packfile.loadIndex(path.read[Data]))) :: acc )
+    val known: List[Packfile] = loaded(_.at(key)).or(Nil)
+    val directory = objects / "pack"
 
-                else
-                  recur(rest, acc)
+    val listed: List[Packfile] =
+      if !directory.existent() then Nil else
+        def recur(paths: List[Path on Local], acc: List[Packfile]): List[Packfile] =
+          paths match
+            case path :: rest =>
+              if path.name.ends(t".idx") then
+                val pack = Refstore.descend(directory, List(t"${path.name.skip(4, Rtl)}.pack"))
+                val same = known.find(_.pack.encode == pack.encode)
 
-              case _ => acc.reverse
+                recur
+                  ( rest,
+                    same.or(Packfile(pack, Packfile.loadIndex(path.read[Data]))) :: acc )
 
-          recur(directory.children.to[List], Nil)
+              else
+                recur(rest, acc)
 
-      // A pack which is no longer listed is read no more, and gives up its mapping.
-      known.each: pack => if !listed.exists(Universal.eq(_, pack)) then pack.retire()
+            case _ => acc.reverse
 
-      loaded.put(key, listed)
-      listed
+        recur(directory.children.to[List], Nil)
+
+    // A pack which is no longer listed is read no more, and gives up its mapping.
+    known.each: pack => if !listed.exists(Universal.eq(_, pack)) then pack.retire()
+
+    loaded(_(key) = listed)
+    listed
 
   private def alternates(objects: Path on Local)(using Tactic[Io.Error], Tactic[Git.Error])
   :   List[Path on Local] =

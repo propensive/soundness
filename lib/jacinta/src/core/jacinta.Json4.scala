@@ -420,7 +420,7 @@ trait Json4:
     // provider's, at macro expansion, throws (see `Provider.fields`).
     private class Walk(root: Json, limit: Int = Int.MaxValue)(using Tactic[Json.Error]):
 
-      private val followed = scala.collection.mutable.HashMap[Text, Member]()
+      private val followed: Registry.Shared[Text, Member] = Registry.Shared()
       private type Sl[element] = scala.collection.immutable.List[element]
       private type SSet[element] = scala.collection.immutable.Set[element]
       private val Sl = scala.collection.immutable.List
@@ -714,12 +714,11 @@ trait Json4:
         val parts = allOf.map(member(_, seen)) ++ own
 
         if parts.forall(isRecord) then
-          val names = scala.collection.mutable.LinkedHashMap.empty[Text, Member]
+          // The first field of each name is kept, in the order they come.
+          val names = Pool[Text]()
+          val kept = parts.flatMap(recordFields).filter { (name, member) => names.admit(name) }
 
-          parts.flatMap(recordFields).foreach: (name, member) =>
-            if !names.contains(name) then names(name) = member
-
-          Member.Record(List.from(names.toList))
+          Member.Record(List.from(kept))
         else
           any
 
@@ -763,7 +762,10 @@ trait Json4:
         else if seen.contains(target) || seen.size >= limit then
           any
         else
-          followed.getOrElseUpdate(target, deref(target).let(member(_, seen.incl(target))).or(any))
+          followed(_.at(target)).or:
+            val found = deref(target).let(member(_, seen.incl(target))).or(any)
+            followed(_(target) = found)
+            found
 
     // The schema a provider is built from: JSON already parsed, or — through the conversions in
     // the companion, applied at the `into` parameter — anything readable as JSON, such as a

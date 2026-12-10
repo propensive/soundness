@@ -32,7 +32,6 @@
                                                                                                   */
 package xenophile
 
-import scala.collection.mutable as scm
 import scala.jdk.CollectionConverters.*
 
 import anticipation.*
@@ -112,11 +111,15 @@ object KotlinDialect extends Dialect:
     resolved(typeName).let(_.entries).or(Nil)
 
   // Cached per type name for the lifetime of a compilation run, like the core `parsed` cache.
-  private val cache: scm.HashMap[Text, Optional[Resolution]] = scm.HashMap()
-  private val mutex: Mutex = Mutex()
+  // A resolution is computed outside the cache's block, which it may enter again for another
+  // type.
+  private val cache: Registry.Shared[Text, Optional[Resolution]] = Registry.Shared()
 
   private def resolved(typeName: Text): Optional[Resolution] =
-    mutex(cache.getOrElseUpdate(typeName, compute(typeName)))
+    if cache(_.defines(typeName)) then cache(_.fetch(typeName, Unset)) else
+      val resolution = compute(typeName)
+      cache(_(typeName) = resolution)
+      resolution
 
   // Loads a class through this object's own classloader — the macro classloader, which sees the
   // unified downstream compile classpath — without running its static initializers. A nested

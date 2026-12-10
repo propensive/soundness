@@ -32,18 +32,16 @@
                                                                                                   */
 package punctuation
 
-import scala.collection.mutable
-
 import anticipation.*
 import gossamer.*
+import rudiments.at
 
 // Accumulates link reference definitions discovered during the block-parse
 // pass; consulted by the inline-parse pass for shortcut/collapsed/full
 // reference links. Stage 4 will populate this from `[label]: dest "title"`
 // definitions in paragraphs; for now it stays empty.
 private[punctuation] final class LinkRefs:
-  private val table: mutable.LinkedHashMap[Text, Markdown.LinkRef] =
-    mutable.LinkedHashMap()
+  private val table: Register.Shared[Text, Markdown.LinkRef] = Register.Shared()
 
   // CommonMark normalisation: trim, collapse internal whitespace runs, then
   // case-fold. We use `toUpperCase` rather than `toLowerCase` because Java's
@@ -75,11 +73,10 @@ private[punctuation] final class LinkRefs:
   // First definition wins (per CommonMark).
   def add(ref: Markdown.LinkRef): Unit =
     val key = normalize(ref.label)
-    if !table.contains(key) then table(key) = ref
+    table(_.establish(key)(ref))
 
   def lookup(label: Text): vacuous.Optional[Markdown.LinkRef] =
-    table.get(normalize(label)) match
-      case Some(ref) => ref
-      case None      => vacuous.Unset
+    val key = normalize(label)
+    table(_.at(key))
 
-  def all: List[Markdown.LinkRef] = table.values.to(List)
+  def all: List[Markdown.LinkRef] = table(_.values)

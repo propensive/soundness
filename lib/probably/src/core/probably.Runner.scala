@@ -32,7 +32,6 @@
                                                                                                   */
 package probably
 
-import java.util as ju
 import java.util.concurrent as juc
 
 import beneficence.*
@@ -164,8 +163,8 @@ object Runner:
 
     // Queued assertions not yet completed, per enclosing suite; and the suites whose block has
     // exited with assertions still pending, whose `ended` the last completion emits.
-    private val pending: ju.HashMap[Test.Id, Int] = ju.HashMap()
-    private val exited: ju.HashSet[Test.Id] = ju.HashSet()
+    private val pending: Registry.Shared[Test.Id, Int] = Registry.Shared()
+    private val exited: Pool.Shared[Test.Id] = Pool.Shared()
 
     def queued: Boolean = workerCount > 0
 
@@ -175,7 +174,9 @@ object Runner:
       val enclosing: List[Test.Id] = suites
 
       mutex:
-        enclosing.each: suite => pending.put(suite, pending.getOrDefault(suite, 0).nn + 1)
+        enclosing.each: suite =>
+          pending { pending => pending(suite) = pending.fetch(suite, 0) + 1 }
+
         if workers.nil then workers = (0 until workerCount).to(List).map(start(_))
 
       reporter.scheduled(report, id)
@@ -209,9 +210,9 @@ object Runner:
     private def settle(enclosing: List[Test.Id]): Unit =
       val ending: List[Test.Id] = mutex:
         enclosing.filter: suite =>
-          val left = pending.getOrDefault(suite, 0).nn - 1
-          pending.put(suite, left)
-          left == 0 && exited.remove(suite)
+          val left = pending(_.fetch(suite, 0)) - 1
+          pending(_(suite) = left)
+          left == 0 && exited(_.remove(suite))
 
       ending.each: suite => reporter.ended(report, suite, true)
 
@@ -363,9 +364,9 @@ object Runner:
       // With assertions still queued from within the block, the suite ends when the last of
       // them completes (see `settle`).
       val ended: Boolean = mutex:
-        if pending.getOrDefault(suite.id, 0).nn == 0 then true
+        if pending(_.fetch(suite.id, 0)) == 0 then true
         else
-          exited.add(suite.id)
+          exited(_.add(suite.id))
           false
 
       if ended then reporter.ended(report, suite.id, true)

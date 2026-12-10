@@ -33,7 +33,6 @@
 package exegesis
 
 import scala.caps
-import scala.collection.mutable as scm
 
 import anticipation.*
 import contingency.*
@@ -72,7 +71,8 @@ extends Lsp, caps.ExclusiveCapability:
   import Lsp.*
 
   // The store: pure, mutable data, touched only by the single-threaded dispatch loop.
-  private val states: scm.HashMap[Text, Document.State] = scm.HashMap()
+  private val states: proscenium.Registry.Shared[Text, Document.State] =
+    proscenium.Registry.Shared()
 
   // The fault recorded by the current dispatch's emitter, if any; collected (and cleared) by the
   // serve loop after each dispatch, and turned into an error response or a log message. The slot
@@ -123,7 +123,7 @@ extends Lsp, caps.ExclusiveCapability:
     fault0.fault = Unset
     result
 
-  private[exegesis] def uris: List[Text] = states.keys.to(List)
+  private[exegesis] def uris: List[Text] = states(_.keys).to[List]
 
   // The fault-aware conclusion of one dispatch: a fault recorded by the handler pre-empts its
   // result — for a request it becomes the error response, echoing the request's id; for a
@@ -137,7 +137,7 @@ extends Lsp, caps.ExclusiveCapability:
       .apply: id => JsonRpc.failure(fault.reason.code, fault.response, id)
 
   private[exegesis] def snapshot(uri: Text): Optional[TextDocumentItem] =
-    states.at(uri).let: state =>
+    states(_.at(uri)).let: state =>
       TextDocumentItem(state.uri, state.language, state.version, state.text)
 
   private def space(): Workspace^{this, caps.any} = Workspace(this)
@@ -163,7 +163,7 @@ extends Lsp, caps.ExclusiveCapability:
       val invoke: Focused[result] =
         Universal.cast[Lsp.Registry.Slot[Focused[result]]](handler).value
 
-      states.at(uri).lay(missing(uri, default)): state =>
+      states(_.at(uri)).lay(missing(uri, default)): state =>
         invoke(using Document(state), space(), emitter())
 
   private def focused1[payload, result](uri: Text)(default: result)(handler: AnyRef | Null)
@@ -174,7 +174,7 @@ extends Lsp, caps.ExclusiveCapability:
       val invoke: Focused1[payload, result] =
         Universal.cast[Lsp.Registry.Slot[Focused1[payload, result]]](handler).value
 
-      states.at(uri).lay(missing(uri, default)): state =>
+      states(_.at(uri)).lay(missing(uri, default)): state =>
         invoke(using payload, Document(state), space(), emitter())
 
   private def focused2[payload1, payload2, result](uri: Text)(default: result)
@@ -186,7 +186,7 @@ extends Lsp, caps.ExclusiveCapability:
       val invoke: Focused2[payload1, payload2, result] =
         Universal.cast[Lsp.Registry.Slot[Focused2[payload1, payload2, result]]](handler).value
 
-      states.at(uri).lay(missing(uri, default)): state =>
+      states(_.at(uri)).lay(missing(uri, default)): state =>
         invoke(using payload1, payload2, Document(state), space(), emitter())
 
   private def focused3[payload1, payload2, payload3, result](uri: Text)(default: result)
@@ -199,7 +199,7 @@ extends Lsp, caps.ExclusiveCapability:
         Universal.cast[Lsp.Registry.Slot[Focused3[payload1, payload2, payload3, result]]](handler)
         . value
 
-      states.at(uri).lay(missing(uri, default)): state =>
+      states(_.at(uri)).lay(missing(uri, default)): state =>
         invoke(using payload1, payload2, payload3, Document(state), space(), emitter())
 
   private def ambient0[result](default: result)(handler: AnyRef | Null): result =
@@ -247,9 +247,11 @@ extends Lsp, caps.ExclusiveCapability:
   def exit(): Unit = ()
 
   def `textDocument/didOpen`(textDocument: TextDocumentItem): Unit =
-    states(textDocument.uri) =
+    val state =
       Document.state
         ( textDocument.uri, textDocument.languageId, textDocument.version, textDocument.text )
+
+    states(_(textDocument.uri) = state)
 
     focused0(textDocument.uri)(())(handlers.opened0)
 
@@ -259,7 +261,7 @@ extends Lsp, caps.ExclusiveCapability:
   :   Unit =
 
     val changes0: List[TextDocumentContentChangeEvent] aka "changes" = contentChanges.aka["changes"]
-    states.at(textDocument.uri).let(_.edit(textDocument.version, contentChanges))
+    states(_.at(textDocument.uri)).let(_.edit(textDocument.version, contentChanges))
     focused1(textDocument.uri)(())(handlers.changed0)(changes0)
 
   def `textDocument/didSave`(textDocument: TextDocumentIdentifier, text: Optional[Text]): Unit =
@@ -270,7 +272,7 @@ extends Lsp, caps.ExclusiveCapability:
   // The final state of the document is lent to the handler, then evicted.
   def `textDocument/didClose`(textDocument: TextDocumentIdentifier): Unit =
     focused0(textDocument.uri)(())(handlers.closed0)
-    states.remove(textDocument.uri)
+    states(_.remove(textDocument.uri))
 
   def `textDocument/completion`
     ( textDocument: TextDocumentIdentifier,
