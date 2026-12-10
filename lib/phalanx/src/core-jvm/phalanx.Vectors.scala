@@ -936,9 +936,11 @@ object Vectors:
                 totals
               }
 
-          // A table of more than sixteen entries is chosen from two vectors at once, or, if a
-          // vector has fewer lanes than half the table's entries, from each half of it, and the
-          // halves blended by which half each element numbers.
+          // A table of more than sixteen entries is in as many vectors as it fills, each
+          // chosen from by the bits of an element below the vector's width, and the choices
+          // blended by which vector the rest of its bits number. (The `selectFrom` of two
+          // vectors at once would need fewer steps, but the JDK compiles it to no instruction
+          // on every machine, and it is then many times slower.)
           case protointernal.Extra.Lookup(table, index) =>
             val found: protointernal.Table = List.at(plan.tables, table)
             val start: Int = placed(plan, table)
@@ -956,15 +958,27 @@ object Vectors:
                   val numbered: Vector[boxed] = $numbers
                   val length: Int = $species.length()
 
-                  if ${Expr(size)} <= length then numbered.selectFrom($first).nn
-                  else if ${Expr(size)} <= 2*length then numbered.selectFrom($first, $second).nn
-                  else
-                    val upper: VectorMask[boxed] =
-                      numbered.compare(VectorOperators.GE.nn, 2L*length).nn
+                  val low: Vector[boxed] =
+                    numbered.lanewise(VectorOperators.AND.nn, length - 1L).nn
 
-                    numbered.selectFrom($first, $second).nn
-                    . blend(numbered.selectFrom($third, $fourth).nn, upper)
-                    . nn
+                  val one: Vector[boxed] = low.selectFrom($first).nn
+
+                  val two: Vector[boxed] =
+                    if ${Expr(size)} <= length then one
+                    else
+                      val above = numbered.compare(VectorOperators.GE.nn, length.toLong).nn
+                      one.blend(low.selectFrom($second).nn, above).nn
+
+                  val three: Vector[boxed] =
+                    if ${Expr(size)} <= 2*length then two
+                    else
+                      val above = numbered.compare(VectorOperators.GE.nn, 2L*length).nn
+                      two.blend(low.selectFrom($third).nn, above).nn
+
+                  if ${Expr(size)} <= 3*length then three
+                  else
+                    val above = numbered.compare(VectorOperators.GE.nn, 3L*length).nn
+                    three.blend(low.selectFrom($fourth).nn, above).nn
                 }
 
           case _ =>
@@ -1556,7 +1570,8 @@ object Vectors:
 
       // Each table is a vector, loaded once: its array is long enough for one of any width.
       // A table of more than sixteen entries is four, one after another, which is as many as
-      // a vector of sixteen lanes, the narrowest a lookup has, needs for sixty-four.
+      // a vector of sixteen lanes, the narrowest a lookup has, needs for sixty-four; a wider
+      // vector uses fewer of them.
       def entries(table: protointernal.Table): List[Expr[Vector[boxed]]] =
         def recur(piece: Int): List[Expr[Vector[boxed]]] =
           if piece >= pieces(table) then List() else
