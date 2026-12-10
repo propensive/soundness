@@ -40,7 +40,7 @@ lib/concordance/src/core/rudiments.Scribe.scala	1	0	6
 lib/concordance/src/core/rudiments.Scroll.scala	1	0	0
 lib/concordance/src/core/rudiments.Surveyor.scala	2	0	0
 lib/contextual/src/core/contextual.Interpolation.scala	2	2	4
-lib/corpuscular/src/core/corpuscular_core.scala	11	12	0
+lib/corpuscular/src/core/corpuscular_core.scala	14	18	0
 lib/delicious/src/core/delicious.Markup.scala	3	0	2
 lib/denominative/src/core/denominative.Applicable.scala	0	2	1
 lib/denominative/src/core/denominative.Definable.scala	1	1	0

@@ -1811,6 +1811,8 @@ object corpuscular extends Library:
   object test extends Tests(core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
+  // The checksums against `java.util.zip`'s, whose CRC-32 is an intrinsic.
+  object bench extends Benchmarks(core, quantitative.units)
 
 object cosmopolite extends Library:
   object core extends Component(distillate.core, gossamer.core):
