@@ -96,6 +96,85 @@ object Aggregate:
     def residual(left: self, right: self): Boolean = equal(left, right)
     private[proscenium] override def native: Boolean = each.native
 
+  // An array which can no longer be written: its elements in order, as a `List`'s are. An
+  // array of bytes is folded eight to a word, and compared as the JVM compares one. An array
+  // has the JVM's identity for its `==`, so an instance for arrays never agrees with it.
+  final class Indexed[self] private[proscenium] (part: Discernible)
+  extends Discernible.Derived[self]:
+    private val each = erased(part)
+
+    private def fold(value: self, seed: Long, seeded: Boolean): Long =
+      scala.Universal.cast[Matchable](value) match
+        case bytes: scala.Array[Byte] =>
+          val length = bytes.length
+          var state = seed
+          var index = 0
+
+          while index + 8 <= length do
+            var word = 0L
+            var offset = 0
+
+            while offset < 8 do
+              word = (word << 8) | (bytes(index + offset) & 0xffL)
+              offset += 1
+
+            state = Discernible.step(state, word)
+            index += 8
+
+          var last = 0L
+
+          while index < length do
+            last = (last << 8) | (bytes(index) & 0xffL)
+            index += 1
+
+          Discernible.step(Discernible.step(state, last), length.toLong)
+
+        case _ =>
+          val other = scala.Universal.cast[AnyRef](value)
+          val length = scala.runtime.ScalaRunTime.array_length(other)
+          var state = seed
+          var index = 0
+
+          while index < length do
+            val element = scala.runtime.ScalaRunTime.array_apply(other, index)
+            val word = if seeded then each.hash(element, seed) else each.digest(element)
+            state = Discernible.step(state, word)
+            index += 1
+
+          Discernible.step(state, length.toLong)
+
+    def digest(value: self): Long = fold(value, 0L, false)
+    def hash(value: self): Long = Discernible.finish(fold(value, 0L, false))
+    def hash(value: self, seed: Long): Long = Discernible.finish(fold(value, seed, true))
+
+    def equal(left: self, right: self): Boolean =
+      val first = scala.Universal.cast[AnyRef](left)
+      val second = scala.Universal.cast[AnyRef](right)
+
+      scala.Universal.eq(first, second) || locally:
+        (scala.Universal.cast[Matchable](first), scala.Universal.cast[Matchable](second)) match
+          case (first: scala.Array[Byte], second: scala.Array[Byte]) =>
+            java.util.Arrays.equals(first, second)
+
+          case _ =>
+            val length = scala.runtime.ScalaRunTime.array_length(first)
+
+            length == scala.runtime.ScalaRunTime.array_length(second) && locally:
+              var index = 0
+              var same = true
+
+              while same && index < length do
+                same =
+                  each.equal
+                    ( scala.runtime.ScalaRunTime.array_apply(first, index),
+                      scala.runtime.ScalaRunTime.array_apply(second, index) )
+
+                index += 1
+
+              same
+
+    def residual(left: self, right: self): Boolean = equal(left, right)
+
   // A `Set`. Whether a set has an element is the set's own answer: the two sets are the same
   // if they are the same size and each element of one is an element of the other.
   final class Unordered[self] private[proscenium] (part: Discernible)
