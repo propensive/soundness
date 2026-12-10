@@ -173,6 +173,12 @@ extends scala.caps.Mutable:
   update def put(element: element): Unit =
     if filler != null then filler.include(element) else entries.put(element, ())
 
+  // Adds `element`, and says whether it was new to the set.
+  update def admit(element: element): Boolean =
+    val before = size
+    put(element)
+    size > before
+
   update def discard(element: element): Boolean =
     if filler != null then filler.exclude(element) else entries.discard(element)
 

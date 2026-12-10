@@ -928,15 +928,17 @@ object Motif:
     // form. An orbit is not always a pair: `K`, `k` and the Kelvin sign all fold together, which
     // is why folding cannot be done by mapping each symbol up and down in isolation.
     private lazy val foldOrbits: scala.collection.immutable.Map[Int, scala.Array[Int]] =
-      val groups = scala.collection.mutable.HashMap.empty[Int, scala.List[Int]]
+      val groups = Registry[Int, scala.List[Int]]()
       var symbol = 0
 
       while symbol <= maxSymbol do
         val folded = Character.toLowerCase(Character.toUpperCase(symbol))
-        if folded != symbol then groups(folded) = symbol :: groups.getOrElse(folded, scala.Nil)
+        if folded != symbol then groups(folded) = symbol :: groups.fetch(folded, scala.Nil)
         symbol += 1
 
-      groups.map{ (key, members) => (key, (key :: members).toArray) }.toMap
+      val orbits = scala.collection.immutable.Map.newBuilder[Int, scala.Array[Int]]
+      groups.each: (key, members) => orbits += key -> (key :: members).toArray
+      orbits.result()
 
   // A set of symbols, represented as a sorted, disjoint, non-adjacent list of inclusive
   // `lo :: hi :: …` bounds. Symbols are `Int`-encoded members of an ordered alphabet: Unicode

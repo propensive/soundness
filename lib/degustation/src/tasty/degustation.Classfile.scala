@@ -38,6 +38,7 @@ import scala.collection.mutable
 
 import anticipation.*
 import gossamer.*
+import rudiments.at
 import vacuous.*
 
 import Pickled.*
@@ -86,8 +87,8 @@ object Classfile:
     u2() // major
 
     val count = u2()
-    val utf8 = mutable.HashMap[Int, Text]()
-    val classes = mutable.HashMap[Int, Int]()
+    val utf8 = Registry[Int, Text]()
+    val classes = Registry[Int, Int]()
     var index = 1
 
     while index < count do
@@ -110,9 +111,8 @@ object Classfile:
       index += 1
 
     def className(reference: Int): Text =
-      utf8.get(classes.getOrElse(reference, -1)) match
-        case Some(name) => name.s.replace('/', '.').nn.tt
-        case None       => throw Malformed(t"bad class reference $reference")
+      utf8.at(classes.fetch(reference, -1)).lay(throw Malformed(t"bad class reference $reference")):
+        name => name.s.replace('/', '.').nn.tt
 
     val flags = u2()
     val name = className(u2())
@@ -135,8 +135,8 @@ object Classfile:
 
     def member[result](make: (Text, Text, Int) => result): result =
       val memberFlags = u2()
-      val memberName = utf8.getOrElse(u2(), t"")
-      val descriptor = utf8.getOrElse(u2(), t"")
+      val memberName = utf8.fetch(u2(), t"")
+      val descriptor = utf8.fetch(u2(), t"")
       skipAttributes()
       make(memberName, descriptor, memberFlags)
 
@@ -151,7 +151,7 @@ object Classfile:
     var attribute = 0
 
     while attribute < attributes do
-      val attributeName = utf8.getOrElse(u2(), t"")
+      val attributeName = utf8.fetch(u2(), t"")
       val length = u4()
       val end = position + length
 
@@ -165,7 +165,7 @@ object Classfile:
           u2()
           val innerFlags = u2()
 
-          if outerIndex != 0 && classes.contains(inner) && className(inner) == name then
+          if outerIndex != 0 && classes.defines(inner) && className(inner) == name then
             outer = className(outerIndex)
             static = (innerFlags & 0x0008) != 0
 

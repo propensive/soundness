@@ -606,13 +606,13 @@ object Tels extends Tels2:
     def compose(schema: Tels): Tels raises Tel.Error =
       if schema.layers.nil then schema
       else
-        val seenLayerNames = scala.collection.mutable.HashSet.empty[Text]
+        val seenLayerNames = Pool[Text]()
         var composed = schema.copy(layers = Array.empty)
         var i = 0
 
         while i < schema.layers.length do
           val layer = schema.layers.readUnchecked(i)
-          if !seenLayerNames.add(layer.name) then abort(Tel.Error(Reason.DuplicateLayerName))
+          if !seenLayerNames.admit(layer.name) then abort(Tel.Error(Reason.DuplicateLayerName))
           composed = applyLayer(composed, layer, schema)
           i += 1
 
@@ -671,8 +671,8 @@ object Tels extends Tels2:
       // with the variant keywords its SelectRefs contribute, so a layer member
       // is matched against both. A SelectRef restated by name is found through
       // `referenceToIndex`.
-      val keywordToIndex   = scala.collection.mutable.HashMap.empty[Text, Int]
-      val referenceToIndex = scala.collection.mutable.HashMap.empty[Text, Int]
+      val keywordToIndex = Registry[Text, Int]()
+      val referenceToIndex = Registry[Text, Int]()
 
       def variantKeywords(reference: Text): scala.collection.immutable.List[Text] =
         selects.seek(_.name == reference).lay(scala.collection.immutable.Nil): definition =>
@@ -702,8 +702,8 @@ object Tels extends Tels2:
       while i < layer.members.length do
         layer.members.readUnchecked(i) match
           case f: Field =>
-            keywordToIndex.get(f.keyword) match
-              case Some(idx) =>
+            keywordToIndex.at(f.keyword) match
+              case idx: Int =>
                 members(idx) match
                   case existing: Field =>
                     // §20.3: a restated field's type must be structurally
@@ -742,13 +742,13 @@ object Tels extends Tels2:
                   // not a type mismatch.
                   case _ => abort(Tel.Error(Reason.LayerKeywordCollision))
 
-              case None =>
+              case Unset =>
                 register(members.length, f)
                 members += f
 
           case s: SelectRef =>
-            referenceToIndex.get(s.reference) match
-              case Some(idx) =>
+            referenceToIndex.at(s.reference) match
+              case idx: Int =>
                 members(idx) match
                   case existing: SelectRef if existing.reference == s.reference =>
                     members(idx) =
@@ -761,11 +761,11 @@ object Tels extends Tels2:
 
                   case _ => abort(Tel.Error(Reason.LayerKeywordCollision))
 
-              case None =>
+              case Unset =>
                 // §20.1: the SelectRef brings its variant keywords into the
                 // Struct's keyword space; one already present is E205.
                 variantKeywords(s.reference).foreach: keyword =>
-                  if keywordToIndex.contains(keyword)
+                  if keywordToIndex.defines(keyword)
                   then abort(Tel.Error(Reason.LayerKeywordCollision))
 
                 register(members.length, s)
@@ -1035,10 +1035,10 @@ object Tels extends Tels2:
           selects: Array[SelectDefinition]^{} )
       :   Unit raises Tel.Error =
 
-        val names = scala.collection.mutable.HashSet.empty[Text]
-        records.each: r => if !names.add(r.name) then abort(Tel.Error(Reason.DuplicateDefinition))
-        scalars.each: s => if !names.add(s.name) then abort(Tel.Error(Reason.DuplicateDefinition))
-        selects.each: s => if !names.add(s.name) then abort(Tel.Error(Reason.DuplicateDefinition))
+        val names = Pool[Text]()
+        records.each: r => if !names.admit(r.name) then abort(Tel.Error(Reason.DuplicateDefinition))
+        scalars.each: s => if !names.admit(s.name) then abort(Tel.Error(Reason.DuplicateDefinition))
+        selects.each: s => if !names.admit(s.name) then abort(Tel.Error(Reason.DuplicateDefinition))
 
       checkNames(schema.records, schema.scalars, schema.selects)
       schema.layers.each: layer => checkNames(layer.records, layer.scalars, layer.selects)
@@ -1085,11 +1085,11 @@ object Tels extends Tels2:
       composed.selects.each: select =>
         // E201 also covers duplicates within one SelectDefinition's
         // variants, and E208 reserves `tel` among variant keywords.
-        val seen = scala.collection.mutable.HashSet.empty[Text]
+        val seen = Pool[Text]()
 
         select.variants.each: variant =>
           if variant.keyword == t"tel" then abort(Tel.Error(Reason.TelKeywordReserved))
-          if !seen.add(variant.keyword) then abort(Tel.Error(Reason.DuplicateKeywordInStruct))
+          if !seen.admit(variant.keyword) then abort(Tel.Error(Reason.DuplicateKeywordInStruct))
 
       // The storage-layout annotations (§20, *Layout annotations*), on the composed schema,
       // where a width and the encoding it needs may have come from different layers.
@@ -1201,14 +1201,16 @@ object Tels extends Tels2:
         name == Builtin.TypeName || name == Builtin.Sigil
 
     private def checkStruct(struct: Struct, schema: Tels): Unit raises Tel.Error =
-      val keywords = scala.collection.mutable.HashSet.empty[Text]
+      val keywords = Pool[Text]()
       var keys = 0
 
       // E201: keyword uniqueness spans the Field keywords and the variant
       // keywords of SelectRef-referenced SelectDefinitions alike.
-      def claim(keyword: Text): Unit raises Tel.Error =
+      // The enclosing method's tactic is used: a result type which was a context function
+      // would hide `keywords`.
+      def claim(keyword: Text): Unit =
         if keyword == t"tel" then abort(Tel.Error(Reason.TelKeywordReserved))
-        if !keywords.add(keyword) then abort(Tel.Error(Reason.DuplicateKeywordInStruct))
+        if !keywords.admit(keyword) then abort(Tel.Error(Reason.DuplicateKeywordInStruct))
 
       struct.members.each:
         case field: Field =>
@@ -2139,7 +2141,7 @@ object Tels extends Tels2:
       // The definitions reachable from a set of member types, transitively.
       def reachable(types: List[Type], seen: sci.Set[Text]): sci.Set[Text] = types match
         case Reference(name) :: rest =>
-          if seen.contains(name) then reachable(rest, seen)
+          if seen.has(name) then reachable(rest, seen)
           else reachable(declared(name).reverse.unwind(rest), seen + name)
 
         case (nested: Struct) :: rest =>

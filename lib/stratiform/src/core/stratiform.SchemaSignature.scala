@@ -272,7 +272,7 @@ object SchemaSignature:
 
       // Atoms are deduplicated by hash: an atom that occurs in two groups, or twice in one, is
       // one component of the lineage.
-      val seen = scala.collection.mutable.HashSet.empty[Text]
+      val seen = Pool[Text]()
       val buffer = scala.collection.mutable.ListBuffer.empty[Component]
 
       Tels.Atoms.decompose(schema).each: group =>
@@ -281,7 +281,7 @@ object SchemaSignature:
 
           case atom @ Tels.Atoms.Atom.Part(_, layer) =>
             val hash = atomHash(atom, axiom)
-            if seen.add(Base256.encode(hash)) then buffer += Component(hash, Unset, layer)
+            if seen.admit(Base256.encode(hash)) then buffer += Component(hash, Unset, layer)
 
       Lineage(schema, base, layers, buffer.to(List), Nil)
 
@@ -365,7 +365,7 @@ object SchemaSignature:
       ( using Tactic[Bintel.Error], Tactic[Tels.Renderer.Error] )
     :   Lineage =
 
-      val seen = scala.collection.mutable.HashSet.empty[Text]
+      val seen = Pool[Text]()
       this.atoms.each: component => seen.add(component.text)
       val buffer = scala.collection.mutable.ListBuffer.empty[Lineage.Component]
 
@@ -374,7 +374,7 @@ object SchemaSignature:
 
         case atom @ Tels.Atoms.Atom.Part(_, layer) =>
           val hash = atomHash(atom, axiom)
-          if seen.add(Base256.encode(hash)) then buffer += Lineage.Component(hash, Unset, layer)
+          if seen.admit(Base256.encode(hash)) then buffer += Lineage.Component(hash, Unset, layer)
 
       val added = proscenium.List.from(buffer)
       copy(atoms = this.atoms.reverse.unwind(added), extras = extras.reverse.unwind(added))

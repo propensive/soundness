@@ -113,10 +113,10 @@ object Zipfile:
             window.writeTo(0, update)
 
   private def checkDuplicates(entries: List[Zip.Entry]): Unit raises Zip.Error =
-    val seen = scala.collection.mutable.HashSet[Text]()
+    val seen = Pool[Text]()
 
     entries.each: entry =>
-      if !seen.add(entry.ref.encode)
+      if !seen.admit(entry.ref.encode)
       then raise(Zip.Error(Zip.Error.Reason.DuplicateEntry(entry.ref)))
 
   // Sources implement zephyrine's shared `Expanse`, the random-access view of the bytes

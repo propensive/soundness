@@ -638,14 +638,14 @@ object internal:
       // both matching `Encodable in Protobuf`.) The pretty-print is the price of a canonical key;
       // the `=:=` fallback below covers lookups, but dedup has to be right at insertion.
       val reachable = scala.collection.mutable.LinkedHashMap[Text, Type]()
-      val seen = scala.collection.mutable.HashSet[Text]()
+      val seen = Pool[Text]()
 
       // A codec (`List[T]`, …) is matched first and its element types followed, so a structural
       // element wrapped in a codec still becomes a shared sibling. Only then do we ask whether a
       // non-codec type already resolves elsewhere (skip it) or must be derived structurally (a
       // sibling). The root is always derived structurally — never probed (it would otherwise find
       // its own `derives` companion given and make the block self-reference, a lazy-val cycle).
-      def visit(raw: Type, isRoot: Boolean): Unit =
+      def visit(raw: Type, isRoot: Boolean, seen: Pool[Text]^): Unit =
         val tpe = unvarying(raw.dealias)
         val key = tpe.show
 
@@ -658,7 +658,7 @@ object internal:
           case _                       => false
 
         if !seen.has(key) && !derived then
-          seen += key
+          seen.add(key)
           val arguments = tpe.arguments
 
           // A codec is recognised by the fast `isCodec` (single contextual-function shape) or, for
@@ -671,12 +671,12 @@ object internal:
           // whose key uses a different typeclass) is simply not made a sibling here; it resolves at
           // the field site.
           if isCodec(tpe, arguments) || codecProbe(tpe, arguments)
-          then arguments.each(visit(_, false))
+          then arguments.each(visit(_, false, seen))
           else if isSumType(tpe) then
             if isRoot || !resolvableNonStructural(typeclassConstructor, tpe) then
               reachable(key) = tpe
 
-              variants(tpe).each: child => visit(variantWith(child, tpe), false)
+              variants(tpe).each: child => visit(variantWith(child, tpe), false, seen)
           else if isProductType(tpe) then
             // A path-carrier (a specialised spine type) is always derived; else probe as before.
             val carrier = refinementMember(tpe, "VRoot").present
@@ -692,7 +692,7 @@ object internal:
               fields(product).each: field =>
                 val fieldType = product.memberType(field)
 
-                context.lay(visit(fieldType, false)): context =>
+                context.lay(visit(fieldType, false, seen)): context =>
                   // Spine field → specialised carrier sibling; overridden leaf → no sibling (the
                   // value comes from the given's runtime map); else a shared default sibling.
                   val childPath = context.child(field.name.s)
@@ -703,9 +703,9 @@ object internal:
                   if context.keys.lay(false)(_.has(childPath)) then
                     ()
                   else if spinal(context.keys, typeclassConstructor, fieldType, childPath) then
-                    visit(carrierType(fieldType, context.root, childPath), false)
+                    visit(carrierType(fieldType, context.root, childPath), false, seen)
                   else
-                    visit(fieldType, false)
+                    visit(fieldType, false, seen)
           else
             tpe match
               // An alias like `Optional[P]` dealiases to a union (`Unset | P`) with no type
@@ -719,7 +719,7 @@ object internal:
               // expands capability givens at macro time, which perturbs capture-checking state.
               case Type.Union(left, right) =>
                 def branch(part: Type): Unit =
-                  if !(part.dealias <:< Type[scala.Singleton]) then visit(part, false)
+                  if !(part.dealias <:< Type[scala.Singleton]) then visit(part, false, seen)
 
                 branch(left)
                 branch(right)
@@ -728,7 +728,7 @@ object internal:
                 ()
 
       val rootType = Type[derivation].dealias
-      visit(rootType, isRoot = true)
+      visit(rootType, isRoot = true, seen)
 
       // One given for each type reached, whose body is `self.derivedOne[tpe]`. The `field`
       // resolutions inside `derivedOne` are made when that is expanded, in the given's own scope —

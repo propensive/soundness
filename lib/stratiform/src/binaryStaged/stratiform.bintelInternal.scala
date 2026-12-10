@@ -241,7 +241,7 @@ object bintelInternal:
   // rejected — the AST path is the fallback.
 
   private final class Cache:
-    val instances: scm.HashMap[String, Option[BintelInlinable]] = scm.HashMap()
+    val instances = Registry[String, Option[BintelInlinable]]()
     val active: scm.Set[String] = scm.Set()
 
   private inline val KInt = 0
@@ -278,7 +278,7 @@ object bintelInternal:
     val name = tpe.show.s
 
     if builtinKind(tpe).isDefined then None else
-      cache.instances.getOrElseUpdate(name, summonViaStaging[field].map(unwrap))
+      cache.instances.establish(name)(summonViaStaging[field].map(unwrap))
       . orElse:
           if productSupported(tpe) && !cache.active.contains(name)
           then Some(BintelInlinable.ProductInlinable[field]())

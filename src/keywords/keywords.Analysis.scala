@@ -114,17 +114,17 @@ object Analysis:
 
     // Full-depth context -> keyword -> count. Contexts are reversed, nearest-first, exactly
     // as `Lexis.context` produces them at completion time.
-    val contexts = scm.HashMap[List[Lexeme], scm.HashMap[Text, Int]]()
+    val contexts = Registry[List[Lexeme], scm.HashMap[Text, Int]]()
     var occurrences = 0
     var failures = 0
 
     // In --check mode, misses by (keyword, context).
-    val misses = scm.HashMap[(Text, List[Lexeme]), Int]()
+    val misses = Registry[(Text, List[Lexeme]), Int]()
     var checked = 0
     var hits = 0
 
     // Simulation state: sampled truncated-context checks.
-    val simMisses = scm.HashMap[(Text, List[Lexeme]), Int]()
+    val simMisses = Registry[(Text, List[Lexeme]), Int]()
     var simChecked = 0
     var simHits = 0
     var occurrenceIndex = 0

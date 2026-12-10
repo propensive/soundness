@@ -108,7 +108,7 @@ object WebIdlDialect extends Dialect:
         typedefs(name) = typed
 
       case WebIdl.Definition.Includes(target, mixin) =>
-        includes(target) = includes.fetch(target, Nil) + List(mixin)
+        includes(target) = includes.at(target).or(Nil) + List(mixin)
 
       case WebIdl.Definition.CallbackFunction(_, _, _) => ()
 

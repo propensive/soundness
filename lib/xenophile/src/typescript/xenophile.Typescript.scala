@@ -518,7 +518,7 @@ object Typescript:
         val result = scala.collection.mutable.ListBuffer[Typescript.Declaration]()
         block(Nil, module, result, ambient = false)
 
-        val seen = scala.collection.mutable.HashSet[Text]()
+        val seen = Pool[Text]()
 
         // Interfaces and namespaces merge in TypeScript; classes, aliases and enums do not. A
         // repeated non-mergeable name is a source error, not something to resolve by last-wins.
@@ -530,7 +530,7 @@ object Typescript:
         result.toList.foreach: declaration =>
           val key = declaration.key
 
-          if !mergeable(declaration) && !seen.add(key)
+          if !mergeable(declaration) && !seen.admit(key)
           then abort(Typescript.Error(Reason.Duplicate(key)))
 
         result.toList.to(List)
