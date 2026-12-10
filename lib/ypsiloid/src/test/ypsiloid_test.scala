@@ -172,6 +172,35 @@ object Tests extends Suite("yaml", m"Ypsiloid Tests"):
         t"3things".read[Yaml].as[Text]
       . assert(_ == t"3things")
 
+    // The scalar scans read eight bytes at a time: a stop byte, an escape or a character beyond
+    // ASCII at every offset either side of a word, in each kind of scalar.
+    suite(m"Scalars at every offset"):
+      val offsets = (0 to 40).to(scala.List)
+      def a(count: Int): String = "a".repeat(count).nn
+      def b(count: Int): String = "b".repeat(count%11).nn
+
+      test(m"Double-quoted scalars at every offset"):
+        offsets.count: offset =>
+          scala.List(("é", "é"), ("\\n", "\n"), ("\\\"", "\""), ("\t", "\t")).exists: (written, meant) =>
+            val yaml = ("\""+a(offset)+written+b(offset)+"\"").tt
+            yaml.read[Yaml].as[Text] != (a(offset)+meant+b(offset)).tt
+      . assert(_ == 0)
+
+      test(m"Plain scalars at every offset"):
+        offsets.count: offset =>
+          scala.List("é", "x:b", "x#c").exists: middle =>
+            val value = a(offset)+middle+b(offset)
+            t"key: ${value.tt}".read[Yaml].as[Map[Text, Text]] != Map(t"key" -> value.tt)
+      . assert(_ == 0)
+
+      test(m"Block scalar lines at every offset"):
+        offsets.count: offset =>
+          val first = a(offset)+"é"+b(offset)
+          val second = "c".repeat(offset + 1).nn
+          t"text: |\n  ${first.tt}\n  ${second.tt}\n".read[Yaml].as[Map[Text, Text]]
+          != Map(t"text" -> (first+"\n"+second+"\n").tt)
+      . assert(_ == 0)
+
     suite(m"Quoted strings"):
       test(m"Parse a single-quoted string"):
         t"'hello'".read[Yaml].as[Text]
