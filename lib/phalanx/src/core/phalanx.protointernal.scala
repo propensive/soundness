@@ -1695,7 +1695,9 @@ object protointernal:
 
     def vectors: Expr[result] =
       ' {
-          val vectors: phalanx.internal.Kernel[result] = new phalanx.internal.Kernel[result]:
+          // It captures what the loop does: the arrays it stores into, now that they are lent
+          // inline, where they were the parameters of a lambda.
+          val vectors: phalanx.internal.Kernel[result]^ = new phalanx.internal.Kernel[result]:
             def run(): result = ${kernel(true)}
 
           vectors.run()
@@ -3370,18 +3372,53 @@ object protointernal:
 
               binder.lane.lay(plain)(viewed(_))
 
-          def reading: Expr[result] =
-            Term.Apply
-              ( binder.instance.call("lend".tt, Type[result])(binder.collection),
-                lending(false) )
+          // An array which the instances for arrays would lend is taken directly instead,
+          // whole, through `internal.readable` or `internal.writable`, and the rest of the
+          // loop follows in the same block.
+          def primitive(instance: Term, owner: Text): Boolean =
+            binder.lane.absent && strip(instance).symbol.lay(false): symbol =>
+              symbol.name.s == "primitives" &&
+                symbol.owner.lay(false)(_.fullName.s.startsWith(owner.s))
 
-            . narrow[result].expr
+          def direct(exclusive: Boolean): Expr[result] =
+            protointernal.element(binder.kind).absolve match
+              case '[form] =>
+                val method: Text = if exclusive then "writable".tt else "readable".tt
+
+                val taken: Term =
+                  '{phalanx.internal}.untyped.call(method, Type[form])(binder.collection)
+
+                // `writable` has checked that the reference is exclusive; the expression is
+                // only typed here, and its value is held as the exclusive array it is.
+                if exclusive then
+                  val array: Expr[scala.Array[form]] = taken.narrow[scala.Array[form]].expr
+
+                  ' {
+                      val lent: scala.Array[form]^ = $array
+                      ${within('lent.untyped, 'lent.untyped, '{0}, '{lent.length})}
+                    }
+                else
+                  val array: Expr[scala.Array[form]] = taken.narrow[scala.Array[form]].expr
+
+                  ' {
+                      val lent: scala.Array[form] = $array
+                      ${within('lent.untyped, Unset, '{0}, '{lent.length})}
+                    }
+
+          def reading: Expr[result] =
+            if primitive(binder.instance, "phalanx.Vectorizable".tt) then direct(false) else
+              Term.Apply
+                ( binder.instance.call("lend".tt, Type[result])(binder.collection),
+                  lending(false) )
+
+              . narrow[result].expr
 
           def entrusted(updater: Term): Expr[result] =
-            Term.Apply
-              ( updater.call("entrust".tt, Type[result])(binder.collection), lending(true) )
+            if primitive(updater, "phalanx.Updatable".tt) then direct(true) else
+              Term.Apply
+                ( updater.call("entrust".tt, Type[result])(binder.collection), lending(true) )
 
-            . narrow[result].expr
+              . narrow[result].expr
 
           // An `Offheap` stands for itself in the loop, whole: the loop begins at its first
           // byte. It is lent as a `Holding` if the loop stores into it.

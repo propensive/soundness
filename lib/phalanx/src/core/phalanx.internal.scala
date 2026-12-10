@@ -238,6 +238,20 @@ object internal:
 
     Array.freeze(buffer)
 
+  // The array which `Vectorizable.primitives` lends, whole, to be read; and the one which
+  // `Updatable.primitives` entrusts, to be written. A loop over arrays takes them through
+  // these instead, which are ordinary calls, so the rest of the loop is not a closure for
+  // each of its collections, made and called every time the loop runs. The second takes its
+  // collection as an exclusive reference, as `entrust` does, so a frozen array is refused.
+  def readable[element <: AnyVal](collection: Array[element]^{scala.caps.any.rd})
+  :   scala.Array[element] =
+
+    Universal.cast[scala.Array[element]](collection)
+
+  def writable[element <: AnyVal](collection: Array[element]^): scala.Array[element]^ =
+
+    collection.raw
+
   // Lends a table to a loop, padded.
   def tabled[element <: AnyVal, result]
     ( table: Array[element]^{}, tag: scala.reflect.ClassTag[element], bits: Int )
