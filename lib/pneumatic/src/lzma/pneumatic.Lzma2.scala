@@ -832,8 +832,7 @@ extends caps.Mutable:
       var remaining = depth
 
       while candidate >= 0 && (pos - candidate) <= effectiveDict && remaining > 0 do
-        var len = 0
-        while len < lenLimit && data(candidate + len) == data(pos + len) do len += 1
+        val len = Runs.common(data, candidate, pos, lenLimit)
 
         if len > bestLen then
           bestLen = len
@@ -860,8 +859,7 @@ extends caps.Mutable:
       var remaining = depth
 
       while candidate >= 0 && (pos - candidate) <= effectiveDict && remaining > 0 do
-        var len = 0
-        while len < lenLimit && data(candidate + len) == data(pos + len) do len += 1
+        val len = Runs.common(data, candidate, pos, lenLimit)
 
         if len > maxLen then
           outLen(count) = len
@@ -1011,9 +1009,7 @@ extends caps.Mutable:
     val back = at - repDist - 1
 
     if back < 0 then 0 else
-      var l = 0
-      while l < lenLimit && data(back + l) == data(at + l) do l += 1
-      l
+      Runs.common(data, back, at, lenLimit)
 
   // The best of the four repeat distances at `at`: the packed (length << 32 | index).
   private def bestRep(at: Int, lenLimit: Int): Long =

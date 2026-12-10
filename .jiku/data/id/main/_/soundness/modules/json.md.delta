@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 1 0 1d59e9acd056997611dbd8335270a208
++ ### Penyetelan untuk string panjang
+
+@ 0 4 0 1f6da2fc5eeb66f31be9e0bb687e4ccd
++ Parser dapat menemukan akhir string panjang dengan instruksi vektor, yang memeriksa enam belas
++ byte atau lebih sekaligus. Cara ini lebih cepat untuk dokumen prosa, yang string-nya mencapai
++ ratusan byte, dan sedikit lebih lambat untuk dokumen berisi kunci dan nilai pendek, sehingga
++ dipilih dengan sebuah impor di tempat JSON dibaca:
+
+% 0 3 0 1eb0c27561905cd51bcfa1d135eee9bf
+
+@ 0 3 0 14ae3c981b8c2fd11c75a4a830e7c610
++ Tanpa impor itu, setiap parser memindai satu word sekali jalan, dan hasilnya sama saja. Vektor
++ hanya dipakai di JVM yang dijalankan dengan `--add-modules jdk.incubator.vector`. Di tempat lain,
++ impor itu tidak mengubah apa pun.

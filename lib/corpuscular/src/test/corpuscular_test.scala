@@ -138,6 +138,39 @@ object Tests extends Suite("checksum", m"Corpuscular tests"):
         parts.value == whole.value
       . assert(_ == true)
 
+    // Both running forms against the JDK's, over every length either side of a CRC word and
+    // of Adler-32's 5552-byte run, each fed in two updates split at a third of its length.
+    suite(m"Against java.util.zip"):
+      def bytes(size: Int): scala.Array[Byte] =
+        scala.Array.tabulate[Byte](size)(index => (index*131 + index/3).toByte)
+
+      val lengths =
+        (0 to 40).to(scala.List) ++ (5540 to 5560).to(scala.List) ++ scala.List(11104, 20000)
+
+      test(m"CRC-32 agrees with the JDK at every length"):
+        lengths.count: length =>
+          val data = bytes(length)
+          val third = length/3
+          val crc = Crc32()
+          crc.update(data, 0, third)
+          crc.update(data, third, length - third)
+          val jdk = java.util.zip.CRC32()
+          jdk.update(data, 0, length)
+          crc.value != jdk.getValue
+      . assert(_ == 0)
+
+      test(m"Adler-32 agrees with the JDK at every length"):
+        lengths.count: length =>
+          val data = bytes(length)
+          val third = length/3
+          val adler = Adler32()
+          adler.update(data, 0, third)
+          adler.update(data, third, length - third)
+          val jdk = java.util.zip.Adler32()
+          jdk.update(data, 0, length)
+          adler.value != jdk.getValue
+      . assert(_ == 0)
+
     suite(m"Adler-32"):
       test(m"The empty input checksums to one"):
         Adler32().value

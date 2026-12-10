@@ -340,6 +340,17 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
         client.outbound(frame) != client.outbound(frame)
       . assert(_ == true)
 
+      // `unmask` masks eight bytes at a time: every length either side of a word, against the
+      // definition, one byte at a time with the key byte at its index modulo four.
+      test(m"Unmasking agrees with the definition at every length"):
+        val key = Data(0x37.toByte, 0xfa.toByte, 0x21.toByte, 0x3d.toByte)
+
+        ((0 to 40).to(scala.List) :+ 1000).count: length =>
+          val payload = Data.fill(length)(index => (index*31 + index/7).toByte)
+          val expected = Data.fill(length)(index => (payload.readUnchecked(index) ^ key.readUnchecked(index%4)).toByte)
+          Websocket.Frame.unmask(payload, key).to[List] != expected.to[List]
+      . assert(_ == 0)
+
       test(m"A client accepts an unmasked server frame"):
         parseAs(Websocket.Masking.Client(), Websocket.Frame.Text(true, t"hi".in[Data]).encode) match
           case Websocket.Frame.Text(_, data) => data.utf8

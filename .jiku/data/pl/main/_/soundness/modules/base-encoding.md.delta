@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 1ca8d89a99e27ac50243c57d7378b833
++ ### Strojenie kodowania szesnastkowego
+
+@ 0 3 0 172b265dd7112c5b066ac661d64664ff
++ Kodowanie dużego bufora szesnastkowo może używać instrukcji wektorowych, które przetwarzają
++ szesnaście lub więcej bajtów naraz. Opłacają się dopiero przy wejściu liczącym kilkaset bajtów lub
++ więcej, dlatego wybiera się je importem w miejscu wywołania `serialize[Hex]`:
+
+% 0 3 0 085d01d6f46952391b8cc89120795461
+
+@ 0 3 0 0cc55857821e7a420733926756506a27
++ Z nim wejście o długości 512 bajtów lub więcej jest kodowane wektorami, a krótsze tak jak dotąd.
++ Wynik jest identyczny. Wektory są używane tylko w JVM uruchomionej z
++ `--add-modules jdk.incubator.vector`.

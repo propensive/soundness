@@ -40,7 +40,7 @@ lib/concordance/src/core/rudiments.Scribe.scala	1	0	6
 lib/concordance/src/core/rudiments.Scroll.scala	1	0	0
 lib/concordance/src/core/rudiments.Surveyor.scala	2	0	0
 lib/contextual/src/core/contextual.Interpolation.scala	2	2	4
-lib/corpuscular/src/core/corpuscular_core.scala	11	12	0
+lib/corpuscular/src/core/corpuscular_core.scala	14	18	0
 lib/delicious/src/core/delicious.Markup.scala	3	0	2
 lib/denominative/src/core/denominative.Applicable.scala	0	2	1
 lib/denominative/src/core/denominative.Definable.scala	1	1	0
@@ -135,9 +135,9 @@ lib/locomotion/src/core/locomotion.ProtobufPrinter.scala	3	0	0
 lib/locomotion/src/core/locomotion.inlining.scala	3	2	0
 lib/mandible/src/core/mandible.Bytecode.scala	1	0	4
 lib/metamorphose/src/core/metamorphose.Permutation.scala	1	0	0
-lib/monotonous/src/core/monotonous.Alphabet.scala	5	11	1
-lib/monotonous/src/core/monotonous.Deserializable.scala	0	0	1
-lib/monotonous/src/core/monotonous.Serializable.scala	6	2	0
+lib/monotonous/src/core/monotonous.Alphabet.scala	5	13	1
+lib/monotonous/src/core/monotonous.Deserializable.scala	0	6	7
+lib/monotonous/src/core/monotonous.Serializable.scala	6	0	0
 lib/mosquito/src/core/mosquito.Matrix.scala	52	40	0
 lib/mosquito/src/core/mosquito.internal.scala	15	26	0
 lib/murmuration/src/core/murmuration.Inclusive.scala	1	1	0
@@ -150,7 +150,7 @@ lib/panopticon/src/core/panopticon.internal.scala	1	0	0
 lib/parasite/src/core/parasite.PoolingSupervisor.scala	5	0	0
 lib/parasite/src/core/parasite.Timeout.scala	1	0	0
 lib/parasite/src/core/parasite_core.scala	2	0	0
-lib/perihelion/src/core/perihelion.Websocket.scala	1	5	0
+lib/perihelion/src/core/perihelion.Websocket.scala	2	7	0
 lib/perihelion/src/core/perihelion_core.scala	0	4	0
 lib/phalanx/src/core/phalanx.protointernal.scala	2	0	0
 lib/phoenicia/src/core/phoenicia.Sfnt.scala	1	9	0
@@ -159,6 +159,7 @@ lib/plutocrat/src/core/plutocrat.internal.scala	1	0	6
 lib/pneumatic/src/core/pneumatic.ByteSink.scala	1	0	0
 lib/pneumatic/src/core/pneumatic.Deflater.scala	40	20	0
 lib/pneumatic/src/core/pneumatic.Inflater.scala	48	17	0
+lib/pneumatic/src/core/pneumatic.Runs.scala	2	0	0
 lib/polysyllabic/src/core/polysyllabic.Hyphenation.scala	8	8	2
 lib/polysyllabic/src/core/polysyllabic.TexPatterns.scala	7	0	8
 lib/polysyllabic/src/core/polysyllabic_core.scala	8	2	5
@@ -259,7 +260,7 @@ lib/ypsiloid/src/core/ypsiloid.internal.scala	12	13	0
 lib/ypsiloid/src/core/ypsiloid_core.scala	4	0	3
 lib/zephyrine/src/core/zephyrine.Addressable.scala	4	3	1
 lib/zephyrine/src/core/zephyrine.Conduit.scala	2	0	0
-lib/zephyrine/src/core/zephyrine.Cursor.scala	12	4	0
+lib/zephyrine/src/core/zephyrine.Cursor.scala	18	4	0
 lib/zephyrine/src/core/zephyrine.Duct.scala	2	0	0
 lib/zephyrine/src/core/zephyrine.Ductile.scala	3	0	0
 lib/zephyrine/src/core/zephyrine.Handoff.scala	5	0	0

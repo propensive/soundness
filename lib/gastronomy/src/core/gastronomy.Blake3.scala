@@ -81,34 +81,10 @@ object Blake3:
   // the object impure.
   private def schedule: scala.Array[Int] = Array.unsafeJvm(Schedule)
 
-  private def mix(state: scala.Array[Int]^, a: Int, b: Int, c: Int, d: Int, mx: Int, my: Int)
-  :   Unit =
-
-    state(a) = state(a) + state(b) + mx
-    state(d) = Integer.rotateRight(state(d) ^ state(a), 16)
-    state(c) = state(c) + state(d)
-    state(b) = Integer.rotateRight(state(b) ^ state(c), 12)
-    state(a) = state(a) + state(b) + my
-    state(d) = Integer.rotateRight(state(d) ^ state(a), 8)
-    state(c) = state(c) + state(d)
-    state(b) = Integer.rotateRight(state(b) ^ state(c), 7)
-
-  private def round(state: scala.Array[Int]^, m: scala.Array[Int], row: Int): Unit =
-    val s = schedule
-    val o = 16*row
-    // SIMD: these four column mixes operate on disjoint quadruples of state and would be
-    //       issued as a single 4-lane vector instruction by an SSE/NEON backend.
-    mix(state, 0, 4,  8, 12, m(s(o)), m(s(o + 1)))
-    mix(state, 1, 5,  9, 13, m(s(o + 2)), m(s(o + 3)))
-    mix(state, 2, 6, 10, 14, m(s(o + 4)), m(s(o + 5)))
-    mix(state, 3, 7, 11, 15, m(s(o + 6)), m(s(o + 7)))
-    // SIMD: the diagonal mixes form the second 4-lane batch, with the same shape.
-    mix(state, 0, 5, 10, 15, m(s(o + 8)), m(s(o + 9)))
-    mix(state, 1, 6, 11, 12, m(s(o + 10)), m(s(o + 11)))
-    mix(state, 2, 7,  8, 13, m(s(o + 12)), m(s(o + 13)))
-    mix(state, 3, 4,  9, 14, m(s(o + 14)), m(s(o + 15)))
-
-  // Reads `chainingValue` and `blockWords`, and never writes them.
+  // Reads `chainingValue` and `blockWords`, and never writes them. The state is sixteen local
+  // variables rather than an array, so the seven rounds run in registers: each round is the
+  // four column mixes and then the four diagonal ones, with the message words in the order
+  // `Schedule` gives for the round.
   private def compress
     ( chainingValue: scala.Array[Int],
       blockWords:    scala.Array[Int],
@@ -117,32 +93,114 @@ object Blake3:
       flags:         Int )
   :   scala.Array[Int]^ =
 
+    val m = blockWords
+    val s = schedule
+    var s0 = chainingValue(0)
+    var s1 = chainingValue(1)
+    var s2 = chainingValue(2)
+    var s3 = chainingValue(3)
+    var s4 = chainingValue(4)
+    var s5 = chainingValue(5)
+    var s6 = chainingValue(6)
+    var s7 = chainingValue(7)
+    var s8 = Iv.readUnchecked(0)
+    var s9 = Iv.readUnchecked(1)
+    var s10 = Iv.readUnchecked(2)
+    var s11 = Iv.readUnchecked(3)
+    var s12 = counter.toInt
+    var s13 = (counter >>> 32).toInt
+    var s14 = blockLen
+    var s15 = flags
+    var row = 0
+
+    while row < 7 do
+      val o = 16*row
+
+        s0 = s0 + s4 + m(s(o))
+        s12 = Integer.rotateRight(s12 ^ s0, 16)
+        s8 = s8 + s12
+        s4 = Integer.rotateRight(s4 ^ s8, 12)
+        s0 = s0 + s4 + m(s(o + 1))
+        s12 = Integer.rotateRight(s12 ^ s0, 8)
+        s8 = s8 + s12
+        s4 = Integer.rotateRight(s4 ^ s8, 7)
+        s1 = s1 + s5 + m(s(o + 2))
+        s13 = Integer.rotateRight(s13 ^ s1, 16)
+        s9 = s9 + s13
+        s5 = Integer.rotateRight(s5 ^ s9, 12)
+        s1 = s1 + s5 + m(s(o + 3))
+        s13 = Integer.rotateRight(s13 ^ s1, 8)
+        s9 = s9 + s13
+        s5 = Integer.rotateRight(s5 ^ s9, 7)
+        s2 = s2 + s6 + m(s(o + 4))
+        s14 = Integer.rotateRight(s14 ^ s2, 16)
+        s10 = s10 + s14
+        s6 = Integer.rotateRight(s6 ^ s10, 12)
+        s2 = s2 + s6 + m(s(o + 5))
+        s14 = Integer.rotateRight(s14 ^ s2, 8)
+        s10 = s10 + s14
+        s6 = Integer.rotateRight(s6 ^ s10, 7)
+        s3 = s3 + s7 + m(s(o + 6))
+        s15 = Integer.rotateRight(s15 ^ s3, 16)
+        s11 = s11 + s15
+        s7 = Integer.rotateRight(s7 ^ s11, 12)
+        s3 = s3 + s7 + m(s(o + 7))
+        s15 = Integer.rotateRight(s15 ^ s3, 8)
+        s11 = s11 + s15
+        s7 = Integer.rotateRight(s7 ^ s11, 7)
+
+        s0 = s0 + s5 + m(s(o + 8))
+        s15 = Integer.rotateRight(s15 ^ s0, 16)
+        s10 = s10 + s15
+        s5 = Integer.rotateRight(s5 ^ s10, 12)
+        s0 = s0 + s5 + m(s(o + 9))
+        s15 = Integer.rotateRight(s15 ^ s0, 8)
+        s10 = s10 + s15
+        s5 = Integer.rotateRight(s5 ^ s10, 7)
+        s1 = s1 + s6 + m(s(o + 10))
+        s12 = Integer.rotateRight(s12 ^ s1, 16)
+        s11 = s11 + s12
+        s6 = Integer.rotateRight(s6 ^ s11, 12)
+        s1 = s1 + s6 + m(s(o + 11))
+        s12 = Integer.rotateRight(s12 ^ s1, 8)
+        s11 = s11 + s12
+        s6 = Integer.rotateRight(s6 ^ s11, 7)
+        s2 = s2 + s7 + m(s(o + 12))
+        s13 = Integer.rotateRight(s13 ^ s2, 16)
+        s8 = s8 + s13
+        s7 = Integer.rotateRight(s7 ^ s8, 12)
+        s2 = s2 + s7 + m(s(o + 13))
+        s13 = Integer.rotateRight(s13 ^ s2, 8)
+        s8 = s8 + s13
+        s7 = Integer.rotateRight(s7 ^ s8, 7)
+        s3 = s3 + s4 + m(s(o + 14))
+        s14 = Integer.rotateRight(s14 ^ s3, 16)
+        s9 = s9 + s14
+        s4 = Integer.rotateRight(s4 ^ s9, 12)
+        s3 = s3 + s4 + m(s(o + 15))
+        s14 = Integer.rotateRight(s14 ^ s3, 8)
+        s9 = s9 + s14
+        s4 = Integer.rotateRight(s4 ^ s9, 7)
+
+      row += 1
+
     val state: scala.Array[Int]^ = new scala.Array[Int](16)
-    System.arraycopy(chainingValue, 0, state, 0, 8)
-    state(8)  = Iv.readUnchecked(0)
-    state(9)  = Iv.readUnchecked(1)
-    state(10) = Iv.readUnchecked(2)
-    state(11) = Iv.readUnchecked(3)
-    state(12) = counter.toInt
-    state(13) = (counter >>> 32).toInt
-    state(14) = blockLen
-    state(15) = flags
-
-    round(state, blockWords, 0)
-    round(state, blockWords, 1)
-    round(state, blockWords, 2)
-    round(state, blockWords, 3)
-    round(state, blockWords, 4)
-    round(state, blockWords, 5)
-    round(state, blockWords, 6)
-
-    var i = 0
-
-    while i < 8 do
-      state(i)     = state(i) ^ state(i + 8)
-      state(i + 8) = state(i + 8) ^ chainingValue(i)
-      i += 1
-
+    state(0) = s0 ^ s8
+    state(1) = s1 ^ s9
+    state(2) = s2 ^ s10
+    state(3) = s3 ^ s11
+    state(4) = s4 ^ s12
+    state(5) = s5 ^ s13
+    state(6) = s6 ^ s14
+    state(7) = s7 ^ s15
+    state(8) = s8 ^ chainingValue(0)
+    state(9) = s9 ^ chainingValue(1)
+    state(10) = s10 ^ chainingValue(2)
+    state(11) = s11 ^ chainingValue(3)
+    state(12) = s12 ^ chainingValue(4)
+    state(13) = s13 ^ chainingValue(5)
+    state(14) = s14 ^ chainingValue(6)
+    state(15) = s15 ^ chainingValue(7)
     state
 
   private def wordsFromBytes(bytes: scala.Array[Byte], offset: Int, words: scala.Array[Int]^)

@@ -279,19 +279,44 @@ object Websocket:
 
           case other => abort(Websocket.Error(Websocket.Error.Reason.BadOpcode(other)))
 
-    // Filled with an explicit loop rather than `Data.fill`: the lambda would capture `bytes`
-    // and `mask`, and inside this object a read of a `Data` element is then required at
-    // `^{any}` rather than the read-only `^{}` the type carries.
+    // Eight bytes at a time through a little-endian view of the arrays: every word starts at a
+    // multiple of eight, so a key of four bytes repeated twice lines up with each, and the
+    // bytes after the last whole word take the key's byte at their index modulo four. Masking
+    // is its own inverse, so this also masks a client's frames.
     def unmask(bytes: Data, mask: Data): Data =
       if mask.length == 0 then bytes else
-        val out = Array.allocate[Byte](bytes.length)
+        val length = bytes.length
+        val out = Array.allocate[Byte](length)
+        // `Data` is immutable, so its array is read as the capture-free one `get` accepts.
+        val input = Universal.cast[scala.Array[Byte]^{}](bytes)
+        val target = out.raw
+
+        val key =
+          (mask.readUnchecked(0) & 0xff) | ((mask.readUnchecked(1) & 0xff) << 8)
+          | ((mask.readUnchecked(2) & 0xff) << 16) | ((mask.readUnchecked(3) & 0xff) << 24)
+
+        val repeated = (key & 0xffffffffL) | (key.toLong << 32)
+        val last = length - 8
         var index = 0
 
-        while index < bytes.length do
-          out(index) = (bytes.readUnchecked(index)^mask.readUnchecked(index%4)).toByte
+        while index <= last do
+          val word: Long = Words.get(input, index)
+          Words.set(Universal.cast[scala.Array[Byte]^{}](target), index, word ^ repeated)
+          index += 8
+
+        while index < length do
+          out(index) = (input(index) ^ (key >>> ((index & 3)*8))).toByte
           index += 1
 
         Array.freeze(out)
+
+    // Byte arrays read and written as little-endian `Long`s.
+    private val Words: java.lang.invoke.VarHandle =
+      // `Class.forName("[J")` rather than `classOf[Array[Long]]`, as in zephyrine's `WordLoad`:
+      // under capture checking the latter's type does not adapt to the JDK signature.
+      java.lang.invoke.MethodHandles
+      . byteArrayViewVarHandle(Class.forName("[J").nn, java.nio.ByteOrder.LITTLE_ENDIAN)
+      . nn
 
   enum Frame(val opcode: Int, val payload: Data):
     case Continuation(last: Boolean, data: Data) extends Frame(0x0, data)

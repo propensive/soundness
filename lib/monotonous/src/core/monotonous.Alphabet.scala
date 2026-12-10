@@ -370,6 +370,20 @@ extends caps.Pure:
     then inversions.readUnchecked(char)
     else abort(Serialization.Error(position, char))
 
+  // The tables an encoder reads are held here, by the alphabet, rather than by the
+  // `Serializable`, which is made afresh each time a given resolves to it.
+
+  // The `2^bits` data characters as ASCII bytes, without the padding character.
+  private[monotonous] lazy val digits: Array[Byte]^{} = Array.tabulate(1 << bits)(apply(_).toByte)
+
+  // For hex: both characters of each byte value, packed into one `Short`, the first character
+  // in the low byte, to match the order they are stored in. Only the hex encoder reads it, and
+  // a hex alphabet has sixteen digits, so `byte >>> 4` and `byte & 0xf` are both below 16.
+  private[monotonous] lazy val pairs: Array[Short]^{} =
+    Array.tabulate(256): byte =>
+      (digits.readUnchecked(byte >>> 4) & 0xff | (digits.readUnchecked(byte & 0xf) & 0xff) << 8)
+      . toShort
+
   lazy val inverse: Map[Char, Int] =
     tolerance + Map.from(chars.chars.stdlib.zipWithIndex)
 

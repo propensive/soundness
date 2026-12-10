@@ -276,7 +276,11 @@ trait Json2 extends Json3:
   // `aggregableParsed` wins whenever the value has a `Json.Parsable`; when it
   // does not (all pre-`Parsable` code), this resolves exactly as before.
   given aggregableDirect: [value: distillate.Decodable in Json]
-  =>  ( tactic: Tactic[Parse.Error], jsonTactic: Tactic[Json.Error], tracking: PositionTracking )
+  =>  ( tactic:     Tactic[Parse.Error],
+        jsonTactic: Tactic[Json.Error],
+        tracking:   PositionTracking,
+        mode:       NumberMode,
+        tuning:     Json.Tuning )
   =>  ( (value in Json) is Aggregable by Data ) =
 
     // Sealed: besides its tactics, the instance reaches `Json` through this given-priority
@@ -601,6 +605,7 @@ trait Json1 extends Json2:
   given aggregableParsed: [value]
   =>  ( parsable: (value is Json.Parsable)^ )
   =>  ( tactic: Tactic[Parse.Error], tracking: PositionTracking )
+  =>  ( mode: NumberMode, tuning: Json.Tuning )
   =>  ( ((value in Json) is Aggregable by Data)^{parsable, tactic} ) =
 
     new Aggregable:
@@ -629,6 +634,7 @@ trait Json1 extends Json2:
   given readableParsed: [value]
   =>  ( parsable: (value is Json.Parsable)^ )
   =>  ( tactic: Tactic[Parse.Error], tracking: PositionTracking )
+  =>  ( mode: NumberMode, tuning: Json.Tuning )
   =>  ( (Data is Readable to (value in Json))^{parsable, tactic} ) =
 
     data => Universal.cast[value in Json](parseDirect(data, parsable))
@@ -748,6 +754,7 @@ object Json extends Json1, Dynamic:
   given aggregableDerived: [value: distillate.Decodable in Json]
   =>  ( derived: Codecs.Derived, parsable: (value is Json.Parsable)^ )
   =>  ( tactic: Tactic[Parse.Error], jsonTactic: Tactic[Json.Error], tracking: PositionTracking )
+  =>  ( mode: NumberMode, tuning: Json.Tuning )
   =>  ( (value in Json) is Aggregable by Data ) =
 
     aggregableDirect[value]
@@ -755,6 +762,7 @@ object Json extends Json1, Dynamic:
   given readableDerived: [value: distillate.Decodable in Json]
   =>  ( derived: Codecs.Derived, parsable: (value is Json.Parsable)^ )
   =>  ( tactic: Tactic[Parse.Error], jsonTactic: Tactic[Json.Error], tracking: PositionTracking )
+  =>  ( mode: NumberMode, tuning: Json.Tuning )
   =>  ( Data is Readable to (value in Json) ) =
 
     // Sealed as `aggregableDirect` is: besides its tactics, the instance reaches `Json` through
@@ -778,6 +786,7 @@ object Json extends Json1, Dynamic:
   given aggregableStrict: [value]
   =>  ( strict: Codecs.Strict, parsable: (value is Json.Parsable)^ )
   =>  ( tactic: Tactic[Parse.Error], tracking: PositionTracking )
+  =>  ( mode: NumberMode, tuning: Json.Tuning )
   =>  ( ((value in Json) is Aggregable by Data)^{parsable, tactic} ) =
 
     aggregableParsed[value]
@@ -1798,7 +1807,7 @@ object Json extends Json1, Dynamic:
     def name: Text = "JSON"
 
     // Captures the tactic it raises through, as `Json.aggregable` does.
-    given parserAggregable: (tactic: Tactic[Parse.Error])
+    given parserAggregable: (tactic: Tactic[Parse.Error], mode: NumberMode, tuning: Json.Tuning)
     =>  ( (Json.Ast is Aggregable by Data)^{tactic} ) =
 
       new Aggregable:
@@ -2713,47 +2722,52 @@ object Json extends Json1, Dynamic:
     // `Raw` result is asserted into `Ast` directly (the unions are equal member for
     // member): passing it through `Ast.apply` freshens both unions' frozen-array
     // members to distinct `any.rd` roots that cannot flow into each other.
-    def parse(source: Data)(using mode: NumberMode): Json.Ast raises Parse.Error =
-      Universal.cast[Json.Ast](Parser.parse(source, mode))
+    def parse(source: Data)(using mode: NumberMode, tuning: Json.Tuning)
+    :   Json.Ast raises Parse.Error =
 
-    def parse(source: Data, holes: Boolean)(using mode: NumberMode): Json.Ast raises Parse.Error =
-      Universal.cast[Json.Ast](Parser.parse(source, holes, mode))
+      Universal.cast[Json.Ast](Parser.parse(source, mode, tuning))
+
+    def parse(source: Data, holes: Boolean)(using mode: NumberMode, tuning: Json.Tuning)
+    :   Json.Ast raises Parse.Error =
+
+      Universal.cast[Json.Ast](Parser.parse(source, holes, mode, tuning))
 
     // The consumed input is handed on inside the method body itself, not a `raises` lambda,
     // which could not consume a parameter of the enclosing method.
-    def parse(consume input: Iterator[Data]^)(using mode: NumberMode, tactic: Tactic[Parse.Error])
+    def parse(consume input: Iterator[Data]^)
+      ( using mode: NumberMode, tuning: Json.Tuning, tactic: Tactic[Parse.Error] )
     :   Json.Ast =
 
-      Universal.cast[Json.Ast](Parser.parse(input, mode))
+      Universal.cast[Json.Ast](Parser.parse(input, mode, tuning))
 
     def parse(consume input: Iterator[Data]^, holes: Boolean)
-      ( using mode: NumberMode, tactic: Tactic[Parse.Error] )
+      ( using mode: NumberMode, tuning: Json.Tuning, tactic: Tactic[Parse.Error] )
     :   Json.Ast =
 
-      Universal.cast[Json.Ast](Parser.parse(input, holes, mode))
+      Universal.cast[Json.Ast](Parser.parse(input, holes, mode, tuning))
 
-    private[jacinta] def parseTracked(source: Data)(using mode: NumberMode)
+    private[jacinta] def parseTracked(source: Data)(using mode: NumberMode, tuning: Json.Tuning)
     :   (Json.Ast, Json.PositionIndex) raises Parse.Error =
 
-      Parser.parseTracked(source, mode)
+      Parser.parseTracked(source, mode, tuning)
 
     private[jacinta] def parseTracked(consume input: Iterator[Data]^)
-      ( using mode: NumberMode, tactic: Tactic[Parse.Error] )
+      ( using mode: NumberMode, tuning: Json.Tuning, tactic: Tactic[Parse.Error] )
     :   (Json.Ast, Json.PositionIndex) =
 
-      Parser.parseTracked(input, mode)
+      Parser.parseTracked(input, mode, tuning)
 
     private[jacinta] def parse(consume input: (Stream[Data] over Credit)^)
-      ( using mode: NumberMode, tactic: Tactic[Parse.Error] )
+      ( using mode: NumberMode, tuning: Json.Tuning, tactic: Tactic[Parse.Error] )
     :   Json.Ast =
 
-      Universal.cast[Json.Ast](Parser.parse(input, mode))
+      Universal.cast[Json.Ast](Parser.parse(input, mode, tuning))
 
     private[jacinta] def parseTracked(consume input: (Stream[Data] over Credit)^)
-      ( using mode: NumberMode, tactic: Tactic[Parse.Error] )
+      ( using mode: NumberMode, tuning: Json.Tuning, tactic: Tactic[Parse.Error] )
     :   (Json.Ast, Json.PositionIndex) =
 
-      Parser.parseTracked(input, mode)
+      Parser.parseTracked(input, mode, tuning)
 
   def ast(value: Json.Ast): Json = new Json(value)
 
@@ -2779,7 +2793,7 @@ object Json extends Json1, Dynamic:
   // `Positionable`); when off, the throughput path is unchanged. This is the
   // single place the `read`/`load` givens branch on tracking.
   private[jacinta] def readJson(consume input: Iterator[Data]^)
-    ( using Tactic[Parse.Error], PositionTracking )
+    ( using Tactic[Parse.Error], PositionTracking, NumberMode, Json.Tuning )
   :   Json =
 
     summon[PositionTracking] match
@@ -2797,7 +2811,7 @@ object Json extends Json1, Dynamic:
   // stream crosses to the consuming parser as a neutral reference — each accept
   // call delivers a stream that is used exactly once, by construction.
   private[jacinta] def readJson(input: (Stream[Data] over Credit)^)
-    ( using Tactic[Parse.Error], PositionTracking )
+    ( using Tactic[Parse.Error], PositionTracking, NumberMode, Json.Tuning )
   :   Json =
 
     val ref: AnyRef = Universal.cast[AnyRef](input)
@@ -2820,7 +2834,11 @@ object Json extends Json1, Dynamic:
   // is the caller's value, not a `Json`).
   private[jacinta] def parseDirect[value]
     ( consume input: Iterator[Data]^, parsable: (value is Json.Parsable)^ )
-    ( using tactic: Tactic[Parse.Error], tracking: PositionTracking, mode: NumberMode )
+    ( using
+        tactic:   Tactic[Parse.Error],
+        tracking: PositionTracking,
+        mode:     NumberMode,
+        tuning:   Json.Tuning )
   :   value =
 
     val parser = Parser.borrow()
@@ -2828,6 +2846,7 @@ object Json extends Json1, Dynamic:
     parser.resetIterator(input)
     parser.holes = false
     parser.numberMode = mode
+    parser.simd = tuning == Json.Tuning.Simd
     parser.directBegin()
     val result = parsable.parse(Json.Reader(parser, tactic))
     parser.directEnd()
@@ -2837,7 +2856,11 @@ object Json extends Json1, Dynamic:
   // no credit — the cursor reads the block in place.
   private[jacinta] def parseDirect[value]
     ( input: Data, parsable: (value is Json.Parsable)^ )
-    ( using tactic: Tactic[Parse.Error], tracking: PositionTracking, mode: NumberMode )
+    ( using
+        tactic:   Tactic[Parse.Error],
+        tracking: PositionTracking,
+        mode:     NumberMode,
+        tuning:   Json.Tuning )
   :   value =
 
     val parser = Parser.borrow()
@@ -2845,6 +2868,7 @@ object Json extends Json1, Dynamic:
     parser.resetData(input)
     parser.holes = false
     parser.numberMode = mode
+    parser.simd = tuning == Json.Tuning.Simd
     parser.directBegin()
     val result = parsable.parse(Json.Reader(parser, tactic))
     parser.directEnd()
@@ -2854,7 +2878,11 @@ object Json extends Json1, Dynamic:
   // on the neutral-reference hop.
   private[jacinta] def parseDirect[value]
     ( input: (Stream[Data] over Credit)^, parsable: (value is Json.Parsable)^ )
-    ( using tactic: Tactic[Parse.Error], tracking: PositionTracking, mode: NumberMode )
+    ( using
+        tactic:   Tactic[Parse.Error],
+        tracking: PositionTracking,
+        mode:     NumberMode,
+        tuning:   Json.Tuning )
   :   value =
 
     val ref: AnyRef = Universal.cast[AnyRef](input)
@@ -2863,6 +2891,7 @@ object Json extends Json1, Dynamic:
     parser.resetStream(Universal.cast[(Stream[Data] over Credit)^](ref))
     parser.holes = false
     parser.numberMode = mode
+    parser.simd = tuning == Json.Tuning.Simd
     parser.directBegin()
     val result = parsable.parse(Json.Reader(parser, tactic))
     parser.directEnd()
@@ -3308,7 +3337,9 @@ object Json extends Json1, Dynamic:
     json.root.show
 
   // Captures the parse tactic it raises through, and declares so.
-  given aggregable: (tactic: Tactic[Parse.Error], tracking: PositionTracking)
+  given aggregable
+  :   ( tactic: Tactic[Parse.Error], tracking: PositionTracking )
+  =>  ( mode: NumberMode, tuning: Json.Tuning )
   =>  ( (Json is Aggregable by Data)^{tactic} ) =
 
     new Aggregable:
@@ -3501,6 +3532,17 @@ object Json extends Json1, Dynamic:
 
   case class Error(reason: Json.Error.Reason)(using Diagnostics)
   extends fulminate.Error(106, 1, reason.number)(m"could not access the value because $reason")
+
+  // Whether the parser may hand what is left of a long string to a vector search. A string's
+  // first 64 bytes are always searched a word at a time; with `Simd`, the rest of a longer
+  // one is searched by Phalanx, which pays where strings run to hundreds of bytes and costs
+  // where they do not. `Scalar` is the default; `performanceTuning.simdJsonParsing` selects
+  // `Simd`.
+  object Tuning:
+    given default: Tuning = Scalar
+
+  enum Tuning derives CanEqual:
+    case Scalar, Simd
 
   // JsonPrimitive → Json.Primitive
   object Primitive:

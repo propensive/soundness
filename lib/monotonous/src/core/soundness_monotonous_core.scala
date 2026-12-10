@@ -37,6 +37,9 @@ export
   . { Alphabet, Base32, Base64, Binary, Deserializable, deserialize, Hex, Octal,
       Quaternary, Serializable, Serialization, serialize }
 
+package performanceTuning:
+  export monotonous.performanceTuning.{simdHexEncoding, scalarHexEncoding}
+
 package alphabets:
   export
     monotonous.alphabets

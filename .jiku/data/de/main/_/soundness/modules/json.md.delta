@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 1 0 1d59e9acd056997611dbd8335270a208
++ ### Abstimmung für lange Zeichenketten
+
+@ 0 4 0 1f6da2fc5eeb66f31be9e0bb687e4ccd
++ Der Parser kann das Ende einer langen Zeichenkette mit Vektorinstruktionen finden, die sechzehn
++ oder mehr Bytes auf einmal prüfen. Das ist schneller bei Prosadokumenten, deren Zeichenketten
++ Hunderte von Bytes lang sind, und etwas langsamer bei Dokumenten aus kurzen Schlüsseln und
++ Werten. Deshalb wird es durch einen Import dort gewählt, wo das JSON gelesen wird:
+
+% 0 3 0 1eb0c27561905cd51bcfa1d135eee9bf
+
+@ 0 3 0 14ae3c981b8c2fd11c75a4a830e7c610
++ Ohne den Import liest jeder Parser ein Wort nach dem anderen, und das Ergebnis ist in beiden Fällen
++ dasselbe. Die Vektoren werden nur in einer JVM verwendet, die mit `--add-modules
++ jdk.incubator.vector` gestartet wurde. Anderswo ändert der Import nichts.

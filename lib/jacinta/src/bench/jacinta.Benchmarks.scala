@@ -150,7 +150,7 @@ final class SimdjsonUsers
   ( @org.simdjson.annotations.JsonFieldName("users") val users: java.util.List[SimdjsonUser] )
 
 enum JsonParser:
-  case Merino, MerinoTracking, Jawn, Circe, Jsoniter, Jackson
+  case Merino, MerinoSimd, MerinoTracking, Jawn, Circe, Jsoniter, Jackson
 
 enum Document:
   case Example1, Example2, Example3, Users, Logs, Integers, Decimals, Prose, Indented, Accented
@@ -553,6 +553,10 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     simdjsonParser.parse(jsonArray4, jsonArray4.length, classOf[SimdjsonUsers]).nn
 
   def decodeProseDirect(): BenchSpeeches = utf8(proseText).read[BenchSpeeches in Json]
+
+  def decodeProseDirectSimd(): BenchSpeeches =
+    import performanceTuning.simdJsonParsing
+    utf8(proseText).read[BenchSpeeches in Json]
   def decodeAccentedDirect(): BenchSpeeches = utf8(accentedText).read[BenchSpeeches in Json]
 
   def decodeSpeechesJsoniter(bytes: scala.Array[Byte]): JsoniterSpeeches =
@@ -619,6 +623,12 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
           parser match
             case JsonParser.Merino =>
               '{ Json.Ast.parse(jacinta.Benchmarks.utf8($text)) }
+
+            case JsonParser.MerinoSimd =>
+              '{
+                  import performanceTuning.simdJsonParsing
+                  Json.Ast.parse(jacinta.Benchmarks.utf8($text))
+              }
 
             case JsonParser.MerinoTracking =>
               '{ Json.Ast.parseTracked(jacinta.Benchmarks.utf8($text)) }
@@ -745,6 +755,10 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
         ( target = 1*Second, operationSize = jacinta.Benchmarks.proseArray.length*Byte ):
         '{ jacinta.Benchmarks.decodeProseDirect() }
 
+      bench(m"Decode plain speeches directly, tuned for vectors")
+        ( target = 1*Second, operationSize = jacinta.Benchmarks.proseArray.length*Byte ):
+        '{ jacinta.Benchmarks.decodeProseDirectSimd() }
+
       bench(m"Decode plain speeches with Jsoniter")
         ( target = 1*Second, operationSize = jacinta.Benchmarks.proseArray.length*Byte ):
         '{ jacinta.Benchmarks.decodeSpeechesJsoniter(jacinta.Benchmarks.proseArray) }
@@ -771,6 +785,14 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
       bench(m"Skim plain speeches, materialize nothing")
         ( target = 1*Second, operationSize = jacinta.Benchmarks.proseArray.length*Byte ):
         '{
+            given Unit is Json.Parsable = jacinta.Benchmarks.skimParsable
+            jacinta.Benchmarks.utf8(jacinta.Benchmarks.proseText).read[Unit in Json]
+        }
+
+      bench(m"Skim plain speeches, tuned for vectors")
+        ( target = 1*Second, operationSize = jacinta.Benchmarks.proseArray.length*Byte ):
+        '{
+            import performanceTuning.simdJsonParsing
             given Unit is Json.Parsable = jacinta.Benchmarks.skimParsable
             jacinta.Benchmarks.utf8(jacinta.Benchmarks.proseText).read[Unit in Json]
         }

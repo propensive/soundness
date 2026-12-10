@@ -520,6 +520,19 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
       def chunked(json: Text, split: Int): String =
         line(Json.Ast.parse(chunks(json, split, json.s.length*4)))
 
+      // The same three, tuned to hand a string's bytes after the first 64 to a vector search.
+      def tunedTree(json: Text, split: Int): String =
+        import performanceTuning.simdJsonParsing
+        line(Json.Ast.parse(bytes(json)))
+
+      def tunedDirect(json: Text, split: Int): String =
+        import performanceTuning.simdJsonParsing
+        bytes(json).read[Verse in Json].line.s
+
+      def tunedChunked(json: Text, split: Int): String =
+        import performanceTuning.simdJsonParsing
+        line(Json.Ast.parse(chunks(json, split, json.s.length*4)))
+
       val cases: scala.List[(String, String, String)] = scala.List
         ( ("nothing but ASCII",          "",                ""),
           ("a two-byte character",       "\u00e6",          "\u00e6"),
@@ -543,6 +556,84 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
         test(m"The chunked parser reads strings with ${name.tt}"):
           failures(written, meant)(chunked)
         . assert(_ == 0)
+
+        test(m"Tuned AST parser reads strings with ${name.tt}"):
+          failures(written, meant)(tunedTree)
+        . assert(_ == 0)
+
+        test(m"Tuned direct parser reads strings with ${name.tt}"):
+          failures(written, meant)(tunedDirect)
+        . assert(_ == 0)
+
+        test(m"Tuned chunked parser reads strings with ${name.tt}"):
+          failures(written, meant)(tunedChunked)
+        . assert(_ == 0)
+
+      // Each way in to the parser hands it the tuning in scope, and none without an import.
+      def tuned(read: => Unit): Boolean =
+        read
+        Parser.borrow().simd
+
+      val json = t"""{"line":"Now is the winter of our discontent"}"""
+
+      test(m"Without an import, every parser is scalar"):
+        scala.List
+          ( tuned(Json.Ast.parse(bytes(json))),
+            tuned(bytes(json).read[Verse in Json]),
+            tuned(bytes(json).read[Json]),
+            tuned(Json.Ast.parse(chunks(json, 9, 64))) )
+
+      . assert(_ == scala.List(false, false, false, false))
+
+      test(m"The tuning import reaches every parser"):
+        import performanceTuning.simdJsonParsing
+
+        scala.List
+          ( tuned(Json.Ast.parse(bytes(json))),
+            tuned(bytes(json).read[Verse in Json]),
+            tuned(bytes(json).read[Json]),
+            tuned(Json.Ast.parse(chunks(json, 9, 64))) )
+
+      . assert(_ == scala.List(true, true, true, true))
+
+      test(m"The tuning import reaches the derived and strict codecs"):
+        import performanceTuning.simdJsonParsing
+
+        scala.List
+          ( tuned { import codecs.derived; bytes(json).read[Verse in Json] },
+            tuned { import codecs.strict; bytes(json).read[Verse in Json] } )
+
+      . assert(_ == scala.List(true, true))
+
+      // The same for the number mode, which the read givens once resolved where they were
+      // defined, so that an import of `numberModes` never reached `read`.
+      def moded(read: => Unit): NumberMode =
+        read
+        Parser.borrow().numberMode
+
+      def everyParser: scala.List[NumberMode] = scala.List
+        ( moded(Json.Ast.parse(bytes(json))),
+          moded(bytes(json).read[Verse in Json]),
+          moded(bytes(json).read[Json]),
+          moded(Json.Ast.parse(chunks(json, 9, 64))) )
+
+      test(m"Without an import, every parser reads numbers in full"):
+        everyParser
+
+      . assert(_ == scala.List.fill(4)(NumberMode.Full))
+
+      test(m"The number-mode import reaches every parser"):
+        import numberModes.doubleNumberMode
+
+        scala.List
+          ( moded(Json.Ast.parse(bytes(json))),
+            moded(bytes(json).read[Verse in Json]),
+            moded(bytes(json).read[Json]),
+            moded(Json.Ast.parse(chunks(json, 9, 64))),
+            moded { import codecs.derived; bytes(json).read[Verse in Json] },
+            moded { import codecs.strict; bytes(json).read[Verse in Json] } )
+
+      . assert(_ == scala.List.fill(6)(NumberMode.Double))
 
     // Numbers of the shape which is read in one pass from the window, and of the shapes which
     // it leaves to the state machine: at fourteen nibbles and beyond, with a leading zero, with

@@ -426,6 +426,13 @@ object LineSeparation:
       // byte; biasing by two to narrow the range to 10-13 and exclude it
       // measured slower still, its extra operation costing more than the
       // false positives it avoids.
+      //
+      // Searching eight bytes at a time with `zephyrine.Words` was measured too
+      // (2026-12): 1.5x faster than this loop in the "Separator scan variants"
+      // suite, where the loop runs alone, but 50% slower in the whole duct, over
+      // the "Line splitting, ASCII lines" corpus; making `WordLoad`'s handle a
+      // static field did not change that. Handing the rest of a line longer than
+      // 64 bytes to a Phalanx search was slower still.
       private def scan(bytes: scala.Array[Byte], from: Int, stop: Int): Int =
         var index: Int = from
 

@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 1 0 1d59e9acd056997611dbd8335270a208
++ ### Strojenie dla długich łańcuchów
+
+@ 0 4 0 1f6da2fc5eeb66f31be9e0bb687e4ccd
++ Parser może znajdować koniec długiego łańcucha instrukcjami wektorowymi, sprawdzając szesnaście
++ lub więcej bajtów naraz. Jest to szybsze w dokumentach z prozą, gdzie łańcuchy mają setki bajtów,
++ i nieco wolniejsze w dokumentach z krótkimi kluczami i wartościami, dlatego wybiera się to
++ importem w miejscu, gdzie JSON jest czytany:
+
+% 0 3 0 1eb0c27561905cd51bcfa1d135eee9bf
+
+@ 0 3 0 14ae3c981b8c2fd11c75a4a830e7c610
++ Bez importu każdy parser przegląda dane słowo po słowie, a wynik jest w obu przypadkach taki sam.
++ Wektory są używane tylko w JVM uruchomionej z `--add-modules jdk.incubator.vector`. Gdzie indziej
++ import niczego nie zmienia.

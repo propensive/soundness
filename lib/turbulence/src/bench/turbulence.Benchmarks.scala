@@ -100,6 +100,11 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
   // real but not trivial work to do.
   lazy val input: Data = Data.fill(4 << 20)(i => ((i*31 + (i >> 6)) & 0xff).toByte)
   lazy val inputArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](input)
+
+  // The 4 MB input as Base64, for the decoding rows: as `Text` for Soundness and as the `String`
+  // a user of `java.util.Base64` would hold.
+  lazy val inputBase64: Text = input.serialize[Base64]
+  lazy val inputBase64String: String = inputBase64.s
   // Kyo's `Stream.init` wants a stdlib `Seq`; a zero-copy `ArraySeq` keeps the
   // comparison fair, so this deliberately stays a stdlib interop boundary.
   lazy val inputSeq: scala.collection.immutable.ArraySeq[Byte] =
@@ -130,6 +135,35 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
     while builder.length < (4 << 20) do builder.append(unit.s)
     Data(Universal.toString(builder).getBytes("UTF-8").nn*)
   lazy val textArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](textData)
+
+  // ~4 MB of ASCII lines, as a log is: a numbered line of verse, from 30 to 170 bytes long.
+  lazy val logData: Data =
+    val verse =
+      "Now is the winter of our discontent made glorious summer by this sun of York; and all "
+      + "the clouds that lour'd upon our house in the deep bosom of the ocean buried. "
+
+    val builder = new java.lang.StringBuilder(4 << 20)
+    var line = 0
+
+    while builder.length < (4 << 20) do
+      val length = 20 + (line*37)%140
+      builder.append(String.format("%08d ", line)).append(verse.substring(0, length)).append('\n')
+      line += 1
+
+    Data(Universal.toString(builder).getBytes("US-ASCII").nn*)
+
+  lazy val logArray: scala.Array[Byte] = Universal.cast[scala.Array[Byte]](logData)
+
+  // The index of the next separator in `textArray[from, limit)`, or `limit`, by one vector
+  // search: the long-line half of the "Words for 64 bytes, then Phalanx" variant.
+  def separatorPhalanx(from: Int, limit: Int): Int =
+    import phalanx.*, simdBackends.adaptiveSimd
+
+    val found: Optional[Ordinal] =
+      Region.over[Data, Optional[Ordinal]](textArray, from, limit): window =>
+        extent => window.simd(extent)(byte => (byte == 10 || byte == 13).first)
+
+    found.lay(limit)(from + _.n0)
 
   // The text corpus pre-compressed with gzip, for the "read a gzipped text
   // stream" chained pipeline.
@@ -416,6 +450,35 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         '{
             turbulence.Benchmarks.runZio:
               zio.stream.ZStream.fromChunk(zio.Chunk.fromArray(turbulence.Benchmarks.textArray))
+              . via(zio.stream.ZPipeline.utfDecode).via(zio.stream.ZPipeline.splitLines).runCount
+        }
+
+    // The same comparison over ASCII lines of 30 to 170 bytes, as a log or CSV file has, where
+    // decoding each line is cheap and finding its end is a larger share of the work.
+    suite(m"Line splitting, ASCII lines (4 MB)"):
+      bench(m"Soundness  Stream.delineate")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.logData.length*Byte ):
+        '{
+            var total = 0L
+            turbulence.Benchmarks.logData.stream.delineate
+            . drain(region => range => total += (range: Interval).size)
+
+            total
+        }
+
+      bench(m"FS2  text.lines")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.logData.length*Byte ):
+        '{
+            import cats.effect.unsafe.implicits.global
+            fs2.Stream.chunk(fs2.Chunk.array(turbulence.Benchmarks.logArray)).covary[cats.effect.IO]
+            . through(fs2.text.utf8.decode).through(fs2.text.lines).compile.count.unsafeRunSync()
+        }
+
+      bench(m"ZIO  ZPipeline.splitLines")
+        ( target = 1*Second, operationSize = turbulence.Benchmarks.logData.length*Byte ):
+        '{
+            turbulence.Benchmarks.runZio:
+              zio.stream.ZStream.fromChunk(zio.Chunk.fromArray(turbulence.Benchmarks.logArray))
               . via(zio.stream.ZPipeline.utfDecode).via(zio.stream.ZPipeline.splitLines).runCount
         }
 
@@ -749,6 +812,15 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
 
       bench(m"JDK  java.util.Base64")(target = 1*Second, operationSize = size):
         '{ java.util.Base64.getEncoder.encodeToString(turbulence.Benchmarks.inputArray).length }
+
+    // Example D, reversed: a whole Base64 value decoded at once, against the JDK's decoder.
+    suite(m"Base64 decode (4 MB)"):
+      bench(m"Soundness  deserialize[Base64]")
+        ( target = 1*Second, operationSize = size ):
+        '{ turbulence.Benchmarks.inputBase64.deserialize[Base64].length }
+
+      bench(m"JDK  java.util.Base64")(target = 1*Second, operationSize = size):
+        '{ java.util.Base64.getDecoder.decode(turbulence.Benchmarks.inputBase64String).length }
 
     // Isolated streaming base64 encode+decode roundtrip, measuring the duct
     // directly (Data -> Text -> Data) against FS2's native base64 pipes.
@@ -2365,6 +2437,66 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
                   && { val byte = bytes(index) + 2
                        (byte & 0xfc) != 0x0c || (byte != 12 && byte != 15) }
               do index += 1
+
+              lines += 1
+              position = index + 1
+
+            lines
+        }
+
+      bench(m"Eight bytes at a time with Words")(target = 1*Second, operationSize = textSize):
+        // A word of eight bytes is tested for either separator at once; the first lane that
+        // matches is exact, which is all a search needs.
+        '{
+            val bytes = turbulence.Benchmarks.textArray
+            val lf = zephyrine.Words.replicate(10)
+            val cr = zephyrine.Words.replicate(13)
+            var position = 0
+            var lines = 0
+
+            while position < bytes.length do
+              var index = position
+              var mask = 0L
+
+              while mask == 0L && index + 8 <= bytes.length do
+                val word = zephyrine.Words.load(bytes, index)
+                mask = zephyrine.Words.matches(word, lf) | zephyrine.Words.matches(word, cr)
+                if mask == 0L then index += 8
+
+              if mask != 0L then index += zephyrine.Words.first(mask)
+              else
+                while index < bytes.length && { val byte = bytes(index); byte != 10 && byte != 13 }
+                do index += 1
+
+              lines += 1
+              position = index + 1
+
+            lines
+        }
+
+      bench(m"Words for 64 bytes, then Phalanx")(target = 1*Second, operationSize = textSize):
+        // As above for the first 64 bytes of each line, and the rest of a longer line in one
+        // vector search, the hand-over Jacinta's string scan measured best.
+        '{
+            val bytes = turbulence.Benchmarks.textArray
+            val lf = zephyrine.Words.replicate(10)
+            val cr = zephyrine.Words.replicate(13)
+            var position = 0
+            var lines = 0
+
+            while position < bytes.length do
+              var index = position
+              var mask = 0L
+              val handover = position + 64
+
+              while mask == 0L && index < handover && index + 8 <= bytes.length do
+                val word = zephyrine.Words.load(bytes, index)
+                mask = zephyrine.Words.matches(word, lf) | zephyrine.Words.matches(word, cr)
+                if mask == 0L then index += 8
+
+              if mask != 0L then index += zephyrine.Words.first(mask)
+              else if index < bytes.length then
+                index = turbulence.Benchmarks.separatorPhalanx(index, bytes.length)
 
               lines += 1
               position = index + 1

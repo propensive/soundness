@@ -40,20 +40,22 @@ import anticipation.*
 import beneficence.*
 import denominative.*
 import hypotenuse.*
+import phalanx.*, simdBackends.adaptiveSimd
 import prepositional.*
 import rudiments.*
 
 object Serializable:
-  def base[base <: Serialization](bits: Int)(using alphabet: Alphabet[base]): Serializable in base =
+  // The length of input from which hex is encoded a vector at a time.
+  private val vectorHex: Int = 512
+
+  def base[base <: Serialization](bits: Int, simd: Boolean = false)(using alphabet: Alphabet[base])
+  :   Serializable in base =
+
     new:
-      // ASCII-byte lookup table for the `2^bits` data characters, plus the pad
-      // byte, precomputed once. Encoding writes bytes (not chars) into an ASCII
-      // `Array[Byte]` so the result `Text` is built directly from Latin-1 bytes,
-      // avoiding both per-character boxing and the char-array compaction scan.
-      // Sealed: `tabulate` closes over the alphabet, but the resulting table is an
-      // immutable frozen array of bytes that holds no reference to it.
-      private val lookup: Array[Byte]^{} =
-        Array.tabulate(1 << bits)(alphabet(_).toByte)
+      // The ASCII bytes of the `2^bits` data characters, held by the alphabet. Encoding writes
+      // bytes (not chars) into an ASCII `Array[Byte]` so the result `Text` is built directly from
+      // Latin-1 bytes, avoiding both per-character boxing and the char-array compaction scan.
+      private val lookup: Array[Byte]^{} = alphabet.digits
 
       private val padding: Boolean = alphabet.padding
       private val padByte: Byte = if padding then alphabet(1 << bits).toByte else 0
@@ -71,28 +73,35 @@ object Serializable:
         // compact-string backing directly, with no validating charset scan.
         String(Array.unsafeJvm(out), StandardCharsets.ISO_8859_1).tt
 
-      // Hex: each byte is a self-contained group of two characters, so there is
-      // no bit carry and never any padding. Both output bytes for a given input
-      // byte are precomputed and packed into one `Short` (low byte first, to
-      // match the store order), so the hot loop is a single table load plus two
-      // byte stores per input byte — the JDK `HexDigits.digitPair` trick.
-      private lazy val hexPairs: Array[Short]^{} =
-        Array.tabulate(256): b =>
-          val hi = lookup.readUnchecked(b >>> 4) & 0xff
-          val lo = lookup.readUnchecked(b & 0xf) & 0xff
-          (hi | (lo << 8)).toShort
-
+      // Hex: each byte is a self-contained group of two characters, so there is no bit carry
+      // and never any padding. Both characters of each byte value are packed into one `Short`
+      // of the alphabet's pair table, so a short input takes one table load and two stores for
+      // each byte. A longer one is looked up a vector at a time: its high and low four bits are
+      // each looked up in the sixteen data characters and stored to alternate lanes of the
+      // output, but only with `Hex.Tuning.Simd`. Below `vectorHex` bytes, setting up the vector
+      // loop costs more than it saves.
       private def hex(src: Data): Array[Byte]^{} =
-        // The one raw gate of this kernel: the pair table is indexed by *value* (`& 0xff`
-        // confines it to the table's 256 entries), which branding cannot express.
-        val pairTable = Array.unsafeJvm(hexPairs)
+        if !simd || src.length < vectorHex then
+          // The one raw gate of this kernel: the pair table is indexed by *value* (`& 0xff`
+          // confines it to the table's 256 entries), which branding cannot express.
+          val pairTable = Array.unsafeJvm(alphabet.pairs)
 
-        Array.scribe[Byte](src.length*2): scribe =>
-          _ =>
-            src.iterate: index =>
-              val pair = pairTable(src.at(index) & 0xff).toInt
-              scribe.append(pair.toByte)
-              scribe.append((pair >>> 8).toByte)
+          Array.scribe[Byte](src.length*2): scribe =>
+            _ =>
+              src.iterate: index =>
+                val pair = pairTable(src.at(index) & 0xff).toInt
+                scribe.append(pair.toByte)
+                scribe.append((pair >>> 8).toByte)
+
+        else
+          val written: Array[Byte]^ = Array.allocate[Byte](src.length*2)
+
+          src.simd: byte =>
+            written.simd: digit =>
+              digit.every(2)() = (byte >>> 4).lookup(lookup)
+              digit.every(2, 1)() = byte.lookup(lookup)
+
+          Array.freeze(written)
 
       // Base64: three input bytes become four characters; a trailing group of
       // one or two bytes is completed with padding when the alphabet demands it.
@@ -244,7 +253,8 @@ object Serializable:
   given binary: Alphabet[Binary] => Serializable in Binary = base(1)
   given quaternary: Alphabet[Quaternary] => Serializable in Quaternary = base(2)
   given octal: Alphabet[Octal] => Serializable in Octal = base(3)
-  given hex: Alphabet[Hex] => Serializable in Hex = base(4)
+  given hex: (alphabet: Alphabet[Hex], tuning: Hex.Tuning) => Serializable in Hex =
+    base(4, tuning == Hex.Tuning.Simd)
   given base32: Alphabet[Base32] => Serializable in Base32 = base(5)
   given base64: Alphabet[Base64] => Serializable in Base64 = base(6)
 

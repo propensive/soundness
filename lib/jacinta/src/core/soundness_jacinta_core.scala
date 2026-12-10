@@ -40,6 +40,9 @@ export
 package formatting:
   export jacinta.formatting.{indentedJsonFormatting, compactJsonFormatting}
 
+package performanceTuning:
+  export jacinta.performanceTuning.{simdJsonParsing, scalarJsonParsing}
+
 package numberModes:
   export jacinta.numberModes.{fullNumberMode, bcdNumberMode, doubleNumberMode}
 

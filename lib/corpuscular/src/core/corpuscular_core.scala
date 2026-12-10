@@ -67,8 +67,11 @@ private[corpuscular] object Checksum:
     Array.freeze(result)
 
 object Crc32:
+  // Eight slicing tables, flattened as `table(k*256 + n)`, as `Crc64`'s are: `table(n)` is the
+  // classic bytewise table, and slice `k` folds a byte that is `k` positions further into the
+  // word, so eight bytes resolve in one step of eight independent lookups.
   val table: Array[Int]^{} =
-    val result = Array.allocate[Int](256)
+    val result = Array.allocate[Int](8*256)
     var n = 0
 
     while n < 256 do
@@ -82,20 +85,25 @@ object Crc32:
       result(n) = c
       n += 1
 
+    var k = 1
+
+    while k < 8 do
+      n = 0
+
+      while n < 256 do
+        val previous = result((k - 1)*256 + n)
+        result(k*256 + n) = (previous >>> 8) ^ result(previous & 0xff)
+        n += 1
+
+      k += 1
+
     Array.freeze(result)
 
   // One-shot over a sequence of segments, as PNG chunks and ZIP entries need.
   def checksum(segments: Data*): Int =
-    var crc = 0xffffffff
-
-    List.iterator(segments).foreach: segment =>
-      var index = 0
-
-      while index < segment.length do
-        crc = table.readUnchecked((crc ^ segment.readUnchecked(index)) & 0xff) ^ (crc >>> 8)
-        index += 1
-
-    crc ^ 0xffffffff
+    val crc = Accumulator()
+    List.iterator(segments).foreach(crc.append(_))
+    crc.value.toInt
 
   def apply(): Accumulator^ = Accumulator()
 
@@ -117,6 +125,27 @@ object Crc32:
       var index = index0
       var length = length0
       var c = ~v
+
+      // Eight bytes at a time: the first four folded into the register, then all eight
+      // resolved through their own slices in one step. Every lookup is a slice's base, `k*256`
+      // for `k` below eight, plus a value masked to a byte: below the table's 2048 entries.
+      while length >= 8 do
+        val low =
+          c ^ ((buffer(index) & 0xff) | ((buffer(index + 1) & 0xff) << 8)
+            | ((buffer(index + 2) & 0xff) << 16) | ((buffer(index + 3) & 0xff) << 24))
+
+        c =
+          table.readUnchecked(7*256 + (low & 0xff))
+          ^ table.readUnchecked(6*256 + ((low >>> 8) & 0xff))
+          ^ table.readUnchecked(5*256 + ((low >>> 16) & 0xff))
+          ^ table.readUnchecked(4*256 + (low >>> 24))
+          ^ table.readUnchecked(3*256 + (buffer(index + 4) & 0xff))
+          ^ table.readUnchecked(2*256 + (buffer(index + 5) & 0xff))
+          ^ table.readUnchecked(256 + (buffer(index + 6) & 0xff))
+          ^ table.readUnchecked(buffer(index + 7) & 0xff)
+
+        index += 8
+        length -= 8
 
       while length > 0 do
         length -= 1
@@ -235,6 +264,7 @@ sealed trait Crc64 extends Algorithm:
 
 object Adler32:
   private[corpuscular] final val Base = 65521 // largest prime smaller than 65536
+  private[corpuscular] final val Run = 5552
 
   def apply(): Accumulator^ = Accumulator()
 
@@ -256,11 +286,19 @@ object Adler32:
       var index = index0
       var length = length0
 
+      // The sums are reduced once per `Run` bytes rather than twice per byte: `Run` is zlib's
+      // NMAX, the most bytes after which `s2` cannot overflow 32 bits from below `Base`.
       while length > 0 do
-        length -= 1
-        s1 = (s1 + (buffer(index) & 0xff)) % Base
-        s2 = (s2 + s1) % Base
-        index += 1
+        val end = index + (if length < Run then length else Run)
+        length -= end - index
+
+        while index < end do
+          s1 += buffer(index) & 0xff
+          s2 += s1
+          index += 1
+
+        s1 %= Base
+        s2 %= Base
 
     update def reset(): Unit =
       s1 = 1L

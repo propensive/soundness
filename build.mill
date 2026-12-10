@@ -1811,6 +1811,8 @@ object corpuscular extends Library:
   object test extends Tests(core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
+  // The checksums against `java.util.zip`'s, whose CRC-32 is an intrinsic.
+  object bench extends Benchmarks(core, quantitative.units)
 
 object cosmopolite extends Library:
   object core extends Component(distillate.core, gossamer.core):
@@ -2293,6 +2295,8 @@ object gastronomy extends Library:
   object test extends Tests(core, multihash):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
+  // BLAKE3, which the JDK does not provide, at a key's, a page's and a file's size.
+  object bench extends Benchmarks(core, quantitative.units)
 
 object geodesy extends Library:
   // The `Angle` type and its arithmetic, split from `core` because it needs nothing but
@@ -2777,7 +2781,7 @@ object metamorphose extends Library:
       settings.sep(super.scalacOptions())
 
 object monotonous extends Library:
-  object core extends Component(gossamer.core, zephyrine.core, distillate.core):
+  object core extends Component(gossamer.core, zephyrine.core, distillate.core, phalanx.core):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core, capricious.core):
@@ -2967,6 +2971,8 @@ object perihelion extends Library:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core, jacinta.core, scintillate.server, eucalyptus.core, galilei.jvm,
       enigmatic.tls)
+  // Masking a frame's payload at the sizes a WebSocket carries: a message, a page, a file.
+  object bench extends Benchmarks(core, quantitative.units)
 
 // SIMD over Zephyrine's windows: a lambda over the lanes of a collection is compiled, by a macro,
 // into a loop of Java Vector API instructions and into a sequential loop which runs where the

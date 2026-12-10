@@ -155,31 +155,39 @@ private[jacinta] object Parser:
 
   private[jacinta] def borrow(): Parser^ = Universal.cast[Parser^](pool.get.nn)
 
-  def parse(source: Data, mode: NumberMode = NumberMode.Full): Raw raises Parse.Error =
+  def parse(source: Data, mode: NumberMode, tuning: Json.Tuning): Raw raises Parse.Error =
     val parser = borrow()
     parser.tracking = false
     parser.resetData(source)
     parser.holes = false
     parser.numberMode = mode
+    parser.simd = tuning == Json.Tuning.Simd
     parser.parse()
 
-  def parse(source: Data, holes: Boolean, mode: NumberMode): Raw raises Parse.Error =
+  def parse(source: Data, holes: Boolean, mode: NumberMode, tuning: Json.Tuning)
+  :   Raw raises Parse.Error =
+
     val parser = borrow()
     parser.tracking = false
     parser.resetData(source)
     parser.holes = holes
     parser.numberMode = mode
+    parser.simd = tuning == Json.Tuning.Simd
     parser.parse()
 
-  def parse(consume input: Iterator[Data]^, mode: NumberMode)(using Tactic[Parse.Error]): Raw =
+  def parse(consume input: Iterator[Data]^, mode: NumberMode, tuning: Json.Tuning)
+    ( using Tactic[Parse.Error] )
+  :   Raw =
+
     val parser = borrow()
     parser.tracking = false
     parser.resetIterator(input)
     parser.holes = false
     parser.numberMode = mode
+    parser.simd = tuning == Json.Tuning.Simd
     parser.parse()
 
-  def parse(consume input: Iterator[Data]^, holes: Boolean, mode: NumberMode)
+  def parse(consume input: Iterator[Data]^, holes: Boolean, mode: NumberMode, tuning: Json.Tuning)
     ( using Tactic[Parse.Error] )
   :   Raw =
 
@@ -188,9 +196,10 @@ private[jacinta] object Parser:
     parser.resetIterator(input)
     parser.holes = holes
     parser.numberMode = mode
+    parser.simd = tuning == Json.Tuning.Simd
     parser.parse()
 
-  def parseTracked(source: Data, mode: NumberMode = NumberMode.Full)
+  def parseTracked(source: Data, mode: NumberMode, tuning: Json.Tuning)
   :   (Json.Ast, Json.PositionIndex) raises Parse.Error =
 
     val parser = borrow()
@@ -198,10 +207,11 @@ private[jacinta] object Parser:
     parser.resetData(source)
     parser.holes = false
     parser.numberMode = mode
+    parser.simd = tuning == Json.Tuning.Simd
     val raw = parser.parse()
     (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
 
-  def parseTracked(consume input: Iterator[Data]^, mode: NumberMode)
+  def parseTracked(consume input: Iterator[Data]^, mode: NumberMode, tuning: Json.Tuning)
   ( using Tactic[Parse.Error] )
   :   (Json.Ast, Json.PositionIndex) =
 
@@ -210,10 +220,11 @@ private[jacinta] object Parser:
     parser.resetIterator(input)
     parser.holes = false
     parser.numberMode = mode
+    parser.simd = tuning == Json.Tuning.Simd
     val raw = parser.parse()
     (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
 
-  def parse(consume input: (Stream[Data] over Credit)^, mode: NumberMode)
+  def parse(consume input: (Stream[Data] over Credit)^, mode: NumberMode, tuning: Json.Tuning)
     ( using Tactic[Parse.Error] )
   :   Raw =
 
@@ -224,9 +235,11 @@ private[jacinta] object Parser:
     parser.resetStream(Universal.cast[(Stream[Data] over Credit)^](moved))
     parser.holes = false
     parser.numberMode = mode
+    parser.simd = tuning == Json.Tuning.Simd
     parser.parse()
 
-  def parseTracked(consume input: (Stream[Data] over Credit)^, mode: NumberMode)
+  def parseTracked
+    ( consume input: (Stream[Data] over Credit)^, mode: NumberMode, tuning: Json.Tuning )
   ( using Tactic[Parse.Error] )
   :   (Json.Ast, Json.PositionIndex) =
 
@@ -237,6 +250,7 @@ private[jacinta] object Parser:
     parser.resetStream(Universal.cast[(Stream[Data] over Credit)^](moved))
     parser.holes = false
     parser.numberMode = mode
+    parser.simd = tuning == Json.Tuning.Simd
     val raw = parser.parse()
     (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
 
@@ -267,6 +281,10 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   // Storage shape `parseNumber` uses for each parsed JSON number. See
   // `NumberMode` for semantics. Reset before each `parse()` call.
   protected[jacinta] var numberMode: NumberMode = NumberMode.Full
+
+  // Whether a string which runs on beyond `VectorAfter` bytes is handed to a vector search:
+  // `Json.Tuning.Simd`. Set before each parse.
+  protected[jacinta] var simd: Boolean = false
 
   protected var arraySize:           Int = 16
   // Exclusive scratch arrays: element reads/writes go through DIRECT field paths only
@@ -669,7 +687,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
         scanning = false
 
     if scanning then
-      if limit - i >= VectorAtLeast then
+      if simd && limit - i >= VectorAtLeast then
         i = if ascii then longStringEnd(i, limit) else longContentEnd(i, limit)
       else
         while scanning && i <= limit - 8 do

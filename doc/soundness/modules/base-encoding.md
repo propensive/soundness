@@ -191,6 +191,20 @@ Out.println(bytes.serialize[Quaternary])
 A hexadecimal literal for bytes is written with the `hex"…"` interpolator, as
 [binary data](binary-data.md#reading) shows.
 
+### Tuning hexadecimal encoding
+
+Encoding a large buffer to hexadecimal can use vector instructions, which work on sixteen or
+more bytes at a time. They pay only for an input of some hundreds of bytes or more, so they are
+chosen by an import where `serialize[Hex]` is called:
+
+```scala
+import performanceTuning.simdHexEncoding
+```
+
+With it, an input of 512 bytes or more is encoded with vectors, and a shorter one as before.
+The output is identical. The vectors are used only in a JVM started with `--add-modules
+jdk.incubator.vector`.
+
 ### Encoding a stream
 
 An alphabet is also a stage of a [stream](streams.md#composing-a-pipeline). Bytes are encoded

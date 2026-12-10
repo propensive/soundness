@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 1ca8d89a99e27ac50243c57d7378b833
++ ### Onaltılık kodlamanın ayarı
+
+@ 0 3 0 172b265dd7112c5b066ac661d64664ff
++ Büyük bir arabelleği onaltılık olarak kodlamak, bir seferde on altı ya da daha fazla bayt işleyen
++ vektör komutlarını kullanabilir. Bunlar ancak birkaç yüz bayt ya da daha uzun bir girdide işe
++ yarar; bu yüzden `serialize[Hex]`'in çağrıldığı yerdeki bir içe aktarmayla seçilir:
+
+% 0 3 0 085d01d6f46952391b8cc89120795461
+
+@ 0 3 0 0cc55857821e7a420733926756506a27
++ Bununla 512 bayt ya da daha uzun bir girdi vektörlerle, daha kısa bir girdi ise eskisi gibi
++ kodlanır. Çıktı aynıdır. Vektörler yalnızca `--add-modules jdk.incubator.vector` ile
++ başlatılmış bir JVM'de kullanılır.

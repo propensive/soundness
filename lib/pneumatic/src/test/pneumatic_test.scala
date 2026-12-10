@@ -625,6 +625,27 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
         decoded.to[List] == corpus.to[List]
       . assert(_ == true)
 
+    // The run an LZ encoder measures, against a byte-at-a-time count: a first difference at
+    // every offset either side of a word, and runs which reach the limit.
+    suite(m"Common run tests"):
+      def naive(bytes: scala.Array[Byte], first: Int, second: Int, limit: Int): Int =
+        (0 until limit).find(index => bytes(first + index) != bytes(second + index)).getOrElse(limit)
+
+      test(m"Common runs agree with a byte-at-a-time count"):
+        val disagreements =
+          for
+            difference <- (0 to 40).to(scala.List)
+            limit      <- scala.List(0, 1, 7, 8, 9, 16, 33, 64)
+            offset     <- scala.List(0, 3)
+          yield
+            val bytes = scala.Array.tabulate[Byte](200)(index => (index%50).toByte)
+            if 50 + offset + difference < bytes.length then bytes(50 + offset + difference) = 99
+            val run = Runs.common(bytes, offset, 50 + offset, limit)
+            run != naive(bytes, offset, 50 + offset, limit)
+
+        disagreements.count(identity)
+      . assert(_ == 0)
+
     suite(m"LZMA2 tests"):
       val lzma2Whole: Data = Array.from(Array.from((0 to 255).map(_.toByte)).stdlib ++ Data(1, 1, 2, 3, 5, 8, 13).stdlib)
       val lzma2Long: Chain[Data] =

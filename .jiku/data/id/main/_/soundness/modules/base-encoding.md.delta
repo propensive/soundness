@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 1ca8d89a99e27ac50243c57d7378b833
++ ### Penyetelan pengodean heksadesimal
+
+@ 0 3 0 172b265dd7112c5b066ac661d64664ff
++ Pengodean buffer besar ke heksadesimal dapat memakai instruksi vektor, yang memproses enam belas
++ byte atau lebih sekaligus. Instruksi ini baru sepadan untuk input beberapa ratus byte atau lebih,
++ sehingga dipilih dengan sebuah impor di tempat `serialize[Hex]` dipanggil:
+
+% 0 3 0 085d01d6f46952391b8cc89120795461
+
+@ 0 3 0 0cc55857821e7a420733926756506a27
++ Dengan impor itu, input 512 byte atau lebih dikodekan dengan vektor, dan input yang lebih pendek
++ seperti sebelumnya. Keluarannya identik. Vektor hanya dipakai di JVM yang dijalankan dengan
++ `--add-modules jdk.incubator.vector`.

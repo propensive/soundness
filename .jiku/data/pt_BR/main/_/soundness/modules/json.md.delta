@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 1 0 1d59e9acd056997611dbd8335270a208
++ ### Ajuste para strings longas
+
+@ 0 4 0 1f6da2fc5eeb66f31be9e0bb687e4ccd
++ O parser pode encontrar o fim de uma string longa com instruções vetoriais, examinando dezesseis
++ ou mais bytes de uma vez. Isso é mais rápido em documentos de prosa, em que as strings chegam a
++ centenas de bytes, e um pouco mais lento em documentos de chaves e valores curtos, por isso é
++ escolhido por um import onde o JSON é lido:
+
+% 0 3 0 1eb0c27561905cd51bcfa1d135eee9bf
+
+@ 0 3 0 14ae3c981b8c2fd11c75a4a830e7c610
++ Sem o import, todo parser percorre uma palavra por vez, e o resultado é o mesmo nos dois casos. Os
++ vetores só são usados em uma JVM iniciada com `--add-modules jdk.incubator.vector`. Em qualquer
++ outro lugar, o import não muda nada.
