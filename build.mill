@@ -2295,6 +2295,8 @@ object gastronomy extends Library:
   object test extends Tests(core, multihash):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
+  // BLAKE3, which the JDK does not provide, at a key's, a page's and a file's size.
+  object bench extends Benchmarks(core, quantitative.units)
 
 object geodesy extends Library:
   // The `Angle` type and its arithmetic, split from `core` because it needs nothing but
