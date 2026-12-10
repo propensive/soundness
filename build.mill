@@ -2969,6 +2969,8 @@ object perihelion extends Library:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object test extends Tests(core, jacinta.core, scintillate.server, eucalyptus.core, galilei.jvm,
       enigmatic.tls)
+  // Masking a frame's payload at the sizes a WebSocket carries: a message, a page, a file.
+  object bench extends Benchmarks(core, quantitative.units)
 
 // SIMD over Zephyrine's windows: a lambda over the lanes of a collection is compiled, by a macro,
 // into a loop of Java Vector API instructions and into a sequential loop which runs where the

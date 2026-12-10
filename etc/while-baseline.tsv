@@ -150,7 +150,7 @@ lib/panopticon/src/core/panopticon.internal.scala	1	0	0
 lib/parasite/src/core/parasite.PoolingSupervisor.scala	5	0	0
 lib/parasite/src/core/parasite.Timeout.scala	1	0	0
 lib/parasite/src/core/parasite_core.scala	2	0	0
-lib/perihelion/src/core/perihelion.Websocket.scala	1	5	0
+lib/perihelion/src/core/perihelion.Websocket.scala	2	7	0
 lib/perihelion/src/core/perihelion_core.scala	0	4	0
 lib/phalanx/src/core/phalanx.protointernal.scala	2	0	0
 lib/phoenicia/src/core/phoenicia.Sfnt.scala	1	9	0
