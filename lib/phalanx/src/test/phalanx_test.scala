@@ -828,6 +828,28 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             tally(size)(index => (one(index) & 63) >= 40)
       . assert(_ == List())
 
+      test(m"Each three bytes become the four Base64 digits of their bits"):
+        failures: size =>
+          val groups: Int = size/3
+          val target: Array[Byte]^ = Array.allocate[Byte](4*groups)
+
+          data(1, size).simd: byte =>
+            target.simd: digit =>
+              val first = byte.every(3)
+              val second = byte.every(3, 1)
+              val third = byte.every(3, 2)
+              digit.every(4)() = (first >>> 2).lookup(alphabet, 6)
+              digit.every(4, 1)() = ((first << 4) | (second >>> 4)).lookup(alphabet, 6)
+              digit.every(4, 2)() = ((second << 2) | (third >>> 6)).lookup(alphabet, 6)
+              digit.every(4, 3)() = third.lookup(alphabet, 6)
+
+          Array.freeze(target).to[List] == expected(4*groups): index =>
+            val start = index/4*3
+            def octet(place: Int): Int = one(start + place) & 0xff
+            val bits = (octet(0) << 16) | (octet(1) << 8) | octet(2)
+            letter(bits >>> (18 - 6*(index%4)))
+      . assert(_ == List())
+
     suite(m"Running totals"):
       def int(index: Int): Int = (index*7919)%1000 - 300
       def ints(size: Int): Array[Int]^{} = Array.tabulate(size)(int(_))
@@ -956,6 +978,28 @@ object Tests extends Suite("simd", m"Phalanx tests"):
             if index >= size/3*3 then one(index)
             else if index%3 == 2 then one(index - 2)
             else one(index + 1)
+      . assert(_ == List())
+
+      test(m"Each three bytes become four, a group of three to a group of four"):
+        failures: size =>
+          val groups: Int = size/3
+          val target: Array[Byte]^ = Array.allocate[Byte](4*groups)
+
+          data(1, size).simd: byte =>
+            target.simd: quad =>
+              quad.every(4)() = byte.every(3, 2)
+              quad.every(4, 1)() = byte.every(3) + byte.every(3, 1)
+              quad.every(4, 2)() = byte.every(3)
+              quad.every(4, 3)() = byte.every(3, 1) ^ 0x5a
+
+          Array.freeze(target).to[List] == expected(4*groups): index =>
+            val start = index/4*3
+
+            index%4 match
+              case 0 => one(start + 2)
+              case 1 => one(start) + one(start + 1)
+              case 2 => one(start)
+              case _ => one(start + 1) ^ 0x5a
       . assert(_ == List())
 
       test(m"A later store into a place in a group is the one which is kept"):
