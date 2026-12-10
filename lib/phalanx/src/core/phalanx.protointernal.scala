@@ -157,6 +157,9 @@ object protointernal:
 
   enum Reduction:
     case Sum(value: Value)
+
+    // The `&`, `|` or `^` of every element, which is all the operator can be.
+    case Combined(operator: Operator, value: Value)
     case Minimum(value: Value)
     case Maximum(value: Value)
     case Count(condition: Condition)
@@ -741,8 +744,8 @@ object protointernal:
           Value.Extra(List.size(extras) - 1)
 
         case Term.Apply(Term.Select(receiver, name), count)
-        if laned(receiver) && (name.s == "<<" || name.s == ">>" || name.s == ">>>"
-            || name.s == "rotateLeft" || name.s == "rotateRight") =>
+        if laned(receiver) && (name.s == "<<" || name.s == ">>" || name.s == ">>>" ||
+          name.s == "rotateLeft" || name.s == "rotateRight") =>
           val operand: Value = whole(receiver)
 
           val sort: Kind = kind.or:
@@ -809,8 +812,7 @@ object protointernal:
               if unsigned then Operator.UnsignedSaturatingAdd else Operator.SaturatingAdd
 
             case "saturatingSubtract" =>
-              if unsigned then Operator.UnsignedSaturatingSubtract
-              else Operator.SaturatingSubtract
+              if unsigned then Operator.UnsignedSaturatingSubtract else Operator.SaturatingSubtract
 
             case _ =>
               halt(151, 1, m"the operation $name cannot make a lane", stripped.position)
@@ -928,11 +930,24 @@ object protointernal:
         if name.s == "total" || name.s == "minimum" || name.s == "maximum"
         then numeric(strip(receiver))
 
+        // The receiver is read first, since reading it is what settles the loop's kind.
+        def combined(operator: Operator): Reduction =
+          val operand: Value = value(receiver)
+
+          if kind.lay(false)(floating(_)) then
+            val message = m"lanes of floats and doubles have no bitwise operations"
+            halt(151, 4, message, term.position)
+
+          Reduction.Combined(operator, operand)
+
         name.s match
-          case "total"   => Reduction.Sum(value(receiver))
-          case "minimum" => Reduction.Minimum(value(receiver))
-          case "maximum" => Reduction.Maximum(value(receiver))
-          case _         => Unset
+          case "total"       => Reduction.Sum(value(receiver))
+          case "minimum"     => Reduction.Minimum(value(receiver))
+          case "maximum"     => Reduction.Maximum(value(receiver))
+          case "conjunction" => combined(Operator.And)
+          case "disjunction" => combined(Operator.Or)
+          case "exclusion"   => combined(Operator.Xor)
+          case _             => Unset
 
       case Term.Select(receiver, name) if masked(receiver) => name.s match
         case "count"  => Reduction.Count(condition(receiver))
@@ -1475,26 +1490,20 @@ object protointernal:
           case Shift.Logical => '{(($short & 0xffff) >>> $count).toShort}.untyped
 
           case Shift.RotateLeft =>
-            ' {
-                ((($short & 0xffff) << $count) | (($short & 0xffff) >>> ((16 - $count) & 15)))
-                . toShort
-              }
-            . untyped
+            val bits = '{$short & 0xffff}
+            '{(($bits << $count) | ($bits >>> ((16 - $count) & 15))).toShort}.untyped
 
           case Shift.RotateRight =>
-            ' {
-                ((($short & 0xffff) >>> $count) | (($short & 0xffff) << ((16 - $count) & 15)))
-                . toShort
-              }
-            . untyped
+            val bits = '{$short & 0xffff}
+            '{(($bits >>> $count) | ($bits << ((16 - $count) & 15))).toShort}.untyped
 
       case Kind.Ints =>
         val int = term.narrow[Int].expr
 
         shift match
-          case Shift.Left    => '{$int << $count}.untyped
-          case Shift.Right   => '{$int >> $count}.untyped
-          case Shift.Logical => '{$int >>> $count}.untyped
+          case Shift.Left        => '{$int << $count}.untyped
+          case Shift.Right       => '{$int >> $count}.untyped
+          case Shift.Logical     => '{$int >>> $count}.untyped
           case Shift.RotateLeft  => '{Integer.rotateLeft($int, $count)}.untyped
           case Shift.RotateRight => '{Integer.rotateRight($int, $count)}.untyped
 
@@ -1502,9 +1511,9 @@ object protointernal:
         val long = term.narrow[Long].expr
 
         shift match
-          case Shift.Left    => '{$long << $count}.untyped
-          case Shift.Right   => '{$long >> $count}.untyped
-          case Shift.Logical => '{$long >>> $count}.untyped
+          case Shift.Left        => '{$long << $count}.untyped
+          case Shift.Right       => '{$long >> $count}.untyped
+          case Shift.Logical     => '{$long >>> $count}.untyped
           case Shift.RotateLeft  => '{java.lang.Long.rotateLeft($long, $count)}.untyped
           case Shift.RotateRight => '{java.lang.Long.rotateRight($long, $count)}.untyped
 
@@ -1749,14 +1758,15 @@ object protointernal:
 
   private def resultType[element: Lucid](reduction: Reduction)(using Quotes): Type =
     reduction match
-      case Reduction.Sum(_)     => Type[element]
-      case Reduction.Minimum(_) => Type[Optional[element]]
-      case Reduction.Maximum(_) => Type[Optional[element]]
-      case Reduction.Count(_)   => Type[Int]
-      case Reduction.Exists(_)  => Type[Boolean]
-      case Reduction.Forall(_)  => Type[Boolean]
-      case Reduction.First(_)   => Type[Optional[Ordinal]]
-      case Reduction.Last(_)    => Type[Optional[Ordinal]]
+      case Reduction.Sum(_)         => Type[element]
+      case Reduction.Combined(_, _) => Type[element]
+      case Reduction.Minimum(_)     => Type[Optional[element]]
+      case Reduction.Maximum(_)     => Type[Optional[element]]
+      case Reduction.Count(_)       => Type[Int]
+      case Reduction.Exists(_)      => Type[Boolean]
+      case Reduction.Forall(_)      => Type[Boolean]
+      case Reduction.First(_)       => Type[Optional[Ordinal]]
+      case Reduction.Last(_)        => Type[Optional[Ordinal]]
 
   // The pieces of generated code: a value bound once, several of them, a variable, and a
   // sequence of statements.
@@ -1840,6 +1850,9 @@ object protointernal:
     def initial(reduction: Reduction): (Term, Type) = reduction match
       case Reduction.Sum(_) =>
         (widened(plan.kind, integral(plan.kind, 0)), wide(plan.kind))
+
+      case Reduction.Combined(operator, _) =>
+        (widened(plan.kind, integral(plan.kind, identity(operator))), wide(plan.kind))
 
       case Reduction.Minimum(_) =>
         ( ranked(plan.kind, plan.unsigned, extremity(plan.kind, true, plan.unsigned)),
@@ -1941,14 +1954,15 @@ object protointernal:
       case _                      => ()
 
     List.iterator(plan.reductions).foreach:
-      case Reduction.Sum(inner)     => read(inner)
-      case Reduction.Minimum(inner) => read(inner)
-      case Reduction.Maximum(inner) => read(inner)
-      case Reduction.Count(inner)   => tested(inner)
-      case Reduction.Exists(inner)  => tested(inner)
-      case Reduction.Forall(inner)  => tested(inner)
-      case Reduction.First(inner)   => tested(inner)
-      case Reduction.Last(inner)    => tested(inner)
+      case Reduction.Sum(inner)         => read(inner)
+      case Reduction.Combined(_, inner) => read(inner)
+      case Reduction.Minimum(inner)     => read(inner)
+      case Reduction.Maximum(inner)     => read(inner)
+      case Reduction.Count(inner)       => tested(inner)
+      case Reduction.Exists(inner)      => tested(inner)
+      case Reduction.Forall(inner)      => tested(inner)
+      case Reduction.First(inner)       => tested(inner)
+      case Reduction.Last(inner)        => tested(inner)
 
     found
 
@@ -2179,6 +2193,16 @@ object protointernal:
       case Kind.Longs => '{${term.narrow[Long].expr} ^ Long.MinValue}.untyped.narrow[element].expr
       case _          => narrowed[element](kind, term)
 
+  // What a bitwise reduction begins at, which changes nothing it is combined with: every bit
+  // set, for `&`, and none, for `|` and `^`.
+  def identity(operator: Operator): Long = if operator == Operator.And then -1L else 0L
+
+  // The name of the method which a bitwise reduction combines two accumulated values with.
+  def symbol(operator: Operator): Text = operator match
+    case Operator.And => "&".tt
+    case Operator.Or  => "|".tt
+    case _            => "^".tt
+
   // The lesser or the greater of two accumulated values, as `Math.min` and `Math.max` have
   // it, which is how the vector instructions have it too.
   def extreme(kind: Kind, greater: Boolean, left: Term, right: Term)(using Quotes): Term =
@@ -2346,7 +2370,8 @@ object protointernal:
 
           case Operator.Least | Operator.Greatest =>
             val greater = operator == Operator.Greatest
-            narrowed[element](kind, extreme(kind, greater, widened(kind, left), widened(kind, right)))
+            val extremum = extreme(kind, greater, widened(kind, left), widened(kind, right))
+            narrowed[element](kind, extremum)
 
           case Operator.UnsignedLeast | Operator.UnsignedGreatest =>
             val greater = operator == Operator.UnsignedGreatest
@@ -2703,6 +2728,10 @@ object protointernal:
                   case Reduction.Sum(value) =>
                     sifting(value, accumulator.hold(accumulator.held.call("+".tt)(wider(value))))
 
+                  case Reduction.Combined(operator, value) =>
+                    val combined = accumulator.held.call(symbol(operator))(wider(value))
+                    sifting(value, accumulator.hold(combined))
+
                   case Reduction.Minimum(value) =>
                     sifting(value, bounded(value, false))
 
@@ -2799,7 +2828,7 @@ object protointernal:
           val found: (Term, Int) = reduction match
             // Ascribed, since a tuple is made of its elements' types, and that of a bare
             // conversion is the method's, not the element's.
-            case Reduction.Sum(_) =>
+            case Reduction.Sum(_) | Reduction.Combined(_, _) =>
               ('{$narrow: element}, count)
 
             case Reduction.Minimum(value) =>

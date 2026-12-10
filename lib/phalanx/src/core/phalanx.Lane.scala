@@ -227,7 +227,7 @@ sealed abstract class Lane[element]:
   def bigEndian[target]: Lane[target]
 
   // The lane of only those elements which satisfy a condition. It is not an operand: it is
-  // reduced, to the sum, the least or the greatest of the elements which are there; or
+  // reduced, to the sum, the least, the greatest or a bitwise reduction of the elements there; or
   // swept, into an array of just those elements; or stored, where the condition holds.
   def filter(condition: Mask): Lane[element]
 

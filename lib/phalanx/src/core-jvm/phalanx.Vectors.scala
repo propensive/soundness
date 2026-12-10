@@ -128,6 +128,14 @@ object Vectors:
 
   // What a vector's lanes reduce to under an operator, as a value of the type its kind is
   // accumulated in.
+  // The instruction which combines lanes as a bitwise reduction does: one which is associative,
+  // and so also folds a vector into one element.
+  private def bitwise(operator: Operator)(using Quotes): Expr[VectorOperators.Associative] =
+    operator match
+      case Operator.And => '{VectorOperators.AND.nn}
+      case Operator.Or  => '{VectorOperators.OR.nn}
+      case _            => '{VectorOperators.XOR.nn}
+
   private def reduced[boxed: Lucid]
     ( kind:     Kind,
       vector:   Expr[Vector[boxed]],
@@ -705,6 +713,10 @@ object Vectors:
             // variable which begins as one is a vector on the heap at every step.
             case Reduction.Sum(_) =>
               broadcast(kind, species, protointernal.integral(kind, 0))
+
+            case Reduction.Combined(operator, _) =>
+              val neutral = protointernal.integral(kind, protointernal.identity(operator))
+              broadcast(kind, species, neutral)
 
             case Reduction.Minimum(_) =>
               broadcast(kind, species, protointernal.extremity(kind, true, plan.unsigned))
@@ -1345,6 +1357,13 @@ object Vectors:
                         val operand = sieved(value, protointernal.integral(kind, 0))
                         held.assign('{${held.read}.add($operand).nn})
 
+                    case Reduction.Combined(operator, value) =>
+                      held.lay('{()}): held =>
+                        val neutral = protointernal.integral(kind, protointernal.identity(operator))
+                        val operand = sieved(value, neutral)
+                        val instruction = bitwise(operator)
+                        held.assign('{${held.read}.lanewise($instruction, $operand).nn})
+
                     // The least and greatest of unsigned elements have instructions of
                     // their own.
                     case Reduction.Minimum(value) =>
@@ -1461,6 +1480,11 @@ object Vectors:
               case Reduction.Sum(_) =>
                 val sum: Term = reduced(kind, held.read, '{VectorOperators.ADD.nn})
                 accumulator.hold(accumulator.held.call("+".tt)(sum))
+
+              case Reduction.Combined(operator, _) =>
+                val combined: Term = reduced(kind, held.read, bitwise(operator))
+                val symbol = protointernal.symbol(operator)
+                accumulator.hold(accumulator.held.call(symbol)(combined))
 
               case Reduction.Minimum(_) =>
                 val least: Term =

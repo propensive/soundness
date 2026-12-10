@@ -85,6 +85,12 @@ object Tests extends Suite("simd", m"Phalanx tests"):
     recur(0, 0)
 
   // The positions at which a predicate holds, in order.
+  def folded(size: Int, start: Long)(combine: (Long, Long) => Long)(lambda: Int => Long): Long =
+    def recur(index: Int, bits: Long): Long =
+      if index >= size then bits else recur(index + 1, combine(bits, lambda(index)))
+
+    recur(0, start)
+
   def places(size: Int)(predicate: Int => Boolean): List[Ordinal] =
     def recur(index: Int): List[Ordinal] =
       if index >= size then List()
@@ -308,6 +314,64 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           val (least, greatest) = bytes.simd(byte => (byte.minimum, byte.maximum))
 
           least == extreme(size)(_.min(_))(one(_)) && greatest == extreme(size)(_.max(_))(one(_))
+      . assert(_ == List())
+
+      test(m"The bitwise conjunction, disjunction and exclusion of bytes"):
+        failures: size =>
+          def fold(combine: (Long, Long) => Long, start: Long): Byte =
+            folded(size, start)(combine)(one(_)).toByte
+
+          val (all, any, odd) =
+            data(1, size).simd(byte => (byte.conjunction, byte.disjunction, byte.exclusion))
+
+          all == fold(_ & _, -1) && any == fold(_ | _, 0) && odd == fold(_ ^ _, 0)
+      . assert(_ == List())
+
+      test(m"The bitwise reductions of ints, of a computed lane"):
+        failures: size =>
+          def int(index: Int): Int = index*0x9e3779b9 + 0x1234567
+          val ints: Array[Int]^{} = Array.tabulate(size)(int(_))
+
+          def fold(combine: (Long, Long) => Long, start: Long): Int =
+            folded(size, start)(combine)(int(_) | 1 << 30).toInt
+
+          val (all, any, odd) = ints.simd: x =>
+            val y = x | 1 << 30
+            (y.conjunction, y.disjunction, y.exclusion)
+
+          all == fold(_ & _, -1) && any == fold(_ | _, 0) && odd == fold(_ ^ _, 0)
+      . assert(_ == List())
+
+      test(m"The bitwise reductions of unsigned bytes and of longs"):
+        failures: size =>
+          def number(index: Int): Int = (index*37 + 11)%256
+          def long(index: Int): Long = index*0x9e3779b97f4a7c15L - 1
+          val octets: Array[U8]^{} = Array.tabulate(size)(index => U8(number(index).toByte.bits))
+          val longs: Array[Long]^{} = Array.tabulate(size)(long(_))
+
+          octets.simd(_.disjunction).text.s.toInt == folded(size, 0)(_ | _)(number(_)) &&
+            longs.simd(_.exclusion) == folded(size, 0)(_ ^ _)(long(_))
+      . assert(_ == List())
+
+      test(m"A bitwise reduction of only the elements which satisfy a condition"):
+        failures: size =>
+          def fold(combine: (Long, Long) => Long, start: Long): Byte =
+            // An element which is not there contributes the identity, `start`.
+            folded(size, start)(combine)(index => if one(index) > 50 then one(index) else start)
+            . toByte
+
+          val (all, any) =
+            data(1, size).simd: byte =>
+              (byte.filter(byte > 50).conjunction, byte.filter(byte > 50).disjunction)
+
+          all == fold(_ & _, -1) && any == fold(_ | _, 0)
+      . assert(_ == List())
+
+      test(m"A bitwise reduction is carried from one part of a source to the next"):
+        partwise: (size, part) =>
+          cursor(1, size, part).simd(byte => (byte.exclusion, byte.conjunction)) ==
+            ( folded(size, 0)(_ ^ _)(one(_)).toByte,
+              folded(size, -1)(_ & _)(one(_)).toByte )
       . assert(_ == List())
 
       test(m"The number of elements which satisfy a condition"):
@@ -2106,6 +2170,12 @@ object Tests extends Suite("simd", m"Phalanx tests"):
       test(m"Lanes of floats are not rotated"):
         demilitarize:
           Array.tabulate(8)(index => index.toFloat).simd(x => x.rotateLeft(3).sweep)
+        . map(_.message.contains("no bitwise operations"))
+      . assert(_ == List(true))
+
+      test(m"Lanes of floats have no bitwise reductions"):
+        demilitarize:
+          Array.tabulate(8)(index => index.toFloat).simd(_.disjunction)
         . map(_.message.contains("no bitwise operations"))
       . assert(_ == List(true))
 
