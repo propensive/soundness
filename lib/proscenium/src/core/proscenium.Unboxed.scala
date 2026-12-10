@@ -100,6 +100,7 @@ object Unboxed:
     def discard(key: Any): Boolean
     def reset(): Unit
     def finish(): sci.Map[Any, Any]
+    def copy(): sci.Map[Any, Any]
 
   // The same of a set's filler.
   trait BoxedSet:
@@ -109,6 +110,7 @@ object Unboxed:
     def exclude(element: Any): Boolean
     def reset(): Unit
     def finish(): sci.Set[Any]
+    def copy(): sci.Set[Any]
 
   // The table. `keys` and `values` have one slot more than the table's capacity: the last is
   // the key zero's, in use if `zeroed`.
@@ -398,6 +400,14 @@ object Unboxed:
 
     def finish(): sci.Map[Any, Any] = Universal.cast[sci.Map[Any, Any]](result())
 
+    // The table as it stands, over copies of the arrays, which the filler goes on writing.
+    def copy(): sci.Map[Any, Any] =
+      // [construction-fresh] a copy made here, which nothing else holds
+      val frozen = scala.caps.unsafe.unsafeAssumePure(keys.clone())
+      // [construction-fresh] as for the keys
+      val stored = scala.caps.unsafe.unsafeAssumePure(values.clone())
+      Universal.cast[sci.Map[Any, Any]](table(frozen, stored, shift, count, zeroed))
+
   // A set's table: the map's, without the values. Whether the element zero is a member is
   // `zeroed`, and needs no slot.
   inline trait Roster[element: Specialized]
@@ -605,6 +615,12 @@ object Unboxed:
     def exclude(element: Any): Boolean = remove(Universal.cast[element](element))
     def reset(): Unit = clear()
     def finish(): sci.Set[Any] = Universal.cast[sci.Set[Any]](result())
+
+    // The set as it stands, over a copy of the array, which the filler goes on writing.
+    def copy(): sci.Set[Any] =
+      // [construction-fresh] a copy made here, which nothing else holds
+      val frozen = scala.caps.unsafe.unsafeAssumePure(keys.clone())
+      Universal.cast[sci.Set[Any]](roster(frozen, shift, count, zeroed))
 
   // The copies: a table and its filler for each pair of types, and a set's for each element
   // type. Each is the trait's body, compiled for those types, and nothing else.

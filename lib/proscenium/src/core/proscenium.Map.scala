@@ -668,6 +668,64 @@ extends scala.caps.Mutable:
 
     shift -= 1
 
+  // The value kept for `key`, which is the one `make` gives, and is kept, if there was none.
+  update def establish(key: key)(make: => value): value =
+    if holds(key) then lookup(key, Universal.cast[value](null)) else
+      val made = make
+      put(key, made)
+      made
+
+  // Every entry in turn, in no particular order.
+  def each(lambda: (key, value) => Unit): Unit =
+    if filler != null then
+      filler.copy().foreachEntry: (key, value) =>
+        lambda(Universal.cast[key](key), Universal.cast[value](value))
+    else
+      val table = slots
+      val limit = if hashes.length == 0 && wide.length == 0 then count else table.length >> 1
+      var index = 0
+
+      // Bounded by the table.
+      while index < limit do
+        val found = table(index << 1)
+
+        if found != null then
+          lambda
+            ( Universal.cast[key](Hashtable.unmarked(found)),
+              Universal.cast[value](table((index << 1) + 1)) )
+
+        index += 1
+
+  // The entries as they stand, as an immutable map: a copy, which later writes to the registry
+  // leave as it was.
+  def snapshot(): Map[key, value] = Map.of(duplicate())
+
+  private[proscenium] def duplicate(): sci.Map[key, value] =
+    if filler != null then Universal.cast[sci.Map[key, value]](filler.copy())
+    else if policy != null then
+      if wide.length == 0 then
+        val slots2 = new scala.Array[Any](Hashtable.Capacity << 1)
+        val hashes2 = new scala.Array[Long](Hashtable.Capacity)
+        Hashtable.spread(slots, count, slots2, hashes2, shift, policy)
+        // [construction-fresh] made here, and written only above
+        val table = scala.caps.unsafe.unsafeAssumePure(slots2)
+        // [construction-fresh] as for the slots
+        val stored = scala.caps.unsafe.unsafeAssumePure(hashes2)
+        new DiscernedMap[key, value](table, stored, shift, count, policy)
+      else
+        // [construction-fresh] a copy made here, which nothing else holds
+        val table = scala.caps.unsafe.unsafeAssumePure(slots.clone())
+        // [construction-fresh] as for the slots
+        val stored = scala.caps.unsafe.unsafeAssumePure(wide.clone())
+        new DiscernedMap[key, value](table, stored, shift, count, policy)
+    else if hashes.length == 0 then Hashtable.compact[key, value](slots, count)
+    else
+      // [construction-fresh] a copy made here, which nothing else holds
+      val table = scala.caps.unsafe.unsafeAssumePure(slots.clone())
+      // [construction-fresh] as for the slots
+      val stored = scala.caps.unsafe.unsafeAssumePure(hashes.clone())
+      new FlatMap[key, value](table, stored, shift, count)
+
   private[proscenium] update def result(): sci.Map[key, value] =
     if filler != null then Universal.cast[sci.Map[key, value]](filler.finish())
     else if policy != null then

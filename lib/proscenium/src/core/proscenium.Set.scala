@@ -179,6 +179,19 @@ extends scala.caps.Mutable:
   // Empties the set, which is then as it was when it was made.
   update def clear(): Unit = if filler != null then filler.reset() else entries.clear()
 
+  // Every element in turn, in no particular order.
+  def each(lambda: element => Unit): Unit =
+    if filler != null then filler.copy().foreach: element =>
+      lambda(Universal.cast[element](element))
+    else entries.each: (element, unit) =>
+      lambda(element)
+
+  // The elements as they stand, as an immutable set: a copy, which later writes to the pool
+  // leave as it was.
+  def snapshot(): Set[element] =
+    if filler != null then Set.of(Universal.cast[sci.Set[element]](filler.copy()))
+    else Set.of(new KeyedSet[element](entries.duplicate(), policy))
+
   private[proscenium] update def result(): sci.Set[element] =
     if filler != null then Universal.cast[sci.Set[element]](filler.finish())
     else new KeyedSet[element](entries.result(), policy)

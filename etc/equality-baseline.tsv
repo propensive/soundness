@@ -207,8 +207,6 @@ lib/xenophile/src/kotlin/xenophile.KotlinDialect.scala	0	0	0	0	0	2	0
 lib/xenophile/src/native/xenophile.ForeignLibrary.scala	0	0	0	0	0	2	0
 lib/xenophile/src/typescript/xenophile.Typescript.scala	0	0	0	0	0	2	0
 lib/xenophile/src/typescript/xenophile.TypescriptDialect.scala	0	0	0	0	0	1	0
-lib/xenophile/src/webidl/xenophile.WebIdlDialect.scala	0	0	0	0	0	0	5
-lib/xenophile/src/wit/xenophile.WitDialect.scala	0	0	0	0	0	1	8
 lib/xylophone/src/core/xylophone.Xml.scala	0	0	15	16	0	12	0
 lib/xylophone/src/core/xylophone.Xml4.scala	0	0	0	0	0	8	0
 lib/xylophone/src/core/xylophone.XmlSchema.scala	0	0	0	0	0	6	0
