@@ -71,6 +71,10 @@ sealed trait Lineage derives Discernible
 case object Founder extends Lineage
 case class Heir(name: String, parent: Lineage) extends Lineage
 
+// Two records which each hold the other: neither instance can be built by building the other.
+case class Montague(name: String, foes: List[Capulet]) derives Discernible
+case class Capulet(name: String, foes: List[Montague]) derives Discernible
+
 // A sum whose variant has no instance of its own, and a field which `==` and the bits of it
 // tell apart differently.
 enum Omen derives Discernible:
@@ -555,6 +559,18 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         ( discernible.equal(first, second), discernible.hash(first) == discernible.hash(second),
           discernible.equal(first, third), lawful(first, third) )
       . assert(_ == (true, true, false, true))
+
+      test(m"two records which hold each other are each compared"):
+        val discernible = summon[Montague is Discernible]
+        val first = Montague("Romeo", List(Capulet("Tybalt", List(Montague("Mercutio", List())))))
+        val second = Montague("Romeo", List(Capulet("Tybalt", List(Montague("Mercutio", List())))))
+        val third = Montague("Romeo", List(Capulet("Tybalt", List(Montague("Benvolio", List())))))
+
+        ( discernible.equal(first, second), discernible.hash(first) == discernible.hash(second),
+          discernible.equal(first, third),
+          summon[Capulet is Discernible].equal(Capulet("Tybalt", List(first)), Capulet("Tybalt",
+          List(third))) )
+      . assert(_ == (true, true, false, false))
 
       test(m"a variant with no instance of its own is derived, not compared by `==`"):
         val discernible = summon[Omen is Discernible]
