@@ -1531,9 +1531,9 @@ object Degustation:
       val encoded = Array.collect[Byte](): out =>
         tag(out, 'i')
 
-        val locals = mutable.HashMap[Int, Int]()
+        val locals = Registry[Int, Int]()
 
-        def localIndex(address: Int): Int = locals.getOrElseUpdate(address, locals.size)
+        def localIndex(address: Int): Int = locals.establish(address)(locals.size)
 
         def reference(symbol: Symbol): Unit =
           if symbol.isPackage || symbol.fullName == t"<none>" then ()

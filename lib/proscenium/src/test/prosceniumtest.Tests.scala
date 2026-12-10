@@ -1339,6 +1339,22 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         (total, count, Set.size(frozen(0)), Set.size(frozen(1)), Set.has(frozen(1), t"key-7"))
       . assert(_ == (4950, 100, 100, 100, true))
 
+      test(m"admit says whether an element was new to a pool"):
+        val numbers = Pool[Int]()
+        val texts = Pool[Text]()
+        ( numbers.admit(0), numbers.admit(0), numbers.admit(7), numbers.size,
+          texts.admit(t"Lear"), texts.admit(t"Lear"), texts.size )
+      . assert(_ == (true, false, true, 2, true, false, 1))
+
+      test(m"probe gives the value kept for a key, or what it was given"):
+        val numbers = Registry[Int, Int]()
+        val texts = Registry[Text, Int]()
+        numbers(0) = 7
+        texts(t"Lear") = 80
+        ( numbers.probe(0, t"none"), numbers.probe(1, t"none"), texts.probe(t"Lear", t"none"),
+          texts.probe(t"Kent", t"none") )
+      . assert(_ == (7, t"none", 80, t"none"))
+
       test(m"a frozen builder cannot be written to again"):
         demilitarize:
           val table = Registry[Int, Int]()

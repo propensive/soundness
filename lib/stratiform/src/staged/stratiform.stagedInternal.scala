@@ -259,14 +259,14 @@ object stagedInternal:
   // recursive occurrence (`Tree` with `children: List[Tree]`) must degrade
   // to the runtime seam rather than expand forever.
   private[stratiform] final class Cache:
-    val instances: scm.HashMap[String, Option[Inlinable]] = scm.HashMap()
+    val instances = Registry[String, Option[Inlinable]]()
     val active: scm.Set[String] = scm.Set()
 
   private def resolve[field: Lucid](cache: Cache)(using Quotes): Option[Inlinable] =
     val tpe = Type[field].dealias
 
     builtinFor(tpe).orElse:
-      cache.instances.getOrElseUpdate(tpe.show.s, summonViaStaging[field].map(unwrap))
+      cache.instances.establish(tpe.show.s)(summonViaStaging[field].map(unwrap))
       . orElse(structuralFor[field](cache))
       . orElse(runtimeFor[field])
 

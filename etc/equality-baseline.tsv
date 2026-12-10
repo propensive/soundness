@@ -22,8 +22,6 @@ lib/baroque/src/test/baroque_test.scala	2	2	0	0	0	0	0
 lib/beneficence/src/plugin/beneficence.GivensPhase.scala	0	0	0	0	0	7	0
 lib/beneficence/src/plugin/beneficence.GivensWriter.scala	0	0	0	0	0	2	0
 lib/beneficence/src/plugin/beneficence.TestsIndex.scala	0	0	0	0	0	6	0
-lib/bitumen/src/jvm/bitumen.TarFilesystem.scala	0	0	0	0	0	2	0
-lib/bitumen/src/jvm/bitumen_jvm.scala	0	0	0	0	0	2	0
 lib/breviloquence/src/core/breviloquence.Cbor.scala	1	0	0	4	1	0	0
 lib/breviloquence/src/core/breviloquence.inlining.scala	0	0	0	0	0	4	0
 lib/breviloquence/src/test/breviloquence_test.scala	2	4	0	0	0	0	0
@@ -37,9 +35,8 @@ lib/chaparral/src/test/chaparral.Notary.scala	0	0	0	0	0	18	0
 lib/chaparral/src/test/chaparral_test.scala	0	0	0	0	0	2	0
 lib/chatelaine/src/server/chatelaine.Ceremonies.scala	0	0	0	0	0	2	0
 lib/coaxial/src/jvm/coaxial.Tls.scala	0	0	0	0	0	4	0
-lib/degustation/src/tasty/degustation.Classfile.scala	0	0	0	0	0	2	0
-lib/degustation/src/tasty/degustation.Degustation.scala	0	0	0	0	0	2	0
-lib/degustation/src/tasty/degustation.Universe.scala	0	0	0	0	0	8	0
+lib/degustation/src/tasty/degustation.Degustation.scala	0	0	0	0	0	1	0
+lib/degustation/src/tasty/degustation.Universe.scala	0	0	0	0	0	6	0
 lib/degustation/src/tasty/degustation.Unpickler.scala	0	0	0	0	0	3	0
 lib/degustation/src/test/degustation.Atomizer.scala	0	0	0	0	0	2	0
 lib/dendrology/src/dag/dendrology.LaneDagDiagram.scala	0	0	0	0	0	2	0
@@ -63,7 +60,6 @@ lib/exoskeleton/src/completions/exoskeleton.Completions.scala	0	0	0	0	0	2	0
 lib/exoskeleton/src/completions/exoskeleton_completions.scala	0	0	0	0	0	2	0
 lib/exoskeleton/src/test/exoskeleton.SettingTests.scala	0	0	0	0	0	2	0
 lib/facsimile/src/core/facsimile.Pdf.scala	0	0	0	0	0	16	0
-lib/facsimile/src/core/facsimile.PdfWriter.scala	0	0	0	0	0	3	0
 lib/facsimile/src/core/facsimile_editing.scala	0	0	0	0	0	0	12
 lib/frontier/src/core/frontier.Diagnostic.scala	0	0	0	0	0	2	0
 lib/frontier/src/core/frontier.internal.scala	0	0	0	0	0	5	0
@@ -81,7 +77,6 @@ lib/gossamer/src/lexicon/gossamer.Dictionary.scala	0	0	0	0	0	3	0
 lib/gossamer/src/lexicon/gossamer.Lexicon.scala	0	0	0	0	0	2	0
 lib/hallucination/src/core/hallucination.Quantization.scala	0	0	0	0	0	3	0
 lib/hallucination/src/gif/hallucination.GifCodec.scala	0	0	0	0	0	1	0
-lib/hallucination/src/gif/hallucination.GifLzw.scala	0	0	0	0	0	1	0
 lib/harlequin/src/core/harlequin.SourceCode.scala	0	0	0	0	0	6	0
 lib/hellenism/src/core-jvm/hellenism.Loaders.scala	0	0	0	0	0	3	0
 lib/hieroglyph/src/core/hieroglyph.CollationTable.scala	0	0	0	0	0	5	0
@@ -92,7 +87,6 @@ lib/honeycomb/src/core/honeycomb.internal.scala	0	0	3	0	0	0	0
 lib/honeycomb/src/test/honeycomb_test.scala	1	0	0	0	0	0	0
 lib/hyperbole/src/core/hyperbole.internal.scala	0	0	0	0	0	2	0
 lib/hyperbole/src/stacks/hyperbole.StackResolver.scala	0	0	0	0	0	6	0
-lib/hyperbole/src/tasty/hyperbole.tastyInternal.scala	0	0	0	0	0	1	0
 lib/hypotenuse/src/core/hypotenuse.internal.scala	0	0	0	0	22	0	0
 lib/hypotenuse/src/core/hypotenuse.rationalInternal.scala	4	0	0	0	4	0	0
 lib/jacinta/src/core/jacinta.Json.scala	0	0	0	2	2	0	0
@@ -109,7 +103,7 @@ lib/mosquito/src/core/mosquito.internal.scala	0	0	1	2	0	0	0
 lib/mosquito/src/test/mosquito_test.scala	2	0	0	0	0	0	0
 lib/murmuration/src/bench/murmuration.Benchmarks.scala	0	0	0	0	0	6	0
 lib/murmuration/src/bench/murmuration.MapBench.scala	0	0	2	0	0	6	1
-lib/murmuration/src/core/murmuration.Iterator.scala	0	0	0	0	4	1	0
+lib/murmuration/src/core/murmuration.Iterator.scala	0	0	0	0	4	0	0
 lib/murmuration/src/test/murmuration_test.scala	0	4	0	0	0	0	0
 lib/obligatory/src/json/obligatory.JsonRpc.scala	0	0	0	0	0	4	0
 lib/octogenarian/src/native/octogenarian.Packs.scala	0	0	0	0	0	3	0
@@ -125,7 +119,7 @@ lib/phoenicia/src/core/phoenicia.Typeface.scala	0	0	1	2	0	0	0
 lib/phoenicia/src/core/phoenicia.internal.scala	0	0	0	0	0	2	0
 lib/plutocrat/src/core/plutocrat.Price.scala	0	0	1	2	0	0	0
 lib/praxinoscope/src/core/praxinoscope.Fsa.scala	0	0	0	0	0	3	0
-lib/praxinoscope/src/core/praxinoscope.Motif.scala	0	0	0	0	0	6	0
+lib/praxinoscope/src/core/praxinoscope.Motif.scala	0	0	0	0	0	5	0
 lib/praxinoscope/src/core/praxinoscope.Subsumption.scala	0	0	0	0	0	4	0
 lib/praxinoscope/src/core/praxinoscope.internal.scala	0	0	0	0	0	2	0
 lib/probably/src/core/probably.Entry.scala	0	0	0	0	0	0	2
@@ -167,18 +161,15 @@ lib/serpentine/src/core/serpentine.Case.scala	0	1	0	0	0	0	0
 lib/stenography/src/core/stenography.Bindings.scala	0	0	0	0	0	5	0
 lib/stenography/src/core/stenography.Designator.scala	0	0	1	2	0	2	0
 lib/stenography/src/core/stenography.internal.scala	0	0	0	0	0	6	0
-lib/stratiform/src/binaryStaged/stratiform.bintelInternal.scala	0	0	0	0	0	2	0
 lib/stratiform/src/core/stratiform.Patterns.scala	0	0	0	0	0	3	0
 lib/stratiform/src/core/stratiform.Ratel.scala	0	0	0	0	0	4	0
 lib/stratiform/src/core/stratiform.RatelLayout.scala	0	0	0	0	0	4	0
 lib/stratiform/src/core/stratiform.RatelTransfer.scala	0	0	0	0	0	4	0
 lib/stratiform/src/core/stratiform.RatelWriter.scala	0	0	0	0	0	4	0
 lib/stratiform/src/core/stratiform.SchemaResolver.scala	0	0	0	0	0	2	0
-lib/stratiform/src/core/stratiform.SchemaSignature.scala	0	0	0	0	0	2	0
-lib/stratiform/src/core/stratiform.Tel.scala	0	0	3	6	0	5	0
-lib/stratiform/src/core/stratiform.Tels.scala	0	0	0	0	0	8	0
-lib/stratiform/src/core/stratiform.Tels2.scala	0	0	0	0	0	4	0
-lib/stratiform/src/staged/stratiform.stagedInternal.scala	0	0	0	0	0	2	0
+lib/stratiform/src/core/stratiform.Tel.scala	0	0	3	6	0	2	0
+lib/stratiform/src/core/stratiform.Tels.scala	0	0	0	0	0	2	0
+lib/stratiform/src/core/stratiform.Tels2.scala	0	0	0	0	0	3	0
 lib/superlunary/src/core/superlunary.Rig.scala	0	0	0	0	0	0	1
 lib/surveillance/src/core/surveillance.JavaBaseWatcher.scala	0	0	0	0	0	2	0
 lib/surveillance/src/core/surveillance.PollingWatcher.scala	0	0	0	0	0	2	0
@@ -200,12 +191,12 @@ lib/vivisection/src/core/vivisection.Plumbing.scala	0	0	0	0	0	4	0
 lib/vivisection/src/core/vivisection.SourceBreakpoint.scala	0	0	0	0	0	2	0
 lib/vivisection/src/dap/vivisection.DapSession.scala	0	0	0	0	0	12	0
 lib/vivisection/src/eval/vivisection.Namer.scala	0	0	0	0	0	2	0
-lib/wisteria/src/core/wisteria.internal.scala	0	0	0	0	0	5	0
+lib/wisteria/src/core/wisteria.internal.scala	0	0	0	0	0	4	0
 lib/xenophile/src/core/xenophile.internal.scala	0	0	0	0	0	2	0
 lib/xenophile/src/kotlin/xenophile.Kotlin.scala	0	0	0	0	0	2	0
 lib/xenophile/src/kotlin/xenophile.KotlinDialect.scala	0	0	0	0	0	2	0
 lib/xenophile/src/native/xenophile.ForeignLibrary.scala	0	0	0	0	0	2	0
-lib/xenophile/src/typescript/xenophile.Typescript.scala	0	0	0	0	0	2	0
+lib/xenophile/src/typescript/xenophile.Typescript.scala	0	0	0	0	0	1	0
 lib/xenophile/src/typescript/xenophile.TypescriptDialect.scala	0	0	0	0	0	1	0
 lib/xylophone/src/core/xylophone.Xml.scala	0	0	15	16	0	12	0
 lib/xylophone/src/core/xylophone.Xml4.scala	0	0	0	0	0	8	0
@@ -219,5 +210,4 @@ lib/ypsiloid/src/test/ypsiloid_test.scala	1	4	0	0	0	0	0
 lib/zephyrine/src/core/zephyrine.Blockpool.scala	0	0	0	0	0	2	0
 lib/zephyrine/src/core/zephyrine.Producer.scala	0	1	0	0	0	0	0
 lib/zephyrine/src/core/zephyrine.internal.scala	0	0	0	0	5	0	0
-lib/zeppelin/src/core/zeppelin.Zipfile.scala	0	0	0	0	0	1	0
-src/keywords/keywords.Analysis.scala	0	0	0	0	0	7	0
+src/keywords/keywords.Analysis.scala	0	0	0	0	0	4	0

@@ -468,6 +468,14 @@ extends scala.caps.Mutable:
       val at = slot(key)
       if at < 0 then absent else Universal.cast[value](slots((at << 1) + 1))
 
+  // The value kept for `key`, or `absent`, which may be of another type.
+  def probe[absent](key: key, absent: absent): value | absent =
+    if filler != null then
+      if filler.holds(key) then Universal.cast[value](filler.fetch(key, null)) else absent
+    else
+      val at = slot(key)
+      if at < 0 then absent else Universal.cast[value](slots((at << 1) + 1))
+
   update def put(key: key, value: value): Unit =
     if filler != null then filler.place(key, value)
     else if policy != null then fill(key, value, policy)

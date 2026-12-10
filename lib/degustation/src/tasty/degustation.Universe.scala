@@ -678,9 +678,9 @@ object Universe:
   // Indexes a file: the fully-qualified name of every definition reachable from outside a term
   // body, and the set of those that are local to one.
   def index(path: Text, file: Unpickler.File): Scope =
-    val names = mutable.HashMap[Int, Text]()
+    val names = Registry[Int, Text]()
     val locals = mutable.HashSet[Int]()
-    val owners = mutable.HashMap[Int, Int | Text]()
+    val owners = Registry[Int, Int | Text]()
 
     def qualify(owner: Text, name: Text): Text =
       if owner == t"" || owner == t"<empty>" then name else t"$owner.$name"
@@ -794,7 +794,7 @@ object Universe:
       case other => children(other).foreach(terms(_, owner, naming))
 
     file.statements.foreach(member(_, t"", Naming(t"", t""), local = false))
-    Scope(path, file, names.to(Map), locals.to(Set), owners.to(Map))
+    Scope(path, file, Map.freeze(names), locals.to(Set), Map.freeze(owners))
 
   // A tree that may be absent, as the list of its children.
   private def optional(tree: Optional[Tree]): scala.List[Tree] =

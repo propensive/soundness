@@ -1462,12 +1462,12 @@ object Tel extends Tel2, TelMutation, TelRevision:
       val km = keywordMap(parent, schema)
       val results = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
       var currentMember = -1
-      val seenMembers = scala.collection.mutable.HashSet.empty[Int]
+      val seenMembers = Pool[Int]()
 
       // How many compounds of each keyword have been seen so far among these
       // siblings, keyed by the keyword's flat index: the next one's occurrence
       // index, when its member is repeatable.
-      val occurrences = scala.collection.mutable.HashMap.empty[Int, Int]
+      val occurrences = Registry[Int, Int]()
 
       compounds.extent.each: i =>
         val compound = compounds(i)
@@ -1483,7 +1483,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         // single occurrence, and an unknown keyword, take no index.
         val occurrence: Optional[Int] = entry match
           case entry: KeywordEntry if repeatableOf(entry.member) =>
-            val index = occurrences.getOrElse(entry.flatIndex, 0)
+            val index = occurrences.fetch(entry.flatIndex, 0)
             occurrences(entry.flatIndex) = index + 1
             index
 
@@ -1509,9 +1509,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
               // E309, reported once per returned-to run; the child is still
               // assigned.
               if entry.ordinal != currentMember then
-                if currentMember >= 0 then seenMembers += currentMember
+                if currentMember >= 0 then seenMembers.add(currentMember)
 
-                if seenMembers.contains(entry.ordinal)
+                if seenMembers.has(entry.ordinal)
                 then recoverNode(Reason.MembersNonContiguous)(())
 
                 currentMember = entry.ordinal
@@ -1603,7 +1603,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // a keyed child whose key field is absent with no default simply has
       // no key Value and is excluded. Self-contained per §19.5: record and
       // continue, treating the duplicate as present.
-      val seenKeys = scala.collection.mutable.HashSet.empty[Text]
+      val seenKeys = Pool[Text]()
 
       def keyValueOf(element: Tel.Element): Optional[Text] = element match
         case node: Tel.Element.Node => resolveType(node.elementType, schema) match
@@ -1665,7 +1665,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
           if idx >= flatStart && idx < flatStart + width then
             keyValueOf(element).let: keyValue =>
-              if !seenKeys.add(keyValue) then
+              if !seenKeys.admit(keyValue) then
                 focus({
                   val base = prior.let(_.pointer).or(Telp.Root)
                   Tel.Focus(base.prepend(keywordAt(idx)))

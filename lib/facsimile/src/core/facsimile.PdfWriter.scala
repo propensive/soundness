@@ -70,7 +70,7 @@ private[facsimile] object PdfWriter:
     raw(Array[Byte]('%'.toByte, 0xe2.toByte, 0xe3.toByte, 0xcf.toByte, 0xd3.toByte, '\n'.toByte))
 
     val maxNumber = pdf.nextNumber() - 1
-    val offsets = scala.collection.mutable.HashMap[Int, Long]()
+    val offsets = Registry[Int, Long]()
 
     (1 to maxNumber).each: number =>
       val value = pdf.apply(number)
@@ -120,7 +120,7 @@ private[facsimile] object PdfWriter:
     ascii(t"\n")
 
     val changed = pdf.overlay.keys.to(scala.List).sorted
-    val offsets = scala.collection.mutable.HashMap[Int, Long]()
+    val offsets = Registry[Int, Long]()
 
     changed.each: (number: Int) =>
       offsets(number) = baseOffset + length
@@ -189,7 +189,7 @@ private[facsimile] object PdfWriter:
               case Xref.Entry.Direct(_, gen) => gen
               case _                         => 0
 
-            ascii(t"${pad(offsets(number), 10)} ${pad(generation, 5)} n \n")
+            ascii(t"${pad(offsets.fetch(number, 0L), 10)} ${pad(generation, 5)} n \n")
 
       ascii(t"trailer\n<< /Size ${pdf.nextNumber()}")
 
@@ -217,7 +217,7 @@ private[facsimile] object PdfWriter:
       ascii:   Text => Unit,
       offset:  Long,
       numbers: List[Int],
-      offsets: scala.collection.mutable.HashMap[Int, Long],
+      offsets: Registry[Int, Long]^,
       entries: List[(Text, Cos)] )
   (using Tactic[Pdf.Error])
   :   Unit =
@@ -265,7 +265,7 @@ private[facsimile] object PdfWriter:
           case Xref.Entry.Direct(_, gen) => gen
           case _                         => 0
 
-        row(1, offsets(entry), generation)
+        row(1, offsets.fetch(entry, 0L), generation)
 
     ascii(t"\nendstream\nendobj\nstartxref\n$offset\n%%EOF\n")
 
