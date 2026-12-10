@@ -35,7 +35,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   `etc/equality-baseline.tsv`, what the migration from universal equality to `Discernible`
   removes: `Universal.equal`/`Universal.hash` calls, `hashCode`/`##`, overridden `equals` and
   `hashCode`, `CanEqual`, stdlib and Java hash collections, and one-key-at-a-time map
-  accumulators. `-Zbare-equality` is on for every JVM module but those named in
+  accumulators. `-Zbare-equality` is on for every module, and its Scala.js and Scala Native variants, but those named in
   `settings.universalEquality` in `build.mill` (and the benchmarks); `--totals` prints the gauge
   and that list.
 
