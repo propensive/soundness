@@ -3,6 +3,7 @@ lib/abscission/src/scala-3.10/abscission.Shaker.scala	0	0	0	0	0	42	0
 lib/abscission/src/scala-3.10/abscission.Shrinker.scala	0	0	0	0	0	43	0
 lib/acyclicity/src/bench/acyclicity.Benchmarks.scala	0	0	0	0	0	6	0
 lib/acyclicity/src/bench/acyclicity.StdlibDag.scala	0	0	0	0	0	7	0
+lib/acyclicity/src/core/acyclicity.Topology.scala	1	1	0	0	0	0	0
 lib/anthology/src/core/anthology.Artifact.scala	0	0	1	2	0	0	0
 lib/anthology/src/core/anthology.Toolchain.scala	0	0	0	0	0	4	0
 lib/anthology/src/test/anthology_test.scala	0	2	0	0	0	0	0
