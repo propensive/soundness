@@ -55,6 +55,12 @@ trait Spliceable extends scala.caps.Pure:
   def splice(term: Term of Self)(using Quotes): Optional[Self]
 
 object Spliceable:
+  // An instance made from what reads a term as a value.
+  def apply[value](lambda: (Term of value, Quotes) -> Optional[value]): value is Spliceable =
+    new Spliceable:
+      type Self = value
+      def splice(term: Term of value)(using quotes: Quotes): Optional[value] = lambda(term, quotes)
+
   // An instance which the compiler's own unlifting provides, for a type of the standard
   // library.
   private def stock[value](using extract: FromExpr[value]): value is Spliceable = new Spliceable:
@@ -87,23 +93,60 @@ object Spliceable:
 
   given stringContext: StringContext is Spliceable = stock
 
-  given option: [value: {Lucid, Spliceable}] => Option[value] is Spliceable =
-    stock(using FromExpr.OptionFromExpr[value](using summon[Lucid[value]], unlifting[value]))
+  // An instance for a type which takes others asks for the evidence of those late, as what
+  // gives it where there are `Quotes`: see `Quotable`.
+  given option: [value: Spliceable] => (lucid: Quotes ?-> Lucid[value])
+  =>  Option[value] is Spliceable =
+    new Spliceable:
+      type Self = Option[value]
 
-  // A text is a string where it is not opaque, so a string which is a constant is one.
+      def splice(term: Term of Option[value])(using Quotes): Optional[Option[value]] =
+        stock(using FromExpr.OptionFromExpr[value](using lucid, unlifting[value])).splice(term)
+
+  // A text is a string where it is not opaque, so a string which is a constant is one; and it
+  // is one where it is made from such a string, by `Text(string)` or by `string.tt`, as a
+  // `Quotable` instance writes it.
   given text: Text is Spliceable = new Spliceable:
     type Self = Text
 
     def splice(term: Term of Text)(using Quotes): Optional[Text] =
-      present(string[String].splice(Universal.cast[Term of String](term)))(_.tt)
+      given Contexts.Context = context
 
-  given pair: [left: {Lucid, Spliceable}, right: {Lucid, Spliceable}]
+      def bare(tree: tpd.Tree): tpd.Tree = tree match
+        case tpd.Inlined(_, scala.Nil, body) => bare(body)
+        case tpd.Typed(body, _)              => bare(body)
+        case tpd.Block(scala.Nil, body)      => bare(body)
+        case _                               => tree
+
+      def made(symbol: Symbols.Symbol): Boolean =
+        val name = symbol.name.mangledString
+        val owner = symbol.owner.fullName.mangledString
+
+        name == "apply" && owner == "anticipation.internal$.Text$"
+        || name == "tt" && owner.startsWith("anticipation.")
+
+      val source: tpd.Tree = bare(term.tree) match
+        case tpd.Apply(function, scala.List(operand))
+        if function.symbol.exists && made(function.symbol)
+           && operand.tpe.widenTermRefExpr <:< Symbols.defn.StringType =>
+          operand
+
+        case tree =>
+          tree
+
+      present(string[String].splice(Universal.cast[Term of String](wrapTerm(source))))(_.tt)
+
+  given pair: [left: Spliceable, right: Spliceable]
+  =>  ( leftLucid: Quotes ?-> Lucid[left], rightLucid: Quotes ?-> Lucid[right] )
   =>  (left, right) is Spliceable =
+    new Spliceable:
+      type Self = (left, right)
 
-    val extract = FromExpr.Tuple2FromExpr[left, right]
-      ( using summon[Lucid[left]], summon[Lucid[right]], unlifting[left], unlifting[right] )
+      def splice(term: Term of (left, right))(using Quotes): Optional[(left, right)] =
+        val extract = FromExpr.Tuple2FromExpr[left, right]
+          ( using leftLucid, rightLucid, unlifting[left], unlifting[right] )
 
-    stock(using extract)
+        stock(using extract).splice(term)
 
   given list: [element: Spliceable] => List[element] is Spliceable = new Spliceable:
     type Self = List[element]
@@ -212,6 +255,46 @@ object Spliceable:
     arguments(term.tree) match
       case Unset => Unset
       case trees => values(Universal.cast[scala.List[tpd.Tree]](trees), scala.Nil)
+
+  // The terms of the fields of a value of a class, where a term makes one by its constructor
+  // or by the `apply` of its companion, as an instance which is derived writes it and as it
+  // is written by hand: `Motif(pattern, captures)`. For a type which has one value, it is no
+  // terms at all, where the term refers to that value. It is unset for a term which is
+  // anything else, a value of another class among them.
+  def arguments[product: Lucid](term: Term)(using Quotes): Optional[Sequence[Term]] =
+    given Contexts.Context = context
+    val tpe = Quotable.subject(Type[product].rawType)
+    val cls = tpe.classSymbol
+
+    def bare(tree: tpd.Tree): tpd.Tree = tree match
+      case tpd.Inlined(_, scala.Nil, body) => bare(body)
+      case tpd.Typed(body, _)              => bare(body)
+      case tpd.Block(scala.Nil, body)      => bare(body)
+      case tpd.TypeApply(function, _)      => bare(function)
+      case _                               => tree
+
+    // Whether a tree is what a value of the class is made by.
+    def maker(tree: tpd.Tree): Boolean = bare(tree) match
+      case tpd.Select(tpd.New(tpt), _) => tpt.tpe.classSymbol == cls
+
+      case function =>
+        val symbol = function.symbol
+
+        symbol.exists && symbol.name.mangledString == "apply"
+        && symbol.owner == cls.companionModule.moduleClass
+
+    def wrapped(trees: scala.List[tpd.Tree]): Sequence[Term] =
+      Sequence.from(trees.iterator.map(wrapTerm(_)))
+
+    tpe match
+      case reference: Types.TermRef =>
+        val tree = bare(term.tree)
+        if tree.symbol.exists && tree.symbol == reference.symbol then wrapped(scala.Nil) else Unset
+
+      case _ =>
+        bare(term.tree) match
+          case tpd.Apply(function, operands) if cls.exists && maker(function) => wrapped(operands)
+          case _                                                             => Unset
 
   // What a value which is present makes, and nothing for one which is absent.
   private def present[value, result](optional: Optional[value])(lambda: value => result)
