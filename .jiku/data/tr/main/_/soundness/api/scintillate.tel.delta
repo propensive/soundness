@@ -1,0 +1,68 @@
+jiku 2 language
+
+@ 0 8 0 153dc114a050fe0f1f2548aa998a3442
++     _Scintillate_ HTTP sunar. Bir sunucu bir **işleyicidir** — ortamdaki `request`'i okuyan,
++     yöntemi ve hedefi üzerinde eşleme yapan ve bir `Http.Response` döndüren bir kod bloğu —
++     ve bir `RequestServable` arka ucu tarafından bir bağlantı noktasına bağlanır: HTTP/1.1
++     (keep-alive, pipelining, chunked gövdeler, `100-continue`, TLS ve `101` protokol yükseltmeleri)
++     ve el sıkışması bunu müzakere eden her TLS bağlantısında HTTP/2 konuşan ham TCP arka ucu `SocketServer`;
++     ya da aynı işleyiciyi JDK'nın `com.sun.net.httpserver`'ı üzerinden sunan `Httpd`. Üçüncü bir bileşen
++     bir işleyiciyi, Jetty ya da Tomcat gibi bir kapsayıcı için bir Jakarta servlet'ine (`Servlet`, `JavaServlet`)
++     uyarlar.
+
+@ 0 6 0 16d6737ae709a7f91943a5eb48f15f47
++       `Http2Session`, yanıt sarmalayıcıları `Redirect`, `NotFound`, `NoCache` ve
++       `Unfulfilled`, `Acceptable`, `WebserverErrorPage`, işleyici yardımcıları `request`,
++       `cookie`, `basicAuth` ve `as` ile seçim paketleri `frontends`, `httpServers`
++       ve `webserverErrorPages`.
++     - `scintillate.servlet` (JVM) — bir servlet kapsayıcısı için `Servlet` ve `JavaServlet`.
+
+@ 0 1 0 188bdcb56c5f5f2c07e3bc2881caf422
++ entry .Servlet   isteklere `respond` geçersiz kılınarak yanıt veren bir Jakarta `HttpServlet`'i
+
+@ 0 4 0 012b47693ba3d16d0b74dec73b9d3d5d
++       Her isteğe yanıt vermek için `Servlet`'i genişletin ve `respond(connection)`'ı geçersiz
++       kılın; bir servlet kapsayıcısı sınıfı, argümansız kurucusu aracılığıyla adıyla örnekler.
++       Her servlet isteği, `JavaServlet`'te olduğu gibi bir `Http.Connection`'a dönüşür;
++       `Servlet` işi `JavaServlet`'e devreder. `scintillate.servlet` bileşenindedir.
+
+% 0 3 0 0715af6cc0f3c5661099802291da1bcc
+
+@ 0 2 0 1f82c581909515f300c359e92116dd7e
++       Yakalama denetimi uygulanan kodda kullanılacak biçim budur: orada `Http.Connection`
++       yeteneği üzerinde çalışan bir fonksiyon, bir üst sınıf argümanı olarak `JavaServlet`'e
++       aktarılamaz.
+
+@ 0 1 0 0e7385c0bdfccb3e044ea36b480fb54c
++   entry #respond   bağlantısı verilen bir isteğe yanıt verir
+
+@ 0 1 0 1a8af73ac02bb49f0ee5021ebd7b2889
++ entry .JavaServlet   Jakarta `HttpServlet` olarak bir işleyici fonksiyonu
+
+% 1 1 0 1c2731b779f6f15e11bc0026996565f1
+
+@ 0 8 0 0239f265cdd9c2e6092a31fa1f7a7aa6
++       `JavaServlet(handle)`, her servlet isteğini bir `Http.Connection`'a — yöntem, sürüm,
++       ana makine, hedef, başlıklar (küçük harfe çevrilmiş) ve servlet'in girdisinden akan gövde —
++       dönüştüren, üzerinde `handle`'ı çalıştıran ve yanıtın durum kodunu, başlıklarını ve gövdesini
++       servlet yanıtı aracılığıyla, akışlı bir gövde için chunked olarak geri yazan bir `HttpServlet`'tir.
++       `scintillate.servlet` bileşenindedir. İşleyici bir bağlam fonksiyonu değil, düz bir
++       `Http.Connection => Http.Response` fonksiyonudur. Bir gövde okuma hatası ya da
++       ayrıştırılamayan bir ana makine servlet'in standart çıktısına yazdırılır; ikincisine `400`
++       ile yanıt verilir.
+
+@ 0 3 0 1c54cb44011739cf0fb5c4ae1a4f9da8
++       `JavaServlet`, çalışma zamanında bir fonksiyon değerinden oluşturulan bir servlet içindir.
++       Bir kapsayıcının adıyla örneklediği bir sınıf bunun yerine `Servlet`'i genişletir: yakalama
++       denetimi altında bir alt sınıf, işleyicisini `JavaServlet`'e üst sınıf argümanı olarak
++       aktaramaz.
+
+% 1 1 0 145a89ddde7d68f4158e82ebbe932f28
+
+@ 0 6 0 17320e516da4131a0794ad008f09ff12
++   entry .Fn   `JavaServlet.Fn(handle)`: genişletmek ya da örneklemek için bir fonksiyondan bir servlet
++       Kurucusu işleyiciyi alan açık bir sınıf.
++   entry #handle   bir servlet istek ve yanıt çiftini işleyici aracılığıyla sunar
++       `Http.Connection`'ı kurar, işleyiciyi uygular ve yanıtı teslim eder. Servlet'in
++       `service`'i her istek için onu çağırır ve herhangi bir istisnayı kapsayıcıya kaçmasına izin vermek
++       yerine standart çıktıya yazdırır.

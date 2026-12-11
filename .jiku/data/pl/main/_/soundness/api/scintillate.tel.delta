@@ -1,0 +1,69 @@
+jiku 2 language
+
+@ 0 8 0 153dc114a050fe0f1f2548aa998a3442
++     _Scintillate_ obsługuje HTTP. Serwer to **handler** – blok kodu, który odczytuje otaczające
++     `request`, dopasowuje jego metodę i cel, i zwraca `Http.Response` – związany z portem przez
++     backend `RequestServable`: `SocketServer`, backend na surowym TCP, który mówi HTTP/1.1
++     (keep-alive, pipelining, treści porcjowane, `100-continue`, TLS i aktualizacje protokołu
++     `101`) oraz HTTP/2 na każdym połączeniu TLS, którego uzgadnianie go wynegocjuje; albo
++     `Httpd`, ten sam handler nad `com.sun.net.httpserver` z JDK. Trzeci komponent dostosowuje
++     handler do serwletu Jakarta (`Servlet`, `JavaServlet`) dla kontenera takiego jak Jetty lub
++     Tomcat.
+
+@ 0 7 0 08e4987a5b3c09761e2b32b90f33ec01
++     - `scintillate.server` (JVM) – `SocketServer`, `Httpd`, `Reactor`, `RequestServable`,
++       `Http2Session`, opakowania odpowiedzi `Redirect`, `NotFound`, `NoCache` i
++       `Unfulfilled`, `Acceptable`, `WebserverErrorPage`, pomocnicze funkcje handlera `request`,
++       `cookie`, `basicAuth` i `as` oraz pakiety wyboru `frontends`, `httpServers` i
++       `webserverErrorPages`.
++     - `scintillate.servlet` (JVM) – `Servlet` i `JavaServlet`, dla kontenera serwletów.
+
+@ 0 1 0 188bdcb56c5f5f2c07e3bc2881caf422
++ entry .Servlet   `HttpServlet` Jakarta, który odpowiada na żądania przez nadpisanie `respond`
+
+@ 0 4 0 012b47693ba3d16d0b74dec73b9d3d5d
++       Rozszerz `Servlet` i nadpisz `respond(connection)`, aby odpowiadać na każde żądanie;
++       kontener serwletów tworzy instancję klasy po nazwie przez jej konstruktor bezargumentowy.
++       Każde żądanie serwletu staje się `Http.Connection`, tak jak w `JavaServlet`, do którego
++       `Servlet` deleguje. W komponencie `scintillate.servlet`.
+
+% 0 3 0 0715af6cc0f3c5661099802291da1bcc
+
+@ 0 2 0 1f82c581909515f300c359e92116dd7e
++       Tej formy używa się w kodzie ze sprawdzaniem przechwytywania: funkcji działającej na
++       zdolności `Http.Connection` nie można tam przekazać do `JavaServlet` przez argument
++       nadklasy.
+
+@ 0 1 0 0e7385c0bdfccb3e044ea36b480fb54c
++   entry #respond   odpowiada na jedno żądanie na podstawie jego połączenia
+
+@ 0 1 0 1a8af73ac02bb49f0ee5021ebd7b2889
++ entry .JavaServlet   funkcja-handler jako `HttpServlet` Jakarta
+
+% 1 1 0 1c2731b779f6f15e11bc0026996565f1
+
+@ 0 8 0 0239f265cdd9c2e6092a31fa1f7a7aa6
++       `JavaServlet(handle)` to `HttpServlet`, który zamienia każde żądanie serwletu w
++       `Http.Connection` – metodę, wersję, host, cel, nagłówki (małymi literami) i treść
++       strumieniowaną z wejścia serwletu – wykonuje na nim `handle` i zapisuje status, nagłówki
++       i treść odpowiedzi z powrotem przez odpowiedź serwletu, porcjowaną w przypadku treści
++       strumieniowanej. W komponencie `scintillate.servlet`. Handler to zwykła funkcja
++       `Http.Connection => Http.Response`, a nie funkcja kontekstowa. Błąd odczytu treści albo
++       host, którego nie da się sparsować, jest wypisywany na standardowe wyjście serwletu, a na
++       ten drugi odpowiada się `400`.
+
+@ 0 3 0 1c54cb44011739cf0fb5c4ae1a4f9da8
++       `JavaServlet` służy do serwletu zbudowanego w czasie działania z wartości funkcyjnej.
++       Klasa, której instancję kontener tworzy po nazwie, rozszerza zamiast tego `Servlet`: przy
++       sprawdzaniu przechwytywania podklasa nie może przekazać swojego handlera do `JavaServlet`
++       jako argumentu nadklasy.
+
+% 1 1 0 145a89ddde7d68f4158e82ebbe932f28
+
+@ 0 6 0 17320e516da4131a0794ad008f09ff12
++   entry .Fn   `JavaServlet.Fn(handle)`: serwlet z funkcji, do rozszerzenia lub instancjonowania
++       Klasa otwarta, której konstruktor przyjmuje handler.
++   entry #handle   obsługuje handlerem jedną parę żądania i odpowiedzi serwletu
++       Buduje `Http.Connection`, stosuje handler i dostarcza odpowiedź. Metoda `service`
++       serwletu wywołuje ją dla każdego żądania i wypisuje każdy wyjątek na standardowe wyjście,
++       zamiast pozwolić mu wydostać się do kontenera.

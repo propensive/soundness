@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 1 0 016e7427368e8dbf17d3686e655d6b21
++     (`Servlet`, `JavaServlet`) para um contentor como Jetty ou Tomcat.
+
+@ 0 1 0 07d0eca9f618f47a17a78a1d682b7ecc
++     - `scintillate.servlet` (JVM) — `Servlet` e `JavaServlet`, para um contentor de servlets.
+
+@ 0 1 0 0fd8f39f781e680e0e2b0020a5b07ec7
++ entry .Servlet   um `HttpServlet` Jakarta que responde aos pedidos sobrescrevendo `respond`
+
+@ 0 4 0 16d4757ae3af6ad804504a42844d5ef8
++       Estenda `Servlet` e sobrescreva `respond(connection)` para responder a cada pedido; um
++       contentor de servlets instancia a classe pelo nome, por meio do seu construtor sem
++       argumentos. Cada pedido de servlet torna-se uma `Http.Connection`, como no
++       `JavaServlet`, ao qual `Servlet` delega. No componente `scintillate.servlet`.
+
+@ 0 1 0 09d0c47ee6e176e7062f07470d847174
++   entry #respond   responde a um pedido, dada a sua ligação
+
+@ 0 1 0 08a8f46a29ea65f11ec424725085bad8
++       `JavaServlet(handle)` é um `HttpServlet` que transforma cada pedido de servlet numa
+
+@ 0 2 0 0d32bece604979110cf18c29840dcd2c
++       função. Uma classe que um contentor instancia pelo nome estende `Servlet` em vez disso: sob
++       verificação de capturas, uma subclasse não pode passar o seu handler para `JavaServlet` como
+
+% 0 1 0 1529ad744fd2cd980e679c018692cc34

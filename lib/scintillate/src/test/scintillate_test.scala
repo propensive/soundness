@@ -62,6 +62,10 @@ object TextPage:
   given streamable: (TextPage is Streamable by Text over Credit) =
     value => Stream(value.lines.to[Chain])
 
+// A servlet as a container would find it: by class name, through a no-argument constructor.
+class Elsinore extends Servlet:
+  def respond(connection: Http.Connection): Http.Response = Http.Response(Http.Ok)(t"Who's there?")
+
 object Tests extends Suite("httpd", m"Scintillate tests"):
   import java.security.cert as jsc
   import java.util as ju
@@ -181,6 +185,14 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
       val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII")
       socket.close()
       response.tt
+
+    suite(m"Servlets"):
+      test(m"A Servlet subclass serves a request through a container"):
+        val cls: Class[?] = Class.forName("scintillate.Elsinore").nn
+        val constructor = cls.getDeclaredConstructor().nn
+        FakeContainer.serve(Universal.cast[Servlet](constructor.newInstance()), "/").nn.tt
+
+      . assert(_ == t"200 Who's there?")
 
     // The reactor front-end: the HTTP fast path over real sockets — accumulation,
     // end-of-head scanning, preset-cursor parsing, inline handlers and coalesced

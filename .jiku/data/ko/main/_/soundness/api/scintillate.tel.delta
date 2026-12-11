@@ -1,0 +1,65 @@
+jiku 2 language
+
+@ 0 8 0 153dc114a050fe0f1f2548aa998a3442
++     _Scintillate_는 HTTP를 제공합니다. 서버는 **핸들러**, 즉 주변의 `request`를 읽고, 그
++     메서드와 대상에 대해 매칭하고, `Http.Response`를 반환하는 코드 블록이며,
++     `RequestServable` 백엔드가 이것을 포트에 묶습니다. 백엔드는 HTTP/1.1(keep-alive,
++     파이프라이닝, 청크 본문, `100-continue`, TLS, `101` 프로토콜 업그레이드)을 말하고 핸드셰이크에서
++     협상된 모든 TLS 연결에서 HTTP/2를 말하는 원시 TCP 백엔드 `SocketServer`, 또는 같은 핸들러를
++     JDK의 `com.sun.net.httpserver` 위에서 돌리는 `Httpd`입니다. 세 번째 컴포넌트는 Jetty나
++     Tomcat 같은 컨테이너를 위해 핸들러를 Jakarta 서블릿(`Servlet`, `JavaServlet`)에
++     맞춥니다.
+
+@ 0 7 0 08e4987a5b3c09761e2b32b90f33ec01
++     - `scintillate.server`(JVM): `SocketServer`, `Httpd`, `Reactor`, `RequestServable`,
++       `Http2Session`, 응답 래퍼 `Redirect`, `NotFound`, `NoCache`, `Unfulfilled`,
++       `Acceptable`, `WebserverErrorPage`, 핸들러 도우미 `request`, `cookie`, `basicAuth`,
++       `as`, 그리고 선택 패키지 `frontends`, `httpServers`, `webserverErrorPages`.
++     - `scintillate.servlet`(JVM): 서블릿 컨테이너를 위한 `Servlet`과 `JavaServlet`.
+
+@ 0 1 0 188bdcb56c5f5f2c07e3bc2881caf422
++ entry .Servlet   `respond`를 재정의해 요청에 응답하는 Jakarta `HttpServlet`
+
+@ 0 4 0 012b47693ba3d16d0b74dec73b9d3d5d
++       `Servlet`을 확장하고 `respond(connection)`을 재정의해 각 요청에 응답합니다. 서블릿
++       컨테이너는 인자 없는 생성자를 통해 이름으로 클래스를 인스턴스화합니다. 각 서블릿 요청은
++       `JavaServlet`에서처럼 `Http.Connection`이 되며, `Servlet`은 처리를 `JavaServlet`에
++       위임합니다. `scintillate.servlet` 컴포넌트에 있습니다.
+
+% 0 3 0 0715af6cc0f3c5661099802291da1bcc
+
+@ 0 2 0 1f82c581909515f300c359e92116dd7e
++       캡처 검사를 하는 코드에서는 이 형태를 씁니다. 그런 코드에서는 `Http.Connection`
++       케이퍼빌리티를 다루는 함수를 상위 클래스 인자로 `JavaServlet`에 넘길 수 없기 때문입니다.
+
+@ 0 1 0 0e7385c0bdfccb3e044ea36b480fb54c
++   entry #respond   연결을 받아 요청 하나에 응답함
+
+@ 0 1 0 1a8af73ac02bb49f0ee5021ebd7b2889
++ entry .JavaServlet   Jakarta `HttpServlet`으로서의 핸들러 함수
+
+% 1 1 0 1c2731b779f6f15e11bc0026996565f1
+
+@ 0 8 0 0239f265cdd9c2e6092a31fa1f7a7aa6
++       `JavaServlet(handle)`은 각 서블릿 요청을 `Http.Connection`(메서드, 버전, 호스트, 대상,
++       소문자로 바꾼 헤더, 서블릿의 입력에서 스트리밍되는 본문)으로 바꾸고, 그 위에서
++       `handle`을 실행하며, 응답의 상태, 헤더, 본문을 서블릿 응답을 통해 되돌려 쓰는
++       `HttpServlet`입니다. 스트리밍 본문은 청크 단위로 씁니다. `scintillate.servlet`
++       컴포넌트에 있습니다. 핸들러는 컨텍스트 함수가 아니라 평범한 함수
++       `Http.Connection => Http.Response`입니다. 본문 읽기 오류나 파싱할 수 없는 호스트는
++       서블릿의 표준 출력에 찍히며, 후자에는 `400`으로 답합니다.
+
+@ 0 3 0 1c54cb44011739cf0fb5c4ae1a4f9da8
++       `JavaServlet`은 런타임에 함수 값으로 만드는 서블릿을 위한 것입니다. 컨테이너가 이름으로
++       인스턴스화하는 클래스는 대신 `Servlet`을 확장합니다. 캡처 검사 아래에서는 하위 클래스가
++       핸들러를 상위 클래스 인자로 `JavaServlet`에 넘길 수 없기 때문입니다.
+
+% 1 1 0 145a89ddde7d68f4158e82ebbe932f28
+
+@ 0 6 0 17320e516da4131a0794ad008f09ff12
++   entry .Fn   `JavaServlet.Fn(handle)`: 함수로부터 만드는 서블릿으로, 확장하거나 인스턴스화함
++       생성자가 핸들러를 받는 열린 클래스입니다.
++   entry #handle   서블릿 요청과 응답 한 쌍을 핸들러를 통해 서비스함
++       `Http.Connection`을 만들고, 핸들러를 적용하고, 응답을 전달합니다. 서블릿의
++       `service`가 요청마다 이를 호출하며, 예외는 컨테이너로 빠져나가게 하지 않고 표준
++       출력에 찍습니다.

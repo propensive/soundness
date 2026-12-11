@@ -1,0 +1,73 @@
+jiku 2 language
+
+@ 0 9 0 03edc497fca9f9b904a1ecf6fe76fae8
++ detail
++     _Scintillate_ sert du HTTP. Un serveur est un **gestionnaire** — un bloc de code qui lit la
++     `request` ambiante, filtre sur sa méthode et sa cible, et renvoie une `Http.Response` —
++     attaché à un port par un backend `RequestServable` : `SocketServer`, le backend TCP brut
++     qui parle HTTP/1.1 (keep-alive, pipelining, corps découpés en morceaux, `100-continue`, TLS
++     et mises à niveau de protocole `101`) et HTTP/2 sur toute connexion TLS dont la poignée de
++     main le négocie ; ou `Httpd`, le même gestionnaire sur le `com.sun.net.httpserver` du JDK.
++     Un troisième composant adapte un gestionnaire à une servlet Jakarta (`Servlet`,
++     `JavaServlet`) pour un conteneur tel que Jetty ou Tomcat.
+
+@ 0 7 0 08e4987a5b3c09761e2b32b90f33ec01
++     - `scintillate.server` (JVM) — `SocketServer`, `Httpd`, `Reactor`, `RequestServable`,
++       `Http2Session`, les enveloppes de réponse `Redirect`, `NotFound`, `NoCache` et
++       `Unfulfilled`, `Acceptable`, `WebserverErrorPage`, les utilitaires de gestionnaire
++       `request`, `cookie`, `basicAuth` et `as`, et les packages de choix `frontends`,
++       `httpServers` et `webserverErrorPages`.
++     - `scintillate.servlet` (JVM) — `Servlet` et `JavaServlet`, pour un conteneur de servlets.
+
+@ 0 1 0 188bdcb56c5f5f2c07e3bc2881caf422
++ entry .Servlet
++   info
++       une `HttpServlet` Jakarta qui répond aux requêtes par une redéfinition de `respond`
+
+@ 0 5 0 04e947664091a41709285d315ee649e2
++   detail
++       Étendez `Servlet` et redéfinissez `respond(connection)` pour répondre à chaque requête ; un
++       conteneur de servlets instancie la classe par son nom, au moyen de son constructeur sans
++       argument. Chaque requête de servlet devient une `Http.Connection`, comme pour
++       `JavaServlet`, à laquelle `Servlet` délègue. Dans le composant `scintillate.servlet`.
+
+% 0 3 0 0715af6cc0f3c5661099802291da1bcc
+
+@ 0 2 0 1f82c581909515f300c359e92116dd7e
++       C'est la forme à employer dans du code soumis au contrôle des captures : une fonction sur la
++       capacité `Http.Connection` ne peut pas y être passée à `JavaServlet` par un argument de
++       superclasse.
+
+@ 0 1 0 0e7385c0bdfccb3e044ea36b480fb54c
++   entry #respond
++     info
++         répond à une requête, étant donné sa connexion
+
+@ 0 1 0 1a8af73ac02bb49f0ee5021ebd7b2889
++ entry .JavaServlet
++   info
++       une fonction gestionnaire sous forme d'`HttpServlet` Jakarta
+
+% 1 1 0 1c2731b779f6f15e11bc0026996565f1
+
+@ 0 8 0 0239f265cdd9c2e6092a31fa1f7a7aa6
++       `JavaServlet(handle)` est une `HttpServlet` qui transforme chaque requête de servlet en une
++       `Http.Connection` — méthode, version, hôte, cible, en-têtes (en minuscules) et le corps lu
++       en flux depuis l'entrée de la servlet — exécute `handle` sur elle, et réécrit le statut, les
++       en-têtes et le corps de la réponse au moyen de la réponse de la servlet, découpé en
++       morceaux pour un corps en flux. Dans le composant `scintillate.servlet`. Le gestionnaire est
++       une simple fonction `Http.Connection => Http.Response`, et non une fonction contextuelle.
++       Une erreur de lecture du corps ou un hôte impossible à analyser est affiché sur la sortie
++       standard de la servlet, et ce dernier reçoit la réponse `400`.
+
+@ 0 3 0 1c54cb44011739cf0fb5c4ae1a4f9da8
++       `JavaServlet` sert à une servlet construite à partir d'une valeur de fonction à
++       l'exécution. Une classe qu'un conteneur instancie par son nom étend plutôt `Servlet` : sous
++       le contrôle des captures, une sous-classe ne peut pas passer son gestionnaire à
++       `JavaServlet` comme argument de superclasse.
+
+% 1 1 0 145a89ddde7d68f4158e82ebbe932f28
+
+@ 0 1 0 025b90a3737a6ccf156e99f32bac186e
++     detail
++         Une classe ouverte dont le constructeur prend le gestionnaire.

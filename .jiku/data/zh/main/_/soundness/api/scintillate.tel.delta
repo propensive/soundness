@@ -1,0 +1,50 @@
+jiku 2 language
+
+@ 0 8 0 153dc114a050fe0f1f2548aa998a3442
++     _Scintillate_ 提供 HTTP 服务。
++     服务器是一个**处理函数**——读取环境中的 `request`、对其方法和目标进行匹配并返回 `Http.Response` 的一段代码——由 `RequestServable` 后端绑定到端口：`SocketServer` 是原始 TCP 后端，支持 HTTP/1.1（keep-alive、流水线、分块正文、`100-continue`、TLS 以及 `101` 协议升级），并在握手协商出 HTTP/2 的任何 TLS 连接上支持 HTTP/2；`Httpd` 则在 JDK 的 `com.sun.net.httpserver` 上运行同一个处理函数。
++     第三个组件把处理函数适配为 Jakarta servlet（`Servlet`、`JavaServlet`），用于 Jetty 或 Tomcat 等容器。
+
+@ 0 7 0 08e4987a5b3c09761e2b32b90f33ec01
++     - `scintillate.server`（JVM）——`SocketServer`、`Httpd`、`Reactor`、`RequestServable`、`Http2Session`，响应包装器 `Redirect`、`NotFound`、`NoCache` 和 `Unfulfilled`，`Acceptable`、`WebserverErrorPage`，处理函数辅助工具 `request`、`cookie`、`basicAuth` 和 `as`，以及选择包 `frontends`、`httpServers` 和 `webserverErrorPages`。
++     - `scintillate.servlet`（JVM）——`Servlet` 和 `JavaServlet`，用于 servlet 容器。
+
+@ 0 1 0 188bdcb56c5f5f2c07e3bc2881caf422
++ entry .Servlet   通过重写 `respond` 来应答请求的 Jakarta `HttpServlet`
+
+@ 0 4 0 012b47693ba3d16d0b74dec73b9d3d5d
++       继承 `Servlet` 并重写 `respond(connection)` 来应答每个请求；servlet 容器通过类的无参构造函数，按名称实例化它。
++       与 `JavaServlet` 一样，每个 servlet 请求都会变成一个 `Http.Connection`，`Servlet` 把处理委托给 `JavaServlet`。
++       位于 `scintillate.servlet` 组件中。
+
+% 0 3 0 0715af6cc0f3c5661099802291da1bcc
+
+@ 0 2 0 1f82c581909515f300c359e92116dd7e
++       在启用捕获检查的代码中应使用这种形式：在那里，作用于 `Http.Connection` 能力的函数无法通过超类参数传给 `JavaServlet`。
+
+@ 0 1 0 0e7385c0bdfccb3e044ea36b480fb54c
++   entry #respond   根据连接应答一个请求
+
+@ 0 1 0 1a8af73ac02bb49f0ee5021ebd7b2889
++ entry .JavaServlet   作为 Jakarta `HttpServlet` 的处理函数
+
+% 1 1 0 1c2731b779f6f15e11bc0026996565f1
+
+@ 0 8 0 0239f265cdd9c2e6092a31fa1f7a7aa6
++       `JavaServlet(handle)` 是一个 `HttpServlet`，它把每个 servlet 请求转换为 `Http.Connection`——方法、版本、主机、目标、头部（小写）以及从 servlet 输入流式读取的正文——在其上运行 `handle`，并通过 servlet 响应写回响应的状态、头部和正文，流式正文则分块写出。
++       位于 `scintillate.servlet` 组件中。
++       处理函数是普通函数 `Http.Connection => Http.Response`，而不是上下文函数。
++       正文读取错误或无法解析的主机会打印到 servlet 的标准输出，后者以 `400` 应答。
+
+@ 0 3 0 1c54cb44011739cf0fb5c4ae1a4f9da8
++       `JavaServlet` 用于在运行时由函数值构建的 servlet。
++       由容器按名称实例化的类应改为继承 `Servlet`：在捕获检查下，子类无法把它的处理函数作为超类参数传给 `JavaServlet`。
+
+% 1 1 0 145a89ddde7d68f4158e82ebbe932f28
+
+@ 0 6 0 17320e516da4131a0794ad008f09ff12
++   entry .Fn   `JavaServlet.Fn(handle)`：由函数构成的 servlet，可扩展或实例化
++       一个构造函数接受处理函数的开放类。
++   entry #handle   通过处理函数服务一对 servlet 请求和响应
++       构建 `Http.Connection`，应用处理函数并交付响应。
++       servlet 的 `service` 为每个请求调用它，并把任何异常打印到标准输出，而不让它逃逸到容器。

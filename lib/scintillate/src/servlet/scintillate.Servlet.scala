@@ -32,49 +32,20 @@
                                                                                                   */
 package scintillate
 
-import scala.annotation.*
-import scala.quoted.*
+import jakarta.servlet.http as jsh
 
-import fulminate.*
 import telekinesis.*
 
-class servlet extends MacroAnnotation:
-  override def transform(using Quotes)
-    ( tree: quotes.reflect.Definition, companion: Option[quotes.reflect.Definition] )
-  :   scala.collection.immutable.List[quotes.reflect.Definition] =
+// A servlet defined by overriding a method rather than by passing a function to a constructor:
+// a function over the `Http.Connection` capability cannot be passed through a superclass
+// argument under capture checking, and a container needs a no-argument constructor anyway.
+abstract class Servlet extends jsh.HttpServlet:
+  def respond(connection: Http.Connection): Http.Response
 
-    import quotes.reflect.*
+  private lazy val delegate: jsh.HttpServlet = JavaServlet(connection => respond(connection))
 
-      tree match
-        case defDef@DefDef(name, params, result, Some(body)) =>
-          if !(result.tpe <:< TypeRepr.of[Http.Response])
-          then halt(m"the return type ${result.show} is not a subtype of HttpResponse[?]")
+  override def service
+    ( request: jsh.HttpServletRequest | Null, response: jsh.HttpServletResponse | Null )
+  :   Unit =
 
-          // Typed `Any` at the hole and cast inside the quote: `Http.Connection` is a
-          // capability class, and a capability-typed quote hole fails capture-root
-          // unification (the quote wall; see rep/DECISIONS.md).
-          val ref =
-            Ref(defDef.symbol)
-            . etaExpand(tree.symbol.owner)
-            . asExprOf[Any]
-
-          val parents0 =
-            scala.collection.immutable.List
-              ( '{new JavaServlet.Fn(Universal.cast[Http.Connection => Http.Response]($ref))}.asTerm )
-
-          val parents = scala.collection.immutable.List(TypeTree.of[Http.Connection])
-          val newClassName = Symbol.freshName(name)
-
-          val cls =
-            Symbol.newClass
-              ( Symbol.spliceOwner,
-                name,
-                parents.map(_.tpe),
-                _ => scala.collection.immutable.Nil,
-                selfType = None )
-
-          val clsDef = ClassDef(cls, parents, body = scala.collection.immutable.Nil)
-          scala.collection.immutable.List(tree, clsDef)
-
-        case other =>
-          halt(m"the @servlet annotation must be applied to a method")
+    delegate.service(request, response)

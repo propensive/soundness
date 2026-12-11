@@ -1,0 +1,50 @@
+jiku 2 release
+
+@ 0 1 0 036e809ab3f936101dd234bf779ea384
++     adapts a handler to a Jakarta servlet (`Servlet`, `JavaServlet`) for a container such as
+
+@ 0 2 0 13ac7959b607658108a3f7bce303cef7
++     - `scintillate.servlet` (JVM) — `Servlet` and `JavaServlet`, for a servlet
++       container.
+
+@ 0 1 0 014e75eb1c71d98d0c1f1dc72ac8f801
++ entry .Servlet   a Jakarta `HttpServlet` whose requests are answered by overriding `respond`
+
+@ 0 9 0 00bb02e72f919fcf160612a1ed4942aa
++       Extend `Servlet` and override `respond(connection)` to answer each request; a servlet
++       container instantiates the class by name through its no-argument constructor. Each
++       servlet request becomes an `Http.Connection`, as for `JavaServlet`, which `Servlet`
++       delegates to. In the `scintillate.servlet` component.
+
+@ 0 1 0 17ef4a4f6693d4111aaade83e07cfd42
++       class Hello extends Servlet:
++         def respond(connection: Http.Connection): Http.Response =
++           Http.Response(Http.Ok)(t"Hello from a servlet")
+
+@ 0 1 0 0cdb181b1893d4f21281d73fdad62410
++       This is the form to use in capture-checked code: a function over the `Http.Connection`
++       capability cannot be passed to `JavaServlet` through a superclass argument there.
+
+@ 1 0 0 0bce33c49929c39b1981288ed533ebcf
++   entry #respond   answers one request, given its connection
++
++ entry .JavaServlet   a handler function as a Jakarta `HttpServlet`
++   detail
++       `JavaServlet(handle)` is an `HttpServlet` which turns each servlet request into an
++       `Http.Connection` — method, version, host, target, headers (lowercased) and the body
++       streamed from the servlet's input — runs `handle` on it, and writes the response's
++       status, headers and body back through the servlet response, chunked for a streaming
++       body. In the `scintillate.servlet` component. The handler is a plain function
++       `Http.Connection => Http.Response`, not a context function. A body read error or an
++       unparseable host is printed to the servlet's standard output, and the latter answered
++       `400`.
++
++       `JavaServlet` is for a servlet built from a function value at runtime. A class for a
++       container to instantiate by name extends `Servlet` instead: under capture checking a
++       subclass cannot pass its handler to `JavaServlet` as a superclass argument.
++   refer scintillate.servlet
+
+@ 0 2 0 10d6bbd25121b0860b072916ccfe617d
++       An open class whose constructor takes the handler.
+
+@ 0 14 0 1b0de98416f3bad1054d956f45bc0005

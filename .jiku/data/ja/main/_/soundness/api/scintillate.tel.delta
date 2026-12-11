@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 8 0 153dc114a050fe0f1f2548aa998a3442
++     _Scintillate_ は HTTP を提供する。
++     サーバーとは **ハンドラ**、すなわちアンビエントな `request` を読み、そのメソッドとターゲットでマッチし、`Http.Response` を返すコードブロックを、`RequestServable` バックエンドでポートにバインドしたものである。
++     バックエンドには、HTTP/1.1（キープアライブ、パイプライン、チャンク化された本文、`100-continue`、TLS、`101` によるプロトコルのアップグレード）と、ハンドシェイクでネゴシエートされた任意の TLS 接続上の HTTP/2 を話す生 TCP のバックエンド `SocketServer` と、同じハンドラを JDK の `com.sun.net.httpserver` 上で動かす `Httpd` がある。
++     三つ目のコンポーネントは、ハンドラを Jakarta サーブレット（`Servlet`、`JavaServlet`）に適合させ、Jetty や Tomcat などのコンテナーで動かせるようにする。
+
+@ 0 7 0 08e4987a5b3c09761e2b32b90f33ec01
++     - `scintillate.server`（JVM）：`SocketServer`、`Httpd`、`Reactor`、`RequestServable`、`Http2Session`、レスポンスのラッパー `Redirect`、`NotFound`、`NoCache`、`Unfulfilled`、`Acceptable`、`WebserverErrorPage`、ハンドラ用のヘルパー `request`、`cookie`、`basicAuth`、`as`、そして選択パッケージ `frontends`、`httpServers`、`webserverErrorPages`。
++     - `scintillate.servlet`（JVM）：サーブレットコンテナー向けの `Servlet` と `JavaServlet`。
+
+@ 0 1 0 188bdcb56c5f5f2c07e3bc2881caf422
++ entry .Servlet   `respond` をオーバーライドしてリクエストに応答する Jakarta の `HttpServlet`
+
+@ 0 4 0 012b47693ba3d16d0b74dec73b9d3d5d
++       `Servlet` を継承し、`respond(connection)` をオーバーライドして各リクエストに応答する。
++       サーブレットコンテナーは、引数なしのコンストラクターを通じて名前でクラスをインスタンス化する。
++       各サーブレットリクエストは `JavaServlet` と同様に `Http.Connection` になり、`Servlet` は処理を `JavaServlet` に委譲する。
++       `scintillate.servlet` コンポーネントにある。
+
+% 0 3 0 0715af6cc0f3c5661099802291da1bcc
+
+@ 0 2 0 1f82c581909515f300c359e92116dd7e
++       キャプチャ検査を行うコードではこの形を使う。そこでは `Http.Connection` ケイパビリティを扱う関数を、スーパークラス引数として `JavaServlet` に渡せないからである。
+
+@ 0 1 0 0e7385c0bdfccb3e044ea36b480fb54c
++   entry #respond   接続を受け取り、一つのリクエストに応答する
+
+@ 0 1 0 1a8af73ac02bb49f0ee5021ebd7b2889
++ entry .JavaServlet   Jakarta の `HttpServlet` としてのハンドラ関数
+
+% 1 1 0 1c2731b779f6f15e11bc0026996565f1
+
+@ 0 8 0 0239f265cdd9c2e6092a31fa1f7a7aa6
++       `JavaServlet(handle)` は `HttpServlet` であり、各サーブレットリクエストを `Http.Connection`（メソッド、バージョン、ホスト、ターゲット、（小文字にした）ヘッダー、サーブレットの入力からストリーミングされる本文）に変え、それに対して `handle` を実行し、レスポンスのステータス、ヘッダー、本文をサーブレットのレスポンスを通じて書き戻す。
++       ストリーミングの本文はチャンク化される。
++       `scintillate.servlet` コンポーネントにある。
++       ハンドラはコンテキスト関数ではなく通常の関数 `Http.Connection => Http.Response` である。
++       本文の読み取りエラーやパースできないホストはサーブレットの標準出力に出力され、後者には `400` で応答する。
+
+@ 0 3 0 1c54cb44011739cf0fb5c4ae1a4f9da8
++       `JavaServlet` は、実行時に関数値から作るサーブレットのためのものである。
++       コンテナーが名前でインスタンス化するクラスは、代わりに `Servlet` を継承する。キャプチャ検査のもとでは、サブクラスはハンドラをスーパークラス引数として `JavaServlet` に渡せないからである。
+
+% 1 1 0 145a89ddde7d68f4158e82ebbe932f28
+
+@ 0 6 0 17320e516da4131a0794ad008f09ff12
++   entry .Fn   `JavaServlet.Fn(handle)`：関数から作るサーブレット。継承するかインスタンス化する
++       コンストラクターがハンドラをとる open なクラス。
++   entry #handle   サーブレットのリクエストとレスポンスの一組をハンドラで提供する
++       `Http.Connection` を作り、ハンドラを適用し、レスポンスを届ける。
++       サーブレットの `service` はリクエストごとにこれを呼び、例外はコンテナーに逃がさずに標準出力に出力する。

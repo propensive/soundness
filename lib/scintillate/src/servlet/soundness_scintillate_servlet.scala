@@ -32,4 +32,4 @@
                                                                                                   */
 package soundness
 
-export scintillate.{JavaServlet, servlet}
+export scintillate.{JavaServlet, Servlet}

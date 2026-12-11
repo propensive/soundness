@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 8 0 153dc114a050fe0f1f2548aa998a3442
++     _Scintillate_ sirve HTTP. Un servidor es un **manejador** —un bloque de código que lee la
++     `request` ambiental, hace una coincidencia de patrones sobre su método y su destino, y
++     devuelve un `Http.Response`— ligado a un puerto por un backend `RequestServable`:
++     `SocketServer`, el backend de TCP en bruto que habla HTTP/1.1 (keep-alive, pipelining,
++     cuerpos fragmentados, `100-continue`, TLS y cambios de protocolo `101`) y HTTP/2 sobre
++     cualquier conexión TLS cuyo handshake lo negocie; o `Httpd`, el mismo manejador sobre el
++     `com.sun.net.httpserver` del JDK. Un tercer componente adapta un manejador a un servlet de
++     Jakarta (`Servlet`, `JavaServlet`) para un contenedor como Jetty o Tomcat.
+
+@ 0 7 0 08e4987a5b3c09761e2b32b90f33ec01
++     - `scintillate.server` (JVM): `SocketServer`, `Httpd`, `Reactor`, `RequestServable`,
++       `Http2Session`, los envoltorios de respuesta `Redirect`, `NotFound`, `NoCache` y
++       `Unfulfilled`, `Acceptable`, `WebserverErrorPage`, las funciones auxiliares de manejador
++       `request`, `cookie`, `basicAuth` y `as`, y los paquetes de elección `frontends`,
++       `httpServers` y `webserverErrorPages`.
++     - `scintillate.servlet` (JVM): `Servlet` y `JavaServlet`, para un contenedor de servlets.
+
+@ 0 1 0 188bdcb56c5f5f2c07e3bc2881caf422
++ entry .Servlet   un `HttpServlet` de Jakarta que responde a las peticiones sobrescribiendo `respond`
+
+@ 0 4 0 012b47693ba3d16d0b74dec73b9d3d5d
++       Se extiende `Servlet` y se sobrescribe `respond(connection)` para responder a cada
++       petición; un contenedor de servlets instancia la clase por su nombre mediante su
++       constructor sin argumentos. Cada petición de servlet se convierte en un `Http.Connection`,
++       como en `JavaServlet`, en el que `Servlet` delega. Está en el componente
++       `scintillate.servlet`.
+
+% 0 3 0 0715af6cc0f3c5661099802291da1bcc
+
+@ 0 2 0 1f82c581909515f300c359e92116dd7e
++       Esta es la forma que se usa en código con comprobación de capturas: allí una función sobre
++       la capacidad `Http.Connection` no puede pasarse a `JavaServlet` como argumento de
++       superclase.
+
+@ 0 1 0 0e7385c0bdfccb3e044ea36b480fb54c
++   entry #respond   responde a una petición, dada su conexión
+
+@ 0 1 0 1a8af73ac02bb49f0ee5021ebd7b2889
++ entry .JavaServlet   una función manejadora como `HttpServlet` de Jakarta
+
+% 1 1 0 1c2731b779f6f15e11bc0026996565f1
+
+@ 0 8 0 0239f265cdd9c2e6092a31fa1f7a7aa6
++       `JavaServlet(handle)` es un `HttpServlet` que convierte cada petición de servlet en un
++       `Http.Connection` —método, versión, host, destino, cabeceras (en minúsculas) y el cuerpo
++       transmitido como flujo desde la entrada del servlet—, ejecuta `handle` sobre él, y escribe
++       de vuelta el estado, las cabeceras y el cuerpo de la respuesta a través de la respuesta
++       del servlet, fragmentada para un cuerpo de flujo. Está en el componente
++       `scintillate.servlet`. El manejador es una función simple
++       `Http.Connection => Http.Response`, no una función contextual. Un error al leer el cuerpo
++       o un host que no se puede analizar se imprime en la salida estándar del servlet, y el
++       segundo se responde con `400`.
+
+@ 0 3 0 1c54cb44011739cf0fb5c4ae1a4f9da8
++       `JavaServlet` sirve para un servlet construido en tiempo de ejecución a partir de un valor
++       de función. Una clase que un contenedor instancia por su nombre extiende `Servlet` en su
++       lugar: con comprobación de capturas, una subclase no puede pasar su manejador a
++       `JavaServlet` como argumento de superclase.
+
+% 1 1 0 145a89ddde7d68f4158e82ebbe932f28
+
+@ 0 6 0 17320e516da4131a0794ad008f09ff12
++   entry .Fn   `JavaServlet.Fn(handle)`: un servlet a partir de una función, para extenderlo o instanciarlo
++       Una clase abierta cuyo constructor toma el manejador.
++   entry #handle   sirve un par de petición y respuesta de servlet a través del manejador
++       Construye el `Http.Connection`, aplica el manejador y entrega la respuesta. El `service`
++       del servlet lo llama en cada petición, e imprime cualquier excepción en la salida estándar
++       en lugar de dejar que escape al contenedor.

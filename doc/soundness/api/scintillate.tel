@@ -11,7 +11,7 @@ detail
     which speaks HTTP/1.1 (keep-alive, pipelining, chunked bodies, `100-continue`, TLS and
     `101` protocol upgrades) and HTTP/2 on any TLS connection whose handshake negotiates it;
     or `Httpd`, the same handler over the JDK's `com.sun.net.httpserver`. A third component
-    adapts a handler to a Jakarta servlet (`JavaServlet`, `@servlet`) for a container such as
+    adapts a handler to a Jakarta servlet (`Servlet`, `JavaServlet`) for a container such as
     Jetty or Tomcat.
 
     ```scala fuel
@@ -57,8 +57,8 @@ detail
       `Unfulfilled`, `Acceptable`, `WebserverErrorPage`, the handler helpers `request`,
       `cookie`, `basicAuth` and `as`, and the choice packages `frontends`, `httpServers`
       and `webserverErrorPages`.
-    - `scintillate.servlet` (JVM) — `JavaServlet` and the `@servlet` annotation, for a
-      servlet container.
+    - `scintillate.servlet` (JVM) — `Servlet` and `JavaServlet`, for a servlet
+      container.
 
     Everything is exported to the `soundness` umbrella except the request-body `as`
     extension, which clashes with distillate's `as` and is reached as `scintillate.as`. The
@@ -730,44 +730,44 @@ entry .Responder   a sink for a status, headers and body: `sendBody` and `addHea
   entry #sendBody   sends a status and a body of data blocks
   entry #addHeader   adds a response header
 
-entry .JavaServlet   a handler as a Jakarta `HttpServlet`, for a servlet container
+entry .Servlet   a Jakarta `HttpServlet` whose requests are answered by overriding `respond`
+  detail
+      Extend `Servlet` and override `respond(connection)` to answer each request; a servlet
+      container instantiates the class by name through its no-argument constructor. Each
+      servlet request becomes an `Http.Connection`, as for `JavaServlet`, which `Servlet`
+      delegates to. In the `scintillate.servlet` component.
+
+      ```scala
+      import soundness.*
+
+      class Hello extends Servlet:
+        def respond(connection: Http.Connection): Http.Response =
+          Http.Response(Http.Ok)(t"Hello from a servlet")
+      ```
+
+      This is the form to use in capture-checked code: a function over the `Http.Connection`
+      capability cannot be passed to `JavaServlet` through a superclass argument there.
+  refer scintillate.servlet
+  entry #respond   answers one request, given its connection
+
+entry .JavaServlet   a handler function as a Jakarta `HttpServlet`
   detail
       `JavaServlet(handle)` is an `HttpServlet` which turns each servlet request into an
       `Http.Connection` — method, version, host, target, headers (lowercased) and the body
       streamed from the servlet's input — runs `handle` on it, and writes the response's
       status, headers and body back through the servlet response, chunked for a streaming
       body. In the `scintillate.servlet` component. The handler is a plain function
-      `Http.Connection => Http.Response`, not a context function, because a context-function
-      class parameter cannot be applied from a subclass's superclass argument; a subclass
-      (or `.Fn`) supplies it. A body read error or an unparseable host is printed to the
-      servlet's standard output, and the latter answered `400`.
+      `Http.Connection => Http.Response`, not a context function. A body read error or an
+      unparseable host is printed to the servlet's standard output, and the latter answered
+      `400`.
 
-      ```scala
-      import soundness.*
-
-      class Hello extends JavaServlet(connection => Http.Response(Http.Ok)(t"Hello from a servlet"))
-      ```
-
-      The `@servlet` annotation generates such a class from a method.
+      `JavaServlet` is for a servlet built from a function value at runtime. A class for a
+      container to instantiate by name extends `Servlet` instead: under capture checking a
+      subclass cannot pass its handler to `JavaServlet` as a superclass argument.
   refer scintillate.servlet
   entry .Fn   `JavaServlet.Fn(handle)`: a servlet from a function, to extend or instantiate
-      An open class whose constructor takes the handler, so an anonymous subclass or a
-      generated one (what `@servlet` produces) needs no body of its own.
+      An open class whose constructor takes the handler.
   entry #handle   serves one servlet request and response pair through the handler
       Builds the `Http.Connection`, applies the handler and delivers the response. The
       servlet's `service` calls it for every request, and prints any exception to standard
       output rather than letting it escape to the container.
-
-entry .servlet   the `@servlet` annotation: a method returning `Http.Response` becomes a servlet class
-    A macro annotation on a method `def name(connection: Http.Connection): Http.Response`,
-    which adds beside it a class of the same name extending `JavaServlet.Fn`, delegating
-    to the method, so that a servlet container can instantiate it by name. The method's
-    result type must be a subtype of `Http.Response`, and the annotation must be applied to
-    a method: either violation is a compile error. In the `scintillate.servlet` component.
-
-    ```scala
-    import soundness.*
-
-    @servlet
-    def hello(connection: Http.Connection): Http.Response = Http.Response(Http.Ok)(t"Hello")
-    ```

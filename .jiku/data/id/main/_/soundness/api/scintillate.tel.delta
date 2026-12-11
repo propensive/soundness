@@ -1,0 +1,69 @@
+jiku 2 language
+
+@ 0 8 0 153dc114a050fe0f1f2548aa998a3442
++     _Scintillate_ melayani HTTP. Server adalah sebuah **handler** — blok kode yang membaca
++     `request` ambien, mencocokkan metode dan targetnya, dan mengembalikan `Http.Response` —
++     yang di-bind ke sebuah port oleh backend `RequestServable`: `SocketServer`, backend
++     TCP mentah yang berbicara HTTP/1.1 (keep-alive, pipelining, body chunked, `100-continue`,
++     TLS, dan upgrade protokol `101`) dan HTTP/2 pada koneksi TLS mana pun yang handshake-nya
++     menegosiasikannya; atau `Httpd`, handler yang sama di atas `com.sun.net.httpserver` milik
++     JDK. Komponen ketiga mengadaptasi handler ke servlet Jakarta (`Servlet`, `JavaServlet`)
++     untuk kontainer seperti Jetty atau Tomcat.
+
+@ 0 6 0 16d6737ae709a7f91943a5eb48f15f47
++       `Http2Session`, pembungkus respons `Redirect`, `NotFound`, `NoCache` dan
++       `Unfulfilled`, `Acceptable`, `WebserverErrorPage`, helper handler `request`, `cookie`,
++       `basicAuth` dan `as`, serta paket pilihan `frontends`, `httpServers` dan
++       `webserverErrorPages`.
++     - `scintillate.servlet` (JVM) — `Servlet` dan `JavaServlet`, untuk kontainer servlet.
+
+@ 0 1 0 188bdcb56c5f5f2c07e3bc2881caf422
++ entry .Servlet   `HttpServlet` Jakarta yang menjawab permintaan dengan meng-override `respond`
+
+@ 0 4 0 012b47693ba3d16d0b74dec73b9d3d5d
++       Turunkan `Servlet` dan override `respond(connection)` untuk menjawab setiap permintaan;
++       kontainer servlet menginstansiasi kelas itu berdasarkan namanya melalui konstruktor tanpa
++       argumennya. Setiap permintaan servlet menjadi `Http.Connection`, seperti pada
++       `JavaServlet`, yang menjadi tujuan delegasi `Servlet`. Berada dalam komponen
++       `scintillate.servlet`.
+
+% 0 3 0 0715af6cc0f3c5661099802291da1bcc
+
+@ 0 2 0 1f82c581909515f300c359e92116dd7e
++       Inilah bentuk yang dipakai dalam kode dengan pemeriksaan capture: di sana fungsi atas
++       kapabilitas `Http.Connection` tidak dapat diteruskan ke `JavaServlet` melalui argumen
++       superclass.
+
+@ 0 1 0 0e7385c0bdfccb3e044ea36b480fb54c
++   entry #respond   menjawab satu permintaan, berdasarkan koneksinya
+
+@ 0 1 0 1a8af73ac02bb49f0ee5021ebd7b2889
++ entry .JavaServlet   fungsi handler sebagai `HttpServlet` Jakarta
+
+% 1 1 0 1c2731b779f6f15e11bc0026996565f1
+
+@ 0 8 0 0239f265cdd9c2e6092a31fa1f7a7aa6
++       `JavaServlet(handle)` adalah `HttpServlet` yang mengubah setiap permintaan servlet menjadi
++       `Http.Connection` — metode, versi, host, target, header (dalam huruf kecil), dan body yang
++       di-stream dari input servlet — menjalankan `handle` padanya, lalu menulis status, header,
++       dan body respons kembali melalui respons servlet, secara chunked untuk body streaming.
++       Berada dalam komponen `scintillate.servlet`. Handler-nya adalah fungsi biasa
++       `Http.Connection => Http.Response`, bukan fungsi konteks. Galat saat membaca body atau
++       host yang tidak dapat diurai dicetak ke output standar servlet, dan yang terakhir dijawab
++       dengan `400`.
+
+@ 0 3 0 1c54cb44011739cf0fb5c4ae1a4f9da8
++       `JavaServlet` ditujukan untuk servlet yang dibangun dari nilai fungsi saat runtime. Kelas
++       yang diinstansiasi kontainer berdasarkan namanya menurunkan `Servlet` sebagai gantinya:
++       dengan pemeriksaan capture, subkelas tidak dapat meneruskan handler-nya ke `JavaServlet`
++       sebagai argumen superclass.
+
+% 1 1 0 145a89ddde7d68f4158e82ebbe932f28
+
+@ 0 6 0 17320e516da4131a0794ad008f09ff12
++   entry .Fn   `JavaServlet.Fn(handle)`: servlet dari sebuah fungsi, untuk diturunkan atau diinstansiasi
++       Kelas terbuka yang konstruktornya menerima handler.
++   entry #handle   melayani satu pasangan permintaan dan respons servlet melalui handler
++       Membangun `Http.Connection`, menerapkan handler, dan menyampaikan responsnya. `service`
++       milik servlet memanggilnya untuk setiap permintaan, dan mencetak eksepsi apa pun ke
++       output standar alih-alih membiarkannya lolos ke kontainer.
