@@ -264,12 +264,6 @@ entry .Array   a fixed-size array whose write access is tracked by separation ch
   entry .unapplySeq   `case Array(a, b, c)`: pattern support for any readable array
       A pattern reads but never writes, so frozen, shared and exclusive receivers all
       match; a pattern of the wrong arity fails to match.
-  entry .quoted   lifts a list or frozen array of `Expr`s into one `Expr` of a frozen array
-      The native counterpart of `Expr.ofList` for macro code holding `List[Expr[element]]`
-      or `Array[Expr[element]]^{}`: `Array.quoted(elements)` splices one
-      `Expr[Array[element]^{}]`, resolving the element's `ClassTag` at the expansion site
-      where the type is concrete, and failing the expansion with _no ClassTag is available
-      for the elements of the array_ if there is none.
   entry .arrayIsSpreadable   lets a frozen array be spliced into varargs: `f(array*)`
       The `Spreadable` given (a `scala.Spreadable`, from the proscala compiler) which
       makes `f(array*)` work on an `Array[element]^{}` without a `stdlib` crossing.
@@ -350,15 +344,6 @@ entry .List   an immutable linked list, as an opaque alias of the stdlib's `List
       brand contributes none, so the equality lives here; `.populatedEqualityReversed`
       is the other order.
   entry .populatedEqualityReversed   `CanEqual[List[a], List[b] & Populated]`
-  entry .toExpr   lifts a `List` of liftable elements into an `Expr` in a macro
-      `Expr(list)` works for a `List[element]` whose element has a `ToExpr`; the lifted tree
-      is `List.from(…)`.
-  entry .fromExpr   unlifts an `Expr[List[element]]` which was produced by lifting
-      Recognises `List.from(…)` of a constant stdlib list, `List.empty` and `Nil`; any
-      other list-yielding tree is not constant-foldable and gives `None`.
-  entry .quoted   lifts a `List[Expr[element]]` into one `Expr[List[element]]`
-      The native counterpart of `Expr.ofList`, for macro code holding a native list of
-      lifted elements; `Expr.ofList(xs.stdlib)` wrapped in `List.from` is `List.quoted(xs)`.
   entry .size   the length, by traversal: a primitive for `Countable`
       The companion's primitive operations are plain methods, not extensions, for the
       typeclass instances in the libraries above; call-site code uses the gated `size`
@@ -471,8 +456,6 @@ entry .Sequence   an immutable indexed sequence, as an opaque alias of the stdli
       The greppable bridge to a stdlib or Java API.
   entry .populatedEquality   `CanEqual[Sequence[a] & Populated, Sequence[b]]`
   entry .populatedEqualityReversed   `CanEqual[Sequence[a], Sequence[b] & Populated]`
-  entry .toExpr   lifts a `Sequence` of liftable elements into an `Expr` in a macro
-  entry .fromExpr   unlifts an `Expr[Sequence[element]]` produced by `Sequence.from` of a constant list
   entry .sequenceIsSpreadable   lets a sequence be spliced into varargs: `f(sequence*)`
       Subtype-parametric, so a branded `Sequence[a] & Populated` splices too.
   entry .size   the length, constant time: a primitive for `Countable`
@@ -525,8 +508,6 @@ entry .Set   an immutable set, as an opaque alias of the stdlib's `Set`
   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
   entry .populatedEquality   `CanEqual[Set[a] & Populated, Set[b]]`: a proven-non-empty set compares with a plain one
   entry .populatedEqualityReversed   `CanEqual[Set[a], Set[b] & Populated]`
-  entry .toExpr   lifts a `Set` of liftable elements into an `Expr` in a macro
-  entry .fromExpr   unlifts an `Expr[Set[element]]` produced by `Set.from` of a constant list
   entry .size   the number of elements, constant time: a primitive for `Countable`
       The companion's primitive operations are plain methods for the typeclass instances
       above; call-site code uses the extension vocabulary.
@@ -566,8 +547,6 @@ entry .Map   an immutable map from keys to values, as an opaque alias of the std
   entry .from   a map built from any `IterableOnce` of pairs
   entry .stdlib   the underlying `scala.collection.immutable.Map`, with no copy
   entry .factory   `.to(Map)` on a stdlib collection of pairs builds a `Map`
-  entry .toExpr   lifts a `Map` of liftable keys and values into an `Expr` in a macro
-  entry .fromExpr   unlifts an `Expr[Map[key, value]]` produced by `Map.from` of a constant list
   entry .size   the number of entries, constant time: a primitive for `Countable`
       The companion's primitive operations are plain methods for the typeclass instances
       above; call-site code uses the extension vocabulary. `.read` mirrors the stdlib's
@@ -610,8 +589,6 @@ entry .Ledger   an insertion-ordered immutable map, as an opaque alias of `Vecto
   entry .from   a ledger built from any `IterableOnce` of pairs, in their order
   entry .stdlib   the underlying `scala.collection.immutable.VectorMap`, with no copy
   entry .factory   `.to(Ledger)` on a stdlib collection of pairs builds a `Ledger`
-  entry .toExpr   lifts a `Ledger` of liftable keys and values into an `Expr` in a macro
-  entry .fromExpr   unlifts an `Expr[Ledger[key, value]]` produced by `Ledger.from` of a constant list
   entry .size   the number of entries: a primitive for `Countable`
       The companion's primitive operations are plain methods for the typeclass instances
       above; call-site code uses the extension vocabulary.
@@ -655,8 +632,8 @@ entry .Chain   a lazy, possibly infinite sequence, as an opaque alias of the std
       `List` — members invisible, `stdlib` bridge in the companion, no implicit conversion
       — with one difference: a `Chain` literal is never branded `Populated`, since the
       streaming shape must not let a transparent expansion into a capture-checked call
-      site; prove non-emptiness with `occupied` or a `#::` match. There is a `ToExpr` but
-      no `FromExpr`, since an eager unlift would misrepresent the lazy shape. A `Chain`
+      site; prove non-emptiness with `occupied` or a `#::` match. It is `Quotable` but
+      not `Spliceable`, since reading one eagerly would misrepresent the lazy shape. A `Chain`
       has deliberately no `Segmentable` instance: the lazy `keep`/`skip` in
       `chainSegments` are what it has, and a strict instance would force an unbounded
       chain.
@@ -683,9 +660,6 @@ entry .Chain   a lazy, possibly infinite sequence, as an opaque alias of the std
   entry .factory   `.to(Chain)` on a stdlib collection builds a `Chain`
   entry .populatedEquality   `CanEqual[Chain[a] & Populated, Chain[b]]`
   entry .populatedEqualityReversed   `CanEqual[Chain[a], Chain[b] & Populated]`
-  entry .toExpr   lifts a finite `Chain` into an `Expr` in a macro, forcing it entirely
-      A constant tree cannot be lazy, so lifting forces the whole chain; it serves only a
-      finite chain a macro has already materialized. There is deliberately no `FromExpr`.
   entry .chainIsSpreadable   lets a chain be spliced into varargs: `f(chain*)`, forcing it
   entry .size   the length, forcing the whole chain: a primitive for the `unboundedSize`-gated `size`
       The companion's primitive operations are plain methods for the typeclass instances

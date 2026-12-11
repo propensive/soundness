@@ -116,6 +116,8 @@ object Quotable:
         val elements = Term.varargs[element](terms(Sequence.iterator(sequence)))
         '{Sequence[element](${elements.expr}*)}.term
 
+  // Writing a chain out forces the whole of it, since a term which is constant cannot be
+  // lazy: this is for a finite chain which a macro has already made.
   given chain: [element: {Lucid, Quotable as quotable}] => Chain[element] is Quotable =
     new Quotable:
       type Self = Chain[element]

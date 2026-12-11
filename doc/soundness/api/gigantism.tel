@@ -62,6 +62,8 @@ refer gigantism.Type
 refer gigantism.Symbol
 refer gigantism.Lucid
 refer gigantism.Macro
+refer gigantism.Quotable
+refer gigantism.Spliceable
 refer gigantism.Every
 refer gigantism.every
 
@@ -107,7 +109,7 @@ entry .Term   a term of a program, as a macro sees it: `Term of Int` is one whos
   refer gigantism.Type
   refer gigantism.term
   entry .apply   the term for a value which is known when the macro runs: `Term(42)`
-      The value needs a `ToExpr` instance. The term's static type may be any supertype of
+      The value's type must be `Quotable`. The term's static type may be any supertype of
       the value's, so it takes the type the context expects.
   entry .termIsExpr   the conversion of a `Term of topic`, or of one bounded by `topic`, to an `Expr[topic]`
       It is why a term is spliced into a quote with no conversion written.
@@ -133,6 +135,10 @@ entry .Term   a term of a program, as a macro sees it: `Term of Int` is one whos
       `Term.list[element](terms)` takes a `List[Term of (? <: element)]` and is a `Term of
       List[element]`. The element type is not inferred from a list of bounded terms, so it is
       written.
+  entry .array   the term for a frozen array of terms
+      `Term.array[element](terms*)` takes the terms one by one, or a list or an array of them
+      with `*`, and is a `Term of (Array[element]^{})`. The `ClassTag` of the elements is found
+      where the macro is expanded, and the expansion fails if there is none.
   entry .varargs   a list of terms as a repeated argument
       `Term.varargs[element](terms)` is a `Term of scala.Seq[element]`, spliced as
       `${…}*`. A second form, `Term.varargs(element, terms)`, takes the element type as a
@@ -148,7 +154,7 @@ entry .Term   a term of a program, as a macro sees it: `Term of Int` is one whos
       as a Java class requires.
   entry .expr   a `Term of topic` as an `Expr[topic]`
   entry .value   the value of a term which is a constant, or `Unset`
-      Needs a `FromExpr` instance for the term's type. A macro which needs the value says
+      The term's type must be `Spliceable`. A macro which needs the value says
       what is wrong where there is none: `count.value.or(halt(m"the count must be a
       literal"))`.
   entry .narrow   the same term at a static type it is checked to have: `term.narrow[Int]`
@@ -417,6 +423,26 @@ entry .Lucid   the evidence that a macro can see what a type is: `[topic: Lucid]
     a quote may mention it. A macro's type parameter is lucid if it is declared `[topic:
     Lucid]`, and so is a type which a quote pattern binds. A macro does not handle the
     evidence: it takes the type as a value, where it wants one, from `Type[topic]`.
+
+entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
+    `Term(value)` asks for it. There are instances for the primitive types, `String` and
+    `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
+    collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger`, each of whose elements
+    must be `Lucid` and `Quotable`. A collection is written out as its own literal, `List(1, 2,
+    3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its elements or
+    keys in scope where the macro is expanded. The standard library's `List` and `Seq` have
+    instances too, for a macro whose generated code still works in them.
+  entry .quote   the term which is a value, where the macro is expanded
+
+entry .Spliceable   a type whose terms a macro can read as values: `value is Spliceable`
+    `term.value` asks for it, and is `Unset` for a term which is not a constant or built only
+    of constants. There are instances for the primitive types, `String` and `Text`,
+    `StringContext`, an `Option`, a pair, and the collections `List`, `Sequence`, `Set`, `Map`
+    and `Ledger`; not a `Chain`, which is lazy. A collection is read from its own literal, whether its elements
+    were written one by one, `List(1, 2, 3)`, or as a repeated argument, and from its `empty`;
+    a `Set`, a `Map` or a `Ledger` needs a `Discernible` instance for its elements or keys
+    where the macro is compiled.
+  entry .splice   the value which a term is, or `Unset`
 
 entry .Macro   what a macro gives: `Quotes ?=> Term of (? <: result)`
     A term whose type is `result` or narrower, made where the compiler's `Quotes` are at hand. A

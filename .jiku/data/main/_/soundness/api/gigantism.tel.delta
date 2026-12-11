@@ -1,0 +1,39 @@
+jiku 2 release
+
+@ 1 0 0 1bce562b9ec6aaef0fdb047a1bfde797
++ refer gigantism.Quotable
++ refer gigantism.Spliceable
+
+@ 0 1 0 18f0ff80e654924c01df2030e674aa77
++       The value's type must be `Quotable`. The term's static type may be any supertype of
+
+@ 1 0 0 098ef8f67338bbbb05eb60bdba9b35de
++   entry .array   the term for a frozen array of terms
++       `Term.array[element](terms*)` takes the terms one by one, or a list or an array of them
++       with `*`, and is a `Term of (Array[element]^{})`. The `ClassTag` of the elements is found
++       where the macro is expanded, and the expansion fails if there is none.
+
+@ 0 1 0 0e6811af17fe3327156ae9fc8b99fd1d
++       The term's type must be `Spliceable`. A macro which needs the value says
+
+@ 2 0 0 023c3dc26da75d8708564343868f370c
++ entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
++     `Term(value)` asks for it. There are instances for the primitive types, `String` and
++     `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
++     collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger`, each of whose elements
++     must be `Lucid` and `Quotable`. A collection is written out as its own literal, `List(1, 2,
++     3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its elements or
++     keys in scope where the macro is expanded. The standard library's `List` and `Seq` have
++     instances too, for a macro whose generated code still works in them.
++   entry .quote   the term which is a value, where the macro is expanded
++
++ entry .Spliceable   a type whose terms a macro can read as values: `value is Spliceable`
++     `term.value` asks for it, and is `Unset` for a term which is not a constant or built only
++     of constants. There are instances for the primitive types, `String` and `Text`,
++     `StringContext`, an `Option`, a pair, and the collections `List`, `Sequence`, `Set`, `Map`
++     and `Ledger`; not a `Chain`, which is lazy. A collection is read from its own literal, whether its elements
++     were written one by one, `List(1, 2, 3)`, or as a repeated argument, and from its `empty`;
++     a `Set`, a `Map` or a `Ledger` needs a `Discernible` instance for its elements or keys
++     where the macro is compiled.
++   entry .splice   the value which a term is, or `Unset`
++

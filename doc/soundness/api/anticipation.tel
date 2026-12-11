@@ -620,8 +620,8 @@ entry .Text   the pure, opaque string type every Soundness library exchanges tex
     and `s` convert explicitly. Its companion supplies `+` with `Text` and with `String`,
     `*` by an `Int`, the empty text as `Zeroic`, the collection typeclasses (`Traversable by
     Char`, `Reshapable`, `Inclusive`, `Reversible`), equality with itself and with
-    `String`, a `Typeable` so that `case text: Text` matches a `String`, and `ToExpr` and
-    `FromExpr` for macros. All are in implicit scope; none needs an import.
+    `String`, and a `Typeable` so that `case text: Text` matches a `String`. All are in implicit
+    scope; none needs an import.
 
     A macro author should know that `Expr(text)` lifts through a quote typed inside
     `Text`'s own scope, where the alias is transparent, so the spliced tree is typed as
@@ -740,10 +740,6 @@ entry .internal   the home of the opaque `Text` type and its companion instances
     entry .inclusive   whether a `Text` contains a `Char`
     entry .convertible   collects any traversal of `Char`s into a `Text`
     entry .reversible   reverses a `Text`, keeping surrogate pairs intact
-    entry .fromExpr   reads a constant `Text` from a macro's `Expr`
-    entry .toExpr   lifts a `Text` into a macro's `Expr`
-        The lifted tree is typed as `String & caps.Pure`; under separation checking at the
-        expansion site, lift the `String` and convert with `.tt` instead.
     entry .conversion   converts a `String` to `Text` wherever a `Text` is expected
     entry .canEqual   permits `==` between two `Text`s under strict equality
     entry .canEqual2   permits `==` between a `String` and a `Text` under strict equality

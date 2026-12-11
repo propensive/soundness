@@ -665,3 +665,65 @@ inline def fourfold(inline value: Int): Int = ${Declared.fourfold('value)}
 inline def titled[topic]: Text = ${Declared.titled[topic]}
 inline def narrower(inline value: Int): Matchable = ${Declared.narrower('value)}
 inline def wider(inline value: Int): Any = ${Declared.wider('value)}
+
+// Values which a macro holds, written out as terms, and terms read back as values.
+object Quoted:
+  def sonnets: Macro[List[Int]] =
+    val sonnets: List[Int] = List(14, 28, 42)
+    Term(sonnets)
+
+  def nothing: Macro[List[Text]] = Term(List.empty[Text])
+  def acts: Macro[Sequence[Int]] =
+    val acts: Sequence[Int] = Sequence(1, 2, 3, 4, 5)
+    Term(acts)
+
+  def fools: Macro[Set[Text]] = Term(Set(t"Feste", t"Touchstone"))
+  def casts: Macro[Map[Text, Int]] = Term(Map(t"Hamlet" -> 30, t"Lear" -> 25))
+  def procession: Macro[Ledger[Text, Int]] =
+    Term(Ledger(t"Puck" -> 1, t"Ariel" -> 2))
+  def pair: Macro[(Text, Int)] = Term((t"Macbeth", 5))
+
+  def summed(numbers: Term of List[Int]): Macro[Int] =
+    Term(numbers.value.let(_.fold(0)(_ + _)).or(-1))
+
+  def greatest(numbers: Term of Set[Int]): Macro[Int] =
+    Term(numbers.value.let(_.fold(0)(_.max(_))).or(-1))
+
+  def speeches(parts: Term of Map[Int, Int]): Macro[Int] =
+    Term(parts.value.let(_.at(3).or(0)).or(-1))
+
+  // What is written out is read back as the same value.
+  def echoedList: Macro[Boolean] =
+    val sonnets: List[Int] = List(14, 28, 42)
+    val term: Term of List[Int] = Term(sonnets)
+    Term(term.value.let(_ == sonnets).or(false))
+
+  def echoedSet: Macro[Boolean] =
+    val primes = Set(2, 3, 5, 7)
+    val term: Term of Set[Int] = Term(primes)
+    Term(term.value.let(_ == primes).or(false))
+
+  def echoedMap: Macro[Boolean] =
+    val scenes = Map(1 -> 5, 2 -> 2, 3 -> 4)
+    val term: Term of Map[Int, Int] = Term(scenes)
+    Term(term.value.let(_ == scenes).or(false))
+
+  def spread(using Quotes): Term of List[Int] =
+    val arguments = Term.varargs[Int](List(Term[Int, Int](1), Term[Int, Int](2)))
+    '{List[Int]($arguments*)}
+
+inline def sonnets: List[Int] = ${Quoted.sonnets}
+inline def nothing: List[Text] = ${Quoted.nothing}
+inline def acts: Sequence[Int] = ${Quoted.acts}
+inline def fools: Set[Text] = ${Quoted.fools}
+inline def casts: Map[Text, Int] = ${Quoted.casts}
+inline def procession: Ledger[Text, Int] = ${Quoted.procession}
+inline def pair: (Text, Int) = ${Quoted.pair}
+inline def summed(inline numbers: List[Int]): Int = ${Quoted.summed('numbers)}
+inline def greatest(inline numbers: Set[Int]): Int = ${Quoted.greatest('numbers)}
+inline def speeches(inline parts: Map[Int, Int]): Int = ${Quoted.speeches('parts)}
+inline def spread: List[Int] = ${Quoted.spread}
+inline def echoedList: Boolean = ${Quoted.echoedList}
+inline def echoedSet: Boolean = ${Quoted.echoedSet}
+inline def echoedMap: Boolean = ${Quoted.echoedMap}
+

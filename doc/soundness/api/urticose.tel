@@ -102,7 +102,7 @@ entry .Hostname   a DNS hostname: dot-separated labels, each held to the rules f
   entry .decodable   reads a hostname from text, raising `Hostname.Error` if it is not valid
       Needs a `Tactic[Hostname.Error]`; the given captures it.
   entry .encodable   encodes a hostname as text, the same as the shown form
-  entry .toExpr   lifts a hostname into a quoted expression, for macros which build one
+  entry .quotable   writes a hostname out as a term, for macros which build one
   entry .Error   raised when text is not a valid hostname
     detail
         Error `↯/s.100.10`: _the hostname is not valid because `reason`_. Raised by `as[Hostname]`
@@ -1108,7 +1108,7 @@ entry .Dns   the DNS vocabulary of RFC 1035: names, record types, questions, rec
         `Dns.Name(labels*)` raises `Dns.Error` for an empty label (`EmptyLabel`), one over 63
         octets (`LongLabel`) or a name over 255 (`LongName`); `Dns.Name(hostname)` cannot
         fail, since a hostname's labels already satisfy the limits.
-    entry .toExpr   lifts a name into a quoted expression, for macros which build one
+    entry .quotable   writes a name out as a term, for macros which build one
     entry .fold   folds a label's ASCII letters to lowercase, as the DNS compares them
         Only ASCII letters fold (RFC 4343); every other character compares exactly. Also the
         comparison DNS-SD applies to TXT keys.
@@ -1564,7 +1564,7 @@ entry .internal   the opaque types' home and the macro implementations behind th
         address without eight groups, `Ipv6TooManyNonzeroGroups` for a `::` address with more
         than seven, `Ipv6MultipleDoubleColons`, `Ipv6GroupWrongLength` for a group of more than
         four digits, and `Ipv6GroupNotHex`.
-    entry .toExpr   lifts an address into a quoted expression, for macros which build one
+    entry .quotable   writes an address out as a term, for macros which build one
     entry .showable   renders an address in its shortest form, with `::` for the longest zero run
         Each group is lowercase hexadecimal without leading zeroes; the longest run of two or
         more zero groups collapses to `::`, so `::1`, `8::` and `::` are the loopback, an

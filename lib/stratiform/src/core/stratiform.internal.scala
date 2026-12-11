@@ -502,16 +502,16 @@ object internal:
         case Tel.Atom.Inline(text, precedingSpaces) =>
           val textExpr = substituteMarker(text)
           val psExpr: Term of Int = Term(precedingSpaces)
-          '{Tel.Atom.Inline($textExpr, $psExpr)}
+          '{Tel.Atom.Inline($textExpr, $psExpr): Tel.Atom}
 
         case Tel.Atom.Source(text) =>
           val textExpr = substituteMarker(text)
-          '{Tel.Atom.Source($textExpr)}
+          '{Tel.Atom.Source($textExpr): Tel.Atom}
 
         case Tel.Atom.Literal(delimiter, text) =>
           val delimExpr: Term of String = Term(delimiter.s)
           val textExpr = substituteMarker(text)
-          '{Tel.Atom.Literal($delimExpr.tt, $textExpr)}
+          '{Tel.Atom.Literal($delimExpr.tt, $textExpr): Tel.Atom}
 
       // The casts happen on the `Expr`s, outside the quotes: any frozen-array-typed term
       // inside a quote picks up a fresh `any.rd` capability that cannot flow into `^{}`.
