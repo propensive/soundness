@@ -224,7 +224,7 @@ object PerfectMap extends caps.Pure:
           val table = sci.List.tabulate(hash.table.length): index => Expr(hash.table(index))
 
           ' {
-              Map.from[key, value]:
+              Map.perfected[key, value]:
                 new PerfectMap[key, value]
                   ( slots($capacity, scala.Array[Int](${Varargs(positions)}*), $entries),
                     ${Expr(count)},
@@ -245,15 +245,14 @@ object PerfectMap extends caps.Pure:
   // which is why a slot's key is still asked whether it is there.
   //
   // Equality is the instance's, so no value of another kind can equal a key, and there is no
-  // slow path. The first update that changes anything builds the persistent map that keeps
-  // the same instance (`KeyedMap`).
+  // slow path.
   abstract class Discerned[key, +value]
     ( slots:         scala.Array[Any]^{},
       words:         scala.Array[Long]^{},
       count:         Int,
       displacements: scala.Array[Int]^{},
       val policy:    Discernible.Exact[key] )
-  extends sci.AbstractMap[key, value]:
+  extends MapTable[key, value]:
 
     // The hash, which the generated subclass supplies: the slot a key with this word occupies
     // if it is defined, and always a slot of the table. `table` is the displacement table.
@@ -261,52 +260,21 @@ object PerfectMap extends caps.Pure:
 
     final def index(word: Long): Int = locate(word, displacements)
 
-    // [synchronized] the tree is a cache of what the table already determines: racing threads
-    // build equal trees, and `@volatile` publishes whichever is kept safely
-    @scala.caps.unsafe.untrackedCaptures
-    @volatile
-    private var tree: KeyedMap[key, value] | Null = null
-
-    private def persistent: KeyedMap[key, value] =
-      val cached = tree
-
-      if cached != null then cached else
-        var built = KeyedMap.empty[key, value](policy)
-        var from = 0
-
-        // Bounded by the table.
-        while from < slots.length do
-          val key = slots(from)
-
-          if key != null
-          then built = built.updated(Universal.cast[key](key), Universal.cast[value](slots(from + 1)))
-
-          from += 2
-
-        tree = built
-        built
 
     private def slot(key: key): Int =
       val word = policy.word(key)
       val at = index(word)
       if words(at) == word && slots(at << 1) != null then at else -1
 
+    def kept: Hashtable.Policy | Null = Hashtable.policy(policy)
     override def size: Int = count
     override def knownSize: Int = count
     override def isEmpty: Boolean = false
     override def contains(key: key): Boolean = slot(key) >= 0
 
-    override def apply(key: key): value =
-      val at = slot(key)
-      if at < 0 then default(key) else Universal.cast[value](slots((at << 1) + 1))
-
     override def getOrElse[value2 >: value](key: key, default: => value2): value2 =
       val at = slot(key)
       if at < 0 then default else Universal.cast[value](slots((at << 1) + 1))
-
-    def get(key: key): scala.Option[value] =
-      val at = slot(key)
-      if at < 0 then scala.None else scala.Some(Universal.cast[value](slots((at << 1) + 1)))
 
     def iterator: scala.collection.Iterator[(key, value)] =
       def occupied(at: Int): Boolean = slots(at << 1) != null
@@ -323,11 +291,6 @@ object PerfectMap extends caps.Pure:
         if key != null then lambda(Universal.cast[key](key), Universal.cast[value](slots(from + 1)))
         from += 2
 
-    def removed(key: key): sci.Map[key, value] =
-      if slot(key) < 0 then this else persistent.removed(key)
-
-    def updated[value2 >: value](key: key, value: value2): sci.Map[key, value2] =
-      persistent.updated(key, value)
 
 // A map whose keys were all known when it was made, read through a perfect hash of them: the
 // slot a key would occupy is computed, not searched for, so a read is that computation and
@@ -341,9 +304,8 @@ object PerfectMap extends caps.Pure:
 // than a function held in a field: a call site which only ever sees one such map can then
 // have the hash inlined into its read, where a shared field's call could not be.
 //
-// Like a table from `Map.build`, it stands behind the opaque `Map` as a standard-library map,
-// equal to the others and hashed like them, and its first update that changes anything builds
-// the persistent tree.
+// Like a table from `Map.build`, it stands behind the opaque `Map` as a `MapTable`, equal to
+// the others and hashed like them, and an edit copies its entries into an ordinary table.
 //
 // `displacements` is the table a displacing hash reads, empty for any other. It is held here,
 // frozen, and handed to `locate` as an argument. The generated subclass cannot hold it, since
@@ -352,7 +314,7 @@ object PerfectMap extends caps.Pure:
 // for an anonymous class.
 abstract class PerfectMap[key, +value]
   ( slots: scala.Array[Any]^{}, count: Int, displacements: scala.Array[Int]^{} )
-extends sci.AbstractMap[key, value]:
+extends MapTable[key, value]:
 
   // The hash, which the generated subclass supplies: the slot `key` occupies if it is
   // defined — always a slot of the table, for any value of the kind the keys are — and -1 for
@@ -361,19 +323,6 @@ extends sci.AbstractMap[key, value]:
 
   final def index(key: Any): Int = locate(key, displacements)
 
-  // [synchronized] the tree is a cache of what the table already determines: racing threads
-  // build equal trees, and `@volatile` publishes whichever is kept safely
-  @scala.caps.unsafe.untrackedCaptures
-  @volatile
-  private var tree: sci.Map[key, value] | Null = null
-
-  private def persistent: sci.Map[key, value] =
-    val cached = tree
-
-    if cached != null then cached else
-      val built = Hashtable.persistent[key, value](slots, sci.HashMap.newBuilder[key, value])
-      tree = built
-      built
 
   // A value of another kind than the keys can still equal one of them, as `1L` equals `1`,
   // so it is looked for the slow way. Bounded by the table.
@@ -393,22 +342,15 @@ extends sci.AbstractMap[key, value]:
 
     if at < 0 then scan(key) else if java.util.Objects.equals(key, slots(at << 1)) then at else -1
 
+  def kept: Hashtable.Policy | Null = null
   override def size: Int = count
   override def knownSize: Int = count
   override def isEmpty: Boolean = false
   override def contains(key: key): Boolean = slot(key) >= 0
 
-  override def apply(key: key): value =
-    val at = slot(key)
-    if at < 0 then default(key) else Universal.cast[value](slots((at << 1) + 1))
-
   override def getOrElse[value2 >: value](key: key, default: => value2): value2 =
     val at = slot(key)
     if at < 0 then default else Universal.cast[value](slots((at << 1) + 1))
-
-  def get(key: key): scala.Option[value] =
-    val at = slot(key)
-    if at < 0 then scala.None else scala.Some(Universal.cast[value](slots((at << 1) + 1)))
 
   def iterator: scala.collection.Iterator[(key, value)] =
     def occupied(at: Int): Boolean = slots(at << 1) != null
@@ -425,8 +367,3 @@ extends sci.AbstractMap[key, value]:
       if key != null then lambda(Universal.cast[key](key), Universal.cast[value](slots(from + 1)))
       from += 2
 
-  def removed(key: key): sci.Map[key, value] =
-    if slot(key) < 0 then this else persistent.removed(key)
-
-  def updated[value2 >: value](key: key, value: value2): sci.Map[key, value2] =
-    persistent.updated(key, value)

@@ -62,8 +62,11 @@ object Aggregate:
 
     private val each = erased(part)
 
+    // A `Ledger` is a table of its own, and anything else one of the standard library's.
     private def elements(value: self): Iterator[Any] =
-      scala.Universal.cast[sci.Iterable[Any]](value).iterator
+      if value.isInstanceOf[MapTable[?, ?]]
+      then scala.Universal.cast[MapTable[Any, Any]](value).iterator
+      else scala.Universal.cast[sci.Iterable[Any]](value).iterator
 
     def digest(value: self): Long =
       val iterator = elements(value)
@@ -185,7 +188,7 @@ object Aggregate:
   final class Unordered[self] private[proscenium] (part: Discernible)
   extends Discernible.Derived[self]:
     private val each = erased(part)
-    private def elements(value: self): sci.Set[Any] = scala.Universal.cast[sci.Set[Any]](value)
+    private def elements(value: self): SetTable[Any] = scala.Universal.cast[SetTable[Any]](value)
 
     def digest(value: self): Long =
       val iterator = elements(value).iterator
@@ -225,7 +228,9 @@ object Aggregate:
   extends Discernible.Derived[self]:
     private val keys = erased(key)
     private val values = erased(value)
-    private def entries(map: self): sci.Map[Any, Any] = scala.Universal.cast[sci.Map[Any, Any]](map)
+    private def entries(map: self): MapTable[Any, Any] =
+      scala.Universal.cast[MapTable[Any, Any]](map)
+
 
     def digest(map: self): Long =
       val iterator = entries(map).iterator

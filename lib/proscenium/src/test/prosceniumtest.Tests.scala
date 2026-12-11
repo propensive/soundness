@@ -90,6 +90,37 @@ case class Cue(line: String)
 object Cue:
   given equatable: (Cue is Equatable) = Equatable(_.line.length == _.line.length)
 
+// The table behind a map, a set or a ledger, which `stdlib` wraps in a view, and its class.
+def tableOf(collection: Any): AnyRef = scala.Universal.cast[Matchable](collection) match
+  case view: proscenium.MapView[?, ?]    => view.table
+  case view: proscenium.LedgerView[?, ?] => view.table
+  case view: proscenium.SetView[?]       => view.table
+  case other                             => scala.Universal.cast[AnyRef](other)
+
+def layout(collection: Any): Text = runtimeClass(tableOf(collection)).getSimpleName.nn.tt
+
+// A perfect hash for texts which are numbers written out, as many as its table has slots:
+// each is its own slot. Any other text is sent to the first slot, where it is not found.
+final class Numbered[+value]
+  ( slots: scala.Array[Any]^{}, count: Int, table: scala.Array[Int]^{} )
+extends proscenium.PerfectMap[Text, value](slots, count, table):
+  def locate(key: Any, table: scala.Array[Int]): Int =
+    scala.Universal.cast[Matchable](key) match
+      case text: String =>
+        var index = 0
+        var number = 0
+        var sound = text.length > 0 && text.length < 9
+
+        while sound && index < text.length do
+          val digit = text.charAt(index) - '0'
+          if digit < 0 || digit > 9 then sound = false else number = number*10 + digit
+          index += 1
+
+        if sound && number < table.length then number else 0
+
+      case _ =>
+        -1
+
 object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"):
   def run(): Unit =
     suite(m"The stdlib bridge"):
@@ -334,7 +365,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       // convert: the standard library's own `from` would copy a built map into a tree.
       test(m"the from primitive hands a built map back uncopied"):
         val raw = cast.stdlib
-        scala.Universal.eq(Map.from(raw).stdlib, raw)
+        scala.Universal.eq(tableOf(Map.from(raw).stdlib), tableOf(raw))
       . assert(_ == true)
 
       // Keys are compared as the standard library compares them, so that a map answers the
@@ -527,7 +558,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           for index <- 1 to 9 do map(List(index, Unset)) = index
 
         ( pairs.at((3, "a")), lists.at(List(4, Unset)),
-          runtimeClass(pairs.stdlib).getSimpleName.nn.tt, runtimeClass(lists.stdlib).getSimpleName.nn.tt )
+          layout(pairs), layout(lists) )
       . assert(_ == (3, 4, t"FlatMap", t"FlatMap"))
 
       test(m"a structure of keys with an instance of their own is kept by it"):
@@ -535,7 +566,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           for index <- 1 to 9 do map(List(Weight(index.toDouble), Weight(Double.NaN))) = index
 
         ( weights.at(List(Weight(3.0), Weight(Double.NaN))),
-          runtimeClass(weights.stdlib).getSimpleName.nn.tt )
+          layout(weights) )
       . assert(_ == (3, t"DiscernedMap"))
 
       test(m"a product of one exact field is exact"):
@@ -922,7 +953,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
     // thing only the runtime can say; everything else must be indistinguishable.
     suite(m"Unboxed maps"):
       def unboxed[key, value](map: Map[key, value]): Text =
-        runtimeClass(map.stdlib).getSimpleName.nn.tt
+        layout(map)
 
       val squares: Map[Int, Int] = Map.build[Int, Int]: map =>
         var index = -500
@@ -1095,7 +1126,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(!_.nil)
 
     suite(m"Unboxed keys of the smaller primitives"):
-      def table(collection: Any): Text = runtimeClass(collection).getSimpleName.nn.tt
+      def table(collection: Any): Text = layout(collection)
       def keyed[key, value](map: Map[key, value]): Text = table(map.stdlib)
       def held[element](set: Set[element]): Text = table(set.stdlib)
 
@@ -1182,7 +1213,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         reference.forEach: (key, value) =>
           if Map.at(frozen, key.nn) != value.nn.intValue then whole = false
 
-        (agreed && whole, runtimeClass(frozen.stdlib).getSimpleName.nn.tt)
+        (agreed && whole, layout(frozen))
 
       test(m"an unboxed map of integers agrees with a reference through churn"):
         churned[Int](200000, 300)(_ - 150)
@@ -1602,3 +1633,304 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       test(m"== on the unit value needs no evidence but its own"):
         (() == (), List(()) == List(()))
       . assert(_ == (true, true))
+
+    // The same entries in every layout a map, a set or a ledger has, at sizes either side of
+    // each change of layout: a packed table of up to four entries, and hashed tables beyond.
+    suite(m"Every layout, at every size"):
+      val sizes = scala.List(0, 1, 4, 5, 64, 1000)
+
+      // The universal `equals` and `hashCode` of two tables, which any layout must answer as
+      // any other does: it is what a table is compared by as a part of some other value.
+      def alike(left: Any, right: Any): Boolean =
+        Equatable.Universal.equal(left, right)
+        && Equatable.Universal.hash(left) == Equatable.Universal.hash(right)
+
+      def numeral(index: Int): Text = java.lang.String.valueOf(index).nn.tt
+
+      def filled[key: Discernible](from: Int, until: Int)(key: Int => key): Map[key, Int] =
+        Map.build[key, Int]: map =>
+          var index = from
+
+          while index < until do
+            map(key(index)) = index*3
+            index += 1
+
+      // The same entries, put in last to first.
+      def reversed[key: Discernible](count: Int)(key: Int => key): Map[key, Int] =
+        Map.build[key, Int]: map =>
+          var index = count - 1
+
+          while index >= 0 do
+            map(key(index)) = index*3
+            index -= 1
+
+      // Made with the types known, which is what makes a table of primitives of it.
+      def unboxed(from: Int, until: Int): Map[Int, Int] = Map.build[Int, Int]: map =>
+        var index = from
+
+        while index < until do
+          map(index*7919 - 3) = index*3
+          index += 1
+
+      def perfect(from: Int, until: Int): Map[Text, Int] =
+        val plain = filled(from, until)(numeral)
+
+        if until == 0 then plain else
+          val table: scala.Array[Int]^{} = proscenium.PerfectMap.tabled(scala.Seq.fill(until)(0)*)
+          Map.perfect(plain, until) { slots => new Numbered[Int](slots, until - from, table) }
+
+      def checked[key]
+        ( name: Text, key: Int -> key )
+        ( make: (Int, Int) -> Map[key, Int] )
+        ( using key is Discernible, Map[key, Int] is Discernible )
+      :   Unit =
+
+        val same = summon[Map[key, Int] is Discernible]
+
+        sizes.foreach: count =>
+          val map = make(0, count)
+          val other = reversed(count)(key)
+
+          test(m"$name of $count: every key is found, and no other"):
+            ( Map.size(map), (0 until count).forall { index => Map.probe(map, key(index), -1) == index*3 },
+              Map.defines(map, key(count)), Map.probe(map, key(-1), -1), Set.size(Map.keys(map)),
+              Map.iterator(map).size )
+          . assert(_ == (count, true, false, -1, count, count))
+
+          test(m"$name of $count: defining a key leaves the original as it was"):
+            val grown = Map.define(map, key(count), -5)
+            val changed = Map.define(map, key(0), -7)
+
+            ( Map.size(grown), Map.probe(grown, key(count), -1), Map.size(map),
+              Map.defines(map, key(count)), Map.probe(changed, key(0), -1),
+              Map.size(changed) == count.max(1), Map.probe(map, key(0), -1) == (if count == 0 then -1 else 0),
+              (0 until count).forall { index => Map.probe(grown, key(index), -1) == index*3 } )
+          . assert(_ == (count + 1, -5, count, false, -7, true, true, true))
+
+          test(m"$name of $count: omitting a key leaves the original as it was"):
+            val shrunk = Map.omit(map, key(count/2))
+            val untouched = Map.omit(map, key(count))
+
+            ( Map.size(shrunk) == (count - 1).max(0), Map.defines(shrunk, key(count/2)),
+              Map.size(map), Map.defines(map, key(count/2)) == (count > 0), Map.size(untouched),
+              (0 until count).forall { index => index == count/2 || Map.probe(shrunk, key(index), -1) == index*3 } )
+          . assert(_ == (true, false, count, true, count, true))
+
+          test(m"$name of $count: joined to another, the other's values are kept"):
+            val right = Map.build[key, Int]: right =>
+              var index = count/2
+
+              while index < count + 3 do
+                right(key(index)) = -index
+                index += 1
+
+            val both = Map.concat(map, right)
+
+            ( Map.size(both), Map.size(map), Map.size(right),
+              (0 until count/2).forall { index => Map.probe(both, key(index), -1) == index*3 },
+              (count/2 until count + 3).forall { index => Map.probe(both, key(index), 1) == -index },
+              (0 until count).forall { index => Map.probe(map, key(index), -1) == index*3 } )
+          . assert(_ == (count + 3, count, count + 3 - count/2, true, true, true))
+
+          test(m"$name of $count: equal to a map of the same entries, and hashed as it is"):
+            val less = Map.omit(other, key(0))
+            val different = Map.define(other, key(0), 1)
+
+            ( same.equal(map, other), same.equal(other, map), same.hash(map) == same.hash(other),
+              alike(map, other), alike(other, map), same.equal(map, different),
+              count > 0 && same.equal(map, less), alike(map, different) )
+          . assert(_ == (true, true, true, true, true, false, false, false))
+
+          test(m"$name of $count: its stdlib view agrees with it, and is edited apart from it"):
+            val view = views(map)
+            val grown = view.updated(key(count), -5)
+            val shrunk = view.removed(key(0))
+
+            ( view.size, (0 until count).forall { index => view.get(key(index)) == scala.Some(index*3) },
+              view.get(key(count)) == scala.None, view.iterator.size, view == views(other),
+              views(other) == view, grown.size, grown(key(count)), Map.size(map),
+              Map.defines(map, key(count)), shrunk.size == (count - 1).max(0),
+              Map.defines(map, key(0)) == (count > 0), Map.size(Map.from(view)) )
+          . assert(_ == (count, true, true, count, true, true, count + 1, -5, count, false, true, true, count))
+
+      def views[key, value](map: Map[key, value]): scala.collection.immutable.Map[key, value] =
+        map.stdlib
+
+      checked[Int](t"an unboxed map", _*7919 - 3)(unboxed)
+      checked[Text](t"a flat map", numeral)(filled(_, _)(numeral))
+      checked[Role](t"a map kept by an instance", index => Role("Lear", index)): (from, until) =>
+        filled(from, until) { index => Role("Lear", index) }
+      checked[Text](t"a perfect map", numeral)(perfect)
+
+      test(m"each layout is the one it is meant to be"):
+        ( layout(unboxed(0, 64)), layout(filled(0, 4)(numeral)), layout(filled(0, 64)(numeral)),
+          layout(filled(0, 64) { index => Role("Lear", index) }), layout(perfect(0, 64)),
+          layout(Ledger(1 -> 2)) )
+      . assert(_ == (t"IntInt", t"FlatMap", t"FlatMap", t"DiscernedMap", t"Numbered", t"OrderedTable"))
+
+      def ordered(from: Int, until: Int): Ledger[Text, Int] = Ledger.build[Text, Int]: ledger =>
+        var index = until - 1
+
+        while index >= from do
+          ledger(numeral(index)) = index*3
+          index -= 1
+
+      // The keys of a ledger written last to first, as `ordered` writes them.
+      def descending(from: Int, until: Int): scala.List[Text] =
+        (from until until).reverse.map(numeral).toList
+
+      def keys[value](ledger: Ledger[Text, value]): scala.List[Text] =
+        Ledger.iterator(ledger).map(_(0)).toList
+
+      sizes.foreach: count =>
+        val ledger = ordered(0, count)
+
+        test(m"a ledger of $count: every key is found, in the order it was written"):
+          ( Ledger.size(ledger), keys(ledger) == descending(0, count),
+            (0 until count).forall { index => Ledger.read(ledger, numeral(index)) == index*3 },
+            Ledger.defines(ledger, numeral(count)) )
+        . assert(_ == (count, true, true, false))
+
+        test(m"a ledger of $count: a new key goes last, and one defined again stays put"):
+          val grown = Ledger.define(ledger, numeral(count), -5)
+          val changed = Ledger.define(grown, numeral(count/2), -7)
+
+          ( keys(grown) == descending(0, count) :+ numeral(count), keys(changed) == keys(grown),
+            Ledger.read(changed, numeral(count/2)), Ledger.size(ledger),
+            Ledger.defines(ledger, numeral(count)), keys(ledger) == descending(0, count),
+            count == 0 || Ledger.read(grown, numeral(count/2)) == (count/2)*3 )
+        . assert(_ == (true, true, -7, count, false, true, true))
+
+        test(m"a ledger of $count: omitting a key keeps the others in their order"):
+          val shrunk = Ledger.omit(ledger, numeral(count/2))
+          val again = Ledger.define(shrunk, numeral(count/2), 1)
+          val rest = descending(0, count).filter(_.s != numeral(count/2).s)
+
+          ( keys(shrunk) == rest, Ledger.size(ledger), keys(ledger) == descending(0, count),
+            keys(again) == rest :+ numeral(count/2) )
+        . assert(_ == (true, count, true, true))
+
+        test(m"a ledger of $count: joined to another, new keys follow in the other's order"):
+          val right = ordered(count/2, count + 3)
+          val both = Ledger.concat(ledger, right)
+          val added = descending(count, count + 3)
+
+          ( keys(both) == descending(0, count) ++ added, Ledger.size(ledger),
+            (count/2 until count + 3).forall { index => Ledger.read(both, numeral(index)) == index*3 } )
+        . assert(_ == (true, count, true))
+
+        test(m"a ledger of $count: equal to one in the same order, and to no other"):
+          val same = summon[Ledger[Text, Int] is Discernible]
+          val again = ordered(0, count)
+          val first = numeral(count - 1)
+          val moved = Ledger.define(Ledger.omit(ledger, first), first, (count - 1)*3)
+
+          ( same.equal(ledger, again), same.hash(ledger) == same.hash(again),
+            alike(ledger, again), same.equal(ledger, moved) == (count == 1) )
+        . assert(_ == (true, true, true, true))
+
+        test(m"a ledger of $count: its stdlib view is in its order, and is edited apart"):
+          val view: scala.collection.immutable.SeqMap[Text, Int] = ledger.stdlib
+          val grown = view.updated(numeral(count), -5)
+
+          ( view.size, view.keysIterator.toList == descending(0, count),
+            grown.keysIterator.toList == descending(0, count) :+ numeral(count), Ledger.size(ledger),
+            keys(Ledger.from(view)) == descending(0, count) )
+        . assert(_ == (count, true, true, count, true))
+
+      def gathered[element: Discernible](from: Int, until: Int)(element: Int => element)
+      :   Set[element] =
+
+        Set.build[element]: set =>
+          var index = from
+
+          while index < until do
+            set.add(element(index))
+            index += 1
+
+      def gatherings[element]
+        ( name: Text, element: Int -> element )
+        ( make: (Int, Int) -> Set[element] )
+        ( using element is Discernible, Set[element] is Discernible )
+      :   Unit =
+
+        val same = summon[Set[element] is Discernible]
+
+        sizes.foreach: count =>
+          val set = make(0, count)
+
+          test(m"$name of $count: every element is found, and edits leave it as it was"):
+            val grown = Set.insert(set, element(count))
+            val both = Set.concat(set, gathered(count/2, count + 3)(element))
+            val fewer = Set.except(set, gathered(0, count/2)(element))
+            val shared = Set.intersect(set, gathered(count/2, count + 3)(element))
+
+            ( Set.size(set), (0 until count).forall { index => Set.has(set, element(index)) },
+              Set.has(set, element(count)), Set.size(grown), Set.has(grown, element(count)),
+              Set.size(both), Set.size(fewer), Set.size(shared), Set.iterator(set).size )
+          . assert(_ == (count, true, false, count + 1, true, count + 3, count - count/2, count - count/2, count))
+
+          test(m"$name of $count: equal to a set of the same elements, as its view is"):
+            val other = Set.build[element]: other =>
+              var index = count - 1
+
+              while index >= 0 do
+                other.add(element(index))
+                index -= 1
+
+            val view: scala.collection.immutable.Set[element] = set.stdlib
+            val grown = view.incl(element(count))
+
+            ( same.equal(set, other), same.hash(set) == same.hash(other),
+              alike(set, other), view == other.stdlib, view.size, grown.size,
+              Set.size(set), Set.size(Set.from(view)) )
+          . assert(_ == (true, true, true, true, count, count + 1, count, count))
+
+      def roster(from: Int, until: Int): Set[Int] = Set.build[Int]: set =>
+        var index = from
+
+        while index < until do
+          set.add(index*7919 - 3)
+          index += 1
+
+      gatherings[Int](t"an unboxed set", _*7919 - 3)(roster)
+      gatherings[Text](t"a set", numeral)(gathered(_, _)(numeral))
+
+      gatherings[Role](t"a set kept by an instance", index => Role("Lear", index)): (from, until) =>
+        gathered(from, until) { index => Role("Lear", index) }
+
+      test(m"each layout of a set is the one it is meant to be"):
+        ( layout(roster(0, 64)), layout(gathered(0, 64)(numeral)),
+          layout(gathered(0, 64) { index => Role("Lear", index) }) )
+      . assert(_ == (t"IntRoster", t"KeyedSet", t"KeyedSet"))
+
+      test(m"a frozen registry cannot be written to again"):
+        demilitarize:
+          val registry = Registry[Text, Int]()
+          val frozen = Map.freeze(registry)
+          registry(t"Lear") = 80
+      . assert(!_.nil)
+
+      test(m"a frozen pool cannot be added to again"):
+        demilitarize:
+          val pool = Pool[Text]()
+          val frozen = Set.freeze(pool)
+          pool.add(t"Lear")
+      . assert(!_.nil)
+
+      test(m"a frozen register cannot be written to again"):
+        demilitarize:
+          val register = Register[Text, Int]()
+          val frozen = Ledger.freeze(register)
+          register(t"Lear") = 80
+      . assert(!_.nil)
+
+      test(m"a snapshot is a copy, which later writes do not reach"):
+        val registry = Registry[Text, Int]()
+        registry(t"Lear") = 80
+        val before = registry.snapshot()
+        registry(t"Kent") = 48
+        registry(t"Lear") = 81
+        val after = Map.freeze(registry)
+        (Map.size(before), Map.probe(before, t"Lear", -1), Map.size(after), Map.probe(after, t"Lear", -1))
+      . assert(_ == (1, 80, 2, 81))
