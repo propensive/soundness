@@ -98,7 +98,7 @@ object internal extends protointernal:
     inline given underlying: [units <: Measure] => Underlying[Quantity[units], Double] = !!
     inline given canEqual: [units <: Measure] => CanEqual[Quantity[units], Quantity[units]] = !!
 
-    inline def unitsMap[units <: Measure]: Map[Text, Int] =
+    inline def unitsMap[units <: Measure]: Ledger[Text, Int] =
       ${quantitative.internal.collectUnits[units]}
 
     inline def units[units <: Measure]: Text = expressUnits(unitsMap[units])
@@ -344,8 +344,8 @@ object internal extends protointernal:
     inline given inspectable: [units <: Measure] => Decimalizer => Quantity[units] is Inspectable =
       InspectableQuantity[units](_.express)
 
-    def expressUnits(units: Map[Text, Int]): Text =
-      units.remap: (unit, power) =>
+    def expressUnits(units: Ledger[Text, Int]): Text =
+      units.to[List].map: (unit, power) =>
         if power == 1 then unit else
           val exponent: Text =
             power.show.tr:
