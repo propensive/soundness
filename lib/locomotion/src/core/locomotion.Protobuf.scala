@@ -95,14 +95,18 @@ trait Protobuf2:
   given aliasSetEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^ )
   =>  ( (set[element] is Encodable in Protobuf)^ ) =
-    Universal.cast[(set[element] is Encodable in Protobuf)^]:
-      listEncodable[scala.collection.immutable.Set, element]
+    // A `Set` is no standard-library collection, so it is encoded through its view.
+    val inner = listEncodable[scala.collection.immutable.Set, element]
+    val outer: (Set[element] is Encodable in Protobuf)^{encodable} =
+      set => inner.encoded(set.stdlib)
 
-  given aliasSetDecodable: [set <: Set, element]
+    Universal.cast[(set[element] is Encodable in Protobuf)^](outer)
+
+  given aliasSetDecodable: [set <: Set, element: Discernible]
   =>  ( decodable: => (element is Decodable in Protobuf)^ )
   =>  ( (set[element] is Decodable in Protobuf)^ ) =
     Universal.cast[(set[element] is Decodable in Protobuf)^]:
-      listDecodable[scala.collection.immutable.Set, element]
+      listDecodableOf[Set, element]
 
   given aliasSeriesEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^ )
@@ -197,6 +201,14 @@ trait Protobuf2:
   =>  ( factory: Factory[element, collection[element]] )
   =>  ( decodable: => (element is Decodable in Protobuf)^ )
   =>  ( (collection[element] is Decodable in Protobuf)^{decodable} ) =
+    listDecodableOf[collection, element]
+
+  // The same for any type that can be built one element at a time, which a `Set`, being
+  // no standard-library collection, is as well.
+  private def listDecodableOf[collection[_], element]
+    ( using factory: Factory[element, collection[element]] )
+    ( using decodable: => (element is Decodable in Protobuf)^ )
+  :   ( (collection[element] is Decodable in Protobuf)^{decodable} ) =
     // An honest capability, as `listEncodable` above.
     protobuf =>
       val builder = factory.newBuilder
@@ -806,6 +818,16 @@ object Protobuf extends Protobuf1:
         packable:  element is Packable )
   =>  ( tactic: Tactic[Protobuf.Error] )
   =>  ( (collection[element] is Decodable in Protobuf)^{tactic, decodable} ) =
+    packedDecodableOf[collection, element]
+
+  // The same for any type that can be built one element at a time, which a `Set`, being
+  // no standard-library collection, is as well.
+  private def packedDecodableOf[collection[_], element]
+    ( using factory:   Factory[element, collection[element]],
+            decodable: => (element is Decodable in Protobuf)^,
+            packable:  element is Packable )
+    ( using tactic: Tactic[Protobuf.Error] )
+  :   ( (collection[element] is Decodable in Protobuf)^{tactic, decodable} ) =
     // An honest capability, as `listEncodable` above.
     protobuf =>
       val builder = factory.newBuilder
@@ -841,15 +863,18 @@ object Protobuf extends Protobuf1:
   given packedSetEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^, packable: element is Packable )
   =>  ( (set[element] is Encodable in Protobuf)^ ) =
-    Universal.cast[(set[element] is Encodable in Protobuf)^]:
-      packedEncodable[scala.collection.immutable.Set, element]
+    val inner = packedEncodable[scala.collection.immutable.Set, element]
+    val outer: (Set[element] is Encodable in Protobuf)^{encodable} =
+      set => inner.encoded(set.stdlib)
 
-  given packedSetDecodable: [set <: Set, element]
+    Universal.cast[(set[element] is Encodable in Protobuf)^](outer)
+
+  given packedSetDecodable: [set <: Set, element: Discernible]
   =>  ( decodable: => (element is Decodable in Protobuf)^, packable: element is Packable )
   =>  ( tactic: Tactic[Protobuf.Error] )
   =>  ( (set[element] is Decodable in Protobuf)^{tactic} ) =
     Universal.cast[(set[element] is Decodable in Protobuf)^{tactic}]:
-      packedDecodable[scala.collection.immutable.Set, element]
+      packedDecodableOf[Set, element]
 
   given packedSeriesEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^, packable: element is Packable )

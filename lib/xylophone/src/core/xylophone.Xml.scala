@@ -539,6 +539,14 @@ object Xml extends Tag.Container
   =>  ( factory: Factory[element, collection[element]] )
   =>  ( element0: => (element is Decodable in Xml)^ )
   =>  collection[element] is Decodable in Xml =
+    collectionDecodableOf[collection, element]
+
+  // The same for any type that can be built one element at a time, which a `Set`, being
+  // no standard-library collection, is as well.
+  private def collectionDecodableOf[collection[_], element]
+    ( using factory: Factory[element, collection[element]] )
+    ( using element0: => (element is Decodable in Xml)^ )
+  :   collection[element] is Decodable in Xml =
 
     // Sealed per the codec-thunk pattern: a by-name parameter cannot be
     // named in a capture set, so the honest capture of `element0` cannot be
@@ -576,11 +584,11 @@ object Xml extends Tag.Container
     Universal.cast[list[element] is Decodable in Xml]:
       collectionDecodable[scala.collection.immutable.List, element]
 
-  given setDecodable: [set <: Set, element]
+  given setDecodable: [set <: Set, element: Discernible]
   =>  ( element0: => (element is Decodable in Xml)^ )
   =>  set[element] is Decodable in Xml =
     Universal.cast[set[element] is Decodable in Xml]:
-      collectionDecodable[scala.collection.immutable.Set, element]
+      collectionDecodableOf[Set, element]
 
   given seriesDecodable: [sequence <: Sequence, element]
   =>  ( element0: => (element is Decodable in Xml)^ )
@@ -628,8 +636,16 @@ object Xml extends Tag.Container
   given setEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Xml)^ )
   =>  set[element] is Encodable in Xml =
-    Universal.cast[set[element] is Encodable in Xml]:
-      collectionEncodable[scala.collection.immutable.Set, element]
+    // A `Set` is no standard-library collection, so it is encoded through its view.
+    val inner = collectionEncodable[scala.collection.immutable.Set, element]
+
+    val outer: Set[element] is Encodable in Xml =
+      new anticipation.Encodable with Repeatable:
+        type Self = Set[element]
+        type Form = Xml
+        def encoded(values: Set[element]): Xml = inner.encoded(values.stdlib)
+
+    Universal.cast[set[element] is Encodable in Xml](outer)
 
   given seriesEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Xml)^ )
@@ -1640,7 +1656,7 @@ object Xml extends Tag.Container
     // (elements resolve through the field fallback chain, so nested products
     // still parse directly). Sealed per the codec-thunk pattern: a by-name
     // parameter cannot be named in a capture set.
-    def iterable[collection <: Iterable, element]
+    def iterable[collection[_], element]
       ( field: => (element is Xml.Parsing)^ )
       ( using factory: Factory[element, collection[element]] )
     :   collection[element] is Xml.Parsable =
@@ -2116,11 +2132,11 @@ object Xml extends Tag.Container
     Universal.cast[list[element] is Xml.Field]:
       Xml.Field(Xml.Parsable.iterable[scala.collection.immutable.List, element](field))
 
-  given fieldSet: [set <: Set, element]
+  given fieldSet: [set <: Set, element: Discernible]
   =>  ( field: => (element is Xml.Field)^ )
   =>  set[element] is Xml.Field =
     Universal.cast[set[element] is Xml.Field]:
-      Xml.Field(Xml.Parsable.iterable[scala.collection.immutable.Set, element](field))
+      Xml.Field(Xml.Parsable.iterable[Set, element](field))
 
   given fieldSeries: [sequence <: Sequence, element]
   =>  ( field: => (element is Xml.Field)^ )

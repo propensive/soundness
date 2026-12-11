@@ -222,13 +222,13 @@ trait Json2 extends Json3:
     Universal.cast[list[element] is Json.Field]:
       Json.Field(Json.Parsable.iterable[scala.collection.immutable.List, element](field))
 
-  given fieldSet: [set <: Set, element]
+  given fieldSet: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Json.Error],
         foci:   Foci[Json.Focus] )
   =>  ( field: => (element is Json.Field)^ )
   =>  set[element] is Json.Field =
     Universal.cast[set[element] is Json.Field]:
-      Json.Field(Json.Parsable.iterable[scala.collection.immutable.Set, element](field))
+      Json.Field(Json.Parsable.iterable[Set, element](field))
 
   given fieldSeries: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Json.Error],
@@ -1359,7 +1359,7 @@ object Json extends Json1, Dynamic:
 
       . or(false)
 
-    def iterable[collection <: Iterable, element]
+    def iterable[collection[_], element]
       ( field: => (element is Json.Parsing)^ )
       ( using factory: Factory[element, collection[element]],
               tactic:  Tactic[Json.Error],
@@ -3164,13 +3164,13 @@ object Json extends Json1, Dynamic:
     Universal.cast[list[element] is Json.Parsable]:
       Json.Parsable.iterable[scala.collection.immutable.List, element](parsable)
 
-  given setParsable: [set <: Set, element]
+  given setParsable: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Json.Error],
         foci:   Foci[Json.Focus] )
   =>  ( parsable: => (element is Json.Parsable)^ )
   =>  set[element] is Json.Parsable =
     Universal.cast[set[element] is Json.Parsable]:
-      Json.Parsable.iterable[scala.collection.immutable.Set, element](parsable)
+      Json.Parsable.iterable[Set, element](parsable)
 
   given seriesParsable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Json.Error],
@@ -3296,6 +3296,16 @@ object Json extends Json1, Dynamic:
         foci:    Foci[Json.Focus] )
   =>  ( decodable: => (element is Json.Decodable)^ )
   =>  collection[element] is Json.Decodable =
+    arrayOf[collection, element]
+
+  // The same for any type that can be built one element at a time, which a `Set`, being
+  // no standard-library collection, is as well.
+  private def arrayOf[collection[_], element]
+    ( using factory: Factory[element, collection[element]],
+            tactic:  Tactic[Json.Error],
+            foci:    Foci[Json.Focus] )
+    ( using decodable: => (element is Json.Decodable)^ )
+  :   collection[element] is Json.Decodable =
 
     // HONESTY BLOCKED BY THE CHECKER, not by design (Jon's 2026-07-12 ruling wants
     // this instance to be a capability): a by-name parameter cannot be named in a
@@ -3336,13 +3346,13 @@ object Json extends Json1, Dynamic:
     Universal.cast[list[element] is Json.Decodable]:
       array[scala.collection.immutable.List, element]
 
-  given setDecodable: [set <: Set, element]
+  given setDecodable: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Json.Error],
         foci:   Foci[Json.Focus] )
   =>  ( decodable: => (element is Json.Decodable)^ )
   =>  set[element] is Json.Decodable =
     Universal.cast[set[element] is Json.Decodable]:
-      array[scala.collection.immutable.Set, element]
+      arrayOf[Set, element]
 
   given seriesDecodable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Json.Error],
