@@ -13,18 +13,39 @@ jiku 2 release
 +       with `*`, and is a `Term of (Array[element]^{})`. The `ClassTag` of the elements is found
 +       where the macro is expanded, and the expansion fails if there is none.
 
+@ 0 3 0 1b51fde4eb6b03f20f55d402ac455548
++   entry .variadic   a list of terms as a repeated argument
++       `Term.variadic[element](terms)` is a `Term of scala.Seq[element]`, spliced as
++       `${…}*`. A second form, `Term.variadic(element, terms)`, takes the element type as a
+
 @ 0 1 0 0e6811af17fe3327156ae9fc8b99fd1d
 +       The term's type must be `Spliceable`. A macro which needs the value says
+
+@ 0 1 0 0c27e60ccb8ea383099b309718653bfd
++   entry .Variadic   matches a repeated argument which was written out, giving its terms as a `List`
+
+@ 0 1 0 1d790611d0c60e701ace08fd825a9bd8
++         The counterpart of `Term.variadic`: `case Term.Variadic(elements) =>` matches a `Term
+
+@ 0 2 0 1677a7774ff4feec0f12615651e16863
++       Found beneath a `Term.Typed`. `Term.Variadic` matches the two together, and
++       `Term.variadic` makes them.
 
 @ 2 0 0 023c3dc26da75d8708564343868f370c
 + entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
 +     `Term(value)` asks for it. There are instances for the primitive types, `String` and
 +     `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
-+     collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger`, each of whose elements
-+     must be `Lucid` and `Quotable`. A collection is written out as its own literal, `List(1, 2,
-+     3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its elements or
-+     keys in scope where the macro is expanded. The standard library's `List` and `Seq` have
-+     instances too, for a macro whose generated code still works in them.
++     collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
++     each of whose elements must be `Quotable`. A collection is written out as its own literal,
++     `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
++     elements or keys in scope where the macro is expanded. The standard library's `List` and
++     `Seq` have instances too, for a macro whose generated code still works in them.
++
++     A case class, an enumeration or a sealed type is declared `derives Quotable`, where
++     `gigantism.derived` is imported, and is written out as its constructor applied to the term
++     of each field, or as the reference to an object. Each field's type must have an instance
++     of its own. A class which takes a type has its instance written out instead: `given
++     [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
 +   entry .quote   the term which is a value, where the macro is expanded
 +
 + entry .Spliceable   a type whose terms a macro can read as values: `value is Spliceable`
@@ -35,5 +56,10 @@ jiku 2 release
 +     were written one by one, `List(1, 2, 3)`, or as a repeated argument, and from its `empty`;
 +     a `Set`, a `Map` or a `Ledger` needs a `Discernible` instance for its elements or keys
 +     where the macro is compiled.
++
++     A case class, an enumeration or a sealed type is declared `derives Spliceable`, where
++     `gigantism.derived` is imported: a term which applies its constructor, or the `apply` of
++     its companion, to terms which are each a value is read as the value they make. No
++     instance needs the type to be `Lucid`: a value is read from the tree alone.
 +   entry .splice   the value which a term is, or `Unset`
 +
