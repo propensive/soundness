@@ -67,7 +67,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
       // The whole-value forms (`Duct.feed` over the format ducts) must
       // interoperate with the stream forms in both directions, per format.
       val wholeData: Data =
-        Array.from(Array.from((0 to 255).map(_.toByte)).stdlib ++ Data(1, 1, 2, 3, 5, 8, 13).stdlib)
+        Array.concat(Array.from((0 to 255).map(_.toByte)), Data(1, 1, 2, 3, 5, 8, 13))
 
       for format <- List(t"Gzip", t"Zlib", t"Deflate") do
         test(m"whole-value compress roundtrips through whole-value decompress ($format)"):
@@ -309,7 +309,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
 
       val brotliLong: Chain[Data] =
         (proscenium.Chain.continually(Array.from((0 to 255).map(_.toByte))).keep(1000)).to[Chain]
-      val brotliWhole: Data = Array.from(Array.from((0 to 255).map(_.toByte)).stdlib ++ Data(1, 1, 2, 3, 5, 8, 13).stdlib)
+      val brotliWhole: Data = Array.concat(Array.from((0 to 255).map(_.toByte)), Data(1, 1, 2, 3, 5, 8, 13))
       val brotliVaried: Data =
         Array.from((0 until 40000).map { index => ((index*index + index/3)%251).toByte })
 
@@ -521,7 +521,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
         emptyXz.decompress[Xz].to[List]
       . assert(_ == Nil)
 
-      val xzWhole: Data = Array.from(Array.from((0 to 255).map(_.toByte)).stdlib ++ Data(1, 1, 2, 3, 5, 8, 13).stdlib)
+      val xzWhole: Data = Array.concat(Array.from((0 to 255).map(_.toByte)), Data(1, 1, 2, 3, 5, 8, 13))
       val xzLong: Chain[Data] =
         (proscenium.Chain.continually(Array.from((0 to 255).map(_.toByte))).keep(1000)).to[Chain]
       val xzVaried: Data =
@@ -589,7 +589,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
             process.getOutputStream.nn.close()
             val decoded = process.getInputStream.nn.readAllBytes().nn
             process.waitFor()
-            Array.unsafeFrozen(decoded).to[List] == List.from(payload.stdlib)
+            Array.unsafeFrozen(decoded).to[List] == payload.to[List]
           catch case _: ji.IOException => true
         roundtrips && byXz
       . assert(_ == true)
@@ -604,7 +604,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
           stdin.close()
           val decoded = process.getInputStream.nn.readAllBytes().nn
           process.waitFor()
-          process.exitValue() == 0 && Array.unsafeFrozen(decoded).to[List] == List.from(data.stdlib)
+          process.exitValue() == 0 && Array.unsafeFrozen(decoded).to[List] == data.to[List]
         catch case _: ji.IOException => true // xz binary unavailable; skip
 
       test(m"The xz binary decodes our output (repetitive)"):
@@ -647,7 +647,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
       . assert(_ == 0)
 
     suite(m"LZMA2 tests"):
-      val lzma2Whole: Data = Array.from(Array.from((0 to 255).map(_.toByte)).stdlib ++ Data(1, 1, 2, 3, 5, 8, 13).stdlib)
+      val lzma2Whole: Data = Array.concat(Array.from((0 to 255).map(_.toByte)), Data(1, 1, 2, 3, 5, 8, 13))
       val lzma2Long: Chain[Data] =
         (proscenium.Chain.continually(Array.from((0 to 255).map(_.toByte))).keep(1000)).to[Chain]
       val lzma2Varied: Data =
@@ -761,9 +761,8 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
 
     suite(m"Compression duct tests"):
       val mixed: Data =
-        Array.from:
-          Data.fill(50000) { index => (index%251).toByte }.stdlib
-          ++ (t"repetition "*500).in[Data].stdlib
+        Array.concat
+          ( Data.fill(50000) { index => (index%251).toByte }, (t"repetition "*500).in[Data] )
 
       test(m"gzip duct roundtrips a byte stream"):
         val gathered = Gather2().ingest:
@@ -844,7 +843,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
           case _ => draining = false
 
         List.from(builder.result())
-      . assert(_ == List.from(mixed.stdlib))
+      . assert(_ == mixed.to[List])
 
       test(m"gzip duct decompresses JDK-produced gzip"):
         val out = ji.ByteArrayOutputStream()

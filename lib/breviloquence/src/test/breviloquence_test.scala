@@ -450,10 +450,10 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
 
       val value = Wrapper(List(1, 2, 300, 70000), t"hello, world")
       val cbor = value.in[Cbor]
-      val whole = Cbor.Ast.encodable.encoded(Cbor.unseal(cbor)).to[List].stdlib
+      val whole = Cbor.Ast.encodable.encoded(Cbor.unseal(cbor)).to[List]
 
       test(m"the pulled blocks are the tree's bytes"):
-        Cbor.emit(cbor).flatMap(_.to[List]).to[List].stdlib
+        Cbor.emit(cbor).flatMap(_.to[List]).to[List]
       . assert(_ == whole)
 
       test(m"a tree is emitted in several blocks"):
@@ -769,7 +769,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
 
       test(m"trailing bytes are rejected as on the AST path"):
         val bytes = encoded(Point(3, 4))
-        val padded = Array.from(bytes.stdlib :+ 0.toByte)
+        val padded = Array.concat(bytes, Data(0.toByte))
         capture[Cbor.Error](padded.read[Point in Cbor]).reason match
           case Cbor.Error.Reason.Trailing(offset) => offset
           case _                                 => -1L

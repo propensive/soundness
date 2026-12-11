@@ -956,7 +956,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
       . assert(_ == List.fill(3)(payload.to[List]))
 
       val mixed: Data =
-        Array.from(Data.fill(50000) { index => (index%251).toByte }.stdlib ++ (t"repetition "*500).in[Data].stdlib)
+        Array.concat(Data.fill(50000) { index => (index%251).toByte }, (t"repetition "*500).in[Data])
 
       // A duct-chain source has a transient window (its buffer is reused between
       // refills), so the fan-out must snapshot each chunk rather than share it.

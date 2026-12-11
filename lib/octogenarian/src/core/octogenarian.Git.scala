@@ -2152,7 +2152,7 @@ object Git:
     // Flattens every hunk's edits into a single Dissonance Diff[Text]. Assembled exclusively from
     // `Retained` edits, so the `Diff` carries the proof.
     def asDiff(file: Delta): Diff[Text] & Retained =
-      Diff(file.hunks.bind(_.edits).stdlib*).retained
+      Diff(file.hunks.bind(_.edits)*).retained
 
     private def parseHunkRange(text: Text): (Int, Int) = text.cut(t",") match
       case List(start)        => (safely(start.as[Int]).or(0), 1)

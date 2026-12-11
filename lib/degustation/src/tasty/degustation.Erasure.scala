@@ -305,7 +305,7 @@ class Erasure(universe: Universe):
   private def valueClassErasure(info: Universe.ClassInfo, arguments: List[Type]): Erased =
     info.valueParam.lay(Erased.Ref(info.fullName)): underlying =>
       val substituted =
-        Universe.replace(underlying, info.typeParamAddresses.stdlib.zip(arguments.stdlib))
+        Universe.replace(underlying, info.typeParamAddresses, arguments)
 
       val erased = erase(substituted, info.scope, vc = false)
 
@@ -499,7 +499,7 @@ class Erasure(universe: Universe):
   // The parameter count of a pickled method type, without its erased parameters.
   private def arity(methodic: Type, scope: Optional[Scope]): Int = methodic match
     case Type.Poly(_, _, _, result)      => arity(result, scope)
-    case Type.Method(_, _, params, _, _) => params.stdlib.count(!erasedParam(_, scope))
+    case Type.Method(_, _, params, _, _) => params.count(!erasedParam(_, scope))
     case _                               => 0
 
   // Whether a parameter of this type is erased: the compiler marks one by annotating its type
@@ -607,7 +607,7 @@ class Erasure(universe: Universe):
     case Erased.Array(_)  => true
 
     case Erased.Ref(name) =>
-      isReference(erased) && (name == Object || baseClasses(name).stdlib.contains(Object))
+      isReference(erased) && (name == Object || baseClasses(name).has(Object))
 
   private def isReference(erased: Erased): Boolean = erased match
     case Erased.Array(_)  => true

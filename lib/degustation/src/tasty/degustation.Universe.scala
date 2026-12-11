@@ -40,7 +40,7 @@ import gossamer.*
 import murmuration.*
 import denominative.dysasymptotics.linearSize
 import denominative.{nil, size}
-import rudiments.{at, head}
+import rudiments.{at, each, head, seek, yet}
 import vacuous.*
 
 import Pickled.*
@@ -417,7 +417,7 @@ object Universe:
         case result => abstraction(result)
 
     case Tree.RefinedTpt(underlying, refinements) =>
-      refinements.stdlib.foldLeft(typeOf(underlying)): (parent, refinement) =>
+      refinements.fold(typeOf(underlying)): (parent, refinement) =>
         refinement match
           case Tree.ValDef(_, name, tpt, _, _)   => Type.Refined(parent, name.text, typeOf(tpt))
           // A parameterless method's info is an expression type, as a declaration's is.
@@ -536,7 +536,7 @@ object Universe:
         case Type.Lambda(address, _, _, result)     => substitute(result, address, applied)
 
         case Type.Abstraction(params, _, _, result) =>
-          replace(result, params.stdlib.zip(applied.stdlib))
+          replace(result, params, applied)
 
         case Type.Applied(constructor, _) => Type.Applied(constructor, applied)
         case constructor                  => Type.Applied(constructor, applied)
@@ -596,6 +596,24 @@ object Universe:
 
   // Replaces local references by address: type parameters in a type, or term parameters whose
   // singleton types a dependent method type mentions.
+  def replace(tpe: Type, addresses: List[Int], types: List[Type]): Type =
+    val params: List[(Int, Type)] = addresses.zip(types)
+
+    transform(tpe):
+      case tpe@Type.TypeRefDirect(address) if params.exists(_(0) == address) =>
+        params.seek(_(0) == address).lay(tpe)(_(1))
+
+      case tpe@Type.TypeRefLocal(address, _) if params.exists(_(0) == address) =>
+        params.seek(_(0) == address).lay(tpe)(_(1))
+
+      case tpe@Type.TermRefDirect(address) if params.exists(_(0) == address) =>
+        params.seek(_(0) == address).lay(tpe)(_(1))
+
+      case tpe@Type.TermRefLocal(address, _) if params.exists(_(0) == address) =>
+        params.seek(_(0) == address).lay(tpe)(_(1))
+
+  // As above, for the addresses a definition's clause was searched for, which arrive as a
+  // standard-library list.
   def replace(tpe: Type, params: scala.List[(Int, Type)]): Type =
     transform(tpe):
       case Type.TypeRefDirect(address) if params.exists(_(0) == address) =>
@@ -772,7 +790,7 @@ object Universe:
         owners(address) = owner
         body(pattern, owner, naming)
 
-      case other => children(other).foreach(body(_, owner, naming))
+      case other => children(other)(body(_, owner, naming))
 
     // Non-definition trees (type trees, parents, annotations) whose nested definitions — a
     // refinement's members, a lambda type's parameters — are reachable, not local.
@@ -791,96 +809,121 @@ object Universe:
         | Tree.CaseDef(_, _, _) =>
         body(tree, owner, naming)
 
-      case other => children(other).foreach(terms(_, owner, naming))
+      case other => children(other)(terms(_, owner, naming))
 
     file.statements.foreach(member(_, t"", Naming(t"", t""), local = false))
     Scope(path, file, Map.freeze(names), locals.to(Set), Map.freeze(owners))
 
-  // A tree that may be absent, as the list of its children.
-  private def optional(tree: Optional[Tree]): scala.List[Tree] =
-    tree.lay(scala.List())(scala.List(_))
-
-  // The immediate subtrees of a tree.
-  def children(tree: Tree): scala.List[Tree] = tree match
-    case Tree.Package(_, statements)    => statements.stdlib
-    case Tree.TypeDef(_, _, rhs, _)     => scala.List(rhs)
-    case Tree.ValDef(_, _, tpt, rhs, _) => tpt :: rhs.lay(scala.List())(scala.List(_))
+  // Visits the immediate subtrees of a tree, in source order. A visitor rather than a list of
+  // them: the two walks that scope a file call this once for every tree in it, and want each
+  // subtree once.
+  def children(tree: Tree)(visit: Tree => Unit): Unit = tree match
+    case Tree.Package(_, statements)    => statements.each(visit)
+    case Tree.TypeDef(_, _, rhs, _)     => visit(rhs)
+    case Tree.ValDef(_, _, tpt, rhs, _) => visit(tpt) yet rhs.let(visit)
 
     case Tree.DefDef(_, _, clauses, returns, rhs, _) =>
-      clauses.stdlib.flatMap(_.stdlib) ++ (returns :: optional(rhs))
+      clauses.each(_.each(visit))
+      visit(returns)
+      rhs.let(visit)
 
-    case Tree.TypeParam(_, _, bounds, _) => scala.List(bounds)
-    case Tree.Param(_, _, tpt, _)        => scala.List(tpt)
+    case Tree.TypeParam(_, _, bounds, _) => visit(bounds)
+    case Tree.Param(_, _, tpt, _)        => visit(tpt)
 
     case Tree.Template(typeParams, params, parents, self, body) =>
-      val selfTree = self.lay(scala.List()): s => scala.List(s(1))
-      typeParams.stdlib ++ params.stdlib ++ parents.stdlib ++ selfTree ++ body.stdlib
+      typeParams.each(visit)
+      params.each(visit)
+      parents.each(visit)
+      self.let { self => visit(self(1)) }
+      body.each(visit)
 
-    case Tree.Import(qualifier, _)                 => scala.List(qualifier)
-    case Tree.Export(qualifier, _)                 => scala.List(qualifier)
-    case Tree.Select(_, qualifier)                 => scala.List(qualifier)
-    case Tree.SelectIn(_, qualifier, _)            => scala.List(qualifier)
-    case Tree.QualifiedThis(qualifier)             => scala.List(qualifier)
-    case Tree.New(tpt)                             => scala.List(tpt)
-    case Tree.Throw(expression)                    => scala.List(expression)
-    case Tree.NamedArg(_, argument)                => scala.List(argument)
-    case Tree.Apply(function, arguments)           => function :: arguments.stdlib
-    case Tree.ApplySigPoly(function, _, arguments) => function :: arguments.stdlib
-    case Tree.TypeApply(function, arguments)       => function :: arguments.stdlib
-    case Tree.SuperRef(qualifier, mixin)           => qualifier :: optional(mixin)
-    case Tree.Typed(expression, tpt)               => scala.List(expression, tpt)
-    case Tree.Assign(lhs, rhs)                     => scala.List(lhs, rhs)
-    case Tree.Block(statements, expression)        => statements.stdlib :+ expression
+    case Tree.Import(qualifier, _)                 => visit(qualifier)
+    case Tree.Export(qualifier, _)                 => visit(qualifier)
+    case Tree.Select(_, qualifier)                 => visit(qualifier)
+    case Tree.SelectIn(_, qualifier, _)            => visit(qualifier)
+    case Tree.QualifiedThis(qualifier)             => visit(qualifier)
+    case Tree.New(tpt)                             => visit(tpt)
+    case Tree.Throw(expression)                    => visit(expression)
+    case Tree.NamedArg(_, argument)                => visit(argument)
+    case Tree.Apply(function, arguments)           => visit(function) yet arguments.each(visit)
+    case Tree.ApplySigPoly(function, _, arguments) => visit(function) yet arguments.each(visit)
+    case Tree.TypeApply(function, arguments)       => visit(function) yet arguments.each(visit)
+    case Tree.SuperRef(qualifier, mixin)           => visit(qualifier) yet mixin.let(visit)
+    case Tree.Typed(expression, tpt)               => visit(expression) yet visit(tpt)
+    case Tree.Assign(lhs, rhs)                     => visit(lhs) yet visit(rhs)
+    case Tree.Block(statements, expression)        => statements.each(visit) yet visit(expression)
 
     case Tree.Inlined(expression, call, bindings) =>
-      bindings.stdlib ++ optional(call) :+ expression
+      bindings.each(visit)
+      call.let(visit)
+      visit(expression)
 
-    case Tree.Lambda(method, target)               => method :: optional(target)
-    case Tree.If(_, condition, positive, negative) => scala.List(condition, positive, negative)
-    case Tree.Match(_, scrutinee, cases)           => optional(scrutinee) ++ cases.stdlib
+    case Tree.Lambda(method, target) => visit(method) yet target.let(visit)
+
+    case Tree.If(_, condition, positive, negative) =>
+      visit(condition)
+      visit(positive)
+      visit(negative)
+
+    case Tree.Match(_, scrutinee, cases) => scrutinee.let(visit) yet cases.each(visit)
 
     case Tree.Try(expression, cases, finalizer) =>
-      (expression :: cases.stdlib) ++ optional(finalizer)
+      visit(expression)
+      cases.each(visit)
+      finalizer.let(visit)
 
-    case Tree.Return(_, expression)        => optional(expression)
-    case Tree.While(condition, body)       => scala.List(condition, body)
-    case Tree.Repeated(elements, tpt)      => elements.stdlib :+ tpt
-    case Tree.SelectOuter(_, qualifier, _) => scala.List(qualifier)
-    case Tree.Quote(body, _)               => scala.List(body)
-    case Tree.Splice(expression, _)        => scala.List(expression)
+    case Tree.Return(_, expression)        => expression.let(visit)
+    case Tree.While(condition, body)       => visit(condition) yet visit(body)
+    case Tree.Repeated(elements, tpt)      => elements.each(visit) yet visit(tpt)
+    case Tree.SelectOuter(_, qualifier, _) => visit(qualifier)
+    case Tree.Quote(body, _)               => visit(body)
+    case Tree.Splice(expression, _)        => visit(expression)
 
     case Tree.SplicePattern(pattern, _, typeArguments, arguments) =>
-      pattern :: (typeArguments.stdlib ++ arguments.stdlib)
+      visit(pattern)
+      typeArguments.each(visit)
+      arguments.each(visit)
 
-    case Tree.Bind(_, _, _, pattern, _) => scala.List(pattern)
-    case Tree.Alternative(patterns)     => patterns.stdlib
+    case Tree.Bind(_, _, _, pattern, _) => visit(pattern)
+    case Tree.Alternative(patterns)     => patterns.each(visit)
 
     case Tree.Unapply(function, implicits, _, patterns) =>
-      (function :: implicits.stdlib) ++ patterns.stdlib
+      visit(function)
+      implicits.each(visit)
+      patterns.each(visit)
 
     case Tree.QuotePattern(bindings, body, quotes, _) =>
-      bindings.stdlib ++ scala.List(body, quotes)
+      bindings.each(visit)
+      visit(body)
+      visit(quotes)
 
-    case Tree.CaseDef(pattern, guard, rhs)        => pattern :: (optional(guard) :+ rhs)
-    case Tree.Hole(_, _, _, arguments)            => arguments.stdlib
-    case Tree.SelectTpt(_, qualifier)             => scala.List(qualifier)
-    case Tree.SingletonTpt(reference)             => scala.List(reference)
-    case Tree.RefinedTpt(underlying, refinements) => underlying :: refinements.stdlib
-    case Tree.AppliedTpt(constructor, arguments)  => constructor :: arguments.stdlib
-    case Tree.LambdaTpt(typeParams, body)         => typeParams.stdlib :+ body
+    case Tree.CaseDef(pattern, guard, rhs) =>
+      visit(pattern)
+      guard.let(visit)
+      visit(rhs)
+
+    case Tree.Hole(_, _, _, arguments)            => arguments.each(visit)
+    case Tree.SelectTpt(_, qualifier)             => visit(qualifier)
+    case Tree.SingletonTpt(reference)             => visit(reference)
+    case Tree.RefinedTpt(underlying, refinements) => visit(underlying) yet refinements.each(visit)
+    case Tree.AppliedTpt(constructor, arguments)  => visit(constructor) yet arguments.each(visit)
+    case Tree.LambdaTpt(typeParams, body)         => typeParams.each(visit) yet visit(body)
 
     case Tree.BoundsTpt(low, high, alias) =>
-      low :: (optional(high) ++ optional(alias))
+      visit(low)
+      high.let(visit)
+      alias.let(visit)
 
-    case Tree.AnnotatedTpt(underlying, annotation) =>
-      scala.List(underlying, annotation)
+    case Tree.AnnotatedTpt(underlying, annotation) => visit(underlying) yet visit(annotation)
 
     case Tree.MatchTpt(bound, scrutinee, cases) =>
-      optional(bound) ++ (scrutinee :: cases.stdlib)
+      bound.let(visit)
+      visit(scrutinee)
+      cases.each(visit)
 
-    case Tree.ByNameTpt(underlying) => scala.List(underlying)
-    case Tree.ExplicitTpt(tpt)      => scala.List(tpt)
-    case _                          => scala.List()
+    case Tree.ByNameTpt(underlying) => visit(underlying)
+    case Tree.ExplicitTpt(tpt)      => visit(tpt)
+    case _                          => ()
 
 // The classes a module's TASTy can reach, loaded lazily from a `Universe.Source`, and the semantic
 // questions over them that erasure and member lookup ask: what a name refers to, what a class's
@@ -1273,7 +1316,7 @@ class Universe(source: Universe.Source):
 
     case Type.Abstraction(params, _, _, result) =>
       Resolution.Alias(params.size, arguments =>
-          Universe.replace(result, params.stdlib.zip(arguments.stdlib)), scope, tpe,
+          Universe.replace(result, params, arguments), scope, tpe,
           result.isInstanceOf[Type.Opaque])
 
     case Type.Opaque(alias, _) =>
@@ -1605,7 +1648,7 @@ class Universe(source: Universe.Source):
     if info.fullName == owner.fullName then arguments
     else
       def substituted(parent: Type): Type =
-        Universe.replace(parent, info.typeParamAddresses.stdlib.zip(arguments.stdlib))
+        Universe.replace(parent, info.typeParamAddresses, arguments)
 
       info.parents.stdlib.view.flatMap: parent =>
         val parentArguments = parent match
@@ -1661,8 +1704,7 @@ class Universe(source: Universe.Source):
               val seen =
                 if arguments.nil then member.tpe
                 else baseArguments(info, arguments, owner).lay(member.tpe): ownerArguments =>
-                  val substitution = owner.typeParamAddresses.stdlib.zip(ownerArguments.stdlib)
-                  Universe.replace(member.tpe, substitution)
+                  Universe.replace(member.tpe, owner.typeParamAddresses, ownerArguments)
 
               Resolution.Term(seenFrom(seen, path, owner), owner.scope)
 
@@ -1769,12 +1811,10 @@ class Universe(source: Universe.Source):
 
   // Every term member called `name` along the linearization, declaring class first.
   def termsIn(info: Universe.ClassInfo, name: Text): List[(Universe.ClassInfo, Member)] =
-    linearization(info).stdlib.flatMap: className =>
-      classOf(className).lay(scala.List()): owner =>
+    linearization(info).bind: className =>
+      classOf(className).lay(Nil): owner =>
         owner.members.filter: m => m.name == name && (m.kind == Kind.Def || m.kind == Kind.Val)
-          . map((owner, _)).stdlib
-
-    . to(List)
+          . map((owner, _))
 
   // The class's linearization by full name: itself, then its parents' linearizations from the
   // last parent to the first, each contributing only the classes not yet seen.
