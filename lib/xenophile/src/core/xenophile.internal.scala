@@ -433,7 +433,7 @@ object Xenophile:
       halt(m"$fieldName is not a method of $topic")
 
     val args = arguments match
-      case Term.Varargs(terms) => terms
+      case Term.Variadic(terms) => terms
 
       case _ =>
         halt(m"the arguments to $fieldName must be passed directly")
@@ -448,7 +448,7 @@ object Xenophile:
       '{Foreign.Expression.Select($self.expr, ${Term(fieldName.s)}.tt, ${Term(topic.s)}.tt)}
 
     // `Expression.Apply` takes a stdlib `List`, which `navigation` reads back as a tree.
-    val operands = Term.varargs[Foreign.Expression](argTrees)
+    val operands = Term.variadic[Foreign.Expression](argTrees)
 
     typed
       ( '{Foreign.Expression.Apply($target, scala.List($operands*))},

@@ -810,7 +810,7 @@ object internal:
     Universal.cast[Expr[Array[result]^{}]]:
       ' {
           Universal.cast[Array[result]^{}]:
-            scala.Array[result](${Term.varargs[result](results)}*)(using $classTag)
+            scala.Array[result](${Term.variadic[result](results)}*)(using $classTag)
         }
 
   // The derivation type may be an intersection `Variant & Parent` (when deriving a sum's

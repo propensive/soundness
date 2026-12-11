@@ -96,4 +96,4 @@ object internal:
           '{Query($combined)}
 
     values.absolve match
-      case Term.Varargs(terms) => recur(terms)
+      case Term.Variadic(terms) => recur(terms)

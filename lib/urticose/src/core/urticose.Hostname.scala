@@ -65,7 +65,7 @@ object Hostname:
       // combinator lambda in a macro risks the `wildApprox` crash.
       def liftLabel(label: DnsLabel): Term of DnsLabel = '{DnsLabel(${Term(label.text.s)}.tt)}
 
-      val labels = Term.varargs[DnsLabel](List.from(hostname.dnsLabels).map(liftLabel))
+      val labels = Term.variadic[DnsLabel](List.from(hostname.dnsLabels).map(liftLabel))
 
       '{Hostname($labels*)}
 

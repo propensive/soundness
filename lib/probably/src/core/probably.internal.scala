@@ -148,7 +148,7 @@ object internal:
         // A function's type captures, so this is a term known by a bound.
         val captures: Term of (? <: Optional[() => List[Any]]) =
           if locals.nil then '{Unset} else
-            val values: Term of List[Any] = '{List[Any](${Term.varargs[Any](locals.map(_.ref))}*)}
+            val values: Term of List[Any] = '{List[Any](${Term.variadic[Any](locals.map(_.ref))}*)}
             '{() => $values}
 
         ' {

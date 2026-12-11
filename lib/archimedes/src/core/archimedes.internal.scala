@@ -71,7 +71,7 @@ object internal:
     val parts = recur(Type[parts], Nil)
 
     val insertionTerms: List[Term of Any] = insertions.absolve match
-      case Term.Varargs(terms) => terms
+      case Term.Variadic(terms) => terms
 
     val atoms: List[Term of Mathml] = insertionTerms.map: insertion =>
       insertion.absolve match
@@ -109,6 +109,6 @@ object internal:
     // `wildApprox` crash.
     def liftText(part: String): Term of Text = '{${Term(part)}.tt}
 
-    val partTerms: Term of Seq[Text] = Term.varargs(parts.map(liftText))
+    val partTerms: Term of Seq[Text] = Term.variadic(parts.map(liftText))
 
-    '{Ergo.unsafeInterpolate($partTerms, ${Term.varargs(atoms)})(using Unsafe)}
+    '{Ergo.unsafeInterpolate($partTerms, ${Term.variadic(atoms)})(using Unsafe)}

@@ -32,7 +32,7 @@
                                                                                                   */
 package gigantism
 
-import scala.quoted.{Expr, Quotes, ToExpr, Varargs}
+import scala.quoted.{Expr, Quotes, ToExpr}
 import scala.reflect.ClassTag
 
 import dotty.tools.dotc.ast.tpd
@@ -161,7 +161,7 @@ object Quotable:
 
       def quote(sequence: Sequence[element])(using Quotes): Term of Sequence[element] =
         given Lucid[element] = lucid
-        val elements = Term.varargs[element](terms(Sequence.iterator(sequence)))
+        val elements = Term.variadic[element](terms(Sequence.iterator(sequence)))
         '{Sequence[element](${elements.expr}*)}.term
 
   // Writing a chain out forces the whole of it, since a term which is constant cannot be
@@ -173,7 +173,7 @@ object Quotable:
 
       def quote(chain: Chain[element])(using Quotes): Term of Chain[element] =
         given Lucid[element] = lucid
-        val elements = Term.varargs[element](terms(Chain.iterator(chain)))
+        val elements = Term.variadic[element](terms(Chain.iterator(chain)))
         '{Chain[element](${elements.expr}*)}.term
 
   given set: [element: Quotable as quotable] => (lucid: Quotes ?-> Lucid[element])
@@ -184,7 +184,7 @@ object Quotable:
       def quote(set: Set[element])(using Quotes): Term of Set[element] =
         given Lucid[element] = lucid
         val instance = discernible[element]
-        val elements = Term.varargs[element](terms(Set.iterator(set)))
+        val elements = Term.variadic[element](terms(Set.iterator(set)))
         '{Set[element](${elements.expr}*)(using ${instance.expr})}.term
 
   given map: [key: Quotable, value: Quotable]
@@ -197,7 +197,7 @@ object Quotable:
         given Lucid[key] = keyLucid
         given Lucid[value] = valueLucid
         val instance = discernible[key]
-        val entries = Term.varargs[(key, value)](terms(Map.iterator(map)))
+        val entries = Term.variadic[(key, value)](terms(Map.iterator(map)))
         '{Map[key, value](${entries.expr}*)(using ${instance.expr})}.term
 
   given ledger: [key: Quotable, value: Quotable]
@@ -210,7 +210,7 @@ object Quotable:
         given Lucid[key] = keyLucid
         given Lucid[value] = valueLucid
         val instance = discernible[key]
-        val entries = Term.varargs[(key, value)](terms(Ledger.iterator(ledger)))
+        val entries = Term.variadic[(key, value)](terms(Ledger.iterator(ledger)))
         '{Ledger[key, value](${entries.expr}*)(using ${instance.expr})}.term
 
   // The term which makes a value of a class from the terms of its fields, in the order its

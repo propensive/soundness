@@ -71,7 +71,7 @@ object internal:
 
     ' {
         given classTag0: ClassTag[value] = $classTag
-        Catalog(Array(${Term.varargs(values)}*))
+        Catalog(Array(${Term.variadic(values)}*))
       }
 
 
@@ -163,8 +163,8 @@ object internal:
         new Specific:
           type Self = key
           type Transport = transport
-          def instances: Map[String, Any] = Map(${Term.varargs[(String, Any)](pairs)}*)
-          def paths: proscenium.List[String] = proscenium.List(${Term.varargs[String](keys)}*)
+          def instances: Map[String, Any] = Map(${Term.variadic[(String, Any)](pairs)}*)
+          def paths: proscenium.List[String] = proscenium.List(${Term.variadic[String](keys)}*)
       }
 
     . term.narrow[key is Specific over transport]

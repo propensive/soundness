@@ -52,7 +52,7 @@ object internal:
       terms = Term(values(index)) :: terms
       index -= 1
 
-    '{Array(${Term.varargs(terms)}*)}
+    '{Array(${Term.variadic(terms)}*)}
 
   private def booleans(values: Array[Boolean]): Macro[Array[Boolean]] =
     var terms: List[Term of Boolean] = Nil
@@ -62,7 +62,7 @@ object internal:
       terms = Term(values(index)) :: terms
       index -= 1
 
-    '{Array(${Term.varargs(terms)}*)}
+    '{Array(${Term.variadic(terms)}*)}
 
   // The cap on DFA size, in states, above which `matcher` declines to generate code and the
   // caller falls back to the staged Pike VM program.

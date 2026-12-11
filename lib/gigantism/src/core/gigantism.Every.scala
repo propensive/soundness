@@ -45,7 +45,7 @@ object Every:
   // rather than a `gigantism.internal` object, which a wildcard `import gigantism.*` would
   // shadow over a consumer's own `internal`.
   def summonAll[value: Lucid]: Macro[Every[value]] =
-    '{Every[value](List(${Term.varargs[value](Term.summonAll[value])}*))}
+    '{Every[value](List(${Term.variadic[value](Term.summonAll[value])}*))}
 
 // `values` is deliberately the STDLIB list: `Every` collects arbitrary given instances,
 // including capability-carrying ones (a `LogSink^{cap}`, say), and the native `List`'s

@@ -68,7 +68,7 @@ object internal:
   private def paired[value: Lucid](pairs: List[Term of (Text, value)])
   :   Macro[scala.List[(Text, value)]] =
 
-    '{scala.List(${Term.varargs[(Text, value)](pairs.to(proscenium.List))}*)}
+    '{scala.List(${Term.variadic[(Text, value)](pairs.to(proscenium.List))}*)}
 
   // The layer an `@assign` or `@retract` annotation names, read from the annotation's tree: its
   // argument must be a reference to a singleton object extending `Tel.Layer` with a literal name.
@@ -172,7 +172,7 @@ object internal:
 
     ' {
         TelSchematic.Identity
-          ( $name.tt, proscenium.List(${Term.varargs[Text](segments.to(proscenium.List))}*) )
+          ( $name.tt, proscenium.List(${Term.variadic[Text](segments.to(proscenium.List))}*) )
       }
 
   // The `@assign` layer of each field of `product` that has one, as (field, layer) pairs.
@@ -268,7 +268,7 @@ object internal:
         if keys.isEmpty && indexes.isEmpty && scalars.isEmpty then Nil else
           val paths = indexes.map[Term of proscenium.List[Text]]: index =>
             val texts = index.map[Term of Text](path => '{${Term(path)}.tt})
-            '{proscenium.List(${Term.varargs[Text](texts.to(proscenium.List))}*)}
+            '{proscenium.List(${Term.variadic[Text](texts.to(proscenium.List))}*)}
 
           val encoding: Term of (? <: Optional[Text]) = encodings.headOption match
             case Some(name) => '{${Term(name)}.tt}
@@ -286,7 +286,7 @@ object internal:
                 TelSchematic.Storage
                   ( $key,
                     proscenium.List
-                      ( ${Term.varargs[proscenium.List[Text]](paths.to(proscenium.List))}* ),
+                      ( ${Term.variadic[proscenium.List[Text]](paths.to(proscenium.List))}* ),
                     $encoding,
                     $width,
                     $intern )
@@ -442,7 +442,7 @@ object internal:
     val data: Data = Array.from(source.getBytes("UTF-8").nn.iterator)
 
     val insertions: Seq[Term of Any] = insertions0.absolve match
-      case Term.Varargs(insertions) => proscenium.List.iterator(insertions).toVector
+      case Term.Variadic(insertions) => proscenium.List.iterator(insertions).toVector
 
     // Parse the assembled source at compile-time to validate syntax. If
     // parsing fails, halt the macro with the error code as the message.
@@ -1403,20 +1403,20 @@ object internal:
 
           val keys: Array[String]^{} =
             Tel.Parsable.wireKeywords
-              ( Array[String](${Term.varargs[String](names.to(proscenium.List))}*), $renames )
+              ( Array[String](${Term.variadic[String](names.to(proscenium.List))}*), $renames )
 
           lazy val instances: Array[Tel.Field | Null]^{} =
             Array[Tel.Field | Null]
-              ( ${Term.varargs[Tel.Field | Null](fieldInstances.to(proscenium.List))}* )
+              ( ${Term.variadic[Tel.Field | Null](fieldInstances.to(proscenium.List))}* )
 
           lazy val repeatables: Array[Boolean]^{} =
             instances.remap: instance => instance != null && Tel.Parsable.repeats(instance)
 
           lazy val fallbacks: Array[Any]^{} =
-            Array[Any](${Term.varargs[Any](defaults.to(proscenium.List))}*)
+            Array[Any](${Term.variadic[Any](defaults.to(proscenium.List))}*)
 
           lazy val natures: Array[Tel.Nature]^{} =
-            Array[Tel.Nature](${Term.varargs[Tel.Nature](kinds.to(proscenium.List))}*)
+            Array[Tel.Nature](${Term.variadic[Tel.Nature](kinds.to(proscenium.List))}*)
 
           // The §19.2 profile table: one per generated instance, built on
           // first use so recursive self-references stay deferred, like the

@@ -507,7 +507,7 @@ object Macros:
   def listed(first: Term of Int, second: Term of Int): Macro[Int] =
     val module = Symbol.Module.named("scala.collection.immutable.List".tt).or(halt(m"no list"))
     val constructor = Term.TypeApply(module.ref.select("apply".tt), Type[Int])
-    val made = Term.Apply(constructor, Term.varargs(Type[Int], List[Term](first, second)))
+    val made = Term.Apply(constructor, Term.variadic(Type[Int], List[Term](first, second)))
     '{${made.narrow[scala.collection.immutable.List[Int]]}.sum}
 
   // A term known by a bound is selected from as a value of its bound.
@@ -715,7 +715,7 @@ object Quoted:
     Term(term.value.let(_ == scenes).or(false))
 
   def spread(using Quotes): Term of List[Int] =
-    val arguments = Term.varargs[Int](List(Term[Int, Int](1), Term[Int, Int](2)))
+    val arguments = Term.variadic[Int](List(Term[Int, Int](1), Term[Int, Int](2)))
     '{List[Int]($arguments*)}
 
 // Types whose instances are derived: a class, an enumeration, a sealed type with an object

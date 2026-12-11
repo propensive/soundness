@@ -157,7 +157,7 @@ object internal:
 
   // The elements of a path, as the repeated argument of a `Relative`.
   private def elements(descent: List[String]): Macro[scala.Seq[Text]] =
-    Term.varargs(descent.map { element => Term(element.tt): Term of Text })
+    Term.variadic(descent.map { element => Term(element.tt): Term of Text })
 
   private def tuple(elements: List[String])(using Quotes): Type =
     elements.fold(Type[EmptyTuple]: Type): (tuple, string) =>
