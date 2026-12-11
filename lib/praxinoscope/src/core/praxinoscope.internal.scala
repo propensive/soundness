@@ -64,10 +64,6 @@ object internal:
 
     '{Array(${Term.varargs(terms)}*)}
 
-  given motif: Motif is Quotable:
-    def quote(motif: Motif)(using Quotes): Term of Motif =
-      '{Motif.staged(${Term(motif.pattern.s)}.tt, ${Term(motif.captures)}, ${Term(motif.program)})}
-
   // The cap on DFA size, in states, above which `matcher` declines to generate code and the
   // caller falls back to the staged Pike VM program.
   val maxStates: Int = 512
