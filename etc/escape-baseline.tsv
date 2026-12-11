@@ -470,7 +470,6 @@ lib/punctuation/src/core/punctuation.EmphasisProcessor.scala	0	0	6	0	0	0	0	0	0	0
 lib/punctuation/src/core/punctuation.InlineParser.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 lib/punctuation/src/core/punctuation.Markdown.scala	0	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0	0
 lib/quantitative/src/core/quantitative.internal.scala	0	0	0	0	0	0	0	3	0	0	0	0	0	0	0	0	0
-lib/quantitative/src/core/quantitative.protointernal.scala	0	0	0	0	0	0	0	0	0	0	1	0	1	0	0	0	0
 lib/quantitative/src/units/quantitative.Typometry.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0
 lib/querencia/src/test/querencia_test.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0
 lib/revolution/src/core/revolution.Manifest.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
