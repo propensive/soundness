@@ -303,14 +303,14 @@ object Spliceable:
   // it is no terms at all, where the term refers to that value. It is unset for a term which
   // is anything else.
   //
-  // The class is known by its name alone, which is what a derivation has of it without the
-  // type as a value: the term is already one of the type the instance is for, so the name
-  // need only tell a class from the other variants of the sealed type it belongs to.
+  // The class is known by its full name — `a.b.Outer.Inner` — which is what a derivation has
+  // of it without the type as a value, and which tells it from a class of the same name
+  // declared somewhere else.
   def arguments(term: Term, name: Text, sole: Boolean)(using Quotes): Optional[Sequence[Term]] =
     given Contexts.Context = context
 
     def named(symbol: Symbols.Symbol): Boolean =
-      symbol.exists && symbol.name.stripModuleClassSuffix.mangledString == name.s
+      symbol.exists && scala.Universal.toString(symbol.fullName.stripModuleClassSuffix) == name.s
 
     // Whether a tree is what a value of the class is made by.
     def maker(tree: tpd.Tree): Boolean = unapplied(tree) match

@@ -883,6 +883,10 @@ object internal:
     val resolved = productType(tpe)
     resolved.termSymbol.or(resolved.symbol).lay("<none>".tt)(_.name)
 
+  private def fullCaseName(tpe: Type)(using Quotes): Text =
+    val resolved = productType(tpe)
+    resolved.termSymbol.or(resolved.symbol).lay("<none>".tt)(_.fullName)
+
   // `function.apply[types]`, ready to be applied to the term arguments. Up to Scala 3.10.1 the
   // `apply` of a polymorphic function type is a polymorphic *method* taking the term parameters;
   // from 3.10.2 it is a polymorphic method returning a function value, whose own `apply` takes
@@ -1067,6 +1071,7 @@ object internal:
     applyBind(tupleType, derivationType, accumulator, finalize).narrow[constructor[derivation]]
 
   def typeName[derivation: Lucid]: Macro[Text] = text(caseName(Type[derivation]))
+  def fullTypeName[derivation: Lucid]: Macro[Text] = text(fullCaseName(Type[derivation]))
 
   def variantLabels[derivation: Lucid]: Macro[List[Text]] =
     Term.list[Text](variants(Type[derivation]).map(child => text(child.name)))

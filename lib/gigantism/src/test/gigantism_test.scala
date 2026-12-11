@@ -786,6 +786,14 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
         spoken(armin)
       . assert(_ == -1)
 
+      test(m"A class is read as a value of the class it is"):
+        jests(Globe.Fool(12))
+      . assert(_ == 12)
+
+      test(m"A class of the same name in another object is not read"):
+        jests(Curtain.Fool(12))
+      . assert(_ == -1)
+
       test(m"A case of an enumeration is read as a value"):
         temper(Humour.Melancholic)
       . assert(_ == 2)

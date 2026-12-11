@@ -734,6 +734,15 @@ derives Quotable, Spliceable, Discernible
 
 case class Brace[content](first: content, second: content) derives Spliceable
 
+// Two classes of one name, each in an object of its own.
+sealed trait Clown
+
+object Globe:
+  case class Fool(jests: Int) extends Clown derives Quotable, Spliceable
+
+object Curtain:
+  case class Fool(jests: Int) extends Clown derives Quotable, Spliceable
+
 object Brace:
   given quotable: [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived
 
@@ -767,6 +776,10 @@ object Derived:
   def ordinal(humour: Term of Humour): Macro[Int] = Term(humour.value.let(_.ordinal).or(-1))
   def second(brace: Term of Brace[Int]): Macro[Int] = Term(brace.value.let(_.second).or(-1))
 
+  // The jests of a fool of the Globe, and of no other fool.
+  def jests(clown: Term of Clown): Macro[Int] =
+    Term(Universal.cast[Term of Globe.Fool](clown).value.let(_.jests).or(-1))
+
   def echoedPlayer: Macro[Boolean] =
     val term: Term of Player = Term(burbage)
     Term(term.value.let(_ == burbage).or(false))
@@ -799,6 +812,7 @@ inline def spoken(inline player: Player): Int = ${Derived.lines('player)}
 inline def act(inline departure: Departure): Int = ${Derived.act('departure)}
 inline def temper(inline humour: Humour): Int = ${Derived.ordinal('humour)}
 inline def second(inline brace: Brace[Int]): Int = ${Derived.second('brace)}
+inline def jests(inline clown: Clown): Int = ${Derived.jests('clown)}
 inline def echoedPlayer: Boolean = ${Derived.echoedPlayer}
 inline def echoedHumour: Boolean = ${Derived.echoedHumour}
 inline def echoedDeparture: Boolean = ${Derived.echoedDeparture}
