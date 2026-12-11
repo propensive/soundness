@@ -465,6 +465,16 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           discernible.equal(first, Set(1, 2, 3)) )
       . assert(_ == (true, true, true, false))
 
+      test(m"ledgers are the same only if their entries are in the same order"):
+        val first = Ledger(1 -> t"one", 2 -> t"two")
+        val second = Ledger(2 -> t"two", 1 -> t"one")
+        val discernible = summon[Ledger[Int, Text] is Discernible]
+
+        ( first == Ledger(1 -> t"one", 2 -> t"two"), first == second,
+          discernible.hash(first) == discernible.hash(Ledger(1 -> t"one", 2 -> t"two")),
+          first == Ledger(1 -> t"one") )
+      . assert(_ == (true, false, true, false))
+
       test(m"maps are the same if each key has the same value"):
         val discernible = summon[Map[Int, Weight] is Discernible]
         val first = Map(1 -> Weight(1.0), 2 -> Weight(Double.NaN))
