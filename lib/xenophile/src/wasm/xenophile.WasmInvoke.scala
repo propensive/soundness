@@ -383,7 +383,7 @@ object WasmInvoke extends Materializer:
           // gets re-wrapped as one vararg element).
           case "tuple" =>
             val elements = args.map(descriptor).to(proscenium.List)
-            Term.Apply(marker(t"witTuple"), Term.varargs(Type[Any], elements))
+            Term.Apply(marker(t"witTuple"), Term.variadic(Type[Any], elements))
 
           case "result" =>
             def arm(tpe: Foreign.Type): Term = tpe match
@@ -682,7 +682,7 @@ object WasmInvoke extends Materializer:
     val operands =
       List[Term](classOfCarrier, descriptor(prototype.result)) ++ receiverPair ++ argumentPairs
 
-    val varargs = Term.varargs(Type[Any], operands.to(proscenium.List))
+    val varargs = Term.variadic(Type[Any], operands.to(proscenium.List))
 
     decode(Term.Apply(witImportCall, Term(module.s), Term(importName.s), varargs))
     . narrow[result]
@@ -724,7 +724,7 @@ object WasmInvoke extends Materializer:
         ( marker(t"witImportCall"),
           Term(module.s),
           Term(s"[resource-drop]$topic"),
-          Term.varargs(Type[Any], operands) )
+          Term.variadic(Type[Any], operands) )
 
     '{  $call
         ()  }

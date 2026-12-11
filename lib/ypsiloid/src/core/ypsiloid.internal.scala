@@ -138,7 +138,7 @@ object internal:
     val partOrigins: List[(Int, Int)] = Interpolation.decodeOrigins[origins]
 
     val insertions: IndexedSeq[Term of Any] = insertions0.absolve match
-      case Term.Varargs(insertions) => List.iterator(insertions).toIndexedSeq
+      case Term.Variadic(insertions) => List.iterator(insertions).toIndexedSeq
 
     val (parts2, spreads) = preprocess(parts)
     val source: String = parts2.stdlib.mkString(MarkerString)
@@ -312,7 +312,7 @@ object internal:
 
         ' {
             val all =
-              ${Term.varargs[Iterable[Yaml.Ast]](pieces)}
+              ${Term.variadic[Iterable[Yaml.Ast]](pieces)}
               . foldLeft(scala.collection.immutable.List.empty[Yaml.Ast])(_ ++ _)
             Yaml.Ast.Sequence(Array.from(all))
           }
@@ -346,7 +346,7 @@ object internal:
 
         ' {
             val all =
-              ${Term.varargs[Iterable[(String, Yaml.Ast)]](pieces)}
+              ${Term.variadic[Iterable[(String, Yaml.Ast)]](pieces)}
               . foldLeft(scala.collection.immutable.List.empty[(String, Yaml.Ast)])(_ ++ _)
 
             val arr = new scala.Array[Any](all.length*2)

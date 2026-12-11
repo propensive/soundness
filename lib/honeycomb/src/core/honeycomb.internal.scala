@@ -120,7 +120,7 @@ object internal:
 
       '{Universal.cast[Name[CssClass]](${Term(label)}.tt)}
 
-    val varargs = Term.varargs[Name[CssClass]](names.to(proscenium.List))
+    val varargs = Term.variadic[Name[CssClass]](names.to(proscenium.List))
     '{new ClassList(Set($varargs*)) { type Topic = name }}
 
   // The lists of this file are the stdlib's, taken apart by `::`; the parts and origins which
@@ -203,7 +203,7 @@ object internal:
             nextHole()
 
             val keys = pattern.attributes.keys.stdlib.toList.map(Term(_)).to(proscenium.List)
-            val others: Term of Iterable[Text] = '{scala.List(${Term.varargs[Text](keys)}*)}
+            val others: Term of Iterable[Text] = '{scala.List(${Term.variadic[Text](keys)}*)}
 
             ' {
                 $expr &&
@@ -415,7 +415,7 @@ object internal:
       macroPos
 
     val insertions: Seq[Term of Any] = insertions0.absolve match
-      case Term.Varargs(insertions) => proscenium.List.iterator(insertions).toList
+      case Term.Variadic(insertions) => proscenium.List.iterator(insertions).toList
 
     var holes: scala.collection.immutable.Map[Ordinal, Html.Hole] =
       scala.collection.immutable.Map()
@@ -630,9 +630,9 @@ object internal:
         val array: Expr[Any] =
           if pieces.forall(_.tpe <:< Type[Html.Node]) then
             val terms = pieces.map(_.narrow[Html.Node]).to(proscenium.List)
-            '{Array[Html.Node](${Term.varargs[Html.Node](terms)}*)}
+            '{Array[Html.Node](${Term.variadic[Html.Node](terms)}*)}
           else
-            '{Html.nodes(proscenium.List[Html](${Term.varargs[Html](pieces.to(proscenium.List))}*))}
+            '{Html.nodes(proscenium.List[Html](${Term.variadic[Html](pieces.to(proscenium.List))}*))}
 
         Universal.cast[Expr[Array[Html.Node]^{}]](array)
 
@@ -727,7 +727,7 @@ object internal:
   :   Macro[result] =
 
     val arguments: Seq[Term of (String, Any)] = attributes0.absolve match
-      case Term.Varargs(arguments) => proscenium.List.iterator(arguments).toList
+      case Term.Variadic(arguments) => proscenium.List.iterator(arguments).toList
 
     val attributes: Seq[Term of Optional[(Text, Optional[Text])]] =
       Type[thisType].absolve match

@@ -54,7 +54,7 @@ object internal:
       . map(_.narrow[operand])
       . reverse
 
-    '{Set(${Term.varargs[operand](found)}*)}
+    '{Set(${Term.variadic[operand](found)}*)}
 
   def general[operand <: StaticAnnotation: Lucid, self: Lucid, plane: Lucid, limit: Lucid]
   :   Macro[(self is Annotated by operand on plane under limit)] =
@@ -84,7 +84,7 @@ object internal:
         '{(${Term(parameter.name.s)}.tt, ${matching[operand](parameter.annotations)})}
 
       val fields: Term of Map[Text, Set[operand]] =
-        '{Map(${Term.varargs[(Text, Set[operand])](entries)}*)}
+        '{Map(${Term.variadic[(Text, Set[operand])](entries)}*)}
 
       annotated match
         case field :: more if List.size(more) == 0 =>
@@ -108,7 +108,7 @@ object internal:
 
       ' {
           Annotated.AnnotatedSubtypes[operand, self, plane, limit]
-            ( Map(${Term.varargs[(Text, Set[operand])](subtypes)}*) )
+            ( Map(${Term.variadic[(Text, Set[operand])](subtypes)}*) )
         }
 
 
@@ -201,7 +201,7 @@ object internal:
         val pair: Term of (Text, Text) = '{($label.tt, $text)}
         List(pair)
 
-    '{Map(${Term.varargs[(Text, Text)](pairs)}*)}
+    '{Map(${Term.variadic[(Text, Text)](pairs)}*)}
 
   def relabelling[self: Lucid, format: Lucid]: Macro[Map[Text, Text]] =
     renames[format](fieldSymbols(Type[self]))
@@ -216,7 +216,7 @@ object internal:
 
     val names: List[Term of Text] = annotated.map: field => '{${Term(field.name.s)}.tt}
 
-    '{Set(${Term.varargs[Text](names)}*)}
+    '{Set(${Term.variadic[Text](names)}*)}
 
   // The `annotation` on the type itself, rebuilt once at the expansion site — the last one
   // declared, as `Annotated`'s `annotations.head` read it — or `Unset`.
@@ -297,15 +297,15 @@ object internal:
           type Result = value
 
           private val lambdas: scala.collection.immutable.Map[Text, Self => Result] =
-            scala.collection.immutable.Map(${Term.varargs[(Text, entity => value)](readers)}*)
+            scala.collection.immutable.Map(${Term.variadic[(Text, entity => value)](readers)}*)
 
           private val lenses
           :   scala.collection.immutable.Map[Text, Lens from entity onto value] =
 
             scala.collection.immutable.Map
-              ( ${Term.varargs[(Text, Lens from entity onto value)](writers)}* )
+              ( ${Term.variadic[(Text, Lens from entity onto value)](writers)}* )
 
-          def names(entity: Self): List[Text] = List(${Term.varargs[Text](readable.map(label))}*)
+          def names(entity: Self): List[Text] = List(${Term.variadic[Text](readable.map(label))}*)
           def select(entity: entity, name: Text): Result = lambdas(name)(entity)
 
           override def lens(name: Text): Optional[Lens from Self onto Result] =

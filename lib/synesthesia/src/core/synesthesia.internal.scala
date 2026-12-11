@@ -60,7 +60,7 @@ object internal:
     val parts: List[String] =
       context.value.or(halt(m"the interpolated string is not a literal")).parts.to(List)
 
-    val arguments = arguments0.absolve match case Term.Varargs(arguments) => arguments
+    val arguments = arguments0.absolve match case Term.Variadic(arguments) => arguments
 
     // Hoisted from the `map` below: a quote (with its implicit summons) inside a combinator
     // lambda in a macro risks the `wildApprox` crash.
@@ -348,7 +348,7 @@ object internal:
                           def mimeType(plain: Term of Text): Term of Text =
                             ' {
                                 ($annotation.mimeType: Optional[Text]).or:
-                                  if List(${Term.varargs[Text](uiUris)}*).exists(_ == $uri)
+                                  if List(${Term.variadic[Text](uiUris)}*).exists(_ == $uri)
                                   then t"text/html;profile=mcp-app"
                                   else $plain
                               }
@@ -468,8 +468,8 @@ object internal:
             ' {
                 val inputSchema =
                   JsonSchema.Object
-                    ( properties = Map(${Term.varargs[(Text, JsonSchema)](properties)}*),
-                      required   = List(${Term.varargs[Text](required)}*) )
+                    ( properties = Map(${Term.variadic[(Text, JsonSchema)](properties)}*),
+                      required   = List(${Term.variadic[Text](required)}*) )
 
                 val outputSchema =
                   JsonSchema.Object
@@ -510,7 +510,7 @@ object internal:
                 arguments    =
                   $ {
                       if arguments.nil then '{Unset}
-                      else '{List(${Term.varargs[Mcp.PromptArgument](arguments)}*)}
+                      else '{List(${Term.variadic[Mcp.PromptArgument](arguments)}*)}
                     } )
           }
 
@@ -537,7 +537,7 @@ object internal:
                 description = $about,
                 mimeType    =
                   ($annotation.mimeType: Optional[Text]).or:
-                    if List(${Term.varargs[Text](uiUris)}*).exists(_ == $uri)
+                    if List(${Term.variadic[Text](uiUris)}*).exists(_ == $uri)
                     then t"text/html;profile=mcp-app"
                     else $plain )
           }
@@ -556,12 +556,12 @@ object internal:
     ' {
         new Mcp.Specification:
           type Self = interface
-          def tools(): List[Mcp.Tool] = List(${Term.varargs[Mcp.Tool](toolEntries)}*)
+          def tools(): List[Mcp.Tool] = List(${Term.variadic[Mcp.Tool](toolEntries)}*)
 
           def resources(): List[Mcp.Resource] =
-            List(${Term.varargs[Mcp.Resource](resourceEntries)}*)
+            List(${Term.variadic[Mcp.Resource](resourceEntries)}*)
 
-          def prompts(): List[Mcp.Prompt] = List(${Term.varargs[Mcp.Prompt](promptEntries)}*)
+          def prompts(): List[Mcp.Prompt] = List(${Term.variadic[Mcp.Prompt](promptEntries)}*)
 
           def invokeTool(server: interface, client: Mcp.Client, method: Text, input: Json): Json =
             $toolInvocation(server)(method, input, client)

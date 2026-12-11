@@ -122,7 +122,7 @@ object internal:
   :   Macro[Http.Response] =
 
     headers.narrow[Seq[Any]].absolve match
-      case Term.Varargs(terms) =>
+      case Term.Variadic(terms) =>
         val (method0, _, headers) = expand(terms)
         val method: Term of Http.Method = method0.or('{Http.Post})
 
@@ -176,7 +176,7 @@ object internal:
   :   Macro[Http.Response] =
 
     headers.absolve match
-      case Term.Varargs(terms) =>
+      case Term.Variadic(terms) =>
         val (method0, _, headers) = expand(terms)
         val method: Term of Http.Method = method0.or('{Http.Get})
 
@@ -206,7 +206,7 @@ object internal:
 
   def response(headers: Term of Seq[Any]): Macro[Http.Response.Protoresponse | Http.Response] =
     headers.absolve match
-      case Term.Varargs(terms) =>
+      case Term.Variadic(terms) =>
         val served: Optional[Term of (Http.Response.Protoresponse | Http.Response)] = terms match
           case '{$value: valueType} :: Nil =>
             Term.summon[(? >: valueType) is Servable].let: servable =>

@@ -95,7 +95,7 @@ object internal:
     // The names are quoted as plain strings and converted at runtime: quoting `Text` values
     // directly gives the expansion a result type whose opaque `Text` freshens against a
     // capture-checked expansion site.
-    '{List(${Term.varargs[String](names)}*).map(_.tt)}
+    '{List(${Term.variadic[String](names)}*).map(_.tt)}
 
   // The dispatcher is a function, whose type captures, so it is a term known by a bound; its
   // quote gives the type of its parameter, which is not inferred from a bound.
@@ -215,7 +215,7 @@ object internal:
 
         if notification then
           ' {
-              val json = Map(${Term.varargs[(String, Json)](entries)}*).in[Json]
+              val json = Map(${Term.variadic[(String, Json)](entries)}*).in[Json]
 
               safely[Async.Error]:
                 JsonRpc.notification($url, $methodName, json)
@@ -235,7 +235,7 @@ object internal:
                 """
 
             ' {
-                val json = Map(${Term.varargs[(String, Json)](entries)}*).in[Json]
+                val json = Map(${Term.variadic[(String, Json)](entries)}*).in[Json]
 
                 // An explicit throwing tactic rather than `unsafely`, as in
                 // `client` below: the await's failure throws in place for the
@@ -277,7 +277,7 @@ object internal:
 
                 entry
 
-            '{Map(${Term.varargs[(String, Json)](entries)}*).in[Json]}
+            '{Map(${Term.variadic[(String, Json)](entries)}*).in[Json]}
 
         val result = resultOf(method)
         val methodName: Term of Text = Term(method.name)

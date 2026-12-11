@@ -70,7 +70,7 @@ object internal:
           case Type.Union(left, right) => List.concat(recur(left), recur(right))
           case other                   => List(constant(other).narrow[set])
 
-        '{List[set](${Term.varargs(recur(Type[set]))}*)}
+        '{List[set](${Term.variadic(recur(Type[set]))}*)}
 
       case _ =>
         constant(phantom)

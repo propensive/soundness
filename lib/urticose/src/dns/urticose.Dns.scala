@@ -101,7 +101,7 @@ object Dns:
         // combinator lambda in a macro risks the `wildApprox` crash.
         def liftLabel(label: Text): Term of Text = '{${Term(label.s)}.tt}
 
-        val labels = Term.varargs[Text](name.labels.map(liftLabel))
+        val labels = Term.variadic[Text](name.labels.map(liftLabel))
         '{Name.unchecked(List($labels*))}
 
     // For names whose labels are known to satisfy the limits: the wire parser's and the

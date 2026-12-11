@@ -139,9 +139,9 @@ entry .Term   a term of a program, as a macro sees it: `Term of Int` is one whos
       `Term.array[element](terms*)` takes the terms one by one, or a list or an array of them
       with `*`, and is a `Term of (Array[element]^{})`. The `ClassTag` of the elements is found
       where the macro is expanded, and the expansion fails if there is none.
-  entry .varargs   a list of terms as a repeated argument
-      `Term.varargs[element](terms)` is a `Term of scala.Seq[element]`, spliced as
-      `${…}*`. A second form, `Term.varargs(element, terms)`, takes the element type as a
+  entry .variadic   a list of terms as a repeated argument
+      `Term.variadic[element](terms)` is a `Term of scala.Seq[element]`, spliced as
+      `${…}*`. A second form, `Term.variadic(element, terms)`, takes the element type as a
       `Type`, for a parameter of a method the macro has looked up.
   entry .tuple   the term for a tuple of terms, in order, whatever the type of each
   entry .lambda   the term for a function of one parameter or of two, each a name and a type
@@ -174,9 +174,9 @@ entry .Term   a term of a program, as a macro sees it: `Term of Int` is one whos
   entry .call   the application of a member of a given name, with the overload resolved from the arguments
   entry .betaReduce   the same term, with a function literal applied where it is written replaced by its body
   entry .parts   the literal parts of an interpolated string, each a `Term.Literal of String` with its own position
-  entry .Varargs   matches a repeated argument which was written out, giving its terms as a `List`
+  entry .Variadic   matches a repeated argument which was written out, giving its terms as a `List`
     detail
-        The counterpart of `Term.varargs`: `case Term.Varargs(elements) =>` matches a `Term
+        The counterpart of `Term.variadic`: `case Term.Variadic(elements) =>` matches a `Term
         of scala.Seq[element]` written as literal arguments.
     entry .unapply   the terms of a repeated argument, if they were written out one by one
   entry .Apply   the shape of a term which applies a function to one clause of arguments
@@ -236,8 +236,8 @@ entry .TermShapes   the mixin holding the shapes of `Term` which decide what is 
   entry #New   the shape of a term which is `new` of a type, before its constructor is applied
       Matched only: a new instance is made with `Term.construct`.
   entry #Repeated   the elements of a repeated argument, written out
-      Found beneath a `Term.Typed`. `Term.Varargs` matches the two together, and
-      `Term.varargs` makes them.
+      Found beneath a `Term.Typed`. `Term.Variadic` matches the two together, and
+      `Term.variadic` makes them.
   entry #Closure   the shape of a term which makes a function value of a method
   entry #Lambda   the shape of a function literal: `Term.Lambda(parameters, body)`
     detail

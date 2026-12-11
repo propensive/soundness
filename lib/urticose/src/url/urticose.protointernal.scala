@@ -102,7 +102,7 @@ object protointernal:
       Interpolation.literalOrigins(context, parts.length).stdlib.toList
 
     val insertionTerms: List[Term of Any] = insertions.absolve match
-      case Term.Varargs(terms) => proscenium.List.iterator(terms).toList
+      case Term.Variadic(terms) => proscenium.List.iterator(terms).toList
 
     // Each substitution as the `Url.Fragment` its `Insertion` makes of it, and the text which
     // stands for it while the literal is checked: a substitution declares that text as its

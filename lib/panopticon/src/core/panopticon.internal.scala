@@ -515,7 +515,7 @@ object internal:
     // `parseLambda` takes any term, and the single-lambda branch applies the lambda as it is,
     // so the pure view loses nothing.
     lambdasExpr.narrow[Seq[Any]] match
-      case Term.Varargs(terms) =>
+      case Term.Variadic(terms) =>
         val lambdas: List[Term] = proscenium.List.iterator(terms).toList
 
         if lambdas.isEmpty then valueExpr else

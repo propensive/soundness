@@ -253,7 +253,7 @@ object internal:
     val partOrigins: List[(Int, Int)] = Interpolation.decodeOrigins[origins]
 
     val insertions: IndexedSeq[Term of Any] = insertions0.absolve match
-      case Term.Varargs(insertions) => List.iterator(insertions).toIndexedSeq
+      case Term.Variadic(insertions) => List.iterator(insertions).toIndexedSeq
 
     val (parts2, spreads) = preprocess(parts)
     // The parts are `String`s, so `join` (which is `Text`-only) does not apply.
@@ -498,13 +498,13 @@ object internal:
             ' {
                 Json.Ast.arr
                   ( Universal.cast[Array[Any]^{}]
-                      ( Array[Json.Ast](${Term.varargs[Json.Ast](values)}*) ) )
+                      ( Array[Json.Ast](${Term.variadic[Json.Ast](values)}*) ) )
               }
 
           case Some(rest) =>
             ' {
                 val all =
-                  scala.collection.immutable.List(${Term.varargs[Json.Ast](values)}*) ++ $rest
+                  scala.collection.immutable.List(${Term.variadic[Json.Ast](values)}*) ++ $rest
 
                 Json.Ast.arr(Universal.cast[Array[Any]^{}](Array.from(all)))
               }
@@ -541,8 +541,8 @@ object internal:
 
           ' {
               Json.Ast.obj
-                ( Array[String](${Term.varargs[String](keys)}*),
-                  Universal.cast[Array[Any]^{}](Array[Json.Ast](${Term.varargs[Json.Ast](values)}*)) )
+                ( Array[String](${Term.variadic[String](keys)}*),
+                  Universal.cast[Array[Any]^{}](Array[Json.Ast](${Term.variadic[Json.Ast](values)}*)) )
             }
         else
           val groups: List[Rest] =
@@ -555,7 +555,7 @@ object internal:
           ' {
               val all =
                 scala.collection.immutable.List
-                  ( ${Term.varargs[Iterable[(String, Json.Ast)]](groups)}* )
+                  ( ${Term.variadic[Iterable[(String, Json.Ast)]](groups)}* )
 
                 . foldLeft(scala.collection.immutable.List.empty[(String, Json.Ast)])(_ ++ _)
 
@@ -1326,13 +1326,13 @@ object internal:
           val tactic: Tactic[Json.Error] = $summonedTactic
 
           val keys: Array[String]^{} =
-            Json.Parsable.wireKeys(Array[String](${Term.varargs[String](names)}*), $renames)
+            Json.Parsable.wireKeys(Array[String](${Term.variadic[String](names)}*), $renames)
 
           val table: Json.KeyTable = Json.KeyTable(keys)
           lazy val instances: Array[Json.Field | Null]^{} =
-            Array[Json.Field | Null](${Term.varargs[Json.Field | Null](fieldInstances)}*)
+            Array[Json.Field | Null](${Term.variadic[Json.Field | Null](fieldInstances)}*)
 
-          lazy val fallbacks: Array[Any]^{} = Array[Any](${Term.varargs[Any](defaults)}*)
+          lazy val fallbacks: Array[Any]^{} = Array[Any](${Term.variadic[Any](defaults)}*)
 
           new Json.Parsable:
             type Self = value
@@ -1455,10 +1455,10 @@ object internal:
           val tagField: Text = Json.Parsable.discriminantField(discriminable)
 
           val wireVariants: Array[String]^{} =
-            Json.Parsable.wireKeys(Array[String](${Term.varargs[String](names)}*), $renames)
+            Json.Parsable.wireKeys(Array[String](${Term.variadic[String](names)}*), $renames)
 
           lazy val variants: Array[Json.Field]^{} =
-            Array[Json.Field](${Term.varargs[Json.Field](variantInstances)}*)
+            Array[Json.Field](${Term.variadic[Json.Field](variantInstances)}*)
 
           new Json.Parsable:
             type Self = value

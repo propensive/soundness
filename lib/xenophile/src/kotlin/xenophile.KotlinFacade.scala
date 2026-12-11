@@ -107,7 +107,7 @@ object KotlinFacade:
 
   // The terms of the arguments of a `Dynamic` application, which are written out one by one.
   private def operands(arguments: Term of Seq[Any])(using Quotes): List[Term] = arguments match
-    case Term.Varargs(terms) => proscenium.List.iterator(terms).toList
+    case Term.Variadic(terms) => proscenium.List.iterator(terms).toList
     case _                   => halt(m"the arguments must be passed directly")
 
   private def literal(name: Term of String)(using Quotes): Text =
@@ -821,7 +821,7 @@ object KotlinFacade:
     val classSymbol = jvmClass(tpe)
 
     val single: Optional[Term] = arguments match
-      case Term.Varargs(values) =>
+      case Term.Variadic(values) =>
         proscenium.List.iterator(values).toList match
           case List(single) => single
           case _            => Unset
@@ -983,7 +983,7 @@ object KotlinFacade:
 
       val rest = args.drop(fixed.length).map: argument => cast(bare(argument), target)
 
-      front :+ Term.varargs(target, rest.to(proscenium.List))
+      front :+ Term.variadic(target, rest.to(proscenium.List))
 
     refined(Term.Apply(receiver(self, tpe).select(method), adaptedArgs*), prototype.result)
 
@@ -1095,7 +1095,7 @@ object KotlinFacade:
 
     val trailer = List[Term](Term[Int, Int](mask), '{null})
     val boxed = (receiver(self, tpe) :: values ::: trailer).to(proscenium.List)
-    val arguments = Term.varargs[Any | Null](boxed)
+    val arguments = Term.variadic[Any | Null](boxed)
 
     val call: Term =
       ' {
@@ -1175,7 +1175,7 @@ object KotlinFacade:
     val className = classNameOf(tpe)
 
     val pairs: List[(Text, Term)] = arguments match
-      case Term.Varargs(terms) => proscenium.List.iterator(terms).toList.map:
+      case Term.Variadic(terms) => proscenium.List.iterator(terms).toList.map:
         case '{($key: String, $value: v)} => (literal(key), value.untyped)
         case other                        => (t"", other)
 
@@ -1263,7 +1263,7 @@ object KotlinFacade:
 
       if KotlinDialect.members(className, name).exists(!_.property) then
         val component =
-          applied(self, Term[String, String](name.s), Term.varargs[Any](proscenium.Nil))
+          applied(self, Term[String, String](name.s), Term.variadic[Any](proscenium.Nil))
 
         components(index + 1, component :: acc)
       else
