@@ -950,7 +950,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == (Unset, Unset, false))
 
       test(m"an optimized map equals the map it was made from"):
-        optimized == court && court == optimized && optimized.hashCode == court.hashCode
+        optimized == court && court == optimized && Universal.hashCode(optimized) == Universal.hashCode(court)
       . assert(_ == true)
 
       test(m"an optimized map has every entry of the map it was made from"):
@@ -1185,7 +1185,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == true)
 
       test(m"a fixed map equals the ordinary map of the same entries"):
-        court == plain && plain == court && court.hashCode == plain.hashCode
+        court == plain && plain == court && Universal.hashCode(court) == Universal.hashCode(plain)
       . assert(_ == true)
 
       test(m"a fixed map finds every key and no other"):

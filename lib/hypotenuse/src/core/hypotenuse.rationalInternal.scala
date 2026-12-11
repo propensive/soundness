@@ -763,7 +763,7 @@ object rationalInternal:
 
     def apply(value: Double): Q64 =
       if !JDouble.isFinite(value) then Nar
-      else if value == 0.0 then Zero
+      else if value.coincides(0.0) then Zero
       else
         val magnitude = doubleMagnitude(math.abs(value), Budget64)
 
@@ -801,7 +801,10 @@ object rationalInternal:
         ( inline left: Q64, inline right: Q64, inline strict: Boolean, inline greater: Boolean )
       :   Boolean =
 
-        if left == Long.MinValue || right == Long.MinValue then false else
+        // The universal comparison, by name: this body is inlined where the type is opaque,
+        // and an operator would be resolved again there.
+        if Universal.equal(left, Long.MinValue) || Universal.equal(right, Long.MinValue) then false
+        else
           val result = comparison(left, right)
 
           if greater then (if strict then result > 0 else result >= 0)
@@ -1108,7 +1111,7 @@ object rationalInternal:
 
     def apply(value: Double): Q32 =
       if !JDouble.isFinite(value) then Nar
-      else if value == 0.0 then Zero
+      else if value.coincides(0.0) then Zero
       else
         val magnitude = doubleMagnitude(math.abs(value), Budget32)
 
@@ -1143,7 +1146,10 @@ object rationalInternal:
         ( inline left: Q32, inline right: Q32, inline strict: Boolean, inline greater: Boolean )
       :   Boolean =
 
-        if left == Int.MinValue || right == Int.MinValue then false else
+        // The universal comparison, by name: this body is inlined where the type is opaque,
+        // and an operator would be resolved again there.
+        if Universal.equal(left, Int.MinValue) || Universal.equal(right, Int.MinValue) then false
+        else
           val result = comparison(left, right)
 
           if greater then (if strict then result > 0 else result >= 0)

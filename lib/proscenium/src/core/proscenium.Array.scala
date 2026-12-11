@@ -48,6 +48,14 @@ import scala.reflect.ClassTag
 // The total, `Optional`-returning read (`at`) lives in `concordance`, which sits above this
 // module; it is built from `length` and the bounds-partial `readUnchecked` below.
 object Array:
+  // Element by element, in order — for an array which nothing can write. A given is found by
+  // type and not by what a value captures, so it is found for an array which can still be
+  // written, too; but that array is not an `Array[element]^{}`, and the comparison is rejected.
+  given discernible: [element] => (element: Aggregate.Part[element])
+  =>  ((Array[element]^{}) is Discernible) =
+
+    new Aggregate.Indexed[Array[element]^{}](element)
+
   // Named `allocate`, not `apply`: the companion's `apply` is the frozen element-wise
   // literal, and a single-`Int` application must mean the one-element array, never a size.
   inline def allocate[element: ClassTag](size: Int): Array[element]^ =

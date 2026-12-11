@@ -46,6 +46,9 @@ import prepositional.*
 import spectacular.*
 
 object Digest:
+  // The bytes of the digest, whichever algorithm made it, as `equals` compares it.
+  given discernible: Digest is Discernible = Discernible.by[Digest](_.data)
+
   def apply[hash <: Algorithm](data: Data): Digest in hash = new Digest(data):
     type Form = hash
 

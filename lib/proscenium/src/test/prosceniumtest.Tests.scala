@@ -71,6 +71,10 @@ sealed trait Lineage derives Discernible
 case object Founder extends Lineage
 case class Heir(name: String, parent: Lineage) extends Lineage
 
+// Two records which each hold the other: neither instance can be built by building the other.
+case class Montague(name: String, foes: List[Capulet]) derives Discernible
+case class Capulet(name: String, foes: List[Montague]) derives Discernible
+
 // A sum whose variant has no instance of its own, and a field which `==` and the bits of it
 // tell apart differently.
 enum Omen derives Discernible:
@@ -555,6 +559,38 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         ( discernible.equal(first, second), discernible.hash(first) == discernible.hash(second),
           discernible.equal(first, third), lawful(first, third) )
       . assert(_ == (true, true, false, true))
+
+      test(m"frozen arrays of bytes are the same when their bytes are"):
+        val first: Array[Byte]^{} = Array[Byte](1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+        val second: Array[Byte]^{} = Array[Byte](1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+        val third: Array[Byte]^{} = Array[Byte](1, 2, 3, 4, 5, 6, 7, 8, 9, 11)
+        val prefix: Array[Byte]^{} = Array[Byte](1, 2, 3, 4, 5, 6, 7, 8, 9)
+        val discernible = summon[(Array[Byte]^{}) is Discernible]
+
+        ( first == second, discernible.hash(first) == discernible.hash(second), first == third,
+          first == prefix, lawful(first, third), lawful(first, prefix) )
+      . assert(_ == (true, true, false, false, true, true))
+
+      test(m"frozen arrays of records are compared by the records' instance"):
+        val first: Array[Heir]^{} = Array(Heir("Hal", Founder), Heir("Poins", Founder))
+        val second: Array[Heir]^{} = Array(Heir("Hal", Founder), Heir("Poins", Founder))
+        val third: Array[Heir]^{} = Array(Heir("Hal", Founder), Heir("Humphrey", Founder))
+        val empty: Array[Heir]^{} = Array[Heir]()
+
+        (first == second, first == third, first == empty, empty == Array[Heir](), lawful(first, third))
+      . assert(_ == (true, false, false, true, true))
+
+      test(m"two records which hold each other are each compared"):
+        val discernible = summon[Montague is Discernible]
+        val first = Montague("Romeo", List(Capulet("Tybalt", List(Montague("Mercutio", List())))))
+        val second = Montague("Romeo", List(Capulet("Tybalt", List(Montague("Mercutio", List())))))
+        val third = Montague("Romeo", List(Capulet("Tybalt", List(Montague("Benvolio", List())))))
+
+        ( discernible.equal(first, second), discernible.hash(first) == discernible.hash(second),
+          discernible.equal(first, third),
+          summon[Capulet is Discernible].equal(Capulet("Tybalt", List(first)), Capulet("Tybalt",
+          List(third))) )
+      . assert(_ == (true, true, false, false))
 
       test(m"a variant with no instance of its own is derived, not compared by `==`"):
         val discernible = summon[Omen is Discernible]
@@ -1270,3 +1306,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         demilitarize:
           "Hal".hashCode
       . assert(!_.nil)
+
+      test(m"== on the unit value needs no evidence but its own"):
+        (() == (), List(()) == List(()))
+      . assert(_ == (true, true))

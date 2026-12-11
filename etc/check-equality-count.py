@@ -23,7 +23,7 @@ SETS = ['lib/*/src/*', 'src/*']
 COLUMNS = [
   ('universalEqual', r'\bUniversal\.equals?\('),
   ('universalHash',  r'\bUniversal\.hash(?:Code)?\('),
-  ('hashMember',     r'\.hashCode\b|\.##'),
+  ('hashMember',     r'(?<!Universal)\.hashCode\b|\.##'),
   ('override',       r'\boverride\s+def\s+(?:equals|hashCode)\b'),
   ('canEqual',       r'\bCanEqual\b'),
   ('hashCollection', r'\b(?:HashMap|HashSet|LinkedHashMap|LinkedHashSet|TrieMap|ConcurrentHashMap'
@@ -75,9 +75,9 @@ def write(current):
       file.write('\t'.join([path]+[str(row[name]) for name, _ in COLUMNS])+'\n')
 
 
-def flagged():
-  """The modules `build.mill` compiles with `-Zbare-equality`."""
-  found = re.search(r'val bareEquality: Set\[String\] =\s*Set\(([^)]*)\)', open('build.mill').read())
+def exempt():
+  """The modules `build.mill` still compiles with universal equality."""
+  found = re.search(r'val universalEquality: Set\[String\] = Set\s*\((.*?)\n\n', open('build.mill').read(), re.S)
   return sorted(re.findall(r'"([^"]+)"', found.group(1))) if found else []
 
 
@@ -95,8 +95,10 @@ gauge = '  '.join(f'{name} {totals[name]}' for name, _ in COLUMNS)
 
 if '--totals' in sys.argv:
   print(gauge)
-  every, on = list(modules()), set(flagged())
-  print(f'{len(on)} of {len(every)} source sets compiled with -Zbare-equality')
+  off = exempt()
+  benches = [name for name in modules() if name.endswith('.bench')]
+  print(f'{len(off)} modules and {len(benches)} benchmark modules still have universal equality:')
+  print('  '+' '.join(off))
   raise SystemExit(0)
 
 if '--update' in sys.argv:

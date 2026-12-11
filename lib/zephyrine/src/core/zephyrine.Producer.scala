@@ -485,7 +485,7 @@ object Producer:
 
     // A name, encoded as UTF-8 with nothing escaped, through the cache.
     update def name(text: String): Unit =
-      val hash = text.hashCode
+      val hash = Universal.hashCode(text)
       val slot = ((hash ^ (hash >>> 16)) & (Utf8Writer.NameSlots - 1))*2
       val cached = names(slot + 1)
 

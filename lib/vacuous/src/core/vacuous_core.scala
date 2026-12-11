@@ -115,8 +115,10 @@ extension [value](java: ju.Optional[value])
   def optional: Optional[value] = if java.isEmpty then Unset else java.get.nn
 
 extension [value](optional: Optional[value])(using Optionality[optional.type])
-  inline def absent: Boolean = optional == Unset
-  inline def present: Boolean = optional != Unset
+  // Whether the value is `Unset` is whether it is that one object, whatever equality the type
+  // of a present value has.
+  inline def absent: Boolean = Universal.equal(optional, Unset)
+  inline def present: Boolean = !Universal.equal(optional, Unset)
 
   // The foundation extraction, private to these combinators: after an `absent` test, the
   // union's only remaining inhabitant is a `value`, so the cast is a no-op at runtime. Every

@@ -2272,7 +2272,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
 
       test(m"An expression outside the vocabulary of lanes cannot be read"):
         demilitarize:
-          data(1, 8).simd(byte => byte.hashCode)
+          data(1, 8).simd(byte => Universal.hashCode(byte))
         . map(_.message.contains("cannot be compiled into a loop over lanes"))
       . assert(_ == List(true))
 
