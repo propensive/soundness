@@ -819,7 +819,7 @@ object internal:
   // the bare `Array[Long]`, which the capture checker reads as mutable (#2249). This binds the
   // member type itself, dealiased beneath its annotations as the pattern dealiases it.
   private def bindField[result](product: Type, field: Symbol.Field)
-    ( lambda: [field] => Lucid[field] => result )
+    ( lambda: ([field] => Lucid[field] => result)^ )
     ( using Quotes )
   :   result =
 
