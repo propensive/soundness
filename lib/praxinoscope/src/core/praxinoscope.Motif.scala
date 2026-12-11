@@ -33,13 +33,15 @@
 package praxinoscope
 
 import scala.collection.mutable.ArrayBuffer
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
 import denominative.*
 import denominative.dysasymptotics.linearSize
 import fulminate.*
-import gigantism.{Quotable, derived}
+import gigantism.{Quotable, Term, derived}
+import prepositional.*
 import rudiments.*
 import vacuous.*
 
@@ -69,6 +71,12 @@ object Motif:
   val maxRepetition: Int = 1000
 
   private val stagedMotifs: Registry.Shared[String, Motif] = Registry.Shared()
+
+  // A motif is written out as the call which reconstructs it, `staged`, and not as its
+  // constructor: its program is made once for a pattern, and its node is not written at all.
+  given quotable: Motif is Quotable:
+    def quote(motif: Motif)(using Quotes): Term of Motif =
+      '{Motif.staged(${Term(motif.pattern.s)}.tt, ${Term(motif.captures)}, ${Term(motif.program)})}
 
   // Reconstructs a compile-time-staged Motif. A `case r"…" =>` expansion runs its extractor
   // construction on EVERY match, so the program (by-name) is materialized only on the first
