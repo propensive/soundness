@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 2 0 01630f80d829316a1bbb1627b7bf0ce4
++     `String`, and a `Typeable` so that `case text: Text` matches a `String`. All are in implicit
++     scope; none needs an import.
+
+@ 0 4 0 08eadfeeee35ce321341cf90130c72c9

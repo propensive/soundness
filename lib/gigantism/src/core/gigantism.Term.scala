@@ -257,6 +257,7 @@ object Term extends scala.caps.Pure, TermShapes:
 
         // A frozen array's `^{}` is made `any.rd` again inside a quote, so the type of the
         // term is stated here, once, for every macro which makes an array.
+        // [quote-wall] a frozen literal built inside the quote re-minted at the splice
         Universal.cast[Term of (Array[element]^{})]:
           '{Array[element](${varargs[element](terms).expr}*)(using ${tag.expr})}.term
 

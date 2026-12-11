@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 1719e4cfb25b132e0f7086b523645bf0
++   entry .quotable   writes a hostname out as a term, for macros which build one
+
+@ 0 1 0 0704cd40ff2aa7fc1874a3cc7c7a242b
++     entry .quotable   writes a name out as a term, for macros which build one
+
+@ 0 1 0 1712e071621ab8c40eed3f66a1151e32
++     entry .quotable   writes an address out as a term, for macros which build one

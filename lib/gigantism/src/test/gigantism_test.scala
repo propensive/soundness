@@ -647,6 +647,80 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
         yielded[String]("trim")
       . assert(_ == t"either java.lang.String or scala.Null")
 
+    suite(m"Values written out as terms and read back"):
+      test(m"A list is written out as its own literal"):
+        sonnets
+      . assert(_ == List(14, 28, 42))
+
+      test(m"An empty list is written out"):
+        nothing
+      . assert(_ == List.empty[Text])
+
+      test(m"A sequence is written out as its own literal"):
+        acts
+      . assert(_ == Sequence(1, 2, 3, 4, 5))
+
+      test(m"A set of texts is written out with its instance"):
+        fools
+      . assert(_ == Set(t"Feste", t"Touchstone"))
+
+      test(m"A map is written out from its entries"):
+        casts
+      . assert(_ == Map(t"Hamlet" -> 30, t"Lear" -> 25))
+
+      test(m"A ledger is written out in its order"):
+        procession.keys
+      . assert(_ == List(t"Puck", t"Ariel"))
+
+      test(m"A pair is written out"):
+        pair
+      . assert(_ == (t"Macbeth", 5))
+
+      test(m"A list literal written by hand is read as a value"):
+        summed(List(14, 28, 42))
+      . assert(_ == 84)
+
+      test(m"A list of many elements is read as a value"):
+        summed(List(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14))
+      . assert(_ == 105)
+
+      test(m"An empty list is read as a value"):
+        summed(List.empty[Int])
+      . assert(_ == 0)
+
+      test(m"Nil is read as a value"):
+        summed(Nil)
+      . assert(_ == 0)
+
+      test(m"A list which is not a literal is not a value"):
+        val numbers = List(1, 2)
+        summed(numbers)
+      . assert(_ == -1)
+
+      test(m"A set literal is read as a value"):
+        greatest(Set(14, 154, 37))
+      . assert(_ == 154)
+
+      test(m"A map literal is read as a value"):
+        speeches(Map(3 -> 30, 5 -> 25))
+      . assert(_ == 30)
+
+      test(m"A list which is written out is read back"):
+        echoedList
+      . assert(_ == true)
+
+      test(m"A set which is written out is read back"):
+        echoedSet
+      . assert(_ == true)
+
+      test(m"A map which is written out is read back"):
+        echoedMap
+      . assert(_ == true)
+
+      test(m"A repeated argument of terms is spread where it is spliced"):
+        spread
+      . assert(_ == List(1, 2))
+
     suite(m"Macros declared by their result"):
       test(m"A macro declared as a Macro is spliced"):
         twice(21)

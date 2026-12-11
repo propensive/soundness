@@ -514,14 +514,14 @@ entry .Fsa   a whole-input matcher generated as the code compiles: a static auto
 entry .internal   the staging of motifs and programs into compiled code, and the static matcher generator
   hidden
   detail
-      Not for direct use: the `ToExpr` givens which let kaleidoscope's `r"…"` macro splice a
+      Not for direct use: the `Quotable` givens which let kaleidoscope's `r"…"` macro splice a
       `Motif` (as a `Motif.staged` call), a `Motif.Program`, each `Motif.Program.Op` and each
       `Motif.Node.Anchor` into the extractor it emits, and `matcher`, which compiles a program
       by subset construction to the `Fsa` a captureless literal uses.
-  entry .anchor   `ToExpr[Motif.Node.Anchor]`
-  entry .op   `ToExpr[Program.Op]`
-  entry .program   `ToExpr[Program]`: the ops as an array literal
-  entry .motif   `ToExpr[Motif]`: a `Motif.staged(pattern, captures, program)` call, cached by pattern
+  entry .anchor   `Motif.Node.Anchor is Quotable`
+  entry .op   `Program.Op is Quotable`
+  entry .program   `Program is Quotable`: the ops as an array literal
+  entry .motif   `Motif is Quotable`: a `Motif.staged(pattern, captures, program)` call, cached by pattern
   entry .maxStates   the cap on a generated automaton: 512 states, above which `.matcher` declines
   entry .matcher   generates an `Fsa` expression for a program, or `Unset`
       Subset construction to a dense table over the alphabet's equivalence classes, with a

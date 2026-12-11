@@ -99,7 +99,11 @@ object Spliceable:
 
   given pair: [left: {Lucid, Spliceable}, right: {Lucid, Spliceable}]
   =>  (left, right) is Spliceable =
-    stock(using FromExpr.Tuple2FromExpr(using summon[Lucid[left]], summon[Lucid[right]], unlifting[left], unlifting[right]))
+
+    val extract = FromExpr.Tuple2FromExpr[left, right]
+      ( using summon[Lucid[left]], summon[Lucid[right]], unlifting[left], unlifting[right] )
+
+    stock(using extract)
 
   given list: [element: Spliceable] => List[element] is Spliceable = new Spliceable:
     type Self = List[element]
@@ -111,13 +115,10 @@ object Spliceable:
     type Self = Sequence[element]
 
     def splice(term: Term of Sequence[element])(using Quotes): Optional[Sequence[element]] =
-      present(elements[element](term, "proscenium.Sequence"))(list => Sequence.from(List.iterator(list)))
+      present(elements[element](term, "proscenium.Sequence")): list =>
+        Sequence.from(List.iterator(list))
 
-  given chain: [element: Spliceable] => Chain[element] is Spliceable = new Spliceable:
-    type Self = Chain[element]
-
-    def splice(term: Term of Chain[element])(using Quotes): Optional[Chain[element]] =
-      present(elements[element](term, "proscenium.Chain"))(list => Chain.from(List.iterator(list)))
+  // There is none for a `Chain`: to read one eagerly would misrepresent its lazy shape.
 
   given set: [element: {Spliceable, Discernible}] => Set[element] is Spliceable = new Spliceable:
     type Self = Set[element]
@@ -132,7 +133,8 @@ object Spliceable:
       type Self = Map[key, value]
 
       def splice(term: Term of Map[key, value])(using Quotes): Optional[Map[key, value]] =
-        present(elements[(key, value)](term, "proscenium.Map"))(list => Map.from(List.iterator(list)))
+        present(elements[(key, value)](term, "proscenium.Map")): list =>
+          Map.from(List.iterator(list))
 
   given ledger: [key: {Spliceable, Discernible}, value: Spliceable]
   =>  ((key, value) is Spliceable)
@@ -141,12 +143,13 @@ object Spliceable:
       type Self = Ledger[key, value]
 
       def splice(term: Term of Ledger[key, value])(using Quotes): Optional[Ledger[key, value]] =
-        present(elements[(key, value)](term, "proscenium.Ledger"))(list => Ledger.from(List.iterator(list)))
+        present(elements[(key, value)](term, "proscenium.Ledger")): list =>
+          Ledger.from(List.iterator(list))
 
   // The values of the elements of a collection's literal: of a term which applies the `apply`
   // of the collection's companion to them, whether written out one by one or as a repeated
-  // argument, or which is its `empty`. It is unset if the term is anything else, or if any
-  // element is not a value.
+  // argument, or which is its `empty`, or `Nil`. It is unset if the term is anything else, or
+  // if any element is not a value.
   private def elements[element](term: Term, companion: String)
     ( using spliceable: element is Spliceable, quotes: Quotes )
   :   Optional[List[element]] =
@@ -154,18 +157,27 @@ object Spliceable:
     given Contexts.Context = context
     val module = Symbols.requiredModule(companion).moduleClass
 
+    // `Nil`, which is a list alone.
+    val empty: Symbols.Symbol =
+      if companion != "proscenium.List" then Symbols.NoSymbol
+      else Symbols.requiredPackage("proscenium").requiredValue("Nil")
+
     def member(tree: tpd.Tree, name: String): Boolean =
       tree.symbol.exists && tree.symbol.owner == module && tree.symbol.name.mangledString == name
 
+    // A repeated argument is the elements beneath its ascription, and beneath the wrapper
+    // which a splice leaves around what it splices.
     def repeated(tree: tpd.Tree): Boolean = tree match
-      case tpd.Typed(body, _)   => repeated(body)
-      case tpd.SeqLiteral(_, _) => true
-      case _                    => false
+      case tpd.Typed(body, _)              => repeated(body)
+      case tpd.Inlined(_, scala.Nil, body) => repeated(body)
+      case tpd.SeqLiteral(_, _)            => true
+      case _                               => false
 
     def unrepeated(tree: tpd.Tree): scala.List[tpd.Tree] = tree match
-      case tpd.Typed(body, _)          => unrepeated(body)
-      case tpd.SeqLiteral(elements, _) => elements
-      case _                           => scala.Nil
+      case tpd.Typed(body, _)              => unrepeated(body)
+      case tpd.Inlined(_, scala.Nil, body) => unrepeated(body)
+      case tpd.SeqLiteral(elements, _)     => elements
+      case _                               => scala.Nil
 
     def arguments(tree: tpd.Tree): Optional[scala.List[tpd.Tree]] = tree match
       case tpd.Inlined(_, scala.Nil, body) => arguments(body)
@@ -179,6 +191,7 @@ object Spliceable:
         case _                                        => Unset
 
       case tpd.TypeApply(function, _) if member(function, "empty") => scala.Nil
+      case reference: tpd.RefTree if reference.symbol == empty     => scala.Nil
       case _                                                       => Unset
 
     def values(trees: scala.List[tpd.Tree], done: scala.List[element]): Optional[List[element]] =
