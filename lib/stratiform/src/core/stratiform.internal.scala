@@ -523,9 +523,9 @@ object internal:
         '{Tel.Comment(${Term(c.text.s)}.tt)}
 
       def emitTabulation(t: Tel.Tabulation): Term of Tel.Tabulation =
-        val markers: Term of List[Int] = Term(t.markerOffsets.stdlib.toList)
-        val headings: Term of List[String] = Term(t.headings.stdlib.toList.map(_.s))
-        '{Tel.Tabulation(Array.from(${markers}), Array.from(${headings}.map(_.tt)))}
+        val markers = Term.array[Int](t.markerOffsets.map(Term[Int, Int](_))*)
+        val headings = Term.array[Text](t.headings.map(Term[Text, Text](_))*)
+        '{Tel.Tabulation($markers, $headings)}
 
       def emitCompound(c: Tel.Compound): Expr[Tel.Compound] =
         val keywordExpr: Term of String = Term(c.keyword.s)
