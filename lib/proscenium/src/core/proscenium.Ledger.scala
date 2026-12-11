@@ -143,34 +143,6 @@ object Ledger:
   extension [key, value](ledger: Ledger[key, value])
     def stdlib: sci.SeqMap[key, value] = ledger.view
 
-  // Lifting and unlifting for macros; see `List`'s companion for the full rationale
-  // (public `from` splice, backticked pattern types, unlift limited to produced shapes).
-  given toExpr: [key: {scala.quoted.Type, scala.quoted.ToExpr},
-                  value: {scala.quoted.Type, scala.quoted.ToExpr}]
-  =>  scala.quoted.ToExpr[Ledger[key, value]]:
-    def apply(ledger: Ledger[key, value])(using scala.quoted.Quotes)
-    :   scala.quoted.Expr[Ledger[key, value]] =
-
-      val instance = scala.quoted.Expr.summon[key is Discernible].getOrElse:
-        scala.quoted.quotes.reflect.report.errorAndAbort
-          ( "proscenium: the keys of a ledger which is lifted must have a Discernible instance" )
-
-      val entries = scala.quoted.Expr.ofList(ledger.toList.map(scala.quoted.Expr(_)))
-      '{Ledger.from($entries)(using $instance)}
-
-  given fromExpr: [key: {scala.quoted.Type, scala.quoted.FromExpr},
-                    value: {scala.quoted.Type, scala.quoted.FromExpr}]
-  =>  (key is Discernible)
-  =>  scala.quoted.FromExpr[Ledger[key, value]]:
-    def unapply(expr: scala.quoted.Expr[Ledger[key, value]])(using scala.quoted.Quotes)
-    :   Option[Ledger[key, value]] =
-
-      expr match
-        case '{Ledger.from($pairs: sci.List[(`key`, `value`)])(using $instance)} =>
-          scala.quoted.FromExpr.ListFromExpr[(key, value)].unapply(pairs).map(Ledger.from(_))
-
-        case _ => None
-
   // The primitive operations, for the typeclass instances defined in the libraries above;
   // see `List` and `Map` for the rationale.
   def size[key, value](ledger: Ledger[key, value]): Int = ledger.size

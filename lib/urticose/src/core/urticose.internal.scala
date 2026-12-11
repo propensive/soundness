@@ -35,7 +35,7 @@ package urticose
 import java.io as ji
 
 import scala.compiletime.asMatchable
-import scala.quoted.{Expr, Quotes, ToExpr}
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import contingency.*
@@ -370,9 +370,9 @@ object internal:
     =>  ( (Ipv6 is Decodable in Text)^{tactic} ) =
       parse(_)
 
-    given toExpr: ToExpr[Ipv6]:
-      def apply(ipv6: Ipv6)(using Quotes): Expr[Ipv6] =
-        '{Ipv6(${Expr(ipv6.highBits)}, ${Expr(ipv6.lowBits)})}
+    given quotable: Ipv6 is Quotable:
+      def quote(ipv6: Ipv6)(using Quotes): Term of Ipv6 =
+        '{Ipv6(${Term(ipv6.highBits)}, ${Term(ipv6.lowBits)})}
 
     given showable: Ipv6 is Showable = ip =>
       def unpack(long: Long, groups: List[Int] = Nil): List[Int] =

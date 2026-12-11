@@ -195,7 +195,7 @@ object internal:
         else tupleType.absolve match
           case '[resultType] =>
             ' {
-                new RExtractor[Option[resultType], form](${Term(parts.stdlib)}, $staged)(using
+                new RExtractor[Option[resultType], form](${Term(parts)}, $staged)(using
                     $engine)
               }
 
@@ -221,7 +221,7 @@ object internal:
           . lay(engine.matches(Regex.unsafeFrom(List(pattern))(using Unsafe), scrutinee)): fsa =>
             fsa.matches(scrutinee)
 
-  class RExtractor[result, form](parts: Seq[String], staged: Optional[Motif] = Unset)
+  class RExtractor[result, form](parts: List[String], staged: Optional[Motif] = Unset)
     ( using engine: form is Regex.Engine ):
 
     staged match
@@ -229,11 +229,11 @@ object internal:
       case _             => ()
 
     def unapply(scrutinee: Text)(using scanner: Scanner^): result =
-      val result = engine.matchGroups(Regex.unsafeFrom(List.from(parts))(using Unsafe), scrutinee)
+      val result = engine.matchGroups(Regex.unsafeFrom(parts)(using Unsafe), scrutinee)
       val result2 = Universal.cast[Option[Array[List[Text | Char] | Optional[Text | Char]]^{}]]
         ( result )
 
-      if parts.length == 2
+      if parts.size == 2
       then
         Universal.cast[result]:
           result2.map: (groups: Array[List[Text | Char] | Optional[Text | Char]]^{}) =>

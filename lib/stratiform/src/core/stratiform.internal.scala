@@ -498,8 +498,6 @@ object internal:
 
           '{$result.tt}
 
-      // The functions whose results are lifted into a frozen array give `Expr`s, which is what
-      // `Array.quoted` and `Expr.ofList` take.
       def emitAtom(atom: Tel.Atom): Expr[Tel.Atom] = atom match
         case Tel.Atom.Inline(text, precedingSpaces) =>
           val textExpr = substituteMarker(text)
@@ -519,8 +517,7 @@ object internal:
       // inside a quote picks up a fresh `any.rd` capability that cannot flow into `^{}`.
       // The emitted arrays are fresh and never written, so the frozen form is sound.
       def emitAtomsArray(atoms: Array[Tel.Atom]^{}): Expr[Array[Tel.Atom]^{}] =
-        val list = atoms.stdlib.toList.map(emitAtom)
-        Universal.cast[Expr[Array[Tel.Atom]^{}]]('{Array.from(${Expr.ofList(list)})})
+        Term.array[Tel.Atom](atoms.map(emitAtom(_).term)*).expr
 
       def emitComment(c: Tel.Comment): Expr[Tel.Comment] =
         '{Tel.Comment(${Term(c.text.s)}.tt)}
@@ -542,19 +539,19 @@ object internal:
         '{Tel.Compound(${keywordExpr}.tt, $atomsExpr, $remarkExpr, $childrenExpr)}
 
       def emitBlock(b: Tel.Block): Expr[Tel.Block] =
-        val comments = Array.quoted(b.comments.map(emitComment))
+        val comments = Term.array[Tel.Comment](b.comments.map(emitComment(_).term)*)
 
         val tab: Term of (? <: Optional[Tel.Tabulation]) = b.tabulation match
           case t: Tel.Tabulation => '{${emitTabulation(t)}: Optional[Tel.Tabulation]}
           case _                 => '{Unset}
 
-        val compounds = Array.quoted(b.compounds.map(emitCompound))
+        val compounds = Term.array[Tel.Compound](b.compounds.map(emitCompound(_).term)*)
 
         val tbl: Term of Int = Term(b.trailingBlankLines)
         '{Tel.Block($comments, $tab, $compounds, $tbl)}
 
       def emitBlocks(blocks: Array[Tel.Block]^{}): Expr[Array[Tel.Block]^{}] =
-        Array.quoted(blocks.map(emitBlock))
+        Term.array[Tel.Block](blocks.map(emitBlock(_).term)*).expr
 
       val directiveExpr: Term of (? <: Optional[Text]) = document.interpreterDirective match
         case text: Text => '{${Term(text.s)}.tt: Optional[Text]}

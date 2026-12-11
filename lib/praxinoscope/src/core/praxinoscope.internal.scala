@@ -33,7 +33,7 @@
 package praxinoscope
 
 import scala.collection.mutable.{ArrayBuffer, HashMap}
-import scala.quoted.{Expr, Quotes, ToExpr}
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import gigantism.*
@@ -64,8 +64,8 @@ object internal:
 
     '{Array(${Term.varargs(terms)}*)}
 
-  given anchor: ToExpr[Node.Anchor]:
-    def apply(anchor: Node.Anchor)(using Quotes): Expr[Node.Anchor] = anchor match
+  given anchor: Node.Anchor is Quotable:
+    def quote(anchor: Node.Anchor)(using Quotes): Term of Node.Anchor = anchor match
       case Node.Anchor.Start           => '{Node.Anchor.Start}
       case Node.Anchor.End             => '{Node.Anchor.End}
       case Node.Anchor.WordBoundary    => '{Node.Anchor.WordBoundary}
@@ -73,8 +73,8 @@ object internal:
       case Node.Anchor.LineStart       => '{Node.Anchor.LineStart}
       case Node.Anchor.LineEnd         => '{Node.Anchor.LineEnd}
 
-  given op: ToExpr[Program.Op]:
-    def apply(op: Program.Op)(using Quotes): Expr[Program.Op] = op match
+  given op: Program.Op is Quotable:
+    def quote(op: Program.Op)(using Quotes): Term of Program.Op = op match
       case Program.Op.Symbol(bounds, next) =>
         '{Program.Op.Symbol(${integers(bounds)}, ${Term(next)})}
 
@@ -86,8 +86,8 @@ object internal:
       case Program.Op.Test(anchor, next) => '{Program.Op.Test(${Term(anchor)}, ${Term(next)})}
       case Program.Op.Accept             => '{Program.Op.Accept}
 
-  given program: ToExpr[Program]:
-    def apply(program: Program)(using Quotes): Expr[Program] =
+  given program: Program is Quotable:
+    def quote(program: Program)(using Quotes): Term of Program =
       var terms: List[Term of Program.Op] = Nil
       var index = program.ops.length - 1
 
@@ -102,8 +102,8 @@ object internal:
               ${Term(program.captures)} )
         }
 
-  given motif: ToExpr[Motif]:
-    def apply(motif: Motif)(using Quotes): Expr[Motif] =
+  given motif: Motif is Quotable:
+    def quote(motif: Motif)(using Quotes): Term of Motif =
       '{Motif.staged(${Term(motif.pattern.s)}.tt, ${Term(motif.captures)}, ${Term(motif.program)})}
 
   // The cap on DFA size, in states, above which `matcher` declines to generate code and the

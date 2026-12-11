@@ -379,34 +379,6 @@ object Map extends scala.caps.Pure:
   extension [key, value](map: Map[key, value])
     def stdlib: sci.Map[key, value] = map.view
 
-  // Lifting and unlifting for macros; see `List`'s companion for the full rationale
-  // (public `from` splice, backticked pattern types, unlift limited to produced shapes).
-  given toExpr: [key: {scala.quoted.Type, scala.quoted.ToExpr},
-                  value: {scala.quoted.Type, scala.quoted.ToExpr}]
-  =>  scala.quoted.ToExpr[Map[key, value]]:
-    def apply(map: Map[key, value])(using scala.quoted.Quotes)
-    :   scala.quoted.Expr[Map[key, value]] =
-
-      val instance = scala.quoted.Expr.summon[key is Discernible].getOrElse:
-        scala.quoted.quotes.reflect.report.errorAndAbort
-          ( "proscenium: the keys of a map which is lifted must have a Discernible instance" )
-
-      val entries = scala.quoted.Expr.ofList(map.toList.map(scala.quoted.Expr(_)))
-      '{Map.from($entries)(using $instance)}
-
-  given fromExpr: [key: {scala.quoted.Type, scala.quoted.FromExpr},
-                    value: {scala.quoted.Type, scala.quoted.FromExpr}]
-  =>  (key is Discernible)
-  =>  scala.quoted.FromExpr[Map[key, value]]:
-    def unapply(expr: scala.quoted.Expr[Map[key, value]])(using scala.quoted.Quotes)
-    :   Option[Map[key, value]] =
-
-      expr match
-        case '{Map.from($pairs: sci.List[(`key`, `value`)])(using $instance)} =>
-          scala.quoted.FromExpr.ListFromExpr[(key, value)].unapply(pairs).map(Map.from(_))
-
-        case _ => None
-
   // The primitive operations, for the typeclass instances defined in the libraries above;
   // see `List` for the rationale. Within this file the opaque alias is transparent. `read`
   // gives `null` for a key that is not defined, with no `Option` made: the ergonomic
