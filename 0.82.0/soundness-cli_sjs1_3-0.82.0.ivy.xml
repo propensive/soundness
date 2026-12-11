@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ivy-module version="2.0" xmlns:e="http://ant.apache.org/ivy/extra">
+    <info organisation="dev.propensive" module="soundness-cli_sjs1_3" revision="0.82.0" status="release">
+        <description/>
+    </info>
+    <configurations>
+        <conf name="pom" visibility="public" description=""/>
+        <conf extends="runtime" name="test" visibility="public" description=""/>
+        <conf name="provided" visibility="public" description=""/>
+        <conf name="optional" visibility="public" description=""/>
+        <conf name="compile" visibility="public" description=""/>
+        <conf extends="compile" name="runtime" visibility="public" description=""/>
+    </configurations>
+    <publications>
+        <artifact name="soundness-cli_sjs1_3" type="pom" ext="pom" conf="pom"/>
+        <artifact name="soundness-cli_sjs1_3" type="jar" ext="jar" conf="compile"/>
+    </publications>
+    <dependencies>
+        <dependency 
+        org="dev.propensive" name="dendrology-tree_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="dendrology-dag_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="escritoire-core_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="galilei-core_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="eucalyptus-ansi_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="escapade-csi_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="escapade-core_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency org="dev.propensive" name="escapade-io_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+        </dependency>
+        <dependency 
+        org="dev.propensive" name="escapade-graphics_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="digression-ansi_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="profanity-core_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="clavichord-core_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="hallucination-canvas_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="hallucination-bmp_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="hallucination-gif_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="hallucination-jpeg_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="hallucination-png_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="hallucination-webp_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="hallucination-formats_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="tessellate-core_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="ultimatum-core_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="ultimatum-tables_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="exoskeleton-args_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="exoskeleton-core_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="virility-core_sjs1_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+    </dependencies>
+</ivy-module>

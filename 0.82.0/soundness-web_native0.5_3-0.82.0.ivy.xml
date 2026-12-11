@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ivy-module version="2.0" xmlns:e="http://ant.apache.org/ivy/extra">
+    <info organisation="dev.propensive" module="soundness-web_native0.5_3" revision="0.82.0" status="release">
+        <description/>
+    </info>
+    <configurations>
+        <conf name="pom" visibility="public" description=""/>
+        <conf extends="runtime" name="test" visibility="public" description=""/>
+        <conf name="provided" visibility="public" description=""/>
+        <conf name="optional" visibility="public" description=""/>
+        <conf name="compile" visibility="public" description=""/>
+        <conf extends="compile" name="runtime" visibility="public" description=""/>
+    </configurations>
+    <publications>
+        <artifact name="soundness-web_native0.5_3" type="pom" ext="pom" conf="pom"/>
+        <artifact name="soundness-web_native0.5_3" type="jar" ext="jar" conf="compile"/>
+    </publications>
+    <dependencies>
+        <dependency 
+        org="dev.propensive" name="archimedes-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="cataclysm-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="cataclysm-fonts_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="coaxial-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="coaxial-dns_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="susurration-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="syndesis-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="cosmopolite-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="gesticulate-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="honeycomb-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="urticose-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="urticose-url_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="urticose-ansi_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="urticose-dns_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="hallucination-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="phoenicia-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="phoenicia-media_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="punctuation-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="savagery-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="cartouche-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="tasseomancy-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="telekinesis-sockets_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="plutocrat-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="eucalyptus-gcp_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="legerdemain-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="legerdemain-query_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="telekinesis-forms_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="caduceus-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="jacinta-http_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="xylophone-http_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="ypsiloid-http_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="stratiform-http_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="stratiform-optics_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="stratiform-duplex_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="obligatory-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="synesthesia-content_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="cataclysm-html_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="xenophile-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="xenophile-js_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="xenophile-wasm_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="xenophile-typescript_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="xenophile-webidl_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="xenophile-wit_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="xenophile-cffi_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="xenophile-scalanative_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="telekinesis-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency 
+        org="dev.propensive" name="graffiti-core_native0.5_3" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+    </dependencies>
+</ivy-module>

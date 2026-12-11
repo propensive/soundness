@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ivy-module version="2.0" xmlns:e="http://ant.apache.org/ivy/extra">
+    <info organisation="dev.propensive" module="soundness-web" revision="0.82.0" status="release">
+        <description/>
+    </info>
+    <configurations>
+        <conf name="pom" visibility="public" description=""/>
+        <conf extends="runtime" name="test" visibility="public" description=""/>
+        <conf name="provided" visibility="public" description=""/>
+        <conf name="optional" visibility="public" description=""/>
+        <conf name="compile" visibility="public" description=""/>
+        <conf extends="compile" name="runtime" visibility="public" description=""/>
+    </configurations>
+    <publications>
+        <artifact name="soundness-web" type="pom" ext="pom" conf="pom"/>
+        <artifact name="soundness-web" type="jar" ext="jar" conf="compile"/>
+    </publications>
+    <dependencies>
+        <dependency org="dev.propensive" name="archimedes-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="cacophony-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="cataclysm-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="cataclysm-fonts" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="coaxial-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="coaxial-jvm" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="coaxial-dns" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="enigmatic-tls" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="susurration-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="syndesis-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="cosmopolite-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="gesticulate-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="honeycomb-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="urticose-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="urticose-url" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="urticose-ansi" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="urticose-dns" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="hallucination-core" rev="0.82.0" conf="compile->compile;runtime->runtime">
+        </dependency>
+        <dependency org="dev.propensive" name="phoenicia-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="phoenicia-media" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="punctuation-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="savagery-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="cartouche-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="tasseomancy-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="scintillate-server" rev="0.82.0" conf="compile->compile;runtime->runtime">
+        </dependency>
+        <dependency 
+        org="dev.propensive" name="scintillate-servlet" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency org="dev.propensive" name="telekinesis-jvm" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency 
+        org="dev.propensive" name="telekinesis-sockets" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency org="dev.propensive" name="plutocrat-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="eucalyptus-gcp" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="perihelion-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="legerdemain-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="legerdemain-query" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="telekinesis-forms" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="caduceus-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="orthodoxy-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="orthodoxy-server" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="orthodoxy-oidc" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="chatelaine-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="chatelaine-server" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="sigillate-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="sigillate-http" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="sigillate-server" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="chaparral-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="chaparral-server" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="chaparral-file" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="jacinta-http" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="xylophone-http" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="ypsiloid-http" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="stratiform-http" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="stratiform-optics" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="stratiform-duplex" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="obligatory-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="obligatory-json" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="sibylline-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency 
+        org="dev.propensive" name="synesthesia-content" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency org="dev.propensive" name="synesthesia-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="apoplexy-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="cataclysm-html" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="querencia-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="telekinesis-http2" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency 
+        org="dev.propensive" name="embarcadero-containerd" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency org="dev.propensive" name="obligatory-grpc" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="xenophile-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="xenophile-js" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="xenophile-wasm" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency 
+        org="dev.propensive" name="xenophile-typescript" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency org="dev.propensive" name="xenophile-webidl" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="xenophile-wit" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="xenophile-cffi" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency 
+        org="dev.propensive" name="xenophile-scalanative" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency org="dev.propensive" name="xenophile-kotlin" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="telekinesis-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="graffiti-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+    </dependencies>
+</ivy-module>

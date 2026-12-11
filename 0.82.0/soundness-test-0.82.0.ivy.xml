@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ivy-module version="2.0" xmlns:e="http://ant.apache.org/ivy/extra">
+    <info organisation="dev.propensive" module="soundness-test" revision="0.82.0" status="release">
+        <description/>
+    </info>
+    <configurations>
+        <conf name="pom" visibility="public" description=""/>
+        <conf extends="runtime" name="test" visibility="public" description=""/>
+        <conf name="provided" visibility="public" description=""/>
+        <conf name="optional" visibility="public" description=""/>
+        <conf name="compile" visibility="public" description=""/>
+        <conf extends="compile" name="runtime" visibility="public" description=""/>
+    </configurations>
+    <publications>
+        <artifact name="soundness-test" type="pom" ext="pom" conf="pom"/>
+        <artifact name="soundness-test" type="jar" ext="jar" conf="compile"/>
+    </publications>
+    <dependencies>
+        <dependency org="dev.propensive" name="capricious-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="sedentary-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="tarantula-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="tarantula-image" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="superlunary-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="yossarian-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="probably-coverage" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="probably-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="probably-cli" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="probably-events" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="probably-diagnosis" rev="0.82.0" conf="compile->compile;runtime->runtime">
+        </dependency>
+        <dependency 
+        org="dev.propensive" name="probably-instrument" rev="0.82.0" conf="compile->compile;runtime->runtime">
+</dependency>
+        <dependency org="dev.propensive" name="superlunary-jvm" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+        <dependency org="dev.propensive" name="mandible-core" rev="0.82.0" conf="compile->compile;runtime->runtime"/>
+    </dependencies>
+</ivy-module>
