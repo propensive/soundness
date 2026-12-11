@@ -68,6 +68,9 @@ extends SetTable[element]:
   def foreach[result](lambda: element => result): Unit =
     entries.foreachEntry { (key, value) => lambda(key) }
 
+  override def forall(predicate: element => Boolean): Boolean =
+    entries.forallEntry { (key, value) => predicate(key) }
+
   def thaw(): Pool[element]^ =
     val pool: Pool[element]^ = new Pool[element](policy, null)
     pool.absorb(entries)

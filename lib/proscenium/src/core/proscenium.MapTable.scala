@@ -51,7 +51,9 @@ import scala.collection.immutable as sci
 // `equals`, `hashCode` and `toString` are defined for the code which still compares values
 // universally: two tables are equal if they hold the same keys, by the account of the one
 // asked, each with an equal value.
-trait MapTable[key, +value] extends Universalized, scala.caps.Pure:
+// A class, and not a trait: a read is then a virtual call, where one through an interface
+// which has as many implementations as this would be searched for on every call.
+abstract class MapTable[key, +value] extends Universalized, scala.caps.Pure:
   def size: Int
   def contains(key: key): Boolean
   def getOrElse[value2 >: value](key: key, default: => value2): value2
@@ -77,6 +79,11 @@ trait MapTable[key, +value] extends Universalized, scala.caps.Pure:
   def valuesIterator: scala.collection.Iterator[value] = iterator.map(_(1))
   def toList: sci.List[(key, value)] = iterator.toList
   def forall(predicate: ((key, value)) => Boolean): Boolean = iterator.forall(predicate)
+
+  // Whether every entry satisfies `predicate`, which is given the key and the value apart: a
+  // table which can walk its own slots does so, and makes neither an iterator nor a pair.
+  def forallEntry(predicate: (key, value) => Boolean): Boolean =
+    iterator.forall { entry => predicate(entry(0), entry(1)) }
 
   def foldLeft[state](initial: state)(lambda: (state, (key, value)) => state): state =
     iterator.foldLeft(initial)(lambda)
@@ -162,7 +169,7 @@ object MapTable:
 
 // What stands behind the opaque `Set`, as `MapTable` stands behind `Map`: the elements of a
 // table (`KeyedSet`), or an unboxed table of primitives (`Unboxed`).
-trait SetTable[element] extends Universalized, scala.caps.Pure:
+abstract class SetTable[element] extends Universalized, scala.caps.Pure:
   def size: Int
   def contains(element: element): Boolean
   def iterator: scala.collection.Iterator[element]

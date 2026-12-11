@@ -63,8 +63,9 @@ lib/monotonous/src/core/monotonous.Hex.scala	0	0	0	0	1	0	0
 lib/mosquito/src/core/mosquito.Matrix.scala	0	0	1	2	0	0	0
 lib/mosquito/src/core/mosquito.internal.scala	0	0	1	2	0	0	0
 lib/mosquito/src/test/mosquito_test.scala	2	0	0	0	0	0	0
-lib/murmuration/src/bench/murmuration.Benchmarks.scala	0	0	0	0	0	6	0
+lib/murmuration/src/bench/murmuration.Benchmarks.scala	0	0	0	0	0	7	0
 lib/murmuration/src/bench/murmuration.MapBench.scala	0	0	2	0	0	6	1
+lib/murmuration/src/bench/murmuration.TableBench.scala	0	0	0	0	0	58	1
 lib/murmuration/src/core/murmuration.Iterator.scala	0	0	0	0	4	0	0
 lib/murmuration/src/test/murmuration_test.scala	0	4	0	0	0	0	0
 lib/parasite/src/core/parasite.Strand.scala	0	0	1	2	0	0	0
@@ -85,7 +86,7 @@ lib/proscenium/src/bench/proscenium.IntData.scala	0	0	0	0	0	2	0
 lib/proscenium/src/core/proscenium.Chain.scala	0	0	0	0	4	0	0
 lib/proscenium/src/core/proscenium.Discernible.scala	11	2	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Equatable.scala	2	3	0	0	0	0	0
-lib/proscenium/src/core/proscenium.Hashtable.scala	1	1	1	0	0	0	0
+lib/proscenium/src/core/proscenium.Hashtable.scala	2	2	0	0	0	0	0
 lib/proscenium/src/core/proscenium.List.scala	0	0	0	0	4	0	0
 lib/proscenium/src/core/proscenium.MapTable.scala	3	3	0	0	0	4	0
 lib/proscenium/src/core/proscenium.PerfectHash.scala	0	2	0	0	0	0	0
