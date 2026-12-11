@@ -32,16 +32,14 @@
                                                                                                   */
 package acyclicity
 
-import scala.collection.immutable as sci
-
 import rudiments.*
 
 object Poset:
-  def apply[element: PartiallyOrdered](elements: element*): Poset[element] =
+  def apply[element: {PartiallyOrdered, Discernible}](elements: element*): Poset[element] =
     new Poset(elements.to[Set])
 
-case class Poset[element: PartiallyOrdered](elements: Set[element]):
+case class Poset[element: {PartiallyOrdered, Discernible}](elements: Set[element]):
   // The covering relation, each element pointing at those immediately above it: the Hasse
   // diagram built with the order's comparison, which prunes comparisons and needs no reduction.
   def dag: Dag[element] =
-    Dag.unchecked(sci.VectorMap.from(Hasse(elements)(element.compare(_, _)).greater))
+    Dag.unchecked(Ledger.from(Map.iterator(Hasse(elements)(element.compare(_, _)).greater)))
