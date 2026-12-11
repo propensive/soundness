@@ -57,7 +57,9 @@ trait Spliceable extends scala.caps.Pure:
 
 object Spliceable:
   // An instance made from what reads a term as a value.
-  def apply[value](lambda: (Term of value, Quotes) -> Optional[value]): value is Spliceable =
+  private[gigantism] def apply[value](lambda: (Term of value, Quotes) -> Optional[value])
+  :   value is Spliceable =
+
     new Spliceable:
       type Self = value
       def splice(term: Term of value)(using quotes: Quotes): Optional[value] = lambda(term, quotes)
