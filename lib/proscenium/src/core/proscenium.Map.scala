@@ -54,22 +54,57 @@ object Map extends scala.caps.Pure:
   private[proscenium] def of[key, value](map: sci.Map[key, value]): Map[key, value] =
     Universal.cast[Map[key, value]](map)
 
+  // Every map is made with the `Discernible` found for its keys where it is made, and keeps
+  // them by it: one which agrees with `==` and `##` gives the tables described at `build`, and
+  // any other a table hashed and compared by that instance, which the map carries with it.
+  //
   // A literal is filled in place like any other map made all at once: five entries or more
   // are a flat hash table, fewer the standard library's small maps in the order written.
-  def apply[key, value](pairs: (key, value)*): Map[key, value] = filled(pairs)
-  def empty[key, value]: Map[key, value] = of(sci.Map.empty[key, value])
+  def apply[key, value](pairs: (key, value)*)(using discernible: key is Discernible)
+  :   Map[key, value] =
 
-  // What is already a map is handed back as it is: a built one recognised here first, since
-  // the standard library's `from` passes only its own maps through and would copy a table into
-  // a tree. Anything else is filled in place.
-  def from[key, value](pairs: IterableOnce[(key, value)]^): Map[key, value] =
-    if pairs.isInstanceOf[FlatMap[?, ?]] then of(Universal.cast[FlatMap[key, value]](pairs))
-    else if pairs.isInstanceOf[PerfectMap[?, ?]] then of(Universal.cast[PerfectMap[key, value]](pairs))
-    else if pairs.isInstanceOf[sci.Map[?, ?]] then of(sci.Map.from(pairs))
-    else filled(pairs)
+    filled(pairs, discernible)
 
-  private def filled[key, value](pairs: IterableOnce[(key, value)]^): Map[key, value] =
-    val builder: Registry[key, value]^ = new Registry[key, value]()
+  // The empty map carries the instance too, so that the keys it is later given are kept by
+  // it. `Map()` and `Map.empty` are inline, and find the instance as they are inlined: by
+  // then the key type has been decided by whatever the map is given to, where a `using`
+  // parameter would be sought before it was known, among the instances of every type.
+  inline def apply[key, value](): Map[key, value] =
+    vacant[key, value](scala.compiletime.summonInline[key is Discernible])
+
+  inline def empty[key, value]: Map[key, value] =
+    vacant[key, value](scala.compiletime.summonInline[key is Discernible])
+
+  def vacant[key, value](discernible: key is Discernible): Map[key, value] =
+    if discernible.native then of(sci.Map.empty[key, value])
+    else of(KeyedMap.empty[key, value](discernible))
+
+  // What is already a map kept by the same instance is handed back as it is: a built one
+  // recognised here first, since the standard library's `from` passes only its own maps
+  // through and would copy a table into a tree. Anything else is filled in place, by the
+  // instance: a map kept by another is never taken as it stands.
+  def from[key, value](pairs: IterableOnce[(key, value)]^)(using discernible: key is Discernible)
+  :   Map[key, value] =
+
+    if pairs.isInstanceOf[sci.Map[?, ?]] then
+      val map = Universal.cast[sci.Map[key, value]](pairs)
+      val kept = policy(map)
+
+      if discernible.native then
+        if kept != null then filled(pairs, discernible)
+        else if map.isInstanceOf[FlatMap[?, ?]] || map.isInstanceOf[PerfectMap[?, ?]] then of(map)
+        else of(sci.Map.from(map))
+      else if kept != null && Universal.eq(kept, Hashtable.policy(discernible)) then of(map)
+      else filled(pairs, discernible)
+    else filled(pairs, discernible)
+
+  private def filled[key, value]
+    ( pairs: IterableOnce[(key, value)]^, discernible: key is Discernible )
+  :   Map[key, value] =
+
+    val builder: Registry[key, value]^ =
+      new Registry[key, value](if discernible.native then null else Hashtable.policy(discernible))
+
     val iterator = pairs.iterator
 
     // Terminated by the source's own state.
@@ -318,7 +353,7 @@ object Map extends scala.caps.Pure:
 
   // `.to[Map]` support (see `List`): the conversion is on `Map.type` only, so it cannot
   // expose members of `Map` values.
-  given factory: [key, value]
+  given factory: [key, value] => (discernible: key is Discernible)
   =>  Conversion[Map.type, scala.collection.Factory[(key, value), Map[key, value]]] =
     _ =>
       new scala.collection.Factory[(key, value), Map[key, value]]:
@@ -326,7 +361,7 @@ object Map extends scala.caps.Pure:
           Map.from(elements)
 
         def newBuilder: scala.collection.mutable.Builder[(key, value), Map[key, value]] =
-          sci.Map.newBuilder[key, value].mapResult(of(_))
+          sci.List.newBuilder[(key, value)].mapResult(Map.from(_))
 
   extension [key, value](map: Map[key, value])
     inline def stdlib: sci.Map[key, value] = Universal.cast[sci.Map[key, value]](map)
@@ -339,16 +374,22 @@ object Map extends scala.caps.Pure:
     def apply(map: Map[key, value])(using scala.quoted.Quotes)
     :   scala.quoted.Expr[Map[key, value]] =
 
-      '{Map.from(${scala.quoted.Expr.ofList(map.toList.map(scala.quoted.Expr(_)))})}
+      val instance = scala.quoted.Expr.summon[key is Discernible].getOrElse:
+        scala.quoted.quotes.reflect.report.errorAndAbort
+          ( "proscenium: the keys of a map which is lifted must have a Discernible instance" )
+
+      val entries = scala.quoted.Expr.ofList(map.toList.map(scala.quoted.Expr(_)))
+      '{Map.from($entries)(using $instance)}
 
   given fromExpr: [key: {scala.quoted.Type, scala.quoted.FromExpr},
                     value: {scala.quoted.Type, scala.quoted.FromExpr}]
+  =>  (key is Discernible)
   =>  scala.quoted.FromExpr[Map[key, value]]:
     def unapply(expr: scala.quoted.Expr[Map[key, value]])(using scala.quoted.Quotes)
     :   Option[Map[key, value]] =
 
       expr match
-        case '{Map.from($pairs: sci.List[(`key`, `value`)])} =>
+        case '{Map.from($pairs: sci.List[(`key`, `value`)])(using $instance)} =>
           scala.quoted.FromExpr.ListFromExpr[(key, value)].unapply(pairs).map(Map.from(_))
 
         case _ => None

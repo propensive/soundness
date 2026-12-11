@@ -106,7 +106,7 @@ object Tests extends Suite("units", m"Quantitative Tests"):
         demilitarize:
           Second*2 + Metre*3.0
         .map(_.message)
-      . assert(_.has(t"the left operand represents time, but the right operand represents distance; these are incompatible physical quantities"))
+      . assert(_.has("the left operand represents time, but the right operand represents distance; these are incompatible physical quantities"))
 
       test(m"Units cancel out"):
         demilitarize:

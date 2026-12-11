@@ -1486,6 +1486,68 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           order.claim(2, 20), order.claim(2, 21), order.keys )
       . assert(_ == (80, -1, 0, true, false, 48, 10, -1, true, false, List(2)))
 
+      test(m"a map literal finds its keys by their instance"):
+        val nan = Weight(Double.NaN)
+        val zeros = Map(Weight(0.0) -> 1, Weight(-0.0) -> 2)
+        val weights = Map(nan -> 1, Weight(1.0) -> 2)
+        (Map.defines(weights, Weight(Double.NaN)), Map.size(zeros), Map.read(zeros, Weight(-0.0)))
+      . assert(_ == (true, 2, 2))
+
+      test(m"an empty map keeps the keys it is given by their instance"):
+        val empty: Map[Weight, Int] = Map()
+        val one = Map.define(empty, Weight(Double.NaN), 1)
+        val two = Map.define(Map.define(one, Weight(Double.NaN), 2), Weight(0.0), 3)
+        val three = Map.define(two, Weight(-0.0), 4)
+
+        ( Map.size(one), Map.size(two), Map.size(three), Map.read(three, Weight(Double.NaN)),
+          Map.size(Map.omit(three, Weight(Double.NaN))) )
+      . assert(_ == (1, 2, 3, 2, 2))
+
+      test(m"a map made from pairs or another map is kept by the instance"):
+        val pairs = scala.List(Weight(Double.NaN) -> 1, Weight(Double.NaN) -> 2, Weight(0.0) -> 3)
+        val made = Map.from(pairs)
+        val again = Map.from(Map.iterator(made))
+        val universal = Map.from(scala.collection.immutable.Map(pairs*))
+        (Map.size(made), Map.read(made, Weight(Double.NaN)), Map.size(again), Map.size(universal))
+      . assert(_ == (2, 2, 2, 2))
+
+      test(m"concatenated maps keep their keys by the instance"):
+        val left = Map(Weight(Double.NaN) -> 1, Weight(0.0) -> 2)
+        val right = Map(Weight(Double.NaN) -> 3, Weight(-0.0) -> 4)
+        val both = Map.concat(left, right)
+        (Map.size(both), Map.read(both, Weight(Double.NaN)), Map.read(both, Weight(0.0)))
+      . assert(_ == (3, 3, 2))
+
+      test(m"a set literal and an empty set keep their elements by the instance"):
+        val nan = Weight(Double.NaN)
+        val literal = Set(nan, Weight(Double.NaN), Weight(0.0), Weight(-0.0))
+        val empty: Set[Weight] = Set()
+        val grown = Set.insert(Set.insert(empty, nan), Weight(Double.NaN))
+        (Set.size(literal), Set.has(literal, Weight(Double.NaN)), Set.size(grown))
+      . assert(_ == (3, true, 1))
+
+      test(m"a set of other elements is gathered by their instance"):
+        val numbers = Set(1, 2, 3)
+        val weights = Set.map(numbers, number => Weight(if number < 3 then Double.NaN else 0.0))
+        (Set.size(weights), Set.has(weights, Weight(Double.NaN)))
+      . assert(_ == (2, true))
+
+      test(m"a list has an element, and loses the elements of another, by the instance"):
+        val weights = List(Weight(Double.NaN), Weight(0.0), Weight(Double.NaN), Weight(1.0))
+        val others = List(Weight(Double.NaN), Weight(-0.0), Weight(1.0))
+
+        ( List.has(weights, Weight(Double.NaN)), List.has(weights, Weight(-0.0)),
+          List.except(weights, others) == List(Weight(0.0), Weight(Double.NaN)),
+          List.intersect(weights, others) == List(Weight(Double.NaN), Weight(1.0)) )
+      . assert(_ == (true, false, true, true))
+
+      test(m"a sequence and a chain intersect by the instance"):
+        val nan = Weight(Double.NaN)
+        val sequence = Sequence.intersect(Sequence(nan, Weight(1.0)), Sequence(Weight(Double.NaN)))
+        val chain = Chain.except(Chain(nan, Weight(1.0), nan), Chain(Weight(Double.NaN)))
+        (sequence == Sequence(nan), chain == Chain(Weight(1.0), nan))
+      . assert(_ == (true, true))
+
       test(m"a frozen builder cannot be written to again"):
         demilitarize:
           val table = Registry[Int, Int]()
