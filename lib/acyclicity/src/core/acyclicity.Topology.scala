@@ -178,14 +178,23 @@ object Topology:
 
   // The node's hash by its own instance, folded to the width of the table's: the instance's
   // hash is already mixed, so its high half serves as well as its low.
-  def hash[node](key: node, discernible: node is Discernible): Int =
-    val raw = discernible.hash(key)
-    (raw ^ (raw >>> 32)).toInt
+  //
+  // An instance which agrees with `##` and `==` is `universal`, and its nodes are hashed and
+  // compared by those, as Proscenium's own tables hold such keys: the hash's high bits are
+  // spread into the low ones the mask keeps.
+  def hash[node](key: node, discernible: node is Discernible, universal: Boolean): Int =
+    if universal then
+      val raw = Universal.hash(key)
+      raw ^ (raw >>> 16)
+    else
+      val raw = discernible.hash(key)
+      (raw ^ (raw >>> 32)).toInt
 
 final class Topology[node] private[acyclicity]()
   ( using private[acyclicity] val shape:       Map.Shape[node, Any],
           private[acyclicity] val discernible: node is Discernible )
 extends caps.ExclusiveCapability, caps.Stateful:
+  private val universal: Boolean = Discernible.universal(discernible)
   private[acyclicity] var count: Int = 0       // ids allocated, removed ones included
   private[acyclicity] var living: Int = 0
   private[acyclicity] var edgeTotal: Int = 0
@@ -281,11 +290,16 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
   // ─── the dictionary ───────────────────────────────────────────────────────
 
+  // Whether the key in a slot is `node`, given that their hashes agree.
+  private inline def same(key: AnyRef | Null, node: node): Boolean =
+    if universal then Universal.equal(key, node)
+    else discernible.equal(Universal.cast[node](key), node)
+
   // The slot holding `node`, or -1. Terminated by state: the table is never full, so the probe
   // reaches an empty slot.
   private[acyclicity] def slotOf(node: node): Int =
     val mask = keys.length - 1
-    val hash = Topology.hash(node, discernible)
+    val hash = Topology.hash(node, discernible, universal)
     var slot = hash & mask
     var result = -1
     var probing = true
@@ -294,7 +308,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
       val key = keys(slot)
 
       if key == null then probing = false
-      else if hashes(slot) == hash && discernible.equal(Universal.cast[node](key), node) then
+      else if hashes(slot) == hash && same(key, node) then
         result = slot
         probing = false
       else
@@ -332,13 +346,13 @@ extends caps.ExclusiveCapability, caps.Stateful:
   private[acyclicity] update def identify(node: node): Int =
     if (occupied + 1)*2 > keys.length then growIndex()
     val mask = keys.length - 1
-    val hash = Topology.hash(node, discernible)
+    val hash = Topology.hash(node, discernible, universal)
     var slot = hash & mask
     var found = -1
 
     // Terminated by state: at most half the slots are occupied.
     while found < 0 && keys(slot) != null do
-      if hashes(slot) == hash && discernible.equal(Universal.cast[node](keys(slot)), node)
+      if hashes(slot) == hash && same(keys(slot), node)
       then found = ids(slot)
       else slot = (slot + 1) & mask
 
