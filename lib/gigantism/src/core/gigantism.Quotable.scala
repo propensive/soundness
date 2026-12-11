@@ -56,9 +56,12 @@ trait Quotable extends scala.caps.Pure:
 
 object Quotable:
   // An instance made from what writes a value out.
-  def apply[value](lambda: (value, Quotes) -> Term of value): value is Quotable = new Quotable:
-    type Self = value
-    def quote(value: value)(using quotes: Quotes): Term of value = lambda(value, quotes)
+  private[gigantism] def apply[value](lambda: (value, Quotes) -> Term of value)
+  :   value is Quotable =
+
+    new Quotable:
+      type Self = value
+      def quote(value: value)(using quotes: Quotes): Term of value = lambda(value, quotes)
 
   // An instance which the compiler's own lifting provides, for a type of the standard library.
   private def stock[value](using lift: ToExpr[value]): value is Quotable = new Quotable:
