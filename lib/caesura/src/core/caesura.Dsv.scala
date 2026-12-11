@@ -58,7 +58,8 @@ trait Dsv2:
   // mirroring how distillate keeps its generic instance in `Decodable2`.
   given decoder: [decodable] => (decodable: (decodable is Decodable in Text)^)
   =>  ( (decodable is Decodable in Dsv)^{decodable} ) =
-    value => decodable.decoded(value.data.stdlib.head)
+    // A row of no cells is read as one empty cell.
+    value => decodable.decoded(value.data.at(Prim).or(t""))
 
   // The write-side mirror of `read[Play in Dsv]`: `play.in[Text over Dsv]` is the value as a
   // single DSV record, encoded to the row and rendered in the `Dsv.Format` in scope.
@@ -91,7 +92,10 @@ trait Dsv2:
 
       def aggregate(text: Chain[Text]): value in Dsv =
         Universal.cast[value in Dsv]:
-          summon[(Sheet is Aggregable by Text)^].aggregate(text).rows.stdlib.head.as[value]
+          // A source of no records is read as one record of no cells, whose fields are
+          // then each reported missing.
+          val sheet = summon[(Sheet is Aggregable by Text)^].aggregate(text)
+          sheet.rows.head.or(Dsv(Array[Text]())).as[value]
 
       // Only the first record is read from a stream, and only as far as it extends.
       override def accept(stream: (Stream[Text] over Credit)^): value in Dsv =

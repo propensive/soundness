@@ -995,7 +995,7 @@ object Protobuf extends Protobuf1:
         // Each number is computed exactly as `fieldNumbers` would, from the field's own label
         // and index — no map lookup whose totality would need asserting.
         val numbers: Array[Int]^{} = fields(value):
-          [field0] => _ => annotated(label).let(_.stdlib.head.number).or(index + 1)
+          [field0] => _ => annotated(label).let(_.head).let(_.number).or(index + 1)
 
         val wires: Array[Protobuf]^{} = fields(value):
           [field0] => fieldValue => contextual.encode(fieldValue)
@@ -1032,7 +1032,7 @@ object Protobuf extends Protobuf1:
 
           build[derivation]:
             [field0] => context =>
-              val wire = table(annotated(label).let(_.stdlib.head.number).or(index + 1))
+              val wire = table(annotated(label).let(_.head).let(_.number).or(index + 1))
 
               if wire.isAbsent then default.or(context.decoded(Protobuf.Absent))
               else context.decoded(wire) }

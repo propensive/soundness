@@ -157,9 +157,9 @@ def diff[element]
   def trace(deletes: Int, inserts: Int, focus: List[Int], rows: List[Array[Int]^{}])
   :   Diff[element] & Retained =
 
-    // The row stack is popped and indexed by the walk's own invariants, so one stdlib view
-    // serves every read; it is lazy because an empty stack is legal on the first step.
-    lazy val row = rows.stdlib.head
+    // The top of the row stack, which the walk's own invariants keep there whenever it is
+    // read; it is lazy because an empty stack is legal on the first step.
+    lazy val row = rows.head.or(panic(m"the row stack was read while it was empty"))
 
     val delPos =
       if deletes == 0 then 0 else count(row.readUnchecked(deletes - 1) + 1, inserts - deletes)

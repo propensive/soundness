@@ -50,7 +50,7 @@ import vacuous.*
 
 import denominative.dysasymptotics.linearSize
 import murmuration.map
-import rudiments.total
+import rudiments.{head, occupied, tail, total}
 
 object internal:
   transparent inline def expandRegexJvm(inline context: StringContext): Any =
@@ -77,27 +77,32 @@ object internal:
   private def literal(context: Term of StringContext)(using Quotes): StringContext =
     context.value.or(halt(m"the pattern is not a literal"))
 
+  // The parts of the literal, of which an interpolated string always has one at least.
+  private def parts(context: Term of StringContext)(using Quotes): List[String] & Populated =
+    literal(context).parts.to(List).occupied.or(halt(m"the pattern has no parts"))
+
   private def glob(context: Term of StringContext, re2Backend: Boolean)(using Quotes)
   :   Extractor =
 
-    val parts = literal(context).parts.map(Text(_)).map(Glob.parse(_).regex.s).to(List)
     // The parts have been transformed from glob to regex syntax, so parser offsets no longer
     // correspond to the source literal; unknown origins make errors fall back to the whole
     // expansion.
-    val parts2 = parts.stdlib
+    val parts = this.parts(context)
+    def regex(part: String): String = Glob.parse(Text(part)).regex.s
 
     extractor
-      ( (parts2.head :: parts2.tail.map("([^/\\\\]*)"+_)).to(List),
+      ( List.prepend(parts.tail.map("([^/\\\\]*)"+regex(_)), regex(parts.head)),
         List.fill(parts.size)((0, 0)),
         re2Backend )
 
   private def regex(context: Term of StringContext, re2Backend: Boolean)(using Quotes)
   :   Extractor =
 
-    val parts = literal(context).parts.to(List)
+    val parts = this.parts(context)
     extractor(parts, Interpolation.literalOrigins(context, parts.size), re2Backend)
 
-  private def extractor(parts: List[String], origins: List[(Int, Int)], re2Backend: Boolean)
+  private def extractor
+    ( parts: List[String] & Populated, origins: List[(Int, Int)], re2Backend: Boolean )
     ( using Quotes )
   :   Extractor =
 
@@ -189,11 +194,11 @@ object internal:
           halt(m"the regular expression engine is not available")
 
         if types.length == 0
-        then '{new NoExtraction[form](${Term(parts.stdlib.head)}, $staged, $fsa)(using $engine)}
+        then '{new NoExtraction[form](${Term(parts.head)}, $staged, $fsa)(using $engine)}
         else tupleType.absolve match
           case '[resultType] =>
             ' {
-                new RExtractor[Option[resultType], form](${Term(parts)}, $staged)(using
+                new RExtractor[Option[resultType], form](${Term(parts: List[String])}, $staged)(using
                     $engine)
               }
 
