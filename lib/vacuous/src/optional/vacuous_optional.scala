@@ -50,6 +50,10 @@ object Absence:
   opaque type Unset <: Matchable & caps.Pure = Null & caps.Pure
   val Unset: Unset = Universal.cast[Unset](null)
 
+  // `Unset` has the one value: an `Optional` is compared by its other type's instance, with
+  // `Unset` equal to itself alone.
+  given sole: (Unset is Discernible.Sole) = Discernible.Sole(Unset)
+
   given unsetEquality: [value] => CanEqual[value, Unset] = CanEqual.derived
   given equalityUnset: [value] => CanEqual[Unset, value] = CanEqual.derived
 
