@@ -608,13 +608,13 @@ object internal:
 
         case bcds: scala.Array[Long] @unchecked =>
           // Number-only array literal (BCD-Long packed).
-          val seq: Term of Seq[Long] = Term(bcds.toSeq)
-          '{Json.Ast.bcdArr($seq.toArray)}
+          val longs = Term.variadic[Long](bcds.iterator.map(Term[Long, Long](_)).to(List))
+          '{Json.Ast.bcdArr(scala.Array[Long]($longs*))}
 
         case smalls: scala.Array[Int] @unchecked =>
           // Number-only array literal (small-BCD packed).
-          val seq: Term of Seq[Int] = Term(smalls.toSeq)
-          '{Json.Ast.smallBcdArr($seq.toArray)}
+          val ints = Term.variadic[Int](smalls.iterator.map(Term[Int, Int](_)).to(List))
+          '{Json.Ast.smallBcdArr(scala.Array[Int]($ints*))}
 
         case arr: (Array[Any]^{}) @unchecked =>
           // Heterogeneous array or object, distinguished by parity.
@@ -861,10 +861,13 @@ object internal:
 
         val pairs = node.length/2
 
-        val literalKeys =
-          (0 until pairs).toList.collect:
+        val literalKeys: List[String] =
+          List.range(0, pairs).sweep:
             case i if Universal.cast[String](node.readUnchecked(i*2)) != MarkerString =>
               Universal.cast[String](node.readUnchecked(i*2))
+
+        // The keys are counted once, here, where the macro is expanded.
+        val literalCount: Int = literalKeys.count { _ => true }
 
         val hasRest: Boolean =
           (0 until pairs).exists: i => Universal.cast[String](node.readUnchecked(i*2)) == MarkerString
@@ -892,7 +895,7 @@ object internal:
                   {
                     val n = $scrutinee.objectSize
 
-                    n == ${Term(literalKeys.length)} && {
+                    n == ${Term(literalCount)} && {
                       val keysSet = Pool[String]()
                       var k = 0
 
@@ -922,7 +925,7 @@ object internal:
               ' {
                   $combined && {
                     val n = $scrutinee.objectSize
-                    val keep = $literalKeysExpr.toSet
+                    val keep = $literalKeysExpr.to[Set]
                     val keysBuf = scala.collection.mutable.ArrayBuffer.empty[String]
                     val valsBuf = scala.collection.mutable.ArrayBuffer.empty[Any]
                     var j = 0
@@ -930,7 +933,7 @@ object internal:
                     while j < n do
                       val key = $scrutinee.objectKey(j)
 
-                      if !keep.contains(key) then
+                      if !keep.has(key) then
                         keysBuf += key
                         valsBuf += $scrutinee.objectValue(j)
 

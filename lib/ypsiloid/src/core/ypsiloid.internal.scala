@@ -584,10 +584,13 @@ object internal:
 
         val pairs = node.length/2
 
-        val literalKeys: scala.collection.immutable.List[String] =
-          (0 until pairs).toList.collect:
+        val literalKeys: List[String] =
+          List.range(0, pairs).sweep:
             case i if Universal.cast[String](node.readUnchecked(i*2)) != MarkerString =>
               Universal.cast[String](node.readUnchecked(i*2))
+
+        // The keys are counted once, here, where the macro is expanded.
+        val literalCount: Int = literalKeys.count { _ => true }
 
         val hasRest: Boolean =
           (0 until pairs).exists: i => Universal.cast[String](node.readUnchecked(i*2)) == MarkerString
@@ -614,7 +617,7 @@ object internal:
                   {
                     val n = $scrutinee.objectSize
 
-                    n == ${Term(literalKeys.length)} && {
+                    n == ${Term(literalCount)} && {
                       val keysSet = Pool[String]()
                       var k = 0
 
@@ -644,7 +647,7 @@ object internal:
               ' {
                   $combined && {
                     val n = $scrutinee.objectSize
-                    val keep = $literalKeysExpr.toSet
+                    val keep = $literalKeysExpr.to[Set]
                     val keysBuf = scala.collection.mutable.ArrayBuffer.empty[String]
                     val valsBuf = scala.collection.mutable.ArrayBuffer.empty[Any]
                     var j = 0
