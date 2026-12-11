@@ -248,7 +248,7 @@ object internal:
     // Deliberate stdlib opt-out: this file works in `sci.List` (imported above), so the opaque
     // `origins` list bridges at this boundary.
     val staticParts: List[Term of Ascii] = literalParts.zip(origins.stdlib).map: (part, origin) =>
-      val bytes: Array[Expr[Byte]]^{} = part.tt.chars.indexed.remap: (char, ordinal) =>
+      val bytes: Array[Term of Byte]^{} = part.tt.chars.indexed.remap: (char, ordinal) =>
         if char >= 128 then
           val position =
             contextual.Interpolation.sourcePosition
@@ -257,10 +257,9 @@ object internal:
 
           halt(42, 2, m"$char is not a valid ASCII character", position)
 
-        // An `Expr`, as `Array.quoted` takes its elements.
-        Expr[Byte](char.toByte)
+        Term[Byte, Byte](char.toByte)
 
-      '{Ascii(${Array.quoted(bytes)})}
+      '{Ascii(${Term.array[Byte](bytes*)})}
 
     def recur(first: List[Term of Ascii], second: List[Term of Ascii], term: Term of Ascii)
     :   Term of Ascii =

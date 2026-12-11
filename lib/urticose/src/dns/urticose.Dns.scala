@@ -43,7 +43,7 @@ import contingency.*
 import denominative.*, dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
-import gigantism.Term
+import gigantism.{Quotable, Term}
 import gossamer.*
 import hieroglyph.*, codepages.utf8Codepage
 import hypotenuse.*
@@ -95,9 +95,9 @@ object Dns:
       if name.octets > 255 then abort(Dns.Error(LongName(name.show)))
       name
 
-    given toExpr: ToExpr[Name]:
-      def apply(name: Name)(using Quotes): Expr[Name] =
-        // Hoisted from the `map` below: a quote (with its implicit `ToExpr` search) inside a
+    given quotable: Name is Quotable:
+      def quote(name: Name)(using Quotes): Term of Name =
+        // Hoisted from the `map` below: a quote (with its implicit `Quotable` search) inside a
         // combinator lambda in a macro risks the `wildApprox` crash.
         def liftLabel(label: Text): Term of Text = '{${Term(label.s)}.tt}
 
