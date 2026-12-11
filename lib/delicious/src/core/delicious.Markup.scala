@@ -161,6 +161,9 @@ object Markup:
 
     val root = Frame(t"", Nil)
     var stack: List[Frame^] = List(root)
+
+    // How many frames are on the stack: the root, and one for each marker which is open.
+    var depth = 1
     var index = 0
 
     while index < input.length do
@@ -174,7 +177,9 @@ object Markup:
           !input.substring(index + 1, attrsEnd).nn.exists: char => char == Start || char == End
 
         if !headerOk then index += 1 else
-          stack.stdlib.head.flush()
+          stack match
+            case top :: _ => top.flush()
+            case _        => ()
 
           val attrs = input.substring(kindEnd + 1, attrsEnd).nn.absolve match
             case ""         => Nil
@@ -186,26 +191,29 @@ object Markup:
                   case _                => (keyValue, t"")
 
           stack = Frame(input.substring(index + 1, kindEnd).nn.tt, attrs) :: stack
+          depth += 1
           index = attrsEnd + 1
 
       else if char == End then
-        stack match
-          // Do not destructure the parent here (`case top :: (parent :: _)`):
-          // that binds two `Frame^`s drawn from the same stack, and the
-          // separation checker cannot prove them distinct. Finish with `top`,
-          // then reach the parent through `rest.stdlib.head`, so only one frame is
-          // ever live. Were the two to alias, the old shape mutated a frame
-          // while reading it. The stdlib bridges here (and the `stack.stdlib.head`
-          // reads above and below) are forced: the stack's element type is a capability
-          // (`Frame^`), which the generic `Countable`/`Terminable` instances cannot
-          // accept — "capability cannot flow into capture set {}".
-          case top :: rest if !rest.stdlib.isEmpty =>
-            top.flush()
-            val node = typed(top.kind, top.attrs, top.children.to(List))
-            stack = rest
-            rest.stdlib.head.children += node
+        // A stray `End` at the top level closes nothing. The parent is not bound beside `top`
+        // (`case top :: parent :: _`): that binds two `Frame^`s drawn from the same stack,
+        // which the separation checker cannot prove distinct. The depth says that there is a
+        // parent, `top` is finished with, and only then is the parent matched out of the
+        // rest, so one frame is live at a time.
+        if depth > 1 then
+          stack match
+            case top :: rest =>
+              top.flush()
+              val node = typed(top.kind, top.attrs, top.children.to(List))
+              stack = rest
+              depth -= 1
 
-          case _ => // stray End at top level
+              rest match
+                case parent :: _ => parent.children += node
+                case _           => ()
+
+            case _ =>
+              ()
 
         index += 1
 
@@ -213,21 +221,29 @@ object Markup:
         index += 1
 
       else
-        stack.stdlib.head.text.append(char)
+        stack match
+          case top :: _ => top.text.append(char)
+          case _        => ()
+
         index += 1
 
     // splice the children of any unterminated markers into their parents
-    while !stack.stdlib.tail.isEmpty do
+    while depth > 1 do
       stack match
-        // As above: one frame live at a time, parent reached via `rest.stdlib.head`,
-        // and the stdlib bridge throughout because `Frame^` is a capability element type.
-        case top :: rest if !rest.stdlib.isEmpty =>
+        // As above: one frame live at a time.
+        case top :: rest =>
           top.flush()
           val orphans = top.children.toList
           stack = rest
-          rest.stdlib.head.children ++= orphans
 
-        case _ => ()
+          rest match
+            case parent :: _ => parent.children ++= orphans
+            case _           => ()
+
+        case _ =>
+          ()
+
+      depth -= 1
 
     root.flush()
     root.children.to(List)
