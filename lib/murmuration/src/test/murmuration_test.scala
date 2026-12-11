@@ -935,7 +935,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       // Whether a map is read through a perfect hash: the one thing here that only its
       // runtime class can say.
       def perfect[key, value](map: Map[key, value]): Boolean =
-        map.stdlib.isInstanceOf[proscenium.PerfectMap[?, ?]]
+        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap[?, ?]]
 
       test(m"an optimized map of texts is read through a perfect hash"):
         perfect(optimized)
@@ -1004,7 +1004,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
     suite(m"Maps optimized by a perfect hash of their keys' words"):
       def discerned[key, value](map: Map[key, value]): Boolean =
-        map.stdlib.isInstanceOf[proscenium.PerfectMap.Discerned[?, ?]]
+        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap.Discerned[?, ?]]
 
       // Every play but the first and the last, so that the key whose word is zero is absent.
       val acts: Map[Play, Int] = Map.build[Play, Int]: map =>
@@ -1166,7 +1166,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
     suite(m"Maps fixed by a perfect hash of literal keys"):
       def perfect[key, value](map: Map[key, value]): Boolean =
-        map.stdlib.isInstanceOf[proscenium.PerfectMap[?, ?]]
+        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap[?, ?]]
 
       val court: Map[Text, Int] =
         Map.fixed

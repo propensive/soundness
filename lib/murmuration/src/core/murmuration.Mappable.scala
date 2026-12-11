@@ -99,7 +99,7 @@ object Mappable extends Mappable.Fallback:
         Map.map(self, lambda)
 
   // Mapping over values must preserve entry order; the primitive builds through
-  // `VectorMap.from` rather than a view's unordered `toMap`.
+  // a `Register` rather than a view's unordered `toMap`.
   given ledger: [key, value, container <: Ledger[key, value]]
   =>  ( container is Mappable
           { type Operand = value; type Result[value2] = Ledger[key, value2] } ) =

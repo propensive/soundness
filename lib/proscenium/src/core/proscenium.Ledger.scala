@@ -35,13 +35,12 @@ package proscenium
 import scala.collection.immutable as sci
 
 // A `Ledger` is an insertion-ordered immutable map: iteration visits entries in the order
-// they were first added, which `Map` deliberately does not promise. Backed by `sci.VectorMap`
-// rather than `sci.ListMap`: both iterate in insertion order, but `VectorMap` looks up and
-// appends in effectively constant time where `ListMap` needs a full traversal for each, and
-// the registries kept in ledgers (dialect member tables, attribute lists, test reports) grow
-// into the hundreds. Same design as `Map`: members invisible, API via typeclasses and the
-// compat surface, construction and the greppable `stdlib` bridge in the companion, casts at
-// the boundary, and deliberately NO `Conversion` to a stdlib supertype.
+// they were first added, which `Map` deliberately does not promise. It is a table whose
+// entries lie in a row, in that order, beside an index of where each key is (`OrderedTable`):
+// what a `Register` is once nothing can write to it. Same design as `Map`: members invisible,
+// API via typeclasses and the compat surface, construction and the greppable `stdlib` bridge
+// in the companion, and deliberately NO `Conversion` to a stdlib supertype. An edit copies
+// the ledger, as it does a `Map`: whatever fills one an entry at a time fills a `Register`.
 object Ledger:
   // The same entries in the same order: the order is what a ledger is for, so two ledgers
   // which hold the same entries in different orders are different ledgers.
@@ -53,37 +52,80 @@ object Ledger:
 
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
-  private[proscenium] def of[key, value](map: sci.VectorMap[key, value]): Ledger[key, value] =
-    Universal.cast[Ledger[key, value]](map)
+  private[proscenium] def of[key, value](table: OrderedTable[key, value]): Ledger[key, value] =
+    Universal.cast[Ledger[key, value]](table)
 
-  def apply[key, value](pairs: (key, value)*): Ledger[key, value] = of(sci.VectorMap(pairs*))
-  def empty[key, value]: Ledger[key, value] = of(sci.VectorMap.empty[key, value])
+  // Every ledger is made with the `Discernible` found for its keys where it is made, and
+  // keeps them by it, as a `Map` does.
+  def apply[key, value](pairs: (key, value)*)(using discernible: key is Discernible)
+  :   Ledger[key, value] =
 
-  def from[key, value](pairs: IterableOnce[(key, value)]^): Ledger[key, value] =
-    of(sci.VectorMap.from(pairs))
+    from(pairs)
+
+  // `Ledger()` and `Ledger.empty` are inline, and find the instance as they are inlined, when
+  // the key type has been decided (see `Map.empty`).
+  inline def apply[key, value](): Ledger[key, value] =
+    vacant[key, value](scala.compiletime.summonInline[key is Discernible])
+
+  inline def empty[key, value]: Ledger[key, value] =
+    vacant[key, value](scala.compiletime.summonInline[key is Discernible])
+
+  def vacant[key, value](discernible: key is Discernible): Ledger[key, value] =
+    val register: Register[key, value]^ = fresh[key, value](discernible)
+    of(register.result())
+
+  private def fresh[key, value](discernible: key is Discernible): Register[key, value]^ =
+    val policy = if discernible.native then null else Hashtable.policy(discernible)
+    new Register[key, value](policy, null)
+
+  // A ledger kept by the same instance is handed back as it is; anything else is written
+  // into a new one, in the order it is yielded.
+  def from[key, value](pairs: IterableOnce[(key, value)]^)(using discernible: key is Discernible)
+  :   Ledger[key, value] =
+
+    val policy = if discernible.native then null else Hashtable.policy(discernible)
+
+    if pairs.isInstanceOf[LedgerView[?, ?]]
+       && Universal.eq(Universal.cast[LedgerView[key, value]](pairs).table.kept, policy)
+    then of(Universal.cast[LedgerView[key, value]](pairs).table)
+    else
+      val register: Register[key, value]^ = fresh[key, value](discernible)
+      val iterator = pairs.iterator
+
+      // Terminated by the source's own state.
+      while iterator.hasNext do
+        val pair = iterator.next()
+        register(pair(0)) = pair(1)
+
+      of(register.result())
+
+  // The table of the ledger `from` makes, for a `Map` which is to keep its order.
+  private[proscenium] def table[key, value](pairs: IterableOnce[(key, value)]^)
+    ( using discernible: key is Discernible )
+  :   OrderedTable[key, value] =
+
+    from(pairs)
 
   // Allocate → mutate → freeze, for a ledger, as `Map.build` is for a map: the block is lent
-  // an exclusive `Builder` to write to, and what it has written comes back as an ordinary
-  // immutable `Ledger`, its keys in the order each was first written —
+  // an exclusive `Register` to write to, and what it has written comes back as an ordinary
+  // immutable `Ledger`, its keys in the order each was first written, without being copied —
   //     Ledger.build[Int, Text]: ledger =>
   //       ledger(8) = t"eight"
-  def build[key, value](lambda: Builder[key, value]^ => Unit): Ledger[key, value] =
-    val builder: Builder[key, value]^ = new Builder[key, value]()
-    lambda(builder)
-    of(builder.result())
+  def build[key, value](lambda: Register[key, value]^ => Unit)
+    ( using discernible: key is Discernible )
+  :   Ledger[key, value] =
 
-  // The ledger while it is being filled. Only an exclusive reference can write to it, and the
-  // only one there is belongs to the block `build` runs.
-  final class Builder[key, value] private[proscenium] () extends scala.caps.Mutable:
-    private val buffer: scala.collection.mutable.Builder[(key, value), sci.VectorMap[key, value]] =
-      sci.VectorMap.newBuilder[key, value]
+    val register: Register[key, value]^ = fresh[key, value](discernible)
+    lambda(register)
+    of(register.result())
 
-    update def update(key: key, value: value): Unit = buffer.addOne((key, value))
-    private[proscenium] update def result(): sci.VectorMap[key, value] = buffer.result()
+  // Freezing consumes the register, as `Map.freeze` consumes a registry.
+  def freeze[key, value](consume register: Register[key, value]^): Ledger[key, value] =
+    of(register.result())
 
   // `.to(Ledger)` support (see `List`): the conversion is on `Ledger.type` only, so it cannot
   // expose members of `Ledger` values.
-  given factory: [key, value]
+  given factory: [key, value] => (discernible: key is Discernible)
   =>  Conversion[Ledger.type, scala.collection.Factory[(key, value), Ledger[key, value]]] =
     _ =>
       new scala.collection.Factory[(key, value), Ledger[key, value]]:
@@ -91,10 +133,10 @@ object Ledger:
           Ledger.from(elements)
 
         def newBuilder: scala.collection.mutable.Builder[(key, value), Ledger[key, value]] =
-          sci.VectorMap.newBuilder[key, value].mapResult(of(_))
+          sci.List.newBuilder[(key, value)].mapResult(Ledger.from(_))
 
   extension [key, value](ledger: Ledger[key, value])
-    inline def stdlib: sci.VectorMap[key, value] = Universal.cast[sci.VectorMap[key, value]](ledger)
+    def stdlib: sci.SeqMap[key, value] = ledger.view
 
   // Lifting and unlifting for macros; see `List`'s companion for the full rationale
   // (public `from` splice, backticked pattern types, unlift limited to produced shapes).
@@ -104,16 +146,22 @@ object Ledger:
     def apply(ledger: Ledger[key, value])(using scala.quoted.Quotes)
     :   scala.quoted.Expr[Ledger[key, value]] =
 
-      '{Ledger.from(${scala.quoted.Expr.ofList(ledger.toList.map(scala.quoted.Expr(_)))})}
+      val instance = scala.quoted.Expr.summon[key is Discernible].getOrElse:
+        scala.quoted.quotes.reflect.report.errorAndAbort
+          ( "proscenium: the keys of a ledger which is lifted must have a Discernible instance" )
+
+      val entries = scala.quoted.Expr.ofList(ledger.toList.map(scala.quoted.Expr(_)))
+      '{Ledger.from($entries)(using $instance)}
 
   given fromExpr: [key: {scala.quoted.Type, scala.quoted.FromExpr},
                     value: {scala.quoted.Type, scala.quoted.FromExpr}]
+  =>  (key is Discernible)
   =>  scala.quoted.FromExpr[Ledger[key, value]]:
     def unapply(expr: scala.quoted.Expr[Ledger[key, value]])(using scala.quoted.Quotes)
     :   Option[Ledger[key, value]] =
 
       expr match
-        case '{Ledger.from($pairs: sci.List[(`key`, `value`)])} =>
+        case '{Ledger.from($pairs: sci.List[(`key`, `value`)])(using $instance)} =>
           scala.quoted.FromExpr.ListFromExpr[(key, value)].unapply(pairs).map(Ledger.from(_))
 
         case _ => None
@@ -136,24 +184,31 @@ object Ledger:
   def omit[key, value](ledger: Ledger[key, value], index: key): Ledger[key, value] =
     ledger.removed(index)
 
-  def keys[key, value](ledger: Ledger[key, value]): List[key] = List.of(ledger.keys.toList)
-  def values[key, value](ledger: Ledger[key, value]): List[value] = List.of(ledger.values.toList)
+  def keys[key, value](ledger: Ledger[key, value]): List[key] =
+    List.of(ledger.keysIterator.toList)
+
+  def values[key, value](ledger: Ledger[key, value]): List[value] =
+    List.of(ledger.valuesIterator.toList)
 
   def concat[key, value](left: Ledger[key, value], right: Ledger[key, value])
   :   Ledger[key, value] =
 
-    left ++ right
+    if right.isEmpty then left else
+      val register: Register[key, value]^ = left.unfreeze[value]()
+      right.foreachEntry { (key, value) => register(key) = value }
+      of(register.result())
 
-  // `map` transforms the *values*, preserving entry order, so it builds through
-  // `VectorMap.from` rather than a view's unordered `toMap`.
+  // `map` transforms the *values*, preserving entry order.
   def map[key, value, value2](ledger: Ledger[key, value], lambda: value => value2)
   :   Ledger[key, value2] =
 
-    sci.VectorMap.from(ledger.iterator.map { (key, value0) => key -> lambda(value0) })
+    val register: Register[key, value2]^ = new Register[key, value2](ledger.kept, null)
+    ledger.foreachEntry { (key, value) => register(key) = lambda(value) }
+    of(register.result())
 
   def iterator[key, value](ledger: Ledger[key, value]): Iterator[(key, value)] = ledger.iterator
 
-opaque type Ledger[key, +value] = sci.VectorMap[key, value]
+opaque type Ledger[key, +value] = OrderedTable[key, value]
 
 // `Register` is defined in this file, beside `Ledger`, as `Registry` is beside `Map`.
 // A ledger which is written in place: a map which keeps its keys in the order each was first
@@ -295,11 +350,24 @@ extends scala.caps.Mutable:
   // The entries as they stand, as an immutable ledger: a copy, which later writes to the
   // register leave as it was.
   def snapshot(): Ledger[key, value] =
-    val builder = sci.VectorMap.newBuilder[key, value]
-    each: (key, value) =>
-      builder.addOne((key, value))
+    val row2: scala.Array[Any]^ = new scala.Array[Any](used << 1)
+    java.lang.System.arraycopy(row, 0, row2, 0, used << 1)
+    // [construction-fresh] a copy made here, which nothing else holds
+    val frozen = scala.caps.unsafe.unsafeAssumePure(row2)
+    Ledger.of(new OrderedTable[key, value](frozen, used, index.duplicate()))
 
-    Ledger.of(builder.result())
+  // Takes the entries of `table`, in their order: this register is empty.
+  private[proscenium] update def absorb(table: OrderedTable[key, value]): Unit =
+    index.absorb(table.index)
+    val row2: scala.Array[Any]^ = new scala.Array[Any]((table.used << 1).max(16))
+    java.lang.System.arraycopy(table.row, 0, row2, 0, table.used << 1)
+    row = row2
+    used = table.used
+
+  private[proscenium] update def result(): OrderedTable[key, value] =
+    // [transfer] freeze: the register's block has returned, retiring every writer
+    val frozen = scala.caps.unsafe.unsafeAssumePure(row)
+    new OrderedTable[key, value](frozen, used, index.result())
 
 object Register:
   // A new register, whose keys are told apart as a `Registry` made for them would tell them.
