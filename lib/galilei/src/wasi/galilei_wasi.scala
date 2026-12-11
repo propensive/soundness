@@ -57,15 +57,6 @@ import xenophile.*
 // parameter types.
 type WasiFilesystemApi = Interface in Wit at "/galilei/filesystem.wit"
 
-// The first `length` bytes of `data`, as a new array. A method of its own, not part of
-// `wasiFilesystem`, whose body expands at every summoning site: the copy is compiled once, here,
-// and needs no escape to a raw JVM array.
-private[galilei] object WasiData:
-  def prefix(data: Data, length: Int): Data =
-    val buffer = Array.allocate[Byte](length)
-    buffer.place(data, 0, 0, length)
-    Array.freeze(buffer)
-
 package wasiApis:
   given wasiFilesystemApi: WasiFilesystemApi = Interface[Wit](cp"/galilei/filesystem.wit")
 
@@ -512,7 +503,10 @@ package filesystemBackends:
                   val available = (extent - writeOffset).min(data.length.toLong).toInt
 
                   val limited =
-                    if available == data.length then data else WasiData.prefix(data, available)
+                    if available == data.length then data else
+                      val buffer = Array.allocate[Byte](available)
+                      buffer.place(data, 0, 0, available)
+                      Array.freeze(buffer)
 
                   val streamHandle =
                     target.`write-via-stream`(U64((offset + writeOffset).bits))
