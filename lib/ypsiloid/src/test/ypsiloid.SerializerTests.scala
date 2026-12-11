@@ -71,19 +71,19 @@ object SerializerTests extends Suite("yaml-serializer", m"Ypsiloid serializer te
 
       test(m"Roundtrip a double"):
         roundtrip(3.1415926)
-      . assert(_ == 3.1415926)
+      . assert(_.coincides(3.1415926))
 
       test(m"Roundtrip positive infinity"):
         roundtrip(Double.PositiveInfinity)
-      . assert(_ == Double.PositiveInfinity)
+      . assert(_.coincides(Double.PositiveInfinity))
 
       test(m"Roundtrip negative infinity"):
         roundtrip(Double.NegativeInfinity)
-      . assert(_ == Double.NegativeInfinity)
+      . assert(_.coincides(Double.NegativeInfinity))
 
       test(m"Roundtrip NaN"):
         roundtrip(Double.NaN)
-      . assert(_.isNaN)
+      . assert(_.nan)
 
       test(m"Roundtrip true"):
         roundtrip(true)

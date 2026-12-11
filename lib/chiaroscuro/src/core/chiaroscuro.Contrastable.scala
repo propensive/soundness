@@ -127,7 +127,7 @@ object Contrastable:
     given double: Double is Contrastable.Foundation = (left, right) =>
       given Decimalizer(3)
 
-      if left == right then Juxtaposition.Same(left.show)
+      if left.coincides(right) then Juxtaposition.Same(left.show)
       else
         val difference =
           given Decimalizer(plusSign = '+', significantFigures = 4)

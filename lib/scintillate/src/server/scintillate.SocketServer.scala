@@ -134,7 +134,7 @@ object SocketServer:
   // A client may withhold a request body until the server agrees to receive it
   // with an interim `100 Continue` (RFC 7231 §5.1.1).
   private[scintillate] def expectsContinue(head: Http.Request.Head, facts: HeadFacts^): Boolean =
-    head.version == 1.1 && facts.expectContinue
+    head.version.coincides(1.1) && facts.expectContinue
 
   // Map a request-parsing failure to the status the client should see.
   private[scintillate] def errorStatus(reason: Http.Request.Error.Reason): Http.Status =
@@ -310,7 +310,7 @@ extends RequestServable:
                 else
                   // A streaming body to a pre-1.1 client can't be chunked, so it must
                   // be delimited by closing the connection.
-                  if head.version != 1.1 && streaming(response) then keep = false
+                  if !head.version.coincides(1.1) && streaming(response) then keep = false
                   val response2 = if keep then response else response + closeHeader
 
                   val bytes =

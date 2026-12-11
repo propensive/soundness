@@ -64,7 +64,7 @@ trait protointernal extends caps.Pure:
           inline greater: Boolean )
       :   Boolean =
 
-        !strict && left.kelvin == right.kelvin || (left.kelvin < right.kelvin) ^ greater
+        !strict && left.kelvin.coincides(right.kelvin) || (left.kelvin < right.kelvin) ^ greater
 
   // A type as its structure is matched on: with its aliases followed, and without the
   // annotations which capture checking leaves on a type it has inferred (and on the branches of
@@ -563,7 +563,7 @@ trait protointernal extends caps.Pure:
     val (right2, rightValue) = normalize(right, left, '{$rightTerm.underlying})
 
     if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right).s)})}
-    else '{$leftValue == $rightValue}
+    else '{$leftValue.coincides($rightValue)}
 
 
   def sub[left <: Measure: Lucid, right <: Measure: Lucid]

@@ -201,9 +201,6 @@ extension (float: Float)
   @targetName("infiniteFloat")
   inline def infinite: Boolean = java.lang.Float.isInfinite(float)
 
-  @targetName("nanFloat")
-  inline def nan: Boolean = java.lang.Float.isNaN(float)
-
   @targetName("successorFloat")
   inline def successor: Float = Math.nextUp(float)
 
@@ -217,7 +214,7 @@ extension (float: Float)
   inline infix def %% (right: Float): Float =
     val remainder: Float = float%right
 
-    if remainder != 0.0f && (remainder > 0.0f) != (right > 0.0f) then remainder + right
+    if !remainder.coincides(0.0f) && (remainder > 0.0f) != (right > 0.0f) then remainder + right
     else remainder
 
 extension (double: Double)
@@ -266,9 +263,6 @@ extension (double: Double)
   @targetName("infiniteDouble")
   inline def infinite: Boolean = java.lang.Double.isInfinite(double)
 
-  @targetName("nanDouble")
-  inline def nan: Boolean = java.lang.Double.isNaN(double)
-
   @targetName("successorDouble")
   inline def successor: Double = Math.nextUp(double)
 
@@ -282,7 +276,8 @@ extension (double: Double)
   inline infix def %% (right: Double): Double =
     val remainder = double%right
 
-    if remainder != 0.0 && (remainder > 0.0) != (right > 0.0) then remainder + right else remainder
+    if !remainder.coincides(0.0) && (remainder > 0.0) != (right > 0.0) then remainder + right
+    else remainder
 
 extension (byte: Byte)
   @targetName("bitsByte")

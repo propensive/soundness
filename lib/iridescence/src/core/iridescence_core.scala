@@ -108,14 +108,14 @@ package mixing:
 
   given colorDodgeMixing: [topic <: Color: Tonal] => topic is Mixing =
     (backdrop, layer) =>
-      if backdrop == 0.0 then 0.0
-      else if layer == 1.0 then 1.0
+      if backdrop.coincides(0.0) then 0.0
+      else if layer.coincides(1.0) then 1.0
       else math.min(1.0, backdrop/(1 - layer))
 
   given colorBurnMixing: [topic <: Color: Tonal] => topic is Mixing =
     (backdrop, layer) =>
-      if backdrop == 1.0 then 1.0
-      else if layer == 0.0 then 0.0
+      if backdrop.coincides(1.0) then 1.0
+      else if layer.coincides(0.0) then 0.0
       else 1 - math.min(1.0, (1 - backdrop)/layer)
 
 package colorimetry:

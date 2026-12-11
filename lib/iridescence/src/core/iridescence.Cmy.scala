@@ -43,7 +43,7 @@ object Cmy:
       // identity for the branch below in any case.
       val key = List(1.0, color.cyan, color.magenta, color.yellow).minimum.or(1.0)
 
-      if key == 1 then Cmyk(0, 0, 0, 1) else
+      if key.coincides(1) then Cmyk(0, 0, 0, 1) else
         Cmyk
           ( (color.cyan - key)/(1 - key),
             (color.magenta - key)/(1 - key),

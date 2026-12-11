@@ -195,7 +195,7 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
 
       test(m"an anchored scale includes zero"):
         Calibration.linear(5.0, 9.0, true, decimal, false).lower
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"an exponential scale has a linear scale's range and gradations"):
         val scale = Calibration.exponential(0.0, 97.0, false, decimal, 3.0)
@@ -261,11 +261,11 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
 
       test(m"a bar chart's ordinate is anchored at zero"):
         sales.chart(Bars()).fit.ordinate.lower
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"a stacked chart's ordinate spans the largest total"):
         sales.chart(StackedBars()).fit.ordinate.upper
-      . assert(_ == 10.0)
+      . assert(_.coincides(10.0))
 
       test(m"Sturges' rule bins eight samples four ways"):
         Samples(t"s")(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0).chart(Histogram()).fit.edges.size
@@ -277,11 +277,11 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
 
       test(m"quartiles interpolate between order statistics"):
         Boxes.Summary.of(Sequence(1.0, 2.0, 3.0, 4.0)).lowerQuartile
-      . assert(_ == 1.75)
+      . assert(_.coincides(1.75))
 
       test(m"a pie's total is the sum of its values"):
         Series(t"share")((t"a", 25.0), (t"b", 75.0)).chart(Pie()).fit.total
-      . assert(_ == 100.0)
+      . assert(_.coincides(100.0))
 
     suite(m"Smoothing"):
       test(m"a constant run is unchanged"):
@@ -399,11 +399,11 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
     suite(m"Font metrics"):
       test(m"the average metric is six tenths of an em per character"):
         summon[FontMetric].width(t"abcde").value
-      . assert(_ == 3.0)
+      . assert(_.coincides(3.0))
 
       test(m"a font metric sums the glyph advances"):
         FontMetric.of(TestFont.font).width(t"AB").value
-      . assert(_ == 0.9)
+      . assert(_.coincides(0.9))
 
       test(m"a measured legend is narrower for a narrow face"):
         val average = Framing.layout(Unset, Unset, List(t"ABC"))(using summon[Chart.Standard], summon[FontMetric])
@@ -418,11 +418,11 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
 
       test(m"The metric of an embedded font is the font's own"):
         FontMetric.of(Web.font(Typeface["Test"].face)).width(t"AB").value
-      . assert(_ == FontMetric.of(TestFont.font).width(t"AB").value)
+      . assert(_.coincides(FontMetric.of(TestFont.font).width(t"AB").value))
 
       test(m"The metric of a font without a file is the average"):
         FontMetric.of(Web.font(Typeface["Menlo"].face)).width(t"AB").value
-      . assert(_ == 1.2)
+      . assert(_.coincides(1.2))
 
       test(m"A chart's SVG carries its font's @font-face"):
         given Chart.Standard = Chart.Standard(font = Web.font(Typeface["Menlo"].face))

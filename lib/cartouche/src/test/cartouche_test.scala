@@ -45,19 +45,19 @@ object Tests extends Suite("captions", m"Cartouche tests"):
     suite(m"Geometry"):
       test(m"Disjoint boxes have no overlap"):
         box.overlap(Obstacle.Box(10.0, 0.0, 5.0, 5.0))
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"Overlapping boxes report the intersection area"):
         box.overlap(Obstacle.Box(8.0, 2.0, 5.0, 5.0))
-      . assert(_ == 4.0)
+      . assert(_.coincides(4.0))
 
       test(m"A box inside the canvas has no excess"):
         box.excess(Obstacle.Box(-1.0, -1.0, 20.0, 20.0))
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"A box half outside the canvas has half its area in excess"):
         box.excess(Obstacle.Box(5.0, 0.0, 20.0, 20.0))
-      . assert(_ == 20.0)
+      . assert(_.coincides(20.0))
 
       test(m"A footprint to the east starts at its anchor"):
         Obstacle.Box.around(3.0, 5.0, 10.0, 4.0, East)
@@ -73,19 +73,19 @@ object Tests extends Suite("captions", m"Cartouche tests"):
 
       test(m"A line through a box overlaps by its length inside times its width"):
         Obstacle.Line(-5.0, 2.0, 15.0, 2.0, 2.0).overlap(box)
-      . assert(_ == 20.0)
+      . assert(_.coincides(20.0))
 
       test(m"A line missing a box has no overlap"):
         Obstacle.Line(-5.0, 6.0, 15.0, 6.0).overlap(box)
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"A disc clear of a box has no overlap"):
         Obstacle.Disc(12.0, 2.0, 2.0).overlap(box)
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"A disc near a box's corner but outside it has no overlap"):
         Obstacle.Disc(12.0, 6.0, 2.5).overlap(box)
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"A disc over a box has an overlap"):
         Obstacle.Disc(5.0, 2.0, 2.0).overlap(box)
@@ -124,7 +124,7 @@ object Tests extends Suite("captions", m"Cartouche tests"):
           val first = position(10.0, 4.0, 50.0, 50.0, attachments = List(East))
           val second = position(10.0, 4.0, 50.0, 50.0, attachments = List(East), reach = 20.0)
           first.box.overlap(second.box)
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"A pinned caption stays put and pushes a later one away"):
         arrange:
@@ -212,7 +212,7 @@ object Tests extends Suite("captions", m"Cartouche tests"):
 
       test(m"Standoff moves the label away from its target"):
         arrange(position(10.0, 4.0, 50.0, 50.0, standoff = 3.0))
-      . assert(_.x == 53.0)
+      . assert(_.x.coincides(53.0))
 
       test(m"A higher priority caption keeps its target"):
         arrange:

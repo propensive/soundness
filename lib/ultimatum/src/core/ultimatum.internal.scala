@@ -59,7 +59,7 @@ object internal:
     private inline def make(value: Double): Fraction = Universal.cast[Fraction](value)
 
     def apply(value: Double): Fraction =
-      make(if value.isNaN then 0.0 else value.max(0.0).min(1.0))
+      make(if value.nan then 0.0 else value.max(0.0).min(1.0))
 
     def of(done: Long, total: Long): Fraction =
       if total <= 0 then Fraction(0.0) else Fraction(done.toDouble/total)

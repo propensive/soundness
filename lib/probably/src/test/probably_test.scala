@@ -509,11 +509,11 @@ object Tests extends Suite("testing", m"Probably Tests"):
 
     test(m"a run's duration multiplier defaults to 1"):
       Selection.all.scale
-    . assert(_ == 1.0)
+    . assert(_.coincides(1.0))
 
     test(m"--scale sets the duration multiplier"):
       Selection.parse(List(t"--scale=2.5")).scale
-    . assert(_ == 2.5)
+    . assert(_.coincides(2.5))
 
     test(m"--scale is not mistaken for a name term"):
       Selection.parse(List(t"--scale=2")).terms
