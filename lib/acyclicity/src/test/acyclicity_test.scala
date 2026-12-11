@@ -417,6 +417,47 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
         Dag(1 -> 2, 2 -> 3, 3 -> 4).bypassAll(Set(2, 3)).edges
       . assert(_ == Set((1, 4)))
 
+      // A graph large enough that its tables are hashed, not packed: scene `n` follows the
+      // scene before it and the one three before.
+      val script = (4 to 600).flatMap { scene => scala.List(scene -> (scene - 1), scene -> (scene - 3)) }
+      val play: Dag[Int] = Dag(script*)
+
+      // The definition, worked out on the edges as they were given.
+      val cut = script.filter { (from, to) => from != 300 && to != 300 }
+      val origins = script.collect { case (from, 300) => from }
+      val onward = script.collect { case (300, to) => to }
+
+      test(m"bypassing a node of a large graph agrees with the definition"):
+        val bypassed = play.bypass(300)
+        val expected = Set((cut ++ origins.flatMap { from => onward.map(from -> _) })*)
+        (bypassed.edges == expected, bypassed.nodes.size, bypassed.linearized.size)
+      . assert(_ == (true, 599, 599))
+
+      test(m"removing a node of a large graph drops exactly its edges"):
+        (play - 300).edges == Set(cut*)
+      . assert(_ == true)
+
+      test(m"bypassing many nodes at once is bypassing each in turn"):
+        val chosen = (100 to 400 by 2).to(scala.List)
+        val together = play.bypassAll(Set(chosen*))
+        val inTurn = chosen.foldLeft(play)(_.bypass(_))
+        (together.edges == inTurn.edges, together.nodes == inTurn.nodes, together.nodes.size)
+      . assert(_ == (true, true, 449))
+
+      test(m"bypassing a node which follows itself leaves no edge to it"):
+        Digraph(1 -> 2, 2 -> 2, 2 -> 3).bypass(2).edges
+      . assert(_ == Set((1, 3)))
+
+      test(m"a graph given by its edges holds every edge of a node with many"):
+        val pairs = (2 to 199).map(200 -> _) ++ (2 to 199).map(_ -> 1)
+        val graph = Dag(pairs*)
+        (graph.successors(200) == Set((2 to 199)*), graph.nodes.size, graph.edges.size)
+      . assert(_ == (true, 200, 396))
+
+      test(m"bypassing a node which is not there changes nothing"):
+        play.bypass(900).edges == play.edges
+      . assert(_ == true)
+
       test(m"removing a single edge leaves the node in place"):
         diamond.remove(t"a", t"b").successors(t"a")
       . assert(_ == Set(t"c"))
@@ -549,6 +590,27 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
       test(m"a consumed topology freezes to the same edges"):
         frozenFromTopology.edges
       . assert(_ == bypassedEdges)
+
+      // `Int` is told apart as `==` tells it, and is held by `##`; `Double` is told apart by
+      // its bits, and is held by its instance. The same graph in each must be the same graph.
+      test(m"nodes held natively and by their instance make the same topology"):
+        val scenes = Topology[Int]()
+        val weights = Topology[Double]()
+
+        (4 to 600).each: scene =>
+          scenes.add(scene, scene - 1)
+          scenes.add(scene, scene - 3)
+          weights.add(scene.toDouble, (scene - 1).toDouble)
+          weights.add(scene.toDouble, (scene - 3).toDouble)
+
+        scenes.bypass(300)
+        weights.bypass(300.0)
+        ( weights.snapshot.edges == scenes.snapshot.edges.map { (from, to) => (from.toDouble, to.toDouble) },
+          weights.linearized.map(_.toInt) == scenes.linearized,
+          weights.has(300.0),
+          weights.has(299.0),
+          scenes.has(299) )
+      . assert(_ == (true, true, false, true, true))
 
     suite(m"Dot serialization"):
       test(m"a single directed edge serializes to a digraph"):
