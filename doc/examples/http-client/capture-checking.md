@@ -23,6 +23,7 @@ frame
         session.fetch(request)
 frame
   label What is wanted from it, taken inside the session
+  errors ignore
   highlight .status
   code
       import soundness.httpUrlSessional
