@@ -451,7 +451,8 @@ entry .Spliceable   a type whose terms a macro can read as values: `value is Spl
 
     A case class, an enumeration or a sealed type is declared `derives Spliceable`, where
     `gigantism.derived` is imported: a term which applies its constructor, or the `apply` of
-    its companion, to terms which are each a value is read as the value they make.
+    its companion, to terms which are each a value is read as the value they make. No
+    instance needs the type to be `Lucid`: a value is read from the tree alone.
   entry .splice   the value which a term is, or `Unset`
 
 entry .Macro   what a macro gives: `Quotes ?=> Term of (? <: result)`

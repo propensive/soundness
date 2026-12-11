@@ -54,7 +54,7 @@ object SpliceableDerivation extends Derivable[Spliceable]:
     Spliceable[derivation]: (term, quotes) =>
       given Quotes = quotes
 
-      Spliceable.arguments[derivation](term)(using scala.quoted.Type.of[derivation]).let:
+      Spliceable.arguments(term, typeName[derivation], singleton[derivation]).let:
         arguments =>
           // A type which has one value has it from its reflection, which makes it of no
           // fields, and whose own type for it is wider than the type of the value.

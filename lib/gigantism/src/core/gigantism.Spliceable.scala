@@ -36,6 +36,7 @@ import scala.quoted.{Expr, FromExpr, Quotes}
 
 import dotty.tools.dotc.ast.tpd
 import dotty.tools.dotc.core.{Contexts, Symbols, Types}
+import dotty.tools.dotc.core.NameOps.stripModuleClassSuffix
 
 import anticipation.*
 import murmuration.*
@@ -71,15 +72,6 @@ object Spliceable:
         case Some(value) => value
         case None        => Unset
 
-  // The compiler's unlifting of a type which has an instance, for the tuples, whose own
-  // unlifting asks for it.
-  private def unlifting[value](using spliceable: value is Spliceable): FromExpr[value] =
-    new FromExpr[value]:
-      def unapply(expr: Expr[value])(using Quotes): Option[value] =
-        spliceable.splice(expr.term) match
-          case Unset => None
-          case value => Some(Universal.cast[value](value))
-
   // Each is for the type and for its subtypes, which are the types of its literals.
   given boolean: [value <: Boolean] => value is Spliceable = stock
   given byte: [value <: Byte] => value is Spliceable = stock
@@ -93,15 +85,32 @@ object Spliceable:
 
   given stringContext: StringContext is Spliceable = stock
 
-  // An instance for a type which takes others asks for the evidence of those late, as what
-  // gives it where there are `Quotes`: see `Quotable`.
-  given option: [value: Spliceable] => (lucid: Quotes ?-> Lucid[value])
-  =>  Option[value] is Spliceable =
+  // An instance for a type which takes others reads the tree, and asks nothing of those
+  // types but their own instances: a value is read without its type being known as a value,
+  // where one cannot be written without it.
+  //
+  // An option is `Some(value)`, `new Some(value)`, `None` or `Option.empty`.
+  given option: [value: Spliceable as spliceable] => Option[value] is Spliceable =
     new Spliceable:
       type Self = Option[value]
 
       def splice(term: Term of Option[value])(using Quotes): Optional[Option[value]] =
-        stock(using FromExpr.OptionFromExpr[value](using lucid, unlifting[value])).splice(term)
+        given Contexts.Context = context
+        val tree = bare(term.tree)
+        val none = Symbols.defn.NoneModule.moduleClass
+
+        def some(function: tpd.Tree): Boolean = unapplied(function) match
+          case tpd.Select(tpd.New(tpt), _) => tpt.tpe.classSymbol == Symbols.defn.SomeClass
+          case function                    => member(function, "scala.Some$", "apply")
+
+        tree match
+          case tpd.Apply(function, scala.List(operand)) if some(function) =>
+            present(spliceable.splice(Universal.cast[Term of value](wrapTerm(operand))))(Some(_))
+
+          case _ =>
+            if tree.isInstanceOf[tpd.RefTree] && tree.tpe.widen.classSymbol == none then None
+            else if member(unapplied(tree), "scala.Option$", "empty") then None
+            else Unset
 
   // A text is a string where it is not opaque, so a string which is a constant is one; and it
   // is one where it is made from such a string, by `Text(string)` or by `string.tt`, as a
@@ -111,12 +120,6 @@ object Spliceable:
 
     def splice(term: Term of Text)(using Quotes): Optional[Text] =
       given Contexts.Context = context
-
-      def bare(tree: tpd.Tree): tpd.Tree = tree match
-        case tpd.Inlined(_, scala.Nil, body) => bare(body)
-        case tpd.Typed(body, _)              => bare(body)
-        case tpd.Block(scala.Nil, body)      => bare(body)
-        case _                               => tree
 
       def made(symbol: Symbols.Symbol): Boolean =
         val name = symbol.name.mangledString
@@ -136,17 +139,53 @@ object Spliceable:
 
       present(string[String].splice(Universal.cast[Term of String](wrapTerm(source))))(_.tt)
 
-  given pair: [left: Spliceable, right: Spliceable]
-  =>  ( leftLucid: Quotes ?-> Lucid[left], rightLucid: Quotes ?-> Lucid[right] )
+  // A pair is `(left, right)`, `Tuple2(left, right)`, `new Tuple2(left, right)` or
+  // `left -> right`.
+  given pair: [left: Spliceable as leftSpliceable, right: Spliceable as rightSpliceable]
   =>  (left, right) is Spliceable =
     new Spliceable:
       type Self = (left, right)
 
       def splice(term: Term of (left, right))(using Quotes): Optional[(left, right)] =
-        val extract = FromExpr.Tuple2FromExpr[left, right]
-          ( using leftLucid, rightLucid, unlifting[left], unlifting[right] )
+        given Contexts.Context = context
 
-        stock(using extract).splice(term)
+        def tuple(function: tpd.Tree): Boolean = unapplied(function) match
+          case tpd.Select(tpd.New(tpt), _) => tpt.tpe.classSymbol.fullName.mangledString == "scala.Tuple2"
+          case function                    => member(function, "scala.Tuple2$", "apply")
+
+        // The receiver of the standard library's `->`, which is `ArrowAssoc(left)`.
+        def arrow(function: tpd.Tree): Optional[tpd.Tree] = unapplied(function) match
+          case tpd.Select(receiver, name) if name.mangledString == "$minus$greater" =>
+            bare(receiver) match
+              case tpd.Apply(wrapper, scala.List(operand))
+              if unapplied(wrapper).symbol.name.mangledString == "ArrowAssoc" =>
+                operand
+
+              case _ =>
+                Unset
+
+          case _ =>
+            Unset
+
+        def read(left: tpd.Tree, right: tpd.Tree): Optional[(left, right)] =
+          leftSpliceable.splice(Universal.cast[Term of left](wrapTerm(left))) match
+            case Unset => Unset
+
+            case first =>
+              present(rightSpliceable.splice(Universal.cast[Term of right](wrapTerm(right)))):
+                second => (Universal.cast[left](first), second)
+
+        bare(term.tree) match
+          case tpd.Apply(function, scala.List(left, right)) if tuple(function) =>
+            read(left, right)
+
+          case tpd.Apply(function, scala.List(right)) =>
+            arrow(function) match
+              case Unset => Unset
+              case left  => read(Universal.cast[tpd.Tree](left), right)
+
+          case _ =>
+            Unset
 
   given list: [element: Spliceable] => List[element] is Spliceable = new Spliceable:
     type Self = List[element]
@@ -258,43 +297,76 @@ object Spliceable:
 
   // The terms of the fields of a value of a class, where a term makes one by its constructor
   // or by the `apply` of its companion, as an instance which is derived writes it and as it
-  // is written by hand: `Motif(pattern, captures)`. For a type which has one value, it is no
-  // terms at all, where the term refers to that value. It is unset for a term which is
-  // anything else, a value of another class among them.
-  def arguments[product: Lucid](term: Term)(using Quotes): Optional[Sequence[Term]] =
+  // is written by hand: `Motif(pattern, captures)`. For a type which has one value (`sole`),
+  // it is no terms at all, where the term refers to that value. It is unset for a term which
+  // is anything else.
+  //
+  // The class is known by its name alone, which is what a derivation has of it without the
+  // type as a value: the term is already one of the type the instance is for, so the name
+  // need only tell a class from the other variants of the sealed type it belongs to.
+  def arguments(term: Term, name: Text, sole: Boolean)(using Quotes): Optional[Sequence[Term]] =
     given Contexts.Context = context
-    val tpe = Quotable.subject(Type[product].rawType)
-    val cls = tpe.classSymbol
 
-    def bare(tree: tpd.Tree): tpd.Tree = tree match
-      case tpd.Inlined(_, scala.Nil, body) => bare(body)
-      case tpd.Typed(body, _)              => bare(body)
-      case tpd.Block(scala.Nil, body)      => bare(body)
-      case tpd.TypeApply(function, _)      => bare(function)
-      case _                               => tree
+    def named(symbol: Symbols.Symbol): Boolean =
+      symbol.exists && symbol.name.stripModuleClassSuffix.mangledString == name.s
 
     // Whether a tree is what a value of the class is made by.
-    def maker(tree: tpd.Tree): Boolean = bare(tree) match
-      case tpd.Select(tpd.New(tpt), _) => tpt.tpe.classSymbol == cls
+    def maker(tree: tpd.Tree): Boolean = unapplied(tree) match
+      case tpd.Select(tpd.New(tpt), _) => named(tpt.tpe.classSymbol)
 
       case function =>
         val symbol = function.symbol
 
-        symbol.exists && symbol.name.mangledString == "apply"
-        && symbol.owner == cls.companionModule.moduleClass
+        symbol.exists && symbol.name.mangledString == "apply" && named(symbol.owner)
 
     def wrapped(trees: scala.List[tpd.Tree]): Sequence[Term] =
       Sequence.from(trees.iterator.map(wrapTerm(_)))
 
-    tpe match
-      case reference: Types.TermRef =>
-        val tree = bare(term.tree)
-        if tree.symbol.exists && tree.symbol == reference.symbol then wrapped(scala.Nil) else Unset
+    bare(term.tree) match
+      case tpd.Apply(function, operands) if !sole && maker(function) => wrapped(operands)
+      case tree: tpd.RefTree if sole && named(tree.symbol)           => wrapped(scala.Nil)
+      case _                                                         => Unset
 
-      case _ =>
-        bare(term.tree) match
-          case tpd.Apply(function, operands) if cls.exists && maker(function) => wrapped(operands)
-          case _                                                             => Unset
+  // A tree without what is written around it and changes nothing of what it is. Where an
+  // inline method was expanded, an argument it was given may have been bound to a value
+  // first, and the value is then read as the argument it was bound to.
+  private def bare(tree: tpd.Tree)(using Contexts.Context): tpd.Tree = tree match
+    case tpd.Inlined(_, scala.Nil, body) => bare(body)
+    case tpd.Typed(body, _)              => bare(body)
+    case tpd.Block(scala.Nil, body)      => bare(body)
+
+    case tpd.Inlined(_, bindings, body) if bindings.forall(_.isInstanceOf[tpd.ValDef]) =>
+      def bound(symbol: Symbols.Symbol): Optional[tpd.Tree] =
+        bindings.find(_.symbol == symbol) match
+          case Some(binding: tpd.ValDef) => binding.rhs
+          case _                         => Unset
+
+      val unbind = new tpd.TreeMap:
+        override def transform(tree: tpd.Tree)(using Contexts.Context): tpd.Tree = tree match
+          case reference: tpd.Ident =>
+            bound(reference.symbol) match
+              case Unset => reference
+              case value => Universal.cast[tpd.Tree](value)
+
+          case _ =>
+            super.transform(tree)
+
+      bare(unbind.transform(body))
+
+    case _ =>
+      tree
+
+  // What is applied, without the types it is applied to.
+  private def unapplied(tree: tpd.Tree)(using Contexts.Context): tpd.Tree = bare(tree) match
+    case tpd.TypeApply(function, _) => unapplied(function)
+    case function                   => function
+
+  // Whether a tree refers to the member of a given name of the object of a given name.
+  private def member(tree: tpd.Tree, owner: String, name: String)(using Contexts.Context): Boolean =
+    val symbol = tree.symbol
+
+    symbol.exists && symbol.name.mangledString == name
+    && symbol.owner.fullName.mangledString == owner
 
   // What a value which is present makes, and nothing for one which is absent.
   private def present[value, result](optional: Optional[value])(lambda: value => result)
