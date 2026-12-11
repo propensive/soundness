@@ -70,6 +70,6 @@ extension (tarfile: Tarfile)
             Tactic[Tar.Error] )
   :   Unit =
 
-    val created: scm.HashSet[java.nio.file.Path] = scm.HashSet()
+    val created = Pool[java.nio.file.Path]()
 
     tarfile.entries.each: entry => TarFilesystem.applyEntry(root, entry, created)

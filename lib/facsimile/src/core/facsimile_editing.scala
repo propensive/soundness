@@ -113,7 +113,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
 
       case _ =>
         val ref = pdf.allocate(dict)
-        pdf.trailerOverrides(t"Info") = ref
+        pdf.trailerOverrides(_(t"Info") = ref)
 
   // Embeds a font program as a simple WinAnsi TrueType font, returning a reference to the
   // `/Font` dictionary. The name defaults to the font's own PostScript name; with `subset`,

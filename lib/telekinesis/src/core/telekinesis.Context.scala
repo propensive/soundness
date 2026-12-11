@@ -32,17 +32,16 @@
                                                                                                   */
 package telekinesis
 
-import java.util.concurrent as juc
-
 import beneficence.*
+import rudiments.at
 import vacuous.*
 
 object Context:
   def apply[value](): Context[value] = new Context[value]:
-    private val store: juc.ConcurrentHashMap[Session, value] = juc.ConcurrentHashMap()
+    private val store: Registry.Shared[Session, value] = Registry.Shared()
 
-    def apply()(using session: Session): Optional[value] = Optional(store.get(session))
-    def update(value: value)(using session: Session): Unit = store.put(session, value)
+    def apply()(using session: Session): Optional[value] = store(_.at(session))
+    def update(value: value)(using session: Session): Unit = store(_(session) = value)
 
 trait Context[value] extends Findable:
   def apply()(using session: Session): Optional[value]

@@ -489,8 +489,8 @@ trait Iterator[+element] extends Stateful:
 
   // The first occurrence of each key, in first-occurrence order.
   consume def deduplicate[key](lambda: element => key): Iterator[element]^{lambda, caps.any} =
-    val seen = scm.HashSet[key]()
-    filter: element => seen.add(lambda(element))
+    val seen = Pool[key]()
+    filter: element => seen.admit(lambda(element))
 
   consume def distinct: Iterator[element]^ = deduplicate(identity(_))
 

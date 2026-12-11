@@ -215,20 +215,21 @@ trait Xml4:
     // and `xmax` (exclusive) bounds, `minLength`, `maxLength`, `length`, `pattern`, `enum`
     // (alternatives separated by `|`), `totalDigits` and `fractionDigits`.
     private class Facets(params: List[Text]):
-      private val pairs: scm.HashMap[Text, scm.ArrayBuffer[Text]] = scm.HashMap()
+      import symbolism.+
 
-      params.each: param =>
-        param.offsetOf(t"=").let: equals =>
-          if equals != Prim
-          then pairs.getOrElseUpdate(param.before(equals), scm.ArrayBuffer()) += param.after(equals)
+      private val pairs: Map[Text, List[Text]] =
+        Map.build[Text, List[Text]]: pairs =>
+          params.each: param =>
+            param.offsetOf(t"=").let: equals =>
+              if equals != Prim then
+                val key = param.before(equals)
+                pairs(key) = pairs.fetch(key, Nil) + List(param.after(equals))
 
-      def apply(key: Text): Optional[Text] = pairs.get(key) match
-        case Some(values) if values.nonEmpty => values.head
-        case _                               => Unset
+      def apply(key: Text): Optional[Text] = all(key) match
+        case first :: _ => first
+        case _          => Unset
 
-      def all(key: Text): List[Text] = pairs.get(key) match
-        case Some(values) => List.from(values)
-        case None         => Nil
+      def all(key: Text): List[Text] = pairs.at(key).or(Nil)
 
       // The checks every restricted type shares: length, pattern and enumeration on the text
       def textual(value: Text)(using Tactic[Xml.Provider.Error]): Unit =
@@ -372,8 +373,8 @@ trait Xml4:
     private class Walk(xsd: Xsd):
       import Xsd.{AttributeUse, Builtin, Content, Facet, Particle, SimpleType, TypeRef}
 
-      private val elementNames = scm.HashMap[(Text, Text), Optional[Text]]()
-      private val attributeNames = scm.HashMap[(Text, Text), Optional[Text]]()
+      private val elementNames: Registry.Shared[(Text, Text), Optional[Text]] = Registry.Shared()
+      private val attributeNames: Registry.Shared[(Text, Text), Optional[Text]] = Registry.Shared()
 
       private type Bag = scm.LinkedHashMap[Text, Member]
 
@@ -411,8 +412,8 @@ trait Xml4:
 
         Layout
           ( fields,
-            Map.from(scala.collection.immutable.Map.from(elementNames)),
-            Map.from(scala.collection.immutable.Map.from(attributeNames)) )
+            elementNames(_.snapshot()),
+            attributeNames(_.snapshot()) )
 
       private def hasComplexContent(declaration: Xsd.ElementDecl): Boolean =
         declaration.typeRef match
@@ -657,7 +658,8 @@ trait Xml4:
                 Member.Value(t"string")
 
             val required = declaration.use == Xsd.Use.Required && declaration.default.absent
-            attributeNames((parent, name)) = expectedNamespace(qualified)
+            val expected = expectedNamespace(qualified)
+            attributeNames(_((parent, name)) = expected)
             merge(bag, name, if required then member else member.optional)
 
       // The wider of two multiplicities, for a name declared twice within one type
@@ -710,7 +712,8 @@ trait Xml4:
               val qualified = declaration.ref.present ||
                 declaration.form.or(xsd.elementFormDefault) == Xsd.Form.Qualified
 
-              elementNames((parent, name)) = expectedNamespace(qualified)
+              val expected = expectedNamespace(qualified)
+              elementNames(_((parent, name)) = expected)
               val base = member(declaration, name, seen)
 
               val multiplicity =

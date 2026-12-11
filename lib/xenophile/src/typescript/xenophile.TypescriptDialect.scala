@@ -58,23 +58,29 @@ object TypescriptDialect extends Dialect:
   private def project(declarations: List[Typescript.Declaration])
   :   Map[Text, Map[Text, Prototype]] =
 
-    val byName = scala.collection.mutable.LinkedHashMap[Text, Typescript.Declaration]()
+    val found = Register[Text, Typescript.Declaration]()
 
     declarations.each: declaration =>
       declaration match
-        case _: Typescript.Declaration.Interface => byName.put(declaration.key, declaration)
-        case _: Typescript.Declaration.Class     => byName.put(declaration.key, declaration)
+        case _: Typescript.Declaration.Interface => found(declaration.key) = declaration
+        case _: Typescript.Declaration.Class     => found(declaration.key) = declaration
         case _                                   => ()
+
+    val keys: List[Text] = found.keys
+
+    val byName: Map[Text, Typescript.Declaration] =
+      Map.build[Text, Typescript.Declaration]: map =>
+        found.each { (key, declaration) => map(key) = declaration }
 
     // Inherited members are resolved against the declarations of this same file. A base named by
     // a declaration this file does not carry contributes nothing — the file is the whole world
     // the macro has — but it never removes what is declared here.
     def members(key: Text, seen: Set[Text]): Map[Text, Prototype] =
       if seen.has(key) then Map() else
-        byName.get(key) match
-          case scala.None => Map()
+        byName.at(key) match
+          case Unset => Map()
 
-          case scala.Some(declaration) =>
+          case declaration: Typescript.Declaration =>
             val bases: List[Typescript.Type] = declaration match
               case Typescript.Declaration.Interface(_, _, _, extending, _, _) => extending
 
@@ -94,7 +100,7 @@ object TypescriptDialect extends Dialect:
             declaration.declaredMembers.fold(inherited): (accumulated, member) =>
               prototype(member).lay(accumulated): value => accumulated.define(member.name, value)
 
-    byName.keys.to(List).map { key => key -> members(key, Set()) }.to[Map]
+    keys.map { key => key -> members(key, Set()) }.to[Map]
 
   // Index, call and construct signatures have no name a `Foreign` member selection could use,
   // and a private member is not the consumer's to call.

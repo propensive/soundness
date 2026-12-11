@@ -35,7 +35,6 @@ package vivisection
 import java.lang as jl
 
 import scala.caps
-import scala.collection.concurrent as scc
 
 // `ambience` is imported selectively: its wildcard would publish `ambience.Variable` (an
 // environment variable) over this package's `vivisection.Variable`.
@@ -141,15 +140,15 @@ private[vivisection] class DapSession(emit: Json => Unit)
 
   // DAP handles are `Int`s; JDWP identifiers are `Long`s. Threads are registered on first
   // sight; frame and variables-reference handles live only between a stop and the next resume.
-  private val threadIds: scc.TrieMap[Long, Int] = scc.TrieMap()
-  private val threads: scc.TrieMap[Int, ThreadId] = scc.TrieMap()
-  private val stops: scc.TrieMap[Int, DapSession.HaltSlot] = scc.TrieMap()
-  private val frames: scc.TrieMap[Int, (Int, FrameId, Jdwp.Location)] = scc.TrieMap()
-  private val nodes: scc.TrieMap[Int, DapSession.Node] = scc.TrieMap()
+  private val threadIds: Registry.Shared[Long, Int] = Registry.Shared()
+  private val threads: Registry.Shared[Int, ThreadId] = Registry.Shared()
+  private val stops: Registry.Shared[Int, DapSession.HaltSlot] = Registry.Shared()
+  private val frames: Registry.Shared[Int, (Int, FrameId, Jdwp.Location)] = Registry.Shared()
+  private val nodes: Registry.Shared[Int, DapSession.Node] = Registry.Shared()
 
   // Breakpoint registrations, for the protocol's replace semantics: a `setBreakpoints` for a
   // source replaces every breakpoint previously set in it.
-  private val bySource: scc.TrieMap[Text, List[DapSession.SourceSlot]] = scc.TrieMap()
+  private val bySource: Registry.Shared[Text, List[DapSession.SourceSlot]] = Registry.Shared()
 
   // [registry-lifetime] list of untracked breakpoint request slots
   @caps.unsafe.untrackedCaptures
@@ -183,20 +182,14 @@ private[vivisection] class DapSession(emit: Json => Unit)
     emit(Dap.event(nextSeq(), name, body))
 
   private def threadHandle(thread: ThreadId): Int =
-    threadIds.get(thread.long) match
-      case scala.Some(id) =>
-        id
+    threadIds(_.at(thread.long)).or:
+      val id = counter.since(_ + 1)
 
-      case scala.None =>
-        val id = counter.since(_ + 1)
-
-        threadIds.putIfAbsent(thread.long, id) match
-          case scala.Some(existing) =>
-            existing
-
-          case scala.None =>
-            threads(id) = thread
-            id
+      // The check and the write are one step, so two threads which first see the same thread
+      // agree on its handle.
+      val kept = threadIds(_.establish(thread.long)(id))
+      if kept == id then threads(_(id) = thread)
+      kept
 
   // Holds a freshly-opened session for the adapter's lifetime: the field is read by every
   // subsequent request, and the session task parks here until `disconnect`. A launch session's
@@ -251,15 +244,16 @@ private[vivisection] class DapSession(emit: Json => Unit)
   private def onStop(reason: Text, hits: List[Int], all: Boolean)(using halt: Halt^): Unit =
     val id = threadHandle(halt.thread)
     // [registry-lifetime] halt retained in stops registry slot
-    stops(id) = DapSession.HaltSlot(caps.unsafe.unsafeAssumePure(halt))
+    val slot = DapSession.HaltSlot(caps.unsafe.unsafeAssumePure(halt))
+    stops(_(id) = slot)
     halt.remain()
     send(t"stopped", Dap.StoppedBody(reason, id, all, hits).in[Json])
 
   // Clears every per-stop registry; handles minted before a resume are invalid after it.
   private def clearStops(): Unit =
-    stops.clear()
-    frames.clear()
-    nodes.clear()
+    stops(_.clear())
+    frames(_.clear())
+    nodes(_.clear())
 
   private def basename(path: Text): Text =
     val raw = path.s
@@ -350,7 +344,10 @@ private[vivisection] class DapSession(emit: Json => Unit)
 
         withDebug(request): debug =>
           val adapter = self
-          bySource.remove(source).foreach(_.each { slot => safely(slot.handle.clear()) })
+          val replaced = bySource: slots =>
+            slots.pull(source, Unset)
+
+          replaced.let(_.each { slot => safely(slot.handle.clear()) })
 
           val created: List[(DapSession.SourceSlot, Int)] = arguments.breakpoints.map: spec =>
             val id = counter.since(_ + 1)
@@ -369,7 +366,8 @@ private[vivisection] class DapSession(emit: Json => Unit)
             // [registry-lifetime] breakpoint handle stored in source slot
             (DapSession.SourceSlot(caps.unsafe.unsafeAssumePure(handle), id), spec.line)
 
-          bySource(source) = created.map: (slot, _) => slot
+          val slots = created.map: (slot, _) => slot
+          bySource(_(source) = slots)
 
           val breakpoints = created.map: (slot, line) =>
             Dap.Breakpoint(slot.handle.bound, slot.id, line)
@@ -424,9 +422,9 @@ private[vivisection] class DapSession(emit: Json => Unit)
       case t"dataBreakpointInfo" =>
         val arguments = json.arguments.as[Dap.DataBreakpointInfoArguments]
 
-        val target = arguments.variablesReference.let(nodes.get(_).getOrElse(scala.None)) match
+        val target = arguments.variablesReference.let { reference => nodes(_.at(reference)) } match
           case DapSession.Node.Locals(thread, frame, location) =>
-            stops.get(thread).optional.let: slot =>
+            stops(_.at(thread)).let: slot =>
               slot.halt.variables(frame, location).seek(_.name == arguments.name)
 
           case _ =>
@@ -510,7 +508,7 @@ private[vivisection] class DapSession(emit: Json => Unit)
               val path: Optional[Text] = position.path
               val cls: Optional[Text] = position.cls
               val id = counter.since(_ + 1)
-              frames(id) = (arguments.threadId, frame, location)
+              frames(_(id) = (arguments.threadId, frame, location))
               val source = file.let(Dap.Source(_, path))
               val hint: Optional[Text] = if position.inlined then t"subtle" else Unset
 
@@ -530,25 +528,22 @@ private[vivisection] class DapSession(emit: Json => Unit)
       case t"scopes" =>
         val arguments = json.arguments.as[Dap.FrameArguments]
 
-        frames.get(arguments.frameId) match
-          case scala.Some((thread, frame, location)) =>
-            val ref = counter.since(_ + 1)
-            nodes(ref) = DapSession.Node.Locals(thread, frame, location)
-            respond(request, Dap.ScopesBody(List(Dap.Scope(t"Locals", ref))).in[Json])
-
-          case _ =>
-            fail(request, t"unknown frame")
+        frames(_.at(arguments.frameId)).lay(fail(request, t"unknown frame")): entry =>
+          val (thread, frame, location) = entry
+          val ref = counter.since(_ + 1)
+          nodes(_(ref) = DapSession.Node.Locals(thread, frame, location))
+          respond(request, Dap.ScopesBody(List(Dap.Scope(t"Locals", ref))).in[Json])
 
       case t"variables" =>
         val arguments = json.arguments.as[Dap.VariablesArguments]
 
-        nodes.get(arguments.variablesReference) match
-          case scala.Some(DapSession.Node.Locals(thread, frame, location)) =>
+        nodes(_.at(arguments.variablesReference)) match
+          case DapSession.Node.Locals(thread, frame, location) =>
             withStop(request, thread): halt =>
               val all = halt.variables(frame, location).map(variableInfo(thread, _))
               respond(request, Dap.VariablesBody(all).in[Json])
 
-          case scala.Some(DapSession.Node.Structure(thread, snapshot)) =>
+          case DapSession.Node.Structure(thread, snapshot) =>
             withStop(request, thread): halt =>
               val all = halt.children(snapshot).map(variableInfo(thread, _))
               respond(request, Dap.VariablesBody(all).in[Json])
@@ -575,23 +570,20 @@ private[vivisection] class DapSession(emit: Json => Unit)
         val arguments = json.arguments.as[Dap.ThreadArguments]
 
         withDebug(request): debug =>
-          threads.get(arguments.threadId) match
-            case scala.Some(thread) =>
-              val halt = debug.pause(thread)
-              stops(arguments.threadId) = DapSession.HaltSlot(halt)
-              respond(request)
+          threads(_.at(arguments.threadId)).lay(fail(request, t"unknown thread")): thread =>
+            val halt = debug.pause(thread)
+            val slot = DapSession.HaltSlot(halt)
+            stops(_(arguments.threadId) = slot)
+            respond(request)
 
-              send(t"stopped",
-                  Dap.StoppedBody(t"pause", arguments.threadId, false).in[Json])
-
-            case _ =>
-              fail(request, t"unknown thread")
+            send(t"stopped",
+                Dap.StoppedBody(t"pause", arguments.threadId, false).in[Json])
 
       case t"setVariable" =>
         val arguments = json.arguments.as[Dap.SetVariableArguments]
 
-        nodes.get(arguments.variablesReference) match
-          case scala.Some(DapSession.Node.Locals(thread, frame, location)) =>
+        nodes(_.at(arguments.variablesReference)) match
+          case DapSession.Node.Locals(thread, frame, location) =>
             withStop(request, thread): halt =>
               halt.variables(frame, location).seek(_.name == arguments.name) match
                 case variable: Variable =>
@@ -699,17 +691,15 @@ private[vivisection] class DapSession(emit: Json => Unit)
       case t"restartFrame" =>
         val arguments = json.arguments.as[Dap.FrameArguments]
 
-        frames.get(arguments.frameId) match
-          case scala.Some((thread, frame, _)) =>
-            withStop(request, thread): halt =>
-              halt.pop(frame)
-              frames.clear()
-              nodes.clear()
-              respond(request)
-              send(t"stopped", Dap.StoppedBody(t"restart", thread).in[Json])
+        frames(_.at(arguments.frameId)).lay(fail(request, t"unknown frame")): entry =>
+          val (thread, frame, _) = entry
 
-          case _ =>
-            fail(request, t"unknown frame")
+          withStop(request, thread): halt =>
+            halt.pop(frame)
+            frames(_.clear())
+            nodes(_.clear())
+            respond(request)
+            send(t"stopped", Dap.StoppedBody(t"restart", thread).in[Json])
 
       case t"disconnect" =>
         clearStops()
@@ -728,23 +718,19 @@ private[vivisection] class DapSession(emit: Json => Unit)
     withDebug(request): debug =>
       val adapter = self
 
-      threads.get(arguments.threadId) match
-        case scala.Some(thread) =>
-          debug.step(thread, depth):
-            stop ?=> adapter.onStop(t"step", List(), false)(using stop)
+      threads(_.at(arguments.threadId)).lay(fail(request, t"unknown thread")): thread =>
+        debug.step(thread, depth):
+          stop ?=> adapter.onStop(t"step", List(), false)(using stop)
 
-          clearStops()
-          debug.resume()
-          respond(request)
-
-        case _ =>
-          fail(request, t"unknown thread")
+        clearStops()
+        debug.resume()
+        respond(request)
 
   private def variableInfo(thread: Int, variable: Variable): Dap.VariableInfo =
     val ref = variable.value match
       case snapshot @ (Variable.Snapshot.Obj(_, _) | Variable.Snapshot.Arr(_, _, _, _)) =>
         val id = counter.since(_ + 1)
-        nodes(id) = DapSession.Node.Structure(thread, snapshot)
+        nodes(_(id) = DapSession.Node.Structure(thread, snapshot))
         id
 
       case _ =>
@@ -764,15 +750,14 @@ private[vivisection] class DapSession(emit: Json => Unit)
       case _            => fail(request, t"no debug session is open")
 
   private inline def withStop(request: Dap.Envelope, thread: Int)(inline body: Halt => Unit): Unit =
-    stops.get(thread) match
-      case scala.Some(slot) => body(slot.halt)
-      case _                => fail(request, t"the thread is not stopped")
+    stops(_.at(thread)).lay(fail(request, t"the thread is not stopped")): slot =>
+      body(slot.halt)
 
   private inline def withFrame(request: Dap.Envelope, frameId: Optional[Int])
     ( inline body: (Int, Halt) => Unit )
   :   Unit =
 
-    frameId.let(frames.get(_).getOrElse(scala.None)) match
+    frameId.let { frame => frames(_.at(frame)) } match
       case (thread: Int, _, _) => withStop(request, thread): halt => body(thread, halt)
       case _                   => fail(request, t"unknown frame")
 

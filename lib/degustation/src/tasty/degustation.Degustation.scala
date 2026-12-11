@@ -85,7 +85,7 @@ object Degustation:
 
   private class Session(universe: Universe):
     private val erasure = universe.erasure
-    private val atoms = mutable.LinkedHashMap[String, ScalaAtom]()
+    private val atoms: Register.Shared[String, ScalaAtom] = Register.Shared()
 
     // --- canonical binary encoding -----------------------------------------------------------
     private def uvarint(out: Scribe[Byte], value0: Long): Unit =
@@ -1266,10 +1266,11 @@ object Degustation:
 
     :   Unit =
 
-      if atoms.contains(key) then throw Unencodable(t"duplicate key $key")
+      if atoms(_.defines(key)) then throw Unencodable(t"duplicate key $key")
 
       val listed = references.map { reference => ScalaReference.Own(reference.tt) }.to(List)
-      atoms(key) = ScalaAtom(key.tt, replaceable, data, listed)
+      val atom = ScalaAtom(key.tt, replaceable, data, listed)
+      atoms(_(key) = atom)
 
     // --- members ------------------------------------------------------------------------------
 
@@ -1531,9 +1532,9 @@ object Degustation:
       val encoded = Array.collect[Byte](): out =>
         tag(out, 'i')
 
-        val locals = mutable.HashMap[Int, Int]()
+        val locals = Registry[Int, Int]()
 
-        def localIndex(address: Int): Int = locals.getOrElseUpdate(address, locals.size)
+        def localIndex(address: Int): Int = locals.establish(address)(locals.size)
 
         def reference(symbol: Symbol): Unit =
           if symbol.isPackage || symbol.fullName == t"<none>" then ()
@@ -2399,13 +2400,9 @@ object Degustation:
     // References were collected as bare keys; those matching an atom of this module are `Own`,
     // the rest `Foreign`, resolved against dependencies at assembly time.
     def result: List[ScalaAtom] =
-      val keys = atoms.keySet.toSet
-
-      atoms.values.toList.map: atom =>
+      atoms(_.values).map: atom =>
         val classified = atom.references.map:
-          case ScalaReference.Own(key) if !keys.contains(key.s) => ScalaReference.Foreign(key)
-          case reference                                        => reference
+          case ScalaReference.Own(key) if !atoms(_.defines(key.s)) => ScalaReference.Foreign(key)
+          case reference                                           => reference
 
         atom.copy(references = classified)
-
-      . to(List)

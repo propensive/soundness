@@ -197,44 +197,36 @@ private[octogenarian] object Packs:
             Entry(position.toLong, code, data, baseOffset, baseHash) :: acc )
 
     val all = entries(12, count, Nil)
-    val byOffset = java.util.HashMap[Long, Entry]()
-    all.each: entry => byOffset.put(entry.offset, entry)
-    val resolved = java.util.HashMap[Long, (Git.Object.Kind, Data)]()
-    val byHash = java.util.HashMap[Git.Hash, (Git.Object.Kind, Data)]()
+    val byOffset = Registry.Shared[Long, Entry]()
+    all.each: entry => byOffset(_(entry.offset) = entry)
+    val resolved = Registry.Shared[Long, (Git.Object.Kind, Data)]()
+    val byHash = Registry.Shared[Git.Hash, (Git.Object.Kind, Data)]()
 
     activity.begin(Git.Activity.Phase.Resolving)
     activity.measure(count.toLong)
 
     def resolve(entry: Entry): (Git.Object.Kind, Data) =
-      val cached = resolved.get(entry.offset)
-
-      if cached != null then cached else
+      resolved(_.at(entry.offset)).or:
         val result: (Git.Object.Kind, Data) = entry.code match
           case 6 =>
-            val base = byOffset.get(entry.offset - entry.baseOffset)
+            val base = byOffset(_.at(entry.offset - entry.baseOffset)).or:
+              abort(Git.Error(Reason.Unexpected, t"a delta base offset outside the pack"))
 
-            if base == null
-            then abort(Git.Error(Reason.Unexpected, t"a delta base offset outside the pack"))
-
-            val (kind, baseData) = resolve(base.nn)
+            val (kind, baseData) = resolve(base)
 
             (kind, Packfile.applyDelta(baseData, entry.data))
 
           case 7 =>
             val hash = entry.baseHash.or(abort(Git.Error(Reason.Unexpected)))
-            val inPack = byHash.get(hash)
-
-            val (kind, baseData) =
-              if inPack != null then inPack.nn
-              else
-                plainWithHash(all, hash)
-                . or(external(hash).or(abort(Git.Error(Reason.NoSuchObject(hash.text)))))
+            val (kind, baseData) = byHash(_.at(hash)).or:
+              plainWithHash(all, hash)
+              . or(external(hash).or(abort(Git.Error(Reason.NoSuchObject(hash.text)))))
 
             (kind, Packfile.applyDelta(baseData, entry.data))
 
           case code => (kindOf(code), entry.data)
 
-        resolved.put(entry.offset, result)
+        resolved(_(entry.offset) = result)
         result
 
     // A plain (undeltified) entry whose object has the given hash, resolved.
@@ -254,7 +246,7 @@ private[octogenarian] object Packs:
       case entry :: rest =>
         val (kind, data) = resolve(entry)
         val hash = store(kind, data)
-        byHash.put(hash, (kind, data))
+        byHash(_(hash) = (kind, data))
         activity.advance()
         storeAll(rest)
 

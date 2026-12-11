@@ -468,6 +468,14 @@ extends scala.caps.Mutable:
       val at = slot(key)
       if at < 0 then absent else Universal.cast[value](slots((at << 1) + 1))
 
+  // The value kept for `key`, or `absent`, which may be of another type.
+  def probe[absent](key: key, absent: absent): value | absent =
+    if filler != null then
+      if filler.holds(key) then Universal.cast[value](filler.fetch(key, null)) else absent
+    else
+      val at = slot(key)
+      if at < 0 then absent else Universal.cast[value](slots((at << 1) + 1))
+
   update def put(key: key, value: value): Unit =
     if filler != null then filler.place(key, value)
     else if policy != null then fill(key, value, policy)
@@ -483,6 +491,19 @@ extends scala.caps.Mutable:
         else vacate(at)
 
       at >= 0
+
+  // Removes the entry for `key`, and gives the value it had, or `absent` if it had none.
+  update def pull[absent](key: key, absent: absent): value | absent =
+    if !holds(key) then absent else
+      val found = lookup(key, Universal.cast[value](null))
+      discard(key)
+      found
+
+  // Writes `value` for `key` only if it has none, and says whether it did.
+  update def claim(key: key, value: value): Boolean =
+    if holds(key) then false else
+      put(key, value)
+      true
 
   // Empties the map, which is then as it was when it was made.
   update def clear(): Unit =
@@ -668,6 +689,75 @@ extends scala.caps.Mutable:
 
     shift -= 1
 
+  // The value kept for `key`, which is the one `make` gives, and is kept, if there was none.
+  update def establish(key: key)(make: => value): value =
+    if holds(key) then lookup(key, Universal.cast[value](null)) else
+      val made = make
+      put(key, made)
+      made
+
+  // Every entry in turn, in no particular order.
+  def each(lambda: (key, value) => Unit): Unit =
+    if filler != null then
+      filler.copy().foreachEntry: (key, value) =>
+        lambda(Universal.cast[key](key), Universal.cast[value](value))
+    else
+      val table = slots
+      val limit = if hashes.length == 0 && wide.length == 0 then count else table.length >> 1
+      var index = 0
+
+      // Bounded by the table.
+      while index < limit do
+        val found = table(index << 1)
+
+        if found != null then
+          lambda
+            ( Universal.cast[key](Hashtable.unmarked(found)),
+              Universal.cast[value](table((index << 1) + 1)) )
+
+        index += 1
+
+  // The entries as they stand, as an immutable map: a copy, which later writes to the registry
+  // leave as it was.
+  def snapshot(): Map[key, value] = Map.of(duplicate())
+
+  // The keys as they stand, as an immutable set: a copy, as `snapshot` is.
+  def keys: Set[key] =
+    if filler != null then Set.of(Universal.cast[sci.Set[key]](filler.copy().keySet))
+    else Set.of(new KeyedSet[key](Universal.cast[sci.Map[key, Any]](duplicate()), policy))
+
+  // The values as they stand, in no particular order: a copy, as `snapshot` is.
+  def values: List[value] =
+    val builder = sci.List.newBuilder[value]
+    each { (key, value) => builder.addOne(value) }
+    List.of(builder.result())
+
+  private[proscenium] def duplicate(): sci.Map[key, value] =
+    if filler != null then Universal.cast[sci.Map[key, value]](filler.copy())
+    else if policy != null then
+      if wide.length == 0 then
+        val slots2 = new scala.Array[Any](Hashtable.Capacity << 1)
+        val hashes2 = new scala.Array[Long](Hashtable.Capacity)
+        Hashtable.spread(slots, count, slots2, hashes2, shift, policy)
+        // [construction-fresh] made here, and written only above
+        val table = scala.caps.unsafe.unsafeAssumePure(slots2)
+        // [construction-fresh] as for the slots
+        val stored = scala.caps.unsafe.unsafeAssumePure(hashes2)
+        new DiscernedMap[key, value](table, stored, shift, count, policy)
+      else
+        // [construction-fresh] a copy made here, which nothing else holds
+        val table = scala.caps.unsafe.unsafeAssumePure(slots.clone())
+        // [construction-fresh] as for the slots
+        val stored = scala.caps.unsafe.unsafeAssumePure(wide.clone())
+        new DiscernedMap[key, value](table, stored, shift, count, policy)
+    else if hashes.length == 0 then Hashtable.compact[key, value](slots, count)
+    else
+      // [construction-fresh] a copy made here, which nothing else holds
+      val table = scala.caps.unsafe.unsafeAssumePure(slots.clone())
+      // [construction-fresh] as for the slots
+      val stored = scala.caps.unsafe.unsafeAssumePure(hashes.clone())
+      new FlatMap[key, value](table, stored, shift, count)
+
   private[proscenium] update def result(): sci.Map[key, value] =
     if filler != null then Universal.cast[sci.Map[key, value]](filler.finish())
     else if policy != null then
@@ -691,6 +781,39 @@ extends scala.caps.Mutable:
       new FlatMap[key, value](table, stored, shift, count)
 
 object Registry:
+  object Shared:
+    // A new registry, as `Registry()` makes one, inside the cell which lends it.
+    def apply[key, value]()(using key is Discernible, Map.Shape[key, value]): Shared[key, value] =
+      // [construction-fresh] the registry is made here, and only the cell ever holds it
+      new Shared[key, value](scala.caps.unsafe.unsafeAssumePure(Registry[key, value]()))
+
+  // A registry which any number may hold at once, as a class may in a field without becoming
+  // a capability itself. The registry is reached only in a block, which is lent it while a
+  // lock is held, so one thread reads or writes at a time —
+  //     val seen = Registry.Shared[Text, Int]()
+  //     seen(_(t"first") = 1)
+  //     seen(_.snapshot())
+  // The registry cannot leave its block: the compiler rejects a block which returns it or
+  // keeps it. A block which enters the same cell again would hold a second exclusive
+  // reference to the one registry, so that is an error when it runs.
+  final class Shared[key, value] private[proscenium] (registry: Registry[key, value]^{}):
+    private val lock: java.util.concurrent.locks.ReentrantLock =
+      java.util.concurrent.locks.ReentrantLock()
+
+    def apply[result](block: Registry[key, value]^ => result): result =
+      if lock.isHeldByCurrentThread then
+        throw new java.lang.IllegalStateException("a shared registry was entered by its own block")
+
+      lock.lock()
+
+      try
+        block:
+          // [synchronized] the lock is held, and not by a block further out, so this is the
+          // only reference to the registry in use
+          scala.caps.unsafe.unsafeAssumeSeparate(Universal.cast[Registry[key, value]^](registry))
+
+      finally lock.unlock()
+
   // A new registry, which is the kind of table `Map.build` would make for the same types.
   def apply[key, value]()(using discernible: key is Discernible, shape: Map.Shape[key, value])
   :   Registry[key, value]^ =

@@ -35,7 +35,6 @@ package urticose
 import java.net as jn
 
 import scala.caps
-import scala.collection.mutable as scm
 import scala.compiletime.asMatchable
 import scala.quoted.*
 
@@ -533,12 +532,13 @@ object Dns:
       message
 
     def write(message: Message): Data =
-      Producer.collect[Data](512): out => Writer(0, scm.HashMap(), true).message(message)(using out)
+      Producer.collect[Data](512): out =>
+        Writer(0, Registry.Shared(), true).message(message)(using out)
 
     // A record's data in its uncompressed form: the bytes RFC 6762 §8.2.1 compares to break a
     // tie between simultaneous probes.
     def rdata(rdata: Rdata): Data =
-      Producer.collect[Data](64): out => Writer(0, scm.HashMap(), false).rdata(rdata)(using out)
+      Producer.collect[Data](64): out => Writer(0, Registry.Shared(), false).rdata(rdata)(using out)
 
     final class Parser private[urticose] (data: Data) extends caps.Mutable:
       // Exposed to the `parse` entry point only, so that it can detect trailing bytes.
@@ -733,7 +733,7 @@ object Dns:
     // data, written through a producer of its own, shares the message's compression `table` of
     // absolute offsets. `compressing` is off for the canonical uncompressed form.
     final class Writer private[urticose]
-      ( start: Int, table: scm.HashMap[List[Text], Int], compressing: Boolean )
+      ( start: Int, table: Registry.Shared[List[Text], Int], compressing: Boolean )
     extends caps.Mutable:
 
       private var written: Int = start
@@ -763,10 +763,11 @@ object Dns:
 
         def recur(labels: List[Text], folded: List[Text]): Unit = (labels, folded) match
           case (label :: tail, key :: keys) =>
-            val known = if compressing && compress then table.getOrElse(folded, -1) else -1
+            val known = if compressing && compress then table(_.fetch(folded, -1)) else -1
 
             if known >= 0 then u16(0xc000 | known) else
-              if written < 0x4000 && !table.contains(folded) then table(folded) = written
+              val position = written
+              if position < 0x4000 then table(_.establish(folded)(position))
               val bytes = utf8(label)
               u8(bytes.length)
               data(bytes)

@@ -35,7 +35,6 @@ package surveillance
 import java.nio.file as jnf
 
 import scala.caps
-import scala.collection.mutable as scm
 
 import anticipation.*
 import contingency.*
@@ -104,9 +103,11 @@ extends Watcher uses parasite.unsupervised:
       if !file.exists then abort(Watch.Error(Watch.Error.Reason.Nonexistent))
       else if !file.isDirectory then abort(Watch.Error(Watch.Error.Reason.NotDirectory))
 
-    val snapshots: scm.HashMap[jnf.Path, Map[Text, Entry]] = scm.HashMap()
+    val snapshots: Registry.Shared[jnf.Path, Map[Text, Entry]] = Registry.Shared()
 
-    directories.each: (directory, filter) => snapshots(directory) = scan(directory, filter)
+    directories.each: (directory, filter) =>
+      val first = scan(directory, filter)
+      snapshots(_(directory) = first)
 
     // The poll task lives as long as the registration, not as long as any block, so — like
     // `JavaBaseWatcher`'s — it is started under the orphan monitor, and the registration's
@@ -123,8 +124,8 @@ extends Watcher uses parasite.unsupervised:
 
               directories.each: (directory, filter) =>
                 val current = scan(directory, filter)
-                diff(directory, snapshots.at(directory).or(Map()), current, spool)
-                snapshots(directory) = current
+                diff(directory, snapshots(_.at(directory)).or(Map()), current, spool)
+                snapshots(_(directory) = current)
 
           catch case _: InterruptedException => ()
 

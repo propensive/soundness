@@ -66,7 +66,7 @@ class ClasspathIndex private (local: Map[Text, ClassSurface], classloader: jn.UR
   // Resolution is memoized — and negative results are memoized too. A supertype walk revisits
   // `java/lang/Object` once per atomized class, and a missing supertype is asked for exactly as
   // often, so caching both is what keeps atomization linear in the release's size.
-  private val cache = scala.collection.mutable.HashMap[Text, Optional[ClassSurface]]()
+  private val cache: Registry.Shared[Text, Optional[ClassSurface]] = Registry.Shared()
 
   // The classes carried by the release itself, which are the ones that get atomized. Held
   // separately from the cache so `local` is never shadowed by a same-named class that happens to
@@ -74,7 +74,10 @@ class ClasspathIndex private (local: Map[Text, ClassSurface], classloader: jn.UR
   def own: List[Text] = local.keys.to[List].order(_.s)
 
   def apply(name: Text): Optional[ClassSurface] =
-    cache.getOrElseUpdate(name, resolve(name))
+    if cache(_.defines(name)) then cache(_.fetch(name, Unset)) else
+      val surface = resolve(name)
+      cache(_(name) = surface)
+      surface
 
   private def resolve(name: Text): Optional[ClassSurface] = local.at(name) match
     case surface: ClassSurface => surface
@@ -90,22 +93,26 @@ class ClasspathIndex private (local: Map[Text, ClassSurface], classloader: jn.UR
   // the member set is *unknown*, and silently atomizing a smaller one would understate the
   // interface.
   def closure(name: Text): (List[Text], List[Text]) =
-    val seen = scala.collection.mutable.LinkedHashSet[Text]()
-    val missing = scala.collection.mutable.LinkedHashSet[Text]()
+    val seen = Register[Text, Unit]()
+    val missing = Register[Text, Unit]()
 
-    def recur(todo: List[Text]): Unit = todo.absolve match
-      case Nil => ()
+    def recur(todo: List[Text], seen: Register[Text, Unit]^, missing: Register[Text, Unit]^)
+    :   Unit =
 
-      case next :: rest =>
-        if seen.contains(next) || missing.contains(next) then recur(rest) else apply(next) match
-          case surface: ClassSurface =>
-            seen += next
-            recur(rest + surface.supertypes)
+      todo.absolve match
+        case Nil => ()
 
-          case _ =>
-            missing += next
-            recur(rest)
+        case next :: rest =>
+          if seen.defines(next) || missing.defines(next) then recur(rest, seen, missing)
+          else apply(next) match
+            case surface: ClassSurface =>
+              seen(next) = ()
+              recur(rest + surface.supertypes, seen, missing)
 
-    apply(name).let: surface => recur(surface.supertypes)
+            case _ =>
+              missing(next) = ()
+              recur(rest, seen, missing)
 
-    (seen.to(List), missing.to(List))
+    apply(name).let: surface => recur(surface.supertypes, seen, missing)
+
+    (seen.keys, missing.keys)

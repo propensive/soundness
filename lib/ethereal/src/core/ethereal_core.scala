@@ -38,7 +38,6 @@ import java.nio.charset as jnc
 import java.nio.file as jnf
 
 import scala.caps
-import scala.collection.concurrent as scc
 import scala.language.experimental.pureFunctions
 
 import ambience.*, systems.javaBaseSystem
@@ -162,7 +161,7 @@ def cli[bus <: Matchable](using executive: Executive)
   val pidFile: Path on Local = baseDir/name/"pid"
   val socketFile: Path on Local = baseDir/name/"socket"
   val acceptanceFile: Path on Local = baseDir/name/"acceptance"
-  val clients: scc.TrieMap[Pid, Client of bus] = scc.TrieMap()
+  val clients: Registry.Shared[Pid, Client of bus] = Registry.Shared()
   val idleTimeout = Quantity[Hours[1]](6.0)
 
   // Set once the daemon has been asked to go — by `shutdown`, by a stale verdict, or by an
@@ -177,7 +176,7 @@ def cli[bus <: Matchable](using executive: Executive)
   lazy val socketOwner: Optional[Text] =
     safely(jnf.Files.getOwner(jnf.Path.of(socketFile.encode.s)).nn.getName().nn.tt)
 
-  def client(pid: Pid): Client of bus = clients.getOrElseUpdate(pid, Client[bus](pid))
+  def client(pid: Pid): Client of bus = clients(_.establish(pid)(Client[bus](pid)))
 
   def ownsState: Boolean =
     val recorded: Optional[Text] =
@@ -265,7 +264,7 @@ def cli[bus <: Matchable](using executive: Executive)
       val bound = jl.Thread(limit)
       bound.setDaemon(true)
       bound.start()
-      if clients.isEmpty then termination
+      if clients(_.size) == 0 then termination
 
 
   def makeClient(connection: Connection)(using Monitor, Stdio, Probate)
@@ -459,7 +458,8 @@ def cli[bus <: Matchable](using executive: Executive)
         def setMode(mode: Tty): Unit = session.mode(mode)
 
         def deliver(sourcePid: Pid, message: bus): Unit =
-          clients.each: (pid, client) => if sourcePid != pid then client.receive(message)
+          clients(_.snapshot()).each: (pid, client) =>
+            if sourcePid != pid then client.receive(message)
 
         // Generated lazily and memoized: re-runs the application's pure portion in
         // tab-completion mode to discover its subcommand/flag tree. Only the completions
@@ -552,8 +552,8 @@ def cli[bus <: Matchable](using executive: Executive)
           session.awaitWritten()
           connection.close()
           Log.info(DaemonLogEvent.CloseConnection(pid))
-          clients.remove(pid)
-          if draining() && clients.isEmpty then termination
+          clients(_.remove(pid))
+          if draining() && clients(_.size) == 0 then termination
 
   // `application` takes a stdlib `Iterable` of arguments, which the opaque `Nil` is not.
   application(using executives.directExecutive(using backstops.silentBackstop))(Nil):

@@ -32,8 +32,6 @@
                                                                                                   */
 package exoskeleton
 
-import scala.collection.mutable as scm
-
 import ambience.*
 import anticipation.*
 import denominative.*
@@ -67,12 +65,12 @@ case class Completion
 extends Cli:
   private lazy val parameters: interpreter.Topic = interpreter.interpret(arguments)
 
-  val flags: scm.HashMap[Flag, Discoverable] = scm.HashMap()
-  val operandNames: scm.HashMap[Flag, Text] = scm.HashMap()
-  val globalFlags: scm.HashSet[Flag] = scm.HashSet()
-  val seenFlags: scm.HashSet[Flag] = scm.HashSet()
-  val requiredFlags: scm.HashSet[Flag] = scm.HashSet()
-  val statuses: scm.LinkedHashSet[Status] = scm.LinkedHashSet()
+  val flags: Register.Shared[Flag, Discoverable] = Register.Shared()
+  val operandNames: Registry.Shared[Flag, Text] = Registry.Shared()
+  val globalFlags: Pool.Shared[Flag] = Pool.Shared()
+  val seenFlags: Pool.Shared[Flag] = Pool.Shared()
+  val requiredFlags: Pool.Shared[Flag] = Pool.Shared()
+  val statuses: Register.Shared[Status, Unit] = Register.Shared()
 
   // Whether any suggestions have been offered yet for the focused argument. Flags registered
   // before this point were checked before subcommand dispatch, so they are "global": they apply
@@ -125,18 +123,22 @@ extends Cli:
         if allSuggestions != Nil then cursorSuggestions = allSuggestions
 
     if !flag.secret then
-      flags(flag) = discoverable
-      operand.let(operandNames(flag) = _)
-      if !dispatchSuggested then globalFlags += flag
+      flags(_(flag) = discoverable)
+      operand.let { name => operandNames(_(flag) = name) }
+      if !dispatchSuggested then globalFlags(_.add(flag))
 
-  override def record(statuses: List[Status]): Unit = statuses.each(this.statuses += _)
+  override def record(statuses: List[Status]): Unit = 
+    statuses.each { status => this.statuses(_(status) = ()) }
 
-  override def present(flag: Flag): Unit = if !flag.repeatable then seenFlags += flag
+
+  override def present(flag: Flag): Unit = 
+    if !flag.repeatable then seenFlags(_.add(flag))
+
 
   // Requiredness is an interface fact, recorded whether or not the flag is present; a failed
   // requirement never precludes completions.
   override def demand(flag: Flag, present: Boolean): Unit =
-    if !flag.secret then requiredFlags += flag
+    if !flag.secret then requiredFlags(_.add(flag))
 
   override def locate(flag: Flag): Optional[List[Argument]] =
     interpreter.locate(parameters, flag)
@@ -160,7 +162,9 @@ extends Cli:
       . order(_.core)
 
   def flagSuggestions(longOnly: Boolean): List[Suggestion] =
-    flags.keySet.filterNot(seenFlags.contains).to(List).bind: flag =>
+    val seen = seenFlags(_.snapshot())
+
+    flags(_.keys).to[List].filter(!seen.has(_)).bind: flag =>
       val allFlags = (flag.name :: flag.aliases)
 
       if longOnly then

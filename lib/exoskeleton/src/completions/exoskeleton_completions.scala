@@ -32,7 +32,6 @@
                                                                                                   */
 package exoskeleton
 
-import scala.collection.mutable as scm
 
 import ambience.*
 import anticipation.*
@@ -110,7 +109,7 @@ case class Probe
     flags:       List[Flag],
     globals:     Set[Flag],
     required:    Set[Flag],
-    operands:    scala.collection.Map[Flag, Text],
+    operands:    Map[Flag, Text],
     statuses:    List[Status],
     variables:   List[Text] )
 
@@ -137,10 +136,10 @@ def helpTree
     // structure is being probed is noted, so that the variables it consults can be documented
     // without being listed by hand. Only reads made before the `execute` block are seen, since
     // that block is not run in completion mode.
-    val variables: scm.LinkedHashSet[Text] = scm.LinkedHashSet()
+    val variables: Register.Shared[Text, Unit] = Register.Shared()
 
     val recording: Environment = name =>
-      variables += name
+      variables(_(name) = ())
       environment.variable(name)
 
     val completion =
@@ -161,12 +160,12 @@ def helpTree
 
     Probe
       ( completion.cursorSuggestions,
-        completion.flags.keySet.to(List),
-        completion.globalFlags.foldLeft(Set[Flag]())(_ :+ _),
-        completion.requiredFlags.foldLeft(Set[Flag]())(_ :+ _),
-        completion.operandNames,
-        completion.statuses.to(scala.List).to(List),
-        variables.to(scala.List).to(List) )
+        completion.flags(_.keys).to[List],
+        completion.globalFlags(_.snapshot()),
+        completion.requiredFlags(_.snapshot()),
+        completion.operandNames(_.snapshot()),
+        completion.statuses(_.keys),
+        variables(_.keys) )
 
   def build
     ( prefix:      List[Text],
@@ -192,7 +191,7 @@ def helpTree
             flag.description,
             flag.repeatable,
             globals.has(flag),
-            operands.get(flag).optional,
+            operands.at(flag),
             required.has(flag) )
 
       val known = flags.fold(inherited)(_ :+ _)

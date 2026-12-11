@@ -678,9 +678,9 @@ object Universe:
   // Indexes a file: the fully-qualified name of every definition reachable from outside a term
   // body, and the set of those that are local to one.
   def index(path: Text, file: Unpickler.File): Scope =
-    val names = mutable.HashMap[Int, Text]()
+    val names = Registry[Int, Text]()
     val locals = mutable.HashSet[Int]()
-    val owners = mutable.HashMap[Int, Int | Text]()
+    val owners = Registry[Int, Int | Text]()
 
     def qualify(owner: Text, name: Text): Text =
       if owner == t"" || owner == t"<empty>" then name else t"$owner.$name"
@@ -794,7 +794,7 @@ object Universe:
       case other => children(other).foreach(terms(_, owner, naming))
 
     file.statements.foreach(member(_, t"", Naming(t"", t""), local = false))
-    Scope(path, file, names.to(Map), locals.to(Set), owners.to(Map))
+    Scope(path, file, Map.freeze(names), locals.to(Set), Map.freeze(owners))
 
   // A tree that may be absent, as the list of its children.
   private def optional(tree: Optional[Tree]): scala.List[Tree] =
@@ -888,10 +888,11 @@ object Universe:
 // an alias's parameters — the two questions the `tasty/1` discipline cannot read off the bytes
 // need no more than this.
 class Universe(source: Universe.Source):
-  private val scopes = mutable.HashMap[Text, Optional[Scope]]()
-  private val classes = mutable.HashMap[Text, Optional[Universe.ClassInfo]]()
-  private val linearizations = mutable.HashMap[Text, List[Text]]()
-  private val linearizing = mutable.HashSet[Text]()
+  // Each is filled outside its cell's block: loading one file or class reaches others.
+  private val scopes: Registry.Shared[Text, Optional[Scope]] = Registry.Shared()
+  private val classes: Registry.Shared[Text, Optional[Universe.ClassInfo]] = Registry.Shared()
+  private val linearizations: Registry.Shared[Text, List[Text]] = Registry.Shared()
+  private val linearizing: Pool.Shared[Text] = Pool.Shared()
 
   lazy val erasure: Erasure = Erasure(this)
 
@@ -899,21 +900,26 @@ class Universe(source: Universe.Source):
 
   // The scope of the `.tasty` file at `path`, loaded once.
   def scope(path: Text): Optional[Scope] =
-    def load: Optional[Scope] = source.read(path).let(Unpickler(_)).let(Universe.index(path, _))
-    scopes.getOrElseUpdate(path, load)
+    if scopes(_.defines(path)) then scopes(_.fetch(path, Unset)) else
+      val loaded = source.read(path).let(Unpickler(_)).let(Universe.index(path, _))
+      scopes(_(path) = loaded)
+      loaded
 
   // A `.tasty` file supplied directly — the module being atomized — rather than found on the
   // classpath; its classes become resolvable like any other.
   def enter(path: Text, data: Data): Scope =
     val scope = Universe.index(path, Unpickler(data))
-    scopes(path) = scope
+    scopes(_(path) = scope)
     scope
 
   // The class named `fullName`, from the first of its TASTy or its classfile that exists. A nested
   // class lives in its top-level class's TASTy, so every split of the name between package and
   // class segments is tried, longest package first.
   def classOf(fullName: Text): Optional[Universe.ClassInfo] =
-    classes.getOrElseUpdate(fullName, Universe.synthetic(fullName).or(load(fullName)))
+    if classes(_.defines(fullName)) then classes(_.fetch(fullName, Unset)) else
+      val loaded = Universe.synthetic(fullName).or(load(fullName))
+      classes(_(fullName) = loaded)
+      loaded
 
   private def load(fullName: Text): Optional[Universe.ClassInfo] =
     // A class's simple name may itself contain dots (a top-level definitions' carrier is named
@@ -1708,17 +1714,18 @@ class Universe(source: Universe.Source):
 
       . headOption.getOrElse(Unset)
 
-  private val carrierCache = mutable.HashMap[Text, List[Text]]()
+  private val carrierCache: Registry.Shared[Text, List[Text]] = Registry.Shared()
 
   // The module classes of the top-level-definition carriers in a package, by full name.
-  private def carriers(pkg: Text): List[Text] = carrierCache.getOrElseUpdate(pkg, {
+  private def carriers(pkg: Text): List[Text] = carrierCache(_.at(pkg)).or:
     val directory = if pkg == t"" || pkg == t"<empty>" then t"" else pkg.s.replace('.', '/').nn.tt
 
-    source.list(directory).filter(_.s.endsWith("$package.tasty")).map: entry =>
+    val found = source.list(directory).filter(_.s.endsWith("$package.tasty")).map: entry =>
       val stem = entry.s.dropRight(".tasty".length).nn.tt
       Universe.qualify(pkg, t"${Universe.decode(stem)}$$")
 
-  })
+    carrierCache(_(pkg) = found)
+    found
 
   // The class (or package) a prefix denotes: a package path, a class's `this`, a term's class.
   def owner(prefix: Type, scope: Optional[Scope]): Resolution = resolve(prefix, scope) match
@@ -1772,19 +1779,16 @@ class Universe(source: Universe.Source):
   // The class's linearization by full name: itself, then its parents' linearizations from the
   // last parent to the first, each contributing only the classes not yet seen.
   def linearization(info: Universe.ClassInfo): List[Text] =
-    linearizations.get(info.fullName) match
-      case Some(result) => result
-
-      case None =>
-        // A class asked for while its own linearization is being computed — a parent clause
-        // that reaches back into it — contributes only itself.
-        if linearizing.contains(info.fullName) then List(info.fullName)
-        else
-          linearizing += info.fullName
-          val result = computeLinearization(info)
-          linearizing -= info.fullName
-          linearizations(info.fullName) = result
-          result
+    linearizations(_.at(info.fullName)).or:
+      // A class asked for while its own linearization is being computed — a parent clause
+      // that reaches back into it — contributes only itself.
+      if linearizing(_.has(info.fullName)) then List(info.fullName)
+      else
+        linearizing(_.add(info.fullName))
+        val result = computeLinearization(info)
+        linearizing(_.remove(info.fullName))
+        linearizations(_(info.fullName) = result)
+        result
 
   // `L(C) = C, L(Pn) +: … +: L(P1)`, where the concatenation keeps the *last* occurrence of a
   // class that appears more than once, so a class's superclass's linearization is a suffix.

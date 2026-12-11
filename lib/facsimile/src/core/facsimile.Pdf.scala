@@ -1044,19 +1044,15 @@ class Pdf private[facsimile]
 extends caps.ExclusiveCapability:
   import Pdf.Destination
 
-  private val cache: scala.collection.mutable.HashMap[Int, Cos] =
-    scala.collection.mutable.HashMap()
+  private val cache: Registry.Shared[Int, Cos] = Registry.Shared()
 
-  private val loading: scala.collection.mutable.HashSet[Int] =
-    scala.collection.mutable.HashSet()
+  private val loading: Pool.Shared[Int] = Pool.Shared()
 
-  private val containers: scala.collection.mutable.HashMap[Int, ObjectStream] =
-    scala.collection.mutable.HashMap()
+  private val containers: Registry.Shared[Int, ObjectStream] = Registry.Shared()
 
   // The stream at each recorded payload offset belongs to this indirect object, so its bytes
   // can be decrypted with the right per-object key. Populated as `Direct` objects load.
-  private val streamOwners: scala.collection.mutable.HashMap[Long, (Int, Int)] =
-    scala.collection.mutable.HashMap()
+  private val streamOwners: Registry.Shared[Long, (Int, Int)] = Registry.Shared()
 
   // The security handler, installed by `Pdf.unlock` after the document exists (it must read
   // the unencrypted `/Encrypt` dictionary through this same document first).
@@ -1068,11 +1064,9 @@ extends caps.ExclusiveCapability:
   // them first, so every existing read view reflects pending edits with no change of its own.
   // Empty in a read-only session; serialised and appended to the file when the write scope
   // closes.
-  private[facsimile] val overlay: scala.collection.mutable.HashMap[Int, Cos] =
-    scala.collection.mutable.HashMap()
+  private[facsimile] val overlay: Registry.Shared[Int, Cos] = Registry.Shared()
 
-  private[facsimile] val freed: scala.collection.mutable.HashSet[Int] =
-    scala.collection.mutable.HashSet()
+  private[facsimile] val freed: Pool.Shared[Int] = Pool.Shared()
 
   // The next free object number, one past the largest the original file used.
   private[facsimile] val nextNumber: Atomic.Int =
@@ -1082,43 +1076,41 @@ extends caps.ExclusiveCapability:
   // Payloads for streams created during the write scope. A `Cos.Body` locates its bytes by a
   // file offset; a new stream has none, so it is given a negative sentinel `start` that keys
   // its bytes here — inert to a reader, resolved to these bytes by `raw` and the writer.
-  private[facsimile] val newStreams: scala.collection.mutable.HashMap[Long, Data] =
-    scala.collection.mutable.HashMap()
+  private[facsimile] val newStreams: Registry.Shared[Long, Data] = Registry.Shared()
 
   private val nextStreamId: Atomic.Long = Atomic.Long(-1L)
 
   // Trailer entries set or overridden during the write scope — e.g. a newly-created `/Info`
   // reference. Merged over the original trailer's carried-forward entries by the writer.
-  private[facsimile] val trailerOverrides: scala.collection.mutable.HashMap[Text, Cos] =
-    scala.collection.mutable.HashMap()
+  private[facsimile] val trailerOverrides: Registry.Shared[Text, Cos] = Registry.Shared()
 
   // A new stream object carrying inline bytes, for content the write scope produces.
   private[facsimile] def newBody(entries: Map[Text, Cos], data: Data): Cos.Body =
     val id = nextStreamId()
     nextStreamId() = id - 1
-    newStreams(id) = data
+    newStreams(_(id) = data)
     Cos.Body(entries.define(t"Length", Cos.Integral(data.length.toLong)), id)
 
   private[facsimile] def dirty: Boolean =
-    overlay.nonEmpty || freed.nonEmpty || trailerOverrides.nonEmpty
+    overlay(_.size) > 0 || freed(_.size) > 0 || trailerOverrides(_.size) > 0
 
   // Records a new value for an existing or new object number; un-frees it if it was deleted.
   private[facsimile] def put(number: Int, value: Cos): Unit =
-    overlay(number) = value
-    freed.remove(number)
+    overlay(_(number) = value)
+    freed(_.remove(number))
 
   // Allocates a fresh object number for a new value, returning a reference to it.
   private[facsimile] def allocate(value: Cos): Cos.Ref =
     val number = nextNumber()
     nextNumber() = number + 1
-    overlay(number) = value
+    overlay(_(number) = value)
     Cos.Ref(number, 0)
 
   // Marks an object deleted: dropped from the overlay, and — if it exists in the base file —
   // recorded as freed so the incremental update writes a free entry for it.
   private[facsimile] def remove(number: Int): Unit =
-    overlay.remove(number)
-    if xref.entries.defines(number) then freed += number
+    overlay(_.remove(number))
+    if xref.entries.defines(number) then freed(_.add(number))
 
   // Rewrites an object's dictionary in place, reading its current value (overlay-aware) so
   // successive edits within a scope compose.
@@ -1348,11 +1340,11 @@ extends caps.ExclusiveCapability:
   // recorded file offset, or a containing object stream. A freed, missing or invalid entry,
   // or a generation mismatch, is `null` per ISO 32000-2 §7.3.10.
   def apply(number: Int, generation: Int = 0)(using Tactic[Pdf.Error]): Cos =
-    if freed.contains(number) then Cos.Nil
-    else overlay.at(number).or(cache.at(number).or(load(number, generation)))
+    if freed(_.has(number)) then Cos.Nil
+    else overlay(_.at(number)).or(cache(_.at(number)).or(load(number, generation)))
 
   private def load(number: Int, generation: Int)(using Tactic[Pdf.Error]): Cos =
-    if !loading.add(number) then abort(Pdf.Error(Pdf.Error.Reason.CircularReference(number)))
+    if !loading(_.admit(number)) then abort(Pdf.Error(Pdf.Error.Reason.CircularReference(number)))
 
     try
       val resolution = xref.entries(number) match
@@ -1366,7 +1358,7 @@ extends caps.ExclusiveCapability:
             // A top-level indirect stream: record its owner so its payload can be
             // decrypted with the right key.
             content match
-              case Cos.Body(_, start) => streamOwners(start) = (number, generation)
+              case Cos.Body(_, start) => streamOwners(_(start) = (number, generation))
               case _                  => ()
 
             // Strings in a directly-stored object are encrypted individually; those inside
@@ -1381,9 +1373,9 @@ extends caps.ExclusiveCapability:
         case _ =>
           Cos.Nil
 
-      cache(number) = resolution
+      cache(_(number) = resolution)
       resolution
-    finally loading.remove(number)
+    finally loading(_.remove(number))
 
   // Parses the object at an offset, returning its content only if the header matches the
   // number and generation asked for; a mismatch (a lie in the cross-reference table) is
@@ -1510,12 +1502,12 @@ extends caps.ExclusiveCapability:
   // The raw payload, decrypted if the document is encrypted and this stream is not exempt. A
   // stream created in this scope (negative sentinel start) yields its inline bytes directly.
   private[facsimile] def raw(body: Cos.Body)(using Tactic[Pdf.Error]): Data =
-    if body.start < 0 then newStreams.at(body.start).or(Array.empty[Byte]) else
+    if body.start < 0 then newStreams(_.at(body.start)).or(Array.empty[Byte]) else
       val bytes = source.read(body.start, (payloadEnd(body) - body.start).toInt)
 
       if !encryptedStream(body) then bytes else
         guard().lay(bytes): guard =>
-          streamOwners.at(body.start).lay(bytes): (number, generation) =>
+          streamOwners(_.at(body.start)).lay(bytes): (number, generation) =>
             guard.stream(bytes, number, generation, Unset)
 
   // Whether a stream's raw bytes need decrypting: the document is encrypted and the stream is
@@ -1530,7 +1522,7 @@ extends caps.ExclusiveCapability:
           (kind == t"Metadata" && !guard.encryptMetadata) ||
           cryptMethod(body) == Guard.Method.Identity
 
-      !exempt && streamOwners.contains(body.start)
+      !exempt && streamOwners(_.defines(body.start))
 
   // A `/Crypt` filter in the stream's filter chain selects a crypt method by name; `Identity`
   // (the default) means the stream is stored in the clear.
@@ -1613,7 +1605,7 @@ extends caps.ExclusiveCapability:
     case other                   => other
 
   private def containerStream(container: Int)(using Tactic[Pdf.Error]): ObjectStream =
-    containers.at(container).or:
+    containers(_.at(container)).or:
       val stream = apply(container) match
         case body @ Cos.Body(entries, _) =>
           val data = payload(body)
@@ -1629,5 +1621,5 @@ extends caps.ExclusiveCapability:
         case _ =>
           abort(Pdf.Error(Pdf.Error.Reason.MissingObject(container, 0)))
 
-      containers(container) = stream
+      containers(_(container) = stream)
       stream

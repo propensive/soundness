@@ -99,8 +99,8 @@ package httpBackends:
 // `host:port`. Bounded per origin: an overflow connection is closed rather
 // than pooled. A pooled socket the server has since closed is discovered on
 // use and replaced by a single retry on a fresh connection.
-private val idleConnections: juc.ConcurrentHashMap[Text, juc.ConcurrentLinkedQueue[Duplex]] =
-  juc.ConcurrentHashMap()
+private val idleConnections: Registry.Shared[Text, juc.ConcurrentLinkedQueue[Duplex]] =
+  Registry.Shared()
 
 private val maxIdlePerOrigin: Int = 8
 
@@ -142,13 +142,10 @@ private def plaintextExchange
     . protect(backend.duplexTcp(Endpoint(host.show, tcpPort), Unset, options.values.to(List)))
 
   def borrow(): Duplex | Null =
-    val queue = idleConnections.get(origin)
-    if queue == null then null else queue.poll()
+    idleConnections(_.at(origin)).lay(null)(_.poll())
 
   def surrender(duplex: Duplex): Unit =
-    val queue =
-      idleConnections
-      . computeIfAbsent(origin, { _ => juc.ConcurrentLinkedQueue[Duplex]() }).nn
+    val queue = idleConnections(_.establish(origin)(juc.ConcurrentLinkedQueue[Duplex]()))
 
     if queue.size < maxIdlePerOrigin then queue.add(duplex) else duplex.close()
 

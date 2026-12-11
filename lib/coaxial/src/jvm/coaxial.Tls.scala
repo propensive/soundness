@@ -192,19 +192,20 @@ object Tls:
   // already established nor by a session which is later resumed, since neither chooses a
   // certificate again.
   final class Identities(fallback0: Optional[Identity] = Unset):
-    private val entries: juc.ConcurrentHashMap[Text, Identity] = juc.ConcurrentHashMap()
+    private val entries: Registry.Shared[Text, Identity] = Registry.Shared()
     private val unnamed: juc.CopyOnWriteArrayList[Identity] = juc.CopyOnWriteArrayList()
-    private val aliases: juc.ConcurrentHashMap[Text, Identity] = juc.ConcurrentHashMap()
+    private val aliases: Registry.Shared[Text, Identity] = Registry.Shared()
     private val retired: juc.ConcurrentLinkedDeque[Text] = juc.ConcurrentLinkedDeque()
     private val default: juca.AtomicReference[Identity | Null] = juca.AtomicReference(null)
 
     fallback0.let(admit(_))
     default.set(fallback0.or(null))
 
-    private def admit(identity: Identity): Unit = aliases.put(identity.alias, identity)
+    private def admit(identity: Identity): Unit =
+      aliases(_(identity.alias) = identity)
 
     private def registered(identity: Identity): Boolean =
-      entries.containsValue(identity) || unnamed.contains(identity)
+      entries(_.values).exists(Universal.eq(_, identity)) || unnamed.contains(identity)
       || fallback.lay(false)(Universal.eq(_, identity))
 
     // An identity which no name leads to any more stays answerable by its alias for a while.
@@ -214,14 +215,21 @@ object Tls:
 
         while retired.size > Identities.Retained do
           Optional(retired.poll()).let: alias =>
-            Optional(aliases.get(alias)).let: identity =>
-              if !registered(identity) then aliases.remove(alias)
+            aliases(_.at(alias)).let: identity =>
+              if !registered(identity) then aliases(_.remove(alias))
 
     // Serves `identity` to a client which asks for `host`, in place of any it had before,
     // whatever names its certificate carries.
     def update(host: Hostname, identity: Identity): Unit =
       admit(identity)
-      retire(Optional(entries.put(host.show.lower, identity)))
+      val name = host.show.lower
+
+      val previous = entries: entries =>
+        val previous = entries.at(name)
+        entries(name) = identity
+        previous
+
+      retire(previous)
 
     // Serves `identity` under no name but those its certificate covers.
     def add(identity: Identity): Unit =
@@ -235,12 +243,17 @@ object Tls:
 
     // Stops serving an identity under `host`, and gives the one it had.
     def remove(host: Hostname): Optional[Identity] =
-      val previous = Optional(entries.remove(host.show.lower))
+      val name = host.show.lower
+
+      val previous: Optional[Identity] = entries(_.pull(name, Unset))
+
       retire(previous)
       previous
 
     // The identity registered under exactly this name.
-    def apply(host: Hostname): Optional[Identity] = Optional(entries.get(host.show.lower))
+    def apply(host: Hostname): Optional[Identity] =
+      val name = host.show.lower
+      entries(_.at(name))
 
     // The identity for a client which asks for a name nothing covers, or for no name.
     def fallback: Optional[Identity] = Optional(default.get())
@@ -249,7 +262,7 @@ object Tls:
       identity.let(admit(_))
       retire(Optional(default.getAndSet(identity.or(null))))
 
-    private[coaxial] def known(alias: Text): Optional[Identity] = Optional(aliases.get(alias))
+    private[coaxial] def known(alias: Text): Optional[Identity] = aliases(_.at(alias))
 
     // Every identity a name leads to, in no particular order, each once.
     private def all: List[Identity] =
@@ -259,7 +272,9 @@ object Tls:
           val identity = iterator.next().nn
           if !found.exists(Universal.eq(_, identity)) then found = identity :: found
 
-      gather(entries.values.nn.iterator.nn)
+      entries(_.values).each: identity =>
+        if !found.exists(Universal.eq(_, identity)) then found = identity :: found
+
       gather(unnamed.iterator.nn)
       found
 
@@ -267,7 +282,7 @@ object Tls:
     // under it, then any whose certificate covers it, then the fallback.
     private def candidates(name: Optional[Text]): List[Identity] =
       val named: List[Identity] = name.lay(Nil): name =>
-        val exact: List[Identity] = Optional(entries.get(name.lower)).lay(Nil)(List(_))
+        val exact: List[Identity] = entries(_.at(name.lower)).lay(Nil)(List(_))
 
         val covering = all.filter: identity =>
           identity.covers(name) && !exact.exists(Universal.eq(_, identity))

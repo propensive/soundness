@@ -32,7 +32,6 @@
                                                                                                   */
 package vivisection
 
-import scala.collection.concurrent as scc
 
 import contingency.*
 import proscenium.*
@@ -44,33 +43,38 @@ import vacuous.*
 // breakpoint, and a binding arriving later as its verification. `clear()` removes every bound
 // breakpoint and revokes the prepare request which would bind more.
 class SourceBreakpoint private[vivisection] (debug: Debug, prepare: Int):
-  // Lock-free: bindings arrive on the dispatcher (as classes prepare) while the handle may be
+  // Bindings arrive on the dispatcher (as classes prepare) while the handle may be
   // read, bound from the registration pass, or cleared. `record` settles each race by handing
   // back any request its caller must revoke — a duplicate binding, or one that lost against
   // `clear()`.
   private val closed: Atomic[Boolean] = Atomic(false)
-  private val bindings: scc.TrieMap[Jdwp.Location, Int] = scc.TrieMap()
+  private val bindings: Registry.Shared[Jdwp.Location, Int] = Registry.Shared()
 
   // The locations this breakpoint has bound to so far; empty while every matching class remains
   // unloaded.
-  def locations: List[Jdwp.Location] = List(bindings.keys.toSeq*)
+  def locations: List[Jdwp.Location] = bindings(_.keys).to[List]
 
-  def bound: Boolean = !bindings.isEmpty
+  def bound: Boolean = bindings(_.size) > 0
 
   // Whether a binding at this location would currently be admitted — the cheap pre-check which
   // spares installing a breakpoint destined for revocation.
   private[vivisection] def admits(location: Jdwp.Location): Boolean =
-    !closed() && !bindings.contains(location)
+    !closed() && !bindings(_.defines(location))
+
+  // Removes a binding and gives its request, in one step: of two threads, one gets it.
+  private def withdraw(location: Jdwp.Location): Optional[Int] = bindings(_.pull(location, Unset))
+
+  // Binds `location` to `request` unless it is bound already, and says whether it was.
+  private def claimed(location: Jdwp.Location, request: Int): Boolean =
+    !bindings(_.claim(location, request))
 
   private[vivisection] def record(location: Jdwp.Location, request: Int): Optional[Int] =
     if closed() then request
-    else if bindings.putIfAbsent(location, request) != scala.None then request
+    else if claimed(location, request) then request
     else if closed() then
       // `clear` may have run between the write and this check; whichever of the two removes the
       // entry owns its revocation.
-      bindings.remove(location) match
-        case scala.Some(request0) => request0
-        case scala.None           => Unset
+      withdraw(location)
     else
       Unset
 
@@ -78,7 +82,5 @@ class SourceBreakpoint private[vivisection] (debug: Debug, prepare: Int):
     closed() = true
     debug.removePrepare(prepare)
 
-    bindings.keySet.toList.foreach: location =>
-      bindings.remove(location) match
-        case scala.Some(request) => debug.remove(Jdwp.EventKind.Breakpoint, request)
-        case scala.None          => ()
+    bindings(_.keys).each: location =>
+      withdraw(location).let(debug.remove(Jdwp.EventKind.Breakpoint, _))

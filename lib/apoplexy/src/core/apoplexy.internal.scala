@@ -64,10 +64,8 @@ import zephyrine.Parse
 object Apoplexy:
   // --- compile-time spec access -------------------------------------------
 
-  private val specs: scala.collection.mutable.HashMap[Text, OpenApi] =
-    scala.collection.mutable.HashMap()
-
-  private val specsMutex: Mutex = Mutex()
+  // A spec is read outside the cache's block, so two threads may both read one which is new.
+  private val specs: Registry.Shared[Text, OpenApi] = Registry.Shared()
 
   private def resource(using Quotes)(source: Text): Text =
     val stream = Optional(runtimeClass(this).getResourceAsStream(source.s)).or:
@@ -82,14 +80,15 @@ object Apoplexy:
   private def spec(using Quotes)(source: Text): OpenApi =
     val content = resource(source)
 
-    specsMutex:
-      specs.at(key(source, content)).or:
-        val doc =
-          safely(content.read[OpenApi]).or:
-            halt(m"the OpenAPI spec at $source is not valid")
+    val name = key(source, content)
 
-        specs(key(source, content)) = doc
-        doc
+    specs(_.at(name)).or:
+      val doc =
+        safely(content.read[OpenApi]).or:
+          halt(m"the OpenAPI spec at $source is not valid")
+
+      specs(_(name) = doc)
+      doc
 
   // --- refinement-type helpers (mirroring xenophile) ----------------------
 
@@ -1107,22 +1106,20 @@ object Apoplexy:
 
   // --- response decoding ---------------------------------------------------
 
-  private val specJsons: scala.collection.mutable.HashMap[Text, Json] =
-    scala.collection.mutable.HashMap()
-
-  private val specJsonsMutex: Mutex = Mutex()
+  private val specJsons: Registry.Shared[Text, Json] = Registry.Shared()
 
   private def specJson(using Quotes)(source: Text): Json =
     val content = resource(source)
 
-    specJsonsMutex:
-      specJsons.at(key(source, content)).or:
-        val json =
-          safely(OpenApi.sourceJson(content)).or:
-            halt(m"the OpenAPI spec at $source is not valid")
+    val name = key(source, content)
 
-        specJsons(key(source, content)) = json
-        json
+    specJsons(_.at(name)).or:
+      val json =
+        safely(OpenApi.sourceJson(content)).or:
+          halt(m"the OpenAPI spec at $source is not valid")
+
+      specJsons(_(name) = json)
+      json
 
   // The raw JSON of the response schema at a JSON pointer into the spec
   private def schemaNode(using Quotes)(source: Text, pointer: Text): Json =

@@ -137,6 +137,13 @@ extension [self](value: self)(using applicable: denominative.Applicable { type S
 
     rudiments.at(value)(ordinal)
 
+// Re-declared beside the `at` above, which it overloads.
+extension [key, value](registry: proscenium.Registry[key, value]^)
+  inline def at(key: key): vacuous.Optional[value] = rudiments.at(registry)(key)
+
+extension [key, value](register: proscenium.Register[key, value]^)
+  inline def at(key: key): vacuous.Optional[value] = rudiments.at(register)(key)
+
 // The `Sized` read, re-declared like the group above: `inline` so the literal ordinal reaches
 // the macro behind `rudiments.apply` as a literal tree, which is what it checks.
 extension [element, length <: Int]

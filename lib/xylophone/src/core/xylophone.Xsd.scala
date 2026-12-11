@@ -63,14 +63,11 @@ object Xsd:
     def many: Boolean = max != 1
 
   object Builtin:
-    private lazy val byName: scm.HashMap[String, Builtin] =
-      val map = scm.HashMap[String, Builtin]()
-      values.foreach: builtin => map(builtin.local.s) = builtin
-      map
+    private lazy val byName: Map[String, Builtin] =
+      Map.build[String, Builtin]: map =>
+        values.foreach: builtin => map(builtin.local.s) = builtin
 
-    def apply(local: Text): Optional[Builtin] = byName.get(local.s) match
-      case Some(builtin) => builtin
-      case None          => Unset
+    def apply(local: Text): Optional[Builtin] = byName.at(local.s)
 
   // The builtin datatypes of XML Schema Part 2, by their local names in the XSD namespace
   enum Builtin(val local: Text):

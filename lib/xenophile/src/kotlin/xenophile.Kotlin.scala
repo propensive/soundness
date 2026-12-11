@@ -33,10 +33,10 @@
 package xenophile
 
 import java.lang.invoke as jli
-import java.util.concurrent as juc
 
 import anticipation.*
 import prepositional.*
+import rudiments.*
 import vacuous.*
 
 // The Kotlin/JVM ecosystem: `Interoperable` markers associating Scala types with the Kotlin
@@ -94,8 +94,8 @@ object Kotlin:
   // bridge is resolved once per call shape into a cached `MethodHandle` and invoked through it —
   // the same linkage-time trade the Panama backend makes for `dlsym`.
   object Runtime:
-    private val handles: juc.ConcurrentHashMap[String, jli.MethodHandle] =
-      juc.ConcurrentHashMap()
+    // An immutable map in an atomic cell, so the read every call makes takes no lock.
+    private val handles: Atomic.Ref[Map[String, jli.MethodHandle]] = Atomic.Ref(Map())
 
     // Unwraps a facade returned from an adapted lambda, so Kotlin/Java receives the raw value.
     def dispatch(result: Any | Null): Object | Null = result match
@@ -119,12 +119,16 @@ object Kotlin:
 
       val key = s"${owner.getName}#$name#${arguments.length}"
 
-      val handle = handles.computeIfAbsent(key, _ =>
-        owner.getMethods.nn.find: method =>
-          method.nn.getName == name && method.nn.getParameterCount == arguments.length
+      val handle = handles().at(key).or:
+        val found =
+          owner.getMethods.nn.find: method =>
+            method.nn.getName == name && method.nn.getParameterCount == arguments.length
 
-        . map: method => jli.MethodHandles.lookup.nn.unreflect(method.nn).nn
-        . getOrElse(throw IllegalStateException(s"no $name bridge on ${owner.getName}")))
+          . map: method => jli.MethodHandles.lookup.nn.unreflect(method.nn).nn
+          . getOrElse(throw IllegalStateException(s"no $name bridge on ${owner.getName}"))
+
+        handles.revise(_.define(key, found))
+        found
 
       // The `java.util.List` overload, not the varargs one: an array splice cannot flow into
       // the pure varargs formal under separation checking.

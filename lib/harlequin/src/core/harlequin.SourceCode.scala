@@ -272,12 +272,12 @@ object SourceCode:
   private class Trees() extends ast.untpd.UntypedTreeTraverser:
     import ast.*, untpd.*
 
-    private val trees: scm.HashMap[(Int, Int), TokenTag] = scm.HashMap()
+    private val trees: Registry.Shared[(Int, Int), TokenTag] = Registry.Shared()
 
-    def apply(start: Int, end: Int): Optional[TokenTag] = trees.get((start, end)).optional
+    def apply(start: Int, end: Int): Optional[TokenTag] = trees(_.at((start, end)))
 
     private def tag(span: Spans.Span, accent: Accent, role: Token.Role): Unit =
-      if span.exists then trees += (span.start, span.end) -> TokenTag(accent, role)
+      if span.exists then trees(_((span.start, span.end)) = TokenTag(accent, role))
 
     def ignored(tree: NameTree): Boolean =
       val name = tree.name.toTermName
@@ -687,13 +687,16 @@ object SourceCode:
 
     given quotes: scala.quoted.Quotes = scala.quoted.runtime.impl.QuotesImpl()(using context)
 
-    val types: scm.HashMap[(Int, Int), Syntax] = scm.HashMap()
+    val types: Registry.Shared[(Int, Int), Syntax] = Registry.Shared()
 
     // Highlighting must never fail on a type Stenography can't render; such a
     // token simply carries no type metadata.
     def record(start: Int, end: Int, tpe: Types.Type): Unit =
       if tpe.exists then
-        try types((start, end)) = syntaxOf(tpe)
+        try
+          val syntax = syntaxOf(tpe)
+          types(_((start, end)) = syntax)
+
         catch case scala.util.control.NonFatal(_) => ()
 
     def ignored(name: Names.Name): Boolean =
@@ -723,7 +726,7 @@ object SourceCode:
 
     run.units.each: unit => traverser.traverse(unit.tpdTree)
 
-    types.to(Map)
+    types(_.snapshot())
 
   // The call sites the typer elaborated beyond their source text, keyed — like
   // `collectTypes` — by the callee token's offsets, so each attaches to the token the user
@@ -735,15 +738,15 @@ object SourceCode:
 
     given quotes: scala.quoted.Quotes = scala.quoted.runtime.impl.QuotesImpl()(using context)
 
-    val found: scm.HashMap[(Int, Int), prophesy.Elaboration] = scm.HashMap()
+    val found: Registry.Shared[(Int, Int), prophesy.Elaboration] = Registry.Shared()
 
     run.units.each: unit =>
       val root = Universal.cast[quotes.reflect.Tree](unit.tpdTree)
 
       prophesy.Elaboration.scan(root).each: elaboration =>
-        found((elaboration.start, elaboration.end)) = elaboration
+        found(_((elaboration.start, elaboration.end)) = elaboration)
 
-    found.to(Map)
+    found(_.snapshot())
 
   object Token:
     import anticipation.*

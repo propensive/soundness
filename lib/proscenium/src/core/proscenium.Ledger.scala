@@ -154,3 +154,186 @@ object Ledger:
   def iterator[key, value](ledger: Ledger[key, value]): Iterator[(key, value)] = ledger.iterator
 
 opaque type Ledger[key, +value] = sci.VectorMap[key, value]
+
+// `Register` is defined in this file, beside `Ledger`, as `Registry` is beside `Map`.
+// A ledger which is written in place: a map which keeps its keys in the order each was first
+// written, as a `Registry` is one which keeps them in none. `Register[key, value]()` makes
+// one to hold. Its entries lie in a row, in order, and a registry says where in the row each
+// key is; an entry which is removed leaves a gap, and the row is closed up when half of it
+// is gaps.
+final class Register[key, value] private[proscenium]
+  ( policy: Hashtable.Policy | Null, filler: Unboxed.Boxed | Null )
+extends scala.caps.Mutable:
+  private val index: Registry[key, Int]^ = new Registry[key, Int](policy, filler)
+  private var row: scala.Array[Any]^ = new scala.Array[Any](16)
+  private var used: Int = 0
+
+  def size: Int = index.size
+  def defines(key: key): Boolean = index.holds(key)
+
+  def fetch(key: key, absent: value): value =
+    val at = index.lookup(key, -1)
+    if at < 0 then absent else Universal.cast[value](row((at << 1) + 1))
+
+  // The value kept for `key`, or `absent`, which may be of another type.
+  def probe[absent](key: key, absent: absent): value | absent =
+    val at = index.lookup(key, -1)
+    if at < 0 then absent else Universal.cast[value](row((at << 1) + 1))
+
+  // Writes the value for `key`, which keeps its place if it has one, and is last if not.
+  update def update(key: key, value: value): Unit =
+    val at = index.lookup(key, -1)
+
+    if at >= 0 then row((at << 1) + 1) = value else
+      if (used << 1) == row.length then
+        val row2 = new scala.Array[Any](row.length << 1)
+        java.lang.System.arraycopy(row, 0, row2, 0, row.length)
+        row = row2
+
+      row(used << 1) = Hashtable.marked(key)
+      row((used << 1) + 1) = value
+      index.put(key, used)
+      used += 1
+
+  update def remove(key: key): Boolean =
+    val at = index.lookup(key, -1)
+
+    if at >= 0 then
+      index.discard(key)
+      row(at << 1) = null
+      row((at << 1) + 1) = null
+
+      // The row is closed up when half of it is gaps: every entry moves back over those
+      // before it.
+      if used > 8 && (index.size << 1) < used then
+        var from = 0
+        var to = 0
+
+        // Bounded by the row.
+        while from < used do
+          val found = row(from << 1)
+
+          if found != null then
+            if to < from then
+              row(to << 1) = found
+              row((to << 1) + 1) = row((from << 1) + 1)
+              row(from << 1) = null
+              row((from << 1) + 1) = null
+              index.put(Universal.cast[key](Hashtable.unmarked(found)), to)
+
+            to += 1
+
+          from += 1
+
+        used = to
+
+    at >= 0
+
+  // Removes the entry for `key`, and gives the value it had, or `absent` if it had none.
+  update def pull[absent](key: key, absent: absent): value | absent =
+    val at = index.lookup(key, -1)
+
+    if at < 0 then absent else
+      val found = Universal.cast[value](row((at << 1) + 1))
+      remove(key)
+      found
+
+  // Writes `value` for `key` only if it has none, and says whether it did.
+  update def claim(key: key, value: value): Boolean =
+    if index.holds(key) then false else
+      update(key, value)
+      true
+
+  // Empties the register, which is then as it was when it was made.
+  update def clear(): Unit =
+    index.clear()
+    row = new scala.Array[Any](16)
+    used = 0
+
+  // The value kept for `key`, which is the one `make` gives, and is kept, if there was none.
+  update def establish(key: key)(make: => value): value =
+    val at = index.lookup(key, -1)
+
+    if at >= 0 then Universal.cast[value](row((at << 1) + 1)) else
+      val made = make
+      update(key, made)
+      made
+
+  // Every entry in turn, in the order its key was first written.
+  def each(lambda: (key, value) => Unit): Unit =
+    val entries = row
+    val limit = used
+    var position = 0
+
+    // Bounded by the row.
+    while position < limit do
+      val found = entries(position << 1)
+
+      if found != null then
+        lambda
+          ( Universal.cast[key](Hashtable.unmarked(found)),
+            Universal.cast[value](entries((position << 1) + 1)) )
+
+      position += 1
+
+  // The keys as they stand, in order: a copy, which later writes leave as it was.
+  def keys: List[key] =
+    val builder = sci.List.newBuilder[key]
+    each: (key, value) =>
+      builder.addOne(key)
+
+    List.of(builder.result())
+
+  // The values as they stand, in the order of their keys: a copy, as `keys` is.
+  def values: List[value] =
+    val builder = sci.List.newBuilder[value]
+    each: (key, value) =>
+      builder.addOne(value)
+
+    List.of(builder.result())
+
+  // The entries as they stand, as an immutable ledger: a copy, which later writes to the
+  // register leave as it was.
+  def snapshot(): Ledger[key, value] =
+    val builder = sci.VectorMap.newBuilder[key, value]
+    each: (key, value) =>
+      builder.addOne((key, value))
+
+    Ledger.of(builder.result())
+
+object Register:
+  // A new register, whose keys are told apart as a `Registry` made for them would tell them.
+  def apply[key, value]()(using discernible: key is Discernible, shape: Map.Shape[key, Int])
+  :   Register[key, value]^ =
+
+    val filler: Unboxed.Boxed | Null = if discernible.native then shape.filler() else null
+
+    if filler != null then new Register[key, value](null, filler)
+    else if discernible.native then new Register[key, value](null, null)
+    else new Register[key, value](Hashtable.policy(discernible), null)
+
+  object Shared:
+    // A new register, as `Register()` makes one, inside the cell which lends it.
+    def apply[key, value]()(using key is Discernible, Map.Shape[key, Int]): Shared[key, value] =
+      // [construction-fresh] the register is made here, and only the cell ever holds it
+      new Shared[key, value](scala.caps.unsafe.unsafeAssumePure(Register[key, value]()))
+
+  // A register which any number may hold at once, as `Registry.Shared` is a registry which
+  // they may: it is reached only in a block, which is lent it while a lock is held.
+  final class Shared[key, value] private[proscenium] (register: Register[key, value]^{}):
+    private val lock: java.util.concurrent.locks.ReentrantLock =
+      java.util.concurrent.locks.ReentrantLock()
+
+    def apply[result](block: Register[key, value]^ => result): result =
+      if lock.isHeldByCurrentThread then
+        throw new java.lang.IllegalStateException("a shared register was entered by its own block")
+
+      lock.lock()
+
+      try
+        block:
+          // [synchronized] the lock is held, and not by a block further out, so this is the
+          // only reference to the register in use
+          scala.caps.unsafe.unsafeAssumeSeparate(Universal.cast[Register[key, value]^](register))
+
+      finally lock.unlock()

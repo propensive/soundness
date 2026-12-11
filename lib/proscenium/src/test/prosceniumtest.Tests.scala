@@ -1266,6 +1266,226 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         (held, set.size, set.has(t"key-1"))
       . assert(_ == ((50, true, false), 0, false))
 
+      test(m"each visits every entry of a registry once, whatever its table"):
+        def visited[key: Discernible](count: Int)(make: Int => key)
+          ( using Map.Shape[key, Int] )
+        :   (Int, Long) =
+
+          val table = Registry[key, Int]()
+          for number <- 0 until count do table(make(number)) = number
+          var entries = 0
+          var total = 0L
+
+          table.each: (key, value) =>
+            entries += 1
+            total += value
+
+          (entries, total)
+
+        ( visited[Int](3)(identity), visited[Int](1000)(identity),
+          visited[Text](3)(number => ("key-"+number).tt),
+          visited[Text](1000)(number => ("key-"+number).tt),
+          visited[Role](3)(number => Role("role-"+number, number)),
+          visited[Role](1000)(number => Role("role-"+number, number)) )
+      . assert(_ == ((3, 3L), (1000, 499500L), (3, 3L), (1000, 499500L), (3, 3L), (1000, 499500L)))
+
+      test(m"establish keeps the first value made for a key"):
+        val table = Registry[Text, Int]()
+        var made = 0
+
+        def length(text: Text): Int = table.establish(text):
+          made += 1
+          text.s.length
+
+        (length(t"Hamlet"), length(t"Hamlet"), length(t"Lear"), made, table.size)
+      . assert(_ == (6, 6, 4, 2, 2))
+
+      test(m"establish in an unboxed registry"):
+        val table = Registry[Int, Int]()
+        (table.establish(0)(7), table.establish(0)(8), table.establish(5)(9), table.size)
+      . assert(_ == (7, 7, 9, 2))
+
+      test(m"a snapshot is unchanged by later writes to its registry"):
+        def snapped[key: Discernible](count: Int)(make: Int => key)
+          ( using Map.Shape[key, Int] )
+        :   (Int, Int, Boolean) =
+
+          val table = Registry[key, Int]()
+          for number <- 0 until count do table(make(number)) = number
+          val snapshot = table.snapshot()
+          for number <- 0 until count do table(make(number)) = -1
+          table(make(count)) = count
+          (Map.size(snapshot), table.size, Map.at(snapshot, make(count - 1)) == count - 1)
+
+        ( snapped[Int](3)(identity), snapped[Int](1000)(identity),
+          snapped[Text](3)(number => ("key-"+number).tt),
+          snapped[Text](1000)(number => ("key-"+number).tt),
+          snapped[Role](3)(number => Role("role-"+number, number)),
+          snapped[Role](1000)(number => Role("role-"+number, number)) )
+      . assert(_ == ((3, 4, true), (1000, 1001, true), (3, 4, true), (1000, 1001, true), (3, 4, true), (1000, 1001, true)))
+
+      test(m"a pool is visited and snapshotted as a registry is"):
+        val numbers = Pool[Int]()
+        val texts = Pool[Text]()
+        for number <- 0 until 100 do numbers.add(number)
+        for number <- 0 until 100 do texts.add(("key-"+number).tt)
+        var total = 0
+        var count = 0
+        numbers.each(total += _)
+        texts.each(text => count += 1)
+        val frozen = (numbers.snapshot(), texts.snapshot())
+        numbers.clear()
+        texts.clear()
+        (total, count, Set.size(frozen(0)), Set.size(frozen(1)), Set.has(frozen(1), t"key-7"))
+      . assert(_ == (4950, 100, 100, 100, true))
+
+      test(m"admit says whether an element was new to a pool"):
+        val numbers = Pool[Int]()
+        val texts = Pool[Text]()
+        ( numbers.admit(0), numbers.admit(0), numbers.admit(7), numbers.size,
+          texts.admit(t"Lear"), texts.admit(t"Lear"), texts.size )
+      . assert(_ == (true, false, true, 2, true, false, 1))
+
+      test(m"probe gives the value kept for a key, or what it was given"):
+        val numbers = Registry[Int, Int]()
+        val texts = Registry[Text, Int]()
+        numbers(0) = 7
+        texts(t"Lear") = 80
+        ( numbers.probe(0, t"none"), numbers.probe(1, t"none"), texts.probe(t"Lear", t"none"),
+          texts.probe(t"Kent", t"none") )
+      . assert(_ == (7, t"none", 80, t"none"))
+
+      test(m"keys and values of a registry are copies of what it holds"):
+        val numbers = Registry[Int, Int]()
+        val texts = Registry[Text, Int]()
+        numbers(1) = 10
+        numbers(2) = 20
+        texts(t"Lear") = 80
+        texts(t"Kent") = 48
+        val keys = (numbers.keys, texts.keys)
+        val values = (numbers.values, texts.values)
+        numbers(3) = 30
+        texts(t"Fool") = 20
+
+        ( keys, values(0) == List(10, 20) || values(0) == List(20, 10),
+          values(1) == List(80, 48) || values(1) == List(48, 80) )
+      . assert(_ == ((Set(1, 2), Set(t"Lear", t"Kent")), true, true))
+
+      test(m"a shared registry is lent to a block and read from another"):
+        val ages = Registry.Shared[Text, Int]()
+        ages(_(t"Lear") = 80)
+        ages(_(t"Kent") = 48)
+        (ages(_.size), ages(_.fetch(t"Lear", 0)), ages(_.snapshot()))
+      . assert(_ == (2, 80, Map(t"Lear" -> 80, t"Kent" -> 48)))
+
+      test(m"a shared registry is written by many threads without loss"):
+        val counts = Registry.Shared[Int, Int]()
+
+        val threads = scala.List.tabulate(8): thread =>
+          new java.lang.Thread:
+            override def run(): Unit =
+              var index = 0
+
+              // Bounded by the count.
+              while index < 1000 do
+                counts { registry => registry(index) = registry.fetch(index, 0) + 1 }
+                index += 1
+
+        threads.foreach(_.start())
+        threads.foreach(_.join())
+        var total = 0
+        counts(_.each { (index, count) => total += count })
+        (counts(_.size), total)
+      . assert(_ == (1000, 8000))
+
+      test(m"a shared registry cannot leave its block"):
+        demilitarize:
+          val ages = Registry.Shared[Text, Int]()
+          val escaped = ages(registry => registry)
+      . assert(!_.nil)
+
+      test(m"a block which enters its own shared registry fails"):
+        val ages = Registry.Shared[Text, Int]()
+
+        try ages(outer => ages(_.size)) catch
+          case error: java.lang.IllegalStateException => -1
+      . assert(_ == -1)
+
+      test(m"a shared pool admits each element once"):
+        val seen = Pool.Shared[Text]()
+        (seen(_.admit(t"Lear")), seen(_.admit(t"Lear")), seen(_.snapshot()))
+      . assert(_ == (true, false, Set(t"Lear")))
+
+      test(m"a register keeps its keys in the order each was first written"):
+        val ages = Register[Text, Int]()
+        ages(t"Lear") = 80
+        ages(t"Kent") = 48
+        ages(t"Fool") = 20
+        ages(t"Lear") = 81
+        (ages.keys, ages.values, ages.size, ages.fetch(t"Kent", 0), ages.defines(t"Edgar"))
+      . assert(_ == (List(t"Lear", t"Kent", t"Fool"), List(81, 48, 20), 3, 48, false))
+
+      test(m"a register closes the gaps its removals leave"):
+        val squares = Register[Int, Int]()
+        var index = 0
+
+        // Bounded by the count.
+        while index < 100 do
+          squares(index) = index*index
+          index += 1
+
+        index = 0
+
+        // Bounded by the count.
+        while index < 100 do
+          if index%10 != 0 then squares.remove(index)
+          index += 1
+
+        squares(5) = 25
+
+        ( squares.keys, squares.fetch(90, 0), squares.fetch(91, -1), squares.size,
+          squares.remove(91) )
+      . assert(_ == (List(0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 5), 8100, -1, 11, false))
+
+      test(m"a register's snapshot is a ledger in its order, and a copy"):
+        val ages = Register[Text, Int]()
+        ages(t"Lear") = 80
+        ages(t"Kent") = 48
+        val ledger = ages.snapshot()
+        ages(t"Fool") = 20
+        ages.clear()
+        (ledger == Ledger(t"Lear" -> 80, t"Kent" -> 48), ages.size, ages.establish(t"Fool")(20))
+      . assert(_ == (true, 0, 20))
+
+      test(m"each visits a register in order"):
+        val ages = Register[Text, Int]()
+        ages(t"Lear") = 80
+        ages(t"Kent") = 48
+        ages.remove(t"Lear")
+        ages(t"Lear") = 81
+        var seen: scala.List[Text] = scala.Nil
+        ages.each { (name, age) => seen = name :: seen }
+        seen
+      . assert(_ == scala.List(t"Lear", t"Kent"))
+
+      test(m"a shared register is lent to a block"):
+        val ages = Register.Shared[Text, Int]()
+        ages(_(t"Lear") = 80)
+        ages(_(t"Kent") = 48)
+        ages(_.keys)
+      . assert(_ == List(t"Lear", t"Kent"))
+
+      test(m"pull removes an entry and gives its value, and claim writes once"):
+        val ages = Registry[Text, Int]()
+        val order = Register[Int, Int]()
+        ages(t"Lear") = 80
+        order(1) = 10
+
+        ( ages.pull(t"Lear", -1), ages.pull(t"Lear", -1), ages.size, ages.claim(t"Kent", 48),
+          ages.claim(t"Kent", 49), ages.fetch(t"Kent", 0), order.pull(1, -1), order.pull(1, -1),
+          order.claim(2, 20), order.claim(2, 21), order.keys )
+      . assert(_ == (80, -1, 0, true, false, 48, 10, -1, true, false, List(2)))
+
       test(m"a frozen builder cannot be written to again"):
         demilitarize:
           val table = Registry[Int, Int]()

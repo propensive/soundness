@@ -173,17 +173,62 @@ extends scala.caps.Mutable:
   update def put(element: element): Unit =
     if filler != null then filler.include(element) else entries.put(element, ())
 
+  // Adds `element`, and says whether it was new to the set.
+  update def admit(element: element): Boolean =
+    val before = size
+    put(element)
+    size > before
+
   update def discard(element: element): Boolean =
     if filler != null then filler.exclude(element) else entries.discard(element)
 
   // Empties the set, which is then as it was when it was made.
   update def clear(): Unit = if filler != null then filler.reset() else entries.clear()
 
+  // Every element in turn, in no particular order.
+  def each(lambda: element => Unit): Unit =
+    if filler != null then filler.copy().foreach: element =>
+      lambda(Universal.cast[element](element))
+    else entries.each: (element, unit) =>
+      lambda(element)
+
+  // The elements as they stand, as an immutable set: a copy, which later writes to the pool
+  // leave as it was.
+  def snapshot(): Set[element] =
+    if filler != null then Set.of(Universal.cast[sci.Set[element]](filler.copy()))
+    else Set.of(new KeyedSet[element](entries.duplicate(), policy))
+
   private[proscenium] update def result(): sci.Set[element] =
     if filler != null then Universal.cast[sci.Set[element]](filler.finish())
     else new KeyedSet[element](entries.result(), policy)
 
 object Pool:
+  object Shared:
+    // A new pool, as `Pool()` makes one, inside the cell which lends it.
+    def apply[element]()(using element is Discernible, Map.Shape[element, Any]): Shared[element] =
+      // [construction-fresh] the pool is made here, and only the cell ever holds it
+      new Shared[element](scala.caps.unsafe.unsafeAssumePure(Pool[element]()))
+
+  // A pool which any number may hold at once, as `Registry.Shared` is a registry which they
+  // may: it is reached only in a block, which is lent it while a lock is held.
+  final class Shared[element] private[proscenium] (pool: Pool[element]^{}):
+    private val lock: java.util.concurrent.locks.ReentrantLock =
+      java.util.concurrent.locks.ReentrantLock()
+
+    def apply[result](block: Pool[element]^ => result): result =
+      if lock.isHeldByCurrentThread then
+        throw new java.lang.IllegalStateException("a shared pool was entered by its own block")
+
+      lock.lock()
+
+      try
+        block:
+          // [synchronized] the lock is held, and not by a block further out, so this is the
+          // only reference to the pool in use
+          scala.caps.unsafe.unsafeAssumeSeparate(Universal.cast[Pool[element]^](pool))
+
+      finally lock.unlock()
+
   // A new pool, which is the kind of table `Set.build` would make for the same type.
   def apply[element]()(using discernible: element is Discernible, shape: Map.Shape[element, Any])
   :   Pool[element]^ =

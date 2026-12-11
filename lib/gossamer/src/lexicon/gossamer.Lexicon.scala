@@ -32,8 +32,6 @@
                                                                                                   */
 package gossamer
 
-import scala.collection.mutable as scm
-
 import anticipation.*
 import denominative.*
 import hypotenuse.*
@@ -69,22 +67,23 @@ object Lexicon:
 
 
   class Node[element](term: Text, value: element)(using Proximity by Int) extends Lexicon[element]:
-    val children: scm.HashMap[Int, Lexicon[element]] = scm.HashMap()
+    val children: Registry.Shared[Int, Lexicon[element]] = Registry.Shared()
 
     def update(key: Text, value: element): Unit =
       val distance = term.proximity(key)
-      children.at(distance).let(_(key) = value).or(children(distance) = new Node(key, value))
+      children(_.at(distance)).let(_(key) = value).or:
+        children(_(distance) = new Node(key, value))
 
     def search(query: Text, radius: Int): Set[element] =
       val distance = query.proximity(term)
 
       val descendants: Set[element] =
-        children.collect:
-          case (key, tree) if (distance - radius) <= key <= (distance + radius) =>
-            tree.search(query, radius)
+        children(_.snapshot()).to[List].bind: (key, tree) =>
+          if (distance - radius) <= key <= (distance + radius)
+          then tree.search(query, radius).to[List]
+          else Nil
 
-        . flatMap(_.stdlib)
-        . to(Set)
+        . to[Set]
 
       descendants + (if distance <= radius then Set(value) else Set[element]())
 
