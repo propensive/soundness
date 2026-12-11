@@ -160,7 +160,7 @@ private[stratiform] object Positional:
 
           case Tel.Nature.Flag =>
             if value == profile.keyword then
-              assigned(position) = assigned(position) :+ atoms.readUnchecked(index)
+              assigned(position) = atoms.readUnchecked(index) :: assigned(position)
               if !profile.repeatable then position += 1
             else
               // Step 3d: a required Flag member's atom must match its
@@ -168,11 +168,12 @@ private[stratiform] object Positional:
               raise(Tel.Error(Tel.Error.Reason.AtomFlagKeywordMismatch))
 
           case Tel.Nature.Scalar =>
-            assigned(position) = assigned(position) :+ atoms.readUnchecked(index)
+            assigned(position) = atoms.readUnchecked(index) :: assigned(position)
             // Step 3e: a repeatable member holds its position and consumes
             // every remaining atom.
             if !profile.repeatable then position += 1
 
         index += 1
 
-    Universal.cast[Array[List[Tel.Atom]]^{}](assigned)
+    // Each member's atoms were prepended as they were met, so they are put back in order here.
+    Universal.cast[Array[List[Tel.Atom]]^{}](assigned).map(_.reverse)

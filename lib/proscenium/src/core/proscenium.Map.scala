@@ -166,6 +166,15 @@ object Map extends scala.caps.Pure:
   def freeze[key, value](consume registry: Registry[key, value]^): Map[key, value] =
     of(registry.result())
 
+  // The opposite of `freeze`, but a copy: a registry holding the map's entries, kept by the
+  // instance the map keeps them by, for the many edits which would each copy the map if they
+  // were made to it one at a time —
+  //     val registry = Map.thaw(ages)
+  //     updates.each { (name, age) => registry(name) = age }
+  //     Map.freeze(registry)
+  def thaw[key, value](map: Map[key, value]): Registry[key, value]^ =
+    if map.strict then map.rebuild[value](map.kept) else map.thaw[value]()
+
   object Shape extends Shape.Keyed:
     // Those which are found for more than one type, shared by them all.
     private[proscenium] object Boxes extends Shape[Any, Any]:

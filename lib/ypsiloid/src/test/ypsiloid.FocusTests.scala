@@ -38,6 +38,7 @@ import soundness.*
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import denominative.dysasymptotics.linearSize
+import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 case class FPerson(name: Text, age: Int, email: Text) derives Discernible
 case class FAddress(street: Text, city: Text, zip: Text) derives Discernible

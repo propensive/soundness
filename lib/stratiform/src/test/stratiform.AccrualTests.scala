@@ -39,6 +39,7 @@ import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
 import denominative.dysasymptotics.linearSize
+import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 case class APerson(name: Text, age: Int, email: Text) derives Discernible
 case class AContact(person: APerson, house: Text) derives Discernible

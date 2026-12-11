@@ -1194,25 +1194,21 @@ object KotlinFacade:
       member.parameters.indexed.map { (name, ordinal) => (name, ordinal.n0) }.to[Map]
 
     val provided: Map[Int, Term] =
-      def assign(pairs: List[(Text, Term)], next: Int, acc: Map[Int, Term]): Map[Int, Term] =
-        pairs match
-          case Nil =>
-            acc
+      val assigned = Registry[Int, Term]()
 
-          case (t"", term) :: rest =>
-            val index = (0 until member.arity).find(!acc.defines(_)).getOrElse:
+      pairs.each: (key, term) =>
+        val index =
+          if key == t"" then
+            (0 until member.arity).find(!assigned.holds(_)).getOrElse:
               halt(m"too many arguments for $className.$field")
-
-            assign(rest, next, acc.define(index, term))
-
-          case (key, term) :: rest =>
-            val index = positions(key).or:
+          else
+            positions(key).or:
               val declared = member.parameters.join(t", ")
               halt(m"$className.$field has no parameter $key; it declares: $declared")
 
-            assign(rest, next, acc.define(index, term))
+        assigned(index) = term
 
-      assign(pairs, 0, Map())
+      Map.freeze(assigned)
 
     // All-or-nothing: `entire` is present exactly when every position was provided.
     proscenium.List.range(0, member.arity).map(provided(_)).entire.lay:

@@ -635,18 +635,27 @@ extension [element](array: scala.Array[element])
       ( Universal.cast[scala.Array[element]](value), 0, array, ordinal.n0, value.length )
 
 extension [key, value](map: Map[key, value])
-  def upsert(key: key, optional: Optional[value] => value): Map[key, value] =
+  // One entry is changed, and the map copied whole to change it.
+  def upsert(key: key, optional: Optional[value] => value)(using Dysasymptotic.LinearEdit)
+  :   Map[key, value] =
+
     map.define(key, optional(map.at(key)))
 
+  // The entries of both, in a table filled in place: one copy of `map`, however many entries
+  // `right` has.
   def collate(right: Map[key, value])(merge: (value, value) => value): Map[key, value] =
-    right.fold(map): (state, next) =>
-      state.define(next(0), state.at(next(0)).lay(next(1))(merge(_, next(1))))
+    val registry = Map.thaw(map)
+
+    Map.visit(right): (key, value) =>
+      registry(key) = registry.at(key).lay(value)(merge(_, value))
+
+    Map.freeze(registry)
 
 extension [key, value](map: scm.Map[key, value])
   inline def establish(key: key)(evaluate: => value): value = map.getOrElseUpdate(key, evaluate)
 
 extension [key, value](map: Map[key, List[value]])
-  def plus(key: key, value: value): Map[key, List[value]] =
+  def plus(key: key, value: value)(using Dysasymptotic.LinearEdit): Map[key, List[value]] =
     map.define(key, value :: map.at(key).or(Nil))
 
 extension [value](list: List[value])

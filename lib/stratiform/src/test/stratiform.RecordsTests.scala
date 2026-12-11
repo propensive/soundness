@@ -52,6 +52,7 @@ import strategies.throwUnsafely
 import denominative.dysasymptotics.linearSize
 import codepages.utf8Codepage
 import denominative.dysasymptotics.linearSize
+import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 case class TelViolations(reasons: List[Tel.Provider.Error.Reason])(using Diagnostics)
 extends Error(m"${reasons.size} violations")

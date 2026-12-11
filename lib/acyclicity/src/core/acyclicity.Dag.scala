@@ -203,13 +203,13 @@ final class Dag[node] private[acyclicity]
   def freeze: Topology[node]^{} = Topology.of(linearized, Search.successors(adjacency))
   def thaw: Topology[node]^ = Topology(this)
 
-  def including(node: node): Dag[node] =
+  def including(node: node)(using Dysasymptotic.LinearEdit): Dag[node] =
     if Ledger.defines(adjacency, node) then this
     else new Dag(Ledger.define(adjacency, node, Set.vacant(discernible)))
 
   // Adds an edge, unless `to` already reaches `from`, which is the one way an edge can close a
   // cycle: O(reach of `to`), and a copy of the graph.
-  def add(from: node, to: node): Dag[node] raises Dag.Error =
+  def add(from: node, to: node)(using Dysasymptotic.LinearEdit): Dag[node] raises Dag.Error =
     if from == to || Set.has(Search.reachable(to, Search.successors(adjacency)), from)
     then abort(Dag.Error(Dag.Error.Reason.Cyclic))
     else new Dag(Ledger.define(including(to).adjacency, from, Set.insert(successors(from), to)))
@@ -223,12 +223,12 @@ final class Dag[node] private[acyclicity]
     digraph.renamed(lambda)
 
   @targetName("addEdge")
-  infix def + (edge: (node, node)): Digraph[node] = digraph + edge
+  infix def + (edge: (node, node))(using Dysasymptotic.LinearEdit): Digraph[node] = digraph + edge
 
   @targetName("addAll")
   infix def ++ (other: Dag[node]): Digraph[node] = digraph ++ other.digraph
 
-  def remove(from: node, to: node): Dag[node] =
+  def remove(from: node, to: node)(using Dysasymptotic.LinearEdit): Dag[node] =
     if !Ledger.defines(adjacency, from) then this
     else new Dag(Ledger.define(adjacency, from, Search.without(successors(from), to)))
 

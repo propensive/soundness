@@ -1089,6 +1089,8 @@ extends caps.ExclusiveCapability:
     val id = nextStreamId()
     nextStreamId() = id - 1
     newStreams(_(id) = data)
+    // one entry of a stream's small dictionary is set
+    import denominative.dysasymptotics.linearEdit
     Cos.Body(entries.define(t"Length", Cos.Integral(data.length.toLong)), id)
 
   private[facsimile] def dirty: Boolean =
@@ -1153,24 +1155,23 @@ extends caps.ExclusiveCapability:
   (using Tactic[Pdf.Error])
   :   Sequence[(Optional[Int], Map[Text, Cos], Page.Inherited)] =
 
-    var visited: Set[Int] = Set()
-
-    def recur(node: Cos, number: Optional[Int], inherited: Page.Inherited)
+    def recur
+      ( node: Cos, number: Optional[Int], inherited: Page.Inherited, visited: Pool[Int]^ )
     :   Sequence[(Optional[Int], Map[Text, Cos], Page.Inherited)] =
 
       node match
         case Cos.Ref(reference, _) =>
-          if visited.has(reference) then abort(Pdf.Error(Pdf.Error.Reason.CircularPageTree))
+          if !visited.admit(reference)
+          then abort(Pdf.Error(Pdf.Error.Reason.CircularPageTree))
 
-          visited = visited :+ reference
-          recur(resolved(node), reference, inherited)
+          recur(resolved(node), reference, inherited, visited)
 
         case Cos.Dictionary(entries) => entries(t"Type").let(_.name) match
           case t"Pages" =>
             val updated = inherited.update(entries)
 
             resolved(entries(t"Kids").or(Cos.Nil)).elements.lay(Sequence()): kids =>
-              kids.to[Sequence].flatMap(recur(_, Unset, updated))
+              kids.to[Sequence].flatMap(recur(_, Unset, updated, visited))
 
           case _ =>
             Sequence((number, entries, inherited))
@@ -1178,7 +1179,7 @@ extends caps.ExclusiveCapability:
         case _ =>
           Sequence()
 
-    recur(catalog(t"Pages").or(Cos.Nil), Unset, Page.Inherited())
+    recur(catalog(t"Pages").or(Cos.Nil), Unset, Page.Inherited(), Pool[Int]())
 
   // Pages are exposed by position rather than as a collection: a `Page` captures its
   // document, and capture-carrying elements do not yet flow through the opaque collections'
@@ -1224,7 +1225,6 @@ extends caps.ExclusiveCapability:
   def bookmarks(using Tactic[Pdf.Error]): List[Bookmark] =
     val pages = pageNumbers
     val raw = rawDestinations
-    var visited: Set[Int] = Set()
 
     // `/Dest` directly, or the `/D` of a `/GoTo` action.
     def target(entries: Map[Text, Cos])(using Tactic[Pdf.Error]): Optional[Cos] =
@@ -1233,11 +1233,9 @@ extends caps.ExclusiveCapability:
 
         if action(t"S").let(_.name).or(t"") == t"GoTo" then action(t"D") else Unset
 
-    def item(value: Cos)(using Tactic[Pdf.Error]): List[Bookmark] = value match
+    def item(value: Cos, visited: Pool[Int]^)(using Tactic[Pdf.Error]): List[Bookmark] = value match
       case Cos.Ref(number, _) =>
-        if visited.has(number) then List() else
-          visited = visited :+ number
-          item(resolved(value))
+        if visited.admit(number) then item(resolved(value), visited) else List()
 
       case Cos.Dictionary(entries) =>
         val title = entries(t"Title").let(resolved(_).text).or(t"")
@@ -1245,16 +1243,16 @@ extends caps.ExclusiveCapability:
         val destination =
           target(entries).let(Destination.read(_, pages, raw(_))(using this))
 
-        Bookmark(title, destination, chain(entries(t"First"))) ::
-          chain(entries(t"Next"))
+        val children = chain(entries(t"First"), visited)
+        Bookmark(title, destination, children) :: chain(entries(t"Next"), visited)
 
       case _ =>
         List()
 
-    def chain(first: Optional[Cos])(using Tactic[Pdf.Error]): List[Bookmark] =
-      first.lay(List())(item(_))
+    def chain(first: Optional[Cos], visited: Pool[Int]^)(using Tactic[Pdf.Error]): List[Bookmark] =
+      first.lay(List())(item(_, visited))
 
-    chain(resolved(catalog(t"Outlines").or(Cos.Nil))(t"First"))
+    chain(resolved(catalog(t"Outlines").or(Cos.Nil))(t"First"), Pool[Int]())
 
   def attachments(using Tactic[Pdf.Error]): List[Pdf.Attachment^{this}] =
     resolved(catalog(t"Names").or(Cos.Nil))(t"EmbeddedFiles").lay(List()): tree =>

@@ -190,15 +190,15 @@ final class Digraph[node] private[acyclicity]
   def digraph: Digraph[node] = this
 
   // Adds a node, if absent, with no edges.
-  def including(node: node): Digraph[node] =
+  def including(node: node)(using Dysasymptotic.LinearEdit): Digraph[node] =
     if Ledger.defines(adjacency, node) then this
     else new Digraph(Ledger.define(adjacency, node, Set.vacant(discernible)))
 
-  def add(from: node, to: node): Digraph[node] =
+  def add(from: node, to: node)(using Dysasymptotic.LinearEdit): Digraph[node] =
     new Digraph(Ledger.define(including(to).adjacency, from, Set.insert(successors(from), to)))
 
   @targetName("addEdge")
-  infix def + (edge: (node, node)): Digraph[node] = add(edge(0), edge(1))
+  infix def + (edge: (node, node))(using Dysasymptotic.LinearEdit): Digraph[node] = add(edge(0), edge(1))
 
   // Filled in place, and not one edge at a time: each edit of a graph copies it.
   @targetName("addAll")
@@ -214,7 +214,7 @@ final class Digraph[node] private[acyclicity]
 
     new Digraph(Ledger.freeze(register))
 
-  def remove(from: node, to: node): Digraph[node] =
+  def remove(from: node, to: node)(using Dysasymptotic.LinearEdit): Digraph[node] =
     if !Ledger.defines(adjacency, from) then this
     else new Digraph(Ledger.define(adjacency, from, Search.without(successors(from), to)))
 

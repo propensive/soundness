@@ -273,7 +273,7 @@ trait Vernacular:
     case other =>
       // `lead`/`last` on a `List` walk the spine, so the cost is acknowledged; the lists here are
       // the handful of clauses in one recurrence description.
-      import dysasymptotics.linearSize
+      import dysasymptotics.{linearSize, linearEdit}
       other.occupied.lay(t""): populated =>
         // Bound as typed locals: `last` is `transparent inline`, and letting it narrow inside the
         // `t"…"` macro leaves the summoned `Terminable` uninstantiated.

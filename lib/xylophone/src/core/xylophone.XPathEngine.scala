@@ -310,6 +310,8 @@ private[xylophone] object XPathEngine:
     if attributeIndexOf(locus) >= 0
     then List(Locus(locus.document, locus.path, locus.subject, Unset))
     else
+      // a path is as short as the document is deep
+      import denominative.dysasymptotics.linearEdit
       locus.path.occupied.lay(Nil): path => List(resolve(locus.document, path.lead))
 
   // Nearest-first, as a reverse axis requires for proximity positions.

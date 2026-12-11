@@ -110,10 +110,10 @@ object Fqcn:
   extends fulminate.Error(63, 1, reason.number)
     ( m"the class name $name is not valid because $reason" )
 
-// A class name has at least one part, and the type says so; the linear-size gate is open
-// because a name's parts are a handful.
+// A class name has at least one part, and the type says so; the linear-size and
+// linear-edit gates are open because a name's parts are a handful.
 class Fqcn(val parts: List[Text] & Populated):
-  import denominative.dysasymptotics.linearSize
+  import denominative.dysasymptotics.{linearSize, linearEdit}
 
   def text: Text = Fqcn.join(parts)
   def className: Text = parts.last

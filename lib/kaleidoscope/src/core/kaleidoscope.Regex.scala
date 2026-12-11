@@ -299,14 +299,21 @@ object Regex:
       case head :: tail =>
         if !tail.all(validStart) then abort(Regex.Error(0, ExpectedGroup))
 
-    def captures(todo: List[Text], last: Int, done: Set[Int]): Set[Int] = todo.absolve match
-      case Nil          => done
-      case head :: tail => captures(tail, last + head.s.length, done :+ last)
+    def captures(todo: List[Text], last: Int, done: Pool[Int]^): Unit = todo.absolve match
+      case Nil          => ()
+      case head :: tail =>
+        done.add(last)
+        captures(tail, last + head.s.length, done)
 
     val captured: Set[Int] =
       parts match
-        case head :: tail if !tail.nil => captures(tail, head.s.size, Set())
-        case _                         => Set()
+        case head :: tail if !tail.nil =>
+          val pool = Pool[Int]()
+          captures(tail, head.s.size, pool)
+          Set.freeze(pool)
+
+        case _ =>
+          Set()
 
     val text: Text = parts.stdlib.mkString.tt
 

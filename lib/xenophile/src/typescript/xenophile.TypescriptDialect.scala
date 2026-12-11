@@ -92,13 +92,24 @@ object TypescriptDialect extends Dialect:
 
               case _ => Nil
 
+            // the names on the path from the root, shared by every base, and as few as the
+            // hierarchy is deep
+            val seen2 =
+              import denominative.dysasymptotics.linearEdit
+              seen :+ key
+
             val inherited = bases.fold(Map[Text, Prototype]()): (accumulated, base) =>
               base match
-                case Typescript.Type.Named(name, _) => accumulated + members(name, seen :+ key)
+                case Typescript.Type.Named(name, _) => accumulated + members(name, seen2)
                 case _                              => accumulated
 
-            declaration.declaredMembers.fold(inherited): (accumulated, member) =>
-              prototype(member).lay(accumulated): value => accumulated.define(member.name, value)
+            val registry = Map.thaw(inherited)
+
+            declaration.declaredMembers.each: member =>
+              prototype(member).let: value =>
+                registry(member.name) = value
+
+            Map.freeze(registry)
 
     keys.map { key => key -> members(key, Set()) }.to[Map]
 

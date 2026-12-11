@@ -120,6 +120,10 @@ object Set extends scala.caps.Pure:
   // Freezing consumes the pool, as `Map.freeze` does.
   def freeze[element](consume pool: Pool[element]^): Set[element] = of(pool.result())
 
+  // A pool holding a copy of the set's elements, kept as the set keeps them, as `Map.thaw` is
+  // a registry holding a map's.
+  def thaw[element](set: Set[element]): Pool[element]^ = set.thaw()
+
   // `.to[Set]` support (see `List`): the conversion is on `Set.type` only, so it cannot
   // expose members of `Set` values.
   given factory: [element] => (discernible: element is Discernible)

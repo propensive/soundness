@@ -1069,6 +1069,9 @@ object Apoplexy:
             halt(m"the path parameter $parameter cannot be rendered as text")
 
           ' {
+              // one path parameter joins the few a request has
+              import denominative.dysasymptotics.linearEdit
+
               val rendered = $showable.text($value)
               val updated = $self.request.substitutions.define($paramExpr.tt, rendered)
 

@@ -122,8 +122,8 @@ object ForeignLibrary:
   private val registered: java.util.concurrent.CopyOnWriteArrayList[SymbolLookup] =
     java.util.concurrent.CopyOnWriteArrayList()
 
-  // An immutable map in an atomic cell, so the read every call makes takes no lock.
-  private val handles: Atomic.Ref[Map[Text, MethodHandle]] = Atomic.Ref(Map())
+  // Filled one handle at a time, so it is a shared registry and not a map copied on each fill.
+  private val handles: Registry.Shared[Text, MethodHandle] = Registry.Shared()
 
   def register(paths: Text*): Unit =
     def attempt(remaining: List[Text]): SymbolLookup = remaining.absolve match
@@ -137,9 +137,9 @@ object ForeignLibrary:
     registered.add(attempt(paths))
 
   def downcall(symbol: Text, descriptor: FunctionDescriptor): MethodHandle =
-    handles().at(symbol).or:
+    handles(_.at(symbol)).or:
       val bound = bind(symbol, descriptor)
-      handles.revise(_.define(symbol, bound))
+      handles(_(symbol) = bound)
       bound
 
   private def bind(symbol: Text, descriptor: FunctionDescriptor): MethodHandle =

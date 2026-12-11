@@ -68,6 +68,8 @@ case class Truetype(data: Data) extends Sfnt:
   // glyphs keep empty outlines, so character mappings, metrics and glyph references remain
   // valid. Every other table is carried over unchanged.
   def subset(chars: Set[Char]): Truetype raises Font.Error =
+    // glyph zero joins the chosen glyphs, once
+    import denominative.dysasymptotics.linearEdit
     val retained = glyphClosure(chars.map(glyph(_).id) :+ 0)
     val glyphs = glyf
     val count = maxp.glyphCount

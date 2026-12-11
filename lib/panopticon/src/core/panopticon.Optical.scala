@@ -49,7 +49,10 @@ object Optical extends Optical2:
       Optic: (origin, lambda) =>
         origin.at(ordinal).lay(origin): element => origin.define(ordinal, lambda(element))
 
-  given at: [key, element] => key is Optical from Map[key, element] onto element =
+  // The map is copied whole to change the one value, so the optic demands the acknowledgement.
+  given at: [key, element] => (complexity: Dysasymptotic.LinearEdit)
+  =>  key is Optical from Map[key, element] onto element =
+
     key =>
       Optic: (origin, lambda) =>
         origin(key).let(lambda).lay(origin): value => origin.define(key, value)

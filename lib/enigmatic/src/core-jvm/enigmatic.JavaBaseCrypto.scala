@@ -270,6 +270,9 @@ object JavaBaseCrypto extends Crypto:
 
     decode(privateKey) match
       case Asn1.Sequence(List(version, algorithm, Asn1.OctetString(inner))) =>
+        // the public key is appended to the three elements of an `ECPrivateKey`
+        import denominative.dysasymptotics.linearEdit
+
         val extended: Asn1 = decode(inner) match
           case Asn1.Sequence(elements) => Asn1.Sequence(elements :+ Asn1.Tagged(1, true, bits))
           case _                       => panic(m"the EC private key was not an ECPrivateKey")

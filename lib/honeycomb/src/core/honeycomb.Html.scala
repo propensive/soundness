@@ -688,9 +688,14 @@ object Html extends Tag.Container
 
   case class Path(steps: List[Path.Step] = Nil) derives Discernible:
     def element(label: BaseText, ordinal: Int = 1): Path =
+      // a path is as short as the document is deep
+      import denominative.dysasymptotics.linearEdit
       Path(steps :+ Path.Step.Element(label, ordinal))
 
-    def attribute(name: BaseText): Path = Path(steps :+ Path.Step.Attribute(name))
+    def attribute(name: BaseText): Path =
+      // a path is as short as the document is deep
+      import denominative.dysasymptotics.linearEdit
+      Path(steps :+ Path.Step.Attribute(name))
 
   // Walks a `Document[Html]`'s position index to resolve a `Path` to a source `Position`;
   // see the descriptor-layout comment on `PositionIndex`.
@@ -2333,6 +2338,8 @@ object Html extends Tag.Container
           Element(label, attributes, Array.from(children.stdlib ++ fragment.nodes), foreign)
 
         case node: Node =>
+          // one child is added, by an operator which names that single addition
+          import denominative.dysasymptotics.linearEdit
           Element(label, attributes, children :+ node, foreign)
 
       . of[this.Topic]

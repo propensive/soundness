@@ -39,6 +39,7 @@ import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
 import Tel.given
 import denominative.dysasymptotics.linearSize
+import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 // The differential property issue #1694 proposes: for a document and a schema
 // derived from the corresponding Scala type, decoding through the codecs must

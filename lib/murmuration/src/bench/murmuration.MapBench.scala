@@ -42,6 +42,8 @@ import proscenium.*
 import rudiments.*
 import vacuous.*
 
+import denominative.dysasymptotics.linearEdit // the single edit is what is measured
+
 // What `Map.build` is worth, and what a read of a `Map` costs. A map built in place is a flat
 // hash table behind the same opaque type as the standard library's persistent tree, so every
 // row here but the JDK's is an ordinary `Map`, differing only in how it was made and read.
