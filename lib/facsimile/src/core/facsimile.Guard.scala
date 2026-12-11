@@ -165,10 +165,13 @@ private[facsimile] object Guard:
 
     var hash: Data =
       md5:
-        Array.from
-          ( Array.unsafeFrozen(padded(password)).stdlib ++
-            owner.keep(32.min(owner.length)).stdlib ++
-            permissionsBytes.stdlib ++ id.stdlib ++ metadataBytes.stdlib )
+        Array.concat
+          ( Array.concat
+              ( Array.unsafeFrozen(padded(password)),
+                owner.keep(32.min(owner.length)),
+                permissionsBytes ),
+            id,
+            metadataBytes )
 
     // Revision 3+: 50 further MD5 rounds over the first `keyBytes` bytes.
     if revision >= 3 then
