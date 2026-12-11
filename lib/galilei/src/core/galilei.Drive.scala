@@ -44,9 +44,3 @@ object Drive:
 
 class Drive(val letter: Char) extends Root(t"$letter:\\"):
   type Plane = Windows
-
-  override def equals(that: Any): Boolean = that.absolve match
-    case drive: Drive => letter == drive.letter
-    case _            => false
-
-  override def hashCode: Int = letter.##

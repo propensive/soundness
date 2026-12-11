@@ -2821,6 +2821,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
   object Atom:
     object Inline:
+      // The text an atom decodes to, wherever its bytes are kept, and the spaces before it.
+      given discernible: Inline is Discernible =
+        Discernible.by[Inline](_.text, _.precedingSpaces)
+
       given showable: Inline is Showable = atom => t"Inline(${atom.text},${atom.precedingSpaces})"
 
       def apply(text: Text, precedingSpaces: Int): Inline =

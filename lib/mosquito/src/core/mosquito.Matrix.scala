@@ -48,6 +48,13 @@ import symbolism.*
 import vacuous.*
 
 object Matrix:
+  // Its shape and then its elements: six elements are a different matrix as two rows of three
+  // and as three rows of two.
+  given discernible: [element, rows <: Int, columns <: Int] => (element is Discernible)
+  =>  Matrix[element, rows, columns] is Discernible =
+
+    Discernible.by[Matrix[element, rows, columns]](_.rows, _.columns, _.elements)
+
   // The `Showable` sets a matrix as a multi-line grid inside stretched brackets, which inspection
   // (always one line) cannot use: rows are separated by `⫽` and elements within a row by `∣`,
   // between the corner brackets which stand in for the tall ones. Elements are visited with an
@@ -992,6 +999,7 @@ class Matrix[element, rows <: Int, columns <: Int]
     // The cast fixes the wildcard element type only: `sameElements` compares via `equals`,
     // which is safe across element types.
     case matrix: Matrix[?, ?, ?] =>
+      rows == matrix.rows && columns == matrix.columns &&
       elements.stdlib.sameElements(Universal.cast[Array[element]^{}](matrix.elements).stdlib)
 
     case _                       => false

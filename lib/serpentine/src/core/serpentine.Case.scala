@@ -58,4 +58,4 @@ enum Case:
 
   def hash(descent: List[Text]): Int = descent.absolve match
     case Nil          => 1
-    case head :: tail => hash(tail)*31 + apply(head).##
+    case head :: tail => hash(tail)*31 + Universal.hash(apply(head))

@@ -49,6 +49,10 @@ import symbolism.*
 import vacuous.*
 
 object Path:
+  // A root and what descends from it, as the case class compares them: a `Root` is the path
+  // with nothing descending from it, whichever class it is.
+  given discernible: Path is Discernible = Discernible.by[Path](_.root, _.descent.to(List))
+
   // Platform `Representative` instances (`Path on Linux`, …) live with the OS platform types in
   // galilei; the generic `Path` algebra stays here.
 

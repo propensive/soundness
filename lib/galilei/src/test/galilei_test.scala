@@ -1294,6 +1294,13 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           case _           => true  // no creation-timed filesystem here; the gate did its job
       . assert(_ == true)
 
+      test(m"A drive and the path which is its root are the same, either way round"):
+        val drive: Path = Drive('C')
+        val path: Path = Path(t"C:\\")
+
+        (drive == path, path == drive, Universal.equal(drive, path), Universal.equal(path, drive))
+      . assert(_ == (true, true, true, true))
+
       test(m"A btrfs subvolume root is itself a subvolume root"):
         root match
           case Btrfs(path) => unsafely(path.subvolume().root.subvolumeRoot)

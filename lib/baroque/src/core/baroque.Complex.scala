@@ -47,6 +47,12 @@ import spectacular.*
 import symbolism.*
 
 object Complex:
+  // Its two parts, by the instance of their type. A `Double` part is compared by its bits, as
+  // `equals` compares it, so that a number is itself though a part is not a number, and the
+  // two zeros, which hash differently, are different.
+  given discernible: [component] => (component is Discernible) => Complex[component] is Discernible =
+    Discernible.by[Complex[component]](_.real, _.imaginary)
+
   // The two representations: two primitive `double`s for every component that is a `Double`
   // underneath — `Double` itself, a quantity, an `F64`; the component is a phantom there — and a
   // pair of references for any other. Which one a value has is decided by the component's
@@ -54,7 +60,7 @@ object Complex:
   final class Doubles[component](val real: Double, val imaginary: Double)
   extends Complex[component]:
     override def equals(right: Any): Boolean = right.asMatchable match
-      case that: Doubles[?] => real.coincides(that.real) && imaginary.coincides(that.imaginary)
+      case that: Doubles[?] => real.identical(that.real) && imaginary.identical(that.imaginary)
       case _                => false
 
     override def hashCode: Int =

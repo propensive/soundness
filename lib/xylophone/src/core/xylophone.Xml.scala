@@ -174,6 +174,72 @@ object Xml extends Tag.Container
   ( label = "xml", admissible = Set("head", "body") ), Format, Xml1:
   private[xylophone] type BaseText = anticipation.Text
 
+  // What a node or a fragment is, in a form in which two can be compared and hashed. In the
+  // canonical form, an element's attributes are in no order, the namespaces in scope where it
+  // was read are no part of it, and a fragment of one node is that node. In the literal form,
+  // an element is its attributes in the order they are in and the bindings of its scope, and
+  // a fragment of one node is a fragment.
+  private[xylophone] enum Shape derives Discernible:
+    case Remark(text: BaseText)
+    case Declaration(text: BaseText)
+    case Verbatim(text: BaseText)
+    case Instruction(target: BaseText, data: BaseText)
+    case Words(text: BaseText)
+    case Prolog(version: BaseText, encoding: Optional[BaseText], standalone: Optional[Boolean])
+    case Tagged(label: BaseText, attributes: Map[BaseText, BaseText], children: List[Shape])
+
+    case Written
+      ( label:      BaseText,
+        attributes: List[BaseText],
+        scope:      List[BaseText],
+        children:   List[Shape] )
+
+    case Several(nodes: List[Shape])
+
+  private[xylophone] def shape(xml: Xml, canonical: Boolean): Shape = xml match
+    case Comment(text)                       => Shape.Remark(text)
+    case Doctype(text)                       => Shape.Declaration(text)
+    case Cdata(text)                         => Shape.Verbatim(text)
+    case ProcessingInstruction(target, data) => Shape.Instruction(target, data)
+    case Text(text)                          => Shape.Words(text)
+
+    case Header(version, encoding, standalone, _) =>
+      Shape.Prolog(version, encoding, standalone)
+
+    case element: Element =>
+      val children =
+        List.tabulate(element.children.length): index =>
+          shape(element.children.readUnchecked(index), canonical)
+
+      val pairs = xylophone.internal.Attributes.storage(element.attributes)
+
+      if canonical then
+        val attributes = Map.build[BaseText, BaseText]: entries =>
+          var index = 0
+
+          while index < pairs.length do
+            entries(pairs(index).tt) = pairs(index + 1).tt
+            index += 2
+
+        Shape.Tagged(element.label, attributes, children)
+      else
+        val scope = xylophone.internal.Scope.storage(element.scope)
+
+        Shape.Written
+          ( element.label,
+            List.tabulate(pairs.length)(pairs(_).tt),
+            List.tabulate(scope.length)(scope(_).tt),
+            children )
+
+    case Fragment(nodes*) =>
+      if canonical && nodes.length == 1 then shape(nodes(0), true)
+      else Shape.Several(List.tabulate(nodes.length) { index => shape(nodes(index), canonical) })
+
+  // Two nodes are the same whatever order their attributes were written in, and a fragment of
+  // one node is that node: see `equalities.representationalXmlEquality` for the instance which
+  // tells them apart.
+  given discernible: Xml is Discernible = Discernible.by[Xml](xml => shape(xml, true))
+
   // The lens and optics of an `Xml`, in its companion, so that `xml.lens(…)` finds them with no
   // import. Dynamic access to an `Xml` is still a permission (`dynamicAccess.dynamicXml`).
   //

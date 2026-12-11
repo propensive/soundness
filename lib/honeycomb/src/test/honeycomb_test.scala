@@ -68,6 +68,27 @@ object Tests extends Suite("html", m"Honeycombd Tests"):
       Html.Comment("hello world").show
     . assert(_ == t"<!--hello world-->")
 
+    suite(m"Equality"):
+      test(m"Elements are the same with their attributes in another order"):
+        import htmlDoms.whatwg
+        val first = t"""<div id="stage" class="scene"><p>Exit</p></div>""".read[Html]
+        val second = t"""<div class="scene" id="stage"><p>Exit</p></div>""".read[Html]
+        val third = t"""<div class="scene" id="wings"><p>Exit</p></div>""".read[Html]
+        val discernible = summon[Html is Discernible]
+
+        ( first == second, discernible.hash(first) == discernible.hash(second), first == third,
+          Universal.equal(first, second) )
+      . assert(_ == (true, true, false, true))
+
+      test(m"The order of an element's attributes can be made significant"):
+        import htmlDoms.whatwg
+        import equalities.representationalHtmlEquality
+        val first = t"""<div id="stage" class="scene"></div>""".read[Html]
+
+        ( first == t"""<div class="scene" id="stage"></div>""".read[Html],
+          first == t"""<div id="stage" class="scene"></div>""".read[Html] )
+      . assert(_ == (false, true))
+
     suite(m"HTML parsing tests"):
       import htmlDoms.whatwg
       import whatwg.*

@@ -78,6 +78,13 @@ package performanceTuning:
   given simdJsonParsing:   Json.Tuning = Json.Tuning.Simd
   given scalarJsonParsing: Json.Tuning = Json.Tuning.Scalar
 
+// How two `Json` values are compared, other than as the JSON values they are.
+package equalities:
+  // A number is what it is held as — an integer, a floating-point number, or the digits it
+  // was written with — and an object is its members in the order they are in.
+  given representationalJsonEquality: Json is Discernible =
+    Discernible.by[Json](json => Json.form(json.root, false))
+
 package numberModes:
   given fullNumberMode:   NumberMode = NumberMode.Full
   given bcdNumberMode:    NumberMode = NumberMode.Bcd

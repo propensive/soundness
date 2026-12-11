@@ -123,6 +123,13 @@ package optionalityOptions:
   given lenientXmlFaults:  distillate.Decodable.Fault in Xml   = distillate.Decodable.Fault(false)
 
 // Whether a parse treats a prefix with no binding as an error (the default) or as no namespace
+// How two XML nodes or fragments are compared, other than as the content they are.
+package equalities:
+  // An element is its attributes in the order they are in, and the namespaces in scope where
+  // it was read; and a fragment of one node is not that node.
+  given representationalXmlEquality: Xml is Discernible =
+    Discernible.by[Xml](xml => Xml.shape(xml, false))
+
 package namespaceOptions:
   inline given strictNamespaces: Xml.Namespacing = Xml.Namespacing.Strict
   inline given lenientNamespaces: Xml.Namespacing = Xml.Namespacing.Lenient

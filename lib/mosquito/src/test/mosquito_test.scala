@@ -785,6 +785,14 @@ object Tests extends Suite("matrix", m"Mosquito tests"):
       . assert(_ < 0.000001)
 
     suite(m"Native-rendering coverage"):
+      test(m"matrices of the same elements in different shapes are different"):
+        val wide = Matrix[2, 3]((1, 2, 3), (4, 5, 6))
+        val tall = Matrix[3, 2]((1, 2), (3, 4), (5, 6))
+        val again = Matrix[2, 3]((1, 2, 3), (4, 5, 6))
+
+        (Universal.equal(wide, tall), Universal.equal(wide, again), wide == again)
+      . assert(_ == (false, true, true))
+
       test(m"mosquito's types inspect natively"):
         Inspectable.fallbacks
          ( Vector(1, 2, 3).inspect,
