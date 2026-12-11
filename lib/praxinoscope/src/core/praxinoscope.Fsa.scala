@@ -37,19 +37,18 @@ import rudiments.*
 import vacuous.*
 
 object Fsa:
-  private val cache: Atomic.Ref[Map[String, Fsa]] = Atomic.Ref(Map())
+  private val cache: Registry.Shared[String, Fsa] = Registry.Shared()
 
   // Builds the matcher for `key` at most once: extractor construction happens per match call,
   // so the generated tables must not be rebuilt each time. `key` is the pattern's string
   // literal, so lookups compare by identity in the common case.
-  // The cache is an immutable map in an atomic cell, so the read made by every match takes no
-  // lock. Two threads may both build the matcher for a new key: the first to store one keeps it.
+  // The cache is a registry behind a lock, and not an immutable map in an atomic cell, which
+  // would be copied for each key added. Two threads may both build the matcher for a new
+  // key: the first to store one keeps it.
   def of(key: String)(fsa: => Fsa): Fsa =
-    cache().at(key).or:
+    cache(_.at(key)).or:
       val made = fsa
-
-      cache.revise { map => if map.defines(key) then map else map.define(key, made) }
-      . at(key).or(made)
+      cache(_.establish(key)(made))
 
 // A compile-time-generated finite-state matcher: a whole-input boolean test compiled from a
 // specific pattern. A named holder rather than a bare function type so that capture-checked

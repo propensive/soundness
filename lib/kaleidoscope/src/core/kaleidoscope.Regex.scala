@@ -48,16 +48,17 @@ import vacuous.*
 import Regex.Error.Reason.*
 
 object Regex:
-  // Each cache is an immutable map in an atomic cell, so the read a match makes takes no lock.
-  private val cache: Atomic.Ref[Map[String, jur.Pattern]] = Atomic.Ref(Map())
+  // Each cache is a registry behind a lock, and not an immutable map in an atomic cell: a
+  // program may compile any number of patterns as it runs, and each one added to an immutable
+  // map would copy the map.
+  private val cache: Registry.Shared[String, jur.Pattern] = Registry.Shared()
 
   // The compiled form of a pattern. Two threads may both compile one which is new, and
   // either's is as good as the other's.
   private[kaleidoscope] def compiled(pattern: String): jur.Pattern =
-    cache().at(pattern).or:
+    cache(_.at(pattern)).or:
       val made = jur.Pattern.compile(pattern).nn
-      cache.revise(_.define(pattern, made))
-      made
+      cache(_.establish(pattern)(made))
 
   // Compile-time backend selector for the `r""` and `g""` interpolators: the macro summons a
   // `Regex.Backend[Re2]` during expansion, so `import regexBackends.re2` switches a literal to the
@@ -66,7 +67,7 @@ object Regex:
   sealed trait Backend[form]
 
   object Engine:
-    private val motifs: Atomic.Ref[Map[String, Motif]] = Atomic.Ref(Map())
+    private val motifs: Registry.Shared[String, Motif] = Registry.Shared()
 
     // The praxinoscope form of `regex`, by its rendered pattern. Every `Regex in Re2` was
     // admitted to the cache when it was made: an `r"…"` literal compiled under
@@ -75,23 +76,22 @@ object Regex:
     private[kaleidoscope] def motif(regex: Regex): Motif =
       val pattern: Text = regex.plainPattern
 
-      motifs().at(pattern.s).or:
+      motifs(_.at(pattern.s)).or:
         panic(m"the pattern $pattern was never admitted for the RE2 engine")
 
     // Pre-seeds the cache with a Motif staged at compile time, so an `r"…"` literal compiled
     // under `regexBackends.re2` never parses or compiles its pattern at runtime.
     private[kaleidoscope] def install(motif: Motif): Unit =
       val key = motif.pattern.s
-      motifs.revise { map => if map.defines(key) then map else map.define(key, motif) }
+      motifs { registry => if !registry.defines(key) then registry(key) = motif }
 
     // The praxinoscope form of a group's body within an admitted pattern, cached like the
     // whole: a sub-expression of a pattern in the RE2 subset is in the subset too, so a body
     // which does not parse is a defect of the admission.
     private def compile(pattern: Text): Motif =
-      motifs().at(pattern.s).or:
+      motifs(_.at(pattern.s)).or:
         val made = safely(Motif.parse(pattern)).or(panic(m"the group body $pattern is not RE2"))
-        motifs.revise(_.define(pattern.s, made))
-        made
+        motifs(_.establish(pattern.s)(made))
 
     // `Re2`'s companion sits below this library, so per issue #1632 the instance lives in the
     // typeclass companion. It bridges to praxinoscope: the pattern is re-rendered with a plain

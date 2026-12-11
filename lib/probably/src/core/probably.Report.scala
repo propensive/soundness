@@ -140,24 +140,20 @@ object Report:
 
       report.addDetail(testId, detail)
 
-// The insertion-ordered, mutex-guarded map of report lines within one suite node.
+// The insertion-ordered map of report lines within one suite node, behind a lock.
 class TestsMap():
-  private val mutex: Mutex = Mutex()
-  // [synchronized] mutex-guarded ledger var in non-Stateful TestsMap
-  @scala.caps.unsafe.untrackedCaptures
-  private var tests: Ledger[Test.Id, ReportLine] = Ledger()
+  private val tests: Register.Shared[Test.Id, ReportLine] = Register.Shared()
 
-  def list: List[(Test.Id, ReportLine)] = mutex(tests.to[List])
-  def apply(testId: Test.Id): Optional[ReportLine] = mutex(tests(testId))
+  def list: List[(Test.Id, ReportLine)] = tests(_.snapshot()).to[List]
+  def apply(testId: Test.Id): Optional[ReportLine] = tests(_.at(testId))
+  def update(testId: Test.Id, reportLine: ReportLine): Unit = tests(_(testId) = reportLine)
 
-  def update(testId: Test.Id, reportLine: ReportLine) = mutex:
-    tests = tests.define(testId, reportLine)
-
-  def getOrElseUpdate(testId: Test.Id, reportLine: => ReportLine): ReportLine = mutex:
-    tests(testId).or:
+  // The line is made outside the lock, since making it may report something itself; of two
+  // threads which make one for the same test, both are given the first to be kept.
+  def getOrElseUpdate(testId: Test.Id, reportLine: => ReportLine): ReportLine =
+    tests(_.at(testId)).or:
       val line = reportLine
-      tests = tests.define(testId, line)
-      line
+      tests(_.establish(testId)(line))
 
 // The report's intermediate representation: a tree of suites (namespacing only), whose
 // leaves are uniform `Entry` values — one per named test, of any kind, holding that test's
