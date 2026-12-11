@@ -33,7 +33,7 @@
 package gigantism
 
 import scala.quoted.runtime.impl.{ExprImpl, QuotesImpl, SpliceScope}
-import scala.quoted.{Expr, FromExpr, Quotes, ToExpr}
+import scala.quoted.{Expr, Quotes}
 import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
@@ -89,8 +89,10 @@ object Term extends scala.caps.Pure, TermShapes:
   // The term for a value which is known when the macro runs. Its static type may be any
   // supertype of the value's — the one the context expects — so that the value's own type is
   // still what decides how it is lifted.
-  def apply[value, topic >: value](value: value)(using ToExpr[value], Quotes): Term of topic =
-    Universal.cast[Term of topic](Expr(value).term)
+  def apply[value, topic >: value](value: value)(using quotable: value is Quotable, quotes: Quotes)
+  :   Term of topic =
+
+    Universal.cast[Term of topic](quotable.quote(value))
 
   // The given instance of a type which is in scope where the macro is expanded, if there is
   // one. It is a term known by a bound: what is found for a type is an instance of it, whose
@@ -237,7 +239,27 @@ object Term extends scala.caps.Pure, TermShapes:
   def list[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
   :   Term of List[element] =
 
-    List.quoted[element](terms.map(value => Universal.cast[Term of element](value).expr)).term
+    '{List[element](${varargs[element](terms).expr}*)}.term
+
+  // The term for a frozen array of terms, each of which may be of a narrower type than the
+  // array's; a list or an array of them is given with `*`. The `ClassTag` of its elements is
+  // found where the macro is expanded.
+  def array[element: Lucid](terms: (Term of (? <: element))*)(using quotes: Quotes)
+  :   Term of (Array[element]^{}) =
+
+    summon[scala.reflect.ClassTag[element]] match
+      case Unset =>
+        quotes.reflect.report.errorAndAbort
+          ( "gigantism: no ClassTag is available for the elements of the array" )
+
+      case classTag =>
+        val tag = Universal.cast[Term of scala.reflect.ClassTag[element]](classTag)
+
+        // A frozen array's `^{}` is made `any.rd` again inside a quote, so the type of the
+        // term is stated here, once, for every macro which makes an array.
+        // [quote-wall] a frozen literal built inside the quote re-minted at the splice
+        Universal.cast[Term of (Array[element]^{})]:
+          '{Array[element](${varargs[element](terms).expr}*)(using ${tag.expr})}.term
 
   def varargs[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
   :   Term of scala.Seq[element] =
@@ -259,10 +281,8 @@ object Term extends scala.caps.Pure, TermShapes:
 
     // The value of a term which is a constant, or is built only of constants; a macro which
     // needs one says what is wrong where there is none, with `.or(halt(..))`.
-    def value(using extract: FromExpr[topic], quotes: Quotes): Optional[topic] =
-      extract.unapply(term.expr) match
-        case Some(value) => value
-        case None        => Unset
+    def value(using spliceable: topic is Spliceable, quotes: Quotes): Optional[topic] =
+      spliceable.splice(term)
 
   extension (term: Term)
     def show(using Quotes): Text = term.tree.show(using context).tt

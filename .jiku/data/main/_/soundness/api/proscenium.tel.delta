@@ -1,0 +1,19 @@
+jiku 2 release
+
+@ 0 6 0 09947e255445841214d4a3b066e75881
+
+@ 0 9 0 081eff683e95ec860600e3e8b017ca71
+
+@ 0 2 0 08dbb172dfc59b2403a9d1825ce1bb80
+
+@ 0 2 0 1a2f27fb2f2026af1baf8aea4f004dbf
+
+@ 0 2 0 06bb2909825b97ee12eb5634fae66ba9
+
+@ 0 2 0 04553664f417d855145f32461ad80f4c
+
+@ 0 2 0 150b300a9d87cb7518df405ae31f238c
++       site; prove non-emptiness with `occupied` or a `#::` match. It is `Quotable` but
++       not `Spliceable`, since reading one eagerly would misrepresent the lazy shape. A `Chain`
+
+@ 0 3 0 13648e3edd4915431bef715a43b6c8fc

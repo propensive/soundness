@@ -90,13 +90,10 @@ object protointernal:
         m"a hexadecimal value must have an even number of digits",
         Position.expansion )
 
-    val bytes = nibbles3.grouped(2).map(Integer.parseInt(_, 16).toByte).to(List)
+    val bytes: List[Term of Byte] =
+      nibbles3.grouped(2).map(pair => Term[Byte, Byte](Integer.parseInt(pair, 16).toByte)).to(List)
 
-    // The cast happens on the `Expr`, outside the quote: any frozen-array-typed term inside
-    // the quote picks up a fresh `any.rd` capability that cannot flow into `^{}`.
-    // [quote-wall] a frozen literal built inside the quote re-minted at the splice
-    Universal.cast[Expr[Array[Byte]^{}]]:
-      '{Array.from(${Term(bytes.stdlib)})}
+    Term.array[Byte](bytes*)
 
   def parseU64(digits: Term of String): Macro[Long] = digits.value.absolve match
     case Unset          => '{JLong.parseUnsignedLong($digits)}

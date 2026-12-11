@@ -39,7 +39,7 @@ import contingency.*
 import denominative.*, dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
-import gigantism.Term
+import gigantism.{Quotable, Term}
 import gossamer.*
 import hypotenuse.*
 import prepositional.*
@@ -59,9 +59,9 @@ object Hostname:
 
   given encodable: Hostname is Encodable in Text = showable.text(_)
 
-  given toExpr: ToExpr[Hostname]:
-    def apply(hostname: Hostname)(using Quotes): Expr[Hostname] =
-      // Hoisted from the `map` below: a quote (with its implicit `ToExpr` search) inside a
+  given quotable: Hostname is Quotable:
+    def quote(hostname: Hostname)(using Quotes): Term of Hostname =
+      // Hoisted from the `map` below: a quote (with its implicit `Quotable` search) inside a
       // combinator lambda in a macro risks the `wildApprox` crash.
       def liftLabel(label: DnsLabel): Term of DnsLabel = '{DnsLabel(${Term(label.text.s)}.tt)}
 

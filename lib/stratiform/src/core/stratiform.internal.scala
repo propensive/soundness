@@ -498,37 +498,34 @@ object internal:
 
           '{$result.tt}
 
-      // The functions whose results are lifted into a frozen array give `Expr`s, which is what
-      // `Array.quoted` and `Expr.ofList` take.
       def emitAtom(atom: Tel.Atom): Expr[Tel.Atom] = atom match
         case Tel.Atom.Inline(text, precedingSpaces) =>
           val textExpr = substituteMarker(text)
           val psExpr: Term of Int = Term(precedingSpaces)
-          '{Tel.Atom.Inline($textExpr, $psExpr)}
+          '{Tel.Atom.Inline($textExpr, $psExpr): Tel.Atom}
 
         case Tel.Atom.Source(text) =>
           val textExpr = substituteMarker(text)
-          '{Tel.Atom.Source($textExpr)}
+          '{Tel.Atom.Source($textExpr): Tel.Atom}
 
         case Tel.Atom.Literal(delimiter, text) =>
           val delimExpr: Term of String = Term(delimiter.s)
           val textExpr = substituteMarker(text)
-          '{Tel.Atom.Literal($delimExpr.tt, $textExpr)}
+          '{Tel.Atom.Literal($delimExpr.tt, $textExpr): Tel.Atom}
 
       // The casts happen on the `Expr`s, outside the quotes: any frozen-array-typed term
       // inside a quote picks up a fresh `any.rd` capability that cannot flow into `^{}`.
       // The emitted arrays are fresh and never written, so the frozen form is sound.
       def emitAtomsArray(atoms: Array[Tel.Atom]^{}): Expr[Array[Tel.Atom]^{}] =
-        val list = atoms.stdlib.toList.map(emitAtom)
-        Universal.cast[Expr[Array[Tel.Atom]^{}]]('{Array.from(${Expr.ofList(list)})})
+        Term.array[Tel.Atom](atoms.map(emitAtom(_).term)*).expr
 
       def emitComment(c: Tel.Comment): Expr[Tel.Comment] =
         '{Tel.Comment(${Term(c.text.s)}.tt)}
 
       def emitTabulation(t: Tel.Tabulation): Term of Tel.Tabulation =
-        val markers: Term of List[Int] = Term(t.markerOffsets.stdlib.toList)
-        val headings: Term of List[String] = Term(t.headings.stdlib.toList.map(_.s))
-        '{Tel.Tabulation(Array.from(${markers}), Array.from(${headings}.map(_.tt)))}
+        val markers = Term.array[Int](t.markerOffsets.map(Term[Int, Int](_))*)
+        val headings = Term.array[Text](t.headings.map(Term[Text, Text](_))*)
+        '{Tel.Tabulation($markers, $headings)}
 
       def emitCompound(c: Tel.Compound): Expr[Tel.Compound] =
         val keywordExpr: Term of String = Term(c.keyword.s)
@@ -542,19 +539,19 @@ object internal:
         '{Tel.Compound(${keywordExpr}.tt, $atomsExpr, $remarkExpr, $childrenExpr)}
 
       def emitBlock(b: Tel.Block): Expr[Tel.Block] =
-        val comments = Array.quoted(b.comments.map(emitComment))
+        val comments = Term.array[Tel.Comment](b.comments.map(emitComment(_).term)*)
 
         val tab: Term of (? <: Optional[Tel.Tabulation]) = b.tabulation match
           case t: Tel.Tabulation => '{${emitTabulation(t)}: Optional[Tel.Tabulation]}
           case _                 => '{Unset}
 
-        val compounds = Array.quoted(b.compounds.map(emitCompound))
+        val compounds = Term.array[Tel.Compound](b.compounds.map(emitCompound(_).term)*)
 
         val tbl: Term of Int = Term(b.trailingBlankLines)
         '{Tel.Block($comments, $tab, $compounds, $tbl)}
 
       def emitBlocks(blocks: Array[Tel.Block]^{}): Expr[Array[Tel.Block]^{}] =
-        Array.quoted(blocks.map(emitBlock))
+        Term.array[Tel.Block](blocks.map(emitBlock(_).term)*).expr
 
       val directiveExpr: Term of (? <: Optional[Text]) = document.interpreterDirective match
         case text: Text => '{${Term(text.s)}.tt: Optional[Text]}

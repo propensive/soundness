@@ -36,7 +36,6 @@ import java.nio.charset.StandardCharsets
 
 import scala.caps
 import scala.compiletime.*
-import scala.quoted.*
 import scala.reflect.*
 import scala.util.*
 
@@ -136,16 +135,6 @@ object internal:
         type Self = text
         type Result = Text
         def reverse(value: text): Text = make(StringBuilder(value.s).reverse.result())
-
-    given fromExpr: (fromExpr: FromExpr[String]) => FromExpr[Text]:
-      def unapply(expr: Expr[Text])(using Quotes): Option[Text] = fromExpr.unapply(expr).map(make)
-
-    given toExpr: ToExpr[Text]:
-      def apply(text: Text)(using Quotes) =
-        import quotes.reflect.*
-
-        val expr = Literal(StringConstant(text)).asExprOf[String]
-        '{Text($expr)}
 
     given conversion: Conversion[String, Text] = make(_)
     inline given canEqual: CanEqual[Text, Text] = CanEqual.derived
