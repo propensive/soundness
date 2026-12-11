@@ -1371,7 +1371,7 @@ object internal:
             Array.freeze(tu)
 
       def `++`(other: Map[Text, Text]): Attributes =
-        if other.stdlib.isEmpty then attrs else attrs ++ Attributes.from(other)
+        if Map.nil(other) then attrs else attrs ++ Attributes.from(other)
 
       // Same set of (key, value) pairs (order-insensitive). Iterates the left,
       // looks up each key in the right.

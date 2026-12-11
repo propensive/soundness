@@ -714,7 +714,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
         val array = mutableCopy(values)
         array.sort()
-        List.from(array.stdlib)
+        Array.freeze(array).to[List]
 
       test(m"a reference array sorts in place"):
         import sortingAlgorithms.quicksort
@@ -787,7 +787,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         import sortingAlgorithms.heapsort
         val array = Array.allocate[Int](0)
         array.sort()
-        List.from(array.stdlib)
+        Array.freeze(array).to[List]
       . assert(_ == List[Int]())
 
       test(m"a single-element array sorts to itself"):
@@ -800,7 +800,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         val values = pseudorandom(2000, 500)
         val array = mutableCopy(values)
         array.sort()
-        List.from(array.stdlib) == values.sort
+        Array.freeze(array).to[List] == values.sort
       . assert(_ == true)
 
       test(m"every algorithm sorts an array in place alike"):
@@ -810,7 +810,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
           given SortAlgorithm = algorithm
           val array = mutableCopy(values)
           array.sort()
-          List.from(array.stdlib)
+          Array.freeze(array).to[List]
 
         val results =
           scala.collection.immutable.List
@@ -831,7 +831,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         val array = mutableCopy(List(3, 1, 2))
         val sorted: List[Int] = List(3, 1, 2).sort
         val inPlace: Unit = array.sort()
-        (sorted, List.from(array.stdlib))
+        (sorted, Array.freeze(array).to[List])
       . assert(_ == (List(1, 2, 3), List(1, 2, 3)))
 
       // `sort` on an array means the in-place one, whatever the parens: an extension is chosen
@@ -854,7 +854,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       test(m"a frozen array orders into a new array"):
         import sortingAlgorithms.timsort
         val array: Array[Int]^{} = Array(3, 1, 2).order(identity)
-        List.from(array.stdlib)
+        array.to[List]
       . assert(_ == List(1, 2, 3))
 
       test(m"sorting in place needs an algorithm to be chosen"):

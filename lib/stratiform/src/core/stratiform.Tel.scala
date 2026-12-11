@@ -1531,8 +1531,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
     :   Array[Tel.Element]^{} raises Tel.Error tracks Tel.Focus =
 
       val results = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-      results ++= atomElements.stdlib
-      results ++= childElements.stdlib
+      atomElements.each(results += _)
+      childElements.each(results += _)
 
       def flatWidth(member: Tels.Member): Int = member match
         case _: Tels.Field      => 1

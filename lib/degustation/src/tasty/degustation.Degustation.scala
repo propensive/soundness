@@ -583,7 +583,7 @@ object Degustation:
 
                 case Type.Abstraction(params, _, _, result) =>
                   val stripped = strip(result, bodyScope)
-                  Universe.replace(stripped, params.stdlib.zip(pinnedArguments.stdlib))
+                  Universe.replace(stripped, params, pinnedArguments)
 
                 case _ => strip(apply(pinnedArguments), bodyScope)
 
@@ -936,7 +936,7 @@ object Degustation:
             Universe.substitute(result, address, pinned)
 
           case Type.Abstraction(params, _, _, result) =>
-            Universe.replace(result, params.stdlib.zip(pinned.stdlib))
+            Universe.replace(result, params, pinned)
 
           // An application with a wildcard argument reduces (the compiler's `Reducer`) when every
           // occurrence of the parameters can take the wildcard: as a type argument of a class, or

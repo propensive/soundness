@@ -76,13 +76,13 @@ private[xylophone] def replaceNamedChild(xml: Xml, name: String, value: Xml)(usi
     children.iterate: index =>
       children.at(index) match
         case element: Xml.Element if !done && parent.selects(element, name.tt) =>
-          buffer ++= replacement.stdlib
+          replacement.each(buffer += _)
           done = true
 
         case other =>
           buffer += other
 
-    if !done then buffer ++= replacement.stdlib
+    if !done then replacement.each(buffer += _)
     Xml.Element(label, attributes, Array.from(buffer))
 
   case Xml.Fragment(node: Xml.Element) =>

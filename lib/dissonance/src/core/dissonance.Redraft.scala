@@ -79,7 +79,7 @@ object Redraft:
       else Directive.Keep(line)
 
     // `Redraft` is a varargs case class, so its constructor takes a stdlib `Seq`.
-    Redraft(directives.stdlib*)
+    Redraft(directives*)
 
   private def render1(directive: Directive): Text = directive match
     case Directive.Keep(line)        => if needsEscape(line) then ("\\"+line.s).tt else line

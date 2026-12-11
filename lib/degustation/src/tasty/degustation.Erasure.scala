@@ -305,7 +305,7 @@ class Erasure(universe: Universe):
   private def valueClassErasure(info: Universe.ClassInfo, arguments: List[Type]): Erased =
     info.valueParam.lay(Erased.Ref(info.fullName)): underlying =>
       val substituted =
-        Universe.replace(underlying, info.typeParamAddresses.stdlib.zip(arguments.stdlib))
+        Universe.replace(underlying, info.typeParamAddresses, arguments)
 
       val erased = erase(substituted, info.scope, vc = false)
 

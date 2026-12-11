@@ -88,16 +88,16 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
       . assert(_ == Text("Token(text:t\"val\" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○)"))
 
     test(m"tokenized highlighting attaches no type metadata"):
-      Scala.highlight(snippet).lines.to[List].flatMap(_.stdlib).map(_.meta).sift[Token.Meta]
+      Scala.highlight(snippet).lines.to[List].flat.map(_.meta).sift[Token.Meta]
     .assert(_ == Nil)
 
     test(m"tokenized highlighting survives expressions nested deeper than ten"):
       Scala.highlight(t"val sum: Int = 1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 + 9 + 10 + 11 + 12")
-      . lines.to[List].flatMap(_.stdlib).count(_.text == t"+")
+      . lines.to[List].flat.count(_.text == t"+")
     .assert(_ == 11)
 
     test(m"each token carries its line and column position"):
-      val tokens = Scala.highlight(t"val n =\n  List").lines.to[List].flatMap(_.stdlib)
+      val tokens = Scala.highlight(t"val n =\n  List").lines.to[List].flat
 
       tokens.map: token =>
         (token.text, token.span.startLine.lay(-1)(_.n0), token.span.startColumn.lay(-1)(_.n0))
@@ -107,7 +107,7 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
     // exercised by the tokenized (no-typer) path. `tagOf` reads the accent and role (as
     // their rendered names) of the first token whose text matches.
     def tagOf(source: Text, word: Text): (Text, Text) =
-      Scala.highlight(source).lines.to[List].flatMap(_.stdlib).seek(_.text == word).lay((t"", t"")): token =>
+      Scala.highlight(source).lines.to[List].flat.seek(_.text == word).lay((t"", t"")): token =>
         (token.accent.show, token.role.lay(t"")(_.show))
 
     test(m"a val name is a term binding"):
@@ -149,7 +149,7 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
       given LocalClasspath = LocalClasspath.of(Classloader[Tests.type])
       import highlighting.typecheckedScala
 
-      typeOf(Scala.highlight(snippet).lines.to[List].flatMap(_.stdlib).to[List], t"xs").or(t"")
+      typeOf(Scala.highlight(snippet).lines.to[List].flat.to[List], t"xs").or(t"")
     .assert { rendered => rendered.subsumes(t"List") && rendered.subsumes(t"Int") }
 
     // Within a warm compiler session, a snippet is typed against what the session has compiled:
@@ -167,8 +167,8 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
         val second = Scala.highlight(t"val again = List(Earlier.number)")
 
         ( first.diagnostics.size,
-          typeOf(first.lines.to[List].flatMap(_.stdlib).to[List], t"later").or(t""),
-          typeOf(second.lines.to[List].flatMap(_.stdlib).to[List], t"again").or(t"") )
+          typeOf(first.lines.to[List].flat.to[List], t"later").or(t""),
+          typeOf(second.lines.to[List].flat.to[List], t"again").or(t"") )
     .assert: (errors, later, again) =>
       errors == 0 && later.subsumes(t"Int") && again.subsumes(t"List") && again.subsumes(t"Int")
 
@@ -221,7 +221,7 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
       import highlighting.typecheckedScala
 
       val source = t"val xs = List(1, 2, 3)\nval y = xs.m"
-      Scala.highlight(source, caret = source.length.z).completions.lay(Nil)(_.items.map(_.name)).stdlib
+      Scala.highlight(source, caret = source.length.z).completions.lay(Nil)(_.items.map(_.name))
     .assert(_.has(t"map"))
 
     test(m"a member completion carries its owner-qualified name"):
@@ -309,7 +309,7 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
         given LocalClasspath = LocalClasspath.of(Classloader[Tests.type])
         import highlighting.typecheckedScala
 
-        Scala.highlight(source).lines.to[List].flatMap(_.stdlib)
+        Scala.highlight(source).lines.to[List].flat
         . filter(_.text == word)
         . map(_.meta.let(_.elaboration)).sift[prophesy.Elaboration]
 
@@ -317,11 +317,11 @@ object Tests extends Suite("highlighting", m"Harlequin Tests"):
         t"def pick[element](x: element)(using Ordering[element]): element = x\nval chosen = pick(9)"
 
       test(m"an inferred type argument is recorded on the callee token"):
-        elaborationsOf(snippet, t"pick").flatMap(_.typeArguments.stdlib).map(_.qualified)
+        elaborationsOf(snippet, t"pick").bind(_.typeArguments).map(_.qualified)
       . assert(_.exists(_.subsumes(t"Int")))
 
       test(m"a synthesized using argument names the resolved given"):
-        elaborationsOf(snippet, t"pick").flatMap(_.givenArguments.stdlib).map(_.name)
+        elaborationsOf(snippet, t"pick").bind(_.givenArguments).map(_.name)
       . assert(_.exists(_.subsumes(t"Ordering")))
 
       test(m"explicit arguments are never recorded"):
