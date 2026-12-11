@@ -32,6 +32,16 @@ group      docs      test.assembly release.docs
 # had six on a developer's machine.
 env        FUEL_JAVA_OPTIONS -Xmx10g
 
+# An identity for the commits the Git tutorial (doc/soundness/modules/git.md) makes in its
+# scratch repository, which a developer's own configuration provides and a release's machine
+# does not: without it, the first commit fails with `NoSuchConfig(user.name)`. Given as Git's
+# command-scope configuration, which an explicit `git -c` overrides.
+env        GIT_CONFIG_COUNT 2
+env        GIT_CONFIG_KEY_0 user.name
+env        GIT_CONFIG_VALUE_0 Soundness Documentation
+env        GIT_CONFIG_KEY_1 user.email
+env        GIT_CONFIG_VALUE_1 docs@soundness.dev
+
 # Every released module must resolve to the tag before anything leaves the machine. Both compiler
 # plugins (which shipped a stale 0.63.0 inside the 0.64.0 release), plus a component and its
 # crosses; the environment makes all modules resolve identically, so a few suffice.
