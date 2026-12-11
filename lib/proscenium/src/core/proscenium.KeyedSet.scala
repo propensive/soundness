@@ -55,7 +55,7 @@ private[proscenium] object KeyedSet:
   def from[element](elements: IterableOnce[element]^, policy: Hashtable.Policy | Null)
   :   KeyedSet[element] =
 
-    val builder: Map.Builder[element, Any]^ = new Map.Builder[element, Any](policy)
+    val builder: Registry[element, Any]^ = new Registry[element, Any](policy)
     val iterator = elements.iterator
 
     // Terminated by the source's own state.

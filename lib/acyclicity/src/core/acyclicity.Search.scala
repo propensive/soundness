@@ -57,8 +57,8 @@ private[acyclicity] object Search:
     ( using shape: Map.Shape[node, Any] )
   :   Either[sci.List[node], sci.List[node]] =
 
-    val entered: Set.Builder[node]^ = Set.allocate[node]()
-    val finished: Set.Builder[node]^ = Set.allocate[node]()
+    val entered: Pool[node]^ = Pool[node]()
+    val finished: Pool[node]^ = Pool[node]()
     val order = scm.ListBuffer[node]()
     val path = scm.ArrayBuffer[node]()               // the grey chain
     val pending = scm.ArrayBuffer[sc.Iterator[node]]()  // each grey node's unvisited successors
@@ -99,7 +99,7 @@ private[acyclicity] object Search:
     ( using shape: Map.Shape[node, Any] )
   :   Set[node] =
 
-    val seen: Set.Builder[node]^ = Set.allocate[node]()
+    val seen: Pool[node]^ = Pool[node]()
     seen.add(start)
     val stack = scm.ArrayBuffer[node](start)
 
