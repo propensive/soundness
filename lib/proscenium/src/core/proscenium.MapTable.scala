@@ -106,6 +106,10 @@ abstract class MapTable[key, +value] extends Universalized, scala.caps.Pure:
   // A registry holding a copy of the entries, kept as this table keeps them.
   def thaw[value2 >: value](): Registry[key, value2]^ = rebuild[value2](kept)
 
+  // For an unboxed table, a filler which goes on from a copy of its arrays; `null` for any
+  // other, which has none.
+  def refilled(): Unboxed.Boxed | Null = null
+
   // A registry of the generic layout for `policy`, holding the entries.
   def rebuild[value2 >: value](policy: Hashtable.Policy | Null): Registry[key, value2]^ =
     val registry: Registry[key, value2]^ = new Registry[key, value2](policy)
@@ -384,8 +388,11 @@ extends MapTable[key, value]:
 
   // A register holding a copy of the entries, in their order.
   def unfreeze[value2 >: value](): Register[key, value2]^ =
-    val register: Register[key, value2]^ = new Register[key, value2](kept, null)
-    register.absorb(this)
+    // An unboxed index is copied as it stands, and the register keeps it unboxed; any other
+    // is absorbed, which is a copy too when the register's is of the same kind.
+    val filler = index.refilled()
+    val register: Register[key, value2]^ = new Register[key, value2](kept, filler)
+    register.absorb(this, filler != null)
     register
 
   override def updated[value2 >: value](key: key, value: value2): OrderedTable[key, value2] =

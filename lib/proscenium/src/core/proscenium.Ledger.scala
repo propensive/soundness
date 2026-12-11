@@ -372,8 +372,10 @@ extends scala.caps.Mutable:
     Ledger.of(new OrderedTable[key, value](frozen, used, index.duplicate()))
 
   // Takes the entries of `table`, in their order: this register is empty.
-  private[proscenium] update def absorb(table: OrderedTable[key, value]): Unit =
-    index.absorb(table.index)
+  // Takes a copy of a table's entries. `indexed` says that this register was made with a
+  // filler which already holds the table's index.
+  private[proscenium] update def absorb(table: OrderedTable[key, value], indexed: Boolean): Unit =
+    if !indexed then index.absorb(table.index)
     val row2: scala.Array[Any]^ = new scala.Array[Any]((table.used << 1).max(16))
     java.lang.System.arraycopy(table.row, 0, row2, 0, table.used << 1)
     row = row2
