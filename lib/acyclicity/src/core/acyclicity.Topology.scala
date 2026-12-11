@@ -60,7 +60,7 @@ import prepositional.*
 //
 // Every table is a dense array by node id: adjacency in both directions as singly-linked edge
 // lists threaded through one slot pool, in- and out-degrees, the sources and sinks as swap-remove
-// bags, and the node-to-id dictionary as an open-addressing hash table. Slot and bag indices are
+// bags, and the node-to-id dictionary as a `Registry`. Slot and bag indices are
 // stored one-based, so a zero-filled array means "none". The loops are the second shape
 // `doc/standards/loops.md` sanctions — index arithmetic derived from the data — with the
 // invariant that bounds each stated above it.
@@ -176,25 +176,10 @@ object Topology:
     System.arraycopy(array, 0, bigger, 0, array.length)
     bigger
 
-  // The node's hash by its own instance, folded to the width of the table's: the instance's
-  // hash is already mixed, so its high half serves as well as its low.
-  //
-  // An instance which agrees with `##` and `==` is `universal`, and its nodes are hashed and
-  // compared by those, as Proscenium's own tables hold such keys: the hash's high bits are
-  // spread into the low ones the mask keeps.
-  def hash[node](key: node, discernible: node is Discernible, universal: Boolean): Int =
-    if universal then
-      val raw = Universal.hash(key)
-      raw ^ (raw >>> 16)
-    else
-      val raw = discernible.hash(key)
-      (raw ^ (raw >>> 32)).toInt
-
 final class Topology[node] private[acyclicity]()
   ( using private[acyclicity] val shape:       Map.Shape[node, Any],
           private[acyclicity] val discernible: node is Discernible )
 extends caps.ExclusiveCapability, caps.Stateful:
-  private val universal: Boolean = Discernible.universal(discernible)
   private[acyclicity] var count: Int = 0       // ids allocated, removed ones included
   private[acyclicity] var living: Int = 0
   private[acyclicity] var edgeTotal: Int = 0
@@ -202,15 +187,10 @@ extends caps.ExclusiveCapability, caps.Stateful:
   private[acyclicity] var epoch: Int = 0
   private[acyclicity] var revision: Int = 0    // bumped by every edit that changes reachability
 
-  // The dictionary: open addressing with linear probing, capacity a power of two, at most half
-  // full. `keys(slot)` is the node whose id is `ids(slot)`, or null for an empty slot, and
-  // `hashes(slot)` its hash, so that a probe compares hashes and asks the instance about the key
-  // only when they agree. (The keys are boxed: generic code reaches an `Array[node]` through
-  // `ScalaRunTime`, which boxes on every access, so a typed array would gain nothing.)
-  private[acyclicity] var keys: scala.Array[AnyRef | Null]^ = new scala.Array[AnyRef | Null](32)
-  private[acyclicity] var hashes: scala.Array[Int]^ = new scala.Array[Int](32)
-  private[acyclicity] var ids: scala.Array[Int]^ = new scala.Array[Int](32)
-  private[acyclicity] var occupied: Int = 0
+  // The dictionary, from a node to its id: a registry, which is the kind of table Proscenium
+  // would make for the node's type, so how a node is hashed and compared is settled there.
+  private[acyclicity] val index: Registry[node, Int]^ =
+    Registry[node, Int]()(using discernible, Universal.cast[Map.Shape[node, Int]](shape))
 
   // Per node, by id.
   private[acyclicity] var names: scala.Array[AnyRef]^ = new scala.Array[AnyRef](16)
@@ -290,71 +270,14 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
   // ─── the dictionary ───────────────────────────────────────────────────────
 
-  // Whether the key in a slot is `node`, given that their hashes agree.
-  private inline def same(key: AnyRef | Null, node: node): Boolean =
-    if universal then Universal.equal(key, node)
-    else discernible.equal(Universal.cast[node](key), node)
+  // The id of `node`, or -1.
+  private[acyclicity] def idOf(node: node): Int = index.fetch(node, -1)
 
-  // The slot holding `node`, or -1. Terminated by state: the table is never full, so the probe
-  // reaches an empty slot.
-  private[acyclicity] def slotOf(node: node): Int =
-    val mask = keys.length - 1
-    val hash = Topology.hash(node, discernible, universal)
-    var slot = hash & mask
-    var result = -1
-    var probing = true
+  def has(node: node): Boolean = idOf(node) >= 0
 
-    while probing do
-      val key = keys(slot)
-
-      if key == null then probing = false
-      else if hashes(slot) == hash && same(key, node) then
-        result = slot
-        probing = false
-      else
-        slot = (slot + 1) & mask
-
-    result
-
-  def has(node: node): Boolean = slotOf(node) >= 0
-
-  private[acyclicity] update def growIndex(): Unit =
-    val capacity = keys.length*2
-    val bigger: scala.Array[AnyRef | Null]^ = new scala.Array[AnyRef | Null](capacity)
-    val biggerHashes: scala.Array[Int]^ = new scala.Array[Int](capacity)
-    val biggerIds: scala.Array[Int]^ = new scala.Array[Int](capacity)
-    val mask = capacity - 1
-    var from = 0
-
-    // Every occupied slot of the old table lands in an empty slot of the larger one.
-    while from < keys.length do
-      if keys(from) != null then
-        var slot = hashes(from) & mask
-        while bigger(slot) != null do slot = (slot + 1) & mask
-        bigger(slot) = keys(from)
-        biggerHashes(slot) = hashes(from)
-        biggerIds(slot) = ids(from)
-
-      from += 1
-
-    keys = bigger
-    hashes = biggerHashes
-    ids = biggerIds
-
-  // The id of `node`, allocating one (and the node's tables) if it has none: a single probe
-  // either finds the node or ends at the empty slot the node then takes.
+  // The id of `node`, allocating one (and the node's tables) if it has none.
   private[acyclicity] update def identify(node: node): Int =
-    if (occupied + 1)*2 > keys.length then growIndex()
-    val mask = keys.length - 1
-    val hash = Topology.hash(node, discernible, universal)
-    var slot = hash & mask
-    var found = -1
-
-    // Terminated by state: at most half the slots are occupied.
-    while found < 0 && keys(slot) != null do
-      if hashes(slot) == hash && same(keys(slot), node)
-      then found = ids(slot)
-      else slot = (slot + 1) & mask
+    val found = idOf(node)
 
     if found >= 0 then found else
       if count == names.length then growNodes()
@@ -363,39 +286,13 @@ extends caps.ExclusiveCapability, caps.Stateful:
       living += 1
       names(id) = Universal.cast[AnyRef](node)
       alive(id) = true
-      keys(slot) = Universal.cast[AnyRef](node)
-      hashes(slot) = hash
-      ids(slot) = id
-      occupied += 1
+      index(node) = id
       rank(id) = id
       atRank(id) = id + 1
       enlistSource(id)
       enlistSink(id)
       revision += 1
       id
-
-  // Backward-shift deletion: later entries of the same probe run move up into the hole, so no
-  // tombstones are needed.
-  private[acyclicity] update def deleteIndex(slot: Int): Unit =
-    val mask = keys.length - 1
-    var hole = slot
-    var next = (hole + 1) & mask
-
-    // Terminated by state: the run ends at an empty slot.
-    while keys(next) != null do
-      val home = hashes(next) & mask
-
-      // The entry may move iff the hole lies on its probe path from `home`.
-      if ((hole - home) & mask) < ((next - home) & mask) then
-        keys(hole) = keys(next)
-        hashes(hole) = hashes(next)
-        ids(hole) = ids(next)
-        hole = next
-
-      next = (next + 1) & mask
-
-    keys(hole) = null
-    occupied -= 1
 
   // ─── growth ───────────────────────────────────────────────────────────────
 
@@ -636,10 +533,9 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
   // Drops a node and every edge at either end of it.
   update def remove(node: node): Unit =
-    val index = slotOf(node)
+    val id = idOf(node)
 
-    if index >= 0 then
-      val id = ids(index)
+    if id >= 0 then
       var slot = outHead(id)
 
       // Terminated by state: each list ends at slot 0.
@@ -666,16 +562,15 @@ extends caps.ExclusiveCapability, caps.Stateful:
       alive(id) = false
       living -= 1
       atRank(rank(id)) = 0
-      deleteIndex(index)
+      index.remove(node)
       revision += 1
 
   // Drops a node, rerouting each dependant to each dependency; no reordering can be needed,
   // since every dependant already ranks above every dependency.
   update def bypass(node: node): Unit =
-    val index = slotOf(node)
+    val id = idOf(node)
 
-    if index >= 0 then
-      val id = ids(index)
+    if id >= 0 then
       var inSlot = inHead(id)
 
       while inSlot != 0 do
@@ -698,16 +593,16 @@ extends caps.ExclusiveCapability, caps.Stateful:
   // Everything a node reaches, itself included: depth-first over the out-lists, marking on push,
   // so every id is pushed at most once and a stack of `count` entries suffices.
   def reachable(node: node): Set[node] =
-    val start = slotOf(node)
+    val start = idOf(node)
 
     if start < 0 then Set.vacant(discernible) else
       val seen = new scala.Array[Boolean](count)
       val pending = new scala.Array[Int](count)
       val builder = Pool[node]()
       var top = 0
-      pending(top) = ids(start)
+      pending(top) = start
       top += 1
-      seen(ids(start)) = true
+      seen(start) = true
 
       while top > 0 do
         top -= 1
@@ -766,12 +661,12 @@ extends caps.ExclusiveCapability, caps.Stateful:
     Set.freeze(builder)
 
   def successors(node: node): Set[node] =
-    val slot = slotOf(node)
-    if slot >= 0 then outgoing(ids(slot)) else Set.vacant(discernible)
+    val id = idOf(node)
+    if id >= 0 then outgoing(id) else Set.vacant(discernible)
 
   def predecessors(node: node): Set[node] =
-    val slot = slotOf(node)
-    if slot >= 0 then incoming(ids(slot)) else Set.vacant(discernible)
+    val id = idOf(node)
+    if id >= 0 then incoming(id) else Set.vacant(discernible)
 
   // `sourceList(0 until sourceCount)` are exactly the live nodes with no successors.
   def sources: Set[node] =
@@ -823,9 +718,9 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
   // Whether `from` reaches `to`, in O(1) once the matrix exists.
   def reaches(from: node, to: node): Boolean =
-    val source = slotOf(from)
-    val target = slotOf(to)
-    source >= 0 && target >= 0 && bit(reach, ids(source)*words, ids(target))
+    val source = idOf(from)
+    val target = idOf(to)
+    source >= 0 && target >= 0 && bit(reach, source*words, target)
 
   // Every implied edge made explicit.
   def closure: Dag[node] =
