@@ -41,6 +41,6 @@ object FrenchRepublicanMonth extends MonthRadix:
   given multiply: Int is Multiplicable by this.type to (Timespan of this.type) =
     Multiplicable: (n, _) => Timespan(this, n)
 
-enum FrenchRepublicanMonth derives CanEqual:
+enum FrenchRepublicanMonth derives Discernible:
   case Vendemiaire, Brumaire, Frimaire, Nivose, Pluviose, Ventose, Germinal, Floreal, Prairial,
     Messidor, Thermidor, Fructidor, Sansculottides

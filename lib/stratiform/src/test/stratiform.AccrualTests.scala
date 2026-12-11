@@ -40,9 +40,9 @@ import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
 import denominative.dysasymptotics.linearSize
 
-case class APerson(name: Text, age: Int, email: Text) derives CanEqual
-case class AContact(person: APerson, house: Text) derives CanEqual
-case class APair(width: Int, height: Int) derives CanEqual
+case class APerson(name: Text, age: Int, email: Text) derives Discernible
+case class AContact(person: APerson, house: Text) derives Discernible
+case class APair(width: Int, height: Int) derives Discernible
 
 object TProbe:
   // [test-harness] test probe construction counter var
@@ -51,7 +51,7 @@ object TProbe:
 
 // The body statement observes construction: decoding must never construct from garbage
 // fallback values, so a decode with any failed field must leave the counter untouched.
-case class TChecked(name: Text, age: Int) derives CanEqual:
+case class TChecked(name: Text, age: Int) derives Discernible:
   TProbe.constructions += 1
 
 object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrual tests"):

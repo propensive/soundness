@@ -39,7 +39,7 @@ import errorDiagnostics.stackTracesDiagnostics
 import dsvFormats.csvWithHeaderFormat
 import denominative.dysasymptotics.linearSize
 
-case class ARecord(name: Text, age: Int, height: Int) derives CanEqual
+case class ARecord(name: Text, age: Int, height: Int) derives Discernible
 
 object CProbe:
   // [test-harness] test construction-counter object var
@@ -48,7 +48,7 @@ object CProbe:
 
 // The body statement observes construction: decoding must never construct from garbage
 // fallback values, so a decode with any failed cell must leave the counter untouched.
-case class CChecked(name: Text, age: Int) derives CanEqual:
+case class CChecked(name: Text, age: Int) derives Discernible:
   CProbe.constructions += 1
 
 object AccrualTests extends Suite("dsv-accrual", m"Caesura multi-error accrual tests"):

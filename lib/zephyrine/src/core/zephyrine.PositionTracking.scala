@@ -44,5 +44,5 @@ package zephyrine
 object PositionTracking:
   given default: PositionTracking = Off
 
-enum PositionTracking derives CanEqual:
+enum PositionTracking derives Discernible:
   case On, Off

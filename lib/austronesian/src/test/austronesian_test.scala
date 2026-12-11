@@ -39,7 +39,7 @@ case class Person(name: Text, age: Int)
 case class Troupe(players: List[Person], size: Int)
 
 // Recursion through a collection (#1431).
-case class Tree(value: Text, children: List[Tree]) derives CanEqual
+case class Tree(value: Text, children: List[Tree]) derives Discernible
 
 enum Color:
   case Red, Green, Blue
