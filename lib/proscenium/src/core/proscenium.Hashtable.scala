@@ -67,7 +67,7 @@ private[proscenium] object Hashtable:
 
   // Through `java.util.Objects`, which takes any value: the same calls as `hashCode` and
   // `equals`, with the identity test `equals` would make anyway done first.
-  def hash(key: Any): Int = if numeric(key) then key.## else java.util.Objects.hashCode(key)
+  def hash(key: Any): Int = if numeric(key) then scala.Universal.hash(key) else java.util.Objects.hashCode(key)
 
   def same(universal: Boolean, key: Any, found: Any): Boolean =
     if universal then key == found else java.util.Objects.equals(key, found)

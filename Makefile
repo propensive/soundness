@@ -50,6 +50,9 @@ check-while:
 check-escapes:
 	python3 etc/check-escape-count.py
 
+check-equality:
+	python3 etc/check-equality-count.py
+
 # The stdlib's `IArray` is not used: the frozen `Array[element]^{}` is the immutable array.
 check-iarray:
 	! grep -rnw --include='*.scala' --include='build.mill' IArray lib src tests build.mill
@@ -110,6 +113,7 @@ build: docs
 	python3 etc/check-compatibility.py
 	python3 etc/check-while-count.py
 	python3 etc/check-escape-count.py
+	python3 etc/check-equality-count.py
 	python3 etc/check-example-data.py
 	python3 etc/spelling.py --check
 	./mill soundness.all
@@ -212,4 +216,4 @@ matrix:
 	    $(foreach scala,3.6.1 3.6.2 3.6.3 3.6.4 3.7.0 3.7.1 3.7.1 main, \
 			    $(MAKE) bootstrap/$(scala):$(jdk);))
 
-.PHONY: publishLocal docs translations plumbing build dev ci check-givens check-while check-escapes check-scratch unsafety wasm-e2e doccheck fuelcheck test bench matrix attest verify-attest push release tools snapshot snapshot-prune xek-fetch
+.PHONY: publishLocal docs translations plumbing build dev ci check-givens check-while check-escapes check-equality check-scratch unsafety wasm-e2e doccheck fuelcheck test bench matrix attest verify-attest push release tools snapshot snapshot-prune xek-fetch

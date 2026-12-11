@@ -149,8 +149,8 @@ object Discernible extends Aggregate:
   // slower than `hashCode` and `equals`. The seeded hash reads every character, for a caller
   // (a Bloom filter) who needs more than the hash code's thirty-two bits.
   object Strings extends Derived[String]:
-    def digest(value: String): Long = value.hashCode.toLong
-    def hash(value: String): Long = finish(value.hashCode.toLong)
+    def digest(value: String): Long = scala.Universal.hashCode(value).toLong
+    def hash(value: String): Long = finish(scala.Universal.hashCode(value).toLong)
 
     def hash(value: String, seed: Long): Long =
       @scala.annotation.tailrec
@@ -308,7 +308,7 @@ object Discernible extends Aggregate:
     // Several primitives which fit in sixty-four bits together are one word: each cut to its
     // width, side by side. No two different sets of values make the same word.
     private def packable(members: scala.List[Member]): Boolean =
-      members.length > 1 && members.forall(_.part == Part.Primitive) &&
+      members.length > 1 && members.forall(member => scala.Universal.equal(member.part, Part.Primitive)) &&
         members.map { member => width(member.reader.tpe) }.sum <= 64
 
     private def packed(members: scala.List[Member], value: Term): Expr[Long] =
@@ -320,8 +320,8 @@ object Discernible extends Aggregate:
     private def recursive(tpe: TypeRepr): Boolean =
       val plain = tpe.dealias
 
-      rootSymbol != Symbol.noSymbol &&
-        (plain.typeSymbol == rootSymbol || plain.typeArgs.exists(recursive(_)))
+      !scala.Universal.equal(rootSymbol, Symbol.noSymbol) &&
+        (scala.Universal.equal(plain.typeSymbol, rootSymbol) || plain.typeArgs.exists(recursive(_)))
 
     private def precision(instance: Term): Part =
       if instance.tpe.widen <:< TypeRepr.of[Exact[?]] then Part.Precise else Part.Lossy
@@ -343,7 +343,7 @@ object Discernible extends Aggregate:
       case Some((parameter, body)) =>
         val map = new TreeMap:
           override def transformTerm(tree: Term)(owner: Symbol): Term = tree match
-            case ident: Ident if ident.symbol == parameter => value
+            case ident: Ident if scala.Universal.equal(ident.symbol, parameter) => value
             case other                                     => super.transformTerm(other)(owner)
 
         map.transformTerm(body)(Symbol.spliceOwner).changeOwner(Symbol.spliceOwner)
@@ -397,7 +397,7 @@ object Discernible extends Aggregate:
 
       val accumulator = new TreeAccumulator[Boolean]:
         def foldTree(found: Boolean, tree: Tree)(owner: Symbol): Boolean =
-          found || fallback.contains(tree.symbol) || tree.symbol == instance
+          found || fallback.contains(tree.symbol) || scala.Universal.equal(tree.symbol, instance)
           || foldOverTree(found, tree)(owner)
 
       accumulator.foldTree(false, tree)(Symbol.spliceOwner)
@@ -470,7 +470,7 @@ object Discernible extends Aggregate:
       ( members: scala.List[Member], left: Term, right: Term, residual: Boolean )
     :   Expr[Boolean] =
 
-      val (words, others) = members.partition(_.part != Part.Lossy)
+      val (words, others) = members.partition(member => !scala.Universal.equal(member.part, Part.Lossy))
 
       val tests: scala.List[Expr[Boolean]] =
         if !residual then (words ++ others).map(same(_, left, right, false))
@@ -489,7 +489,7 @@ object Discernible extends Aggregate:
 
       binding[self is Discernible](bound): references =>
         allotted(sought, references) match
-          case scala.List(member) if member.part != Part.Lossy =>
+          case scala.List(member) if !scala.Universal.equal(member.part, Part.Lossy) =>
             // `hash` and `equal` are written out again, though `Exact` has them: there they
             // call `word` on whichever instance it is, and here the word is in place.
             ' {
@@ -590,7 +590,7 @@ object Discernible extends Aggregate:
 
       switch[Boolean](members, ordinal):
         case Some(member) =>
-          if residual && member.part == Part.Precise then '{true}
+          if residual && scala.Universal.equal(member.part, Part.Precise) then '{true}
           else same(member, left, right, residual)
 
         case None =>
