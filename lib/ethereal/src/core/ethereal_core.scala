@@ -82,6 +82,21 @@ private[ethereal] def launcherBuildId(): Long =
   safely(System.properties.build.id[Long]()).or:
     safely((Classpath/"build.id").read[Text].trim.as[Long]).or(0L)
 
+// The launcher's path, as the client passes it, decoded. On macOS the client's own path keeps a
+// `..` as it was written, and a path decoded by Soundness may have no `.` or `..` among its
+// names, so these are resolved first, as written and without following symbolic links: a tool
+// is named by its launcher's file, which would take a symbolic link's target's name (#2740).
+private[ethereal] def launcherPath(script: Text)(using Tactic[Path.Error]): Path on Local =
+  val names = script.cut(t"/").fold(List[Text]()): (names, name) =>
+    if name == t"" || name == t"." then names
+    else if name != t".." then name :: names
+    else names match
+      case last :: rest if last != t".." => rest
+      case _                             => if script.starts(t"/") then names else name :: names
+
+  val resolved = names.reverse.join(t"/")
+  (if script.starts(t"/") then t"/$resolved" else resolved).as[Path on Local]
+
 def resident[bus <: Matchable](using resident: Resident over bus)
 :   (Resident over bus)^{resident} =
 
@@ -190,7 +205,7 @@ def cli[bus <: Matchable](using executive: Executive)
     try wipeState() finally jl.System.exit(0)
 
   val scriptPath: Optional[Path on Local] =
-    safely(System.properties.ethereal.script[Text]().as[Path on Local])
+    safely(launcherPath(System.properties.ethereal.script[Text]()))
 
   case class ScriptIdentity(size: Long, mtime: Long, hash: Text)
 
@@ -467,7 +482,7 @@ def cli[bus <: Matchable](using executive: Executive)
                 shellInput,
                 shellOutput,
                 shellError,
-                script.as[Path on Local],
+                launcherPath(script),
                 name,
                 startTime,
                 () => helpValue,

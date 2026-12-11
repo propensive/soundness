@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 5 0 15d5bba0c8b6eede1293627c429a7a1c
++       Pajaknya adalah pokok dikali tarif, dibulatkan ke satuan minor terdekat (setengah ke atas),
++       sehingga dua puluh persen dari £2.94, yaitu £0.588, adalah £0.59. Harga dalam satu mata
++       uang dapat ditambahkan, dikurangkan, dan dinegasikan, komponen demi komponen, serta dibagi
++       dengan `Double` (sebuah given anonim di objek pendamping). Harga ditampilkan sebagai jumlah
++       `#inclusive`-nya, dalam `Currency.Style` di cakupan; tampilkan `#principal` atau `#tax`
++       untuk jumlah tanpa pajak, atau pajaknya saja.
+
+@ 0 10 0 1d5190194e10fa8c144c9d30051d8ff1
++   entry .apply   harga dari pokok dan pajak dalam mata uang yang sama
++   entry .addable   menjumlahkan dua harga dalam satu mata uang, pokok dengan pokok dan pajak dengan pajak
++   entry .subtractable   mengurangkan satu harga dari harga lain dalam mata uang yang sama, komponen demi komponen
++   entry .negatable   menegasikan pokok dan pajak sebuah harga
++   entry .showable   menampilkan harga sebagai jumlah termasuk pajaknya, dalam gaya mata uang di cakupan
++   entry #Form   mata uangnya, sebagai kode ISO literalnya
++   entry #principal   jumlah tanpa pajak
++   entry #tax   pajak atas pokok
++   entry #effectiveTaxRate   pajak sebagai pecahan dari pokok
++   entry #inclusive   jumlah termasuk pajak: pokok ditambah pajak

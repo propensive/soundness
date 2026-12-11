@@ -71,6 +71,18 @@ object Tests extends Suite("money", m"Plutocrat tests"):
 
       . assert(_ == t"Received 3.01 EUR")
 
+      test(m"Show a negative monetary value with its sign first"):
+        import currencyStyles.localCurrencyStyle
+        (-Eur(1.99)).show
+
+      . assert(_ == t"-€1.99")
+
+      test(m"Show a negative amount of less than one unit"):
+        import currencyStyles.genericCurrencyStyle
+        (-Eur(0.05)).show
+
+      . assert(_ == t"-0.05 EUR")
+
       test(m"Add two amounts"):
         Eur(3.01) + Eur(0.02)
 
@@ -140,6 +152,30 @@ object Tests extends Suite("money", m"Plutocrat tests"):
 
       test(m"Prices in different currencies cannot be combined"):
         demilitarize(Eur(1.00).tax(0.175) + Gbp(1.00).tax(0.2))
+      . assert(!_.nil)
+
+      test(m"A price shows the amount including tax, with the currency's symbol"):
+        import currencyStyles.localCurrencyStyle
+        Gbp(2.30).tax(0.2).show
+
+      . assert(_ == t"£2.76")
+
+      test(m"A price in dollars shows with the dollar sign"):
+        import currencyStyles.localCurrencyStyle, currencies.Usd
+        Usd(1.99).tax(0.0).show
+
+      . assert(_ == t"$$1.99")
+
+      test(m"A price interpolates as its inclusive amount"):
+        import currencyStyles.genericCurrencyStyle
+        val price = Eur(3.00).tax(0.2)
+        t"Total: $price"
+
+      . assert(_ == t"Total: 3.60 EUR")
+
+      test(m"A price needs a currency style to be shown"):
+        demilitarize(Gbp(2.30).tax(0.2).show)
+
       . assert(!_.nil)
 
 

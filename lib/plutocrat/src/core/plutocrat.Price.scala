@@ -65,12 +65,12 @@ object Price:
     type Result = Price in currency
     def negate(price: price): Price in currency = Price(-price.principal, -price.tax)
 
-  // The amounts are in minor units, each with its currency code. The `Money` values are widened
-  // before their accessors are called: these are extensions on an opaque type.
-  given showable: [price <: Price] => price is Showable = price =>
-    val principal: Money = price.principal
-    val tax: Money = price.tax
-    t"Price(${principal.value} ${principal.currency}, ${tax.value} ${tax.currency})"
+  // A price is shown as the amount the buyer pays, its `inclusive` amount, in the currency style
+  // in scope, as `Money` is shown.
+  given showable: [currency: Currency, price <: Price in currency] => Currency.Style
+  =>  price is Showable =
+
+    _.inclusive.show
 
 
   def apply[currency <: Label](principal0: Money in currency, tax0: Money in currency)

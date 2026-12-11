@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 5 0 15d5bba0c8b6eede1293627c429a7a1c
++       Die Steuer ist der Grundbetrag mal dem Satz, auf die nächste Untereinheit gerundet (halb
++       aufwärts), sodass zwanzig Prozent von £2.94, also £0.588, £0.59 sind. Preise einer Währung
++       lassen sich komponentenweise addieren, subtrahieren und negieren und durch einen `Double`
++       teilen (ein anonymes Given im Begleitobjekt). Ein Preis wird als sein `#inclusive`-Betrag
++       im `Currency.Style` des Gültigkeitsbereichs angezeigt; für den Betrag ohne Steuer oder nur
++       die Steuer zeigt man `#principal` oder `#tax`.
+
+@ 0 10 0 1d5190194e10fa8c144c9d30051d8ff1
++   entry .apply   ein Preis aus einem Grundbetrag und einer Steuer in derselben Währung
++   entry .addable   addiert zwei Preise einer Währung, Grundbetrag zu Grundbetrag und Steuer zu Steuer
++   entry .subtractable   subtrahiert einen Preis komponentenweise von einem anderen derselben Währung
++   entry .negatable   negiert sowohl den Grundbetrag als auch die Steuer eines Preises
++   entry .showable   zeigt einen Preis als seinen Betrag mit Steuer, im Währungsstil des Gültigkeitsbereichs
++   entry #Form   die Währung, als ihr literaler ISO-Code
++   entry #principal   der Betrag ohne Steuer
++   entry #tax   die Steuer auf den Grundbetrag
++   entry #effectiveTaxRate   die Steuer als Bruchteil des Grundbetrags
++   entry #inclusive   der Betrag einschließlich Steuer: Grundbetrag plus Steuer

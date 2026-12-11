@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 4 0 14452631ab61b8560e400061aef35edb
++ Le vendeur, l'acheteur et l'administration fiscale voient trois nombres différents dans un même
++ prix, et chacun est un montant d'argent valide. Un `Price` contient séparément le principal et la
++ taxe, si bien que chacun est exact, et s'affiche comme le montant que paie l'acheteur. Les prix
++ s'additionnent principal à principal et taxe à taxe, et seulement dans une même devise.
+
+@ 0 1 0 12fadd735a9825340e86ade059a119c4
++   label Des prix en deux devises, additionnés
+
+% 0 1 0 0705e68fc9ef0c2409001b22002fc7c1
+
+% 0 2 0 0382a714403cc843001b8d398deabb9d
+
+@ 0 2 0 16289f41b5db216813cab4108b17d336
++   label Des prix en une seule devise, additionnés et affichés
++   highlight show  le montant que paie l'acheteur, taxe comprise
+
+% 0 2 0 19612dc2ef81c5500828b29ab273c767
+
+% 0 2 0 0634de1715242b760809e0970bb7d4c5

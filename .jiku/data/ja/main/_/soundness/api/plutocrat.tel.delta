@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 5 0 15d5bba0c8b6eede1293627c429a7a1c
++       税は本体価格に税率を掛け、最も近い補助単位に丸めたもの（半分は切り上げ）なので、£2.94 の二十パーセントである £0.588 は £0.59 になる。
++       同じ通貨の価格は成分ごとに加算、減算、符号反転ができ、`Double` で除算できる（コンパニオンにある無名の given による）。
++       価格はスコープにある `Currency.Style` で `#inclusive` の金額として表示される。税抜きの金額や税だけを表示するには `#principal` か `#tax` を表示する。
+
+@ 0 10 0 1d5190194e10fa8c144c9d30051d8ff1
++   entry .apply   同じ通貨の本体価格と税からの価格
++   entry .addable   一つの通貨の二つの価格を、本体価格は本体価格に、税は税に加算する
++   entry .subtractable   ある価格から同じ通貨の別の価格を、成分ごとに減算する
++   entry .negatable   価格の本体価格と税の両方の符号を反転する
++   entry .showable   価格を、スコープにある通貨スタイルで税込みの金額として表示する
++   entry #Form   通貨。リテラルの ISO コードとして表される
++   entry #principal   税抜きの金額
++   entry #tax   本体価格にかかる税
++   entry #effectiveTaxRate   本体価格に対する税の割合
++   entry #inclusive   税込みの金額。本体価格と税の和

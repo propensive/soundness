@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 5 0 15d5bba0c8b6eede1293627c429a7a1c
++       Podatek to kwota główna razy stawka, zaokrąglona do najbliższej jednostki pomocniczej
++       (połówki w górę), więc dwadzieścia procent z 2,94 £, czyli 0,588 £, to 0,59 £. Ceny w
++       jednej walucie się dodaje, odejmuje i neguje, składnik po składniku, oraz dzieli przez
++       `Double` (anonimowy given w obiekcie towarzyszącym). Cena jest wyświetlana jako jej kwota
++       `#inclusive`, w `Currency.Style` z zasięgu; dla kwoty bez podatku albo samego podatku
++       wyświetla się `#principal` lub `#tax`.
+
+@ 0 10 0 1d5190194e10fa8c144c9d30051d8ff1
++   entry .apply   cena z kwoty głównej i podatku w tej samej walucie
++   entry .addable   dodaje dwie ceny w jednej walucie, kwotę główną do kwoty głównej i podatek do podatku
++   entry .subtractable   odejmuje jedną cenę od innej w tej samej walucie, składnik po składniku
++   entry .negatable   neguje zarówno kwotę główną, jak i podatek ceny
++   entry .showable   wyświetla cenę jako jej kwotę z podatkiem, w stylu waluty z zasięgu
++   entry #Form   waluta, jako jej literałowy kod ISO
++   entry #principal   kwota bez podatku
++   entry #tax   podatek od kwoty głównej
++   entry #effectiveTaxRate   podatek jako ułamek kwoty głównej
++   entry #inclusive   kwota z podatkiem: kwota główna plus podatek

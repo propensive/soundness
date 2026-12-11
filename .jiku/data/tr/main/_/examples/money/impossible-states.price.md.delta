@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 4 0 14452631ab61b8560e400061aef35edb
++ Satıcı, alıcı ve vergi idaresi tek bir fiyatta üç farklı sayı görür ve her biri geçerli bir para
++ tutarıdır. Bir `Price` ana tutarı ve vergiyi ayrı tutar; böylece ikisi de kesindir ve alıcının
++ ödediği tutar olarak gösterilir. Fiyatlar ana tutar ana tutarla, vergi vergiyle toplanır ve
++ yalnızca aynı para biriminde.
+
+@ 0 1 0 12fadd735a9825340e86ade059a119c4
++   label İki para birimindeki fiyatlar, toplanmış
+
+% 0 1 0 0705e68fc9ef0c2409001b22002fc7c1
+
+% 0 2 0 0382a714403cc843001b8d398deabb9d
+
+@ 0 2 0 16289f41b5db216813cab4108b17d336
++   label Tek para birimindeki fiyatlar, toplanmış ve gösterilmiş
++   highlight show  alıcının ödediği, vergi dahil tutar
+
+% 0 2 0 19612dc2ef81c5500828b29ab273c767
+
+% 0 2 0 0634de1715242b760809e0970bb7d4c5

@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 5 0 15d5bba0c8b6eede1293627c429a7a1c
++       El impuesto es el principal por el tipo impositivo, redondeado a la unidad menor más
++       próxima (la mitad hacia arriba), así que el veinte por ciento de 2,94 £, 0,588 £, es 0,59
++       £. Los precios de una misma divisa se suman, se restan y se niegan, componente a
++       componente, y se dividen por un `Double` (un given anónimo del objeto compañero). Un precio
++       se muestra como su cantidad `#inclusive`, en el `Currency.Style` del ámbito; se muestra
++       `#principal` o `#tax` para la cantidad sin impuestos, o solo el impuesto.
+
+@ 0 10 0 1d5190194e10fa8c144c9d30051d8ff1
++   entry .apply   un precio a partir de un principal y un impuesto en la misma divisa
++   entry .addable   suma dos precios de una misma divisa, principal con principal e impuesto con impuesto
++   entry .subtractable   resta un precio de otro de la misma divisa, componente a componente
++   entry .negatable   niega tanto el principal como el impuesto de un precio
++   entry .showable   muestra un precio como su cantidad con impuestos, en el estilo de divisa del ámbito
++   entry #Form   la divisa, como su código ISO literal
++   entry #principal   la cantidad sin impuestos
++   entry #tax   el impuesto sobre el principal
++   entry #effectiveTaxRate   el impuesto como fracción del principal
++   entry #inclusive   la cantidad con impuestos: principal más impuesto

@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 4 0 14452631ab61b8560e400061aef35edb
++ Penjual, pembeli, dan otoritas pajak melihat tiga angka berbeda dalam satu harga, dan
++ masing-masing adalah jumlah uang yang sah. Sebuah `Price` menyimpan pokok dan pajak secara
++ terpisah, sehingga keduanya tepat, dan ditampilkan sebagai jumlah yang dibayar pembeli. Harga
++ dijumlahkan pokok dengan pokok dan pajak dengan pajak, dan hanya dalam satu mata uang.
+
+@ 0 1 0 12fadd735a9825340e86ade059a119c4
++   label Harga dalam dua mata uang, dijumlahkan
+
+% 0 1 0 0705e68fc9ef0c2409001b22002fc7c1
+
+% 0 2 0 0382a714403cc843001b8d398deabb9d
+
+@ 0 2 0 16289f41b5db216813cab4108b17d336
++   label Harga dalam satu mata uang, dijumlahkan dan ditampilkan
++   highlight show  jumlah yang dibayar pembeli, termasuk pajak
+
+% 0 2 0 19612dc2ef81c5500828b29ab273c767
+
+% 0 2 0 0634de1715242b760809e0970bb7d4c5

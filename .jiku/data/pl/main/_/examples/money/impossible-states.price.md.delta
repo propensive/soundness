@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 4 0 14452631ab61b8560e400061aef35edb
++ Sprzedawca, kupujący i urząd skarbowy widzą w jednej cenie trzy różne liczby, a każda z nich jest
++ prawidłową kwotą pieniędzy. `Price` przechowuje kwotę główną i podatek osobno, więc obie są
++ dokładne, i jest wyświetlany jako kwota, którą płaci kupujący. Ceny dodaje się kwotę główną do
++ kwoty głównej i podatek do podatku, i tylko w jednej walucie.
+
+@ 0 1 0 12fadd735a9825340e86ade059a119c4
++   label Ceny w dwóch walutach, dodane
+
+% 0 1 0 0705e68fc9ef0c2409001b22002fc7c1
+
+% 0 2 0 0382a714403cc843001b8d398deabb9d
+
+@ 0 2 0 16289f41b5db216813cab4108b17d336
++   label Ceny w jednej walucie, dodane i wyświetlone
++   highlight show  kwota, którą płaci kupujący, z podatkiem
+
+% 0 2 0 19612dc2ef81c5500828b29ab273c767
+
+% 0 2 0 0634de1715242b760809e0970bb7d4c5

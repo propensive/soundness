@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 5 0 15d5bba0c8b6eede1293627c429a7a1c
++       税额是本金乘以税率，舍入到最接近的辅币单位（四舍五入），因此 £2.94 的百分之二十，即 £0.588，为 £0.59。
++       同一货币的价格可以逐个分量地相加、相减和取负，也可以除以一个 `Double`（伴生对象中的一个匿名 given）。
++       价格显示为其 `#inclusive` 金额，使用作用域中的 `Currency.Style`；要显示不含税的金额或仅显示税款，就显示 `#principal` 或 `#tax`。
+
+@ 0 10 0 1d5190194e10fa8c144c9d30051d8ff1
++   entry .apply   由同一货币的本金和税额构成的价格
++   entry .addable   把同一货币的两个价格相加，本金加本金，税额加税额
++   entry .subtractable   从同一货币的另一个价格中逐个分量地减去一个价格
++   entry .negatable   对价格的本金和税额同时取负
++   entry .showable   以作用域中的货币样式，将价格显示为其含税金额
++   entry #Form   货币，以其字面量 ISO 代码表示
++   entry #principal   不含税金额
++   entry #tax   本金上的税额
++   entry #effectiveTaxRate   税额占本金的比例
++   entry #inclusive   含税金额：本金加税额

@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1ec339065d8ed92b098555f16a09b33d
++ Um `Price` é mostrado como a quantia que o comprador paga, a sua quantia `inclusive`, através do
++ estilo de moeda no âmbito. Para mostrar a quantia sem imposto, ou apenas o imposto, mostra-se o
++ membro a que se refere:

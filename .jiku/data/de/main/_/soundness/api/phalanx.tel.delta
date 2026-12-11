@@ -128,7 +128,7 @@ jiku 2 language
 +       flags.simd(_.exclusion)     // 93, the bits which an odd number of elements have
 +       ```
 +   entry #disjunction   die bitweise Disjunktion aller Elemente: die Bits, die irgendein Element hat, oder keine, wenn die Schleife keine Elemente hat
-+   entry #exclusion   die bitweise exklusive Disjunktion aller Elemente: die Bits, die eine ungerade Anzahl von Elementen hat, oder keine, wenn die Schleife keine Elemente hat
++   entry #exclusion   die bitweise exklusive Disjunktion aller Elemente: die Bits, die eine ungerade Anzahl von Elementen hat, oder keine bei leerer Schleife
 +   entry #sweep   die Werte der Lane als neues eingefrorenes Array, so lang wie die Schleife
 +       Es kann nur das Ganze dessen sein, was eine Schleife liefert.
 

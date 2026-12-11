@@ -128,7 +128,7 @@ jiku 2 language
 +       flags.simd(_.exclusion)     // 93, the bits which an odd number of elements have
 +       ```
 +   entry #disjunction   la disjonction bit à bit de tous les éléments : les bits que possède au moins un élément, ou aucun si la boucle n'a aucun élément
-+   entry #exclusion   la disjonction exclusive bit à bit de tous les éléments : les bits que possède un nombre impair d'éléments, ou aucun si la boucle n'a aucun élément
++   entry #exclusion   la disjonction exclusive bit à bit des éléments : les bits qu'a un nombre impair d'éléments, ou aucun si la boucle est vide
 +   entry #sweep   les valeurs de la voie sous forme d'un nouveau tableau gelé, aussi long que la boucle
 +       Il ne peut être que la totalité de ce que donne une boucle.
 

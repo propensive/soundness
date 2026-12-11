@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 4 0 1e4507efe3d9365f10e12ebc9c753221
++ O vendedor, o comprador e a autoridade fiscal veem três números diferentes num único preço, e
++ cada um é uma quantia de dinheiro válida. Um `Price` guarda o valor principal e o imposto
++ separadamente, pelo que ambos são exatos, e é mostrado como a quantia que o comprador paga. Os
++ preços somam-se principal com principal e imposto com imposto, e apenas numa mesma moeda.
+
+@ 0 1 0 085a68adfb7adbe000d74f2059713eca
++   label Preços numa só moeda, somados e mostrados
