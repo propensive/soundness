@@ -267,10 +267,13 @@ object Aggregate:
       val lefts = entries(left)
       val rights = entries(right)
 
-      lefts.size == rights.size && lefts.forall: entry =>
-        rights.get(entry(0)) match
-          case scala.Some(other) => values.equal(entry(1), other)
-          case _                 => false
+      // One read for each entry, against a default which is no value, so that no `Option`
+      // is made.
+      lefts.size == rights.size && lefts.forallEntry: (key, value) =>
+        val other = rights.getOrElse[Any](key, MapTable.Missing)
+
+        !scala.Universal.eq(scala.Universal.cast[AnyRef](other), MapTable.Missing)
+        && values.equal(value, other)
 
     def residual(left: self, right: self): Boolean = equal(left, right)
     private[proscenium] override def native: Boolean = keys.native && values.native

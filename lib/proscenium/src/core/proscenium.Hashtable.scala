@@ -64,12 +64,19 @@ private[proscenium] object Hashtable:
   def numeric(key: Any): Boolean =
     key.isInstanceOf[java.lang.Number] || key.isInstanceOf[java.lang.Character]
 
-  // Through `java.util.Objects`, which takes any value: the same calls as `hashCode` and
-  // `equals`, with the identity test `equals` would make anyway done first.
-  def hash(key: Any): Int = if numeric(key) then scala.Universal.hash(key) else java.util.Objects.hashCode(key)
+  // The key's own `hashCode` and `equals`, called from here and not through
+  // `java.util.Objects`: those methods are the whole JVM's, so the calls inside them have seen
+  // every class there is and are never inlined, where these have seen only the keys of
+  // tables. A key is never `null` here, since it is `marked`.
+  def hash(key: Any): Int =
+    if numeric(key) then scala.Universal.hash(key) else scala.Universal.hashCode(key)
+
+  def alike(key: Any, found: Any): Boolean =
+    Universal.eq(Universal.cast[AnyRef](key), Universal.cast[AnyRef](found))
+    || Universal.equals(key, found)
 
   def same(universal: Boolean, key: Any, found: Any): Boolean =
-    if universal then key == found else java.util.Objects.equals(key, found)
+    if universal then key == found else alike(key, found)
 
   // The position of `key` among the first `count` packed entries, or -1. `key` is `marked`.
   def scan(slots: scala.Array[Any], count: Int, key: Any): Int =
@@ -126,7 +133,7 @@ private[proscenium] object Hashtable:
         val found = slots(index << 1)
 
         if found == null then result = -1
-        else if hashes(index) == wanted && java.util.Objects.equals(key, found) then result = index
+        else if hashes(index) == wanted && alike(key, found) then result = index
         else index = (index + 1) & mask
 
     result
@@ -270,12 +277,45 @@ extends MapTable[key, value]:
 
   // Over the slot numbers rather than a cursor of its own: the stdlib's range iterator holds
   // the position, and the closures hold only the frozen table.
+  // The packed entries lie together at the front, so there is nothing to pass over.
   def iterator: scala.collection.Iterator[(key, value)] =
     def occupied(index: Int): Boolean = slots(index << 1) != null
 
-    scala.collection.Iterator.range(0, slots.length >> 1).filter(occupied(_)).map: index =>
+    val places =
+      if hashes.length == 0 then scala.collection.Iterator.range(0, count)
+      else scala.collection.Iterator.range(0, slots.length >> 1).filter(occupied(_))
+
+    places.map: index =>
       ( Universal.cast[key](Hashtable.unmarked(slots(index << 1))),
         Universal.cast[value](slots((index << 1) + 1)) )
+
+  // The keys alone, with no pair made for each: what a set of them is traversed by.
+  override def keysIterator: scala.collection.Iterator[key] =
+    def occupied(index: Int): Boolean = slots(index << 1) != null
+
+    val places =
+      if hashes.length == 0 then scala.collection.Iterator.range(0, count)
+      else scala.collection.Iterator.range(0, slots.length >> 1).filter(occupied(_))
+
+    places.map { index => Universal.cast[key](Hashtable.unmarked(slots(index << 1))) }
+
+  override def forallEntry(predicate: (key, value) => Boolean): Boolean =
+    val limit = if hashes.length == 0 then count << 1 else slots.length
+    var from = 0
+    var result = true
+
+    // Bounded by the table.
+    while result && from < limit do
+      val key = slots(from)
+
+      if key != null then
+        result =
+          predicate
+            ( Universal.cast[key](Hashtable.unmarked(key)), Universal.cast[value](slots(from + 1)) )
+
+      from += 2
+
+    result
 
   def foreachEntry[result](lambda: (key, value) => result): Unit =
     var from = 0
@@ -331,6 +371,24 @@ extends MapTable[key, value]:
     scala.collection.Iterator.range(0, hashes.length).filter(occupied(_)).map: index =>
       ( Universal.cast[key](Hashtable.unmarked(slots(index << 1))),
         Universal.cast[value](slots((index << 1) + 1)) )
+
+  override def forallEntry(predicate: (key, value) => Boolean): Boolean =
+    val limit = slots.length
+    var from = 0
+    var result = true
+
+    // Bounded by the table.
+    while result && from < limit do
+      val key = slots(from)
+
+      if key != null then
+        result =
+          predicate
+            ( Universal.cast[key](Hashtable.unmarked(key)), Universal.cast[value](slots(from + 1)) )
+
+      from += 2
+
+    result
 
   def foreachEntry[result](lambda: (key, value) => result): Unit =
     var from = 0
