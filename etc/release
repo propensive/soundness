@@ -19,12 +19,18 @@ title      Soundness
 # many compilers at once can see a partial view of the standard library, from dotty's JVM-global
 # jar-lookup cache, and fail capture checking on a module which compiles cleanly a moment later.
 # The documentation has a machine to itself, since `fuel compile`, run beside the Native
-# compilers in the one job a release used to be, was killed after thirteen minutes, as by the
-# kernel when memory runs out (0.82.0's first attempt).
+# compilers in the one job a release used to be, stopped after thirteen minutes without a word
+# (0.82.0's first attempt), and did so again on a machine of its own while Mill's daemon held
+# everything it had compiled for the test assembly.
 group      jvm       soundness.all.compile release.stageJvm
 group      js        soundness.js.compile release.stageJs
 group      native    soundness.native.compile release.stageNative
 group      docs      test.assembly release.docs
+
+# The heap of the daemon `fuel compile` starts. Without it, the JVM takes a quarter of the
+# machine's memory, four gigabytes on a release's, where a whole compile of the documentation has
+# had six on a developer's machine.
+env        FUEL_JAVA_OPTIONS -Xmx10g
 
 # Every released module must resolve to the tag before anything leaves the machine. Both compiler
 # plugins (which shipped a stale 0.63.0 inside the 0.64.0 release), plus a component and its
