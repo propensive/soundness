@@ -234,17 +234,17 @@ final class Dag[node] private[acyclicity]
 
   @targetName("removeNode")
   infix def - (node: node)(using Dysasymptotic.LinearScan): Dag[node] =
-    Dag.unchecked(Search.rerouted(adjacency, node, origins(node), Set.vacant(discernible)))
+    Dag.unchecked(Search.rerouted(adjacency, scala.collection.Iterator.single(node), false))
 
   // Rerouting predecessors to successors cannot create a cycle: every predecessor already
   // reaches every successor through the node being dropped.
   def bypass(node: node)(using Dysasymptotic.LinearScan): Dag[node] =
-    Dag.unchecked(Search.rerouted(adjacency, node, origins(node), successors(node)))
+    Dag.unchecked(Search.rerouted(adjacency, scala.collection.Iterator.single(node), true))
 
   // Bypasses several nodes one at a time, so that connectivity through a run of dropped nodes
   // is preserved. (A `Set`, not a predicate: a lambda argument cannot be told from a node.)
   def bypassAll(nodes: Set[node])(using Dysasymptotic.LinearScan): Dag[node] =
-    Set.iterator(nodes).foldLeft(this)(_.bypass(_))
+    Dag.unchecked(Search.rerouted(adjacency, Set.iterator(nodes), true))
 
   private def induced(keep: Set[node]): Dag[node] = Dag.unchecked(Search.induced(adjacency, keep))
 
