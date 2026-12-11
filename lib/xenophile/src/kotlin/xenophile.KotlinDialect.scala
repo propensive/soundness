@@ -387,9 +387,12 @@ object KotlinDialect extends Dialect:
     // First declaration wins per name, as `groupBy(_.name).mapValues(_.head)` did: a fold keeps
     // that without needing a non-emptiness proof for each group's head.
     val prototypes: Map[Text, Prototype] =
-      entries.fold(Map[Text, Prototype]()): (accumulated, entry) =>
-        if accumulated.defines(entry.name) then accumulated
-        else accumulated.define(entry.name, entry.prototype)
+      val registry = Registry[Text, Prototype]()
+
+      entries.each: entry =>
+        if !registry.holds(entry.name) then registry(entry.name) = entry.prototype
+
+      Map.freeze(registry)
 
     // `Map#map` maps values with the keys preserved.
     val jvmMembers: Map[Text, List[JvmMember]] = entries.group(_.name).map(_.map(_.member))

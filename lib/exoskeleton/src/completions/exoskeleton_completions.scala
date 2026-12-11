@@ -129,6 +129,8 @@ def helpTree
 
   def probe(prefix: List[Text]): Probe =
     val focus = prefix.size
+    // one empty word joins the few a command line has
+    import denominative.dysasymptotics.linearEdit
     val textArguments = prefix :+ t""
     val synthesized = Cli.arguments(textArguments, focus, Unset, Prim)
 
@@ -194,7 +196,9 @@ def helpTree
             operands.at(flag),
             required.has(flag) )
 
-      val known = flags.fold(inherited)(_ :+ _)
+      val pool = Set.thaw(inherited)
+      flags.each(pool.put(_))
+      val known = Set.freeze(pool)
 
       // Deduplicated by `core` — the native `distinct` compares whole elements — keeping the
       // first occurrence of each; the fold accumulates in reverse, hence the `reverse`.
@@ -202,8 +206,15 @@ def helpTree
         suggestions.fold(Nil: List[Suggestion]): (seen, suggestion) =>
           if seen.exists(_.core == suggestion.core) then seen else suggestion :: seen
 
+      // the prefixes on the path from the root, shared by every subcommand below it
+      val seen2 =
+        import denominative.dysasymptotics.linearEdit
+        seen :+ prefix
+
       val children =
         distinctSuggestions.reverse.bind: suggestion =>
+          // a subcommand's path is as short as the command tree is deep
+          import denominative.dysasymptotics.linearEdit
           val childPrefix = prefix :+ suggestion.core
 
           // An operand *value* (a filename, a `select` option) is offered at the cursor exactly
@@ -217,7 +228,7 @@ def helpTree
                     suggestion.core,
                     suggestion.description,
                     suggestion.group,
-                    seen :+ prefix,
+                    seen2,
                     known ) )
 
       Help
@@ -263,6 +274,8 @@ package executives:
             Nil =>
 
           val parts0 = rawLine.cut(t" ")
+          // one empty word joins the few a command line has
+          import denominative.dysasymptotics.linearEdit
           val parts = if cursor > rawLine.length then parts0 :+ t"" else parts0
           // A single documented stdlib view: locating the cursor's word needs a running scan
           // and then several already-guarded positional reads over its result.

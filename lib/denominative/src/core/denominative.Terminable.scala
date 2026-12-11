@@ -90,14 +90,14 @@ object Truncable:
     _.init
 
   // Dropping the last element copies the whole spine.
-  given list: [element, list <: List[element]] => (complexity: Dysasymptotic.LinearSize)
+  given list: [element, list <: List[element]] => (complexity: Dysasymptotic.LinearEdit)
   =>  list is Truncable to List[element] =
     List.lead(_)
 
   // The rebuilt array is fresh and exclusive until it is frozen. An empty array truncates
   // to itself.
   given frozenArray: [element: scala.reflect.ClassTag, array <: (Array[element]^{})]
-  =>  ( complexity: Dysasymptotic.LinearSize )
+  =>  ( complexity: Dysasymptotic.LinearEdit )
   =>  array is Truncable to (Array[element]^{}) =
     value =>
       // Read through the JVM view: the subtype-parametric receiver carries a `.rd` the

@@ -39,6 +39,7 @@ import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import discriminables.yamlByTypeDiscriminable
 import denominative.dysasymptotics.linearSize
+import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 case class DPerson(name: Text, age: Int, email: Text) derives Discernible
 case class DContact(person: DPerson, city: Text) derives Discernible

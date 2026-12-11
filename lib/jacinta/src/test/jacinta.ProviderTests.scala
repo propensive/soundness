@@ -35,6 +35,7 @@ package jacinta
 import soundness.*
 import denominative.dysasymptotics.linearAccess // the suite indexes small fixture lists
 import denominative.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
+import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 import codepages.utf8Codepage
 import emailAddressInterfaces.soundnessEmailAddress

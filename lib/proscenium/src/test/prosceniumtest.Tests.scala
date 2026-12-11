@@ -342,22 +342,26 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"defining a key on a built map leaves the original as it was"):
         val original = cast
+        import dysasymptotics.linearEdit
         val extended = original.define(t"Yorick", 7)
         (original.size, original.at(t"Yorick"), extended.size, extended.at(t"Yorick"))
       . assert(_ == (6, Unset, 7, 7))
 
       test(m"a built map that has been defined on still equals the literal"):
         val original = cast
+        import dysasymptotics.linearEdit
         original.define(t"Yorick", 7)
         original == literal
       . assert(_ == true)
 
       test(m"omitting a key from a built map removes only that key"):
+        import dysasymptotics.linearEdit
         cast.omit(t"Claudius")
       . assert(_ == Map(t"Hamlet" -> 30, t"Ophelia" -> 18, t"Laertes" -> 25, t"Gertrude" -> 50,
           t"Horatio" -> 30))
 
       test(m"omitting a key that is not there gives an equal map"):
+        import dysasymptotics.linearEdit
         cast.omit(t"Yorick")
       . assert(_ == literal)
 
@@ -379,6 +383,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           map(5) = t"five"
           map(1L) = t"uno"
 
+        import dysasymptotics.linearEdit
         (numbers.size, numbers.at(1), numbers.at(2.0), numbers.define(6, t"six").at(1L))
       . assert(_ == (5, t"uno", t"two", t"uno"))
 
@@ -390,6 +395,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           map(t"Laertes") = 25
           map(t"Gertrude") = 50
 
+        import dysasymptotics.linearEdit
         (keyed.size, keyed.at(null), keyed.defines(null), keyed.define(t"Horatio", 30).at(null))
       . assert(_ == (5, 0, true, 0))
 
@@ -733,6 +739,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         val weights = Map.build[Weight, Int]: map =>
           for pounds <- 1 to 10 do map(Weight(pounds.toDouble)) = pounds
 
+        import dysasymptotics.linearEdit
         val more = weights.define(Weight(Double.NaN), 0).define(Weight(Double.NaN), -1)
         (more.size, more.at(Weight(Double.NaN)), more.omit(Weight(Double.NaN)).size, weights.size)
       . assert(_ == (11, -1, 10, 10))
@@ -743,6 +750,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           map(Weight(0.0)) = 2
 
         val doubled = Map.map(weights, (value: Int) => value*2)
+        import dysasymptotics.linearEdit
         (doubled.size, doubled.at(Weight(Double.NaN)), doubled.define(Weight(Double.NaN), 0).size)
       . assert(_ == (2, 2, 2))
 
@@ -755,6 +763,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"an empty map of derived keys keeps its instance"):
         val empty = Map.build[Weight, Int] { map => () }
+        import dysasymptotics.linearEdit
         val one = empty.define(Weight(Double.NaN), 1).define(Weight(Double.NaN), 2)
         (empty.size, empty.nil, one.size)
       . assert(_ == (0, true, 1))
@@ -1013,11 +1022,13 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       . assert(_ == Map.empty[Int, Int])
 
       test(m"defining a key on an unboxed map gives a map with them all"):
+        import dysasymptotics.linearEdit
         val more = squares.define(1, -1).define(0, -2)
         (more.size, more.at(1), more.at(0), squares.at(1), squares.at(0), more.at(7919))
       . assert(_ == (1001, -1, -2, Unset, 0, 1))
 
       test(m"omitting a key from an unboxed map leaves the rest"):
+        import dysasymptotics.linearEdit
         val fewer = squares.omit(0).omit(7919)
         (fewer.size, fewer.at(0), fewer.at(7919), fewer.at(-7919), squares.size)
       . assert(_ == (998, Unset, Unset, 1, 1000))
@@ -1934,3 +1945,57 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         val after = Map.freeze(registry)
         (Map.size(before), Map.probe(before, t"Lear", -1), Map.size(after), Map.probe(after, t"Lear", -1))
       . assert(_ == (1, 80, 2, 81))
+
+    suite(m"Single edits and thawing"):
+      test(m"defining one key of a map is refused without its gate"):
+        demilitarize:
+          val map: Map[Text, Int] = Map(t"Lear" -> 80).define(t"Kent", 48)
+        . map(_.message)
+      . assert(!_.nil)
+
+      test(m"defining one key of a map compiles once the gate is imported"):
+        demilitarize:
+          import dysasymptotics.linearEdit
+          val map: Map[Text, Int] = Map(t"Lear" -> 80).define(t"Kent", 48)
+        . map(_.message)
+      . assert(_.nil)
+
+      test(m"adding one element to a set is refused without its gate"):
+        demilitarize:
+          val set: Set[Int] = Set(2, 3, 5) :+ 7
+        . map(_.message)
+      . assert(!_.nil)
+
+      test(m"appending to a list is not enabled by the size gate"):
+        demilitarize:
+          import dysasymptotics.linearSize
+          val list: List[Int] = List(2, 3, 5) :+ 7
+        . map(_.message)
+      . assert(!_.nil)
+
+      test(m"a thawed map is edited in place, and the original is unchanged"):
+        val court = Map(t"Lear" -> 80, t"Kent" -> 48)
+        val registry = Map.thaw(court)
+        registry(t"Edgar") = 29
+        registry(t"Lear") = 81
+        val later = Map.freeze(registry)
+
+        ( Map.size(court), Map.probe(court, t"Lear", -1), Map.size(later),
+          Map.probe(later, t"Lear", -1), Map.probe(later, t"Kent", -1) )
+      . assert(_ == (2, 80, 3, 81, 48))
+
+      test(m"a thawed set is edited in place, and the original is unchanged"):
+        val primes = Set(2, 3, 5)
+        val pool = Set.thaw(primes)
+        pool.put(7)
+        val later = Set.freeze(pool)
+        (Set.size(primes), Set.has(primes, 7), Set.size(later), Set.has(later, 7), Set.has(later, 2))
+      . assert(_ == (3, false, 4, true, true))
+
+      test(m"a thawed ledger keeps its order, and the original is unchanged"):
+        val court = Ledger(t"Lear" -> 80, t"Kent" -> 48)
+        val register = Ledger.thaw(court)
+        register(t"Edgar") = 29
+        val later = Ledger.freeze(register)
+        (Ledger.defines(court, t"Edgar"), later.to[List].map(_(0)))
+      . assert(_ == (false, List(t"Lear", t"Kent", t"Edgar")))

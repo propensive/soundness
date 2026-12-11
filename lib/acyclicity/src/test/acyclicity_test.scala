@@ -37,6 +37,7 @@ import soundness.*
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import dysasymptotics.{linearScan, linearSize}
+import dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 object Tests extends Suite("dag", m"Acyclicity Tests"):
   def run(): Unit =

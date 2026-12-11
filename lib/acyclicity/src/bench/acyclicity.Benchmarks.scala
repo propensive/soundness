@@ -57,6 +57,8 @@ import vacuous.*
 import org.jgrapht.graph.{DefaultDirectedGraph, DefaultEdge, DirectedAcyclicGraph}
 import com.google.common.graph.{GraphBuilder, Graphs, MutableGraph, Traverser}
 
+import denominative.dysasymptotics.linearEdit // the single edit is what is measured
+
 // The shape of the input. Node `i` depends only on nodes below it, so every generated graph is
 // acyclic by construction, and each shape stresses something different: depth, fan-in, diamonds
 // (and so the size of the closure), density, or the two-to-four dependencies of a real build.

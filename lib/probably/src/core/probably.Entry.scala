@@ -97,6 +97,9 @@ final class Entry(val id: Test.Id, val kind: Entry.Kind):
   // not-yet-seen axes (emergent axes extend the axis list as their coordinates arrive) and
   // registers each axis's values in first-appearance order.
   def cell(coordinates: List[(Axis.Spec, Axis.Value)]): Tally = mutex:
+    // an entry has a few axes, each of a few values, kept in the order they were first seen
+    import denominative.dysasymptotics.linearEdit
+
     coordinates.each: (axis, value) =>
       if !axes0.has(axis) then axes0 = axes0 :+ axis
       val seen = ticks0(_.at(axis)).or(Nil)

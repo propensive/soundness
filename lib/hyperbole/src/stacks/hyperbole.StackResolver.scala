@@ -126,6 +126,8 @@ extends StackTrace.Resolver:
             // frame's owner, but only the compiled name can name the frame itself.
             if definition.kind == Kind.Class then
               val name = StackResolver.display(definition.name)
+              // a definition has a handful of owners
+              import denominative.dysasymptotics.linearEdit
               ((chain :+ name).join(t"."), frame.method.method)
             else
               (chain.join(t"."), StackResolver.display(definition.name))

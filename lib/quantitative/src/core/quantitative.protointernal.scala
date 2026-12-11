@@ -127,15 +127,16 @@ trait protointernal extends caps.Pure:
     // other's, and its power is the two powers combined, a dimension which a map lacks counting
     // as the power zero; a dimension whose power comes to zero is dropped.
     private def combine(that: UnitsMap)(combined: (Int, Int) => Int): UnitsMap =
-      val all = that.map.fold(map): (state, entry) =>
-        val power = entry(1).power
+      val registry = Map.thaw(map)
 
-        val unitPower = state.at(entry(0)).lay(UnitPower(entry(1).ref, combined(0, power))): own =>
-          UnitPower(own.ref, combined(own.power, power))
+      Map.visit(that.map): (dimension, other) =>
+        val power = other.power
 
-        state.define(entry(0), unitPower)
+        registry(dimension) =
+          registry.at(dimension).lay(UnitPower(other.ref, combined(0, power))): own =>
+            UnitPower(own.ref, combined(own.power, power))
 
-      new UnitsMap(all.filter(_(1).power != 0))
+      new UnitsMap(Map.freeze(registry).filter(_(1).power != 0))
 
     def apply(types: List[UnitPower])(using Quotes): Optional[Type] =
       types.filter(_.power != 0) match
@@ -146,6 +147,8 @@ trait protointernal extends caps.Pure:
           Unset
 
     def sub(dimension: DimensionRef, unit: UnitRef, power: Int): UnitsMap =
+      // one dimension's unit is replaced, among the handful a quantity has
+      import denominative.dysasymptotics.linearEdit
       new UnitsMap(map.define(dimension, UnitPower(unit, power)))
 
     def unit(dimension: DimensionRef): Optional[UnitRef] = map.at(dimension).let(_.ref)

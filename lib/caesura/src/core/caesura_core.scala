@@ -115,7 +115,7 @@ package optics:
 
   private def withCell(row: Dsv, name: String, value: Text): Dsv =
     // A row has few cells, so copying them to replace one is cheap.
-    import denominative.dysasymptotics.linearSize
+    import denominative.dysasymptotics.linearEdit
 
     row.columns.let(_(name.tt)).lay(row): index => row.copy(data = row.data.define(index.z, value))
 

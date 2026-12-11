@@ -130,6 +130,9 @@ object WebIdlDialect extends Dialect:
     def collect(name: Text, visiting: Set[Text]): Map[Text, Prototype] =
       if visiting.has(name) then types.at(name).or(empty)
       else
+        // the names on the path from the root, shared by every branch below, and as few as the
+        // hierarchy is deep
+        import denominative.dysasymptotics.linearEdit
         val visiting2 = visiting :+ name
         val own = types.at(name).or(empty)
 

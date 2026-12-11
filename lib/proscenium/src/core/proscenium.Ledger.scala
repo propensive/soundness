@@ -123,6 +123,11 @@ object Ledger:
   def freeze[key, value](consume register: Register[key, value]^): Ledger[key, value] =
     of(register.result())
 
+  // A register holding a copy of the ledger's entries in their order, kept as the ledger keeps
+  // them, as `Map.thaw` is a registry holding a map's.
+  def thaw[key, value](ledger: Ledger[key, value]): Register[key, value]^ =
+    ledger.unfreeze[value]()
+
   // `.to(Ledger)` support (see `List`): the conversion is on `Ledger.type` only, so it cannot
   // expose members of `Ledger` values.
   given factory: [key, value] => (discernible: key is Discernible)

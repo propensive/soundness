@@ -548,6 +548,8 @@ derives Discernible:
   // RelativeLocationPath` production.
   private def append(step: XPath.Step): XPath = expression match
     case XPath.Expression.Route(origin, steps) =>
+      // a path has a handful of steps
+      import denominative.dysasymptotics.linearEdit
       XPath(XPath.Expression.Route(origin, steps :+ step))
 
     case other =>
@@ -567,6 +569,8 @@ derives Discernible:
   // the filter expression): `XPath.deep(t"div").where(...)` is `//div[...]`.
   def where(predicate: into[XPath.Expression]): XPath = expression match
     case XPath.Expression.Route(origin, steps) =>
+      // a step has a handful of predicates
+      import denominative.dysasymptotics.linearEdit
       val stdlibSteps = steps.stdlib
 
       if stdlibSteps.isEmpty then origin match

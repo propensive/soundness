@@ -44,6 +44,7 @@ import aperture.*
 import contingency.*
 import denominative.*
 import denominative.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
+import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 import fulminate.*
 import larceny.*
 import gastronomy.*

@@ -95,19 +95,18 @@ package teletypeables:
       case 4 => palette.accent4
       case _ => palette.accent5
 
-    def dedup[element](todo: List[element], seen: Set[element] = Set(), done: List[element] = Nil)
+    def dedup[element: Discernible](todo: List[element], seen: Pool[element]^, done: List[element])
     :   List[element] =
 
       todo.absolve match
         case Nil          => done.reverse
 
         case head :: tail =>
-          if seen.has(head) then dedup(tail, seen, done)
-          else dedup(tail, seen :+ head, head :: done)
+          if seen.admit(head) then dedup(tail, seen, head :: done) else dedup(tail, seen, done)
 
     val packages: Map[Text, Color in Srgb] =
 
-      dedup[Text](stack.frames.map(_.method.prefix), Set(), Nil)
+      dedup[Text](stack.frames.map(_.method.prefix), Pool[Text](), Nil)
       . indexed.map: (prefix, index) => prefix -> accent(index.n0)
       . to[Map]
 

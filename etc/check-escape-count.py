@@ -64,7 +64,7 @@ CASTS = ['anyRefCast', 'captureCast']
 # the dot and the name may be separated by spaces. The shapes overlap neither each other nor
 # anything above; a bridge that fits none of them counts in `stdlib` alone.
 BRIDGE = re.compile(r'\.\s*stdlib\b')
-GATE = re.compile(r'\.\s*stdlib\s*(?:\.\s*(?:head|last|headOption|length|size|isEmpty|nonEmpty)\b|\()')
+GATE = re.compile(r'\.\s*stdlib\s*(?:\.\s*(?:head|last|headOption|length|size|isEmpty|nonEmpty|updated|removed|incl|excl)\b|\()')
 ROUND = re.compile(r'\.\s*stdlib\s*\.\s*to(?:\(|List\b|Vector\b|Set\b|Seq\b|Map\b|Array\b)|\bfrom\([^()]*\.\s*stdlib\b')
 ITERATOR = re.compile(r'\.\s*stdlib\s*\.\s*iterator\b')
 SHAPE = re.compile(r'\.\s*stdlib\b\s*(\.\s*\w+|\()?')

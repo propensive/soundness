@@ -54,10 +54,11 @@ import vacuous.*
 object TestEvent:
   object Ref:
     def of(id: Test.Id): Ref =
-      def names(id: Test.Id): List[Text] =
-        id.suite.let { suite => names(suite.id) }.or(Nil) :+ id.label.or(id.name.text)
+      def names(id: Test.Id, inner: List[Text]): List[Text] =
+        val all = id.label.or(id.name.text) :: inner
+        id.suite.lay(all) { suite => names(suite.id, all) }
 
-      Ref(id.id, id.name.text, id.label, names(id), id.codepoint.source, id.codepoint.line)
+      Ref(id.id, id.name.text, id.label, names(id, Nil), id.codepoint.source, id.codepoint.line)
 
   // A test's (or suite's) identity on the wire: the stable 6-hex hash, the display name, the
   // optional moniker, the full name-or-moniker path from the root suite to this entry (`path`

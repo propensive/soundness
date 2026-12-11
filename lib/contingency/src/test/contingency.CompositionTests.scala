@@ -37,6 +37,7 @@ import contingency.strategies.throwUnsafely
 
 import errorDiagnostics.stackTracesDiagnostics
 import denominative.dysasymptotics.linearSize
+import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 case class CErrorA(value: Int)(using Diagnostics) extends Error(m"composition error a: $value")
 case class CErrorB(value: Int)(using Diagnostics) extends Error(m"composition error b: $value")

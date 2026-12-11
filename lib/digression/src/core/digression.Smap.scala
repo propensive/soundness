@@ -229,7 +229,7 @@ case class Smap(generated: Text, default: Text, strata: Map[Text, Smap.Stratum])
   def expand(line: Int): Optional[Smap.Expansion] =
     if real(line) then Unset else
       @tailrec
-      def recur(line: Int, seen: Set[Int], origins: List[Smap.Origin]): Smap.Expansion =
+      def recur(line: Int, seen: Pool[Int]^, origins: List[Smap.Origin]): Smap.Expansion =
         if real(line) then Smap.Expansion(origins.reverse, line)
         else
           val origins2 = stratum.let(_.origin(line)).lay(origins):
@@ -238,11 +238,14 @@ case class Smap(generated: Text, default: Text, strata: Map[Text, Smap.Stratum])
               Smap.Origin(file.name, file.path, input, cls) :: origins
 
           debug.let(_(line)) match
-            case (_, next: Int) if !seen.has(next) => recur(next, seen :+ next, origins2)
+            case (_, next: Int) if seen.admit(next) => recur(next, seen, origins2)
 
             case _ =>
               Smap.Expansion(origins2.reverse, Unset)
 
-      recur(line, Set(line), List()) match
+      val seen = Pool[Int]()
+      seen.add(line)
+
+      recur(line, seen, List()) match
         case expansion if expansion.inlined.nil => Unset
         case expansion                          => expansion

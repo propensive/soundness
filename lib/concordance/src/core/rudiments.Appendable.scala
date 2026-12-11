@@ -41,7 +41,7 @@ import prepositional.*
 // collection are gated on the acknowledgement of that linear cost, like `Countable`.
 object Appendable:
   // Appending to a `List` copies all of it: O(n), so the instance demands the marker.
-  given list: [element, list <: List[element]] => (complexity: Dysasymptotic.LinearSize)
+  given list: [element, list <: List[element]] => (complexity: Dysasymptotic.LinearEdit)
   =>  list is Appendable by element =
     (list, element) => Universal.cast[list](List.append(list, element))
 
@@ -53,11 +53,15 @@ object Appendable:
     (chain, element) => Chain.append(chain, element)
 
   // A `Set` has no ends, so `:+` is plain membership addition (the stdlib's `set + element`).
-  given set: [element, set <: Set[element]] => set is Appendable by element =
+  // The table behind a frozen set is copied whole to add one element to it: O(n), so the
+  // instance demands the marker.
+  given set: [element, set <: Set[element]] => (complexity: Dysasymptotic.LinearEdit)
+  =>  set is Appendable by element =
+
     (set, element) => Universal.cast[set](Set.insert(set, element))
 
   // The frozen array is rebuilt in full: O(n), so the instance demands the marker.
-  given frozenArray: [element: scala.reflect.ClassTag] => (complexity: Dysasymptotic.LinearSize)
+  given frozenArray: [element: scala.reflect.ClassTag] => (complexity: Dysasymptotic.LinearEdit)
   =>  (Array[element]^{}) is Appendable by element =
     (array, element) =>
       val result: Array[element]^ = Array.allocate[element](array.length + 1)

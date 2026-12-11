@@ -37,6 +37,7 @@ import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
 import denominative.dysasymptotics.linearSize
+import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 // The pragma as a compound (§8) and the inline schema its children may be
 // (§8.4): the margin an indented pragma sets, the constraints on the pragma

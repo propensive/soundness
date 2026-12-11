@@ -59,11 +59,11 @@ object internal:
 
     def set(using enumerable: enumeration is Enumerable): Set[enumeration] =
       var value: Long = flags
-      var set: Set[enumeration] = Set()
+      val pool = Pool[enumeration]()
 
       while (value != 0) do
         val position = jl.Long.numberOfTrailingZeros(value)
-        set = set :+ enumerable.values.readUnchecked(position)
+        pool.add(enumerable.values.readUnchecked(position))
         value &= value - 1
 
-      set
+      Set.freeze(pool)

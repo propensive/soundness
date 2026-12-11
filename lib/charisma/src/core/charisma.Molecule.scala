@@ -62,6 +62,9 @@ object Molecule:
             List(PeriodicTable.H -> hydrogenCount)
 
         val rest =
+          // two elements are left out of one molecule's few
+          import denominative.dysasymptotics.linearEdit
+
           molecule.elements.omit(PeriodicTable.C).omit(PeriodicTable.H)
           . to[List].order(_(0).symbol)
 

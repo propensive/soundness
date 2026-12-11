@@ -94,8 +94,8 @@ object Kotlin:
   // bridge is resolved once per call shape into a cached `MethodHandle` and invoked through it —
   // the same linkage-time trade the Panama backend makes for `dlsym`.
   object Runtime:
-    // An immutable map in an atomic cell, so the read every call makes takes no lock.
-    private val handles: Atomic.Ref[Map[String, jli.MethodHandle]] = Atomic.Ref(Map())
+    // Filled one handle at a time, so it is a shared registry and not a map copied on each fill.
+    private val handles: Registry.Shared[String, jli.MethodHandle] = Registry.Shared()
 
     // Unwraps a facade returned from an adapted lambda, so Kotlin/Java receives the raw value.
     def dispatch(result: Any | Null): Object | Null = result match
@@ -119,7 +119,7 @@ object Kotlin:
 
       val key = s"${owner.getName}#$name#${arguments.length}"
 
-      val handle = handles().at(key).or:
+      val handle = handles(_.at(key)).or:
         val found =
           owner.getMethods.nn.find: method =>
             method.nn.getName == name && method.nn.getParameterCount == arguments.length
@@ -127,7 +127,7 @@ object Kotlin:
           . map: method => jli.MethodHandles.lookup.nn.unreflect(method.nn).nn
           . getOrElse(throw IllegalStateException(s"no $name bridge on ${owner.getName}"))
 
-        handles.revise(_.define(key, found))
+        handles(_(key) = found)
         found
 
       // The `java.util.List` overload, not the varargs one: an array splice cannot flow into

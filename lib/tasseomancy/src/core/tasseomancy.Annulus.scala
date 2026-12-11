@@ -112,7 +112,7 @@ object Annulus:
           val depth = nodes.fold(0): (acc, node) => acc.max(Map.at(ranks, node) + 1)
           def sizeOf(node: node): Double = weighted.weight(node).max(0.0)
 
-          var middles: Map[node, Double] = Map()
+          val middles = Registry[node, Double]()
           var bands: List[Band[node]] = Nil
 
           List.range(0, depth).each: rank =>
@@ -129,7 +129,8 @@ object Annulus:
 
               if countOf(dependencies) == 0 then fallback else
                 val (sines, cosines) = dependencies.fold((0.0, 0.0)): (acc, dependency) =>
-                  val middle = Map.at(middles, dependency)
+                  // a dependency is in an earlier ring, so it has been placed; one that has not counts as zero
+                  val middle = middles.at(dependency).or(0.0)
                   (acc(0) + sin(middle).double, acc(1) + cos(middle).double)
 
                 if sines.abs + cosines.abs < Scale.tolerance then fallback else
@@ -143,7 +144,7 @@ object Annulus:
               val size = sizeOf(node)
               val sweep = if total <= 0.0 then 2.0*π/count else 2.0*π*size/total
               val end = start + sweep
-              middles = Map.define(middles, node, (start + end)/2.0)
+              middles(node) = (start + end)/2.0
               start = end
               Sector(node, end - sweep, end, size) :: acc
 

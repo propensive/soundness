@@ -376,18 +376,20 @@ object Arranger:
       // that each decision sees the hiding already done.
       val ascending = prioritized(captions).reverse
 
-      val visibility = ascending.fold(Map[Int, Boolean]()): (acc, entry) =>
+      val visibility = Registry[Int, Boolean]()
+
+      ascending.each: entry =>
         val (caption, ordinal) = entry
 
         val collides = settled.at(ordinal.z).lay(false): candidate =>
           val peers = ordinals.fold(0.0): (sum, other) =>
-            if other == ordinal || !acc.at(other).or(true) then sum
+            if other == ordinal || !visibility.at(other).or(true) then sum
             else settled.at(other.z).lay(sum): peer => sum + candidate.conflict(peer, leaderWidth)
 
           peers + score(candidate, obstacles, Nil, Nil, canvas, leaderWidth) > 0.0
 
         val hidden = collides && caption.fallback == Caption.Fallback.Hide
-        acc.define(ordinal, !hidden)
+        visibility(ordinal) = !hidden
 
       captions.indexed.map: (caption, ordinal) =>
         val visible = visibility.at(ordinal.n0).or(true)

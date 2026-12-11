@@ -143,6 +143,8 @@ object CHeader:
 
         . to[Map]
 
+      // one library's functions are added, once, to the structures
+      import denominative.dysasymptotics.linearEdit
       val all = if functions.nil then structs else structs.define(library, functions)
       resolve(all, typedefs)
 

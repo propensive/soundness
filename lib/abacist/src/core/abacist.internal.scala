@@ -132,6 +132,9 @@ object internal:
           recur
             ( tail,
               ' {
+                  // one entry for each unit of the few a count is made of
+                  import denominative.dysasymptotics.linearEdit
+
                   ( $term.define
                       ( ${unitPower.ref.designation}+Universal.cast[Text](${Term(power)}), $value ) )
                 } )

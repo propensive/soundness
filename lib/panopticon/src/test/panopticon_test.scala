@@ -35,6 +35,8 @@ package panopticon
 import soundness.*
 import denominative.dysasymptotics.linearAccess // the suite indexes small fixture lists
 
+import dysasymptotics.linearEdit // the single edit is what is under test
+
 case class Play(title: String, hero: Person)
 case class Person(name: String, age: Int, speech: Speech)
 case class Speech(opening: String, lines: Int)

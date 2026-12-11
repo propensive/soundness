@@ -103,7 +103,7 @@ object Contrastable:
           val rightOnly: Set[Text] = rightExtra.map(_.show)
 
           def describe(set: Set[Text]): Text =
-            ( if set.size > 5 then set.to[List].keep(4) :+ t"…${(set.size - 4).show.subscripts}"
+            ( if set.size > 5 then set.to[List].keep(4) + List(t"…${(set.size - 4).show.subscripts}")
               else set.to[List] )
 
             . join(t"{", t", ", t"}")

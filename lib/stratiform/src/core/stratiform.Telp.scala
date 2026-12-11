@@ -292,7 +292,10 @@ case class Telp(components: List[Text]) derives Discernible:
   // `/person/name`.
   def prepend(component: Text): Telp = Telp(component :: components)
 
-  def / (component: Text): Telp = Telp(components :+ component)
+  def / (component: Text): Telp =
+    // a pointer is as short as the document is deep
+    import denominative.dysasymptotics.linearEdit
+    Telp(components :+ component)
 
   // Resolution per telp.md §4, over the assigned semantic model: the
   // context element is a `Tel.Element` as produced by `Tel.Type.assign`

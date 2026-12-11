@@ -83,16 +83,16 @@ object internal:
     else arr
 
   private def preprocess(parts: List[String]): (List[String], Set[Int]) =
-    var spreads: Set[Int] = Set()
+    val spreads = Pool[Int]()
 
     val cleaned: List[String] = parts.indexed.map: (part, idx) =>
       if idx.n0 > 0 && part.startsWith("*") then
-        spreads = spreads :+ (idx.n0 - 1)
+        spreads.put(idx.n0 - 1)
         part.substring(1).nn
       else
         part
 
-    (cleaned, spreads)
+    (cleaned, Set.freeze(spreads))
 
   // Reuses `YamlPath`'s own `Decodable` for validation: the literal is decoded
   // at macro-expansion time and, if it fails, the `YamlPath.Error`'s offset is
@@ -598,14 +598,14 @@ object internal:
                 $accept && $scrutinee.isObject &&
                   {
                     val n = $scrutinee.objectSize
-                    var keysSet = Set.empty[String]
+                    val keysSet = Pool[String]()
                     var k = 0
 
                     while k < n do
-                      keysSet = keysSet :+ $scrutinee.objectKey(k)
+                      keysSet.put($scrutinee.objectKey(k))
                       k += 1
 
-                    ${Term(literalKeys)}.all(keysSet.has(_))
+                    ${Term(literalKeys)}.all(keysSet.holds(_))
                   }
               }
           else
@@ -615,14 +615,14 @@ object internal:
                     val n = $scrutinee.objectSize
 
                     n == ${Term(literalKeys.length)} && {
-                      var keysSet = Set.empty[String]
+                      val keysSet = Pool[String]()
                       var k = 0
 
                       while k < n do
-                        keysSet = keysSet :+ $scrutinee.objectKey(k)
+                        keysSet.put($scrutinee.objectKey(k))
                         k += 1
 
-                      ${Term(literalKeys)}.all(keysSet.has(_))
+                      ${Term(literalKeys)}.all(keysSet.holds(_))
                     }
                   }
               }

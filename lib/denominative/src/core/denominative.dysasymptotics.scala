@@ -59,10 +59,19 @@ package denominative
 // dysasymptotic there — a granularity artefact, not policy.)
 object Dysasymptotic:
   // Computing the length of a strict linked structure — `List.size`, and the size-derived
-  // ordinal operations `gamut`/`limit`/`ult`/`pen`/`ant` — or rebuilding a structure wholesale
-  // for a bounded-scope change — `:+` on a `List`, and `:+`/`+:`/`lead`/`define` on a frozen
-  // array: O(n) in the data outside the scope.
+  // ordinal operations `gamut`/`limit`/`ult`/`pen`/`ant`: O(n) in the data outside the scope.
   sealed trait LinearSize
+
+  // Rebuilding a structure wholesale for a change to one of its elements — `define` and `omit`
+  // on a `Map` or a `Ledger`, `:+` on a `Set` or a `List`, and `:+`/`+:`/`lead`/`define`/`omit` on
+  // a frozen array: the one entry is the scope, and every other is copied, so the cost is O(n) in
+  // the data outside it. A structure made by many such changes costs O(n²); it should be filled
+  // in place — a `Registry`, a `Pool`, a `Register` or an exclusive `Array` — and frozen.
+  @scala.annotation.implicitNotFound
+    ( "this changes one entry by copying the whole collection, which is O(n): fill a Registry, a "+
+      "Pool, a Register or an Array in place and freeze it where entries are added one at a "+
+      "time, or accept the cost of this one change with `import dysasymptotics.linearEdit`" )
+  sealed trait LinearEdit
 
   // Positional access into a strict linked structure — indexing a `List` via `at` — a walk
   // whose cost is the distance of the subject from the head. `prim`/`sec`/`ter` stay free:
@@ -84,3 +93,4 @@ package dysasymptotics:
   given linearAccess: Dysasymptotic.LinearAccess = new Dysasymptotic.LinearAccess {}
   given unboundedSize: Dysasymptotic.UnboundedSize = new Dysasymptotic.UnboundedSize {}
   given linearScan: Dysasymptotic.LinearScan = new Dysasymptotic.LinearScan {}
+  given linearEdit: Dysasymptotic.LinearEdit = new Dysasymptotic.LinearEdit {}
