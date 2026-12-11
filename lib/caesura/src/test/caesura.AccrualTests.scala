@@ -38,6 +38,7 @@ import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import dsvFormats.csvWithHeaderFormat
 import denominative.dysasymptotics.linearSize
+import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 case class ARecord(name: Text, age: Int, height: Int) derives Discernible
 

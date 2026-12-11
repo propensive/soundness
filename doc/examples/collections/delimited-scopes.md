@@ -9,6 +9,8 @@ compile
 frame
   label Grown one entry at a time
   code
+      import dysasymptotics.linearEdit
+
       val court = Map(t"Lear" -> 80).define(t"Kent", 48).define(t"Gloucester", 60)
 frame
   label Filled within a block

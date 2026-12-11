@@ -148,7 +148,7 @@ here an error which collects positions and faults. `validate` does the collectin
 block says how each fault joins the accumulation, and its `protect` block does the decoding.
 
 ```scala
-import dysasymptotics.linearSize
+import dysasymptotics.{linearSize, linearEdit}
 
 case class DecodeIssues(items: List[(Int, Charset.Error)] = Nil)(using Diagnostics)
 extends Error(m"${items.size} decoding issues"):

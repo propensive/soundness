@@ -37,6 +37,7 @@ import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
 import denominative.dysasymptotics.linearSize
+import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 // Key fields (spec §20): the `key` flag on `Field`, its schema validity
 // constraints (E219–E221, §20.1), the monotone-OR layer merge (§20.3), the

@@ -44,6 +44,7 @@ import galilei.javaPath
 import codepages.asciiCodepage
 import strategies.throwUnsafely
 import denominative.dysasymptotics.linearSize
+import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 object Tests extends Suite("tar", m"Bitumen Tests"):
   def run(): Unit =

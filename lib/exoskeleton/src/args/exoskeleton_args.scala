@@ -103,6 +103,9 @@ package interpreters:
     :   Commandline =
 
       def push(): Commandline = current.lay(Commandline(arguments.reverse)): current =>
+        // one parameter joins the few a command line has
+        import denominative.dysasymptotics.linearEdit
+
         commandline.copy
           ( parameters = commandline.parameters.define(current, arguments.reverse) )
 
@@ -123,7 +126,8 @@ package interpreters:
                   List.range(0, flag.length - 2).map: index =>
                     key.copy(format = Argument.Format.CharFlag(index.z)) -> (Nil: List[Argument])
 
-                init :+ (key.copy(format = Argument.Format.CharFlag((flag.length - 2).z)), values)
+                val last = key.copy(format = Argument.Format.CharFlag((flag.length - 2).z))
+                init + List((last, values))
               else
                 List:
                   key.copy(format = Argument.Format.CharFlag(Prim)) ->

@@ -227,7 +227,7 @@ private[facsimile] object PdfWriter:
   :   Unit =
 
     val number = pdf.nextNumber()
-    val rows = (numbers :+ number).distinct.sort
+    val rows = (number :: numbers).distinct.sort
 
     // `/W [1 4 2]`: one byte of entry type, four of offset — enough for any file this side of
     // 4 GB — and two of generation.
@@ -289,6 +289,8 @@ private[facsimile] object PdfWriter:
         val payload = encryption.lay(stored): (guard, number, generation) =>
           guard.encryptStream(stored, number, generation)
 
+        // one entry of a stream's small dictionary is set
+        import denominative.dysasymptotics.linearEdit
         val entries = body.entries.define(t"Length", Cos.Integral(payload.length.toLong))
         raw(CosWriter.dictionaryBytes(entries))
         ascii(t"\nstream\n")

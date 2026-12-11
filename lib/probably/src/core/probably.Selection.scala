@@ -109,6 +109,8 @@ object Selection:
       // intersects with the first, so `tag:slow tag:network` means slow AND network.
       else if argument.starts(t"tag:") then
         val tags: Set[Text] = argument.skip(4).cut(t",").filter(_ != t"").to[Set]
+        // a selection has as many terms as the command line gave it
+        import denominative.dysasymptotics.linearEdit
         if tags.nil then selection else selection.copy(tags = selection.tags :+ tags)
       // `not:<term>` subtracts: the inner term is parsed as a selection of its own, and any
       // cell it would admit is excluded. Each `not:` is independent (they union), so
@@ -118,9 +120,15 @@ object Selection:
       else if argument.starts(t"not:") then
         val exclusion = parse(List(argument.skip(4)))
 
+        // a selection has as many terms as the command line gave it
+        import denominative.dysasymptotics.linearEdit
+
         if exclusion.trivial then selection
         else selection.copy(exclusions = selection.exclusions :+ exclusion)
       else
+        // a selection has as many terms as the command line gave it
+        import denominative.dysasymptotics.linearEdit
+
         constraint(argument).lay(selection.copy(terms = selection.terms :+ term(argument))):
           constraint => selection.copy(constraints = selection.constraints :+ constraint)
 

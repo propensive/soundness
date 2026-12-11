@@ -37,6 +37,7 @@ import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
 import denominative.dysasymptotics.linearSize
+import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 // Corpus-driven schema-validity (E2xx) and validation (E3xx) conformance:
 // the sibling of `stratiform_test.scala`'s "Negative corpus (E1xx parsing)"

@@ -36,6 +36,7 @@ import soundness.*
 import soundness.collationComparable
 import soundness.collations.codepointCollation
 import denominative.dysasymptotics.{linearAccess, linearSize} // the suite indexes small lists
+import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 import soundness.sortingAlgorithms.timsort
 
 case class Person(name: Text, age: Int)
@@ -802,19 +803,19 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == List(1, 2, 3))
 
       test(m"define replaces a frozen array element"):
-        import denominative.dysasymptotics.linearSize
+        import denominative.dysasymptotics.linearEdit
         val xs: Array[Int]^{} = Array.tabulate(3)(_ + 1)
         xs.define(Prim, 10).to[List]
       . assert(_ == List(10, 2, 3))
 
       test(m"omit removes a frozen array element"):
-        import denominative.dysasymptotics.linearSize
+        import denominative.dysasymptotics.linearEdit
         val xs: Array[Int]^{} = Array.tabulate(4)(_ + 1)
         xs.omit(Sec).to[List]
       . assert(_ == List(1, 3, 4))
 
       test(m"omit outside a frozen array returns it unchanged"):
-        import denominative.dysasymptotics.linearSize
+        import denominative.dysasymptotics.linearEdit
         val xs: Array[Int]^{} = Array.tabulate(3)(_ + 1)
         xs.omit(Quat).to[List]
       . assert(_ == List(1, 2, 3))

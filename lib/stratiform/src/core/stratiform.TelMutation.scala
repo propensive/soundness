@@ -52,6 +52,10 @@ trait TelMutation:
   import Mutation.Error.Reason
 
   object Mutation:
+    // Every operation here is one edit of a document which is otherwise kept, and copies the
+    // arrays on the path to what it changes, once each.
+    import denominative.dysasymptotics.linearEdit
+
     // §22.2 `reorder-groups` is a directed move: the addressed group's
     // blocks are placed immediately before or immediately after the other
     // group's blocks.

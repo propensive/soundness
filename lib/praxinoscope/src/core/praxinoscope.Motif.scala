@@ -866,18 +866,18 @@ object Motif:
           "word"   -> word,
           "xdigit" -> Ranges('0', '9').union(Ranges('A', 'F')).union(Ranges('a', 'f')) )
 
-    private val unicodeClasses: Atomic.Ref[Map[String, Optional[Ranges]]] = Atomic.Ref(Map())
+    private val unicodeClasses: Registry.Shared[String, Optional[Ranges]] = Registry.Shared()
 
     // A Unicode general category (`L`, `Lu`, `Nd`, …) or script (`Greek`, `Han`, …) by the name
     // RE2's `\p{…}` uses, or `Unset` if no such class exists. `Any` is RE2's name for the whole
     // domain. General categories are matched by prefix, so the one-letter `L` is the union of
     // `Lu`, `Ll`, `Lt`, `Lm` and `Lo`, exactly as RE2 defines it.
     def unicode(name: String): Optional[Ranges] =
-      val known = unicodeClasses()
-
-      if known.defines(name) then known.at(name) else
+      // A class which does not exist is remembered as `Unset`, so whether the name is known is
+      // asked apart from what is known of it; nothing is ever removed between the two.
+      if unicodeClasses(_.defines(name)) then unicodeClasses(_.fetch(name, Unset)) else
         val made = compute(name)
-        unicodeClasses.revise(_.define(name, made))
+        unicodeClasses(_(name) = made)
         made
 
     private def compute(name: String): Optional[Ranges] =

@@ -782,10 +782,11 @@ class Whatwg() extends Dom:
 
   val attributes: Dictionary[Attribute] =
     val list: List[(Text, Attribute)] =
-      Whatwg.membersOfType[honeycomb.Attribute]
-      . fold(proscenium.Map[Text, Attribute]()): (map, next) =>
-          map.define(next.label, map.at(next.label).let(_.merge(next)).or(next))
+      val registry = Registry[Text, Attribute]()
 
-      . to[List]
+      Whatwg.membersOfType[honeycomb.Attribute].each: next =>
+        registry(next.label) = registry.at(next.label).let(_.merge(next)).or(next)
+
+      proscenium.Map.freeze(registry).to[List]
 
     Dictionary(list*)

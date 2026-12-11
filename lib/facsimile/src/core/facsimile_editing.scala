@@ -48,6 +48,10 @@ import vacuous.*
 // as the stdlib-indexed form it replaces did.
 import denominative.dysasymptotics.{linearAccess, linearSize}
 
+// Every operation in this file is one edit of a document which is otherwise kept: each sets or
+// adds one entry of a page's or the catalog's small dictionary.
+import denominative.dysasymptotics.linearEdit
+
 // The low-level write surface. These operations are extension methods on the write-granted
 // handle — `(Pdf & Granting[Grant.Write])^`, as galilei gates its `write` — so they exist
 // only inside a scope opened with `Write`; reading is available in every mode on bare `Pdf`.

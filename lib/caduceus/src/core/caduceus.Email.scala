@@ -87,4 +87,6 @@ case class Email(headers: Map[Text, Text], message: Email.Message) extends Docum
   def attachments: List[Asset] = message.attachments
 
   def attach[attachable: Attachable](attachment: attachable): Email =
+    // one attachment joins the few an email has
+    import denominative.dysasymptotics.linearEdit
     copy(message = message.copy(attachments = attachments :+ attachable.attachment(attachment)))

@@ -40,8 +40,12 @@ trait Formulable:
 
   @targetName("plus")
   infix def + (formulable: Formulable): Chemical.Formula = Chemical.Formula:
-    formulable.formula.molecules.fuse(formula.molecules):
-      state.define(next(0), formula.molecules(next(0)).or(0) + next(1))
+    val register = Ledger.thaw(formula.molecules)
+
+    Ledger.visit(formulable.formula.molecules): (molecule, count) =>
+      register(molecule) = formula.molecules(molecule).or(0) + count
+
+    Ledger.freeze(register)
 
   @targetName("netForward")
   infix def --> (rhs: Formulable): Chemical.Equation =

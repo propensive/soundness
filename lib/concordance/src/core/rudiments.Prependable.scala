@@ -47,7 +47,7 @@ object Prependable:
   given chain: [element] => Chain[element] is Prependable by element =
     (chain, element) => Chain.prepend(chain, element)
 
-  given frozenArray: [element: scala.reflect.ClassTag] => (complexity: Dysasymptotic.LinearSize)
+  given frozenArray: [element: scala.reflect.ClassTag] => (complexity: Dysasymptotic.LinearEdit)
   =>  (Array[element]^{}) is Prependable by element =
     (array, element) =>
       val result: Array[element]^ = Array.allocate[element](array.length + 1)

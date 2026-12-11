@@ -290,7 +290,7 @@ report them together: validating a form, or parsing a document. `raise`, unlike 
 an error and continues, and `accrue` folds the recorded errors into one:
 
 ```scala
-import dysasymptotics.linearSize
+import dysasymptotics.{linearSize, linearEdit}
 
 case class Invalid(problems: List[Text])(using Diagnostics)
 extends Error(m"${problems.size} problems")

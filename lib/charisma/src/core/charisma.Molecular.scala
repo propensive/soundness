@@ -42,8 +42,12 @@ trait Molecular extends Formulable:
   @targetName("with")
   infix def * (moleculable: Molecular): Molecule =
     val elements2 =
-      moleculable.molecule.elements.fuse(molecule.elements):
-        state.define(next(0), molecule.elements(next(0)).or(0) + next(1))
+      val registry = Map.thaw(molecule.elements)
+
+      Map.visit(moleculable.molecule.elements): (element, count) =>
+        registry(element) = molecule.elements(element).or(0) + count
+
+      Map.freeze(registry)
 
     Molecule(elements2, molecule.charge + moleculable.molecule.charge)
 

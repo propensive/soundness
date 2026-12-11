@@ -83,7 +83,9 @@ extension [form](range: prepositional.`in`[denominative.Interval, form])
     denominative.tabulate(range)(lambda)
 
 package dysasymptotics:
-  export denominative.dysasymptotics.{linearSize, linearAccess, unboundedSize, linearScan}
+  export
+    denominative.dysasymptotics
+    . { linearSize, linearAccess, unboundedSize, linearScan, linearEdit }
 
 package ordinalTextualizables:
   export
