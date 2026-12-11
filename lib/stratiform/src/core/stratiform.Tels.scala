@@ -1187,12 +1187,8 @@ object Tels extends Tels2:
       case scalar: Scalar => scalar
 
       case Reference(name) =>
-        schema.scalars.stdlib.find(_.name == name) match
-          case scala.Some(definition) =>
-            definition.scalar
-
-          case scala.None =>
-            if builtinScalar(name) then Scalar(Array.empty) else Unset
+        schema.scalars.seek(_.name == name).let(_.scalar).or:
+          if builtinScalar(name) then Scalar(Array.empty) else Unset
 
       case _ => Unset
 

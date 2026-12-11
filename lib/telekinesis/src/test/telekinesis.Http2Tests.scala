@@ -45,7 +45,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
       Array.from(hex.s.grouped(2).map(Integer.parseInt(_, 16).toByte))
 
     def hex(data: Data): Text =
-      data.to[List].map(b => String.format("%02x", java.lang.Integer.valueOf(b & 0xff)).nn).stdlib.mkString.tt
+      data.to[List].map(b => String.format("%02x", java.lang.Integer.valueOf(b & 0xff)).nn.tt).join
 
     def ascii(text: Text): Data = Array.unsafeFrozen(text.s.getBytes("US-ASCII").nn)
 

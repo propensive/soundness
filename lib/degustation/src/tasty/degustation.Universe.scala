@@ -417,7 +417,7 @@ object Universe:
         case result => abstraction(result)
 
     case Tree.RefinedTpt(underlying, refinements) =>
-      refinements.stdlib.foldLeft(typeOf(underlying)): (parent, refinement) =>
+      refinements.fold(typeOf(underlying)): (parent, refinement) =>
         refinement match
           case Tree.ValDef(_, name, tpt, _, _)   => Type.Refined(parent, name.text, typeOf(tpt))
           // A parameterless method's info is an expression type, as a declaration's is.
@@ -1811,12 +1811,10 @@ class Universe(source: Universe.Source):
 
   // Every term member called `name` along the linearization, declaring class first.
   def termsIn(info: Universe.ClassInfo, name: Text): List[(Universe.ClassInfo, Member)] =
-    linearization(info).stdlib.flatMap: className =>
-      classOf(className).lay(scala.List()): owner =>
+    linearization(info).bind: className =>
+      classOf(className).lay(Nil): owner =>
         owner.members.filter: m => m.name == name && (m.kind == Kind.Def || m.kind == Kind.Val)
-          . map((owner, _)).stdlib
-
-    . to(List)
+          . map((owner, _))
 
   // The class's linearization by full name: itself, then its parents' linearizations from the
   // last parent to the first, each contributing only the classes not yet seen.
