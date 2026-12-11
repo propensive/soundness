@@ -498,7 +498,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // trigger stays opt-in) and by the `Tel.Field` given in `Tel2` (elements
     // resolve through the fallback chain). Sealed per the codec-thunk
     // pattern: a by-name parameter cannot be named in a capture set.
-    def iterable[collection <: Iterable, element]
+    def iterable[collection[_], element]
       ( field: => (element is Tel.Parsing)^ )
       ( using factory: Factory[element, collection[element]], tactic: Tactic[Tel.Error] )
     :   collection[element] is Tel.Parsable =
@@ -3491,12 +3491,12 @@ object Tel extends Tel2, TelMutation, TelRevision:
     Universal.cast[list[element] is Tel.Parsable]:
       Tel.Parsable.iterable[scala.collection.immutable.List, element](parsable)
 
-  given setParsable: [set <: Set, element]
+  given setParsable: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Tel.Error] )
   =>  ( parsable: => (element is Tel.Parsable)^ )
   =>  set[element] is Tel.Parsable =
     Universal.cast[set[element] is Tel.Parsable]:
-      Tel.Parsable.iterable[scala.collection.immutable.Set, element](parsable)
+      Tel.Parsable.iterable[Set, element](parsable)
 
   given seriesParsable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Tel.Error] )

@@ -1594,13 +1594,13 @@ object Yaml extends Yaml1, Dynamic:
     Universal.cast[(list[element] is Decodable in Yaml)^{tactic, caps.any}]:
       iterable[scala.collection.immutable.List, element]
 
-  given setDecodable: [set <: Set, element]
+  given setDecodable: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Yaml.Error],
         foci:   Foci[Yaml.Focus] )
   =>  ( decodable: => (element is Decodable in Yaml)^ )
   =>  ( (set[element] is Decodable in Yaml)^{tactic, caps.any} ) =
     Universal.cast[(set[element] is Decodable in Yaml)^{tactic, caps.any}]:
-      iterable[scala.collection.immutable.Set, element]
+      iterableOf[Set, element]
 
   given seriesDecodable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Yaml.Error],
@@ -1616,6 +1616,16 @@ object Yaml extends Yaml1, Dynamic:
         foci:      Foci[Yaml.Focus] )
   =>  ( decodable: => (element is Decodable in Yaml)^ )
   =>  ( (collection[element] is Decodable in Yaml)^{tactic, decodable} ) =
+    iterableOf[collection, element]
+
+  // The same for any type that can be built one element at a time, which a `Set`, being
+  // no standard-library collection, is as well.
+  private def iterableOf[collection[_], element]
+    ( using factory:   Factory[element, collection[element]],
+            tactic:    Tactic[Yaml.Error],
+            foci:      Foci[Yaml.Focus] )
+    ( using decodable: => (element is Decodable in Yaml)^ )
+  :   ( (collection[element] is Decodable in Yaml)^{tactic, decodable} ) =
     // An honest capability, as `optional` above.
     yaml =>
       yaml.root.asMatchable match
@@ -1738,8 +1748,10 @@ object Yaml extends Yaml1, Dynamic:
   given setAliasEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Yaml)^ )
   =>  ( (set[element] is Encodable in Yaml)^ ) =
-    Universal.cast[(set[element] is Encodable in Yaml)^]:
-      iterableEncodable[scala.collection.immutable.Set, element]
+    // A `Set` is no standard-library collection, so it is encoded through its view.
+    val inner = iterableEncodable[scala.collection.immutable.Set, element]
+    val outer: (Set[element] is Encodable in Yaml)^{encodable} = set => inner.encoded(set.stdlib)
+    Universal.cast[(set[element] is Encodable in Yaml)^](outer)
 
   given seriesAliasEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Yaml)^ )
@@ -6263,6 +6275,14 @@ object Yaml extends Yaml1, Dynamic:
     =>  ( factory: Factory[element, collection[element]] )
     =>  ( field: => (element is Yaml.Field)^ )
     =>  ( (collection[element] is Yaml.Field)^{field} ) =
+      iterableOf[collection, element]
+
+    // The same for any type that can be built one element at a time, which a `Set`, being
+    // no standard-library collection, is as well.
+    private def iterableOf[collection[_], element]
+      ( using factory: Factory[element, collection[element]] )
+      ( using field: => (element is Yaml.Field)^ )
+    :   ( (collection[element] is Yaml.Field)^{field} ) =
 
       new Field:
         type Self = collection[element]
@@ -6292,11 +6312,11 @@ object Yaml extends Yaml1, Dynamic:
       Universal.cast[(list[element] is Yaml.Field)^{field}]:
         iterable[scala.collection.immutable.List, element]
 
-    given set: [set <: Set, element] => (field: => (element is Yaml.Field)^)
+    given set: [set <: Set, element: Discernible] => (field: => (element is Yaml.Field)^)
     =>  ( (set[element] is Yaml.Field)^{field} ) =
 
       Universal.cast[(set[element] is Yaml.Field)^{field}]:
-        iterable[scala.collection.immutable.Set, element]
+        iterableOf[Set, element]
 
     given series: [sequence <: Sequence, element] => (field: => (element is Yaml.Field)^)
     =>  ( (sequence[element] is Yaml.Field)^{field} ) =
@@ -6684,8 +6704,15 @@ object Yaml extends Yaml1, Dynamic:
     given set: [set <: Set, element] => (writable: (element is Yaml.Writable)^)
     =>  ( (set[element] is Yaml.Writable)^{writable} ) =
 
-      Universal.cast[(set[element] is Yaml.Writable)^{writable}]:
-        iterable[scala.collection.immutable.Set, element]
+      // A `Set` is no standard-library collection, so it is written through its view.
+      val inner = iterable[scala.collection.immutable.Set, element]
+
+      val outer: (Set[element] is Yaml.Writable)^{writable} =
+        new Writable:
+          type Self = Set[element]
+          def write(value: Set[element], out: Yaml.Out^): Unit = inner.write(value.stdlib, out)
+
+      Universal.cast[(set[element] is Yaml.Writable)^{writable}](outer)
 
     given series: [sequence <: Sequence, element] => (writable: (element is Yaml.Writable)^)
     =>  ( (sequence[element] is Yaml.Writable)^{writable} ) =
