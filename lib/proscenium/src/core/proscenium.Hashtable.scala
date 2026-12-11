@@ -68,15 +68,31 @@ private[proscenium] object Hashtable:
   // `java.util.Objects`: those methods are the whole JVM's, so the calls inside them have seen
   // every class there is and are never inlined, where these have seen only the keys of
   // tables. A key is never `null` here, since it is `marked`.
+  // An `Int`'s universal hash is itself, which is asked for directly: the key of a table is
+  // more often that than any other number.
   def hash(key: Any): Int =
-    if numeric(key) then scala.Universal.hash(key) else scala.Universal.hashCode(key)
+    if key.isInstanceOf[java.lang.Integer] then Universal.cast[java.lang.Integer](key).intValue
+    else if numeric(key) then scala.Universal.hash(key)
+    else scala.Universal.hashCode(key)
 
   def alike(key: Any, found: Any): Boolean =
     Universal.eq(Universal.cast[AnyRef](key), Universal.cast[AnyRef](found))
     || Universal.equals(key, found)
 
   def same(universal: Boolean, key: Any, found: Any): Boolean =
-    if universal then key == found else alike(key, found)
+    if universal then matching(key, found) else alike(key, found)
+
+  // `==` on two numbers, which the standard library answers by asking what each of them is:
+  // two `Int`s or two `Long`s, which is what the keys of a table nearly always are, are
+  // compared as those, and anything else is left to it.
+  def matching(key: Any, found: Any): Boolean =
+    if key.isInstanceOf[java.lang.Integer] && found.isInstanceOf[java.lang.Integer] then
+      Universal.cast[java.lang.Integer](key).intValue
+      == Universal.cast[java.lang.Integer](found).intValue
+    else if key.isInstanceOf[java.lang.Long] && found.isInstanceOf[java.lang.Long] then
+      Universal.cast[java.lang.Long](key).longValue
+      == Universal.cast[java.lang.Long](found).longValue
+    else key == found
 
   // The position of `key` among the first `count` packed entries, or -1. `key` is `marked`.
   def scan(slots: scala.Array[Any], count: Int, key: Any): Int =
@@ -89,6 +105,84 @@ private[proscenium] object Hashtable:
       if same(universal, key, slots(index << 1)) then result = index else index += 1
 
     result
+
+  // The hashes of the first `count` packed keys, in their order: what a frozen table of them
+  // keeps, so that a key is compared only with an entry whose hash is its own.
+  def digest(slots: scala.Array[Any], count: Int): scala.Array[Int]^ =
+    val hashes: scala.Array[Int]^ = new scala.Array[Int](count)
+    var index = 0
+
+    // Bounded by `count`, which is at most `Compact`.
+    while index < count do
+      hashes(index) = hash(slots(index << 1))
+      index += 1
+
+    hashes
+
+  // The position of `key` among the packed entries whose hashes are `hashes`, or -1: a key
+  // which is not there costs its hash and a comparison of integers for each entry.
+  def scan(slots: scala.Array[Any], hashes: scala.Array[Int], key: Any): Int =
+    val wanted = hash(key)
+    val universal = numeric(key)
+    val count = hashes.length
+    var index = 0
+    var result = -1
+
+    // Bounded by `count`, which is at most `Compact`.
+    while result < 0 && index < count do
+      if hashes(index) == wanted && same(universal, key, slots(index << 1)) then result = index
+      else index += 1
+
+    result
+
+  // The entries of a table whose keys lie at the even places of `slots` below `limit`, each
+  // with its value after it, and whose gaps are `null`: an iterator which holds the table and
+  // a position, and makes nothing but the pair it gives.
+  final class Entries[key, +value](slots: scala.Array[Any]^{}, limit: Int)
+  extends scala.collection.AbstractIterator[(key, value)]:
+    // [stdlib-boundary] the cursor of a standard-library iterator, which cannot be `Stateful`
+    @scala.caps.unsafe.untrackedCaptures
+    private var from: Int = 0
+
+    // Bounded by the table.
+    private def settle(): Unit = while from < limit && slots(from) == null do from += 2
+
+    override def knownSize: Int = -1
+
+    def hasNext: Boolean =
+      settle()
+      from < limit
+
+    def next(): (key, value) =
+      settle()
+      if from >= limit then throw new java.util.NoSuchElementException("next on empty iterator")
+
+      val entry =
+        (Universal.cast[key](unmarked(slots(from))), Universal.cast[value](slots(from + 1)))
+
+      from += 2
+      entry
+
+  // The keys alone of such a table.
+  final class Keys[key](slots: scala.Array[Any]^{}, limit: Int)
+  extends scala.collection.AbstractIterator[key]:
+    // [stdlib-boundary] the cursor of a standard-library iterator, which cannot be `Stateful`
+    @scala.caps.unsafe.untrackedCaptures
+    private var from: Int = 0
+
+    // Bounded by the table.
+    private def settle(): Unit = while from < limit && slots(from) == null do from += 2
+
+    def hasNext: Boolean =
+      settle()
+      from < limit
+
+    def next(): key =
+      settle()
+      if from >= limit then throw new java.util.NoSuchElementException("next on empty iterator")
+      val key = Universal.cast[key](unmarked(slots(from)))
+      from += 2
+      key
 
   // Spreads `count` packed entries, which are distinct, into an empty table.
   def spread
@@ -126,7 +220,7 @@ private[proscenium] object Hashtable:
         val found = slots(index << 1)
 
         if found == null then result = -1
-        else if hashes(index) == wanted && key == found then result = index
+        else if hashes(index) == wanted && matching(key, found) then result = index
         else index = (index + 1) & mask
     else
       while result == -2 do
@@ -263,8 +357,25 @@ private[proscenium] final class FlatMap[key, +value]
   ( slots: scala.Array[Any]^{}, hashes: scala.Array[Int]^{}, val shift: Int, count: Int )
 extends MapTable[key, value]:
 
+  // The hashes of the packed entries, reckoned when a key is first looked for, so that a
+  // small map which is only ever traversed does not pay for them. Two threads may each
+  // reckon them, and reckon the same; the field is volatile, so neither sees an array before
+  // it is filled.
+  // [synchronized] a cache written once with a value which is the same whoever writes it
+  @scala.caps.unsafe.untrackedCaptures @volatile
+  private var packed: scala.Array[Int] | Null = null
+
   private def slot(key: key): Int =
-    if hashes.length == 0 then Hashtable.scan(slots, count, Hashtable.marked(key))
+    if hashes.length == 0 then
+      var digest = packed
+
+      if digest == null then
+        // [construction-fresh] made here, and never written again
+        val made = scala.caps.unsafe.unsafeAssumePure(Hashtable.digest(slots, count))
+        packed = made
+        digest = made
+
+      Hashtable.scan(slots, digest, Hashtable.marked(key))
     else Hashtable.find(slots, hashes, shift, Hashtable.marked(key))
 
   def size: Int = count
@@ -275,29 +386,18 @@ extends MapTable[key, value]:
     val index = slot(key)
     if index < 0 then default else Universal.cast[value](slots((index << 1) + 1))
 
-  // Over the slot numbers rather than a cursor of its own: the stdlib's range iterator holds
-  // the position, and the closures hold only the frozen table.
   // The packed entries lie together at the front, so there is nothing to pass over.
+  private def limit: Int = if hashes.length == 0 then count << 1 else slots.length
+
   def iterator: scala.collection.Iterator[(key, value)] =
-    def occupied(index: Int): Boolean = slots(index << 1) != null
-
-    val places =
-      if hashes.length == 0 then scala.collection.Iterator.range(0, count)
-      else scala.collection.Iterator.range(0, slots.length >> 1).filter(occupied(_))
-
-    places.map: index =>
-      ( Universal.cast[key](Hashtable.unmarked(slots(index << 1))),
-        Universal.cast[value](slots((index << 1) + 1)) )
+    new Hashtable.Entries[key, value](slots, limit)
 
   // The keys alone, with no pair made for each: what a set of them is traversed by.
-  override def keysIterator: scala.collection.Iterator[key] =
-    def occupied(index: Int): Boolean = slots(index << 1) != null
+  override def keysIterator: scala.collection.Iterator[key] = new Hashtable.Keys[key](slots, limit)
 
-    val places =
-      if hashes.length == 0 then scala.collection.Iterator.range(0, count)
-      else scala.collection.Iterator.range(0, slots.length >> 1).filter(occupied(_))
-
-    places.map { index => Universal.cast[key](Hashtable.unmarked(slots(index << 1))) }
+  override def intOrElse(key: key, absent: Int): Int =
+    val index = slot(key)
+    if index < 0 then absent else Universal.cast[Int](slots((index << 1) + 1))
 
   override def forallEntry(predicate: (key, value) => Boolean): Boolean =
     val limit = if hashes.length == 0 then count << 1 else slots.length
@@ -366,11 +466,14 @@ extends MapTable[key, value]:
     if index < 0 then default else Universal.cast[value](slots((index << 1) + 1))
 
   def iterator: scala.collection.Iterator[(key, value)] =
-    def occupied(index: Int): Boolean = slots(index << 1) != null
+    new Hashtable.Entries[key, value](slots, slots.length)
 
-    scala.collection.Iterator.range(0, hashes.length).filter(occupied(_)).map: index =>
-      ( Universal.cast[key](Hashtable.unmarked(slots(index << 1))),
-        Universal.cast[value](slots((index << 1) + 1)) )
+  override def keysIterator: scala.collection.Iterator[key] =
+    new Hashtable.Keys[key](slots, slots.length)
+
+  override def intOrElse(key: key, absent: Int): Int =
+    val index = slot(key)
+    if index < 0 then absent else Universal.cast[Int](slots((index << 1) + 1))
 
   override def forallEntry(predicate: (key, value) => Boolean): Boolean =
     val limit = slots.length

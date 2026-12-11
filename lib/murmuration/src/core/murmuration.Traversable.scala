@@ -63,16 +63,93 @@ object Traversable extends Traversable2:
   given sequence: [element, sequence <: Sequence[element]] => sequence is Traversable by element =
     sequence => Iterator.from(Sequence.iterator(sequence))
 
-  // Opaque `Set` likewise.
+  // Opaque `Set` likewise. A set, a map and a ledger are walked by their own tables where the
+  // whole of one is visited, with no iterator made: `traverse` is for the operations which
+  // stop part of the way through, or which hand the elements on.
   given set: [element, set <: Set[element]] => set is Traversable by element =
-    set => Iterator.from(Set.iterator(set))
+    new Traversable:
+      type Self = set
+      type Operand = element
+
+      def traverse(set: Self): Iterator[element]^ = Iterator.from(Set.iterator(set))
+      override def each(set: Self)(lambda: element => Unit): Unit = Set.visit(set)(lambda)
+
+      override def fold[state](set: Self, initial: state)(lambda: (state, element) => state)
+      :   state =
+
+        var state = initial
+        Set.visit(set) { element => state = lambda(state, element) }
+        state
+
+      override def all(set: Self)(predicate: element => Boolean): Boolean =
+        Set.every(set)(predicate)
+
+      override def exists(set: Self)(predicate: element => Boolean): Boolean =
+        !Set.every(set) { element => !predicate(element) }
+
+      override def count(set: Self)(predicate: element => Boolean): Int =
+        var total = 0
+        Set.visit(set) { element => if predicate(element) then total += 1 }
+        total
 
   // Opaque `Map` traverses as its pairs.
   given map: [key, value] => Map[key, value] is Traversable by (key, value) =
-    map => Iterator.from(Map.iterator(map))
+    new Traversable:
+      type Self = Map[key, value]
+      type Operand = (key, value)
+
+      def traverse(map: Self): Iterator[(key, value)]^ = Iterator.from(Map.iterator(map))
+
+      override def each(map: Self)(lambda: ((key, value)) => Unit): Unit =
+        Map.visit(map) { (key, value) => lambda((key, value)) }
+
+      override def fold[state](map: Self, initial: state)
+        ( lambda: (state, (key, value)) => state )
+      :   state =
+
+        var state = initial
+        Map.visit(map) { (key, value) => state = lambda(state, (key, value)) }
+        state
+
+      override def all(map: Self)(predicate: ((key, value)) => Boolean): Boolean =
+        Map.every(map) { (key, value) => predicate((key, value)) }
+
+      override def exists(map: Self)(predicate: ((key, value)) => Boolean): Boolean =
+        !Map.every(map) { (key, value) => !predicate((key, value)) }
+
+      override def count(map: Self)(predicate: ((key, value)) => Boolean): Int =
+        var total = 0
+        Map.visit(map) { (key, value) => if predicate((key, value)) then total += 1 }
+        total
 
   given ledger: [key, value] => Ledger[key, value] is Traversable by (key, value) =
-    ledger => Iterator.from(Ledger.iterator(ledger))
+    new Traversable:
+      type Self = Ledger[key, value]
+      type Operand = (key, value)
+
+      def traverse(ledger: Self): Iterator[(key, value)]^ = Iterator.from(Ledger.iterator(ledger))
+
+      override def each(ledger: Self)(lambda: ((key, value)) => Unit): Unit =
+        Ledger.visit(ledger) { (key, value) => lambda((key, value)) }
+
+      override def fold[state](ledger: Self, initial: state)
+        ( lambda: (state, (key, value)) => state )
+      :   state =
+
+        var state = initial
+        Ledger.visit(ledger) { (key, value) => state = lambda(state, (key, value)) }
+        state
+
+      override def all(ledger: Self)(predicate: ((key, value)) => Boolean): Boolean =
+        Ledger.every(ledger) { (key, value) => predicate((key, value)) }
+
+      override def exists(ledger: Self)(predicate: ((key, value)) => Boolean): Boolean =
+        !Ledger.every(ledger) { (key, value) => !predicate((key, value)) }
+
+      override def count(ledger: Self)(predicate: ((key, value)) => Boolean): Int =
+        var total = 0
+        Ledger.visit(ledger) { (key, value) => if predicate((key, value)) then total += 1 }
+        total
 
   // The frozen array, and any other readable reference: reading through a shared reference
   // is sound under separation checking (live writers are excluded wherever readers alias),
@@ -109,3 +186,17 @@ object Traversable extends Traversable2:
 
 trait Traversable extends Typeclass.Pure, Operable:
   def traverse(self: Self): Iterator[Operand]^
+
+  // The operations which visit every element, or stop at the first which decides them. Each
+  // is `traverse` and the iterator's own, unless the collection can walk itself faster.
+  def each(self: Self)(lambda: Operand => Unit): Unit = traverse(self).each(lambda)
+
+  def fold[state](self: Self, initial: state)(lambda: (state, Operand) => state): state =
+    traverse(self).fold(initial)(lambda)
+
+  def all(self: Self)(predicate: Operand => Boolean): Boolean = traverse(self).all(predicate)
+
+  def exists(self: Self)(predicate: Operand => Boolean): Boolean =
+    traverse(self).exists(predicate)
+
+  def count(self: Self)(predicate: Operand => Boolean): Int = traverse(self).count(predicate)

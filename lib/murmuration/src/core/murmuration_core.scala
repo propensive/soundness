@@ -38,7 +38,15 @@ import prepositional.*
 // value type is fixed by the instance's `Operand`. Whether a *key/index* is present is
 // `Applicable`'s `defines` instead (that lives in `rudiments`, being `Ordinal`-adjacent).
 extension [self](self: self)(using inclusive: self is Inclusive)
-  def has(value: inclusive.Operand): Boolean = inclusive.has(self, value)
+  // A set whose element type is known where it is asked goes straight to its table, which
+  // for primitives is an unboxed one; anything else is asked through its instance.
+  inline def has(value: inclusive.Operand): Boolean =
+    scala.compiletime.summonFrom:
+      case _: (`self` <:< Set[inclusive.Operand]) =>
+        Set.quick[inclusive.Operand](Universal.cast[Set[inclusive.Operand]](self), value)
+
+      case _ =>
+        inclusive.has(self, value)
 
 // The shape-preserving `map`, driven by `Mappable` rather than `Traversable`+`Reshapable`, so a
 // `Map` maps its *values* (keys preserved) instead of iterating `(key, value)` pairs; `remap`
@@ -76,7 +84,7 @@ extension [self](self: self)(using traversable: self is Traversable)
   def subsumes(subsequence: self)(using discernible: traversable.Operand is Discernible)
   :   Boolean =
 
-    val whole = Array.gather[Any]: array => traversable.traverse(self).each(array.add(_))
+    val whole = Array.gather[Any]: array => traversable.each(self)(array.add(_))
     val part = Array.gather[Any]: array => traversable.traverse(subsequence).each(array.add(_))
     val last = whole.length - part.length
 
@@ -118,19 +126,19 @@ extension [self](self: self)(using traversable: self is Traversable)
     reshapable.reshape(traversable.traverse(self).filter(predicate))
 
   def foreach(lambda: traversable.Operand => Unit): Unit =
-    traversable.traverse(self).each(lambda)
+    traversable.each(self)(lambda)
 
   inline def exists(predicate: traversable.Operand => Boolean): Boolean =
-    traversable.traverse(self).exists(predicate)
+    traversable.exists(self)(predicate)
 
   def fold[state](initial: state)(lambda: (state, traversable.Operand) => state): state =
-    traversable.traverse(self).fold(initial)(lambda)
+    traversable.fold(self, initial)(lambda)
 
   // A value-taking overload is deliberately omitted, like `where`'s: a path-dependent
   // `traversable.Operand` makes it ambiguous with the predicate form for any lambda argument,
   // so `count(_ == value)` is the idiom for counting a specific element.
   inline def count(predicate: traversable.Operand => Boolean): Int =
-    traversable.traverse(self).count(predicate)
+    traversable.count(self)(predicate)
 
   // Flattens one level of nesting, rebuilding in the outer source's shape: the inner
   // values may be any `Traversable`, so a `List[Set[element]]` flattens to `List[element]`.
@@ -184,7 +192,7 @@ extension [self](self: self)(using traversable: self is Traversable)
     // The elements of each group gather in the order they are met, under the key's instance.
     val groups = Register[key, scala.collection.mutable.ListBuffer[traversable.Operand]]()
 
-    traversable.traverse(self).each: element =>
+    traversable.each(self): element =>
       groups.establish(lambda(element))(scala.collection.mutable.ListBuffer()).addOne(element)
 
     Map.build[key, result]: map =>
