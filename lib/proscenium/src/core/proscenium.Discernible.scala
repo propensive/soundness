@@ -70,11 +70,6 @@ object Discernible extends Aggregate:
       type Self = self
       def value: self = single
 
-  // Whether an instance agrees with `==` and `##`. A table kept outside this package asks, so
-  // that it can hold such keys as the tables here do: by `##` and `==`, which for a number or
-  // a string are far quicker than the instance's own fold.
-  def universal[value](discernible: value is Discernible): Boolean = discernible.native
-
   // One word folded into the state. For a fixed word it is a bijection of the state, and for
   // a fixed state a bijection of the word: `residual` depends on both.
   inline def step(state: Long, word: Long): Long =
