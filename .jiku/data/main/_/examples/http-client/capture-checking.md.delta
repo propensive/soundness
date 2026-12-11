@@ -2,3 +2,6 @@ jiku 2 release
 
 @ 0 1 0 022182b10b3137ff04979153c9c29e7a
 +   errors show
+
+@ 1 0 0 0d244e662cdb41ce1c562c89e7ee0d24
++   errors ignore
