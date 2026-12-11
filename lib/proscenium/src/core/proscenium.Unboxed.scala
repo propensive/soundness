@@ -137,13 +137,17 @@ object Unboxed:
 
     // A registry which goes on from a copy of the arrays.
     override def thaw[value2 >: value](): Registry[key, value2]^ =
+      new Registry[key, value2](null, refilled())
+
+    // A filler which goes on from a copy of the arrays: nothing is hashed again.
+    override def refilled(): Boxed | Null =
       val filler = refill()
       val keys2 = array[key](keys.length)
       java.lang.System.arraycopy(keys, 0, keys2, 0, keys.length)
       val values2 = array[value](values.length)
       java.lang.System.arraycopy(values, 0, values2, 0, values.length)
       filler.adopt(keys2, values2, shift, count, zeroed)
-      new Registry[key, value2](null, filler)
+      filler
 
     // The slot holding `key`, or -1.
     def slot(key: key): Int =
