@@ -52,14 +52,12 @@ import vacuous.*
 // re-parsed on every attempt either. It is process-global and unbounded, which
 // is acceptable because the keys are schema text: few, and long-lived.
 object Patterns:
-  private val motifs: Atomic.Ref[Map[String, Optional[Motif]]] = Atomic.Ref(Map())
+  private val motifs: Registry.Shared[String, Optional[Motif]] = Registry.Shared()
 
   // `Unset` for a pattern that is not valid RE2. The caller decides what that
   // means: E222 at schema-validity time, and fail-closed everywhere else.
   def compile(pattern: Text): Optional[Motif] =
-    val known = motifs()
-
-    if known.defines(pattern.s) then known.at(pattern.s) else
+    if motifs(_.defines(pattern.s)) then motifs(_.fetch(pattern.s, Unset)) else
       val made = safely[Motif.Error](Motif.parse(pattern))
-      motifs.revise(_.define(pattern.s, made))
+      motifs(_(pattern.s) = made)
       made

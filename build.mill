@@ -71,6 +71,7 @@ object settings:
       "acyclicity.core", "anthology.core", "baroque.core", "breviloquence.core", "caesura.core",
       "enigmatic.asn1", "gastronomy.core", "gastronomy.multihash",
       "honeycomb.core", "jacinta.core", "mosquito.core", "parasite.core",
+      "proscenium.universal",
       "phoenicia.core", "plutocrat.core", "probably.core", "punctuation.core",
       "quantitative.core", "revolution.semver", "stenography.core",
       "stratiform.core", "ulysses.core", "urticose.dns", "vexillology.core", "xylophone.core",
@@ -3150,8 +3151,11 @@ object prepositional extends Library:
       settings.sep(super.scalacOptions())
 
 object proscenium extends Library:
+  // The one class of Proscenium's which overrides `equals` and `hashCode`, for the tables
+  // behind `Map`, `Set` and `Ledger`: compiled apart, without `-Zbare-equality`.
+  object universal extends BareComponent()
   object core extends Component:
-    override def moduleDeps = Seq(beneficence.core)
+    override def moduleDeps = Seq(beneficence.core, universal)
     // The word reads and writes behind `readWordUnchecked` and `writeWord`: the JVM variant is a
     // byte-array view `VarHandle`, which neither Scala.js nor Scala Native provides, so the
     // crosses compile the portable shift-and-or variant instead.

@@ -34,11 +34,12 @@ package proscenium
 
 import scala.collection.immutable as sci
 
-// The second opaque collection alias: an immutable set backed by `sci.Set`. Invariant, like the
-// stdlib's. Same design as `Sequence`: members invisible, API via typeclasses, construction and
-// the greppable `stdlib` bridge in the companion, casts at the boundary (capture checking
-// rejects identity ascriptions for capturing element types), and deliberately NO `Conversion`
-// to any stdlib supertype, which would re-expose the partial surface at member selection.
+// The second opaque collection alias: an immutable set, which is a table of proscenium's own
+// (`SetTable`) and no standard-library collection. Invariant, like the stdlib's. Same design
+// as `Sequence`: members invisible, API via typeclasses, construction and the greppable
+// `stdlib` bridge in the companion, casts at the boundary (capture checking rejects identity
+// ascriptions for capturing element types), and deliberately NO `Conversion` to any stdlib
+// supertype, which would re-expose the partial surface at member selection.
 // The companion is `Pure`: the umbrella forwards it as a `val`, and under capture checking a
 // value of a non-pure object type is a tracked capability, so `xs.to(Set)` — which passes the
 // companion as a factory — would otherwise capture the forwarder and freshen its result.
@@ -51,7 +52,7 @@ object Set extends scala.caps.Pure:
 
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
-  private[proscenium] def of[element](set: sci.Set[element]): Set[element] =
+  private[proscenium] def of[element](set: SetTable[element]): Set[element] =
     Universal.cast[Set[element]](set)
 
   // Every set is made with the `Discernible` found for its elements where it is made, and
@@ -70,8 +71,7 @@ object Set extends scala.caps.Pure:
     vacant[element](scala.compiletime.summonInline[element is Discernible])
 
   def vacant[element](discernible: element is Discernible): Set[element] =
-    if discernible.native then of(sci.Set.empty[element])
-    else of(KeyedSet.empty[element](Hashtable.policy(discernible)))
+    of(KeyedSet.empty[element](if discernible.native then null else Hashtable.policy(discernible)))
 
   // A branded set (`& Populated`, as the literal constructors mint) compares with a plain one:
   // `CanEqual` is sought in the companions of the compared types, and the brand, a refinement of
@@ -87,18 +87,12 @@ object Set extends scala.caps.Pure:
   def from[element](elements: IterableOnce[element]^)(using discernible: element is Discernible)
   :   Set[element] =
 
-    if discernible.native then
-      if elements.isInstanceOf[KeyedSet[?]]
-         && Universal.cast[KeyedSet[element]](elements).policy != null
-      then of(sci.Set.from(elements.iterator))
-      else of(sci.Set.from(elements))
-    else
-      val policy = Hashtable.policy(discernible)
+    val policy = if discernible.native then null else Hashtable.policy(discernible)
 
-      if elements.isInstanceOf[KeyedSet[?]]
-         && Universal.eq(Universal.cast[KeyedSet[element]](elements).policy, policy)
-      then of(Universal.cast[KeyedSet[element]](elements))
-      else of(KeyedSet.from[element](elements, policy))
+    if elements.isInstanceOf[SetView[?]]
+       && Universal.eq(Universal.cast[SetView[element]](elements).table.kept, policy)
+    then of(Universal.cast[SetView[element]](elements).table)
+    else of(KeyedSet.from[element](elements, policy))
 
   // Allocate → mutate → freeze, for a set, as `Map.build` is for a map: the block is lent an
   // exclusive `Pool` to fill in place, and what it has filled comes back as an ordinary
@@ -130,16 +124,21 @@ object Set extends scala.caps.Pure:
   // expose members of `Set` values.
   given factory: [element] => (discernible: element is Discernible)
   =>  Conversion[Set.type, scala.collection.Factory[element, Set[element]]] =
-    _ =>
-      new scala.collection.Factory[element, Set[element]]:
-        def fromSpecific(elements: IterableOnce[element]^): Set[element] =
-          Set.from(elements)
+    _ => gathering[element]
 
-        def newBuilder: scala.collection.mutable.Builder[element, Set[element]] =
-          sci.List.newBuilder[element].mapResult(Set.from(_))
+  // The standard library's own way to build a collection one element at a time, for a `Set`:
+  // what a codec's generated code asks for, by the type of the field it is filling.
+  given gathering: [element] => (discernible: element is Discernible)
+  =>  scala.collection.Factory[element, Set[element]] =
+    new scala.collection.Factory[element, Set[element]]:
+      def fromSpecific(elements: IterableOnce[element]^): Set[element] =
+        Set.from(elements)
+
+      def newBuilder: scala.collection.mutable.Builder[element, Set[element]] =
+        sci.List.newBuilder[element].mapResult(Set.from(_))
 
   extension [element](set: Set[element])
-    inline def stdlib: sci.Set[element] = Universal.cast[sci.Set[element]](set)
+    def stdlib: sci.Set[element] = set.view
 
   // Lifting and unlifting for macros; see `List`'s companion for the full rationale
   // (public `from` splice, backticked pattern types, unlift limited to produced shapes).
@@ -171,7 +170,9 @@ object Set extends scala.caps.Pure:
   def nil[element](set: Set[element]): Boolean = set.isEmpty
   def has[element](set: Set[element], value: element): Boolean = set.contains(value)
   def insert[element](set: Set[element], value: element): Set[element] = set.incl(value)
-  def concat[element](left: Set[element], right: Set[element]): Set[element] = left ++ right
+  def concat[element](left: Set[element], right: Set[element]): Set[element] =
+    left.concat(right)
+
 
   def intersect[element](left: Set[element], right: Set[element]): Set[element] =
     left.intersect(right)
@@ -187,7 +188,7 @@ object Set extends scala.caps.Pure:
 
   def iterator[element](set: Set[element]): Iterator[element] = set.iterator
 
-opaque type Set[element] = sci.Set[element]
+opaque type Set[element] = SetTable[element]
 
 // `Pool` is defined in this file, beside `Set`, and not in one of its own: each refers to the
 // other, and this file is one which the compiler suspends and types in a later run, where a
@@ -236,11 +237,16 @@ extends scala.caps.Mutable:
   // The elements as they stand, as an immutable set: a copy, which later writes to the pool
   // leave as it was.
   def snapshot(): Set[element] =
-    if filler != null then Set.of(Universal.cast[sci.Set[element]](filler.copy()))
+    if filler != null then Set.of(Universal.cast[SetTable[element]](filler.copy()))
     else Set.of(new KeyedSet[element](entries.duplicate(), policy))
 
-  private[proscenium] update def result(): sci.Set[element] =
-    if filler != null then Universal.cast[sci.Set[element]](filler.finish())
+  // Takes the keys of `table`, which this pool, being empty, keeps as the table does.
+  private[proscenium] update def absorb(table: MapTable[element, Any]): Unit =
+    if filler != null then table.foreachEntry { (element, value) => filler.include(element) }
+    else entries.absorb(table)
+
+  private[proscenium] update def result(): SetTable[element] =
+    if filler != null then Universal.cast[SetTable[element]](filler.finish())
     else new KeyedSet[element](entries.result(), policy)
 
 object Pool:

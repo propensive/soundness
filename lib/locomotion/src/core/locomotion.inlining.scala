@@ -272,15 +272,16 @@ object inlining:
         if isFrozenArray(tpe) then Some(Type.Applied(Type[scala.Array], element))
         else if alike(constructor, Type[proscenium.List[Any]])
         then Some(Type.Applied(Type[scala.collection.immutable.List], element))
+        // A `Set` is a table of its own, with a `Factory` of its own: it stands for itself.
         else if alike(constructor, Type[proscenium.Set[Any]])
-        then Some(Type.Applied(Type[scala.collection.immutable.Set], element))
+        then Some(Type.Applied(constructor, element))
         else if alike(constructor, Type[proscenium.Sequence[Any]])
         then Some(Type.Applied(Type[scala.collection.immutable.Vector], element))
         else None
 
       case Type.Applied(constructor, key, value)
         if alike(constructor, Type[proscenium.Map[Any, Any]]) =>
-        Some(Type.Applied(Type[scala.collection.immutable.Map], key, value))
+        Some(Type.Applied(constructor, key, value))
 
       case _ =>
         None
@@ -291,19 +292,6 @@ object inlining:
   // `Factory` — at its underlying stdlib collection and cast once here.
   private def newBuilder[element: Lucid, fieldType: Lucid]: Macro[scm.Builder[element, fieldType]] =
     aliasCollectionUnderlying(Type[fieldType]) match
-      // A map's own builder stages up through the small maps before a hash map; the hash
-      // map's builder, taken directly, measured faster for a map of any size a message
-      // carries. The result is a `Map`.
-      case Some(Type.Applied(constructor, key, value))
-        if alike(constructor, Type[scala.collection.immutable.Map[Any, Any]]) =>
-        key.absolve match
-          case '[k] => value.absolve match
-            case '[v] =>
-              ' {
-                  Universal.cast[scm.Builder[element, fieldType]]:
-                    scala.collection.immutable.HashMap.newBuilder[k, v]
-                }
-
       case Some(underlying) =>
         underlying.absolve match
           case '[stdlib] =>
@@ -1568,7 +1556,7 @@ object inlining:
               case Plan.Gather(element, elementType0) =>
                 elementType0.absolve match
                   case '[element] =>
-                    val iterable = '{Universal.cast[Iterable[element]]($typed)}
+                    val iterable = '{proscenium.Traversal.iterable[element]($typed)}
 
                     // The walk over the field's elements: by index for a frozen array,
                     // through an iterator otherwise.
@@ -1657,7 +1645,7 @@ object inlining:
                 keyType.absolve match
                   case '[keyT] => valueType.absolve match
                    case '[valueT] =>
-                    val entries = '{Universal.cast[Iterable[(keyT, valueT)]]($typed)}
+                    val entries = '{proscenium.Traversal.iterable[(keyT, valueT)]($typed)}
 
                     def entry(item: Term of (keyT, valueT)): Option[Term of Int] =
                       for
@@ -1766,7 +1754,7 @@ object inlining:
               case Plan.Gather(element, elementType0) =>
                 elementType0.absolve match
                   case '[element] =>
-                    val iterable = '{Universal.cast[Iterable[element]]($typed)}
+                    val iterable = '{proscenium.Traversal.iterable[element]($typed)}
 
                     val eachOver: (Term of element => Term of Unit) => Term of Unit =
                       if isFrozenArray(fieldTypes(index))
@@ -1853,7 +1841,7 @@ object inlining:
                 keyType.absolve match
                   case '[keyT] => valueType.absolve match
                    case '[valueT] =>
-                    val entries = '{Universal.cast[Iterable[(keyT, valueT)]]($typed)}
+                    val entries = '{proscenium.Traversal.iterable[(keyT, valueT)]($typed)}
 
                     def entry(item: Term of (keyT, valueT)): Option[Term of Unit] =
                       for

@@ -32,25 +32,18 @@
                                                                                                   */
 package proscenium
 
-import scala.collection.immutable as sci
-
-// A set whose elements are the keys of a map, as a standard-library immutable set, so that it
-// can stand behind the opaque `Set` beside the library's own. It is what `Set.build` makes,
-// and what the keys of a map kept by a `Discernible` of its own are: the map is a flat table
-// or the trie it grows on its first update (see `Hashtable` and `KeyedMap`), and the set is
-// read and updated through it, so it tells its elements apart exactly as that map tells its
-// keys. The map's values are not looked at.
+// A set whose elements are the keys of a table: what `Set.build` makes, and what the keys of
+// a map are. The set is read through the table, so it tells its elements apart exactly as
+// that table tells its keys, and the table's values are not looked at.
 //
-// `policy` is the instance the map keeps its keys by, or `null` for `==` and `##`. Every
-// operation of the standard library's that gives another set of the same element type — a
-// union, an intersection, a difference — builds it by the same policy, as a table; one that
-// makes a set of another element type builds that afresh.
+// `policy` is the instance the table keeps its keys by, or `null` for `==` and `##`.
 private[proscenium] object KeyedSet:
   def empty[element](policy: Hashtable.Policy | Null): KeyedSet[element] =
-    if policy == null then new KeyedSet[element](sci.Map.empty[element, Any], null)
+    if policy == null
+    then new KeyedSet[element](Universal.cast[MapTable[element, Any]](MapTable.empty), null)
     else
-      val discernible = Universal.cast[element is Discernible](policy)
-      new KeyedSet[element](KeyedMap.empty[element, Any](discernible), policy)
+      val registry: Registry[element, Any]^ = new Registry[element, Any](policy)
+      new KeyedSet[element](registry.result(), policy)
 
   def from[element](elements: IterableOnce[element]^, policy: Hashtable.Policy | Null)
   :   KeyedSet[element] =
@@ -64,32 +57,18 @@ private[proscenium] object KeyedSet:
     new KeyedSet[element](builder.result(), policy)
 
 private[proscenium] final class KeyedSet[element]
-  ( entries: sci.Map[element, Any], val policy: Hashtable.Policy | Null )
-extends sci.AbstractSet[element]:
+  ( val entries: MapTable[element, Any], val policy: Hashtable.Policy | Null )
+extends SetTable[element]:
 
-  override def size: Int = entries.size
-  override def knownSize: Int = entries.size
-  override def isEmpty: Boolean = entries.isEmpty
-  override def empty: sci.Set[element] = KeyedSet.empty[element](policy)
-
+  def size: Int = entries.size
+  def kept: Hashtable.Policy | Null = policy
   def contains(element: element): Boolean = entries.contains(element)
   def iterator: scala.collection.Iterator[element] = entries.keysIterator
 
-  override def foreach[result](lambda: element => result): Unit =
-    entries.foreachEntry: (key, value) => lambda(key)
+  def foreach[result](lambda: element => result): Unit =
+    entries.foreachEntry { (key, value) => lambda(key) }
 
-  def incl(element: element): sci.Set[element] =
-    if entries.contains(element) then this
-    else new KeyedSet[element](entries.updated(element, ()), policy)
-
-  def excl(element: element): sci.Set[element] =
-    if !entries.contains(element) then this
-    else new KeyedSet[element](entries.removed(element), policy)
-
-  override protected def fromSpecific(elements: IterableOnce[element]^): sci.Set[element] =
-    KeyedSet.from(elements, policy)
-
-  override protected def newSpecificBuilder
-  :   scala.collection.mutable.Builder[element, sci.Set[element]] =
-
-    sci.Vector.newBuilder[element].mapResult(KeyedSet.from(_, policy))
+  def thaw(): Pool[element]^ =
+    val pool: Pool[element]^ = new Pool[element](policy, null)
+    pool.absorb(entries)
+    pool

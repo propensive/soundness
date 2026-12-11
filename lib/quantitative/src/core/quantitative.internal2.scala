@@ -56,7 +56,7 @@ object internal2:
 
       inline def sqrt(using root: Quantity[units] is Rootable[2]): root.Result = root.root(quantity)
       inline def cbrt(using root: Quantity[units] is Rootable[3]): root.Result = root.root(quantity)
-      inline def units: Map[Text, Int] = ${quantitative.internal.collectUnits[units]}
+      inline def units: Ledger[Text, Int] = ${quantitative.internal.collectUnits[units]}
 
       inline def express(using Decimalizer): Text = compiletime.summonFrom:
         case prefixes: (Prefixes `on` `units`) =>

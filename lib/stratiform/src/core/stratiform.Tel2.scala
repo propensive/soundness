@@ -164,12 +164,12 @@ trait Tel2 extends Tel3:
     Universal.cast[list[element] is Tel.Field]:
       Tel.Field(Tel.Parsable.iterable[scala.collection.immutable.List, element](field))
 
-  given fieldSet: [set <: Set, element]
+  given fieldSet: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Tel.Error] )
   =>  ( field: => (element is Tel.Field)^ )
   =>  set[element] is Tel.Field =
     Universal.cast[set[element] is Tel.Field]:
-      Tel.Field(Tel.Parsable.iterable[scala.collection.immutable.Set, element](field))
+      Tel.Field(Tel.Parsable.iterable[Set, element](field))
 
   given fieldSeries: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Tel.Error] )
@@ -825,12 +825,11 @@ trait Tel2 extends Tel3:
     RepeatedDecodable[list[element], element]
       ( element0, () => scala.collection.immutable.List.newBuilder[element] )
 
-  given setDecodable: [set <: Set, element]
+  given setDecodable: [set <: Set, element: Discernible]
   =>  ( element0: => (element is Tel.Decodable)^ )
   =>  Tactic[Tel.Error]
   =>  ( (set[element] is Tel.Decodable)^{element0} ) =
-    RepeatedDecodable[set[element], element]
-      ( element0, () => scala.collection.immutable.Set.newBuilder[element] )
+    RepeatedDecodable[set[element], element](element0, () => Set.gathering[element].newBuilder)
 
   given seriesDecodable: [sequence <: Sequence, element]
   =>  ( element0: => (element is Tel.Decodable)^ )

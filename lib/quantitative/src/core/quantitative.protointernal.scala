@@ -285,9 +285,11 @@ trait protointernal extends caps.Pure:
     recur(units.dimensions, units, init)
 
 
-  def collectUnits[units <: Measure: Lucid]: Macro[proscenium.Map[Text, Int]] =
-    def recur(term: Term of proscenium.Map[Text, Int], todo: List[UnitPower])
-    :   Term of proscenium.Map[Text, Int] =
+  // The units are a `Ledger`, since the order they are written in is the order they are read
+  // out in when a quantity is shown.
+  def collectUnits[units <: Measure: Lucid]: Macro[proscenium.Ledger[Text, Int]] =
+    def recur(term: Term of proscenium.Ledger[Text, Int], todo: List[UnitPower])
+    :   Term of proscenium.Ledger[Text, Int] =
 
       todo match
         case UnitPower(unit, power) :: todo2 =>
@@ -296,19 +298,15 @@ trait protointernal extends caps.Pure:
               val designation = Term.summon[Designation[ref]].or:
                 halt(m"the unit ${unit.name} has no designation")
 
-              // `Map.from` inside the quote, not a conversion: a `Factory` conversion in
-              // *generated* code carries a capture into a capture-set position, which crashes
-              // capture checking with `IllegalCaptureRef` at every use of the macro.
               recur
-                ( '{proscenium.Map.from($term.stdlib.updated($designation.text, ${Term(power)}))},
-                  todo2 )
+                ( '{proscenium.Ledger.define($term, $designation.text, ${Term(power)})}, todo2 )
 
         case _ =>
           term
 
-    Term.summon[Redesignation[units]].lay[Term of proscenium.Map[Text, Int]]
-      ( recur('{proscenium.Map[Text, Int]()}, UnitsMap(Type[units]).map.values) ):
-      redesignation => '{proscenium.Map[Text, Int](($redesignation.name -> 1))}
+    Term.summon[Redesignation[units]].lay[Term of proscenium.Ledger[Text, Int]]
+      ( recur('{proscenium.Ledger[Text, Int]()}, UnitsMap(Type[units]).map.values) ):
+      redesignation => '{proscenium.Ledger[Text, Int](($redesignation.name -> 1))}
 
 
   def multiply[left <: Measure: Lucid, right <: Measure: Lucid]

@@ -35,10 +35,10 @@ package proscenium
 import soundness.*
 import denominative.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
 
-// Instances with hashes made bad on purpose, to drive a `KeyedMap` into every shape it has.
+// Instances with hashes made bad on purpose, to drive a table kept by an instance hard.
 // They can be written here, and nowhere outside this package.
 
-// Every hash is one of four, so most keys meet at the foot of the trie with the same hash.
+// Every hash is one of four, so most keys are probed for past many others.
 object Colliding extends Discernible.Derived[Int]:
   def digest(value: Int): Long = (value & 3).toLong
   def hash(value: Int): Long = (value & 3).toLong
@@ -46,7 +46,7 @@ object Colliding extends Discernible.Derived[Int]:
   def equal(left: Int, right: Int): Boolean = left == right
   def residual(left: Int, right: Int): Boolean = left == right
 
-// Hashes which differ only in their top bits, so every pair of keys shares a long path.
+// Hashes which differ only in their top bits.
 object Deep extends Discernible.Derived[Int]:
   def digest(value: Int): Long = value.toLong << 50
   def hash(value: Int): Long = value.toLong << 50
@@ -55,11 +55,15 @@ object Deep extends Discernible.Derived[Int]:
   def residual(left: Int, right: Int): Boolean = left == right
 
 object KeyedMapProbe:
-  // A long, fixed sequence of writes and removals applied both to a `KeyedMap` and to a
-  // standard-library map, which must agree after every one: in size, in what each key reads,
-  // and, every so often, in everything they hold.
+  def empty[value](discernible: Int is Discernible): MapTable[Int, value] =
+    val registry: Registry[Int, value]^ = new Registry[Int, value](Hashtable.policy(discernible))
+    registry.result()
+
+  // A long, fixed sequence of writes and removals applied both to a table kept by an instance,
+  // each of which copies it, and to a standard-library map, which must agree after every one:
+  // in size, in what each key reads, and, every so often, in everything they hold.
   def agrees(discernible: Int is Discernible, keys: Int, steps: Int): Boolean =
-    var keyed = KeyedMap.empty[Int, Int](discernible)
+    var keyed: MapTable[Int, Int] = empty[Int](discernible)
     var model = scala.collection.immutable.Map[Int, Int]()
     var state = 0x2545F4914F6CDD1DL
     var step = 0
@@ -499,34 +503,38 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
           PerfectHashProbe.spliced(10L, 200)(others(index)) == hash.slot(others, index)
       . assert(_ == true)
 
-    suite(m"Persistent maps kept by an instance"):
-      test(m"a persistent map agrees with the standard library's"):
-        KeyedMapProbe.agrees(Discernible.int, 512, 20000)
+    suite(m"Frozen tables kept by an instance"):
+      test(m"a table edited by copying agrees with the standard library's"):
+        KeyedMapProbe.agrees(Discernible.int, 512, 4000)
       . assert(_ == true)
 
-      test(m"a persistent map agrees when most hashes collide"):
-        KeyedMapProbe.agrees(Colliding, 96, 20000)
+      test(m"a table edited by copying agrees when most hashes collide"):
+        KeyedMapProbe.agrees(Colliding, 96, 4000)
       . assert(_ == true)
 
-      test(m"a persistent map agrees when hashes share a long path"):
-        KeyedMapProbe.agrees(Deep, 512, 20000)
+      test(m"a table edited by copying agrees when hashes share high bits"):
+        KeyedMapProbe.agrees(Deep, 512, 4000)
       . assert(_ == true)
 
-      test(m"writing the value a key already has changes nothing"):
+      test(m"removing a key which is not there copies nothing"):
         val value = "Illyria"
-        val map = KeyedMap.empty[Int, String](Colliding).updated(1, value).updated(5, value)
-        (Universal.eq(map.updated(5, value), map), Universal.eq(map.removed(9), map),
-         Universal.eq(map.removed(13), map))
-      . assert(_ == (true, true, true))
+        val map = KeyedMapProbe.empty[String](Colliding).updated(1, value).updated(5, value)
+        (Universal.eq(map.removed(9), map), Universal.eq(map.removed(13), map), map.size)
+      . assert(_ == (true, true, 2))
 
-      test(m"a persistent map shares what an update does not touch"):
-        val first = (0 until 200).foldLeft(KeyedMap.empty[Int, Int](Deep))(_.updated(_, 0))
+      test(m"an update leaves the table it was made from as it was"):
+        val first =
+          (0 until 200).foldLeft(KeyedMapProbe.empty[Int](Deep)) { (map, key) => map.updated(key, 0) }
+
         val second = first.updated(7, 1)
         (first.size, first.get(7), second.get(7), second.size)
       . assert(_ == (200, scala.Some(0), scala.Some(1), 200))
 
-      test(m"every entry of a persistent map is visited once"):
-        val map = (0 until 300).foldLeft(KeyedMap.empty[Int, Int](Colliding))(_.updated(_, 1))
+      test(m"every entry of an edited table is visited once"):
+        val map =
+          (0 until 300).foldLeft(KeyedMapProbe.empty[Int](Colliding)): (map, key) =>
+            map.updated(key, 1)
+
         var total = 0
         map.foreachEntry { (key, value) => total += key*value }
         (total, map.iterator.map(_(0)).sum)

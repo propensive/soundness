@@ -146,7 +146,7 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
       builder(keys(index)) = index
       index += 1
 
-    builder.result()
+    builder.result().view
 
   def buildTrustedScenes(): sci.Map[PlainScene, Int] = trusted(plainScenes)
   def buildTrustedRoles(): sci.Map[PlainRole, Int] = trusted(plainRoles)
@@ -279,6 +279,12 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
 
     map
 
+  // The table behind a view, which is what `stdlib` gives of a map or a set.
+  def table(collection: Any): Any = Universal.cast[Matchable](collection) match
+    case view: MapView[?, ?] => view.table
+    case view: SetView[?]    => view.table
+    case other               => other
+
   def growScenes(): sci.Map[Scene, Int] = grow(noScenes, scenes)
   def growStdlibScenes(): sci.Map[PlainScene, Int] = grow(sci.HashMap.empty, plainScenes)
   def growRoles(): sci.Map[Role, Int] = grow(noRoles, roles)
@@ -363,8 +369,8 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
     assert(lookupRoles() == expected, "a discerned role was not found")
     assert(lookupPlainRoles() == expected, "a universal role was not found")
     assert(lookupStdlibRoles() == expected, "a stdlib role was not found")
-    assert(sceneMap.isInstanceOf[DiscernedMap[?, ?]], "scenes are not kept by their instance")
-    assert(plainSceneMap.isInstanceOf[FlatMap[?, ?]], "plain scenes are not in the universal table")
+    assert(table(sceneMap).isInstanceOf[DiscernedMap[?, ?]], "scenes are not kept by their instance")
+    assert(table(plainSceneMap).isInstanceOf[FlatMap[?, ?]], "plain scenes are not in the universal table")
 
     assert(membersScenes() == size, "a discerned scene is not in its set")
     assert(membersPlainScenes() == size, "a universal scene is not in its set")
@@ -376,16 +382,16 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
     assert(lookupGrownStdlibScenes() == expected, "a scene is not in the grown stdlib map")
     assert(lookupGrownRoles() == expected, "a role is not in the grown map")
     assert(lookupGrownStdlibRoles() == expected, "a role is not in the grown stdlib map")
-    assert(grownScenes.isInstanceOf[KeyedMap[?, ?]], "grown scenes are not in the trie")
+    assert(table(grownScenes).isInstanceOf[DiscernedMap[?, ?]], "grown scenes lost their instance")
 
     assert(few.sound, "the maps of a few integers disagree")
     assert(many.sound, "the maps of many integers disagree")
-    assert(few.generic.isInstanceOf[FlatMap[?, ?]], "the generic map of integers is not a table")
-    assert(few.unboxed.stdlib.isInstanceOf[Unboxed.IntInt], "the map of integers is boxed")
+    assert(table(few.generic).isInstanceOf[FlatMap[?, ?]], "the generic map of integers is not a table")
+    assert(table(few.unboxed.stdlib).isInstanceOf[Unboxed.IntInt], "the map of integers is boxed")
     assert(few.soundSets, "the sets of a few integers disagree")
     assert(many.soundSets, "the sets of many integers disagree")
-    assert(few.unboxedSet.stdlib.isInstanceOf[Unboxed.IntRoster], "the set of integers is boxed")
-    assert(few.genericSet.isInstanceOf[KeyedSet[?]], "the generic set of integers is not a table")
+    assert(table(few.unboxedSet.stdlib).isInstanceOf[Unboxed.IntRoster], "the set of integers is boxed")
+    assert(table(few.genericSet).isInstanceOf[KeyedSet[?]], "the generic set of integers is not a table")
 
     val bench = Bench()
 

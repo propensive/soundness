@@ -126,7 +126,12 @@ object internal:
 
     given setEncodable: [set <: Set, element: Encodable in Pojo]
     =>  set[element] is Encodable in Pojo =
-      Universal.cast[set[element] is Encodable in Pojo](list)
+      Universal.cast[set[element] is Encodable in Pojo](setOf[element])
+
+    // A `Set` is no standard-library collection, so it is encoded through its view.
+    private def setOf[element: Encodable in Pojo]: Set[element] is Encodable in Pojo =
+      val inner = list[scala.collection.immutable.Set, element]
+      set => inner.encoded(set.stdlib)
 
     given seriesEncodable: [sequence <: Sequence, element: Encodable in Pojo]
     =>  sequence[element] is Encodable in Pojo =
@@ -191,6 +196,15 @@ object internal:
           tactic:  Tactic[Pojo.Error] )
     =>  ( decodable: => element is Decodable in Pojo )
     =>  collection[element] is Decodable in Pojo =
+      collectionOf[collection, element]
+
+    // The same for any type that can be built one element at a time, which a `Set`, being
+    // no standard-library collection, is as well.
+    private def collectionOf[collection[_], element]
+      ( using factory: scala.collection.Factory[element, collection[element]],
+              tactic:  Tactic[Pojo.Error] )
+      ( using decodable: => element is Decodable in Pojo )
+    :   collection[element] is Decodable in Pojo =
 
       // The by-name element codec and resolution-scoped tactic share this instance's
       // given-resolution lifetime; laundered pure (the codec-thunk seal pattern).
@@ -211,12 +225,12 @@ object internal:
       Universal.cast[list[element] is Decodable in Pojo]:
         collection[scala.collection.immutable.List, element]
 
-    given setDecodable: [set <: Set, element]
+    given setDecodable: [set <: Set, element: Discernible]
     =>  ( tactic: Tactic[Pojo.Error] )
     =>  ( decodable: => element is Decodable in Pojo )
     =>  set[element] is Decodable in Pojo =
       Universal.cast[set[element] is Decodable in Pojo]:
-        collection[scala.collection.immutable.Set, element]
+        collectionOf[Set, element]
 
     given seriesDecodable: [sequence <: Sequence, element]
     =>  ( tactic: Tactic[Pojo.Error] )

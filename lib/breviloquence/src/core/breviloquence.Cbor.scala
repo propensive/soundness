@@ -1348,6 +1348,14 @@ object Cbor extends Cbor1, Dynamic:
   =>  ( factory: sc.Factory[element, collection[element]], tactic:  Tactic[Cbor.Error] )
   =>  ( decodable: => (element is Decodable in Cbor)^ )
   =>  ( (collection[element] is Decodable in Cbor)^{tactic, decodable} ) =
+    collectionDecodableOf[collection, element]
+
+  // The same for any type that can be built one element at a time, which a `Set`, being
+  // no standard-library collection, is as well.
+  private def collectionDecodableOf[collection[_], element]
+    ( using factory: sc.Factory[element, collection[element]], tactic:  Tactic[Cbor.Error] )
+    ( using decodable: => (element is Decodable in Cbor)^ )
+  :   ( (collection[element] is Decodable in Cbor)^{tactic, decodable} ) =
 
     // An honest capability, as `optional` above.
     value =>
@@ -1366,12 +1374,12 @@ object Cbor extends Cbor1, Dynamic:
     Universal.cast[(list[element] is Decodable in Cbor)^{tactic, decodable}]:
       collectionDecodable[scala.collection.immutable.List, element]
 
-  given setDecodable: [set <: Set, element]
+  given setDecodable: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Cbor.Error] )
   =>  ( decodable: => (element is Decodable in Cbor)^ )
   =>  ( (set[element] is Decodable in Cbor)^{tactic, decodable} ) =
     Universal.cast[(set[element] is Decodable in Cbor)^{tactic, decodable}]:
-      collectionDecodable[scala.collection.immutable.Set, element]
+      collectionDecodableOf[Set, element]
 
   given seriesDecodable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Cbor.Error] )

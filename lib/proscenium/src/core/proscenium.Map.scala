@@ -34,7 +34,8 @@ package proscenium
 
 import scala.collection.immutable as sci
 
-// The third opaque collection alias: an immutable map backed by `sci.Map`. Same design as
+// The third opaque collection alias: an immutable map, which is a table of proscenium's own
+// (`MapTable`) and no standard-library collection. Same design as
 // `Sequence` and `Set`: members invisible, API via typeclasses (`Applicable` provides
 // `at`/`defines`/`confine`; `Traversable by (key, value)` the transforming surface), construction
 // and the greppable `stdlib` bridge in the companion, casts at the boundary, and deliberately NO
@@ -51,7 +52,7 @@ object Map extends scala.caps.Pure:
 
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
-  private[proscenium] def of[key, value](map: sci.Map[key, value]): Map[key, value] =
+  private[proscenium] def of[key, value](map: MapTable[key, value]): Map[key, value] =
     Universal.cast[Map[key, value]](map)
 
   // Every map is made with the `Discernible` found for its keys where it is made, and keeps
@@ -59,7 +60,7 @@ object Map extends scala.caps.Pure:
   // any other a table hashed and compared by that instance, which the map carries with it.
   //
   // A literal is filled in place like any other map made all at once: five entries or more
-  // are a flat hash table, fewer the standard library's small maps in the order written.
+  // are a flat hash table, fewer a packed table in the order written.
   def apply[key, value](pairs: (key, value)*)(using discernible: key is Discernible)
   :   Map[key, value] =
 
@@ -76,8 +77,9 @@ object Map extends scala.caps.Pure:
     vacant[key, value](scala.compiletime.summonInline[key is Discernible])
 
   def vacant[key, value](discernible: key is Discernible): Map[key, value] =
-    if discernible.native then of(sci.Map.empty[key, value])
-    else of(KeyedMap.empty[key, value](discernible))
+    if discernible.native then of(Universal.cast[MapTable[key, value]](MapTable.empty)) else
+      val registry: Registry[key, value]^ = new Registry[key, value](Hashtable.policy(discernible))
+      of(registry.result())
 
   // What is already a map kept by the same instance is handed back as it is: a built one
   // recognised here first, since the standard library's `from` passes only its own maps
@@ -86,16 +88,16 @@ object Map extends scala.caps.Pure:
   def from[key, value](pairs: IterableOnce[(key, value)]^)(using discernible: key is Discernible)
   :   Map[key, value] =
 
-    if pairs.isInstanceOf[sci.Map[?, ?]] then
-      val map = Universal.cast[sci.Map[key, value]](pairs)
-      val kept = policy(map)
+    if pairs.isInstanceOf[MapView[?, ?]] then
+      val table = Universal.cast[MapView[key, value]](pairs).table
+      val kept = table.kept
 
-      if discernible.native then
-        if kept != null then filled(pairs, discernible)
-        else if map.isInstanceOf[FlatMap[?, ?]] || map.isInstanceOf[PerfectMap[?, ?]] then of(map)
-        else of(sci.Map.from(map))
-      else if kept != null && Universal.eq(kept, Hashtable.policy(discernible)) then of(map)
+      if discernible.native then (if kept == null then of(table) else filled(pairs, discernible))
+      else if kept != null && Universal.eq(kept, Hashtable.policy(discernible)) then of(table)
       else filled(pairs, discernible)
+    // A map made from one which the standard library keeps in order, or from a ledger's view,
+    // keeps that order: its table is the one a `Ledger` has.
+    else if pairs.isInstanceOf[sci.SeqMap[?, ?]] then of(Ledger.table(pairs)(using discernible))
     else filled(pairs, discernible)
 
   private def filled[key, value]
@@ -122,15 +124,18 @@ object Map extends scala.caps.Pure:
   inline def fixed[key, value](inline entries: (key, value)*): Map[key, value] =
     ${PerfectMap.fixed[key, value]('entries)}
 
+  // A perfect-hash table as a map: what the code `fixed` generates calls.
+  def perfected[key, value](table: PerfectMap[key, value]): Map[key, value] = of(table)
+
   // Allocate → mutate → freeze, for a map: the block is lent an exclusive `Registry` to fill in
   // place, and what it has filled comes back as an ordinary immutable `Map` without being
   // copied —
   //     Map.build[Int, Text]: map =>
   //       map(8) = t"eight"
   // The registry is a capability the block cannot let escape, so nothing can write to the table
-  // once it is a `Map`. Five entries or more are a flat hash table (see `Hashtable`), which
-  // builds and reads several times faster than the persistent tree, and grows one only if the
-  // map is later updated; fewer are the standard library's compact small maps.
+  // once it is a `Map`. Five entries or more are a flat hash table (see `Hashtable`); fewer
+  // are packed into an array half the size, in the order written, and scanned. An edit of
+  // the map once it is made copies the table.
   //
   // The keys are kept by the `Discernible` found for them where the map is built. One which
   // agrees with `==` and `##` — the universal one, found for any type which has no other, and
@@ -236,17 +241,11 @@ object Map extends scala.caps.Pure:
     private[proscenium] def gatherer(): Unboxed.BoxedSet | Null = null
 
   // The instance a map carries, if it keeps its keys by one other than `==` and `##`.
-  private def policy(map: sci.Map[?, ?]): Hashtable.Policy | Null =
-    if map.isInstanceOf[DiscernedMap[?, ?]] then Universal.cast[DiscernedMap[?, ?]](map).policy
-    else if map.isInstanceOf[KeyedMap[?, ?]]
-    then Hashtable.policy(Universal.cast[KeyedMap[Any, ?]](map).discernible)
-    else if map.isInstanceOf[PerfectMap.Discerned[?, ?]]
-    then Hashtable.policy(Universal.cast[PerfectMap.Discerned[Any, ?]](map).policy)
-    else null
+  private def policy(map: MapTable[?, ?]): Hashtable.Policy | Null = map.kept
 
   // The exact instance a map keeps its keys by, if it has one of its own: the keys of such a
   // map are told apart by one word each, which is what a perfect hash of them is found over.
-  private def exact[key](map: sci.Map[key, ?]): Discernible.Exact[key] | Null =
+  private def exact[key](map: MapTable[key, ?]): Discernible.Exact[key] | Null =
     val kept = policy(map)
 
     if kept != null && kept.isInstanceOf[Discernible.Exact[?]]
@@ -355,16 +354,21 @@ object Map extends scala.caps.Pure:
   // expose members of `Map` values.
   given factory: [key, value] => (discernible: key is Discernible)
   =>  Conversion[Map.type, scala.collection.Factory[(key, value), Map[key, value]]] =
-    _ =>
-      new scala.collection.Factory[(key, value), Map[key, value]]:
-        def fromSpecific(elements: IterableOnce[(key, value)]^): Map[key, value] =
-          Map.from(elements)
+    _ => gathering[key, value]
 
-        def newBuilder: scala.collection.mutable.Builder[(key, value), Map[key, value]] =
-          sci.List.newBuilder[(key, value)].mapResult(Map.from(_))
+  // The standard library's own way to build a collection one entry at a time, for a `Map`:
+  // what a codec's generated code asks for, by the type of the field it is filling.
+  given gathering: [key, value] => (discernible: key is Discernible)
+  =>  scala.collection.Factory[(key, value), Map[key, value]] =
+    new scala.collection.Factory[(key, value), Map[key, value]]:
+      def fromSpecific(elements: IterableOnce[(key, value)]^): Map[key, value] =
+        Map.from(elements)
+
+      def newBuilder: scala.collection.mutable.Builder[(key, value), Map[key, value]] =
+        sci.List.newBuilder[(key, value)].mapResult(Map.from(_))
 
   extension [key, value](map: Map[key, value])
-    inline def stdlib: sci.Map[key, value] = Universal.cast[sci.Map[key, value]](map)
+    def stdlib: sci.Map[key, value] = map.view
 
   // Lifting and unlifting for macros; see `List`'s companion for the full rationale
   // (public `from` splice, backticked pattern types, unlift limited to produced shapes).
@@ -424,16 +428,22 @@ object Map extends scala.caps.Pure:
   def omit[key, value](map: Map[key, value], index: key): Map[key, value] = map.removed(index)
   // The keys of a map kept by a policy of its own are a set kept by the same one.
   def keys[key, value](map: Map[key, value]): Set[key] =
-    val kept = policy(map)
-    if kept == null then Set.of(map.keySet) else Set.of(new KeyedSet[key](map, kept))
+    Set.of(new KeyedSet[key](map, map.kept))
 
-  def values[key, value](map: Map[key, value]): List[value] = List.of(map.values.toList)
+  def values[key, value](map: Map[key, value]): List[value] =
+    List.of(map.valuesIterator.toList)
 
-  // A left operand whose keys are kept by a policy of their own takes the right's entries
-  // by that policy, and the result keeps it.
+
+  // The left operand's entries, and then the right's, kept as the left keeps its own.
   def concat[key, value](left: Map[key, value], right: Map[key, value]): Map[key, value] =
-    if policy(left) == null then left ++ right
-    else right.foldLeft(left): (map, entry) => map.updated(entry._1, entry._2)
+    if right.isEmpty then left else
+      val fits = !left.strict || right.valuesIterator.forall(left.accepts(_))
+
+      val registry: Registry[key, value]^ =
+        if fits then left.thaw[value]() else left.rebuild[value](left.kept)
+
+      right.foreachEntry { (key, value) => registry.put(key, value) }
+      of(registry.result())
 
   // `map` transforms the *values*, keys structural — the shape `Mappable` gives a `Map`.
   // Filled in place: the result is a new map made all at once, of the same size as its source.
@@ -451,7 +461,7 @@ object Map extends scala.caps.Pure:
 
   def iterator[key, value](map: Map[key, value]): Iterator[(key, value)] = map.iterator
 
-opaque type Map[key, +value] = sci.Map[key, value]
+opaque type Map[key, +value] = MapTable[key, value]
 
 // `Registry` is defined in this file, beside `Map`, and not in one of its own: each refers to the
 // other, and this file is one which the compiler suspends and types in a later run, where a
@@ -763,9 +773,7 @@ extends scala.caps.Mutable:
   def snapshot(): Map[key, value] = Map.of(duplicate())
 
   // The keys as they stand, as an immutable set: a copy, as `snapshot` is.
-  def keys: Set[key] =
-    if filler != null then Set.of(Universal.cast[sci.Set[key]](filler.copy().keySet))
-    else Set.of(new KeyedSet[key](Universal.cast[sci.Map[key, Any]](duplicate()), policy))
+  def keys: Set[key] = Set.of(new KeyedSet[key](duplicate(), policy))
 
   // The values as they stand, in no particular order: a copy, as `snapshot` is.
   def values: List[value] =
@@ -773,8 +781,8 @@ extends scala.caps.Mutable:
     each { (key, value) => builder.addOne(value) }
     List.of(builder.result())
 
-  private[proscenium] def duplicate(): sci.Map[key, value] =
-    if filler != null then Universal.cast[sci.Map[key, value]](filler.copy())
+  private[proscenium] def duplicate(): MapTable[key, value] =
+    if filler != null then Universal.cast[MapTable[key, value]](filler.copy())
     else if policy != null then
       if wide.length == 0 then
         val slots2 = new scala.Array[Any](Hashtable.Capacity << 1)
@@ -791,27 +799,58 @@ extends scala.caps.Mutable:
         // [construction-fresh] as for the slots
         val stored = scala.caps.unsafe.unsafeAssumePure(wide.clone())
         new DiscernedMap[key, value](table, stored, shift, count, policy)
-    else if hashes.length == 0 then Hashtable.compact[key, value](slots, count)
     else
+      // A packed registry has no hashes, and neither has its copy.
       // [construction-fresh] a copy made here, which nothing else holds
       val table = scala.caps.unsafe.unsafeAssumePure(slots.clone())
       // [construction-fresh] as for the slots
       val stored = scala.caps.unsafe.unsafeAssumePure(hashes.clone())
       new FlatMap[key, value](table, stored, shift, count)
 
-  private[proscenium] update def result(): sci.Map[key, value] =
-    if filler != null then Universal.cast[sci.Map[key, value]](filler.finish())
+  // Goes on from arrays which nothing else holds, as a table which was frozen left them.
+  private[proscenium] update def adopt
+    ( consume slots2:  scala.Array[Any]^,
+      consume hashes2: scala.Array[Int]^,
+      consume wide2:   scala.Array[Long]^,
+      shift2:          Int,
+      count2:          Int )
+  :   Unit =
+
+    slots = slots2
+    hashes = hashes2
+    wide = wide2
+    shift = shift2
+    count = count2
+
+  // Takes the entries of `table`, which this registry, being empty, keeps as the table does
+  // if it can go on from a copy of its arrays.
+  private[proscenium] update def absorb(table: MapTable[key, value]): Unit =
+    if filler == null && policy == null && table.isInstanceOf[FlatMap[?, ?]] then
+      val flat = Universal.cast[FlatMap[key, value]](table)
+      adopt(flat.slotsCopy(), flat.hashesCopy(), new scala.Array[Long](0), flat.shift, flat.size)
+    else if filler == null && policy != null && table.isInstanceOf[DiscernedMap[?, ?]]
+            && Universal.eq(Universal.cast[DiscernedMap[key, value]](table).policy, policy)
+    then
+      val discerned = Universal.cast[DiscernedMap[key, value]](table)
+
+      adopt
+        ( discerned.slotsCopy(),
+          new scala.Array[Int](0),
+          discerned.hashesCopy(),
+          discerned.shift,
+          discerned.size )
+    else table.foreachEntry { (key, value) => put(key, value) }
+
+  private[proscenium] update def result(): MapTable[key, value] =
+    if filler != null then Universal.cast[MapTable[key, value]](filler.finish())
     else if policy != null then
-      // A map which keeps another policy is always a table, however few its entries: the
-      // standard library's small maps would compare its keys by `==`.
+      // A map which keeps another policy is always a hashed table, however few its entries.
       if wide.length == 0 then tabulate(policy)
       // [transfer] freeze: the registry's block has returned, retiring every writer
       val table = scala.caps.unsafe.unsafeAssumePure(slots)
       // [transfer] freeze: as for the slots
       val stored = scala.caps.unsafe.unsafeAssumePure(wide)
       new DiscernedMap[key, value](table, stored, shift, count, policy)
-    else if hashes.length == 0 then
-      Hashtable.compact[key, value](slots, count)
     else
       // The block that held the only exclusive reference has returned, so the table's
       // writers are gone, and its arrays can be handed over frozen and uncopied.

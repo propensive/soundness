@@ -32,7 +32,6 @@
                                                                                                   */
 package proscenium
 
-import scala.collection.immutable as sci
 import scala.compiletime.erasedValue
 import scala.language.experimental.inlineTraits
 import scala.language.experimental.specializedTraits
@@ -84,6 +83,13 @@ object Unboxed:
       case _: Byte   => Universal.cast[scala.Array[element]^](new scala.Array[Byte](size))
       case _         => Universal.cast[scala.Array[element]^](new scala.Array[Any](size))
 
+  // Whether a value can be kept in a table whose values are of this type.
+  inline def fits[value](candidate: Any): Boolean = inline erasedValue[value] match
+    case _: Int    => candidate.isInstanceOf[java.lang.Integer]
+    case _: Long   => candidate.isInstanceOf[java.lang.Long]
+    case _: Double => candidate.isInstanceOf[java.lang.Double]
+    case _         => true
+
   // The value an emptied slot is left holding: nothing, so that a reference is not kept.
   inline def vacant[value]: value = inline erasedValue[value] match
     case _: Int    => Universal.cast[value](0)
@@ -99,8 +105,8 @@ object Unboxed:
     def place(key: Any, value: Any): Unit
     def discard(key: Any): Boolean
     def reset(): Unit
-    def finish(): sci.Map[Any, Any]
-    def copy(): sci.Map[Any, Any]
+    def finish(): MapTable[Any, Any]
+    def copy(): MapTable[Any, Any]
 
   // The same of a set's filler.
   trait BoxedSet:
@@ -109,8 +115,8 @@ object Unboxed:
     def include(element: Any): Unit
     def exclude(element: Any): Boolean
     def reset(): Unit
-    def finish(): sci.Set[Any]
-    def copy(): sci.Set[Any]
+    def finish(): SetTable[Any]
+    def copy(): SetTable[Any]
 
   // The table. `keys` and `values` have one slot more than the table's capacity: the last is
   // the key zero's, in use if `zeroed`.
@@ -120,23 +126,24 @@ object Unboxed:
       shift:  Int,
       count:  Int,
       zeroed: Boolean )
-  extends sci.Map[key, value]:
+  extends MapTable[key, value]:
 
-    // [synchronized] the tree is a cache of what the table already determines: racing threads
-    // build equal trees, and `@volatile` publishes whichever is kept safely
-    @scala.caps.unsafe.untrackedCaptures
-    @volatile
-    private var tree: sci.Map[key, value] | Null = null
+    // A new filler of this table's class.
+    protected def refill(): Filler[key, value]
 
-    private def persistent: sci.Map[key, value] =
-      val cached = tree
+    def kept: Hashtable.Policy | Null = null
+    override def accepts(value: Any): Boolean = fits[value](value)
+    override def strict: Boolean = !fits[value](MapTable.Missing)
 
-      if cached != null then cached else
-        val builder = sci.HashMap.newBuilder[key, value]
-        foreachEntry: (key, value) => builder.addOne((key, value))
-        val built = builder.result()
-        tree = built
-        built
+    // A registry which goes on from a copy of the arrays.
+    override def thaw[value2 >: value](): Registry[key, value2]^ =
+      val filler = refill()
+      val keys2 = array[key](keys.length)
+      java.lang.System.arraycopy(keys, 0, keys2, 0, keys.length)
+      val values2 = array[value](values.length)
+      java.lang.System.arraycopy(values, 0, values2, 0, values.length)
+      filler.adopt(keys2, values2, shift, count, zeroed)
+      new Registry[key, value2](null, filler)
 
     // The slot holding `key`, or -1.
     def slot(key: key): Int =
@@ -167,17 +174,9 @@ object Unboxed:
     override def isEmpty: Boolean = count == 0
     override def contains(key: key): Boolean = slot(key) >= 0
 
-    override def apply(key: key): value =
-      val at = slot(key)
-      if at < 0 then default(key) else values(at)
-
     override def getOrElse[value2 >: value](key: key, default: => value2): value2 =
       val at = slot(key)
       if at < 0 then default else values(at)
-
-    def get(key: key): scala.Option[value] =
-      val at = slot(key)
-      if at < 0 then scala.None else scala.Some(values(at))
 
     def iterator: scala.collection.Iterator[(key, value)] =
       def occupied(index: Int): Boolean =
@@ -197,13 +196,6 @@ object Unboxed:
         index += 1
 
       if zeroed then lambda(blank[key], values(capacity))
-
-    // Removing a key that is not there changes nothing, and so builds nothing.
-    def removed(key: key): sci.Map[key, value] =
-      if slot(key) < 0 then this else persistent.removed(key)
-
-    def updated[value2 >: value](key: key, value: value2): sci.Map[key, value2] =
-      persistent.updated(key, value)
 
   // The table while it is being filled: `Registry`, for these types. It starts at sixteen
   // slots and doubles whenever one more key would leave it more than half full.
@@ -240,7 +232,22 @@ object Unboxed:
         shift:  Int,
         count:  Int,
         zeroed: Boolean )
-    :   sci.Map[key, value]
+    :   MapTable[key, value]
+
+    // Goes on from arrays which nothing else holds.
+    def adopt
+      ( consume keys2:   scala.Array[key]^,
+        consume values2: scala.Array[value]^,
+        shift2:          Int,
+        count2:          Int,
+        zeroed2:         Boolean )
+    :   Unit =
+
+      keys = keys2
+      values = values2
+      shift = shift2
+      count = count2
+      zeroed = zeroed2
 
     def size: Int = count
 
@@ -379,7 +386,7 @@ object Unboxed:
       count = 0
       zeroed = false
 
-    def result(): sci.Map[key, value] =
+    def result(): MapTable[key, value] =
       // [transfer] freeze: the builder's block has returned, retiring every writer
       val frozen = scala.caps.unsafe.unsafeAssumePure(keys)
       // [transfer] freeze: as for the keys
@@ -398,37 +405,34 @@ object Unboxed:
     def discard(key: Any): Boolean = remove(Universal.cast[key](key))
     def reset(): Unit = clear()
 
-    def finish(): sci.Map[Any, Any] = Universal.cast[sci.Map[Any, Any]](result())
+    def finish(): MapTable[Any, Any] = Universal.cast[MapTable[Any, Any]](result())
 
     // The table as it stands, over copies of the arrays, which the filler goes on writing.
-    def copy(): sci.Map[Any, Any] =
+    def copy(): MapTable[Any, Any] =
       // [construction-fresh] a copy made here, which nothing else holds
       val frozen = scala.caps.unsafe.unsafeAssumePure(keys.clone())
       // [construction-fresh] as for the keys
       val stored = scala.caps.unsafe.unsafeAssumePure(values.clone())
-      Universal.cast[sci.Map[Any, Any]](table(frozen, stored, shift, count, zeroed))
+      Universal.cast[MapTable[Any, Any]](table(frozen, stored, shift, count, zeroed))
 
   // A set's table: the map's, without the values. Whether the element zero is a member is
   // `zeroed`, and needs no slot.
   inline trait Roster[element: Specialized]
     ( keys: scala.Array[element]^{}, shift: Int, count: Int, zeroed: Boolean )
-  extends sci.Set[element]:
+  extends SetTable[element]:
 
-    // [synchronized] the tree is a cache of what the table already determines: racing threads
-    // build equal trees, and `@volatile` publishes whichever is kept safely
-    @scala.caps.unsafe.untrackedCaptures
-    @volatile
-    private var tree: sci.Set[element] | Null = null
+    // A new gatherer of this set's class.
+    protected def regather(): Gatherer[element]
 
-    private def persistent: sci.Set[element] =
-      val cached = tree
+    def kept: Hashtable.Policy | Null = null
 
-      if cached != null then cached else
-        val builder = sci.HashSet.newBuilder[element]
-        foreach: element => builder.addOne(element)
-        val built = builder.result()
-        tree = built
-        built
+    // A pool which goes on from a copy of the array.
+    def thaw(): Pool[element]^ =
+      val gatherer = regather()
+      val keys2 = array[element](keys.length)
+      java.lang.System.arraycopy(keys, 0, keys2, 0, keys.length)
+      gatherer.adopt(keys2, shift, count, zeroed)
+      new Pool[element](null, gatherer)
 
     def contains(element: element): Boolean =
       if element == blank[element] then zeroed else
@@ -466,14 +470,6 @@ object Unboxed:
 
       if zeroed then lambda(blank[element])
 
-    // Adding an element that is there, or removing one that is not, changes nothing, and so
-    // builds nothing.
-    def incl(element: element): sci.Set[element] =
-      if contains(element) then this else persistent.incl(element)
-
-    def excl(element: element): sci.Set[element] =
-      if contains(element) then persistent.excl(element) else this
-
   // The set's table while it is being filled: `Filler`, without the values. Its state is
   // untracked for the same reason, and is held only by a `Pool`.
   inline trait Gatherer[element: Specialized] extends BoxedSet:
@@ -496,7 +492,17 @@ object Unboxed:
     // The set of the right class over the array, which is frozen.
     protected def roster
       ( keys: scala.Array[element]^{}, shift: Int, count: Int, zeroed: Boolean )
-    :   sci.Set[element]
+    :   SetTable[element]
+
+    // Goes on from an array which nothing else holds.
+    def adopt
+      ( consume keys2: scala.Array[element]^, shift2: Int, count2: Int, zeroed2: Boolean )
+    :   Unit =
+
+      keys = keys2
+      shift = shift2
+      count = count2
+      zeroed = zeroed2
 
     def size: Int = count
 
@@ -604,7 +610,7 @@ object Unboxed:
       count = 0
       zeroed = false
 
-    def result(): sci.Set[element] =
+    def result(): SetTable[element] =
       // [transfer] freeze: the builder's block has returned, retiring every writer
       val frozen = scala.caps.unsafe.unsafeAssumePure(keys)
       roster(frozen, shift, count, zeroed)
@@ -614,13 +620,13 @@ object Unboxed:
     def include(element: Any): Unit = add(Universal.cast[element](element))
     def exclude(element: Any): Boolean = remove(Universal.cast[element](element))
     def reset(): Unit = clear()
-    def finish(): sci.Set[Any] = Universal.cast[sci.Set[Any]](result())
+    def finish(): SetTable[Any] = Universal.cast[SetTable[Any]](result())
 
     // The set as it stands, over a copy of the array, which the filler goes on writing.
-    def copy(): sci.Set[Any] =
+    def copy(): SetTable[Any] =
       // [construction-fresh] a copy made here, which nothing else holds
       val frozen = scala.caps.unsafe.unsafeAssumePure(keys.clone())
-      Universal.cast[sci.Set[Any]](roster(frozen, shift, count, zeroed))
+      Universal.cast[SetTable[Any]](roster(frozen, shift, count, zeroed))
 
   // The copies: a table and its filler for each pair of types, and a set's for each element
   // type. Each is the trait's body, compiled for those types, and nothing else.
@@ -630,7 +636,8 @@ object Unboxed:
       shift:  Int,
       count:  Int,
       zeroed: Boolean )
-  extends sci.AbstractMap[Int, Int], Table[Int, Int](keys, values, shift, count, zeroed)
+  extends Table[Int, Int](keys, values, shift, count, zeroed):
+    protected def refill(): Filler[Int, Int] = new IntIntFiller()
 
   final class IntIntFiller extends Filler[Int, Int]:
     protected def table
@@ -639,7 +646,7 @@ object Unboxed:
         shift:  Int,
         count:  Int,
         zeroed: Boolean )
-    :   sci.Map[Int, Int] =
+    :   MapTable[Int, Int] =
 
       new IntInt(keys, values, shift, count, zeroed)
 
@@ -649,7 +656,8 @@ object Unboxed:
       shift:  Int,
       count:  Int,
       zeroed: Boolean )
-  extends sci.AbstractMap[Int, Long], Table[Int, Long](keys, values, shift, count, zeroed)
+  extends Table[Int, Long](keys, values, shift, count, zeroed):
+    protected def refill(): Filler[Int, Long] = new IntLongFiller()
 
   final class IntLongFiller extends Filler[Int, Long]:
     protected def table
@@ -658,7 +666,7 @@ object Unboxed:
         shift:  Int,
         count:  Int,
         zeroed: Boolean )
-    :   sci.Map[Int, Long] =
+    :   MapTable[Int, Long] =
 
       new IntLong(keys, values, shift, count, zeroed)
 
@@ -668,7 +676,8 @@ object Unboxed:
       shift:  Int,
       count:  Int,
       zeroed: Boolean )
-  extends sci.AbstractMap[Int, Double], Table[Int, Double](keys, values, shift, count, zeroed)
+  extends Table[Int, Double](keys, values, shift, count, zeroed):
+    protected def refill(): Filler[Int, Double] = new IntDoubleFiller()
 
   final class IntDoubleFiller extends Filler[Int, Double]:
     protected def table
@@ -677,7 +686,7 @@ object Unboxed:
         shift:  Int,
         count:  Int,
         zeroed: Boolean )
-    :   sci.Map[Int, Double] =
+    :   MapTable[Int, Double] =
 
       new IntDouble(keys, values, shift, count, zeroed)
 
@@ -687,7 +696,8 @@ object Unboxed:
       shift:  Int,
       count:  Int,
       zeroed: Boolean )
-  extends sci.AbstractMap[Int, Any], Table[Int, Any](keys, values, shift, count, zeroed)
+  extends Table[Int, Any](keys, values, shift, count, zeroed):
+    protected def refill(): Filler[Int, Any] = new IntRefFiller()
 
   final class IntRefFiller extends Filler[Int, Any]:
     protected def table
@@ -696,7 +706,7 @@ object Unboxed:
         shift:  Int,
         count:  Int,
         zeroed: Boolean )
-    :   sci.Map[Int, Any] =
+    :   MapTable[Int, Any] =
 
       new IntRef(keys, values, shift, count, zeroed)
 
@@ -706,7 +716,8 @@ object Unboxed:
       shift:  Int,
       count:  Int,
       zeroed: Boolean )
-  extends sci.AbstractMap[Long, Int], Table[Long, Int](keys, values, shift, count, zeroed)
+  extends Table[Long, Int](keys, values, shift, count, zeroed):
+    protected def refill(): Filler[Long, Int] = new LongIntFiller()
 
   final class LongIntFiller extends Filler[Long, Int]:
     protected def table
@@ -715,7 +726,7 @@ object Unboxed:
         shift:  Int,
         count:  Int,
         zeroed: Boolean )
-    :   sci.Map[Long, Int] =
+    :   MapTable[Long, Int] =
 
       new LongInt(keys, values, shift, count, zeroed)
 
@@ -725,7 +736,8 @@ object Unboxed:
       shift:  Int,
       count:  Int,
       zeroed: Boolean )
-  extends sci.AbstractMap[Long, Long], Table[Long, Long](keys, values, shift, count, zeroed)
+  extends Table[Long, Long](keys, values, shift, count, zeroed):
+    protected def refill(): Filler[Long, Long] = new LongLongFiller()
 
   final class LongLongFiller extends Filler[Long, Long]:
     protected def table
@@ -734,7 +746,7 @@ object Unboxed:
         shift:  Int,
         count:  Int,
         zeroed: Boolean )
-    :   sci.Map[Long, Long] =
+    :   MapTable[Long, Long] =
 
       new LongLong(keys, values, shift, count, zeroed)
 
@@ -744,7 +756,8 @@ object Unboxed:
       shift:  Int,
       count:  Int,
       zeroed: Boolean )
-  extends sci.AbstractMap[Long, Double], Table[Long, Double](keys, values, shift, count, zeroed)
+  extends Table[Long, Double](keys, values, shift, count, zeroed):
+    protected def refill(): Filler[Long, Double] = new LongDoubleFiller()
 
   final class LongDoubleFiller extends Filler[Long, Double]:
     protected def table
@@ -753,7 +766,7 @@ object Unboxed:
         shift:  Int,
         count:  Int,
         zeroed: Boolean )
-    :   sci.Map[Long, Double] =
+    :   MapTable[Long, Double] =
 
       new LongDouble(keys, values, shift, count, zeroed)
 
@@ -763,7 +776,8 @@ object Unboxed:
       shift:  Int,
       count:  Int,
       zeroed: Boolean )
-  extends sci.AbstractMap[Long, Any], Table[Long, Any](keys, values, shift, count, zeroed)
+  extends Table[Long, Any](keys, values, shift, count, zeroed):
+    protected def refill(): Filler[Long, Any] = new LongRefFiller()
 
   final class LongRefFiller extends Filler[Long, Any]:
     protected def table
@@ -772,7 +786,7 @@ object Unboxed:
         shift:  Int,
         count:  Int,
         zeroed: Boolean )
-    :   sci.Map[Long, Any] =
+    :   MapTable[Long, Any] =
 
       new LongRef(keys, values, shift, count, zeroed)
 
@@ -782,7 +796,8 @@ object Unboxed:
       shift:  Int,
       count:  Int,
       zeroed: Boolean )
-  extends sci.AbstractMap[Char, Any], Table[Char, Any](keys, values, shift, count, zeroed)
+  extends Table[Char, Any](keys, values, shift, count, zeroed):
+    protected def refill(): Filler[Char, Any] = new CharRefFiller()
 
   final class CharRefFiller extends Filler[Char, Any]:
     protected def table
@@ -791,7 +806,7 @@ object Unboxed:
         shift:  Int,
         count:  Int,
         zeroed: Boolean )
-    :   sci.Map[Char, Any] =
+    :   MapTable[Char, Any] =
 
       new CharRef(keys, values, shift, count, zeroed)
 
@@ -801,7 +816,8 @@ object Unboxed:
       shift:  Int,
       count:  Int,
       zeroed: Boolean )
-  extends sci.AbstractMap[Short, Any], Table[Short, Any](keys, values, shift, count, zeroed)
+  extends Table[Short, Any](keys, values, shift, count, zeroed):
+    protected def refill(): Filler[Short, Any] = new ShortRefFiller()
 
   final class ShortRefFiller extends Filler[Short, Any]:
     protected def table
@@ -810,7 +826,7 @@ object Unboxed:
         shift:  Int,
         count:  Int,
         zeroed: Boolean )
-    :   sci.Map[Short, Any] =
+    :   MapTable[Short, Any] =
 
       new ShortRef(keys, values, shift, count, zeroed)
 
@@ -820,7 +836,8 @@ object Unboxed:
       shift:  Int,
       count:  Int,
       zeroed: Boolean )
-  extends sci.AbstractMap[Byte, Any], Table[Byte, Any](keys, values, shift, count, zeroed)
+  extends Table[Byte, Any](keys, values, shift, count, zeroed):
+    protected def refill(): Filler[Byte, Any] = new ByteRefFiller()
 
   final class ByteRefFiller extends Filler[Byte, Any]:
     protected def table
@@ -829,51 +846,56 @@ object Unboxed:
         shift:  Int,
         count:  Int,
         zeroed: Boolean )
-    :   sci.Map[Byte, Any] =
+    :   MapTable[Byte, Any] =
 
       new ByteRef(keys, values, shift, count, zeroed)
 
   final class IntRoster(keys: scala.Array[Int]^{}, shift: Int, count: Int, zeroed: Boolean)
-  extends sci.AbstractSet[Int], Roster[Int](keys, shift, count, zeroed)
+  extends Roster[Int](keys, shift, count, zeroed):
+    protected def regather(): Gatherer[Int] = new IntGatherer()
 
   final class IntGatherer extends Gatherer[Int]:
     protected def roster(keys: scala.Array[Int]^{}, shift: Int, count: Int, zeroed: Boolean)
-    :   sci.Set[Int] =
+    :   SetTable[Int] =
 
       new IntRoster(keys, shift, count, zeroed)
 
   final class LongRoster(keys: scala.Array[Long]^{}, shift: Int, count: Int, zeroed: Boolean)
-  extends sci.AbstractSet[Long], Roster[Long](keys, shift, count, zeroed)
+  extends Roster[Long](keys, shift, count, zeroed):
+    protected def regather(): Gatherer[Long] = new LongGatherer()
 
   final class LongGatherer extends Gatherer[Long]:
     protected def roster(keys: scala.Array[Long]^{}, shift: Int, count: Int, zeroed: Boolean)
-    :   sci.Set[Long] =
+    :   SetTable[Long] =
 
       new LongRoster(keys, shift, count, zeroed)
 
   final class CharRoster(keys: scala.Array[Char]^{}, shift: Int, count: Int, zeroed: Boolean)
-  extends sci.AbstractSet[Char], Roster[Char](keys, shift, count, zeroed)
+  extends Roster[Char](keys, shift, count, zeroed):
+    protected def regather(): Gatherer[Char] = new CharGatherer()
 
   final class CharGatherer extends Gatherer[Char]:
     protected def roster(keys: scala.Array[Char]^{}, shift: Int, count: Int, zeroed: Boolean)
-    :   sci.Set[Char] =
+    :   SetTable[Char] =
 
       new CharRoster(keys, shift, count, zeroed)
 
   final class ShortRoster(keys: scala.Array[Short]^{}, shift: Int, count: Int, zeroed: Boolean)
-  extends sci.AbstractSet[Short], Roster[Short](keys, shift, count, zeroed)
+  extends Roster[Short](keys, shift, count, zeroed):
+    protected def regather(): Gatherer[Short] = new ShortGatherer()
 
   final class ShortGatherer extends Gatherer[Short]:
     protected def roster(keys: scala.Array[Short]^{}, shift: Int, count: Int, zeroed: Boolean)
-    :   sci.Set[Short] =
+    :   SetTable[Short] =
 
       new ShortRoster(keys, shift, count, zeroed)
 
   final class ByteRoster(keys: scala.Array[Byte]^{}, shift: Int, count: Int, zeroed: Boolean)
-  extends sci.AbstractSet[Byte], Roster[Byte](keys, shift, count, zeroed)
+  extends Roster[Byte](keys, shift, count, zeroed):
+    protected def regather(): Gatherer[Byte] = new ByteGatherer()
 
   final class ByteGatherer extends Gatherer[Byte]:
     protected def roster(keys: scala.Array[Byte]^{}, shift: Int, count: Int, zeroed: Boolean)
-    :   sci.Set[Byte] =
+    :   SetTable[Byte] =
 
       new ByteRoster(keys, shift, count, zeroed)
