@@ -561,6 +561,93 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
     suite(m"Map derive"):
       derivations(m"Map derive: text keys", 0)
 
+    // The tables behind `Map`, `Set` and `Ledger` beside the collections they replace. Read
+    // each suite down a column — one size — against the standard library's persistent map.
+    val tableSizes = scala.Seq(4, 32, 1000, 100000)
+    val editSizes = scala.Seq(4, 32, 1000)
+    val kinds = scala.List((0, t"Int"), (1, t"Text"), (2, t"record"))
+
+    val tablesAgree = scala.Seq(4, 32, 1000).forall(TableBench.agree(_))
+    turbulence.Out.println(s"tables agree with their rivals: $tablesAgree".tt)
+
+    // The benchmarks are made where each suite is, and not in a method which the suites
+    // share: one made in a method has no name of its own to be selected by.
+    val operations = scala.List
+      ( (2, t"lookup, found", tableSizes),
+        (3, t"lookup, absent", tableSizes),
+        (4, t"iterate", tableSizes),
+        (5, t"one edit", tableSizes),
+        (6, t"edits, one for each entry", editSizes),
+        (7, t"equality", tableSizes) )
+
+    suite(m"Table maps"):
+      kinds.foreach: (kind, label) =>
+        bench(m"Map build: $label keys")
+          ( target = 250*Milli(Second), baseline = TableBench.Making.ImmutableBuilder )
+        . over(Axis(TableBench.Making), Axis(t"size")(tableSizes*)):
+            case (making, size) =>
+              val operation: Int = making.ordinal%2
+
+              val rival: Int = making.ordinal match
+                case 0 | 1 => 0
+                case 2 | 3 => 1
+                case 4     => 2
+                case _     => 3
+
+              '{ murmuration.TableBench.map($kind, $operation, $rival, $size) }
+
+        operations.foreach: (operation, verb, sizes) =>
+          bench(m"Map $verb: $label keys")
+            ( target = 250*Milli(Second), baseline = TableBench.Rival.Immutable )
+          . over(Axis(TableBench.Rival), Axis(t"size")(sizes*)):
+              case (rival, size) if operation < 5 || operation == 7 || rival.ordinal < 2 =>
+                val ordinal: Int = rival.ordinal
+                '{ murmuration.TableBench.map($kind, $operation, $ordinal, $size) }
+
+    // The record keys are measured for maps alone: a set of them is the same table.
+    suite(m"Table sets"):
+      kinds.take(2).foreach: (kind, label) =>
+        bench(m"Set build: $label keys")
+          ( target = 250*Milli(Second), baseline = TableBench.Making.ImmutableBuilder )
+        . over(Axis(TableBench.Making), Axis(t"size")(tableSizes*)):
+            case (making, size) =>
+              val operation: Int = making.ordinal%2
+
+              val rival: Int = making.ordinal match
+                case 0 | 1 => 0
+                case 2 | 3 => 1
+                case 4     => 2
+                case _     => 3
+
+              '{ murmuration.TableBench.set($kind, $operation, $rival, $size) }
+
+        operations.foreach: (operation, verb, sizes) =>
+          bench(m"Set $verb: $label keys")
+            ( target = 250*Milli(Second), baseline = TableBench.Rival.Immutable )
+          . over(Axis(TableBench.Rival), Axis(t"size")(sizes*)):
+              case (rival, size) if operation < 5 || operation == 7 || rival.ordinal < 2 =>
+                val ordinal: Int = rival.ordinal
+                '{ murmuration.TableBench.set($kind, $operation, $ordinal, $size) }
+
+    suite(m"Table ledgers"):
+      scala.List((0, t"Int"), (1, t"Text")).foreach: (kind, label) =>
+        scala.List((1, t"build"), (2, t"lookup"), (4, t"iterate")).foreach: (operation, verb) =>
+          bench(m"Ledger $verb: $label keys")
+            ( target = 250*Milli(Second), baseline = TableBench.Ordered.VectorMap )
+          . over(Axis(TableBench.Ordered), Axis(t"size")(tableSizes*)):
+              case (ordered, size) =>
+                val rival: Int = ordered.ordinal
+                '{ murmuration.TableBench.ledger($kind, $operation, $rival, $size) }
+
+    suite(m"Table shared cells"):
+      scala.List((0, t"read"), (1, t"write")).foreach: (operation, verb) =>
+        bench(m"Shared registry $verb, one thread")
+          ( target = 250*Milli(Second), baseline = TableBench.Cell.ConcurrentHashMap )
+        . over(Axis(TableBench.Cell), Axis(t"size")(tableSizes*)):
+            case (cell, size) =>
+              val rival: Int = cell.ordinal
+              '{ murmuration.TableBench.shared($operation, $rival, $size) }
+
     suite(m"Sorting by input shape"):
       sweep(Shape.Shuffled, m"shuffled")
       sweep(Shape.Ascending, m"already in order")

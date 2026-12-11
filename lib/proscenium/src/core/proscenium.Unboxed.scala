@@ -185,6 +185,19 @@ object Unboxed:
       scala.collection.Iterator.range(0, keys.length).filter(occupied(_)).map: index =>
         (keys(index), values(index))
 
+    override def forallEntry(predicate: (key, value) => Boolean): Boolean =
+      val capacity = keys.length - 1
+      var index = 0
+      var result = !zeroed || predicate(blank[key], values(capacity))
+
+      // Bounded by the table.
+      while result && index < capacity do
+        val key = keys(index)
+        if key != blank[key] then result = predicate(key, values(index))
+        index += 1
+
+      result
+
     override def foreachEntry[result](lambda: (key, value) => result): Unit =
       val capacity = keys.length - 1
       var index = 0
@@ -458,6 +471,18 @@ object Unboxed:
       val members = scala.collection.Iterator.range(0, keys.length).map(keys(_))
       val present = members.filter(_ != blank[element])
       if zeroed then scala.collection.Iterator.single(blank[element]) ++ present else present
+
+    override def forall(predicate: element => Boolean): Boolean =
+      var index = 0
+      var result = !zeroed || predicate(blank[element])
+
+      // Bounded by the table.
+      while result && index < keys.length do
+        val element = keys(index)
+        if element != blank[element] then result = predicate(element)
+        index += 1
+
+      result
 
     override def foreach[result](lambda: element => result): Unit =
       var index = 0
