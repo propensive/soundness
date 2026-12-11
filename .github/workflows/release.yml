@@ -7,9 +7,11 @@ name: Release
 # Everything the release does lives in propensive/.github: the workflow called below, and
 # scripts/release.sh, which runs through etc/shared at the commit pinned in etc/github-ref.
 # What varies between repositories is declared in etc/release. The gates run before anything is
-# published — a signed tag, a green CI run on this very commit, released pins — and if a later
-# step fails, the release and the tag are both deleted from origin, so the retry is
-# `git tag -d X.Y.Z && git tag -s X.Y.Z && git push --tags`.
+# published — a signed tag, a green CI run on this very commit, released pins. The release is
+# made in parts (`group` in etc/release), each staged by a job of its own, and published together
+# once all are staged; so if a part fails, the tag stays, and the retry is "Re-run failed jobs"
+# on this workflow's run. Only a fault in the commit itself wants a new tag:
+# `git push --delete origin X.Y.Z && git tag -d X.Y.Z`, then fix, merge and tag again.
 #
 # The snapshot pre-release tags `make snapshot` creates (`snapshot-<hex>`) do not match the
 # filter below, and are unaffected.
@@ -25,9 +27,9 @@ jobs:
     permissions:
       contents: write
     uses: propensive/.github/.github/workflows/scala-release.yml@main
-    # The documentation is compiled within the release, from nothing, which the build's 90
-    # minutes in the shared workflow do not allow for: it takes about a quarter of an hour on a
-    # fast machine, beside a build of about an hour.
+    # The time each job of the release may take. The documentation's job compiles the JVM
+    # components and the documentation from nothing, which the shared workflow's 90 minutes do
+    # not allow for.
     with:
       timeout: 180
     # PROPAGATE_TOKEN, a token with write access to the repositories in etc/downstream, to which

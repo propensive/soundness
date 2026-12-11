@@ -4261,27 +4261,55 @@ object release extends Module:
     filtered.linesIterator.filter(_.trim.nonEmpty).mkString("", "\n", "\n")
 
   def stage: T[Seq[PathRef]] = Task:
-    val jars: Seq[(PathRef, String, String, String, PathRef, PathRef)] =
-      Task.traverse(releasableModules)(module =>
-        Task.Anon((module.jar(), module.pomSettings().organization, module.artifactId(),
-                   module.publishVersion(), module.pom(), module.ivy())))()
-
     val documentation: Seq[PathRef] =
       docsOutput().toSeq.flatMap: compiled =>
         stageDocs(Task.dest, compiled.path, docsArtifact(), docsSettings())
 
     val bundles: Seq[BundleRelease] = Task.sequence(bundleReleases)()
 
-    val components: Seq[PathRef] = jars.flatMap: (jar, group, artifactId, version, pom, ivy) =>
-      val target = Task.dest / s"$artifactId-$version.jar"
+    val components: Seq[PathRef] = stageComponents(Task.dest, componentJars(releasableModules)())
+
+    documentation ++ components ++ bundles.flatMap(stageBundle(Task.dest, _))
+
+  // The same release in parts, for a release made in a job for each (`group` in etc/release):
+  // the JVM components with every bundle (a bundle's jar is built from the module graph alone,
+  // and needs no compiler), the Scala.js components, and the Scala Native components. With
+  // `docs`, below, they stage between them exactly what `stage` does.
+  private val releasableJs: Seq[PublishModule] = releasableModules.filter(jsComponents.contains)
+  private val releasableNative: Seq[PublishModule] = releasableModules.filter(nativeComponents.contains)
+
+  private val releasableJvm: Seq[PublishModule] =
+    releasableModules.filterNot(module => releasableJs.contains(module) || releasableNative.contains(module))
+
+  def stageJvm: T[Seq[PathRef]] = Task:
+    val bundles: Seq[BundleRelease] = Task.sequence(bundleReleases)()
+    stageComponents(Task.dest, componentJars(releasableJvm)()) ++ bundles.flatMap(stageBundle(Task.dest, _))
+
+  def stageJs: T[Seq[PathRef]] = Task:
+    stageComponents(Task.dest, componentJars(releasableJs)())
+
+  def stageNative: T[Seq[PathRef]] = Task:
+    stageComponents(Task.dest, componentJars(releasableNative)())
+
+  // Each module's jar with what describes it: its group, artifact id, version, POM and ivy.xml.
+  private def componentJars(modules: Seq[PublishModule])
+  :   Task[Seq[(PathRef, String, String, String, PathRef, PathRef)]] =
+    Task.traverse(modules)(module =>
+      Task.Anon((module.jar(), module.pomSettings().organization, module.artifactId(),
+                 module.publishVersion(), module.pom(), module.ivy())))
+
+  // Writes each jar into `directory` under its release asset name, with its descriptors.
+  private def stageComponents
+    ( directory: os.Path, jars: Seq[(PathRef, String, String, String, PathRef, PathRef)] )
+  :   Seq[PathRef] =
+    jars.flatMap: (jar, group, artifactId, version, pom, ivy) =>
+      val target = directory / s"$artifactId-$version.jar"
       val prefix = s"META-INF/maven/$group/$artifactId"
       val descriptors = Seq(s"$prefix/pom.xml" -> pom.path, s"$prefix/ivy.xml" -> ivy.path)
       withDescriptors(jar.path, target, descriptors)
-      val metadata = Task.dest / s"$artifactId-$version.ivy.xml"
+      val metadata = directory / s"$artifactId-$version.ivy.xml"
       os.write.over(metadata, stripDescriptor(os.read(ivy.path)))
       Seq(PathRef(target), PathRef(metadata))
-
-    documentation ++ components ++ bundles.flatMap(stageBundle(Task.dest, _))
 
   // The documentation, compiled: `dev.propensive:soundness-docs`, a jar of data and no classes,
   // which depends on nothing. It holds what `fuel compile` writes for the documents in `doc`

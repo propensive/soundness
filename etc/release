@@ -8,12 +8,23 @@
 name       soundness
 title      Soundness
 
-# The JVM surface first, then Scala.js, before `release.stage` runs. `release.stage` alone starts
-# the JVM, Scala.js and Native compilers of the root module simultaneously on a cold daemon, and
-# those three race on dotty's JVM-global jar-lookup cache: one can see a partial view of the
-# standard library and fail capture checking on a module that compiles cleanly a moment later.
-# Compiling the aggregates first leaves the caches warm before anything runs concurrently.
-build      soundness.all.compile soundness.js.compile
+# The release is made in four parts, each staged by a job of its own on a machine of its own, all
+# at once, and published together once all four are staged: the JVM components with the
+# bundles, the Scala.js components, the Scala Native components, and the documentation. A part
+# which fails is staged again by running its job again, without a new tag; nothing is published
+# until every part is staged. Each part's targets run in order, and the last stages it
+# (`release.stageJvm` and the others, in build.mill).
+#
+# Each part compiles its aggregate first, in a `./mill` of its own: a cold daemon which starts
+# many compilers at once can see a partial view of the standard library, from dotty's JVM-global
+# jar-lookup cache, and fail capture checking on a module which compiles cleanly a moment later.
+# The documentation has a machine to itself, since `fuel compile`, run beside the Native
+# compilers in the one job a release used to be, was killed after thirteen minutes, as by the
+# kernel when memory runs out (0.82.0's first attempt).
+group      jvm       soundness.all.compile release.stageJvm
+group      js        soundness.js.compile release.stageJs
+group      native    soundness.native.compile release.stageNative
+group      docs      test.assembly release.docs
 
 # Every released module must resolve to the tag before anything leaves the machine. Both compiler
 # plugins (which shipped a stale 0.63.0 inside the 0.64.0 release), plus a component and its
@@ -29,8 +40,10 @@ probes     beneficence.plugin larceny.plugin rudiments.core rudiments.core.js ru
 migration  etc/migration
 
 # The documentation is released as a jar of what `fuel compile` writes (`release.docsOutput` in
-# build.mill), so the `fuel` pinned in etc/tools has to be on the path before `release.stage`
-# runs; the gates are the only commands which run before the build, and this one installs it.
+# build.mill), so the `fuel` pinned in etc/tools has to be on the path before `release.docs`
+# runs. Each part's job installs the tools of etc/tools before it builds; this gate installs
+# them for a rehearsal of the whole release in one process (`RELEASE_DRY_RUN=1 etc/shared
+# release.sh X.Y.Z`), where the gates run first.
 verify     ./etc/shared tools.sh
 
 # The trust boundary is the signed attestation note on refs/notes/ci-attestation, not the runner.
