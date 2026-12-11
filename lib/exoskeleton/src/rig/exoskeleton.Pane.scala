@@ -319,7 +319,7 @@ trait Pane extends caps.ExclusiveCapability:
   def resize(width: Int, height: Int)(using Tactic[Pane.Error]): Unit
 
 case class Screenshot(screen: Array[Text]^{}, size: (Int, Int), cursor: (Ordinal, Ordinal)):
-  def apply(): Text = screen.stdlib.join(t"\n")
+  def apply(): Text = screen.join(t"\n")
 
   def currentLine(decorate: Char => Text): Text =
     val line0 = screen.at(cursor(1)).or(t"")

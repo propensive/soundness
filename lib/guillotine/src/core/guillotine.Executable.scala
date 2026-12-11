@@ -264,7 +264,7 @@ object Command:
       if !javaArguments.isEmpty then javaArguments.set(0, locate(javaArguments.get(0).nn.tt).s)
       val variables = processBuilder.environment().nn
       variables.clear()
-      entries.stdlib.foreach: (name, value) => variables.put(name.s, value.s)
+      entries.each: (name, value) => variables.put(name.s, value.s)
 
     processBuilder
 

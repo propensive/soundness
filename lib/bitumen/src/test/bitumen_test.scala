@@ -380,7 +380,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       test(m"bad checksum is detected"):
         val good = Universal.cast[List[Data]](Tarfile(List(helloFile)).source[Data].chain.to[List]).occupied.or(panic(m"a tar has blocks"))
         val corrupted: List[Data] = List.prepend(good.tail, good.stdlib.head.define(Prim, 'Z'.toByte))
-        capture[Tar.Error](Tarfile.read(Stream(corrupted.to[Chain])).to[List].stdlib).reason
+        capture[Tar.Error](Tarfile.read(Stream(corrupted.to[Chain])).to[List]).reason
       . assert: r =>
           r.isInstanceOf[Tar.Error.Reason.BadChecksum]
             || r.isInstanceOf[Tar.Error.Reason.BadName]
@@ -400,7 +400,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
         // BadName/BadOctal cascade follows the checksum failure.
         val good = Universal.cast[List[Data]](Tarfile(List(helloFile)).source[Data].chain.to[List]).occupied.or(panic(m"a tar has blocks"))
         val corrupted: List[Data] = List.prepend(good.tail, good.stdlib.head.define(Prim, 'Z'.toByte))
-        collectTar { Tarfile.read(Stream(corrupted.to[Chain])).to[List].stdlib; () }.reasons
+        collectTar { Tarfile.read(Stream(corrupted.to[Chain])).to[List]; () }.reasons
       . assert: reasons =>
           reasons.size == 1 && reasons.head.lay(false)(_.isInstanceOf[Tar.Error.Reason.BadChecksum])
 
@@ -1157,25 +1157,25 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
       import errorDiagnostics.emptyDiagnostics
 
       test(m"a stream without the magic raises BadMagic"):
-        capture[Ar.Error](Arfile.read(arBytes(t"not an archive!!").source[Data]).to[List].stdlib).reason
+        capture[Ar.Error](Arfile.read(arBytes(t"not an archive!!").source[Data]).to[List]).reason
       . assert(_.isInstanceOf[Ar.Error.Reason.BadMagic])
 
       test(m"a truncated header raises TruncatedStream"):
         val original = arArchive(List(arEntry(t"a.txt", t"aaa")))
         val short = original.segment((0).z till (40).z)
-        capture[Ar.Error](Arfile.read(short.source[Data]).to[List].stdlib).reason
+        capture[Ar.Error](Arfile.read(short.source[Data]).to[List]).reason
       . assert(_.isInstanceOf[Ar.Error.Reason.TruncatedStream])
 
       test(m"a truncated body raises TruncatedStream"):
         val original = arArchive(List(arEntry(t"a.txt", t"aaaaaaaa")))
         val short = original.segment((0).z till (original.length - 4).z)
-        capture[Ar.Error](Arfile.read(short.source[Data]).to[List].stdlib.map(_.data.memoize)).reason
+        capture[Ar.Error](Arfile.read(short.source[Data]).to[List].map(_.data.memoize)).reason
       . assert(_.isInstanceOf[Ar.Error.Reason.TruncatedStream])
 
       test(m"a corrupt header terminator raises BadTerminator"):
         val original = arArchive(List(arEntry(t"a.txt", t"aaa")))
         val corrupt = original.define((8 + 58).z, 'X'.toByte)
-        capture[Ar.Error](Arfile.read(corrupt.source[Data]).to[List].stdlib).reason
+        capture[Ar.Error](Arfile.read(corrupt.source[Data]).to[List]).reason
       . assert(_.isInstanceOf[Ar.Error.Reason.BadTerminator])
 
     suite(m"AR: GNU extensions"):
@@ -1221,7 +1221,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           Ar.Entry(t"whatever", t"/7", 1L, UnixUser(0), UnixGroup(0), 33188,
             Archive.Body(arBytes(t"zz")))
 
-        capture[Ar.Error](Arfile.read(arArchive(List(orphan)).source[Data]).to[List].stdlib).reason
+        capture[Ar.Error](Arfile.read(arArchive(List(orphan)).source[Data]).to[List]).reason
       . assert(_.isInstanceOf[Ar.Error.Reason.BadLongNameRef])
 
       test(m"the BSD length-prefixed name form is rejected as unsupported"):
@@ -1229,7 +1229,7 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           Ar.Entry(t"whatever", t"#1/9", 1L, UnixUser(0), UnixGroup(0), 33188,
             Archive.Body(arBytes(t"zz")))
 
-        capture[Ar.Error](Arfile.read(arArchive(List(bsd)).source[Data]).to[List].stdlib).reason
+        capture[Ar.Error](Arfile.read(arArchive(List(bsd)).source[Data]).to[List]).reason
       . assert(_.isInstanceOf[Ar.Error.Reason.UnsupportedNameFormat])
 
     suite(m"AR: scoped opening"):

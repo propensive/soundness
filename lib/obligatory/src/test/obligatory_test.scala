@@ -176,7 +176,7 @@ object Tests extends Suite("rpc", m"Obligatory Tests"):
       . assert(_ == List(ascii(t"hello").to[List]))
 
       test(m"split two concatenated messages"):
-        val framed = Array.from(Grpc.Framing.encode(ascii(t"one")).stdlib ++ Grpc.Framing.encode(ascii(t"two")).stdlib)
+        val framed = Array.concat(Grpc.Framing.encode(ascii(t"one")), Grpc.Framing.encode(ascii(t"two")))
         Chain(framed).frames[Grpc.Framing].to[List].map(_.to[List])
       . assert(_ == List(ascii(t"one").to[List], ascii(t"two").to[List]))
 
@@ -305,10 +305,10 @@ object Tests extends Suite("rpc", m"Obligatory Tests"):
           val (clientSide, serverSide) = pair()
 
           val body =
-            Array.from
-             ( Grpc.Framing.encode(Pong(t"a").in[Protobuf].encode).stdlib
-               ++ Grpc.Framing.encode(Pong(t"b").in[Protobuf].encode).stdlib
-               ++ Grpc.Framing.encode(Pong(t"c").in[Protobuf].encode).stdlib )
+            Array.concat
+             ( Grpc.Framing.encode(Pong(t"a").in[Protobuf].encode),
+               Grpc.Framing.encode(Pong(t"b").in[Protobuf].encode),
+               Grpc.Framing.encode(Pong(t"c").in[Protobuf].encode) )
 
           runServer(serverSide, (hpack, id) =>
             List

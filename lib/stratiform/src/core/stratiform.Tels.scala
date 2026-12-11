@@ -778,7 +778,7 @@ object Tels extends Tels2:
         i += 1
 
       val mergedValidators =
-        Array.from((base.validators.stdlib ++ layer.validators.stdlib).distinct)
+        Array.concat(base.validators, layer.validators).distinct
 
       Struct(Array.from(members), mergedValidators)
 
@@ -835,7 +835,7 @@ object Tels extends Tels2:
 
         if existing >= 0 then
           val mergedValidators =
-            Array.from((out(existing).validators.stdlib ++ newDef.validators.stdlib).distinct)
+            Array.concat(out(existing).validators, newDef.validators).distinct
 
           // §20.3/§21.7: an encoding, once declared, cannot be changed
           // (E218). Restating the base's encoding is a benign no-op;
@@ -995,7 +995,7 @@ object Tels extends Tels2:
         then abort(Tel.Error(Reason.ExcludeMissingVariant))
 
       val mergedValidators =
-        Array.from((base.validators.stdlib ++ layer.validators.stdlib).distinct)
+        Array.concat(base.validators, layer.validators).distinct
 
       SelectDefinition(base.name, Array.from(variants), mergedValidators,
           layer.description.or(base.description))
@@ -1488,7 +1488,7 @@ object Tels extends Tels2:
 
       children.each: cc =>
         cc.keyword.s match
-          case "validate"    => validators ++= atomTexts(cc).stdlib
+          case "validate"    => atomTexts(cc).each(validators += _)
           case "exclude"     => scalarAtomText(cc).let: keyword => excludes += keyword
           case "description" => ()
 
@@ -1549,7 +1549,7 @@ object Tels extends Tels2:
         cc.keyword.s match
           case "field"    => members += parseField(cc)
           case "select"   => members += parseSelectRef(cc)
-          case "validate" => validators ++= atomTexts(cc).stdlib
+          case "validate" => atomTexts(cc).each(validators += _)
 
           case "exclude" =>
             val ats = atomTexts(cc)

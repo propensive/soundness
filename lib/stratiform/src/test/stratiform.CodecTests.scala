@@ -131,7 +131,7 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
       test(m"C1: encoding is deterministic"):
         (DecimalVarint.encode(t"300"), DecimalVarint.encode(t"300")).absolve match
           case (Tel.Codec.Encoded.Bytes(a), Tel.Codec.Encoded.Bytes(b)) =>
-            a.stdlib == b.stdlib
+            a == b
       . assert(_ == true)
 
       test(m"C2: decode inverts encode over accepted texts"):
@@ -148,7 +148,7 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
             val bytes = Varint.encode(n)
             DecimalVarint.decode(bytes).absolve match
               case Tel.Codec.Decoded.Value(text) => DecimalVarint.encode(text).absolve match
-                case Tel.Codec.Encoded.Bytes(re) => re.stdlib == bytes.stdlib
+                case Tel.Codec.Encoded.Bytes(re) => re == bytes
       . assert(_ == true)
 
       test(m"non-canonical texts are rejected"):
@@ -201,8 +201,8 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
         val schema = schemaOf(amountSchema)
         val element = Tel.Type.assign(t"tel 1.0\n\namount 300\n".read[Tel], schema)
         // child count 1, keyword index 0, byte length 2, varint(300) = AC 02.
-        Bintel.encode(element, schema, bindings).stdlib
-      . assert(_ == bytesOf(0x01, 0x00, 0x02, 0xAC, 0x02).stdlib)
+        Bintel.encode(element, schema, bindings)
+      . assert(_ == bytesOf(0x01, 0x00, 0x02, 0xAC, 0x02))
 
       test(m"atom-derived and default-derived scalars pass through the codec"):
         val schema = schemaOf(Text("""|tel 1.0
@@ -226,16 +226,15 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
                                   |""".stripMargin))
 
         val element = Tel.Type.assign(t"tel 1.0\n\nitem 300\n".read[Tel], schema)
-        Bintel.encode(element, schema, bindings).stdlib
-      . assert(_ == bytesOf(0x01, 0x00, 0x02, 0x00, 0x02, 0xAC, 0x02, 0x01, 0x01, 0x07)
-          . stdlib.toSeq)
+        Bintel.encode(element, schema, bindings)
+      . assert(_ == bytesOf(0x01, 0x00, 0x02, 0x00, 0x02, 0xAC, 0x02, 0x01, 0x01, 0x07))
 
       test(m"the value hash is taken over the codec bytes"):
         val schema = schemaOf(amountSchema)
         val element = Tel.Type.assign(t"tel 1.0\n\namount 300\n".read[Tel], schema)
         val digest = Blake3.hashOf(Bintel.encode(element, schema, bindings), 32)
         val expected = Blake3.hashOf(bytesOf(0x01, 0x00, 0x02, 0xAC, 0x02), 32)
-        digest.stdlib == expected.stdlib
+        digest == expected
       . assert(_ == true)
 
       test(m"encoding a codec-rejected value raises"):
@@ -316,8 +315,8 @@ object CodecTests extends Suite("tel-codec", m"Stratiform codec tests"):
       . assert(_ == (Tels.Reference(t"DecimalVarint"), (t"DecimalVarint", t"decimal-varint")))
 
       test(m"an encoded scalar is written as codec bytes under the derived schema"):
-        paymentBytes.stdlib
-      . assert(_ == bytesOf(0x01, 0x00, 0x02, 0xAC, 0x02).stdlib)
+        paymentBytes
+      . assert(_ == bytesOf(0x01, 0x00, 0x02, 0xAC, 0x02))
 
       test(m"the generated parser decodes an encoded scalar through the codec"):
         Bintel.parse[Payment](paymentBytes, bindings).amount.value

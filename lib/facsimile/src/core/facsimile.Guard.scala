@@ -235,7 +235,7 @@ private[facsimile] object Guard:
     // caller zeroes it -- but that happens strictly after this call returns, so a frozen view
     // is valid for this extent and spares every read below its own laundering.
     val pw = Array.unsafeFrozen(password)
-    var k: Data = sha(256, Array.from(pw.stdlib ++ salt.stdlib ++ extra.stdlib))
+    var k: Data = sha(256, Array.concat(pw, salt, extra))
 
     var round = 0
     var done = false
@@ -312,7 +312,7 @@ private[facsimile] class Guard
       // the "sAlT" constant
       val salt: Data = if aes then Array[Byte](0x73, 0x41, 0x6c, 0x54) else Array.empty[Byte]
 
-      Guard.md5(Array.from(fileKey.stdlib ++ numbering.stdlib ++ salt.stdlib))
+      Guard.md5(Array.concat(fileKey, numbering, salt))
       . keep((fileKey.length + 5).min(16))
 
   def string(bytes: Data, number: Int, generation: Int): Data =

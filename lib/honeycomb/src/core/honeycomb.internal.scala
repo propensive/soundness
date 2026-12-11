@@ -1059,7 +1059,7 @@ object internal:
 
       def `++`(other: Map[Text, Optional[Text]]): Attributes =
         // The stdlib view, as in `from` above: `Attributes` shadows the generic `nil`.
-        if other.stdlib.isEmpty then attrs else attrs ++ Attributes.from(other)
+        if Map.nil(other) then attrs else attrs ++ Attributes.from(other)
 
       // Structural equality: same key/value pairs in the same order. Provided
       // explicitly because `Object.equals` on the underlying array would
