@@ -165,8 +165,9 @@ object Benchmarks extends Suite("dag-bench", m"Acyclicity benchmarks"):
 
   // ─── builders ─────────────────────────────────────────────────────────────
 
-  // The persistent form, by a fold of `add` over the edges, as `Dag(edges*)` does — the one
-  // cycle check per edge is what a `Dag` costs to build incrementally.
+  // The persistent form, by a fold of `add` over the edges: a cycle check and a copy of the
+  // graph for each edge, which is what a `Dag` costs to build incrementally, and is quadratic.
+  // (`Dag(edges*)` is not built this way: it fills one table and checks for a cycle once.)
   def buildDag(data: Edges): Dag[Int] =
     val nodes = proscenium.Set.from(scala.collection.immutable.Range(0, data.count))
     var dag = Digraph(nodes)(_ => proscenium.Set()).acyclic

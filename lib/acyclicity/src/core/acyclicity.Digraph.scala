@@ -61,12 +61,16 @@ object Digraph:
     ( using shape: Map.Shape[node, Any], discernible: node is Discernible )
   :   Digraph[node] =
 
-    val register = Register[node, Set[node]]()
+    // Each node's targets are gathered in a list and made a set once, so that the whole is
+    // linear in the edges: a set which grew an edge at a time would be copied for each.
+    val gathered = Register[node, scala.List[node]]()
 
     edges.foreach: (from, to) =>
-      register(from) = Set.insert(register.fetch(from, Set.vacant(discernible)), to)
-      if !register.defines(to) then register(to) = Set.vacant(discernible)
+      gathered(from) = to :: gathered.fetch(from, scala.Nil)
+      if !gathered.defines(to) then gathered(to) = scala.Nil
 
+    val register = Register[node, Set[node]]()
+    gathered.each { (node, targets) => register(node) = Set.from(targets.reverse) }
     new Digraph(Ledger.freeze(register))
 
   // Each node with its successors; a successor given no entry of its own becomes a node. The
@@ -81,7 +85,8 @@ object Digraph:
     val register = Register[node, Set[node]]()
 
     nodes.foreach: (node, targets) =>
-      register(node) = Set.concat(register.fetch(node, Set.vacant(discernible)), targets)
+      val before = register.probe(node, null)
+      register(node) = if before == null || Set.nil(before) then targets else Set.concat(before, targets)
 
       Set.visit(targets): child =>
         if !register.defines(child) then register(child) = Set.vacant(discernible)
@@ -221,17 +226,17 @@ final class Digraph[node] private[acyclicity]
   // Drops a node and every edge at either end of it.
   @targetName("removeNode")
   infix def - (node: node)(using Dysasymptotic.LinearScan): Digraph[node] =
-    Digraph.of(Search.rerouted(adjacency, node, origins(node), Set.vacant(discernible)))
+    Digraph.of(Search.rerouted(adjacency, scala.collection.Iterator.single(node), false))
 
   // Drops a node, rerouting each of its predecessors to each of its successors, so that every
   // path through it survives.
   def bypass(node: node)(using Dysasymptotic.LinearScan): Digraph[node] =
-    Digraph.of(Search.rerouted(adjacency, node, origins(node), successors(node)))
+    Digraph.of(Search.rerouted(adjacency, scala.collection.Iterator.single(node), true))
 
   // Bypasses several nodes one at a time, so that connectivity through a run of dropped nodes
   // is preserved. (A `Set`, not a predicate: a lambda argument cannot be told from a node.)
   def bypassAll(nodes: Set[node])(using Dysasymptotic.LinearScan): Digraph[node] =
-    Set.iterator(nodes).foldLeft(this)(_.bypass(_))
+    Digraph.of(Search.rerouted(adjacency, Set.iterator(nodes), true))
 
   // The subgraph induced by `keep`: those nodes and the edges among them. A bounded choice of
   // nodes rebuilds the whole map, which is the `LinearSize` cost.

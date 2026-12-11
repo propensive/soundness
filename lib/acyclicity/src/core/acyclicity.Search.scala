@@ -93,18 +93,33 @@ private[acyclicity] object Search:
 
     Ledger.freeze(register)
 
-  // An adjacency with a node dropped, each of its predecessors pointing instead at `onward`.
-  def rerouted[node]
-    ( adjacency: Adjacency[node], node: node, origins: Set[node], onward: Set[node] )
-    ( using node is Discernible, Map.Shape[node, Any] )
+  // An adjacency with nodes dropped, one after another: each predecessor of a dropped node
+  // loses its edge to it, and, if `bypass`, points instead at what the node pointed at.
+  //
+  // The adjacency is thawed once, which copies its arrays and hashes nothing; each node then
+  // costs a scan of the rows for its predecessors, and a rewrite of those rows alone.
+  def rerouted[node](adjacency: Adjacency[node], nodes: sc.Iterator[node], bypass: Boolean)
+    ( using discernible: node is Discernible, shape: Map.Shape[node, Any] )
   :   Adjacency[node] =
 
-    val register = Register[node, Set[node]]()
+    val register = Ledger.thaw(adjacency)
+    val absent = Set.vacant(discernible)
+    val origins = scm.ArrayBuffer[node]()
 
-    Ledger.visit(adjacency): (from, targets) =>
-      if from != node then
-        register(from) =
-          if Set.has(origins, from) then Set.concat(without(targets, node), onward) else targets
+    nodes.foreach: node =>
+      if register.defines(node) then
+        // A node which points at itself is not carried onward: it is the node being dropped.
+        val onward = if bypass then without(register.fetch(node, absent), node) else absent
+        origins.clear()
+
+        register.each: (from, targets) =>
+          if Set.has(targets, node) && !discernible.equal(from, node) then origins += from
+
+        origins.foreach: from =>
+          val kept = without(register.fetch(from, absent), node)
+          register(from) = if Set.nil(onward) then kept else Set.concat(kept, onward)
+
+        register.remove(node)
 
     Ledger.freeze(register)
 
