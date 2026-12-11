@@ -107,6 +107,9 @@ object ProductDerivation:
     inline def typeName[derivation](using reflection: Reflection[derivation]): Text =
       valueOf[reflection.MirroredLabel].tt
 
+    // The name of the type with the names of everything it is within: `a.b.Outer.Inner`.
+    inline def fullTypeName[derivation]: Text = ${wisteria.internal.fullTypeName[derivation]}
+
     inline def tuple[derivation](using reflection: Reflection[derivation]): Boolean =
       compiletime.summonFrom:
         case given (reflection.MirroredMonoType <:< Tuple) => true
