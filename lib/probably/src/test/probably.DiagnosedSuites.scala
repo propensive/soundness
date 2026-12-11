@@ -79,6 +79,7 @@ class Dissected extends Suite(m"dissected"):
     test(m"equality")(Tragedy(t"Hamlet", Courtier(t"Hamlet", 31), Nil))
     . assert(_ == Tragedy(t"Hamlet", hero, Nil))
 
+    test(m"coincidence")(1.5).assert(_.coincides(2.5))
     test(m"passing")(1).assert(_ == 1)
     test(m"throwing")(0).assert(x => 1/x > 0)
     test(m"companion")(Ghost(t"Hamlet's father")).assert(_ == Ghost(t"Banquo"))
