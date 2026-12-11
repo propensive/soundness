@@ -692,6 +692,12 @@ object Quoted:
   def speeches(parts: Term of Map[Int, Int]): Macro[Int] =
     Term(parts.value.let(_.at(3).or(0)).or(-1))
 
+  def chosen(option: Term of Option[Int]): Macro[Int] =
+    Term(option.value.let(_.getOrElse(0)).or(-1))
+
+  def leading(pair: Term of (Int, Text)): Macro[Int] =
+    Term(pair.value.let(_(0)).or(-1))
+
   // What is written out is read back as the same value.
   def echoedList: Macro[Boolean] =
     val sonnets: List[Int] = List(14, 28, 42)
@@ -726,13 +732,11 @@ case class Slain(act: Int, by: Player) extends Departure
 case class Troupe(patron: Text, players: List[Player], humours: Map[Text, Humour])
 derives Quotable, Spliceable, Discernible
 
-case class Brace[content](first: content, second: content)
+case class Brace[content](first: content, second: content) derives Spliceable
 
 object Brace:
   given quotable: [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived
 
-  given spliceable: [content: {Lucid, Spliceable}] => Brace[content] is Spliceable =
-    Spliceable.derived
 
 object Derived:
   private val burbage: Player = Player(t"Burbage", 1470)
@@ -802,6 +806,8 @@ inline def echoedTroupe: Boolean = ${Derived.echoedTroupe}
 inline def echoedBrace: Boolean = ${Derived.echoedBrace}
 
 inline def sonnets: List[Int] = ${Quoted.sonnets}
+inline def chosen(inline option: Option[Int]): Int = ${Quoted.chosen('option)}
+inline def leading(inline pair: (Int, Text)): Int = ${Quoted.leading('pair)}
 inline def nothing: List[Text] = ${Quoted.nothing}
 inline def acts: Sequence[Int] = ${Quoted.acts}
 inline def fools: Set[Text] = ${Quoted.fools}

@@ -705,6 +705,27 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
         speeches(Map(3 -> 30, 5 -> 25))
       . assert(_ == 30)
 
+      test(m"An option which holds a value is read as a value"):
+        chosen(Some(154))
+      . assert(_ == 154)
+
+      test(m"An option which holds nothing is read as a value"):
+        chosen(None)
+      . assert(_ == 0)
+
+      test(m"An option which is not a literal is not a value"):
+        val sonnet: Option[Int] = Some(154)
+        chosen(sonnet)
+      . assert(_ == -1)
+
+      test(m"A pair in parentheses is read as a value"):
+        leading((37, t"plays"))
+      . assert(_ == 37)
+
+      test(m"A pair written with an arrow is read as a value"):
+        leading(37 -> t"plays")
+      . assert(_ == 37)
+
       test(m"A list which is written out is read back"):
         echoedList
       . assert(_ == true)
