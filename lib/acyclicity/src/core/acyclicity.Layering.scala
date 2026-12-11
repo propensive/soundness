@@ -32,12 +32,18 @@
                                                                                                   */
 package acyclicity
 
-// Deliberate stdlib opt-out: the layering's working structures are stdlib collections — this
-// import shadows the opaque collections for the whole file, greppably, as `acyclicity.Dag.scala`
-// does — and both boundaries convert: what is read from the `Dag` on the way in, and the
-// `Layering` on the way out, whose fields are Soundness collections named in full here.
-import scala.collection.immutable.{List, Map, Nil, Set}
+// Deliberate stdlib opt-out: the layering's sequences are stdlib lists and buffers — this
+// import shadows the opaque `List` for the whole file, greppably — and both boundaries convert:
+// what is read from the `Dag` on the way in, and the `Layering` on the way out, whose fields
+// are Soundness collections named in full here. Everything keyed by a node or a vertex is a
+// table of Proscenium's, kept by the `Discernible` the graph tells its nodes apart by; those
+// the local methods fill are shared cells, which they may all hold.
+import scala.collection.immutable.{List, Nil}
 import scala.collection.mutable as scm
+
+import fulminate.*
+import rudiments.at
+import vacuous.*
 
 object Ranking:
   // The companion default, outranked by a `rankings` given imported by name.
@@ -52,11 +58,34 @@ enum Ranking:
 object Layering:
   // A slot in a layer: either a node of the graph, or the point at which an edge spanning
   // several layers passes through this one, so every link joins adjacent layers.
+  object Vertex:
+    // A vertex is told apart by which kind it is and by the node or nodes it names: an
+    // instance cannot be derived for an enumeration whose cases have a type parameter.
+    given discernible: [node: Discernible] => (Vertex[node] is Discernible) =
+      Discernible.by[Vertex[node]](_.kind, _.upper, _.lower)
+
   enum Vertex[node]:
     case Real(value: node)
     case Virtual(source: node, target: node)
 
-  private type Adjacency[node] = scm.LinkedHashMap[Vertex[node], List[Vertex[node]]]
+    private[acyclicity] def kind: Int = this match
+      case Real(_)       => 0
+      case Virtual(_, _) => 1
+
+    private[acyclicity] def upper: node = this match
+      case Real(value)        => value
+      case Virtual(source, _) => source
+
+    private[acyclicity] def lower: node = this match
+      case Real(value)        => value
+      case Virtual(_, target) => target
+
+  private type Adjacency[node] = Register.Shared[Vertex[node], List[Vertex[node]]]
+
+  // The value a table holds for a key which the layering has put there.
+  private def known[key, value](map: Map[key, value], key: key): value =
+    val found = Map.read(map, key)
+    if found == null then panic(m"a vertex was read before it was placed") else found
 
   // How many sweeps the crossing reduction runs before settling for the best ordering it has
   // seen; dot uses the same bound.
@@ -66,86 +95,112 @@ object Layering:
   private def crossed(a: (Int, Int), b: (Int, Int)): Boolean =
     (a(0) < b(0) && a(1) > b(1)) || (a(0) > b(0) && a(1) < b(1))
 
-  // A node's successors on the stdlib `Set` the arithmetic below runs on.
-  private def successors[node](dag: Dag[node], node: node): Set[node] =
-    proscenium.Set.iterator(dag.successors(node)).to(Set)
+  // A node's successors as the stdlib list the arithmetic below runs on.
+  private def successors[node](dag: Dag[node], node: node): List[node] =
+    Set.iterator(dag.successors(node)).to(List)
 
   private[acyclicity] def crossingsAmong(links: List[(Int, Int)]): Int =
     links.zipWithIndex.map { (a, i) => links.drop(i + 1).count(crossed(a, _)) }.sum
 
   // A `Dag` is acyclic by construction, so there is nothing here that can fail.
   private[acyclicity] def apply[node](dag: Dag[node], ranking: Ranking): Layering[node] =
+    given discernible: (node is Discernible) = dag.discernible
     val order: List[node] = proscenium.List.iterator(dag.linearized).to(List)
 
     if order.isEmpty then Layering(proscenium.Sequence.empty, proscenium.Sequence.empty) else
-      val topo: Map[node, Int] = order.zipWithIndex.to(Map)
+      val topo: Map[node, Int] = Map.from(order.zipWithIndex)
       val dependents: Dag[node] = dag.invert
-      val rank: scm.HashMap[node, Int] = scm.HashMap()
+      val ranks = Registry.Shared[node, Int]()
 
-      order.foreach: n => rank(n) = successors(dag, n).map(rank).maxOption.fold(0)(_ + 1)
+      def rank(node: node): Int =
+        ranks(_.at(node)).or(panic(m"a node was ranked before one it points at"))
+
+      order.foreach: n =>
+        val level = successors(dag, n).map(rank).maxOption.fold(0)(_ + 1)
+        ranks(_(n) = level)
 
       if ranking == Ranking.Balanced then order.reverse.foreach: n =>
         val below = successors(dependents, n)
-        if below.nonEmpty then rank(n) = below.map(rank).min - 1
 
-      val depth: Int = rank.values.max + 1
+        if below.nonEmpty then
+          val level = below.map(rank).min - 1
+          ranks(_(n) = level)
+
+      val depth: Int = order.map(rank).max + 1
 
       // Adjacency of the working graph: `down(i)` maps each vertex of layer `i` to its
       // neighbours in layer `i + 1`, `up(i + 1)` the reverse, both in a deterministic order.
-      val down: scala.Array[Adjacency[node]] = scala.Array.fill(depth)(scm.LinkedHashMap())
-      val up: scala.Array[Adjacency[node]] = scala.Array.fill(depth)(scm.LinkedHashMap())
+      val down: scala.Array[Adjacency[node]] =
+        scala.Array.fill(depth)(Register.Shared[Vertex[node], List[Vertex[node]]]())
+
+      val up: scala.Array[Adjacency[node]] =
+        scala.Array.fill(depth)(Register.Shared[Vertex[node], List[Vertex[node]]]())
+
+      def neighbours(adjacency: Adjacency[node], vertex: Vertex[node]): List[Vertex[node]] =
+        adjacency(_.fetch(vertex, Nil))
 
       def link(layer: Int, upper: Vertex[node], lower: Vertex[node]): Unit =
-        down(layer)(upper) = lower :: down(layer).getOrElse(upper, Nil)
-        up(layer + 1)(lower) = upper :: up(layer + 1).getOrElse(lower, Nil)
+        down(layer) { register => register(upper) = lower :: register.fetch(upper, Nil) }
+        up(layer + 1) { register => register(lower) = upper :: register.fetch(lower, Nil) }
 
       // Every vertex, in the order the layers are first populated.
-      val members: scala.Array[scm.LinkedHashSet[Vertex[node]]] =
-        scala.Array.fill(depth)(scm.LinkedHashSet())
+      val members: scala.Array[Register.Shared[Vertex[node], Unit]] =
+        scala.Array.fill(depth)(Register.Shared[Vertex[node], Unit]())
+
+      def member(layer: Int): List[Vertex[node]] =
+        proscenium.List.iterator(members(layer)(_.keys)).to(List)
 
       order.foreach: child =>
-        members(rank(child)) += Vertex.Real(child)
+        members(rank(child))(_(Vertex.Real(child)) = ())
 
-        successors(dag, child).to(List).sortBy(topo).foreach: parent =>
+        successors(dag, child).sortBy(known(topo, _)).foreach: parent =>
           val between: List[(Int, Vertex[node])] =
             (rank(parent) + 1 until rank(child)).to(List).map(_ -> Vertex.Virtual(parent, child))
 
           val ends = (rank(parent) -> Vertex.Real(parent), rank(child) -> Vertex.Real(child))
           val chain: List[(Int, Vertex[node])] = ends(0) :: between ::: List(ends(1))
 
-          chain.foreach: (layer, vertex) => members(layer) += vertex
+          chain.foreach: (layer, vertex) => members(layer)(_(vertex) = ())
 
           chain.zip(chain.tail).foreach:
             case ((layer, upper), (_, lower)) => link(layer, upper, lower)
 
       // The neighbour lists were built by prepending; restore first-seen order.
-      down.foreach(_.mapValuesInPlace { (_, vs) => vs.reverse })
-      up.foreach(_.mapValuesInPlace { (_, vs) => vs.reverse })
+      def restore(adjacency: Adjacency[node]): Unit =
+        proscenium.List.iterator(adjacency(_.keys)).foreach: vertex =>
+          adjacency { register => register(vertex) = register.fetch(vertex, Nil).reverse }
+
+      down.foreach(restore)
+      up.foreach(restore)
 
       // The current ordering of each layer, and each vertex's position within it.
       val layers: scala.Array[scm.ArrayBuffer[Vertex[node]]] =
         scala.Array.fill(depth)(scm.ArrayBuffer())
 
-      val position: scala.Array[scm.HashMap[Vertex[node], Int]] =
-        scala.Array.fill(depth)(scm.HashMap())
+      val positions: scala.Array[Registry.Shared[Vertex[node], Int]] =
+        scala.Array.fill(depth)(Registry.Shared[Vertex[node], Int]())
+
+      def position(layer: Int)(vertex: Vertex[node]): Int =
+        positions(layer)(_.at(vertex)).or(panic(m"a vertex was read before it was placed"))
 
       def reindex(layer: Int): Unit =
-        position(layer).clear()
+        positions(layer)(_.clear())
 
-        layers(layer).zipWithIndex.foreach: (v, i) => position(layer)(v) = i
+        layers(layer).zipWithIndex.foreach: (v, i) => positions(layer)(_(v) = i)
 
       // Initial order: layer 0 in topological order, each later layer by first reach from
       // the layer above, with anything unreached (a source sunk by `Balanced`) appended.
-      layers(0) ++= members(0)
+      layers(0) ++= member(0)
       reindex(0)
 
       (1 until depth).foreach: layer =>
-        val reached = scm.LinkedHashSet[Vertex[node]]()
+        val reached = Register.Shared[Vertex[node], Unit]()
 
-        layers(layer - 1).foreach: v => reached ++= down(layer - 1).getOrElse(v, Nil)
+        layers(layer - 1).foreach: v =>
+          neighbours(down(layer - 1), v).foreach { below => reached(_(below) = ()) }
 
-        reached ++= members(layer)
-        layers(layer) ++= reached
+        member(layer).foreach { vertex => reached(_(vertex) = ()) }
+        layers(layer) ++= proscenium.List.iterator(reached(_.keys))
         reindex(layer)
 
       // The weighted median of a vertex's neighbours' positions in the fixed adjacent layer,
@@ -167,16 +222,16 @@ object Layering:
       // vertices with no neighbours there where they are.
       def reorder(layer: Int, adjacency: Adjacency[node], fixed: Int): Unit =
         val medians: Map[Vertex[node], Double] =
-          layers(layer).map { v => v -> median(adjacency.getOrElse(v, Nil), fixed) }.to(Map)
+          Map.from(layers(layer).map { v => v -> median(neighbours(adjacency, v), fixed) })
 
         val anchored: Set[Int] =
-          layers(layer).zipWithIndex.collect { case (v, i) if medians(v) < 0 => i }.to(Set)
+          Set.from(layers(layer).zipWithIndex.collect { case (v, i) if known(medians, v) < 0 => i })
 
         val movable: scm.Queue[Vertex[node]] =
-          scm.Queue.from(layers(layer).filter(medians(_) >= 0).sortBy(medians))
+          scm.Queue.from(layers(layer).filter(known(medians, _) >= 0).sortBy(known(medians, _)))
 
         val next = layers(layer).zipWithIndex.map: (v, i) =>
-          if anchored(i) then v else movable.dequeue()
+          if Set.has(anchored, i) then v else movable.dequeue()
 
         layers(layer).clear()
         layers(layer) ++= next
@@ -186,8 +241,8 @@ object Layering:
       // layers fixed; comparing this against the reverse order decides a transposition.
       def crossingsOf(layer: Int, left: Vertex[node], right: Vertex[node]): Int =
         def count(adjacency: Adjacency[node], fixed: Int): Int =
-          val lefts = adjacency.getOrElse(left, Nil).map(position(fixed))
-          val rights = adjacency.getOrElse(right, Nil).map(position(fixed))
+          val lefts = neighbours(adjacency, left).map(position(fixed))
+          val rights = neighbours(adjacency, right).map(position(fixed))
           lefts.map { a => rights.count(_ < a) }.sum
 
         val above = if layer > 0 then count(up(layer), layer - 1) else 0
@@ -212,7 +267,7 @@ object Layering:
 
       def linksBelow(layer: Int): List[(Int, Int)] =
         layers(layer).to(List).flatMap: u =>
-          down(layer).getOrElse(u, Nil).map: l => position(layer)(u) -> position(layer + 1)(l)
+          neighbours(down(layer), u).map: l => position(layer)(u) -> position(layer + 1)(l)
 
       def crossings: Int = (0 until depth - 1).map { i => crossingsAmong(linksBelow(i)) }.sum
 
@@ -241,12 +296,14 @@ object Layering:
 
       sweep(0, 0)
 
-      val finalPosition: List[Map[Vertex[node], Int]] = bestLayers.map(_.zipWithIndex.to(Map))
+      val finalPosition: List[Map[Vertex[node], Int]] =
+        bestLayers.map { layer => Map.from(layer.zipWithIndex) }
 
       val links: List[List[(Int, Int)]] =
         bestLayers.zipWithIndex.init.map: (layer, i) =>
           layer.flatMap: u =>
-            down(i).getOrElse(u, Nil).map: l => finalPosition(i)(u) -> finalPosition(i + 1)(l)
+            neighbours(down(i), u).map: l =>
+              known(finalPosition(i), u) -> known(finalPosition(i + 1), l)
 
       Layering
         ( proscenium.Sequence.from(bestLayers.map(proscenium.Sequence.from(_))),
@@ -259,7 +316,8 @@ object Layering:
 // are only traversed.
 case class Layering[node]
   ( layers: proscenium.Sequence[proscenium.Sequence[Layering.Vertex[node]]],
-    links:  proscenium.Sequence[proscenium.List[(Int, Int)]] ):
+    links:  proscenium.Sequence[proscenium.List[(Int, Int)]] )
+  ( using node is Discernible ):
 
   import Layering.Vertex
 
@@ -269,11 +327,11 @@ case class Layering[node]
       proscenium.Sequence.iterator(layer).zipWithIndex.collect:
         case (Vertex.Real(node), position) => (node, rank, position)
 
-  lazy val rank: proscenium.Map[node, Int] =
-    proscenium.Map.from(placed.map { (node, rank, _) => node -> rank })
+  lazy val rank: Map[node, Int] =
+    Map.from(placed.map { (node, rank, _) => node -> rank })
 
-  lazy val position: proscenium.Map[node, Int] =
-    proscenium.Map.from(placed.map { (node, _, position) => node -> position })
+  lazy val position: Map[node, Int] =
+    Map.from(placed.map { (node, _, position) => node -> position })
 
   lazy val crossings: Int =
     proscenium.Sequence.iterator(links).map: links =>
