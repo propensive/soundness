@@ -68,7 +68,7 @@ object settings:
       "abscission.engine", "beneficence.plugin", "larceny.plugin", "probably.coverage",
       "probably.instrument", "umbrageous.plugin",
       // A class here overrides `equals` or `hashCode`, which the flag forbids.
-      "acyclicity.core", "anthology.core", "baroque.core", "breviloquence.core", "caesura.core",
+      "anthology.core", "baroque.core", "breviloquence.core", "caesura.core",
       "enigmatic.asn1", "gastronomy.core", "gastronomy.multihash",
       "honeycomb.core", "jacinta.core", "mosquito.core", "parasite.core",
       "proscenium.universal",

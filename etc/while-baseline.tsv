@@ -1,6 +1,6 @@
 # path	while	readUnchecked	charAt
 lib/acyclicity/src/core/acyclicity.Search.scala	2	0	0
-lib/acyclicity/src/core/acyclicity.Topology.scala	46	1	0
+lib/acyclicity/src/core/acyclicity.Topology.scala	47	1	0
 lib/acyclicity/src/core/acyclicity_core.scala	1	0	1
 lib/anthology/src/core/anthology.Toolchain.scala	3	0	0
 lib/apoplexy/src/core/apoplexy.OpenApi.scala	0	1	0

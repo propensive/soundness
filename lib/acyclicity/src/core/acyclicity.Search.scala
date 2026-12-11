@@ -41,9 +41,73 @@ import scala.util.boundary, boundary.break
 // successor relation alone — so the persistent and the frozen forms differ in what they store,
 // never in how they search. Successors are dependencies throughout: a topological order lists a
 // node after its successors.
-// The searches walk the stdlib adjacency maps the graphs keep, through the stdlib's iterators:
-// an internal boundary, private to the package.
+//
+// Every table a search fills tells its nodes apart by their `Discernible`, which the graph was
+// made with, and is of the kind its `Map.Shape` chooses.
 private[acyclicity] object Search:
+  // An adjacency: each node with the set of nodes it points at, in the order the nodes were
+  // given.
+  type Adjacency[node] = Ledger[node, Set[node]]
+
+  // The nodes `node` points at, which are none if it is not a node at all.
+  def targets[node](adjacency: Adjacency[node], node: node)(using discernible: node is Discernible)
+  :   Set[node] =
+
+    val found = Ledger.read(adjacency, node)
+    if found == null then Set.vacant(discernible) else found
+
+  def successors[node](adjacency: Adjacency[node])(using node is Discernible)
+  :   node => sc.Iterator[node] =
+
+    node => Set.iterator(targets(adjacency, node))
+
+  def nodes[node](adjacency: Adjacency[node]): sc.Iterator[node] =
+    List.iterator(Ledger.keys(adjacency))
+
+  // A set without one of its elements.
+  def without[node](set: Set[node], node: node)(using node is Discernible, Map.Shape[node, Any])
+  :   Set[node] =
+
+    if !Set.has(set, node) then set else
+      val pool = Pool[node]()
+      Set.visit(set) { element => if element != node then pool.add(element) }
+      Set.freeze(pool)
+
+  // The elements of a set which another has.
+  def within[node](set: Set[node], keep: Set[node])(using node is Discernible, Map.Shape[node, Any])
+  :   Set[node] =
+
+    val pool = Pool[node]()
+    Set.visit(set) { element => if Set.has(keep, element) then pool.add(element) }
+    Set.freeze(pool)
+
+  // The part of an adjacency among the nodes of `keep`.
+  def induced[node](adjacency: Adjacency[node], keep: Set[node])
+    ( using node is Discernible, Map.Shape[node, Any] )
+  :   Adjacency[node] =
+
+    val register = Register[node, Set[node]]()
+
+    Ledger.visit(adjacency): (node, targets) =>
+      if Set.has(keep, node) then register(node) = within(targets, keep)
+
+    Ledger.freeze(register)
+
+  // An adjacency with a node dropped, each of its predecessors pointing instead at `onward`.
+  def rerouted[node]
+    ( adjacency: Adjacency[node], node: node, origins: Set[node], onward: Set[node] )
+    ( using node is Discernible, Map.Shape[node, Any] )
+  :   Adjacency[node] =
+
+    val register = Register[node, Set[node]]()
+
+    Ledger.visit(adjacency): (from, targets) =>
+      if from != node then
+        register(from) =
+          if Set.has(origins, from) then Set.concat(without(targets, node), onward) else targets
+
+    Ledger.freeze(register)
+
   // Iterative depth-first search with three colours, O(n + e). `Right` is the postorder, a
   // topological order with every node after its successors; `Left` is a cycle witness — the grey
   // chain from the revisited node to the top of the stack, closed by that node again. The
@@ -51,14 +115,13 @@ private[acyclicity] object Search:
   // representation gives a stable one.
   //
   // The colours are two sets, filled in place: a node is white until it is `entered`, grey
-  // until it is `finished`, and black after. They are tables of the kind the graph's `shape`
-  // chooses, so the nodes of a graph of `Int`s are marked in a table of `Int`s.
+  // until it is `finished`, and black after.
   def topological[node](nodes: sc.Iterator[node], successors: node => sc.Iterator[node])
-    ( using shape: Map.Shape[node, Any] )
+    ( using discernible: node is Discernible, shape: Map.Shape[node, Any] )
   :   Either[sci.List[node], sci.List[node]] =
 
-    val entered: Pool[node]^ = Pool[node]()
-    val finished: Pool[node]^ = Pool[node]()
+    val entered = Pool[node]()
+    val finished = Pool[node]()
     val order = scm.ListBuffer[node]()
     val path = scm.ArrayBuffer[node]()               // the grey chain
     val pending = scm.ArrayBuffer[sc.Iterator[node]]()  // each grey node's unvisited successors
@@ -82,7 +145,7 @@ private[acyclicity] object Search:
                 path += next
                 pending += successors(next)
               else if !finished.has(next) then
-                val from = path.indexOf(next)
+                val from = path.indexWhere(discernible.equal(_, next))
                 break(Left(path.drop(from).toList :+ next))
             else
               val done = path.remove(path.length - 1)
@@ -94,12 +157,12 @@ private[acyclicity] object Search:
 
   // Everything reachable from `start`, inclusive, by an iterative search with a visited set:
   // total on cyclic input, and O(reach) in both time and stack. The visited set is the result:
-  // it is filled in place, in the table the graph's `shape` chooses, and frozen as it stands.
+  // it is filled in place and frozen as it stands.
   def reachable[node](start: node, successors: node => sc.Iterator[node])
-    ( using shape: Map.Shape[node, Any] )
+    ( using discernible: node is Discernible, shape: Map.Shape[node, Any] )
   :   Set[node] =
 
-    val seen: Pool[node]^ = Pool[node]()
+    val seen = Pool[node]()
     seen.add(start)
     val stack = scm.ArrayBuffer[node](start)
 
@@ -115,25 +178,33 @@ private[acyclicity] object Search:
 
   // Every edge reversed, every node kept, in the nodes' own order.
   def transpose[node](nodes: sc.Iterator[node], successors: node => sc.Iterator[node])
-  :   sci.VectorMap[node, sci.Set[node]] =
+    ( using node is Discernible, Map.Shape[node, Any] )
+  :   Adjacency[node] =
 
-    val builder = scm.LinkedHashMap[node, scm.HashSet[node]]()
-    nodes.foreach: node => builder(node) = scm.HashSet()
+    val order = nodes.toList
+    val origins = Register[node, sci.List[node]]()
+    order.foreach { node => origins(node) = sci.Nil }
 
-    builder.keysIterator.toList.foreach: node =>
-      successors(node).foreach: target => builder.getOrElseUpdate(target, scm.HashSet()) += node
+    order.foreach: node =>
+      successors(node).foreach: child =>
+        origins(child) = node :: origins.fetch(child, sci.Nil)
 
-    sci.VectorMap.from(builder.iterator.map { (node, origins) => (node, sci.Set.from(origins)) })
+    val register = Register[node, Set[node]]()
+    origins.each { (node, sources) => register(node) = Set.from(sources) }
+    Ledger.freeze(register)
 
   // The adjacency of every node, closed over edge targets, in the nodes' own order.
   def adjacency[node](nodes: sc.Iterator[node], successors: node => sc.Iterator[node])
-  :   sci.VectorMap[node, sci.Set[node]] =
+    ( using discernible: node is Discernible, shape: Map.Shape[node, Any] )
+  :   Adjacency[node] =
 
-    val builder = scm.LinkedHashMap[node, sci.Set[node]]()
+    val register = Register[node, Set[node]]()
 
     nodes.foreach: node =>
-      val targets = sci.Set.from(successors(node))
-      builder(node) = builder.getOrElse(node, sci.Set()) ++ targets
-      targets.foreach: target => if !builder.contains(target) then builder(target) = sci.Set()
+      val targets = Set.from(successors(node))
+      register(node) = Set.concat(register.fetch(node, Set.vacant(discernible)), targets)
 
-    sci.VectorMap.from(builder)
+      Set.visit(targets): target =>
+        if !register.defines(target) then register(target) = Set.vacant(discernible)
+
+    Ledger.freeze(register)
