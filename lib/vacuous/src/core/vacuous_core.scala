@@ -117,8 +117,13 @@ extension [value](java: ju.Optional[value])
 extension [value](optional: Optional[value])(using Optionality[optional.type])
   // Whether the value is `Unset` is whether it is that one object, whatever equality the type
   // of a present value has.
-  inline def absent: Boolean = Universal.equal(optional, Unset)
-  inline def present: Boolean = !Universal.equal(optional, Unset)
+  // It is asked as a comparison of references: a universal comparison would go to the
+  // `equals` of whatever the value is, through a call which has seen every class there is.
+  inline def absent: Boolean =
+    Universal.eq(Universal.cast[AnyRef](optional), Universal.cast[AnyRef](Unset))
+
+  inline def present: Boolean =
+    !Universal.eq(Universal.cast[AnyRef](optional), Universal.cast[AnyRef](Unset))
 
   // The foundation extraction, private to these combinators: after an `absent` test, the
   // union's only remaining inhabitant is a `value`, so the cast is a no-op at runtime. Every

@@ -453,11 +453,11 @@ lib/proscenium/src/core/proscenium.Aggregate.scala	0	0	0	0	0	0	0	0	6	0	0	0	0	0	1
 lib/proscenium/src/core/proscenium.Array.scala	3	0	0	0	0	0	0	0	0	5	3	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Chain.scala	0	0	0	0	0	0	0	0	0	0	3	0	0	0	1	0	0
 lib/proscenium/src/core/proscenium.Discernible.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0
-lib/proscenium/src/core/proscenium.Hashtable.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	1	0	0
+lib/proscenium/src/core/proscenium.Hashtable.scala	1	0	3	0	0	0	0	0	2	0	0	0	0	0	1	0	0
 lib/proscenium/src/core/proscenium.Ledger.scala	3	1	0	0	0	0	0	0	0	1	0	0	0	0	1	0	0
 lib/proscenium/src/core/proscenium.List.scala	0	0	0	0	0	0	0	0	0	0	3	0	0	0	1	0	0
-lib/proscenium/src/core/proscenium.Map.scala	18	1	0	0	0	0	0	0	0	1	0	0	0	0	1	0	0
-lib/proscenium/src/core/proscenium.MapTable.scala	2	0	0	0	0	0	0	0	1	0	0	0	0	0	1	0	0
+lib/proscenium/src/core/proscenium.Map.scala	18	1	0	0	0	0	0	0	1	1	0	0	0	0	1	0	0
+lib/proscenium/src/core/proscenium.MapTable.scala	2	0	0	0	0	0	0	0	2	0	0	0	0	0	1	0	0
 lib/proscenium/src/core/proscenium.PerfectHash.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 lib/proscenium/src/core/proscenium.PerfectMap.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 lib/proscenium/src/core/proscenium.Sequence.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0
@@ -621,6 +621,7 @@ lib/urticose/src/dns/urticose.Dns.scala	0	0	0	0	1	2	0	0	0	0	0	0	0	0	1	0	0
 lib/urticose/src/test/urticose_test.scala	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/urticose/src/url/urticose.protointernal.scala	0	0	0	0	0	0	0	0	0	0	1	0	1	0	3	0	0
 lib/vacuous/src/core/vacuous.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
+lib/vacuous/src/core/vacuous_core.scala	0	0	0	0	0	0	0	0	4	0	0	0	0	0	0	0	0
 lib/vicarious/src/core/vicarious.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0
 lib/vicarious/src/test/vicarious_test.scala	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/virility/src/core/virility.Roff.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0

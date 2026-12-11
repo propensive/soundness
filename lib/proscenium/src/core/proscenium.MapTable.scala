@@ -88,6 +88,14 @@ abstract class MapTable[key, +value] extends Universalized, scala.caps.Pure:
   def foldLeft[state](initial: state)(lambda: (state, (key, value)) => state): state =
     iterator.foldLeft(initial)(lambda)
 
+  // The value for `key` in a table whose values are `Int`s, or `absent`: a read which makes no
+  // closure for the default and boxes no result, for the index of an ordered table.
+  def intOrElse(key: key, absent: Int): Int =
+    val found = getOrElse[Any](key, MapTable.Missing)
+
+    if Universal.eq(Universal.cast[AnyRef](found), MapTable.Missing) then absent
+    else Universal.cast[Int](found)
+
   // Whether a table of this layout can hold `value`: all but those whose values are unboxed
   // can hold anything.
   def accepts(value: Any): Boolean = true
@@ -329,19 +337,36 @@ final class OrderedTable[key, +value]
   ( val row: scala.Array[Any]^{}, val used: Int, val index: MapTable[key, Int] )
 extends MapTable[key, value]:
   def size: Int = index.size
-  def contains(key: key): Boolean = index.contains(key)
+  def contains(key: key): Boolean = index.intOrElse(key, -1) >= 0
   def kept: Hashtable.Policy | Null = index.kept
 
   def getOrElse[value2 >: value](key: key, default: => value2): value2 =
-    val at = index.getOrElse(key, -1)
+    val at = index.intOrElse(key, -1)
     if at < 0 then default else Universal.cast[value](row((at << 1) + 1))
 
   def iterator: scala.collection.Iterator[(key, value)] =
-    def occupied(position: Int): Boolean = row(position << 1) != null
+    new Hashtable.Entries[key, value](row, used << 1)
 
-    scala.collection.Iterator.range(0, used).filter(occupied(_)).map: position =>
-      ( Universal.cast[key](Hashtable.unmarked(row(position << 1))),
-        Universal.cast[value](row((position << 1) + 1)) )
+  override def keysIterator: scala.collection.Iterator[key] =
+    new Hashtable.Keys[key](row, used << 1)
+
+  override def forallEntry(predicate: (key, value) => Boolean): Boolean =
+    var position = 0
+    var result = true
+
+    // Bounded by the row.
+    while result && position < used do
+      val found = row(position << 1)
+
+      if found != null then
+        result =
+          predicate
+            ( Universal.cast[key](Hashtable.unmarked(found)),
+              Universal.cast[value](row((position << 1) + 1)) )
+
+      position += 1
+
+    result
 
   def foreachEntry[result](lambda: (key, value) => result): Unit =
     var position = 0

@@ -173,6 +173,16 @@ object Ledger:
   def defines[key, value](ledger: Ledger[key, value], index: key): Boolean = ledger.contains(index)
   def at[key, value](ledger: Ledger[key, value], index: key): value = ledger(index)
 
+  // Every entry in turn, in its order, with its key and its value apart.
+  def visit[key, value](ledger: Ledger[key, value])(lambda: (key, value) => Unit): Unit =
+    ledger.foreachEntry(lambda)
+
+  // Whether every entry satisfies `predicate`, stopping at the first which does not.
+  def every[key, value](ledger: Ledger[key, value])(predicate: (key, value) => Boolean)
+  :   Boolean =
+
+    ledger.forallEntry(predicate)
+
   def read[key, value](ledger: Ledger[key, value], index: key): value | Null =
     ledger.getOrElse[value | Null](index, null)
 

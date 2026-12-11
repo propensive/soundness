@@ -1113,6 +1113,82 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         (array.length, array.to[List])
       . assert(_ == (100, List.range(0, 100)))
 
+    suite(m"Collections walked by their own tables"):
+      val sizes: scala.List[Int] = scala.List(0, 1, 4, 5, 64, 1000)
+
+      // Every operation which visits a whole collection, on one made of `size` keys, beside
+      // the same answers reckoned from the keys themselves.
+      def walked[key: Discernible](size: Int)(key: Int => key)(weight: key => Int): Boolean =
+        val keys = scala.List.tabulate(size)(key)
+        val map: Map[key, Int] = Map.from(keys.map { key => key -> weight(key) })
+        val set: Set[key] = Set.from(keys)
+        val ledger: Ledger[key, Int] = Ledger.from(keys.map { key => key -> weight(key) })
+        val total = keys.map(weight).sum
+        val even = keys.count { key => weight(key)%2 == 0 }
+        var visited = 0
+        map.foreach { entry => visited += entry(1) }
+        var seen = 0
+        set.foreach { key => seen += weight(key) }
+        var listed: scala.List[key] = scala.Nil
+        ledger.foreach { entry => listed = entry(0) :: listed }
+
+        map.fold(0) { (sum, entry) => sum + entry(1) } == total
+        && set.fold(0) { (sum, key) => sum + weight(key) } == total
+        && ledger.fold(0) { (sum, entry) => sum + entry(1) } == total
+        && visited == total && seen == total && listed.reverse == keys
+        && map.count { entry => entry(1)%2 == 0 } == even
+        && set.count { key => weight(key)%2 == 0 } == even
+        && ledger.count { entry => entry(1)%2 == 0 } == even
+        && map.all { entry => entry(1) == weight(entry(0)) }
+        && set.all { key => weight(key) >= 0 }
+        && ledger.all { entry => entry(1) >= 0 }
+        && map.all { entry => entry(1) != size - 1 } == (size == 0)
+        && map.exists { entry => entry(1) == size - 1 } == (size > 0)
+        && set.exists { key => weight(key) == size - 1 } == (size > 0)
+        && ledger.exists { entry => entry(1) == size - 1 } == (size > 0)
+        && !map.exists { entry => entry(1) == size }
+        && keys.forall { key => map.at(key) == weight(key) && map.defines(key) && set.has(key) }
+        && keys.forall { key => ledger.at(key) == weight(key) && ledger.defines(key) }
+
+      test(m"integer keys are folded, counted and found in an unboxed table"):
+        sizes.forall { size => walked[Int](size)(identity)(identity) }
+      . assert(_ == true)
+
+      test(m"long keys are folded, counted and found in an unboxed table"):
+        sizes.forall { size => walked[Long](size)(_.toLong << 33)(key => (key >> 33).toInt) }
+      . assert(_ == true)
+
+      test(m"text keys are folded, counted and found in a flat table"):
+        sizes.forall { size => walked[Text](size)(key => t"line$key")(_.s.drop(4).toInt) }
+      . assert(_ == true)
+
+      test(m"keys kept by their own instance are folded, counted and found"):
+        sizes.forall { size => walked[Verse](size)(Verse(_))(_.number) }
+      . assert(_ == true)
+
+      test(m"an absent key is not found, whatever the table"):
+        val numbers: Map[Int, Int] = Map.from(scala.List.tabulate(64) { key => key -> key })
+        val longs: Map[Long, Text] = Map.from(scala.List.tabulate(64) { key => key.toLong -> t"x" })
+        val few: Map[Text, Int] = Map(t"Lear" -> 80, t"Kent" -> 48, t"Fool" -> 20)
+        val names: Set[Text] = Set(t"Lear", t"Kent", t"Fool", t"Edgar")
+        val counts: Set[Int] = Set.from(scala.List.tabulate(64)(identity))
+
+        ( numbers.at(64), numbers.defines(64), numbers.at(0), longs.at(64L), longs.defines(-1L),
+          few.at(t"Kant"), few.at(t"Kent"), few.defines(t"Lean"), names.has(t"Edgar"),
+          names.has(t"Edgas"), counts.has(64), counts.has(0) )
+      . assert(_ == (Unset, false, 0, Unset, false, Unset, 48, false, true, false, false, true))
+
+      test(m"a small ledger of integers finds each key and no other"):
+        val ledger: Ledger[Int, Text] = Ledger(3 -> t"three", 1 -> t"one", 2 -> t"two", 0 -> t"zero")
+        (ledger.at(0), ledger.at(3), ledger.at(4), ledger.defines(2), ledger.defines(-1))
+      . assert(_ == (t"zero", t"three", Unset, true, false))
+
+      test(m"a map converts to a list of its entries, each once"):
+        val map: Map[Text, Int] = Map.from(scala.List.tabulate(100) { key => t"line$key" -> key })
+        val entries = map.to[List]
+        (entries.size, entries.fold(0) { (sum, entry) => sum + entry(1) })
+      . assert(_ == (100, 4950))
+
     suite(m"Shapes rebuilt in the table of their elements"):
       def table(collection: Any): Text = runtimeClass(collection).getSimpleName.nn.tt
 

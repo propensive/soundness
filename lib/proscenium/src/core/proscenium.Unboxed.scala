@@ -169,6 +169,13 @@ object Unboxed:
       val at = slot(key)
       if at < 0 then default else values(at)
 
+    // The value in a slot which `slot` gave.
+    def valueAt(at: Int): value = values(at)
+
+    override def intOrElse(key: key, absent: Int): Int =
+      val at = slot(key)
+      if at < 0 then absent else Universal.cast[Int](values(at))
+
     override def size: Int = count
     override def knownSize: Int = count
     override def isEmpty: Boolean = count == 0
