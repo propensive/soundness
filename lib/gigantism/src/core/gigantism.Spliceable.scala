@@ -35,7 +35,7 @@ package gigantism
 import scala.quoted.{Expr, FromExpr, Quotes}
 
 import dotty.tools.dotc.ast.tpd
-import dotty.tools.dotc.core.{Contexts, StdNames, Symbols}
+import dotty.tools.dotc.core.{Contexts, Symbols, Types}
 
 import anticipation.*
 import murmuration.*
@@ -162,6 +162,15 @@ object Spliceable:
       if companion != "proscenium.List" then Symbols.NoSymbol
       else Symbols.requiredPackage("proscenium").requiredValue("Nil")
 
+    // Whether a reference is to `Nil`, or to a definition which stands for it, as the one a
+    // library exports does.
+    def vacant(tpe: Types.Type): Boolean = tpe match
+      case reference: Types.TermRef =>
+        empty.exists && (reference.symbol == empty || vacant(reference.underlying))
+
+      case method: Types.ExprType => vacant(method.resType)
+      case _                      => false
+
     def member(tree: tpd.Tree, name: String): Boolean =
       tree.symbol.exists && tree.symbol.owner == module && tree.symbol.name.mangledString == name
 
@@ -191,7 +200,7 @@ object Spliceable:
         case _                                        => Unset
 
       case tpd.TypeApply(function, _) if member(function, "empty") => scala.Nil
-      case reference: tpd.RefTree if reference.symbol == empty     => scala.Nil
+      case reference: tpd.RefTree if vacant(reference.tpe)         => scala.Nil
       case _                                                       => Unset
 
     def values(trees: scala.List[tpd.Tree], done: scala.List[element]): Optional[List[element]] =
