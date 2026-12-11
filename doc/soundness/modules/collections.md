@@ -111,13 +111,19 @@ Each acknowledgment is a given in the package `dysasymptotics`:
 column  Acknowledgment
 column  Gates
 column  Because
-row  `linearSize`  `size` and `last` of a `List`, and appending to one with `:+`  each walks the whole list
+row  `linearSize`  `size` and `last` of a `List`  each walks the whole list
 row  `linearAccess`  reading a `List` at an ordinal beyond the first few  it walks from the head to the position
 row  `unboundedSize`  `size` and `last` of a `Chain`  each forces the whole chain, which may be infinite
+row  `linearEdit`  `define` and `omit` on a `Map`, and `:+` on a `Set` or a `List`  each copies the whole collection to change one entry
 ```
 
+`linearEdit` is for a single change. A collection which is made by many of them costs the square
+of its size, so it is filled in place and frozen instead: `Map.build` and `Set.build` lend a
+builder to a block, and `Map.thaw` and `Set.thaw` give an editable copy of a collection which
+already exists, which `Map.freeze` and `Set.freeze` make immutable again.
+
 ```scala
-import dysasymptotics.{linearSize, linearAccess}
+import dysasymptotics.{linearSize, linearAccess, linearEdit}
 ```
 
 ```scala fuel

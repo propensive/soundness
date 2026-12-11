@@ -15,7 +15,7 @@ frame
   label One dependency fewer, in a new graph
   highlight dag.remove(8..4)  `dag` is not changed
   code
-      import strategies.throwUnsafely
+      import strategies.throwUnsafely, dysasymptotics.linearEdit
 
       val dag = Dag(8 -> Set(4, 6), 6 -> Set(3, 2), 4 -> Set(2), 3 -> Set(), 2 -> Set())
       val pruned: Dag[Int] = dag.remove(8, 4)

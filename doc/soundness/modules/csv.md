@@ -322,7 +322,7 @@ with the column it was found in. `Validate` says how each fault joins it, and is
 `CellRef` which the decoder was reading:
 
 ```scala
-import dysasymptotics.linearSize
+import dysasymptotics.{linearSize, linearEdit}
 import errorDiagnostics.stackTracesDiagnostics
 
 case class Issues(items: List[(Text, Dsv.Error)] = Nil)(using Diagnostics)

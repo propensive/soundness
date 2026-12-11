@@ -89,7 +89,9 @@ the layout is fixed: the byte-probe tests (`header(156.z)`) are exactly this cas
 ## Editing a frozen array
 
 A frozen array (`Array[e]^{}`) is never written through; an edit is a copy, and the copy's
-shape names the edit:
+shape names the edit. The one-slot edits, with `:+`, `+:` and `lead`, are gated by
+`dysasymptotics.linearEdit`, imported where the single copy is accepted; in a loop, the last
+row is the one to use:
 
 ```tabular
 column  Edit
