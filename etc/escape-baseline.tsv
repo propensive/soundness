@@ -11,7 +11,7 @@ lib/acyclicity/src/core/acyclicity.Invertible.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	
 lib/acyclicity/src/core/acyclicity.Layering.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0
 lib/acyclicity/src/core/acyclicity.Reachable.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0
 lib/acyclicity/src/core/acyclicity.Search.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0
-lib/acyclicity/src/core/acyclicity.Topology.scala	1	0	0	0	2	0	0	0	2	0	0	0	0	0	2	0	0
+lib/acyclicity/src/core/acyclicity.Topology.scala	1	0	0	0	2	0	0	0	1	0	0	0	0	0	2	0	0
 lib/acyclicity/src/core/acyclicity_core.scala	0	0	0	0	0	0	0	0	0	0	14	0	0	0	1	0	0
 lib/acyclicity/src/test/acyclicity_test.scala	0	0	0	0	0	0	0	0	0	0	5	0	0	0	0	0	0
 lib/ambience/src/core/ambience.Searchpath.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0
