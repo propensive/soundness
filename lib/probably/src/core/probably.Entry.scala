@@ -79,12 +79,9 @@ final class Entry(val id: Test.Id, val kind: Entry.Kind):
   // [synchronized] mutex-guarded var in non-Stateful Entry
   @scala.caps.unsafe.untrackedCaptures
   private var axes0: List[Axis.Spec] = Nil
-  // [synchronized]
-  @scala.caps.unsafe.untrackedCaptures
-  private var ticks0: Map[Axis.Spec, List[Axis.Value]] = Map()
-  // [synchronized]
-  @scala.caps.unsafe.untrackedCaptures
-  private var cells0: Ledger[List[Axis.Value], Tally] = Ledger()
+  // Each is entered only while `mutex` is held, or for a single read.
+  private val ticks0: Registry.Shared[Axis.Spec, List[Axis.Value]] = Registry.Shared()
+  private val cells0: Register.Shared[List[Axis.Value], Tally] = Register.Shared()
 
   // [synchronized] plain var in non-Stateful Entry
   @scala.caps.unsafe.untrackedCaptures
@@ -94,7 +91,7 @@ final class Entry(val id: Test.Id, val kind: Entry.Kind):
   var anchor: Optional[Anchor] = Unset
 
   def axes: List[Axis.Spec] = mutex(axes0)
-  def cells: List[(List[Axis.Value], Tally)] = mutex(cells0.to[List])
+  def cells: List[(List[Axis.Value], Tally)] = cells0(_.snapshot()).to[List]
 
   // Returns the cell at the given coordinates, creating it if absent. Appends any
   // not-yet-seen axes (emergent axes extend the axis list as their coordinates arrive) and
@@ -102,20 +99,16 @@ final class Entry(val id: Test.Id, val kind: Entry.Kind):
   def cell(coordinates: List[(Axis.Spec, Axis.Value)]): Tally = mutex:
     coordinates.each: (axis, value) =>
       if !axes0.has(axis) then axes0 = axes0 :+ axis
-      val seen = ticks0(axis).or(Nil)
-      if !seen.has(value) then ticks0 = ticks0.define(axis, seen :+ value)
+      val seen = ticks0(_.at(axis)).or(Nil)
+      if !seen.has(value) then ticks0(_(axis) = seen :+ value)
 
     val address = coordinates.map(_(1))
-
-    cells0(address).or:
-      val tally = Tally()
-      cells0 = cells0.define(address, tally)
-      tally
+    cells0(_.establish(address)(Tally()))
 
   // The coordinate values of one axis in presentation order: first-appearance order for
   // discrete axes, numeric order for integral and decimal axes.
   def values(axis: Axis.Spec): List[Axis.Value] =
-    val seen = mutex(ticks0(axis).or(Nil))
+    val seen = ticks0(_.at(axis)).or(Nil)
 
     axis.domain match
       case Axis.Domain.Discrete => seen

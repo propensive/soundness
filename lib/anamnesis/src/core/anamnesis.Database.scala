@@ -73,26 +73,27 @@ class Database(size: Int) extends Findable:
   type Has[relation <: Relation[?, ?]] = relation <:< AllRelations
 
   private val mutex: Mutex = Mutex()
-  // [synchronized] references map var in non-Stateful Database
-  @scala.caps.unsafe.untrackedCaptures
-  private var references: Map[Any, Ref] = Map()
-  // [synchronized] dereferences map var in non-Stateful Database
-  @scala.caps.unsafe.untrackedCaptures
-  private var dereferences: Map[Ref, Any] = Map()
+  // Every table is a registry behind its own lock, written only while `mutex` is held: a
+  // database grows by one entry at a time, and an immutable map would be copied for each.
+  private val references: Registry.Shared[Any, Ref] = Registry.Shared()
+  private val dereferences: Registry.Shared[Ref, Any] = Registry.Shared()
 
   // [synchronized] relations array field in non-Stateful Database
   @scala.caps.unsafe.untrackedCaptures
-  private val relations: scala.Array[Map[Ref, Set[Ref]]] = scala.Array.fill(size)(Map())
+  private val relations: scala.Array[Registry.Shared[Ref, Set[Ref]]] =
+    scala.Array.fill(size)(Registry.Shared())
+
   // [synchronized] corelations array field in non-Stateful Database
   @scala.caps.unsafe.untrackedCaptures
-  private val corelations: scala.Array[Map[Ref, Ref]] = scala.Array.fill(size)(Map())
+  private val corelations: scala.Array[Registry.Shared[Ref, Ref]] =
+    scala.Array.fill(size)(Registry.Shared())
 
-  def dereference[ref](ref: Ref of ref): ref = Universal.cast[ref](dereferences(ref))
+  def dereference[ref](ref: Ref of ref): ref = Universal.cast[ref](dereferences(_.at(ref)))
 
-  protected inline def relate[left, right]: Map[Ref, Set[Ref]] =
+  protected inline def relate[left, right]: Registry.Shared[Ref, Set[Ref]] =
     relations(!![Topic].indexOf[left -< right])
 
-  protected inline def corelate[left, right]: Map[Ref, Ref] =
+  protected inline def corelate[left, right]: Registry.Shared[Ref, Ref] =
     corelations(!![Topic].indexOf[left -< right])
 
   // The lookup, the allocation and the two writes happen under one lock: otherwise two threads
@@ -100,14 +101,14 @@ class Database(size: Int) extends Findable:
   inline def store[left](left: left): Ref of left in this.type =
     Universal.cast[Ref of left in this.type]:
       mutex:
-        references(left).or:
+        references(_.at(left)).or:
           allocate[left]().tap: ref =>
-            references = references.define(left, ref)
-            dereferences = dereferences.define(ref, left)
+            references(_(left) = ref)
+            dereferences(_(ref) = left)
 
   inline def ref[left](left: left): Ref of left in this.type raises Database.Error =
     Universal.cast[Ref of left in this.type]:
-      references(left).lest(Database.Error(Database.Error.Reason.UnknownReference))
+      references(_.at(left)).lest(Database.Error(Database.Error.Reason.UnknownReference))
 
 
   inline def assign[left, right]
@@ -115,22 +116,18 @@ class Database(size: Int) extends Findable:
     ( using (left -< right) <:< Tuple.Union[Topic] )
   :   Unit raises Database.Error =
 
-    val relationIndex = !![Topic].indexOf[left -< right]
-
     // A read-modify-write of a shared slot, so it holds the lock throughout.
     mutex:
       val relation = relate[left, right]
-      val corelation = corelate[left, right]
-      val relation2 = relation.define(left, relation(left).or(Set()) :+ right)
-      val corelation2 = corelation.define(right, left)
-      relations(relationIndex) = relation2
-      corelations(relationIndex) = corelation2
+      val related: Set[Ref] = relation(_.at(left)).or(Set()) :+ right
+      relation(_(left) = related)
+      corelate[left, right](_(right) = left)
 
 
   inline def lookup[left, right](left: Ref of left in this.type)
   :   Set[Ref of right in this.type] raises Database.Error =
 
-    Universal.cast[Set[Ref of right in this.type]](relate[left, right](left).or(Set()))
+    Universal.cast[Set[Ref of right in this.type]](relate[left, right](_.at(left)).or(Set()))
 
 
   inline def unassign[left, right]
@@ -138,15 +135,8 @@ class Database(size: Int) extends Findable:
     ( using (left -< right) <:< Tuple.Union[Topic] )
   :   Unit raises Database.Error =
 
-    val relationIndex = !![Topic].indexOf[left -< right]
-
     mutex:
       val relation = relate[left, right]
-      val corelation = corelate[left, right]
-
-      val relation2: Map[Ref, Set[Ref]] =
-        relation.define(left, relation(left).let(_.except(Set(right))).or(Set()))
-
-      val corelation2 = corelation.omit(right)
-      relations(relationIndex) = relation2
-      corelations(relationIndex) = corelation2
+      val related: Set[Ref] = relation(_.at(left)).let(_.except(Set(right))).or(Set())
+      relation(_(left) = related)
+      corelate[left, right](_.remove(right))

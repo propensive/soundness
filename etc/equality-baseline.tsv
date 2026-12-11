@@ -10,7 +10,6 @@ lib/acyclicity/src/core/acyclicity.Layering.scala	0	0	0	0	0	10	0
 lib/acyclicity/src/core/acyclicity.Search.scala	0	0	0	0	0	5	0
 lib/acyclicity/src/core/acyclicity.Topology.scala	0	0	1	0	0	0	0
 lib/acyclicity/src/core/acyclicity_core.scala	0	0	0	0	0	3	0
-lib/anamnesis/src/core/anamnesis.Database.scala	0	0	0	0	0	0	2
 lib/anthology/src/core/anthology.Artifact.scala	0	0	1	2	0	0	0
 lib/anthology/src/core/anthology.Toolchain.scala	0	0	0	0	0	4	0
 lib/anthology/src/test/anthology_test.scala	0	2	0	0	0	0	0
@@ -32,11 +31,9 @@ lib/degustation/src/test/degustation.Atomizer.scala	0	0	0	0	0	2	0
 lib/denominative/src/core/denominative.Applicable.scala	0	0	0	0	0	2	0
 lib/denominative/src/core/denominative.Countable.scala	0	0	0	0	0	8	0
 lib/denominative/src/core/denominative.internal.scala	0	0	0	0	2	0	0
-lib/digression/src/core/digression.Smap.scala	0	0	0	0	0	0	2
 lib/enigmatic/src/asn1/enigmatic.Der.scala	0	0	1	2	0	0	0
 lib/exegesis/src/core/exegesis.Lsp.scala	0	0	0	0	0	8	0
 lib/exoskeleton/src/test/exoskeleton.SettingTests.scala	0	0	0	0	0	2	0
-lib/facsimile/src/core/facsimile_editing.scala	0	0	0	0	0	0	12
 lib/frontier/src/core/frontier.Diagnostic.scala	0	0	0	0	0	2	0
 lib/frontier/src/core/frontier.internal.scala	0	0	0	0	0	5	0
 lib/galilei/src/jvm/galilei_jvm.scala	0	0	0	0	0	6	0
@@ -78,8 +75,6 @@ lib/phoenicia/src/core/phoenicia.Typeface.scala	0	0	1	2	0	0	0
 lib/plutocrat/src/core/plutocrat.Price.scala	0	0	1	2	0	0	0
 lib/praxinoscope/src/core/praxinoscope.Subsumption.scala	0	0	0	0	0	2	0
 lib/praxinoscope/src/core/praxinoscope.internal.scala	0	0	0	0	0	2	0
-lib/probably/src/core/probably.Entry.scala	0	0	0	0	0	0	2
-lib/probably/src/core/probably.Report.scala	0	0	0	0	0	0	2
 lib/probably/src/core/probably.Test.scala	0	0	2	0	0	0	0
 lib/probably/src/core/probably.Testable.scala	0	0	2	2	0	0	0
 lib/probably/src/coverage/probably.Coverage.scala	0	0	0	0	0	4	0
@@ -117,7 +112,6 @@ lib/stenography/src/core/stenography.internal.scala	0	0	0	0	0	6	0
 lib/stratiform/src/core/stratiform.SchemaResolver.scala	0	0	0	0	0	2	0
 lib/stratiform/src/core/stratiform.Tel.scala	0	0	3	6	0	0	0
 lib/stratiform/src/core/stratiform.Tels2.scala	0	0	0	0	0	2	0
-lib/superlunary/src/core/superlunary.Rig.scala	0	0	0	0	0	0	1
 lib/surveillance/src/core/surveillance.JavaBaseWatcher.scala	0	0	0	0	0	2	0
 lib/ulysses/src/core/ulysses.BloomFilter.scala	0	0	1	2	0	0	0
 lib/urticose/src/dns/urticose.Dns.scala	0	0	4	8	0	0	0

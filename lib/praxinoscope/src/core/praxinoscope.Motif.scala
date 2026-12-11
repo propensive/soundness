@@ -67,7 +67,7 @@ object Motif:
   // The largest repetition bound RE2 accepts in `{n,m}`.
   val maxRepetition: Int = 1000
 
-  private val stagedMotifs: Atomic.Ref[Map[String, Motif]] = Atomic.Ref(Map())
+  private val stagedMotifs: Registry.Shared[String, Motif] = Registry.Shared()
 
   // Reconstructs a compile-time-staged Motif. A `case r"…" =>` expansion runs its extractor
   // construction on EVERY match, so the program (by-name) is materialized only on the first
@@ -78,11 +78,9 @@ object Motif:
   def staged(pattern: Text, captures: Int, program: => Program): Motif =
     val key = pattern.s
 
-    stagedMotifs().at(key).or:
+    stagedMotifs(_.at(key)).or:
       val made = Motif(pattern, Node.Empty, captures, program)
-
-      stagedMotifs.revise { map => if map.defines(key) then map else map.define(key, made) }
-      . at(key).or(made)
+      stagedMotifs(_.establish(key)(made))
 
   def apply(text: Text): Motif raises Motif.Error = parse(text)
 

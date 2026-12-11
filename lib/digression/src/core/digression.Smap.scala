@@ -126,16 +126,19 @@ object Smap:
     if lines.length < 3 || lines(0) != "SMAP" then Unset else
       val generated = lines(1)
       val default = lines(2)
-      var strata: Map[Text, Stratum] = Map()
+      val strata: Registry.Shared[Text, Stratum] = Registry.Shared()
       var stratum: String = ""
-      var files: Map[Int, File] = Map()
+      val files: Registry.Shared[Int, File] = Registry.Shared()
       var entries: List[Entry] = Nil
       var section: Char = ' '
       var index = 3
 
       def close(): Unit =
-        if stratum != "" then strata = strata.define(stratum.tt, Stratum(files, entries.reverse))
-        files = Map()
+        if stratum != "" then
+          val made = Stratum(files(_.snapshot()), entries.reverse)
+          strata(_(stratum.tt) = made)
+
+        files(_.clear())
         entries = Nil
 
       while index < lines.length do
@@ -164,7 +167,7 @@ object Smap:
               else
                 name
 
-            files = files.define(id, File(name, path))
+            files(_(id) = File(name, path))
         else if section == 'L' then
           entry(line.trim.nn, entries.head.lay(0)(_.fileId)).let: entry =>
             entries = entry :: entries
@@ -172,7 +175,7 @@ object Smap:
         index += 1
 
       close()
-      Smap(generated.tt, default.tt, strata)
+      Smap(generated.tt, default.tt, strata(_.snapshot()))
 
 // A parsed JSR-45 SMAP: the mapping from the synthetic line numbers a classfile records to the
 // source positions they stand for. The default stratum maps a line to where the code was written;
