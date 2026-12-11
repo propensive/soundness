@@ -39,6 +39,7 @@ import contingency.*
 import denominative.*
 import denominative.dysasymptotics.linearSize
 import fulminate.*
+import gigantism.{Quotable, derived}
 import rudiments.*
 import vacuous.*
 
@@ -51,7 +52,7 @@ object Motif:
   // complement, and a capturing group carries its 1-based index while a non-capturing group
   // carries `Unset`.
   object Node:
-    enum Anchor:
+    enum Anchor derives Quotable:
       case Start, End, WordBoundary, NonWordBoundary, LineStart, LineEnd
 
   enum Node:
@@ -698,7 +699,7 @@ object Motif:
     // followed at no cost during the Pike VM's ε-closure. `bounds` is the interleaved
     // `lo, hi, lo, hi, …` form of a `Ranges`, flattened for allocation-free scanning; `Split`
     // lists its `preferred` target first, which is how greed and reluctance are encoded.
-    enum Op:
+    enum Op derives Quotable:
       case Symbol(bounds: Array[Int], next: Int)
       case Split(preferred: Int, alternate: Int)
       case Jump(target: Int)
@@ -709,7 +710,7 @@ object Motif:
   // A regular expression compiled to a flat, array-indexed instruction sequence, executable by the
   // Pike VM and analyzable by the containment checker. Capture group `n` records its bounds in
   // slots `2n` and `2n + 1`; slots `0` and `1` are the whole match.
-  case class Program(ops: Array[Program.Op], slots: Int, captures: Int):
+  case class Program(ops: Array[Program.Op], slots: Int, captures: Int) derives Quotable:
     import anticipation.*
     import rudiments.*
 

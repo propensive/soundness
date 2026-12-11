@@ -247,6 +247,14 @@ object Term extends scala.caps.Pure, TermShapes:
   def array[element: Lucid](terms: (Term of (? <: element))*)(using quotes: Quotes)
   :   Term of (Array[element]^{}) =
 
+    arrayOf[element](terms)
+
+  // `array`, of a list: what this library calls, since a call of the repeated form from
+  // another file of it is not accepted by the capture checker.
+  private[gigantism] def arrayOf[element: Lucid](terms: List[Term of (? <: element)])
+    ( using quotes: Quotes )
+  :   Term of (Array[element]^{}) =
+
     summon[scala.reflect.ClassTag[element]] match
       case Unset =>
         quotes.reflect.report.errorAndAbort

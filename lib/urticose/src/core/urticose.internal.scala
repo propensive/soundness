@@ -370,10 +370,6 @@ object internal:
     =>  ( (Ipv6 is Decodable in Text)^{tactic} ) =
       parse(_)
 
-    given quotable: Ipv6 is Quotable:
-      def quote(ipv6: Ipv6)(using Quotes): Term of Ipv6 =
-        '{Ipv6(${Term(ipv6.highBits)}, ${Term(ipv6.lowBits)})}
-
     given showable: Ipv6 is Showable = ip =>
       def unpack(long: Long, groups: List[Int] = Nil): List[Int] =
         if groups.size == 4 then groups else unpack(long >>> 16, (long & 65535).toInt :: groups)
@@ -436,7 +432,7 @@ object internal:
         ( pack(groups.keep(4).map(parseGroup)),
           pack(groups.skip(4).map(parseGroup)) )
 
-  case class Ipv6(highBits: Long, lowBits: Long)
+  case class Ipv6(highBits: Long, lowBits: Long) derives Quotable
 
   // The octets in network order, four or sixteen: what each address's `Encodable in Data`
   // produces, as one extension over the union (a given cannot target a union), here in the

@@ -712,6 +712,95 @@ object Quoted:
     val arguments = Term.varargs[Int](List(Term[Int, Int](1), Term[Int, Int](2)))
     '{List[Int]($arguments*)}
 
+// Types whose instances are derived: a class, an enumeration, a sealed type with an object
+// among its variants, a class of collections of the others, and a class which takes a type.
+case class Player(name: Text, lines: Int) derives Quotable, Spliceable, Discernible
+
+enum Humour derives Quotable, Spliceable, Discernible:
+  case Sanguine, Choleric, Melancholic, Phlegmatic
+
+sealed trait Departure derives Quotable, Spliceable, Discernible
+case object Pursued extends Departure
+case class Slain(act: Int, by: Player) extends Departure
+
+case class Troupe(patron: Text, players: List[Player], humours: Map[Text, Humour])
+derives Quotable, Spliceable, Discernible
+
+case class Brace[content](first: content, second: content)
+
+object Brace:
+  given quotable: [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived
+
+  given spliceable: [content: {Lucid, Spliceable}] => Brace[content] is Spliceable =
+    Spliceable.derived
+
+object Derived:
+  private val burbage: Player = Player(t"Burbage", 1470)
+  private val kempe: Player = Player(t"Kempe", 310)
+
+  private val company: Troupe =
+    Troupe
+      ( t"Lord Chamberlain",
+        List(burbage, kempe),
+        Map(t"Burbage" -> Humour.Melancholic, t"Kempe" -> Humour.Sanguine) )
+
+  def player: Macro[Player] = Term(burbage)
+  def humour: Macro[Humour] = Term[Humour, Humour](Humour.Choleric)
+  def pursued: Macro[Departure] = Term[Departure, Departure](Pursued)
+  def slain: Macro[Departure] = Term[Departure, Departure](Slain(5, kempe))
+  def chamberlains: Macro[Troupe] = Term(company)
+  def brace: Macro[Brace[Int]] = Term(Brace(14, 154))
+
+  def lines(player: Term of Player): Macro[Int] = Term(player.value.let(_.lines).or(-1))
+
+  def act(departure: Term of Departure): Macro[Int] =
+    val act: Optional[Int] = departure.value.let:
+      case Pursued      => 3
+      case Slain(act, _) => act
+
+    Term(act.or(-1))
+
+  def ordinal(humour: Term of Humour): Macro[Int] = Term(humour.value.let(_.ordinal).or(-1))
+  def second(brace: Term of Brace[Int]): Macro[Int] = Term(brace.value.let(_.second).or(-1))
+
+  def echoedPlayer: Macro[Boolean] =
+    val term: Term of Player = Term(burbage)
+    Term(term.value.let(_ == burbage).or(false))
+
+  def echoedHumour: Macro[Boolean] =
+    val term: Term of Humour = Term[Humour, Humour](Humour.Phlegmatic)
+    Term(term.value.let(_ == Humour.Phlegmatic).or(false))
+
+  def echoedDeparture: Macro[Boolean] =
+    val departure: Departure = Slain(5, kempe)
+    val term: Term of Departure = Term(departure)
+    Term(term.value.let(_ == departure).or(false))
+
+  def echoedTroupe: Macro[Boolean] =
+    val term: Term of Troupe = Term(company)
+    Term(term.value.let(_ == company).or(false))
+
+  def echoedBrace: Macro[Boolean] =
+    val brace: Brace[Text] = Brace(t"Rosencrantz", t"Guildenstern")
+    val term: Term of Brace[Text] = Term(brace)
+    Term(term.value.let { value => value.first == brace.first && value.second == brace.second }.or(false))
+
+inline def player: Player = ${Derived.player}
+inline def humour: Humour = ${Derived.humour}
+inline def pursued: Departure = ${Derived.pursued}
+inline def slain: Departure = ${Derived.slain}
+inline def company: Troupe = ${Derived.chamberlains}
+inline def brace: Brace[Int] = ${Derived.brace}
+inline def spoken(inline player: Player): Int = ${Derived.lines('player)}
+inline def act(inline departure: Departure): Int = ${Derived.act('departure)}
+inline def temper(inline humour: Humour): Int = ${Derived.ordinal('humour)}
+inline def second(inline brace: Brace[Int]): Int = ${Derived.second('brace)}
+inline def echoedPlayer: Boolean = ${Derived.echoedPlayer}
+inline def echoedHumour: Boolean = ${Derived.echoedHumour}
+inline def echoedDeparture: Boolean = ${Derived.echoedDeparture}
+inline def echoedTroupe: Boolean = ${Derived.echoedTroupe}
+inline def echoedBrace: Boolean = ${Derived.echoedBrace}
+
 inline def sonnets: List[Int] = ${Quoted.sonnets}
 inline def nothing: List[Text] = ${Quoted.nothing}
 inline def acts: Sequence[Int] = ${Quoted.acts}

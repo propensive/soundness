@@ -721,6 +721,86 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
         spread
       . assert(_ == List(1, 2))
 
+    suite(m"Instances which are derived"):
+      test(m"A value of a class is written out by its constructor"):
+        player
+      . assert(_ == Player(t"Burbage", 1470))
+
+      test(m"A case of an enumeration is written out as itself"):
+        humour
+      . assert(_ == Humour.Choleric)
+
+      test(m"An object of a sealed type is written out as itself"):
+        pursued
+      . assert(_ == Pursued)
+
+      test(m"A class of a sealed type is written out with its fields"):
+        slain
+      . assert(_ == Slain(5, Player(t"Kempe", 310)))
+
+      test(m"A class whose fields are collections is written out"):
+        company.humours
+      . assert(_ == Map(t"Burbage" -> Humour.Melancholic, t"Kempe" -> Humour.Sanguine))
+
+      test(m"A class which takes a type is written out"):
+        val pair = brace
+        (pair.first, pair.second)
+      . assert(_ == (14, 154))
+
+      test(m"A class applied by hand is read as a value"):
+        spoken(Player(t"Armin", 96))
+      . assert(_ == 96)
+
+      test(m"A class made with `new` is read as a value"):
+        spoken(new Player(t"Armin", 96))
+      . assert(_ == 96)
+
+      test(m"A class one of whose fields is not a constant is not a value"):
+        val count = 96
+        spoken(Player(t"Armin", count))
+      . assert(_ == -1)
+
+      test(m"A value which is not a literal is not a value"):
+        val armin = Player(t"Armin", 96)
+        spoken(armin)
+      . assert(_ == -1)
+
+      test(m"A case of an enumeration is read as a value"):
+        temper(Humour.Melancholic)
+      . assert(_ == 2)
+
+      test(m"An object of a sealed type is read as a value"):
+        act(Pursued)
+      . assert(_ == 3)
+
+      test(m"A class of a sealed type is read as a value"):
+        act(Slain(5, Player(t"Kempe", 310)))
+      . assert(_ == 5)
+
+      test(m"A class which takes a type is read as a value"):
+        second(Brace(14, 154))
+      . assert(_ == 154)
+
+      test(m"A class which is written out is read back"):
+        echoedPlayer
+      . assert(_ == true)
+
+      test(m"A case of an enumeration which is written out is read back"):
+        echoedHumour
+      . assert(_ == true)
+
+      test(m"A value of a sealed type which is written out is read back"):
+        echoedDeparture
+      . assert(_ == true)
+
+      test(m"A class of nested collections which is written out is read back"):
+        echoedTroupe
+      . assert(_ == true)
+
+      test(m"A class which takes a type and is written out is read back"):
+        echoedBrace
+      . assert(_ == true)
+
     suite(m"Macros declared by their result"):
       test(m"A macro declared as a Macro is spliced"):
         twice(21)
