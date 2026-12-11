@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 1 0 02fe06072e48d5760fe2796789819cf8
++ shape names the edit. The one-slot edits, with `:+`, `+:` and `lead`, are gated by
++ `dysasymptotics.linearEdit`, imported where the single copy is accepted; in a loop, the last
++ row is the one to use:

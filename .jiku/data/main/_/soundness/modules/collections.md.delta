@@ -1,0 +1,17 @@
+jiku 2 release
+
+@ 0 1 0 1e62f11b2ac5812701687b19c2f06228
++ row  `linearSize`  `size` and `last` of a `List`  each walks the whole list
+
+@ 1 0 0 08b5daf624fa93fc1eb4896340ede1cc
++ row  `linearEdit`  `define` and `omit` on a `Map`, and `:+` on a `Set` or a `List`  each copies the whole collection to change one entry
+
+@ 3 0 0 1827153e208f4b451766b96ebed56934
++ `linearEdit` is for a single change. A collection which is made by many of them costs the square
++ of its size, so it is filled in place and frozen instead: `Map.build` and `Set.build` lend a
++ builder to a block, and `Map.thaw` and `Set.thaw` give an editable copy of a collection which
++ already exists, which `Map.freeze` and `Set.freeze` make immutable again.
++
+
+@ 0 1 0 17c4080a72a4511e14724e8df4195b8b
++ import dysasymptotics.{linearSize, linearAccess, linearEdit}
