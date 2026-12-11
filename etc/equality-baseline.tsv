@@ -117,7 +117,6 @@ lib/surveillance/src/core/surveillance.JavaBaseWatcher.scala	0	0	0	0	0	2	0
 lib/ulysses/src/core/ulysses.BloomFilter.scala	0	0	1	2	0	0	0
 lib/urticose/src/dns/urticose.Dns.scala	0	0	4	8	0	0	0
 lib/urticose/src/test/urticose_test.scala	0	2	0	0	0	0	0
-lib/vacuous/src/core/vacuous_core.scala	2	0	0	0	0	0	0
 lib/vacuous/src/optional/vacuous_optional.scala	0	0	0	0	4	0	0
 lib/vexillology/src/core/vexillology.Bitset.scala	0	0	1	2	0	0	0
 lib/vivisection/src/core/vivisection.Jdwp.scala	0	0	0	0	2	0	0

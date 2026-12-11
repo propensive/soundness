@@ -169,6 +169,43 @@ object Set extends scala.caps.Pure:
   def size[element](set: Set[element]): Int = set.size
   def nil[element](set: Set[element]): Boolean = set.isEmpty
   def has[element](set: Set[element], value: element): Boolean = set.contains(value)
+
+  // The table behind a set, for the inline read below, which is expanded where the alias is
+  // opaque.
+  def table[element](set: Set[element]): SetTable[element] = set
+
+  // Every element in turn: the table walks its own slots, and makes no iterator.
+  def visit[element](set: Set[element])(lambda: element => Unit): Unit = set.foreach(lambda)
+
+  // Whether every element satisfies `predicate`, stopping at the first which does not.
+  def every[element](set: Set[element])(predicate: element => Boolean): Boolean =
+    set.forall(predicate)
+
+  // `has`, for a call which knows its element type: where the set is an unboxed table of it,
+  // the element goes to that as a primitive, and through no interface.
+  inline def quick[element](set: Set[element], value: element): Boolean =
+    scala.compiletime.summonFrom:
+      case given (`element` =:= Int) => table(set) match
+        case found: Unboxed.IntRoster => found.contains(Universal.cast[Int](value))
+        case _ => has(set, value)
+
+      case given (`element` =:= Long) => table(set) match
+        case found: Unboxed.LongRoster => found.contains(Universal.cast[Long](value))
+        case _ => has(set, value)
+
+      case given (`element` =:= Char) => table(set) match
+        case found: Unboxed.CharRoster => found.contains(Universal.cast[Char](value))
+        case _ => has(set, value)
+
+      case given (`element` =:= Short) => table(set) match
+        case found: Unboxed.ShortRoster => found.contains(Universal.cast[Short](value))
+        case _ => has(set, value)
+
+      case given (`element` =:= Byte) => table(set) match
+        case found: Unboxed.ByteRoster => found.contains(Universal.cast[Byte](value))
+        case _ => has(set, value)
+
+      case _ => has(set, value)
   def insert[element](set: Set[element], value: element): Set[element] = set.incl(value)
   def concat[element](left: Set[element], right: Set[element]): Set[element] =
     left.concat(right)

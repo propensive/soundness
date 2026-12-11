@@ -266,14 +266,14 @@ extension [self](self: self)(using traversable: self is Traversable)
 
     var ordinal: Ordinal = Prim
 
-    traversable.traverse(self).each: operand =>
+    traversable.each(self): operand =>
       lambda(using ordinal.aka["ordinal"])(operand)
       ordinal = ordinal + 1
 
   // Kept here (not moved to `murmuration`) so it stays overloaded with the `Iterable`/`Iterator`
   // `all` below, avoiding a split-name clash across two modules at the `soundness` umbrella.
   inline def all(predicate: traversable.Operand => Boolean): Boolean =
-    traversable.traverse(self).all(predicate)
+    traversable.all(self)(predicate)
 
   // The first element satisfying the predicate, or `Unset`: the `Traversable` sibling of the
   // stdlib's `find`, whose `Option` result the collections do not use.
@@ -288,7 +288,7 @@ extension [self](self: self)(using traversable: self is Traversable)
 
     var state: state = base
 
-    traversable.traverse(self).each: next =>
+    traversable.each(self): next =>
       state = lambda(using state.aka["state"], next.aka["next"])
 
     state
@@ -308,7 +308,7 @@ extension [self](self: self)(using traversable: self is Traversable)
         var started = false
         var state: traversable.Operand = Universal.cast[traversable.Operand](null)
 
-        traversable.traverse(self).each: element =>
+        traversable.each(self): element =>
           if started then state = addable.add(state, element)
           else
             state = element

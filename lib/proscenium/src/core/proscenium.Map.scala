@@ -418,9 +418,146 @@ object Map extends scala.caps.Pure:
   :   value | absent =
 
     val found = map.getOrElse[Any](index, Missing)
-    if Missing == found then absent else Universal.cast[value](found)
+    if Universal.eq(Universal.cast[AnyRef](found), Missing) then absent
+    else Universal.cast[value](found)
 
   private object Missing
+
+  // The table behind a map, for the inline reads below, which are expanded where the alias
+  // is opaque.
+  def table[key, value](map: Map[key, value]): MapTable[key, value] = map
+
+  // Every entry in turn, with its key and its value apart: the table walks its own slots,
+  // and makes neither an iterator nor a pair.
+  def visit[key, value](map: Map[key, value])(lambda: (key, value) => Unit): Unit =
+    map.foreachEntry(lambda)
+
+  // Whether every entry satisfies `predicate`, stopping at the first which does not.
+  def every[key, value](map: Map[key, value])(predicate: (key, value) => Boolean): Boolean =
+    map.forallEntry(predicate)
+
+  // `probe`, for a call which knows its types: where they are those of an unboxed table, and
+  // the map is one, the key goes to it as a primitive, and through no interface. (The type
+  // parameters are in backticks in the patterns because a lower-case name in a type pattern
+  // would otherwise bind a new type, which anything matches.)
+  inline def swift[key, value, absent](map: Map[key, value], index: key, absent: absent)
+  :   value | absent =
+
+    scala.compiletime.summonFrom:
+      case given (`key` =:= Int) => scala.compiletime.summonFrom:
+        case given (`value` =:= Int) => table(map) match
+          case found: Unboxed.IntInt =>
+            val at = found.slot(Universal.cast[Int](index))
+            if at < 0 then absent else Universal.cast[value](found.valueAt(at))
+
+          case _ => probe(map, index, absent)
+
+        case given (`value` =:= Long) => table(map) match
+          case found: Unboxed.IntLong =>
+            val at = found.slot(Universal.cast[Int](index))
+            if at < 0 then absent else Universal.cast[value](found.valueAt(at))
+
+          case _ => probe(map, index, absent)
+
+        case given (`value` =:= Double) => table(map) match
+          case found: Unboxed.IntDouble =>
+            val at = found.slot(Universal.cast[Int](index))
+            if at < 0 then absent else Universal.cast[value](found.valueAt(at))
+
+          case _ => probe(map, index, absent)
+
+        case _ => table(map) match
+          case found: Unboxed.IntRef =>
+            val at = found.slot(Universal.cast[Int](index))
+            if at < 0 then absent else Universal.cast[value](found.valueAt(at))
+
+          case _ => probe(map, index, absent)
+
+      case given (`key` =:= Long) => scala.compiletime.summonFrom:
+        case given (`value` =:= Int) => table(map) match
+          case found: Unboxed.LongInt =>
+            val at = found.slot(Universal.cast[Long](index))
+            if at < 0 then absent else Universal.cast[value](found.valueAt(at))
+
+          case _ => probe(map, index, absent)
+
+        case given (`value` =:= Long) => table(map) match
+          case found: Unboxed.LongLong =>
+            val at = found.slot(Universal.cast[Long](index))
+            if at < 0 then absent else Universal.cast[value](found.valueAt(at))
+
+          case _ => probe(map, index, absent)
+
+        case given (`value` =:= Double) => table(map) match
+          case found: Unboxed.LongDouble =>
+            val at = found.slot(Universal.cast[Long](index))
+            if at < 0 then absent else Universal.cast[value](found.valueAt(at))
+
+          case _ => probe(map, index, absent)
+
+        case _ => table(map) match
+          case found: Unboxed.LongRef =>
+            val at = found.slot(Universal.cast[Long](index))
+            if at < 0 then absent else Universal.cast[value](found.valueAt(at))
+
+          case _ => probe(map, index, absent)
+
+      case _ => probe(map, index, absent)
+
+  // `defines`, for a call which knows its types, as `swift` is `probe`.
+  inline def settles[key, value](map: Map[key, value], index: key): Boolean =
+    scala.compiletime.summonFrom:
+      case given (`key` =:= Int) => scala.compiletime.summonFrom:
+        case given (`value` =:= Int) => table(map) match
+          case found: Unboxed.IntInt =>
+            found.slot(Universal.cast[Int](index)) >= 0
+
+          case _ => defines(map, index)
+
+        case given (`value` =:= Long) => table(map) match
+          case found: Unboxed.IntLong =>
+            found.slot(Universal.cast[Int](index)) >= 0
+
+          case _ => defines(map, index)
+
+        case given (`value` =:= Double) => table(map) match
+          case found: Unboxed.IntDouble =>
+            found.slot(Universal.cast[Int](index)) >= 0
+
+          case _ => defines(map, index)
+
+        case _ => table(map) match
+          case found: Unboxed.IntRef =>
+            found.slot(Universal.cast[Int](index)) >= 0
+
+          case _ => defines(map, index)
+
+      case given (`key` =:= Long) => scala.compiletime.summonFrom:
+        case given (`value` =:= Int) => table(map) match
+          case found: Unboxed.LongInt =>
+            found.slot(Universal.cast[Long](index)) >= 0
+
+          case _ => defines(map, index)
+
+        case given (`value` =:= Long) => table(map) match
+          case found: Unboxed.LongLong =>
+            found.slot(Universal.cast[Long](index)) >= 0
+
+          case _ => defines(map, index)
+
+        case given (`value` =:= Double) => table(map) match
+          case found: Unboxed.LongDouble =>
+            found.slot(Universal.cast[Long](index)) >= 0
+
+          case _ => defines(map, index)
+
+        case _ => table(map) match
+          case found: Unboxed.LongRef =>
+            found.slot(Universal.cast[Long](index)) >= 0
+
+          case _ => defines(map, index)
+
+      case _ => defines(map, index)
 
   def define[key, value](map: Map[key, value], index: key, value0: value): Map[key, value] =
     map.updated(index, value0)

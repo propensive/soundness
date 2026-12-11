@@ -604,9 +604,8 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
                 val ordinal: Int = rival.ordinal
                 '{ murmuration.TableBench.map($kind, $operation, $ordinal, $size) }
 
-    // The record keys are measured for maps alone: a set of them is the same table.
     suite(m"Table sets"):
-      kinds.take(2).foreach: (kind, label) =>
+      kinds.foreach: (kind, label) =>
         bench(m"Set build: $label keys")
           ( target = 250*Milli(Second), baseline = TableBench.Making.ImmutableBuilder )
         . over(Axis(TableBench.Making), Axis(t"size")(tableSizes*)):
