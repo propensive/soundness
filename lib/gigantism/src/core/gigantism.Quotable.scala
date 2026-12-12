@@ -100,24 +100,6 @@ object Quotable:
       def quote(option: Option[value])(using Quotes): Term of Option[value] =
         ToExpr.OptionToExpr[value](using lucid, lifting[value])(option).term
 
-  // For the standard library's lists and sequences, which a macro whose generated code still
-  // works in them holds: transitional, until those macros work in Soundness's own collections.
-  given stdlibList: [element: Quotable] => (lucid: Quotes ?-> Lucid[element])
-  =>  scala.List[element] is Quotable =
-    new Quotable:
-      type Self = scala.List[element]
-
-      def quote(list: scala.List[element])(using Quotes): Term of scala.List[element] =
-        ToExpr.ListToExpr[element](using lucid, lifting[element])(list).term
-
-  given stdlibSeq: [element: Quotable] => (lucid: Quotes ?-> Lucid[element])
-  =>  scala.Seq[element] is Quotable =
-    new Quotable:
-      type Self = scala.Seq[element]
-
-      def quote(sequence: scala.Seq[element])(using Quotes): Term of scala.Seq[element] =
-        ToExpr.SeqToExpr[element](using lucid, lifting[element])(sequence).term
-
   given text: Text is Quotable = new Quotable:
     type Self = Text
     def quote(text: Text)(using Quotes): Term of Text = '{Text(${Expr(text.s)})}.term
