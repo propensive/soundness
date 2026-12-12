@@ -122,6 +122,42 @@ object Tests extends Suite("text", m"Gossamer Tests"):
         a"hello".length
       . assert(_ == 5)
 
+      test(m"occurrences are counted in ASCII text"):
+        a"to be, or not to be".tally(t"be")
+      . assert(_ == 2)
+
+      test(m"ASCII text is cut at each delimiter"):
+        val pieces = a"to be, or not to be".cut(t" ")
+        pieces.head.length + pieces.last.length
+      . assert(_ == 4)
+
+    suite(m"Jaro similarity"):
+      import proximities.{jaroProximity, jaroWinklerProximity}
+
+      test(m"equal texts have a Jaro similarity of one"):
+        t"Ophelia".proximity(t"Ophelia")(using jaroProximity)
+      . assert(_ == 1.0)
+
+      test(m"texts with no character in common have a Jaro similarity of nought"):
+        t"Puck".proximity(t"Oberon")(using jaroProximity)
+      . assert(_ == 0.0)
+
+      test(m"a transposition lowers the Jaro similarity"):
+        t"MARTHA".proximity(t"MARHTA")(using jaroProximity)
+      . assert(similarity => math.abs(similarity - 0.9444) < 0.0001)
+
+      test(m"matches are sought only within reach"):
+        t"DIXON".proximity(t"DICKSONX")(using jaroProximity)
+      . assert(similarity => math.abs(similarity - 0.7667) < 0.0001)
+
+      test(m"a shared prefix raises the Jaro-Winkler similarity"):
+        t"MARTHA".proximity(t"MARHTA")(using jaroWinklerProximity)
+      . assert(similarity => math.abs(similarity - 0.9611) < 0.0001)
+
+      test(m"Jaro similarity ignores case when asked"):
+        jaroProximity(using caseSensitivity.caseInsensitive).distance(t"Hamlet", t"HAMLET")
+      . assert(_ == 1.0)
+
     suite(m"Minimum Edit Distance"):
       import proximities.levenshteinProximity
 

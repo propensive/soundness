@@ -376,9 +376,13 @@ extension [textual: Textual { type Result = Char } as instance](text: textual)
     val set = chars.to[Set]
 
     textual.builder().build:
-      textual.map(text): char =>
-        if !set.has(char) then append(char)
-        char
+      def recur(ordinal: Ordinal): Unit =
+        if ordinal < text.limit then
+          val char = textual.access(text, ordinal)
+          if !set.has(char) then append(char)
+          recur(ordinal + 1)
+
+      recur(Prim)
 
   // The predicate form of `count` now comes from the generic collections operation, which
   // serves every `Traversable` textual type; only the substring form above is textual.
@@ -432,46 +436,8 @@ extension [textual: Textual { type Result = Char } as instance](text: textual)
   inline def superscripts: textual = textual.map(text)(_.superscript.or(' '))
 
 package proximities:
-  given jaroProximity: (sensitivity: CaseSensitivity) => Proximity by Double = (left, right) =>
-    if left == right then 1.0 else
-      val maxDist: Int = left.length.max(right.length)/2 - 1
-      val found1 = new scm.BitSet(left.length)
-      val found2 = new scm.BitSet(right.length)
-
-      @tailrec
-      def recur(i: Int, j: Int, matches: Int): Int =
-        if i >= left.length then matches else
-          if j >= (i + maxDist + 1).min(right.length)
-          then recur(i + 1, (i + 1 - maxDist).max(0), matches)
-          else if sensitivity.compare(left.s.charAt(i), right.s.charAt(j)) && !found2(j) then
-            found1(i) = true
-            found2(j) = true
-            recur(i + 1, (i + 1 - maxDist).max(0), matches + 1)
-          else
-            recur(i, j + 1, matches)
-
-      val matches = recur(0, 0, 0)
-
-      def transform(i: Int, j: Int, count: Int): Int =
-        if i >= left.length then count else if found1(i) then
-          def next(j: Int): Int = if found2(j) then j else next(j + 1)
-          val j2 = next(j)
-
-          transform(i + 1,
-                j2 + 1,
-                if sensitivity.compare(left.s.charAt(i), right.s.charAt(j2))
-                then count
-                else count + 1)
-
-        else
-          transform(i + 1, j, count)
-
-      val count = transform(0, 0, 0)
-
-      if matches == 0 then 0.0 else
-        ( matches.toDouble/left.length + matches.toDouble/right.length +
-          (matches - count/2.0)/matches ) /
-          3
+  given jaroProximity: (sensitivity: CaseSensitivity) => Proximity by Double =
+    (left, right) => Jaro.similarity(left.s, right.s, sensitivity)
 
   given prefixProximity: (sensitivity: CaseSensitivity) => Proximity by Int = (left, right) =>
     val limit = left.length.min(right.length)
@@ -499,8 +465,8 @@ package proximities:
       if span == 0 then 0.0 else levenshteinProximity.distance(left, right).toDouble/span
 
 extension (text: Text)
-  def sub(from: Text, to: Text): Text =
-    text.subPattern(jur.Pattern.compile(jur.Pattern.quote(from.s)).nn, to, Int.MaxValue, true)
+  // Every occurrence of a literal is `String#replace`, which needs no pattern compiled.
+  def sub(from: Text, to: Text): Text = text.s.replace(from.s, to.s).nn.tt
 
   def sub(from: Text, to: Text, count: Int): Text =
     text.subPattern(jur.Pattern.compile(jur.Pattern.quote(from.s)).nn, to, count, true)
