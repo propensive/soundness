@@ -66,30 +66,36 @@ object Message:
 case class Message(texts: List[Text], messages: List[Message] = Nil):
   @targetName("append")
   infix def + (right: Message): Message =
-    val bridged = List.last(texts) + List.head(right.texts)
+    // A message has a text more than it has messages, so neither has none: the last of
+    // these is joined to the first of those.
+    def bridge(left: List[Text]): List[Text] = left.absolve match
+      case last :: Nil =>
+        right.texts.absolve match
+          case first :: rest => (last + first) :: rest
 
-    Message
-      ( List.lead(texts) + (bridged :: List.tail(right.texts)),
-        messages + right.messages )
+      case head :: tail =>
+        head :: bridge(tail)
+
+    Message(bridge(texts), messages + right.messages)
 
   def segments: List[Text | Message] =
     def recur(parts: List[Text], messages: List[Message]): List[Text | Message] =
-      parts.absolve match
-        case head :: tail => List.head(messages) :: head :: recur(tail, List.tail(messages))
-        case Nil          => Nil
+      (parts, messages).absolve match
+        case (head :: tail, message :: rest) => message :: head :: recur(tail, rest)
+        case (Nil, _)                        => Nil
 
-    List.head(texts) :: recur(List.tail(texts), messages)
+    texts.absolve match
+      case first :: rest => first :: recur(rest, messages)
 
   def fold[render](initial: render)(append: (render, Text, Int) => render): render =
     def recur(done: render, textTodo: List[Text], messagesTodo: List[Message], level: Int): render =
-      messagesTodo.absolve match
-        case Nil => append(done, List.head(textTodo), level)
+      (textTodo, messagesTodo).absolve match
+        case (text :: _, Nil) =>
+          append(done, text, level)
 
-        case sub :: messages =>
-          val prefix =
-            recur(append(done, List.head(textTodo), level), sub.texts, sub.messages, level + 1)
-
-          recur(prefix, List.tail(textTodo), messages, level)
+        case (text :: texts, sub :: messages) =>
+          val prefix = recur(append(done, text, level), sub.texts, sub.messages, level + 1)
+          recur(prefix, texts, messages, level)
 
     recur(initial, texts, messages, 0)
 

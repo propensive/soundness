@@ -69,10 +69,14 @@ object Confluence:
     // transfer size bounds the hand-off count, not the cache footprint.
     val block: Int = buffering.transfer(addressable0.substrate)
 
-    val queue: juc.ArrayBlockingQueue[AnyRef] =
-      juc.ArrayBlockingQueue(buffering.depth.max(List.size(sources)))
+    // The sources are counted once, as the confluence is made.
+    import denominative.size, denominative.dysasymptotics.linearSize
+    val count: Int = sources.size
 
-    val remaining: Atomic[Int] = Atomic(List.size(sources))
+    val queue: juc.ArrayBlockingQueue[AnyRef] =
+      juc.ArrayBlockingQueue(buffering.depth.max(count))
+
+    val remaining: Atomic[Int] = Atomic(count)
     val error: Atomic.Ref[Throwable | Null] = Atomic(null)
 
     def finish(): Unit = if remaining.since(_ - 1) == 0 then queue.put(End)

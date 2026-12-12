@@ -899,8 +899,12 @@ object internal:
       case _ =>
         ()
 
-    if proscenium.List.size(classSymbol.constructor.parameters) != 1 then
-      halt(m"staged parsing requires a single parameter list; use `Tel.Parsable.derived`")
+    classSymbol.constructor.parameters match
+      case _ :: Nil =>
+        ()
+
+      case _ =>
+        halt(m"staged parsing requires a single parameter list; use `Tel.Parsable.derived`")
 
     def block(statements: Statement*)(result: Term): Term = Term.Block(statements, result)
 
