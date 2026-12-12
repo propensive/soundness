@@ -571,19 +571,21 @@ derives Discernible:
     case XPath.Expression.Route(origin, steps) =>
       // a step has a handful of predicates
       import denominative.dysasymptotics.linearEdit
-      val stdlibSteps = steps.stdlib
 
-      if stdlibSteps.isEmpty then origin match
-        case XPath.Origin.Filter(filtered, predicates) =>
-          val amended = XPath.Origin.Filter(filtered, predicates :+ predicate)
-          XPath(XPath.Expression.Route(amended, Nil))
+      // The final step is the first of the steps reversed.
+      steps.reverse match
+        case Nil =>
+          origin match
+            case XPath.Origin.Filter(filtered, predicates) =>
+              val amended = XPath.Origin.Filter(filtered, predicates :+ predicate)
+              XPath(XPath.Expression.Route(amended, Nil))
 
-        case _ =>
-          XPath(XPath.Expression.Route(XPath.Origin.Filter(expression, List(predicate)), Nil))
-      else
-        val lastStep = stdlibSteps.last
-        val amended = lastStep.copy(predicates = lastStep.predicates :+ predicate)
-        XPath(XPath.Expression.Route(origin, (stdlibSteps.init :+ amended).to(List)))
+            case _ =>
+              XPath(XPath.Expression.Route(XPath.Origin.Filter(expression, List(predicate)), Nil))
+
+        case terminal :: earlier =>
+          val amended = terminal.copy(predicates = terminal.predicates :+ predicate)
+          XPath(XPath.Expression.Route(origin, (amended :: earlier).reverse))
 
     case other =>
       XPath(XPath.Expression.Route(XPath.Origin.Filter(other, List(predicate)), Nil))
