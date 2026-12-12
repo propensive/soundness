@@ -1526,56 +1526,34 @@ object Tests extends Suite("text", m"Gossamer Tests"):
         . map(_.focus)
       . assert(_ == List("é"))
 
-    suite(m"Data prefix and suffix tests"):
-      val data = Data(1, 2, 3, 4)
-
-      test(m"data starts with an empty prefix"):
-        data.starts(Data())
+    suite(m"Prefix and suffix tests on text"):
+      test(m"a text starts with a prefix"):
+        t"Elsinore".starts(t"Els")
       . assert(_ == true)
 
-      test(m"data starts with itself"):
-        data.starts(Data(1, 2, 3, 4))
-      . assert(_ == true)
-
-      test(m"data starts with a shorter prefix"):
-        data.starts(Data(1, 2))
-      . assert(_ == true)
-
-      test(m"data does not start with a longer prefix"):
-        data.starts(Data(1, 2, 3, 4, 5))
+      test(m"a text does not start with another's prefix"):
+        t"Elsinore".starts(t"Dun")
       . assert(_ == false)
 
-      test(m"data does not start with a prefix whose last byte differs"):
-        data.starts(Data(1, 2, 4))
+      test(m"a text starts and ends with the empty text"):
+        (t"Elsinore".starts(t""), t"Elsinore".ends(t""))
+      . assert(_ == (true, true))
+
+      test(m"a text ends with a suffix"):
+        t"Elsinore".ends(t"nore")
+      . assert(_ == true)
+
+      test(m"a text does not end with a longer text"):
+        t"nore".ends(t"Elsinore")
       . assert(_ == false)
 
-      test(m"empty data starts with an empty prefix only"):
-        (Data().starts(Data()), Data().starts(Data(1)))
+      test(m"an ASCII text starts with a prefix given as text"):
+        (a"Dunsinane".starts(t"Dun"), a"Dunsinane".ends(t"Dun"))
       . assert(_ == (true, false))
 
-      test(m"data ends with an empty suffix"):
-        data.ends(Data())
-      . assert(_ == true)
-
-      test(m"data ends with itself"):
-        data.ends(Data(1, 2, 3, 4))
-      . assert(_ == true)
-
-      test(m"data ends with a shorter suffix"):
-        data.ends(Data(3, 4))
-      . assert(_ == true)
-
-      test(m"data does not end with a longer suffix"):
-        data.ends(Data(0, 1, 2, 3, 4))
-      . assert(_ == false)
-
-      test(m"data does not end with a suffix whose first byte differs"):
-        data.ends(Data(1, 3, 4))
-      . assert(_ == false)
-
-      test(m"a prefix is not a suffix"):
-        (data.ends(Data(1, 2)), data.starts(Data(3, 4)))
-      . assert(_ == (false, false))
+      test(m"a text is chomped of its prefix and of its suffix"):
+        (t"Elsinore".chomp(t"Els"), t"Elsinore".chomp(t"nore", Rtl))
+      . assert(_ == (t"inore", t"Elsi"))
 
     suite(m"Collation"):
       // The reason is `NotAMember` rather than `MissingImplicitArgument` because `sort` is an

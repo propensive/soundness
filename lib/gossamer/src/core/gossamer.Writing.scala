@@ -85,6 +85,8 @@ object Writing:
 
     total
 
+  given affixable: (Writing is Affixable { type Operand = Text }) = affixableTextual
+
   given textual: Writing is Textual:
     type Result = Grapheme
     type Show[value] = value is Showable

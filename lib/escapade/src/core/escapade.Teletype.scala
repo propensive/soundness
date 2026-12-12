@@ -74,6 +74,9 @@ object Teletype:
   // `rudiments` `reverse`.
   given reversible: (Teletype is Reversible { type Result = Teletype }) = reversibleTextual
 
+  // Likewise for `starts` and `ends`, asked of the plain text.
+  given affixable: (Teletype is Affixable by Text) = affixableTextual
+
   // Likewise for traversal: this is what lets the generic predicate forms of `keep` and `skip`
   // (in `rudiments`) serve `Teletype`, boundary-by-traversal and rebuild-by-`segment`, so
   // styling survives.

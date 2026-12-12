@@ -36,6 +36,7 @@ import anticipation.*
 import distillate.*
 import gossamer.*
 import prepositional.*
+import rudiments.*
 
 object Os:
   // Decoded from the JVM's `os.name`, whose spellings vary by platform and version (`Mac OS X`,
