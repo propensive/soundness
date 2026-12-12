@@ -42,7 +42,7 @@ trait Formulable:
   infix def + (formulable: Formulable): Chemical.Formula = Chemical.Formula:
     val register = Ledger.thaw(formula.molecules)
 
-    Ledger.visit(formulable.formula.molecules): (molecule, count) =>
+    formulable.formula.molecules.each: (molecule, count) =>
       register(molecule) = formula.molecules(molecule).or(0) + count
 
     Ledger.freeze(register)

@@ -35,6 +35,7 @@ package serpentine
 import scala.quoted.Quotes
 
 import anticipation.*
+import denominative.*
 import gigantism.*
 import murmuration.*
 import prepositional.*
@@ -74,7 +75,7 @@ object internal:
           Right(done.reverse)
 
         case _ =>
-          if List.nil(done) then Unset else Left(done.reverse)
+          if done.nil then Unset else Left(done.reverse)
 
     path match
       case '[type topic <: Tuple; Path { type Topic = topic }] => decompose(Type[topic])

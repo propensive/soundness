@@ -53,6 +53,7 @@ import panopticon.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
+import symbolism.*
 import turbulence.*
 import vacuous.*
 import wisteria.*
@@ -927,7 +928,7 @@ object Cbor extends Cbor1, Dynamic:
           while size < block && !pending.nil do pending match
             case node :: rest =>
               size += Ast.opening(out, node)
-              pending = List.concat(Ast.contents(node), rest)
+              pending = Ast.contents(node) + rest
 
             case _ =>
               ()

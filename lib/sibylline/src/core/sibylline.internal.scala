@@ -36,12 +36,14 @@ import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
+import denominative.*
 import fulminate.*
 import gigantism.*
 import gossamer.*
 import jacinta.*
 import prepositional.*
 import rudiments.*
+import symbolism.*
 import vacuous.*
 
 object internal:
@@ -55,14 +57,14 @@ object internal:
   def toolkit[tools: Lucid](target: Term of tools): Macro[Toolkit] =
     // A method's annotations, and those of the methods it overrides.
     def annotations(method: Symbol.Method): List[Term] =
-      List.concat(method.annotations, method.overridden.bind(_.annotations))
+      method.annotations + method.overridden.bind(_.annotations)
 
     val owner = Type[tools].classSymbol.or(halt(m"the target's type is not a class"))
 
     val methods = owner.ownMethods.filter: method =>
       annotations(method).exists(_.tpe <:< Type[ability])
 
-    if List.nil(methods) then halt(m"no @ability-annotated methods were found on the target")
+    if methods.nil then halt(m"no @ability-annotated methods were found on the target")
 
     def explicit(method: Symbol.Method): List[Symbol.Field] = method.parameters match
       case clause :: _ => clause

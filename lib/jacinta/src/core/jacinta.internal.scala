@@ -1375,7 +1375,7 @@ object internal:
 
     val children = classSymbol.children
 
-    if List.size(children) == 0 then halt(m"staged sum parsing requires at least one variant")
+    if children.nil then halt(m"staged sum parsing requires at least one variant")
 
     // A variant of the sum: its position among the variants, which the generated code carries
     // as a literal, its name and its type.

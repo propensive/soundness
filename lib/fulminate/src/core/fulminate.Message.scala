@@ -69,7 +69,7 @@ case class Message(texts: List[Text], messages: List[Message] = Nil):
     val bridged = List.last(texts) + List.head(right.texts)
 
     Message
-      ( List.concat(List.lead(texts), bridged :: List.tail(right.texts)),
+      ( List.lead(texts) + (bridged :: List.tail(right.texts)),
         messages + right.messages )
 
   def segments: List[Text | Message] =

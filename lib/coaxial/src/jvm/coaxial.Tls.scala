@@ -45,6 +45,7 @@ import gastronomy.*
 import gossamer.*
 import rudiments.*
 import spectacular.*
+import symbolism.*
 import urticose.*
 import vacuous.*
 
@@ -287,9 +288,9 @@ object Tls:
         val covering = all.filter: identity =>
           identity.covers(name) && !exact.exists(Universal.eq(_, identity))
 
-        List.concat(exact, covering)
+        exact + covering
 
-      List.concat(named, fallback.lay(Nil)(List(_)))
+      named + fallback.lay(Nil)(List(_))
 
     // Whether a handshake for `name` could be given any identity at all.
     private[coaxial] def serves(name: Text): Boolean = !candidates(name).nil

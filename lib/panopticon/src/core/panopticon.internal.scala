@@ -124,7 +124,7 @@ object internal:
       Term.summon(Type.Refinement(self, "Origin".tt, origin)).present
 
     symbol match
-      case Symbol.Class(symbol) if symbol.caseClass && !proscenium.List.nil(symbol.fields) =>
+      case Symbol.Class(symbol) if symbol.caseClass && !symbol.fields.nil =>
         missing(symbol, field)
 
       case _ =>
@@ -186,8 +186,8 @@ object internal:
     case class TraversalStep(operand: Term, operandTpe: Type) extends Step
 
     def strip(term: Term): Term = term match
-      case Term.Inlined(bindings, inner) if proscenium.List.nil(bindings)  => strip(inner)
-      case Term.Block(statements, inner) if proscenium.List.nil(statements) => strip(inner)
+      case Term.Inlined(bindings, inner) if bindings.nil  => strip(inner)
+      case Term.Block(statements, inner) if statements.nil => strip(inner)
       case Term.Typed(inner, _)                                            => strip(inner)
       case other                                                           => other
 

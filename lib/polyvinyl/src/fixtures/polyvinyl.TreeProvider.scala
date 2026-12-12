@@ -37,6 +37,7 @@ import contingency.*
 import fulminate.*
 import gossamer.*
 import prepositional.*
+import rudiments.*
 import rudiments.to
 import polyvinyl.Specification.Member
 
@@ -93,7 +94,7 @@ abstract class TreeProvider(fields0: List[(Text, Member)]) extends Specification
   type Failure = TreeError
 
   def access(name: Text, tree: Tree)(using Tactic[TreeError]): Tree = tree match
-    case Tree.Node(children) if Map.defines(children, name) => Map.at(children, name)
+    case Tree.Node(children) if children.defines(name) => Map.at(children, name)
     case _                                                  => Tree.Absent
 
   def absent(tree: Tree): Boolean = tree == Tree.Absent

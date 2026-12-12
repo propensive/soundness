@@ -35,6 +35,7 @@ package adversaria
 import scala.quoted.Quotes
 
 import anticipation.*
+import denominative.*
 import fulminate.*
 import gigantism.*
 import panopticon.*
@@ -87,7 +88,7 @@ object internal:
         '{Map(${Term.variadic[(Text, Set[operand])](entries)}*)}
 
       annotated match
-        case field :: more if List.size(more) == 0 =>
+        case field :: more if more.nil =>
           (field.info, Type.Constant(field.name.s)).absolve match
             case ('[topic], '[type target <: Label; target]) =>
               ' {
@@ -143,7 +144,7 @@ object internal:
   // The primary constructor's term parameters: a case class's fields, in declaration order.
   private def fieldSymbols(self: Type)(using Quotes): List[Symbol.Field] =
     classOf(self).lay(List[Symbol.Field]()): symbol =>
-      symbol.constructor.parameters.seek(List.size(_) > 0).or(List())
+      symbol.constructor.parameters.seek(!_.nil).or(List())
 
   // The string an annotation argument denotes when it is written as a literal — a bare `"…"`,
   // or a `t"…"` with no insertions, which gossamer expands to `"…".tt`, or `Text("…")`. A
@@ -151,9 +152,9 @@ object internal:
   // rebuild the annotation and read it back at runtime. Anything else is `Unset`, and the
   // caller falls back to rebuilding.
   private def literalText(term: Term)(using Quotes): Optional[String] = term match
-    case Term.Inlined(bindings, body) if List.size(bindings) == 0 => literalText(body)
+    case Term.Inlined(bindings, body) if bindings.nil => literalText(body)
     case Term.Typed(body, _)                                      => literalText(body)
-    case Term.Block(statements, body) if List.size(statements) == 0 => literalText(body)
+    case Term.Block(statements, body) if statements.nil => literalText(body)
     case Term.Literal(string: String)                             => string
 
     case Term.Apply(function, argument) =>
