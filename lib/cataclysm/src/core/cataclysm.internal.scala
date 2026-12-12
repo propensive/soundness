@@ -48,6 +48,7 @@ import nomenclature.*
 import prepositional.*
 import rudiments.{all, at}
 import spectacular.*
+import symbolism.*
 import vacuous.*
 import cataclysm.Css.Outcome
 
@@ -268,12 +269,12 @@ object internal:
         Map.define(refinements(parent), name, member)
 
       case Type.Intersection(left, right) =>
-        Map.concat(refinements(left), refinements(right))
+        refinements(left) + refinements(right)
 
       case _ =>
         Map()
 
-    val members = Map.concat(refinements(convertible.tpe), refinements(convertible.tpe.widen))
+    val members = refinements(convertible.tpe) + refinements(convertible.tpe.widen)
 
     members.at(t"Topic").lay(t""):
       case Type.Constant(name: String) => name.tt

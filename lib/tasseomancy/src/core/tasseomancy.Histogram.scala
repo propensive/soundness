@@ -76,7 +76,7 @@ object Histogram:
     var tally: Sequence[Int] = Sequence.empty
 
     repeat(fit.edges.size - 1):
-      tally = Sequence.append(tally, 0)
+      tally = tally :+ 0
 
     values.foreach: value =>
       val slot = bin(fit, value)

@@ -42,6 +42,7 @@ import gossamer.*
 import polyvinyl.*
 import prepositional.*
 import rudiments.*
+import symbolism.*
 import turbulence.read
 import vacuous.*
 import zephyrine.*
@@ -382,7 +383,7 @@ trait Xml4:
       private type Seen = scala.collection.immutable.Set[Text]
 
       def layout(root: Optional[Text]): Layout =
-        val names = Map.keys(xsd.elements).to[List]
+        val names = xsd.elements.keys.to[List]
 
         // The root is the sole global element, or the sole one with complex content — a
         // schema often also declares the simple elements its types refer to
@@ -462,7 +463,7 @@ trait Xml4:
           case SimpleType.Builtin(base) => builtin(base, facets)
 
           case SimpleType.Restriction(base, own) =>
-            val combined = List.concat(own, facets)
+            val combined = own + facets
 
             base match
               case TypeRef.Inline(simple: SimpleType) => simpleMember(simple, combined, seen)
@@ -515,7 +516,7 @@ trait Xml4:
           case _                          => (t"string", Nil)
 
         val (label, implied) = labelled
-        val params = List.concat(implied, facetParams(facets))
+        val params = implied + facetParams(facets)
 
         if params.nil then Member.Value(label)
         else

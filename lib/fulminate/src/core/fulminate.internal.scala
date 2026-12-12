@@ -39,6 +39,7 @@ import anticipation.*
 import gigantism.*
 import murmuration.*
 import prepositional.*
+import symbolism.*
 
 object internal:
   opaque type Diagnostics = Boolean
@@ -149,10 +150,10 @@ object internal:
 
             // A group between backticks is a message of its own, substituted as one.
             if i%2 == 0
-            then (List.concat(texts, texts2), List.concat(messages, messages2), nextIndex)
+            then (texts + texts2, messages + messages2, nextIndex)
             else
               ( texts,
-                List.concat(messages, List(toMessage(texts2, messages2))),
+                messages + List(toMessage(texts2, messages2)),
                 nextIndex )
 
       toMessage(texts, messages)

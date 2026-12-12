@@ -50,11 +50,11 @@ object XsdTests extends Suite("xsd", m"Xylophone XML Schema tests"):
     suite(m"Real-world schemas parse"):
       test(m"The purchase order schema has its global elements and types"):
         val xsd = schema(cp"/xsd/po.xsd")
-        (Map.keys(xsd.elements), Map.keys(xsd.complexTypes), Map.keys(xsd.simpleTypes))
+        (xsd.elements.keys, xsd.complexTypes.keys, xsd.simpleTypes.keys)
       . assert(_ == (Set(t"purchaseOrder", t"comment"), Set(t"PurchaseOrderType", t"USAddress", t"Items"), Set(t"SKU")))
 
       test(m"The shipping order schema resolves its default-namespace type names"):
-        Map.keys(schema(cp"/xsd/shiporder.xsd").complexTypes)
+        schema(cp"/xsd/shiporder.xsd").complexTypes.keys
       . assert(_ == Set(t"shiptotype", t"itemtype", t"shipordertype"))
 
       test(m"The purchase order schema has no target namespace"):
@@ -66,7 +66,7 @@ object XsdTests extends Suite("xsd", m"Xylophone XML Schema tests"):
       . assert(_ == t"http://maven.apache.org/POM/4.0.0")
 
       test(m"The Maven POM schema has many complex types"):
-        Map.keys(schema(cp"/xsd/maven-4.0.0.xsd").complexTypes).size
+        schema(cp"/xsd/maven-4.0.0.xsd").complexTypes.keys.size
       . assert(_ > 30)
 
       test(m"GPX declares a restricted latitude type"):
@@ -78,11 +78,11 @@ object XsdTests extends Suite("xsd", m"Xylophone XML Schema tests"):
 
       test(m"The xml namespace schema declares global attributes and an attribute group"):
         val xsd = schema(cp"/xsd/xml.xsd")
-        (Map.keys(xsd.attributes), Map.keys(xsd.attributeGroups))
+        (xsd.attributes.keys, xsd.attributeGroups.keys)
       . assert(_ == (Set(t"lang", t"space", t"base", t"id"), Set(t"specialAttrs")))
 
       test(m"The SOAP envelope schema declares its four elements"):
-        Map.keys(schema(cp"/xsd/soap-envelope.xsd").elements)
+        schema(cp"/xsd/soap-envelope.xsd").elements.keys
       . assert(_ == Set(t"Envelope", t"Header", t"Body", t"Fault"))
 
       test(m"The nuspec schema is qualified"):
@@ -90,7 +90,7 @@ object XsdTests extends Suite("xsd", m"Xylophone XML Schema tests"):
       . assert(_ == Xsd.Form.Qualified)
 
       test(m"The Spring beans schema declares groups"):
-        Map.keys(schema(cp"/xsd/spring-beans.xsd").groups).has(t"beanElements")
+        schema(cp"/xsd/spring-beans.xsd").groups.keys.has(t"beanElements")
       . assert(_ == true)
 
       test(m"The XLIFF schema records its imports"):

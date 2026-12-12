@@ -44,6 +44,7 @@ import gossamer.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
+import symbolism.*
 import vacuous.*
 import zephyrine.*
 
@@ -634,7 +635,7 @@ object Xsd:
           then List(TypeRef.Inline(simpleDecl(member).definition))
           else Nil
 
-        SimpleType.Union(List.concat(named, inline))
+        SimpleType.Union(named + inline)
 
       case _ =>
         unexpected(child, "simpleType")
