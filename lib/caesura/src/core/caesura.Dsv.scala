@@ -97,11 +97,12 @@ trait Dsv2:
           val sheet = summon[(Sheet is Aggregable by Text)^].aggregate(text)
           sheet.rows.head.or(Dsv(Array[Text]())).as[value]
 
-      // Only the first record is read from a stream, and only as far as it extends.
+      // Only the first record is read from a stream, and only as far as it extends; a stream
+      // of no records is, as above, one record of no cells.
       override def accept(stream: (Stream[Text] over Credit)^): value in Dsv =
         Universal.cast[value in Dsv]:
           Sheet.parseRows(Dsv.adopted(stream))
-          . seek(_ => true)(throw java.util.NoSuchElementException())(_.as[value])
+          . seek(_ => true)(Dsv(Array[Text]()).as[value])(_.as[value])
 
 trait Dsv1 extends Dsv2:
   this: Dsv.type =>

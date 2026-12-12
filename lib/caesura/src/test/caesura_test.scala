@@ -477,6 +477,44 @@ object Tests extends Suite("dsv", m"Caesura tests"):
         t"word\nhello".read[Greeting in Dsv]
       . assert(_ == Greeting(t"hello", Unset))
 
+    // A source of no records and a row of no cells are both valid documents: neither is an
+    // error in itself, and whatever a type then needs from them is reported field by field.
+    suite(m"Empty documents"):
+      test(m"an empty source is a sheet of no rows"):
+        import dsvFormats.csvFormat
+        t"".read[Sheet].rows.to[List]
+      . assert(_ == List())
+
+      test(m"an empty source reports its first field absent"):
+        import dsvFormats.csvFormat
+        try t"".read[Greeting in Dsv].word
+        catch case error: Dsv.Error => error.reason
+      . assert(_ == Dsv.Error.Reason.Absent)
+
+      test(m"an empty stream reports its first field absent"):
+        import dsvFormats.csvFormat
+        val stream = Iterator.from("".grouped(1).nn.map(_.tt)).stream
+        try Dsv.aggregableIn[Greeting].accept(stream).word
+        catch case error: Dsv.Error => error.reason
+      . assert(_ == Dsv.Error.Reason.Absent)
+
+      test(m"an empty source reports a field absent on the direct path"):
+        import dsvFormats.csvFormat
+        try t"".read[DirectStat in Dsv].name
+        catch case error: Dsv.Error => error.reason
+      . assert(_ == Dsv.Error.Reason.Absent)
+
+      test(m"a row of no cells decodes as one empty cell"):
+        import dsvFormats.csvFormat
+        Dsv(Array[Text]()).as[Motto].text
+      . assert(_ == t"")
+
+      test(m"a primitive reports the cell of an empty row absent"):
+        import dsvFormats.csvFormat
+        try Dsv(Array[Text]()).as[Int]
+        catch case error: Dsv.Error => error.reason
+      . assert(_ == Dsv.Error.Reason.Absent)
+
     suite(m"Cell spanning"):
       test(m"a flat product spans one column per field"):
         Spannable.derived[Play].spans().to[List]
@@ -519,3 +557,7 @@ case class Season(rate: Double, opener: Play, weeks: Int, closer: Play)
 case class Hail(name: Text, greeting: Text)
 case class Greeting(word: Text, name: Optional[Text])
 case class Tally(name: Text, count: Optional[Int])
+// Not a case class, so that no product decoder is derived for it: it is read from one cell.
+class Motto(val text: Text)
+object Motto:
+  given decodable: Motto is Decodable in Text = Motto(_)
