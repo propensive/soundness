@@ -91,7 +91,7 @@ object Inspection:
             val data = read(path)
             (relativePath(path, data, directories), data)
 
-          Degustation.atomize(files, Universe.Source(sources.stdlib*))
+          Degustation.atomize(files, Universe.Source(sources*))
 
         catch
           case error: Degustation.Unencodable =>
