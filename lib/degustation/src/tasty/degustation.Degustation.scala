@@ -41,7 +41,8 @@ import hieroglyph.*
 import murmuration.*
 import denominative.dysasymptotics.linearSize
 import denominative.{nil, size}
-import rudiments.{Scribe, at, collect, each, head}
+import rudiments.{Scribe, all, at, collect, each, head, reap, seek}
+import symbolism.*
 import vacuous.*
 
 import Pickled.*
@@ -472,7 +473,7 @@ object Degustation:
     // A binder in scope while encoding a type: a methodic type or lambda, by the address the
     // `PARAMtype` references name it by, and the addresses of parameters it binds when it was
     // spelled as definitions.
-    private case class Binder(address: Int, params: scala.List[Int])
+    private case class Binder(address: Int, params: List[Int])
 
     private def denylisted(fullName: Text): Boolean =
       val diagnostic = Set(
@@ -705,12 +706,12 @@ object Degustation:
 
     // The addresses of the parameters of the clause of the definition at `address` whose names
     // are `names`, or none when the binder is not a definition's.
-    private def clauseAddresses(address: Int, names: List[Text], scope: Scope): scala.List[Int] =
+    private def clauseAddresses(address: Int, names: List[Text], scope: Scope): List[Int] =
       universe.clauseAddresses(address, names, scope, typeClause = false)
 
     private def clauseAddresses(address: Int, names: List[Text], scope: Scope, typeClause: Boolean)
 
-    :   scala.List[Int] =
+    :   List[Int] =
 
       universe.clauseAddresses(address, names, scope, typeClause)
 
@@ -734,18 +735,38 @@ object Degustation:
     // Structural type encoding. `binders` tracks enclosing lambda-like binders outermost-last,
     // so parameter references encode as (de Bruijn depth, index) and binder names vanish.
     private def encodeType
-      ( out: Scribe[Byte], tpe: Type, binders: scala.List[Binder], scope: Scope )
+      ( out: Scribe[Byte], tpe: Type, binders: List[Binder], scope: Scope )
 
     :   Unit =
 
-      def recur(inner: Type, inner2: scala.List[Binder] = binders): Unit =
+      def recur(inner: Type, inner2: List[Binder] = binders): Unit =
         encodeType(out, inner, inner2, scope)
 
-      // A reference to a parameter of an enclosing binder, by address.
+      // How many binders out the nearest binder of an address is, if any is.
+      def depthOf(address: Int): Optional[Int] =
+        def recur(todo: List[Binder], depth: Int): Optional[Int] = todo match
+          case binder :: rest => if binder.address == address then depth else recur(rest, depth + 1)
+          case Nil            => Unset
+
+        recur(binders, 0)
+
+      // The position of an address among a binder's parameters, counted from `index`.
+      def position(params: List[Int], address: Int, index: Int): Optional[Int] = params match
+        case head :: tail => if head == address then index else position(tail, address, index + 1)
+        case Nil          => Unset
+
+      // A reference to a parameter of an enclosing binder, by address: how many binders out
+      // the nearest is which has it, and its position among that binder's parameters.
       def paramOf(address: Int): Option[(Int, Int)] =
-        binders.zipWithIndex.collectFirst:
-          case (binder, depth) if binder.params.contains(address) =>
-            (depth, binder.params.indexOf(address))
+        def recur(todo: List[Binder], depth: Int): Option[(Int, Int)] = todo match
+          case binder :: rest =>
+            position(binder.params, address, 0).lay(recur(rest, depth + 1)): index =>
+              Some((depth, index))
+
+          case Nil =>
+            None
+
+        recur(binders, 0)
 
       tpe match
         case Type.TypeRefDirect(address) =>
@@ -832,14 +853,14 @@ object Degustation:
         case Type.Lambda(address, names, bounds, result) =>
           tag(out, 'L')
           uvarint(out, names.size.toLong)
-          val inner = Binder(address, scala.List()) :: binders
+          val inner = Binder(address, Nil) :: binders
           bounds.each(recur(_, inner))
           recur(result, inner)
 
         case Type.Abstraction(params, names, bounds, result) =>
           tag(out, 'L')
           uvarint(out, names.size.toLong)
-          val inner = Binder(-1, params.stdlib) :: binders
+          val inner = Binder(-1, params) :: binders
           bounds.each(recur(_, inner))
           recur(result, inner)
 
@@ -865,8 +886,7 @@ object Degustation:
 
         case Type.Param(binder, number) =>
           tag(out, 'p')
-          val depth = binders.indexWhere(_.address == binder)
-          uvarint(out, (if depth < 0 then binders.length else depth).toLong)
+          uvarint(out, depthOf(binder).or(binders.size).toLong)
           uvarint(out, number.toLong)
 
         case Type.This(cls) =>
@@ -893,11 +913,11 @@ object Degustation:
 
         case Type.Recursive(address, parent) =>
           tag(out, 'r')
-          recur(parent, Binder(address, scala.List()) :: binders)
+          recur(parent, Binder(address, Nil) :: binders)
 
         case Type.RecursiveThis(address) =>
           tag(out, 'h')
-          uvarint(out, binders.indexWhere(_.address == address).max(0).toLong)
+          uvarint(out, depthOf(address).or(0).toLong)
 
         case Type.Flexible(underlying) => recur(underlying)
 
@@ -1317,10 +1337,8 @@ object Degustation:
 
     // A constructor's clauses as the compiler normalizes them: an empty clause is prepended
     // before a leading `implicit` clause, and appended after clauses that are all `using`.
-    private def normalizedClauses(tree: Tree): scala.List[List[Tree]] = tree match
+    private def normalizedClauses(tree: Tree): List[List[Tree]] = tree match
       case Tree.DefDef(_, name, clauses, _, _, _) if name.text == t"<init>" =>
-        val all = clauses.stdlib
-
         def isTypeClause(clause: List[Tree]): Boolean = clause.head match
           case Tree.TypeParam(_, _, _, _) => true
           case _                          => false
@@ -1329,25 +1347,26 @@ object Degustation:
           case Tree.Param(_, _, _, modifiers) => modifiers.has(flag)
           case _                              => false
 
-        val (typeClauses, termClauses) = all.span(isTypeClause)
+        val (typeClauses, termClauses) = clauses.span(isTypeClause)
+        val empty: List[Tree] = Nil
 
-        val normalizedTerms =
-          if termClauses.headOption.exists(leads(_, Flag.Implicit)) then List[Tree]() :: termClauses
-          else if termClauses.forall(leads(_, Flag.Given)) then termClauses :+ List[Tree]()
+        val normalizedTerms: List[List[Tree]] =
+          if termClauses.head.lay(false)(leads(_, Flag.Implicit)) then empty :: termClauses
+          else if termClauses.all(leads(_, Flag.Given)) then termClauses + List(empty)
           else termClauses
 
-        typeClauses ++ normalizedTerms
+        typeClauses + normalizedTerms
 
-      case Tree.DefDef(_, _, clauses, _, _, _) => clauses.stdlib
-      case _                                   => scala.Nil
+      case Tree.DefDef(_, _, clauses, _, _, _) => clauses
+      case _                                   => Nil
 
     // The binders a definition's own clauses introduce, for the parameter references in its
     // type: each clause of a method is a binder over its parameters' addresses.
-    private def clauseBinders(tree: Tree): scala.List[Binder] = tree match
+    private def clauseBinders(tree: Tree): List[Binder] = tree match
       case Tree.DefDef(address, _, clauses, _, _, _) =>
-        clauses.stdlib.map: clause => Binder(address, clause.stdlib.map(addressOf))
+        clauses.map: clause => Binder(address, clause.map(addressOf))
 
-      case _ => scala.Nil
+      case _ => Nil
 
     private def termAtom
       ( ownerKey: Text, tree: Tree, scope: Scope, owner: Optional[Universe.ClassInfo] )
@@ -1365,7 +1384,7 @@ object Degustation:
         // Parameter names are not part of the key, but they are named-argument surface, so they
         // fold into the value; `HASDEFAULT` existence travels through the flag bits of the
         // default getters, which are ordinary (synthetic) members.
-        normalizedClauses(tree).foreach: clause =>
+        normalizedClauses(tree).each: clause =>
           uvarint(out, clause.size.toLong)
           clause.each: param => utf8(out, nameOf(param).s)
 
@@ -1382,20 +1401,18 @@ object Degustation:
     // them; the clauses themselves are encoded as nested methodic types, innermost last.
     private def encodeInfo(out: Scribe[Byte], tree: Tree, scope: Scope): Unit = tree match
       case Tree.DefDef(address, name, clauses, returns, _, modifiers) if !clauses.nil =>
-        def encodeClauses(remaining: scala.List[List[Tree]], binders: scala.List[Binder]): Unit =
-          remaining.headOption match
-            case Some(clause) =>
-              val rest = remaining.tail
-              val trees = clause.stdlib
+        def encodeClauses(remaining: List[List[Tree]], binders: List[Binder]): Unit =
+          remaining match
+            case trees :: rest =>
               val binder = Binder(address, trees.map(addressOf))
               val inner = binder :: binders
 
-              trees.headOption match
-                case Some(Tree.TypeParam(_, _, _, _)) =>
+              trees match
+                case Tree.TypeParam(_, _, _, _) :: _ =>
                   tag(out, 'P')
-                  uvarint(out, trees.length.toLong)
+                  uvarint(out, trees.size.toLong)
 
-                  trees.foreach:
+                  trees.each:
                     case Tree.TypeParam(_, _, bounds, _) =>
                       encodeType(out, strip(Universe.typeOf(bounds), scope), inner, scope)
 
@@ -1413,9 +1430,9 @@ object Degustation:
                     case _ => false
 
                   if implicitClause then tag(out, 'i')
-                  uvarint(out, trees.length.toLong)
+                  uvarint(out, trees.size.toLong)
 
-                  trees.foreach:
+                  trees.each:
                     case param: Tree.Param =>
                       val info = selections(parameterInfo(param, scope))
                       val synthetic = modifiers.has(Flag.Synthetic)
@@ -1426,8 +1443,8 @@ object Degustation:
 
                   encodeClauses(rest, inner)
 
-            case None =>
-              val untouched = modifiers.has(Flag.Synthetic) && clauses.stdlib.forall(_.nil)
+            case Nil =>
+              val untouched = modifiers.has(Flag.Synthetic) && clauses.all(_.nil)
 
               val mapped =
                 if untouched then resultType
@@ -1439,16 +1456,16 @@ object Degustation:
         // Integrating the parameters into the method type maps every reference to them, and a
         // type selected on a parameter — `instantiable.Self` — then reduces (`derivedSelect`,
         // `lookupRefined`) to the alias the parameter's type refines it with, if any.
-        def paramAddresses = clauses.stdlib.flatMap(_.stdlib).collect:
+        def paramAddresses: List[Int] = clauses.bind(identity(_)).sweep:
           case Tree.Param(address, _, _, _) => address
 
         def selections(tpe: Type): Type = Universe.transform(tpe):
           case selected @ Type.TypeRef(member, Type.TermRefDirect(address))
-            if paramAddresses.contains(address) =>
+            if paramAddresses.has(address) =>
             refinedAlias(address, member).or(selected)
 
           case selected @ Type.TypeRef(member, Type.TermRefLocal(address, _))
-            if paramAddresses.contains(address) =>
+            if paramAddresses.has(address) =>
             refinedAlias(address, member).or(selected)
 
         def refinedAlias(address: Int, member: Text): Optional[Type] =
@@ -1478,33 +1495,33 @@ object Degustation:
             if name.text == t"<init>" then
               val cls = scope.enclosingClass(address).or(throw Unencodable(t"constructor's class"))
 
-              val typeParams = clauses.stdlib.headOption.toList.flatMap: clause =>
-                clause.stdlib.collect:
+              val typeParams: List[Type] = clauses.head.lay(Nil): clause =>
+                clause.sweep:
                   case Tree.TypeParam(address, _, _, _) => Type.TypeRefDirect(address)
 
-              if typeParams.isEmpty then Type.TypeRefDirect(cls)
-              else Type.Applied(Type.TypeRefDirect(cls), typeParams.to(List))
+              if typeParams.nil then Type.TypeRefDirect(cls)
+              else Type.Applied(Type.TypeRefDirect(cls), typeParams)
 
             else
               Universe.typeOf(returns)
 
           // A given method's tracked parameters would refine its result too, but only when the
           // reader has the modularity feature enabled, which the atomizer's compiler never did.
-          val tracked =
-            if name.text != t"<init>" then scala.Nil
-            else clauses.stdlib.flatMap(_.stdlib).collect:
+          val tracked: List[(Text, Int)] =
+            if name.text != t"<init>" then Nil
+            else clauses.bind(identity(_)).sweep:
               case Tree.Param(address, paramName, _, modifiers) if modifiers.has(Flag.Tracked) =>
                 (paramName.text, address)
 
-          tracked.foldLeft(plain): (result, param) =>
+          tracked.fold(plain): (result, param) =>
             Type.Refined(result, param(0), Type.TermRefDirect(param(1)))
 
-        encodeClauses(normalizedClauses(tree), scala.Nil)
+        encodeClauses(normalizedClauses(tree), Nil)
 
       // A class parameter's accessor is mapped like a parameter; a synthetic value's declared type
       // reaches its symbol as it stands.
       case Tree.Param(_, _, tpt, _) =>
-        encodeType(out, follow(Universe.typeOf(tpt), scope), scala.Nil, scope)
+        encodeType(out, follow(Universe.typeOf(tpt), scope), Nil, scope)
 
       case other =>
         val synthetic = modifiersOf(other).has(Flag.Synthetic)
@@ -1515,7 +1532,7 @@ object Degustation:
           else if isTerm(other) then privateLeaks(strip(infoOf(other), scope), scope)
           else strip(infoOf(other), scope)
 
-        encodeType(out, mapped, scala.Nil, scope)
+        encodeType(out, mapped, Nil, scope)
 
     private def inlineAtom
       ( ownerKey: Text, tree: Tree, scope: Scope, owner: Optional[Universe.ClassInfo] )
@@ -1570,7 +1587,7 @@ object Degustation:
               utf8(out, spelled(symbol.fullName.s) + symbol.signature.s)
               reference(symbol)
 
-        def encodeTypeHere(tpe: Type): Unit = encodeType(out, tpe, scala.Nil, scope)
+        def encodeTypeHere(tpe: Type): Unit = encodeType(out, tpe, Nil, scope)
 
         def isTermPattern(tree: Tree): Boolean = tree match
           case Tree.Bind(_, _, _, _, _) | Tree.Unapply(_, _, _, _) | Tree.Alternative(_) => false
@@ -1961,7 +1978,7 @@ object Degustation:
       val encoded = Array.collect[Byte](): out =>
         tag(out, 't')
         uvarint(out, flagBits(modifiers, deferred(tree)))
-        encodeType(out, strip(infoOf(tree), scope), scala.Nil, scope)
+        encodeType(out, strip(infoOf(tree), scope), Nil, scope)
         annotations(out, modifiers, scope)
 
       record(s"${spelled(ownerKey.s)}.${nameOf(tree)}", replaceable = false, encoded)
@@ -2261,7 +2278,7 @@ object Degustation:
               else if paramModifiers.has(Flag.Contravariant) then 2L else 0L
 
             uvarint(out, variance)
-            encodeType(out, strip(Universe.typeOf(bounds), scope), scala.Nil, scope)
+            encodeType(out, strip(Universe.typeOf(bounds), scope), Nil, scope)
 
           case _ => ()
 
@@ -2285,12 +2302,12 @@ object Degustation:
             case _ => strip(tpe, scope)
 
         uvarint(out, parents.size.toLong)
-        parents.each: parent => encodeType(out, parent, scala.Nil, scope)
+        parents.each: parent => encodeType(out, parent, Nil, scope)
 
         // The self type, when declared.
         template.self.lay(tag(out, '-')): (_, tpt) =>
           tag(out, 's')
-          encodeType(out, Universe.typeOf(tpt), scala.Nil, scope)
+          encodeType(out, Universe.typeOf(tpt), Nil, scope)
 
         // Abstract members fold into an *open* template (adding one breaks external subclasses);
         // on sealed or final templates they are pure additions and do not fold.
