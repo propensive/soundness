@@ -316,7 +316,7 @@ object TelSchematic:
 
           val records = existing.records + layer.records
           val scalars = existing.scalars + layer.scalars
-          val selects = combine(existing.selects.stdlib.toList ++ layer.selects.stdlib.toList)
+          val selects = combine(existing.selects.to[List] + layer.selects.to[List])
           val overlay = Tels.Struct(members, validators)
           buffer(layer.name) = Tels.Layer(layer.name, overlay, records, scalars, selects)
 
@@ -328,22 +328,25 @@ object TelSchematic:
   // A layer's `select` definitions with those of the same name combined: a sum reached through
   // several members contributes its layer's excludes once each, since the second `exclude` of a
   // keyword would name a variant the first had already removed.
-  private def combine(selects: scala.List[Tels.SelectDefinition])
+  private def combine(selects: List[Tels.SelectDefinition])
   :   Array[Tels.SelectDefinition]^{} =
 
-    val names = selects.map(_.name).distinct
+    val names: List[Text] = selects.map(_.name).distinct
 
-    val combined = names.map: name =>
-      val same = selects.filter(_.name == name)
+    val combined: List[Tels.SelectDefinition] = names.map: name =>
+      val same: List[Tels.SelectDefinition] = selects.filter(_.name == name)
+      val variants: List[Tels.Variant] = same.bind(_.variants.to[List]).deduplicate(_.keyword)
+      val validators: List[Text] = same.bind(_.validators.to[List]).distinct
+      val excludes: List[Text] = same.bind(_.excludes.to[List]).distinct
 
       Tels.SelectDefinition
         ( name,
-          Array.from(same.flatMap(_.variants.stdlib.toList).distinctBy(_.keyword)),
-          Array.from(same.flatMap(_.validators.stdlib.toList).distinct),
-          same.map(_.description).find(_.present).optional,
-          Array.from(same.flatMap(_.excludes.stdlib.toList).distinct) )
+          variants.to[Array],
+          validators.to[Array],
+          same.fold(Unset: Optional[Text]) { (found, select) => found.or(select.description) },
+          excludes.to[Array] )
 
-    Array.from(combined)
+    combined.to[Array]
 
   // The first definition of each name.
   def distinct[definition](definitions: List[definition], name: definition => Text)

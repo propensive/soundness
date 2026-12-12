@@ -32,8 +32,6 @@
                                                                                                   */
 package stratiform
 
-import scala.collection.immutable as sci
-
 import anticipation.*
 import contingency.*
 import denominative.*
@@ -667,7 +665,10 @@ object Tels extends Tels2:
     private def mergeStruct(base: Struct, layer: Struct, selects: Array[SelectDefinition]^{})
     :   Struct raises Tel.Error =
 
-      val members = scala.collection.mutable.ArrayBuffer.from(base.members.stdlib)
+      // The members by their positions, which the two indexes below refer to; a member which is
+      // restated keeps its position, and one which is new takes the next.
+      val members = Register[Int, Member]()
+      base.members.each: member => members(members.size) = member
 
       // §20.1/§20.3: a Struct's keyword space is its Fields' keywords together
       // with the variant keywords its SelectRefs contribute, so a layer member
@@ -676,28 +677,20 @@ object Tels extends Tels2:
       val keywordToIndex = Registry[Text, Int]()
       val referenceToIndex = Registry[Text, Int]()
 
-      def variantKeywords(reference: Text): scala.collection.immutable.List[Text] =
-        selects.seek(_.name == reference).lay(scala.collection.immutable.Nil): definition =>
-          var keywords = scala.collection.immutable.List.empty[Text]
-          var v = definition.variants.length - 1
-
-          while v >= 0 do
-            keywords = definition.variants.readUnchecked(v).keyword :: keywords
-            v -= 1
-
-          keywords
+      def variantKeywords(reference: Text): List[Text] =
+        selects.seek(_.name == reference).lay(Nil): definition =>
+          definition.variants.to[List].map(_.keyword)
 
       def register(index: Int, member: Member): Unit = member match
         case f: Field => keywordToIndex(f.keyword) = index
 
         case s: SelectRef =>
           referenceToIndex(s.reference) = index
-          variantKeywords(s.reference).foreach: keyword => keywordToIndex(keyword) = index
+          variantKeywords(s.reference).each: keyword => keywordToIndex(keyword) = index
 
         case _: Exclude => ()
 
-      var k = 0
-      while k < members.length do { register(k, members(k)); k += 1 }
+      members.each(register(_, _))
 
       var i = 0
 
@@ -706,7 +699,7 @@ object Tels extends Tels2:
           case f: Field =>
             keywordToIndex.at(f.keyword) match
               case idx: Int =>
-                members(idx) match
+                members.at(idx) match
                   case existing: Field =>
                     // §20.3: a restated field's type must be structurally
                     // equal to the base's (a polarity-only refinement) or
@@ -745,13 +738,13 @@ object Tels extends Tels2:
                   case _ => abort(Tel.Error(Reason.LayerKeywordCollision))
 
               case Unset =>
-                register(members.length, f)
-                members += f
+                register(members.size, f)
+                members(members.size) = f
 
           case s: SelectRef =>
             referenceToIndex.at(s.reference) match
               case idx: Int =>
-                members(idx) match
+                members.at(idx) match
                   case existing: SelectRef if existing.reference == s.reference =>
                     members(idx) =
                       SelectRef
@@ -766,12 +759,12 @@ object Tels extends Tels2:
               case Unset =>
                 // §20.1: the SelectRef brings its variant keywords into the
                 // Struct's keyword space; one already present is E205.
-                variantKeywords(s.reference).foreach: keyword =>
+                variantKeywords(s.reference).each: keyword =>
                   if keywordToIndex.defines(keyword)
                   then abort(Tel.Error(Reason.LayerKeywordCollision))
 
-                register(members.length, s)
-                members += s
+                register(members.size, s)
+                members(members.size) = s
 
           case _: Exclude => abort(Tel.Error(Reason.ExcludeOutsideSelect))
 
@@ -780,7 +773,21 @@ object Tels extends Tels2:
       val mergedValidators =
         Array.concat(base.validators, layer.validators).distinct
 
-      Struct(Array.from(members), mergedValidators)
+      Struct(members.values.to[Array], mergedValidators)
+
+    // The definitions with the first which `matches` revised, or `Unset` if none does.
+    private def revised[definition](definitions: List[definition])
+      ( matches: definition => Boolean )
+      ( revise: definition => definition )
+    :   Optional[List[definition]] =
+
+      definitions match
+        case head :: tail =>
+          if matches(head) then revise(head) :: tail
+          else revised(tail)(matches)(revise).let(head :: _)
+
+        case Nil =>
+          Unset
 
     private def mergeRecordList
       ( base:     Array[RecordDefinition]^{},
@@ -789,24 +796,21 @@ object Tels extends Tels2:
        selects:  Array[SelectDefinition]^{} )
     :   Array[RecordDefinition]^{} raises Tel.Error =
 
-      val out = scala.collection.mutable.ArrayBuffer.from(base.stdlib)
+      var out: List[RecordDefinition] = base.to[List]
       var i = 0
 
       while i < layer.length do
         val newDef = layer.readUnchecked(i)
-        val existing = out.indexWhere(_.name == newDef.name)
 
-        if existing >= 0 then
-          out(existing) = mergeRecord(out(existing), newDef, selects)
-        else
+        out = revised(out)(_.name == newDef.name)(mergeRecord(_, newDef, selects)).or:
           if scalars.exists(_.name == newDef.name) || selects.exists(_.name == newDef.name)
           then abort(Tel.Error(Reason.DuplicateDefinition))
 
-          out += newDef
+          out + List(newDef)
 
         i += 1
 
-      Array.from(out)
+      out.to[Array]
 
     private def mergeRecord
       ( base: RecordDefinition, layer: RecordDefinition, selects: Array[SelectDefinition]^{} )
@@ -826,48 +830,48 @@ object Tels extends Tels2:
        selects: Array[SelectDefinition]^{} )
     :   Array[ScalarDefinition]^{} raises Tel.Error =
 
-      val out = scala.collection.mutable.ArrayBuffer.from(base.stdlib)
+      var out: List[ScalarDefinition] = base.to[List]
       var i = 0
 
       while i < layer.length do
         val newDef = layer.readUnchecked(i)
-        val existing = out.indexWhere(_.name == newDef.name)
 
-        if existing >= 0 then
+        def merged(existing: ScalarDefinition): ScalarDefinition =
           val mergedValidators =
-            Array.concat(out(existing).validators, newDef.validators).distinct
+            Array.concat(existing.validators, newDef.validators).distinct
 
           // §20.3/§21.7: an encoding, once declared, cannot be changed
           // (E218). Restating the base's encoding is a benign no-op;
           // declaring one where the base has none adds it. Removal has
           // no syntax.
-          val mergedEncoding = out(existing).encoding.lay(newDef.encoding): base =>
+          val mergedEncoding = existing.encoding.lay(newDef.encoding): base =>
             newDef.encoding.let: layer =>
               if layer != base then abort(Tel.Error(Reason.EncodingConflict))
 
             base
 
-          val mergedPatterns = mergePatterns(out(existing).patterns, newDef.patterns)
+          val mergedPatterns = mergePatterns(existing.patterns, newDef.patterns)
 
           // §20.3: `width` merges as `encoding` does -- set once, restated only as itself
           // (E226) -- and `intern` as `key` does, by monotone OR.
-          val mergedWidth = out(existing).width.lay(newDef.width): base =>
+          val mergedWidth = existing.width.lay(newDef.width): base =>
             newDef.width.let: layer => if layer != base then abort(Tel.Error(Reason.WidthConflict))
 
             base
 
-          out(existing) = ScalarDefinition(newDef.name, mergedValidators,
-              newDef.description.or(out(existing).description), mergedEncoding,
-              mergedPatterns, mergedWidth, out(existing).intern || newDef.intern)
-        else
+          ScalarDefinition(newDef.name, mergedValidators,
+              newDef.description.or(existing.description), mergedEncoding,
+              mergedPatterns, mergedWidth, existing.intern || newDef.intern)
+
+        out = revised(out)(_.name == newDef.name)(merged(_)).or:
           if records.exists(_.name == newDef.name) || selects.exists(_.name == newDef.name)
           then abort(Tel.Error(Reason.DuplicateDefinition))
 
-          out += newDef
+          out + List(newDef)
 
         i += 1
 
-      Array.from(out)
+      out.to[Array]
 
     // §20.3's checked replacement: a layer's `pattern` lines *replace* the
     // inherited list rather than appending to it, subject to the containment
@@ -943,41 +947,37 @@ object Tels extends Tels2:
        origin:  Array[SelectDefinition]^{} )
     :   Array[SelectDefinition]^{} raises Tel.Error =
 
-      val out = scala.collection.mutable.ArrayBuffer.from(base.stdlib)
+      var out: List[SelectDefinition] = base.to[List]
       var i = 0
 
       while i < layer.length do
         val newDef = layer.readUnchecked(i)
-        val existing = out.indexWhere(_.name == newDef.name)
 
-        if existing >= 0 then
-          val original = origin.seek(_.name == newDef.name)
-          out(existing) = mergeSelect(out(existing), newDef, original.or(out(existing)))
-        else
+        def merged(existing: SelectDefinition): SelectDefinition =
+          mergeSelect(existing, newDef, origin.seek(_.name == newDef.name).or(existing))
+
+        out = revised(out)(_.name == newDef.name)(merged(_)).or:
           if records.exists(_.name == newDef.name) || scalars.exists(_.name == newDef.name)
           then abort(Tel.Error(Reason.DuplicateDefinition))
 
           // A layer-introduced fresh SelectDefinition has no base to
           // exclude from, so any exclude it carries is E211.
           if !newDef.excludes.nil then abort(Tel.Error(Reason.ExcludeMissingVariant))
-          out += newDef
+          out + List(newDef)
 
         i += 1
 
-      Array.from(out)
+      out.to[Array]
 
     private def mergeSelect
       ( base: SelectDefinition, layer: SelectDefinition, origin: SelectDefinition )
     :   SelectDefinition raises Tel.Error =
 
-      val variants = scala.collection.mutable.ArrayBuffer.from(base.variants.stdlib)
-      var i = 0
+      var variants: List[Variant] = base.variants.to[List]
 
-      while i < layer.variants.length do
-        val v = layer.variants.readUnchecked(i)
-        val existingIdx = variants.indexWhere(_.keyword == v.keyword)
-        if existingIdx < 0 then abort(Tel.Error(Reason.LayerVariantAddition))
-        i += 1
+      layer.variants.each: variant =>
+        if !variants.exists(_.keyword == variant.keyword)
+        then abort(Tel.Error(Reason.LayerVariantAddition))
 
       // §20.3: apply the layer's excludes, removing each named variant
       // from the merged SelectDefinition. An exclude naming a variant of
@@ -988,16 +988,21 @@ object Tels extends Tels2:
       // references (E212) is checked against the composed schema, where
       // the referencing members are known.
       layer.excludes.each: keyword =>
-        val idx = variants.indexWhere(_.keyword == keyword)
+        // The first variant of the keyword is removed, with those before and after it kept.
+        val (before, rest) = variants.span(_.keyword != keyword)
 
-        if idx >= 0 then variants.remove(idx)
-        else if !origin.variants.exists(_.keyword == keyword)
-        then abort(Tel.Error(Reason.ExcludeMissingVariant))
+        rest match
+          case _ :: after =>
+            variants = before + after
+
+          case Nil =>
+            if !origin.variants.exists(_.keyword == keyword)
+            then abort(Tel.Error(Reason.ExcludeMissingVariant))
 
       val mergedValidators =
         Array.concat(base.validators, layer.validators).distinct
 
-      SelectDefinition(base.name, Array.from(variants), mergedValidators,
+      SelectDefinition(base.name, variants.to[Array], mergedValidators,
           layer.description.or(base.description))
 
   // Post-composition schema validity (§20.1). The key-field constraints
@@ -1252,8 +1257,8 @@ object Tels extends Tels2:
             if !required || repeatable then abort(Tel.Error(Reason.KeyOnLooseMember))
 
         case select: SelectRef =>
-          schema.selects.stdlib.find(_.name == select.reference) match
-            case scala.Some(definition) =>
+          schema.selects.seek(_.name == select.reference) match
+            case definition: SelectDefinition =>
               definition.variants.each: variant => claim(variant.keyword)
 
               // E212: a layer's excludes must not empty a
@@ -1268,7 +1273,7 @@ object Tels extends Tels2:
             // E209/E217: a SelectRef must resolve to a SelectDefinition;
             // a record, scalar or built-in name is a kind mismatch, and
             // anything else is unresolved.
-            case scala.None =>
+            case Unset =>
               if schema.records.exists(_.name == select.reference) ||
                 schema.scalars.exists(_.name == select.reference) ||
                 builtinScalar(select.reference)
@@ -1839,11 +1844,10 @@ object Tels extends Tels2:
   object Renderer:
     // The four scalars every schema declares implicitly, which `Reconstructor` prepends and a
     // canonical `.tel` source never declares, so a rendered document omits them too.
-    private val builtinNames: scala.collection.immutable.Set[Text] =
-      scala.collection.immutable.Set(t"Identifier", t"TypeName", t"Sigil", t"String")
+    private val builtinNames: Set[Text] = Set(t"Identifier", t"TypeName", t"Sigil", t"String")
 
     private[Tels] def builtin(scalar: ScalarDefinition): Boolean =
-      builtinNames.contains(scalar.name) && scalar.encoding.absent && scalar.patterns.nil &&
+      builtinNames.has(scalar.name) && scalar.encoding.absent && scalar.patterns.nil &&
         scalar.description.absent && scalar.width.absent && !scalar.intern
 
     // The schema document's root element: `name`, `sigil`, the definitions, the `document` body
@@ -2116,9 +2120,7 @@ object Tels extends Tels2:
     // writer of either serves a reader of the other with whatever optional members it holds.
     // Layers are left on the base as they are, with the definitions they reach.
     def split(schema: Tels): (Tels, List[Atom]) =
-      val members = schema.document.members.stdlib.toList
-      val required = members.filter(requiredMember)
-      val optional = members.filterNot(requiredMember)
+      val (required, optional) = schema.document.members.to[List].partition(requiredMember)
 
       // The member types a definition declares.
       def declared(name: Text): List[Type] =
@@ -2137,10 +2139,13 @@ object Tels extends Tels2:
         fromRecord.reverse.unwind(fromSelect)
 
       // The definitions reachable from a set of member types, transitively.
-      def reachable(types: List[Type], seen: sci.Set[Text]): sci.Set[Text] = types match
+      def reachable(types: List[Type], seen: Set[Text]): Set[Text] = types match
         case Reference(name) :: rest =>
-          if seen.has(name) then reachable(rest, seen)
-          else reachable(declared(name).reverse.unwind(rest), seen + name)
+          if seen.has(name) then reachable(rest, seen) else
+            // The set is copied to add each definition which is reached, and a schema has a
+            // handful of them.
+            import denominative.dysasymptotics.linearEdit
+            reachable(declared(name).reverse.unwind(rest), seen :+ name)
 
         case (nested: Struct) :: rest =>
           val inner = nested.members.to[proscenium.List].bind(memberType)
@@ -2158,25 +2163,25 @@ object Tels extends Tels2:
 
           overlay.reverse.unwind(records)
 
-      val fromRequired: List[Type] = proscenium.List.from(required).bind(memberType)
+      val fromRequired: List[Type] = required.bind(memberType)
       val roots: List[Type] = fromRequired.reverse.unwind(fromLayers)
 
-      val kept = reachable(roots, sci.Set())
+      val kept = reachable(roots, Set())
 
       val base =
         schema.copy
-          ( document = Struct(Array.from(required), schema.document.validators),
-            records  = schema.records.filter { record => kept.contains(record.name) },
-            selects  = schema.selects.filter { select => kept.contains(select.name) } )
+          ( document = Struct(required.to[Array], schema.document.validators),
+            records  = schema.records.filter { record => kept.has(record.name) },
+            selects  = schema.selects.filter { select => kept.has(select.name) } )
 
-      val optionalAtoms = proscenium.List.from(optional).map: member =>
+      val optionalAtoms = optional.map: member =>
         part(Path.Body, overlay = Struct(Array(member), Array.empty))
 
       val definitionAtoms =
         atomsOf
-          ( schema.records.filter { record => !kept.contains(record.name) },
+          ( schema.records.filter { record => !kept.has(record.name) },
             Array.empty,
-            schema.selects.filter { select => !kept.contains(select.name) },
+            schema.selects.filter { select => !kept.has(select.name) },
             empty )
 
       // In canonical order — definitions before the body's members — so that a composition
@@ -2359,27 +2364,33 @@ object Tels extends Tels2:
     def subtype(sub: Tels, sup: Tels): Boolean = check(sub, sup).absent
 
     def check(sub: Tels, sup: Tels): Optional[Failure] =
-      Checker(sub, sup).struct(sub.document, sup.document, Nil, sci.Set())
+      Checker(sub, sup).struct(sub.document, sup.document, Nil, Set())
 
     // The always-valid built-in validator (§21.5): declared by the implicit `String` scalar of a
     // parsed document but by no derived one, so it is disregarded when validator sets are
     // compared.
-    private def constraining(validators: Array[Text]^{}): sci.Set[Text] =
-      validators.filter(_ != t"string").stdlib.to(sci.Set)
+    private def constraining(validators: Array[Text]^{}): Set[Text] =
+      validators.to[List].filter(_ != t"string").to[Set]
+
+    // Whether a subtype's validators include every one its supertype requires.
+    private def includes(left: Array[Text]^{}, right: Array[Text]^{}): Boolean =
+      val held = constraining(left)
+      constraining(right).all(held.has(_))
 
     private def required(polarity: Polarity): Boolean = polarity != Polarity.Loose
     private def repeatable(polarity: Polarity): Boolean = polarity == Polarity.Loose
 
     private class Checker(sub: Tels, sup: Tels):
-      // A member's keywords: a field's own, or every variant keyword of a select member.
-      private def keywords(member: Member, schema: Tels): sci.Set[Text] = member match
-        case field: Field => sci.Set(field.keyword)
+      // A member's keywords: a field's own, or every variant keyword of a select member, in
+      // the order of its variants.
+      private def keywords(member: Member, schema: Tels): List[Text] = member match
+        case field: Field => List(field.keyword)
 
         case select: SelectRef =>
-          schema.selects.seek(_.name == select.reference).lay(sci.Set()): definition =>
-            definition.variants.map(_.keyword).stdlib.to(sci.Set)
+          schema.selects.seek(_.name == select.reference).lay(Nil): definition =>
+            definition.variants.to[List].map(_.keyword)
 
-        case _: Exclude => sci.Set()
+        case _: Exclude => Nil
 
       // A type resolved through its schema's namespace: a record's struct, a scalar, or a
       // built-in scalar; `Unset` when the name is unbound or names a select.
@@ -2401,29 +2412,40 @@ object Tels extends Tels2:
         else if name == Builtin.Sigil then Scalar(Array(t"sigil"))
         else Unset
 
-      def struct(left: Struct, right: Struct, path: List[Text], assumed: sci.Set[(Text, Text)])
+      def struct(left: Struct, right: Struct, path: List[Text], assumed: Set[(Text, Text)])
       :   Optional[Failure] =
 
-        if !constraining(right.validators).subsetOf(constraining(left.validators))
+        if !includes(left.validators, right.validators)
         then Failure.Validators(path)
         else
-          val members = left.members.stdlib.toList.map: member => (member, keywords(member, sub))
+          // Each member of the subtype, with its keywords and its position.
+          val keyed: List[(Member, List[Text])] =
+            left.members.to[List].map { member => (member, keywords(member, sub)) }
+
+          val members: List[((Member, List[Text]), Ordinal)] = keyed.indexed
+
           var last = -1
           var failure: Optional[Failure] = Unset
 
           right.members.each: member =>
             if failure.absent then
               val keys = keywords(member, sup)
-              val index = members.indexWhere(_(1).exists(keys.contains))
-              val keyword = keys.headOption.getOrElse(t"")
 
-              if index < 0 then
+              val keyword = keys match
+                case first :: _ => first
+                case Nil        => t""
+
+              val found: Optional[((Member, List[Text]), Ordinal)] =
+                members.seek { case ((_, own), _) => own.exists(keys.has(_)) }
+
+              def missing(): Unit =
                 if requiredMember(member) then failure = Failure.MissingRequired(path, keyword)
-              else if index <= last then
-                failure = Failure.MemberOrder(path, keyword)
-              else
-                last = index
-                failure = this.member(members(index)(0), member, path, assumed)
+
+              found.lay(missing()):
+                case ((counterpart, _), index) =>
+                  if index.n0 <= last then failure = Failure.MemberOrder(path, keyword) else
+                    last = index.n0
+                    failure = this.member(counterpart, member, path, assumed)
 
           failure
 
@@ -2433,7 +2455,7 @@ object Tels extends Tels2:
         case _: Exclude         => false
 
       private def member
-        ( left: Member, right: Member, path: List[Text], assumed: sci.Set[(Text, Text)] )
+        ( left: Member, right: Member, path: List[Text], assumed: Set[(Text, Text)] )
       :   Optional[Failure] =
 
         (left, right) match
@@ -2462,7 +2484,7 @@ object Tels extends Tels2:
 
       // [Sub-Select]: every variant of the subtype's definition is a variant of the supertype's,
       // with a subtype-compatible type.
-      private def select(left: Text, right: Text, path: List[Text], assumed: sci.Set[(Text, Text)])
+      private def select(left: Text, right: Text, path: List[Text], assumed: Set[(Text, Text)])
       :   Optional[Failure] =
 
         val leftDefinition = sub.selects.seek(_.name == left)
@@ -2470,10 +2492,8 @@ object Tels extends Tels2:
 
         (leftDefinition, rightDefinition) match
           case (leftDefinition: SelectDefinition, rightDefinition: SelectDefinition) =>
-            val rightValidators = constraining(rightDefinition.validators)
-            val leftValidators = constraining(leftDefinition.validators)
-
-            if !rightValidators.subsetOf(leftValidators) then Failure.Validators(path)
+            if !includes(leftDefinition.validators, rightDefinition.validators)
+            then Failure.Validators(path)
             else
               var failure: Optional[Failure] = Unset
 
@@ -2493,16 +2513,22 @@ object Tels extends Tels2:
           case _                        => Failure.Unresolved(path, left)
 
       private def fieldType
-        ( left: Type, right: Type, path: List[Text], assumed: sci.Set[(Text, Text)] )
+        ( left: Type, right: Type, path: List[Text], assumed: Set[(Text, Text)] )
       :   Optional[Failure] =
 
         (left, right) match
-          case (Reference(l), Reference(r)) if assumed.contains((l, r)) => Unset
+          case (Reference(l), Reference(r)) if assumed.has((l, r)) => Unset
 
           case _ =>
+            // The set is copied to add each pair of names which is assumed, and a schema has a
+            // handful of definitions to pair.
             val assumed2 = (left, right) match
-              case (Reference(leftName), Reference(rightName)) => assumed + ((leftName, rightName))
-              case _                                           => assumed
+              case (Reference(leftName), Reference(rightName)) =>
+                import denominative.dysasymptotics.linearEdit
+                assumed :+ ((leftName, rightName))
+
+              case _ =>
+                assumed
 
             (resolve(left, sub), resolve(right, sup)) match
               case (Flag, Flag)                  => Unset
@@ -2520,7 +2546,7 @@ object Tels extends Tels2:
       // lies within the supertype's (an empty pattern set denoting Σ*), and it keeps the
       // supertype's encoding, or adds one where there was none.
       private def scalar(left: Scalar, right: Scalar, path: List[Text]): Optional[Failure] =
-        val validators = constraining(right.validators).subsetOf(constraining(left.validators))
+        val validators = includes(left.validators, right.validators)
 
         val patterns =
           right.patterns.nil ||
