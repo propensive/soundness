@@ -227,6 +227,17 @@ object Array:
       equal
     }
 
+  // Whether the first bytes of `data` are those of `prefix`, and whether its last are those of
+  // `suffix`: compared in place over the range, with nothing copied or boxed. An empty prefix
+  // or suffix is one of every array; one longer than the data is one of none.
+  def starts(data: Array[Byte]^{caps.any.rd}, prefix: Array[Byte]^{caps.any.rd}): Boolean =
+    prefix.length <= data.length
+    && java.util.Arrays.equals(data, 0, prefix.length, prefix, 0, prefix.length)
+
+  def ends(data: Array[Byte]^{caps.any.rd}, suffix: Array[Byte]^{caps.any.rd}): Boolean =
+    val offset = data.length - suffix.length
+    offset >= 0 && java.util.Arrays.equals(data, offset, data.length, suffix, 0, suffix.length)
+
   // A bare JVM array, allocated through the companion so that interior scratch (the
   // fields of `caps.Mutable` state machines, and other code below the reach of `Array`'s
   // exclusivity discipline) shares this vocabulary without spelling `new`. Named

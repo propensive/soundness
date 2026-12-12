@@ -2021,7 +2021,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // BASE-256 text.
     def apply(data: Data)(using Tactic[Bintel.Error], Tactic[Error]): Acceptance =
       val body: Data =
-        if data.stdlib.startsWith(Bintel.magic.stdlib) then
+        if data.starts(Bintel.magic) then
           val framed = Bintel.unframe(data)
 
           if !sameBytes(framed.signature, signatureData)

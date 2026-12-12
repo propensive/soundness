@@ -139,6 +139,14 @@ extension (bytes: Data)
 
     . stdlib.mkString.tt
 
+// Whether the data begins, or ends, with the bytes of another: the counterparts for bytes of
+// the tests of the same names on text. They are here, beside those, because an extension on
+// every textual type applies by name to any receiver, and two of one name resolve as
+// overloads only when one package defines both.
+extension (data: Data)
+  def starts(prefix: Data): Boolean = Array.starts(data, prefix)
+  def ends(suffix: Data): Boolean = Array.ends(data, suffix)
+
 extension [textual](text: textual)
   // Cutting yields at least one piece — the text after the last delimiter, or the whole text
   // when the delimiter never occurs — so the result carries the `Populated` proof and its

@@ -1526,6 +1526,57 @@ object Tests extends Suite("text", m"Gossamer Tests"):
         . map(_.focus)
       . assert(_ == List("é"))
 
+    suite(m"Data prefix and suffix tests"):
+      val data = Data(1, 2, 3, 4)
+
+      test(m"data starts with an empty prefix"):
+        data.starts(Data())
+      . assert(_ == true)
+
+      test(m"data starts with itself"):
+        data.starts(Data(1, 2, 3, 4))
+      . assert(_ == true)
+
+      test(m"data starts with a shorter prefix"):
+        data.starts(Data(1, 2))
+      . assert(_ == true)
+
+      test(m"data does not start with a longer prefix"):
+        data.starts(Data(1, 2, 3, 4, 5))
+      . assert(_ == false)
+
+      test(m"data does not start with a prefix whose last byte differs"):
+        data.starts(Data(1, 2, 4))
+      . assert(_ == false)
+
+      test(m"empty data starts with an empty prefix only"):
+        (Data().starts(Data()), Data().starts(Data(1)))
+      . assert(_ == (true, false))
+
+      test(m"data ends with an empty suffix"):
+        data.ends(Data())
+      . assert(_ == true)
+
+      test(m"data ends with itself"):
+        data.ends(Data(1, 2, 3, 4))
+      . assert(_ == true)
+
+      test(m"data ends with a shorter suffix"):
+        data.ends(Data(3, 4))
+      . assert(_ == true)
+
+      test(m"data does not end with a longer suffix"):
+        data.ends(Data(0, 1, 2, 3, 4))
+      . assert(_ == false)
+
+      test(m"data does not end with a suffix whose first byte differs"):
+        data.ends(Data(1, 3, 4))
+      . assert(_ == false)
+
+      test(m"a prefix is not a suffix"):
+        (data.ends(Data(1, 2)), data.starts(Data(3, 4)))
+      . assert(_ == (false, false))
+
     suite(m"Collation"):
       // The reason is `NotAMember` rather than `MissingImplicitArgument` because `sort` is an
       // extension method: an extension whose implicit arguments cannot all be found is not
