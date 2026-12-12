@@ -32,5 +32,16 @@
                                                                                                   */
 package gossamer
 
+object CaseSensitivity:
+  // How a `CaseSensitivity` compares two characters, where that is by an equality: of the
+  // characters themselves, or of their majuscules. `Bespoke` is any other way, of which nothing
+  // is known but what `compare` says of each pair.
+  enum Folding:
+    case Exact, Majuscule, Bespoke
+
 trait CaseSensitivity:
   def compare(left: Char, right: Char): Boolean
+
+  // An algorithm which knows that characters are compared by an equality can index a text's
+  // characters once, where it would otherwise ask `compare` about every pair of them.
+  def folding: CaseSensitivity.Folding = CaseSensitivity.Folding.Bespoke

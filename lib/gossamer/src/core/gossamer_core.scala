@@ -491,37 +491,7 @@ package proximities:
   given levenshteinProximity: (sensitivity: CaseSensitivity)
   =>  (Proximity { type Triangulable = true }) by Int =
 
-    (left, right) =>
-      val m = left.s.length
-      val n = right.length
-      val old = Array.allocate[Int](n + 1)
-      val dist = Array.allocate[Int](n + 1)
-      var j = 1
-
-      while j <= n do
-        old(j) = old.readUnchecked(j - 1) + 1
-        j += 1
-
-      var i = 1
-
-      while i <= m do
-        dist(0) = old.readUnchecked(0) + 1
-        j = 1
-
-        while j <= n do
-          val c =
-            if sensitivity.compare(left.s.charAt(i - 1), right.s.charAt(j - 1)) then 0 else 1
-
-          dist(j) =
-            (old.readUnchecked(j - 1) + c)
-            . min(old.readUnchecked(j) + 1)
-            . min(dist.readUnchecked(j - 1) + 1)
-          j += 1
-
-        old.place(dist, 0, 0, n + 1)
-        i += 1
-
-      if m == 0 then n else dist.readUnchecked(n)
+    (left, right) => Levenshtein.distance(left.s, right.s, sensitivity)
 
   given normalizedLevenshteinProximity: CaseSensitivity => Proximity by Double =
     (left, right) =>
@@ -655,8 +625,13 @@ package decimalConverters:
     def decimalize(double: Double): Text = Text(double)
 
 package caseSensitivity:
-  given caseSensitive: CaseSensitivity = _ == _
-  given caseInsensitive: CaseSensitivity = _.majuscule == _.majuscule
+  given caseSensitive: CaseSensitivity:
+    def compare(left: Char, right: Char): Boolean = left == right
+    override def folding: CaseSensitivity.Folding = CaseSensitivity.Folding.Exact
+
+  given caseInsensitive: CaseSensitivity:
+    def compare(left: Char, right: Char): Boolean = left.majuscule == right.majuscule
+    override def folding: CaseSensitivity.Folding = CaseSensitivity.Folding.Majuscule
 
   given smartCase: CaseSensitivity = (left, right) =>
     left == right || left.isLower && left.majuscule == right

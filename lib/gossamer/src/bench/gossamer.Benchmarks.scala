@@ -54,20 +54,21 @@ import denominative.size
 
 // How fast Gossamer's text algorithms are, and how fast they could be.
 //
-// The edit-distance rows run the same pairs of texts five ways: through Gossamer's
-// `levenshteinProximity`; through Apache Commons Text, as its own users call it; as the plain
-// one-row dynamic program anyone would write; as the bit-parallel algorithm of Myers and Hyyrö,
-// which computes sixty-four cells of the table with each `Long` operation; and as a Phalanx loop,
-// which computes the two terms of each cell that do not depend on its left neighbor in lanes,
-// and leaves the third to an ordinary pass. The last two are candidates, written here to be
-// measured before either is made Gossamer's own.
+// The edit-distance rows run the same pairs of texts four ways: through Gossamer's
+// `levenshteinProximity`, which is the bit-parallel algorithm of Myers and Hyyrö, sixty-four
+// cells of the table to each `Long` operation; through Apache Commons Text, as its own users
+// call it; as the plain one-row dynamic program anyone would write; and as a Phalanx loop, which
+// computes the two terms of each cell that do not depend on its left neighbor in lanes, and
+// leaves the third to an ordinary pass. The Phalanx loop is a candidate which lost: it is up
+// to twice as fast as the plain loop, and a twentieth as fast as the words. It stays here so
+// that the comparison can be made again when Phalanx changes.
 //
 // The other rows set a Gossamer method beside the `java.lang.String` idiom for the same work.
 enum Algorithm:
-  case Gossamer, CommonsText, Plain, Myers, Phalanx
+  case Gossamer, CommonsText, Plain, Phalanx
 
 enum Folding:
-  case Gossamer, Plain, Myers
+  case Gossamer, Plain
 
 enum Span:
   case Chars8, Chars32, Chars64, Chars256, Chars2048
@@ -149,8 +150,6 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
 
   def plainDistance(index: Int): Int = plain(lefts(index).s, rights(index).s, false)
   def plainFolded(index: Int): Int = plain(lefts(index).s, rights(index).s, true)
-  def myersDistance(index: Int): Int = myers(lefts(index).s, rights(index).s, false)
-  def myersFolded(index: Int): Int = myers(lefts(index).s, rights(index).s, true)
   def phalanxDistance(index: Int): Int = lanes(lefts(index).s, rights(index).s)
 
   // The dynamic program over one row: `diagonal` is the cell above and to the left.
@@ -182,135 +181,6 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
       i += 1
 
     row(n)
-
-  // Where each character is in a pattern: a word, or several, whose bit `i` is set if the
-  // character is the pattern's `i`th. Characters below 256 index a table; any others are found
-  // by hashing, and a key of nought is an empty place, since nought is below 256.
-  class Places
-    ( narrow: Array[Long]^{}, keys: Array[Char]^{}, wide: Array[Long]^{}, words: Int, fold: Boolean ):
-
-    def apply(char0: Char, word: Int): Long =
-      val char = if fold then Character.toUpperCase(char0) else char0
-
-      if char < 256 then narrow(char*words + word) else if keys.length == 0 then 0L else
-        val mask = keys.length - 1
-        var slot = ((char*0x9e3779b1) >>> 7) & mask
-        while keys(slot) != 0 && keys(slot) != char do slot = (slot + 1) & mask
-        wide(slot*words + word)
-
-  def places(pattern: String, words: Int, fold: Boolean): Places =
-    val narrow: Array[Long]^ = Array.allocate[Long](256*words)
-    var beyond = false
-    var index = 0
-
-    while index < pattern.length do
-      val char = if fold then Character.toUpperCase(pattern.charAt(index)) else pattern.charAt(index)
-
-      if char < 256 then
-        val cell = char*words + (index >>> 6)
-        narrow(cell) = narrow(cell) | (1L << (index & 63))
-      else beyond = true
-
-      index += 1
-
-    val slots = if beyond then math.max(16, Integer.highestOneBit(pattern.length*2 - 1)*2) else 0
-    val keys: Array[Char]^ = Array.allocate[Char](slots)
-    val wide: Array[Long]^ = Array.allocate[Long](slots*words)
-    index = 0
-
-    while beyond && index < pattern.length do
-      val char = if fold then Character.toUpperCase(pattern.charAt(index)) else pattern.charAt(index)
-
-      if char >= 256 then
-        var slot = ((char*0x9e3779b1) >>> 7) & (slots - 1)
-        while keys(slot) != 0 && keys(slot) != char do slot = (slot + 1) & (slots - 1)
-        keys(slot) = char
-        val cell = slot*words + (index >>> 6)
-        wide(cell) = wide(cell) | (1L << (index & 63))
-
-      index += 1
-
-    Places(Array.freeze(narrow), Array.freeze(keys), Array.freeze(wide), words, fold)
-
-  // Myers's bit-parallel algorithm, as Hyyrö gives it for the distance between whole texts. A
-  // column of the table is kept as two words, of the places where it rises by one and where it
-  // falls by one; a column is made from the last with a dozen word operations.
-  def myers(left: String, right: String, fold: Boolean): Int =
-    val pattern = if left.length <= right.length then left else right
-    val text = if left.length <= right.length then right else left
-    val m = pattern.length
-
-    if m == 0 then text.length
-    else if m <= 64 then myersWord(places(pattern, 1, fold), m, text)
-    else myersWords(places(pattern, (m + 63) >>> 6, fold), m, text)
-
-  def myersWord(places: Places, m: Int, text: String): Int =
-    val last = 1L << (m - 1)
-    var rises = -1L
-    var falls = 0L
-    var score = m
-    var index = 0
-
-    while index < text.length do
-      val same = places(text.charAt(index), 0)
-      val diagonal = (((same & rises) + rises) ^ rises) | same | falls
-      var up = falls | ~(diagonal | rises)
-      var down = diagonal & rises
-      if (up & last) != 0L then score += 1
-      if (down & last) != 0L then score -= 1
-      up = (up << 1) | 1L
-      down = down << 1
-      rises = down | ~(diagonal | up)
-      falls = up & diagonal
-      index += 1
-
-    score
-
-  def myersWords(places: Places, m: Int, text: String): Int =
-    val words = (m + 63) >>> 6
-    val last = 1L << ((m - 1) & 63)
-    val rises: Array[Long]^ = Array.allocate[Long](words)
-    val falls: Array[Long]^ = Array.allocate[Long](words)
-    var word = 0
-
-    while word < words do
-      rises(word) = -1L
-      word += 1
-
-    var score = m
-    var index = 0
-
-    while index < text.length do
-      val char = text.charAt(index)
-      var upCarry = 1L
-      var downCarry = 0L
-      word = 0
-
-      while word < words do
-        val rise = rises(word)
-        val fall = falls(word)
-        val same = places(char, word) | downCarry
-        val diagonal = (((same & rise) + rise) ^ rise) | same | fall
-        var up = fall | ~(diagonal | rise)
-        var down = diagonal & rise
-
-        if word == words - 1 then
-          if (up & last) != 0L then score += 1
-          if (down & last) != 0L then score -= 1
-
-        val upNext = up >>> 63
-        val downNext = down >>> 63
-        up = (up << 1) | upCarry
-        down = (down << 1) | downCarry
-        upCarry = upNext
-        downCarry = downNext
-        rises(word) = down | ~(diagonal | up)
-        falls(word) = up & diagonal
-        word += 1
-
-      index += 1
-
-    score
 
   // A row of the table from the row above. The lanes hold the lesser of the two terms which
   // come from the row above; the term from the cell to the left needs the cell just made, so
@@ -416,10 +286,8 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
       val expected = commonsDistance(index)
       assert(gossamerDistance(index) == expected, "Gossamer disagrees on pair "+index)
       assert(plainDistance(index) == expected, "the plain loop disagrees on pair "+index)
-      assert(myersDistance(index) == expected, "Myers disagrees on pair "+index)
       assert(phalanxDistance(index) == expected, "Phalanx disagrees on pair "+index)
       assert(plainFolded(index) == gossamerFolded(index), "the folded plain loop disagrees on pair "+index)
-      assert(myersFolded(index) == gossamerFolded(index), "folded Myers disagrees on pair "+index)
       index += 1
 
     assert(gossamerLower().s == javaLower(), "lower disagrees")
@@ -442,7 +310,7 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
       def distances(pair: Pair, name: Message): Unit =
         bench(name)
           ( target = 1*Second,
-            baseline = Algorithm.Gossamer,
+            baseline = Algorithm.Plain,
             comparison = Baseline(compare = Min) )
 
         . over(Algorithm, Span):
@@ -459,9 +327,6 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
                 case Algorithm.Plain =>
                   '{ gossamer.Benchmarks.plainDistance(${Expr(index)}) }
 
-                case Algorithm.Myers =>
-                  '{ gossamer.Benchmarks.myersDistance(${Expr(index)}) }
-
                 case Algorithm.Phalanx =>
                   '{ gossamer.Benchmarks.phalanxDistance(${Expr(index)}) }
 
@@ -471,7 +336,7 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
 
       bench(m"Levenshtein distance, ignoring case")
         ( target = 1*Second,
-          baseline = Folding.Gossamer,
+          baseline = Folding.Plain,
           comparison = Baseline(compare = Min) )
 
       . over(Folding, Span):
@@ -481,7 +346,6 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
             folding match
               case Folding.Gossamer => '{ gossamer.Benchmarks.gossamerFolded(${Expr(index)}) }
               case Folding.Plain    => '{ gossamer.Benchmarks.plainFolded(${Expr(index)}) }
-              case Folding.Myers    => '{ gossamer.Benchmarks.myersFolded(${Expr(index)}) }
 
       bench(m"Jaro-Winkler similarity")
         ( target = 1*Second,
