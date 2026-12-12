@@ -71,8 +71,15 @@ object Symbol extends scala.caps.Pure:
   // Inside this object a kind is seen as what it is made of, so an element of a list of
   // methods is said to be a symbol before it is asked its name.
   private def methodNamed(methods: List[Method], name: Text)(using Quotes): Optional[Method] =
-    val found = List.iterator(methods).find(value => Universal.cast[Symbol](value).name == name)
-    Universal.cast[Optional[Method]](found.getOrElse(Unset))
+    Universal.cast[Optional[Method]]:
+      methods.fold(Unset: Optional[Symbol]): (found, method) =>
+        found match
+          case Unset =>
+            val symbol: Symbol = Universal.cast[Symbol](method)
+            if symbol.name == name then symbol else Unset
+
+          case _ =>
+            found
 
   private def memberNamed(scope: Symbols.Symbol, name: Text)(using Contexts.Context)
   :   Optional[Symbol] =

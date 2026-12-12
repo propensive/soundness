@@ -43,6 +43,19 @@ import scala.quoted.*
 // `Term of (? <: Int)`, since its type is not known exactly.
 type Macro[+result] = Quotes ?=> Term { type Topic <: result }
 
+// The compiler takes the standard library's lists, and gives them. These two are the only
+// places in Gigantism where a list of ours becomes one of the compiler's, each element made
+// into what the compiler knows it as on the way.
+private[gigantism] def lowered[element, raw](list: List[element])(lambda: element => raw)
+:   scala.collection.immutable.List[raw] =
+
+  List.iterator(list).map(lambda).toList
+
+private[gigantism] def lowered[element](list: List[element])
+:   scala.collection.immutable.List[element] =
+
+  List.iterator(list).toList
+
 inline def every[value]: Every[value] = ${Every.summonAll[value]}
 
 inline def metaprogramming(using quotes: Quotes): Metaprogramming(quotes) =

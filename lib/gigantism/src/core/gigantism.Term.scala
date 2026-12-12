@@ -149,7 +149,7 @@ object Term extends scala.caps.Pure, TermShapes:
   // which passes over the given definitions it is told to ignore.
   def summon(tpe: Type, ignoring: Symbol*)(using quotes: Quotes): Optional[Term] =
     import quotes.reflect as stock
-    val ignored = List.iterator(ignoring).map(value => Universal.cast[stock.Symbol](value.raw)).toList
+    val ignored = lowered(ignoring)(value => Universal.cast[stock.Symbol](value.raw))
 
     stock.Implicits.searchIgnoring(Universal.cast[stock.TypeRepr](tpe.rawType))(ignored*) match
       case success: stock.ImplicitSearchSuccess => wrapTerm(Universal.cast[tpd.Tree](success.tree))
@@ -159,7 +159,7 @@ object Term extends scala.caps.Pure, TermShapes:
   // `Term.Failure`, which is as much of one as the compiler had put together when it gave up.
   def search(tpe: Type, ignoring: Symbol*)(using quotes: Quotes): Term =
     import quotes.reflect as stock
-    val ignored = List.iterator(ignoring).map(value => Universal.cast[stock.Symbol](value.raw)).toList
+    val ignored = lowered(ignoring)(value => Universal.cast[stock.Symbol](value.raw))
 
     stock.Implicits.searchIgnoring(Universal.cast[stock.TypeRepr](tpe.rawType))(ignored*) match
       case success: stock.ImplicitSearchSuccess => wrapTerm(Universal.cast[tpd.Tree](success.tree))
@@ -170,7 +170,7 @@ object Term extends scala.caps.Pure, TermShapes:
   // the words it would use to report it; and nothing, where the search finds one.
   def unavailable(tpe: Type, ignoring: Symbol*)(using quotes: Quotes): Optional[Text] =
     import quotes.reflect as stock
-    val ignored = List.iterator(ignoring).map(value => Universal.cast[stock.Symbol](value.raw)).toList
+    val ignored = lowered(ignoring)(value => Universal.cast[stock.Symbol](value.raw))
 
     stock.Implicits.searchIgnoring(Universal.cast[stock.TypeRepr](tpe.rawType))(ignored*) match
       case failure: stock.ImplicitSearchFailure => failure.explanation.tt
@@ -184,11 +184,11 @@ object Term extends scala.caps.Pure, TermShapes:
     val outer: Contexts.Context = context
     given Contexts.Context = outer
 
-    val assumed = List.iterator(givens).zipWithIndex.map: (assumption, index) =>
+    val assumed = lowered(givens).zipWithIndex.map: (assumption, index) =>
       Symbols.newSymbol
         ( outer.owner, Names.termName("assumed$"+index), Flags.Given, assumption.rawType )
 
-    val scope = outer.fresh.setScope(Scopes.newScopeWith(assumed.toList*))
+    val scope = outer.fresh.setScope(Scopes.newScopeWith(assumed*))
 
     val result =
       new Typer(0).inferImplicit(tpe.rawType, tpd.EmptyTree, outer.owner.span)(using scope)
@@ -200,21 +200,19 @@ object Term extends scala.caps.Pure, TermShapes:
   // The term for a tuple of terms, in order, whatever the type of each.
   def tuple(terms: List[Term])(using Quotes): Term of Tuple =
     val scope = SpliceScope.getCurrent(using context)
-    Expr.ofTupleFromSeq(List.iterator(terms).map(term => ExprImpl(term.tree, scope)).toList).term
+    Expr.ofTupleFromSeq(lowered(terms)(term => ExprImpl(term.tree, scope))).term
 
   // The term for a function of one parameter, or of two, each given as its name and its type,
   // whose body is made from the terms which refer to them; `Term.Lambda` makes one of any
   // number of parameters.
   def lambda(parameter: (Text, Type))(result: Type)(body: Term => Term)(using Quotes): Term =
-    Lambda(List(parameter), result)(arguments => body(List.iterator(arguments).next()))
+    Lambda(List(parameter), result) { case argument :: _ => body(argument) }
 
   def lambda(first: (Text, Type), second: (Text, Type))(result: Type)(body: (Term, Term) => Term)
     ( using Quotes )
   :   Term =
 
-    Lambda(List(first, second), result): arguments =>
-      val terms = List.iterator(arguments).toList
-      body(terms(0), terms(1))
+    Lambda(List(first, second), result) { case one :: two :: _ => body(one, two) }
 
   // The term for a list of terms, and for a list of terms as a repeated argument.
   // The class of a type's values, as `classOf` gives it.
@@ -225,7 +223,7 @@ object Term extends scala.caps.Pure, TermShapes:
   // constructor; the class's type arguments are those of the type.
   def construct(tpe: Type, arguments: Term*)(using Quotes): Term =
     given Contexts.Context = context
-    positioned(tpd.New(tpe.rawType, List.iterator(arguments).map(_.tree).toList))
+    positioned(tpd.New(tpe.rawType, lowered(arguments)(_.tree)))
 
   // The same, from the arguments of one of the class's `constructors`: a Java class has no
   // primary constructor, and may have several.
@@ -233,7 +231,7 @@ object Term extends scala.caps.Pure, TermShapes:
     given Contexts.Context = context
 
     positioned:
-      tpd.New(tpe.rawType, constructor.raw.asTerm, List.iterator(arguments).map(_.tree).toList)
+      tpd.New(tpe.rawType, constructor.raw.asTerm, lowered(arguments)(_.tree))
 
   // The elements may each be of a narrower type than the list's.
   def list[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
@@ -273,7 +271,7 @@ object Term extends scala.caps.Pure, TermShapes:
   :   Term of scala.Seq[element] =
 
     // The compiler's `Varargs` takes a stdlib `Seq`: the hop is confined here.
-    val elements = List.iterator(terms).map(value => Universal.cast[Term of element](value).expr).toSeq
+    val elements = lowered(terms)(value => Universal.cast[Term of element](value).expr)
     scala.quoted.Varargs(elements).term
 
   // A list of terms as a repeated argument whose element type is held as a value: that of a
@@ -332,8 +330,8 @@ object Term extends scala.caps.Pure, TermShapes:
     // compiler would resolve it for a call which was written, from the arguments' types.
     def call(name: Text, types: Type*)(arguments: Term*)(using quotes: Quotes): Term =
       import quotes.reflect as stock
-      val targets = List.iterator(types).map(value => Universal.cast[stock.TypeRepr](value.rawType)).toList
-      val operands = List.iterator(arguments).map(value => Universal.cast[stock.Term](value.tree)).toList
+      val targets = lowered(types)(value => Universal.cast[stock.TypeRepr](value.rawType))
+      val operands = lowered(arguments)(value => Universal.cast[stock.Term](value.tree))
       val receiver = Universal.cast[stock.Term](term.tree)
       wrapTerm(Universal.cast[tpd.Tree](stock.Select.overloaded(receiver, name.s, targets, operands)))
 
@@ -394,13 +392,13 @@ object Term extends scala.caps.Pure, TermShapes:
 
     // Its arguments are written out, or are a list followed by `*`.
     def apply(function: Term, arguments: Term*)(using Quotes): Apply =
-      val raw = List.iterator(arguments).map(Universal.cast[tpd.Tree](_)).toList
+      val raw = lowered(arguments)(Universal.cast[tpd.Tree](_))
       positioned(tpd.Apply(function.tree, raw)(using context))
 
     // Matched with its arguments written out, `Term.Apply(function, argument)`, or all
     // together, `Term.Apply(function, arguments*)`.
     def unapplySeq(term: Apply): (Term, scala.Seq[Term]) =
-      (term.fun, Universal.cast[scala.Seq[Term]](List.iterator(term.args).toSeq))
+      (term.fun, Universal.cast[scala.Seq[Term]](lowered(term.args)))
 
     extension (term: Apply)
       def fun: Term = wrapTerm(Universal.cast[tpd.Apply](term.tree).fun)
@@ -416,7 +414,7 @@ object Term extends scala.caps.Pure, TermShapes:
 
     def apply(function: Term, arguments: Type*)(using Quotes): TypeApply =
       given Contexts.Context = context
-      val raw = List.iterator(arguments).map(argument => typeTree(argument.rawType)).toList
+      val raw = lowered(arguments)(argument => typeTree(argument.rawType))
       positioned(tpd.TypeApply(function.tree, raw))
 
     def unapplySeq(term: TypeApply)(using Quotes): (Term, scala.Seq[Type]) =
@@ -506,7 +504,7 @@ object Term extends scala.caps.Pure, TermShapes:
     given test: TypeTest[Optional[Tree], Block] = shapeTest(_.isInstanceOf[tpd.Block])
 
     def apply(statements: List[Statement], result: Term)(using Quotes): Block =
-      val raw = List.iterator(statements).map(Universal.cast[tpd.Tree](_)).toList
+      val raw = lowered(statements)(Universal.cast[tpd.Tree](_))
       positioned(tpd.Block(raw, result.tree)(using context))
 
     def unapply(term: Block): (List[Statement], Term) = (term.statements, term.result)

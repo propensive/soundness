@@ -55,7 +55,7 @@ trait TypeShapes:
   :   Type =
 
     given Contexts.Context = context
-    val types = List.iterator(parameters).map(_.rawType).toList
+    val types = lowered(parameters)(_.rawType)
     val constructor = Symbols.defn.FunctionType(types.length, isContextual = contextual)
     wrapType(constructor.appliedTo(types :+ result.rawType))
 
@@ -89,8 +89,8 @@ trait TypeShapes:
 
     def apply(parameters: List[(Text, Type)], result: Type)(using Quotes): Method =
       given Contexts.Context = context
-      val names = List.iterator(parameters).map { (name, _) => Names.termName(name.s) }.toList
-      val types = List.iterator(parameters).map(_(1).rawType).toList
+      val names = lowered(parameters) { (name, _) => Names.termName(name.s) }
+      val types = lowered(parameters)(_(1).rawType)
       Universal.cast[Method](wrapType(Types.MethodType(names)(_ => types, _ => result.rawType)))
 
     def unapply(tpe: Method): (List[Type], Type) = (tpe.parameters, tpe.result)
