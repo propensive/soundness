@@ -38,7 +38,7 @@ import scala.collection.mutable
 import anticipation.*
 import gossamer.*
 import murmuration.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import denominative.{nil, size}
 import rudiments.{all, at, each, head, keep, reap, seek, skip, yet}
 import symbolism.*

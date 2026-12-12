@@ -35,7 +35,7 @@ package dendrology
 import anticipation.*
 import beneficence.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import gossamer.Textual.concatenable
 import hieroglyph.*

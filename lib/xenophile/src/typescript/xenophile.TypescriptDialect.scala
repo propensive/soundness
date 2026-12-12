@@ -96,7 +96,7 @@ object TypescriptDialect extends Dialect:
             // the names on the path from the root, shared by every base, and as few as the
             // hierarchy is deep
             val seen2 =
-              import denominative.dysasymptotics.linearEdit
+              import proscenium.dysasymptotics.linearEdit
               seen :+ key
 
             val inherited = bases.fold(Map[Text, Prototype]()): (accumulated, base) =>

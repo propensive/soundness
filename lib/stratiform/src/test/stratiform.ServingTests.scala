@@ -36,7 +36,7 @@ import soundness.*
 
 import strategies.throwUnsafely
 import codepages.utf8Codepage
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // The writer and reader obligations of BinTEL §8.4 (`Tel.Acceptance.serve`, `served` and
 // `receive`): a writer holding a value under some composition serves the first alternative it

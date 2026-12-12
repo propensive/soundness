@@ -43,7 +43,7 @@ import codepages.utf8Codepage
 import webserverErrorPages.minimalErrorPage
 import threads.virtualThreads
 import probates.awaitProbate
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import cloaks.heapCloak
 import errorDiagnostics.stackTracesDiagnostics
 import providers.javaBaseProvider

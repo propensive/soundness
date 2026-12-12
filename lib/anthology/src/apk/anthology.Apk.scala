@@ -40,7 +40,7 @@ import scala.math
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gastronomy.*
 import gastronomy.providers.javaBaseProvider
 import gossamer.*

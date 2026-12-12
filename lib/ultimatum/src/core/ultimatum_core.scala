@@ -41,7 +41,7 @@ import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import ultimatum.Tui.{Arrangement, Occupancy, Pane, Panes, Region, Sizing}
 
 // Construct a leaf panel: a fractional weight and optional per-axis bounds,

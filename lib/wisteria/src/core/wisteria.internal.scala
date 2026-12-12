@@ -42,7 +42,7 @@ import gigantism.*
 import prepositional.*
 import rudiments.*
 import vacuous.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import murmuration.to
 
 object internal:

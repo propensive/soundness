@@ -37,7 +37,7 @@ import soundness.*
 
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 case class Person(name: Text, age: Int) derives Discernible
 case class Inner(n: Int) derives Discernible

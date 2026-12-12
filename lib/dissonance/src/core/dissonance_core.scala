@@ -34,7 +34,7 @@ package dissonance
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import rudiments.*
 import symbolism.*

@@ -38,7 +38,7 @@ import scala.collection.mutable.BitSet
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import prepositional.*
 import rudiments.*
@@ -157,7 +157,7 @@ case class Permutation(factoradic: Factoradic):
   def apply(n: Int): Int =
     // A permutation fixes every point outside its domain; `List` positional access is
     // O(n), accepted here explicitly through the asymptotic gate.
-    import denominative.dysasymptotics.linearAccess
+    import proscenium.dysasymptotics.linearAccess
     expansion(Ordinal.zerary(n)).or(n)
 
   def apply[element](sequence: List[element]): List[element] raises Permutation.Error =
@@ -171,7 +171,7 @@ case class Permutation(factoradic: Factoradic):
   // `expansion` gives it, and the rest follow unmoved.
   private def permute[element](sequence: List[element]): List[element] =
     // `List` positional access is O(n), accepted here explicitly through the asymptotic gate.
-    import denominative.dysasymptotics.linearAccess
+    import proscenium.dysasymptotics.linearAccess
     val moved = sequence.keep(extent)
     expansion.flatMap { index => moved(Ordinal.zerary(index)).lay(Nil)(List(_)) } +
       sequence.skip(extent)

@@ -36,7 +36,7 @@ import scala.collection.mutable as scm
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import rudiments.*
 import vacuous.*

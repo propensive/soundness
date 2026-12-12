@@ -36,7 +36,7 @@ import anticipation.*
 import contingency.*
 import cosmopolite.{Locale, en, fr, de, es}
 import denominative.*
-import denominative.dysasymptotics.{linearSize, linearAccess}
+import proscenium.dysasymptotics.{linearSize, linearAccess}
 import distillate.*
 import fulminate.*
 import gossamer.*

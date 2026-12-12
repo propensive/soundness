@@ -119,7 +119,7 @@ class Database(size: Int) extends Findable:
     // A read-modify-write of a shared slot, so it holds the lock throughout.
     mutex:
       // One reference joins the set, which is copied to take it.
-      import denominative.dysasymptotics.linearEdit
+      import proscenium.dysasymptotics.linearEdit
       val relation = relate[left, right]
       val related: Set[Ref] = relation(_.at(left)).or(Set()) :+ right
       relation(_(left) = related)

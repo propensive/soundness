@@ -134,7 +134,7 @@ extends jns.X509ExtendedKeyManager:
     else identities.known(alias.tt).lay(null: scala.Array[jsc.X509Certificate | Null] | Null):
       identity =>
         // A chain is a few certificates, counted once to make the array the JDK asks for.
-        import denominative.size, denominative.dysasymptotics.linearSize
+        import denominative.size, proscenium.dysasymptotics.linearSize
         val chain = new scala.Array[jsc.X509Certificate | Null](identity.chain.size)
         identity.chain.indexed.each: (certificate, index) => chain(index.n0) = certificate
         chain

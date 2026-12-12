@@ -36,7 +36,7 @@ import anticipation.*
 import contextual.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
 import gossamer.*
@@ -549,7 +549,7 @@ derives Discernible:
   private def append(step: XPath.Step): XPath = expression match
     case XPath.Expression.Route(origin, steps) =>
       // a path has a handful of steps
-      import denominative.dysasymptotics.linearEdit
+      import proscenium.dysasymptotics.linearEdit
       XPath(XPath.Expression.Route(origin, steps :+ step))
 
     case other =>
@@ -570,7 +570,7 @@ derives Discernible:
   def where(predicate: into[XPath.Expression]): XPath = expression match
     case XPath.Expression.Route(origin, steps) =>
       // a step has a handful of predicates
-      import denominative.dysasymptotics.linearEdit
+      import proscenium.dysasymptotics.linearEdit
 
       // The final step is the first of the steps reversed.
       steps.reverse match

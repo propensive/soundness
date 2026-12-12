@@ -39,7 +39,7 @@ import java.lang as jl
 import java.util.concurrent.atomic.AtomicLong
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suite counts small record lists
+import proscenium.dysasymptotics.linearSize // the suite counts small record lists
 import soundness.sortingAlgorithms.timsort
 
 import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.strictSanitizer

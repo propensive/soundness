@@ -322,7 +322,7 @@ extension [element](stream: Chain[element])
 
 
   def strict: Chain[element] =
-    import denominative.dysasymptotics.unboundedSize
+    import proscenium.dysasymptotics.unboundedSize
     stream.size yet stream
 
 extension (stream: Chain[Data])

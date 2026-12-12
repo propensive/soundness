@@ -38,7 +38,7 @@ import scala.quoted.{Expr, Quotes}
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
 import gesticulate.*
@@ -1072,7 +1072,7 @@ object Apoplexy:
 
           ' {
               // one path parameter joins the few a request has
-              import denominative.dysasymptotics.linearEdit
+              import proscenium.dysasymptotics.linearEdit
 
               val rendered = $showable.text($value)
               val updated = $self.request.substitutions.define($paramExpr.tt, rendered)

@@ -38,7 +38,7 @@ import denominative.*
 
 // The comparison list is rendered whole (and batched into rows), so counting its entries
 // is a linear walk of a list that is about to be walked anyway.
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 import escapade.*
 import escritoire.*, columnAttenuation.ignoreAttenuation

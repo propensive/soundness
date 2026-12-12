@@ -34,7 +34,7 @@ package exoskeleton
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import rudiments.*
 import symbolism.*
@@ -105,7 +105,7 @@ package interpreters:
 
       def push(): Commandline = current.lay(Commandline(arguments.reverse)): current =>
         // one parameter joins the few a command line has
-        import denominative.dysasymptotics.linearEdit
+        import proscenium.dysasymptotics.linearEdit
 
         commandline.copy
           ( parameters = commandline.parameters.define(current, arguments.reverse) )

@@ -37,7 +37,7 @@ import soundness.*
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // Acceptances from Scala types (`Tel.Acceptance[(A, B)]`): the derived schema's shape —
 // nested products as named records, optional members as atoms, `@assign` groups and `@retract`ed

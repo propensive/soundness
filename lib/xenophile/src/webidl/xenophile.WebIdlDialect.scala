@@ -133,7 +133,7 @@ object WebIdlDialect extends Dialect:
       else
         // the names on the path from the root, shared by every branch below, and as few as the
         // hierarchy is deep
-        import denominative.dysasymptotics.linearEdit
+        import proscenium.dysasymptotics.linearEdit
         val visiting2 = visiting :+ name
         val own = types.at(name).or(empty)
 

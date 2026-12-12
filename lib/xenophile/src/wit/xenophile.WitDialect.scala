@@ -43,7 +43,7 @@ import murmuration.to
 // A WIT `enum`'s and `flags`' case counts select the discriminant width, and `result` is padded
 // to exactly two arms, so `List#size` and count-based `keep` are genuinely required; both act on
 // declaration-sized lists.
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import denominative.{nil, size}
 
 // The WIT grammar for foreign navigation: a *projection* of `Wit.Parser`'s declaration model

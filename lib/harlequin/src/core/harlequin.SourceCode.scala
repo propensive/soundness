@@ -44,7 +44,7 @@ import dotty.tools.dotc.reporting.UniqueMessagePositions
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.{linearSize, unboundedSize}
+import proscenium.dysasymptotics.{linearSize, unboundedSize}
 import gossamer.*
 import rudiments.*
 import rudiments.sortingAlgorithms.timsort

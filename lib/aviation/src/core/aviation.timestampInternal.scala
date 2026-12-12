@@ -50,7 +50,7 @@ import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import murmuration.to
 
 // A `Timestamp` is a zoneless point on the millisecond-since-JDN-epoch grid, packed into one

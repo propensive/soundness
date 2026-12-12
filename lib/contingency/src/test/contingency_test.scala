@@ -36,8 +36,8 @@ import soundness.*
 import contingency.strategies.throwUnsafely
 
 import errorDiagnostics.stackTracesDiagnostics
-import denominative.dysasymptotics.linearSize
-import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 case class VarargsError(arguments: Text*)(using Diagnostics) extends Error(m"varargs error")
 case class VarargsError2(argument: Text, arguments: Text*)(using Diagnostics) extends Error(m"varargs error 2")

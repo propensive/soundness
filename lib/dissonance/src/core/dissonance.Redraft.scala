@@ -41,7 +41,7 @@ import vacuous.*
 import murmuration.to
 
 import Redraft.Error.Reason
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import rudiments.sortingAlgorithms.timsort
 
 object Redraft:

@@ -50,7 +50,7 @@ import rudiments.*
 import spectacular.*
 import turbulence.*
 import vacuous.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import rudiments.sortingAlgorithms.timsort
 import murmuration.to
 
@@ -131,7 +131,7 @@ def helpTree
   def probe(prefix: List[Text]): Probe =
     val focus = prefix.size
     // one empty word joins the few a command line has
-    import denominative.dysasymptotics.linearEdit
+    import proscenium.dysasymptotics.linearEdit
     val textArguments = prefix :+ t""
     val synthesized = Cli.arguments(textArguments, focus, Unset, Prim)
 
@@ -209,13 +209,13 @@ def helpTree
 
       // the prefixes on the path from the root, shared by every subcommand below it
       val seen2 =
-        import denominative.dysasymptotics.linearEdit
+        import proscenium.dysasymptotics.linearEdit
         seen :+ prefix
 
       val children =
         distinctSuggestions.reverse.bind: suggestion =>
           // a subcommand's path is as short as the command tree is deep
-          import denominative.dysasymptotics.linearEdit
+          import proscenium.dysasymptotics.linearEdit
           val childPrefix = prefix :+ suggestion.core
 
           // An operand *value* (a filename, a `select` option) is offered at the cursor exactly
@@ -276,7 +276,7 @@ package executives:
 
           val parts0 = rawLine.cut(t" ")
           // one empty word joins the few a command line has
-          import denominative.dysasymptotics.linearEdit
+          import proscenium.dysasymptotics.linearEdit
           val parts = if cursor > rawLine.length then parts0 :+ t"" else parts0
           // A single documented stdlib view: locating the cursor's word needs a running scan
           // and then several already-guarded positional reads over its result.

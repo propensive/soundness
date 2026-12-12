@@ -34,7 +34,7 @@ package ultimatum
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import profanity.*
 import rudiments.*

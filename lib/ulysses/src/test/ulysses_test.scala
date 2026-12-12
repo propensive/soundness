@@ -33,7 +33,7 @@
 package ulysses
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suite keeps prefixes of small key lists
+import proscenium.dysasymptotics.linearSize // the suite keeps prefixes of small key lists
 
 import providers.soundnessProvider
 import Blake3.hash   // the `Hash in Blake3` a filter asked for as `[Blake3]` digests by

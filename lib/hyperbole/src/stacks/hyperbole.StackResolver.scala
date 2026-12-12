@@ -35,7 +35,7 @@ package hyperbole
 import ambience.*
 import anticipation.*
 import contingency.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import denominative.z
 import digression.*
 import distillate.*
@@ -128,7 +128,7 @@ extends StackTrace.Resolver:
             if definition.kind == Kind.Class then
               val name = StackResolver.display(definition.name)
               // a definition has a handful of owners
-              import denominative.dysasymptotics.linearEdit
+              import proscenium.dysasymptotics.linearEdit
               ((chain :+ name).join(t"."), frame.method.method)
             else
               (chain.join(t"."), StackResolver.display(definition.name))

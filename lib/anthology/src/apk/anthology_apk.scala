@@ -39,7 +39,7 @@ import scala.util.control as suc
 import ambience.*
 import anticipation.*
 import contingency.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import digression.*
 import galilei.*
 import gossamer.*
@@ -78,7 +78,7 @@ object apkOptions:
   // Adds a requested runtime permission (e.g. `android.permission.VIBRATE`).
   def permission(name: Text): Toolchain.Setting =
     // one permission joins the few a manifest has
-    import denominative.dysasymptotics.linearEdit
+    import proscenium.dysasymptotics.linearEdit
     apk: config => config.copy(permissions = config.permissions :+ name)
 
   def keystore(path: Text, storePass: Text, alias: Text, keyPass: Text): Toolchain.Setting =

@@ -33,7 +33,7 @@
 package abacist
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suite counts small lists
+import proscenium.dysasymptotics.linearSize // the suite counts small lists
 
 given decimalizer: Decimalizer = Decimalizer(3)
 

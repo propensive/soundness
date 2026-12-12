@@ -39,8 +39,8 @@ import soundness.*
 import soundness.{nominative, taggingNominative}
 
 import classloaders.threadContextClassloader
-import denominative.dysasymptotics.linearSize
-import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 import environments.javaBaseEnvironment
 import strategies.throwUnsafely
 import superlunary.embeddings.automaticEmbedding

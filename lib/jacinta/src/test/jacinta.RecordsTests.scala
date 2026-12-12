@@ -34,7 +34,7 @@ package jacinta
 
 
 import soundness.*
-import denominative.dysasymptotics.linearAccess // the suite indexes small fixture lists
+import proscenium.dysasymptotics.linearAccess // the suite indexes small fixture lists
 
 
 import codepages.utf8Codepage

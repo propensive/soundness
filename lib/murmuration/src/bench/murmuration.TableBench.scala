@@ -45,7 +45,7 @@ import proscenium.*
 import rudiments.*
 import vacuous.*
 
-import denominative.dysasymptotics.linearEdit // the single edit is what is measured
+import proscenium.dysasymptotics.linearEdit // the single edit is what is measured
 
 // What a `Map`, a `Set` and a `Ledger` cost as the tables they are, beside the collections a
 // program would otherwise use: the standard library's persistent `HashMap`, its mutable

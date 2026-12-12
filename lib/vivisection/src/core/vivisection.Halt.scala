@@ -41,7 +41,7 @@ import denominative.*
 // A line table's last covering entry, and the depth of the `$outer` chain walked below, are
 // genuinely counted; both lists are short, and the line table is already traversed once to filter
 // it.
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import proscenium.*
 import rudiments.*

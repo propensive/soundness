@@ -48,7 +48,7 @@ class Prefixes(val prefixes: List[MetricPrefix], val minimum: Double) extends Pl
   def select(value: Double): MetricPrefix =
     if value.coincides(0.0) then NoPrefix else
       // A dozen prefixes at most, so walking the list for its last is cheap.
-      import denominative.dysasymptotics.linearSize
+      import proscenium.dysasymptotics.linearSize
 
       val abs = math.abs(value)
       val candidates = (NoPrefix :: prefixes).order(-_.exponent)

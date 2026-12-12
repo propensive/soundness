@@ -53,7 +53,7 @@ import backstops.silentBackstop
 import probates.cancelProbate
 
 import Shell.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Tests extends Suite("terminal", m"Profanity Tests"):
   def run(): Unit =

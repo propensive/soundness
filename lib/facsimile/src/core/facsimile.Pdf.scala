@@ -57,7 +57,7 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import murmuration.to
 
 object Pdf:
@@ -650,7 +650,7 @@ object Pdf:
         val value = number.toInt
         if value < 0 || value >= limit then malformed else value
 
-      import denominative.dysasymptotics.linearAccess // the second element: a two-cell walk
+      import proscenium.dysasymptotics.linearAccess // the second element: a two-cell walk
       def pair: Optional[Cos] = operands.at(Sec)
 
       operator.s match
@@ -1092,7 +1092,7 @@ extends caps.ExclusiveCapability:
     nextStreamId() = id - 1
     newStreams(_(id) = data)
     // one entry of a stream's small dictionary is set
-    import denominative.dysasymptotics.linearEdit
+    import proscenium.dysasymptotics.linearEdit
     Cos.Body(entries.define(t"Length", Cos.Integral(data.length.toLong)), id)
 
   private[facsimile] def dirty: Boolean =

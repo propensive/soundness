@@ -30,7 +30,7 @@
 ┃                                                                                                  ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
                                                                                                   */
-package denominative
+package proscenium
 
 // Gates for dysasymptotic operations. Each is a plain marker type — *not* a capability —
 // required in a `using` position by the instance that provides the expensive operation. A

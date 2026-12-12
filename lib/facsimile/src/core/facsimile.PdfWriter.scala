@@ -37,7 +37,7 @@ package facsimile
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import facsimile.Guard
 import fulminate.*
 import gossamer.*
@@ -289,7 +289,7 @@ private[facsimile] object PdfWriter:
           guard.encryptStream(stored, number, generation)
 
         // one entry of a stream's small dictionary is set
-        import denominative.dysasymptotics.linearEdit
+        import proscenium.dysasymptotics.linearEdit
         val entries = body.entries.define(t"Length", Cos.Integral(payload.length.toLong))
         raw(CosWriter.dictionaryBytes(entries))
         ascii(t"\nstream\n")

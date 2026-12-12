@@ -408,7 +408,7 @@ object Mathml:
 
     // A MathML element has few children, so reading one by position is cheap.
     private def at(nodes: List[Mathml], index: Int): Mathml =
-      import denominative.dysasymptotics.linearAccess
+      import proscenium.dysasymptotics.linearAccess
       nodes.at(index.z).or(Mrow(Nil))
 
     def decodeMath(elem: Xml.Element)(using Tactic[Mathml.Error]): Math =

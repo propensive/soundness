@@ -44,7 +44,7 @@ import soundness.*
 import textMetrics.uniformMetric
 import caseSensitivity.caseSensitive
 import soundness.sortingAlgorithms.timsort
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 case class Person(name: Text, age: Int)
 

@@ -36,7 +36,7 @@ import denominative.*
 import prepositional.*
 import rudiments.*
 import vacuous.*
-import denominative.dysasymptotics.linearAccess
+import proscenium.dysasymptotics.linearAccess
 import murmuration.to
 
 object Optical extends Optical2:

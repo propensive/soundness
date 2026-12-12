@@ -36,8 +36,8 @@ import soundness.*
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
-import denominative.dysasymptotics.linearSize
-import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 // Scalar encodings (spec §21.7): the codec interface and its laws C1–C3,
 // the binding mechanism, validation-time E312/E313, and the BinTEL

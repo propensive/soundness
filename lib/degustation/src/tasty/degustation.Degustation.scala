@@ -39,7 +39,7 @@ import anticipation.*
 import gossamer.*
 import hieroglyph.*
 import murmuration.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import denominative.{nil, size}
 import rudiments.{Scribe, all, at, collect, each, head, reap, seek, sort}
 import murmuration.to

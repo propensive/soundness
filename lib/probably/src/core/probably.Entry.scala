@@ -37,7 +37,7 @@ import scala.collection.mutable as scm
 import anticipation.*
 import rudiments.*
 import vacuous.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import rudiments.sortingAlgorithms.timsort
 import murmuration.to
 
@@ -99,7 +99,7 @@ final class Entry(val id: Test.Id, val kind: Entry.Kind):
   // registers each axis's values in first-appearance order.
   def cell(coordinates: List[(Axis.Spec, Axis.Value)]): Tally = mutex:
     // an entry has a few axes, each of a few values, kept in the order they were first seen
-    import denominative.dysasymptotics.linearEdit
+    import proscenium.dysasymptotics.linearEdit
 
     coordinates.each: (axis, value) =>
       if !axes0.has(axis) then axes0 = axes0 :+ axis

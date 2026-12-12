@@ -38,7 +38,7 @@ import ambience.*
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import parasite.*
 import profanity.*

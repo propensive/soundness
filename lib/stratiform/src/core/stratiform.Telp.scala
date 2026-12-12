@@ -35,7 +35,7 @@ package stratiform
 import anticipation.*
 import contextual.*
 import contingency.*
-import denominative.dysasymptotics.{linearAccess, linearSize}
+import proscenium.dysasymptotics.{linearAccess, linearSize}
 import denominative.{size, z}
 import distillate.*
 import fulminate.*
@@ -295,7 +295,7 @@ case class Telp(components: List[Text]) derives Discernible:
 
   def / (component: Text): Telp =
     // a pointer is as short as the document is deep
-    import denominative.dysasymptotics.linearEdit
+    import proscenium.dysasymptotics.linearEdit
     Telp(components :+ component)
 
   // Resolution per telp.md §4, over the assigned semantic model: the

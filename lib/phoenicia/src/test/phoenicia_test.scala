@@ -37,7 +37,7 @@ import scala.annotation.targetName
 import soundness.*
 
 import strategies.throwUnsafely
-import denominative.dysasymptotics.linearSize // the fixtures count small table lists
+import proscenium.dysasymptotics.linearSize // the fixtures count small table lists
 
 // These fixtures assemble SFNT/TrueType tables from many small pieces. A `Concatenable`
 // result is fresh, so joining two `Data` values means freezing once at the join; the operator

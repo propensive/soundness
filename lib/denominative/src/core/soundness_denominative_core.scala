@@ -37,7 +37,7 @@ export
   . { aka, capped, Countable, Vacuiscible, Applicable, Definable, Omissible, Terminable,
       Truncable, size, gamut, Interval, extent, iterate, prefix, nil, Ordinal, pare, Prim, Quat,
       Quin, retrace, Sec, Sen, Sept, Span, spot, Ter, u, z, Zerary, limit, ult, ant, pen,
-      Dysasymptotic, beyond, coextent, Coextent }
+      beyond, coextent, Coextent }
 
 // `thru` and `till` are re-declared here rather than exported: an export forwards only one of
 // the two overloads, so a plain `Ordinal` receiver would be offered the branded alternative
@@ -81,11 +81,6 @@ extension [form](range: prepositional.`in`[denominative.Interval, form])
   :   Sequence[element] =
 
     denominative.tabulate(range)(lambda)
-
-package dysasymptotics:
-  export
-    denominative.dysasymptotics
-    . { linearSize, linearAccess, unboundedSize, linearScan, linearEdit }
 
 package ordinalTextualizables:
   export

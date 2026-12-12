@@ -65,7 +65,7 @@ object ociOptions:
 
   def annotation(key: Text, value: Text): Toolchain.Setting =
     // one annotation joins the few an image has
-    import denominative.dysasymptotics.linearEdit
+    import proscenium.dysasymptotics.linearEdit
     oci: config => config.copy(annotations = config.annotations.define(key, value))
 
 // The wrapping edge of a toolchain: the `wasip2` component to its OCI artifact, written as an

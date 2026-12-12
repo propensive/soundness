@@ -65,7 +65,7 @@ import strategies.throwUnsafely
 import codepages.utf8Codepage
 
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import murmuration.to
 
 object Conformance:

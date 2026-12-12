@@ -37,7 +37,7 @@ import soundness.*
 
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // The serializer, emitter and codec-mode suites, split from `Tests` so that neither object
 // exceeds the JVM's constant-pool limit.

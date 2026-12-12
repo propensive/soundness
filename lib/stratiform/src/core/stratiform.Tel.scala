@@ -44,7 +44,7 @@ import anticipation.*
 import aperture.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import denominative.{Span, z}
 import distillate.*
 import fulminate.*
@@ -2197,7 +2197,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                     if !includes(chosen, hash) && permitted(hash) then
                       // each candidate is a composition of its own, tried and kept or dropped,
                       // and a composition has few layers
-                      import denominative.dysasymptotics.linearEdit
+                      import proscenium.dysasymptotics.linearEdit
                       val candidate = chosen :+ hash
 
                       safely(held.compose(candidate)).let: schema =>
@@ -2283,7 +2283,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         val added = alternative(extra, selfContained, anyPublished)
 
         // one format joins the few already accepted
-        import denominative.dysasymptotics.linearEdit
+        import proscenium.dysasymptotics.linearEdit
 
         new Typed[Tuple.Append[formats, format]]
           ( Acceptance(acceptance.alternatives :+ added),
@@ -2626,12 +2626,12 @@ object Tel extends Tel2, TelMutation, TelRevision:
   case class Pointer(steps: Array[Pointer.Step]^{}):
     def / (keyword: Text): Pointer =
       // a pointer is as short as the document is deep
-      import denominative.dysasymptotics.linearEdit
+      import proscenium.dysasymptotics.linearEdit
       Pointer(steps :+ Pointer.Step(keyword, Unset))
 
     def / (keyword: Text, index: Int): Pointer =
       // a pointer is as short as the document is deep
-      import denominative.dysasymptotics.linearEdit
+      import proscenium.dysasymptotics.linearEdit
       Pointer(steps :+ Pointer.Step(keyword, index))
 
     def isEmpty: Boolean = steps.length == 0
@@ -3937,7 +3937,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // One compound is replaced or added in a document that is otherwise kept: the blocks and one
     // block's compounds are copied once each.
-    import denominative.dysasymptotics.linearEdit
+    import proscenium.dysasymptotics.linearEdit
 
     var replaced: Optional[Array[Block]^{}] = Unset
 
@@ -3971,7 +3971,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       if index >= base && index < base + compounds.length
       then
         // one compound is replaced in the one block which holds it
-        import denominative.dysasymptotics.linearEdit
+        import proscenium.dysasymptotics.linearEdit
 
         block.copy
           ( compounds =

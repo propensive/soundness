@@ -55,7 +55,7 @@ import filesystemOptions.dereferenceSymlinks
 import filesystemOptions.createParents
 
 import filesystemBackends.javaBaseFilesystem
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // A record with one string, read directly, and never through the AST.
 case class Verse(line: Text)

@@ -40,7 +40,7 @@ import denominative.*
 
 // The last line-table entry covering a location is genuinely needed, and the table is already
 // traversed once to filter it.
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import gossamer.*
 import parasite.*

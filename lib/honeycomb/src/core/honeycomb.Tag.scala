@@ -164,7 +164,7 @@ object Tag:
             else name
 
           // one attribute is set among a tag's few presets
-          import denominative.dysasymptotics.linearEdit
+          import proscenium.dysasymptotics.linearEdit
           presets.define(attribution.attribute, value)
 
       Html.Element(label, Attributes.from(presets2), nodes, foreign)
@@ -216,7 +216,7 @@ object Tag:
             else name
 
           // one attribute is set among a tag's few presets
-          import denominative.dysasymptotics.linearEdit
+          import proscenium.dysasymptotics.linearEdit
           presets.define(attribution.attribute, value)
 
       val nodes: Array[Html.Node]^{} = children.compact.nodes

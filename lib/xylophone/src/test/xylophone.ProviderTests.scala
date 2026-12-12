@@ -40,8 +40,8 @@ import errorDiagnostics.stackTracesDiagnostics
 import strategies.throwUnsafely
 import textSanitizers.skipSanitizer
 import xmlSchemas.freeformXmlSchema
-import denominative.dysasymptotics.linearSize
-import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 case class XmlViolations(reasons: List[Xml.Provider.Error.Reason])(using Diagnostics)
 extends Error(m"${reasons.size} violations")

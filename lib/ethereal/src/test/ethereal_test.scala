@@ -38,7 +38,7 @@ import java.nio.file as jnf
 import java.util.concurrent as juc
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
 
 // The suite's own classloader for the `Enclave` rig: under fume the suite lives in an
 // isolating classloader, and the system loader knows only fume.

@@ -40,7 +40,7 @@ import codepages.utf8Codepage
 import webserverErrorPages.minimalErrorPage
 import threads.virtualThreads
 import probates.awaitProbate
-import denominative.dysasymptotics.linearSize // the suite looks at short lists of responses
+import proscenium.dysasymptotics.linearSize // the suite looks at short lists of responses
 import errorDiagnostics.stackTracesDiagnostics
 
 import Http2.{Frame, Setting, SettingId}

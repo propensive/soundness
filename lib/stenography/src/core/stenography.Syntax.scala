@@ -667,7 +667,7 @@ object Syntax:
           if name == "Self" then Infix(apply(member), "is", apply(base))
           else
             // One member joins the few a refinement has.
-            import denominative.dysasymptotics.linearEdit
+            import proscenium.dysasymptotics.linearEdit
 
             val refined: Structural = apply(base) match
               case refined@Structural(base, members, defs) => refined
@@ -883,7 +883,7 @@ enum Syntax:
 
       if entries.exists(aliasable(_, _)) then
         // The members which stay are those of one refinement: a few, kept one at a time.
-        import denominative.dysasymptotics.linearEdit
+        import proscenium.dysasymptotics.linearEdit
 
         val written = entries.fold(base): (left, entry) =>
           val (name, syntax) = entry

@@ -35,7 +35,7 @@ package hellenism
 import soundness.*
 
 import classloaders.threadContextClassloader
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import soundness.classpathSubstantiable
 import logging.silentLogging
 

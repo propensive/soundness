@@ -2145,7 +2145,7 @@ object Tels extends Tels2:
           if seen.has(name) then reachable(rest, seen) else
             // The set is copied to add each definition which is reached, and a schema has a
             // handful of them.
-            import denominative.dysasymptotics.linearEdit
+            import proscenium.dysasymptotics.linearEdit
             reachable(declared(name).reverse.unwind(rest), seen :+ name)
 
         case (nested: Struct) :: rest =>
@@ -2525,7 +2525,7 @@ object Tels extends Tels2:
             // handful of definitions to pair.
             val assumed2 = (left, right) match
               case (Reference(leftName), Reference(rightName)) =>
-                import denominative.dysasymptotics.linearEdit
+                import proscenium.dysasymptotics.linearEdit
                 assumed :+ ((leftName, rightName))
 
               case _ =>

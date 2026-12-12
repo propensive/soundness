@@ -37,7 +37,7 @@ import scala.language.unsafeNulls
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import rudiments.*
 import symbolism.*

@@ -35,7 +35,7 @@ package tasseomancy
 import soundness.*
 
 import strategies.throwUnsafely
-import denominative.dysasymptotics.{linearAccess, linearSize}
+import proscenium.dysasymptotics.{linearAccess, linearSize}
 import tasseomancy.Chart.{Category, Estimate}
 import savagery.Svg.{Figure, Polyline}
 

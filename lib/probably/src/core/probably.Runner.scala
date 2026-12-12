@@ -36,7 +36,7 @@ import java.util.concurrent as juc
 
 import beneficence.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import prepositional.*
 import rudiments.*
 import symbolism.*

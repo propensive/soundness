@@ -53,7 +53,7 @@ import vacuous.*
 import murmuration.to
 
 import alphabets.hexLowerCase
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // A content-addressed store: one blob per digest of its bytes, kept under one root, so a blob
 // is written once, verified as it is written, and found by anything that knows its digest.

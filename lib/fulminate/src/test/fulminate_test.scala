@@ -33,7 +33,7 @@
 package fulminate
 
 import soundness.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Tests extends Suite("messages", m"Fulminate Tests"):
   def run(): Unit =

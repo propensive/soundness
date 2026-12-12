@@ -44,7 +44,7 @@ import formatting.compactJsonFormatting
 
 import discriminables.jsonByKindDiscriminable
 import errorDiagnostics.stackTracesDiagnostics
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 case class Sonnet(number: Int, firstLine: Text) derives Discernible
 

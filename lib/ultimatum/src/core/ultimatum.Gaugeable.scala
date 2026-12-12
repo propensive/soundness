@@ -115,7 +115,7 @@ object Gaugeable:
 
       if width >= design.minWidth(status) then
         // A gauge has a handful of rows, so counting them to clip at the canvas is cheap.
-        import denominative.dysasymptotics.linearSize
+        import proscenium.dysasymptotics.linearSize
 
         design.rows(status, tick, width).keep(canvas.height).indexed.each: (line, row) =>
           canvas.move(Prim, row)

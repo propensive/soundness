@@ -34,7 +34,7 @@ package probably
 
 import anticipation.*
 import chiaroscuro.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import digression.*
 import gossamer.*
 import prepositional.*

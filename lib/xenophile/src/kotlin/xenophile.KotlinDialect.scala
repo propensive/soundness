@@ -37,7 +37,7 @@ import scala.jdk.CollectionConverters.*
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import kotlin.metadata.*
 import kotlin.metadata.jvm.*

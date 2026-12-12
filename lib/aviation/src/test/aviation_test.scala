@@ -40,7 +40,7 @@ import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import abstractables.epochMillisecondsAbstractable
 import chronometries.unixChronometry
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Tests extends Suite("time", m"Aviation Tests"):
   def run(): Unit =

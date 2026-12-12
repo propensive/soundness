@@ -38,7 +38,7 @@ import scala.quoted.Quotes
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
 import gigantism.*

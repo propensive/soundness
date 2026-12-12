@@ -33,7 +33,7 @@
 package serpentine
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suite counts small error lists
+import proscenium.dysasymptotics.linearSize // the suite counts small error lists
 import systems.javaBaseSystem // `Local is Filesystem` reads the separator from the system
 
 object Tests extends Suite("paths", m"internal Benchmarks"):

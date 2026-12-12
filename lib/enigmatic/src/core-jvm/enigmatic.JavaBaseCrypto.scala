@@ -42,7 +42,7 @@ import fulminate.*
 import gossamer.*
 import rudiments.*
 import vacuous.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // The default `Crypto` provider, backed by the JDK's standard crypto (JCE /
 // `java.security`). This is the single home of all `javax.crypto.*` and
@@ -271,7 +271,7 @@ object JavaBaseCrypto extends Crypto:
     decode(privateKey) match
       case Asn1.Sequence(List(version, algorithm, Asn1.OctetString(inner))) =>
         // the public key is appended to the three elements of an `ECPrivateKey`
-        import denominative.dysasymptotics.linearEdit
+        import proscenium.dysasymptotics.linearEdit
 
         val extended: Asn1 = decode(inner) match
           case Asn1.Sequence(elements) => Asn1.Sequence(elements :+ Asn1.Tagged(1, true, bits))

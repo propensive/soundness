@@ -36,7 +36,7 @@ import scala.caps
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import escapade.*
 import hypotenuse.maximum
 import escritoire.*

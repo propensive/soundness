@@ -45,7 +45,7 @@ import vacuous.*
 // A decomposition is rendered whole, so counting a sequence's elements (for the `[..n..]`
 // summary and for the last-element test while indenting) is a linear walk of a list that is
 // about to be walked anyway.
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Decomposition:
   def apply(optional: Optional[Decomposition]): Decomposition = optional.or:

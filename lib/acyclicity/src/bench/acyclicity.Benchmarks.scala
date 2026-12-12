@@ -42,7 +42,7 @@ import scala.quoted.*
 import ambience.*, environments.javaBaseEnvironment, systems.javaBaseSystem
 import anticipation.*
 import contingency.*, strategies.throwUnsafely
-import denominative.{size, dysasymptotics}, dysasymptotics.linearScan
+import denominative.size, proscenium.dysasymptotics.linearScan
 import fulminate.*
 import gossamer.*
 import hellenism.*, classloaders.threadContextClassloader
@@ -57,7 +57,7 @@ import vacuous.*
 import org.jgrapht.graph.{DefaultDirectedGraph, DefaultEdge, DirectedAcyclicGraph}
 import com.google.common.graph.{GraphBuilder, Graphs, MutableGraph, Traverser}
 
-import denominative.dysasymptotics.linearEdit // the single edit is what is measured
+import proscenium.dysasymptotics.linearEdit // the single edit is what is measured
 
 // The shape of the input. Node `i` depends only on nodes below it, so every generated graph is
 // acyclic by construction, and each shape stresses something different: depth, fan-in, diamonds

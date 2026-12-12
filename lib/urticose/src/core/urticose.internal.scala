@@ -53,7 +53,7 @@ import vacuous.*
 import IpAddress.Error.Reason, Reason.*
 import denominative.*
 import symbolism.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import murmuration.to
 
 object internal:

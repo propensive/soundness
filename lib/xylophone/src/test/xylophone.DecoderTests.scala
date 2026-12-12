@@ -38,8 +38,8 @@ import soundness.*
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import parsing.trackPositions
-import denominative.dysasymptotics.linearSize
-import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 case class DPerson(name: Text, age: Int, email: Text) derives Discernible
 case class DContact(person: DPerson, city: Text) derives Discernible

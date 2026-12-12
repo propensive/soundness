@@ -52,7 +52,7 @@ import filesystemOptions.createParents
 
 import gitBackends.soundnessGit
 
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import providers.javaBaseProvider
 import cloaks.heapCloak
 import socketBackends.javaBaseSockets

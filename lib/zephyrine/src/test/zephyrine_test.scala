@@ -35,7 +35,7 @@ package zephyrine
 import java.util.concurrent.atomic.{AtomicInteger, AtomicLong, AtomicReference}
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
 
 import randomization.unseededRandomization
 

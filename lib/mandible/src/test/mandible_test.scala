@@ -47,7 +47,7 @@ import strategies.throwUnsafely
 import systems.javaBaseSystem
 import temporaryDirectories.systemTemporaryDirectory
 import threads.platformThreads
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Tests extends Suite("bytecode", m"Mandible tests"):
 

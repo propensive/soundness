@@ -37,7 +37,7 @@ import soundness.*
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
-import denominative.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
 import filesystemBackends.javaBaseFilesystem
 import providers.javaBaseProvider
 

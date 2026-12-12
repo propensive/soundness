@@ -37,7 +37,7 @@ import scala.reflect.*
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import hypotenuse.*
 import prepositional.*

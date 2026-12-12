@@ -33,7 +33,7 @@
 package probably
 
 import anticipation.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import rudiments.*
 import symbolism.*
@@ -85,7 +85,7 @@ object Strain:
         if coordinates.exists(_(0).label == t"N") then coordinates else
           val axis = Axis.Spec(t"N", Axis.Domain.Integral, emergent = true)
           // one coordinate joins the few a strain has
-          import denominative.dysasymptotics.linearEdit
+          import proscenium.dysasymptotics.linearEdit
           coordinates :+ (axis -> Axis.Value.Integral(strain.concurrency))
 
       report.emit:

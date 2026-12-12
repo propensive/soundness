@@ -40,7 +40,7 @@ import strategies.throwUnsafely
 import textMetrics.uniformMetric
 
 import WebColors.{Red, Yellow, Green, Blue, Tan}
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Tests extends Suite("ansi", m"Escapade tests"):
   def run(): Unit =

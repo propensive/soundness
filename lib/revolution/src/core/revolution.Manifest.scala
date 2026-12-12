@@ -64,7 +64,7 @@ object Manifest:
 
   // A manifest has a few dozen entries at most, so the copy that changing one makes is accepted.
   given addable: Manifest is Addable by Manifest.Entry to Manifest = Addable: (manifest, entry) =>
-    import denominative.dysasymptotics.linearEdit
+    import proscenium.dysasymptotics.linearEdit
     Manifest(manifest.entries.define(entry.key, entry.value))
 
   given subtractable: [key <: Label, attribute <: Manifest.Attribute[key, ?]]
@@ -72,7 +72,7 @@ object Manifest:
 
     Subtractable: (manifest, attribute) =>
       // as for `addable`
-      import denominative.dysasymptotics.linearEdit
+      import proscenium.dysasymptotics.linearEdit
       Manifest(manifest.entries.omit(attribute.key))
 
   // ManifestAttribute → Manifest.Attribute

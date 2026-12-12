@@ -827,7 +827,7 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
       . over(Axis(t"size")(sizes*)): size =>
           '{
               import sortingAlgorithms.timsort
-              import denominative.dysasymptotics.linearSize
+              import proscenium.dysasymptotics.linearSize
               murmuration.Benchmarks.data(0, $size).sort
           }
 

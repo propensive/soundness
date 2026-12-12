@@ -87,7 +87,7 @@ object internal:
 
     locally:
       // An interpolation has few substitutions, so counting them is cheap.
-      import denominative.dysasymptotics.linearSize
+      import proscenium.dysasymptotics.linearSize
       import errorDiagnostics.emptyDiagnostics
 
       // A positioned halt: the parser's offset refers to the parts joined with a one-character

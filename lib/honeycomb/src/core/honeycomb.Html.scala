@@ -45,7 +45,7 @@ import anticipation.*
 import contextual.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import gesticulate.*
 import gossamer.*
@@ -690,12 +690,12 @@ object Html extends Tag.Container
   case class Path(steps: List[Path.Step] = Nil) derives Discernible:
     def element(label: BaseText, ordinal: Int = 1): Path =
       // a path is as short as the document is deep
-      import denominative.dysasymptotics.linearEdit
+      import proscenium.dysasymptotics.linearEdit
       Path(steps :+ Path.Step.Element(label, ordinal))
 
     def attribute(name: BaseText): Path =
       // a path is as short as the document is deep
-      import denominative.dysasymptotics.linearEdit
+      import proscenium.dysasymptotics.linearEdit
       Path(steps :+ Path.Step.Attribute(name))
 
   // Walks a `Document[Html]`'s position index to resolve a `Path` to a source `Position`;
@@ -2337,7 +2337,7 @@ object Html extends Tag.Container
 
         case node: Node =>
           // one child is added, by an operator which names that single addition
-          import denominative.dysasymptotics.linearEdit
+          import proscenium.dysasymptotics.linearEdit
           Element(label, attributes, children :+ node, foreign)
 
       . of[this.Topic]

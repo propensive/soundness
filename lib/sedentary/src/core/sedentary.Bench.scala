@@ -63,7 +63,7 @@ import systems.javaBaseSystem
 import threads.platformThreads
 import workingDirectories.javaBaseWorkingDirectory
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Bench:
   // The staged measurement harness, shared by every cell of every plan: warmup, doubling

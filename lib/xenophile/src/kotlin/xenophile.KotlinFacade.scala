@@ -50,7 +50,7 @@ import murmuration.to
 // Kotlin metadata declares a member's parameters and default flags as short, declaration-sized
 // lists, read positionally against the arity the metadata itself supplies, so `size`, `skip` and
 // indexed access on `List` are acknowledged as linear here.
-import denominative.dysasymptotics.{linearAccess, linearSize}
+import proscenium.dysasymptotics.{linearAccess, linearSize}
 import rudiments.sortingAlgorithms.timsort
 
 // The macro engine behind `Facade`: resolves member accesses against `KotlinDialect`'s

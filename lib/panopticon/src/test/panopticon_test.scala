@@ -33,7 +33,7 @@
 package panopticon
 
 import soundness.*
-import denominative.dysasymptotics.linearAccess // the suite indexes small fixture lists
+import proscenium.dysasymptotics.linearAccess // the suite indexes small fixture lists
 
 import dysasymptotics.linearEdit // the single edit is what is under test
 

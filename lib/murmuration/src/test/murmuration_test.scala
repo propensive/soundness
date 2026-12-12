@@ -34,8 +34,8 @@
 package murmuration
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
-import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
+import proscenium.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 import murmuration.subsumes
 

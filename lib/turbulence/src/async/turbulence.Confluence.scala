@@ -70,7 +70,7 @@ object Confluence:
     val block: Int = buffering.transfer(addressable0.substrate)
 
     // The sources are counted once, as the confluence is made.
-    import denominative.size, denominative.dysasymptotics.linearSize
+    import denominative.size, proscenium.dysasymptotics.linearSize
     val count: Int = sources.size
 
     val queue: juc.ArrayBlockingQueue[AnyRef] =

@@ -35,7 +35,7 @@ package tarantula
 import scala.language.experimental.pureFunctions
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
 
 import charsets.utf8Charset
 import codepages.utf8Codepage

@@ -43,7 +43,7 @@ import vacuous.*
 
 // Index paths are tree-depth-short, so the linear `last` and `lead` they need are
 // acknowledged rather than avoided.
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import rudiments.*
 import symbolism.*
 import rudiments.sortingAlgorithms.timsort
@@ -311,7 +311,7 @@ private[xylophone] object XPathEngine:
     then List(Locus(locus.document, locus.path, locus.subject, Unset))
     else
       // a path is as short as the document is deep
-      import denominative.dysasymptotics.linearEdit
+      import proscenium.dysasymptotics.linearEdit
       locus.path.occupied.lay(Nil): path => List(resolve(locus.document, path.lead))
 
   // Nearest-first, as a reverse axis requires for proximity positions.

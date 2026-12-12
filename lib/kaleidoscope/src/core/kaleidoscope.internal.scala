@@ -48,7 +48,7 @@ import praxinoscope.*
 import prepositional.*
 import vacuous.*
 
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import murmuration.map
 import rudiments.{head, occupied, tail, total}
 

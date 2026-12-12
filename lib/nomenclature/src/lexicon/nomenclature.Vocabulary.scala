@@ -47,7 +47,7 @@ import zephyrine.*
 import charsets.utf8Charset
 import textSanitizers.skipSanitizer
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Vocabulary:
   def apply[source: Streamable by Data over Credit, transport](adjectives: source, animals: source)

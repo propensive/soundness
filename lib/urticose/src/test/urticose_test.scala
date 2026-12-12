@@ -36,7 +36,7 @@ import soundness.*
 import fulminate.errorDiagnostics.stackTracesDiagnostics
 import strategies.throwUnsafely
 import urticose.teletypeables.urlTeletype
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import alphabets.hexUpperCase
 
 object Tests extends Suite("internet", m"Urticose tests"):

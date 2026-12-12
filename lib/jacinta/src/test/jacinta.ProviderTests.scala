@@ -33,16 +33,16 @@
 package jacinta
 
 import soundness.*
-import denominative.dysasymptotics.linearAccess // the suite indexes small fixture lists
-import denominative.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
-import denominative.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
+import proscenium.dysasymptotics.linearAccess // the suite indexes small fixture lists
+import proscenium.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 import codepages.utf8Codepage
 import emailAddressInterfaces.soundnessEmailAddress
 import errorDiagnostics.stackTracesDiagnostics
 import strategies.throwUnsafely
 import urlInterfaces.soundnessUrl
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 case class Violations(reasons: List[Json.Provider.Error.Reason])(using Diagnostics)
 extends Error(m"${reasons.size} violations")

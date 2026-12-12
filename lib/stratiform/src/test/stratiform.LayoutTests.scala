@@ -36,7 +36,7 @@ import soundness.*
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
-import denominative.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
 
 // The layout annotations of a derived schema (TEL §20): `@key`, `@index`, `@encoding`, `@width`
 // and `@intern` on the fields of a case class declare, in the schema derived from it, what a

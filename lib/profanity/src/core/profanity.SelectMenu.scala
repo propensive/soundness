@@ -41,7 +41,7 @@ import vacuous.*
 
 // A menu's options are a short, hand-written list, so a linear scan for the current option
 // and linear indexing into the list are proportionate.
-import denominative.dysasymptotics.{linearAccess, linearSize}
+import proscenium.dysasymptotics.{linearAccess, linearSize}
 
 case class SelectMenu[item](options: List[item], current: item)
 extends Question[item]:

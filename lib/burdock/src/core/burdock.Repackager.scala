@@ -56,7 +56,7 @@ import errorDiagnostics.emptyDiagnostics
 import parasite.probates.cancelProbate
 import parasite.threads.virtualThreads
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import filesystemBackends.javaBaseFilesystem
 import murmuration.to
 

@@ -37,7 +37,7 @@ import scala.annotation.*
 import contingency.*
 import denominative.*
 import rudiments.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Factoradic:
   def apply(sequence: List[Int]): Factoradic raises Permutation.Error =

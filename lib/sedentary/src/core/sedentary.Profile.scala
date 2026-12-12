@@ -49,7 +49,7 @@ import hellenism.*
 import jacinta.*
 import prepositional.*
 import rudiments.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import probably.*
 import serpentine.*
 import superlunary.*

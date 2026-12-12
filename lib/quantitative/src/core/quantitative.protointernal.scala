@@ -149,7 +149,7 @@ trait protointernal extends caps.Pure:
 
     def sub(dimension: DimensionRef, unit: UnitRef, power: Int): UnitsMap =
       // one dimension's unit is replaced, among the handful a quantity has
-      import denominative.dysasymptotics.linearEdit
+      import proscenium.dysasymptotics.linearEdit
       new UnitsMap(map.define(dimension, UnitPower(unit, power)))
 
     def unit(dimension: DimensionRef): Optional[UnitRef] = map.at(dimension).let(_.ref)

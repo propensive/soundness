@@ -33,7 +33,7 @@
 package proscenium
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
 
 // Instances with hashes made bad on purpose, to drive a table kept by an instance hard.
 // They can be written here, and nowhere outside this package.

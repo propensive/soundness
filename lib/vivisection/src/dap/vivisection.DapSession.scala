@@ -49,7 +49,7 @@ import denominative.*
 
 // A stack trace's frame count is part of the protocol's response, so counting the trace is
 // unavoidable; a stack is short and has just been built by traversing it.
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
 import gigantism.*

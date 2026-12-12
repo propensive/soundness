@@ -36,7 +36,7 @@ import anticipation.*
 import delicious.*
 import dendrology.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import escapade.*
 import gossamer.*
 import proscenium.*

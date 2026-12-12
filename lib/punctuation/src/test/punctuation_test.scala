@@ -37,7 +37,7 @@ import soundness.*
 import strategies.throwUnsafely
 
 import htmlDoms.whatwg
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // The suite's own classloader: under fume the suite (and its `mdspec.json` resource) lives in
 // an isolating classloader, not the system one.

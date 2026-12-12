@@ -41,7 +41,7 @@ import soundness.*
 import harlequin.Fragment
 
 import ambience.systems.javaBaseSystem
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import harlequin.SourceCode.Token
 
 // A top-level definition, for the qualified name of a completion: its `$package` carrier is

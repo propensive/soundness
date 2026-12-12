@@ -38,7 +38,7 @@ import scala.collection.immutable.Vector
 import anticipation.*
 import aviation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import escapade.*
 import gossamer.*
 import hieroglyph.*

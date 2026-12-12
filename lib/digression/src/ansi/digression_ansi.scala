@@ -34,7 +34,7 @@ package digression
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import escapade.*
 import escritoire.*
 import gossamer.*

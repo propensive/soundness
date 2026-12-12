@@ -36,7 +36,7 @@ import scala.annotation.targetName
 import scala.collection.immutable.Seq
 
 import soundness.*
-import denominative.dysasymptotics.linearAccess // the suite indexes small fixture lists
+import proscenium.dysasymptotics.linearAccess // the suite indexes small fixture lists
 
 // Adversaria's accessors are panopticon lenses (#490), which puts `panopticon.Filter` on this
 // classpath. This suite is `package facsimile`, but a package member declared in another file
@@ -57,7 +57,7 @@ import _root_.java.util.zip as juz
 import _root_.javax.crypto as jc
 import _root_.javax.crypto.spec as jcs
 import pneumatic.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // These fixtures assemble PDF and font byte streams from many small pieces. A `Concatenable`
 // result is fresh, so joining two `Data` values means freezing once at the join; this keeps the
