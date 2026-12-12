@@ -55,7 +55,7 @@ trait TermShapes:
 
     def apply(scrutinee: Term, cases: List[Case])(using Quotes): Match =
       given Contexts.Context = context
-      val raw = List.iterator(cases).map(value => Universal.cast[tpd.CaseDef](value.rawTree)).toList
+      val raw = lowered(cases)(value => Universal.cast[tpd.CaseDef](value.rawTree))
       positioned(tpd.Match(scrutinee.tree, raw))
 
     def unapply(term: Match): (Term, List[Case]) = (term.scrutinee, term.cases)
@@ -193,7 +193,7 @@ trait TermShapes:
     // compiler's own `element*`, which `Term.variadic` ascribes.
     def apply(element: Type, elements: Term*)(using Quotes): Repeated =
       given Contexts.Context = context
-      val raw = List.iterator(elements).map(_.tree).toList
+      val raw = lowered(elements)(_.tree)
       positioned(tpd.SeqLiteral(raw, typeTree(element.rawType)))
 
     def unapplySeq(term: Repeated): Some[scala.Seq[Term]] =
@@ -278,7 +278,7 @@ trait TermShapes:
 
     val parent = Universal.cast[stock.TypeRepr](interface.rawType)
     val parents = scala.List(stock.Inferred(stock.TypeRepr.of[Object]), stock.Inferred(parent))
-    val declared = List.iterator(methods).map(Universal.cast[stock.Symbol](_)).toList
+    val declared = lowered(methods)(Universal.cast[stock.Symbol](_))
 
     def declarations(owner: stock.Symbol): scala.List[stock.Symbol] = declared.map: method =>
       stock.Symbol.newMethod

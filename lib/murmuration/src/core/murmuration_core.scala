@@ -258,6 +258,32 @@ extension [self](self: self)(using traversable: self is Traversable)
 // The choice of sorting algorithm, imported by name to make it. Only one may be in scope: two
 // would make every `sorted` and `order` ambiguous, which is the intended way of saying that a
 // program sorts with one algorithm unless it says otherwise at the call site.
+// Conversion to a requested shape, which may be a proper type or an unapplied constructor:
+// `chars.to[List]`, `text.to[Set]`, `pairs.to[Map]`. `transparent inline` so the
+// umbrella export forwards it by inlining: a plain def's path-dependent result fails at the
+// cross-package forwarder (#1411), and the result cannot be bound as a second type parameter here
+// because the explicit `form` argument precludes partial type application.
+//
+// The generic receiver coexists with the receiver-specific `to`s (quantitative's
+// `quantity.convert[Pounds]`, the tuple `to[Product]` below) because extension
+// resolution falls through when no `Convertible` instance is found. It is here, beside
+// `Convertible`, so that the libraries beneath `rudiments` have it. The bracket form
+// `xs.to[List]` is the normal spelling; the parens Factory form `xs.to(List)` survives in three
+// cases: on `Iterator`/`IterableOnce` receivers, which have no `Traversable` instance and so no
+// `Convertible`; inside `transparent inline` contexts where the type parameter cannot be
+// elaborated; and where no expected type pins `convertible.Result`, leaving the bare type
+// constructor unapplied.
+extension [self](self: self)
+  transparent inline def to[form <: AnyKind](using convertible: self is Convertible in form)
+  :   convertible.Result =
+
+    convertible.convert(self)
+
+// A tuple as the product whose fields it has. It is with the `to` above because two
+// extensions of one name are overloads only where one package defines them both.
+extension [tuple <: Tuple](tuple: tuple)
+  def to[product: scala.deriving.Mirror.ProductOf]: product = product.fromProduct(tuple)
+
 package sortingAlgorithms:
   given timsort: SortAlgorithm = SortAlgorithm.timsorted(_, _)
   given powersort: SortAlgorithm = SortAlgorithm.powersorted(_, _)

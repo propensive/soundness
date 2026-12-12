@@ -134,10 +134,7 @@ object Quotable:
 
       def quote(array: Array[element]^{})(using Quotes): Term of (Array[element]^{}) =
         given Lucid[element] = lucid
-        val terms: List[Term of element] = array.fold(List[Term of element]()): (terms, next) =>
-          List.append(terms, quotable.quote(next))
-
-        Term.arrayOf[element](terms)
+        Term.arrayOf[element](terms(array))
 
   given sequence: [element: Quotable as quotable] => (lucid: Quotes ?-> Lucid[element])
   =>  Sequence[element] is Quotable =
@@ -146,7 +143,7 @@ object Quotable:
 
       def quote(sequence: Sequence[element])(using Quotes): Term of Sequence[element] =
         given Lucid[element] = lucid
-        val elements = Term.variadic[element](terms(Sequence.iterator(sequence)))
+        val elements = Term.variadic[element](terms(sequence))
         '{Sequence[element](${elements.expr}*)}.term
 
   // Writing a chain out forces the whole of it, since a term which is constant cannot be
@@ -158,7 +155,7 @@ object Quotable:
 
       def quote(chain: Chain[element])(using Quotes): Term of Chain[element] =
         given Lucid[element] = lucid
-        val elements = Term.variadic[element](terms(Chain.iterator(chain)))
+        val elements = Term.variadic[element](terms(chain))
         '{Chain[element](${elements.expr}*)}.term
 
   given set: [element: Quotable as quotable] => (lucid: Quotes ?-> Lucid[element])
@@ -169,7 +166,7 @@ object Quotable:
       def quote(set: Set[element])(using Quotes): Term of Set[element] =
         given Lucid[element] = lucid
         val instance = discernible[element]
-        val elements = Term.variadic[element](terms(Set.iterator(set)))
+        val elements = Term.variadic[element](terms(set))
         '{Set[element](${elements.expr}*)(using ${instance.expr})}.term
 
   given map: [key: Quotable, value: Quotable]
@@ -182,7 +179,7 @@ object Quotable:
         given Lucid[key] = keyLucid
         given Lucid[value] = valueLucid
         val instance = discernible[key]
-        val entries = Term.variadic[(key, value)](terms(Map.iterator(map)))
+        val entries = Term.variadic[(key, value)](terms(map))
         '{Map[key, value](${entries.expr}*)(using ${instance.expr})}.term
 
   given ledger: [key: Quotable, value: Quotable]
@@ -195,7 +192,7 @@ object Quotable:
         given Lucid[key] = keyLucid
         given Lucid[value] = valueLucid
         val instance = discernible[key]
-        val entries = Term.variadic[(key, value)](terms(Ledger.iterator(ledger)))
+        val entries = Term.variadic[(key, value)](terms(ledger))
         '{Ledger[key, value](${entries.expr}*)(using ${instance.expr})}.term
 
   // The term which makes a value of a class from the terms of its fields, in the order its
@@ -208,7 +205,7 @@ object Quotable:
 
     val tree: tpd.Tree = tpe match
       case reference: Types.TermRef => tpd.ref(reference)
-      case _                        => tpd.New(tpe, List.iterator(fields).map(_.tree).toList)
+      case _                        => tpd.New(tpe, lowered(fields)(_.tree))
 
     Universal.cast[Term of product](positioned[Term](tree))
 
@@ -226,11 +223,14 @@ object Quotable:
         other
 
   // The term of each of some values, in order.
-  private def terms[element](elements: scala.collection.Iterator[element])
-    ( using quotable: element is Quotable, quotes: Quotes )
+  private def terms[collection, element](elements: collection)
+    ( using traversable: collection is Traversable by element,
+            quotable:    element is Quotable,
+            quotes:      Quotes )
   :   List[Term of element] =
 
-    List.from(elements.map(quotable.quote(_)))
+    List.build[Term of element]: builder =>
+      elements.foreach: element => builder.add(quotable.quote(element))
 
   // The instance by which the elements of a set, or the keys of a map, are told apart, found
   // where the macro is expanded: the collection is made again there, and needs it.

@@ -200,7 +200,7 @@ object Spliceable:
 
     def splice(term: Term of Sequence[element])(using Quotes): Optional[Sequence[element]] =
       present(elements[element](term, "proscenium.Sequence")): list =>
-        Sequence.from(List.iterator(list))
+        list.to[Sequence]
 
   // There is none for a `Chain`: to read one eagerly would misrepresent its lazy shape.
 
@@ -208,7 +208,7 @@ object Spliceable:
     type Self = Set[element]
 
     def splice(term: Term of Set[element])(using Quotes): Optional[Set[element]] =
-      present(elements[element](term, "proscenium.Set"))(list => Set.from(List.iterator(list)))
+      present(elements[element](term, "proscenium.Set"))(_.to[Set])
 
   given map: [key: {Spliceable, Discernible}, value: Spliceable]
   =>  ((key, value) is Spliceable)
@@ -218,7 +218,7 @@ object Spliceable:
 
       def splice(term: Term of Map[key, value])(using Quotes): Optional[Map[key, value]] =
         present(elements[(key, value)](term, "proscenium.Map")): list =>
-          Map.from(List.iterator(list))
+          list.to[Map]
 
   given ledger: [key: {Spliceable, Discernible}, value: Spliceable]
   =>  ((key, value) is Spliceable)
@@ -228,7 +228,7 @@ object Spliceable:
 
       def splice(term: Term of Ledger[key, value])(using Quotes): Optional[Ledger[key, value]] =
         present(elements[(key, value)](term, "proscenium.Ledger")): list =>
-          Ledger.from(List.iterator(list))
+          list.to[Ledger]
 
   // The values of the elements of a collection's literal: of a term which applies the `apply`
   // of the collection's companion to them, whether written out one by one or as a repeated

@@ -134,7 +134,7 @@ object Pattern extends scala.caps.Pure:
 
     def apply(patterns: Pattern*)(using Quotes): Alternatives =
       given Contexts.Context = context
-      positioned(tpd.Alternative(List.iterator(patterns).map(_.rawTree).toList))
+      positioned(tpd.Alternative(lowered(patterns)(_.rawTree)))
 
     def unapplySeq(pattern: Alternatives): Some[scala.Seq[Pattern]] =
       Some(Universal.cast[tpd.Alternative](pattern.rawTree).trees.map(wrap(_)))

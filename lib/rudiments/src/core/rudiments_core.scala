@@ -397,29 +397,6 @@ extension [self, result](value: self)
       case _ =>
         if traversable.traverse(value).exists(_ => true) then truncable.lead(value) else Unset
 
-// Conversion to a requested shape, which may be a proper type or an unapplied constructor:
-// `chars.to[List]`, `text.to[Set]`, `pairs.to[Map]`. `transparent inline` so the
-// umbrella export forwards it by inlining: a plain def's path-dependent result fails at the
-// cross-package forwarder (#1411), and the result cannot be bound as a second type parameter here
-// because the explicit `form` argument precludes partial type application.
-//
-// The generic receiver coexists with the receiver-specific `to`s (quantitative's
-// `quantity.convert[Pounds]`, the tuple `to[Product]` below) because extension resolution falls
-// through when no `Convertible` instance is found. The bracket form `xs.to[List]` is the
-// normal spelling; the parens Factory form `xs.to[List]` survives in four cases: below
-// `rudiments`, where this extension is not in scope; on `Iterator`/`IterableOnce` receivers,
-// which have no `Traversable` instance and so no `Convertible`; inside `transparent inline`
-// contexts where the type parameter cannot be elaborated; and where no expected type pins
-// `convertible.Result`, leaving the bare type constructor unapplied.
-extension [self](self: self)
-  transparent inline def to[form <: AnyKind](using convertible: self is Convertible in form)
-  :   convertible.Result =
-
-    convertible.convert(self)
-
-extension [tuple <: Tuple](tuple: tuple)
-  def to[product: Mirror.ProductOf]: product = product.fromProduct(tuple)
-
 extension [value](iterables: Iterable[Iterable[value]])
   def intercalate(between: Iterable[value] = Iterable()): Iterable[value] =
     if iterables.nil then Iterable() else iterables.reduceLeft(_ ++ between ++ _)
