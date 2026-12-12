@@ -109,14 +109,17 @@ object internal:
               case Right(subjectDescent) =>
                 topic(Type[base]).let:
                   case Right(baseDescent) =>
-                    val ascent: Int = List.size(subjectDescent) - List.size(baseDescent)
+                    // A path is a few names deep, and each descent is counted once where
+                    // the relation is expanded.
+                    import dysasymptotics.linearSize
+                    val ascent: Int = subjectDescent.size - baseDescent.size
 
                     Type.Constant(ascent).absolve match
                       case '[type limit <: Int; limit] =>
                         topic(Type[target]).let:
                           case Right(targetDescent) =>
                             val descent =
-                              without(targetDescent.reverse, List.size(baseDescent)).reverse
+                              without(targetDescent.reverse, baseDescent.size).reverse
 
                             tuple(descent).absolve match
                               case '[type tuple <: Tuple; tuple] =>
@@ -170,7 +173,9 @@ object internal:
     case _                      => list
 
   private def calculate(left: List[String], right: List[String])(using Quotes): Type =
-    val difference = List.size(left) - List.size(right)
+    // A path is a few names deep, and each side is counted once.
+    import dysasymptotics.linearSize
+    val difference = left.size - right.size
     val left0 = without(left, difference)
     val right0 = without(right, -difference)
 

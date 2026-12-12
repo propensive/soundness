@@ -568,7 +568,7 @@ object Tar:
     def serialize: Iterator[Data]^ = this match
       case sparse: Sparse if sparse.segments.size > 4 =>
         Iterator(header)
-        . concat(Iterator.from(List.iterator(Entry.sparseExtensionBlocks(sparse.segments.skip(4)))))
+        . concat(Entry.sparseExtensionBlocks(sparse.segments.skip(4)).iterator)
         . concat(dataBlocks)
 
       case _ =>

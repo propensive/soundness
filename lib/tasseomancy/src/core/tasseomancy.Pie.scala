@@ -87,7 +87,7 @@ object Pie:
         val labels = columnOf(data).marks.map(_.category)
 
         val (same, _) = labels.fold((labels.size == fit.labels.size, 0)): (acc, label) =>
-          (acc(0) && Sequence.at(fit.labels, acc(1)) == label, acc(1) + 1)
+          (acc(0) && fit.labels.at(acc(1).z).lay(false)(_ == label), acc(1) + 1)
 
         same
 

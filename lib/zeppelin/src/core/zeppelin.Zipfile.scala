@@ -572,11 +572,11 @@ case class Zipfile
     // Each entry's payload stream is opened only when the serialization reaches it, and
     // drained in bounded chunks: the records are described, and `flatMap` opens one at a time.
     val local =
-      Iterator.from(List.iterator(records)).flatMap: (entry, _, header, descriptor, _) =>
+      records.iterator.flatMap: (entry, _, header, descriptor, _) =>
         Zipfile.Local(entry, header, descriptor)
 
     prefixIterator
     . concat(local)
-    . concat(Iterator.from(List.iterator(central)))
-    . concat(Iterator.from(List.iterator(tail)))
+    . concat(central.iterator)
+    . concat(tail.iterator)
     . stream

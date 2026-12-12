@@ -207,10 +207,10 @@ object internal:
 
                               argument
 
-                      val application: Term = List.size(method.parameters) match
-                        case 1 => Term.Apply('target.term.select(method), arguments*)
+                      val application: Term = method.parameters match
+                        case _ :: Nil => Term.Apply('target.term.select(method), arguments*)
 
-                        case 2 =>
+                        case _ :: _ :: Nil =>
                           Term.Apply
                             ( Term.Apply('target.term.select(method), arguments*),
                               'client.untyped )
@@ -288,11 +288,11 @@ object internal:
 
                             argument
 
-                      val application: Term = List.size(method.parameters) match
-                        case 0 => 'target.term.select(method)
-                        case 1 => Term.Apply('target.term.select(method), arguments*)
+                      val application: Term = method.parameters match
+                        case Nil => 'target.term.select(method)
+                        case _ :: Nil => Term.Apply('target.term.select(method), arguments*)
 
-                        case 2 =>
+                        case _ :: _ :: Nil =>
                           Term.Apply
                             ( Term.Apply('target.term.select(method), arguments*),
                               'client.untyped )

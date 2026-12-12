@@ -235,7 +235,9 @@ extension [textual: Textual as instance](text: textual)
   // the width comes back with single spaces, and a single word comes back alone.
   def justify(width: Int): textual =
     val words = text.words
-    val gaps = List.size(words) - 1
+    // The words of the line are counted once, to share the space among the gaps.
+    import dysasymptotics.linearSize
+    val gaps = words.size - 1
 
     def extent(todo: List[textual], total: Int): Int = todo match
       case word :: more => extent(more, total + textual.length(word))

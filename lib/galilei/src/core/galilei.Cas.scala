@@ -136,7 +136,7 @@ object Cas:
 
   given traversable: [algorithm <: Algorithm, cas <: Cas in algorithm]
   =>  cas is Traversable by (Digest in algorithm) =
-    cas => Iterator.from(List.iterator(safely(cas.digests).or(Nil)))
+    cas => safely(cas.digests).or(Nil).iterator
 
   given inclusive: [algorithm <: Algorithm, cas <: Cas in algorithm]
   =>  cas is Inclusive by (Digest in algorithm) =

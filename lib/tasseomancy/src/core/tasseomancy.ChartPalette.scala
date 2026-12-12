@@ -36,6 +36,7 @@ import denominative.*
 import iridescence.*
 import prepositional.*
 import rudiments.*
+import vacuous.*
 
 object ChartPalette:
   // The no-import default: a light palette with a categorical ramp of eight distinguishable
@@ -65,4 +66,4 @@ trait ChartPalette extends Palette:
   def text: Color in Srgb
 
   def color(index: Int): Color in Srgb =
-    if series.size == 0 then foreground else Sequence.at(series, index%series.size)
+    if series.size == 0 then foreground else series.at((index%series.size).z).or(foreground)

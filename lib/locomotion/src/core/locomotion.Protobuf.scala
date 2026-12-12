@@ -147,9 +147,9 @@ trait Protobuf2:
 
       // A single in-memory block — the common case — is decoded in place, not copied.
       def aggregate(bytes: Chain[Data]): value in Protobuf =
-        val message =
-          if !bytes.nil && Chain.tail(bytes).nil then Protobuf.message(Chain.head(bytes))
-          else Protobuf.message(Aggregable.bytesData.aggregate(bytes))
+        val message = bytes match
+          case block #:: rest if rest.nil => Protobuf.message(block)
+          case _                          => Protobuf.message(Aggregable.bytesData.aggregate(bytes))
 
         Universal.cast[value in Protobuf](message.as[value])
 

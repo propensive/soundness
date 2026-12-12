@@ -107,7 +107,7 @@ object Stream:
   def apply[medium](chain: Chain[medium])(using addressable0: medium is Addressable)
   :   (Stream[medium] over Credit)^{caps.any} =
 
-    apply(Iterator.from(Chain.iterator(chain)))
+    apply(chain.iterator)
 
   // Adapts a chunk iterator (the legacy interoperation shape) into a stream.
   // Demand bounds only how much of each chunk is exposed per refill, not the

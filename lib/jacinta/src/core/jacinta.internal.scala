@@ -148,7 +148,7 @@ object internal:
   // The type of a field of the record at a schema position.
   private def fieldType(position: Type, name: String)(using Quotes): Type =
     position.classSymbol.let: classSymbol =>
-      List.iterator(classSymbol.fields).find(_.name.s == name).getOrElse(Unset)
+      classSymbol.fields.seek(_.name.s == name)
 
     . let(position.memberType(_))
     . or(halt(m"the schema position ${position.show} has no field $name"))
@@ -1043,8 +1043,12 @@ object internal:
       case _ =>
         ()
 
-    if List.size(classSymbol.constructor.parameters) != 1 then
-      halt(m"staged parsing requires a single parameter list; use `Json.Parsable.derived`")
+    classSymbol.constructor.parameters match
+      case _ :: Nil =>
+        ()
+
+      case _ =>
+        halt(m"staged parsing requires a single parameter list; use `Json.Parsable.derived`")
 
     def kindOf(fieldType: Type): StagedKind =
       if fieldType =:= Type[Int] then IntK

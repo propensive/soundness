@@ -3269,18 +3269,20 @@ object Xml extends Tag.Container
 
     private[xylophone] def utf8(chain: Chain[BaseText]): Chain[Data] =
       def encode(todo: Chain[BaseText], carry: String): Chain[Data] =
-        if todo.nil then
-          if carry.isEmpty then Chain.empty else Chain(utf8(carry.tt))
-        else
-          val chunk = carry + Chain.head(todo).s
-          val length = chunk.length
+        todo match
+          case head #:: tail =>
+            val chunk = carry + head.s
+            val length = chunk.length
 
-          val (whole, rest) =
-            if length > 0 && chunk.charAt(length - 1).highSurrogate
-            then (chunk.substring(0, length - 1).nn, chunk.substring(length - 1).nn)
-            else (chunk, "")
+            val (whole, rest) =
+              if length > 0 && chunk.charAt(length - 1).highSurrogate
+              then (chunk.substring(0, length - 1).nn, chunk.substring(length - 1).nn)
+              else (chunk, "")
 
-          utf8(whole.tt) #:: encode(Chain.tail(todo), rest)
+            utf8(whole.tt) #:: encode(tail, rest)
+
+          case _ =>
+            if carry.isEmpty then Chain.empty else Chain(utf8(carry.tt))
 
       Chain.defer(encode(chain, ""))
 

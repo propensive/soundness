@@ -294,7 +294,7 @@ trait Json2 extends Json3:
         def aggregate(bytes: Chain[Data]): value in Json =
           // The parser consumes an `Iterator`, which only the stdlib view of a `Chain` offers.
           Universal.cast[value in Json]
-            ( Json.readJson(Iterator.from(Chain.iterator(bytes))).as[value] )
+            ( Json.readJson(bytes.iterator).as[value] )
 
         override def accept(stream: (Stream[Data] over Credit)^): value in Json =
           Universal.cast[value in Json](Json.readJson(stream).as[value])
@@ -3424,7 +3424,7 @@ object Json extends Json1, Dynamic:
       type Operand = Data
 
       // The parser consumes an `Iterator`, which only the stdlib view of a `Chain` offers.
-      def aggregate(bytes: Chain[Data]): Json = readJson(Iterator.from(Chain.iterator(bytes)))
+      def aggregate(bytes: Chain[Data]): Json = readJson(bytes.iterator)
       override def accept(stream: (Stream[Data] over Credit)^): Json = readJson(stream)
 
   given showable: Formatting => Json is Showable = _.root.show

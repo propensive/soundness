@@ -461,7 +461,7 @@ case class Tarfile
   // The raw 512-byte blocks of the archive, including the two trailing zero blocks.
   // Reach this externally through the `Streamable` given, i.e. `tarfile.source[Data]`.
   private[bitumen] def blocks: Iterator[Data]^ =
-    Iterator.from(List.iterator(entries))
+    entries.iterator
     . flatMap(Tarfile.Member(_, longNameFormat))
     . concat(Iterator(Tarfile.zeroBlock, Tarfile.zeroBlock))
 

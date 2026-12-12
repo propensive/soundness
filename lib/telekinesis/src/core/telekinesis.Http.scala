@@ -372,8 +372,8 @@ object Http:
 
           Stream
             ( Iterator(text.in[Data])
-              . concat(Iterator.from(List.iterator(frame(first))))
-              . concat(Iterator.from(List.iterator(frame(second))))
+              . concat(frame(first).iterator)
+              . concat(frame(second).iterator)
               . concat(Iterator.continually(pull()).keep(_.present).flatMap(_.lay(Nil)(frame)))
               . concat(Iterator(t"0\r\n\r\n".in[Data])) )
 

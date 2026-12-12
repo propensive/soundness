@@ -311,7 +311,7 @@ object Sorting:
     new Sorting(sorted.to[Sequence], identity(_), comparable)
 
   given traversable: [element, key] => Sorting[element, key] is Traversable by element =
-    sorting => Iterator.from(Sequence.iterator(sorting.elements))
+    sorting => sorting.elements.iterator
 
   given countable: [element, key] => Sorting[element, key] is Countable =
     sorting => sorting.elements.size

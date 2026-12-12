@@ -426,7 +426,9 @@ object internal:
     val arguments: List[Type] = parameters.bind: parameter =>
       fixed.seek(_(0) == parameter).lay(List[Type]()): pair => List(pair(1))
 
-    if List.size(arguments) == List.size(parameters) then arguments else Unset
+    // A type has a handful of parameters, counted once to see that each was given.
+    import dysasymptotics.linearSize
+    if arguments.size == parameters.size then arguments else Unset
 
   // A type without the `@uncheckedVariance` which a declaration puts on a use of its own type
   // parameter, at any depth in its type arguments. The annotation means nothing outside the

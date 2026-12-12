@@ -59,8 +59,8 @@ object Boxes:
           val position = fraction*(size - 1)
           val low = position.floor.toInt
           val high = position.ceiling.toInt
-          val below = Sequence.at(sorted, low)
-          val above = Sequence.at(sorted, high)
+          val below = sorted.at(low.z).or(0.0)
+          val above = sorted.at(high.z).or(below)
           below + (above - below)*(position - low)
 
       Summary(quantile(0.0), quantile(0.25), quantile(0.5), quantile(0.75), quantile(1.0))

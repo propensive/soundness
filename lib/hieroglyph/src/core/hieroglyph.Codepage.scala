@@ -126,11 +126,16 @@ extends Encodable, Findable:
     def recur(todo: Chain[Text], offset: Int = 0): Chain[Data] =
       val count = in.remaining
 
-      // `Chain`'s companion primitives: this loop runs once per buffer-load on the encoding
-      // hot path, where the typeclass route is overkill.
-      if !todo.nil then
-        val head = Chain.head(todo).s
-        in.put(head, offset, offset + count.min(head.length - offset))
+      // The stream is taken apart once for each buffer-load: what is left of its first text
+      // is how far a full read of the buffer would go.
+      val left: Optional[Int] = todo match
+        case text #:: _ =>
+          val head = text.s
+          in.put(head, offset, offset + count.min(head.length - offset))
+          head.length - offset
+
+        case _ =>
+          Unset
 
       in.flip()
       val status = encoder.encode(in, out, todo.nil).nn
@@ -150,9 +155,9 @@ extends Encodable, Findable:
 
       def continue =
         if todo.nil && !unfinished then Chain()
-        else if !todo.nil && count >= Chain.head(todo).s.length - offset
-        then recur(Chain.tail(todo), 0)
-        else recur(todo, offset + count)
+        else todo match
+          case _ #:: rest if left.lay(false)(count >= _) => recur(rest, 0)
+          case _                                         => recur(todo, offset + count)
 
       if data.length == 0 then continue else data #:: continue
 

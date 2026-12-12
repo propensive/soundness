@@ -92,7 +92,7 @@ abstract class Tabulation[text: ClassTag]():
       // The decorations are consumed one row at a time alongside `data`, which is shorter or
       // longer at will, so this is a `zipAll`, not a `zip`; strict, because the iterator is
       // exclusive and cannot be captured by a lazy chain.
-      val decorationIterator = Iterator.from(List.iterator(decorations2))
+      val decorationIterator = decorations2.iterator
 
       val rows: List[Table.Row[text]] = data.map: cells =>
         layout.tableRow(cells, decorationIterator.seek(_ => true)(Nil)(identity(_)))
