@@ -328,8 +328,8 @@ lib/harlequin/src/core/harlequin.SourceCode.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	1	
 lib/hellenism/src/core-jvm/hellenism.Loaders.scala	1	0	0	0	0	2	0	0	0	0	2	0	2	0	0	0	0	0
 lib/hellenism/src/core/hellenism.Classloader.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/hellenism/src/core/hellenism.Classpath.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0
-lib/hieroglyph/src/core/hieroglyph.Charset.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
-lib/hieroglyph/src/core/hieroglyph.Codepage.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
+lib/hieroglyph/src/core/hieroglyph.Charset.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	4
+lib/hieroglyph/src/core/hieroglyph.Codepage.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	3
 lib/hieroglyph/src/core/hieroglyph.CollationTable.scala	0	0	0	0	1	0	0	0	0	0	2	0	2	0	2	0	0	0
 lib/hieroglyph/src/core/hieroglyph.Normalization.scala	0	0	0	0	2	0	0	0	0	0	0	0	0	0	2	0	0	0
 lib/hieroglyph/src/core/hieroglyph.Unicode.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
@@ -709,7 +709,7 @@ lib/zephyrine/src/core/zephyrine.Handoff.scala	0	0	4	0	0	0	0	0	0	1	0	0	0	0	0	0	0
 lib/zephyrine/src/core/zephyrine.Producer.scala	0	0	2	0	3	1	0	0	11	0	0	0	0	0	0	0	0	2
 lib/zephyrine/src/core/zephyrine.Region.scala	0	0	0	0	0	1	0	0	2	0	0	0	0	0	0	0	0	0
 lib/zephyrine/src/core/zephyrine.Slate.scala	0	0	0	0	0	0	0	0	2	4	0	0	0	0	0	0	0	0
-lib/zephyrine/src/core/zephyrine.Stream.scala	0	0	2	0	0	0	0	0	5	1	0	0	0	0	0	0	0	0
+lib/zephyrine/src/core/zephyrine.Stream.scala	0	0	2	0	0	0	0	0	5	1	0	0	0	0	0	0	0	1
 lib/zephyrine/src/core/zephyrine.internal.scala	0	0	0	0	0	0	0	5	0	0	0	0	0	0	0	0	0	0
 lib/zephyrine/src/core/zephyrine_core.scala	0	0	5	0	0	0	0	0	10	3	0	0	0	0	0	0	0	0
 lib/zephyrine/src/test/zephyrine_test.scala	0	13	0	0	1	0	0	0	3	2	1	0	0	0	0	0	0	0

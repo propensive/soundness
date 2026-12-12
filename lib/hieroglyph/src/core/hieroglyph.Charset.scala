@@ -79,15 +79,11 @@ class Charset(val encoding: Encoding)(using val sanitizer: TextSanitizer) extend
     def recur(todo: Chain[Data], offset: Int = 0, total: Int = 0): Chain[Text] =
       val count = in.remaining
 
-      // The stream is taken apart once for each buffer-load: what is left of its first block
-      // is how far a full read of the buffer would go.
-      val left: Optional[Int] = todo match
-        case head #:: _ =>
-          in.put(Array.unsafeJvm(head), offset, in.remaining.min(head.length - offset))
-          head.length - offset
-
-        case _ =>
-          Unset
+      // `Chain`'s companion primitives: this loop runs once per buffer-load on the decoding
+      // hot path, where the typeclass route is overkill.
+      if !todo.nil then
+        val head = Chain.head(todo)
+        in.put(Array.unsafeJvm(head), offset, in.remaining.min(head.length - offset))
 
       in.flip()
 
@@ -106,9 +102,9 @@ class Charset(val encoding: Encoding)(using val sanitizer: TextSanitizer) extend
 
       def continue =
         if todo.nil && !status.isOverflow then Chain()
-        else todo match
-          case _ #:: rest if left.lay(false)(count >= _) => recur(rest, 0, total + left.or(0))
-          case _                                         => recur(todo, offset + count, total + count)
+        else if !todo.nil && count >= Chain.head(todo).length - offset
+        then recur(Chain.tail(todo), 0, total + Chain.head(todo).length - offset)
+        else recur(todo, offset + count, total + count)
 
       if text.nil then continue else text #:: continue
 
