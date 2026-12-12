@@ -255,7 +255,7 @@ lib/xylophone/src/core/xylophone.XPathEngine.scala	5	2	4
 lib/xylophone/src/core/xylophone.XPathReader.scala	15	0	25
 lib/xylophone/src/core/xylophone.Xml.scala	52	51	14
 lib/xylophone/src/core/xylophone.inlining.scala	1	0	1
-lib/xylophone/src/core/xylophone.internal.scala	21	17	4
+lib/xylophone/src/core/xylophone.internal.scala	20	17	4
 lib/yossarian/src/core/yossarian.Pty.scala	14	2	0
 lib/yossarian/src/core/yossarian.internal.scala	3	0	0
 lib/ypsiloid/src/core/ypsiloid.Yaml.scala	127	24	18
