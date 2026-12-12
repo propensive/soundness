@@ -53,8 +53,9 @@ object Affixable:
       def ends(data: Array[Byte]^{}, suffix: Array[Byte]^{}): Boolean =
         Array.ends(data, suffix)
 
-  // A list is walked from its head for a prefix. For a suffix both are measured, which is
-  // one pass of each, and the list is walked again from where the suffix would begin.
+  // A list is walked from its head for a prefix. For a suffix neither is measured: one walk
+  // of the list is sent ahead by as many elements as the suffix has, and a second then follows
+  // it to the end, so that the second stops where the suffix would begin.
   given list: [element, container <: List[element]] => (discernible: element is Discernible)
   =>  ( container is Affixable by List[element] ) =
     new Affixable:
@@ -65,8 +66,10 @@ object Affixable:
         matches(List.iterator(list), List.iterator(prefix))
 
       def ends(list: container, suffix: List[element]): Boolean =
-        val offset = List.size(list) - List.size(suffix)
-        offset >= 0 && matches(List.iterator(list).drop(offset), List.iterator(suffix))
+        val ahead = List.iterator(list)
+
+        advanced(ahead, List.iterator(suffix))
+        && matches(lagging(ahead, List.iterator(list)), List.iterator(suffix))
 
   given sequence: [element, container <: Sequence[element]]
   =>  ( discernible: element is Discernible )
@@ -83,6 +86,26 @@ object Affixable:
 
         offset >= 0
         && matches(Sequence.iterator(sequence).drop(offset), Sequence.iterator(suffix))
+
+  // Whether `elements` could be moved on by one element for each of `affix`, and was.
+  private def advanced[element]
+    ( elements: scala.collection.Iterator[element]^, affix: scala.collection.Iterator[element]^ )
+  :   Boolean =
+
+    if !affix.hasNext then true else if !elements.hasNext then false else
+      elements.next()
+      affix.next()
+      advanced(elements, affix)
+
+  // The walk `behind`, moved on by as many elements as `ahead` had left.
+  private def lagging[element]
+    ( ahead: scala.collection.Iterator[element]^, behind: scala.collection.Iterator[element]^ )
+  :   scala.collection.Iterator[element]^{behind} =
+
+    if !ahead.hasNext then behind else
+      ahead.next()
+      behind.next()
+      lagging(ahead, behind)
 
   // Whether every element of `affix` is the next of `elements`, which may go on beyond it.
   private def matches[element: Discernible as discernible]
