@@ -579,8 +579,6 @@ lib/syndesis/src/test/syndesis_test.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0
 lib/synesthesia/src/core/synesthesia.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/tarantula/src/image/tarantula_image.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0
 lib/tarantula/src/test/tarantula_test.scala	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/tasseomancy/src/core/tasseomancy.Histogram.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
-lib/tasseomancy/src/core/tasseomancy.StackedBars.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
 lib/tasseomancy/src/test/tasseomancy_test.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/telekinesis/src/core/telekinesis.Cookie.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/telekinesis/src/core/telekinesis.Http.scala	4	0	1	0	1	0	0	0	8	8	0	0	0	0	0	0	0	0

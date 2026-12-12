@@ -34,6 +34,7 @@ package tasseomancy
 
 import Framing.*
 import cartouche.*
+import denominative.*
 import murmuration.Traversable
 import prepositional.*
 import rudiments.*
@@ -58,29 +59,32 @@ object StackedBars:
     plottable[collection, y]: collection =>
       traversable.traverse(collection).map(columnOf(_)).to[List]
 
-  private def empty(count: Int): Sequence[Stack] =
-    var stacks: Sequence[Stack] = Sequence.empty
-
-    repeat(count):
-      stacks = stacks :+ Stack(0.0, 0.0)
-
+  // The stack of each band, which begins empty and is raised or lowered by each mark in turn.
+  // A band's index is one `Bands.index` gave, so it is within the array made for the bands.
+  private def empty(count: Int): Array[Stack]^ =
+    val stacks: Array[Stack]^ = Array.allocate[Stack](count)
+    stacks.fill(Stack(0.0, 0.0))
     stacks
 
-  private def totals(all: List[Column], bands: Bands): Sequence[Stack] =
-    var stacks = empty(bands.count)
+  private def totals(all: List[Column], bands: Bands): Array[Stack]^{} =
+    val stacks: Array[Stack]^ = empty(bands.count)
 
     all.foreach: column =>
       column.marks.foreach: mark =>
         bands.index(mark.category).let: band =>
-          val stack = Sequence.at(stacks, band)
+          raise(stacks, band, mark.y)
 
-          val updated =
-            if mark.y >= 0.0 then Stack(stack.positive + mark.y, stack.negative)
-            else Stack(stack.positive, stack.negative + mark.y)
+    Array.freeze(stacks)
 
-          stacks = Sequence.define(stacks, band, updated)
-
-    stacks
+  // Puts a mark of height `y` upon its band's stack, above it or below it by its sign, and
+  // gives the span the mark covers. The stacks are a parameter because an array is read
+  // through `at` as one, and not as the local value which made it.
+  private def raise(stacks: Array[Stack]^, band: Int, y: Double): (Double, Double) =
+    val stack = stacks.at(band.z).or(Stack(0.0, 0.0))
+    val from = if y >= 0.0 then stack.positive else stack.negative
+    val to = from + y
+    stacks(band) = if y >= 0.0 then Stack(to, stack.negative) else Stack(stack.positive, to)
+    (from, to)
 
   private def plottable[data, y: {Continuous as continuous, Calibration as calibration}]
     ( columns: data -> List[Column] )
@@ -132,7 +136,7 @@ object StackedBars:
         arrange:
           canvas(page)
           val axesParts = axes(frame, fit.bands, fit.ordinate)
-          var stacks = empty(fit.bands.count)
+          val stacks: Array[Stack]^ = empty(fit.bands.count)
           var index = 0
 
           val seriesParts = all.map: column =>
@@ -140,14 +144,7 @@ object StackedBars:
 
             val figures = column.marks.fold(List[Figure]()): (acc, mark) =>
               fit.bands.index(mark.category).lay(acc): band =>
-                val stack = Sequence.at(stacks, band)
-                val from = if mark.y >= 0.0 then stack.positive else stack.negative
-                val to = from + mark.y
-
-                val updated =
-                  if mark.y >= 0.0 then Stack(to, stack.negative) else Stack(stack.positive, to)
-
-                stacks = Sequence.define(stacks, band, updated)
+                val (from, to) = raise(stacks, band, mark.y)
                 val x0 = frame.x(fit.bands.centre(band)) - barWidth/2.0
                 val y0 = frame.y(fit.ordinate.unit(from))
                 val y1 = frame.y(fit.ordinate.unit(to))

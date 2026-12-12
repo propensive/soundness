@@ -73,17 +73,21 @@ object Histogram:
     val width = (fit.abscissa.upper - fit.abscissa.lower)/bins
     ((value - fit.abscissa.lower)/width).floor.toInt.max(0).min(bins - 1)
 
-  private def counts(fit: Histogram.Fit, values: Sequence[Double]): Sequence[Int] =
-    var tally: Sequence[Int] = Sequence.empty
+  // The count of the values in each bin, tallied in an array which is frozen once every value
+  // is counted. `bin` clamps its result to the bins there are, so each slot is one of the
+  // array's. The tallying is a method of its own because an array is read through `at` as a
+  // parameter, and not as the local value which made it: the instance for a local value's
+  // array is inferred over the capability the value hides.
+  private def counts(fit: Histogram.Fit, values: Sequence[Double]): Array[Int]^{} =
+    val tally: Array[Int]^ = Array.allocate[Int](fit.edges.size - 1)
+    count(tally, fit, values)
+    Array.freeze(tally)
 
-    repeat(fit.edges.size - 1):
-      tally = tally :+ 0
-
+  private def count(tally: Array[Int]^, fit: Histogram.Fit, values: Sequence[Double]): Unit =
     values.foreach: value =>
       val slot = bin(fit, value)
-      tally = Sequence.define(tally, slot, Sequence.at(tally, slot) + 1)
-
-    tally
+      val counted: Int = tally.at(slot.z).or(0)
+      tally(slot) = counted + 1
 
   private def mostCounted(fit: Histogram.Fit, all: List[(Text, Sequence[Double])]): Int =
     all.fold(0): (acc, entry) => counts(fit, entry(1)).fold(acc)(_.max(_))
@@ -171,7 +175,7 @@ object Histogram:
             var figures: List[Figure] = Nil
 
             while bin < bins do
-              val height = Sequence.at(tally, bin)
+              val height = tally.at(bin.z).or(0)
 
               if height > 0 then
                 val x0 = frame.left + bin*binWidth + (binWidth - groupWidth)/2.0 + index*barWidth
