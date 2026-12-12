@@ -37,6 +37,7 @@ import contingency.*
 import distillate.*
 import gossamer.*
 import prepositional.*
+import rudiments.*
 import spectacular.*
 import vacuous.*
 

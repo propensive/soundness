@@ -34,6 +34,7 @@ package soundness
 
 export
   murmuration.{Traversable, Reshapable, Mappable, Reversible, Inclusive, Convertible, reverse,
+      Affixable, starts, ends,
       has, map, remap, bind, flatMap, filter, withFilter, foreach, exists, fold, flat, trace,
       excerpt, group, distinct, deduplicate, zip, batched, span, partition, sweep, Keyed, keys,
       values, count, Intersectable, intersect, except, SortAlgorithm, Iterator}

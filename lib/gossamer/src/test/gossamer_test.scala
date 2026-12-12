@@ -1526,6 +1526,35 @@ object Tests extends Suite("text", m"Gossamer Tests"):
         . map(_.focus)
       . assert(_ == List("é"))
 
+    suite(m"Prefix and suffix tests on text"):
+      test(m"a text starts with a prefix"):
+        t"Elsinore".starts(t"Els")
+      . assert(_ == true)
+
+      test(m"a text does not start with another's prefix"):
+        t"Elsinore".starts(t"Dun")
+      . assert(_ == false)
+
+      test(m"a text starts and ends with the empty text"):
+        (t"Elsinore".starts(t""), t"Elsinore".ends(t""))
+      . assert(_ == (true, true))
+
+      test(m"a text ends with a suffix"):
+        t"Elsinore".ends(t"nore")
+      . assert(_ == true)
+
+      test(m"a text does not end with a longer text"):
+        t"nore".ends(t"Elsinore")
+      . assert(_ == false)
+
+      test(m"an ASCII text starts with a prefix given as text"):
+        (a"Dunsinane".starts(t"Dun"), a"Dunsinane".ends(t"Dun"))
+      . assert(_ == (true, false))
+
+      test(m"a text is chomped of its prefix and of its suffix"):
+        (t"Elsinore".chomp(t"Els"), t"Elsinore".chomp(t"nore", Rtl))
+      . assert(_ == (t"inore", t"Elsi"))
+
     suite(m"Collation"):
       // The reason is `NotAMember` rather than `MissingImplicitArgument` because `sort` is an
       // extension method: an extension whose implicit arguments cannot all be found is not

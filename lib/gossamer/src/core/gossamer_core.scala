@@ -176,6 +176,16 @@ extension [self, textual](words: self)
 // The ordinal-bounded `before`/`upto`/`from`/`after` now live in `rudiments`, alongside the
 // other generic positional operations over `Segmentable` and `Countable`.
 
+// Whether a textual value begins or ends with a text: asked of its plain text. A factory, like
+// `reversibleTextual` below and for its reason; each textual type publishes `given … is
+// Affixable by Text = affixableTextual` in its own companion, and `Text` has its own.
+def affixableTextual[textual](using textual0: textual is Textual): textual is Affixable by Text =
+  new Affixable:
+    type Self = textual
+    type Operand = Text
+    def starts(text: textual, prefix: Text): Boolean = textual0.text(text).s.startsWith(prefix.s)
+    def ends(text: textual, suffix: Text): Boolean = textual0.text(text).s.endsWith(suffix.s)
+
 // A textual value reverses to its own type. Exposed as a factory rather than a blanket given
 // because `Reversible`'s companion (in `rudiments`) cannot reference `Textual`, so a generic given
 // would not be in implicit scope; each textual type instead publishes `given … is Reversible =
@@ -304,12 +314,11 @@ extension [textual: Textual as instance](text: textual)
   def unkebab: List[textual] = text.cut("-".tt)
   def unsnake: List[textual] = text.cut("_".tt)
 
-  def starts(prefix: Text): Boolean = textual.text(text).s.startsWith(prefix.s)
-  def ends(suffix: Text): Boolean = textual.text(text).s.endsWith(suffix.s)
-
+  // `starts` and `ends` are murmuration's, through `Affixable`: a textual type's instance is
+  // `affixableTextual`, published in its companion.
   def chomp(affix: Text, bidi: Bidi = Ltr): textual = bidi match
-    case Ltr => if text.starts(affix) then text.skip(affix.length) else text
-    case Rtl => if text.ends(affix) then text.skip(affix.length, Rtl) else text
+    case Ltr => if textual.text(text).starts(affix) then text.skip(affix.length) else text
+    case Rtl => if textual.text(text).ends(affix) then text.skip(affix.length, Rtl) else text
 
 extension [textual: Textual { type Result = Char } as instance](text: textual)
   inline def lower: textual = textual.map(text)(_.toLower)

@@ -36,7 +36,7 @@ import scala.language.unsafeNulls
 
 import gossamer.*
 import murmuration.*
-import rudiments.{bind, each, seek, segment, to, unwind}
+import rudiments.{all, at, bind, each, seek, segment, to, unwind}
 
 import anticipation.*
 import contingency.*
@@ -180,7 +180,7 @@ object SchemaSignature:
     // predicate parameter cannot carry that freeze — `hashes.all(…)` fails capture
     // checking — so the size scan runs over the stdlib view. `forall` short-circuits
     // at the first mis-sized hash, as the iterator loop it replaces did.
-    if !hashes.stdlib.forall(_.length == cadence.hashSize)
+    if !hashes.all(_.length == cadence.hashSize)
     then abort(Bintel.Error(Bintel.Error.Reason.BadSignatureLength))
 
     Palimpsest(hashes.to[Sequence]).data
@@ -333,7 +333,7 @@ object SchemaSignature:
     // The components whose hash begins with `prefix`: none, one (denoted), or several (which an
     // acceptance treats as none, §8.4).
     def matching(prefix: Data): List[Lineage.Component] =
-      components.filter(_.hash.stdlib.startsWith(prefix.stdlib))
+      components.filter(_.hash.starts(prefix))
 
     // The shortest prefix of the named layer's hash, at least `minimum` bytes long, that no other
     // component of this lineage shares — the form an acceptance names a further component by.
@@ -415,7 +415,7 @@ object SchemaSignature:
   // library.
   case class Library(lineages: List[Lineage]):
     def byBase(prefix: Data): List[Lineage] =
-      lineages.filter(_.base.stdlib.startsWith(prefix.stdlib))
+      lineages.filter(_.base.starts(prefix))
 
     // The lineage and ordered component hashes a signature names, if some lineage of the
     // library serves it.
@@ -459,15 +459,11 @@ object SchemaSignature:
     import Tels.Resolution.Error.Reason
 
     val (base, layerHashes) = componentHashes(doc, axiom)
-    val names = schema.layers.stdlib.toList.map(_.name)
-
-    // Frozen `Data` elements do not survive the generic `zip`/`to[Map]` pair (the
-    // rebuilt element type loses its `^{}`), so the name-to-hash index is built on
-    // the stdlib view.
-    val byName = names.zip(layerHashes.stdlib).toMap
+    val names: List[Text] = schema.layers.to[List].map(_.name)
+    val byName: Map[Text, Data] = names.zip(layerHashes).to[Map]
 
     val chosen: List[Data] = selection.map: name =>
-      byName.getOrElse(name, abort(Tels.Resolution.Error(Reason.UnknownLayer(name))))
+      byName.at(name).or(abort(Tels.Resolution.Error(Reason.UnknownLayer(name))))
 
     // The selection is a linked list, so counting it is a walk; `linearSize` says so.
     val expectedCount = 1 + chosen.size
@@ -483,25 +479,31 @@ object SchemaSignature:
       // component library to name the diverging component.
       val reason = safely(decode(signature, base :: layerHashes)) match
         case decoded: List[Data] =>
-          // Frozen `Data` elements lose their `^{}` when they pass through a generic
-          // combinator's lambda parameter, so the component comparison stays on
-          // indexed stdlib views, where the element type is preserved verbatim.
-          val components = decoded.stdlib
+          // The first layer whose component is not the one which was selected, the three
+          // lists being walked together for as long as each has more.
+          def diverging(found: List[Data], wanted: List[Data], names: List[Text])
+          :   Optional[Tels.Resolution.Error.Reason] =
 
-          if components.isEmpty || !same(components.head, base) then Reason.BaseMismatch
-          else
-            val tail = components.tail.toIndexedSeq
-            val wanted = chosen.stdlib.toIndexedSeq
-            val names = selection.stdlib.toIndexedSeq
-            var idx = 0
-            var layerReason: Optional[Tels.Resolution.Error.Reason] = Unset
+            found match
+              case component :: found2 => wanted match
+                case hash :: wanted2 => names match
+                  case name :: names2 =>
+                    if !same(component, hash) then Reason.LayerMismatch(name)
+                    else diverging(found2, wanted2, names2)
 
-            while layerReason.absent && idx < tail.length && idx < wanted.length do
-              if !same(tail(idx), wanted(idx)) then layerReason = Reason.LayerMismatch(names(idx))
-              idx += 1
+                  case Nil => Unset
 
-            layerReason.or(Reason.Unverified(
-              t"the signature does not match the base and selected layers"))
+                case Nil => Unset
+
+              case Nil => Unset
+
+          decoded match
+            case first :: layers if same(first, base) =>
+              diverging(layers, chosen, selection).or(Reason.Unverified(
+                t"the signature does not match the base and selected layers"))
+
+            case _ =>
+              Reason.BaseMismatch
 
         case _ =>
           Reason.Unverified(
