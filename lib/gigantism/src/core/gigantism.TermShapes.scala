@@ -196,8 +196,8 @@ trait TermShapes:
       val raw = lowered(elements)(_.tree)
       positioned(tpd.SeqLiteral(raw, typeTree(element.rawType)))
 
-    def unapplySeq(term: Repeated): Some[scala.Seq[Term]] =
-      Some(Universal.cast[tpd.SeqLiteral](term.tree).elems.map(wrapTerm(_)))
+    def unapplySeq(term: Repeated): Some[List[Term]] =
+      Some(List.from(Universal.cast[tpd.SeqLiteral](term.tree).elems.map(wrapTerm(_))))
 
   // The shape of a term which makes a function value of a method: what a lambda ends in,
   // after the definition of the method which is its body.

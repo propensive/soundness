@@ -269,8 +269,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
 
     // Matched with its arguments written out, `Type.Applied(constructor, argument)`, or all
     // together, `Type.Applied(constructor, arguments*)`.
-    def unapplySeq(tpe: Applied): (Type, scala.Seq[Type]) =
-      (tpe.constructor, Universal.cast[scala.Seq[Type]](lowered(tpe.args)))
+    def unapplySeq(tpe: Applied): (Type, List[Type]) = (tpe.constructor, tpe.args)
 
     extension (tpe: Applied)
       def constructor: Type = wrapType(Universal.cast[Types.AppliedType](tpe.rawType).tycon)

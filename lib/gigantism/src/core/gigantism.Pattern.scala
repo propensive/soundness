@@ -136,8 +136,7 @@ object Pattern extends scala.caps.Pure:
       given Contexts.Context = context
       positioned(tpd.Alternative(lowered(patterns)(_.rawTree)))
 
-    def unapplySeq(pattern: Alternatives): Some[scala.Seq[Pattern]] =
-      Some(Universal.cast[tpd.Alternative](pattern.rawTree).trees.map(wrap(_)))
+    def unapplySeq(pattern: Alternatives): Some[List[Pattern]] = Some(pattern.patterns)
 
     extension (alternatives: Alternatives)
       def patterns: List[Pattern] =
@@ -153,8 +152,9 @@ object Pattern extends scala.caps.Pure:
   object Extractor:
     given test: TypeTest[Optional[Tree], Extractor] = shapeTest(_.isInstanceOf[tpd.UnApply])
 
-    def unapplySeq(pattern: Extractor): (Term, scala.Seq[Pattern]) =
-      (pattern.function, Universal.cast[tpd.UnApply](pattern.rawTree).patterns.map(wrap(_)))
+    def unapplySeq(pattern: Extractor): (Term, List[Pattern]) =
+      ( pattern.function,
+        List.from(Universal.cast[tpd.UnApply](pattern.rawTree).patterns.map(wrap(_))) )
 
     extension (extractor: Extractor)
       def function: Term = wrapTerm(Universal.cast[tpd.UnApply](extractor.rawTree).fun)

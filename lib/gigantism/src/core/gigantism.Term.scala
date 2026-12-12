@@ -397,8 +397,7 @@ object Term extends scala.caps.Pure, TermShapes:
 
     // Matched with its arguments written out, `Term.Apply(function, argument)`, or all
     // together, `Term.Apply(function, arguments*)`.
-    def unapplySeq(term: Apply): (Term, scala.Seq[Term]) =
-      (term.fun, Universal.cast[scala.Seq[Term]](lowered(term.args)))
+    def unapplySeq(term: Apply): (Term, List[Term]) = (term.fun, term.args)
 
     extension (term: Apply)
       def fun: Term = wrapTerm(Universal.cast[tpd.Apply](term.tree).fun)
@@ -417,9 +416,9 @@ object Term extends scala.caps.Pure, TermShapes:
       val raw = lowered(arguments)(argument => typeTree(argument.rawType))
       positioned(tpd.TypeApply(function.tree, raw))
 
-    def unapplySeq(term: TypeApply)(using Quotes): (Term, scala.Seq[Type]) =
+    def unapplySeq(term: TypeApply)(using Quotes): (Term, List[Type]) =
       val applied = Universal.cast[tpd.TypeApply](term.tree)
-      (wrapTerm(applied.fun), applied.args.map(argument => wrapType(argument.tpe)))
+      (wrapTerm(applied.fun), List.from(applied.args.map(argument => wrapType(argument.tpe))))
 
   // The shape of a term which selects a member of a qualifier.
   opaque type Select <: Term = Term
