@@ -832,27 +832,29 @@ object internal:
       builder.append('}')()
 
     def apply(pairs: (Text, Optional[Text])*): Attributes =
-      if List.nil(pairs) then empty else
-        val n = List.size(pairs)
+      if pairs.nil then empty else
+        // The pairs are counted once, to allocate the storage they fill.
+        import dysasymptotics.linearSize
+        val n = pairs.size
         val buffer = Array.allocate[String | Null](n*2)
         var i = 0
 
-        List.iterator(pairs).foreach: pair =>
-          buffer(i*2) = pair._1.s
-          buffer(i*2 + 1) = pair._2.lay(null: String | Null)(_.s)
+        pairs.each: (key, value) =>
+          buffer(i*2) = key.s
+          buffer(i*2 + 1) = value.lay(null: String | Null)(_.s)
           i += 1
 
         Array.freeze(buffer)
 
     def from(map: Map[Text, Optional[Text]]): Attributes =
-      if Map.nil(map) then empty else
-        val n = Map.size(map)
+      if map.nil then empty else
+        val n = map.size
         val buffer = Array.allocate[String | Null](n*2)
         var i = 0
 
-        Map.visit(map): (k, v) =>
-          buffer(i*2) = k.s
-          buffer(i*2 + 1) = v.lay(null: String | Null)(_.s)
+        map.each: (key, value) =>
+          buffer(i*2) = key.s
+          buffer(i*2 + 1) = value.lay(null: String | Null)(_.s)
           i += 1
 
         Array.freeze(buffer)
@@ -874,14 +876,13 @@ object internal:
     // hand-written conversion; a valueless attribute pairs its name with `Unset`.
     given traversable: Attributes is Traversable by (Text, Optional[Text]) = _.iterator
 
-    extension (attrs: Attributes)
-      // Not `inline`: expansion outside this file re-typechecks the body where the opaque
-      // is abstract, so the array operations no longer resolve.
-      def size: Int = storage(attrs).length/2
-      def isEmpty: Boolean = storage(attrs).length == 0
-      def nonEmpty: Boolean = storage(attrs).length > 0
-      def nil: Boolean = storage(attrs).length == 0
+    // The number of attributes, which is half the storage: what backs the generic `size` and
+    // `nil` for an `Attributes`, so that it needs none of its own.
+    given countable: Attributes is Countable:
+      def size(attrs: Attributes): Int = storage(attrs).length/2
+      override def nil(attrs: Attributes): Boolean = storage(attrs).length == 0
 
+    extension (attrs: Attributes)
       def apply(key: Text): Optional[Text] =
         val a = storage(attrs)
         val keyStr: String = key.s
@@ -945,7 +946,10 @@ object internal:
 
           Map.from(b.result())
 
-      def each(action: (Text, Optional[Text]) => Unit): Unit =
+      // Each attribute as two arguments, so that no pair is allocated for it: the generic
+      // `each`, through `Traversable`, takes the pair. Not `inline`, for the opaque is
+      // abstract where a caller's expansion would be typed.
+      def eachPair(action: (Text, Optional[Text]) => Unit): Unit =
         val a = storage(attrs)
         var i = 0
 
@@ -977,7 +981,7 @@ object internal:
       inline def `-`(key: Text): Attributes = removed(key)
 
       def `--`(others: Iterable[Text]): Attributes =
-        if isEmpty then attrs else
+        if storage(attrs).length == 0 then attrs else
           var result: Attributes = attrs
 
           others.foreach: k => result = result.removed(k)
@@ -1064,8 +1068,7 @@ object internal:
             Array.freeze(tu)
 
       def `++`(other: Map[Text, Optional[Text]]): Attributes =
-        // The stdlib view, as in `from` above: `Attributes` shadows the generic `nil`.
-        if Map.nil(other) then attrs else attrs ++ Attributes.from(other)
+        if other.nil then attrs else attrs ++ Attributes.from(other)
 
       // Structural equality: same key/value pairs in the same order. Provided
       // explicitly because `Object.equals` on the underlying array would
