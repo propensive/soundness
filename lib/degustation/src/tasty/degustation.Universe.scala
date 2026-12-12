@@ -40,7 +40,8 @@ import gossamer.*
 import murmuration.*
 import denominative.dysasymptotics.linearSize
 import denominative.{nil, size}
-import rudiments.{at, each, head, seek, yet}
+import rudiments.{all, at, each, head, keep, reap, seek, skip, yet}
+import symbolism.*
 import vacuous.*
 
 import Pickled.*
@@ -113,11 +114,15 @@ object Universe:
     def apply(sources: Source*): Source = new Source:
       private val all = sources
 
+      // The sources are asked in order, and no further than the first which has the entry.
       def read(path: Text): Optional[Data] =
-        all.stdlib.view.map(_.read(path)).find(_.present).getOrElse(Unset)
+        def recur(todo: List[Source]): Optional[Data] = todo match
+          case head :: tail => head.read(path).or(recur(tail))
+          case Nil          => Unset
 
-      def list(directory: Text): List[Text] =
-        all.stdlib.flatMap(_.list(directory).stdlib).distinct.to(List)
+        recur(all)
+
+      def list(directory: Text): List[Text] = all.bind(_.list(directory)).distinct
 
   // Where a universe finds its classes: a classpath reduced to two questions, so that the same
   // semantic layer runs wherever the bytes can be fetched from — directories and jars on the JVM,
@@ -326,8 +331,12 @@ object Universe:
     if pkg == t"" || pkg == t"<empty>" || pkg == t"_root_" then name else t"$pkg.$name"
 
   // The `index`th element of a list, if it has one.
-  def nth[element](list: List[element], index: Int): Optional[element] =
-    if index < 0 then Unset else list.stdlib.lift(index).getOrElse(Unset)
+  def nth[element](list: List[element], index: Int): Optional[element] = list match
+    case head :: tail =>
+      if index == 0 then head else if index < 0 then Unset else nth(tail, index - 1)
+
+    case Nil =>
+      Unset
 
   val primitives: Set[Text] = Set(t"scala.Unit", t"scala.Boolean", t"scala.Byte", t"scala.Short",
       t"scala.Char", t"scala.Int", t"scala.Long", t"scala.Float", t"scala.Double")
@@ -376,12 +385,12 @@ object Universe:
     case Tree.AppliedTpt(constructor, arguments) =>
       val applied = arguments.map(typeOf)
 
-      (typeOf(constructor), applied.stdlib) match
-        case (Type.TypeRef(name, Type.TermRefPkg(pkg)), scala.List(left, right))
+      (typeOf(constructor), applied) match
+        case (Type.TypeRef(name, Type.TermRefPkg(pkg)), left :: right :: Nil)
           if pkg == t"scala" && name == t"&" =>
           Type.And(left, right)
 
-        case (Type.TypeRef(name, Type.TermRefPkg(pkg)), scala.List(left, right))
+        case (Type.TypeRef(name, Type.TermRefPkg(pkg)), left :: right :: Nil)
           if pkg == t"scala" && name == t"|" =>
           Type.Or(left, right)
 
@@ -397,14 +406,13 @@ object Universe:
         Type.Opaque(typeOf(alias), Type.Bounds(typeOf(low), high.let(typeOf), List()))
 
     case Tree.LambdaTpt(typeParams, body) =>
-      val addresses = typeParams.stdlib.collect { case Tree.TypeParam(address, _, _, _) => address }
-      val names = typeParams.stdlib.collect { case Tree.TypeParam(_, name, _, _) => name }
+      val addresses = typeParams.sweep { case Tree.TypeParam(address, _, _, _) => address }
+      val names = typeParams.sweep { case Tree.TypeParam(_, name, _, _) => name }
 
-      val bounds = typeParams.stdlib.collect:
+      val bounds = typeParams.sweep:
         case Tree.TypeParam(_, _, bounds, _) => typeOf(bounds)
 
-      def abstraction(result: Type): Type =
-        Type.Abstraction(addresses.to(List), names.to(List), bounds.to(List), result)
+      def abstraction(result: Type): Type = Type.Abstraction(addresses, names, bounds, result)
 
       // The compiler distributes a lambda over bounds (`HKTypeLambda.boundsFromParams`): a
       // higher-kinded type `F[_] <: Hi` is bounded by `Nothing` and `[T] =>> Hi`, a lower bound of
@@ -435,18 +443,20 @@ object Universe:
         case Tree.CaseDef(pattern, _, rhs) =>
           // A case's binders — `case left *: right` — are the parameters of a lambda over the
           // case, in order of appearance, each bounded as its binding declares.
-          var binders: scala.List[(Int, Text, Type)] = scala.Nil
+          var binders: List[(Int, Text, Type)] = Nil
 
           val patternType = transform(typeOf(pattern)):
             case Type.Bind(address, name, bounds) =>
-              binders = binders :+ (address, name, bounds)
+              binders ::= (address, name, bounds)
               Type.TypeRefDirect(address)
 
           val matchCase = Type.MatchCase(patternType, typeOf(rhs))
 
-          if binders.isEmpty then matchCase
-          else Type.Abstraction(binders.map(_(0)).to(List), binders.map(_(1)).to(List),
-              binders.map(_(2)).to(List), matchCase)
+          // The binders were gathered latest first.
+          val ordered: List[(Int, Text, Type)] = binders.reverse
+
+          if ordered.nil then matchCase
+          else Type.Abstraction(ordered.map(_(0)), ordered.map(_(1)), ordered.map(_(2)), matchCase)
 
         case other => typeOf(other)
 
@@ -551,22 +561,20 @@ object Universe:
   // address as every clause's binder. Parameters are referenced by address in the trees, so
   // their types are left to refer to them that way.
   def methodType(address: Int, clauses: List[List[Tree]], returns: Tree): Type =
-    clauses.stdlib.foldRight(typeOf(returns)): (clause, result) =>
-      val trees = clause.stdlib
-
-      trees.headOption match
-        case Some(Tree.TypeParam(_, _, _, _)) =>
-          val names = trees.collect { case Tree.TypeParam(_, name, _, _) => name }
-          val bounds = trees.collect { case Tree.TypeParam(_, _, bounds, _) => typeOf(bounds) }
-          Type.Poly(address, names.to(List), bounds.to(List), result)
+    clauses.reverse.fold(typeOf(returns)): (result, trees) =>
+      trees match
+        case Tree.TypeParam(_, _, _, _) :: _ =>
+          val names = trees.sweep { case Tree.TypeParam(_, name, _, _) => name }
+          val bounds = trees.sweep { case Tree.TypeParam(_, _, bounds, _) => typeOf(bounds) }
+          Type.Poly(address, names, bounds, result)
 
         case _ =>
-          val names = trees.collect { case Tree.Param(_, name, _, _) => name.text }
+          val names = trees.sweep { case Tree.Param(_, name, _, _) => name.text }
 
           // The compiler's `MethodType.fromSymbols` records an `erased` or `inline` parameter by
           // annotating its type, which is how a refinement's `apply` keeps its erased parameters
           // out of its function arity.
-          val params = trees.collect:
+          val params = trees.sweep:
             case Tree.Param(_, _, tpt, modifiers) =>
               val tpe = typeOf(tpt)
 
@@ -586,7 +594,7 @@ object Universe:
             else if flagged(Flag.Implicit) then Clause.Implicit
             else Clause.Plain
 
-          Type.Method(address, names.to(List), params.to(List), result, kind)
+          Type.Method(address, names, params, result, kind)
 
   // Substitutes the parameters of the lambda at `binder` in `tpe`.
   def substitute(tpe: Type, binder: Int, arguments: List[Type]): Type =
@@ -611,22 +619,6 @@ object Universe:
 
       case tpe@Type.TermRefLocal(address, _) if params.exists(_(0) == address) =>
         params.seek(_(0) == address).lay(tpe)(_(1))
-
-  // As above, for the addresses a definition's clause was searched for, which arrive as a
-  // standard-library list.
-  def replace(tpe: Type, params: scala.List[(Int, Type)]): Type =
-    transform(tpe):
-      case Type.TypeRefDirect(address) if params.exists(_(0) == address) =>
-        params.find(_(0) == address).get(1)
-
-      case Type.TypeRefLocal(address, _) if params.exists(_(0) == address) =>
-        params.find(_(0) == address).get(1)
-
-      case Type.TermRefDirect(address) if params.exists(_(0) == address) =>
-        params.find(_(0) == address).get(1)
-
-      case Type.TermRefLocal(address, _) if params.exists(_(0) == address) =>
-        params.find(_(0) == address).get(1)
 
   // Rewrites every subtype of `tpe` for which `partial` is defined, bottom-up.
   def transform(tpe: Type)(partial: PartialFunction[Type, Type]): Type =
@@ -969,19 +961,26 @@ class Universe(source: Universe.Source):
     // after its source file, `rudiments.Scribe$package`), so every way of reading the name as
     // package segments, a top-level class name and nested class names is tried, longest package
     // first; a module class `X$` lives in `X.tasty`.
-    val segments = fullName.cut(t".").stdlib
+    val segments: List[Text] = fullName.cut(t".")
     var result: Optional[Universe.ClassInfo] = Unset
-    var split = segments.length - 1
+    var split = segments.size - 1
+
+    // A Java class's file is named by its nested names joined with a dollar, each but the
+    // last without the dollar which a static owner's module class ends with.
+    def flattened(names: List[Text]): Text = names match
+      case last :: Nil  => last
+      case head :: tail => t"${head.s.stripSuffix("$").nn}$$${flattened(tail)}"
+      case Nil          => t""
 
     while result.absent && split >= 0 do
-      val directory = segments.take(split).to(List).join(t"/")
-      val rest = segments.drop(split)
-      var width = rest.length
+      val directory = segments.keep(split).join(t"/")
+      val rest: List[Text] = segments.skip(split)
+      var width = rest.size
       var scalaCompiled = false
 
       while result.absent && width >= 1 do
-        val top = rest.take(width).to(List).join(t".")
-        val nested = rest.drop(width)
+        val top = rest.keep(width).join(t".")
+        val nested: List[Text] = rest.skip(width)
         val stripped = if top.s.endsWith("$") then top.s.dropRight(1).nn.tt else top
         val file = Universe.encode(stripped)
         val tastyPath = if directory == t"" then t"$file.tasty" else t"$directory/$file.tasty"
@@ -995,8 +994,7 @@ class Universe(source: Universe.Source):
       if result.absent && !scalaCompiled then
         // A nested Java class is named `Outer$.Inner` when static (its owner is the module
         // class); its classfile is `Outer$Inner` either way.
-        val encoded = rest.map(Universe.encode)
-        val flat = (encoded.init.map(_.s.stripSuffix("$")) :+ encoded.last.s).mkString("$").tt
+        val flat = flattened(rest.map(Universe.encode))
         val classPath = if directory == t"" then t"$flat.class" else t"$directory/$flat.class"
         result = source.read(classPath).let: data => fromClassfile(Classfile(data))
 
@@ -1005,30 +1003,24 @@ class Universe(source: Universe.Source):
     result
 
   // The class at `path` (the class names from the top-level class inwards) in a loaded file.
-  private def classIn(scope: Scope, fullName: Text, path: scala.List[Text])
+  private def classIn(scope: Scope, fullName: Text, path: List[Text])
   :   Optional[Universe.ClassInfo] =
 
-    def search(statements: scala.List[Tree], remaining: scala.List[Text])
-    :   Optional[Universe.ClassInfo] =
+    def search(statements: List[Tree], remaining: List[Text]): Optional[Universe.ClassInfo] =
+      remaining match
+        case Nil => Unset
 
-      remaining.headOption match
-        case None => Unset
-
-        case Some(name) =>
-          val rest = remaining.tail
-
-          statements.collectFirst:
+        case name :: rest =>
+          statements.reap:
             case tree @ Tree.TypeDef(address, `name`, template: Tree.Template, _) =>
-              if rest.isEmpty then classInfo(scope, fullName, tree, template)
-              else search(template.body.stdlib, rest)
+              if rest.nil then classInfo(scope, fullName, tree, template)
+              else search(template.body, rest)
 
-          . getOrElse(Unset)
+    def topLevel(statements: List[Tree]): List[Tree] = statements.bind:
+      case Tree.Package(_, inner) => topLevel(inner)
+      case other                  => List(other)
 
-    def topLevel(statements: scala.List[Tree]): scala.List[Tree] = statements.flatMap:
-      case Tree.Package(_, inner) => topLevel(inner.stdlib)
-      case other                  => scala.List(other)
-
-    search(topLevel(scope.file.statements.stdlib), path)
+    search(topLevel(scope.file.statements), path)
 
   private def classInfo
     ( scope:    Scope,
@@ -1037,53 +1029,46 @@ class Universe(source: Universe.Source):
       template: Tree.Template )
   :   Universe.ClassInfo =
 
-    val typeParams = template.typeParams.stdlib.collect:
+    val typeParams = template.typeParams.sweep:
       case Tree.TypeParam(_, name, bounds, _) => (name, Universe.typeOf(bounds))
 
-    . to(List)
-
-    val typeParamAddresses = template.typeParams.stdlib.collect:
+    val typeParamAddresses = template.typeParams.sweep:
       case Tree.TypeParam(address, _, _, _) => address
-
-    . to(List)
 
     val parents = template.parents.map(Universe.parentType)
 
     // The class's declarations: its type parameters and constructor parameters — which the
     // compiler enters as members too — and the definitions of its body.
-    val declarations =
-      template.typeParams.stdlib ++ template.params.stdlib ++ template.body.stdlib
+    val declarations: List[Tree] = template.typeParams + template.params + template.body
 
-    val members = declarations.flatMap:
+    val members: List[Member] = declarations.bind:
       case Tree.TypeParam(address, name, bounds, modifiers) =>
         val info = Universe.typeOf(bounds)
-        scala.List(Member(name, Kind.Type, info, modifiers.flags, address, Unset))
+        List(Member(name, Kind.Type, info, modifiers.flags, address, Unset))
 
       case Tree.Param(address, name, tpt, modifiers) =>
         val flags = modifiers.flags + Flag.ParamAccessor
-        scala.List(Member(name.spelled, Kind.Val, Universe.typeOf(tpt), flags, address, Unset))
+        List(Member(name.spelled, Kind.Val, Universe.typeOf(tpt), flags, address, Unset))
 
       // A term without a right-hand side is abstract (`Deferred`).
       case Tree.ValDef(address, name, tpt, rhs, modifiers) =>
         val flags = if rhs.absent then modifiers.flags + Flag.Abstract else modifiers.flags
-        scala.List(Member(name.spelled, Kind.Val, Universe.typeOf(tpt), flags, address, Unset))
+        List(Member(name.spelled, Kind.Val, Universe.typeOf(tpt), flags, address, Unset))
 
       case Tree.DefDef(address, name, clauses, returns, rhs, modifiers) =>
         val tpe = Universe.methodType(address, clauses, returns)
         val abstractMethod = rhs.absent && name.text != t"<init>"
         val flags = if abstractMethod then modifiers.flags + Flag.Abstract else modifiers.flags
-        scala.List(Member(name.spelled, Kind.Def, tpe, flags, address, Unset))
+        List(Member(name.spelled, Kind.Def, tpe, flags, address, Unset))
 
       case Tree.TypeDef(address, name, _: Tree.Template, modifiers) =>
         val reference = Type.TypeRefDirect(address)
-        scala.List(Member(name, Kind.Class, reference, modifiers.flags, address, Unset))
+        List(Member(name, Kind.Class, reference, modifiers.flags, address, Unset))
 
       case Tree.TypeDef(address, name, rhs, modifiers) =>
-        scala.List(Member(name, Kind.Type, Universe.typeOf(rhs), modifiers.flags, address, Unset))
+        List(Member(name, Kind.Type, Universe.typeOf(rhs), modifiers.flags, address, Unset))
 
-      case _ => scala.List()
-
-    . to(List)
+      case _ => List()
 
     val valueParam: Optional[Type] =
       val extendsAnyVal = parents.head.let(Universe.className).lay(false)(_ == t"scala.AnyVal")
@@ -1123,11 +1108,11 @@ class Universe(source: Universe.Source):
     val parents =
       if isObject then List(any)
       else
-        val superclass =
-          if universal.contains(classfile.name) then scala.List(any)
-          else classfile.superclass.let(Universe.classRef).lay(scala.List())(scala.List(_))
+        val superclass: List[Type] =
+          if universal.contains(classfile.name) then List(any)
+          else classfile.superclass.let(Universe.classRef).lay(Nil)(List(_))
 
-        (superclass ++ classfile.interfaces.map(Universe.classRef).stdlib).to(List)
+        superclass + classfile.interfaces.map(Universe.classRef)
 
     // A static member belongs to the class's module class in the compiler's model.
     def flagsOf(access: Int): Set[Flag] =
@@ -1157,13 +1142,13 @@ class Universe(source: Universe.Source):
         val tpe = Type.Method(-1, List(t"x"), List(Universe.classRef(t"scala.Any")),
             Universe.classRef(t"java.lang.String"), Clause.Plain)
 
-        scala.List(Member(t"+", Kind.Def, tpe, Set(), -1, t"(java.lang.Object)java.lang.String"))
+        List(Member(t"+", Kind.Def, tpe, Set(), -1, t"(java.lang.Object)java.lang.String"))
 
       else
-        scala.List()
+        Nil
 
-    val builtins = (if isObject then Universe.objectMembers.stdlib else scala.List()) ++ stringPlus
-    val members = (builtins ++ fields.stdlib ++ methods.stdlib).to(List)
+    val builtins: List[Member] = (if isObject then Universe.objectMembers else Nil) + stringPlus
+    val members: List[Member] = builtins + fields + methods
 
     // A nested class belongs to its outer class, or to the outer class's module class when it
     // is static, as the compiler's classfile parser places it.
@@ -1334,12 +1319,12 @@ class Universe(source: Universe.Source):
     case Type.Or(left, right)                              => (left, right)
     // Resolved as a whole, so that an alias of `scala.&` or `scala.|` (proscenium's) counts too;
     // the resolution's arguments are the parts, in the class's own order.
-    case Type.Applied(_, arguments) if arguments.size == 2 => resolve(prefix, scope) match
+    case Type.Applied(_, first :: second :: Nil) => resolve(prefix, scope) match
       case Resolution.Class(info, resolved, _)
         if info.fullName == t"scala.&" || info.fullName == t"scala.|" =>
-        resolved.stdlib match
-          case scala.List(left, right) => (left, right)
-          case _                       => (arguments.stdlib(0), arguments.stdlib(1))
+        resolved match
+          case left :: right :: Nil => (left, right)
+          case _                    => (first, second)
 
       case _ => Unset
 
@@ -1357,7 +1342,7 @@ class Universe(source: Universe.Source):
   // The addresses of the parameters of the clause of the definition at `address` whose names are
   // `names`, or none when the binder is not a definition's (a synthetic member's, say).
   def clauseAddresses(address: Int, names: List[Text], scope: Optional[Scope], typeClause: Boolean)
-  :   scala.List[Int] =
+  :   List[Int] =
 
     scope.let(_.definition(address)) match
       case Tree.DefDef(_, _, clauses, _, _, _) =>
@@ -1377,12 +1362,12 @@ class Universe(source: Universe.Source):
           case Tree.TypeParam(_, _, _, _) => true
           case _                          => false
 
-        clauses.stdlib.find: clause =>
+        clauses.seek: clause =>
           isTypeClause(clause) == typeClause && clause.map(nameOf) == names
 
-        . map(_.stdlib.map(addressOf)).getOrElse(scala.Nil)
+        . lay(Nil)(_.map(addressOf))
 
-      case _ => scala.Nil
+      case _ => Nil
 
   // The type of a (type or term) application of a method reference: the method's type with the
   // arguments substituted for its parameters — by address for a definition's, by position for a
@@ -1396,10 +1381,10 @@ class Universe(source: Universe.Source):
       functionType match
         case Type.Poly(address, names, _, result) =>
           val instantiated = clauseAddresses(address, names, functionScope, typeClause = true) match
-            case scala.Nil => Universe.substitute(result, address, Universe.pin(arguments, scope))
+            case Nil => Universe.substitute(result, address, Universe.pin(arguments, scope))
 
             case addresses =>
-              Universe.replace(result, addresses.zip(Universe.pin(arguments, scope).stdlib))
+              Universe.replace(result, addresses, Universe.pin(arguments, scope))
 
           (instantiated, functionScope)
 
@@ -1413,10 +1398,10 @@ class Universe(source: Universe.Source):
           val addresses = clauseAddresses(address, names, functionScope, typeClause = false)
 
           val instantiated = addresses match
-            case scala.Nil => result
+            case Nil => result
 
             case addresses =>
-              Universe.replace(result, addresses.zip(Universe.pin(arguments, scope).stdlib))
+              Universe.replace(result, addresses, Universe.pin(arguments, scope))
 
           (instantiated, functionScope)
 
@@ -1619,7 +1604,7 @@ class Universe(source: Universe.Source):
   // one whose signature the reference carries, if it does; and a concrete one over an abstract
   // redeclaration (`findMember` joins them in the concrete one's favour).
   def choose(info: Universe.ClassInfo, name: Name): Optional[(Universe.ClassInfo, Member)] =
-    val candidates = termsIn(info, name.unsigned.spelled).stdlib
+    val candidates = termsIn(info, name.unsigned.spelled)
 
     // An unsigned reference to an overloaded name denotes the parameterless alternative (the
     // pickler signs every other kind of method).
@@ -1628,16 +1613,15 @@ class Universe(source: Universe.Source):
       case _                                                  => true
 
     val matching = name.signature.lay(candidates.filter { (_, m) => parameterless(m) } match
-      case scala.Nil => candidates
-      case found     => found
+      case Nil   => candidates
+      case found => found
 
     ): signature =>
       candidates.filter { (owner, member) => erasure.signature(owner, member) == signature } match
-        case scala.Nil => candidates
-        case found     => found
+        case Nil   => candidates
+        case found => found
 
-    matching.find: (_, member) => !member.flags.contains(Flag.Abstract)
-      . orElse(matching.headOption).getOrElse(Unset)
+    matching.seek { (_, member) => !member.flags.contains(Flag.Abstract) }.or(matching.head)
 
   // The type arguments with which `info`, applied to `arguments`, instantiates its base class
   // `owner`: the arguments themselves for the class itself, else those of the parent clause that
@@ -1650,7 +1634,7 @@ class Universe(source: Universe.Source):
       def substituted(parent: Type): Type =
         Universe.replace(parent, info.typeParamAddresses, arguments)
 
-      info.parents.stdlib.view.flatMap: parent =>
+      def through(parent: Type): Optional[List[Type]] =
         val parentArguments = parent match
 
           case Type.Applied(_, parentArguments) =>
@@ -1663,9 +1647,12 @@ class Universe(source: Universe.Source):
           then baseArguments(parentClass, parentArguments, owner)
           else Unset
 
-        . lay(scala.List())(scala.List(_))
+      // The parents are tried in order, and no further than the first which leads to `owner`.
+      def first(parents: List[Type]): Optional[List[Type]] = parents match
+        case parent :: rest => through(parent).or(first(rest))
+        case Nil            => Unset
 
-      . headOption.getOrElse(Unset)
+      first(info.parents)
 
   private def termMember0(prefix: Type, name: Name, scope: Optional[Scope], path: Type)
   :   Resolution =
@@ -1750,11 +1737,12 @@ class Universe(source: Universe.Source):
 
     val packageObject = classOf(Universe.qualify(pkg, t"package$$")).let(memberIn(_, name, kinds))
 
-    packageObject.or:
-      carriers(pkg).stdlib.view.flatMap: carrier =>
-        classOf(carrier).let(memberIn(_, name, kinds)).lay(scala.List())(scala.List(_))
+    // The carriers are tried in order, and no further than the first which has the member.
+    def first(carriers: List[Text]): Optional[(Universe.ClassInfo, Member)] = carriers match
+      case carrier :: rest => classOf(carrier).let(memberIn(_, name, kinds)).or(first(rest))
+      case Nil             => Unset
 
-      . headOption.getOrElse(Unset)
+    packageObject.or(first(carriers(pkg)))
 
   private val carrierCache: Registry.Shared[Text, List[Text]] = Registry.Shared()
 
@@ -1798,16 +1786,15 @@ class Universe(source: Universe.Source):
 
     // The class's own declarations first, which also keeps a parent clause that names a member
     // of the class itself from needing the linearization it is part of computing.
-    info.members.stdlib.find { m => m.name == name && kinds.contains(m.kind) } match
-      case Some(member) => (info, member)
+    def declared(owner: Universe.ClassInfo): Optional[(Universe.ClassInfo, Member)] =
+      owner.members.seek { m => m.name == name && kinds.contains(m.kind) }.let((owner, _))
 
-      case None =>
-        linearization(info).stdlib.view.flatMap: className =>
-          classOf(className).lay(scala.List()): owner =>
-            val found = owner.members.filter: m => m.name == name && kinds.contains(m.kind)
-            found.map((owner, _)).stdlib
+    // The classes are tried in order, and no further than the first which declares the member.
+    def first(classes: List[Text]): Optional[(Universe.ClassInfo, Member)] = classes match
+      case className :: rest => classOf(className).let(declared(_)).or(first(rest))
+      case Nil               => Unset
 
-        . headOption.getOrElse(Unset)
+    declared(info).or(first(linearization(info)))
 
   // Every term member called `name` along the linearization, declaring class first.
   def termsIn(info: Universe.ClassInfo, name: Text): List[(Universe.ClassInfo, Member)] =
@@ -1833,10 +1820,10 @@ class Universe(source: Universe.Source):
   // `L(C) = C, L(Pn) +: … +: L(P1)`, where the concatenation keeps the *last* occurrence of a
   // class that appears more than once, so a class's superclass's linearization is a suffix.
   private def computeLinearization(info: Universe.ClassInfo): List[Text] =
-    val concatenated = info.parents.stdlib.reverse.flatMap: parent =>
-      classOf(parent, info.scope).lay(scala.List())(linearization(_).stdlib)
+    val concatenated: List[Text] = info.parents.reverse.bind: parent =>
+      classOf(parent, info.scope).lay(Nil)(linearization(_))
 
-    val merged = concatenated.reverse.distinct.reverse.filter(_ != info.fullName)
-    (info.fullName :: merged).to(List)
+    val merged: List[Text] = concatenated.reverse.distinct.reverse.filter(_ != info.fullName)
+    info.fullName :: merged
 
   def derivesFrom(info: Universe.ClassInfo, base: Text): Boolean = linearization(info).has(base)
