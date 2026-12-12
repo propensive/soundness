@@ -2390,6 +2390,11 @@ object gossamer extends Library:
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
 
+  // The rival is Apache Commons Text, the edit-distance library most JVM users reach for.
+  // Phalanx is here for the candidate loops only: `gossamer.core` does not depend on it.
+  object bench extends Benchmarks(core, lexicon, quantitative.units, phalanx.core):
+    def mvnDeps = Seq(mvn"org.apache.commons:commons-text:1.15.0")
+
 object graffiti extends Library:
   object core extends Component(honeycomb.core, cataclysm.core, parasite.core):
     override def scalacOptions = Task:

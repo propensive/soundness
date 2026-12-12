@@ -49,11 +49,114 @@ import denominative.dysasymptotics.linearSize
 case class Person(name: Text, age: Int)
 
 object Tests extends Suite("text", m"Gossamer Tests"):
+  // The edit distance from the whole table, filled a cell at a time.
+  def tabulated(left: String, right: String, sensitivity: CaseSensitivity): Int =
+    val row: Array[Int]^ = Array.allocate[Int](right.length + 1)
+    var j = 0
+
+    while j <= right.length do
+      row(j) = j
+      j += 1
+
+    var i = 0
+
+    while i < left.length do
+      var diagonal = row.readUnchecked(0)
+      row(0) = i + 1
+      j = 1
+
+      while j <= right.length do
+        val above = row.readUnchecked(j)
+        val same = sensitivity.compare(left.charAt(i), right.charAt(j - 1))
+        row(j) = math.min(if same then diagonal else diagonal + 1, math.min(above, row.readUnchecked(j - 1)) + 1)
+        diagonal = above
+        j += 1
+
+      i += 1
+
+    row.readUnchecked(right.length)
+
+  // Text of a given length, the same each time, of the characters of an alphabet.
+  def babble(seed: Int, length: Int, alphabet: String): String =
+    val builder = new java.lang.StringBuilder()
+    var state = seed*0x9e3779b1 + 12345
+
+    while builder.length < length do
+      state = state*1103515245 + 12345
+      builder.append(alphabet.charAt(((state >>> 16) & 0x7fff)%alphabet.length))
+
+    new String(builder)
+
+  // How many pairs of texts, of every pairing of lengths either side of one, eight and sixty-four
+  // characters and of one and two words, have an edit distance which is not the tabulated one.
+  // Half of the pairs are unrelated; the other half share their ends, and differ in the middle.
+  def disagreements(sensitivity: CaseSensitivity): Int =
+    val lengths = List(0, 1, 2, 7, 9, 10, 11, 31, 63, 64, 65, 127, 128, 129, 200)
+    val alphabets = List("ab", "abcdefgh", "aAbBcC", "aAбБ√∑eE")
+    var wrong = 0
+    var seed = 0
+
+    alphabets.each: alphabet =>
+      lengths.each: leftLength =>
+        lengths.each: rightLength =>
+          seed += 1
+          val left = babble(seed, leftLength, alphabet)
+          val right = babble(seed + 7919, rightLength, alphabet)
+          val ends = babble(seed + 104729, 40, alphabet)
+          val proximity = proximities.levenshteinProximity(using sensitivity)
+
+          if proximity.distance(left.tt, right.tt) != tabulated(left, right, sensitivity)
+          then wrong += 1
+
+          val longer = ends+left+ends
+          val other = ends+right+ends
+
+          if proximity.distance(longer.tt, other.tt) != tabulated(longer, other, sensitivity)
+          then wrong += 1
+
+    wrong
+
   def run(): Unit =
     suite(m"ASCII text"):
       test(m"an ASCII literal has the length of its text"):
         a"hello".length
       . assert(_ == 5)
+
+      test(m"occurrences are counted in ASCII text"):
+        a"to be, or not to be".tally(t"be")
+      . assert(_ == 2)
+
+      test(m"ASCII text is cut at each delimiter"):
+        val pieces = a"to be, or not to be".cut(t" ")
+        pieces.head.length + pieces.last.length
+      . assert(_ == 4)
+
+    suite(m"Jaro similarity"):
+      import proximities.{jaroProximity, jaroWinklerProximity}
+
+      test(m"equal texts have a Jaro similarity of one"):
+        t"Ophelia".proximity(t"Ophelia")(using jaroProximity)
+      . assert(_ == 1.0)
+
+      test(m"texts with no character in common have a Jaro similarity of nought"):
+        t"Puck".proximity(t"Oberon")(using jaroProximity)
+      . assert(_ == 0.0)
+
+      test(m"a transposition lowers the Jaro similarity"):
+        t"MARTHA".proximity(t"MARHTA")(using jaroProximity)
+      . assert(similarity => math.abs(similarity - 0.9444) < 0.0001)
+
+      test(m"matches are sought only within reach"):
+        t"DIXON".proximity(t"DICKSONX")(using jaroProximity)
+      . assert(similarity => math.abs(similarity - 0.7667) < 0.0001)
+
+      test(m"a shared prefix raises the Jaro-Winkler similarity"):
+        t"MARTHA".proximity(t"MARHTA")(using jaroWinklerProximity)
+      . assert(similarity => math.abs(similarity - 0.9611) < 0.0001)
+
+      test(m"Jaro similarity ignores case when asked"):
+        jaroProximity(using caseSensitivity.caseInsensitive).distance(t"Hamlet", t"HAMLET")
+      . assert(_ == 1.0)
 
     suite(m"Minimum Edit Distance"):
       import proximities.levenshteinProximity
@@ -107,6 +210,32 @@ object Tests extends Suite("text", m"Gossamer Tests"):
         t"".proximity(t"").toLong
 
       . assert(_ == 0)
+
+      test(m"case-sensitive distances are the tabulated ones"):
+        disagreements(caseSensitivity.caseSensitive)
+
+      . assert(_ == 0)
+
+      test(m"case-insensitive distances are the tabulated ones"):
+        disagreements(caseSensitivity.caseInsensitive)
+
+      . assert(_ == 0)
+
+      test(m"smart-case distances are the tabulated ones"):
+        disagreements(caseSensitivity.smartCase)
+
+      . assert(_ == 0)
+
+      test(m"case is ignored when asked"):
+        proximities.levenshteinProximity(using caseSensitivity.caseInsensitive)
+        . distance(t"Rosencrantz and Guildenstern", t"ROSENCRANTZ & GUILDENSTERN")
+
+      . assert(_ == 3)
+
+      test(m"a character outside the Basic Multilingual Plane is two edits"):
+        t"Yorick\ud83d\udc80, alas".proximity(t"Yorick, alas")
+
+      . assert(_ == 2)
 
     suite(m"String functions"):
       test(m"punycode test"):

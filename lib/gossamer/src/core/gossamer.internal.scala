@@ -225,7 +225,7 @@ object internal:
             array.place(right, left.length.z)
 
         def indexOf(ascii: Ascii, sub: Text, start: Ordinal): Optional[Ordinal] =
-          ascii.stdlib.indexOfSlice(apply(sub).stdlib).puncture(-1).let(_.z)
+          ascii.stdlib.indexOfSlice(apply(sub).stdlib, start.n0).puncture(-1).let(_.z)
 
         def show[value](value: value)(using show: Show[value]): Ascii =
           Ascii(show.text(value).sysData)
