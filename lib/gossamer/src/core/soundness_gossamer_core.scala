@@ -36,13 +36,13 @@ export
   gossamer
   . { append, appendln, Ascii, ascii, AsciiBuilder, Bidi, blank,
       broken, build, builder, camel, capitalize, CaseSensitivity, center, chars, chomp,
-      contains, tally, cut, Cuttable, Decimalizer, ends, erase, extract, fill, fit,
+      contains, tally, cut, Cuttable, Decimalizer, erase, extract, fill, fit,
       Collation, collationComparable,
       fuzzy, Grapheme, init, join, Joinable, kebab, length, lines, lower,
       Ltr, Numerous, ossify, pad, pascal, plain, Proximity, proximity, Pue, pue, punycode,
-      Range, reversibleTextual, traversableTextual, Rtl, search, offsetOf, SimpleTExtractor, slices,
-      snake, dotted,
-      spaced, starts, sub, subscripts, superscripts, sysData, t, text,
+      Range, reversibleTextual, traversableTextual, affixableTextual, Rtl, search, offsetOf,
+      SimpleTExtractor, slices, snake, dotted,
+      spaced, sub, subscripts, superscripts, sysData, t, text,
       Textual, tr, trim, txt, uncamel, uncapitalize, unkebab, unsnake, upper, urlDecode,
       urlEncode, utf16, utf8, pinpoint, words, Writing, WritingBuilder, a, justify, punch }
 

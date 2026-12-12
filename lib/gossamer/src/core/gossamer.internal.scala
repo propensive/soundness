@@ -190,6 +190,9 @@ object internal:
 
       extension (ascii: Ascii) def bytes: Data = ascii
 
+      // The instance is named, for here an `Ascii` is seen as the bytes it is made of.
+      given affixable: (Ascii is Affixable by Text) = affixableTextual[Ascii](using textual)
+
       given textual: Ascii is Textual:
         type Result = Byte
         type Show[value] = value is Showable

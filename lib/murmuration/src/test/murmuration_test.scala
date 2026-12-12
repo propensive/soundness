@@ -184,6 +184,85 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         t"hello".subsumes(t"")
       . assert(_ == true)
 
+    suite(m"starts and ends on bytes"):
+      val data = Data(1, 2, 3, 4)
+
+      test(m"data starts with an empty prefix"):
+        data.starts(Data())
+      . assert(_ == true)
+
+      test(m"data starts with itself"):
+        data.starts(Data(1, 2, 3, 4))
+      . assert(_ == true)
+
+      test(m"data starts with a shorter prefix"):
+        data.starts(Data(1, 2))
+      . assert(_ == true)
+
+      test(m"data does not start with a longer prefix"):
+        data.starts(Data(1, 2, 3, 4, 5))
+      . assert(_ == false)
+
+      test(m"data does not start with a prefix whose last byte differs"):
+        data.starts(Data(1, 2, 4))
+      . assert(_ == false)
+
+      test(m"empty data starts with an empty prefix only"):
+        (Data().starts(Data()), Data().starts(Data(1)))
+      . assert(_ == (true, false))
+
+      test(m"data ends with an empty suffix"):
+        data.ends(Data())
+      . assert(_ == true)
+
+      test(m"data ends with itself"):
+        data.ends(Data(1, 2, 3, 4))
+      . assert(_ == true)
+
+      test(m"data ends with a shorter suffix"):
+        data.ends(Data(3, 4))
+      . assert(_ == true)
+
+      test(m"data does not end with a longer suffix"):
+        data.ends(Data(0, 1, 2, 3, 4))
+      . assert(_ == false)
+
+      test(m"data does not end with a suffix whose first byte differs"):
+        data.ends(Data(1, 3, 4))
+      . assert(_ == false)
+
+      test(m"a prefix is not a suffix"):
+        (data.ends(Data(1, 2)), data.starts(Data(3, 4)))
+      . assert(_ == (false, false))
+
+    suite(m"starts and ends on lists and sequences"):
+      val list = List(1, 2, 3, 4)
+      val sequence = Sequence(1, 2, 3, 4)
+
+      test(m"a list starts with its prefix and with nothing"):
+        (list.starts(List(1, 2)), list.starts(List[Int]()), list.starts(list))
+      . assert(_ == (true, true, true))
+
+      test(m"a list does not start with a longer or differing list"):
+        (list.starts(List(1, 2, 3, 4, 5)), list.starts(List(1, 3)))
+      . assert(_ == (false, false))
+
+      test(m"a list ends with its suffix and with nothing"):
+        (list.ends(List(3, 4)), list.ends(List[Int]()), list.ends(list))
+      . assert(_ == (true, true, true))
+
+      test(m"a list does not end with a longer or differing list"):
+        (list.ends(List(0, 1, 2, 3, 4)), list.ends(List(2, 4)), list.ends(List(1, 2)))
+      . assert(_ == (false, false, false))
+
+      test(m"a sequence starts with its prefix"):
+        (sequence.starts(Sequence(1, 2)), sequence.starts(Sequence(2)))
+      . assert(_ == (true, false))
+
+      test(m"a sequence ends with its suffix"):
+        (sequence.ends(Sequence(3, 4)), sequence.ends(Sequence(3)))
+      . assert(_ == (true, false))
+
     suite(m"bind and flatMap"):
       test(m"binding flattens the results"):
         List(1, 2).bind { n => List(n, n*10) }

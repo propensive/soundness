@@ -37,6 +37,7 @@ import gesticulate.*
 import gossamer.*
 import hieroglyph.*
 import prepositional.*
+import rudiments.*
 import spectacular.*
 import telekinesis.*
 import zephyrine.*

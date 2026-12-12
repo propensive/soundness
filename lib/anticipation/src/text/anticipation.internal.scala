@@ -136,6 +136,14 @@ object internal:
         type Result = Text
         def reverse(value: text): Text = make(StringBuilder(value.s).reverse.result())
 
+    // Whether a text begins or ends with another, by the string's own test.
+    given affixable: [text <: Text] => (text is murmuration.Affixable by Text) =
+      new murmuration.Affixable:
+        type Self = text
+        type Operand = Text
+        def starts(value: text, prefix: Text): Boolean = value.s.startsWith(prefix.s)
+        def ends(value: text, suffix: Text): Boolean = value.s.endsWith(suffix.s)
+
     given conversion: Conversion[String, Text] = make(_)
     inline given canEqual: CanEqual[Text, Text] = CanEqual.derived
     inline given canEqual2: CanEqual[String, Text] = CanEqual.derived

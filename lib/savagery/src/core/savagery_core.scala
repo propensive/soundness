@@ -39,6 +39,7 @@ import geodesy.*
 import gesticulate.*
 import gossamer.*
 import prepositional.*
+import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*

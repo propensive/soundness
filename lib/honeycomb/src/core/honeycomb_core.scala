@@ -40,6 +40,7 @@ import contextual.*
 import gesticulate.*
 import gossamer.*
 import prepositional.*
+import rudiments.*
 import turbulence.*
 
 export honeycomb.internal.Attributes
