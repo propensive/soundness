@@ -55,6 +55,7 @@ import urticose.*
 import vacuous.*
 
 import Mdns.Error.Reason.*
+import symbolism.*
 
 // Multicast DNS (RFC 6762): the transport a responder speaks through, the cache of what it has
 // heard, and the responder itself. The transport is a seam of its own, below `Discovery`'s:
@@ -97,7 +98,7 @@ object Mdns:
       val binding6 = join(group6, interfaces.exists(_.ipv6 != Nil))
 
       val bindings: List[backend.MulticastSocket] =
-        List.concat(binding4.let(List(_)).or(Nil), binding6.let(List(_)).or(Nil))
+        binding4.let(List(_)).or(Nil) + binding6.let(List(_)).or(Nil)
 
       if bindings == Nil then abort(Mdns.Error(Join(group4.show)))
 
@@ -528,7 +529,7 @@ object Mdns:
     private def defer(answers: List[Dns.Record])(using Monitor^, Probate.Shared): Unit =
       val first = mutex:
         val first = deferred == Nil
-        deferred = List.concat(deferred, answers)
+        deferred = deferred + answers
         first
 
       if first then
@@ -550,7 +551,7 @@ object Mdns:
     // complete a resolution; for a name we are probing, a conflict if its records differ from
     // ours; and for a name we hold, a contest.
     private def absorb(message: Dns.Message)(using Monitor^, Probate.Shared): Unit =
-      val records = List.concat(message.answers, message.additional)
+      val records = message.answers + message.additional
       notify(cache.absorb(records, now))
 
       if message.id != tag then
@@ -666,7 +667,7 @@ object Mdns:
 
       val host: Dns.Name =
         description.host.let: hostname =>
-          val labels = List.concat(Dns.Name(hostname).labels, Discovery.local.labels)
+          val labels = Dns.Name(hostname).labels + Discovery.local.labels
           Discovery.named(hostname.show, labels)
 
         . or(transport.host)
@@ -690,7 +691,7 @@ object Mdns:
               Dns.Record(service.dnsName, 4500, Dns.Rdata.Ptr(name)),
               Dns.Record(name, 120, srv, flush = true),
               Dns.Record(name, 4500, txt, flush = true) ),
-          List.concat(subtypes, addresses) )
+          subtypes + addresses )
 
     def advertise(service: Discovery.Service, description: Discovery.Description)
       ( using Monitor^, Probate.Shared, Tactic[Discovery.Error], (Discovery.Activity is Loggable)^ )

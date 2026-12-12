@@ -46,6 +46,7 @@ import prepositional.*
 import proscenium.*
 import telekinesis.*
 import vacuous.*
+import denominative.*
 
 object grpcInternal:
   // Derive a client stub for a service interface of `@rpc`-annotated methods. Each
@@ -96,7 +97,7 @@ object grpcInternal:
 
       val (parameter, argument) = (method.info, arguments) match
         case (Type.Method(parameter :: types, _), argument :: terms)
-        if List.nil(types) && List.nil(terms) =>
+        if types.nil && terms.nil =>
           (parameter, argument)
 
         case _ =>

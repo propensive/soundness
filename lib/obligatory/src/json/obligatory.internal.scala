@@ -47,6 +47,7 @@ import rudiments.*
 import spectacular.*
 import urticose.*
 import vacuous.*
+import denominative.*
 
 object internal:
   // The methods an interface declares which are annotated `@rpc`, or which override one
@@ -62,7 +63,7 @@ object internal:
   // The one clause of parameters which a remote method has.
   private def parametersOf(method: Symbol.Method)(using Quotes): List[Symbol.Field] =
     method.parameters match
-      case clause :: more if List.nil(more) => clause
+      case clause :: more if more.nil => clause
 
       case _ =>
         halt(112, 1, m"the method ${method.name} must have exactly one parameter list")
@@ -266,7 +267,7 @@ object internal:
 
         val payload: Term of Json = values match
           case value :: more =>
-            if List.nil(more) then value
+            if more.nil then value
             else halt(m"the method ${method.name} declares more than one `@bare` parameter")
 
           case _ =>
