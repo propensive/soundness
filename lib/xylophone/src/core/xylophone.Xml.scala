@@ -636,14 +636,14 @@ object Xml extends Tag.Container
   given setEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Xml)^ )
   =>  set[element] is Encodable in Xml =
-    // A `Set` is no standard-library collection, so it is encoded through its view.
-    val inner = collectionEncodable[scala.collection.immutable.Set, element]
+    // A set is encoded as the list of its elements.
+    val inner = listEncodable[List, element]
 
     val outer: Set[element] is Encodable in Xml =
       new anticipation.Encodable with Repeatable:
         type Self = Set[element]
         type Form = Xml
-        def encoded(values: Set[element]): Xml = inner.encoded(values.stdlib)
+        def encoded(values: Set[element]): Xml = inner.encoded(values.to[List])
 
     Universal.cast[set[element] is Encodable in Xml](outer)
 
