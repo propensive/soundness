@@ -1039,6 +1039,12 @@ object internal:
     // hand-written conversion.
     given traversable: Attributes is Traversable by (Text, Text) = _.iterator
 
+    // The number of attributes, which is half the storage: what backs the generic `size` and
+    // `nil` for an `Attributes`, so that it needs none of its own.
+    given countable: Attributes is Countable:
+      def size(attrs: Attributes): Int = storage(attrs).length/2
+      override def nil(attrs: Attributes): Boolean = storage(attrs).length == 0
+
     // The attributes render as they would appear in an element's start tag, braced and prefixed
     // `xml`: distinct from a `Map`'s `{k → v}` (whose keys and values would show as `t"…"`
     // literals) and from honeycomb's `html{…}`. The storage is read directly, since an accessor on
@@ -1074,27 +1080,29 @@ object internal:
       def access(attrs: Attributes, key: Text): Text = attrs(key)
 
     def apply(pairs: (Text, Text)*): Attributes =
-      if List.nil(pairs) then empty else
-        val n = List.size(pairs)
+      if pairs.nil then empty else
+        // The pairs are counted once, to allocate the storage they fill.
+        import dysasymptotics.linearSize
+        val n = pairs.size
         val buffer = Array.allocate[String](n*2)
         var i = 0
 
-        List.iterator(pairs).foreach: pair =>
-          buffer(i*2) = pair._1.s
-          buffer(i*2 + 1) = pair._2.s
+        pairs.each: (key, value) =>
+          buffer(i*2) = key.s
+          buffer(i*2 + 1) = value.s
           i += 1
 
         Array.freeze(buffer)
 
     def from(map: Map[Text, Text]): Attributes =
-      if Map.nil(map) then empty else
-        val n = Map.size(map)
+      if map.nil then empty else
+        val n = map.size
         val buffer = Array.allocate[String](n*2)
         var i = 0
 
-        Map.visit(map): (k, v) =>
-          buffer(i*2) = k.s
-          buffer(i*2 + 1) = v.s
+        map.each: (key, value) =>
+          buffer(i*2) = key.s
+          buffer(i*2 + 1) = value.s
           i += 1
 
         Array.freeze(buffer)
@@ -1147,13 +1155,6 @@ object internal:
       else Universal.cast[Text](found.nn)
 
     extension (attrs: Attributes)
-      // Not `inline`: expansion outside this file re-typechecks the body where the opaque
-      // is abstract, so the array operations no longer resolve.
-      def size: Int = storage(attrs).length/2
-      def isEmpty: Boolean = storage(attrs).length == 0
-      def nonEmpty: Boolean = storage(attrs).length > 0
-      def nil: Boolean = storage(attrs).length == 0
-
       def apply(key: Text): Text =
         val a = storage(attrs)
         val keyStr: String = key.s
@@ -1255,8 +1256,6 @@ object internal:
           action(Universal.cast[Text](a(i)), Universal.cast[Text](a(i + 1)))
           i += 2
 
-      def foreachPair(action: (Text, Text) => Unit): Unit = eachPair(action)
-
       def map[B](f: ((Text, Text)) => B): Iterable[B] =
         val a = storage(attrs)
         val b = scala.collection.immutable.List.newBuilder[B]
@@ -1288,7 +1287,7 @@ object internal:
       inline def `-`(key: Text): Attributes = removed(key)
 
       def `--`(others: Iterable[Text]): Attributes =
-        if isEmpty then attrs else
+        if storage(attrs).length == 0 then attrs else
           var result: Attributes = attrs
           others.foreach: k => result = result.removed(k)
           result
@@ -1368,7 +1367,7 @@ object internal:
             Array.freeze(tu)
 
       def `++`(other: Map[Text, Text]): Attributes =
-        if Map.nil(other) then attrs else attrs ++ Attributes.from(other)
+        if other.nil then attrs else attrs ++ Attributes.from(other)
 
       // Same set of (key, value) pairs (order-insensitive). Iterates the left,
       // looks up each key in the right.
@@ -1467,13 +1466,15 @@ object internal:
       builder.append('}')()
 
     def apply(bindings: (Text, Text)*): Scope =
-      if List.nil(bindings) then empty else
-        val buffer = Array.allocate[String](List.size(bindings)*2)
+      if bindings.nil then empty else
+        // The bindings are counted once, to allocate the storage they fill.
+        import dysasymptotics.linearSize
+        val buffer = Array.allocate[String](bindings.size*2)
         var index = 0
 
-        List.iterator(bindings).foreach: binding =>
-          buffer(index*2) = binding(0).s
-          buffer(index*2 + 1) = binding(1).s
+        bindings.each: (prefix, uri) =>
+          buffer(index*2) = prefix.s
+          buffer(index*2 + 1) = uri.s
           index += 1
 
         Array.freeze(buffer)
@@ -1546,10 +1547,13 @@ object internal:
 
       recur(array.length - 2)
 
-    extension (scope: Scope)
-      def isEmpty: Boolean = storage(scope).length == 0
-      def size: Int = storage(scope).length/2
+    // The number of bindings, which is half the storage: what backs the generic `size` and
+    // `nil` for a `Scope`.
+    given countable: Scope is Countable:
+      def size(scope: Scope): Int = storage(scope).length/2
+      override def nil(scope: Scope): Boolean = storage(scope).length == 0
 
+    extension (scope: Scope)
       // Whether the two scopes hold the same bindings in the same order: the serializer's test
       // that an element needs no declarations written for it. The parser shares one scope
       // between an element and each child that declares nothing, so the identity test usually
@@ -1601,7 +1605,7 @@ object internal:
 
       // This scope with the other's bindings appended, so the other's shadow this one's
       def ++ (that: Scope): Scope =
-        if that.isEmpty then scope else if scope.isEmpty then that else
+        if storage(that).length == 0 then scope else if storage(scope).length == 0 then that else
           val left = storage(scope)
           val right = storage(that)
           val buffer = Array.allocate[String](left.length + right.length)

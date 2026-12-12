@@ -375,7 +375,7 @@ object Xml extends Tag.Container
   private[xylophone] def undeclared(element: Element, declared: Scope): Attributes =
     val scope = element.scope
 
-    if scope.isEmpty then Attributes.empty else
+    if scope.nil then Attributes.empty else
       val buffer = scm.ArrayBuffer[(BaseText, BaseText)]()
 
       def consider(prefix: Optional[BaseText]): Unit =
@@ -2838,7 +2838,7 @@ object Xml extends Tag.Container
       if attributes.declaresNamespace then Scope.declared(declared, attributes) else declared
 
     val inner =
-      if scope.isEmpty then own
+      if scope.nil then own
       else if scope.same(own) then scope
       else
         val missing = Xml.undeclared(element, own)
