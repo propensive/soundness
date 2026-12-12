@@ -36,7 +36,8 @@ import scala.language.dynamics
 
 import anticipation.*
 import prepositional.*
-import rudiments.{map, to}
+import rudiments.{map}
+import murmuration.to
 import typonym.*
 
 @unexported

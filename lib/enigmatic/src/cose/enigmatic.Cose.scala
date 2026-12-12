@@ -46,6 +46,7 @@ import prepositional.*
 import rudiments.*
 import turbulence.*
 import vacuous.*
+import murmuration.to
 
 object Cose:
   // Serialises a COSE message to its CBOR-tagged wire form, as `cose.in[Data]`. Bounded by

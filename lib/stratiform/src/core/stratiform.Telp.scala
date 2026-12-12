@@ -43,7 +43,8 @@ import gossamer.*
 import murmuration.{exists, filter}
 import prepositional.*
 import rudiments.each
-import rudiments.{`:+`, at, head, seek, to}
+import rudiments.{`:+`, at, head, seek}
+import murmuration.to
 import vacuous.*
 
 // TELP, the TEL Path companion specification: a schema-aware textual path

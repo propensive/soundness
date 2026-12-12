@@ -43,6 +43,7 @@ import fulminate.*
 import rudiments.*
 import rudiments.sortingAlgorithms.timsort
 import vacuous.*
+import murmuration.to
 
 // Canonical decomposition (NFD), from `UnicodeData.txt` version 16.0.0: combining classes
 // (field 3) and canonical decomposition mappings (field 5), with Hangul syllables decomposed

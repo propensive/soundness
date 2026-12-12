@@ -44,6 +44,7 @@ import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 object internal:
   // Element arithmetic for the inline instances below, dispatched as symbolism's operators

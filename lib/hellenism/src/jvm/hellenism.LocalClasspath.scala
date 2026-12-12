@@ -47,6 +47,7 @@ import serpentine.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 object LocalClasspath:
   given encodable: System => LocalClasspath is Encodable in Text = _()

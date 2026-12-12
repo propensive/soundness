@@ -40,6 +40,7 @@ import fulminate.*
 import rudiments.*
 import vacuous.*
 import errorDiagnostics.stackTracesDiagnostics
+import murmuration.to
 
 object Validation:
   def text(messages: List[(Pointer, Message)] = Nil): Message =

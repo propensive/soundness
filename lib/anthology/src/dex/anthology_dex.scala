@@ -49,7 +49,8 @@ import gossamer.*
 import hellenism.*
 import parasite.*
 import prepositional.*
-import rudiments.{bind, partition, to}
+import rudiments.{bind, partition}
+import murmuration.to
 import symbolism.`+`
 import serpentine.*
 import vacuous.*

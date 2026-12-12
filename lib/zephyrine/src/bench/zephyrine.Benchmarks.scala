@@ -49,6 +49,7 @@ import sedentary.*
 import symbolism.*
 import temporaryDirectories.systemTemporaryDirectory
 import vacuous.*
+import murmuration.to
 
 object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
   given decimalizer: Decimalizer     = Decimalizer(2)

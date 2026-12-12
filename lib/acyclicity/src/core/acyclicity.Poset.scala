@@ -33,6 +33,7 @@
 package acyclicity
 
 import rudiments.*
+import murmuration.to
 
 object Poset:
   def apply[element: {PartiallyOrdered, Discernible}](elements: element*): Poset[element] =

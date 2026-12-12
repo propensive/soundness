@@ -49,6 +49,7 @@ import rudiments.*
 import turbulence.*
 import vacuous.*
 import wisteria.*
+import murmuration.to
 
 // Phase-2 encode/decode typeclasses and Wisteria derivation. Mirrors
 // jacinta.Json2 / DecodableDerivation / EncodableDerivation but produces

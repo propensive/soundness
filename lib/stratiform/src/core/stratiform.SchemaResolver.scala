@@ -35,7 +35,8 @@ package stratiform
 import java.util as ju
 
 import anticipation.*
-import rudiments.{Mutex, at, each, exists, map, head, to, zip}
+import rudiments.{Mutex, at, each, exists, map, head, zip}
+import murmuration.to
 import contingency.*
 import distillate.*
 import gossamer.*

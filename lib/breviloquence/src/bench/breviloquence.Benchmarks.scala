@@ -50,6 +50,7 @@ import symbolism.*
 import temporaryDirectories.systemTemporaryDirectory
 import turbulence.*
 import vacuous.*
+import murmuration.to
 
 object Benchmarks extends Suite("cbor-bench", m"Breviloquence CBOR parser benchmarks"):
   given decimalizer: Decimalizer     = Decimalizer(2)

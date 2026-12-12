@@ -38,7 +38,7 @@ import scala.language.experimental.genericNumberLiterals
 import contingency.*
 import fulminate.*
 import prepositional.*
-import rudiments.to
+import murmuration.to
 import wisteria.*
 
 object Randomizable extends Derivation[[derivation] =>> derivation is Randomizable]:

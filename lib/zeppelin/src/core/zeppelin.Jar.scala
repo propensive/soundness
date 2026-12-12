@@ -43,6 +43,7 @@ import rudiments.*
 import serpentine.*
 import vacuous.*
 import zephyrine.*
+import murmuration.to
 
 object Jar:
   private val ManifestName: Text = t"META-INF/MANIFEST.MF"

@@ -39,6 +39,7 @@ import prepositional.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 object Lexicon:
   def apply[element]()(using Proximity by Int): Lexicon[element] = new Lexicon[element]:

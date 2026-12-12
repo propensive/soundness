@@ -60,6 +60,7 @@ import vacuous.*
 import wisteria.*
 import zephyrine.*
 import Json.Error.Reason
+import murmuration.to
 
 // Base mixin for Jacinta's decoder instances. Fixes the focus type to
 // `Json.Focus` and provides the position-enrichment hook that `Json#as[T]` runs

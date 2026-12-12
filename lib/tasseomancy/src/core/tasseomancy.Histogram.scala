@@ -44,6 +44,7 @@ import rudiments.*
 import symbolism.*
 import vacuous.*
 import savagery.Svg.{Figure, Group}
+import murmuration.to
 
 object Histogram:
   case class Fit(edges: Sequence[Double], abscissa: Scale, ordinate: Scale)

@@ -38,6 +38,7 @@ import anticipation.*
 import iridescence.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 // The runtime mirror of a pixel layout: one entry per channel, most significant first. It is
 // fixed at construction from the static layout, and powers the layout-agnostic operations —

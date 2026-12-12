@@ -38,6 +38,7 @@ import gossamer.*
 import hypotenuse.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 object Scale:
   // How a value's position along an axis follows from the value: in proportion to it; to its

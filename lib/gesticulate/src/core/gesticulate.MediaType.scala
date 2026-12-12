@@ -45,6 +45,7 @@ import rudiments.*
 import spectacular.*
 import symbolism.+
 import vacuous.*
+import murmuration.to
 
 object MediaType:
   given inspectable: MediaType is Inspectable = mt => t"""media"${mt}""""

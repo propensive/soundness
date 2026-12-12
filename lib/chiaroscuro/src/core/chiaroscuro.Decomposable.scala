@@ -43,6 +43,7 @@ import rudiments.*
 import spectacular.*
 import vacuous.*
 import wisteria.*
+import murmuration.to
 
 object Decomposable extends Decomposable2:
   object Base:

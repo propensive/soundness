@@ -40,6 +40,7 @@ import anticipation.*
 import fulminate.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 object Encoding:
   given textualizable: Encoding is Textualizable = _.name

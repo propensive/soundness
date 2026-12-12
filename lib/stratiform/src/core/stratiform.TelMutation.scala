@@ -42,7 +42,7 @@ import hieroglyph.*
 import murmuration.*
 import rudiments.`:+`
 import rudiments.each
-import rudiments.to
+import murmuration.to
 import rudiments.{after, all, at, before, define, head, keep, omit, segment, skip, upto}
 import vacuous.*
 

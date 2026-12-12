@@ -38,7 +38,8 @@ import gossamer.*
 import hieroglyph.*
 import polysyllabic.*
 import prepositional.*
-import rudiments.{indexed, map, to}
+import rudiments.{indexed, map}
+import murmuration.to
 
 object Reflowable:
   given textual: [textual: Textual { type Result = Char }]

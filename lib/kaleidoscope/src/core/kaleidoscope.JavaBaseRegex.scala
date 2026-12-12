@@ -40,6 +40,7 @@ import anticipation.*
 import denominative.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 object JavaBaseRegex:
   // In the subject type's companion (issue #1632), so `Regex in JavaBaseRegex` operations resolve

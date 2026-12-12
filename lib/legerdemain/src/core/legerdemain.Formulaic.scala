@@ -42,6 +42,7 @@ import rudiments.*
 import vacuous.*
 import wisteria.*
 import htmlDoms.whatwg, whatwg.*
+import murmuration.to
 
 object Formulaic extends ProductDerivable[Formulaic]:
   given elicitable: [value]

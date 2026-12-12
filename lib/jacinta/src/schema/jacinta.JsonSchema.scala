@@ -46,6 +46,7 @@ import turbulence.*
 import urticose.*
 import vacuous.*
 import wisteria.*
+import murmuration.to
 
 // Constructors for fused `Encodable & Schematic` / `Decodable & Schematic`
 // instances. The schema is taken from the codec itself (`Json.Encodable` /

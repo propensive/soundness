@@ -43,6 +43,7 @@ import symbolism.*
 import turbulence.*
 import vacuous.*
 import zephyrine.Credit
+import murmuration.to
 
 object Manifest:
   protected def parse[streamable: Streamable by Data over Credit](source: streamable): Manifest =

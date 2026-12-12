@@ -38,6 +38,7 @@ import gossamer.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 // The `Dialect` adapter over `Typescript.Parser`: it projects the parsed declarations onto the
 // `Foreign` model the foreign-function macro reads.

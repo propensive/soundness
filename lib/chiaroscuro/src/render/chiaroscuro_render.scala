@@ -54,6 +54,7 @@ import vacuous.*
 // These were members of `Juxtaposition`'s companion object, where the enum's cases were in
 // scope unqualified; out here they must be imported.
 import Juxtaposition.*
+import murmuration.to
 
 // A real trait, not a structural refinement of `Palette`: structural member selection goes
 // through `iridescence.Palette.selectDynamic` — runtime reflection, which Scala Native does

@@ -35,7 +35,8 @@ package nomenclature
 import anticipation.*
 import murmuration.{map, filter}
 import contingency.*
-import rudiments.{at, to, indexed}
+import rudiments.{at, indexed}
+import murmuration.to
 import vacuous.or
 import gossamer.*
 import hieroglyph.*

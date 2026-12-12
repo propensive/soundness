@@ -43,6 +43,7 @@ import prepositional.*
 import rudiments.*
 import vacuous.*
 import denominative.dysasymptotics.linearSize
+import murmuration.to
 
 object internal:
   inline def default[product, field](index: Int): Optional[field] =

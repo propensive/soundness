@@ -36,6 +36,7 @@ import anticipation.*
 import denominative.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 // The categorical counterpart of a `Scale`: the axis is divided into equal bands, one per
 // category in first-appearance order, and a value is placed at the centre of its band.

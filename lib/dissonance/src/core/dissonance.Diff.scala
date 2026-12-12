@@ -45,6 +45,7 @@ import rudiments.*
 import symbolism.*
 import turbulence.*
 import vacuous.*
+import murmuration.to
 
 object Diff:
   given aggregable: (tactic: Tactic[Diff.Error])

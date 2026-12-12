@@ -58,6 +58,7 @@ import symbolism.*
 import vacuous.*
 import zephyrine.*
 import denominative.dysasymptotics.linearSize
+import murmuration.to
 
 object Pdf:
   // A fresh, empty document: a catalog and an empty page tree, over which a creation scope's

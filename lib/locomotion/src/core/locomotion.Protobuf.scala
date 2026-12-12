@@ -60,6 +60,7 @@ import zephyrine.*
 
 import Protobuf.Error.Reason
 import fulminate.*
+import murmuration.to
 
 trait Protobuf2:
   this: Protobuf.type =>

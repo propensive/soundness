@@ -54,6 +54,7 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 import Textual.concatenable
+import murmuration.to
 
 export gossamer.internal.opaques.{Ascii, Grapheme}
 

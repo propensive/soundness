@@ -56,6 +56,7 @@ import tableStyles.minimalTableStyle
 import textMetrics.uniformMetric
 import denominative.*
 import denominative.dysasymptotics.linearSize
+import murmuration.to
 
 object Bytecode:
   given teletypeable: (palette: BytecodePalette) => Bytecode is Teletypeable = bytecode =>

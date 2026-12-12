@@ -47,6 +47,7 @@ import vacuous.*
 import filesystemBackends.javaBaseFilesystem
 import filesystemOptions.dereferenceSymlinks
 import pathInterfaces.pathOnLocal
+import murmuration.to
 
 object Pathname:
   // The property is read straight off the `System` capability rather than through

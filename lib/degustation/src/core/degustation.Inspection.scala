@@ -41,7 +41,8 @@ import gossamer.*
 import murmuration.*
 import nomenclature.*
 import prepositional.*
-import rudiments.{at, head, seek, to}
+import rudiments.{at, head, seek}
+import murmuration.to
 import serpentine.*
 import symbolism.*
 import turbulence.*

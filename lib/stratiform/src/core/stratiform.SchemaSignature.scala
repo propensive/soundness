@@ -36,7 +36,8 @@ import scala.language.unsafeNulls
 
 import gossamer.*
 import murmuration.*
-import rudiments.{all, at, bind, each, seek, segment, to, unwind}
+import rudiments.{all, at, bind, each, seek, segment, unwind}
+import murmuration.to
 
 import anticipation.*
 import contingency.*

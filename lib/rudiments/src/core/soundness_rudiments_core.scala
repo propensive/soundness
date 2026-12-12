@@ -48,7 +48,7 @@ export
       prior, probe, product, Fixpoint, reflectClass, repeat, runs, runsBy, segment, Segmentable,
       before, upto, from, after, snip, tail, Appendable, Prependable, `:+`, `+:`,
       indexed, sort, Sorting, order, maximize, minimize, sift, snapshot, state, std, sumBy, tap,
-      that, tib, to, total, tri,
+      that, tib, total, tri,
       triple, tuple, twin,
       typed, typeName, unit, unsafeMatchable, unwind, upsert,
       variance, waive, weave, when, yet, upon, context,

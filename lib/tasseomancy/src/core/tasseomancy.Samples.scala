@@ -35,6 +35,7 @@ package tasseomancy
 import anticipation.*
 import rudiments.*
 import spectacular.*
+import murmuration.to
 
 object Samples:
   def apply[name: Showable, y](name: name)(values: y*): Samples[y] =

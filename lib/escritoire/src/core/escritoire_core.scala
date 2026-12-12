@@ -42,6 +42,7 @@ import polysyllabic.*
 import rudiments.*
 import tessellate.*
 import vacuous.*
+import murmuration.to
 
 extension [row](data: List[row])
   def tabulation[text: Textual](using tabulable: row is Tabulable[text]): Tabulation[text] =

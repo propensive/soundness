@@ -47,6 +47,7 @@ import symbolism.*
 import vacuous.*
 import wisteria.*
 import dissonance.Diff.{Del, Ins, Par, Sub}
+import murmuration.to
 
 object Contrastable:
   inline given derived: [entity] => entity is Contrastable = summonFrom:

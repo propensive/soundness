@@ -37,6 +37,7 @@ import vacuous.*
 import fulminate.{m, panic}
 import prepositional.*
 import rudiments.*
+import murmuration.to
 
 object Spectrum:
   def apply[color <: Color: Perceptual in Srgb](colors0: List[Color in color])

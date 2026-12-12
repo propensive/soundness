@@ -39,6 +39,7 @@ import rudiments.*
 import vacuous.*
 import denominative.dysasymptotics.linearSize
 import rudiments.sortingAlgorithms.timsort
+import murmuration.to
 
 object Entry:
   enum Kind:

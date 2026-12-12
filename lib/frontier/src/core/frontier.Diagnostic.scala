@@ -44,6 +44,7 @@ import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 // A format-neutral, pre-rendered diagnostic tree describing a failed implicit
 // search. Names are already rendered to `Text` (by whichever macro builds the

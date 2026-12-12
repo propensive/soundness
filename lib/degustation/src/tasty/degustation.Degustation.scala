@@ -41,7 +41,8 @@ import hieroglyph.*
 import murmuration.*
 import denominative.dysasymptotics.linearSize
 import denominative.{nil, size}
-import rudiments.{Scribe, all, at, collect, each, head, reap, seek, sort, to}
+import rudiments.{Scribe, all, at, collect, each, head, reap, seek, sort}
+import murmuration.to
 import symbolism.*
 
 import rudiments.sortingAlgorithms.timsort

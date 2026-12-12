@@ -59,6 +59,7 @@ import vacuous.*
 import wisteria.*
 import zephyrine.*
 import Cbor.Error.{Primitive, Reason}
+import murmuration.to
 
 trait Cbor2:
   this: Cbor.type =>

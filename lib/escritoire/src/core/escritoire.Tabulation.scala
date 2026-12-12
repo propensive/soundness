@@ -40,6 +40,7 @@ import hieroglyph.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 // Per-row decorations are a short `List` read by column position.
 

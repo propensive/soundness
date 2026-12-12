@@ -46,6 +46,7 @@ import spectacular.*
 import symbolism.*
 import tessellate.*
 import vacuous.*
+import murmuration.to
 
 object StackTracePalette:
   private def hex(n: Int): Color in Srgb =

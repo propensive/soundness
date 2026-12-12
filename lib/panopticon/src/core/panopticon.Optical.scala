@@ -37,6 +37,7 @@ import prepositional.*
 import rudiments.*
 import vacuous.*
 import denominative.dysasymptotics.linearAccess
+import murmuration.to
 
 object Optical extends Optical2:
   given ordinalList: [element] => Ordinal is Optical from List[element] onto element =

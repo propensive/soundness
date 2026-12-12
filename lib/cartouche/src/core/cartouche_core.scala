@@ -35,6 +35,7 @@ package cartouche
 import scala.annotation.tailrec
 
 import rudiments.*
+import murmuration.to
 
 // Runs `body` twice. The first run records every `position`, `avoid` and `canvas` call and
 // answers each `position` provisionally, with the label where it was asked for; its result is

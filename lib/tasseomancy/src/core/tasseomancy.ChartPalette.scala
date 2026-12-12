@@ -36,6 +36,7 @@ import denominative.*
 import iridescence.*
 import prepositional.*
 import rudiments.*
+import murmuration.to
 
 object ChartPalette:
   // The no-import default: a light palette with a categorical ramp of eight distinguishable
