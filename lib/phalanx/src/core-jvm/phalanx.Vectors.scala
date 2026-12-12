@@ -583,7 +583,7 @@ object Vectors:
         case _ =>
           most
 
-      recur(plan.binders, 1)
+      recur(plan.binders.to[List], 1)
 
     // The shuffles which the loop loads one of each group by: one for each kind, size of
     // group and place in it which the loop reads.
@@ -697,7 +697,7 @@ object Vectors:
 
     // Those, and the kinds of the elements which the loop takes bytes as, or stores as bytes.
     def strangers: List[Kind] =
-      var found: List[Kind] = foreign(plan.binders, List())
+      var found: List[Kind] = foreign(plan.binders.to[List], List())
 
       plan.extras.each:
         case protointernal.Extra.Packed(_, sort, _, _) =>
@@ -895,7 +895,7 @@ object Vectors:
           broadcast(kind, species, protointernal.integral(kind, 0))
 
       val every: List[Expr[Vector[boxed]]] =
-        loads(0) + protointernal.reversed(plan.extras.map(extra), List())
+        loads(0) + protointernal.reversed(plan.extras.to[List].map(extra), List())
 
       // An extra which is made from other lanes, as a vector of the lanes so far. An element
       // is looked up in a table by the instruction which chooses the lanes of one vector by
@@ -1008,15 +1008,15 @@ object Vectors:
 
         val locals: List[Definition.Val] = protointernal.locally[Vector[boxed]](basic, 0)
         val reads: List[Expr[Vector[boxed]]] = locals.map(_.ref.narrow[Vector[boxed]].expr)
-        recur(plan.extras, 0, reads.to[Sequence], protointernal.reversed(locals, List()))
+        recur(plan.extras.to[List], 0, reads.to[Sequence], protointernal.reversed(locals, List()))
 
       staged(every): lanes =>
-        val values = plan.stores.map(store => vector(store.value, lanes, constants))
+        val values = plan.stores.to[List].map { store => vector(store.value, lanes, constants) }
 
         def guard(store: Store): Expr[VectorMask[boxed]] =
           confined(store.condition.lay('{$species.maskAll(true).nn})(mask(_, lanes, constants)))
 
-        val guards: List[Expr[VectorMask[boxed]]] = plan.stores.map(guard)
+        val guards: List[Expr[VectorMask[boxed]]] = plan.stores.to[List].map(guard)
 
         protointernal.lets[Vector[boxed], Unit](values): values =>
           protointernal.lets[VectorMask[boxed], Unit](guards): guards =>
@@ -1114,7 +1114,7 @@ object Vectors:
                       false
 
                   def covered(phase: Int): Boolean =
-                    phase >= size || settled(phase, plan.stores) && covered(phase + 1)
+                    phase >= size || settled(phase, plan.stores.to[List]) && covered(phase + 1)
 
                   // The first store into the collection which has no condition, and its value.
                   def leading(stores: List[Store], values: List[Expr[Vector[boxed]]])
@@ -1136,10 +1136,10 @@ object Vectors:
                   // spread, and the others take their places in it. A store which the loop
                   // made before that one into the same place is written over by it.
                   val whole: Optional[(Store, Expr[Vector[boxed]])] =
-                    if !covered(0) then Unset else leading(plan.stores, every)
+                    if !covered(0) then Unset else leading(plan.stores.to[List], every)
 
                   def mended: Expr[Vector[target]] =
-                    blended(loaded, plan.stores, every, each, _ => false)
+                    blended(loaded, plan.stores.to[List], every, each, _ => false)
 
                   val made: Expr[Vector[target]] =
                     whole.lay(mended):
@@ -1155,7 +1155,7 @@ object Vectors:
                             case _ =>
                               found
 
-                        val passed: List[Store] = before(plan.stores, List())
+                        val passed: List[Store] = before(plan.stores.to[List], List())
 
                         def skipped(store: Store): Boolean =
                           def among(stores: List[Store]): Boolean = stores match
@@ -1168,7 +1168,7 @@ object Vectors:
                           '{$into.length() == ${mixing.lanes}*${Expr(size)}}
 
                         val afresh: Expr[Vector[target]] =
-                          blended(spreading(value), plan.stores, every, each, skipped)
+                          blended(spreading(value), plan.stores.to[List], every, each, skipped)
 
                         '{if $exact then $afresh else $mended}
 
@@ -1256,11 +1256,11 @@ object Vectors:
 
               val before: Expr[Vector[Bytes]] = load[Bytes](bytes, lane, array, place)
 
-              val mended: Expr[Vector[Bytes]] = blended(before, plan.stores, every, each)
+              val mended: Expr[Vector[Bytes]] = blended(before, plan.stores.to[List], every, each)
 
               // If there is only one, and it has no condition, and the vector is all the
               // loop's, it is stored as it is.
-              val made: Expr[Vector[Bytes]] = own(plan.stores, every) match
+              val made: Expr[Vector[Bytes]] = own(plan.stores.to[List], every) match
                 case (store, value) :: Nil if store.condition.absent =>
                   store.packing.lay(mended): (sort, big) =>
                     val exact: Expr[Boolean] =
@@ -1505,8 +1505,8 @@ object Vectors:
             protointernal.sequence:
               List.concat
                 ( List.concat
-                    ( writes(plan.stores, values, guards), placed + marked ),
-                  updates(plan.reductions, accumulators.to[List], vectors) )
+                    ( writes(plan.stores.to[List], values, guards), placed + marked ),
+                  updates(plan.reductions.to[List], accumulators.to[List], vectors) )
 
     // Whether there is another whole vector to take. A loop which reads neighbors ahead of
     // the position stops as far short of the end as they reach, and one which reads them
@@ -1598,13 +1598,16 @@ object Vectors:
           val constants: Sequence[Expr[Vector[boxed]]] = broadcasts.to[Sequence]
           val tables: Sequence[Expr[Vector[boxed]]] = loaded.to[Sequence]
 
-          accumulate(plan.reductions, species): vectors =>
+          accumulate(plan.reductions.to[List], species): vectors =>
             ' {
                 while ${more(bound, step, mixing)} && $proceed do
                   ${iteration(species, step, constants, vectors, mixing, tables)}
                   ${index.assign('{${index.read} + $step})}
 
-                ${protointernal.sequence(settle(plan.reductions, accumulators.to[List], vectors))}
+                $ {
+                    protointernal.sequence:
+                      settle(plan.reductions.to[List], accumulators.to[List], vectors)
+                  }
               }
 
     // The vector of each other kind, and the lanes of the longest of them all.
@@ -1660,8 +1663,10 @@ object Vectors:
 
                   recur(species0)
 
-                gathering(plan.extras, shaped, List()): gathers =>
-                  spreading(plan.stores, shaped, 'lanes, List(), List()): (spreads, placings) =>
+                val stores: List[Store] = plan.stores.to[List]
+
+                gathering(plan.extras.to[List], shaped, List()): gathers =>
+                  spreading(stores, shaped, 'lanes, List(), List()): (spreads, placings) =>
                     bytewise(sizes, shaped, 'lanes, List()): bytewise =>
                       ' {
                           val slack: Int = $longest - lanes
