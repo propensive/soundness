@@ -39,7 +39,8 @@ import gossamer.*
 import murmuration.*
 import denominative.dysasymptotics.linearSize
 import denominative.{nil, size}
-import rudiments.{at, head}
+import rudiments.{all, at, head}
+import symbolism.*
 import vacuous.*
 
 import Pickled.*
@@ -102,9 +103,9 @@ class Erasure(universe: Universe):
 
         // An erased parameter — by modifier, or by having an `erased class` as its type — has no
         // place in the signature.
-        val parts = clauses.stdlib.flatMap: clause =>
-          if typeClause(clause) then scala.List(clause.size.tt)
-          else clause.stdlib.collect:
+        val parts: List[Text] = clauses.bind: clause =>
+          if typeClause(clause) then List(clause.size.tt)
+          else clause.sweep:
             case Tree.Param(_, _, tpt, modifiers)
               if !modifiers.has(Flag.Erased) && !erasedParam(Universe.typeOf(tpt), scope) =>
               sigName(Universe.typeOf(tpt), scope)
@@ -132,28 +133,28 @@ class Erasure(universe: Universe):
           else
             resultSigName(Universe.typeOf(returns), scope)
 
-        t"(${parts.to(List).join(t",")})$result"
+        t"(${parts.join(t",")})$result"
 
       case _ => t"()"
 
   // The signature of a pickled methodic type — a refinement's method, say — spelled as a
   // declaration's would be.
   def signatureOf(tpe: Type, scope: Optional[Scope]): Text =
-    def parts(tpe: Type): (scala.List[Text], Type) = tpe match
+    def parts(tpe: Type): (List[Text], Type) = tpe match
       case Type.Poly(_, names, _, result) =>
         val (rest, last) = parts(result)
         (names.size.tt :: rest, last)
 
       case Type.Method(_, _, params, result, _) =>
         val (rest, last) = parts(result)
-        (params.filter(!erasedParam(_, scope)).map(sigName(_, scope)).stdlib ++ rest, last)
+        (params.filter(!erasedParam(_, scope)).map(sigName(_, scope)) + rest, last)
 
-      case other => (scala.Nil, other)
+      case other => (Nil, other)
 
     tpe match
       case Type.Poly(_, _, _, _) | Type.Method(_, _, _, _, _) =>
         val (names, result) = parts(tpe)
-        t"(${names.to(List).join(t",")})${resultSigName(result, scope)}"
+        t"(${names.join(t",")})${resultSigName(result, scope)}"
 
       case _ => t"()"
 
@@ -167,8 +168,8 @@ class Erasure(universe: Universe):
   // A Java member's signature from its descriptor types, which are already erased.
   def javaSignature(params: List[Type], result: Type): Text =
     def render(tpe: Type): Text = tpe match
-      case Type.Applied(_, arguments) if arguments.size == 1 =>
-        t"${render(arguments.stdlib.head)}[]"
+      case Type.Applied(_, argument :: Nil) =>
+        t"${render(argument)}[]"
 
       case other =>
         Universe.className(other).or(t"java.lang.Object")
@@ -212,13 +213,13 @@ class Erasure(universe: Universe):
           case "scala.*:"         => Erased.Ref(tupleErasure(tpe, scope))
           case "scala.<repeated>" => Erased.Ref(t"scala.collection.immutable.Seq")
 
-          case "scala.&" => arguments.stdlib match
-            case scala.List(left, right) => erase(Type.And(left, right), scope, vc)
-            case _                       => Erased.Ref(Object)
+          case "scala.&" => arguments match
+            case left :: right :: Nil => erase(Type.And(left, right), scope, vc)
+            case _                    => Erased.Ref(Object)
 
-          case "scala.|" => arguments.stdlib match
-            case scala.List(left, right) => erase(Type.Or(left, right), scope, vc)
-            case _                       => Erased.Ref(Object)
+          case "scala.|" => arguments match
+            case left :: right :: Nil => erase(Type.Or(left, right), scope, vc)
+            case _                    => Erased.Ref(Object)
 
           case _ => classErasure(info, arguments, vc)
 
@@ -328,8 +329,8 @@ class Erasure(universe: Universe):
     // `scala.&` and `scala.|` applied as type constructors are the intersection and union they
     // spell (the compiler's `AndType`/`OrType` have no other pickled form through an alias).
     def andOr(tpe: Type, scope: Optional[Scope]): Optional[Type] = tpe match
-      case Type.Applied(head, arguments) => arguments.stdlib match
-        case scala.List(left, right) => universe.resolve(head, scope) match
+      case Type.Applied(head, arguments) => arguments match
+        case left :: right :: Nil => universe.resolve(head, scope) match
           case Resolution.Class(info, _, _) if info.fullName == t"scala.&" => Type.And(left, right)
           case Resolution.Class(info, _, _) if info.fullName == t"scala.|" => Type.Or(left, right)
           case _                                                           => Unset
@@ -469,29 +470,37 @@ class Erasure(universe: Universe):
         case Resolution.Class(_, _, _) => false
         case _                         => true
 
-      val reduced = cases.stdlib.view.map(pattern).flatMap(_.lay(scala.List())(scala.List(_))).map:
-        (pattern, rhs) =>
-          val stripped = pattern match
-            case Type.Bind(_, _, bounds) => Universe.upper(bounds)
-            case other                   => other
+      // What a case decides: its right-hand side if it matches, `Unset` if it ends the attempt,
+      // and nothing if it is skipped.
+      def outcome(pattern: Type, rhs: Type): Option[Optional[Type]] =
+        val stripped = pattern match
+          case Type.Bind(_, _, bounds) => Universe.upper(bounds)
+          case other                   => other
 
-          // A case matches when its pattern's class is one the scrutinee's class derives from, and
-          // is skipped when the two are unrelated classes; anything else — a pattern that is a
-          // subclass of the scrutinee, or an abstract one — ends the attempt, since whether it
-          // matches cannot be decided here.
-          classOf(stripped) match
-            case candidate: Universe.ClassInfo if !isAbstract(stripped) =>
-              if universe.derivesFrom(subject, candidate.fullName) then Some(rhs)
-              else if universe.derivesFrom(candidate, subject.fullName) then Some(Unset)
-              else None
+        // A case matches when its pattern's class is one the scrutinee's class derives from, and
+        // is skipped when the two are unrelated classes; anything else — a pattern that is a
+        // subclass of the scrutinee, or an abstract one — ends the attempt, since whether it
+        // matches cannot be decided here.
+        classOf(stripped) match
+          case candidate: Universe.ClassInfo if !isAbstract(stripped) =>
+            if universe.derivesFrom(subject, candidate.fullName) then Some(rhs)
+            else if universe.derivesFrom(candidate, subject.fullName) then Some(Unset)
+            else None
 
-            case _ => Some(Unset)
+          case _ => Some(Unset)
 
-      . collectFirst { case Some(outcome) => outcome }
+      // The cases are tried in order, and no further than the first which decides.
+      def reduced(todo: List[Type]): Optional[Type] = todo match
+        case head :: tail =>
+          pattern(head).lay(reduced(tail)): (pattern, rhs) =>
+            outcome(pattern, rhs) match
+              case Some(decided) => decided
+              case None          => reduced(tail)
 
-      reduced match
-        case Some(rhs: Type) => rhs
-        case _               => bound
+        case Nil =>
+          Unset
+
+      reduced(cases).or(bound)
 
   private def isPure(tpe: Type, scope: Optional[Scope]): Boolean =
     universe.classOf(tpe, scope).lay(false)(_.fullName == t"scala.caps.Pure")
@@ -583,25 +592,26 @@ class Erasure(universe: Universe):
 
       // The candidates are the leading classes and the first trait: the compiler's `takeUntil`
       // keeps going only through non-traits, and stops after the first trait it meets.
-      def takeUntil(remaining: scala.List[Text], taken: scala.List[Text]): scala.List[Text] =
-        remaining.headOption match
-          case Some(head) =>
-            if isTrait(head) then (head :: taken).reverse
-            else takeUntil(remaining.tail, head :: taken)
+      def takeUntil(remaining: List[Text], taken: List[Text]): List[Text] = remaining match
+        case head :: tail =>
+          if isTrait(head) then (head :: taken).reverse else takeUntil(tail, head :: taken)
 
-          case None => taken.reverse
+        case Nil =>
+          taken.reverse
 
-      val candidates = takeUntil(superclasses.stdlib, scala.List())
+      val candidates = takeUntil(superclasses, Nil)
 
       val minimums = candidates.filter: candidate =>
-        candidate != t"scala.*:" && candidates.forall: x =>
+        candidate != t"scala.*:" && candidates.all: x =>
           !isSubClass(x, candidate) || x == candidate
 
-      minimums.lastOption match
-        case Some(lub) =>
+      // The last of the minimums is the first of them reversed.
+      minimums.reverse match
+        case lub :: _ =>
           universe.classOf(lub).lay(Erased.Ref(lub))(classErasure(_, List(), vc = true))
 
-        case None      => Erased.Ref(Object)
+        case Nil =>
+          Erased.Ref(Object)
 
   private def derivesFromObject(erased: Erased): Boolean = erased match
     case Erased.Array(_)  => true
