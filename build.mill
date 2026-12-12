@@ -898,7 +898,8 @@ object soundness extends Fork:
     vicarious.core,
     serpentine.core,
     concordance.core, corpuscular.core,
-    typonym.core, zephyrine.core, frontier.core, gigantism.core, stenography.core,
+    typonym.core, zephyrine.core, frontier.core, gigantism.core, gigantism.derivation,
+    stenography.core,
     prophesy.core, murmuration.core, beneficence.core, proscenium.core, prescience.core,
     prescience.leaves,
     hypotenuse.check, anticipation.codec, anticipation.color, anticipation.generic,
@@ -2393,7 +2394,11 @@ object gigantism extends Library:
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
 
-  object test extends Tests(core):
+  object derivation extends Component(core, wisteria.core):
+    override def scalacOptions = Task:
+      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
+
+  object test extends Tests(core, derivation):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions())
 
@@ -2831,7 +2836,8 @@ object mosquito extends Library:
       settings.sep(super.scalacOptions())
 
 object urticose extends Library:
-  object core extends Component(distillate.core, gossamer.core, anticipation.net):
+  object core extends Component(distillate.core, gossamer.core, anticipation.net,
+      gigantism.derivation):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object url extends Component(anticipation.url, serpentine.core, contextual.core, core):
@@ -3133,7 +3139,7 @@ object prescience extends Library:
       super.scalacOptions()
 
 object praxinoscope extends Library:
-  object core extends Component(contingency.core):
+  object core extends Component(contingency.core, gigantism.derivation):
     // Not capture-checked: the Pike VM's hot paths are built on locally-mutated arrays and
     // swapped thread lists, which the separation checker cannot yet express efficiently.
     override def scalacOptions = Task:

@@ -167,7 +167,7 @@ lib/polysyllabic/src/core/polysyllabic_core.scala	8	2	5
 lib/praxinoscope/src/core/praxinoscope.Motif.scala	16	16	2
 lib/praxinoscope/src/core/praxinoscope.Pike.scala	4	4	0
 lib/praxinoscope/src/core/praxinoscope.Subsumption.scala	14	9	0
-lib/praxinoscope/src/core/praxinoscope.internal.scala	17	16	0
+lib/praxinoscope/src/core/praxinoscope.internal.scala	16	15	0
 lib/prescience/src/core/prescience.internal.scala	1	0	0
 lib/probably/src/core/probably.Runner.scala	1	0	0
 lib/probably/src/core/probably.Selection.scala	0	0	1

@@ -919,7 +919,7 @@ object Apoplexy:
         halt(m"arguments must be passed directly")
 
     args match
-      case Term.Varargs(terms) => terms.map(pair)
+      case Term.Variadic(terms) => terms.map(pair)
 
       case _ =>
         halt(m"arguments must be passed directly")
@@ -1012,7 +1012,7 @@ object Apoplexy:
     val doc = spec(source)
 
     val positional: List[Term] = args match
-      case Term.Varargs(terms) => terms
+      case Term.Variadic(terms) => terms
       case _                   => halt(m"arguments must be passed directly")
 
     verbs(name) match

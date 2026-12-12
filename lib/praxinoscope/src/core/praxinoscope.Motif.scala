@@ -33,12 +33,15 @@
 package praxinoscope
 
 import scala.collection.mutable.ArrayBuffer
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
 import denominative.*
 import denominative.dysasymptotics.linearSize
 import fulminate.*
+import gigantism.{Quotable, Term, derived}
+import prepositional.*
 import rudiments.*
 import vacuous.*
 
@@ -51,7 +54,7 @@ object Motif:
   // complement, and a capturing group carries its 1-based index while a non-capturing group
   // carries `Unset`.
   object Node:
-    enum Anchor:
+    enum Anchor derives Quotable:
       case Start, End, WordBoundary, NonWordBoundary, LineStart, LineEnd
 
   enum Node:
@@ -68,6 +71,12 @@ object Motif:
   val maxRepetition: Int = 1000
 
   private val stagedMotifs: Registry.Shared[String, Motif] = Registry.Shared()
+
+  // A motif is written out as the call which reconstructs it, `staged`, and not as its
+  // constructor: its program is made once for a pattern, and its node is not written at all.
+  given quotable: Motif is Quotable:
+    def quote(motif: Motif)(using Quotes): Term of Motif =
+      '{Motif.staged(${Term(motif.pattern.s)}.tt, ${Term(motif.captures)}, ${Term(motif.program)})}
 
   // Reconstructs a compile-time-staged Motif. A `case r"…" =>` expansion runs its extractor
   // construction on EVERY match, so the program (by-name) is materialized only on the first
@@ -698,7 +707,7 @@ object Motif:
     // followed at no cost during the Pike VM's ε-closure. `bounds` is the interleaved
     // `lo, hi, lo, hi, …` form of a `Ranges`, flattened for allocation-free scanning; `Split`
     // lists its `preferred` target first, which is how greed and reluctance are encoded.
-    enum Op:
+    enum Op derives Quotable:
       case Symbol(bounds: Array[Int], next: Int)
       case Split(preferred: Int, alternate: Int)
       case Jump(target: Int)
@@ -709,7 +718,7 @@ object Motif:
   // A regular expression compiled to a flat, array-indexed instruction sequence, executable by the
   // Pike VM and analyzable by the containment checker. Capture group `n` records its bounds in
   // slots `2n` and `2n + 1`; slots `0` and `1` are the whole match.
-  case class Program(ops: Array[Program.Op], slots: Int, captures: Int):
+  case class Program(ops: Array[Program.Op], slots: Int, captures: Int) derives Quotable:
     import anticipation.*
     import rudiments.*
 

@@ -193,7 +193,7 @@ object internal:
             types ::= Type[Map[Text, Text]]
             nextHole()
             val keys = pattern.attributes.keys.stdlib.toList.map(Term(_)).to(proscenium.List)
-            val others: Term of Iterable[Text] = '{scala.List(${Term.varargs[Text](keys)}*)}
+            val others: Term of Iterable[Text] = '{scala.List(${Term.variadic[Text](keys)}*)}
 
             ' {
                 $expr &&
@@ -452,7 +452,7 @@ object internal:
 
     // [quote-wall] the opaque is transparent here, so the quoted literal re-mints `any.rd`
     Universal.cast[Expr[Scope]]:
-      '{Scope(${Term.varargs[(Text, Text)](pairs.to(proscenium.List))}*)}
+      '{Scope(${Term.variadic[(Text, Text)](pairs.to(proscenium.List))}*)}
 
   // Whether `namespaceOptions.lenientNamespaces` is in scope at the expansion site
   private def lenient(using Quotes): Boolean =
@@ -512,7 +512,7 @@ object internal:
       macroPos
 
     val insertions: Seq[Term of Any] = insertions0.absolve match
-      case Term.Varargs(insertions) => proscenium.List.iterator(insertions).toList
+      case Term.Variadic(insertions) => proscenium.List.iterator(insertions).toList
 
     // What is lifted is a case of an enumeration, so each term is known by a bound.
     val substitutions: IndexedSeq[Term of (? <: Expression)] =
@@ -701,7 +701,7 @@ object internal:
     val macroPos = Position.expansion
 
     val insertions: Seq[Term of Any] = insertions0.absolve match
-      case Term.Varargs(insertions) => proscenium.List.iterator(insertions).toList
+      case Term.Variadic(insertions) => proscenium.List.iterator(insertions).toList
 
     var holes: scala.collection.immutable.Map[Ordinal, Xml.Hole] =
       scala.collection.immutable.Map()
@@ -883,7 +883,7 @@ object internal:
 
                   '{(${Term(key)}, $content)}
 
-            val map = '{Map(${Term.varargs[(Text, Text)](pairs.to(proscenium.List))}*)}
+            val map = '{Map(${Term.variadic[(Text, Text)](pairs.to(proscenium.List))}*)}
 
             // The element's scope: the literal's bindings, extended by declarations on the
             // element and its ancestors within the literal, as the parser would have recorded
@@ -897,7 +897,7 @@ object internal:
               . flatMap(serialize(_, own))
               . toList
 
-              '{Array(${Term.varargs[Xml.Node](serialized.to(proscenium.List))}*)}
+              '{Array(${Term.variadic[Xml.Node](serialized.to(proscenium.List))}*)}
 
             val scopeExpr: Expr[Scope] =
               if own.bindings.isEmpty then '{Scope.empty}
@@ -962,7 +962,7 @@ object internal:
                       one.narrow[Xml].expr
 
                     case many =>
-                      '{Xml.Fragment(${Term.varargs[Xml.Node](many.to(proscenium.List))}*)}
+                      '{Xml.Fragment(${Term.variadic[Xml.Node](many.to(proscenium.List))}*)}
                 }
 
               . of[topic]
@@ -974,7 +974,7 @@ object internal:
   :   Macro[result] =
 
     val arguments: Seq[Term of (String, Any)] = attributes0.absolve match
-      case Term.Varargs(arguments) => proscenium.List.iterator(arguments).toList
+      case Term.Variadic(arguments) => proscenium.List.iterator(arguments).toList
 
     val attributes: Seq[Term of Optional[(Text, Text)]] =
       Type[thisType].absolve match
@@ -2131,17 +2131,17 @@ object internal:
         // [quote-wall] generated product parser inside quote
         caps.unsafe.unsafeAssumePure[value is Xml.Parsable]:
           val keys: Array[String]^{} =
-            Xml.Parsable.wireNames(Array[String](${Term.varargs[String](names)}*), $renames)
+            Xml.Parsable.wireNames(Array[String](${Term.variadic[String](names)}*), $renames)
 
-          val attrs: Array[Boolean]^{} = Array[Boolean](${Term.varargs[Boolean](flags)}*)
+          val attrs: Array[Boolean]^{} = Array[Boolean](${Term.variadic[Boolean](flags)}*)
 
           lazy val instances: Array[Xml.Field | Null]^{} =
-            Array[Xml.Field | Null](${Term.varargs[Xml.Field | Null](fieldInstances)}*)
+            Array[Xml.Field | Null](${Term.variadic[Xml.Field | Null](fieldInstances)}*)
 
           lazy val repeatables: Array[Boolean]^{} =
             instances.remap: instance => instance != null && Xml.Parsable.repeats(instance)
 
-          lazy val fallbacks: Array[Any]^{} = Array[Any](${Term.varargs[Any](defaults)}*)
+          lazy val fallbacks: Array[Any]^{} = Array[Any](${Term.variadic[Any](defaults)}*)
           val fallback: Optional[() => value] = $defaultExpr
 
           new Xml.Parsable:

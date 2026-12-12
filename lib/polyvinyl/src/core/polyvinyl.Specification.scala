@@ -304,7 +304,7 @@ object Specification:
           tactic:  Term of (? <: Tactic[failure]) )
       :   Term of scala.Seq[Object] =
 
-        Term.varargs[Object]:
+        Term.variadic[Object]:
           members.map[Term of Object]: field =>
             '{Universal.cast[Object](${read(field.reading, data, context, tactic)})}
 

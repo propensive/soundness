@@ -52,7 +52,7 @@ object internal:
       terms = Term(values(index)) :: terms
       index -= 1
 
-    '{Array(${Term.varargs(terms)}*)}
+    '{Array(${Term.variadic(terms)}*)}
 
   private def booleans(values: Array[Boolean]): Macro[Array[Boolean]] =
     var terms: List[Term of Boolean] = Nil
@@ -62,49 +62,7 @@ object internal:
       terms = Term(values(index)) :: terms
       index -= 1
 
-    '{Array(${Term.varargs(terms)}*)}
-
-  given anchor: Node.Anchor is Quotable:
-    def quote(anchor: Node.Anchor)(using Quotes): Term of Node.Anchor = anchor match
-      case Node.Anchor.Start           => '{Node.Anchor.Start}
-      case Node.Anchor.End             => '{Node.Anchor.End}
-      case Node.Anchor.WordBoundary    => '{Node.Anchor.WordBoundary}
-      case Node.Anchor.NonWordBoundary => '{Node.Anchor.NonWordBoundary}
-      case Node.Anchor.LineStart       => '{Node.Anchor.LineStart}
-      case Node.Anchor.LineEnd         => '{Node.Anchor.LineEnd}
-
-  given op: Program.Op is Quotable:
-    def quote(op: Program.Op)(using Quotes): Term of Program.Op = op match
-      case Program.Op.Symbol(bounds, next) =>
-        '{Program.Op.Symbol(${integers(bounds)}, ${Term(next)})}
-
-      case Program.Op.Split(preferred, alternate) =>
-        '{Program.Op.Split(${Term(preferred)}, ${Term(alternate)})}
-
-      case Program.Op.Jump(target)       => '{Program.Op.Jump(${Term(target)})}
-      case Program.Op.Save(slot, next)   => '{Program.Op.Save(${Term(slot)}, ${Term(next)})}
-      case Program.Op.Test(anchor, next) => '{Program.Op.Test(${Term(anchor)}, ${Term(next)})}
-      case Program.Op.Accept             => '{Program.Op.Accept}
-
-  given program: Program is Quotable:
-    def quote(program: Program)(using Quotes): Term of Program =
-      var terms: List[Term of Program.Op] = Nil
-      var index = program.ops.length - 1
-
-      while index >= 0 do
-        terms = Term(program.ops.readUnchecked(index)) :: terms
-        index -= 1
-
-      ' {
-          Program
-            ( Array(${Term.varargs(terms)}*),
-              ${Term(program.slots)},
-              ${Term(program.captures)} )
-        }
-
-  given motif: Motif is Quotable:
-    def quote(motif: Motif)(using Quotes): Term of Motif =
-      '{Motif.staged(${Term(motif.pattern.s)}.tt, ${Term(motif.captures)}, ${Term(motif.program)})}
+    '{Array(${Term.variadic(terms)}*)}
 
   // The cap on DFA size, in states, above which `matcher` declines to generate code and the
   // caller falls back to the staged Pike VM program.

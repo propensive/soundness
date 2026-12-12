@@ -54,7 +54,7 @@ object internal:
       . parts.toList
 
     val insertionTerms: List[Term of Any] = insertions.absolve match
-      case Term.Varargs(terms) => proscenium.List.iterator(terms).toList
+      case Term.Variadic(terms) => proscenium.List.iterator(terms).toList
 
     // Each literal part's source-file range, so that parse errors can be positioned at the
     // offending character within the literal; if the literals don't match the resolved parts,
@@ -228,7 +228,7 @@ object internal:
 
     val command: Term of Command =
       if words.exists(_(0)) then '{Sh.Runtime.command(${Expr.ofList(words.map(_(2).expr))})}
-      else '{Command(${Term.varargs(words.map(_(1)).to(proscenium.List))}*)}
+      else '{Command(${Term.variadic(words.map(_(1)).to(proscenium.List))}*)}
 
     val executable = Type.Constant(parts.head.split(" ").nn.head.nn)
 

@@ -80,7 +80,7 @@ object internal:
 
     // The substitutions which have not yet been placed, in the order they were written.
     var pending: List[Term of Any] = insertions0 match
-      case Term.Varargs(insertions) => insertions
+      case Term.Variadic(insertions) => insertions
       case _                        => Nil
 
     val parts = Interpolation.decodeParts[parts]
@@ -258,7 +258,7 @@ object internal:
         Nil
 
     properties match
-      case Term.Varargs(terms) => '{Css.Style.of(${Term.list(recur(terms))})}
+      case Term.Variadic(terms) => '{Css.Style.of(${Term.list(recur(terms))})}
       case _                   => '{Css.Style.of(Nil)}
 
   // The VDS type a `Css.Convertible` instance tags its values with (or "" if none).

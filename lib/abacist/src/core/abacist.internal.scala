@@ -90,7 +90,7 @@ object internal:
 
   private def inputsOf(values: Term of Seq[Int])(using Quotes): List[Term of Int] =
     values.absolve match
-      case Term.Varargs(values) =>
+      case Term.Variadic(values) =>
         values.fold[List[Term of Int]](Nil): (reversed, value) => value :: reversed
 
   // Construction (`Quanta(...)`): `base` and `form` come from the expected type, so the cascade

@@ -810,7 +810,7 @@ object internal:
     Universal.cast[Expr[Array[result]^{}]]:
       ' {
           Universal.cast[Array[result]^{}]:
-            scala.Array[result](${Term.varargs[result](results)}*)(using $classTag)
+            scala.Array[result](${Term.variadic[result](results)}*)(using $classTag)
         }
 
   // The derivation type may be an intersection `Variant & Parent` (when deriving a sum's
@@ -882,6 +882,10 @@ object internal:
   private def caseName(tpe: Type)(using Quotes): Text =
     val resolved = productType(tpe)
     resolved.termSymbol.or(resolved.symbol).lay("<none>".tt)(_.name)
+
+  private def fullCaseName(tpe: Type)(using Quotes): Text =
+    val resolved = productType(tpe)
+    resolved.termSymbol.or(resolved.symbol).lay("<none>".tt)(_.fullName)
 
   // `function.apply[types]`, ready to be applied to the term arguments. Up to Scala 3.10.1 the
   // `apply` of a polymorphic function type is a polymorphic *method* taking the term parameters;
@@ -1067,6 +1071,7 @@ object internal:
     applyBind(tupleType, derivationType, accumulator, finalize).narrow[constructor[derivation]]
 
   def typeName[derivation: Lucid]: Macro[Text] = text(caseName(Type[derivation]))
+  def fullTypeName[derivation: Lucid]: Macro[Text] = text(fullCaseName(Type[derivation]))
 
   def variantLabels[derivation: Lucid]: Macro[List[Text]] =
     Term.list[Text](variants(Type[derivation]).map(child => text(child.name)))

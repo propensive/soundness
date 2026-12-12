@@ -166,8 +166,6 @@ object internal:
 
     val formType: Type = if re2Backend then Type[Re2] else Type[JavaBaseRegex]
 
-    import praxinoscope.internal.motif
-
     val staged: Term of Optional[Motif] = re2Motif match
       case Some(compiled) => '{${Term(compiled)}: Optional[Motif]}
       case None           => '{Unset}

@@ -72,7 +72,7 @@ object internal:
         case TextEscapes.Error(msg) => halt(msg)
 
     val insertionTerms: List[Term of Any] = insertions.absolve match
-      case Term.Varargs(terms) => proscenium.List.iterator(terms).toList
+      case Term.Variadic(terms) => proscenium.List.iterator(terms).toList
 
     val showedInsertions: List[Term of String] = insertionTerms.map: term =>
       term.absolve match
@@ -235,7 +235,7 @@ object internal:
 
   def ascii(context: Term of StringContext, parts: Term of Seq[Ascii]): Macro[Ascii] =
     val dynamicParts: List[Term of Ascii] = parts.absolve match
-      case Term.Varargs(parts) => proscenium.List.iterator(parts).toList
+      case Term.Variadic(parts) => proscenium.List.iterator(parts).toList
 
     val literalParts: List[String] =
       context.value.or:

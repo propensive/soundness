@@ -239,12 +239,20 @@ object Term extends scala.caps.Pure, TermShapes:
   def list[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
   :   Term of List[element] =
 
-    '{List[element](${varargs[element](terms).expr}*)}.term
+    '{List[element](${variadic[element](terms).expr}*)}.term
 
   // The term for a frozen array of terms, each of which may be of a narrower type than the
   // array's; a list or an array of them is given with `*`. The `ClassTag` of its elements is
   // found where the macro is expanded.
   def array[element: Lucid](terms: (Term of (? <: element))*)(using quotes: Quotes)
+  :   Term of (Array[element]^{}) =
+
+    arrayOf[element](terms)
+
+  // `array`, of a list: what this library calls, since a call of the repeated form from
+  // another file of it is not accepted by the capture checker.
+  private[gigantism] def arrayOf[element: Lucid](terms: List[Term of (? <: element)])
+    ( using quotes: Quotes )
   :   Term of (Array[element]^{}) =
 
     summon[scala.reflect.ClassTag[element]] match
@@ -259,18 +267,18 @@ object Term extends scala.caps.Pure, TermShapes:
         // term is stated here, once, for every macro which makes an array.
         // [quote-wall] a frozen literal built inside the quote re-minted at the splice
         Universal.cast[Term of (Array[element]^{})]:
-          '{Array[element](${varargs[element](terms).expr}*)(using ${tag.expr})}.term
+          '{Array[element](${variadic[element](terms).expr}*)(using ${tag.expr})}.term
 
-  def varargs[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
+  def variadic[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
   :   Term of scala.Seq[element] =
 
-    // `Varargs` takes a stdlib `Seq`: the hop is confined here.
+    // The compiler's `Varargs` takes a stdlib `Seq`: the hop is confined here.
     val elements = List.iterator(terms).map(value => Universal.cast[Term of element](value).expr).toSeq
     scala.quoted.Varargs(elements).term
 
   // A list of terms as a repeated argument whose element type is held as a value: that of a
   // parameter of a method the macro has looked up. The terms are not checked against it.
-  def varargs(element: Type, terms: List[Term])(using Quotes): Term =
+  def variadic(element: Type, terms: List[Term])(using Quotes): Term =
     given Contexts.Context = context
     val repeated = Symbols.defn.RepeatedParamType.appliedTo(element.rawType)
     positioned(tpd.Typed(Repeated(element, terms*).tree, typeTree(repeated)))
@@ -371,8 +379,8 @@ object Term extends scala.caps.Pure, TermShapes:
       Universal.cast[List[Literal of String]](recur(term.tree, scala.Nil).reverse.to(List))
 
   // The terms of a repeated argument, where they were written out one by one: the counterpart
-  // of `Term.varargs`.
-  object Varargs:
+  // of `Term.variadic`.
+  object Variadic:
     def unapply[element](term: Term of scala.Seq[element])(using Quotes)
     :   Option[List[Term of element]] =
 

@@ -181,7 +181,7 @@ trait TermShapes:
     def unapply(term: New): Some[Type] = Some(wrapType(Universal.cast[tpd.New](term.tree).tpt.tpe))
 
   // The shape of a term which is the elements of a repeated argument, written out. It is found
-  // beneath a `Term.Typed`; `Term.Varargs` matches the two together, and `Term.varargs` makes
+  // beneath a `Term.Typed`; `Term.Variadic` matches the two together, and `Term.variadic` makes
   // them.
   opaque type Repeated <: Term = Term
 
@@ -190,7 +190,7 @@ trait TermShapes:
 
     // The elements alone, of a given type, which are not yet an argument: `Term.Typed` makes
     // them one, at the type of the repeated parameter they are for, where that is not the
-    // compiler's own `element*`, which `Term.varargs` ascribes.
+    // compiler's own `element*`, which `Term.variadic` ascribes.
     def apply(element: Type, elements: Term*)(using Quotes): Repeated =
       given Contexts.Context = context
       val raw = List.iterator(elements).map(_.tree).toList
