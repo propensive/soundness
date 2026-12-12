@@ -333,7 +333,7 @@ object SchemaSignature:
     // The components whose hash begins with `prefix`: none, one (denoted), or several (which an
     // acceptance treats as none, §8.4).
     def matching(prefix: Data): List[Lineage.Component] =
-      components.filter(_.hash.stdlib.startsWith(prefix.stdlib))
+      components.filter(_.hash.starts(prefix))
 
     // The shortest prefix of the named layer's hash, at least `minimum` bytes long, that no other
     // component of this lineage shares — the form an acceptance names a further component by.
@@ -415,7 +415,7 @@ object SchemaSignature:
   // library.
   case class Library(lineages: List[Lineage]):
     def byBase(prefix: Data): List[Lineage] =
-      lineages.filter(_.base.stdlib.startsWith(prefix.stdlib))
+      lineages.filter(_.base.starts(prefix))
 
     // The lineage and ordered component hashes a signature names, if some lineage of the
     // library serves it.
