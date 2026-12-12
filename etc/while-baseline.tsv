@@ -115,7 +115,7 @@ lib/honeycomb/src/core/honeycomb.Html.scala	13	18	2
 lib/honeycomb/src/core/honeycomb.Html4Transitional.scala	0	2	0
 lib/honeycomb/src/core/honeycomb.Tag.scala	0	0	1
 lib/honeycomb/src/core/honeycomb.Whatwg.scala	0	4	0
-lib/honeycomb/src/core/honeycomb.internal.scala	17	2	3
+lib/honeycomb/src/core/honeycomb.internal.scala	16	2	3
 lib/hyperbole/src/core/hyperbole.internal.scala	0	1	0
 lib/hypotenuse/src/core/hypotenuse.Bcd.scala	7	0	3
 lib/hypotenuse/src/core/hypotenuse.Decimal.scala	35	55	15

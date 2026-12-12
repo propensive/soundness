@@ -488,7 +488,7 @@ object Html extends Tag.Container
         // No emptiness guard: `each` no-ops on an empty `Attributes`, and the
         // inline `nil` extension fails to dealias the opaque through its
         // capture-decorated pattern proxy under capture checking.
-        attributes.each: (key, value) =>
+        attributes.eachPair: (key, value) =>
           producer.put(" ")
           producer.put(key)
 
@@ -2335,7 +2335,11 @@ object Html extends Tag.Container
     def +^ (html: Html of this.Transport): Element of this.Topic over this.Transport in this.Form =
       (html: Html).match
         case fragment: Fragment =>
-          Element(label, attributes, Array.from(children.stdlib ++ fragment.nodes), foreign)
+          Element
+            ( label, attributes,
+              Universal.cast[Array[Node]^{}]:
+                children + Universal.cast[Array[Node]^{}](Array.from(fragment.nodes)),
+              foreign )
 
         case node: Node =>
           // one child is added, by an operator which names that single addition
