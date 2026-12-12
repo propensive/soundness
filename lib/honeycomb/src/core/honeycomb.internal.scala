@@ -845,16 +845,12 @@ object internal:
         Array.freeze(buffer)
 
     def from(map: Map[Text, Optional[Text]]): Attributes =
-      // The stdlib view is taken once: `Attributes` defines its own `nil`, `size` and
-      // `foreach` extensions, which shadow the generic ones for every receiver in this scope.
-      val entries = map.stdlib
-
-      if entries.isEmpty then empty else
-        val n = entries.size
+      if Map.nil(map) then empty else
+        val n = Map.size(map)
         val buffer = Array.allocate[String | Null](n*2)
         var i = 0
 
-        entries.foreach: (k, v) =>
+        Map.visit(map): (k, v) =>
           buffer(i*2) = k.s
           buffer(i*2 + 1) = v.lay(null: String | Null)(_.s)
           i += 1
