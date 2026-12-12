@@ -488,7 +488,7 @@ object Html extends Tag.Container
         // No emptiness guard: `each` no-ops on an empty `Attributes`, and the
         // inline `nil` extension fails to dealias the opaque through its
         // capture-decorated pattern proxy under capture checking.
-        attributes.each: (key, value) =>
+        attributes.eachPair: (key, value) =>
           producer.put(" ")
           producer.put(key)
 
