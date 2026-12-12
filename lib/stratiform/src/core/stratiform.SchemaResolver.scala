@@ -35,7 +35,7 @@ package stratiform
 import java.util as ju
 
 import anticipation.*
-import rudiments.{Mutex, each, exists, map, head}
+import rudiments.{Mutex, at, each, exists, map, head, to, zip}
 import contingency.*
 import distillate.*
 import gossamer.*
@@ -125,9 +125,7 @@ object SchemaResolver:
       val schema = document.as[Tels]
       val components = SchemaSignature.componentHashes(document, axiom)
 
-      // The frozen hashes are paired on the stdlib view, as in `accept` below.
-      val layers =
-        schema.layers.stdlib.map(_.name).zip(components(1).stdlib).to(List)
+      val layers = schema.layers.to[List].map(_.name).zip(components(1))
 
       val result = Fingerprint(axiom, components(0), layers)
       mutex(fingerprints.put(document, result))
@@ -171,17 +169,13 @@ object SchemaResolver:
 
       val components = SchemaSignature.componentHashes(tel, axiom)
       val chosen = Tels.Layers.select(schema, selection)
-      val names = schema.layers.stdlib.map(_.name)
-
-      // Frozen `Data` elements do not survive the generic `zip`/`to[Map]` pair (the
-      // rebuilt element type loses its `^{}`), so the name-to-hash index is built on
-      // the stdlib view.
-      val byName = names.zip(components(1).stdlib).toMap
+      val names: List[Text] = schema.layers.to[List].map(_.name)
+      val byName: Map[Text, Data] = names.zip(components(1)).to[Map]
 
       // `Tels.Layers.select` above has already aborted on any name the schema does
       // not declare, so the lookup cannot miss; the `abort` restates that reason.
       val chosenHashes: List[Data] = selection.map: name =>
-        byName.getOrElse(name, abort(ResolutionError(Reason.UnknownLayer(name))))
+        byName.at(name).or(abort(ResolutionError(Reason.UnknownLayer(name))))
 
       val identity = SchemaSignature.encode(components(0) :: chosenHashes)
 
