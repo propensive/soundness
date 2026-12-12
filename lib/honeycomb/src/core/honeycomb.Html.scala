@@ -2335,7 +2335,11 @@ object Html extends Tag.Container
     def +^ (html: Html of this.Transport): Element of this.Topic over this.Transport in this.Form =
       (html: Html).match
         case fragment: Fragment =>
-          Element(label, attributes, Array.from(children.stdlib ++ fragment.nodes), foreign)
+          Element
+            ( label, attributes,
+              Universal.cast[Array[Node]^{}]:
+                children + Universal.cast[Array[Node]^{}](Array.from(fragment.nodes)),
+              foreign )
 
         case node: Node =>
           // one child is added, by an operator which names that single addition

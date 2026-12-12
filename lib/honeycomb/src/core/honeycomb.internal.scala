@@ -32,10 +32,8 @@
                                                                                                   */
 package honeycomb
 
-import scala.collection.immutable.IndexedSeq
 import scala.collection.immutable.Seq
 import scala.collection.immutable.VectorMap
-import scala.collection.immutable.{List, Nil, ::}
 import scala.language.dynamics
 import scala.quoted.{Expr, Quotes}
 
@@ -53,6 +51,8 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
+
+import rudiments.sortingAlgorithms.timsort
 
 object internal:
   // Whether an attribute's instance is for particular elements: its type fixes the `Plane` the
@@ -102,7 +102,7 @@ object internal:
   // yields need no check when the list is made.
   def classList[name <: Label: Lucid]: Macro[(ClassList of name)] =
     def labels(tpe: Type): List[String] = tpe.dealias match
-      case Type.Union(left, right)     => labels(left) ++ labels(right)
+      case Type.Union(left, right)     => labels(left) + labels(right)
       case Type.Constant(text: String) => List(text)
 
       case other =>
@@ -120,37 +120,55 @@ object internal:
 
       '{Universal.cast[Name[CssClass]](${Term(label)}.tt)}
 
-    val varargs = Term.variadic[Name[CssClass]](names.to(proscenium.List))
+    val varargs = Term.variadic[Name[CssClass]](names)
     '{new ClassList(Set($varargs*)) { type Topic = name }}
 
-  // The lists of this file are the stdlib's, taken apart by `::`; the parts and origins which
-  // Contextual decodes, and the lists Gigantism takes, are native, and are converted where
-  // they meet.
+  // The holes a parse reported, in the order of their positions. A position reported more than
+  // once keeps the hole it was given last: the list has the latest first, and the sort is
+  // stable, so the first hole of each position is the one to take.
+  private def arranged(holes: List[(Ordinal, Html.Hole)]): List[Html.Hole] =
+    def recur(todo: List[(Ordinal, Html.Hole)], last: Optional[Ordinal]): List[Html.Hole] =
+      todo match
+        case (ordinal, hole) :: tail =>
+          if last == ordinal then recur(tail, last) else hole :: recur(tail, ordinal)
+
+        case Nil =>
+          Nil
+
+    recur(holes.order(_(0)), Unset)
+
   def extractor[parts <: Tuple: Lucid, origins <: Tuple: Lucid](scrutinee: Term of Html)
   :   Macro[Extrapolation[Html]] =
 
     import htmlDoms.whatwg
 
-    val parts: List[String] = proscenium.List.iterator(Interpolation.decodeParts[parts]).toList
+    val parts: List[String] = Interpolation.decodeParts[parts]
 
     def intersect(parts: List[String], tpe: Type = Type[Nothing]): Type = parts match
       case head :: tail => intersect(tail, Type.Union(tpe, Type.Constant(head)))
       case Nil          => tpe
 
     abortive:
-      var holes: scala.collection.immutable.Map[Ordinal, Html.Hole] =
-        scala.collection.immutable.Map()
-
-      def capture(ordinal: Ordinal, hole: Html.Hole) = holes = holes.updated(ordinal, hole)
+      var holes: List[(Ordinal, Html.Hole)] = Nil
+      def capture(ordinal: Ordinal, hole: Html.Hole) = holes ::= (ordinal, hole)
 
       val html: Html =
-        Html.parse(Iterator(parts.mkString("\u0000").tt), whatwg.generic, capture(_, _))
+        Html.parse(Iterator(parts.map(_.tt).join(t"\u0000")), whatwg.generic, capture(_, _))
 
-      val holes2 = holes.to(List).sortBy(_(0).n0).map(_(1))
-      // The holes are walked through the stdlib's iterator: this is the quotes API's own list, and
-      // the walk is shared by the local defs below (a reflect boundary).
-      val iterator = holes2.iterator
-      def nextHole() = if iterator.hasNext then iterator.next() else halt(m"too few holes")
+      val arrangement: List[Html.Hole] = arranged(holes)
+
+      // The holes are counted once, to size the array their extracts are put in.
+      val count: Int =
+        import dysasymptotics.linearSize
+        arrangement.size
+
+      // The holes yet to be met: the walk is shared by the local defs below.
+      var pending: List[Html.Hole] = arrangement
+
+      def nextHole(): Html.Hole = pending match
+        case hole :: rest => pending = rest; hole
+        case Nil          => halt(m"too few holes")
+
       var index: Int = -1
 
       var types: List[Type] = Nil
@@ -202,7 +220,7 @@ object internal:
             types ::= Type[Map[Text, Optional[Text]]]
             nextHole()
 
-            val keys = pattern.attributes.keys.stdlib.toList.map(Term(_)).to(proscenium.List)
+            val keys = pattern.attributes.keys.to[List].map(Term(_))
             val others: Term of Iterable[Text] = '{scala.List(${Term.variadic[Text](keys)}*)}
 
             ' {
@@ -228,7 +246,7 @@ object internal:
 
               '{$expr && $boolean}
 
-        val attributesChecked = attributes(pattern.attributes.keys.stdlib.toList)('{true})
+        val attributesChecked = attributes(pattern.attributes.keys.to[List])('{true})
 
         // The children access is quoted in one piece: splicing a `val children` Expr gives
         // the frozen array a reach capture (`children*.rd`) that cannot subsume into the
@@ -275,8 +293,7 @@ object internal:
             nextHole() match
               case Html.Hole.Node(label) =>
                 val tpe = whatwg.elements(label).lay[Type](Type[Html.Node]): tag =>
-                  // Deliberate stdlib opt-out: this file's lists are the stdlib's.
-                  intersect(tag.admissible.stdlib.map(_.s).toList).absolve match
+                  intersect(tag.admissible.to[List].map(_.s)).absolve match
                     case '[type children <: Label; children] => Type[Html.Node of children]
 
                 types = tpe :: types
@@ -309,8 +326,7 @@ object internal:
             nextHole() match
               case Html.Hole.Element(label) =>
                 val tpe = whatwg.elements(label).lay[Type](Type[Html.Element]): tag =>
-                  // Deliberate stdlib opt-out: this file's lists are the stdlib's.
-                  intersect(tag.admissible.stdlib.map(_.s).toList).absolve match
+                  intersect(tag.admissible.to[List].map(_.s)).absolve match
                     case '[type children <: Label; children] =>
                       Type[Html.Element of children]
 
@@ -333,12 +349,12 @@ object internal:
       // its end; the cases below then say which of its alternatives it is.
       val result: Term of Extrapolation[Html] =
         ' {
-            val extracts = new scala.Array[Any](${Term(holes.size)})
+            val extracts = new scala.Array[Any](${Term(count)})
             val matches: Boolean = ${descend('extracts, html, scrutinee, '{true})}
 
             ( $ {
-                  if holes.size == 0 then '{matches}
-                  else if holes.size == 1
+                  if count == 0 then '{matches}
+                  else if count == 1
                   then '{if !matches then None else Some(Universal.cast[Html](extracts(0)))}
                   else '{if !matches then None else Some(Tuple.fromArray(extracts))}
                 }: Extrapolation[Html] )
@@ -353,7 +369,7 @@ object internal:
             '{Universal.cast[Option[result]]($result)}
 
         case _ =>
-          Type.tuple(types.reverse.to(proscenium.List)*).absolve match
+          Type.tuple(types.reverse*).absolve match
             case '[type result <: Tuple; result] =>
               '{Universal.cast[Option[result]]($result)}
 
@@ -363,11 +379,10 @@ object internal:
     import htmlDoms.whatwg
     import Html.Hole
 
-    val parts: List[String] = proscenium.List.iterator(Interpolation.decodeParts[parts]).toList
+    val parts: List[String] = Interpolation.decodeParts[parts]
 
     // The (start, end) source offsets of each part.
-    val partOrigins: List[(Int, Int)] =
-      proscenium.List.iterator(Interpolation.decodeOrigins[origins]).toList
+    val partOrigins: List[(Int, Int)] = Interpolation.decodeOrigins[origins]
 
     // Map a parser char-offset (within the joined input) back to a source-file
     // Position. Uses Interpolation.buildMapping so escape sequences in the
@@ -377,7 +392,7 @@ object internal:
     val macroPos = Position.expansion
     val sourceContent: Optional[String] = macroPos.content.let(_.s)
 
-    val perPart: IndexedSeq[((String, Int), Int -> Int)] =
+    val perPart: List[((String, Int), Int -> Int)] =
       parts.zip(partOrigins).map: (part, origin) =>
         val (srcStart, _) = origin
 
@@ -392,35 +407,30 @@ object internal:
 
         ((part, srcStart), mapping)
 
-      . toIndexedSeq
-
     def translateOffset(parserOff: Int, len: Int): Position =
-      var acc = 0
-      var i = 0
+      def recur(todo: List[((String, Int), Int -> Int)], acc: Int): Position = todo match
+        case ((part, srcStart), mapping) :: tail =>
+          val partLen = part.length
 
-      while i < perPart.length do
-        val ((part, srcStart), mapping) = perPart(i)
-        val partLen = part.length
+          if parserOff < acc + partLen && srcStart > 0 then
+            val inPart = parserOff - acc
+            val endIn = (inPart + len.max(1)).min(part.length)
+            val rawStart = (srcStart + mapping(inPart)).max(srcStart)
+            val rawEnd = (srcStart + mapping(endIn)).max(rawStart + 1)
+            macroPos.span(rawStart, rawEnd)
+          else
+            recur(tail, acc + partLen + 1)
 
-        if parserOff < acc + partLen && srcStart > 0 then
-          val inPart = parserOff - acc
-          val endIn = (inPart + len.max(1)).min(part.length)
-          val rawStart = (srcStart + mapping(inPart)).max(srcStart)
-          val rawEnd = (srcStart + mapping(endIn)).max(rawStart + 1)
-          return macroPos.span(rawStart, rawEnd)
+        case Nil =>
+          macroPos
 
-        acc += partLen + 1
-        i += 1
+      recur(perPart, 0)
 
-      macroPos
+    val insertions: List[Term of Any] = insertions0.absolve match
+      case Term.Variadic(insertions) => insertions
 
-    val insertions: Seq[Term of Any] = insertions0.absolve match
-      case Term.Variadic(insertions) => proscenium.List.iterator(insertions).toList
-
-    var holes: scala.collection.immutable.Map[Ordinal, Html.Hole] =
-      scala.collection.immutable.Map()
-
-    def capture(ordinal: Ordinal, hole: Hole) = holes = holes.updated(ordinal, hole)
+    var holes: List[(Ordinal, Html.Hole)] = Nil
+    def capture(ordinal: Ordinal, hole: Hole) = holes ::= (ordinal, hole)
 
     // Custom HaltTactic: translate parser Parse.Error positions to source-file ranges.
     val html: Html =
@@ -433,7 +443,7 @@ object internal:
           val length = pe.position.length.or(0)
           halt(pe.unlocated, translateOffset(off, length))
 
-      Html.parse(Iterator(parts.mkString("\u0000").tt), whatwg.generic, capture(_, _))
+      Html.parse(Iterator(parts.map(_.tt).join(t"\u0000")), whatwg.generic, capture(_, _))
 
     abortive:
 
@@ -453,11 +463,11 @@ object internal:
       // lists the elements it may be. Nothing is refused where that type does not say, or where
       // the parent takes its content model from its own parent, as `<a>` does.
       def admit(tag: Text, elements: Optional[Type], position: Position): Unit =
-        def labels(tpe: Type): Optional[scala.List[String]] = tpe.dealias match
-          case Type.Constant(label: String) => scala.List(label)
+        def labels(tpe: Type): Optional[List[String]] = tpe.dealias match
+          case Type.Constant(label: String) => List(label)
 
           case Type.Union(left, right) =>
-            labels(left).let: left => labels(right).let(left ++ _)
+            labels(left).let: left => labels(right).let(left + _)
 
           case _ =>
             Unset
@@ -465,8 +475,8 @@ object internal:
         whatwg.elements(tag).let: parent =>
           if !parent.foreign && !parent.transparent then
             elements.let(labels(_)).let: labels =>
-              labels.filter(!_.startsWith("#")).foreach: label =>
-                if !parent.admissible.has(label.tt)
+              labels.each: label =>
+                if !label.startsWith("#") && !parent.admissible.has(label.tt)
                 then halt(m"<${label.tt}> cannot be a child of <$tag>", position)
 
       // The renderer of a type, if it has one whose HTML the parent admits: what it renders is
@@ -488,7 +498,7 @@ object internal:
         // The type of a list's elements. A list written out has the type of a list which is
         // known to have an element, an intersection, so each side is looked at.
         def element(tpe: Type): Optional[Type] = tpe.dealias match
-          case wide @ Type.Applied(_, element) if wide <:< Type[proscenium.List[Any]] => element
+          case wide @ Type.Applied(_, element) if wide <:< Type[List[Any]] => element
           case Type.Intersection(left, right) => element(left).or(element(right))
           case Type.Refinement(parent, _, _)  => element(parent)
           case _                              => Unset
@@ -496,11 +506,11 @@ object internal:
         element(tpe.widen).let[Optional[Term of (? <: Html)]]: element =>
           element.absolve match
             case '[element] =>
-              val items = list.narrow[proscenium.List[element]]
+              val items = list.narrow[List[element]]
 
               if element <:< Type[Html] then
                 admit(tag, member(element.widen, "Topic"), position)
-                '{Html.Fragment(Html.nodes(Universal.cast[proscenium.List[Html]]($items))*)}
+                '{Html.Fragment(Html.nodes(Universal.cast[List[Html]]($items))*)}
               else
                 renderer[element](tag, position).let[Term of (? <: Html)]: renderable =>
                   ' {
@@ -512,11 +522,10 @@ object internal:
                                 renderer.render(Universal.cast[renderer.Self](item)): Html )* )
                     }
 
-      // The quotes API's own lists are walked through the stdlib's iterator (a reflect boundary).
-      val iterator: scala.collection.Iterator[Term of (? <: Any)] =
-        val pairs = holes.to(List).sortBy(_(0).n0).map(_(1)).zip(insertions)
-
-        pairs.map[Term of (? <: Any)]: (hole, expr) =>
+      // What is substituted for each hole, yet to be taken: the walk is shared by the local defs
+      // below.
+      var pending: List[Term of (? <: Any)] =
+        arranged(holes).zip(insertions).map[Term of (? <: Any)]: (hole, expr) =>
           def position: Position = expr.underlying.position
 
           expr.absolve match
@@ -620,43 +629,45 @@ object internal:
                       """,
                       position )
 
-        . iterator
+      def substitution(): Term of (? <: Any) = pending match
+        case term :: rest => pending = rest; term
+        case Nil          => halt(m"too few substitutions")
 
       // The nodes of a list of pieces of HTML. Each is a node, unless it was substituted, when it
       // may be a fragment of several: then the nodes are gathered when the code runs.
-      def nodes(pieces: Seq[Term of (? <: Html)]): Expr[Array[Html.Node]^{}] =
+      def nodes(pieces: List[Term of (? <: Html)]): Expr[Array[Html.Node]^{}] =
         // Cast-erased: both arrays are frozen, though as the result of a quote each has a type
         // which says only that it can be read.
         val array: Expr[Any] =
-          if pieces.forall(_.tpe <:< Type[Html.Node]) then
-            val terms = pieces.map(_.narrow[Html.Node]).to(proscenium.List)
+          if pieces.all(_.tpe <:< Type[Html.Node]) then
+            val terms = pieces.map(_.narrow[Html.Node])
             '{Array[Html.Node](${Term.variadic[Html.Node](terms)}*)}
           else
-            '{Html.nodes(proscenium.List[Html](${Term.variadic[Html](pieces.to(proscenium.List))}*))}
+            '{Html.nodes(List[Html](${Term.variadic[Html](pieces)}*))}
 
         Universal.cast[Expr[Array[Html.Node]^{}]](array)
 
-      def serialize(html: Html): Seq[Term of (? <: Html)] = html match
-        case Html.Fragment(children*) => children.flatMap(serialize(_))
+      def serialize(html: Html): List[Term of (? <: Html)] = html match
+        case Html.Fragment(children*) => children.to(List).bind(serialize(_))
 
         case Html.Element(label, attributes, children, foreign) =>
-          val pairs = attributes.iterator.stdlib.toList.map[Term of (Text, Optional[Text])]:
+          val pairs = attributes.to[List].map[Term of (Text, Optional[Text])]:
             (key, value) =>
               // The text is lifted as a `String` and ascribed: under capture checking
               // the code which `Text`'s own lifting makes is not taken for an
               // `Optional[Text]`, and a literal attribute did not compile (#2574).
               val content: Term of Optional[Text] =
-                if value == "\u0000".tt then iterator.next().narrow[Optional[Text]]
+                if value == "\u0000".tt then substitution().narrow[Optional[Text]]
                 else if value.absent then '{Unset: Optional[Text]}
                 else '{(${Term(Universal.cast[Text](value).s)}.tt: Optional[Text])}
 
               '{(${Term(key)}, $content)}
 
-          val list = Term.list[(Text, Optional[Text])](pairs.to(proscenium.List))
+          val list = Term.list[(Text, Optional[Text])](pairs)
           val attrs = '{Attributes($list*)}
           // Cast-erased: the per-element `Expr` types are fresh-decorated, which an
           // outer seal cannot reach.
-          val elements = nodes(children.stdlib.toList.flatMap(serialize(_)))
+          val elements = nodes(children.to[List].bind(serialize(_)))
 
           List[Term of (? <: Html)]:
             '{Html.Element(${Term(label)}, $attrs, $elements, ${Term(foreign)})}
@@ -670,33 +681,32 @@ object internal:
           List[Term of (? <: Html)]('{Html.Comment(${substituted(text)}.tt)})
 
         case Html.Text("\u0000") =>
-          List[Term of (? <: Html)](iterator.next().narrow[Html])
+          List[Term of (? <: Html)](substitution().narrow[Html])
 
         case Html.Text(text) =>
           List[Term of (? <: Html)]('{Html.Text(${substituted(text)}.tt)})
 
       // The text of a comment or of a text node, with whatever is substituted into it.
       def substituted(text: Text): Term of String =
-        // Deliberate stdlib opt-out: `recur` below walks this file's stdlib `List`.
-        val parts = text.cut(t"\u0000").stdlib.map(_.s)
-
         def recur(parts: List[String], term: Term of String): Term of String = parts match
           case Nil => term
 
           case head :: tail =>
-            recur(tail, '{$term+${iterator.next().narrow[Text]}+${Term(head)}})
+            recur(tail, '{$term+${substitution().narrow[Text]}+${Term(head)}})
 
-        recur(parts.tail, Term(parts.head))
+        text.cut(t"\u0000").map(_.s) match
+          case head :: tail => recur(tail, Term(head))
+          case Nil          => Term("")
 
-      def resultType(html: Html): scala.collection.immutable.Set[String] = html match
-        case Html.Text(_)               => scala.collection.immutable.Set("#text")
-        case Html.Element(tag, _, _, _) => scala.collection.immutable.Set(tag.s)
-        case Html.Fragment(values*)     => values.toSet.flatMap(resultType(_))
-        case Html.Comment(_)            => scala.collection.immutable.Set()
-        case Html.Doctype(_)            => scala.collection.immutable.Set()
+      def resultType(html: Html): List[String] = html match
+        case Html.Text(_)               => List("#text")
+        case Html.Element(tag, _, _, _) => List(tag.s)
+        case Html.Fragment(values*)     => values.to(List).bind(resultType(_))
+        case Html.Comment(_)            => Nil
+        case Html.Doctype(_)            => Nil
 
       val topic: Type =
-        resultType(html).toList.foldLeft(Type[Nothing]: Type): (left, right) =>
+        resultType(html).distinct.fold(Type[Nothing]: Type): (left, right) =>
           Type.Union(left, Type.Constant(right))
 
       topic.absolve match
@@ -706,7 +716,7 @@ object internal:
           ' {
               $ {
                   serialize(html).absolve match
-                    case Seq(one) if one.tpe <:< Type[Html.Node] => html.absolve match
+                    case one :: Nil if one.tpe <:< Type[Html.Node] => html.absolve match
                       case _: Html.Text    => one.narrow[Html.Text].expr
                       case _: Html.Element => one.narrow[Html.Element].expr
                       case _: Html.Comment => one.narrow[Html.Comment].expr
@@ -726,10 +736,10 @@ object internal:
       attributes0: Term of Seq[(String, Any)] )
   :   Macro[result] =
 
-    val arguments: Seq[Term of (String, Any)] = attributes0.absolve match
-      case Term.Variadic(arguments) => proscenium.List.iterator(arguments).toList
+    val arguments: List[Term of (String, Any)] = attributes0.absolve match
+      case Term.Variadic(arguments) => arguments
 
-    val attributes: Seq[Term of Optional[(Text, Optional[Text])]] =
+    val attributes: List[Term of Optional[(Text, Optional[Text])]] =
       Type[thisType].absolve match
         case
           ' [
@@ -780,7 +790,7 @@ object internal:
     // The presets are widened to the attribute map's value type so that the concatenation's
     // two operands agree; it is right-biased, so a supplied attribute overrides a preset.
     val presets2 = '{$presets: Map[Text, Optional[Text]]}
-    val list = Term.list[Optional[(Text, Optional[Text])]](attributes.to(proscenium.List))
+    val list = Term.list[Optional[(Text, Optional[Text])]](attributes)
     val supplied = '{$list.compact.to[Map]}
     val attrsExpr = '{Attributes.from($presets2 + $supplied)}
     '{$tag.node($attrsExpr)}.term.narrow[result]
@@ -822,12 +832,12 @@ object internal:
       builder.append('}')()
 
     def apply(pairs: (Text, Optional[Text])*): Attributes =
-      if proscenium.List.nil(pairs) then empty else
-        val n = proscenium.List.size(pairs)
+      if List.nil(pairs) then empty else
+        val n = List.size(pairs)
         val buffer = Array.allocate[String | Null](n*2)
         var i = 0
 
-        proscenium.List.iterator(pairs).foreach: pair =>
+        List.iterator(pairs).foreach: pair =>
           buffer(i*2) = pair._1.s
           buffer(i*2 + 1) = pair._2.lay(null: String | Null)(_.s)
           i += 1
