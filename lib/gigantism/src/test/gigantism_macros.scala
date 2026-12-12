@@ -35,6 +35,8 @@ package gigantism
 import scala.quoted.Quotes
 
 import soundness.*
+// These macros count the members a symbol has, a handful, to report the number to a test.
+import dysasymptotics.linearSize
 
 // What a term known by a bound is selected from: a plain class, a generic one, an exclusive
 // capability and a shared one.
@@ -112,7 +114,7 @@ object Macros:
       case term@Term.Apply(function@Term.Select(qualifier, name), _*) =>
         val application: Term.Apply of Int = term
         val selection: Term.Select = function
-        t"apply ${qualifier.show} $name ${List.size(application.args)}"
+        t"apply ${qualifier.show} $name ${application.args.size}"
 
       case Term.Apply(_, _*)    => t"apply"
       case Term.Select(_, name) => t"select $name"
@@ -132,7 +134,7 @@ object Macros:
     val description: Text = tpe match
       case tpe@Type.Applied(Type.Ref(name), _*) =>
         val applied: Type.Applied = tpe
-        t"applied $name ${List.size(applied.args)}"
+        t"applied $name ${applied.args.size}"
 
       case Type.Ref(name) => t"ref $name"
       case _             => t"other"
@@ -288,7 +290,7 @@ object Macros:
     Term(count)
 
   def parts(term: Term of Any): Macro[Int] =
-    Term(List.size(term.uninlined.children))
+    Term(term.uninlined.children.size)
 
   // The same term, with one added to each of its integer literals.
   def bumped(term: Term of Int): Macro[Int] =
@@ -343,7 +345,7 @@ object Macros:
       Type[topic].memberType(method) match
         case tpe@Type.Method(parameters, result) =>
           val text = if result =:= Type[Text] then t"Text" else t"another type"
-          t"(${tpe.names.join(t", ")}) ${List.size(parameters)} => $text"
+          t"(${tpe.names.join(t", ")}) ${parameters.size} => $text"
 
         case _ =>
           t"not a method"
@@ -439,17 +441,17 @@ object Macros:
     name.value.or(halt(m"the name must be a literal")).tt
 
   def overloads[topic: Lucid](name: Term of String): Macro[Int] =
-    Term(List.size(classOf[topic].methods(literal(name))))
+    Term(classOf[topic].methods(literal(name)).size)
 
   def statics[topic: Lucid](name: Term of String): Macro[Int] =
-    Term(classOf[topic].companion.lay(-1) { module => List.size(module.methods(literal(name))) })
+    Term(classOf[topic].companion.lay(-1) { module => module.methods(literal(name)).size })
 
   def constructors[topic: Lucid]: Macro[Int] =
-    Term(List.size(classOf[topic].constructors))
+    Term(classOf[topic].constructors.size)
 
   def packaged(name: Term of String): Macro[Int] =
     val found = Symbol.Package.named("gigantism".tt).lay(-1): scope =>
-      List.size(scope.methods(literal(name)))
+      scope.methods(literal(name)).size
 
     Term(found)
 
@@ -552,7 +554,7 @@ object Macros:
     val function = Term.summon[Int => Lantern].or(halt(m"there is no function"))
     '{$function(7).wick}
 
-  def givenCount: Macro[Int] = Term(List.size(Term.summonAll[Lantern]))
+  def givenCount: Macro[Int] = Term(Term.summonAll[Lantern].size)
 
   // A function and an array are terms known by a bound too: the type of each has a capture set,
   // which an exact topic cannot have.
