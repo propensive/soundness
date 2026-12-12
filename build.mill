@@ -54,7 +54,7 @@ object settings:
   // below like the tools, and resolved from its GitHub release by crux, which also forces every
   // `org.scala-lang` artifact to it: the flare plugin names the release it was built with, and
   // the fork stays TASTy-compatible across its patch releases.
-  val scalaVersion = "3.11.0-08ac21414d63b4ea-pro-1.6.6"
+  val scalaVersion = "3.11.0-f6ace59e7934178b-pro-1.7.0"
 
   // Under `-Zbare-equality`, `==`, `!=`, `hashCode` and `##` are members of no type: a
   // comparison is the extension method `==` which Proscenium gives, and is made by the
