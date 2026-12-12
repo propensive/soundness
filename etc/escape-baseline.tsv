@@ -43,7 +43,7 @@ lib/anticipation/src/path/anticipation.Paths.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/aperture/src/core/aperture.Mode.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0
 lib/aperture/src/test/aperture_test.scala	0	0	7	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/apoplexy/src/core/apoplexy.OpenApi.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0
-lib/apoplexy/src/core/apoplexy.internal.scala	0	0	0	0	0	0	0	0	0	0	6	1	0	0	1	0	0	8
+lib/apoplexy/src/core/apoplexy.internal.scala	0	0	0	0	0	0	0	0	0	0	6	1	0	0	1	0	0	0
 lib/apoplexy/src/test/apoplexy.ApiTests.scala	0	0	4	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/archimedes/src/core/archimedes.Ergo.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3	0	0	0
 lib/archimedes/src/core/archimedes.Mathml.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	1	0	0	0
@@ -94,7 +94,7 @@ lib/cataclysm/src/core/cataclysm.SyntaxMatching.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	
 lib/cataclysm/src/core/cataclysm.internal.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	1
 lib/cataclysm/src/html/cataclysm.protointernal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/chaparral/src/core/chaparral.Acme.scala	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0
-lib/chaparral/src/test/chaparral_test.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	13
+lib/chaparral/src/test/chaparral_test.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/charisma/src/core/charisma.PeriodicTable.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0
 lib/charisma/src/test/charisma_test.scala	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/chatelaine/src/core/chatelaine.WebAuthn.scala	0	0	0	0	0	3	0	0	0	0	0	0	0	0	0	0	0	0
@@ -295,7 +295,7 @@ lib/gigantism/src/core/gigantism.Term.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	16
 lib/gigantism/src/core/gigantism.TermShapes.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
 lib/gigantism/src/core/gigantism.Type.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	5
 lib/gigantism/src/core/gigantism.TypeShapes.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
-lib/gigantism/src/test/gigantism_macros.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	10
+lib/gigantism/src/test/gigantism_macros.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	4
 lib/gossamer/src/core/gossamer.AsciiBuilder.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/gossamer/src/core/gossamer.Cuttable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/gossamer/src/core/gossamer.Joinable.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	4
@@ -417,9 +417,9 @@ lib/obligatory/src/core/obligatory.LengthPrefix.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	
 lib/obligatory/src/core/obligatory.Linefeed.scala	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0
 lib/obligatory/src/core/obligatory_core.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/obligatory/src/grpc/obligatory.Grpc.scala	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/obligatory/src/grpc/obligatory.grpcInternal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
+lib/obligatory/src/grpc/obligatory.grpcInternal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/obligatory/src/json/obligatory.Sse.scala	1	1	3	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
-lib/obligatory/src/json/obligatory.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	5
+lib/obligatory/src/json/obligatory.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
 lib/obligatory/src/test/obligatory_test.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/octogenarian/src/native/octogenarian.Packfile.scala	1	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/octogenarian/src/native/octogenarian.Pktline.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
@@ -529,7 +529,7 @@ lib/scintillate/src/server/scintillate.Http2Serve.scala	1	3	0	0	0	0	0	0	6	0	0	0	
 lib/scintillate/src/server/scintillate.Reactor.scala	0	1	1	0	0	0	0	0	4	2	0	0	0	0	0	0	0	0
 lib/scintillate/src/server/scintillate.SocketServer.scala	2	5	0	0	0	0	0	0	6	1	0	0	0	0	0	0	0	0
 lib/scintillate/src/servlet/scintillate.JavaServlet.scala	0	0	0	0	0	1	0	0	1	0	0	0	0	0	0	0	0	0
-lib/scintillate/src/test/scintillate_test.scala	2	1	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	1
+lib/scintillate/src/test/scintillate_test.scala	2	1	0	0	1	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/sedentary/src/core/sedentary.Bench.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	3
 lib/sedentary/src/core/sedentary.Stress.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0
 lib/sedentary/src/core/sedentary.StressSearch.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
@@ -597,7 +597,7 @@ lib/susurration/src/core/susurration.Wire.scala	0	0	0	0	3	5	0	0	0	0	0	0	0	0	0	0	
 lib/susurration/src/test/susurration_test.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/symbolism/src/core/symbolism.Comparable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2
 lib/symbolism/src/core/symbolism.Concatenable.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	6
-lib/syndesis/src/core/syndesis.Mdns.scala	0	2	12	0	0	0	0	0	6	0	0	0	0	0	0	0	0	6
+lib/syndesis/src/core/syndesis.Mdns.scala	0	2	12	0	0	0	0	0	6	0	0	0	0	0	0	0	0	1
 lib/syndesis/src/test/syndesis_test.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0
 lib/synesthesia/src/core/synesthesia.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	2
 lib/tarantula/src/image/tarantula_image.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0
