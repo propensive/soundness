@@ -1837,7 +1837,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
             t"<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 100 100] >>".in[Data],
             t"<< /Type /Page /Parent 2 0 R >>".in[Data] )
 
-        document(List.concat(standard, objects)*)
+        document(standard + objects*)
 
       test(m"a named destination resolves through the name tree"):
         val doc = navigable

@@ -52,6 +52,7 @@ import polyvinyl.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
+import symbolism.*
 import telekinesis.*
 import turbulence.*
 import urticose.*
@@ -206,7 +207,7 @@ object Apoplexy:
     def overridden(parameter: OpenApi.Parameter): Boolean =
       own.exists: param => param.name == parameter.name && param.`in` == parameter.`in`
 
-    List.concat(own, shared.filter(!overridden(_)))
+    own + shared.filter(!overridden(_))
 
   // --- security ----------------------------------------------------------------
 
@@ -339,7 +340,7 @@ object Apoplexy:
 
       case scala.collection.immutable.::(requirement, rest) =>
         val schemes: scala.collection.immutable.List[Text] =
-          Map.keys(requirement).to[List].order(_.s).stdlib
+          requirement.keys.to[List].order(_.s).stdlib
 
         val found: Optional[Presentations] = satisfy(doc, verb, key, requirement, schemes)
 
@@ -348,7 +349,7 @@ object Apoplexy:
           case found: Presentations @unchecked => found
 
   private def empty(requirement: OpenApi.Requirement): Boolean =
-    Map.keys(requirement).to[List].nil
+    requirement.keys.to[List].nil
 
   // The presentations of the first requirement alternative every scheme of which has a
   // credential in scope; none when the operation requires no credentials (or offers an empty
@@ -393,7 +394,7 @@ object Apoplexy:
   :   Nothing =
 
     val described: List[Text] = alternatives.map: requirement =>
-      val schemes = Map.keys(requirement).to[List].order(_.s).stdlib
+      val schemes = requirement.keys.to[List].order(_.s).stdlib
       List.from(describeAll(doc, schemes)).join(t" and ")
 
     val listed = described.join(t"; or ")
@@ -484,7 +485,7 @@ object Apoplexy:
     val names = content.keys.to[List].map(normalise).order(_.s)
 
     if names.has(t"application/json")
-    then List.concat(List(t"application/json"), names.filter(_ != t"application/json"))
+    then List(t"application/json") + names.filter(_ != t"application/json")
     else names
 
   // The media type of a body among those the specification offers: the first for which a
@@ -741,7 +742,7 @@ object Apoplexy:
       if !queryParams.exists(_.name == name) && !headerParams.exists(_.name == name)
       then halt(m"$verb $locus has no query or header parameter $name")
 
-    List.concat(queryParams, headerParams).filter(_.required.or(false)).each: param =>
+    (queryParams + headerParams).filter(_.required.or(false)).each: param =>
       if !named.exists(_(0) == param.name)
       then halt(m"required parameter ${param.name} is missing")
 
@@ -754,13 +755,13 @@ object Apoplexy:
       List.from(presented.collect { case Presentation.Parameter(entry) => entry })
 
     val queryExpr: Term of Query =
-      '{Query(${Term.list[(Text, Text)](List.concat(queryEntries, credentialQueries))})}
+      '{Query(${Term.list[(Text, Text)](queryEntries + credentialQueries)})}
 
     val paramHeaders: List[Term of Http.Header] =
       headerEntries.map[Term of Http.Header]: entry => '{Http.Header($entry(0), $entry(1))}
 
     val headersExpr: Term of List[Http.Header] =
-      Term.list[Http.Header](List.concat(paramHeaders, credentialHeaders))
+      Term.list[Http.Header](paramHeaders + credentialHeaders)
 
     val status = successStatus(operation).or(t"200")
 

@@ -37,6 +37,7 @@ import scala.quoted.Quotes
 import gigantism.*
 import murmuration.*
 import prepositional.*
+import symbolism.*
 
 object internal:
   private def untuple(tuple: Type)(using Quotes): List[Type] = tuple match
@@ -67,7 +68,7 @@ object internal:
 
       case '[type set; TypeSet[set]] =>
         def recur(tpe: Type): List[Term of set] = tpe.dealias match
-          case Type.Union(left, right) => List.concat(recur(left), recur(right))
+          case Type.Union(left, right) => recur(left) + recur(right)
           case other                   => List(constant(other).narrow[set])
 
         '{List[set](${Term.variadic(recur(Type[set]))}*)}

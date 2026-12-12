@@ -76,7 +76,7 @@ trait protointernal extends caps.Pure:
   private object UnitsMap:
     def apply(measure: Type)(using Quotes): UnitsMap =
       def recur(tpe: Type): Map[DimensionRef, UnitPower] = strip(tpe) match
-        case Type.Intersection(left, right) => Map.concat(recur(left), recur(right))
+        case Type.Intersection(left, right) => recur(left) + recur(right)
 
         case Type.Applied(_, _) =>
           val unitPower = readUnitPower(tpe)
@@ -129,7 +129,7 @@ trait protointernal extends caps.Pure:
     private def combine(that: UnitsMap)(combined: (Int, Int) => Int): UnitsMap =
       val registry = Map.thaw(map)
 
-      Map.visit(that.map): (dimension, other) =>
+      that.map.each: (dimension, other) =>
         val power = other.power
 
         registry(dimension) =

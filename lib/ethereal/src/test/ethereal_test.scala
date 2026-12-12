@@ -1634,7 +1634,7 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
 
         test(m"readDocument takes exactly one document from a stream"):
           val document = Launcher.encode(Launcher.Message.ExitStatus(7))
-          val stream = List.concat(document.to[List], List[Byte](1.toByte, 2.toByte, 3.toByte))
+          val stream = document.to[List] + List[Byte](1.toByte, 2.toByte, 3.toByte)
           val in = ji.ByteArrayInputStream(stream.stdlib.toArray)
           val read = Launcher.readDocument(in)
           (read.let(hex(_)), in.available())

@@ -129,7 +129,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
 
     // The SSL parameter setters take Java arrays of nullable `String`.
     private def strings(values: List[Text]): scala.Array[String | Null] =
-      val array = new scala.Array[String | Null](List.size(values))
+      val array = new scala.Array[String | Null](values.size)
       values.indexed.each: (value, index) => array(index.n0) = value.s
       array
 

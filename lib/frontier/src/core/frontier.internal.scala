@@ -45,6 +45,7 @@ import gigantism.*
 import gossamer.*
 import prepositional.*
 import proscenium.*
+import rudiments.*
 import spectacular.*
 import vacuous.*
 
@@ -153,10 +154,10 @@ object internal:
       harmlessly:
         val functions = term.sweep { case Term.Apply(function, _*) => function }
 
-        proscenium.List.iterator(functions).foreach: function =>
+        functions.each: function =>
           function.tpe.widen match
             case method: Type.Method if method.contextual =>
-              proscenium.List.iterator(method.parameters).foreach(remember(_))
+              method.parameters.each(remember(_))
 
             case _ =>
               ()

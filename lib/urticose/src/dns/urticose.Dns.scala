@@ -188,7 +188,7 @@ object Dns:
     private[urticose] lazy val folded: List[Text] = labels.map(Name.fold)
 
     // Composition can breach the 255-octet limit, so it is checked like construction.
-    def + (suffix: Name): Name raises Dns.Error = Name.checked(List.concat(labels, suffix.labels))
+    def + (suffix: Name): Name raises Dns.Error = Name.checked(labels + suffix.labels)
     def prefix(label: Text): Name raises Dns.Error = Name.checked(label :: labels)
 
     def parent: Optional[Name] = labels.absolve match

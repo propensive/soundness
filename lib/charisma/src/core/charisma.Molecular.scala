@@ -44,7 +44,7 @@ trait Molecular extends Formulable:
     val elements2 =
       val registry = Map.thaw(molecule.elements)
 
-      Map.visit(moleculable.molecule.elements): (element, count) =>
+      moleculable.molecule.elements.each: (element, count) =>
         registry(element) = molecule.elements(element).or(0) + count
 
       Map.freeze(registry)

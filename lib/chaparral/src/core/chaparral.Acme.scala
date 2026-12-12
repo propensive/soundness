@@ -600,7 +600,7 @@ object Acme:
 
       val plain = names.map(_.show)
       val starred = wildcards.map: name => t"*.${name.show}"
-      val all = List.concat(plain, starred)
+      val all = plain + starred
       val request = Wire.Request(all.map(Wire.Identifier(t"dns", _)), profile)
       val reply = post(authority.directory.newOrder, request.in[Json].show)
 

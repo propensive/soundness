@@ -33,8 +33,8 @@ with; anywhere else, the generic extension (`xs.size`, `set.each`) is the form, 
 primitive skips whatever the instance demands (a dysasymptotic gate, a proof that an element is
 there). The rows left are instance bodies, code beneath the typeclasses, and the boundaries
 where the standard library's iterator is what a compiler or JDK method takes. A constructor
-(`List.from`, `Map.build`, `Set.empty`, `Set.vacant`) is not one of them, and nor is the
-freezing or thawing of a table (`Ledger.freeze`).
+(`List.from`, `Map.build`, `Set.empty`, `Set.vacant`, `Chain.defer`) is not one of them, and
+nor is the freezing or thawing of a table (`Ledger.freeze`).
 
 Per-file rather than aggregate, so a file that regresses is caught even when another improves
 by the same amount. Strings and comments are stripped before counting hatches, so a comment
@@ -89,7 +89,7 @@ STDLIB = ['stdlib', 'stdlibGate', 'stdlibRound', 'stdlibIterator', 'collectionIm
 COMPANION = re.compile(r'(?<![\w.])(?:proscenium\.)?(?:List|Set|Map|Sequence|Ledger|Chain)\.([a-z]\w*)\s*[\[(]')
 CONSTRUCTORS = {'apply', 'empty', 'from', 'build', 'of', 'fill', 'tabulate', 'range', 'fixed',
                 'optimize', 'unapplySeq', 'newBuilder', 'builder', 'single', 'derived',
-                'vacant', 'freeze', 'thaw'}
+                'vacant', 'freeze', 'thaw', 'defer', 'iterate', 'continually', 'cons'}
 COMPANION_EXEMPT = ('lib/proscenium/', 'lib/murmuration/')
 
 # The ambient error strategies — `strategies.throwUnsafely` and its siblings — are the single

@@ -42,6 +42,7 @@ import gossamer.*
 import hellenism.*
 import prepositional.*
 import rudiments.*
+import symbolism.*
 import vacuous.*
 
 // Compile-time machinery behind `Styles` and the `cssBindings.checkedBinding` given. A
@@ -54,11 +55,11 @@ private[cataclysm] object protointernal:
   // Every `type X = …` member of a (possibly nested) refinement type, as a map.
   private def refinements(tpe: Type)(using Quotes): Map[Text, Type] = tpe.dealias match
     case Type.Refinement(parent, name, member) => Map.define(refinements(parent), name, member)
-    case Type.Intersection(left, right)        => Map.concat(refinements(left), refinements(right))
+    case Type.Intersection(left, right)        => refinements(left) + refinements(right)
     case _                                     => Map()
 
   private def members(term: Term)(using Quotes): Map[Text, Type] =
-    Map.concat(refinements(term.tpe), refinements(term.tpe.widen))
+    refinements(term.tpe) + refinements(term.tpe.widen)
 
   // The path of the `Styles` stylesheet in scope, read from its `Locus` type.
   private def stylesPath(using Quotes): Text =

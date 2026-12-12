@@ -314,7 +314,7 @@ object Sorting:
     sorting => Iterator.from(Sequence.iterator(sorting.elements))
 
   given countable: [element, key] => Sorting[element, key] is Countable =
-    sorting => Sequence.size(sorting.elements)
+    sorting => sorting.elements.size
 
 final class Sorting[element, key] private
   ( val elements:   Sequence[element],
@@ -324,17 +324,17 @@ final class Sorting[element, key] private
   // The first position whose key is not less than `key`: where `key` is, if it is here at all,
   // and otherwise where it would be inserted to keep the order. It is the position after the
   // last element if every key is less.
-  def lowerBound(key: key): Ordinal = bound(key, false, 0, Sequence.size(elements)).z
+  def lowerBound(key: key): Ordinal = bound(key, false, 0, elements.size).z
 
   // The first position whose key is greater than `key`: just past the last element with that
   // key. The elements with exactly that key are those from `lowerBound` up to here.
-  def upperBound(key: key): Ordinal = bound(key, true, 0, Sequence.size(elements)).z
+  def upperBound(key: key): Ordinal = bound(key, true, 0, elements.size).z
 
   // The position of the first element whose key is `key`, or `Unset` if there is none.
   def locate(key: key): Optional[Ordinal] =
-    val index: Int = bound(key, false, 0, Sequence.size(elements))
+    val index: Int = bound(key, false, 0, elements.size)
 
-    if index < Sequence.size(elements) &&
+    if index < elements.size &&
       comparable.compare(project(Sequence.at(elements, index)), key).same
     then index.z
     else Unset

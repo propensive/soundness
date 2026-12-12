@@ -121,7 +121,7 @@ object rig:
     val variables: List[(Text, Text)] =
       val own = List(t"PATH" -> path, t"POWERSHELL_UPDATECHECK" -> t"Off")
       val term = if terminal then List(t"TERM" -> t"xterm-256color") else Nil
-      List.concat(List.concat(Enclave.scratch(home, tool.runtime).to[List], own), term)
+      (Enclave.scratch(home, tool.runtime).to[List] + own) + term
 
     // Writes a configuration file into `directory`, a path of names under the scratch home.
     def write(directory: List[Text], name: Text, content: Text): Text =
@@ -198,7 +198,7 @@ object rig:
         List(t"pwsh", t"-NoLogo", t"-NoProfile", t"-NoExit", t"-File", profile)
 
     val assignments = variables.map(assignment)
-    Command(List.concat(t"env" :: assignments, invocation)*)
+    Command((t"env" :: assignments) + invocation*)
 
   // The directory part of a path.
   def directory(path: Text): Text = Text(path.s.substring(0, path.s.lastIndexOf('/').max(0)).nn)

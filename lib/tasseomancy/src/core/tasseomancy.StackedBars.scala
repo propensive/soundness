@@ -61,7 +61,7 @@ object StackedBars:
     var stacks: Sequence[Stack] = Sequence.empty
 
     repeat(count):
-      stacks = Sequence.append(stacks, Stack(0.0, 0.0))
+      stacks = stacks :+ Stack(0.0, 0.0)
 
     stacks
 

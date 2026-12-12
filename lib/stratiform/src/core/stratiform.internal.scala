@@ -76,7 +76,7 @@ object internal:
   // name statically, and only an object is one stable definition of the layer.
   private def layerName(annotation: Term)(using Quotes): String =
     def unwrap(term: Term): Term = term match
-      case Term.Inlined(bindings, inner) if proscenium.List.nil(bindings) => unwrap(inner)
+      case Term.Inlined(bindings, inner) if bindings.nil => unwrap(inner)
       case Term.Typed(inner, _)                                           => unwrap(inner)
       case other                                                          => other
 
@@ -140,7 +140,7 @@ object internal:
   // Two types of one simple name are told apart by it, and a type reached twice is recognised.
   def identityOf[derivation: Lucid]: Macro[TelSchematic.Identity] =
     def sum(tpe: Type): Boolean = tpe.symbol match
-      case Symbol.Class(symbol) => !proscenium.List.nil(symbol.children)
+      case Symbol.Class(symbol) => !symbol.children.nil
       case _                    => false
 
     // The type is derived at an intersection or refinement of its class (a sum's variant is

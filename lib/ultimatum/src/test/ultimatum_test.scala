@@ -370,7 +370,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
       test(m"a growing editor re-tiles and pushes its sibling down"):
         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
         val root = FlowExtent(TerminalBoard(10, 4), Region(0, 0, 10, 4))
-        val events = List.concat(List.fill(21)(Keypress.CharKey('a')), List(Keypress.Escape))
+        val events = List.fill(21)(Keypress.CharKey('a')) + List(Keypress.Escape)
         Form(root, Occupancy.Fullscreen, stack(editor(), editor())).run(events.iterator)
         root.render
       . assert(_ == t"aaaaaaaaaa\naaaaaaaaaa\na         \n          ")
