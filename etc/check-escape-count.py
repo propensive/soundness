@@ -26,6 +26,16 @@ the round trips that convert and convert straight back (`.stdlib.toList`, `Array
 and `.stdlib.iterator`; `--stdlib` lists the residue by what follows the bridge. The direct
 `import scala.collection` lines (roadmap core-3) are counted the same way.
 
+It also counts the collection operations called through a companion — `List.size(xs)`,
+`Set.iterator(set)`, `Map.visit(map)` — outside `proscenium`, which defines them, and
+`murmuration`, which wraps them. They are the primitives the typeclass instances are written
+with; anywhere else, the generic extension (`xs.size`, `set.each`) is the form, since the
+primitive skips whatever the instance demands (a dysasymptotic gate, a proof that an element is
+there). The rows left are instance bodies, code beneath the typeclasses, and the boundaries
+where the standard library's iterator is what a compiler or JDK method takes. A constructor
+(`List.from`, `Map.build`, `Set.empty`, `Set.vacant`) is not one of them, and nor is the
+freezing or thawing of a table (`Ledger.freeze`).
+
 Per-file rather than aggregate, so a file that regresses is caught even when another improves
 by the same amount. Strings and comments are stripped before counting hatches, so a comment
 that mentions `unsafeAssumePure` does not inflate the number it is meant to describe.
@@ -35,6 +45,7 @@ that mentions `unsafeAssumePure` does not inflate the number it is meant to desc
   python3 etc/check-escape-count.py --totals   # the gauge, one line
   python3 etc/check-escape-count.py --tags     # the residue per reason tag
   python3 etc/check-escape-count.py --stdlib   # the `.stdlib` residue per shape
+  python3 etc/check-escape-count.py --companions  # the companion-call residue per library
 """
 
 import re, glob, sys, os
@@ -72,6 +83,15 @@ IMPORT = re.compile(r'^\s*import\s+scala\.collection\b')
 
 STDLIB = ['stdlib', 'stdlibGate', 'stdlibRound', 'stdlibIterator', 'collectionImport']
 
+# A collection operation called through its companion. The lookbehind keeps a qualified
+# standard-library or Java companion (`sci.List.from`, `java.util.List.of`) out; `proscenium.`
+# is the one qualifier which names ours.
+COMPANION = re.compile(r'(?<![\w.])(?:proscenium\.)?(?:List|Set|Map|Sequence|Ledger|Chain)\.([a-z]\w*)\s*[\[(]')
+CONSTRUCTORS = {'apply', 'empty', 'from', 'build', 'of', 'fill', 'tabulate', 'range', 'fixed',
+                'optimize', 'unapplySeq', 'newBuilder', 'builder', 'single', 'derived',
+                'vacant', 'freeze', 'thaw'}
+COMPANION_EXEMPT = ('lib/proscenium/', 'lib/murmuration/')
+
 # The ambient error strategies — `strategies.throwUnsafely` and its siblings — are the single
 # import that switches exception checking off: what prototyping, a `@main` and a demo want, and
 # what library code should never need (a scoped `unsafely`, `safely`, `mitigate` or a `raises`
@@ -81,7 +101,7 @@ STDLIB = ['stdlib', 'stdlibGate', 'stdlibRound', 'stdlibIterator', 'collectionIm
 # delegating given.
 AMBIENT = re.compile(r'\bstrategies\s*\.\s*(?:throwUnsafely|throwSafely|uncheckedErrors|fatalErrors)\b')
 
-COLUMNS = [name for name, _ in HATCHES+WRAPPERS]+CASTS+STDLIB+['untagged', 'ambientStrategy']
+COLUMNS = [name for name, _ in HATCHES+WRAPPERS]+CASTS+STDLIB+['untagged', 'ambientStrategy', 'companionCall']
 
 # The closed vocabulary. Each tag names a blocker; `rep/DECISIONS.md` has the case behind it.
 TAGS = {
@@ -184,6 +204,9 @@ def census(path):
         shape = '.stdlib'+re.sub(r'\s+', '', match.group(1) or '')
         shapes[shape] = shapes.get(shape, 0) + 1
 
+    if not path.startswith(COMPANION_EXEMPT):
+      row['companionCall'] += sum(1 for name in COMPANION.findall(line) if name not in CONSTRUCTORS)
+
     for target in casts(line):
       if target.strip() == 'AnyRef': row['anyRefCast'] += 1
       elif '^' in target: row['captureCast'] += 1
@@ -240,6 +263,19 @@ if '--tags' in sys.argv:
     print(f'{count:5}  [{tag}]  {TAGS[tag]}')
 
   print(f'{totals["untagged"]:5}  untagged')
+  raise SystemExit(0)
+
+if '--companions' in sys.argv:
+  # The residue by library, largest first.
+  counts = {}
+  for path, row in current.items():
+    library = path.split('/')[1]
+    if row['companionCall']: counts[library] = counts.get(library, 0) + row['companionCall']
+
+  for library, count in sorted(counts.items(), key=lambda item: -item[1]):
+    print(f'{count:5}  {library}')
+
+  print(f'{totals["companionCall"]:5}  total')
   raise SystemExit(0)
 
 if '--stdlib' in sys.argv:
