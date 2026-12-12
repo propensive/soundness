@@ -106,6 +106,39 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         Map(t"a" -> 1, t"b" -> 2).defines(t"c")
       . assert(_ == false)
 
+    suite(m"Keyed each tests"):
+      test(m"a map's each gives a key and a value apart"):
+        var total = 0
+        Map(1 -> 10, 2 -> 20).each: (key, value) =>
+          total += key*value
+
+        total
+      . assert(_ == 50)
+
+      test(m"a map's each gives an entry as a pair to a lambda of one"):
+        var total = 0
+        Map(1 -> 10, 2 -> 20).each: entry =>
+          total += entry(0) + entry(1)
+
+        total
+      . assert(_ == 33)
+
+      test(m"a ledger's each gives a key and a value apart, in order"):
+        var seen: List[Text] = Nil
+        Ledger(t"Cordelia" -> 3, t"Goneril" -> 1, t"Regan" -> 2).each: (name, rank) =>
+          seen = seen :+ t"$name$rank"
+
+        seen
+      . assert(_ == List(t"Cordelia3", t"Goneril1", t"Regan2"))
+
+      test(m"a list of pairs still gives each pair untupled"):
+        var total = 0
+        List((1, 10), (2, 20)).each: (left, right) =>
+          total += left*right
+
+        total
+      . assert(_ == 50)
+
     suite(m"Mapping tests"):
       // The `Map[…]`/`Set[…]` ascriptions are the established pattern for opaque-alias
       // literals (a bare literal in a receiver position mis-elaborates).

@@ -231,6 +231,20 @@ extension [value <: Matchable](iterable: Iterable[value])
 // deliberately omitted: a path-dependent `traversable.Operand` makes it ambiguous
 // with the predicate form for any lambda argument, so `where(_ == value)` is the
 // idiom for locating a specific element.)
+// The `each` of a keyed collection, whose lambda may take a key and a value apart, or an
+// entry as a pair. What chooses between them is the lambda's shape, and an overload is chosen
+// so only among the members of a type: among extensions it is chosen by the receiver alone,
+// and those which follow a `using` clause not at all. So a map's `each` and a ledger's are a
+// `Traversable.Entries`, which costs nothing, and its two `apply` methods are the overloads.
+// They are here, beside the `each` of every `Traversable`, which their receivers choose them
+// over.
+extension [key, value](map: Map[key, value])
+  inline def each: Traversable.Entries[Map[key, value], key, value] = Traversable.Entries(map)
+
+extension [key, value](ledger: Ledger[key, value])
+  inline def each: Traversable.Entries[Ledger[key, value], key, value] =
+    Traversable.Entries(ledger)
+
 extension [self](self: self)(using traversable: self is Traversable)
   def seek(predicate: traversable.Operand => Boolean): Optional[traversable.Operand] =
     traversable.traverse(self).seek[Optional[traversable.Operand]](predicate)(Unset)(identity(_))
@@ -623,7 +637,7 @@ extension [key, value](map: Map[key, value])
   def collate(right: Map[key, value])(merge: (value, value) => value): Map[key, value] =
     val registry = Map.thaw(map)
 
-    Map.visit(right): (key, value) =>
+    right.each: (key, value) =>
       registry(key) = registry.at(key).lay(value)(merge(_, value))
 
     Map.freeze(registry)

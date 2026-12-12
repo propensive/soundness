@@ -48,6 +48,34 @@ transparent trait Traversable2:
     collection => Iterator.from(collection.iterator)
 
 object Traversable extends Traversable2:
+  // The two parts of an element which is a pair, for `pairwise`: neither reduces for an
+  // element of any other type, which has no walk of two parameters.
+  type First[pair] = pair match
+    case (first, second) => first
+
+  type Second[pair] = pair match
+    case (first, second) => second
+
+  // The entries of a keyed collection, about to be visited: what its `each` is, so that the
+  // lambda's shape may choose between a walk of keys and values apart and a walk of pairs.
+  // A value class, so it is the collection itself at runtime.
+  final class Entries[self, key, value](val self: self) extends scala.AnyVal:
+    // Each key and its value, by the instance's `pairwise`: a map and a ledger answer it from
+    // their own tables, so no pair is made for an entry.
+    inline def apply(lambda: (key, value) => Unit)
+      ( using traversable: self is Traversable by (key, value) )
+    :   Unit =
+
+      traversable.pairwise(self)(lambda)
+
+    // Each entry as a pair. It counts no ordinal, as the `each` of another collection does:
+    // a lambda is matched to an overload by its shape, which a context function's is not.
+    inline def apply(lambda: ((key, value)) => Unit)
+      ( using traversable: self is Traversable by (key, value) )
+    :   Unit =
+
+      traversable.each(self)(lambda)
+
 
   // `Text` (opaque over `String`) is not an `Iterable`, so it needs its own instance;
   // placing it here (the typeclass companion) keeps it in implicit scope for
@@ -103,6 +131,9 @@ object Traversable extends Traversable2:
       override def each(map: Self)(lambda: ((key, value)) => Unit): Unit =
         Map.visit(map) { (key, value) => lambda((key, value)) }
 
+      override def pairwise(map: Self)(lambda: (key, value) => Unit): Unit =
+        Map.visit(map)(lambda)
+
       override def fold[state](map: Self, initial: state)
         ( lambda: (state, (key, value)) => state )
       :   state =
@@ -131,6 +162,9 @@ object Traversable extends Traversable2:
 
       override def each(ledger: Self)(lambda: ((key, value)) => Unit): Unit =
         Ledger.visit(ledger) { (key, value) => lambda((key, value)) }
+
+      override def pairwise(ledger: Self)(lambda: (key, value) => Unit): Unit =
+        Ledger.visit(ledger)(lambda)
 
       override def fold[state](ledger: Self, initial: state)
         ( lambda: (state, (key, value)) => state )
@@ -190,6 +224,19 @@ trait Traversable extends Typeclass.Pure, Operable:
   // The operations which visit every element, or stop at the first which decides them. Each
   // is `traverse` and the iterator's own, unless the collection can walk itself faster.
   def each(self: Self)(lambda: Operand => Unit): Unit = traverse(self).each(lambda)
+
+  // Every element in turn where each is a pair, with its two parts apart. A map and a ledger
+  // walk their own tables and make no pair for an entry; any other collection of pairs takes
+  // apart the pairs it already holds. It is what `each` calls for a lambda of two parameters.
+  def pairwise(self: Self)
+    ( lambda: (Traversable.First[Operand], Traversable.Second[Operand]) => Unit )
+  :   Unit =
+
+    each(self): operand =>
+      val pair =
+        Universal.cast[(Traversable.First[Operand], Traversable.Second[Operand])](operand)
+
+      lambda(pair(0), pair(1))
 
   def fold[state](self: Self, initial: state)(lambda: (state, Operand) => state): state =
     traverse(self).fold(initial)(lambda)
