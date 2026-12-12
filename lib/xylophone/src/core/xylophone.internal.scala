@@ -34,10 +34,8 @@ package xylophone
 
 import java.lang as jl
 
-import scala.collection.immutable.IndexedSeq
 import scala.collection.immutable.Seq
 import scala.collection.immutable.VectorMap
-import scala.collection.immutable.{List, Nil, ::}
 import scala.language.dynamics
 import scala.quoted.{Expr, Quotes}
 import scala.{annotation, caps}
@@ -55,6 +53,8 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
+
+import rudiments.sortingAlgorithms.timsort
 
 object internal:
   // What a rejected substitution is, and what an attribute takes, in words a reader can act on:
@@ -90,27 +90,41 @@ object internal:
 
         (if words.isEmpty then "another kind of value" else article+words).tt
 
+  // The holes a parse reported, in the order of their positions. A position reported more than
+  // once keeps the hole it was given last: the list has the latest first, and the sort is
+  // stable, so the first hole of each position is the one to take.
+  private def arranged(holes: List[(Ordinal, Xml.Hole)]): List[Xml.Hole] =
+    def recur(todo: List[(Ordinal, Xml.Hole)], last: Optional[Ordinal]): List[Xml.Hole] =
+      todo match
+        case (ordinal, hole) :: tail =>
+          if last == ordinal then recur(tail, last) else hole :: recur(tail, ordinal)
+
+        case Nil =>
+          Nil
+
+    recur(holes.order(_(0)), Unset)
+
   def extractor[parts <: Tuple: Lucid, origins <: Tuple: Lucid](scrutinee: Term of Xml)
   :   Macro[Extrapolation[Xml]] =
 
-    val parts: List[String] = proscenium.List.iterator(Interpolation.decodeParts[parts]).toList
+    val parts: List[String] = Interpolation.decodeParts[parts]
 
     abortive:
-      var holes: scala.collection.immutable.Map[Ordinal, Xml.Hole] =
-        scala.collection.immutable.Map()
-
-      def capture(ordinal: Ordinal, hole: Xml.Hole) = holes = holes.updated(ordinal, hole)
+      var holes: List[(Ordinal, Xml.Hole)] = Nil
+      def capture(ordinal: Ordinal, hole: Xml.Hole) = holes ::= (ordinal, hole)
 
       given XmlSchema = XmlSchema.Freeform
 
       val generic: Tag = Tag.root(Set())
-      val xml: Xml = Xml.parse(Iterator(parts.mkString("\u0000").tt), generic, capture(_, _))
+      val xml: Xml = Xml.parse(Iterator(parts.map(_.tt).join(t"\u0000")), generic, capture(_, _))
 
-      val holes2 = holes.to(List).sortBy(_(0).n0).map(_(1))
-      // The holes are walked through the stdlib's iterator: this is the quotes API's own list, and
-      // the walk is shared by the local defs below (a reflect boundary).
-      val iterator = holes2.iterator
-      def nextHole() = if iterator.hasNext then iterator.next() else halt(m"too few holes")
+      // The holes yet to be met: the walk is shared by the local defs below.
+      var pending: List[Xml.Hole] = arranged(holes)
+
+      def nextHole(): Xml.Hole = pending match
+        case hole :: rest => pending = rest; hole
+        case Nil          => halt(m"too few holes")
+
       var index: Int = -1
 
       var types: List[Type] = Nil
@@ -192,7 +206,7 @@ object internal:
             index += 1
             types ::= Type[Map[Text, Text]]
             nextHole()
-            val keys = pattern.attributes.keys.stdlib.toList.map(Term(_)).to(proscenium.List)
+            val keys = pattern.attributes.keys.to[List].map(Term(_))
             val others: Term of Iterable[Text] = '{scala.List(${Term.variadic[Text](keys)}*)}
 
             ' {
@@ -237,7 +251,7 @@ object internal:
               '{$expr && $boolean}
 
         val attributesChecked =
-          attributes(Attributes.keys(pattern.attributes).stdlib.toList)('{true})
+          attributes(Attributes.keys(pattern.attributes).to[List])('{true})
 
         // The children access is quoted in one piece: splicing a `val children` Expr gives
         // the frozen array a reach capture (`children*.rd`) that cannot subsume into the
@@ -378,7 +392,9 @@ object internal:
       // not the parser emitted a structural `Hole` for it (comment/CDATA/PI
       // holes are not captured). `holes.size` undercounts those, so the slot
       // count is the number of string parts minus one.
-      val holeCount = parts.length - 1
+      val holeCount: Int =
+        import dysasymptotics.linearSize
+        parts.size - 1
 
       // The quote is given the type it is to have, which decides the type of the splice at
       // its end; the cases below then say which of its alternatives it is.
@@ -414,7 +430,7 @@ object internal:
               """
 
         case _ =>
-          Type.tuple(types.reverse.to(proscenium.List)*).absolve match
+          Type.tuple(types.reverse*).absolve match
             case '[type result <: Tuple; result] =>
               '{Universal.cast[Option[result]]($result)}
 
@@ -428,12 +444,8 @@ object internal:
   // lifted wholesale into the tree, so nothing is re-parsed at runtime.
   // The URI bound to each prefix by a `Namespace` given at the expansion site, for those
   // prefixes that have one; the reserved `xml` prefix is always bound.
-  private type SSet[element] = scala.collection.immutable.Set[element]
-  private val SSet = scala.collection.immutable.Set
-  private type SList[element] = scala.collection.immutable.List[element]
-
-  private def summonBindings(prefixes: SSet[Text])(using Quotes): SList[(Text, Text)] =
-    prefixes.toList.sortBy(_.s).flatMap: prefix =>
+  private def summonBindings(prefixes: List[Text])(using Quotes): List[(Text, Text)] =
+    prefixes.distinct.order(_.s).bind: prefix =>
       if prefix == t"xml" then Nil else
         (Type.Constant(prefix.s): Type).absolve match
           case '[prefix] => Term.summon[Namespace { type Self = prefix }].option match
@@ -446,13 +458,13 @@ object internal:
               Nil
 
   // A scope is a frozen array, which is no `Term`'s topic: it is held as an `Expr`.
-  private def liftScope(bindings: SList[(Text, Text)])(using Quotes): Expr[Scope] =
+  private def liftScope(bindings: List[(Text, Text)])(using Quotes): Expr[Scope] =
     val pairs = bindings.map[Term of (Text, Text)]: (prefix, uri) =>
       '{(${Term(prefix.s)}.tt, ${Term(uri.s)}.tt)}
 
     // [quote-wall] the opaque is transparent here, so the quoted literal re-mints `any.rd`
     Universal.cast[Expr[Scope]]:
-      '{Scope(${Term.variadic[(Text, Text)](pairs.to(proscenium.List))}*)}
+      '{Scope(${Term.variadic[(Text, Text)](pairs)}*)}
 
   // Whether `namespaceOptions.lenientNamespaces` is in scope at the expansion site
   private def lenient(using Quotes): Boolean =
@@ -465,10 +477,9 @@ object internal:
 
     import XPath.{Axis, Expression, NodeTest, Origin, Step}
 
-    val parts: List[String] = proscenium.List.iterator(Interpolation.decodeParts[parts]).toList
+    val parts: List[String] = Interpolation.decodeParts[parts]
 
-    val partOrigins: List[(Int, Int)] =
-      proscenium.List.iterator(Interpolation.decodeOrigins[origins]).toList
+    val partOrigins: List[(Int, Int)] = Interpolation.decodeOrigins[origins]
 
     val macroPos = Position.expansion
     val sourceContent: Optional[String] = macroPos.content.let(_.s)
@@ -476,7 +487,7 @@ object internal:
     // Per part, the value→source offset mapping (escape sequences in the source expand to
     // multiple characters). Unlike `Interpolation.sourcePosition`, an offset at the very end
     // of a part is taken to be in it: the path's reader reports an unexpected end there.
-    val perPart: IndexedSeq[((String, Int), Int -> Int)] =
+    val perPart: List[((String, Int), Int -> Int)] =
       parts.zip(partOrigins).map: (part, origin) =>
         val (srcStart, _) = origin
 
@@ -489,33 +500,30 @@ object internal:
 
         ((part, srcStart), mapping)
 
-      . toIndexedSeq
-
     def translate(parserOff: Int): Position =
-      var acc = 0
-      var i = 0
+      def recur(todo: List[((String, Int), Int -> Int)], acc: Int): Position = todo match
+        case ((part, srcStart), mapping) :: tail =>
+          if parserOff <= acc + part.length && srcStart > 0 then
+            val inPart = (parserOff - acc).min(part.length)
 
-      while i < perPart.length do
-        val ((part, srcStart), mapping) = perPart(i)
+            val at =
+              (srcStart + mapping(inPart)).min((sourceContent.let(_.length).or(Int.MaxValue)) - 1)
 
-        if parserOff <= acc + part.length && srcStart > 0 then
-          val inPart = (parserOff - acc).min(part.length)
+            macroPos.span(at, at + 1)
+          else
+            recur(tail, acc + part.length + 1)
 
-          val at =
-            (srcStart + mapping(inPart)).min((sourceContent.let(_.length).or(Int.MaxValue)) - 1)
+        case Nil =>
+          macroPos
 
-          return macroPos.span(at, at + 1)
+      recur(perPart, 0)
 
-        acc += part.length + 1
-        i += 1
-
-      macroPos
-
-    val insertions: Seq[Term of Any] = insertions0.absolve match
-      case Term.Variadic(insertions) => proscenium.List.iterator(insertions).toList
+    val insertions: List[Term of Any] = insertions0.absolve match
+      case Term.Variadic(insertions) => insertions
 
     // What is lifted is a case of an enumeration, so each term is known by a bound.
-    val substitutions: IndexedSeq[Term of (? <: Expression)] =
+    // The substitutions are found by the index the path's reader gave each.
+    val substitutions: Sequence[Term of (? <: Expression)] =
       insertions.map[Term of (? <: Expression)]: insertion =>
         insertion.absolve match
           case '{$text: Text}     => '{Expression.Literal($text)}
@@ -529,7 +537,7 @@ object internal:
               ( m"only Text, Int, Double and XPath values can be substituted into an XPath",
                 other.position )
 
-      . toIndexedSeq
+      . to[Sequence]
 
     def liftName(optional: Optional[Text]): Term of (? <: Optional[Text]) = optional match
       case text: Text => '{${Term(text.s)}.tt}
@@ -564,11 +572,11 @@ object internal:
     def liftStep(step: Step): Term of (? <: Step) =
       '{Step(${liftAxis(step.axis)}, ${liftTest(step.test)}, ${liftExpressions(step.predicates)})}
 
-    def liftSteps(steps: proscenium.List[Step]): Term of proscenium.List[Step] =
+    def liftSteps(steps: List[Step]): Term of List[Step] =
       Term.list[Step](steps.map(liftStep))
 
-    def liftExpressions(expressions: proscenium.List[Expression])
-    :   Term of proscenium.List[Expression] =
+    def liftExpressions(expressions: List[Expression])
+    :   Term of List[Expression] =
 
       Term.list[Expression](expressions.map(liftExpression))
 
@@ -637,55 +645,55 @@ object internal:
         '{Expression.Route(${liftOrigin(origin)}, ${liftSteps(steps)})}
 
       case Expression.Substitution(index) =>
-        substitutions(index)
+        substitutions.at(index.z).or(halt(m"a substitution is missing from the path"))
 
-    val joined: String = parts.mkString("\u0000")
+    val joined: Text = parts.map(_.tt).join(t"\u0000")
 
     val expression: Expression =
       recover:
         case error: Parse.Error => halt(error.unlocated, translate(error.span.offset.lay(0)(_.n0)))
 
-      . protect(XPathReader.parse(joined.tt, holes = true))
+      . protect(XPathReader.parse(joined, holes = true))
 
     // The prefixes of every name test in the path, bound through the `Namespace` givens here
-    def prefixesOf(expression: Expression): SSet[Text] = expression match
+    def prefixesOf(expression: Expression): List[Text] = expression match
       case Expression.Route(origin, steps) =>
-        val originPrefixes: SSet[Text] = origin match
+        val originPrefixes: List[Text] = origin match
           case Origin.Filter(filtered, predicates) =>
-            prefixesOf(filtered) ++ predicates.stdlib.flatMap(prefixesOf(_))
+            prefixesOf(filtered) + predicates.bind(prefixesOf(_))
 
           case _ =>
-            SSet()
+            Nil
 
-        originPrefixes ++ steps.stdlib.flatMap: step =>
-          val own: SSet[Text] = step.test match
-            case NodeTest.Name(prefix, _)        => prefix.let(SSet(_)).or(SSet())
-            case NodeTest.PrefixWildcard(prefix) => SSet(prefix)
-            case _                               => SSet()
+        originPrefixes + steps.bind: step =>
+          val own: List[Text] = step.test match
+            case NodeTest.Name(prefix, _)        => prefix.let(List(_)).or(Nil)
+            case NodeTest.PrefixWildcard(prefix) => List(prefix)
+            case _                               => Nil
 
-          own ++ step.predicates.stdlib.flatMap(prefixesOf(_))
+          own + step.predicates.bind(prefixesOf(_))
 
-      case Expression.Or(l, r)             => prefixesOf(l) ++ prefixesOf(r)
-      case Expression.And(l, r)            => prefixesOf(l) ++ prefixesOf(r)
-      case Expression.Equal(l, r)          => prefixesOf(l) ++ prefixesOf(r)
-      case Expression.Unequal(l, r)        => prefixesOf(l) ++ prefixesOf(r)
-      case Expression.Less(l, r)           => prefixesOf(l) ++ prefixesOf(r)
-      case Expression.LessOrEqual(l, r)    => prefixesOf(l) ++ prefixesOf(r)
-      case Expression.Greater(l, r)        => prefixesOf(l) ++ prefixesOf(r)
-      case Expression.GreaterOrEqual(l, r) => prefixesOf(l) ++ prefixesOf(r)
-      case Expression.Add(l, r)            => prefixesOf(l) ++ prefixesOf(r)
-      case Expression.Subtract(l, r)       => prefixesOf(l) ++ prefixesOf(r)
-      case Expression.Multiply(l, r)       => prefixesOf(l) ++ prefixesOf(r)
-      case Expression.Divide(l, r)         => prefixesOf(l) ++ prefixesOf(r)
-      case Expression.Modulo(l, r)         => prefixesOf(l) ++ prefixesOf(r)
-      case Expression.Union(l, r)          => prefixesOf(l) ++ prefixesOf(r)
+      case Expression.Or(l, r)             => prefixesOf(l) + prefixesOf(r)
+      case Expression.And(l, r)            => prefixesOf(l) + prefixesOf(r)
+      case Expression.Equal(l, r)          => prefixesOf(l) + prefixesOf(r)
+      case Expression.Unequal(l, r)        => prefixesOf(l) + prefixesOf(r)
+      case Expression.Less(l, r)           => prefixesOf(l) + prefixesOf(r)
+      case Expression.LessOrEqual(l, r)    => prefixesOf(l) + prefixesOf(r)
+      case Expression.Greater(l, r)        => prefixesOf(l) + prefixesOf(r)
+      case Expression.GreaterOrEqual(l, r) => prefixesOf(l) + prefixesOf(r)
+      case Expression.Add(l, r)            => prefixesOf(l) + prefixesOf(r)
+      case Expression.Subtract(l, r)       => prefixesOf(l) + prefixesOf(r)
+      case Expression.Multiply(l, r)       => prefixesOf(l) + prefixesOf(r)
+      case Expression.Divide(l, r)         => prefixesOf(l) + prefixesOf(r)
+      case Expression.Modulo(l, r)         => prefixesOf(l) + prefixesOf(r)
+      case Expression.Union(l, r)          => prefixesOf(l) + prefixesOf(r)
       case Expression.Negate(operand)      => prefixesOf(operand)
-      case Expression.Call(_, _, args)     => args.stdlib.flatMap(prefixesOf(_)).toSet
-      case _                               => SSet()
+      case Expression.Call(_, _, args)     => args.bind(prefixesOf(_))
+      case _                               => Nil
 
     val bindings = summonBindings(prefixesOf(expression))
 
-    if bindings.isEmpty then '{XPath(${liftExpression(expression)})}
+    if bindings.nil then '{XPath(${liftExpression(expression)})}
     else '{XPath(${liftExpression(expression)}, ${liftScope(bindings)})}
 
   def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Seq[Any])
@@ -694,19 +702,17 @@ object internal:
     import Xml.Hole
 
     val nativeParts = Interpolation.decodeParts[parts]
-    val parts: List[String] = proscenium.List.iterator(nativeParts).toList
+    val parts: List[String] = nativeParts
 
     // The (start, end) source offsets of each part.
     val partOrigins = Interpolation.decodeOrigins[origins]
     val macroPos = Position.expansion
 
-    val insertions: Seq[Term of Any] = insertions0.absolve match
-      case Term.Variadic(insertions) => proscenium.List.iterator(insertions).toList
+    val insertions: List[Term of Any] = insertions0.absolve match
+      case Term.Variadic(insertions) => insertions
 
-    var holes: scala.collection.immutable.Map[Ordinal, Xml.Hole] =
-      scala.collection.immutable.Map()
-
-    def capture(ordinal: Ordinal, hole: Hole) = holes = holes.updated(ordinal, hole)
+    var holes: List[(Ordinal, Xml.Hole)] = Nil
+    def capture(ordinal: Ordinal, hole: Hole) = holes ::= (ordinal, hole)
 
     given XmlSchema = XmlSchema.Freeform
 
@@ -723,15 +729,14 @@ object internal:
           val length = pe.position.length.or(0)
           halt(pe.unlocated, Interpolation.sourcePosition(nativeParts, partOrigins, 1, off, length))
 
-      Xml.parse(Iterator(parts.mkString("\u0000").tt), XmlSchema.generic, capture(_, _))
+      Xml.parse(Iterator(parts.map(_.tt).join(t"\u0000")), XmlSchema.generic, capture(_, _))
 
     abortive:
 
-      // The quotes API's own lists are walked through the stdlib's iterator (a reflect boundary).
-      val iterator: scala.collection.Iterator[Term of (? <: Any)] =
-        val pairs = holes.to(List).sortBy(_(0).n0).map(_(1)).zip(insertions)
-
-        pairs.map[Term of (? <: Any)]: (hole, expr) =>
+      // What is substituted for each hole, yet to be taken: the walk is shared by the local defs
+      // below.
+      var pending: List[Term of (? <: Any)] =
+        arranged(holes).zip(insertions).map[Term of (? <: Any)]: (hole, expr) =>
           def position: Position = expr.underlying.position
 
           expr.absolve match
@@ -818,15 +823,17 @@ object internal:
                     ( m"only a ${Type[Map[Text, Text]].show} can be applied in a tag body",
                       position )
 
-        . iterator
+      def substitution(): Term of (? <: Any) = pending match
+        case term :: rest => pending = rest; term
+        case Nil          => halt(m"too few substitutions")
 
       // The prefixes the literal's elements and attributes use without a declaration on an
       // ancestor within the literal, which the `Namespace` givens at the call site must bind
       import Scope.{binds, bindings}
 
-      def undeclaredPrefixes(node: Xml, scope: Scope): SSet[Text] = node match
+      def undeclaredPrefixes(node: Xml, scope: Scope): List[Text] = node match
         case fragment: Xml.Fragment =>
-          fragment.nodes.toList.flatMap(undeclaredPrefixes(_, scope)).toSet
+          fragment.nodes.to(List).bind(undeclaredPrefixes(_, scope))
 
         case element: Xml.Element =>
           val inner =
@@ -834,35 +841,32 @@ object internal:
             else scope
 
           val (prefix, _) = Xml.Name.split(element.label)
-          val used: SSet[Text] = prefix.let(SSet(_)).or(SSet())
+          val used: List[Text] = prefix.let(List(_)).or(Nil)
 
-          val attributePrefixes = Attributes.keys(element.attributes).stdlib.toList.flatMap: key =>
+          val attributePrefixes = Attributes.keys(element.attributes).to[List].bind: key =>
             val (prefix, _) = Xml.Name.split(key)
-            prefix.let(scala.collection.immutable.List(_)).or(scala.collection.immutable.Nil)
+            prefix.let(List(_)).or(Nil)
 
-          val here = (used ++ attributePrefixes).filter: prefix =>
-            prefix != t"xmlns" && !inner.binds(prefix)
+          val here = (used + attributePrefixes).bind: prefix =>
+            if prefix != t"xmlns" && !inner.binds(prefix) then List(prefix) else Nil
 
-          val children = scala.collection.immutable.ArraySeq
-          . unsafeWrapArray(Universal.cast[scala.Array[Xml.Node]](element.children)).toList
-
-          here ++ children.flatMap(undeclaredPrefixes(_, inner))
+          here + element.children.to[List].bind(undeclaredPrefixes(_, inner))
 
         case _ =>
-          SSet()
+          Nil
 
       val undeclared = undeclaredPrefixes(xml, Scope.xml)
       val bindings = summonBindings(undeclared)
-      val bound = bindings.map(_(0)).toSet
+      val bound: List[Text] = bindings.map(_(0))
 
-      if !lenient then (undeclared -- bound).toList.sortBy(_.s).headOption.foreach: prefix =>
+      if !lenient then undeclared.order(_.s).seek(!bound.has(_)).let: prefix =>
         halt(m"the prefix $prefix is not bound to a namespace here", macroPos)
 
       val literalScope: Scope = Scope.xml + Scope(bindings*)
 
-      def serialize(xml: Xml, scope: Scope = literalScope): Seq[Term of (? <: Xml.Node)] =
+      def serialize(xml: Xml, scope: Scope = literalScope): List[Term of (? <: Xml.Node)] =
         xml match
-          case fragment: Xml.Fragment => fragment.nodes.flatMap(serialize(_, scope))
+          case fragment: Xml.Fragment => fragment.nodes.to(List).bind(serialize(_, scope))
 
           case Xml.Header(version, encoding, standalone, _) =>
             val encoding2: Term of (? <: Optional[Text]) =
@@ -876,14 +880,14 @@ object internal:
 
           case Xml.Element(label, attributes, children) =>
             val pairs =
-              Attributes.iterator(attributes).stdlib.toList.map[Term of (Text, Text)]:
+              Attributes.iterator(attributes).to[List].map[Term of (Text, Text)]:
                 (key, value) =>
                   val content: Term of Text =
-                    if value == "\u0000".tt then iterator.next().narrow[Text] else Term(value)
+                    if value == "\u0000".tt then substitution().narrow[Text] else Term(value)
 
                   '{(${Term(key)}, $content)}
 
-            val map = '{Map(${Term.variadic[(Text, Text)](pairs.to(proscenium.List))}*)}
+            val map = '{Map(${Term.variadic[(Text, Text)](pairs)}*)}
 
             // The element's scope: the literal's bindings, extended by declarations on the
             // element and its ancestors within the literal, as the parser would have recorded
@@ -892,15 +896,11 @@ object internal:
 
             // The array is frozen, which is no `Term`'s topic: the quote stays an `Expr`.
             val elements =
-              val serialized = scala.collection.immutable.ArraySeq
-              . unsafeWrapArray(Universal.cast[scala.Array[Xml.Node]](children))
-              . flatMap(serialize(_, own))
-              . toList
-
-              '{Array(${Term.variadic[Xml.Node](serialized.to(proscenium.List))}*)}
+              val serialized = children.to[List].bind(serialize(_, own))
+              '{Array(${Term.variadic[Xml.Node](serialized)}*)}
 
             val scopeExpr: Expr[Scope] =
-              if own.bindings.isEmpty then '{Scope.empty}
+              if own.bindings.nil then '{Scope.empty}
               else liftScope(own.bindings.map { (prefix, uri) => (prefix.or(t""), uri) })
 
             List[Term of (? <: Xml.Node)]:
@@ -919,7 +919,7 @@ object internal:
               '{Xml.ProcessingInstruction(${Term(target)}, $content.tt)}
 
           case Xml.Text("\u0000") =>
-            List[Term of (? <: Xml.Node)](iterator.next().narrow[Xml.Node])
+            List[Term of (? <: Xml.Node)](substitution().narrow[Xml.Node])
 
           case Xml.Text(text) =>
             List[Term of (? <: Xml.Node)]('{Xml.Text(${substituted(text)}.tt)})
@@ -930,25 +930,24 @@ object internal:
       // The text of a comment, a CDATA section, a processing instruction or a text node, with
       // whatever is substituted into it.
       def substituted(text: Text): Term of String =
-        // Deliberate stdlib opt-out: `recur` below walks this file's stdlib `List`.
-        val parts = text.cut(t"\u0000").stdlib.map(_.s)
-
         def recur(parts: List[String], term: Term of String): Term of String = parts match
           case Nil => term
 
           case head :: tail =>
-            recur(tail, '{$term+${iterator.next().narrow[Text]}+${Term(head)}})
+            recur(tail, '{$term+${substitution().narrow[Text]}+${Term(head)}})
 
-        recur(parts.tail, Term(parts.head))
+        text.cut(t"\u0000").map(_.s) match
+          case head :: tail => recur(tail, Term(head))
+          case Nil          => Term("")
 
-      def resultType(xml: Xml): scala.collection.immutable.Set[String] = xml match
-        case Xml.Text(_)            => scala.collection.immutable.Set("#text")
-        case Xml.Element(tag, _, _) => scala.collection.immutable.Set(tag.s)
-        case Xml.Fragment(values*)  => values.toSet.flatMap(resultType(_))
-        case _                      => scala.collection.immutable.Set()
+      def resultType(xml: Xml): List[String] = xml match
+        case Xml.Text(_)            => List("#text")
+        case Xml.Element(tag, _, _) => List(tag.s)
+        case Xml.Fragment(values*)  => values.to(List).bind(resultType(_))
+        case _                      => Nil
 
       val topic: Type =
-        resultType(xml).toList.foldLeft(Type[Nothing]: Type): (left, right) =>
+        resultType(xml).distinct.fold(Type[Nothing]: Type): (left, right) =>
           Type.Union(left, Type.Constant(right))
 
       topic.absolve match
@@ -958,11 +957,11 @@ object internal:
           ' {
               $ {
                   serialize(xml).absolve match
-                    case Seq(one) =>
+                    case one :: Nil =>
                       one.narrow[Xml].expr
 
                     case many =>
-                      '{Xml.Fragment(${Term.variadic[Xml.Node](many.to(proscenium.List))}*)}
+                      '{Xml.Fragment(${Term.variadic[Xml.Node](many)}*)}
                 }
 
               . of[topic]
@@ -973,10 +972,10 @@ object internal:
     ( tag: Term of Tag, attributes0: Term of Seq[(String, Any)] )
   :   Macro[result] =
 
-    val arguments: Seq[Term of (String, Any)] = attributes0.absolve match
-      case Term.Variadic(arguments) => proscenium.List.iterator(arguments).toList
+    val arguments: List[Term of (String, Any)] = attributes0.absolve match
+      case Term.Variadic(arguments) => arguments
 
-    val attributes: Seq[Term of Optional[(Text, Text)]] =
+    val attributes: List[Term of Optional[(Text, Text)]] =
       Type[thisType].absolve match
         case
           ' [
@@ -1026,7 +1025,7 @@ object internal:
                 case _ =>
                   halt(m"unable to determine attribute key type")
 
-    val list = Term.list[Optional[(Text, Text)]](attributes.to(proscenium.List))
+    val list = Term.list[Optional[(Text, Text)]](attributes)
     '{$tag.node(Attributes.from($list.compact.to[Map]))}.term.narrow[result]
 
   // The frozen `Array[String]^{}` itself: pure under `-Zfrozen-pure`, which classifies an
@@ -1039,6 +1038,12 @@ object internal:
     // The pairs in document order, so `attributes.to[List]` (and `[Ledger]`, …) need no
     // hand-written conversion.
     given traversable: Attributes is Traversable by (Text, Text) = _.iterator
+
+    // The number of attributes, which is half the storage: what backs the generic `size` and
+    // `nil` for an `Attributes`, so that it needs none of its own.
+    given countable: Attributes is Countable:
+      def size(attrs: Attributes): Int = storage(attrs).length/2
+      override def nil(attrs: Attributes): Boolean = storage(attrs).length == 0
 
     // The attributes render as they would appear in an element's start tag, braced and prefixed
     // `xml`: distinct from a `Map`'s `{k → v}` (whose keys and values would show as `t"…"`
@@ -1075,29 +1080,29 @@ object internal:
       def access(attrs: Attributes, key: Text): Text = attrs(key)
 
     def apply(pairs: (Text, Text)*): Attributes =
-      if proscenium.List.nil(pairs) then empty else
-        val n = proscenium.List.size(pairs)
+      if pairs.nil then empty else
+        // The pairs are counted once, to allocate the storage they fill.
+        import dysasymptotics.linearSize
+        val n = pairs.size
         val buffer = Array.allocate[String](n*2)
         var i = 0
 
-        proscenium.List.iterator(pairs).foreach: pair =>
-          buffer(i*2) = pair._1.s
-          buffer(i*2 + 1) = pair._2.s
+        pairs.each: (key, value) =>
+          buffer(i*2) = key.s
+          buffer(i*2 + 1) = value.s
           i += 1
 
         Array.freeze(buffer)
 
     def from(map: Map[Text, Text]): Attributes =
-      val entries = map.stdlib
-
-      if entries.isEmpty then empty else
-        val n = entries.size
+      if map.nil then empty else
+        val n = map.size
         val buffer = Array.allocate[String](n*2)
         var i = 0
 
-        entries.foreach: (k, v) =>
-          buffer(i*2) = k.s
-          buffer(i*2 + 1) = v.s
+        map.each: (key, value) =>
+          buffer(i*2) = key.s
+          buffer(i*2 + 1) = value.s
           i += 1
 
         Array.freeze(buffer)
@@ -1150,13 +1155,6 @@ object internal:
       else Universal.cast[Text](found.nn)
 
     extension (attrs: Attributes)
-      // Not `inline`: expansion outside this file re-typechecks the body where the opaque
-      // is abstract, so the array operations no longer resolve.
-      def size: Int = storage(attrs).length/2
-      def isEmpty: Boolean = storage(attrs).length == 0
-      def nonEmpty: Boolean = storage(attrs).length > 0
-      def nil: Boolean = storage(attrs).length == 0
-
       def apply(key: Text): Text =
         val a = storage(attrs)
         val keyStr: String = key.s
@@ -1258,11 +1256,9 @@ object internal:
           action(Universal.cast[Text](a(i)), Universal.cast[Text](a(i + 1)))
           i += 2
 
-      def foreachPair(action: (Text, Text) => Unit): Unit = eachPair(action)
-
       def map[B](f: ((Text, Text)) => B): Iterable[B] =
         val a = storage(attrs)
-        val b = List.newBuilder[B]
+        val b = scala.collection.immutable.List.newBuilder[B]
         var i = 0
 
         while i < a.length do
@@ -1291,7 +1287,7 @@ object internal:
       inline def `-`(key: Text): Attributes = removed(key)
 
       def `--`(others: Iterable[Text]): Attributes =
-        if isEmpty then attrs else
+        if storage(attrs).length == 0 then attrs else
           var result: Attributes = attrs
           others.foreach: k => result = result.removed(k)
           result
@@ -1371,7 +1367,7 @@ object internal:
             Array.freeze(tu)
 
       def `++`(other: Map[Text, Text]): Attributes =
-        if Map.nil(other) then attrs else attrs ++ Attributes.from(other)
+        if other.nil then attrs else attrs ++ Attributes.from(other)
 
       // Same set of (key, value) pairs (order-insensitive). Iterates the left,
       // looks up each key in the right.
@@ -1470,13 +1466,15 @@ object internal:
       builder.append('}')()
 
     def apply(bindings: (Text, Text)*): Scope =
-      if proscenium.List.nil(bindings) then empty else
-        val buffer = Array.allocate[String](proscenium.List.size(bindings)*2)
+      if bindings.nil then empty else
+        // The bindings are counted once, to allocate the storage they fill.
+        import dysasymptotics.linearSize
+        val buffer = Array.allocate[String](bindings.size*2)
         var index = 0
 
-        proscenium.List.iterator(bindings).foreach: binding =>
-          buffer(index*2) = binding(0).s
-          buffer(index*2 + 1) = binding(1).s
+        bindings.each: (prefix, uri) =>
+          buffer(index*2) = prefix.s
+          buffer(index*2 + 1) = uri.s
           index += 1
 
         Array.freeze(buffer)
@@ -1497,8 +1495,7 @@ object internal:
 
     // Bindings from attribute pairs keyed by prefix, the empty prefix for the default namespace
     private[xylophone] def fromAttributes(attributes: Attributes): Scope =
-      import Attributes.iterator
-      Scope(attributes.iterator.stdlib.toSeq*)
+      Scope(Attributes.iterator(attributes).to[List]*)
 
     // The parent scope extended by the `xmlns` and `xmlns:prefix` declarations among the
     // attributes, in their order
@@ -1550,10 +1547,13 @@ object internal:
 
       recur(array.length - 2)
 
-    extension (scope: Scope)
-      def isEmpty: Boolean = storage(scope).length == 0
-      def size: Int = storage(scope).length/2
+    // The number of bindings, which is half the storage: what backs the generic `size` and
+    // `nil` for a `Scope`.
+    given countable: Scope is Countable:
+      def size(scope: Scope): Int = storage(scope).length/2
+      override def nil(scope: Scope): Boolean = storage(scope).length == 0
 
+    extension (scope: Scope)
       // Whether the two scopes hold the same bindings in the same order: the serializer's test
       // that an element needs no declarations written for it. The parser shares one scope
       // between an element and each child that declares nothing, so the identity test usually
@@ -1605,7 +1605,7 @@ object internal:
 
       // This scope with the other's bindings appended, so the other's shadow this one's
       def ++ (that: Scope): Scope =
-        if that.isEmpty then scope else if scope.isEmpty then that else
+        if storage(that).length == 0 then scope else if storage(scope).length == 0 then that else
           val left = storage(scope)
           val right = storage(that)
           val buffer = Array.allocate[String](left.length + right.length)
@@ -1617,10 +1617,16 @@ object internal:
       def bindings: List[(Optional[Text], Text)] =
         val array = storage(scope)
 
-        List.from:
-          array.indices.by(2).map: index =>
+        def recur(index: Int, done: List[(Optional[Text], Text)]): List[(Optional[Text], Text)] =
+          if index < 0 then done else
             val prefix = array(index)
-            ((if prefix.isEmpty then Unset else prefix.tt): Optional[Text], array(index + 1).tt)
+
+            val binding: (Optional[Text], Text) =
+              (if prefix.isEmpty then Unset else prefix.tt, array(index + 1).tt)
+
+            recur(index - 2, binding :: done)
+
+        recur(array.length - 2, Nil)
 
   def stagedParsable[value: Lucid](renames: Term of Map[Text, Text]): Macro[value is Xml.Parsable] =
     import StagedKind.*
@@ -1646,13 +1652,12 @@ object internal:
       case _ =>
         ()
 
-    if proscenium.List.iterator(classSymbol.constructor.parameters).length != 1 then
-      halt(m"staged parsing requires a single parameter list; use `Xml.Parsable.derived`")
+    val parameters: List[Symbol.Field] = classSymbol.constructor.parameters match
+      case clause :: Nil =>
+        clause
 
-    val fields: List[Symbol.Field] = proscenium.List.iterator(classSymbol.fields).toList
-    val arity = fields.length
-    val fieldNames: List[String] = fields.map(_.name.s)
-    val fieldTypes: List[Type] = fields.map: field => tpe.memberType(field).dealias
+      case _ =>
+        halt(m"staged parsing requires a single parameter list; use `Xml.Parsable.derived`")
 
     def kindOf(fieldType: Type): StagedKind =
       if fieldType =:= Type[Int] then IntK
@@ -1664,36 +1669,13 @@ object internal:
       else if fieldType =:= Type[String] then StringK
       else InstanceK
 
-    val kinds: List[StagedKind] = fieldTypes.map(kindOf)
-
-    val parameters: List[Symbol] =
-      proscenium.List.iterator(classSymbol.constructor.parameters)
-      . flatMap(proscenium.List.iterator(_)).toList
-
-    def annotationsOf(index: Int): List[Term] =
-      (proscenium.List.iterator(parameters(index).annotations) ++
-        proscenium.List.iterator(fields(index).annotations)).toList
-
-    // `@attribute` fields fill from the open tag and never match a child.
-    val attrFlags: List[Boolean] = List.range(0, arity).map: index =>
-      annotationsOf(index).exists: annotation => annotation.tpe <:< Type[Xml.attribute]
-
-    // Names compile to literal packed-word comparisons when no `@name`
-    // annotation can rename them (renames resolve at runtime, so annotated
-    // classes keep the linear text step for every child). A field name that
-    // cannot pack still parses: it always arrives as `NameOpaque` and takes
-    // the general text step, which matches all fields by string.
-    val literalKeys: Boolean =
-      !List.range(0, arity).exists: index =>
-        annotationsOf(index).exists: annotation => annotation.tpe <:< Type[adversaria.name[?]]
-
-    def packedName(index: Int): Option[(Long, Long)] =
-      val name = fieldNames(index)
+    // A name packs when it is at most sixteen printable ASCII characters.
+    def packedName(name: String): Optional[(Long, Long)] =
       val length = name.length
 
       val packs = length > 0 && length <= 16 && name.forall: char => char >= '!' && char < 127
 
-      if !packs then None else
+      if !packs then Unset else
         var low = 0L
         var high = 0L
         var position = 0
@@ -1703,21 +1685,54 @@ object internal:
           if position < 8 then low |= byte << (position*8) else high |= byte << ((position - 8)*8)
           position += 1
 
-        Some((low, high))
+        (low, high)
 
-    val packedNames: List[Option[(Long, Long)]] = List.range(0, arity).map(packedName)
+    // What the derivation knows of one field. `index` is the position the generated tables
+    // hold it at, and is only ever written into the generated code: the derivation itself
+    // traverses its fields and reads none by position. An `@attribute` field fills from the
+    // open tag and never matches a child; a field with an `@name` annotation is `renamed`.
+    case class Member
+      ( index:     Int,
+        name:      String,
+        fieldType: Type,
+        kind:      StagedKind,
+        attribute: Boolean,
+        renamed:   Boolean,
+        packed:    Optional[(Long, Long)] )
 
-    def summonField(index: Int): Term of (? <: Xml.Field | Null) =
-      if kinds(index) != InstanceK then '{null}
-      else fieldTypes(index).absolve match
+    val members: List[Member] =
+      classSymbol.fields.zip(parameters).indexed.map:
+        case ((field, parameter), ordinal) =>
+          val annotations: List[Term] = parameter.annotations + field.annotations
+          val fieldType = tpe.memberType(field).dealias
+
+          Member
+            ( ordinal.n0,
+              field.name.s,
+              fieldType,
+              kindOf(fieldType),
+              annotations.exists(_.tpe <:< Type[Xml.attribute]),
+              annotations.exists(_.tpe <:< Type[adversaria.name[?]]),
+              packedName(field.name.s) )
+
+    // Names compile to literal packed-word comparisons when no `@name`
+    // annotation can rename them (renames resolve at runtime, so annotated
+    // classes keep the linear text step for every child). A field name that
+    // cannot pack still parses: it always arrives as `NameOpaque` and takes
+    // the general text step, which matches all fields by string.
+    val literalKeys: Boolean = !members.exists(_.renamed)
+
+    def summonField(member: Member): Term of (? <: Xml.Field | Null) =
+      if member.kind != InstanceK then '{null}
+      else member.fieldType.absolve match
         case '[fieldType] =>
           Term.summon[fieldType is Xml.Field].or:
             halt:
-              m"no Xml.Field instance for field ${fieldNames(index)}: ${fieldTypes(index).show}"
+              m"no Xml.Field instance for field ${member.name}: ${member.fieldType.show}"
 
-    def declaredDefault(index: Int): Term of Any = fieldTypes(index).absolve match
+    def declaredDefault(member: Member): Term of Any = member.fieldType.absolve match
       case '[fieldType] =>
-        '{wisteria.internal.default[value, fieldType](${Term(index)}): Any}
+        '{wisteria.internal.default[value, fieldType](${Term(member.index)}): Any}
 
     def zero(fieldType: Type): Term =
       if fieldType =:= Type[Int] then Term(0)
@@ -1729,7 +1744,7 @@ object internal:
         case '[fieldType] => '{Universal.cast[fieldType](null)}
 
     def construct(arguments: List[Term]): Term of value =
-      Term.construct(tpe, arguments.to(proscenium.List)*).narrow[value]
+      Term.construct(tpe, arguments*).narrow[value]
 
     def block(statements: Statement*)(result: Term): Term = Term.Block(statements, result)
 
@@ -1737,9 +1752,9 @@ object internal:
     // arrays are frozen, and stay `Expr`s: each is passed as the quote of a value in a quote,
     // which is known only to be readable, and that does not conform to a bound which is frozen
     // unless it is boxed, as it is in an `Expr`. Every quoted table read below is
-    // `readUnchecked`: the arrays are constructed with exactly `arity` elements (one entry per
-    // field) and every `index` ranges over `List.range(0, arity)`, so the reads are in bounds
-    // by construction. The branded read cannot be used here because a spliced frozen array
+    // `readUnchecked`: the arrays are constructed with exactly one entry per member, in the
+    // members' order, and every index is a member's own, so the reads are in bounds by
+    // construction. The branded read cannot be used here because a spliced frozen array
     // would need a `val` binding in the quote, whose reach capture (`*.rd`) cannot subsume into
     // the shared read's receiver.
 
@@ -1750,16 +1765,18 @@ object internal:
     // What a field which never arrived takes, where it has no declared default: its instance's
     // absent value, or a raise and the zero of its type.
     def missing[fieldType: Lucid]
-      ( index:     Int,
+      ( member:    Member,
         tactic:    Term of (? <: Tactic[Xml.Error]),
         foci:      Term of (? <: Foci[Xml.Focus]),
         instances: Expr[Array[Xml.Field | Null]^{}] )
     :   Term of fieldType =
 
-      val absent: Term = kinds(index) match
+      val absent: Term = member.kind match
         case InstanceK =>
           ' {
-              Universal.cast[fieldType is Xml.Field]($instances.readUnchecked(${Term(index)}))
+              Universal.cast[fieldType is Xml.Field]:
+                $instances.readUnchecked(${Term(member.index)})
+
               . absent()(using $tactic, $foci)
             }
 
@@ -1775,7 +1792,7 @@ object internal:
 
     // A field's declared default, or else what it takes when it is missing.
     def declared[fieldType: Lucid]
-      ( index:     Int,
+      ( member:    Member,
         tactic:    Term of (? <: Tactic[Xml.Error]),
         foci:      Term of (? <: Foci[Xml.Focus]),
         keys:      Expr[Array[String]^{}],
@@ -1785,12 +1802,13 @@ object internal:
 
       ' {
           val declared =
-            Universal.cast[Optional[fieldType]]($fallbacks.readUnchecked(${Term(index)}))
+            Universal.cast[Optional[fieldType]]:
+              $fallbacks.readUnchecked(${Term(member.index)})
 
           if !declared.absent then Universal.cast[fieldType](declared)
           else
-            Xml.Parsable.focusing($foci, ${keyOf(keys, index)})
-              ( ${missing[fieldType](index, tactic, foci, instances)} )
+            Xml.Parsable.focusing($foci, ${keyOf(keys, member.index)})
+              ( ${missing[fieldType](member, tactic, foci, instances)} )
         }
 
     def body
@@ -1834,31 +1852,39 @@ object internal:
 
       type Buffer = scala.collection.mutable.ListBuffer[Any]
 
-      // A slot, its definition and its reference are one value.
-      val slots: List[Definition.Val] = List.range(0, arity).map: index =>
-        Definition.Var(("slot"+index).tt, fieldTypes(index), zero(fieldTypes(index)))
+      // A member with the variables the generated code keeps for it: its slot, whether it
+      // has been seen, and, for a field which may gather (a repeatable instance), a buffer of
+      // its occurrences, allocated lazily on the first. A slot, its definition and its
+      // reference are one value.
+      case class Cell
+        ( member: Member,
+          slot:   Definition.Val,
+          seen:   Definition.Val,
+          buffer: Optional[Definition.Val] )
 
-      val seens: List[Definition.Val] = List.range(0, arity).map: index =>
-        Definition.Var(("seen"+index).tt, Type[Boolean], Term(false))
-
-      // Occurrence buffers for the fields that may gather (repeatable
-      // instances), allocated lazily on the first occurrence.
-      val buffers: List[Option[Definition.Val]] = List.range(0, arity).map: index =>
-        if kinds(index) != InstanceK then None
-        else Some(Definition.Var(("gather"+index).tt, Type[Buffer | Null], '{null}))
+      val cells: List[Cell] = members.map: member =>
+        Cell
+          ( member,
+            Definition.Var(("slot"+member.index).tt, member.fieldType, zero(member.fieldType)),
+            Definition.Var(("seen"+member.index).tt, Type[Boolean], Term(false)),
+            if member.kind != InstanceK then Unset
+            else Definition.Var(("gather"+member.index).tt, Type[Buffer | Null], '{null}) )
 
       val unit: Term = '{()}
       val miss: Term of Int = Term(-1)
 
-      def assigned(index: Int, read: Term): Term =
+      def assigned(cell: Cell, read: Term): Term =
         block
-          ( Term.Assign(slots(index).ref, read), Term.Assign(seens(index).ref, Term(true)) )
+          ( Term.Assign(cell.slot.ref, read), Term.Assign(cell.seen.ref, Term(true)) )
           ( unit )
 
       // `@attribute` fields first: they are available from the element's
       // open tag, before any child is consumed.
-      val attributeSteps: List[Term] = List.range(0, arity).flatMap[Term]: index =>
-        if !attrFlags(index) then None else fieldTypes(index).absolve match
+      val attributeSteps: List[Term] = cells.bind: cell =>
+        val member = cell.member
+        val index = member.index
+
+        if !member.attribute then Nil else member.fieldType.absolve match
           case '[fieldType] =>
             val keyText = keyOf(keys, index)
 
@@ -1869,7 +1895,7 @@ object internal:
             // code), so no inline Optional combinator runs in macro position, and
             // no closure is allocated on the parse path.
             def step(value: Term of Text): Term of Unit =
-              val raw: Term = kinds(index) match
+              val raw: Term = member.kind match
                 case IntK     => '{Xml.intParsable.attribute($value)(using $tactic, $foci)}
                 case LongK    => '{Xml.longParsable.attribute($value)(using $tactic, $foci)}
                 case DoubleK  => '{Xml.doubleParsable.attribute($value)(using $tactic, $foci)}
@@ -1887,9 +1913,9 @@ object internal:
 
               val read = raw.narrow[fieldType]
 
-              assigned(index, '{Xml.Parsable.focusing($foci, $keyText)($read)}).narrow[Unit]
+              assigned(cell, '{Xml.Parsable.focusing($foci, $keyText)($read)}).narrow[Unit]
 
-            Some:
+            List[Term]:
               ' {
                   Attributes.fetch($attributes)($keyText) match
                     case value: Text => ${step('{value})}
@@ -1900,15 +1926,17 @@ object internal:
       // focus bookkeeping), honoring the derived engine's semantics — a
       // repeatable field gathers every occurrence, a non-repeatable one
       // keeps its first and skips the rest.
-      val arms: List[Term.Case] = List.range(0, arity).map: index =>
+      val arms: List[Term.Case] = cells.map: cell =>
+        val member = cell.member
+        val index = member.index
         val keyText = keyOf(keys, index)
 
         def firstWins(read: Term): Term =
-          Term.If(seens(index).ref, '{$reader.skipElement()}, assigned(index, read))
+          Term.If(cell.seen.ref, '{$reader.skipElement()}, assigned(cell, read))
 
-        val rhs: Term = fieldTypes(index).absolve match
+        val rhs: Term = member.fieldType.absolve match
           case '[fieldType] =>
-            kinds(index) match
+            member.kind match
               case IntK =>
                 firstWins:
                   '{Xml.Parsable.focusing($foci, $keyText)(Xml.intParsable.parse($reader))}
@@ -1948,7 +1976,7 @@ object internal:
                     }
 
               case InstanceK =>
-                val buffer = buffers(index).get
+                val buffer = cell.buffer.or(panic(m"a field read by an instance has a buffer"))
                 val bufferRef = buffer.ref.narrow[Buffer | Null]
 
                 val ensure: Term =
@@ -1993,26 +2021,34 @@ object internal:
       val wordRef = word.ref.narrow[Long]
       val highRef = high.ref.narrow[Long]
 
-      def chain(index: Int): Term =
-        if index == arity then miss
-        else if attrFlags(index) then chain(index + 1)
-        else packedNames(index) match
-          case None => chain(index + 1)
+      def chain(members: List[Member]): Term = members match
+        case Nil =>
+          miss
 
-          case Some((lowWord, highWord)) =>
-            val low: Term of Long = Term(lowWord)
-            val high: Term of Long = Term(highWord)
-            Term.If('{$wordRef == $low && $highRef == $high}, Term(index), chain(index + 1))
+        case member :: rest =>
+          if member.attribute then chain(rest) else member.packed match
+            case (lowWord: Long, highWord: Long) =>
+              val low: Term of Long = Term(lowWord)
+              val high: Term of Long = Term(highWord)
+
+              Term.If
+                ( '{$wordRef == $low && $highRef == $high}, Term(member.index), chain(rest) )
+
+            case _ =>
+              chain(rest)
 
       // With enough child fields, a perfect hash of their packed names in place of the chain.
       // `PerfectHash` takes and gives `Expr`s.
       def dispatch: Term =
-        val entries =
-          scala.collection.Iterator.range(0, arity).filter(!attrFlags(_)).flatMap: index =>
-            packedNames(index).iterator.map { case (low, highWord) => (index, low, highWord) }
+        val entries: List[(Int, Long, Long)] = members.bind: member =>
+          if member.attribute then Nil else member.packed match
+            case (low: Long, high: Long) => List((member.index, low, high))
+            case _                       => Nil
 
-        val hashed = PerfectHash.dispatch(entries, wordRef.expr, highRef.expr, miss.expr)
-        if hashed == null then chain(0) else hashed.nn.term
+        val hashed =
+          PerfectHash.dispatch(List.iterator(entries), wordRef.expr, highRef.expr, miss.expr)
+
+        if hashed == null then chain(members) else hashed.nn.term
 
       val textStep: Term = '{Xml.Parsable.childIndex($keys, $attrs, $reader.childLabel)}
 
@@ -2028,7 +2064,7 @@ object internal:
           Term.If
             ( '{$wordRef == Xml.Reader.NameEnd},
               Term.Assign(run.ref, Term(false)),
-              block(found)(Term.Match(found.ref, (arms :+ fallthrough).to(proscenium.List))) )
+              block(found)(Term.Match(found.ref, arms + List(fallthrough))) )
 
       val loop: List[Statement] = List(run, Term.While(run.ref, step))
 
@@ -2036,33 +2072,36 @@ object internal:
       // collection is always built from the gathered occurrences (zero
       // occurrences build the empty collection; a repeatable field never
       // consults the declared default), exactly as the derived engine does.
-      val absents: List[Term] = List.range(0, arity).map: index =>
-        fieldTypes(index).absolve match
+      val absents: List[Term] = cells.map: cell =>
+        val member = cell.member
+        val index = member.index
+
+        member.fieldType.absolve match
           case '[fieldType] =>
             val keyText = keyOf(keys, index)
-            val seen = seens(index).ref.narrow[Boolean]
+            val seen = cell.seen.ref.narrow[Boolean]
 
             val resolveAbsent: Term =
               Term.Assign
-                ( slots(index).ref,
-                  declared[fieldType](index, tactic, foci, keys, instances, fallbacks) )
+                ( cell.slot.ref,
+                  declared[fieldType](member, tactic, foci, keys, instances, fallbacks) )
 
             val whenUnseen: Term = Term.If('{!$seen}, resolveAbsent, unit)
 
-            kinds(index) match
-              case InstanceK =>
-                val bufferRef = buffers(index).get.ref.narrow[Buffer | Null]
+            cell.buffer match
+              case buffer: Definition.Val =>
+                val bufferRef = buffer.ref.narrow[Buffer | Null]
 
                 val gatherFinish: Term =
                   Term.Assign
-                    ( slots(index).ref,
+                    ( cell.slot.ref,
                       ' {
                           Xml.Parsable.focusing($foci, $keyText):
                             Xml.Parsable.gathered[fieldType]
                               ( Universal.cast[Xml.Parsing]($instances.readUnchecked(${Term(index)})),
                                 $bufferRef match
-                                  case null   => proscenium.Nil
-                                  case buffer => buffer.toList.to(proscenium.List) )
+                                  case null   => Nil
+                                  case buffer => buffer.toList.to(List) )
                         } )
 
                 Term.If('{$repeatables.readUnchecked(${Term(index)})}, gatherFinish, whenUnseen)
@@ -2070,10 +2109,12 @@ object internal:
               case _ =>
                 whenUnseen
 
-      val statements: List[Statement] =
-        slots ::: seens ::: buffers.flatMap(_.toList) ::: attributeSteps ::: loop ::: absents
+      val slots: List[Statement] = cells.map(_.slot)
+      val seens: List[Statement] = cells.map(_.seen)
+      val buffers: List[Statement] = cells.map(_.buffer).compact
+      val statements: List[Statement] = slots + seens + buffers + attributeSteps + loop + absents
 
-      Term.Block(statements.to(proscenium.List), construct(slots.map(_.ref))).narrow[value]
+      Term.Block(statements, construct(cells.map(_.slot.ref))).narrow[value]
 
     // The absent-build: what a missing (or wrong-shape) occurrence of this
     // record yields when no user-supplied `Default` collapses it — every
@@ -2086,19 +2127,21 @@ object internal:
         fallbacks:   Expr[Array[Any]^{}] )
     :   Term of value =
 
-      val arguments: List[Term] = List.range(0, arity).map: index =>
-        fieldTypes(index).absolve match
-          case '[fieldType] =>
-            val fallback = declared[fieldType](index, tactic, foci, keys, instances, fallbacks)
+      val arguments: List[Term] = members.map: member =>
+        val index = member.index
 
-            val argument: Term of fieldType = kinds(index) match
+        member.fieldType.absolve match
+          case '[fieldType] =>
+            val fallback = declared[fieldType](member, tactic, foci, keys, instances, fallbacks)
+
+            val argument: Term of fieldType = member.kind match
               case InstanceK =>
                 ' {
                     if $repeatables.readUnchecked(${Term(index)}) then
                       Xml.Parsable.focusing($foci, ${keyOf(keys, index)}):
                         Xml.Parsable.gathered[fieldType]
                           ( Universal.cast[Xml.Parsing]($instances.readUnchecked(${Term(index)})),
-                            proscenium.Nil )
+                            Nil )
                     else
                       $fallback
                   }
@@ -2110,10 +2153,10 @@ object internal:
 
       construct(arguments)
 
-    val names = fieldNames.map[Term of String](Term(_)).to(proscenium.List)
-    val flags = attrFlags.map[Term of Boolean](Term(_)).to(proscenium.List)
-    val fieldInstances = List.range(0, arity).map(summonField).to(proscenium.List)
-    val defaults = List.range(0, arity).map(declaredDefault).to(proscenium.List)
+    val names = members.map[Term of String]: member => Term(member.name)
+    val flags = members.map[Term of Boolean]: member => Term(member.attribute)
+    val fieldInstances = members.map(summonField)
+    val defaults = members.map(declaredDefault)
 
     // A user-supplied `Default[value]` collapses a missing nested value to a
     // single error, exactly as the derived engine's `fallback` does. Its type is a function's,

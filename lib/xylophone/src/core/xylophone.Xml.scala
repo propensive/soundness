@@ -375,7 +375,7 @@ object Xml extends Tag.Container
   private[xylophone] def undeclared(element: Element, declared: Scope): Attributes =
     val scope = element.scope
 
-    if scope.isEmpty then Attributes.empty else
+    if scope.nil then Attributes.empty else
       val buffer = scm.ArrayBuffer[(BaseText, BaseText)]()
 
       def consider(prefix: Optional[BaseText]): Unit =
@@ -636,14 +636,14 @@ object Xml extends Tag.Container
   given setEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Xml)^ )
   =>  set[element] is Encodable in Xml =
-    // A `Set` is no standard-library collection, so it is encoded through its view.
-    val inner = collectionEncodable[scala.collection.immutable.Set, element]
+    // A set is encoded as the list of its elements.
+    val inner = listEncodable[List, element]
 
     val outer: Set[element] is Encodable in Xml =
       new anticipation.Encodable with Repeatable:
         type Self = Set[element]
         type Form = Xml
-        def encoded(values: Set[element]): Xml = inner.encoded(values.stdlib)
+        def encoded(values: Set[element]): Xml = inner.encoded(values.to[List])
 
     Universal.cast[set[element] is Encodable in Xml](outer)
 
@@ -2838,7 +2838,7 @@ object Xml extends Tag.Container
       if attributes.declaresNamespace then Scope.declared(declared, attributes) else declared
 
     val inner =
-      if scope.isEmpty then own
+      if scope.nil then own
       else if scope.same(own) then scope
       else
         val missing = Xml.undeclared(element, own)
