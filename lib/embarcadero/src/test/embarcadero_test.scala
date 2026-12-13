@@ -67,12 +67,37 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
       val raw = layerTar.source[Data].memoize
 
       test(m"diff_id is the sha256 of the uncompressed tar"):
-        layer.diffId
+        layer.diffId.text
       . assert(_ == t"sha256:${raw.digest[Sha2[256]].serialize[Hex]}")
 
       test(m"descriptor digest is the sha256 of the gzipped blob"):
-        layer.descriptor.digest
+        layer.descriptor.digest.text
       . assert(_ == t"sha256:${layer.blob.digest[Sha2[256]].serialize[Hex]}")
+
+      test(m"a digest literal is the digest it states"):
+        oci"sha256:b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9".text
+      . assert(_ == t"sha256:b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9")
+
+      test(m"a digest is decoded from its text"):
+        layer.digest.text.as[Oci.Digest]
+      . assert(_ == layer.digest)
+
+      test(m"text which is not a digest is not decoded as one"):
+        capture[Oci.Error](t"sha256:abc".as[Oci.Digest]).reason
+      . assert(_ == Oci.Error.Reason.MalformedDigest(t"sha256:abc"))
+
+      test(m"a digest in upper-case hexadecimal is not a sha256 digest"):
+        Oci.Digest.parse(layer.digest.text.upper.sub(t"SHA256", t"sha256"))
+      . assert(_ == Unset)
+
+      test(m"a digest of an unregistered algorithm is held to the grammar"):
+        Oci.Digest.parse(t"multihash+base58:QmRZxt2b1FVZPNqd8hsiykDL3TdBDeTSPX9Kv46").let(_.algorithm)
+      . assert(_ == t"multihash+base58")
+
+      test(m"a digest literal which is malformed does not compile"):
+        demilitarize:
+          oci"sha256:abc"
+      . assert(!_.nil)
 
       test(m"compressed digest differs from the diff_id"):
         layer.digest == layer.diffId
@@ -131,7 +156,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
       . assert(_ == List(layer.digest))
 
       test(m"config descriptor digest matches the config blob bytes"):
-        image.configDescriptor.digest
+        image.configDescriptor.digest.text
       . assert(_ == t"sha256:${image.configBytes.digest[Sha2[256]].serialize[Hex]}")
 
       test(m"manifest JSON renders the exact OCI media-type string"):
@@ -161,8 +186,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
       . assert(_ == 3)
 
       test(m"the layer blob is stored under its digest path"):
-        val hex = layer.digest.s.stripPrefix("sha256:")
-        names.map(_.s).has("blobs/sha256/"+hex)
+        names.has(t"blobs/sha256/${layer.digest.encoded}")
       . assert(_ == true)
 
       test(m"oci-layout declares image layout version 1.0.0"):
@@ -171,9 +195,8 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
 
     suite(m"Opening an image archive"):
       val archiveData = image.archive.source[Data].memoize
-      val layerBlobPath = t"blobs/sha256/${layer.digest.s.stripPrefix("sha256:").tt}"
-      val manifestBlobPath =
-        t"blobs/sha256/${image.manifestDescriptor.digest.s.stripPrefix("sha256:").tt}"
+      val layerBlobPath = t"blobs/sha256/${layer.digest.encoded}"
+      val manifestBlobPath = t"blobs/sha256/${image.manifestDescriptor.digest.encoded}"
 
       // The archive with its entry list transformed: for exercising failure paths.
       def rebuilt(transform: List[Tar.Entry] => List[Tar.Entry]): Data =
@@ -310,7 +333,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
       . assert(_ == false)
 
       test(m"the config blob digest matches the rendered bytes"):
-        artifact.configDescriptor.digest
+        artifact.configDescriptor.digest.text
       . assert(_ == t"sha256:${artifact.configBytes.digest[Sha2[256]].serialize[Hex]}")
 
       test(m"the artifact archives as an ordinary oci-layout with three blobs"):
