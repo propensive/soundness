@@ -121,6 +121,33 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
       index += 1
 
+  // Read the next frame, and if it begins a header block which it does not end, the
+  // `CONTINUATION` frames which do (RFC 9113 §6.10): the result is then one `HEADERS` frame
+  // with the whole block. Nothing may come between them, on any stream.
+  update def message()(using Tactic[Http2.Error]): Optional[Frame] =
+    next().let:
+      case Frame.Headers(stream, block, endStream, false) => gather(stream, block, endStream)
+      case frame                                          => frame
+
+  private update def gather(stream: Int, first: Bytes, endStream: Boolean)
+    ( using Tactic[Http2.Error] )
+  :   Frame =
+
+    var block: Bytes = first
+    var continue = true
+
+    while continue do next() match
+      case Frame.Continuation(`stream`, fragment, endHeaders) =>
+        // No more than a header list may be, by far: a block without end is an attack.
+        if block.length + fragment.length > 1048576 then abort(Http2.Error(Reason.FrameTooLarge))
+        block = block + fragment
+        continue = !endHeaders
+
+      case _ =>
+        abort(Http2.Error(Reason.Protocol(t"a header block was interrupted")))
+
+    Frame.Headers(stream, block, endStream, true)
+
   // Read the next frame, or `Unset` at clean end of stream. The tactic is a plain
   // using-parameter: a context-function result may not hide `this`.
   update def next()(using Tactic[Http2.Error]): Optional[Frame] =

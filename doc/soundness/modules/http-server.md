@@ -201,7 +201,8 @@ connection speaks follows from how it arrives:
 ```tabular
 column  Connection
 column  Protocol
-row  cleartext, to a `SocketServer`  HTTP/1.1
+row  cleartext, to a `SocketServer`, which opens with the HTTP/2 preface  HTTP/2
+row  any other cleartext, to a `SocketServer`  HTTP/1.1
 row  TLS, negotiating `h2`  HTTP/2
 row  TLS, negotiating `http/1.1` or nothing  HTTP/1.1
 row  cleartext h2c with prior knowledge, over an `Http2.Endpoint`  HTTP/2
@@ -216,17 +217,22 @@ def secure(tls: Tls): Unit = supervise:
     Http.Response(Http.Ok)(t"Hello over h2!")
 ```
 
-Each stream which a client initiates is handled on a virtual thread of its own, so the
-requests which share one connection run concurrently. The engine implements flow control,
-trailers, and full [HPACK](https://datatracker.ietf.org/doc/html/rfc7541) compression of
-headers. It tolerates the types of frame which it does not act on, such as `PRIORITY`,
-`PUSH_PROMISE` and extensions, and does not fail the connection.
+On the default [front-end](#front-ends), each stream which a client initiates is handled on a
+virtual thread of its own, so the requests which share one connection run concurrently. The
+engine implements flow control, trailers, and
+[HPACK](https://datatracker.ietf.org/doc/html/rfc7541): it decodes everything a client may
+send, and encodes its own headers from the static table, which needs no state. It tolerates
+the types of frame which it does not act on, such as `PRIORITY`, `PUSH_PROMISE` and
+extensions, and does not fail the connection. A request which is malformed is answered by
+resetting its stream, and a handler which fails by the error page.
 [Streams](streams.md#tuning-backpressure) describes how its flow control applies
 backpressure.
 
-Cleartext h2c with prior knowledge is the flavor used between services. It is spoken over an
-`Http2.Endpoint`, which is also a transport for the [HTTP client](http-client.md), and which
-carries the [gRPC](rpc.md) support built on top of it.
+Cleartext h2c with prior knowledge is the flavor used between services. A `SocketServer`
+without TLS recognizes it by the preface with which an HTTP/2 client opens its connection,
+and serves it on the same port as HTTP/1.1. It is also spoken over an `Http2.Endpoint`, which
+is a transport for the [HTTP client](http-client.md) too, and which carries the
+[gRPC](rpc.md) support built on top of it.
 
 ### Certificates by name
 
@@ -294,8 +300,8 @@ reuse a connection for any name which its certificate covers. Routing is therefo
 
 ### Front-ends
 
-Cleartext HTTP/1.1 connections are served by one of two front-ends. The choice is made by a
-`Frontend` given, in scope when `handle` is called:
+Connections are served by one of two front-ends, whatever their protocol, and with TLS or
+without. The choice is made by a `Frontend` given, in scope when `handle` is called:
 
 ```tabular
 column  Front-end
@@ -321,12 +327,23 @@ The reactive front-end serves small requests at about one and a half times the r
 default, and allocates less for each request, because nothing is scheduled for each request.
 On a loopback benchmark it is level with Netty and Undertow.
 
+HTTP/2 gains more. On the reactive front-end a connection's streams are served inline, one
+after another, as the frames which carry them are read, and the responses to everything which
+one read brought are written together: over TLS, in as few records as will hold them. The TLS
+handshake and its records are the work of the selector thread too. Nothing is scheduled for a
+stream, where the default front-end starts a virtual thread for each.
+
 The price is its contract. A handler which blocks stalls every connection on that loop. The
 reactive front-end therefore suits handlers which compute their response from what they
 already have, or which hand off to other tasks and answer from memory. Requests which the loop
 cannot serve inline are handed to a virtual thread, and served by the default path: chunked
 or oversized bodies, `Expect: 100-continue`, and protocol upgrades. A WebSocket handler
-therefore works under either front-end.
+therefore works under either front-end. An HTTP/2 request whose body is larger than 64 KiB,
+or of no declared length, is likewise handled on a virtual thread of its own, which reads the
+body as it arrives; the other streams of its connection stay on the loop.
+
+`handleSession` is always served by the default front-end, since the state of a session
+belongs to its connection's thread.
 
 ### Related
 

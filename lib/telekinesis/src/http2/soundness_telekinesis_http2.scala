@@ -32,5 +32,5 @@
                                                                                                   */
 package soundness
 
-export telekinesis.{ Http2, Hpack, Huffman, FrameReader,
+export telekinesis.{ Http2, Http2Machine, Hpack, Huffman, FrameReader,
     PseudoHeaders}

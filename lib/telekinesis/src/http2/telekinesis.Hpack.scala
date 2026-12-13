@@ -34,81 +34,248 @@ package telekinesis
 
 import java.nio.charset.StandardCharsets
 
-import scala.collection.mutable as scm
-
 import anticipation.*
 import contingency.*
-import denominative.*
+import distillate.*
 import gossamer.*
+import prepositional.*
 import rudiments.*
+import urticose.*
 import vacuous.*
 
 import Http2.Error.Reason
 
-// HPACK header-block compression and decompression (RFC 7541). A `Hpack` instance
-// owns one direction's dynamic table; a connection keeps one for decoding inbound
-// header blocks and one for encoding outbound ones, since the tables evolve
-// independently as fields are added.
+// HPACK header-block compression and decompression (RFC 7541). A `Hpack` instance owns the
+// dynamic table of one connection's inbound header blocks. Encoding keeps no table: every field
+// is written from the static table or as a literal which is not indexed, so a block depends on
+// nothing before it, and one connection's blocks may be encoded on any thread, in any order.
 object Hpack:
   // Minted fresh: the constructor proxy's result would be read-only.
   def apply(maxTableSize: Int = 4096): Hpack^ = new Hpack(maxTableSize)
 
-  // Builder mutation lives here rather than in class methods, which would force a
-  // `uses` clause onto the class itself.
-  private[telekinesis] def encodeEntries(headers: List[Entry], table: Table^): Data =
-    val buf: ByteBuf^ = ByteBuf()
+  // The most bytes that `encode` writes for one field.
+  def bound(name: Text, value: Text): Int = name.s.length + value.s.length + 12
 
-    // A while-loop rather than `each` (or a local recursion): neither a closure nor a local
-    // def may capture the exclusive buffer. The cons extractor walks the list in O(1) per
-    // step, where `tail` through `Segmentable` would be O(n).
+  // Writes `value` into the low `prefix` bits of `first` (its high bits preserved), with
+  // continuation bytes as needed; the result is the position after it.
+  private def integer
+    ( target: scala.Array[Byte]^, position: Int, first: Int, prefix: Int, value: Int )
+  :   Int =
+
+    val mask = (1 << prefix) - 1
+
+    if value < mask then
+      target(position) = (first | value).toByte
+      position + 1
+    else
+      target(position) = (first | mask).toByte
+      var rest = value - mask
+      var index = position + 1
+
+      while rest >= 0x80 do
+        target(index) = ((rest & 0x7f) | 0x80).toByte
+        rest >>>= 7
+        index += 1
+
+      target(index) = rest.toByte
+      index + 1
+
+  // The static table's names, without repeats, as their (one-based) indices in order of the
+  // names' lengths, and where each length's run of them starts: a field's name is looked up
+  // among the handful of its own length, compared without regard to case.
+  private val candidates: Array[Int]^{} =
+    val indices = new scala.Array[Int](Table.static.length)
+    var count = 0
+    var length = 0
+
+    while length < 32 do
+      var index = 0
+
+      while index < Table.static.length do
+        val name = Table.static.readUnchecked(index).name
+
+        if name.s.length == length &&
+          (index == 0 || Table.static.readUnchecked(index - 1).name != name)
+        then
+          indices(count) = index + 1
+          count += 1
+
+        index += 1
+
+      length += 1
+
+    Array.unsafeFrozen(java.util.Arrays.copyOf(indices, count).nn)
+
+  private val runs: Array[Int]^{} =
+    val starts = new scala.Array[Int](32)
+    var index = candidates.length - 1
+
+    java.util.Arrays.fill(starts, -1)
+
+    while index >= 0 do
+      starts(Table.static.readUnchecked(candidates.readUnchecked(index) - 1).name.s.length) = index
+      index -= 1
+
+    Array.unsafeFrozen(starts)
+
+  private def lower(char: Char): Int = if char >= 'A' && char <= 'Z' then char + 32 else char
+
+  private def named(index: Int, name: String): Boolean =
+    val static = Table.static.readUnchecked(index - 1).name.s
+    var position = 0
+    var same = true
+
+    while same && position < name.length do
+      same = static.charAt(position) == lower(name.charAt(position))
+      position += 1
+
+    same
+
+  // The index of the first static entry called `name`, in any case, or zero.
+  private def index(name: String): Int =
+    val length = name.length
+    var position = if length < 32 then runs.readUnchecked(length) else -1
+    var found = 0
+
+    if position >= 0 then
+      while found == 0 && position < candidates.length do
+        val candidate = candidates.readUnchecked(position)
+
+        if Table.static.readUnchecked(candidate - 1).name.s.length != length
+        then position = candidates.length
+        else if named(candidate, name) then found = candidate
+        else position += 1
+
+    found
+
+  // Whether a header belongs to an HTTP/1.1 connection rather than to the message on it, and
+  // so must not be sent on HTTP/2 (RFC 9113 §8.2.2).
+  def hopByHop(name: Text): Boolean = name.s.length match
+    case 7  => name.s.equalsIgnoreCase("upgrade")
+    case 10 => name.s.equalsIgnoreCase("connection") || name.s.equalsIgnoreCase("keep-alive")
+    case 16 => name.s.equalsIgnoreCase("proxy-connection")
+    case 17 => name.s.equalsIgnoreCase("transfer-encoding")
+    case _  => false
+
+  // Write one field at `position` in `target`, which must have `bound(name, value)` bytes of
+  // room, and return the position after it. The field is one byte if the static table has it
+  // whole; otherwise a literal which the peer is not to index, its name from the static table
+  // if it is there, and in lower case (RFC 9113 §8.2.1) if not. Strings are not Huffman-coded:
+  // that would save a few bytes of each response at the cost of a pass over every one.
+  @scala.annotation.nowarn("cat=deprecation")
+  def encode(target: scala.Array[Byte]^, position: Int, name: Text, value: Text): Int =
+    val first = index(name.s)
+    var whole = 0
+    var next = position
+
+    if first > 0 then
+      var candidate = first
+      val static = Table.static.readUnchecked(first - 1).name
+
+      while whole == 0 && candidate <= Table.static.length &&
+        Table.static.readUnchecked(candidate - 1).name == static
+      do
+        if Table.static.readUnchecked(candidate - 1).value.s == value.s then whole = candidate
+        candidate += 1
+
+    if whole > 0 then integer(target, position, 0x80, 7, whole) else
+      if first > 0 then next = integer(target, next, 0, 4, first) else
+        target(next) = 0
+        next = integer(target, next + 1, 0, 7, name.s.length)
+        var offset = 0
+
+        while offset < name.s.length do
+          target(next + offset) = lower(name.s.charAt(offset)).toByte
+          offset += 1
+
+        next += offset
+
+      next = integer(target, next, 0, 7, value.s.length)
+      // Header values are ASCII by the protocol, for which the low-byte copy is exact.
+      value.s.getBytes(0, value.s.length, target, next)
+      next + value.s.length
+
+  // Encode a whole header block. Pseudo-headers must already be ordered ahead of regular
+  // headers by the caller (RFC 9113 §8.3).
+  def encode(headers: List[Entry]): Data =
+    var size = 0
     var rest: List[Entry] = headers
     var continue: Boolean = true
+
+    // A while-loop rather than `each`: the cons extractor walks the list in O(1) per step.
+    while continue do rest.absolve match
+      case Nil            => continue = false
+      case header :: tail => size += bound(header.name, header.value); rest = tail
+
+    val target = new scala.Array[Byte](size)
+    var position = 0
+    rest = headers
+    continue = true
 
     while continue do rest.absolve match
       case Nil =>
         continue = false
 
       case header :: tail =>
-        writeInteger(buf, 0x40, 6, 0)
-        writeString(buf, header.name)
-        writeString(buf, header.value)
-        table.add(header)
+        position = encode(target, position, header.name, header.value)
         rest = tail
 
-    buf.data
+    Array.unsafeFrozen(java.util.Arrays.copyOf(target, position).nn)
 
-  // Writes `value` into the low `prefix` bits of `first` (its high bits preserved),
-  // with continuation bytes as needed.
-  private def writeInteger(buf: ByteBuf^, first: Int, prefix: Int, value: Int): Unit =
-    val mask = (1 << prefix) - 1
-
-    if value < mask then buf.add((first | value).toByte) else
-      buf.add((first | mask).toByte)
-      var rest = value - mask
-
-      while rest >= 0x80 do
-        buf.add(((rest & 0x7f) | 0x80).toByte)
-        rest >>>= 7
-
-      buf.add(rest.toByte)
-
-  private def writeString(buf: ByteBuf^, text: Text): Unit =
-    val raw: Data = Array.unsafeFrozen(text.s.getBytes(StandardCharsets.US_ASCII).nn)
-    val huffed: Data = Huffman.encode(raw)
-
-    // Use whichever encoding is shorter (RFC permits either); flag Huffman in bit 7.
-    if huffed.length < raw.length then
-      writeInteger(buf, 0x80, 7, huffed.length)
-      buf.addAll(huffed)
-    else
-      writeInteger(buf, 0, 7, raw.length)
-      buf.addAll(raw)
-
-  // Entry → Hpack.Entry, Table → Hpack.Table
   // An HPACK header field: a name and value. The encoded byte size used for dynamic
-  // table accounting is `name + value + 32` (RFC 7541 §4.1).
+  // table accounting is `name + value + 32` (RFC 7541 §4.1). A field which a peer has indexed
+  // is decoded once and then met again in every block which refers to it, so what a request
+  // is built from — the header, and the host and method that its value may name — is made
+  // once here, when first asked for.
   case class Entry(name: Text, value: Text):
     def size: Int = name.s.length + value.s.length + 32
+
+    lazy val header: Http.Header = Http.Header(name, value)
+
+    // The value as an `:authority`: a host, with any port dropped.
+    lazy val host: Optional[Host] =
+      safely(value.as[Host]).or(safely(value.cut(t":").head.as[Host]))
+
+    lazy val method: Optional[Http.Method] = safely(value.as[Http.Method])
+
+    // What part the field plays in a request's header block: one of `Hpack.Field`'s values.
+    lazy val kind: Int = Field.of(name.s, value.s)
+
+  // The parts a field may play in a request (RFC 9113 §8.2, §8.3): a pseudo-header, one of the
+  // two regular headers which the request itself is read from, any other regular header, or
+  // `Malformed` — a name which is empty or not in lower case, a pseudo-header which a request
+  // may not have, or a header which belongs to an HTTP/1.1 connection.
+  object Field:
+    inline val Regular = 0
+    inline val Method = 1
+    inline val Path = 2
+    inline val Authority = 3
+    inline val Scheme = 4
+    inline val Malformed = 5
+    inline val ContentLength = 6
+    inline val HostHeader = 7
+
+    def of(name: String, value: String): Int =
+      if name.isEmpty then Malformed else if name.charAt(0) == ':' then name match
+        case ":method"    => Method
+        case ":path"      => if value.isEmpty then Malformed else Path
+        case ":authority" => Authority
+        case ":scheme"    => Scheme
+        case _            => Malformed
+      else
+        var index = 0
+        var lower = true
+
+        while lower && index < name.length do
+          val char = name.charAt(index)
+          lower = char < 'A' || char > 'Z'
+          index += 1
+
+        if !lower || hopByHop(name.tt) then Malformed else name match
+          case "te"             => if value == "trailers" then Regular else Malformed
+          case "content-length" => ContentLength
+          case "host"           => HostHeader
+          case _                => Regular
 
   object Table:
     // The 61-entry static table (RFC 7541, Appendix A). Index 1 is element 0 here.
@@ -178,11 +345,15 @@ object Hpack:
   // The HPACK dynamic table: a FIFO of recently-seen header fields, bounded by a
   // byte-size limit, with oldest-first eviction. Combined with the static table it
   // forms the HPACK address space: index 1..61 is static; 62.. is the dynamic table,
-  // most-recently-inserted first (RFC 7541 §2.3.3).
-  // The dynamic table is confined to its owning `Hpack` codec, which is itself confined to one
-  // connection's reader or writer daemon.
-  class Table(initialMaxSize: Int = 4096) extends scala.caps.Stateful:
-    private val entries: scm.ArrayDeque[Entry] = scm.ArrayDeque.empty[Entry]
+  // most-recently-inserted first (RFC 7541 §2.3.3). The fields are held in a ring, whose
+  // length is a power of two: `head` is where the next is put, and the `count` before it are
+  // live. The table is confined to its owning `Hpack` codec, which is itself confined to one
+  // connection's reader.
+  class Table(initialMaxSize: Int = 4096)
+  extends scala.caps.ExclusiveCapability, scala.caps.Stateful:
+    private var entries: scala.Array[Entry | Null]^ = new scala.Array[Entry | Null](32)
+    private var head: Int = 0
+    private var count: Int = 0
     private var maxSize: Int = initialMaxSize
     private var currentSize: Int = 0
 
@@ -195,13 +366,31 @@ object Hpack:
       evict()
 
     private update def evict(): Unit =
-      while currentSize > maxSize && entries.nonEmpty do currentSize -= entries.removeLast().size
+      while currentSize > maxSize && count > 0 do
+        val oldest = (head - count) & (entries.length - 1)
+        currentSize -= entries(oldest).nn.size
+        entries(oldest) = null
+        count -= 1
+
+    private update def grow(): Unit =
+      val grown = new scala.Array[Entry | Null](entries.length*2)
+      var index = 0
+
+      while index < count do
+        grown(index) = entries((head - count + index) & (entries.length - 1))
+        index += 1
+
+      head = count
+      entries = grown
 
     // Insert at the front (most recent). An entry larger than the whole table
     // clears it and is itself not stored (RFC 7541 §4.4).
     update def add(entry: Entry): Unit =
+      if count == entries.length then grow()
+      entries(head) = entry
+      head = (head + 1) & (entries.length - 1)
+      count += 1
       currentSize += entry.size
-      entries.prepend(entry)
       evict()
 
     // Resolve an HPACK index (1-based) to its entry: static for 1..61, then dynamic.
@@ -210,106 +399,136 @@ object Hpack:
       else
         val dynamicIndex = index - Table.static.length - 1
 
-        if dynamicIndex >= 0 && dynamicIndex < entries.length then entries(dynamicIndex) else Unset
+        if dynamicIndex >= 0 && dynamicIndex < count
+        then entries((head - 1 - dynamicIndex) & (entries.length - 1)).nn
+        else Unset
 
-// A stateful capability: its dynamic table changes with every block it encodes or decodes, so
-// a codec is owned by one daemon. The tactic is a parameter rather than `raises`: on a stateful
-// class a context-function result would capture `this`, which an update method may not let
-// escape.
+// A stateful capability: its dynamic table changes with every block it decodes, so a codec is
+// owned by one reader. A block is decoded where it lies, in the array it was read into; what
+// goes wrong is recorded in `failure` rather than raised, so that the decoder can be driven
+// from an event loop which has no tactic to raise it to.
 class Hpack(maxTableSize: Int = 4096) extends scala.caps.ExclusiveCapability, scala.caps.Stateful:
   private val table: Hpack.Table^ = new Hpack.Table(maxTableSize)
 
-  // ─── integer representation (RFC 7541 §5.1) ───────────────────────────────
-  //
-  // An integer uses the low `prefix` bits of the byte at `data(offset)`; if those
-  // are all 1 it continues in subsequent 7-bit groups (low 7 bits, high bit =
-  // continuation). Returns the value and the index just past the integer.
-  private def readInteger(data: Data, offset: Int, prefix: Int)(using Tactic[Http2.Error])
-  :   (Int, Int) =
+  // Where a Huffman-coded string is decoded to, before it becomes a `Text`.
+  private var scratch: scala.Array[Byte]^ = new scala.Array[Byte](256)
 
+  // The position in the block being decoded, and why decoding it stopped, if it did.
+  private var cursor: Int = 0
+  private var fault: Optional[Reason] = Unset
+
+  def failure: Reason = fault.or(Reason.Truncated)
+
+  // An integer (RFC 7541 §5.1) uses the low `prefix` bits of the byte at the cursor; if those
+  // are all 1 it continues in subsequent 7-bit groups (low 7 bits, high bit = continuation).
+  private update def integer(source: scala.Array[Byte], end: Int, prefix: Int): Int =
     val mask = (1 << prefix) - 1
-    val first = data.readUnchecked(offset) & mask
+    val first = source(cursor) & mask
+    cursor += 1
 
-    if first < mask then (first, offset + 1) else
+    if first < mask then first else
       var result = mask
       var shift = 0
-      var pos = offset + 1
       var continue = true
 
       while continue do
-        if pos >= data.length then abort(Http2.Error(Reason.Truncated))
-        val byte = data.readUnchecked(pos) & 0xff
-        result += (byte & 0x7f) << shift
-        shift += 7
-        pos += 1
-        continue = (byte & 0x80) != 0
-        if shift > 28 then abort(Http2.Error(Reason.BadInteger))
+        if cursor >= end then
+          fault = Reason.Truncated
+          continue = false
+        else
+          val byte = source(cursor) & 0xff
+          result += (byte & 0x7f) << shift
+          shift += 7
+          cursor += 1
+          continue = (byte & 0x80) != 0
 
-      (result, pos)
+          if shift > 28 && continue then
+            fault = Reason.BadInteger
+            continue = false
 
-  // ─── string literal (RFC 7541 §5.2) ───────────────────────────────────────
-  //
-  // A length-prefixed octet sequence; the prefix's high bit flags Huffman coding.
-  private def readString(data: Data, offset: Int)(using Tactic[Http2.Error]): (Text, Int) =
-    val huffman = (data.readUnchecked(offset) & 0x80) != 0
-    val (length, start) = readInteger(data, offset, 7)
-    if start + length > data.length then abort(Http2.Error(Reason.Truncated))
-    val raw: Data = data.segment((start).z till (start + length).z)
-    val decoded: Data = if huffman then Huffman.decode(raw) else raw
+      result
 
-    (decoded.utf8, start + length)
+  private update def reserve(size: Int): Unit =
+    if scratch.length < size then scratch = new scala.Array[Byte](size.max(scratch.length*2))
 
-  // ─── decode a complete header block ────────────────────────────────────────
+  // A string literal (RFC 7541 §5.2) is a length-prefixed octet sequence; the prefix's high
+  // bit flags Huffman coding.
+  private update def string(source: scala.Array[Byte], end: Int): Text =
+    if cursor >= end then
+      fault = Reason.Truncated
+      t""
+    else
+      val huffman = (source(cursor) & 0x80) != 0
+      val length = integer(source, end, 7)
 
-  update def decode(data: Data)(using Tactic[Http2.Error]): List[Hpack.Entry] =
+      if fault.present then t"" else if length < 0 || cursor + length > end then
+        fault = Reason.Truncated
+        t""
+      else
+        val start = cursor
+        cursor += length
+
+        if !huffman then String(source, start, length, StandardCharsets.UTF_8).tt else
+          reserve(length*8/5 + 1)
+          val count = Huffman.decode(source, start, length, scratch)
+
+          if count < 0 then
+            fault = Reason.BadHuffman
+            t""
+          else String(scratch, 0, count, StandardCharsets.UTF_8).tt
+
+  // A literal field: its name from the table, unless `index` is zero and the name follows.
+  private update def literal(source: scala.Array[Byte], end: Int, index: Int): Hpack.Entry =
+    val name: Text =
+      if index == 0 then string(source, end) else table.lookup(index).let(_.name).or:
+        fault = Reason.BadIndex(index)
+        t""
+
+    Hpack.Entry(name, if fault.present then t"" else string(source, end))
+
+  // Decode the complete header block in the `length` bytes of `source` from `offset`. The
+  // result is `Unset` if the block is malformed, and `failure` then says how.
+  update def decode(source: scala.Array[Byte], offset: Int, length: Int)
+  :   Optional[List[Hpack.Entry]] =
+
     val builder = scala.collection.immutable.List.newBuilder[Hpack.Entry]
-    var pos = 0
+    val end = offset + length
+    cursor = offset
+    fault = Unset
 
-    def nameValue(index: Int, after: Int): (Hpack.Entry, Int) =
-      // `index == 0` → literal name follows; otherwise name comes from the table.
-      val (name, valueStart) =
-        if index == 0 then readString(data, after)
-        else (table.lookup(index).lest(Http2.Error(Reason.BadIndex(index))).name, after)
-
-      val (value, next) = readString(data, valueStart)
-      (Hpack.Entry(name, value), next)
-
-    while pos < data.length do
-      val byte = data.readUnchecked(pos) & 0xff
+    while cursor < end && fault.absent do
+      val byte = source(cursor) & 0xff
 
       if (byte & 0x80) != 0 then
         // Indexed header field (§6.1): whole field from the table.
-        val (index, next) = readInteger(data, pos, 7)
-        builder += table.lookup(index).lest(Http2.Error(Reason.BadIndex(index)))
-        pos = next
+        val index = integer(source, end, 7)
+
+        if fault.absent then table.lookup(index).let(builder += _).or:
+          fault = Reason.BadIndex(index)
+
       else if (byte & 0x40) != 0 then
         // Literal with incremental indexing (§6.2.1): adds to the dynamic table.
-        val (index, after) = readInteger(data, pos, 6)
-        val (entry, next) = nameValue(index, after)
-        table.add(entry)
-        builder += entry
-        pos = next
+        val entry = literal(source, end, integer(source, end, 6))
+
+        if fault.absent then
+          table.add(entry)
+          builder += entry
+
       else if (byte & 0x20) != 0 then
         // Dynamic table size update (§6.3).
-        val (newSize, next) = readInteger(data, pos, 5)
-        table.resize(newSize)
-        pos = next
+        val size = integer(source, end, 5)
+        if fault.absent then table.resize(size)
       else
         // Literal without indexing (§6.2.2) or never-indexed (§6.2.3): 4-bit prefix,
         // not added to the table either way.
-        val (index, after) = readInteger(data, pos, 4)
-        val (entry, next) = nameValue(index, after)
-        builder += entry
-        pos = next
+        val entry = literal(source, end, integer(source, end, 4))
+        if fault.absent then builder += entry
 
-    builder.result().to(List)
+    if fault.present then Unset else builder.result().to(List)
 
-  // ─── encode a header block ──────────────────────────────────────────────────
-  //
-  // v1 strategy: emit each field as a literal with incremental indexing and a
-  // literal (Huffman-or-raw) name and value. Correct and interoperable; does not
-  // yet exploit static-table name matches. Pseudo-headers must already be ordered
-  // ahead of regular headers by the caller (RFC 7540 §8.1.2.1).
-  // Delegates to the companion: builder mutation inside a class method would
-  // force a `uses` clause onto the class itself.
-  update def encode(headers: List[Hpack.Entry]): Data = Hpack.encodeEntries(headers, table)
+  // The tactic is a parameter rather than `raises`: on a stateful class a context-function
+  // result would capture `this`, which an update method may not let escape.
+  update def decode(data: Data)(using Tactic[Http2.Error]): List[Hpack.Entry] =
+    decode(Array.unsafeJvm(data), 0, data.length).or(abort(Http2.Error(failure)))
+
+  def encode(headers: List[Hpack.Entry]): Data = Hpack.encode(headers)

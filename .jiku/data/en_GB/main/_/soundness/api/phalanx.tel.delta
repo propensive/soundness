@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 1 0 03fbefe2c5d28036057a2c35194ca28d
++       in it. An element, a neighbour or an index is converted as it is loaded, and what a loop
+
+@ 0 2 0 17834e13aa00c14d1dccdb923b78cc53
++   entry #earlier   the neighbour of each element which is a given distance before it in its collection
++       Where that would be before the first element of the loop, the neighbour is nought.
+
+@ 0 1 0 01cebd93385dee891e87bac33ec9eaac
++       a collection has neighbours, not a value made from one; a collection whose neighbours
+
+@ 0 2 0 1857d890a7b502a3043f4af3d22117b7
++   entry #later   the neighbour of each element which is a given distance after it in its collection
++       Where that would be after the last element of the loop, the neighbour is nought.

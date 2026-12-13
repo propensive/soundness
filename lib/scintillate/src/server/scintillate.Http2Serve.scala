@@ -61,8 +61,9 @@ object Http2Serve:
   // state a session sets up is captured by `handler0` and shared here across
   // all streams.
   private def runStreams
-    ( connection: Http2.ServerConnection^, handler0: AnyRef, port: Int )
+    ( connection: Http2.ServerConnection^, handler0: AnyRef, port: Int, secure: Boolean )
     ( using Monitor, Probate, (Httpd.Event is Loggable)^ )
+    ( using errorPage: WebserverErrorPage )
   :   Unit =
 
     val connectionRef: AnyRef = Universal.cast[AnyRef](connection)
@@ -78,7 +79,10 @@ object Http2Serve:
         val handler1 = Universal.cast[AnyRef => AnyRef](handler0)
         val streamId = stream0.id
 
-        safely:
+        // A handler which fails is answered with the error page, as for HTTP/1.1. What fails
+        // otherwise — a malformed request, or a response which could not be finished — ends
+        // the stream, and the peer is told, rather than left waiting for it.
+        val served = safely:
           val entries = stream0.headers.await()
 
           // The request body streams the stream's inbound DATA frames, per the
@@ -134,10 +138,13 @@ object Http2Serve:
                   if trailing then sendTrailers()
                   else connection0.sendData(streamId, Array.empty[Byte], endStream = true)
 
-          val connection1 = new Http.Connection(request, true, port, respond)
+          val connection1 = new Http.Connection(request, secure, port, respond)
 
-          connection1.respond
-            ( Universal.cast[Http.Response](handler1(Universal.cast[AnyRef](connection1))) )
+          connection1.respond:
+            try Universal.cast[Http.Response](handler1(Universal.cast[AnyRef](connection1)))
+            catch case Survivable(throwable) => errorPage.handle(throwable, connection1)
+
+        if served.absent then connection0.reset(streamId, Http2.ErrorCode.InternalError)
 
   // Open the HTTP/2 connection over the socket's streams and run its session
   // scope. `serve` (per-request) is the degenerate session that immediately
@@ -164,15 +171,19 @@ object Http2Serve:
       connection
 
   def serve
-    ( handler: AnyRef => AnyRef, in: ji.InputStream, out: ji.OutputStream, port: Int )
-    ( using Monitor, Tactic[Async.Error], (Httpd.Event is Loggable)^ )
+    ( handler: AnyRef => AnyRef,
+      in:      ji.InputStream,
+      out:     ji.OutputStream,
+      port:    Int,
+      secure:  Boolean = true )
+    ( using Monitor, Tactic[Async.Error], (Httpd.Event is Loggable)^, WebserverErrorPage )
   :   Unit =
 
     val connection = open(in, out)
     val probate: Probate = probates.cancelProbate
     // [by-name-receiver] connection argument aliases monitor passed alongside
     scala.caps.unsafe.unsafeAssumeSeparate:
-      runStreams(connection, Universal.cast[AnyRef](handler), port)(using summon, probate)
+      runStreams(connection, Universal.cast[AnyRef](handler), port, secure)(using summon, probate)
 
   // Serve one HTTP/2 connection as a session: `scope0` — the (rimmed) session
   // scope — runs once when the connection is established and may set up
@@ -182,8 +193,8 @@ object Http2Serve:
   // client's `Http2.Endpoint.session`. `scope0` crosses the accept daemon as an
   // `AnyRef => Unit` rim (a session-scope function value re-hides otherwise).
   def serveSession
-    ( scope0: AnyRef, in: ji.InputStream, out: ji.OutputStream, port: Int )
-    ( using Monitor, Tactic[Async.Error], (Httpd.Event is Loggable)^ )
+    ( scope0: AnyRef, in: ji.InputStream, out: ji.OutputStream, port: Int, secure: Boolean = true )
+    ( using Monitor, Tactic[Async.Error], (Httpd.Event is Loggable)^, WebserverErrorPage )
   :   Unit =
 
     val connection = open(in, out)
@@ -202,7 +213,7 @@ object Http2Serve:
 
           // [by-name-receiver] connection argument aliases monitor passed alongside
           scala.caps.unsafe.unsafeAssumeSeparate:
-            runStreams(connection, handler0, port)(using summon, probate)
+            runStreams(connection, handler0, port, secure)(using summon, probate)
 
     Universal.cast[AnyRef => Unit](scope0)(Universal.cast[AnyRef](session))
 

@@ -61,6 +61,33 @@ import zephyrine.*
 // instead of cleartext: `Tls.keyed(identity)` presents one certificate, and
 // `Tls.keyed(identities)` chooses one for each handshake by the name its client asks for.
 object SocketServer:
+  private val preface: Data =
+    Array.unsafeFrozen("PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n".getBytes("US-ASCII").nn)
+
+  // Whether a connection begins with the HTTP/2 preface. Its first bytes are read — no more
+  // than the preface is long, and no further than they agree with it — and are put back.
+  private[scintillate] def prefaced(in: ji.PushbackInputStream): Boolean =
+    val bytes = new scala.Array[Byte](preface.length)
+    var count = 0
+    var agrees = true
+
+    try
+      while agrees && count < preface.length do
+        val read = in.read(bytes, count, preface.length - count)
+
+        if read < 0 then agrees = false else
+          var index = count
+          count += read
+
+          while agrees && index < count do
+            agrees = bytes(index) == preface.readUnchecked(index)
+            index += 1
+
+      in.unread(bytes, 0, count)
+    catch case _: ji.IOException => agrees = false
+
+    agrees
+
   // Case-insensitive substring search over the raw strings, allocation-free: the
   // header facts below are computed on every request, and `.lower` would allocate a
   // fresh `Text` per header per request.
@@ -151,6 +178,9 @@ case class SocketServer
 extends RequestServable:
   import SocketServer.{HeadFacts, factsOf, keepAlive, isUpgrade,
       expectsContinue, errorStatus}
+
+  // The error page, for a daemon which has the server only as a neutral carrier.
+  private def errorPage0: WebserverErrorPage = errorPage
 
   // Cap on the bytes an unconsumed request body will be drained before the
   // connection is closed rather than read in full to reach the next request.
@@ -376,11 +406,11 @@ extends RequestServable:
 
   // A per-request server: handle every request (HTTP/1.1) or stream (HTTP/2)
   // with `handler`. The degenerate session with no per-connection setup. The
-  // `Frontend` given selects the engine: the reactive selector loop for cleartext
-  // servers (`import frontends.reactiveFrontend`), or a virtual-thread daemon per
-  // connection. A TLS server always takes the daemon path (`SSLSocket` cannot ride
-  // a selector), as does `handleSession` (per-connection state is a per-thread
-  // affair). Sessions and TLS aside, the two engines serve identical handlers.
+  // `Frontend` given selects the engine: the reactive selector loop (`import
+  // frontends.reactiveFrontend`), which does a TLS server's handshakes and records on
+  // its lanes with an `SSLEngine`, or a virtual-thread daemon per connection.
+  // `handleSession` always takes the daemon path (per-connection state is a per-thread
+  // affair). Sessions aside, the two engines serve identical handlers.
   def handle(handler: (connection: Http.Connection) ?=> Http.Response^{connection})
     ( using Monitor, Probate )
     ( using (Httpd.Event is Loggable)^, Tactic[Httpd.Error] )
@@ -388,12 +418,12 @@ extends RequestServable:
   :   Service^ =
 
     frontend match
-      case Frontend.Reactive if tls.absent =>
+      case Frontend.Reactive =>
         // The reactor (which captures the handler and log evidence for its lifetime)
         // crosses into the service's cancel thunk as a neutral carrier, so the fresh
         // `Service^` does not hide the method's parameters — the same boundary idiom
         // as the per-request `bodyRef`.
-        val reactor = Reactor(port, local)(handler)
+        val reactor = Reactor(port, local, tls = tls)(handler)
         val reactor0: AnyRef = Universal.cast[AnyRef](reactor)
         Service(() => Universal.cast[Reactor](reactor0).stop(), reactor.port)
 
@@ -489,7 +519,7 @@ extends RequestServable:
                 // segment's ACK; every mainstream HTTP server disables it.
                 socket1.setTcpNoDelay(true)
 
-                val in = socket1.getInputStream.nn
+                val raw = socket1.getInputStream.nn
                 val out = socket1.getOutputStream.nn
                 given Httpd.Event is Loggable = Universal.cast[Httpd.Event is Loggable](loggable0)
                 val scope2 = Universal.cast[AnyRef => Unit](scope0)
@@ -500,15 +530,32 @@ extends RequestServable:
                 // HTTP/2 engine. Everything else (plaintext, or ALPN `http/1.1`)
                 // takes the HTTP/1.1 keep-alive path. Either way the connection is
                 // one session scope.
+                val secure: Boolean = socket1 match
+                  case _: jns.SSLSocket => true
+                  case _                => false
+
+                // A cleartext client which knows already that the server speaks HTTP/2 begins
+                // with its preface (RFC 9113 §3.3); the first bytes are looked at, and put
+                // back for whichever engine they are for.
+                val in: ji.InputStream = if secure then raw else ji.PushbackInputStream(raw, 24)
+
                 val protocol: Text = socket1 match
                   case tls: jns.SSLSocket =>
                     safely(tls.startHandshake())
                     Optional(tls.getApplicationProtocol).let(_.tt).or(t"")
 
                   case _ =>
-                    t""
+                    in match
+                      case pushback: ji.PushbackInputStream =>
+                        if SocketServer.prefaced(pushback) then t"h2" else t""
 
-                if protocol == t"h2" then Http2Serve.serveSession(scope0, in, out, self1.port)
+                      case _ =>
+                        t""
+
+                given WebserverErrorPage = self1.errorPage0
+
+                if protocol == t"h2"
+                then Http2Serve.serveSession(scope0, in, out, self1.port, secure)
                 else
                   // An HTTP/1.1 keep-alive connection is also a per-connection
                   // scope; its session `handle` serves the connection's requests.
