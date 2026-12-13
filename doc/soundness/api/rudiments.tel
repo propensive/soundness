@@ -598,9 +598,11 @@ entry .sort   the elements in their own order, by a `Comparable` for the element
     `collations.codepointCollation` with `collationComparable`) and by the `SortAlgorithm`
     given in scope, chosen by name from `sortingAlgorithms`. A `Set` has no stable instance,
     so it does not sort: that is an honest refusal rather than a silent dropping of order. The
-    second overload, `array.sort()`, sorts a mutable `Array^` in place and returns nothing. The
-    scratch array is sized from the receiver's `Countable` instance when the file has opened
-    the gate for it (`linearSize` for a `List`), and grown from an iterator otherwise.
+    second overload, `array.sort()`, sorts a mutable `Array^` in place and returns nothing; an
+    array of a primitive in its standard order is sorted by the JDK's sort for that primitive,
+    without boxing, whichever algorithm is in scope. The scratch array is sized from the
+    receiver's `Countable` instance when the file has opened the gate for it (`linearSize` for
+    a `List`), and grown from an iterator otherwise.
 
     ```scala
     import soundness.*

@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 041d59261c2f78281c34399b80fa2c72
++ entry .sort   öğeler kendi sıralarında; öğe türü için bir `Comparable` ve kapsamdaki algoritma ile
++     `xs.sort`, bir `Reshapable.Stable` alıcıyı — bir `List`, bir `Sequence`, bir `Chain`,
++     dondurulmuş bir dizi; bir `Map` çiftlerini bir `Ledger` içine sıralar — öğe türünün `Comparable`'ı
++     (sayıların vardır; bir `Text` bir harmanlama gerektirir, örneğin
++     `collationComparable` ile `collations.codepointCollation`) ve `sortingAlgorithms` içinden adıyla seçilen,
++     kapsamda verilmiş `SortAlgorithm` ile sıralar. Bir `Set`'in kararlı örneği yoktur,
++     bu nedenle sıralanmaz: bu, sıranın sessizce düşürülmesi değil, dürüst bir reddediştir.
++     İkinci aşırı yükleme `array.sort()`, değişebilir bir `Array^`'ı yerinde sıralar ve hiçbir şey döndürmez.
++     İlkel bir türün dizisi, standart sırasında, kapsamdaki algoritma hangisi olursa olsun,
++     kutulama yapılmadan JDK'nın o ilkel tür için sıralamasıyla sıralanır.
++     Geçici dizi, dosya kapıyı açmışsa (bir `List` için `linearSize`) alıcının `Countable` örneğinden
++     boyutlandırılır, aksi halde bir yineleyiciden büyütülür.

@@ -1,0 +1,101 @@
+jiku 2 language
+
+% 0 1 0 1354529986ab15d905ce6767f3073d55
+
+% 0 1 0 0ab81f49072ea1071bd23ec0be74413a
+
+@ 0 3 0 152c16122ecd2a110874f263c284e7eb
++ `conjunction`, `disjunction`, dan `exclusion` mereduksi lane bilangan bulat bit demi bit: menjadi
++ bit-bit yang dimiliki setiap elemen, yang dimiliki elemen mana pun, dan yang dimiliki elemen dalam jumlah ganjil. Checksum yang
++ berupa exclusive or dari setiap byte adalah salah satunya:
+
+% 2 1 0 1954ca788098d15f18f6ad5dee46e594
+
+% 0 1 0 1a5e4c0f93d8d25c08df9b60a95a32b7
+
+% 1 1 0 159cb876de046099067923d98c3f32be
+
+@ 0 1 0 10505bb4a10bcd4514d19beaa569739c
++ Loop tanpa elemen memberikan semua bit menyala untuk `conjunction`, dan tidak satu pun untuk dua lainnya.
+
+% 0 1 0 02cb4802e75f55a91b9dea5a2adeea0f
+
+@ 0 4 0 1cefbd5622dbe1901ea158e04887baf0
++ `min` dan `max` memilih di antara dua lane elemen demi elemen, menurut urutan tipe itu sendiri, sehingga
++ bersama-sama keduanya menahan setiap elemen di antara dua batas; `abs` adalah besar setiap elemen dari
++ tipe bertanda. `saturatingAdd` dan `saturatingSubtract` adalah jumlah dan selisih bilangan
++ bulat, yang ditahan pada elemen terkecil atau terbesar yang dimiliki tipe itu ketika `+` dan `-` akan berputar:
+
+% 2 1 0 1be68388a6caa55a04d7750d421c5304
+
+% 0 1 0 1fe094813a5d203d093a54a4e07ebd01
+
+% 0 1 0 1305c4865dc7f919093ec98f9b6ed179
+
+% 1 1 0 15d05cbf00f99de410997c3483082601
+
+@ 0 2 0 1871d6e6f2b524f00930b6f7c5688f5f
++ Bilangan paling negatif sebuah tipe tidak memiliki padanan positif dengan lebar yang sama, sehingga `abs` membiarkannya
++ apa adanya, seperti `Math.abs`.
+
+@ 0 5 0 17ad6aa1cc8197d1137b0b722e8a861f
++ Bit setiap elemen dalam lane bilangan bulat digeser dengan `<<`, `>>`, dan `>>>`, seperti bit
++ `Int`: ke atas; ke bawah, dengan mempertahankan tanda; dan ke bawah, dengan mengisi nol. `rotateLeft` dan
++ `rotateRight` memutarnya, sehingga bit yang keluar di satu ujung masuk kembali di ujung lainnya, seperti yang
++ dibutuhkan langkah-langkah pencampuran pada hash. Jumlah posisinya ditulis di dalam loop, dan lebih kecil
++ daripada lebar elemen; byte atau short diputar di dalam lebarnya sendiri.
+
+@ 0 3 0 1dc0ef3bb41a8e36115fa9c37c7aa8a0
++ `lookup(table, bits)` mencari dalam tabel yang lebih besar, berisi `2^bits` entri, yang dinomori oleh
++ `bits` bit terendah elemen: bilangan dari satu sampai enam, yang ditulis di dalam loop. Tabel berisi
++ enam puluh empat entri, seperti digit-digit Base64, memakai enam:
+
+% 2 1 0 075c8bbc7c0f1de91247c719fea8f3e7
+
+% 0 1 0 068abeda61d598921ec1f30a74b7a3db
+
+% 0 1 0 1ade52124132d7f604d839def247fad3
+
+% 0 1 0 1406b19dc4700aaa1cc28200c254fadb
+
+% 1 1 0 1d4f9c860390909e17e8cfea20a2758a
+
+@ 0 2 0 053afdccf4cd02dd003c31cc0d760fec
++ Tabel berisi enam belas entri adalah satu instruksi. Tabel yang lebih besar dipilih dari enam belas entri pada
++ satu waktu di mesin yang vektornya memiliki enam belas lane, dan biayanya sekitar dua kali lipat.
+
+% 0 1 0 1c08e69f8a2b1a0d099258d38fb5571b
+
+% 0 1 0 1c5dcca819f0cd0a188b3894a928511b
+
+@ 0 30 0 009e7f46534166780aa0fdc9712d4b08
++ column  Operasi
++ column  Berlaku untuk
++ column  Menghasilkan
++ row  `+`, `-`, `*`, `-` unary  lane  sebuah lane, berputar pada lebar elemen
++ row  `/`  lane float atau double  sebuah lane
++ row  `&`, `|`, `^`, `~`  lane bilangan bulat  sebuah lane
++ row  `<<`, `>>`, `>>>`, `rotateLeft`, `rotateRight`  lane bilangan bulat dan jumlah posisi  sebuah lane
++ row  `min`, `max`  lane  sebuah lane, dipilih elemen demi elemen
++ row  `abs`  lane bertipe bertanda  sebuah lane
++ row  `saturatingAdd`, `saturatingSubtract`  lane bilangan bulat  sebuah lane, ditahan pada batas-batas tipenya
++ row  `==`, `!=`, `<`, `<=`, `>`, `>=`  lane  sebuah kondisi
++ row  `&&`, `||`, `!`  kondisi  sebuah kondisi
++ row  `if`…`then`…`else`  sebuah kondisi dan dua lane  sebuah lane, dipilih elemen demi elemen
++ row  `byte`, `short`, `int`, `long`, `float`, `double`  elemen, saat dimuat, atau apa yang disimpan  lane bertipe tersebut
++ row  `index`  sebuah lane  lane berisi posisi elemen-elemennya
++ row  `earlier`, `later`  elemen dan jarak  lane berisi tetangga-tetangganya
++ row  `every`  elemen, ukuran kelompok, dan tempat di dalamnya  lane berisi satu dari setiap kelompok
++ row  `littleEndian`, `bigEndian`  elemen koleksi byte  lane berisi elemen bertipe lain yang dibentuk byte-byte itu
++ row  `lookup`  lane byte, sebuah tabel, dan secara opsional jumlah bit  lane berisi entri-entri tabel
++ row  `totals`  sebuah lane  lane berisi total berjalannya
++ row  `filter`  lane dan sebuah kondisi  lane berisi elemen-elemen yang memenuhi kondisi
++ row  `total`  sebuah lane  sebuah elemen
++ row  `conjunction`, `disjunction`, `exclusion`  lane bilangan bulat  sebuah elemen
++ row  `minimum`, `maximum`  sebuah lane  elemen opsional
++ row  `sweep`  sebuah lane  array beku baru
++ row  `count`  sebuah kondisi  sebuah `Int`
++ row  `exists`, `all`  sebuah kondisi  sebuah `Boolean`
++ row  `first`, `last`  sebuah kondisi  `Ordinal` opsional
++ row  `positions`  sebuah kondisi  array beku baru berisi `Ordinal`
++ row  `bitmap`  sebuah kondisi  array beku baru berisi `B64`

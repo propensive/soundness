@@ -708,13 +708,15 @@ equalities and upper bounds, such as `byte == '"' || byte < ' '`, the ordinary l
 eight bytes at a time with the arithmetic of a 64-bit word, and looks at a byte only when the
 test says it may be the one.
 
-There are two loops which `adaptiveSimd` always runs as an ordinary loop. One is the sweep of
+There are two loops which `adaptiveSimd` usually runs as an ordinary loop. One is the sweep of
 a filtered lane. Bringing together the elements of a register which are kept is a single
 instruction on some processors and a slow imitation of one on others, and the ordinary loop
-is faster than the imitation. The other is a loop which keeps a running total: each total
-depends on the one before it, so a register of them takes several instructions to make, and
-one element at a time is faster. `jdkIncubatorVector` uses the Vector API for both all the
-same.
+is faster than the imitation. Where a register is 128 bits wide, the kept elements can be
+moved instead by a shuffle looked up for the pattern of those kept, and `adaptiveSimd` does
+so for a sweep of elements of 8 or 16 bits, where it is faster than the ordinary loop. The
+other is a loop which keeps a running total: each total depends on the one before it, so a
+register of them takes several instructions to make, and one element at a time is faster.
+`jdkIncubatorVector` uses the Vector API for both all the same.
 
 ### The collections of a loop
 

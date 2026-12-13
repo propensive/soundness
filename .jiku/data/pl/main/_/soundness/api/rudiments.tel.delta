@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 041d59261c2f78281c34399b80fa2c72
++ entry .sort   elementy w ich własnym porządku, według `Comparable` dla typu elementu i algorytmu w zasięgu
++     `xs.sort` sortuje odbiorcę `Reshapable.Stable` – `List`, `Sequence`, `Chain`, zamrożoną
++     tablicę; `Map` sortuje swoje pary do `Ledger` – według `Comparable` typu elementu (liczby
++     go mają; `Text` wymaga kolacji, takiej jak `collations.codepointCollation`
++     z `collationComparable`) i według `SortAlgorithm` podanego w zasięgu, wybieranego po
++     nazwie z `sortingAlgorithms`. `Set` nie ma stabilnej instancji, więc się nie sortuje: jest
++     to uczciwa odmowa, a nie ciche porzucenie porządku. Drugie przeciążenie, `array.sort()`,
++     sortuje mutowalną `Array^` w miejscu i niczego nie zwraca; tablica typu prostego w jego
++     standardowym porządku jest sortowana sortowaniem JDK dla tego typu, bez opakowywania,
++     niezależnie od algorytmu w zasięgu. Tymczasowa tablica ma rozmiar
++     ustalany z instancji `Countable` odbiorcy, gdy plik otworzył dla niej bramkę (`linearSize`
++     dla `List`), a w przeciwnym razie rośnie z iteratora.

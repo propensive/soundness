@@ -94,8 +94,13 @@ axis
     label 0.81.0
     commit df844ee4d70dc83255e5b1c094c124879dabb572
   value
-    name main
+    name 31cfb7e5468a
     parent df844ee4d70d
+    label 0.82.0
+    commit 31cfb7e5468ac70f150c4c97f8371478daa8c2c6
+  value
+    name main
+    parent 31cfb7e5468a
     branch true
   pattern 0.*
 live doc
