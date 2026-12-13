@@ -81,9 +81,7 @@ object settings:
   // which each such use is a warning naming the type: a clean build so is the count of what
   // remains.
   val fallbackEquality: Set[String] = Set
-    ( // Library and tool modules.
-
-      // Test modules.
+    ( // Test modules: every library now compiles strictly.
       "abacist.test", "abscission.test", "acyclicity.test", "adversaria.test", "ambience.test",
       "anamnesis.test", "anthology.test", "aperture.test", "apoplexy.test", "archimedes.test",
       "austronesian.test", "aviation.test", "baroque.test", "bitumen.test",
@@ -91,25 +89,24 @@ object settings:
       "capricious.test", "cardinality.test", "cataclysm.test", "chaparral.test",
       "chatelaine.test", "chiaroscuro.test", "coaxial.test", "concordance.test",
       "contextual.test", "contingency.test", "degustation.test", "delicious.test",
-      "denominative.test", "digression.test", "dissonance.test", "distillate.test",
-      "diuretic.test", "embarcadero.test", "enigmatic.test", "escapade.test", "escritoire.test",
-      "espionage.test", "eucalyptus.test", "exegesis.test", "exoskeleton.test",
-      "facsimile.test", "frontier.test", "galilei.test", "gastronomy.test", "gesticulate.test",
-      "gigantism.test", "gnossienne.test", "gossamer.test", "guillotine.test",
-      "hallucination.test", "hellenism.test", "hieroglyph.test", "honeycomb.test",
-      "hypotenuse.test", "inimitable.test", "iridescence.test", "jacinta.test",
-      "kaleidoscope.test", "larceny.test", "locomotion.test", "mandible.test", "mercator.test",
-      "metamorphose.test", "mosquito.test", "murmuration.test", "nomenclature.test",
-      "obligatory.test", "octogenarian.test", "orthodoxy.test", "panopticon.test",
-      "parasite.test", "phalanx.test", "phoenicia.test", "plutocrat.test", "polyvinyl.test",
+      "digression.test", "dissonance.test", "distillate.test", "diuretic.test",
+      "embarcadero.test", "enigmatic.test", "escapade.test", "espionage.test", "exegesis.test",
+      "exoskeleton.test", "facsimile.test", "galilei.test", "gastronomy.test",
+      "gesticulate.test", "gigantism.test", "gnossienne.test", "gossamer.test",
+      "guillotine.test", "hallucination.test", "hellenism.test", "hieroglyph.test",
+      "honeycomb.test", "hypotenuse.test", "inimitable.test", "iridescence.test",
+      "jacinta.test", "kaleidoscope.test", "larceny.test", "locomotion.test", "mandible.test",
+      "mercator.test", "metamorphose.test", "mosquito.test", "murmuration.test",
+      "nomenclature.test", "obligatory.test", "octogenarian.test", "orthodoxy.test",
+      "panopticon.test", "parasite.test", "phalanx.test", "plutocrat.test", "polyvinyl.test",
       "praxinoscope.test", "prescience.test", "probably.test", "prophesy.test",
-      "proscenium.test", "punctuation.test", "quantitative.test", "querencia.test",
-      "revolution.test", "rudiments.test", "savagery.test", "sedentary.test", "serpentine.test",
-      "sibylline.test", "stratiform.test", "susurration.test", "symbolism.test",
-      "syndesis.test", "synesthesia.test", "tasseomancy.test", "telekinesis.test",
-      "turbulence.test", "typonym.test", "ultimatum.test", "ulysses.test", "urticose.test",
-      "vacuous.test", "vexillology.test", "vivisection.test", "wisteria.test", "xenophile.test",
-      "xylophone.test", "yossarian.test", "ypsiloid.test", "zephyrine.test", "zeppelin.test" )
+      "proscenium.test", "querencia.test", "revolution.test", "rudiments.test", "savagery.test",
+      "sedentary.test", "serpentine.test", "sibylline.test", "stratiform.test",
+      "susurration.test", "symbolism.test", "syndesis.test", "synesthesia.test",
+      "tasseomancy.test", "telekinesis.test", "typonym.test", "ultimatum.test", "ulysses.test",
+      "urticose.test", "vexillology.test", "vivisection.test", "wisteria.test",
+      "xenophile.test", "xylophone.test", "yossarian.test", "ypsiloid.test", "zephyrine.test",
+      "zeppelin.test" )
 
   // Under `-Zgatherable-patterns`, what a sequence pattern binds to the rest of a sequence
   // (`case f(first, rest*)`) is a `List` of ours, gathered once where it is bound, and not the
