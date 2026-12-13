@@ -242,7 +242,7 @@ object Redraft:
       case Context.Fixed(k) => Redraft(trim(resolved, k)*)
 
       case Context.Minimal =>
-        Redraft(minimize(resolved, original, diff.patch(original.to[List]).to[List])*)
+        Redraft(minimize(resolved, original, diff.patch(original).to[List])*)
 
   private def trim(directives: List[Directive], k: Int): List[Directive] =
     val flags = directives.map { case Directive.Keep(_) => false; case _ => true }
@@ -273,7 +273,7 @@ object Redraft:
 
     def valid(candidate: List[Directive]): Boolean =
       val (edits, anomalies) = analyze(candidate, original, _ == _)
-      anomalies.nil && Diff(edits*).patch(original.to[List]).to[List] == target
+      anomalies.nil && Diff(edits*).patch(original).to[List] == target
 
     val changes = indices.filter(!array.readUnchecked(_).isInstanceOf[Directive.Keep])
 
@@ -328,4 +328,4 @@ case class Redraft(directives: Redraft.Directive*):
   def patch(original: Sequence[Text], compare: (Text, Text) -> Boolean = _ == _)
   :   Chain[Text] raises Redraft.Error =
 
-    resolve(original, compare).patch(original.to[List])
+    resolve(original, compare).patch(original)
