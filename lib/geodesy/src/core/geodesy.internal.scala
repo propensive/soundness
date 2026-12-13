@@ -69,7 +69,9 @@ object internal:
 
     def apply(latitude: Angle, longitude: Angle): Location = fromAngle(latitude, longitude)
 
-    def apply(north: Int, east: Int): Location =
+    // Millionths of a degree, as fixed-point coordinates are often stored. It is named, and
+    // not an overload of `apply`, so that `Location(51, 0)` cannot be read as 51° N.
+    def microdegrees(north: Int, east: Int): Location =
       fromAngle(Angle.degrees(north/1000000.0), Angle.degrees(east/1000000.0))
 
   extension (left: Location)

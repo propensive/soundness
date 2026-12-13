@@ -62,6 +62,26 @@ object angleInternal:
     given multiplicable2: Double is Multiplicable by Angle to Angle =
       Multiplicable: (left, right) => (left*right)%c
 
+    // An angle is as often a whole number of a unit as a fraction of one (`30*ArcMinute`), so
+    // the integral types scale it too, in both positions.
+    given multiplicableInt: Angle is Multiplicable by Int to Angle =
+      Multiplicable: (left, right) => (left*right)%c
+
+    given divisibleInt: Angle is Divisible by Int to Angle =
+      Divisible: (left, right) => (left/right)%c
+
+    given intMultiplicable: Int is Multiplicable by Angle to Angle =
+      Multiplicable: (left, right) => (left*right)%c
+
+    given multiplicableLong: Angle is Multiplicable by Long to Angle =
+      Multiplicable: (left, right) => (left*right)%c
+
+    given divisibleLong: Angle is Divisible by Long to Angle =
+      Divisible: (left, right) => (left/right)%c
+
+    given longMultiplicable: Long is Multiplicable by Angle to Angle =
+      Multiplicable: (left, right) => (left*right)%c
+
     // Degrees at full precision, unlike `angleShowable`, which fixes one decimal place because
     // it is for display: an inspection which rounded would hide the state it exists to show.
     given inspectable: [angle <: Angle] => angle is Inspectable = angle =>
