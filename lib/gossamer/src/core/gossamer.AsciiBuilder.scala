@@ -32,19 +32,20 @@
                                                                                                   */
 package gossamer
 
-import scala.collection.mutable as scm
-
 import anticipation.*
 import rudiments.*
 import vacuous.*
 
+// Accumulates bytes in a growing array of them, as `TextBuilder` accumulates characters: an
+// appended `Ascii` is copied in as a block.
 class AsciiBuilder(size: Optional[Int] = Unset) extends Builder[Ascii]:
-  private val buffer: scm.ArrayBuffer[Byte] =
-    scm.ArrayBuffer[Byte]().tap: buffer => size.let(buffer.sizeHint(_))
+  private val buffer: java.io.ByteArrayOutputStream = java.io.ByteArrayOutputStream(size.or(32))
 
-  protected def put(ascii: Ascii): Unit = ascii.bytes.each(buffer.append(_))
-  protected def putChar(char: Char): Unit = buffer.append(char.toByte)
-  def put(char: Char): Unit = buffer.append(char.toByte)
-  protected def wipe(): Unit = buffer.clear()
-  protected def result(): Ascii = Ascii(Array.unsafeFrozen(buffer.toArray))
-  def length: Int = buffer.length
+  protected def put(ascii: Ascii): Unit =
+    buffer.write(Array.unsafeJvm(ascii.bytes), 0, ascii.bytes.length)
+
+  protected def putChar(char: Char): Unit = buffer.write(char.toInt)
+  def put(char: Char): Unit = buffer.write(char.toInt)
+  protected def wipe(): Unit = buffer.reset()
+  protected def result(): Ascii = Ascii(Array.unsafeFrozen(buffer.toByteArray.nn))
+  def length: Int = buffer.size

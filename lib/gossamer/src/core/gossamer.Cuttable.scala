@@ -48,7 +48,6 @@ import vacuous.*
 object Cuttable:
   given textualText: [textual: {Textual, Countable}] => textual is Cuttable by Text =
     (text, delimiter, limit) =>
-      val string = textual.text(text).s
       val dLength = delimiter.s.length
 
       @tailrec

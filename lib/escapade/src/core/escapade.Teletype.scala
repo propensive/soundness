@@ -112,6 +112,9 @@ object Teletype:
     def concat(left: Teletype, right: Teletype): Teletype = left.append(right)
     def access(text: Teletype, index: Ordinal): Char = text.plain.s.charAt(index.n0)
 
+    override def blank(text: Teletype, index: Ordinal): Boolean =
+      java.lang.Character.isWhitespace(access(text, index))
+
     def indexOf(text: Teletype, sub: Text, start: Ordinal): Optional[Ordinal] =
       text.plain.s.indexOf(sub.s, start.n0).puncture(-1).let(_.z)
 
