@@ -150,6 +150,14 @@ object Reactor:
     private var queued: Long = 0L
     private var halted: Boolean = false
 
+    // Set while `process` serves the requests of one read: their responses are queued, and go
+    // to the channel together when it has served them all.
+    private var deferring: Boolean = false
+
+    // The peer has sent its last byte; and we have sent ours, and told it so.
+    private var ended: Boolean = false
+    private var finished: Boolean = false
+
     private update def ensure(capacity: Int): Unit =
       if accumulator.length < capacity then
         var size = accumulator.length*2
@@ -167,8 +175,9 @@ object Reactor:
         // Half-close: everything complete was served as it arrived, so any remainder
         // is an unfinishable fragment. Let queued responses drain, then close.
         closing = true
+        ended = true
         if outbound.isEmpty then close()
-      else if count > 0 then
+      else if count > 0 && !closing then
         buffer.flip()
         ensure(end + count)
         buffer.get(accumulator, end, count)
@@ -176,9 +185,12 @@ object Reactor:
         process(reactor)
 
     // Serve every complete request in the accumulator; pipelined requests are served
-    // back-to-back, their responses queueing in order.
+    // back-to-back, their responses queueing in order and leaving in as few writes as will
+    // hold them: a write for each response is a system call for each, which costs several
+    // times what serving the request does.
     private update def process(reactor: Reactor^): Unit =
       var continue = !closing
+      deferring = true
 
       while continue do
         continue = false
@@ -208,6 +220,11 @@ object Reactor:
           needed = -1
 
           if keep then continue = remainder > 0 else closing = true
+
+      deferring = false
+
+      // Also where a connection which is `closing` is closed, once its last response has gone.
+      if key.isValid && (closing || !outbound.isEmpty) then write()
 
     // Scan newly-arrived bytes for the CRLFCRLF head terminator, resuming where the
     // previous scan stopped (backing up three bytes in case the terminator straddles
@@ -255,6 +272,8 @@ object Reactor:
     // the thread-per-connection path. No further events reach this connection — its
     // key is dead — so its state is abandoned wholesale.
     private update def handoff(reactor: Reactor^): Unit =
+      // The responses to the pipelined requests before this one go first.
+      if !outbound.isEmpty then write()
       closing = true
       key.cancel()
 
@@ -338,22 +357,24 @@ object Reactor:
       outbound.add(jnio.ByteBuffer.wrap(Universal.cast[scala.Array[Byte]](bytes)).nn)
       queued += Universal.cast[scala.Array[Byte]](bytes).length
 
+    // A response is written at once unless more may follow it from the same read, and then
+    // only when a gathering write is full.
     private update def enqueue(bytes: Data): Unit =
       queue(bytes)
-      write()
+      if !deferring || outbound.size >= gather.length then write()
 
     private update def enqueue(head: Data, body: Data): Unit =
       queue(head)
       queue(body)
-      write()
+      if !deferring || outbound.size >= gather.length then write()
 
     update def writable(): Unit = write()
 
-    // The buffers of one gathering write: a head and its body, or several pipelined
-    // responses, in one syscall. Cleared after each write so that an idle keep-alive
-    // connection does not pin its last response's body.
+    // The buffers of one gathering write: a head and its body, or as many as thirty-two
+    // pipelined responses, in one syscall. Cleared after each write so that an idle
+    // keep-alive connection does not pin its last response's body.
     private val gather: scala.Array[jnio.ByteBuffer | Null]^ =
-      new scala.Array[jnio.ByteBuffer | Null](16)
+      new scala.Array[jnio.ByteBuffer | Null](64)
 
     private update def write(): Unit =
       var blocked = false
@@ -391,7 +412,16 @@ object Reactor:
             (if halted then 0 else jnc.SelectionKey.OP_READ)
 
         key.interestOps(interest)
-        if !blocked && closing then close()
+        if !blocked && closing then finish()
+
+    // The last response has gone. If the peer has finished too, the connection is closed;
+    // otherwise only our side of it is, and whatever the peer still sends is read and dropped
+    // until it finishes: closing a socket with bytes unread resets the connection, which can
+    // destroy the response the peer has yet to read.
+    private update def finish(): Unit =
+      if ended then close() else if !finished then
+        finished = true
+        try channel.shutdownOutput() catch case _: java.io.IOException => close()
 
     update def close(): Unit =
       key.cancel()

@@ -40,10 +40,15 @@ import io.netty.channel.socket.nio.NioServerSocketChannel
 import io.netty.handler.codec.http.*
 
 // Raw Netty on NIO: `HttpServerCodec`, an aggregator for the echo body, and one handler
-// dispatching on the URI by hand, in the shape of TechEmpower's Netty entry.
+// dispatching on the URI by hand, in the shape of TechEmpower's Netty entry. As there, each
+// response is written and the channel flushed once for each read, so that the responses to
+// pipelined requests share a system call: flushing each response alone costs a quarter of the
+// throughput under pipelining.
 object RivalNetty:
   @ChannelHandler.Sharable
   final class Handler extends SimpleChannelInboundHandler[FullHttpRequest]:
+    override def channelReadComplete(context: ChannelHandlerContext): Unit = context.flush()
+
     override def channelRead0(context: ChannelHandlerContext, request: FullHttpRequest): Unit =
       val uri = request.uri.nn
 
@@ -53,8 +58,8 @@ object RivalNetty:
         . set(HttpHeaderNames.CONTENT_TYPE, contentType)
         . set(HttpHeaderNames.CONTENT_LENGTH, body.readableBytes)
 
-        if HttpUtil.isKeepAlive(request) then context.writeAndFlush(response)
-        else context.writeAndFlush(response).nn.addListener(ChannelFutureListener.CLOSE)
+        if HttpUtil.isKeepAlive(request) then context.write(response)
+        else context.write(response).nn.addListener(ChannelFutureListener.CLOSE)
 
       uri match
         case "/bench" =>
