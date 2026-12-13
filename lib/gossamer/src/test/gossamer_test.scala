@@ -131,6 +131,30 @@ object Tests extends Suite("text", m"Gossamer Tests"):
         pieces.head.length + pieces.last.length
       . assert(_ == 4)
 
+      test(m"ASCII text is cut at a longer delimiter"):
+        a"to be, or not to be".cut(t", ").map(_.plain)
+      . assert(_ == List(t"to be", t"or not to be"))
+
+      test(m"ASCII text cut at a trailing delimiter ends with an empty piece"):
+        a"to be ".cut(t" ").map(_.plain)
+      . assert(_ == List(t"to", t"be", t""))
+
+      test(m"ASCII text is cut into no more pieces than the limit"):
+        a"to be, or not to be".cut(t" ", 3).map(_.plain)
+      . assert(_ == List(t"to", t"be,", t"or not to be"))
+
+      test(m"ASCII text without the delimiter is one piece"):
+        a"Elsinore".cut(t" ").map(_.plain)
+      . assert(_ == List(t"Elsinore"))
+
+      test(m"ASCII pieces join with a longer separator"):
+        List(a"to", a"be", a"").join(a", ").plain
+      . assert(_ == t"to, be, ")
+
+      test(m"no ASCII pieces join to nothing"):
+        List[Ascii]().join(a", ").length
+      . assert(_ == 0)
+
       test(m"a word is found in ASCII text"):
         a"to be, or not to be".offsetOf(t"or").lay(-1)(_.n0)
       . assert(_ == 7)

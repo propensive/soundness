@@ -227,48 +227,74 @@ object internal:
         // A direct scan of the bytes: the collections' `indexOfSlice` boxes every byte it
         // compares. An empty `sub` is found wherever the search starts.
         def indexOf(ascii: Ascii, sub: Text, start: Ordinal): Optional[Ordinal] =
-          val size = sub.length
+          val count = sub.length
 
           @tailrec
           def plain(index: Int): Boolean =
-            index == size || Textual.text.access(sub, index.z) < 128 && plain(index + 1)
+            if index == count then true
+            else if Textual.text.access(sub, index.z) >= 128 then false
+            else plain(index + 1)
 
           // An ASCII `sub` is compared a character at a time with the bytes, since each is
           // its own encoding; any other is encoded first, as `apply` encodes it.
-          if plain(0) then
-            val last = length(ascii) - size
+          val direct = plain(0)
+          val needle: Ascii = if direct then empty else apply(sub)
+          val size = if direct then count else length(needle)
+          val last = length(ascii) - size
 
+          def unit(index: Int): Byte =
+            if direct then Textual.text.access(sub, index.z).toByte else access(needle, index.z)
+
+          @tailrec
+          def matches(position: Int, index: Int): Boolean =
+            if index == size then true
+            else if access(ascii, (position + index).z) != unit(index) then false
+            else matches(position, index + 1)
+
+          @tailrec
+          def recur(position: Int): Optional[Ordinal] =
+            if position > last then Unset
+            else if matches(position, 0) then position.z
+            else recur(position + 1)
+
+          recur(start.n0.max(0))
+
+        override def join(parts: Iterator[Ascii]^): Ascii = join(parts, empty)
+
+        // The parts are gathered and measured first, so that the result is allocated once, at
+        // its final size, and each part is copied into it as a block.
+        override def join(parts: Iterator[Ascii]^, separator: Ascii): Ascii =
+          val pieces = java.util.ArrayList[Ascii]()
+
+          // A loop of its own, as in `Text`'s `join`
+          @tailrec
+          def gather(): Unit = parts.next() match
+            case Iterator.Exhausted =>
+              ()
+
+            case piece: Ascii @unchecked =>
+              pieces.add(piece)
+              gather()
+
+          gather()
+          val count = pieces.size
+          val gap = length(separator)
+
+          @tailrec
+          def measure(index: Int, total: Int): Int =
+            if index < count then measure(index + 1, total + length(pieces.get(index).nn))
+            else total
+
+          Array.build[Byte](measure(0, 0) + gap*(count - 1).max(0)): array =>
             @tailrec
-            def matches(position: Int, index: Int): Boolean =
-              index == size
-              || access(ascii, (position + index).z) == Textual.text.access(sub, index.z).toByte
-              && matches(position, index + 1)
+            def recur(index: Int, offset: Int): Unit = if index < count then
+              val piece = pieces.get(index).nn
+              if index > 0 then array.place(separator, offset.z)
+              val start = if index > 0 then offset + gap else offset
+              array.place(piece, start.z)
+              recur(index + 1, start + length(piece))
 
-            @tailrec
-            def recur(position: Int): Optional[Ordinal] =
-              if position > last then Unset
-              else if matches(position, 0) then position.z
-              else recur(position + 1)
-
-            recur(start.n0.max(0))
-          else
-            val needle = apply(sub)
-            val size = length(needle)
-            val last = length(ascii) - size
-
-            @tailrec
-            def matches(position: Int, index: Int): Boolean =
-              index == size
-              || access(ascii, (position + index).z) == access(needle, index.z)
-              && matches(position, index + 1)
-
-            @tailrec
-            def recur(position: Int): Optional[Ordinal] =
-              if position > last then Unset
-              else if matches(position, 0) then position.z
-              else recur(position + 1)
-
-            recur(start.n0.max(0))
+            recur(0, 0)
 
         override def blank(ascii: Ascii, index: Ordinal): Boolean =
           java.lang.Character.isWhitespace(access(ascii, index).toChar)

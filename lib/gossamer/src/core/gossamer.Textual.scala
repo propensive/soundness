@@ -124,7 +124,20 @@ object Textual:
 
     override def join(parts: Iterator[Text]^, separator: Text): Text =
       val joiner = java.util.StringJoiner(separator.s)
-      parts.each: part => joiner.add(part.s)
+
+      // A loop of its own, and not `each`: the virtual machine specializes this call to the
+      // one kind of iterator that reaches it, where `each`, which every traversal in a
+      // program shares, is specialized to none.
+      @tailrec
+      def recur(): Unit =
+        val next = parts.next()
+
+        if next != Iterator.Exhausted then
+          // The element, separated from the sentinel the union carries
+          joiner.add(Universal.cast[Text](next).s)
+          recur()
+
+      recur()
       String.valueOf(joiner).nn.tt
 
     def size(text: Self): Int = text.length
