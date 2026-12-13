@@ -261,7 +261,7 @@ extension [medium](consume stream: (Stream[medium] over Credit)^)
     drain: region =>
       range =>
         pieces += region.materialize(range)
-        total += (range: Interval).size
+        total += range.size
 
     pieces.length match
       case 0 => stream.addressable.empty

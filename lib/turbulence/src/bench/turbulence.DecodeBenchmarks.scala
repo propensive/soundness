@@ -105,7 +105,7 @@ object DecodeBenchmarks extends Suite("decode-bench", m"UTF-8 decoding by conten
             var total = 0L
 
             turbulence.Benchmarks.textData.stream.via(summon[Charset])
-            . drain(region => range => total += (range: Interval).size)
+            . drain(region => range => total += range.size)
 
             total
         }
@@ -123,7 +123,7 @@ object DecodeBenchmarks extends Suite("decode-bench", m"UTF-8 decoding by conten
             var total = 0L
 
             turbulence.Benchmarks.logData.stream.via(summon[Charset])
-            . drain(region => range => total += (range: Interval).size)
+            . drain(region => range => total += range.size)
 
             total
         }
@@ -141,7 +141,7 @@ object DecodeBenchmarks extends Suite("decode-bench", m"UTF-8 decoding by conten
             var total = 0L
 
             turbulence.DecodeBenchmarks.accentedData.stream.via(summon[Charset])
-            . drain(region => range => total += (range: Interval).size)
+            . drain(region => range => total += range.size)
 
             total
         }
