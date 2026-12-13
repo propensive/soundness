@@ -102,6 +102,12 @@ object internal:
     // The type of a field, as its class's name alone refers to it.
     def fieldType(field: Symbol.Field): Type = field.info.symbol.let(_.reference).or(field.info)
 
+    // Whether a pattern matches any value at all: a wildcard, or a name for one.
+    def irrefutable(pattern: Pattern): Boolean = pattern match
+      case Pattern.Wildcard()     => true
+      case Pattern.Bind(_, inner) => irrefutable(inner)
+      case _                      => false
+
     // Whether a pattern matches every value of `patternType`. A literal or a stable identifier
     // matches some values only, so a case which names one refines its error type: it is allowed,
     // so long as another case matches the rest (see `mapping`'s check below).
@@ -116,6 +122,7 @@ object internal:
           val total = parameters.zip(types).all: (parameter, field) =>
             if !repeated(field) then exhaustive(parameter, fieldType(field)) else parameter match
               case Pattern.Bind(_, Pattern.Sequence()) => true
+              case Pattern.Gathered(inner)             => irrefutable(inner)
               case _                                   => false
 
           if !total && repetition

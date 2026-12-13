@@ -35,7 +35,7 @@ package gigantism
 import scala.quoted.Quotes
 import scala.reflect.TypeTest
 
-import dotty.tools.dotc.ast.{tpd, untpd}
+import dotty.tools.dotc.ast.{Trees, tpd, untpd}
 import dotty.tools.dotc.core.{Contexts, Flags, Names, StdNames, Symbols}
 
 import anticipation.*
@@ -63,6 +63,28 @@ object Pattern extends scala.caps.Pure:
     case typed: tpd.Typed => sequence(typed.expr)
     case _                => false
 
+  // What the gathered rest of a sequence is matched against, where a tree is one, and the
+  // empty tree where it is not. Proscala's `-Zgatherable-patterns` writes `rest*` as an
+  // extractor whose function is a closure it has made — which gathers the rest into the
+  // collection a `Gatherable` names — applied to the one pattern the collection is matched
+  // against, and ascribed a repeated type. No pattern written in source has a closure for its
+  // extractor, so the shape is known by that alone.
+  private def gathering(tree: tpd.Tree): tpd.Tree = tree match
+    case typed: tpd.Typed => typed.expr match
+      case extractor: tpd.UnApply => extractor.fun match
+        case Trees.Select(Trees.Block(_, _: tpd.Closure), _) => extractor.patterns match
+          case scala.::(inner, scala.Nil) => inner
+          case _                          => tpd.EmptyTree
+
+        case _ =>
+          tpd.EmptyTree
+
+      case _ =>
+        tpd.EmptyTree
+
+    case _ =>
+      tpd.EmptyTree
+
   // The pattern which matches anything, `_`.
   opaque type Wildcard <: Pattern = Pattern
 
@@ -81,6 +103,18 @@ object Pattern extends scala.caps.Pure:
   object Sequence:
     given test: TypeTest[Optional[Tree], Sequence] = shapeTest(sequence(_))
     def unapply(pattern: Sequence): Boolean = true
+
+  // The rest of a sequence, gathered into a collection and matched against a pattern of its
+  // own: what `rest*` is in source compiled with Proscala's `-Zgatherable-patterns`, where the
+  // pattern is the name, `rest @ _`. Without that option `rest*` is a `Bind` of a `Sequence`.
+  opaque type Gathered <: Pattern = Pattern
+
+  object Gathered:
+    given test: TypeTest[Optional[Tree], Gathered] = shapeTest(!gathering(_).isEmpty)
+    def unapply(pattern: Gathered): Some[Pattern] = Some(pattern.pattern)
+
+    extension (gathered: Gathered)
+      def pattern: Pattern = wrap(gathering(gathered.rawTree))
 
   // A pattern which gives a name to what another pattern matches, `name @ pattern`; a name on
   // its own, `case name`, is one over a wildcard.
@@ -114,7 +148,7 @@ object Pattern extends scala.caps.Pure:
 
   object Typed:
     given test: TypeTest[Optional[Tree], Typed] = shapeTest: tree =>
-      tree.isInstanceOf[tpd.Typed] && !sequence(tree)
+      tree.isInstanceOf[tpd.Typed] && !sequence(tree) && gathering(tree).isEmpty
 
     def apply(pattern: Pattern, tpe: Type)(using Quotes): Typed =
       given Contexts.Context = context

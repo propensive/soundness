@@ -316,7 +316,12 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
           case _                 => 6
       . assert: description =>
           description == t"typed (wildcard); bind text (typed (wildcard)); alternatives 2; "+
-            t"typed (extractor 1); value None if; wildcard"
+            t"typed (extractor 1 (bind value (wildcard))); value None if; wildcard"
+
+      test(m"The rest of a sequence is seen as what it is gathered and matched as"):
+        cases:
+          case Seq(first, rest*) => 1
+      . assert(_ == t"typed (extractor 2 (bind first (wildcard), gathered (bind rest (wildcard))))")
 
       test(m"A match which is made chooses a literal case"):
         numbered(1)

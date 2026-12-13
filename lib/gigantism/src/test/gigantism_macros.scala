@@ -192,8 +192,12 @@ object Macros:
       case Pattern.Sequence()                 => t"sequence"
       case Pattern.Bind(symbol, inner)        => t"bind ${symbol.name} (${describe(inner)})"
       case Pattern.Typed(inner, tpe)          => t"typed (${describe(inner)})"
-      case Pattern.Alternatives(patterns*)    => t"alternatives ${patterns.length}"
-      case Pattern.Extractor(_, patterns*)    => t"extractor ${patterns.length}"
+      case Pattern.Gathered(inner)            => t"gathered (${describe(inner)})"
+      case Pattern.Alternatives(patterns*)    => t"alternatives ${patterns.size}"
+
+      case Pattern.Extractor(_, patterns*) =>
+        t"extractor ${patterns.size} (${patterns.map(describe(_)).join(t", ")})"
+
       case Pattern.Value(Term.Literal(value)) => t"literal ${Universal.toString(value).tt}"
       case Pattern.Value(term)                => t"value ${term.show}"
       case _                                  => t"other"
