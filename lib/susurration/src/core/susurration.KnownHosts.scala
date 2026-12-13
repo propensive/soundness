@@ -56,7 +56,7 @@ import murmuration.to
 // presented, it answers whether the key is the one on file, a different one (the message every
 // SSH user has read in capitals), unknown, or revoked.
 object KnownHosts:
-  enum Verdict:
+  enum Verdict derives Discernible:
     case Known, Unknown, Changed, Revoked
 
   // A line's host specification: the patterns it names, or the hash it hides them behind.

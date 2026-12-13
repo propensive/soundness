@@ -1073,7 +1073,7 @@ object Bintel:
         case CodecNoncanonical =>
           m"an encoded scalar's value bytes are not the re-encoding of their decoded text"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case BadMagic            extends Reason(1)
       case VarintError          extends Reason(2)
       case BadSignatureLength  extends Reason(3)

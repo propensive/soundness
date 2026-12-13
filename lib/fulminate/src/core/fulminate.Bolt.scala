@@ -138,7 +138,7 @@ case class Bolt
     error:       Int,
     variant:     Int         = 0,
     site:        Int         = 0,
-    cause:       Bolt | Null = null ):
+    cause:       Bolt | Null = null ) derives Discernible:
 
   def coded: Boolean = subdivision != 0
 

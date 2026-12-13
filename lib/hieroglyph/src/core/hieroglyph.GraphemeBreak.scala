@@ -46,7 +46,7 @@ import rudiments.sortingAlgorithms.timsort
 import vacuous.*
 
 object GraphemeBreak:
-  enum Property:
+  enum Property derives Discernible:
     case
       Other, Cr, Lf, Control, Extend, Zwj, RegionalIndicator, Prepend, SpacingMark, L, V, T, Lv, Lvt
 

@@ -144,7 +144,8 @@ object Relative:
 
   :   relative is Quotient of Text over (Relative on filesystem) | Text
 
-case class Relative(ascent: Int, descent: List[Text] = Nil) extends Planar, Topical, Limited:
+case class Relative(ascent: Int, descent: List[Text] = Nil) extends Planar, Topical, Limited
+derives Discernible:
   type Topic <: Tuple
   type Limit <: Int
 

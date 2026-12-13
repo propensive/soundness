@@ -60,7 +60,7 @@ import murmuration.to
 // enigmatic; the algorithm is a precise sequence of digest and block-cipher rounds. RC4,
 // which those libraries do not offer, is local.
 private[facsimile] object Guard:
-  enum Method:
+  enum Method derives Discernible:
     case Rc4
     case Aes128
     case Aes256

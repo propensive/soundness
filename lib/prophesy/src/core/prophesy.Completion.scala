@@ -39,7 +39,7 @@ import vacuous.*
 
 @unexported
 object Completion:
-  enum Kind:
+  enum Kind derives Discernible:
     case Term, Method, Given, Extension, Type, Module, Package, Keyword
 
 // A single completion candidate at a requested position. `name` is the text to
@@ -55,7 +55,8 @@ case class Completion
     signature:     Syntax,
     documentation: Optional[Text] = Unset,
     qualified:     Optional[Text] = Unset )
+derives Discernible
 
 // The result of a completion request: `replace` is the source region the chosen
 // completion replaces (an `Offset`-mode `Span`), and `items` the candidates.
-case class Completions(replace: Span, items: List[Completion])
+case class Completions(replace: Span, items: List[Completion]) derives Discernible

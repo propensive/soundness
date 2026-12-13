@@ -44,5 +44,5 @@ object Accent:
 // binding or a usage is an orthogonal annotation carried by the token (see `Token.Role`), not a
 // colour distinction — so a `val`'s name and a use of it share the same accent, and a
 // separate styling policy may add italic/bold to bindings.
-enum Accent:
+enum Accent derives Discernible:
   case Error, Number, String, Term, Typal, Keyword, Symbol, Parens, Modifier, Unparsed

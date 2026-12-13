@@ -59,13 +59,13 @@ import murmuration.to
 // are made from the same plan, so they cannot disagree about what the lambda means.
 object protointernal:
   // What the elements of a loop's lanes are. Every lane of one loop is of the same kind.
-  enum Kind:
+  enum Kind derives Discernible:
     case Bytes, Shorts, Ints, Longs, Floats, Doubles
 
   // The operations of two elements. The lesser and greater are of the order of the loop's
   // elements, which is that of unsigned numbers for the `Unsigned` cases; the saturating sums
   // and differences stop at the ends of the signed or unsigned range of the element's width.
-  enum Operator:
+  enum Operator derives Discernible:
     case Add, Subtract, Multiply, Divide, And, Or, Xor
     case Least, Greatest, UnsignedLeast, UnsignedGreatest
     case SaturatingAdd, SaturatingSubtract, UnsignedSaturatingAdd, UnsignedSaturatingSubtract

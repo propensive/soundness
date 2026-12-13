@@ -207,7 +207,7 @@ object Query extends Dynamic:
 
   // QueryError → Query.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Missing extends Reason(1)
 
     given communicable: Reason is Communicable =

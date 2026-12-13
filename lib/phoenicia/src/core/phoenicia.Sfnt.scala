@@ -77,7 +77,7 @@ object Sfnt:
   // A table tag belongs to the font format, and escritoire owns the `Table*` prefix at
   // toplevel; `Tag`'s two subtypes are sealed to its file, so all three move together.
   object Table:
-    sealed trait Tag:
+    sealed trait Tag derives Discernible:
       def text: Text
 
     object Otf extends Extractor[Text, Otf]:

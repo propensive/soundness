@@ -42,7 +42,7 @@ import rudiments.sortingAlgorithms.timsort
 import murmuration.to
 
 object Entry:
-  enum Kind:
+  enum Kind derives Discernible:
     case Check, Bench, Stress, Profile
 
 object Run:

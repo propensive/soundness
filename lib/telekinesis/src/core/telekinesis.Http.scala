@@ -102,7 +102,7 @@ object Http:
     // list-based field only loses a value the caller has explicitly replaced.
     def repeatable(key: Text): Boolean = repeatableFields.has(key.lower)
 
-  case class Header(key: Text, value: Text)
+  case class Header(key: Text, value: Text) derives Discernible
 
   object Method:
     given showable: Method is Showable =
@@ -140,7 +140,7 @@ object Http:
       case t"PATCH"   => Http.Patch
       case _          => Http.Get
 
-  sealed trait Method:
+  sealed trait Method derives Discernible:
     // `Payload` carries, at the type level, whether this method has a request
     // body (e.g. `Get.Payload =:= false`, `Post.Payload =:= true`). It has no
     // runtime accessor, so — unlike the former `tracked val payload` — it can
@@ -199,10 +199,10 @@ object Http:
 
     given communicable: Status is Communicable = status => m"${status.code} (${status.description})"
 
-    enum Category:
+    enum Category derives Discernible:
       case Informational, Successful, Redirection, ClientError, ServerError
 
-  enum Status(val code: Int, val description: Text):
+  enum Status(val code: Int, val description: Text) derives Discernible:
     case Continue                      extends Status(100, t"Continue")
     case SwitchingProtocols            extends Status(101, t"Switching Protocols")
     case EarlyHints                    extends Status(103, t"Early Hints")

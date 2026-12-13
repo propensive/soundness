@@ -45,7 +45,7 @@ import rudiments.*
 import spectacular.*
 
 object Sh:
-  enum Context:
+  enum Context derives Discernible:
     case Awaiting, Unquoted, Quotes2, Quotes1
 
   // `offset` counts characters consumed so far in "value space", where each substitution

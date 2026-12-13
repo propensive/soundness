@@ -70,7 +70,7 @@ import Ssh.Error.Reason
 @unexported
 object Transport:
   // The agreed algorithms of a key exchange.
-  case class Negotiated(kex: Text, hostKey: Text, cipher: Text)
+  case class Negotiated(kex: Text, hostKey: Text, cipher: Text) derives Discernible
 
   // The cipher state of one direction, replaced at each NEWKEYS.
   private trait Codec:

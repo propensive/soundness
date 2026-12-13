@@ -155,7 +155,7 @@ object OpenApi:
     given referable: (Tactic[Json.Error], Tactic[JsonPointer.Error], Tactic[OpenApi.Error])
     =>  Referable[Parameter] is Json.Decodable = OpenApi.referable(decodableJson)
 
-    enum In:
+    enum In derives Discernible:
       case Path, Query, Header, Cookie
 
   case class Parameter
@@ -422,7 +422,7 @@ object OpenApi:
         case BadParameterLocation(value) =>
           m"$value is not a valid parameter location; expected one of path, query, header or cookie"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Malformed                         extends Reason(1)
       case UnsupportedVersion(version: Text) extends Reason(2)
       case UnresolvableRef(pointer: Text)    extends Reason(3)
@@ -439,4 +439,4 @@ case class OpenApi
     servers:    List[OpenApi.Server]          = Nil,
     paths:      Map[Text, OpenApi.PathItem]   = Map(),
     components: Optional[OpenApi.Components]  = Unset,
-    security:   List[OpenApi.Requirement]     = Nil )
+    security:   List[OpenApi.Requirement]     = Nil ) derives Discernible

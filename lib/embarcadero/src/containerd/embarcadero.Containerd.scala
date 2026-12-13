@@ -117,7 +117,7 @@ object Containerd:
   // capture that the `Data` codec instances cannot match.
   case class AnyMessage
     ( @field(1) typeUrl: Text               = t"",
-      @field(2) value:   AnyMessage.Payload = AnyMessage.Payload.empty )
+      @field(2) value:   AnyMessage.Payload = AnyMessage.Payload.empty ) derives Discernible
 
   // A containerd container metadata record (`containerd.services.containers.v1`). The
   // protobuf field numbers are preserved, so this round-trips with the daemon even
@@ -315,6 +315,7 @@ object Containerd:
   // A container's runtime binding (`containerd.services.containers.v1.Container.Runtime`):
   // the runtime plugin `name` (e.g. `io.containerd.runc.v2`) and its opaque `options`.
   case class Runtime(@field(1) name: Text = t"", @field(2) options: AnyMessage = AnyMessage())
+  derives Discernible
 
   // The request for `Tasks.Start`: the task (and optional exec process) to start.
   case class StartRequest(@field(1) containerId: Text = t"", @field(2) execId: Text = t"")

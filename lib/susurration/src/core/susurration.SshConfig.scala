@@ -50,6 +50,7 @@ import vacuous.*
 object SshConfig:
   case class Resolution
     ( hostName: Text, user: Optional[Text], port: Int, identityFiles: List[Text] )
+  derives Discernible
 
   // A `Host` block: the patterns it applies to and its keyword settings, lower-cased, in order.
   case class Block(patterns: List[Text], settings: List[(Text, Text)]):

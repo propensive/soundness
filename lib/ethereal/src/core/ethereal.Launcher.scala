@@ -83,7 +83,7 @@ object Launcher:
   // or none for the working directory; and the platform's own bytes.
   case class Raw(kind: Text, index: Optional[Int], bytes: anticipation.Data)
 
-  enum Message:
+  enum Message derives Discernible:
     case Init
       ( pid:            Int,
         uid:            Text,

@@ -47,7 +47,19 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 
-object Teletype:
+// A description is often either plain text or a teletype, and is compared as a teletype, with
+// its kind first, so that the two kinds are never equal. The instance sits in a parent of
+// `Teletype`'s companion, where `Text | Teletype` finds it, beneath the one `Teletype` derives.
+trait TextualDiscernible:
+  given textualDiscernible: (Text | Teletype) is Discernible = Discernible.by[Text | Teletype]
+    ( value => value match
+        case _: Teletype => 1
+        case _           => 0,
+      value => value match
+        case teletype: Teletype      => teletype
+        case text: (Text @unchecked) => Teletype(text) )
+
+object Teletype extends TextualDiscernible:
   // Heuristic: convert a dense styles array to sparse iff
   //   runs * SparseThreshold <= plain.length
   // (i.e., text is at least ~SparseThreshold× longer than the run count)
@@ -294,7 +306,7 @@ case class Teletype
     styles:     Array[Long]^{},
     hyperlinks: Map[Int, Text]            = Map.empty,
     insertions: TreeMap[Int, Text]        = TreeMap.empty,
-    boundaries: Array[Int]^{}               = Array.empty[Int] ):
+    boundaries: Array[Int]^{}               = Array.empty[Int] ) derives Discernible:
 
   inline def isDense: Boolean = boundaries.length == 0
 

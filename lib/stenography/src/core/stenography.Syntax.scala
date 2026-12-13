@@ -738,7 +738,7 @@ object Syntax:
         case repr =>
           if retry then apply(repr.typeSymbol.typeRef, false) else Primitive("<unknown>")
 
-enum Syntax:
+enum Syntax derives Discernible:
   case Simple(designator: Designator)
   case Symbolic(text: Text)
   case Primitive(text: Text)

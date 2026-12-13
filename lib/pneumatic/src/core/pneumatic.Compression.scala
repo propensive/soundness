@@ -48,7 +48,7 @@ object Compression:
         case Truncated           => m"it ends before the compressed stream is complete"
         case Unsupported(detail) => m"it uses $detail, which is not supported"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Corrupt(detail: Text)     extends Reason(1)
       case Truncated                 extends Reason(2)
       case Unsupported(detail: Text) extends Reason(3)

@@ -72,14 +72,14 @@ extends RuntimeException(message)
 private[enigmatic] object SoundnessBlockCipher:
   private val Block: Int = Rijndael.BlockSize
 
-  private enum Mode:
+  private enum Mode derives Discernible:
     case Ecb, Cbc, Ctr, Cfb, Ofb
 
     // ECB and CBC consume whole blocks only; the feedback modes produce a keystream, so they
     // accept a partial final block.
     def blockAligned: Boolean = this == Ecb || this == Cbc
 
-  private enum Padding:
+  private enum Padding derives Discernible:
     case Pkcs7, Iso10126, None
 
   private def parse(transformation: Text): (Mode, Padding) =

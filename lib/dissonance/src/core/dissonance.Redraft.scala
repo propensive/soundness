@@ -52,7 +52,7 @@ object Redraft:
     case Cut(line: Text)
     case Mark(line: Text, insert: Boolean)
 
-  case class Anomaly(line: Int, text: Text, reason: Reason)
+  case class Anomaly(line: Int, text: Text, reason: Reason) derives Discernible
 
   enum Context:
     case Minimal, Full
@@ -300,7 +300,7 @@ object Redraft:
         case Ambiguous  => m"the change could be interpreted in more than one way"
         case Unanchored => m"there is not enough context to locate the change unambiguously"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case NoMatch    extends Reason(1)
       case Ambiguous  extends Reason(2)
       case Unanchored extends Reason(3)
@@ -309,7 +309,7 @@ object Redraft:
   extends fulminate.Error(78, 2, reason.number)
     ( m"the redraft could not be applied at line $line ($text) because $reason" )
 
-case class Redraft(directives: Redraft.Directive*):
+case class Redraft(directives: Redraft.Directive*) derives Discernible:
   def serialize: Chain[Text] = directives.map(Redraft.render1).to(Chain)
 
   def resolve(original: Sequence[Text], compare: (Text, Text) -> Boolean = _ == _)

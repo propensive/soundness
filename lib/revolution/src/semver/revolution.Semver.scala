@@ -157,7 +157,7 @@ object Semver:
 
   // SemverError → Semver.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case BadFormat        extends Reason(1)
       case EmptyIdentifier  extends Reason(2)
       case LeadingZero      extends Reason(3)

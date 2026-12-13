@@ -175,7 +175,7 @@ object Acp:
           case _                    => abort(Json.Error(Json.Error.Reason.OutOfRange))
 
   // Why a prompt turn ended: the result of `session/prompt`.
-  enum StopReason:
+  enum StopReason derives Discernible:
     case EndTurn, MaxTokens, MaxTurnRequests, Refusal, Cancelled
 
   object PromptResult:
@@ -497,7 +497,7 @@ object Acp:
           case t"reject_always" => PermissionOptionKind.RejectAlways
           case _                => abort(Json.Error(Json.Error.Reason.OutOfRange))
 
-  enum PermissionOptionKind:
+  enum PermissionOptionKind derives Discernible:
     case AllowOnce, AllowAlways, RejectOnce, RejectAlways
 
   object PermissionOption:

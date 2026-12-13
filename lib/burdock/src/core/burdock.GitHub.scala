@@ -73,7 +73,7 @@ object GitHub:
       case _ =>
         abort(UserError(m"$text is not a GitHub repository of the form owner/repo"))
 
-  case class Repository(owner: Text, name: Text):
+  case class Repository(owner: Text, name: Text) derives Discernible:
     def text: Text = t"$owner/$name"
 
   // The subset of the releases-API payload that matters here. `digest` is absent (or `null`) on

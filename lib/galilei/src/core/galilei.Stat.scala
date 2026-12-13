@@ -39,7 +39,7 @@ object Stat:
   // number, which together name a file uniquely. Btrfs's subvolume boundaries are read from
   // the device number (issue #567) — every subvolume is given its own anonymous device number
   // — and every btrfs subvolume root is inode 256.
-  case class Identity(device: Long, inode: Long)
+  case class Identity(device: Long, inode: Long) derives Discernible
 
 // An entry's metadata, as one value: its type, size in bytes, millisecond-epoch timestamps, and
 // the Unix fields of its inode. `created` is `Unset` on filesystems that do not record creation

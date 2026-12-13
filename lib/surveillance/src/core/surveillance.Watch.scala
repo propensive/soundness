@@ -86,7 +86,7 @@ object Watch:
 
   // WatchError → Watch.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case LimitExceeded     extends Reason(1)
       case Nonexistent       extends Reason(2)
       case NotDirectory      extends Reason(3)
@@ -104,7 +104,7 @@ object Watch:
   extends fulminate.Error(98, 1, reason.number)(m"the path could not be watched because $reason")
 
   // WatchEvent → Watch.Event
-  enum Event:
+  enum Event derives Discernible:
     case NewFile(dir: Text, file: Text)
     case NewDirectory(dir: Text, directory: Text)
     case Modify(dir: Text, file: Text)

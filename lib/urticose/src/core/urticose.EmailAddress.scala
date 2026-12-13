@@ -178,9 +178,11 @@ object EmailAddress:
 
   case class Error(reason: EmailAddress.Error.Reason)(using Diagnostics)
   extends fulminate.Error(100, 4, reason.number)(m"the email address is not valid because $reason")
+  derives Discernible
 
 case class EmailAddress
-  ( displayName: Optional[Text], localPart: LocalPart, domain: Hostname | Ipv4 | Ipv6 ):
+  ( displayName: Optional[Text], localPart: LocalPart, domain: Hostname | Ipv4 | Ipv6 )
+derives Discernible:
 
   def text: Text =
     val local = localPart match

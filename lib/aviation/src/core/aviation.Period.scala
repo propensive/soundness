@@ -82,7 +82,7 @@ object Period:
 // `Instant over X` (in that timeline's seconds), a `Timespan` for a `Timestamp`/`Moment`. Ordering
 // uses the runtime `Comparable`, not hypotenuse's inline operators, since the point is abstract
 // here.
-case class Period[point](start: point, finish: point):
+case class Period[point](start: point, finish: point) derives Discernible:
   def duration(using subtractable: point is Subtractable by point): subtractable.Result =
     subtractable.subtract(finish, start)
 

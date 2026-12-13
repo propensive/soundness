@@ -56,10 +56,10 @@ object Async:
         case AlreadyComplete => m"the promise was already completed"
         case Timeout         => m"the operation timed out"
 
-    enum Reason:
+    enum Reason derives Discernible:
       case Cancelled, Incomplete, AlreadyComplete, Timeout
 
   case class Error(reason: Async.Error.Reason)(using Diagnostics)
-  extends fulminate.Error(reason.communicate)
+  extends fulminate.Error(reason.communicate) derives Discernible
 
 sealed trait Async

@@ -54,7 +54,7 @@ object Ranking:
 // How `Dag#layered` assigns each node to a layer. `LongestPath` places every node one layer
 // below its deepest dependency, so sources share layer 0; `Balanced` then pulls every node
 // with dependents down to the layer above its shallowest dependent, shortening long edges.
-enum Ranking:
+enum Ranking derives Discernible:
   case LongestPath, Balanced
 
 object Layering:

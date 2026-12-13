@@ -238,7 +238,7 @@ object Socket:
 
   // ConnectionError → Socket.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Accept      extends Reason(1)
       case Transmit    extends Reason(2)
       case Close       extends Reason(3)

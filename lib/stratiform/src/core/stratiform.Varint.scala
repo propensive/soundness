@@ -113,7 +113,7 @@ object Varint:
         case Overflow  => m"the varint encodes a value that does not fit in 64 bits"
         case Overlong  => m"the varint is not minimal — its last byte carries no payload bits"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Truncated extends Reason(1)
       case Overflow  extends Reason(2)
       case Overlong  extends Reason(3)

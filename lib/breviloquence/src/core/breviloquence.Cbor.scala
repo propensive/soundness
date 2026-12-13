@@ -1478,7 +1478,7 @@ object Cbor extends Cbor1, Dynamic:
         case BadSimpleValue(offset, value) =>
           m"an invalid simple value $value was found at byte $offset"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Truncated(offset: Long) extends Reason(1)
       case Reserved(offset: Long, byte: Int) extends Reason(2)
       case BadSimpleValue(offset: Long, value: Int) extends Reason(3)

@@ -85,7 +85,7 @@ object Pdf:
     val source = DataSource(bytes)
     Pdf(source, Xref.load(source), Version(1, 7))
 
-  case class Version(major: Int, minor: Int)
+  case class Version(major: Int, minor: Int) derives Discernible
 
   // An embedded file from the `/EmbeddedFiles` name tree. Its metadata is materialized, but
   // `data` still reads through the document, so an `Attachment` is confined to the scope;
@@ -151,7 +151,7 @@ object Pdf:
 
   // PdfError → Pdf.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case NotPdf                                       extends Reason(1)
       case Truncated                                    extends Reason(2)
       case MissingStartxref                             extends Reason(3)
@@ -233,7 +233,7 @@ object Pdf:
   // PdfFont → Pdf.Font
   object Font:
     // The standard fourteen, each with the PostScript name a `/BaseFont` entry gives it.
-    enum Standard(val baseFont: Text):
+    enum Standard(val baseFont: Text) derives Discernible:
       case Helvetica            extends Standard(t"Helvetica")
       case HelveticaBold        extends Standard(t"Helvetica-Bold")
       case HelveticaOblique     extends Standard(t"Helvetica-Oblique")
@@ -528,7 +528,7 @@ object Pdf:
     // A PDF date (ISO 32000-2 §7.9.4): local time with an *optional* UTC offset — absence
     // means the relationship to UTC is unknown, so a zoneless `Timestamp` carries the moment
     // and the offset rides alongside only when the file stated one.
-    case class Timing(timestamp: Timestamp, offset: Optional[Duration])
+    case class Timing(timestamp: Timestamp, offset: Optional[Duration]) derives Discernible
 
     // `D:YYYYMMDDHHmmSS±HH'mm'`, everything after the year optional; a malformed date is
     // `Unset`, never an error, since real files abound with slightly-wrong dates.
@@ -1028,7 +1028,7 @@ object Pdf:
 
   // Where a link, bookmark or navigation action lands: a page — by position in the flattened
   // page sequence — and how the viewer should fit it.
-  enum Destination:
+  enum Destination derives Discernible:
     import anticipation.*
     import contingency.*
     import denominative.*

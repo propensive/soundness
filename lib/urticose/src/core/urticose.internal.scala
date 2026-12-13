@@ -113,6 +113,9 @@ object internal:
     object Ipv4:
       inline given underlying: Underlying[Ipv4, Int] = !!
 
+      // An address is its 32 bits, so it is compared as that `Int`.
+      given discernible: Ipv4 is Discernible = summon[Int is Discernible]
+
       given showable: Ipv4 is Showable = ip =>
         t"${ip.byte0}.${ip.byte1}.${ip.byte2}.${ip.byte3}"
 
@@ -342,11 +345,23 @@ object internal:
         case other =>
           abort(IpAddress.Error(SubnetWrongFormat(other.size)))
 
-  case class Ipv4Subnet(ipv4: Ipv4, size: Int):
+  case class Ipv4Subnet(ipv4: Ipv4, size: Int) derives Discernible:
     // Masked on both sides, since a subnet constructed directly may have host bits set.
     def has(address: Ipv4): Boolean = address.subnet(size) == ipv4.subnet(size)
 
-  object Ipv6:
+  // A host is told by its kind, and then by the text which `hostShowable` gives, which is one
+  // text for each address or name of that kind. The instance sits in a parent of `Ipv6`'s
+  // companion, where a `Host` finds it, beneath the instance `Ipv6` derives, so that an `Ipv6`
+  // is still compared by its own.
+  trait HostDiscernible:
+    given hostDiscernible: urticose.Host is Discernible = Discernible.by[urticose.Host]
+      ( host => host match
+          case _: Hostname => 0
+          case _: Ipv6     => 1
+          case _           => 2,
+        host => host.show )
+
+  object Ipv6 extends HostDiscernible:
     lazy val Localhost: Ipv6 = apply(0, 0, 0, 0, 0, 0, 0, 1)
 
     // The sixteen octets in network order, as a resolver or a DNS `AAAA` record carries them;
@@ -433,7 +448,7 @@ object internal:
         ( pack(groups.keep(4).map(parseGroup)),
           pack(groups.skip(4).map(parseGroup)) )
 
-  case class Ipv6(highBits: Long, lowBits: Long) derives Quotable
+  case class Ipv6(highBits: Long, lowBits: Long) derives Quotable, Discernible
 
   // The octets in network order, four or sixteen: what each address's `Encodable in Data`
   // produces, as one extension over the union (a given cannot target a union), here in the
@@ -483,7 +498,7 @@ object internal:
         case other =>
           abort(IpAddress.Error(SubnetWrongFormat(other.size)))
 
-  case class Ipv6Subnet(ipv6: Ipv6, size: Int):
+  case class Ipv6Subnet(ipv6: Ipv6, size: Int) derives Discernible:
     // Masked on both sides, since a subnet constructed directly may have host bits set.
     def has(address: Ipv6): Boolean = address.subnet(size) == ipv6.subnet(size)
 

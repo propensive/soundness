@@ -72,7 +72,7 @@ object Boxes:
       lowerQuartile: Double,
       median:        Double,
       upperQuartile: Double,
-      maximum:       Double )
+      maximum:       Double ) derives Discernible
 
   case class Fit(bands: Bands, ordinate: Scale, summaries: Sequence[Summary])
 

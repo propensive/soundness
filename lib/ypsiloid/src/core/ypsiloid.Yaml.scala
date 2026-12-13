@@ -697,7 +697,7 @@ object Yaml extends Yaml1, Dynamic:
         column:              Int,
         override val offset: Optional[Int] = Unset,
         override val length: Optional[Int] = Unset )
-    extends Format.Position:
+    extends Format.Position derives Discernible:
       def describe: Text = ("line "+line+", column "+column).tt
 
       // `line`/`column` are 1-based here; the public span is 0-based.
@@ -6856,7 +6856,7 @@ object Yaml extends Yaml1, Dynamic:
         case NotType(found, expected) => m"the YAML value had type $found instead of $expected"
         case Absent                   => m"the YAML value was not present"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case NotType(found: Yaml.Primitive, expected: Yaml.Primitive) extends Reason(1)
       case Absent extends Reason(2)
 

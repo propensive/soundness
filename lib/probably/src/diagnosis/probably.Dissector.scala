@@ -124,7 +124,7 @@ object Dissector extends Diagnostician:
   private class Unsupported(val reason: String) extends java.lang.RuntimeException(reason)
 
   // How finely a predicate is instrumented; each is tried in turn until one compiles.
-  private enum Depth:
+  private enum Depth derives Discernible:
     case Full, Shallow, Value
 
   private val cache: juc.ConcurrentHashMap[(Text, Int, Int, Boolean, Boolean), Optional[Compiled]] =

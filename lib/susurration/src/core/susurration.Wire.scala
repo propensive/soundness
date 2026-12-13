@@ -55,7 +55,7 @@ object Wire:
       case Reason.Trailing(count)   => m"$count bytes followed the end of the message"
       case Reason.Negative          => m"a negative integer was found where none is permitted"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Truncated extends Reason(1)
       case Oversized(length: Long) extends Reason(2)
       case Trailing(count: Int) extends Reason(3)

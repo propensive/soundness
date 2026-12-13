@@ -56,7 +56,7 @@ object PrivateKey:
       case Reason.Unsupported(detail)       => m"the key uses an unsupported $detail"
       case Reason.PublicKeyAbsent           => m"the key does not carry its public key"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Malformed(detail: Text) extends Reason(1)
       case Mismatch(expected: Text, found: Text) extends Reason(2)
       case Encrypted extends Reason(3)

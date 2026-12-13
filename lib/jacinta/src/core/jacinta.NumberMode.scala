@@ -39,7 +39,7 @@ object NumberMode:
 // 15-nibble fast path. Numbers that fit the fast path are unaffected and
 // continue to be emitted as a numerically-decoded `Long` (integers) or
 // `Double` (floats); the mode only changes the >15-nibble path.
-enum NumberMode:
+enum NumberMode derives Discernible:
   // For >15-nibble inputs, accumulate digits in a `Bcd.Builder` and emit a
   // `Bcd` (`Array[Double]` packed via raw bits). Preserves full precision
   // via a per-number heap allocation. This is the current behavior and

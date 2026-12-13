@@ -52,7 +52,7 @@ object Hsv:
 
       Srgb(red, green, blue)
 
-case class Hsv(hue: Angle, saturation: Double, value: Double) extends Color:
+case class Hsv(hue: Angle, saturation: Double, value: Double) extends Color derives Discernible:
   type Form = Hsv
 
   def saturate: Hsv             = Hsv(hue, 1, value)

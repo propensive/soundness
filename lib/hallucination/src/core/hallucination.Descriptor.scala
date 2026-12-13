@@ -49,7 +49,7 @@ import murmuration.to
 // `soundness` umbrella; reach it via `hallucination.Descriptor`.
 @unexported
 object Descriptor:
-  case class Entry(label: Text, depth: Int)
+  case class Entry(label: Text, depth: Int) derives Discernible
 
   val rgb: Descriptor = Descriptor.of[Rgb]
   val rgba: Descriptor = Descriptor.of[Rgba]
@@ -64,7 +64,7 @@ object Descriptor:
         Entry(constValue[Channel.Label[head]].tt, constValue[Channel.Bits[head]]) ::
           entries[tail]
 
-case class Descriptor(entries: List[Descriptor.Entry]):
+case class Descriptor(entries: List[Descriptor.Entry]) derives Discernible:
   val totalBits: Int =
     val depths: List[Int] = entries.map(_.depth)
     depths.total

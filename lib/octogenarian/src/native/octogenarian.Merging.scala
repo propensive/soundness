@@ -65,7 +65,7 @@ private[octogenarian] object Merging:
       base:    Optional[(Int, Git.Hash)],
       ours:    Optional[(Int, Git.Hash)],
       theirs:  Optional[(Int, Git.Hash)],
-      content: Optional[Data] )
+      content: Optional[Data] ) derives Discernible
 
   case class Result(merged: Workspace.Snapshot, conflicts: List[Conflict]):
     def clean: Boolean = conflicts == Nil

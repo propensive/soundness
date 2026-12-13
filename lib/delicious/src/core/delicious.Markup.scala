@@ -100,7 +100,7 @@ object Markup:
     def apply(word: Text): Optional[Role] = values.find(_.word == word).getOrElse(Unset)
 
   // The part a node plays in the tree which explains a failed contextual resolution.
-  enum Role(val glyph: Text):
+  enum Role(val glyph: Text) derives Discernible:
     case Resolving extends Role(t"■")
     case Candidate extends Role(t"▪")
     case Requires  extends Role(t"✗")
@@ -252,7 +252,7 @@ object Markup:
   def plain(text: Text): Text =
     if !marked(text) then text else parse(text).map(_.plain).join
 
-enum Markup:
+enum Markup derives Discernible:
   case Textual(text: Text)
 
   case Typed

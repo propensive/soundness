@@ -53,7 +53,7 @@ import vacuous.*
 import zephyrine.*
 import murmuration.to
 
-enum LongNameFormat:
+enum LongNameFormat derives Discernible:
   case Pax
   case Gnu
 

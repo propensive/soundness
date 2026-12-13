@@ -225,7 +225,7 @@ object Path:
         case Reason.DifferentRoots => m"it does not have the same root as the source"
         case Reason.InvalidName    => m"the name is not valid"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case RootParent     extends Reason(1)
       case InvalidRoot    extends Reason(2)
       case DifferentRoots extends Reason(3)

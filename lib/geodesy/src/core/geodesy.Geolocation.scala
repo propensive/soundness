@@ -131,7 +131,7 @@ object Geolocation:
 
   // GeolocationError → Geolocation.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case MissingEquals       extends Reason(1)
       case MultipleEquals      extends Reason(2)
       case BadScheme           extends Reason(3)
@@ -158,4 +158,4 @@ case class Geolocation
     altitude:    Optional[Double] = Unset,
     crs:         Optional[Text]   = Unset,
     uncertainty: Optional[Double] = Unset,
-    parameters:  Map[Text, Text]  = Map() )
+    parameters:  Map[Text, Text]  = Map() ) derives Discernible

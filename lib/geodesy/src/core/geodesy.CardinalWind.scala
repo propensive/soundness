@@ -44,5 +44,5 @@ object CardinalWind:
     case South => t"S"
     case West  => t"W"
 
-enum CardinalWind:
+enum CardinalWind derives Discernible:
   case North, East, South, West

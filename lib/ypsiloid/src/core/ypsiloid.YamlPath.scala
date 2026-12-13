@@ -150,7 +150,7 @@ object YamlPath extends Root(""):
   case class Error(reason: YamlPath.Error.Reason, offset: Int)(using Diagnostics)
   extends fulminate.Error(134, 2, reason.number)(m"the YAML path was not valid because $reason")
 
-case class YamlPath(path: Path on YamlPath = YamlPath):
+case class YamlPath(path: Path on YamlPath = YamlPath) derives Discernible:
   def apply(ordinal: Ordinal): YamlPath = YamlPath(path / ordinal)
   def apply(text: Text): YamlPath = YamlPath(path / text)
 

@@ -64,7 +64,7 @@ object Factoradic:
 
     Factoradic(recur(sequence, Factorial.sequence(sequence.size), 0))
 
-case class Factoradic(number: BigInt):
+case class Factoradic(number: BigInt) derives Discernible:
   def expand: List[Int] =
     @tailrec
     def recur(current: BigInt, sequence: List[BigInt], result: List[Int]): List[Int] =

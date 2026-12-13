@@ -65,7 +65,7 @@ private[hallucination] object JpegMarker:
 
 // The coding process of a frame. Hierarchical, lossless and arithmetic-coded frames are rejected
 // during parsing, so only these two Huffman-coded DCT processes reach the decoder.
-private[hallucination] enum JpegCoding:
+private[hallucination] enum JpegCoding derives Discernible:
   case Sequential, Progressive
 
 private[hallucination] final case class JpegDimensions(width: Int, height: Int)

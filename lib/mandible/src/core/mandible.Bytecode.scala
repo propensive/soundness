@@ -137,7 +137,7 @@ object Bytecode:
         case _: jlca.StackMapFrameInfo.UninitializedVerificationTypeInfo =>
           L(t"uninit")
 
-  enum Frame:
+  enum Frame derives Discernible:
     case Z, B, C, S, I, J, F, D
     case L(name: Text)
     case Array(frame: Frame)
@@ -1478,7 +1478,7 @@ case class Bytecode
   ( sourceFile:   Optional[Text],
     instructions: List[Bytecode.Instruction],
     maxStack:     Int,
-    maxLocals:    Int ):
+    maxLocals:    Int ) derives Discernible:
 
   def embed(codepoint: Codepoint): Bytecode =
     val instructions2 = instructions.map: (instruction: Bytecode.Instruction) =>

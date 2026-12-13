@@ -41,4 +41,4 @@ import fulminate.*
 // `char.highSurrogate`).
 object Character:
   case class Error(text: Text)(using Diagnostics)
-  extends fulminate.Error(25, 4, 0)(m"$text is not a single character")
+  extends fulminate.Error(25, 4, 0)(m"$text is not a single character") derives Discernible

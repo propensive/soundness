@@ -133,7 +133,7 @@ object Acme:
 
     // The authority's own refusals are the types of its problem documents (RFC 8555 §6.7,
     // `urn:ietf:params:acme:error:…`); the rest are failures to reach it or to understand it.
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case RateLimited(seconds: Optional[Long], detail: Text) extends Reason(1)
       case Unauthorized(detail: Text)                         extends Reason(2)
       case RejectedIdentifier(detail: Text)                   extends Reason(3)
@@ -205,7 +205,7 @@ object Acme:
       case other          => abort(Error(Error.Reason.Malformed(t"the status $other is unknown")))
 
   // The states of an order, an authorization and a challenge (RFC 8555 §7.1.6).
-  enum Status:
+  enum Status derives Discernible:
     case Pending, Ready, Processing, Valid, Invalid, Deactivated, Expired, Revoked
 
   // The ways of showing control of a name. `authorization.challenge[Acme.Http01]` chooses one;
@@ -236,7 +236,7 @@ object Acme:
   // `Divulgence` to make; a store which writes one somewhere must see that nobody else can
   // read it.
   object Store:
-    case class Enrolment(url: Text, key: Pem)
+    case class Enrolment(url: Text, key: Pem) derives Discernible
     case class Holding(key: Pem, chain: List[Certificate])
 
     // A store which lasts as long as it is referred to.
@@ -269,7 +269,7 @@ object Acme:
   case class Upkeep(check: Long = 60000L, retry: Long = 60000L, ceiling: Long = 3600000L)
 
   // The span in which an authority suggests a certificate be renewed (RFC 9773 §4.2).
-  case class Window(start: Instant over Unix, finish: Instant over Unix)
+  case class Window(start: Instant over Unix, finish: Instant over Unix) derives Discernible
 
   // When a certificate is due to be renewed if its authority does not say: two-thirds of the
   // way through its life, from its own dates, whatever that life is.

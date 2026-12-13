@@ -137,7 +137,7 @@ private[pneumatic] final class XzCompressorEngine(preset: Int, checkType: Int) e
       emitSegment()
       emit(XzContainer.indexAndFooter(records, checkType))
 
-private enum XzPhase:
+private enum XzPhase derives Discernible:
   case StreamHeader, BlockHeader, BlockData, BlockCheck, Index
 
 // The `.xz` container decoder, streaming: framing is parsed from the compressed bytes as they

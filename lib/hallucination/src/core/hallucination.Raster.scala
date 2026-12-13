@@ -179,7 +179,7 @@ object Raster:
 
   // RasterError → Raster.Error
   object Error:
-    enum Reason:
+    enum Reason derives Discernible:
       case BadSignature, BadCrc, Truncated, UnsupportedVariant, Bitstream, Huffman, InvalidTransform
 
   case class Error

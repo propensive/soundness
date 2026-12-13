@@ -47,7 +47,7 @@ object Io:
     enum Operation:
       case Read, Write, Create, Copy, Move, Delete, Metadata, Open, Access
 
-    enum Reason:
+    enum Reason derives Discernible:
       case
         PermissionDenied, Nonexistent, AlreadyExists, IsNotDirectory, IsDirectory,
         DirectoryNotEmpty, NotSameVolume, Unsupported, Cycle, Busy, ReadOnly, TooManyLinks,

@@ -81,4 +81,4 @@ case class Termios
     extensions:      Boolean = true,
     translateReturn: Boolean = true,
     flowControl:     Boolean = true,
-    postprocessing:  Boolean = true )
+    postprocessing:  Boolean = true ) derives Discernible

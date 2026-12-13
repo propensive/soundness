@@ -74,7 +74,7 @@ case class Scope
 
     case _ => Unset
 
-enum Kind:
+enum Kind derives Discernible:
   case Val, Def, Type, Class
 
 // One member of a class, by declaration: its name, kind and declared type — for a method, the

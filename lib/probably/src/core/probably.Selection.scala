@@ -45,11 +45,11 @@ import vacuous.*
 import murmuration.to
 
 object Selection:
-  enum Term:
+  enum Term derives Discernible:
     case Identifier(name: Text)   // a stable moniker, or a 6-hex-digit hash
     case Glob(pattern: Text)      // matched against names and slash-joined name paths
 
-  enum Constraint:
+  enum Constraint derives Discernible:
     case Membership(axis: Text, values: Set[Text])
     case Least(axis: Text, limit: Double, inclusive: Boolean)
     case Most(axis: Text, limit: Double, inclusive: Boolean)

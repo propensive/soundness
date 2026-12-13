@@ -32,5 +32,5 @@
                                                                                                   */
 package anthology
 
-enum Importance:
+enum Importance derives Discernible:
   case Info, Warning, Error

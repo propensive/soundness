@@ -80,7 +80,7 @@ object DagDiagram:
   given printable: [node: Showable] => (style: Style[Text]) => DagDiagram[node] is Printable =
     (diagram, termcap) => (diagram.render[Text] { node => t"▪ $node" }).join(t"\n")
 
-  enum Tile:
+  enum Tile derives Discernible:
     case Space, CornerNe, Vertical, TeeE, Horizontal, TeeN, Crossing, Junction
     case CornerNw, CornerSe, CornerSw, TeeW, TeeS, Node
 

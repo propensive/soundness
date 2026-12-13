@@ -596,7 +596,7 @@ object Specification:
   // (read as a `List`), or any number each under a name (read as a `Map[Text, _]`). The
   // specification's macro applies the multiplicity itself, so an `Intensional` instance describes
   // the single value only.
-  enum Multiplicity:
+  enum Multiplicity derives Discernible:
     import anticipation.*
 
     case One, Optional, Many, Keyed, Series

@@ -122,7 +122,7 @@ object Svg:
 
   // SvgError → Svg.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case NotAnSvg(label: Text)                   extends Reason(1)
       case MalformedPathData(data: Text)           extends Reason(2)
       case MalformedColor(color: Text)             extends Reason(3)
@@ -142,7 +142,7 @@ object Svg:
 
   // The units an `<svg>` element's `width` and `height` may carry; a bare number is user units.
   // (`Units`, not `Unit`, which would shadow `scala.Unit` throughout this object.)
-  enum Units(val suffix: Text):
+  enum Units(val suffix: Text) derives Discernible:
     case Em      extends Units(t"em")
     case Ex      extends Units(t"ex")
     case Px      extends Units(t"px")
@@ -158,7 +158,7 @@ object Svg:
     given showable: ViewBox is Showable = box =>
       t"${box.x.show} ${box.y.show} ${box.width.show} ${box.height.show}"
 
-  case class ViewBox(x: Float, y: Float, width: Float, height: Float)
+  case class ViewBox(x: Float, y: Float, width: Float, height: Float) derives Discernible
 
   case class Error(reason: Svg.Error.Reason)(using Diagnostics)
   extends fulminate.Error(130, 1, reason.number)(m"the SVG could not be parsed because $reason")
@@ -804,7 +804,7 @@ object Svg:
       transforms: List[Transform]     = Nil,
       style:      Optional[Css.Style] = Unset,
       id:         Optional[Svg.Id]    = Unset )
-  extends Figure:
+  extends Figure derives Discernible:
     import anticipation.*
     import gossamer.*
     import spectacular.*
@@ -965,7 +965,7 @@ object Svg:
     import vacuous.*
 
     // Where the text sits relative to its position: `text-anchor`.
-    enum Anchor:
+    enum Anchor derives Discernible:
       case Start, Middle, End
 
       def text: Text = this match
@@ -975,7 +975,7 @@ object Svg:
 
     // Which line of the text the position lies on: `dominant-baseline`. Unset leaves it to the
     // renderer, which is the alphabetic baseline.
-    enum Baseline:
+    enum Baseline derives Discernible:
       case Alphabetic, Middle, Hanging
 
       def text: Text = this match

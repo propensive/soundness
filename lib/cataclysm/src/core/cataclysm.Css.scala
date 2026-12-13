@@ -250,7 +250,7 @@ object Css:
         case UnknownDescriptor(rule, name) =>
           m"$name is not a recognized descriptor of the @$rule rule"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case UnterminatedComment         extends Reason(1)
       case UnterminatedString          extends Reason(2)
       case UnexpectedEnd               extends Reason(3)

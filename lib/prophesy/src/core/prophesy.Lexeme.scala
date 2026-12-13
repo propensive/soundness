@@ -35,7 +35,7 @@ package prophesy
 import anticipation.*
 
 object Lexeme:
-  enum Bracket:
+  enum Bracket derives Discernible:
     case Round, Square, Brace
 
 // The alphabet of "significant values" a keyword-completion pattern matches against: the
@@ -49,7 +49,7 @@ object Lexeme:
 // by text, not by the tokenizer's classification. `Break` marks a statement boundary (a line
 // break whose continuation is not more deeply indented); a line break that merely continues
 // an expression contributes nothing. `Start` marks the beginning of the input.
-enum Lexeme:
+enum Lexeme derives Discernible:
   case Keyword(word: Text)
   case Symbol(glyph: Text)
   case Open(bracket: Lexeme.Bracket)

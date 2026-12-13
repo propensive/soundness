@@ -123,4 +123,4 @@ object Authority:
 case class Authority
   ( host: Host,
     userInfo: Optional[Text] = Unset,
-    port: Optional[Int] = Unset )
+    port: Optional[Int] = Unset ) derives Discernible

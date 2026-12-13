@@ -156,7 +156,7 @@ object Compiler:
     // `updates`.
     def notices: List[Notice] = noticeList.reverse
 
-  enum Result:
+  enum Result derives Discernible:
     case Failure
     case Success
     case Crash(error: StackTrace)

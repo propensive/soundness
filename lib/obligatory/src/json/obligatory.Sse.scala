@@ -207,4 +207,4 @@ case class Sse
   ( event: Text           = "message",
     data:  List[Text]     = Nil,
     id:    Optional[Text] = Unset,
-    retry: Optional[Long] = Unset )
+    retry: Optional[Long] = Unset ) derives Discernible

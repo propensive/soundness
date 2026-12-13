@@ -78,6 +78,10 @@ object protointernal:
           (duration.normalize.value*1_000_000_000L).toLong
 
   object Instant:
+    // An instant is its count of ticks, so it is compared as that `Long`, in any chronometry.
+    given discernible: [instant <: Instant] => instant is Discernible =
+      Universal.cast[instant is Discernible](summon[Long is Discernible])
+
     // What an `Instant`'s ticks mean is fixed by its phantom `Transport` — the timeline's
     // `Resolution` is a typeclass, not runtime state — so a rendering which is always available
     // (no context parameters) can only show the raw tick count. The hourglass keeps it from

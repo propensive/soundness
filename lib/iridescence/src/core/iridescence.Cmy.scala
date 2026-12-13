@@ -53,5 +53,5 @@ object Cmy:
   given srgb: Cmy is Perceptual in Srgb =
     color => Srgb(1 - color.cyan, 1 - color.magenta, 1 - color.yellow)
 
-case class Cmy(cyan: Double, magenta: Double, yellow: Double) extends Color:
+case class Cmy(cyan: Double, magenta: Double, yellow: Double) extends Color derives Discernible:
   type Form = Cmy

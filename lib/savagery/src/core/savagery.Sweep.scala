@@ -32,5 +32,5 @@
                                                                                                   */
 package savagery
 
-enum Sweep:
+enum Sweep derives Discernible:
   case Clockwise, Counterclockwise

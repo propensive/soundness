@@ -98,5 +98,5 @@ object Molecule:
 
 case class Molecule
   ( elements: Map[Chemical.Element, Int], charge: Int, state: Optional[PhysicalState] = Unset )
-extends Molecular:
+extends Molecular derives Discernible:
   def molecule: Molecule = this

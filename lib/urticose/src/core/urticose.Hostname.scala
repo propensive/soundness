@@ -107,7 +107,7 @@ object Hostname:
         case EmptyDnsLabel(n)    => m"a DNS label cannot be empty"
         case InitialDash(label)  => m"the DNS label $label begins with a dash which is not allowed"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case LongDnsLabel(label: Text) extends Reason(1)
       case LongHostname              extends Reason(2)
       case InvalidChar(char: Char)   extends Reason(3)
@@ -116,5 +116,6 @@ object Hostname:
 
   case class Error(text: Text, reason: Hostname.Error.Reason)(using Diagnostics)
   extends fulminate.Error(100, 10, reason.number)(m"the hostname is not valid because $reason")
+  derives Discernible
 
-case class Hostname(dnsLabels: DnsLabel*)
+case class Hostname(dnsLabels: DnsLabel*) derives Discernible

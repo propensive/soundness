@@ -71,7 +71,7 @@ object MediaType:
 
   // MediaTypeError → MediaType.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case NotOneSlash              extends Reason(1)
       case MissingParam             extends Reason(2)
       case InvalidGroup             extends Reason(3)
@@ -90,14 +90,14 @@ object MediaType:
 
   case class Error(value: Text, reason: MediaType.Error.Reason)(using Diagnostics)
   extends fulminate.Error(81, 1, reason.number)
-    ( m"the value $value is not a valid media type; ${reason.message}" )
+    ( m"the value $value is not a valid media type; ${reason.message}" ) derives Discernible
 
 case class MediaType
   ( group:      Media.Group,
     subtype:    Media.Subtype,
     suffixes:   List[Media.Suffix] = Nil,
     parameters: List[(Text, Text)] = Nil )
-extends Dynamic:
+extends Dynamic derives Discernible:
   private def suffixString: Text = suffixes.map { (s: Media.Suffix) => t"+${s.name}" }.join
   def basic: Text = t"${group.name}/${subtype.name}$suffixString"
   def base: MediaType = MediaType(group, subtype, suffixes)

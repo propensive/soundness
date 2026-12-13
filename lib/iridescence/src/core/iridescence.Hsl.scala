@@ -60,7 +60,7 @@ object Hsl:
 
         Srgb(convert(color.hue + third), convert(color.hue), convert(color.hue - third))
 
-case class Hsl(hue: Angle, saturation: Double, lightness: Double) extends Color:
+case class Hsl(hue: Angle, saturation: Double, lightness: Double) extends Color derives Discernible:
   type Form = Hsl
 
   def saturate: Hsl               = Hsl(hue, 1, lightness)

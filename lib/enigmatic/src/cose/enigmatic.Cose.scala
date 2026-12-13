@@ -371,7 +371,7 @@ object Cose:
         case AlgorithmMismatch(want, got) =>
           m"expected COSE algorithm $want but found $got"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case MalformedStructure                              extends Reason(1)
       case UnknownTag(tag: Long)                           extends Reason(2)
       case UnsupportedAlgorithm(id: Long)                  extends Reason(3)

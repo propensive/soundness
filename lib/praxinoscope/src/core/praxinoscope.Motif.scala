@@ -55,10 +55,10 @@ object Motif:
   // complement, and a capturing group carries its 1-based index while a non-capturing group
   // carries `Unset`.
   object Node:
-    enum Anchor derives Quotable:
+    enum Anchor derives Quotable, Discernible:
       case Start, End, WordBoundary, NonWordBoundary, LineStart, LineEnd
 
-  enum Node:
+  enum Node derives Discernible:
     case Empty
     case Literal(codepoint: Int)
     case Klass(ranges: Ranges)
@@ -566,7 +566,7 @@ object Motif:
         case InvalidPosixClass   => m"the POSIX character class name is not recognised"
         case UnknownUnicodeClass => m"the Unicode class name is not recognised"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case UnclosedGroup        extends Reason(1)
       case NotInGroup           extends Reason(2)
       case UnexpectedChar       extends Reason(3)
@@ -592,6 +592,7 @@ object Motif:
   case class Error(index: Int, reason: Motif.Error.Reason)(using Diagnostics)
   extends fulminate.Error(33, 1, reason.number)
     ( m"the regular expression could not be compiled because $reason at $index" )
+  derives Discernible
 
   object Program:
     import contingency.*
@@ -962,7 +963,7 @@ object Motif:
   // codepoints today, though nothing here assumes more than an ordering and an upper bound. The
   // constructor is private because it admits unnormalized bounds; every public constructor and
   // operation preserves the invariant.
-  case class Ranges private(spans: List[Int]):
+  case class Ranges private(spans: List[Int]) derives Discernible:
 
     def vacant: Boolean = spans == Ranges.empty.spans
 

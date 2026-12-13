@@ -54,7 +54,7 @@ object StackTrace:
     // What a frame turned out to be, once resolved against the definitions the compiler recorded.
     // Everything from `Bridge` onwards is plumbing the compiler synthesized, which renderers may
     // reasonably dim or drop.
-    enum Kind:
+    enum Kind derives Discernible:
       case Method, Lambda, Value, Class, Constructor, Extension, Default
       case Bridge, Forwarder, Initializer, Specialized, Synthetic
 
@@ -67,7 +67,8 @@ object StackTrace:
     // class and the method in separate columns can keep doing so. `path` is the full source path,
     // of which a stack trace records only the last segment.
     case class Source
-      ( path: Text, owner: Text, name: Text, kind: Kind, code: Optional[Text] = Unset ):
+      ( path: Text, owner: Text, name: Text, kind: Kind, code: Optional[Text] = Unset )
+    derives Discernible:
 
       def definition: Text = if owner.s.isEmpty then name else (owner.s+"."+name.s).tt
 
@@ -232,6 +233,7 @@ object StackTrace:
           ("$qmark".tt, '?'), ("$at".tt, '@') )
 
   case class Marker(jvm: Text, glyph: Text, meaning: Text, kind: Optional[Frame.Kind] = Unset)
+  derives Discernible
 
   // Each glyph `rewrite` produces, with what it means; a number following a glyph is the
   // compiler's own numbering, in subscript, and `⁅…⁆` brackets a package file's name.

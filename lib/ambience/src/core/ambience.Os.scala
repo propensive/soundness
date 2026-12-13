@@ -54,6 +54,6 @@ object Os:
     else if lower.starts(t"aix") then Aix
     else Other(name)
 
-enum Os:
+enum Os derives Discernible:
   case Linux, MacOs, Windows, FreeBsd, OpenBsd, NetBsd, Solaris, Aix
   case Other(name: Text)

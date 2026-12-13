@@ -46,5 +46,5 @@ object Rendition:
 // The form a symbol reference is presented in — its declaration, its located
 // name, its full name, or the default — carried by every markup node. Not
 // visual styling, despite the `style` attribute it is parsed from.
-enum Rendition:
+enum Rendition derives Discernible:
   case Default, Declaration, Located, Full

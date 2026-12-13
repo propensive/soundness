@@ -42,7 +42,7 @@ import vacuous.*
 import murmuration.to
 
 private[facsimile] object Xref:
-  enum Entry:
+  enum Entry derives Discernible:
     case Free
     case Direct(offset: Long, generation: Int)
     case Compressed(container: Int, index: Int)

@@ -1086,6 +1086,7 @@ object Protobuf extends Protobuf1:
 
   case class Error(reason: Protobuf.Error.Reason)(using Diagnostics)
   extends fulminate.Error(111, 1, 0)(m"the protobuf data was not valid: $reason")
+  derives Discernible
 
 // A single Protocol Buffers wire value, tagged with its wire type — the `Form` of
 // `Encodable`/`Decodable in Protobuf`. `Repeated` carries every occurrence of a

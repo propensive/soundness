@@ -39,4 +39,4 @@ import vacuous.*
 object Holiday:
   given comparable: Holiday is Comparable = summon[Date is Comparable].on(_.date)
 
-case class Holiday(date: Date, name: Optional[Text])
+case class Holiday(date: Date, name: Optional[Text]) derives Discernible

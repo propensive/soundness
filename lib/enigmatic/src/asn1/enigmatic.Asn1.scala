@@ -705,7 +705,7 @@ object Asn1:
         case NotConstructed(offset, tag) =>
           m"the tag $tag was encoded in primitive form at byte $offset"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Truncated(offset: Long) extends Reason(1)
       case IndefiniteLength(offset: Long) extends Reason(2)
       case NonMinimalLength(offset: Long) extends Reason(3)

@@ -57,7 +57,7 @@ object Decomposition:
   // #1520 and the identical laundering in `yossarian`.)
   given inspectable: Decomposition is Inspectable = _.text
 
-enum Decomposition:
+enum Decomposition derives Discernible:
   case Primitive(typeName: Text, value: Text, ref: Any)
   case Product(name: Text, values: Map[Text, Decomposition], ref: Any)
   case Sequence(name: Text, values: List[Decomposition], ref: Any)

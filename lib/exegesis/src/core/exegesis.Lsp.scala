@@ -782,7 +782,7 @@ object Lsp:
 
       Json.Decodable(Morphology.Whole): json => TextDocumentSyncKind.fromOrdinal(json.as[Int])
 
-  enum TextDocumentSyncKind:
+  enum TextDocumentSyncKind derives Discernible:
     case None, Full, Incremental
 
   object CompletionItemKind:
@@ -825,7 +825,7 @@ object Lsp:
 
       Json.Decodable(Morphology.Whole): json => DocumentHighlightKind.fromOrdinal(json.as[Int] - 1)
 
-  enum DocumentHighlightKind:
+  enum DocumentHighlightKind derives Discernible:
     case Text, Read, Write
 
   object TextDocumentSaveReason:
@@ -864,7 +864,7 @@ object Lsp:
 
       Json.Decodable(Morphology.Whole): json => InlayHintKind.fromOrdinal(json.as[Int] - 1)
 
-  enum InlayHintKind:
+  enum InlayHintKind derives Discernible:
     case Type, Parameter
 
   object FileChangeType:
@@ -2021,7 +2021,7 @@ object Lsp:
     // Each reason carries its JSON-RPC wire code (`code`), alongside the sequential `number` used
     // for the ↯/s.114.1 diagnostic. A fault raised in a handler is converted by `Lsp.listen` into
     // an error response whose `error.code` is the reason's wire code.
-    enum Reason(val number: Int, val code: Int) extends Clarification:
+    enum Reason(val number: Int, val code: Int) extends Clarification derives Discernible:
       case Parse                extends Reason(1, -32700)
       case InvalidRequest       extends Reason(2, -32600)
       case MethodNotFound       extends Reason(3, -32601)

@@ -60,7 +60,7 @@ import vacuous.*
 // only be unlocked process-wide, once, before JSSE initializes — see
 // `Trust.unlock`.
 object Trust:
-  enum Version:
+  enum Version derives Discernible:
     case Tls12, Tls13
     case Tls10, Tls11
 
@@ -70,7 +70,7 @@ object Trust:
       case Tls12 => t"TLSv1.2"
       case Tls13 => t"TLSv1.3"
 
-  enum Revocation:
+  enum Revocation derives Discernible:
     case Required, SoftFail, Unchecked
 
   val Strict: Trust = Trust()

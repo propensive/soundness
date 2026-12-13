@@ -216,7 +216,7 @@ object Regex:
     private[kaleidoscope] def matchGroups(regex: Regex, text: Text)(using Scanner^)
     :   Option[Array[List[Text | Char] | Optional[Text | Char]]^{}]
 
-  enum Greed:
+  enum Greed derives Discernible:
     case Greedy, Reluctant, Possessive
 
     def serialize: Text = this match
@@ -224,7 +224,7 @@ object Regex:
       case Reluctant  => "?".tt
       case Possessive => "+".tt
 
-  enum Quantifier:
+  enum Quantifier derives Discernible:
     case Exactly(start: Int)
     case AtLeast(start: Int)
     case Between(start: Int, end: Int)
@@ -249,7 +249,7 @@ object Regex:
       greed:      Greed       = Greed.Greedy,
       capture:    Boolean     = false,
       charClass:  Boolean     = false,
-      singleChar: Boolean     = false ):
+      singleChar: Boolean     = false ) derives Discernible:
 
     def outerStart: Int = if singleChar && !charClass then start else (start - 1).max(0)
 
@@ -534,7 +534,7 @@ object Regex:
         case ZeroMaximum =>
           m"the maximum number of repetitions must be greater than zero"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case UnclosedGroup       extends Reason(1)
       case ExpectedGroup       extends Reason(2)
       case BadRepetition       extends Reason(3)
@@ -549,9 +549,9 @@ object Regex:
 
   case class Error(index: Int, reason: Regex.Error.Reason)(using Diagnostics)
   extends fulminate.Error(34, 1, reason.number)
-    ( m"the regular expression could not be parsed because $reason at $index" )
+    ( m"the regular expression could not be parsed because $reason at $index" ) derives Discernible
 
-case class Regex(pattern: Text, groups: List[Regex.Group]) extends Formal:
+case class Regex(pattern: Text, groups: List[Regex.Group]) extends Formal derives Discernible:
   // A retag alone: an engine which validates its patterns (RE2) admits them through its own
   // method, `re2`, so that every `Regex in Re2` has been checked against its subset.
   private[kaleidoscope] def to[form: Regex.Engine]: Regex in form = Universal.cast[Regex in form]

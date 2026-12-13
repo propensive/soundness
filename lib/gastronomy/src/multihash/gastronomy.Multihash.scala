@@ -98,7 +98,7 @@ object Multihash:
 
     Multihash(code.toInt, data.skip(afterLength).keep(length.toInt))
 
-  enum Reason:
+  enum Reason derives Discernible:
     case Truncated, Trailing, Oversize
 
   given Reason is Communicable =

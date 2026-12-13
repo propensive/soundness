@@ -51,7 +51,8 @@ object Cielab:
 
 // L*, a* and b*, in that order: `greenRed` is a*, negative toward green and positive toward
 // red, and `blueYellow` is b*, negative toward blue and positive toward yellow.
-case class Cielab(lightness: Double, greenRed: Double, blueYellow: Double) extends Color:
+case class Cielab(lightness: Double, greenRed: Double, blueYellow: Double) extends Color
+derives Discernible:
   type Form = Cielab
 
   def delta(that: Cielab): Double =

@@ -88,7 +88,7 @@ object Month extends MonthRadix:
 
     def subtract(month: Month, day: Int): Anniversary = Anniversary(month, Day(day))
 
-enum Month:
+enum Month derives Discernible:
   case Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec
 
   def numerical: Int = ordinal + 1

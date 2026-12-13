@@ -77,7 +77,7 @@ object Telp:
   object Error:
     // The failure kinds of telp.md §7. These are outcomes of the
     // resolving API, not document errors: they carry no E-codes.
-    enum Reason:
+    enum Reason derives Discernible:
       case Syntax, UnknownKeyword, NonStructDescent, AbsentMember, IndexOutOfRange,
         TypeNotKeyed, KeyNotFound
 

@@ -42,5 +42,5 @@ object Codepoint:
 
   private[digression] val idempotentActions: Pool.Shared[Codepoint] = Pool.Shared()
 
-case class Codepoint(source: Text, line: Int) extends Findable:
+case class Codepoint(source: Text, line: Int) extends Findable derives Discernible:
   def text: Text = Text(s"${source.s.split("/").nn.last}:$line")

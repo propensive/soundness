@@ -43,5 +43,5 @@ object PhysicalState:
     case Gas     => t"(g)"
     case Aqueous => t"(aq)"
 
-enum PhysicalState:
+enum PhysicalState derives Discernible:
   case Solid, Liquid, Gas, Aqueous

@@ -89,3 +89,4 @@ object IpAddress:
 
   case class Error(reason: IpAddress.Error.Reason)(using Diagnostics)
   extends fulminate.Error(100, 2, reason.number)(m"the IP address is not valid because $reason")
+  derives Discernible

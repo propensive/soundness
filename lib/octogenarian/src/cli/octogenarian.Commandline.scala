@@ -226,8 +226,8 @@ object Commandline:
     def recur(remaining: List[element], acc: List[result]): List[result] = remaining match
       case head :: tail =>
         lambda(head) match
-          case result: result @unchecked if result != Unset => recur(tail, result :: acc)
-          case _                                            => recur(tail, acc)
+          case Unset                   => recur(tail, acc)
+          case result: result @unchecked => recur(tail, result :: acc)
 
       case _ => acc.reverse
 

@@ -49,7 +49,7 @@ import vacuous.*
 import xylophone.Xml
 
 object Chart:
-  enum Legend:
+  enum Legend derives Discernible:
     case Hidden, Right, Bottom
 
   enum Axis:
@@ -265,7 +265,7 @@ object Chart:
   // What changed between one drawing of a chart and the next: either the whole chart, because
   // the axes moved to fit the new data, or only the identified parts that differ. A page holding
   // the SVG needs only to replace an element by its identifier, or the whole element.
-  enum Revision:
+  enum Revision derives Discernible:
     case Redraw(svg: Svg)
     case Replace(id: Svg.Id, figure: Figure)
 

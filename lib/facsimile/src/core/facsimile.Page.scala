@@ -42,7 +42,7 @@ import vacuous.*
 import murmuration.to
 
 object Page:
-  enum Rotation:
+  enum Rotation derives Discernible:
     case None, Quarter, Half, ThreeQuarters
 
   // The inheritable page-tree attributes (ISO 32000-2 §7.7.3.4): a child's own entry always

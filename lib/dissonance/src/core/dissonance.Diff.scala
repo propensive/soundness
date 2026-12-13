@@ -219,7 +219,7 @@ object Diff:
   case class Chunk[element]
     ( position: Int, rightPosition: Int, dels: List[Del[element]], inss: List[Ins[element]] )
 
-case class Diff[element](edits: Diff.Edit[element]*):
+case class Diff[element](edits: Diff.Edit[element]*) derives Discernible:
   import Diff.{Change, Chunk, Del, Edit, Ins, Par, Sub}
 
   def size: Int = edits.count:

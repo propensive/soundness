@@ -97,5 +97,6 @@ object Clockface:
     def separatorChar(): Text
     def secondSeparator: Text = separator
 
-case class Clockface(hour: Base24, minute: Base60, second: Base60 = 0, nanos: Int = 0):
+case class Clockface(hour: Base24, minute: Base60, second: Base60 = 0, nanos: Int = 0)
+derives Discernible:
   infix def on(date: Date)(using Calendar): Timestamp = Timestamp(date, this)

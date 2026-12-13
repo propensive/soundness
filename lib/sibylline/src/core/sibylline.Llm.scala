@@ -60,7 +60,7 @@ object Llm:
   // The two turn-taking roles a conversation alternates between. The system prompt is not a
   // role: two of the four wire APIs carry it outside the message list, so it is a field of the
   // `Exchange` rather than a message.
-  enum Role:
+  enum Role derives Discernible:
     case User, Assistant
 
   object Id:
@@ -128,7 +128,7 @@ object Llm:
   // Why the model stopped emitting. Decoding is total: a stop reason this vocabulary does not
   // model becomes `Other`, and the code the provider sent is never lost. `ToolCall` is what the
   // tool loop dispatches on.
-  enum Stop:
+  enum Stop derives Discernible:
     case Ended
     case Exhausted
     case ToolCall
@@ -199,7 +199,7 @@ object Llm:
 
   // A tool the model may call: its name, what it does, and the JSON schema of its arguments.
   // The `Toolkit` macro produces these from typed Scala methods; the core only carries them.
-  case class Tool(name: Text, description: Text, parameters: JsonSchema)
+  case class Tool(name: Text, description: Text, parameters: JsonSchema) derives Discernible
 
   // A pure description of one request: everything a dialect needs to encode a wire call.
   // `format`, when set, is the JSON schema the reply's text must conform to; only sibylline

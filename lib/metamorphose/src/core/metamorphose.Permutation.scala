@@ -115,12 +115,13 @@ object Permutation:
 
   case class Error(reason: Permutation.Error.Reason)(using Diagnostics)
   extends fulminate.Error(28, 1, reason.number)(m"could not construct permutation because $reason")
+  derives Discernible
 
 // A permutation of the natural numbers which moves only finitely many of them: it rearranges
 // the first `extent` positions, and fixes every position from `extent` on. So it is not tied to
 // one length: `Permutation(Sequence(0, 2, 1))` and `Permutation(Sequence(0, 2, 1, 3, 4))` are the
 // same permutation, which acts on any sequence of three elements or more.
-case class Permutation(factoradic: Factoradic):
+case class Permutation(factoradic: Factoradic) derives Discernible:
   // The inversion table, most significant digit first: the entry for position `extent - 1`,
   // which is never zero, down to the entry for position 0, which always is.
   private lazy val digits: List[Int] = factoradic.expand

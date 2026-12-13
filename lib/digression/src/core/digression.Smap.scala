@@ -44,18 +44,19 @@ import murmuration.to
 object Smap:
   // One file in a stratum's `*F` table: the name a stack trace records, and the full path, when
   // the SMAP's writer supplied the two-line form (otherwise the path repeats the name).
-  case class File(name: Text, path: Text)
+  case class File(name: Text, path: Text) derives Discernible
 
   // One `*L` entry: `repeat` input lines starting at `inputLine` of file `fileId` map to output
   // lines starting at `outputLine`, each input line covering `increment` output lines.
-  case class Entry(inputLine: Int, fileId: Int, repeat: Int, outputLine: Int, increment: Int):
+  case class Entry(inputLine: Int, fileId: Int, repeat: Int, outputLine: Int, increment: Int)
+  derives Discernible:
     // The input line an output line falls at, if this entry covers it.
     def apply(line: Int): Optional[Int] =
       if increment < 1 || repeat < 1 then Unset
       else if line < outputLine || line >= outputLine + repeat*increment then Unset
       else inputLine + (line - outputLine)/increment
 
-  case class Stratum(files: Map[Int, File], entries: List[Entry]):
+  case class Stratum(files: Map[Int, File], entries: List[Entry]) derives Discernible:
     // The (file id, input line) an output line maps to, from the first entry which covers it.
     def apply(line: Int): Optional[(Int, Int)] =
       @tailrec
@@ -79,11 +80,12 @@ object Smap:
   // Scala compiler does — the binary name of the top-level class whose compilation unit the
   // position lies in, which is what lets a resolver find the class's TASTy without guessing.
   case class Origin(file: Text, path: Text, line: Int, cls: Optional[Text] = Unset)
+  derives Discernible
 
   // What a synthetic output line expands to: the chain of inline origins, innermost first, and
   // the real line of the frame's own file that the chain of calls started from—absent when the
   // SMAP's call-site information ran out before reaching one.
-  case class Expansion(inlined: List[Origin], line: Optional[Int])
+  case class Expansion(inlined: List[Origin], line: Optional[Int]) derives Discernible
 
   // A number, or `Unset` for anything else: the parser's only failure mode for a field.
   private def number(text: String): Optional[Int] =
@@ -183,7 +185,8 @@ object Smap:
 // a `<default>Debug` stratum, when the writer emitted one (as the Scala and Kotlin compilers do),
 // maps it to its inline call site in output numbering, so that following it repeatedly peels one
 // level of inlining at a time until it reaches a real line.
-case class Smap(generated: Text, default: Text, strata: Map[Text, Smap.Stratum]):
+case class Smap(generated: Text, default: Text, strata: Map[Text, Smap.Stratum])
+derives Discernible:
   private lazy val stratum: Optional[Smap.Stratum] = strata.at(default)
   private lazy val debug: Optional[Smap.Stratum] = strata.at((default.s+"Debug").tt)
   private lazy val classes: Optional[Smap.Stratum] = strata.at((default.s+"Class").tt)

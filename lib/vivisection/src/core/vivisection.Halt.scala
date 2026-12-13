@@ -82,6 +82,7 @@ object Halt:
   // A summary of the exception in flight at an exception stop: its class, the detail message it
   // was constructed with (absent when null), and whether the throw will be caught.
   case class ExceptionInfo(className: Text, message: Optional[Text], caught: Boolean)
+  derives Discernible
 
   // One logical position a physical frame stands for: for inlined code, the file and line where
   // the code was written; for the frame itself, its own source and its real line. `source` is

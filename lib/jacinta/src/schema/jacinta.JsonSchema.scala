@@ -478,14 +478,14 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
       case "password"              => Password
       case other                   => Other(other.tt)
 
-  enum Format:
+  enum Format derives Discernible:
     case DateTime, Date, Time, Duration, Email, Hostname, Ipv4, Ipv6, Uri, UriReference,
       UriTemplate, Uuid, JsonPointer, RelativeJsonPointer, Regex, Int32, Int64, Float, Double,
       Byte, Binary, Password
 
     case Other(name: Text)
 
-enum JsonSchema extends Documentary:
+enum JsonSchema extends Documentary derives Discernible:
   def optional: scala.Boolean
   def description: Optional[Text]
 

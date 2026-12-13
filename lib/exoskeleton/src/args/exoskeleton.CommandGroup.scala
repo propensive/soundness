@@ -41,3 +41,4 @@ import vacuous.*
 // A named grouping of related subcommands, under which they are listed together (with the
 // group's description, if given) in `help` output.
 case class CommandGroup(name: Text, description: Optional[Text | Teletype] = Unset)
+derives Discernible

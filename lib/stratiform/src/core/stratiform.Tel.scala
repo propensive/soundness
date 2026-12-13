@@ -174,7 +174,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // decodes through its text codec and so is `Scalar`, and non-singleton
   // sums are `Struct` even where a schema's all-Flag select would be
   // atom-assignable.
-  enum Nature:
+  enum Nature derives Discernible:
     case Scalar, Flag, Struct
 
   object Encodable:
@@ -1775,7 +1775,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         ( message: Text,
           fields:  Map[Text, Diagnostic] = Map.empty )
 
-    enum Response:
+    enum Response derives Discernible:
       case Valid
       case Invalid(diagnostic: Diagnostic)
 
@@ -2597,7 +2597,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
   // Semantic model from §18.2 of the TEL specification — the result
   // of applying type assignment (§20.2) to the presentation model.
-  sealed trait Element
+  sealed trait Element derives Discernible
 
   object Pointer:
     case class Step(keyword: Text, index: Optional[Int])
@@ -2625,12 +2625,12 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     def isEmpty: Boolean = steps.length == 0
 
-  enum LineEndings:
+  enum LineEndings derives Discernible:
     case Lf, Crlf
 
   object Pragma:
     object Reference:
-      enum Selector:
+      enum Selector derives Discernible:
         case Version(major: Int, minor: Int, patch: Int)
         case Tag(name: Text)
 
@@ -2720,7 +2720,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // A LIRA schema reference (§8.1): `domain/name[:selector]`, where a
     // selector names a published release by version or tag and a bare
     // reference is a local-only development handle.
-    case class Reference(domain: Text, name: Text, selector: Optional[Reference.Selector]):
+    case class Reference(domain: Text, name: Text, selector: Optional[Reference.Selector])
+    derives Discernible:
       def text: Text = t"$domain/$name${selector.lay(t"") { s => t":${s.text}" }}"
 
       // Whether this is the built-in `tels` meta-schema's coordinate,
@@ -8340,7 +8341,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
   // TelFlag → Tel.Flag
   // Flags for `open[Tel]`.
-  enum Flag:
+  enum Flag derives Discernible:
     // Serialize and write back on scope close even when no mutation was
     // applied: a canonicalizing rewrite of the source.
     case Force

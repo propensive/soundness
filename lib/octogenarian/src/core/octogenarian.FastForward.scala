@@ -32,5 +32,5 @@
                                                                                                   */
 package octogenarian
 
-enum FastForward:
+enum FastForward derives Discernible:
   case Auto, Only, Never

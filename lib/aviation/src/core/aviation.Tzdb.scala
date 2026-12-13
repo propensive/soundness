@@ -51,7 +51,7 @@ import vacuous.*
 
 object Tzdb:
   case class Time(hours: Int, minutes: Int, seconds: Int, suffix: Optional[Char])
-  case class Duration(hours: Int, minutes: Int, seconds: Int)
+  case class Duration(hours: Int, minutes: Int, seconds: Int) derives Discernible
 
   enum Entry:
     case Rule

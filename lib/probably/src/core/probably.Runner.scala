@@ -62,7 +62,8 @@ object Runner:
   // time summed over its admitted cells (absent for untimed kinds), and its axes with the
   // values (or declared bounds) of those cells. The tags are the test's own.
   case class Scheduled
-    ( id: Test.Id, kind: Entry.Kind, expected: Optional[Long], axes: List[Axis.Schedule] ):
+    ( id: Test.Id, kind: Entry.Kind, expected: Optional[Long], axes: List[Axis.Schedule] )
+  derives Discernible:
 
     def tags: List[Tag] = id.tags
 

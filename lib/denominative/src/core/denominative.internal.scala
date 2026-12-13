@@ -250,6 +250,9 @@ object internal:
 
     given equality: CanEqual[Span, Span] = CanEqual.derived
 
+    // A span is its packed mode, start and extent, so it is compared as that `Long`.
+    given discernible: Span is Discernible = summon[Long is Discernible]
+
     final val empty: Span = 0L
 
     inline def offset(start: Ordinal, length: Int): Span =

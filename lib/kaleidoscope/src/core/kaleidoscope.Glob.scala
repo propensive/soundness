@@ -77,7 +77,7 @@ object Glob:
   object Token:
     private val needsEscaping: Set[Char] = ("\\.[]{}()<>*+-=!?^$|".iterator).to(Set)
 
-  enum Token:
+  enum Token derives Discernible:
     case Star, Globstar, OneChar
     case Exact(char: Char)
     case Range(start: Char, end: Char, inverse: Boolean)

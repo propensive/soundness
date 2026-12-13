@@ -533,7 +533,7 @@ object Ergo:
 
   // Ergo.Error → Ergo.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Empty                    extends Reason(1)
       case BadOpener(char: Char)    extends Reason(2)
       case Unclosed(expected: Char) extends Reason(3)

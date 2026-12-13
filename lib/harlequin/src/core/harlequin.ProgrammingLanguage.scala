@@ -39,7 +39,7 @@ import symbolism.*
 import rudiments.skip
 import vacuous.*
 
-sealed trait ProgrammingLanguage:
+sealed trait ProgrammingLanguage derives Discernible:
   type Context
 
   def preprocess(text: Text, context: Optional[Context]): Text = text

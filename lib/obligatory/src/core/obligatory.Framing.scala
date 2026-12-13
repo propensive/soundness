@@ -40,7 +40,7 @@ import fulminate.*
 // ultimatum's layout frame — are unrelated to both this and each other.
 object Framing:
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case ShortRead       extends Reason(1)
       case MissingLineFeed extends Reason(2)
       case MalformedLength extends Reason(3)

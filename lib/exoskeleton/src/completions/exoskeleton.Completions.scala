@@ -60,7 +60,8 @@ import filesystemBackends.javaBaseFilesystem
 import textSanitizers.skipSanitizer
 
 object Completions:
-  case class Tab(arguments: List[Text], focus: Int, cursor: Int, count: Int = 0):
+  case class Tab(arguments: List[Text], focus: Int, cursor: Int, count: Int = 0)
+  derives Discernible:
     def next: Tab = copy(count = count + 1)
     def zero: Tab = copy(count = 0)
 

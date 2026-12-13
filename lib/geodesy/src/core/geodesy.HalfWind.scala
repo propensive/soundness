@@ -54,6 +54,6 @@ object HalfWind:
     case wind: IntercardinalWind => IntercardinalWind.showable.text(wind)
     case wind: HalfWind          => showable.text(wind)
 
-enum HalfWind:
+enum HalfWind derives Discernible:
   case NorthNortheast, EastNortheast, EastSoutheast, SouthSoutheast, SouthSouthwest, WestSouthwest,
     WestNorthwest, NorthNorthwest

@@ -55,13 +55,14 @@ case class Tagged
     @marker[Any](2)    anyArg:   Int,
     @marker[Person](3) specific: Int )
 
-case class Person(name: Text, @ident email: Text)
+case class Person(name: Text, @ident email: Text) derives Discernible
 
 @number(10)
 case class Play(title: Text)
 
-case class Part(player: Person, @ident @unique lines: Long)
+case class Part(player: Person, @ident @unique lines: Long) derives Discernible
 case class Letters(@ref(1) alpha: Int, @ref(2) @ref(3) beta: Int, gamma: Int, @ref(4) delta: Int)
+derives Discernible
 
 object Example1:
   val lines: Int = 42

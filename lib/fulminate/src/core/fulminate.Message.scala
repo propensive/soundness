@@ -63,7 +63,7 @@ object Message:
         done.reverse.to(List)
 
 
-case class Message(texts: List[Text], messages: List[Message] = Nil):
+case class Message(texts: List[Text], messages: List[Message] = Nil) derives Discernible:
   @targetName("append")
   infix def + (right: Message): Message =
     // A message has a text more than it has messages, so neither has none: the last of

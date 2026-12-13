@@ -42,7 +42,7 @@ object Hex:
   object Tuning:
     given default: Tuning = Scalar
 
-  enum Tuning derives CanEqual:
+  enum Tuning derives CanEqual, Discernible:
     case Scalar, Simd
 
   def unapply(text: Text): Option[Int] =

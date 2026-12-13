@@ -32,5 +32,5 @@
                                                                                                   */
 package profanity
 
-enum SignalResponse:
+enum SignalResponse derives Discernible:
   case Accept, Reject, Defer

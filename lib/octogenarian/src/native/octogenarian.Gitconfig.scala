@@ -57,7 +57,7 @@ import filesystemOptions.overwritePreexisting
 // backslash continuation. A file is kept as its lines, so that a write changes only the line it
 // concerns and preserves everything else as written.
 private[octogenarian] object Gitconfig:
-  enum Line:
+  enum Line derives Discernible:
     case Section(name: Text, subsection: Optional[Text], raw: Text)
     case Entry(key: Git.Config.Key, value: Text, raw: Text)
     case Other(raw: Text)

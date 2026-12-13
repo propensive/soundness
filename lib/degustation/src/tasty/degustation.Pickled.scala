@@ -52,7 +52,7 @@ import vacuous.*
 object Pickled:
   // One component of a signed name's erased signature: a fully-qualified erased type name, or
   // the length of a type-parameter section.
-  enum ParamSig:
+  enum ParamSig derives Discernible:
     case Erased(name: Text)
     case TypeParams(count: Int)
 
@@ -63,7 +63,7 @@ object Pickled:
   // A name from the name table, structured as the compiler's `NameKinds` structure it.
   private val Dollar: Text = "$".tt
 
-  enum Name:
+  enum Name derives Discernible:
     case Simple(value: Text)
     case Qualified(prefix: Name, selector: Text)
     case Expanded(prefix: Name, selector: Text)
@@ -138,7 +138,7 @@ object Pickled:
       case ExpandPrefix(prefix, selector) => t"${prefix.text}$Dollar${last(selector)}"
       case other                          => last(other.text)
 
-  enum Constant:
+  enum Constant derives Discernible:
     case UnitValue
     case FalseValue
     case TrueValue
@@ -169,14 +169,14 @@ object Pickled:
       case StringValue(_) => t"java.lang.String"
       case ClassValue(_)  => t"java.lang.Class"
 
-  enum Variance:
+  enum Variance derives Discernible:
     case Invariant, Covariant, Contravariant
 
   // The parameter modifiers a methodic type carries.
-  enum Clause:
+  enum Clause derives Discernible:
     case Plain, Implicit, Contextual
 
-  enum Type:
+  enum Type derives Discernible:
     // References to local definitions, by the address of the definition node.
     case TermRefDirect(address: Int)
     case TypeRefDirect(address: Int)
@@ -226,7 +226,7 @@ object Pickled:
     case Foreign(path: Text, tpe: Type)
 
   // A modifier flag, named as the format's tags are.
-  enum Flag:
+  enum Flag derives Discernible:
     case Private, Protected, Abstract, Final, Sealed, Case, Implicit, Given, Erased, Lazy
     case Override, Opaque, Inline, Macro, InlineProxy, Static, Object, Trait, Enum, Local
     case Synthetic, Artifact, Mutable, FieldAccessor, CaseAccessor, Covariant, Contravariant
@@ -236,10 +236,15 @@ object Pickled:
     // `ParamAccessor` flag does.
     case ParamAccessor
 
-  case class Annotation(tpe: Type, tree: Tree)
+  case class Annotation(tpe: Type, tree: Tree) derives Discernible
 
   object Modifiers:
     val empty: Modifiers = Modifiers(Set(), Unset, List())
+
+    // The flags are a standard-library set, which has no instance; there are fewer than 64 of
+    // them, so a set of them is compared as the mask of their ordinals.
+    given discernible: Modifiers is Discernible =
+      Discernible.by[Modifiers](_.flags.foldLeft(0L)(_ | 1L << _.ordinal), _.privateWithin, _.annotations)
 
   case class Modifiers
     ( flags:         Set[Flag],
@@ -248,16 +253,16 @@ object Pickled:
 
     def has(flag: Flag): Boolean = flags.contains(flag)
 
-  enum Selector:
+  enum Selector derives Discernible:
     case Imported(name: Text)
     case Renamed(to: Text)
     case Bounded(tpe: Tree)
 
   object Tree:
-    enum MatchKind:
+    enum MatchKind derives Discernible:
       case Plain, Inline, Implicit, Sub
 
-  enum Tree:
+  enum Tree derives Discernible:
     case Package(path: Type, statements: List[Tree])
     case TypeDef(address: Int, name: Text, rhs: Tree, modifiers: Modifiers)
     case ValDef(address: Int, name: Name, tpt: Tree, rhs: Optional[Tree], modifiers: Modifiers)

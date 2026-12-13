@@ -46,7 +46,7 @@ object Artifact:
     Discernible.by[artifact](_.kind.ordinal, _.id)
 
   // The tiers of a toolchain's nodes, as data: the kind a format is declared with.
-  enum Kind:
+  enum Kind derives Discernible:
     case Source, Ir, Application
 
   // A format compilers consume: a source language such as Scala, Java or Kotlin.

@@ -43,6 +43,11 @@ object PerfectMap extends caps.Pure:
   enum Kind:
     case Textual, Integral, Wide, Symbolic
 
+  object Kind:
+    // Written by hand, since a derivation here would be a macro expanded in its own module.
+    given discernible: (Kind is Discernible) = new Discernible.Exact[Kind]:
+      def word(value: Kind): Long = value.ordinal.toLong
+
   def kind(key: Any): Kind | Null = key match
     case _: String              => Kind.Textual
     case _: java.lang.Integer   => Kind.Integral

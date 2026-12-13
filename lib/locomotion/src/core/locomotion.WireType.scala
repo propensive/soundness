@@ -44,7 +44,7 @@ object WireType:
     case 5 => I32
     case _ => Unset
 
-enum WireType:
+enum WireType derives Discernible:
   case Varint, I64, Len, I32
 
   def id: Int = this match

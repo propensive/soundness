@@ -143,6 +143,6 @@ object JsonPointer extends Root(""):
   extends fulminate.Error(106, 2, reason.number)
     ( m"the JSON reference was not valid because $reason" )
 
-case class JsonPointer(path: Path on JsonPointer = JsonPointer):
+case class JsonPointer(path: Path on JsonPointer = JsonPointer) derives Discernible:
   def apply(ordinal: Ordinal): JsonPointer = JsonPointer(path / ordinal)
   def apply(text: Text): JsonPointer = JsonPointer(path / text)

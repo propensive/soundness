@@ -92,7 +92,7 @@ object Auth:
   case class Error(value: Text)(using Diagnostics)
   extends fulminate.Error(103, 4, 0)(m"the authentication value $value is not valid")
 
-enum Auth:
+enum Auth derives Discernible:
   case Basic(username: Text, password: Text)
   case Bearer(token: Text)
   case Digest(digest: Text)

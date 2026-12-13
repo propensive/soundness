@@ -68,7 +68,7 @@ object Jwt:
       expiry:    Optional[Instant over Unix]  = Unset,
       notBefore: Optional[Instant over Unix]  = Unset,
       issuedAt:  Optional[Instant over Unix]  = Unset,
-      id:        Optional[Text]               = Unset )
+      id:        Optional[Text]               = Unset ) derives Discernible
 
   // A `NumericDate` (RFC 7519 §2) is seconds since the epoch, possibly with a fraction; an
   // `Instant` counts milliseconds.

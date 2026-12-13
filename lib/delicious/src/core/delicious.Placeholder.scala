@@ -83,4 +83,4 @@ case class Placeholder
    name:      Text,
    arity:     Int,
    definedAt: Optional[Text],
-   printed:   Text )
+   printed:   Text ) derives Discernible

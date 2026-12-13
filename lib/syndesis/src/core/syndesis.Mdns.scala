@@ -189,7 +189,7 @@ object Mdns:
 
     // What absorbing records or sweeping the cache changed, for the responder to turn into
     // browse events.
-    enum Transition:
+    enum Transition derives Discernible:
       case Added(record: Dns.Record)
       case Refreshed(record: Dns.Record)
       case Removed(record: Dns.Record)
@@ -308,7 +308,7 @@ object Mdns:
   // for it (a conflict, §8.1), so it must be renamed; or another host probed for it at the
   // same time and won the tiebreak (§8.2.1), so we yield and probe for the same name again a
   // second later.
-  private enum Verdict:
+  private enum Verdict derives Discernible:
     case Clear, Conflict, Yield
 
   // A name being probed for (RFC 6762 §8.1), with the records proposed for it.
@@ -348,6 +348,7 @@ object Mdns:
   private case class Handles(receivers: List[(AnyRef, AnyRef)], sweeping: AnyRef, sweeper: AnyRef)
 
   private case class Pending(instance: Discovery.Instance, promise: Promise[Discovery.Resolution])
+  derives Discernible
 
   // The mDNS responder behind `Discovery`: one per program, serving every advertisement, browse
   // and resolution through one transport, which it opens at the first loan and closes when the

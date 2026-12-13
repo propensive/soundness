@@ -872,7 +872,7 @@ object internal:
   // quotes: chained quotes carrying `Type` bindings through closures are
   // unpicklable.
 
-  private enum StagedKind:
+  private enum StagedKind derives Discernible:
     case IntK, LongK, BooleanK, TextK, StringK, InstanceK
 
   def stagedParsable[value: Lucid](renames: Term of Map[Text, Text]): Macro[value is Tel.Parsable] =

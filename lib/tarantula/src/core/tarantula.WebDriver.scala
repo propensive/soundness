@@ -336,7 +336,7 @@ object WebDriver:
     // the error object. The numbers are the `↯/s.127.1.e` subcodes, and are frozen: 1–8 keep the
     // meanings they were first published with — including `Other` at 8, out of alphabetical
     // order — and every code added since appends from 9.
-    enum Reason(val number: Int, val code: Text) extends Clarification:
+    enum Reason(val number: Int, val code: Text) extends Clarification derives Discernible:
       case NoSuchElement           extends Reason(1, t"no such element")
       case StaleElement            extends Reason(2, t"stale element reference")
       case NoSuchWindow            extends Reason(3, t"no such window")

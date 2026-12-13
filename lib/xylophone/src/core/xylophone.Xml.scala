@@ -371,7 +371,7 @@ object Xml extends Tag.Container
   object Namespacing:
     given default: Namespacing = Strict
 
-  enum Namespacing:
+  enum Namespacing derives Discernible:
     case Strict, Lenient
 
   // The bindings an element's scope makes for the prefixes it and its attributes use (and for
@@ -2292,7 +2292,7 @@ object Xml extends Tag.Container
 
     given inspectable: Name is Inspectable = name => t"Name(${name.show.inspect})"
 
-  case class Name(namespace: Optional[BaseText], local: BaseText)
+  case class Name(namespace: Optional[BaseText], local: BaseText) derives Discernible
 
   def header: Header = Header("1.0", Unset, Unset)
 
@@ -3022,7 +3022,7 @@ object Xml extends Tag.Container
       column:              Ordinal,
       override val offset: Optional[Int] = Unset,
       override val length: Optional[Int] = Unset )
-  extends Format.Position:
+  extends Format.Position derives Discernible:
     def describe: BaseText = t"line ${line.n1}, column ${column.n1}"
     override def span: Span = Span.line(line, column, length.or(0))
 
@@ -5394,7 +5394,7 @@ object Xml extends Tag.Container
   // per field rather than bailing at the first, so the reason is the only thing that
   // distinguishes them. `Foci[Xml.Focus]` carries *where*; the reason says *what*.
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       // A value was there, but wrong.
       case Malformed(text: BaseText, expected: BaseText)         extends Reason(1)
       case Untextual(expected: BaseText)                     extends Reason(2)

@@ -110,13 +110,14 @@ object Moment:
 
   case class Error(reason: Error.Reason)(using Diagnostics)
   extends fulminate.Error(73, 3, reason.number)(m"the date was not valid because $reason")
+  derives Discernible
 
 case class Moment
   ( date:       Date,
     time:       Clockface,
     timezone:   Timezone,
     occurrence: Occurrence = Occurrence.First,
-    leap:       Leap       = Leap.None ):
+    leap:       Leap       = Leap.None ) derives Discernible:
 
   // A `Moment` grounds to the Unix/POSIX timeline (`java.time` works in epoch milliseconds).
   def instant(using calendar: RomanCalendar, gap: GapPolicy): Instant over Unix =

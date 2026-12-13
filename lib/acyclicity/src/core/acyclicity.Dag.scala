@@ -105,7 +105,7 @@ object Dag:
 
   // DagError → Dag.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case NodeMissing(node: Text) extends Reason(1)
       case Cyclic                  extends Reason(2)
 

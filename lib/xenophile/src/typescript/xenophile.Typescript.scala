@@ -197,7 +197,7 @@ object Typescript:
     enum Kind:
       case Property, Method, Getter, Setter, Call, Construct, Index
 
-    enum Visibility:
+    enum Visibility derives Discernible:
       case Public, Protected, Private
 
   // One member of an interface, class or inline object type.
@@ -327,7 +327,7 @@ object Typescript:
   // types, `infer`, decorators — raise `Unsupported` rather than being approximated.
   object Parser:
 
-    enum Token:
+    enum Token derives Discernible:
       case Word(text: Text)
       case Str(text: Text)
       case Num(text: Text)

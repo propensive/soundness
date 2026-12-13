@@ -84,7 +84,7 @@ object Gaugeable:
     // has, and no emoji.
     given default: Glyphs = Unicode
 
-  enum Glyphs:
+  enum Glyphs derives Discernible:
     case Ascii, Unicode, Braille, Emoji
 
   // Binds a pure design to a live `Reading` and to the form's repaint machinery — the adapter

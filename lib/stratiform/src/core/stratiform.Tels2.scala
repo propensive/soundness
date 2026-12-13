@@ -218,7 +218,7 @@ object TelSchematic:
   // the names of the packages, objects and classes enclosing the type, innermost first. Keying
   // on the type rather than the name is what tells `Phrase.Code` from `Element.Code` while still
   // recognising one type reached by several paths.
-  case class Identity(name: Text, enclosing: List[Text]):
+  case class Identity(name: Text, enclosing: List[Text]) derives Discernible:
 
     // The name qualified by the innermost `depth - 1` enclosing names, each as a TypeName
     // (§20.7): `PhraseCode` for `Phrase.Code` at depth 2.

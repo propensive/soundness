@@ -147,7 +147,7 @@ case class NetworkInterface
     loopback:     Boolean,
     pointToPoint: Boolean,
     multicast:    Boolean,
-    virtual:      Boolean ):
+    virtual:      Boolean ) derives Discernible:
 
   def ipv4: List[Ipv4] =
     addresses.map(_.address).sweep { case ip: (Ipv4 @unchecked) => ip }

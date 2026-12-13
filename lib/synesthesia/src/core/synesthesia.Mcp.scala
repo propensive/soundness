@@ -363,7 +363,7 @@ object Mcp:
           case t"emergency" => LoggingLevel.Emergency
           case _            => abort(Json.Error(Json.Error.Reason.OutOfRange))
 
-  enum LoggingLevel:
+  enum LoggingLevel derives Discernible:
     case Debug, Info, Notice, Warning, Error, Critical, Alert, Emergency
 
   case class LoggingMessage(level: LoggingLevel, logger: Optional[Text] = Unset, data: Json)
@@ -560,7 +560,7 @@ object Mcp:
           case t"cancel"  => ElicitAction.Cancel
           case _          => abort(Json.Error(Json.Error.Reason.OutOfRange))
 
-  enum ElicitAction:
+  enum ElicitAction derives Discernible:
     case Accept, Decline, Cancel
 
   case class ElicitResult(action: ElicitAction, content: Optional[Json] = Unset) derives Discernible
@@ -995,7 +995,7 @@ object Mcp:
 
   // McpError → Mcp.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case UnknownMethod    extends Reason(1)
       case UnknownResource  extends Reason(2)
       case MissingParameter extends Reason(3)

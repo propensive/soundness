@@ -247,7 +247,7 @@ object Ssh:
       case Reason.RequestRefused(kind)     => m"the server refused the $kind request"
       case Reason.Unreachable(reason)      => m"the server could not be reached: $reason"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Malformed(detail: Text) extends Reason(1)
       case Unexpected(message: Int) extends Reason(2)
       case NoCommonAlgorithm(kind: Text) extends Reason(3)

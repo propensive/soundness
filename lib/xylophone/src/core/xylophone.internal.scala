@@ -1388,7 +1388,7 @@ object internal:
   // immediately-scoped quotes: chained quotes carrying `Type` bindings
   // through closures are unpicklable.
 
-  private enum StagedKind:
+  private enum StagedKind derives Discernible:
     case IntK, LongK, DoubleK, FloatK, BooleanK, TextK, StringK, InstanceK
 
   // The namespace bindings in scope at an element: prefixes paired with URIs, interleaved

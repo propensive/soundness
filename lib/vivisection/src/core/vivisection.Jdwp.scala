@@ -176,7 +176,7 @@ object Jdwp:
     case Other(id0: Int) extends EventKind(id0)
 
   // The direction and grain of a single-step request.
-  enum StepDepth(val id: Int):
+  enum StepDepth(val id: Int) derives Discernible:
     case Into extends StepDepth(0)
     case Over extends StepDepth(1)
     case Out  extends StepDepth(2)
@@ -231,6 +231,7 @@ object Jdwp:
 
   // An executable location: a reference type, one of its methods, and a code index within it.
   case class Location(tag: TypeTag, cls: ReferenceTypeId, method: MethodId, index: Long)
+  derives Discernible
 
   object Value:
     // Primitives delegate to their own notation; a reference — undecoded at this level — shows

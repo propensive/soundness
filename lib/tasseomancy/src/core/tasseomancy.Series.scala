@@ -47,7 +47,7 @@ object Series:
 // One named run of points: the unit of data a chart kind is compatible with. A series is
 // immutable; `add` appends in amortized constant time, which is what a chart fed one point at a
 // time needs.
-case class Series[x, y](name: Text, points: Sequence[(x, y)]):
+case class Series[x, y](name: Text, points: Sequence[(x, y)]) derives Discernible:
   def add(point: (x, y)): Series[x, y] = Series(name, points :+ point)
 
   // The same points with each abscissa value as a category, for a bar chart over what would

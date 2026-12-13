@@ -36,7 +36,7 @@ import anticipation.*
 
 // The `Origin` of the test specifications: a small tree of text leaves, keyed nodes and item
 // lists, standing in for a parsed document.
-enum Tree:
+enum Tree derives Discernible:
   case Leaf(text: Text)
   case Node(children: Map[Text, Tree])
   case Items(items: List[Tree])

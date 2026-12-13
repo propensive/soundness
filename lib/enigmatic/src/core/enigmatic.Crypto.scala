@@ -137,7 +137,7 @@ object Crypto:
       case Reason.BadTag           => m"the authentication tag did not verify"
       case Reason.BadWrap          => m"the wrapped key did not pass its integrity check"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case BadPadding       extends Reason(1)
       case IllegalBlockSize extends Reason(2)
       case InvalidKey       extends Reason(3)

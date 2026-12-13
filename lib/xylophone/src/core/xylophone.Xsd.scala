@@ -52,10 +52,10 @@ object Xsd:
   val namespace: Text = t"http://www.w3.org/2001/XMLSchema"
   val instance: Text = t"http://www.w3.org/2001/XMLSchema-instance"
 
-  enum Form:
+  enum Form derives Discernible:
     case Qualified, Unqualified
 
-  enum Use:
+  enum Use derives Discernible:
     case Optional, Required, Prohibited
 
   // `max` is `Unset` for `unbounded`
@@ -208,7 +208,7 @@ object Xsd:
   case class Import(namespace: Optional[Text], location: Optional[Text])
 
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case NotSchema(found: Xml.Name)                        extends Reason(1)
       case Unexpected(element: Xml.Name, within: Text)       extends Reason(2)
       case MissingAttribute(element: Text, attribute: Text)  extends Reason(3)

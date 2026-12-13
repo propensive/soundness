@@ -47,7 +47,8 @@ object Obstacle:
       Box(x - width*(1 - attachment.dx)/2.0, y - height*(1 - attachment.dy)/2.0, width, height)
 
   // An axis-aligned rectangle in a y-down frame, as SVG and every raster format has it.
-  case class Box(left: Double, top: Double, width: Double, height: Double) extends Obstacle:
+  case class Box(left: Double, top: Double, width: Double, height: Double) extends Obstacle
+  derives Discernible:
     def right: Double = left + width
     def bottom: Double = top + height
     def area: Double = width*height

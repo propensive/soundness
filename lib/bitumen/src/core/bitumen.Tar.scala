@@ -576,7 +576,7 @@ object Tar:
 
   // TarError → Tar.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case NameTooLong(field: Text, length: Int, maximum: Int) extends Reason(1)
       case BadMagic(actual: Data) extends Reason(2)
       case BadChecksum(expected: U32, actual: U32) extends Reason(3)
@@ -686,6 +686,6 @@ object Tar:
     // handle was opened with, and advancing it is a use of the handle.
     def entries: Iterator[Tar.Entry]^{this} = entries0
 
-case class SparseSegment(offset: Long, length: Long)
+case class SparseSegment(offset: Long, length: Long) derives Discernible
 
 sealed trait Tar

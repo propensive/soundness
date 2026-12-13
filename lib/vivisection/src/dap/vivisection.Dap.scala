@@ -126,7 +126,7 @@ object Dap:
     ( seq:     Optional[Int]  = Unset,
       `type`:  Optional[Text] = Unset,
       command: Optional[Text] = Unset,
-      event:   Optional[Text] = Unset )
+      event:   Optional[Text] = Unset ) derives Discernible
 
   def envelope(json: Json): Envelope = safely(json.as[Envelope]).or(Envelope())
 

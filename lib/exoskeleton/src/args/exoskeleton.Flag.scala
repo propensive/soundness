@@ -53,7 +53,7 @@ object Flag:
   // decoded (`Invalid`). In the pure section neither call fails: each records the fault on the
   // `Cli`, and `execute` reports every missing or invalid flag together.
   object Error:
-    enum Reason:
+    enum Reason derives Discernible:
       case Missing
       case Invalid(detail: Text)
 
@@ -109,7 +109,7 @@ case class Flag
     aliases:     List[Text | Char],
     description: Optional[Text],
     secret:      Boolean )
-extends Topical:
+extends Topical derives Discernible:
   def suggest(using interpretable: Topic is Interpretable, discoverable: Topic is Discoverable)
     ( using cli: Cli )
   :   Unit =

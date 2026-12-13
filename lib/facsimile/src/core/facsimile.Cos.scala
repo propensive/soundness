@@ -143,7 +143,7 @@ object Cos:
 // interpreting them (PDFDocEncoding, UTF-16BE, dates) is a semantic decision deferred to the
 // typed document layer. `Body` is a stream *locator* — its dictionary plus the file offset of
 // the raw payload — not the payload itself, which can only be dereferenced through a `Pdf`.
-enum Cos:
+enum Cos derives Discernible:
   case Nil
   case Truth(value: Boolean)
   case Integral(value: Long)

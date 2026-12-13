@@ -97,7 +97,7 @@ object Srgb:
 
         Hsv(Angle.turns(hue).principal, saturation, value)
 
-case class Srgb(red: Double, green: Double, blue: Double) extends Color:
+case class Srgb(red: Double, green: Double, blue: Double) extends Color derives Discernible:
   type Form = Srgb
 
   def mix(that: Srgb, ratio: Double = 0.5): Srgb =

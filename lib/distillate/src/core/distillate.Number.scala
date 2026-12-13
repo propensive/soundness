@@ -40,7 +40,7 @@ import fulminate.*
 object Number:
   // NumberError → Number.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Unparseable extends Reason(1)
       case OutOfRange  extends Reason(2)
 

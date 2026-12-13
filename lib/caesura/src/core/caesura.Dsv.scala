@@ -560,7 +560,7 @@ object Dsv extends Dsv1:
     // decoded into a product). The latter accrue through a `Foci[CellRef]`, which
     // carries the real cell location, so they construct via the position-free
     // companion `apply` below.
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case MisplacedQuote                          extends Reason(1)
       case Absent                                  extends Reason(2)
       case Unparseable(value: Text, expected: Text) extends Reason(3)
@@ -584,10 +584,11 @@ object Dsv extends Dsv1:
           m"could not parse row data at row ${row.n1}, column ${column.n1} because $reason"
 
         case _ =>
-          m"could not decode the cell because $reason" )
+          m"could not decode the cell because $reason" ) derives Discernible
 
   // DsvFormat → Dsv.Format
-  case class Format(header: Boolean, delimiter: Char, quote: Char, escape: Char):
+  case class Format(header: Boolean, delimiter: Char, quote: Char, escape: Char)
+  derives Discernible:
     val Delimiter: Char = delimiter
     val Quote: Char = quote
     val Escape: Char = escape

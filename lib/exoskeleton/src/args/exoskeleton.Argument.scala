@@ -57,7 +57,7 @@ case class Argument
     value:    Text,
     cursor:   Optional[Int],
     tab:      Optional[Ordinal],
-    format:   Argument.Format ):
+    format:   Argument.Format ) derives Discernible:
 
   def wrap(suggestion: Suggestion): Suggestion = format match
     case Argument.Format.Full            => suggestion

@@ -777,6 +777,7 @@ object SourceCode:
     // `elaboration` is present on a callee token whose call the typer elaborated beyond its
     // source text: inferred type arguments or synthesized `using` arguments.
     case class Meta(tpe: Syntax, elaboration: Optional[prophesy.Elaboration] = Unset)
+    derives Discernible
 
     object Role:
       import anticipation.*
@@ -805,7 +806,7 @@ object SourceCode:
       accent: Accent,
       meta:   Optional[Token.Meta] = Unset,
       span:   Span                 = Span.empty,
-      role:   Optional[Token.Role]       = Unset ):
+      role:   Optional[Token.Role]       = Unset ) derives Discernible:
     import anticipation.*
     import denominative.*
     import gossamer.*

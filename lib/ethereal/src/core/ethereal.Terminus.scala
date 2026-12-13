@@ -45,5 +45,5 @@ object Terminus:
 // What one of the invocation's standard streams is attached to. The daemon cannot tell:
 // its streams are the launcher's socket, not the client's terminal, so this is whatever
 // the launcher reported in the init document, and nothing else.
-enum Terminus:
+enum Terminus derives Discernible:
   case Terminal, Pipe

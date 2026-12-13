@@ -636,7 +636,7 @@ object Html extends Tag.Container
       column:              Ordinal,
       override val offset: Optional[Int] = Unset,
       override val length: Optional[Int] = Unset )
-  extends Format.Position:
+  extends Format.Position derives Discernible:
     def describe: BaseText = t"line ${line.n1}, column ${column.n1}"
     override def span: Span = Span.line(line, column, length.or(0))
 
@@ -794,7 +794,7 @@ object Html extends Tag.Container
       // HTML has no distinct key positions, so there is nothing to locate by key.
       def locateKey(document: Document[Html], path: Html.Path): Optional[Html.Position] = Unset
 
-  enum Mode:
+  enum Mode derives Discernible:
     case Raw, Rcdata, Whitespace, Normal
 
   // Bringing a `Recovery.Permissive` into scope selects the permissive HTML
@@ -2284,7 +2284,7 @@ object Html extends Tag.Container
       attributes: Attributes,
       children:   Array[Node]^{},
       foreign:    Boolean )
-  extends Node, Topical, Transportive, Dynamic:
+  extends Node, Topical, Transportive, Dynamic derives Discernible:
     override def / (tag: Tag): Fragment of tag.Topic in tag.Form =
       val children2 = children.sweep:
         case element@Element(tag.label, _, _, _) => element.of[tag.Topic].in[tag.Form]

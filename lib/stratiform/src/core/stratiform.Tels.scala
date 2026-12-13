@@ -72,7 +72,7 @@ object Tels extends Tels2:
   // irrepeatable) was declared. Effective booleans are derived as
   //   required   = (member.required   != "loose")
   //   repeatable = (member.repeatable == "loose")
-  enum Polarity:
+  enum Polarity derives Discernible:
     case Implicit, Loose, Tight
 
   // A schema's member sequence is a list of Member kinds. Field carries
@@ -108,7 +108,7 @@ object Tels extends Tels2:
   // of static TELPs, each kept as it was written, since whether it is a TELP at all is a
   // question for validation (E229). A storage-layout annotation for RaTEL: it constrains no
   // document, and takes no part in subtyping.
-  case class Index(paths: List[Text]):
+  case class Index(paths: List[Text]) derives Discernible:
     // Whether this is the same index as `that`: the same tuple of paths, each compared as a
     // TELP where it is one -- so that two spellings of one path are one path -- and as text
     // where it is not.
@@ -133,7 +133,7 @@ object Tels extends Tels2:
   //   - Scalar: zero-or-more validators applied to the atom text
   //   - Flag:   value-less; identity from keyword alone
   //   - Reference: indirect to a named Definition by TypeName
-  sealed trait Type
+  sealed trait Type derives Discernible
 
   case class Struct(members: Array[Member]^{}, validators: Array[Text]^{}) extends Type
 
@@ -458,7 +458,7 @@ object Tels extends Tels2:
   // failing step. The engine itself lives in stratiform.binary
   // (`SchemaResolver`), since it needs signature computation.
   object Resolution:
-    enum Step:
+    enum Step derives Discernible:
       case Embedded, Builtin, Cache, Library, Lira
 
     object Store:
@@ -2348,7 +2348,7 @@ object Tels extends Tels2:
           case Unresolved(path, name) =>
             m"${at(path)} references $name, which does not resolve"
 
-    enum Failure:
+    enum Failure derives Discernible:
       case MissingRequired(path: List[Text], keyword: Text)
       case MemberOrder(path: List[Text], keyword: Text)
       case MemberKind(path: List[Text], keyword: Text)

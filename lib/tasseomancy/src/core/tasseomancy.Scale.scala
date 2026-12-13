@@ -47,7 +47,7 @@ object Scale:
   // regular intervals of value, as on a linear one; it is their spacing that grows. The
   // `curvature` is the exponent's range across the axis: the top of the axis is stretched
   // `e^curvature` times as much as the bottom.
-  enum Transform:
+  enum Transform derives Discernible:
     case Linear, Logarithmic
     case Exponential(curvature: Double)
 

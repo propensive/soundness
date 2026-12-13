@@ -52,7 +52,7 @@ import murmuration.to
 // are all dropped, since none of them is linkage surface, and two builds of the same sources may
 // legitimately differ in all of them.
 object ClassSurface:
-  enum Kind:
+  enum Kind derives Discernible:
     case Method, Field
 
   // A member reduced to what the JVM resolves against. `signature` is the generic signature

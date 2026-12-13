@@ -243,7 +243,7 @@ object Dns:
 
     given inspectable: [rtype <: Type] => rtype is Inspectable = showable.text(_)
 
-  case class Type(number: Int)
+  case class Type(number: Int) derives Discernible
 
   // A record's class; the top bit of the field on the wire is not part of it, but an mDNS flag
   // (except in an `OPT` record, where the field carries the UDP payload size, `Record#udpPayload`).
@@ -258,14 +258,14 @@ object Dns:
 
     given inspectable: [netClass <: NetClass] => netClass is Inspectable = showable.text(_)
 
-  case class NetClass(number: Int)
+  case class NetClass(number: Int) derives Discernible
 
   object Opcode:
     val Query: Opcode = Opcode(0)
     val Notify: Opcode = Opcode(4)
     val Update: Opcode = Opcode(5)
 
-  case class Opcode(number: Int)
+  case class Opcode(number: Int) derives Discernible
 
   object Rcode:
     val NoError: Rcode = Rcode(0)
@@ -284,7 +284,7 @@ object Dns:
       case 5 => t"REFUSED"
       case n => t"RCODE${n.show}"
 
-  case class Rcode(number: Int)
+  case class Rcode(number: Int) derives Discernible
 
   // ── Questions and records ───────────────────────────────────────────────────────────────────
   // `unicast` is mDNS's "QU" bit (RFC 6762 §5.4): the querier accepts a unicast response.
@@ -301,7 +301,7 @@ object Dns:
   // a naming convention of the
   // owner name (`_tcp`/`_udp`), which the data does not see.
   object Rdata:
-    case class A(address: Ipv4) extends Rdata
+    case class A(address: Ipv4) extends Rdata derives Discernible
     case class Aaaa(address: Ipv6) extends Rdata
     case class Ptr(target: Name) extends Rdata
     case class Cname(target: Name) extends Rdata
@@ -439,7 +439,7 @@ object Dns:
       recursionAvailable: Boolean = false,
       authentic:          Boolean = false,
       checkingDisabled:   Boolean = false,
-      rcode:              Rcode   = Rcode.NoError )
+      rcode:              Rcode   = Rcode.NoError ) derives Discernible
 
   object Message:
     def query(id: Int, questions: List[Question], recursionDesired: Boolean = true): Message =
@@ -891,7 +891,7 @@ object Dns:
         case Timeout                 => m"no response arrived before the timeout"
         case Mismatch(id)            => m"the response with ID $id does not answer the query"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Truncated(offset: Int)             extends Reason(1)
       case BadPointer(offset: Int)            extends Reason(2)
       case BadLabel(offset: Int, kind: Int)   extends Reason(3)

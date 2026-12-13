@@ -61,7 +61,7 @@ object WindowsSignal:
   given encodable: WindowsSignal is Encodable in Text = _.shortName
   given showable: WindowsSignal is Showable = _.shortName
 
-enum WindowsSignal:
+enum WindowsSignal derives Discernible:
   case CtrlC, CtrlBreak, Close, Logoff, Shutdown
 
   def shortName: Text = this match

@@ -46,6 +46,9 @@ object internal:
   opaque type Location = Long
 
   object Location:
+    // A location is its packed latitude and longitude, so it is compared as that `Long`.
+    given discernible: Location is Discernible = summon[Long is Discernible]
+
     given encodable: Location is Encodable in Text = location =>
       t"${location.latitude.degrees},${location.longitude.degrees}"
 

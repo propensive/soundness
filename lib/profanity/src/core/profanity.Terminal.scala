@@ -67,7 +67,7 @@ object Terminal:
   // then a `Size` per WINCH; the pump pops one per report. An empty queue means the
   // report answers a bare size probe (session start, `terminalSizeFeature`), which
   // queues no expectations.
-  private[profanity] enum Report:
+  private[profanity] enum Report derives Discernible:
     case Anchor, Size
 
   // In the companion (not the class) so the pure pump-daemon body can call it without

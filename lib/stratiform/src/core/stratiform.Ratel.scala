@@ -151,7 +151,7 @@ object Ratel:
   // ahead of those it does, and `Validators` the validators which a schema names, likewise;
   // and `Salvage` lets an owner open an image which was left dirty, once the whole of it has
   // been verified (§10.1).
-  enum Flag:
+  enum Flag derives Discernible:
     case Verify
     case Canonical
     case Salvage
@@ -553,7 +553,7 @@ object Ratel:
   // The state a file is read in (§5.8): the compact, unchanging result of sealing, which may
   // be shared, or a working file which its owner has closed. A file which is being changed
   // is dirty, and is not read at all.
-  enum State:
+  enum State derives Discernible:
     case Sealed, Unsealed
 
   private[stratiform] object Extent:
@@ -2436,7 +2436,7 @@ object Ratel:
 
   // What a record of a `Ratel.Provider` is made over, and what its members are read from: a
   // struct's row, the text of a scalar, the number of times a flag occurs, or nothing.
-  enum Cell:
+  enum Cell derives Discernible:
     case Struct(row: Row)
     case Value(text: Text)
     case Flag(count: Long)
@@ -2732,7 +2732,7 @@ object Ratel:
 
     // The conditions of RaTEL §14, each numbered as its ↯/t.5 code is, followed by those which
     // are outside that taxonomy: the limits of this implementation, and misuse of a reader.
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case BadMagic             extends Reason(1)
       case UnsupportedVersion   extends Reason(2)
       case ReservedSet          extends Reason(3)

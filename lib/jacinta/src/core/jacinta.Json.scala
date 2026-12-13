@@ -2410,7 +2410,7 @@ object Json extends Json1, Dynamic:
         column:              Int,
         override val offset: Optional[Int] = Unset,
         override val length: Optional[Int] = Unset )
-    extends Format.Position:
+    extends Format.Position derives Discernible:
       def describe: Text = ("line "+line+", column "+column).tt
 
       // `line`/`column` are 1-based here; the public span is 0-based.
@@ -3604,7 +3604,7 @@ object Json extends Json1, Dynamic:
         case NotType(found, primitive) => m"the JSON value had type $found instead of $primitive"
         case Absent                    => m"the JSON value was not present"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case OutOfRange extends Reason(1)
       case NotType(found: Json.Primitive, primitive: Json.Primitive) extends Reason(2)
       case Absent     extends Reason(3)
@@ -3620,14 +3620,14 @@ object Json extends Json1, Dynamic:
   object Tuning:
     given default: Tuning = Scalar
 
-  enum Tuning derives CanEqual:
+  enum Tuning derives CanEqual, Discernible:
     case Scalar, Simd
 
   // JsonPrimitive → Json.Primitive
   object Primitive:
     given communicable: Json.Primitive is Communicable = primitive => Message(primitive.show)
 
-  enum Primitive:
+  enum Primitive derives Discernible:
     case Array, Object, Number, Null, Boolean, String
 
   // The one primitive a morphology reads, or `Unset` where it admits several
