@@ -131,6 +131,87 @@ object Tests extends Suite("text", m"Gossamer Tests"):
         pieces.head.length + pieces.last.length
       . assert(_ == 4)
 
+      test(m"a word is found in ASCII text"):
+        a"to be, or not to be".offsetOf(t"or").lay(-1)(_.n0)
+      . assert(_ == 7)
+
+      test(m"a word is found at the very end of ASCII text"):
+        a"to be, or not to be".offsetOf(t"to be", Rtl).lay(-1)(_.n0)
+      . assert(_ == 14)
+
+      test(m"an absent word is not found in ASCII text"):
+        a"to be, or not to be".offsetOf(t"bee").lay(-1)(_.n0)
+      . assert(_ == -1)
+
+      test(m"a word longer than the ASCII text is not found"):
+        a"to be".offsetOf(t"to be, or not").lay(-1)(_.n0)
+      . assert(_ == -1)
+
+      test(m"ASCII pieces join back with their delimiter"):
+        a"to be, or not to be".cut(t" ").join(a" ").plain
+      . assert(_ == t"to be, or not to be")
+
+      test(m"ASCII pieces join with nothing between them"):
+        a"to be, or not to be".cut(t" ").join.plain
+      . assert(_ == t"tobe,ornottobe")
+
+      test(m"a segment of ASCII text stops at its end"):
+        a"to be".segment(Quat thru Sept).plain
+      . assert(_ == t"be")
+
+    suite(m"Trimming, erasing, padding and joining"):
+      test(m"leading whitespace alone is trimmed"):
+        t"  Elsinore  ".trim(Ltr)
+      . assert(_ == t"Elsinore  ")
+
+      test(m"trailing whitespace alone is trimmed"):
+        t"  Elsinore  ".trim(Rtl)
+      . assert(_ == t"  Elsinore")
+
+      test(m"a text of whitespace trims to nothing"):
+        t" \t\n ".trim
+      . assert(_ == t"")
+
+      test(m"a text with no margins is unchanged by trimming"):
+        t"Elsinore".trim
+      . assert(_ == t"Elsinore")
+
+      test(m"one character is erased"):
+        t"to be, or not to be".erase(' ')
+      . assert(_ == t"tobe,ornottobe")
+
+      test(m"several characters are erased"):
+        t"to be, or not to be".erase(' ', ',', 'o')
+      . assert(_ == t"tbernttbe")
+
+      test(m"many characters are erased in one pass"):
+        t"to be, or not to be".erase(' ', ',', 'o', 't', 'b', 'x')
+      . assert(_ == t"erne")
+
+      test(m"erasing an absent character changes nothing"):
+        t"to be, or not to be".erase('x')
+      . assert(_ == t"to be, or not to be")
+
+      test(m"a text is padded with a chosen character"):
+        t"Puck".pad(7, char = '.')
+      . assert(_ == t"Puck...")
+
+      test(m"a text is padded before its content"):
+        t"Puck".pad(7, Rtl, '.')
+      . assert(_ == t"...Puck")
+
+      test(m"no texts join to an empty text"):
+        List[Text]().join(t", ")
+      . assert(_ == t"")
+
+      test(m"one text joins to itself"):
+        List(t"Puck").join(t", ")
+      . assert(_ == t"Puck")
+
+      test(m"empty texts keep their separators"):
+        List(t"", t"Puck", t"").join(t"|")
+      . assert(_ == t"|Puck|")
+
     suite(m"Jaro similarity"):
       import proximities.{jaroProximity, jaroWinklerProximity}
 

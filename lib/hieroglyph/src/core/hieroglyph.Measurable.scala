@@ -36,8 +36,15 @@ import anticipation.*
 import prepositional.*
 
 object Measurable:
-  given general: (measurable: Char is Measurable) => Text is Measurable =
-    _.s.toCharArray.nn.iterator.map(measurable.width(_)).sum
+  given general: (measurable: Char is Measurable) => Text is Measurable = text =>
+    val string = text.s
+
+    @tailrec
+    def recur(index: Int, total: Int): Int =
+      if index < string.length then recur(index + 1, total + measurable.width(string.charAt(index)))
+      else total
+
+    recur(0, 0)
 
 trait Measurable extends Typeclass.Pure:
   def width(text: Self): Int

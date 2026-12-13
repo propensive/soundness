@@ -80,6 +80,53 @@ object Textual:
 
     def builder(size: Optional[Int]): Builder[Text] =
       size.lay(TextBuilder())(TextBuilder(_))
+
+    // The derived operations, each handed to the JDK routine that does the same work on a
+    // `String` in one pass over its bytes.
+    override def blank(text: Text, index: Ordinal): Boolean =
+      java.lang.Character.isWhitespace(access(text, index))
+
+    override def trim(text: Text, bidi: Optional[Bidi]): Text = bidi match
+      case Ltr => text.s.stripLeading.nn.tt
+      case Rtl => text.s.stripTrailing.nn.tt
+      case _   => text.s.strip.nn.tt
+
+    override def pad(text: Text, count: Int, char: Char, bidi: Bidi): Text =
+      val filling = String.valueOf(char).nn.repeat(count).nn
+
+      bidi match
+        case Ltr => (text.s+filling).tt
+        case Rtl => (filling+text.s).tt
+
+    // A few characters are erased one at a time, since searching a string for one character is
+    // far faster than testing each of its characters against a set; many are erased in a
+    // single pass, which looks each character up in a string of those to drop.
+    override def erase(text: Text, elements: Set[Char]): Text =
+      if elements.size <= 4
+      then elements.fuse(text.s)(state.replace(String.valueOf(next), "").nn).tt
+      else
+        val dropped = java.lang.StringBuilder()
+        elements.each(dropped.append(_))
+        val unwanted = String(dropped)
+        val string = text.s
+        val kept = java.lang.StringBuilder(string.length)
+
+        @tailrec
+        def recur(index: Int): Unit = if index < string.length then
+          val char = access(text, index.z)
+          if unwanted.indexOf(char) < 0 then kept.append(char)
+          recur(index + 1)
+
+        recur(0)
+        String(kept).tt
+
+    override def join(parts: Iterator[Text]^): Text = join(parts, "".tt)
+
+    override def join(parts: Iterator[Text]^, separator: Text): Text =
+      val joiner = java.util.StringJoiner(separator.s)
+      parts.each: part => joiner.add(part.s)
+      String.valueOf(joiner).nn.tt
+
     def size(text: Self): Int = text.length
 
 trait Textual extends Typeclass.Pure, Countable, Segmentable, Zeroic, Applicable:
@@ -111,4 +158,91 @@ trait Textual extends Typeclass.Pure, Countable, Segmentable, Zeroic, Applicable
 
   def builder(size: Optional[Int] = Unset): Builder[Self]
   def segment(text: Self, interval: Interval): Self
+
+  // The operations below are derived: each has an implementation in terms of the primitives
+  // above, which any textual type gets for nothing, and which a type that can do the work
+  // faster on its own representation overrides, as `Text` does with the JDK's routines.
+
+  // Whether the element at `index` is whitespace
+  def blank(text: Self, index: Ordinal): Boolean =
+    this.text(single(access(text, index))).s.isBlank
+
+  // The text without the whitespace at its start (`Ltr`), at its end (`Rtl`), or at both ends
+  // when no direction is given.
+  def trim(text: Self, bidi: Optional[Bidi]): Self =
+    val size = length(text)
+
+    @tailrec
+    def leading(index: Int): Int =
+      if index < size && blank(text, index.z) then leading(index + 1) else index
+
+    @tailrec
+    def trailing(index: Int, floor: Int): Int =
+      if index > floor && blank(text, (index - 1).z) then trailing(index - 1, floor) else index
+
+    val start = bidi match
+      case Rtl => 0
+      case _   => leading(0)
+
+    val end = bidi match
+      case Ltr => size
+      case _   => trailing(size, start)
+
+    if start == 0 && end == size then text else segment(text, start.z till end.z)
+
+  // The text with `count` copies of `char` after it (`Ltr`) or before it (`Rtl`)
+  def pad(text: Self, count: Int, char: Char, bidi: Bidi): Self =
+    val result = builder(length(text) + count)
+
+    bidi match
+      case Ltr =>
+        result.append(text)
+        repeat(count)(result.append(char))
+
+      case Rtl =>
+        repeat(count)(result.append(char))
+        result.append(text)
+
+    result()
+
+  // The text without any of `elements`. What is kept is copied a run at a time, through
+  // `segment`, so that a styled text keeps its styling.
+  def erase(text: Self, elements: Set[Result]): Self =
+    val size = length(text)
+    val result = builder()
+
+    @tailrec
+    def recur(start: Int, index: Int): Self =
+      if index >= size then
+        if start == 0 then text else
+          if start < size then result.append(segment(text, start.z till size.z))
+          result()
+      else if elements.has(access(text, index.z)) then
+        if start < index then result.append(segment(text, start.z till index.z))
+        recur(index + 1, index + 1)
+      else
+        recur(start, index + 1)
+
+    recur(0, 0)
+
+  // The parts one after another, and the parts with `separator` between each adjacent pair.
+  // The parts are taken as an iterator so that joining passes over them once.
+  def join(parts: Iterator[Self]^): Self =
+    val result = builder()
+    parts.each(result.append(_))
+    result()
+
+  def join(parts: Iterator[Self]^, separator: Self): Self =
+    val result = builder()
+
+    parts.next() match
+      case Iterator.Exhausted     => ()
+      case first: Self @unchecked => result.append(first)
+
+    parts.each: part =>
+      result.append(separator)
+      result.append(part)
+
+    result()
+
   inline def zero: Self = empty

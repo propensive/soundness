@@ -339,16 +339,8 @@ extension [textual: Textual { type Result = Char } as instance](text: textual)
 
   def contains(char: Char): Boolean = textual.indexOf(text, char.show).present
 
-  inline def trim: textual =
-    val start = text.pinpoint(!_.isWhitespace).or(text.limit - 1)
-    val end = text.pinpoint(!_.isWhitespace, bidi = Rtl).or(Prim)
-    text.segment(start thru end)
-
-  // Not `skip(_.isWhitespace, bidi)`: `pinpoint` reaches the boundary by direct access, where
-  // the generic `skip` would traverse.
-  def trim(bidi: Bidi): textual = bidi match
-    case Ltr => text.pinpoint(!_.isWhitespace).lay(textual.empty)(text.from(_))
-    case Rtl => text.pinpoint(!_.isWhitespace, bidi = Rtl).lay(textual.empty)(text.upto(_))
+  inline def trim: textual = instance.trim(text, Unset)
+  def trim(bidi: Bidi): textual = instance.trim(text, bidi)
 
   def pinpoint(predicate: Char => Boolean, start: Optional[Ordinal] = Unset, bidi: Bidi = Ltr)
   :   Optional[Ordinal] =
@@ -372,17 +364,7 @@ extension [textual: Textual { type Result = Char } as instance](text: textual)
   // generic positional operations, generalized from characters to any traversable element.
   def tr(lambda: Char => Char): textual = textual.map(text)(lambda)
 
-  def erase(chars: Char*): textual =
-    val set = chars.to[Set]
-
-    textual.builder().build:
-      def recur(ordinal: Ordinal): Unit =
-        if ordinal < text.limit then
-          val char = textual.access(text, ordinal)
-          if !set.has(char) then append(char)
-          recur(ordinal + 1)
-
-      recur(Prim)
+  def erase(chars: Char*): textual = instance.erase(text, chars.to[Set])
 
   // The predicate form of `count` now comes from the generic collections operation, which
   // serves every `Traversable` textual type; only the substring form above is textual.
@@ -392,24 +374,7 @@ extension [textual: Textual { type Result = Char } as instance](text: textual)
   def pad(length: Int, bidi: Bidi = Ltr, char: Char = ' ')(using Text is Measurable): textual =
     val current = text.plain.metrics
 
-    if current >= length then text else
-      val padSize = length - current
-      val builder = textual.builder(text.length + padSize)
-
-      bidi match
-        case Ltr =>
-          builder.append(text)
-
-          repeat(padSize):
-            builder.append(char)
-
-        case Rtl =>
-          repeat(padSize):
-            builder.append(char)
-
-          builder.append(text)
-
-      builder()
+    if current >= length then text else instance.pad(text, length - current, char, bidi)
 
   def center(length: Int, char: Char = ' ')(using Text is Measurable): textual =
     text.pad((length + text.plain.metrics)/2, char = char).pad(length, Rtl, char = char)
@@ -540,7 +505,7 @@ extension [self, element, result](values: self)
   def join: result = assembly.assemble(source.traverse(values))
 
   def join(separator: assembly.Part): result =
-    assembly.assemble(separated(source.traverse(values), separator))
+    assembly.assemble(source.traverse(values), separator)
 
   def join(left: assembly.Part, separator: assembly.Part, right: assembly.Part): result =
     val parts = separated(source.traverse(values), separator)
