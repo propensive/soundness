@@ -493,7 +493,10 @@ trait BaseScalaModule extends Fork:
 
   // `-Xmacro-settings:proscenium.strictEquality` for a module which `settings.strictEquality`
   // names, and which is compiled with `-Zbare-equality`; for any other, the census setting
-  // when the environment asks for one.
+  // when the environment asks for one. The request is read by a `Task.Input`, since a plain task
+  // which reads `Task.env` is cached, and would not see the variable change.
+  def censusRequested = Task.Input(Task.env.get("SOUNDNESS_EQUALITY_CENSUS").exists(_.nonEmpty))
+
   def strictOptions: T[Seq[String]] = Task:
     val name = moduleSegments.render
 
@@ -502,8 +505,7 @@ trait BaseScalaModule extends Fork:
 
     if equalityOptions().isEmpty then Nil
     else if strict then Seq("-Xmacro-settings:proscenium.strictEquality")
-    else if Task.env.get("SOUNDNESS_EQUALITY_CENSUS").exists(_.nonEmpty)
-    then Seq("-Xmacro-settings:proscenium.censusEquality")
+    else if censusRequested() then Seq("-Xmacro-settings:proscenium.censusEquality")
     else Nil
 
   override def mandatoryScalacOptions = Task:
