@@ -380,7 +380,7 @@ object internal:
   // that component within the literal, and thence to a source position, so
   // the compiler's caret lands on the offending component. Mirrors
   // `jacinta.internal.jsonPointer`, including the rejection of substitutions.
-  def telp[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Seq[Any])
+  def telp[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Variadic[Any])
   :   Macro[Telp] =
 
     val parts: List[String] = listed(contextual.Interpolation.decodeParts[parts])
@@ -434,7 +434,7 @@ object internal:
     '{Telp.unsafeParse(${Term(raw)}.tt)(using Unsafe)}
 
   def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
-    ( insertions0: Term of Seq[Any] )
+    ( insertions0: Term of Variadic[Any] )
   :   Macro[Tel] =
 
     val parts: List[String] = listed(contextual.Interpolation.decodeParts[parts])

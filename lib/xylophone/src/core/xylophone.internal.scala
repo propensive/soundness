@@ -473,7 +473,7 @@ object internal:
       case '{Xml.Namespacing.Lenient} => true
       case found                      => found.symbol.lay(false)(_.name.s == "lenientNamespaces")
 
-  def xpath[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Seq[Any])
+  def xpath[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Variadic[Any])
   :   Macro[XPath] =
 
     import XPath.{Axis, Expression, NodeTest, Origin, Step}
@@ -697,7 +697,7 @@ object internal:
     if bindings.nil then '{XPath(${liftExpression(expression)})}
     else '{XPath(${liftExpression(expression)}, ${liftScope(bindings)})}
 
-  def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Seq[Any])
+  def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Variadic[Any])
   :   Macro[Xml] =
 
     import Xml.Hole
@@ -970,7 +970,7 @@ object internal:
 
 
   def attributes[result: Lucid, thisType <: Tag to result: Lucid]
-    ( tag: Term of Tag, attributes0: Term of Seq[(String, Any)] )
+    ( tag: Term of Tag, attributes0: Term of Variadic[(String, Any)] )
   :   Macro[result] =
 
     val arguments: List[Term of (String, Any)] = attributes0.absolve match

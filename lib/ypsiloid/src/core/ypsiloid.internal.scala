@@ -99,7 +99,7 @@ object internal:
   // at macro-expansion time and, if it fails, the `YamlPath.Error`'s offset is
   // mapped back to a source position so the error points exactly at the
   // offending character. Mirrors `jacinta.internal.jsonPointer`.
-  def yamlPath[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Seq[Any])
+  def yamlPath[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Variadic[Any])
   :   Macro[YamlPath] =
 
     val parts = Interpolation.decodeParts[parts]
@@ -131,7 +131,7 @@ object internal:
     '{YamlPath.unsafeParse(${Term(raw)}.tt)(using Unsafe)}
 
   def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
-    ( insertions0: Term of Seq[Any] )
+    ( insertions0: Term of Variadic[Any] )
   :   Macro[Yaml] =
 
     val parts = Interpolation.decodeParts[parts]
@@ -313,7 +313,7 @@ object internal:
 
         ' {
             val all =
-              ${Term.variadic[Iterable[Yaml.Ast]](pieces)}
+              scala.Seq(${Term.variadic[Iterable[Yaml.Ast]](pieces).expr}*)
               . foldLeft(scala.collection.immutable.List.empty[Yaml.Ast])(_ ++ _)
             Yaml.Ast.Sequence(Array.from(all))
           }
@@ -347,7 +347,7 @@ object internal:
 
         ' {
             val all =
-              ${Term.variadic[Iterable[(String, Yaml.Ast)]](pieces)}
+              scala.Seq(${Term.variadic[Iterable[(String, Yaml.Ast)]](pieces).expr}*)
               . foldLeft(scala.collection.immutable.List.empty[(String, Yaml.Ast)])(_ ++ _)
 
             val arr = new scala.Array[Any](all.length*2)

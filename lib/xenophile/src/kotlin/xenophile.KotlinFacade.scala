@@ -107,7 +107,7 @@ object KotlinFacade:
     tpe.classSymbol.or(halt(m"not a class type"))
 
   // The terms of the arguments of a `Dynamic` application, which are written out one by one.
-  private def operands(arguments: Term of Seq[Any])(using Quotes): List[Term] = arguments match
+  private def operands(arguments: Term of Variadic[Any])(using Quotes): List[Term] = arguments match
     case Term.Variadic(terms) => proscenium.List.iterator(terms).toList
     case _                   => halt(m"the arguments must be passed directly")
 
@@ -810,7 +810,7 @@ object KotlinFacade:
   // A `setX(SAM)`-derived property assigned with `x = value` reaches this as `applyDynamic` of
   // the synthesized setter name (`x_$eq`), routing to `setX` — where the value, typed by the
   // refinement, is adapted (a lambda proxied to the interface).
-  private def setterCall(self: Term of Facade, field: Text, arguments: Term of Seq[Any])
+  private def setterCall(self: Term of Facade, field: Text, arguments: Term of Variadic[Any])
     ( using Quotes )
   :   Term =
 
@@ -846,7 +846,7 @@ object KotlinFacade:
 
     '{$call; ()}
 
-  def applied(self: Term of Facade, name: Term of String, arguments: Term of Seq[Any])
+  def applied(self: Term of Facade, name: Term of String, arguments: Term of Variadic[Any])
     ( using Quotes )
   :   Term =
 
@@ -988,7 +988,7 @@ object KotlinFacade:
 
     refined(Term.Apply(receiver(self, tpe).select(method), adaptedArgs*), prototype.result)
 
-  def construct[kotlinType: Lucid](arguments: Term of Seq[Any])(using Quotes): Term =
+  def construct[kotlinType: Lucid](arguments: Term of Variadic[Any])(using Quotes): Term =
     val tpe = Type[kotlinType]
     val className = classNameOf(tpe)
     val args = operands(arguments)
@@ -1145,7 +1145,7 @@ object KotlinFacade:
     '{$call; ()}
 
   // The `facade(…) = value` form: Kotlin's `operator fun set`, its result discarded.
-  def discarded(self: Term of Facade, name: Term of String, arguments: Term of Seq[Any])
+  def discarded(self: Term of Facade, name: Term of String, arguments: Term of Variadic[Any])
   :   Macro[Unit] =
 
     '{${applied(self, name, arguments)}; ()}
@@ -1167,7 +1167,7 @@ object KotlinFacade:
   // resolves as an ordinary call; missing positions must declare defaults, and route through
   // the `$default` bridge.
   def appliedNamed
-    ( self: Term of Facade, name: Term of String, arguments: Term of Seq[(String, Any)] )
+    ( self: Term of Facade, name: Term of String, arguments: Term of Variadic[(String, Any)] )
     ( using Quotes )
   :   Term =
 

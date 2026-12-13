@@ -374,7 +374,7 @@ object internal:
             case '[type result <: Tuple; result] =>
               '{Universal.cast[Option[result]]($result)}
 
-  def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Seq[Any])
+  def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions0: Term of Variadic[Any])
   :   Macro[Html] =
 
     import htmlDoms.whatwg
@@ -734,7 +734,7 @@ object internal:
   def attributes[result: Lucid, thisType <: Tag to result: Lucid]
     ( tag:         Term of Tag,
       presets:     Term of Map[Text, Text],
-      attributes0: Term of Seq[(String, Any)] )
+      attributes0: Term of Variadic[(String, Any)] )
   :   Macro[result] =
 
     val arguments: List[Term of (String, Any)] = attributes0.absolve match

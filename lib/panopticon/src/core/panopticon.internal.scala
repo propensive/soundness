@@ -514,7 +514,7 @@ object internal:
     // capturing element type `(Optic …) => value => value` hits a boxed/unboxed mismatch.
     // `parseLambda` takes any term, and the single-lambda branch applies the lambda as it is,
     // so the pure view loses nothing.
-    lambdasExpr.narrow[Seq[Any]] match
+    lambdasExpr.narrow[Seq[Any]].repeated match
       case Term.Variadic(terms) =>
         val lambdas: List[Term] = proscenium.List.iterator(terms).toList
 

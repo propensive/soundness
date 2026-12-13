@@ -268,11 +268,11 @@ object Term extends scala.caps.Pure, TermShapes:
           '{Array[element](${variadic[element](terms).expr}*)(using ${tag.expr})}.term
 
   def variadic[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
-  :   Term of scala.Seq[element] =
+  :   Term of gigantism.Variadic[element] =
 
     // The compiler's `Varargs` takes a stdlib `Seq`: the hop is confined here.
     val elements = lowered(terms)(value => Universal.cast[Term of element](value).expr)
-    scala.quoted.Varargs(elements).term
+    Universal.cast[Term of gigantism.Variadic[element]](scala.quoted.Varargs(elements).term)
 
   // A list of terms as a repeated argument whose element type is held as a value: that of a
   // parameter of a method the macro has looked up. The terms are not checked against it.
@@ -280,6 +280,12 @@ object Term extends scala.caps.Pure, TermShapes:
     given Contexts.Context = context
     val repeated = Symbols.defn.RepeatedParamType.appliedTo(element.rawType)
     positioned(tpd.Typed(Repeated(element, terms*).tree, typeTree(repeated)))
+
+  extension [element](term: Term of (? <: scala.Seq[element]))
+    // A term which is a sequence, read as the repeated argument it was written as; its elements
+    // are then matched with `Term.Variadic`.
+    def repeated: Term of gigantism.Variadic[element] =
+      Universal.cast[Term of gigantism.Variadic[element]](term)
 
   extension [topic](term: Term of topic)
     def expr(using Quotes): Expr[topic] =
@@ -379,10 +385,11 @@ object Term extends scala.caps.Pure, TermShapes:
   // The terms of a repeated argument, where they were written out one by one: the counterpart
   // of `Term.variadic`.
   object Variadic:
-    def unapply[element](term: Term of scala.Seq[element])(using Quotes)
+    def unapply[element](term: Term of gigantism.Variadic[element])(using Quotes)
     :   Option[List[Term of element]] =
 
-      scala.quoted.Varargs.unapply(term.expr).map(List.from(_).map(_.term))
+      val sequence = Universal.cast[Expr[scala.Seq[element]]](term.expr)
+      scala.quoted.Varargs.unapply(sequence).map(List.from(_).map(_.term))
 
   // The shape of a term which applies a function to one clause of arguments.
   opaque type Apply <: Term = Term

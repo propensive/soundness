@@ -910,7 +910,7 @@ object Apoplexy:
 
   // Extracts the (name, value) pairs from `applyDynamicNamed` arguments; a
   // positional argument arrives with an empty name.
-  private def pairs(using Quotes)(args: Term of Seq[(String, Any)]): List[(Text, Term)] =
+  private def pairs(using Quotes)(args: Term of Variadic[(String, Any)]): List[(Text, Term)] =
     // Hoisted from the `map` below: quote patterns inside a combinator lambda in a macro risk
     // the `wildApprox` crash.
     def pair(term: Term of (String, Any)): (Text, Term) = term match
@@ -1006,7 +1006,7 @@ object Apoplexy:
       case '[type result <: Api; result] =>
         '{Universal.cast[result](Api.make($self.request.copy(path = $locusExpr.tt)))}
 
-  def applied(self: Term of Api, field: Term of String, args: Term of Seq[Any])(using Quotes)
+  def applied(self: Term of Api, field: Term of String, args: Term of Variadic[Any])(using Quotes)
   :   Term =
 
     val name = member(field)
@@ -1082,7 +1082,7 @@ object Apoplexy:
             }
 
   def appliedNamed
-    ( self: Term of Api, field: Term of String, args: Term of Seq[(String, Any)] )
+    ( self: Term of Api, field: Term of String, args: Term of Variadic[(String, Any)] )
     ( using Quotes )
   :   Term =
 

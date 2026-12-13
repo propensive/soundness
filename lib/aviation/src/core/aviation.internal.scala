@@ -163,7 +163,7 @@ object internal:
 
     given showable: Day is Showable = _.tt
 
-  def tzInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any]): Macro[Timezone] =
+  def tzInterpolator[parts <: Tuple: Lucid](insertions: Term of Variadic[Any]): Macro[Timezone] =
     val name: String = Interpolation.decodeParts[parts] match
       case List(part) => part
       case _          => halt(m"a timezone literal cannot have substitutions")
@@ -348,7 +348,7 @@ object internal:
 
     t"$n$suffix"
 
-  def tsInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any])
+  def tsInterpolator[parts <: Tuple: Lucid](insertions: Term of Variadic[Any])
   :   Macro[Year | Monthstamp | Date | Timestamp | Moment] =
 
     val part: String = Interpolation.decodeParts[parts] match
@@ -389,7 +389,7 @@ object internal:
         result
 
 
-  def durInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any]): Macro[Timespan] =
+  def durInterpolator[parts <: Tuple: Lucid](insertions: Term of Variadic[Any]): Macro[Timespan] =
     val part: String = Interpolation.decodeParts[parts] match
       case List(part) => part
       case _          => halt(m"a duration literal cannot contain substitutions")
@@ -407,7 +407,7 @@ object internal:
   // via the transparent inline), and the period by the duration parser, tagged with the Gregorian
   // month radix so its calendar components add correctly.
   def recInterpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
-    ( insertions: Term of Seq[Any] )
+    ( insertions: Term of Variadic[Any] )
   :   Macro[Recurrence.Literal] =
 
     val parts = Interpolation.decodeParts[parts]

@@ -160,7 +160,7 @@ object internal:
           '{$left.calculate($right)}
 
   // The elements of a path, as the repeated argument of a `Relative`.
-  private def elements(descent: List[String]): Macro[scala.Seq[Text]] =
+  private def elements(descent: List[String]): Macro[Variadic[Text]] =
     Term.variadic(descent.map { element => Term(element.tt): Term of Text })
 
   private def tuple(elements: List[String])(using Quotes): Type =

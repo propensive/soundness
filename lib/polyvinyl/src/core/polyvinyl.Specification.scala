@@ -302,7 +302,7 @@ object Specification:
         ( data:    Term of origin,
           context: Term of (? <: context),
           tactic:  Term of (? <: Tactic[failure]) )
-      :   Term of scala.Seq[Object] =
+      :   Term of Variadic[Object] =
 
         Term.variadic[Object]:
           members.map[Term of Object]: field =>

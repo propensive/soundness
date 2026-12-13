@@ -76,7 +76,7 @@ object internal:
   // NB: `Optional`'s `let`/`lay`/… are inline and crash `pickleQuotes` when used
   // around the quotes below, so this file branches on `Optional` with plain `match`.
   def expand[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
-    ( insertions0: Term of Seq[Any] )
+    ( insertions0: Term of Variadic[Any] )
   :   Macro[Css | Css.Style] =
 
     // The substitutions which have not yet been placed, in the order they were written.
@@ -239,7 +239,7 @@ object internal:
   // instance (which both renders it and tags it with a value-definition-syntax
   // type); and that type is checked against the property's grammar, so e.g.
   // `Css.Style(color = 4.0*Px)` and `Css.Style(notAProperty = …)` fail to compile.
-  def style(properties: Term of Seq[(Label, Any)]): Macro[Css.Style] =
+  def style(properties: Term of Variadic[(Label, Any)]): Macro[Css.Style] =
     def recur(terms: List[Term of (Label, Any)]): List[Term of (Text, Text)] = terms match
       case term :: more => term match
         case '{type key <: Label; ($key: key, $value: value)} =>

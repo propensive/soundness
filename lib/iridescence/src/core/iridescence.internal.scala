@@ -86,7 +86,7 @@ object internal:
           mixing.proportionalMixing or mixing.multiplyMixing
         """
 
-  def rgbMacro(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Chroma] =
+  def rgbMacro(context: Term of StringContext, insertions: Term of Variadic[Any]): Macro[Chroma] =
     val parts: Seq[String] =
       context.value.or:
         halt(m"the StringContext extension method parameter does not appear to be inline")

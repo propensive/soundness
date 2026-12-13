@@ -57,7 +57,7 @@ object internal:
   // double-newlines into single newlines for multi-line literals.
   private def textInterpolator
     ( context:    Term of StringContext,
-      insertions: Term of Seq[Any],
+      insertions: Term of Variadic[Any],
       normalize:  Boolean )
   :   Macro[Text] =
 
@@ -112,10 +112,10 @@ object internal:
       '{anticipation.Text($concatenation)}
 
 
-  def t(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Text] =
+  def t(context: Term of StringContext, insertions: Term of Variadic[Any]): Macro[Text] =
     textInterpolator(context, insertions, normalize = false)
 
-  def txt(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Text] =
+  def txt(context: Term of StringContext, insertions: Term of Variadic[Any]): Macro[Text] =
     textInterpolator(context, insertions, normalize = true)
 
   object opaques:
@@ -314,7 +314,7 @@ object internal:
           Array.unsafeFrozen:
             java.util.Arrays.copyOfRange(Universal.cast[scala.Array[Byte]](ascii), start, end).nn
 
-  def ascii(context: Term of StringContext, parts: Term of Seq[Ascii]): Macro[Ascii] =
+  def ascii(context: Term of StringContext, parts: Term of Variadic[Ascii]): Macro[Ascii] =
     val dynamicParts: List[Term of Ascii] = parts.absolve match
       case Term.Variadic(parts) => proscenium.List.iterator(parts).toList
 

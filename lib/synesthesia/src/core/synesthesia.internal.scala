@@ -54,7 +54,7 @@ import vacuous.*
 import zephyrine.*
 
 object internal:
-  def prompt(context: Term of StringContext, arguments0: Term of Seq[Any], human: Boolean)
+  def prompt(context: Term of StringContext, arguments0: Term of Variadic[Any], human: Boolean)
   :   Macro[Discourse] =
 
     val parts: List[String] =

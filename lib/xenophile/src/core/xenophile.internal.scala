@@ -418,7 +418,7 @@ object Xenophile:
       ( '{Foreign.Expression.Index($self.expr, Foreign.Expression.Literal($idx))},
         located(Type[Foreign], element, origin, receiverLocus(self)) )
 
-  def applied(self: Term of Foreign, field: Term of String, arguments: Term of Seq[Foreign])
+  def applied(self: Term of Foreign, field: Term of String, arguments: Term of Variadic[Foreign])
   :   Macro[Foreign] =
 
     val fieldName = field.value.or(halt(m"the name of a member must be a literal")).tt

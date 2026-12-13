@@ -88,7 +88,7 @@ object internal:
 
     recur(multipliers, values, '{0L})
 
-  private def inputsOf(values: Term of Seq[Int])(using Quotes): List[Term of Int] =
+  private def inputsOf(values: Term of Variadic[Int])(using Quotes): List[Term of Int] =
     values.absolve match
       case Term.Variadic(values) =>
         values.fold[List[Term of Int]](Nil): (reversed, value) => value :: reversed
@@ -101,7 +101,7 @@ object internal:
   // box the `Form` tuple with a fresh capture set, which then fails to unify with the
   // (independently boxed) expected type; casting in the inline body keeps the refined type out of
   // the macro and clean.
-  def assembleParts[base <: AnyUnit: Lucid, form <: Divisions: Lucid](values: Term of Seq[Int])
+  def assembleParts[base <: AnyUnit: Lucid, form <: Divisions: Lucid](values: Term of Variadic[Int])
   :   Macro[Long] =
 
     // A bare single-unit `Quanta` (no `Form` in the expected type) leaves `form` unconstrained,

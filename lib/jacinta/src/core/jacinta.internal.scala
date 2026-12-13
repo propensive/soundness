@@ -62,7 +62,7 @@ object internal:
   // decoded at macro-expansion time and, if it fails, the `JsonPointer.Error`'s
   // offset is mapped back to a source position so the error points exactly at
   // the offending character.
-  def jsonPointer[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Seq[Any])
+  def jsonPointer[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Variadic[Any])
   :   Macro[JsonPointer] =
 
     val raw: String =
@@ -245,7 +245,7 @@ object internal:
   import Bcd.*
 
   def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
-    ( insertions0: Term of Seq[Any] )
+    ( insertions0: Term of Variadic[Any] )
   :   Macro[Json] =
 
     val parts: List[String] = Interpolation.decodeParts[parts]
