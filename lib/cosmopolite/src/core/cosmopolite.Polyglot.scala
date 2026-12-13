@@ -32,19 +32,15 @@
                                                                                                   */
 package cosmopolite
 
-import scala.compiletime
-
 case class Polyglot[+value, language](values: Map[Language, value]):
+  // Always another `Polyglot`: the value for one language is chosen only by `apply`, under a
+  // `Locale`, so a translation keeps every language however many are joined, whatever locale
+  // is in scope where it is written.
   @targetName("or")
-  transparent inline infix def | [value2 >: value, language2](polyglot: Polyglot[value2, language2])
-  :   Polyglot[value2, language & language2] | value2 =
+  infix def | [value2 >: value, language2](polyglot: Polyglot[value2, language2])
+  :   Polyglot[value2, language & language2] =
 
-    compiletime.summonFrom:
-      case locale: Locale[language & language2] =>
-        (values.stdlib ++ polyglot.values.stdlib)(locale.language)
-
-      case _ =>
-        Polyglot[value2, language & language2]((values.stdlib ++ polyglot.values.stdlib).to(Map))
+    Polyglot[value2, language & language2]((values.stdlib ++ polyglot.values.stdlib).to(Map))
 
 
   def apply()(using locale: Locale[language]): value = values.stdlib(locale.language)

@@ -56,4 +56,7 @@ object Locale:
       case t"es" => Locale(es)
       case _     => Locale(en)
 
-case class Locale[-language](language: Language) extends Findable
+// The language must be one of those the type names: `Code >: language` holds for `fr` in a
+// `Locale[en & fr]`, and not for `de`, so `Locale(de)` cannot stand where a `Locale[en & fr]`
+// is needed.
+case class Locale[-language](language: Language { type Code >: language }) extends Findable
