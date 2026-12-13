@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 9 0 180ae9ffaa6d1c7a1d4a19605f1e0792
++ No [front-end](#front-ends) predefinido, cada stream que um cliente inicia é tratado numa thread
++ virtual própria, então os pedidos que partilham uma ligação são executados
++ concorrentemente. O motor implementa controlo de fluxo, trailers e
++ [HPACK](https://datatracker.ietf.org/doc/html/rfc7541): ele descodifica tudo o que um cliente
++ pode enviar, e codifica os seus próprios cabeçalhos a partir da tabela estática, que não precisa de
++ estado. Ele tolera os tipos de quadro sobre os quais não age, como `PRIORITY`, `PUSH_PROMISE` e
++ extensões, e não derruba a ligação. Um pedido malformado é respondido com o reset do seu
++ stream, e um handler que falha, com a página de erro.
++ [Streams](streams.md#tuning-backpressure) descreve como o seu controlo de fluxo aplica
+
+@ 0 2 0 192051958d62eb470560540679354d26
++ `SocketServer` sem TLS reconhece-o pelo prefácio com que um cliente HTTP/2 abre a sua ligação, e
++ serve-o na mesma porta que o HTTP/1.1. Ele também é falado sobre um `Http2.Endpoint`, que é
+
+@ 0 2 0 197d90eab6030e0f115981715bf8a805
++ As ligações são servidas por um de dois front-ends, qualquer que seja o seu protocolo, e com TLS
++ ou sem. A escolha é feita por um given `Frontend`, no âmbito quando `handle` é chamado:
+
+@ 0 1 0 17f103317da48ed31dff0fdaf271cec9
++ O HTTP/2 ganha mais. No front-end reativo, os streams de uma ligação são servidos inline, um
+
+@ 0 3 0 1113f6499a0c656c17e953f366314739
++ uma leitura trouxe são escritas juntas: sobre TLS, no menor número de registos que as comporte.
++ O handshake TLS e os seus registos também são trabalho da thread seletora. Nada é agendado para um
++ stream, enquanto o front-end predefinido inicia uma thread virtual para cada um.
+
+@ 0 3 0 077e052102fd3a630325e3d5fec086f6
++ handler de WebSocket, portanto, funciona sob qualquer um dos front-ends. Um pedido HTTP/2
++ cujo corpo é maior que 64 KiB, ou sem tamanho declarado, é igualmente tratado numa thread
++ virtual própria, que lê o corpo à medida que ele chega; os outros streams da sua ligação
+
+@ 0 2 0 05d81b58af65084a177f2c83f6fb2e69
++ `handleSession` é sempre servido pelo front-end predefinido, já que o estado de uma sessão pertence
++ à thread da sua ligação.

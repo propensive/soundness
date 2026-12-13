@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 7 0 105f25321f2e1fbf1e8fc8cf06ad6054
++ column  Połączenie
++ column  Protokół
++ row  jawne, do `SocketServer`, otwierane prefacją HTTP/2  HTTP/2
++ row  każde inne jawne, do `SocketServer`  HTTP/1.1
++ row  TLS, negocjujące `h2`  HTTP/2
++ row  TLS, negocjujące `http/1.1` lub nic  HTTP/1.1
++ row  jawne h2c z wcześniejszą wiedzą, przez `Http2.Endpoint`  HTTP/2
+
+@ 0 10 0 1f7c5d2a8d802a4c0810bd8b02282719
++ W domyślnym [front-endzie](#front-ends) każdy strumień zainicjowany przez klienta jest obsługiwany
++ na własnym wątku wirtualnym, więc żądania dzielące jedno połączenie wykonują się współbieżnie.
++ Silnik implementuje sterowanie przepływem, stopki i
++ [HPACK](https://datatracker.ietf.org/doc/html/rfc7541): dekoduje wszystko, co klient może
++ wysłać, a własne nagłówki koduje z tablicy statycznej, co nie wymaga żadnego stanu. Toleruje typy
++ ramek, na które nie reaguje, takie jak `PRIORITY`, `PUSH_PROMISE` i rozszerzenia, i nie zrywa z
++ ich powodu połączenia. Na żądanie, które jest zniekształcone, odpowiada zresetowaniem jego
++ strumienia, a na handler, który zawodzi, stroną błędu.
++ [Strumienie](streams.md#tuning-backpressure) opisują, jak jego sterowanie przepływem wywiera
++ przeciwciśnienie.
+
+@ 0 5 0 08d664369d7e32850cd442ee02a9158b
++ Jawne h2c z wcześniejszą wiedzą to odmiana używana między usługami. `SocketServer` bez TLS
++ rozpoznaje ją po prefacji, którą klient HTTP/2 otwiera swoje połączenie, i obsługuje ją na tym
++ samym porcie co HTTP/1.1. Działa ona też przez `Http2.Endpoint`, który jest również transportem
++ dla [klienta HTTP](http-client.md) i przenosi zbudowaną na nim obsługę [gRPC](rpc.md).
+
+@ 0 2 0 14dde13095d3b4e70aa33253ed9538fa
++ Połączenia obsługuje jeden z dwóch front-endów, niezależnie od ich protokołu, z TLS lub bez.
++ Wyboru dokonuje given `Frontend` dostępny w zasięgu w chwili wywołania `handle`:
+
+@ 0 5 0 184234c1891c7ea216e38bb10502bd5a
++ HTTP/2 zyskuje więcej. We front-endzie reaktywnym strumienie połączenia są obsługiwane w miejscu,
++ jeden po drugim, w miarę odczytywania ramek, które je przenoszą, a odpowiedzi na wszystko, co
++ przyniósł jeden odczyt, są zapisywane razem: przez TLS w tak niewielu rekordach, ile je pomieści.
++ Uzgadnianie TLS i jego rekordy to również praca wątku selektora. Dla strumienia niczego się nie
++ planuje, podczas gdy domyślny front-end uruchamia dla każdego wątek wirtualny.
+
+@ 0 8 0 11ec227fc463a85e1781974fce4d5c9d
++ Ceną jest jego kontrakt. Handler, który blokuje, wstrzymuje każde połączenie w tej pętli.
++ Front-end reaktywny pasuje więc do handlerów, które obliczają odpowiedź z tego, co już mają, lub
++ przekazują pracę innym zadaniom i odpowiadają z pamięci. Żądania, których pętla nie może obsłużyć
++ w miejscu, są przekazywane do wątku wirtualnego i obsługiwane ścieżką domyślną: porcjowane lub
++ zbyt duże treści, `Expect: 100-continue` i zmiany protokołu. Handler WebSocket działa więc pod
++ każdym z front-endów. Żądanie HTTP/2, którego treść jest większa niż 64 KiB lub nie ma
++ zadeklarowanej długości, jest podobnie obsługiwane na własnym wątku wirtualnym, który odczytuje
++ treść w miarę jej napływania; pozostałe strumienie jego połączenia zostają w pętli.
+
+@ 0 2 0 04a553bde7f87789052378f5fa269817
++ `handleSession` jest zawsze obsługiwane przez domyślny front-end, ponieważ stan sesji należy do
++ wątku jej połączenia.
