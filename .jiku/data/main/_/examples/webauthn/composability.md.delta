@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 6 1 0 128d7f7366267fed0a712cc85c53ac56
++         WebAuthn.RelyingParty
++           ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
+
+@ 6 1 0 1642b32eaeeee9f709c62c60cc176b25
++         WebAuthn.RelyingParty
++           ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )

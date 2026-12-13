@@ -35,9 +35,13 @@ package embarcadero
 import scala.collection.mutable as scm
 
 import anticipation.*
+import contingency.*
+import distillate.*
 import fulminate.*
 import gesticulate.*
 import gossamer.*
+import prepositional.*
+import spectacular.*
 import vacuous.*
 
 // A namespace for OCI document types whose natural names are too generic to live at the
@@ -66,12 +70,17 @@ object Oci:
       case MissingLayout extends Reason(1)
       case UnsupportedLayout(version: Text) extends Reason(2)
       case MissingIndex extends Reason(3)
-      case MissingBlob(digest: Text) extends Reason(4)
-      case DigestMismatch(expected: Text, actual: Text) extends Reason(5)
-      case InvalidBlob(digest: Text, detail: Text) extends Reason(6)
+      case MissingBlob(digest: Digest) extends Reason(4)
+      case DigestMismatch(expected: Digest, actual: Digest) extends Reason(5)
+
+      // `blob` is the digest of a blob, or the name of one of the layout's two documents
+      // (`oci-layout`, `index.json`), which have no digest: so it is text.
+      case InvalidBlob(blob: Text, detail: Text) extends Reason(6)
+
       case UnsupportedDigest(algorithm: Text) extends Reason(7)
       case NoManifest extends Reason(8)
       case WriteUnsupported extends Reason(9)
+      case MalformedDigest(text: Text) extends Reason(10)
 
     given communicable: Reason is Communicable =
       case Reason.MissingLayout =>
@@ -89,8 +98,8 @@ object Oci:
       case Reason.DigestMismatch(expected, actual) =>
         m"the blob addressed as $expected has the digest $actual"
 
-      case Reason.InvalidBlob(digest, detail) =>
-        m"the blob $digest could not be interpreted: $detail"
+      case Reason.InvalidBlob(blob, detail) =>
+        m"the blob $blob could not be interpreted: $detail"
 
       case Reason.UnsupportedDigest(algorithm) =>
         m"the digest algorithm $algorithm is not supported"
@@ -101,9 +110,54 @@ object Oci:
       case Reason.WriteUnsupported =>
         m"OCI image archives cannot be opened for writing"
 
+      case Reason.MalformedDigest(text) =>
+        m"$text is not a digest, which is an algorithm and an encoded value, as sha256:<hex>"
+
   case class Error(reason: Oci.Error.Reason)(using Diagnostics)
   extends fulminate.Error(113, 1, reason.number)
     ( m"the OCI image archive could not be read because $reason" )
+
+  object Digest:
+    // The grammar of the image specification: an algorithm of lower-case components, a colon,
+    // and the encoded value.
+    private val grammar: String = "[a-z0-9]+(?:[+._-][a-z0-9]+)*:[a-zA-Z0-9=_-]+"
+
+    // The digest a text states, where it states one. The two registered algorithms have an
+    // encoding of their own, lower-case hexadecimal of a fixed length, which is checked too;
+    // any other algorithm is held to the grammar alone.
+    def parse(text: Text): Optional[Digest] =
+      if !text.s.matches(grammar) then Unset else
+        val colon = text.s.indexOf(':')
+        val algorithm = text.s.substring(0, colon).nn.tt
+        val encoded = text.s.substring(colon + 1).nn
+
+        val valid = algorithm match
+          case t"sha256" => encoded.matches("[a-f0-9]{64}")
+          case t"sha512" => encoded.matches("[a-f0-9]{128}")
+          case _         => true
+
+        if valid then Digest(algorithm, encoded.tt) else Unset
+
+    def apply(text: Text): Digest raises Oci.Error =
+      parse(text).or(abort(Oci.Error(Error.Reason.MalformedDigest(text))))
+
+    given showable: Digest is Showable = _.text
+
+    // The literal which would make it, so that it is not mistaken for text.
+    given inspectable: Digest is Inspectable = digest => t"""oci"${digest.text}""""
+    given encodable: Digest is Encodable in Text = _.text
+
+    given decodable: (tactic: Tactic[Oci.Error])
+    =>  ( (Digest is Decodable in Text)^{tactic} ) =
+
+      Digest(_)
+
+  // The digest which addresses a blob: the algorithm which made it and its encoded value,
+  // written `sha256:<hex>`. One is made by hashing a blob, by decoding text which is checked
+  // against the grammar, or as a literal, `oci"sha256:…"`, which is checked when it is compiled;
+  // so any `Digest` is well-formed, and text which is not a digest cannot stand for one.
+  case class Digest private[embarcadero] (algorithm: Text, encoded: Text):
+    def text: Text = t"$algorithm:$encoded"
 
   object Image:
     import scala.caps
@@ -255,11 +309,11 @@ object Oci:
 
       // The body of the blob addressed by a canonical `sha256:<hex>` digest: its stored
       // (for layers: compressed) chunks — undecoded and unverified.
-      private def body(digest: Text)(using Tactic[Oci.Error]): Archive.Body =
-        if !digest.s.startsWith("sha256:")
-        then abort(Oci.Error(Oci.Error.Reason.UnsupportedDigest(digest.cut(t":").head)))
+      private def body(digest: Digest)(using Tactic[Oci.Error]): Archive.Body =
+        if digest.algorithm != t"sha256"
+        then abort(Oci.Error(Oci.Error.Reason.UnsupportedDigest(digest.algorithm)))
 
-        val name = t"blobs/sha256/${digest.s.stripPrefix("sha256:").tt}"
+        val name = t"blobs/sha256/${digest.encoded}"
 
         if bodies.contains(name) then bodies(name)
         else abort(Oci.Error(Oci.Error.Reason.MissingBlob(digest)))
@@ -268,7 +322,7 @@ object Oci:
       // (for layers: compressed) chunks — undecoded and unverified. (An explicit `Tactic`
       // rather than `raises` sugar: a fresh capability in a context-function result cannot
       // flow to a forwarding caller.)
-      def blob(digest: Text)(using Tactic[Oci.Error]): (Stream[Data] over Credit)^ =
+      def blob(digest: Digest)(using Tactic[Oci.Error]): (Stream[Data] over Credit)^ =
         body(digest).stream
 
       // The decoded top-level index, after validating the `oci-layout` marker.
@@ -299,7 +353,7 @@ object Oci:
       def manifest(descriptor: Descriptor)(using Tactic[Oci.Error]): Oci.Manifest =
         val bytes = verified(descriptor)
 
-        decode(descriptor.digest):
+        decode(descriptor.digest.text):
           given tactic: Tactic[Hazard] = ThrowTactic()
           bytes.read[Json].as[Oci.Manifest]
 
@@ -309,7 +363,7 @@ object Oci:
       def imageConfig(manifest: Oci.Manifest)(using Tactic[Oci.Error]): Image.Config =
         val bytes = verified(manifest.config)
 
-        decode(manifest.config.digest):
+        decode(manifest.config.digest.text):
           given tactic: Tactic[Hazard] = ThrowTactic()
           bytes.read[Json].as[Image.Config]
 
@@ -319,7 +373,7 @@ object Oci:
       def wasmConfig(manifest: Oci.Manifest)(using Tactic[Oci.Error]): WasmConfig =
         val bytes = verified(manifest.config)
 
-        decode(manifest.config.digest):
+        decode(manifest.config.digest.text):
           given tactic: Tactic[Hazard] = ThrowTactic()
           bytes.read[Json].as[WasmConfig]
 
@@ -347,7 +401,7 @@ object Oci:
           // A layer which does not decompress is reported, as it is read, as an invalid blob.
           mitigate:
             case error: pneumatic.Compression.Error =>
-              val reason = Oci.Error.Reason.InvalidBlob(descriptor.digest, error.message.text)
+              val reason = Oci.Error.Reason.InvalidBlob(descriptor.digest.text, error.message.text)
               Oci.Error(reason)(using error.diagnostics)
 
           . protect(compressed(descriptor).decompress[Gzip])
@@ -365,7 +419,8 @@ object Oci:
         then abort:
           Oci.Error:
             Oci.Error.Reason.InvalidBlob
-              ( descriptor.digest, t"its size is ${bytes.length}, not ${descriptor.size}" )
+              ( descriptor.digest.text,
+                t"its size is ${bytes.length}, not ${descriptor.size}" )
 
         bytes
 
@@ -437,7 +492,7 @@ object Oci:
 
     // Every blob in the image, as `(digest, bytes)` pairs: the config, each layer,
     // and the manifest.
-    def blobs: List[(Text, Data)] =
+    def blobs: List[(Digest, Data)] =
       val layerBlobs = layers.map: layer => (layer.digest, layer.blob)
 
       List((configDescriptor.digest, configBytes)) +
@@ -462,9 +517,8 @@ object Oci:
       val indexEntry  = entry(? / "index.json", indexBytes)
 
       val blobEntries: List[bitumen.Tar.Entry] = blobs.map: (digest, content) =>
-        val hex = digest.s.stripPrefix("sha256:").tt
         // The digest is one this image computed, in hexadecimal, so it is a valid name.
-        entry(contingency.unsafely(? / "blobs" / "sha256" / hex), content)
+        entry(contingency.unsafely(? / "blobs" / "sha256" / digest.encoded), content)
 
       Tarfile(List(layoutEntry, indexEntry) + blobEntries)
 
@@ -505,8 +559,8 @@ object Oci:
 
     lazy val raw:        Data       = raw0
     lazy val blob:       Data       = blob0
-    lazy val diffId:     Text       = sha256(raw)
-    lazy val digest:     Text       = sha256(blob)
+    lazy val diffId:     Digest     = sha256(raw)
+    lazy val digest:     Digest     = sha256(blob)
     lazy val descriptor: Descriptor = Descriptor(mediaType, digest, blob.length.toLong)
 
   // An OCI content descriptor: a typed, digest-addressed pointer to a blob. `digest`
@@ -519,7 +573,7 @@ object Oci:
   // stay within the inline-derivation depth limit.
   case class Descriptor
     ( mediaType:   MediaType,
-      digest:      Text,
+      digest:      Digest,
       size:        Long,
       annotations: Optional[Map[Text, Text]] = Unset,
       urls:        Optional[List[Text]]      = Unset )
@@ -537,7 +591,7 @@ object Oci:
 
   // The `rootfs` member of an image config: the ordered list of layer `diff_id`s
   // (digests of the *uncompressed* layer tarballs). `type` is always `"layers"`.
-  case class RootFs(`type`: Text, diff_ids: List[Text]) derives CanEqual
+  case class RootFs(`type`: Text, diff_ids: List[Digest]) derives CanEqual
 
   // The execution parameters embedded in an image config (its `config` member).
   // The field names are capitalised to match the wire format inherited from the
@@ -566,7 +620,7 @@ object Oci:
       author:       Optional[Text]          = Unset,
       architecture: Text                    = t"wasm",
       os:           Text                    = t"wasip2",
-      layerDigests: List[Text],
+      layerDigests: List[Digest],
       component:    Optional[WasmComponent] = Unset )
   derives CanEqual
 

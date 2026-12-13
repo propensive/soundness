@@ -94,7 +94,8 @@ row  `Compass[16]`  any of those or a `HalfWind`, adding `NorthNortheast`, `East
 The number of points is a type argument, not a parameter at runtime, so the *type* of a
 resolved bearing says which rose it came from. A `CardinalWind` cannot be passed where a
 `HalfWind` of sixteen points is expected, and a match on a bearing of four points is
-exhaustive over four cases, not sixteen.
+exhaustive over four cases, not sixteen. A wind of any rose is shown as its abbreviation, `N`,
+`NE` or `NNE`.
 
 A rose with a different number of points is added by implementing `Directional`, which has a
 single method, from an angle to a value. A domain with sectors of its own, such as a

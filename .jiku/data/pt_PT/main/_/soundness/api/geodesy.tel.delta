@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1d34005ee9740d671c5689fb04982d65
++       Toda a direção é exibida como a sua abreviatura (`N`, `NE`, `NNE`), e o mesmo vale para um
++       rumo de qualquer rosa, em qualquer ponto em que ele caia.

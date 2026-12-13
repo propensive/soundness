@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 10 0 153a61696264da5318f0332d957fc4be
++         错误 `↯/s.113.1`：_the OCI image archive could not be read because `reason`_。
++         由 `Image.Handle` 的方法和各可打开实现抛出，附带一个说明出错原因的 `.Reason`。
++         各原因如下：`MissingLayout`（没有 `oci-layout` 标记）、`UnsupportedLayout (version)`（布局版本不以 `1.` 开头）、`MissingIndex`（没有 `index.json`）、`MissingBlob(digest)`、`DigestMismatch(expected, actual)`（blob 的字节哈希结果与其寻址所用的摘要不符）、`InvalidBlob(blob, detail)`（无法解析的文档，或大小与描述符不一致的 blob）、`UnsupportedDigest(algorithm)`（不以 `sha256:` 为前缀的摘要）、`NoManifest`（未列出任何清单的索引）、`WriteUnsupported`（以 `Write` 打开的归档）以及 `MalformedDigest(text)`（被解码为 `Oci.Digest` 的文本并非摘要）。
+
+% 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
+
+% 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef

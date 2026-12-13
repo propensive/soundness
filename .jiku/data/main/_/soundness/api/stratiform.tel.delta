@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 1 0 184706bf12d4f9d7128af3a14367d50b
++       `tel.modify(t"name", Tel.scalar(t"Hal"))` re-keys the value's compound to the field's
+
+@ 0 3 0 05f33c754158e8a50a49a7b68a319d9c
++       block. A document-rooted value becomes a compound carrying the document's children. The
++       field is named by a `Text`, and needs no `Tel is Dynamical`: only reading a field back
++       by name does. Finer edits — one atom of a line, a

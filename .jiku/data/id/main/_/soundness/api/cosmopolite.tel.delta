@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 8 0 1c69c359487849b0188aa714f15fd5a7
++   entry #values   terjemahan-terjemahan, berkunci `Language`
++   entry #|   menggabungkan terjemahan dari dua polyglot
++       `a | b` menggabungkan dua polyglot menjadi satu yang tipe bahasanya adalah intersection
++       dari keduanya. Hasilnya selalu berupa `Polyglot`, apa pun `Locale` yang ada dalam cakupan:
++       sebuah nilai hanya dibaca dengan menerapkannya. Jika keduanya membawa bahasa yang sama,
++       terjemahan di sisi kanan yang menang.
++   entry #apply   nilai dalam bahasa `Locale` yang ada dalam cakupan
++       Memerlukan `Locale[L]` untuk tipe bahasa `L` milik polyglot; karena locale itu menamai
++       salah satu bahasa yang dibawa nilai tersebut, pembacaannya tidak mungkin meleset.

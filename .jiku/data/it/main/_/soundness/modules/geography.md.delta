@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 5 0 138a880bf84892b31918472bf8b69512
++ Il numero di punte è un argomento di tipo, non un parametro a runtime, quindi il *tipo* di un
++ rilevamento risolto dice da quale rosa proviene. Un `CardinalWind` non si può passare dove ci si
++ aspetta un `HalfWind` a sedici punte, e un pattern matching su un rilevamento a quattro punte è
++ esaustivo su quattro casi, non su sedici.
+
+@ 1 0 0 0b418e900d844bb70e2277f80e0d476c
++ Un vento di qualsiasi rosa è mostrato con la sua abbreviazione, `N`, `NE` o `NNE`.

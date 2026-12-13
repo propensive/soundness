@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 2 0 0 02950df463b57bff0354334aaa53b6ba
++   label A place, in no unit
++   errors show
++   code
++       val globe: Location = Location(51, 0)
++ frame

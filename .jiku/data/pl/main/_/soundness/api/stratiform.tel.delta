@@ -1,0 +1,84 @@
+jiku 2 language
+
+@ 0 8 0 068fbeab8bd73313031bb1caeb61e9f5
++   entry #modify   zastępuje związek pola w miejscu albo dopisuje go, jeśli go brak
++       `tel.modify(t"name", Tel.scalar(t"Hal"))` zmienia klucz związku wartości na słowo
++       kluczowe pola w kebab-case i umieszcza go tam, gdzie był istniejący związek, zachowując
++       otaczające bloki, komentarze i puste wiersze; pole bez związku jest dopisywane do
++       ostatniego bloku. Wartość z korzeniem w dokumencie staje się związkiem niosącym potomków
++       dokumentu. Pole jest wskazywane przez `Text` i nie wymaga `Tel is Dynamical`: wymaga go
++       dopiero odczyt pola po nazwie. Drobniejsze edycje – jeden
++       atom wiersza, uwaga, flaga – to operacje `Mutation.Op` stosowane do `Tel.Pointer`.
+
+@ 0 72 0 1114d90cfe4ad48907931e57797846a9
++       Obraz zawsze niesie swój złożony schemat wraz z jego sygnaturą, a obraz zapieczętowany
++       niesie hasz wartości dokumentu i może nieść skróty swojej treści i swojego nagłówka.
++       Obraz roboczy nie jest deterministyczny bajtowo, ale zapieczętowany jest: jego bajty są
++       funkcją samego dokumentu.
++   entry #Topic   typ, którego wartością jest obraz, jeśli jest znany: `Ratel of Cast`
++   entry .encode   korzeń `Tel.Element` z przypisanymi typami jako obraz RaTEL, zapisany kanonicznym zapisywaczem ze specyfikacji
++       `Ratel.encode(element, schema, codecs, digests)` układa dokument według `schema`,
++       podanego tak, jak jest zadeklarowany – wraz z warstwami – i osadzonego jako BinTEL obok
++       swojej sygnatury. `codecs` domyślnie wynosi `Tel.Codec.Bindings.all`; `digests`
++       (domyślnie `true`) dodaje sekcję skrótów. To, co zapisuje, jest zapieczętowane. Zgłasza
++       `Ratel.Error`: `SchemaUnlayoutable` (`↯/t.5.11`), `CodecUnresolved` (`↯/t.5.19`),
++       `WidthMismatch` (`↯/t.5.22`) dla wartości, której bajty nie mają szerokości deklarowanej
++       przez jej skalar, `Unencodable` dla modelu, którego schemat nie opisuje, oraz
++       `Oversized` dla obrazu o rozmiarze 2 GiB lub większym; a także
++       `Tel.Error(EncodingRejected)` dla wartości odrzuconej przez jej kodek. Wywołują to
++       rozszerzenia `tel.ratel(schema)`, `element.ratel(schema)` i `value.ratel`.
++   entry .openable   otwiera cokolwiek `Viewable` – ścieżkę, obraz, posiadany `Offheap` – jako `Ratel`, do odczytu na miejscu
++       `source.open[Ratel]()` pożycza widok `Offheap` źródła przez jego instancję
++       `zephyrine.Viewable`, kopiuje i sprawdza nagłówek, dekoduje osadzony schemat, ponownie
++       oblicza jego sygnaturę, wyprowadza układ i sprawdza względem niego katalogi tabel i
++       indeksów (`↯/t.5.1`–`↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28`, `↯/t.5.29`), po czym daje
++       blokowi `Ratel.Reader`, który nazywa akcesor `ratel`. Niczego więcej nie czyta, dopóki
++       nie zostanie o to poproszony. Czytnik przechwytuje widok i nie może przeżyć bloku. Flagi
++       to `Ratel.Flag`.
++
++       W trybie, który obejmuje `Write`, źródło pożycza swoje bajty do zmiany przez
++       `Viewable#hold` – plik jest odwzorowywany w pamięci pod blokadą na wyłączność, `Holding`
++       jest brany taki, jaki jest – a obraz otwiera jego właściciel: zapieczętowany zostaje
++       odpieczętowany, na czas bloku jest oznaczony jako brudny, a czytnik przyjmuje zmiany
++       `Ratel.Row` i `Ratel.Rows`. Źródło, którego nie da się zmienić, takie jak wartość
++       `Ratel`, jest odrzucane z `Unwritable`.
++   entry .typedOpenable   otwiera cokolwiek `Viewable` jako `Ratel of topic`: obraz wartości typu `topic` i niczego innego
++       Jak `openable`, ale obraz, którego sygnatura schematu nie jest sygnaturą schematu
++       derywowanego z `topic`, jest odrzucany z `Mismatched`, zanim blok się wykona.
++   entry .surveyable   czyta obraz na miejscu z widoku, który pożycza coś innego: to, przez co otwiera go `Observer` opublikowanej nazwy
++   entry .typedSurveyable   jak `surveyable`, dla obrazu wartości typu `topic`, odrzucając każdy inny z `Mismatched`
++   entry .State   stan, w którym czyta się obraz: `Sealed` albo `Unsealed`
++       Obraz zapieczętowany jest zwarty i niezmienny i może być współdzielony; odpieczętowany
++       to obraz roboczy, który jego właściciel zamknął. Obraz, który jest właśnie zmieniany,
++       jest brudny i w ogóle się go nie czyta.
++   entry .Flag   o co można poprosić `open[Ratel]`: `Verify`, `Canonical`, `Salvage`, `Codecs(bindings)` i `Validators(registry)`
++       `Verify` uruchamia `verify` czytnika przed blokiem, czyniąc go czytnikiem weryfikującym w
++       rozumieniu specyfikacji. `Canonical` sprawia, że każda wartość zakodowanego skalara jest
++       przy odczycie kodowana ponownie i odrzucana, jako `CodecNoncanonical`, jeśli jej bajty nie
++       są tymi, do których koduje się jej tekst. `Salvage` pozwala właścicielowi otworzyć obraz,
++       który został pozostawiony brudny, po zweryfikowaniu go w całości. `Codecs(bindings)` wiąże
++       kodeki dla kodowań, których ten moduł nie definiuje, przed `Tel.Codec.Bindings.all`, a
++       `Validators(registry)` – walidatory, które nazywa schemat, przed wbudowanymi.
++   entry .viewable   obraz jako widok jego bajtów tam, gdzie leżą na stercie, tak by otwierało się go jak plik
++   entry .Reader   otwarty obraz: jego schemat, wiersz korzenia i operacje na całym dokumencie
++     entry #Topic   Marka tego czytnika: własny typ, który niesie każdy wydany przez niego wiersz
++     entry #root   korzeń dokumentu, jako `Ratel.Row of reader.Topic`
++     entry #schema   złożony schemat, który niesie obraz
++     entry #signature   sygnatura schematu, którą niesie obraz i którą porównuje czytnik wymagający zaufanego schematu
++     entry #valueHash   hasz wartości dokumentu, jeśli niesie go nagłówek
++     entry #materialise   model semantyczny kodowany przez obraz, taki, jaki dałby `Bintel.decode`
++     entry #verify   sprawdza skróty, cały dokument, nagłówek każdego wiersza, każdy indeks jako drzewo i względem jego wierszy oraz hasz wartości
++     entry #state   czy obraz został otwarty jako zapieczętowany, czy jako obraz roboczy
++     entry #seal   dokument tego obrazu, zapisany od nowa jako obraz zapieczętowany: te same bajty niezależnie od jego historii
++     entry #sealAs   jak `seal`, dla obrazu wartości pewnego typu: `Ratel of topic` albo `Mismatched`
++     entry #repack   dokument tego obrazu, zapisany od nowa jako obraz roboczy, z miejscem na wzrost i bez śmieci
++         `seal(to)` i `repack(to, slack)` zapisują nowy obraz do `to`, czegokolwiek `Viewable`, co
++         da się przytrzymać – ścieżki albo `Holding` – z wierszy tego obrazu, nie tworząc na
++         stercie dokumentu ani nowego obrazu. Bajty są tymi, które dają `seal()` i `repack(slack)`.
++         To, co trzeba w tym czasie przechować, jest przechowywane, obok pliku, w plikach, które są
++         potem usuwane. Cel, którego nie da się zmienić, jest odrzucany z `Unwritable`.
++     entry #renumber   jak `repack(to, slack)`, dając blokowi odwzorowanie z wierszy tego obrazu na wiersze nowego
++     entry #committed   koniec przestrzeni, którą obraz zaalokował, będący długością obrazu zapieczętowanego
++     entry #garbage   liczba bajtów poniżej zatwierdzonej długości, których nic nie używa i które odzyskuje przepakowanie
++     entry #reserve   wydłuża obraz otwarty do zapisu tak, by miał tyle bajtów rezerwy
++   entry .Row   jeden rekord, czytany na miejscu: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`

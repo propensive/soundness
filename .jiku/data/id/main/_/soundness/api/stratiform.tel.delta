@@ -1,0 +1,87 @@
+jiku 2 language
+
+@ 0 8 0 068fbeab8bd73313031bb1caeb61e9f5
++   entry #modify   mengganti compound sebuah field di tempatnya, atau menambahkannya jika belum ada
++       `tel.modify(t"name", Tel.scalar(t"Hal"))` memberi kunci ulang compound nilai itu dengan kata
++       kunci kebab-case field tersebut dan menaruhnya di tempat compound yang ada sebelumnya,
++       mempertahankan blok, komentar, dan baris kosong di sekitarnya; field tanpa compound
++       ditambahkan ke blok terakhir. Nilai berakar dokumen menjadi compound yang membawa anak-anak
++       dokumen itu. Field disebut dengan sebuah `Text`, dan tidak memerlukan `Tel is Dynamical`:
++       hanya pembacaan kembali sebuah field menurut nama yang memerlukannya. Suntingan yang lebih
++       halus — satu atom dari sebuah baris, sebuah remark, sebuah flag — adalah `Mutation.Op`
++       yang diterapkan pada sebuah `Tel.Pointer`.
+
+@ 0 72 0 1114d90cfe4ad48907931e57797846a9
++       Sebuah image selalu membawa skema komposisinya, beserta signature-nya, dan image yang
++       tersegel membawa hash nilai dokumen, serta dapat membawa digest body dan header-nya. Image
++       kerja tidak deterministik secara byte, tetapi image tersegel deterministik: byte-nya
++       merupakan fungsi dari dokumen semata.
++   entry #Topic   tipe yang nilainya menjadi isi image, jika tipe itu diketahui: `Ratel of Cast`
++   entry .encode   root `Tel.Element` yang telah diberi tipe sebagai image RaTEL, melalui penulis kanonis spesifikasi
++       `Ratel.encode(element, schema, codecs, digests)` menata dokumen di bawah `schema`, yang
++       diberikan sebagaimana dideklarasikan — beserta lapisan-lapisannya — dan disematkan sebagai
++       BinTEL di samping signature-nya. `codecs` secara default adalah `Tel.Codec.Bindings.all`;
++       `digests` (secara default `true`) menambahkan bagian digest. Apa yang ditulisnya bersifat
++       tersegel. Metode ini memunculkan `Ratel.Error`: `SchemaUnlayoutable` (`↯/t.5.11`),
++       `CodecUnresolved` (`↯/t.5.19`), `WidthMismatch` (`↯/t.5.22`) untuk nilai yang byte-nya
++       tidak selebar yang dideklarasikan skalarnya, `Unencodable` untuk model yang tidak
++       dideskripsikan skema, dan `Oversized` untuk image berukuran 2 GiB atau lebih; serta
++       `Tel.Error(EncodingRejected)` untuk nilai yang ditolak codec-nya. Ekstensi
++       `tel.ratel(schema)`, `element.ratel(schema)`, dan `value.ratel` memanggil metode ini.
++   entry .openable   membuka apa pun yang `Viewable` — sebuah path, sebuah image, sebuah `Offheap` yang sudah di tangan — sebagai `Ratel`, untuk dibaca di tempat
++       `source.open[Ratel]()` meminjamkan view `Offheap` atas sumber melalui instans
++       `zephyrine.Viewable`-nya, menyalin dan memeriksa header, mendekode skema yang tersemat,
++       menghitung ulang signature-nya, menurunkan tata letak dan memeriksa direktori tabel dan
++       indeks terhadapnya (`↯/t.5.1`–`↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28`, `↯/t.5.29`), lalu memberi
++       blok sebuah `Ratel.Reader`, yang dinamai oleh accessor `ratel`. Tidak ada lagi yang dibaca
++       sampai diminta. Pembaca meng-capture view itu, dan tidak dapat hidup lebih lama daripada
++       bloknya. Flag-nya adalah `Ratel.Flag`.
++
++       Dengan mode yang mencakup `Write`, sumber meminjamkan byte-nya untuk diubah, melalui
++       `Viewable#hold` -- sebuah berkas dipetakan di bawah kunci eksklusif, sebuah `Holding`
++       diambil apa adanya -- dan image dibuka oleh pemiliknya: image tersegel dibuka segelnya,
++       ditandai kotor selama blok berlangsung, dan pembaca menerima perubahan dari `Ratel.Row` dan
++       `Ratel.Rows`. Sumber yang tidak dapat diubah, seperti nilai `Ratel`, ditolak dengan
++       `Unwritable`.
++   entry .typedOpenable   membuka apa pun yang `Viewable` sebagai `Ratel of topic`: image dari nilai bertipe `topic`, dan bukan yang lain
++       Seperti `openable`, tetapi image yang signature skemanya bukan signature dari skema yang
++       diturunkan dari `topic` ditolak dengan `Mismatched`, sebelum blok dijalankan.
++   entry .surveyable   membaca image di tempat dari view yang dipinjamkan pihak lain: jalur yang dipakai `Observer` sebuah nama terbitan untuk membukanya
++   entry .typedSurveyable   seperti `surveyable`, untuk image dari nilai bertipe `topic`, dengan menolak yang lain melalui `Mismatched`
++   entry .State   keadaan saat sebuah image dibaca: `Sealed`, atau `Unsealed`
++       Image tersegel bersifat ringkas dan tidak berubah, dan dapat dipakai bersama; image tak
++       tersegel adalah image kerja yang telah ditutup pemiliknya. Image yang sedang diubah
++       bersifat kotor, dan sama sekali tidak dibaca.
++   entry .Flag   apa yang dapat diminta dari `open[Ratel]`: `Verify`, `Canonical`, `Salvage`, `Codecs(bindings)`, dan `Validators(registry)`
++       `Verify` menjalankan `verify` milik pembaca sebelum blok, sehingga pembaca itu menjadi
++       pembaca yang memverifikasi dalam pengertian spesifikasi. `Canonical` membuat setiap nilai
++       dari skalar yang dikodekan dikodekan ulang saat dibaca, dan ditolak, sebagai
++       `CodecNoncanonical`, jika byte-nya bukan byte hasil pengodean teksnya. `Salvage`
++       memungkinkan pemilik membuka image yang ditinggalkan dalam keadaan kotor, setelah
++       seluruhnya diverifikasi. `Codecs(bindings)` mengikat codec untuk pengodean yang tidak
++       didefinisikan modul ini, mendahului `Tel.Codec.Bindings.all`, dan `Validators(registry)`
++       mengikat validator yang disebut sebuah skema, mendahului validator bawaan.
++   entry .viewable   image sebagai view atas byte-nya di tempatnya berada di heap, sehingga image dibuka sebagaimana sebuah berkas dibuka
++   entry .Reader   image yang terbuka: skemanya, baris root-nya, dan operasi atas seluruh dokumen
++     entry #Topic   brand pembaca ini: tipe tersendiri, yang dibawa oleh setiap baris yang diberikannya
++     entry #root   root dokumen, sebagai `Ratel.Row of reader.Topic`
++     entry #schema   skema komposisi yang dibawa image
++     entry #signature   signature skema yang dibawa image, yang dibandingkan oleh pembaca yang mensyaratkan skema tepercaya
++     entry #valueHash   hash nilai dokumen, jika header membawanya
++     entry #materialise   model semantik yang dikodekan image, sebagaimana `Bintel.decode` akan memberikannya
++     entry #verify   memeriksa digest, seluruh dokumen, header setiap baris, setiap indeks sebagai pohon dan terhadap baris-barisnya, dan hash nilai
++     entry #state   apakah image dibuka dalam keadaan tersegel, atau sebagai image kerja
++     entry #seal   dokumen dari image ini, ditulis ulang dari awal sebagai image tersegel: byte yang sama apa pun riwayatnya
++     entry #sealAs   seperti `seal`, untuk image dari nilai bertipe tertentu: sebuah `Ratel of topic`, atau `Mismatched`
++     entry #repack   dokumen dari image ini, ditulis ulang dari awal sebagai image kerja, dengan ruang untuk tumbuh dan tanpa sampah
++         `seal(to)` dan `repack(to, slack)` menulis image baru ke dalam `to`, yaitu apa pun yang
++         `Viewable` dan dapat dipegang -- sebuah path, atau sebuah `Holding` -- dari baris-baris
++         image ini, tanpa membuat dokumen maupun image baru di heap. Byte-nya adalah byte yang
++         diberikan `seal()` dan `repack(slack)`. Apa yang harus disimpan sementara itu disimpan, di
++         samping sebuah berkas, dalam berkas-berkas yang dihapus sesudahnya. Target yang tidak
++         dapat diubah ditolak dengan `Unwritable`.
++     entry #renumber   seperti `repack(to, slack)`, dengan memberi sebuah blok pemetaan dari baris-baris image ini ke baris-baris image baru
++     entry #committed   akhir ruang yang telah dialokasikan image, yang merupakan panjang image tersegel
++     entry #garbage   jumlah byte di bawah panjang yang telah di-commit yang tidak dipakai apa pun, dan yang direklamasi oleh repack
++     entry #reserve   memperluas image yang dibuka untuk ditulis sehingga memiliki cadangan sebanyak byte itu
++   entry .Row   satu rekaman, dibaca di tempat: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`

@@ -156,7 +156,7 @@ object Tests extends Suite("diff", m"Dissonance tests"):
       . assert(_ == Diff(Diff.Par(0, 0), Diff.Del(1, t"Fool"), Diff.Ins(1, t"Edgar"), Diff.Ins(2, t"Edmund")))
 
       test(m"Apply parsed diff to source to get result"):
-        diffStream.read[Diff[Text]].patch(List(t"Lear", t"Fool", t"Kent"))
+        diffStream.read[Diff[Text]].patch(Sequence(t"Lear", t"Fool", t"Kent"))
       . assert(_.to[List] == end.to[List])
 
       test(m"Parse reverse diff file"):
@@ -164,7 +164,7 @@ object Tests extends Suite("diff", m"Dissonance tests"):
       . assert(_ == Diff(Diff.Par(0, 0), Diff.Del(1, t"Edgar"), Diff.Del(2, t"Edmund"), Diff.Ins(1, t"Fool")))
 
       test(m"Apply parsed reverse diff to get source"):
-        reverseStream.read[Diff[Text]].patch(List(t"Lear", t"Edgar", t"Edmund", t"Kent"))
+        reverseStream.read[Diff[Text]].patch(Sequence(t"Lear", t"Edgar", t"Edmund", t"Kent"))
       . assert(_.to[List] == start.to[List])
 
     // A patched sequence is a lazy `Chain`, shown by converting it or by inspecting it once it
@@ -173,18 +173,36 @@ object Tests extends Suite("diff", m"Dissonance tests"):
       val changes = diff(Sequence(t"Lear", t"Fool"), Sequence(t"Lear", t"Kent"))
 
       test(m"A patched sequence converts to a list"):
-        changes.patch(List(t"Lear", t"Fool")).to[List]
+        changes.patch(Sequence(t"Lear", t"Fool")).to[List]
       . assert(_ == List(t"Lear", t"Kent"))
 
       test(m"A patched sequence is not evaluated by inspecting it"):
-        changes.patch(List(t"Lear", t"Fool")).inspect
+        changes.patch(Sequence(t"Lear", t"Fool")).inspect
       . assert(_ == t"∿∿∿")
 
       test(m"An evaluated patched sequence inspects as its elements"):
-        val patched = changes.patch(List(t"Lear", t"Fool"))
+        val patched = changes.patch(Sequence(t"Lear", t"Fool"))
         patched.each { element => () }
         patched.inspect
       . assert(_ == t"""t"Lear" ⋰ t"Kent" ⋰ ⯁ """)
+
+    suite(m"Flipping a diff"):
+      val before = Sequence(t"Lear", t"Fool", t"Kent")
+      val after = Sequence(t"Lear", t"Edgar", t"Edmund", t"Kent")
+
+      test(m"A flipped diff patches the result back to the original"):
+        diff(before, after).flip.patch(after).to[Sequence]
+      . assert(_ == before)
+
+      test(m"Flipping a diff twice gives the original diff"):
+        diff(before, after).flip.flip.patch(before).to[Sequence]
+      . assert(_ == after)
+
+      test(m"A flipped parsed diff has optional values"):
+        val parsed = proscenium.Chain(t"2c2,3", t"< Fool", t"---", t"> Edgar", t"> Edmund").read[Diff[Text]]
+        val flipped: Diff[Optional[Text]] = parsed.flip
+        flipped.size
+      . assert(_ == 3)
 
     suite(m"Diff serialization tests"):
       val changes = diff(start, end)

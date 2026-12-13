@@ -12,7 +12,8 @@ frame
       import dynamicAccess.dynamicJson
 
       val globe =
-        WebAuthn.RelyingParty(t"globe.example", t"The Globe", List(t"https://globe.example"))
+        WebAuthn.RelyingParty
+          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
       val burbage = WebAuthn.User(t"account-1567".in[Data], t"burbage", t"Richard Burbage")
 
       val options: Json = WebAuthn.registration(globe, burbage, WebAuthn.Challenge())
@@ -24,7 +25,8 @@ frame
       import dynamicAccess.dynamicJson
 
       val globe =
-        WebAuthn.RelyingParty(t"globe.example", t"The Globe", List(t"https://globe.example"))
+        WebAuthn.RelyingParty
+          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
       val burbage = WebAuthn.User(t"account-1567".in[Data], t"burbage", t"Richard Burbage")
 
       val options: Json = WebAuthn.registration(globe, burbage, WebAuthn.Challenge())

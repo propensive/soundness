@@ -1,0 +1,31 @@
+jiku 2 language
+
+% 0 1 0 01c9a61bea3acd1e1e8beb588263712d
+
+% 0 2 0 0f469184f8912c5f00f8065155b983f2
+
+@ 0 21 0 181166de549253c805d0ca8c3ee4d42b
++         错误 `↯/s.78.1`：_could not read the diff at line `lineNo`: `line`_。
++         由 `Diff.aggregable`（`read[Diff[Text]]`）在命令行的范围不是数字，或该行根本不是命令时抛出。
++         格式错误的范围会中止读取；无法识别的命令行会被抛出然后跳过，因此在能够恢复的战术下，差异的其余部分仍会被读取。
++     entry #lineNo   无法读取的行的行号，从 1 开始计数
++     entry #line     无法读取的行的文本
++   entry #edits     各编辑，按应用顺序排列
++   entry #size      插入和删除的数量，不计未变元素
++       当且仅当两个序列相等时为零。
++   entry .flip      反转的差异，将右序列变回左序列
++       每个 `Ins` 变为 `Del`，每个 `Del` 变为 `Ins`，每个 `Par` 的两个位置互换。
++       它是一对扩展方法。
++       对于 `Diff[element] & Retained`（例如 `diff` 的结果），每个编辑都携带其值，因此结果是一个 `Diff[element] & Retained`，它把右序列修补回左序列。
++       对于任何其他 `Diff[element]`，删除可能没有值，因此元素类型变为 `Optional[element]`。
++   entry #map       对每个编辑的元素应用一个函数
++       位置保持不变；不带值的编辑仍不带值。
++       结果是普通的 `Diff`，而不是 `Retained` 的：如果每个编辑仍携带其值，用 `retained` 重新标记它。
++   entry #patch     将差异应用于原始序列，得到目标序列
+
+@ 0 5 0 05316e6bb98708b8019a1da760134319
++         `diff.patch(original)` 在由原始元素组成的 `Sequence` 上遍历各编辑：插入取自差异，删除跳过一个元素，未变元素被保留。
++         它返回一个 `Chain`。
++         对于带值的 `Par`，可选的第二个参数 `update(fromDiff, fromOriginal)` 选择输出什么；默认是差异自身的值，而对于不带值的 `Par`（如解析所得的差异），则是原始序列中的值。
+
+% 0 1 0 0ff9a62fe3e93bc60b97a4e285d68046

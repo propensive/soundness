@@ -278,10 +278,8 @@ value and write the file back, without reformatting everything a person wrote.
 `modify` replaces a field's compound, or appends it where the field is absent:
 
 ```scala
-import dynamicAccess.dynamicTel
-
 val document = t"# The account holder\nname Hamlet\n\nage 30\n".read[Tel]
-val renamed = document.modify("name", Tel.scalar(t"Horatio"))
+val renamed = document.modify(t"name", Tel.scalar(t"Horatio"))
 ```
 
 ```scala fuel

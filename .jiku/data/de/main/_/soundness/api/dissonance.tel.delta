@@ -1,0 +1,39 @@
+jiku 2 language
+
+% 0 1 0 01c9a61bea3acd1e1e8beb588263712d
+
+% 0 2 0 0f469184f8912c5f00f8065155b983f2
+
+@ 0 21 0 181166de549253c805d0ca8c3ee4d42b
++         Fehler `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Ausgelöst von
++         `Diff.aggregable` (`read[Diff[Text]]`) für eine Befehlszeile, deren Bereiche keine Zahlen
++         sind oder die gar kein Befehl ist. Ein fehlerhafter Bereich bricht das Lesen ab; eine
++         nicht erkannte Befehlszeile wird ausgelöst und dann übersprungen, sodass unter einer
++         Taktik, die sich erholt, der Rest des Diffs dennoch gelesen wird.
++     entry #lineNo   die Zeilennummer, ab 1 gezählt, der Zeile, die nicht gelesen werden konnte
++     entry #line     der Text der Zeile, die nicht gelesen werden konnte
++   entry #edits     die Edits, in der Reihenfolge ihrer Anwendung
++   entry #size      die Anzahl der Einfügungen und Löschungen, ohne unveränderte Elemente
++       Genau dann null, wenn die beiden Sequenzen gleich waren.
++   entry .flip      der umgekehrte Diff, der die rechte Sequenz zurück in die linke überführt
++       Jedes `Ins` wird zu einem `Del` und jedes `Del` zu einem `Ins`, und die Positionen jedes
++       `Par` werden vertauscht. Es ist ein Paar von Erweiterungen. Auf einem `Diff[element] &
++       Retained`, etwa dem Ergebnis von `diff`, trägt jeder Edit seinen Wert, sodass das Ergebnis
++       ein `Diff[element] & Retained` ist, das die rechte Sequenz zurück zur linken patcht. Auf
++       jedem anderen `Diff[element]` kann eine Löschung ohne Wert sein, sodass der Elementtyp zu
++       `Optional[element]` wird.
++   entry #map       wendet eine Funktion auf das Element jedes Edits an
++       Positionen bleiben erhalten; ein Edit ohne Wert bleibt ohne Wert. Das Ergebnis ist ein
++       einfacher `Diff`, kein `Retained`-Diff: Markieren Sie ihn mit `retained` erneut, wenn jeder
++       Edit seinen Wert noch trägt.
++   entry #patch     wendet den Diff auf die Originalsequenz an und ergibt das Ziel
+
+@ 0 5 0 05316e6bb98708b8019a1da760134319
++         `diff.patch(original)` durchläuft die Edits über einer `Sequence` der Originalelemente:
++         Einfügungen werden dem Diff entnommen, Löschungen überspringen ein Element, und
++         unveränderte Elemente bleiben erhalten. Es gibt eine `Chain` zurück. Für ein `Par` mit
++         Wert wählt ein optionales zweites Argument `update(fromDiff, fromOriginal)`, was
++         ausgegeben wird; standardmäßig ist es der eigene Wert des Diffs, und für ein `Par` ohne
++         Wert, wie in einem geparsten Diff, der des Originals.
+
+% 0 1 0 0ff9a62fe3e93bc60b97a4e285d68046

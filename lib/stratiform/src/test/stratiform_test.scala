@@ -2513,13 +2513,13 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
 
       test(m"modify replaces an existing field's compound"):
         val tel = doc("name Percy\n")
-        val updated = tel.modify("name", Tel.scalar(t"Hal"))
+        val updated = tel.modify(t"name", Tel.scalar(t"Hal"))
         updated.selectDynamic("name").primaryAtom
       . assert(_ == t"Hal")
 
       test(m"modify appends when the field is absent"):
         val tel = doc("name Percy\n")
-        val updated = tel.modify("email", Tel.scalar(t"a@b.c"))
+        val updated = tel.modify(t"email", Tel.scalar(t"a@b.c"))
         updated.selectDynamic("email").primaryAtom
       . assert(_ == t"a@b.c")
 

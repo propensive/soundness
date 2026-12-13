@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 3 0 0b4df636c0e35f76189e3a37db7c7d39
++ val a4 = Pdf.Rect(0*TypographicPoint, 0*TypographicPoint, 595*TypographicPoint, 842*TypographicPoint)

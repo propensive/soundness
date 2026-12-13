@@ -99,12 +99,10 @@ entry .Polyglot   a value in several languages, its type recording exactly which
   refer cosmopolite.Language
   refer cosmopolite.Locale
   entry #values   the translations, keyed by `Language`
-  entry #|   combines translations, or picks one at once if a `Locale` for both is in scope
+  entry #|   combines the translations of two polyglots
       `a | b` merges two polyglots into one whose language type is the intersection of both.
-      It is transparent and inline: when a `Locale` covering both sets of languages is already
-      in scope where the expression is written, it reads that locale's value immediately and the
-      result is the value itself rather than a `Polyglot`. Where both carry a language, the
-      right-hand translation wins.
+      The result is always a `Polyglot`, whatever `Locale` is in scope: a value is read only
+      by applying it. Where both carry a language, the right-hand translation wins.
   entry #apply   the value in the language of the `Locale` in scope
       Needs a `Locale[L]` for the polyglot's language type `L`; since that locale names one of
       the languages the value carries, the read cannot miss.

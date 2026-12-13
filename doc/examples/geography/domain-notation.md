@@ -8,17 +8,17 @@ compile
 frame
   label Whole degrees
   code
-      val latitude: Angle = 56.0*Degree
+      val latitude: Angle = 56*Degree
 frame
   label Minutes of arc
-  highlight 30.0*ArcMinute  half a degree
+  highlight 30*ArcMinute  half a degree
   code
-      val latitude: Angle = 56.0*Degree + 30.0*ArcMinute
+      val latitude: Angle = 56*Degree + 30*ArcMinute
 frame
   label Seconds of arc
-  highlight 36.0*ArcSecond  a hundredth of a degree
+  highlight 36*ArcSecond  a hundredth of a degree
   code
-      val latitude: Angle = 56.0*Degree + 30.0*ArcMinute + 36.0*ArcSecond
+      val latitude: Angle = 56*Degree + 30*ArcMinute + 36*ArcSecond
 ##
 ```
 

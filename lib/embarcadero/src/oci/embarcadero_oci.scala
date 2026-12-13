@@ -44,10 +44,14 @@ import prepositional.*
 import spectacular.*
 import embarcadero.Oci.Descriptor
 
-// Renders the canonical OCI digest string (`sha256:<lowercase-hex>`) for a block
-// of bytes. OCI descriptors and `diff_id`s both use this form.
-private[embarcadero] def sha256(bytes: Data): Text =
-  t"sha256:${bytes.digest[Sha2[256]].serialize[Hex]}"
+// The canonical OCI digest (`sha256:<lowercase-hex>`) of a block of bytes. OCI descriptors
+// and `diff_id`s both use this form.
+private[embarcadero] def sha256(bytes: Data): Oci.Digest =
+  Oci.Digest(t"sha256", bytes.digest[Sha2[256]].serialize[Hex])
+
+// A digest written as a literal, `oci"sha256:…"`, and checked when it is compiled.
+extension (inline context: StringContext)
+  transparent inline def oci(): Oci.Digest = ${embarcadero.internal.digest('context)}
 
 // Builds a descriptor for a blob, computing its digest and size from the bytes.
 private[embarcadero] def descriptorOf(mediaType: MediaType, bytes: Data): Descriptor =

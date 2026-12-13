@@ -274,12 +274,12 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
       t"item 1\nitem 2\nitem 3\n".read[Tel].fields(t"item").map(_.primaryAtom)   // Array(t"1", t"2", t"3")
       ```
   entry #modify   replaces a field's compound in place, or appends it if absent
-      `tel.modify("name", Tel.scalar(t"Hal"))` re-keys the value's compound to the field's
+      `tel.modify(t"name", Tel.scalar(t"Hal"))` re-keys the value's compound to the field's
       kebab-case keyword and puts it where the existing compound was, keeping the surrounding
       blocks, comments and blank lines; a field with no compound is appended to the last
-      block. A document-rooted value becomes a compound carrying the document's children. It
-      needs a `Tel is Dynamical` (`import dynamicAccess.dynamicTel`), as the field is named
-      by text rather than checked against a schema. Finer edits — one atom of a line, a
+      block. A document-rooted value becomes a compound carrying the document's children. The
+      field is named by a `Text`, and needs no `Tel is Dynamical`: only reading a field back
+      by name does. Finer edits — one atom of a line, a
       remark, a flag — are `Mutation.Op`s applied to a `Tel.Pointer`.
 
       ```scala
