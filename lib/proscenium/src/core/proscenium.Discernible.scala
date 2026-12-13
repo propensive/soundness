@@ -224,7 +224,19 @@ object Discernible extends Aggregate:
       case '[single] => Expr.summon[single is Sole]
       case _         => None
 
-    val all = members(TypeRepr.of[self])
+    // In a union, an enum whose every case is a singleton stands for those singletons, so that
+    // a union of such enums, which no instance serves, is compared as a union of objects.
+    def cases(tpe: TypeRepr): scala.List[TypeRepr] =
+      val symbol = tpe.typeSymbol
+      val children = symbol.children
+
+      if symbol.isClassDef && symbol.flags.is(Flags.Enum) && children.nonEmpty
+         && children.forall(_.isTerm)
+      then children.map(_.termRef)
+      else scala.List(tpe)
+
+    val parts = members(TypeRepr.of[self])
+    val all = if parts.length < 2 then parts else parts.flatMap(cases(_))
     val nulls = all.filter(_ =:= TypeRepr.of[Null])
     val objects = all.flatMap(singleton(_))
     val soles = all.filter { tpe => !nulls.contains(tpe) && singleton(tpe).isEmpty }.flatMap(sole(_))
@@ -248,7 +260,21 @@ object Discernible extends Aggregate:
         if settings.contains("proscenium.censusEquality") then report.warning(message)
         '{scala.Universal.cast[self is Discernible](Equatable.Universal)}
 
-    if all.length < 2 || nulls.isEmpty && objects.isEmpty && soles.isEmpty then universal else
+    // A union of literals of one primitive type, such as `32 | 64`, is compared as that type.
+    def literal: Option[Expr[self is Discernible]] =
+      val widened = all.collect { case constant: ConstantType => constant.widen }
+
+      if widened.length != all.length || widened.isEmpty then None
+      else if !widened.forall(_ =:= widened.head) then None
+      else widened.head.asType match
+        case '[primitive] => Expr.summon[primitive is Discernible].map: instance =>
+          '{scala.Universal.cast[self is Discernible]($instance)}
+
+        case _ =>
+          None
+
+    if literal.isDefined then literal.get
+    else if all.length < 2 || nulls.isEmpty && objects.isEmpty && soles.isEmpty then universal else
       val objectList = '{scala.collection.immutable.Vector[AnyRef](${Varargs(objects)}*)}
       val soleList = '{scala.collection.immutable.Vector[Sole](${Varargs(soles)}*)}
       val nullable = Expr(nulls.nonEmpty)

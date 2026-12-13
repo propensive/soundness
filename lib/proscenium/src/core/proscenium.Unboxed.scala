@@ -65,6 +65,10 @@ object Unboxed:
     case _: Short => (Universal.cast[Short](key).toInt*0x9E3779B9) >>> shift
     case _: Byte  => (Universal.cast[Byte](key).toInt*0x9E3779B9) >>> shift
 
+  // Whether two keys are the same. Every key here is a primitive, so this is the comparison of
+  // primitives which its instance makes, written once for every table and filler.
+  inline def same[key](left: key, right: key): Boolean = Universal.equal(left, right)
+
   // The key which marks an empty slot.
   inline def blank[key]: key = inline erasedValue[key] match
     case _: Int   => Universal.cast[key](0)
@@ -153,7 +157,7 @@ object Unboxed:
     def slot(key: key): Int =
       val capacity = keys.length - 1
 
-      if Universal.equal(key, blank[key]) then (if zeroed then capacity else -1) else
+      if same(key, blank[key]) then (if zeroed then capacity else -1) else
         val mask = capacity - 1
         var index = spread[key](key, shift)
         var result = -2
@@ -162,8 +166,8 @@ object Unboxed:
         while result == -2 do
           val found = keys(index)
 
-          if Universal.equal(found, key) then result = index
-          else if Universal.equal(found, blank[key]) then result = -1
+          if same(found, key) then result = index
+          else if same(found, blank[key]) then result = -1
           else index = (index + 1) & mask
 
         result
@@ -191,7 +195,7 @@ object Unboxed:
 
     def iterator: scala.collection.Iterator[(key, value)] =
       def occupied(index: Int): Boolean =
-        if index == keys.length - 1 then zeroed else !Universal.equal(keys(index), blank[key])
+        if index == keys.length - 1 then zeroed else !same(keys(index), blank[key])
 
       scala.collection.Iterator.range(0, keys.length).filter(occupied(_)).map: index =>
         (keys(index), values(index))
@@ -204,7 +208,7 @@ object Unboxed:
       // Bounded by the table.
       while result && index < capacity do
         val key = keys(index)
-        if !Universal.equal(key, blank[key]) then result = predicate(key, values(index))
+        if !same(key, blank[key]) then result = predicate(key, values(index))
         index += 1
 
       result
@@ -216,7 +220,7 @@ object Unboxed:
       // Bounded by the table.
       while index < capacity do
         val key = keys(index)
-        if !Universal.equal(key, blank[key]) then lambda(key, values(index))
+        if !same(key, blank[key]) then lambda(key, values(index))
         index += 1
 
       if zeroed then lambda(blank[key], values(capacity))
@@ -276,7 +280,7 @@ object Unboxed:
     def size: Int = count
 
     def defines(key: key): Boolean =
-      if Universal.equal(key, blank[key]) then zeroed else
+      if same(key, blank[key]) then zeroed else
         val mask = keys.length - 2
         var index = spread[key](key, shift)
         var result = 0
@@ -285,8 +289,8 @@ object Unboxed:
         while result == 0 do
           val found = keys(index)
 
-          if Universal.equal(found, key) then result = 1
-          else if Universal.equal(found, blank[key]) then result = -1
+          if same(found, key) then result = 1
+          else if same(found, blank[key]) then result = -1
           else index = (index + 1) & mask
 
         result > 0
@@ -302,9 +306,9 @@ object Unboxed:
       while from < capacity do
         val key = keys(from)
 
-        if !Universal.equal(key, blank[key]) then
+        if !same(key, blank[key]) then
           var index = spread[key](key, shift - 1)
-          while !Universal.equal(keys2(index), blank[key]) do index = (index + 1) & mask
+          while !same(keys2(index), blank[key]) do index = (index + 1) & mask
           keys2(index) = key
           values2(index) = values(from)
 
@@ -316,7 +320,7 @@ object Unboxed:
       shift -= 1
 
     def put(key: key, value: value): Unit =
-      if Universal.equal(key, blank[key]) then
+      if same(key, blank[key]) then
         if !zeroed then count += 1
         zeroed = true
         values(keys.length - 1) = value
@@ -326,15 +330,15 @@ object Unboxed:
         var index = spread[key](key, shift)
 
         // Bounded by the load.
-        while !Universal.equal(keys(index), blank[key]) && !Universal.equal(keys(index), key)
+        while !same(keys(index), blank[key]) && !same(keys(index), key)
         do index = (index + 1) & mask
-        if Universal.equal(keys(index), blank[key]) then count += 1
+        if same(keys(index), blank[key]) then count += 1
         keys(index) = key
         values(index) = value
 
     // The value for `key`, or `default`.
     def read(key: key, default: value): value =
-      if Universal.equal(key, blank[key])
+      if same(key, blank[key])
       then (if zeroed then values(keys.length - 1) else default)
       else
         val mask = keys.length - 2
@@ -346,10 +350,10 @@ object Unboxed:
         while searching do
           val found = keys(index)
 
-          if Universal.equal(found, key) then
+          if same(found, key) then
             result = values(index)
             searching = false
-          else if Universal.equal(found, blank[key]) then searching = false
+          else if same(found, blank[key]) then searching = false
           else index = (index + 1) & mask
 
         result
@@ -358,7 +362,7 @@ object Unboxed:
     // slot it leaves are moved back into it, so that every probe still ends at an empty slot
     // and no slot is ever marked as deleted.
     def remove(key: key): Boolean =
-      if Universal.equal(key, blank[key]) then
+      if same(key, blank[key]) then
         val present = zeroed
 
         if present then
@@ -376,8 +380,8 @@ object Unboxed:
         while state == 0 do
           val found = keys(index)
 
-          if Universal.equal(found, key) then state = 1
-          else if Universal.equal(found, blank[key]) then state = -1
+          if same(found, key) then state = 1
+          else if same(found, blank[key]) then state = -1
           else index = (index + 1) & mask
 
         if state > 0 then
@@ -385,7 +389,7 @@ object Unboxed:
           var next = (hole + 1) & mask
 
           // Bounded by the load: the run of occupied slots after the hole ends.
-          while !Universal.equal(keys(next), blank[key]) do
+          while !same(keys(next), blank[key]) do
             val ideal = spread[key](keys(next), shift)
 
             // An entry stays if its own slot lies after the hole and no later than itself.
@@ -460,7 +464,7 @@ object Unboxed:
       new Pool[element](null, gatherer)
 
     def contains(element: element): Boolean =
-      if Universal.equal(element, blank[element]) then zeroed else
+      if same(element, blank[element]) then zeroed else
         val mask = keys.length - 1
         var index = spread[element](element, shift)
         var result = 0
@@ -469,8 +473,8 @@ object Unboxed:
         while result == 0 do
           val found = keys(index)
 
-          if Universal.equal(found, element) then result = 1
-          else if Universal.equal(found, blank[element]) then result = -1
+          if same(found, element) then result = 1
+          else if same(found, blank[element]) then result = -1
           else index = (index + 1) & mask
 
         result > 0
@@ -481,7 +485,7 @@ object Unboxed:
 
     def iterator: scala.collection.Iterator[element] =
       val members = scala.collection.Iterator.range(0, keys.length).map(keys(_))
-      val present = members.filter(!Universal.equal(_, blank[element]))
+      val present = members.filter(!same(_, blank[element]))
       if zeroed then scala.collection.Iterator.single(blank[element]) ++ present else present
 
     override def forall(predicate: element => Boolean): Boolean =
@@ -491,7 +495,7 @@ object Unboxed:
       // Bounded by the table.
       while result && index < keys.length do
         val element = keys(index)
-        if !Universal.equal(element, blank[element]) then result = predicate(element)
+        if !same(element, blank[element]) then result = predicate(element)
         index += 1
 
       result
@@ -502,7 +506,7 @@ object Unboxed:
       // Bounded by the table.
       while index < keys.length do
         val element = keys(index)
-        if !Universal.equal(element, blank[element]) then lambda(element)
+        if !same(element, blank[element]) then lambda(element)
         index += 1
 
       if zeroed then lambda(blank[element])
@@ -544,7 +548,7 @@ object Unboxed:
     def size: Int = count
 
     def has(element: element): Boolean =
-      if Universal.equal(element, blank[element]) then zeroed else
+      if same(element, blank[element]) then zeroed else
         val mask = keys.length - 1
         var index = spread[element](element, shift)
         var result = 0
@@ -553,8 +557,8 @@ object Unboxed:
         while result == 0 do
           val found = keys(index)
 
-          if Universal.equal(found, element) then result = 1
-          else if Universal.equal(found, blank[element]) then result = -1
+          if same(found, element) then result = 1
+          else if same(found, blank[element]) then result = -1
           else index = (index + 1) & mask
 
         result > 0
@@ -569,9 +573,9 @@ object Unboxed:
       while from < capacity do
         val element = keys(from)
 
-        if !Universal.equal(element, blank[element]) then
+        if !same(element, blank[element]) then
           var index = spread[element](element, shift - 1)
-          while !Universal.equal(keys2(index), blank[element]) do index = (index + 1) & mask
+          while !same(keys2(index), blank[element]) do index = (index + 1) & mask
           keys2(index) = element
 
         from += 1
@@ -580,7 +584,7 @@ object Unboxed:
       shift -= 1
 
     def add(element: element): Unit =
-      if Universal.equal(element, blank[element]) then
+      if same(element, blank[element]) then
         if !zeroed then count += 1
         zeroed = true
       else
@@ -589,16 +593,16 @@ object Unboxed:
         var index = spread[element](element, shift)
 
         // Bounded by the load.
-        while !Universal.equal(keys(index), blank[element])
-              && !Universal.equal(keys(index), element)
+        while !same(keys(index), blank[element])
+              && !same(keys(index), element)
         do index = (index + 1) & mask
 
-        if Universal.equal(keys(index), blank[element]) then count += 1
+        if same(keys(index), blank[element]) then count += 1
         keys(index) = element
 
     // Removes `element`, and says whether it was there, closing the gap as `Filler` does.
     def remove(element: element): Boolean =
-      if Universal.equal(element, blank[element]) then
+      if same(element, blank[element]) then
         val present = zeroed
 
         if present then
@@ -615,8 +619,8 @@ object Unboxed:
         while state == 0 do
           val found = keys(index)
 
-          if Universal.equal(found, element) then state = 1
-          else if Universal.equal(found, blank[element]) then state = -1
+          if same(found, element) then state = 1
+          else if same(found, blank[element]) then state = -1
           else index = (index + 1) & mask
 
         if state > 0 then
@@ -624,7 +628,7 @@ object Unboxed:
           var next = (hole + 1) & mask
 
           // Bounded by the load: the run of occupied slots after the hole ends.
-          while !Universal.equal(keys(next), blank[element]) do
+          while !same(keys(next), blank[element]) do
             val ideal = spread[element](keys(next), shift)
 
             val stays =
