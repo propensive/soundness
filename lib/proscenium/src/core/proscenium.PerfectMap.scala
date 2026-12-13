@@ -332,7 +332,7 @@ extends MapTable[key, value]:
 
     while result < 0 && from < slots.length do
       val found = slots(from)
-      if found != null && key == found then result = from >> 1
+      if found != null && Universal.equal(key, found) then result = from >> 1
       from += 2
 
     result

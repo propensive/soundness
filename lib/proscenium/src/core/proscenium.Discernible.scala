@@ -205,6 +205,10 @@ object Discernible extends Aggregate:
       case AnnotatedType(parent, _) => members(parent)
       case other                    => scala.List(other)
 
+    def plain(tpe: TypeRepr): TypeRepr = tpe match
+      case AnnotatedType(parent, _) => plain(parent)
+      case other                    => other
+
     def singleton(tpe: TypeRepr): Option[Expr[AnyRef]] = tpe match
       case reference: TermRef
       if reference.termSymbol.flags.is(Flags.Module) || reference.termSymbol.flags.is(Flags.Enum) =>
@@ -228,8 +232,21 @@ object Discernible extends Aggregate:
     val others = all.filter: tpe =>
       !nulls.contains(tpe) && singleton(tpe).isEmpty && sole(tpe).isEmpty
 
+    // In a module compiled with `-Xmacro-settings:proscenium.strictEquality`, a type with no
+    // instance has no equality: the universal one is not found for it, and the error names
+    // the type. A union with types of one value each is still served, by its other member's.
+    // With `proscenium.censusEquality` it is found, with a warning which says the same, so
+    // that one build counts what a module has left.
     def universal: Expr[self is Discernible] =
-      '{scala.Universal.cast[self is Discernible](Equatable.Universal)}
+      val settings = CompilationInfo.XmacroSettings
+
+      def message: String =
+        s"${plain(TypeRepr.of[self]).show} has no Discernible instance: it has no `==`, and "+
+        "cannot be a key, until its type `derives Discernible` or is given an instance"
+
+      if settings.contains("proscenium.strictEquality") then report.errorAndAbort(message) else
+        if settings.contains("proscenium.censusEquality") then report.warning(message)
+        '{scala.Universal.cast[self is Discernible](Equatable.Universal)}
 
     if all.length < 2 || nulls.isEmpty && objects.isEmpty && soles.isEmpty then universal else
       val objectList = '{scala.collection.immutable.Vector[AnyRef](${Varargs(objects)}*)}

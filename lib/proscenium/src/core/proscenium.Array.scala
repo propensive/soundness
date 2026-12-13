@@ -221,7 +221,7 @@ object Array:
       var equal = true
 
       while equal && index < left.length do
-        equal = left(index) == right(index)
+        equal = Universal.equal(left(index), right(index))
         index += 1
 
       equal

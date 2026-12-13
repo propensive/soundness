@@ -70,6 +70,16 @@ object settings:
       // A class here overrides `equals` or `hashCode`, which the flag forbids.
       "proscenium.universal" )
 
+  // The modules in which a type with no `Discernible` instance has no equality at all: the
+  // universal instance, which `==` otherwise falls back to and which is `equals` and `##`, is
+  // a compile error there (`-Xmacro-settings:proscenium.strictEquality`, read by
+  // `Discernible.fallback`). A name stands for the module and its platform variants, as in
+  // `universalEquality`. The set grows from the bottom of the graph until it is every module;
+  // then the setting moves into `scalaOptions`, the universal instance is deleted, and this
+  // goes. `SOUNDNESS_EQUALITY_CENSUS=1` compiles every other module with
+  // `proscenium.censusEquality`, under which each such use is a warning instead.
+  val strictEquality: Set[String] = Set("proscenium.core")
+
   // Under `-Zgatherable-patterns`, what a sequence pattern binds to the rest of a sequence
   // (`case f(first, rest*)`) is a `List` of ours, gathered once where it is bound, and not the
   // standard library's `Seq`. Every module is compiled with it but these, whose macros are
@@ -481,8 +491,23 @@ trait BaseScalaModule extends Fork:
 
     if exempt then Nil else Seq("-Zgatherable-patterns")
 
+  // `-Xmacro-settings:proscenium.strictEquality` for a module which `settings.strictEquality`
+  // names, and which is compiled with `-Zbare-equality`; for any other, the census setting
+  // when the environment asks for one.
+  def strictOptions: T[Seq[String]] = Task:
+    val name = moduleSegments.render
+
+    val strict = settings.strictEquality.exists: entry =>
+      name == entry || name.startsWith(entry+".")
+
+    if equalityOptions().isEmpty then Nil
+    else if strict then Seq("-Xmacro-settings:proscenium.strictEquality")
+    else if Task.env.get("SOUNDNESS_EQUALITY_CENSUS").exists(_.nonEmpty)
+    then Seq("-Xmacro-settings:proscenium.censusEquality")
+    else Nil
+
   override def mandatoryScalacOptions = Task:
-    super.mandatoryScalacOptions() ++ equalityOptions() ++ patternOptions()
+    super.mandatoryScalacOptions() ++ equalityOptions() ++ patternOptions() ++ strictOptions()
 
   override def assemblyRules = super.assemblyRules ++ mergeRules
 
@@ -565,7 +590,7 @@ trait PlatformCross extends BaseScalaModule:
   object js extends ScalaJSModule, Fork, SonatypeCentralPublishModule:
     def scalaVersion = settings.scalaVersion
     def scalaJSVersion = settings.scalaJsVersion
-    def scalacOptions = Task { jvm.scalacOptions() ++ jvm.equalityOptions() ++ jvm.patternOptions() }
+    def scalacOptions = Task { jvm.scalacOptions() ++ jvm.equalityOptions() ++ jvm.patternOptions() ++ jvm.strictOptions() }
     def sources = jvm.jsSources
     def generatedSources = jvm.generatedSources
     def resources = jvm.resources
@@ -584,7 +609,7 @@ trait PlatformCross extends BaseScalaModule:
   object native extends ScalaModule, Fork, SonatypeCentralPublishModule:
     def scalaVersion = settings.scalaVersion
     def scalacOptions = Task:
-      (jvm.scalacOptions() ++ jvm.equalityOptions() ++ jvm.patternOptions()) :+
+      (jvm.scalacOptions() ++ jvm.equalityOptions() ++ jvm.patternOptions() ++ jvm.strictOptions()) :+
         s"-Xplugin:${nativeToolchain.nscplugin().path}"
     def sources = jvm.nativeSources
     def generatedSources = jvm.generatedSources

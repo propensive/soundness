@@ -81,6 +81,12 @@ def exempt():
   return sorted(re.findall(r'"([^"]+)"', found.group(1))) if found else []
 
 
+def strict():
+  """The modules `build.mill` compiles with no universal instance to fall back to."""
+  found = re.search(r'val strictEquality: Set\[String\] = Set\s*\((.*?)\)\n\n', open('build.mill').read(), re.S)
+  return sorted(re.findall(r'"([^"]+)"', found.group(1))) if found else []
+
+
 def modules():
   """Every source set of every library, named as its module is: `lib/x/src/core` is `x.core`."""
   for path in sorted(glob.glob('lib/*/src/*')):
@@ -99,6 +105,16 @@ if '--totals' in sys.argv:
   benches = [name for name in modules() if name.endswith('.bench')]
   print(f'{len(off)} modules and {len(benches)} benchmark modules still have universal equality:')
   print('  '+' '.join(off))
+  named = strict()
+  everything = [name for name in modules() if not name.endswith('.bench')]
+
+  def listed(name, names):
+    return any(name == entry or name.startswith(entry+'.') for entry in names)
+
+  loose = [name for name in everything if not listed(name, named) and not listed(name, off)]
+  print(f'{len(everything) - len(loose) - len([n for n in everything if listed(n, off)])} modules are strict; '
+        f'{len(loose)} still find the universal instance for a type which has none:')
+  print('  '+' '.join(loose))
   raise SystemExit(0)
 
 if '--update' in sys.argv:

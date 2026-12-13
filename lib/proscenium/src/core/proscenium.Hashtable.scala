@@ -92,7 +92,7 @@ private[proscenium] object Hashtable:
     else if key.isInstanceOf[java.lang.Long] && found.isInstanceOf[java.lang.Long] then
       Universal.cast[java.lang.Long](key).longValue
       == Universal.cast[java.lang.Long](found).longValue
-    else key == found
+    else Universal.equal(key, found)
 
   // The position of `key` among the first `count` packed entries, or -1. `key` is `marked`.
   def scan(slots: scala.Array[Any], count: Int, key: Any): Int =
