@@ -217,6 +217,67 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
 
       . assert(_.s.split("200 OK").nn.length == 3)
 
+      test(m"Many pipelined requests are answered in the order they were sent"):
+        val reactor = Reactor(0, loops = 2):
+          Http.Response(Http.Ok)(request.target)
+
+        val port = reactor.port
+
+        // Forty requests in one write: more responses than one gathering write holds.
+        try
+          val requests = scala.List.tabulate(40): index =>
+            s"GET /speech-$index HTTP/1.1\r\nHost: x\r\n\r\n"
+
+          val response = rawRequest(port, requests.mkString.tt)
+          val bodies = scala.List.tabulate(40)(index => response.s.indexOf(s"\r\n\r\n/speech-$index"))
+          (response.s.split("200 OK").nn.length, bodies.forall(_ >= 0), bodies == bodies.sorted)
+        finally reactor.stop()
+
+      . assert(_ == (41, true, true))
+
+      test(m"A pipelined request which escalates is answered after those before it"):
+        val reactor = Reactor(0, loops = 2):
+          Http.Response(Http.Ok)(t"${request.target}:${request.body().memoize.utf8}")
+
+        val port = reactor.port
+
+        try
+          val requests =
+            "GET /first HTTP/1.1\r\nHost: x\r\n\r\nGET /second HTTP/1.1\r\nHost: x\r\n\r\n"
+            + "POST /third HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n"
+            + "5\r\nhello\r\n0\r\n\r\n"
+
+          val response = rawRequest(port, requests.tt)
+
+          val first = response.s.indexOf("/first:")
+          val second = response.s.indexOf("/second:")
+          val third = response.s.indexOf("/third:hello")
+          first >= 0 && first < second && second < third
+        finally reactor.stop()
+
+      . assert(_ == true)
+
+      test(m"The connection is closed once a Connection: close request is answered"):
+        val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)(t"farewell"))
+        val port = reactor.port
+
+        // The request side stays open, so the read ends only if the server closes; a server
+        // which waits for the client instead leaves the read to time out.
+        try
+          val socket = java.net.Socket("localhost", port)
+          socket.setSoTimeout(2000)
+          val out = socket.getOutputStream.nn
+          val request = "GET / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"
+          out.write(request.getBytes("US-ASCII").nn)
+          out.flush()
+
+          try String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
+          catch case _: java.net.SocketTimeoutException => t"left open"
+          finally socket.close()
+        finally reactor.stop()
+
+      . assert(_.contains(t"farewell"))
+
       test(m"A request split across many tiny writes is accumulated and served"):
         val reactor = Reactor(0, loops = 2)(Http.Response(Http.Ok)(t"assembled"))
         val port = reactor.port
