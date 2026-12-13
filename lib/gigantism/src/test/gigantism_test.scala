@@ -320,7 +320,7 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
 
       test(m"The rest of a sequence is seen as what it is gathered and matched as"):
         cases:
-          case Seq(first, rest*) => 1
+          case List(first, rest*) => 1
       . assert(_ == t"typed (extractor 2 (bind first (wildcard), gathered (bind rest (wildcard))))")
 
       test(m"A match which is made chooses a literal case"):
