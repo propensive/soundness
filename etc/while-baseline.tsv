@@ -111,6 +111,7 @@ lib/harlequin/src/core/harlequin.Fragment.scala	3	0	5
 lib/harlequin/src/core/harlequin.SourceCode.scala	0	1	1
 lib/hieroglyph/src/core/hieroglyph.CollationTable.scala	16	33	1
 lib/hieroglyph/src/core/hieroglyph.GraphemeBreak.scala	2	0	0
+lib/hieroglyph/src/core/hieroglyph.Measurable.scala	0	0	1
 lib/hieroglyph/src/core/hieroglyph.Normalization.scala	7	1	0
 lib/hieroglyph/src/core/hieroglyph.Unicode.scala	0	0	1
 lib/honeycomb/src/core/honeycomb.Html.scala	12	17	2

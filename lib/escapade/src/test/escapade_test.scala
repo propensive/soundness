@@ -677,6 +677,22 @@ object Tests extends Suite("ansi", m"Escapade tests"):
         e"  hello  ".trim(Rtl).plain
       . assert(_ == t"  hello")
 
+      test(m"trim whitespace alone"):
+        e"   ".trim.plain
+      . assert(_ == t"")
+
+      test(m"erase characters"):
+        e"to be, or not to be".erase(' ', ',').plain
+      . assert(_ == t"tobeornottobe")
+
+      test(m"erase the first and last characters"):
+        e"to be, or not".erase('t').plain
+      . assert(_ == t"o be, or no")
+
+      test(m"erase nothing"):
+        e"to be".erase('x').plain
+      . assert(_ == t"to be")
+
       test(m"chomp prefix"):
         e"prehello".chomp(t"pre").plain
       . assert(_ == t"hello")

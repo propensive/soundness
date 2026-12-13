@@ -39,10 +39,14 @@ import prepositional.*
 import rudiments.*
 
 object Joinable:
-  given textual: [textual: Textual] => textual is Joinable = elements =>
-    val builder = textual.builder(elements.sumBy(_.length))
-    elements.each(builder.append(_))
-    builder()
+  // A textual type joins itself, through `Textual`'s `join`, which a type overrides when it
+  // can join faster than by appending to its builder.
+  given textual: [textual: Textual] => textual is Joinable:
+    def join(elements: Iterable[textual]): textual = textual.join(Iterator.from(elements.iterator))
+    override def assemble(parts: Iterator[textual]^): textual = textual.join(parts)
+
+    override def assemble(consume parts: Iterator[textual]^, separator: textual): textual =
+      textual.join(parts, separator)
 
   given message: Message is Joinable = _.fuse(m"")(state+next)
 
@@ -100,8 +104,10 @@ object Joinable:
         type Result = textual
         type Part = textual
 
-        def assemble(parts: Iterator[textual]^): textual =
-          joinable.join(List.build[textual] { list => parts.each(list.add(_)) }.stdlib)
+        def assemble(parts: Iterator[textual]^): textual = joinable.assemble(parts)
+
+        override def assemble(consume parts: Iterator[textual]^, separator: textual): textual =
+          joinable.assemble(parts, separator)
 
     trait Fallback:
       given interleaving: [self, element, result]
@@ -119,5 +125,18 @@ object Joinable:
     type Part >: Operand
     def assemble(parts: Iterator[Part]^): Result
 
+    // The parts with `separator` between each adjacent pair. The separators are interleaved
+    // here unless the assembly can place them itself, as joining text does.
+    def assemble(consume parts: Iterator[Part]^, separator: Part): Result =
+      assemble(parts.flatMap { part => List(separator, part) }.skip(1))
+
 trait Joinable extends Typeclass.Pure, Operable:
   def join(elements: Iterable[Self]): Self
+
+  // Joining from an iterator, with or without a separator between each adjacent pair. Both
+  // collect the parts and call `join`, unless an instance can join in a single pass.
+  def assemble(parts: Iterator[Self]^): Self =
+    join(List.build[Self] { list => parts.each(list.add(_)) }.stdlib)
+
+  def assemble(consume parts: Iterator[Self]^, separator: Self): Self =
+    assemble(parts.flatMap { part => List(separator, part) }.skip(1))

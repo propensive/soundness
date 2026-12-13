@@ -49,6 +49,7 @@ import sedentary.*
 import symbolism.*
 import temporaryDirectories.systemTemporaryDirectory
 import vacuous.*
+import zephyrine.Region
 
 import denominative.size
 
@@ -81,6 +82,9 @@ enum Similarity:
 
 enum Idiom:
   case Gossamer, Java
+
+enum Search:
+  case Gossamer, Java, Phalanx
 
 object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
   given decimalizer: Decimalizer     = Decimalizer(2)
@@ -250,6 +254,63 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
     while tokens.hasMoreTokens do words.add(tokens.nextToken().nn)
     words
 
+  // The speech as ASCII, and the same text as the `String` a JVM user would hold it in. The
+  // text sought is the speech's last sixteen characters, so a search reads all of it.
+  val asciiSpeech: Ascii = Textual[Ascii](speech)
+  val asciiWords: List[Ascii] = asciiSpeech.cut(t" ")
+  val asciiSpace: Ascii = Textual[Ascii](t" ")
+  val lastWord: Text = speech.s.substring(speech.s.length - 16).nn.tt
+  val lastWordBytes: Data = Textual[Ascii](lastWord).bytes
+  val lastWordAt: Int = speech.s.indexOf(lastWord.s)
+
+  def gossamerAsciiFind(): Int = asciiSpeech.offsetOf(lastWord).lay(-1)(_.n0)
+  def javaAsciiFind(): Int = speech.s.indexOf(lastWord.s)
+
+  // The candidate: lanes look for the needle's first byte, and each place they find is checked
+  // against the rest of it.
+  def phalanxAsciiFind(): Int =
+    val bytes: Data = asciiSpeech.bytes
+    val needle: Data = lastWordBytes
+    val first: Byte = needle.readUnchecked(0)
+    val last = bytes.length - needle.length
+    var position = 0
+    var found = -1
+
+    while found < 0 && position <= last do
+      val start = position
+
+      val next: Optional[denominative.Ordinal] =
+        Region.over[Data, Optional[denominative.Ordinal]](Array.unsafeJvm(bytes), start, last + 1): window =>
+          extent => window.simd(extent)(byte => (byte == first).first)
+
+      val candidate = next.lay(-1)(start + _.n0)
+
+      if candidate < 0 then position = last + 1 else
+        var index = 1
+
+        while index < needle.length
+          && bytes.readUnchecked(candidate + index) == needle.readUnchecked(index)
+        do index += 1
+
+        if index == needle.length then found = candidate else position = candidate + 1
+
+    found
+
+  def gossamerAsciiTally(): Int = asciiSpeech.tally(t"the")
+
+  def javaAsciiTally(): Int =
+    var count = 0
+    var index = speech.s.indexOf("the")
+
+    while index >= 0 do
+      count += 1
+      index = speech.s.indexOf("the", index + 3)
+
+    count
+
+  def gossamerAsciiCut(): List[Ascii] = asciiSpeech.cut(t" ")
+  def gossamerAsciiJoin(): Ascii = asciiWords.join(asciiSpace)
+
   val margin: Text = (" ".repeat(24).nn+soliloquy+" ".repeat(24).nn).tt
 
   def gossamerLower(): Text = speech.lower
@@ -299,6 +360,12 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
     assert(gossamerTrim().s == javaTrim(), "trim disagrees")
     assert(gossamerPad().s == javaPad(), "pad disagrees")
     assert(gossamerContains() == javaContains(), "contains disagrees")
+    assert(gossamerAsciiFind() == lastWordAt, "the Ascii search disagrees: "+gossamerAsciiFind())
+    assert(javaAsciiFind() == lastWordAt, "the String search disagrees")
+    assert(phalanxAsciiFind() == lastWordAt, "the Phalanx search disagrees: "+phalanxAsciiFind())
+    assert(gossamerAsciiTally() == javaAsciiTally(), "the Ascii tally disagrees")
+    assert(gossamerAsciiCut().join(asciiSpace).plain == speech, "the Ascii cut disagrees")
+    assert(gossamerAsciiJoin().plain.s == javaJoin(), "the Ascii join disagrees")
 
     java.lang.System.out.nn.println:
       if Engine.vectorized then "Gossamer: the Phalanx rows measure vector kernels."
@@ -420,6 +487,31 @@ object Benchmarks extends Suite("text-bench", m"Gossamer benchmarks"):
       . over(Idiom):
           case Idiom.Gossamer => '{ gossamer.Benchmarks.gossamerContains() }
           case Idiom.Java     => '{ gossamer.Benchmarks.javaContains() }
+
+      bench(m"Find the end of 2048 ASCII bytes")
+        ( target = 1*Second, baseline = Search.Java, comparison = Baseline(compare = Min) )
+      . over(Search):
+          case Search.Gossamer => '{ gossamer.Benchmarks.gossamerAsciiFind() }
+          case Search.Java     => '{ gossamer.Benchmarks.javaAsciiFind() }
+          case Search.Phalanx  => '{ gossamer.Benchmarks.phalanxAsciiFind() }
+
+      bench(m"Count a word in 2048 ASCII bytes")
+        ( target = 1*Second, baseline = Idiom.Java, comparison = Baseline(compare = Min) )
+      . over(Idiom):
+          case Idiom.Gossamer => '{ gossamer.Benchmarks.gossamerAsciiTally() }
+          case Idiom.Java     => '{ gossamer.Benchmarks.javaAsciiTally() }
+
+      bench(m"Cut 2048 ASCII bytes into words")
+        ( target = 1*Second, baseline = Idiom.Java, comparison = Baseline(compare = Min) )
+      . over(Idiom):
+          case Idiom.Gossamer => '{ gossamer.Benchmarks.gossamerAsciiCut() }
+          case Idiom.Java     => '{ gossamer.Benchmarks.javaCut() }
+
+      bench(m"Join the words of 2048 ASCII bytes")
+        ( target = 1*Second, baseline = Idiom.Java, comparison = Baseline(compare = Min) )
+      . over(Idiom):
+          case Idiom.Gossamer => '{ gossamer.Benchmarks.gossamerAsciiJoin() }
+          case Idiom.Java     => '{ gossamer.Benchmarks.javaJoin() }
 
       bench(m"Flow a five-line txt literal")(target = 1*Second):
         '{ gossamer.Benchmarks.gossamerFlow() }

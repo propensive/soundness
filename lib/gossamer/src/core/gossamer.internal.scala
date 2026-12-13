@@ -224,14 +224,66 @@ object internal:
             array.place(left, Prim)
             array.place(right, left.length.z)
 
+        // A direct scan of the bytes: the collections' `indexOfSlice` boxes every byte it
+        // compares. An empty `sub` is found wherever the search starts.
         def indexOf(ascii: Ascii, sub: Text, start: Ordinal): Optional[Ordinal] =
-          ascii.stdlib.indexOfSlice(apply(sub).stdlib, start.n0).puncture(-1).let(_.z)
+          val size = sub.length
+
+          @tailrec
+          def plain(index: Int): Boolean =
+            index == size || Textual.text.access(sub, index.z) < 128 && plain(index + 1)
+
+          // An ASCII `sub` is compared a character at a time with the bytes, since each is
+          // its own encoding; any other is encoded first, as `apply` encodes it.
+          if plain(0) then
+            val last = length(ascii) - size
+
+            @tailrec
+            def matches(position: Int, index: Int): Boolean =
+              index == size
+              || access(ascii, (position + index).z) == Textual.text.access(sub, index.z).toByte
+              && matches(position, index + 1)
+
+            @tailrec
+            def recur(position: Int): Optional[Ordinal] =
+              if position > last then Unset
+              else if matches(position, 0) then position.z
+              else recur(position + 1)
+
+            recur(start.n0.max(0))
+          else
+            val needle = apply(sub)
+            val size = length(needle)
+            val last = length(ascii) - size
+
+            @tailrec
+            def matches(position: Int, index: Int): Boolean =
+              index == size
+              || access(ascii, (position + index).z) == access(needle, index.z)
+              && matches(position, index + 1)
+
+            @tailrec
+            def recur(position: Int): Optional[Ordinal] =
+              if position > last then Unset
+              else if matches(position, 0) then position.z
+              else recur(position + 1)
+
+            recur(start.n0.max(0))
+
+        override def blank(ascii: Ascii, index: Ordinal): Boolean =
+          java.lang.Character.isWhitespace(access(ascii, index).toChar)
 
         def show[value](value: value)(using show: Show[value]): Ascii =
           Ascii(show.text(value).sysData)
 
         def segment(ascii: Ascii, interval: Interval): Ascii =
-          Array.from(ascii.stdlib.slice(interval.start.n0, interval.limit.n0))
+          val limit = length(ascii)
+          val start = interval.start.n0.max(0).min(limit)
+          val end = interval.limit.n0.max(start).min(limit)
+
+          // The copy is a fresh array, which nothing else refers to.
+          Array.unsafeFrozen:
+            java.util.Arrays.copyOfRange(Universal.cast[scala.Array[Byte]](ascii), start, end).nn
 
   def ascii(context: Term of StringContext, parts: Term of Seq[Ascii]): Macro[Ascii] =
     val dynamicParts: List[Term of Ascii] = parts.absolve match
