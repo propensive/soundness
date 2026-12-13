@@ -187,6 +187,14 @@ extension [countable: Countable](value: countable)
       lambda(Universal.cast[Ordinal in value.type](Ordinal.zerary(index)))
       index -= 1
 
+// The size of a branded interval. `size` on a bare `Interval` is an extension inside `internal`,
+// which the refinement `Interval in form` does not reach, so a window lent by a stream would
+// otherwise need widening (`(window: Interval).size`) to be measured.
+extension [form](range: Interval in form)
+  inline def size: Int =
+    val interval: Interval = range
+    interval.size
+
 // Iteration over an interval's ordinals. The two overloads live here, at package level, rather
 // than in `internal` beside `fuse`: inside `internal` the opaque `Interval` is transparently a
 // `Long`, so the refinement `Interval in form` collapses and the brand never reaches a caller

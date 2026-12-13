@@ -280,7 +280,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         ( target = 1*Second, operationSize = size ):
         '{
             turbulence.Benchmarks.input.stream.compress[Gzip]
-            . gather(0L)(_ => (total, range) => total + (range: Interval).size)
+            . gather(0L)(_ => (total, range) => total + range.size)
         }
 
       bench(m"FS2  Compression[IO].gzip")(target = 1*Second, operationSize = size):
@@ -308,7 +308,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         ( target = 1*Second, operationSize = size ):
         '{
             turbulence.Benchmarks.gzippedInput.stream.decompress[Gzip]
-            . gather(0L)(_ => (total, range) => total + (range: Interval).size)
+            . gather(0L)(_ => (total, range) => total + range.size)
         }
 
       bench(m"FS2  Compression[IO].gunzip")(target = 1*Second, operationSize = size):
@@ -353,13 +353,13 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         ( target = 1*Second, operationSize = size ):
         '{
             turbulence.Benchmarks.input.stream.compress[Brotli]
-            . gather(0L)(_ => (total, range) => total + (range: Interval).size)
+            . gather(0L)(_ => (total, range) => total + range.size)
         }
 
       bench(m"Soundness  Stream.compress[Gzip]")(target = 1*Second, operationSize = size):
         '{
             turbulence.Benchmarks.input.stream.compress[Gzip]
-            . gather(0L)(_ => (total, range) => total + (range: Interval).size)
+            . gather(0L)(_ => (total, range) => total + range.size)
         }
 
     // Example 1d: Brotli decompression alone, on the pre-Brotli'd corpus. The reference pure-Java
@@ -370,7 +370,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         ( target = 1*Second, operationSize = size ):
         '{
             turbulence.Benchmarks.brotliInput.stream.decompress[Brotli]
-            . gather(0L)(_ => (total, range) => total + (range: Interval).size)
+            . gather(0L)(_ => (total, range) => total + range.size)
         }
 
       bench(m"Java  org.brotli.dec.BrotliInputStream")(target = 1*Second, operationSize = size):
@@ -403,7 +403,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var total = 0L
 
             turbulence.Benchmarks.textData.stream.via(summon[Charset])
-            . drain(region => range => total += (range: Interval).size)
+            . drain(region => range => total += range.size)
 
             total
         }
@@ -435,7 +435,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         ( target = 1*Second, operationSize = textSize ):
         '{
             var total = 0L
-            turbulence.Benchmarks.textData.stream.delineate.drain(region => range => total += (range: Interval).size)
+            turbulence.Benchmarks.textData.stream.delineate.drain(region => range => total += range.size)
             total
         }
 
@@ -461,7 +461,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         '{
             var total = 0L
             turbulence.Benchmarks.logData.stream.delineate
-            . drain(region => range => total += (range: Interval).size)
+            . drain(region => range => total += range.size)
 
             total
         }
@@ -520,7 +520,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         ( target = 1*Second, operationSize = size ):
         '{
             turbulence.Benchmarks.input.stream.compress[Gzip].decompress[Gzip]
-            . gather(0L)(_ => (total, range) => total + (range: Interval).size)
+            . gather(0L)(_ => (total, range) => total + range.size)
         }
 
       bench(m"FS2  gzip.gunzip")(target = 1*Second, operationSize = size):
@@ -547,7 +547,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         '{
             turbulence.Benchmarks.textData.stream
             . via(summon[Charset]).via(summon[Codepage])
-            . gather(0L)(_ => (total, range) => total + (range: Interval).size)
+            . gather(0L)(_ => (total, range) => total + range.size)
         }
 
       bench(m"FS2  utf8.decode.encode")(target = 1*Second, operationSize = textSize):
@@ -573,7 +573,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         '{
             turbulence.Benchmarks.gzippedText.stream.decompress[Gzip]
             . via(summon[Charset])
-            . gather(0L)(_ => (total, range) => total + (range: Interval).size)
+            . gather(0L)(_ => (total, range) => total + range.size)
         }
 
       bench(m"FS2  gunzip.utf8.decode")(target = 1*Second, operationSize = textSize):
@@ -605,7 +605,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             . serialize[Base64]
             . deserialize[Base64]
             . decompress[Gzip]
-            . gather(0L)(_ => (total, range) => total + (range: Interval).size)
+            . gather(0L)(_ => (total, range) => total + range.size)
         }
 
       bench(m"FS2  gzip.base64.base64.gunzip")(target = 1*Second, operationSize = size):
@@ -662,7 +662,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
 
               val decrypted: Data = recovered.decrypt[Data, Aes[256] over BlockCipher.Cbc against BlockCipher.Pkcs7]
               decrypted.stream.decompress[Gzip]
-              . gather(0L)(_ => (total, range) => total + (range: Interval).size)
+              . gather(0L)(_ => (total, range) => total + range.size)
         }
 
       bench(m"JDK  GZIP/Cipher/Base64 composition")(target = 1*Second, operationSize = size):
@@ -714,7 +714,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             . via(summon[Charset]).via(summon[Codepage])
             . via(summon[Charset]).via(summon[Codepage])
             . via(summon[Charset])
-            . gather(0L)(_ => (total, range) => total + (range: Interval).size)
+            . gather(0L)(_ => (total, range) => total + range.size)
         }
 
       bench(m"FS2  utf8 decode/encode x2.5")(target = 1*Second, operationSize = textSize):
@@ -748,7 +748,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             . via(summon[Charset]).via(summon[Codepage])
             . serialize[Base64].deserialize[Base64]
             . via(summon[Charset])
-            . gather(0L)(_ => (total, range) => total + (range: Interval).size)
+            . gather(0L)(_ => (total, range) => total + range.size)
         }
 
       bench(m"FS2  utf8/base64 chain")(target = 1*Second, operationSize = textSize):
@@ -772,7 +772,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             turbulence.Benchmarks.textData.stream.discard(turbulence.Benchmarks.dropBytes)
             . via(summon[Charset]).via(summon[Codepage])
             . truncate(turbulence.Benchmarks.takeBytes)
-            . gather(0L)(_ => (total, range) => total + (range: Interval).size)
+            . gather(0L)(_ => (total, range) => total + range.size)
         }
 
       bench(m"FS2  drop.utf8.take.count")(target = 1*Second, operationSize = textSize):
@@ -830,7 +830,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         '{
             turbulence.Benchmarks.input.stream
             . serialize[Base64].deserialize[Base64]
-            . gather(0L)(_ => (total, range) => total + (range: Interval).size)
+            . gather(0L)(_ => (total, range) => total + range.size)
         }
 
       bench(m"FS2  base64.encode.decode")(target = 1*Second, operationSize = size):
@@ -975,7 +975,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               turbulence.Benchmarks.inputChunks.each(intake.put)
               intake.finish())
             var total = 0L
-            stream.drain(region => range => total += (range: Interval).size)
+            stream.drain(region => range => total += range.size)
             producer.join()
             total
         }
@@ -992,7 +992,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               intake.finish())
             var total = 0L
             val consumer = Thread.ofVirtual.start(() =>
-              stream.drain(region => range => total += (range: Interval).size))
+              stream.drain(region => range => total += range.size))
             consumer.join()
             producer.join()
             total
@@ -1020,7 +1020,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               intake.finish())
             var total = 0L
             val consumer = Thread.ofVirtual.start(() =>
-              stream.drain(region => range => total += (range: Interval).size))
+              stream.drain(region => range => total += range.size))
             consumer.join()
             producer.join()
             total
@@ -1099,7 +1099,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             supervise:
               val merged = Confluence(turbulence.Benchmarks.quarters.map(q => q.stream)*)
               var total = 0L
-              merged.drain(region => range => total += (range: Interval).size)
+              merged.drain(region => range => total += range.size)
               total
         }
 
@@ -1154,7 +1154,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               val tasks = subscribers.map: subscriber =>
                 async:
                   var total = 0L
-                  subscriber.drain(region => range => total += (range: Interval).size)
+                  subscriber.drain(region => range => total += range.size)
                   total
               tasks.map(_.await()).sum
         }
@@ -1209,7 +1209,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               turbulence.Benchmarks.inputChunks.each(intake.put)
               intake.finish())
             var total = 0L
-            stream.drain(region => range => total += (range: Interval).size)
+            stream.drain(region => range => total += range.size)
             producer.join()
             total
         }
@@ -1222,7 +1222,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               turbulence.Benchmarks.inputChunks.each(intake.put)
               intake.finish())
             var total = 0L
-            stream.drain(region => range => total += (range: Interval).size)
+            stream.drain(region => range => total += range.size)
             producer.join()
             total
         }
@@ -1235,7 +1235,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               turbulence.Benchmarks.inputChunks.each(intake.put)
               intake.finish())
             var total = 0L
-            stream.drain(region => range => total += (range: Interval).size)
+            stream.drain(region => range => total += range.size)
             producer.join()
             total
         }
@@ -1248,7 +1248,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               turbulence.Benchmarks.inputChunks.each(intake.put)
               intake.finish())
             var total = 0L
-            stream.drain(region => range => total += (range: Interval).size)
+            stream.drain(region => range => total += range.size)
             producer.join()
             total
         }
@@ -1261,7 +1261,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               turbulence.Benchmarks.inputChunks.each(intake.put)
               intake.finish())
             var total = 0L
-            stream.drain(region => range => total += (range: Interval).size)
+            stream.drain(region => range => total += range.size)
             producer.join()
             total
         }
@@ -1294,7 +1294,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var total = 0L
             stream.drain: region =>
               range =>
-                val count = (range: Interval).size
+                val count = range.size
                 total += count + (turbulence.Benchmarks.burn(count) & 1L)
             producer.join()
             total
@@ -1411,7 +1411,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
                   var total = 0L
                   subscriber.drain: region =>
                     range =>
-                      val count = (range: Interval).size
+                      val count = range.size
                       total += count
                       if slow then total += turbulence.Benchmarks.burn(count) & 1L
                   total
@@ -1458,7 +1458,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               turbulence.Benchmarks.inputChunks.each(intake.put)
               intake.finish())
             var total = 0L
-            stream.drain(region => range => total += (range: Interval).size)
+            stream.drain(region => range => total += range.size)
             producer.join()
             total
         }
@@ -1478,7 +1478,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               intake.finish())
             var total = 0L
             val consumer = Thread.ofVirtual.start(() =>
-              stream.drain(region => range => total += (range: Interval).size))
+              stream.drain(region => range => total += range.size))
             consumer.join()
             producer.join()
             total
@@ -1546,7 +1546,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               turbulence.Benchmarks.inputChunks.each(intake.put)
               intake.finish())
             var total = 0L
-            stream.drain(region => range => total += (range: Interval).size)
+            stream.drain(region => range => total += range.size)
             producer.join()
             total
         }
@@ -1565,7 +1565,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               intake.finish())
             var total = 0L
             val consumer = Thread.ofVirtual.start(() =>
-              stream.drain(region => range => total += (range: Interval).size))
+              stream.drain(region => range => total += range.size))
             consumer.join()
             producer.join()
             total
@@ -1646,7 +1646,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var total = 0L
             stream.drain: region =>
               range =>
-                val count = (range: Interval).size
+                val count = range.size
                 total += count + (turbulence.Benchmarks.burn(count) & 1L)
             producer.join()
             total
@@ -1781,7 +1781,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var total = 0L
             stream.drain: region =>
               range =>
-                val count = (range: Interval).size
+                val count = range.size
                 total += count + (turbulence.Benchmarks.burn(count) & 1L)
             producer.join()
             total
@@ -1866,7 +1866,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var total = 0L
 
             turbulence.Benchmarks.gzippedInput.stream.decompress[Gzip]
-            . drain(region => range => total += (range: Interval).size)
+            . drain(region => range => total += range.size)
 
             total
         }
@@ -1902,7 +1902,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var total = 0L
 
             turbulence.Benchmarks.textData.stream.via(summon[Charset])
-            . drain(region => range => total += (range: Interval).size)
+            . drain(region => range => total += range.size)
 
             total
         }
@@ -1942,7 +1942,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
                 turbulence.Benchmarks.inputChunks.each(intake.put)
                 intake.finish())
               var total = 0L
-              stream.drain(region => range => total += (range: Interval).size)
+              stream.drain(region => range => total += range.size)
               producer.join()
               total
           }
@@ -2009,7 +2009,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               turbulence.Benchmarks.inputChunks.each(intake.put)
               intake.finish())
             var total = 0L
-            stream.drain(region => range => total += (range: Interval).size)
+            stream.drain(region => range => total += range.size)
             producer.join()
             total
         }
@@ -2042,7 +2042,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var total = 0L
 
             turbulence.Benchmarks.smallGzipped.stream.decompress[Gzip]
-            . drain(region => range => total += (range: Interval).size)
+            . drain(region => range => total += range.size)
 
             total
         }
@@ -2075,7 +2075,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               var total = 0L
 
               turbulence.Benchmarks.smallGzipped.stream.decompress[Gzip]
-              . drain(region => range => total += (range: Interval).size)
+              . drain(region => range => total += range.size)
 
               total
           }
@@ -2110,7 +2110,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var total = 0L
 
             turbulence.Benchmarks.smallGzipped.stream.decompress[Gzip]
-            . drain(region => range => total += (range: Interval).size)
+            . drain(region => range => total += range.size)
 
             total
         }
@@ -2122,7 +2122,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
       saturated(m"Soundness  Stream.delineate")(target = 1*Second, sweep = 128, refine = true):
         '{
             var total = 0L
-            turbulence.Benchmarks.smallText.stream.delineate.drain(region => range => total += (range: Interval).size)
+            turbulence.Benchmarks.smallText.stream.delineate.drain(region => range => total += range.size)
             total
         }
 
@@ -2147,7 +2147,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
         ( target = 1*Second, threshold = 10*Milli(Second), compliance = 99, refine = true ):
         '{
             var total = 0L
-            turbulence.Benchmarks.smallText.stream.delineate.drain(region => range => total += (range: Interval).size)
+            turbulence.Benchmarks.smallText.stream.delineate.drain(region => range => total += range.size)
             total
         }
 
@@ -2181,7 +2181,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             . via(summon[Charset]).via(summon[Codepage])
             . via(summon[Charset]).via(summon[Codepage])
             . via(summon[Charset])
-            . drain(region => range => total += (range: Interval).size)
+            . drain(region => range => total += range.size)
 
             total
         }
@@ -2218,7 +2218,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             . via(summon[Charset]).via(summon[Codepage])
             . via(summon[Charset]).via(summon[Codepage])
             . via(summon[Charset])
-            . drain(region => range => total += (range: Interval).size)
+            . drain(region => range => total += range.size)
 
             total
         }
@@ -2266,7 +2266,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             supervise:
               val merged = Confluence(turbulence.Benchmarks.smallQuarters.map(q => q.stream)*)
               var total = 0L
-              merged.drain(region => range => total += (range: Interval).size)
+              merged.drain(region => range => total += range.size)
               total
         }
 
@@ -2318,7 +2318,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             supervise:
               val merged = Confluence(turbulence.Benchmarks.smallQuarters.map(q => q.stream)*)
               var total = 0L
-              merged.drain(region => range => total += (range: Interval).size)
+              merged.drain(region => range => total += range.size)
               total
         }
 
@@ -2516,7 +2516,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var total = 0L
 
             turbulence.Benchmarks.textData.stream.delineate
-            . drain(region => range => total += (range: Interval).size)
+            . drain(region => range => total += range.size)
 
             total
         }
@@ -2528,7 +2528,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
               turbulence.Benchmarks.inputChunks.each(intake.put)
               intake.finish())
             var total = 0L
-            stream.drain(region => range => total += (range: Interval).size)
+            stream.drain(region => range => total += range.size)
             producer.join()
             total
         }
@@ -2538,7 +2538,7 @@ object Benchmarks extends Suite("streams-bench", m"Streaming benchmarks: Soundne
             var total = 0L
 
             turbulence.Benchmarks.gzippedInput.stream.decompress[Gzip]
-            . drain(region => range => total += (range: Interval).size)
+            . drain(region => range => total += range.size)
 
             total
         }
