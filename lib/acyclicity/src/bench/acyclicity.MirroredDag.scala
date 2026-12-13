@@ -95,9 +95,13 @@ final class MirroredDag[node] private
 
     new MirroredDag(forward2, backward2, sources2, sinks2)
 
-  // A node's successors as the set the shared searches walk: this candidate keeps the standard
-  // library's sets, so each is copied where a search asks for it.
-  private def ours(node: node): proscenium.Set[node] = proscenium.Set.from(successors(node))
+  // This candidate's successors as the relation the shared searches walk: its sets are the
+  // standard library's, visited and stepped through as they are.
+  private def ours: Search.Relation[node] =
+    new Search.Relation[node]:
+      def each(node: node)(visit: node => Unit): Unit = successors(node).foreach(visit)
+      def cursor(node: node): Iterator[node] = successors(node).iterator
+      def set(node: node): proscenium.Set[node] = proscenium.Set.from(successors(node))
 
   private def search: Either[List[node], List[node]] =
     Search.topological(proscenium.List.from(forward.keysIterator), ours)

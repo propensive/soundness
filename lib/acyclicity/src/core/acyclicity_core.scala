@@ -105,21 +105,21 @@ extension [self, node](graph: self)
   // A cycle, if the graph has one: a list of nodes each pointing at the next, ending where it
   // began. Total on any graph.
   def cycle: Optional[List[node]] =
-    Search.topological(nodal.nodes(graph).to[List], nodal.successors(graph, _).to[Set]) match
+    Search.topological(nodal.nodes(graph).to[List], Search.relation(graph)) match
       case Left(witness) => List.from(witness)
       case Right(_)      => Unset
 
   // The one checked conversion to a `Dag`: O(n + e), once.
   def acyclic: Dag[node] raises Dag.Error =
-    Search.topological(nodal.nodes(graph).to[List], nodal.successors(graph, _).to[Set]) match
+    Search.topological(nodal.nodes(graph).to[List], Search.relation(graph)) match
       case Left(_)  => abort(Dag.Error(Dag.Error.Reason.Cyclic))
 
       case Right(_) =>
         Dag.unchecked
-          ( Search.adjacency(nodal.nodes(graph).to[List], nodal.successors(graph, _).to[Set]) )
+          ( Search.adjacency(nodal.nodes(graph).to[List], Search.relation(graph)) )
 
   def digraph: Digraph[node] =
-    Digraph.of(Search.adjacency(nodal.nodes(graph).to[List], nodal.successors(graph, _).to[Set]))
+    Digraph.of(Search.adjacency(nodal.nodes(graph).to[List], Search.relation(graph)))
 
   // Everything a node reaches, itself included; total on cyclic input, raising only for a node
   // the graph does not have.
@@ -155,13 +155,13 @@ extension [self, node](graph: self)
 
   // Every node after everything it points at.
   def linearized: List[node] =
-    Search.topological(nodal.nodes(graph).to[List], nodal.successors(graph, _).to[Set]) match
+    Search.topological(nodal.nodes(graph).to[List], Search.relation(graph)) match
       case Right(order) => List.from(order)
       case Left(_)      => List()   // unreachable: the instance certifies there is no cycle
 
   // The minimal graph with the same reachability, through the frozen form's bit matrix.
   def reduction: Dag[node] =
-    Topology.of(graph.linearized, nodal.successors(graph, _).to[Set]).reduction
+    Topology.of(graph.linearized, Search.relation(graph)).reduction
 
   // A value for every node from the values of its successors, which are computed first.
   def traversal[result: Discernible](lambda: (Set[result], node) => result): Map[node, result] =
@@ -179,7 +179,7 @@ extension [self, node](graph: self)
   // acyclic graph is converted once, unchecked, since `Topological` certifies it.
   def layered(using ranking: Ranking): Layering[node] =
     val nodes = nodal.nodes(graph).to[List]
-    val adjacency = Search.adjacency(nodes, nodal.successors(graph, _).to[Set])
+    val adjacency = Search.adjacency(nodes, Search.relation(graph))
     Layering(Dag.unchecked(adjacency), ranking)
 
 // The choice package: `import rankings.balancedRanking` pulls nodes down toward their dependents.

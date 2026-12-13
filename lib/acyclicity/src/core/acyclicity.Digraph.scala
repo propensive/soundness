@@ -73,7 +73,7 @@ object Digraph:
       if !gathered.defines(to) then gathered(to) = scala.Nil
 
     val register = Register[node, Set[node]]()
-    gathered.each { (node, targets) => register(node) = Set.from(targets.reverse) }
+    gathered.each: (node, targets) => register(node) = Set.from(targets.reverse)
     new Digraph(Ledger.freeze(register))
 
   // Each node with its successors; a successor given no entry of its own becomes a node. The
@@ -103,14 +103,14 @@ object Digraph:
     ( using Map.Shape[node, Any], node is Discernible )
   :   Digraph[node] =
 
-    new Digraph(Search.adjacency(nodes.to[List], successors))
+    new Digraph(Search.adjacency(nodes.to[List], Search.relation(successors)))
 
   @targetName("fromAdjacency")
   def apply[node](adjacency: Map[node, Set[node]])(using Map.Shape[node, Any], node is Discernible)
   :   Digraph[node] =
 
     val successors = (node: node) => adjacency.at(node).or(Set.vacant(summon[node is Discernible]))
-    Digraph.of(Search.adjacency(adjacency.keys.to[List], successors))
+    Digraph.of(Search.adjacency(adjacency.keys.to[List], Search.relation(successors)))
 
   private[acyclicity] def of[node](adjacency: Search.Adjacency[node])
     ( using Map.Shape[node, Any], node is Discernible )
@@ -186,8 +186,7 @@ final class Digraph[node] private[acyclicity]
 
   def edges: Set[(node, node)] =
     val pool = Pool[(node, node)]()
-    adjacency.each: (from, targets) =>
-      targets.each: target => pool.add(from -> target)
+    adjacency.each: (from, targets) => targets.each(pool.add(from, _))
 
     Set.freeze(pool)
 
@@ -212,7 +211,8 @@ final class Digraph[node] private[acyclicity]
     new Digraph(including(to).adjacency.define(from, Set.insert(successors(from), to)))
 
   @targetName("addEdge")
-  infix def + (edge: (node, node))(using Dysasymptotic.LinearEdit): Digraph[node] = add(edge(0), edge(1))
+  infix def + (edge: (node, node))(using Dysasymptotic.LinearEdit): Digraph[node] =
+    add(edge(0), edge(1))
 
   // Filled in place, and not one edge at a time: each edit of a graph copies it.
   @targetName("addAll")
@@ -279,7 +279,7 @@ final class Digraph[node] private[acyclicity]
   def reachable(node: node): Set[node] raises Dag.Error =
     if !adjacency.defines(node)
     then abort(Dag.Error(Dag.Error.Reason.NodeMissing(missing(node))))
-    else Search.reachable(node, Search.successors(adjacency))
+    else Search.reachable(node, Search.sets(adjacency))
 
   private def induced(keep: Set[node]): Digraph[node] = Digraph.of(Search.induced(adjacency, keep))
 
@@ -290,10 +290,10 @@ final class Digraph[node] private[acyclicity]
   def ancestors(node: node)(using Dysasymptotic.LinearScan): Digraph[node] raises Dag.Error =
     if !adjacency.defines(node)
     then abort(Dag.Error(Dag.Error.Reason.NodeMissing(missing(node))))
-    else induced(Search.reachable(node, Search.successors(transpose)))
+    else induced(Search.reachable(node, Search.sets(transpose)))
 
   def lineage(node: node)(using Dysasymptotic.LinearScan): Digraph[node] raises Dag.Error =
-    induced(reachable(node) + Search.reachable(node, Search.successors(transpose)))
+    induced(reachable(node) + Search.reachable(node, Search.sets(transpose)))
 
   // A cycle, if the graph has one: a list of nodes each pointing at the next, ending where it
   // began.

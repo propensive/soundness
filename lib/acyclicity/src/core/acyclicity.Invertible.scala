@@ -53,7 +53,7 @@ object Invertible:
   :   self is Invertible by node to Digraph[node] =
 
     graph =>
-      Digraph.of(Search.transpose(nodal.nodes(graph).to[List], nodal.successors(graph, _).to[Set]))
+      Digraph.of(Search.transpose(nodal.nodes(graph).to[List], Search.relation(graph)(using nodal)))
 
 trait Invertible extends Typeclass.Pure, Operable, Resultant:
   def invert(self: Self): Result

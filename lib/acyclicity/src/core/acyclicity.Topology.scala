@@ -77,7 +77,7 @@ object Topology:
 
   // A frozen topology from an order (dependencies first) and the successor relation: nodes
   // arrive already ordered, so no edge needs reordering.
-  private[acyclicity] def of[node](order: List[node], successors: node => Set[node])
+  private[acyclicity] def of[node](order: List[node], successors: Search.Relation[node]^)
     ( using Map.Shape[node, Any], node is Discernible )
   :   Topology[node]^{} =
 
@@ -90,7 +90,7 @@ object Topology:
 
     while again.hasNext do
       val node = again.next()
-      val children = Set.iterator(successors(node))
+      val children = successors.cursor(node)
       while children.hasNext do topology.attach(node, children.next())
 
     freeze(topology)
@@ -818,7 +818,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
   // Every edge reversed, as a frozen topology: the reversed order is a valid order for the
   // reversed edges, so the copy needs no reordering.
   def invert: Topology[node]^{} =
-    Topology.of(linearized.reverse, predecessors(_))
+    Topology.of(linearized.reverse, Search.relation(predecessors(_)))
 
   // A persistent copy, without giving up the handle.
   def snapshot: Dag[node] = Dag.unchecked(adjacency)

@@ -186,8 +186,7 @@ final class Dag[node] private[acyclicity]
 
   def edges: Set[(node, node)] =
     val pool = Pool[(node, node)]()
-    adjacency.each: (from, targets) =>
-      targets.each: target => pool.add(from -> target)
+    adjacency.each: (from, targets) => targets.each(pool.add(from, _))
 
     Set.freeze(pool)
 
@@ -215,7 +214,7 @@ final class Dag[node] private[acyclicity]
   // Adds an edge, unless `to` already reaches `from`, which is the one way an edge can close a
   // cycle: O(reach of `to`), and a copy of the graph.
   def add(from: node, to: node)(using Dysasymptotic.LinearEdit): Dag[node] raises Dag.Error =
-    if from == to || Search.reachable(to, Search.successors(adjacency)).has(from)
+    if from == to || Search.reachable(to, Search.sets(adjacency)).has(from)
     then abort(Dag.Error(Dag.Error.Reason.Cyclic))
     else new Dag(including(to).adjacency.define(from, Set.insert(successors(from), to)))
 
@@ -281,17 +280,17 @@ final class Dag[node] private[acyclicity]
   def reachable(node: node): Set[node] raises Dag.Error =
     if !adjacency.defines(node)
     then abort(Dag.Error(Dag.Error.Reason.NodeMissing(missing(node))))
-    else Search.reachable(node, Search.successors(adjacency))
+    else Search.reachable(node, Search.sets(adjacency))
 
   def descendants(node: node): Dag[node] raises Dag.Error = induced(reachable(node))
 
   def ancestors(node: node)(using Dysasymptotic.LinearScan): Dag[node] raises Dag.Error =
     if !adjacency.defines(node)
     then abort(Dag.Error(Dag.Error.Reason.NodeMissing(missing(node))))
-    else induced(Search.reachable(node, Search.successors(transpose)))
+    else induced(Search.reachable(node, Search.sets(transpose)))
 
   def lineage(node: node)(using Dysasymptotic.LinearScan): Dag[node] raises Dag.Error =
-    induced(reachable(node) + Search.reachable(node, Search.successors(transpose)))
+    induced(reachable(node) + Search.reachable(node, Search.sets(transpose)))
 
   // Both through the frozen form's bit matrix: O(e·n/64), against the O(Σ|reach|) of set unions.
   def closure: Dag[node] = freeze.closure
