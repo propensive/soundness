@@ -264,14 +264,31 @@ object Http2:
       lambda(buf)
       buf.data
 
-    private[telekinesis] def serializeFrame(frame: Frame): Bytes =
+    private def write(buf: ByteBuf^, frame: Frame): Unit =
       val body = payload(frame)
-      val buf: ByteBuf^ = ByteBuf(9 + body.length)
       writeUint24(buf, body.length)
       buf.add(frameType(frame).id.toByte)
       buf.add(frameFlags(frame).toByte)
       writeUint32(buf, frame.stream.toLong & 0x7fffffffL)
       buf.addAll(body)
+
+    private[telekinesis] def serializeFrame(frame: Frame): Bytes =
+      val buf: ByteBuf^ = ByteBuf(9 + payload(frame).length)
+      write(buf, frame)
+      buf.data
+
+    // Serialise several frames, one after another, as the bytes of one write: a frame to a
+    // write is a system call for each, and over TLS a record for each too.
+    def serialize(frames: List[Frame]): Bytes =
+      val buf: ByteBuf^ = ByteBuf(256)
+      var rest: List[Frame] = frames
+      var continue: Boolean = true
+
+      // A while-loop rather than `each`: a closure may not capture the exclusive buffer.
+      while continue do rest.absolve match
+        case Nil           => continue = false
+        case frame :: tail => write(buf, frame); rest = tail
+
       buf.data
 
     private def payload(frame: Frame): Bytes = frame match
@@ -718,7 +735,7 @@ object Http2:
             val decoder = Hpack()
             var continue = true
 
-            while continue do (frameReader.next(): @unchecked) match
+            while continue do (frameReader.message(): @unchecked) match
               case Unset        => continue = false
 
               case frame: Frame =>
@@ -750,10 +767,9 @@ object Http2:
       // [field-purity] consumption callback stored into stream
       val stream = Http2.Stream(id, scala.caps.unsafe.unsafeAssumePure(consumed))
       streams(id) = stream
-      val encoder = Hpack()
       val noBody = body.absent
 
-      send(Frame.Headers(id, encoder.encode(headerBlock), endStream = noBody, endHeaders = true))
+      send(Frame.Headers(id, Hpack.encode(headerBlock), endStream = noBody, endHeaders = true))
 
       // The body drains under the peer's flow-control windows and frame-size
       // limit, so a large upload parks this (requesting) fiber at window
@@ -803,8 +819,9 @@ object Http2:
     class Body(onConsume: Int -> Unit):
       private val relay: Relay[Bytes] = Relay()
 
-      private[telekinesis] def put(data: Bytes): Unit = relay.put(data)
-      private[telekinesis] def stop(): Unit = relay.stop()
+      // Add to the body, and end it: for the reader of the connection the body arrives on.
+      def put(data: Bytes): Unit = relay.put(data)
+      def stop(): Unit = relay.stop()
 
       def stream
         ( using addressable: (Array[Bytes]^{}) is Addressable, buffering: Buffering )
@@ -923,6 +940,22 @@ object Http2:
 
   // Http2ServerConnection → Http2.ServerConnection
   object ServerConnection:
+    // Tear a connection down after an unrecoverable reader/writer failure, a bad preface or
+    // the loss of its peer: unblock a pending handshake, end every open stream, and stop the
+    // spools so the writer and the serve loop exit. It takes the connection's state rather
+    // than the connection, which a daemon's body may not capture.
+    private def drop
+      ( started:  Promise[Unit],
+        streams:  scc.TrieMap[Int, Http2.Stream],
+        outbound: Relay[Frame],
+        accepted: Relay[Http2.Stream] )
+    :   Unit =
+
+      started.cancel()
+      streams.values.foreach(_.end())
+      outbound.stop()
+      accepted.stop()
+
     // Our advertised SETTINGS: our receive-side stream window (see
     // `Connection.receiveWindow`). `EnablePush` is a client-only setting, so
     // the server sends only the window.
@@ -981,9 +1014,12 @@ object Http2:
               // laundered pure at this rim rather than tracked into the stream.
               // [field-purity] consumption callback stored into stream
               val stream = Http2.Stream(id, scala.caps.unsafe.unsafeAssumePure(conn.consumed))
-              conn.streams(id) = stream
               stream.acceptHeaders(decoder.decode(block))
-              if endStream then stream.end() else ()
+
+              // A request which is complete already has nothing more to be given, so it is
+              // not kept: most requests have no body, and would otherwise stay for as long as
+              // the connection does.
+              if endStream then stream.end() else conn.streams(id) = stream
               conn.accepted.put(stream)
 
           true
@@ -1101,10 +1137,7 @@ object Http2:
       scala.caps.unsafe.unsafeAssumeSeparate:
         contain:
           case _ =>
-            started0.cancel()
-            streams0.values.foreach(_.end())
-            outbound0.stop()
-            accepted0.stop()
+            drop(started0, streams0, outbound0, accepted0)
             Remedy.Accept
 
         . protect:
@@ -1115,10 +1148,20 @@ object Http2:
           val outbound0: Relay[Frame] = outbound
           val self: AnyRef = Universal.cast[AnyRef](this)
 
+          val started1 = started
+          val streams1 = streams
+          val accepted1 = accepted
+
+          // The frames which have been queued since the last write go together in the next:
+          // those of one response, and of every response which was ready with it. A peer
+          // which has gone is no failure of the server's: the connection is torn down, and
+          // nothing is raised.
           val writer = daemon:
             val duplex0 = Universal.cast[Duplex^](duplex0Ref)
 
-            outbound0.stream.records.each: frame => duplex0.send(zephyrine.Stream(frame.serialize))
+            try outbound0.bursts().each: frames =>
+              duplex0.send(zephyrine.Stream(Frame.serialize(frames)))
+            catch case _: java.io.IOException => drop(started1, streams1, outbound0, accepted1)
 
           val frameReaderRef: AnyRef =
             Universal.cast[AnyRef](FrameReader(Universal.cast[Duplex^](duplexRef).source))
@@ -1130,20 +1173,29 @@ object Http2:
 
             val frameReader = Universal.cast[FrameReader^](frameReaderRef)
 
-            // The server's first read: consume and validate the client
-            // connection preface before frame-parsing.
-            frameReader.expectPreface(Http2.Connection.connectionPreface)
+            try
+              // The server's first read: consume and validate the client
+              // connection preface before frame-parsing.
+              frameReader.expectPreface(Http2.Connection.connectionPreface)
 
-            val decoder = Hpack()
-            var continue = true
+              val decoder = Hpack()
+              var continue = true
+              var ended = false
 
-            while continue do (frameReader.next(): @unchecked) match
-              case Unset        => continue = false
+              while continue do (frameReader.message(): @unchecked) match
+                case Unset =>
+                  continue = false
+                  ended = true
 
-              case frame: Frame =>
-                continue = dispatch(Universal.cast[Http2.ServerConnection](self), frame, decoder)
+                case frame: Frame =>
+                  continue = dispatch(Universal.cast[Http2.ServerConnection](self), frame, decoder)
 
-            Universal.cast[Http2.ServerConnection](self).accepted.stop()
+              // The peer has closed the connection, so there is nobody to write to; or it
+              // has said that it is going, and is owed the responses to what it has asked.
+              if ended then drop(started1, streams1, outbound0, accepted1) else accepted1.stop()
+
+            // The peer has gone without saying so, or said nothing for too long.
+            catch case _: java.io.IOException => drop(started1, streams1, outbound0, accepted1)
 
           (writer, reader)
 
@@ -1168,8 +1220,7 @@ object Http2:
     // Send a response header block on `streamId`, encoded with a fresh
     // (always-literal) HPACK encoder. `endStream` marks a bodiless response.
     def sendHeaders(streamId: Int, entries: List[Hpack.Entry], endStream: Boolean): Unit =
-      val encoder = Hpack()
-      send(Frame.Headers(streamId, encoder.encode(entries), endStream, endHeaders = true))
+      send(Frame.Headers(streamId, Hpack.encode(entries), endStream, endHeaders = true))
 
     // Send `payload` as DATA on `streamId`, honouring the peer's flow-control
     // windows and frame-size limit; see `sendFlowControlled`. Blocks the
@@ -1180,13 +1231,22 @@ object Http2:
       sendFlowControlled
         ( streamId, payload, endStream, connWindow, streamWindow, peerMaxFrame(), send )
 
+      // The response is complete: its window is of no more use.
+      if endStream then streamWindows.remove(streamId)
+
+    // Abandon the response to `streamId`, telling the peer why.
+    def reset(streamId: Int, code: ErrorCode): Unit =
+      send(Frame.RstStream(streamId, code.code))
+      streams.remove(streamId).foreach(_.end())
+      streamWindows.remove(streamId)
+
     // Send a trailing HEADERS block (always end-stream) on `streamId` — the
     // response trailers, e.g. gRPC's `grpc-status`. A response with trailers must
     // leave `endStream` unset on its HEADERS and DATA, so this block closes the
     // stream. Encoded with a fresh (always-literal) HPACK encoder.
     def sendTrailers(streamId: Int, entries: List[Hpack.Entry]): Unit =
-      val encoder = Hpack()
-      send(Frame.Headers(streamId, encoder.encode(entries), endStream = true, endHeaders = true))
+      send(Frame.Headers(streamId, Hpack.encode(entries), endStream = true, endHeaders = true))
+      streamWindows.remove(streamId)
 
     def close(): Unit =
       send(Frame.GoAway(0, ErrorCode.NoError.code, Array.empty[Byte]))

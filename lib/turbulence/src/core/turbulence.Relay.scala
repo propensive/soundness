@@ -107,6 +107,25 @@ class Relay[record]():
 
     Chain.defer(open())
 
+  // The burst view: the reader blocks for a first record, and takes with it whatever else has
+  // already arrived (oldest first, and no more than `limit`), so that a consumer which pays
+  // by the delivery — a socket write, say — pays once for what many producers put while it
+  // was busy with the last. A stop found in a burst still delivers what came before it; the
+  // chain then ends. Like `chain`, single-owner and lazy.
+  @scala.annotation.nowarn("msg=match may not be exhaustive")
+  def bursts(limit: Int = 1024): Chain[List[record]] =
+    def gather(batch: List[record], count: Int): Chain[List[record]] =
+      if count == limit then batch.reverse #:: open() else queue.poll() match
+        case null              => batch.reverse #:: open()
+        case Relay.Termination => Chain(batch.reverse)
+        case value             => gather(Universal.cast[record](value) :: batch, count + 1)
+
+    def open(): Chain[List[record]] = queue.take().nn match
+      case Relay.Termination => Chain()
+      case value             => gather(List(Universal.cast[record](value)), 1)
+
+    Chain.defer(open())
+
   // The pull endpoint over this relay's records: single-owner, drained by one
   // thread; create it once. Records arriving after `stop` are not delivered.
   // The medium evidence resolves at the (concretely-typed) call site — the

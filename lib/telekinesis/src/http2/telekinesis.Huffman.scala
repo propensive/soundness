@@ -138,42 +138,122 @@ object Huffman:
 
     buf.data
 
-  // Decodes an HPACK Huffman string. Walks the code bit-by-bit against the table;
-  // the trailing padding (all 1-bits, fewer than 8) is accepted and discarded.
-  // The tactic is a plain using-parameter, de-sugared from `raises`.
-  def decode(data: Data)(using Tactic[Http2.Error]): Data =
-    val buf: ByteBuf^ = ByteBuf()
-    var current = 0
-    var bits = 0
-    var matched = false
-    var i = 0
+  // The decoder is a state machine over half-bytes. A state is an internal node of the code
+  // tree, the root being state 0; `transitions` holds, for each state and each of the sixteen
+  // values of a half-byte, the state it leads to (the low nine bits), and above them `Emits`
+  // with the symbol decoded on the way (no code is shorter than five bits, so a half-byte
+  // completes one symbol at most), `Fails` if the half-byte runs into the end-of-string
+  // symbol, and `Accepts` if the string may end in that state: at the root, or fewer than
+  // eight one-bits past it, which is the padding RFC 7541 §5.2 allows.
+  private inline val Emits = 0x200
+  private inline val Fails = 0x400
+  private inline val Accepts = 0x800
 
-    while i < data.length do
-      val byte = data.readUnchecked(i) & 0xff
-      var bit = 7
+  private val transitions: Array[Int]^{} =
+    // Children of each internal node: an internal node's index, or `-1 - symbol` for a leaf.
+    val zero = new scala.Array[Int](257)
+    val one = new scala.Array[Int](257)
+    val padding = new scala.Array[Boolean](257)
+    var nodes = 1
+    var symbol = 0
+
+    while symbol <= 256 do
+      val code = codes.readUnchecked(symbol)
+      val length = lengths.readUnchecked(symbol)
+      var node = 0
+      var bit = length - 1
 
       while bit >= 0 do
-        current = (current << 1) | ((byte >>> bit) & 1)
-        bits += 1
-        matched = false
+        val branch = if ((code >>> bit) & 1) == 0 then zero else one
 
-        var symbol = 0
+        if bit == 0 then branch(node) = -1 - symbol else
+          if branch(node) == 0 then
+            branch(node) = nodes
+            nodes += 1
 
-        while symbol < 256 && !matched do
-          if lengths.readUnchecked(symbol) == bits && codes.readUnchecked(symbol) == current then
-            buf.add(symbol.toByte)
-            current = 0
-            bits = 0
-            matched = true
+          node = branch(node)
 
-          symbol += 1
-
-        if bits > 30 then abort(Http2.Error(Reason.BadHuffman))
         bit -= 1
 
-      i += 1
+      symbol += 1
 
-    // Any leftover bits must be the EOS padding: all ones, fewer than 8 bits.
-    if bits >= 8 || (current != ((1 << bits) - 1)) then abort(Http2.Error(Reason.BadHuffman))
+    // The states a string may end in: the root, and the seven below it along the one-bits.
+    var node = 0
+    var depth = 0
 
-    buf.data
+    while depth < 8 do
+      padding(node) = true
+      node = one(node)
+      depth += 1
+
+    val table = new scala.Array[Int](nodes*16)
+    var state = 0
+
+    while state < nodes do
+      var half = 0
+
+      while half < 16 do
+        var node = state
+        var entry = 0
+        var bit = 3
+
+        while bit >= 0 do
+          val next = if ((half >>> bit) & 1) == 0 then zero(node) else one(node)
+
+          if next < 0 then
+            if next == -257 then entry |= Fails else entry |= Emits | ((-1 - next) << 12)
+            node = 0
+          else node = next
+
+          bit -= 1
+
+        table(state*16 + half) = entry | node | (if padding(node) then Accepts else 0)
+        half += 1
+
+      state += 1
+
+    Array.unsafeFrozen(table)
+
+  // Decodes the `length` bytes of `source` from `offset` into `target`, which must have room
+  // for `length*8/5 + 1` bytes: the shortest code is five bits. The result is the count of
+  // bytes decoded, or -1 if the input is not a valid Huffman string.
+  private[telekinesis] def decode
+    ( source: scala.Array[Byte], offset: Int, length: Int, target: scala.Array[Byte]^ )
+  :   Int =
+
+    var state = 0
+    var accepts = true
+    var failed = false
+    var count = 0
+    var index = offset
+    val end = offset + length
+
+    while index < end do
+      val byte = source(index) & 0xff
+      var entry = transitions.readUnchecked(state*16 + (byte >>> 4))
+
+      if (entry & Emits) != 0 then
+        target(count) = (entry >>> 12).toByte
+        count += 1
+
+      failed |= (entry & Fails) != 0
+      entry = transitions.readUnchecked((entry & 0x1ff)*16 + (byte & 0xf))
+
+      if (entry & Emits) != 0 then
+        target(count) = (entry >>> 12).toByte
+        count += 1
+
+      failed |= (entry & Fails) != 0
+      accepts = (entry & Accepts) != 0
+      state = entry & 0x1ff
+      index += 1
+
+    if failed || !accepts then -1 else count
+
+  // Decodes an HPACK Huffman string; the trailing padding (all one-bits, fewer than eight) is
+  // accepted and discarded. The tactic is a plain using-parameter, de-sugared from `raises`.
+  def decode(data: Data)(using Tactic[Http2.Error]): Data =
+    val target = new scala.Array[Byte](data.length*8/5 + 1)
+    val count = decode(Array.unsafeJvm(data), 0, data.length, target)
+    if count < 0 then abort(Http2.Error(Reason.BadHuffman))
+    Array.unsafeFrozen(java.util.Arrays.copyOf(target, count).nn)
