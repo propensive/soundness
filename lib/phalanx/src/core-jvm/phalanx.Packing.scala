@@ -40,7 +40,7 @@ import jdk.incubator.vector.{ByteVector, DoubleVector, FloatVector, IntVector, L
 // imitation many times slower than taking an element at a time. A vector can instead be
 // rearranged by a shuffle which puts its kept lanes first, in order, and there are few enough
 // patterns of kept lanes for every such shuffle to be made beforehand and looked up by the
-// bits of the mask: the method of John Baker's vectorized quicksort,
+// bits of the mask: the method of the vectorized quicksort described at
 // https://jbaker.io/2022/06/09/vectors-in-java/.
 //
 // The shuffles are of vectors of 128 bits, which are the only ones the method has been
