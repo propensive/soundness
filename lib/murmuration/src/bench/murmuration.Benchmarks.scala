@@ -66,7 +66,8 @@ object Algorithm:
 
 // An element type that is a reference, so that an array of them is an array of references —
 // which is the arrangement the algorithms already sort, and so the case in which sorting in
-// place copies nothing at all. An array of a primitive cannot be that, and boxes instead.
+// place copies nothing at all. An array of a primitive is not that: in its standard order it is
+// sorted by the JDK's sort of the primitive, and in any other its elements are boxed.
 case class Ticket(number: Int)
 
 object Ticket:
@@ -777,15 +778,38 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
             count
         }
 
-      // What boxing still costs. Sorting an array of a primitive in place boxes every element
-      // into the scratch the algorithms work on and unboxes it back afterwards, since one
-      // algorithm body serves every element type. The JDK's own primitive sort is the
-      // zero-boxing bound — a different algorithm (dual-pivot quicksort), so ours is the
-      // quicksort here too.
-      bench(m"an Int array sorted in place, boxing into scratch")(target = 250*Milli(Second))
+      // What boxing costs, and what is saved by not doing it. An array of a primitive in its
+      // standard order is sorted where it lies by the JDK's sort of that primitive, whichever
+      // algorithm was chosen; in any other order every element is boxed into the scratch the
+      // algorithms work on and unboxed back afterwards, since one algorithm body serves every
+      // element type. The JDK's own primitive sort, called directly, is the bound for both — a
+      // different algorithm (dual-pivot quicksort), so ours is the quicksort here too.
+      bench(m"an Int array sorted in place")(target = 250*Milli(Second))
       . over(Axis(t"size")(sizes*)): size =>
           '{
               import sortingAlgorithms.quicksort
+              val list = murmuration.Benchmarks.data(0, $size)
+              val array = Array.allocate[Int](list.stdlib.length)
+              val iterator = list.stdlib.iterator
+              var index = 0
+
+              while iterator.hasNext do
+                array(index) = iterator.next()
+                index += 1
+
+              array.sort()
+              array.length
+          }
+
+      bench(m"an Int array sorted in place in another order, boxing into scratch")
+        ( target = 250*Milli(Second) )
+      . over(Axis(t"size")(sizes*)): size =>
+          '{
+              import sortingAlgorithms.quicksort
+
+              given descending: Int is Comparable =
+                (left, right) => Comparison(java.lang.Integer.compare(right, left))
+
               val list = murmuration.Benchmarks.data(0, $size)
               val array = Array.allocate[Int](list.stdlib.length)
               val iterator = list.stdlib.iterator

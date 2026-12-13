@@ -121,11 +121,12 @@ extension [element](array: Array[element]^)
     val raw = array.raw
 
     // A reference array is what the algorithms already sort, so it is sorted where it lies.
-    // A primitive array is not, and its elements are boxed into scratch and written back —
-    // still without the decoration or the rebuild that sorting a collection would cost.
+    // A primitive array in its standard order is sorted where it lies too, by the JDK's sort
+    // of that primitive. In any other order its elements are boxed into scratch and written
+    // back — still without the decoration or the rebuild that sorting a collection would cost.
     if raw.isInstanceOf[scala.Array[AnyRef]] then
       algorithm.sort(Universal.cast[scala.Array[AnyRef]^](raw), sortingInternal.comparator(comparable))
-    else
+    else if !sortingInternal.primitively(raw, comparable) then
       val size = raw.length
       val boxed = new scala.Array[AnyRef](size)
       var index = 0
@@ -184,6 +185,41 @@ object sortingInternal:
   def comparator[element](comparable: element is Comparable): ju.Comparator[AnyRef] =
     (left, right) =>
       comparable.compare(Universal.cast[element](left), Universal.cast[element](right)).sign
+
+  // Sorts an array of a primitive in place without boxing its elements, and says whether it
+  // did. It does only if the order is the standard one of that primitive, which is recognised
+  // by being the very instance in `Comparable`'s companion: the JDK's sort of a primitive is of
+  // that order and no other. Which `SortAlgorithm` was chosen makes no difference to the result
+  // here, since elements which compare the same in the standard order cannot be told apart, so
+  // the choice is passed over for the sort which needs no `Comparator`. There is no such sort
+  // of a `Boolean`.
+  def primitively[element](raw: scala.Array[element]^, comparable: element is Comparable)
+  :   Boolean =
+
+    raw match
+      case ints: scala.Array[Int] =>
+        Universal.eq(comparable, Comparable.int) && { ju.Arrays.sort(ints); true }
+
+      case longs: scala.Array[Long] =>
+        Universal.eq(comparable, Comparable.long) && { ju.Arrays.sort(longs); true }
+
+      case doubles: scala.Array[Double] =>
+        Universal.eq(comparable, Comparable.double) && { ju.Arrays.sort(doubles); true }
+
+      case floats: scala.Array[Float] =>
+        Universal.eq(comparable, Comparable.float) && { ju.Arrays.sort(floats); true }
+
+      case chars: scala.Array[Char] =>
+        Universal.eq(comparable, Comparable.char) && { ju.Arrays.sort(chars); true }
+
+      case shorts: scala.Array[Short] =>
+        Universal.eq(comparable, Comparable.short) && { ju.Arrays.sort(shorts); true }
+
+      case bytes: scala.Array[Byte] =>
+        Universal.eq(comparable, Comparable.byte) && { ju.Arrays.sort(bytes); true }
+
+      case _ =>
+        false
 
   // The elements of a traversal, in order. The array is a bare `scala.Array[AnyRef]`: it is
   // interior scratch, never escaping, and holding it untyped avoids demanding a `ClassTag` for

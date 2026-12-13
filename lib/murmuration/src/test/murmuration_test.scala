@@ -707,23 +707,80 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
         array
 
+      def sortedInPlace[element: {ClassTag, Comparable}](values: List[element])
+        ( using SortAlgorithm )
+      :   List[element] =
+
+        val array = mutableCopy(values)
+        array.sort()
+        List.from(array.stdlib)
+
       test(m"a reference array sorts in place"):
         import sortingAlgorithms.quicksort
         import soundness.collationComparable
         import collations.codepointCollation
-        val array = mutableCopy(List(t"c", t"a", t"b"))
-        array.sort()
-        List.from(array.stdlib)
+        sortedInPlace(List(t"c", t"a", t"b"))
       . assert(_ == List(t"a", t"b", t"c"))
 
       // A primitive array is not a reference array, so its elements take a different route —
-      // boxed into scratch and written back — and must come out in the same order.
+      // the JDK's sort of that primitive, where they lie — and must come out in the same order.
       test(m"a primitive array sorts in place"):
         import sortingAlgorithms.powersort
-        val array = mutableCopy(List(5, 3, 9, 1, 7, 3, 8, 2, 6, 0, 4))
-        array.sort()
-        List.from(array.stdlib)
+        sortedInPlace(List(5, 3, 9, 1, 7, 3, 8, 2, 6, 0, 4))
       . assert(_ == List(0, 1, 2, 3, 3, 4, 5, 6, 7, 8, 9))
+
+      test(m"a Long array sorts in place"):
+        import sortingAlgorithms.timsort
+        sortedInPlace(List(5L, -3L, 9000000000L, 1L, -9000000000L, 0L))
+      . assert(_ == List(-9000000000L, -3L, 0L, 1L, 5L, 9000000000L))
+
+      test(m"a Short array sorts in place"):
+        import sortingAlgorithms.timsort
+        sortedInPlace(List(5, -3, 300, 1, -300, 0).map(_.toShort))
+      . assert(_ == List(-300, -3, 0, 1, 5, 300).map(_.toShort))
+
+      test(m"a Byte array sorts in place as signed bytes"):
+        import sortingAlgorithms.timsort
+        sortedInPlace(List(5, -3, 127, 1, -128, 0).map(_.toByte))
+      . assert(_ == List(-128, -3, 0, 1, 5, 127).map(_.toByte))
+
+      test(m"a Char array sorts in place"):
+        import sortingAlgorithms.timsort
+        sortedInPlace(List('m', 'a', 'c', 'b', 'e', 't', 'h'))
+      . assert(_ == List('a', 'b', 'c', 'e', 'h', 'm', 't'))
+
+      test(m"a Float array sorts in place"):
+        import sortingAlgorithms.timsort
+        sortedInPlace(List(2.5f, -1.0f, 0.25f, 16.0f))
+      . assert(_ == List(-1.0f, 0.25f, 2.5f, 16.0f))
+
+      // The standard order of a `Double` is total: negative zero comes before zero, and a NaN
+      // after everything. They are read as bits, since neither is told apart by `==`.
+      test(m"a Double array sorts in place in the total order"):
+        import sortingAlgorithms.timsort
+        val infinity = Double.PositiveInfinity
+        val nan = Double.NaN
+        val sorted = sortedInPlace(List(0.0, nan, -0.0, infinity, -1.5, -infinity, 2.0))
+        val expected = List(-infinity, -1.5, -0.0, 0.0, 2.0, infinity, nan)
+        sorted.map(java.lang.Double.doubleToLongBits(_))
+        == expected.map(java.lang.Double.doubleToLongBits(_))
+      . assert(_ == true)
+
+      // The primitive sort is of the standard order alone, so an array in another order must
+      // still be sorted by the algorithm, in the order it was given.
+      test(m"a primitive array in another order sorts in that order"):
+        import sortingAlgorithms.powersort
+        given descending: Int is Comparable =
+          (left, right) => Comparison(java.lang.Integer.compare(right, left))
+
+        sortedInPlace(List(5, 3, 9, 1, 7, 3, 8, 2, 6, 0, 4))
+      . assert(_ == List(9, 8, 7, 6, 5, 4, 3, 3, 2, 1, 0))
+
+      test(m"sorting a large primitive array in place agrees with sorting a list"):
+        import sortingAlgorithms.quicksort
+        val values = pseudorandom(20000, 5000)
+        sortedInPlace(values) == values.sort
+      . assert(_ == true)
 
       test(m"an empty array sorts to itself"):
         import sortingAlgorithms.heapsort
@@ -734,9 +791,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
       test(m"a single-element array sorts to itself"):
         import sortingAlgorithms.bubbleSort
-        val array = mutableCopy(List(7))
-        array.sort()
-        List.from(array.stdlib)
+        sortedInPlace(List(7))
       . assert(_ == List(7))
 
       test(m"sorting in place agrees with sorting a list"):
