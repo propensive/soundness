@@ -1,0 +1,8 @@
+jiku 2 release
+
+@ 0 3 0 1142bc951110bbb40ad7a5bd4b0e0b0a
++     second overload, `array.sort()`, sorts a mutable `Array^` in place and returns nothing; an
++     array of a primitive in its standard order is sorted by the JDK's sort for that primitive,
++     without boxing, whichever algorithm is in scope. The scratch array is sized from the
++     receiver's `Countable` instance when the file has opened the gate for it (`linearSize` for
++     a `List`), and grown from an iterator otherwise.

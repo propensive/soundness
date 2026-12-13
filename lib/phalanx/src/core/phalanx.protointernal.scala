@@ -1673,18 +1673,15 @@ object protointernal:
   // The kernel which a loop runs. The vector one is the body of a class of its own, which is
   // loaded only when it runs. Where the backend has generated both, the vector one runs if
   // the Vector API was found when the first loop ran and there is at least a vector's worth
-  // to do, and the sequential one otherwise; and a loop which packs the elements it keeps
-  // runs one at a time, since bringing the kept elements of a vector together is an
-  // instruction which only some processors have, and where it is not one it is far slower
-  // than not using vectors at all; as does a loop which keeps a running total.
+  // to do, and the sequential one otherwise. A loop which packs the elements it keeps runs
+  // one at a time unless `Engine.packing` says its vectors are those `Packing` has shuffles
+  // for, since bringing the kept elements of a vector together is an instruction which only
+  // some processors have, and where it is not one it is far slower than not using vectors at
+  // all; and a loop which keeps a running total always runs one at a time.
   private def chosen[result: Lucid](plan: Plan, length: Expr[Int])
     ( kernel: Boolean => Expr[result] )
     ( using Quotes )
   :   Expr[result] =
-
-    def packs(stores: List[Store]): Boolean = stores match
-      case head :: tail => head.packed.present || packs(tail)
-      case _            => false
 
     // A running total carries from each element to the next, so a vector of them is made in
     // as many steps as its width has bits, which is slower than one element at a time.
@@ -1712,7 +1709,17 @@ object protointernal:
       case Dispatch.Vector     => vectors
 
       case Dispatch.Adaptive =>
-        if packs(plan.stores) || carried(plan.extras) then kernel(false)
+        if carried(plan.extras) then kernel(false)
+        else if packing(plan) then
+          // The kept elements are brought together by a shuffle looked up for the vector's
+          // mask. Measured on vectors of 128 bits, that is about twice as quick as one at a
+          // time for bytes and shorts, of which a shuffle moves eight, and no quicker for
+          // ints, of which it moves four; so only loops of bytes or of shorts take it.
+          val suited: Boolean =
+            !mixed(plan) && !grouping(plan) && (plan.kind == Kind.Bytes || plan.kind == Kind.Shorts)
+
+          if !suited then kernel(false)
+          else '{if Engine.packing && $length >= 16 then $vectors else ${kernel(false)}}
         else '{if Engine.vectorized && $length >= 16 then $vectors else ${kernel(false)}}
 
   def loop(marker: Expr[Any], backend: Expr[SimdBackend]): Macro[Any] =
@@ -2136,6 +2143,14 @@ object protointernal:
     recur(plan.binders)
 
   // Whether any collection of a loop is of another kind than the loop works in.
+  // Whether a loop packs the elements it keeps, as a swept filter does.
+  def packing(plan: Plan): Boolean =
+    def recur(stores: List[Store]): Boolean = stores match
+      case head :: tail => head.packed.present || recur(tail)
+      case _            => false
+
+    recur(plan.stores)
+
   def mixed(plan: Plan): Boolean =
     def recur(binders: List[Binder]): Boolean = binders match
       case head :: tail => head.kind != plan.kind || recur(tail)

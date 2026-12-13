@@ -385,6 +385,26 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
 
     deltas.length
 
+  // The readings above the middle of their range, which is half of them, in no order the
+  // processor could learn: the sweep whose plain loop cannot guess whether it keeps the next.
+  def medianPhalanx(): Int = readings.simd(x => x.filter(x >= 500).sweep).length
+
+  def medianPlain(): Int =
+    val array: Array[Int]^ = Array.allocate[Int](readings.length)
+    var kept = 0
+    var index = 0
+
+    while index < readings.length do
+      val reading = readings(index)
+
+      if reading >= 500 then
+        array(kept) = reading
+        kept += 1
+
+      index += 1
+
+    kept + array.length - readings.length
+
   def highPhalanx(): Int = readings.simd(x => x.filter(x > 900).total)
 
   def highPlain(): Int =
@@ -674,6 +694,7 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     assert(abovePhalanx() == abovePlain(), "the counts of readings differ")
     assert(keptPhalanx() == keptPlain(), "the lengths of the text without newlines differ")
     assert(highPhalanx() == highPlain(), "the sums of the high readings differ")
+    assert(medianPhalanx() == medianPlain(), "the counts of the upper readings differ")
     assert(wordsPhalanx() == wordsPlain(), "the totals of the big-endian ints differ")
     assert(remotePhalanx() == newlinesPlain(), "the counts of newlines off the heap differ")
     assert(decodePhalanx() == decodePlain(), "the lengths of the decoded bytes differ")
@@ -765,6 +786,15 @@ object Benchmarks extends Suite("simd-bench", m"Phalanx benchmarks"):
     . over(Loop):
         case Loop.Phalanx => '{ phalanx.Benchmarks.keptPhalanx() }
         case Loop.Plain   => '{ phalanx.Benchmarks.keptPlain() }
+
+    bench(m"Sweep the upper half of 16,384 readings")
+      ( target = 1*Second,
+        baseline = Loop.Plain,
+        comparison = Baseline(compare = Min) )
+
+    . over(Loop):
+        case Loop.Phalanx => '{ phalanx.Benchmarks.medianPhalanx() }
+        case Loop.Plain   => '{ phalanx.Benchmarks.medianPlain() }
 
     bench(m"Find the position of every newline in 64 KiB of text")
       ( target = 1*Second,

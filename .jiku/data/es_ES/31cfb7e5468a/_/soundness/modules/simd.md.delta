@@ -1,0 +1,101 @@
+jiku 2 language
+
+% 0 1 0 1354529986ab15d905ce6767f3073d55
+
+% 0 1 0 0ab81f49072ea1071bd23ec0be74413a
+
+@ 0 3 0 152c16122ecd2a110874f263c284e7eb
++ `conjunction`, `disjunction` y `exclusion` reducen un carril de números enteros bit a bit: a los
++ bits que tienen todos los elementos, a los que tiene alguno y a los que tiene un número impar de ellos. Una suma de verificación
++ que es el o exclusivo de todos los bytes es una de ellas:
+
+% 2 1 0 1954ca788098d15f18f6ad5dee46e594
+
+% 0 1 0 1a5e4c0f93d8d25c08df9b60a95a32b7
+
+% 1 1 0 159cb876de046099067923d98c3f32be
+
+@ 0 1 0 10505bb4a10bcd4514d19beaa569739c
++ Un bucle sin elementos da todos los bits activados con `conjunction`, y ninguno con las otras dos.
+
+% 0 1 0 02cb4802e75f55a91b9dea5a2adeea0f
+
+@ 0 4 0 1cefbd5622dbe1901ea158e04887baf0
++ `min` y `max` eligen entre dos carriles elemento a elemento, según el orden propio del tipo, así que
++ juntos mantienen cada elemento entre dos cotas; `abs` es la magnitud de cada elemento de un
++ tipo con signo. `saturatingAdd` y `saturatingSubtract` son la suma y la diferencia de números
++ enteros, topadas en el menor o el mayor elemento que tiene el tipo allí donde `+` y `-` desbordarían:
+
+% 2 1 0 1be68388a6caa55a04d7750d421c5304
+
+% 0 1 0 1fe094813a5d203d093a54a4e07ebd01
+
+% 0 1 0 1305c4865dc7f919093ec98f9b6ed179
+
+% 1 1 0 15d05cbf00f99de410997c3483082601
+
+@ 0 2 0 1871d6e6f2b524f00930b6f7c5688f5f
++ El número más negativo de un tipo no tiene un positivo del mismo ancho, así que `abs` lo deja
++ como está, igual que hace `Math.abs`.
+
+@ 0 5 0 17ad6aa1cc8197d1137b0b722e8a861f
++ Los bits de cada elemento de un carril de números enteros se desplazan con `<<`, `>>` y `>>>`, como
++ los de un `Int`: hacia arriba; hacia abajo, conservando el signo; y hacia abajo, rellenando con ceros. `rotateLeft` y
++ `rotateRight` los hacen girar: los bits que salen por un extremo vuelven a entrar por el otro, como
++ necesitan los pasos de mezcla de los hashes. El número de posiciones se escribe en el bucle, y es menor
++ que el ancho de un elemento; un byte o un short se rota dentro de su propio ancho.
+
+@ 0 3 0 1dc0ef3bb41a8e36115fa9c37c7aa8a0
++ `lookup(table, bits)` busca en una tabla mayor, de `2^bits` entradas, numeradas por los `bits`
++ bits bajos del elemento: un número de uno a seis, escrito en el bucle. Una tabla de
++ sesenta y cuatro, como los dígitos de Base64, necesita seis:
+
+% 2 1 0 075c8bbc7c0f1de91247c719fea8f3e7
+
+% 0 1 0 068abeda61d598921ec1f30a74b7a3db
+
+% 0 1 0 1ade52124132d7f604d839def247fad3
+
+% 0 1 0 1406b19dc4700aaa1cc28200c254fadb
+
+% 1 1 0 1d4f9c860390909e17e8cfea20a2758a
+
+@ 0 2 0 053afdccf4cd02dd003c31cc0d760fec
++ Una tabla de dieciséis entradas es una sola instrucción. Una mayor se consulta de dieciséis en dieciséis entradas
++ en una máquina cuyos vectores tienen dieciséis carriles, y cuesta aproximadamente el doble.
+
+% 0 1 0 1c08e69f8a2b1a0d099258d38fb5571b
+
+% 0 1 0 1c5dcca819f0cd0a188b3894a928511b
+
+@ 0 30 0 009e7f46534166780aa0fdc9712d4b08
++ column  Operación
++ column  Se aplica a
++ column  Da
++ row  `+`, `-`, `*`, `-` unario  carriles  un carril, que desborda al ancho del elemento
++ row  `/`  carriles de floats o doubles  un carril
++ row  `&`, `|`, `^`, `~`  carriles de números enteros  un carril
++ row  `<<`, `>>`, `>>>`, `rotateLeft`, `rotateRight`  un carril de números enteros y un número de posiciones  un carril
++ row  `min`, `max`  carriles  un carril, elegido elemento a elemento
++ row  `abs`  un carril de un tipo con signo  un carril
++ row  `saturatingAdd`, `saturatingSubtract`  carriles de números enteros  un carril, topado en los límites del tipo
++ row  `==`, `!=`, `<`, `<=`, `>`, `>=`  carriles  una condición
++ row  `&&`, `||`, `!`  condiciones  una condición
++ row  `if`…`then`…`else`  una condición y dos carriles  un carril, elegido elemento a elemento
++ row  `byte`, `short`, `int`, `long`, `float`, `double`  un elemento, al cargarse, o lo que se almacena  un carril de ese tipo
++ row  `index`  un carril  el carril de las posiciones de sus elementos
++ row  `earlier`, `later`  un elemento y una distancia  el carril de sus vecinos
++ row  `every`  un elemento, el tamaño de un grupo y un lugar dentro de él  el carril de uno de cada grupo
++ row  `littleEndian`, `bigEndian`  un elemento de una colección de bytes  el carril de los elementos de otro tipo que forman los bytes
++ row  `lookup`  un carril de bytes, una tabla y, opcionalmente, un número de bits  el carril de las entradas de la tabla
++ row  `totals`  un carril  el carril de sus totales acumulados
++ row  `filter`  un carril y una condición  el carril de los elementos que cumplen la condición
++ row  `total`  un carril  un elemento
++ row  `conjunction`, `disjunction`, `exclusion`  un carril de números enteros  un elemento
++ row  `minimum`, `maximum`  un carril  un elemento opcional
++ row  `sweep`  un carril  un array congelado nuevo
++ row  `count`  una condición  un `Int`
++ row  `exists`, `all`  una condición  un `Boolean`
++ row  `first`, `last`  una condición  un `Ordinal` opcional
++ row  `positions`  una condición  un array congelado nuevo de `Ordinal`s
++ row  `bitmap`  una condición  un array congelado nuevo de `B64`s

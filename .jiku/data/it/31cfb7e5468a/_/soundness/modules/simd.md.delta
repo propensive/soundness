@@ -1,0 +1,101 @@
+jiku 2 language
+
+% 0 1 0 1354529986ab15d905ce6767f3073d55
+
+% 0 1 0 0ab81f49072ea1071bd23ec0be74413a
+
+@ 0 3 0 152c16122ecd2a110874f263c284e7eb
++ `conjunction`, `disjunction` ed `exclusion` riducono bit per bit una corsia di interi: ai
++ bit che hanno tutti gli elementi, a quelli che ha almeno uno, e a quelli che ha un numero dispari di elementi. Un checksum che
++ è l'or esclusivo di tutti i byte è uno di questi:
+
+% 2 1 0 1954ca788098d15f18f6ad5dee46e594
+
+% 0 1 0 1a5e4c0f93d8d25c08df9b60a95a32b7
+
+% 1 1 0 159cb876de046099067923d98c3f32be
+
+@ 0 1 0 10505bb4a10bcd4514d19beaa569739c
++ Un ciclo senza elementi dà tutti i bit impostati per `conjunction`, e nessuno per gli altri due.
+
+% 0 1 0 02cb4802e75f55a91b9dea5a2adeea0f
+
+@ 0 4 0 1cefbd5622dbe1901ea158e04887baf0
++ `min` e `max` scelgono tra due corsie elemento per elemento, secondo l'ordine proprio del tipo, quindi
++ insieme mantengono ogni elemento tra due limiti; `abs` è la grandezza di ciascun elemento di un
++ tipo con segno. `saturatingAdd` e `saturatingSubtract` sono la somma e la differenza di
++ interi, bloccate all'elemento minimo o massimo del tipo dove `+` e `-` si avvolgerebbero:
+
+% 2 1 0 1be68388a6caa55a04d7750d421c5304
+
+% 0 1 0 1fe094813a5d203d093a54a4e07ebd01
+
+% 0 1 0 1305c4865dc7f919093ec98f9b6ed179
+
+% 1 1 0 15d05cbf00f99de410997c3483082601
+
+@ 0 2 0 1871d6e6f2b524f00930b6f7c5688f5f
++ Il numero più negativo di un tipo non ha un corrispondente positivo della stessa ampiezza, quindi `abs` lo lascia
++ com'è, come fa `Math.abs`.
+
+@ 0 5 0 17ad6aa1cc8197d1137b0b722e8a861f
++ I bit di ciascun elemento di una corsia di interi si spostano con `<<`, `>>` e `>>>`, come
++ quelli di un `Int`: verso l'alto; verso il basso, conservando il segno; e verso il basso, riempiendo di zeri. `rotateLeft` e
++ `rotateRight` li fanno ruotare, e i bit che escono da un'estremità rientrano dall'altra, come
++ richiedono i passi di mescolamento degli hash. Il numero di posizioni è scritto nel ciclo, ed è minore
++ dell'ampiezza di un elemento; un byte o uno short ruota entro la propria ampiezza.
+
+@ 0 3 0 1dc0ef3bb41a8e36115fa9c37c7aa8a0
++ `lookup(table, bits)` cerca in una tabella più grande, di `2^bits` voci, numerate dai
++ `bits` bit meno significativi dell'elemento: un numero da uno a sei, scritto nel ciclo. Una tabella di
++ sessantaquattro voci, come le cifre di Base64, ne richiede sei:
+
+% 2 1 0 075c8bbc7c0f1de91247c719fea8f3e7
+
+% 0 1 0 068abeda61d598921ec1f30a74b7a3db
+
+% 0 1 0 1ade52124132d7f604d839def247fad3
+
+% 0 1 0 1406b19dc4700aaa1cc28200c254fadb
+
+% 1 1 0 1d4f9c860390909e17e8cfea20a2758a
+
+@ 0 2 0 053afdccf4cd02dd003c31cc0d760fec
++ Una tabella di sedici voci è una sola istruzione. Una più grande si consulta sedici voci alla
++ volta su una macchina i cui vettori hanno sedici corsie, e costa circa il doppio.
+
+% 0 1 0 1c08e69f8a2b1a0d099258d38fb5571b
+
+% 0 1 0 1c5dcca819f0cd0a188b3894a928511b
+
+@ 0 30 0 009e7f46534166780aa0fdc9712d4b08
++ column  Operazione
++ column  Si applica a
++ column  Produce
++ row  `+`, `-`, `*`, `-` unario  corsie  una corsia, che si avvolge all'ampiezza dell'elemento
++ row  `/`  corsie di float o double  una corsia
++ row  `&`, `|`, `^`, `~`  corsie di interi  una corsia
++ row  `<<`, `>>`, `>>>`, `rotateLeft`, `rotateRight`  una corsia di interi e un numero di posizioni  una corsia
++ row  `min`, `max`  corsie  una corsia, scelta elemento per elemento
++ row  `abs`  una corsia di un tipo con segno  una corsia
++ row  `saturatingAdd`, `saturatingSubtract`  corsie di interi  una corsia, bloccata ai limiti del tipo
++ row  `==`, `!=`, `<`, `<=`, `>`, `>=`  corsie  una condizione
++ row  `&&`, `||`, `!`  condizioni  una condizione
++ row  `if`…`then`…`else`  una condizione e due corsie  una corsia, scelta elemento per elemento
++ row  `byte`, `short`, `int`, `long`, `float`, `double`  un elemento, mentre viene caricato, o ciò che si scrive  una corsia di quel tipo
++ row  `index`  una corsia  la corsia delle posizioni dei suoi elementi
++ row  `earlier`, `later`  un elemento e una distanza  la corsia dei suoi vicini
++ row  `every`  un elemento, la dimensione di un gruppo e una posizione al suo interno  la corsia di uno di ciascun gruppo
++ row  `littleEndian`, `bigEndian`  un elemento di una collezione di byte  la corsia degli elementi di un altro tipo che formano i byte
++ row  `lookup`  una corsia di byte, una tabella e, facoltativamente, un numero di bit  la corsia delle voci della tabella
++ row  `totals`  una corsia  la corsia dei suoi totali progressivi
++ row  `filter`  una corsia e una condizione  la corsia degli elementi che soddisfano la condizione
++ row  `total`  una corsia  un elemento
++ row  `conjunction`, `disjunction`, `exclusion`  una corsia di interi  un elemento
++ row  `minimum`, `maximum`  una corsia  un elemento opzionale
++ row  `sweep`  una corsia  un nuovo array congelato
++ row  `count`  una condizione  un `Int`
++ row  `exists`, `all`  una condizione  un `Boolean`
++ row  `first`, `last`  una condizione  un `Ordinal` opzionale
++ row  `positions`  una condizione  un nuovo array congelato di `Ordinal`
++ row  `bitmap`  una condizione  un nuovo array congelato di `B64`

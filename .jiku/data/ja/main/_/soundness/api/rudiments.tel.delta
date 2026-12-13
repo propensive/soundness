@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 12 0 041d59261c2f78281c34399b80fa2c72
++ entry .sort   要素をそれ自身の順序で並べる。要素の型の `Comparable` とスコープにあるアルゴリズムによる
++     `xs.sort` は、`Reshapable.Stable` のレシーバ（`List`、`Sequence`、`Chain`、凍結済みの配列。`Map` はその対を `Ledger` にソートする）を、要素の型の `Comparable`（数値は持つ。`Text` には `collationComparable` を伴う `collations.codepointCollation` のような照合が必要）と、`sortingAlgorithms` から名前で選んだスコープにある `SortAlgorithm` の given によってソートする。
++     `Set` は安定したインスタンスを持たないのでソートできない。
++     これは順序を黙って捨てることではなく、正直な拒否である。
++     二つ目のオーバーロード `array.sort()` は、可変の `Array^` をその場でソートし、何も返さない。
++     プリミティブ型の配列は、その標準の順序であれば、スコープにあるアルゴリズムにかかわらず、ボックス化せずに JDK のそのプリミティブ用のソートでソートされる。
++     使い捨ての配列は、ファイルがそのためのゲートを開いていれば（`List` では `linearSize`）レシーバの `Countable` のインスタンスから大きさを決め、そうでなければイテレーターから伸長させる。

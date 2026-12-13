@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 11 0 1610badad4d5a7240e0055470bbfe700
++   detail
++       `xs.sort` trie un receveur `Reshapable.Stable` — une `List`, une `Sequence`, une `Chain`,
++       un tableau gelé ; une `Map` trie ses paires dans un `Ledger` — selon le `Comparable` du
++       type d'élément (les nombres en ont un ; un `Text` a besoin d'une collation, telle que
++       `collations.codepointCollation` avec `collationComparable`) et selon le `SortAlgorithm`
++       fourni dans la portée, choisi par son nom dans `sortingAlgorithms`. Un `Set` n'a pas
++       d'instance stable, si bien qu'il ne se trie pas : c'est un refus honnête plutôt qu'une
++       perte silencieuse de l'ordre. La seconde surcharge, `array.sort()`, trie sur place un
++       `Array^` mutable et ne renvoie rien ; un tableau d'un type primitif dans son ordre standard
++       est trié par le tri du JDK pour ce type primitif, sans boxing, quel que soit l'algorithme
++       dans la portée. Le tableau de travail est dimensionné d'après
++       l'instance `Countable` du receveur lorsque le fichier l'a autorisé (`linearSize` pour une
++       `List`), et agrandi à partir d'un itérateur sinon.

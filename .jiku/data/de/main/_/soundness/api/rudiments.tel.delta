@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 12 0 041d59261c2f78281c34399b80fa2c72
++ entry .sort   die Elemente in ihrer eigenen Ordnung, über ein `Comparable` für den Elementtyp und den Algorithmus im Geltungsbereich
++     `xs.sort` sortiert einen `Reshapable.Stable`-Empfänger — eine `List`, eine `Sequence`,
++     eine `Chain`, ein eingefrorenes Array; eine `Map` sortiert ihre Paare in einen `Ledger` —
++     nach dem `Comparable` des Elementtyps (Zahlen haben eines; ein `Text` braucht eine
++     Kollation, etwa
++     `collations.codepointCollation` mit `collationComparable`) und nach dem
++     `SortAlgorithm`-given im Geltungsbereich, per Name aus `sortingAlgorithms` gewählt. Ein
++     `Set` hat keine stabile Instanz und sortiert daher nicht: Das ist eine ehrliche
++     Verweigerung statt eines stillen Verlusts der Ordnung. Die zweite Überladung,
++     `array.sort()`, sortiert ein veränderliches `Array^` an Ort und Stelle und gibt nichts
++     zurück; ein Array eines primitiven Typs in dessen Standardordnung wird von der Sortierung des
++     JDK für diesen primitiven Typ sortiert, ohne Boxing, welcher Algorithmus auch immer im
++     Geltungsbereich ist. Das temporäre Array wird über die `Countable`-Instanz des Empfängers bemessen,
++     wenn die Datei die Sperre dafür geöffnet hat (`linearSize` für eine `List`), und sonst
++     aus einem Iterator wachsen gelassen.

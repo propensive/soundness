@@ -2005,6 +2005,18 @@ object Tests extends Suite("simd", m"Phalanx tests"):
           kept.to[List] == recur(0)
       . assert(_ == List())
 
+      test(m"The kept elements of each kind are swept, one at a time"):
+        failures(Sweeps.sequential(_))
+      . assert(_ == List())
+
+      test(m"The kept elements of each kind are swept by the adaptive backend"):
+        failures(Sweeps.adaptive(_))
+      . assert(_ == List())
+
+      test(m"The kept elements of each kind are swept in vectors"):
+        if !Engine.vectorized then List() else failures(Sweeps.vector(_))
+      . assert(_ == List())
+
       test(m"No elements, or all of them, may satisfy the condition"):
         failures: size =>
           val bytes: Data = data(1, size)
@@ -2765,6 +2777,73 @@ object Backends:
       bytes.simd(byte => (byte > byte.later(3)).count),
       bytes.simd(byte => byte.int.total),
       narrowed.to[List] )
+
+// Filtered sweeps of every kind of element but a byte, which `Backends` has, under each backend:
+// a vector's kept lanes are brought together by a shuffle looked up for its mask where there is
+// one for it, and each kind of vector has shuffles of its own.
+object Sweeps:
+  def sequential(size: Int): Boolean =
+    import simdBackends.soundnessSimd
+
+    def number(index: Int): Int = (index*7919)%1000 - 300
+    val all: List[Int] = Array.tabulate(size)(number(_)).to[List]
+    val shorts: Array[Short]^{} = Array.tabulate(size)(number(_).toShort)
+    val ints: Array[Int]^{} = Array.tabulate(size)(number(_))
+    val longs: Array[Long]^{} = Array.tabulate(size)(number(_).toLong)
+    val floats: Array[Float]^{} = Array.tabulate(size)(number(_).toFloat)
+    val doubles: Array[Double]^{} = Array.tabulate(size)(number(_).toDouble)
+
+    shorts.simd(x => x.filter(x > 100).sweep).to[List] == all.filter(_ > 100).map(_.toShort) &&
+      ints.simd(x => x.filter(x > 100).sweep).to[List] == all.filter(_ > 100) &&
+      ints.simd(x => x.filter(x < -200).sweep).to[List] == all.filter(_ < -200) &&
+      ints.simd(x => (x*3).filter(x < 600).sweep).to[List] == all.filter(_ < 600).map(_*3) &&
+      longs.simd(x => x.filter(x > 100L).sweep).to[List] == all.filter(_ > 100).map(_.toLong) &&
+      floats.simd(x => x.filter(x > 100.0f).sweep).to[List]
+      == all.filter(_ > 100).map(_.toFloat) &&
+      doubles.simd(x => x.filter(x > 100.0).sweep).to[List]
+      == all.filter(_ > 100).map(_.toDouble)
+
+  def adaptive(size: Int): Boolean =
+    import simdBackends.adaptiveSimd
+
+    def number(index: Int): Int = (index*7919)%1000 - 300
+    val all: List[Int] = Array.tabulate(size)(number(_)).to[List]
+    val shorts: Array[Short]^{} = Array.tabulate(size)(number(_).toShort)
+    val ints: Array[Int]^{} = Array.tabulate(size)(number(_))
+    val longs: Array[Long]^{} = Array.tabulate(size)(number(_).toLong)
+    val floats: Array[Float]^{} = Array.tabulate(size)(number(_).toFloat)
+    val doubles: Array[Double]^{} = Array.tabulate(size)(number(_).toDouble)
+
+    shorts.simd(x => x.filter(x > 100).sweep).to[List] == all.filter(_ > 100).map(_.toShort) &&
+      ints.simd(x => x.filter(x > 100).sweep).to[List] == all.filter(_ > 100) &&
+      ints.simd(x => x.filter(x < -200).sweep).to[List] == all.filter(_ < -200) &&
+      ints.simd(x => (x*3).filter(x < 600).sweep).to[List] == all.filter(_ < 600).map(_*3) &&
+      longs.simd(x => x.filter(x > 100L).sweep).to[List] == all.filter(_ > 100).map(_.toLong) &&
+      floats.simd(x => x.filter(x > 100.0f).sweep).to[List]
+      == all.filter(_ > 100).map(_.toFloat) &&
+      doubles.simd(x => x.filter(x > 100.0).sweep).to[List]
+      == all.filter(_ > 100).map(_.toDouble)
+
+  def vector(size: Int): Boolean =
+    import simdBackends.jdkIncubatorVector
+
+    def number(index: Int): Int = (index*7919)%1000 - 300
+    val all: List[Int] = Array.tabulate(size)(number(_)).to[List]
+    val shorts: Array[Short]^{} = Array.tabulate(size)(number(_).toShort)
+    val ints: Array[Int]^{} = Array.tabulate(size)(number(_))
+    val longs: Array[Long]^{} = Array.tabulate(size)(number(_).toLong)
+    val floats: Array[Float]^{} = Array.tabulate(size)(number(_).toFloat)
+    val doubles: Array[Double]^{} = Array.tabulate(size)(number(_).toDouble)
+
+    shorts.simd(x => x.filter(x > 100).sweep).to[List] == all.filter(_ > 100).map(_.toShort) &&
+      ints.simd(x => x.filter(x > 100).sweep).to[List] == all.filter(_ > 100) &&
+      ints.simd(x => x.filter(x < -200).sweep).to[List] == all.filter(_ < -200) &&
+      ints.simd(x => (x*3).filter(x < 600).sweep).to[List] == all.filter(_ < 600).map(_*3) &&
+      longs.simd(x => x.filter(x > 100L).sweep).to[List] == all.filter(_ > 100).map(_.toLong) &&
+      floats.simd(x => x.filter(x > 100.0f).sweep).to[List]
+      == all.filter(_ > 100).map(_.toFloat) &&
+      doubles.simd(x => x.filter(x > 100.0).sweep).to[List]
+      == all.filter(_ > 100).map(_.toDouble)
 
 // A holding under the backend which takes one element at a time.
 object Segments:

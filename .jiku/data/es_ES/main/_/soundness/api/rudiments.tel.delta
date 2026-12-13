@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 12 0 041d59261c2f78281c34399b80fa2c72
++ entry .sort   los elementos en su propio orden, mediante un `Comparable` para el tipo de elemento y el algoritmo del ámbito
++     `xs.sort` ordena un receptor `Reshapable.Stable` (una `List`, una `Sequence`, una `Chain`,
++     un array congelado; un `Map` ordena sus pares en un `Ledger`) mediante el `Comparable` del
++     tipo de elemento (los números tienen uno; un `Text` necesita una intercalación, como
++     `collations.codepointCollation` con `collationComparable`) y mediante el given
++     `SortAlgorithm` del ámbito, elegido por nombre en `sortingAlgorithms`. Un `Set` no tiene
++     instancia estable, así que no se ordena: es una negativa honesta y no una pérdida
++     silenciosa del orden. La segunda sobrecarga, `array.sort()`, ordena un `Array^` mutable en
++     el sitio y no devuelve nada; un array de un primitivo en su orden estándar se ordena con la
++     ordenación del JDK para ese primitivo, sin boxing, sea cual sea el algoritmo del ámbito.
++     El array temporal se dimensiona a partir de la instancia
++     `Countable` del receptor cuando el fichero ha abierto la compuerta para ello (`linearSize`
++     para una `List`), y en otro caso se amplía a partir de un iterador.

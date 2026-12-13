@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 041d59261c2f78281c34399b80fa2c72
++ entry .sort   요소 타입의 `Comparable`과 스코프에 있는 알고리즘에 따라, 요소들을 그 자체의 순서로
++     `xs.sort`는 `Reshapable.Stable` 수신자(`List`, `Sequence`, `Chain`, 동결된 배열이며,
++     `Map`은 그 쌍들을 `Ledger`로 정렬합니다)를 요소 타입의 `Comparable`(숫자에는 있고,
++     `Text`에는 `collationComparable`과 함께 쓰는 `collations.codepointCollation` 같은
++     콜레이션이 필요합니다)과 스코프에 있는 `SortAlgorithm` given에 따라 정렬하며, 이
++     given은 `sortingAlgorithms`에서 이름으로 고릅니다. `Set`에는 안정적인 인스턴스가 없으므로
++     정렬되지 않습니다. 순서를 조용히 버리는 것이 아니라 정직하게 거부하는 것입니다. 두 번째
++     오버로드 `array.sort()`는 가변 `Array^`를 제자리에서 정렬하고 아무것도 반환하지 않습니다.
++     표준 순서를 따르는 원시 타입의 배열은 스코프에 어떤 알고리즘이 있든 박싱 없이 JDK의 해당 원시
++     타입 정렬로 정렬됩니다.
++     임시 배열은 파일이 그 게이트를 열어 두었으면(`List`라면 `linearSize`) 수신자의
++     `Countable` 인스턴스로 크기를 정하고, 그렇지 않으면 이터레이터로부터 키워 갑니다.

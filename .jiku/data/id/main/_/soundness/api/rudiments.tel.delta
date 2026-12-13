@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 12 0 041d59261c2f78281c34399b80fa2c72
++ entry .sort   elemen-elemen dalam urutannya sendiri, menurut sebuah `Comparable` untuk tipe elemen dan algoritme dalam cakupan
++     `xs.sort` mengurutkan receiver `Reshapable.Stable` — sebuah `List`, `Sequence`, `Chain`, array
++     beku; sebuah `Map` mengurutkan pasangan-pasangannya ke dalam sebuah `Ledger` — menurut
++     `Comparable` milik tipe elemen (bilangan memilikinya; sebuah `Text` membutuhkan kolasi, seperti
++     `collations.codepointCollation` dengan `collationComparable`) dan menurut given `SortAlgorithm`
++     dalam cakupan, yang dipilih berdasarkan nama dari `sortingAlgorithms`. Sebuah `Set` tidak
++     memiliki instans stabil, sehingga ia tidak dapat diurutkan: itu adalah penolakan yang jujur,
++     bukan penghilangan urutan secara diam-diam. Overload kedua, `array.sort()`, mengurutkan `Array^`
++     mutabel di tempat dan tidak mengembalikan apa pun; array bertipe primitif dalam urutan
++     standarnya diurutkan oleh pengurutan JDK untuk primitif itu, tanpa boxing, apa pun algoritme
++     yang ada dalam cakupan. Array sementaranya diberi ukuran dari instans
++     `Countable` milik receiver bila berkas sudah membuka gerbang untuknya (`linearSize` untuk
++     `List`), dan ditumbuhkan dari sebuah iterator bila tidak.

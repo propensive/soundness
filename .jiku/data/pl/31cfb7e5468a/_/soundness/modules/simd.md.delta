@@ -1,0 +1,101 @@
+jiku 2 language
+
+% 0 1 0 1354529986ab15d905ce6767f3073d55
+
+% 0 1 0 0ab81f49072ea1071bd23ec0be74413a
+
+@ 0 3 0 152c16122ecd2a110874f263c284e7eb
++ `conjunction`, `disjunction` i `exclusion` redukują pas liczb całkowitych bit po bicie: do
++ bitów, które ma każdy element, które ma którykolwiek, i które ma nieparzysta liczba elementów. Jedną z takich
++ redukcji jest suma kontrolna będąca alternatywą wykluczającą wszystkich bajtów:
+
+% 2 1 0 1954ca788098d15f18f6ad5dee46e594
+
+% 0 1 0 1a5e4c0f93d8d25c08df9b60a95a32b7
+
+% 1 1 0 159cb876de046099067923d98c3f32be
+
+@ 0 1 0 10505bb4a10bcd4514d19beaa569739c
++ Pętla bez elementów daje dla `conjunction` wszystkie bity ustawione, a dla pozostałych dwóch żadnego.
+
+% 0 1 0 02cb4802e75f55a91b9dea5a2adeea0f
+
+@ 0 4 0 1cefbd5622dbe1901ea158e04887baf0
++ `min` i `max` wybierają między dwoma pasami element po elemencie, według porządku samego typu, więc
++ razem utrzymują każdy element między dwiema granicami; `abs` to wielkość każdego elementu
++ typu ze znakiem. `saturatingAdd` i `saturatingSubtract` to suma i różnica liczb
++ całkowitych, zatrzymywane na najmniejszym lub największym elemencie typu tam, gdzie `+` i `-` by się zawinęły:
+
+% 2 1 0 1be68388a6caa55a04d7750d421c5304
+
+% 0 1 0 1fe094813a5d203d093a54a4e07ebd01
+
+% 0 1 0 1305c4865dc7f919093ec98f9b6ed179
+
+% 1 1 0 15d05cbf00f99de410997c3483082601
+
+@ 0 2 0 1871d6e6f2b524f00930b6f7c5688f5f
++ Najbardziej ujemna liczba typu nie ma dodatniego odpowiednika tej samej szerokości, więc `abs` pozostawia ją
++ bez zmian, tak jak `Math.abs`.
+
+@ 0 5 0 17ad6aa1cc8197d1137b0b722e8a861f
++ Bity każdego elementu pasa liczb całkowitych przesuwają `<<`, `>>` i `>>>`, tak jak bity
++ `Int`: w górę; w dół, z zachowaniem znaku; oraz w dół, z wypełnianiem zerami. `rotateLeft` i
++ `rotateRight` obracają je w kółko: bity wysunięte z jednego końca wracają z drugiego, czego
++ potrzebują kroki mieszające funkcji skrótu. Liczbę miejsc zapisuje się w pętli i jest ona mniejsza
++ niż szerokość elementu; bajt lub short jest obracany w obrębie własnej szerokości.
+
+@ 0 3 0 1dc0ef3bb41a8e36115fa9c37c7aa8a0
++ `lookup(table, bits)` wyszukuje w większej tablicy, o `2^bits` wpisach, numerowanych najmłodszymi
++ `bits` bitami elementu: liczbą od jednego do sześciu, zapisaną w pętli. Tablica
++ sześćdziesięciu czterech wpisów, taka jak cyfry Base64, wymaga sześciu:
+
+% 2 1 0 075c8bbc7c0f1de91247c719fea8f3e7
+
+% 0 1 0 068abeda61d598921ec1f30a74b7a3db
+
+% 0 1 0 1ade52124132d7f604d839def247fad3
+
+% 0 1 0 1406b19dc4700aaa1cc28200c254fadb
+
+% 1 1 0 1d4f9c860390909e17e8cfea20a2758a
+
+@ 0 2 0 053afdccf4cd02dd003c31cc0d760fec
++ Tablica szesnastu wpisów to jedna instrukcja. Większa jest przeszukiwana po szesnaście wpisów
++ naraz na maszynie, której wektory mają szesnaście pasów, i kosztuje mniej więcej dwa razy tyle.
+
+% 0 1 0 1c08e69f8a2b1a0d099258d38fb5571b
+
+% 0 1 0 1c5dcca819f0cd0a188b3894a928511b
+
+@ 0 30 0 009e7f46534166780aa0fdc9712d4b08
++ column  Operacja
++ column  Argumenty
++ column  Wynik
++ row  `+`, `-`, `*`, unarny `-`  pasy  pas, zawijany przy szerokości elementu
++ row  `/`  pasy wartości float lub double  pas
++ row  `&`, `|`, `^`, `~`  pasy liczb całkowitych  pas
++ row  `<<`, `>>`, `>>>`, `rotateLeft`, `rotateRight`  pas liczb całkowitych i liczba miejsc  pas
++ row  `min`, `max`  pasy  pas, wybierany element po elemencie
++ row  `abs`  pas typu ze znakiem  pas
++ row  `saturatingAdd`, `saturatingSubtract`  pasy liczb całkowitych  pas, zatrzymywany na granicach typu
++ row  `==`, `!=`, `<`, `<=`, `>`, `>=`  pasy  warunek
++ row  `&&`, `||`, `!`  warunki  warunek
++ row  `if`…`then`…`else`  warunek i dwa pasy  pas, wybierany element po elemencie
++ row  `byte`, `short`, `int`, `long`, `float`, `double`  element podczas wczytywania lub to, co jest zapisywane  pas tego typu
++ row  `index`  pas  pas pozycji jego elementów
++ row  `earlier`, `later`  element i odległość  pas jego sąsiadów
++ row  `every`  element, rozmiar grupy i miejsce w niej  pas jednego elementu z każdej grupy
++ row  `littleEndian`, `bigEndian`  element kolekcji bajtów  pas elementów innego typu, którymi są te bajty
++ row  `lookup`  pas bajtów, tablica przeglądowa i opcjonalnie liczba bitów  pas wpisów tablicy
++ row  `totals`  pas  pas jego sum bieżących
++ row  `filter`  pas i warunek  pas elementów, które spełniają warunek
++ row  `total`  pas  element
++ row  `conjunction`, `disjunction`, `exclusion`  pas liczb całkowitych  element
++ row  `minimum`, `maximum`  pas  opcjonalny element
++ row  `sweep`  pas  nowa zamrożona tablica
++ row  `count`  warunek  `Int`
++ row  `exists`, `all`  warunek  `Boolean`
++ row  `first`, `last`  warunek  opcjonalny `Ordinal`
++ row  `positions`  warunek  nowa zamrożona tablica wartości `Ordinal`
++ row  `bitmap`  warunek  nowa zamrożona tablica wartości `B64`
