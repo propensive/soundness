@@ -4,7 +4,8 @@
 Counts, per file, what the migration to typeclass equality removes: the calls which ask for
 the universal comparison or hash by name, the hashes read as members, the `equals` and
 `hashCode` a class overrides, `CanEqual`, the hash collections of the standard library and of
-Java, and the accumulator which edits an immutable map one key at a time. A file may never
+Java, the accumulator which edits an immutable map one key at a time, the universal instance
+asked for by name outside Proscenium, and reference identity (`Universal.eq`). A file may never
 gain more of any of them than `etc/equality-baseline.tsv` records; when a change removes
 some, run with `--update` to lower the baseline and lock the improvement in.
 
@@ -29,7 +30,16 @@ COLUMNS = [
   ('hashCollection', r'\b(?:HashMap|HashSet|LinkedHashMap|LinkedHashSet|TrieMap|ConcurrentHashMap'
                      r'|IdentityHashMap|WeakHashMap)\b'),
   ('accumulator',    r'\b(\w+)\s*=\s*\1\.define\('),
+  # The universal instance asked for by name, past the strict setting, which a module would
+  # otherwise be refused: an escape which no fallback list records. Proscenium defines it.
+  ('universalGiven', r'\bEquatable\.Universal\b|\bDiscernible\.fallback\b'),
+  # Reference identity, which is an operation of its own and not equality: counted so that a
+  # comparison which wants a type's instance does not drift into it unseen.
+  ('identity',       r'\bUniversal\.eq\('),
 ]
+
+# Columns not counted inside the library which defines what they name.
+OWNED = {'universalGiven': 'lib/proscenium/'}
 
 BASELINE = 'etc/equality-baseline.tsv'
 
@@ -53,7 +63,8 @@ def sources():
 
 def counts(path):
   text = code(open(path).read())
-  return {name: len(re.findall(pattern, text)) for name, pattern in COLUMNS}
+  return {name: 0 if path.startswith(OWNED.get(name, '\0')) else len(re.findall(pattern, text))
+          for name, pattern in COLUMNS}
 
 
 def baseline():

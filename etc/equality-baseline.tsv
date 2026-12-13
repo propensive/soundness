@@ -1,106 +1,164 @@
-# path	universalEqual	universalHash	hashMember	override	canEqual	hashCollection	accumulator
-lib/abscission/src/scala-3.10/abscission.Shaker.scala	0	0	0	0	0	42	0
-lib/abscission/src/scala-3.10/abscission.Shrinker.scala	0	0	0	0	0	43	0
-lib/acyclicity/src/bench/acyclicity.Benchmarks.scala	0	0	0	0	0	6	0
-lib/acyclicity/src/bench/acyclicity.StdlibDag.scala	0	0	0	0	0	7	0
-lib/anthology/src/core/anthology.Toolchain.scala	0	0	0	0	0	4	0
-lib/anticipation/src/text/anticipation.internal.scala	0	0	0	0	6	0	0
-lib/austronesian/src/core/austronesian.internal.scala	1	0	0	0	0	0	0
-lib/beneficence/src/plugin/beneficence.GivensPhase.scala	0	0	0	0	0	7	0
-lib/beneficence/src/plugin/beneficence.GivensWriter.scala	0	0	0	0	0	2	0
-lib/beneficence/src/plugin/beneficence.TestsIndex.scala	0	0	0	0	0	6	0
-lib/breviloquence/src/core/breviloquence.Cbor.scala	1	0	0	0	1	0	0
-lib/breviloquence/src/core/breviloquence.inlining.scala	0	0	0	0	0	4	0
-lib/chaparral/src/test/chaparral.Notary.scala	0	0	0	0	0	18	0
-lib/chaparral/src/test/chaparral_test.scala	0	0	0	0	0	2	0
-lib/chiaroscuro/src/core/chiaroscuro.Contrastable.scala	1	0	0	0	0	0	0
-lib/degustation/src/tasty/degustation.Universe.scala	0	0	0	0	0	1	0
-lib/degustation/src/test/degustation.Atomizer.scala	0	0	0	0	0	2	0
-lib/denominative/src/core/denominative.Applicable.scala	0	0	0	0	0	2	0
-lib/denominative/src/core/denominative.Countable.scala	0	0	0	0	0	8	0
-lib/denominative/src/core/denominative.internal.scala	0	0	0	0	2	0	0
-lib/exegesis/src/core/exegesis.Lsp.scala	0	0	0	0	0	8	0
-lib/exoskeleton/src/test/exoskeleton.SettingTests.scala	0	0	0	0	0	2	0
-lib/frontier/src/core/frontier.Diagnostic.scala	0	0	0	0	0	2	0
-lib/frontier/src/core/frontier.internal.scala	0	0	0	0	0	5	0
-lib/galilei/src/jvm/galilei_jvm.scala	0	0	0	0	0	6	0
-lib/galilei/src/native/galilei.PointerOffheap.scala	0	0	0	0	0	2	0
-lib/galilei/src/native/galilei_native.scala	0	0	0	0	0	4	0
-lib/galilei/src/test/galilei_test.scala	2	0	0	0	0	0	0
-lib/gastronomy/src/core/gastronomy.Blake3.scala	0	0	0	0	1	0	0
-lib/gigantism/src/core/gigantism.Symbol.scala	0	0	0	0	2	0	0
-lib/gossamer/src/lexicon/gossamer.Dictionary.scala	0	0	0	0	0	1	0
-lib/hallucination/src/core/hallucination.Quantization.scala	0	0	0	0	0	3	0
-lib/hallucination/src/gif/hallucination.GifCodec.scala	0	0	0	0	0	1	0
-lib/hellenism/src/core-jvm/hellenism.Loaders.scala	0	0	0	0	0	3	0
-lib/hieroglyph/src/core/hieroglyph.CollationTable.scala	0	0	0	0	0	4	0
-lib/honeycomb/src/core/honeycomb.Dom.scala	0	0	0	0	0	6	0
-lib/honeycomb/src/core/honeycomb.Html.scala	0	1	0	0	0	2	0
-lib/hypotenuse/src/core/hypotenuse.internal.scala	0	0	0	0	22	0	0
-lib/hypotenuse/src/core/hypotenuse.rationalInternal.scala	4	0	0	0	4	0	0
-lib/jacinta/src/core/jacinta.Json.scala	0	0	0	0	2	0	0
-lib/jacinta/src/core/jacinta.inlining.scala	0	0	0	0	0	4	0
-lib/jacinta/src/test/jacinta_test.scala	1	0	0	0	0	0	0
-lib/locomotion/src/core/locomotion.inlining.scala	0	0	0	0	0	4	0
-lib/monotonous/src/core/monotonous.Hex.scala	0	0	0	0	1	0	0
-lib/murmuration/src/bench/murmuration.Benchmarks.scala	0	0	0	0	0	7	0
-lib/murmuration/src/bench/murmuration.MapBench.scala	0	0	2	0	0	6	1
-lib/murmuration/src/bench/murmuration.TableBench.scala	0	0	0	0	0	58	1
-lib/murmuration/src/core/murmuration.Iterator.scala	0	0	0	0	4	0	0
-lib/murmuration/src/test/murmuration_test.scala	0	4	0	0	0	0	0
-lib/parasite/src/test/parasite_test.scala	0	0	0	0	0	1	0
-lib/phalanx/src/test/phalanx_test.scala	0	1	0	0	0	0	0
-lib/praxinoscope/src/core/praxinoscope.Subsumption.scala	0	0	0	0	0	2	0
-lib/praxinoscope/src/core/praxinoscope.internal.scala	0	0	0	0	0	2	0
-lib/probably/src/core/probably.Test.scala	0	1	0	0	0	0	0
-lib/probably/src/core/probably.Testable.scala	0	1	0	0	0	0	0
-lib/probably/src/coverage/probably.Coverage.scala	0	0	0	0	0	4	0
-lib/probably/src/diagnosis/probably.Dissector.scala	0	0	0	0	0	6	0
-lib/probably/src/test/probably_test.scala	0	2	0	0	0	0	0
-lib/proscenium/src/bench/proscenium.Benchmarks.scala	0	0	2	0	0	6	0
-lib/proscenium/src/bench/proscenium.IntData.scala	0	0	0	0	0	2	0
-lib/proscenium/src/core/proscenium.Array.scala	1	0	0	0	0	0	0
-lib/proscenium/src/core/proscenium.Chain.scala	0	0	0	0	4	0	0
-lib/proscenium/src/core/proscenium.Discernible.scala	11	2	0	0	0	0	0
-lib/proscenium/src/core/proscenium.Equatable.scala	2	3	0	0	0	0	0
-lib/proscenium/src/core/proscenium.Hashtable.scala	3	2	0	0	0	0	0
-lib/proscenium/src/core/proscenium.List.scala	0	0	0	0	4	0	0
-lib/proscenium/src/core/proscenium.MapTable.scala	3	3	0	0	0	4	0
-lib/proscenium/src/core/proscenium.PerfectHash.scala	0	2	0	0	0	0	0
-lib/proscenium/src/core/proscenium.PerfectMap.scala	1	2	0	0	0	0	0
-lib/proscenium/src/core/proscenium.Sequence.scala	0	0	0	0	4	0	0
-lib/proscenium/src/core/proscenium.Set.scala	0	0	0	0	4	0	0
-lib/proscenium/src/core/proscenium.Unboxed.scala	1	0	0	0	0	0	0
-lib/proscenium/src/core/proscenium.equality.scala	20	0	0	0	0	0	0
-lib/proscenium/src/core/proscenium.prelude.scala	0	0	0	0	1	0	0
-lib/proscenium/src/core/proscenium_core.scala	0	0	0	0	0	5	0
-lib/proscenium/src/core/soundness_proscenium_core.scala	0	0	0	0	0	1	0
-lib/proscenium/src/test/prosceniumtest.Tests.scala	1	6	1	0	0	2	0
-lib/proscenium/src/universal/proscenium.Universalized.scala	0	0	0	2	0	0	0
-lib/quantitative/src/core/quantitative.internal.scala	0	0	0	0	1	0	0
-lib/rudiments/src/core/rudiments_core.scala	0	0	0	0	8	0	0
-lib/scintillate/src/server/scintillate.Reactor.scala	0	0	0	0	0	2	0
-lib/sedentary/src/core/sedentary.Profile.scala	0	0	0	0	0	2	0
-lib/sedentary/src/core/sedentary.StressSearch.scala	0	0	0	0	0	2	0
-lib/serpentine/src/core/serpentine.Case.scala	0	1	0	0	0	0	0
-lib/stenography/src/core/stenography.Bindings.scala	0	0	0	0	0	5	0
-lib/stenography/src/core/stenography.Designator.scala	0	0	0	0	0	2	0
-lib/stenography/src/core/stenography.Syntax.scala	2	0	0	0	0	0	0
-lib/stenography/src/core/stenography.internal.scala	2	0	0	0	0	6	0
-lib/stratiform/src/core/stratiform.SchemaResolver.scala	0	0	0	0	0	2	0
-lib/stratiform/src/core/stratiform.Tels2.scala	0	0	0	0	0	2	0
-lib/surveillance/src/core/surveillance.JavaBaseWatcher.scala	0	0	0	0	0	2	0
-lib/vacuous/src/optional/vacuous_optional.scala	0	0	0	0	4	0	0
-lib/vivisection/src/core/vivisection.Jdwp.scala	0	0	0	0	2	0	0
-lib/wisteria/src/core/wisteria.internal.scala	0	0	0	0	0	3	0
-lib/xylophone/src/core/xylophone.Xml.scala	0	2	0	0	0	12	0
-lib/xylophone/src/core/xylophone.Xml4.scala	0	0	0	0	0	4	0
-lib/xylophone/src/core/xylophone.XmlSchema.scala	0	0	0	0	0	6	0
-lib/xylophone/src/core/xylophone.Xsd.scala	0	0	0	0	0	8	0
-lib/xylophone/src/core/xylophone.inlining.scala	0	0	0	0	0	7	0
-lib/ypsiloid/src/core/ypsiloid.Yaml.scala	2	0	0	0	1	0	0
-lib/zephyrine/src/core/zephyrine.Blockpool.scala	0	0	0	0	0	2	0
-lib/zephyrine/src/core/zephyrine.Cursor.scala	1	0	0	0	0	0	0
-lib/zephyrine/src/core/zephyrine.Producer.scala	0	1	0	0	0	0	0
-lib/zephyrine/src/core/zephyrine.internal.scala	0	0	0	0	5	0	0
-src/keywords/keywords.Analysis.scala	0	0	0	0	0	7	0
+# path	universalEqual	universalHash	hashMember	override	canEqual	hashCollection	accumulator	universalGiven	identity
+lib/abscission/src/scala-3.10/abscission.Shaker.scala	0	0	0	0	0	42	0	0	4
+lib/abscission/src/scala-3.10/abscission.Shrinker.scala	0	0	0	0	0	43	0	0	0
+lib/abscission/src/test/abscission.Globe.scala	0	0	0	0	0	0	0	0	1
+lib/acyclicity/src/bench/acyclicity.Benchmarks.scala	0	0	0	0	0	6	0	0	0
+lib/acyclicity/src/bench/acyclicity.StdlibDag.scala	0	0	0	0	0	7	0	0	0
+lib/adversaria/src/core/adversaria.internal.scala	0	0	0	0	0	0	0	1	0
+lib/anamnesis/src/core/anamnesis.Database.scala	0	0	0	0	0	0	0	1	0
+lib/anthology/src/core/anthology.Toolchain.scala	0	0	0	0	0	4	0	1	0
+lib/anthology/src/kotlin/anthology.Kotlinc.scala	0	0	0	0	0	0	0	0	1
+lib/anthology/src/link/anthology_link.scala	0	0	0	0	0	0	0	0	3
+lib/anticipation/src/text/anticipation.internal.scala	0	0	0	0	6	0	0	1	0
+lib/apoplexy/src/core/apoplexy.OpenApi.scala	0	0	0	0	0	0	0	1	0
+lib/austronesian/src/core/austronesian.internal.scala	1	0	0	0	0	0	0	0	0
+lib/beneficence/src/plugin/beneficence.GivensPhase.scala	0	0	0	0	0	7	0	0	0
+lib/beneficence/src/plugin/beneficence.GivensWriter.scala	0	0	0	0	0	2	0	0	0
+lib/beneficence/src/plugin/beneficence.TestsIndex.scala	0	0	0	0	0	6	0	0	1
+lib/breviloquence/src/core/breviloquence.Cbor.scala	1	0	0	0	1	0	0	0	2
+lib/breviloquence/src/core/breviloquence.inlining.scala	0	0	0	0	0	4	0	0	0
+lib/cacophony/src/core/cacophony.Audio.scala	0	0	0	0	0	0	0	1	0
+lib/chaparral/src/test/chaparral.Notary.scala	0	0	0	0	0	18	0	0	0
+lib/chaparral/src/test/chaparral_test.scala	0	0	0	0	0	2	0	0	0
+lib/chiaroscuro/src/core/chiaroscuro.Contrastable.scala	1	0	0	0	0	0	0	0	0
+lib/chiaroscuro/src/core/chiaroscuro.Decomposition.scala	0	0	0	0	0	0	0	1	0
+lib/coaxial/src/jvm/coaxial.Tls.scala	0	0	0	0	0	0	0	0	5
+lib/coaxial/src/jvm/coaxial.Trust.scala	0	0	0	0	0	0	0	1	0
+lib/coaxial/src/test/coaxial_test.scala	0	0	0	0	0	0	0	0	11
+lib/contingency/src/core/contingency.Accrual.scala	0	0	0	0	0	0	0	0	2
+lib/contingency/src/core/contingency.Venture.scala	0	0	0	0	0	0	0	0	1
+lib/contingency/src/test/contingency_test.scala	0	0	0	0	0	0	0	0	1
+lib/degustation/src/tasty/degustation.Universe.scala	0	0	0	0	0	1	0	0	0
+lib/degustation/src/test/degustation.Atomizer.scala	0	0	0	0	0	2	0	0	0
+lib/denominative/src/core/denominative.Applicable.scala	0	0	0	0	0	2	0	0	0
+lib/denominative/src/core/denominative.Countable.scala	0	0	0	0	0	8	0	0	0
+lib/denominative/src/core/denominative.internal.scala	0	0	0	0	2	0	0	0	0
+lib/escritoire/src/test/escritoire_test.scala	0	0	0	0	0	0	0	0	3
+lib/eucalyptus/src/core/eucalyptus.Logger.scala	0	0	0	0	0	0	0	1	0
+lib/exegesis/src/core/exegesis.Lsp.scala	0	0	0	0	0	8	0	0	0
+lib/exoskeleton/src/test/exoskeleton.SettingTests.scala	0	0	0	0	0	2	0	0	0
+lib/frontier/src/core/frontier.Diagnostic.scala	0	0	0	0	0	2	0	0	0
+lib/frontier/src/core/frontier.internal.scala	0	0	0	0	0	5	0	0	0
+lib/galilei/src/jvm/galilei_jvm.scala	0	0	0	0	0	6	0	0	0
+lib/galilei/src/native/galilei.PointerOffheap.scala	0	0	0	0	0	2	0	0	0
+lib/galilei/src/native/galilei_native.scala	0	0	0	0	0	4	0	0	0
+lib/galilei/src/test/galilei_test.scala	2	0	0	0	0	0	0	0	0
+lib/gastronomy/src/core/gastronomy.Blake3.scala	0	0	0	0	1	0	0	0	0
+lib/gigantism/src/core/gigantism.Symbol.scala	0	0	0	0	2	0	0	0	0
+lib/gigantism/src/core/gigantism.Type.scala	0	0	0	0	0	0	0	1	0
+lib/gossamer/src/lexicon/gossamer.Dictionary.scala	0	0	0	0	0	1	0	0	0
+lib/hallucination/src/core/hallucination.Quantization.scala	0	0	0	0	0	3	0	0	0
+lib/hallucination/src/gif/hallucination.GifCodec.scala	0	0	0	0	0	1	0	0	0
+lib/hallucination/src/test/hallucination_test.scala	0	0	0	0	0	0	0	0	1
+lib/harlequin/src/core/harlequin.SourceCode.scala	0	0	0	0	0	0	0	0	6
+lib/hellenism/src/core-jvm/hellenism.Loaders.scala	0	0	0	0	0	3	0	0	0
+lib/hieroglyph/src/core/hieroglyph.CollationTable.scala	0	0	0	0	0	4	0	0	0
+lib/honeycomb/src/core/honeycomb.Dom.scala	0	0	0	0	0	6	0	0	0
+lib/honeycomb/src/core/honeycomb.Html.scala	0	1	0	0	0	2	0	0	3
+lib/hypotenuse/src/core/hypotenuse.internal.scala	0	0	0	0	22	0	0	0	0
+lib/hypotenuse/src/core/hypotenuse.rationalInternal.scala	4	0	0	0	4	0	0	0	0
+lib/jacinta/src/bench/jacinta.Benchmarks.scala	0	0	0	0	0	0	0	0	2
+lib/jacinta/src/core/jacinta.Json.scala	0	0	0	0	2	0	0	0	16
+lib/jacinta/src/core/jacinta.inlining.scala	0	0	0	0	0	4	0	0	0
+lib/jacinta/src/core/jacinta.internal.scala	0	0	0	0	0	0	0	0	1
+lib/jacinta/src/test/jacinta_test.scala	1	0	0	0	0	0	0	0	0
+lib/locomotion/src/core/locomotion.inlining.scala	0	0	0	0	0	4	0	0	0
+lib/monotonous/src/core/monotonous.Hex.scala	0	0	0	0	1	0	0	0	0
+lib/murmuration/src/bench/murmuration.Benchmarks.scala	0	0	0	0	0	7	0	0	0
+lib/murmuration/src/bench/murmuration.MapBench.scala	0	0	2	0	0	6	1	0	4
+lib/murmuration/src/bench/murmuration.TableBench.scala	0	0	0	0	0	58	1	0	0
+lib/murmuration/src/core/murmuration.Iterator.scala	0	0	0	0	4	0	0	0	0
+lib/murmuration/src/test/murmuration_test.scala	0	4	0	0	0	0	0	0	0
+lib/obligatory/src/json/obligatory.JsonRpc.scala	0	0	0	0	0	0	0	1	0
+lib/octogenarian/src/native/octogenarian.Store.scala	0	0	0	0	0	0	0	0	1
+lib/parasite/src/core/parasite.Lane.scala	0	0	0	0	0	0	0	0	2
+lib/parasite/src/core/parasite.Monitor.scala	0	0	0	0	0	0	0	0	3
+lib/parasite/src/core/parasite.Promise.scala	0	0	0	0	0	0	0	0	1
+lib/parasite/src/test/parasite_test.scala	0	0	0	0	0	1	0	0	1
+lib/phalanx/src/core-jvm/phalanx.Vectors.scala	0	0	0	0	0	0	0	0	2
+lib/phalanx/src/core/phalanx.protointernal.scala	0	0	0	0	0	0	0	0	1
+lib/phalanx/src/test/phalanx_test.scala	0	1	0	0	0	0	0	0	0
+lib/praxinoscope/src/core/praxinoscope.Subsumption.scala	0	0	0	0	0	2	0	0	0
+lib/praxinoscope/src/core/praxinoscope.internal.scala	0	0	0	0	0	2	0	0	0
+lib/probably/src/core/probably.Runner.scala	0	0	0	0	0	0	0	0	1
+lib/probably/src/core/probably.Test.scala	0	1	0	0	0	0	0	0	0
+lib/probably/src/core/probably.Testable.scala	0	1	0	0	0	0	0	0	0
+lib/probably/src/coverage/probably.Coverage.scala	0	0	0	0	0	4	0	0	1
+lib/probably/src/diagnosis/probably.Dissector.scala	0	0	0	0	0	6	0	0	2
+lib/probably/src/test/probably_test.scala	0	2	0	0	0	0	0	0	0
+lib/proscenium/src/bench/proscenium.Benchmarks.scala	0	0	2	0	0	6	0	0	0
+lib/proscenium/src/bench/proscenium.IntData.scala	0	0	0	0	0	2	0	0	0
+lib/proscenium/src/core/proscenium.Aggregate.scala	0	0	0	0	0	0	0	0	4
+lib/proscenium/src/core/proscenium.Array.scala	1	0	0	0	0	0	0	0	0
+lib/proscenium/src/core/proscenium.Chain.scala	0	0	0	0	4	0	0	0	0
+lib/proscenium/src/core/proscenium.Discernible.scala	11	2	0	0	0	0	0	0	0
+lib/proscenium/src/core/proscenium.Equatable.scala	2	3	0	0	0	0	0	0	2
+lib/proscenium/src/core/proscenium.Hashtable.scala	3	2	0	0	0	0	0	0	1
+lib/proscenium/src/core/proscenium.Ledger.scala	0	0	0	0	0	0	0	0	2
+lib/proscenium/src/core/proscenium.List.scala	0	0	0	0	4	0	0	0	0
+lib/proscenium/src/core/proscenium.Map.scala	0	0	0	0	0	0	0	0	3
+lib/proscenium/src/core/proscenium.MapTable.scala	3	3	0	0	0	4	0	0	4
+lib/proscenium/src/core/proscenium.PerfectHash.scala	0	2	0	0	0	0	0	0	0
+lib/proscenium/src/core/proscenium.PerfectMap.scala	1	2	0	0	0	0	0	0	0
+lib/proscenium/src/core/proscenium.Sequence.scala	0	0	0	0	4	0	0	0	0
+lib/proscenium/src/core/proscenium.Set.scala	0	0	0	0	4	0	0	0	1
+lib/proscenium/src/core/proscenium.Unboxed.scala	1	0	0	0	0	0	0	0	0
+lib/proscenium/src/core/proscenium.equality.scala	20	0	0	0	0	0	0	0	0
+lib/proscenium/src/core/proscenium.prelude.scala	0	0	0	0	1	0	0	0	0
+lib/proscenium/src/core/proscenium_core.scala	0	0	0	0	0	5	0	0	0
+lib/proscenium/src/core/soundness_proscenium_core.scala	0	0	0	0	0	1	0	0	0
+lib/proscenium/src/test/proscenium_test.scala	0	0	0	0	0	0	0	0	2
+lib/proscenium/src/test/prosceniumtest.Tests.scala	1	6	1	0	0	2	0	0	1
+lib/proscenium/src/universal/proscenium.Universalized.scala	0	0	0	2	0	0	0	0	0
+lib/punctuation/src/core/punctuation.EmphasisProcessor.scala	0	0	0	0	0	0	0	0	3
+lib/quantitative/src/core/quantitative.internal.scala	0	0	0	0	1	0	0	0	0
+lib/rudiments/src/core/rudiments.Atomic.scala	0	0	0	0	0	0	0	0	1
+lib/rudiments/src/core/rudiments.Sorting.scala	0	0	0	0	0	0	0	0	7
+lib/rudiments/src/core/rudiments.atomicMacros.scala	0	0	0	0	0	0	0	0	1
+lib/rudiments/src/core/rudiments_core.scala	0	0	0	0	8	0	0	0	0
+lib/scintillate/src/server/scintillate.Reactor.scala	0	0	0	0	0	2	0	0	1
+lib/sedentary/src/core/sedentary.Profile.scala	0	0	0	0	0	2	0	0	0
+lib/sedentary/src/core/sedentary.StressSearch.scala	0	0	0	0	0	2	0	0	0
+lib/serpentine/src/core/serpentine.Case.scala	0	1	0	0	0	0	0	0	0
+lib/stenography/src/core/stenography.Bindings.scala	0	0	0	0	0	5	0	0	0
+lib/stenography/src/core/stenography.Designator.scala	0	0	0	0	0	2	0	0	0
+lib/stenography/src/core/stenography.Syntax.scala	2	0	0	0	0	0	0	0	6
+lib/stenography/src/core/stenography.internal.scala	2	0	0	0	0	6	0	0	0
+lib/stenography/src/test/stenography_test.scala	0	0	0	0	0	0	0	0	1
+lib/stratiform/src/core/stratiform.Ratel.scala	0	0	0	0	0	0	0	1	2
+lib/stratiform/src/core/stratiform.SchemaResolver.scala	0	0	0	0	0	2	0	0	1
+lib/stratiform/src/core/stratiform.Tel.scala	0	0	0	0	0	0	0	0	2
+lib/stratiform/src/core/stratiform.TelMutation.scala	0	0	0	0	0	0	0	0	3
+lib/stratiform/src/core/stratiform.Tels.scala	0	0	0	0	0	0	0	1	0
+lib/stratiform/src/core/stratiform.Tels2.scala	0	0	0	0	0	2	0	0	0
+lib/surveillance/src/core/surveillance.JavaBaseWatcher.scala	0	0	0	0	0	2	0	0	0
+lib/susurration/src/core/susurration.Transport.scala	0	0	0	0	0	0	0	0	1
+lib/syndesis/src/core/syndesis.Mdns.scala	0	0	0	0	0	0	0	0	10
+lib/telekinesis/src/sockets/telekinesis_sockets.scala	0	0	0	0	0	0	0	0	1
+lib/turbulence/src/bench/turbulence.Benchmarks.scala	0	0	0	0	0	0	0	0	4
+lib/turbulence/src/stdio/turbulence.Stdio.scala	0	0	0	0	0	0	0	0	5
+lib/turbulence/src/test/turbulence_test.scala	0	0	0	0	0	0	0	0	3
+lib/ultimatum/src/core/ultimatum.Form.scala	0	0	0	0	0	0	0	0	2
+lib/ultimatum/src/core/ultimatum.Tui.scala	0	0	0	0	0	0	0	0	3
+lib/urticose/src/core/urticose.EmailAddress.scala	0	0	0	0	0	0	0	1	0
+lib/vacuous/src/core/vacuous_core.scala	0	0	0	0	0	0	0	0	2
+lib/vacuous/src/optional/vacuous_optional.scala	0	0	0	0	4	0	0	0	0
+lib/vexillology/src/core/vexillology.Bitset.scala	0	0	0	0	0	0	0	1	0
+lib/vicarious/src/test/vicarious_test.scala	0	0	0	0	0	0	0	0	1
+lib/vivisection/src/core/vivisection.Jdwp.scala	0	0	0	0	2	0	0	0	1
+lib/wisteria/src/core/wisteria.internal.scala	0	0	0	0	0	3	0	0	0
+lib/xenophile/src/kotlin/xenophile.Kotlin.scala	0	0	0	0	0	0	0	0	1
+lib/xylophone/src/core/xylophone.Xml.scala	0	2	0	0	0	12	0	0	5
+lib/xylophone/src/core/xylophone.Xml4.scala	0	0	0	0	0	4	0	0	3
+lib/xylophone/src/core/xylophone.XmlSchema.scala	0	0	0	0	0	6	0	0	0
+lib/xylophone/src/core/xylophone.Xsd.scala	0	0	0	0	0	8	0	0	0
+lib/xylophone/src/core/xylophone.inlining.scala	0	0	0	0	0	7	0	0	0
+lib/xylophone/src/core/xylophone.internal.scala	0	0	0	0	0	0	0	0	1
+lib/ypsiloid/src/core/ypsiloid.Yaml.scala	2	0	0	0	1	0	0	0	8
+lib/ypsiloid/src/core/ypsiloid.internal.scala	0	0	0	0	0	0	0	0	1
+lib/ypsiloid/src/test/ypsiloid_conformance.scala	0	0	0	0	0	0	0	0	1
+lib/zephyrine/src/core/zephyrine.Blockpool.scala	0	0	0	0	0	2	0	0	0
+lib/zephyrine/src/core/zephyrine.Cursor.scala	1	0	0	0	0	0	0	0	0
+lib/zephyrine/src/core/zephyrine.Producer.scala	0	1	0	0	0	0	0	0	1
+lib/zephyrine/src/core/zephyrine.internal.scala	0	0	0	0	5	0	0	0	0
+src/keywords/keywords.Analysis.scala	0	0	0	0	0	7	0	0	0
