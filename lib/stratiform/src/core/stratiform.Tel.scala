@@ -8705,8 +8705,11 @@ extends scala.Dynamic, Documentary, Topical, Original:
   // kebab-case). When the field is missing it is appended to the last
   // block; when present it is replaced in place, preserving surrounding
   // formatting.
-  def modify(fieldName: String, value: Tel)(using erased dynamical: (? >: Tel) is Dynamical): Tel =
-    val name = Tel.camelToKebab(fieldName)
+  //
+  // The field is named by a value, and nothing is selected dynamically from the result, so
+  // this needs no `Dynamical` permission: only reading a field back by name does.
+  def modify(fieldName: Text, value: Tel): Tel =
+    val name = Tel.camelToKebab(fieldName.s)
 
     val newCompound = value.subtree match
       case c: Tel.Compound => c.copy(keyword = name)
