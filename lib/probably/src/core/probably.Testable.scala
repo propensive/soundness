@@ -42,9 +42,10 @@ import rudiments.*
 import vacuous.*
 
 object Testable:
-  // The same name beneath the same parent: a position in the hierarchy of suites.
-  given discernible: Testable is Discernible =
-    Discernible.by[Testable](_.name.text, _.parent)
+  // The same name beneath the same parent: a position in the hierarchy of suites. Compared by
+  // the names along the path, since an instance for the `Optional[Testable]` parent would be
+  // this one, which is still being made: the lazy given would wait on itself.
+  given discernible: Testable is Discernible = Discernible.by[Testable](_.lineage)
 
   // What the compiler says of a declaration with no `Testable` that has a topic. On each
   // declaration's parameter rather than on the class, where it would not be consulted for
@@ -98,6 +99,9 @@ extends Findable:
   // The sum of the `String#hashCode`s of the texts of this name and of its ancestors' names:
   // `Test.Id#id` is specified in terms of it.
   def digest: Int = Universal.hashCode(name.text.s) + parent.lay(0)(_.digest)
+
+  // The texts of this name and of its ancestors' names, from this one up.
+  private[probably] def lineage: List[Text] = name.text :: parent.lay(Nil)(_.lineage)
 
   val id: Test.Id = Test.Id(name, parent, codepoint, moniker, Nil, key)
 
