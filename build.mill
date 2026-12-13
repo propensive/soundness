@@ -1698,7 +1698,7 @@ object charisma extends Library:
 object chatelaine extends Library:
   // WebAuthn's relying party: the two ceremonies' options and the checking of their answers,
   // over enigmatic's COSE keys and X.509 certificates and jacinta's JSON
-  object core extends Component(enigmatic.cose, enigmatic.x509, jacinta.core):
+  object core extends Component(enigmatic.cose, enigmatic.x509, jacinta.core, urticose.url):
     override def scalaJs = false // transitively JS-incapable, through `enigmatic` (no JS crypto provider)
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
