@@ -47,7 +47,8 @@ export
       Lightyears, Litre, Lux, Maxwell, Metre, Mile, Miles, Minutes, Mole, NauticalMile,
       NauticalMiles, Newton, Oersted, Ohm, Ounce, Ounces, Pascal, Phot, Picas, Pint, Points, Poise,
       Pound, Pounds, Quart, Quarters, Rankines, Second, SiderealDays, Siemens, Sievert, SolarDay,
-      Stokes, Stone, Stones, Tesla, Ton, Tons, Typometry, Volt, Watt, Weber, Yard, Yards }
+      Stokes, Stone, Stones, Tesla, Ton, Tons, TypographicPoint, Typometry, Volt, Watt, Weber,
+      Yard, Yards }
 
 package constants:
   export

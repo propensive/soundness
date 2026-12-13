@@ -99,6 +99,10 @@ val Lightyear = Quantity[Lightyears[1]](1.0)
 val NauticalMile = Quantity[NauticalMiles[1]](1.0)
 val Furlong = Quantity[Furlongs[1]](1.0)
 
+// The point of desktop publishing, a seventy-second of an inch. It is not called `Point`, which
+// is the name of a position in a plane.
+val TypographicPoint = Quantity[Points[1]](1.0)
+
 val Grain = Quantity[Grains[1]](1.0)
 val Ounce = Quantity[Ounces[1]](1.0)
 val Pound = Quantity[Pounds[1]](1.0)
