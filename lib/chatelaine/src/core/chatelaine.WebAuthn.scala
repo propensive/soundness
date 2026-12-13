@@ -48,7 +48,9 @@ import jacinta.*
 import monotonous.*
 import prepositional.*
 import rudiments.*
+import spectacular.*
 import turbulence.*
+import urticose.*
 import vacuous.*
 import zephyrine.*
 
@@ -113,7 +115,9 @@ object WebAuthn:
   // The relying party: the site. Its `id` is a domain — the site's own, or a registrable
   // suffix of it — which every credential is scoped to, and `origins` are the origins its
   // pages are served from (`https://globe.example`), one of which every answer must name.
-  case class RelyingParty(id: Text, name: Text, origins: List[Text])
+  // Both are typed: a mistyped domain or origin would otherwise fail every ceremony at run
+  // time, and nowhere sooner.
+  case class RelyingParty(id: Hostname, name: Text, origins: List[Origin[Label]])
 
   // The account a credential is for. `id` is the user handle: up to 64 bytes that identify
   // the account and say nothing about the person, since an authenticator stores it.
@@ -225,7 +229,7 @@ object WebAuthn:
   :   Json =
 
     Creation
-      ( Party(relyingParty.id, relyingParty.name),
+      ( Party(relyingParty.id.show, relyingParty.name),
         Account(encode(user.id), user.name, user.displayName),
         encode(challenge.bytes),
         algorithms.map(Parameter(t"public-key", _)),
@@ -247,7 +251,7 @@ object WebAuthn:
 
     Request
       ( encode(challenge.bytes),
-        relyingParty.id,
+        relyingParty.id.show,
         permitted.map { id => Descriptor(t"public-key", encode(id)) },
         WebAuthn.verification(verification) )
 
@@ -274,7 +278,7 @@ object WebAuthn:
     if !Crypto.constantTimeEquals(decode(data.challenge), challenge.bytes)
     then abort(WebAuthn.Error(Error.Reason.Challenge))
 
-    if !relyingParty.origins.has(data.origin) || data.crossOrigin.or(false)
+    if !relyingParty.origins.map(_.show).has(data.origin) || data.crossOrigin.or(false)
     then abort(WebAuthn.Error(Error.Reason.Origin(data.origin)))
 
   private def be(bytes: Data, offset: Int, count: Int): Long =
@@ -371,7 +375,7 @@ object WebAuthn:
     ( using Hash in Sha2[256], Tactic[WebAuthn.Error], Diagnostics )
   :   Unit =
 
-    if !Crypto.constantTimeEquals(data.party, sha256(relyingParty.id.in[Data]))
+    if !Crypto.constantTimeEquals(data.party, sha256(relyingParty.id.show.in[Data]))
     then abort(WebAuthn.Error(Error.Reason.RelyingParty))
 
     if !data.present then abort(WebAuthn.Error(Error.Reason.Absent))

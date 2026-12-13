@@ -45,7 +45,10 @@ import dysasymptotics.linearSize
 import chronometries.unixChronometry
 
 object Tests extends Suite("webauthn", m"Chatelaine tests"):
-  val globe = WebAuthn.RelyingParty(t"globe.example", t"The Globe", List(t"https://globe.example"))
+  val globe =
+    WebAuthn.RelyingParty
+      ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
+
   val burbage = WebAuthn.User(t"burbage-1567".in[Data], t"burbage", t"Richard Burbage")
 
   val period = Instant(1_600_000_000_000L) ~ Instant(1_900_000_000_000L)
@@ -95,7 +98,9 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
   def refused(block: => Any): WebAuthn.Error.Reason = capture[WebAuthn.Error](block).reason
 
   // The relying party of the specification's test vectors.
-  val example = WebAuthn.RelyingParty(t"example.org", t"Example", List(t"https://example.org"))
+  val example =
+    WebAuthn.RelyingParty(host"example.org", t"Example", List(url"https://example.org".origin))
+
   val everything: List[Long] = List(-7L, -8L, -35L, -36L, -257L)
 
   def bytes(hex: Text): Data =
@@ -381,7 +386,7 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
       test(m"A registration for another relying party is refused"):
         val authenticator = SecurityKey()
         val challenge = WebAuthn.Challenge()
-        val rose = globe.copy(id = t"rose.example")
+        val rose = globe.copy(id = host"rose.example")
         val response = authenticator.create(WebAuthn.registration(rose, burbage, challenge))
         refused(WebAuthn.register(response, challenge, globe))
       . assert(_ == WebAuthn.Error.Reason.RelyingParty)
