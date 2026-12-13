@@ -348,7 +348,6 @@ object Mdns:
   private case class Handles(receivers: List[(AnyRef, AnyRef)], sweeping: AnyRef, sweeper: AnyRef)
 
   private case class Pending(instance: Discovery.Instance, promise: Promise[Discovery.Resolution])
-  derives Discernible
 
   // The mDNS responder behind `Discovery`: one per program, serving every advertisement, browse
   // and resolution through one transport, which it opens at the first loan and closes when the

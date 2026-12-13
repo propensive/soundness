@@ -51,7 +51,15 @@ import vacuous.*
 // its kind first, so that the two kinds are never equal. The instance sits in a parent of
 // `Teletype`'s companion, where `Text | Teletype` finds it, beneath the one `Teletype` derives.
 trait TextualDiscernible:
-  given textualDiscernible: (Text | Teletype) is Discernible = Discernible.by[Text | Teletype]
+  given textualDiscernible: (Text | Teletype) is Discernible = TextualTeletype.discernible
+
+// Both instances are made apart from `Teletype`'s companion, inside which the instance for
+// `Text | Teletype` is in scope and would be found for a `Text` or a `Teletype` in place of
+// their own.
+private[escapade] object TextualTeletype:
+  val teletype: Teletype is Discernible = Discernible.derived[Teletype]
+
+  val discernible: (Text | Teletype) is Discernible = Discernible.by[Text | Teletype]
     ( value => value match
         case _: Teletype => 1
         case _           => 0,
@@ -60,6 +68,8 @@ trait TextualDiscernible:
         case text: (Text @unchecked) => Teletype(text) )
 
 object Teletype extends TextualDiscernible:
+  given discernible: Teletype is Discernible = TextualTeletype.teletype
+
   // Heuristic: convert a dense styles array to sparse iff
   //   runs * SparseThreshold <= plain.length
   // (i.e., text is at least ~SparseThreshold× longer than the run count)
@@ -306,7 +316,7 @@ case class Teletype
     styles:     Array[Long]^{},
     hyperlinks: Map[Int, Text]            = Map.empty,
     insertions: TreeMap[Int, Text]        = TreeMap.empty,
-    boundaries: Array[Int]^{}               = Array.empty[Int] ) derives Discernible:
+    boundaries: Array[Int]^{}               = Array.empty[Int] ):
 
   inline def isDense: Boolean = boundaries.length == 0
 

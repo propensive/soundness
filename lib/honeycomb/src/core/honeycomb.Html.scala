@@ -2284,7 +2284,7 @@ object Html extends Tag.Container
       attributes: Attributes,
       children:   Array[Node]^{},
       foreign:    Boolean )
-  extends Node, Topical, Transportive, Dynamic derives Discernible:
+  extends Node, Topical, Transportive, Dynamic:
     override def / (tag: Tag): Fragment of tag.Topic in tag.Form =
       val children2 = children.sweep:
         case element@Element(tag.label, _, _, _) => element.of[tag.Topic].in[tag.Form]
