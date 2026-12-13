@@ -83,6 +83,14 @@ Out.println(layer.diffId.show)
 Out.println(layer.digest.show)
 ```
 
+A digest is an `Oci.Digest`, not text: it has an `algorithm` and an `encoded` value, and is
+shown as `sha256:<hex>`. One read from a document is checked as it is decoded, and one written
+in a program is a literal, `oci"sha256:…"`, which is checked when it is compiled:
+
+```scala
+val empty = oci"sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+```
+
 The image carries the manifest which references them, with the media type of each layer and of
 the configuration:
 

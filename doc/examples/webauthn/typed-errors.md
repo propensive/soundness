@@ -13,7 +13,8 @@ frame
       import errorDiagnostics.stackTracesDiagnostics, providers.javaBaseProvider
 
       val globe =
-        WebAuthn.RelyingParty(t"globe.example", t"The Globe", List(t"https://globe.example"))
+        WebAuthn.RelyingParty
+          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
 
       def enrol(answer: Json, challenge: WebAuthn.Challenge): WebAuthn.Credential =
         WebAuthn.register(answer, challenge, globe)
@@ -24,7 +25,8 @@ frame
       import errorDiagnostics.stackTracesDiagnostics, providers.javaBaseProvider
 
       val globe =
-        WebAuthn.RelyingParty(t"globe.example", t"The Globe", List(t"https://globe.example"))
+        WebAuthn.RelyingParty
+          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
 
       def enrol(answer: Json, challenge: WebAuthn.Challenge)
       :   WebAuthn.Credential raises WebAuthn.Error =

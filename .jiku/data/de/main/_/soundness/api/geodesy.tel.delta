@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 2 0 160ce135efc710af14c789cab4d5d34f
++       Jeder Wind wird als seine Abkürzung angezeigt (`N`, `NE`, `NNE`), ebenso eine Peilung
++       jeder Rose, auf welchen Punkt sie auch fällt.
+
+@ 0 2 0 180bb08d6cde775902d8133278f558ee
++   entry .showable   stellt eine Haupthimmelsrichtung als ihre Abkürzung dar: `N`, `E`, `S` oder `W`
++       Im Begleitobjekt, braucht also keinen Import: `North.show` ist `t"N"`.
+
+@ 0 2 0 03ccca9766fc034915ae418283462419
++   entry .showable   stellt eine Nebenhimmelsrichtung als ihre Abkürzung dar: `NE`, `SE`, `SW` oder `NW`
++       Im Begleitobjekt, braucht also keinen Import: `Northeast.show` ist `t"NE"`.
+
+@ 0 6 0 1df8a98cdac43dda1ad106d0763d3228
++ entry .HalfWind   die acht Halbwinde einer 16-Punkt-Rose, von `NorthNortheast` bis `NorthNorthwest`
++     Die Punkte zwischen jeder Haupt- und Nebenhimmelsrichtung, die eine `Compass[16]`-Rose zu
++     den acht hinzufügt: `NorthNortheast`, `EastNortheast`, `EastSoutheast`, `SouthSoutheast`,
++     `SouthSouthwest`, `WestSouthwest`, `WestNorthwest` und `NorthNorthwest`. Die Fälle werden
++     in das Paket `geodesy` und das Umbrella exportiert, daher schreibt man sie ohne Präfix.
++     Ein Halbwind wird wie die anderen Winde als seine Abkürzung angezeigt: `NorthNortheast.show`
++     ist `t"NNE"`.
+
+@ 0 6 0 09c99d51bca4ea2d0cf3a388fcd7ed39
++         Der opake Typ `Location = Long`, mit seinen Konstruktoren und Codecs. Seine Seite unter
++         dem Paket `geodesy` gibt die vollständige Darstellung.
++     entry .apply   ein Ort aus einer Breite und einer Länge, als zwei Winkel
++         `Location(51.5.deg, Angle.degrees(-0.13))` nimmt die Breite zuerst. Beliebige Winkel
++         werden akzeptiert: Die Länge wird auf `[−180°, 180°)` reduziert, und eine Breite wird
++         nicht auf ihren Bereich geprüft, sodass eine Breite jenseits von ±90° eine sinnlose
++         Position ergibt statt eines Fehlers.
+
+@ 0 4 0 1fe4b01ea98072fd1807b46f859b90c9
++     entry .microdegrees   ein Ort aus einer Breite und einer Länge in Millionstel Grad
++         Eine kompakte Form für Koordinatentabellen: `Location.microdegrees(51500000, -130000)`
++         ist 51,5° N, 0,13° W. Sie ist benannt und keine Überladung von `apply`, sodass
++         `Location(51, 0)` nicht geschrieben und als 51° N gelesen werden kann.

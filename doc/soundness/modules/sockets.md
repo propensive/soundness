@@ -254,8 +254,9 @@ made.
 
 The socket options of the underlying platform, such as `SO_REUSEADDR`, keep-alive, the sizes
 of buffers and timeouts, are typed values, collected from scope. Each is valid only for the
-transports which support it, so an option for TCP alone cannot be applied to a UDP socket. A
-flag is a given, imported by name:
+transports which support it, and a socket collects only the options of its own transport. An
+option for TCP alone, in scope where a UDP socket is opened, is therefore not an error: it is
+not collected, and has no effect on that socket. A flag is a given, imported by name:
 
 ```scala
 import socketOptions.reuseAddressSocketOption

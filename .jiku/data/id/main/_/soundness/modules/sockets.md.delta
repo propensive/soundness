@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 13febc7c23e5814010f7ea6c43e1e315
++ Opsi socket dari platform yang mendasarinya, seperti `SO_REUSEADDR`, keep-alive, ukuran buffer,
++ dan batas waktu, adalah nilai bertipe, yang dikumpulkan dari cakupan. Masing-masing hanya valid
++ untuk transport yang mendukungnya, dan sebuah socket hanya mengumpulkan opsi transportnya sendiri.
++ Karena itu, opsi khusus TCP dalam cakupan tempat socket UDP dibuka bukanlah kesalahan: opsi itu
++ tidak dikumpulkan, dan tidak berpengaruh pada socket tersebut. Sebuah flag adalah given, yang
++ diimpor berdasarkan nama:

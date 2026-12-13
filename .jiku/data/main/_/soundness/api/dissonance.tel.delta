@@ -1,0 +1,23 @@
+jiku 2 release
+
+@ 0 1 0 1223ae28266dd8440738ca5b9e458b59
++     val original = Sequence(t"Lear", t"Fool", t"Kent")
+
+@ 0 2 0 06e067b5dda52a1a15b21e805ed5eda1
++       changes.patch(Sequence(t"A", t"B"))     // t"B", t"C", t"D"
++       changes.flip.patch(Sequence(t"B", t"C", t"D"))   // t"A", t"B"
+
+@ 0 1 0 1cca98afb950f8d11c5d139f637d4170
++   entry .flip      the inverse diff, which turns the right sequence back into the left
+
+@ 0 2 0 0373725ae601569507617218e896b965
++       swapped. It is a pair of extensions. On a `Diff[element] & Retained`, such as the result
++       of `diff`, every edit carries its value, so the result is a `Diff[element] & Retained`
++       which patches the right sequence back to the left. On any other `Diff[element]` a
++       deletion may have no value, so the element type becomes `Optional[element]`.
+
+@ 0 1 0 040fb5def61497a410bc574d6a3202b8
++         `diff.patch(original)` walks the edits over a `Sequence` of the original elements:
+
+@ 0 1 0 1454096cde6592e6123d6528364b1d3b
++         changes.patch(Sequence(t"Lear", t"Fool", t"Kent"))   // t"Lear", t"Edgar", t"Kent"

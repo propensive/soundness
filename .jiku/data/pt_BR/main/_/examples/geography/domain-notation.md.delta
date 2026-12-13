@@ -1,0 +1,15 @@
+jiku 2 language
+
+% 0 1 0 0168c385cdfee44c00c522a263499580
+
+@ 0 2 0 018076aa59547e9b14ce5c62daf7e9d3
++   label Minutos de arco
++   highlight 30*ArcMinute  meio grau
+
+% 0 1 0 0c4f84f492def85f1b5e9cdf271097e5
+
+@ 0 2 0 03e24273f96a1f071651e533da1d2f54
++   label Segundos de arco
++   highlight 36*ArcSecond  um centésimo de grau
+
+% 0 1 0 1d9d60cf8e2fbdad1b1be4af74eb3a1b

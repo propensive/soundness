@@ -411,6 +411,16 @@ given (Text is Extractable to Int) => Text is Extractable to Percent =
   case _                                               => Unset
 ```
 
+`As` finds the instance, wherever a pattern on text is written:
+
+```scala fuel
+run
+##
+t"42" match
+  case As[Percent](percent) => Out.println(percent.value.inspect)
+  case other                => Out.println(t"$other is not a percentage")
+```
+
 The conversions built into Soundness follow these same shapes. A type defined this way is
 decoded with `as`, matched with `As`, and composed into the patterns of every other type, with
 no further wiring. The conversion is named once, and its fallibility lives in its type.

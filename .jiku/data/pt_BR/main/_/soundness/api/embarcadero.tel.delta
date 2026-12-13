@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 10 0 153a61696264da5318f0332d957fc4be
++         Erro `↯/s.113.1`: _the OCI image archive could not be read because `reason`_. Lançado
++         pelos métodos de `Image.Handle` e pelos openables, com um `.Reason` que diz o que deu
++         errado. Os motivos: `MissingLayout` (nenhum marcador `oci-layout`), `UnsupportedLayout
++         (version)` (uma versão de layout que não começa com `1.`), `MissingIndex` (nenhum
++         `index.json`), `MissingBlob(digest)`, `DigestMismatch(expected, actual)` (um blob cujos
++         bytes não produzem, pelo hash, o digest pelo qual é endereçado), `InvalidBlob(blob,
++         detail)` (um documento que não é analisável, ou um blob cujo tamanho discorda de seu
++         descritor), `UnsupportedDigest(algorithm)` (um digest sem o prefixo `sha256:`),
++         `NoManifest` (um índice que não lista manifesto algum), `WriteUnsupported` (um arquivo
++         aberto com `Write`) e `MalformedDigest(text)` (um texto decodificado como `Oci.Digest`
++         que não é um).
+
+% 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
+
+% 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef

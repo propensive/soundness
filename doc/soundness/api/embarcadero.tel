@@ -145,10 +145,11 @@ entry .Oci   the namespace for OCI document types with generic names: `Oci.Manif
         wrong. The reasons: `MissingLayout` (no `oci-layout` marker), `UnsupportedLayout
         (version)` (a layout version not beginning `1.`), `MissingIndex` (no `index.json`),
         `MissingBlob(digest)`, `DigestMismatch(expected, actual)` (a blob whose bytes do not
-        hash to the digest it is addressed by), `InvalidBlob(digest, detail)` (a document
+        hash to the digest it is addressed by), `InvalidBlob(blob, detail)` (a document
         which does not parse, or a blob whose size disagrees with its descriptor),
         `UnsupportedDigest(algorithm)` (a digest not prefixed `sha256:`), `NoManifest` (an
-        index listing no manifests) and `WriteUnsupported` (an archive opened with `Write`).
+        index listing no manifests), `WriteUnsupported` (an archive opened with `Write`) and
+        `MalformedDigest(text)` (text decoded as an `Oci.Digest` which is not one).
 
         ```scala
         import soundness.*
@@ -173,10 +174,11 @@ entry .Oci   the namespace for OCI document types with generic names: `Oci.Manif
         row  `MissingIndex`  3  _the archive does not contain an index.json document_
         row  `MissingBlob(digest)`  4  _the blob `digest` is not present in the archive_
         row  `DigestMismatch(expected, actual)`  5  _the blob addressed as `expected` has the digest `actual`_
-        row  `InvalidBlob(digest, detail)`  6  _the blob `digest` could not be interpreted: `detail`_
+        row  `InvalidBlob(blob, detail)`  6  _the blob `blob` could not be interpreted: `detail`_
         row  `UnsupportedDigest(algorithm)`  7  _the digest algorithm `algorithm` is not supported_
         row  `NoManifest`  8  _the image index lists no manifests_
         row  `WriteUnsupported`  9  _OCI image archives cannot be opened for writing_
+        row  `MalformedDigest(text)`  10  _`text` is not a digest, which is an algorithm and an encoded value, as sha256:<hex>_
         ```
     entry .communicable   renders each reason as a message, such as _the blob `digest` is not present in the archive_
     entry #reason   the `Oci.Error.Reason` which caused the failure

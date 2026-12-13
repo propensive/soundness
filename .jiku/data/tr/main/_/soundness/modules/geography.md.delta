@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 5 0 138a880bf84892b31918472bf8b69512
++ Nokta sayısı çalışma zamanındaki bir parametre değil, bir tür argümanıdır; dolayısıyla çözümlenmiş bir
++ kerterizin *türü* hangi gülden geldiğini söyler. On altı noktalı bir `HalfWind` beklenen yere bir
++ `CardinalWind` geçirilemez ve dört noktalı bir kerteriz üzerindeki bir eşleme on altı değil,
++ dört durum üzerinde kapsamlıdır.
+
+@ 1 0 0 0b418e900d844bb70e2277f80e0d476c
++ Her gülün rüzgârı kısaltmasıyla gösterilir: `N`, `NE` ya da `NNE`.

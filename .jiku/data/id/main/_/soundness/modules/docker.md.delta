@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 3 0 0e7c01e6c8125da91e5f38f08531c957
++ Sebuah digest adalah `Oci.Digest`, bukan teks: ia memiliki `algorithm` dan nilai `encoded`, dan
++ ditampilkan sebagai `sha256:<hex>`. Digest yang dibaca dari dokumen diperiksa saat di-decode, dan
++ yang ditulis dalam program adalah literal, `oci"sha256:…"`, yang diperiksa saat dikompilasi:
+
+% 2 1 0 1793f1dc9d3b8e301e7eb61fa9948b96
+
+% 0 1 0 13cf9dbda2288ec00da3c62bcc6cfb64
+
+% 1 1 0 14343b2dd186874d0729e0cf80c36155

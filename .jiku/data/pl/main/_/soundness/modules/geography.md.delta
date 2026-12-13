@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 5 0 138a880bf84892b31918472bf8b69512
++ Liczba kierunków jest argumentem typu, a nie parametrem w czasie wykonania, więc *typ*
++ rozwiązanego namiaru mówi, z której róży pochodzi. `CardinalWind` nie da się przekazać tam,
++ gdzie oczekiwany jest `HalfWind` szesnastu kierunków, a dopasowanie namiaru czterech
++ kierunków jest wyczerpujące względem czterech przypadków, nie szesnastu.
+
+@ 1 0 0 0b418e900d844bb70e2277f80e0d476c
++ Wiatr dowolnej róży wyświetla się jako swój skrót, `N`, `NE` lub `NNE`.

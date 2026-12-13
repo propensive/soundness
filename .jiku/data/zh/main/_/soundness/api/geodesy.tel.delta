@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 2 0 160ce135efc710af14c789cab4d5d34f
++       每个方位都显示为其缩写（`N`、`NE`、`NNE`），任何方位图的方位角也是如此，无论它落在哪个点上。
+
+@ 0 2 0 180bb08d6cde775902d8133278f558ee
++   entry .showable   把基本方位渲染为其缩写：`N`、`E`、`S` 或 `W`
++       位于伴生对象中，因此无需导入：`North.show` 是 `t"N"`。
+
+@ 0 2 0 03ccca9766fc034915ae418283462419
++   entry .showable   把中间方位渲染为其缩写：`NE`、`SE`、`SW` 或 `NW`
++       位于伴生对象中，因此无需导入：`Northeast.show` 是 `t"NE"`。
+
+@ 0 6 0 1df8a98cdac43dda1ad106d0763d3228
++ entry .HalfWind   16 点方位图的八个次中间方位，从 `NorthNortheast` 到 `NorthNorthwest`
++     每个基本方位与中间方位之间的方位，`Compass[16]` 方位图在八个方位之外添加它们：`NorthNortheast`、`EastNortheast`、`EastSoutheast`、`SouthSoutheast`、`SouthSouthwest`、`WestSouthwest`、`WestNorthwest` 和 `NorthNorthwest`。
++     次中间方位与其他方位一样显示为其缩写：`NorthNortheast.show` 是 `t"NNE"`。
++     与 `CardinalWind` 和 `IntercardinalWind` 不同，次中间方位没有 `Showable` 箭头。
+
+@ 0 6 0 09c99d51bca4ea2d0cf3a388fcd7ed39
++         不透明类型 `Location = Long`，及其构造方法和编解码器。
++         它在 `geodesy` 包下的页面有完整说明。
++     entry .apply   由纬度和经度构成的位置，以两个角度给出
++         `Location(51.5.deg, Angle.degrees(-0.13))` 先接受纬度。
++         任何角度都被接受：经度被约简到 `[−180°, 180°)`，而纬度不做范围检查，因此超出 ±90° 的纬度给出的是一个无意义的位置，而不是错误。
+
+@ 0 4 0 1fe4b01ea98072fd1807b46f859b90c9
++     entry .microdegrees   由纬度和经度构成的位置，以百万分之一度为单位
++         适用于坐标表的紧凑形式：`Location.microdegrees(51500000, -130000)`
++         是北纬 51.5°、西经 0.13°。它有自己的名字，而不是 `apply` 的重载，
++         这样就不会把 `Location(51, 0)` 写成并读作北纬 51°。

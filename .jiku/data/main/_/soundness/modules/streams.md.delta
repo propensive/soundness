@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 0d2c52c1e483517200e86e023d827756
++   window => count += window.size

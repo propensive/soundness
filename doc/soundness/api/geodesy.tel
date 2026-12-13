@@ -247,8 +247,8 @@ entry .Compass   a compass rose of 4, 8 or 16 points, as a type, and the resolut
       name from `compassBearings`; the four- eight- and sixteen-point givens there call
       `Compass[n]`.
 
-      `CardinalWind` and `IntercardinalWind` show as arrows (`↑`, `↗`); `HalfWind` has no
-      `Showable`, so a sixteen-point bearing is shown by matching on it.
+      Every wind shows as its abbreviation (`N`, `NE`, `NNE`), and so does a bearing of any
+      rose, whichever point it lands on.
   refer geodesy.CardinalWind
   refer geodesy.IntercardinalWind
   refer geodesy.HalfWind
@@ -282,8 +282,8 @@ entry .CardinalWind   the four cardinal points: `North`, `East`, `South` and `We
         case West  => t"left"
       ```
   refer geodesy.Compass
-  entry .showable   renders a cardinal wind as an arrow: `↑`, `→`, `↓` or `←`
-      In the companion, so it needs no import: `North.show` is `t"↑"`.
+  entry .showable   renders a cardinal wind as its abbreviation: `N`, `E`, `S` or `W`
+      In the companion, so it needs no import: `North.show` is `t"N"`.
 
 entry .IntercardinalWind   the four intercardinal points: `Northeast`, `Southeast`, `Southwest` and `Northwest`
   detail
@@ -291,15 +291,15 @@ entry .IntercardinalWind   the four intercardinal points: `Northeast`, `Southeas
       `CardinalWind`. The cases are exported to the `geodesy` package and the umbrella, so
       they are written bare: `Northeast`.
   refer geodesy.Compass
-  entry .showable   renders an intercardinal wind as a diagonal arrow: `↗`, `↘`, `↙` or `↖`
-      In the companion, so it needs no import: `Northeast.show` is `t"↗"`.
+  entry .showable   renders an intercardinal wind as its abbreviation: `NE`, `SE`, `SW` or `NW`
+      In the companion, so it needs no import: `Northeast.show` is `t"NE"`.
 
 entry .HalfWind   the eight half winds of a 16-point rose, from `NorthNortheast` to `NorthNorthwest`
     The points between each cardinal and intercardinal wind, which a `Compass[16]` rose adds
     to the eight: `NorthNortheast`, `EastNortheast`, `EastSoutheast`, `SouthSoutheast`,
     `SouthSouthwest`, `WestSouthwest`, `WestNorthwest` and `NorthNorthwest`. The cases are
-    exported to the `geodesy` package and the umbrella, so they are written bare. Unlike
-    `CardinalWind` and `IntercardinalWind`, a half wind has no `Showable` arrow.
+    exported to the `geodesy` package and the umbrella, so they are written bare. A half
+    wind shows as its abbreviation, as the other winds do: `NorthNortheast.show` is `t"NNE"`.
 
 entry .North   the cardinal wind north, 0°: `CardinalWind.North`, exported
 entry .East   the cardinal wind east, 90°: `CardinalWind.East`, exported
@@ -539,20 +539,20 @@ entry .internal   the object which declares the opaque type `Location` and its e
     detail
         The opaque type `Location = Long`, with its constructors and codecs. Its page under
         the `geodesy` package has the full account.
-    entry .apply   a location from a latitude and a longitude, as two angles or two microdegree integers
+    entry .apply   a location from a latitude and a longitude, as two angles
         `Location(51.5.deg, Angle.degrees(-0.13))` takes the latitude first. Any angles are
         accepted: the longitude is reduced to `[−180°, 180°)`, and a latitude is not range-checked, so a
         latitude beyond ±90° gives a meaningless position rather than an error.
-
-        `Location(north, east)` with two `Int`s takes millionths of a degree, a compact form for
-        tables of coordinates: `Location(51500000, -130000)` is 51.5° N, 0.13° W.
 
         ```scala
         import soundness.*
 
         Location(51.5.deg, Angle.degrees(-0.13))
-        Location(51500000, -130000)
         ```
+    entry .microdegrees   a location from a latitude and a longitude in millionths of a degree
+        A compact form for tables of coordinates: `Location.microdegrees(51500000, -130000)`
+        is 51.5° N, 0.13° W. It is named, and is not an overload of `apply`, so that
+        `Location(51, 0)` cannot be written and read as 51° N.
     entry .encodable   writes a location as `latitude,longitude` in degrees, to six decimal places
         `Location(51.5.deg, 0.25.deg).encode` is `t"51.500000,0.250000"`: the coordinate pair of
         a `geo:` URI, which `Geolocation`'s encoder reuses. In the companion, so it needs no

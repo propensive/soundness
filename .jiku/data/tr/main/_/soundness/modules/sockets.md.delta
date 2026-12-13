@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 13febc7c23e5814010f7ea6c43e1e315
++ Alttaki platformun `SO_REUSEADDR`, keep-alive, tampon boyutları ve zaman aşımları gibi soket
++ seçenekleri, kapsamdan toplanan türlendirilmiş değerlerdir. Her biri yalnızca onu destekleyen
++ aktarımlar için geçerlidir ve bir soket yalnızca kendi aktarımının seçeneklerini toplar. Bu yüzden
++ bir UDP soketinin açıldığı kapsamda yalnızca TCP'ye özgü bir seçeneğin bulunması hata değildir:
++ seçenek toplanmaz ve o soket üzerinde hiçbir etkisi olmaz. Bir bayrak, adıyla içe aktarılan bir
++ given'dır:

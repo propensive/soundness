@@ -1,0 +1,85 @@
+jiku 2 language
+
+@ 0 8 0 068fbeab8bd73313031bb1caeb61e9f5
++   entry #modify   bir alanın bileşiğini yerinde değiştirir, yoksa sona ekler
++       `tel.modify(t"name", Tel.scalar(t"Hal"))` değerin bileşiğini alanın kebab-case anahtar sözcüğüyle
++       yeniden anahtarlar ve mevcut bileşiğin bulunduğu yere koyar; çevredeki
++       bloklar, yorumlar ve boş satırlar korunur; bileşiği olmayan bir alan son
++       bloğa eklenir. Belge köklü bir değer, belgenin çocuklarını taşıyan bir bileşiğe dönüşür. Alan
++       bir `Text` ile adlandırılır ve `Tel is Dynamical` gerektirmez: gerektiren yalnızca bir alanı
++       adıyla geri okumaktır. Daha ince düzenlemeler — bir satırın tek bir atomu, bir
++       açıklama, bir bayrak — bir `Tel.Pointer`'a uygulanan `Mutation.Op` işlemleridir.
+
+@ 0 72 0 1114d90cfe4ad48907931e57797846a9
++       Bir görüntü her zaman birleştirilmiş şemasını imzasıyla birlikte taşır; mühürlü bir görüntü
++       ayrıca belgenin değer karma değerini taşır ve gövdesinin ve başlığının özetlerini taşıyabilir. Bir
++       çalışma görüntüsü bayt düzeyinde belirlenimci değildir, ama mühürlü bir görüntü öyledir: baytları
++       yalnızca belgenin bir fonksiyonudur.
++   entry #Topic   biliniyorsa görüntünün değerine ait olduğu tür: `Ratel of Cast`
++   entry .encode   tür atanmış bir `Tel.Element` kökünü, belirtimin kanonik yazıcısıyla bir RaTEL görüntüsü olarak
++       `Ratel.encode(element, schema, codecs, digests)`, belgeyi `schema` altında yerleştirir;
++       şema bildirildiği gibi — katmanlarıyla — verilir ve imzasının yanına BinTEL olarak
++       gömülür. `codecs` varsayılan olarak `Tel.Codec.Bindings.all`'dır; `digests` (varsayılan olarak
++       `true`) özetler bölümünü ekler. Yazdığı şey mühürlüdür. `Ratel.Error` bildirir:
++       `SchemaUnlayoutable` (`↯/t.5.11`), `CodecUnresolved` (`↯/t.5.19`), baytları skalerinin
++       bildirdiği genişlikte olmayan bir değer için `WidthMismatch`
++       (`↯/t.5.22`), şemanın tanımlamadığı bir model için `Unencodable` ve
++       2 GiB ya da daha büyük bir görüntü için `Oversized`; kodeğinin reddettiği bir değer için ise
++       `Tel.Error(EncodingRejected)`. `tel.ratel(schema)`, `element.ratel(schema)` ve
++       `value.ratel` genişletmeleri bunu çağırır.
++   entry .openable   `Viewable` olan her şeyi — bir yol, bir görüntü, eldeki bir `Offheap` — yerinde okumak için `Ratel` olarak açar
++       `source.open[Ratel]()`, kaynağın `zephyrine.Viewable` örneği aracılığıyla bir `Offheap` görünümü ödünç verir,
++       başlığı kopyalar ve denetler, gömülü şemayı çözer, imzasını yeniden
++       hesaplar, yerleşimi türetir ve tablo ve indeks dizinlerini ona karşı denetler
++       (`↯/t.5.1`–`↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28`, `↯/t.5.29`) ve bloğa, `ratel` erişimcisinin adlandırdığı
++       bir `Ratel.Reader` verir. Kendisinden istenene kadar başka hiçbir şey
++       okumaz. Okuyucu görünümü yakalar ve bloktan uzun yaşayamaz. Bayraklar
++       `Ratel.Flag`'lerdir.
++
++       `Write` içeren bir kiple kaynak, baytlarını değiştirilmek üzere
++       `Viewable#hold` aracılığıyla ödünç verir -- bir dosya dışlayıcı bir kilit altında eşlenir, bir `Holding` olduğu gibi
++       alınır -- ve görüntü sahibi tarafından açılır: mühürlü bir görüntünün mührü açılır, blok boyunca
++       kirli olarak işaretlenir ve okuyucu `Ratel.Row` ve
++       `Ratel.Rows` değişikliklerini kabul eder. Bir `Ratel` değeri gibi değiştirilemeyen bir kaynak
++       `Unwritable` ile reddedilir.
++   entry .typedOpenable   `Viewable` olan her şeyi `Ratel of topic` olarak açar: `topic` türünden bir değerin görüntüsü, başka hiçbir şeyin değil
++       `openable` gibidir, ama şema imzası `topic`'ten türetilen şemanınki olmayan bir görüntü,
++       blok çalışmadan önce `Mismatched` ile reddedilir.
++   entry .surveyable   bir görüntüyü başka bir şeyin ödünç verdiği bir görünümden yerinde okur: yayımlanmış bir adın `Observer`'ının onu açtığı yol
++   entry .typedSurveyable   `surveyable` gibi, `topic` türünden bir değerin görüntüsü için; başka herhangi birini `Mismatched` ile reddeder
++   entry .State   bir görüntünün okunduğu durum: `Sealed` ya da `Unsealed`
++       Mühürlü bir görüntü sıkı ve değişmezdir ve paylaşılabilir; mührü açık bir görüntü ise
++       sahibinin kapattığı bir çalışma görüntüsüdür. Değiştirilmekte olan bir görüntü kirlidir ve
++       hiç okunmaz.
++   entry .Flag   `open[Ratel]`'den istenebilecek şeyler: `Verify`, `Canonical`, `Salvage`, `Codecs(bindings)` ve `Validators(registry)`
++       `Verify`, okuyucunun `verify`'ını bloktan önce çalıştırır ve onu belirtimin anlamında doğrulayan bir
++       okuyucu yapar. `Canonical`, kodlanmış bir skalerin her değerinin okunurken yeniden kodlanmasını
++       ve baytları metninin kodlandığı baytlar değilse `CodecNoncanonical` olarak reddedilmesini sağlar.
++       `Salvage`, bir sahibin kirli bırakılmış bir görüntüyü, tamamı doğrulandıktan sonra
++       açmasına izin verir. `Codecs(bindings)`, bu modülün tanımlamadığı kodlamalar için kodekleri
++       `Tel.Codec.Bindings.all`'dan önce bağlar; `Validators(registry)` ise bir şemanın adlandırdığı doğrulayıcıları
++       yerleşik olanlardan önce bağlar.
++   entry .viewable   bir görüntüyü, bir dosya gibi açılsın diye baytlarının yığında durduğu yerde bir görünüm olarak
++   entry .Reader   açık bir görüntü: şeması, kök satırı ve tüm belge işlemleri
++     entry #Topic   bu okuyucunun damgası: verdiği her satırın taşıdığı kendine ait bir tür
++     entry #root   belgenin kökü, bir `Ratel.Row of reader.Topic` olarak
++     entry #schema   görüntünün taşıdığı birleştirilmiş şema
++     entry #signature   görüntünün taşıdığı, güvenilir bir şema gerektiren bir okuyucunun karşılaştırdığı şema imzası
++     entry #valueHash   başlık taşıyorsa belgenin değer karma değeri
++     entry #materialise   görüntünün kodladığı anlamsal model, `Bintel.decode`'un vereceği biçimde
++     entry #verify   özetleri, tüm belgeyi, her satırın başlığını, her indeksi bir ağaç olarak ve satırlarına karşı, ve değer karma değerini denetler
++     entry #state   görüntünün mühürlü olarak mı yoksa bir çalışma görüntüsü olarak mı açıldığı
++     entry #seal   bu görüntünün belgesi, mühürlü bir görüntü olarak yeniden yazılmış: geçmişi ne olursa olsun aynı baytlar
++     entry #sealAs   `seal` gibi, bir türden bir değerin görüntüsü için: bir `Ratel of topic` ya da `Mismatched`
++     entry #repack   bu görüntünün belgesi, büyümeye yer bırakan ve çöp içermeyen bir çalışma görüntüsü olarak yeniden yazılmış
++         `seal(to)` ve `repack(to, slack)`, yeni görüntüyü bu görüntünün satırlarından `to`'ya, yani tutulabilen
++         `Viewable` herhangi bir şeye -- bir yol ya da bir `Holding` -- yazar;
++         bunu, belgeyi ya da yeni görüntüyü yığında oluşturmadan yapar. Baytlar
++         `seal()` ve `repack(slack)`'in verdikleriyle aynıdır. Bu arada tutulması gerekenler, bir dosyanın yanında,
++         sonradan silinen dosyalarda tutulur. Değiştirilemeyen bir hedef
++         `Unwritable` ile reddedilir.
++     entry #renumber   `repack(to, slack)` gibi; bir bloğa bu görüntünün satırlarından yenisininkilere eşlemi verir
++     entry #committed   görüntünün ayırdığı alanın sonu; mühürlü bir görüntünün uzunluğu budur
++     entry #garbage   işlenmiş uzunluğun altında hiçbir şeyin kullanmadığı ve bir yeniden paketlemenin geri kazandığı bayt sayısı
++     entry #reserve   yazmak için açılmış bir görüntüyü o kadar baytlık yedeği olacak biçimde genişletir
++   entry .Row   yerinde okunan tek bir kayıt: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`

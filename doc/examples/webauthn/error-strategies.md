@@ -11,7 +11,8 @@ alternative Nobody signed in
       import errorDiagnostics.stackTracesDiagnostics, providers.javaBaseProvider
 
       val globe =
-        WebAuthn.RelyingParty(t"globe.example", t"The Globe", List(t"https://globe.example"))
+        WebAuthn.RelyingParty
+          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
 
       def signIn(answer: Json, sent: WebAuthn.Challenge, stored: WebAuthn.Credential)
       :   Optional[WebAuthn.Credential] =
@@ -22,7 +23,8 @@ alternative The caller's decision
       import errorDiagnostics.stackTracesDiagnostics, providers.javaBaseProvider
 
       val globe =
-        WebAuthn.RelyingParty(t"globe.example", t"The Globe", List(t"https://globe.example"))
+        WebAuthn.RelyingParty
+          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
 
       def signIn(answer: Json, sent: WebAuthn.Challenge, stored: WebAuthn.Credential)
       :   WebAuthn.Credential raises WebAuthn.Error =
@@ -33,7 +35,8 @@ alternative The reason alone
       import errorDiagnostics.stackTracesDiagnostics, providers.javaBaseProvider
 
       val globe =
-        WebAuthn.RelyingParty(t"globe.example", t"The Globe", List(t"https://globe.example"))
+        WebAuthn.RelyingParty
+          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
 
       def signIn(answer: Json, sent: WebAuthn.Challenge, stored: WebAuthn.Credential)
       :   WebAuthn.Credential | WebAuthn.Error.Reason =

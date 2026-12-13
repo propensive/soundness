@@ -1,0 +1,30 @@
+jiku 2 release
+
+@ 0 2 0 0a7fa3d9447712d514f88f9c864d516a
++       Every wind shows as its abbreviation (`N`, `NE`, `NNE`), and so does a bearing of any
++       rose, whichever point it lands on.
+
+@ 0 2 0 0402ba764199db2f1aafdad11f33ba0c
++   entry .showable   renders a cardinal wind as its abbreviation: `N`, `E`, `S` or `W`
++       In the companion, so it needs no import: `North.show` is `t"N"`.
+
+@ 0 2 0 03565992e2c70cf01312882c487827a1
++   entry .showable   renders an intercardinal wind as its abbreviation: `NE`, `SE`, `SW` or `NW`
++       In the companion, so it needs no import: `Northeast.show` is `t"NE"`.
+
+@ 0 2 0 02321705126a70f107b495a8cab8e241
++     exported to the `geodesy` package and the umbrella, so they are written bare. A half
++     wind shows as its abbreviation, as the other winds do: `NorthNortheast.show` is `t"NNE"`.
+
+@ 0 1 0 0e1dc9be7756c8a21622b74291746e49
++     entry .apply   a location from a latitude and a longitude, as two angles
+
+@ 0 3 0 1735f4b0778e67eb0f5d2f0146604b7e
+
+@ 0 1 0 07235120a241ad290b315560710970d7
+
+@ 2 0 0 147e3bb38853c99d014cf0c5b46653a5
++     entry .microdegrees   a location from a latitude and a longitude in millionths of a degree
++         A compact form for tables of coordinates: `Location.microdegrees(51500000, -130000)`
++         is 51.5° N, 0.13° W. It is named, and is not an overload of `apply`, so that
++         `Location(51, 0)` cannot be written and read as 51° N.

@@ -66,12 +66,10 @@ A diff applied to the original sequence gives the target. A difference computed 
 therefore be sent elsewhere and replayed:
 
 ```scala
-val original = List(t"Macbeth", t"Duncan", t"Banquo")
-val revised = List(t"Macbeth", t"Malcolm", t"Macduff", t"Banquo")
+val original = Sequence(t"Macbeth", t"Duncan", t"Banquo")
+val revised = Sequence(t"Macbeth", t"Malcolm", t"Macduff", t"Banquo")
 
-val changes = diff
-  ( Sequence(t"Macbeth", t"Duncan", t"Banquo"),
-    Sequence(t"Macbeth", t"Malcolm", t"Macduff", t"Banquo") )
+val changes = diff(original, revised)
 ```
 
 ```scala fuel
@@ -81,7 +79,14 @@ changes.patch(original).each(Out.println(_))
 ```
 
 `flip` inverts a diff. Each insertion becomes a deletion, and each deletion an insertion, so
-the patch which went forward becomes the patch which goes back.
+the patch which went forward becomes the patch which goes back. Applied to the target, it
+gives the original:
+
+```scala fuel
+run
+##
+changes.flip.patch(revised).each(Out.println(_))
+```
 
 ### Aligned differences
 

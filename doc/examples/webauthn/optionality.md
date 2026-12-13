@@ -13,7 +13,8 @@ frame
       import errorDiagnostics.stackTracesDiagnostics, providers.javaBaseProvider
 
       val globe =
-        WebAuthn.RelyingParty(t"globe.example", t"The Globe", List(t"https://globe.example"))
+        WebAuthn.RelyingParty
+          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
       val ceremonies = Ceremonies()
 
       def finish(session: Session, answer: Json, stored: WebAuthn.Credential)
@@ -26,7 +27,8 @@ frame
       import errorDiagnostics.stackTracesDiagnostics, providers.javaBaseProvider
 
       val globe =
-        WebAuthn.RelyingParty(t"globe.example", t"The Globe", List(t"https://globe.example"))
+        WebAuthn.RelyingParty
+          ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
       val ceremonies = Ceremonies()
 
       def finish(session: Session, answer: Json, stored: WebAuthn.Credential)

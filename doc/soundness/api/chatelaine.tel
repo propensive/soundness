@@ -22,7 +22,9 @@ detail
     import providers.javaBaseProvider
     import strategies.throwUnsafely
 
-    val globe = WebAuthn.RelyingParty(t"globe.example", t"The Globe", List(t"https://globe.example"))
+    val globe =
+      WebAuthn.RelyingParty
+        ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
     val burbage = WebAuthn.User(t"account-1567".in[Data], t"burbage", t"Richard Burbage")
     val challenge = WebAuthn.Challenge()
     val options: Json = WebAuthn.registration(globe, burbage, challenge)

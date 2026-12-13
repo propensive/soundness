@@ -21,7 +21,7 @@ detail
     import soundness.*
     import strategies.throwUnsafely
 
-    val original = List(t"Lear", t"Fool", t"Kent")
+    val original = Sequence(t"Lear", t"Fool", t"Kent")
     val changes = diff(Sequence(t"Lear", t"Fool", t"Kent"), Sequence(t"Lear", t"Edgar", t"Kent"))
 
     changes.patch(original)                      // t"Lear", t"Edgar", t"Kent"
@@ -75,8 +75,8 @@ entry .Diff   an edit script: the insertions, deletions and unchanged elements b
       // Diff(Diff.Del(0, t"A"), Diff.Par(1, 0, t"B"), Diff.Ins(1, t"C"), Diff.Ins(2, t"D"))
 
       changes.size                           // 3
-      changes.patch(List(t"A", t"B"))         // t"B", t"C", t"D"
-      changes.flip.patch(List(t"B", t"C", t"D"))
+      changes.patch(Sequence(t"A", t"B"))     // t"B", t"C", t"D"
+      changes.flip.patch(Sequence(t"B", t"C", t"D"))   // t"A", t"B"
       ```
 
       A diff of `Text` lines serializes to the unix `diff` format with `.serialize`, and that
@@ -161,17 +161,19 @@ entry .Diff   an edit script: the insertions, deletions and unchanged elements b
   entry #edits     the edits, in the order they apply
   entry #size      the number of insertions and deletions, not counting unchanged elements
       Zero exactly when the two sequences were equal.
-  entry #flip      the inverse diff, which turns the right sequence back into the left
+  entry .flip      the inverse diff, which turns the right sequence back into the left
       Every `Ins` becomes a `Del` and every `Del` an `Ins`, and the positions of each `Par` are
-      swapped. The element type becomes `Optional[element]`, since an inverted insertion is a
-      deletion whose value is present but typed as optional.
+      swapped. It is a pair of extensions. On a `Diff[element] & Retained`, such as the result
+      of `diff`, every edit carries its value, so the result is a `Diff[element] & Retained`
+      which patches the right sequence back to the left. On any other `Diff[element]` a
+      deletion may have no value, so the element type becomes `Optional[element]`.
   entry #map       applies a function to the element of every edit
       Positions are kept; an edit with no value stays without one. The result is a plain
       `Diff`, not a `Retained` one: re-mark it with `retained` if every edit still carries its
       value.
   entry #patch     applies the diff to the original sequence, giving the target
     detail
-        `diff.patch(original)` walks the edits over a `List` of the original elements:
+        `diff.patch(original)` walks the edits over a `Sequence` of the original elements:
         insertions are taken from the diff, deletions skip an element, and unchanged elements
         are kept. It returns a `Chain`. For a `Par` with a value, an optional second argument
         `update(fromDiff, fromOriginal)` chooses what is emitted; by default it is the diff's
@@ -182,7 +184,7 @@ entry .Diff   an edit script: the insertions, deletions and unchanged elements b
 
         val changes =
           diff(Sequence(t"Lear", t"Fool", t"Kent"), Sequence(t"Lear", t"Edgar", t"Kent"))
-        changes.patch(List(t"Lear", t"Fool", t"Kent"))   // t"Lear", t"Edgar", t"Kent"
+        changes.patch(Sequence(t"Lear", t"Fool", t"Kent"))   // t"Lear", t"Edgar", t"Kent"
         ```
 
         A diff which deletes or keeps beyond the end of the sequence it is applied to panics:

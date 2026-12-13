@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 2 0 160ce135efc710af14c789cab4d5d34f
++       Setiap arah mata angin ditampilkan sebagai singkatannya (`N`, `NE`, `NNE`), demikian pula
++       arah dari mawar mana pun, di titik mana pun ia jatuh.
+
+@ 0 2 0 180bb08d6cde775902d8133278f558ee
++   entry .showable   menampilkan arah utama sebagai singkatannya: `N`, `E`, `S` atau `W`
++       Ada di objek pendamping, sehingga tidak memerlukan impor: `North.show` adalah `t"N"`.
+
+@ 0 2 0 03ccca9766fc034915ae418283462419
++   entry .showable   menampilkan arah antara sebagai singkatannya: `NE`, `SE`, `SW` atau `NW`
++       Ada di objek pendamping, sehingga tidak memerlukan impor: `Northeast.show` adalah `t"NE"`.
+
+@ 0 6 0 1df8a98cdac43dda1ad106d0763d3228
++ entry .HalfWind   delapan arah setengah dari mawar 16 titik, dari `NorthNortheast` hingga `NorthNorthwest`
++     Titik-titik di antara setiap arah utama dan arah antara, yang ditambahkan mawar `Compass[16]`
++     ke delapan arah itu: `NorthNortheast`, `EastNortheast`, `EastSoutheast`, `SouthSoutheast`,
++     `SouthSouthwest`, `WestSouthwest`, `WestNorthwest` dan `NorthNorthwest`. Case-nya diekspor ke
++     paket `geodesy` dan payung, sehingga ditulis polos. Arah setengah ditampilkan sebagai
++     singkatannya, seperti arah-arah lainnya: `NorthNortheast.show` adalah `t"NNE"`.
+
+@ 0 6 0 09c99d51bca4ea2d0cf3a388fcd7ed39
++         Tipe opaque `Location = Long`, dengan konstruktor dan codec-nya. Halamannya di bawah paket
++         `geodesy` memuat penjelasan lengkapnya.
++     entry .apply   lokasi dari lintang dan bujur, sebagai dua sudut
++         `Location(51.5.deg, Angle.degrees(-0.13))` menerima lintang lebih dahulu. Sudut apa pun
++         diterima: bujur direduksi ke `[−180°, 180°)`, dan rentang lintang tidak diperiksa, sehingga
++         lintang di luar ±90° memberikan posisi yang tidak bermakna alih-alih galat.
+
+@ 0 4 0 1fe4b01ea98072fd1807b46f859b90c9
++     entry .microdegrees   lokasi dari lintang dan bujur dalam sepersejuta derajat
++         Bentuk ringkas untuk tabel koordinat: `Location.microdegrees(51500000, -130000)`
++         adalah 51,5° LU, 0,13° BB. Ia diberi nama, dan bukan overload dari `apply`, sehingga
++         `Location(51, 0)` tidak dapat ditulis lalu dibaca sebagai 51° LU.
