@@ -32,4 +32,4 @@
                                                                                                   */
 package soundness
 
-export embarcadero.Oci
+export embarcadero.{Oci, oci}
