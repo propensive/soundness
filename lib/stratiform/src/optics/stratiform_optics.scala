@@ -32,6 +32,7 @@
                                                                                                   */
 package stratiform
 
+import anticipation.*
 import contingency.*
 import denominative.*
 import panopticon.*
@@ -53,7 +54,7 @@ package optics:
   given telLens: [name <: Label: ValueOf] => (erased dynamical: (? >: Tel) is Dynamical)
   =>  Tactic[Tel.Error]
   =>  name is Lens from Tel onto Tel =
-    Lens(_.selectField(valueOf[name]), _.modify(valueOf[name], _))
+    Lens(_.selectField(valueOf[name]), _.modify(valueOf[name].tt, _))
 
   // Positional optics over a node's child compounds (TEL has no positional arrays,
   // but a compound's children are ordered — this mirrors the read-side
