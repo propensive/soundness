@@ -129,6 +129,28 @@ object Diff:
     def redraft(context: Redraft.Context = Redraft.Context.Minimal): Redraft =
       Redraft.render(diff, context)
 
+  // The patch which goes back: each insertion becomes a deletion and each deletion an
+  // insertion. A deletion may have no value (a parsed diff does not always state what it
+  // removes), so the insertions of a flipped diff are `Optional` in general. `flip` is a pair
+  // of extensions, not a member, because a member would be chosen before the more precise one
+  // below.
+  extension [element](diff: Diff[element])
+    def flip: Diff[Optional[element]] =
+      val edits: List[Edit[Optional[element]]] = diff.edits.to(List).map:
+        case Par(left, right, value) => Par(right, left, value)
+        case Del(left, value)        => Ins(left, value)
+        case Ins(right, value)       => Del(right, value)
+
+      Diff(edits*)
+
+  // Every edit of a `Retained` diff carries its value, so every `Optional` above is present,
+  // and a present `Optional[element]` is the element itself: the flipped diff is a retained
+  // `Diff[element]`, and patches the sequence which the original produced.
+  extension [element](diff: Diff[element] & Retained)
+    @targetName("flipRetained")
+    def flip: Diff[element] & Retained =
+      Universal.cast[Diff[element] & Retained]((diff: Diff[element]).flip)
+
   extension (diff: Diff[Text])
     def serialize: Chain[Text] = diff.chunks.flatMap:
       case Chunk(left, right, dels, inss) =>
@@ -197,19 +219,13 @@ case class Diff[element](edits: Diff.Edit[element]*):
     case Par(_, _, _) => false
     case _            => true
 
-  def flip: Diff[Optional[element]] =
-    val edits2: List[Edit[Optional[element]]] = edits.to(List).map:
-      case Par(left, right, value) => Par(right, left, value)
-      case Del(left, value)        => Ins(left, value)
-      case Ins(right, value)       => Del(right, value)
-
-    Diff(edits2*)
-
   def map[element2](lambda: element => element2): Diff[element2] =
     Diff(edits.map(_.map(lambda))*)
 
 
-  def patch(sequence: List[element], update: (element, element) -> element = (left, right) => left)
+  def patch
+    ( sequence: Sequence[element],
+      update:   (element, element) -> element = (left, right) => left )
   :   Chain[element] =
 
     def recur(todo: List[Edit[element]], sequence: List[element]): Chain[element] =
@@ -225,7 +241,7 @@ case class Diff[element](edits: Diff.Edit[element]*):
           case head :: rest => value.let(update(_, head)).or(head) #:: recur(tail, rest)
           case _            => panic(m"the diff retains beyond the end of the sequence")
 
-    recur(edits.to(List), sequence)
+    recur(edits.to(List), sequence.to[List])
 
 
   def rdiff(similar: (element, element) => Boolean, subSize: Int = 1): RDiff[element] =
