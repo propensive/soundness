@@ -58,7 +58,7 @@ final class Promise[value]():
   private val state: Atomic[State[value]] =
     Atomic(Incomplete(scala.collection.immutable.LongMap.empty))
 
-  def cancelled: Boolean = state() == Cancelled
+  def cancelled: Boolean = Universal.eq(state(), Cancelled)
 
   // `@distinct`: for a promise of an `Optional`, "not yet complete" and "completed with
   // `Unset`" are one answer, which is reported under `-Zdistinct-unions`.

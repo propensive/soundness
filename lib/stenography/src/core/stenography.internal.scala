@@ -232,7 +232,7 @@ object internal:
         if arguments.length == lambda.paramNames.length &&
           arguments.zipWithIndex.forall:
             case (param: Types.TypeParamRef, index) =>
-              param.binder == lambda && param.paramNum == index
+              Universal.equal(param.binder, lambda) && param.paramNum == index
             case _                                  => false
         =>  Some(ref)
 
@@ -294,7 +294,7 @@ object internal:
 
     def parameter(repr: Types.Type, binder: Types.HKTypeLambda, index: Int): Boolean =
       repr match
-        case ref: Types.TypeParamRef => ref.binder == binder && ref.paramNum == index
+        case ref: Types.TypeParamRef => Universal.equal(ref.binder, binder) && ref.paramNum == index
         case _                       => false
 
     val lambda: Optional[Types.HKTypeLambda] = decl.info match

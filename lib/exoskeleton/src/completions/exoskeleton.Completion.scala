@@ -116,12 +116,12 @@ extends Cli:
       // operand at that position, or empty if the word has not been started.
       if operands.head == argument then
         val allSuggestions = discoverable.discover(argument(), tab)
-        if allSuggestions != Nil then cursorSuggestions = allSuggestions
+        if !allSuggestions.nil then cursorSuggestions = allSuggestions
 
       if flag.matches(argument) && currentArgument == argument.position + 1 then
         val operand = operands.seek(_.position == currentArgument).let(_()).or(t"")
         val allSuggestions = discoverable.discover(operand, tab)
-        if allSuggestions != Nil then cursorSuggestions = allSuggestions
+        if !allSuggestions.nil then cursorSuggestions = allSuggestions
 
     if !flag.secret then
       flags(_(flag) = discoverable)

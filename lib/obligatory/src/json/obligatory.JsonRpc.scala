@@ -60,6 +60,11 @@ object JsonRpc:
   // Requests in flight, by correlation id. Concurrent and self-evicting: the requesting thread
   // registers, and a reader on another thread completes and removes — a plain `HashMap` races,
   // and entries that are never removed leak for the lifetime of the process.
+  //
+  // An id is a text or a number, never both, and each compares itself.
+  private given correlation: ((Text | Int) is Discernible) =
+    scala.Universal.cast[(Text | Int) is Discernible](proscenium.Equatable.Universal)
+
   private val promises: Registry.Shared[Text | Int, Promise[Json]] = Registry.Shared()
 
   // Faults for requests answered with an `error` member. An error response carries no result to

@@ -42,7 +42,7 @@ import vacuous.*
 import murmuration.to
 
 
-def evolve[element: ClassTag]
+def evolve[element: {ClassTag, Discernible}]
   ( versions: List[List[element]], similar: Optional[(element, element) => Boolean] = Unset )
 :   Evolution[element] =
 
@@ -129,10 +129,17 @@ def evolve[element: ClassTag]
     case Nil          => Evolution(Nil)
     case first :: _   => recur(Sec, versions, Evolution(first.map(Atom(_, Set(Prim)))))
 
+// The elements compared by their type's equality.
+def diff[element: Discernible as discernible]
+  ( leftSeries: Sequence[element], rightSeries: Sequence[element] )
+:   Diff[element] & Retained =
+
+  diff(leftSeries, rightSeries, discernible.equal(_, _))
+
 def diff[element]
   ( leftSeries:  Sequence[element],
     rightSeries: Sequence[element],
-    compare:     (element, element) => Boolean = { (a: element, b: element) => a == b } )
+    compare:     (element, element) => Boolean )
 :   Diff[element] & Retained =
 
   // The Myers walk reads both sequences positionally, thousands of times, at indices its own

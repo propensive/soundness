@@ -43,6 +43,10 @@ object Spectrum:
   def apply[color <: Color: Perceptual in Srgb](colors0: List[Color in color])
   :   Spectrum in color =
 
+    // The palette is matched in sRGB, so two of its colors are the same when they are there.
+    given palette: ((Color in color) is Discernible) =
+      Discernible.by[Color in color](_.to[Srgb])
+
     var colors = colors0.to[Set]
 
     def assign(target: Srgb): Color in color =

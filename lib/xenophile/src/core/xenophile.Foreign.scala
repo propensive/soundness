@@ -57,7 +57,7 @@ object Foreign extends prophesy.Completable:
 
   // A foreign type: a named type, a union of alternatives, or a generic application such as a
   // TypeScript `Map<number, string>` or a C pointer `T*`.
-  enum Type:
+  enum Type derives Discernible:
     case Named(name: Text)
     case Union(members: List[Type])
     case Applied(constructor: Text, arguments: List[Type])

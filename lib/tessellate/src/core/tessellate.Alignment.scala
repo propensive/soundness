@@ -40,8 +40,12 @@ import rudiments.*
 import symbolism.*
 
 object Alignment:
+  // Each alignment is one object.
+  given discernible: [alignment <: Alignment] => (alignment is Discernible) =
+    scala.Universal.cast[alignment is Discernible](proscenium.equalities.identityEquality[AnyRef])
+
   // Vertical placement of content within a taller extent.
-  enum Vertical:
+  enum Vertical derives Discernible:
     case Top, Middle, Bottom
 
   object Left extends Alignment:

@@ -48,6 +48,8 @@ object angleInternal:
     def degrees(value: Double): Angle = value*π/180
     def turns(value: Double): Angle = value*c
 
+    given discernible: Angle is Discernible = summon[Double is Discernible]
+
     given addable: Angle is Addable by Angle to Angle = Addable: (left, right) => (left + right)%c
 
     given subtractable: Angle is Subtractable by Angle to Angle =

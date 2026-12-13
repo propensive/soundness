@@ -49,6 +49,10 @@ import rudiments.*
 // `value.type <: value.type | other.type` for the singleton type of a `val` (soundness#1811),
 // which would stop that union from forming. Module singletons are unaffected.
 object Status:
+  // A status is one object, whatever its code.
+  given discernible: [status <: Status] => (status is Discernible) =
+    scala.Universal.cast[status is Discernible](proscenium.equalities.identityEquality[AnyRef])
+
   object Admissible:
     // Union types cannot be decomposed by recursive given resolution (the compiler will not
     // unify `a | b` with a concrete union, and instantiates both to `Nothing`), so the members

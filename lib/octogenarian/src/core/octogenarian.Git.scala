@@ -475,7 +475,7 @@ object Git:
           case t"40000" | t"040000"  => Directory
           case _                     => Unset
 
-      enum Mode(val octal: Text):
+      enum Mode(val octal: Text) derives Discernible:
         case Regular    extends Mode(t"100644")
         case Executable extends Mode(t"100755")
         case Symlink    extends Mode(t"120000")
@@ -2261,11 +2261,12 @@ object Git:
       newLines: Int,
       section:  Text,
       edits:    List[dissonance.Diff.Edit[Text] & dissonance.Retained] )
+  derives Discernible
 
   // One file's part of a diff, in libgit2's terms: its paths on either side, how it changed, and
   // its hunks.
   object Delta:
-    enum Status:
+    enum Status derives Discernible:
       case Added, Modified, Deleted, Renamed, Copied, TypeChanged
 
   case class Delta

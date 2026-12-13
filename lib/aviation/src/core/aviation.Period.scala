@@ -91,6 +91,9 @@ case class Period[point](start: point, finish: point) derives Discernible:
     val finish2 = order.min(period.finish, finish)
     if order.atLeast(start2, finish2) then Unset else Period(start2, finish2)
 
-  def union(period: Period[point])(using order: point is Comparable): Set[Period[point]] =
+  def union(period: Period[point])
+    ( using order: point is Comparable, discernible: point is Discernible )
+  :   Set[Period[point]] =
+
     if intersect(period).absent then Set(this, period)
     else Set(Period(order.min(start, period.start), order.max(finish, period.finish)))

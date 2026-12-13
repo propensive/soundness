@@ -54,7 +54,10 @@ object Face:
       type Enabled = enabled
 
   object Feature:
-    given discernible: Feature is Discernible = Discernible.by[Feature](_.tag)
+    private val tagged: Feature is Discernible = Discernible.by[Feature](_.tag)
+
+    given discernible: [feature <: Feature] => (feature is Discernible) =
+      scala.Universal.cast[feature is Discernible](tagged)
 
     // An OpenType layout feature is a four-character tag, which is also the feature's `Topic`:
     // `Feature.OldstyleNumerals` is a `Feature of "onum"`, so a face that enables it records the

@@ -52,6 +52,7 @@ import zephyrine.{Parse, PositionTracking}
 
 object OpenApi:
   case class Info(title: Text, version: Text, description: Optional[Text] = Unset)
+  derives Discernible
 
   object ServerVariable:
     given decodable: (Tactic[Json.Error], Tactic[JsonPointer.Error], Tactic[OpenApi.Error])
@@ -61,6 +62,7 @@ object OpenApi:
     ( default:     Text,
       `enum`:      Optional[List[Text]] = Unset,
       description: Optional[Text]       = Unset )
+  derives Discernible
 
   object Server:
     given decodable: (Tactic[Json.Error], Tactic[JsonPointer.Error], Tactic[OpenApi.Error])
@@ -69,7 +71,8 @@ object OpenApi:
   case class Server
     ( url:         Text,
       description: Optional[Text]           = Unset,
-      variables:   Map[Text, ServerVariable] = Map() ):
+      variables:   Map[Text, ServerVariable] = Map() )
+  derives Discernible:
 
     // The URL with every `{variable}` replaced by its default
     def resolved: Text = variables.fold(url): (url, entry) =>
@@ -77,10 +80,14 @@ object OpenApi:
 
   // A reference to a component, by JSON pointer (`#/components/parameters/limit`), left
   // unresolved where the document uses one; `apply()` resolves it against the document.
-  case class Ref(pointer: JsonPointer)
+  case class Ref(pointer: JsonPointer) derives Discernible
 
   // A component object may be written in place or referred to by a `$ref`
   type Referable[value] = value | Ref
+
+  // A value or a reference to one, each of which compares itself.
+  given referable: [value: Discernible] => (Referable[value] is Discernible) =
+    scala.Universal.cast[Referable[value] is Discernible](proscenium.Equatable.Universal)
 
   // The decoder of a place-or-reference position: a `$ref` key marks a `Ref`, anything else
   // is decoded as the component itself
@@ -164,6 +171,7 @@ object OpenApi:
       required:    Optional[Boolean]    = Unset,
       description: Optional[Text]       = Unset,
       schema:      Optional[JsonSchema] = Unset )
+  derives Discernible
 
   // An OpenAPI "Media Type Object": the value of a `content` entry keyed by a
   // media-type string such as `application/json`.
@@ -171,7 +179,7 @@ object OpenApi:
     given (Tactic[Json.Error], Tactic[JsonPointer.Error], Tactic[OpenApi.Error])
     =>  MediaTypeObject is Json.Decodable = Json.DecodableDerivation.derived
 
-  case class MediaTypeObject(schema: Optional[JsonSchema] = Unset)
+  case class MediaTypeObject(schema: Optional[JsonSchema] = Unset) derives Discernible
 
   object RequestBody:
     given decodable: (Tactic[Json.Error], Tactic[JsonPointer.Error], Tactic[OpenApi.Error])
@@ -184,6 +192,7 @@ object OpenApi:
     ( description: Optional[Text]             = Unset,
       required:    Optional[Boolean]          = Unset,
       content:     Map[Text, MediaTypeObject] = Map() )
+  derives Discernible
 
   object Response:
     given decodable: (Tactic[Json.Error], Tactic[JsonPointer.Error], Tactic[OpenApi.Error])
@@ -195,6 +204,7 @@ object OpenApi:
   case class Response
     ( description: Optional[Text]             = Unset,
       content:     Map[Text, MediaTypeObject] = Map() )
+  derives Discernible
 
   object Operation:
     // `PathItem` carries eight `Optional[Operation]` fields, so deriving it
@@ -213,6 +223,7 @@ object OpenApi:
       requestBody: Optional[Referable[RequestBody]]  = Unset,
       responses:   Map[Text, Referable[Response]]    = Map(),
       security:    Optional[List[Requirement]]       = Unset )
+  derives Discernible
 
   object PathItem:
     given (Tactic[Json.Error], Tactic[JsonPointer.Error], Tactic[OpenApi.Error])
@@ -232,7 +243,8 @@ object OpenApi:
       head:        Optional[Operation] = Unset,
       patch:       Optional[Operation] = Unset,
       trace:       Optional[Operation] = Unset,
-      parameters:  List[Referable[Parameter]] = Nil ):
+      parameters:  List[Referable[Parameter]] = Nil )
+  derives Discernible:
 
     def operations: Map[Http.Method, Operation] =
       val verbs =
@@ -255,6 +267,7 @@ object OpenApi:
       responses:       Map[Text, Referable[Response]]     = Map(),
       requestBodies:   Map[Text, Referable[RequestBody]]  = Map(),
       securitySchemes: Map[Text, SecurityScheme]          = Map() )
+  derives Discernible
 
   object SecurityScheme:
     given decodable: (Tactic[Json.Error], Tactic[JsonPointer.Error], Tactic[OpenApi.Error])
@@ -273,6 +286,7 @@ object OpenApi:
         tokenUrl:         Optional[Text]  = Unset,
         refreshUrl:       Optional[Text]  = Unset,
         scopes:           Map[Text, Text] = Map() )
+    derives Discernible
 
     object Flows:
       given decodable: (Tactic[Json.Error], Tactic[JsonPointer.Error], Tactic[OpenApi.Error])
@@ -283,6 +297,7 @@ object OpenApi:
         password:          Optional[Flow] = Unset,
         clientCredentials: Optional[Flow] = Unset,
         authorizationCode: Optional[Flow] = Unset )
+    derives Discernible
 
   // A security scheme (OpenAPI 3 §4.8.27): an API key sent in a header, query parameter or
   // cookie; HTTP authentication by a named scheme; OAuth 2, with its flows; OpenID Connect; or
@@ -295,7 +310,8 @@ object OpenApi:
       scheme:           Optional[Text]                 = Unset,
       bearerFormat:     Optional[Text]                 = Unset,
       flows:            Optional[SecurityScheme.Flows] = Unset,
-      openIdConnectUrl: Optional[Text]                 = Unset ):
+      openIdConnectUrl: Optional[Text]                 = Unset )
+  derives Discernible:
 
     def kind: SecurityScheme.Kind = `type` match
       case t"apiKey"        => SecurityScheme.Kind.ApiKey

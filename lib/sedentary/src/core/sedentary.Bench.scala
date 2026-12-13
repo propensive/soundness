@@ -52,7 +52,7 @@ import inimitable.*
 import jacinta.*
 import parasite.*
 import prepositional.*
-import probably.*
+import probably.{Entry, *}
 import rudiments.*
 import serpentine.*
 import superlunary.*

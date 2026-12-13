@@ -51,6 +51,6 @@ object Uds:
   case class Endpoint(socket: Uds, path: Text) derives Discernible
 
 // A UNIX domain socket, addressed by its path in the filesystem.
-case class Uds(private[coaxial] val address: Text):
+case class Uds(private[coaxial] val address: Text) derives Discernible:
   def path[path: Instantiable across Paths from Text] = path(address)
   def at(path: Text): Uds.Endpoint = Uds.Endpoint(this, path)

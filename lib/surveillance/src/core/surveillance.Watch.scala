@@ -129,7 +129,7 @@ object Watch:
   // tree has stopped changing for the requested interval.
   case class Batch(events: List[Watch.Event]):
     // Every path touched in the batch, once each, in first-occurrence order.
-    def paths[directory](using (directory is Instantiable across Paths from Text)^)
+    def paths[directory: Discernible](using (directory is Instantiable across Paths from Text)^)
     :   List[directory] =
 
       events.map(_.path[directory]).distinct

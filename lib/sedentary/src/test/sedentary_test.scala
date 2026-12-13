@@ -33,6 +33,7 @@
 package sedentary
 
 import soundness.*
+import probably.Entry // not Galilei's, which `soundness.*` imports too
 
 // A wildcard import brings no givens: the `n"…"` literal's plane inference needs the
 // moniker and tag planes' `Nominative`s in lexical scope, by name.

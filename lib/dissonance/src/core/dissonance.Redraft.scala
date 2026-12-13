@@ -46,7 +46,7 @@ import rudiments.sortingAlgorithms.timsort
 
 object Redraft:
 
-  enum Directive:
+  enum Directive derives Discernible:
     case Keep(line: Text)
     case Add(line: Text)
     case Cut(line: Text)

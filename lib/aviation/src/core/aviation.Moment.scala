@@ -110,7 +110,6 @@ object Moment:
 
   case class Error(reason: Error.Reason)(using Diagnostics)
   extends fulminate.Error(73, 3, reason.number)(m"the date was not valid because $reason")
-  derives Discernible
 
 case class Moment
   ( date:       Date,

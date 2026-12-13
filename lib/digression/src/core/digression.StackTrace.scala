@@ -44,7 +44,7 @@ import symbolism.*
 import vacuous.*
 
 object StackTrace:
-  case class Method(className: Text, method: Text):
+  case class Method(className: Text, method: Text) derives Discernible:
     private lazy val pivot = className.s.lastIndexOf(".")
 
     lazy val cls: Text = if pivot >= 0 then className.s.substring(pivot + 1).nn.tt else className.s
@@ -79,6 +79,7 @@ object StackTrace:
     // falls within—the inline method itself—`source` names it, just as `Frame.source` names the
     // frame's own definition.
     case class Inlined(file: Text, path: Text, line: Int, source: Optional[Source] = Unset)
+    derives Discernible
 
   case class Frame
     ( method:    Method,
@@ -88,7 +89,8 @@ object StackTrace:
       jvmClass:  Text = "".tt,
       jvmMethod: Text = "".tt,
       source:    Optional[Frame.Source] = Unset,
-      inlined:   List[Frame.Inlined] = Nil ):
+      inlined:   List[Frame.Inlined] = Nil )
+  derives Discernible:
 
     // What to show for the frame's owner: the chain of source definitions it sits inside, when
     // that is known, and otherwise the demangled class name.
@@ -456,7 +458,8 @@ case class StackTrace
     className: Text,
     message:   Message,
     frames:    List[StackTrace.Frame],
-    cause:     Optional[StackTrace] ):
+    cause:     Optional[StackTrace] )
+derives Discernible:
 
   def crop(cutClassName: Text, cutMethod: Text): StackTrace =
     val frames2 = frames.keep: f =>

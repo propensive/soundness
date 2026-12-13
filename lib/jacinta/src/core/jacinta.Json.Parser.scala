@@ -492,10 +492,11 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
       current.hold:
         val mk = current.mark
 
-        val bom =
-          current.more && current.unsafeDatum(using Unsafe) == (-17).toByte &&
-            { current.next(); current.more && current.unsafeDatum(using Unsafe) == (-69).toByte } &&
-            { current.next(); current.more && current.unsafeDatum(using Unsafe) == (-65).toByte }
+        // The cursor is over bytes, so each operand is a byte.
+        def holds(byte: Int): Boolean =
+          current.more && Universal.cast[Byte](current.unsafeDatum(using Unsafe)) == byte.toByte
+
+        val bom = holds(-17) && { current.next(); holds(-69) } && { current.next(); holds(-65) }
 
         if bom then current.next() else current.cue(mk)
 

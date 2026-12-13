@@ -259,7 +259,8 @@ object XPath extends Format:
     ( document:       Xml,
       path:           List[Int],
       subject:        Optional[Xml.Node],
-      attributeIndex: Optional[Int] ):
+      attributeIndex: Optional[Int] )
+  derives Discernible:
 
     private[xylophone] def attributeName: Optional[Text] = attributeIndex match
       case index: Int => subject match

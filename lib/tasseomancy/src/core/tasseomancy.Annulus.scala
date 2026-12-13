@@ -90,7 +90,8 @@ object Annulus:
     def remainder(ops: List[Stroke], color: Color in Srgb, rank: Int, index: Int): List[Figure] =
       List(Outline(ops, style = filled(color) + evenOdd, id = Svg.Id(t"sector-$index-rest")))
 
-  given dag: [node: {Weighted as weighted, Progressive as progressive}] => (ranking: Ranking)
+  given dag: [node: {Weighted as weighted, Progressive as progressive, Discernible}]
+  =>  ( ranking: Ranking )
   =>  Dag[node] is Plottable in Annulus to Annulus.Fit[node] by Annulus.Style =
 
     new Plottable:

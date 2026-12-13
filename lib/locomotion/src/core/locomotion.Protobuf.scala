@@ -971,7 +971,7 @@ object Protobuf extends Protobuf1:
 
         Repeated(entries)
 
-  given mapDecodable: [key, value]
+  given mapDecodable: [key: Discernible, value]
   =>  ( keyDecodable:   => (key is Decodable in Protobuf)^,
         valueDecodable: => (value is Decodable in Protobuf)^ )
   =>  ( tactic: Tactic[Protobuf.Error] )
@@ -1077,7 +1077,7 @@ object Protobuf extends Protobuf1:
     // each decoded with a fresh parser over their own payload slice, so only the
     // top-level message's offsets are absolute. `MissingField` is a semantic
     // (decode-level) failure and carries no offset.
-    enum Reason:
+    enum Reason derives Discernible:
       case Truncated(offset: Int)
       case MalformedVarint(offset: Int)
       case UnexpectedWireType(found: Int, offset: Int)

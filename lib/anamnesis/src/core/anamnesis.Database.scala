@@ -75,7 +75,14 @@ class Database(size: Int) extends Findable:
   private val mutex: Mutex = Mutex()
   // Every table is a registry behind its own lock, written only while `mutex` is held: a
   // database grows by one entry at a time, and an immutable map would be copied for each.
-  private val references: Registry.Shared[Any, Ref] = Registry.Shared()
+  //
+  // Values of every type are stored together, so they are keyed by their own `equals`.
+  private val references: Registry.Shared[Any, Ref] =
+    given stored: (Any is Discernible) =
+      scala.Universal.cast[Any is Discernible](proscenium.Equatable.Universal)
+
+    Registry.Shared()
+
   private val dereferences: Registry.Shared[Ref, Any] = Registry.Shared()
 
   // [synchronized] relations array field in non-Stateful Database

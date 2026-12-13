@@ -354,9 +354,9 @@ abstract class Worker(frame: Codepoint, parent: Monitor^, probate: Probate.Share
       case Cancelled       => throw new InterruptedException()
 
   override def snooze[generic: Abstractable across Durations to Long](duration: generic): Unit =
-    if supervisor.interrupted() || state() == Cancelled then throw new InterruptedException()
+    if supervisor.interrupted() || Universal.eq(state(), Cancelled) then throw new InterruptedException()
     supervisor.sleep(duration.generic)
-    if supervisor.interrupted() || state() == Cancelled then throw new InterruptedException()
+    if supervisor.interrupted() || Universal.eq(state(), Cancelled) then throw new InterruptedException()
 
 
   def map[result2](lambda: Result ->{caps.any.only[anticipation.Durable]} result2)

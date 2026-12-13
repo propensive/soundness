@@ -77,11 +77,13 @@ object Launcher:
   // A file descriptor the client holds, as `init` advertises it: its number, `r`/`w`/`rw`,
   // its kind (`file`, `pipe`, `tty`, `socket`, `other`) and, for a regular file, its real path.
   case class Descriptor(fd: Int, direction: Text, kind: Text, path: Optional[Text] = Unset)
+  derives Discernible
 
   // A value of `init` as the operating system gave it, where its text form lost something:
   // `argument`, `environment` or `pwd`; the position among the arguments or entries, from 0,
   // or none for the working directory; and the platform's own bytes.
   case class Raw(kind: Text, index: Optional[Int], bytes: anticipation.Data)
+  derives Discernible
 
   enum Message derives Discernible:
     case Init

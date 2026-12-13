@@ -84,7 +84,8 @@ object LaneDagDiagram extends LaneDagStyles:
   // Any graph that admits a topological order: a `Dag`, a frozen `Topology`, a `Hasse`.
   def apply[graph, node](dag: graph)
     ( using nodal:       graph is Nodal by node,
-            topological: graph is Topological )
+            topological: graph is Topological,
+            discernible: node is Discernible )
   :   LaneDagDiagram[node] =
 
     val nodes: Vector[node] = proscenium.List.iterator(dag.linearized).to(Vector)
@@ -184,7 +185,7 @@ object LaneDagDiagram extends LaneDagStyles:
 
       found
 
-  private def connectorRow[node]
+  private def connectorRow[node: Discernible]
     ( state:        Map[Int, Lane[node]],
       justStarted:  Vector[Lane[node]],
       prevNodeCol:  Int,
@@ -238,7 +239,7 @@ object LaneDagDiagram extends LaneDagStyles:
 
     cells.iterator.map(Cell.tile).to(List)
 
-  private def nodeRow[node]
+  private def nodeRow[node: Discernible]
     ( state:    Map[Int, Lane[node]],
       col:      Int,
       current:  node,

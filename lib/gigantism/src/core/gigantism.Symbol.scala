@@ -45,8 +45,8 @@ import vacuous.*
 
 object Symbol extends scala.caps.Pure:
   // A symbol is unique to its definition, and is told apart by which object it is.
-  given discernible: Symbol is Discernible =
-    scala.Universal.cast[Symbol is Discernible](proscenium.equalities.identityEquality[AnyRef])
+  given discernible: [symbol <: Symbol] => (symbol is Discernible) =
+    scala.Universal.cast[symbol is Discernible](proscenium.equalities.identityEquality[AnyRef])
 
   // The definition a macro is being expanded in: the method or the value whose body its call
   // is part of. What the macro defines is local to it.

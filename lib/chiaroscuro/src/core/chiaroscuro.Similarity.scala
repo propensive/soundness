@@ -33,7 +33,7 @@
 package chiaroscuro
 
 object Similarity:
-  given generic: [value] => Similarity[value] = (left, right) => left == right
+  given generic: [value: Discernible] => Similarity[value] = (left, right) => left == right
 
 trait Similarity[-value]:
   def similar(left: value, right: value): Boolean

@@ -101,7 +101,7 @@ object Mdns:
       val bindings: List[backend.MulticastSocket] =
         binding4.let(List(_)).or(Nil) + binding6.let(List(_)).or(Nil)
 
-      if bindings == Nil then abort(Mdns.Error(Join(group4.show)))
+      if bindings.nil then abort(Mdns.Error(Join(group4.show)))
 
       val addresses2: List[Ipv4 | Ipv6] =
         interfaces.flatMap(_.addresses.map(_.address))
@@ -511,7 +511,7 @@ object Mdns:
         message.questions.exists(matches(_, record)) &&
           !message.answers.exists: known => known.key == record.key && known.ttl*2 >= record.ttl
 
-      if answers != Nil then
+      if !answers.nil then
         val legacy = packet.port != port
         val defence = message.authority != Nil
 
@@ -618,7 +618,7 @@ object Mdns:
 
       pending2.each: pend =>
         resolved(pend.instance).let: resolution =>
-          mutex { pending = pending.filter(_ != pend) }
+          mutex { pending = pending.filter(!Universal.eq(_, pend)) }
           pend.promise.offer(resolution)
 
     // An instance's resolution from the cache alone, if its SRV, TXT and the target host's
@@ -765,7 +765,7 @@ object Mdns:
             if probe.verdict == Verdict.Clear then probes(remaining - 1) else probe.verdict
 
         val verdict = probes(3)
-        mutex { probing = probing.filter(_ != probe) }
+        mutex { probing = probing.filter(!Universal.eq(_, probe)) }
 
         verdict match
           case Verdict.Conflict =>
@@ -890,7 +890,7 @@ object Mdns:
 
           . protect(promise.await(timeout))
 
-        finally mutex { pending = pending.filter(_ != pend) }
+        finally mutex { pending = pending.filter(!Universal.eq(_, pend)) }
 
       . also(Log.info(Discovery.Activity.Resolved(instance)))
 

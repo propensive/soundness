@@ -41,6 +41,7 @@ import proscenium.dysasymptotics.linearSize
 import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 import soundness.*
+import probably.Entry // not Galilei's, which `soundness.*` imports too
 
 enum Codec:
   case Zip, Tar, Cpio

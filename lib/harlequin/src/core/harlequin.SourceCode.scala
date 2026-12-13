@@ -282,14 +282,14 @@ object SourceCode:
 
     def ignored(tree: NameTree): Boolean =
       val name = tree.name.toTermName
-      name == StdNames.nme.ERROR || name == StdNames.nme.CONSTRUCTOR
+      Universal.eq(name, StdNames.nme.ERROR) || Universal.eq(name, StdNames.nme.CONSTRUCTOR)
 
     // An `Ident` reached in pattern position that genuinely *binds* a name: a simple
     // lowercase-led var-pattern name, not the `_` wildcard, not a backquoted
     // stable-identifier usage (`` case `x` => ``), and not a type.
     private def isBinderIdent(tree: Ident): Boolean =
-      tree.name != StdNames.nme.WILDCARD && tree.name.isVarPattern && !tree.isBackquoted &&
-        !tree.isType
+      !Universal.eq(tree.name, StdNames.nme.WILDCARD) && tree.name.isVarPattern
+      && !tree.isBackquoted && !tree.isType
 
     // Walk a subtree known to be in *pattern* position. Simple var-pattern binders and
     // `Bind` names are term bindings; everything else — extractor and stable-id usages,
@@ -651,7 +651,7 @@ object SourceCode:
           // The base classes that introduce `Dynamic`, tried in linearization order: the first
           // whose companion loads and implements `Completable` provides the completions.
           val candidates = repr.baseClasses.filter: cls =>
-            cls != dynamicClass && cls.typeRef.derivesFrom(dynamicClass) &&
+            !Universal.eq(cls, dynamicClass) && cls.typeRef.derivesFrom(dynamicClass) &&
               cls.companionModule.exists
 
           val provided = candidates.view.map: cls =>
@@ -701,7 +701,7 @@ object SourceCode:
         catch case scala.util.control.NonFatal(_) => ()
 
     def ignored(name: Names.Name): Boolean =
-      name == StdNames.nme.ERROR || name == StdNames.nme.CONSTRUCTOR
+      Universal.eq(name, StdNames.nme.ERROR) || Universal.eq(name, StdNames.nme.CONSTRUCTOR)
 
     object traverser extends ast.tpd.TreeTraverser:
       import ast.tpd.*

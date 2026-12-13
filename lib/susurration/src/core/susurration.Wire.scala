@@ -171,7 +171,7 @@ object Wire:
     // zero is the empty string.
     update def mpint(value: BigInt): Unit =
       // [java-boundary] fresh array returned by the JDK, retained by nobody else
-      if value == 0 then uint32(0) else string(Array.unsafeFrozen(value.toByteArray))
+      if value == BigInt(0) then uint32(0) else string(Array.unsafeFrozen(value.toByteArray))
 
     update def names(names: List[Text]): Unit = text(names.join(t","))
 

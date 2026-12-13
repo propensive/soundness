@@ -57,7 +57,12 @@ object Decomposition:
   // #1520 and the identical laundering in `yossarian`.)
   given inspectable: Decomposition is Inspectable = _.text
 
-enum Decomposition derives Discernible:
+  // Each case holds the value it decomposes, of any type, as `ref`: a decomposition compares
+  // itself, by its fields, and that value by its own `equals`.
+  given discernible: [decomposition <: Decomposition] => (decomposition is Discernible) =
+    scala.Universal.cast[decomposition is Discernible](proscenium.Equatable.Universal)
+
+enum Decomposition:
   case Primitive(typeName: Text, value: Text, ref: Any)
   case Product(name: Text, values: Map[Text, Decomposition], ref: Any)
   case Sequence(name: Text, values: List[Decomposition], ref: Any)

@@ -158,6 +158,7 @@ object Llm:
       cacheRead:  Optional[Int] = Unset,
       cacheWrite: Optional[Int] = Unset,
       reasoning:  Optional[Int] = Unset )
+  derives Discernible
 
   // One completed assistant turn: pure data, so it may leave the session block.
   case class Reply
@@ -181,7 +182,7 @@ object Llm:
         case _                        => List()
 
   // Whether the model may, must, must not, or must specifically call a tool.
-  enum ToolChoice:
+  enum ToolChoice derives Discernible:
     case Auto
     case Forbidden
     case Required
@@ -196,6 +197,7 @@ object Llm:
       stopSequences: List[Text]           = List(),
       toolChoice:    Optional[ToolChoice] = Unset,
       iterations:    Optional[Int]        = Unset )
+  derives Discernible
 
   // A tool the model may call: its name, what it does, and the JSON schema of its arguments.
   // The `Toolkit` macro produces these from typed Scala methods; the core only carries them.
@@ -216,7 +218,7 @@ object Llm:
   object Event:
     // A fragment of an open content block. `Arguments` carries partial JSON text, complete only
     // when the block closes.
-    enum Increment:
+    enum Increment derives Discernible:
       case Textual(text: Text)
       case Thinking(text: Text)
       case Signature(text: Text)

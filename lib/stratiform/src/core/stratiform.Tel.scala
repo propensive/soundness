@@ -1766,7 +1766,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       case Scalar(method: Text, value: Text)
       case Struct(method: Text, element: Tel.Element.Node)
 
-    enum Diagnostic:
+    enum Diagnostic derives Discernible:
       case Scalar
         ( message: Text,
           span:    Optional[(Int, Int)] = Unset )

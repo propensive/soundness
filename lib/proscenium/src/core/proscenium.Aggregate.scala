@@ -543,5 +543,9 @@ trait Aggregate:
   given charset: [charset <: java.nio.charset.Charset] => (charset is Discernible) =
     scala.Universal.cast[charset is Discernible](Equatable.Universal)
 
+  // A class is one object, and its `equals` is `eq`.
+  given javaClass: [cls <: java.lang.Class[?]] => (cls is Discernible) =
+    scala.Universal.cast[cls is Discernible](Equatable.Universal)
+
   given filePath: [path <: java.nio.file.Path] => (path is Discernible) =
     scala.Universal.cast[path is Discernible](Equatable.Universal)

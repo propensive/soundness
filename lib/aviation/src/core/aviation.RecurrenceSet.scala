@@ -44,7 +44,7 @@ import murmuration.to
 // ascending, de-duplicated stream with the exclusions removed — so it composes uniformly with any
 // other `Recurrent`.
 object RecurrenceSet:
-  given recurrent: [point] => point is Comparable
+  given recurrent: [point: Discernible] => point is Comparable
   =>  ( RecurrenceSet[point] is Recurrent { type Topic = point } ) =
 
     set =>

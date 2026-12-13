@@ -239,7 +239,7 @@ trait Json2 extends Json3:
     Universal.cast[sequence[element] is Json.Field]:
       Json.Field(Json.Parsable.iterable[Vector, element](field))
 
-  given fieldMap: [key: distillate.Decodable in Text, element]
+  given fieldMap: [key: {distillate.Decodable in Text, Discernible}, element]
   =>  Tactic[Json.Error]
   =>  ( field: => (element is Json.Field)^ )
   =>  Map[key, element] is Json.Field =
@@ -1397,7 +1397,7 @@ object Json extends Json1, Dynamic:
 
             builder.result()
 
-    def dictionary[key: distillate.Decodable in Text, element]
+    def dictionary[key: {distillate.Decodable in Text, Discernible}, element]
       ( field: => (element is Json.Parsing)^ )
       ( using tactic: Tactic[Json.Error] )
     :   Map[key, element] is Json.Parsable =
@@ -2680,7 +2680,10 @@ object Json extends Json1, Dynamic:
         var i = 0
 
         while i < len do
-          if arr.readUnchecked(i) == key then return i/2
+          arr.readUnchecked(i) match
+            case name: String => if name == key then return i/2
+            case _            => ()
+
           i += 2
         -1
 
@@ -3182,7 +3185,7 @@ object Json extends Json1, Dynamic:
     Universal.cast[sequence[element] is Json.Parsable]:
       Json.Parsable.iterable[Vector, element](parsable)
 
-  given mapParsable: [key: distillate.Decodable in Text, element]
+  given mapParsable: [key: {distillate.Decodable in Text, Discernible}, element]
   =>  Tactic[Json.Error]
   =>  ( parsable: => (element is Json.Parsable)^ )
   =>  Map[key, element] is Json.Parsable =
@@ -3364,7 +3367,7 @@ object Json extends Json1, Dynamic:
     Universal.cast[sequence[element] is Json.Decodable]:
       array[Vector, element]
 
-  given map: [key: distillate.Decodable in Text, element]
+  given map: [key: {distillate.Decodable in Text, Discernible}, element]
   =>  ( decodable: => (element is Json.Decodable)^ )
   =>  Tactic[Json.Error]
   =>  Map[key, element] is Json.Decodable =

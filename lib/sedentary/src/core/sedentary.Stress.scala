@@ -48,7 +48,7 @@ import hellenism.*
 import jacinta.*
 import parasite.*
 import prepositional.*
-import probably.*
+import probably.{Entry, *}
 import serpentine.*
 import superlunary.*
 import vacuous.*

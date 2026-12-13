@@ -1401,6 +1401,8 @@ object internal:
   opaque type Scope = Array[String]^{}
 
   object Scope:
+    given discernible: Scope is Discernible = summon[(Array[String]^{}) is Discernible]
+
     val xmlNamespace: Text = t"http://www.w3.org/XML/1998/namespace"
     val xmlnsNamespace: Text = t"http://www.w3.org/2000/xmlns/"
 

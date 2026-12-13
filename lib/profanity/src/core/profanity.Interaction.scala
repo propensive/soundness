@@ -48,7 +48,7 @@ object Interaction:
   // so a panel's `Extent` is used automatically when a widget runs inside one.
   // `new`-instance form (not a colon-body given): the synthesized given class does not admit
   // the `^{surface}` result annotation the capturing surface requires.
-  given selectMenu: [item: Showable] => (surface: Board^)
+  given selectMenu: [item: {Showable, Discernible}] => (surface: Board^)
   =>  ( Interaction[item, SelectMenu[item]]^{surface} ) = new Interaction[item, SelectMenu[item]]:
     override def before(): Unit = surface.cursor(false)
 

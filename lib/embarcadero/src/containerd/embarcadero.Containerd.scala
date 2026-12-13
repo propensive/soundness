@@ -96,6 +96,8 @@ object Containerd:
     opaque type Payload = Array[Byte]^{}
 
     object Payload:
+      given discernible: Payload is Discernible = summon[(Array[Byte]^{}) is Discernible]
+
       val empty: Payload = Array.empty[Byte]
 
       def apply(data: Data): Payload = data

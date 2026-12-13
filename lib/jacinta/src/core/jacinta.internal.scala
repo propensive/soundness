@@ -835,7 +835,11 @@ object internal:
 
             while k < pairs do
               // In bounds: `pairs == arr.length/2`, so `k*2 + 1 <= arr.length - 1`.
-              if arr.readUnchecked(k*2) == MarkerString then c += 1
+              val marked = arr.readUnchecked(k*2) match
+                case key: String => key == MarkerString
+                case _           => false
+
+              if marked then c += 1
               else c += countHolesIn(arr.readUnchecked(k*2 + 1))
 
               k += 1

@@ -43,6 +43,11 @@ import serpentine.*
 import vacuous.*
 import Io.Error.{Operation, Reason}
 
+object Entry:
+  // Each kind of entry is one object; a socket is the one it holds.
+  given discernible: [entry <: Entry] => (entry is Discernible) =
+    scala.Universal.cast[entry is Discernible](proscenium.equalities.identityEquality[AnyRef])
+
 trait Entry
 
 trait WindowsEntry extends Entry

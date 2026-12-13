@@ -58,7 +58,9 @@ object Optical extends Optical2:
       Optic: (origin, lambda) =>
         origin(key).let(lambda).lay(origin): value => origin.define(key, value)
 
-  given filter: [key, element] => Filter[key] is Optical from Map[key, element] onto element =
+  given filter: [key: Discernible, element]
+  =>  Filter[key] is Optical from Map[key, element] onto element =
+
     filter =>
       val predicate: key -> Boolean = filter.predicate
 

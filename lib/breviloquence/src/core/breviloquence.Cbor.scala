@@ -756,7 +756,10 @@ object Cbor extends Cbor1, Dynamic:
         var index = 0
 
         while index < count do
-          if array.readUnchecked(index) == key then return index/2
+          array.readUnchecked(index) match
+            case name: String => if name == key then return index/2
+            case _            => ()
+
           index += 2
 
         -1
@@ -1385,7 +1388,7 @@ object Cbor extends Cbor1, Dynamic:
     Universal.cast[(sequence[element] is Decodable in Cbor)^{tactic, decodable}]:
       collectionDecodable[Vector, element]
 
-  given mapDecodable: [key: Decodable in Text, element]
+  given mapDecodable: [key: {Decodable in Text, Discernible}, element]
   =>  ( decodable: => (element is Decodable in Cbor)^ )
   =>  ( tactic: Tactic[Cbor.Error] )
   =>  ( (Map[key, element] is Decodable in Cbor)^{tactic, decodable} ) =
@@ -1457,7 +1460,7 @@ object Cbor extends Cbor1, Dynamic:
         case Null       => m"null"
         case Undefined  => m"undefined"
 
-    enum Primitive:
+    enum Primitive derives Discernible:
       case Integer, Float, ByteString, TextString, Array, Map, Tag, Boolean, Null, Undefined
 
     object Reason:

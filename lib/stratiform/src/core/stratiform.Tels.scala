@@ -79,7 +79,7 @@ object Tels extends Tels2:
   // its keyword and type at the use site; SelectRef references a named
   // SelectDefinition; Exclude is a layer-only operation that removes a
   // variant from the merged SelectDefinition.
-  sealed trait Member
+  sealed trait Member derives Discernible
 
   // `key` marks the identifying field of the enclosing Struct (§20:
   // E219–E221 at schema level, E314 at instance level; monotone under
@@ -114,6 +114,11 @@ object Tels extends Tels2:
     // where it is not.
     def same(that: Index): Boolean =
       def identity(path: Text): Telp | Text = safely(Telp.parse(path)).or(path)
+
+      // A path is a TELP or a text, never both, and each is compared as it compares itself.
+      given pathOrText: ((Telp | Text) is Discernible) =
+        scala.Universal.cast[(Telp | Text) is Discernible](proscenium.Equatable.Universal)
+
       paths.map(identity) == that.paths.map(identity)
 
   case class SelectRef
@@ -152,7 +157,7 @@ object Tels extends Tels2:
       patterns:   Array[Text]^{} = Array.empty,
       width:      Optional[Int] = Unset,
       intern:     Boolean = false )
-  extends Type
+  extends Type derives Discernible
 
   case object Flag extends Type
 

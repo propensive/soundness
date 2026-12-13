@@ -45,7 +45,7 @@ object Elaboration:
   // The resolved given the compiler supplied for one synthesized `using` argument: the head
   // symbol's qualified name (for a derived instance, the derivation method's) and the
   // argument's widened type.
-  case class Instance(name: Text, tpe: Syntax)
+  case class Instance(name: Text, tpe: Syntax) derives Discernible
 
   // Scans a typed tree for the call sites the typer elaborated beyond what was written,
   // recording each call's inferred type arguments and synthesized `using` arguments. The
@@ -150,3 +150,4 @@ case class Elaboration
     end:            Int,
     typeArguments:  List[Syntax],
     givenArguments: List[Elaboration.Instance] )
+derives Discernible

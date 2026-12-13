@@ -33,6 +33,7 @@
 package octogenarian
 
 import anticipation.*
+import denominative.nil
 import aperture.*
 import contingency.*
 import galilei.*
@@ -558,26 +559,25 @@ private[octogenarian] object Transfer:
       val current: Optional[Git.Hash] = remoteMap.at(intent.remote)
       val forced = intent.force || force == Git.Push.Force.Always
 
-      lease.filter(_(0) == intent.remote).head match
-        case (_, expected) if expected != current => (intent, Left(t"stale info"))
+      val leased: Optional[(Text, Optional[Git.Hash])] = lease.filter(_(0) == intent.remote).head
 
-        case _ =>
-          intent.to match
-            case to: Git.Hash =>
-              current match
-                case from: Git.Hash =>
-                  if from == to then (intent, Right(Git.Push.Outcome.UpToDate))
-                  else if !fastForward(from, to) then
-                    if forced then (intent, Right(Unset)) else (intent, Left(t"non-fast-forward"))
-                  else
-                    (intent, Right(Unset))
+      if leased.lay(false)(_(1) != current) then (intent, Left(t"stale info")) else
+        intent.to match
+          case to: Git.Hash =>
+            current match
+              case from: Git.Hash =>
+                if from == to then (intent, Right(Git.Push.Outcome.UpToDate))
+                else if !fastForward(from, to) then
+                  if forced then (intent, Right(Unset)) else (intent, Left(t"non-fast-forward"))
+                else
+                  (intent, Right(Unset))
 
-                case _ => (intent, Right(Unset))
+              case _ => (intent, Right(Unset))
 
-            case _ =>
-              current match
-                case from: Git.Hash => (intent, Right(Unset))
-                case _              => (intent, Left(t"remote ref does not exist"))
+          case _ =>
+            current match
+              case from: Git.Hash => (intent, Right(Unset))
+              case _              => (intent, Left(t"remote ref does not exist"))
 
     val decided = all.map(decide(_))
 
@@ -597,7 +597,7 @@ private[octogenarian] object Transfer:
       RefUpdate(intent.remote, Git.Backend.Expectation(remoteMap.at(intent.remote)), intent.to)
 
     val results =
-      if pending == Nil then Nil
+      if pending.nil then Nil
       else
         def read(hash: Git.Hash): (Git.Object.Kind, Data) = Store.readOr(context.objects, hash)
         peer.upload(objects, read(_), pending.map(update(_)), activity)

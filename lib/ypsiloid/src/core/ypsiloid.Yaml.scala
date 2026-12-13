@@ -2771,10 +2771,11 @@ object Yaml extends Yaml1, Dynamic:
       current.hold:
         val mk = current.mark
 
-        val isBom =
-          current.more && current.unsafeDatum(using Unsafe) == (-17).toByte &&
-            { current.next(); current.more && current.unsafeDatum(using Unsafe) == (-69).toByte } &&
-            { current.next(); current.more && current.unsafeDatum(using Unsafe) == (-65).toByte }
+        // The cursor is over bytes, so each operand is a byte.
+        def holds(byte: Int): Boolean =
+          current.more && Universal.cast[Byte](current.unsafeDatum(using Unsafe)) == byte.toByte
+
+        val isBom = holds(-17) && { current.next(); holds(-69) } && { current.next(); holds(-65) }
 
         if isBom then current.next() else current.cue(mk)
 
@@ -4580,10 +4581,10 @@ object Yaml extends Yaml1, Dynamic:
 
     // ── Block scalars (|/>) ─────────────────────────────────────────────────
 
-    private enum BlockChomp:
+    private enum BlockChomp derives Discernible:
       case Clip, Strip, Keep
 
-    private enum BlockLineType:
+    private enum BlockLineType derives Discernible:
       case None, Blank, Regular, MoreIndented
 
     private update def parseBlockScalar(literal: Boolean)
@@ -6867,7 +6868,7 @@ object Yaml extends Yaml1, Dynamic:
   object Primitive:
     given communicable: Yaml.Primitive is Communicable = primitive => Message(primitive.show)
 
-  enum Primitive:
+  enum Primitive derives Discernible:
     case Null, Bool, Integer, Decimal, Str, Sequence, Mapping
 
 class Yaml(rootValue: Yaml.Ast, positions: Optional[Yaml.PositionIndex] = Unset)

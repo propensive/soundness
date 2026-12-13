@@ -34,6 +34,6 @@ package urticose
 
 import anticipation.*
 
-enum LocalPart:
+enum LocalPart derives Discernible:
   case Quoted(text: Text)
   case Unquoted(text: Text)

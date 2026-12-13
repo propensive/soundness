@@ -87,7 +87,7 @@ object Framed:
         // [iterator-inner] the untyped field read back as the exclusive iterator it holds
         val next = Universal.cast[Iterator[inbound]^](opened).next()
 
-        if next == Iterator.Exhausted then false else
+        if next.isInstanceOf[Iterator.Exhausted.type] then false else
           // [iterator-inner] the element, separated from the sentinel the union carries
           head = Universal.cast[inbound](next)
           true

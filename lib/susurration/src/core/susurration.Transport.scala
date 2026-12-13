@@ -258,7 +258,7 @@ class Transport(duplex: Duplex, hostname: Text, port: Int)
     val block = encoder.blockSize
     // With an AEAD cipher the length is not encrypted, so the alignment excludes it, as OpenSSH
     // computes it; a cleartext packet aligns its whole length.
-    val aligned = if encoder == Plain then 5 + payload.length else 1 + payload.length
+    val aligned = if Universal.eq(encoder, Plain) then 5 + payload.length else 1 + payload.length
     val padding0 = block - aligned % block
     val padding = if padding0 < 4 then padding0 + block else padding0
 

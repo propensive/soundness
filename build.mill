@@ -82,27 +82,7 @@ object settings:
   // remains.
   val fallbackEquality: Set[String] = Set
     ( // Library and tool modules.
-      "acyclicity.core", "adversaria.core", "anamnesis.core", "anthology.core",
-      "anthology.kotlin", "anthology.link", "anthology.linker", "anthology.scala",
-      "aperture.core", "apoplexy.core", "austronesian.core", "aviation.core", "bitumen.core",
-      "bitumen.jvm", "breviloquence.core", "cacophony.core", "caesura.core", "capricious.core",
-      "cataclysm.core", "cataclysm.fonts", "chiaroscuro.core", "coaxial.core", "coaxial.jvm",
-      "cosmopolite.core", "degustation.core", "dendrology.dag", "dissonance.core",
-      "embarcadero.containerd", "enigmatic.asn1", "enigmatic.core", "escritoire.core",
-      "ethereal.core", "eucalyptus.core", "exoskeleton.args", "exoskeleton.completions",
-      "facsimile.core", "frontier.core", "galilei.core", "galilei.jvm", "gnossienne.core",
-      "harlequin.core", "hellenism.core", "hellenism.jvm", "hieroglyph.core", "honeycomb.core",
-      "iridescence.core", "jacinta.core", "locomotion.core", "mandible.core", "mercator.core",
-      "metamorphose.core", "mosquito.core", "obligatory.core", "obligatory.json",
-      "octogenarian.core", "octogenarian.native", "panopticon.core", "parasite.core",
-      "phalanx.core", "phoenicia.core", "praxinoscope.core", "profanity.core",
-      "punctuation.core", "savagery.core", "sibylline.core", "stenography.core",
-      "stratiform.binaryStaged", "stratiform.checked", "stratiform.core", "stratiform.duplex",
-      "stratiform.staged", "surveillance.core", "susurration.core", "syndesis.core",
-      "tasseomancy.core", "telekinesis.jvm", "telekinesis.sockets", "ultimatum.core",
-      "urticose.core", "vexillology.core", "vivisection.core", "vivisection.eval",
-      "xenophile.kotlin", "xenophile.scalanative", "xenophile.wasm", "xylophone.core",
-      "yossarian.core", "ypsiloid.core", "zeppelin.core",
+
       // Test modules.
       "abacist.test", "abscission.test", "acyclicity.test", "adversaria.test", "ambience.test",
       "anamnesis.test", "anthology.test", "aperture.test", "apoplexy.test", "archimedes.test",

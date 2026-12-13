@@ -45,7 +45,10 @@ object Reachable:
   given topology: [node] => ((Topology[node]^{}) is Reachable by node) =
     _.reachable(_)
 
-  def generic[self, node](nodal: self is Nodal by node): self is Reachable by node =
+  def generic[self, node](nodal: self is Nodal by node)(using node is Discernible)
+  :   self is Reachable by node =
+
+
     (graph, start) => Search.reachable(start, Search.relation(graph)(using nodal))
 
 trait Reachable extends Typeclass.Pure, Operable:

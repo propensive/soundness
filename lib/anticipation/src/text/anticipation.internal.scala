@@ -52,6 +52,10 @@ object internal:
     given stringOrText: ((String | Text) is Discernible) =
       scala.Universal.cast[(String | Text) is Discernible](Discernible.string)
 
+    // A character or a text, each by its own equality, and never one equal to the other.
+    given charOrText: ((Char | Text) is Discernible) =
+      scala.Universal.cast[(Char | Text) is Discernible](proscenium.Equatable.Universal)
+
   object Text extends TextOrString:
     // `caps.Pure` is an erased marker, so `Text` still erases to `String`; this cast is a
     // runtime no-op that lets the capture checker treat `Text` as a pure type.

@@ -264,8 +264,9 @@ object internal:
 
             case _               => false
 
+        // A leaf is a boxed primitive or a string, which compares itself.
         case left =>
-          left == right
+          Universal.equal(left, right)
 
     inline given encodable: [value: Reflection] => value is Encodable in Pojo =
       protointernal.EncodableDerivation.derived

@@ -182,6 +182,17 @@ object Diff:
   case class Error(lineNo: Int, line: Text)(using Diagnostics)
   extends fulminate.Error(78, 1, 0)(m"could not read the diff at line $lineNo: $line")
 
+  object Change:
+    // A change by its kind, its positions and its values. The variants have type parameters, so
+    // the instance is written here rather than derived.
+    given discernible: [element: Discernible, change <: Change[element]] => (change is Discernible) =
+      scala.Universal.cast[change is Discernible]:
+        Discernible.by[Change[element]]:
+          case Del(left, value)                      => (0, left, -1, value, Unset)
+          case Ins(right, value)                     => (1, -1, right, value, Unset)
+          case Par(left, right, value)               => (2, left, right, value, Unset)
+          case Sub(left, right, leftValue, rightValue) => (3, left, right, leftValue, rightValue)
+
   sealed trait Change[+element] extends Product:
     import vacuous.*
 

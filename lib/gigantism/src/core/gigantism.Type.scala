@@ -54,6 +54,10 @@ opaque type Type <: scala.caps.Pure & { type Topic <: AnyKind } =
   AnyRef & scala.caps.Pure & { type Topic <: AnyKind }
 
 object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
+  // As the compiler compares its types: by their structure, where it is the same structure.
+  given discernible: [typ <: Type] => (typ is Discernible) =
+    scala.Universal.cast[typ is Discernible](proscenium.Equatable.Universal)
+
   given typeIsQuoted: [topic <: AnyKind] => Quotes
   =>  Conversion[Type of topic, scala.quoted.Type[topic]] =
     _.quoted

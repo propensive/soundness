@@ -44,6 +44,10 @@ import symbolism.*
 import vacuous.*
 
 object Font:
+  // A font is the object made for it: its provision is a typeclass instance, with no equality.
+  given discernible: [font <: Font] => (font is Discernible) =
+    scala.Universal.cast[font is Discernible](proscenium.equalities.identityEquality[AnyRef])
+
   // FontError → Font.Error
   object Error:
     enum Reason(val number: Int) extends Clarification:
@@ -150,7 +154,8 @@ object Font:
         italic:    Boolean,
         stretches: Stretch.Range,
         axes:      List[Variation.Range],
-        features:  Optional[List[Face.Feature]] ):
+        features:  Optional[List[Face.Feature]] )
+    derives Discernible:
 
       def sets(face: Face): Boolean =
         weights.contains(face.weight) && (if face.slant.upright then upright else italic) &&

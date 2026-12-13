@@ -642,6 +642,8 @@ object Svg:
 
     extension (id: Id) def text: Text = id
 
+    given discernible: Id is Discernible = summon[Text is Discernible]
+
     // An `Id` is a `Text` underneath, so a bare rendering of its text would be indistinguishable
     // from a `Text`; the constructor form names the type it belongs to.
     given inspectable: [id <: Id] => id is Inspectable = id => t"Svg.Id(${(id: Id).text.inspect})"
@@ -652,6 +654,12 @@ object Svg:
   // subtypes to its file, so they nest together or not at all.
   object Def:
     given encodable: [definition <: Def] => definition is Encodable in Xml = _.markup
+
+    private val marked: Def is Discernible = Discernible.by[Def](_.markup)
+
+    // By the markup a definition is written as.
+    given discernible: [definition <: Def] => (definition is Discernible) =
+      scala.Universal.cast[definition is Discernible](marked)
 
   sealed trait Def:
     private[savagery] def markup: Xml

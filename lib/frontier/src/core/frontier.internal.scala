@@ -130,8 +130,8 @@ object internal:
     // chain (#2629). An expansion in a search the compiler makes for itself is not one of
     // these, at any depth: its account may be the one reported.
     val trials: Int = compiler.searchHistory.openSearchPairs.count: (candidate, _) =>
-      val symbol: Any = candidate.ref.symbol(using compiler)
-      self.exists { catchAll => (catchAll: Any) == symbol }
+      val symbol: Symbol = Universal.cast[Symbol](candidate.ref.symbol(using compiler))
+      self.exists(_ == symbol)
 
     if trials > 1 then abort(t"contextual value not found")
 

@@ -99,6 +99,11 @@ object internal extends protointernal:
     inline given underlying: [units <: Measure] => Underlying[Quantity[units], Double] = !!
     inline given canEqual: [units <: Measure] => CanEqual[Quantity[units], Quantity[units]] = !!
 
+    // By the bits of the `Double`, as every `Double` is compared: so `0.0` and `-0.0` are two
+    // quantities, and a `NaN` is equal to itself.
+    given discernible: [units <: Measure] => (Quantity[units] is Discernible) =
+      summon[Double is Discernible]
+
     inline def unitsMap[units <: Measure]: Ledger[Text, Int] =
       ${quantitative.internal.collectUnits[units]}
 

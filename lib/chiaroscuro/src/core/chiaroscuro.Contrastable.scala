@@ -95,7 +95,7 @@ object Contrastable:
     given byte: Byte is Contrastable.Foundation = long.juxtaposition(_, _)
     given float: Float is Contrastable.Foundation = double.juxtaposition(_, _)
 
-    given set: [element: Showable] => Set[element] is Contrastable.Foundation =
+    given set: [element: {Showable, Discernible}] => Set[element] is Contrastable.Foundation =
       (left, right) =>
         if left == right then Juxtaposition.Same(left.show) else
           val leftExtra: Set[element] = left.except(right)
@@ -163,7 +163,7 @@ object Contrastable:
     provide[value is Decomposable](Juxtaposition.Same(left.decompose.text))
 
   def juxtaposition(typeName: Text, left: Decomposition, right: Decomposition): Juxtaposition =
-    if left.ref == right.ref then Juxtaposition.Same(left.text) else (left, right) match
+    if Universal.equal(left.ref, right.ref) then Juxtaposition.Same(left.text) else (left, right) match
       case (Decomposition.Primitive(_, left, lRef), Decomposition.Primitive(_, right, rRef)) =>
         Juxtaposition.Different(left, right)
 
@@ -254,7 +254,7 @@ object Contrastable:
     def juxtaposition(left: Self, right: Self): Juxtaposition
 
   trait Protofoundation:
-    given showable: [value: Showable] => value is Contrastable = (left, right) =>
+    given showable: [value: {Showable, Discernible}] => value is Contrastable = (left, right) =>
       if left == right then Juxtaposition.Same(left.show)
       else Juxtaposition.Different(left.show, right.show)
 

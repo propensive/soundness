@@ -326,6 +326,7 @@ object Cursor:
     inline def apply(absolute: Long): Mark = absolute
 
     given comparable: Mark is Comparable = Comparable.long
+    given discernible: Mark is Discernible = summon[Long is Discernible]
 
   object Offset:
     inline def apply(line: Ordinal, column: Ordinal): Offset =

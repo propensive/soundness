@@ -120,7 +120,7 @@ object Syntax:
       case OrType(left, right) => elements(left) ++ elements(right)
 
       case repr =>
-        if repr.typeSymbol == defn.NothingClass then scala.Nil else sciList(repr)
+        if Universal.eq(repr.typeSymbol, defn.NothingClass) then scala.Nil else sciList(repr)
 
     annotation.absolve match
       case AppliedType(_, scala.List(argument)) => elements(argument)
@@ -220,11 +220,12 @@ object Syntax:
     import quotes.reflect.*
 
     captureVarBounds(sub, lower, upper).or:
-      if lower == upper then apply(lower)
-      else if lower.typeSymbol == defn.NothingClass && upper.typeSymbol == defn.AnyClass
+      if Universal.equal(lower, upper) then apply(lower)
+      else if Universal.eq(lower.typeSymbol, defn.NothingClass)
+              && Universal.eq(upper.typeSymbol, defn.AnyClass)
       then sub
-      else if lower.typeSymbol == defn.NothingClass then Infix(sub, "<:", apply(upper))
-      else if upper.typeSymbol == defn.AnyClass then Infix(sub, ">:", apply(lower))
+      else if Universal.eq(lower.typeSymbol, defn.NothingClass) then Infix(sub, "<:", apply(upper))
+      else if Universal.eq(upper.typeSymbol, defn.AnyClass) then Infix(sub, ">:", apply(lower))
       else Infix(Infix(sub, ">:", apply(lower)), "<:", apply(upper))
 
 
@@ -606,7 +607,7 @@ object Syntax:
         case typ@AppliedType(base, arguments0) =>
           if typ.isFunctionType then
             functionSyntax(typ, Nil, false).or(Primitive("<unknown>"))
-          else if typ.typeSymbol == defn.RepeatedParamClass
+          else if Universal.eq(typ.typeSymbol, defn.RepeatedParamClass)
           then
             Suffix(apply(arguments0.head), " *")
           else if arguments0.length == 2 && repr.typeSymbol.flags.is(Flags.Infix)
@@ -676,7 +677,7 @@ object Syntax:
                 Structural(other, Ledger(), Ledger())
 
             member match
-              case TypeBounds(lower, upper) if lower == upper =>
+              case TypeBounds(lower, upper) if Universal.equal(lower, upper) =>
                 refined.copy(types = refined.types.define(name, apply(lower)))
 
               case _ =>

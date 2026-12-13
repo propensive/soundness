@@ -72,7 +72,7 @@ def editor
   Pane.Widget(Sizing(fraction, minWidth, maxWidth, minHeight, maxHeight), EditorField(initial))
 
 // A leaf panel hosting an interactive, focusable selection menu.
-def menu[item: Showable]
+def menu[item: {Showable, Discernible}]
   ( options:   List[item],
     current:   item,
     fraction:  Double        = 1.0,

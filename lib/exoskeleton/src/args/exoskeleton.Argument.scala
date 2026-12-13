@@ -43,7 +43,7 @@ import vacuous.*
 import murmuration.to
 
 object Argument:
-  enum Format:
+  enum Format derives Discernible:
     case Full, FlagSuffix, EqualityPrefix, EqualitySuffix
     case CharFlag(index: Ordinal)
 

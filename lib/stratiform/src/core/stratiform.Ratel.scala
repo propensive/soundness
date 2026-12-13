@@ -151,7 +151,12 @@ object Ratel:
   // ahead of those it does, and `Validators` the validators which a schema names, likewise;
   // and `Salvage` lets an owner open an image which was left dirty, once the whole of it has
   // been verified (§10.1).
-  enum Flag derives Discernible:
+  object Flag:
+    // A flag compares itself: the codecs and validators it binds, by which objects they are.
+    given discernible: [flag <: Flag] => (flag is Discernible) =
+      scala.Universal.cast[flag is Discernible](proscenium.Equatable.Universal)
+
+  enum Flag:
     case Verify
     case Canonical
     case Salvage
@@ -2436,7 +2441,7 @@ object Ratel:
 
   // What a record of a `Ratel.Provider` is made over, and what its members are read from: a
   // struct's row, the text of a scalar, the number of times a flag occurs, or nothing.
-  enum Cell derives Discernible:
+  enum Cell:
     case Struct(row: Row)
     case Value(text: Text)
     case Flag(count: Long)
@@ -2635,10 +2640,10 @@ object Ratel:
     def repeated(name: Text, cell: Cell)(using Tactic[Ratel.Error]): List[Cell] =
       panic(m"a RaTEL record is read in the context of its reader")
 
-    def absent(cell: Cell): Boolean = cell == Cell.Absent
+    def absent(cell: Cell): Boolean = Universal.eq(cell, Cell.Absent)
 
     override def required(name: Text, cell: Cell)(using Tactic[Ratel.Error]): Cell =
-      if cell == Cell.Absent then fail(Error.Reason.Absent(name)) else cell
+      if Universal.eq(cell, Cell.Absent) then fail(Error.Reason.Absent(name)) else cell
 
     override def accessWith(name: Text, cell: Cell)
       ( using access: Reader^, tactic: Tactic[Ratel.Error] )

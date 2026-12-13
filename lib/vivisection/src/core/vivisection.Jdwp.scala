@@ -76,6 +76,8 @@ object Jdwp:
   opaque type Ref[+kind <: Ref.Kind] = Long
 
   object Ref:
+    given discernible: [kind <: Ref.Kind] => (Ref[kind] is Discernible) = summon[Long is Discernible]
+
     sealed trait Kind
     sealed trait Object extends Kind
     sealed trait Thread extends Object
@@ -117,7 +119,7 @@ object Jdwp:
       case 3 => Array
       case _ => Class
 
-  enum TypeTag(val id: Byte):
+  enum TypeTag(val id: Byte) derives Discernible:
     case Class     extends TypeTag(1)
     case Interface extends TypeTag(2)
     case Array     extends TypeTag(3)
@@ -211,7 +213,7 @@ object Jdwp:
       case ArrayTag | ObjectTag | StringTag | ThreadTag | GroupTag | LoaderTag | ClassTag0 => true
       case _                                                                               => false
 
-  enum Tag(val id: Char):
+  enum Tag(val id: Char) derives Discernible:
     case ArrayTag   extends Tag('[')
     case ByteTag    extends Tag('B')
     case CharTag    extends Tag('C')
@@ -256,7 +258,7 @@ object Jdwp:
 
   // A tagged value read from or written to a frame slot, field, or array. Primitives are decoded
   // eagerly; references stay as identifiers for the semantics layer to interpret.
-  enum Value:
+  enum Value derives Discernible:
     case OfByte(byte: Byte)
     case OfChar(char: Char)
     case OfDouble(double: Double)

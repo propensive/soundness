@@ -137,7 +137,12 @@ object Tls:
             while iterator.hasNext do
               val entry = iterator.next().nn
 
-              if entry.size == 2 && entry.get(0) == Integer.valueOf(2) then entry.get(1) match
+              // A DNS name is the kind numbered 2.
+              val named = entry.get(0) match
+                case kind: Integer => kind.intValue == 2
+                case _             => false
+
+              if entry.size == 2 && named then entry.get(1) match
                 case name: String => names = name.tt.lower :: names
                 case _            => ()
       catch case _: jsc.CertificateParsingException => ()

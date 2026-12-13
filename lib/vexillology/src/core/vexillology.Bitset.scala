@@ -52,7 +52,11 @@ import symbolism.*
 // counts the members, and traversal gives them in ascending order.
 object Bitset:
   // By the bits which are set, as `java.util.BitSet` compares itself: it has no instance of
-  // its own, so it is compared by its `equals` and hashed by its `hashCode`.
+  // its own, so it is compared by its `equals` and hashed by its `hashCode`. It is mutable,
+  // but a `Bitset` never changes the one it holds.
+  private given javaBitset: (ju.BitSet is Discernible) =
+    scala.Universal.cast[ju.BitSet is Discernible](proscenium.Equatable.Universal)
+
   given discernible: Bitset is Discernible = Discernible.by[Bitset](_.bits)
 
   val empty: Bitset = new Bitset(ju.BitSet())

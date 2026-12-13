@@ -75,5 +75,5 @@ case class Factoradic(number: BigInt) derives Discernible:
           val next = (current/head).toInt
           recur(current - next*head, tail, next :: result)
 
-    if number == 0 then Nil
+    if number == BigInt(0) then Nil
     else recur(number, Factorial.sequence(Factorial.magnitude(number) - 1), Nil)

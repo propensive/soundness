@@ -852,7 +852,7 @@ trait Tel2 extends Tel3:
 
       Tel.compound(t"", Array.empty, entryList.to[Array])
 
-  given mapDecodable: [key, value]
+  given mapDecodable: [key: Discernible, value]
   =>  ( keyCodec:   (key is Tel.Decodable)^,
         valueCodec: (value is Tel.Decodable)^,
         tactic:     Tactic[Tel.Error] )

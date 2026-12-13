@@ -760,7 +760,7 @@ object Xml extends Tag.Container
   // value types. A missing child is handed the `Absent` sentinel, so a
   // primitive registers a focused error and an `Optional` value reads as
   // `Unset`, exactly as a missing product field does.
-  given mapDecodable: [key, value]
+  given mapDecodable: [key: Discernible, value]
   =>  ( keyDecodable:   => (key is Decodable in Xml)^,
         valueDecodable: => (value is Decodable in Xml)^ )
   =>  Map[key, value] is Decodable in Xml =

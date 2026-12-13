@@ -530,6 +530,7 @@ object Matrix:
 
     def solve(rhs: Vector[element, n])
       ( using zeroic:         element is Zeroic,
+              discernible:    element is Discernible,
               subtraction:    element is Subtractable by element to element,
               multiplication: element is Multiplicable by element to element,
               divisible:      element is Divisible by element to element,
@@ -661,6 +662,7 @@ object Matrix:
               subtraction:    element is Subtractable by element to element,
               divisible:      element is Divisible by element to element,
               zeroic:         element is Zeroic,
+              discernible:    element is Discernible,
               classTag:       ClassTag[element] )
     :   Optional[Matrix[element, n, n]] =
 
@@ -948,6 +950,7 @@ class Matrix[element, rows <: Int, columns <: Int]
 
   def rank
     ( using zeroic:         element is Zeroic,
+            discernible:    element is Discernible,
             subtraction:    element is Subtractable by element to element,
             multiplication: element is Multiplicable by element to element,
             divisible:      element is Divisible by element to element )

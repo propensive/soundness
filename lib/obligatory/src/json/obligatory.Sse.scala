@@ -74,7 +74,7 @@ object Sse:
           cursor.next()
 
           cursor.lay(cursor.grab(start, end)): char =>
-            if char == Lf then cursor.next() yet cursor.grab(start, end) else frame(start)
+            if Universal.cast[Char](char) == Lf then cursor.next() yet cursor.grab(start, end) else frame(start)
         else if cursor.mark == start then
           Unset
         else

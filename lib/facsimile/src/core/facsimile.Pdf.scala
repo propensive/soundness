@@ -615,16 +615,16 @@ object Pdf:
           case number: Double => (true, number, List[Byte]())
           case string         => (false, 0.0, Universal.cast[Data](string).to[List])
 
-    enum LineCap:
+    enum LineCap derives Discernible:
       case Butt, Round, Square
 
-    enum LineJoin:
+    enum LineJoin derives Discernible:
       case Miter, Round, Bevel
 
-    enum FillRule:
+    enum FillRule derives Discernible:
       case NonZero, EvenOdd
 
-    enum TextRenderMode:
+    enum TextRenderMode derives Discernible:
       case Fill, Stroke, FillStroke, Invisible, FillClip, StrokeClip, FillStrokeClip, Clip
 
     // Interprets one lexed instruction as a typed operator. Unknown operators become
@@ -939,7 +939,8 @@ object Pdf:
     ( left:   Quantity[Points[1]],
       bottom: Quantity[Points[1]],
       right:  Quantity[Points[1]],
-      top:    Quantity[Points[1]] ):
+      top:    Quantity[Points[1]] )
+  derives Discernible:
 
     import symbolism.*
 

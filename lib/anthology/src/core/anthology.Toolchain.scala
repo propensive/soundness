@@ -207,6 +207,11 @@ object Toolchain:
   // type configuring it and its default configuration. Tools are inert values: the capabilities
   // their execution needs (asynchrony, system properties, a working directory) flow through
   // `run`'s context rather than being captured at construction.
+  object Tool:
+    // A tool compares itself: each is an object, or a case class of what configures it.
+    given discernible: [tool <: Tool] => (tool is Discernible) =
+      scala.Universal.cast[tool is Discernible](proscenium.Equatable.Universal)
+
   trait Tool:
     import ambience.*
     import anticipation.*

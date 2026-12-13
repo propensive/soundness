@@ -59,6 +59,10 @@ object internal:
 
     def set(using enumerable: enumeration is Enumerable): Set[enumeration] =
       var value: Long = flags
+      // The cases of an enumeration are its values, each one object, so a case is itself.
+      given cases: (enumeration is Discernible) =
+        scala.Universal.cast[enumeration is Discernible](proscenium.equalities.identityEquality[AnyRef])
+
       val pool = Pool[enumeration]()
 
       while (value != 0) do

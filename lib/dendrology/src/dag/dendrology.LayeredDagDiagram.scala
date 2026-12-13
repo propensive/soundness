@@ -87,6 +87,7 @@ object LayeredDagDiagram:
   def apply[graph, node](dag: graph)
     ( using nodal:       graph is Nodal by node,
             topological: graph is Topological,
+            discernible: node is Discernible,
             ranking:     Ranking )
   :   LayeredDagDiagram[node] =
 

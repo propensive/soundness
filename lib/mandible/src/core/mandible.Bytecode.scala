@@ -165,6 +165,7 @@ object Bytecode:
 
   case class Instruction
     ( opcode: Opcode, line: Optional[Int], stack: Optional[List[Frame]], offset: Int )
+  derives Discernible
 
   object Linearized:
     given teletypeable: (palette: BytecodePalette) => List[Linearized] is Teletypeable = lines =>
@@ -799,7 +800,7 @@ object Bytecode:
         val name2 = StackTrace.rewrite(name.s, true)
         t"invoke·dynamic $name2"
 
-  enum Opcode:
+  enum Opcode derives Discernible:
     case Nop
     case AconstNull
     case IconstM1

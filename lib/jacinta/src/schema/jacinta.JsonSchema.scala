@@ -251,7 +251,7 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
     val schemaMap: Map[Text, JsonSchema] is Json.Decodable =
       // [by-name-receiver]
       caps.unsafe.unsafeAssumePure
-        ( Json.map[Text, JsonSchema](using self)(using summon, jsonError) )
+        ( Json.map[Text, JsonSchema](using self)(using summon, summon, jsonError) )
 
     // Every read below inspects the node's kind first, so that a document written to another
     // draft or dialect — a boolean `exclusiveMinimum`, a schema-valued `additionalProperties`,

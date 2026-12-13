@@ -45,7 +45,8 @@ object DagDiagram:
   // Any graph that admits a topological order: a `Dag`, a frozen `Topology`, a `Hasse`.
   def apply[graph, node](dag: graph)
     ( using nodal:       graph is Nodal by node,
-            topological: graph is Topological )
+            topological: graph is Topological,
+            discernible: node is Discernible )
   :   DagDiagram[node] =
 
     val nodes = proscenium.List.iterator(dag.linearized).to(Vector)

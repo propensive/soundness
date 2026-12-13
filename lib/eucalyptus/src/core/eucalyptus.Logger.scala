@@ -51,7 +51,13 @@ object Logger:
   // destination it is given, so a `given` re-evaluated on each summon (a context-parameterised
   // given is a method, not a lazy val) reuses the same resource instead of leaking a fresh thread
   // per log call, while a site which makes loggers for several destinations gets one spool each.
-  private val registry: Registry.Shared[(Codepoint, Any), Relay[?]] = Registry.Shared()
+  //
+  // A destination may be of any type, so it is keyed by its own `equals`.
+  private val registry: Registry.Shared[(Codepoint, Any), Relay[?]] =
+    given destination: (Any is Discernible) =
+      scala.Universal.cast[Any is Discernible](proscenium.Equatable.Universal)
+
+    Registry.Shared()
 
   def apply[eventType, loggingType, format, target]
     ( destination: target,

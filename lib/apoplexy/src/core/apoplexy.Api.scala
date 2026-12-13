@@ -196,7 +196,7 @@ object Api:
     // quote wall), so the `invoke` macro cannot write `content[Data]` and have it mean `Data`.
     def data(mediaType: MediaType, value: Data): Api.Body = content[Data](mediaType, value)
 
-  enum Body derives Discernible:
+  enum Body:
     case Empty
     case Content(mediaType: MediaType, spring: Spring[Data])
 

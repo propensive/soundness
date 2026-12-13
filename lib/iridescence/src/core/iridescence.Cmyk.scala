@@ -44,5 +44,6 @@ object Cmyk:
 
   given srgb: Cmyk is Perceptual in Srgb = _.to[Cmy].to[Srgb]
 
-case class Cmyk(cyan: Double, magenta: Double, yellow: Double, key: Double) extends Color:
+case class Cmyk(cyan: Double, magenta: Double, yellow: Double, key: Double) extends Color
+derives Discernible:
   type Form = Cmyk

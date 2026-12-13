@@ -58,7 +58,7 @@ extends Watcher uses parasite.unsupervised:
 
   import probates.awaitProbate
 
-  private case class Entry(directory: Boolean, modified: Long, size: Long)
+  private case class Entry(directory: Boolean, modified: Long, size: Long) derives Discernible
 
   private def scan(directory: jnf.Path, filter: Text -> Boolean): Map[Text, Entry] =
     Optional(directory.toFile.nn.listFiles()).let: files =>

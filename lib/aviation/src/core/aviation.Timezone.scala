@@ -75,5 +75,5 @@ object Timezone:
   case class Error(name: Text)(using Diagnostics)
   extends fulminate.Error(73, 10, 0)(m"the name $name does not refer to a known timezone")
 
-case class Timezone private(name: Text) extends Findable:
+case class Timezone private(name: Text) extends Findable derives Discernible:
   def stdlib: jt.ZoneId = jt.ZoneId.of(name.s).nn

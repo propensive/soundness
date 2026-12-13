@@ -50,7 +50,7 @@ import jacinta.*
 import prepositional.*
 import rudiments.*
 import proscenium.dysasymptotics.linearSize
-import probably.*
+import probably.{Entry, *}
 import serpentine.*
 import superlunary.*
 import vacuous.*

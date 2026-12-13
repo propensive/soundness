@@ -43,7 +43,7 @@ import vacuous.*
 // and linear indexing into the list are proportionate.
 import proscenium.dysasymptotics.{linearAccess, linearSize}
 
-case class SelectMenu[item](options: List[item], current: item)
+case class SelectMenu[item: Discernible](options: List[item], current: item)
 extends Question[item]:
   import Keypress.*
 

@@ -188,7 +188,7 @@ case class Kotlinc[version <: Kotlinc.Versions](options: List[Kotlinc.Option[ver
     // `ClassTag` witnesses a union element, so the native `to[Array]` cannot build it.
     compiler.parseArguments(arguments.map(_.s).stdlib.toArray, parsed)
     val exit = compiler.exec(collector, Services.EMPTY.nn, parsed).nn
-    val success = exit == ExitCode.OK
+    val success = Universal.eq(exit, ExitCode.OK)
 
     if success then process.put(Compiler.Progress(1.0, t"kotlinc"))
     process.put(if success then Compiler.Result.Success else Compiler.Result.Failure)

@@ -55,7 +55,11 @@ object internal:
       . map(_.narrow[operand])
       . reverse
 
-    '{Set(${Term.variadic[operand](found)}*)}
+    // An annotation is an instance of any class, which compares itself.
+    '{
+        Set(${Term.variadic[operand](found)}*)
+          ( using scala.Universal.cast[operand is Discernible](proscenium.Equatable.Universal) )
+      }
 
   def general[operand <: StaticAnnotation: Lucid, self: Lucid, plane: Lucid, limit: Lucid]
   :   Macro[(self is Annotated by operand on plane under limit)] =

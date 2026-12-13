@@ -104,6 +104,7 @@ object internal:
 
     object DnsLabel:
       given showable: DnsLabel is Showable = identity(_)
+      given discernible: DnsLabel is Discernible = summon[Text is Discernible]
 
       def apply(text: Text): DnsLabel = text
 
@@ -170,6 +171,7 @@ object internal:
       import MacAddress.Error.Reason.*
 
       inline given underlying: Underlying[MacAddress, Long] = !!
+      given discernible: MacAddress is Discernible = summon[Long is Discernible]
       given showable: MacAddress is Showable = _.text
       // Unascribed, so the parameter infers as `Self` — see the note on `EmailAddress`'s
       // `inspectable`: an ascribed parameter fails the anon-class expansion under `-scalajs`.
@@ -235,6 +237,10 @@ object internal:
 
     object Port:
       inline given underlying: Underlying[Port, Int] = !!
+
+      // For a port of any refinement, as `tcp"docker"` is.
+      given discernible: [port <: Port] => (port is Discernible) =
+        Universal.cast[port is Discernible](summon[Int is Discernible])
       // A port is routinely refined more than once — `tcp"docker"` is a
       // `Port over Tcp of 2375` — and `Self` is invariant, so this covers every subtype of
       // `Port`, as `inspectable` does.
@@ -353,7 +359,13 @@ object internal:
   // text for each address or name of that kind. The instance sits in a parent of `Ipv6`'s
   // companion, where a `Host` finds it, beneath the instance `Ipv6` derives, so that an `Ipv6`
   // is still compared by its own.
-  trait HostDiscernible:
+  // An IP address of either version, as the host it is; below `hostDiscernible`, which serves any
+  // search for a supertype of the union.
+  trait IpAddressDiscernible:
+    given ipAddressDiscernible: ((Ipv4 | Ipv6) is Discernible) =
+      scala.Universal.cast[(Ipv4 | Ipv6) is Discernible](Ipv6.hostDiscernible)
+
+  trait HostDiscernible extends IpAddressDiscernible:
     given hostDiscernible: urticose.Host is Discernible = Discernible.by[urticose.Host]
       ( host => host match
           case _: Hostname => 0

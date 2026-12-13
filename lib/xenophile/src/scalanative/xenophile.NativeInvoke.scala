@@ -128,7 +128,7 @@ object NativeInvoke extends Materializer:
     val cstringType = parameters(dlopen).head.head.info
     val ptrByteType = Type.Applied(required(t"scala.scalanative.unsafe.Ptr").tpe, Type[Byte])
 
-    enum Kind:
+    enum Kind derives Discernible:
       case Plain, Str, Address
 
     def cType(tpe: Foreign.Type): (Type, Kind) = tpe match

@@ -40,7 +40,7 @@ import codepages.utf8Codepage
 // product, repeated `List`/`Set` fields with and without defaults, `Optional`, `Map`, an enum
 // and a recursive type. The values asserted are secondary; the suite's job is to compile.
 object CheckedTests extends Suite("tel-checked", m"Stratiform capture-checked derivation tests"):
-  case class Language(form: Text, flag: List[Text] = Nil)
+  case class Language(form: Text, flag: List[Text] = Nil) derives Discernible
   case class Script(language: Language, classpath: List[Text] = Nil) derives Discernible
   case class Plain(form: Text, count: Int) derives Discernible
   case class Sets(names: Set[Text]) derives Discernible
@@ -118,7 +118,7 @@ object CheckedTests extends Suite("tel-checked", m"Stratiform capture-checked de
       val troupe: Tel = t"player Bottom\n  part Pyramus\nplayer Snug\n".read[Tel]
       val image: Ratel = troupe.ratel(schema)
 
-      case class Player(name: Text, part: Optional[Text])
+      case class Player(name: Text, part: Optional[Text]) derives Discernible
 
       // A view as a file lends it: tracked, and confined to whoever was lent it.
       def parts(view: Offheap^): List[Optional[Text]] =

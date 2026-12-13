@@ -50,13 +50,14 @@ object Variation:
 
     extension (axis: Axis) def tag: Text = axis
 
+    given discernible: Axis is Discernible = summon[Text is Discernible]
     given showable: Axis is Showable = _.tag
     given inspectable: Axis is Inspectable = axis => t"Variation.Axis(${axis.tag.inspect})"
 
   opaque type Axis = Text
 
   // The values a font admits on one of its axes.
-  case class Range(axis: Axis, lower: Double, upper: Double):
+  case class Range(axis: Axis, lower: Double, upper: Double) derives Discernible:
     def contains(value: Double): Boolean = value >= lower && value <= upper
 
 // A position on one axis of a variable font. The registered weight, width, italic and slant

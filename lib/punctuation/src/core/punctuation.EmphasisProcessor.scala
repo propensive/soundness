@@ -216,7 +216,9 @@ private[punctuation] object EmphasisProcessor:
           var opener: InlineNode | Null = curNode.prev
           var matched = false
 
-          while opener != null && opener != floor && opener != stackBottom && !matched do
+          // Nodes are linked and changed in place, so each is told apart by which object it is.
+          while opener != null && !Universal.eq(opener, floor) && !Universal.eq(opener, stackBottom)
+                && !matched do
             val openerNode = opener
 
             openerNode.data match
@@ -235,7 +237,7 @@ private[punctuation] object EmphasisProcessor:
                   val children = mutable.ListBuffer[InlineNode]()
                   var cursor: InlineNode | Null = openerNode.next
 
-                  while cursor != null && cursor != curNode do
+                  while cursor != null && !Universal.eq(cursor, curNode) do
 
                     val n = cursor
                     val nx = n.next

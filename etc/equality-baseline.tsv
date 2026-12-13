@@ -5,6 +5,7 @@ lib/acyclicity/src/bench/acyclicity.Benchmarks.scala	0	0	0	0	0	6	0
 lib/acyclicity/src/bench/acyclicity.StdlibDag.scala	0	0	0	0	0	7	0
 lib/anthology/src/core/anthology.Toolchain.scala	0	0	0	0	0	4	0
 lib/anticipation/src/text/anticipation.internal.scala	0	0	0	0	6	0	0
+lib/austronesian/src/core/austronesian.internal.scala	1	0	0	0	0	0	0
 lib/beneficence/src/plugin/beneficence.GivensPhase.scala	0	0	0	0	0	7	0
 lib/beneficence/src/plugin/beneficence.GivensWriter.scala	0	0	0	0	0	2	0
 lib/beneficence/src/plugin/beneficence.TestsIndex.scala	0	0	0	0	0	6	0
@@ -12,6 +13,7 @@ lib/breviloquence/src/core/breviloquence.Cbor.scala	1	0	0	0	1	0	0
 lib/breviloquence/src/core/breviloquence.inlining.scala	0	0	0	0	0	4	0
 lib/chaparral/src/test/chaparral.Notary.scala	0	0	0	0	0	18	0
 lib/chaparral/src/test/chaparral_test.scala	0	0	0	0	0	2	0
+lib/chiaroscuro/src/core/chiaroscuro.Contrastable.scala	1	0	0	0	0	0	0
 lib/degustation/src/tasty/degustation.Universe.scala	0	0	0	0	0	1	0
 lib/degustation/src/test/degustation.Atomizer.scala	0	0	0	0	0	2	0
 lib/denominative/src/core/denominative.Applicable.scala	0	0	0	0	0	2	0
@@ -83,7 +85,8 @@ lib/sedentary/src/core/sedentary.StressSearch.scala	0	0	0	0	0	2	0
 lib/serpentine/src/core/serpentine.Case.scala	0	1	0	0	0	0	0
 lib/stenography/src/core/stenography.Bindings.scala	0	0	0	0	0	5	0
 lib/stenography/src/core/stenography.Designator.scala	0	0	0	0	0	2	0
-lib/stenography/src/core/stenography.internal.scala	0	0	0	0	0	6	0
+lib/stenography/src/core/stenography.Syntax.scala	2	0	0	0	0	0	0
+lib/stenography/src/core/stenography.internal.scala	2	0	0	0	0	6	0
 lib/stratiform/src/core/stratiform.SchemaResolver.scala	0	0	0	0	0	2	0
 lib/stratiform/src/core/stratiform.Tels2.scala	0	0	0	0	0	2	0
 lib/surveillance/src/core/surveillance.JavaBaseWatcher.scala	0	0	0	0	0	2	0

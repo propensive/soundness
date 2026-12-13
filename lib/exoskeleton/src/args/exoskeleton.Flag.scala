@@ -118,11 +118,11 @@ extends Topical derives Discernible:
 
 
   def matches(key: Argument): Boolean =
-    val flag =
+    val flag: Optional[Text | Char] =
       if key().starts(t"--") then key().skip(2) else if key().starts(t"-")
       then key()(Sec) else Unset
 
-    flag == name || aliases.has(flag)
+    flag.let { flag => flag == name || aliases.has(flag) }.or(false)
 
   // Plain readers for code which cannot use `apply()`: inside another `inline def`, a
   // `transparent inline` call is not expanded when the body is typed, so its result has the

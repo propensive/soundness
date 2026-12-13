@@ -68,6 +68,9 @@ object ContentLength:
       def fail(): Nothing = abort(Framing.Error(Framing.Error.Reason.ShortRead))
       def lower(byte: Byte): Byte = if byte >= 65 && byte <= 90 then (byte + 32).toByte else byte
 
+      // The cursor's operand type is abstract, but over `Data` it is always a byte.
+      inline def current(): Byte = Universal.cast[Byte](cursor.unsafeDatum(using Unsafe))
+
       val name: Text = t"content-length"
 
       def frame(): Optional[Data] =
@@ -78,17 +81,17 @@ object ContentLength:
           while !blank do
             if cursor.finished then fail()
 
-            if cursor.unsafeDatum(using Unsafe) == cr then
+            if current() == cr then
               cursor.next()
-              if cursor.finished || cursor.unsafeDatum(using Unsafe) != lf then fail()
+              if cursor.finished || current() != lf then fail()
               cursor.next()
               blank = true
             else
               var matches = true
               var index = 0
 
-              while !cursor.finished && cursor.unsafeDatum(using Unsafe) != colon do
-                val byte = lower(Universal.cast[Byte](cursor.unsafeDatum(using Unsafe)))
+              while !cursor.finished && current() != colon do
+                val byte = lower(current())
                 if index >= name.length || byte != name.s.charAt(index).toByte then matches = false
                 index += 1
                 cursor.next()
@@ -97,13 +100,13 @@ object ContentLength:
               if cursor.finished then fail()
               cursor.next()
 
-              while !cursor.finished && cursor.unsafeDatum(using Unsafe) == space do cursor.next()
+              while !cursor.finished && current() == space do cursor.next()
 
               var value = 0
               var digits = false
 
-              while !cursor.finished && cursor.unsafeDatum(using Unsafe) != cr do
-                val byte = Universal.cast[Byte](cursor.unsafeDatum(using Unsafe))
+              while !cursor.finished && current() != cr do
+                val byte = current()
 
                 if matches && byte >= 48 && byte <= 57 then
                   value = value*10 + (byte - 48)
@@ -113,7 +116,7 @@ object ContentLength:
 
               if cursor.finished then fail()
               cursor.next()
-              if cursor.finished || cursor.unsafeDatum(using Unsafe) != lf then fail()
+              if cursor.finished || current() != lf then fail()
               cursor.next()
 
               if matches && digits then length = value

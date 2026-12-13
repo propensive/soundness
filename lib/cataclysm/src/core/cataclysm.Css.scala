@@ -179,6 +179,9 @@ object Css:
     given addable: Style is Addable by Style to Style =
       Addable: (left, right) => Style.of(left.properties + right.properties)
 
+    // By its properties, in order.
+    given discernible: Style is Discernible = Discernible.by[Style](_.properties)
+
   class Style private (val properties: List[(Text, Text)]):
     // `declaration` is a named method rather than a lambda: an interpolation inside a lambda
     // passed to a collection combinator runs its implicit search while the combinator's element

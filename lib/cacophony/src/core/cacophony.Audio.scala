@@ -46,6 +46,11 @@ import turbulence.*
 import vacuous.*
 import zephyrine.*
 
+// The JDK's audio encodings, compared by their names as they compare themselves. Their type is
+// the JDK's, with no companion of ours, so the instance is given here, for this library alone.
+private[cacophony] given audioEncodingDiscernible: (jss.AudioFormat.Encoding is Discernible) =
+  scala.Universal.cast[jss.AudioFormat.Encoding is Discernible](proscenium.Equatable.Universal)
+
 object Audio:
   def apply[streamable: Streamable by Data over Credit](input: streamable)
   :   Audio raises Audio.Error =

@@ -92,7 +92,7 @@ object Permutation:
 
   // PermutationError → Permutation.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case BaseRange(value: Int, base: Int)        extends Reason(1)
       case DuplicateIndex(index: Int, element: Int) extends Reason(2)
       case InvalidIndex(last: Int, max: Int)       extends Reason(3)

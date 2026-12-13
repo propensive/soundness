@@ -173,7 +173,7 @@ private def plaintextExchange
     // explicit — a framed body, or none at all — and neither side asked to
     // close: an unframed body was delimited by the server closing.
     val framed: Boolean =
-      response.body == Http.Body.Empty ||
+      Universal.eq(response.body, Http.Body.Empty) ||
         response.textHeaders.exists: header =>
           val key = header.key.lower
 

@@ -173,6 +173,7 @@ object Compiler:
       span:       Optional[Span],
       markup:     Optional[Text]          = Unset,
       code:       Optional[fulminate.Bolt] = Unset )
+  derives Discernible
 
 trait Compiler:
   // The version of the compiler this drives, as the compiler itself reports it (`3.9.0-p16`,
