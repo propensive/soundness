@@ -235,8 +235,21 @@ object Discernible extends Aggregate:
       then children.map(_.termRef)
       else scala.List(tpe)
 
+    // An enum which is a member of objects only, and whose every case is a singleton, is so
+    // expanded on its own, too: its values are its cases, compared by identity, as a union of
+    // objects is. One declared in a method or a class is not, since its cases cannot be named
+    // from wherever the instance is made.
+    def static(symbol: Symbol): Boolean =
+      symbol.exists
+      && (symbol.isPackageDef || symbol.flags.is(Flags.Module) && static(symbol.owner))
+
     val parts = members(TypeRepr.of[self])
-    val all = if parts.length < 2 then parts else parts.flatMap(cases(_))
+
+    val all =
+      if parts.length > 1 then parts.flatMap(cases(_))
+      else parts.flatMap: part =>
+        val symbol = part.typeSymbol
+        if symbol.exists && static(symbol.maybeOwner) then cases(part) else scala.List(part)
     val nulls = all.filter(_ =:= TypeRepr.of[Null])
     val objects = all.flatMap(singleton(_))
     val soles = all.filter { tpe => !nulls.contains(tpe) && singleton(tpe).isEmpty }.flatMap(sole(_))

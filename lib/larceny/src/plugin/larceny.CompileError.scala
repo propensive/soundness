@@ -65,10 +65,12 @@ object CompileError:
     def apply(level: Int): Importance =
       if level >= 0 && level < values.length then fromOrdinal(level) else Error
 
-  enum Importance:
+  // Compared, and used as keys, by the tests which read the errors a compilation reports. The
+  // component is compiled without Proscenium as a root import, so the typeclass is named.
+  enum Importance derives proscenium.Discernible:
     case Info, Warning, Error
 
-  enum Reason:
+  enum Reason derives proscenium.Discernible:
     case NoExplanation
     case EmptyCatchOrFinallyBlock                                                          // old
     case EmptyCatchBlock
@@ -313,7 +315,8 @@ case class CompileError
     focus:      String,
     start:      Int,
     offset:     Int,
-    importance: CompileError.Importance = CompileError.Importance.Error ):
+    importance: CompileError.Importance = CompileError.Importance.Error )
+derives proscenium.Discernible:
 
   def point: Int = start + offset
 
