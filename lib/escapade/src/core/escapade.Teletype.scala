@@ -57,7 +57,9 @@ trait TextualDiscernible:
 // `Text | Teletype` is in scope and would be found for a `Text` or a `Teletype` in place of
 // their own.
 private[escapade] object TextualTeletype:
-  val teletype: Teletype is Discernible = Discernible.derived[Teletype]
+  // A given, so that the projection to a `Teletype` below finds it rather than the companion's,
+  // which is initialized from this object and would wait on it.
+  given teletype: Teletype is Discernible = Discernible.derived[Teletype]
 
   val discernible: (Text | Teletype) is Discernible = Discernible.by[Text | Teletype]
     ( value => value match
