@@ -45,8 +45,43 @@ enum Humour:
 enum Tragedy:
   case Hamlet, Macbeth, Othello, Lear, Coriolanus, Timon, Titus, Cymbeline
 
+// A type with an `Extractable` of its own at the top level, built on the one for `Int`.
+case class Percent(value: Int)
+
+given percentExtractable: (Text is Extractable to Int) => Text is Extractable to Percent =
+  case As[Int](number) if number >= 0 && number <= 100 => Percent(number)
+  case _                                               => Unset
+
+// And one whose instance is in its companion.
+object Act:
+  given extractable: Text is Extractable to Act =
+    case t"I"   => Act(1)
+    case t"II"  => Act(2)
+    case t"III" => Act(3)
+    case _      => Unset
+
+case class Act(number: Int)
+
 object Tests extends Suite("decode", m"Distillate Tests"):
   def run(): Unit =
+    test(m"A top-level Extractable is found by As"):
+      t"42" match
+        case As[Percent](percent) => percent.value
+        case _                    => -1
+    . assert(_ == 42)
+
+    test(m"A top-level Extractable declines a value out of range"):
+      t"142" match
+        case As[Percent](percent) => percent.value
+        case _                    => -1
+    . assert(_ == -1)
+
+    test(m"An Extractable in a companion is found by As"):
+      t"III" match
+        case As[Act](act) => act.number
+        case _            => -1
+    . assert(_ == 3)
+
     test(m"Extract an int"):
       t"123" match
         case As[Int](n) => n

@@ -42,7 +42,19 @@ import fulminate.Hazard
 import prepositional.*
 import vacuous.*
 
-object Extractable:
+// `As[result]` asks for an instance on the singleton type of the value it is matching, and the
+// instances here are written for every subtype of their subject (`[text <: Text]`) so that it
+// finds them. An instance written in the plain way, `Text is Extractable to Percent`, is one
+// for `Text` alone; this gives it to a singleton of that type too. It is in a parent of the
+// companion, so that an instance for the singleton itself is always preferred.
+trait Extractable2:
+  given singleton: [value, singleton <: value & Singleton, result]
+  =>  ( extractable: value is Extractable to result )
+  =>  singleton is Extractable to result =
+
+    value => extractable.extract(value)
+
+object Extractable extends Extractable2:
   given decodable: [text <: Text, result]
   =>  ( decodable: Tactic[Hazard]^ ?=> result is Decodable in Text )
   =>  ( (text is Extractable to result)^{decodable} ) =
