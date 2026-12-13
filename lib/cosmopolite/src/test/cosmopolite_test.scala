@@ -95,3 +95,28 @@ object Tests extends Suite("i18n", m"Cosmopolite tests"):
         given Locale[pl] = Locale(pl)
         first
       . assert(_ == t"oz")
+
+    suite(m"Polyglot values"):
+      test(m"a translation keeps every language whatever locale is in scope"):
+        given Locale[en] = Locale(en)
+        val greeting = en(t"Hello") | fr(t"Bonjour") | de(t"Hallo")
+        greeting.values.size
+      . assert(_ == 3)
+
+      test(m"a translation is read in the language of the locale"):
+        val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
+        def welcome(using Locale[en & fr]): Text = greeting()
+        (welcome(using Locale(en)), welcome(using Locale(fr)))
+      . assert(_ == (t"Hello", t"Bonjour"))
+
+      test(m"a locale for a language the translation lacks is rejected"):
+        demilitarize:
+          val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
+          def welcome(using Locale[en & fr]): Text = greeting()
+          welcome(using Locale(de))
+      . assert(!_.nil)
+
+      test(m"a locale is of the language it is made from"):
+        demilitarize:
+          val locale: Locale[en & fr] = Locale(de)
+      . assert(!_.nil)
