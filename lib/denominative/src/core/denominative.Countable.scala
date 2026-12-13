@@ -67,7 +67,7 @@ object Countable:
     override def nil(self: ArrayBuffer[element]): Boolean = self.isEmpty
 
   given option: [element] => Option[element] is Countable:
-    def size(self: Option[element]): Int = if self == None then 0 else 1
+    def size(self: Option[element]): Int = if self.isEmpty then 0 else 1
     override def nil(self: Option[element]): Boolean = self.isEmpty
 
   // `List#size` is O(n), so the `Countable` instance is gated behind `Dysasymptotic.LinearSize`;

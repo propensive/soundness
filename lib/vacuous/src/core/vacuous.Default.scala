@@ -44,7 +44,7 @@ object Default:
   given text: Default[Text] = () => "".tt
   given string: Default[String] = () => ""
   given list: [element] => Default[List[element]] = () => Nil
-  given set: [element] => Default[Set[element]] = () => Set()
+  given set: [element: Discernible] => Default[Set[element]] = () => Set()
   given sequence: [element] => Default[Sequence[element]] = () => Sequence()
 
 // `scala.caps.Pure` directly (not `Typeclass.Pure`): `Default` is parameterized covariantly

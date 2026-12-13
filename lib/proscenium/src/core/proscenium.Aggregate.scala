@@ -188,6 +188,7 @@ object Aggregate:
   final class Unordered[self] private[proscenium] (part: Discernible)
   extends Discernible.Derived[self]:
     private val each = erased(part)
+
     private def elements(value: self): SetTable[Any] = scala.Universal.cast[SetTable[Any]](value)
 
     def digest(value: self): Long =
@@ -228,6 +229,7 @@ object Aggregate:
   extends Discernible.Derived[self]:
     private val keys = erased(key)
     private val values = erased(value)
+
     private def entries(map: self): MapTable[Any, Any] =
       scala.Universal.cast[MapTable[Any, Any]](map)
 
@@ -376,6 +378,106 @@ object Aggregate:
     def word(value: Unit): Long = 0L
     private[proscenium] override def native: Boolean = true
 
+  // A set of the standard library's, by its elements whatever their order: equal when each
+  // element of one has an equal element in the other and they are as many. The elements are
+  // bucketed by their hashes, so that a comparison is linear.
+  final class Unsorted[self] private[proscenium] (part: Discernible)
+  extends Discernible.Derived[self]:
+    private val each = erased(part)
+
+    private def elements(value: self): sci.Iterable[Any] =
+      scala.Universal.cast[sci.Iterable[Any]](value)
+
+    def digest(value: self): Long =
+      val all = elements(value)
+
+      val sum = all.foldLeft(0L): (sum, element) => sum + Discernible.finish(each.digest(element))
+
+      Discernible.step(sum, all.size.toLong)
+
+    def hash(value: self): Long = Discernible.finish(digest(value))
+
+    def hash(value: self, seed: Long): Long =
+      Discernible.finish(Discernible.step(seed, digest(value)))
+
+    def equal(left: self, right: self): Boolean =
+      val lefts = elements(left)
+      val rights = elements(right)
+
+      lefts.size == rights.size && locally:
+        val buckets = scala.collection.mutable.LongMap[sci.List[Any]]()
+
+        rights.foreach: element =>
+          val code = each.hash(element)
+          buckets(code) = element :: buckets.getOrElse(code, sci.Nil)
+
+        lefts.forall: element =>
+          buckets.getOrElse(each.hash(element), sci.Nil).exists(each.equal(element, _))
+
+    def residual(left: self, right: self): Boolean = equal(left, right)
+
+  // A map of the standard library's, by its entries whatever their order.
+  final class Associative[self] private[proscenium] (key: Discernible, value: Discernible)
+  extends Discernible.Derived[self]:
+    private val keys = erased(key)
+    private val values = erased(value)
+
+    private def entries(map: self): sci.Map[Any, Any] =
+      scala.Universal.cast[sci.Map[Any, Any]](map)
+
+    def digest(map: self): Long =
+      val all = entries(map)
+
+      val sum = all.foldLeft(0L): (sum, entry) =>
+        sum + Discernible.finish(Discernible.step(keys.digest(entry(0)), values.digest(entry(1))))
+
+      Discernible.step(sum, all.size.toLong)
+
+    def hash(map: self): Long = Discernible.finish(digest(map))
+    def hash(map: self, seed: Long): Long = Discernible.finish(Discernible.step(seed, digest(map)))
+
+    def equal(left: self, right: self): Boolean =
+      val lefts = entries(left)
+      val rights = entries(right)
+
+      lefts.size == rights.size && locally:
+        val buckets = scala.collection.mutable.LongMap[sci.List[(Any, Any)]]()
+
+        rights.foreach: entry =>
+          val code = keys.hash(entry(0))
+          buckets(code) = entry :: buckets.getOrElse(code, sci.Nil)
+
+        lefts.forall: (key, value) =>
+          buckets.getOrElse(keys.hash(key), sci.Nil).exists: entry =>
+            keys.equal(key, entry(0)) && values.equal(value, entry(1))
+
+    def residual(left: self, right: self): Boolean = equal(left, right)
+
+  // The standard library's `Option`: empty, or its one element.
+  final class Optioned[self] private[proscenium] (part: Discernible)
+  extends Discernible.Derived[self]:
+    private val each = erased(part)
+
+    private def option(value: self): scala.Option[Any] =
+      scala.Universal.cast[scala.Option[Any]](value)
+
+    def digest(value: self): Long = option(value) match
+      case scala.Some(element) => Discernible.step(1L, each.digest(element))
+      case _                   => 0L
+
+    def hash(value: self): Long = Discernible.finish(digest(value))
+
+    def hash(value: self, seed: Long): Long =
+      Discernible.finish(Discernible.step(seed, digest(value)))
+
+    def equal(left: self, right: self): Boolean = (option(left), option(right)) match
+      case (scala.Some(left), scala.Some(right)) => each.equal(left, right)
+      case (scala.Some(_), _)                    => false
+      case (_, scala.Some(_))                    => false
+      case _                                     => true
+
+    def residual(left: self, right: self): Boolean = equal(left, right)
+
 // The tuples' instances and `Unit`'s, which have no companion of their own to be given in:
 // `Discernible`'s companion inherits them, and prefers what it gives itself.
 trait Aggregate:
@@ -402,3 +504,44 @@ trait Aggregate:
   =>  ((a, b, c, d, e, f) is Discernible) =
 
     Fieldwise(sci.Vector(a, b, c, d, e, f))
+
+  // The standard library's immutable collections, and a few of its and the JDK's value types,
+  // for code at a boundary with them: a sequence element by element in order, a set and a
+  // map whatever their order, an `Option` by its element. `BigInt`, `BigDecimal`, a `Charset`
+  // and a file's `Path` are values whose own `equals` and `hashCode` are trusted.
+  given stdlibSeq: [element, sequence <: sci.Seq[element]] => (element: Part[element])
+  =>  ( sequence is Discernible ) =
+
+    new Aggregate.Sequential[sequence](element)
+
+  given stdlibSet: [element, set <: sci.Set[element]] => (element: Part[element])
+  =>  ( set is Discernible ) =
+
+    new Aggregate.Unsorted[set](element)
+
+  given stdlibMap: [key, value, map <: sci.Map[key, value]]
+  =>  ( key: Part[key], value: Part[value] )
+  =>  ( map is Discernible ) =
+
+    new Aggregate.Associative[map](key, value)
+
+  given stdlibOption: [element, option <: scala.Option[element]] => (element: Part[element])
+  =>  ( option is Discernible ) =
+
+    new Aggregate.Optioned[option](element)
+
+  // `None` alone has one value, and no element type from which `stdlibOption` could be made.
+  given stdlibNone: (scala.None.type is Discernible) =
+    scala.Universal.cast[scala.None.type is Discernible](Equatable.Universal)
+
+  given bigInt: (scala.math.BigInt is Discernible) =
+    scala.Universal.cast[scala.math.BigInt is Discernible](Equatable.Universal)
+
+  given bigDecimal: (scala.math.BigDecimal is Discernible) =
+    scala.Universal.cast[scala.math.BigDecimal is Discernible](Equatable.Universal)
+
+  given charset: [charset <: java.nio.charset.Charset] => (charset is Discernible) =
+    scala.Universal.cast[charset is Discernible](Equatable.Universal)
+
+  given filePath: [path <: java.nio.file.Path] => (path is Discernible) =
+    scala.Universal.cast[path is Discernible](Equatable.Universal)

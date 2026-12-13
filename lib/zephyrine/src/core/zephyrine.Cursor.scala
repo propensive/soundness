@@ -1228,7 +1228,9 @@ extends caps.Mutable:
     var continue = more
 
     while continue do
-      found = unsafeDatum(using Unsafe) == target
+      // The operand's type is abstract here, and has no instance: a boxed element is compared
+      // as its own `equals` compares it, as it was before equality needed one.
+      found = Universal.equal(unsafeDatum(using Unsafe), target)
       continue = !found && next()
 
     found

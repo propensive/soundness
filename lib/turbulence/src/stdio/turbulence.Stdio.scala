@@ -245,4 +245,6 @@ trait Stdio extends Findable:
   def printErr(text: Text): Unit = err.print(text.s)
   def read(array: scala.Array[Byte]): Int = in.read(array, 0, array.length)
   def read(array: scala.Array[Char]): Int = reader.read(array, 0, array.length)
-  def platform: Boolean = System.out == out && System.in == in && System.err == err
+  // Whether these are the JVM's own streams: the same objects, not streams equal to them.
+  def platform: Boolean =
+    Universal.eq(System.out, out) && Universal.eq(System.in, in) && Universal.eq(System.err, err)

@@ -52,7 +52,7 @@ import Metric.{Dimension, Sense}
 // these to values; one of them (or, for unit tests, the pass/fail status) is the test's
 // headline, used for grids and comparisons. Times are in nanoseconds, memory in bytes,
 // rates in operations per second and fractions in the unit interval.
-enum Metric(val dimension: Dimension, val sense: Sense, val label: Text):
+enum Metric(val dimension: Dimension, val sense: Sense, val label: Text) derives Discernible:
   case Duration extends Metric(Dimension.Time, Sense.LowerIsBetter, t"Time")
   case Mean extends Metric(Dimension.Time, Sense.LowerIsBetter, t"μ")
   case Least extends Metric(Dimension.Time, Sense.LowerIsBetter, t"Min")

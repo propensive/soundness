@@ -98,8 +98,10 @@ extension [value](option: Option[value])
   // `Text`.
   def optional: Optional[value] = option.getOrElse(Unset)
 
-extension [value](value: value)
+extension [value: Discernible](value: value)
   def puncture(point: value): Optional[value] = if value == point then Unset else value
+
+extension [value](value: value)
 
   // The partial function may capture a capability (e.g. a `case x /: y =>` whose extractor raises
   // an error captures the ambient `Tactic`), so it is accepted as a capturing value (`^`).

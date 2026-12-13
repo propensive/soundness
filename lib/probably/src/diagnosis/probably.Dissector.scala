@@ -505,7 +505,7 @@ object Dissector extends Diagnostician:
                       if term.symbol.flags.is(Flags.Module) then Ref(term.symbol.companionModule)
                       else throw Unsupported("the predicate refers to an enclosing instance")
 
-                    case Ident(_) if term.symbol == parameterSymbol =>
+                    case Ident(_) if Universal.eq(term.symbol, parameterSymbol) =>
                       if depth == Depth.Value then live(term) else
                         val id = fresh(parent, term)
                         if subject < 0 then subject = id
@@ -600,7 +600,7 @@ object Dissector extends Diagnostician:
                         val instrument = Instrument(id)
                         val left2 = instrument.transformTerm(left)(Symbol.spliceOwner)
                         val right2 = instrument.transformTerm(right)(Symbol.spliceOwner)
-                        val reversed: Boolean = right.symbol == parameterSymbol
+                        val reversed: Boolean = Universal.eq(right.symbol, parameterSymbol)
                         val leftType = plain(left.tpe)
                         val rightType = plain(right.tpe)
 

@@ -42,22 +42,25 @@ import vacuous.*
 import murmuration.to
 
 object Lexicon:
-  def apply[element]()(using Proximity by Int): Lexicon[element] = new Lexicon[element]:
-    // [field-purity] lexicon var in anonymous Lexicon instance
-    @scala.caps.unsafe.untrackedCaptures
-    private var lexicon: Optional[Lexicon[element]] = Unset
+  def apply[element: Discernible]()(using Proximity by Int): Lexicon[element] =
+    new Lexicon[element]:
+      // [field-purity] lexicon var in anonymous Lexicon instance
+      @scala.caps.unsafe.untrackedCaptures
+      private var lexicon: Optional[Lexicon[element]] = Unset
 
-    def update(key: Text, value: element): Unit =
-      lexicon.let(_.update(key, value)).or:
-        lexicon = Node(key, value)
+      def update(key: Text, value: element): Unit =
+        lexicon.let(_.update(key, value)).or:
+          lexicon = Node(key, value)
 
-    def search(query: Text, radius: Int): Set[element] = lexicon.lay(Set())(_.search(query, radius))
+      def search(query: Text, radius: Int): Set[element] =
+        lexicon.lay(Set())(_.search(query, radius))
 
   def apply(terms: List[Text])(using Proximity { type Triangulable = true } by Int): Lexicon[Text] =
     apply(terms.remap { term => term -> term }.to[Map])
 
 
-  def apply[element](terms: Map[Text, element])(using Proximity { type Triangulable = true } by Int)
+  def apply[element: Discernible](terms: Map[Text, element])
+    ( using Proximity { type Triangulable = true } by Int )
   :   Lexicon[element] =
 
     terms.to[List] match
@@ -67,7 +70,8 @@ object Lexicon:
       case _ => apply()
 
 
-  class Node[element](term: Text, value: element)(using Proximity by Int) extends Lexicon[element]:
+  class Node[element: Discernible](term: Text, value: element)(using Proximity by Int)
+  extends Lexicon[element]:
     val children: Registry.Shared[Int, Lexicon[element]] = Registry.Shared()
 
     def update(key: Text, value: element): Unit =

@@ -79,7 +79,7 @@ trait Axable extends Typeclass.Pure:
 object Axis:
   // The domain kind of an axis: discrete labels presented in declaration order, or
   // integer- or real-valued coordinates presented in numeric order.
-  enum Domain:
+  enum Domain derives Discernible:
     case Discrete, Integral, Decimal
 
   // The erased description of an axis as it is recorded in a report: what selection,
@@ -98,6 +98,7 @@ object Axis:
       values: List[Value],
       least:  Optional[Double] = Unset,
       most:   Optional[Double] = Unset )
+  derives Discernible
 
   def apply[value: Axable](label: Text)(values: value*): Axis[value] =
     new Axis(label, values)

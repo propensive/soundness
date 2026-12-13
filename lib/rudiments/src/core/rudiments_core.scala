@@ -675,12 +675,12 @@ extension [element](sequence: List[element])
     case element :: Nil => element
     case _              => Unset
 
-  def runs: List[List[element]] = runsBy(identity)
+  def runs(using element is Discernible): List[List[element]] = runsBy(identity)
 
-  def runsBy(lambda: element => Any): List[List[element]] =
+  def runsBy[focus: Discernible](lambda: element => focus): List[List[element]] =
     @tailrec
     def recur
-      ( current: Any,
+      ( current: focus,
         todo:    List[element],
         run:     List[element],
         done:    List[List[element]] )

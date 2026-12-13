@@ -738,6 +738,10 @@ object rationalInternal:
     inline given underlying: Underlying[Q64, Long] = caps.unsafe.unsafeErasedValue
     inline given canEqual: CanEqual[Q64, Q64] = CanEqual.derived
 
+    // By its encoding, which is unique to each rational: equal values have equal words.
+    given discernible: Q64 is Discernible =
+      Universal.cast[Q64 is Discernible](summon[Long is Discernible])
+
     // `Q64` dealiases to `Long` here, so arrays of it — as `mosquito`'s `Matrix` builds —
     // are primitive `long[]`s.
     given classTag: ClassTag[Q64] = Universal.cast[ClassTag[Q64]](summon[ClassTag[Long]])

@@ -45,7 +45,14 @@ import symbolism.*
 object internal:
   into opaque type Text <: Matchable & caps.Pure = String & caps.Pure
 
-  object Text:
+  // A value which is either a text or a string: the two are the same at runtime, and are
+  // compared as the string either is. It is inherited by `Text`'s companion, so that the
+  // instance for a text alone is preferred to it wherever both would serve.
+  trait TextOrString:
+    given stringOrText: ((String | Text) is Discernible) =
+      scala.Universal.cast[(String | Text) is Discernible](Discernible.string)
+
+  object Text extends TextOrString:
     // `caps.Pure` is an erased marker, so `Text` still erases to `String`; this cast is a
     // runtime no-op that lets the capture checker treat `Text` as a pure type.
     private inline def make(string: String): Text = Universal.cast[Text](string)

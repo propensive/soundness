@@ -122,7 +122,7 @@ object Reshapable extends Reshapable.Fallback:
   // A `Ledger` rebuilt from pairs remains a `Ledger`, and legitimately `Stable`: insertion
   // order is its identity, so it carries the whole order-sensitive surface (`sort`, `distinct`,
   // `trace`, `zip`).
-  given ledger: [key, value, key2, value2]
+  given ledger: [key, value, key2, value2] => (key2 is Discernible)
   =>  Ledger[key, value] is Reshapable.Stable by (key2, value2) to Ledger[key2, value2] =
     elements =>
       Ledger.build[key2, value2]: ledger =>
@@ -133,7 +133,7 @@ object Reshapable extends Reshapable.Fallback:
     // honestly receive an order-sensitive result, but the insertion-ordered map can — so
     // `map.order(…)` is an ordered map iterating in sorted order. Lower priority than `map`
     // above, so plain reshapes (`filter`, pairwise `bind`) still rebuild the cheaper `Map`.
-    given mapToLedger: [key, value, key2, value2]
+    given mapToLedger: [key, value, key2, value2] => (key2 is Discernible)
     =>  Map[key, value] is Reshapable.Stable by (key2, value2) to Ledger[key2, value2] =
       elements =>
         Ledger.build[key2, value2]: ledger =>

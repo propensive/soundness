@@ -63,5 +63,5 @@ object Tag:
 // Its own type rather than a bare `Text`, so a declaration cannot mistake a description for a
 // tag, and validated at compile time through nomenclature, like a moniker. An `into` type, so
 // a `Name[Tagging]` literal is accepted directly (via `Tag.conversion`).
-into case class Tag(name: Name[Tagging]):
+into case class Tag(name: Name[Tagging]) derives Discernible:
   def text: Text = name

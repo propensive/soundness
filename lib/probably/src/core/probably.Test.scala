@@ -93,7 +93,8 @@ object Test:
       tags:      List[Tag] = Nil,
       // A suite's id (see `Suite`): what a selection, and a path, know it by. Unlike a
       // moniker it need not be a Java identifier, so it is plain text.
-      key:       Optional[Text] = Unset ):
+      key:       Optional[Text] = Unset )
+  derives Discernible:
     val timestamp: Long = System.currentTimeMillis
 
     import textMetrics.uniformMetric

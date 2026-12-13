@@ -582,6 +582,8 @@ object internal:
     inline given s8Conversion: S8Conversion.type = S8Conversion
 
   object U64:
+    given discernible: U64 is Discernible = summon[Long is Discernible]
+
     final val Min: U64 = 0L
     final val Max: U64 = -1L
 
@@ -626,6 +628,8 @@ object internal:
           else JLong.compareUnsigned(left, right) != 1
 
   object S64:
+    given discernible: S64 is Discernible = summon[Long is Discernible]
+
     final val Min: S64 = Long.MinValue
     final val Max: S64 = Long.MaxValue
 
@@ -670,6 +674,8 @@ object internal:
         else inline if strict then (left: Long) < (right: Long) else (left: Long) <= (right: Long)
 
   object U32:
+    given discernible: U32 is Discernible = summon[Int is Discernible]
+
     final val Min: U32 = 0
     final val Max: U32 = -1
 
@@ -714,6 +720,8 @@ object internal:
           else JInt.compareUnsigned(left, right) != 1
 
   object S32:
+    given discernible: S32 is Discernible = summon[Int is Discernible]
+
     final val Min: S32 = Int.MinValue
     final val Max: S32 = Int.MaxValue
 
@@ -758,6 +766,8 @@ object internal:
         else inline if strict then (left: Int) < (right: Int) else (left: Int) <= (right: Int)
 
   object U16:
+    given discernible: U16 is Discernible = summon[Short is Discernible]
+
     final val Min: U16 = 0
     final val Max: U16 = -1
 
@@ -803,6 +813,8 @@ object internal:
         else inline if strict then left2 < right2 else left2 <= right2
 
   object S16:
+    given discernible: S16 is Discernible = summon[Short is Discernible]
+
     final val Min: S16 = Short.MinValue
     final val Max: S16 = Short.MaxValue
 
@@ -851,6 +863,8 @@ object internal:
           else (left: Short) <= (right: Short)
 
   object U8:
+    given discernible: U8 is Discernible = summon[Byte is Discernible]
+
     final val Min: U8 = 0
     final val Max: U8 = -1
 
@@ -895,6 +909,8 @@ object internal:
         else inline if strict then left2 < right2 else left2 <= right2
 
   object S8:
+    given discernible: S8 is Discernible = summon[Byte is Discernible]
+
     final val Min: S8 = Byte.MinValue
     final val Max: S8 = Byte.MaxValue
 
@@ -939,6 +955,8 @@ object internal:
         else inline if strict then (left: Byte) < (right: Byte) else (left: Byte) <= (right: Byte)
 
   object B64:
+    given discernible: B64 is Discernible = summon[Long is Discernible]
+
     // [erased-evidence] underlying evidence for B64
     inline given underlying: Underlying[B64, Long] = caps.unsafe.unsafeErasedValue
 
@@ -974,6 +992,8 @@ object internal:
       b64
 
   object B32:
+    given discernible: B32 is Discernible = summon[Int is Discernible]
+
     // [erased-evidence] underlying evidence for B32
     inline given underlying: Underlying[B32, Int] = caps.unsafe.unsafeErasedValue
 
@@ -996,6 +1016,8 @@ object internal:
       b32
 
   object B16:
+    given discernible: B16 is Discernible = summon[Short is Discernible]
+
     // [erased-evidence] underlying evidence for B16
     inline given underlying: Underlying[B16, Short] = caps.unsafe.unsafeErasedValue
 
@@ -1016,6 +1038,8 @@ object internal:
       b16.toShort
 
   object B8:
+    given discernible: B8 is Discernible = summon[Byte is Discernible]
+
     // [erased-evidence] underlying evidence for B8
     inline given underlying: Underlying[B8, Byte] = caps.unsafe.unsafeErasedValue
 

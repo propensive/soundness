@@ -102,6 +102,10 @@ object internal:
     given subtractable2: Ordinal is Subtractable by Int to Ordinal = Subtractable(_ - _)
     given comparable: Ordinal is Comparable = Comparable.int
 
+    // As the `Int` it is, whatever range it is branded with.
+    given discernible: [ordinal <: Ordinal] => (ordinal is Discernible) =
+      Universal.cast[ordinal is Discernible](summon[Int is Discernible])
+
     // The brand-generic twins: a typeclass's `Self` is exact, so `ordinal + 1` on an
     // `Ordinal in xs.type` finds none of the above. These live here because the companion of a
     // refinement's parent is in its implicit scope, so no import is needed. The results are
@@ -172,6 +176,9 @@ object internal:
     inline def nil: Boolean = size == 0
 
   object Interval:
+    // By the `Long` which packs its start and its count.
+    given discernible: Interval is Discernible = summon[Long is Discernible]
+
     inline def sized(inline start: Int, inline count: Int): Interval =
       if count <= 0 then 0L else (start.toLong & 0xffffffffL) << 32 | (count.toLong & 0xffffffffL)
 

@@ -192,7 +192,7 @@ object Producer:
 
         update def advance(): Boolean =
           ready = source.take().nn
-          ready != Done
+          !ready.isInstanceOf[Done.type]
 
         def current: medium = Universal.cast[medium](ready)
 
@@ -492,9 +492,11 @@ object Producer:
       val name = names(slot)
 
       val encoded: scala.Array[Byte] =
-        if cached != null && name != null
-           && (Universal.eq(name, Universal.cast[AnyRef](text)) || name == text)
-        then Universal.cast[scala.Array[Byte]](cached)
+        val same = name match
+          case string: String => Universal.eq(string, text) || string == text
+          case _              => false
+
+        if cached != null && same then Universal.cast[scala.Array[Byte]](cached)
         else
           val fresh = text.getBytes(java.nio.charset.StandardCharsets.UTF_8).nn
           names(slot) = text
