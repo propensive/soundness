@@ -34,7 +34,7 @@ package symbolism
 
 import soundness.*
 
-case class Vector2(x: Int, y: Int)
+case class Vector2(x: Int, y: Int) derives Discernible
 
 object Vector2:
   given addable: Vector2 is Addable by Vector2 to Vector2 =
@@ -58,7 +58,7 @@ object Vector2:
   given unital: Vector2 is Unital:
     protected def makeOne(): Vector2 = Vector2(1, 1)
 
-case class Chunk(text: Text)
+case class Chunk(text: Text) derives Discernible
 
 object Chunk:
   given concatenable: Chunk is Concatenable by Chunk to Chunk =

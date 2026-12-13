@@ -39,7 +39,7 @@ import proscenium.dysasymptotics.{linearAccess, linearSize} // the suite indexes
 import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 import soundness.sortingAlgorithms.timsort
 
-case class Person(name: Text, age: Int)
+case class Person(name: Text, age: Int) derives Discernible
 
 object Tests extends Suite("core", m"Rudiments Tests"):
   def run(): Unit =

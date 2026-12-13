@@ -50,9 +50,9 @@ case class Credentials(username: Text, password: Text)
 case class NewPet(name: Text, tag: Optional[Text] = Unset)
 case class Photo(url: Text, width: Optional[Int] = Unset, height: Optional[Int] = Unset)
 case class Pet(id: Int, name: Text, tag: Optional[Text] = Unset)
-case class Note(id: Int, text: Text)
+case class Note(id: Int, text: Text) derives Discernible
 case class NewNote(text: Text)
-case class Item(id: Long, name: Text)
+case class Item(id: Long, name: Text) derives Discernible
 case class NewItem(name: Text)
 
 // A test `Http.Backend` that captures the request it is given and replies with a

@@ -78,7 +78,7 @@ case class Lengths
     troilusCressida:    Int,
     merchantOfVenice:   Int,
     theTempestActFive:  Int,
-    loveLaboursLostTwo: Int )
+    loveLaboursLostTwo: Int ) derives Discernible
 
 object Lengths:
   given parsable: Lengths is Json.Parsable = Json.Parsable.derived

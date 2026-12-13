@@ -255,7 +255,7 @@ object Discovery:
       case Browsing(service)   => m"browsing for $service"
       case Resolved(instance)  => m"resolved $instance"
 
-  enum Activity:
+  enum Activity derives Discernible:
     case Probing(name: Dns.Name) extends Activity, Log.Network, Log.Protocol
     case Yielded(name: Dns.Name) extends Activity, Log.Network, Log.Protocol
     case Conflicted(name: Dns.Name) extends Activity, Log.Network, Log.Protocol

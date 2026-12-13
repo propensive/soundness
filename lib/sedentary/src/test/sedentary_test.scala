@@ -67,7 +67,7 @@ def listing(): Runner[Unit] =
 
 // One window of a simulated `StressSearch`: the worker count it ran at, and whether it was an
 // extended (confirmation) window.
-case class Window(count: Int, extended: Boolean)
+case class Window(count: Int, extended: Boolean) derives Discernible
 
 // What a simulated window measured: its throughput, whether it was feasible, and whether it
 // exhausted memory.

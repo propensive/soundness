@@ -70,7 +70,7 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
     ( name:    Text,
       email:   Optional[Text],
       address: Optional[Address],
-      @assign(withPhone) phone: Optional[Text] )
+      @assign(withPhone) phone: Optional[Text] ) derives Discernible
 
   case class Invoice(number: Text, total: Int)
   case class Node(label: Text, child: Optional[Node])

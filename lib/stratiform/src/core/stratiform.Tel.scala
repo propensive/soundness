@@ -1888,7 +1888,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       case Bytes(data: Data)
       case Invalid(message: Text)
 
-    enum Decoded:
+    enum Decoded derives Discernible:
       case Value(text: Text)
       case Failure(message: Text)
 

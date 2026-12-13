@@ -35,4 +35,4 @@ package bitumen
 import anticipation.*
 import vacuous.*
 
-case class UnixGroup(value: Int, name: Optional[Text] = Unset)
+case class UnixGroup(value: Int, name: Optional[Text] = Unset) derives Discernible

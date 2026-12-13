@@ -40,7 +40,7 @@ import urticose.*
 object OAuth:
   // OAuthError → OAuth.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Connection(url: HttpUrl, reason: Connect.Error.Reason) extends Reason(1)
       case InvalidJsonResponse                                   extends Reason(2)
       case UnexpectedHttpStatus(status: Http.Status)             extends Reason(3)

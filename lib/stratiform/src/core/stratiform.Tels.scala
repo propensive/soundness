@@ -2064,7 +2064,7 @@ object Tels extends Tels2:
           case InlineScalar(keyword) =>
             m"the member $keyword has a constrained inline scalar type, which no document can name"
 
-      enum Reason(val number: Int) extends Clarification:
+      enum Reason(val number: Int) extends Clarification derives Discernible:
         case InlineStruct(keyword: Text) extends Reason(1)
         case InlineScalar(keyword: Text) extends Reason(2)
 

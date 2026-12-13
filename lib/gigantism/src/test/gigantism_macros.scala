@@ -733,7 +733,7 @@ enum Humour derives Quotable, Spliceable, Discernible:
 
 sealed trait Departure derives Quotable, Spliceable, Discernible
 case object Pursued extends Departure
-case class Slain(act: Int, by: Player) extends Departure
+case class Slain(act: Int, by: Player) extends Departure derives Discernible
 
 case class Troupe(patron: Text, players: List[Player], humours: Map[Text, Humour])
 derives Quotable, Spliceable, Discernible

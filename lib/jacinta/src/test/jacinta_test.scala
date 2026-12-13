@@ -50,9 +50,9 @@ case class Sonnet(number: Int, firstLine: Text) derives Discernible
 
 case class InvalidState(name: String) extends Exception("Not a valid state: "+name)
 
-case class Empty()
-case class Inner(n: Int)
-case class Outer(inner: Inner)
+case class Empty() derives Discernible
+case class Inner(n: Int) derives Discernible
+case class Outer(inner: Inner) derives Discernible
 case class NamedOuter(name: Text, inner: Inner)
 case class OptLine(line: Option[Int])
 case class OptionalLine(line: Optional[Int])
@@ -68,7 +68,7 @@ enum Choice:
   case First(value: Int)
   case Second(value: Text)
 
-enum Shape:
+enum Shape derives Discernible:
   case Circle(radius: Double)
   case Square(side: Double)
 
@@ -83,29 +83,30 @@ object Prompter:
 
 case class Cue(act: Int, line: Int = Prompter.cues.incrementAndGet())
 
-case class Person(name: Text, age: Int)
-case class Court(lords: List[Person], king: Person, heir: Option[Person])
+case class Person(name: Text, age: Int) derives Discernible
+case class Court(lords: List[Person], king: Person, heir: Option[Person]) derives Discernible
 
-case class CueOption(act: Int, scene: Option[Int])
-case class CueOptional(act: Int, scene: Optional[Int])
+case class CueOption(act: Int, scene: Option[Int]) derives Discernible
+case class CueOptional(act: Int, scene: Optional[Int]) derives Discernible
 
 // Wide enough that a staged parser finds its fields by a perfect hash of their names rather
 // than by comparing with each in turn.
 case class Tally
   ( acts: Int, scenes: Int, lines: Int, songs: Int, deaths: Int, duels: Int, ghosts: Int, fools: Int )
+  derives Discernible
 
-enum Rank:
+enum Rank derives Discernible:
   case Lord(person: Person)
   case King(person: Person)
   case Heir(person: Person)
 
-case class NewCourt(members: List[Rank])
+case class NewCourt(members: List[Rank]) derives Discernible
 
 case class Scene(number: Int, place: String)
 case class Act(number: Int, scenes: List[Scene])
-case class Play(title: String, opening: Act)
+case class Play(title: String, opening: Act) derives Discernible
 
-enum Animal:
+enum Animal derives Discernible:
   case Dog(name: Text)
   case Cat(name: Text)
 

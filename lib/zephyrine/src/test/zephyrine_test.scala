@@ -54,12 +54,12 @@ object network:
   object Preamble:
     given structural: Preamble is Structural = Structural.derived
 
-  case class Extent(left: Short, right: Short)
+  case class Extent(left: Short, right: Short) derives Discernible
 
   object Extent:
     given structural: Extent is Structural = Structural.derived
 
-  case class Envelope(preamble: Preamble, extent: Extent, tail: Byte)
+  case class Envelope(preamble: Preamble, extent: Extent, tail: Byte) derives Discernible
 
   object Envelope:
     given structural: Envelope is Structural = Structural.derived
@@ -74,13 +74,13 @@ object network:
 object intel:
   import byteOrders.littleEndianByteOrder
 
-  case class Preamble(magic: Int, version: Short, flags: Byte)
+  case class Preamble(magic: Int, version: Short, flags: Byte) derives Discernible
 
   object Preamble:
     given structural: Preamble is Structural = Structural.derived
 
   // Mixed order: a little-endian record holding a big-endian one.
-  case class Mixed(count: U16, extent: network.Extent, total: U32)
+  case class Mixed(count: U16, extent: network.Extent, total: U32) derives Discernible
 
   object Mixed:
     given structural: Mixed is Structural = Structural.derived
@@ -1923,7 +1923,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
 
   // A reference-typed record for the boxed-medium (record stream) tests.
-  case class Row(id: Int)
+  case class Row(id: Int) derives Discernible
 
   // A byte intake that gathers everything written to it, with a configurable
   // reported demand, for asserting demand translation.

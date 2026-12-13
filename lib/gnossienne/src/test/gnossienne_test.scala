@@ -36,9 +36,9 @@ import soundness.*
 
 import errorDiagnostics.stackTracesDiagnostics
 
-case class Person(@primary email: Text, name: Text)
+case class Person(@primary email: Text, name: Text) derives Discernible
 
-case class Product(@primary code: Int, description: Text)
+case class Product(@primary code: Int, description: Text) derives Discernible
 
 object Tests extends Suite("references", m"Gnossienne Tests"):
   def run(): Unit =

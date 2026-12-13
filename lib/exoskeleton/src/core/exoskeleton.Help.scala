@@ -156,7 +156,7 @@ case class Help
     // variables it consults, both discovered while the tree was built. Empty for a `Help`
     // constructed by hand.
     statuses:    List[Status]           = Nil,
-    variables:   List[Text]             = Nil ):
+    variables:   List[Text]             = Nil ) derives Discernible:
 
   // The view of this help tree from inside the given subcommand path, as matched during
   // dispatch: the selected node, its command joined to the full path (so the usage line names

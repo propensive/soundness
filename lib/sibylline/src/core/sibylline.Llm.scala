@@ -250,7 +250,7 @@ object Llm:
 
   object Error:
     // The numbers are the `↯/s.126.1.e` subcodes, and are frozen: codes added later append.
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Unreachable          extends Reason(1)
       case Unauthorized         extends Reason(2)
       case Invalid              extends Reason(3)

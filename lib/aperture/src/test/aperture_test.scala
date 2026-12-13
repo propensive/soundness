@@ -45,7 +45,7 @@ trait Bin
 case class Ref(name: Text)
 case class Sole(name: Text)
 
-enum TestFlag:
+enum TestFlag derives Discernible:
   case Fast, Careful
 
 class DocHandle(val name: Text, val flags: List[TestFlag]) extends caps.ExclusiveCapability:

@@ -756,7 +756,7 @@ object Lsp:
 
       Json.Decodable(Morphology.Whole): json => DiagnosticSeverity.fromOrdinal(json.as[Int] - 1)
 
-  enum DiagnosticSeverity:
+  enum DiagnosticSeverity derives Discernible:
     case Error, Warning, Information, Hint
 
   object MessageType:

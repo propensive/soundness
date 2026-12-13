@@ -213,13 +213,13 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
   sealed trait Temporal
   case class Date(day: Int, month: Month, year: Int) extends Temporal
-  case class Time(hour: Int, minute: Int, second: Int) extends Temporal
+  case class Time(hour: Int, minute: Int, second: Int) extends Temporal derives Discernible
 
   enum Tree derives Presentation, Eq:
     case Leaf
     case Branch(value: Int, left: Tree, right: Tree)
 
-  case class Person(name: Text = t"Lear", age: Int = 80, male: Boolean = true)
+  case class Person(name: Text = t"Lear", age: Int = 80, male: Boolean = true) derives Discernible
   case class User(person: Person, email: Text = t"lear@example.com")
 
   enum SumOnlyEnum:

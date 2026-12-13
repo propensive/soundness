@@ -66,7 +66,7 @@ object Oci:
 
   // OciError → Oci.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case MissingLayout extends Reason(1)
       case UnsupportedLayout(version: Text) extends Reason(2)
       case MissingIndex extends Reason(3)

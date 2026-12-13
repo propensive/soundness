@@ -168,7 +168,7 @@ object Typescript:
 
   // TypescriptError → Typescript.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Syntax(detail: Text, near: Text)  extends Reason(1)
       case Unsupported(construct: Text)      extends Reason(2)
       case Duplicate(name: Text)             extends Reason(3)

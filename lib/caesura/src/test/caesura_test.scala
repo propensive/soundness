@@ -545,18 +545,18 @@ object Tests extends Suite("dsv", m"Caesura tests"):
       . assert(_ == t"target person")
 
 
-case class Play(title: Text, place: Text)
-case class DirectPlay(title: Text, place: Text)
+case class Play(title: Text, place: Text) derives Discernible
+case class DirectPlay(title: Text, place: Text) derives Discernible
 object DirectPlay:
   given parsable: DirectPlay is Dsv.Parsable = Dsv.Parsable.derived
 
-case class DirectStat(name: Text, count: Int, note: Optional[Text])
+case class DirectStat(name: Text, count: Int, note: Optional[Text]) derives Discernible
 object DirectStat:
   given parsable: DirectStat is Dsv.Parsable = Dsv.Parsable.derived
-case class Season(rate: Double, opener: Play, weeks: Int, closer: Play)
-case class Hail(name: Text, greeting: Text)
-case class Greeting(word: Text, name: Optional[Text])
-case class Tally(name: Text, count: Optional[Int])
+case class Season(rate: Double, opener: Play, weeks: Int, closer: Play) derives Discernible
+case class Hail(name: Text, greeting: Text) derives Discernible
+case class Greeting(word: Text, name: Optional[Text]) derives Discernible
+case class Tally(name: Text, count: Optional[Int]) derives Discernible
 // Not a case class, so that no product decoder is derived for it: it is read from one cell.
 class Motto(val text: Text)
 object Motto:

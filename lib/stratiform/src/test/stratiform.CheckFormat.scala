@@ -46,7 +46,7 @@ import vacuous.*
 
 object CheckFormat:
 
-  enum CheckTree:
+  enum CheckTree derives Discernible:
     case Struct(name: Text, fields: List[(Text, CheckTree)])
     case Sequence(items: List[CheckTree])
     case Variant(name: Text, payload: Optional[CheckTree])

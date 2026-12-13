@@ -39,19 +39,19 @@ import soundness.*
 import apparitions.spectral
 
 case class Courtier(name: Text, age: Int)
-case class Tragedy(title: Text, hero: Courtier, cast: List[Courtier])
+case class Tragedy(title: Text, hero: Courtier, cast: List[Courtier]) derives Discernible
 
 // A type whose rendering is supplied by its companion: the suite which fails on one says
 // nothing about how it is to be shown.
-case class Ghost(name: Text)
+case class Ghost(name: Text) derives Discernible
 
 object Ghost:
   given inspectable: Ghost is Inspectable = ghost => t"the ghost of ${ghost.name}"
 
 // Two more, rendered by instances which are NOT in their implicit scope: one imported at the
 // top of this file, and one a member of the object its suite is written in.
-case class Spectre(name: Text)
-case class Witch(name: Text)
+case class Spectre(name: Text) derives Discernible
+case class Witch(name: Text) derives Discernible
 
 object apparitions:
   given spectral: Spectre is Inspectable = spectre => t"the spectre of ${spectre.name}"

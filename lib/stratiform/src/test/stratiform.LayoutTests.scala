@@ -45,18 +45,19 @@ import proscenium.dysasymptotics.linearSize // the suite reads list sizes; the c
 object LayoutTests extends Suite("tel-layout", m"Stratiform derived layout tests"):
   case class Role
     ( @key name: Text, play: Text, @encoding(t"u32") lines: Optional[Int], @intern kind: Text )
+    derives Discernible
 
-  case class Cast(@index(t"/play") @index(t"/kind", t"/play") role: List[Role])
+  case class Cast(@index(t"/play") @index(t"/kind", t"/play") role: List[Role]) derives Discernible
 
   // A type with no layout annotations, whose schema is what it was before there were any.
   case class Part(name: Text, lines: Optional[Int])
   case class Troupe(part: List[Part])
 
   case class Sealed(@encoding(t"base-256") @width(4) mark: Text)
-  case class Tagged(@intern tags: List[Text])
+  case class Tagged(@intern tags: List[Text]) derives Discernible
 
-  case class Tally(name: Text, @encoding(t"u32") count: Int)
-  case class Tallies(@encoding(t"u32") counts: List[Int])
+  case class Tally(name: Text, @encoding(t"u32") count: Int) derives Discernible
+  case class Tallies(@encoding(t"u32") counts: List[Int]) derives Discernible
 
   // Declarations which the derivation refuses, each where its schema is asked for.
   case class Padded(@width(4) @intern mark: Text)

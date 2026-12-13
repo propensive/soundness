@@ -480,7 +480,7 @@ object Certificate:
         case Reason.NotAuthority =>
           m"a certificate in it was issued by one that is not an authority"
 
-      enum Reason(val number: Int) extends Clarification:
+      enum Reason(val number: Int) extends Clarification derives Discernible:
         case Empty        extends Reason(1)
         case Malformed    extends Reason(2)
         case Expired      extends Reason(3)

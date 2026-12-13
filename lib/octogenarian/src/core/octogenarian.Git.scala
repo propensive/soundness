@@ -785,7 +785,7 @@ object Git:
       // remote's refs were seen to have.
       case Lease(expectations: Map[Git.Ref, Stale[Optional[Git.Hash]]])
 
-    enum Outcome:
+    enum Outcome derives Discernible:
       case Updated(from: Git.Hash, to: Git.Hash, forced: Boolean)
       case Created(to: Git.Hash)
       case Deleted(from: Git.Hash)

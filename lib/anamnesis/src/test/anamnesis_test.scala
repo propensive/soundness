@@ -39,7 +39,7 @@ import strategies.throwUnsafely
 case class Cabinet(name: Text)
 case class Shelf(name: Text)
 case class Box(name: Text)
-case class Pencil(name: Text)
+case class Pencil(name: Text) derives Discernible
 
 val top = Shelf(t"top")
 val middle = Shelf(t"middle")

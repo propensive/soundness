@@ -102,7 +102,7 @@ object Glob:
       case Specific(chars, inverse) =>
         chars.flatMap(Exact(_).regex).mkString(s"[${if inverse then "^" else ""}", "", "]")
 
-case class Glob(tokens: Glob.Token*):
+case class Glob(tokens: Glob.Token*) derives Discernible:
   lazy val regex: Text = Text(tokens.map(_.regex).mkString)
 
   // Matches the whole of `text`, on the backend selected by an imported `Regex.Backend`

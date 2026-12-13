@@ -36,9 +36,9 @@ import soundness.*
 
 case class Colour(name: Text)
 
-case class Shape(name: Text)
+case class Shape(name: Text) derives Discernible
 
-case class Missing(name: Text)
+case class Missing(name: Text) derives Discernible
 
 class Lonely
 

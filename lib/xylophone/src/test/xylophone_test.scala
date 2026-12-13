@@ -40,8 +40,8 @@ import errorDiagnostics.stackTracesDiagnostics
 import threads.virtualThreads
 import probates.cancelProbate
 
-case class Person(name: Text, age: Int)
-case class Play(title: Text, hero: Person)
+case class Person(name: Text, age: Int) derives Discernible
+case class Play(title: Text, hero: Person) derives Discernible
 
 case class Book(title: Text, @attribute isbn: Text) derives Discernible
 case class Bibliography(author: Text, book: Book) derives Discernible

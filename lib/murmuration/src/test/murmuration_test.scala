@@ -46,7 +46,7 @@ import proscenium.{List, Set, Map, Sequence, Ledger}
 
 // A type whose order is expressed only as a stdlib `Ordering`, for checking that the bridge in
 // `Comparable`'s companion still makes it sortable.
-case class Suit(rank: Int)
+case class Suit(rank: Int) derives Discernible
 
 // A collection whose `Countable` lies about how many elements it has, so that the size `sort`
 // takes from it is exercised as the hint it is rather than the promise it looks like.

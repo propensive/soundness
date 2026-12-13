@@ -153,7 +153,7 @@ class FakeModel(route: (Http.Method, Text, Int) -> Http.Response) extends Http.B
     route(method, path, attempt)
 
 // A structured answer type for these tests; `Verdict` is a probably name in the umbrella.
-case class Appraisal(ticker: Text, rating: Text)
+case class Appraisal(ticker: Text, rating: Text) derives Discernible
 
 object AnthropicTests extends Suite("anthropic", m"Anthropic dialect tests"):
   import Llm.{Content, Role, Stop, Usage}

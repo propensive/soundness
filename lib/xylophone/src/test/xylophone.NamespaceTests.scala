@@ -39,12 +39,12 @@ import errorDiagnostics.stackTracesDiagnostics
 import dynamicAccess.dynamicXml
 
 @xmlns("urn:shop")
-case class Order(id: Int, item: Item, note: Text)
+case class Order(id: Int, item: Item, note: Text) derives Discernible
 
-case class Item(sku: Text, quantity: Int)
+case class Item(sku: Text, quantity: Int) derives Discernible
 
 @xmlns("urn:shop")
-case class Ticket(id: Int, @unqualified reference: Text)
+case class Ticket(id: Int, @unqualified reference: Text) derives Discernible
 
 @xmlns("urn:shop", qualified = false)
 case class Receipt(id: Int, total: Int)
