@@ -37,10 +37,17 @@ import spectacular.*
 
 object IntercardinalWind:
   given showable: IntercardinalWind is Showable =
-    case Northeast => t"↗"
-    case Southeast => t"↘"
-    case Southwest => t"↙"
-    case Northwest => t"↖"
+    case Northeast => t"NE"
+    case Southeast => t"SE"
+    case Southwest => t"SW"
+    case Northwest => t"NW"
+
+  // A bearing of eight points is a union, which has no companion of its own; the companions
+  // of its members are in its implicit scope, so the instance for the union lives here.
+  // Each case names its instance: `wind.show` here would find this one again.
+  given compassShowable: [wind <: CardinalWind | IntercardinalWind] => wind is Showable =
+    case wind: CardinalWind      => CardinalWind.showable.text(wind)
+    case wind: IntercardinalWind => IntercardinalWind.showable.text(wind)
 
 enum IntercardinalWind:
   case Northeast, Southeast, Southwest, Northwest

@@ -122,6 +122,14 @@ object Tests extends Suite("geo", m"Geodesy tests"):
         (ArcMinute*60.0).radians
       . assert(near(_, Degree.radians))
 
+      test(m"an angle is scaled by an integer on either side"):
+        ((30*ArcMinute).radians, (ArcMinute*30).radians, (30L*ArcMinute).radians)
+      . assert(_ == ((30.0*ArcMinute).radians, (ArcMinute*30.0).radians, (30.0*ArcMinute).radians))
+
+      test(m"an angle is divided by an integer"):
+        ((Degree/60).radians, (Degree/60L).radians)
+      . assert(_ == (ArcMinute.radians, ArcMinute.radians))
+
       test(m"a degree is 3600 arcseconds"):
         (ArcSecond*3600.0).radians
       . assert(near(_, Degree.radians))
@@ -168,13 +176,28 @@ object Tests extends Suite("geo", m"Geodesy tests"):
       . assert(_ == t"45.0°")
 
     suite(m"Winds"):
-      test(m"cardinal winds render as arrows"):
+      test(m"cardinal winds render as their abbreviations"):
         List(North, East, South, West).map(_.show)
-      . assert(_ == List(t"↑", t"→", t"↓", t"←"))
+      . assert(_ == List(t"N", t"E", t"S", t"W"))
 
-      test(m"intercardinal winds render as diagonal arrows"):
+      test(m"intercardinal winds render as their abbreviations"):
         List(Northeast, Southeast, Southwest, Northwest).map(_.show)
-      . assert(_ == List(t"↗", t"↘", t"↙", t"↖"))
+      . assert(_ == List(t"NE", t"SE", t"SW", t"NW"))
+
+      test(m"half-winds render as their abbreviations"):
+        List(NorthNortheast, EastSoutheast, SouthSouthwest, WestNorthwest).map(_.show)
+      . assert(_ == List(t"NNE", t"ESE", t"SSW", t"WNW"))
+
+      test(m"a bearing of eight points is shown whichever point it lands on"):
+        List(0, 45, 90).map { degrees => Compass[8](Angle.degrees(degrees)).show }
+      . assert(_ == List(t"N", t"NE", t"E"))
+
+      test(m"a bearing of sixteen points is shown whichever point it lands on"):
+        Compass.points16.to[List].map { wind => (wind: Compass[16]).show }
+      . assert: winds =>
+          winds == List
+            ( t"N", t"NNE", t"NE", t"ENE", t"E", t"ESE", t"SE", t"SSE", t"S", t"SSW", t"SW", t"WSW",
+              t"W", t"WNW", t"NW", t"NNW" )
 
     suite(m"Compass.points4"):
       test(m"lists the cardinal winds clockwise from north"):
@@ -272,13 +295,13 @@ object Tests extends Suite("geo", m"Geodesy tests"):
           near(latitude, -33.8688, 1e-6) && near(longitude, 151.2093, 1e-6)
 
       test(m"a location from microdegrees matches one from angles"):
-        val location = Location(-33868800, 151209300)
+        val location = Location.microdegrees(-33868800, 151209300)
         (location.latitude.degrees, location.longitude.degrees)
       . assert: (latitude, longitude) =>
           near(latitude, -33.8688, 1e-6) && near(longitude, 151.2093, 1e-6)
 
       test(m"a western location from microdegrees is negative"):
-        Location(40712800, -74006000).longitude
+        Location.microdegrees(40712800, -74006000).longitude
       . assert(nearDegrees(_, -74.006))
 
       test(m"a location encodes as latitude and longitude"):
