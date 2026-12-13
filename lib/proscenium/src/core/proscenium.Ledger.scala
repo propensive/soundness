@@ -163,6 +163,18 @@ object Ledger:
   def read[key, value](ledger: Ledger[key, value], index: key): value | Null =
     ledger.getOrElse[value | Null](index, null)
 
+  // The checked read in one probe, as `Map.probe` is: the value for `index`, or `absent`, with
+  // the key hashed once.
+  @scala.annotation.internal.distinct
+  def probe[key, value, absent](ledger: Ledger[key, value], index: key, absent: absent)
+  :   value | absent =
+
+    val found = ledger.getOrElse[Any](index, Missing)
+    if Universal.eq(Universal.cast[AnyRef](found), Missing) then absent
+    else Universal.cast[value](found)
+
+  private object Missing
+
   def define[key, value](ledger: Ledger[key, value], index: key, value0: value)
   :   Ledger[key, value] =
 

@@ -126,13 +126,16 @@ object Applicable:
     def access(value: Self, index: key): value = Map.at(value, index)
     override def probe(value: Self, index: key): Optional[value] = Map.probe(value, index, Unset)
 
-  given ledger: [key, value] => Ledger[key, value] is Applicable:
+  given ledger: [key, value] => Ledger[key, value] is Probing:
     type Self = Ledger[key, value]
     type Operand = key
     type Result = value
 
     def contains(value: Self, index: key): Boolean = Ledger.defines(value, index)
     def access(value: Self, index: key): value = Ledger.at(value, index)
+
+    override def probe(value: Self, index: key): Optional[value] =
+      Ledger.probe(value, index, Unset)
 
   given hashMap: [key, value] => scm.HashMap[key, value] is Probing:
     type Self = scm.HashMap[key, value]
