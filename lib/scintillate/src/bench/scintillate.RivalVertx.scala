@@ -43,9 +43,7 @@ object RivalVertx:
   private val hello = Buffer.buffer(RivalJackson.hello).nn
   private val large = Buffer.buffer(HttpWorkload.largeBody).nn
 
-  lazy val server: Unit =
-    java.util.logging.LogManager.getLogManager.nn.reset()
-    val vertx = Vertx.vertx().nn
+  private def router(vertx: Vertx): Router =
     val router = Router.router(vertx).nn
 
     router.get("/bench").nn.handler: context =>
@@ -66,9 +64,40 @@ object RivalVertx:
       context.response.nn.putHeader("Content-Type", "text/plain").nn
       . end(s"${context.pathParam("id")}:${if requestId == null then "" else requestId}")
 
+    router
+
+  lazy val server: Unit =
+    java.util.logging.LogManager.getLogManager.nn.reset()
+    val vertx = Vertx.vertx().nn
+
     vertx.createHttpServer().nn
-    . requestHandler(router).nn
+    . requestHandler(router(vertx)).nn
     . listen(HttpRivals.port(HttpRivals.Vertx), "127.0.0.1").nn
     . toCompletionStage.nn.toCompletableFuture.nn.get()
 
     HttpRivals.ready(HttpRivals.Vertx)
+
+  // The server of `Http2Rig`: HTTP/2 by ALPN over TLS when given a PKCS#12 keystore, and by
+  // prior knowledge on a cleartext port otherwise. One verticle for each processor, as a
+  // Vert.x deployment scales: a single `listen` serves every connection on one event loop.
+  def serve(port: Int, keystore: String, password: String): Unit =
+    java.util.logging.LogManager.getLogManager.nn.reset()
+    val vertx = Vertx.vertx().nn
+    val options = io.vertx.core.http.HttpServerOptions()
+
+    if !keystore.isEmpty then
+      options.setSsl(true).setUseAlpn(true).setKeyCertOptions:
+        io.vertx.core.net.PfxOptions().setPath(keystore).setPassword(password)
+
+    val supplier: java.util.function.Supplier[io.vertx.core.Verticle] = () =>
+      new io.vertx.core.AbstractVerticle:
+        override def start(started: io.vertx.core.Promise[Void]): Unit =
+          getVertx.createHttpServer(options).requestHandler(router(getVertx))
+          . listen(port, "127.0.0.1")
+          . onComplete: result =>
+              if result.succeeded then started.complete() else started.fail(result.cause)
+
+    val deployment =
+      io.vertx.core.DeploymentOptions().setInstances(Runtime.getRuntime.availableProcessors)
+
+    vertx.deployVerticle(supplier, deployment).toCompletionStage.toCompletableFuture.get()

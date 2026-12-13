@@ -38,10 +38,10 @@ object Frontend:
 
 // The engine `SocketServer.handle` serves with. `ThreadPerConnection` (the default)
 // spawns a virtual-thread daemon per accepted socket: any handler, streaming responses,
-// TLS, HTTP/2, per-connection sessions. `Reactive` serves cleartext HTTP/1.1 on the
-// selector-loop `Reactor` — the higher-throughput choice for *non-blocking* handlers
-// with fixed-extent responses; requests it cannot serve inline escalate to the blocking
-// path per connection, and a TLS-configured server ignores the selection entirely.
+// TLS, HTTP/2, per-connection sessions. `Reactive` serves HTTP/1.1 and HTTP/2, in
+// cleartext or over TLS, on the selector-loop `Reactor` — the higher-throughput choice
+// for *non-blocking* handlers with fixed-extent responses; requests it cannot serve
+// inline are served on a virtual thread of their own.
 enum Frontend:
   case ThreadPerConnection, Reactive
 
