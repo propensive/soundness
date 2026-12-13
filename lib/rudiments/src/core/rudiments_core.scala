@@ -275,14 +275,21 @@ extension [self](self: self)(using traversable: self is Traversable)
   // derives from any `Comparable`, so a second `Comparable`-based pair here would be ambiguous
   // with them wherever both libraries are in scope.
 
-  transparent inline def each(lambda: Ordinal aka "ordinal" ?=> traversable.Operand => Unit)
+  // The lambda is inlined, so that its body is the body of the walk, and the position is
+  // counted as an `Int`: neither a function for each element nor a boxed ordinal is made, and
+  // a body which does not ask for `ordinal` pays for an increment alone. The position is a
+  // value of its own because the lambda is then given a name and not an expression, which is
+  // what lets it be reduced to its body.
+  transparent inline def each
+    ( inline lambda: Ordinal aka "ordinal" ?=> traversable.Operand => Unit )
   :   Unit =
 
-    var ordinal: Ordinal = Prim
+    var index: Int = 0
 
     traversable.each(self): operand =>
-      lambda(using ordinal.aka["ordinal"])(operand)
-      ordinal = ordinal + 1
+      val position: Ordinal aka "ordinal" = index.z.aka["ordinal"]
+      lambda(using position)(operand)
+      index += 1
 
   // Kept here (not moved to `murmuration`) so it stays overloaded with the `Iterable`/`Iterator`
   // `all` below, avoiding a split-name clash across two modules at the `soundness` umbrella.
@@ -503,12 +510,13 @@ extension [value](iterable: Iterable[value])
     iterable.foldLeft(unital.one)(multiplicable.multiply)
 
 
-  transparent inline def each(lambda: Ordinal aka "ordinal" ?=> value => Unit): Unit =
-    var ordinal: Ordinal = Prim
+  transparent inline def each(inline lambda: Ordinal aka "ordinal" ?=> value => Unit): Unit =
+    var index: Int = 0
 
     iterable.iterator.foreach: value =>
-      lambda(using ordinal.aka["ordinal"])(value)
-      ordinal += 1
+      val position: Ordinal aka "ordinal" = index.z.aka["ordinal"]
+      lambda(using position)(value)
+      index += 1
 
   // The explicit `Iterable[Tuple]` return type is load-bearing under capture checking: without it
   // the inferred type pickled into the cross-package `export` forwarder carries a malformed capture
