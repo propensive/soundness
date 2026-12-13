@@ -32,10 +32,11 @@
                                                                                                   */
 package acyclicity
 
+import denominative.*
 import fulminate.*
-import murmuration.Iterator
+import murmuration.*
 import prepositional.*
-import rudiments.at
+import rudiments.{at, define, defines, each, iterator, seek}
 import vacuous.*
 
 object Hasse:
@@ -78,54 +79,53 @@ object Hasse:
 
       // `node` is already known to be a supertype of `x`; find the immediate ones.
       def descend(node: element): Unit =
-        val lower = Set.iterator(below(node)).filter(le(x, _)).toList
+        val lower = below(node).filter(le(x, _))
 
-        if lower.isEmpty then parents(_.add(node))
-        else lower.foreach { child => if seenDown(_.admit(child)) then descend(child) }
+        if lower.nil then parents(_.add(node))
+        else lower.each: child => if seenDown(_.admit(child)) then descend(child)
 
-      Set.visit(maxima(_.snapshot())): max =>
-        if le(x, max) && seenDown(_.admit(max)) then descend(max)
+      maxima(_.snapshot()).each: max => if le(x, max) && seenDown(_.admit(max)) then descend(max)
 
       val covering = parents(_.snapshot())
 
-      Set.iterator(covering).find(le(_, x)) match
-        case Some(equivalent) =>
-          aliases(_(x) = equivalent)   // `x` is equivalent to an existing node; merge
+      // An element of the covering which is also below `x` is equivalent to it, and they merge.
+      val equivalent: Optional[element] = covering.seek(le(_, x))
 
-        case None =>
-          val children = Pool.Shared[element]()
-          val seenUp = Pool.Shared[element]()
+      equivalent.let: found => aliases(_(x) = found)
 
-          // `node` is already known to be a subtype of `x`; find the immediate ones.
-          def ascend(node: element): Unit =
-            val higher = Set.iterator(above(node)).filter(le(_, x)).toList
+      if equivalent.absent then
+        val children = Pool.Shared[element]()
+        val seenUp = Pool.Shared[element]()
 
-            if higher.isEmpty then children(_.add(node))
-            else higher.foreach { parent => if seenUp(_.admit(parent)) then ascend(parent) }
+        // `node` is already known to be a subtype of `x`; find the immediate ones.
+        def ascend(node: element): Unit =
+          val higher = above(node).filter(le(_, x))
 
-          Set.visit(minima(_.snapshot())): min =>
-            if le(min, x) && seenUp(_.admit(min)) then ascend(min)
+          if higher.nil then children(_.add(node))
+          else higher.each: parent => if seenUp(_.admit(parent)) then ascend(parent)
 
-          val covered = children(_.snapshot())
-          greater(_(x) = covering)
-          lesser(_(x) = covered)
+        minima(_.snapshot()).each: min => if le(min, x) && seenUp(_.admit(min)) then ascend(min)
 
-          // Splice: any direct cover `p → c` between an immediate parent and an
-          // immediate child is now mediated by `x`, so redirect it through `x`.
-          Set.visit(covering): parent =>
-            val spliced = Set.insert(Set.except(below(parent), covered), x)
-            lesser(_(parent) = spliced)
-            minima(_.remove(parent))
+        val covered = children(_.snapshot())
+        greater(_(x) = covering)
+        lesser(_(x) = covered)
 
-          Set.visit(covered): child =>
-            val spliced = Set.insert(Set.except(above(child), covering), x)
-            greater(_(child) = spliced)
-            maxima(_.remove(child))
+        // Splice: any direct cover `p → c` between an immediate parent and an
+        // immediate child is now mediated by `x`, so redirect it through `x`.
+        covering.each: parent =>
+          val spliced = Set.insert(below(parent).except(covered), x)
+          lesser(_(parent) = spliced)
+          minima(_.remove(parent))
 
-          if Set.nil(covering) then maxima(_.add(x))
-          if Set.nil(covered) then minima(_.add(x))
+        covered.each: child =>
+          val spliced = Set.insert(above(child).except(covering), x)
+          greater(_(child) = spliced)
+          maxima(_.remove(child))
 
-    Set.iterator(elements).foreach(insert)
+        if covering.nil then maxima(_.add(x))
+        if covered.nil then minima(_.add(x))
+
+    elements.each(insert)
     new Hasse(greater(_.snapshot()), lesser(_.snapshot()), aliases(_.snapshot()))
 
   // A `Hasse` is a graph whose successors are the covered elements (`children`) and whose
@@ -136,13 +136,13 @@ object Hasse:
     type Operand = element
 
     def nodes(self: Hasse[element]): Iterator[element]^ =
-      Iterator.from(Set.iterator(self.elements))
+      self.elements.iterator
 
     def has(self: Hasse[element], node: element): Boolean =
-      Map.defines(self.greater, self.canonical(node))
+      self.greater.defines(self.canonical(node))
 
     def successors(self: Hasse[element], node: element): Iterator[element]^ =
-      Iterator.from(Set.iterator(self.children(node)))
+      self.children(node).iterator
 
   given bidirectional: [element] => (Hasse[element] is Bidirectional by element) =
     new Bidirectional:
@@ -150,7 +150,7 @@ object Hasse:
       type Operand = element
 
       def predecessors(self: Hasse[element], node: element): Iterator[element]^ =
-        Iterator.from(Set.iterator(self.parents(node)))
+        self.parents(node).iterator
 
   given topological: [element] => Hasse[element] is Topological =
     new Topological { type Self = Hasse[element] }
@@ -161,25 +161,24 @@ case class Hasse[element] private[acyclicity]
     private[acyclicity] val aliases: Map[element, element] )
   ( using private[acyclicity] val discernible: element is Discernible ):
 
-  private[acyclicity] def canonical(node: element): element = Map.probe(aliases, node, node)
+  private[acyclicity] def canonical(node: element): element = aliases.at(node).or(node)
 
   private def related(relation: Map[element, Set[element]], node: element): Set[element] =
-    val found = Map.read(relation, node)
-    if found == null then Set.vacant(discernible) else found
+    relation.at(node).or(Set.vacant(discernible))
 
   def parents(node: element): Set[element] = related(greater, canonical(node))
   def children(node: element): Set[element] = related(lesser, canonical(node))
-  def elements: Set[element] = Map.keys(greater)
+  def elements: Set[element] = greater.keys
 
   def maxima: Set[element] =
-    Set.from(Set.iterator(elements).filter { node => Set.nil(related(greater, node)) })
+    elements.filter: node => related(greater, node).nil
 
   def minima: Set[element] =
-    Set.from(Set.iterator(elements).filter { node => Set.nil(related(lesser, node)) })
+    elements.filter: node => related(lesser, node).nil
 
   // The covering relation as a `Dag`, each element pointing at those it covers; acyclic because a
   // partial order is.
-  def dag: Dag[element] = Dag.unchecked(Ledger.from(Map.iterator(lesser)))
+  def dag: Dag[element] = Dag.unchecked(lesser.to[Ledger])
 
   // The same relation read upward: each element pointing at those covering it.
   def invert: Hasse[element] = new Hasse(lesser, greater, aliases)
@@ -189,10 +188,10 @@ case class Hasse[element] private[acyclicity]
   :   Map[element, Set[element]] =
 
     val registry = Registry[element, Set[element]]()
-    Map.visit(relation) { (node, related) => registry(node) = related }
+    relation.each: (node, related) => registry(node) = related
     registry(value) = Set.vacant(discernible)
 
-    Set.visit(ends): end =>
+    ends.each: end =>
       registry(end) = Set.insert(registry.fetch(end, Set.vacant(discernible)), value)
 
     Map.freeze(registry)
@@ -200,10 +199,14 @@ case class Hasse[element] private[acyclicity]
   // Attach `value` below every current minimum in one comparison-free sweep — it
   // is, by construction, less than everything (e.g. `Nothing` among types).
   def bottom(value: element): Hasse[element] =
+    // One entry is added to a copy of the relation, as `joined` makes a copy of the other.
+    import dysasymptotics.linearEdit
     val mins = minima
-    new Hasse(Map.define(greater, value, mins), joined(lesser, mins, value), aliases)
+    new Hasse(greater.define(value, mins), joined(lesser, mins, value), aliases)
 
   // Attach `value` above every current maximum in one comparison-free sweep.
   def top(value: element): Hasse[element] =
+    // One entry is added to a copy of the relation, as `joined` makes a copy of the other.
+    import dysasymptotics.linearEdit
     val maxs = maxima
-    new Hasse(joined(greater, maxs, value), Map.define(lesser, value, maxs), aliases)
+    new Hasse(joined(greater, maxs, value), lesser.define(value, maxs), aliases)

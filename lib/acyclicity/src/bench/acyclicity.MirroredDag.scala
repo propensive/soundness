@@ -95,18 +95,22 @@ final class MirroredDag[node] private
 
     new MirroredDag(forward2, backward2, sources2, sinks2)
 
+  // A node's successors as the set the shared searches walk: this candidate keeps the standard
+  // library's sets, so each is copied where a search asks for it.
+  private def ours(node: node): proscenium.Set[node] = proscenium.Set.from(successors(node))
+
   private def search: Either[List[node], List[node]] =
-    Search.topological(forward.keysIterator, successors(_).iterator)
+    Search.topological(proscenium.List.from(forward.keysIterator), ours)
 
   def sorted: Option[List[node]] = search.toOption
   def cycle: Option[List[node]] = search.left.toOption
 
   def reachable(node: node): Set[node] =
-    proscenium.Set.iterator(Search.reachable(node, successors(_).iterator)).toSet
+    proscenium.Set.iterator(Search.reachable(node, ours)).toSet
 
   // Through the frozen form, as `Dag` does.
   private def frozen: Topology[node]^{} =
-    Topology.of(proscenium.List.from(sorted.get), successors(_).iterator)
+    Topology.of(proscenium.List.from(sorted.get), ours)
 
   private def entries(dag: Dag[node]): Map[node, Set[node]] =
     proscenium.Set.iterator(dag.nodes).map { node => node -> proscenium.Set.iterator(dag.successors(node)).toSet }.toMap

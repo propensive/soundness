@@ -33,13 +33,13 @@
 package acyclicity
 
 import scala.caps
-import scala.collection as sc
 import scala.collection.immutable as sci
 
 import contingency.*
 import denominative.*
 import murmuration.*
 import prepositional.*
+import rudiments.iterator
 
 // A directed acyclic graph edited in place, under separation checking: the exclusive handle is
 // the only route to its tables, so there is nothing for the checker to be unable to express. The
@@ -77,18 +77,20 @@ object Topology:
 
   // A frozen topology from an order (dependencies first) and the successor relation: nodes
   // arrive already ordered, so no edge needs reordering.
-  private[acyclicity] def of[node](order: List[node], successors: node => sc.Iterator[node])
+  private[acyclicity] def of[node](order: List[node], successors: node => Set[node])
     ( using Map.Shape[node, Any], node is Discernible )
   :   Topology[node]^{} =
 
     val topology: Topology[node]^ = new Topology()
+    // Stepped by hand, here and in the two copies below: a lambda given to `each` would hold
+    // the topology being filled, and what a lambda holds it may only read.
     val nodes = List.iterator(order)
     while nodes.hasNext do topology.add(nodes.next())
     val again = List.iterator(order)
 
     while again.hasNext do
       val node = again.next()
-      val children = successors(node)
+      val children = Set.iterator(successors(node))
       while children.hasNext do topology.attach(node, children.next())
 
     freeze(topology)
@@ -112,12 +114,12 @@ object Topology:
     type Operand = node
 
     def nodes(self: Topology[node]^{}): Iterator[node]^ =
-      Iterator.from(List.iterator(self.linearized))
+      self.linearized.iterator
 
     def has(self: Topology[node]^{}, node: node): Boolean = self.has(node)
 
     def successors(self: Topology[node]^{}, node: node): Iterator[node]^ =
-      Iterator.from(Set.iterator(self.successors(node)))
+      self.successors(node).iterator
 
   given bidirectional: [node] => ((Topology[node]^{}) is Bidirectional by node) =
     new Bidirectional:
@@ -125,14 +127,14 @@ object Topology:
       type Operand = node
 
       def predecessors(self: Topology[node]^{}, node: node): Iterator[node]^ =
-        Iterator.from(Set.iterator(self.predecessors(node)))
+        self.predecessors(node).iterator
 
   given topological: [node] => (Topology[node]^{}) is Topological =
     new Topological { type Self = Topology[node]^{} }
 
   // As a collection, a frozen topology is its nodes, in topological order.
   given traversable: [node] => ((Topology[node]^{}) is Traversable by node) =
-    topology => Iterator.from(List.iterator(topology.linearized))
+    topology => topology.linearized.iterator
 
   given inclusive: [node] => ((Topology[node]^{}) is Inclusive by node) = _.has(_)
 
@@ -701,7 +703,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
     List.from(result)
 
-  def nodes: Set[node] = Set.from(List.iterator(linearized))
+  def nodes: Set[node] = linearized.to[Set]
 
   private[acyclicity] def adjacency: Search.Adjacency[node] =
     val builder = Register[node, Set[node]]()
@@ -816,8 +818,7 @@ extends caps.ExclusiveCapability, caps.Stateful:
   // Every edge reversed, as a frozen topology: the reversed order is a valid order for the
   // reversed edges, so the copy needs no reordering.
   def invert: Topology[node]^{} =
-    val reversed = List.from(List.iterator(linearized).toList.reverse)
-    Topology.of(reversed, node => Set.iterator(predecessors(node)))
+    Topology.of(linearized.reverse, predecessors(_))
 
   // A persistent copy, without giving up the handle.
   def snapshot: Dag[node] = Dag.unchecked(adjacency)

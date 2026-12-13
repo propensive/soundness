@@ -43,4 +43,4 @@ case class Poset[element: {PartiallyOrdered, Discernible}](elements: Set[element
   // The covering relation, each element pointing at those immediately above it: the Hasse
   // diagram built with the order's comparison, which prunes comparisons and needs no reduction.
   def dag: Dag[element] =
-    Dag.unchecked(Ledger.from(Map.iterator(Hasse(elements)(element.compare(_, _)).greater)))
+    Dag.unchecked(Hasse(elements)(element.compare(_, _)).greater.to[Ledger])

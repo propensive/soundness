@@ -37,8 +37,9 @@ import scala.collection.mutable as scm
 import anticipation.*
 import contingency.*
 import fulminate.*
+import murmuration.*
 import prepositional.*
-import rudiments.at
+import rudiments.{at, each}
 import vacuous.*
 
 // The membership test for the `Dot.Identifier` rule: a DOT identifier is any
@@ -67,7 +68,7 @@ extension [node](start: node)
       if !register.defines(node) then
         val children = Set.from(dependencies(node))
         register(node) = children
-        Set.visit(children) { child => if !register.defines(child) then todo += child }
+        children.each: child => if !register.defines(child) then todo += child
 
     Digraph.of(Ledger.freeze(register))
 
@@ -96,7 +97,7 @@ extension [self, node](graph: self)
     val targets = Pool[node]()
     nodal.nodes(graph).each: from => nodal.successors(graph, from).each(targets.add(_))
     val pointed = Set.freeze(targets)
-    nodal.nodes(graph).filter(!Set.has(pointed, _)).to[Set]
+    nodal.nodes(graph).filter(!pointed.has(_)).to[Set]
 
   def predecessors(node: node)(using bidirectional: self is Bidirectional by node): Set[node] =
     bidirectional.predecessors(graph, node).to[Set]
@@ -104,21 +105,21 @@ extension [self, node](graph: self)
   // A cycle, if the graph has one: a list of nodes each pointing at the next, ending where it
   // began. Total on any graph.
   def cycle: Optional[List[node]] =
-    Search.topological(nodal.nodes(graph).stdlib, nodal.successors(graph, _).stdlib) match
+    Search.topological(nodal.nodes(graph).to[List], nodal.successors(graph, _).to[Set]) match
       case Left(witness) => List.from(witness)
       case Right(_)      => Unset
 
   // The one checked conversion to a `Dag`: O(n + e), once.
   def acyclic: Dag[node] raises Dag.Error =
-    Search.topological(nodal.nodes(graph).stdlib, nodal.successors(graph, _).stdlib) match
+    Search.topological(nodal.nodes(graph).to[List], nodal.successors(graph, _).to[Set]) match
       case Left(_)  => abort(Dag.Error(Dag.Error.Reason.Cyclic))
 
       case Right(_) =>
         Dag.unchecked
-          ( Search.adjacency(nodal.nodes(graph).stdlib, nodal.successors(graph, _).stdlib) )
+          ( Search.adjacency(nodal.nodes(graph).to[List], nodal.successors(graph, _).to[Set]) )
 
   def digraph: Digraph[node] =
-    Digraph.of(Search.adjacency(nodal.nodes(graph).stdlib, nodal.successors(graph, _).stdlib))
+    Digraph.of(Search.adjacency(nodal.nodes(graph).to[List], nodal.successors(graph, _).to[Set]))
 
   // Everything a node reaches, itself included; total on cyclic input, raising only for a node
   // the graph does not have.
@@ -154,30 +155,31 @@ extension [self, node](graph: self)
 
   // Every node after everything it points at.
   def linearized: List[node] =
-    Search.topological(nodal.nodes(graph).stdlib, nodal.successors(graph, _).stdlib) match
+    Search.topological(nodal.nodes(graph).to[List], nodal.successors(graph, _).to[Set]) match
       case Right(order) => List.from(order)
       case Left(_)      => List()   // unreachable: the instance certifies there is no cycle
 
   // The minimal graph with the same reachability, through the frozen form's bit matrix.
   def reduction: Dag[node] =
-    Topology.of(graph.linearized, nodal.successors(graph, _).stdlib).reduction
+    Topology.of(graph.linearized, nodal.successors(graph, _).to[Set]).reduction
 
   // A value for every node from the values of its successors, which are computed first.
   def traversal[result: Discernible](lambda: (Set[result], node) => result): Map[node, result] =
     val values = Registry[node, result]()
 
-    List.iterator(graph.linearized).foreach: node =>
-      val below = nodal.successors(graph, node).stdlib.map: target =>
+    graph.linearized.each: node =>
+      val below = nodal.successors(graph, node).map: target =>
         values.at(target).or(panic(m"a node was reached before one it points at"))
 
-      values(node) = lambda(Set.from(below), node)
+      values(node) = lambda(below.to[Set], node)
 
     Map.freeze(values)
 
   // Arranged for drawing, as `Dag#layered`: the layering is computed on a `Dag`, so any other
   // acyclic graph is converted once, unchecked, since `Topological` certifies it.
   def layered(using ranking: Ranking): Layering[node] =
-    val adjacency = Search.adjacency(nodal.nodes(graph).stdlib, nodal.successors(graph, _).stdlib)
+    val nodes = nodal.nodes(graph).to[List]
+    val adjacency = Search.adjacency(nodes, nodal.successors(graph, _).to[Set])
     Layering(Dag.unchecked(adjacency), ranking)
 
 // The choice package: `import rankings.balancedRanking` pulls nodes down toward their dependents.

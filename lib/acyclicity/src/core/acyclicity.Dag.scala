@@ -41,8 +41,9 @@ import fulminate.*
 import murmuration.*
 import nomenclature.*
 import prepositional.*
-import rudiments.at
+import rudiments.{at, define, defines, each, iterator}
 import spectacular.*
+import symbolism.*
 import vacuous.*
 
 // A directed acyclic graph as a persistent value: the representation of `Digraph`, with the
@@ -99,8 +100,8 @@ object Dag:
     // A node's text names its DOT node, so a text which is not a DOT identifier (empty, or
     // containing a double-quote or a newline) cannot be rendered.
     def dot: Dot raises Name.Error =
-      val edges = Set.iterator(dag.edges).map: (a, b) => Name[Dot.Id](a) --> Name[Dot.Id](b)
-      Dot.Digraph(None, false, edges.toSeq*)
+      val edges = dag.edges.to[List].map: (a, b) => Name[Dot.Id](a) --> Name[Dot.Id](b)
+      Dot.Digraph(None, false, edges*)
 
   // DagError → Dag.Error
   object Error:
@@ -123,11 +124,11 @@ object Dag:
   given nodal: [node] => (Dag[node] is Nodal by node) = new Nodal:
     type Self = Dag[node]
     type Operand = node
-    def nodes(self: Dag[node]): Iterator[node]^ = Iterator.from(Search.nodes(self.adjacency))
-    def has(self: Dag[node], node: node): Boolean = Ledger.defines(self.adjacency, node)
+    def nodes(self: Dag[node]): Iterator[node]^ = Search.nodes(self.adjacency).iterator
+    def has(self: Dag[node], node: node): Boolean = self.adjacency.defines(node)
 
     def successors(self: Dag[node], node: node): Iterator[node]^ =
-      Iterator.from(Set.iterator(self.successors(node)))
+      self.successors(node).iterator
 
   given bidirectional: [node] => (complexity: Dysasymptotic.LinearScan)
   =>  ( Dag[node] is Bidirectional by node ) = new Bidirectional:
@@ -135,23 +136,23 @@ object Dag:
     type Operand = node
 
     def predecessors(self: Dag[node], node: node): Iterator[node]^ =
-      Iterator.from(Set.iterator(self.origins(node)))
+      self.origins(node).iterator
 
   given topological: [node] => Dag[node] is Topological = new Topological { type Self = Dag[node] }
 
   // As a collection, a `Dag` is its nodes, in topological order.
   given traversable: [node] => Dag[node] is Traversable by node =
-    dag => Iterator.from(List.iterator(dag.linearized))
+    dag => dag.linearized.iterator
 
   given inclusive: [node] => Dag[node] is Inclusive by node =
-    (dag, node) => Ledger.defines(dag.adjacency, node)
+    (dag, node) => dag.adjacency.defines(node)
 
   given showable: [node: Showable] => Dag[node] is Showable =
     dag => Digraph.render("Dag(".tt, dag.adjacency)
 
   given countable: [node] => Dag[node] is Countable:
-    def size(self: Dag[node]): Int = Ledger.size(self.adjacency)
-    override def nil(self: Dag[node]): Boolean = Ledger.nil(self.adjacency)
+    def size(self: Dag[node]): Int = self.adjacency.size
+    override def nil(self: Dag[node]): Boolean = self.adjacency.nil
 
 //
 // A graph carries the `Discernible` its nodes are told apart by and the `Map.Shape` of them,
@@ -169,7 +170,7 @@ final class Dag[node] private[acyclicity]
 
   // The same graph with no order to its nodes, which is what two graphs are compared by.
   private[acyclicity] lazy val canonical: Map[node, Set[node]] =
-    Map.from(Ledger.iterator(adjacency))
+    adjacency.to[Map]
 
   private[acyclicity] def origins(node: node): Set[node] = Search.targets(transpose, node)
   private def missing(node: node): Text = Universal.toString(node).tt
@@ -180,18 +181,22 @@ final class Dag[node] private[acyclicity]
       case Right(order) => order
       case Left(_)      => sci.Nil   // unreachable: the constructors admit no cycle
 
-  def nodes: Set[node] = Set.from(Search.nodes(adjacency))
+  def nodes: Set[node] = Search.nodes(adjacency).to[Set]
   def successors(node: node): Set[node] = Search.targets(adjacency, node)
 
   def edges: Set[(node, node)] =
-    Set.from:
-      Ledger.iterator(adjacency).flatMap { (from, targets) => Set.iterator(targets).map(from -> _) }
+    val pool = Pool[(node, node)]()
+    adjacency.each: (from, targets) =>
+      targets.each: target => pool.add(from -> target)
+
+    Set.freeze(pool)
 
   def sources: Set[node] =
-    Set.from:
-      Ledger.iterator(adjacency).collect { case (node, targets) if Set.nil(targets) => node }
+    val pool = Pool[node]()
+    adjacency.each: (node, targets) => if targets.nil then pool.add(node)
+    Set.freeze(pool)
 
-  def sinks: Set[node] = Set.from(Search.nodes(adjacency).filter { node => Set.nil(origins(node)) })
+  def sinks: Set[node] = Search.nodes(adjacency).filter { node => origins(node).nil }.to[Set]
 
   // Every node after everything it points at.
   def linearized: List[node] = List.from(order)
@@ -204,15 +209,15 @@ final class Dag[node] private[acyclicity]
   def thaw: Topology[node]^ = Topology(this)
 
   def including(node: node)(using Dysasymptotic.LinearEdit): Dag[node] =
-    if Ledger.defines(adjacency, node) then this
-    else new Dag(Ledger.define(adjacency, node, Set.vacant(discernible)))
+    if adjacency.defines(node) then this
+    else new Dag(adjacency.define(node, Set.vacant(discernible)))
 
   // Adds an edge, unless `to` already reaches `from`, which is the one way an edge can close a
   // cycle: O(reach of `to`), and a copy of the graph.
   def add(from: node, to: node)(using Dysasymptotic.LinearEdit): Dag[node] raises Dag.Error =
-    if from == to || Set.has(Search.reachable(to, Search.successors(adjacency)), from)
+    if from == to || Search.reachable(to, Search.successors(adjacency)).has(from)
     then abort(Dag.Error(Dag.Error.Reason.Cyclic))
-    else new Dag(Ledger.define(including(to).adjacency, from, Set.insert(successors(from), to)))
+    else new Dag(including(to).adjacency.define(from, Set.insert(successors(from), to)))
 
   // Renames the nodes, answering a `Digraph`, since two nodes may merge into a cycle, with the
   // merged nodes' edges united. The new nodes are told apart by the instance found for them
@@ -229,22 +234,22 @@ final class Dag[node] private[acyclicity]
   infix def ++ (other: Dag[node]): Digraph[node] = digraph ++ other.digraph
 
   def remove(from: node, to: node)(using Dysasymptotic.LinearEdit): Dag[node] =
-    if !Ledger.defines(adjacency, from) then this
-    else new Dag(Ledger.define(adjacency, from, Search.without(successors(from), to)))
+    if !adjacency.defines(from) then this
+    else new Dag(adjacency.define(from, Search.without(successors(from), to)))
 
   @targetName("removeNode")
   infix def - (node: node)(using Dysasymptotic.LinearScan): Dag[node] =
-    Dag.unchecked(Search.rerouted(adjacency, scala.collection.Iterator.single(node), false))
+    Dag.unchecked(Search.rerouted(adjacency, Set(node), false))
 
   // Rerouting predecessors to successors cannot create a cycle: every predecessor already
   // reaches every successor through the node being dropped.
   def bypass(node: node)(using Dysasymptotic.LinearScan): Dag[node] =
-    Dag.unchecked(Search.rerouted(adjacency, scala.collection.Iterator.single(node), true))
+    Dag.unchecked(Search.rerouted(adjacency, Set(node), true))
 
   // Bypasses several nodes one at a time, so that connectivity through a run of dropped nodes
   // is preserved. (A `Set`, not a predicate: a lambda argument cannot be told from a node.)
   def bypassAll(nodes: Set[node])(using Dysasymptotic.LinearScan): Dag[node] =
-    Dag.unchecked(Search.rerouted(adjacency, Set.iterator(nodes), true))
+    Dag.unchecked(Search.rerouted(adjacency, nodes, true))
 
   private def induced(keep: Set[node]): Dag[node] = Dag.unchecked(Search.induced(adjacency, keep))
 
@@ -258,35 +263,35 @@ final class Dag[node] private[acyclicity]
 
     val register = Register[node2, Set[node2]]()
 
-    Ledger.visit(adjacency): (node, targets) =>
+    adjacency.each: (node, targets) =>
       val replacement = lambda(node)
 
       val external =
-        Set.from(Set.iterator(targets).flatMap { target => Set.iterator(lambda(target).nodes) })
+        targets.bind: target => lambda(target).nodes
 
-      Ledger.visit(replacement.adjacency): (inner, innerTargets) =>
+      replacement.adjacency.each: (inner, innerTargets) =>
         val before = register.fetch(inner, Set.vacant(discernible2))
-        register(inner) = Set.concat(Set.concat(before, innerTargets), external)
+        register(inner) = before + innerTargets + external
 
-      Set.visit(external): outer =>
+      external.each: outer =>
         if !register.defines(outer) then register(outer) = Set.vacant(discernible2)
 
     Digraph.of(Ledger.freeze(register))
 
   def reachable(node: node): Set[node] raises Dag.Error =
-    if !Ledger.defines(adjacency, node)
+    if !adjacency.defines(node)
     then abort(Dag.Error(Dag.Error.Reason.NodeMissing(missing(node))))
     else Search.reachable(node, Search.successors(adjacency))
 
   def descendants(node: node): Dag[node] raises Dag.Error = induced(reachable(node))
 
   def ancestors(node: node)(using Dysasymptotic.LinearScan): Dag[node] raises Dag.Error =
-    if !Ledger.defines(adjacency, node)
+    if !adjacency.defines(node)
     then abort(Dag.Error(Dag.Error.Reason.NodeMissing(missing(node))))
     else induced(Search.reachable(node, Search.successors(transpose)))
 
   def lineage(node: node)(using Dysasymptotic.LinearScan): Dag[node] raises Dag.Error =
-    induced(Set.concat(reachable(node), Search.reachable(node, Search.successors(transpose))))
+    induced(reachable(node) + Search.reachable(node, Search.successors(transpose)))
 
   // Both through the frozen form's bit matrix: O(e·n/64), against the O(Σ|reach|) of set unions.
   def closure: Dag[node] = freeze.closure
@@ -302,9 +307,9 @@ final class Dag[node] private[acyclicity]
     val values = Registry[node, result]()
 
     order.foreach: node =>
-      val below = Set.iterator(successors(node)).map: target =>
+      val below = successors(node).map: target =>
         values.at(target).or(panic(m"a node was reached before one it points at"))
 
-      values(node) = lambda(Set.from(below), node)
+      values(node) = lambda(below, node)
 
     Map.freeze(values)

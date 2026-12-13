@@ -42,6 +42,7 @@ import scala.collection.immutable.{List, Nil}
 import scala.collection.mutable as scm
 
 import fulminate.*
+import murmuration.has
 import rudiments.at
 import vacuous.*
 
@@ -84,8 +85,7 @@ object Layering:
 
   // The value a table holds for a key which the layering has put there.
   private def known[key, value](map: Map[key, value], key: key): value =
-    val found = Map.read(map, key)
-    if found == null then panic(m"a vertex was read before it was placed") else found
+    map.at(key).or(panic(m"a vertex was read before it was placed"))
 
   // How many sweeps the crossing reduction runs before settling for the best ordering it has
   // seen; dot uses the same bound.
@@ -231,7 +231,7 @@ object Layering:
           scm.Queue.from(layers(layer).filter(known(medians, _) >= 0).sortBy(known(medians, _)))
 
         val next = layers(layer).zipWithIndex.map: (v, i) =>
-          if Set.has(anchored, i) then v else movable.dequeue()
+          if anchored.has(i) then v else movable.dequeue()
 
         layers(layer).clear()
         layers(layer) ++= next

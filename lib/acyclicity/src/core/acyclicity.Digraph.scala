@@ -35,9 +35,12 @@ package acyclicity
 import anticipation.*
 import contingency.*
 import denominative.*
+import gossamer.{join, t}
 import murmuration.*
 import prepositional.*
+import rudiments.{at, define, defines, each, iterator}
 import spectacular.*
+import symbolism.*
 import vacuous.*
 
 // A finite directed graph that may contain cycles, as a persistent value: an insertion-ordered
@@ -86,9 +89,10 @@ object Digraph:
 
     nodes.foreach: (node, targets) =>
       val before = register.probe(node, null)
-      register(node) = if before == null || Set.nil(before) then targets else Set.concat(before, targets)
+      val added: Set[node] = targets
+      register(node) = if before == null || before.nil then added else before + added
 
-      Set.visit(targets): child =>
+      targets.each: child =>
         if !register.defines(child) then register(child) = Set.vacant(discernible)
 
     new Digraph(Ledger.freeze(register))
@@ -99,14 +103,14 @@ object Digraph:
     ( using Map.Shape[node, Any], node is Discernible )
   :   Digraph[node] =
 
-    new Digraph(Search.adjacency(Set.iterator(nodes), node => Set.iterator(successors(node))))
+    new Digraph(Search.adjacency(nodes.to[List], successors))
 
   @targetName("fromAdjacency")
   def apply[node](adjacency: Map[node, Set[node]])(using Map.Shape[node, Any], node is Discernible)
   :   Digraph[node] =
 
-    val successors = (node: node) => Set.iterator(Map.at(adjacency, node))
-    Digraph.of(Search.adjacency(Set.iterator(Map.keys(adjacency)), successors))
+    val successors = (node: node) => adjacency.at(node).or(Set.vacant(summon[node is Discernible]))
+    Digraph.of(Search.adjacency(adjacency.keys.to[List], successors))
 
   private[acyclicity] def of[node](adjacency: Search.Adjacency[node])
     ( using Map.Shape[node, Any], node is Discernible )
@@ -124,12 +128,12 @@ object Digraph:
     type Operand = node
 
     def nodes(self: Digraph[node]): Iterator[node]^ =
-      Iterator.from(Search.nodes(self.adjacency))
+      Search.nodes(self.adjacency).iterator
 
-    def has(self: Digraph[node], node: node): Boolean = Ledger.defines(self.adjacency, node)
+    def has(self: Digraph[node], node: node): Boolean = self.adjacency.defines(node)
 
     def successors(self: Digraph[node], node: node): Iterator[node]^ =
-      Iterator.from(Set.iterator(self.successors(node)))
+      self.successors(node).iterator
 
   given bidirectional: [node] => (complexity: Dysasymptotic.LinearScan)
   =>  ( Digraph[node] is Bidirectional by node ) = new Bidirectional:
@@ -137,14 +141,14 @@ object Digraph:
     type Operand = node
 
     def predecessors(self: Digraph[node], node: node): Iterator[node]^ =
-      Iterator.from(Set.iterator(self.origins(node)))
+      self.origins(node).iterator
 
   // As a collection, a `Digraph` is its nodes, in the order they were given.
   given traversable: [node] => Digraph[node] is Traversable by node =
-    digraph => Iterator.from(Search.nodes(digraph.adjacency))
+    digraph => Search.nodes(digraph.adjacency).iterator
 
   given inclusive: [node] => Digraph[node] is Inclusive by node =
-    (digraph, node) => Ledger.defines(digraph.adjacency, node)
+    (digraph, node) => digraph.adjacency.defines(node)
 
   // Each node with its successors, in the order the nodes were given: `Digraph(a -> Set(b), b ->
   // Set())`.
@@ -154,13 +158,14 @@ object Digraph:
   private[acyclicity] def render[node: Showable](prefix: Text, adjacency: Search.Adjacency[node])
   :   Text =
 
-    Ledger.iterator(adjacency).map: (source, targets) =>
-      Set.iterator(targets).map(_.show.s).mkString(source.show.s+" -> Set(", ", ", ")")
-    . mkString(prefix.s, ", ", ")").tt
+    val rows = adjacency.to[List].map: (source, targets) =>
+      targets.to[List].map(_.show).join(t"${source.show} -> Set(", t", ", t")")
+
+    rows.join(prefix, t", ", t")")
 
   given countable: [node] => Digraph[node] is Countable:
-    def size(self: Digraph[node]): Int = Ledger.size(self.adjacency)
-    override def nil(self: Digraph[node]): Boolean = Ledger.nil(self.adjacency)
+    def size(self: Digraph[node]): Int = self.adjacency.size
+    override def nil(self: Digraph[node]): Boolean = self.adjacency.nil
 
 final class Digraph[node] private[acyclicity]
   ( private[acyclicity] val adjacency: Search.Adjacency[node] )
@@ -172,35 +177,39 @@ final class Digraph[node] private[acyclicity]
 
   // The same graph with no order to its nodes, which is what two graphs are compared by.
   private[acyclicity] lazy val canonical: Map[node, Set[node]] =
-    Map.from(Ledger.iterator(adjacency))
+    adjacency.to[Map]
 
   private[acyclicity] def origins(node: node): Set[node] = Search.targets(transpose, node)
 
-  def nodes: Set[node] = Set.from(Search.nodes(adjacency))
+  def nodes: Set[node] = Search.nodes(adjacency).to[Set]
   def successors(node: node): Set[node] = Search.targets(adjacency, node)
 
   def edges: Set[(node, node)] =
-    Set.from:
-      Ledger.iterator(adjacency).flatMap { (from, targets) => Set.iterator(targets).map(from -> _) }
+    val pool = Pool[(node, node)]()
+    adjacency.each: (from, targets) =>
+      targets.each: target => pool.add(from -> target)
+
+    Set.freeze(pool)
 
   // The nodes with no successors: under the dependency reading, those depending on nothing.
   def sources: Set[node] =
-    Set.from:
-      Ledger.iterator(adjacency).collect { case (node, targets) if Set.nil(targets) => node }
+    val pool = Pool[node]()
+    adjacency.each: (node, targets) => if targets.nil then pool.add(node)
+    Set.freeze(pool)
 
   // The nodes with no predecessors: those nothing depends on. Whole-graph in scope, so ungated.
-  def sinks: Set[node] = Set.from(Search.nodes(adjacency).filter { node => Set.nil(origins(node)) })
+  def sinks: Set[node] = Search.nodes(adjacency).filter { node => origins(node).nil }.to[Set]
 
   def invert: Digraph[node] = new Digraph(transpose)
   def digraph: Digraph[node] = this
 
   // Adds a node, if absent, with no edges.
   def including(node: node)(using Dysasymptotic.LinearEdit): Digraph[node] =
-    if Ledger.defines(adjacency, node) then this
-    else new Digraph(Ledger.define(adjacency, node, Set.vacant(discernible)))
+    if adjacency.defines(node) then this
+    else new Digraph(adjacency.define(node, Set.vacant(discernible)))
 
   def add(from: node, to: node)(using Dysasymptotic.LinearEdit): Digraph[node] =
-    new Digraph(Ledger.define(including(to).adjacency, from, Set.insert(successors(from), to)))
+    new Digraph(including(to).adjacency.define(from, Set.insert(successors(from), to)))
 
   @targetName("addEdge")
   infix def + (edge: (node, node))(using Dysasymptotic.LinearEdit): Digraph[node] = add(edge(0), edge(1))
@@ -209,34 +218,34 @@ final class Digraph[node] private[acyclicity]
   @targetName("addAll")
   infix def ++ (other: Digraph[node]): Digraph[node] =
     val register = Register[node, Set[node]]()
-    Ledger.visit(adjacency) { (node, targets) => register(node) = targets }
+    adjacency.each: (node, targets) => register(node) = targets
 
-    Ledger.visit(other.adjacency): (node, targets) =>
-      register(node) = Set.concat(register.fetch(node, Set.vacant(discernible)), targets)
+    other.adjacency.each: (node, targets) =>
+      register(node) = register.fetch(node, Set.vacant(discernible)) + targets
 
-      Set.visit(targets): target =>
+      targets.each: target =>
         if !register.defines(target) then register(target) = Set.vacant(discernible)
 
     new Digraph(Ledger.freeze(register))
 
   def remove(from: node, to: node)(using Dysasymptotic.LinearEdit): Digraph[node] =
-    if !Ledger.defines(adjacency, from) then this
-    else new Digraph(Ledger.define(adjacency, from, Search.without(successors(from), to)))
+    if !adjacency.defines(from) then this
+    else new Digraph(adjacency.define(from, Search.without(successors(from), to)))
 
   // Drops a node and every edge at either end of it.
   @targetName("removeNode")
   infix def - (node: node)(using Dysasymptotic.LinearScan): Digraph[node] =
-    Digraph.of(Search.rerouted(adjacency, scala.collection.Iterator.single(node), false))
+    Digraph.of(Search.rerouted(adjacency, Set(node), false))
 
   // Drops a node, rerouting each of its predecessors to each of its successors, so that every
   // path through it survives.
   def bypass(node: node)(using Dysasymptotic.LinearScan): Digraph[node] =
-    Digraph.of(Search.rerouted(adjacency, scala.collection.Iterator.single(node), true))
+    Digraph.of(Search.rerouted(adjacency, Set(node), true))
 
   // Bypasses several nodes one at a time, so that connectivity through a run of dropped nodes
   // is preserved. (A `Set`, not a predicate: a lambda argument cannot be told from a node.)
   def bypassAll(nodes: Set[node])(using Dysasymptotic.LinearScan): Digraph[node] =
-    Digraph.of(Search.rerouted(adjacency, Set.iterator(nodes), true))
+    Digraph.of(Search.rerouted(adjacency, nodes, true))
 
   // The subgraph induced by `keep`: those nodes and the edges among them. A bounded choice of
   // nodes rebuilds the whole map, which is the `LinearSize` cost.
@@ -257,18 +266,18 @@ final class Digraph[node] private[acyclicity]
 
     val register = Register[node2, Set[node2]]()
 
-    Ledger.visit(adjacency): (node, targets) =>
+    adjacency.each: (node, targets) =>
       val renamed = lambda(node)
 
       register(renamed) =
-        Set.concat(register.fetch(renamed, Set.vacant(discernible2)), Set.map(targets, lambda))
+        register.fetch(renamed, Set.vacant(discernible2)) + targets.map(lambda)
 
     new Digraph(Ledger.freeze(register))
 
   private def missing(node: node): Text = Universal.toString(node).tt
 
   def reachable(node: node): Set[node] raises Dag.Error =
-    if !Ledger.defines(adjacency, node)
+    if !adjacency.defines(node)
     then abort(Dag.Error(Dag.Error.Reason.NodeMissing(missing(node))))
     else Search.reachable(node, Search.successors(adjacency))
 
@@ -279,12 +288,12 @@ final class Digraph[node] private[acyclicity]
 
   // The subgraph that reaches a node, itself included.
   def ancestors(node: node)(using Dysasymptotic.LinearScan): Digraph[node] raises Dag.Error =
-    if !Ledger.defines(adjacency, node)
+    if !adjacency.defines(node)
     then abort(Dag.Error(Dag.Error.Reason.NodeMissing(missing(node))))
     else induced(Search.reachable(node, Search.successors(transpose)))
 
   def lineage(node: node)(using Dysasymptotic.LinearScan): Digraph[node] raises Dag.Error =
-    induced(Set.concat(reachable(node), Search.reachable(node, Search.successors(transpose))))
+    induced(reachable(node) + Search.reachable(node, Search.successors(transpose)))
 
   // A cycle, if the graph has one: a list of nodes each pointing at the next, ending where it
   // began.
