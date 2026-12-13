@@ -172,16 +172,16 @@ object Tests extends Suite("complex", m"Baroque tests"):
         val first = Complex(0.0/0.0, 1.0)
         val second = Complex(0.0/0.0, 1.0)
 
-        ( discernible.equal(first, second), discernible.hash(first) == discernible.hash(second),
-          Universal.equal(first, second), Universal.hashCode(first) == Universal.hashCode(second) )
-      . assert(_ == (true, true, true, true))
+        (discernible.equal(first, second), discernible.hash(first) == discernible.hash(second))
+      . assert(_ == (true, true))
 
       test(m"The two zeros are different parts, as their hashes are"):
         val discernible = summon[Complex[Double] is Discernible]
         val positive = Complex(0.0, 1.0)
         val negative = Complex(-0.0, 1.0)
 
-        (discernible.equal(positive, negative), Universal.equal(positive, negative))
+        ( discernible.equal(positive, negative),
+          discernible.hash(positive) == discernible.hash(negative) )
       . assert(_ == (false, false))
 
       test(m"Complex numbers with parts of another type are compared by their parts"):

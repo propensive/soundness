@@ -377,25 +377,11 @@ object Sheet:
 case class Sheet
   ( rows:    Array[Dsv]^{},
     format:  Optional[Dsv.Format]    = Unset,
-    columns: Optional[Array[Text]^{}] = Unset ):
+    columns: Optional[Array[Text]^{}] = Unset )
+derives Discernible:
 
   def as[value](using decodable: (value is Decodable in Dsv)^)
     ( using Tactic[Dsv.Error], Foci[CellRef] )
   :   List[value] =
 
     rows.to[List].map(_.as[value])
-
-  override def hashCode: Int =
-    (ju.Arrays.hashCode(Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(rows)))*31 +
-      format.##)*31 +
-      columns.lay(-1): array =>
-        ju.Arrays.hashCode(Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(array)))
-
-  override def equals(that: Any): Boolean = that.asMatchable match
-    case dsv: Sheet =>
-      Array.same(dsv.rows, rows) && dsv.format == format &&
-        columns.lay(dsv.columns.absent): columns =>
-          dsv.columns.lay(false): other => Array.same(columns, other)
-
-    case _ =>
-      false

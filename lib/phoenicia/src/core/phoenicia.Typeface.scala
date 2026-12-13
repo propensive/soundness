@@ -40,7 +40,8 @@ import prepositional.*
 import spectacular.*
 
 object Typeface:
-  given discernible: Typeface is Discernible = Discernible.by[Typeface](_.name)
+  given discernible: [typeface <: Typeface] => typeface is Discernible =
+    Discernible.by[typeface](_.name)
 
   // A typeface is named by its family name, which is also its `Topic`: the value
   // `Typeface["Inter"]` has the type `Typeface of "Inter"`, so a provision for one typeface is
@@ -85,9 +86,3 @@ class Typeface(val name: Text) extends Topical:
   def bold: Face.Shape[Topic, 700, "upright", Nothing] = face.bold
   def black: Face.Shape[Topic, 900, "upright", Nothing] = face.black
   def italic: Face.Shape[Topic, 400, "italic", Nothing] = face.italic
-
-  override def equals(that: Any): Boolean = that match
-    case other: Typeface => other.name == name
-    case _               => false
-
-  override def hashCode: Int = name.##

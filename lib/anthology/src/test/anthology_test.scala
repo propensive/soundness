@@ -191,7 +191,8 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
     . assert(_ == (true, true, true, true))
 
     test(m"A declared format hashes as the built-in format it equals"):
-      Universal.hashCode(Artifact.ir(t"classfile")) == Universal.hashCode(Universe.Classfile)
+      val discernible = summon[Artifact is Discernible]
+      discernible.hash(Artifact.ir(t"classfile")) == discernible.hash(Universe.Classfile)
     . assert(identity)
 
     test(m"Formats of different kinds are distinct though their names agree"):

@@ -21,7 +21,7 @@ lib/breviloquence/src/core/breviloquence.inlining.scala	2	0	1
 lib/burdock/src/core/burdock.internal.scala	1	0	0
 lib/cacophony/src/core/cacophony.Audio.scala	3	2	0
 lib/cacophony/src/core/cacophony.Pcm.scala	1	0	0
-lib/caesura/src/core/caesura.Dsv.scala	3	5	0
+lib/caesura/src/core/caesura.Dsv.scala	3	4	0
 lib/caesura/src/core/caesura.Sheet.scala	5	0	3
 lib/camouflage/src/core/camouflage.LruCache.scala	1	0	0
 lib/capricious/src/core/capricious_core.scala	0	1	0
@@ -118,7 +118,7 @@ lib/honeycomb/src/core/honeycomb.Html.scala	13	18	2
 lib/honeycomb/src/core/honeycomb.Html4Transitional.scala	0	2	0
 lib/honeycomb/src/core/honeycomb.Tag.scala	0	0	1
 lib/honeycomb/src/core/honeycomb.Whatwg.scala	0	4	0
-lib/honeycomb/src/core/honeycomb.internal.scala	16	2	3
+lib/honeycomb/src/core/honeycomb.internal.scala	13	2	3
 lib/hyperbole/src/core/hyperbole.internal.scala	0	1	0
 lib/hypotenuse/src/core/hypotenuse.Bcd.scala	7	0	3
 lib/hypotenuse/src/core/hypotenuse.Decimal.scala	35	55	15
@@ -143,7 +143,7 @@ lib/monotonous/src/core/monotonous.Alphabet.scala	5	13	1
 lib/monotonous/src/core/monotonous.Deserializable.scala	0	6	7
 lib/monotonous/src/core/monotonous.Serializable.scala	6	0	0
 lib/mosquito/src/core/mosquito.Matrix.scala	52	40	0
-lib/mosquito/src/core/mosquito.internal.scala	15	26	0
+lib/mosquito/src/core/mosquito.internal.scala	14	25	0
 lib/murmuration/src/core/murmuration.Inclusive.scala	1	1	0
 lib/murmuration/src/core/murmuration.Iterator.scala	13	0	0
 lib/murmuration/src/core/murmuration.SortAlgorithm.scala	29	0	0
@@ -258,10 +258,10 @@ lib/xylophone/src/core/xylophone.XPathEngine.scala	5	2	4
 lib/xylophone/src/core/xylophone.XPathReader.scala	15	0	25
 lib/xylophone/src/core/xylophone.Xml.scala	52	51	14
 lib/xylophone/src/core/xylophone.inlining.scala	1	0	1
-lib/xylophone/src/core/xylophone.internal.scala	20	17	4
+lib/xylophone/src/core/xylophone.internal.scala	17	17	4
 lib/yossarian/src/core/yossarian.Pty.scala	14	2	0
 lib/yossarian/src/core/yossarian.internal.scala	3	0	0
-lib/ypsiloid/src/core/ypsiloid.Yaml.scala	127	24	18
+lib/ypsiloid/src/core/ypsiloid.Yaml.scala	126	24	18
 lib/ypsiloid/src/core/ypsiloid.YamlPath.scala	1	0	4
 lib/ypsiloid/src/core/ypsiloid.internal.scala	12	13	0
 lib/ypsiloid/src/core/ypsiloid_core.scala	4	0	3

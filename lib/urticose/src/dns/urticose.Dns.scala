@@ -53,6 +53,7 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
+import murmuration.to
 
 import Dns.Error.Reason.*
 
@@ -209,12 +210,6 @@ object Dns:
     // terminating zero.
     def octets: Int = labels.map(utf8(_).length + 1).total + 1
 
-    override def equals(that: Any): Boolean = that.asMatchable match
-      case that: Name => folded == that.folded
-      case _          => false
-
-    override def hashCode: Int = folded.##
-
   // ── The numbers ─────────────────────────────────────────────────────────────────────────────
   object Type:
     val A: Type = Type(1)
@@ -299,15 +294,13 @@ object Dns:
 
   case class Question
     ( name: Name, rtype: Type, netClass: NetClass = NetClass.Internet, unicast: Boolean = false )
+  derives Discernible
 
-  // The typed data of a record. Octet-carrying cases (`Txt`, `Opt`, `Unknown`) compare their
-  // bytes structurally, since `Data` itself compares by reference; the others are plain case
-  // classes. `Srv`'s port is a bare number because the transport is a naming convention of the
+  // The typed data of a record, compared by what it holds: the octets of `Txt`, `Opt` and
+  // `Unknown` among them, byte by byte. `Srv`'s port is a bare number because the transport is
+  // a naming convention of the
   // owner name (`_tcp`/`_udp`), which the data does not see.
   object Rdata:
-    private def octets(data: Data): scala.collection.immutable.ArraySeq[Byte] =
-      scala.collection.immutable.ArraySeq.unsafeWrapArray(Array.unsafeJvm(data))
-
     case class A(address: Ipv4) extends Rdata
     case class Aaaa(address: Ipv6) extends Rdata
     case class Ptr(target: Name) extends Rdata
@@ -327,6 +320,10 @@ object Dns:
     extends Rdata
 
     object Txt:
+      // By the octets of each string, as lists: a list of frozen arrays is not compared in
+      // place, since a projection's type is made anew and its arrays are no longer frozen there.
+      given discernible: Txt is Discernible = Discernible.by[Txt](_.strings.map(_.to[List]))
+
       // The strings as they were given, where `Rdata`'s `Showable` sets them as a zone file does.
       given showable: Txt is Showable = txt => t"Txt(${txt.strings.map(_.utf8).join(t", ")})"
 
@@ -343,33 +340,20 @@ object Dns:
 
     // The character-strings of RFC 1035 §3.3.14, each at most 255 octets; DNS-SD reads them as
     // `key=value` pairs (RFC 6763 §6). An empty list encodes as one empty string.
-    final class Txt private (val strings: List[Data]) extends Rdata:
+    final case class Txt private[urticose] (strings: List[Data]) extends Rdata:
       def texts: List[Text] = strings.map(_.utf8)
-
-      override def equals(that: Any): Boolean = that.asMatchable match
-        case that: Txt => strings.map(octets) == that.strings.map(octets)
-        case _         => false
-
-      override def hashCode: Int = strings.map(octets).##
 
     // The EDNS(0) options of RFC 6891 §6.1.2, as `(code, data)` pairs; the record's other
     // fields are reinterpreted, see `Record.opt`.
-    case class Opt(options: List[(Int, Data)]) extends Rdata:
-      override def equals(that: Any): Boolean = that.asMatchable match
-        case that: Opt => comparable == that.comparable
-        case _         => false
+    object Opt:
+      given discernible: Opt is Discernible =
+        Discernible.by[Opt](_.options.map { option => (option(0), option(1).to[List]) })
 
-      override def hashCode: Int = comparable.##
-      private def comparable = options.map { case (code, data) => (code, octets(data)) }
+    case class Opt(options: List[(Int, Data)]) extends Rdata
 
     // A type this vocabulary does not interpret, carried as its wire octets (RFC 3597) so that
     // it round-trips.
-    case class Unknown(override val rtype: Type, data: Data) extends Rdata:
-      override def equals(that: Any): Boolean = that.asMatchable match
-        case that: Unknown => rtype == that.rtype && octets(data) == octets(that.data)
-        case _             => false
-
-      override def hashCode: Int = (rtype, octets(data)).hashCode
+    case class Unknown(override val rtype: Type, data: Data) extends Rdata
 
     given showable: Rdata is Showable =
       case A(address)              => address.show
@@ -387,7 +371,7 @@ object Dns:
         val timings = t"${refresh.show} ${retry.show} ${expire.show} ${minimum.show}"
         t"${mname.show} ${rname.show} ${serial.show} $timings"
 
-  sealed trait Rdata:
+  sealed trait Rdata derives Discernible:
     def rtype: Type = this match
       case _: Rdata.A             => Type.A
       case _: Rdata.Aaaa          => Type.Aaaa
@@ -421,7 +405,8 @@ object Dns:
       ttl:      Int,
       rdata:    Rdata,
       netClass: NetClass = NetClass.Internet,
-      flush:    Boolean = false ):
+      flush:    Boolean = false )
+  derives Discernible:
 
     def rtype: Type = rdata.rtype
 
@@ -501,6 +486,7 @@ object Dns:
       answers:    List[Record]   = Nil,
       authority:  List[Record]   = Nil,
       additional: List[Record]   = Nil )
+  derives Discernible
 
   // ── Resolution through the platform's resolver ──────────────────────────────────────────────
   def resolve(name: Name): List[Ipv4 | Ipv6] raises Dns.Error =

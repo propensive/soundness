@@ -1195,33 +1195,6 @@ object Yaml extends Yaml1, Dynamic:
 
         case _ => false
 
-    def deepHash(ast: Yaml.Ast): Int = (ast: @unchecked) match
-      case Yaml.YamlNull => 0
-      case b: Boolean    => b.##
-      case n: Long       => n.##
-      case d: Double     => d.##
-      case s: String     => s.hashCode
-
-      case b: scala.Array[Double] @unchecked =>
-        // Hash via the BigDecimal projection so a `Bcd` whose value equals
-        // a numeric `Long`/`Double` literal has a consistent hash.
-        Bcd.adopt(b).toBigDecimal.hashCode
-
-      case xs: scala.Array[AnyRef] @unchecked =>
-        var h = xs.length
-        var i = 0
-
-        while i < xs.length do
-          val item = Universal.cast[AnyRef](xs(i))
-
-          if !Universal.eq(item, arrayPad) then h = h*31 + deepHash(Universal.cast[Yaml.Ast](xs(i)))
-
-          i += 1
-
-        h
-
-      case Unset         => 1
-
     // AST predicates and accessors mirroring Jacinta's `Json.Ast` extensions.
     // They live in the `Ast` companion so they are in scope wherever a
     // `Yaml.Ast` is used, without being top-level (and out of the `soundness`
@@ -2791,15 +2764,19 @@ object Yaml extends Yaml1, Dynamic:
     private update def skipBom(): Unit =
       syncTo()
 
-      cursor.hold:
-        val mk = cursor.mark
+      // Bound once, so that the type of a datum is the cursor's own and a byte is compared
+      // with a byte.
+      val current = cursor
+
+      current.hold:
+        val mk = current.mark
 
         val isBom =
-          cursor.more && cursor.unsafeDatum(using Unsafe) == (-17).toByte &&
-            { cursor.next(); cursor.more && cursor.unsafeDatum(using Unsafe) == (-69).toByte } &&
-            { cursor.next(); cursor.more && cursor.unsafeDatum(using Unsafe) == (-65).toByte }
+          current.more && current.unsafeDatum(using Unsafe) == (-17).toByte &&
+            { current.next(); current.more && current.unsafeDatum(using Unsafe) == (-69).toByte } &&
+            { current.next(); current.more && current.unsafeDatum(using Unsafe) == (-65).toByte }
 
-        if isBom then cursor.next() else cursor.cue(mk)
+        if isBom then current.next() else current.cue(mk)
 
       syncFrom()
 
@@ -7023,9 +7000,3 @@ extends Dynamic derives CanEqual:
           out.place(arr, index*2 + 2, index*2, len - index*2 - 2)
           Yaml.ast(Yaml.Ast.mapFromAnyArray(Array.freeze(out)))
 
-  // By the canonical form, as the `Discernible` instance in the companion compares and hashes.
-  override def hashCode: Int = Yaml.discernible.hash(this).toInt
-
-  override def equals(right: Any): Boolean = right match
-    case right: Yaml => Yaml.discernible.equal(this, right)
-    case _           => false

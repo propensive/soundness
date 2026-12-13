@@ -216,9 +216,10 @@ object Tests extends Suite("json", m"Jacinta Tests"):
         val first = t"""{"a": 1, "b": [1, 2]}""".read[Json]
         val second = t"""{"b": [1.0, 2], "a": 1}""".read[Json]
 
-        ( first == second, Universal.equal(first, second),
-          Universal.hashCode(first) == Universal.hashCode(second) )
-      . assert(_ == (true, true, true))
+        val discernible = summon[Json is Discernible]
+
+        (first == second, discernible.hash(first) == discernible.hash(second))
+      . assert(_ == (true, true))
 
       test(m"Objects with different members are different"):
         t"""{"a": 1, "b": 2}""".read[Json] == t"""{"a": 1, "b": 3}""".read[Json]
@@ -873,9 +874,10 @@ object Tests extends Suite("json", m"Jacinta Tests"):
         t"5".read[Json] == t"5.0".read[Json]
       . assert(identity)
 
-      test(m"Equal primitive JSON values have the same hashCode"):
-        val a = Universal.hashCode(t"42".read[Json])
-        val b = Universal.hashCode(t"42".read[Json])
+      test(m"Equal primitive JSON values have the same hash"):
+        val discernible = summon[Json is Discernible]
+        val a = discernible.hash(t"42".read[Json])
+        val b = discernible.hash(t"42".read[Json])
         a == b
       . assert(identity)
 

@@ -57,24 +57,30 @@ import systems.javaBaseSystem
 object Toolchain:
   // Assembles a toolchain from any number of edge groups, as the providers supply them:
   // `Toolchain(jarEdges(), dexEdges(), apkEdges())`.
+  // What an artifact is told from another by, as its `Discernible` instance has it: the
+  // standard-library maps and sets below compare their keys with `equals`, which an artifact
+  // does not define.
+  private type Key = (Int, Text)
+  private def key(artifact: Artifact): Key = (artifact.kind.ordinal, artifact.id)
+
   def apply(edges: List[Edge]*): Toolchain raises Link.Error =
     // Deliberate stdlib opt-out, as noted above: Kahn's algorithm below is stdlib queue-and-map
     // code.
     val all = List.iterator(edges).flatMap(_.stdlib).toList
 
-    all.groupBy { edge => (edge.source, edge.target) }.foreach: (pair, group) =>
+    all.groupBy { edge => (key(edge.source), key(edge.target)) }.foreach: (pair, group) =>
       if group.length > 1
-      then abort(Link.Error(Link.Error.Reason.DuplicateEdge(pair(0).id, pair(1).id)))
+      then abort(Link.Error(Link.Error.Reason.DuplicateEdge(pair(0)(1), pair(1)(1))))
 
     // Kahn's algorithm: a toolchain whose edges cannot be fully peeled from its indegree-zero
     // nodes contains a cycle.
-    val nodes = all.flatMap { edge => sci.List[Artifact](edge.source, edge.target) }.distinct
-    val outgoing = all.groupBy(_.source)
-    val indegree = scm.HashMap[Artifact, Int]().withDefaultValue(0)
+    val nodes = all.flatMap { edge => sci.List[Key](key(edge.source), key(edge.target)) }.distinct
+    val outgoing = all.groupBy { edge => key(edge.source) }
+    val indegree = scm.HashMap[Key, Int]().withDefaultValue(0)
 
-    all.foreach: edge => indegree(edge.target) = indegree(edge.target) + 1
+    all.foreach: edge => indegree(key(edge.target)) = indegree(key(edge.target)) + 1
 
-    var queue: sci.List[Artifact] = nodes.filter(indegree(_) == 0)
+    var queue: sci.List[Key] = nodes.filter(indegree(_) == 0)
     var remaining: Int = nodes.length
 
     while !queue.isEmpty do
@@ -83,8 +89,9 @@ object Toolchain:
       remaining -= 1
 
       outgoing.getOrElse(node, sci.Nil).foreach: edge =>
-        indegree(edge.target) = indegree(edge.target) - 1
-        if indegree(edge.target) == 0 then queue = edge.target :: queue
+        val target = key(edge.target)
+        indegree(target) = indegree(target) - 1
+        if indegree(target) == 0 then queue = target :: queue
 
     if remaining > 0 then abort(Link.Error(Link.Error.Reason.CyclicToolchain))
 
@@ -237,39 +244,43 @@ case class Toolchain private (edges: List[Edge]):
   def path(source: Artifact, target: Artifact): List[Edge] raises Link.Error =
     if source == target then Nil else
       // Deliberate stdlib opt-out, as noted above: the BFS below is stdlib queue-and-map code.
-      val adjacency = edges.stdlib.groupBy(_.source)
+      val adjacency = edges.stdlib.groupBy { edge => Toolchain.key(edge.source) }
+      val origin = Toolchain.key(source)
+      val goal = Toolchain.key(target)
 
       // Level-synchronous breadth-first search, counting shortest routes (capped at two) to
       // detect ambiguity, and recording each node's discovering edge for reconstruction.
-      val discovery = scm.HashMap[Artifact, Edge]()
-      val routes = scm.HashMap[Artifact, Int](source -> 1)
-      var frontier: sci.List[Artifact] = sci.List(source)
-      var visited: sci.Set[Artifact] = sci.Set(source)
+      val discovery = scm.HashMap[Toolchain.Key, Edge]()
+      val routes = scm.HashMap[Toolchain.Key, Int](origin -> 1)
+      var frontier: sci.List[Toolchain.Key] = sci.List(origin)
+      var visited: sci.Set[Toolchain.Key] = sci.Set(origin)
 
-      while !frontier.isEmpty && !visited.contains(target) do
-        val next = scm.LinkedHashMap[Artifact, Int]()
+      while !frontier.isEmpty && !visited.contains(goal) do
+        val next = scm.LinkedHashMap[Toolchain.Key, Int]()
 
         frontier.foreach: node =>
           adjacency.getOrElse(node, sci.Nil).foreach: edge =>
-            if !visited.contains(edge.target) then
-              if !next.contains(edge.target) then discovery(edge.target) = edge
-              next(edge.target) = (next.getOrElse(edge.target, 0) + routes(node)).min(2)
+            val reached = Toolchain.key(edge.target)
+
+            if !visited.contains(reached) then
+              if !next.contains(reached) then discovery(reached) = edge
+              next(reached) = (next.getOrElse(reached, 0) + routes(node)).min(2)
 
         next.foreach: (node, count) => routes(node) = count
         visited = visited ++ next.keySet
         frontier = next.keys.to(sci.List)
 
-      if !visited.contains(target)
+      if !visited.contains(goal)
       then abort(Link.Error(Link.Error.Reason.NoPath(source.id, target.id)))
 
-      if routes(target) > 1
+      if routes(goal) > 1
       then abort(Link.Error(Link.Error.Reason.AmbiguousPath(source.id, target.id)))
 
       var route: List[Edge] = Nil
       var current: Artifact = target
 
       while current != source do
-        val edge = discovery(current)
+        val edge = discovery(Toolchain.key(current))
         route = edge :: route
         current = edge.source
 

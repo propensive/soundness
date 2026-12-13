@@ -105,12 +105,6 @@ object Face:
     def disabled: Feature.Setting = Feature.Setting(this, 0)
     def set(value: Int): Feature.Setting = Feature.Setting(this, value)
 
-    override def equals(that: Any): Boolean = that match
-      case other: Feature => other.tag == tag
-      case _              => false
-
-    override def hashCode: Int = tag.##
-
   // A face of a typeface: regular and upright unless told otherwise. The typeface's family is
   // the face's `Topic`, so `Inter.bold` is a `Face of "Inter"`.
   def apply[family <: Label]

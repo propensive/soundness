@@ -1062,8 +1062,10 @@ object Tests extends Suite("internet", m"Urticose tests"):
       . assert(_ == true)
 
       test(m"Case-insensitive names hash alike"):
-        Universal.hashCode(Dns.Name.parse(t"Example.COM"))
-        == Universal.hashCode(Dns.Name.parse(t"example.com"))
+        val discernible = summon[Dns.Name is Discernible]
+
+        discernible.hash(Dns.Name.parse(t"Example.COM"))
+        == discernible.hash(Dns.Name.parse(t"example.com"))
       . assert(_ == true)
 
       test(m"Labels keep the case they were written with"):

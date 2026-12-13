@@ -50,10 +50,13 @@ import vacuous.*
 object Matrix:
   // Its shape and then its elements: six elements are a different matrix as two rows of three
   // and as three rows of two.
-  given discernible: [element, rows <: Int, columns <: Int] => (element is Discernible)
-  =>  Matrix[element, rows, columns] is Discernible =
+  // Given for each type which is a matrix, an `Affine` among them, and not for `Matrix` alone:
+  // an instance is found for exactly the type of a field.
+  given discernible: [element, rows <: Int, columns <: Int, matrix <: Matrix[element, rows, columns]]
+  =>  (element is Discernible)
+  =>  matrix is Discernible =
 
-    Discernible.by[Matrix[element, rows, columns]](_.rows, _.columns, _.elements)
+    Discernible.by[matrix](_.rows, _.columns, _.elements)
 
   // The `Showable` sets a matrix as a multi-line grid inside stretched brackets, which inspection
   // (always one line) cannot use: rows are separated by `⫽` and elements within a row by `∣`,
@@ -994,22 +997,3 @@ class Matrix[element, rows <: Int, columns <: Int]
       col += 1
 
     rankCount
-
-  override def equals(right: Any): Boolean = right.asMatchable match
-    // The cast fixes the wildcard element type only: `sameElements` compares via `equals`,
-    // which is safe across element types.
-    case matrix: Matrix[?, ?, ?] =>
-      rows == matrix.rows && columns == matrix.columns &&
-      elements.stdlib.sameElements(Universal.cast[Array[element]^{}](matrix.elements).stdlib)
-
-    case _                       => false
-
-  override def hashCode: Int =
-    // Inlined `MurmurHash3.arrayHash`: `arrayHash` demands a pure `Array`, which the
-    // capture-checked frozen form cannot supply without an unsafe cast.
-    var hash = scala.util.hashing.MurmurHash3.arraySeed
-
-    elements.extent.each: index =>
-      hash = scala.util.hashing.MurmurHash3.mix(hash, elements(index).##)
-
-    scala.util.hashing.MurmurHash3.finalizeHash(hash, elements.length)

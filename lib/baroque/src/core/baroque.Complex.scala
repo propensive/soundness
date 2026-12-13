@@ -58,21 +58,10 @@ object Complex:
   // pair of references for any other. Which one a value has is decided by the component's
   // runtime class, so generic code and double-specific code always agree on it.
   final class Doubles[component](val real: Double, val imaginary: Double)
-  extends Complex[component]:
-    override def equals(right: Any): Boolean = right.asMatchable match
-      case that: Doubles[?] => real.identical(that.real) && imaginary.identical(that.imaginary)
-      case _                => false
-
-    override def hashCode: Int =
-      31*java.lang.Double.hashCode(real) + java.lang.Double.hashCode(imaginary)
+  extends Complex[component]
 
   final class Boxed[component](val real: component, val imaginary: component)
-  extends Complex[component]:
-    override def equals(right: Any): Boolean = right.asMatchable match
-      case that: Boxed[?] => real == that.real && imaginary == that.imaginary
-      case _              => false
-
-    override def hashCode: Int = 31*real.## + imaginary.##
+  extends Complex[component]
 
   // The component arithmetic, dispatched as symbolism's operators are: an `AddOp` first (the
   // macro-generated, unit-checked operations of quantities), else the `Addable` summoned with

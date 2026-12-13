@@ -137,22 +137,27 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
         val second = Cbor.ast(Cbor.Ast.parse(hex("82430102036161")))
         val third = Cbor.ast(Cbor.Ast.parse(hex("82430102046161")))
 
-        ( first == second, Universal.hashCode(first) == Universal.hashCode(second),
-          Universal.equal(first, second), first == third )
-      . assert(_ == (true, true, true, false))
+        val discernible = summon[Cbor is Discernible]
+
+        (first == second, discernible.hash(first) == discernible.hash(second), first == third)
+      . assert(_ == (true, true, false))
 
       test(m"A value which holds a number which is not a number is itself"):
         val first = Cbor.ast(Cbor.Ast.parse(hex("81f97e00")))
         val second = Cbor.ast(Cbor.Ast.parse(hex("81f97e00")))
 
-        (first == second, Universal.equal(first, second))
+        val discernible = summon[Cbor is Discernible]
+
+        (first == second, discernible.hash(first) == discernible.hash(second))
       . assert(_ == (true, true))
 
       test(m"A tagged byte string is compared by its bytes"):
         val first = Cbor.ast(Cbor.Ast.parse(hex("c243010203")))
         val second = Cbor.ast(Cbor.Ast.parse(hex("c243010203")))
 
-        ( first == second, Universal.hashCode(first) == Universal.hashCode(second),
+        val discernible = summon[Cbor is Discernible]
+
+        ( first == second, discernible.hash(first) == discernible.hash(second),
           first == Cbor.ast(Cbor.Ast.parse(hex("c243010204"))) )
       . assert(_ == (true, true, false))
 

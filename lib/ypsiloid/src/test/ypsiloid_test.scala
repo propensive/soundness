@@ -105,9 +105,10 @@ object Tests extends Suite("yaml", m"Ypsiloid Tests"):
         val first = t"a: 1\nb: [1, 2]".read[Yaml]
         val second = t"b: [1, 2]\na: 1".read[Yaml]
 
-        ( first == second, Universal.equal(first, second),
-          Universal.hashCode(first) == Universal.hashCode(second) )
-      . assert(_ == (true, true, true))
+        val discernible = summon[Yaml is Discernible]
+
+        (first == second, discernible.hash(first) == discernible.hash(second))
+      . assert(_ == (true, true))
 
       test(m"Mappings with different entries are different"):
         t"a: 1\nb: 2".read[Yaml] == t"a: 1\nb: 3".read[Yaml]
@@ -836,7 +837,8 @@ object Tests extends Suite("yaml", m"Ypsiloid Tests"):
       . assert(!_)
 
       test(m"Equal sequences hash to the same value"):
-        Universal.hashCode(t"[1, 2, 3]".read[Yaml]) == Universal.hashCode(t"[1, 2, 3]".read[Yaml])
+        val discernible = summon[Yaml is Discernible]
+        discernible.hash(t"[1, 2, 3]".read[Yaml]) == discernible.hash(t"[1, 2, 3]".read[Yaml])
       . assert(identity)
 
     suite(m"Type errors"):

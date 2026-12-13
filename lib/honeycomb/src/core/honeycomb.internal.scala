@@ -1071,57 +1071,6 @@ object internal:
       def `++`(other: Map[Text, Optional[Text]]): Attributes =
         if other.nil then attrs else attrs ++ Attributes.from(other)
 
-      // Structural equality: same key/value pairs in the same order. Provided
-      // explicitly because `Object.equals` on the underlying array would
-      // give reference equality.
-      // Same set of (key, value) pairs (order-insensitive). Iterates the left,
-      // looks up each key in the right.
-      def equalsAttributes(other: Attributes): Boolean =
-        val a = storage(attrs)
-        val b = storage(other)
-        val n = a.length
-
-        if n != b.length then false else
-          var i = 0
-          var ok = true
-
-          while ok && i < n do
-            val k = Universal.cast[String](a(i))
-            val va = a(i + 1)
-            // Locate key in `b`.
-            var j = 0
-            var found = -1
-
-            while found < 0 && j < n do
-              if b(j) == k then found = j
-              j += 2
-
-            if found < 0 then ok = false
-            else
-              val vb = b(found + 1)
-              if va != vb then ok = false
-
-            i += 2
-
-          ok
-
-      def hashAttributes: Int =
-        // Order-independent: XOR of (key.hash * 31 ^ value.hash) — matches the
-        // previous `Attributes.hashCode` contract.
-        val a = storage(attrs)
-        var h = 0
-        var i = 0
-
-        while i < a.length do
-          val k = a(i)
-          val v = a(i + 1)
-          val kh = if k == null then 0 else k.hashCode
-          val vh = if v == null then Unset.## else v.hashCode
-          h = h ^ (kh*31 ^ vh)
-          i += 2
-
-        h
-
       def showAttributes: String =
         val a = storage(attrs)
         val sb = TextBuilder().append(t"Attributes(")

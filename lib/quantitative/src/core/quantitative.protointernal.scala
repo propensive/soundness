@@ -51,7 +51,7 @@ import murmuration.to
 // nested classes' references to sibling members capture `protointernal.this`, which their pure
 // self types reject under capture checking.
 trait protointernal extends caps.Pure:
-  case class UnitPower(ref: UnitRef, power: Int)
+  case class UnitPower(ref: UnitRef, power: Int) derives Discernible
 
   trait Temperature2:
     inline given orderable: Temperature is Commensurable:
@@ -88,7 +88,7 @@ trait protointernal extends caps.Pure:
 
       new UnitsMap(recur(measure))
 
-  case class Dimensionality(map: Map[DimensionRef, Int]):
+  case class Dimensionality(map: Map[DimensionRef, Int]) derives Discernible:
     def quantityName(using Quotes): Optional[Text] =
       val units = map.fold(Type[Units[?, ?]]: Type): (current, entry) =>
         Type.Intersection(current, entry(0).power(entry(1)))
@@ -105,7 +105,7 @@ trait protointernal extends caps.Pure:
       case Type.Constant(power: Int) => strip(unit).absolve match
         case unit: Type.Ref => UnitPower(UnitRef(unit, unit.show.s), power)
 
-  case class UnitsMap(map: Map[DimensionRef, UnitPower]):
+  case class UnitsMap(map: Map[DimensionRef, UnitPower]) derives Discernible:
     def repr(using Quotes): Optional[Type] = apply(map.values)
 
     // The type of these units, where a quantity is known to have some.
@@ -155,6 +155,9 @@ trait protointernal extends caps.Pure:
     def unit(dimension: DimensionRef): Optional[UnitRef] = map.at(dimension).let(_.ref)
     def unitPower(dimension: DimensionRef): Int = map.at(dimension).let(_.power).or(0)
 
+  object UnitRef:
+    given discernible: UnitRef is Discernible = Discernible.by[UnitRef](_.name)
+
   class UnitRef(val ref: Type, val name: String):
     def designation: Macro[Text] =
       power(1).absolve match
@@ -168,11 +171,8 @@ trait protointernal extends caps.Pure:
 
     def power(n: Int)(using Quotes): Type = Type.Applied(ref, Type.Constant(n))
 
-    override def equals(that: Any): Boolean = that.asMatchable match
-      case that: UnitRef => name == that.name
-      case _             => false
-
-    override def hashCode: Int = name.hashCode
+  object DimensionRef:
+    given discernible: DimensionRef is Discernible = Discernible.by[DimensionRef](_.name)
 
   class DimensionRef(val ref: Type, val name: String):
     def dimensionality(using Quotes): Dimensionality = Dimensionality(Map(this -> 1))
@@ -200,12 +200,6 @@ trait protointernal extends caps.Pure:
 
             case other =>
               halt(m"principal units had an unexpected type: ${other.show}")
-
-    override def equals(that: Any): Boolean = that.asMatchable match
-      case that: DimensionRef => name == that.name
-      case _                  => false
-
-    override def hashCode: Int = name.hashCode
 
 
   def normalizable[source <: Measure: Lucid, result <: Measure: Lucid]

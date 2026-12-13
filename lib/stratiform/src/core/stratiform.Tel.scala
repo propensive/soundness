@@ -2434,7 +2434,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
       ( schema:        Signature,
         selfContained: Boolean         = false,
         anyPublished:  Boolean         = false,
-        components:    List[Component] = Nil ):
+        components:    List[Component] = Nil )
+    derives Discernible:
 
       // The `accept` line. Member order is load-bearing (§8.4): the schema
       // is the first atom, the flags follow, and every remaining atom is a
@@ -2475,12 +2476,6 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       def text: Text = Base256.encode(data)
 
-      override def equals(that: Any): Boolean = that match
-        case that: Signature => sameBytes(data, that.data)
-        case _               => false
-
-      override def hashCode: Int = java.util.Arrays.hashCode(Array.unsafeJvm(data))
-
     // A further component of the base's lineage — a layer or an atom — named
     // by its 32-byte hash or by a prefix of it at least four bytes long. A
     // prefix denotes the one component of the writer's lineage whose hash
@@ -2501,12 +2496,6 @@ object Tel extends Tel2, TelMutation, TelRevision:
       def full: Boolean = prefix.length == 32
 
       def text: Text = Base256.encode(prefix)
-
-      override def equals(that: Any): Boolean = that match
-        case that: Component => sameBytes(prefix, that.prefix)
-        case _               => false
-
-      override def hashCode: Int = java.util.Arrays.hashCode(Array.unsafeJvm(prefix))
 
     object Error:
       object Reason:
@@ -2553,7 +2542,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // acceptance), read by `Acceptance(data)` and written by `framed`/`bintel`;
   // and BASE-256 of the bare form, read by `Acceptance(text)` and written by
   // `text`. Whichever form travels, `valueHash` is that of the bare form.
-  case class Acceptance(alternatives: List[Acceptance.Alternative]):
+  case class Acceptance(alternatives: List[Acceptance.Alternative]) derives Discernible:
 
     // The text form, rendered. A member rather than only the `Encodable`'s extension: nested in
     // `Tel`, the type's implicit scope also holds `Tel`'s derived `Tel.Encodable` givens, whose
@@ -2913,12 +2902,6 @@ object Tel extends Tel2, TelMutation, TelRevision:
       private[stratiform] def vacant: Boolean =
         val t = _text
         if t == null then byteLen == 0 else t.isEmpty
-
-      override def equals(other: Any): Boolean = other match
-        case o: Inline => text == o.text && precedingSpaces == o.precedingSpaces
-        case _         => false
-
-      override def hashCode: Int = text.## * 31 + precedingSpaces
 
     case class Source(text: Text)                       extends Atom
     case class Literal(delimiter: Text, text: Text)     extends Atom

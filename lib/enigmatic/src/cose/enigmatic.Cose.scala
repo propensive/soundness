@@ -387,6 +387,7 @@ object Cose:
 
   // CoseRecipient → Cose.Recipient
   case class Recipient(protectedHeader: Data, unprotectedHeader: Cbor, authentication: Data)
+  derives Discernible
 
   // CoseVerifier → Cose.Verifier
   // Counterpart to Cose.Authenticator. Selects how the public/symmetric key is

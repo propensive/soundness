@@ -42,7 +42,8 @@ import anthology.Toolchain.Triple
 
 object Artifact:
   // A format's kind and its `id`, whether it is built in or declared as data.
-  given discernible: Artifact is Discernible = Discernible.by[Artifact](_.kind.ordinal, _.id)
+  given discernible: [artifact <: Artifact] => artifact is Discernible =
+    Discernible.by[artifact](_.kind.ordinal, _.id)
 
   // The tiers of a toolchain's nodes, as data: the kind a format is declared with.
   enum Kind:
@@ -111,9 +112,3 @@ object Artifact:
 trait Artifact:
   def id: Text
   def kind: Artifact.Kind
-
-  final override def equals(that: Any): Boolean = that.asMatchable match
-    case that: Artifact => Universal.eq(this, that) || kind == that.kind && id == that.id
-    case _              => false
-
-  final override def hashCode: Int = kind.ordinal*31 + id.##

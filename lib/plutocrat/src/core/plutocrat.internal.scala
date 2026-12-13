@@ -172,6 +172,9 @@ object internal:
   object Money:
     inline given underlying: [currency <: Label] => Underlying[Money in currency, Long] = !!
 
+    given discernible: [money <: Money] => money is Discernible =
+      Universal.cast[money is Discernible](summon[Long is Discernible])
+
 
     protected[plutocrat] def apply[currency <: Label](currency: Text, value: Long)
     :   Money in currency =

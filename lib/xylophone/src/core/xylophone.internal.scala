@@ -246,7 +246,7 @@ object internal:
                         Attributes.pick
                           ( Universal.cast[Attributes]($scrutinee.attributes),
                             ${Term(head)} ) ==
-                        ${Term(text)}
+                        ${Term(text.s)}.tt
                     }
 
               '{$expr && $boolean}
@@ -1369,45 +1369,6 @@ object internal:
 
       def `++`(other: Map[Text, Text]): Attributes =
         if other.nil then attrs else attrs ++ Attributes.from(other)
-
-      // Same set of (key, value) pairs (order-insensitive). Iterates the left,
-      // looks up each key in the right.
-      def equalsAttributes(other: Attributes): Boolean =
-        val a = storage(attrs)
-        val b = storage(other)
-        val n = a.length
-
-        if n != b.length then false else
-          var i = 0
-          var ok = true
-
-          while ok && i < n do
-            val k = a(i)
-            val va = a(i + 1)
-            var j = 0
-            var found = -1
-
-            while found < 0 && j < n do
-              if b(j) == k then found = j
-              j += 2
-
-            if found < 0 then ok = false else if va != b(found + 1) then ok = false
-
-            i += 2
-
-          ok
-
-      def hashAttributes: Int =
-        // Order-independent: XOR of (key.hash * 31 ^ value.hash).
-        val a = storage(attrs)
-        var h = 0
-        var i = 0
-
-        while i < a.length do
-          h = h ^ (a(i).hashCode*31 ^ a(i + 1).hashCode)
-          i += 2
-
-        h
 
   // ── Staged parser generation ──────────────────────────────────────────────
   // Generates a monomorphic `Xml.Parsable` for a case class: field values

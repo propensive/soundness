@@ -547,21 +547,4 @@ object internal:
 
       sum
 
-  class Vector[value, size <: Int](val data: Array[value]^{}):
-    override def equals(right: Any): Boolean = right.asMatchable match
-      // The cast is unchecked (the alias erases to `Object`): `same` compares element by
-      // element through the JVM's generic array access, whatever the two element kinds.
-      case that: Vector[?, ?] => Array.same(data, Universal.cast[Array[value]^{}](that.data))
-      case _                  => false
-
-    override def hashCode: Int =
-      // Inlined `MurmurHash3.arrayHash`: `arrayHash` demands a pure `Array`, which the
-      // capture-checked frozen form cannot supply without an unsafe cast.
-      var hash = scala.util.hashing.MurmurHash3.arraySeed
-      var index = 0
-
-      while index < data.length do
-        hash = scala.util.hashing.MurmurHash3.mix(hash, data.readUnchecked(index).##)
-        index += 1
-
-      scala.util.hashing.MurmurHash3.finalizeHash(hash, data.length)
+  class Vector[value, size <: Int](val data: Array[value]^{})

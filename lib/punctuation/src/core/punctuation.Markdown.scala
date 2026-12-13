@@ -46,6 +46,12 @@ import attributives.textAttributive
 import htmlDoms.whatwg, whatwg.*
 
 object Markdown:
+  // By the nodes alone: two documents with the same children are one, whatever their link
+  // references.
+  given discernible: [topic <: Node: Discernible, markdown <: Markdown of topic]
+  =>  markdown is Discernible =
+    Discernible.by[markdown](_.children)
+
   // Controls how a `Markdown` document is serialized. `width` is the column at which paragraph text
   // is word-wrapped; `Unset` (the default) leaves each paragraph on one line. Use
   // `formatting.unboundedMarkdownFormatting` or `Markdown.Formatting.bounded(80)`.
@@ -344,9 +350,3 @@ trait Markdown:
 
   val linkRefs: List[Markdown.LinkRef]
   val children: List[Topic]
-
-  override def equals(that: Any): Boolean = that match
-    case that: Markdown => that.children == children
-    case _              => false
-
-  override def hashCode: Int = children.##

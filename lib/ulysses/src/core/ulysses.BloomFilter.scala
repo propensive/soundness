@@ -33,7 +33,6 @@
 package ulysses
 
 import scala.caps
-import scala.compiletime.asMatchable
 
 import anticipation.*
 import cardinality.*
@@ -60,6 +59,15 @@ import rudiments.*
 // — digests each element with it, which is what a filter needs when its elements may be chosen
 // by an adversary, or when its bits are to be stored and read again by other code.
 object BloomFilter:
+  // By its sizes and its bits — for a filter which nothing can write, as an array's instance
+  // is for an array: a filter which can still be written is not a `BloomFilter[…]^{}`, and a
+  // comparison of it is rejected.
+  given discernible: [element, algorithm]
+  =>  ((BloomFilter[element, algorithm]^{}) is Discernible) =
+
+    Discernible.by[BloomFilter[element, algorithm]^{}]
+      ( _.bitSize, _.hashCount, filter => Array.unsafeFrozen(filter.words) )
+
   // How an element gives the words its positions come from, for a filter of `algorithm`.
   sealed abstract class Source[element, algorithm] extends caps.Pure
 
@@ -256,14 +264,3 @@ extends caps.Mutable:
       else recur(index + 1, total + java.lang.Long.bitCount(words(index)))
 
     recur(0, 0)
-
-  private def sameBits(that: BloomFilter[?, ?]^{caps.any.rd}): Boolean =
-    bitSize == that.bitSize && hashCount == that.hashCount &&
-      java.util.Arrays.equals(words, that.words)
-
-  // Two filters are equal when their bits are.
-  override def equals(that: Any): Boolean = that.asMatchable match
-    case that: BloomFilter[?, ?] => sameBits(that)
-    case _                       => false
-
-  override def hashCode: Int = 31*(31*bitSize + hashCount) + java.util.Arrays.hashCode(words)

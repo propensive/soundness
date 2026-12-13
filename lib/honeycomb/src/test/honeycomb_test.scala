@@ -76,9 +76,8 @@ object Tests extends Suite("html", m"Honeycombd Tests"):
         val third = t"""<div class="scene" id="wings"><p>Exit</p></div>""".read[Html]
         val discernible = summon[Html is Discernible]
 
-        ( first == second, discernible.hash(first) == discernible.hash(second), first == third,
-          Universal.equal(first, second) )
-      . assert(_ == (true, true, false, true))
+        (first == second, discernible.hash(first) == discernible.hash(second), first == third)
+      . assert(_ == (true, true, false))
 
       test(m"The order of an element's attributes can be made significant"):
         import htmlDoms.whatwg

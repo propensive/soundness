@@ -243,7 +243,8 @@ object Xml extends Tag.Container
   // Two nodes are the same whatever order their attributes were written in, and a fragment of
   // one node is that node: see `equalities.representationalXmlEquality` for the instance which
   // tells them apart.
-  given discernible: Xml is Discernible = Discernible.by[Xml](xml => shape(xml, true))
+  given discernible: [xml <: Xml] => xml is Discernible =
+    Discernible.by[xml](xml => shape(xml, true))
 
   // The lens and optics of an `Xml`, in its companion, so that `xml.lens(…)` finds them with no
   // import. Dynamic access to an `Xml` is still a permission (`dynamicAccess.dynamicXml`).
@@ -4048,7 +4049,7 @@ object Xml extends Tag.Container
           val keyStart = begin()
           val key = readName()
           val keyStr: String = key.s
-          val h: Int = keyStr.hashCode
+          val h: Int = Universal.hashCode(keyStr)
 
           if keyStr.startsWith("xmlns") then attrXmlns = true
           else if keyStr.indexOf(':') >= 0 then attrPrefixed = true
@@ -4608,7 +4609,7 @@ object Xml extends Tag.Container
           val keyStart = begin()
           val key = readName()
           val keyStr: String = key.s
-          val h: Int = keyStr.hashCode
+          val h: Int = Universal.hashCode(keyStr)
 
           if keyStr.startsWith("xmlns") then attrXmlns = true
           else if keyStr.indexOf(':') >= 0 then attrPrefixed = true
@@ -5572,47 +5573,16 @@ object Xml extends Tag.Container
   // and `Form` would otherwise be ambiguous with each node's inherited members.
   sealed trait Node extends Xml, caps.Pure
 
-  case class Comment(text: BaseText) extends Node:
-    override def hashCode: Int = text.## * 31 + 0x436F6D6D
+  case class Comment(text: BaseText) extends Node
 
-    override def equals(that: Any): Boolean = that match
-      case Comment(text0)           => text0 == text
-      case Fragment(Comment(text0)) => text0 == text
-      case _                        => false
+  case class Doctype(text: BaseText) extends Node
 
-  case class Doctype(text: BaseText) extends Node:
-    override def hashCode: Int = text.## * 31 + 0x44637470
+  case class Cdata(text: BaseText) extends Node
 
-    override def equals(that: Any): Boolean = that match
-      case Doctype(text0)           => text0 == text
-      case Fragment(Doctype(text0)) => text0 == text
-      case _                        => false
-
-  case class Cdata(text: BaseText) extends Node:
-    override def hashCode: Int = text.## * 31 + 0x43646174
-
-    override def equals(that: Any): Boolean = that match
-      case Cdata(text0)           => text0 == text
-      case Fragment(Cdata(text0)) => text0 == text
-      case _                      => false
-
-  case class ProcessingInstruction(target: BaseText, data: BaseText) extends Node:
-    override def hashCode: Int = (target.## * 31 + data.##)*31 + 0x50494E73
-
-    override def equals(that: Any): Boolean = that match
-      case ProcessingInstruction(target0, data0)           => target0 == target && data0 == data
-      case Fragment(ProcessingInstruction(target0, data0)) => target0 == target && data0 == data
-      case _                                               => false
+  case class ProcessingInstruction(target: BaseText, data: BaseText) extends Node
 
   case class Text(text: BaseText) extends Node:
     type Topic = "#text"
-
-    override def hashCode: Int = text.## * 31 + 0x54657874
-
-    override def equals(that: Any): Boolean = that match
-      case Fragment(textual: Text) => this == textual
-      case Text(text0)             => text0 == text
-      case _                       => false
 
   // A plain class rather than a case class: the `scope` — the namespace bindings in force at the
   // element, filled by the parser, an interpolated literal or a derived encoder — is provenance,
@@ -5686,23 +5656,6 @@ object Xml extends Tag.Container
         scope.resolve(prefix).or(resolve(prefix)).lay(child.label == name): uri =>
           child.qualified == Xml.Name(uri, local)
 
-    override def equals(that: Any): Boolean = that match
-      case Fragment(node: Element) => this == node
-
-      case Element(label, attributes, children) =>
-        label == this.label && attributes.equalsAttributes(this.attributes) &&
-          ju.Arrays.equals
-            ( Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(children)),
-              Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(this.children)) )
-
-      case _ =>
-        false
-
-    override def hashCode: Int =
-      ju.Arrays.hashCode(Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(children))) ^
-        attributes.hashAttributes ^
-        label.##
-
 
     def selectDynamic(name: Label)
       ( using attribute: name.type is Xml.XmlAttribute on this.Topic in this.Form )
@@ -5725,13 +5678,7 @@ object Xml extends Tag.Container
     def apply[topic <: Label](nodes: Xml of (? <: topic)*): Fragment of topic =
       new Fragment(nodes.nodes*).of[topic]
 
-  case class Fragment(nodes: Node*) extends Xml:
-    override def hashCode: Int = if nodes.length == 1 then nodes(0).hashCode else nodes.hashCode
-
-    override def equals(that: Any): Boolean = that match
-      case Fragment(nodes0*) => nodes0 == nodes
-      case node: Xml         => nodes.length == 1 && nodes(0) == node
-      case _                 => false
+  case class Fragment(nodes: Node*) extends Xml
 
   // The `positionIndex` rides in the document `Metadata` (a `Document[Xml]`'s
   // `metadata` is its `Header`), carrying the position index produced when the
@@ -5744,18 +5691,7 @@ object Xml extends Tag.Container
       encoding:      Optional[BaseText],
       standalone:    Optional[Boolean],
       positionIndex: Optional[Xml.PositionIndex] = Unset )
-  extends Node:
-    override def hashCode: Int =
-      ((version.## * 31 + encoding.##)*31 + standalone.##)*31 + 0x48646572
-
-    override def equals(that: Any): Boolean = that match
-      case Fragment(header: Header) => this == header
-
-      case Header(version0, encoding0, standalone0, _) =>
-        version0 == version && encoding0 == encoding && standalone0 == standalone
-
-      case _ =>
-        false
+  extends Node
 
 sealed into trait Xml extends Dynamic, Topical, Documentary, Formal:
   type Topic <: Label

@@ -39,6 +39,10 @@ import spectacular.*
 import symbolism.*
 
 object Price:
+  // The principal and the tax, each as the amount it is.
+  given discernible: [price <: Price] => price is Discernible =
+    Discernible.by[price](price => (price.principal: Money), price => (price.tax: Money))
+
   given [currency <: Label, price <: Price in currency] => price is Divisible:
     type Self = price
     type Operand = Double
@@ -90,8 +94,3 @@ trait Price:
   def effectiveTaxRate: Double = tax/principal
 
   def inclusive: Money in Form = principal + tax
-  override def hashCode(): Int = (Universal.cast[Long](principal) ^ Universal.cast[Long](tax)*31).##
-
-  override def equals(that: Any): Boolean = that match
-    case that: Price => principal == that.principal && tax == that.tax
-    case _           => false

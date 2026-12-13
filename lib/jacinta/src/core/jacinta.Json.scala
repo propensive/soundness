@@ -738,7 +738,8 @@ object Json extends Json1, Dynamic:
 
   // Two values are the same when they are the same JSON value, whatever they were written as:
   // see `equalities.representationalJsonEquality` for the instance which tells them apart.
-  given discernible: Json is Discernible = Discernible.by[Json](json => form(json.root, true))
+  given discernible: [json <: Json] => json is Discernible =
+    Discernible.by[json](json => form(json.root, true))
 
   // The lens and optics of a `Json`, in its companion, so that `json.lens(…)` finds them with no
   // import. Dynamic access to a `Json` is still a permission (`dynamicAccess.dynamicJson`), and
@@ -3890,13 +3891,6 @@ extends Dynamic, Topical, Original derives CanEqual:
     else root.objectIndexOf(field.s) match
       case -1    => Json.ast(Json.Ast(Unset))
       case index => Json(root.objectValue(index))
-
-  // By the canonical form, as the `Discernible` instance in the companion compares and hashes.
-  override def hashCode: Int = Json.discernible.hash(this).toInt
-
-  override def equals(right: Any): Boolean = right.asMatchable match
-    case right: Json => Json.discernible.equal(this, right)
-    case _           => false
 
   // Plain using-parameters, de-sugared from `raises`/`tracks`: a context-function
   // result may not hide the capability-typed evidence.

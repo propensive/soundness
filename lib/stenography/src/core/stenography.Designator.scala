@@ -111,11 +111,9 @@ enum Designator:
   // The number this designator was given when it was made, which no other has.
   val id: Long = Designator.next()
 
-  // Interning makes a designator the only one of its name, so it is equal to itself alone.
-  // The overrides serve the standard library's sets and maps which are still keyed by
-  // designators, and go when those do.
-  override def hashCode: Int = java.lang.Long.hashCode(id*0x9E3779B97F4A7C15L)
-  override def equals(that: Any): Boolean = Universal.eq(this, Universal.cast[AnyRef](that))
+  // Interning makes a designator the only one of its name, so it is equal to itself alone:
+  // the instance compares the number, and a standard-library set or map which is still keyed
+  // by designators compares references, which is the same.
 
   def name: Text
 

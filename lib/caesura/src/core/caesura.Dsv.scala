@@ -139,6 +139,9 @@ trait Dsv1 extends Dsv2:
     Codecs.strictFailure[value]("caesura")
 
 object Dsv extends Dsv1:
+  // A row is its cells: the headings it was read under are no part of it.
+  given discernible: Dsv is Discernible = Discernible.by[Dsv](_.data)
+
   // The stream an `Aggregable`'s `accept` receives, handed on to a consuming parser. `accept`'s
   // signature is pinned non-consuming, so ownership moves through a neutral reference: each
   // call delivers a stream that is used exactly once, by construction.
@@ -619,16 +622,3 @@ case class Dsv(data: Array[Text]^{}, columns: Optional[Map[Text, Int]] = Unset) 
 
   def apply[value](using value: (value is Decodable in Text)^)(field: Text): Optional[value] =
     columns.let(_(field)).let { index => data.at(index.z) }.let(value.decoded(_))
-
-  override def hashCode: Int =
-    var hash = 0
-    data.extent.each: index => hash = hash*31 + data(index).##
-    hash
-
-  override def equals(that: Any): Boolean = that.asMatchable match
-    case row: Dsv =>
-      data.length == row.data.length && data.extent.all: index =>
-        data(index) == row.data.readUnchecked(index.n0)
-
-    case _ =>
-      false

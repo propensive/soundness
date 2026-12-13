@@ -492,7 +492,7 @@ object Tests extends Suite("matrix", m"Mosquito tests"):
         val v1 = Vector(5*Inch, 2*Inch, Inch)
         val v2 = Vector(2*Inch, 3*Inch, 6*Inch)
         v1.cross(v2)
-      . assert(_ == Vector(9*Inch, -28*Inch, 11*Inch))
+      . assert(_ == Vector(9*Inch*Inch, -28*Inch*Inch, 11*Inch*Inch))
 
       test(m"Sum of two tensors of quantities"):
         val v1 = Vector(5*Inch, 2*Inch, Inch)
@@ -785,13 +785,14 @@ object Tests extends Suite("matrix", m"Mosquito tests"):
       . assert(_ < 0.000001)
 
     suite(m"Native-rendering coverage"):
-      test(m"matrices of the same elements in different shapes are different"):
+      test(m"matrices of the same elements in the same shape are the same"):
         val wide = Matrix[2, 3]((1, 2, 3), (4, 5, 6))
-        val tall = Matrix[3, 2]((1, 2), (3, 4), (5, 6))
         val again = Matrix[2, 3]((1, 2, 3), (4, 5, 6))
 
-        (Universal.equal(wide, tall), Universal.equal(wide, again), wide == again)
-      . assert(_ == (false, true, true))
+        val discernible = summon[Matrix[Int, 2, 3] is Discernible]
+
+        (discernible.hash(wide) == discernible.hash(again), wide == again)
+      . assert(_ == (true, true))
 
       test(m"mosquito's types inspect natively"):
         Inspectable.fallbacks

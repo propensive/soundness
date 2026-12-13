@@ -65,9 +65,4 @@ object Der:
   // decode to different values.
   given inspectable: [der <: Der] => der is Inspectable = der => t"Der(${Inspection.hex(der.data)})"
 
-final class Der(val data: Data):
-  override def equals(that: Any): Boolean = that.asMatchable match
-    case der: Der => Array.same(data, der.data)
-    case _        => false
-
-  override def hashCode: Int = ju.Arrays.hashCode(Array.unsafeJvm(data))
+final class Der(val data: Data)

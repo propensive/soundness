@@ -133,7 +133,8 @@ object Html extends Tag.Container
   // Two nodes are the same whatever order their attributes were written in, and a fragment of
   // one node is that node: see `equalities.representationalHtmlEquality` for the instance
   // which tells them apart.
-  given discernible: Html is Discernible = Discernible.by[Html](html => shape(html, true))
+  given discernible: [html <: Html] => html is Discernible =
+    Discernible.by[html](html => shape(html, true))
 
   // Controls how an `Html` document is serialized by `emit`. `indented` lays whitespace-mode
   // elements out one per indented line (the default); `compactHtmlFormatting` keeps it on one line.
@@ -674,12 +675,10 @@ object Html extends Tag.Container
   // and an untracked load of the same source compare equal. (Named `Provenance` rather than
   // `Metadata`: `object Html` is itself an `Element`, so a nested `Metadata` class would clash
   // with the trait's `Metadata` type member.)
-  case class Provenance(dom: Dom, positionIndex: Optional[PositionIndex] = Unset):
-    override def hashCode: Int = dom.hashCode
+  object Provenance:
+    given discernible: Provenance is Discernible = Discernible.by[Provenance](_.dom)
 
-    override def equals(that: Any): Boolean = that match
-      case Provenance(dom0, _) => dom0 == dom
-      case _                   => false
+  case class Provenance(dom: Dom, positionIndex: Optional[PositionIndex] = Unset)
 
   // A root-first path into a document, for `Document[Html]#locate`. Each element step names a
   // child element by label and 1-based ordinal among its same-labelled element siblings (text
@@ -1594,7 +1593,7 @@ object Html extends Tag.Container
                 . label
 
               val key2Str: String = key2.s
-              val h: Int = key2Str.hashCode
+              val h: Int = Universal.hashCode(key2Str)
 
               // Bloom-style fast-skip; only fall back to a linear scan when
               // the new hashcode's bits are entirely within the accumulated
@@ -2256,11 +2255,7 @@ object Html extends Tag.Container
     def body: Fragment of this.Topic over this.Transport in this.Form =
       Fragment[this.Topic]().over[this.Transport].in[this.Form]
 
-  case class Comment(text: BaseText) extends Node:
-    override def equals(that: Any): Boolean = that match
-      case Comment(text0)           => text0 == text
-      case Fragment(Comment(text0)) => text0 == text
-      case _                        => false
+  case class Comment(text: BaseText) extends Node
 
   object Text:
     // Character data inside foreign content (MathML, SVG), as `Element.foreign` builds elements.
@@ -2268,11 +2263,6 @@ object Html extends Tag.Container
 
   case class Text(text: BaseText) extends Node:
     type Topic = "#text"
-
-    override def equals(that: Any): Boolean = that match
-      case Fragment(textual: Text) => this == textual
-      case Text(text0)             => text0 == text
-      case _                       => false
 
   object Element:
     def foreign(label: BaseText, attributes: Attributes, children: Html of "#foreign"*)
@@ -2348,23 +2338,6 @@ object Html extends Tag.Container
       . over[this.Transport]
       . in[this.Form]
 
-    override def equals(that: Any): Boolean = that match
-      case Fragment(node: Element) => this == node
-
-      case Element(label, attributes, children, foreign) =>
-        label == this.label && attributes.equalsAttributes(this.attributes) &&
-          foreign == this.foreign &&
-          ju.Arrays.equals
-            ( Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(children)),
-              Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(this.children)) )
-
-      case _ =>
-        false
-
-    override def hashCode: Int =
-      ju.Arrays.hashCode(Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(children))) ^
-        attributes.hashAttributes ^ label.##
-
     transparent inline def selectDynamic(name: Label): Any =
 
       compiletime.summonFrom:
@@ -2417,23 +2390,13 @@ object Html extends Tag.Container
       new Fragment(nodes.nodes*).of[topic]
 
   case class Fragment(nodes: Node*) extends Html:
-    override def hashCode: Int = if nodes.length == 1 then nodes(0).hashCode else nodes.hashCode
-
-    override def equals(that: Any): Boolean = that match
-      case Fragment(nodes0*) => nodes0 == nodes
-      case node: Html        => nodes.length == 1 && nodes(0) == node
-      case _                 => false
 
     override def / (tag: Tag): Fragment of tag.Topic in tag.Form =
       Fragment(nodes.flatMap { html => (html / tag).nodes }*).of[tag.Topic].in[tag.Form]
 
     def body: Fragment of this.Topic over this.Transport in this.Form = this
 
-  case class Doctype(text: BaseText) extends Node:
-    override def equals(that: Any): Boolean = that match
-      case Doctype(text0)           => text0 == text
-      case Fragment(Doctype(text0)) => text0 == text
-      case _                        => false
+  case class Doctype(text: BaseText) extends Node
 
 sealed into trait Html extends Topical, Documentary, Formal:
   type Topic <: Label

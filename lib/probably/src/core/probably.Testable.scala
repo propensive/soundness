@@ -42,6 +42,10 @@ import rudiments.*
 import vacuous.*
 
 object Testable:
+  // The same name beneath the same parent: a position in the hierarchy of suites.
+  given discernible: Testable is Discernible =
+    Discernible.by[Testable](_.name.text, _.parent)
+
   // What the compiler says of a declaration with no `Testable` that has a topic. On each
   // declaration's parameter rather than on the class, where it would not be consulted for
   // the refined type that is sought.
@@ -91,12 +95,9 @@ extends Findable:
   // sends the compiler into a cycle.)
   def parent: Optional[Testable] = parents.head
 
-  override def equals(that: Any): Boolean = that.unsafeMatchable(using Unsafe) match
-    case that: Testable => name == that.name && parent == that.parent
-    case _              => false
-
-  // By the text of the names alone: `Test.Id#id` is specified in terms of it.
-  override def hashCode: Int = name.text.s.hashCode + parent.lay(0)(_.hashCode)
+  // The sum of the `String#hashCode`s of the texts of this name and of its ancestors' names:
+  // `Test.Id#id` is specified in terms of it.
+  def digest: Int = Universal.hashCode(name.text.s) + parent.lay(0)(_.digest)
 
   val id: Test.Id = Test.Id(name, parent, codepoint, moniker, Nil, key)
 

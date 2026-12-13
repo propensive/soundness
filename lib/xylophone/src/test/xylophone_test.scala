@@ -99,9 +99,8 @@ object Tests extends Suite("xml", m"Xylophone tests"):
         val third = t"""<play acts="4" title="Hamlet"><act/></play>""".read[Xml]
         val discernible = summon[Xml is Discernible]
 
-        ( first == second, discernible.hash(first) == discernible.hash(second), first == third,
-          Universal.equal(first, second) )
-      . assert(_ == (true, true, false, true))
+        (first == second, discernible.hash(first) == discernible.hash(second), first == third)
+      . assert(_ == (true, true, false))
 
       test(m"The order of an element's attributes can be made significant"):
         import equalities.representationalXmlEquality

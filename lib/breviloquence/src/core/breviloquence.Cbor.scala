@@ -797,12 +797,7 @@ object Cbor extends Cbor1, Dynamic:
 
   // A tag and the value it tags, which is compared as a value is: its byte strings and its
   // arrays by what they hold, and not as the JVM arrays they are.
-  final class Tag(val tag: Long, val value: Any):
-    override def hashCode: Int = Cbor.discernible.hash(new Cbor(Cbor.Ast(this))).toInt
-
-    override def equals(that: Any): Boolean = that match
-      case that: Tag => same(Cbor.Ast(this), Cbor.Ast(that))
-      case _         => false
+  final class Tag(val tag: Long, val value: Any)
 
   // What a value is, whatever it is stored as: the form by which two values are compared and
   // hashed. An array and a map are stored alike, and are different here; a number which is
@@ -1674,14 +1669,6 @@ class Cbor(private[breviloquence] val root: Cbor.Ast) extends Dynamic derives Ca
     else root.index(field.s) match
       case -1    => Cbor.ast(Cbor.Ast(Unset))
       case index => Cbor(root.value(index))
-
-  // By the form of the value, as the `Discernible` instance hashes it: `root` may be a JVM
-  // array, whose own hash is its identity.
-  override def hashCode: Int = Cbor.discernible.hash(this).toInt
-
-  override def equals(right: Any): Boolean = right match
-    case right: Cbor => Cbor.same(root, right.root)
-    case _           => false
 
   def as[value](using decodable: (value is Decodable in Cbor)^)
   :   (Tactic[Cbor.Error]^) ?->{decodable} value =
