@@ -2515,7 +2515,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           case Unread =>
             m"no alternative's schema is a supertype of the document's composed schema"
 
-      enum Reason(val number: Int) extends Clarification:
+      enum Reason(val number: Int) extends Clarification derives Discernible:
         // Not 33 or `37 + 2·(n − 2)` bytes, or not XORing to `0x79`.
         case MalformedSignature(length: Int) extends Reason(1)
         case ComponentLength(length: Int)    extends Reason(2)
@@ -8214,7 +8214,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         case Absent | NotScalar(_, _) | NestingLimitExceeded =>
           Unset
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case BomPresent              extends Reason(101)
       case PragmaNotFirst          extends Reason(102)
       case PragmaTooLong           extends Reason(103)

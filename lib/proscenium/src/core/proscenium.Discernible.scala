@@ -196,7 +196,8 @@ object Discernible extends Aggregate:
 
   // What is found for a type which has no instance given for it. A union of types which have
   // one value each (`null`, an object, a `Sole` type) with one other type has an instance
-  // made from that type's; anything else has the universal one.
+  // made from that type's; so has one such type alone, such as `Unset`, compared by identity;
+  // anything else has the universal one.
   def fallback[self: Type](using Quotes): Expr[self is Discernible] =
     import quotes.reflect.*
 
@@ -287,7 +288,7 @@ object Discernible extends Aggregate:
           None
 
     if literal.isDefined then literal.get
-    else if all.length < 2 || nulls.isEmpty && objects.isEmpty && soles.isEmpty then universal else
+    else if all.isEmpty || nulls.isEmpty && objects.isEmpty && soles.isEmpty then universal else
       val objectList = '{scala.collection.immutable.Vector[AnyRef](${Varargs(objects)}*)}
       val soleList = '{scala.collection.immutable.Vector[Sole](${Varargs(soles)}*)}
       val nullable = Expr(nulls.nonEmpty)

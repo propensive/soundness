@@ -505,6 +505,47 @@ trait Aggregate:
 
     Fieldwise(sci.Vector(a, b, c, d, e, f))
 
+  given tuple7: [a, b, c, d, e, f, g]
+  =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g] )
+  =>  ((a, b, c, d, e, f, g) is Discernible) =
+
+    Fieldwise(sci.Vector(a, b, c, d, e, f, g))
+
+  given tuple8: [a, b, c, d, e, f, g, h]
+  =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g],
+      h: Part[h] )
+  =>  ((a, b, c, d, e, f, g, h) is Discernible) =
+
+    Fieldwise(sci.Vector(a, b, c, d, e, f, g, h))
+
+  given tuple9: [a, b, c, d, e, f, g, h, i]
+  =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g],
+      h: Part[h], i: Part[i] )
+  =>  ((a, b, c, d, e, f, g, h, i) is Discernible) =
+
+    Fieldwise(sci.Vector(a, b, c, d, e, f, g, h, i))
+
+  given tuple10: [a, b, c, d, e, f, g, h, i, j]
+  =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g],
+      h: Part[h], i: Part[i], j: Part[j] )
+  =>  ((a, b, c, d, e, f, g, h, i, j) is Discernible) =
+
+    Fieldwise(sci.Vector(a, b, c, d, e, f, g, h, i, j))
+
+  given tuple11: [a, b, c, d, e, f, g, h, i, j, k]
+  =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g],
+      h: Part[h], i: Part[i], j: Part[j], k: Part[k] )
+  =>  ((a, b, c, d, e, f, g, h, i, j, k) is Discernible) =
+
+    Fieldwise(sci.Vector(a, b, c, d, e, f, g, h, i, j, k))
+
+  given tuple12: [a, b, c, d, e, f, g, h, i, j, k, l]
+  =>  ( a: Part[a], b: Part[b], c: Part[c], d: Part[d], e: Part[e], f: Part[f], g: Part[g],
+      h: Part[h], i: Part[i], j: Part[j], k: Part[k], l: Part[l] )
+  =>  ((a, b, c, d, e, f, g, h, i, j, k, l) is Discernible) =
+
+    Fieldwise(sci.Vector(a, b, c, d, e, f, g, h, i, j, k, l))
+
   // The standard library's immutable collections, and a few of its and the JDK's value types,
   // for code at a boundary with them: a sequence element by element in order, a set and a
   // map whatever their order, an `Option` by its element. `BigInt`, `BigDecimal`, a `Charset`

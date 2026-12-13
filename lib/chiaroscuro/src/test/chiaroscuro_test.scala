@@ -37,7 +37,7 @@ import soundness.*
 import textMetrics.uniformMetric
 import chiaroscuro.teletypeables.juxtapositionTeletype
 
-case class Person(name: Text, age: Int)
+case class Person(name: Text, age: Int) derives Discernible
 case class Play(title: Text, hero: Person, cast: List[Person]) derives Discernible
 
 case class IdName(id: Text, name: Text)

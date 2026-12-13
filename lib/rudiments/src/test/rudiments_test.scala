@@ -559,7 +559,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == true)
 
     suite(m"Maps with keys kept by a chosen equality"):
-      case class Role(name: Text)
+      case class Role(name: Text) derives Discernible
 
       val first: Role = Role(t"Viola")
       val second: Role = Role(t"Viola")

@@ -340,7 +340,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
 
       test(m"an unchanged cell is not dirty"):
         dirtyCells(Sequence(Region(0, 0, 10, 1)), Sequence(Region(0, 0, 10, 1)), Set())
-      . assert(_ == Set())
+      . assert(_.nil)
 
       test(m"a content-changed cell is dirty though its rectangle is unchanged"):
         val regions = Sequence(Region(0, 0, 10, 1), Region(0, 1, 10, 1))

@@ -37,7 +37,7 @@ import soundness.*
 object Tests extends Suite("flags", m"Vexillology tests"):
   def run(): Unit =
 
-    enum Color:
+    enum Color derives Discernible:
       case Red, Orange, Yellow, Green, Blue, Indigo, Violet
 
     import Color.*

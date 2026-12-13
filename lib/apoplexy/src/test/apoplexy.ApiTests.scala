@@ -49,7 +49,7 @@ import errorDiagnostics.stackTracesDiagnostics
 case class Credentials(username: Text, password: Text)
 case class NewPet(name: Text, tag: Optional[Text] = Unset)
 case class Photo(url: Text, width: Optional[Int] = Unset, height: Optional[Int] = Unset)
-case class Pet(id: Int, name: Text, tag: Optional[Text] = Unset)
+case class Pet(id: Int, name: Text, tag: Optional[Text] = Unset) derives Discernible
 case class Note(id: Int, text: Text) derives Discernible
 case class NewNote(text: Text)
 case class Item(id: Long, name: Text) derives Discernible

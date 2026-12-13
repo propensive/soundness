@@ -82,26 +82,21 @@ object settings:
   // remains.
   val fallbackEquality: Set[String] = Set
     ( // Test modules: every library now compiles strictly.
-      "abacist.test", "acyclicity.test", "adversaria.test", "ambience.test", "anamnesis.test",
-      "anthology.test", "aperture.test", "apoplexy.test", "archimedes.test",
-      "austronesian.test", "aviation.test", "baroque.test", "breviloquence.test",
-      "burdock.test", "cacophony.test", "caduceus.test", "caesura.test", "cataclysm.test",
-      "chaparral.test", "chatelaine.test", "chiaroscuro.test", "coaxial.test",
-      "contingency.test", "degustation.test", "delicious.test", "digression.test",
-      "dissonance.test", "distillate.test", "diuretic.test", "enigmatic.test", "escapade.test",
-      "espionage.test", "facsimile.test", "gesticulate.test", "gigantism.test", "gossamer.test",
-      "guillotine.test", "hallucination.test", "hellenism.test", "hieroglyph.test",
-      "honeycomb.test", "hypotenuse.test", "inimitable.test", "iridescence.test",
-      "jacinta.test", "kaleidoscope.test", "locomotion.test", "mandible.test", "mercator.test",
-      "metamorphose.test", "mosquito.test", "murmuration.test", "obligatory.test",
-      "octogenarian.test", "panopticon.test", "phalanx.test", "plutocrat.test",
-      "polyvinyl.test", "praxinoscope.test", "prescience.test", "probably.test",
-      "prophesy.test", "proscenium.test", "querencia.test", "revolution.test", "rudiments.test",
-      "savagery.test", "sedentary.test", "serpentine.test", "sibylline.test", "stratiform.test",
-      "susurration.test", "synesthesia.test", "tasseomancy.test", "telekinesis.test",
-      "typonym.test", "ultimatum.test", "ulysses.test", "urticose.test", "vexillology.test",
-      "vivisection.test", "wisteria.test", "xenophile.test", "xylophone.test", "yossarian.test",
-      "ypsiloid.test", "zephyrine.test", "zeppelin.test" )
+      "abacist.test", "acyclicity.test", "adversaria.test", "anamnesis.test", "anthology.test",
+      "aperture.test", "apoplexy.test", "archimedes.test", "aviation.test", "baroque.test",
+      "breviloquence.test", "cacophony.test", "caduceus.test", "caesura.test", "cataclysm.test",
+      "chaparral.test", "chatelaine.test", "coaxial.test", "contingency.test", "degustation.test",
+      "delicious.test", "digression.test", "dissonance.test", "distillate.test", "diuretic.test",
+      "enigmatic.test", "escapade.test", "espionage.test", "facsimile.test", "gesticulate.test",
+      "gigantism.test", "gossamer.test", "guillotine.test", "hallucination.test", "hellenism.test",
+      "honeycomb.test", "hypotenuse.test", "inimitable.test", "jacinta.test", "kaleidoscope.test",
+      "locomotion.test", "mandible.test", "mercator.test", "metamorphose.test", "murmuration.test",
+      "obligatory.test", "octogenarian.test", "panopticon.test", "polyvinyl.test",
+      "praxinoscope.test", "probably.test", "proscenium.test", "querencia.test", "revolution.test",
+      "rudiments.test", "savagery.test", "sedentary.test", "serpentine.test", "sibylline.test",
+      "stratiform.test", "synesthesia.test", "telekinesis.test", "typonym.test", "ultimatum.test",
+      "ulysses.test", "urticose.test", "vivisection.test", "wisteria.test", "xenophile.test",
+      "xylophone.test", "ypsiloid.test", "zephyrine.test", "zeppelin.test" )
 
   // Under `-Zgatherable-patterns`, what a sequence pattern binds to the rest of a sequence
   // (`case f(first, rest*)`) is a `List` of ours, gathered once where it is bound, and not the

@@ -439,7 +439,7 @@ object Certificate:
       case Reason.BadSerialNumber          => m"the serial number was negative or zero"
       case Reason.BadValidity              => m"the validity period ended before it began"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case UnknownAlgorithm(digest: Text) extends Reason(1)
       case BadPublicKey extends Reason(2)
       case BadSerialNumber extends Reason(3)

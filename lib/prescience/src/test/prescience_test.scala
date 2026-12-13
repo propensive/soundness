@@ -54,7 +54,7 @@ case class Reading(celsius: Celsius, station: String) derives Discernible
 // deterministically degrades to the runtime tier, whose sibling here is
 // real so the observable behavior is identical on clean and incremental
 // builds.
-case class Fahrenheit(degrees: Int)
+case class Fahrenheit(degrees: Int) derives Discernible
 case class Sample(fahrenheit: Fahrenheit) derives Discernible
 
 object Fahrenheit:

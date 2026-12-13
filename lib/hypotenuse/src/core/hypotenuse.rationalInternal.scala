@@ -1087,6 +1087,10 @@ object rationalInternal:
     final val Max: Q32 = q32(encodeFraction(0x7ffeL, 1L, Budget32).toInt)
     final val Min: Q32 = q32(Max | Int.MinValue)
 
+    // By its encoding, which is unique to each rational, as `Q64`'s is.
+    given discernible: Q32 is Discernible =
+      Universal.cast[Q32 is Discernible](summon[Int is Discernible])
+
     // [erased-evidence] underlying evidence for Q32
     inline given underlying: Underlying[Q32, Int] = caps.unsafe.unsafeErasedValue
     inline given canEqual: CanEqual[Q32, Q32] = CanEqual.derived

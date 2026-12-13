@@ -89,4 +89,4 @@ object Celsius:
 // implicit search of the staging tier resolves and *runs* it, yielding a live
 // instance at expansion time; the throwing runtime sibling again proves that
 // a passing test inlined at compile time.
-case class Celsius(degrees: Int)
+case class Celsius(degrees: Int) derives Discernible

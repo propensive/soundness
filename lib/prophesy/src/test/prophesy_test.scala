@@ -64,7 +64,7 @@ object Tests extends Suite("completions", m"Prophesy tests"):
     suite(m"Keyword sets"):
       test(m"hard and soft keywords are disjoint"):
         ScalaKeywords.hard.filter(ScalaKeywords.soft.has(_))
-      . assert(_ == Set())
+      . assert(_.nil)
 
       test(m"the full set is the union of hard and soft"):
         ScalaKeywords.all

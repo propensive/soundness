@@ -1449,7 +1449,7 @@ object Tests extends Suite("text", m"Gossamer Tests"):
 
       test(m"There are no exact matches on `booq`"):
         lexicon.search("booq", 0)
-      . assert(_ == Set())
+      . assert(_.nil)
 
       test(m"There several matches at distance 1 from `book`"):
         lexicon.search("book", 1)

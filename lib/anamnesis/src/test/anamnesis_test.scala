@@ -68,7 +68,7 @@ object Tests extends Suite("database", m"Anamnesis tests"):
     test(m"Database is initally empty"):
       alpha.lookup[Pencil]
 
-    . assert(_ == Set())
+    . assert(_.nil)
 
     test(m"Can add an item"):
       red.store()
@@ -98,7 +98,7 @@ object Tests extends Suite("database", m"Anamnesis tests"):
     test(m"Other values are unaffected"):
       beta.lookup[Pencil]
 
-    . assert(_ == Set())
+    . assert(_.nil)
 
     test(m"Can't insert a pencil onto a shelf"):
       demilitarize:

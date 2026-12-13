@@ -81,6 +81,10 @@ object internal:
     // [erased-evidence] underlying evidence for F64
     inline given underlying: Underlying[F64, Double] = caps.unsafe.unsafeErasedValue
 
+    // By the bits of the `Double`, as every `Double` is compared: `0.0` is not `-0.0`, and a
+    // `NaN` is equal to itself.
+    given discernible: F64 is Discernible = summon[Double is Discernible]
+
     // The instances are objects, named by their singleton types, so that an operator inlined
     // through them leaves no allocation behind (`CheckOverflow` explains); here, inside the
     // opaque scope, `F64` is a `Double`, and the bodies are the primitive operations.
@@ -283,6 +287,9 @@ object internal:
     // [erased-evidence] underlying evidence for F32
     inline given underlying: Underlying[F32, Float] = caps.unsafe.unsafeErasedValue
 
+    // By the bits of the `Float`, as every `Float` is compared.
+    given discernible: F32 is Discernible = summon[Float is Discernible]
+
     // The instances are objects, named by their singleton types, so that an operator inlined
     // through them leaves no allocation behind (`CheckOverflow` explains); here, inside the
     // opaque scope, `F32` is a `Float`, and the bodies are the primitive operations.
@@ -428,6 +435,9 @@ object internal:
     // The most negative of the finite numbers, and the greatest: 65504, either way.
     final val Min: F16 = 0xfbff.toShort
     final val Max: F16 = 0x7bff.toShort
+
+    // By its sixteen bits, as a `Double` or a `Float` is compared by its own.
+    given discernible: F16 is Discernible = summon[Short is Discernible]
 
     // The float which a number is, exactly, and the number nearest to a float or a double.
     // These are not inline, though the operations below which use them are: an operation

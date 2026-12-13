@@ -49,7 +49,7 @@ import probates.panicProbate
 object network:
   import byteOrders.bigEndianByteOrder
 
-  case class Preamble(magic: Int, version: Short, flags: Byte)
+  case class Preamble(magic: Int, version: Short, flags: Byte) derives Discernible
 
   object Preamble:
     given structural: Preamble is Structural = Structural.derived

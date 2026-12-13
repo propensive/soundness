@@ -35,7 +35,7 @@ package austronesian
 import soundness.*
 
 
-case class Person(name: Text, age: Int)
+case class Person(name: Text, age: Int) derives Discernible
 case class Troupe(players: List[Person], size: Int) derives Discernible
 
 // Recursion through a collection (#1431).

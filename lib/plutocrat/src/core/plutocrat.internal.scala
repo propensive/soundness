@@ -58,6 +58,9 @@ object internal:
   object Isin:
     protected[plutocrat] def encoded(bits: Long): Isin = bits
 
+    given discernible: Isin is Discernible =
+      Universal.cast[Isin is Discernible](summon[Long is Discernible])
+
     def apply(isin: Text): Isin raises Isin.Error =
       if isin.length != 12 then abort(Isin.Error(Isin.Error.WrongLength(isin.length))) else
         var result: Long = 0L

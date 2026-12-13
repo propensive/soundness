@@ -78,11 +78,11 @@ object Tests extends Suite("annotations", m"Adversaria tests"):
 
     test(m"access type annotations with no annotations"):
       summon[Colored is Annotated]()
-    . assert(_ == Set())
+    . assert(_.nil)
 
     test(m"exclude type annotations"):
       summon[Play is Annotated by unique].annotations
-    . assert(_ == Set())
+    . assert(_.nil)
 
     test(m"unique annotation"):
       summon[Letters is Annotated].fields

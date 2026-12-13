@@ -34,7 +34,7 @@ package gigantism
 
 import soundness.*
 
-case class Colour(name: Text)
+case class Colour(name: Text) derives Discernible
 
 case class Shape(name: Text) derives Discernible
 
@@ -202,7 +202,7 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
 
       test(m"Instances are not found outside their import scope"):
         every[Colour].values
-      . assert(_ == Nil)
+      . assert(_.isEmpty)
 
       test(m"A locally-defined instance is found"):
         given local: Shape = Shape(t"triangle")

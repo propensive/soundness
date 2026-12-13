@@ -233,7 +233,7 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"an absent keyed member reads as an empty map"):
         ShapeRecords.record(shapes2).labels
-      . assert(_ == Map())
+      . assert(_.nil)
 
       test(m"a single-alternative union nests a multiplicity"):
         ShapeRecords.record(shapes).rows.map(_.stdlib)

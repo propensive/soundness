@@ -122,7 +122,7 @@ object Tests extends Suite("email", m"Caduceus tests"):
 
       test(m"An email starts with no headers"):
         Email(t"hello").headers
-      . assert(_ == Map())
+      . assert(_.nil)
 
       test(m"An email starts with no attachments"):
         Email(t"hello").attachments

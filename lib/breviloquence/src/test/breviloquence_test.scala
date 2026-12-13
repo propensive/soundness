@@ -257,7 +257,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
     suite(m"Parsing maps"):
       test(m"Parse empty map"):
         Cbor.ast(Cbor.Ast.parse(hex("a0"))).as[Map[Text, Int]]
-      . assert(_ == Map())
+      . assert(_.nil)
 
       test(m"Parse {a: 1}"):
         Cbor.ast(Cbor.Ast.parse(hex("a1616101"))).as[Map[Text, Int]]

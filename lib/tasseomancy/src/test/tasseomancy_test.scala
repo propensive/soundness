@@ -527,7 +527,7 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
       . assert(_ == t"42")
 
     suite(m"Annuli"):
-      case class Step(name: Text, size: Double, done: Double = 0.0)
+      case class Step(name: Text, size: Double, done: Double = 0.0) derives Discernible
       given Step is Weighted = _.size
       given Step is Progressive = _.done
       val a = Step(t"a", 1.0)

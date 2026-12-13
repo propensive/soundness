@@ -61,7 +61,7 @@ object Git:
   // ───────────────────────────────────────────── Errors ─────────────────────────────────────────
 
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case CannotExecuteGit                                                 extends Reason(1)
       case NoRepository(path: Text)                                         extends Reason(2)
       case NoWorktree                                                       extends Reason(3)
@@ -736,7 +736,7 @@ object Git:
 
   // What `.git` records about an operation that has stopped part-way: a merge, rebase,
   // cherry-pick or revert waiting for conflicts to be resolved, or a bisection.
-  enum Operation:
+  enum Operation derives Discernible:
     case Merging(merging: List[Git.Hash], conflicting: List[Text])
 
     case Rebasing
@@ -763,7 +763,7 @@ object Git:
       case Continue, Skip, Abort, Quit
 
   object Merge:
-    enum Outcome:
+    enum Outcome derives Discernible:
       case FastForwarded(head: Git.Hash)
       case Merged(head: Git.Hash)
       case UpToDate

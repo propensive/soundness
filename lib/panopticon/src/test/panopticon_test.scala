@@ -37,7 +37,7 @@ import proscenium.dysasymptotics.linearAccess // the suite indexes small fixture
 
 import dysasymptotics.linearEdit // the single edit is what is under test
 
-case class Play(title: String, hero: Person)
+case class Play(title: String, hero: Person) derives Discernible
 case class Person(name: String, age: Int, speech: Speech)
 case class Speech(opening: String, lines: Int)
 
@@ -47,7 +47,7 @@ object Tests extends Suite("optics", m"Panopticon tests"):
     case class Troupe(name: Text, players: List[Person])
     case class Person(name: Text, age: Int)
 
-    case class Cast(title: Text, parts: Map[Text, Person])
+    case class Cast(title: Text, parts: Map[Text, Person]) derives Discernible
 
     val flute = Person("Flute", 20)
     val quince = Person("Quince", 45)

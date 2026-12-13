@@ -562,7 +562,7 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
     suite(m"Arithmetic derivation"):
       case class Pair(name: Text, age: Int)
-      case class Pt(x: Int, y: Int)
+      case class Pt(x: Int, y: Int) derives Discernible
 
       test(m"Addable composes products field-wise"):
         import arithmetic.addable

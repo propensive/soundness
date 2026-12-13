@@ -125,6 +125,9 @@ object internal:
     opaque type Grapheme = String
 
     object Grapheme:
+      given discernible: Grapheme is Discernible =
+        Universal.cast[Grapheme is Discernible](summon[String is Discernible])
+
       def apply(string: String): Grapheme = string
 
       given showable: Grapheme is Showable = grapheme => grapheme.tt

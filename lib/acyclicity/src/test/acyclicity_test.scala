@@ -149,7 +149,7 @@ object Tests extends Suite("dag", m"Acyclicity Tests"):
 
       test(m"an absent node has no successors"):
         diamond.successors(t"zz")
-      . assert(_ == Set())
+      . assert(_.nil)
 
       test(m"a present node is reported present"):
         diamond.has(t"b")
