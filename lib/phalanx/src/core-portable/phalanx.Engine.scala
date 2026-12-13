@@ -35,3 +35,4 @@ package phalanx
 // Whether loops may run their vector kernels. Only a JVM has any.
 object Engine:
   val vectorized: Boolean = false
+  val packing: Boolean = false

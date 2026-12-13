@@ -41,3 +41,8 @@ object Engine:
       Class.forName("jdk.incubator.vector.ByteVector")
       true
     catch case _: ClassNotFoundException | _: LinkageError => false
+
+  // Whether a loop which packs the elements it keeps may run its vector kernel: only where
+  // the vectors are those `Packing` has shuffles for. `Packing` is asked only where the Vector
+  // API was found, since it cannot be loaded without it.
+  val packing: Boolean = vectorized && Packing.narrow

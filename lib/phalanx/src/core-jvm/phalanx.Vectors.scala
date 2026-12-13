@@ -1371,11 +1371,60 @@ object Vectors:
                     // them in it is written over by the next store, or is past the end of
                     // what the loop will say it kept; and it is within the array, since no
                     // more can have been kept than the loop has passed.
+                    //
+                    // Where a vector is one `Packing` has shuffles for, and the loop is of
+                    // one kind, they are brought to the front by the shuffle for the bits of
+                    // its mask instead; and a vector of bytes by two, of its lower eight
+                    // lanes and then, after those of them which were kept, of its upper. The
+                    // second store reaches up to eight elements beyond the vector, which
+                    // is why such a loop stops a vector early.
                     val stored: Term = store.packed.lay(placed): slot =>
                       val kept: Expr[Int] = List.at(accumulators, slot).count
 
-                      concrete(kind, '{$value.compress($guard).nn})
-                      . call("intoArray".tt)(array, '{$offset + $kept}.untyped)
+                      def pressed: Expr[Unit] =
+                        concrete(kind, '{$value.compress($guard).nn})
+                        . call("intoArray".tt)(array, '{$offset + $kept}.untyped)
+                        . narrow[Unit].expr
+
+                      def shuffled
+                        ( whole: Expr[Vector[boxed]], shuffle: Expr[Any], place: Expr[Int] )
+                      :   Expr[Unit] =
+
+                        val order: Expr[VectorShuffle[boxed]] =
+                          '{scala.Universal.cast[VectorShuffle[boxed]]($shuffle)}
+
+                        concrete(kind, '{$whole.rearrange($order).nn})
+                        . call("intoArray".tt)(array, place.untyped)
+                        . narrow[Unit].expr
+
+                      def single(pick: Expr[Int] => Expr[Any]): Expr[Unit] =
+                        shuffled(value, pick('{$guard.toLong().toInt}), '{$offset + $kept})
+
+                      def tabled: Expr[Unit] = kind match
+                        case Kind.Shorts  => single(bits => '{Packing.shorts($bits)})
+                        case Kind.Ints    => single(bits => '{Packing.ints($bits)})
+                        case Kind.Longs   => single(bits => '{Packing.longs($bits)})
+                        case Kind.Floats  => single(bits => '{Packing.floats($bits)})
+                        case Kind.Doubles => single(bits => '{Packing.doubles($bits)})
+
+                        case Kind.Bytes =>
+                          ' {
+                              val whole: Vector[boxed] = $value
+                              val bits: Int = $guard.toLong().toInt
+                              val lower: Int = bits & 0xFF
+                              val place: Int = $offset + $kept
+                              ${shuffled('whole, '{Packing.bytes(lower)}, 'place)}
+
+                              $ {
+                                  shuffled
+                                    ( 'whole,
+                                      '{Packing.bytes(256 + (bits >>> 8))},
+                                      '{place + java.lang.Integer.bitCount(lower)} )
+                                }
+                            }
+
+                      if mixing.present then pressed.untyped
+                      else '{if Packing.narrow then $tabled else $pressed}.untyped
 
                     stored.narrow[Unit].expr
 
@@ -1634,11 +1683,18 @@ object Vectors:
         case _ =>
           body(done, longest)
 
+    def reach: Expr[Int] =
+      if protointernal.packing(plan) && kind == Kind.Bytes then '{Math.max(0, $length - 8)}
+      else length
+
     if !protointernal.mixed(plan) && !protointernal.grouping(plan) then
       ' {
           val species: VectorSpecies[boxed] = ${preferred[boxed](kind)}
           val step: Int = species.length()
-          val bound: Int = species.loopBound($length)
+
+          // A loop which packs the bytes it keeps stores up to eight elements beyond each
+          // vector, so it leaves the last vector's worth to be taken one at a time.
+          val bound: Int = species.loopBound(${reach})
           ${looping('species, 'step, 'bound, Unset)}
         }
     else
