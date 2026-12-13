@@ -80,8 +80,15 @@ object Traversable extends Traversable2:
   // `Text` (opaque over `String`) is not an `Iterable`, so it needs its own instance;
   // placing it here (the typeclass companion) keeps it in implicit scope for
   // Opaque `List` likewise; subtype-parametric for `List[e] & Populated` receivers.
+  // The whole of a list is visited by its own walk, as a set's is; `traverse` is for the
+  // operations which stop part of the way through, or which hand the elements on.
   given list: [element, list <: List[element]] => list is Traversable by element =
-    list => Iterator.from(List.iterator(list))
+    new Traversable:
+      type Self = list
+      type Operand = element
+
+      def traverse(list: Self): Iterator[element]^ = Iterator.from(List.iterator(list))
+      override def each(list: Self)(lambda: element => Unit): Unit = List.visit(list)(lambda)
 
   // Opaque `Chain` likewise; its `iterator` is lazy (pulls elements on demand).
   given chain: [element, chain <: Chain[element]] => chain is Traversable by element =
@@ -89,7 +96,15 @@ object Traversable extends Traversable2:
 
   // Opaque `Sequence` likewise; subtype-parametric for `Sequence[e] & Populated` receivers.
   given sequence: [element, sequence <: Sequence[element]] => sequence is Traversable by element =
-    sequence => Iterator.from(Sequence.iterator(sequence))
+    new Traversable:
+      type Self = sequence
+      type Operand = element
+
+      def traverse(sequence: Self): Iterator[element]^ =
+        Iterator.from(Sequence.iterator(sequence))
+
+      override def each(sequence: Self)(lambda: element => Unit): Unit =
+        Sequence.visit(sequence)(lambda)
 
   // Opaque `Set` likewise. A set, a map and a ledger are walked by their own tables where the
   // whole of one is visited, with no iterator made: `traverse` is for the operations which

@@ -253,6 +253,9 @@ object List extends scala.caps.Pure:
 
   def iterator[element](list: List[element]): Iterator[element] = list.iterator
 
+  // Every element in turn, by the list's own walk, with no iterator made.
+  def visit[element](list: List[element])(lambda: element => Unit): Unit = list.foreach(lambda)
+
 // The type a repeated parameter is received as, under proscala's `-Zgatherable-varargs`: the
 // body of `def f(xs: T*)` sees `xs` as a `List[T]`, converted once on entry, where the language
 // would hand it a stdlib `Seq`. `Gatherable[element]` has no subject to anchor to — its type

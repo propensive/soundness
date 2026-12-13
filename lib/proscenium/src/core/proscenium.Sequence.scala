@@ -242,6 +242,10 @@ object Sequence extends scala.caps.Pure:
 
   def iterator[element](sequence: Sequence[element]): Iterator[element] = sequence.iterator
 
+  // Every element in turn, by the sequence's own walk, with no iterator made.
+  def visit[element](sequence: Sequence[element])(lambda: element => Unit): Unit =
+    sequence.foreach(lambda)
+
   // Subtype-parametric so branded sequences splat too.
   given sequenceIsSpreadable: [element, sequence <: Sequence[element]]
   =>  ( Spreadable[sequence] { type Out = sci.Vector[element] } ) =
