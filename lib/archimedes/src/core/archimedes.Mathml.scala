@@ -392,7 +392,7 @@ object Mathml:
 
     def rootElement(xml: Xml)(using Tactic[Mathml.Error]): Xml.Element = xml match
       case element: Xml.Element if element.label == t"math" => element
-      case Xml.Fragment(nodes*)                             => findMath(nodes.to(List))
+      case Xml.Fragment(nodes*)                             => findMath(nodes)
 
       case other =>
         abort(Mathml.Error(Mathml.Error.Reason.NotMathml(labelOf(other))))

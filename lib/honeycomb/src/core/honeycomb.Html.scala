@@ -122,7 +122,11 @@ object Html extends Tag.Container
         Shape.Tagged(label, foreign, unordered, nodes)
       else Shape.Written(label, foreign, List.tabulate(pairs.length)(part(_)), nodes)
 
-    case Fragment(nodes*) =>
+    // The nodes are read from the fragment and not bound by the pattern, which would gather
+    // them into a list: they are read by position here.
+    case fragment: Fragment =>
+      val nodes = fragment.nodes
+
       if canonical && nodes.length == 1 then shape(nodes(0), true)
       else Shape.Several(List.tabulate(nodes.length) { index => shape(nodes(index), canonical) })
 

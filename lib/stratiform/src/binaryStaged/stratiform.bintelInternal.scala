@@ -438,8 +438,8 @@ object bintelInternal:
         then reject("a Map (a nested `entries` struct on the wire)")
         else if tpe <:< Type[Iterable[Any]] || aliasCollectionUnderlying(tpe).isDefined
         then tpe match
-          case Type.Applied(_, arguments*) =>
-            val elementType = arguments.last.dealias
+          case applied: Type.Applied =>
+            val elementType = applied.lastArgument.dealias
 
             builtinKind(elementType) match
               case Some(kind) =>

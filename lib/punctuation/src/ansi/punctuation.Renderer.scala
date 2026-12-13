@@ -93,20 +93,20 @@ object Renderer:
       e"${Bg(palette.codeBg)}(${Fg(palette.code)}($code))"
 
     case Prose.Emphasis(children*) =>
-      val inner = children.map(inlineProse(_)).to(List).join
+      val inner = children.map(inlineProse(_)).join
       e"$Italic($inner)"
 
     case Prose.Strong(children*) =>
-      val inner = children.map(inlineProse(_)).to(List).join
+      val inner = children.map(inlineProse(_)).join
       e"$Bold($inner)"
 
     case Prose.Link(destination, _, children*) =>
-      val inner = children.map(inlineProse(_)).to(List).join
+      val inner = children.map(inlineProse(_)).join
       val link = Hyperlink(destination)
       e"$link(${Fg(palette.link)}($Underline($inner)))"
 
     case Prose.Image(destination, title, children*) =>
-      val alt = children.map(plainTextOf(_)).to(List).join
+      val alt = children.map(plainTextOf(_)).join
       val label = if alt.length == 0 then title.or(t"image") else alt
       val link = Hyperlink(destination)
       e"$link(${Fg(palette.subdued)}([$label]))"
@@ -122,12 +122,12 @@ object Renderer:
     case Prose.Softbreak                      => t" "
     case Prose.Linebreak                      => t" "
     case Prose.HtmlInline(_)                  => t""
-    case Prose.Emphasis(children*)            => children.map(plainTextOf(_)).to(List).join
-    case Prose.Strong(children*)              => children.map(plainTextOf(_)).to(List).join
-    case Prose.Link(_, _, children*)          => children.map(plainTextOf(_)).to(List).join
+    case Prose.Emphasis(children*)            => children.map(plainTextOf(_)).join
+    case Prose.Strong(children*)              => children.map(plainTextOf(_)).join
+    case Prose.Link(_, _, children*)          => children.map(plainTextOf(_)).join
 
     case Prose.Image(_, title, children*) =>
-      val inner = children.map(plainTextOf(_)).to(List).join
+      val inner = children.map(plainTextOf(_)).join
       if inner.length == 0 then title.or(t"") else inner
 
   // -- block ---------------------------------------------------------------
@@ -142,7 +142,7 @@ object Renderer:
   :   List[Teletype] = node match
 
     case Layout.Heading(_, level, children*) =>
-      val text = (children.map(inlineProse(_)).toList).to(List).join
+      val text = children.map(inlineProse(_)).join
       val styled = e"$Bold(${Fg(palette.heading)}($text))"
       val wrapped = wrap(styled, width)
 
@@ -166,7 +166,7 @@ object Renderer:
               (prefix + head) :: tail.map(indent(_, t" "*(level + 1)))
 
     case Layout.Paragraph(_, children*) =>
-      val styled = children.map(inlineProse(_)).to(List).join
+      val styled = children.map(inlineProse(_)).join
       wrap(styled, width)
 
     case Layout.ThematicBreak(_) =>
@@ -176,16 +176,16 @@ object Renderer:
       val bar = e"${Fg(palette.quoteBar)}(▎)"
       val innerWidth = (width - 2).max(1)
       val innerBlocks = children.map(layoutLines(_, innerWidth)).filter(!_.nil)
-      val joined = interleaveBlanks(innerBlocks.to(List))
+      val joined = interleaveBlanks(innerBlocks)
 
       joined.map: line => if line.plain.length == 0 then bar else bar + Space + line
 
     case Layout.BulletList(_, tight, items*) =>
-      renderList(items.to(List), tight, width, _ => bullet(palette))
+      renderList(items, tight, width, _ => bullet(palette))
 
     case Layout.OrderedList(_, start, tight, delimiter, items*) =>
       val delim = delimiter.or('.')
-      renderList(items.to(List), tight, width, n => e"${Fg(palette.subdued)}(${start + n}$delim)")
+      renderList(items, tight, width, n => e"${Fg(palette.subdued)}(${start + n}$delim)")
 
     case Layout.CodeBlock(_, info, code) =>
       val available = summon[Every[TeletypeFormattable]].values

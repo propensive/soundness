@@ -59,8 +59,8 @@ extension (inline context: StringContext)
 // address the n-th, or every, child element of a node. All rebuild the element
 // immutably; non-element nodes (text, comments) are preserved in place.
 private def xmlNodes(xml: Xml): Array[Xml.Node]^{} = xml match
-  case Xml.Fragment(nodes*) => Array.from(nodes)
-  case node: Xml.Node       => Array(node)
+  case fragment: Xml.Fragment => Array.from(fragment.nodes)
+  case node: Xml.Node         => Array(node)
 
 private def firstNode(xml: Xml, fallback: Xml.Node): Xml.Node =
   val nodes = xmlNodes(xml)

@@ -44,6 +44,8 @@ import gigantism.*
 import prepositional.*
 import vacuous.*
 
+import rudiments.all
+
 // Shape recognition for `Atomic`'s `ere`/`since` transitions.
 //
 // A transition is written as a lambda literal at the call site and is never allocated: this
@@ -162,7 +164,7 @@ object atomicMacros:
               case _                                         => Unset
 
             if opaqueFunction && arguments.exists(mentions(_, roots)) then false
-            else receiver.lay(true)(accepts(_, roots)) && arguments.forall(accepts(_, roots))
+            else receiver.lay(true)(accepts(_, roots)) && arguments.all(accepts(_, roots))
 
           // An `inline` extension expands BEFORE this macro sees it, so an ordinary transition
           // such as `_.lower` arrives already rewritten into `text.map(x)(closure)` — a block

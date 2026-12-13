@@ -113,7 +113,7 @@ object internal:
           val types = fields(patternType)
           val repetition = types.exists(repeated)
 
-          val total = parameters.zip(types).forall: (parameter, field) =>
+          val total = parameters.zip(types).all: (parameter, field) =>
             if !repeated(field) then exhaustive(parameter, fieldType(field)) else parameter match
               case Pattern.Bind(_, Pattern.Sequence()) => true
               case _                                   => false
@@ -134,7 +134,7 @@ object internal:
         // TODO: Check that extractor is exhaustive
         val types = fields(patternType).map(fieldType)
 
-        parameters.zip(types).forall(exhaustive)
+        parameters.zip(types).all(exhaustive)
         || halt(24, 7, m"this type of pattern is not recognized")
 
       case _ =>
@@ -151,8 +151,10 @@ object internal:
       // definition at all, and the handler would silently register nothing (issue #1793).
       case Pattern.Typed(_, matchType)     => unpack(matchType).map(_ -> true)
       case Pattern.Bind(_, inner)          => patternType(inner)
-      case Pattern.Alternatives(patterns*) => patterns.toList.flatMap(patternType)
       case Pattern.Wildcard()              => halt(24, 13, m"wildcard")
+
+      case Pattern.Alternatives(patterns*) =>
+        patterns.fuse(List[(Type, Boolean)]())(state ++ patternType(next))
 
       case Pattern.Extractor(function, _*) =>
         if exhaustive(pattern, error) then List(error -> true)

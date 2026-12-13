@@ -840,8 +840,8 @@ trait Xml4:
       case element: Xml.Element               => element
       case Xml.Fragment(element: Xml.Element) => element
 
-      case Xml.Fragment(nodes*) =>
-        nodes.collectFirst { case element: Xml.Element => element }.optional
+      case fragment: Xml.Fragment =>
+        fragment.nodes.collectFirst { case element: Xml.Element => element }.optional
 
       case _ =>
         Unset

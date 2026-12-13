@@ -116,7 +116,7 @@ object Svg:
 
       val full: Xml = document.root.in[Xml].absolve match
         case node: Xml.Node       => Xml.Fragment(header, node)
-        case Xml.Fragment(nodes*) => Xml.Fragment((header +: nodes)*)
+        case Xml.Fragment(nodes*) => Xml.Fragment(header, nodes*)
 
       full.show
 
@@ -175,7 +175,7 @@ object Svg:
 
     def rootElement(xml: Xml)(using Tactic[Svg.Error]): Xml.Element = xml match
       case e: Xml.Element if e.label == t"svg" => e
-      case Xml.Fragment(nodes*)                => findSvg(nodes.to(List))
+      case Xml.Fragment(nodes*)                => findSvg(nodes)
 
       case other =>
         abort(Svg.Error(Svg.Error.Reason.NotAnSvg(labelOf(other))))

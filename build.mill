@@ -77,6 +77,14 @@ object settings:
       "stratiform.core", "ulysses.core", "urticose.dns", "vexillology.core", "xylophone.core",
       "ypsiloid.core" )
 
+  // Under `-Zgatherable-patterns`, what a sequence pattern binds to the rest of a sequence
+  // (`case f(first, rest*)`) is a `List` of ours, gathered once where it is bound, and not the
+  // standard library's `Seq`. Every module is compiled with it but these, whose macros are
+  // written throughout in the standard library's collections and take the rest of a pattern
+  // as one of them; each joins when its file is rewritten, and then this goes, as
+  // `universalEquality` does.
+  val sequencePatterns: Set[String] = Set("frontier.core", "xenophile.core", "xenophile.kotlin")
+
   // The compiler *stream* — the major Scala version, without the patch level — which is what
   // decides the shape of the compiler-internal APIs a handful of modules wrap. Everything else
   // in Soundness is written once and compiles on every stream; where an API genuinely differs
@@ -469,8 +477,19 @@ trait BaseScalaModule extends Fork:
       name == entry || name.startsWith(entry+".")
     if exempt then Nil else Seq("-Zbare-equality")
 
+  // `-Zgatherable-patterns`, unless the module is one `settings.sequencePatterns` names: given
+  // as `-Zbare-equality` is, and to the same variants. A module with no `Gatherable` instance
+  // to gather with overrides this to nothing.
+  def patternOptions: T[Seq[String]] = Task:
+    val name = moduleSegments.render
+
+    val exempt = settings.sequencePatterns.exists: entry =>
+      name == entry || name.startsWith(entry+".")
+
+    if exempt then Nil else Seq("-Zgatherable-patterns")
+
   override def mandatoryScalacOptions = Task:
-    super.mandatoryScalacOptions() ++ equalityOptions()
+    super.mandatoryScalacOptions() ++ equalityOptions() ++ patternOptions()
 
   override def assemblyRules = super.assemblyRules ++ mergeRules
 
@@ -553,7 +572,7 @@ trait PlatformCross extends BaseScalaModule:
   object js extends ScalaJSModule, Fork, SonatypeCentralPublishModule:
     def scalaVersion = settings.scalaVersion
     def scalaJSVersion = settings.scalaJsVersion
-    def scalacOptions = Task { jvm.scalacOptions() ++ jvm.equalityOptions() }
+    def scalacOptions = Task { jvm.scalacOptions() ++ jvm.equalityOptions() ++ jvm.patternOptions() }
     def sources = jvm.jsSources
     def generatedSources = jvm.generatedSources
     def resources = jvm.resources
@@ -572,7 +591,7 @@ trait PlatformCross extends BaseScalaModule:
   object native extends ScalaModule, Fork, SonatypeCentralPublishModule:
     def scalaVersion = settings.scalaVersion
     def scalacOptions = Task:
-      (jvm.scalacOptions() ++ jvm.equalityOptions()) :+
+      (jvm.scalacOptions() ++ jvm.equalityOptions() ++ jvm.patternOptions()) :+
         s"-Xplugin:${nativeToolchain.nscplugin().path}"
     def sources = jvm.nativeSources
     def generatedSources = jvm.generatedSources
@@ -608,6 +627,8 @@ extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
   // its repeated parameters with: they stay the stdlib `Seq` the language gives them.
   override def scalacOptions = Task:
     settings.scalaOptions.filterNot(_ == "-Zgatherable-varargs")
+
+  override def patternOptions: T[Seq[String]] = Task(Nil)
 
 trait Component(dependencies: PublishModule*)
 extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
@@ -3054,6 +3075,10 @@ object proscenium extends Library:
     // language passes. Gathering that into a `List` first would copy every literal twice.
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions().filterNot(_ == "-Zgatherable-varargs") :+ "-Yno-predef")
+
+    // Nor with `-Zgatherable-patterns`, for the same reason: its own extractors are matched
+    // against the `Seq` they are given.
+    override def patternOptions: T[Seq[String]] = Task(Nil)
   object test extends Tests(core)
   object bench extends Benchmarks(core, quantitative.units)
 

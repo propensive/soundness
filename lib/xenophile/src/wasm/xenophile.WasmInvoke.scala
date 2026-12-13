@@ -146,7 +146,7 @@ object WasmInvoke extends Materializer:
     def isTuple(scala: Type, arity: Int): Boolean = scala.dealias match
       case Type.Applied(tuple, arguments*) =>
         val tupleClass = Symbol.Class.named(t"scala.Tuple$arity")
-        arguments.length == arity && tupleClass.lay(false)(defined(tuple, _))
+        arguments.size == arity && tupleClass.lay(false)(defined(tuple, _))
 
       case _ =>
         false

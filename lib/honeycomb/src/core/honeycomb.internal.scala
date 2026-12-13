@@ -649,7 +649,7 @@ object internal:
         Universal.cast[Expr[Array[Html.Node]^{}]](array)
 
       def serialize(html: Html): List[Term of (? <: Html)] = html match
-        case Html.Fragment(children*) => children.to(List).bind(serialize(_))
+        case Html.Fragment(children*) => children.bind(serialize(_))
 
         case Html.Element(label, attributes, children, foreign) =>
           val pairs = attributes.to[List].map[Term of (Text, Optional[Text])]:
@@ -702,7 +702,7 @@ object internal:
       def resultType(html: Html): List[String] = html match
         case Html.Text(_)               => List("#text")
         case Html.Element(tag, _, _, _) => List(tag.s)
-        case Html.Fragment(values*)     => values.to(List).bind(resultType(_))
+        case Html.Fragment(values*)     => values.bind(resultType(_))
         case Html.Comment(_)            => Nil
         case Html.Doctype(_)            => Nil
 

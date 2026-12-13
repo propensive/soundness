@@ -380,8 +380,8 @@ object inlining:
 
         else if tpe <:< Type[Iterable[Any]] || isAliasCollection
         then unannotated(tpe) match
-          case Type.Applied(_, arguments*) =>
-            val elementType = arguments.last.dealias
+          case applied: Type.Applied =>
+            val elementType = applied.lastArgument.dealias
 
             builtinKind(elementType) match
               case Some(kind) if kind <= KFloat =>

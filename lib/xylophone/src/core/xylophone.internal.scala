@@ -944,7 +944,7 @@ object internal:
       def resultType(xml: Xml): List[String] = xml match
         case Xml.Text(_)            => List("#text")
         case Xml.Element(tag, _, _) => List(tag.s)
-        case Xml.Fragment(values*)  => values.to(List).bind(resultType(_))
+        case Xml.Fragment(values*)  => values.bind(resultType(_))
         case _                      => Nil
 
       val topic: Type =

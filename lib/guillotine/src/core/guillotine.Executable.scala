@@ -48,6 +48,7 @@ import kaleidoscope.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
+import symbolism.+
 import turbulence.*
 import vacuous.*
 
@@ -114,8 +115,8 @@ sealed trait Executable:
   def apply(command: Executable): Pipeline = command match
     case Pipeline(commands*) =>
       this match
-        case Pipeline(commands2*) => Pipeline((commands ++ commands2)*)
-        case command: Command     => Pipeline((commands :+ command)*)
+        case Pipeline(commands2*) => Pipeline((commands + commands2)*)
+        case command: Command     => Pipeline((commands + List(command))*)
 
     case command: Command =>
       this match

@@ -232,7 +232,11 @@ object Xml extends Tag.Container
             List.tabulate(scope.length)(scope(_).tt),
             children )
 
-    case Fragment(nodes*) =>
+    // The nodes are read from the fragment and not bound by the pattern, which would gather
+    // them into a list: they are read by position here.
+    case fragment: Fragment =>
+      val nodes = fragment.nodes
+
       if canonical && nodes.length == 1 then shape(nodes(0), true)
       else Shape.Several(List.tabulate(nodes.length) { index => shape(nodes(index), canonical) })
 
@@ -622,8 +626,8 @@ object Xml extends Tag.Container
               // A multi-node fragment (itself a repeated form — a nested
               // collection) has no per-element XML shape; it nests under an
               // unnamed element, relabelled by the enclosing product.
-              case Fragment(nested*) =>
-                nodes += Element(t"", Attributes.empty, Array.from(nested))
+              case fragment: Fragment =>
+                nodes += Element(t"", Attributes.empty, Array.from(fragment.nodes))
 
           Fragment(nodes.toSeq*)
 
@@ -733,8 +737,8 @@ object Xml extends Tag.Container
           case node: Node =>
             Element(label, Attributes.empty, Array(node))
 
-          case Fragment(nodes*) =>
-            Element(label, Attributes.empty, Array.unsafeFrozen(nodes.toArray))
+          case fragment: Fragment =>
+            Element(label, Attributes.empty, Array.unsafeFrozen(fragment.nodes.toArray))
 
         def encoded(map: Map[key, value]): Xml =
           val entries: scm.ArrayBuffer[Node] = scm.ArrayBuffer()
@@ -1239,8 +1243,8 @@ object Xml extends Tag.Container
         case element: Element           => relabel(element)
         case Fragment(element: Element) => relabel(element)
 
-        case Fragment(nodes*) =>
-          val children = Array.unsafeFrozen(nodes.toArray)
+        case fragment: Fragment =>
+          val children = Array.unsafeFrozen(fragment.nodes.toArray)
           Element(fieldName, Attributes.empty, children, scope.or(Scope.empty))
 
         case node: Node =>
@@ -1463,8 +1467,8 @@ object Xml extends Tag.Container
 
       val wrapped: scala.collection.immutable.List[Node] =
         if repeatable then encoded match
-          case Fragment(nodes*) =>
-            nodes.toList.map(EncodableDerivation.wrap(label.tt, _, Unset))
+          case fragment: Fragment =>
+            fragment.nodes.toList.map(EncodableDerivation.wrap(label.tt, _, Unset))
 
           case other =>
             scala.collection.immutable.List(EncodableDerivation.wrap(label.tt, other, Unset))
@@ -2589,10 +2593,16 @@ object Xml extends Tag.Container
     def withIndex(header: Header): Header = header.copy(positionIndex = positionIndex)
 
     parsed match
+      // A header alone is no document; a header and one node is that node; and more are kept
+      // as a fragment.
+      case Fragment(_: Header) =>
+        abort(Parse.Error(Xml, Position(1.u, 1.u), Issue.BadDocument))
+
+      case Fragment((header: Header), only) =>
+        Document(only, withIndex(header))
+
       case Fragment((header: Header), rest*) =>
-        if rest.isEmpty then abort(Parse.Error(Xml, Position(1.u, 1.u), Issue.BadDocument))
-        else if rest.length == 1 then Document(rest.head, withIndex(header))
-        else Document(Fragment(rest*), withIndex(header))
+        Document(Fragment(rest*), withIndex(header))
 
       case _: Header =>
         abort(Parse.Error(Xml, Position(1.u, 1.u), Issue.BadDocument))
@@ -5784,8 +5794,8 @@ sealed into trait Xml extends Dynamic, Topical, Documentary, Formal:
   // `Xml is Dynamical` (see `dynamicAccess.dynamicXml` and `dynamically`).
 
   private def selfNodes: Array[Xml.Node]^{} = this match
-    case Xml.Fragment(nodes*) => Array.from(nodes)
-    case node: Xml.Node       => Array(node)
+    case fragment: Xml.Fragment => Array.from(fragment.nodes)
+    case node: Xml.Node         => Array(node)
 
   // The child elements the name selects: a prefixed name whose prefix is bound in the scope, or
   // at the parent, selects by resolved name, whatever prefix the child uses; otherwise the raw

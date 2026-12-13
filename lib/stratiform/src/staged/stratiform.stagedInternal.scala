@@ -355,8 +355,8 @@ object stagedInternal:
   // summoned: the opaque prelude collections have none, so they are built at the underlying
   // stdlib type and the result cast (a no-op at erasure).
   private def collectionOf(tpe: Type)(using Quotes): (Type, Type) = tpe.dealias match
-    case Type.Applied(_, arguments*) =>
-      (arguments.last, aliasCollectionUnderlying(tpe).getOrElse(tpe))
+    case applied: Type.Applied =>
+      (applied.lastArgument, aliasCollectionUnderlying(tpe).getOrElse(tpe))
 
     case _ =>
       halt(m"an inlinable collection requires an applied collection type")
@@ -370,8 +370,8 @@ object stagedInternal:
 
     if !isMap && (tpe <:< Type[Iterable[Any]] || aliasCollectionUnderlying(tpe).isDefined)
     then tpe match
-      case Type.Applied(_, arguments*) =>
-        arguments.last.absolve match
+      case applied: Type.Applied =>
+        applied.lastArgument.absolve match
           case '[element] =>
             resolve[element](cache).map: instance =>
               Inlinable.IterableInlinable[element]
@@ -605,8 +605,8 @@ object stagedInternal:
 
     // The element type of a gathered field.
     def elementOf(index: Int): Type = fieldTypes(index) match
-      case Type.Applied(_, arguments*) => arguments.last
-      case _                           => halt(m"unreachable gather shape")
+      case applied: Type.Applied => applied.lastArgument
+      case _                     => halt(m"unreachable gather shape")
 
     // ── Gathered collection fields: a typed builder per field, an element
     // def emitted once (composition points become local defs — a fully

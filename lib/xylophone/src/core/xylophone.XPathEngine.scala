@@ -280,8 +280,8 @@ private[xylophone] object XPathEngine:
         Nil
 
       case _ => locus.document match
-        case Xml.Fragment(nodes*) =>
-          nodes.zipWithIndex.collect:
+        case fragment: Xml.Fragment =>
+          fragment.nodes.zipWithIndex.collect:
             case (node, index) if treeNode(node) =>
               Locus(locus.document, appendIndex(locus.path, index), node, Unset)
 
@@ -299,7 +299,7 @@ private[xylophone] object XPathEngine:
     case element: Xml.Element => element.children.readUnchecked(index)
 
     case _ => locus.document match
-      case Xml.Fragment(nodes*) => nodes(index)
+      case fragment: Xml.Fragment => fragment.nodes(index)
       case node: Xml.Node       => node
 
   private def resolve(document: Xml, path: List[Int]): Locus =

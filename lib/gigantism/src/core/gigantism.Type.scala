@@ -277,6 +277,11 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
       def args: List[Type] =
         List.from(Universal.cast[Types.AppliedType](tpe.rawType).args).map(wrapType(_))
 
+      // The last of its arguments, which an applied type always has one of: the type of a
+      // collection's elements, however many parameters the collection has before it.
+      def lastArgument: Type =
+        wrapType(Universal.cast[Types.AppliedType](tpe.rawType).args.last)
+
   // The shape of a type which carries an annotation, over the type it annotates. Capture
   // checking leaves such annotations on the parts of a type it has inferred.
   opaque type Annotated <: Type = Type

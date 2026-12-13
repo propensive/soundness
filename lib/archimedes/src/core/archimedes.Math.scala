@@ -113,7 +113,7 @@ object Math extends Mathml.Container(new Math(_)):
 
       val full: Xml = document.root.in[Xml].absolve match
         case node: Xml.Node       => Xml.Fragment(header, node)
-        case Xml.Fragment(nodes*) => Xml.Fragment((header +: nodes)*)
+        case Xml.Fragment(nodes*) => Xml.Fragment(header, nodes*)
 
       full.show
 

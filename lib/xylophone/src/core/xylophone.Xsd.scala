@@ -258,8 +258,8 @@ object Xsd:
     case element: Xml.Element               => element
     case Xml.Fragment(element: Xml.Element) => element
 
-    case Xml.Fragment(nodes*) =>
-      nodes.collectFirst { case element: Xml.Element => element }
+    case fragment: Xml.Fragment =>
+      fragment.nodes.collectFirst { case element: Xml.Element => element }
       . getOrElse(Xml.Element(t"", Attributes.empty, Array()))
 
     case _ =>

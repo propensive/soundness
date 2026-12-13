@@ -328,8 +328,8 @@ object inlining:
         false
 
     if !isMap && (tpe <:< Type[Iterable[Any]] || isAliasCollection) then tpe match
-      case Type.Applied(_, arguments*) =>
-        arguments.last.absolve match
+      case applied: Type.Applied =>
+        applied.lastArgument.absolve match
           case '[element] =>
             resolve[element](cache).map: instance =>
               Inlinable.IterableInlinable[element]
@@ -418,13 +418,13 @@ object inlining:
   :   Term of collection =
 
     Type[collection].dealias match
-      case Type.Applied(_, arguments*) =>
+      case applied: Type.Applied =>
         // The opaque prelude collections have no direct `Factory`, so build at
         // the underlying stdlib type and cast the result (a no-op at erasure).
         val factoryType: Type =
           aliasCollectionUnderlying(Type[collection]).getOrElse(Type[collection])
 
-        arguments.last.absolve match
+        applied.lastArgument.absolve match
           case '[element] => factoryType.absolve match
             case '[stdlib] =>
               val instance = Universal.cast[Inlinable { type Self = element }](element0)
@@ -931,8 +931,8 @@ object inlining:
   :   Term of Unit =
 
     Type[collection].dealias match
-      case Type.Applied(_, arguments*) =>
-        arguments.last.absolve match
+      case applied: Type.Applied =>
+        applied.lastArgument.absolve match
           case '[element] =>
             val instance = Universal.cast[Inlinable { type Self = element }](element0)
 

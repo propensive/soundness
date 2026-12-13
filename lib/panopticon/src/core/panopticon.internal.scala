@@ -222,14 +222,18 @@ object internal:
 
       case _ => None
 
-    def stripApplyLayers(term: Term): (Term, List[List[Term]]) =
+    // Each clause is the list its pattern gathered: one of ours, as `Arguments` names it.
+    type Arguments = proscenium.List[Term]
+    val Arguments: proscenium.List.type = proscenium.List
+
+    def stripApplyLayers(term: Term): (Term, List[Arguments]) =
       var current: Term = term
-      val clauses = scala.collection.mutable.ListBuffer.empty[List[Term]]
+      val clauses = scala.collection.mutable.ListBuffer.empty[Arguments]
       var done = false
 
       while !done do
         current match
-          case Term.Apply(inner, arguments*) => clauses.prepend(arguments.toList); current = inner
+          case Term.Apply(inner, arguments*) => clauses.prepend(arguments); current = inner
           case Term.TypeApply(inner, _*)     => current = inner
           case _                             => done = true
 
@@ -241,7 +245,7 @@ object internal:
       core match
         case Term.Select(receiver, method) if method.s == "applyDynamic" && clauses.length >= 3 =>
           (clauses(0), clauses(2)) match
-            case (List(Term.Literal(name: String)), List(traversal)) =>
+            case (Arguments(Term.Literal(name: String)), Arguments(traversal)) =>
               Some((receiver, name, traversal))
 
             case _ => None
@@ -254,8 +258,8 @@ object internal:
       core match
         case Term.Select(receiver, method) if method.s == "update" && clauses.nonEmpty =>
           clauses.head match
-            case List(traversal, value) => Some((receiver, traversal, value))
-            case _                      => None
+            case Arguments(traversal, value) => Some((receiver, traversal, value))
+            case _                           => None
 
         case _ => None
 
@@ -265,8 +269,8 @@ object internal:
       core match
         case Term.Select(receiver, method) if method.s == "apply" && clauses.nonEmpty =>
           clauses.head match
-            case List(traversal) => Some((receiver, traversal))
-            case _               => None
+            case Arguments(traversal) => Some((receiver, traversal))
+            case _                    => None
 
         case _ => None
 

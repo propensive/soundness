@@ -32,8 +32,6 @@
                                                                                                   */
 package acyclicity
 
-import scala.collection.immutable.List
-
 import anticipation.*
 import denominative.*
 import fulminate.*
@@ -132,42 +130,49 @@ object Dot:
         case subgraph: Statement.Subgraph => tokenize(subgraph)
         case id: Text                     => List(t"\"$id\"")
 
-      operator :: destTokens ::: link.to(List).flatMap(tokenize(_)) ::: List(t";")
+      val onward: List[Text] = link match
+        case Some(target) => tokenize(target)
+        case None         => List()
+
+      List(operator) + destTokens + onward + List(t";")
 
     case Statement.Node(id, attrs*) =>
-      t"\"${id: Text}\"" :: (if attrs.isEmpty then List() else (List(t"[") :::
-        attrs.to(List).flatMap(tokenize(_) :+ t",").init ::: List(t"]"))) :::
-        List(t";")
+      // The attributes between brackets, with a comma between one and the next.
+      val bracketed: List[Text] = attrs match
+        case first :: more =>
+          val others = more.bind(List(t",") + tokenize(_))
+          List(t"[") + tokenize(first) + others + List(t"]")
+
+        case _ =>
+          List()
+
+      List(t"\"${id: Text}\"") + bracketed + List(t";")
 
     case Statement.Edge(id, rhs, attrs*) =>
-      List(t"\"${id: Text}\"") ::: tokenize(rhs)
+      List(t"\"${id: Text}\"") + tokenize(rhs)
 
     case Statement.Assignment(id, id2) =>
       List(t"\"${id: Text}\"", t"=", t"\"${id2: Text}\"", t";")
 
     case Statement.Subgraph(id, statements*) =>
-      t"subgraph" :: id.to(List).map { name => name: Text } :::
-        t"{" ::
-        statements.to(List).flatMap(tokenize(_)) :::
-        List(t"}")
+      List(t"subgraph") + named(id) + List(t"{") + statements.bind(tokenize(_)) + List(t"}")
 
     case Dot.Graph(id, strict, statements*) =>
-      List(
-        if strict then List(t"strict") else List(),
-        List(t"graph"),
-        id.to(List).map { name => name: Text }, List(t"{"),
-        statements.flatMap(tokenize(_)), List(t"}")
-      ).flatten
+      val qualifier: List[Text] = if strict then List(t"strict") else List()
+      val body = statements.bind(tokenize(_))
+
+      qualifier + List(t"graph") + named(id) + List(t"{") + body + List(t"}")
 
     case Dot.Digraph(id, strict, statements*) =>
-      List(
-        if strict then List(t"strict") else List(),
-        List(t"digraph"),
-        id.to(List).map { name => name: Text },
-        List(t"{"),
-        statements.flatMap(tokenize(_)),
-        List(t"}")
-      ).flatten
+      val qualifier: List[Text] = if strict then List(t"strict") else List()
+      val body = statements.bind(tokenize(_))
+
+      qualifier + List(t"digraph") + named(id) + List(t"{") + body + List(t"}")
+
+  // The name of a graph or a subgraph as a token, or nothing for one which has none.
+  private def named(id: Option[Name[Dot.Id]]): List[Text] = id match
+    case Some(name) => List(name: Text)
+    case None       => List()
 
   // DotId → Dot.Id
   // The naming plane for GraphViz DOT identifiers: `Name[Dot.Id]` is used for node
