@@ -99,13 +99,19 @@ object Diff:
             def unpair(string: String): (Int, Int) =
               def number(text: String): Int = Numerals.int(text.tt)(abort(Diff.Error(line, head)))
 
-              string.split(",").nn.iterator.to(List) match
+              // Named, with its type: a sequence pattern takes a list which holds nothing, and
+              // the list made of an array's iterator is not known to be one until it is said.
+              val ends: List[String | Null] = string.split(",").nn.iterator.to(List)
+
+              ends match
                 case List(start, end) => (number(start.nn) - 1, number(end.nn))
                 case List(start)      => (number(start.nn) - 1, number(start.nn))
                 case _                => abort(Diff.Error(line, head))
 
+            val sides: List[String | Null] = head.s.split("[acd]").nn.iterator.to(List)
+
             val pairs =
-              head.s.split("[acd]").nn.iterator.to(List) match
+              sides match
                 case List(left, right) => Some((unpair(left.nn), unpair(right.nn)))
                 case _                 => None
 

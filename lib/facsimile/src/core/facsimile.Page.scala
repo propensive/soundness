@@ -135,9 +135,11 @@ class Page private[facsimile]
       case _ =>
         List()
 
+    // Taken apart as a head and a tail: a sequence pattern, `List(single)`, binds an array as
+    // one which may yet be written to, where this one is frozen.
     streams.map(pdf.payload(_)) match
-      case List()       => Array.empty[Byte]
-      case List(single) => single
+      case Nil           => Array.empty[Byte]
+      case single :: Nil => single
 
       case many =>
         // `occupied` restores the non-emptiness proof `reduce` needs; the pattern above has

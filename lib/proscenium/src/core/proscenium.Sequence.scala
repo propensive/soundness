@@ -171,7 +171,7 @@ object Sequence extends scala.caps.Pure:
 
     private[proscenium] update def result(): sci.Vector[element] = buffer.result()
 
-  def unapplySeq[element](sequence: Sequence[element]): Option[Seq[element]] = Some(sequence.stdlib)
+  def unapplySeq[element](sequence: Sequence[element]): Some[Sequence[element]] = Some(sequence)
 
   // Deliberately NO `Conversion[Sequence[e], Seq[e]]`: with `implicitConversions` enabled
   // globally, such a conversion applies at *member selection* too, silently re-exposing the

@@ -97,7 +97,7 @@ object Chain extends scala.caps.Pure:
   def defer[element](chain: => Chain[element]): Chain[element] =
     Chain.empty[element].lazyAppendedAll(chain)
 
-  def unapplySeq[element](chain: Chain[element]): Option[Seq[element]] = Some(chain.stdlib)
+  def unapplySeq[element](chain: Chain[element]): Some[Chain[element]] = Some(chain)
 
   // `.to[Chain]` support (see `List`): the conversion is on `Chain.type` only, so it cannot
   // expose members of `Chain` values.

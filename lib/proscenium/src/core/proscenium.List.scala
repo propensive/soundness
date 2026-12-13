@@ -171,7 +171,8 @@ object List extends scala.caps.Pure:
     update def add(element: element): Unit = buffer.addOne(element)
     private[proscenium] update def result(): sci.List[element] = buffer.result()
 
-  def unapplySeq[element](list: List[element]): Option[Seq[element]] = Some(list.stdlib)
+  // The list itself: a sequence pattern is matched against any collection which can be spread.
+  def unapplySeq[element](list: List[element]): Some[List[element]] = Some(list)
 
   def fill[element](count: Int)(element: => element): List[element] =
     of(sci.List.fill(count)(element))
