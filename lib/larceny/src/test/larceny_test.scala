@@ -44,7 +44,7 @@ object Tests extends Suite("compile-errors", m"Larceny Tests"):
         demilitarize:
           val int: Int = "not an int"
         . map(_.importance)
-      . assert(_ == List(CompileError.Importance.Error))
+      . assert(_ == List(Subcompiler.Diagnostic.Importance.Error))
 
       test(m"correct code captures nothing"):
         demilitarize:
@@ -56,7 +56,7 @@ object Tests extends Suite("compile-errors", m"Larceny Tests"):
         demilitarize:
           obsolete()
         . map(_.importance)
-      . assert(_ == List(CompileError.Importance.Warning))
+      . assert(_ == List(Subcompiler.Diagnostic.Importance.Warning))
 
       test(m"a deprecation warning names the deprecated method"):
         demilitarize:
@@ -70,7 +70,7 @@ object Tests extends Suite("compile-errors", m"Larceny Tests"):
             case _     => 0
             case other => other
         . map(_.importance)
-      . assert(_ == List(CompileError.Importance.Warning))
+      . assert(_ == List(Subcompiler.Diagnostic.Importance.Warning))
 
       test(m"a warning does not stop the code from compiling"):
         demilitarize:
@@ -84,7 +84,7 @@ object Tests extends Suite("compile-errors", m"Larceny Tests"):
           obsolete()
           val int: Int = "not an int"
         . filter(_.error).map(_.reason)
-      . assert(_ == List(CompileError.Reason.TypeMismatch))
+      . assert(_ == List(Subcompiler.Diagnostic.Reason.TypeMismatch))
 
       // A block that fails to type reports no late-phase warning. dotc stops its phase pipeline
       // once a unit has errors, and deprecation is checked after typer, so the warning never
@@ -96,4 +96,4 @@ object Tests extends Suite("compile-errors", m"Larceny Tests"):
           obsolete()
           val int: Int = "not an int"
         . map(_.importance)
-      . assert(_ == List(CompileError.Importance.Error))
+      . assert(_ == List(Subcompiler.Diagnostic.Importance.Error))

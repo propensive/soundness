@@ -223,12 +223,12 @@ object RecordsTests extends Suite("tel-records", m"Stratiform Records tests"):
     suite(m"Tel.Provider compiletime checks"):
       test(m"a field the schema does not declare does not compile"):
         demilitarize(ContactRecords.record(Tel.empty).nope)
-      . assert(_.exists(_.reason == CompileError.Reason.NotAMember))
+      . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.NotAMember))
 
       test(m"a field cannot be read at the wrong type"):
         demilitarize:
           val name: Int = ContactRecords.record(Tel.empty).name
-      . assert(_.exists(_.reason == CompileError.Reason.TypeMismatch))
+      . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.TypeMismatch))
 
       test(m"a tuple has the schema's names and types"):
         val tuple: (name: Text, email: Optional[Text], age: Text) =

@@ -117,7 +117,7 @@ object Tests extends Suite("money", m"Plutocrat tests"):
         demilitarize:
           Eur(1.00) + Gbp(1.00)
 
-      . assert(_.map(_.reason) == List(CompileError.Reason.MissingImplicitArgument))
+      . assert(_.map(_.reason) == List(Subcompiler.Diagnostic.Reason.MissingImplicitArgument))
 
       test(m"Monetary values can be negated"):
         -Eur(1.99)

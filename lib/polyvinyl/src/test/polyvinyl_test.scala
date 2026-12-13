@@ -296,7 +296,7 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"an undeclared tuple element does not compile"):
         demilitarize(PersonRecords.tuple(Tree.Absent).nope)
-      . assert(_.exists(_.reason == CompileError.Reason.NotAMember))
+      . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.NotAMember))
 
     suite(m"Failures through the caller's tactic"):
       test(m"a failing field raises through attempt, not by throwing"):
@@ -342,12 +342,12 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
     suite(m"Compiletime checks"):
       test(m"an undeclared field does not compile"):
         demilitarize(PersonRecords.record(Tree.Absent).nope)
-      . assert(_.exists(_.reason == CompileError.Reason.NotAMember))
+      . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.NotAMember))
 
       test(m"a field cannot be used at the wrong type"):
         demilitarize:
           val size: Text = PersonRecords.record(Tree.Absent).size
-      . assert(_.exists(_.reason == CompileError.Reason.TypeMismatch))
+      . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.TypeMismatch))
 
       test(m"a missing Intensional instance is a compile error"):
         demilitarize(UnknownValueRecords.record(Tree.Absent))
@@ -363,4 +363,4 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"a nested record does not expose its parent's fields"):
         demilitarize(NestedRecords.record(Tree.Absent).owner.tags)
-      . assert(_.exists(_.reason == CompileError.Reason.NotAMember))
+      . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.NotAMember))

@@ -820,4 +820,4 @@ object ProviderTests extends Suite("json-provider", m"JSON Provider tests"):
 
       test(m"a property the schema does not declare does not compile"):
         demilitarize(AddressSchema.record(json(t"{}")).county)
-      . assert(_.exists(_.reason == CompileError.Reason.NotAMember))
+      . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.NotAMember))

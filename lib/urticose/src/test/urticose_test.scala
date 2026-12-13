@@ -76,7 +76,7 @@ object Tests extends Suite("internet", m"Urticose tests"):
       //   .map(_.id)
       //   println(result)
       //   result
-      // .assert(_ == List(CompileError.Id.MissingImplicitArgument))
+      // .assert(_ == List(Subcompiler.Diagnostic.Id.MissingImplicitArgument))
 
 
     // A missing `Inspectable` is never a compile error — `derived` always succeeds and

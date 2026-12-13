@@ -88,12 +88,12 @@ object RecordsTests extends Suite("json-records", m"Jacinta records tests"):
 
     test(m"A field the schema does not declare does not compile"):
       demilitarize(RecordsExampleSchema.record(t"{}".read[Json]).nope)
-    . assert(_.exists(_.reason == CompileError.Reason.NotAMember))
+    . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.NotAMember))
 
     test(m"A field cannot be read at the wrong type"):
       demilitarize:
         val name: Int = RecordsExampleSchema.record(t"{}".read[Json]).name
-    . assert(_.exists(_.reason == CompileError.Reason.TypeMismatch))
+    . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.TypeMismatch))
 
     test(m"Get a text value"):
       record.name

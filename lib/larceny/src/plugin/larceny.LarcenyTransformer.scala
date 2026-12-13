@@ -203,7 +203,7 @@ class LarcenyTransformer() extends PluginPhase:
     val plugins: List[String] =
       ctx.settings.plugin.value.filterNot(LarcenyTransformer.isLarceny)
 
-    val errors: List[CompileError] =
+    val errors: List[Subcompiler.Diagnostic] =
       Subcompiler.compile
         ( language, classpath, source, regions, plugins, ccNew, yimports, noPredef, warnings,
           zflags ++ preview )
@@ -231,7 +231,11 @@ class LarcenyTransformer() extends PluginPhase:
 
           val msgs = captured.map: error =>
             Apply
-              ( Select(Select(Ident(nme.ROOTPKG), "larceny".toTermName), "CompileError".toTermName),
+              ( Select
+                  ( Select
+                      ( Select(Ident(nme.ROOTPKG), "larceny".toTermName),
+                        "Subcompiler".toTermName ),
+                    "Diagnostic".toTermName ),
                 List
                   ( Literal(Constant(error.reason.ordinal)),
                     Literal(Constant(error.message)),

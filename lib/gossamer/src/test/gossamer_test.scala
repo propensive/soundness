@@ -1800,7 +1800,7 @@ object Tests extends Suite("text", m"Gossamer Tests"):
         demilitarize:
           proscenium.List(t"b", t"a").sort
         . filter(_.error).map(_.reason)
-      . assert(_ == List(CompileError.Reason.NotAMember))
+      . assert(_ == List(Subcompiler.Diagnostic.Reason.NotAMember))
 
       test(m"the unsortable text names the missing comparison"):
         demilitarize:

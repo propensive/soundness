@@ -2938,6 +2938,6 @@ object Folio:
 
 // A loop where no backend has been imported: what the compiler says of it.
 object Ungated:
-  def refusals: List[CompileError] =
+  def refusals: List[Subcompiler.Diagnostic] =
     demilitarize:
       Tests.data(1, 8).simd(byte => (byte == 0).count)
