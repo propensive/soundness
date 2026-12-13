@@ -241,11 +241,11 @@ object Tests extends Suite("text", m"Gossamer Tests"):
 
       test(m"equal texts have a Jaro similarity of one"):
         t"Ophelia".proximity(t"Ophelia")(using jaroProximity)
-      . assert(_ == 1.0)
+      . assert(_.coincides(1.0))
 
       test(m"texts with no character in common have a Jaro similarity of nought"):
         t"Puck".proximity(t"Oberon")(using jaroProximity)
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"a transposition lowers the Jaro similarity"):
         t"MARTHA".proximity(t"MARHTA")(using jaroProximity)
@@ -261,7 +261,7 @@ object Tests extends Suite("text", m"Gossamer Tests"):
 
       test(m"Jaro similarity ignores case when asked"):
         jaroProximity(using caseSensitivity.caseInsensitive).distance(t"Hamlet", t"HAMLET")
-      . assert(_ == 1.0)
+      . assert(_.coincides(1.0))
 
     suite(m"Minimum Edit Distance"):
       import proximities.levenshteinProximity
