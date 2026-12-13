@@ -38,7 +38,9 @@ import strategies.throwUnsafely
 A relying party is identified by a domain, and names the origins its pages are served from:
 
 ```scala
-val globe = WebAuthn.RelyingParty(t"globe.example", t"The Globe", List(t"https://globe.example"))
+val globe =
+  WebAuthn.RelyingParty
+    ( host"globe.example", t"The Globe", List(url"https://globe.example".origin) )
 ```
 
 ### Registration

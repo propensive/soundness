@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 10 0 153a61696264da5318f0332d957fc4be
++         Hata `↯/s.113.1`: _the OCI image archive could not be read because `reason`_. `Image.Handle`'ın
++         metotları ve açılabilirler tarafından, neyin ters gittiğini söyleyen bir `.Reason` ile
++         bildirilir. Nedenler: `MissingLayout` (`oci-layout` işaretçisi yok), `UnsupportedLayout
++         (version)` (`1.` ile başlamayan bir yerleşim sürümü), `MissingIndex` (`index.json` yok),
++         `MissingBlob(digest)`, `DigestMismatch(expected, actual)` (baytları, adreslendiği özete
++         uymayan bir blob), `InvalidBlob(blob, detail)` (ayrıştırılamayan
++         bir belge ya da boyutu tanımlayıcısıyla uyuşmayan bir blob),
++         `UnsupportedDigest(algorithm)` (`sha256:` önekiyle başlamayan bir özet), `NoManifest` (hiç
++         `UnsupportedDigest(algorithm)` (`sha256:` önekiyle başlamayan bir özet), `NoManifest` (hiç
++         manifest listelemeyen bir indeks), `WriteUnsupported` (`Write` ile açılmış bir arşiv) ve
++         `MalformedDigest(text)` (bir `Oci.Digest` olarak çözülen, ama özet olmayan metin).
+
+% 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
+
+% 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef

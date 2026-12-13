@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 13febc7c23e5814010f7ea6c43e1e315
++ Opcje gniazd platformy bazowej, takie jak `SO_REUSEADDR`, keep-alive, rozmiary buforów i limity
++ czasu, są typowanymi wartościami zbieranymi z zasięgu. Każda jest poprawna tylko dla
++ transportów, które ją obsługują, a gniazdo zbiera tylko opcje własnego transportu. Opcja
++ przeznaczona wyłącznie dla TCP, obecna w zasięgu, w którym otwiera się gniazdo UDP, nie jest więc
++ błędem: nie zostaje zebrana i nie ma na to gniazdo żadnego wpływu. Flaga to given importowany po
++ nazwie:

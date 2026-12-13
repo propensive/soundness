@@ -11,6 +11,11 @@ frame
   code
       val heading: Angle = 90.0
 frame
+  label A place, in no unit
+  errors show
+  code
+      val globe: Location = Location(51, 0)
+frame
   label Ninety degrees
   highlight .deg  the unit, where the number is written
   code

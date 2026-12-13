@@ -14,6 +14,15 @@ frame
 
       def welcome(using Locale[en & de]): Text = greeting()
 frame
+  label A German locale, where it must be English or French
+  errors show
+  code
+      val greeting: Polyglot[Text, en & fr] = en(t"Hello") | fr(t"Bonjour")
+
+      def welcome(using Locale[en & fr]): Text = greeting()
+
+      val german: Text = welcome(using Locale(de))
+frame
   label Where it is English or French
   highlight Locale[en..fr]  the languages the greeting has
   code

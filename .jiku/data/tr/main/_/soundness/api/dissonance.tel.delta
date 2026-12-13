@@ -1,0 +1,37 @@
+jiku 2 language
+
+% 0 1 0 01c9a61bea3acd1e1e8beb588263712d
+
+% 0 2 0 0f469184f8912c5f00f8065155b983f2
+
+@ 0 21 0 181166de549253c805d0ca8c3ee4d42b
++         Hata `↯/s.78.1`: _could not read the diff at line `lineNo`: `line`_. Bildirildiği yer:
++         `Diff.aggregable` (`read[Diff[Text]]`); aralıkları sayı olmayan ya da hiç komut olmayan
++         bir komut satırı için. Bozuk bir aralık okumayı durdurur; tanınmayan bir
++         komut satırı bildirilir ve ardından atlanır, böylece kurtaran bir taktik altında farkın
++         geri kalanı yine okunur.
++     entry #lineNo   okunamayan satırın 1'den başlayarak sayılan satır numarası
++     entry #line     okunamayan satırın metni
++   entry #edits     uygulandıkları sırayla düzenlemeler
++   entry #size      değişmeyen öğeler sayılmadan, eklemelerin ve silmelerin sayısı
++       Yalnızca ve yalnızca iki dizi eşit olduğunda sıfırdır.
++   entry .flip      sağ diziyi yeniden sola dönüştüren ters fark
++       Her `Ins` bir `Del`, her `Del` bir `Ins` olur ve her `Par`'ın konumları
++       yer değiştirir. Bu bir çift genişletmedir. `diff` sonucu gibi bir `Diff[element] & Retained`
++       üzerinde her düzenleme değerini taşır; bu yüzden sonuç, sağ diziyi yeniden sola yamalayan bir
++       `Diff[element] & Retained` olur. Başka herhangi bir `Diff[element]` üzerinde bir silmenin değeri
++       olmayabilir; bu yüzden öğe türü `Optional[element]` olur.
++   entry #map       her düzenlemenin öğesine bir fonksiyon uygular
++       Konumlar korunur; değeri olmayan bir düzenleme değersiz kalır. Sonuç düz bir
++       `Diff`'tir, `Retained` bir fark değildir: her düzenleme hâlâ değerini taşıyorsa `retained` ile
++       yeniden işaretlenmelidir.
++   entry #patch     farkı özgün diziye uygulayarak hedefi verir
+
+@ 0 5 0 05316e6bb98708b8019a1da760134319
++         `diff.patch(original)`, düzenlemeleri özgün öğelerin bir `List`'i üzerinde yürütür:
++         eklemeler farktan alınır, silmeler bir öğeyi atlar ve değişmeyen öğeler
++         korunur. Bir `Chain` döndürür. Değeri olan bir `Par` için, isteğe bağlı ikinci argüman
++         `update(fromDiff, fromOriginal)` neyin üretileceğini seçer; varsayılan olarak bu, farkın
++         kendi değeridir; ayrıştırılmış bir farktaki gibi değeri olmayan bir `Par` için ise özgün dizideki değerdir.
+
+% 0 1 0 0ff9a62fe3e93bc60b97a4e285d68046

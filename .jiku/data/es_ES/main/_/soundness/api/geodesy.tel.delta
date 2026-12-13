@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 2 0 160ce135efc710af14c789cab4d5d34f
++       Todo viento se muestra como su abreviatura (`N`, `NE`, `NNE`), y también un rumbo de
++       cualquier rosa, caiga en el punto que caiga.
+
+@ 0 2 0 180bb08d6cde775902d8133278f558ee
++   entry .showable   representa un viento cardinal como su abreviatura: `N`, `E`, `S` o `W`
++       Está en el objeto compañero, así que no necesita importación: `North.show` es `t"N"`.
+
+@ 0 2 0 03ccca9766fc034915ae418283462419
++   entry .showable   representa un viento intercardinal como su abreviatura: `NE`, `SE`, `SW` o `NW`
++       Está en el objeto compañero, así que no necesita importación: `Northeast.show` es `t"NE"`.
+
+@ 0 6 0 1df8a98cdac43dda1ad106d0763d3228
++ entry .HalfWind   los ocho medios vientos de una rosa de 16 puntos, de `NorthNortheast` a `NorthNorthwest`
++     Los puntos que hay entre cada viento cardinal e intercardinal, que una rosa `Compass[16]`
++     añade a los ocho: `NorthNortheast`, `EastNortheast`, `EastSoutheast`, `SouthSoutheast`,
++     al paquete `geodesy` y al paraguas, así que se escriben sin cualificar. Un medio viento
++     se muestra como su abreviatura, igual que los demás vientos: `NorthNortheast.show` es
++     `t"NNE"`.
+
+@ 0 6 0 09c99d51bca4ea2d0cf3a388fcd7ed39
++         El tipo opaco `Location = Long`, con sus constructores y sus códecs. Su página bajo el
++         paquete `geodesy` tiene la descripción completa.
++     entry .apply   una ubicación a partir de una latitud y una longitud, como dos ángulos
++         `Location(51.5.deg, Angle.degrees(-0.13))` toma primero la latitud. Se acepta cualquier
++         ángulo: la longitud se reduce a `[−180°, 180°)`, y no se comprueba el rango de la
++         latitud, así que una latitud más allá de ±90° da una posición sin sentido en lugar de un
++         error.
+
+@ 0 4 0 1fe4b01ea98072fd1807b46f859b90c9
++     entry .microdegrees   una ubicación a partir de una latitud y una longitud en millonésimas de grado
++         Una forma compacta para tablas de coordenadas: `Location.microdegrees(51500000, -130000)`
++         es 51,5° N, 0,13° O. Tiene nombre propio y no es una sobrecarga de `apply`, para que
++         `Location(51, 0)` no pueda escribirse y leerse como 51° N.

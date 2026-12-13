@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 13febc7c23e5814010f7ea6c43e1e315
++ Die Socket-Optionen der zugrunde liegenden Plattform, etwa `SO_REUSEADDR`, Keep-alive, die Größen
++ von Puffern und Timeouts, sind typisierte Werte, die aus dem Geltungsbereich gesammelt werden. Jede
++ gilt nur für die Transportmittel, die sie unterstützen, und ein Socket sammelt nur die Optionen
++ seines eigenen Transportmittels. Eine Option nur für TCP, die dort im Geltungsbereich liegt, wo ein
++ UDP-Socket geöffnet wird, ist daher kein Fehler: Sie wird nicht gesammelt und hat auf diesen Socket
++ keine Wirkung. Ein Flag ist ein Given, das namentlich importiert wird:

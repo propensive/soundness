@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 13febc7c23e5814010f7ea6c43e1e315
++ Las opciones de socket de la plataforma subyacente, como `SO_REUSEADDR`, keep-alive, los
++ tamaños de los búferes y los tiempos de espera, son valores tipados que se recogen del ámbito.
++ Cada una solo es válida para los transportes que la admiten, y un socket solo recoge las opciones
++ de su propio transporte. Una opción exclusiva de TCP, en el ámbito donde se abre un socket UDP, no
++ es por tanto un error: no se recoge, y no tiene efecto sobre ese socket. Un indicador es un given,
++ que se importa por nombre:

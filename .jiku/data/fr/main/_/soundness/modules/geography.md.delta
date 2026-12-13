@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 5 0 138a880bf84892b31918472bf8b69512
++ Le nombre de points est un argument de type, et non un paramètre à l'exécution : le *type* d'un
++ relèvement résolu dit donc de quelle rose il provient. Un `CardinalWind` ne peut pas être passé
++ là où un `HalfWind` à seize points est attendu, et un filtrage sur un relèvement à quatre points
++ est exhaustif sur quatre cas, et non seize.
+
+@ 1 0 0 0b418e900d844bb70e2277f80e0d476c
++ Un vent de n'importe quelle rose s'affiche par son abréviation, `N`, `NE` ou `NNE`.

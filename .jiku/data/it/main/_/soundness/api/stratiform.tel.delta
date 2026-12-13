@@ -1,0 +1,88 @@
+jiku 2 language
+
+@ 0 8 0 068fbeab8bd73313031bb1caeb61e9f5
++   entry #modify   sostituisce sul posto il composto di un campo, o lo accoda se manca
++       `tel.modify(t"name", Tel.scalar(t"Hal"))` riassegna al composto del valore la parola
++       chiave in kebab-case del campo e lo mette dove si trovava il composto esistente,
++       conservando i blocchi, i commenti e le righe vuote circostanti; un campo senza composto
++       viene accodato all'ultimo blocco. Un valore con radice documento diventa un composto che
++       porta i figli del documento. Il campo è
++       nominato da un `Text` e non richiede alcun `Tel is Dynamical`: lo richiede solo rileggere
++       un campo per nome. Le modifiche più fini — un atomo di una riga, un'osservazione, un
++       flag — sono `Mutation.Op` applicate a un `Tel.Pointer`.
+
+@ 0 72 0 1114d90cfe4ad48907931e57797846a9
++       Un'immagine porta sempre il suo schema composto, con la sua firma, e una sigillata porta
++       l'hash di valore del documento, e può portare i digest del suo corpo e della sua
++       intestazione. Un'immagine di lavoro non è deterministica a livello di byte, ma una
++       sigillata sì: i suoi byte sono funzione del solo documento.
++   entry #Topic   il tipo di cui l'immagine contiene un valore, se è noto: `Ratel of Cast`
++   entry .encode   una radice `Tel.Element` con tipi assegnati come immagine RaTEL, tramite lo scrittore canonico della specifica
++       `Ratel.encode(element, schema, codecs, digests)` dispone il documento secondo `schema`,
++       che viene dato così come è dichiarato — con i suoi strati — ed è incorporato come BinTEL
++       accanto alla sua firma. `codecs` vale per impostazione predefinita
++       `Tel.Codec.Bindings.all`; `digests` (per impostazione predefinita `true`) aggiunge la
++       sezione dei digest. Ciò che scrive è sigillato. Solleva `Ratel.Error`:
++       `SchemaUnlayoutable` (`↯/t.5.11`), `CodecUnresolved` (`↯/t.5.19`), `WidthMismatch`
++       (`↯/t.5.22`) per un valore i cui byte non hanno la larghezza dichiarata dal suo scalare,
++       `Unencodable` per un modello che lo schema non descrive e `Oversized` per un'immagine di
++       2 GiB o più; e `Tel.Error(EncodingRejected)` per un valore che il suo codec rifiuta. Le
++       estensioni `tel.ratel(schema)`, `element.ratel(schema)` e `value.ratel` chiamano questo
++       metodo.
++   entry .openable   apre qualsiasi cosa `Viewable` — un percorso, un'immagine, un `Offheap` a disposizione — come `Ratel`, per leggerla sul posto
++       `source.open[Ratel]()` presta una vista `Offheap` della sorgente attraverso la sua istanza
++       `zephyrine.Viewable`, copia e controlla l'intestazione, decodifica lo schema incorporato,
++       ne ricalcola la firma, ricava il layout e controlla rispetto a esso le directory delle
++       tabelle e degli indici (`↯/t.5.1`–`↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28`, `↯/t.5.29`), e dà al
++       blocco un `Ratel.Reader`, che l'accessor `ratel` nomina. Non legge nient'altro finché non
++       gli viene chiesto. Il reader cattura la vista e non può sopravvivere al blocco. I flag sono
++       `Ratel.Flag`.
++
++       Con una modalità che include `Write`, la sorgente presta i suoi byte per la modifica,
++       attraverso `Viewable#hold` -- un file viene mappato sotto un lock esclusivo, un `Holding`
++       viene preso così com'è -- e l'immagine viene aperta dal suo proprietario: una sigillata
++       viene desigillata, viene marcata come sporca per la durata del blocco, e il reader accetta
++       le modifiche di `Ratel.Row` e `Ratel.Rows`. Una sorgente che non può essere modificata,
++       come un valore `Ratel`, viene rifiutata con `Unwritable`.
++   entry .typedOpenable   apre qualsiasi cosa `Viewable` come `Ratel of topic`: un'immagine di un valore del tipo `topic`, e di nient'altro
++       Come `openable`, ma un'immagine la cui firma di schema non è quella dello schema ricavato
++       da `topic` viene rifiutata con `Mismatched`, prima che il blocco venga eseguito.
++   entry .surveyable   legge sul posto un'immagine da una vista che qualcos'altro presta: ciò attraverso cui la apre un `Observer` di un nome pubblicato
++   entry .typedSurveyable   come `surveyable`, per un'immagine di un valore del tipo `topic`, rifiutando qualsiasi altra con `Mismatched`
++   entry .State   lo stato in cui si legge un'immagine: `Sealed` o `Unsealed`
++       Un'immagine sigillata è compatta e immutabile, e può essere condivisa; una non sigillata è
++       un'immagine di lavoro che il suo proprietario ha chiuso. Una che è in corso di modifica è
++       sporca, e non viene letta affatto.
++   entry .Flag   che cosa si può chiedere a `open[Ratel]`: `Verify`, `Canonical`, `Salvage`, `Codecs(bindings)` e `Validators(registry)`
++       `Verify` esegue il `verify` del reader prima del blocco, rendendolo un reader verificante
++       nel senso della specifica. `Canonical` fa sì che ogni valore di uno scalare codificato
++       venga codificato di nuovo mentre viene letto, e rifiutato, come `CodecNoncanonical`, se i
++       suoi byte non sono quelli in cui si codifica il suo testo. `Salvage` permette a un
++       proprietario di aprire un'immagine che è stata lasciata sporca, una volta che sia stata
++       verificata per intero. `Codecs(bindings)` associa codec per codifiche che questo modulo
++       non definisce, con precedenza su `Tel.Codec.Bindings.all`, e `Validators(registry)` i
++       validatori che uno schema nomina, con precedenza su quelli incorporati.
++   entry .viewable   un'immagine come vista dei suoi byte là dove si trovano sullo heap, così che si apra come si apre un file
++   entry .Reader   un'immagine aperta: il suo schema, la sua riga radice e le operazioni sull'intero documento
++     entry #Topic   il marchio di questo reader: un tipo tutto suo, che ogni riga che fornisce porta con sé
++     entry #root   la radice del documento, come `Ratel.Row of reader.Topic`
++     entry #schema   lo schema composto che l'immagine porta
++     entry #signature   la firma di schema che l'immagine porta, che un reader che richiede uno schema fidato confronta
++     entry #valueHash   l'hash di valore del documento, se l'intestazione lo porta
++     entry #materialise   il modello semantico che l'immagine codifica, come lo darebbe `Bintel.decode`
++     entry #verify   controlla i digest, l'intero documento, l'intestazione di ogni riga, ogni indice come albero e rispetto alle sue righe, e l'hash di valore
++     entry #state   se l'immagine è stata aperta sigillata o come immagine di lavoro
++     entry #seal   il documento di questa immagine, riscritto da capo come immagine sigillata: gli stessi byte qualunque sia la sua storia
++     entry #sealAs   come `seal`, per un'immagine di un valore di un tipo: un `Ratel of topic`, oppure `Mismatched`
++     entry #repack   il documento di questa immagine, riscritto da capo come immagine di lavoro, con spazio per crescere e senza spazzatura
++         `seal(to)` e `repack(to, slack)` scrivono la nuova immagine in `to`, qualsiasi cosa
++         `Viewable` che si possa tenere -- un percorso, o un `Holding` -- dalle righe di questa
++         immagine, senza costruire sull'heap né il documento né la nuova immagine. I byte sono
++         quelli che danno `seal()` e `repack(slack)`. Ciò che va conservato nel frattempo viene
++         conservato, accanto a un file, in file che vengono eliminati in seguito. Una
++         destinazione che non può essere modificata viene rifiutata con `Unwritable`.
++     entry #renumber   come `repack(to, slack)`, dando a un blocco la corrispondenza dalle righe di questa immagine a quelle della nuova
++     entry #committed   la fine dello spazio che l'immagine ha allocato, che è la lunghezza di un'immagine sigillata
++     entry #garbage   il numero di byte sotto la lunghezza allocata che nulla usa, e che una ricompattazione recupera
++     entry #reserve   estende un'immagine aperta in scrittura in modo che abbia quel numero di byte di riserva
++   entry .Row   un record, letto sul posto: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`

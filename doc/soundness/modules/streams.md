@@ -174,7 +174,7 @@ var count = 0
 
 compressed.stream.memoize
 compressed.stream.drain: region =>
-  window => count += (window: Interval).size
+  window => count += window.size
 ```
 
 `memoize` drains the stream into one immutable value. `drain` hands each raw window to a

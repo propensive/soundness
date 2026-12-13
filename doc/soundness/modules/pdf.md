@@ -50,9 +50,7 @@ have. Boxes are [quantities](quantities.md) in points, not bare numbers, so an A
 by 842 points:
 
 ```scala
-val a4 = Pdf.Rect
-  ( Quantity[Points[1]](0.0), Quantity[Points[1]](0.0),
-    Quantity[Points[1]](595.0), Quantity[Points[1]](842.0) )
+val a4 = Pdf.Rect(0*TypographicPoint, 0*TypographicPoint, 595*TypographicPoint, 842*TypographicPoint)
 
 import pathInterfaces.pathOnLocal
 import systems.javaBaseSystem

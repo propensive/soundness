@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 7 0 1d974d171a7530180fdc7dcf338937be
++     detail
++         `tel.modify(t"name", Tel.scalar(t"Hal"))` attribue au composé de la valeur le mot-clé en
++         kebab-case du champ et le place là où se trouvait le composé existant, en conservant les
++         blocs, commentaires et lignes vides environnants ; un champ sans composé est ajouté à la
++         fin du dernier bloc. Une valeur ayant pour racine un document devient un composé portant
++         les enfants du document. Le champ est nommé par un `Text` et ne nécessite pas de
++         `Tel is Dynamical` : seule la relecture d'un champ par son nom l'exige. Les éditions
++         plus fines — un atome d'une ligne, une remarque, un
++         indicateur — sont des `Mutation.Op` appliquées à un `Tel.Pointer`.
+
+@ 0 8 0 1277d1ef533bdbdd1396f7624ff5b887
++   entry .openable
++     info
++         ouvre tout ce qui est `Viewable` — un chemin, une image, un `Offheap` déjà disponible — en
++         tant que `Ratel`, pour une lecture sur place
++     detail
++         `source.open[Ratel]()` prête une vue `Offheap` de la source par son instance de
++         `zephyrine.Viewable`, copie et vérifie l'en-tête, décode le schéma incorporé, recalcule
++         sa signature, en dérive la disposition et vérifie par rapport à elle les répertoires des
++         tables et des index (`↯/t.5.1`–`↯/t.5.13`, `↯/t.5.19`, `↯/t.5.28`, `↯/t.5.29`), puis
++         donne au bloc un `Ratel.Reader`, que nomme l'accesseur `ratel`. Il ne lit rien d'autre
++         tant qu'on ne le lui demande pas. Le lecteur capture la vue, et ne peut pas survivre au
++         bloc. Les indicateurs sont des `Ratel.Flag`.

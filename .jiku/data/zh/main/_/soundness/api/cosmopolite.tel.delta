@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 8 0 1c69c359487849b0188aa714f15fd5a7
++   entry #values   各条翻译，以 `Language` 为键
++   entry #|   组合两个 polyglot 的翻译
++       `a | b` 把两个 polyglot 合并为一个，其语言类型是两者的交集。
++       结果始终是 `Polyglot`，无论作用域中有什么 `Locale`：值只能通过应用它来读取。
++       当两者都携带某种语言时，右侧的翻译胜出。
++   entry #apply   以作用域中 `Locale` 的语言表示的值
++       需要一个以 polyglot 的语言类型 `L` 为参数的 `Locale[L]`；由于该区域设置指明的是该值所携带的语言之一，读取不会落空。

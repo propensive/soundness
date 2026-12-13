@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 10 0 153a61696264da5318f0332d957fc4be
++         Ошибка `↯/s.113.1`: _the OCI image archive could not be read because `reason`_.
++         Порождается методами `Image.Handle` и openable-экземплярами, с `.Reason`, который говорит,
++         что пошло не так. Причины: `MissingLayout` (нет маркера `oci-layout`), `UnsupportedLayout
++         (version)` (версия раскладки, не начинающаяся с `1.`), `MissingIndex` (нет `index.json`),
++         `MissingBlob(digest)`, `DigestMismatch(expected, actual)` (блоб, байты которого не дают при
++         хешировании тот дайджест, по которому он адресуется), `InvalidBlob(blob, detail)`
++         (документ, который не разбирается, или блоб, размер которого расходится с его
++         дескриптором), `UnsupportedDigest(algorithm)` (дайджест без префикса `sha256:`),
++         `NoManifest` (индекс, в котором нет манифестов), `WriteUnsupported` (архив, открытый с
++         `Write`) и `MalformedDigest(text)` (текст, декодируемый как `Oci.Digest`, но не являющийся им).
+
+% 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
+
+@ 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
++         row  `MalformedDigest(text)`  10  _`text` не является дайджестом, то есть алгоритмом и закодированным значением, как sha256:<hex>_

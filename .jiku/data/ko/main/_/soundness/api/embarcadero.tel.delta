@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 10 0 153a61696264da5318f0332d957fc4be
++         오류 `↯/s.113.1`: _the OCI image archive could not be read because `reason`_.
++         `Image.Handle`의 메서드와 openable이 발생시키며, 무엇이 잘못되었는지 말해 주는
++         `.Reason`을 지닙니다. 사유는 다음과 같습니다. `MissingLayout`(`oci-layout` 표식
++         없음), `UnsupportedLayout (version)`(`1.`로 시작하지 않는 레이아웃 버전),
++         `MissingIndex`(`index.json` 없음), `MissingBlob(digest)`,
++         `DigestMismatch(expected, actual)`(바이트가 자신의 주소인 다이제스트로 해시되지 않는
++         블롭), `InvalidBlob(blob, detail)`(파싱되지 않는 문서, 또는 크기가 디스크립터와
++         일치하지 않는 블롭), `UnsupportedDigest(algorithm)`(`sha256:` 접두사가 없는
++         다이제스트), `NoManifest`(매니페스트를 하나도 나열하지 않는 인덱스),
++         `WriteUnsupported`(`Write`로 연 아카이브), `MalformedDigest(text)`(`Oci.Digest`로 디코딩했지만
++         그렇지 않은 텍스트).
+
+% 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
+
+% 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef

@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 8 0 1c69c359487849b0188aa714f15fd5a7
++   entry #values   tłumaczenia, kluczowane według `Language`
++   entry #|   łączy tłumaczenia dwóch poliglotów
++       `a | b` scala dwa poligloty w jeden, którego typ języka jest przecięciem obu.
++       Wynikiem jest zawsze `Polyglot`, niezależnie od `Locale` w zasięgu: wartość odczytuje się
++       dopiero przez zastosowanie jej. Gdy oba niosą ten sam język, wygrywa tłumaczenie z
++       prawej strony.
++   entry #apply   wartość w języku `Locale` w zasięgu
++       Wymaga `Locale[L]` dla typu języka `L` poliglotu; ponieważ te ustawienia nazywają jeden
++       z języków, które niesie wartość, odczyt nie może chybić.
