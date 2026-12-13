@@ -68,7 +68,7 @@ object Transform:
       case Matrix(m) =>
         t"matrix(${m.a},${m.b},${m.c},${m.d},${m.e},${m.f})"
 
-enum Transform:
+enum Transform derives Discernible:
   case Translate(vector: Delta)
   case Scale(x: Float, y: Optional[Float])
   case Rotate(angle: Angle)

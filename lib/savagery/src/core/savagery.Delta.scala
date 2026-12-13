@@ -82,6 +82,6 @@ object Delta:
   given multiplicableByInt: Delta is Multiplicable by Int to Delta = Multiplicable:
     (delta, scalar) => Delta(delta.dx*scalar, delta.dy*scalar)
 
-final case class Delta(vector: Vector[Float, 2]):
+final case class Delta(vector: Vector[Float, 2]) derives Discernible:
   def dx: Float = vector.element(0)
   def dy: Float = vector.element(1)

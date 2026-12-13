@@ -786,7 +786,7 @@ object Svg:
       case head :: tail => head.fonts + fonts(tail)
       case _            => Nil
 
-  sealed trait Figure:
+  sealed trait Figure derives Discernible:
     import cataclysm.Web
     import phoenicia.Font
     import prepositional.*
@@ -1035,7 +1035,8 @@ case class Svg
     transforms: List[Transform]       = Nil,
     unit:       Optional[Svg.Units]   = Unset,
     viewBox:    Optional[Svg.ViewBox] = Unset )
-extends Documentary:
+extends Documentary
+derives Discernible:
   import Svg.Figure
 
   type Self = Svg

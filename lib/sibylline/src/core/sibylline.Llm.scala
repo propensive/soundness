@@ -102,7 +102,7 @@ object Llm:
     // Where binary content lives: inline bytes, rendered as base64 at the wire, or a URL the
     // provider fetches itself. Some wire APIs distinguish these structurally; the others render
     // whichever form as a (data-)URL. The base64 encoding happens in the dialects, not here.
-    enum Source:
+    enum Source derives Discernible:
       case Inline(data: Data, mediaType: MediaType)
       case Remote(url: HttpUrl)
 
@@ -110,7 +110,7 @@ object Llm:
   // from. `Opaque` carries any provider block the vocabulary does not model, verbatim: a dialect
   // replays its own provider's opaque blocks when history is re-sent, and drops another
   // provider's, so a transcript is never corrupted and never lies.
-  enum Content:
+  enum Content derives Discernible:
     case Textual(text: Text)
     case Graphic(source: Content.Source)
     case Document(source: Content.Source)
@@ -123,7 +123,7 @@ object Llm:
   object Message:
     def apply(role: Role, text: Text): Message = Message(role, List(Content.Textual(text)))
 
-  case class Message(role: Role, content: List[Content])
+  case class Message(role: Role, content: List[Content]) derives Discernible
 
   // Why the model stopped emitting. Decoding is total: a stop reason this vocabulary does not
   // model becomes `Other`, and the code the provider sent is never lost. `ToolCall` is what the
@@ -165,7 +165,8 @@ object Llm:
       stop:    Stop,
       usage:   Usage,
       model:   Optional[Text]      = Unset,
-      id:      Optional[Id[Reply]] = Unset ):
+      id:      Optional[Id[Reply]] = Unset )
+  derives Discernible:
 
     def text: Text =
       message.content.bind:
@@ -210,6 +211,7 @@ object Llm:
       tools:    List[Tool],
       settings: Settings,
       format:   Optional[JsonSchema] = Unset )
+  derives Discernible
 
   object Event:
     // A fragment of an open content block. `Arguments` carries partial JSON text, complete only
@@ -222,7 +224,7 @@ object Llm:
 
   // The neutral streaming vocabulary, index-addressed: every wire API's event stream reduces to
   // blocks that open, grow by increments, and close, with message-level updates alongside.
-  enum Event:
+  enum Event derives Discernible:
     case Started(id: Optional[Id[Reply]], model: Optional[Text])
     case Opened(index: Int, content: Content)
     case Delta(index: Int, increment: Event.Increment)

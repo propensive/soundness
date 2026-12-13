@@ -67,15 +67,15 @@ import zephyrine.memoize
 private case class Locator(`using`: Text, value: Text)
 private case class Address(url: Text)
 private case class Keys(text: Text)
-private case class Script(script: Text, args: List[Json])
+private case class Script(script: Text, args: List[Json]) derives Discernible
 private case class Empty()
 private case class Handle(handle: Text)
-private case class Frame(id: Json)
+private case class Frame(id: Json) derives Discernible
 private case class Kind(`type`: Text)
 private case class Alert(text: Text)
 private case class Cookies(cookie: Cookie.Value)
-private case class Sequence(id: Text, `type`: Text, actions: List[Json])
-private case class Sequences(actions: List[Json])
+private case class Sequence(id: Text, `type`: Text, actions: List[Json]) derives Discernible
+private case class Sequences(actions: List[Json]) derives Discernible
 
 // The W3C error object, with every field optional: a driver may omit the stacktrace, and a
 // reply that is JSON but not this shape must still yield a `Error`, not a `Json.Error`.

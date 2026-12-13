@@ -604,6 +604,17 @@ object Pdf:
 
   // PdfOperator → Pdf.Operator
   object Operator:
+    // A string in a union with a number is found no instance under capture checking, so each
+    // element is read as what it is: a number, or the bytes of a string.
+    given showTexts: Operator.ShowTexts is Discernible =
+      Discernible.by[Operator.ShowTexts](operator => texts(operator.elements))
+
+    private def texts(elements: List[Data | Double]): List[(Boolean, Double, List[Byte])] =
+      elements.map: element =>
+        (Universal.cast[Matchable](element): @unchecked) match
+          case number: Double => (true, number, List[Byte]())
+          case string         => (false, 0.0, Universal.cast[Data](string).to[List])
+
     enum LineCap:
       case Butt, Round, Square
 
@@ -824,7 +835,7 @@ object Pdf:
   // `Double`: they are user-space values, meaningful only under the current transformation
   // matrix. Show-text operands stay encoded `Data`: mapping them to text needs the font. The
   // AST is deliberately symmetric enough to serialize back — the seed of the future writer.
-  enum Operator:
+  enum Operator derives Discernible:
     // Graphics state
     case Save, Restore
     case Concat(matrix: Matrix)

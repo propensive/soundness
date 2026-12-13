@@ -111,7 +111,7 @@ object Stroke:
         val degrees = angle.degrees.show
         t"A ${rx.toDouble} ${ry.toDouble} $degrees ${bit(largeArc)} ${bit(clockwise)} $shift"
 
-enum Stroke:
+enum Stroke derives Discernible:
   case MoveTo(point: Point)
   case Move(shift: Delta)
   case DrawTo(point: Point)

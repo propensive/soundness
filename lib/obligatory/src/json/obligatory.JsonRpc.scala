@@ -91,14 +91,15 @@ object JsonRpc:
       Json.DecodableDerivation.derived
 
   case class Request(jsonrpc: Text, method: Text, params: Json, id: Optional[Json])
-  case class Response(jsonrpc: Text, result: Json, id: Optional[Json])
+  derives Discernible
+  case class Response(jsonrpc: Text, result: Json, id: Optional[Json]) derives Discernible
 
   object Failure:
     given decodable: Failure is Json.Decodable =
       given tactic: Tactic[Json.Error] = ThrowTactic()
       Json.DecodableDerivation.derived
 
-  case class Failure(code: Int, message: Text, data: Optional[Json] = Unset)
+  case class Failure(code: Int, message: Text, data: Optional[Json] = Unset) derives Discernible
 
   // A specification-correct error response: the fault is carried in the `error` member (not
   // `result`), and `id` echoes the failing request's id — as an explicit JSON `null`, as the

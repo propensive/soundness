@@ -104,7 +104,7 @@ object Acme:
 
   // What binds a new account to one its holder already has with the authority (RFC 8555
   // §7.3.4): `authority.bind(key, identifier, secret)` makes it, for `register` to send.
-  case class Binding private[chaparral] (document: Json)
+  case class Binding private[chaparral] (document: Json) derives Discernible
 
   object Error:
     given communicable: Reason is Communicable =

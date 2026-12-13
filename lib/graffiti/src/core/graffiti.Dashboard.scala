@@ -47,7 +47,7 @@ object Dashboard:
   val cardClass: Name[CssClass] = n"graffiti-card"
 
   // One tile of a dashboard: a heading and its own flow content.
-  case class Card(heading: Text, body: Html of (? <: Flow))
+  case class Card(heading: Text, body: Html of (? <: Flow)) derives Discernible
 
 // A typical dashboard view, composed from the `Mainstay` (a `<main>` landmark) and `Masthead`
 // features. It lays the cards out in a responsive grid as the page's main content and shows the

@@ -83,6 +83,7 @@ object Acp:
   // it names — which a response does not — and the id it correlates on, which a notification does
   // not. Both are optional, so every message decodes.
   case class Envelope(method: Optional[Text] = Unset, id: Optional[Json] = Unset)
+  derives Discernible
 
   // Initialization
 
@@ -182,7 +183,7 @@ object Acp:
       given tactic: Tactic[Json.Error] = ThrowTactic()
       Json.DecodableDerivation.derived
 
-  case class PromptResult(stopReason: StopReason, _meta: Optional[Json] = Unset)
+  case class PromptResult(stopReason: StopReason, _meta: Optional[Json] = Unset) derives Discernible
 
   // Tool calls
 
@@ -377,6 +378,7 @@ object Acp:
   case class PlanEntry(content: Text, priority: PlanPriority, status: PlanStatus)
 
   case class AvailableCommand(name: Text, description: Text, input: Optional[Json] = Unset)
+  derives Discernible
 
   // Session updates
 

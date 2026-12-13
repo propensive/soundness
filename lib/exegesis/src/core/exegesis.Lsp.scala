@@ -111,6 +111,7 @@ object Lsp:
   // it names — which a response does not — and the id it correlates on, which a notification does
   // not. Both are optional, so every message decodes.
   case class Envelope(method: Optional[Text] = Unset, id: Optional[Json] = Unset)
+  derives Discernible
 
   // Documents
 

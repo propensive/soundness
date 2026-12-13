@@ -186,7 +186,7 @@ object Mcp:
 
   // The correlation id of a request, read on its own so that a failure can echo it whatever
   // else the request lacks.
-  private case class Correlation(id: Optional[Json] = Unset)
+  private case class Correlation(id: Optional[Json] = Unset) derives Discernible
 
   case class TaskAugmented(task: Optional[TaskMetadata] = Unset)
 
@@ -258,10 +258,12 @@ object Mcp:
   case class ListChanged(listChanged: Optional[Boolean] = Unset)
   case class Resources(subscribe: Optional[Boolean] = true, listChanged: Optional[Boolean] = true)
   case class Sampling(context: Optional[Json] = Unset, tools: Optional[Json] = Unset)
+  derives Discernible
   case class Elicitation(form: Optional[Json] = Unset, url: Optional[Json] = Unset)
-  case class RequestsElicitation(create: Optional[Json] = Unset)
-  case class Call(call: Optional[Json] = Unset)
-  case class RequestsSampling(createMessage: Optional[Json] = Unset)
+  derives Discernible
+  case class RequestsElicitation(create: Optional[Json] = Unset) derives Discernible
+  case class Call(call: Optional[Json] = Unset) derives Discernible
+  case class RequestsSampling(createMessage: Optional[Json] = Unset) derives Discernible
 
   case class Tasks
     ( list:     Optional[Json]     = Unset,
@@ -365,6 +367,7 @@ object Mcp:
     case Debug, Info, Notice, Warning, Error, Critical, Alert, Emergency
 
   case class LoggingMessage(level: LoggingLevel, logger: Optional[Text] = Unset, data: Json)
+  derives Discernible
 
   object TaskStatus:
     given encodable: TaskStatus is Json.Encodable = Json.Encodable({ () => Morphology.Str }):
@@ -434,6 +437,7 @@ object Mcp:
   case class ListTools(nextCursor: Optional[Cursor] = Unset, tools: List[Tool] = Nil)
   case class ListRoots(roots: List[Root] = Nil)
   case class Root(uri: Text, name: Optional[Text] = Unset, _meta: Optional[Json] = Unset)
+  derives Discernible
 
   case class Tool
     ( name:         Text,
@@ -517,7 +521,7 @@ object Mcp:
 
   case class ModelHint(name: Optional[Text] = Unset)
 
-  case class ToolUseContent(id: Text, name: Text, input: Json)
+  case class ToolUseContent(id: Text, name: Text, input: Json) derives Discernible
 
   case class ToolResultContent
     ( toolUseId:         Text,
@@ -559,7 +563,7 @@ object Mcp:
   enum ElicitAction:
     case Accept, Decline, Cancel
 
-  case class ElicitResult(action: ElicitAction, content: Optional[Json] = Unset)
+  case class ElicitResult(action: ElicitAction, content: Optional[Json] = Unset) derives Discernible
 
   sealed trait ElicitRequest
 

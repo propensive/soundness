@@ -65,6 +65,6 @@ object Point:
   given subtractableByPoint: Point is Subtractable by Point to Delta =
     Subtractable: (left, right) => Delta(left.x - right.x, left.y - right.y)
 
-final case class Point(vector: Vector[Float, 2]):
+final case class Point(vector: Vector[Float, 2]) derives Discernible:
   def x: Float = vector.element(0)
   def y: Float = vector.element(1)

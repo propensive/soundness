@@ -162,7 +162,7 @@ object Jwt:
 
     read(token.as[Jws].verify(key)).validate()
 
-case class Jwt(claims: Jwt.Claims, json: Json):
+case class Jwt(claims: Jwt.Claims, json: Json) derives Discernible:
   // The claims as the UTF-8 bytes of their JSON: the payload of the JWS or JWE that carries
   // the token.
   def payload: Data = Jose.ascii(json.show)
