@@ -222,6 +222,10 @@ object MapBench:
 
   // ─── builds: one map of `size` entries, from nothing ──────────────────────────────────────
 
+  // The keys are strings and boxed integers, compared as the rivals compare them: by `==`.
+  private given keys: (AnyRef is Discernible) =
+    Universal.cast[AnyRef is Discernible](Equatable.Universal)
+
   def defineLoop(keys: scala.Array[AnyRef]): Map[AnyRef, AnyRef] =
     var map: Map[AnyRef, AnyRef] = Map()
     var index = 0

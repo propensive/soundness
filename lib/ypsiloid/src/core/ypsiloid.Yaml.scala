@@ -6875,7 +6875,7 @@ object Yaml extends Yaml1, Dynamic:
     case Null, Bool, Integer, Decimal, Str, Sequence, Mapping
 
 class Yaml(rootValue: Yaml.Ast, positions: Optional[Yaml.PositionIndex] = Unset)
-extends Dynamic derives CanEqual:
+extends Dynamic:
   // The document's tree, for the accessors in `Yaml.Ast`'s companion and for bridges to other
   // tree formats (as jacinta's `Json.root` is public for the same reason)
   def root: Yaml.Ast = rootValue

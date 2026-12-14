@@ -197,7 +197,7 @@ object Discernible extends Aggregate:
   // What is found for a type which has no instance given for it. A union of types which have
   // one value each (`null`, an object, a `Sole` type) with one other type has an instance
   // made from that type's; so has one such type alone, such as `Unset`, compared by identity;
-  // anything else has the universal one.
+  // anything else has none, and asking for one is an error which names the type.
   def fallback[self: Type](using Quotes): Expr[self is Discernible] =
     import quotes.reflect.*
 
@@ -258,21 +258,12 @@ object Discernible extends Aggregate:
     val others = all.filter: tpe =>
       !nulls.contains(tpe) && singleton(tpe).isEmpty && sole(tpe).isEmpty
 
-    // In a module compiled with `-Xmacro-settings:proscenium.strictEquality`, a type with no
-    // instance has no equality: the universal one is not found for it, and the error names
-    // the type. A union with types of one value each is still served, by its other member's.
-    // With `proscenium.censusEquality` it is found, with a warning which says the same, so
-    // that one build counts what a module has left.
-    def universal: Expr[self is Discernible] =
-      val settings = CompilationInfo.XmacroSettings
-
-      def message: String =
-        s"${plain(TypeRepr.of[self]).show} has no Discernible instance: it has no `==`, and "+
-        "cannot be a key, until its type `derives Discernible` or is given an instance"
-
-      if settings.contains("proscenium.strictEquality") then report.errorAndAbort(message) else
-        if settings.contains("proscenium.censusEquality") then report.warning(message)
-        '{scala.Universal.cast[self is Discernible](Equatable.Universal)}
+    // A type with no instance has no equality, and the error names the type. A union with
+    // types of one value each is still served, by its other member's.
+    def absent: Expr[self is Discernible] =
+      report.errorAndAbort
+        ( s"${plain(TypeRepr.of[self]).show} has no Discernible instance: it has no `==`, and "+
+          "cannot be a key, until its type `derives Discernible` or is given an instance" )
 
     // A union of literals of one primitive type, such as `32 | 64`, is compared as that type.
     def literal: Option[Expr[self is Discernible]] =
@@ -331,7 +322,7 @@ object Discernible extends Aggregate:
     // by the instance of the sealed type, the same notion of equality its values have there.
     def inherited(members: scala.List[TypeRepr]): Option[Expr[Discernible]] = members match
       // Each sealed parent is asked for by its own type, and not as any supertype of the case,
-      // which the universal instance would answer by asking again for the case itself.
+      // which `Equatable.unions` would answer by asking again for the case itself.
       // Not within the parent or its companion, where the parent's instance may be the one
       // being made, and asking for it would make it of itself.
       case scala.List(member) =>
@@ -395,7 +386,7 @@ object Discernible extends Aggregate:
     else if all.isEmpty || nulls.isEmpty && objects.isEmpty && soles.isEmpty then
       union(others).orElse(inherited(others))
       . map { instance => '{scala.Universal.cast[self is Discernible]($instance)} }
-      . getOrElse(universal)
+      . getOrElse(absent)
     else
       val objectList = '{scala.collection.immutable.Vector[AnyRef](${Varargs(objects)}*)}
       val soleList = '{scala.collection.immutable.Vector[Sole](${Varargs(soles)}*)}
@@ -410,7 +401,7 @@ object Discernible extends Aggregate:
               '{new Aggregate.Alternative[self]($instance, $objectList, $soleList, $nullable)}
 
             case None =>
-              universal
+              absent
 
   def derivation[self: Type](using Quotes): Expr[self is Discernible] =
     import quotes.reflect.*
@@ -576,9 +567,9 @@ object Discernible extends Aggregate:
           case _ =>
             report.errorAndAbort(s"${head.tpe.widen.show} is not a type of values")
 
-    // Whether an instance which was found is the universal one.
-    private def universal(tree: Term): Boolean =
-      val fallback = Symbol.requiredModule("proscenium.Equatable").methodMember("universal")
+    // Whether an instance which was found is made by `Equatable.unions`, or is the universal one.
+    private def fallen(tree: Term): Boolean =
+      val fallback = Symbol.requiredModule("proscenium.Equatable").methodMember("unions")
       val instance = TypeRepr.of[Equatable.Universal.type].termSymbol
 
       val accumulator = new TreeAccumulator[Boolean]:
@@ -807,10 +798,10 @@ object Discernible extends Aggregate:
 
             val instance = variant.asType match
               case '[variant] =>
-                // A variant with no instance of its own is derived here, as the sum is. The
-                // universal instance is found for every type, and is never what compares one.
+                // A variant with no instance of its own is derived here, as the sum is: what
+                // `Equatable.unions` would make for it is not its own.
                 val existing =
-                  Expr.summon[variant is Discernible].filter { found => !universal(found.asTerm) }
+                  Expr.summon[variant is Discernible].filter { found => !fallen(found.asTerm) }
 
                 existing.getOrElse(this.instance[variant](variant)).asTerm
 

@@ -100,7 +100,6 @@ object internal extends protointernal:
 
   object Quantity extends quantitative.internal2.Protoquantity:
     inline given underlying: [units <: Measure] => Underlying[Quantity[units], Double] = !!
-    inline given canEqual: [units <: Measure] => CanEqual[Quantity[units], Quantity[units]] = !!
 
     // By the bits of the `Double`, as every `Double` is compared: so `0.0` and `-0.0` are two
     // quantities, and a `NaN` is equal to itself.

@@ -65,16 +65,6 @@ object Chain extends scala.caps.Pure:
 
   def empty[element]: Chain[element] = of(sci.LazyList.empty[element])
 
-  // A branded chain (`& Populated`, as the literal constructors mint) compares with a plain one:
-  // `CanEqual` is sought in the companions of the compared types, and the brand, a refinement of
-  // `Any`, contributes no companion, so the equalities live here rather than at package level.
-  given populatedEquality: [left, right] => CanEqual[Chain[left] & Populated, Chain[right]] =
-    CanEqual.derived
-
-  given populatedEqualityReversed: [left, right]
-  =>  CanEqual[Chain[left], Chain[right] & Populated] =
-    CanEqual.derived
-
   def from[element](elements: IterableOnce[element]^): Chain[element] =
     of(sci.LazyList.from(elements))
 

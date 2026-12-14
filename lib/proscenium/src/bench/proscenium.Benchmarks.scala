@@ -81,10 +81,20 @@ enum Comparison:
 case class Scene(act: Int, number: Int) derives Discernible
 case class PlainScene(act: Int, number: Int)
 
+object PlainScene:
+  // By the universal `==` and `##`, which is what the plain keys are measured with.
+  given discernible: PlainScene is Discernible =
+    Universal.cast[PlainScene is Discernible](Equatable.Universal)
+
 // A string and an exact field: the string is compared by its own `equals`, and a stored hash
 // that matches spares the integer.
 case class Role(name: String, act: Int) derives Discernible
 case class PlainRole(name: String, act: Int)
+
+object PlainRole:
+  // By the universal `==` and `##`, as `PlainScene` is.
+  given discernible: PlainRole is Discernible =
+    Universal.cast[PlainRole is Discernible](Equatable.Universal)
 
 object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks"):
   given device: BenchmarkDevice = LocalhostDevice
@@ -137,7 +147,7 @@ object Benchmarks extends Suite("discernible-bench", m"Proscenium key benchmarks
 
   // The plain keys by the universal instance, in the table that is hashed by an instance.
   def trusted[key](keys: Array[key]^{}): sci.Map[key, Int] =
-    val policy = Hashtable.policy(Equatable.universal[key])
+    val policy = Hashtable.policy(Universal.cast[key is Discernible](Equatable.Universal))
     val builder: Registry[key, Int]^ = new Registry[key, Int](policy)
     var index = 0
 

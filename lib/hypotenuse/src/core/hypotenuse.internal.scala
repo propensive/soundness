@@ -165,11 +165,6 @@ object internal:
     =>  F64 is Divisible by right to F64 =
       widening.Division
 
-    inline given canEqual: CanEqual
-      [ F64, F64 | S64 | S32 | S16 | S8 | Double | Long | Int | Short | Byte ] =
-
-      CanEqual.derived
-
     inline def apply(inline sign: Boolean, inline exponent: B16, inline mantissa: B64): F64 = F64:
       (if sign then Long.MinValue else 0L) | ((exponent & 0x7ffL) << 52) |
         (mantissa & 0xfffffffffffffL)
@@ -370,11 +365,6 @@ object internal:
     =>  F32 is Divisible by right to F32 =
       widening.Division
 
-    inline given canEqual: CanEqual
-      [ F32, F32 | S64 | S32 | S16 | S8 | Float | Long | Int | Short | Byte ] =
-
-      CanEqual.derived
-
     inline given orderable: F32 is Orderable:
       inline def compare
         ( inline left:        F32,
@@ -553,7 +543,6 @@ object internal:
     // Equality is of the bits, since a binary16 number is held as its bits and not as a
     // primitive floating-point number: so a NaN is equal to itself, and nought is not equal
     // to negative nought. The order is that of the numbers, in which neither is so.
-    inline given canEqual: CanEqual[F16, F16] = CanEqual.derived
 
     inline given orderable: F16 is Orderable:
       inline def compare
@@ -613,8 +602,6 @@ object internal:
     inline given divisible: (division: DivisionByZero) => division.divideU64.type =
       division.divideU64
 
-    inline given canEqual: CanEqual[U64, U64] = CanEqual.derived
-
     given fromDigits: FromDigits[U64]:
       inline def fromDigits(digits: String): U64 = ${hypotenuse.protointernal.parseU64('digits)}
 
@@ -659,11 +646,6 @@ object internal:
     inline given divisible: (division: DivisionByZero) => division.divideS64.type =
       division.divideS64
 
-    inline given canEqual: CanEqual[S64, F64 | F32 | S64 | S32 | S16 | S8 | Float | Double | Long |
-      Int | Short | Byte] =
-
-      CanEqual.derived
-
     given fromDigits: FromDigits[S64]:
       inline def fromDigits(digits: String): S64 = ${hypotenuse.protointernal.parseS64('digits)}
 
@@ -704,8 +686,6 @@ object internal:
 
     inline given divisible: (division: DivisionByZero) => division.divideU32.type =
       division.divideU32
-
-    inline given canEqual: CanEqual[U32, U32] = CanEqual.derived
 
     given fromDigits: FromDigits[U32]:
       inline def fromDigits(digits: String): U32 = ${hypotenuse.protointernal.parseU32('digits)}
@@ -751,11 +731,6 @@ object internal:
     inline given divisible: (division: DivisionByZero) => division.divideS32.type =
       division.divideS32
 
-    inline given canEqual: CanEqual[S32, F64 | F32 | S64 | S32 | S16 | S8 | Float | Double | Long |
-      Int | Short | Byte] =
-
-      CanEqual.derived
-
     given fromDigits: FromDigits[S32]:
       inline def fromDigits(digits: String): S32 = ${hypotenuse.protointernal.parseS32('digits)}
 
@@ -796,8 +771,6 @@ object internal:
 
     inline given divisible: (division: DivisionByZero) => division.divideU16.type =
       division.divideU16
-
-    inline given canEqual: CanEqual[U16, U16] = CanEqual.derived
 
     given fromDigits: FromDigits[U16]:
       inline def fromDigits(digits: String): U16 = ${hypotenuse.protointernal.parseU16('digits)}
@@ -844,12 +817,6 @@ object internal:
     inline given divisible: (division: DivisionByZero) => division.divideS16.type =
       division.divideS16
 
-    inline given canEqual: CanEqual[S16,
-                                    F64 | F32 | S64 | S32 | S16 | S8 | Float | Double | Long | Int |
-                                      Short | Byte] =
-
-      CanEqual.derived
-
     given fromDigits: FromDigits[S16]:
       inline def fromDigits(digits: String): S16 = ${hypotenuse.protointernal.parseS16('digits)}
 
@@ -894,8 +861,6 @@ object internal:
     inline given divisible: (division: DivisionByZero) => division.divideU8.type =
       division.divideU8
 
-    inline given canEqual: CanEqual[U8, U8] = CanEqual.derived
-
     given fromDigits: FromDigits[U8]:
       inline def fromDigits(digits: String): U8 = ${hypotenuse.protointernal.parseU8('digits)}
 
@@ -939,11 +904,6 @@ object internal:
 
     inline given divisible: (division: DivisionByZero) => division.divideS8.type =
       division.divideS8
-
-    inline given canEqual: CanEqual[S8, F64 | F32 | S64 | S32 | S16 | S8 | Float | Double | Long |
-      Int | Short | Byte] =
-
-      CanEqual.derived
 
     given fromDigits: FromDigits[S8]:
       inline def fromDigits(digits: String): S8 = ${hypotenuse.protointernal.parseS8('digits)}

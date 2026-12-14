@@ -3626,7 +3626,7 @@ object Json extends Json1, Dynamic:
   object Tuning:
     given default: Tuning = Scalar
 
-  enum Tuning derives CanEqual, Discernible:
+  enum Tuning derives Discernible:
     case Scalar, Simd
 
   // JsonPrimitive → Json.Primitive
@@ -3788,7 +3788,7 @@ object Json extends Json1, Dynamic:
     update def fail(issue: Json.Ast.Issue): Nothing = parser.directFail(issue)(using tactic)
 
 class Json(rootValue: Any, positions: Optional[Json.PositionIndex] = Unset)
-extends Dynamic, Topical, Original derives CanEqual:
+extends Dynamic, Topical, Original:
   private[jacinta] def root: Json.Ast = Universal.cast[Json.Ast](rootValue)
   def positionIndex: Optional[Json.PositionIndex] = positions
 

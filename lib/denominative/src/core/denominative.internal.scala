@@ -255,8 +255,6 @@ object internal:
     enum Mode derives Discernible:
       case Empty, Offset, Line, Lines, Area
 
-    given equality: CanEqual[Span, Span] = CanEqual.derived
-
     // A span is its packed mode, start and extent, so it is compared as that `Long`.
     given discernible: Span is Discernible = summon[Long is Discernible]
 

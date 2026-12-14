@@ -81,7 +81,7 @@ enum Omen derives Discernible:
   case Unread
   case Read(weight: Double)
 
-// One with no instance of its own, for which the universal one is found.
+// One with no instance of its own, and so with no equality.
 case class Prop(name: String)
 
 // One with an equality of its own which is no `Discernible`, given in its companion.
@@ -375,6 +375,9 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       // Keys are compared as the standard library compares them, so that a map answers the
       // same before and after it has grown its persistent tree: a `Long` one is an `Int` one.
       test(m"numeric keys of different types are the same key"):
+        // Keys of `Any` have only the universal instance, named here as it must be.
+        given keys: (Any is Discernible) = Universal.cast[Any is Discernible](Equatable.Universal)
+
         val numbers = Map.build[Any, Text]: map =>
           map(1) = t"one"
           map(2) = t"two"
@@ -460,7 +463,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
 
       test(m"lists are the same element by element, in order"):
         val discernible = summon[List[Role] is Discernible]
-        val cast = List(Role("Viola", 1), Role("Feste", 2))
+        val cast: List[Role] = List(Role("Viola", 1), Role("Feste", 2))
 
         ( discernible.equal(cast, List(Role("Viola", 1), Role("Feste", 2))),
           discernible.equal(cast, List(Role("Feste", 2), Role("Viola", 1))),
@@ -684,13 +687,14 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           lawful(Role("Viola", 1), Role("VIOLA", 1))(using discernible) )
       . assert(_ == (true, false, true))
 
-      test(m"a derived instance is chosen over the universal one"):
-        (summon[Role is Equatable]: Any) == (summon[Role is Discernible]: Any)
+      test(m"a derived instance is found whichever of the two is asked for"):
+        // The same instance, by identity: instances have no equality of their own.
+        Universal.eq(summon[Role is Equatable], summon[Role is Discernible])
       . assert(_ == true)
 
-      test(m"a type with no instance has the universal one"):
-        (summon[Prop is Discernible]: Any) == Equatable.Universal
-      . assert(_ == true)
+      test(m"a type with no instance has no equality"):
+        demilitarize(summon[Prop is Discernible])
+      . assert(!_.nil)
 
       test(m"a seeded hash of a string differs with its seed"):
         val discernible = summon[String is Discernible]
@@ -716,8 +720,9 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
             def residual(left: Int, right: Int): Boolean = false
       . assert(!_.nil)
 
-      test(m"an equality in a companion is chosen over the universal one"):
-        (summon[Cue is Equatable]: Any) == Cue.equatable
+      test(m"an equality in a companion is the one found"):
+        // By identity, as above.
+        Universal.eq(summon[Cue is Equatable], Cue.equatable)
       . assert(_ == true)
 
       test(m"a large map of derived keys finds each of them"):
@@ -1788,12 +1793,16 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
             val grown = view.updated(key(count), -5)
             val shrunk = view.removed(key(0))
 
-            ( view.size, (0 until count).forall { index => view.get(key(index)) == scala.Some(index*3) },
-              view.get(key(count)) == scala.None, view.iterator.size, view == views(other),
-              views(other) == view, grown.size, grown(key(count)), Map.size(map),
-              Map.defines(map, key(count)), shrunk.size == (count - 1).max(0),
-              Map.defines(map, key(0)) == (count > 0), Map.size(Map.from(view)) )
-          . assert(_ == (count, true, true, count, true, true, count + 1, -5, count, false, true, true, count))
+            ( ( view.size,
+                (0 until count).forall { index => view.get(key(index)) == scala.Some(index*3) },
+                view.get(key(count)) == scala.None, view.iterator.size, view == views(other),
+                views(other) == view ),
+              ( grown.size, grown(key(count)), Map.size(map), Map.defines(map, key(count)),
+                shrunk.size == (count - 1).max(0), Map.defines(map, key(0)) == (count > 0),
+                Map.size(Map.from(view)) ) )
+          . assert:
+              _ == ( (count, true, true, count, true, true),
+                     (count + 1, -5, count, false, true, true, count) )
 
       def views[key, value](map: Map[key, value]): scala.collection.immutable.Map[key, value] =
         map.stdlib

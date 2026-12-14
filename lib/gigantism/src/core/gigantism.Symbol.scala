@@ -501,7 +501,6 @@ object Symbol extends scala.caps.Pure:
         wrapType(symbol.raw.typeRef)
 
   // Two symbols are equal where they are the same definition.
-  given equality: CanEqual[Symbol, Symbol] = CanEqual.derived
 
   extension (symbol: Symbol)
     def name(using Quotes): Text =

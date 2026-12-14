@@ -73,15 +73,6 @@ object Set extends scala.caps.Pure:
   def vacant[element](discernible: element is Discernible): Set[element] =
     of(KeyedSet.empty[element](if discernible.native then null else Hashtable.policy(discernible)))
 
-  // A branded set (`& Populated`, as the literal constructors mint) compares with a plain one:
-  // `CanEqual` is sought in the companions of the compared types, and the brand, a refinement of
-  // `Any`, contributes no companion, so the equalities live here rather than at package level.
-  given populatedEquality: [left, right] => CanEqual[Set[left] & Populated, Set[right]] =
-    CanEqual.derived
-
-  given populatedEqualityReversed: [left, right] => CanEqual[Set[left], Set[right] & Populated] =
-    CanEqual.derived
-
   // A set kept by the same instance is handed back as it is; anything else is gathered
   // afresh, by the instance.
   def from[element](elements: IterableOnce[element]^)(using discernible: element is Discernible)

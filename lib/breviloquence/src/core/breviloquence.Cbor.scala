@@ -1603,7 +1603,7 @@ object Cbor extends Cbor1, Dynamic:
         case null        => Unset
         case tag: String => tag.tt
 
-class Cbor(private[breviloquence] val root: Cbor.Ast) extends Dynamic derives CanEqual:
+class Cbor(private[breviloquence] val root: Cbor.Ast) extends Dynamic:
   def apply(index: Int): Cbor raises Cbor.Error = Cbor(root.array.readUnchecked(index))
 
   def selectDynamic(field: String)(using erased dynamical: (? >: Cbor) is Dynamical)

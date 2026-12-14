@@ -96,8 +96,6 @@ object Jdwp:
 
     given showable: [kind <: Kind] => Ref[kind] is Showable = ref => ref.long.show
 
-    given equality: [kind <: Kind] => CanEqual[Ref[kind], Ref[kind]] = CanEqual.derived
-
   extension [kind <: Ref.Kind](ref: Ref[kind])
     def long: Long = ref
     def empty: Boolean = ref == 0L

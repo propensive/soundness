@@ -53,8 +53,7 @@ export
       typed, typeName, unit, unsafeMatchable, unwind, upsert,
       variance, waive, weave, when, yet, upon, context,
       mean2, unique, seek, reap, where, Scoped, unused,
-      Populated, head, last, lead, reduce, populatedEquality, sized, sizedEquality,
-      sizedEqualityReversed }
+      Populated, head, last, lead, reduce, sized }
 
 // The two interval `each` overloads are re-declared here, beside the exported collection `each`,
 // rather than exported from denominative: two toplevel definitions of one name in `package

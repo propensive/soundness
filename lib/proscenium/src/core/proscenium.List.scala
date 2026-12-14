@@ -139,15 +139,6 @@ object List extends scala.caps.Pure:
 
   def empty[element]: List[element] = of(sci.List.empty[element])
 
-  // A branded list (`& Populated`, as the literal constructors mint) compares with a plain one:
-  // `CanEqual` is sought in the companions of the compared types, and the brand, a refinement of
-  // `Any`, contributes no companion, so the equalities live here rather than at package level.
-  given populatedEquality: [left, right] => CanEqual[List[left] & Populated, List[right]] =
-    CanEqual.derived
-
-  given populatedEqualityReversed: [left, right] => CanEqual[List[left], List[right] & Populated] =
-    CanEqual.derived
-
   def from[element](elements: IterableOnce[element]^): List[element] =
     of(sci.List.from(elements))
 

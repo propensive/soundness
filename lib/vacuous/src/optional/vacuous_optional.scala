@@ -54,9 +54,6 @@ object Absence:
   // `Unset` equal to itself alone.
   given sole: (Unset is Discernible.Sole) = Discernible.Sole(Unset)
 
-  given unsetEquality: [value] => CanEqual[value, Unset] = CanEqual.derived
-  given equalityUnset: [value] => CanEqual[Unset, value] = CanEqual.derived
-
 export Absence.Unset
 
 // `@unchecked`: under `-Zdistinct-unions`, an abstract `value` is accepted wherever `Optional`

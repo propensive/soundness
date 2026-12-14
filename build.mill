@@ -60,28 +60,14 @@ object settings:
   // comparison is the extension method `==` which Proscenium gives, and is made by the
   // `Discernible` instance of its operands' type. Every module is compiled with it but these,
   // which still have universal equality, each for the reason its group gives; a name stands
-  // for the module and its platform variants. The set shrinks to nothing, and then the flag
-  // moves into `scalaOptions` and this goes.
+  // for the module and its platform variants. A type compared or keyed in any other module
+  // must have a `Discernible` instance: there is no universal one to fall back to.
   val universalEquality: Set[String] = Set
     ( // Built without Proscenium on the classpath (`BareComponent`), so with no `==` to take
       // the member's place, and comparing the compiler's own names and Java's nulls throughout.
       "abscission.engine", "beneficence.plugin", "probably.coverage", "probably.instrument",
       // A class here overrides `equals` or `hashCode`, which the flag forbids.
       "proscenium.universal" )
-
-  // In a module compiled with `-Xmacro-settings:proscenium.strictEquality`, a type with no
-  // `Discernible` instance has no equality at all: the universal instance, which `==`
-  // otherwise falls back to and which is `equals` and `##`, is a compile error there
-  // (`Discernible.fallback` reads the setting). Every module compiled with `-Zbare-equality`
-  // is compiled so but these, which still compare or key by a type with no instance; a name
-  // stands for the module and its platform variants. The set shrinks to nothing, and then the
-  // setting moves into `scalaOptions`, the universal instance is deleted, and this goes.
-  // `SOUNDNESS_EQUALITY_CENSUS=1` compiles these with `proscenium.censusEquality`, under
-  // which each such use is a warning naming the type: a clean build so is the count of what
-  // remains.
-  val fallbackEquality: Set[String] = Set
-    ( // Tests the universal instance itself: what a type with none is given, and keys of `Any`.
-      "proscenium.test" )
 
   // Under `-Zgatherable-patterns`, what a sequence pattern binds to the rest of a sequence
   // (`case f(first, rest*)`) is a `List` of ours, gathered once where it is bound, and not the
@@ -494,30 +480,16 @@ trait BaseScalaModule extends Fork:
 
     if exempt then Nil else Seq("-Zgatherable-patterns")
 
-  // `-Xmacro-settings:proscenium.strictEquality` for a module compiled with `-Zbare-equality`,
-  // unless `settings.fallbackEquality` names it; for one it names, the census setting when
-  // the environment asks for one. The request is read by a `Task.Input`, since a plain task
-  // which reads `Task.env` is cached, and would not see the variable change.
-  def censusRequested = Task.Input(Task.env.get("SOUNDNESS_EQUALITY_CENSUS").exists(_.nonEmpty))
-
   // `SOUNDNESS_UNION_CENSUS=1` has every comparison of a union made member by member, whose
   // meaning differs from `==` on `Any` where members' values coincide, reported as a warning.
+  // The request is read by a `Task.Input`, since a plain task which reads `Task.env` is
+  // cached, and would not see the variable change.
   def unionCensusRequested =
     Task.Input(Task.env.get("SOUNDNESS_UNION_CENSUS").exists(_.nonEmpty))
 
   def strictOptions: T[Seq[String]] = Task:
-    val name = moduleSegments.render
-
-    val loose = settings.fallbackEquality.exists: entry =>
-      name == entry || name.startsWith(entry+".")
-
-    val unions =
-      if unionCensusRequested() then Seq("-Xmacro-settings:proscenium.unionCensus") else Nil
-
-    if equalityOptions().isEmpty then Nil
-    else if !loose then Seq("-Xmacro-settings:proscenium.strictEquality") ++ unions
-    else if censusRequested() then Seq("-Xmacro-settings:proscenium.censusEquality") ++ unions
-    else unions
+    if equalityOptions().isEmpty || !unionCensusRequested() then Nil
+    else Seq("-Xmacro-settings:proscenium.unionCensus")
 
   override def mandatoryScalacOptions = Task:
     super.mandatoryScalacOptions() ++ equalityOptions() ++ patternOptions() ++ strictOptions()

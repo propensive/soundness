@@ -41,7 +41,7 @@ import scala.collection.immutable.{List, Map, Set}
 // `sources`, `sinks` and `invert` are O(1), `predecessors` O(log n), and `remove`/`bypass` need
 // no transpose, at the price of a second map update per edge, which made construction 3.7×
 // slower than `Dag`'s; kept so that the comparison stays reproducible.
-final class MirroredDag[node] private
+final class MirroredDag[node: proscenium.Discernible] private
   ( val forward:  Map[node, Set[node]],
     val backward: Map[node, Set[node]],
     val sources:  Set[node],
@@ -123,10 +123,10 @@ final class MirroredDag[node] private
   def reduction: MirroredDag[node] = MirroredDag(entries(frozen.reduction))
 
 object MirroredDag:
-  def empty[node]: MirroredDag[node] = new MirroredDag(Map(), Map(), Set(), Set())
+  def empty[node: proscenium.Discernible]: MirroredDag[node] = new MirroredDag(Map(), Map(), Set(), Set())
 
   // From a forward map alone, deriving the mirror: O(n + e), the price of a whole-graph result.
-  def apply[node](forward: Map[node, Set[node]]): MirroredDag[node] =
+  def apply[node: proscenium.Discernible](forward: Map[node, Set[node]]): MirroredDag[node] =
     val empty: Map[node, Set[node]] = forward.map { (from, _) => (from, Set[node]()) }
 
     val backward =

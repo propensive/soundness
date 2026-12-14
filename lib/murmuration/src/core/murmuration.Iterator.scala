@@ -49,9 +49,6 @@ object Iterator:
   case object Exhausted extends caps.Pure
   type Exhausted = Exhausted.type
 
-  given exhaustedEquality: [value] => CanEqual[value, Exhausted] = CanEqual.derived
-  given equalityExhausted: [value] => CanEqual[Exhausted, value] = CanEqual.derived
-
   // The linear token over a present element: the iterator reference itself, so a pull allocates
   // nothing, and opaque so it cannot be forged. Bounded by `Stateful` so that a `match` can test
   // for it against the sentinel.

@@ -736,7 +736,6 @@ object rationalInternal:
 
     // [erased-evidence] underlying evidence for Q64
     inline given underlying: Underlying[Q64, Long] = caps.unsafe.unsafeErasedValue
-    inline given canEqual: CanEqual[Q64, Q64] = CanEqual.derived
 
     // By its encoding, which is unique to each rational: equal values have equal words.
     given discernible: Q64 is Discernible =
@@ -1093,7 +1092,6 @@ object rationalInternal:
 
     // [erased-evidence] underlying evidence for Q32
     inline given underlying: Underlying[Q32, Int] = caps.unsafe.unsafeErasedValue
-    inline given canEqual: CanEqual[Q32, Q32] = CanEqual.derived
 
     // `Q32` dealiases to `Int` here, so arrays of it are primitive `int[]`s.
     given classTag: ClassTag[Q32] = Universal.cast[ClassTag[Q32]](summon[ClassTag[Int]])

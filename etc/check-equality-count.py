@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ratchet on universal equality and hashing, while they are drained into `Discernible`.
+"""Ratchet on universal equality and hashing, now drained into `Discernible`.
 
 Counts, per file, what the migration to typeclass equality removes: the calls which ask for
 the universal comparison or hash by name, the hashes read as members, the `equals` and
@@ -13,7 +13,7 @@ Per-file rather than aggregate, so a file that regresses is caught even when ano
 improves by the same amount. Strings and comments are stripped before counting.
 
   python3 etc/check-equality-count.py            # the gate
-  python3 etc/check-equality-count.py --totals   # the gauge, and the modules not yet flagged
+  python3 etc/check-equality-count.py --totals   # the gauge, and the modules still exempt
   python3 etc/check-equality-count.py --update   # lower (or seed) the baseline
 """
 
@@ -92,11 +92,6 @@ def exempt():
   return sorted(re.findall(r'"([^"]+)"', found.group(1))) if found else []
 
 
-def fallback():
-  """The modules `build.mill` still lets find the universal instance for a type with none."""
-  found = re.search(r'val fallbackEquality: Set\[String\] = Set\s*\((.*?)\)\n\n', open('build.mill').read(), re.S)
-  return sorted(re.findall(r'"([^"]+)"', found.group(1))) if found else []
-
 
 def modules():
   """Every source set of every library, named as its module is: `lib/x/src/core` is `x.core`."""
@@ -116,11 +111,8 @@ if '--totals' in sys.argv:
   benches = [name for name in modules() if name.endswith('.bench')]
   print(f'{len(off)} modules and {len(benches)} benchmark modules still have universal equality:')
   print('  '+' '.join(off))
-  loose = fallback()
-  tests = [name for name in loose if name.endswith('.test')]
-  print(f'{len(loose) - len(tests)} modules and {len(tests)} test modules still find the universal instance '
-        'for a type which has none:')
-  print('  '+' '.join(loose))
+  print('The migration is complete apart from these exemptions: no module finds a universal '
+        'instance for a type which has none, since there is no longer one to find.')
   raise SystemExit(0)
 
 if '--update' in sys.argv:

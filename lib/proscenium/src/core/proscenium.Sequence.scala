@@ -130,18 +130,6 @@ object Sequence extends scala.caps.Pure:
 
   def empty[element]: Sequence[element] = of(sci.Vector.empty[element])
 
-  // The parameter is capturing (`^`): iterators produced by the transforming operations capture
-  // their lambdas, and a pure parameter type would reject them. It is consumed eagerly here.
-  // A branded sequence (`& Populated`, as the literal constructors mint) compares with a plain one:
-  // `CanEqual` is sought in the companions of the compared types, and the brand, a refinement of
-  // `Any`, contributes no companion, so the equalities live here rather than at package level.
-  given populatedEquality: [left, right] => CanEqual[Sequence[left] & Populated, Sequence[right]] =
-    CanEqual.derived
-
-  given populatedEqualityReversed: [left, right]
-  =>  CanEqual[Sequence[left], Sequence[right] & Populated] =
-    CanEqual.derived
-
   def from[element](elements: IterableOnce[element]^): Sequence[element] =
     of(sci.Vector.from(elements))
 
