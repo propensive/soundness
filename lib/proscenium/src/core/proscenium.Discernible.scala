@@ -287,8 +287,73 @@ object Discernible extends Aggregate:
         case _ =>
           None
 
+    // The class a member's values have at runtime, boxed for a primitive and seen through an
+    // opaque alias, so that a value can be told to be of it.
+    def runtime(tpe: TypeRepr): Option[Symbol] =
+      val dealiased = tpe.dealias
+
+      def boxed(symbol: Symbol): Symbol =
+        val boxes = scala.List
+          ( defn.IntClass     -> TypeRepr.of[java.lang.Integer],
+            defn.LongClass    -> TypeRepr.of[java.lang.Long],
+            defn.ShortClass   -> TypeRepr.of[java.lang.Short],
+            defn.ByteClass    -> TypeRepr.of[java.lang.Byte],
+            defn.CharClass    -> TypeRepr.of[java.lang.Character],
+            defn.BooleanClass -> TypeRepr.of[java.lang.Boolean],
+            defn.DoubleClass  -> TypeRepr.of[java.lang.Double],
+            defn.FloatClass   -> TypeRepr.of[java.lang.Float] )
+
+        boxes.find { (primitive, _) => scala.Universal.equal(symbol, primitive) }
+        . fold(symbol)(_(1).typeSymbol)
+
+      dealiased match
+        case _: ConstantType | _: TermRef => None
+        case _ =>
+          val symbol = dealiased.typeSymbol
+          if symbol.flags.is(Flags.Opaque) then dealiased match
+            case reference: TypeRef => runtime(reference.translucentSuperType)
+            case _                  => None
+          else if symbol.isClassDef && !scala.Universal.equal(symbol, defn.AnyClass) && !scala.Universal.equal(symbol, defn.AnyRefClass)
+                  && !scala.Universal.equal(symbol, defn.ObjectClass) && !scala.Universal.equal(symbol, defn.MatchableClass)
+          then Some(boxed(symbol))
+          else None
+
+    // A union of members which each have an instance, and whose runtime classes are distinct
+    // with none a subclass of another, is compared member by member.
+    def union(members: scala.List[TypeRepr]): Option[Expr[Discernible]] =
+      if members.length < 2 then None else
+        val classes = members.map(runtime(_))
+
+        if classes.exists(_.isEmpty) then None else
+          val symbols = classes.map(_.get)
+
+          val overlapping = symbols.indices.exists: left =>
+            symbols.indices.exists: right =>
+              left != right && symbols(left).typeRef.derivesFrom(symbols(right))
+
+          if overlapping then None else
+            val instances = members.map: member =>
+              member.asType match
+                case '[part] => Expr.summon[Discernible { type Self >: part }]
+
+            if instances.exists(_.isEmpty) then None else
+              val classList = symbols.map: symbol =>
+                Literal(ClassOfConstant(symbol.typeRef)).asExprOf[Class[?]]
+
+              Some:
+                val classVector =
+                  '{scala.collection.immutable.Vector[Class[?]](${Varargs(classList)}*)}
+
+                val instanceVector =
+                  '{scala.collection.immutable.Vector[Discernible](${Varargs(instances.map(_.get))}*)}
+
+                '{new Aggregate.Union[self]($classVector, $instanceVector)}
+
     if literal.isDefined then literal.get
-    else if all.isEmpty || nulls.isEmpty && objects.isEmpty && soles.isEmpty then universal else
+    else if all.isEmpty || nulls.isEmpty && objects.isEmpty && soles.isEmpty then
+      union(others).map { instance => '{scala.Universal.cast[self is Discernible]($instance)} }
+      . getOrElse(universal)
+    else
       val objectList = '{scala.collection.immutable.Vector[AnyRef](${Varargs(objects)}*)}
       val soleList = '{scala.collection.immutable.Vector[Sole](${Varargs(soles)}*)}
       val nullable = Expr(nulls.nonEmpty)
@@ -297,7 +362,7 @@ object Discernible extends Aggregate:
       then '{new Aggregate.Alternative[self](null, $objectList, $soleList, $nullable)}
       else others.reduce(OrType(_, _)).asType match
         case '[rest] =>
-          Expr.summon[Discernible { type Self >: rest }] match
+          Expr.summon[Discernible { type Self >: rest }].orElse(union(others)) match
             case Some(instance) =>
               '{new Aggregate.Alternative[self]($instance, $objectList, $soleList, $nullable)}
 

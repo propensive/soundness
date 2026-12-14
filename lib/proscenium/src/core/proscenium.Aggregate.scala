@@ -374,6 +374,37 @@ object Aggregate:
     // asks this instance for a hash: it agrees with them exactly when `rest` does.
     private[proscenium] override def native: Boolean = other == null || other.nn.native
 
+  // A union of types which each have an instance and which are told apart by their runtime
+  // classes, none a subclass of another: two values are equal when they are of one member and
+  // that member's instance says so, and a value's hash is its member's, stepped by its index.
+  // Values of different members are never equal, even where `==` on `Any` would say so, as
+  // for `1: Byte` and `1: Int` in a `Byte | Int`.
+  final class Union[self] @scala.annotation.publicInBinary private[proscenium]
+    ( classes: sci.Vector[Class[?]], parts: sci.Vector[Discernible] )
+  extends Discernible.Derived[self]:
+    private val instances: sci.Vector[Discernible.Derived[Any]] =
+      parts.map(scala.Universal.cast[Discernible.Derived[Any]](_))
+
+    private def member(value: Any): Int =
+      var index = 0
+      while index < classes.length && !classes(index).isInstance(value) do index += 1
+      index
+
+    def digest(value: self): Long =
+      val index = member(value)
+      Discernible.step(index.toLong, instances(index).digest(value))
+
+    def hash(value: self): Long = Discernible.finish(digest(value))
+
+    def hash(value: self, seed: Long): Long =
+      Discernible.finish(Discernible.step(seed, digest(value)))
+
+    def equal(left: self, right: self): Boolean =
+      val index = member(left)
+      index == member(right) && instances(index).equal(left, right)
+
+    def residual(left: self, right: self): Boolean = equal(left, right)
+
   object Units extends Discernible.Exact[Unit]:
     def word(value: Unit): Long = 0L
     private[proscenium] override def native: Boolean = true
