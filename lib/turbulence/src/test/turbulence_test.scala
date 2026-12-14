@@ -612,8 +612,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
         supervise:
           val relay = Relay[Text]()
 
-          // [construction-fresh] fresh async producer handle sealed pure
-          val producer = caps.unsafe.unsafeAssumePure:
+          val producer =
             async:
               relay.put(t"a")
               snooze(300L)
@@ -942,13 +941,11 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           // Handles collected for concurrent await: sealed per the pure-façade convention
           // (D6; the `Seq[Task].sequence` shape).
           val results = subscribers.map: stream =>
-            // [construction-fresh] fresh transfer task handles sealed pure
-            caps.unsafe.unsafeAssumePure:
-              (stream: (Stream[Data] over Credit)^).transfer: (stream, _, _) ?=>
-                val gather = Gather2()
-                // The pump of a fresh stream into a fresh intake: the `[pump-overlap]` seal.
-                val gathered = gather.ingest(stream())
-                gathered.data.to[List]
+            (stream: (Stream[Data] over Credit)^).transfer: (stream, _, _) ?=>
+              val gather = Gather2()
+              // The pump of a fresh stream into a fresh intake: the `[pump-overlap]` seal.
+              val gathered = gather.ingest(stream())
+              gathered.data.to[List]
 
           // Awaited through `sequence`: a per-task `await` inside `map` captures the monitor in
           // the mapped list, which the assertion outside `supervise` may not see.
@@ -971,13 +968,11 @@ object Tests extends Suite("streams", m"Turbulence tests"):
           // Handles collected for concurrent await: sealed per the pure-façade convention
           // (D6; the `Seq[Task].sequence` shape).
           val results = subscribers.map: stream =>
-            // [construction-fresh] fresh transfer task handles sealed pure
-            caps.unsafe.unsafeAssumePure:
-              (stream: (Stream[Data] over Credit)^).transfer: (stream, _, _) ?=>
-                val gather = Gather2()
-                // The pump of a fresh stream into a fresh intake: the `[pump-overlap]` seal.
-                val gathered = gather.ingest(stream())
-                gathered.data.to[List]
+            (stream: (Stream[Data] over Credit)^).transfer: (stream, _, _) ?=>
+              val gather = Gather2()
+              // The pump of a fresh stream into a fresh intake: the `[pump-overlap]` seal.
+              val gathered = gather.ingest(stream())
+              gathered.data.to[List]
 
           // Awaited through `sequence`, as above.
           List.from(results).sequence.await()

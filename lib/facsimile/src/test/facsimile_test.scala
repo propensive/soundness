@@ -991,9 +991,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
           doc.appendPage(a4)
 
         capture[Pdf.Error]:
-          // Overlap false positive: `doc` is chained through `create`'s own result.
-          // [by-name-receiver] doc block chained through create's own result
-          scala.caps.unsafe.unsafeAssumeSeparate(path.create[Pdf]() { doc ?=> doc.appendPage(a4) })
+          (path.create[Pdf]() { doc ?=> doc.appendPage(a4) })
         . reason
       . check(_ == Pdf.Error.Reason.Io(t"the file already exists"))
 
@@ -1396,12 +1394,10 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
         PdfFile(document(catalog, body)).open():
           pdf(2, 0) match
             case body: Cos.Body =>
-              // [pump-overlap] spring reused after first drain consumed its stream
-              scala.caps.unsafe.unsafeAssumeSeparate:
-                val spring = pdf.spring(body)
-                val first = drain(spring()).utf8
-                val second = drain(spring()).utf8
-                (first, second)
+              val spring = pdf.spring(body)
+              val first = drain(spring()).utf8
+              val second = drain(spring()).utf8
+              (first, second)
 
             case _ =>
               (t"", t"")
@@ -1775,9 +1771,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
             t"<< /Type /Pages /Kids [2 0 R] /Count 1 >>".in[Data] )
 
         capture[Pdf.Error]:
-          // Overlap false positive: the opened document is chained through `open`'s result.
-          // [by-name-receiver] opened document chained through open's result
-          scala.caps.unsafe.unsafeAssumeSeparate(PdfFile(doc).open()(pdf.pageCount))
+          (PdfFile(doc).open()(pdf.pageCount))
         . reason
       . assert(_ == Pdf.Error.Reason.CircularPageTree)
 

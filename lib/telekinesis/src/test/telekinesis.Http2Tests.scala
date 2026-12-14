@@ -359,9 +359,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           val client = Http2.Connection(clientSide)
           val serverStarted = async(server.start())
           client.start()
-          // [test-harness] test awaits server task alongside client
-          scala.caps.unsafe.unsafeAssumeSeparate:
-            serverStarted.await()
+          serverStarted.await()
 
           val request = Http.Request(Http.Get, 2.0, unsafely(t"unix".as[Host]), t"/hello", Nil,
               new Spring[Data]:
@@ -401,9 +399,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           val client = Http2.Connection(clientSide)
           val serverStarted = async(server.start())
           client.start()
-          // [test-harness] test awaits server task alongside client
-          scala.caps.unsafe.unsafeAssumeSeparate:
-            serverStarted.await()
+          serverStarted.await()
 
           val request = Http.Request(Http.Post, 2.0, unsafely(t"unix".as[Host]), t"/call", Nil,
               new Spring[Data]:
@@ -479,9 +475,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           val client = Http2.Connection(clientSide)
           val serverStarted = async(server.start())
           client.start()
-          // [test-harness] test awaits server task alongside client
-          scala.caps.unsafe.unsafeAssumeSeparate:
-            serverStarted.await()
+          serverStarted.await()
 
           val request = Http.Request(Http.Get, 2.0, unsafely(t"unix".as[Host]), t"/big", Nil,
               new Spring[Data]:
@@ -527,9 +521,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           val client = Http2.Connection(clientSide, window = 4096)
           val serverStarted = async(server.start())
           client.start()
-          // [test-harness] test awaits server task alongside client
-          scala.caps.unsafe.unsafeAssumeSeparate:
-            serverStarted.await()
+          serverStarted.await()
 
           val request = Http.Request(Http.Get, 2.0, unsafely(t"unix".as[Host]), t"/slow", Nil,
               new Spring[Data]:
@@ -611,8 +603,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
                   def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                     Stream(payload))
 
-          // [test-harness] test async fetch over shared client
-          val fetched = scala.caps.unsafe.unsafeAssumeSeparate:
+          val fetched =
             async:
               val (_, response) = client.fetch(request, t"http", t"unix")
               response.status.code

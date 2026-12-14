@@ -513,8 +513,7 @@ object Tests extends Suite("webdriver", m"Tarantula tests"):
       import httpBackends.javaNetHttp
 
       supervise:
-        // [test-harness] test socket server built inside supervise
-        val server = scala.caps.unsafe.unsafeAssumeSeparate:
+        val server =
           SocketServer(0).handle(Http.Response(Http.Ok, contentType = media"text/html")(page))
 
         val port = server.port

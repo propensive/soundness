@@ -170,9 +170,7 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
 
     suite(m"Round-trips"):
       test(m"single int field"):
-        // [test-harness] test round-trip read over fresh chain
-        scala.caps.unsafe.unsafeAssumeSeparate:
-          proscenium.Chain(Sample(150).in[Protobuf].encode).read[Sample in Protobuf]
+        proscenium.Chain(Sample(150).in[Protobuf].encode).read[Sample in Protobuf]
       . assert(_ == Sample(150))
 
       test(m"two int fields, one at its default"):
@@ -307,9 +305,7 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
 
     suite(m"Parse errors carry a byte offset"):
       def decode(bytes: Byte*): Sample raises Protobuf.Error =
-        // [test-harness] test decode helper over fresh chain
-        scala.caps.unsafe.unsafeAssumeSeparate:
-          proscenium.Chain(bytes.to[Array]).read[Sample in Protobuf]
+        proscenium.Chain(bytes.to[Array]).read[Sample in Protobuf]
 
       test(m"a truncated length-delimited payload reports the offset where data ran out"):
         // field 1, wire type Len, length 5, but only one payload byte present.
@@ -323,9 +319,7 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
 
       test(m"a varint longer than ten bytes is malformed"):
         capture[Protobuf.Error]:
-          // [test-harness] test read inside capture block
-          scala.caps.unsafe.unsafeAssumeSeparate:
-            proscenium.Chain[Data](Array.fill(11)(0x80.toByte)).read[Sample in Protobuf]
+          proscenium.Chain[Data](Array.fill(11)(0x80.toByte)).read[Sample in Protobuf]
       . assert(_ == Protobuf.Error(Protobuf.Error.Reason.MalformedVarint(0)))
 
       test(m"a varint whose value overflows 64 bits is rejected"):
@@ -413,16 +407,12 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
 
       test(m"truncation inside a later chunk reports the absolute offset directly"):
         capture[Protobuf.Error]:
-          // [test-harness] test read inside capture block
-          scala.caps.unsafe.unsafeAssumeSeparate:
-            chunked(Array[Byte](0x0a, 0x05, 0x41), 2).read[Person in Protobuf]
+          chunked(Array[Byte](0x0a, 0x05, 0x41), 2).read[Person in Protobuf]
       . assert(_ == Protobuf.Error(Protobuf.Error.Reason.Truncated(2)))
 
       test(m"a truncated varint in a later chunk reports its absolute offset directly"):
         capture[Protobuf.Error]:
-          // [test-harness] test read inside capture block
-          scala.caps.unsafe.unsafeAssumeSeparate:
-            chunked(Array[Byte](0x10, 0x80.toByte), 1).read[Point in Protobuf]
+          chunked(Array[Byte](0x10, 0x80.toByte), 1).read[Point in Protobuf]
       . assert(_ == Protobuf.Error(Protobuf.Error.Reason.Truncated(2)))
 
       test(m"a complete field on a live stream reads without waiting for more"):

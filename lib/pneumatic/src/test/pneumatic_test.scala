@@ -789,8 +789,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
       test(m"gzip duct output is genuine gzip"):
         val gathered = Gather2().ingest:
           summon[Data is Streamable by Data over Credit].stream(mixed).compress[Gzip]
-        // [java-boundary] a Java stream over the gathered bytes
-        val stream = scala.caps.unsafe.unsafeAssumeSeparate:
+        val stream =
           java.util.zip.GZIPInputStream(ji.ByteArrayInputStream(Array.unsafeJvm(gathered.data)))
         Array.unsafeFrozen(stream.readAllBytes().nn).to[List]
       . assert(_ == mixed.to[List])
@@ -813,8 +812,7 @@ object Tests extends Suite("compression", m"Pneumatic tests"):
       test(m"gzip duct compresses correctly when fed one byte at a time"):
         val chunks = mixed.to[List].map { byte => Data(byte) }
         val gathered = Gather2().ingest(Stream(chunks.to[Chain]).compress[Gzip])
-        // [java-boundary] a Java stream over the gathered bytes
-        val stream = scala.caps.unsafe.unsafeAssumeSeparate:
+        val stream =
           java.util.zip.GZIPInputStream(ji.ByteArrayInputStream(Array.unsafeJvm(gathered.data)))
         Array.unsafeFrozen(stream.readAllBytes().nn).to[List]
       . assert(_ == mixed.to[List])
