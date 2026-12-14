@@ -143,7 +143,7 @@ trait Aggregable extends Typeclass, Operable:
         case _ =>
           Chain()
 
-    // [legacy-bridge] the chain retains the endpoint, which `aggregate`'s parameter cannot say;
+    // [chain-bridge] the chain retains the endpoint, which `aggregate`'s parameter cannot say;
     // an instance which reads the windows directly overrides `accept` and never gets here.
     aggregate(scala.caps.unsafe.unsafeAssumePure(Chain.defer(recur())))
 

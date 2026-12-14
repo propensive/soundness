@@ -107,7 +107,7 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
     test(m"Chain cons does not force its tail"):
       var forced = 0
       def rest: Chain[Int] = { forced += 1; Chain() }
-      val stream: Chain[Int] = 1 #:: rest
+      val stream = 1 #:: rest
       forced
 
     . assert(_ == 0)
@@ -115,7 +115,7 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
     test(m"Chain pattern match forces only the head"):
       var forced = 0
       def rest: Chain[Int] = { forced += 1; Chain() }
-      val stream: Chain[Int] = 42 #:: rest
+      val stream = 42 #:: rest
       val head = stream match { case head #:: _ => head }
       (head, forced)
 
@@ -129,7 +129,7 @@ object Tests extends Suite("prelude", m"Proscenium Tests"):
     test(m"#::: keeps its lazy suffix unforced"):
       var forced = 0
       def suffix: Chain[Int] = { forced += 1; Chain(9) }
-      val stream: Chain[Int] = Chain(1, 2) #::: suffix
+      val stream = Chain(1, 2) #::: suffix
       forced
 
     . assert(_ == 0)

@@ -269,7 +269,7 @@ object Multipart:
           raise(expected('-'))
           Chain()
 
-      // [lazy-chain] the parts after this one are read when they are asked for, from the
+      // [chain-bridge] the parts after this one are read when they are asked for, from the
       // cursor and through the tactic, which `Multipart`'s chain of parts does not say
       scala.caps.unsafe.unsafeAssumePure(part #:: rest())
 

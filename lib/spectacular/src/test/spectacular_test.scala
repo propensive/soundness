@@ -265,9 +265,9 @@ object Tests extends Suite("show", m"Spectacular Tests"):
       . assert(_ == t"∿∿∿")
 
       test(m"inspecting a chain does not evaluate it"):
-        var evaluated: Int = 0
-        val chain = Chain(1, 2, 3).map { number => evaluated += 1 yet number }
-        (chain.inspect, evaluated)
+        val evaluated = java.util.concurrent.atomic.AtomicInteger(0)
+        val chain = Chain(1, 2, 3).map { number => evaluated.incrementAndGet() yet number }
+        (chain.inspect, evaluated.get)
       . assert(_ == (t"∿∿∿", 0))
 
       test(m"a chain evaluated to its end shows its elements and its end"):

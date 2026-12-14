@@ -795,7 +795,7 @@ object Http2:
       val stream = this.request(headerBlock, payload)
       val responseHeaders = stream.headers.await()
 
-      // [legacy-bridge] the chain retains the relay's endpoint, which its type does not say
+      // [chain-bridge] the chain retains the relay's endpoint, which its type does not say
       val body: Chain[Data] = scala.caps.unsafe.unsafeAssumePure(stream.body.stream.records.chain)
       (stream, PseudoHeaders.response(responseHeaders, body))
 

@@ -3540,8 +3540,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
         Tel.Parser.parseDocuments(streamed(stream)).map(Tel(_))
 
   given streamAggregable: (tactic: Tactic[Tel.Error])
-  =>  ( (Chain[Tel] is Aggregable by Data)^{tactic} ) =
-    source => parseStream(concatenate(source)).strict
+  =>  ( ((Chain[Tel]^{tactic}) is Aggregable by Data)^{tactic} ) =
+    source => parseStream(concatenate(source))
 
   // `text.load[Tel]`: the text stream is transcoded to UTF-8 through the encoder duct — the
   // parser's own input type — and parsed as it arrives, and the resulting Tel is paired with a
@@ -4099,7 +4099,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       val p = new Parser()
       p.reset(Cursor[Data](input), Unset)
 
-      // [owned-state] the parser is made here and nothing else holds it: what the chain retains
+      // [construction-fresh] the parser is made here and nothing else holds it: what the chain retains
       // of it is its own, and the tactic is what the result's type keeps
       scala.caps.unsafe.unsafeAssumePure(p.documentStream(first = true))
 

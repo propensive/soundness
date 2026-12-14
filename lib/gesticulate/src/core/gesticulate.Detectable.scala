@@ -131,7 +131,7 @@ object Detectable:
             val block = expanse.read(offset, (size - offset).min(4096L).toInt)
             if block.length == 0 then Chain() else block #:: blocks(offset + block.length)
 
-        // [local-use] the chain reads `expanse`, and the cursor over it is used up in this call
+        // [chain-bridge] the chain reads `expanse`, and the cursor over it is used up in this call
         val chain: Chain[Data] = scala.caps.unsafe.unsafeAssumePure(Chain.defer(blocks(0L)))
         Probe.attempt(Cursor[Data](chain))(detectable.detect(_))
 

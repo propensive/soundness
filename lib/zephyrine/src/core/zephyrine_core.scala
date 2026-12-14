@@ -331,7 +331,7 @@ extension [medium](consume stream: (Stream[medium] over Credit)^)
         stream.close()
         Chain.empty
 
-    // [legacy-bridge] the chain retains the endpoint; see the comment above
+    // [chain-bridge] the chain retains the endpoint; see the comment above
     caps.unsafe.unsafeAssumePure(Chain.defer(recur()))
 
 extension [record](consume stream: (Stream[Array[record]^{}] over Credit)^)

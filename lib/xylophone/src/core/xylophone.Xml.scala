@@ -3341,7 +3341,7 @@ object Xml extends Tag.Container
 
     // The legacy interoperation shape: a stdlib `Iterator` of chunks.
     def fromIterator(input: Iterator[BaseText]^)(using XmlSchema, Scope, Namespacing): XmlParser^ =
-      // [legacy-bridge] the chain retains the iterator, as the cursor's own loader would
+      // [chain-bridge] the chain retains the iterator, as the cursor's own loader would
       fromChain(scala.caps.unsafe.unsafeAssumePure(input.chain))
 
     // Tracking-mode constructors build the cursor with a `\n`-aware
@@ -3379,7 +3379,7 @@ object Xml extends Tag.Container
     def fromIteratorTracked(input: Iterator[BaseText]^)(using XmlSchema, Scope, Namespacing)
     :   XmlParser^ =
 
-      // [legacy-bridge] the chain retains the iterator, as the cursor's own loader would
+      // [chain-bridge] the chain retains the iterator, as the cursor's own loader would
       fromChainTracked(scala.caps.unsafe.unsafeAssumePure(input.chain))
 
   private[xylophone] final class XmlParser
@@ -5347,7 +5347,7 @@ object Xml extends Tag.Container
     // Lenient: a literal may use a prefix bound only by a `Namespace` given at its call site,
     // which the interpolator checks after parsing
     new XmlParser
-      // [legacy-bridge] the chain retains the iterator, as the cursor's own loader would
+      // [chain-bridge] the chain retains the iterator, as the cursor's own loader would
       ( Cursor[Data](XmlParser.utf8(scala.caps.unsafe.unsafeAssumePure(input.chain))),
         tracking = false,
         callback,

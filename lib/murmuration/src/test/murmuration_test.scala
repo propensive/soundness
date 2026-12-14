@@ -527,8 +527,11 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
       test(m"chain is lazy and memoizes"):
         var pulled = 0
-        val chain = Iterator.range(0, 100).map { n => pulled += 1; n }.chain
+        val iterator = Iterator.range(0, 100).map { n => pulled += 1; n }
+        // [test-harness] the chain retains the iterator, which is exclusive: read here as if it did not
+        val chain: Chain[Int] = scala.caps.unsafe.unsafeAssumePure(iterator.chain)
         val first = chain.head
+
         (first, pulled <= 1)
       . assert(_ == (0, true))
 

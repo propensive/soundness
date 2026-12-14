@@ -232,7 +232,7 @@ object Brotli:
         val data = engine.gather()
         if data.length > 0 then Chain(data) else Chain.empty
 
-    // [owned-state] the engine is made when the chain is first evaluated, and nothing else
+    // [construction-fresh] the engine is made when the chain is first evaluated, and nothing else
     // ever holds it: what the chain retains is its own.
     scala.caps.unsafe.unsafeAssumePure(Chain.defer(recur(engine0, stream)))
 

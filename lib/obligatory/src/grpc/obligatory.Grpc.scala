@@ -275,7 +275,7 @@ object Grpc:
             scala.caps.unsafe.unsafeAssumeSeparate
               ( decodeMessage[response](message) #:: recur() )
 
-      // [owned-state] the message iterator is made here and nothing else holds it; what the
+      // [construction-fresh] the message iterator is made here and nothing else holds it; what the
       // chain retains besides is what the result's type says
       scala.caps.unsafe.unsafeAssumePure(recur())
 

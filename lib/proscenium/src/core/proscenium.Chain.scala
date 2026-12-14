@@ -33,7 +33,7 @@
 package proscenium
 
 import scala.annotation.unchecked.uncheckedVariance
-import scala.caps.unsafe.untrackedCaptures
+import scala.caps.unsafe.untrackedCaptures // [chain-cell] for the memo's fields
 import scala.collection.immutable as sci
 
 // The lazy, potentially-infinite collection. It is not a standard-library collection: a chain
@@ -58,11 +58,17 @@ final class Chain[+element] private[proscenium] () extends Universalized:
 
   // The memo. A chain is a value, and not a `Stateful` capability: evaluating a cell changes
   // nothing which can be observed but the time it takes, so the fields are untracked.
+  // [chain-cell] the computation, until it has run
   @untrackedCaptures @volatile
   private var deferred: (() -> Chain[element @uncheckedVariance]) | Null = null
 
+  // [chain-cell] the head it yielded
   @untrackedCaptures private var first: Any = null
+
+  // [chain-cell] the chain which follows
   @untrackedCaptures private var rest: Chain[element @uncheckedVariance] | Null = null
+
+  // [chain-cell] whether the computation is running: how one which asks for itself is found
   @untrackedCaptures private var forcing: Boolean = false
 
   // Runs the computation, if it has not been run. The fields are written before `deferred` is
@@ -132,7 +138,8 @@ final class Chain[+element] private[proscenium] () extends Universalized:
           spliced = lambda(rest.head)
           rest = rest.tail
 
-        if spliced.isEmpty then Chain.empty else Chain.cell(spliced.head, splice(spliced.tail, rest))
+        if spliced.isEmpty then Chain.empty
+        else Chain.cell(spliced.head, splice(spliced.tail, rest))
 
     splice(Chain.empty, this)
 
@@ -143,6 +150,12 @@ final class Chain[+element] private[proscenium] () extends Universalized:
   :   Chain[element2]^{this, lambda} =
 
     bind[element2](element => spliceable.chain(lambda(element)))
+
+  // The elements of a chain of collections, one collection after another, lazily.
+  def flat[element2](using spliceable: Chain.Spliceable[element, element2])
+  :   Chain[element2]^{this} =
+
+    bind[element2](element => spliceable.chain(element))
 
   // The same operations, under the name a `for` comprehension is written as.
   def flatMap[element2](lambda: element => Chain[element2]^): Chain[element2]^{this, lambda} =
@@ -162,7 +175,7 @@ final class Chain[+element] private[proscenium] () extends Universalized:
     var current: Chain[element]^{this} = this
     while !current.isEmpty do current = current.tail
 
-    // [evaluated] every cell has run, by the loop above, and none holds a computation now
+    // [chain-cell] every cell has run, by the loop above, and none holds a computation now
     scala.caps.unsafe.unsafeAssumePure(this)
 
   // Whether there is nothing in the chain, which evaluates its first cell and no more.
@@ -180,7 +193,9 @@ final class Chain[+element] private[proscenium] () extends Universalized:
     if count <= 0 then Chain.empty else Chain.lazily: () =>
       if isEmpty then Chain.empty else Chain.cell(head, tail.take(count - 1))
 
-  private[proscenium] def takeWhile(predicate: element => Boolean): Chain[element]^{this, predicate} =
+  private[proscenium] def takeWhile(predicate: element => Boolean)
+  :   Chain[element]^{this, predicate} =
+
     Chain.lazily: () =>
       if isEmpty || !predicate(head) then Chain.empty
       else Chain.cell(head, tail.takeWhile(predicate))
@@ -196,7 +211,9 @@ final class Chain[+element] private[proscenium] () extends Universalized:
 
       current
 
-  private[proscenium] def dropWhile(predicate: element => Boolean): Chain[element]^{this, predicate} =
+  private[proscenium] def dropWhile(predicate: element => Boolean)
+  :   Chain[element]^{this, predicate} =
+
     Chain.lazily: () =>
       var current: Chain[element]^{this} = this
       while !current.isEmpty && predicate(current.head) do current = current.tail
@@ -247,6 +264,7 @@ final class Chain[+element] private[proscenium] () extends Universalized:
   // An iterator which evaluates one cell for each element asked of it.
   private[proscenium] def iterator: scala.collection.Iterator[element]^{this} =
     new scala.collection.AbstractIterator[element]:
+      // [stdlib-boundary] where a standard-library iterator has reached
       @untrackedCaptures private var current: Chain[element]^{Chain.this} = Chain.this
       def hasNext: Boolean = !current.isEmpty
 
@@ -310,6 +328,7 @@ object Chain extends scala.caps.Pure:
   // the thunk until it has run, which its field's type does not say: the result's does.
   def lazily[element](thunk: () => Chain[element]^): Chain[element]^{thunk} =
     val chain = new Chain[element]()
+    // [chain-cell] the cell keeps the thunk, and the result's type says so
     val pure: () -> Chain[element]^ = caps.unsafe.unsafeAssumePure(thunk)
     chain.deferred = Universal.cast[() -> Chain[element]](pure)
     chain
@@ -318,6 +337,7 @@ object Chain extends scala.caps.Pure:
   def cell[element](head: element, tail: Chain[element]^): Chain[element]^{tail} =
     val chain = new Chain[element]()
     chain.first = head
+    // [chain-cell] the cell keeps the tail, and the result's type says so
     chain.rest = caps.unsafe.unsafeAssumePure(tail)
     chain
 
@@ -387,12 +407,15 @@ object Chain extends scala.caps.Pure:
     def chain(inner: inner): Chain[element]
 
   object Spliceable:
-    given list: [element] => Spliceable[List[element], element] = list => from(list.stdlib)
+    given list: [element] => Spliceable[List[element], element] = list => from(List.iterator(list))
 
     given sequence: [element] => Spliceable[Sequence[element], element] =
-      sequence => from(sequence.stdlib)
+      sequence => from(Sequence.iterator(sequence))
 
     given iterable: [element] => Spliceable[sci.Iterable[element], element] = from(_)
+
+    given array: [element] => Spliceable[Array[element]^{}, element] =
+      array => from(Universal.cast[scala.Array[element]](array).iterator)
 
   // `.to[Chain]` support (see `List`): the conversion is on `Chain.type` only, so it cannot
   // expose members of `Chain` values.

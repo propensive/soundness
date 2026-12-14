@@ -220,15 +220,14 @@ object Pem extends Pem2:
       type Self = Chain[Pem]
       type Operand = Text
 
-      // `Cursor` is built from a stdlib `Iterator`, which the opaque `Chain` cannot yield.
       // Every block is parsed before the chain is returned, since `Self` is a chain which
       // retains nothing: it could not raise through the tactic later.
       def aggregate(stream: Chain[Text]): Chain[Pem] = parseAll(Cursor(stream)).strict
 
       override def accept(stream: (Stream[Text] over Credit)^): Chain[Pem] =
         // See `aggregable` above.
-        parseAll(Cursor(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))))
-        . strict
+        val owned = Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))
+        parseAll(Cursor(owned)).strict
 
   // The armored form is multi-line and base64-encoded, so it is not what an inspection shows:
   // the label identifies the block, and the payload is rendered as full-width hexadecimal, on

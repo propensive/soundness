@@ -70,7 +70,7 @@ object Computable:
     Computable: (job, tactic) =>
       given Tactic[Truncation.Error] = tactic
       val records: Iterator[Text]^ = job.lines().records
-      // [legacy-bridge] the chain retains the process's output and the tactic
+      // [chain-bridge] the chain retains the process's output and the tactic
       scala.caps.unsafe.unsafeAssumePure(records.chain)
 
   given list: List[Text] is Computable = Computable: (job, tactic) =>
