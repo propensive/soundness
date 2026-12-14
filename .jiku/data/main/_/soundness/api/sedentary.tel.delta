@@ -1,5 +1,8 @@
 jiku 2 release
 
+@ 0 1 0 0fa84cfedac9526b0cd9e3bab0c964f4
++       searching the worker count for the best sustained throughput (`Stress.Search`);
+
 @ 0 1 0 1aecb77bab1645720949ab3b791255ac
 +           cell is reported as the anchor the others are compared against: it is found by the
 +           `Discernible` instance of the axis's value type, and a `baseline` which is not of
@@ -13,3 +16,76 @@ jiku 2 release
 +         axis, and `comparison` how the comparison is made, a probably `Baseline`. The plan is
 +         typed by the baseline's type, `Bench.Plan[anchor]`, or is a `Bench.Plan[Nothing]`
 +         without one.
+
+@ 0 1 0 03464420904860be1c6c17ab5f3a88c2
++       over the worker count, each window's count chosen by a `Stress.Search` from the outcome of
+
+@ 0 1 0 0d553e4a50ec2ffd0d2d4e429e3f68d2
++   refer sedentary.Stress.Search
+
+@ 0 5 0 0a4fd327e58e8a9b00266fdf22323354
++   entry .Search   chooses the worker count of each window of a `Stress` search, from the windows before it
++     detail
++         The search a `Stress` with `sweep`, `threshold` and `compliance`, or `refine` performs. It
++         runs inside the measurement JVM, called from the staged loop, but is an ordinary class,
++         so a search can be tested against a simulated workload without staging anything:
+
+@ 2 2 0 12aca7ea61edca5802106ec8e50b99d6
++         ```scala
++         import soundness.*
+
+@ 0 2 0 1ed27e921b020b0e0d15eda7d01678dd
++         val search = Stress.Search(1, 64, false, false)
++         var counts: List[Int] = Nil
+
+@ 0 3 0 11ee25b357aba29a1dc090abf137f1b5
++         while !search.done do
++           counts = counts :+ search.current
++           search.record(search.current.toDouble, true, false)
+
+@ 0 2 0 0abd30175b0aa56e04c79264ea0804ae
++         counts   // List(1, 2, 4, 8, 16, 32, 64)
++         ```
+
+@ 0 3 0 1116a2614e1fba671aa16585fbb2ca28
++         The constructor takes the first worker count, the largest, whether there is a latency
++         objective (an SLO), and whether to refine. Every search begins with an **ascent**,
++         doubling the count, landing exactly on the cap even when it is not a power of two:
+
+@ 0 36 0 07d99ad2d61be8a7086eb1fdd30e92cf
++         - Without an SLO, the ascent is the whole of a plain sweep, stopping at the cap or at a
++           window which exhausted memory or thrashed. A plain sweep has no winner.
++         - With an SLO, the ascent stops at the first window which misses the objective, and the
++           boundary between the largest compliant and the smallest non-compliant count is
++           binary-searched to about 12%. The largest compliant count is confirmed over an extended
++           window, stepping down about 12% at a time, up to three times, if the confirmation fails.
++           If even the first window misses, the search stops there, with no winner.
++         - With `refine`, after the ascent (and any boundary search) it probes halfway across
++           the gaps around the fastest feasible count until they are within about 6% — first
++           the **peak**, then the **knee**, the smallest count within `.Plateau` of the fastest —
++           and re-measures the knee, the count below it and the peak over extended windows. The
++           smallest of them within 5% of the fastest re-measurement wins. If the peak's
++           re-measurement falls more than 5% short, the peak was a lucky window: the
++           re-measurements replace the first ones and the search starts again, up to `.Restarts`
++           times. A window which failed or missed the SLO bounds the probing but is never a
++           candidate.
++     refer sedentary.Stress
++     entry .MaxProbes   the most windows spent probing around the peak, and again around the knee: 12
++     entry .Plateau   the fraction of the best throughput within which a count is as good as the best: 0.05
++     entry .Restarts   how many times a refined search starts again after finding a lucky peak: 2
++     entry .Phase   the stage a search is in, from its ascent to done
++         `Ascent` doubles the count; `Boundary` binary-searches the SLO boundary; `Peak` and
++         `Knee` probe for the optimum in a refined search; `Confirmation` re-measures candidates
++         over extended windows; `StepDown` retreats about 12% at a time from a failed
++         confirmation; and `Done` ends the search.
++     entry #done   whether the search has finished, so no further window should run
++     entry #current   the worker count the next window should run at
++     entry #extended   whether the next window is a confirmation, run three times longer than the target
++     entry #winner   the ordinal of the winning window, counting every recorded window from zero, or -1
++         A plain sweep, and a search in which no confirmation held, have no winner. A `Stress`
++         flags the winning window's row `sustained`.
++     entry #record   records the outcome of the window just run at `#current` workers
++         `record(throughput, ok, exhausted)`: the window's throughput in operations per
++         nanosecond; whether it was feasible — no failure, no memory exhaustion, no thrashing,
++         and within the SLO if there is one; and whether it ran out of memory or thrashed, which
++         ends a plain sweep's ascent. The search then chooses the next `#current`, or finishes.

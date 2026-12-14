@@ -261,11 +261,11 @@ extends Interactivity[Terminal.Event], caps.ExclusiveCapability, caps.Stateful:
             out0.print(t"${Terminal.anchorQuery}${Terminal.reportSize}")
             events0.put(interrupt)
 
-        SignalResponse.Accept
+        Signal.Response.Accept
 
       case Signal(interrupt, _, _, _) =>
         events0.put(interrupt)
-        SignalResponse.Accept
+        Signal.Response.Accept
 
   // The keyboard pump runs as a daemon under a trap: if reading or decoding stdin fails,
   // the event spool is stopped so the session consuming `events.stream` sees the input end

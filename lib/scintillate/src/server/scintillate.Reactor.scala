@@ -1243,14 +1243,14 @@ object Reactor:
 final class Reactor
   ( requested: Int, local: Boolean = true, loops: Int = 0, tls: Optional[Tls] = Unset )
   ( handler: (connection: Http.Connection) ?=> Http.Response^{connection} )
-  ( using errorPage: WebserverErrorPage, loggable: (Httpd.Event is Loggable)^ ):
+  ( using errorPage: Httpd.ErrorPage, loggable: (Httpd.Event is Loggable)^ ):
 
   import Reactor.*
 
   private[Reactor] def invoke(connection: Http.Connection): Http.Response^{connection} =
     handler(using connection)
 
-  private[Reactor] def errors: WebserverErrorPage = errorPage
+  private[Reactor] def errors: Httpd.ErrorPage = errorPage
 
   // A TLS engine for a connection which has just been accepted, if this is a TLS listener:
   // configured as `SocketServer`'s listener is, to offer `h2` and then `http/1.1` by ALPN.

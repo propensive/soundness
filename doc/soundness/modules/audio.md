@@ -214,12 +214,12 @@ audio, raises an `Audio.Outlet.Error`.
 `record` and `play` suit open-ended use, where the device is held for as long as the program
 wants it. Where the device should be held for exactly one block, a line is *opened* instead, as
 [a file is](filesystem.md). The line lasts precisely as long as the scope. The layout and the
-configuration are given as the form and its flags, which are `PcmFlag.Rate`, `PcmFlag.Bits` and
-`PcmFlag.Chunk`:
+configuration are given as the form and its flags, which are `Pcm.Flag.Rate`, `Pcm.Flag.Bits` and
+`Pcm.Flag.Chunk`:
 
 ```scala
 Audio.Feed.list.head.let: feed =>
-  feed.open[Pcm across Stereo](Read, PcmFlag.Rate(48000), PcmFlag.Chunk(1024)): input ?=>
+  feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000), Pcm.Flag.Chunk(1024)): input ?=>
     input.stream.head
 
 Audio.Outlet.list.head.let: outlet =>

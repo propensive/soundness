@@ -61,7 +61,7 @@ package httpServers:
             monitor:   Monitor,
             probate:   Probate,
             loggable:  Httpd.Event is Loggable,
-            errorPage: WebserverErrorPage )
+            errorPage: Httpd.ErrorPage )
   extends Protocolic:
     type Transport = Tcp.Port of port
     type Self = Http
@@ -87,25 +87,25 @@ package httpServers:
 
   given jdkHttpserver: [port <: (80 | 443 | 8080 | 8000)]
   =>  ( tactic: Tactic[Httpd.Error], monitor: Monitor, probate: Probate )
-  =>  ( loggable: Httpd.Event is Loggable, errorPage: WebserverErrorPage )
+  =>  ( loggable: Httpd.Event is Loggable, errorPage: Httpd.ErrorPage )
   =>  ( (HttpdFor[port])^{tactic, monitor, caps.any} ) =
     HttpProtocolic[port](false, true)
 
   given jdkHttpserverPublic: [port <: (80 | 443 | 8080 | 8000)]
   =>  ( tactic: Tactic[Httpd.Error], monitor: Monitor, probate: Probate )
-  =>  ( loggable: Httpd.Event is Loggable, errorPage: WebserverErrorPage )
+  =>  ( loggable: Httpd.Event is Loggable, errorPage: Httpd.ErrorPage )
   =>  ( (HttpdFor[port])^{tactic, monitor, caps.any} ) =
     HttpProtocolic[port](false, false)
 
   given soundnessHttpd: [port <: (80 | 443 | 8080 | 8000)]
   =>  ( tactic: Tactic[Httpd.Error], monitor: Monitor, probate: Probate )
-  =>  ( loggable: Httpd.Event is Loggable, errorPage: WebserverErrorPage )
+  =>  ( loggable: Httpd.Event is Loggable, errorPage: Httpd.ErrorPage )
   =>  ( (HttpdFor[port])^{tactic, monitor, caps.any} ) =
     HttpProtocolic[port](true, true)
 
   given soundnessHttpdPublic: [port <: (80 | 443 | 8080 | 8000)]
   =>  ( tactic: Tactic[Httpd.Error], monitor: Monitor, probate: Probate )
-  =>  ( loggable: Httpd.Event is Loggable, errorPage: WebserverErrorPage )
+  =>  ( loggable: Httpd.Event is Loggable, errorPage: Httpd.ErrorPage )
   =>  ( (HttpdFor[port])^{tactic, monitor, caps.any} ) =
     HttpProtocolic[port](true, false)
 
@@ -133,7 +133,7 @@ extension (request: Http.Request)
   def as[body: Acceptable]: body = body.accept(request)
 
 package webserverErrorPages:
-  given minimalErrorPage: WebserverErrorPage = (request, throwable) =>
+  given minimalErrorPage: Httpd.ErrorPage = (request, throwable) =>
     import hieroglyph.codepages.utf8Codepage
     Http.Response(Unfulfilled(t"An error occurred which prevented the request from completing."))
 
@@ -143,11 +143,11 @@ package webserverErrorPages:
   private def postfix(using Classloader): Data =
     unsafely(cp"/scintillate/error.post.html".read[Data])
 
-  given styledErrorPage: Classloader => WebserverErrorPage = (throwable, request) =>
+  given styledErrorPage: Classloader => Httpd.ErrorPage = (throwable, request) =>
     // Direct `Content`, not `.ascribe`: the inline re-elaboration freshens the chunk type.
     Http.Response(Unfulfilled(Content(media"text/html", Chain[Data](prefix, postfix))))
 
-  given stackTracesErrorPage: Classloader => WebserverErrorPage = (throwable, request) =>
+  given stackTracesErrorPage: Classloader => Httpd.ErrorPage = (throwable, request) =>
     import codepages.utf8Codepage
 
     val stack = t"<pre>${throwable.stackTrace}</pre>".read[Data]

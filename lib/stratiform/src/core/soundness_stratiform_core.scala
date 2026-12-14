@@ -35,7 +35,7 @@ package soundness
 export
   stratiform
   . { Bintel, Ratel, SchemaResolver, SchemaSignature,
-      Stratiform, Tel, Telp, Tel2, Tel3, Tel4, TelReader, Tels, Tels2, Varint, bintel,
+      Stratiform, Tel, Telp, Tel2, Tel3, Tel4, Tels, Tels2, Varint, bintel,
       bintelDocument, documents,
       fulfil, ratel, retract, tel, telp, valueHash }
 

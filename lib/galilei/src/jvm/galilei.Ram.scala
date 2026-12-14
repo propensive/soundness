@@ -50,6 +50,9 @@ import zephyrine.*
 import Io.Error.{Operation, Reason}
 
 object Ram:
+  enum Flag:
+    case Size(bytes: Long)
+
   class RamHandle private[galilei] (channel: jnc.FileChannel, readWrite: Boolean, initial: Long)
   extends caps.ExclusiveCapability:
 
@@ -162,7 +165,7 @@ object Ram:
   =>  RamOpenable[filesystem, path] =
     RamOpenable[filesystem, path]
 
-  // Creating a mapped file requires its size up front — `RamFlag.Size(n)` is mandatory,
+  // Creating a mapped file requires its size up front — `Ram.Flag.Size(n)` is mandatory,
   // since an empty mapping is useless and growth is not supported. The named file is
   // created, sized, mapped read-write for the scope, and removed if the scope fails.
   class RamCreatable[filesystem <: Platform: Filesystem, path <: Path on filesystem]
@@ -172,16 +175,16 @@ object Ram:
 
     type Self = path
     type Form = Ram
-    type Operand = CreateFlag | RamFlag
+    type Operand = CreateFlag | Ram.Flag
     type Grants = Grant.Read & Grant.Write
     type Result = RamHandle
 
     def create[result]
-      ( value: path, flags: List[CreateFlag | RamFlag] )
+      ( value: path, flags: List[CreateFlag | Ram.Flag] )
       ( block: (RamHandle & Granting[Grant.Read & Grant.Write]) ?=> result )
     :   result =
 
-      val size: Long = flags.reap { case RamFlag.Size(bytes) => bytes }
+      val size: Long = flags.reap { case Ram.Flag.Size(bytes) => bytes }
         . lay(abort(Io.Error(value, Operation.Create, Reason.Unsupported)))(identity(_))
 
       if size <= 0 then abort(Io.Error(value, Operation.Create, Reason.Unsupported))
@@ -227,6 +230,3 @@ object Ram:
 // is not yet capture-checked, so confinement is enforced only for callers compiled with
 // capture checking; the annotations sharpen when the module joins the rollout.)
 trait Ram
-
-enum RamFlag:
-  case Size(bytes: Long)

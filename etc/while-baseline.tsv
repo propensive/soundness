@@ -25,8 +25,8 @@ lib/caesura/src/core/caesura.Dsv.scala	3	4	0
 lib/caesura/src/core/caesura.Sheet.scala	5	0	3
 lib/camouflage/src/core/camouflage.LruCache.scala	1	0	0
 lib/capricious/src/core/capricious_core.scala	0	1	0
+lib/cataclysm/src/core/cataclysm.Css.scala	0	2	0
 lib/cataclysm/src/core/cataclysm.CssParser.scala	3	0	0
-lib/cataclysm/src/core/cataclysm.PropertyDef.scala	0	2	0
 lib/cataclysm/src/core/cataclysm.SelectorParser.scala	10	0	1
 lib/cataclysm/src/core/cataclysm.SyntaxMatching.scala	0	2	0
 lib/cataclysm/src/core/cataclysm.SyntaxParser.scala	11	0	0

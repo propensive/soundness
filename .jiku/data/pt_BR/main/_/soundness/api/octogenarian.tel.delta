@@ -1,0 +1,30 @@
+jiku 2 language
+
+!     entry #oldPath   the path before the change, `Unset` for an added file
+!     entry #newPath   the path after the change, `Unset` for a deleted file
+!     entry #status   how the file changed
+!     entry #hunks   the hunks, in order; empty for a binary or mode-only change
+!     entry .Status   how a file changed: `Added`, `Modified`, `Deleted`, `Renamed`, `Copied` or `TypeChanged`
+!         Carried by each `Delta`. `Patch.parse` infers it from the patch headers: `/dev/null` on
+!         one side, `rename from`, `copy from`, `new file mode`, `deleted file mode`.
+! entry .Commit   a commit as stored: its hash, tree, parents, author, committer, signature and message
+!   detail
+!       What `log()` lists and `commitAt(hash)` reads: the commit's own hash, the tree it
+!       snapshots, its parents (none for a root commit, two for a merge), who wrote it and who
+!       committed it (each a `Git.Signature`, with a timestamp), the armored signature block if
+!       it carries a `gpgsig` header, and its message without the trailing newline git appends.
+@ 0 7 0 0660db7e86a8c3311cc1dd13921b77b6
++     entry #oldPath   o caminho antes da alteração, `Unset` para um arquivo adicionado
++     entry #newPath   o caminho depois da alteração, `Unset` para um arquivo apagado
++     entry #status   como o arquivo mudou
++     entry #hunks   os hunks, em ordem; vazio para uma alteração binária ou apenas de modo
++     entry .Status   como um arquivo mudou: `Added`, `Modified`, `Deleted`, `Renamed`, `Copied` ou `TypeChanged`
++         Carregado por cada `Delta`. `Patch.parse` o infere a partir dos cabeçalhos do patch:
++         `/dev/null` em um dos lados, `rename from`, `copy from`, `new file mode`,
++         `deleted file mode`.
++ entry .Commit   um commit tal como armazenado: o seu hash, a árvore, os pais, o autor, o committer, a assinatura e a mensagem
++   detail
++       What `log()` lists and `commitAt(hash)` reads: the commit's own hash, the tree it
++       snapshots, its parents (none for a root commit, two for a merge), who wrote it and who
++       committed it (each a `Git.Signature`, with a timestamp), the armored signature block if
++       it carries a `gpgsig` header, and its message without the trailing newline git appends.

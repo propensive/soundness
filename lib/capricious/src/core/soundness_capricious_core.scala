@@ -34,8 +34,8 @@ package soundness
 
 export
   capricious
-  . { arbitrary, Distribution, Gamma, Gaussian, PolarGaussian, Random, Randomizable,
-      Randomization, Seed, stochastic, toss, UniformDistribution }
+  . { arbitrary, Distribution, Gamma, Gaussian, Random, Randomizable,
+      Randomization, Seed, stochastic, toss }
 
 package randomization:
   export capricious.randomization.{secureSeededRandomization, secureUnseededRandomization,

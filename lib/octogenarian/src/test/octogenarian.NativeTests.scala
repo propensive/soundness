@@ -527,7 +527,7 @@ object NativeTests extends Suite("git-native", m"Octogenarian native backend"):
         val dir = gitRepo()
         gitCommit(dir, t"a", t"a\n", t"first")
         gitCommit(dir, t"b", t"b\n", t"second")
-        dir.open[Git.Worktree](Read & Write) { worktree ?=> worktree.reset(ResetMode.Hard, Git.Revision.head(1), worktree.head()) }
+        dir.open[Git.Worktree](Read & Write) { worktree ?=> worktree.reset(Git.Reset.Mode.Hard, Git.Revision.head(1), worktree.head()) }
         (gitOut(dir, t"status", t"--porcelain"), (dir / "b").existent(), gitOut(dir, t"log", t"--format=%s"))
       .assert(_ == ((t"", false, t"first")))
 
@@ -535,7 +535,7 @@ object NativeTests extends Suite("git-native", m"Octogenarian native backend"):
         val dir = gitRepo()
         gitCommit(dir, t"a", t"a\n", t"first")
         gitCommit(dir, t"b", t"b\n", t"second")
-        dir.open[Git.Worktree](Read & Write) { worktree ?=> worktree.reset(ResetMode.Mixed, Git.Revision.head(1), worktree.head()) }
+        dir.open[Git.Worktree](Read & Write) { worktree ?=> worktree.reset(Git.Reset.Mode.Mixed, Git.Revision.head(1), worktree.head()) }
         gitOut(dir, t"status", t"--porcelain")
       .assert(_ == t"?? b")
 

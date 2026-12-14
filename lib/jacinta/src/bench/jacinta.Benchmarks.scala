@@ -831,24 +831,24 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
         }
 
     suite(m"Parse example 6 (50 high-precision blockchain transactions)"):
-      // Three Merino rows exercising each `NumberMode` to visualise the
+      // Three Merino rows exercising each `Json.NumberMode` to visualise the
       // precision-vs-throughput trade-off on inputs that overflow the
       // in-Long fast path (every wei/gas value here is >15 nibbles).
       bench(m"Parse file with Merino (Full / Bcd scala.Array[Double])")
         (target = 1*Second, operationSize = size6):
-        '{ Json.Ast.parse(jacinta.Benchmarks.jsonBytes6)(using jacinta.NumberMode.Full) }
+        '{ Json.Ast.parse(jacinta.Benchmarks.jsonBytes6)(using jacinta.Json.NumberMode.Full) }
 
       bench(m"Parse file with Merino (Full, tracking)")
         (target = 1*Second, operationSize = size6):
-        '{ Json.Ast.parseTracked(jacinta.Benchmarks.jsonBytes6)(using jacinta.NumberMode.Full) }
+        '{ Json.Ast.parseTracked(jacinta.Benchmarks.jsonBytes6)(using jacinta.Json.NumberMode.Full) }
 
       bench(m"Parse file with Merino (Bcd single Long)")
         (target = 1*Second, operationSize = size6):
-        '{ Json.Ast.parse(jacinta.Benchmarks.jsonBytes6)(using jacinta.NumberMode.Bcd) }
+        '{ Json.Ast.parse(jacinta.Benchmarks.jsonBytes6)(using jacinta.Json.NumberMode.Bcd) }
 
       bench(m"Parse file with Merino (Double)")
         (target = 1*Second, operationSize = size6):
-        '{ Json.Ast.parse(jacinta.Benchmarks.jsonBytes6)(using jacinta.NumberMode.Double) }
+        '{ Json.Ast.parse(jacinta.Benchmarks.jsonBytes6)(using jacinta.Json.NumberMode.Double) }
 
       bench(m"Parse file with Jawn")(target = 1*Second, operationSize = size6):
         ' {

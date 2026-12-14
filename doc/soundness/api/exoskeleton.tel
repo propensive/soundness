@@ -259,13 +259,13 @@ entry .Cli   the context of one command-line invocation: its arguments, environm
       a match against a later argument alone cannot fabricate a false prefix; the result is
       the path `Help#local` takes to find the current subcommand's section.
   entry #trap   installs a signal handler for the rest of the invocation
-      Takes a `PartialFunction[Signal, SignalResponse]`; handlers are consulted most recent
-      first by `#dispatchSignal`, and one answering `SignalResponse.Defer` passes the signal
+      Takes a `PartialFunction[Signal, Signal.Response]`; handlers are consulted most recent
+      first by `#dispatchSignal`, and one answering `Signal.Response.Defer` passes the signal
       on to the next. A handler matches a `Signal`, so a case reads
       `case Signal(Interrupt.Int, _, _, _) => …`. The top-level `trap` is the same call on the
       `Cli` in scope.
   entry #dispatchSignal   routes a signal through the installed handlers, most recent first
-      Returns the first decided `SignalResponse`, or `SignalResponse.Reject` when no handler
+      Returns the first decided `Signal.Response`, or `Signal.Response.Reject` when no handler
       claims the signal. `application` wires each requested `UnixSignal` to this.
   entry #parameter   reads a flag's operand through the `Interpreter`, as an `Optional` of the operand type
       Abstract: `Invocation` and `Completion` both resolve it through the interpreter's
@@ -457,7 +457,7 @@ entry .executives   the executives: how an entry point's body is run, each a giv
     entry #help   the `Help` tree of a body, built with `helpTree`
 
 entry .trap   installs a signal handler on the `Cli` in scope
-    `trap { case Signal(Interrupt.Int, _, _, _) => SignalResponse.Reject }` is
+    `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` is
     `summon[Cli].trap(handler)`: see `Cli#trap`. Only the signals named in `application`'s
     `signals` list are delivered.
 

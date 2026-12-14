@@ -125,7 +125,7 @@ object nativeEdges:
         entryPoints: List[EntryPoint],
         out:         Path on Local )
       ( using Monitor, System, WorkingDirectory )
-      ( using Tactic[Link.Error], LinkEvent is Loggable )
+      ( using Tactic[Link.Error], Link.Event is Loggable )
     :   Deliverable =
 
       val main = entryPoints match

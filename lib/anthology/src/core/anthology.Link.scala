@@ -38,6 +38,17 @@ import fulminate.*
 import murmuration.fold
 
 object Link:
+  object Event:
+    given communicable: Link.Event is Communicable =
+      case Start            => m"starting linking"
+      case Message(message) => m"the linker reported: $message"
+      case Linked(path)     => m"linked output written to $path"
+
+  enum Event:
+    case Start extends Link.Event, Log.Compiler
+    case Message(message: Text) extends Link.Event, Log.Compiler
+    case Linked(path: Text) extends Link.Event, Log.Compiler
+
   // LinkError → Link.Error
   object Error:
     enum Reason(val number: Int) extends Clarification derives Discernible:

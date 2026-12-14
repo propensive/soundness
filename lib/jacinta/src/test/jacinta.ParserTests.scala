@@ -620,11 +620,11 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
 
       // The same for the number mode, which the read givens once resolved where they were
       // defined, so that an import of `numberModes` never reached `read`.
-      def moded(read: => Unit): NumberMode =
+      def moded(read: => Unit): Json.NumberMode =
         read
         Parser.borrow().numberMode
 
-      def everyParser: scala.List[NumberMode] = scala.List
+      def everyParser: scala.List[Json.NumberMode] = scala.List
         ( moded(Json.Ast.parse(bytes(json))),
           moded(bytes(json).read[Verse in Json]),
           moded(bytes(json).read[Json]),
@@ -633,7 +633,7 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
       test(m"Without an import, every parser reads numbers in full"):
         everyParser
 
-      . assert(_ == scala.List.fill(4)(NumberMode.Full))
+      . assert(_ == scala.List.fill(4)(Json.NumberMode.Full))
 
       test(m"The number-mode import reaches every parser"):
         import numberModes.doubleNumberMode
@@ -646,7 +646,7 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
             moded { import codecs.derived; bytes(json).read[Verse in Json] },
             moded { import codecs.strict; bytes(json).read[Verse in Json] } )
 
-      . assert(_ == scala.List.fill(6)(NumberMode.Double))
+      . assert(_ == scala.List.fill(6)(Json.NumberMode.Double))
 
     // Numbers of the shape which is read in one pass from the window, and of the shapes which
     // it leaves to the state machine: at fourteen nibbles and beyond, with a leading zero, with

@@ -306,7 +306,7 @@ entry .Console   the console a terminal session runs on: its standard streams, a
   entry .apply   a console over the given standard streams, which receives no signals
   entry #stdio   the console's standard streams
   entry #trap   registers a handler for the signals the console receives
-      A `PartialFunction[Signal, SignalResponse]`. A `Terminal` registers one for `WINCH`
+      A `PartialFunction[Signal, Signal.Response]`. A `Terminal` registers one for `WINCH`
       and `CONT`, to track resizes, and turns every other signal into an event. The console
       made by `Console(stdio)` discards the handler.
 
@@ -822,9 +822,9 @@ entry .Signal   a signal as delivered to a program, with the terminal size or de
       ```scala
       import soundness.*
 
-      def handler: PartialFunction[Signal, SignalResponse] =
-        case Signal(Interrupt.Winch, columns, rows, _) => SignalResponse.Accept
-        case Signal(_: WindowsSignal, _, _, deadline)  => SignalResponse.Accept
+      def handler: PartialFunction[Signal, Signal.Response] =
+        case Signal(Interrupt.Winch, columns, rows, _) => Signal.Response.Accept
+        case Signal(_: WindowsSignal, _, _, deadline)  => Signal.Response.Accept
 
       Signal(Interrupt.Winch, 80, 24).size   // (80, 24)
       ```
@@ -832,7 +832,7 @@ entry .Signal   a signal as delivered to a program, with the terminal size or de
       A signal shows as its short name: `WINCH`, `CTRL_LOGOFF`.
   refer profanity.Interrupt
   refer profanity.WindowsSignal
-  refer profanity.SignalResponse
+  refer profanity.Signal.Response
   entry .showable   shows a signal as its short name, such as `WINCH` or `CTRL_CLOSE`
   entry #interrupt   the signal: an `Interrupt` (a POSIX signal) or a `WindowsSignal`
   entry #columns   the terminal's width, if the sender attached it
@@ -840,10 +840,10 @@ entry .Signal   a signal as delivered to a program, with the terminal size or de
   entry #deadline   the time before the system ends the process, if the sender attached it
   entry #size   the terminal's size as `(columns, rows)`, if the sender attached both
 
-entry .SignalResponse   how a signal handler answers: `Accept`, `Reject` or `Defer`
-    `Accept` says the handler has dealt with the signal; `Reject` that it has not, so the
-    signal's default action applies (a launcher dispatching to no handler answers `Reject`);
-    `Defer` that it will be dealt with later.
+  entry .Response   how a signal handler answers: `Accept`, `Reject` or `Defer`
+      `Accept` says the handler has dealt with the signal; `Reject` that it has not, so the
+      signal's default action applies (a launcher dispatching to no handler answers `Reject`);
+      `Defer` that it will be dealt with later.
 
 entry .Interrupt   a POSIX signal, `HUP` to `SYS`, with its name and number
   detail

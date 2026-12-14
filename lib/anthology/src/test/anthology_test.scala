@@ -75,7 +75,7 @@ def passTool(label: Text): Tool = new Tool:
       entryPoints: List[EntryPoint],
       out:         soundness.Path on Local )
     ( using Monitor, System, WorkingDirectory )
-    ( using Tactic[Link.Error], (LinkEvent is Loggable)^ )
+    ( using Tactic[Link.Error], (Link.Event is Loggable)^ )
   :   Deliverable =
 
     executionLog.entries = label :: executionLog.entries

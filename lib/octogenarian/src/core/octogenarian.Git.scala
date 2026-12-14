@@ -54,6 +54,39 @@ import murmuration.to
 import ambience.systems.javaBaseSystem
 
 object Git:
+  // A commit as stored: its own hash, its tree, its parents, who wrote and who committed it (each
+  // with a timestamp), its signature block if it has one, and its message without the trailing
+  // newline git appends.
+  case class Commit
+    ( commit:    Git.Hash,
+      tree:      Git.Hash,
+      parents:   List[Git.Hash],
+      author:    Git.Signature,
+      committer: Git.Signature,
+      signature: Optional[Text],
+      message:   Text )
+
+  enum FastForward derives Discernible:
+    case Auto, Only, Never
+
+  object Reflog:
+    case class Entry
+      ( hash:      Git.Hash,
+        selector:  Text,
+        timestamp: Long,
+        message:   Text )
+
+  object Reset:
+    enum Mode:
+      case Soft, Mixed, Hard, Merge, Keep
+
+      // The command-line flag git knows this mode by.
+      def flag: Text = this match
+        case Mode.Soft  => t"--soft"
+        case Mode.Mixed => t"--mixed"
+        case Mode.Hard  => t"--hard"
+        case Mode.Merge => t"--merge"
+        case Mode.Keep  => t"--keep"
 
   // A fully-qualified reference path, `refs/heads/main`, `refs/notes/commits`, …
   type Ref = Path on Git.Refs
@@ -491,7 +524,7 @@ object Git:
   enum Object:
     case Blob(data: Data)
     case Tree(entries: List[Git.Object.Tree.Entry])
-    case Commit(commit: octogenarian.Commit)
+    case Commit(commit: Git.Commit)
     case Tag(annotation: Git.Tag.Annotation)
 
     def kind: Git.Object.Kind = this match
@@ -918,7 +951,7 @@ object Git:
 
     def reflog(gitDir: Path on Local, ref: Optional[Text])
       ( using Tactic[Git.Error] )
-    :   List[ReflogEntry]
+    :   List[Git.Reflog.Entry]
 
     def mergeBase(gitDir: Path on Local, left: Git.Hash, right: Git.Hash)
       ( using Tactic[Git.Error] )
@@ -986,7 +1019,7 @@ object Git:
 
     // Brings the index (and, for `Hard`, the working files) into line with `tree`, as `reset`
     // does once HEAD has moved.
-    def readTree(gitDir: Path on Local, worktree: Path on Local, mode: ResetMode)
+    def readTree(gitDir: Path on Local, worktree: Path on Local, mode: Git.Reset.Mode)
       ( using Tactic[Git.Error] )
     :   Unit
 
@@ -1014,7 +1047,7 @@ object Git:
     :   Unit
 
     def merge
-      ( gitDir: Path on Local, worktree: Path on Local, revision: Text, ff: FastForward,
+      ( gitDir: Path on Local, worktree: Path on Local, revision: Text, ff: Git.FastForward,
         message: Optional[Text], sign: Boolean )
       ( using Tactic[Git.Error] )
     :   Git.Merge.Outcome
@@ -1243,7 +1276,7 @@ object Git:
 
         def reflog(ref: Optional[Git.Ref] = Unset)
           ( using Tactic[Git.Error] )
-        :   Stale[List[ReflogEntry]] =
+        :   Stale[List[Git.Reflog.Entry]] =
 
           Stale(repo.backend.reflog(repo.gitDir, ref.let(_.encode)))
 
@@ -1869,7 +1902,7 @@ object Git:
               true,
               t"commit (amend)" )
 
-        def reset(mode: ResetMode, to: Git.Revision, head: Stale[Git.Head])
+        def reset(mode: Git.Reset.Mode, to: Git.Revision, head: Stale[Git.Head])
           ( using Tactic[Git.Error] )
         :   Git.Hash =
 
@@ -1905,7 +1938,7 @@ object Git:
         def merge
           ( revision: Git.Revision,
             head:     Stale[Git.Head],
-            ff:       FastForward        = FastForward.Auto,
+            ff:       Git.FastForward        = Git.FastForward.Auto,
             message:  Optional[Text]     = Unset,
             sign:     Boolean            = false )
           ( using Tactic[Git.Error] )

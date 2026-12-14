@@ -128,22 +128,22 @@ extends Console, caps.ExclusiveCapability, WorkingDirectory.Provider, Environmen
   // `Atomic.Ref`, not `Atomic[…]`: the match type does not reduce over an opaque type such as
   // `proscenium.List`, because its final arm needs the scrutinee proved distinct from `Int`,
   // `Long` and `Boolean`, and an opaque type's representation is not visible here to prove it.
-  private val signalHandlers: Atomic.Ref[List[PartialFunction[Signal, SignalResponse]]] =
+  private val signalHandlers: Atomic.Ref[List[PartialFunction[Signal, Signal.Response]]] =
     Atomic.Ref(Nil)
 
-  override def trap(handler: PartialFunction[Signal, SignalResponse]): Unit =
+  override def trap(handler: PartialFunction[Signal, Signal.Response]): Unit =
     signalHandlers.since(handler :: _)
 
-  def dispatchSignal(signal: Signal): SignalResponse =
-    def loop(handlers: List[PartialFunction[Signal, SignalResponse]]): SignalResponse =
+  def dispatchSignal(signal: Signal): Signal.Response =
+    def loop(handlers: List[PartialFunction[Signal, Signal.Response]]): Signal.Response =
 
       handlers.absolve match
         case Nil =>
-          SignalResponse.Reject
+          Signal.Response.Reject
 
         case pf :: rest =>
           if pf.isDefinedAt(signal) then pf(signal) match
-            case SignalResponse.Defer => loop(rest)
+            case Signal.Response.Defer => loop(rest)
             case decided              => decided
           else loop(rest)
 

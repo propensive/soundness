@@ -1012,7 +1012,7 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           unsafely:
             val target: Path on Linux = ramBase / "fresh.bin"
 
-            target.create[Ram](RamFlag.Size(16L)): ram ?=>
+            target.create[Ram](Ram.Flag.Size(16L)): ram ?=>
               ram(0L) = t"ABCD".in[Data]
 
             (target.read[Data].length, target.read[Data].segment(0.z till 4.z).utf8)

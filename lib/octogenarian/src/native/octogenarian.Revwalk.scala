@@ -54,7 +54,7 @@ private[octogenarian] object Revwalk:
 
   def commit(objects: Path on Local, hash: Git.Hash)
     ( using Tactic[Git.Error], Tactic[Io.Error] )
-  :   Commit =
+  :   Git.Commit =
 
     Store.readOr(objects, hash) match
       case (Git.Object.Kind.Commit, data) =>
@@ -246,7 +246,7 @@ private[octogenarian] object Revwalk:
     val fromLeft = 1
     val fromRight = 2
     val stale = 4
-    val commits = Registry.Shared[Git.Hash, Commit]()
+    val commits = Registry.Shared[Git.Hash, Git.Commit]()
     val marks = Registry.Shared[Git.Hash, Int]()
     val queued = Pool.Shared[Git.Hash]()
 
@@ -259,7 +259,7 @@ private[octogenarian] object Revwalk:
     // How many of the commits in the queue are not stale.
     var fresh = 0
 
-    def read(hash: Git.Hash): Commit =
+    def read(hash: Git.Hash): Git.Commit =
       commits(_.at(hash)).or:
         val found = commit(objects, hash)
         commits(_(hash) = found)

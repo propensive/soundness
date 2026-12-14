@@ -329,7 +329,7 @@ private[octogenarian] object Refstore:
   // The reflog of `name`, newest first.
   def reflog(gitDir: Path on Local, commonDir: Path on Local, name: Text)
     ( using Tactic[Io.Error], Tactic[Git.Error] )
-  :   List[ReflogEntry] =
+  :   List[Git.Reflog.Entry] =
 
     val base = if name.starts(refsPrefix) then commonDir else gitDir
     val file = descend(base, List.prepend(name.cut(t"/"), t"logs"))
@@ -339,8 +339,8 @@ private[octogenarian] object Refstore:
       val lines = Objects.text(file.read[Data]).cut(t"\n").filter(_.length > 0).reverse
 
       def recur
-        ( lines: List[Text], index: Int, acc: List[ReflogEntry] )
-      :   List[ReflogEntry] =
+        ( lines: List[Text], index: Int, acc: List[Git.Reflog.Entry] )
+      :   List[Git.Reflog.Entry] =
 
         lines match
           case line :: rest =>
@@ -353,7 +353,8 @@ private[octogenarian] object Refstore:
             val timestamp =
               Refstore.nth(fields.reverse, 1).let(Git.Timestamp.parse(_, utc)).let(_.seconds).or(0L)
 
-            val entry = ReflogEntry(Git.Hash.unsafe(hash), t"$name@{$index}", timestamp, message)
+            val entry =
+              Git.Reflog.Entry(Git.Hash.unsafe(hash), t"$name@{$index}", timestamp, message)
 
             recur(rest, index + 1, entry :: acc)
 

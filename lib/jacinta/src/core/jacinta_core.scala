@@ -86,9 +86,9 @@ package equalities:
     Discernible.by[Json](json => Json.form(json.root, false))
 
 package numberModes:
-  given fullNumberMode:   NumberMode = NumberMode.Full
-  given bcdNumberMode:    NumberMode = NumberMode.Bcd
-  given doubleNumberMode: NumberMode = NumberMode.Double
+  given fullNumberMode:   Json.NumberMode = Json.NumberMode.Full
+  given bcdNumberMode:    Json.NumberMode = Json.NumberMode.Bcd
+  given doubleNumberMode: Json.NumberMode = Json.NumberMode.Double
 
 // How an `Optional` or `Option` field reads an absent key, a JSON `null`, or a value its inner
 // decoder rejects: lenient yields `Unset`/`None`, strict raises `Json.Error`. Absent keys and

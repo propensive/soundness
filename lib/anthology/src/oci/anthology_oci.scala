@@ -97,7 +97,7 @@ object ociEdges:
         entryPoints: List[EntryPoint],
         out:         Path on Local )
       ( using Monitor, System, WorkingDirectory )
-      ( using Tactic[Link.Error], LinkEvent is Loggable )
+      ( using Tactic[Link.Error], Link.Event is Loggable )
     :   Deliverable =
 
       val component = input.product(OciImage)
@@ -109,7 +109,7 @@ object ociEdges:
       world:     Wasi.World,
       component: Path on Local,
       out:       Path on Local )
-  :   Path on Local logs LinkEvent raises Link.Error =
+  :   Path on Local logs Link.Event raises Link.Error =
 
     val (imports, exports) = interfaces(world)
 

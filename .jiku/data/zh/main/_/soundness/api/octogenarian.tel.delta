@@ -1,0 +1,29 @@
+jiku 2 language
+
+!     entry #oldPath   the path before the change, `Unset` for an added file
+!     entry #newPath   the path after the change, `Unset` for a deleted file
+!     entry #status   how the file changed
+!     entry #hunks   the hunks, in order; empty for a binary or mode-only change
+!     entry .Status   how a file changed: `Added`, `Modified`, `Deleted`, `Renamed`, `Copied` or `TypeChanged`
+!         Carried by each `Delta`. `Patch.parse` infers it from the patch headers: `/dev/null` on
+!         one side, `rename from`, `copy from`, `new file mode`, `deleted file mode`.
+! entry .Commit   a commit as stored: its hash, tree, parents, author, committer, signature and message
+!   detail
+!       What `log()` lists and `commitAt(hash)` reads: the commit's own hash, the tree it
+!       snapshots, its parents (none for a root commit, two for a merge), who wrote it and who
+!       committed it (each a `Git.Signature`, with a timestamp), the armored signature block if
+!       it carries a `gpgsig` header, and its message without the trailing newline git appends.
+@ 0 7 0 0660db7e86a8c3311cc1dd13921b77b6
++     entry #oldPath   更改前的路径，添加的文件为 `Unset`
++     entry #newPath   更改后的路径，删除的文件为 `Unset`
++     entry #status   文件如何更改
++     entry #hunks   各个 hunk，按顺序排列；二进制或仅模式的更改为空
++     entry .Status   文件如何更改：`Added`、`Modified`、`Deleted`、`Renamed`、`Copied` 或 `TypeChanged`
++         由每个 `Delta` 携带。
++         `Patch.parse` 从补丁头部推断它：一侧为 `/dev/null`、`rename from`、`copy from`、`new file mode`、`deleted file mode`。
++ entry .Commit   存储形式的提交：其哈希、树、父提交、作者、提交者、签名和消息
++   detail
++       What `log()` lists and `commitAt(hash)` reads: the commit's own hash, the tree it
++       snapshots, its parents (none for a root commit, two for a merge), who wrote it and who
++       committed it (each a `Git.Signature`, with a timestamp), the armored signature block if
++       it carries a `gpgsig` header, and its message without the trailing newline git appends.

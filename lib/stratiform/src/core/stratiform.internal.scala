@@ -979,7 +979,7 @@ object internal:
     // which is known only to be readable, and that does not conform to a bound which is frozen
     // unless it is boxed, as it is in an `Expr`.
     def body
-      ( reader:      Term of (? <: TelReader),
+      ( reader:      Term of (? <: Tel.Reader),
         indent:      Term of Int,
         foci:        Term of (? <: Foci[Tel.Focus]),
         tactic:      Term of (? <: Tactic[Tel.Error]),
@@ -1278,7 +1278,7 @@ object internal:
 
       val resolve: Term =
         if literalKeys then
-          Term.If('{$wordRef == TelReader.KeywordOpaque}, textStep, dispatch)
+          Term.If('{$wordRef == Tel.Reader.KeywordOpaque}, textStep, dispatch)
         else
           textStep
 
@@ -1287,7 +1287,7 @@ object internal:
       val step: Term =
         block(word):
           Term.If
-            ( '{$wordRef == TelReader.KeywordEnd},
+            ( '{$wordRef == Tel.Reader.KeywordEnd},
               Term.Assign(run.ref, Term(false)),
               block(found)(Term.Match(found.ref, (arms :+ fallthrough).to(proscenium.List))) )
 
@@ -1432,7 +1432,7 @@ object internal:
             type Self = value
             def shape(): Morphology = Morphology.Any
 
-            def parse(reader: TelReader^, indent: Int): value =
+            def parse(reader: Tel.Reader^, indent: Int): value =
               val atoms = reader.lineAtoms()
 
               $ {
@@ -1443,7 +1443,7 @@ object internal:
 
             // The document root carries no atoms (§20.2), so the whole-input
             // form generates no positional pre-pass at all.
-            override def parse(reader: TelReader^): value =
+            override def parse(reader: Tel.Reader^): value =
               $ {
                   body
                     ( '{reader}, '{0}, '{foci}, '{tactic}, '{keys}, '{instances},

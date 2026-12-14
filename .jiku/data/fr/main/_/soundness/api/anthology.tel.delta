@@ -1,0 +1,27 @@
+jiku 2 language
+
+! entry .LinkEvent   what a toolchain logs as it links: start, each message, and the output's path
+!   detail
+!       Every `LinkEvent` carries the `Log.Compiler` tag. `Toolchain#produce` logs `Start` at
+!       `info` before the first tool and `Linked(path)` at `info` after the last; every tool
+!       relays its linker's own output as `Message(message)` — the Scala.js linker's errors and
+!       warnings at `warn`, its info at `info` and the rest at `fine`; D8's errors and warnings
+!       at `warn`; and, through `Compiler.Event.relay`, a compile edge's `Compiler.Event`s at their
+!       own levels. A `LinkEvent is Loggable` must be in scope for every `produce`.
+!   entry .communicable   renders each event as a message
+!       _starting linking_, _the linker reported: `message`_ and _linked output written to
+!       `path`_.
+@ 0 11 0 01ffb5d6ab2eab1d11f9da712aa48b22
++ entry .LinkEvent   ce que journalise une toolchain pendant l'édition de liens : démarrage, chaque message, et le chemin de la sortie
++   detail
++       Chaque `LinkEvent` porte le tag `Log.Compiler`. `Toolchain#produce` journalise `Start`
++       au niveau `info` avant le premier outil et `Linked(path)` au niveau `info` après le
++       dernier ; chaque outil relaie la sortie propre de son éditeur de liens sous forme de
++       `Message(message)` — les erreurs et avertissements de l'éditeur de liens Scala.js au niveau
++       `warn`, ses informations au niveau `info` et le reste au niveau `fine` ; les erreurs et
++       avertissements de D8 au niveau `warn` ; et, par `Compiler.Event.relay`, les
++       `Compiler.Event`s d'une arête de compilation à leurs propres niveaux. Un
++       `LinkEvent is Loggable` doit être dans la portée pour tout `produce`.
++   entry .communicable   rend chaque événement sous forme de message
++       _démarrage de l'édition de liens_, _l'éditeur de liens a signalé : `message`_ et _sortie
++       liée écrite dans `path`_.

@@ -89,7 +89,7 @@ editing operations are reachable only with the `Write` grant:
 run
 ##
 PdfFile(path).open(Read & Write): doc ?=>
-  doc.setRotation(doc.page(Prim), Page.Rotation.Quarter)
+  doc.setRotation(doc.page(Prim), Pdf.Page.Rotation.Quarter)
 ```
 
 An encrypted document is opened by supplying its password, which is checked as the document is
@@ -164,7 +164,7 @@ reader which needs coordinates rather than a paragraph.
 The document information dictionary reads as a `Pdf.Info`, with its dates parsed from PDF's `D:`
 format, including its offset where one is given. A malformed date is reported as absent, not as
 an error. Named destinations resolve through either the modern name tree or the old `/Dests`
-dictionary, and bookmarks form a tree of `Bookmark` values:
+dictionary, and bookmarks form a tree of `Pdf.Bookmark` values:
 
 ```scala fuel
 run
@@ -184,13 +184,13 @@ column  Accessor
 column  Gives
 row  `info`  the document information, as a `Pdf.Info`
 row  `destinations`  the named destinations, as a `Map[Text, Pdf.Destination]`
-row  `bookmarks`  the outline, as a tree of `Bookmark`s
+row  `bookmarks`  the outline, as a tree of `Pdf.Bookmark`s
 row  `attachments`  the embedded files
-row  `annotations`, on a page  the page's annotations, as a `List[Annotation]`
+row  `annotations`, on a page  the page's annotations, as a `List[Pdf.Annotation]`
 ```
 
-An annotation is a typed case, such as `Annotation.Link` with its rectangle and URI, or
-`Annotation.Note` with its contents, and not a dictionary to be inspected by key.
+An annotation is a typed case, such as `Pdf.Annotation.Link` with its rectangle and URI, or
+`Pdf.Annotation.Note` with its contents, and not a dictionary to be inspected by key.
 
 ### Editing
 

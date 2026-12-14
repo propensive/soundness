@@ -1,0 +1,24 @@
+jiku 2 release
+
+@ 0 14 0 1d74abeab75dd3451ece224689af8af9
+
+@ 2 0 0 09f820369b147e53195ddb3cc65b742c
++   entry .Builder   the `Builder` for `Writing`
++     detail
++         Accumulates the text of each appended `Writing` and recomputes the grapheme boundaries
++         of the whole when the result is read, so `#length` counts characters while building,
++         not graphemes.
++     entry #length   the number of characters appended so far
++
+
+@ 2 0 0 0376f7fdc636812904b31ba498e92d78
++   entry .Builder   the `Builder` for `Ascii`, accumulating bytes
++     detail
++         Each appended `Char` is truncated to its low byte; an appended `Ascii` contributes its
++         bytes. `Ascii`'s `Textual` instance uses it for every building operation.
++     entry #put   appends one character as a byte
++     entry #length   the number of bytes appended so far
++
+
+@ 0 1 0 17f99e348cbd73cf1c42ba2682eadee5
++           and the builder is an `Ascii.Builder`.

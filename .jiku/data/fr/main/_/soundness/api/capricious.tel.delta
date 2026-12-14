@@ -1,0 +1,18 @@
+jiku 2 language
+
+! entry .PolarGaussian   the normal distribution of a mean and a standard deviation, by the polar method
+!   detail
+!       A case class of `mean` (default 0) and `std` (default 1). The Marsaglia polar method draws
+!       pairs of values from the symmetric unit interval, rejecting those outside the unit circle,
+!       and so avoids the trigonometry of `Gaussian`'s Box–Muller transform.
+!   entry #mean   the distribution's mean
+!   entry #std   the distribution's standard deviation
+@ 0 7 0 161058db5929c22605592953cca296ae
++ entry .PolarGaussian   la loi normale d'une moyenne et d'un écart type, par la méthode polaire
++   detail
++       Une case class de `mean` (0 par défaut) et `std` (1 par défaut). La méthode polaire de
++       Marsaglia tire des paires de valeurs de l'intervalle unité symétrique, en rejetant celles
++       qui sont hors du cercle unité, et évite ainsi la trigonométrie de la transformation de
++       Box–Muller de `Gaussian`.
++   entry #mean   la moyenne de la distribution
++   entry #std   l'écart type de la distribution

@@ -119,11 +119,11 @@ def fixture(): Unit = cli:
         trap:
           case Signal(sig: UnixSignal, _, _, _) =>
             received.offer(sig.shortName)
-            SignalResponse.Accept
+            Signal.Response.Accept
 
           case Signal(sig: WindowsSignal, _, _, _) =>
             received.offer(sig.shortName)
-            SignalResponse.Accept
+            Signal.Response.Accept
 
         val raw: Text | Null = received.poll(2L, juc.TimeUnit.SECONDS)
         val text: Text = if raw == null then t"(timeout)" else raw
@@ -131,7 +131,7 @@ def fixture(): Unit = cli:
 
     case Argument("trap-reject") :: Nil =>
       execute:
-        trap { case Signal(_: UnixSignal, _, _, _) => SignalResponse.Reject }
+        trap { case Signal(_: UnixSignal, _, _, _) => Signal.Response.Reject }
         Thread.sleep(5000L)
         Exit.Ok
 
@@ -142,9 +142,9 @@ def fixture(): Unit = cli:
         trap:
           case Signal(Interrupt.Int, _, _, _) =>
             received.offer(t"outer")
-            SignalResponse.Accept
+            Signal.Response.Accept
 
-        trap { case Signal(_: UnixSignal, _, _, _) => SignalResponse.Defer }
+        trap { case Signal(_: UnixSignal, _, _, _) => Signal.Response.Defer }
 
         val raw: Text | Null = received.poll(2L, juc.TimeUnit.SECONDS)
         val text: Text = if raw == null then t"(timeout)" else raw
@@ -152,7 +152,7 @@ def fixture(): Unit = cli:
 
     case Argument("trap-undefined") :: Nil =>
       execute:
-        trap { case Signal(Interrupt.Winch, _, _, _) => SignalResponse.Accept }
+        trap { case Signal(Interrupt.Winch, _, _, _) => Signal.Response.Accept }
         Thread.sleep(5000L)
         Exit.Ok
 
@@ -161,7 +161,7 @@ def fixture(): Unit = cli:
         trap:
           case Signal(_: UnixSignal, _, _, _) =>
             Thread.sleep(2000L)
-            SignalResponse.Accept
+            Signal.Response.Accept
 
         Thread.sleep(5000L)
         Exit.Ok

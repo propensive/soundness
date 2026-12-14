@@ -1,0 +1,70 @@
+jiku 2 release
+
+@ 0 1 0 1e71e4dcaccae4621ae825e2a27a2298
++     `Each` and `Filter` from the `optics` package), a `Json.NumberMode` deciding what becomes of a
+
+@ 0 1 0 00d3796dceefc1351272259ff9bc92c1
++     - `jacinta.core` — `Json` and everything above; `JsonPointer`, `Json.NumberMode`, `Inlinable`,
+
+@ 0 1 0 13ea7e81f5f548760ffa1f837626e2a2
++ refer jacinta.Json.NumberMode
+
+@ 0 1 0 028ca97a7a3ccaed1eb3789f1b1d5be7
++       a `Bcd` (every digit kept) under the default `Json.NumberMode`. The `Int` form is a *packed*
+
+@ 0 1 0 092e675af69d9336122f86ff96061450
++         Four overloads, each taking the `Json.NumberMode` in scope and raising `Parse.Error`: over a
+
+@ 3 0 0 1ff656d79465024c0cbfd958370b260b
++   entry .NumberMode   what becomes of a JSON number too long for the parser's fast path
++     detail
++         A number of up to about fifteen digits is decoded identically whatever the mode, as a
++         `Long` or a `Double`. The mode decides the rest, and is a given chosen by importing one
++         of the `numberModes` package by name; `.default` is `Full`.
++
++         `Full` keeps every digit, accumulating them as a binary-coded decimal (`Bcd`) at the cost
++         of one allocation for that number: the default, because losing digits silently is the
++         wrong thing to do by default. `Double` drops the overflow and computes an IEEE-754
++         `Double` from the leading digits — what Jawn, Circe, Jsoniter and Jackson do — for a
++         like-for-like throughput comparison, or data known to be within a double's range. `Bcd`
++         also drops the overflow but emits the raw packed accumulator as a `Long` with no
++         allocation at all: the `Long` carries BCD nibbles rather than the number's value, so
++         those numbers must be treated as opaque.
++
++         ```scala fuel
++         alternative `Full`
++           code
++               import soundness.*
++               import strategies.throwUnsafely
++               import numberModes.fullNumberMode
++
++               Json.unseal(t"12345678901234567890".read[Json]).isBcd   // true
++         alternative `Double`
++           code
++               import soundness.*
++               import strategies.throwUnsafely
++               import numberModes.doubleNumberMode
++
++               Json.unseal(t"12345678901234567890".read[Json]).isDouble   // true
++         ##
++         ```
++     refer jacinta.numberModes
++     entry .default   the mode in scope when none is imported: `Full`
++
+
+@ 0 35 0 178ffc9b84d80954003d7cca18ef2b2b
+
+@ 0 1 0 1299a8581cefcbd51085079693e80416
++     parses to a `Bcd` under the default `Json.NumberMode`, and `Json.Ast.bcd` reads any number as
+
+@ 0 1 0 126e1420bfad52a001d00b87c1867b36
++ entry .numberModes   the three `Json.NumberMode`s, each a given to import by name
+
+@ 0 1 0 1a265bcd565dad351ef7b77e74325f32
++       How a number too long for a `Long` or `Double` is parsed: see `Json.NumberMode`. Without an
+
+@ 0 1 0 0d6ef65b91fff4ec117d11ac14218d6f
++       beyond fifteen digits, as the `Json.NumberMode` in scope says), `true`/`false`,
+
+@ 0 1 0 1aa5487254dc39361426da3d612ffd72
++   refer jacinta.Json.NumberMode

@@ -1,0 +1,242 @@
+jiku 2 release
+
+@ 0 1 0 1a107f8f607f81001c76acaec56aee5d
++     and what a program sees is typed: pages and their geometry as `Pdf.Page` values with boxes
+
+@ 0 2 0 0a5c6b31edfedf5f169004ff75add6ed
++     `Pdf.Font`, the information dictionary as `Pdf.Info`, bookmarks as a tree of `Pdf.Bookmark`s,
++     links and notes as `Pdf.Annotation`s, and embedded files as `Pdf.Attachment`s.
+
+@ 0 2 0 019c98e211ab3ec215da7cb2c8a0e4f5
++     resolves through it (a `Pdf.Page`, an `Attachment`, a `Spring` over a stream's payload), while
++     everything decoded — `Data`, `Cos` values, `Text`, `Pdf.Info`, `Pdf.Font`, `Pdf.Bookmark`s —
+
+@ 0 1 0 0974ee56f2477b1709d0cd20b1ee1ae7
++     - `facsimile.core` — everything about a document in memory: `Pdf`, `Pdf.Page`, `Cos`,
+
+@ 0 1 0 123087e29370a0a318d713fb0dcc0a5c
++ refer facsimile.Pdf.Page
+
+@ 1 1 0 0223c289ee57b0b705127b239da0bc63
++   refer facsimile.Pdf.Page
+
+@ 0 1 0 1d28a73afcbe7cc91d8d09fcf9284401
++         page's `/Font` resources by `Pdf.Page#fonts`, keyed by the resource name a `SetFont`
+
+@ 1 1 0 12b722f25e6b08250cb4fc9b1a99dfd5
++     refer facsimile.Pdf.Page
+
+@ 0 1 0 128a4c04d1e3775a098fc737f874ce81
++         the decoding `Pdf.Page#text` and `Pdf.Page#runs` use.
+
+@ 0 1 0 072b97a1a180a9e70220b6370389a354
++         `Pdf.Page#operators` reads as a `List[Pdf.Operator]` and `setContents` and `appendPage`
+
+@ 1 1 0 03314e6fdf1e278208f9166d3c993e37
++     refer facsimile.Pdf.Page
+
+@ 0 1 0 176de2938d8a4f050fd4f73d07d1cffe
++         page — is still extracted by `Pdf.Page#text`.
+
+@ 0 1 0 097b1fa6280ddeed1e43ee5b0ec48a18
++       and `/Rotate` — so a `Pdf.Page` answers for them whether they were set on the leaf or on an
+
+@ 0 1 0 0df0de97cec3d3ba1f454d315e293523
++       The `Pdf.Page` captures the document and cannot leave the scope; its boxes, text, fonts
+
+@ 0 1 0 120140322f2d96901d75690dd5d30b9f
++   entry #bookmarks   the document outline as a tree of `Pdf.Bookmark`s
+
+@ 0 3 0 08672c1f4e96e30c0e2bac5ebcdfb663
++         `Pdf.Annotation.Link` and `Pdf.Bookmark` carry theirs; `addLink` and `setBookmarks` write them.
++     refer facsimile.Pdf.Bookmark
++     refer facsimile.Pdf.Annotation
+
+@ 0 8 0 0f6f09570c51eacc087a7c0c87d78557
++   entry .Annotation   a page annotation: a link, a note, a form widget, or any other subtype with its dictionary
++     detail
++         An enum of what a page's `/Annots` array holds (ISO 32000-2 §12.5), read by
++         `Pdf.Page#annotations`. Three subtypes are typed, and the remaining twenty-odd are kept as
++         `Other`; every case carries its rectangle in points and its raw dictionary as an
++         escape hatch.
+
+@ 2 3 0 1e7650b60f92fb090c703140df0ab532
++         ```tabular
++         column  Case
++         column  Subtype
++         column  Carries
++         row  `Link(rect, destination, uri, dictionary)`  `/Link`  its target: a `Pdf.Destination` (from `/Dest`, or the `/D` of a `/GoTo` action, named destinations resolved), a `uri` (from a `/URI` action), or neither
++         row  `Note(rect, contents, open, dictionary)`  `/Text`, a sticky note  its `/Contents`, and whether it is shown `/Open`
++         row  `Widget(rect, fieldName, dictionary)`  `/Widget`, a form field's appearance  the field's `/T` name
++         row  `Other(subtype, rect, dictionary)`  any other `/Subtype`  the subtype, by name
++         ```
+
+@ 0 5 0 1201a5dd4c067eb016c07a5c89028829
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
+
+@ 0 6 0 1c26a154a713a9791912d7761e7a2b73
++         def links(data: Data): List[Text] =
++           PdfFile(data).open():
++             pdf.page(Prim).annotations.bind:
++               case Pdf.Annotation.Link(_, _, uri, _) => uri.lay(Nil)(List(_))
++               case _                             => Nil
++         ```
+
+@ 0 29 0 139aaf7d599002a304bbec9630781d87
++         `addLink` writes a link annotation; `setAnnotations` replaces a page's annotations with
++         raw dictionaries.
++     refer facsimile.Pdf.Page
++     refer facsimile.Pdf.Destination
++     refer facsimile.addLink
++     entry .rect   the annotation's rectangle in points, whichever case it is
++         An extension on `Pdf.Annotation`, since every case has a `rect` field of its own.
++     entry .dictionary   the annotation's raw dictionary, whichever case it is
++         An extension on `Pdf.Annotation`.
+
+@ 2 3 0 12bf08691e482fc50094b100113a5b0a
++   entry .Bookmark   one entry of the document outline, with its destination and children
++     detail
++         PDF's "outlines" are what every viewer presents as bookmarks. `Pdf#bookmarks` reads
++         the tree as a `List[Pdf.Bookmark]`, fully materialized, so it is a pure value which
++         escapes the scope; `setBookmarks` writes one back, rebuilding the whole
++         `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` linkage.
+
+@ 0 23 0 19c42c8d923040611e7c09ed9c94430b
++         ```scala
++         import soundness.*
+
+@ 2 3 0 19d8801a5e01ea4f158e24db9fc4704d
++         val outline = List
++           ( Pdf.Bookmark(t"Introduction", Pdf.Destination.Fit(Prim), Nil),
++             Pdf.Bookmark
++               ( t"Chapters", Unset,
++                 List(Pdf.Bookmark(t"One", Pdf.Destination.Fit(Sec), Nil)) ) )
++         ```
++     refer facsimile.Pdf.Destination
++     refer facsimile.setBookmarks
++     entry #title   the bookmark's text
++     entry #destination   where it leads, or `Unset` for a heading which only groups its children
++     entry #children   the bookmarks nested beneath it
+
+@ 0 9 0 080cb502e05e59db0a4132ff0da7186b
++   entry .Page   one page of the document, with its inherited attributes applied
++     detail
++         A `Pdf.Page` is a leaf of the page tree, reached by `Pdf#page` at an ordinal position, with
++         the attributes the format lets a page inherit from its ancestors — `/Resources`,
++         `/MediaBox`, `/CropBox`, `/Rotate` — already resolved, a child's own entry winning over
++         an ancestor's. It resolves lazily through the document, so it captures the `Pdf` and
++         cannot outlive the scope; everything extracted from it — boxes, rotation, fonts, text,
++         annotations — is pure and portable.
+
+@ 2 0 0 1646121afeaa39911bde34dfbc961961
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         def geometry(data: Data): (Quantity[Points[1]], Quantity[Points[1]], Pdf.Page.Rotation) =
++           PdfFile(data).open():
++             val page = pdf.page(Prim)
++             (page.width, page.height, page.rotation)
++         ```
++
++         The boxes follow the format's defaults: a `/MediaBox` is required (on the page or an
++         ancestor); the crop box defaults to the media box; and the bleed, trim and art boxes,
++         which are not inheritable, default to the crop box. Every box is scaled by the page's
++         `/UserUnit`, so what is read is in points. `#width` and `#height` are the displayed
++         size: the crop box, with its axes exchanged when the page is turned a quarter either
++         way.
++
++         The editing extensions take a `Pdf.Page` to say which page to change: `setContents`,
++         `setRotation`, `setBox`, `setPageEntry`, `addResource`, `useFont`, `setAnnotations`,
++         `addLink` and `removePage`.
++     refer facsimile.Pdf
++     refer facsimile.TextRun
++     refer facsimile.Pdf.Annotation
++     entry .Rotation   how a page is turned for display: `None`, `Quarter`, `Half` or `ThreeQuarters`
++         The page's `/Rotate`, which the format gives in degrees clockwise as a multiple of 90,
++         normalized: `Quarter` is 90, `Half` 180, `ThreeQuarters` 270, and any value which is
++         not one of these (or no entry) is `None`. `setRotation` writes one back.
++     entry #index   the page's ordinal position in the flattened page sequence
++     entry #dictionary   the page's own dictionary, without inherited entries
++     entry #userUnit   the size of a user-space unit in multiples of 1/72 inch: `/UserUnit`, default 1
++         Not inheritable. Every box on the page is multiplied by it, so a page declaring
++         `/UserUnit 2` over a 300-point media box reads as 600 points wide.
++     entry #mediaBox   the media box, in points: the page's own or an inherited one
++         Raises `Pdf.Error` with `MissingEntry(MediaBox)` when neither the page nor any
++         ancestor declares one.
++     entry #cropBox   the crop box, defaulting to the media box
++     entry #bleedBox   the bleed box, defaulting to the crop box
++     entry #trimBox   the trim box, defaulting to the crop box
++     entry #artBox   the art box, defaulting to the crop box
++     entry #rotation   the page's rotation, its own or inherited
++     entry #width   the displayed width: the crop box's width, or its height when the page is quarter-turned
++     entry #height   the displayed height: the crop box's height, or its width when the page is quarter-turned
++     entry #fonts   the page's fonts, keyed by the resource name a `Tf` operator refers to
++         Reads the `/Font` dictionary of the page's resources (own or inherited) into
++         `Pdf.Font`s. A font dictionary which cannot be interpreted is left out rather than
++         failing, since fonts are consulted opportunistically during text extraction.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         def baseFont(data: Data): Optional[Text] =
++           PdfFile(data).open():
++             pdf.page(Prim).fonts(t"F1").let(_.baseFont)
++         ```
++     entry #content   the page's content stream, decoded
++         The page's `/Contents` — one stream, or an array of streams which the format requires
++         to be treated as one — decoded through each stream's filters and concatenated with a
++         newline between, as bytes.
++     entry #operators   the content stream as typed `Pdf.Operator`s
++         Lexes `#content` and interprets each instruction, giving `Unrecognized` for an
++         operator the library does not know and raising `Pdf.Error` with `MalformedOperator`
++         for one it knows whose operands are wrong.
++     entry #runs   every show-text operation, decoded and positioned, as `TextRun`s
++         Runs the content stream's text state — fonts, sizes, matrices, spacing, rise, leading
++         — through `#operators` and gives each `ShowText`, `ShowTexts`, `NextLineShow` and
++         `NextLineShowSpaced` as a `TextRun` with its Unicode text, font, effective size,
++         baseline origin and advance, in points. For a reader which needs coordinates rather
++         than a paragraph.
++     entry #text   the page's plain text, in content order
++         Reconstructs the reading order from the positions of the glyphs: adjacent shows run
++         together, a gap along a baseline becomes a space, and a change of baseline becomes a
++         newline — the fidelity of `pdftotext -raw`. Text in an invisible render mode (an OCR
++         layer) is included.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         def firstPage(data: Data): Text =
++           PdfFile(data).open():
++             pdf.page(Prim).text
++         ```
++     entry #annotations   the page's annotations as typed `Pdf.Annotation`s
++         Reads the page's `/Annots` array: a `/Link` with its destination (explicit, or through
++         a `/GoTo` action, or named) and URI, a `/Text` note with its contents, a `/Widget`
++         with its field name, and anything else as `Pdf.Annotation.Other` with its subtype. Each
++         carries its rectangle in points and its raw dictionary.
++
+
+@ 0 60 0 0bd75621eaae3fa61b24de8eaa060d60
+
+@ 0 1 0 0fce3c5d06fa5fe406e9c3106dce69b0
++       `Pdf.Page#runs` gives one `TextRun` per `ShowText`, `ShowTexts`, `NextLineShow` or
+
+@ 1 1 0 020cc4274ad6be480ca0f23365df5f0c
++   refer facsimile.Pdf.Page
+
+@ 0 1 0 100621ffc4455d050189f0bd606e8c46
++     270 for `Pdf.Page.Rotation.None`, `Quarter`, `Half` and `ThreeQuarters`.
+
+@ 0 1 0 016e8c7dabe0a48c06c8cac79ce9a323
++ entry .setBookmarks   replaces the document outline with a tree of `Pdf.Bookmark`s
+
+@ 0 1 0 164bc24cb1381f0e1d97e20287ca6912
++         doc.setBookmarks(List(Pdf.Bookmark(t"Start", Pdf.Destination.Fit(Prim), Nil)))
+
+@ 0 1 0 1992c6edef296a691e3b049cf7f861d4
++           doc.setRotation(doc.page(Prim), Pdf.Page.Rotation.Quarter)

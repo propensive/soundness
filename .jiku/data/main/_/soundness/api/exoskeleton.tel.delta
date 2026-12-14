@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 2 0 1367ac29c0a030bb08999bccd8609391
++       Takes a `PartialFunction[Signal, Signal.Response]`; handlers are consulted most recent
++       first by `#dispatchSignal`, and one answering `Signal.Response.Defer` passes the signal
+
+@ 0 1 0 10fcce59ada429f30087db1a0b019b71
++       Returns the first decided `Signal.Response`, or `Signal.Response.Reject` when no handler
+
+@ 0 1 0 05a6f3e6aef72fbc0e03f0611b34ec75
++     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` is

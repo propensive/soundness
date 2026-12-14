@@ -49,7 +49,7 @@ detail
 
     - `cataclysm.core` — `Css` and its nodes, errors, keywords and `Css.Convertible`; the
       selector model (`SelectorList`, `Selector`, `Selector.Compound`, `Selector.Simple`, …); the property
-      dataset (`PropertyDef`, `Css.Syntax.Matcher`, `Css.Syntax`, `ValueToken`, `Css.Outcome`); the
+      dataset (`Css.Property`, `Css.Syntax.Matcher`, `Css.Syntax`, `ValueToken`, `Css.Outcome`); the
       units (`Px`, `Rem`, `Vw`, `Pct`, `Deg`, `Fr`, …); the `css"…"` interpolator; the
       `classes` and `ids` extensions; and the `formatting` and `construables` packages.
       Compiles for the JVM, Scala.js and Scala Native.
@@ -70,7 +70,7 @@ detail
 refer cataclysm.Css
 refer cataclysm.css
 refer cataclysm.SelectorList
-refer cataclysm.PropertyDef
+refer cataclysm.Css.Property
 refer cataclysm.Web
 refer cataclysm.Styles
 refer cataclysm.formatting
@@ -110,7 +110,7 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
       `.Convertible` typeclass, the `.Syntax` grammar type and the `.Error`s.
   refer cataclysm.css
   refer cataclysm.SelectorList
-  refer cataclysm.PropertyDef
+  refer cataclysm.Css.Property
   refer cataclysm.formatting
   entry .aggregable   reads a stylesheet from text, accumulating every `Css.Error` into one `Css.Errors`
       The given which lets text be `read[Css]`. The parse validates every declaration —
@@ -416,7 +416,7 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
         The parsed form of a value-definition-syntax string such as `<line-width> ||
         <line-style> || <color>` — the notation in which every property's permitted values
         are described in the MDN dataset — which `Css.Syntax.Matcher` matches a concrete value
-        against. `PropertyDef#grammar` is the `Css.Syntax` of a property.
+        against. `Css.Property#grammar` is the `Css.Syntax` of a property.
 
         The cases follow the notation. `Keyword(name)` is a literal identifier such as
         `auto`; `Literal(token)` a literal token such as `/`, `,` or a quoted `'+'`;
@@ -438,7 +438,7 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
         It lives under `Css` rather than at the top level so that it does not clash with
         stenography's `Syntax` in the umbrella.
     refer cataclysm.Css.Syntax.Matcher
-    refer cataclysm.PropertyDef
+    refer cataclysm.Css.Property
     entry .Matcher   checks a property value against its grammar: valid, invalid or unsupported
       detail
           `Css.Syntax.Matcher.check(property, value)` tokenizes the value (`ValueToken`) and
@@ -467,7 +467,7 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
           Css.Syntax.Matcher.check(grammar, t"1px, 2px, 3px")     // Css.Outcome.Valid
           Css.Syntax.Matcher.check(grammar, t"1px 2px")           // Css.Outcome.Invalid
           ```
-      refer cataclysm.PropertyDef
+      refer cataclysm.Css.Property
       refer cataclysm.Css.Outcome
       refer cataclysm.ValueToken
 
@@ -476,13 +476,47 @@ entry .Css   a stylesheet: a list of rules, declarations and at-rules, read, wri
       verdict; `Unsupported(types)` names the value-definition types the matcher could not
       verify against, which `read[Css]` reports as `Css.Error.Reason.UnsupportedValue`.
 
+  entry .Property   the definition of a CSS property from the MDN dataset: its name and value grammar
+    detail
+        Every known CSS property — over six hundred, from the MDN `css/properties.json`
+        dataset (CC0), compiled into the library at build time — is a `Css.Property` of its
+        `#name` and its `#syntax`, the raw value-definition-syntax string, which `#grammar`
+        parses on demand into a `Css.Syntax`. `Css.Property.of(name)` looks one up; `.all` is
+        the whole table and `.list` the same in dataset order.
+
+        ```scala
+        import soundness.*
+        import strategies.throwUnsafely
+        import errorDiagnostics.stackTracesDiagnostics
+
+        val width: Css.Property = Css.Property.of(t"width").or(halt(t"unknown"))
+        width.syntax                                      // the dataset's grammar text
+        Css.Syntax.Matcher.check(width, t"4px")                // Css.Outcome.Valid
+        Css.Syntax.Matcher.check(width, t"wide")               // Css.Outcome.Invalid
+        Css.Property.of(t"colour")                         // Unset
+        ```
+
+        Custom properties (`--name`) are valid without a definition and are the caller's
+        responsibility: `of` returns `Unset` for them.
+    refer cataclysm.Css.Syntax.Matcher
+    refer cataclysm.Css.Syntax
+    entry .list   every known property, in dataset order
+    entry .all   every known property, keyed by name in a `Dictionary`
+    entry .descriptors   every known descriptor of an at-rule, keyed as `rule/descriptor` in a `Dictionary`
+    entry .descriptor   the definition of a descriptor of an at-rule, such as `src` in `font-face`, or `Unset`
+    entry .descriptive   whether an at-rule is one whose block holds descriptors the dataset defines
+    entry .of   the definition of a named property, or `Unset` if it is not a recognized property
+    entry #name   the property's name, in kebab-case
+    entry #syntax   the value grammar as the dataset writes it, `<length> | auto`
+    entry #grammar   the value grammar parsed to a `Css.Syntax`, computed on first use
+
 entry .SyntaxMatching   the trait holding `Css.Syntax.Matcher.check`
   detail
       `object Matcher extends SyntaxMatching`, so `check` is reached through it, as
       `Css.Syntax.Matcher.check`.
 
   entry #check   a value against a property's grammar, or against a `Css.Syntax` directly
-      Two overloads: `check(property: PropertyDef, value)` uses the property's parsed
+      Two overloads: `check(property: Css.Property, value)` uses the property's parsed
       grammar, and `check(grammar: Css.Syntax, value)` any grammar. Both need a
       `Tactic[Css.Error]`, raised only when the value's text cannot be tokenized (an
       unterminated string).
@@ -741,40 +775,6 @@ entry .Selector   a complex selector: a head compound and the combinator–compo
       `Nth(a, b, of)` is the `An+B` of `:nth-child()` and its siblings, with `odd` normalized
       to `2n+1` and `even` to `2n`, and the optional `of` selector list kept alongside; and
       `Raw(text)` is the argument of any other function, such as `:lang(en)`, kept as text.
-
-entry .PropertyDef   the definition of a CSS property from the MDN dataset: its name and value grammar
-  detail
-      Every known CSS property — over six hundred, from the MDN `css/properties.json`
-      dataset (CC0), compiled into the library at build time — is a `PropertyDef` of its
-      `#name` and its `#syntax`, the raw value-definition-syntax string, which `#grammar`
-      parses on demand into a `Css.Syntax`. `PropertyDef.of(name)` looks one up; `.all` is
-      the whole table and `.list` the same in dataset order.
-
-      ```scala
-      import soundness.*
-      import strategies.throwUnsafely
-      import errorDiagnostics.stackTracesDiagnostics
-
-      val width: PropertyDef = PropertyDef.of(t"width").or(halt(t"unknown"))
-      width.syntax                                      // the dataset's grammar text
-      Css.Syntax.Matcher.check(width, t"4px")                // Css.Outcome.Valid
-      Css.Syntax.Matcher.check(width, t"wide")               // Css.Outcome.Invalid
-      PropertyDef.of(t"colour")                         // Unset
-      ```
-
-      Custom properties (`--name`) are valid without a definition and are the caller's
-      responsibility: `of` returns `Unset` for them.
-  refer cataclysm.Css.Syntax.Matcher
-  refer cataclysm.Css.Syntax
-  entry .list   every known property, in dataset order
-  entry .all   every known property, keyed by name in a `Dictionary`
-  entry .descriptors   every known descriptor of an at-rule, keyed as `rule/descriptor` in a `Dictionary`
-  entry .descriptor   the definition of a descriptor of an at-rule, such as `src` in `font-face`, or `Unset`
-  entry .descriptive   whether an at-rule is one whose block holds descriptors the dataset defines
-  entry .of   the definition of a named property, or `Unset` if it is not a recognized property
-  entry #name   the property's name, in kebab-case
-  entry #syntax   the value grammar as the dataset writes it, `<length> | auto`
-  entry #grammar   the value grammar parsed to a `Css.Syntax`, computed on first use
 
 entry .ValueToken   one token of a property value: identifier, number, dimension, string, function, …
     The unit a property value is broken into before matching, following the CSS Syntax

@@ -15,7 +15,7 @@ frame
       import filesystemBackends.javaBaseFilesystem
 
 
-      def history(folio: Path on Local): List[Commit] =
+      def history(folio: Path on Local): List[Git.Commit] =
         folio.open[Git.Worktree](): worktree ?=>
           worktree.log()
 frame
@@ -27,7 +27,7 @@ frame
       import filesystemBackends.javaBaseFilesystem
 
 
-      def history(folio: Path on Local): List[Commit] =
+      def history(folio: Path on Local): List[Git.Commit] =
         folio.open[Git.Worktree](): worktree ?=>
           worktree.log().value
 ##

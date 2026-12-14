@@ -98,7 +98,7 @@ package executives:
     def process(invocation: Invocation)(exitStatus: Cli ?=> Exit): Exit =
       insulate(exitStatus(using invocation))(backstop.handle(_)(using invocation.stdio))
 
-inline def trap(handler: PartialFunction[Signal, SignalResponse])(using cli: Cli): Unit =
+inline def trap(handler: PartialFunction[Signal, Signal.Response])(using cli: Cli): Unit =
   cli.trap(handler)
 
 def application(using executive: Executive, interpreter: Interpreter, system: System)

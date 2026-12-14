@@ -154,7 +154,7 @@ object Tests extends Suite("audio", m"Cacophony Tests"):
     test(m"A feed opened for capture with a layout compiles"):
       demilitarize:
         val feed: Feed = ???
-        feed.open[Pcm across Monaural](Read, PcmFlag.Rate(8000)): input ?=>
+        feed.open[Pcm across Monaural](Read, Pcm.Flag.Rate(8000)): input ?=>
           input.stream.head
       . map(_.message)
     . assert(_ == Nil)
@@ -162,6 +162,6 @@ object Tests extends Suite("audio", m"Cacophony Tests"):
     Feed.list.head.let: feed =>
       if feed.supports[Monaural](8000.0*Hertz, 16) then
         test(m"Scoped capture from a feed produces audio chunks"):
-          feed.open[Pcm across Monaural](Read, PcmFlag.Rate(8000), PcmFlag.Chunk(1024)):
+          feed.open[Pcm across Monaural](Read, Pcm.Flag.Rate(8000), Pcm.Flag.Chunk(1024)):
             input ?=> input.stream.head.let(_.channels)
         . assert(_ == 1)

@@ -89,7 +89,7 @@ column  Distribution
 column  Parameters
 column  Draws from
 row  `Gaussian`  `mean`, defaulting to `0.0`, and `std`, to `1.0`  a [normal distribution](https://en.wikipedia.org/wiki/Normal_distribution)
-row  `UniformDistribution`  `start` and `end`  a flat range
+row  `Distribution.Uniform`  `start` and `end`  a flat range
 row  `Gamma`  `shape` and `scale`  a [gamma distribution](https://en.wikipedia.org/wiki/Gamma_distribution)
 ```
 

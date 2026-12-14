@@ -32,7 +32,7 @@
                                                                                                   */
 package soundness
 
-export galilei.{socketCreatable, Device, Ram, RamFlag}
+export galilei.{socketCreatable, Device, Ram}
 
 package filesystemBackends:
   export galilei.filesystemBackends.javaBaseFilesystem

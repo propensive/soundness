@@ -96,7 +96,7 @@ object shrinkEdges:
         entryPoints: List[EntryPoint],
         out:         Path on Local )
       ( using Monitor, System, WorkingDirectory )
-      ( using Tactic[Link.Error], LinkEvent is Loggable )
+      ( using Tactic[Link.Error], Link.Event is Loggable )
     :   Deliverable =
 
       val (directory, classpath) = input.emission(Shrunk)
@@ -117,7 +117,7 @@ object shrinkEdges:
 
       val kept: Text = t"${report.kept} of ${report.classes} classes"
       val read: Text = t"${report.read} of ${report.units} units"
-      Log.info(LinkEvent.Message(t"kept $kept, having recompiled $read"))
+      Log.info(Link.Event.Message(t"kept $kept, having recompiled $read"))
 
       Deliverable.Emission(out, LocalClasspath())
 
@@ -133,7 +133,7 @@ object shrinkEdges:
         entryPoints: List[EntryPoint],
         out:         Path on Local )
       ( using Monitor, System, WorkingDirectory )
-      ( using Tactic[Link.Error], LinkEvent is Loggable )
+      ( using Tactic[Link.Error], Link.Event is Loggable )
     :   Deliverable =
 
       val (directory, classpath) = input.emission(Shrunk.Jar)

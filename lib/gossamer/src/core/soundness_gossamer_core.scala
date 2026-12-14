@@ -34,7 +34,7 @@ package soundness
 
 export
   gossamer
-  . { append, appendln, Ascii, ascii, AsciiBuilder, Bidi, blank,
+  . { append, appendln, Ascii, ascii, Bidi, blank,
       broken, build, builder, camel, capitalize, CaseSensitivity, center, chars, chomp,
       contains, tally, cut, Cuttable, Decimalizer, erase, extract, fill, fit,
       Collation, collationComparable,
@@ -44,7 +44,7 @@ export
       SimpleTExtractor, slices, snake, dotted,
       spaced, sub, subscripts, superscripts, sysData, t, text,
       Textual, tr, trim, txt, uncamel, uncapitalize, unkebab, unsnake, upper, urlDecode,
-      urlEncode, utf16, utf8, pinpoint, words, Writing, WritingBuilder, a, justify, punch }
+      urlEncode, utf16, utf8, pinpoint, words, Writing, a, justify, punch }
 
 package decimalConverters:
   export gossamer.decimalConverters.javaDecimalConverter

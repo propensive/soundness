@@ -77,6 +77,6 @@ def toss()(using random: Random): Boolean = random.long() < 0L
 
 package randomDistributions:
   given gaussianDistribution: Distribution = Gaussian()
-  given uniformUnitIntervalDistribution: Distribution = UniformDistribution(0, 1)
-  given uniformSymmetricUnitIntervalDistribution: Distribution = UniformDistribution(-1, 1)
+  given uniformUnitIntervalDistribution: Distribution = Distribution.Uniform(0, 1)
+  given uniformSymmetricUnitIntervalDistribution: Distribution = Distribution.Uniform(-1, 1)
   given binaryDistribution: Distribution = random => Double(random.long())

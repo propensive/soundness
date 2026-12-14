@@ -1,0 +1,35 @@
+jiku 2 release
+
+@ 0 1 0 0446387b672a09090e55c1a0b126a65b
++     - `delicious.core` — `Markup`, `SemanticMessage`, `Placeholder`, `Placeholder.Kind` and
+
+@ 0 1 0 06c02171d2c33f1a1eb422e2f67b23c3
++       // Placeholder(3, Placeholder.Kind.Skolem, t"x", 0, t"Test.scala:5", t"x.type")
+
+@ 0 1 0 05c392df7bfdb1300324997d7f675aa7
++   refer delicious.Placeholder.Kind
+
+@ 0 1 0 10a537e47f7e4b59059eddd751b3e904
++       an unknown kind is kept as `Placeholder.Kind.Other`.
+
+@ 0 3 0 0c78b972ca0f0cb30ff1a1372e430ac5
++   entry .Kind   the kind of thing a placeholder replaced
++     detail
++         `Placeholder.Kind(text)` reads a kind from its wire name:
+
+@ 0 12 0 0482a27b57385df310cbfc38ce3bc77d
++         ```tabular
++         column  Case
++         column  Wire name
++         column  Replaced
++         row  `LocalType`  `local-type`  a type definition local to the compilation
++         row  `LocalTerm`  `local-term`  a term definition local to the compilation
++         row  `Error`  `error`  an error type
++         row  `Typevar`  `typevar`  an uninstantiated type variable
++         row  `Skolem`  `skolem`  a skolem
++         row  `Other(kind)`  anything else  a kind this library does not know, keeping the compiler's text
++         ```
++     entry .apply   a kind from its wire name, with an unknown name kept as `Other`
+
+@ 0 1 0 10481c013d965c211e512b4f0987d478
++       val placeholder = Placeholder(0, Placeholder.Kind.LocalType, t"Local", 0, Unset, t"Bad.Local")

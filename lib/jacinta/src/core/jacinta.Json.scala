@@ -280,7 +280,7 @@ trait Json2 extends Json3:
   =>  ( tactic:     Tactic[Parse.Error],
         jsonTactic: Tactic[Json.Error],
         tracking:   PositionTracking,
-        mode:       NumberMode,
+        mode:       Json.NumberMode,
         tuning:     Json.Tuning )
   =>  ( (value in Json) is Aggregable by Data ) =
 
@@ -606,7 +606,7 @@ trait Json1 extends Json2:
   given aggregableParsed: [value]
   =>  ( parsable: (value is Json.Parsable)^ )
   =>  ( tactic: Tactic[Parse.Error], tracking: PositionTracking )
-  =>  ( mode: NumberMode, tuning: Json.Tuning )
+  =>  ( mode: Json.NumberMode, tuning: Json.Tuning )
   =>  ( ((value in Json) is Aggregable by Data)^{parsable, tactic} ) =
 
     new Aggregable:
@@ -635,7 +635,7 @@ trait Json1 extends Json2:
   given readableParsed: [value]
   =>  ( parsable: (value is Json.Parsable)^ )
   =>  ( tactic: Tactic[Parse.Error], tracking: PositionTracking )
-  =>  ( mode: NumberMode, tuning: Json.Tuning )
+  =>  ( mode: Json.NumberMode, tuning: Json.Tuning )
   =>  ( (Data is Readable to (value in Json))^{parsable, tactic} ) =
 
     data => Universal.cast[value in Json](parseDirect(data, parsable))
@@ -673,6 +673,34 @@ trait Json1 extends Json2:
     Codecs.strictFailure[value]("jacinta")
 
 object Json extends Json1, Dynamic:
+  object NumberMode:
+    given default: NumberMode = Full
+
+  // Selects how `Json.Parser` handles JSON numbers that exceed the in-Long
+  // 15-nibble fast path. Numbers that fit the fast path are unaffected and
+  // continue to be emitted as a numerically-decoded `Long` (integers) or
+  // `Double` (floats); the mode only changes the >15-nibble path.
+  enum NumberMode derives Discernible:
+    // For >15-nibble inputs, accumulate digits in a `Bcd.Builder` and emit a
+    // `Bcd` (`Array[Double]` packed via raw bits). Preserves full precision
+    // via a per-number heap allocation. This is the current behavior and
+    // the default.
+    case Full
+
+    // For >15-nibble inputs, drop the overflowing digits and emit the
+    // truncated 15-nibble BCD accumulator as a raw `Long`. No heap
+    // allocation; throughput-prioritised. The returned `Long` carries the
+    // BCD-packed nibbles, not the numerically-decoded integer value, so
+    // consumers under this mode should treat it as opaque.
+    case Bcd
+
+    // For >15-nibble inputs, drop the overflowing digits and emit an
+    // IEEE-754 `Double` computed from the first 15 nibbles. No heap
+    // allocation. Matches the default precision behavior of Jawn, Circe,
+    // Jsoniter, and Jackson — useful for like-for-like throughput
+    // comparisons.
+    case Double
+
   // What a value is, in a form in which two values can be compared and hashed. JSON says what
   // a document may be written as, and not when two are the same, so there are two answers. In
   // the canonical form, a number is its value, however it was written or is held — `1`, `1.0`

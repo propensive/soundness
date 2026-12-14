@@ -484,7 +484,7 @@ entry .httpServers   the HTTP servers of scintillate, each a `Protocolic` given 
       forwarder loses the givens' capture-annotated refinement types. Each is typed
       `scintillate.httpServers.HttpdFor[port]` for a port of 80, 443, 8080 or 8000, captures
       the `Tactic[Httpd.Error]` and `Monitor` it is given, and needs a `Probate`, an
-      `Httpd.Event is Loggable` and a `WebserverErrorPage` in scope.
+      `Httpd.Event is Loggable` and an `Httpd.ErrorPage` in scope.
 
       ```scala fuel
       typecheck

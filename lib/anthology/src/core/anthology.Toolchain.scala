@@ -232,7 +232,7 @@ object Toolchain:
         entryPoints: List[EntryPoint],
         out:         Path on Local )
       ( using Monitor, System, WorkingDirectory )
-      ( using Tactic[Link.Error], (LinkEvent is Loggable)^ )
+      ( using Tactic[Link.Error], (Link.Event is Loggable)^ )
     :   Deliverable
 
 // An in-memory toolchain: a directed acyclic graph whose nodes are formats and whose edges are
@@ -303,7 +303,7 @@ case class Toolchain private (edges: List[Edge]):
       settings:    List[Toolchain.Setting] = Nil,
       entryPoints: List[EntryPoint] = Nil )
     ( using Monitor, System, WorkingDirectory )
-    ( using Tactic[Link.Error], (LinkEvent is Loggable)^ )
+    ( using Tactic[Link.Error], (Link.Event is Loggable)^ )
   :   Path on Local =
 
     val route = path(source, target)
@@ -312,7 +312,7 @@ case class Toolchain private (edges: List[Edge]):
       if !route.map(_.target).exists(setting.appliesTo(_))
       then abort(Link.Error(Link.Error.Reason.InapplicableSetting))
 
-    Log.info(LinkEvent.Start)
+    Log.info(Link.Event.Start)
 
     def step(edge: Edge, current: Deliverable, destination: Path on Local): Deliverable =
       val tool: edge.tool.type = edge.tool
@@ -347,11 +347,11 @@ case class Toolchain private (edges: List[Edge]):
 
     walk(route, input) match
       case Deliverable.Product(file) =>
-        Log.info(LinkEvent.Linked(file.encode))
+        Log.info(Link.Event.Linked(file.encode))
         file
 
       case Deliverable.Emission(directory, _) =>
-        Log.info(LinkEvent.Linked(directory.encode))
+        Log.info(Link.Event.Linked(directory.encode))
         directory
 
       case _ =>

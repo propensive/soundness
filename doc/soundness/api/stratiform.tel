@@ -74,7 +74,7 @@ detail
     The library is split into components:
 
     - `stratiform.core` — everything above: `Tel`, `Tels`, `Telp`, `Tel.Provider`, `Tel.Mutation`,
-      `Tel.Revision`, `Patterns`, `Positional`, `TelReader`, `Bintel`, `SchemaSignature`,
+      `Tel.Revision`, `Patterns`, `Positional`, `Tel.Reader`, `Bintel`, `SchemaSignature`,
       `SchemaResolver`, `Varint`, the `@assign` and `@retract` layer annotations, and the
       `dynamicAccess`, `optionalityOptions` and `conversions` choice packages.
     - `stratiform.base256` — `Base256`, the binary-to-text alphabet BinTEL signatures and
@@ -182,7 +182,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
   refer stratiform.Telp
   refer stratiform.Tel.Mutation
   refer stratiform.Tel.Revision
-  refer stratiform.TelReader
+  refer stratiform.Tel.Reader
   refer stratiform.Bintel
   entry #as   decodes this document as a type, through its `Tel.Decodable`
       `tel.as[Person]` runs the `Decodable in Tel` for the type — the derived product codec
@@ -480,7 +480,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
         Primitives raise `Tel.Error(Absent)` from the empty node; `Optional` yields `Unset`
         unless `optionalityOptions.strictTelAbsence` is in scope; a collection is empty.
     entry #Form   the form this decoder reads: `Tel`
-  entry .Parsing   what a direct parser and a field parser share: reading one entry from a `TelReader`
+  entry .Parsing   what a direct parser and a field parser share: reading one entry from a `Tel.Reader`
     detail
         The substance of `Tel.Parsable` and `Tel.Field`, which add nothing to it and exist
         only so that neither is a subtype of the other. Where a JSON reader sits at a
@@ -505,11 +505,11 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
         Raises `Tel.Error(Absent)` (401); the AST bridge delegates to its decoder's own
         `absent()`, and `Optional` yields `Unset`.
     entry #Transport   the transport the reader reads: `Tel`
-    entry #Reader   the reader type: `TelReader`
+    entry #Reader   the reader type: `Tel.Reader`
   entry .Parsable   direct parsing from bytes with no document tree: the opt-in surface of `read[T in Tel]`
     detail
         A `value is Tel.Parsable` reads its value straight from the parser's bytes through a
-        `TelReader`, so `source.read[T in Tel]` never materializes a `Tel`. It is deliberately opt-in: there is no blanket given, so
+        `Tel.Reader`, so `source.read[T in Tel]` never materializes a `Tel`. It is deliberately opt-in: there is no blanket given, so
         no read changes behavior until a type declares one, by hand with `.apply`, derived
         with `.derived`, generated as a monomorphic parser with `.staged`, or bridged from an
         existing decoder with `.fromDecodable`. The primitives, `Tel` itself and the
@@ -538,7 +538,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
         points a staged parser's generated code calls; they are public only because that
         code is expanded into user modules, and are not for direct use.
     entry .apply   a parser from a shape and a function over the reader
-        `Tel.Parsable(Morphology.Str)(reader => …)`; the function receives the `TelReader`
+        `Tel.Parsable(Morphology.Str)(reader => …)`; the function receives the `Tel.Reader`
         positioned just past the entry's keyword and must consume the entry.
     entry .derived   the one-line opt-in: `given MyType is Tel.Parsable = Tel.Parsable.derived`
         A Wisteria-derived direct parser for a product or a sum (a sum always goes through
@@ -599,7 +599,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
         over the filled buffer. Every missing required field accrues under a
         `validate[Tel.Focus]` boundary, since absent keys are only known once the entry
         region is consumed.
-  entry .Field   the typeclass the product derivation resolves per field: how a field reads from a `TelReader`
+  entry .Field   the typeclass the product derivation resolves per field: how a field reads from a `Tel.Reader`
     detail
         The operational face of direct parsing. `Tel.Field` is a `Tel.Parsing` with its own
         resolution chain, which `Tel.Parsable` is kept out of so that a type's nominal
@@ -1167,7 +1167,7 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
       ```
   entry .aggregableParsed   `source.read[T in Tel]` for a type with a `Tel.Parsable`: direct parsing, no tree
       In implicit scope, and chosen over `Tel.aggregableIn` whenever the type has a
-      `Tel.Parsable`. The value is parsed straight from the bytes through a `TelReader`.
+      `Tel.Parsable`. The value is parsed straight from the bytes through a `Tel.Reader`.
       Without a position index to resolve against, `parsing.trackPositions` instead makes
       each focus and error take its span from the parser as it goes.
   entry .readableParsed   `data.read[T in Tel]` of bytes already in hand, through a `Tel.Parsable`
@@ -1474,6 +1474,70 @@ entry .Tel   a TEL document or compound, keeping its presentation; the home of t
     entry #open   parses the source, runs the block with a granted handle, and writes back if mutated or forced
   entry .ViewOpenable   the read-only `Openable` behind `Tel.telViewOpenable`: a `Write` mode is refused at open time
     entry #open   parses the source and runs the block; aborts `Mutation.Error(WriteUnsupported)` for a `Write` mode
+
+  entry .Reader   the restricted rim of the TEL parser handed to a `Tel.Parsable` instance
+    detail
+        A `Tel.Parsable` instance consumes compound entries straight off the input, without an
+        intermediate document tree, through a `Tel.Reader`. An entry is a keyword line plus its
+        subtree: `#keyword(indent)` steps to the next entry at the given indentation
+        (transparently consuming blank lines, comments and tabulation headers), and exactly one
+        of the consumers — `#atom`, `#int`, `#long`, `#boolean`, `#finishLine`, `#lineAtoms`,
+        `#skipEntry` or `#value` — must then take that entry in full, leaving the reader at the
+        next sibling. The reader carries its own `Tactic[Tel.Error]`, so an instance's `parse`
+        body needs no error vocabulary: malformed input aborts through the read call's ambient
+        tactic, and `#fault` and `#absentFault` reject a well-formed entry's content the same way.
+
+        It is an exclusive, stateful capability, like the parser it wraps: owned by one
+        `parse` call for the duration of that call, and nothing of it may be retained
+        afterwards. Only the library's read path constructs one. The packed-keyword methods
+        (`#keywordWord`, `#keywordText`) and `.reveal` are public because staged parsers are
+        generated into user modules, not because an instance should call them by hand.
+    refer stratiform.Tel
+    entry .KeywordEnd   `-1`: the `keywordWord` sentinel for the end of the entry region
+    entry .KeywordOpaque   `-2`: the `keywordWord` sentinel for a keyword which cannot pack into eight bytes
+    entry .reveal   the wrapped parser, for the inlined forwarders of generated parsers
+        Not for use by hand: it exists so that a capture-erased reader spliced into a staged
+        parser can reassert the parser's type at the rim.
+    entry #keyword   the next entry's keyword at exactly `indent`, or `Unset` when the region ends
+        The reader is left positioned right after the keyword. The region ends at a shallower
+        line, a document separator or the end of the input.
+    entry #keywordWord   the next keyword packed into a `Long`, for comparison against literal constants
+        The keyword's bytes packed least-significant first (at most eight printable-ASCII
+        bytes); `KeywordEnd` once the region ends, or `KeywordOpaque` for a keyword which cannot
+        pack, which is still consumed and identified by `#keywordText`.
+    entry #keywordText   the keyword most recently stepped to, as text
+    entry #hasSubstance   whether the current entry has an inline atom or a child, without consuming it
+        The test an optional wrapper uses to map a bare keyword to an absent value.
+    entry #atom   consumes the entry and gives its primary atom's text, or `Unset` if the line carries none
+        Mirrors `Tel#primaryAtom`; the primitive parsers are built on it.
+    entry #int   consumes the entry and parses its primary atom as an `Int`, or `Unset`
+        Parsed straight from the arena bytes, without materializing the text. After an `Unset`,
+        `#primaryPresent` says whether an atom was there and `#primaryText` gives its text for
+        the error, so a direct-path failure reports exactly what the tree path would.
+    entry #long   consumes the entry and parses its primary atom as a `Long`, or `Unset`
+    entry #boolean   consumes the entry and parses its primary atom as a `Boolean`, or `Unset`
+    entry #primaryPresent   whether the last numeric or boolean read found an atom at all
+    entry #primaryText   the text of the atom the last numeric or boolean read could not parse
+    entry #finishLine   consumes the entry's own line, leaving its children for the caller
+        Including any source or literal continuation: the step before a nested record's field
+        loop one level deeper.
+    entry #lineAtoms   as `#finishLine`, but returning the line's atoms in every presentation form
+        For a derived record parser's positional pre-pass (§19.2).
+    entry #skipEntry   skips the entry entirely: an unknown keyword, or a repeated non-repeatable field
+    entry #value   materializes one entry at `indent` as a `Tel`, for a field type which only has a `Tel.Decodable`
+    entry #entryOrdinal   the ordinal of the current entry, for telling spans apart
+        A direct parse builds no tree, so a focus takes its span from the reader while the
+        parser is still on the entry; the ordinal says whether the extent on record still
+        belongs to the entry of interest.
+    entry #keywordSpan   the span of the current entry's keyword
+    entry #valueSpan   the inline-atom run of the entry with the given ordinal, or empty
+    entry #fault   raises a `Tel.Error` for the current entry's content, located at its value
+        For a leaf instance rejecting a well-formed entry: continues with a sentinel under an
+        accruing boundary, exactly like the tree primitives, located at the entry's value or
+        its keyword when it has none.
+    entry #absentFault   raises a `Tel.Error` for a field whose keyword never arrived
+        There is no entry to point at, so the error carries no span, as an unresolvable
+        pointer does on the tree path.
 
 entry .TelRevision   the trait holding `Tel.Revision`, the log of edits
   detail
@@ -2885,70 +2949,6 @@ entry .TelsDerivation   the `Derivable` behind `Tels.schematic`: products to rec
   entry .conjunction   derives a product type's `TelSchematic`
   entry .disjunction   derives a sum type's `TelSchematic`
 
-entry .TelReader   the restricted rim of the TEL parser handed to a `Tel.Parsable` instance
-  detail
-      A `Tel.Parsable` instance consumes compound entries straight off the input, without an
-      intermediate document tree, through a `TelReader`. An entry is a keyword line plus its
-      subtree: `#keyword(indent)` steps to the next entry at the given indentation
-      (transparently consuming blank lines, comments and tabulation headers), and exactly one
-      of the consumers — `#atom`, `#int`, `#long`, `#boolean`, `#finishLine`, `#lineAtoms`,
-      `#skipEntry` or `#value` — must then take that entry in full, leaving the reader at the
-      next sibling. The reader carries its own `Tactic[Tel.Error]`, so an instance's `parse`
-      body needs no error vocabulary: malformed input aborts through the read call's ambient
-      tactic, and `#fault` and `#absentFault` reject a well-formed entry's content the same way.
-
-      It is an exclusive, stateful capability, like the parser it wraps: owned by one
-      `parse` call for the duration of that call, and nothing of it may be retained
-      afterwards. Only the library's read path constructs one. The packed-keyword methods
-      (`#keywordWord`, `#keywordText`) and `.reveal` are public because staged parsers are
-      generated into user modules, not because an instance should call them by hand.
-  refer stratiform.Tel
-  entry .KeywordEnd   `-1`: the `keywordWord` sentinel for the end of the entry region
-  entry .KeywordOpaque   `-2`: the `keywordWord` sentinel for a keyword which cannot pack into eight bytes
-  entry .reveal   the wrapped parser, for the inlined forwarders of generated parsers
-      Not for use by hand: it exists so that a capture-erased reader spliced into a staged
-      parser can reassert the parser's type at the rim.
-  entry #keyword   the next entry's keyword at exactly `indent`, or `Unset` when the region ends
-      The reader is left positioned right after the keyword. The region ends at a shallower
-      line, a document separator or the end of the input.
-  entry #keywordWord   the next keyword packed into a `Long`, for comparison against literal constants
-      The keyword's bytes packed least-significant first (at most eight printable-ASCII
-      bytes); `KeywordEnd` once the region ends, or `KeywordOpaque` for a keyword which cannot
-      pack, which is still consumed and identified by `#keywordText`.
-  entry #keywordText   the keyword most recently stepped to, as text
-  entry #hasSubstance   whether the current entry has an inline atom or a child, without consuming it
-      The test an optional wrapper uses to map a bare keyword to an absent value.
-  entry #atom   consumes the entry and gives its primary atom's text, or `Unset` if the line carries none
-      Mirrors `Tel#primaryAtom`; the primitive parsers are built on it.
-  entry #int   consumes the entry and parses its primary atom as an `Int`, or `Unset`
-      Parsed straight from the arena bytes, without materializing the text. After an `Unset`,
-      `#primaryPresent` says whether an atom was there and `#primaryText` gives its text for
-      the error, so a direct-path failure reports exactly what the tree path would.
-  entry #long   consumes the entry and parses its primary atom as a `Long`, or `Unset`
-  entry #boolean   consumes the entry and parses its primary atom as a `Boolean`, or `Unset`
-  entry #primaryPresent   whether the last numeric or boolean read found an atom at all
-  entry #primaryText   the text of the atom the last numeric or boolean read could not parse
-  entry #finishLine   consumes the entry's own line, leaving its children for the caller
-      Including any source or literal continuation: the step before a nested record's field
-      loop one level deeper.
-  entry #lineAtoms   as `#finishLine`, but returning the line's atoms in every presentation form
-      For a derived record parser's positional pre-pass (§19.2).
-  entry #skipEntry   skips the entry entirely: an unknown keyword, or a repeated non-repeatable field
-  entry #value   materializes one entry at `indent` as a `Tel`, for a field type which only has a `Tel.Decodable`
-  entry #entryOrdinal   the ordinal of the current entry, for telling spans apart
-      A direct parse builds no tree, so a focus takes its span from the reader while the
-      parser is still on the entry; the ordinal says whether the extent on record still
-      belongs to the entry of interest.
-  entry #keywordSpan   the span of the current entry's keyword
-  entry #valueSpan   the inline-atom run of the entry with the given ordinal, or empty
-  entry #fault   raises a `Tel.Error` for the current entry's content, located at its value
-      For a leaf instance rejecting a well-formed entry: continues with a sentinel under an
-      accruing boundary, exactly like the tree primitives, located at the entry's value or
-      its keyword when it has none.
-  entry #absentFault   raises a `Tel.Error` for a field whose keyword never arrived
-      There is no entry to point at, so the error carries no span, as an unresolvable
-      pointer does on the tree path.
-
 entry .Telp   a TEL path: a delimiter-first sequence of keywords and selectors over the semantic model
   detail
       TELP is the TEL Path companion specification: a schema-aware textual path. The first
@@ -4340,7 +4340,7 @@ entry .Inlinable   compile-time generation of a `Tel.Parsable`: a flat text-form
       `Inlinable.parsable[T]` generates, at compile time, a monomorphic `T is Tel.Parsable`
       for a case class or a sealed sum, like `Tel.Parsable.staged` but composed through
       `Inlinable` instances: nested records, collection gathering and custom leaf parsers all
-      inline into one flat parser over the `TelReader`, with no runtime dispatch, no instance
+      inline into one flat parser over the `Tel.Reader`, with no runtime dispatch, no instance
       arrays and no adapter hops between composed parsers.
 
       ```scala
@@ -4370,7 +4370,7 @@ entry .Inlinable   compile-time generation of a `Tel.Parsable`: a flat text-form
       degrades to a spliced runtime call through `Tel.Field`. This is the `stratiform.staged`
       component; `BintelInlinable` is its counterpart for the binary form.
   refer stratiform.BintelInlinable
-  refer stratiform.TelReader
+  refer stratiform.Tel.Reader
   entry .parsable   generates a `T is Tel.Parsable` for a case class or sealed sum, at compile time
   entry .derived   the structural instance for a case class, reflected when invoked
       A record field's value is its children, one level deeper than its own entry line, which

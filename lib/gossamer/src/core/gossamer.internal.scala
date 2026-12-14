@@ -170,6 +170,21 @@ object internal:
         def chars: Int = grapheme.length
 
     object Ascii:
+      // Accumulates bytes in a growing array of them, as `TextBuilder` accumulates characters:
+      // an appended `Ascii` is copied in as a block.
+      class Builder(size: Optional[Int] = Unset) extends anticipation.Builder[Ascii]:
+        private val buffer: java.io.ByteArrayOutputStream =
+          java.io.ByteArrayOutputStream(size.or(32))
+
+        protected def put(ascii: Ascii): Unit =
+          buffer.write(Array.unsafeJvm(ascii.bytes), 0, ascii.bytes.length)
+
+        protected def putChar(char: Char): Unit = buffer.write(char.toInt)
+        def put(char: Char): Unit = buffer.write(char.toInt)
+        protected def wipe(): Unit = buffer.reset()
+        protected def result(): Ascii = Ascii(Array.unsafeFrozen(buffer.toByteArray.nn))
+        def length: Int = buffer.size
+
       def apply(bytes: Data): Ascii = bytes
 
       given showable: Ascii is Showable =
@@ -220,7 +235,7 @@ object internal:
         def access(ascii: Ascii, index: Ordinal): Byte =
           ascii.readUnchecked(index.n0)
 
-        def builder(size: Optional[Int]): Builder[Ascii] = AsciiBuilder(size)
+        def builder(size: Optional[Int]): anticipation.Builder[Ascii] = Builder(size)
         def size(ascii: Ascii): Int = length(ascii)
 
         def map(ascii: Ascii)(lambda: Byte => Byte): Ascii = ascii.map(lambda)

@@ -2461,15 +2461,15 @@ entry .Ram   the form for random access to a file's bytes through memory mapping
         ram.grow(13L)
         ram(10L) = t"abc".in[Data]
 
-      file.create[Ram](RamFlag.Size(16L)): ram ?=>
+      file.create[Ram](Ram.Flag.Size(16L)): ram ?=>
         ram(0L) = t"ABCD".in[Data]
       ```
 
-      `path.create[Ram](RamFlag.Size(n))` creates a new file of exactly that size, mapped
+      `path.create[Ram](Ram.Flag.Size(n))` creates a new file of exactly that size, mapped
       read-write for the scope and removed if the scope fails; the size is mandatory, since
       an empty mapping is useless.
   refer galilei.expanse
-  refer galilei.RamFlag
+  refer galilei.Ram.Flag
   entry .RamHandle   the handle over a mapped file: positional reads, writes, growth and an `Expanse` view
     detail
         An exclusive capability. The grant-gated operations are the extensions `.apply`,
@@ -2492,7 +2492,7 @@ entry .Ram   the form for random access to a file's bytes through memory mapping
         raises `Io.Error` with `Busy`.
     entry #open   maps the file for the scope and runs the block with a `RamHandle`
   entry .openable   `path.open[Ram](…)` for any platform path, needing a `Tactic[Io.Error]`
-  entry .RamCreatable   the `Creatable` instance behind `path.create[Ram](RamFlag.Size(n), flags*)`
+  entry .RamCreatable   the `Creatable` instance behind `path.create[Ram](Ram.Flag.Size(n), flags*)`
     detail
         Creates the named file, extends it to the size, maps it read-write for the scope,
         and deletes it if the scope fails. `CreateFlag.Parents` and `CreateFlag.Replace`
@@ -2501,12 +2501,12 @@ entry .Ram   the form for random access to a file's bytes through memory mapping
     entry #create   creates, sizes and maps the file, and runs the block with a `RamHandle`
   entry .creatable   `path.create[Ram](…)` for any platform path, needing a backend and a `Tactic[Io.Error]`
 
-entry .RamFlag   the flags of `create[Ram]`: `Size(bytes)`, the mapped file's size, which is mandatory
-  detail
-      Creating a mapped file requires its size up front, so `RamFlag.Size(n)` must be among
-      the flags beside any `CreateFlag`. In `galilei.jvm`.
-  entry .Size   `RamFlag.Size(bytes)`: the size of the file to create and map
-    entry #bytes   the size in bytes
+  entry .Flag   the flags of `create[Ram]`: `Size(bytes)`, the mapped file's size, which is mandatory
+    detail
+        Creating a mapped file requires its size up front, so `Ram.Flag.Size(n)` must be among
+        the flags beside any `CreateFlag`. In `galilei.jvm`.
+    entry .Size   `Ram.Flag.Size(bytes)`: the size of the file to create and map
+      entry #bytes   the size in bytes
 
 entry .Device   creates a block or character device node on a POSIX filesystem, through `mknod`
   detail

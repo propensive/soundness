@@ -62,7 +62,7 @@ detail
 
     - `anthology.core` — the vocabulary: `Compiler`, `Compiler.Process`, `Compiler.Notice`, `Importance`,
       `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`, `Deliverable`, `Edge`, `Toolchain.Tool`,
-      `Toolchain`, `EntryPoint`, `Link`, `LinkEvent`, `Toolchain.Triple`, `NirPlugin` and the two
+      `Toolchain`, `EntryPoint`, `Link`, `Link.Event`, `Toolchain.Triple`, `NirPlugin` and the two
       edgeless nodes `Component` and `WasmObject`. JVM only (it needs hellenism's classpath).
     - `anthology.scala` — `Scalac`, its `scalacOptions`, warm `Scalac.Session`s, and the
       `scalacEdges` compile edges. The Scala compiler (`scala3-compiler`) is a *compile-only*
@@ -99,7 +99,7 @@ detail
     `Monitor` (inside `supervise`, with a `threads` given) and a `Probate`
     (`probates.cancelProbate`), a `Compiler.Event is Loggable` (`logging.silentLogging` to
     discard the events) and a `Tactic[Compiler.Error]`; a `Toolchain#produce` needs a
-    `Monitor`, a `System`, a `WorkingDirectory`, a `Tactic[Link.Error]` and a `LinkEvent is
+    `Monitor`, a `System`, a `WorkingDirectory`, a `Tactic[Link.Error]` and a `Link.Event is
     Loggable`. The tool-probing constructors `WasiToolchain()` and `nativeEdges()` also need a
     `WorkingDirectory` and an `Environment`.
 
@@ -291,16 +291,16 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
         `fine` for each diagnostic as it is reported; `CompilerCrash` at `fail` when the
         compiler throws; and `Start` at `info` by `Javac` and `Kotlinc` before they run. A
         `Compiler.Event is Loggable` must be in scope for every compile; `logging.silentLogging`
-        discards them, and `Event.relay` forwards them onto a `LinkEvent` channel.
+        discards them, and `Event.relay` forwards them onto a `Link.Event` channel.
     entry .communicable   renders each event as a message
         _starting compilation_, _the compiler crashed_, _the compiler emitted a diagnostic:
         `diagnostic`_ and _running the compiler with arguments `arguments`_.
-    entry .relay   an `Event is Loggable` which forwards each event as a `LinkEvent.Message`
-        The compile edges of a `Toolchain` are given the toolchain's `LinkEvent is Loggable`,
+    entry .relay   an `Event is Loggable` which forwards each event as a `Link.Event.Message`
+        The compile edges of a `Toolchain` are given the toolchain's `Link.Event is Loggable`,
         while the compilers they drive speak `Event`; `Event.relay(using linkEvents)` bridges
         the two for the duration of a compile, so a build watching one path's events sees
         compilation and linking alike. Each event is rendered through `Event.communicable` and
-        logged at the same level as a `LinkEvent.Message`. It captures whatever the link
+        logged at the same level as a `Link.Event.Message`. It captures whatever the link
         channel captures.
   entry .Progress   a progress tick: the fraction complete and the compiler's current stage
     detail
@@ -697,7 +697,7 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
       ```
 
       It needs a `Monitor`, a `System` and a `WorkingDirectory`, raises `Link.Error`, and logs
-      `LinkEvent.Start` before the first tool and `LinkEvent.Linked` with the output's path
+      `Link.Event.Start` before the first tool and `Link.Event.Linked` with the output's path
       after the last; a compile edge on the path relays its `Compiler.Event`s onto the same
       channel.
 
@@ -789,7 +789,7 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
               entryPoints: List[EntryPoint],
               out:         Path on Linux )
             ( using Monitor, System, WorkingDirectory )
-            ( using Tactic[Link.Error], (LinkEvent is Loggable)^ )
+            ( using Tactic[Link.Error], (Link.Event is Loggable)^ )
           :   Deliverable =
 
             input
@@ -811,7 +811,7 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
         source node, `entryPoints` are ambient along the whole path (each tool applies or
         ignores them as its format demands), and `out` is the directory to write into. It needs
         a `Monitor`, `System` and `WorkingDirectory`, raises `Link.Error`, and logs
-        `LinkEvent`s.
+        `Link.Event`s.
   entry .Triple   a target platform for a native link, rendered as an LLVM target triple
     detail
         Six targets: `Arm64MacOs`, `X64MacOs`, `Arm64Linux`, `X64Linux`, `Arm64Windows` and
@@ -907,17 +907,17 @@ entry .Link   the namespace of `Link.Error`, the failure of linking, path search
     entry .communicable   renders each reason as the message listed under `Link.Error.Reason`
     entry #reason   why linking failed
 
-entry .LinkEvent   what a toolchain logs as it links: start, each message, and the output's path
-  detail
-      Every `LinkEvent` carries the `Log.Compiler` tag. `Toolchain#produce` logs `Start` at
-      `info` before the first tool and `Linked(path)` at `info` after the last; every tool
-      relays its linker's own output as `Message(message)` — the Scala.js linker's errors and
-      warnings at `warn`, its info at `info` and the rest at `fine`; D8's errors and warnings
-      at `warn`; and, through `Compiler.Event.relay`, a compile edge's `Compiler.Event`s at their
-      own levels. A `LinkEvent is Loggable` must be in scope for every `produce`.
-  entry .communicable   renders each event as a message
-      _starting linking_, _the linker reported: `message`_ and _linked output written to
-      `path`_.
+  entry .Event   what a toolchain logs as it links: start, each message, and the output's path
+    detail
+        Every `Link.Event` carries the `Log.Compiler` tag. `Toolchain#produce` logs `Start` at
+        `info` before the first tool and `Linked(path)` at `info` after the last; every tool
+        relays its linker's own output as `Message(message)` — the Scala.js linker's errors and
+        warnings at `warn`, its info at `info` and the rest at `fine`; D8's errors and warnings
+        at `warn`; and, through `Compiler.Event.relay`, a compile edge's `Compiler.Event`s at their
+        own levels. A `Link.Event is Loggable` must be in scope for every `produce`.
+    entry .communicable   renders each event as a message
+        _starting linking_, _the linker reported: `message`_ and _linked output written to
+        `path`_.
 
 entry .WasmObject   the relocatable-WebAssembly-object universe: an intermediate node with no edges yet
     An `Artifact.Ir` with id `wasm-object`: relocatable WebAssembly objects composing by the
@@ -1311,7 +1311,7 @@ entry .scalacEdges   the Scala compile edges of a toolchain: `Language.Scala` to
       ```
 
       The tool, named `scalac`, creates the output directory, relays the compiler's
-      `Compiler.Event`s onto the toolchain's `LinkEvent` channel, and maps the result: a
+      `Compiler.Event`s onto the toolchain's `Link.Event` channel, and maps the result: a
       failure raises `Link.Error` with reason `CompilationFailed(notices)` carrying every
       diagnostic, a crash `CompilerCrash`, and a compiler which cannot be configured or
       awaited `CompilerUnusable(t"scalac")`. The `Scalac` given is retargeted to the edge's
@@ -1455,7 +1455,7 @@ entry .javacEdges   the Java compile edge of a toolchain: `Language.Java` to `To
   detail
       `javacEdges(javac)` is a one-edge list carrying the `Javac` it drives. The tool, named
       `javac`, creates the output directory, relays the compiler's events onto the
-      toolchain's `LinkEvent` channel, and maps a failure to `Link.Error` reason
+      toolchain's `Link.Event` channel, and maps a failure to `Link.Error` reason
       `CompilationFailed(notices)`, a crash to `CompilerCrash` and an unconfigurable compiler
       to `CompilerUnusable(t"javac")`.
 
@@ -1743,7 +1743,7 @@ entry .sjsEdges   the Scala.js link edges: `Sjsir` to each JavaScript module sys
       `anthology.link` — over the emission directory and its classpath's directories and
       JARs, with each `EntryPoint` as a module initializer calling its `main`, and write
       `main.js` or `main.wasm` into the output directory. The linker's messages are logged as
-      `LinkEvent.Message`s, and a linker which throws raises `Link.Error` reason `Failed`.
+      `Link.Event.Message`s, and a linker which throws raises `Link.Error` reason `Failed`.
 
       ```scala fuel
       typecheck
@@ -2053,7 +2053,7 @@ entry .dexEdges   the dexing edge: `Classfile` to `Dex`, driving R8's D8 through
       with `anthology.dex`) the emission directory's classfiles and the whole classpath —
       archives wholesale, directories as their enumerated `.class` files, with
       `module-info.class` excluded — and writes `main.dex.jar` into the output directory.
-      D8's errors and warnings are logged as `LinkEvent.Message`s at `warn`; a run which
+      D8's errors and warnings are logged as `Link.Event.Message`s at `warn`; a run which
       throws raises `Link.Error` reason `Failed`.
   entry .apply   the dexing edge
 

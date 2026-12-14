@@ -174,13 +174,13 @@ object SocketServer:
 
 case class SocketServer
   ( port: Int, local: Boolean = true, tls: Optional[Tls] = Unset )
-  ( using errorPage: WebserverErrorPage )
+  ( using errorPage: Httpd.ErrorPage )
 extends RequestServable:
   import SocketServer.{HeadFacts, factsOf, keepAlive, isUpgrade,
       expectsContinue, errorStatus}
 
   // The error page, for a daemon which has the server only as a neutral carrier.
-  private def errorPage0: WebserverErrorPage = errorPage
+  private def errorPage0: Httpd.ErrorPage = errorPage
 
   // Cap on the bytes an unconsumed request body will be drained before the
   // connection is closed rather than read in full to reach the next request.
@@ -539,7 +539,7 @@ extends RequestServable:
                     case _ =>
                       t""
 
-              given WebserverErrorPage = self1.errorPage0
+              given Httpd.ErrorPage = self1.errorPage0
 
               if protocol == t"h2"
               then Http2Serve.serveSession(scope0, in, out, self1.port, secure)

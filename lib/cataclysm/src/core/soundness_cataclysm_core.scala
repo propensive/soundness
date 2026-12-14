@@ -32,7 +32,7 @@
                                                                                                   */
 package soundness
 
-export cataclysm.{Css, SelectorList, Selector, PropertyDef, ValueToken, Pixels, Rems, Exs, Chs,
+export cataclysm.{Css, SelectorList, Selector, ValueToken, Pixels, Rems, Exs, Chs,
     ViewportWidths, ViewportHeights, ViewportMins, ViewportMaxes, Percents, Degrees, Radians, Turns,
     Flexes, Px, Rem, Ex, Ch, Vw, Vh, Vmin, Vmax, Cm, Mm, Pt, Pc, Pct, S, Ms, Deg, Rad, Turn, Fr,
     css, classes, ids}

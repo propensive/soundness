@@ -178,13 +178,13 @@ object Tests extends Suite("diagnostics", m"Delicious Tests"):
     . assert(_ == List
         ( Markup.Typed
             ( t"QUJD",
-              List(Placeholder(0, PlaceholderKind.LocalType, t"Play", 1, Unset, t"Play[Int]")),
+              List(Placeholder(0, Placeholder.Kind.LocalType, t"Play", 1, Unset, t"Play[Int]")),
               Rendition.Default,
               List(Markup.Textual(t"Play[Int]")) ) ))
 
     test(m"A placeholder decodes its six fields"):
       Placeholder.decode(t"3|skolem|x|0|Test.scala:5|x.type")
-    . assert(_ == Placeholder(3, PlaceholderKind.Skolem, t"x", 0, t"Test.scala:5", t"x.type"))
+    . assert(_ == Placeholder(3, Placeholder.Kind.Skolem, t"x", 0, t"Test.scala:5", t"x.type"))
 
     test(m"A placeholder with an escaped pipe decodes"):
       Placeholder.decode(t"1|error|a%007cb|0||a|b")
@@ -192,7 +192,7 @@ object Tests extends Suite("diagnostics", m"Delicious Tests"):
 
     test(m"An escaped pipe within a field decodes to a literal pipe"):
       Placeholder.decode(t"1|error|a%007cb|0||printed")
-    . assert(_ == Placeholder(1, PlaceholderKind.Error, t"a|b", 0, Unset, t"printed"))
+    . assert(_ == Placeholder(1, Placeholder.Kind.Error, t"a|b", 0, Unset, t"printed"))
 
     test(m"A non-numeric placeholder id is rejected"):
       Placeholder.decode(t"x|error|a|0||printed")
@@ -204,7 +204,7 @@ object Tests extends Suite("diagnostics", m"Delicious Tests"):
 
     test(m"An unknown placeholder kind is preserved"):
       Placeholder.decode(t"1|quantum|a|0||printed")
-    . assert(_ == Placeholder(1, PlaceholderKind.Other(t"quantum"), t"a", 0, Unset, t"printed"))
+    . assert(_ == Placeholder(1, Placeholder.Kind.Other(t"quantum"), t"a", 0, Unset, t"printed"))
 
     test(m"A placeholder reference is recognized"):
       Placeholder.reference(t"⟨scala-diag:42⟩")
@@ -233,7 +233,7 @@ object Tests extends Suite("diagnostics", m"Delicious Tests"):
 
     test(m"Substitution replaces a placeholder sentinel"):
       val placeholder =
-        Placeholder(0, PlaceholderKind.LocalType, t"Local", 0, Unset, t"Bad.Local")
+        Placeholder(0, Placeholder.Kind.LocalType, t"Local", 0, Unset, t"Bad.Local")
 
       val list = Syntax.Simple(Designator(t"scala.collection.immutable.List"))
       val syntax =
@@ -279,7 +279,7 @@ object Tests extends Suite("diagnostics", m"Delicious Tests"):
 
       test(m"A placeholder payload reifies with its placeholder substituted"):
         val placeholder =
-          Placeholder(0, PlaceholderKind.LocalType, t"Local", 0, t"Bad.scala:2", t"Bad.Local")
+          Placeholder(0, Placeholder.Kind.LocalType, t"Local", 0, t"Bad.scala:2", t"Bad.Local")
 
         reifier.syntax(Markup.Typed(placeholderPayload, List(placeholder), Rendition.Default, Nil))
         . let(_.text)

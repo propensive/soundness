@@ -1,0 +1,51 @@
+jiku 2 release
+
+@ 0 1 0 140d27366835f8f61519c27521dcb125
++       `Toolchain`, `EntryPoint`, `Link`, `Link.Event`, `Toolchain.Triple`, `NirPlugin` and the two
+
+@ 0 1 0 10a82c6324222ac90478a54b32f066f7
++     `Monitor`, a `System`, a `WorkingDirectory`, a `Tactic[Link.Error]` and a `Link.Event is
+
+@ 0 1 0 0d11d3f724862e1e042a96f7cd3034bb
++         discards them, and `Event.relay` forwards them onto a `Link.Event` channel.
+
+@ 0 2 0 1bbabdebf48021e803d5396cc2ad84c1
++     entry .relay   an `Event is Loggable` which forwards each event as a `Link.Event.Message`
++         The compile edges of a `Toolchain` are given the toolchain's `Link.Event is Loggable`,
+
+@ 0 1 0 038fb2537052d2621ae47a4ecd2512ba
++         logged at the same level as a `Link.Event.Message`. It captures whatever the link
+
+@ 0 1 0 16c49e9074f4956513d264221b844146
++       `Link.Event.Start` before the first tool and `Link.Event.Linked` with the output's path
+
+@ 0 1 0 1a4d2de65a1abe7c0680702582d7ca3a
++             ( using Tactic[Link.Error], (Link.Event is Loggable)^ )
+
+@ 0 1 0 05ca653d52e746c6018e50336d07ce80
++         `Link.Event`s.
+
+@ 0 11 0 06c6248c9765cc351456d2ca7ae6ce06
++   entry .Event   what a toolchain logs as it links: start, each message, and the output's path
++     detail
++         Every `Link.Event` carries the `Log.Compiler` tag. `Toolchain#produce` logs `Start` at
++         `info` before the first tool and `Linked(path)` at `info` after the last; every tool
++         relays its linker's own output as `Message(message)` — the Scala.js linker's errors and
++         warnings at `warn`, its info at `info` and the rest at `fine`; D8's errors and warnings
++         at `warn`; and, through `Compiler.Event.relay`, a compile edge's `Compiler.Event`s at their
++         own levels. A `Link.Event is Loggable` must be in scope for every `produce`.
++     entry .communicable   renders each event as a message
++         _starting linking_, _the linker reported: `message`_ and _linked output written to
++         `path`_.
+
+@ 0 1 0 180db221368bebc31f25104156401b74
++       `Compiler.Event`s onto the toolchain's `Link.Event` channel, and maps the result: a
+
+@ 0 1 0 000c61b8cf5679191b580b52e8f6aa8a
++       toolchain's `Link.Event` channel, and maps a failure to `Link.Error` reason
+
+@ 0 1 0 1bc03865f36e97dd0784c57ddf0b1d05
++       `Link.Event.Message`s, and a linker which throws raises `Link.Error` reason `Failed`.
+
+@ 0 1 0 1ebacc993869b4c700a1382f0c80b0d4
++       D8's errors and warnings are logged as `Link.Event.Message`s at `warn`; a run which

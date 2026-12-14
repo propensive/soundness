@@ -13,7 +13,7 @@ frame
 
       def turn(folio: Path on Local): Unit =
         PdfFile(folio).open(Read): doc ?=>
-          doc.setRotation(doc.page(Prim), Page.Rotation.Quarter)
+          doc.setRotation(doc.page(Prim), Pdf.Page.Rotation.Quarter)
 frame
   label The document, opened for writing
   highlight Read..Write  the grant which every edit asks for
@@ -22,7 +22,7 @@ frame
 
       def turn(folio: Path on Local): Unit =
         PdfFile(folio).open(Read & Write): doc ?=>
-          doc.setRotation(doc.page(Prim), Page.Rotation.Quarter)
+          doc.setRotation(doc.page(Prim), Pdf.Page.Rotation.Quarter)
 ##
 ```
 

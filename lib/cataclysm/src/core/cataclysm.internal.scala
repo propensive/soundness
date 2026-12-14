@@ -295,7 +295,7 @@ object internal:
   // `Unset` if a value of VDS type `topic` is acceptable for `property`; otherwise
   // a `Message` describing why not (unknown property, or wrong value type).
   def propertyIssue(property: Text, topic: Text): Optional[Message] =
-    PropertyDef.of(property).lay(m"$property is not a known CSS property"): definition =>
+    Css.Property.of(property).lay(m"$property is not a known CSS property"): definition =>
       // A wildcard topic (the CSS-wide keywords) is valid for any known property.
       if topic == t"*" then Unset
       else sample(topic).lay(Unset):

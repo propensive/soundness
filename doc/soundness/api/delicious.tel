@@ -50,7 +50,7 @@ detail
     becomes a crash: a payload which cannot be unpickled falls back to the compiler's own
     text. The library is split into three source sets:
 
-    - `delicious.core` — `Markup`, `SemanticMessage`, `Placeholder`, `PlaceholderKind` and
+    - `delicious.core` — `Markup`, `SemanticMessage`, `Placeholder`, `Placeholder.Kind` and
       `Rendition`: pure parsing, depending on nothing but text, and available on every
       platform.
     - `delicious.scala` — `Reifier` and the `render` extension, which embed the Scala
@@ -179,11 +179,11 @@ entry .Placeholder   what stood in for a part of a type the compiler could not p
       import soundness.*
 
       Placeholder.decode(t"3|skolem|x|0|Test.scala:5|x.type")
-      // Placeholder(3, PlaceholderKind.Skolem, t"x", 0, t"Test.scala:5", t"x.type")
+      // Placeholder(3, Placeholder.Kind.Skolem, t"x", 0, t"Test.scala:5", t"x.type")
       Placeholder.reference(t"⟨scala-diag:42⟩")          // 42
       Placeholder.escaped(t"⟨scala-diag:esc:real text⟩")  // t"real text"
       ```
-  refer delicious.PlaceholderKind
+  refer delicious.Placeholder.Kind
   refer delicious.Reifier
   entry .Prefix   the reserved prefix of a placeholder sentinel, `⟨scala-diag:`
       A genuine string-literal type which happens to start with it is escaped by the
@@ -197,7 +197,7 @@ entry .Placeholder   what stood in for a part of a type the compiler could not p
       The fields are the number, the kind, the name, the arity, where it was defined (which
       may be empty) and the printed text, each percent-encoded where it would otherwise
       hold a `|`. A non-numeric number, or too few or too many fields, gives `Unset`;
-      an unknown kind is kept as `PlaceholderKind.Other`.
+      an unknown kind is kept as `Placeholder.Kind.Other`.
   entry #id   the placeholder's number, as the sentinel refers to it
   entry #kind   what was replaced: a local type or term, an error, a type variable or a skolem
   entry #name   the name of what was replaced
@@ -205,22 +205,22 @@ entry .Placeholder   what stood in for a part of a type the compiler could not p
   entry #definedAt   where it was defined, as the compiler recorded it, or `Unset`
   entry #printed   the text the compiler printed for it, used in its place when rendering
 
-entry .PlaceholderKind   the kind of thing a placeholder replaced
-  detail
-      `PlaceholderKind(text)` reads a kind from its wire name:
+  entry .Kind   the kind of thing a placeholder replaced
+    detail
+        `Placeholder.Kind(text)` reads a kind from its wire name:
 
-      ```tabular
-      column  Case
-      column  Wire name
-      column  Replaced
-      row  `LocalType`  `local-type`  a type definition local to the compilation
-      row  `LocalTerm`  `local-term`  a term definition local to the compilation
-      row  `Error`  `error`  an error type
-      row  `Typevar`  `typevar`  an uninstantiated type variable
-      row  `Skolem`  `skolem`  a skolem
-      row  `Other(kind)`  anything else  a kind this library does not know, keeping the compiler's text
-      ```
-  entry .apply   a kind from its wire name, with an unknown name kept as `Other`
+        ```tabular
+        column  Case
+        column  Wire name
+        column  Replaced
+        row  `LocalType`  `local-type`  a type definition local to the compilation
+        row  `LocalTerm`  `local-term`  a term definition local to the compilation
+        row  `Error`  `error`  an error type
+        row  `Typevar`  `typevar`  an uninstantiated type variable
+        row  `Skolem`  `skolem`  a skolem
+        row  `Other(kind)`  anything else  a kind this library does not know, keeping the compiler's text
+        ```
+    entry .apply   a kind from its wire name, with an unknown name kept as `Other`
 
 entry .Rendition   the form a symbol reference is presented in: default, declaration, located or full
   detail
@@ -275,7 +275,7 @@ entry .Reifier   unpickles the TASTy types in semantic diagnostics back into ste
       ```scala
       import soundness.*
 
-      val placeholder = Placeholder(0, PlaceholderKind.LocalType, t"Local", 0, Unset, t"Bad.Local")
+      val placeholder = Placeholder(0, Placeholder.Kind.LocalType, t"Local", 0, Unset, t"Bad.Local")
       val list = Syntax.Simple(Designator(t"scala.collection.immutable.List"))
       val syntax = Syntax.Application(list, List(Syntax.Primitive(t"\"⟨scala-diag:0⟩\"")), false)
       Reifier.substitute(syntax, List(placeholder))

@@ -46,6 +46,15 @@ import symbolism.*
 import vacuous.*
 
 object Writing:
+  class Builder(size: Optional[Int] = Unset) extends anticipation.Builder[Writing]:
+    private val builder: jl.StringBuilder = size.lay(jl.StringBuilder())(jl.StringBuilder(_))
+
+    protected def put(writing: Writing): Unit = builder.append(writing.text.s)
+    protected def putChar(char: Char): Unit = builder.append(char)
+    protected def wipe(): Unit = builder.setLength(0)
+    protected def result(): Writing = Writing(String(builder).tt)
+    def length: Int = builder.length
+
   def apply(text: Text): Writing = new Writing(text, GraphemeBreak.boundaries(text))
 
   val empty: Writing = new Writing(Text(""), Array(0))
@@ -130,7 +139,7 @@ object Writing:
 
       if foundChar < 0 then Unset else writing.boundaries.where(_ == foundChar)
 
-    def builder(size: Optional[Int]): Builder[Writing] = WritingBuilder(size)
+    def builder(size: Optional[Int]): anticipation.Builder[Writing] = Builder(size)
 
     def segment(writing: Writing, interval: Interval): Writing =
       val limit = length(writing)
@@ -158,12 +167,3 @@ object Writing:
     def graphemeCount: Int = writing.boundaries.length - 1
 
 case class Writing(text: Text, boundaries: Array[Int]^{})
-
-class WritingBuilder(size: Optional[Int] = Unset) extends Builder[Writing]:
-  private val builder: jl.StringBuilder = size.lay(jl.StringBuilder())(jl.StringBuilder(_))
-
-  protected def put(writing: Writing): Unit = builder.append(writing.text.s)
-  protected def putChar(char: Char): Unit = builder.append(char)
-  protected def wipe(): Unit = builder.setLength(0)
-  protected def result(): Writing = Writing(String(builder).tt)
-  def length: Int = builder.length

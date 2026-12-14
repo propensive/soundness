@@ -67,7 +67,7 @@ object kotlincEdges:
         entryPoints: List[EntryPoint],
         out:         Path on Local )
       ( using Monitor, System, WorkingDirectory )
-      ( using tactic: Tactic[Link.Error], linkEvents: LinkEvent is Loggable )
+      ( using tactic: Tactic[Link.Error], linkEvents: Link.Event is Loggable )
     :   Deliverable =
 
       val (sources, classpath) = input.sources(Universe.Classfile)

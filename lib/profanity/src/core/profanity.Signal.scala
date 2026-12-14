@@ -43,6 +43,9 @@ import vacuous.*
 // and a Windows close, logoff or shutdown event carries the time the system allows before it
 // ends the process regardless. A signal raised on the process itself carries nothing.
 object Signal:
+  enum Response derives Discernible:
+    case Accept, Reject, Defer
+
   given showable: Signal is Showable = signal => signal.interrupt match
     case unix: UnixSignal       => unix.shortName
     case windows: WindowsSignal => windows.shortName

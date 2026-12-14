@@ -98,7 +98,7 @@ trait SyntaxMatching:
     case List(ValueToken.Ident(value)) => globalKeywords(value.lower)
     case _                             => false
 
-  def check(property: PropertyDef, value: Text)(using Tactic[Css.Error]): Outcome =
+  def check(property: Css.Property, value: Text)(using Tactic[Css.Error]): Outcome =
     check(property.grammar, value)
 
   def check(grammar: Css.Syntax, value: Text)(using Tactic[Css.Error]): Outcome =
@@ -223,8 +223,8 @@ trait SyntaxMatching:
         case _                  => primitive(name, tokens)
 
     private def propertyMatch(name: Text, tokens: List[ValueToken]): List[List[ValueToken]] =
-      PropertyDef.of(name) match
-        case property: PropertyDef =>
+      Css.Property.of(name) match
+        case property: Css.Property =>
           guarded(t"<$name>", consume(property.grammar, tokens))
 
         case _ =>

@@ -45,8 +45,7 @@ import gossamer.*
 import parasite.*
 import prepositional.*
 import quantitative.*
-import rudiments.each
-import rudiments.map
+import rudiments.*
 import spectacular.*
 import symbolism.*
 import turbulence.*
@@ -54,6 +53,68 @@ import vacuous.*
 import zephyrine.*
 
 object Css:
+  object Property:
+    // Every known CSS property, from the string tables compiled from the bundled dataset at build
+    // time (`CssData`); only each entry's `syntax` is kept.
+    lazy val list: List[Css.Property] = table(CssData.propertyNames, CssData.propertySyntaxes)
+
+    private def table(names: Array[String], syntaxes: Array[String]): List[Css.Property] =
+      List.tabulate(names.length): index =>
+        Css.Property(names.readUnchecked(index).tt, syntaxes.readUnchecked(index).tt)
+
+    // The same properties keyed by name in a `Dictionary` for fast lookup.
+    lazy val all: Dictionary[Css.Property] =
+      val pairs = list.map: property => (property.name, property)
+
+      Dictionary(pairs*)
+
+    // The definition of the named property, or `Unset` if it is not a recognized
+    // CSS property. Custom properties (names beginning with `--`) are the caller's
+    // responsibility — they are valid but have no definition here.
+    def of(name: Text): Optional[Css.Property] = all(name)
+
+    // The grammar of `src` in `@font-face` in the dataset admits only the quoted form of a
+    // format, `format("woff2")`. CSS Fonts 4 also has the keyword form, `format(woff2)`, and
+    // `tech(…)`, which are in wide use, so that one descriptor's grammar is written here.
+    private def fontSource: Text =
+      val remote =
+        t"<url> [ format( [ <string> | <custom-ident> ]# ) ]? [ tech( <custom-ident># ) ]?"
+
+      t"[ $remote | local( <family-name> ) ]#"
+
+    // Every known descriptor of an at-rule, from the bundled `css/at-rules.json`, keyed as
+    // `rule/descriptor` (`font-face/src`). A descriptor is declared like a property, but
+    // is valid only in the block of its at-rule, and has a grammar of its own there.
+    lazy val descriptors: Dictionary[Css.Property] = Dictionary(descriptorList*)
+
+    private[cataclysm] lazy val descriptorList: List[(Text, Css.Property)] =
+      table(CssData.descriptorNames, CssData.descriptorSyntaxes).map: descriptor =>
+        val name = descriptor.name.s.substring(descriptor.name.s.indexOf('/') + 1).nn.tt
+        val syntax = if descriptor.name == t"font-face/src" then fontSource else descriptor.syntax
+
+        (descriptor.name, Css.Property(name, syntax))
+
+    // The definition of the descriptor `name` of the at-rule `rule` (its name without the
+    // `@`), or `Unset` if that at-rule has no such descriptor.
+    def descriptor(rule: Text, name: Text): Optional[Css.Property] = descriptors(t"$rule/$name")
+
+    // Whether the at-rule `rule` is one whose block holds descriptors the dataset defines.
+    def descriptive(rule: Text): Boolean = rule match
+      case t"font-face" | t"counter-style" | t"font-palette-values" | t"page" | t"property"
+      | t"view-transition" =>
+        true
+
+      case _ =>
+        false
+
+  // The definition of a single CSS property, or of a descriptor of an at-rule, taken from the
+  // bundled MDN `mdn/data` dataset (`css/properties.json` and `css/at-rules.json`, CC0).
+  // `syntax` is the raw value grammar (CSS Value Definition Syntax); `grammar` is its parsed
+  // form, computed on demand.
+  case class Property(name: Text, syntax: Text) derives Discernible:
+    // The bundled dataset's grammars all parse (the test suite checks every entry).
+    lazy val grammar: Css.Syntax = unsafely(SyntaxParser.parse(syntax))
+
   // Reading a stylesheet accumulates every `Css.Error` (unknown property, invalid
   // or unsupported value, …) instead of stopping at the first: the parse runs
   // inside a `track`, and any errors are folded into a single `Css.Errors` raised

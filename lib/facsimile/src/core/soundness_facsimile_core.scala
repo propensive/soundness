@@ -32,7 +32,7 @@
                                                                                                   */
 package soundness
 
-export facsimile.{Annotation, Bookmark, Cos, Page, Pdf, Print, TextRun, pdf, set,
+export facsimile.{Cos, Pdf, Print, TextRun, pdf, set,
     allocate, newStream, free, setContents, setRotation, setBox, setPageEntry, appendPage,
     removePage, setInfo, setBookmarks, setAnnotations, addLink, embedFont, useFont, addResource,
     winAnsi}
