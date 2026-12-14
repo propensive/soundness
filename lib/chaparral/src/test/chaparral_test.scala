@@ -137,8 +137,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
     given Clock = new Clock():
       def apply(): Instant over Unix = Instant.of[Unix](time.get())
 
-    // [test-harness] a logger which keeps what it is given, for the test to read
-    given (Acme.Event is Loggable) = scala.caps.unsafe.unsafeAssumePure:
+    given (Acme.Event is Loggable) =
       new Loggable:
         type Self = Acme.Event
         def log(level: Log.Level, timestamp: Long, event: => Acme.Event): Unit = events.add(event)

@@ -243,9 +243,7 @@ private[facsimile] object PdfWriter:
 
     entries.each: (key, value) =>
       ascii(t" /$key ")
-      // The writer thunks share only this append pass's own accumulators.
-      // [by-name-receiver] writer thunk arguments share append accumulators
-      scala.caps.unsafe.unsafeAssumeSeparate(appendObject(pdf, raw, ascii, value))
+      appendObject(pdf, raw, ascii, value)
 
     pdf.xref.startxref.let: previous => ascii(t" /Prev $previous")
 

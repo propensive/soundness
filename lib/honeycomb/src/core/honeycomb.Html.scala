@@ -1216,12 +1216,7 @@ object Html extends Tag.Container
 
     // Optional callback invoked for null-placeholder holes during macro
     // interpolation. Default no-op.
-    // Untracked: the macro-expansion callback is installed and invoked only within
-    // one `parseHtml` call.
-    // [field-purity] macro hole callback var on parser
-    @caps.unsafe.untrackedCaptures
-    // Pure-typed: the (sealed) callback closes only over the macro's hole map.
-    var callback: Optional[(Ordinal, Hole) -> Unit] = Unset
+    var callback: (Ordinal, Hole) => Unit = (_, _) => ()
 
     // Cursor-compat helpers so the algorithm body stays close to the
     // original cursor-based code.
@@ -1433,7 +1428,7 @@ object Html extends Tag.Container
 
       @tailrec
       def value(mark: Mark): BaseText = lay(fail(ExpectedMore)):
-        case '\u0000' => callback.let(_(position.toInt.z, Hole.Text)) yet next() yet value(mark)
+        case '\u0000' => callback(position.toInt.z, Hole.Text) yet next() yet value(mark)
 
         case '"' =>
           cloneTo(mark, begin())(buffer)
@@ -1509,7 +1504,7 @@ object Html extends Tag.Container
             case '>' | '/' => done = true
 
             case '\u0000' =>
-              callback.let(_(position.toInt.z, Hole.Tagbody))
+              callback(position.toInt.z, Hole.Tagbody)
               next()
               skip()
               state.attrAppend(n, "\u0000", null)
@@ -1559,7 +1554,7 @@ object Html extends Tag.Container
                   case '\'' => next() yet singleQuoted(begin())
 
                   case '\u0000' =>
-                    callback.let(_(position.toInt.z, Hole.Attribute(tag, key2)))
+                    callback(position.toInt.z, Hole.Attribute(tag, key2))
                     next() yet t"\u0000"
 
                   case _ =>
@@ -1731,7 +1726,7 @@ object Html extends Tag.Container
             case _   => comment(mark)
 
         case '\u0000' =>
-          callback.let(_(position.toInt.z, Hole.Comment))
+          callback(position.toInt.z, Hole.Comment)
           next() yet comment(mark)
 
         case char =>
@@ -1855,7 +1850,7 @@ object Html extends Tag.Container
 
         lay(finish(parent, map, count)):
           case '\u0000' =>
-            callback.let(_(position.toInt.z, Hole.Node(parent.label)))
+            callback(position.toInt.z, Hole.Node(parent.label))
             next()
             state.append(Text("\u0000"))
             read(parent, admissible, map, count + 1)
@@ -1915,7 +1910,7 @@ object Html extends Tag.Container
               next()
 
               if lay(false)(_ == '\u0000') then
-                callback.let(_(position.toInt.z, Hole.Element(parent.label)))
+                callback(position.toInt.z, Hole.Element(parent.label))
                 content = t"\u0000"
                 node()
                 expect('>')
@@ -2180,9 +2175,7 @@ object Html extends Tag.Container
   :   Html =
 
     val parser = HtmlParser.fromIterator(input, permissive = false)
-    // Sealed into the untracked field: the callback lives only for this parse.
-    // [field-purity] callback sealed into untracked parser field
-    parser.callback = caps.unsafe.unsafeAssumePure(callback)
+    parser.callback = callback.or((_, _) => ())
     parser.parseHtml(root, doctypes)
 
   // `this.` throughout the nodes: `object Html` is itself a `Tag.Container`, so its own `Topic`,

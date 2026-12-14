@@ -1721,19 +1721,12 @@ object Tui:
       paint()
 
       design.period.let: period =>
-        // The repaint task captures this `Inlay`, which also owns the `Monitor` the task is spawned
-        // against, and separation checking rejects the overlap. They are the same single-owner
-        // session: the task is started here, stopped by `finish`, and touches nothing else — so the
-        // assertion is local and its scope is the object's own lifetime. (`form` makes the same
-        // assertion, for the same reason, around the alternate-screen session.)
-        // [by-name-receiver] async body captures Inlay owning the Monitor
-        scala.caps.unsafe.unsafeAssumeSeparate:
-          async:
-            while live() do
-              snooze(period.toDouble*Milli(Second))
-              paint()
+        async:
+          while live() do
+            snooze(period.toDouble*Milli(Second))
+            paint()
 
-          ()
+        ()
 
     // Erase the block and leave the cursor where it started, so whatever the caller prints next
     // begins on a clean line.

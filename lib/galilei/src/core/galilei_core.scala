@@ -292,10 +292,7 @@ extension [plane: Filesystem](path: Path on plane)
   (using Tactic[Io.Error], (Io.Event is Loggable)^)
   :   Path on plane =
 
-    // Created and consumed under the same ambient tactic; no aliased writer.
-    // [by-name-receiver] by-name operation shares tactic with option receiver
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      deleteRecursively.conditionally(path)(backend.delete(path))
+    deleteRecursively.conditionally(path)(backend.delete(path))
 
     Log.info(Io.Event.Delete(path.show))
     path
@@ -306,10 +303,7 @@ extension [plane: Filesystem](path: Path on plane)
     ( using (Io.Event is Loggable)^ )
   :   Path on plane =
 
-    // As above: same ambient tactic on both sides.
-    // [by-name-receiver] by-name operation shares tactic with option receiver
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      deleteRecursively.conditionally(path)(backend.deleteIfExists(path))
+    deleteRecursively.conditionally(path)(backend.deleteIfExists(path))
 
     Log.info(Io.Event.Delete(path.show))
     path
@@ -334,12 +328,9 @@ extension [plane: Filesystem](path: Path on plane)
   (using Tactic[Io.Error], (Io.Event is Loggable)^)
   :   Path on plane =
 
-    // Created and consumed under the same ambient tactic; no aliased writer.
-    // [by-name-receiver] by-name operation shares tactic with option receiver
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      createParents(destination):
-        overwritePreexisting(destination):
-          backend.hardLink(destination, path)
+    createParents(destination):
+      overwritePreexisting(destination):
+        backend.hardLink(destination, path)
 
     Log.info(Io.Event.HardLink(path.show, destination.show))
     destination
@@ -360,13 +351,10 @@ extension [plane: Filesystem](path: Path on plane)
   (using Tactic[Io.Error], (Io.Event is Loggable)^)
   :   Path on plane =
 
-    // Created and consumed under the same ambient tactic; no aliased writer.
-    // [by-name-receiver] by-name operation shares tactic with option receiver
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      createParents(destination):
-        overwritePreexisting(destination):
-          summon[FilesystemBackend on plane]
-          . copy(path, destination, dereferenceSymlinks.dereference)
+    createParents(destination):
+      overwritePreexisting(destination):
+        summon[FilesystemBackend on plane]
+        . copy(path, destination, dereferenceSymlinks.dereference)
 
     Log.info(Io.Event.Copy(path.show, destination.show))
     destination
@@ -395,12 +383,9 @@ extension [plane: Filesystem](path: Path on plane)
   (using Tactic[Io.Error], (Io.Event is Loggable)^)
   :   Path on plane =
 
-    // Created and consumed under the same ambient tactic; no aliased writer.
-    // [by-name-receiver] by-name operation shares tactic with option receiver
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      createParents(destination):
-        overwritePreexisting(destination):
-          backend.move(path, destination, moveAtomically.atomic, dereferenceSymlinks.dereference)
+    createParents(destination):
+      overwritePreexisting(destination):
+        backend.move(path, destination, moveAtomically.atomic, dereferenceSymlinks.dereference)
 
     Log.info(Io.Event.Move(path.show, destination.show))
     destination
@@ -426,12 +411,9 @@ extension [plane: Filesystem](path: Path on plane)
   (using Tactic[Io.Error], (Io.Event is Loggable)^)
   :   Path on plane =
 
-    // Created and consumed under the same ambient tactic; no aliased writer.
-    // [by-name-receiver] by-name operation shares tactic with option receiver
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      createParents(destination):
-        overwritePreexisting(destination):
-          backend.symlink(destination, path)
+    createParents(destination):
+      overwritePreexisting(destination):
+        backend.symlink(destination, path)
 
     Log.info(Io.Event.Symlink(destination.show, path.show))
     destination

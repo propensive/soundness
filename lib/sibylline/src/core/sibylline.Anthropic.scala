@@ -87,16 +87,13 @@ object Anthropic:
     def session[result](target: Anthropic)(lambda: (session: Result) ?=> result): result =
       // Nothing needs tearing down when the scope ends: the Messages API is stateless per
       // request, so the session is only memory, reclaimed with the handle.
-      // The dialect is laundered pure at this one boundary, as `LspSessional.exchange` does
-      // with its connection: it is built from the same tactic and HTTP capabilities the
-      // session itself holds, so tracking it doubles every capability into an overlap, while
-      // confinement is already guaranteed by the session's fresh `Result` capability, which
-      // the block cannot leak. Passed directly rather than bound to a `val`: a binding would
+      // The dialect is built from the same tactic and HTTP capabilities the session itself
+      // holds; confinement is guaranteed by the session's fresh `Result` capability, which the
+      // block cannot leak. Passed directly rather than bound to a `val`: a binding would
       // demote the stateful handle to a read-only alias `Session^{any}` cannot subsume.
       lambda
         ( using Llm.Session
-            // [construction-fresh] dialect laundered; confinement by fresh Result
-            ( caps.unsafe.unsafeAssumePure(AnthropicDialect(target)), target.system,
+            ( AnthropicDialect(target), target.system,
                 target.tools, target.settings, target.priming ) )
 
   given sessional

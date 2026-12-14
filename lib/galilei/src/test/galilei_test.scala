@@ -246,12 +246,10 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         test(m"An opened directory can write and read back an entry"):
           unsafely:
-            // [by-name-receiver] open lambda shares ambient tactic with receiver
-            scala.caps.unsafe.unsafeAssumeSeparate:
-             root.open[Directory](Read & Write): dir ?=>
-              val target = dir / "greeting.txt"
-              target.overwrite(t"Hello directory")
-              target.contents[Text]
+            root.open[Directory](Read & Write): dir ?=>
+             val target = dir / "greeting.txt"
+             target.overwrite(t"Hello directory")
+             target.contents[Text]
         . check(_ == t"Hello directory")
 
         test(m"An entry is extant after writing, and a missing one is not"):
@@ -262,21 +260,17 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         test(m"The entries of the directory root are listed"):
           unsafely:
-            // [by-name-receiver] open lambda shares ambient tactic with receiver
-            scala.caps.unsafe.unsafeAssumeSeparate:
-             root.open[Directory](): dir ?=>
-              dir.base.entries.to[List].map(_.name)
+            root.open[Directory](): dir ?=>
+             dir.base.entries.to[List].map(_.name)
         . check(_ == List(t"greeting.txt"))
 
         test(m"A removed entry is no longer extant"):
           unsafely:
-            // [by-name-receiver]
-            scala.caps.unsafe.unsafeAssumeSeparate:
-             root.open[Directory](Read & Write): dir ?=>
-              val doomed = dir / "doomed.txt"
-              doomed.overwrite(t"temporary")
-              doomed.remove()
-              doomed.extant()
+            root.open[Directory](Read & Write): dir ?=>
+             val doomed = dir / "doomed.txt"
+             doomed.overwrite(t"temporary")
+             doomed.remove()
+             doomed.extant()
         . check(_ == false)
 
         test(m"Opening a non-directory raises Io.Error"):
@@ -435,10 +429,8 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           unsafely:
             val target: Path on Linux = base / "authored"
 
-            // [by-name-receiver] create lambda shares ambient tactic with receiver
-            scala.caps.unsafe.unsafeAssumeSeparate:
-             target.create[Directory](): dir ?=>
-              (dir / "inner.txt").overwrite(t"hello")
+            target.create[Directory](): dir ?=>
+             (dir / "inner.txt").overwrite(t"hello")
 
             val inner: Path on Linux = target / "inner.txt"
             inner.read[Text]
@@ -449,11 +441,9 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
             val target: Path on Linux = base / "doomed-dir"
 
             capture[Io.Error]:
-              // [by-name-receiver] create lambda shares ambient tactic with receiver
-              scala.caps.unsafe.unsafeAssumeSeparate:
-               target.create[Directory](): dir ?=>
-                (dir / "x.txt").overwrite(t"data")
-                abort(Io.Error(target, Io.Error.Operation.Write, Io.Error.Reason.Unsupported))
+              target.create[Directory](): dir ?=>
+               (dir / "x.txt").overwrite(t"data")
+               abort(Io.Error(target, Io.Error.Operation.Write, Io.Error.Reason.Unsupported))
 
             target.existent()
         . check(_ == false)
@@ -473,11 +463,9 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
             val target: Path on Linux = base / "doomed.txt"
 
             capture[Io.Error]:
-              // [by-name-receiver] create lambda shares ambient tactic with receiver
-              scala.caps.unsafe.unsafeAssumeSeparate:
-               target.create[File](): handle ?=>
-                handle.write(Chain(t"data".in[Data]))
-                abort(Io.Error(target, Io.Error.Operation.Write, Io.Error.Reason.Unsupported))
+              target.create[File](): handle ?=>
+               handle.write(Chain(t"data".in[Data]))
+               abort(Io.Error(target, Io.Error.Operation.Write, Io.Error.Reason.Unsupported))
 
             target.existent()
         . check(_ == false)
@@ -1050,21 +1038,17 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         test(m"Overlapping Read opens coexist"):
           unsafely:
-            // [test-harness] test nests overlapping opens to exercise locking
-            scala.caps.unsafe.unsafeAssumeSeparate:
-             outer.open[Directory](): a ?=>
-              inner.open[Directory](): b ?=>
-                true
+            outer.open[Directory](): a ?=>
+             inner.open[Directory](): b ?=>
+               true
         . check(_ == true)
 
         test(m"An Exclusive open conflicts with an overlapping open"):
           import errorDiagnostics.emptyDiagnostics
           unsafely:
             capture[Io.Error]:
-              // [test-harness] test nests overlapping opens to exercise locking
-              scala.caps.unsafe.unsafeAssumeSeparate:
-               outer.open[Directory](): a ?=>
-                inner.open[Directory](Read & Exclusive) { () }
+              outer.open[Directory](): a ?=>
+               inner.open[Directory](Read & Exclusive) { () }
             . reason
         . check(_ == Io.Error.Reason.Busy)
 
@@ -1072,20 +1056,16 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           import errorDiagnostics.emptyDiagnostics
           unsafely:
             capture[Io.Error]:
-              // [test-harness] test nests overlapping opens to exercise locking
-              scala.caps.unsafe.unsafeAssumeSeparate:
-                outer.open[Directory](Read & Exclusive): a ?=>
-                  inner.open[Directory]() { () }
+              outer.open[Directory](Read & Exclusive): a ?=>
+                inner.open[Directory]() { () }
             . reason
         . check(_ == Io.Error.Reason.Busy)
 
         test(m"An Exclusive open of a sibling does not conflict"):
           unsafely:
-            // [test-harness]
-            scala.caps.unsafe.unsafeAssumeSeparate:
-              outer.open[Directory](Read & Exclusive): a ?=>
-                sibling.open[Directory](Read & Exclusive): b ?=>
-                  true
+            outer.open[Directory](Read & Exclusive): a ?=>
+              sibling.open[Directory](Read & Exclusive): b ?=>
+                true
         . check(_ == true)
 
         test(m"An Exclusive scope is released when it ends"):
@@ -1209,28 +1189,22 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         test(m"A second Exclusive open of the same file is Busy"):
           unsafely:
             capture[Io.Error]:
-              // [test-harness] test nests overlapping opens to exercise locking
-              scala.caps.unsafe.unsafeAssumeSeparate:
-                target.open[File](Read & Exclusive): a ?=>
-                  target.open[File](Read & Exclusive) { () }
+              target.open[File](Read & Exclusive): a ?=>
+                target.open[File](Read & Exclusive) { () }
             . reason
         . check(_ == Io.Error.Reason.Busy)
 
         test(m"Ordinary Read opens of one file coexist"):
           unsafely:
-            // [test-harness]
-            scala.caps.unsafe.unsafeAssumeSeparate:
-              target.open[File](Read): a ?=>
-                target.open[File](Read) { true }
+            target.open[File](Read): a ?=>
+              target.open[File](Read) { true }
         . check(_ == true)
 
         test(m"An Exclusive file open conflicts with an enclosing Exclusive directory scope"):
           unsafely:
             capture[Io.Error]:
-              // [test-harness]
-              scala.caps.unsafe.unsafeAssumeSeparate:
-                lockDir.open[Directory](Read & Exclusive): a ?=>
-                  target.open[File](Read & Exclusive) { () }
+              lockDir.open[Directory](Read & Exclusive): a ?=>
+                target.open[File](Read & Exclusive) { () }
             . reason
         . check(_ == Io.Error.Reason.Busy)
 
@@ -1389,29 +1363,23 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         test(m"Shared opens of one file coexist"):
           unsafely:
-            // [test-harness] test nests overlapping opens to exercise locking
-            scala.caps.unsafe.unsafeAssumeSeparate:
-              shared.open[File](Read & Shared): a ?=>
-                shared.open[File](Read & Shared) { true }
+            shared.open[File](Read & Shared): a ?=>
+              shared.open[File](Read & Shared) { true }
         . check(_ == true)
 
         test(m"An Exclusive open cannot join a Shared one"):
           unsafely:
             capture[Io.Error]:
-              // [test-harness]
-              scala.caps.unsafe.unsafeAssumeSeparate:
-                shared.open[File](Read & Shared): a ?=>
-                  shared.open[File](Read & Exclusive) { () }
+              shared.open[File](Read & Shared): a ?=>
+                shared.open[File](Read & Exclusive) { () }
             . reason
         . check(_ == Io.Error.Reason.Busy)
 
         test(m"A Shared open cannot join an Exclusive one"):
           unsafely:
             capture[Io.Error]:
-              // [test-harness] test nests overlapping opens to exercise locking
-              scala.caps.unsafe.unsafeAssumeSeparate:
-                shared.open[File](Read & Exclusive): a ?=>
-                  shared.open[File](Read & Shared) { () }
+              shared.open[File](Read & Exclusive): a ?=>
+                shared.open[File](Read & Shared) { () }
             . reason
         . check(_ == Io.Error.Reason.Busy)
 
@@ -1435,12 +1403,10 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
             val waiter = java.lang.Thread(runnable)
 
-            // [test-harness] test races thread against held exclusive open
-            scala.caps.unsafe.unsafeAssumeSeparate:
-              awaited.open[File](Read & Exclusive): a ?=>
-                waiter.start()
-                java.lang.Thread.sleep(300)
-                order.add("releasing") yet ()
+            awaited.open[File](Read & Exclusive): a ?=>
+              waiter.start()
+              java.lang.Thread.sleep(300)
+              order.add("releasing") yet ()
 
             waiter.join(5000)
             var seen = scala.List[String]()
@@ -1466,28 +1432,22 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
         test(m"Overlapping exclusive slices conflict"):
           unsafely:
             capture[Io.Error]:
-              // [test-harness] test nests overlapping opens to exercise locking
-              scala.caps.unsafe.unsafeAssumeSeparate:
-                Slice(sliced, 0L, 8L).open[File](Read & Exclusive): a ?=>
-                  Slice(sliced, 4L, 8L).open[File](Read & Exclusive) { () }
+              Slice(sliced, 0L, 8L).open[File](Read & Exclusive): a ?=>
+                Slice(sliced, 4L, 8L).open[File](Read & Exclusive) { () }
             . reason
         . check(_ == Io.Error.Reason.Busy)
 
         test(m"Disjoint exclusive slices coexist"):
           unsafely:
-            // [test-harness]
-            scala.caps.unsafe.unsafeAssumeSeparate:
-              Slice(sliced, 0L, 4L).open[File](Read & Exclusive): a ?=>
-                Slice(sliced, 8L, 4L).open[File](Read & Exclusive) { true }
+            Slice(sliced, 0L, 4L).open[File](Read & Exclusive): a ?=>
+              Slice(sliced, 8L, 4L).open[File](Read & Exclusive) { true }
         . check(_ == true)
 
         test(m"A whole-file Exclusive open conflicts with any slice"):
           unsafely:
             capture[Io.Error]:
-              // [test-harness]
-              scala.caps.unsafe.unsafeAssumeSeparate:
-                sliced.open[File](Read & Exclusive): a ?=>
-                  Slice(sliced, 0L, 4L).open[File](Read & Exclusive) { () }
+              sliced.open[File](Read & Exclusive): a ?=>
+                Slice(sliced, 0L, 4L).open[File](Read & Exclusive) { () }
             . reason
         . check(_ == Io.Error.Reason.Busy)
 

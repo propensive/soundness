@@ -80,12 +80,10 @@ object OpenAI:
     type Result = Llm.Session^
 
     def session[result](target: OpenAI)(lambda: (session: Result) ?=> result): result =
-      // The dialect is laundered pure at this one boundary, exactly as in
-      // `Anthropic.Sessional`: confinement is the fresh `Result` capability's job.
+      // As in `Anthropic.Sessional`: confinement is the fresh `Result` capability's job.
       lambda
         ( using Llm.Session
-            // [construction-fresh] dialect laundered; confinement by fresh Result
-            ( caps.unsafe.unsafeAssumePure(ChatDialect(target)), target.system,
+            ( ChatDialect(target), target.system,
                 target.tools, target.settings, target.priming ) )
 
   given sessional
@@ -114,8 +112,7 @@ object OpenAI:
       def session[result](target: Responses)(lambda: (session: Result) ?=> result): result =
         lambda
           ( using Llm.Session
-              // [construction-fresh] dialect laundered; confinement by fresh Result
-              ( caps.unsafe.unsafeAssumePure(ResponsesDialect(target.chat)), target.chat.system,
+              ( ResponsesDialect(target.chat), target.chat.system,
                   target.chat.tools, target.chat.settings, target.chat.priming ) )
 
     given sessional

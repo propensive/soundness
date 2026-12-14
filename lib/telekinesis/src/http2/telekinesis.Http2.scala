@@ -704,44 +704,40 @@ object Http2:
     // isolated to this connection — it neither escalates nor leaves a request awaiter
     // hanging — rather than being swallowed or escaping the daemon.
     private val (writer, reader): (Daemon, Daemon) =
-      // The containment and its protected body share only this connection's own state; no
-      // aliased writer.
-      // [by-name-receiver] contain handler and protected body share connection state
-      scala.caps.unsafe.unsafeAssumeSeparate:
-        contain:
-          case _ => tearDown(); Remedy.Accept
+      contain:
+        case _ => tearDown(); Remedy.Accept
 
-        . protect:
-          // Everything the fibers touch is bound to locals (or neutral carriers)
-          // before they spawn: a daemon body may not capture the instance under
-          // construction, and its context function must stay pure.
-          val duplex0: Duplex = duplex
-          val outbound0: Relay[Frame] = outbound
-          val self: AnyRef = Universal.cast[AnyRef](this)
+      . protect:
+        // Everything the fibers touch is bound to locals (or neutral carriers)
+        // before they spawn: a daemon body may not capture the instance under
+        // construction, and its context function must stay pure.
+        val duplex0: Duplex = duplex
+        val outbound0: Relay[Frame] = outbound
+        val self: AnyRef = Universal.cast[AnyRef](this)
 
-          val writer = daemon:
-            duplex0.send(zephyrine.Stream(connectionPreface))
+        val writer = daemon:
+          duplex0.send(zephyrine.Stream(connectionPreface))
 
-            outbound0.stream.records.each: frame => duplex0.send(zephyrine.Stream(frame.serialize))
+          outbound0.stream.records.each: frame => duplex0.send(zephyrine.Stream(frame.serialize))
 
-          val frameReaderRef: AnyRef = Universal.cast[AnyRef](FrameReader(duplex0.source))
+        val frameReaderRef: AnyRef = Universal.cast[AnyRef](FrameReader(duplex0.source))
 
-          val reader = daemon:
-            // A protocol error tears down just this connection; throw it to the enclosing
-            // `contain`, which runs `tearDown()` and stops the reader.
-            given Tactic[Http2.Error] = AsyncTactic()
+        val reader = daemon:
+          // A protocol error tears down just this connection; throw it to the enclosing
+          // `contain`, which runs `tearDown()` and stops the reader.
+          given Tactic[Http2.Error] = AsyncTactic()
 
-            val frameReader = Universal.cast[FrameReader^](frameReaderRef)
-            val decoder = Hpack()
-            var continue = true
+          val frameReader = Universal.cast[FrameReader^](frameReaderRef)
+          val decoder = Hpack()
+          var continue = true
 
-            while continue do (frameReader.message(): @unchecked) match
-              case Unset        => continue = false
+          while continue do (frameReader.message(): @unchecked) match
+            case Unset        => continue = false
 
-              case frame: Frame =>
-                continue = dispatch(Universal.cast[Http2.Connection](self), frame, decoder)
+            case frame: Frame =>
+              continue = dispatch(Universal.cast[Http2.Connection](self), frame, decoder)
 
-          (writer, reader)
+        (writer, reader)
 
     // Perform the connection handshake: emit our SETTINGS and await the peer's.
     // Plain using-parameters, de-sugared from `raises`: a context-function result may
@@ -1009,11 +1005,7 @@ object Http2:
                 conn.streams.remove(id)
 
             case None =>
-              // The consumption callback reaches only JMM-safe state (atomic
-              // counters and the thread-safe outbound relay), so it is
-              // laundered pure at this rim rather than tracked into the stream.
-              // [field-purity] consumption callback stored into stream
-              val stream = Http2.Stream(id, scala.caps.unsafe.unsafeAssumePure(conn.consumed))
+              val stream = Http2.Stream(id, conn.consumed)
               stream.acceptHeaders(decoder.decode(block))
 
               // A request which is complete already has nothing more to be given, so it is
@@ -1132,72 +1124,69 @@ object Http2:
       val outbound0 = outbound
       val accepted0 = accepted
 
-      // As `Http2.Connection`: no aliased writer between containment and body.
-      // [by-name-receiver] contain handler and protected body share state
-      scala.caps.unsafe.unsafeAssumeSeparate:
-        contain:
-          case _ =>
-            drop(started0, streams0, outbound0, accepted0)
-            Remedy.Accept
+      contain:
+        case _ =>
+          drop(started0, streams0, outbound0, accepted0)
+          Remedy.Accept
 
-        . protect:
-          // Everything the fibers touch is bound to locals (or neutral carriers)
-          // before they spawn: a daemon body may not capture the instance under
-          // construction, and its context function must stay pure.
-          val duplex0Ref: AnyRef = duplexRef
-          val outbound0: Relay[Frame] = outbound
-          val self: AnyRef = Universal.cast[AnyRef](this)
+      . protect:
+        // Everything the fibers touch is bound to locals (or neutral carriers)
+        // before they spawn: a daemon body may not capture the instance under
+        // construction, and its context function must stay pure.
+        val duplex0Ref: AnyRef = duplexRef
+        val outbound0: Relay[Frame] = outbound
+        val self: AnyRef = Universal.cast[AnyRef](this)
 
-          val started1 = started
-          val streams1 = streams
-          val accepted1 = accepted
+        val started1 = started
+        val streams1 = streams
+        val accepted1 = accepted
 
-          // The frames which have been queued since the last write go together in the next:
-          // those of one response, and of every response which was ready with it. A peer
-          // which has gone is no failure of the server's: the connection is torn down, and
-          // nothing is raised.
-          val writer = daemon:
-            val duplex0 = Universal.cast[Duplex^](duplex0Ref)
+        // The frames which have been queued since the last write go together in the next:
+        // those of one response, and of every response which was ready with it. A peer
+        // which has gone is no failure of the server's: the connection is torn down, and
+        // nothing is raised.
+        val writer = daemon:
+          val duplex0 = Universal.cast[Duplex^](duplex0Ref)
 
-            try outbound0.bursts().each: frames =>
-              duplex0.send(zephyrine.Stream(Frame.serialize(frames)))
-            catch case _: java.io.IOException => drop(started1, streams1, outbound0, accepted1)
+          try outbound0.bursts().each: frames =>
+            duplex0.send(zephyrine.Stream(Frame.serialize(frames)))
+          catch case _: java.io.IOException => drop(started1, streams1, outbound0, accepted1)
 
-          val frameReaderRef: AnyRef =
-            Universal.cast[AnyRef](FrameReader(Universal.cast[Duplex^](duplexRef).source))
+        val frameReaderRef: AnyRef =
+          Universal.cast[AnyRef](FrameReader(Universal.cast[Duplex^](duplexRef).source))
 
-          val reader = daemon:
-            // A protocol error tears down just this connection; throw it to the
-            // enclosing `contain`, which runs `tearDown()` and stops the reader.
-            given Tactic[Http2.Error] = AsyncTactic()
+        val reader = daemon:
+          // A protocol error tears down just this connection; throw it to the
+          // enclosing `contain`, which runs `tearDown()` and stops the reader.
+          given Tactic[Http2.Error] = AsyncTactic()
 
-            val frameReader = Universal.cast[FrameReader^](frameReaderRef)
+          val frameReader = Universal.cast[FrameReader^](frameReaderRef)
 
-            try
-              // The server's first read: consume and validate the client
-              // connection preface before frame-parsing.
-              frameReader.expectPreface(Http2.Connection.connectionPreface)
+          try
+            // The server's first read: consume and validate the client
+            // connection preface before frame-parsing.
+            frameReader.expectPreface(Http2.Connection.connectionPreface)
 
-              val decoder = Hpack()
-              var continue = true
-              var ended = false
+            val decoder = Hpack()
+            var continue = true
+            var ended = false
 
-              while continue do (frameReader.message(): @unchecked) match
-                case Unset =>
-                  continue = false
-                  ended = true
+            while continue do (frameReader.message(): @unchecked) match
+              case Unset =>
+                continue = false
+                ended = true
 
-                case frame: Frame =>
-                  continue = dispatch(Universal.cast[Http2.ServerConnection](self), frame, decoder)
+              case frame: Frame =>
+                continue = dispatch(Universal.cast[Http2.ServerConnection](self), frame, decoder)
 
-              // The peer has closed the connection, so there is nobody to write to; or it
-              // has said that it is going, and is owed the responses to what it has asked.
-              if ended then drop(started1, streams1, outbound0, accepted1) else accepted1.stop()
+            // The peer has closed the connection, so there is nobody to write to; or it
+            // has said that it is going, and is owed the responses to what it has asked.
+            if ended then drop(started1, streams1, outbound0, accepted1) else accepted1.stop()
 
-            // The peer has gone without saying so, or said nothing for too long.
-            catch case _: java.io.IOException => drop(started1, streams1, outbound0, accepted1)
+          // The peer has gone without saying so, or said nothing for too long.
+          catch case _: java.io.IOException => drop(started1, streams1, outbound0, accepted1)
 
-          (writer, reader)
+        (writer, reader)
 
     // Perform the server side of the connection handshake: emit our SETTINGS and
     // await the client's (which the dispatch acks). Plain using-parameters,

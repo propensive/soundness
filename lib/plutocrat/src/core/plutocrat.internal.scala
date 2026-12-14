@@ -55,6 +55,8 @@ object internal:
     Universal.cast[Money in currency](value)
 
   object Isin:
+    protected[plutocrat] def encoded(bits: Long): Isin = bits
+
     def apply(isin: Text): Isin raises Isin.Error =
       if isin.length != 12 then abort(Isin.Error(Isin.Error.WrongLength(isin.length))) else
         var result: Long = 0L
@@ -162,7 +164,9 @@ object internal:
 
       . protect(Isin(text.tt))
 
-    '{Universal.cast[Isin](${Term[Long, Long](isin)})}
+    // A call to a method outside `internal`, not a cast: a tree typed in here has the type
+    // `internal.this.Isin`, which capture checking reads as `Long` at the call site.
+    '{plutocrat.encodedIsin(${Term[Long, Long](isin)})}
 
   object Money:
     inline given underlying: [currency <: Label] => Underlying[Money in currency, Long] = !!

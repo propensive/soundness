@@ -658,17 +658,15 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
           // Handles collected for concurrent await: sealed per the pure-façade convention
           // (D6; the `Seq[Task].sequence` shape).
           val tasks = List.tabulate(clients): _ =>
-            // [fresh-in-lambda] async task minted inside tabulate lambda
-            caps.unsafe.unsafeAssumePure:
-              async:
-                val socket = java.net.Socket("localhost", port)
-                val out = socket.getOutputStream.nn
-                out.write(Array.unsafeJvm(payload))
-                out.flush()
-                socket.shutdownOutput()
-                val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
-                socket.close()
-                response.cut(t"HTTP/1.1 200 OK").size - 1
+            async:
+              val socket = java.net.Socket("localhost", port)
+              val out = socket.getOutputStream.nn
+              out.write(Array.unsafeJvm(payload))
+              out.flush()
+              socket.shutdownOutput()
+              val response = String(socket.getInputStream.nn.readAllBytes().nn, "US-ASCII").tt
+              socket.close()
+              response.cut(t"HTTP/1.1 200 OK").size - 1
 
           val total = tasks.map(_.await()).fold(0)(_ + _)
           val millis = (java.lang.System.nanoTime() - start)/1000000.0

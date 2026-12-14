@@ -924,8 +924,7 @@ object Jdwp:
 
           val outcome: Optional[Unit] = contingency.safely[Debugger.Error]:
             val halt =
-              // [construction-fresh] new Halt instance laundered at construction
-              caps.unsafe.unsafeAssumePure(new Halt(this, thread, location, cause, retention))
+              new Halt(this, thread, location, cause, retention)
 
             slot.run(halt)
 

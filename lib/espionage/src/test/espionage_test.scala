@@ -87,16 +87,13 @@ object TestClient:
   private val dispatch0: AnyRef =
     val serving: Acp.Client = Universal.cast[Acp.Service](fixture)
     val session: Json => Optional[Json] =
-      // [test-harness] test fixture builds dispatchers over cast service
-      caps.unsafe.unsafeAssumeSeparate(JsonRpc.serve[Acp.Client.Session](serving))
+      (JsonRpc.serve[Acp.Client.Session](serving))
 
     val fs: Json => Optional[Json] =
-      // [test-harness]
-      caps.unsafe.unsafeAssumeSeparate(JsonRpc.serve[Acp.Client.Fs](serving))
+      (JsonRpc.serve[Acp.Client.Fs](serving))
 
     val terminal: Json => Optional[Json] =
-      // [test-harness]
-      caps.unsafe.unsafeAssumeSeparate(JsonRpc.serve[Acp.Client.Terminal](serving))
+      (JsonRpc.serve[Acp.Client.Terminal](serving))
     val sessionMethods = JsonRpc.methods[Acp.Client.Session]
     val fsMethods = JsonRpc.methods[Acp.Client.Fs]
 
@@ -106,8 +103,7 @@ object TestClient:
         else if fsMethods.has(method) then fs(json)
         else terminal(json)
 
-    // [test-harness] test route closure over dispatchers, cast to AnyRef
-    Universal.cast[AnyRef](caps.unsafe.unsafeAssumeSeparate(route))
+    Universal.cast[AnyRef]((route))
 
   def dispatch(json: Json): Optional[Json] =
     Universal.cast[Json => Optional[Json]](dispatch0)(json)

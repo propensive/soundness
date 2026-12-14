@@ -359,9 +359,7 @@ private[hallucination] object JpegParser:
       length -= 17 + size
 
     if length != 0 then bad()
-    // The tables privately own their freshly-built arrays; laundered to the pure result.
-    // [construction-fresh] freshly-built Huffman tables laundered pure
-    scala.caps.unsafe.unsafeAssumePure((dcTables, acTables))
+    (dcTables, acTables)
 
   // Skips a length-prefixed segment whose contents are not needed (e.g. a comment).
   def skipSegment(reader: JpegReader^)(using Tactic[Raster.Error]): Unit =

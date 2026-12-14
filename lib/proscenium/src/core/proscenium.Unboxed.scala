@@ -378,10 +378,8 @@ object Unboxed:
       zeroed = false
 
     def result(): sci.Map[key, value] =
-      // [transfer] freeze: the builder's block has returned, retiring every writer
-      val frozen = scala.caps.unsafe.unsafeAssumePure(keys)
-      // [transfer] freeze: as for the keys
-      val stored = scala.caps.unsafe.unsafeAssumePure(values)
+      val frozen = keys
+      val stored = values
       table(frozen, stored, shift, count, zeroed)
 
     def held: Int = count
@@ -595,8 +593,7 @@ object Unboxed:
       zeroed = false
 
     def result(): sci.Set[element] =
-      // [transfer] freeze: the builder's block has returned, retiring every writer
-      val frozen = scala.caps.unsafe.unsafeAssumePure(keys)
+      val frozen = keys
       roster(frozen, shift, count, zeroed)
 
     def held: Int = count

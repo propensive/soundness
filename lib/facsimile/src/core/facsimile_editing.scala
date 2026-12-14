@@ -75,10 +75,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
   def setContents(page: Page^, operators: List[Pdf.Operator])(using Tactic[Pdf.Error]): Unit =
     val stream = pdf.allocate(pdf.newBody(Map(), ContentWriter.write(operators)))
 
-    // The edit reads and rewrites the same single-owner document.
-    // [by-name-receiver] editPage lambda reads same document passed as argument
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      editPage(pdf, page): entries => entries.define(t"Contents", stream)
+    editPage(pdf, page): entries => entries.define(t"Contents", stream)
 
   // Sets a page's rotation.
   def setRotation(page: Page^, rotation: Page.Rotation)(using Tactic[Pdf.Error]): Unit =

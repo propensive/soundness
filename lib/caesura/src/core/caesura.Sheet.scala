@@ -139,14 +139,6 @@ object Sheet:
 
     val block = buffering.capacity(Substrate.Chars)
 
-    // The load closure is built inline in the constructor call: a local
-    // binding of it would hide the stream from the subsequent statement (the
-    // statement rule). The resolution-scoped tactic is sealed at the rim (the
-    // codec-thunk pattern, as in `aggregable` above) so the fresh parser can
-    // cross into the consume position without referring to the parameter.
-    // [field-purity] resolution-scoped tactic sealed for fresh parser
-    given sealedTactic: Tactic[Dsv.Error] = caps.unsafe.unsafeAssumePure(tactic)
-
     rowIterator:
       new Parser(() => stream.refill(Credit(block)) match
         case count: Int =>
@@ -167,11 +159,8 @@ object Sheet:
   :   DsvReader^ =
 
     val block = buffering.capacity(Substrate.Chars)
-    // [field-purity] resolution-scoped tactic sealed for fresh parser
-    given sealedTactic: Tactic[Dsv.Error] = caps.unsafe.unsafeAssumePure(tactic)
 
-    // [field-purity]
-    DsvReader(format = format, tactic = caps.unsafe.unsafeAssumePure(tactic), parser =
+    DsvReader(format = format, tactic = tactic, parser =
       new Parser(() => stream.refill(Credit(block)) match
         case count: Int =>
           val text = stream.lend: region => range => region.materialize(range.capped(count))

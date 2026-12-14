@@ -531,17 +531,15 @@ object Mdns:
         first
 
       if first then
-        // [by-name-receiver] async body captures monitor and responder state
-        caps.unsafe.unsafeAssumeSeparate:
-          async:
-            safely(snooze(20 + jitter(100L)))
+        async:
+          safely(snooze(20 + jitter(100L)))
 
-            val answers2 = mutex:
-              val answers2 = deferred
-              deferred = Nil
-              answers2
+          val answers2 = mutex:
+            val answers2 = deferred
+            deferred = Nil
+            answers2
 
-            send(respond(answers2.deduplicate(_.key)))
+          send(respond(answers2.deduplicate(_.key)))
 
         ()
 
@@ -782,13 +780,9 @@ object Mdns:
               send(respond(claim.records))
               Log.info(Discovery.Activity.Claimed(claim.instance))
 
-              // The second announcement, unless the advertisement was withdrawn or contested
-              // in the meantime.
-              // [by-name-receiver] async body captures monitor and responder state
-              caps.unsafe.unsafeAssumeSeparate:
-                async:
-                  safely(snooze(1000L))
-                  if mutex(owned.exists(Universal.eq(_, claim))) then send(respond(claim.records))
+              async:
+                safely(snooze(1000L))
+                if mutex(owned.exists(Universal.eq(_, claim))) then send(respond(claim.records))
 
               ()
 

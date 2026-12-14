@@ -885,10 +885,8 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
         test(m"A created archive round-trips through open"):
           val target: Path on Local = createDir / "made.tar"
 
-          // [by-name-receiver] create lambda shares ambient tactic with receiver
-          scala.caps.unsafe.unsafeAssumeSeparate:
-           target.create[Tar](): builder ?=>
-            builder.insert(? / "hello.txt", t"hello".in[Data])
+          target.create[Tar](): builder ?=>
+           builder.insert(? / "hello.txt", t"hello".in[Data])
 
           target.open[Tar]():
             bitumen.tar.entries.to[List].map(_.entryName)
@@ -907,11 +905,9 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
         test(m"A scoped entry writer streams an unknown-length body"):
           val target: Path on Local = createDir / "streamed.tar"
 
-          // [by-name-receiver] create lambda shares ambient tactic with receiver
-          scala.caps.unsafe.unsafeAssumeSeparate:
-           target.create[Tar](): builder ?=>
-            builder.file(? / "chunks.bin"): entry ?=>
-              for i <- 1 to 5 do entry.put(Array.fill[Byte](1000)(i.toByte))
+          target.create[Tar](): builder ?=>
+           builder.file(? / "chunks.bin"): entry ?=>
+             for i <- 1 to 5 do entry.put(Array.fill[Byte](1000)(i.toByte))
 
           target.open[Tar]():
             bitumen.tar.entries.to[List].head match
@@ -922,13 +918,11 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
         test(m"scoped and whole entries interleave in order"):
           val target: Path on Local = createDir / "mixed.tar"
 
-          // [by-name-receiver] create lambda shares ambient tactic with receiver
-          scala.caps.unsafe.unsafeAssumeSeparate:
-           target.create[Tar](): builder ?=>
-            builder.insert(? / "first.txt", t"one".in[Data])
-            builder.file(? / "second.bin"): entry ?=>
-              entry.put(t"two".in[Data])
-            builder.insert(? / "third.txt", t"three".in[Data])
+          target.create[Tar](): builder ?=>
+           builder.insert(? / "first.txt", t"one".in[Data])
+           builder.file(? / "second.bin"): entry ?=>
+             entry.put(t"two".in[Data])
+           builder.insert(? / "third.txt", t"three".in[Data])
 
           target.open[Tar]():
             bitumen.tar.entries.to[List].map(_.entryName)
@@ -952,11 +946,9 @@ object Tests extends Suite("tar", m"Bitumen Tests"):
           val target: Path on Local = createDir / "doomed.tar"
 
           capture[Tar.Error]:
-            // [by-name-receiver] create lambda shares ambient tactic with receiver
-            scala.caps.unsafe.unsafeAssumeSeparate:
-             target.create[Tar](): builder ?=>
-              builder.insert(? / "x", t"data".in[Data])
-              abort(Tar.Error(Tar.Error.Reason.WriteUnsupported))
+            target.create[Tar](): builder ?=>
+             builder.insert(? / "x", t"data".in[Data])
+             abort(Tar.Error(Tar.Error.Reason.WriteUnsupported))
 
           target.existent()
         . check(_ == false)
