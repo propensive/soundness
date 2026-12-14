@@ -890,7 +890,7 @@ column  Type
 column  Default
 column  Gives
 row  `start`  the point type  none  the first point, whose fields the occurrences take by default
-row  `frequency`  `Frequency`  none  `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` or `Yearly`
+row  `frequency`  `Rrule.Frequency`  none  `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` or `Yearly`
 row  `interval`  `Int`  `1`  how many periods of the frequency each step spans
 row  `count`  `Optional[Int]`  `Unset`  how many occurrences there are
 row  `until`  `Optional` point  `Unset`  the point the occurrences end at
@@ -909,7 +909,7 @@ The simplest rule repeats at its frequency, and takes the day from its start:
 ```scala fuel
 run
 ##
-Out.println(dates(Rrule(2024-Jan-15, Frequency.Monthly, count = 4).occurrences))
+Out.println(dates(Rrule(2024-Jan-15, Rrule.Frequency.Monthly, count = 4).occurrences))
 ```
 
 The field `byDay` selects days of the week, optionally by their position in the period. The
@@ -919,8 +919,8 @@ with `-1`:
 ```scala fuel
 run
 ##
-Out.println(dates(Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3)), count = 2).occurrences))
-Out.println(dates(Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri, -1)), count = 2).occurrences))
+Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3)), count = 2).occurrences))
+Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri, -1)), count = 2).occurrences))
 ```
 
 Fields combine. The fourth Thursday of November is a yearly rule, narrowed to one month and
@@ -929,7 +929,7 @@ one day of the week:
 ```scala fuel
 run
 ##
-Out.println(dates(Rrule(2024-Jan-1, Frequency.Yearly, byMonth = List(Nov),
+Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),
     byDay = List(WeekdayOrdinal(Thu, 4)), count = 2).occurrences))
 ```
 
@@ -939,9 +939,9 @@ also run weekly across several days of the week:
 ```scala fuel
 run
 ##
-Out.println(dates(Rrule(2024-Jan-1, Frequency.Weekly, interval = 2, count = 3).occurrences))
+Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Weekly, interval = 2, count = 3).occurrences))
 
-Out.println(dates(Rrule(2024-Jan-1, Frequency.Weekly, byDay = List(WeekdayOrdinal(Mon),
+Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Weekly, byDay = List(WeekdayOrdinal(Mon),
     WeekdayOrdinal(Wed), WeekdayOrdinal(Fri)), count = 4).occurrences))
 ```
 
@@ -951,7 +951,7 @@ working day of the month" is the last of the candidates from Monday to Friday:
 ```scala fuel
 run
 ##
-Out.println(dates(Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon),
+Out.println(dates(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon),
     WeekdayOrdinal(Tue), WeekdayOrdinal(Wed), WeekdayOrdinal(Thu),
     WeekdayOrdinal(Fri)), bySetPos = List(-1), count = 2).occurrences))
 ```
@@ -960,7 +960,7 @@ Frequencies below a day apply to timestamps, in which `byHour` and `byMinute` ex
 each day. This rule gives nine o'clock and five o'clock each day:
 
 ```scala
-val shifts = Rrule(Timestamp(2024-Jan-1, Clockface(0, 0, 0)), Frequency.Daily,
+val shifts = Rrule(Timestamp(2024-Jan-1, Clockface(0, 0, 0)), Rrule.Frequency.Daily,
     byHour = List(9, 17), count = 3).occurrences
 ```
 
@@ -973,7 +973,7 @@ val lastFridays: Chain[Date] = Rrule.parse(t"FREQ=MONTHLY;BYDAY=-1FR", 2024-Jan-
 ```scala fuel
 run
 ##
-Out.println(Rrule(2024-Jan-1, Frequency.Monthly, interval = 2, count = 10,
+Out.println(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, interval = 2, count = 10,
     byDay = List(WeekdayOrdinal(Mon, 3))).encode)
 
 Out.println(dates(lastFridays.keep(2)))
@@ -983,7 +983,7 @@ Several rules, and individual dates, combine into a `RecurrenceSet`. It merges i
 into one ascending sequence, adds explicit dates, and removes exceptions:
 
 ```scala
-val weekly = Rrule(2024-Jan-1, Frequency.Weekly, count = 4)
+val weekly = Rrule(2024-Jan-1, Rrule.Frequency.Weekly, count = 4)
 ```
 
 ```scala fuel
@@ -1005,7 +1005,7 @@ val english =
   import weekdays.englishWeekdays
   given locale: Locale[en] = Locale(en)
 
-  Rrule(2024-Jan-1, Frequency.Yearly, byMonth = List(Nov),
+  Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),
       byDay = List(WeekdayOrdinal(Thu, 4))).show
 ```
 
@@ -1017,7 +1017,7 @@ val french =
   import weekdays.frenchWeekdays
   given locale: Locale[fr] = Locale(fr)
 
-  Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3))).show
+  Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3))).show
 ```
 
 ```scala fuel

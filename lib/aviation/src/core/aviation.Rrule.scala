@@ -62,6 +62,11 @@ case class WeekdayOrdinal(weekday: Weekday, ordinal: Optional[Int] = Unset)
 // `Rrule[Date]` yields dates, a `Rrule[Timestamp]` yields zoneless date-times (expanded by
 // `byHour`/…), and a `Rrule[Moment]` grounds each in the start's timezone.
 object Rrule:
+  // The base cadence of an iCalendar `Rrule` (RFC 5545 `FREQ`): the unit that `interval`
+  // multiplies.
+  enum Frequency:
+    case Secondly, Minutely, Hourly, Daily, Weekly, Monthly, Yearly
+
   given dateRecurrent: (RomanCalendar, Date is Comparable)
   =>  ( Rrule[Date] is Recurrent { type Topic = Date } ) =
     rule => bounded(dates(rule.start, rule), rule.until, rule.count)
@@ -435,7 +440,7 @@ object Rrule:
 
 case class Rrule[point]
   ( start:      point,
-    frequency:  Frequency,
+    frequency:  Rrule.Frequency,
     interval:   Int                  = 1,
     count:      Optional[Int]        = Unset,
     until:      Optional[point]      = Unset,

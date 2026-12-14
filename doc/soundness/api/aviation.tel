@@ -546,7 +546,7 @@ entry .occurrences   the occurrences of any `Recurrent` value, as a lazy `Chain`
     import calendars.gregorianCalendar
 
     Recurrence(2024-Jan-1, 1*Day, 3).occurrences   // Chain(2024-Jan-1, 2024-Jan-2, 2024-Jan-3)
-    Rrule(2024-Jan-15, Frequency.Monthly, count = 2).occurrences
+    Rrule(2024-Jan-15, Rrule.Frequency.Monthly, count = 2).occurrences
     ```
 
 entry .until   the occurrences of a `Recurrent` value strictly before a limit
@@ -1558,13 +1558,6 @@ entry .Disambiguation   what a day past the end of a month becomes, when months 
       default: where no policy is in scope, its account is what the compiler reports.
   entry #resolve   a real date for a year, month and possibly overflowing day, in a calendar
 
-entry .Frequency   the cadence of an `Rrule`: `Secondly` to `Yearly`
-    RFC 5545's `FREQ`: `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` or
-    `Yearly`, which the rule's `interval` multiplies, so `Frequency.Weekly` with `interval =
-    2` is every other week. A rule over a `Date` uses `Daily` and above; the sub-day
-    frequencies apply to a rule over a `Timestamp`, where `byHour` and `byMinute` expand
-    within the day.
-
 entry .Hebdomad   which weekday starts the week, and which days are the weekend
   detail
       A `Hebdomad` (a seven-day week) answers `#start` and `#weekend(day)`, and from those
@@ -2572,7 +2565,7 @@ entry .RecurrenceSet   an iCalendar recurrence set: merged occurrence streams, p
       import soundness.*
       import calendars.gregorianCalendar
 
-      val weekly = Rrule(2024-Jan-1, Frequency.Weekly, count = 4)
+      val weekly = Rrule(2024-Jan-1, Rrule.Frequency.Weekly, count = 4)
 
       RecurrenceSet(include = List(weekly.occurrences), rdates = List(2024-Jan-10),
           exdates = List(2024-Jan-15)).occurrences
@@ -2607,7 +2600,7 @@ entry .Recurrent   the typeclass of anything which yields an ordered, lazy strea
       def nextThree[sequence: Recurrent](sequence: sequence) = sequence.occurrences.keep(3)
 
       nextThree(Recurrence(2024-Jan-1, 1*Week))
-      nextThree(Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri, -1))))
+      nextThree(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri, -1))))
       ```
 
       Its `Topic` is the point type of the stream: `Date`, `Timestamp` or `Moment`.
@@ -2754,14 +2747,14 @@ entry .WeekdayOrdinal   one `BYDAY` entry of a recurrence rule: a weekday, optio
       (`WeekdayOrdinal(Tue)`, RFC 5545 `TU`) selects every Tuesday in the period; with an
       ordinal it selects one — `WeekdayOrdinal(Mon, 3)` is the third Monday (`3MO`) and
       `WeekdayOrdinal(Fri, -1)` the last Friday (`-1FR`), counting back from the end. The
-      ordinal is meaningful only under `Frequency.Monthly` and `Frequency.Yearly`; under
+      ordinal is meaningful only under `Rrule.Frequency.Monthly` and `Rrule.Frequency.Yearly`; under
       `Weekly` and `Daily` a weekday acts as a filter and the ordinal is ignored.
 
       ```scala
       import soundness.*
       import calendars.gregorianCalendar
 
-      Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3)), count = 2).occurrences
+      Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3)), count = 2).occurrences
       // Chain(2024-Jan-15, 2024-Feb-19)
       ```
   entry #weekday   the weekday selected
@@ -2770,7 +2763,7 @@ entry .WeekdayOrdinal   one `BYDAY` entry of a recurrence rule: a weekday, optio
 entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "the third Monday of every month"
   detail
       An `Rrule[point]` is a recurrence rule and its `DTSTART` as one value: a `start`, a
-      `Frequency` (`Secondly` to `Yearly`), an `interval`, a bound (`count` or `until`), and
+      `Rrule.Frequency` (`Secondly` to `Yearly`), an `interval`, a bound (`count` or `until`), and
       the `by*` fields which select within each period — `byMonth`, `byWeekNo`, `byYearDay`,
       `byMonthDay`, `byDay`, `byHour`, `byMinute`, `bySecond` and `bySetPos` — plus the
       `weekStart` that `Weekly` periods align to. Each `frequency`×`interval` period is
@@ -2785,7 +2778,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
             import soundness.*
             import calendars.gregorianCalendar
 
-            Rrule(2024-Jan-1, Frequency.Monthly).occurrences.keep(3)
+            Rrule(2024-Jan-1, Rrule.Frequency.Monthly).occurrences.keep(3)
             // Chain(2024-Jan-1, 2024-Feb-1, 2024-Mar-1)
       frame
         label A bare weekday selects every one in each month
@@ -2793,7 +2786,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
             import soundness.*
             import calendars.gregorianCalendar
 
-            Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri))).occurrences.keep(3)
+            Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri))).occurrences.keep(3)
             // Chain(2024-Jan-5, 2024-Jan-12, 2024-Jan-19)
       frame
         label An ordinal of -1 is the last one in each month
@@ -2801,7 +2794,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
             import soundness.*
             import calendars.gregorianCalendar
 
-            Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri, -1))).occurrences.keep(3)
+            Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri, -1))).occurrences.keep(3)
             // Chain(2024-Jan-26, 2024-Feb-23, 2024-Mar-29)
       frame
         label An interval widens the period to every second month
@@ -2809,7 +2802,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
             import soundness.*
             import calendars.gregorianCalendar
 
-            Rrule(2024-Jan-1, Frequency.Monthly, interval = 2, byDay = List(WeekdayOrdinal(Fri, -1)))
+            Rrule(2024-Jan-1, Rrule.Frequency.Monthly, interval = 2, byDay = List(WeekdayOrdinal(Fri, -1)))
             . occurrences.keep(3)
             // Chain(2024-Jan-26, 2024-Mar-29, 2024-May-31)
       frame
@@ -2818,7 +2811,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
             import soundness.*
             import calendars.gregorianCalendar
 
-            val rule = Rrule(2024-Jan-1, Frequency.Monthly, interval = 2, count = 2,
+            val rule = Rrule(2024-Jan-1, Rrule.Frequency.Monthly, interval = 2, count = 2,
                 byDay = List(WeekdayOrdinal(Fri, -1)))
 
             rule.occurrences   // Chain(2024-Jan-26, 2024-Mar-29)
@@ -2847,7 +2840,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
       `Weekdays`.
   refer aviation.Recurrent
   refer aviation.WeekdayOrdinal
-  refer aviation.Frequency
+  refer aviation.Rrule.Frequency
   refer aviation.Recurrence
   refer aviation.RecurrenceSet
   entry .dateRecurrent   an `Rrule[Date]` is `Recurrent`, yielding dates
@@ -2862,7 +2855,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
       import soundness.*
       import calendars.gregorianCalendar
 
-      Rrule(Timestamp(2024-Jan-1, Clockface(0, 0, 0)), Frequency.Daily, byHour = List(9, 17),
+      Rrule(Timestamp(2024-Jan-1, Clockface(0, 0, 0)), Rrule.Frequency.Daily, byHour = List(9, 17),
           count = 3).occurrences
       // 09:00 and 17:00 on 1 January, then 09:00 on 2 January
       ```
@@ -2910,7 +2903,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
 
       given Locale[en] = Locale(en)
 
-      Rrule(2024-Jan-1, Frequency.Yearly, byMonth = List(Nov), byDay = List(WeekdayOrdinal(Thu, 4))).show
+      Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov), byDay = List(WeekdayOrdinal(Thu, 4))).show
       // every year on the 4th Thursday of November
       ```
   entry .frenchShowable   describes the rule in French, under a `Locale[fr]`: _tous les mois le 3e lundi_
@@ -2942,6 +2935,13 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
       `bySetPos = List(-1)` with `byDay` naming the five weekdays is the last weekday of the
       month.
   entry #weekStart   the weekday a `Weekly` period begins on, `Mon` by default (RFC 5545 `WKST`)
+
+  entry .Frequency   the cadence of an `Rrule`: `Secondly` to `Yearly`
+      RFC 5545's `FREQ`: `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` or
+      `Yearly`, which the rule's `interval` multiplies, so `Rrule.Frequency.Weekly` with `interval =
+      2` is every other week. A rule over a `Date` uses `Daily` and above; the sub-day
+      frequencies apply to a rule over a `Timestamp`, where `byHour` and `byMinute` expand
+      within the day.
 
 entry .Timespan   a calendar quantity of time: years, months, weeks, days, hours, minutes and seconds, each kept apart
   detail
@@ -3306,7 +3306,7 @@ entry .TimeUnit   the seven units a duration or a frequency is counted in, coars
     An enum: `Years`, `Months`, `Weeks`, `Days`, `Hours`, `Minutes`, `Seconds`. A
     `Vernacular` names them in its language — `Vernacular.components(span)` is a timespan as
     `(count, unit)` pairs, and `Vernacular.unitOf(frequency)` the unit an `Rrule`'s
-    `Frequency` repeats in.
+    `Rrule.Frequency` repeats in.
 
 entry .Vernacular   one language's words and grammar for describing timespans and recurrences in prose
   detail
@@ -3327,14 +3327,14 @@ entry .Vernacular   one language's words and grammar for describing timespans an
       import weekdays.englishWeekdays
 
       Vernacular.english.relativeTimespan(Timespan(minutes = -8))   // 8 minutes ago
-      Vernacular.english.rrule(Rrule(2024-Jan-1, Frequency.Monthly, byMonthDay = List(-1)))
+      Vernacular.english.rrule(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byMonthDay = List(-1)))
       // every month on the last day
       ```
   refer aviation.Rrule
   refer aviation.Recurrence
   refer aviation.Timespan
   entry .components   a timespan's non-zero components as `(count, TimeUnit)` pairs, coarsest first
-  entry .unitOf   the `TimeUnit` a `Frequency` repeats in: `Monthly` is `Months`
+  entry .unitOf   the `TimeUnit` a `Rrule.Frequency` repeats in: `Monthly` is `Months`
   entry .english   the English vernacular: _every year on the 4th Thursday of November_
   entry .french   the French vernacular: _tous les mois le 3e lundi_
   entry .german   the German vernacular: _jeden Monat am 3. Montag_
