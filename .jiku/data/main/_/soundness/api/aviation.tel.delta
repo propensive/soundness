@@ -1,0 +1,38 @@
+jiku 2 release
+
+@ 0 1 0 191cf9cfb3818a101dbe3861665e48c3
++     `2024-01-15`, needing a `RomanCalendar`; `date.show` needs a `Date.Endianness`, a
+
+@ 0 1 0 0da1c760b26f9c1512b640aeb5cb64f3
++     An anniversary shows with the `Date.Endianness`, `Months` and `Date.Separation` in scope
+
+@ 0 1 0 04639b59b4b91085165bd7a0b7e81655
++       `Date.Endianness`, a `Date.Numerics`, a `Date.Separation` and a `Years` into a convention.
+
+@ 0 1 0 1fbc0d4cc0a8a8fd1fdd70268abe5efb
++       A `Date.Endianness`, one of the four parts `Timestamp.dateShowable`, `Anniversary.showable`
+
+@ 0 7 0 0196244dfd1cef721c8fb134587f027d
+
+@ 0 1 0 09fba0ac4ddbca1700ba0d8caa810fc7
++     entry .showable   `14 March` or `March 14`, from the `Date.Endianness`, `Months` and `Date.Separation` in scope
+
+@ 0 1 0 0ac7022a2cb0173c1b8271b332b7fcc3
++     entry .dateShowable   `date.show` from the `Date.Endianness`, `Date.Numerics`, `Date.Separation` and `Years` in scope
+
+@ 0 1 0 0400721a15d2e3e9172760fcc18b02ef
++     entry .monthShowable   `monthstamp.show`: the month and year from the `Months`, `Date.Separation`, `Date.Endianness` and `Years` in scope
+
+@ 1 0 0 0a2e393b2a5a24e112041100b6dc166e
++     entry .Endianness   the order of a date's fields: `BigEndian`, `LittleEndian` or `MiddleEndian`
++         `BigEndian` is year, month, day (ISO 8601); `LittleEndian` day, month, year (Europe);
++         `MiddleEndian` month, day, year (the United States). One of the four givens a composed
++         date rendering needs, imported from `dateEndianness` or bundled by `dateFormats`; an
++         `Anniversary` and a `Monthstamp` read it too, treating anything but `LittleEndian` as
++         month first.
+
+@ 0 1 0 14acd1fb84bb15e201bb4cf0eb6da0b8
++       ignored. A monthstamp shows (with a `Months`, a `Date.Separation`, a `Date.Endianness` and a
+
+@ 0 1 0 1e03e3b66315050110596701957b2c56
++     under the other (with a `Months`, a `Date.Separation` and a `Date.Endianness` also in scope).

@@ -1,0 +1,83 @@
+jiku 2 release
+
+@ 0 1 0 12e22821bfc5dd791ea2b94b193ca9e8
++     - `exegesis.core` — everything above: `Lsp`, the seven wire traits, `Lsp.Sessional`,
+
+@ 0 1 0 18a815e97ee84e49037d804b4afcefa2
++     `Lsp`, `rewrite` and `upstream` are exported to the `soundness` umbrella.
+
+@ 0 1 0 1586f40001c12b700f776b33c37b88ec
++ refer exegesis.Lsp.Sessional
+
+@ 0 1 0 173ebb8903678f33052b771de85a63e5
++         before framing, so both directions read alike. `listen`, `proxy` and `Lsp.Sessional`
+
+@ 0 1 0 1d6c330f8165b10b0fb36adff5bd46e3
++     entry .silent   the given which supplies `Silent` to an `Lsp.Sessional`; in implicit scope
+
+@ 0 1 0 1c67198f4eaff9790220baa21dd1e901
++     refer exegesis.Lsp.Sessional
+
+@ 0 1 0 153652b44e8d442002acb2f5b3e91102
++         An `Lsp.Sessional`, built from the context: it needs a `Monitor`, a `Probate`,
+
+@ 0 1 0 0d8c799b9c97f7400683efc684f28051
++         `Lsp.Sessional`'s reader — dispatches the same trait to an `Lsp.Listener`.
+
+@ 0 1 0 15434ca0bd623dec1dd85d0962a53f9e
++         reason `.reason` recovers from the wire code, and `Lsp.Sessional` raises `Unstarted`
+
+@ 2 0 0 0e031ba617e9ae7a1b01f8be1826f152
++   entry .Sessional   the `Sessional` instance which opens a session with an `Lsp.Server`
++     detail
++         What `session` runs on an `Lsp.Server`: it mints the channel to the server — the pipes
++         of a forked subprocess for `Server.Process`, the given streams for `Server.Streams` —
++         starts a writer task draining the connection's outgoing messages onto it and a reader
++         task routing what comes back, lends an `Lsp.Connection^` to the block, and cancels
++         both tasks afterwards, aborting a subprocess rather than waiting for it. Its `Self` is
++         `Lsp.Server` and its `Result` is `Lsp.Connection^`.
++
++         The reader dispatches what the server sends to the `Lsp.Listener` the instance was
++         built with: a notification the `Lsp.Client` trait models reaches the listener's named
++         method; any other method is a request the server makes of its client, answered by
++         `Listener#request`; a response is matched to the request awaiting it. The observer sees
++         every message in both directions.
++
++         The ambient instance is the given `Lsp.Server.sessional`, built from the listener and
++         observer givens in scope; construct one explicitly only to pass a listener or observer
++         as a value, and bind it as a local given:
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++         import threads.virtualThreads
++         import probates.awaitProbate
++         import errorDiagnostics.stackTracesDiagnostics
++         import workingDirectories.javaBaseWorkingDirectory
++         import environments.javaBaseEnvironment
++
++         val tracing = new Lsp.Observer:
++           def received(message: Text): Unit = Err.println(t"recv $message")
++           def sent(message: Text): Unit = Err.println(t"send $message")
++
++         supervise:
++           given sessional: Lsp.Sessional^ = Lsp.Sessional(observer = tracing)
++           Lsp.Server(sh"rust-analyzer").session: server ?=>
++             server.initialize()
++         ```
++
++         It needs a `Monitor`, a `Probate`, `Diagnostics`, a `WorkingDirectory`, an
++         `Environment` and a `Tactic[Lsp.Error]`: a subprocess which cannot be launched is
++         reported as `Lsp.Error(Reason.Unstarted, details)` through the tactic. A malformed
++         frame or a truncated stream is the reader's or the writer's fault, reported to the
++         probate.
++     refer exegesis.Lsp.Server
++     refer exegesis.Lsp.Connection
++     refer exegesis.Lsp.Listener
++     refer exegesis.Lsp.Observer
++     entry #Self   the subject: `Lsp.Server`
++     entry #Result   what the session lends: `Lsp.Connection^`
++     entry #session   opens the channel to a server, lends a connection to the block, and closes it after
++
+
+@ 0 51 0 14cd8a34145415541ab29fb95774df2f

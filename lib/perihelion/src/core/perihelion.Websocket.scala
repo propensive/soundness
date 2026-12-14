@@ -61,6 +61,30 @@ import providers.javaBaseProvider
 object Websocket:
   val magic: Text = t"258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 
+  // A scoped WebSocket session: the connection — handshake completed, frame pump running —
+  // is lent to the lambda for free-form `send`/`messages` use, and closed (with a `1000`
+  // Close frame) when the scope ends. For state-machine-style consumption, `url.react` and
+  // `url.exchange` remain the natural forms; the session serves interactions that do not
+  // fit a per-message handler. A named instance class rather than an anonymous given: an
+  // anonymous subclass would freshen the capability types in its inferred `Result` member.
+  class Sessional
+    ( using duplexable:
+              ((Websocket.Url is Duplexable) { type Output     = Data
+                                               type Connection = Websocket.Connection })^,
+            monitor:     Monitor,
+            socketError: Tactic[Socket.Error] )
+  extends aperture.Sessional:
+    type Self = Websocket.Url
+
+    // A fresh capability (`^`, not `^{caps.any}`): each `session` call's handle is its own
+    // existential, so returning it (or anything capturing it) from the block is a level
+    // violation the capture checker rejects.
+    type Result = Websocket.Connection^
+
+    def session[result](target: Websocket.Url)(lambda: (session: Result) ?=> result): result =
+      val connection = duplexable.connect(target, Unset)
+      try lambda(using connection) finally connection.close()
+
   given servable: [message, state] => Websocket[message, state] is Servable:
     def serve(websocket: Websocket[message, state]): Http.Response =
       given accept: ("secWebsocketAccept" is Directive of Text) = identity(_)

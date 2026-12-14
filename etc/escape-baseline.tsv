@@ -205,9 +205,8 @@ lib/ethereal/src/test/ethereal_test.scala	0	0	0	0	0	0	0	0	0	0	3	0	2	0	0	0	0	0
 lib/eucalyptus/src/core/eucalyptus.Logger.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/eucalyptus/src/syslog/eucalyptus.Syslog.scala	0	0	0	0	0	0	0	0	2	2	0	0	0	0	0	0	0	0
 lib/eucalyptus/src/test/eucalyptus_test.scala	0	0	0	0	0	0	0	0	2	2	0	0	0	0	0	0	0	0
-lib/exegesis/src/core/exegesis.Lsp.scala	14	0	78	0	0	1	0	0	0	0	0	0	0	0	1	0	0	0
+lib/exegesis/src/core/exegesis.Lsp.scala	15	0	78	0	0	1	0	0	0	0	0	0	0	0	1	0	0	0
 lib/exegesis/src/core/exegesis.LspSession.scala	1	0	8	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/exegesis/src/core/exegesis.LspSessional.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/exegesis/src/demo/exegesis_demoproxy.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0
 lib/exegesis/src/demo/exegesis_demoserver.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0
 lib/exegesis/src/test/exegesis_test.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	1	0	0	0

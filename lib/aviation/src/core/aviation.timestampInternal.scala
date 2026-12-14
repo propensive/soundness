@@ -91,7 +91,7 @@ object timestampInternal:
         time.nanos/1_000_000L
 
     // ISO 8601 in the Gregorian calendar, which is self-identifying and — unlike `dateShowable`
-    // and `timestampShowable` — needs no `Calendar`, `Endianness`, `Years` or `Separation` in
+    // and `timestampShowable` — needs no `Calendar`, `Date.Endianness`, `Years` or `Separation` in
     // scope, as an inspection which must always be available cannot ask for them. The subtype
     // bound covers `Date` and `Monthstamp` too, since each is a `Timestamp` refined by its `Form`;
     // a `Date` shows its zeroed time-of-day, which is precisely its state. Milliseconds are
@@ -176,7 +176,9 @@ object timestampInternal:
         right.addDays(left[Days])
 
     // Date-only display (no time-of-day), honouring locale-ish formatting givens.
-    given dateShowable: (Endianness, Date.Numerics, Date.Separation, Years) => Date is Showable =
+    given dateShowable: (Date.Endianness, Date.Numerics, Date.Separation, Years)
+    =>  Date is Showable =
+
       date =>
         import Date.Numerics.*, Years.*
         import textMetrics.uniformMetric
@@ -197,10 +199,10 @@ object timestampInternal:
           case FixedWidth    => pad(date.day())
           case VariableWidth => date.day().show
 
-        summon[Endianness].match
-          case Endianness.LittleEndian => List(day, month, year)
-          case Endianness.MiddleEndian => List(month, day, year)
-          case Endianness.BigEndian    => List(year, month, day)
+        summon[Date.Endianness].match
+          case Date.Endianness.LittleEndian => List(day, month, year)
+          case Date.Endianness.MiddleEndian => List(month, day, year)
+          case Date.Endianness.BigEndian    => List(year, month, day)
 
         . join(summon[Date.Separation].separator)
 
@@ -295,12 +297,14 @@ object timestampInternal:
 
     // `Monthstamp` (= `Timestamp in Month`) givens. Like `Date`'s, they live here so they're in the
     // implicit scope of the underlying `Timestamp`, not in the transparent alias's companion.
-    given monthShowable: (Months, Date.Separation, Endianness, Years) => Monthstamp is Showable =
+    given monthShowable: (Months, Date.Separation, Date.Endianness, Years)
+    =>  Monthstamp is Showable =
+
       monthstamp =>
         val separator = summon[Date.Separation].separator
 
-        summon[Endianness] match
-          case Endianness.LittleEndian => t"${monthstamp.year}$separator${monthstamp.month}"
+        summon[Date.Endianness] match
+          case Date.Endianness.LittleEndian => t"${monthstamp.year}$separator${monthstamp.month}"
           case _                       => t"${monthstamp.month}$separator${monthstamp.year}"
 
     // `monthstamp - dayOfMonth` → the `Date` of that day; the result-type witness for the
@@ -361,6 +365,10 @@ object timestampInternal:
 
     trait Format(val name: Text):
       type Issue: Communicable
+
+    // The order of a date's fields: year first, day first, or month first.
+    enum Endianness:
+      case BigEndian, LittleEndian, MiddleEndian
 
     // DateNumerics → Date.Numerics
     enum Numerics:

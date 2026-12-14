@@ -158,9 +158,9 @@ package dateFormats:
     Timestamp.dateShowable.text(_)
 
 package dateEndianness:
-  given bigEndian: Endianness = Endianness.BigEndian
-  given littleEndian: Endianness = Endianness.LittleEndian
-  given middleEndian: Endianness = Endianness.MiddleEndian
+  given bigEndian: Date.Endianness = Date.Endianness.BigEndian
+  given littleEndian: Date.Endianness = Date.Endianness.LittleEndian
+  given middleEndian: Date.Endianness = Date.Endianness.MiddleEndian
 
 package dateNumerics:
   given fixedWidthDateNumerics: Date.Numerics = Date.Numerics.FixedWidth

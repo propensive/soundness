@@ -319,7 +319,7 @@ a file gives the whole list of what to correct.
 
 The accumulation is a value of the caller's choosing, here an error which collects each fault
 with the column it was found in. `Validate` says how each fault joins it, and is focused on the
-`CellRef` which the decoder was reading:
+`Sheet.Cell` which the decoder was reading:
 
 ```scala
 import dysasymptotics.{linearSize, linearEdit}
@@ -336,7 +336,7 @@ val damaged =
   t"name,age,height\nHamlet,thirty,tall".read[Sheet].rows(Prim)
 
 val problems =
-  Validate[Issues, [r] =>> r raises Dsv.Error, CellRef]
+  Validate[Issues, [r] =>> r raises Dsv.Error, Sheet.Cell]
     ( Issues(),
       { case error: Dsv.Error => accrual + (prior.let(_.column).or(t"#"), error) } )
   . protect(damaged.let(_.as[Measurement]))

@@ -65,7 +65,7 @@ detail
       JVM, Scala.js and Scala Native.
     - `obligatory.json` — `JsonRpc`, `remote` and `Sse`. JVM-only, as it reaches HTTP through
       `telekinesis` and `jacinta.http`.
-    - `obligatory.grpc` — `Grpc` and `GrpcSessional`, over `telekinesis`'s HTTP/2 client and
+    - `obligatory.grpc` — `Grpc` and `Grpc.Sessional`, over `telekinesis`'s HTTP/2 client and
       `locomotion`'s Protocol Buffers. JVM-only.
 
     Everything is exported to the `soundness` umbrella. The library has no choice packages:
@@ -853,7 +853,7 @@ entry .Grpc   gRPC over HTTP/2: channels, endpoints, the canonical statuses, mes
       one to a block instead, tearing the connection down when the block ends. A response
       with a non-`Ok` status, a non-200 HTTP status, a truncated body or no message raises
       `Grpc.Error`, whose `status` is the canonical `Grpc.Status`.
-  refer obligatory.GrpcSessional
+  refer obligatory.Grpc.Sessional
   refer obligatory.rpc
   refer obligatory.Framable
   entry .Status   the seventeen canonical gRPC status codes, carried in the `grpc-status` trailer
@@ -920,7 +920,7 @@ entry .Grpc   gRPC over HTTP/2: channels, endpoints, the canonical statuses, mes
         The channel is a fresh capability of the block: returning it, or anything which
         captures it, from the block is rejected by the capture checker.
     entry .sessional   the given which makes a `Grpc.Endpoint` the subject of a scoped channel session
-        A `GrpcSessional[endpoint]`, in implicit scope, for any `Connectable`, `Showable`
+        A `Grpc.Sessional[endpoint]`, in implicit scope, for any `Connectable`, `Showable`
         endpoint type. It needs a `Monitor`, a `Probate`, a `Tactic[Async.Error]`, a
         `Tactic[Socket.Error]` and a `Socket.Event is Loggable` in scope, and captures them,
         since the connection's reader and writer daemons run under them.
@@ -1042,29 +1042,29 @@ entry .Grpc   gRPC over HTTP/2: channels, endpoints, the canonical statuses, mes
         "the gRPC message frame was truncated")`. Lengths are masked byte by byte, so a
         message of 128 bytes or more is framed correctly.
 
-entry .GrpcSessional   the `Sessional` instance which lends a scoped `Grpc.Channel` for a `Grpc.Endpoint`
-  detail
-      `GrpcSessional[endpoint]` is the class behind `Grpc.Endpoint.sessional`: its `Self` is
-      `Grpc.Endpoint[endpoint]` and its `Result` is a fresh `Grpc.Channel^`. `session(target)`
-      opens the endpoint's HTTP/2 connection through `Http2.EndpointSessional`, completes the
-      handshake, lends a channel over it to the block, and tears the connection and its
-      reader and writer daemons down when the block ends — unlike `Grpc.Channel.apply`,
-      whose connection a parked daemon holds open until the enclosing `supervise` scope ends.
-      It is a named class rather than an anonymous given because an anonymous instance would
-      freshen the capability types in its inferred `Result`.
+  entry .Sessional   the `Sessional` instance which lends a scoped `Grpc.Channel` for a `Grpc.Endpoint`
+    detail
+        `Grpc.Sessional[endpoint]` is the class behind `Grpc.Endpoint.sessional`: its `Self` is
+        `Grpc.Endpoint[endpoint]` and its `Result` is a fresh `Grpc.Channel^`. `session(target)`
+        opens the endpoint's HTTP/2 connection through `Http2.EndpointSessional`, completes the
+        handshake, lends a channel over it to the block, and tears the connection and its
+        reader and writer daemons down when the block ends — unlike `Grpc.Channel.apply`,
+        whose connection a parked daemon holds open until the enclosing `supervise` scope ends.
+        It is a named class rather than an anonymous given because an anonymous instance would
+        freshen the capability types in its inferred `Result`.
 
-      It is constructed with a `Monitor`, a `Probate`, a `Tactic[Async.Error]`, a
-      `Tactic[Socket.Error]` and a `Socket.Event is Loggable`, all of which
-      `Grpc.Endpoint.sessional` takes from scope; a user writes
-      `Grpc.Endpoint(endpoint).session: channel ?=> …` and never names the class.
-  refer obligatory.Grpc
-  entry #Self   the subject type, `Grpc.Endpoint[endpoint]`
-  entry #Result   the lent value, a fresh `Grpc.Channel^` which may not escape the block
-  entry #session   opens the connection, lends a channel to the block, and closes it after
-      `session(target)(lambda)`: the block receives the `Grpc.Channel^` as a contextual
-      value, so a call inside it is `channel.unary[…](…)` with `channel` the context parameter
-      the block names. A connection which cannot be made raises `Socket.Error` or
-      `Async.Error` through the tactics the instance captured.
+        It is constructed with a `Monitor`, a `Probate`, a `Tactic[Async.Error]`, a
+        `Tactic[Socket.Error]` and a `Socket.Event is Loggable`, all of which
+        `Grpc.Endpoint.sessional` takes from scope; a user writes
+        `Grpc.Endpoint(endpoint).session: channel ?=> …` and never names the class.
+    refer obligatory.Grpc
+    entry #Self   the subject type, `Grpc.Endpoint[endpoint]`
+    entry #Result   the lent value, a fresh `Grpc.Channel^` which may not escape the block
+    entry #session   opens the connection, lends a channel to the block, and closes it after
+        `session(target)(lambda)`: the block receives the `Grpc.Channel^` as a contextual
+        value, so a call inside it is `channel.unary[…](…)` with `channel` the context parameter
+        the block names. A connection which cannot be made raises `Socket.Error` or
+        `Async.Error` through the tactics the instance captured.
 
 entry .grpcInternal   the macro implementation behind `Grpc.remote`
   hidden

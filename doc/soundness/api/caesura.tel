@@ -34,7 +34,7 @@ detail
 
     There are two ways from text to a value. The **row decoder** builds a `Dsv` for each row
     and decodes it with a `Decodable in Dsv`, which every product type derives; under an
-    accruing strategy it reports every bad cell, each focused on a `CellRef`. The **direct
+    accruing strategy it reports every bad cell, each focused on a `Sheet.Cell`. The **direct
     parser** reads a type which has a `Dsv.Parsable` straight off the parser's reusable row
     buffer, building no `Dsv` at all, which is the fast path for large files. The `codecs`
     modes (`codecs.direct`, `codecs.derived`, `codecs.strict`) choose between them as they do
@@ -102,15 +102,15 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
 
       The primitive cell decoders do not abort on a bad cell: they raise a `Dsv.Error` and
       continue with a placeholder, so that when a row decodes into a product under an
-      accruing strategy (`Validate[…, CellRef]`) every malformed or missing cell is reported,
-      each focused on the `CellRef` of its column, rather than only the first.
+      accruing strategy (`Validate[…, Sheet.Cell]`) every malformed or missing cell is reported,
+      each focused on the `Sheet.Cell` of its column, rather than only the first.
 
       With `dynamicAccess.dynamicDsv` imported and a `Dsv.Redesignation` in scope, a cell is a
       member of the row: `row.age[Int]` (see `#selectDynamic`).
   refer caesura.Sheet
   refer caesura.Dsv.Format
   refer caesura.Dsv.Parsable
-  refer caesura.CellRef
+  refer caesura.Sheet.Cell
   entry .apply   makes a row from its cells, given as arguments or as an `Iterable[Text]`
       `Dsv(t"a", t"b")` and `Dsv(cells)` make a row with no column names. A row with column
       names comes from parsing under a header-bearing format, or from the case-class
@@ -143,7 +143,7 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
       a header-bearing format, each field is instead found by the column of its own name,
       exactly as the field is spelt, and a field whose column is absent receives an empty
       row, so an `Optional` field is `Unset`. Under an accruing strategy each field is decoded
-      inside a `focus(CellRef(…))`, and the record is constructed only when every field
+      inside a `focus(Sheet.Cell(…))`, and the record is constructed only when every field
       decoded cleanly.
 
       ```scala
@@ -275,7 +275,7 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
     detail
         Not for direct use: the given `Dsv.decodableDerivation` calls it. It traverses the
         fields once, decoding each from its span (or, under a header, its named column), and
-        under an accruing strategy focuses each on a `CellRef` and builds the record only when
+        under an accruing strategy focuses each on a `Sheet.Cell` and builds the record only when
         every field succeeded.
     entry .DsvProductDecoder   the `Decodable in Dsv` a derivation produces, wrapping its decode function
       entry #Self   the product type decoded
@@ -295,7 +295,7 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
         row and column and the character offset into the input. A **decode** failure reads
         _could not decode the cell because the cell was absent_, or _because the value `value`
         could not be parsed as `expected`_; its position is not in the error itself (`#row` and
-        `#column` are `Prim`, `#offset` is `0`) but in the `CellRef` focus an accruing
+        `#column` are `Prim`, `#offset` is `0`) but in the `Sheet.Cell` focus an accruing
         strategy records with it.
 
         ```scala
@@ -322,7 +322,7 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
       entry #number   the reason's subcode, which follows the error number 364
     entry .apply   makes a decode-phase error from a format and a reason, with no position
         The position is filled with placeholders (`Prim`, `Prim`, `0`), since a decoder's
-        position is carried by the `CellRef` it is focused on.
+        position is carried by the `Sheet.Cell` it is focused on.
     entry #format   the `Dsv.Format` the data was read under
     entry #reason   the `Dsv.Error.Reason` for the failure
     entry #row   the 1-based row of a parse failure; `Prim` for a decode failure
@@ -382,8 +382,8 @@ entry .Dsv   one row of delimited data: an array of cells, with the column names
   entry #data   the row's cells, in order
   entry #columns   the index of each column by its name, where the data had a header; `Unset` otherwise
   entry #as   decodes the row as a type which is `Decodable in Dsv`, such as any case class
-      Needs a `Tactic[Dsv.Error]`, and accrues through the `Foci[CellRef]` in scope, which is
-      the default unless an accruing strategy such as `Validate[…, CellRef]` supplies one.
+      Needs a `Tactic[Dsv.Error]`, and accrues through the `Foci[Sheet.Cell]` in scope, which is
+      the default unless an accruing strategy such as `Validate[…, Sheet.Cell]` supplies one.
 
       ```scala
       import soundness.*
@@ -533,8 +533,39 @@ entry .Sheet   delimited data held in memory: every row, with the format and col
   entry #format   the `Dsv.Format` the sheet was parsed under, or `Unset` for one built by hand
   entry #columns   the column names from the header row, in order; `Unset` if the data had no header
   entry #as   decodes every row as a type which is `Decodable in Dsv`, into a `List`
-      Needs a `Tactic[Dsv.Error]` and a `Foci[CellRef]`, which is the default unless an
+      Needs a `Tactic[Dsv.Error]` and a `Foci[Sheet.Cell]`, which is the default unless an
       accruing strategy supplies one.
+
+  entry .Cell   the position of a cell being decoded: the focus each accrued `Dsv.Error` is recorded with
+    detail
+        When a row decodes into a product under an accruing strategy, each field is decoded
+        inside a `focus(Sheet.Cell(…))`, so each error the strategy collects comes with the
+        `Sheet.Cell` of the column it was found in. `Validate[…, Sheet.Cell]` names it as the focus
+        type, and its handler reads it as `prior`.
+
+        ```scala
+        import soundness.*
+        import dsvFormats.csvWithHeaderFormat
+        import dysasymptotics.linearSize
+        import errorDiagnostics.stackTracesDiagnostics
+
+        case class Issues(items: List[(Text, Dsv.Error)] = Nil)(using Diagnostics)
+        extends Error(m"${items.size} decoding issues"):
+          def +(column: Text, error: Dsv.Error): Issues = Issues(items :+ (column, error))
+
+        case class Measurement(name: Text, age: Int, height: Int)
+
+        val damaged = t"name,age,height\nPercy,thirty,tall".read[Sheet].rows(Prim)
+
+        Validate[Issues, [r] =>> r raises Dsv.Error, Sheet.Cell]
+          ( Issues(),
+            { case error: Dsv.Error => accrual + (prior.let(_.column).or(t"#"), error) } )
+        . protect(damaged.let(_.as[Measurement]))
+        . items.map(_(0))   // List(t"age", t"height")
+        ```
+    refer caesura.Dsv.Error
+    entry #ordinal   the row of the cell; the derived decoder, which sees one row, always records `Prim`
+    entry #column   the name of the field being decoded, which is the column's name under a header
 
 entry .DsvReader   the token reader a `Dsv.Parsable` reads from: one row at a time, its cells addressed in place
   detail
@@ -556,37 +587,6 @@ entry .DsvReader   the token reader a `Dsv.Parsable` reads from: one row at a ti
   entry #cells   the number of cells in the current row
   entry #cell   the cell at an index of the current row, or `Unset` if the row is shorter
   entry #column   the index of a heading, or `Unset` in positional mode or for an unknown heading
-
-entry .CellRef   the position of a cell being decoded: the focus each accrued `Dsv.Error` is recorded with
-  detail
-      When a row decodes into a product under an accruing strategy, each field is decoded
-      inside a `focus(CellRef(…))`, so each error the strategy collects comes with the
-      `CellRef` of the column it was found in. `Validate[…, CellRef]` names it as the focus
-      type, and its handler reads it as `prior`.
-
-      ```scala
-      import soundness.*
-      import dsvFormats.csvWithHeaderFormat
-      import dysasymptotics.linearSize
-      import errorDiagnostics.stackTracesDiagnostics
-
-      case class Issues(items: List[(Text, Dsv.Error)] = Nil)(using Diagnostics)
-      extends Error(m"${items.size} decoding issues"):
-        def +(column: Text, error: Dsv.Error): Issues = Issues(items :+ (column, error))
-
-      case class Measurement(name: Text, age: Int, height: Int)
-
-      val damaged = t"name,age,height\nPercy,thirty,tall".read[Sheet].rows(Prim)
-
-      Validate[Issues, [r] =>> r raises Dsv.Error, CellRef]
-        ( Issues(),
-          { case error: Dsv.Error => accrual + (prior.let(_.column).or(t"#"), error) } )
-      . protect(damaged.let(_.as[Measurement]))
-      . items.map(_(0))   // List(t"age", t"height")
-      ```
-  refer caesura.Dsv.Error
-  entry #ordinal   the row of the cell; the derived decoder, which sees one row, always records `Prim`
-  entry #column   the name of the field being decoded, which is the column's name under a header
 
 entry .Spannable   how many cells a type occupies in a positional row, field by field
   detail

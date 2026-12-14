@@ -59,9 +59,9 @@ object AccrualTests extends Suite("dsv-accrual", m"Caesura multi-error accrual t
     def +(focus: Text, error: Dsv.Error): Issues = Issues(items :+ (focus, error))
 
   private inline def validateDsv[result](dsv: Dsv)
-                                 (inline decode: Dsv => result raises Dsv.Error tracks CellRef)
+                                 (inline decode: Dsv => result raises Dsv.Error tracks Sheet.Cell)
   :   Issues =
-    Validate[Issues, [r] =>> r raises Dsv.Error, CellRef]
+    Validate[Issues, [r] =>> r raises Dsv.Error, Sheet.Cell]
       ( Issues(),
         { case error: Dsv.Error =>
             accrual + (prior.let(_.column).or(t"#"), error) } )

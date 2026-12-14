@@ -30,9 +30,32 @@
 ┃                                                                                                  ┃
 ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
                                                                                                   */
-package caesura
+package exegesis
 
 import anticipation.*
-import denominative.*
+import jacinta.*
+import vacuous.*
 
-case class CellRef(ordinal: Ordinal, column: Text)
+// Adapts an `Lsp.Listener` — whose methods are named for what they mean — to the wire methods
+// `JsonRpc.serve` dispatches. `Lsp.Client` is the server-to-client half of the protocol written for
+// the server that *calls* it; this is the client that *receives* it. Keeping the two apart leaves
+// `Lsp.Client`'s named wrappers free to read as the calling convention they are.
+private[exegesis] class LspInbound(listener: Lsp.Listener) extends Lsp.Client:
+  import Lsp.*
+
+  def `textDocument/publishDiagnostics`
+    ( uri: Text, version: Optional[Int], diagnostics: List[Diagnostic] )
+  :   Unit =
+
+    listener.diagnostics(uri, version, diagnostics)
+
+  def `window/showMessage`(`type`: MessageType, message: Text): Unit =
+    listener.message(`type`, message)
+
+  def `window/logMessage`(`type`: MessageType, message: Text): Unit =
+    listener.log(`type`, message)
+
+  def `telemetry/event`(params: Json): Unit = listener.telemetry(params)
+  def `$/logTrace`(message: Text, verbose: Optional[Text]): Unit = listener.trace(message)
+  def `$/progress`(token: Json, value: Json): Unit = listener.progress(token, value)
+  def `$/cancelRequest`(id: Json): Unit = listener.cancel(id)

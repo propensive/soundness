@@ -35,9 +35,8 @@ package soundness
 export
   iridescence
   . { Blendable, Brightness, Cielab, Cmy, Cmyk, Cmyk8, Color, color, Colorimetry, dark, Daub, Hsl,
-      Hsv, light, Mixing, packed, Palette, Perceptual, Pixel, PixelOpaque, rgb, Rgb, Rgba, Rgb12,
-      Rgb12Opaque, Rgb32, rgb32, Rgb32Opaque, Solarized, Spectrum, Srgb, Theme, Tonal, WebColors,
-      Xyz }
+      Hsv, light, Mixing, packed, Palette, Perceptual, Pixel, rgb, Rgb, Rgba, Rgb12, Rgb32, rgb32,
+      Solarized, Spectrum, Srgb, Theme, Tonal, WebColors, Xyz }
 
 package colorimetry:
   export

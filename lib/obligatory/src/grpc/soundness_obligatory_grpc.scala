@@ -32,4 +32,4 @@
                                                                                                   */
 package soundness
 
-export obligatory.{Grpc, GrpcSessional}
+export obligatory.Grpc

@@ -1,4 +1,10 @@
 jiku 2 release
 
+@ 0 1 0 1e2ae4629fb5e08707c5f3981080d35b
++ `Sheet.Cell` which the decoder was reading:
+
 @ 0 1 0 10b3b1ef2cf3b8da12c8bbd0493dd4c8
 + import dysasymptotics.{linearSize, linearEdit}
+
+@ 0 1 0 1b7856209f71157f0292ee57c80137ba
++   Validate[Issues, [r] =>> r raises Dsv.Error, Sheet.Cell]

@@ -52,7 +52,7 @@ detail
 
     The library is one component, `perihelion.core` (JVM), over scintillate's server and
     coaxial's sockets. `Websocket.Masking`, `over`, `overIngressive`, `overTransmissible`,
-    `Websocket`, `webSocket` and `WsSessional` are exported to the `soundness` umbrella.
+    `Websocket`, `webSocket` and `Websocket.Sessional` are exported to the `soundness` umbrella.
     Three names are not: `Message`, because fulminate's `Message` already holds that name
     in the umbrella (`import perihelion.Websocket.Message`), and the client givens `wsClient` and
     `wsSessional`, whose capture-annotated refinement types a synthesized export forwarder
@@ -441,6 +441,40 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
     refer perihelion.Websocket.Message
     entry #messages   the reassembled messages, lazily, until the peer closes or the body ends
 
+  entry .Sessional   lends a connected `Websocket.Connection` to a scope: `url.session { connection ?=> … }`
+    detail
+        The `Sessional` instance for `Websocket.Url`, behind the given `wsSessional`. `#session`
+        connects through `wsClient`, lends the `Websocket.Connection` — handshake done, pump
+        running — to the lambda, and closes it with a `1000` close frame when the lambda ends,
+        whether it returns or throws. The connection is a fresh capability, so neither it nor
+        a stream borrowed from it can leave the block. For state-machine consumption
+        `url.react` and `url.exchange` are the natural forms; a session serves an interaction
+        which does not fit a per-message handler.
+
+        ```scala fuel
+        typecheck
+        ##
+        import soundness.*
+        import perihelion.{wsClient, wsSessional}
+        import internetAccess.online
+        import logging.silentLogging
+        import strategies.throwUnsafely
+        import threads.virtualThreads
+        import probates.awaitProbate
+
+        def main(): Unit = supervise:
+          t"ws://localhost:8080/".as[Websocket.Url].session: connection ?=>
+            connection.send(t"hello".in[Data].stream)
+        ```
+
+        It needs the `wsClient` given (as a capturing parameter), a `Monitor` and a
+        `Tactic[Socket.Error]` for the connection's failure.
+    refer perihelion.wsSessional
+    refer perihelion.wsClient
+    entry #session   connects to the URL, lends the connection to the lambda and closes it afterwards
+    entry #Result   the lent handle: a fresh `Websocket.Connection^`
+    entry #Self   the subject: `Websocket.Url`
+
 entry .over   tags a value with the format it rides, `value.over[Json]`, so a reply serializes through it
     `over` is a phantom type member, so `value.over[Json]` is a no-op cast to `value over
     Json`, which selects `overTransmissible` for a `Reply` or `Conclude` and matches a
@@ -516,41 +550,7 @@ entry .wsClient   makes a `Websocket.Url` a coaxial `Duplexable` transport: `url
     It is not exported to `soundness`, since a synthesized forwarder would lose its
     refinement: `import perihelion.wsClient`.
 
-entry .WsSessional   lends a connected `Websocket.Connection` to a scope: `url.session { connection ?=> … }`
-  detail
-      The `Sessional` instance for `Websocket.Url`, behind the given `wsSessional`. `#session`
-      connects through `wsClient`, lends the `Websocket.Connection` — handshake done, pump
-      running — to the lambda, and closes it with a `1000` close frame when the lambda ends,
-      whether it returns or throws. The connection is a fresh capability, so neither it nor
-      a stream borrowed from it can leave the block. For state-machine consumption
-      `url.react` and `url.exchange` are the natural forms; a session serves an interaction
-      which does not fit a per-message handler.
-
-      ```scala fuel
-      typecheck
-      ##
-      import soundness.*
-      import perihelion.{wsClient, wsSessional}
-      import internetAccess.online
-      import logging.silentLogging
-      import strategies.throwUnsafely
-      import threads.virtualThreads
-      import probates.awaitProbate
-
-      def main(): Unit = supervise:
-        t"ws://localhost:8080/".as[Websocket.Url].session: connection ?=>
-          connection.send(t"hello".in[Data].stream)
-      ```
-
-      It needs the `wsClient` given (as a capturing parameter), a `Monitor` and a
-      `Tactic[Socket.Error]` for the connection's failure.
-  refer perihelion.wsSessional
-  refer perihelion.wsClient
-  entry #session   connects to the URL, lends the connection to the lambda and closes it afterwards
-  entry #Result   the lent handle: a fresh `Websocket.Connection^`
-  entry #Self   the subject: `Websocket.Url`
-
-entry .wsSessional   the `WsSessional` given: imported by name, `import perihelion.wsSessional`
+entry .wsSessional   the `Websocket.Sessional` given: imported by name, `import perihelion.wsSessional`
     Built from the `wsClient` given, a `Monitor` and a `Tactic[Socket.Error]`, which it
     retains. Not exported to `soundness`, since a synthesized forwarder would lose its
     capture-annotated type.
