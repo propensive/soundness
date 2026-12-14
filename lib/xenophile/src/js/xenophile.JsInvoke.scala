@@ -64,6 +64,35 @@ import vacuous.*
 //   parameter — holds a live JavaScript value, which is used as it is.
 object JsInvoke extends Materializer:
   def materialize[result: Lucid](navigated: Term of Foreign): Macro[result] =
+    val value = emit(navigated, Unset)
+
+    // The result crosses the boundary via its `Decodable in Js` codec, which reads the value at
+    // its `Carrier` type (via `Js.as`) and lifts it to the Scala type.
+    val decodable = Term.summon[result is Decodable in Js].or:
+      halt(m"no way to read a ${Type[result].show} from a JavaScript boundary")
+
+    // The instance found has a type of its own, whose `Self` is not seen to be `result`.
+    ' {
+        val decoder: result is Decodable in Js = $decodable
+        decoder.decoded(Js($value))
+      }
+
+  // An assignment to a property: `receiver.updateDynamic(name)(value)`.
+  override def assign
+    ( self: Term of Foreign, member: Text, value: Term of Foreign.Expression )
+  :   Macro[Unit] =
+
+    emit(self, (member, value)).narrow[Unit]
+
+  // The steps of one navigation, as the Scala.js interop nodes which make them: the value the
+  // navigation reaches, or, when a member and a value are given, the assignment of the value
+  // to that member of it.
+  //
+  // The steps are local methods, and not those of a class, because the compiler generates an
+  // extractor pattern in a nested class without the reference to the class which it reads.
+  private def emit(navigated: Term of Foreign, assigned: Optional[(Text, Term)])(using Quotes)
+  :   Term =
+
     def absent(name: Text): Nothing = halt(m"$name is not on the classpath")
 
     // The method a name stands for where it is not overloaded: the first of those so named.
@@ -82,6 +111,12 @@ object JsInvoke extends Materializer:
     val globalSelect = first("selectDynamic".tt, global.methods("selectDynamic".tt))
     val selectDynamic = first("selectDynamic".tt, dynamic.methods("selectDynamic".tt))
     val applyDynamic = first("applyDynamic".tt, dynamic.methods("applyDynamic".tt))
+    val updateDynamic = first("updateDynamic".tt, dynamic.methods("updateDynamic".tt))
+
+    // `js.Any`'s companion, whose `fromFunction` methods make a JavaScript function of a Scala
+    // one.
+    val conversions = Symbol.Module.named("scala.scalajs.js.Any".tt).or:
+      absent("scala.scalajs.js.Any".tt)
 
     val jsAny =
       Symbol.Class.named("scala.scalajs.js.Any".tt).or(absent("scala.scalajs.js.Any".tt)).tpe
@@ -143,6 +178,97 @@ object JsInvoke extends Materializer:
         ( Term.Apply(receiver.select(applyDynamic), literal(name)),
           Term.Typed(Term.Repeated(jsAny, operands*), varargType) )
 
+    def assignment(receiver: Term, name: Text, value: Term): Term =
+      Term.Apply
+        ( Term.Apply(cast(receiver, dynamic.tpe).select(updateDynamic), literal(name)),
+          cast(value, jsAny) )
+
+    // A Scala function, as a JavaScript function, if a term is one. What JavaScript calls it
+    // with is read by the codec of each parameter's type, and what it yields is written by the
+    // codec of its result's; a result with no codec is one the caller wants nothing of, and
+    // nothing is yielded.
+    def function(term: Term): Optional[Term] =
+      def wrap(arity: Int, lambda: Term): Term =
+        val name = s"fromFunction$arity".tt
+        val method = first(name, conversions.methods(name))
+        val types: List[Type] = List.fill(arity + 1)(Type[Any])
+        Term.Apply(Term.TypeApply(conversions.ref.select(method), types*), lambda)
+
+      def decoder[value: Lucid]: Term { type Topic <: value is Decodable in Js } =
+        Term.summon[value is Decodable in Js].or:
+          halt(m"no way to read a ${Type[value].show} from a JavaScript boundary")
+
+      def encoder[value: Lucid]: Optional[Term { type Topic <: value is Encodable in Js }] =
+        Term.summon[value is Encodable in Js]
+
+      term.tpe.widen.dealias.absolve match
+        case '[() => result] =>
+          val lambda: Term of (() => result) = term.narrow[() => result]
+
+          wrap
+            ( 0,
+              encoder[result].lay('{() => { $lambda(); () }}.term): encodable =>
+                ' {
+                    val encoder: result is Encodable in Js = $encodable
+                    () => encoder.encoded($lambda()).value
+                  }
+
+                . term )
+
+        case '[first => result] =>
+          val lambda: Term of (first => result) = term.narrow[first => result]
+          val decodable = decoder[first]
+
+          wrap
+            ( 1,
+              encoder[result].lay
+                ( ' {
+                      val decoder: first is Decodable in Js = $decodable
+                      (one: Any) => { $lambda(decoder.decoded(Js(one))); () }
+                    }
+
+                  . term ): encodable =>
+                ' {
+                    val decoder: first is Decodable in Js = $decodable
+                    val encoder: result is Encodable in Js = $encodable
+                    (one: Any) => encoder.encoded($lambda(decoder.decoded(Js(one)))).value
+                  }
+
+                . term )
+
+        case '[(first, second) => result] =>
+          val lambda: Term of ((first, second) => result) = term.narrow[(first, second) => result]
+          val decodable = decoder[first]
+          val decodable2 = decoder[second]
+
+          wrap
+            ( 2,
+              encoder[result].lay
+                ( ' {
+                      val decoder: first is Decodable in Js = $decodable
+                      val decoder2: second is Decodable in Js = $decodable2
+
+                      (one: Any, two: Any) =>
+                        $lambda(decoder.decoded(Js(one)), decoder2.decoded(Js(two)))
+                        ()
+                    }
+
+                  . term ): encodable =>
+                ' {
+                    val decoder: first is Decodable in Js = $decodable
+                    val decoder2: second is Decodable in Js = $decodable2
+                    val encoder: result is Encodable in Js = $encodable
+
+                    (one: Any, two: Any) =>
+                      encoder.encoded($lambda(decoder.decoded(Js(one)), decoder2.decoded(Js(two))))
+                      . value
+                  }
+
+                . term )
+
+        case _ =>
+          Unset
+
     // A Scala value, as the JavaScript value its codec makes of it.
     def encoded(value: Term): Term =
       value.tpe.widen.absolve match
@@ -175,7 +301,7 @@ object JsInvoke extends Materializer:
       case Term.Apply(Term.Select(companion, t"apply"), only) =>
         if companion.show.ends(t"Reference")
         then Term.Apply(global.ref.select(globalSelect), literal(text(only)))
-        else only
+        else function(only).or(only)
 
       case Term.Apply(Term.Select(companion, t"apply"), target, second) =>
         if companion.show.ends(t"Index") then
@@ -210,15 +336,5 @@ object JsInvoke extends Materializer:
       case _ =>
         halt(m"the navigation is not one which was written here")
 
-    val value = foreign(navigated)
-
-    // The result crosses the boundary via its `Decodable in Js` codec, which reads the value at
-    // its `Carrier` type (via `Js.as`) and lifts it to the Scala type.
-    val decodable = Term.summon[result is Decodable in Js].or:
-      halt(m"no way to read a ${Type[result].show} from a JavaScript boundary")
-
-    // The instance found has a type of its own, whose `Self` is not seen to be `result`.
-    ' {
-        val decoder: result is Decodable in Js = $decodable
-        decoder.decoded(Js($value))
-      }
+    assigned.lay(foreign(navigated)): (member, value) =>
+      assignment(foreign(navigated), member, expression(value))

@@ -32,8 +32,8 @@
                                                                                                   */
 package xenophile
 
-import scala.quoted.Quotes
-
+import anticipation.*
+import fulminate.*
 import gigantism.*
 import prepositional.*
 
@@ -49,3 +49,9 @@ import prepositional.*
 // extension can live here rather than being duplicated once per backend.
 trait Materializer:
   def materialize[result: Lucid](self: Term of Foreign): Macro[result]
+
+  // Turns an assignment to a member of a foreign value into the tree that makes it. Few
+  // backends have foreign values with members that can be assigned to, so this is not one
+  // which each must implement.
+  def assign(self: Term of Foreign, member: Text, value: Term of Foreign.Expression): Macro[Unit] =
+    halt(m"a member of a foreign value cannot be assigned to on this platform")

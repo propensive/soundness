@@ -10,6 +10,19 @@
 // and `sequence<…>` supports integer indexing (`querySelectorAll(…)[0]`) — rendering to valid
 // JavaScript in both cases.
 
+// A function may be passed where one of these is wanted.
+callback interface EventListener {
+  undefined handleEvent(Event event);
+};
+
+callback EventHandlerNonNull = any (Event event);
+typedef EventHandlerNonNull? EventHandler;
+callback VoidFunction = undefined ();
+
+callback interface NodeFilter {
+  unsigned short acceptNode(Node node);
+};
+
 interface EventTarget {
   undefined addEventListener(DOMString type, EventListener callback);
   undefined removeEventListener(DOMString type, EventListener callback);
@@ -18,8 +31,14 @@ interface EventTarget {
 
 interface Event {
   readonly attribute DOMString type;
+  readonly attribute EventTarget target;
   undefined preventDefault();
   undefined stopPropagation();
+};
+
+interface MouseEvent : Event {
+  readonly attribute long clientX;
+  readonly attribute long clientY;
 };
 
 interface Node : EventTarget {
@@ -46,6 +65,7 @@ interface HTMLElement : Element {
   attribute DOMString title;
   attribute DOMString innerText;
   attribute boolean hidden;
+  attribute EventHandler onclick;
   undefined click();
   undefined focus();
   undefined blur();
@@ -57,10 +77,16 @@ interface Document : Node {
   HTMLElement querySelector(DOMString selectors);
   sequence<HTMLElement> querySelectorAll(DOMString selectors);
   HTMLElement createElement(DOMString localName);
+  NodeIterator createNodeIterator(Node root, unsigned long whatToShow, NodeFilter filter);
+};
+
+interface NodeIterator {
+  Node nextNode();
 };
 
 interface Window : EventTarget {
   readonly attribute Document document;
   undefined alert(DOMString message);
   undefined scrollTo(long x, long y);
+  long setTimeout(VoidFunction handler, long timeout);
 };

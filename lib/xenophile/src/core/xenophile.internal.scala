@@ -225,6 +225,20 @@ object Xenophile:
 
       result
 
+  // The function types of the definitions resource at `path`, cached as the definitions are.
+  private val functions: Registry.Shared[Text, Map[Text, Prototype]] = Registry.Shared()
+
+  def callbacks(origin: Type, path: Text)(using Quotes): Map[Text, Prototype] =
+    functions(_.at(path)).or:
+      val stream = Optional(runtimeClass(this).getResourceAsStream(path.s)).or:
+        halt(m"could not read foreign definitions at $path on the classpath")
+
+      val content = scala.io.Source.fromInputStream(stream).mkString.tt
+      val result = dialectFor(origin).callbacks(content)
+      functions(_(path) = result)
+
+      result
+
   // Collects every `type X = …` member from a (possibly nested) refinement type into a map.
   private[xenophile] def refinements(tpe: Type)(using Quotes)
   :   scala.collection.immutable.Map[Text, Type] =
@@ -341,30 +355,176 @@ object Xenophile:
 
     if arg.tpe <:< Type[Foreign] then
       val foreign: Term of Foreign = arg.narrow[Foreign]
-
-      val topic = refinements(arg.tpe.widen).to(Map)(t"Topic").or:
-        halt(m"the foreign type of an argument to $method is not known")
-
-      ('{$foreign.expr}, topic)
+      ('{$foreign.expr}, topicOf(arg.tpe, origin, method, arg.position))
     else
       (arg.tpe.widen, origin).absolve match
         case ('[type value; value], '[type ecosystem <: Ecosystem; ecosystem]) =>
-          val interoperable = Term.summon[value is Interoperable in ecosystem].or:
-            halt
-              ( m"""
-                  an argument to $method is a ${arg.tpe.widen.show}, which has no `Interoperable`
-                  instance to say which foreign type it is
-                """,
-                arg.position )
+          val interoperable = interoperableFor(arg.tpe, origin, method, arg.position)
 
-          val topic = refinements(interoperable.tpe.widen).to(Map)(t"Topic").or:
-            halt(m"the foreign type of an argument to $method is not known")
+          val instance: Term of (value is Interoperable in ecosystem) =
+            interoperable.narrow[value is Interoperable in ecosystem]
 
           val typed: Term of value = arg.narrow[value]
-          ('{Foreign.converter[value, ecosystem](using $interoperable).apply($typed).expr}, topic)
+
+          ( '{Foreign.converter[value, ecosystem](using $instance).apply($typed).expr},
+            topicOf(arg.tpe, origin, method, arg.position) )
+
+  // The `Interoperable` instance which says which foreign type a Scala type is in an ecosystem.
+  private def interoperableFor(tpe: Type, origin: Type, method: Text, position: Position)
+    ( using Quotes )
+  :   Term =
+
+    (tpe.widen, origin).absolve match
+      case ('[type value; value], '[type ecosystem <: Ecosystem; ecosystem]) =>
+        Term.summon[value is Interoperable in ecosystem].or:
+          halt
+            ( m"""
+                a value passed to or from $method is a ${tpe.widen.show}, which has no
+                `Interoperable` instance to say which foreign type it is
+              """,
+              position )
+
+  // The foreign type of a Scala type: the `Topic` of a `Foreign`, or of the `Interoperable`
+  // instance of any other.
+  private def topicOf(tpe: Type, origin: Type, method: Text, position: Position)(using Quotes)
+  :   Type =
+
+    val refined: Type =
+      if tpe <:< Type[Foreign] then tpe.widen
+      else interoperableFor(tpe, origin, method, position).tpe.widen
+
+    refinements(refined).to(Map)(t"Topic").or:
+      halt(m"the foreign type of a value passed to or from $method is not known", position)
+
+  // The parameter types and the result type of a function type of up to three parameters, if
+  // a type is one.
+  private def function(tpe: Type)(using Quotes): Optional[(List[Type], Type)] =
+    tpe.widen.dealias.absolve match
+      case '[() => result]                    => (Nil, Type[result])
+      case '[first => result]                 => (List(Type[first]), Type[result])
+      case '[(first, second) => result]       => (List(Type[first], Type[second]), Type[result])
+
+      case '[(first, second, third) => result] =>
+        (List(Type[first], Type[second], Type[third]), Type[result])
+
+      case _ =>
+        Unset
+
+  // Whether a value of one foreign type may be used as one of another: it is one, or it is a
+  // type which inherits from it.
+  private def conforms(topic: Type, wanted: Foreign.Type, ancestry: Map[Text, List[Text]])
+    ( using Quotes )
+  :   Boolean =
+
+    val inherits: Boolean = (topic, wanted) match
+      case (Type.Constant(name: String), Foreign.Type.Named(base)) =>
+        ancestry.at(name.tt).or(Nil).has(base)
+
+      case _ =>
+        false
+
+    topic <:< reprOf(wanted) || inherits
+
+  // A function passed where the definitions want one of their function types, as a literal
+  // operand: the backend makes a foreign function of it. Each parameter the function declares
+  // must be of the type the caller will give it, and it need not declare them all. A
+  // parameter may also declare a type which inherits from that one, as a listener for one
+  // kind of event does: the definitions cannot say which kind a name will bring, so this is
+  // taken on trust. What the function yields is checked unless nothing is wanted of it.
+  private def callbackTree
+    ( arg:       Term,
+      declared:  List[Type],
+      result:    Type,
+      origin:    Type,
+      paramType: Foreign.Type,
+      method:    Text,
+      ancestry:  Map[Text, List[Text]],
+      functions: Map[Text, Prototype] )
+    ( using Quotes )
+  :   Term of Foreign.Expression =
+
+    val candidates: List[Text] = paramType match
+      case Foreign.Type.Named(name) =>
+        List(name)
+
+      case Foreign.Type.Union(members) =>
+        members.bind:
+          case Foreign.Type.Named(name) => List(name)
+          case _                        => Nil
+
+      case _ =>
+        Nil
+
+    val named: Optional[Text] = candidates.filter(functions.at(_).present) match
+      case name :: _ => name
+      case _         => Unset
+
+    val name: Text = named.or:
+      halt
+        ( m"$method expects a value of foreign type ${paramType.text}, and not a function",
+          arg.position )
+
+    val prototype: Prototype = functions.at(name).or(halt(m"$name is not a function type"))
+    val supplied: List[Foreign.Type] = prototype.parameters.or(Nil)
+
+    if declared.size > supplied.size then
+      halt
+        ( m"a function passed to $method takes ${declared.size} values, more than $name gives it",
+          arg.position )
+
+    declared.zip(supplied).each: (parameter, wanted) =>
+      val topic = topicOf(parameter, origin, method, arg.position)
+
+      val narrowed: Boolean = (topic, wanted) match
+        case (Type.Constant(own: String), Foreign.Type.Named(base)) =>
+          ancestry.at(own.tt).or(Nil).has(base)
+
+        case _ =>
+          false
+
+      val fits: Boolean = reprOf(wanted) <:< topic || narrowed || wanted.match
+        case Foreign.Type.Named(base) => topic match
+          case Type.Constant(own: String) => ancestry.at(base).or(Nil).has(own.tt)
+          case _                          => false
+
+        case _ =>
+          false
+
+      if !fits then
+        halt
+          ( m"a function passed to $method cannot take the ${wanted.text} which $name gives it",
+            arg.position )
+
+    prototype.result match
+      case Foreign.Type.Named(t"undefined") | Foreign.Type.Named(t"any") =>
+        ()
+
+      case wanted =>
+        if !conforms(topicOf(result, origin, method, arg.position), wanted, ancestry) then
+          halt
+            ( m"a function passed to $method must yield a ${wanted.text}, as $name does",
+              arg.position )
+
+    val function: Term of Any = arg.narrow[Any]
+    '{Foreign.Expression.Literal($function)}
 
   // Checks an argument's foreign type against the parameter's, and gives its `Expression`.
   private def argTree
+    ( arg:       Term,
+      origin:    Type,
+      paramType: Foreign.Type,
+      method:    Text,
+      ancestry:  Map[Text, List[Text]],
+      functions: Map[Text, Prototype] )
+    ( using Quotes )
+  :   Term of Foreign.Expression =
+
+    def value = valueTree(arg, origin, paramType, method, ancestry)
+
+    function(arg.tpe).lay(value): (declared, result) =>
+      callbackTree(arg, declared, result, origin, paramType, method, ancestry, functions)
+
+  private def valueTree
     ( arg:       Term,
       origin:    Type,
       paramType: Foreign.Type,
@@ -508,8 +668,11 @@ object Xenophile:
     val ancestry: Map[Text, List[Text]] =
       locus.lay(Map[Text, List[Text]]()): locus => ancestors(origin, locusText(locus))
 
+    val functions: Map[Text, Prototype] =
+      locus.lay(Map[Text, Prototype]()): locus => callbacks(origin, locusText(locus))
+
     val argTrees: List[Term of Foreign.Expression] = args.zip(parameters).map: (arg, paramType) =>
-      argTree(arg, origin, paramType, fieldName, ancestry)
+      argTree(arg, origin, paramType, fieldName, ancestry, functions)
 
     val target: Term of Foreign.Expression =
       '{Foreign.Expression.Select($self.expr, ${Term(fieldName.s)}.tt, ${Term(topic.s)}.tt)}
@@ -520,6 +683,32 @@ object Xenophile:
     typed
       ( '{Foreign.Expression.Apply($target, scala.List($operands*))},
         located(Type[Foreign], reprOf(signature.result), origin, locus) )
+
+  // An assignment to an attribute of a foreign value: the value is checked against the
+  // attribute's type as an argument is against a parameter's, and the backend makes it.
+  def update(self: Term of Foreign, field: Term of String, value: Term of Any): Macro[Unit] =
+    val fieldName = field.value.or(halt(m"the name of a member must be a literal")).tt
+    val (topicType, origin) = receiver(self)
+    val topic = topicName(topicType)
+    val (typeMembers, locus) = prototypes(self, origin, topic)
+
+    val signature = typeMembers(fieldName).or:
+      halt(m"the foreign type $topic has no member $fieldName")
+
+    if signature.parameters.present
+    then halt(m"$fieldName is a method of $topic, and cannot be assigned to")
+
+    if !signature.writable then halt(m"$fieldName is a member of $topic which can only be read")
+
+    val ancestry: Map[Text, List[Text]] =
+      locus.lay(Map[Text, List[Text]]()): locus => ancestors(origin, locusText(locus))
+
+    val functions: Map[Text, Prototype] =
+      locus.lay(Map[Text, Prototype]()): locus => callbacks(origin, locusText(locus))
+
+    val tree = argTree(value, origin, signature.result, fieldName, ancestry, functions)
+
+    materializerFor(origin).assign(self, fieldName, tree)
 
   // Builds an `Interface { type Form = form; type Locus = <locus> }` value from the definitions
   // path's singleton type, shared by both `apply` overloads.

@@ -102,7 +102,7 @@ object WebIdlDialect extends Dialect:
 
         member.kind match
           case WebIdl.Member.Kind.Attribute | WebIdl.Member.Kind.Constant =>
-            List(member.name -> Prototype(Unset, member.typed))
+            List(member.name -> Prototype(Unset, member.typed, writable = !member.readonly))
 
           case WebIdl.Member.Kind.Operation =>
             if special.present || member.name.s.isEmpty then Nil
@@ -119,7 +119,8 @@ object WebIdlDialect extends Dialect:
         record(name, parent, navigable(members))
 
       case WebIdl.Definition.Dictionary(name, parent, fields, _) =>
-        val members = fields.map: field => field.name -> Prototype(Unset, field.typed)
+        val members = fields.map: field =>
+          field.name -> Prototype(Unset, field.typed, writable = true)
 
         record(name, parent, members.to[Map])
 
@@ -140,6 +141,54 @@ object WebIdlDialect extends Dialect:
     resolve
       ( flatten(Map.freeze(types), Map.freeze(parents), Map.freeze(includes)),
         Map.freeze(typedefs) )
+
+  // A type with every `typedef`/`enum` alias in it resolved, transitively.
+  private def expand(typedefs: Map[Text, Foreign.Type], foreign: Foreign.Type): Foreign.Type =
+    foreign match
+      case Foreign.Type.Named(name) =>
+        typedefs.at(name).lay(foreign)(expand(typedefs, _))
+
+      case Foreign.Type.Union(members) =>
+        Foreign.Type.Union(members.map(expand(typedefs, _)))
+
+      case Foreign.Type.Applied(constructor, arguments) =>
+        Foreign.Type.Applied(constructor, arguments.map(expand(typedefs, _)))
+
+  // A `callback` is a function type. So is a `callback interface`, which a function may
+  // stand in for: it is called as the interface's one operation.
+  override def callbacks(source: Text): Map[Text, Prototype] =
+    val definitions: List[WebIdl.Definition] = safely(WebIdl.Parser.parse(source)).or(Nil)
+
+    val typedefs: Map[Text, Foreign.Type] =
+      definitions.bind:
+        case WebIdl.Definition.Enumeration(name, _) => List(name -> Foreign.Type.Named(t"string"))
+        case WebIdl.Definition.Alias(name, typed)   => List(name -> typed)
+        case _                                      => Nil
+
+      . to[Map]
+
+    def function(arguments: List[WebIdl.Argument], result: Foreign.Type): Prototype =
+      val parameters = arguments.map: argument => expand(typedefs, argument.typed)
+      Prototype(parameters, expand(typedefs, result))
+
+    definitions.bind:
+      case WebIdl.Definition.CallbackFunction(name, result, arguments) =>
+        List(name -> function(arguments, result))
+
+      case WebIdl.Definition.Interface(name, _, _, members, _, _, _, true) =>
+        val operations = members.bind: member =>
+          member.kind match
+            case WebIdl.Member.Kind.Operation => List(function(member.arguments, member.typed))
+            case _                            => Nil
+
+        operations match
+          case operation :: _ => List(name -> operation)
+          case _              => Nil
+
+      case _ =>
+        Nil
+
+    . to[Map]
 
   // Flattens inheritance: each type's members are those of its base chain, then of every
   // applied mixin, then its own (so a type's own members override inherited ones of the same
@@ -171,23 +220,15 @@ object WebIdlDialect extends Dialect:
     // The key is needed here, and `Map#map` maps values alone, so this goes through the pairs.
     types.to[List].map { (name, _) => (name, collect(name, Set())) }.to[Map]
 
-  // Resolves every `typedef`/`enum` alias appearing in a type, transitively.
+  // Resolves every `typedef`/`enum` alias appearing in a member's types.
   private def resolve
     ( definitions: Map[Text, Map[Text, Prototype]], typedefs: Map[Text, Foreign.Type] )
   :   Map[Text, Map[Text, Prototype]] =
 
-    def expand(foreign: Foreign.Type): Foreign.Type = foreign match
-      case Foreign.Type.Named(name) =>
-        typedefs.at(name).lay(foreign)(expand)
-
-      case Foreign.Type.Union(members) =>
-        Foreign.Type.Union(members.map(expand))
-
-      case Foreign.Type.Applied(constructor, arguments) =>
-        Foreign.Type.Applied(constructor, arguments.map(expand))
-
     def signature(sig: Prototype): Prototype =
-      Prototype(sig.parameters.let(_.map(expand)), expand(sig.result))
+      sig.copy
+        ( parameters = sig.parameters.let(_.map(expand(typedefs, _))),
+          result     = expand(typedefs, sig.result) )
 
     // `Map#map` maps values with the keys preserved.
     definitions.map: members => members.map(signature(_))

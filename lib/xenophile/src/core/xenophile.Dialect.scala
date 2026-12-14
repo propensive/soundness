@@ -49,7 +49,8 @@ case class Prototype
     result:     Foreign.Type,
     module:     Optional[Text] = Unset,
     resource:   Optional[Text] = Unset,
-    static:     Boolean = false )
+    static:     Boolean = false,
+    writable:   Boolean = false )
 
 // A grammar for a particular foreign type system: parses a definitions source into a map from each
 // foreign type name to its members' prototypes. Keyed on an ecosystem so the macro stays agnostic.
@@ -65,5 +66,10 @@ trait Dialect:
   // distantly. A value of a type is accepted where one of these is the parameter's type. A
   // grammar with no inheritance has none.
   def ancestors(source: Text): Map[Text, List[Text]] = Map()
+
+  // The function types the definitions declare, by name: the types of the values a function
+  // is given when it is passed where one of them is wanted, and the type of what it is to
+  // yield. A grammar with no function types has none.
+  def callbacks(source: Text): Map[Text, Prototype] = Map()
   def resolves: Boolean = false
   def resolve(typeName: Text): Optional[Map[Text, Prototype]] = Unset

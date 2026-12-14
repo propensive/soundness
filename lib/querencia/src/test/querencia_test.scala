@@ -183,6 +183,15 @@ object Tests extends Suite("dom", m"Querencia tests"):
         t"""
           const element = (id) => ({
             id, tagName: "P", nodeName: id.toUpperCase(), textContent: "words of " + id,
+            dispatchEvent(event) { console.log(event.type + " to " + id); return true; },
+            set title(value) { console.log(id + ".title:=" + value); },
+            set hidden(value) { console.log(id + ".hidden:=" + value); },
+            set onclick(handler) { handler({ type: "click", target: element(id + "!") }); },
+            addEventListener(type, listener) {
+              console.log("listening for " + type);
+              listener({ type, target: element(id + "!"), clientX: 12, clientY: 7,
+                preventDefault() { console.log("prevented " + type); } });
+            },
             getAttribute(name) { return name + "@" + id; },
             hasAttribute(name) { return name === "lang"; },
             setAttribute(name, value) { console.log(id + "." + name + "=" + value); },
@@ -194,13 +203,18 @@ object Tests extends Suite("dom", m"Querencia tests"):
           globalThis.document = {
             title: "Elsinore", nodeName: "#document",
             getElementById: element, querySelector: element, createElement: element,
+            createNodeIterator(root, show, filter) {
+              const nodes = ["rose", "thorn", "lily"].map(element).filter((n) => filter(n) === 1);
+              return { nextNode() { return nodes.shift(); } };
+            },
             querySelectorAll(selectors) { return [element(selectors + "0"), element(selectors + "1")]; }
           };
 
           globalThis.window = {
             document: globalThis.document,
             alert(message) { console.log("alert: " + message); },
-            scrollTo(x, y) { console.log("scroll " + x + "," + y); }
+            scrollTo(x, y) { console.log("scroll " + x + "," + y); },
+            setTimeout(handler, timeout) { console.log("in " + timeout); handler(); return 4; }
           };
         """
 
@@ -280,6 +294,76 @@ object Tests extends Suite("dom", m"Querencia tests"):
       val spoken: Javascript = Javascript.script:
         '{window.alert(${Javascript.embed(greeting)}).call[Unit]()}
 
+      val renamed: Javascript = Javascript.script:
+        ' {
+            val ghost: Foreign of "HTMLElement" from Browser =
+              document.getElementById(t"ghost").call[Foreign of "HTMLElement" from Browser]()
+
+            ghost.title = t"Hamlet's father"
+            document.getElementById(t"lear").hidden = true
+          }
+
+      val listened: Javascript = Javascript.script:
+        ' {
+            document.getElementById(t"bell").addEventListener
+              ( t"toll",
+                (event: Foreign of "Event" from Browser) =>
+                  java.lang.System.out.nn.println(event.`type`.call[Text]().s)
+                  event.preventDefault().call[Unit]() )
+            . call[Unit]()
+          }
+
+      val narrowed: Javascript = Javascript.script:
+        ' {
+            document.getElementById(t"door").addEventListener
+              ( t"click",
+                (event: Foreign of "MouseEvent" from Browser) =>
+                  val x: S32 = event.clientX.call[S32]()
+                  val y: S32 = event.clientY.call[S32]()
+                  java.lang.System.out.nn.println(java.lang.String.valueOf(x.int + y.int)) )
+            . call[Unit]()
+          }
+
+      val targeted: Javascript = Javascript.script:
+        ' {
+            document.getElementById(t"door").onclick =
+              (event: Foreign of "Event" from Browser) =>
+                val target: Foreign of "EventTarget" from Browser =
+                  event.target.call[Foreign of "EventTarget" from Browser]()
+
+                val sent: Boolean = target.dispatchEvent(event).call[Boolean]()
+                java.lang.System.out.nn.println(java.lang.String.valueOf(sent))
+          }
+
+      val delayed: Javascript = Javascript.script:
+        ' {
+            val delay: S32 = 250
+
+            val timer: S32 =
+              window.setTimeout(() => java.lang.System.out.nn.println("the hour is come"), delay)
+              . call[S32]()
+
+            java.lang.System.out.nn.println(java.lang.String.valueOf(timer.int))
+          }
+
+      val filtered: Javascript = Javascript.script:
+        ' {
+            val all: U32 = 1
+            val accept: U16 = 1
+            val reject: U16 = 2
+
+            val flowers: Foreign of "NodeIterator" from Browser =
+              document.createNodeIterator
+                ( document,
+                  all,
+                  (node: Foreign of "Node" from Browser) =>
+                    if node.nodeName.call[Text]() == t"THORN" then reject else accept )
+              . call[Foreign of "NodeIterator" from Browser]()
+
+            java.lang.System.out.nn.println(flowers.nextNode().nodeName.call[Text]().s)
+            java.lang.System.out.nn.println(flowers.nextNode().nodeName.call[Text]().s)
+          }
+
       if safely(sh"node --version".exec[Exit]()) == Exit.Ok then
         suite(m"Calling the browser from a compiled script"):
           test(m"a property of a global is read"):
@@ -337,6 +421,71 @@ object Tests extends Suite("dom", m"Querencia tests"):
           test(m"a spliced value is passed to the browser"):
             staged(spoken)
           . assert(_ == t"alert: Stand, and unfold yourself")
+
+          test(m"attributes are assigned to"):
+            staged(renamed)
+          . assert(_ == t"ghost.title:=Hamlet's father\nlear.hidden:=true")
+
+          test(m"a function is passed as an event listener"):
+            staged(listened)
+          . assert(_ == t"listening for toll\ntoll\nprevented toll")
+
+          test(m"a listener declares the kind of event it is given"):
+            staged(narrowed)
+          . assert(_ == t"listening for click\n19")
+
+          test(m"a function is assigned to an event handler attribute"):
+            staged(targeted)
+          . assert(_ == t"click to door!\ntrue")
+
+          test(m"a function of no parameters is passed"):
+            staged(delayed)
+          . assert(_ == t"in 250\nthe hour is come\n4")
+
+          test(m"what a function yields is given to the browser"):
+            staged(filtered)
+          . assert(_ == t"ROSE\nLILY")
+
+      suite(m"Calls to the browser which the definitions reject"):
+        test(m"an attribute which can only be read is not assigned to"):
+          BrowserErrors.unreadable.map(_.message)
+        . assert(_ == List("title is a member of Document which can only be read"))
+
+        test(m"a method is not assigned to"):
+          BrowserErrors.uncallable.map(_.message)
+        . assert(_ == List("click is a method of HTMLElement, and cannot be assigned to"))
+
+        test(m"an attribute which is not defined is not assigned to"):
+          BrowserErrors.missing.map(_.message)
+        . assert(_ == List("the foreign type HTMLElement has no member crown"))
+
+        test(m"an attribute is not assigned a value of the wrong type"):
+          BrowserErrors.mistyped.map(_.message)
+        . assert(_ == List("hidden expects an argument of foreign type boolean"))
+
+        test(m"a function is not passed where a value is wanted"):
+          BrowserErrors.unwanted.map(_.message)
+        . assert(_ == List("alert expects a value of foreign type string, and not a function"))
+
+        test(m"a function may not take more than it is given"):
+          BrowserErrors.crowded.map(_.message)
+        . assert(_ == List("a function passed to addEventListener takes 2 values, more than EventListener gives it"))
+
+        test(m"a function must be able to take what it is given"):
+          BrowserErrors.unrelated.map(_.message)
+        . assert(_ == List("a function passed to addEventListener cannot take the Event which EventListener gives it"))
+
+        test(m"a function must say which foreign type it takes"):
+          BrowserErrors.untyped.map(_.message)
+        . assert(_ == List("the foreign type of a value passed to or from addEventListener is not known"))
+
+        test(m"a function must yield what is wanted of it"):
+          BrowserErrors.fruitless.map(_.message)
+        . assert(_ == List("a function passed to createNodeIterator must yield a u16, as NodeFilter does"))
+
+        test(m"a value is not passed as a type it does not inherit from"):
+          BrowserErrors.inherited.map(_.message)
+        . assert(_ == List("dispatchEvent expects an argument of foreign type Event"))
 
       test(m"a spliced string cannot close a script element"):
         sighting.source.contains(t"</script>")

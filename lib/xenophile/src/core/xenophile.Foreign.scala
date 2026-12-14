@@ -138,3 +138,9 @@ trait Foreign extends Dynamic, Topical, Original:
   // result of an earlier step, in a quote.
   transparent inline def applyDynamic(field: String)(inline arguments: Any*): Foreign =
     ${Xenophile.applied('this, 'field, 'arguments)}
+
+  // Assigns to an attribute of a foreign value, at once: unlike a navigation, which is made
+  // when it is called, an assignment yields nothing to call. The value is a `Foreign`, a
+  // Scala value with an `Interoperable` instance, or a function, as an argument may be.
+  inline def updateDynamic(field: String)(inline value: Any): Unit =
+    ${Xenophile.update('this, 'field, 'value)}
