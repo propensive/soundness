@@ -1,0 +1,221 @@
+jiku 2 language
+
+@ 0 13 0 0bc343617f00a4b71d2aa94b38dd63f9
++     **コレクション。** `List`、`Sequence`、`Set`、`Map`、`Ledger`、`Array` は、標準ライブラリの構造（連結リスト、`Vector`、ハッシュセット、ハッシュマップ、挿入順の `VectorMap`、JVM の配列）の*不透明*な別名である。包むコストはなく、標準ライブラリのメンバーを一切公開しない。`Chain` は Proscenium 独自の遅延列であり、その型は未評価の部分が何を保持するかを示す。
++     そのコンパニオンは、構築（`apply`、`empty`、`from`、`fill`、`tabulate`、`range`）、パターンのサポート、マクロでの持ち上げ、grep で探せる `stdlib` の橋渡しを保持する。それ以外のすべての操作（`map`、`filter`、`fold`、`head`、`at`、`size`、`sort`）は、上位のライブラリ（`murmuration`、`denominative`、`concordance`、`rudiments`）で定義された型クラス駆動の拡張であり、`import soundness.*` で到達する。
++     部分的な語彙は全域的な語彙に置き換えられている。`head` はレシーバが `Populated` であると証明されていない限り `Optional` を返し、名前に反してコストのかかる操作（`List` や `Chain` の `size`）は、`dysasymptotics` からの名前付きのインポートの背後に制限されている。
+
+@ 0 60 0 034ebc3e3e72bfe60c1a10c88b532e2a
++   entry .thaw   任意の読み取り可能な配列の排他的なコピー。`freeze` の逆
++       `Array.thaw(array)` は新しい排他的な配列を確保してソースをコピーするので、呼び出し側は複数のスロットに書き（`copy(i) = value`）、再び `freeze` できる。
++       常にコピーであり、決してソースそのものではない。ソースは凍結済みか共有されているかもしれないので、他の読み手には変更されないまま見え続ける。
++       一つのスロットの編集には rudiments の `define` を、スプライスには `.concat` を使う。`ClassTag` が必要である。
++   entry .grow   排他的なバッファーを消費し、その内容を保持するより大きな排他的な配列を返す
++       `Array.grow(buffer, size)` は線形に蓄積するビルダーの一歩である。`buffer` を消費し、その収まる分を大きさ `size` の新しい配列にコピーし（小さい大きさなら切り詰める）、それを排他的なものとして返す。
++       古いバッファーは消費されるので、慣用句は `consume` パラメーターを通してバッファーを受け渡す再帰である。`var` は排他的なバッファーを保持できない。
++   entry .place   読み取り可能な配列を、排他的な配列のあるオフセットにコピーする
++       `Array[element]^` 上の拡張である。`buffer.place(source)` は `source` を先頭に、`buffer.place(source, at)` はオフセット `at` にコピーし、`buffer.place(source, sourceStart, targetStart, count)` は窓をコピーする。
++       凍結済みのソースも共有のソースも使える。
++       下にあるのは `System.arraycopy` であり、すべての凍結済みのコンストラクターが結果を埋めるのに使うものである。
++   entry .length   スロットの数。どの参照でも使える
++   entry .readUnchecked   共有または凍結済みの配列のスロットを、境界検査なしで読む
++       境界について部分的な、インライン化された読み取りである：任意の読み取り可能な参照上の `array.readUnchecked(index)`。
++       共有された参照を通した読み取りは健全である。読み手が別名を持つところでは、分離によって生きている書き手が排除されるからである。
++       これは concordance の全域的な `at` の下にあるプリミティブである。通常の呼び出し位置ではそれか限定された序数を使い、裸の呼び出しには、インデックスが範囲内であることの証明を名指すコメントを付ける。
++   entry .raw   相互運用のための、排他的な参照の下にある JVM の配列
++       `buffer.raw` は排他的な配列の背後にある `scala.Array[element]^` であり、それを埋める Java の API（`random.nextBytes`、`stream.read`）のためのものである。
++       結果は配列の別名となり、排他性から逃れるのではなくそれを共有する。
++   entry .stdlib   任意の読み取り可能な配列の、コピーなしで読み取り専用の `ArraySeq` ビュー
++       `Seq` を求める標準ライブラリや Java の API への grep で探せる橋渡しであり、リストに対する `List.stdlib` と同じである。
++       要素へのアクセスのためのものではない。その汎用の `apply` はボックス化し、コレクションの語彙が提供しない部分的な読み取りである。
++   entry .map   任意の読み取り可能な配列から、関数の結果からなる凍結済みの配列を作る
++       任意の読み取り可能な参照上の `array.map(lambda)` は新しい凍結済みの配列を返す。結果の要素の `ClassTag` が必要であり、そのため `Mappable` インスタンスではなくコンパニオンの拡張である（どの型クラスのスロットもこの義務を運べない）。
++       ラムダの結果型は明示的な型パラメーターなので、入れ子の凍結済みの配列のキャプチャは呼び出しの位置で作り直されない。
++   entry .scratch   排他性の規律の下の内部的な作業領域のための、裸の JVM の配列
++       `Array.scratch[element](size)` は `new scala.Array[element](size)` である。コンパニオンを通すことで、`caps.Mutable` の状態機械のフィールドや、`Array` が届かない下層のコードが、`new` と書かずにこの語彙を共有できる。
++       `Array` ではない。排他的な相互運用のビューについては `.raw` を参照。
++   entry .unsafeFrozen   JVM の配列に書き手がいないと表明し、凍結済みとして返す
++       `consume` を受け渡せない相互運用の境界のための、信頼された境界のキャストである。呼び出し側は、渡す `scala.Array` への書き手を保持していないと表明する。
++       表明が検査されないので `unsafe…` という名前である。
++   entry .unsafeJvm   読むだけの Java の API のための、読み取り可能な参照の背後にある JVM の配列
++       `Array.unsafeJvm(array)` は `scala.Array[element]` を JDK のバイト配列の API（`OutputStream.write`、`MessageDigest.update`、`SecretKeySpec`）に渡す。これらは引数を読むが決して書かない。
++       こちら側については何も表明しない。主張はすべて呼び出し先についてのものであり、Java のシグネチャはそれを表現できない。そのため、周囲の `Unsafe` ではなく、一つの Javadoc と照らし合わせて検査できる、grep で探せる一つの呼び出しになっている。
++   entry .unapplySeq   `case Array(a, b, c)`：任意の読み取り可能な配列のためのパターンのサポート
++       パターンは読むだけで決して書かないので、凍結済み、共有、排他的なレシーバのどれもマッチする。アリティの異なるパターンはマッチに失敗する。
++   entry .arrayIsSpreadable   凍結済みの配列を可変長引数にスプライスできるようにする：`f(array*)`
++       `Spreadable` の given（proscala コンパイラの `scala.Spreadable`）であり、`stdlib` を経由せずに `Array[element]^{}` に対して `f(array*)` が使えるようにする。
+
+@ 0 21 0 161cf7f3dda1de5210497258e315c2a1
++   entry .size   走査による長さ：`Countable` のためのプリミティブ
++       コンパニオンのプリミティブな操作は、上位のライブラリの型クラスのインスタンスのための、拡張ではない通常のメソッドである。呼び出し位置のコードは、代わりに制限された `size` 拡張を使う。
++   entry .nil   リストが空かどうか：型クラスのインスタンスのためのプリミティブ
++   entry .head   最初の要素。部分的：`Populated` で制限された `head` のためのプリミティブ
++   entry .tail   最初の要素以降のすべて。部分的：プリミティブ
++   entry .last   最後の要素。部分的：プリミティブ
++   entry .lead   最後の要素より前のすべて。部分的：プリミティブ
++   entry .at   `Int` のインデックスにある要素。部分的：`Indexable` のためのプリミティブ
++   entry .define   あるインデックスの要素を置き換えたリスト：`Definable` のためのプリミティブ
++   entry .has   要素が存在するかどうか：`Inclusive` のためのプリミティブ
++   entry .drop   最初の `n` 個の要素を除いたリスト：プリミティブ
++   entry .append   末尾に要素を加えた、`Populated` でブランド付けされたリスト
++       末尾に加えるとリストは空でなくなるので、その構築が証明である。
++   entry .prepend   先頭に要素を加えた、`Populated` でブランド付けされたリスト
++   entry .concat   二つのリストをつなげたもの：`concat` のためのプリミティブ
++   entry .invert   逆順にしたリスト：`Reversible` のためのプリミティブ
++   entry .map   各要素に関数を適用したリスト：`Mappable` のためのプリミティブ
++   entry .slice   二つの `Int` のインデックスの間の要素：`excerpt` のためのプリミティブ
++   entry .iterator   リスト上の標準ライブラリのイテレーター：`Traversable` のためのプリミティブ
+
+@ 0 21 0 11643d6c832d089e1dd141da287ac904
++   entry .sequenceIsSpreadable   列を可変長引数にスプライスできるようにする：`f(sequence*)`
++       部分型についてパラメトリックなので、ブランド付けされた `Sequence[a] & Populated` もスプライスできる。
++   entry .size   定数時間の長さ：`Countable` のためのプリミティブ
++       コンパニオンのプリミティブな操作は、上位の型クラスのインスタンスのための通常のメソッドであり、呼び出し位置のコードは拡張の語彙を使う。
++   entry .nil   列が空かどうか：プリミティブ
++   entry .head   最初の要素。部分的：`Populated` で制限された `head` のためのプリミティブ
++   entry .tail   最初の要素以降のすべて。部分的：プリミティブ
++   entry .last   最後の要素。部分的：プリミティブ
++   entry .lead   最後の要素より前のすべて。部分的：プリミティブ
++   entry .at   `Int` のインデックスにある要素。部分的：`Indexable` のためのプリミティブ
++   entry .define   あるインデックスの要素を置き換えた列：プリミティブ
++   entry .has   要素が存在するかどうか：プリミティブ
++   entry .drop   最初の `n` 個の要素を除いた列：プリミティブ
++   entry .append   末尾に要素を加えた列：プリミティブ
++   entry .prepend   先頭に要素を加えた列：プリミティブ
++   entry .concat   二つの列をつなげたもの：プリミティブ
++   entry .invert   逆順にした列：`Reversible` のためのプリミティブ
++   entry .map   各要素に関数を適用した列：プリミティブ
++   entry .slice   二つの `Int` のインデックスの間の要素：プリミティブ
++   entry .iterator   列上の標準ライブラリのイテレーター：`Traversable` のためのプリミティブ
+
+@ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
++   entry .size   定数時間の要素数：`Countable` のためのプリミティブ
++       コンパニオンのプリミティブな操作は、上位の型クラスのインスタンスのための通常のメソッドであり、呼び出し位置のコードは拡張の語彙を使う。
++   entry .nil   集合が空かどうか：プリミティブ
++   entry .has   要素が存在するかどうか：`Inclusive` のためのプリミティブ
++   entry .insert   要素を加えた集合：`:+` のためのプリミティブ
++   entry .concat   二つの集合の和：プリミティブ
++   entry .intersect   両方の集合にある要素：プリミティブ
++   entry .except   左の集合のうち右の集合にない要素：プリミティブ
++   entry .map   要素に対する関数の結果からなる集合：`Mappable` のためのプリミティブ
++   entry .iterator   要素上の標準ライブラリのイテレーター：`Traversable` のためのプリミティブ
+
+@ 0 21 0 186416012685183a0e46fc1636103da2
++   entry .apply   `Map(k1 -> v1, k2 -> v2)`：対からなるマップ。同じキーでは後の対が勝つ
++   entry .empty   型付きの空のマップ：`Map.empty[Text, Int]`
++   entry .from   対の任意の `IterableOnce` から作ったマップ
++   entry .stdlib   下にある `scala.collection.immutable.Map`。コピーはない
++   entry .factory   標準ライブラリの対のコレクション上の `.to(Map)` が `Map` を作る
++   entry .size   定数時間のエントリー数：`Countable` のためのプリミティブ
++       コンパニオンのプリミティブな操作は、上位の型クラスのインスタンスのための通常のメソッドであり、呼び出し位置のコードは拡張の語彙を使う。
++       `.read` は標準ライブラリの `Option` を返す `get` に対応する。`Optional` を返す `at` は、`vacuous` を知っているライブラリで、その上に重ねられている。
++   entry .nil   マップが空かどうか：プリミティブ
++   entry .defines   キーが存在するかどうか：`Applicable` のためのプリミティブ
++   entry .at   キーに対する値。部分的：プリミティブ
++   entry .read   キーに対する値を `Option` として返す：標準ライブラリの `get` に対応するプリミティブ
++   entry .define   キーに値を設定したマップ：`Definable` のためのプリミティブ
++   entry .omit   キーを除いたマップ：`Omissible` のためのプリミティブ
++   entry .keys   キーを `Set` として返す：プリミティブ
++   entry .values   値を `List` として返す：プリミティブ
++   entry .concat   二つのマップを合わせたもの。右のエントリーが勝つ：プリミティブ
++   entry .map   各値に関数を適用し、キーはそのままのマップ：`Mappable` のためのプリミティブ
++   entry .iterator   エントリーを対として返す標準ライブラリのイテレーター：`Traversable` のためのプリミティブ
+
+@ 0 19 0 153306036945896819a46549168cd84e
++   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`：対からなる台帳。順序どおり
++   entry .empty   型付きの空の台帳：`Ledger.empty[Text, Int]`
++   entry .from   対の任意の `IterableOnce` から、その順序で作った台帳
++   entry .stdlib   下にある `scala.collection.immutable.VectorMap`。コピーはない
++   entry .factory   標準ライブラリの対のコレクション上の `.to(Ledger)` が `Ledger` を作る
++   entry .size   エントリー数：`Countable` のためのプリミティブ
++       コンパニオンのプリミティブな操作は、上位の型クラスのインスタンスのための通常のメソッドであり、呼び出し位置のコードは拡張の語彙を使う。
++   entry .nil   台帳が空かどうか：プリミティブ
++   entry .defines   キーが存在するかどうか：プリミティブ
++   entry .at   キーに対する値。部分的：プリミティブ
++   entry .read   キーに対する値を `Option` として返す：標準ライブラリの `get` に対応するプリミティブ
++   entry .define   キーに値を設定した台帳。既に存在すればその位置を保つ：プリミティブ
++   entry .omit   キーを除いた台帳：プリミティブ
++   entry .keys   キーを挿入順の `List` として返す：プリミティブ
++   entry .values   値を挿入順の `List` として返す：プリミティブ
++   entry .concat   二つの台帳を合わせたもの。右のエントリーは末尾に加わるか上書きする：プリミティブ
++   entry .map   各値に関数を適用し、順序を保った台帳：プリミティブ
++   entry .iterator   挿入順でエントリーを返す標準ライブラリのイテレーター：プリミティブ
+
+@ 0 1 0 19efb76a467686da0a938ea7dfe327d1
++ entry .Chain   まだ実行していないものを型が示す、遅延評価の、無限かもしれない列
+
+@ 0 27 0 0f95de4c3cdfb9290ec6d319ee9419d8
++       `Chain` は Proscenium のクラスであり、標準ライブラリのコレクションではない。まだ実行されていない計算か、それが生じたヘッドとそれに続くチェーンのどちらかを保持するセルである。
++       セルは一度だけ評価され、実行が済むとその計算を手放す。
++       作業を遅延させるすべての操作は、自分が保持するものを結果に記録するので、`chain.map(lambda)` は `Chain[element2]^{chain, lambda}` である。ケイパビリティを使う関数で作ったチェーンは、そのケイパビリティより長く生きることができない。
++       純粋な部品からなるチェーンは、ただの `Chain[element]` である。
++       `strict` はチェーンを完全に評価し、何も保持しないチェーンとして返す。ケイパビリティを保持するチェーンは、こうしてケイパビリティが生きている間に使い切られる。
++
++       ```scala
++       import soundness.*
++
++       var count = 0
++       val counted = Chain(1, 2, 3).map { number => count += 1; number }   // retains `count`
++       val kept: Chain[Int] = counted.strict   // evaluated in full, and retains nothing
++       ```
++
++       その設計は、それ以外は `List` と同じである（標準ライブラリのメンバーはなく、`stdlib` の橋渡しはコンパニオンにあり、暗黙の変換はない）が、一つ違いがある。`Chain` のリテラルは決して `Populated` でブランド付けされない。ストリーミングの形は、キャプチャ検査される呼び出し位置への transparent な展開を許してはならないからである。空でないことは `occupied` か `#::` のマッチで証明する。
++       `Quotable` ではあるが `Spliceable` ではない。正格に読み取ると遅延の形を誤って表してしまうからである。
++       `Chain` には意図的に `Segmentable` インスタンスがない。持っているのは `chainSegments` の遅延的な `keep`/`skip` であり、正格なインスタンスは無限のチェーンを強制してしまう。
+
+@ 0 28 0 115bdb320019895d1f1cbaa0cd8d0aad
++   entry .apply   `Chain(a, b, c)`：引数からなる有限のチェーン。ブランド付けされない
++   entry .empty   型付きの空のチェーン：`Chain.empty[Int]`
++   entry .from   任意の `IterableOnce` 上のチェーン。ソースが許す限り遅延的に評価される
++   entry .continually   名前渡しの値を繰り返す無限のチェーン：`Chain.continually(7)`
++   entry .iterate   種と一歩から作る無限のチェーン：`Chain.iterate(0)(_ + 1)`
++       種は名前渡しであり、強制されるまで何も評価されない。
++   entry .unfold   `Option[(element, state)]` を返す関数によって状態から生成されるチェーン
++       `Chain.unfold(init)(state => …)` は、関数が次の要素と状態の `Some` を返す間続き、`None` で終わる。
++   entry .range   `Chain.range(start, end)`：`start` から `end` までの整数値
++   entry .cons   プリミティブな遅延の cons：`Chain.cons(head, tail)`。`tail` は名前渡し
++       `#::` のメソッドの形である。
++   entry .defer   強制されるまで評価が遅延されるチェーン
++       `Chain.defer(chain)` は、結果が要求されるまで名前渡しの `chain` を評価せずに保つ。本体を正格に実行してはならない再帰的な定義のためのものである。
++   entry .lazily   要求されたときに、サンクが生じるものを最初のセルとするチェーン
++       `Chain.lazily(thunk)` は、すべての遅延的な操作の材料となるプリミティブである。その結果はサンクを保持する。
++   entry .cell   評価済みのセル：`Chain.cell(head, tail)`。`tail` を保持する
++   entry .unapplySeq   `case Chain(a, b)`：パターンのサポート。名指した数のセルだけを評価する
++   entry .Elements   `Chain(a, b)` のパターンがチェーンを読むのに通すもの
++   entry .Spliceable   `bind` と `flat` がその要素をチェーンに流し込める正格なコレクション
++       `List`、`Sequence`、凍結済みの `Array`、標準ライブラリの `Iterable` にインスタンスが与えられている。チェーンを返すラムダは、チェーンを取る `bind` が受け取る。
++   entry .stdlib   チェーンの要素からなる `scala.collection.immutable.LazyList`。遅延的に作られる
++       `LazyList` は純粋と宣言されているので、チェーンが保持するものの記録はここで途切れる。
++   entry .factory   標準ライブラリのコレクション上の `.to(Chain)` が `Chain` を作る
+
+@ 0 15 0 0ddb238f121ee54419683aa2fcc25151
++   entry .chainIsSpreadable   チェーンを強制して可変長引数にスプライスできるようにする：`f(chain*)`
++   entry .size   チェーン全体を強制した長さ：`unboundedSize` で制限された `size` のためのプリミティブ
++       コンパニオンのプリミティブな操作は、上位の型クラスのインスタンスのための通常のメソッドである。`size`、`last`、`lead` はチェーン全体を強制し、無限のチェーンでは発散するので、その拡張は制限されている。
++   entry .nil   チェーンが空かどうか。最初のノードだけを強制する：プリミティブ
++   entry .head   最初の要素。部分的：`Populated` で制限された `head` のためのプリミティブ
++   entry .tail   最初の要素の後のチェーン。残りの内容は強制しない：プリミティブ
++   entry .last   最後の要素。チェーン全体を強制する：プリミティブ
++   entry .lead   最後の要素より前のすべて。チェーン全体を強制する：プリミティブ
++   entry .append   要素を遅延的に末尾に加えたチェーン：プリミティブ
++   entry .prepend   要素を遅延的に先頭に加えたチェーン：プリミティブ
++   entry .concat   二つのチェーンを遅延的につなげたもの：プリミティブ
++   entry .map   各要素に関数を遅延的に適用したチェーン：プリミティブ
++   entry .iterator   チェーン上の標準ライブラリのイテレーター：`Traversable` のためのプリミティブ
+
+@ 0 11 0 19b9e6e68a0ca756090bb834517f9659
++   entry #map   各要素を遅延的に変換したもの：結果はチェーンとラムダを保持する
++   entry #filter   述語を満たす要素。遅延的
++   entry #withFilter   `for` 内包表記のガードが書かれる名前での `filter`
++   entry #bind   各要素自身のチェーンまたは正格なコレクションを、次々に、遅延的に並べたもの
++   entry #flatMap   `for` 内包表記が書かれる名前での `bind`
++   entry #flat   コレクションのチェーンの要素。コレクションを一つずつ順に、遅延的に
++   entry #span   要素が述語を満たす最長の接頭部と、それに続くもの
++   entry #strict   評価されたチェーン全体：何も保持しないチェーン
++       無限のチェーンでは終わらない。
++   entry #nil   チェーンが空かどうか。最初のセルを評価し、それ以上は評価しない
++   entry #computed   最初のセルが評価済みかどうか。評価はしない
+
+@ 0 4 0 0cc4b47c8af830c10263f784ccc93302
++       名前ベースの抽出子であり、その `isEmpty` と `_1` は最初のノードだけを強制し、`_2` は末尾であり、そのどの部分も評価されず、チェーンが保持するものだけを保持する。そのため、ヘッドを読むためにチェーンをマッチさせても、計算される要素はちょうど一つである。
++       コンストラクター `head #:: tail` は `lazyCons` にある拡張である。

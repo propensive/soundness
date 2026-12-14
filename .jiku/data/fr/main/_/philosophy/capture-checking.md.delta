@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1868812e84eb598416b5121d3182beb3
++ La garantie couvre ce que le type consigne, si bien qu'un type paresseux doit consigner ce qu'il
++ attend d'exécuter. Un `Chain` est une liste paresseuse, et une chaîne construite dans un bloc par
++ `map` ou `filter`, avec une fonction qui utilise la capacité du bloc, a un type qui le dit : c'est
++ un `Chain[element]^{…}`, et elle ne peut pas quitter le bloc. Évaluez une telle chaîne dans le
++ bloc, avec `to[List]` ou `strict`, et ce qui en sort ne retient rien.

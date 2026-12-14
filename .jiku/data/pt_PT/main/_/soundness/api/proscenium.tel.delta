@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 10f9d68ac3b4c8561c46a17814004f65
++     **As coleções.** `List`, `Sequence`, `Set`, `Map`, `Ledger` e `Array` são aliases
++     *opacos* das estruturas da biblioteca padrão — uma lista ligada, um `Vector`, um
++     conjunto hash, um mapa hash, um `VectorMap` ordenado por inserção e um array da JVM —
++     que não custam nada para envolver e não expõem nenhum dos membros da stdlib. `Chain` é
++     uma sequência preguiçosa do próprio Proscenium, cujo tipo diz o que a sua parte não
++     avaliada retém. Os seus objetos companheiros contêm a construção (`apply`, `empty`, `from`,

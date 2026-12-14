@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
++ entry .Chain   urutan malas opaque `proscenium.Chain`, dengan objek pendampingnya sebagai nilai stabil
++     `type Chain[+element] = proscenium.Chain[element]` dan `val Chain = proscenium.Chain`:
++     urutan malas milik Proscenium sendiri, diteruskan sebagai alias dan `val` stabil karena
++     alasan yang sama dengan `List`. `keep` dan `skip` malas miliknya tinggal di objek
++     pendampingnya, dan `keep` serta `skip` milik payung sendiri dibentuk sedemikian rupa
++     sehingga receiver `Chain` tetap mencapainya.

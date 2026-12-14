@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 4 0 04705832867b87da09ea4dba772a9c69
++   detail
++       `type Chain[+element] = proscenium.Chain[element]` et `val Chain = proscenium.Chain` : la
++       séquence paresseuse propre à Proscenium, relayée sous forme d'alias et de `val` stable pour
++       les mêmes raisons que `List`. Ses `keep` et `skip` paresseux résident dans son compagnon, et
++       les `keep` et `skip` propres au package parapluie sont conçus de sorte qu'un receveur
++       `Chain` les atteigne malgré tout.

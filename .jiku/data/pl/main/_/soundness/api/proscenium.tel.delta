@@ -1,0 +1,284 @@
+jiku 2 language
+
+@ 0 13 0 0bc343617f00a4b71d2aa94b38dd63f9
++     **Kolekcje.** `List`, `Sequence`, `Set`, `Map`, `Ledger` i `Array` są
++     *nieprzezroczystymi* aliasami struktur biblioteki standardowej – listy jednokierunkowej,
++     `Vector`, zbioru haszującego, mapy haszującej, `VectorMap` uporządkowanej według
++     kolejności wstawiania i tablicy JVM – których opakowanie nic nie kosztuje i
++     które nie ujawniają żadnej ze składowych stdlib. `Chain` jest własną leniwą sekwencją
++     Proscenium, której typ mówi, co zachowuje jej nieobliczona część. Ich obiekty towarzyszące
++     zawierają konstrukcję (`apply`, `empty`, `from`, `fill`, `tabulate`, `range`), obsługę wzorców,
++     podnoszenie w makrach i dający się wyszukać grepem most `stdlib`; każda inna operacja –
++     `map`, `filter`, `fold`, `head`, `at`, `size`, `sort` – jest sterowanym klasami typów
++     rozszerzeniem zdefiniowanym w bibliotekach wyżej (`murmuration`, `denominative`,
++     `concordance`, `rudiments`), dostępnym przez `import soundness.*`. Słownictwo całkowite
++     zastępuje częściowe: `head` zwraca `Optional`, chyba że udowodniono, że odbiorca jest
++     `Populated`, a operacje, których koszt przeczy ich nazwie (`size` dla `List` czy
++     `Chain`), są bramkowane nazwanym importem z `dysasymptotics`.
+
+@ 0 60 0 034ebc3e3e72bfe60c1a10c88b532e2a
++   entry .thaw   kopia na wyłączność dowolnej czytelnej tablicy, odwrotność `freeze`
++       `Array.thaw(array)` alokuje świeżą tablicę na wyłączność i kopiuje do niej źródło,
++       więc wywołujący może zapisać kilka pozycji (`copy(i) = value`) i ponownie wykonać
++       `freeze`. Zawsze kopia, nigdy samo źródło: źródło może być zamrożone lub współdzielone,
++       więc inni czytelnicy nadal widzą je niezmienione. Do edycji jednej pozycji służy
++       `define` z rudiments; do wstawki – `.concat`. Wymaga `ClassTag`.
++   entry .grow   większa tablica na wyłączność z zawartością bufora na wyłączność, konsumująca go
++       `Array.grow(buffer, size)` to krok liniowego akumulującego buildera: konsumuje
++       `buffer`, kopiuje tyle, ile się zmieści, do świeżej tablicy o rozmiarze `size`
++       (mniejszy rozmiar obcina) i zwraca ją na wyłączność. Ponieważ stary bufor jest
++       konsumowany, idiomem jest rekurencja przekazująca bufor przez parametry `consume` –
++       `var` nie może przechowywać bufora na wyłączność.
++   entry .place   kopiuje czytelną tablicę do tablicy na wyłączność, z przesunięciem
++       Rozszerzenia dla `Array[element]^`: `buffer.place(source)` kopiuje `source` na
++       początek, `buffer.place(source, at)` pod przesunięcie `at`, a
++       `buffer.place(source, sourceStart, targetStart, count)` kopiuje okno. Źródłem może
++       być zarówno tablica zamrożona, jak i współdzielona. Pod spodem to `System.arraycopy` i
++       właśnie tego używa każdy konstruktor zamrożonych tablic, by wypełnić swój wynik.
++   entry .length   liczba pozycji, na dowolnej referencji
++   entry .readUnchecked   czyta pozycję współdzielonej lub zamrożonej tablicy, bez sprawdzania granic
++       Odczyt częściowy względem granic, wstawiany inline: `array.readUnchecked(index)` na
++       dowolnej czytelnej referencji. Odczyt przez współdzieloną referencję jest poprawny,
++       ponieważ separacja wyklucza aktywnego zapisującego wszędzie tam, gdzie czytelnicy
++       tworzą aliasy. To prymityw pod całkowitym `at` z concordance; w zwykłym miejscu
++       wywołania należy wybrać tamto lub ograniczoną liczbę porządkową, a samo wywołanie
++       opatruje się komentarzem wskazującym dowód, że indeks mieści się w zakresie.
++   entry .raw   bazowa tablica JVM referencji na wyłączność, do interoperacyjności
++       `buffer.raw` to `scala.Array[element]^` stojąca za tablicą na wyłączność, dla API
++       Javy, które ją wypełnia (`random.nextBytes`, `stream.read`). Wynik aliasuje tablicę i
++       dzieli jej wyłączność, zamiast z niej uciekać.
++   entry .stdlib   widok `ArraySeq` bez kopiowania i tylko do odczytu dowolnej czytelnej tablicy
++       Dający się wyszukać grepem most do API stdlib i Javy, które oczekują `Seq`, tak jak
++       `List.stdlib` dla list. Nie służy do dostępu do elementów: jego ogólne `apply` stosuje
++       boxing i jest odczytem częściowym, którego słownictwo kolekcji nie oferuje.
++   entry .map   zamrożona tablica wyników funkcji, z dowolnej czytelnej tablicy
++       `array.map(lambda)` na dowolnej czytelnej referencji daje nową zamrożoną tablicę;
++       potrzebuje `ClassTag` dla elementu wyniku, dlatego jest rozszerzeniem w obiekcie
++       towarzyszącym, a nie instancją `Mappable` (żadne miejsce w klasie typów nie może nieść
++       tego zobowiązania). Typ wyniku lambdy jest jawnym parametrem typu, by przechwycenie
++       zagnieżdżonej zamrożonej tablicy nie było wytwarzane na nowo przy wywołaniu.
++   entry .scratch   goła tablica JVM, na wewnętrzne dane tymczasowe poniżej dyscypliny wyłączności
++       `Array.scratch[element](size)` to `new scala.Array[element](size)`, przez obiekt
++       towarzyszący, by pola maszyn stanów `caps.Mutable` i inny kod poza zasięgiem `Array`
++       dzieliły to słownictwo bez pisania `new`. Nie jest to `Array`; widok
++       interoperacyjności na wyłączność opisuje `.raw`.
++   entry .unsafeFrozen   zapewnia, że tablica JVM nie ma zapisującego, i zwraca ją zamrożoną
++       Zaufane rzutowanie graniczne dla krawędzi interoperacyjności, które nie mogą
++       przekazać `consume`: wywołujący zapewnia, że nie zachowuje zapisującego do
++       przekazywanej `scala.Array`. Nazwane `unsafe…`, ponieważ zapewnienie nie jest
++       sprawdzane.
++   entry .unsafeJvm   tablica JVM stojąca za czytelną referencją, dla API Javy, które tylko czytają
++       `Array.unsafeJvm(array)` przekazuje `scala.Array[element]` do powierzchni tablic
++       bajtów JDK – `OutputStream.write`, `MessageDigest.update`, `SecretKeySpec` – która
++       czyta swój argument, ale nigdy go nie zapisuje. Po tej stronie niczego się nie
++       zapewnia; całe twierdzenie dotyczy wywoływanego, czego sygnatura Javy nie potrafi
++       wyrazić, więc jest to jedno dające się wyszukać grepem wywołanie, które można sprawdzić
++       względem jednej dokumentacji Javadoc, a nie otaczające `Unsafe`.
++   entry .unapplySeq   `case Array(a, b, c)`: obsługa wzorców dla dowolnej czytelnej tablicy
++       Wzorzec czyta, ale nigdy nie zapisuje, więc dopasowują się odbiorcy zamrożeni,
++       współdzieleni i na wyłączność; wzorzec o złej liczbie elementów się nie dopasowuje.
++   entry .arrayIsSpreadable   pozwala rozwinąć zamrożoną tablicę w varargs: `f(array*)`
++       Given `Spreadable` (`scala.Spreadable`, z kompilatora proscala), dzięki któremu
++       `f(array*)` działa na `Array[element]^{}` bez przechodzenia przez `stdlib`.
+
+@ 0 21 0 161cf7f3dda1de5210497258e315c2a1
++   entry .size   długość, przez przejście: prymityw dla `Countable`
++       Prymitywne operacje obiektu towarzyszącego są zwykłymi metodami, a nie rozszerzeniami,
++       dla instancji klas typów w bibliotekach wyżej; kod w miejscu wywołania używa zamiast
++       tego bramkowanego rozszerzenia `size`.
++   entry .nil   czy lista jest pusta: prymityw dla instancji klas typów
++   entry .head   pierwszy element, częściowo: prymityw dla bramkowanego przez `Populated` `head`
++   entry .tail   wszystko po pierwszym elemencie, częściowo: prymityw
++   entry .last   ostatni element, częściowo: prymityw
++   entry .lead   wszystko przed ostatnim elementem, częściowo: prymityw
++   entry .at   element pod indeksem `Int`, częściowo: prymityw dla `Indexable`
++   entry .define   lista z zastąpionym elementem pod indeksem: prymityw dla `Definable`
++   entry .has   czy element jest obecny: prymityw dla `Inclusive`
++   entry .drop   lista bez pierwszych `n` elementów: prymityw
++   entry .append   lista z elementem dodanym na końcu, opatrzona marką `Populated`
++       Dołączenie czyni listę niepustą, więc konstrukcja jest dowodem.
++   entry .prepend   lista z elementem dodanym na początku, opatrzona marką `Populated`
++   entry .concat   dwie połączone listy: prymityw dla `concat`
++   entry .invert   lista odwrócona: prymityw dla `Reversible`
++   entry .map   lista z funkcją zastosowaną do każdego elementu: prymityw dla `Mappable`
++   entry .slice   elementy między dwoma indeksami `Int`: prymityw dla `excerpt`
++   entry .iterator   iterator stdlib po liście: prymityw dla `Traversable`
+
+@ 0 21 0 11643d6c832d089e1dd141da287ac904
++   entry .sequenceIsSpreadable   pozwala rozwinąć sekwencję w varargs: `f(sequence*)`
++       Parametryczny względem podtypów, więc sekwencja z marką `Sequence[a] & Populated` też się
++       rozwija.
++   entry .size   długość, w czasie stałym: prymityw dla `Countable`
++       Prymitywne operacje obiektu towarzyszącego są zwykłymi metodami dla instancji klas
++       typów wyżej; kod w miejscu wywołania używa słownictwa rozszerzeń.
++   entry .nil   czy sekwencja jest pusta: prymityw
++   entry .head   pierwszy element, częściowo: prymityw dla bramkowanego przez `Populated` `head`
++   entry .tail   wszystko po pierwszym elemencie, częściowo: prymityw
++   entry .last   ostatni element, częściowo: prymityw
++   entry .lead   wszystko przed ostatnim elementem, częściowo: prymityw
++   entry .at   element pod indeksem `Int`, częściowo: prymityw dla `Indexable`
++   entry .define   sekwencja z zastąpionym elementem pod indeksem: prymityw
++   entry .has   czy element jest obecny: prymityw
++   entry .drop   sekwencja bez pierwszych `n` elementów: prymityw
++   entry .append   sekwencja z elementem na końcu: prymityw
++   entry .prepend   sekwencja z elementem na początku: prymityw
++   entry .concat   dwie połączone sekwencje: prymityw
++   entry .invert   sekwencja odwrócona: prymityw dla `Reversible`
++   entry .map   sekwencja z funkcją zastosowaną do każdego elementu: prymityw
++   entry .slice   elementy między dwoma indeksami `Int`: prymityw
++   entry .iterator   iterator stdlib po sekwencji: prymityw dla `Traversable`
+
+@ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
++   entry .size   liczba elementów, w czasie stałym: prymityw dla `Countable`
++       Prymitywne operacje obiektu towarzyszącego są zwykłymi metodami dla instancji klas
++       typów wyżej; kod w miejscu wywołania używa słownictwa rozszerzeń.
++   entry .nil   czy zbiór jest pusty: prymityw
++   entry .has   czy element jest obecny: prymityw dla `Inclusive`
++   entry .insert   zbiór z dodanym elementem: prymityw dla `:+`
++   entry .concat   suma dwóch zbiorów: prymityw
++   entry .intersect   elementy obecne w obu zbiorach: prymityw
++   entry .except   elementy lewego zbioru nieobecne w prawym: prymityw
++   entry .map   zbiór wyników funkcji dla elementów: prymityw dla `Mappable`
++   entry .iterator   iterator stdlib po elementach: prymityw dla `Traversable`
+
+@ 0 21 0 186416012685183a0e46fc1636103da2
++   entry .apply   `Map(k1 -> v1, k2 -> v2)`: mapa par argumentów; późniejsza para dla klucza wygrywa
++   entry .empty   pusta mapa, z typem: `Map.empty[Text, Int]`
++   entry .from   mapa zbudowana z dowolnego `IterableOnce` par
++   entry .stdlib   bazowa `scala.collection.immutable.Map`, bez kopiowania
++   entry .factory   `.to(Map)` na kolekcji par stdlib buduje `Map`
++   entry .size   liczba wpisów, w czasie stałym: prymityw dla `Countable`
++       Prymitywne operacje obiektu towarzyszącego są zwykłymi metodami dla instancji klas
++       typów wyżej; kod w miejscu wywołania używa słownictwa rozszerzeń. `.read` odzwierciedla
++       zwracające `Option` `get` ze stdlib; zwracające `Optional` `at` jest nałożone wyżej, w
++       bibliotekach, które znają `vacuous`.
++   entry .nil   czy mapa jest pusta: prymityw
++   entry .defines   czy klucz jest obecny: prymityw dla `Applicable`
++   entry .at   wartość dla klucza, częściowo: prymityw
++   entry .read   wartość dla klucza jako `Option`: prymityw, odzwierciedlający `get` ze stdlib
++   entry .define   mapa z kluczem ustawionym na wartość: prymityw dla `Definable`
++   entry .omit   mapa bez klucza: prymityw dla `Omissible`
++   entry .keys   klucze, jako `Set`: prymityw
++   entry .values   wartości, jako `List`: prymityw
++   entry .concat   dwie scalone mapy, wygrywają wpisy prawej: prymityw
++   entry .map   mapa z funkcją zastosowaną do każdej wartości, klucze bez zmian: prymityw dla `Mappable`
++   entry .iterator   iterator stdlib po wpisach jako parach: prymityw dla `Traversable`
+
+@ 0 19 0 153306036945896819a46549168cd84e
++   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`: ledger par argumentów, w kolejności
++   entry .empty   pusty ledger, z typem: `Ledger.empty[Text, Int]`
++   entry .from   ledger zbudowany z dowolnego `IterableOnce` par, w ich kolejności
++   entry .stdlib   bazowa `scala.collection.immutable.VectorMap`, bez kopiowania
++   entry .factory   `.to(Ledger)` na kolekcji par stdlib buduje `Ledger`
++   entry .size   liczba wpisów: prymityw dla `Countable`
++       Prymitywne operacje obiektu towarzyszącego są zwykłymi metodami dla instancji klas
++       typów wyżej; kod w miejscu wywołania używa słownictwa rozszerzeń.
++   entry .nil   czy ledger jest pusty: prymityw
++   entry .defines   czy klucz jest obecny: prymityw
++   entry .at   wartość dla klucza, częściowo: prymityw
++   entry .read   wartość dla klucza jako `Option`: prymityw, odzwierciedlający `get` ze stdlib
++   entry .define   ledger z kluczem ustawionym na wartość, z zachowaniem jego pozycji, jeśli istnieje: prymityw
++   entry .omit   ledger bez klucza: prymityw
++   entry .keys   klucze jako `List`, w kolejności wstawiania: prymityw
++   entry .values   wartości jako `List`, w kolejności wstawiania: prymityw
++   entry .concat   dwa scalone ledgery, wpisy prawego dołączone lub nadpisujące: prymityw
++   entry .map   ledger z funkcją zastosowaną do każdej wartości, z zachowaniem kolejności: prymityw
++   entry .iterator   iterator stdlib po wpisach, w kolejności wstawiania: prymityw
+
+@ 0 1 0 19efb76a467686da0a938ea7dfe327d1
++ entry .Chain   leniwa, potencjalnie nieskończona sekwencja, której typ mówi, co ma jeszcze do wykonania
+
+@ 0 27 0 0f95de4c3cdfb9290ec6d319ee9419d8
++       `Chain` jest klasą Proscenium, a nie kolekcją biblioteki standardowej: komórką, która
++       przechowuje albo obliczenie jeszcze niewykonane, albo głowę, którą ono dało, i łańcuch,
++       który po niej następuje. Komórka jest obliczana raz i porzuca swoje obliczenie, gdy
++       zostało wykonane. Każda operacja, która odracza pracę, zapisuje w swoim wyniku to, co
++       przechowuje, więc `chain.map(lambda)` jest `Chain[element2]^{chain, lambda}`: łańcuch
++       zbudowany z funkcją używającą zdolności nie może przeżyć tej zdolności. Łańcuch złożony z
++       czystych części jest zwykłym `Chain[element]`. `strict` oblicza łańcuch w całości i zwraca
++       go jako taki, który niczego nie zachowuje, i w ten sposób łańcuch przechowujący zdolność
++       zostaje zużyty, póki zdolność jest żywa.
++
++       ```scala
++       import soundness.*
++
++       var count = 0
++       val counted = Chain(1, 2, 3).map { number => count += 1; number }   // retains `count`
++       val kept: Chain[Int] = counted.strict   // evaluated in full, and retains nothing
++       ```
++
++       Poza tym jego konstrukcja jest taka jak `List` – nie ma składowych biblioteki
++       standardowej, most `stdlib` jest w obiekcie towarzyszącym i nie ma niejawnej konwersji – z
++       jedną różnicą: literał `Chain` nigdy nie jest opatrzony marką `Populated`, ponieważ
++       kształt strumieniowy nie może wpuścić transparentnego rozwinięcia do miejsca wywołania
++       sprawdzanego pod kątem przechwytywania; niepustości dowodzi się przez `occupied` lub
++       dopasowanie `#::`. Jest `Quotable`, ale nie `Spliceable`, ponieważ gorliwe odczytanie go
++       przekłamałoby leniwy kształt. `Chain` celowo nie ma instancji `Segmentable`: ma leniwe
++       `keep`/`skip` w `chainSegments`, a ścisła instancja wymusiłaby nieograniczony łańcuch.
+
+@ 0 28 0 115bdb320019895d1f1cbaa0cd8d0aad
++   entry .apply   `Chain(a, b, c)`: skończony łańcuch argumentów, bez marki
++   entry .empty   pusty łańcuch, z typem: `Chain.empty[Int]`
++   entry .from   łańcuch nad dowolnym `IterableOnce`, obliczany leniwie tam, gdzie źródło na to pozwala
++   entry .continually   nieskończony łańcuch powtarzający wartość przekazywaną przez nazwę: `Chain.continually(7)`
++   entry .iterate   nieskończony łańcuch z ziarna i kroku: `Chain.iterate(0)(_ + 1)`
++       Ziarno jest przekazywane przez nazwę; nic nie jest obliczane przed wymuszeniem.
++   entry .unfold   łańcuch generowany ze stanu przez funkcję zwracającą `Option[(element, state)]`
++       `Chain.unfold(init)(state => …)` trwa, dopóki funkcja zwraca `Some` z następnym
++       elementem i stanem, i kończy się na `None`.
++   entry .range   `Chain.range(start, end)`: wartości całkowite od `start` do `end`
++   entry .cons   prymitywny leniwy cons: `Chain.cons(head, tail)`, z `tail` przekazywanym przez nazwę
++       Metodowa postać `#::`.
++   entry .defer   łańcuch, którego obliczenie jest odroczone do wymuszenia
++       `Chain.defer(chain)` pozostawia przekazywany przez nazwę `chain` nieobliczony, dopóki
++       wynik nie jest potrzebny, dla definicji rekurencyjnej, której ciało nie może być
++       wykonane gorliwie.
++   entry .lazily   łańcuch, którego pierwszą komórką jest to, co da thunk, gdy ktoś o nią poprosi
++       `Chain.lazily(thunk)` to prymityw, z którego zbudowana jest każda leniwa operacja; jego
++       wynik zachowuje thunk.
++   entry .cell   obliczona komórka: `Chain.cell(head, tail)`, która zachowuje `tail`
++   entry .unapplySeq   `case Chain(a, b)`: obsługa wzorców, obliczająca tyle komórek, ile wzorzec wymienia
++   entry .Elements   to, przez co wzorzec `Chain(a, b)` czyta łańcuch
++   entry .Spliceable   ścisła kolekcja, której elementy `bind` i `flat` mogą wprowadzić do łańcucha
++       Instancje są dane dla `List`, `Sequence`, zamrożonej `Array` i `Iterable` z biblioteki
++       standardowej. Lambdę zwracającą łańcuch przyjmuje ten `bind`, który przyjmuje łańcuch.
++   entry .stdlib   `scala.collection.immutable.LazyList` elementów łańcucha, tworzona leniwie
++       `LazyList` jest zadeklarowana jako czysta, więc to tutaj przestaje być zapisywane to, co
++       łańcuch zachowuje.
++   entry .factory   `.to(Chain)` na kolekcji stdlib buduje `Chain`
+
+@ 0 15 0 0ddb238f121ee54419683aa2fcc25151
++   entry .chainIsSpreadable   pozwala rozwinąć łańcuch w varargs: `f(chain*)`, wymuszając go
++   entry .size   długość, z wymuszeniem całego łańcucha: prymityw dla bramkowanego przez `unboundedSize` `size`
++       Prymitywne operacje obiektu towarzyszącego są zwykłymi metodami dla instancji klas
++       typów wyżej; `size`, `last` i `lead` wymuszają cały łańcuch i nie kończą się na
++       nieskończonym, dlatego ich rozszerzenia są bramkowane.
++   entry .nil   czy łańcuch jest pusty, z wymuszeniem tylko pierwszego węzła: prymityw
++   entry .head   pierwszy element, częściowo: prymityw dla bramkowanego przez `Populated` `head`
++   entry .tail   łańcuch po pierwszym elemencie, bez wymuszania zawartości ogona: prymityw
++   entry .last   ostatni element, z wymuszeniem całego łańcucha: prymityw
++   entry .lead   wszystko przed ostatnim elementem, z wymuszeniem całego łańcucha: prymityw
++   entry .append   łańcuch z leniwie dołączonym elementem na końcu: prymityw
++   entry .prepend   łańcuch z elementem dodanym na początek, leniwie: prymityw
++   entry .concat   dwa łańcuchy połączone leniwie: prymityw
++   entry .map   łańcuch z funkcją stosowaną leniwie do każdego elementu: prymityw
++   entry .iterator   iterator stdlib po łańcuchu: prymityw dla `Traversable`
+
+@ 0 11 0 19b9e6e68a0ca756090bb834517f9659
++   entry #map   każdy element przekształcony, leniwie: wynik zachowuje łańcuch i lambdę
++   entry #filter   elementy spełniające predykat, leniwie
++   entry #withFilter   `filter`, pod nazwą, pod którą zapisuje się warunek w wyrażeniu `for`
++   entry #bind   własny łańcuch lub ścisła kolekcja każdego elementu, jedno po drugim, leniwie
++   entry #flatMap   `bind`, pod nazwą, pod którą zapisuje się wyrażenie `for`
++   entry #flat   elementy łańcucha kolekcji, kolekcja po kolekcji, leniwie
++   entry #span   najdłuższy prefiks, którego elementy spełniają predykat, i to, co po nim następuje
++   entry #strict   cały łańcuch, obliczony: łańcuch, który niczego nie zachowuje
++       Nie kończy się na nieskończonym łańcuchu.
++   entry #nil   czy łańcuch jest pusty, co oblicza jego pierwszą komórkę i nic więcej
++   entry #computed   czy pierwsza komórka została obliczona, bez jej obliczania
+
+@ 0 4 0 0cc4b47c8af830c10263f784ccc93302
++       Ekstraktor oparty na nazwach, którego `isEmpty` i `_1` wymuszają tylko pierwszy węzeł,
++       a którego `_2` to ogon, z którego nic nie jest obliczane i który zachowuje to, co łańcuch,
++       i nic więcej – więc dopasowanie łańcucha w celu odczytania jego głowy oblicza dokładnie
++       jeden element. Konstruktor `head #:: tail` to rozszerzenie w `lazyCons`.

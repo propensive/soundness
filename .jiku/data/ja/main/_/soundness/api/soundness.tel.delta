@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
++ entry .Chain   不透明な遅延シーケンス `proscenium.Chain`。コンパニオンは安定した値として
++     `type Chain[+element] = proscenium.Chain[element]` と `val Chain = proscenium.Chain`：Proscenium 独自の遅延シーケンスであり、`List` と同じ理由で別名と安定した `val` として転送される。
++     その遅延的な `keep` と `skip` はコンパニオンにあり、アンブレラ自身の `keep` と `skip` は、`Chain` のレシーバがそれでもそちらに届くような形になっている。

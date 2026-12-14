@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
++ entry .Chain   la secuencia diferida opaca `proscenium.Chain`, con su objeto compañero como valor estable
++     `type Chain[+element] = proscenium.Chain[element]` y `val Chain = proscenium.Chain`: la
++     secuencia diferida propia de Proscenium, reenviada como alias y como `val` estable por los
++     mismos motivos que `List`. Sus `keep` y `skip` diferidos viven en su objeto compañero, y los
++     propios `keep` y `skip` del paraguas tienen una forma tal que un receptor `Chain` sigue
++     llegando a ellos.

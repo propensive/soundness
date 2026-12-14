@@ -171,8 +171,8 @@ entry .Map   the opaque hash map `proscenium.Map`, with its companion as a stabl
     ```
 
 entry .Chain   the opaque lazy sequence `proscenium.Chain`, with its companion as a stable value
-    `type Chain[+element] = proscenium.Chain[element]` and `val Chain = proscenium.Chain`: a
-    `LazyList` behind an opaque type, forwarded as an alias and a stable `val` for the
+    `type Chain[+element] = proscenium.Chain[element]` and `val Chain = proscenium.Chain`:
+    Proscenium's own lazy sequence, forwarded as an alias and a stable `val` for the
     reasons `List` is. Its lazy `keep` and `skip` live in its companion, and the umbrella's
     own `keep` and `skip` are shaped so that a `Chain` receiver still reaches them.
 
