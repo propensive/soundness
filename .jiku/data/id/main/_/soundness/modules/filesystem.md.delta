@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 5 0 1594c7ec360443fe1d66f6f29662e537
++ Direktori *sementara* dibuat dan dihapus oleh cakupannya, baik cakupan itu berhasil maupun gagal.
++ *Berkas* sementara pun demikian, untuk indeks sekali pakai atau fixture tes. Handle-nya juga
++ mengetahui `path`-nya, untuk apa pun yang perlu diberi tahu di mana berkas itu berada. Handle itu
++ tidak dapat meninggalkan cakupan, tetapi path adalah sebuah nilai dan dapat. Setelah cakupan
++ berakhir, path itu menamai berkas yang sudah dihapus:
+
+@ 0 6 0 177ccd7b93552b090ede57ac806d21d7
++ `mapped` memetakan seluruh berkas untuk dibaca, dan meminjamkan tampilan `Offheap` atasnya selama
++ sebuah blok berlangsung. `Offheap` adalah sebuah `Expanse`, dengan `size`-nya dan `read`-nya yang
++ menyalin, yang byte-nya berada di memori. Tidak ada yang disalin: bilangan bulat dimuat langsung
++ dari memori yang dipetakan, little-endian dan pada offset mana pun, dan `slice` adalah tampilan
++ yang lebih sempit atas memori yang sama. Beberapa proses yang memetakan satu berkas berbagi satu
++ salinannya, di page cache sistem operasi, dan itulah yang membuat berkas yang dipetakan menjadi
++ cara untuk berbagi indeks besar antarprogram:
+
+@ 0 5 0 0950cd7bb46f56050da6672c019f4c70
++ Berkas tersebut dilepas pemetaannya ketika blok berakhir. Tampilan itu, dan setiap slice-nya,
++ adalah [kapabilitas][capability] yang terkurung di dalam blok, sehingga pemuatan dari memori yang
++ sudah tidak dipetakan lagi tidak dapat dituliskan. Metode yang menerima sebuah tampilan
++ mendeklarasikannya sebagai `Offheap^`. Operasi pemuatan yang sama tersedia pada `Data`, dengan
++ `u16be`, `i32be`, `u32be`, dan `u64be` yang big-endian di sampingnya, sehingga parser membaca
++ suatu format dengan cara yang sama dari keduanya.
+
+@ 0 9 0 088a5ee5e300ec201bbdd2eed5f9530e
++ `Offheap(data)` adalah tampilan atas byte yang sudah ada di memori, untuk membaca format yang
++ dirancang untuk berkas yang dipetakan dari `Data` sebagai gantinya. Path bersifat `Viewable`,
++ typeclass dari nilai yang dapat meminjamkan tampilan atas byte-nya, sehingga format yang dibaca di
++ tempat dibuka langsung dari berkasnya. [RaTEL](tel.md#ratel) adalah format seperti itu, sebuah
++ dokumen TEL yang ditata sedemikian rupa sehingga satu rekaman dapat ditemukan tanpa membaca
++ sisanya, dan `file.open[Ratel]()` memetakan berkas tersebut selama bloknya berlangsung. Berkas
++ yang dibaca melalui `Viewable` dipetakan di bawah kunci bersama, sedangkan `mapped` tidak mengambil
++ kunci: pembaca dalam jumlah berapa pun memegangnya bersama-sama, dan berkas itu `Busy` selama
++ `hold` atas berkas yang sama berlangsung, sebagaimana `hold` juga demikian selama ada pembaca.
++ Kuncinya diambil di JVM; di Scala Native berkas dipetakan tanpa kunci.
+
+@ 0 7 0 1e1eee3b2526d7d80f137e18e1a65ee7
++ `hold` memetakan seluruh berkas untuk diubah di tempatnya, dan meminjamkan sebuah `Holding`:
++ sebuah `Offheap` yang dapat disimpani sekaligus dimuat. `set8`, `set16`, `set32`, dan `set64`
++ menyimpan bilangan bulat pada suatu offset, `write` menyimpan sebagian `Data`, `zero` mengosongkan
++ suatu rentang dan `move` menyalin satu rentang di dalam berkas, dan `expand` membuat holding lebih
++ panjang, beserta berkasnya. Berkas yang belum ada akan dibuat, dengan ukuran yang diberikan kepada
++ `hold`. Kunci eksklusif dipegang pada berkas tersebut selama blok berlangsung, sehingga `hold`
++ kedua atas berkas yang sama, di program ini atau program lain, ditolak dengan `Busy`:
+
+@ 0 3 0 192ae0bcf16cdd7e0ab03dde2a6231ae
++ `observe` memberikan sebuah `Observer`, yang membaca apa yang dipublikasikan pemilik. `map`-nya
++ meminjamkan tampilan `Offheap` atas versi yang dipegangnya, dan `refresh`-nya memindahkannya ke
++ versi yang kini ditunjuk oleh nama itu, serta menyatakan apakah versi tersebut ada:

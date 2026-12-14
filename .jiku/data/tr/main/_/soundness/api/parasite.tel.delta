@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 28 0 0a8c27b674676fc01ec1668747a8cf2f
++   entry #promise   işçi sona erdiğinde gövdenin sonucuyla sonuçlanan söz
++   entry #chain   bu işçinin başlatıldığı yer, ardından atalarının kod noktaları
++   entry #evaluate   işçinin lifinde, işçiyi argüman olarak alarak bir kez çalıştırılan gövde
++   entry #supervisor   ebeveynin denetleyicisi, `Supervisor^{this}` olarak türlenmiş
++   entry #apply   sonuç ya da işçi tamamlanmamışsa `Unset`
++       `worker()`, `#promise`'i beklemeden okur.
++   entry #relentlessness   işçi başladığından beri geçen milisaniyenin `relent()` çağrısı sayısına bölümü
++       Bir gövdenin ne sıklıkla gönüllü olarak bir iptal noktası sunduğunun kaba bir ölçüsü: yüksek
++       relentlessness değerine sahip, uzun süre çalışan bir gövde, hızla iptal edilemeyen bir gövdedir.
++   entry #stack   işçinin ebeveynleri boyunca yolu, `supervisor://name@site//name@site` biçiminde
++   entry #relent   bir iptal noktası: hemen döner ya da işçi iptal edilmişse `InterruptedException` fırlatır
++       `#relentlessness`'a sayılır; işçi tamamlandıktan ya da başarısız olduktan sonra çağrılırsa panikler,
++       çünkü o zaman hiçbir gövde hâlâ çalışıyor olmamalıdır.
++   entry #snooze   bir süre boyunca duraksar; işçi iptal edilmişse öncesinde ya da sonrasında `InterruptedException` fırlatır
++   entry #map   bu işçinin sonucuna bir fonksiyon uygulayan bir görev
++       `worker.map(f)`, `async(f(worker.join()))` demektir: kapsamdaki monitörün çocuğu olan, bunu
++       birleştirip sonucunu dönüştüren yeni bir görev. Fonksiyon yalnızca bir görev gövdesinin
++       yakalayabileceğini yakalayabilir. Bir `Monitor` ve bir `Probate.Shared` gerektirir.
++   entry #bind   bu işçinin sonucu üzerinde görev üreten bir fonksiyon çalıştıran ve onu birleştiren bir görev
++       `worker.bind(f)`, `async(f(worker.join()).join())` demektir; görevler üzerindeki monadik bind.
++   entry #cancel   işçiyi iptal eder: lifini keser, iptal edilmiş olarak işaretler ve lifin bitmesini bekler
++       Önceden tamamlanmış ya da başarısız olmuş bir işçi etkilenmez; iptal edilmiş bir işçiyi iptal etmek
++       yalnızca onu bekler. İptal etkileri tam olarak bir kez ve yalnızca iptal edilmiş durum
++       görünür olduktan sonra tetiklenir; böylece iptalle uyandırılan bir birleştirici asla eskimiş bir
++       durum görmez. Gövdesi başlamadan iptal edilen bir işçi onu hiç çalıştırmaz.
++   entry #result   işçi tamamlanmışsa sonuç, beklemeden
++       Gövde bitmemişse `Async.Error(Incomplete)`, iptal edilmişse `Async.Error(Cancelled)`
++       bildirir ve başarısız olmuşsa özgün istisnayı yeniden fırlatır. Şunu gerektirir:
+
+@ 0 5 0 1dc17da76005e2130e67395d49b65b6a
++       Görevler birleştirilebilir: `map` ve `bind` bir görevi diğerinden türetir, bir `List[Task[result]]`'ın
++       `sequence`'i tüm sonuçlarının sırayla oluşturduğu tek bir görevdir, bir koleksiyonun `race()`'i ilk
++       sonuçtur ve geri kalanlar iptal edilir. Bir görev
++       tanıtıcısı, monitörünü yakalayan paylaşılan bir yetenektir; bu yüzden başlatıldığı
++       `supervise` bloğundan çıkamaz. `Task`'ın, tür kurucusu saf olan bir `mercator.Monad` olmamasının
++       nedeni budur: `Task.tracked` bunu belirtir.
+
+@ 0 17 0 173a44d86e1ae77d1e5b1c37a312fa62
++         Başlatanın tükettiği dışlayıcı kaynağı sarmalayan, gövdenin ilk bağlam parametresi olarak
++         alınan saf bir değer: `producer.transfer: (producer, _, _) ?=> producer().put(…)`.
++         Yalnızca `transfer` tarafından oluşturulur.
++     entry #apply   kaynak, her erişimde taze bir dışlayıcı başvuru olarak
++   entry .tracked   `Monad.Tracked[Task]`: bir görevin tanıtıcısı bir yetenektir; bu yüzden `Task`'ın `Monad`'ı yoktur
++       Bir `mercator.Monad`, bir görevin ne yakaladığını kaydedemezdi ve onun aracılığıyla birleştirilen bir
++       görev denetleyicisinden çıkabilirdi. Bu kapsamdayken `tasks.sequence`, mercator'ınki değil,
++       aşağıdaki `.sequence`'tir.
++   entry .sleep   bir süre sonra ya da bir anda tamamlanan bir görev: monadik `snooze`
++       `Task.sleep(0.5*Second)`, `async(snooze(time))` demektir; çağıran lifi askıya almadan
++       `bind`/`map` ile birleştirmek içindir; herhangi bir `Schedulable` kabul edilir. Bir `Monitor`,
++       bir `Probate.Shared` ve bir `Codepoint` gerektirir.
++   entry .sequence   bir `List[Task[result]]`'ın her sonucundan oluşan tek bir görev, liste sırasıyla
++       `List[Task[result]]` üzerinde bir genişletme: `tasks.sequence`, her birini sırayla
++       birleştiren ve aynı sırada bir `List[result]` üreten bir görevdir; dolayısıyla sonuçların sırası
++       tamamlanma sırası hakkında hiçbir şey söylemez; görevler zaten paralel çalışır. İptal edilmiş ya da
++       başarısız bir üye, dizinin `await`'inde bildirir. Bir `Monitor` ve bir `Probate.Shared` gerektirir.

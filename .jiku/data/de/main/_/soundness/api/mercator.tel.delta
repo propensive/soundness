@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 5 0 003baf839d6a1bb40cda1dfceecf0496
++       Ein Typ, dessen Werte verfolgte Capabilities sind, ist keine `Monad`, da nichts in einer
++       `Monad` festhalten könnte, was sie einfangen. Ein solcher Typ stellt in seinem Begleitobjekt
++       ein `.Tracked` bereit, wie es die `Task` von `parasite` tut, und für ihn wird keine Instanz
++       abgeleitet. Eine `Monad` ist `Findable`. `sequence` und `traverse` sind die Operationen, die
++       jede `Monad` über einer Collection verfügbar macht.
+
+@ 0 4 0 08f17179a0e85135155d509ebf6a9bbf
++   entry .Tracked   der Nachweis, dass die Werte eines Typkonstruktors Capabilities sind, sodass er keine `Monad` hat
++       `given tracked: Monad.Tracked[Task] = Monad.Tracked()` im Begleitobjekt eines Typs lässt die
++       Suche nach seiner `Monad` als fehlende Instanz scheitern, sodass anstelle von `sequence`
++       oder `traverse` eine eigene Erweiterung des Typs versucht wird.
+
+@ 0 11 0 0495733f48634ec0031e66ad87c1e260
++   entry .monad   leitet `Monad[F]` für jeden Typ mit einer einzigen `flatMap`-Methode und einem `Functor[F]` ab
++       Ein Makro als `inline given`, im impliziten Geltungsbereich, für jeden Typ ohne `.Tracked`.
++       `#bind` ruft das eigene `flatMap` des Typs auf, und `point` sowie das Abbilden stammen aus
++       dem gefundenen `Functor`. Ein fehlender `Functor` ist ein Kompilierfehler, _could not find
++       Functor value for `Play`_ (↯/s.17.5); ein Typ ohne `flatMap` ist ein anderer, _the type
++       `Play` has no flatMap methods_ (↯/s.17.1), und einer mit mehreren Überladungen von `flatMap`
++       ein dritter, _the type `Play` has more than one possible flatMap method_ (↯/s.17.3).
++   entry #bind   wendet eine Container zurückgebende Funktion auf den Inhalt eines Containers an und flacht ab
++       `monad.bind(value)(lambda)`: `flatMap` unter anderem Namen.
++   entry #flatMap   die Erweiterungsform von `#bind`, damit `for`-Comprehensions über eine `Monad` funktionieren
++       Verwendbar auf einem `F[value]`, wo immer diese `Monad[F]` als Wert im lexikalischen
++       Geltungsbereich ist.

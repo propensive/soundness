@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 5 0 003baf839d6a1bb40cda1dfceecf0496
++       Un tipo i cui valori sono capability tracciate non è un `Monad`, poiché nulla in un
++       `Monad` potrebbe registrare ciò che catturano. Un tipo simile fornisce un `.Tracked` nel
++       suo oggetto compagno, come fa il `Task` di `parasite`, e per esso non viene derivata
++       alcuna istanza. Un `Monad` è `Findable`. `sequence` e `traverse` sono le operazioni che
++       ogni `Monad` rende disponibili su una collezione.
+
+@ 0 4 0 08f17179a0e85135155d509ebf6a9bbf
++   entry .Tracked   la prova che i valori di un costruttore di tipo sono capability, e che quindi non ha un `Monad`
++       `given tracked: Monad.Tracked[Task] = Monad.Tracked()` nell'oggetto compagno di un tipo
++       fa fallire la ricerca del suo `Monad` come istanza mancante, così che al posto di
++       `sequence` o `traverse` si provi un'estensione propria del tipo.
+
+@ 0 11 0 0495733f48634ec0031e66ad87c1e260
++   entry .monad   deriva `Monad[F]` per qualsiasi tipo con un unico metodo `flatMap` e un `Functor[F]`
++       Una macro `inline given`, nell'ambito implicito, per qualsiasi tipo senza `.Tracked`.
++       `#bind` chiama il `flatMap` del tipo stesso, e `point` e la mappatura vengono dal
++       `Functor` che trova. Un `Functor` mancante è un
++       errore di compilazione, _could not find Functor value for `Play`_ (↯/s.17.5); un tipo senza
++       `flatMap` ne è un altro, _the type `Play` has no flatMap methods_ (↯/s.17.1), e uno con
++       diversi overload di `flatMap` un terzo, _the type `Play` has more than one possible flatMap
++       method_ (↯/s.17.3).
++   entry #bind   applica al contenuto di un contenitore una funzione che restituisce un contenitore, e appiattisce
++       `monad.bind(value)(lambda)`: `flatMap` sotto un altro nome.
++   entry #flatMap   la forma di estensione di `#bind`, perché le `for`-comprehension funzionino tramite un `Monad`
++       Utilizzabile su un `F[value]` ovunque questo `Monad[F]` si trovi nell'ambito lessicale come
++       valore.

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 19970c734daf89b600ba347defbf3e09
++ Katalog otwarty jako `Scratch` jest tworzony dla bloku i usuwany, gdy blok się kończy. Jego uchwyt
++ to sposób, w jaki blok czyta i zapisuje to, co jest w środku, a uchwytu nie można zwrócić, więc
++ żadna część programu nie zostaje z otwartym katalogiem, którego już nie ma. Ścieżka jest tylko
++ wartością: ta, którą blok zwraca, nie wskazuje niczego, gdy katalog został już usunięty.

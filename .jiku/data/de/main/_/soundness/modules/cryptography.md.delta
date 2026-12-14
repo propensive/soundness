@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 1 0 181379ce1e9783be1ebd7c1e1e5b13b7
+
+@ 0 6 0 08c803858666f7d5145444cee96e9d12
++ Das Verschlüsseln mit DES, RC2, 1024-Bit-RSA, dem ECB-Modus oder einer beliebigen nicht
++ authentifizierten Blockchiffre erfordert eine Erlaubnis aus dem Paket `cryptoPermits` im
++ Geltungsbereich. Dies sind dieselben [Erlaubnisse](hashing.md#weak-algorithms), die MD5 und
++ SHA-1 sperren. Die Akzeptanz veralteter Kryptographie ist somit eine ausdrückliche, überprüfbare
++ Entscheidung, keine Vorgabe. Das Erzeugen eines Schlüssels für einen schwachen Algorithmus oder
++ in schwacher Größe erfordert dieselbe Erlaubnis wie dessen Verwendung. Die Erlaubnisse sind
++ verschachtelt, und `permitDisallowedCrypto` schließt jede andere ein:

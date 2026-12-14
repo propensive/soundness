@@ -1,0 +1,11 @@
+jiku 2 language
+
+% 0 1 0 181379ce1e9783be1ebd7c1e1e5b13b7
+
+@ 0 6 0 08c803858666f7d5145444cee96e9d12
++ Mengenkripsi dengan DES, RC2, RSA 1024-bit, mode ECB, atau block cipher apa pun yang tanpa
++ autentikasi, membutuhkan izin dari paket `cryptoPermits` dalam cakupan. Ini adalah
++ [izin](hashing.md#weak-algorithms) yang sama yang menggerbangi MD5 dan SHA-1. Dengan demikian,
++ menerima kriptografi lama adalah keputusan eksplisit yang dapat diaudit, bukan bawaan. Membuat
++ kunci untuk algoritme lemah, atau dengan ukuran yang lemah, membutuhkan izin yang sama dengan
++ memakainya. Izin-izin itu bersarang, dan `permitDisallowedCrypto` mencakup semua izin lainnya:

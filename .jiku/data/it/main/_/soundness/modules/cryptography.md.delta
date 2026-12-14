@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 1 0 181379ce1e9783be1ebd7c1e1e5b13b7
+
+@ 0 6 0 08c803858666f7d5145444cee96e9d12
++ Cifrare con DES, RC2, RSA a 1024 bit, la modalità ECB o qualsiasi cifrario a blocchi non
++ autenticato richiede nell'ambito un'abilitazione dal package `cryptoPermits`. Sono le stesse
++ [autorizzazioni](hashing.md#weak-algorithms) che subordinano MD5 e SHA-1. Accettare la
++ crittografia legacy è quindi una decisione esplicita che si può verificare, non un'impostazione
++ predefinita. Generare una chiave per un algoritmo debole, o di una dimensione debole, richiede la
++ stessa autorizzazione che serve per usarla. Le autorizzazioni sono annidate, e
++ `permitDisallowedCrypto` include tutte le altre:

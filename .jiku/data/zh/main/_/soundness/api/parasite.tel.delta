@@ -1,0 +1,55 @@
+jiku 2 language
+
+@ 0 40 0 058a8a72e9f976bf084f3e388606cf4c
++   entry #promise   工作者结束时以主体结果了结的 promise
++   entry #chain   本工作者的派生位置，后接其祖先的代码点
++   entry #evaluate   主体，在工作者的线股上以工作者为参数运行一次
++   entry #supervisor   父任务的监管器，类型为 `Supervisor^{this}`
++   entry #apply   结果，若工作者尚未完成则为 `Unset`
++       `worker()` 不等待地读取 `#promise`。
++   entry #relentlessness   自工作者启动以来经过的毫秒数，除以 `relent()` 调用的次数
++       一个粗略的仪表，衡量主体主动提供取消点的频率：长期运行而 relentlessness 很高的主体，是无法被及时取消的主体。
++   entry #stack   工作者经由其各父任务的路径，形如 `supervisor://name@site//name@site`
++   entry #relent   一个取消点：立即返回，若工作者已被取消则抛出 `InterruptedException`
++       计入 `#relentlessness`；如果在工作者完成或失败之后调用，则引发 panic，因为那时不应还有主体在运行。
++   entry #snooze   暂停一段时长，若工作者已被取消，则在暂停之前或之后抛出 `InterruptedException`
++   entry #map   一个对本工作者的结果应用函数的任务
++       `worker.map(f)` 就是 `async(f(worker.join()))`：一个新任务，是作用域中监视器的子任务，它汇合本工作者并变换其结果。
++       该函数只能捕获任务主体可以捕获的东西。
++       需要一个 `Monitor` 和一个 `Probate.Shared`。
++   entry #bind   一个在本工作者的结果上运行产生任务的函数并汇合其结果的任务
++       `worker.bind(f)` 就是 `async(f(worker.join()).join())`，即任务上的单子绑定。
++   entry #cancel   取消工作者：中断其线股，将其标记为已取消，并等待线股结束
++       已经完成或失败的工作者不受影响，而取消一个已取消的工作者只是等待它。
++       取消的效果只触发一次，并且只在已取消状态可见之后触发，因此被取消唤醒的汇合者永远不会看到过时的状态。
++       在主体开始之前就被取消的工作者永远不会运行主体。
++   entry #result   若工作者已完成则返回结果，不等待
++       如果主体尚未结束，抛出 `Async.Error(Incomplete)`；如果它被取消，抛出 `Async.Error(Cancelled)`；如果它失败，则重新抛出原始异常。
++       需要一个 `Tactic[Async.Error]`。
++   entry #join   原始的、无类型的汇合：等待工作者并返回其结果，原样重新抛出失败
++       `join()` 无限期等待；`join(duration)` 若期限先到，则抛出 `Async.Error(Timeout)`。
++       失败主体的异常按原样重新抛出，因此静态错误只是 `Async.Error`；有类型的汇合是 `Task#await`，它经过 `#deliver`。
++       需要一个 `Monitor` 和一个 `Tactic[Async.Error]`。
++   entry #deliver   有类型的汇合：结果，或者通过调用者的战术交付主体抛出的错误
++       `deliver[error]()` 和 `deliver[error](duration)` 等待工作者，然后返回其结果；或者以主体抛出的错误（重建为 `error`，对于通过主体的 `AsyncTactic` 抛出的任何错误而言这是可靠的）通过作用域中的 `Tactic[error | Async.Error]` 中止；或者抛出 `Async.Error(Cancelled)` 或 `Async.Error(Timeout)`；或者重新抛出一个真正未受检的 throwable。
++       `Task#await` 就是以任务自己的 `Error` 类型调用它。
+
+@ 0 5 0 1dc17da76005e2130e67395d49b65b6a
++       任务可以组合：`map` 和 `bind` 从一个任务派生出另一个，`List[Task[result]]` 的 `sequence` 是一个按顺序给出其全部结果的任务，集合的 `race()` 给出第一个结果并取消其余任务。
++       任务句柄是一种捕获其监视器的共享能力，因此它不能离开派生它的那个 `supervise` 代码块。
++       这就是 `Task` 不是 `mercator.Monad` 的原因，后者的类型构造器是纯的：`Task.tracked` 表明了这一点。
+
+@ 0 17 0 173a44d86e1ae77d1e5b1c37a312fa62
++         一个纯值，包装了派生者所消耗的独占资源，作为主体的第一个上下文参数接收：`producer.transfer: (producer, _, _) ?=> producer().put(…)`。
++         它只能由 `transfer` 构造。
++     entry #apply   该资源，每次访问时都是一个新的独占引用
++   entry .tracked   `Monad.Tracked[Task]`：任务的句柄是一种能力，因此 `Task` 没有 `Monad`
++       `mercator.Monad` 无法记录任务捕获了什么，而通过它组合出的任务可能离开其监管器。
++       有它在作用域中，`tasks.sequence` 就是下面的 `.sequence`，而不是 mercator 的。
++   entry .sleep   在一段时长之后或某个瞬时完成的任务：单子形式的 `snooze`
++       `Task.sleep(0.5*Second)` 即 `async(snooze(time))`，用于与 `bind`/`map` 组合而不挂起调用方线股；接受任何 `Schedulable`。
++       需要 `Monitor`、`Probate.Shared` 和 `Codepoint`。
++   entry .sequence   一个给出 `List[Task[result]]` 中每个结果的任务，按列表顺序排列
++       `List[Task[result]]` 上的扩展方法：`tasks.sequence` 是一个依次汇合每个任务并产生顺序相同的 `List[result]` 的任务，因此结果的顺序不说明完成的顺序；这些任务本来就在并行运行。
++       被取消或失败的成员会在该序列的 `await` 处抛出错误。
++       需要 `Monitor` 和 `Probate.Shared`。

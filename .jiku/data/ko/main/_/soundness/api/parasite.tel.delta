@@ -1,0 +1,68 @@
+jiku 2 language
+
+@ 0 40 0 058a8a72e9f976bf084f3e388606cf4c
++   entry #promise   워커가 끝날 때 본문의 결과로 확정되는 프로미스
++   entry #chain   이 워커의 생성 지점 다음에 조상들의 코드 지점이 이어진 것
++   entry #evaluate   본문. 워커의 스트랜드에서 워커를 인자로 하여 한 번 실행됨
++   entry #supervisor   부모의 수퍼바이저. `Supervisor^{this}` 타입
++   entry #apply   결과. 워커가 완료되지 않았으면 `Unset`
++       `worker()`는 기다리지 않고 `#promise`를 읽습니다.
++   entry #relentlessness   워커가 시작된 뒤 경과한 밀리초를 `relent()` 호출 횟수로 나눈 값
++       본문이 얼마나 자주 취소 지점을 내놓는지에 대한 대략적인 지표입니다. relentlessness가 높은
++       오래 실행되는 본문은 신속하게 취소할 수 없는 본문입니다.
++   entry #stack   부모들을 거치는 워커의 경로. `supervisor://name@site//name@site` 형태
++   entry #relent   취소 지점: 즉시 반환하거나, 워커가 취소되었으면 `InterruptedException`을 던짐
++       `#relentlessness`에 집계됩니다. 워커가 완료되거나 실패한 뒤에 호출되면 패닉합니다. 그때는
++       어떤 본문도 실행 중이어서는 안 되기 때문입니다.
++   entry #snooze   일정 시간 일시 정지하며, 워커가 취소되었으면 그 전이나 후에 `InterruptedException`을 던짐
++   entry #map   이 워커의 결과에 함수를 적용하는 작업
++       `worker.map(f)`는 `async(f(worker.join()))`입니다. 스코프에 있는 모니터의 자식인 새 작업으로,
++       이 워커를 조인하고 그 결과를 변환합니다. 함수는 작업 본문이 캡처할 수 있는 것만 캡처할 수
++       있습니다. `Monitor`와 `Probate.Shared`가 필요합니다.
++   entry #bind   이 워커의 결과에 작업을 만드는 함수를 실행하고 그것을 조인하는 작업
++       `worker.bind(f)`는 `async(f(worker.join()).join())`으로, 작업에 대한 모나드 bind입니다.
++   entry #cancel   워커를 취소함: 스트랜드를 인터럽트하고, 취소됨으로 표시하고, 스트랜드가 끝나기를 기다림
++       이미 완료되었거나 실패한 워커에는 영향이 없으며, 취소된 워커를 취소하면 단지 그것을
++       기다립니다. 취소의 효과는 정확히 한 번, 그리고 취소된 상태가 보이게 된 뒤에만 일어나므로,
++       취소로 깨어난 조인하는 쪽은 결코 낡은 상태를 보지 않습니다. 본문이 시작되기 전에 취소된
++       워커는 본문을 결코 실행하지 않습니다.
++   entry #result   워커가 완료되었으면 기다리지 않고 얻는 결과
++       본문이 끝나지 않았으면 `Async.Error(Incomplete)`를, 취소되었으면 `Async.Error(Cancelled)`를
++       발생시키고, 실패했으면 원래 예외를 다시 던집니다. `Tactic[Async.Error]`가 필요합니다.
++   entry #join   타입 없는 원시 조인: 워커를 기다려 결과를 반환하며, 실패는 그대로 다시 던짐
++       `join()`은 제한 없이 기다리고, `join(duration)`은 기한이 먼저 지나면
++       `Async.Error(Timeout)`을 발생시킵니다. 실패한 본문의 예외는 원래대로 다시 던져지므로 정적
++       오류는 `Async.Error`뿐입니다. 타입 있는 조인은 `#deliver`를 거치는 `Task#await`입니다.
++       `Monitor`와 `Tactic[Async.Error]`가 필요합니다.
++   entry #deliver   타입 있는 조인: 결과, 또는 본문이 발생시킨 오류를 호출자의 전술을 통해 전달함
++       `deliver[error]()`와 `deliver[error](duration)`은 워커를 기다린 뒤 그 결과를 반환하거나,
++       본문이 발생시킨 오류(본문의 `AsyncTactic`을 통해 발생한 모든 것에 대해 건전하게 `error`로
++       재구성됨)로 스코프의 `Tactic[error | Async.Error]`를 통해 중단하거나,
++       `Async.Error(Cancelled)` 또는 `Async.Error(Timeout)`을 발생시키거나, 진짜로 검사되지 않는
++       throwable을 다시 던집니다. `Task#await`는 작업 자신의 `Error` 타입으로 이것을 쓴 것입니다.
+
+@ 0 5 0 1dc17da76005e2130e67395d49b65b6a
++       작업은 조합됩니다. `map`과 `bind`는 한 작업에서 다른 작업을 파생하고, `List[Task[result]]`의
++       `sequence`는 모든 결과를 순서대로 담은 작업 하나이며, 컬렉션의 `race()`는 나머지를 취소하고
++       얻은 첫 번째 결과입니다. 작업 핸들은 모니터를 캡처하는 공유 케이퍼빌리티이므로, 자신이
++       생성된 `supervise` 블록을 벗어날 수 없습니다. 그래서 `Task`는 타입 생성자가 순수한
++       `mercator.Monad`가 아니며, `Task.tracked`가 그 사실을 말해 줍니다.
+
+@ 0 17 0 173a44d86e1ae77d1e5b1c37a312fa62
++         생성하는 쪽이 소비한 배타적 리소스를 감싸는 순수한 값으로, 본문의 첫 번째 컨텍스트
++         매개변수로 받습니다: `producer.transfer: (producer, _, _) ?=> producer().put(…)`.
++         `transfer`만이 이것을 생성합니다.
++     entry #apply   리소스. 접근할 때마다 새로운 배타적 참조로 주어짐
++   entry .tracked   `Monad.Tracked[Task]`. 작업의 핸들은 케이퍼빌리티이므로 `Task`에는 `Monad`가 없음
++       `mercator.Monad`는 작업이 무엇을 캡처하는지 기록할 수 없고, 그것을 통해 조합된 작업은
++       자신의 수퍼바이저를 벗어날 수 있습니다. 이것이 스코프에 있으면 `tasks.sequence`는
++       mercator의 것이 아니라 아래의 `.sequence`입니다.
++   entry .sleep   일정 시간 뒤 또는 어떤 순간에 완료되는 작업: 모나드 방식의 `snooze`
++       `Task.sleep(0.5*Second)`는 `async(snooze(time))`로, 호출한 스트랜드를 일시 중단하지 않고
++       `bind`/`map`과 조합하는 데 씁니다. 모든 `Schedulable`을 받습니다. `Monitor`,
++       `Probate.Shared`, `Codepoint`가 필요합니다.
++   entry .sequence   `List[Task[result]]`의 모든 결과를 목록 순서대로 담은 작업 하나
++       `List[Task[result]]`에 대한 확장 메서드입니다. `tasks.sequence`는 각 작업을 차례로 조인해
++       같은 순서의 `List[result]`를 내놓는 작업이므로, 결과의 순서는 완료 순서에 대해 아무것도 말해
++       주지 않습니다. 작업들은 이미 병렬로 실행됩니다. 취소되었거나 실패한 구성원은 sequence의
++       `await`에서 오류를 발생시킵니다. `Monitor`와 `Probate.Shared`가 필요합니다.

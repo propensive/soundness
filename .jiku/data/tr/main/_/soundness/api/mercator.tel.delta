@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 5 0 003baf839d6a1bb40cda1dfceecf0496
++       Değerleri izlenen yetenekler olan bir tür bir `Monad` değildir, çünkü bir `Monad`'daki hiçbir şey
++       onların ne yakaladığını kaydedemez. Böyle bir tür, `parasite`'in `Task`'ının yaptığı gibi, companion
++       nesnesinde bir `.Tracked` verir ve onun için hiçbir örnek türetilmez. Bir `Monad`
++       `Findable`'dır. `sequence` ve `traverse`, her `Monad`'ın bir koleksiyon üzerinde
++       kullanılabilir kıldığı işlemlerdir.
+
+@ 0 4 0 08f17179a0e85135155d509ebf6a9bbf
++   entry .Tracked   bir tür kurucusunun değerlerinin yetenek olduğunun kanıtı; bu yüzden onun `Monad`'ı yoktur
++       Bir türün companion nesnesindeki `given tracked: Monad.Tracked[Task] = Monad.Tracked()`, onun
++       `Monad`'ının aranmasını eksik bir örnek olarak başarısız kılar; böylece `sequence` ya da `traverse`
++       yerine türün kendi genişletmesi denenir.
+
+@ 0 11 0 0495733f48634ec0031e66ad87c1e260
++   entry .monad   tek bir `flatMap` metodu ve bir `Functor[F]`'si olan her tür için `Monad[F]` türetir
++       Örtük kapsamda, `.Tracked`'i olmayan her tür için bir `inline given` makrosu. `#bind` türün kendi
++       `flatMap`'ini çağırır;
++       `point` ve eşleme bulduğu `Functor`'dan gelir. Eksik bir `Functor` bir derleme
++       hatasıdır, _could not find Functor value for `Play`_ (↯/s.17.5); `flatMap`'i olmayan bir tür
++       bir başkası, _the type `Play` has no flatMap methods_ (↯/s.17.1); birkaç `flatMap` aşırı yüklemesi
++       olan bir tür ise üçüncüsü, _the type `Play` has more than one possible flatMap method_ (↯/s.17.3).
++   entry #bind   kapsayıcı döndüren bir fonksiyonu bir kapsayıcının içeriğine uygular ve düzleştirir
++       `monad.bind(value)(lambda)`: başka bir adla `flatMap`.
++   entry #flatMap   `#bind`'ın genişletme biçimi; böylece `for` kavramaları bir `Monad` aracılığıyla çalışır
++       Bu `Monad[F]`'nin sözcüksel kapsamda bir değer olarak bulunduğu her yerde bir `F[value]` üzerinde kullanılabilir.

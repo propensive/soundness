@@ -1,0 +1,35 @@
+jiku 2 language
+
+% 3 1 0 11a8c82b007f55e31278078abf763cf2
+
+% 0 2 0 0406e1181253f825106db0ec478c5edf
+
+@ 0 12 0 12d627fccf7abda20fc4ac4fe8264a24
++   entry .apply   `Text`'ten ya da sıfırlanan değişebilir bir `Array[Char]`'dan bir parola
++       `Text` aşırı yüklemesi açık metni yığında sıfırlanamayacağı değişmez bir
++       `String` olarak zaten sabitlemiştir; bu yüzden örtü yalnızca sakladığı kopyayı korur.
++       Parola değişebilir bir girdiden, örneğin bir konsol okumasından geldiğinde `scala.Array[Char]` aşırı yüklemesini
++       tercih edin: char'ları UTF-8'e kodlar, ardından hem girdi dizisini hem de
++       kodlama arabelleğini sıfırlar; geriye tek açık metin olarak örtülü kopya kalır.
++   entry .showable   her parolayı `Password(•••)` olarak gösterir
++   entry .inspectable   her parolayı `Password(•••)` olarak gösterir; böylece bir hata ayıklayıcı ya da test raporu hiçbir şey görmez
++   entry #uncloak   açık metin bir `Cleartext` yeteneği olarak ödünç verilmiş hâlde bir blok çalıştırır
++       Blok, `Cleartext^` üzerinde bir bağlam fonksiyonudur ve ona `cleartext` olarak erişilir; yeteneği
++       ya da onun üzerinde bir closure'ı döndürmek bir derleme hatasıdır. Char'lar blok çıkınca
++       sıfırlanır.
+
+@ 0 9 0 1040c3990a2de5eb0a25a84637be91f2
++       Değişebilir bir char dizisi üzerinde paylaşılan bir yetenek; `uncloak`
++       bloğu içinde serbestçe takma adlandırılabilir ama ötesinde değil. Bilerek hiçbir `Text` erişimcisi yoktur: değişmez bir `String`
++       kopyası ne bloğa sınırlanabilir ne de ondan sonra sıfırlanabilirdi. `cleartext` olarak erişilir.
++   entry #length   açık metindeki char sayısı
++   entry #apply   açık metnin bir indeksindeki char
++   entry #unsafeChars   blok çıkınca sıfırlanan, değişebilir bir `scala.Array[Char]` olarak açık metin
++       Hiçbir dizi türü bloğa sınırlanamaz; bu yüzden dizi bloktan sonra saklanabilir ve o zaman
++       sıfırlar okunur. Kendisine bir `char[]` verilmesi gereken ve ona hiçbir başvuru tutmayan,
++       `KeyStore.load` gibi bir metot içindir ve `Unsafe` alır.
+
+@ 0 3 0 08bfd8e07eb508fd1168480df87b73c6
++ entry .cleartext   çevreleyen `Password#uncloak`'un ödünç verdiği, bağlamsal olarak erişilen `Cleartext`
++     parasite'ın `monitor`'ü tarzında, `summon[Cleartext].length` yerine `cleartext.length`.
++     Yalnızca bir `Password#uncloak` bloğu içinde anlamlıdır.

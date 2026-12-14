@@ -1,0 +1,56 @@
+jiku 2 language
+
+@ 0 40 0 058a8a72e9f976bf084f3e388606cf4c
++   entry #promise   ワーカーが終わったときに本体の結果で決着するプロミス
++   entry #chain   このワーカーの生成場所と、それに続く祖先のコードポイント
++   entry #evaluate   ワーカーを引数として、ワーカーのストランド上で一度だけ実行される本体
++   entry #supervisor   親のスーパーバイザー。`Supervisor^{this}` と型付けされる
++   entry #apply   結果。ワーカーが完了していなければ `Unset`
++       `worker()` は待たずに `#promise` を読む。
++   entry #relentlessness   ワーカーの開始からの経過ミリ秒を `relent()` の呼び出し回数で割ったもの
++       本体がどれほど頻繁にキャンセル地点を設けるかの大まかなゲージである。relentlessness が高い長時間の本体は、すぐにはキャンセルできない本体である。
++   entry #stack   親をたどったワーカーのパス。`supervisor://name@site//name@site` の形をとる
++   entry #relent   キャンセル地点。すぐに返るか、ワーカーがキャンセルされていれば `InterruptedException` を投げる
++       `#relentlessness` に数えられる。ワーカーが完了または失敗した後に呼ばれるとパニックする。その時点でまだ実行中の本体があるはずはないからである。
++   entry #snooze   一定の時間だけ一時停止し、ワーカーがキャンセルされていればその前か後に `InterruptedException` を投げる
++   entry #map   このワーカーの結果に関数を適用するタスク
++       `worker.map(f)` は `async(f(worker.join()))` である。これはスコープ内のモニターの子である新しいタスクで、このワーカーと合流してその結果を変換する。
++       関数はタスクの本体が捕捉できるものしか捕捉できない。
++       `Monitor` と `Probate.Shared` が必要である。
++   entry #bind   このワーカーの結果に対してタスクを生む関数を実行し、それと合流するタスク
++       `worker.bind(f)` は `async(f(worker.join()).join())` であり、タスクに対するモナドの bind である。
++   entry #cancel   ワーカーをキャンセルする。ストランドに割り込み、キャンセル済みの印を付け、ストランドが終わるのを待つ
++       すでに完了または失敗したワーカーは影響を受けず、キャンセル済みのワーカーをキャンセルすると、単にそれを待つ。
++       キャンセルの効果はちょうど一度だけ、キャンセル済みの状態が見えるようになった後にのみ発生するので、キャンセルで起こされた合流側が古い状態を見ることはない。
++       本体が開始される前にキャンセルされたワーカーは、本体を決して実行しない。
++   entry #result   ワーカーが完了していれば、待たずにその結果を返す
++       本体が終わっていなければ `Async.Error(Incomplete)` を、キャンセルされていれば `Async.Error(Cancelled)` を発生させ、失敗していれば元の例外を再び投げる。
++       `Tactic[Async.Error]` が必要である。
++   entry #join   生の、型のない合流。ワーカーを待ってその結果を返し、失敗はそのまま再び投げる
++       `join()` は際限なく待ち、`join(duration)` は先に期限が過ぎると `Async.Error(Timeout)` を発生させる。
++       失敗した本体の例外はそのまま再び投げられるので、静的なエラーは `Async.Error` だけである。型付きの合流は `Task#await` であり、それは `#deliver` を通る。
++       `Monitor` と `Tactic[Async.Error]` が必要である。
++   entry #deliver   型付きの合流。結果を返すか、本体が発生させたエラーを呼び出し側の戦術を通して届ける
++       `deliver[error]()` と `deliver[error](duration)` は、ワーカーを待ってから、その結果を返すか、本体が発生させたエラー（`error` として再構成される。これは本体の `AsyncTactic` を通して発生させたものについては健全である）でスコープ内の `Tactic[error | Async.Error]` を通して中断するか、`Async.Error(Cancelled)` や `Async.Error(Timeout)` を発生させるか、本当に検査されないスロー可能オブジェクトを再び投げる。
++       `Task#await` は、タスク自身の `Error` 型を使ったこれである。
+
+@ 0 5 0 1dc17da76005e2130e67395d49b65b6a
++       タスクは合成できる。
++       `map` と `bind` はあるタスクから別のタスクを導き、`List[Task[result]]` の `sequence` はそのすべての結果を順に持つ一つのタスクであり、コレクションの `race()` は最初の結果で、残りはキャンセルされる。
++       タスクのハンドルはそのモニターをキャプチャする共有ケイパビリティなので、生成された `supervise` ブロックから出ることはできない。
++       `Task` が、型コンストラクターが純粋である `mercator.Monad` でないのはそのためであり、`Task.tracked` がそのことを述べる。
+
+@ 0 17 0 173a44d86e1ae77d1e5b1c37a312fa62
++         生成側が消費した排他的な資源を包む純粋な値で、本体の最初のコンテキストパラメーターとして受け取る：`producer.transfer: (producer, _, _) ?=> producer().put(…)`。
++         これは `transfer` によってのみ構築される。
++     entry #apply   資源。アクセスのたびに新しい排他的な参照となる
++   entry .tracked   `Monad.Tracked[Task]`。タスクのハンドルはケイパビリティなので、`Task` は `Monad` を持たない
++       `mercator.Monad` はタスクが何をキャプチャするかを記録できず、それを通じて合成されたタスクはそのスーパーバイザーから出られてしまう。
++       これがスコープにあると、`tasks.sequence` は mercator のものではなく、下の `.sequence` になる。
++   entry .sleep   期間の後、またはある時点に完了するタスク：モナドの `snooze`
++       `Task.sleep(0.5*Second)` は `async(snooze(time))` であり、呼び出し側のストランドを中断させずに `bind`/`map` と合成するためのものである。任意の `Schedulable` を受け付ける。
++       `Monitor`、`Probate.Shared`、`Codepoint` が必要である。
++   entry .sequence   `List[Task[result]]` のすべての結果を持つ一つのタスク。リストの順に並ぶ
++       `List[Task[result]]` の拡張メソッドである。`tasks.sequence` は各タスクに順に合流し、同じ順の `List[result]` を返すタスクなので、結果の順序は完了の順序について何も語らない。タスクはすでに並行して実行されている。
++       キャンセルされたか失敗したメンバーは、シーケンスの `await` で発生する。
++       `Monitor` と `Probate.Shared` が必要である。

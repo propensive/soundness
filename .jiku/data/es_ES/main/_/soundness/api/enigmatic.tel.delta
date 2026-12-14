@@ -1,0 +1,37 @@
+jiku 2 language
+
+% 3 1 0 11a8c82b007f55e31278078abf763cf2
+
+% 0 2 0 0406e1181253f825106db0ec478c5edf
+
+@ 0 12 0 12d627fccf7abda20fc4ac4fe8264a24
++   entry .apply   una contraseña a partir de `Text`, o de un `Array[Char]` mutable que se pone a cero
++       La sobrecarga de `Text` ya ha fijado el texto en claro en el heap como un `String`
++       inmutable, donde no se puede poner a cero, así que el cloak solo protege la copia que
++       almacena. Es preferible la sobrecarga de `scala.Array[Char]` cuando la contraseña procede
++       de una entrada mutable, como una lectura de consola: codifica los caracteres en UTF-8 y
++       luego pone a cero tanto el array de entrada como el búfer de codificación, de modo que la
++       copia del cloak queda como el único texto en claro.
++   entry .showable   representa toda contraseña como `Password(•••)`
++   entry .inspectable   representa toda contraseña como `Password(•••)`, de modo que un depurador o un informe de pruebas no ve nada
++   entry #uncloak   ejecuta un bloque con el texto en claro prestado como una capacidad `Cleartext`
++       El bloque es una función de contexto sobre `Cleartext^`, a la que se llega como
++       `cleartext`; devolver la capacidad, o una clausura sobre ella, es un error de
++       compilación. Los caracteres se ponen a cero cuando el bloque termina.
+
+@ 0 9 0 1040c3990a2de5eb0a25a84637be91f2
++       Una capacidad compartida sobre un array de caracteres mutable, que admite alias
++       libremente dentro del bloque `uncloak` pero no fuera de él. A propósito no hay ningún
++       accesor `Text`: una copia `String` inmutable no podría ni confinarse al bloque ni ponerse
++       a cero después. Se llega a ella como `cleartext`.
++   entry #length   el número de caracteres del texto en claro
++   entry #apply   el carácter que hay en un índice del texto en claro
++   entry #unsafeChars   el texto en claro como un `scala.Array[Char]` mutable, que se pone a cero cuando el bloque termina
++       Ningún tipo de array puede confinarse al bloque, así que el array puede conservarse
++       después de él, y entonces se leen ceros. Es para un método al que hay que darle un
++       `char[]` y que no guarda ninguna referencia a él, como `KeyStore.load`, y toma `Unsafe`.
+
+@ 0 3 0 08bfd8e07eb508fd1168480df87b73c6
++ entry .cleartext   el `Cleartext` que presta el `Password#uncloak` que lo contiene, al que se llega de forma contextual
++     `cleartext.length` en lugar de `summon[Cleartext].length`, a la manera del `monitor` de
++     parasite. Solo tiene sentido dentro de un bloque `Password#uncloak`.

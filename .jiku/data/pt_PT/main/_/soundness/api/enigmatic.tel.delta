@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 1eea3835079fb044118c62688907417d
++       não pode ser zerado, pelo que o cloak protege apenas a cópia que armazena. Prefira a
+
+@ 0 1 0 142e4cc9fd1b89451f4f837fe443b1f4
++       leitura da consola: ela codifica os chars em UTF-8 e depois zera tanto o array de entrada
+
+@ 0 1 0 188c0121019a5b791604ce4d6f265c28
++   entry #apply   o char num índice do texto puro
+
+@ 0 1 0 1af5dbbc24767a8f16e6751d6e477451
++       Nenhum tipo de array pode ser confinado ao bloco, pelo que o array pode ser guardado depois

@@ -1,0 +1,38 @@
+jiku 2 language
+
+% 3 1 0 11a8c82b007f55e31278078abf763cf2
+
+% 0 2 0 0406e1181253f825106db0ec478c5edf
+
+@ 0 12 0 12d627fccf7abda20fc4ac4fe8264a24
++   entry .apply   ein Passwort aus `Text` oder aus einem veränderlichen `Array[Char]`, das genullt wird
++       Die Überladung für `Text` hat den Klartext bereits als unveränderlichen `String` auf den
++       Heap geheftet, wo er nicht genullt werden kann, sodass der Cloak nur die Kopie schützt, die
++       er speichert. Ist das Passwort eine veränderliche Eingabe, etwa von der Konsole gelesen,
++       ist die Überladung für `scala.Array[Char]` vorzuziehen: Sie kodiert die Zeichen nach
++       UTF-8 und nullt dann sowohl das Eingabe-Array als auch den Kodierungspuffer, sodass die
++       verborgene Kopie der einzige Klartext bleibt.
++   entry .showable   stellt jedes Passwort als `Password(•••)` dar
++   entry .inspectable   stellt jedes Passwort als `Password(•••)` dar, sodass ein Debugger oder Testbericht nichts sieht
++   entry #uncloak   führt einen Block aus, dem der Klartext als `Cleartext`-Capability geliehen wird
++       Der Block ist eine Kontextfunktion über `Cleartext^`, erreicht als `cleartext`; die
++       Capability oder eine Closure darüber zurückzugeben ist ein Kompilierfehler. Die Zeichen
++       werden beim Verlassen des Blocks genullt.
+
+@ 0 9 0 1040c3990a2de5eb0a25a84637be91f2
++       Eine geteilte Capability über einem veränderlichen Char-Array, innerhalb des
++       `uncloak`-Blocks frei aliasierbar, aber nicht darüber hinaus. Einen `Text`-Accessor gibt
++       es mit Absicht nicht: Eine unveränderliche `String`-Kopie ließe sich weder auf den Block
++       beschränken noch danach nullen. Erreicht als `cleartext`.
++   entry #length   die Anzahl der Zeichen im Klartext
++   entry #apply   das Zeichen an einem Index des Klartexts
++   entry #unsafeChars   der Klartext als veränderliches `scala.Array[Char]`, genullt beim Verlassen des Blocks
++       Kein Array-Typ lässt sich auf den Block beschränken, daher kann das Array über ihn hinaus
++       behalten werden und liest dann Nullen. Es ist für eine Methode gedacht, der ein `char[]`
++       übergeben werden muss und die keine Referenz darauf behält, etwa `KeyStore.load`, und nimmt
++       `Unsafe`.
+
+@ 0 3 0 08bfd8e07eb508fd1168480df87b73c6
++ entry .cleartext   der vom umgebenden `Password#uncloak` geliehene `Cleartext`, kontextuell erreicht
++     `cleartext.length` statt `summon[Cleartext].length`, nach Art von `monitor` aus Parasite.
++     Nur innerhalb eines `Password#uncloak`-Blocks sinnvoll.

@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 19970c734daf89b600ba347defbf3e09
++ Una directory aperta come `Scratch` viene creata per un blocco ed eliminata quando il blocco
++ finisce. Il suo handle è il modo in cui il blocco legge e scrive ciò che contiene, e l'handle non
++ può essere restituito, quindi nessuna parte del programma resta con in mano una directory aperta
++ che non esiste più. Un percorso è soltanto un valore: quello che il blocco restituisce non indica
++ più nulla una volta che la directory è stata eliminata.

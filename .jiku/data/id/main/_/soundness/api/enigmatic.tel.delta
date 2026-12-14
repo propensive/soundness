@@ -1,0 +1,37 @@
+jiku 2 language
+
+% 3 1 0 11a8c82b007f55e31278078abf763cf2
+
+% 0 2 0 0406e1181253f825106db0ec478c5edf
+
+@ 0 12 0 12d627fccf7abda20fc4ac4fe8264a24
++   entry .apply   kata sandi dari `Text`, atau dari sebuah `Array[Char]` mutabel yang dinolkan
++       Overload `Text` telah menyematkan cleartext di heap sebagai `String` imutabel, tempat ia
++       tidak dapat dinolkan, sehingga cloak hanya melindungi salinan yang disimpannya. Utamakan
++       overload `scala.Array[Char]` ketika kata sandi berasal dari input mutabel, seperti
++       pembacaan dari konsol: overload itu mengodekan char ke UTF-8, lalu menolkan array input
++       maupun buffer pengodean, sehingga salinan ber-cloak menjadi satu-satunya cleartext.
++   entry .showable   menampilkan setiap kata sandi sebagai `Password(•••)`
++   entry .inspectable   menampilkan setiap kata sandi sebagai `Password(•••)`, sehingga debugger atau laporan tes tidak melihat apa pun
++   entry #uncloak   menjalankan sebuah blok dengan cleartext yang dipinjamkan sebagai kapabilitas `Cleartext`
++       Blok itu adalah fungsi kontekstual atas `Cleartext^`, yang dijangkau sebagai `cleartext`;
++       mengembalikan kapabilitas itu, atau closure atasnya, adalah galat kompilasi. Char-nya
++       dinolkan ketika blok keluar.
+
+@ 0 9 0 1040c3990a2de5eb0a25a84637be91f2
++       Kapabilitas bersama atas array char mutabel, yang dapat di-alias dengan bebas di dalam
++       blok `uncloak` tetapi tidak di luarnya. Sengaja tidak ada accessor `Text`: salinan `String`
++       imutabel tidak dapat dikurung di dalam blok maupun dinolkan setelahnya. Dijangkau sebagai
++       `cleartext`.
++   entry #length   jumlah char di dalam cleartext
++   entry #apply   char pada suatu indeks cleartext
++   entry #unsafeChars   cleartext sebagai `scala.Array[Char]` mutabel, dinolkan ketika blok keluar
++       Tidak ada tipe array yang dapat dikurung di dalam blok, sehingga array itu dapat disimpan
++       setelahnya, dan kemudian terbaca sebagai nol. Ia ditujukan untuk metode yang harus diberi
++       sebuah `char[]` dan tidak menyimpan referensi kepadanya, seperti `KeyStore.load`, dan
++       menerima `Unsafe`.
+
+@ 0 3 0 08bfd8e07eb508fd1168480df87b73c6
++ entry .cleartext   `Cleartext` yang dipinjamkan oleh `Password#uncloak` yang melingkupinya, dijangkau secara kontekstual
++     `cleartext.length` alih-alih `summon[Cleartext].length`, seperti `monitor` milik parasite.
++     Hanya bermakna di dalam blok `Password#uncloak`.

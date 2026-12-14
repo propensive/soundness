@@ -1,0 +1,37 @@
+jiku 2 language
+
+% 3 1 0 11a8c82b007f55e31278078abf763cf2
+
+% 0 2 0 0406e1181253f825106db0ec478c5edf
+
+@ 0 12 0 12d627fccf7abda20fc4ac4fe8264a24
++   entry .apply   hasło z `Text` lub z mutowalnej `Array[Char]`, która jest zerowana
++       Przeciążenie dla `Text` już przypięło tekst jawny na stercie jako niemutowalny
++       `String`, którego nie da się wyzerować, więc osłona chroni tylko przechowywaną przez
++       siebie kopię. Gdy hasło pochodzi z mutowalnego wejścia, na przykład z odczytu
++       z konsoli, należy preferować przeciążenie dla `scala.Array[Char]`: koduje ono znaki do
++       UTF-8, a następnie zeruje zarówno tablicę wejściową, jak i bufor kodowania, tak że
++       jedynym tekstem jawnym pozostaje kopia w osłonie.
++   entry .showable   przedstawia każde hasło jako `Password(•••)`
++   entry .inspectable   przedstawia każde hasło jako `Password(•••)`, więc debugger ani raport z testów nic nie widzą
++   entry #uncloak   uruchamia blok z tekstem jawnym pożyczonym jako zdolność `Cleartext`
++       Blok jest funkcją kontekstową nad `Cleartext^`, dostępną jako `cleartext`; zwrócenie
++       zdolności lub domknięcia nad nią jest błędem kompilacji. Znaki są zerowane po wyjściu
++       z bloku.
+
+@ 0 9 0 1040c3990a2de5eb0a25a84637be91f2
++       Współdzielona zdolność nad mutowalną tablicą znaków, swobodnie aliasowalna w bloku
++       `uncloak`, ale nie poza nim. Celowo nie ma akcesora `Text`: niemutowalnej kopii
++       `String` nie dałoby się ani ograniczyć do bloku, ani wyzerować po nim. Dostępna jako
++       `cleartext`.
++   entry #length   liczba znaków w tekście jawnym
++   entry #apply   znak pod danym indeksem tekstu jawnego
++   entry #unsafeChars   tekst jawny jako mutowalna `scala.Array[Char]`, zerowana po wyjściu z bloku
++       Żadnego typu tablicowego nie da się ograniczyć do bloku, więc tablicę można zatrzymać po
++       nim, a wtedy odczytuje się z niej zera. Służy metodzie, której trzeba podać `char[]` i
++       która nie zachowuje do niej referencji, takiej jak `KeyStore.load`, i przyjmuje `Unsafe`.
+
+@ 0 3 0 08bfd8e07eb508fd1168480df87b73c6
++ entry .cleartext   `Cleartext` pożyczony przez otaczający `Password#uncloak`, dostępny kontekstowo
++     `cleartext.length` zamiast `summon[Cleartext].length`, na wzór `monitor` z parasite. Ma
++     znaczenie tylko wewnątrz bloku `Password#uncloak`.

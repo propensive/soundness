@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 5 0 1209ca132ba9dd610380eff347102872
++ Um diretório *temporário* é criado e removido pelo seu âmbito, quer o âmbito tenha sucesso,
++ quer falhe. Um *ficheiro* temporário também, para um índice descartável ou uma fixture de
++ teste. O seu handle também conhece o seu `path`, para o que quer que precise saber onde o
++ ficheiro está. O handle não pode sair do âmbito, mas o caminho é um valor e pode. Depois de o
++ âmbito terminar, ele nomeia um ficheiro que foi apagado:
+
+@ 0 2 0 1b9146c471ceebed1dabab32e4160e56
++ `mapped` mapeia um ficheiro inteiro para leitura e empresta uma visão `Offheap` dele durante um
++ bloco. Um `Offheap` é um `Expanse`, com o seu `size` e o seu `read` que copia, cujos bytes estão
+
+@ 0 1 0 12e323526f7a5a031d1062fbe21275c5
++ mapeada. Um método que recebe uma visão declara-a como `Offheap^`. As mesmas cargas estão
+
+@ 0 1 0 135a07ffcb6408940180dc0987d2dbae
++ programa ou noutro, é recusado com `Busy`:
+
+@ 0 3 0 02e052187fde760c145e765dbe4610d1
++ `observe` dá um `Observer`, que lê o que o proprietário publica. O seu `map` empresta uma visão
++ `Offheap` da versão que ele mantém, e o seu `refresh` move-o para a versão a que o nome agora
++ leva, e diz se havia uma:

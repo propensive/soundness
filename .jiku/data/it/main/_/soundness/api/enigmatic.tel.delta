@@ -1,0 +1,38 @@
+jiku 2 language
+
+% 3 1 0 11a8c82b007f55e31278078abf763cf2
+
+% 0 2 0 0406e1181253f825106db0ec478c5edf
+
+@ 0 12 0 12d627fccf7abda20fc4ac4fe8264a24
++   entry .apply   una password da `Text`, o da un `Array[Char]` mutabile che viene azzerato
++       L'overload con `Text` ha già fissato il testo in chiaro nello heap come `String`
++       immutabile, dove non si può azzerare, quindi il cloak protegge solo la copia che
++       conserva. Si preferisca l'overload con `scala.Array[Char]` quando la password proviene da
++       un input mutabile, come una lettura dalla console: codifica i char in UTF-8, poi azzera
++       sia l'array di input sia il buffer della codifica, lasciando la copia nel cloak come
++       unico testo in chiaro.
++   entry .showable   rende ogni password come `Password(•••)`
++   entry .inspectable   rende ogni password come `Password(•••)`, così un debugger o un rapporto di test non vede nulla
++   entry #uncloak   esegue un blocco con il testo in chiaro prestato come capability `Cleartext`
++       Il blocco è una funzione di contesto su `Cleartext^`, raggiunta come `cleartext`;
++       restituire la capability, o una closure su di essa, è un errore di compilazione. I char
++       vengono azzerati quando il blocco termina.
+
+@ 0 9 0 1040c3990a2de5eb0a25a84637be91f2
++       Una capability condivisa su un array di char mutabile, liberamente condivisibile dentro
++       il blocco `uncloak` ma non oltre. Di proposito non esiste un accessor `Text`: una copia
++       `String` immutabile non potrebbe essere né confinata nel blocco né azzerata dopo di esso.
++       Si raggiunge come `cleartext`.
++   entry #length   il numero di char nel testo in chiaro
++   entry #apply   il char a un indice del testo in chiaro
++   entry #unsafeChars   il testo in chiaro come `scala.Array[Char]` mutabile, azzerato quando il blocco termina
++       Nessun tipo di array può essere confinato nel blocco, quindi l'array si può conservare
++       dopo di esso, e allora vi si leggono zeri. Serve per un metodo a cui si deve passare un
++       `char[]` e che non ne conserva alcun riferimento, come `KeyStore.load`, e richiede
++       `Unsafe`.
+
+@ 0 3 0 08bfd8e07eb508fd1168480df87b73c6
++ entry .cleartext   il `Cleartext` prestato dal `Password#uncloak` che lo racchiude, raggiunto in modo contestuale
++     `cleartext.length` anziché `summon[Cleartext].length`, alla maniera di `monitor` di
++     parasite. Ha senso solo dentro un blocco `Password#uncloak`.

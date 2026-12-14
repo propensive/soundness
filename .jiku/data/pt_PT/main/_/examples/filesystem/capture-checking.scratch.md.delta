@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 158f55072d49b40209ec49cbb5dc0579
++ Um diretório aberto como `Scratch` é criado para um bloco e apagado quando o bloco termina. O seu
++ handle é como o bloco lê e escreve o que está dentro dele, e o handle não pode ser devolvido, pelo que
++ nenhuma parte do programa fica com um diretório aberto que já não existe. Um caminho é apenas
++ um valor: um que o bloco devolva não nomeia nada depois de o diretório ter sido apagado.

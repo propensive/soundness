@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 28 0 0a8c27b674676fc01ec1668747a8cf2f
++   entry #promise   das Promise, das mit dem Ergebnis des Rumpfs erfüllt wird, wenn der Worker endet
++   entry #chain   die Startstelle dieses Workers, gefolgt von den Codepoints seiner Vorfahren
++   entry #evaluate   der Rumpf, einmal auf dem Strang des Workers mit dem Worker als Argument ausgeführt
++   entry #supervisor   der Supervisor der Elternaufgabe, als `Supervisor^{this}` typisiert
++   entry #apply   das Ergebnis oder `Unset`, wenn der Worker nicht geendet hat
++       `worker()` liest `#promise`, ohne zu warten.
++   entry #relentlessness   seit dem Start des Workers vergangene Millisekunden, geteilt durch die Anzahl der `relent()`-Aufrufe
++       Ein grobes Maß dafür, wie oft ein Rumpf einen Abbruchpunkt anbietet: Ein lang laufender
++       Rumpf mit hoher Unnachgiebigkeit ist einer, der sich nicht zügig abbrechen lässt.
++   entry #stack   der Pfad des Workers durch seine Eltern, als `supervisor://name@site//name@site`
++   entry #relent   ein Abbruchpunkt: kehrt sofort zurück oder wirft `InterruptedException`, wenn der Worker abgebrochen ist
++       Zählt für `#relentlessness`; löst eine Panic aus, wenn es aufgerufen wird, nachdem der
++       Worker geendet hat oder gescheitert ist, da dann kein Rumpf mehr laufen sollte.
++   entry #snooze   pausiert für eine Dauer und wirft davor oder danach `InterruptedException`, wenn der Worker abgebrochen ist
++   entry #map   eine Aufgabe, die eine Funktion auf das Ergebnis dieses Workers anwendet
++       `worker.map(f)` ist `async(f(worker.join()))`: eine neue Aufgabe, ein Kind des Monitors
++       im Geltungsbereich, die auf diese wartet und ihr Ergebnis transformiert. Die Funktion
++       darf nur einfangen, was ein Aufgabenrumpf darf. Braucht einen `Monitor` und eine
++       `Probate.Shared`.
++   entry #bind   eine Aufgabe, die eine aufgabenerzeugende Funktion auf das Ergebnis dieses Workers anwendet und auf sie wartet
++       `worker.bind(f)` ist `async(f(worker.join()).join())`, das monadische Bind über Aufgaben.
++   entry #cancel   bricht den Worker ab: unterbricht seinen Strang, markiert ihn als abgebrochen und wartet, bis der Strang endet
++       Ein Worker, der bereits geendet hat oder gescheitert ist, bleibt unberührt, und das
++       Abbrechen eines abgebrochenen Workers wartet einfach auf ihn. Die Wirkungen des Abbruchs
++       treten genau einmal ein, und erst nachdem der abgebrochene Zustand sichtbar ist, sodass
++       ein Wartender, den der Abbruch weckt, nie einen veralteten Zustand sieht. Ein Worker, der
++       abgebrochen wird, bevor sein Rumpf begonnen hat, führt ihn nie aus.
++   entry #result   das Ergebnis, wenn der Worker geendet hat, ohne zu warten
++       Löst `Async.Error(Incomplete)` aus, wenn der Rumpf nicht fertig ist,
++       `Async.Error(Cancelled)`, wenn er abgebrochen wurde, und wirft die ursprüngliche Ausnahme
++       erneut, wenn er gescheitert ist. Braucht eine `Tactic[Async.Error]`.
++   entry #join   das rohe, untypisierte Warten: wartet auf den Worker und gibt sein Ergebnis zurück, wobei ein Scheitern unverändert erneut geworfen wird
++       `join()` wartet unbegrenzt; `join(duration)` löst `Async.Error(Timeout)` aus, wenn die
++       Frist zuerst abläuft. Die Ausnahme eines gescheiterten Rumpfs wird so erneut geworfen, wie
++       sie war, daher ist der statische Fehler nur `Async.Error`; das typisierte Warten ist
++       `Task#await`, das über `#deliver` geht. Braucht einen `Monitor` und eine
+
+@ 0 5 0 1dc17da76005e2130e67395d49b65b6a
++       Aufgaben lassen sich zusammensetzen: `map` und `bind` leiten eine Aufgabe aus einer anderen
++       ab, `sequence` einer `List[Task[result]]` ist eine Aufgabe mit allen ihren Ergebnissen in
++       Reihenfolge, `race()` einer Collection ist das erste Ergebnis, wobei der Rest abgebrochen
++       wird. Ein Aufgaben-Handle ist eine geteilte Capability, die ihren Monitor einfängt, daher
++       kann es den `supervise`-Block, in dem es gestartet wurde, nicht verlassen. Deshalb ist
++       `Task` keine `mercator.Monad`, deren Typkonstruktor rein ist: `Task.tracked` sagt das aus.
+
+@ 0 17 0 173a44d86e1ae77d1e5b1c37a312fa62
++         Ein reiner Wert, der die exklusive Ressource umhüllt, die der startende Code verbraucht
++         hat, empfangen als erster Kontextparameter des Rumpfes: `producer.transfer: (producer,
++         _, _) ?=> producer().put(…)`. Er wird nur von `transfer` konstruiert.
++     entry #apply   die Ressource, bei jedem Zugriff als frische exklusive Referenz
++   entry .tracked   die `Monad.Tracked[Task]`: Das Handle einer Aufgabe ist eine Capability, daher hat `Task` keine `Monad`
++       Eine `mercator.Monad` könnte nicht festhalten, was eine Aufgabe einfängt, und eine über sie
++       zusammengesetzte Aufgabe könnte ihren Supervisor verlassen. Mit diesem im Geltungsbereich
++       ist `tasks.sequence` das `.sequence` unten und nicht das von mercator.
++   entry .sleep   eine Aufgabe, die nach einer Dauer oder zu einem Zeitpunkt abschließt: das monadische `snooze`
++       `Task.sleep(0.5*Second)` ist `async(snooze(time))`, zum Zusammensetzen mit `bind`/`map`,
++       ohne den aufrufenden Strang anzuhalten; jedes `Schedulable` wird akzeptiert. Braucht einen
++       `Monitor`, eine `Probate.Shared` und einen `Codepoint`.
++   entry .sequence   eine Aufgabe mit jedem Ergebnis einer `List[Task[result]]`, in Listenreihenfolge
++       Eine Erweiterung auf `List[Task[result]]`: `tasks.sequence` ist eine Aufgabe, die
++       nacheinander auf jede wartet und eine `List[result]` in derselben Reihenfolge liefert; die
++       Reihenfolge der Ergebnisse sagt also nichts über die Reihenfolge des Abschlusses aus, denn
++       die Aufgaben laufen bereits parallel. Ein abgebrochenes oder gescheitertes Element löst beim
++       `await` der Sequenz aus. Braucht einen `Monitor` und eine `Probate.Shared`.

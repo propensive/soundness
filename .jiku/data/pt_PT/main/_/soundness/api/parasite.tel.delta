@@ -1,0 +1,16 @@
+jiku 2 language
+
+@ 0 1 0 0adf63b1bc29a8dc00605bc7849f8a41
++   entry #relent   um ponto de cancelamento: regressa imediatamente, ou lança `InterruptedException` se o worker for cancelado
+
+@ 0 4 0 1290dbdaf505b22c13fc5601a66493d4
++       `race()` de uma coleção é o primeiro resultado, com as demais canceladas. O handle de uma
++       tarefa é uma capability partilhada que captura o seu monitor, de modo que ele não pode
++       sair do bloco `supervise` em que foi criado. É por isso que `Task` não é uma
++       `mercator.Monad`, cujo construtor de tipos é puro: `Task.tracked` di-lo.
+
+@ 0 4 0 16feded252b023790ee51cf904b58af0
++   entry .tracked   o `Monad.Tracked[Task]`: o handle de uma tarefa é uma capability, de modo que `Task` não tem `Monad`
++       Uma `mercator.Monad` não poderia registar o que uma tarefa captura, e uma tarefa composta
++       por meio de uma poderia sair do seu supervisor. Com isto no âmbito, `tasks.sequence` é o
++       `.sequence` abaixo, e não o do mercator.
