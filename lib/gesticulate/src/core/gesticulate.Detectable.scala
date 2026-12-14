@@ -34,20 +34,23 @@ package gesticulate
 
 import anticipation.*
 import denominative.*
+import Detection.{Certain, Likely, Plausible}
 import prepositional.*
 import rudiments.*
 import zephyrine.*
 import murmuration.to
 
-// The ability to detect a media type from content: `("image/gif" is Detectable under Likely over
-// Probe to (Raster in Gif))` says that a stream can be recognised as `image/gif` from a forward
-// read, that a match is `Likely`, and that such content is read as a `Raster in Gif`.
+// The ability to detect a media type from content: `("image/gif" is Detectable under
+// Detection.Likely over Probe to (Raster in Gif))` says that a stream can be recognised as
+// `image/gif` from a forward read, that a match is `Detection.Likely`, and that such content is
+// read as a `Raster in Gif`.
 //
 // `Transport` is the access the detector needs: a `Probe`, the forward-only view of a stream, or
 // an `Expanse`, for a format which is identified by something a forward read cannot reach — a
 // ZIP file by the index at its end. An instance over a `Probe` serves an `Expanse` too.
 //
-// `Limit` is how much a match establishes: see `Plausible`, `Likely` and `Certain`.
+// `Limit` is how much a match establishes: see `Detection.Plausible`, `Detection.Likely` and
+// `Detection.Certain`.
 //
 // Each instance is a contextual value in the `detectables` family, imported by name, and the
 // pattern `Media["image/gif"](gif)` compiles only where one is in scope.

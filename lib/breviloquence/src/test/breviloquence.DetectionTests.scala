@@ -41,7 +41,7 @@ object DetectionTests extends Suite("cbor-detection", m"Breviloquence detection 
   def detect(text: Text): Boolean = detect(text.in[Data])
 
   def detect(data: Data): Boolean = Cursor(data) match
-    case Media["application/cbor", Likely](detection) => true
+    case Media["application/cbor", Detection.Likely](detection) => true
     case _                                            => false
 
   def run(): Unit =

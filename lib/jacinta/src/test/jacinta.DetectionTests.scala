@@ -41,7 +41,7 @@ object DetectionTests extends Suite("json-detection", m"Jacinta detection tests"
   def detect(text: Text): Boolean = detect(text.in[Data])
 
   def detect(data: Data): Boolean = Cursor(data) match
-    case Media["application/json", Plausible](detection) => true
+    case Media["application/json", Detection.Plausible](detection) => true
     case _                                               => false
 
   def run(): Unit =

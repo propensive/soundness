@@ -1,0 +1,52 @@
+jiku 2 release
+
+@ 0 2 0 19e13feda79c272e0f42a852995caebf
++ was established. `png` above is a `Detection of "image/png" under Detection.Likely to (Raster in Png)`:
++ content detected as `image/png`, with a certainty of `Detection.Likely`, which is read as a `Raster in Png`.
+
+@ 0 3 0 1adbfa467ddb191f0924ce36fa6f4b56
++ row  `Detection.Plausible`  something merely consistent with the format, which reserves no identifying structure or keeps it out of reach  a leading `{` for JSON; a leading `<` for XML
++ row  `Detection.Likely`  the structure which the format's specification designates as identifying, found where the specification puts it  the eight-byte PNG signature; the index at the end of a ZIP file
++ row  `Detection.Certain`  the whole of the content, validated  none is provided: it means reading the entire stream
+
+@ 0 3 0 05b7a9fe3bb1c10817037986cac118aa
++ A `Detection.Likely` match is wrong only by coincidence or forgery, and says nothing about the rest of the
++ content being well-formed. A `Detection.Plausible` match can be wrong by design: other formats legitimately
++ begin the same way, so the order of `Detection.Plausible` cases matters where the order of `Detection.Likely` ones
+
+@ 0 1 0 1d3ff030ab4517831e32a72287d1c592
++ Each level is a subtype of the one before it — `Detection.Certain <: Detection.Likely <: Detection.Plausible` — so a demand for
+
+@ 0 1 0 0dd0f4570e839de61db4d25bd40a8e74
++ def decode(detection: Detection of "image/png" under (? <: Detection.Likely)): Text = t"decoding"
+
+@ 0 1 0 1cd4fa5d09e06b73170338ebfcfa83b5
++   case Media["image/png", Detection.Likely](png) => decode(png)
+
+@ 0 1 0 0eb1f1c1dbc2b43506ad5f4781d3ba78
++ The JSON detector is only `Detection.Plausible`, so demanding more of it is rejected as the code compiles:
+
+@ 0 1 0 0dbe7b6a9603d25f09e5f5f81b55b7f4
++   case Media["application/json", Detection.Likely](json) => t"JSON"
+
+@ 0 1 0 0acd64defbd541de1bdd40f4ccc0ee7e
++   case Media["application/zip", Detection.Likely](zip) => t"a ZIP archive"
+
+@ 0 1 0 02fe03929e531a6f0fcf374f8ee06689
++ `Detection.Plausible`, and `Media["application/zip", Detection.Likely]` does not compile for it. `Data` and an
+
+@ 0 1 0 16463cc3b3429bf119984575953a7027
++ detection is `Detection.Likely`, and an archive which follows a program, as a self-extracting one does, is
+
+@ 0 1 0 1336708743b5e4c607570a826ae95dbd
++ given sqlite: ("application/vnd.sqlite3" is Detectable under Detection.Likely over Probe to Data) =
+
+@ 0 1 0 1d07b45d20df112a0d2c48d846a021b4
++ given logfile: ("text/vnd.example" is Detectable under Detection.Plausible over Probe to Text) =
+
+@ 0 1 0 08da1c75c642baa21a176238909a6259
++ given trailed: ("application/vnd.example" is Detectable under Detection.Likely over Expanse to Data) =
+
+@ 0 2 0 13ffc13d2bda4d9c05564092405e529f
++ The type states the certainty, and the detector must earn it: `Detection.Likely` only for the structure the
++ format's specification designates as identifying, and `Detection.Certain` only for one which reads and

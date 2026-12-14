@@ -9,13 +9,13 @@ frame
   label The signature of an SQLite file
   highlight "application/vnd.sqlite3"..Data  what, how certain, from what, as what
   code
-      given sqlite: ("application/vnd.sqlite3" is Detectable under Likely over Probe to Data) =
+      given sqlite: ("application/vnd.sqlite3" is Detectable under Detection.Likely over Probe to Data) =
         Detectable.signature(0x53, 0x51, 0x4c, 0x69, 0x74, 0x65)
 frame
   label A pattern which uses it
   highlight Media["application/vnd.sqlite3"](database)  found through the given above
   code
-      given sqlite: ("application/vnd.sqlite3" is Detectable under Likely over Probe to Data) =
+      given sqlite: ("application/vnd.sqlite3" is Detectable under Detection.Likely over Probe to Data) =
         Detectable.signature(0x53, 0x51, 0x4c, 0x69, 0x74, 0x65)
 
       def identify(content: Data): Text = content match

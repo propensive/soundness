@@ -37,5 +37,5 @@ import prepositional.*
 
 package detectables:
   // The `%PDF-` which opens the header line.
-  given pdfDetectable: ("application/pdf" is Detectable under Likely over Probe to Pdf) =
+  given pdfDetectable: ("application/pdf" is Detectable under Detection.Likely over Probe to Pdf) =
     Detectable.signature(0x25, 0x50, 0x44, 0x46, 0x2d)

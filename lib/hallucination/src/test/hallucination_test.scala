@@ -361,11 +361,11 @@ object Tests extends Suite("image", m"Hallucination Tests"):
       import detectables.webpDetectable
 
       Cursor(data) match
-        case Media["image/png", Likely](png)   => t"PNG"
-        case Media["image/jpeg", Likely](jpeg) => t"JPEG"
-        case Media["image/gif", Likely](gif)   => t"GIF"
-        case Media["image/bmp", Likely](bmp)   => t"BMP"
-        case Media["image/webp", Likely](webp) => t"WEBP"
+        case Media["image/png", Detection.Likely](png)   => t"PNG"
+        case Media["image/jpeg", Detection.Likely](jpeg) => t"JPEG"
+        case Media["image/gif", Detection.Likely](gif)   => t"GIF"
+        case Media["image/bmp", Detection.Likely](bmp)   => t"BMP"
+        case Media["image/webp", Detection.Likely](webp) => t"WEBP"
         case _                                 => t"none"
 
     test(m"a PNG stream is detected"):

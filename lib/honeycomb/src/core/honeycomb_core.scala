@@ -87,7 +87,7 @@ package detectables:
   // A document type declaration or an `html` element, in any case; neither is required, and
   // XHTML may open with an XML declaration instead.
   given htmlDetectable
-  :   ("text/html" is Detectable under Plausible over Probe to Document[Html]) =
+  :   ("text/html" is Detectable under Detection.Plausible over Probe to Document[Html]) =
 
     Detectable: probe =>
       probe.skipWhitespace()

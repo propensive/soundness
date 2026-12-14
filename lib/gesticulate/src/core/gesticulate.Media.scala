@@ -50,32 +50,32 @@ object Media:
   // `Detection` which records what was established. A cursor is left where it was found whether
   // or not the case matches, so a later case, and the code which follows, see all of it.
   //
-  // A second type argument demands a certainty: `Media["image/gif", Likely](gif)` compiles only
-  // if a detector which establishes at least `Likely` is in scope.
+  // A second type argument demands a certainty: `Media["image/gif", Detection.Likely](gif)`
+  // compiles only if a detector which establishes at least `Detection.Likely` is in scope.
   //
   // An `Expanse`, or `Data` in memory, has random access, which lets a format be detected by
   // something a stream cannot reach, such as the index at the end of a ZIP file.
   transparent inline def unapply[label <: Label](scrutinee: Cursor[Data, {}]^): Option[Any] =
-    Detectable.cursor[label, Plausible](scrutinee)
+    Detectable.cursor[label, Detection.Plausible](scrutinee)
 
-  transparent inline def unapply[label <: Label, floor <: Plausible]
+  transparent inline def unapply[label <: Label, floor <: Detection.Plausible]
     ( scrutinee: Cursor[Data, {}]^ )
   :   Option[Any] =
 
     Detectable.cursor[label, floor](scrutinee)
 
   transparent inline def unapply[label <: Label](scrutinee: Expanse^): Option[Any] =
-    Detectable.expanse[label, Plausible](scrutinee)
+    Detectable.expanse[label, Detection.Plausible](scrutinee)
 
-  transparent inline def unapply[label <: Label, floor <: Plausible](scrutinee: Expanse^)
+  transparent inline def unapply[label <: Label, floor <: Detection.Plausible](scrutinee: Expanse^)
   :   Option[Any] =
 
     Detectable.expanse[label, floor](scrutinee)
 
   transparent inline def unapply[label <: Label](scrutinee: Data): Option[Any] =
-    Detectable.expanse[label, Plausible](Detectable.memory(scrutinee))
+    Detectable.expanse[label, Detection.Plausible](Detectable.memory(scrutinee))
 
-  transparent inline def unapply[label <: Label, floor <: Plausible](scrutinee: Data)
+  transparent inline def unapply[label <: Label, floor <: Detection.Plausible](scrutinee: Data)
   :   Option[Any] =
 
     Detectable.expanse[label, floor](Detectable.memory(scrutinee))

@@ -77,7 +77,7 @@ package construables:
 
 package detectables:
   // An `svg` element, or the XML declaration which may precede it — as it may any XML.
-  given svgDetectable: ("image/svg+xml" is Detectable under Plausible over Probe to Svg) =
+  given svgDetectable: ("image/svg+xml" is Detectable under Detection.Plausible over Probe to Svg) =
     Detectable: probe =>
       probe.skipWhitespace()
       val opening = probe.take(5).ascii

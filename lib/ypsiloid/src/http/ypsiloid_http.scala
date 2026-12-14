@@ -59,7 +59,8 @@ package construables:
 
 package detectables:
   // A `%YAML` directive or a document-start marker; both are optional.
-  given yamlDetectable: ("application/yaml" is Detectable under Plausible over Probe to Yaml) =
+  given yamlDetectable
+  :   ("application/yaml" is Detectable under Detection.Plausible over Probe to Yaml) =
     Detectable: probe =>
       probe.skipWhitespace()
       val opening = probe.take(5).ascii

@@ -34,8 +34,8 @@ package soundness
 
 export
   gesticulate
-  . { ascribe, Asset, Certain, Construable, Content, Detectable, Detection, Extensions, Likely,
-      Media, media, MediaType, Multipart, Plausible, Probe }
+  . { ascribe, Asset, Construable, Content, Detectable, Detection, Extensions, Media, media,
+      MediaType, Multipart, Probe }
 
 package construables:
   export gesticulate.construables.{plainTextConstruable, octetStreamConstruable}

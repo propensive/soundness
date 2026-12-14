@@ -41,7 +41,7 @@ object DetectionTests extends Suite("svg-detection", m"Savagery detection tests"
   def detect(text: Text): Boolean = detect(text.in[Data])
 
   def detect(data: Data): Boolean = Cursor(data) match
-    case Media["image/svg+xml", Plausible](detection) => true
+    case Media["image/svg+xml", Detection.Plausible](detection) => true
     case _                                            => false
 
   def run(): Unit =

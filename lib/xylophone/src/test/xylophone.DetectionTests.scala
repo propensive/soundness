@@ -41,7 +41,7 @@ object DetectionTests extends Suite("xml-detection", m"Xylophone detection tests
   def detect(text: Text): Boolean = detect(text.in[Data])
 
   def detect(data: Data): Boolean = Cursor(data) match
-    case Media["application/xml", Plausible](detection) => true
+    case Media["application/xml", Detection.Plausible](detection) => true
     case _                                              => false
 
   def run(): Unit =

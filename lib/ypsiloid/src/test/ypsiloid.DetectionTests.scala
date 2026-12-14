@@ -41,7 +41,7 @@ object DetectionTests extends Suite("yaml-detection", m"Ypsiloid detection tests
   def detect(text: Text): Boolean = detect(text.in[Data])
 
   def detect(data: Data): Boolean = Cursor(data) match
-    case Media["application/yaml", Plausible](detection) => true
+    case Media["application/yaml", Detection.Plausible](detection) => true
     case _                                               => false
 
   def run(): Unit =

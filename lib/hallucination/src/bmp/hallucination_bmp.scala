@@ -40,5 +40,6 @@ package construables:
 
 package detectables:
   // "BM", the whole of the signature which the format reserves.
-  given bmpDetectable: ("image/bmp" is Detectable under Likely over Probe to (Raster in Bmp)) =
+  given bmpDetectable
+  :   ("image/bmp" is Detectable under Detection.Likely over Probe to (Raster in Bmp)) =
     Detectable.signature(0x42, 0x4d)

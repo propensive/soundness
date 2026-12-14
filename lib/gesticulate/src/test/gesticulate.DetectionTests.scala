@@ -38,28 +38,30 @@ import codepages.utf8Codepage
 import strategies.throwUnsafely
 
 object DetectionTests extends Suite("mime-detection", m"Gesticulate detection tests"):
-  given gif: ("image/gif" is Detectable under Likely over Probe to Data) =
+  given gif: ("image/gif" is Detectable under Detection.Likely over Probe to Data) =
     Detectable.signature(t"GIF8".in[Data])
 
-  given json: ("application/json" is Detectable under Plausible over Probe to Data) =
+  given json: ("application/json" is Detectable under Detection.Plausible over Probe to Data) =
     Detectable(_.next() == '{'.toByte)
 
   // A format which is identified by its last four bytes, as a ZIP file is by its index, but
   // which usually begins with a recognisable header.
-  given tailedStream: ("application/zip" is Detectable under Plausible over Probe to Data) =
+  given tailedStream
+  :   ("application/zip" is Detectable under Detection.Plausible over Probe to Data) =
     Detectable.signature(t"HEAD".in[Data])
 
-  given tailedExpanse: ("application/zip" is Detectable under Likely over Expanse to Data) =
+  given tailedExpanse
+  :   ("application/zip" is Detectable under Detection.Likely over Expanse to Data) =
     Detectable.positional: expanse =>
       expanse.size >= 4 && expanse.read(expanse.size - 4, 4).utf8 == t"TAIL"
 
-  given throwing: ("image/png" is Detectable under Likely over Probe to Data) =
+  given throwing: ("image/png" is Detectable under Detection.Likely over Probe to Data) =
     Detectable: probe =>
       probe.take(4)
       throw java.lang.IllegalStateException("detector failed")
 
   // Reads the whole stream, as only a detector which claims certainty should.
-  given whole: ("text/csv" is Detectable under Certain over Probe to Data) =
+  given whole: ("text/csv" is Detectable under Detection.Certain over Probe to Data) =
     Detectable: probe =>
       def recur(): Boolean = probe.next().lay(true) { byte => byte != 0 && recur() }
       recur()
@@ -112,7 +114,7 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
 
         cursor match
           case Media["image/gif"](gif) =>
-            val typed: Detection of "image/gif" under Likely to Data = gif
+            val typed: Detection of "image/gif" under Detection.Likely to Data = gif
             typed.mediaType
 
           case _ =>
@@ -124,7 +126,7 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
         val cursor = Cursor(Iterator(t"GIF89a-and-more".in[Data]))
 
         cursor match
-          case Media["image/gif", Likely](gif) => t"gif"
+          case Media["image/gif", Detection.Likely](gif) => t"gif"
           case _                               => t"unknown"
 
       . assert(_ == t"gif")
@@ -193,13 +195,18 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
         val cursor = Cursor(split(t"a,b,c\n1,2,3\n", 3))
 
         cursor match
-          case Media["text/csv", Certain](csv) => (cursor.position.n0, csv.read(cursor).utf8)
-          case _                               => (-1, t"unknown")
+          case Media["text/csv", Detection.Certain](csv) =>
+            (cursor.position.n0, csv.read(cursor).utf8)
+
+          case _ =>
+            (-1, t"unknown")
 
       . assert(_ == (0, t"a,b,c\n1,2,3\n"))
 
       test(m"a detection is accepted where its certainty is demanded"):
-        def demand(detection: Detection of "image/gif" under (? <: Likely)): Text = t"accepted"
+        def demand(detection: Detection of "image/gif" under (? <: Detection.Likely)): Text =
+          t"accepted"
+
         val cursor = Cursor(Iterator(t"GIF89a-and-more".in[Data]))
 
         cursor match
@@ -221,11 +228,11 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
       test(m"a demanded certainty no detector meets does not compile"):
         demilitarize:
           Cursor(Iterator(t"abc".in[Data])) match
-            case Media["application/json", Likely](json) => 1
+            case Media["application/json", Detection.Likely](json) => 1
             case _                                       => 0
 
         . map(_.message)
-      . assert(_.exists(_.contains("at least Likely")))
+      . assert(_.exists(_.contains("at least Detection.Likely")))
 
       test(m"an unregistered media type does not compile"):
         demilitarize:
@@ -239,7 +246,7 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
       test(m"a stream cannot meet a certainty which needs random access"):
         demilitarize:
           Cursor(Iterator(t"abc".in[Data])) match
-            case Media["application/zip", Likely](zip) => 1
+            case Media["application/zip", Detection.Likely](zip) => 1
             case _                                     => 0
 
         . map(_.message)
@@ -251,7 +258,7 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
 
         cursor match
           case Media["application/zip"](zip) =>
-            val typed: Detection of "application/zip" under Plausible to Data = zip
+            val typed: Detection of "application/zip" under Detection.Plausible to Data = zip
             t"zip"
 
           case _ =>
@@ -263,8 +270,8 @@ object DetectionTests extends Suite("mime-detection", m"Gesticulate detection te
         val data: Data = t"prefixed-HEAD-body-TAIL".in[Data]
 
         data match
-          case Media["application/zip", Likely](zip) =>
-            val typed: Detection of "application/zip" under Likely to Data = zip
+          case Media["application/zip", Detection.Likely](zip) =>
+            val typed: Detection of "application/zip" under Detection.Likely to Data = zip
             t"zip"
 
           case _ =>
