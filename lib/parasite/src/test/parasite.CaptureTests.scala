@@ -70,17 +70,17 @@ object CaptureTests extends Suite("concurrency-capture", m"Task confinement test
     . assert(_ == Nil)
 
     // The handles of the combinators and of a daemon are tasks like any other: each captures
-    // the monitor it was started under. `Task.sequence` is named because, with `soundness.*`
-    // imported, `.sequence` on a list is mercator's, through the pure `Monad[Task]`.
+    // the monitor it was started under. `.sequence` on a list of tasks is parasite's own, not
+    // mercator's: `Task` is no `Monad`, as a monad's type constructor is pure (#2698).
     test(m"a sequence of tasks cannot outlive its supervisor"):
       demilitarize:
-        val task = supervise(Task.sequence(List(async(6), async(7))))
+        val task = supervise(List(async(6), async(7)).sequence)
       . map(_.message)
     . assert(_.exists(_.contains("capability `monitor` cannot flow into capture set")))
 
     test(m"a sequence awaited under its supervisor compiles"):
       demilitarize:
-        val answers: List[Int] = supervise(Task.sequence(List(async(6), async(7))).await())
+        val answers: List[Int] = supervise(List(async(6), async(7)).sequence.await())
     . assert(_ == Nil)
 
     test(m"a daemon cannot outlive its supervisor"):

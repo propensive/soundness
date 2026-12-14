@@ -32,10 +32,21 @@
                                                                                                   */
 package mercator
 
+import scala.util.NotGiven
+
 import beneficence.Findable
 
 object Monad:
-  inline given monad: [monad[_]] => Monad[monad] = ${internal.monad[monad]}
+  // Evidence that the values of a type constructor are tracked capabilities, so that it is no
+  // `Monad`: a monad's type constructor is pure, and the lambdas it binds are unrestricted, so
+  // an instance could not record what its values capture. A type gives one in its companion.
+  // Without it, the search for a `Monad` of that type fails as an ordinary missing instance, not
+  // as an error in the derivation below, so an extension of the type's own (parasite's
+  // `sequence` over a list of tasks) is tried in place of the generic one.
+  final class Tracked[monad[_]]()
+
+  inline given monad: [monad[_]] => NotGiven[Tracked[monad]] => Monad[monad] =
+    ${internal.monad[monad]}
 
 trait Monad[monad[_]] extends Functor[monad], Findable:
   def bind[value, value2](value: monad[value])(lambda: value => monad[value2]): monad[value2]

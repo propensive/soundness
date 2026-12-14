@@ -91,27 +91,13 @@ object Task:
   final class Owned[+resource] private[parasite] (resource0: AnyRef):
     inline def apply(): resource^ = Universal.cast[resource^](resource0)
 
-  // THE PURE FAÇADE (D6 ruling, option c): `mercator.Monad[Task]` abstracts over `Task` as a
-  // *pure* type constructor, but a `Task` handle is an honest capability (a `Worker`), so the
-  // fresh handles produced by `async`/`bind`/`map` are sealed to the pure `Task` the `Monad`
-  // interface demands — once, here, at the composition boundary. The capture is recoverable
-  // bookkeeping: the tasks are bound and awaited within the same `Monitor` scope this given
-  // requires.
-  // [field-purity] monad[Task] given captures resolution-scoped monitor
-  given monad: (Monitor^, Probate.Shared) => Monad[Task] = caps.unsafe.unsafeAssumePure:
-    new Monad[Task]:
-      // `Monad`'s lambdas are unrestricted; a task body may capture only shared capabilities, so
-      // the façade asserts that of the lambda as it does purity of the handle.
-      def bind[value, value2](value: Task[value])(lambda: value => Task[value2]): Task[value2] =
-        // [construction-fresh] fresh bound Task handle sealed for pure fa\u00e7ade
-        caps.unsafe.unsafeAssumePure(value.bind(caps.unsafe.unsafeAssumePure(lambda)))
-
-      // [construction-fresh] fresh async Task handle sealed for pure fa\u00e7ade
-      def point[value](value: value): Task[value] = caps.unsafe.unsafeAssumePure(async(value))
-
-      def apply[value, value2](value: Task[value])(lambda: value => value2): Task[value2] =
-        // [construction-fresh] fresh mapped Task handle sealed for pure fa\u00e7ade
-        caps.unsafe.unsafeAssumePure(value.map(caps.unsafe.unsafeAssumePure(lambda)))
+  // There is no `mercator.Monad[Task]`. `Monad` abstracts over a *pure* type constructor, and a
+  // task's handle is a capability, so an instance could only seal every handle and every lambda
+  // it was given as pure, which let a task leave its supervisor through any generic combinator.
+  // It also made `tasks.sequence` resolve to mercator's `sequence`, which a list of tracked tasks
+  // does not conform to (#2698). `bind` and `map` are members of `Task`, and `sequence` and
+  // `race` are the extensions below, each of which records what the tasks capture.
+  given tracked: Monad.Tracked[Task] = Monad.Tracked()
 
   // The monadic form of `snooze`: a task which completes after the duration, for composition
   // with `bind`/`map` without suspending the calling strand.
