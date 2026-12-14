@@ -52,7 +52,7 @@ detail
     `Digest in Sha2[256]` fixes what `payload.digest` computes, with no type argument.
 
     Beyond digests, the library holds the shared **crypto permit vocabulary** — `Concession`,
-    `Permit`, `ProcessingPermit` and the `cryptoPermits` package — which enigmatic (ciphers,
+    `Permit`, `Permit.Processing` and the `cryptoPermits` package — which enigmatic (ciphers,
     HMAC, signatures) and telekinesis (TLS) also gate with, so one import such as
     `cryptoPermits.permitDisallowedCrypto` covers weak hashes and weak ciphers alike; the
     `Signing` interface enigmatic's signing ciphers implement; `Hash#hmacName`, the JCE name
@@ -712,7 +712,7 @@ entry .Permit   erased evidence that a weak algorithm, key length or mode may be
       NIST SP 800-131A lists as deprecated or disallowed: `digest[Md5]` needs a
       `Permit[Concession.Md5]`, `digest[Crc32]` a `Permit[Concession.NonCryptographic]`. It is
       erased, so it costs nothing at runtime; it is a compile-time gate. A `Permit` is a
-      `ProcessingPermit` too, so it also covers verifying and decrypting.
+      `Permit.Processing` too, so it also covers verifying and decrypting.
 
       `Permit.acceptable`, for `Concession.Acceptable`, is always in scope, which is why SHA-2
       and BLAKE3 need no import. Every other permit is imported by name from the
@@ -733,31 +733,31 @@ entry .Permit   erased evidence that a weak algorithm, key length or mode may be
       `cryptoPermits.permitDisallowedCrypto`) to allow it_.
   refer gastronomy.cryptoPermits
   refer gastronomy.Concession
-  refer gastronomy.ProcessingPermit
+  refer gastronomy.Permit.Processing
   entry .acceptable   `Permit[Concession.Acceptable]`, always in scope: strong algorithms need no import
 
-entry .ProcessingPermit   erased evidence that already-protected data may be *processed* with a weak algorithm
-  detail
-      NIST SP 800-131A distinguishes *applying* protection (encrypt, sign, hash) from
-      *processing* data already protected (decrypt, verify), and allows the latter for longer:
-      "legacy use". A `ProcessingPermit[concession]` grants only processing; `Permit` extends
-      it and grants both. `cryptoPermits.permitLegacyCrypto` is the one purely processing
-      permit, for Triple-DES and DSA, used by enigmatic's `decrypt` and `verify`; gastronomy's
-      own operations all apply protection and need a full `Permit`.
+  entry .Processing   erased evidence that already-protected data may be *processed* with a weak algorithm
+    detail
+        NIST SP 800-131A distinguishes *applying* protection (encrypt, sign, hash) from
+        *processing* data already protected (decrypt, verify), and allows the latter for longer:
+        "legacy use". A `Permit.Processing[concession]` grants only processing; `Permit` extends
+        it and grants both. `cryptoPermits.permitLegacyCrypto` is the one purely processing
+        permit, for Triple-DES and DSA, used by enigmatic's `decrypt` and `verify`; gastronomy's
+        own operations all apply protection and need a full `Permit`.
 
-      Without one, the compile error reads _this operation uses an algorithm whose status is
-      "legacy use" or worse; import a permit (e.g. `cryptoPermits.permitLegacyCrypto` to
-      process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it_.
-  refer gastronomy.Permit
-  refer gastronomy.cryptoPermits
-  entry .acceptable   `ProcessingPermit[Concession.Acceptable]`, always in scope
+        Without one, the compile error reads _this operation uses an algorithm whose status is
+        "legacy use" or worse; import a permit (e.g. `cryptoPermits.permitLegacyCrypto` to
+        process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it_.
+    refer gastronomy.Permit
+    refer gastronomy.cryptoPermits
+    entry .acceptable   `Permit.Processing[Concession.Acceptable]`, always in scope
 
 entry .Concession   the weaknesses a caller may concede: one marker per algorithm, mode, key size or TLS relaxation
   detail
       A concession names one specific thing a program accepts by importing a permit: a broken
       hash, a weak cipher, a short key, an unauthenticated mode, or a lenient TLS setting. The
       markers are sealed traits with no members, used only as the type argument of `Permit` and
-      `ProcessingPermit`; all of them live here, in the lowest crypto library, so gastronomy's
+      `Permit.Processing`; all of them live here, in the lowest crypto library, so gastronomy's
       hashes, enigmatic's ciphers and telekinesis's TLS share one vocabulary and one set of
       `cryptoPermits` imports. `HashWeakness` maps each hash algorithm to its concession.
 
@@ -845,7 +845,7 @@ entry .performanceTuning   tunings for speed which leave every digest unchanged,
 
 entry .cryptoPermits   the crypto permits, each a given to import by name: what weakness a program accepts
   detail
-      Each given is an erased intersection of fine-grained `Permit`s (or `ProcessingPermit`s),
+      Each given is an erased intersection of fine-grained `Permit`s (or `Permit.Processing`s),
       named after NIST SP 800-131A's algorithm statuses — *deprecated*, *legacy use*,
       *disallowed* — or after a year, and covering hashes here and ciphers and TLS settings in
       enigmatic and telekinesis alike. The levels nest by inclusion: `permitDisallowedCrypto`
@@ -877,7 +877,7 @@ entry .cryptoPermits   the crypto permits, each a given to import by name: what 
       `Unauthenticated`, `Md5` and `Sha1`: NIST's "disallowed" status, which subsumes every
       weaker algorithm permit. It does not include `NonCryptographic` or the TLS permits.
   entry .permitLegacyCrypto   processing data already protected with Triple-DES or DSA: decrypt and verify only
-      `ProcessingPermit[Concession.TripleDes] & ProcessingPermit[Concession.Dsa]`: NIST's
+      `Permit.Processing[Concession.TripleDes] & Permit.Processing[Concession.Dsa]`: NIST's
       "legacy use". It is not a `Permit`, so it allows no new encryption or signing, and no
       gastronomy digest.
   entry .permitUnauthenticatedCrypto   any unauthenticated (non-AEAD) block-cipher mode, for enigmatic

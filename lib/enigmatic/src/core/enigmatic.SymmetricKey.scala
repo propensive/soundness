@@ -36,7 +36,7 @@ import scala.annotation.targetName
 
 import anticipation.*
 import gastronomy.Permit
-import gastronomy.ProcessingPermit
+import gastronomy.Permit
 import gastronomy.Signing
 import prepositional.*
 
@@ -81,7 +81,7 @@ object SymmetricKey:
 class SymmetricKey[cipher <: Cipher](private[enigmatic] override val secret: Secret^)
 extends PrivateKey[cipher](secret):
   def verify[value: Encodable in Data](value: value, signature: Signature[cipher])
-    ( using signing: cipher & Signing, erased weakness: ProcessingPermit[Weakness[cipher]] )
+    ( using signing: cipher & Signing, erased weakness: Permit.Processing[Weakness[cipher]] )
   :   Boolean =
 
     // Not `public.verify`: a symmetric key's "public key" is the key itself, and `public` would

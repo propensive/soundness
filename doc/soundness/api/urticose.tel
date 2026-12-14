@@ -41,7 +41,7 @@ detail
 
     The library is split into four source sets:
 
-    - `urticose.core` — `Hostname`, `DnsLabel`, `Ipv4`, `Ipv6`, `Ipv4Subnet`, `Ipv6Subnet`,
+    - `urticose.core` — `Hostname`, `DnsLabel`, `Ipv4`, `Ipv6`, `Ipv4.Subnet`, `Ipv6.Subnet`,
       `MacAddress`, `EmailAddress`, `Port` with `Tcp`, `Udp` and `Quic`, `Endpoint` and the
       `on` extension, `NetworkInterface`, `Internet`/`Online` and the `internetAccess` package,
       and the `ip"…"`, `subnet"…"`, `mac"…"`, `tcp"…"` and `udp"…"` interpolators.
@@ -182,7 +182,7 @@ entry .Ipv4   an IPv4 address: four octets, as an opaque type over `Int`
       ```
 
       The extensions `byte0`, `byte1`, `byte2` and `byte3` read the octets, `int` the packed
-      integer, `subnet(size)` makes the `Ipv4Subnet` of a prefix length (masking the host
+      integer, `subnet(size)` makes the `Ipv4.Subnet` of a prefix length (masking the host
       bits), and `bytes` the four octets in network order as `Data`; they are declared in
       `urticose.internal`, the opaque type's home. An address encodes to and from `Data` too
       (`in[Data]`, `data.as[Ipv4]`), as a resolver or a DNS `A` record carries it. The
@@ -191,9 +191,30 @@ entry .Ipv4   an IPv4 address: four octets, as an opaque type over `Int`
       Its companion's members are declared in `internal.Opaques.Ipv4`, from which the type is
       exported, and documented there.
   refer urticose.Ipv6
-  refer urticose.Ipv4Subnet
+  refer urticose.Ipv4.Subnet
   refer urticose.ip
   refer urticose.IpAddress
+
+  entry .Subnet   an IPv4 network: an address and a prefix length, as `192.168.0.0/24`
+    detail
+        Made with `address.subnet(size)` on an `Ipv4`, written `subnet"192.168.0.0/24"` or
+        decoded from text with `as[Ipv4.Subnet]`. The host bits below the prefix are masked
+        away on construction, so a subnet written carelessly is corrected rather than
+        misinterpreted: `subnet"255.123.143.0/12"` shows as `255.112.0.0/12`.
+
+        ```scala
+        import soundness.*
+        import strategies.throwUnsafely
+
+        subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
+        t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
+        t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
+        ```
+
+        Its fields and its companion's members are declared in `internal.Ipv4.Subnet`, from which
+        it is exported, and documented there.
+    refer urticose.Ipv4
+    refer urticose.subnet
 
 entry .Ipv6   an IPv6 address: eight 16-bit groups, held as two `Long`s
   detail
@@ -233,7 +254,7 @@ entry .Ipv6   an IPv6 address: eight 16-bit groups, held as two `Long`s
       ##
       ```
 
-      The `subnet(size)` extension makes the `Ipv6Subnet` of a prefix length, and `bytes` the
+      The `subnet(size)` extension makes the `Ipv6.Subnet` of a prefix length, and `bytes` the
       sixteen octets in network order; both are declared in `urticose.internal`. An address
       encodes to and from `Data` (`in[Data]`, `data.as[Ipv6]`), as a DNS `AAAA` record carries
       it. The companion also holds the givens for the `Host` union, `hostShowable` and
@@ -242,9 +263,28 @@ entry .Ipv6   an IPv6 address: eight 16-bit groups, held as two `Long`s
       Its fields and its companion's members are declared in `internal.Ipv6`, from which it is
       exported, and documented there.
   refer urticose.Ipv4
-  refer urticose.Ipv6Subnet
+  refer urticose.Ipv6.Subnet
   refer urticose.ip
   refer urticose.Host
+
+  entry .Subnet   an IPv6 network: an address and a prefix length, as `2001:db8::/32`
+    detail
+        Made with `address.subnet(size)` on an `Ipv6`, written `subnet"2001:db8::/32"` or
+        decoded from text with `as[Ipv6.Subnet]`. The host bits below the prefix are masked away
+        on construction.
+
+        ```scala
+        import soundness.*
+        import strategies.throwUnsafely
+
+        subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
+        t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
+        ```
+
+        Its fields and its companion's members are declared in `internal.Ipv6.Subnet`, from which
+        it is exported, and documented there.
+    refer urticose.Ipv6
+    refer urticose.subnet
 
 entry .ip   the `ip"…"` interpolator: an IPv4 or IPv6 address, checked as the code compiles
     `ip"192.168.0.1"` is an `Ipv4` and `ip"2001:db8::1"` an `Ipv6`: the interpolator is
@@ -271,7 +311,7 @@ entry .IpAddress   the home of `IpAddress.Error`, raised for an IP address or su
   entry .Error   raised when text or bytes are not a valid IPv4 or IPv6 address or subnet
     detail
         Error `↯/s.100.2`: _the IP address is not valid because `reason`_. Raised by `as[Ipv4]`,
-        `as[Ipv6]`, `as[Ipv4Subnet]` and `as[Ipv6Subnet]`, by the `Data` decoders, and as a
+        `as[Ipv6]`, `as[Ipv4.Subnet]` and `as[Ipv6.Subnet]`, by the `Data` decoders, and as a
         compile error by `ip"…"` and `subnet"…"`; it is also wrapped as the reason of an
         `EmailAddress.Error` or `Url.Error` whose address part is bad.
     entry .Reason   why an address or subnet was rejected
@@ -301,48 +341,8 @@ entry .IpAddress   the home of `IpAddress.Error`, raised for an IP address or su
       entry .communicable   renders each reason as a message
     entry #reason   why the address was rejected
 
-entry .Ipv4Subnet   an IPv4 network: an address and a prefix length, as `192.168.0.0/24`
-  detail
-      Made with `address.subnet(size)` on an `Ipv4`, written `subnet"192.168.0.0/24"` or
-      decoded from text with `as[Ipv4Subnet]`. The host bits below the prefix are masked
-      away on construction, so a subnet written carelessly is corrected rather than
-      misinterpreted: `subnet"255.123.143.0/12"` shows as `255.112.0.0/12`.
-
-      ```scala
-      import soundness.*
-      import strategies.throwUnsafely
-
-      subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
-      t"10.0.0.0/8".as[Ipv4Subnet].show   // t"10.0.0.0/8"
-      t"10.0.0.0/40".as[Ipv4Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
-      ```
-
-      Its fields and its companion's members are declared in `internal.Ipv4Subnet`, from which
-      it is exported, and documented there.
-  refer urticose.Ipv4
-  refer urticose.subnet
-
-entry .Ipv6Subnet   an IPv6 network: an address and a prefix length, as `2001:db8::/32`
-  detail
-      Made with `address.subnet(size)` on an `Ipv6`, written `subnet"2001:db8::/32"` or
-      decoded from text with `as[Ipv6Subnet]`. The host bits below the prefix are masked away
-      on construction.
-
-      ```scala
-      import soundness.*
-      import strategies.throwUnsafely
-
-      subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
-      t"2001:db8::/130".as[Ipv6Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
-      ```
-
-      Its fields and its companion's members are declared in `internal.Ipv6Subnet`, from which
-      it is exported, and documented there.
-  refer urticose.Ipv6
-  refer urticose.subnet
-
 entry .subnet   the `subnet"…"` interpolator: an IPv4 or IPv6 subnet, checked as the code compiles
-    `subnet"192.168.0.0/24"` is an `Ipv4Subnet` and `subnet"2001:db8::/32"` an `Ipv6Subnet`:
+    `subnet"192.168.0.0/24"` is an `Ipv4.Subnet` and `subnet"2001:db8::/32"` an `Ipv6.Subnet`:
     the interpolator is transparent and takes its family from whether the address contains a
     dot. The prefix is checked against the family's range (0–32 or 0–128), so an impossible
     mask is a compile error (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`),
@@ -1421,8 +1421,8 @@ entry .internal   the opaque types' home and the macro implementations behind th
   hidden
   detail
       Not for direct use: the object exists so that the opaque types `Ipv4`, `MacAddress`,
-      `DnsLabel` and `Port` (in `Opaques`), the case classes `Ipv6`, `Ipv4Subnet` and
-      `Ipv6Subnet`, and their extension methods have a stable home where the opaque types'
+      `DnsLabel` and `Port` (in `Opaques`), the case classes `Ipv6`, `Ipv4.Subnet` and
+      `Ipv6.Subnet`, and their extension methods have a stable home where the opaque types'
       representations are visible, and so that the macros have one. The types are exported
       to the `urticose` package, where their pages are; the extension methods declared here
       resolve on those types through the implicit scope of their prefix.
@@ -1527,12 +1527,12 @@ entry .internal   the opaque types' home and the macro implementations behind th
     entry .byte5   the sixth byte of a `MacAddress`
     entry .text   a `DnsLabel`'s text, or a `MacAddress` as six dashed hexadecimal pairs
     entry .long   a `MacAddress` as its packed `Long`
-    entry .subnet   `ipv4.subnet(size)`: the `Ipv4Subnet` of a prefix length, host bits masked
+    entry .subnet   `ipv4.subnet(size)`: the `Ipv4.Subnet` of a prefix length, host bits masked
     entry .int   an `Ipv4` as its packed `Int`
   entry .subnetPrefix   reads a subnet prefix from text and checks its range, for the subnet parsers
-  entry .Ipv4Subnet   an IPv4 subnet; see `urticose.Ipv4Subnet`
+  entry .Ipv4.Subnet   an IPv4 subnet; see `urticose.Ipv4.Subnet`
     detail
-        The case class `Ipv4Subnet` and its companion, exported to the `urticose` package.
+        The case class `Ipv4.Subnet` and its companion, exported to the `urticose` package.
     entry .showable   renders a subnet as `address/prefix`
     entry .inspectable   a debug rendering, the same as the shown form
     entry .encodable   encodes a subnet as `address/prefix` text
@@ -1578,9 +1578,9 @@ entry .internal   the opaque types' home and the macro implementations behind th
     entry .parse   reads an address from text, as `.decodable` does
     entry #highBits   the first four groups, packed into a `Long`
     entry #lowBits   the last four groups, packed into a `Long`
-  entry .Ipv6Subnet   an IPv6 subnet; see `urticose.Ipv6Subnet`
+  entry .Ipv6.Subnet   an IPv6 subnet; see `urticose.Ipv6.Subnet`
     detail
-        The case class `Ipv6Subnet` and its companion, exported to the `urticose` package.
+        The case class `Ipv6.Subnet` and its companion, exported to the `urticose` package.
     entry .showable   renders a subnet as `address/prefix`, the address in its shortest form
     entry .inspectable   a debug rendering, the same as the shown form
     entry .encodable   encodes a subnet as `address/prefix` text
@@ -1594,7 +1594,7 @@ entry .internal   the opaque types' home and the macro implementations behind th
   entry .bytes   the octets of an `Ipv4 | Ipv6` in network order, four or sixteen, as `Data`
       One extension over the union, since a given cannot target a union, so it resolves for
       either address alone and for a `Host`-like union.
-  entry .subnet   `ipv6.subnet(size)`: the `Ipv6Subnet` of a prefix length; and the macro behind `subnet"…"`
+  entry .subnet   `ipv6.subnet(size)`: the `Ipv6.Subnet` of a prefix length; and the macro behind `subnet"…"`
   entry .emailAddress   the macro behind `email"…"`
   entry .hostname   the macro behind `host"…"`
   entry .portService   the macro behind `tcp"…"` and `udp"…"`: a number or IANA service name to a port

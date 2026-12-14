@@ -33,8 +33,8 @@
 package cacophony
 
 object Surround:
-  given channelLayout: [n <: Int & Singleton: ValueOf] => Surround[n] is ChannelLayout =
-    new ChannelLayout:
+  given channelLayout: [n <: Int & Singleton: ValueOf] => Surround[n] is Audio.ChannelLayout =
+    new Audio.ChannelLayout:
       type Self = Surround[n]
       def channels = valueOf[n]
 

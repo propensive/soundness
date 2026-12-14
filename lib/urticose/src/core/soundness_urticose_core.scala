@@ -35,7 +35,7 @@ package soundness
 export
   urticose
   . { Remotable, DnsLabel, EmailAddress, Endpoint, Host, Hostname, InterfaceAddress, Internet,
-      internet, ip, IpAddress, Ipv4, Ipv4Subnet, Ipv6, Ipv6Subnet, Localhost, LocalPart, mac,
+      internet, ip, IpAddress, Ipv4, Ipv6, Localhost, LocalPart, mac,
       MacAddress, NetworkInterface, on, Online, online, Allocatable,
       Port, Protocolic, Quic, serve, Service, subnet, Tcp, tcp, Udp, udp }
 

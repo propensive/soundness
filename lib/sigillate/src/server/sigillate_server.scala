@@ -65,7 +65,7 @@ def bearerAuth[cipher <: Cipher]
   ( response: Jwt ?=> Http.Response )
   ( using connection:      Http.Connection,
           algorithm:       cipher is Jose.Algorithm,
-          erased weakness: ProcessingPermit[Weakness[cipher]],
+          erased weakness: Permit.Processing[Weakness[cipher]],
           clock:           Clock,
           tactic:          Tactic[Auth.Error],
           diagnostics:     Diagnostics )
@@ -92,7 +92,7 @@ def bearerAuth[cipher <: Cipher]
           algorithm:       cipher is Jose.Algorithm,
           form:            cipher is Jwk.Form,
           keyAlgorithm:    cipher is KeyAlgorithm,
-          erased weakness: ProcessingPermit[Weakness[cipher]],
+          erased weakness: Permit.Processing[Weakness[cipher]],
           clock:           Clock,
           tactic:          Tactic[Auth.Error],
           diagnostics:     Diagnostics )

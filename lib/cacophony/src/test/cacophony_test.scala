@@ -107,15 +107,15 @@ object Tests extends Suite("audio", m"Cacophony Tests"):
     . assert(_ == 4L)
 
     test(m"Monaural channel layout reports 1 channel"):
-      summon[Monaural is ChannelLayout].channels
+      summon[Monaural is Audio.ChannelLayout].channels
     . assert(_ == 1)
 
     test(m"Stereo channel layout reports 2 channels"):
-      summon[Stereo is ChannelLayout].channels
+      summon[Stereo is Audio.ChannelLayout].channels
     . assert(_ == 2)
 
     test(m"Surround[6] channel layout reports 6 channels"):
-      summon[Surround[6] is ChannelLayout].channels
+      summon[Surround[6] is Audio.ChannelLayout].channels
     . assert(_ == 6)
 
     test(m"Audio.to preserves frame count"):

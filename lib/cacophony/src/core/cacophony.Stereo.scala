@@ -33,7 +33,7 @@
 package cacophony
 
 object Stereo:
-  given channelLayout: Stereo is ChannelLayout:
+  given channelLayout: Stereo is Audio.ChannelLayout:
     def channels = 2
 
 sealed trait Stereo

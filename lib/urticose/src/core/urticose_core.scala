@@ -38,8 +38,6 @@ import gossamer.*
 import prepositional.*
 
 export urticose.internal.Ipv6
-export urticose.internal.Ipv4Subnet
-export urticose.internal.Ipv6Subnet
 export urticose.internal.Opaques.Ipv4
 export urticose.internal.Opaques.MacAddress
 export urticose.internal.Opaques.DnsLabel
@@ -48,7 +46,7 @@ export urticose.internal.Opaques.Port
 extension (inline context: StringContext)
   transparent inline def ip(): Ipv4 | Ipv6 = ${urticose.internal.ip('context)}
 
-  transparent inline def subnet(): Ipv4Subnet | Ipv6Subnet =
+  transparent inline def subnet(): Ipv4.Subnet | Ipv6.Subnet =
     ${urticose.internal.subnet('context)}
 
   inline def mac(): MacAddress = ${urticose.internal.mac('context)}

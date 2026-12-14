@@ -3769,7 +3769,7 @@ object Json extends Json1, Dynamic:
     // Only jacinta's read path (`Json.parseDirect`) constructs readers, so the
     // parser-pool invariants (one exclusive `Parser` per thread) and the
     // resolution scope of the carried tactic are preserved by construction. The
-    // wrapped capabilities travel as neutral carriers (the `FrameReader`
+    // wrapped capabilities travel as neutral carriers (the `Http2.FrameReader`
     // pattern): the fields stay pure, and each accessor reasserts the type at
     // the rim — the audited point.
     private[jacinta] def apply(parser: Parser^, tactic: Tactic[Parse.Error]): Json.Reader^ =

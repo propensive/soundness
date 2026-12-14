@@ -35,7 +35,7 @@ package quantitative
 import anticipation.*
 import gossamer.*
 
-object Rankine extends TemperatureScale:
+object Rankine extends Temperature.Scale:
   def suffix: Text = t"°R"
   def apply(value: Double): Temperature = Temperature(value*5/9)
   def reading(value: Temperature): Double = value.rankine

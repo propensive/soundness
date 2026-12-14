@@ -385,7 +385,7 @@ object Certificate:
     // private half of the key it asks to have certified, taken as a key of the named cipher.
     // The digest is the `Signature.Digest` in scope, as it is for `Certificate#verify`.
     def verify[cipher <: Cipher]
-      ( using algorithm: cipher & Signing, erased weakness: ProcessingPermit[Weakness[cipher]] )
+      ( using algorithm: cipher & Signing, erased weakness: Permit.Processing[Weakness[cipher]] )
     :   Boolean =
 
       asn1 match
@@ -543,7 +543,7 @@ case class Certificate(asn1: Asn1):
   // algorithm identifier names, so the two must agree; ML-DSA has no digest to agree on. A
   // certificate that is not the three-element structure a signed certificate is cannot verify.
   def verify[cipher <: Cipher](issuer: PublicKey[cipher])
-    ( using algorithm: cipher & Signing, erased weakness: ProcessingPermit[Weakness[cipher]] )
+    ( using algorithm: cipher & Signing, erased weakness: Permit.Processing[Weakness[cipher]] )
   :   Boolean =
 
     asn1 match

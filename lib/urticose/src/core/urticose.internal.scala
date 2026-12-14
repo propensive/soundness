@@ -58,7 +58,7 @@ import murmuration.to
 
 object internal:
   // Resolve `Ipv4` to the nested opaque type directly rather than via the
-  // package-level re-export; exporting `Ipv4Subnet` (whose field is typed `Ipv4`)
+  // package-level re-export; exporting `Ipv4.Subnet` (whose field is typed `Ipv4`)
   // would otherwise create a cross-file cycle through that re-export.
   import Opaques.Ipv4
 
@@ -112,6 +112,26 @@ object internal:
       def text: Text = label
 
     object Ipv4:
+      object Subnet:
+        given showable: Ipv4.Subnet is Showable = subnet => t"${subnet.ipv4}/${subnet.size}"
+        given inspectable: [subnet <: Ipv4.Subnet] => subnet is Inspectable = showable.text(_)
+        given encodable: Ipv4.Subnet is Encodable in Text = _.show
+        given decodable: (tactic: Tactic[IpAddress.Error])
+        =>  ( (Ipv4.Subnet is Decodable in Text)^{tactic} ) =
+          parse(_)
+
+        def parse(text: Text): Ipv4.Subnet raises IpAddress.Error =
+          text.cut(t"/") match
+            case List(address, prefixText) =>
+              Ipv4.parse(address).subnet(subnetPrefix(prefixText, 32)(Ipv4SubnetPrefixOutOfRange(_)))
+
+            case other =>
+              abort(IpAddress.Error(SubnetWrongFormat(other.size)))
+
+      case class Subnet(ipv4: Ipv4, size: Int) derives Discernible:
+        // Masked on both sides, since a subnet constructed directly may have host bits set.
+        def has(address: Ipv4): Boolean = address.subnet(size) == ipv4.subnet(size)
+
       inline given underlying: Underlying[Ipv4, Int] = !!
 
       // An address is its 32 bits, so it is compared as that `Int`.
@@ -122,7 +142,7 @@ object internal:
 
       // Dotted-quad notation identifies an IPv4 address on sight, so inspection needs no
       // decoration to distinguish it; without an instance it would render as the `Int` it
-      // erases to. Referenced by name rather than summoned, as in `Ipv6Subnet` below.
+      // erases to. Referenced by name rather than summoned, as in `Ipv6.Subnet` below.
       given inspectable: [ipv4 <: Ipv4] => ipv4 is Inspectable = showable.text(_)
 
       given encodable: Ipv4 is Encodable in Text = _.show
@@ -315,8 +335,8 @@ object internal:
       def byte3: Int = ip & 255
 
       // A shift is taken modulo 32, so the mask of a `/0` subnet is written out.
-      def subnet(size: Int): Ipv4Subnet =
-        Ipv4Subnet(if size <= 0 then 0 else ip & (-1 << (32 - size)), size)
+      def subnet(size: Int): Ipv4.Subnet =
+        Ipv4.Subnet(if size <= 0 then 0 else ip & (-1 << (32 - size)), size)
 
       def int: Int = ip
 
@@ -334,26 +354,6 @@ object internal:
 
     if !(0 <= prefix <= max) then abort(IpAddress.Error(outOfRange(prefix)))
     prefix
-
-  object Ipv4Subnet:
-    given showable: Ipv4Subnet is Showable = subnet => t"${subnet.ipv4}/${subnet.size}"
-    given inspectable: [subnet <: Ipv4Subnet] => subnet is Inspectable = showable.text(_)
-    given encodable: Ipv4Subnet is Encodable in Text = _.show
-    given decodable: (tactic: Tactic[IpAddress.Error])
-    =>  ( (Ipv4Subnet is Decodable in Text)^{tactic} ) =
-      parse(_)
-
-    def parse(text: Text): Ipv4Subnet raises IpAddress.Error =
-      text.cut(t"/") match
-        case List(address, prefixText) =>
-          Ipv4.parse(address).subnet(subnetPrefix(prefixText, 32)(Ipv4SubnetPrefixOutOfRange(_)))
-
-        case other =>
-          abort(IpAddress.Error(SubnetWrongFormat(other.size)))
-
-  case class Ipv4Subnet(ipv4: Ipv4, size: Int) derives Discernible:
-    // Masked on both sides, since a subnet constructed directly may have host bits set.
-    def has(address: Ipv4): Boolean = address.subnet(size) == ipv4.subnet(size)
 
   // A host is told by its kind, and then by the text which `hostShowable` gives, which is one
   // text for each address or name of that kind. The instance sits in a parent of `Ipv6`'s
@@ -374,6 +374,31 @@ object internal:
         host => host.show )
 
   object Ipv6 extends HostDiscernible:
+    object Subnet:
+      // Reference `Ipv6.showable` by name rather than summoning `Ipv6 is Showable`
+      // implicitly: this given is completed eagerly when `Ipv6.Subnet` is re-exported,
+      // and an implicit search would re-enter the (also-exported) `Ipv6` companion.
+      given showable: Ipv6.Subnet is Showable = subnet =>
+        t"${Ipv6.showable.text(subnet.ipv6)}/${subnet.size}"
+
+      given inspectable: [subnet <: Ipv6.Subnet] => subnet is Inspectable = showable.text(_)
+      given encodable: Ipv6.Subnet is Encodable in Text = _.show
+      given decodable: (tactic: Tactic[IpAddress.Error])
+      =>  ( (Ipv6.Subnet is Decodable in Text)^{tactic} ) =
+        parse(_)
+
+      def parse(text: Text): Ipv6.Subnet raises IpAddress.Error =
+        text.cut(t"/") match
+          case List(address, prefixText) =>
+            Ipv6.parse(address).subnet(subnetPrefix(prefixText, 128)(Ipv6SubnetPrefixOutOfRange(_)))
+
+          case other =>
+            abort(IpAddress.Error(SubnetWrongFormat(other.size)))
+
+    case class Subnet(ipv6: Ipv6, size: Int) derives Discernible:
+      // Masked on both sides, since a subnet constructed directly may have host bits set.
+      def has(address: Ipv6): Boolean = address.subnet(size) == ipv6.subnet(size)
+
     lazy val Localhost: Ipv6 = apply(0, 0, 0, 0, 0, 0, 0, 1)
 
     // The sixteen octets in network order, as a resolver or a DNS `AAAA` record carries them;
@@ -476,7 +501,7 @@ object internal:
           scribe.append(ipv6.lowBits.bits.bytes)
 
   extension (ip: Ipv6)
-    def subnet(size: Int): Ipv6Subnet =
+    def subnet(size: Int): Ipv6.Subnet =
       val high =
         if size <= 0 then 0L
         else if size >= 64 then ip.highBits
@@ -487,32 +512,7 @@ object internal:
         else if size >= 128 then ip.lowBits
         else ip.lowBits & (-1L << (128 - size))
 
-      Ipv6Subnet(Ipv6(high, low), size)
-
-  object Ipv6Subnet:
-    // Reference `Ipv6.showable` by name rather than summoning `Ipv6 is Showable`
-    // implicitly: this given is completed eagerly when `Ipv6Subnet` is re-exported,
-    // and an implicit search would re-enter the (also-exported) `Ipv6` companion.
-    given showable: Ipv6Subnet is Showable = subnet =>
-      t"${Ipv6.showable.text(subnet.ipv6)}/${subnet.size}"
-
-    given inspectable: [subnet <: Ipv6Subnet] => subnet is Inspectable = showable.text(_)
-    given encodable: Ipv6Subnet is Encodable in Text = _.show
-    given decodable: (tactic: Tactic[IpAddress.Error])
-    =>  ( (Ipv6Subnet is Decodable in Text)^{tactic} ) =
-      parse(_)
-
-    def parse(text: Text): Ipv6Subnet raises IpAddress.Error =
-      text.cut(t"/") match
-        case List(address, prefixText) =>
-          Ipv6.parse(address).subnet(subnetPrefix(prefixText, 128)(Ipv6SubnetPrefixOutOfRange(_)))
-
-        case other =>
-          abort(IpAddress.Error(SubnetWrongFormat(other.size)))
-
-  case class Ipv6Subnet(ipv6: Ipv6, size: Int) derives Discernible:
-    // Masked on both sides, since a subnet constructed directly may have host bits set.
-    def has(address: Ipv6): Boolean = address.subnet(size) == ipv6.subnet(size)
+      Ipv6.Subnet(Ipv6(high, low), size)
 
   // The text of a literal which has no substitutions.
   private def literal(context: Term of StringContext)(using Quotes): Text =
@@ -561,7 +561,7 @@ object internal:
         val ipv6 = text.as[Ipv6]
         '{Ipv6(${Term(ipv6.highBits)}, ${Term(ipv6.lowBits)})}
 
-  def subnet(context: Term of StringContext): Macro[Ipv4Subnet | Ipv6Subnet] =
+  def subnet(context: Term of StringContext): Macro[Ipv4.Subnet | Ipv6.Subnet] =
     val text = literal(context)
 
     abortive:
@@ -569,13 +569,13 @@ object internal:
         case head :: _ => head.contains(t".")
 
       if dotted then
-        val subnet = Ipv4Subnet.parse(text)
-        '{Ipv4Subnet(Ipv4(${Term(subnet.ipv4.int)}), ${Term(subnet.size)})}
+        val subnet = Ipv4.Subnet.parse(text)
+        '{Ipv4.Subnet(Ipv4(${Term(subnet.ipv4.int)}), ${Term(subnet.size)})}
 
       else
-        val subnet = Ipv6Subnet.parse(text)
+        val subnet = Ipv6.Subnet.parse(text)
         val ipv6 = '{Ipv6(${Term(subnet.ipv6.highBits)}, ${Term(subnet.ipv6.lowBits)})}
-        '{Ipv6Subnet($ipv6, ${Term(subnet.size)})}
+        '{Ipv6.Subnet($ipv6, ${Term(subnet.size)})}
 
   def mac(context: Term of StringContext): Macro[MacAddress] = abortive:
     val macAddress = literal(context).as[MacAddress]

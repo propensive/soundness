@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 02adbdac4576533f0b842971f8ee6e23
++     layout is rendered into an in-memory surface for testing, or onto a `Board.Terminal`
+
+@ 0 1 0 0f5d98382800035502504cecad4348b4
++     val root = FlowExtent(Board.Terminal(8, 3), Tui.Region(0, 0, 8, 3))
+
+@ 0 1 0 117bd90e6872787907b3441483dd8198
++       val flow = FlowExtent(Board.Terminal(3, 2), Tui.Region(0, 0, 3, 2))
+
+@ 0 1 0 08abd47e1b76eceb0a2532aa2005950b
++       are inherited from the common surface. A `FlowExtent` over a `Board.Terminal` is the
+
+@ 0 1 0 17eed76066dc4a691b090f7ab604c151
++       val root = FlowExtent(Board.Terminal(10, 4), Tui.Region(0, 0, 10, 4))

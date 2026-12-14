@@ -945,7 +945,7 @@ object Tui:
   // present is ONE write, so partial frames never flash and the SIGWINCH size-probe
   // reply cannot interleave mid-frame. The first present, and any present after
   // `invalidate` (a resize, when the terminal has reflowed whatever was on screen),
-  // redraws every row. It replaces the unbuffered `TerminalBoard` as the fullscreen
+  // redraws every row. It replaces the unbuffered `Board.Terminal` as the fullscreen
   // root, whose immediate per-`put` writes re-emitted every cell a repaint touched.
   class Screen(widthFn: () ->{scala.caps.any.rd} Int, heightFn: () ->{scala.caps.any.rd} Int)
     ( using stdio: Stdio )

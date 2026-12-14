@@ -113,7 +113,7 @@ object Pcm:
 
   // Named classes rather than anonymous given instances, for the reasons documented on
   // galilei's `FileOpenable`.
-  class FeedOpenable[layout: ChannelLayout as channelLayout](using Tactic[Feed.Error])
+  class FeedOpenable[layout: Audio.ChannelLayout as channelLayout](using Tactic[Feed.Error])
   extends Openable:
 
     type Self = Feed
@@ -178,7 +178,7 @@ object Pcm:
       val chunk = flags.reap { case Pcm.Flag.Chunk(bytes) => bytes }.or(65536)
       block(using new PcmOutput(value.mixerInfo, value.name, chunk) with Granting[grants] {})
 
-  given feedOpenable: [layout: ChannelLayout]
+  given feedOpenable: [layout: Audio.ChannelLayout]
   =>  ( tactic: Tactic[Feed.Error] )
   =>  ( FeedOpenable[layout]^{tactic} ) =
     FeedOpenable[layout]

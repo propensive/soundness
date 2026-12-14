@@ -32,7 +32,7 @@
                                                                                                   */
 package soundness
 
-// `Concession`, `Permit`, `ProcessingPermit` and the `cryptoPermits.permit…Crypto`
+// `Concession`, `Permit`, `Permit.Processing` and the `cryptoPermits.permit…Crypto`
 // aggregates are re-exported by gastronomy (where they now live).
 export
   enigmatic

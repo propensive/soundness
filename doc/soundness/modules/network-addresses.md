@@ -255,7 +255,7 @@ column  Error
 row  URL  `url"…"`  `Url`, or `HttpUrl` for HTTP  `Url.Error`
 row  hostname  `host"…"`  `Hostname`  `Hostname.Error`
 row  IP address  `ip"…"`  `Ipv4` or `Ipv6`  `IpAddress.Error`
-row  subnet  `subnet"…"`  `Ipv4Subnet` or `Ipv6Subnet`  `IpAddress.Error`
+row  subnet  `subnet"…"`  `Ipv4.Subnet` or `Ipv6.Subnet`  `IpAddress.Error`
 row  email address  `email"…"`  `EmailAddress`  `EmailAddress.Error`
 row  port  `tcp"…"`, `udp"…"`  `Port`  `Port.Error`
 row  MAC address  `mac"…"`  `MacAddress`  `MacAddress.Error`

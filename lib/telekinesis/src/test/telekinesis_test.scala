@@ -811,7 +811,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
             unsafely:
               val source = summon[(java.io.InputStream is Streamable by Data over Credit)^].stream(in)
-              val reader = FrameReader(source)
+              val reader = Http2.FrameReader(source)
               val hpack = Hpack()
               var continue = true
 

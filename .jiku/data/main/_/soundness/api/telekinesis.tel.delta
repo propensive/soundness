@@ -1,0 +1,67 @@
+jiku 2 release
+
+@ 0 1 0 0f95dcef746d11190ac2909bb7eb9639
++       `Stream`, `Frame`, `Event` and `Error`, the `Hpack` and `Huffman` codecs, `Http2.FrameReader`
+
+@ 0 1 0 189279173e75f7ad1c3e04c467dcb6ac
++       `Connection#fetch` does all of this for an `Http.Request`, and `Http2.FrameReader` and
+
+@ 0 1 0 194f1c0c532cb7f500830253020cea7a
++   refer telekinesis.Http2.FrameReader
+
+@ 0 2 0 0aab23eb26fbfdb11125631d934b75bd
++         with a `Http2.FrameReader`, which reassembles frames from a socket's arbitrary chunks.
++     refer telekinesis.Http2.FrameReader
+
+@ 0 1 0 0cae8a63d1de98f61bf13e5c778d984a
++         _the HTTP/2 operation failed because `reason`_. Raised by `Frame.decode`, `Http2.FrameReader`,
+
+@ 2 0 0 0f23b10ffcf89dd314f2f05ac3625377
++   entry .FrameReader   reassembles whole HTTP/2 frames from a byte stream which arrives in arbitrary chunks
++     detail
++         A socket delivers bytes in whatever chunks the network makes, and a frame may span several
++         or share one. `Http2.FrameReader(source)` takes ownership of a `Stream[Data] over Credit` — a
++         `Duplex`'s `source` — buffers what it has read, and refills until a frame's nine-byte
++         header and its declared payload are both present, so `#next` returns one decoded `Frame`
++         at a time and `Unset` at a clean end of stream. It is the connection's single reader: an
++         exclusive, stateful capability which consumes the endpoint it is given, like a parser.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
++
++         def frames(duplex: Duplex): List[Http2.Frame] =
++           val reader: Http2.FrameReader^ = Http2.FrameReader(duplex.source)
++           var frames: List[Http2.Frame] = Nil
++           var continue = true
++
++           while continue do reader.next() match
++             case frame: Http2.Frame => frames = frame :: frames
++             case _                  => continue = false
++
++           frames.reverse
++         ```
++
++         A server reads the client's 24-byte connection preface with `#expectPreface` before its
++         first `#next`. A `Buffering` must be in scope, which sizes the reads.
++     refer telekinesis.Http2.Frame
++     refer telekinesis.Http2.ServerConnection
++     entry .apply   a reader over a pull endpoint, which it consumes: `Http2.FrameReader(duplex.source)`
++         Takes the endpoint by `consume`, so the caller gives up its own use of it: the reader is
++         now its only reader. Needs a `Buffering` in scope. The result is `Http2.FrameReader^`, a fresh
++         exclusive capability.
++     entry #expectPreface   consumes and checks a connection preface ahead of the first frame
++         `reader.expectPreface(preface)` reads exactly `preface.length` bytes and compares them: a
++         mismatch, or the stream ending within them, raises `Http2.Error` with the `Protocol`
++         reason _bad connection preface_. The server role's first read on a new connection, with
++         the client preface `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`. An update method.
++     entry #next   the next whole frame, or `Unset` at a clean end of stream
++         Blocks, refilling the endpoint, until a frame header and its declared payload are
++         buffered, then decodes them with `Http2.Frame.decode`. A stream ending after a header but
++         before its payload is complete raises `Http2.Error` with reason `Truncated`; a stream
++         ending between frames is `Unset`. Needs a `Tactic[Http2.Error]`. An update method.
++
+
+@ 0 46 0 0deefa37c86c5ba3051e9ccc759e225e

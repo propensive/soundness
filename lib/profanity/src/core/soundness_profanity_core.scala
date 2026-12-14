@@ -36,7 +36,7 @@ export
   profanity
   . { Board, Console, CtrlChar, Interaction, interactive, Interactivity, Keyboard,
       LineEditor, Question, SelectMenu, Interrupt, Signal,
-      Terminal, TerminalBoard, InlineBoard, UnixSignal, WindowsSignal }
+      Terminal, UnixSignal, WindowsSignal }
 
 package keyboards:
   export profanity.keyboards.{numericKeyboard, rawKeyboard, standardKeyboard}

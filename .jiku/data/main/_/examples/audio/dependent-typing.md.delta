@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 1d557999c6521d5c1c3950baaf7c263f
++       val channels = summon[Stereo is Audio.ChannelLayout].channels
+
+@ 0 1 0 0feda1c3bf98822c170b0a0ca3b67e4b
++       val channels = summon[Surround[6] is Audio.ChannelLayout].channels

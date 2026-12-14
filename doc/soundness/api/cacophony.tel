@@ -37,7 +37,7 @@ detail
     formats differ in their headers more than their substance; Java's sound library exposes
     it through mutable objects and untyped formats, where a wrong channel count surfaces as
     noise. Here the format is an `Audible` typeclass instance (`Wave`, `Aiff`, `Aifc`, `Au`,
-    `Snd`), the channel layout an optional `ChannelLayout` carried in the type as `across
+    `Snd`), the channel layout an optional `Audio.ChannelLayout` carried in the type as `across
     Stereo` or `across Surround[6]`, and audio which is not already PCM is converted to
     16-bit signed PCM as it is read, so every `Audio` has the same internal form.
 
@@ -123,7 +123,7 @@ entry .Audio   an immutable block of PCM samples which knows its rate, channels,
       the format's media type (`.abstractable`). `#to` re-expresses it in another format.
   refer cacophony.Audible
   refer cacophony.Wave
-  refer cacophony.ChannelLayout
+  refer cacophony.Audio.ChannelLayout
   entry .apply   reads audio from any byte source with the format detected, or builds audio from a format and samples
       `Audio(source)`, for any `Streamable by Data over Credit` source, lets
       `javax.sound.sampled` detect the file format, converting to 16-bit signed PCM if the
@@ -344,6 +344,24 @@ entry .Audio   an immutable block of PCM samples which knows its rate, channels,
         once; `await` joins the thread. Any `Audio` plays, whatever its `Form`: the samples
         are PCM already.
 
+  entry .ChannelLayout   a channel layout carried in the type: how many channels, known statically
+    detail
+        The typeclass behind `Audio across layout`, `Recording across layout` and
+        `Pcm across layout`: `Monaural` has one channel, `Stereo` two, and `Surround[n]` the
+        literal `n`. A feed records in a layout — `feed.record[Stereo](…)` — so the channel
+        count of what it produces is in the type, not a number to be checked.
+
+        ```scala
+        import soundness.*
+
+        summon[Monaural is Audio.ChannelLayout].channels      // 1
+        summon[Stereo is Audio.ChannelLayout].channels        // 2
+        summon[Surround[6] is Audio.ChannelLayout].channels   // 6
+        ```
+    refer cacophony.Stereo
+    refer cacophony.Surround
+    entry #channels   the number of channels in the layout
+
 entry .Audible   a file format which audio can be read in and written in: its name and media type
   detail
       The typeclass behind `Audio in form`: `Wave`, `Aiff`, `Aifc`, `Au` and `Snd` each
@@ -401,30 +419,12 @@ entry .Snd   the NeXT SND format, as `Audio in Snd`
     A sealed type whose companion holds the `Audible` instance, `audibility`, with the name
     `SND` and the media type `audio/basic`; `Snd()` returns it.
 
-entry .ChannelLayout   a channel layout carried in the type: how many channels, known statically
-  detail
-      The typeclass behind `Audio across layout`, `Recording across layout` and
-      `Pcm across layout`: `Monaural` has one channel, `Stereo` two, and `Surround[n]` the
-      literal `n`. A feed records in a layout — `feed.record[Stereo](…)` — so the channel
-      count of what it produces is in the type, not a number to be checked.
-
-      ```scala
-      import soundness.*
-
-      summon[Monaural is ChannelLayout].channels      // 1
-      summon[Stereo is ChannelLayout].channels        // 2
-      summon[Surround[6] is ChannelLayout].channels   // 6
-      ```
-  refer cacophony.Stereo
-  refer cacophony.Surround
-  entry #channels   the number of channels in the layout
-
 entry .Monaural   the one-channel layout, as `Audio across Monaural`
-    A sealed type whose companion holds its `ChannelLayout` instance, `channelLayout`, with
+    A sealed type whose companion holds its `Audio.ChannelLayout` instance, `channelLayout`, with
     one channel.
 
 entry .Stereo   the two-channel layout, as `Audio across Stereo`
-    A sealed type whose companion holds its `ChannelLayout` instance, `channelLayout`, with
+    A sealed type whose companion holds its `Audio.ChannelLayout` instance, `channelLayout`, with
     two channels.
 
 entry .Surround   a surround layout of a literal number of channels, as `Audio across Surround[6]`
@@ -552,7 +552,7 @@ entry .Pcm   the form for scoped audio-line access: a feed opens as `Pcm across 
     detail
         A named class rather than an anonymous given, so that its type members are stable:
         `Self = Audio.Feed`, `Form = Pcm across layout`, `Operand = Pcm.Flag`, `Result =
-        PcmInput[layout]`. Made by `.feedOpenable` from the `ChannelLayout` and the
+        PcmInput[layout]`. Made by `.feedOpenable` from the `Audio.ChannelLayout` and the
         `Tactic[Audio.Feed.Error]` in scope.
     entry #open   opens a line for the flags' rate, bits and chunk size in the layout's channels, for the block
         Signed little-endian PCM at `Pcm.Flag.Rate` (44100 by default) and `Pcm.Flag.Bits`
@@ -565,7 +565,7 @@ entry .Pcm   the form for scoped audio-line access: a feed opens as `Pcm across 
         no line: each `play` within the block opens one for its audio.
     entry #open   lends a `PcmOutput` with the flags' chunk size to the block
   entry .feedOpenable   the given which makes `feed.open[Pcm across layout](…)` available
-      Needs a `ChannelLayout` for the layout and a `Tactic[Audio.Feed.Error]`, which it captures.
+      Needs a `Audio.ChannelLayout` for the layout and a `Tactic[Audio.Feed.Error]`, which it captures.
       In implicit scope through the companion.
   entry .outletOpenable   the given which makes `outlet.open[Pcm](…)` available
       Needs a `Tactic[Audio.Outlet.Error]`, which it captures. In implicit scope through the

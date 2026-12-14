@@ -1,0 +1,34 @@
+jiku 2 language
+
+! entry .ProcessingPermit   erased evidence that already-protected data may be *processed* with a weak algorithm
+!   detail
+!       NIST SP 800-131A distinguishes *applying* protection (encrypt, sign, hash) from
+!       *processing* data already protected (decrypt, verify), and allows the latter for longer:
+!       "legacy use". A `ProcessingPermit[concession]` grants only processing; `Permit` extends
+!       it and grants both. `cryptoPermits.permitLegacyCrypto` is the one purely processing
+!       permit, for Triple-DES and DSA, used by enigmatic's `decrypt` and `verify`; gastronomy's
+!       own operations all apply protection and need a full `Permit`.
+@ 0 8 0 16b4ca942ad8d3270e29d230f402e46e
++ entry .ProcessingPermit   preuve effacée que des données déjà protégées peuvent être *traitées* avec un algorithme faible
++   detail
++       NIST SP 800-131A distingue l'*application* d'une protection (chiffrer, signer, hacher) du
++       *traitement* de données déjà protégées (déchiffrer, vérifier), et autorise ce dernier plus
++       longtemps : « legacy use ». Un `ProcessingPermit[concession]` n'accorde que le
++       traitement ; `Permit` l'étend et accorde les deux. `cryptoPermits.permitLegacyCrypto` est
++       l'unique permis de pur traitement, pour Triple-DES et DSA, utilisé par le `decrypt` et le
++       `verify` d'enigmatic ; les propres opérations de gastronomy appliquent toutes une
++       protection et nécessitent un `Permit` complet.
+
+!       Without one, the compile error reads _this operation uses an algorithm whose status is
+!       "legacy use" or worse; import a permit (e.g. `cryptoPermits.permitLegacyCrypto` to
+!       process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it_.
+!   refer gastronomy.Permit
+!   refer gastronomy.cryptoPermits
+!   entry .acceptable   `ProcessingPermit[Concession.Acceptable]`, always in scope
+@ 0 6 0 13e6f9fc1b19077b1b855a0a6b44e0d0
++       Sans permis, l'erreur de compilation dit _this operation uses an algorithm whose status
++       is "legacy use" or worse; import a permit (e.g. `cryptoPermits.permitLegacyCrypto` to
++       process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it_.
++   refer gastronomy.Permit
++   refer gastronomy.cryptoPermits
++   entry .acceptable   `ProcessingPermit[Concession.Acceptable]`, toujours dans la portée

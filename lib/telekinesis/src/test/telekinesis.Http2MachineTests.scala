@@ -91,7 +91,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
       case Frame.Ignored(kind, stream)       => t"IGNORED $kind $stream"
 
     // Everything the machine has to write, as its frames.
-    def written(machine: Http2Machine^): List[Text] =
+    def written(machine: Http2.Machine^): List[Text] =
       val queue = java.util.ArrayDeque[java.nio.ByteBuffer]()
       val out = java.io.ByteArrayOutputStream()
       machine.flush(queue)
@@ -112,11 +112,11 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
       frames.reverse
 
     // Give the machine bytes, as one read; the result is how many it used.
-    def give(machine: Http2Machine^, bytes: Data): Int =
+    def give(machine: Http2.Machine^, bytes: Data): Int =
       machine.receive(Array.unsafeJvm(bytes), 0, bytes.length)
 
     // Answer every request which is ready with `body`; the result describes the requests.
-    def answer(machine: Http2Machine^, body: Data): List[Text] =
+    def answer(machine: Http2.Machine^, body: Data): List[Text] =
       var requests: List[Text] = Nil
       var slot = machine.next()
 
@@ -138,7 +138,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
     val hello: Data = ascii(t"Hello")
 
     suite(m"The connection's opening"):
-      val machine = Http2Machine()
+      val machine = Http2.Machine()
       val greeting = written(machine)
       val used = give(machine, join(preface, settings))
       val acknowledged = written(machine)
@@ -155,7 +155,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
         acknowledged
       . assert(_ == List(t"SETTINGS ack"))
 
-      val stranger = Http2Machine()
+      val stranger = Http2.Machine()
       give(stranger, ascii(t"GET / HTTP/1.1\r\n\r\n"))
       val estranged = stranger.dead
 
@@ -164,7 +164,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
       . assert(_ == true)
 
     suite(m"Requests and responses"):
-      val machine = Http2Machine()
+      val machine = Http2.Machine()
       written(machine)
 
       give
@@ -208,7 +208,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
       . assert(_ == List(t"3 POST /romeo content-length=20 20"))
 
     suite(m"Frames which arrive in pieces"):
-      val machine = Http2Machine()
+      val machine = Http2.Machine()
       written(machine)
 
       val input =
@@ -241,7 +241,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
       . assert(_ == List(t"1 GET /mercutio  0", t"3 POST /tybalt content-length=5 5"))
 
     suite(m"Header blocks in several frames"):
-      val machine = Http2Machine()
+      val machine = Http2.Machine()
       written(machine)
       val block = Hpack.encode(get(t"/benvolio", Hpack.Entry(t"x-house", t"montague")))
 
@@ -260,7 +260,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
         requests
       . assert(_ == List(t"1 GET /benvolio x-house=montague 0"))
 
-      val interrupted = Http2Machine()
+      val interrupted = Http2.Machine()
       written(interrupted)
 
       give
@@ -278,7 +278,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
       . assert(_ == (true, t"GOAWAY 0 1"))
 
     suite(m"Flow control"):
-      val machine = Http2Machine()
+      val machine = Http2.Machine()
       written(machine)
       give(machine, join(preface, settings, headers(1, get(t"/large"), true)))
       val large: Data = Array.unsafeFrozen(new scala.Array[Byte](100000))
@@ -313,7 +313,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
         rest
       . assert(_ == (List(t"DATA 1 16384", t"DATA 1 16384", t"DATA 1 1697 end"), true))
 
-      val narrow = Http2Machine()
+      val narrow = Http2.Machine()
       written(narrow)
 
       give
@@ -339,7 +339,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
 
     suite(m"Requests which are refused"):
       def refused(entries: List[Hpack.Entry]): List[Text] =
-        val machine = Http2Machine()
+        val machine = Http2.Machine()
         written(machine)
         give(machine, join(preface, settings, headers(1, entries, true)))
         List.concat(answer(machine, hello), written(machine))
@@ -355,7 +355,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
             ascii(t"capulet") )
 
       val capitals =
-        val machine = Http2Machine()
+        val machine = Http2.Machine()
         written(machine)
         give(machine, join(preface, settings, Frame.Headers(1, shouted, true, true).serialize))
         List.concat(answer(machine, hello), written(machine))
@@ -379,7 +379,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
         refused(get(t"/", Hpack.Entry(t"connection", t"keep-alive")))
       . assert(_ == List(t"SETTINGS ack", t"RST 1 1"))
 
-      val crowded = Http2Machine(maxStreams = 2)
+      val crowded = Http2.Machine(maxStreams = 2)
       written(crowded)
 
       give
@@ -398,7 +398,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
       . assert(_ == List(t"SETTINGS ack", t"RST 5 7"))
 
     suite(m"Streams which the peer resets"):
-      val machine = Http2Machine()
+      val machine = Http2.Machine()
       written(machine)
 
       give
@@ -417,7 +417,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
       . assert(_ == List(t"3 GET /nurse  0"))
 
     suite(m"Bodies taken as they arrive"):
-      val machine = Http2Machine(bodyLimit = 8)
+      val machine = Http2.Machine(bodyLimit = 8)
       written(machine)
       give(machine, join(preface, settings, headers(1, post(t"/letter"), false)))
       val slot = machine.next()
@@ -442,7 +442,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
 
     suite(m"Connection errors"):
       def failure(frames: Data*): Text =
-        val machine = Http2Machine()
+        val machine = Http2.Machine()
         written(machine)
         give(machine, join((preface :: settings :: frames)*))
         if machine.dead then written(machine).last.or(t"nothing") else t"alive"
@@ -472,14 +472,14 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
       . assert(_ == t"GOAWAY 0 1")
 
       test(m"a ping is answered"):
-        val machine = Http2Machine()
+        val machine = Http2.Machine()
         written(machine)
         give(machine, join(preface, settings, Frame.Ping(ascii(t"12345678"), ack = false).serialize))
         written(machine)
       . assert(_ == List(t"SETTINGS ack", t"PING ack"))
 
     suite(m"Many streams on one connection"):
-      val machine = Http2Machine()
+      val machine = Http2.Machine()
       written(machine)
       give(machine, join(preface, settings))
       var served = 0
@@ -500,7 +500,7 @@ object Http2MachineTests extends Suite("http2-machine", m"Telekinesis HTTP/2 mac
         total
       . assert(_ == (10000, true))
 
-      val departing = Http2Machine()
+      val departing = Http2.Machine()
       written(departing)
       give(departing, join(preface, settings, headers(1, get(t"/exit"), true)))
       departing.goAway()

@@ -35,7 +35,7 @@ package quantitative
 import anticipation.*
 import gossamer.*
 
-object Fahrenheit extends TemperatureScale:
+object Fahrenheit extends Temperature.Scale:
   def suffix: Text = t"°F"
   def apply(value: Double): Temperature = Temperature((value - 32)*5/9 + 273.15)
   def reading(value: Temperature): Double = value.fahrenheit

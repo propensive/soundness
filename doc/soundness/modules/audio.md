@@ -168,8 +168,8 @@ The layout is a [typeclass], so its channel count is known statically:
 ```scala fuel
 run
 ##
-Out.println(summon[Stereo is ChannelLayout].channels.show)
-Out.println(summon[Surround[6] is ChannelLayout].channels.show)
+Out.println(summon[Stereo is Audio.ChannelLayout].channels.show)
+Out.println(summon[Surround[6] is Audio.ChannelLayout].channels.show)
 ```
 
 ### Recording

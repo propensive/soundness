@@ -143,7 +143,7 @@ object Jwt:
   // validity period.
   def verify[cipher <: Cipher](token: Text, key: PublicKey[cipher])
     ( using algorithm:       cipher is Jose.Algorithm,
-            erased weakness: ProcessingPermit[Weakness[cipher]],
+            erased weakness: Permit.Processing[Weakness[cipher]],
             clock:           Clock,
             tactic:          Tactic[Jose.Error],
             diagnostics:     Diagnostics )
@@ -154,7 +154,7 @@ object Jwt:
   // Verifies a token authenticated with a shared key.
   def verify[cipher <: Cipher](token: Text, key: SymmetricKey[cipher]^)
     ( using algorithm:       cipher is Jose.Algorithm,
-            erased weakness: ProcessingPermit[Weakness[cipher]],
+            erased weakness: Permit.Processing[Weakness[cipher]],
             clock:           Clock,
             tactic:          Tactic[Jose.Error],
             diagnostics:     Diagnostics )

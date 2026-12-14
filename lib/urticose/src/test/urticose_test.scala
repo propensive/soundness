@@ -247,7 +247,7 @@ object Tests extends Suite("internet", m"Urticose tests"):
       . assert(_ == false)
 
       test(m"A subnet built with host bits set has its addresses"):
-        Ipv4Subnet(ip"10.0.16.77", 20).has(ip"10.0.16.1")
+        Ipv4.Subnet(ip"10.0.16.77", 20).has(ip"10.0.16.1")
       . assert(_ == true)
 
       test(m"The /0 subnet has every IPv4 address"):
@@ -267,27 +267,27 @@ object Tests extends Suite("internet", m"Urticose tests"):
       . assert(_ == false)
 
       test(m"Parse an IPv4 subnet at runtime"):
-        t"10.0.0.0/8".as[Ipv4Subnet]
+        t"10.0.0.0/8".as[Ipv4.Subnet]
       . assert(_ == Ipv4(10, 0, 0, 0).subnet(8))
 
       test(m"Parse an IPv6 subnet at runtime"):
-        t"2001:db8::/32".as[Ipv6Subnet]
+        t"2001:db8::/32".as[Ipv6.Subnet]
       . assert(_ == Ipv6(0x2001, 0xdb8, 0, 0, 0, 0, 0, 0).subnet(32))
 
       test(m"IPv4 subnet prefix out of range"):
-        capture(t"10.0.0.0/40".as[Ipv4Subnet])
+        capture(t"10.0.0.0/40".as[Ipv4.Subnet])
       . assert(_ == IpAddress.Error(IpAddress.Error.Reason.Ipv4SubnetPrefixOutOfRange(40)))
 
       test(m"IPv6 subnet prefix out of range"):
-        capture(t"2001:db8::/130".as[Ipv6Subnet])
+        capture(t"2001:db8::/130".as[Ipv6.Subnet])
       . assert(_ == IpAddress.Error(IpAddress.Error.Reason.Ipv6SubnetPrefixOutOfRange(130)))
 
       test(m"Subnet prefix not numeric"):
-        capture(t"10.0.0.0/x".as[Ipv4Subnet])
+        capture(t"10.0.0.0/x".as[Ipv4.Subnet])
       . assert(_ == IpAddress.Error(IpAddress.Error.Reason.SubnetPrefixNotNumeric(t"x")))
 
       test(m"Subnet without a prefix is wrong format"):
-        capture(t"10.0.0.0".as[Ipv4Subnet])
+        capture(t"10.0.0.0".as[Ipv4.Subnet])
       . assert(_ == IpAddress.Error(IpAddress.Error.Reason.SubnetWrongFormat(1)))
 
       test(m"Invalid subnet prefix is compile error"):

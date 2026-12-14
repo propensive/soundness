@@ -40,7 +40,7 @@ export
       Mebi, Mega, Metres, MetricPrefix, MetricUnit, Micro, Milli, Moles, Nano, NoPrefix,
       Normalizable, Pebi, Peta, Pico, Prefixes, Principal, Quantifiable, Quantity, Quecto, Quetta,
       Radix, Rankine, Ratio, Redesignation, Ronna, Ronto, Seconds, Tebi, Temperature,
-      TemperatureScale, Tera, Time, Units, Yobi, Yocto, Yotta, Zebi, Zepto, Zetta }
+      Tera, Time, Units, Yobi, Yocto, Yotta, Zebi, Zepto, Zetta }
 
 package temperatureScales:
   export quantitative.temperatureScales.{celsiusScale, fahrenheitScale, kelvinScale, rankineScale}

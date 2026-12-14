@@ -146,7 +146,7 @@ object Oidc:
     ( using algorithm:       cipher is Jose.Algorithm,
             form:            cipher is Jwk.Form,
             keyAlgorithm:    cipher is KeyAlgorithm,
-            erased weakness: ProcessingPermit[Weakness[cipher]],
+            erased weakness: Permit.Processing[Weakness[cipher]],
             sha256:          Hash in Sha2[256],
             sha384:          Hash in Sha2[384],
             sha512:          Hash in Sha2[512],

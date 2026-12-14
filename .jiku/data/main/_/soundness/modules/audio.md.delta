@@ -1,5 +1,9 @@
 jiku 2 release
 
+@ 0 2 0 12547ff464318784140dc13d4c9566b5
++ Out.println(summon[Stereo is Audio.ChannelLayout].channels.show)
++ Out.println(summon[Surround[6] is Audio.ChannelLayout].channels.show)
+
 @ 0 2 0 1854f39e8c4d8d10091b05ea24ef21e1
 + configuration are given as the form and its flags, which are `Pcm.Flag.Rate`, `Pcm.Flag.Bits` and
 + `Pcm.Flag.Chunk`:

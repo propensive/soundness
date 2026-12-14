@@ -176,14 +176,14 @@ entry .paint   solves a pane tree against a `Board` once and paints every leaf i
     for an `Tui.Block`, the height the content measures; for any other board, the board's
     height), and each leaf's content or fixture is rendered into a `FlowExtent` over its
     rectangle, which is then composited onto the root and the root flushed. This is how a
-    layout is rendered into an in-memory surface for testing, or onto a `TerminalBoard`
+    layout is rendered into an in-memory surface for testing, or onto a `Board.Terminal`
     with no buffering at all.
 
     ```scala
     import soundness.*
 
     given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
-    val root = FlowExtent(TerminalBoard(8, 3), Tui.Region(0, 0, 8, 3))
+    val root = FlowExtent(Board.Terminal(8, 3), Tui.Region(0, 0, 8, 3))
 
     paint(root, stack(panel()(Out.print(t"top")), panel()(Out.print(t"bottom"))))
     root.render   // t"top     \nbottom  \n        "
@@ -1585,7 +1585,7 @@ entry .FlowExtent   a `Board` confined to a rectangle of a parent surface, backe
       import soundness.*
 
       given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
-      val flow = FlowExtent(TerminalBoard(3, 2), Tui.Region(0, 0, 3, 2))
+      val flow = FlowExtent(Board.Terminal(3, 2), Tui.Region(0, 0, 3, 2))
       flow.put(t"abcdefghi")
       flow.render   // t"def\nghi": the grid scrolled
 
@@ -1596,7 +1596,7 @@ entry .FlowExtent   a `Board` confined to a rectangle of a parent surface, backe
       The grid-backed members it shares with the roots — `width`, `height`, `move`, `put`
       (for `Text` or `Teletype`, so color survives), `clear`, `clearLine`, `invalidate`
       and `render`, which reads the grid back as plain text with rows joined by newlines —
-      are inherited from the common surface. A `FlowExtent` over a `TerminalBoard` is the
+      are inherited from the common surface. A `FlowExtent` over a `Board.Terminal` is the
       root the tests paint into and read back with `render`.
   refer ultimatum.Extent
   refer ultimatum.paint
@@ -1811,7 +1811,7 @@ entry .Form   the interactive driver: re-solves, repaints and routes events over
       import soundness.*
 
       given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
-      val root = FlowExtent(TerminalBoard(10, 4), Tui.Region(0, 0, 10, 4))
+      val root = FlowExtent(Board.Terminal(10, 4), Tui.Region(0, 0, 10, 4))
 
       val events = List
         ( Keypress.CharKey('h'), Keypress.CharKey('i'),

@@ -43,7 +43,7 @@ import ultimatum.Tui
 
 object Tests extends Suite("tui", m"Ultimatum Tests"):
   def run(): Unit =
-    suite(m"TerminalBoard"):
+    suite(m"Board.Terminal"):
       // Capture everything a surface writes into an in-memory buffer.
       def captured(block: Stdio ?=> Unit): Text =
         val bytes = ji.ByteArrayOutputStream()
@@ -53,22 +53,22 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
 
       test(m"move emits an absolute CSI cursor-position sequence"):
         captured: stdio ?=>
-          TerminalBoard(80, 24).move(10.z, 5.z)
+          Board.Terminal(80, 24).move(10.z, 5.z)
       . assert(_ == t"\e[6;11H")
 
       test(m"move then put places text at the position"):
         captured: stdio ?=>
-          val surface = TerminalBoard(80, 24)
+          val surface = Board.Terminal(80, 24)
           surface.move(10.z, 5.z)
           surface.put(t"X")
       . assert(_ == t"\e[6;11HX")
 
       test(m"clear erases the whole display"):
-        captured(TerminalBoard(80, 24).clear())
+        captured(Board.Terminal(80, 24).clear())
       . assert(_ == t"\e[2J")
 
       test(m"hiding the cursor emits the DECTCEM reset"):
-        captured(TerminalBoard(80, 24).cursor(false))
+        captured(Board.Terminal(80, 24).cursor(false))
       . assert(_ == t"\e[?25l")
 
     suite(m"FlowExtent"):
@@ -76,7 +76,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
       // the parent surface is unused.
       def extent(width: Int, height: Int): FlowExtent^ =
         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
-        FlowExtent(TerminalBoard(width, height), Region(0, 0, width, height))
+        FlowExtent(Board.Terminal(width, height), Region(0, 0, width, height))
 
       test(m"text wraps at the rectangle's width"):
         val flow = extent(3, 2)
@@ -125,7 +125,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
       test(m"flush paints the grid onto the parent at the region's offset"):
         val bytes = ji.ByteArrayOutputStream()
         given Stdio = Stdio(ji.PrintStream(bytes, true), null, null, termcapDefinitions.basicTermcap)
-        val flow = FlowExtent(TerminalBoard(80, 24), Region(2, 1, 3, 1))
+        val flow = FlowExtent(Board.Terminal(80, 24), Region(2, 1, 3, 1))
         flow.put(t"xy")
         flow.flush()
         String(bytes.toByteArray.nn, "UTF-8").tt
@@ -272,7 +272,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
         val bytes = ji.ByteArrayOutputStream()
         given Stdio = Stdio(ji.PrintStream(bytes, true), null, null, termcapDefinitions.basicTermcap)
 
-        paint(TerminalBoard(4, 1), strip(panel()(Out.print(t"AA")), panel()(Out.print(t"BB"))))
+        paint(Board.Terminal(4, 1), strip(panel()(Out.print(t"AA")), panel()(Out.print(t"BB"))))
 
         String(bytes.toByteArray.nn, "UTF-8").tt
       . assert(_ == t"\e[1;1HAA\e[1;3HBB")
@@ -283,7 +283,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
 
         // "HELLO" in a 2x1 panel wraps and scrolls until only "O" remains; the
         // sibling panel's "X" is unaffected, so neither bleeds past column 2.
-        paint(TerminalBoard(4, 1), strip(panel()(Out.print(t"HELLO")), panel()(Out.print(t"X"))))
+        paint(Board.Terminal(4, 1), strip(panel()(Out.print(t"HELLO")), panel()(Out.print(t"X"))))
 
         String(bytes.toByteArray.nn, "UTF-8").tt
       . assert(_ == t"\e[1;1HO \e[1;3HX ")
@@ -352,7 +352,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
       // the composed screen.
       test(m"TAB moves focus so typing lands in the right panel"):
         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
-        val root = FlowExtent(TerminalBoard(10, 4), Region(0, 0, 10, 4))
+        val root = FlowExtent(Board.Terminal(10, 4), Region(0, 0, 10, 4))
 
         val events = List
          ( Keypress.CharKey('h'), Keypress.CharKey('i'),
@@ -369,7 +369,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
       // pushed from row 2 down to row 3.
       test(m"a growing editor re-tiles and pushes its sibling down"):
         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
-        val root = FlowExtent(TerminalBoard(10, 4), Region(0, 0, 10, 4))
+        val root = FlowExtent(Board.Terminal(10, 4), Region(0, 0, 10, 4))
         val events = List.fill(21)(Keypress.CharKey('a')) + List(Keypress.Escape)
         Form(root, Occupancy.Fullscreen, stack(editor(), editor())).run(events.iterator)
         root.render
@@ -1014,7 +1014,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
       // yields a Redraw to wake it), and confirm the layout re-tiles to include it.
       test(m"a form picks up a pane appended while it runs"):
         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
-        val root = FlowExtent(TerminalBoard(10, 2), Region(0, 0, 10, 2))
+        val root = FlowExtent(Board.Terminal(10, 2), Region(0, 0, 10, 2))
         val panes = Panes(panel()(Out.print(t"A")))
 
         val events = new Iterator[Terminal.Event]:
@@ -1088,7 +1088,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
     suite(m"Focus indication"):
       def grid(): FlowExtent^ =
         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
-        FlowExtent(TerminalBoard(12, 2), Region(0, 0, 12, 2))
+        FlowExtent(Board.Terminal(12, 2), Region(0, 0, 12, 2))
 
       def captured(block: Stdio ?=> Unit): Text =
         val bytes = ji.ByteArrayOutputStream()
@@ -1110,19 +1110,19 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
 
       test(m"a focused editor shows the hardware cursor"):
         captured: stdio ?=>
-          EditorField(LineEditor(t"hi")).render(TerminalBoard(20, 1), true)
+          EditorField(LineEditor(t"hi")).render(Board.Terminal(20, 1), true)
       . assert(_.s.contains("\u001B[?25h"))
 
       test(m"an unfocused editor hides the hardware cursor"):
         captured: stdio ?=>
-          EditorField(LineEditor(t"hi")).render(TerminalBoard(20, 1), false)
+          EditorField(LineEditor(t"hi")).render(Board.Terminal(20, 1), false)
       . assert(_.s.contains("\u001B[?25l"))
 
       // Tabbing focus away from the menu must repaint it, so its marker updates
       // from `>` to `·` (a regression: only the panel gaining focus was redrawn).
       test(m"a panel that loses focus is repainted so its marker updates"):
         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
-        val root = FlowExtent(TerminalBoard(12, 3), Region(0, 0, 12, 3))
+        val root = FlowExtent(Board.Terminal(12, 3), Region(0, 0, 12, 3))
         val pane = stack(menu(List(t"alpha", t"beta"), t"alpha"), editor())
         Form(root, Occupancy.Fullscreen, pane).run(Iterator(Keypress.Tab, Keypress.Escape))
         root.render
@@ -1131,7 +1131,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
     suite(m"Borders"):
       def render(width: Int, height: Int)(pane: Pane): Text =
         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
-        val root = FlowExtent(TerminalBoard(width, height), Region(0, 0, width, height))
+        val root = FlowExtent(Board.Terminal(width, height), Region(0, 0, width, height))
         paint(root, pane)
         root.render
 
@@ -1430,7 +1430,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
     suite(m"Gauges in a layout"):
       def render(width: Int, height: Int)(pane: Pane): Text =
         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
-        val root = FlowExtent(TerminalBoard(width, height), Region(0, 0, width, height))
+        val root = FlowExtent(Board.Terminal(width, height), Region(0, 0, width, height))
         paint(root, pane)
         root.render
 
@@ -1440,7 +1440,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
 
       test(m"a gauge fixture paints its bar into the rectangle it is given"):
         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
-        val flow = FlowExtent(TerminalBoard(10, 1), Region(0, 0, 10, 1))
+        val flow = FlowExtent(Board.Terminal(10, 1), Region(0, 0, 10, 1))
         Gaugeable.Fixture(Reading(Fraction(0.3)))(using bars.blockBar).render(flow, false)
         flow.render
       . assert(_ == t"███░░░░░░░")
@@ -1463,7 +1463,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
         val reading = Reading(Fraction(0.0))
         val fixture = Gaugeable.Fixture(reading)(using bars.blockBar)
-        val flow = FlowExtent(TerminalBoard(8, 1), Region(0, 0, 8, 1))
+        val flow = FlowExtent(Board.Terminal(8, 1), Region(0, 0, 8, 1))
         reading() = Fraction(0.5)
         fixture.render(flow, false)
         flow.render
@@ -1711,7 +1711,8 @@ object ResizableRoot:
     var height: Int = initialHeight
 
 class ResizableRoot(size: ResizableRoot.Size)(using Stdio) extends Board:
-  private val flow = FlowExtent(TerminalBoard(size.width, size.height), Region(0, 0, size.width, size.height))
+  private val flow =
+    FlowExtent(Board.Terminal(size.width, size.height), Region(0, 0, size.width, size.height))
 
   def width: Int = size.width
   def height: Int = size.height

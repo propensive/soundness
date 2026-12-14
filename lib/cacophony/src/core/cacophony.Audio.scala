@@ -52,6 +52,9 @@ private[cacophony] given audioEncodingDiscernible: (jss.AudioFormat.Encoding is 
   scala.Universal.cast[jss.AudioFormat.Encoding is Discernible](proscenium.Equatable.Universal)
 
 object Audio:
+  trait ChannelLayout extends Typeclass:
+    def channels: Int
+
   def apply[streamable: Streamable by Data over Credit](input: streamable)
   :   Audio raises Audio.Error =
 

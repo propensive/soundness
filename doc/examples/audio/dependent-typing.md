@@ -9,12 +9,12 @@ compile
 frame
   label Two channels
   code
-      val channels = summon[Stereo is ChannelLayout].channels
+      val channels = summon[Stereo is Audio.ChannelLayout].channels
 frame
   label Six channels
   highlight Surround[6]  the count is part of the type
   code
-      val channels = summon[Surround[6] is ChannelLayout].channels
+      val channels = summon[Surround[6] is Audio.ChannelLayout].channels
 ##
 ```
 

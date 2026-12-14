@@ -184,7 +184,7 @@ case class Jws
   // Checks the signature against a public key, and gives the payload if it verifies.
   def verify[cipher <: Cipher](key: PublicKey[cipher])
     ( using algorithm:       cipher is Jose.Algorithm,
-            erased weakness: ProcessingPermit[Weakness[cipher]],
+            erased weakness: Permit.Processing[Weakness[cipher]],
             tactic:          Tactic[Jose.Error],
             diagnostics:     Diagnostics )
   :   Data =
@@ -204,7 +204,7 @@ case class Jws
   // Checks the MAC against a symmetric key, and gives the payload if it verifies.
   def verify[cipher <: Cipher](key: SymmetricKey[cipher]^)
     ( using algorithm:       cipher is Jose.Algorithm,
-            erased weakness: ProcessingPermit[Weakness[cipher]],
+            erased weakness: Permit.Processing[Weakness[cipher]],
             tactic:          Tactic[Jose.Error],
             diagnostics:     Diagnostics )
   :   Data =
