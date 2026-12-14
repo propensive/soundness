@@ -35,10 +35,11 @@ package harlequin
 import anticipation.*
 import vacuous.*
 
-enum Depth derives Discernible:
-  case Tokenized, Typechecked, Compiled
-
 object Highlight:
+  // How far highlighting goes: tokens alone, or the types and symbols a compiler infers.
+  enum Depth derives Discernible:
+    case Tokenized, Typechecked, Compiled
+
   given default: Highlight = highlighting.tokenizedScala
 
   // What typechecked or compiled highlighting needs of a compiler: its command-line arguments, a
@@ -56,10 +57,10 @@ object Highlight:
     def context(): Optional[dotty.tools.dotc.core.Contexts.Context] = Unset
 
 trait Highlight:
-  def depth: Depth
+  def depth: Highlight.Depth
   def compilation: Optional[Highlight.Compilation]
 
 package highlighting:
   given tokenizedScala: Highlight = new Highlight:
-    def depth: Depth = Depth.Tokenized
+    def depth: Highlight.Depth = Highlight.Depth.Tokenized
     def compilation: Optional[Highlight.Compilation] = Unset

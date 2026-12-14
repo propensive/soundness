@@ -42,7 +42,7 @@ import harlequin.Fragment
 
 import ambience.systems.javaBaseSystem
 import proscenium.dysasymptotics.linearSize
-import harlequin.SourceCode.Token
+import harlequin.SourceCode.{Accent, Token}
 
 // A top-level definition, for the qualified name of a completion: its `$package` carrier is
 // its package.

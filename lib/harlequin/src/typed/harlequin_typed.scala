@@ -71,15 +71,15 @@ package highlighting:
   // top-level names it defines stay in scope there until the next snippet replaces them.
   given sessionScala(using frontend: Scalac.Session.Frontend): Highlight =
     new Highlight:
-      def depth: Depth = Depth.Typechecked
+      def depth: Highlight.Depth = Highlight.Depth.Typechecked
       val compilation: Optional[Highlight.Compilation] = SessionCompilation(frontend)
 
   given typecheckedScala(using scalac: Scalac[?, ?], classpath: LocalClasspath): Highlight =
     new Highlight:
-      def depth: Depth = Depth.Typechecked
+      def depth: Highlight.Depth = Highlight.Depth.Typechecked
       val compilation: Optional[Highlight.Compilation] = ScalacCompilation(scalac, classpath)
 
   given compiledScala(using scalac: Scalac[?, ?], classpath: LocalClasspath): Highlight =
     new Highlight:
-      def depth: Depth = Depth.Compiled
+      def depth: Highlight.Depth = Highlight.Depth.Compiled
       val compilation: Optional[Highlight.Compilation] = ScalacCompilation(scalac, classpath)
