@@ -1,0 +1,82 @@
+jiku 2 language
+
+@ 0 12 0 1ae35d1c218942b81b5eb9c78d475e2c
++         Un `Long` opaco: l'offset assoluto nello stream al quale è stato chiamato
++         `Cursor#mark`. I mark sopravvivono alla compattazione, poiché sono posizioni nello
++         stream e non indici nel buffer, ma un mark si può prendere solo all'interno di
++         `Cursor#hold`, che mantiene la sua regione nel buffer. Due mark delimitano un `grab`, un
++         `clone` o uno `slice`, e `cue` torna a uno di essi. `Mark.Initial` è la posizione zero. I
++         mark si confrontano per offset. `Mark` è esportato anche a livello di package, come
++         `zephyrine.Mark`.
++     entry .Initial   il mark all'inizio dello stream: offset zero
++     entry .unsafeAt   un mark a un offset assoluto nello stream, che nessuna chiamata a `mark` ha fornito
++         Prende `using Unsafe`: che una posizione calcolata a partire da un mark sia all'interno
++         della regione trattenuta lo garantisce solo la parola del chiamante.
++     entry .comparable   i mark si confrontano e si ordinano per il loro offset assoluto
++   entry .Offset   una riga e una colonna impacchettate in un unico `Long`, registrate per ogni mark quando la lineazione è attiva
+
+@ 0 19 0 0d033b35fc7ac68409d29f11ca34d150
++         `Offset(line, column)` impacchetta due ordinali in un `Long`; `Cursor#offset(mark)`
++         recupera l'offset registrato quando è stato preso un mark, così che `cue` ripristini la
++         riga e la colonna insieme alla posizione. Gli offset si confrontano per il loro valore
++         impacchettato. `Offset` è esportato anche a livello di package, come
++         `zephyrine.Offset`.
++     entry .apply   un offset da una riga e una colonna, entrambe ordinali
++     entry .comparable   gli offset si confrontano per il loro valore impacchettato
++   entry .absolute   l'offset assoluto nello stream di un `Mark`, come `Long`
++   entry .line   la riga di un `Offset`, come ordinale
++   entry .column   la colonna di un `Offset`, come ordinale
++   entry .Held   la prova che un hold è aperto, richiesta da `mark`
++       Un token senza stato: `Cursor#mark` prende un `using Cursor.Held`, che solo
++       `Cursor#hold` (e `.lookahead`) forniscono, quindi un mark si può prendere solo dove la
++       compattazione non può scartare la regione marcata. Un'unica istanza serve ogni hold, e non è
++       pubblica.
++   entry .unsafeHeld   il token `Cursor.Held` senza un hold, per un parser che tiene aperto un proprio hold
++       Prende `using Unsafe`. Un parser che apre un solo hold e, dai propri metodi, prende mark, vi
++       ritorna ed estrae ciò che delimitano non può passare il token a ciascuno come parametro; chi
++       chiama questo metodo garantisce che un hold è aperto sul cursore con cui il token è usato.
++   entry .Loader   il tipo del thunk di caricamento: `() => Optional[data]`, un chunk per chiamata e `Unset` alla fine
++   entry .Filler   una strategia di refill che scrive direttamente nel buffer del cursore, scavalcando il protocollo a chunk
+
+@ 0 4 0 1372c0b88850a2ca122d116f822d1d78
+
+@ 0 19 0 04a9d9e4e73d51a51b88c7172aa99270
++   entry #consume   confronta una stringa letterale elemento per elemento, eseguendo `otherwise` alla prima mancata corrispondenza
++       Una macro: `cursor.consume(fail())("--")` si espande in un `next()` e un confronto per
++       ogni carattere del letterale, che deve essere una costante. Ogni carattere è confrontato
++       *dopo* un `next()`, quindi il cursore deve trovarsi sull'elemento che precede il
++       letterale quando la si chiama, e si trova sull'ultimo carattere del letterale dopo. Ogni
++       passo usa `next()`, quindi non è sicura per i byte finali di un messaggio su uno stream
++       attivo.
++   entry #mark   la posizione corrente come `Cursor.Mark`, presa all'interno di un hold
++       Richiede un `Cursor.Held`, che solo `#hold` e `.lookahead` forniscono. Quando la
++       lineazione è attiva, la riga e la colonna sono registrate accanto al mark, in array
++       paralleli senza boxing, così che `#cue` possa ripristinarle.
++   entry #offset   la riga e la colonna registrate quando è stato preso un mark, lette all'interno di un hold
++   entry #cue   riporta il cursore a un mark, ripristinandone la riga e la colonna
++       Il mark deve trovarsi all'interno dell'hold corrente, poiché solo una regione trattenuta
++       è garantita essere ancora nel buffer.
++   entry #hold   esegue un'azione con il buffer fissato dalla posizione corrente, così che si possano prendere mark
++       Dall'inizio dell'hold più esterno fino alla sua fine, la compattazione non può scartare
++       nulla dopo l'inizio dell'hold, quindi ogni mark preso al suo interno è ancora nel buffer;
++       gli hold annidati condividono il fissaggio esterno. Gli hold sono chiusi, e i mark
++       rilasciati, quando quello più esterno ritorna. Un hold che si estende su una regione
++       molto lunga la tiene tutta in memoria.
+
+@ 0 13 0 178dbc27712627a70781c767b66baa38
++   entry #grab   gli elementi tra due mark, materializzati come un unico valore del mezzo
++       Un valore vuoto quando i mark coincidono o sono invertiti. Entrambi i mark devono
++       trovarsi nell'hold corrente.
++   entry #slice   presta a una lambda la memoria, l'offset e la lunghezza tra due mark, senza copia
++       La lambda non deve trattenere il riferimento alla memoria, che la compattazione può
++       invalidare dopo la chiamata. Richiede un `Cursor.Held`, come `#grab`.
++   entry #clone   copia gli elementi tra due mark in un builder del tipo `Target` del mezzo
++       Per `Text` il bersaglio è un `java.lang.StringBuilder`, per `Data` un
++       `ByteArrayOutputStream`. Richiede un `Cursor.Held`, come `#grab`.
++   entry #take   i successivi `length` elementi come un unico valore, oppure `otherwise` se la sorgente termina prima
++       Rende presente ogni elemento prima di consumarlo e non esegue mai un refill dopo
++       l'ultimo, quindi è sicuro per i byte finali di un messaggio su uno stream attivo (la
++       maschera e poi il payload di un frame WebSocket, che arrivano un byte per chunk). Se lo
++       stream termina in anticipo, produce `otherwise`.
+
+@ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5

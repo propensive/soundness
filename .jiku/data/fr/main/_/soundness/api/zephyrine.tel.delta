@@ -1,0 +1,54 @@
+jiku 2 language
+
+@ 0 7 0 131dda5f5e6fc0b80e255d9209d44c60
++     detail
++         Un `Long` opaque : la position absolue dans le flux à laquelle `Cursor#mark` a été
++         appelée. Les marques survivent au compactage, puisque ce sont des positions dans le flux
++         et non des indices dans le tampon, mais une marque ne peut être prise qu'à l'intérieur de
++         `Cursor#hold`, qui garde sa région en tampon. Deux marques délimitent un `grab`, un
++         `clone` ou un `slice`, et `cue` revient à l'une d'elles. `Mark.Initial` est la position
++         zéro. Les marques se comparent par leur position. `Mark` est aussi exporté au niveau du
++         package, sous le nom `zephyrine.Mark`.
+
+@ 0 3 0 09d73e0615bfcc330da768756bfc1b7a
++     entry .unsafeAt
++       info
++           une marque à une position absolue dans le flux, qu'aucun appel à `mark` n'a donnée
++       detail
++           Prend `using Unsafe` : une position calculée à partir d'une marque ne se trouve dans la
++           région retenue que sur la parole de son appelant.
+
+@ 0 7 0 13da1128e8098148199943e85bae163e
++     detail
++         Un jeton sans état : `Cursor#mark` prend un `using Cursor.Held`, que seuls `Cursor#hold`
++         (et `.lookahead`) fournissent, si bien qu'une marque ne peut être prise que là où le
++         compactage ne peut pas abandonner la région marquée. Une seule instance sert à
++         tous les holds, et elle n'est pas publique.
++   entry .unsafeHeld
++     info
++         le jeton `Cursor.Held` sans hold, pour un analyseur qui garde son propre hold ouvert
++     detail
++         Prend `using Unsafe`. Un analyseur qui ouvre un seul hold et qui marque, revient aux
++         marques et extrait depuis ses propres méthodes ne peut pas passer le jeton à chacune en
++         paramètre ; quiconque appelle cette méthode garantit qu'un hold est ouvert sur le curseur
++         avec lequel le jeton est utilisé.
+
+@ 0 4 0 1372c0b88850a2ca122d116f822d1d78
+
+@ 0 1 0 01e0cf87b919c3f21ed72d6056263015
++   entry #offset
++     info
++         la ligne et la colonne enregistrées au moment où une marque a été prise, lues à l'intérieur
++         d'un hold
+
+@ 0 2 0 025300221112ae0604c0b3dcca0e4293
++     detail
++         La lambda ne doit pas retenir la référence au stockage, que le compactage peut invalider
++         après l'appel. Exige un `Cursor.Held`, comme `#grab`.
+
+@ 0 1 0 165b8c1120e025cc11a4709862b033e9
++         Exige un `Cursor.Held`, comme `#grab`.
+
+@ 0 4 0 068dacff5ca3a778158290949fde6cac
+
+@ 0 1 0 10580d6e9717ee79082fa668b7f5f999

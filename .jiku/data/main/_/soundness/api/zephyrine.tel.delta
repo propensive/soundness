@@ -1,0 +1,25 @@
+jiku 2 release
+
+@ 0 1 0 109a262f8d8db24d1970194c29c89326
++         is position zero. Marks compare by offset.
+
+@ 0 1 0 1cbbce4faa7383b401127bdeeef0ebb0
++     entry .unsafeAt   a mark at an absolute stream offset, which no `mark` call gave
++         Takes `using Unsafe`: a position computed from a mark is within the held region only
++         on its caller's word.
+
+@ 0 2 0 154c918dc7ddfdbc01cb30493b148135
++       the marked region. One instance serves every hold, and it is not public.
++   entry .unsafeHeld   the `Cursor.Held` token without a hold, for a parser which keeps its own hold open
++       Takes `using Unsafe`. A parser which opens one hold and marks, cues and grabs from its
++       own methods cannot pass the token to each as a parameter; whoever calls this vouches
++       that a hold is open on the cursor the token is used with.
+
+@ 0 1 0 1d36d5a7424e88651f7b2f489289b32e
++   entry #offset   the line and column recorded when a mark was taken, read inside a hold
+
+@ 0 1 0 124f44b3b280b7a50204685de503c26f
++       the call. Needs a `Cursor.Held`, as `#grab` does.
+
+@ 1 0 0 093b00637ac46fa31b7bcb240c5584d3
++       Needs a `Cursor.Held`, as `#grab` does.

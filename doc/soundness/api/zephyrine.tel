@@ -242,10 +242,12 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
         survive compaction, since they are stream positions rather than buffer indices, but a
         mark may be taken only inside `Cursor#hold`, which keeps its region buffered. Two
         marks bound a `grab`, a `clone` or a `slice`, and `cue` returns to one. `Mark.Initial`
-        is position zero; `Mark(absolute)` makes one from an offset. Marks compare by offset.
+        is position zero. Marks compare by offset.
         `Mark` is also exported at the package level, as `zephyrine.Mark`.
     entry .Initial   the mark at the start of the stream: offset zero
-    entry .apply   a mark at an absolute stream offset
+    entry .unsafeAt   a mark at an absolute stream offset, which no `mark` call gave
+        Takes `using Unsafe`: a position computed from a mark is within the held region only
+        on its caller's word.
     entry .comparable   marks compare and sort by their absolute offset
   entry .Offset   a line and column packed into one `Long`, recorded for each mark when lineation is active
     detail
@@ -261,8 +263,11 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
   entry .Held   the witness that a hold is open, required by `mark`
       A stateless token: `Cursor#mark` takes a `using Cursor.Held`, which only `Cursor#hold`
       (and `.lookahead`) provide, so a mark can only be taken where compaction cannot drop
-      the marked region. One shared instance, `.shared`, serves every hold.
-  entry .shared   the one `Cursor.Held` instance every hold supplies
+      the marked region. One instance serves every hold, and it is not public.
+  entry .unsafeHeld   the `Cursor.Held` token without a hold, for a parser which keeps its own hold open
+      Takes `using Unsafe`. A parser which opens one hold and marks, cues and grabs from its
+      own methods cannot pass the token to each as a parameter; whoever calls this vouches
+      that a hold is open on the cursor the token is used with.
   entry .Loader   the loader thunk type: `() => Optional[data]`, a chunk per call and `Unset` at the end
   entry .Filler   a refill strategy writing straight into the cursor's buffer, bypassing the chunk protocol
     detail
@@ -533,7 +538,7 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
       Needs a `Cursor.Held`, which only `#hold` and `.lookahead` provide. When lineation is
       active the line and column are recorded beside the mark, in unboxed parallel arrays,
       so `#cue` can restore them.
-  entry #offset   the line and column recorded when a mark was taken
+  entry #offset   the line and column recorded when a mark was taken, read inside a hold
   entry #cue   returns the cursor to a mark, restoring its line and column
       The mark must lie within the current hold, since only a held region is guaranteed to
       still be buffered.
@@ -558,9 +563,10 @@ entry .Cursor   a position over a buffered sequence of bytes, chars or records, 
       current hold.
   entry #slice   lends the storage, offset and length between two marks to a lambda, zero-copy
       The lambda must not retain the storage reference, which compaction may invalidate after
-      the call.
+      the call. Needs a `Cursor.Held`, as `#grab` does.
   entry #clone   copies the elements between two marks into a builder of the medium's `Target` type
       For `Text` the target is a `java.lang.StringBuilder`, for `Data` a `ByteArrayOutputStream`.
+      Needs a `Cursor.Held`, as `#grab` does.
   entry #take   the next `length` elements as one value, or `otherwise` if the source ends first
       Makes each element present before consuming it and never refills after the last, so it
       is safe for the final bytes of a message on a live stream (a WebSocket frame's mask

@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 12 0 1ae35d1c218942b81b5eb9c78d475e2c
++         Opak bir `Long`: `Cursor#mark` çağrıldığı andaki mutlak akış ofseti. İşaretler
++         arabellek indeksleri değil akış konumları olduklarından kompaktlamadan sağ çıkar; ancak bir
++         işaret yalnızca bölgesini arabellekte tutan `Cursor#hold` içinde alınabilir. İki
++         işaret bir `grab`, `clone` ya da `slice` işlemini sınırlar ve `cue` birine geri döner. `Mark.Initial`
++         sıfır konumudur. İşaretler ofsete göre karşılaştırılır.
++         `Mark` ayrıca paket düzeyinde `zephyrine.Mark` olarak dışa aktarılır.
++     entry .Initial   akışın başındaki işaret: sıfır ofseti
++     entry .unsafeAt   hiçbir `mark` çağrısının vermediği, mutlak bir akış ofsetindeki işaret
++         `using Unsafe` alır: bir işaretten hesaplanan bir konumun tutulan bölgenin içinde olduğu
++         yalnızca çağıranın sözüne dayanır.
++     entry .comparable   işaretler mutlak ofsetlerine göre karşılaştırılır ve sıralanır
++   entry .Offset   satırlama etkinken her işaret için kaydedilen, tek bir `Long` içine paketlenmiş satır ve sütun
+
+@ 0 19 0 0d033b35fc7ac68409d29f11ca34d150
++         `Offset(line, column)` iki sıra sayısını bir `Long` içine paketler; `Cursor#offset(mark)` bir işaret
++         alındığında kaydedilen ofseti arar; böylece `cue`, konumla birlikte satırı ve
++         sütunu da geri yükler. Ofsetler paketlenmiş değerlerine göre karşılaştırılır. `Offset`
++         ayrıca paket düzeyinde `zephyrine.Offset` olarak dışa aktarılır.
++     entry .apply   her ikisi de sıra sayısı olan bir satır ve bir sütundan oluşan ofset
++     entry .comparable   ofsetler paketlenmiş değerlerine göre karşılaştırılır
++   entry .absolute   bir `Mark`'ın mutlak akış ofseti, `Long` olarak
++   entry .line   bir `Offset`'in satırı, sıra sayısı olarak
++   entry .column   bir `Offset`'in sütunu, sıra sayısı olarak
++   entry .Held   bir tutmanın açık olduğunun tanığı; `mark` için gereklidir
++       Durumsuz bir belirteç: `Cursor#mark` bir `using Cursor.Held` alır ve bunu yalnızca `Cursor#hold`
++       (ve `.lookahead`) sağlar; böylece bir işaret yalnızca kompaktlamanın işaretlenmiş bölgeyi atamayacağı
++       yerde alınabilir. Tek bir örnek her tutmaya hizmet eder ve bu örnek herkese açık değildir.
++   entry .unsafeHeld   tutma olmadan `Cursor.Held` belirteci; kendi tutmasını açık tutan bir ayrıştırıcı için
++       `using Unsafe` alır. Tek bir tutma açan ve kendi yöntemlerinden işaret alan, işarete dönen ve
++       aradaki öğeleri alan bir ayrıştırıcı, belirteci bunların her birine parametre olarak geçiremez;
++       bunu çağıran, belirtecin kullanıldığı imleçte bir tutmanın açık olduğuna kefil olur.
++   entry .Loader   yükleyici thunk türü: `() => Optional[data]`, her çağrıda bir öbek ve sonda `Unset`
++   entry .Filler   öbek protokolünü atlayarak doğrudan imlecin arabelleğine yazan bir yeniden doldurma stratejisi
+
+@ 0 4 0 1372c0b88850a2ca122d116f822d1d78
+
+@ 0 19 0 04a9d9e4e73d51a51b88c7172aa99270
++   entry #consume   bir dize sabitini öğe öğe eşleştirir; ilk uyuşmazlıkta `otherwise` çalıştırır
++       Bir makro: `cursor.consume(fail())("--")`, sabit olması gereken dizgedeki her karakter için
++       tek bir `next()` ve karşılaştırmaya açılır. Her karakter bir `next()` *sonrasında*
++       karşılaştırılır; bu yüzden çağrıldığında imleç sabitten önceki öğenin üzerinde durmalıdır
++       ve sonrasında sabitin son karakterinin üzerinde durur. Her adım `next()` kullandığından
++       canlı bir akışta bir iletinin son baytları için güvenli değildir.
++   entry #mark   bir tutma içinde alınan, `Cursor.Mark` olarak geçerli konum
++       Yalnızca `#hold` ve `.lookahead`'in sağladığı bir `Cursor.Held` gerektirir. Satırlama
++       etkinken satır ve sütun, kutulanmamış paralel dizilerde işaretin yanına kaydedilir;
++       böylece `#cue` onları geri yükleyebilir.
++   entry #offset   bir işaret alındığında kaydedilen, bir tutma içinde okunan satır ve sütun
++   entry #cue   imleci bir işarete döndürür, satırını ve sütununu geri yükler
++       İşaret geçerli tutmanın içinde bulunmalıdır, çünkü yalnızca tutulan bir bölgenin hâlâ
++       arabellekte olması güvence altındadır.
++   entry #hold   arabelleği geçerli konumdan itibaren sabitleyerek bir eylem çalıştırır; böylece işaret alınabilir
++       En dıştaki tutmanın başlangıcından bitişine dek kompaktlama tutmanın başlangıcından sonraki hiçbir şeyi
++       atamaz; böylece içeride alınan her işaret hâlâ arabellektedir; iç içe tutmalar
++       dıştaki sabitlemeyi paylaşır. En dıştaki döndüğünde tutmalar kapatılır ve işaretler serbest bırakılır.
++       Çok uzun bir bölgeyi kapsayan bir tutma, bölgenin tamamını bellekte tutar.
+
+@ 0 13 0 178dbc27712627a70781c767b66baa38
++   entry #grab   iki işaret arasındaki öğeler, ortamın tek bir değeri olarak somutlaştırılmış biçimde
++       İşaretler çakıştığında ya da ters sırada olduğunda boş bir değer. Her iki işaret de
++       geçerli tutmanın içinde bulunmalıdır.
++   entry #slice   iki işaret arasındaki depolamayı, ofseti ve uzunluğu kopyasız olarak bir lambdaya ödünç verir
++       Lambda, kompaktlamanın çağrıdan sonra geçersiz kılabileceği depolama başvurusunu
++       saklamamalıdır. `#grab` gibi bir `Cursor.Held` gerektirir.
++   entry #clone   iki işaret arasındaki öğeleri ortamın `Target` türünden bir oluşturucuya kopyalar
++       `Text` için hedef bir `java.lang.StringBuilder`, `Data` için bir `ByteArrayOutputStream`'dir.
++       `#grab` gibi bir `Cursor.Held` gerektirir.
++   entry #take   sonraki `length` öğe tek bir değer olarak; kaynak önce biterse `otherwise`
++       Her öğeyi tüketmeden önce mevcut hale getirir ve sonuncudan sonra asla yeniden doldurmaz; bu yüzden
++       canlı bir akışta bir iletinin son baytları için güvenlidir (bir WebSocket çerçevesinin maskesi
++       ve ardından yükü, her öbekte bir bayt gelerek). Akış erken biterse `otherwise` verir.
+
+@ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5

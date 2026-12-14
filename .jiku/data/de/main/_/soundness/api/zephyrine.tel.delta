@@ -1,0 +1,83 @@
+jiku 2 language
+
+@ 0 12 0 1ae35d1c218942b81b5eb9c78d475e2c
++         Ein opaker `Long`: der absolute Stream-Offset, an dem `Cursor#mark` aufgerufen wurde.
++         Markierungen überstehen die Kompaktierung, da sie Stream-Positionen und keine
++         Pufferindizes sind, aber eine Markierung darf nur innerhalb von `Cursor#hold` genommen
++         werden, das ihren Bereich gepuffert hält. Zwei Markierungen begrenzen ein `grab`, ein
++         `clone` oder ein `slice`, und `cue` kehrt zu einer zurück. `Mark.Initial` ist Position
++         null. Markierungen werden nach Offset verglichen. `Mark` wird auch auf Paketebene
++         exportiert, als `zephyrine.Mark`.
++     entry .Initial   die Markierung am Beginn des Streams: Offset null
++     entry .unsafeAt   eine Markierung an einem absoluten Stream-Offset, den kein `mark`-Aufruf geliefert hat
++         Nimmt `using Unsafe`: Dass eine aus einer Markierung berechnete Position innerhalb des
++         gehaltenen Bereichs liegt, verbürgt allein der Aufrufer.
++     entry .comparable   Markierungen werden nach ihrem absoluten Offset verglichen und sortiert
++   entry .Offset   eine Zeile und eine Spalte, in einen `Long` gepackt, für jede Markierung aufgezeichnet, wenn die Lineation aktiv ist
+
+@ 0 19 0 0d033b35fc7ac68409d29f11ca34d150
++         `Offset(line, column)` packt zwei Ordinalzahlen in einen `Long`; `Cursor#offset(mark)`
++         schlägt den Offset nach, der beim Nehmen einer Markierung aufgezeichnet wurde, sodass
++         `cue` Zeile und Spalte zusammen mit der Position wiederherstellt. Offsets werden nach
++         ihrem gepackten Wert verglichen. `Offset` wird auch auf Paketebene exportiert, als
++         `zephyrine.Offset`.
++     entry .apply   ein Offset aus einer Zeile und einer Spalte, beide Ordinalzahlen
++     entry .comparable   Offsets werden nach ihrem gepackten Wert verglichen
++   entry .absolute   der absolute Stream-Offset einer `Mark`, als `Long`
++   entry .line   die Zeile eines `Offset`, als Ordinalzahl
++   entry .column   die Spalte eines `Offset`, als Ordinalzahl
++   entry .Held   der Nachweis, dass ein Hold offen ist, von `mark` verlangt
++       Ein zustandsloses Token: `Cursor#mark` nimmt ein `using Cursor.Held`, das nur
++       `Cursor#hold` (und `.lookahead`) bereitstellen, sodass eine Markierung nur dort genommen
++       werden kann, wo die Kompaktierung den markierten Bereich nicht verwerfen kann. Eine
++       einzige Instanz dient jedem Hold, und sie ist nicht öffentlich.
++   entry .unsafeHeld   das `Cursor.Held`-Token ohne Hold, für einen Parser, der seinen eigenen Hold offen hält
++       Nimmt `using Unsafe`. Ein Parser, der einen einzigen Hold öffnet und aus seinen eigenen
++       Methoden heraus Markierungen nimmt, zu ihnen zurückkehrt und Elemente entnimmt, kann das
++       Token nicht jeder davon als Parameter übergeben; wer dies aufruft, verbürgt, dass auf dem
++       Cursor, mit dem das Token verwendet wird, ein Hold offen ist.
++   entry .Loader   der Typ des Lader-Thunks: `() => Optional[data]`, ein Chunk pro Aufruf und `Unset` am Ende
++   entry .Filler   eine Nachfüllstrategie, die direkt in den Puffer des Cursors schreibt und das Chunk-Protokoll umgeht
+
+@ 0 4 0 1372c0b88850a2ca122d116f822d1d78
+
+@ 0 19 0 04a9d9e4e73d51a51b88c7172aa99270
++   entry #consume   gleicht ein String-Literal Element für Element ab und führt bei der ersten Abweichung `otherwise` aus
++       Ein Makro: `cursor.consume(fail())("--")` expandiert zu einem `next()` und einem Vergleich
++       pro Zeichen des Literals, das eine Konstante sein muss. Jedes Zeichen wird *nach* einem
++       `next()` verglichen, daher muss der Cursor beim Aufruf auf dem Element vor dem Literal
++       stehen und steht danach auf dem letzten Zeichen des Literals. Jeder Schritt verwendet
++       `next()`, daher ist es für die letzten Bytes einer Nachricht auf einem aktiven Stream nicht
++       sicher.
++   entry #mark   die aktuelle Position als `Cursor.Mark`, innerhalb eines Holds genommen
++       Braucht ein `Cursor.Held`, das nur `#hold` und `.lookahead` bereitstellen. Wenn die
++       Lineation aktiv ist, werden Zeile und Spalte neben der Markierung in ungeboxten parallelen
++       Arrays aufgezeichnet, sodass `#cue` sie wiederherstellen kann.
++   entry #offset   die Zeile und Spalte, die beim Nehmen einer Markierung aufgezeichnet wurden, innerhalb eines Holds gelesen
++   entry #cue   setzt den Cursor auf eine Markierung zurück und stellt seine Zeile und Spalte wieder her
++       Die Markierung muss innerhalb des aktuellen Holds liegen, da nur ein gehaltener Bereich
++       garantiert noch gepuffert ist.
++   entry #hold   führt eine Aktion aus, während der Puffer ab der aktuellen Position festgehalten wird, sodass Markierungen genommen werden können
++       Vom Beginn des äußersten Holds bis zu seinem Ende darf die Kompaktierung nichts nach dem
++       Beginn des Holds verwerfen, sodass jede darin genommene Markierung noch gepuffert ist;
++       verschachtelte Holds teilen die äußere Festhaltung. Holds werden geschlossen und
++       Markierungen freigegeben, wenn der äußerste zurückkehrt. Ein Hold, der einen sehr langen
++       Bereich überspannt, hält diesen ganz im Speicher.
+
+@ 0 13 0 178dbc27712627a70781c767b66baa38
++   entry #grab   die Elemente zwischen zwei Markierungen, als ein einziger Wert des Mediums materialisiert
++       Ein leerer Wert, wenn die Markierungen zusammenfallen oder vertauscht sind. Beide
++       Markierungen müssen im aktuellen Hold liegen.
++   entry #slice   verleiht den Speicher, den Offset und die Länge zwischen zwei Markierungen an ein Lambda, ohne Kopie
++       Das Lambda darf die Speicherreferenz nicht behalten, da die Kompaktierung sie nach dem
++       Aufruf ungültig machen kann. Braucht ein `Cursor.Held`, wie `#grab`.
++   entry #clone   kopiert die Elemente zwischen zwei Markierungen in einen Builder vom `Target`-Typ des Mediums
++       Für `Text` ist das Ziel ein `java.lang.StringBuilder`, für `Data` ein `ByteArrayOutputStream`.
++       Braucht ein `Cursor.Held`, wie `#grab`.
++   entry #take   die nächsten `length` Elemente als ein Wert, oder `otherwise`, wenn die Quelle vorher endet
++       Stellt jedes Element bereit, bevor es konsumiert wird, und füllt nach dem letzten nie nach,
++       sodass es für die letzten Bytes einer Nachricht auf einem aktiven Stream sicher ist (die
++       Maske und dann die Nutzdaten eines WebSocket-Frames, die ein Byte pro Chunk eintreffen).
++       Endet der Stream vorzeitig, liefert es `otherwise`.
+
+@ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
