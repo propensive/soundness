@@ -207,6 +207,19 @@ object Tests extends Suite("acme", m"Chaparral tests"):
     finally secure.close()
 
   def run(): Unit =
+    // The tutorial's DNS sample, whose calls take the `Online` of `internetAccess.online` (#2760).
+    suite(m"Capture checking"):
+      test(m"An account's methods can be called with the ambient Online"):
+        demilitarize:
+          def wildcard(account: Acme.Account^): Unit =
+            val order = account.order(Nil, wildcards = List(host"verona.example"))
+
+            account.authorizations(order).each: authorization =>
+              val challenge = authorization.challenge[Acme.Dns01]
+              t"Publish ${challenge.record} as a TXT record at ${challenge.domain}"
+        . map(_.message)
+      . assert(_ == Nil)
+
     suite(m"The directory"):
       test(m"The directory names where each operation is asked for"):
         scene(): (authority, acme, files) =>
