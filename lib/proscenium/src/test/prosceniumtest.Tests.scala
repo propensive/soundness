@@ -69,7 +69,7 @@ enum Exit derives Discernible:
 
 sealed trait Lineage derives Discernible
 case object Founder extends Lineage
-case class Heir(name: String, parent: Lineage) extends Lineage derives Discernible
+case class Heir(name: String, parent: Lineage) extends Lineage
 
 // Two records which each hold the other: neither instance can be built by building the other.
 case class Montague(name: String, foes: List[Capulet]) derives Discernible
@@ -82,7 +82,7 @@ enum Omen derives Discernible:
   case Read(weight: Double)
 
 // One with no instance of its own, for which the universal one is found.
-case class Prop(name: String) derives Discernible
+case class Prop(name: String)
 
 // One with an equality of its own which is no `Discernible`, given in its companion.
 case class Cue(line: String)

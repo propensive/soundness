@@ -276,8 +276,8 @@ object Tests extends Suite("time", m"Aviation Tests"):
       test(m"Get Gregorian date"):
         given calendar: Calendar = calendars.gregorianCalendar
         val date = 2016-Jul-11
-        (date.year, date.month, date.day)
-      . assert(_ == (2016, Jul, 11))
+        (date.year, Universal.toString(date.month), date.day)
+      . assert(_ == (Year(2016), Universal.toString(Jul), Day(11)))
 
       test(m"Specify times"):
         2.01.am
@@ -2687,7 +2687,7 @@ object Tests extends Suite("time", m"Aviation Tests"):
 
       test(m"Spring-forward gap can be rejected"):
         import gapPolicies.rejectGapPolicy
-        capture(Moment(2024-Mar-31, Clockface(1, 30, 0), tz"Europe/London").instant)
+        capture[Moment.Error](Moment(2024-Mar-31, Clockface(1, 30, 0), tz"Europe/London").instant)
       . assert(_ == Moment.Error(_.Gap))
 
       test(m"Timezone(t\"NotARealZone\") raises Timezone.Error"):

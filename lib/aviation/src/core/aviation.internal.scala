@@ -154,6 +154,8 @@ object internal:
   object Day extends RegularRadix(86400.0):
     inline def apply(day: Int): Day = day
 
+    given discernible: Day is Discernible = summon[Int is Discernible]
+
     given multiplicable: Int is Multiplicable by Day.type to (Timespan of Day.type) =
       Multiplicable: (n, _) => Timespan(Day, n)
 

@@ -81,8 +81,9 @@ object settings:
   // remains.
   val fallbackEquality: Set[String] = Set
     ( // Test modules: every library now compiles strictly.
-      "adversaria.test", "aviation.test", "guillotine.test", "jacinta.test", "kaleidoscope.test",
-      "panopticon.test", "proscenium.test", "stratiform.test", "xylophone.test",
+      "adversaria.test", "jacinta.test", "kaleidoscope.test", "stratiform.test", "xylophone.test",
+      // Tests the universal instance itself: what a type with none is given, and keys of `Any`.
+      "proscenium.test",
       // `Database.lookup` expands to a map lookup whose key is typed `Any` at the call site.
       "anamnesis.test",
       // `Math` and `Mathml` have no equality, and the tests compare whole trees of them.
