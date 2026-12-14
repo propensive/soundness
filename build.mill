@@ -58,10 +58,12 @@ object settings:
 
   // Under `-Zbare-equality`, `==`, `!=`, `hashCode` and `##` are members of no type: a
   // comparison is the extension method `==` which Proscenium gives, and is made by the
-  // `Discernible` instance of its operands' type. Every module is compiled with it but these,
-  // which still have universal equality, each for the reason its group gives; a name stands
-  // for the module and its platform variants. A type compared or keyed in any other module
-  // must have a `Discernible` instance: there is no universal one to fall back to.
+  // `Discernible` instance of its operands' type. It is one of `scalaOptions`, so every module
+  // is compiled with it but these, which still have universal equality, each for the reason
+  // its group gives: each is a `BareComponent`, which takes the flag out of its options. Every
+  // benchmark module is compiled without it too (see `BaseScalaModule#universalEquality`). A
+  // name stands for the module and its platform variants. A type compared or keyed in any other module must have a `Discernible` instance:
+  // there is no universal one to fall back to.
   val universalEquality: Set[String] = Set
     ( // Built without Proscenium on the classpath (`BareComponent`), so with no `==` to take
       // the member's place, and comparing the compiler's own names and Java's nulls throughout.
@@ -106,6 +108,8 @@ object settings:
     // `-Zsemantic-diagnostics` (anthology passes it per-invocation when a tool wants
     // markup diagnostics).
     "-Zalias-captures",
+    // `==`, `!=`, `hashCode` and `##` are members of no type (see `universalEquality`).
+    "-Zbare-equality",
     "-Zdiagnostic-givens",
     // Warn where a union is formed of types which a running program cannot tell apart: an
     // `Optional` of a type which may itself be `Unset`, say. `Optional` accepts an abstract
@@ -455,23 +459,28 @@ val mergeRules: Seq[mill.javalib.Assembly.Rule] =
 
 trait BaseScalaModule extends Fork:
   override def scalaVersion = settings.scalaVersion
-  override def scalacOptions = settings.scalaOptions
+  override def scalacOptions = Task:
+    settings.scalaOptions.filterNot(universalEquality && _ == "-Zbare-equality")
+
   def consoleScalacOptions = scalacOptions()
 
-  // `-Zbare-equality` is on for every module but those `settings.universalEquality` names. It
-  // is a mandatory option, so that it reaches a module however the module composes its own
-  // `scalacOptions`.
-  // `-Zbare-equality`, unless the module is exempt: also given to a module's Scala.js and Scala
-  // Native variants, which are not `BaseScalaModule`s and compile the same sources.
-  def equalityOptions: T[Seq[String]] = Task:
+  // Whether this module is compiled without `-Zbare-equality`: it is one which
+  // `settings.universalEquality` names, or a benchmark, as a benchmark always has been. Its
+  // rivals are written as their own users write them, comparing with `==` and keying stdlib
+  // maps, and a bench file holds both sides.
+  def universalEquality: Boolean =
     val name = moduleSegments.render
-    val exempt = name.endsWith("bench") || settings.universalEquality.exists: entry =>
-      name == entry || name.startsWith(entry+".")
-    if exempt then Nil else Seq("-Zbare-equality")
 
-  // `-Zgatherable-patterns`, unless the module is one `settings.sequencePatterns` names: given
-  // as `-Zbare-equality` is, and to the same variants. A module with no `Gatherable` instance
-  // to gather with overrides this to nothing.
+    val named =
+      settings.universalEquality.exists(entry => name == entry || name.startsWith(entry+"."))
+
+    named || name.endsWith("bench")
+
+  // `-Zgatherable-patterns`, unless the module is one `settings.sequencePatterns` names. It is a
+  // mandatory option, so that it reaches a module however the module composes its own
+  // `scalacOptions`, and it is given to the module's Scala.js and Scala Native variants too,
+  // which are not `BaseScalaModule`s. A module with no `Gatherable` instance to gather with
+  // overrides this to nothing.
   def patternOptions: T[Seq[String]] = Task:
     val name = moduleSegments.render
 
@@ -488,11 +497,11 @@ trait BaseScalaModule extends Fork:
     Task.Input(Task.env.get("SOUNDNESS_UNION_CENSUS").exists(_.nonEmpty))
 
   def strictOptions: T[Seq[String]] = Task:
-    if equalityOptions().isEmpty || !unionCensusRequested() then Nil
+    if universalEquality || !unionCensusRequested() then Nil
     else Seq("-Xmacro-settings:proscenium.unionCensus")
 
   override def mandatoryScalacOptions = Task:
-    super.mandatoryScalacOptions() ++ equalityOptions() ++ patternOptions() ++ strictOptions()
+    super.mandatoryScalacOptions() ++ patternOptions() ++ strictOptions()
 
   override def assemblyRules = super.assemblyRules ++ mergeRules
 
@@ -575,7 +584,7 @@ trait PlatformCross extends BaseScalaModule:
   object js extends ScalaJSModule, Fork, SonatypeCentralPublishModule:
     def scalaVersion = settings.scalaVersion
     def scalaJSVersion = settings.scalaJsVersion
-    def scalacOptions = Task { jvm.scalacOptions() ++ jvm.equalityOptions() ++ jvm.patternOptions() ++ jvm.strictOptions() }
+    def scalacOptions = Task { jvm.scalacOptions() ++ jvm.patternOptions() ++ jvm.strictOptions() }
     def sources = jvm.jsSources
     def generatedSources = jvm.generatedSources
     def resources = jvm.resources
@@ -594,7 +603,7 @@ trait PlatformCross extends BaseScalaModule:
   object native extends ScalaModule, Fork, SonatypeCentralPublishModule:
     def scalaVersion = settings.scalaVersion
     def scalacOptions = Task:
-      (jvm.scalacOptions() ++ jvm.equalityOptions() ++ jvm.patternOptions() ++ jvm.strictOptions()) :+
+      (jvm.scalacOptions() ++ jvm.patternOptions() ++ jvm.strictOptions()) :+
         s"-Xplugin:${nativeToolchain.nscplugin().path}"
     def sources = jvm.nativeSources
     def generatedSources = jvm.generatedSources
@@ -627,9 +636,11 @@ extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
   def nativeModuleDeps = nativeDeps(moduleDeps)
 
   // A bare component sits beneath proscenium, so it has no `Gatherable` instance to receive
-  // its repeated parameters with: they stay the stdlib `Seq` the language gives them.
+  // its repeated parameters with: they stay the stdlib `Seq` the language gives them. Nor, if
+  // it is one which `settings.universalEquality` names, has it `-Zbare-equality`.
   override def scalacOptions = Task:
-    settings.scalaOptions.filterNot(_ == "-Zgatherable-varargs")
+    settings.scalaOptions.filterNot: option =>
+      option == "-Zgatherable-varargs" || universalEquality && option == "-Zbare-equality"
 
   override def patternOptions: T[Seq[String]] = Task(Nil)
 
@@ -1269,9 +1280,11 @@ object abscission extends Library:
     // compiles its own in: every option which can change generated code or how an inline
     // method expands. A caller adds the options of whatever else its classpath holds.
     def generatedSources = Task:
+      // Not `-Zbare-equality`, which this module is compiled without, as it always was.
       val options = settings.scalaOptions.filter: option =>
-        option.startsWith("-Z") || option.startsWith("-language:") ||
-          Set("-experimental", "-preview", "-Yno-flexible-types", "-Yexplicit-nulls")(option)
+        option != "-Zbare-equality" &&
+          ( option.startsWith("-Z") || option.startsWith("-language:") ||
+              Set("-experimental", "-preview", "-Yno-flexible-types", "-Yexplicit-nulls")(option) )
       val literals =
         (options ++ Seq("-Xmax-inlines", "64")).map("\"" + _ + "\"").mkString("List(\n    ", ",\n    ", ")\n")
       val source =
@@ -3152,9 +3165,11 @@ object probably extends Library:
     // recompilation runs with this build's options, compiled in as `diagnosis` compiles its
     // own in: every option which can change generated code or how an inline method expands.
     def generatedSources = Task:
+      // Not `-Zbare-equality`, which this module is compiled without, as it always was.
       val options = settings.scalaOptions.filter: option =>
-        option.startsWith("-Z") || option.startsWith("-language:") ||
-          Set("-experimental", "-preview", "-Yno-flexible-types", "-Yexplicit-nulls")(option)
+        option != "-Zbare-equality" &&
+          ( option.startsWith("-Z") || option.startsWith("-language:") ||
+              Set("-experimental", "-preview", "-Yno-flexible-types", "-Yexplicit-nulls")(option) )
       val literals =
         (options ++ Seq("-Xmax-inlines", "64")).map("\"" + _ + "\"").mkString("List(\n    ", ",\n    ", ")\n")
       val source =
