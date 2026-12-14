@@ -1,0 +1,271 @@
+jiku 2 release
+
+@ 0 1 0 0f6775d05095bd1311be862cf9da235a
++     depends only on the type: each named entity in it is a `Syntax.Designator`, a path of term and
+
+@ 0 1 0 15d07d673f865258070b6a1e874742a5
++     tree as text against a `Syntax.Imports`, which says which scopes are imported (so their members
+
+@ 0 1 0 011803a16fc3418406be374e4c90ea0f
++     under `Syntax.Imports.empty` is fully qualified; `Syntax#qualified` is that shorthand.
+
+@ 0 1 0 06b061d99aa2396e056009c5c93e7601
++     `into` types, recursive types (whose binder is given a name by `Syntax.Bindings`), skolems, and
+
+@ 0 1 0 119edec5c754a3331a86f28b07439f90
++     any macro builds its `Syntax.Imports` with `Syntax.Imports.resolve`.
+
+@ 0 1 0 1e64245f3160986d13b6d5be5e79db64
++     alongside a compiler. `Syntax.Bindings`, `Syntax.Designator`, `Syntax.Imports` and `Syntax` are exported to the
+
+@ 0 3 0 0a224d8859f2186c178eb4a9f82c7fdd
++ refer stenography.Syntax.Designator
++ refer stenography.Syntax.Imports
++ refer stenography.Syntax.Bindings
+
+@ 0 1 0 1400eb3874d362891c9948d508f5b6f0
++ entry .Syntax   a Scala type as a tree in its source form, written as text against a `Syntax.Imports`
+
+@ 0 1 0 0ea61231f5239e570638eb794823fe18
++       and depends only on the type; `#text` writes it against a `Syntax.Imports`, which decides how
+
+@ 0 2 0 01117ac3491c84891fd0eb3e3512ea1e
++       val list = Syntax.Designator.member(Syntax.Designator(t"scala.collection.immutable"), t"List")
++       val text = Syntax.Designator.member(Syntax.Designator(t"anticipation"), t"Text")
+
+@ 0 1 0 139075daa21cb9c203cac9a96fc719f5
++               given Syntax.Imports = Syntax.Imports.empty
+
+@ 0 2 0 0f56da141ae065221deb83895a598c95
++               given Syntax.Imports =
++                 Syntax.Imports(scala.collection.immutable.Set(Syntax.Designator(t"scala")), scala.collection.immutable.Set())
+
+@ 0 3 0 1001e2998aaf21a51058863b2310dac9
++               given Syntax.Imports =
++                 Syntax.Imports
++                   ( scala.collection.immutable.Set(Syntax.Designator(t"scala"), Syntax.Designator(t"anticipation")),
+
+@ 3 2 0 0a47a6a7a92affeb05cb5475b84dcc44
++               given Syntax.Imports =
++                 Syntax.Imports
+
+@ 0 3 0 161330043c0fc86718cc62df67d6d9f7
++                       ( Syntax.Designator(t"scala"),
++                         Syntax.Designator(t"anticipation"),
++                         Syntax.Designator(t"scala.collection.immutable") ),
+
+@ 0 3 0 0b0ac71bb6d6d2070ca9519911dd3fe9
++   refer stenography.Syntax.Designator
++   refer stenography.Syntax.Imports
++   refer stenography.Syntax.Bindings
+
+@ 0 2 0 0dcbe5c0bd429da90947fd83b52ae763
++       Takes a `quotes.reflect.TypeRepr`, with a `Quotes` and a `Syntax.Bindings` in scope (a fresh
++       `Syntax.Bindings()` is the default), and returns its tree. The tree depends only on the type,
+
+@ 0 2 0 040961ee238d46ab1c7adec39a9edea9
++       and no arrow is chosen until `#text`. Results are cached in the `Syntax.Bindings`, keyed by the
++       type, so a tree converted twice with one `Syntax.Bindings` is built once. A type of a shape the
+
+@ 0 1 0 1e4a7853384eb3e117670638cd4baaae
++   entry .term   the `Syntax.Designator` of a term reference, inside a macro
+
+@ 0 1 0 12fb8d9dceac2f881f6dd9b501106e8c
++       Takes a member's name and its info as a `TypeRepr`, with a `Quotes` and `Syntax.Bindings` in
+
+@ 0 2 0 1978b10e0d76eb7c18aa40b16b87debc
++   entry #text   the tree written as source text, qualified and abbreviated as a `Syntax.Imports` directs
++       Needs a `Syntax.Imports` in scope. Each `Syntax.Designator` is written as `Syntax.Designator#text` writes
+
+@ 0 2 0 1e8d4f06e328a536099a1bfe66140969
++       alias in `Syntax.Imports#aliases` refines is written with that alias; and a function type with
++       no capture set is written `->` where `Syntax.Imports#pureFuns` is set, and `=>` where it is
+
+@ 0 2 0 06106c46e3a7812f12b29e171c224067
++         ( Syntax.Simple(Syntax.Designator(t"scala#Int")), false, false, Nil,
++           Syntax.Simple(Syntax.Designator(t"anticipation#Text")) )
+
+@ 0 2 0 0cc6c905b6ce412e1b6bb0e6bf450674
++       val scope = scala.collection.immutable.Set(Syntax.Designator(t"scala"), Syntax.Designator(t"anticipation"))
++       val none = scala.collection.immutable.Set[Syntax.Designator]()
+
+@ 0 2 0 03ee040a65787071046bbb6e2116e88c
++       function.text(using Syntax.Imports(scope, none))                                         // t"Int -> Text"
++       function.text(using Syntax.Imports(scope, none, scala.collection.immutable.Map(), false))  // t"Int => Text"
+
+@ 0 1 0 086131eb9c7bac1911bdce08394fe9ea
++   entry #qualified   the tree written fully qualified: `#text` against `Syntax.Imports.empty`
+
+@ 0 7 0 028fabac22b6c8d20210abad550806ad
++   entry .Designator   a path to a named type or term, such as `scala.collection.immutable.List`, as a tree of selections
++     detail
++         A `Syntax.Designator` names a type or a term by the path of selections which reaches it from a
++         top-level name: `Top(name)` for the first segment, `Term(parent, name)` for a term
++         selected from its parent, and `Type(parent, name)` for a type selected from it. A
++         `Syntax.Simple` or `Syntax.Value` holds one, and `#text` writes it against a `Syntax.Imports`,
++         leaving out as much of the path as the imports make unnecessary.
+
+@ 2 2 0 00674bb27b1ad0150d180b3fcbe58498
++         ```scala
++         import soundness.*
+
+@ 0 4 0 077f0228c3466acb16fa819980f236e1
++         val list = Syntax.Designator.member(Syntax.Designator(t"scala.collection.immutable"), t"List")
++         list.qualified                     // t"scala.collection.immutable.List"
++         list.parent                        // the designator of `scala.collection.immutable`
++         list.companionObject.qualified     // t"scala.collection.immutable.List", as a term
+
+@ 0 3 0 0463ec3026baac6a0523d6286401e2cf
++         Syntax.Designator(t"immutable.List#Value") ==
++           Syntax.Designator.Term(Syntax.Designator.Type(Syntax.Designator.Top(t"immutable"), t"List"), t"Value")
++         ```
+
+@ 0 4 0 02d860a12df47c421be2ed20cae358f8
++         In the text form `Syntax.Designator(text)` reads, a segment followed by `.` is a term and one
++         followed by `#` is a type, as Scala writes a projection, `List#Value`; the last segment
++         is always a term, so a type is made from its parent with `.member`. `#text` writes the
++         same separators.
+
+@ 0 36 0 17312a4503aee5540e071c3413029b12
++         Every designator made through `.top`, `.term`, `.member`, `.apply`, `#child`,
++         `#companionObject` and `#companionType` is interned, so equal designators made that way
++         are the same instance and compare by reference first. Equality is still structural, and
++         a designator built with the case constructors equals the interned one; the hash is
++         computed once. The intern table holds its entries weakly, so it keeps no designator
++         alive.
++     refer stenography.Syntax
++     refer stenography.Syntax.Imports
++     entry .apply   `Syntax.Designator(text)`: a designator parsed from its dotted, `#`-separated text form
++         The first segment becomes a `Top`, each segment followed by `.` a `Term` and each
++         followed by `#` a `Type`; the last segment is a `Term`. `Syntax.Designator(t"scala")` is the
++         designator of the `scala` package, as a `Syntax.Imports` names an imported scope.
++     entry .top   a top-level designator, `Top(name)`, interned
++     entry .term   a term selected from a parent designator, `Term(parent, name)`, interned
++     entry .member   a type selected from a parent designator, `Type(parent, name)`, interned
++         The way to make the designator of a type such as `List` within the package
++         `scala.collection.immutable`, since `Syntax.Designator(text)` makes its last segment a term.
++     entry #name   the last segment of the path: `List` for `scala.collection.immutable.List`
++     entry #parent   the designator this one is selected from, or `Unset` for a `Top`
++     entry #child   a designator selected from this one: a type if `isType`, otherwise a term
++     entry #companionObject   the term of the same name as a type designator, or the designator itself if it is not a type
++     entry #companionType   the type of the same name as a term designator, or the designator itself if it is not a term
++     entry #qualified   the full path as text, `scala.collection.immutable.List`: `#text` against `Syntax.Imports.empty`
++     entry #text   the shortest form of the path a `Syntax.Imports` allows
++         Needs a `Syntax.Imports` in scope. The designator is written by its name alone if
++         `Syntax.Imports#direct` holds it (it is reachable through an `export`) or if its parent is
++         imported; otherwise its parent is written, recursively, followed by `#` if the parent
++         is a type and `.` if it is a term, and then the name. So with `scala` imported,
++         `scala.collection.immutable.List` is written `collection.immutable.List`.
++     entry #symbol   the separator between this designator's parent and its name
++         `typeSymbol` (default `#`) if the parent is a type, `termSymbol` (default `.`) if it is a
++         term or a `Top`, and empty text for a `Top`, which has no parent.
++     entry #render   the full path with `⌗` after a type, for display where `#` would be misread
++         As `#qualified`, but with the selection of a member from a type written `⌗` rather
++         than `#`, for a rendering which must not be confused with a Scala projection or a URL
++         fragment.
+
+@ 0 4 0 19e1cce599dbc39c0781e7122bf80b8b
++   entry .Imports   which names are in scope where a type is written: imported scopes, exports, infix aliases, arrows
++     detail
++         A `Syntax.Imports` is what `Syntax#text` and `Syntax.Designator#text` consult to decide how to write a
++         type at a particular point in source code. It is a case class of four fields:
+
+@ 0 11 0 11148fbcef48778608cb9803f3746812
++         - `#designators`, the scopes whose members are reachable unqualified: the designators of
++           the packages and objects wildcard-imported, and of the enclosing package.
++         - `#direct`, designators reachable by their leaf name although their owner is not
++           imported, as the target of an `export` alias is: `jacinta.Json` is written `Json`
++           under `import soundness.*` because `soundness` exports it.
++         - `#aliases`, a map from the name of a refined type member to the infix type alias in
++           scope which refines it, `"Form" -> t"in"`, so that `Play { type Form = Json }` can be
++           written `Play in Json`.
++         - `#pureFuns`, whether the code being written to has pure functions enabled, which
++           capture checking implies. It decides whether an unannotated function type is written
++           `->` or `=>`.
+
+@ 2 2 0 0ab1fd7463515e91068dc8fb51cc5093
++         ```scala
++         import soundness.*
+
+@ 0 4 0 1539351a9b64bfb11bf536c5113e7544
++         val refined = Syntax.Structural
++           ( Syntax.Simple(Syntax.Designator(t"Addable")),
++             Ledger((t"Operand", Syntax.Simple(Syntax.Designator(t"Int")))),
++             Ledger() )
+
+@ 1 1 0 00916fd94c3f2d910bdeddfa8497f059
++         val none = scala.collection.immutable.Set[Syntax.Designator]()
+
+@ 0 3 0 1d93e6f582ec4093136ad492985019c0
++         refined.text(using Syntax.Imports(none, none))                                                    // t"Addable { type Operand = Int }"
++         refined.text(using Syntax.Imports(none, none, scala.collection.immutable.Map("Operand" -> t"by")))  // t"Addable by Int"
++         ```
+
+@ 0 46 0 04090540188b1c5e04a17b5cebc14dd0
++         Inside a macro, `Syntax.name` and `stenography.internal.name` build the `Syntax.Imports` of the
++         call site themselves. Code which renders types outside any macro — a REPL abbreviating
++         a diagnostic against its session's imports, a documentation tool — must build one by
++         hand, and should do so with `.resolve` rather than the constructor, since only then are
++         the exports and infix aliases of each imported scope included. The fields are standard
++         library `Set` and `Map`s, written `scala.collection.immutable.Set`, since they are
++         shared with compiler code.
++     refer stenography.Syntax
++     refer stenography.Syntax.Designator
++     entry .empty   no scopes, exports or aliases, with pure functions: everything fully qualified
++         The `Syntax.Imports` which `Syntax#qualified` and `Syntax.Designator#qualified` write against.
++     entry .resolve   a `Syntax.Imports` of imported scopes, extended by each scope's exports and infix aliases
++         `Syntax.Imports.resolve(designators, direct)` is `Syntax.Imports(designators, direct)` with `direct`
++         extended by `.exports` of every one of `designators`, and `aliases` filled from
++         `.infixAliases` of each, so that a type reached through a wildcard-imported prelude
++         such as `soundness` renders as the user would write it. It needs the compiler's
++         `dotty.tools.dotc.core.Contexts.Context`, and that context must have the quote cache
++         installed, as a macro's context does and as `delicious.Reifier` installs on a
++         standalone one. Where two scopes offer an infix alias for the same member, the alias
++         first by name is chosen, so the result does not depend on the order of the scopes.
++     entry .exports   the designators reachable by their leaf name through the `export` aliases of a scope
++         Takes the designator of a package or object, such as `Syntax.Designator(t"soundness")`, and
++         a compiler `Context`, and returns the target of every exported type alias declared in
++         it, together with that target's companion: under `import soundness.*`, `Textual` and
++         `Textual.text` are both written unqualified. Only an alias which renames its target, or
++         applies it to exactly its own type parameters in order, counts; an alias which reshapes
++         its parameters (a tuple type, `Some`, `<:<`) does not make its target reachable by
++         name. A scope which does not resolve, or whose declarations cannot be read, contributes
++         nothing, since rendering must never throw.
++     entry .infixAliases   the infix type aliases declared in a scope which each refine a single type member
++         Takes a scope's designator and a compiler `Context`, and returns a map from the refined
++         member's name to the alias: for `infix type in[refined, form] = refined { type Form =
++         form }`, the pair `"Form" -> t"in"`. The alias must take exactly two type parameters,
++         the first as the refinement's parent and the second as the member's alias; any other
++         infix alias has no two-operand form and is skipped. Where two aliases in the scope
++         refine the same member, the one first by name wins. Never throws.
++     entry #designators   the scopes whose members are written unqualified
++     entry #direct   the designators written by their leaf name, as the targets of `export` aliases are
++     entry #aliases   the infix type alias to write for each refined member name, as `"Form" -> t"in"`
++     entry #pureFuns   whether pure functions are enabled where the type is written, so `->` is distinct from `=>`
++         With it set (the default, and the case wherever capture checking is on), a function
++         type with no capture set is written `A -> B` and an impure one `A => B`. With it unset,
++         every function arrow is written `=>`, since `A => B` then means the unannotated
++         `FunctionN`.
++     entry #has   whether a designator is one of the imported scopes in `#designators`
++     entry #hasDirect   whether a designator is in `#direct`, reachable by its leaf name
+
+@ 0 9 0 0146256005be9a621360ad4783993ad4
++   entry .Bindings   the names given to recursive types' binders, and the cache of trees, shared while types are converted
++     detail
++         `Syntax(repr)` takes a `Syntax.Bindings` as a contextual parameter. It holds two things which
++         depend on nothing but the types converted: the name given to the binder of each
++         recursive type, so that a self-reference in a refinement is written consistently, and a
++         cache of the trees already built. Nothing in it depends on where a tree will be written,
++         so one `Syntax.Bindings` may be shared by every conversion in a compilation run, as
++         `stenography.internal.name` shares one; `Syntax.Bindings()` makes a fresh one, and is the
++         default when none is given.
+
+@ 0 8 0 067c8744d17e1a77061d6f0b666c4e6a
++         Since the names are shared, the binder of a recursive type may be numbered, `self2`,
++         where a type converted earlier with the same `Syntax.Bindings` used the same candidate name.
++     refer stenography.Syntax
++     entry #nameFor   the name for a binder, the candidate or a numbered variant, the same each time it is asked
++         Takes the binder, compared by reference, and a by-name candidate, derived from the
++         recursive type's base type with its first letter lowered. The first binder to ask for a
++         candidate is given it as it is, and later ones the candidate followed by `2`, `3`, ….
++         Asking again for the same binder returns the name it was first given.

@@ -36,6 +36,7 @@ import anticipation.*
 import gossamer.*
 import rudiments.*
 import stenography.*
+import stenography.Syntax.Imports
 import vacuous.*
 
 extension (message: SemanticMessage)

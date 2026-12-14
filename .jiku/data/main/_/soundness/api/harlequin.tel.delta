@@ -34,8 +34,14 @@ jiku 2 release
 @ 0 1 0 16dcfc433d327aa2163a6e87223eb50e
 +         `Token("\n", SourceCode.Accent.Unparsed)`. It never appears in a finished `SourceCode`'s lines,
 
+@ 0 1 0 114b9270e511a33c1e9e51effedb8d48
++         shown as `｢Meta｣` without its type, since rendering a `Syntax` needs a `Syntax.Imports`
+
 @ 0 1 0 09d73ee2e36ad64a06da57ceeff57747
 +           Attached to a token only at `Highlight.Depth.Typechecked` or `Highlight.Depth.Compiled`, and only to
+
+@ 0 1 0 04d5565968859bc2174ca35b6cb9783a
++           Rendered with `Syntax#text` (abbreviated against a `Syntax.Imports` in scope) or
 
 @ 0 10 0 1f4134f46339a7b30ce0c0ec7994856b
 +   entry .Accent   the color category of a token, which a palette maps to one color

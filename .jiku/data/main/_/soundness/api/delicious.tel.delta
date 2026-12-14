@@ -1,5 +1,8 @@
 jiku 2 release
 
+@ 1 1 0 01a46fa427d68ae3155d0ec406295164
++     given Syntax.Imports = Syntax.Imports.empty
+
 @ 0 1 0 0446387b672a09090e55c1a0b126a65b
 +     - `delicious.core` — `Markup`, `SemanticMessage`, `Placeholder`, `Placeholder.Kind` and
 
@@ -31,5 +34,52 @@ jiku 2 release
 +         ```
 +     entry .apply   a kind from its wire name, with an unknown name kept as `Other`
 
+@ 0 1 0 0f1c50ba9254b1911afb162fdf1ac8f7
++       given Syntax.Imports = Syntax.Imports.empty
+
+@ 0 1 0 0ec307c76063478205e15fe3e99099a0
++       the `Syntax.Imports` a rendering abbreviates against. In `delicious.scala`.
+
 @ 0 1 0 10481c013d965c211e512b4f0987d478
 +       val placeholder = Placeholder(0, Placeholder.Kind.LocalType, t"Local", 0, Unset, t"Bad.Local")
+
+@ 0 1 0 12b3513a81ea8f6d1f36f999290ec088
++       val list = Syntax.Simple(Syntax.Designator(t"scala.collection.immutable.List"))
+
+@ 0 3 0 105293a2e94a3f7b0d51eae1597a9685
++   entry #imports   a `Syntax.Imports` for rendering against this classpath, with `export`s resolved
++       `reifier.imports(designators, direct)` is `Syntax.Imports.resolve` under the reifier's
++       context: a `Syntax.Imports` whose wildcard scopes are `designators` and whose directly
+
+@ 0 1 0 12404aaf854695bd101b4dd757967e94
++       render by its leaf name, `Json`, as the user would write it, where a `Syntax.Imports` built
+
+@ 0 1 0 111ea545d854d2890547111b41c5280b
++       `scala.collection.immutable.Set[Syntax.Designator]`s, as `Syntax.Imports` itself holds them.
+
+@ 0 3 0 0c8a6706deb2e74016ee53b9008c8940
++       val scope = scala.collection.immutable.Set(Syntax.Designator(t"soundness"))
++       given Syntax.Imports = reifier.imports(scope, scala.collection.immutable.Set())
++       Syntax.Simple(Syntax.Designator(t"stenography#Syntax")).text   // t"Syntax"
+
+@ 0 1 0 0dd80b55a4a9c63617beafd2d69db82b
++     `message.render(reifier)(using Syntax.Imports)` joins the message's nodes, rendering each
+
+@ 0 2 0 00845570fe51555c1ab2e2b453ab324c
++     to the `Syntax.Imports` in scope, so `List[Int]` reads as `List[Int]` under an import of
++     `scala.*` and as `scala.collection.immutable.List[scala.Int]` under `Syntax.Imports.empty` —
+
+@ 0 1 0 0292c53d6b9facfb083437abf8e55e4d
++             given Syntax.Imports = Syntax.Imports.empty
+
+@ 0 1 0 01bfbc019f831d16179a311ca587130a
++             given Syntax.Imports = reifier.imports(scala.collection.immutable.Set(Syntax.Designator(t"scala")), scala.collection.immutable.Set())
+
+@ 0 1 0 1b9d08386f83ac2c0aca7efe9ed32172
++     `teletype` is escapade's `Teletypeable` rendering. It needs a `Syntax.Imports`, a
+
+@ 0 1 0 1ba927bf182606f610b7d66fee35ea41
++     the `Syntax.Imports`, and highlighted in type position; a type which cannot be reified is
+
+@ 1 1 0 0da0658abe450d250c0bd0f46a90d6bf
++     given Syntax.Imports = Syntax.Imports.empty

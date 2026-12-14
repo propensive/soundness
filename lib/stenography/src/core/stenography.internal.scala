@@ -41,6 +41,7 @@ import anticipation.*
 import gigantism.*
 import prepositional.*
 import rudiments.*
+import stenography.Syntax.{Bindings, Designator, Imports}
 import vacuous.*
 
 object internal:

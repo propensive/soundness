@@ -117,9 +117,7 @@ lib/scintillate/src/server/scintillate.Reactor.scala	0	0	0	0	0	0	0	0	1
 lib/sedentary/src/core/sedentary.Profile.scala	0	0	0	0	0	2	0	0	0
 lib/sedentary/src/core/sedentary.Stress.scala	0	0	0	0	0	2	0	0	0
 lib/serpentine/src/core/serpentine.Case.scala	0	1	0	0	0	0	0	0	0
-lib/stenography/src/core/stenography.Bindings.scala	0	0	0	0	0	5	0	0	0
-lib/stenography/src/core/stenography.Designator.scala	0	0	0	0	0	2	0	0	0
-lib/stenography/src/core/stenography.Syntax.scala	2	0	0	0	0	0	0	0	6
+lib/stenography/src/core/stenography.Syntax.scala	2	0	0	0	0	7	0	0	6
 lib/stenography/src/core/stenography.internal.scala	2	0	0	0	0	6	0	0	0
 lib/stenography/src/test/stenography_test.scala	0	0	0	0	0	0	0	0	1
 lib/stratiform/src/core/stratiform.Ratel.scala	0	0	0	0	0	0	0	1	2

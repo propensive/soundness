@@ -192,7 +192,7 @@ entry .SourceCode   highlighted source: a grid of accented tokens with diagnosti
     entry .showable   a token shows as its text
     entry .inspectable   a token inspects with every field, in product form
         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○)`. A present `#meta` is
-        shown as `｢Meta｣` without its type, since rendering a `Syntax` needs an `Imports`
+        shown as `｢Meta｣` without its type, since rendering a `Syntax` needs a `Syntax.Imports`
         context which inspection cannot supply; a present role as `｢Binding｣` or `｢Usage｣`.
     entry .Meta   what the typer knows about a token: its type, and any elaboration of its call
       detail
@@ -216,7 +216,7 @@ entry .SourceCode   highlighted source: a grid of accented tokens with diagnosti
           // the inferred type argument, Int
           ```
       entry #tpe   the token's type, as a stenography `Syntax`
-          Rendered with `Syntax#text` (abbreviated against an `Imports` in scope) or
+          Rendered with `Syntax#text` (abbreviated against a `Syntax.Imports` in scope) or
           `Syntax#qualified`.
       entry #elaboration   what the typer added at this call site, if anything
           Present on a callee token whose call the typer elaborated beyond its source text: a

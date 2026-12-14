@@ -39,6 +39,7 @@ import scala.jdk.CollectionConverters.IteratorHasAsScala
 
 import soundness.*
 import proscenium.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
+import stenography.Syntax.{Designator, Imports}
 
 import galilei.Local.pathOnLocal
 import logging.silentLogging
