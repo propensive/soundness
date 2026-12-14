@@ -464,38 +464,32 @@ def cli[bus <: Matchable](using executive: Executive)
         // Generated lazily and memoized: re-runs the application's pure portion in
         // tab-completion mode to discover its subcommand/flag tree. Only the completions
         // executive can produce a tree; others yield `Unset` and `resident.help()` falls back.
-        // The help view, the resident handle and each client invocation all share the same
-        // single-owner daemon state; none is an aliased writer.
         lazy val helpValue: Optional[Help] =
-          // [by-name-receiver] help block lambda shares daemon state with other arguments
-          scala.caps.unsafe.unsafeAssumeSeparate:
-            executive.help(name, environment, () => directory, stdio, login):
-              (interface: executive.Interface) ?=>
-                block(using resident, interface, environment, summon[Monitor])
+          executive.help(name, environment, () => directory, stdio, login):
+            (interface: executive.Interface) ?=>
+              block(using resident, interface, environment, summon[Monitor])
 
         lazy val resident: Resident over bus =
-          // [by-name-receiver] resident constructor lambdas share single-owner daemon state
-          scala.caps.unsafe.unsafeAssumeSeparate:
-            new Resident
-              ( pid,
-                () => drain(),
-                shellInput,
-                shellOutput,
-                shellError,
-                launcherPath(script),
-                name,
-                startTime,
-                () => helpValue,
-                setMode,
-                session.terminal,
-                invokedAs,
-                () => windowSize0(),
-                umask.let(Umask.parse(_)),
-                session.fdtable,
-                raws ):
-              type Transport = bus
-              def bus: Chain[Transport] = clientState.bus.chain
-              def broadcast(message: Transport): Unit = deliver(this.pid, message)
+          new Resident
+            ( pid,
+              () => drain(),
+              shellInput,
+              shellOutput,
+              shellError,
+              launcherPath(script),
+              name,
+              startTime,
+              () => helpValue,
+              setMode,
+              session.terminal,
+              invokedAs,
+              () => windowSize0(),
+              umask.let(Umask.parse(_)),
+              session.fdtable,
+              raws ):
+            type Transport = bus
+            def bus: Chain[Transport] = clientState.bus.chain
+            def broadcast(message: Transport): Unit = deliver(this.pid, message)
 
         Log.fine(DaemonLogEvent.NewCli)
 
@@ -505,26 +499,21 @@ def cli[bus <: Matchable](using executive: Executive)
 
         try
           val cli: executive.Interface =
-            // [by-name-receiver] invocation arguments (directory lambda, stdio, resident) share
-            // state
-            scala.caps.unsafe.unsafeAssumeSeparate:
-              executive.invocation
-                ( textArguments,
-                  environment,
-                  () => directory,
-                  stdio,
-                  resident,
-                  login )
+            executive.invocation
+              ( textArguments,
+                environment,
+                () => directory,
+                stdio,
+                resident,
+                login )
 
           clientState.invocation.offer(Universal.cast[AnyRef](cli))
 
           if cli.proceed then
-            // [by-name-receiver] block arguments resident and cli share daemon state
-            val result = scala.caps.unsafe.unsafeAssumeSeparate:
+            val result =
               block(using resident, cli, environment, summon[Monitor])
 
-            // [by-name-receiver] process(cli)(result): result derived from cli
-            exitStatus = scala.caps.unsafe.unsafeAssumeSeparate(executive.process(cli)(result))
+            exitStatus = executive.process(cli)(result)
           else
             exitStatus = Exit.Ok
 
@@ -582,9 +571,7 @@ def cli[bus <: Matchable](using executive: Executive)
 
       val uds: Uds = Uds(socketFile.encode)
 
-      // The timer's callback logs through the same single-owner syslog.
-      // [by-name-receiver] timeout by-name body captures shared syslog
-      val inactivityTimer: Timeout^ = scala.caps.unsafe.unsafeAssumeSeparate:
+      val inactivityTimer: Timeout^ =
         Timeout(idleTimeout):
           Log.warn(DaemonLogEvent.IdleTimeout)
           termination
@@ -599,88 +586,83 @@ def cli[bus <: Matchable](using executive: Executive)
       // ever leaves it via `termination`'s `System.exit`.
       val acceptor = (connection: Connection) =>
         inactivityTimer.nudge()
-        // [closure-capture] acceptor closure calls makeClient over shared daemon state
-        scala.caps.unsafe.unsafeAssumeSeparate(safely(makeClient(connection)))
+        safely(makeClient(connection))
         ()
 
-      // Everything under the accept loop shares the daemon's single-owner state (the
-      // syslog, timer and monitor); nothing is an aliased writer.
-      // [by-name-receiver] acceptor and serving block share daemon state
-      scala.caps.unsafe.unsafeAssumeSeparate:
-        safely:
-          uds.listenConnections(acceptor, ownerOnly = true):
-            val buildId = launcherBuildId()
+      safely:
+        uds.listenConnections(acceptor, ownerOnly = true):
+          val buildId = launcherBuildId()
 
-            scriptPath.let: script =>
-              safely:
-                import anticipation.instantiables.epochMillisecondsInstantiable
+          scriptPath.let: script =>
+            safely:
+              import anticipation.instantiables.epochMillisecondsInstantiable
 
-                hashScript(script).let: hash =>
-                  scriptIdentity() =
-                    ScriptIdentity(script.filesize().long, script.modified[Long](), hash)
+              hashScript(script).let: hash =>
+                scriptIdentity() =
+                  ScriptIdentity(script.filesize().long, script.modified[Long](), hash)
 
-            // Record the launcher this daemon was started from as
-            // `<buildId> <size> <mtimeMillis>`, so that the launcher's staleness
-            // check can compare a later invocation's file against it; the first
-            // field is read only by launchers that predate the content check. A size
-            // mismatch displaces outright; an mtime mismatch makes the launcher ask
-            // this daemon to verify itself (the `v` message), so content is hashed
-            // at most once per change, by the party with the memory to avoid
-            // repeating it. Without a launcher (plain `java -jar`) there is nothing
-            // to compare, so only the build id is written.
-            val buildLine: Text =
-              scriptIdentity().lay(buildId.show): recorded =>
-                t"$buildId ${recorded.size} ${recorded.mtime}"
+          // Record the launcher this daemon was started from as
+          // `<buildId> <size> <mtimeMillis>`, so that the launcher's staleness
+          // check can compare a later invocation's file against it; the first
+          // field is read only by launchers that predate the content check. A size
+          // mismatch displaces outright; an mtime mismatch makes the launcher ask
+          // this daemon to verify itself (the `v` message), so content is hashed
+          // at most once per change, by the party with the memory to avoid
+          // repeating it. Without a launcher (plain `java -jar`) there is nothing
+          // to compare, so only the build id is written.
+          val buildLine: Text =
+            scriptIdentity().lay(buildId.show): recorded =>
+              t"$buildId ${recorded.size} ${recorded.mtime}"
 
-            buildFile.open[File](Write, OpenFlag.Create)(file.write(buildLine))
-            val pidValue = Process().pid.value.show
-            pidFile.open[File](Write, OpenFlag.Create)(file.write(pidValue))
+          buildFile.open[File](Write, OpenFlag.Create)(file.write(buildLine))
+          val pidValue = Process().pid.value.show
+          pidFile.open[File](Write, OpenFlag.Create)(file.write(pidValue))
 
-            task(n"pid-watcher"):
-              safely:
-                // Watching the launcher itself is defence-in-depth: a rebuild that
-                // rewrites it in place corrupts the zip this JVM is running from, so
-                // the daemon must die promptly rather than serve broken no-ops.
-                // Evaluating `ownsState` here forces the classes the handler needs
-                // while the jar is still readable.
-                ownsState
+          task(n"pid-watcher"):
+            safely:
+              // Watching the launcher itself is defence-in-depth: a rebuild that
+              // rewrites it in place corrupts the zip this JVM is running from, so
+              // the daemon must die promptly rather than serve broken no-ops.
+              // Evaluating `ownsState` here forces the classes the handler needs
+              // while the jar is still readable.
+              ownsState
 
-                val watched: List[Path on Local] =
-                  scriptPath.let(List(socketFile, buildFile, pidFile, _))
-                  . or(List(socketFile, buildFile, pidFile))
+              val watched: List[Path on Local] =
+                scriptPath.let(List(socketFile, buildFile, pidFile, _))
+                . or(List(socketFile, buildFile, pidFile))
 
-                // `Watch.allOpenable` is bound to `Iterable`, which the opaque `List` is not.
-                watched.stdlib
-                . open[Watch](): watcher ?=>
-                  watcher.stream.each:
-                    case event@(Delete(_, _) | Modify(_, _) | NewFile(_, _)) =>
-                      val eventFile: Text = event match
-                        case Delete(_, file)  => file
-                        case Modify(_, file)  => file
-                        case NewFile(_, file) => file
+              // `Watch.allOpenable` is bound to `Iterable`, which the opaque `List` is not.
+              watched.stdlib
+              . open[Watch](): watcher ?=>
+                watcher.stream.each:
+                  case event@(Delete(_, _) | Modify(_, _) | NewFile(_, _)) =>
+                    val eventFile: Text = event match
+                      case Delete(_, file)  => file
+                      case Modify(_, file)  => file
+                      case NewFile(_, file) => file
 
-                      // A metadata-only change to the launcher (`touch`) leaves its
-                      // content intact; verify it before treating the event as fatal
-                      // so that only a real rewrite terminates the daemon. State-file
-                      // events are always fatal. The launcher and the state files are
-                      // in different directories, but filenames suffice to tell them
-                      // apart: the state files' names are fixed (`build`/`pid`/
-                      // `socket`), and the launcher bears the application's name.
-                      val benign = scriptPath.lay(false): script =>
-                        eventFile == script.name && verifyScript()
+                    // A metadata-only change to the launcher (`touch`) leaves its
+                    // content intact; verify it before treating the event as fatal
+                    // so that only a real rewrite terminates the daemon. State-file
+                    // events are always fatal. The launcher and the state files are
+                    // in different directories, but filenames suffice to tell them
+                    // apart: the state files' names are fixed (`build`/`pid`/
+                    // `socket`), and the launcher bears the application's name.
+                    val benign = scriptPath.lay(false): script =>
+                      eventFile == script.name && verifyScript()
 
-                      // As for a stale verdict above: the rewritten jar may make the log
-                      // event's class unloadable, and termination must not wait on it.
-                      if !benign then try Log.warn(DaemonLogEvent.Termination) finally termination
+                    // As for a stale verdict above: the rewritten jar may make the log
+                    // event's class unloadable, and termination must not wait on it.
+                    if !benign then try Log.warn(DaemonLogEvent.Termination) finally termination
 
-                    case other =>
-                      ()
+                  case other =>
+                    ()
 
-            // The accept loop runs on its own daemon inside `listenConnections`, so
-            // park the supervisor here to keep the daemon process alive until
-            // `termination` (an idle timeout, a watched-file change, or an explicit
-            // shutdown) calls `System.exit`.
-            Promise[Unit]().await()
+          // The accept loop runs on its own daemon inside `listenConnections`, so
+          // park the supervisor here to keep the daemon process alive until
+          // `termination` (an idle timeout, a watched-file change, or an explicit
+          // shutdown) calls `System.exit`.
+          Promise[Unit]().await()
 
     Exit.Ok
 

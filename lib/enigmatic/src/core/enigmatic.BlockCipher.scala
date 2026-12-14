@@ -221,12 +221,8 @@ extends Cipher, Encryption, Symmetric:
     val start: Data => Cipher.Session = iv =>
       cipher0.decryptStream(transformation0, key, if usesIv then iv else Unset)
 
-    // The duct retains the ambient tactic, which the `consume` formal cannot see is not an
-    // aliased writer.
-    // [by-name-receiver] duct argument shares ambient tactic with consumed stream
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      Universal.cast[(Stream[Data] over Credit)^]
-        ( stream.viaDuct(DecipherDuct(start, ivSize, tactic)) )
+    Universal.cast[(Stream[Data] over Credit)^]
+      ( stream.viaDuct(DecipherDuct(start, ivSize, tactic)) )
 
   def decrypt(bytes: Data, key: Data): Data =
     val ivSize: Optional[Int] = if mode.usesIv then cipher.blockSize(transformation) else Unset
@@ -363,12 +359,8 @@ extends Duct[Data, Data]:
           // referenced from this platform-neutral file. (`canThrowAny` only relicenses the
           // rethrow of the exceptions this handler does not match.)
           import unsafeExceptions.canThrowAny
-          // The aborts are assumed separate: the error message closes over this duct only to
-          // render the detail text; there is no aliased writer.
           failureReason(error).lay(throw error): reason =>
-            // [by-name-receiver] abort message closes over duct holding the tactic
-            scala.caps.unsafe.unsafeAssumeSeparate:
-              tactic.abort(Crypto.Error(reason, detail(error)))
+            tactic.abort(Crypto.Error(reason, detail(error)))
 
       case null =>
         inner = Universal.cast[CipherDuct](begin())

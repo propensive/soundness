@@ -212,8 +212,7 @@ extension [resource](consume resource: resource^)
   :   ((Task[spawnable.Result] & spawnable.Mark) emits (error | Async.Error))^{evaluate,
         monitor, probate} =
 
-    // [construction-fresh] fresh AsyncTactic per task laundered
-    val tactic = caps.unsafe.unsafeAssumePure(AsyncTactic[error]())
+    val tactic = AsyncTactic[error]()
     val owned = Task.Owned[resource](Universal.cast[AnyRef](resource))
 
     // Pure by assertion: the body's only non-shared capture is the resource just transferred,
@@ -233,8 +232,7 @@ extension [resource](consume resource: resource^)
   :   ((Task[spawnable.Result] & spawnable.Mark) emits (error | Async.Error))^{evaluate,
         monitor, probate} =
 
-    // [construction-fresh] fresh AsyncTactic per task laundered
-    val tactic = caps.unsafe.unsafeAssumePure(AsyncTactic[error]())
+    val tactic = AsyncTactic[error]()
     val owned = Task.Owned[resource](Universal.cast[AnyRef](resource))
 
     val run: Worker -> spawnable.Result =

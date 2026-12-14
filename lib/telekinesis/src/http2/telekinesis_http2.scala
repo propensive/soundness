@@ -101,18 +101,14 @@ extends Sessional uses parasite.threads:
               case error: Async.Error => Connect.Error(Unknown)(using error.diagnostics)
 
             . protect:
-              // The session's tactic and the lambda share only the session-scoped
-              // connection; no aliased writer.
-              // [by-name-receiver] session tactic and lambda share the connection
-              scala.caps.unsafe.unsafeAssumeSeparate:
-                supervise:
-                  val connection = Http2.Connection(duplex)
+              supervise:
+                val connection = Http2.Connection(duplex)
 
-                  try
-                    connection.start()
-                    lambda(using Sessions.Multiplexed(connection, authority))
+                try
+                  connection.start()
+                  lambda(using Sessions.Multiplexed(connection, authority))
 
-                  finally connection.close()
+                finally connection.close()
 
           case _ =>
             lambda(using Sessions.Sequential(duplex))

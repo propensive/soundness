@@ -154,21 +154,16 @@ object Http2Serve:
     ( using monitor: Monitor, async: Tactic[Async.Error] )
   :   Http2.ServerConnection^{monitor} =
 
-    // The connection is created and used under the same monitor; its fresh capability is
-    // laundered into the declared result.
-    // [construction-fresh] connection's fresh capability laundered into result
-    scala.caps.unsafe.unsafeAssumePure:
-
-      // A local (pure) Probate rather than one captured from the accept daemon:
-      // capturing the caller's `Probate` capability would make this call — and so
-      // the accept-daemon body — impure.
-      import probates.cancelProbate
-      // The socket's streams as a duplex, read on the connection's own reader daemon; EOF ends
-      // the read side, so no truncation tactic is retained. The socket is closed by the accept
-      // daemon, not the duplex.
-      val connection = Http2.ServerConnection(streamsDuplex(in, out) { () => () })
-      connection.start()
-      connection
+    // A local (pure) Probate rather than one captured from the accept daemon:
+    // capturing the caller's `Probate` capability would make this call — and so
+    // the accept-daemon body — impure.
+    import probates.cancelProbate
+    // The socket's streams as a duplex, read on the connection's own reader daemon; EOF ends
+    // the read side, so no truncation tactic is retained. The socket is closed by the accept
+    // daemon, not the duplex.
+    val connection = Http2.ServerConnection(streamsDuplex(in, out) { () => () })
+    connection.start()
+    connection
 
   def serve
     ( handler: AnyRef => AnyRef,
@@ -181,9 +176,7 @@ object Http2Serve:
 
     val connection = open(in, out)
     val probate: Probate = probates.cancelProbate
-    // [by-name-receiver] connection argument aliases monitor passed alongside
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      runStreams(connection, Universal.cast[AnyRef](handler), port, secure)(using summon, probate)
+    runStreams(connection, Universal.cast[AnyRef](handler), port, secure)(using summon, probate)
 
   // Serve one HTTP/2 connection as a session: `scope0` — the (rimmed) session
   // scope — runs once when the connection is established and may set up
@@ -200,9 +193,7 @@ object Http2Serve:
     val connection = open(in, out)
     val probate: Probate = probates.cancelProbate
 
-    // The session retains only the per-connection state; no aliased writer.
-    // [closure-capture] anonymous session closes over fresh connection
-    val session: Http2Session^ = scala.caps.unsafe.unsafeAssumeSeparate:
+    val session: Http2Session^ =
       new Http2Session:
         def handle(handler: (connection: Http.Connection) ?=> Http.Response^{connection}): Unit =
           // Rim the context-function handler to a neutral `AnyRef => AnyRef`, as
@@ -211,9 +202,7 @@ object Http2Serve:
             Universal.cast[AnyRef]
               ( (ref: AnyRef) => handler(using Universal.cast[Http.Connection](ref)) )
 
-          // [by-name-receiver] connection argument aliases monitor passed alongside
-          scala.caps.unsafe.unsafeAssumeSeparate:
-            runStreams(connection, handler0, port, secure)(using summon, probate)
+          runStreams(connection, handler0, port, secure)(using summon, probate)
 
     Universal.cast[AnyRef => Unit](scope0)(Universal.cast[AnyRef](session))
 

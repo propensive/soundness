@@ -64,19 +64,10 @@ object Arfile:
   def read(consume stream: (Stream[Data] over Credit)^)(using tactic: Tactic[Ar.Error])
   :   Iterator[Ar.Entry]^ =
 
-    // The stream's single ownership passes to the cursor inside the iterator, whose fresh
-    // capability is laundered (nothing else can reach it).
-    // [construction-fresh] fresh entry iterator owning consumed stream laundered
-    scala.caps.unsafe.unsafeAssumePure:
-      // [pump-overlap] consumed stream fed to cursor in nested call
-      scala.caps.unsafe.unsafeAssumeSeparate(entryIterator(Cursor[Data](stream)))
+    entryIterator(Cursor[Data](stream))
 
   def from(consume stream: (Stream[Data] over Credit)^)(using Tactic[Ar.Error]): Arfile =
-    // The stream's single ownership passes with this call; the checker cannot see through the
-    // consumed parameter's re-use in the nested call.
-    // [pump-overlap] consumed stream reused through nested read call
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      Arfile(read(stream).to[List])
+    Arfile(read(stream).to[List])
 
   private def entryIterator(cursor: Cursor[Data, {}]^)(using tactic: Tactic[Ar.Error])
   :   Iterator[Ar.Entry]^{cursor, tactic, caps.any} =

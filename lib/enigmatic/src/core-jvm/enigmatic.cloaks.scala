@@ -92,9 +92,7 @@ private[enigmatic] class OffHeapCloak extends Cloak, caps.SharedCapability:
     val length = bytes.length
     val segment = offload(bytes, arena)
 
-    // As in `VeiledHeapCloak.cloak`: the secret's private array captures are laundered.
-    // [construction-fresh] new Secret over private arena segment laundered
-    val secret: Secret^{this} = scala.caps.unsafe.unsafeAssumePure:
+    val secret: Secret^{this} =
       new Secret:
         def uncloak[result](block: scala.Array[Byte] => result): result =
           val cleartext = reload(segment, length)

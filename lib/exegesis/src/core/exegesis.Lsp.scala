@@ -2459,8 +2459,7 @@ object Lsp:
 
       def apply(): Optional[Lsp.Connection] = connection match
         case null                       => Unset
-        // [registry-lifetime]
-        case connection: Lsp.Connection => caps.unsafe.unsafeAssumePure(connection)
+        case connection: Lsp.Connection => connection
 
     // Runs the proxy: this process serves an editor over its own standard input and output while
     // holding a session with the server it forwards to.

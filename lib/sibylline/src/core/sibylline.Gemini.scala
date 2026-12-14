@@ -80,12 +80,10 @@ object Gemini:
     type Result = Llm.Session^
 
     def session[result](target: Gemini)(lambda: (session: Result) ?=> result): result =
-      // The dialect is laundered pure at this one boundary, exactly as in
-      // `Anthropic.Sessional`: confinement is the fresh `Result` capability's job.
+      // As in `Anthropic.Sessional`: confinement is the fresh `Result` capability's job.
       lambda
         ( using Llm.Session
-            // [construction-fresh] dialect laundered; confinement by fresh Result
-            ( caps.unsafe.unsafeAssumePure(GeminiDialect(target)), target.system,
+            ( GeminiDialect(target), target.system,
                 target.tools, target.settings, target.priming ) )
 
   given sessional

@@ -268,9 +268,7 @@ object Multipart:
           raise(expected('-'))
           Chain()
 
-      // Lazy continuation over the same single-owner cursor; no aliased writer.
-      // [closure-capture] lazy local-def continuation over single-owner cursor
-      scala.caps.unsafe.unsafeAssumeSeparate(part #:: rest())
+      part #:: rest()
 
     Multipart(parts())
 

@@ -368,8 +368,7 @@ class Session
     // [field-purity] allowance callback over session stored in stream's field
     val allowance0: Int -> Int = caps.unsafe.unsafeAssumePure: want => allowance(stream, want)
     val emit: Data -> Unit =
-      // [field-purity] emit callback over session stored in stream's field
-      caps.unsafe.unsafeAssumePure: chunk =>
+      chunk =>
         enqueue(encode(Message.Data(stream, chunk)), priority = false)
 
     val stream0 = SessionOutput(stream, allowance0, emit)

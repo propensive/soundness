@@ -127,25 +127,23 @@ object CborParser:
   // The `Cbor.Ast` aggregator: parses straight off a stream's windows under
   // `accept`, so chunked input is never assembled into one array first.
   // Resolution-scoped (the tactic), and defined here rather than in `Cbor.Ast`'s
-  // companion so the seal lands in this file's census row.
+  // companion, beside the parser it runs.
   private[breviloquence] def aggregable(using tactic: Tactic[Cbor.Error])
   :   (Cbor.Ast is Aggregable by Data)^{tactic} =
 
-    // [field-purity] given Aggregable codec over tactic, codec-thunk seal
-    caps.unsafe.unsafeAssumePure:
-      new Aggregable:
-        type Self = Cbor.Ast
-        type Operand = Data
+    new Aggregable:
+      type Self = Cbor.Ast
+      type Operand = Data
 
-        def aggregate(source: Chain[Data]): Cbor.Ast = parse(source)
+      def aggregate(source: Chain[Data]): Cbor.Ast = parse(source)
 
-        // The parameter is not `consume`: `Aggregable.accept`'s signature is pinned
-        // non-consuming by overrides in modules outside separation checking, so the stream
-        // crosses to the consuming parser as a neutral reference — each accept call delivers
-        // a stream that is used exactly once, by construction.
-        override def accept(stream: (Stream[Data] over Credit)^): Cbor.Ast =
-          val moved: AnyRef = Universal.cast[AnyRef](stream)
-          parse(Universal.cast[(Stream[Data] over Credit)^](moved))
+      // The parameter is not `consume`: `Aggregable.accept`'s signature is pinned
+      // non-consuming by overrides in modules outside separation checking, so the stream
+      // crosses to the consuming parser as a neutral reference — each accept call delivers
+      // a stream that is used exactly once, by construction.
+      override def accept(stream: (Stream[Data] over Credit)^): Cbor.Ast =
+        val moved: AnyRef = Universal.cast[AnyRef](stream)
+        parse(Universal.cast[(Stream[Data] over Credit)^](moved))
 
 // The CBOR data-item parser: one data item at a time off a `Cursor`, so a
 // document arriving in chunks is read as it arrives and the buffer holds only

@@ -117,9 +117,7 @@ object Pathname:
         // A bare `~` names the home directory itself, so it lists that directory's children,
         // exactly as `~/` does; without this it would list the home directory's siblings.
         val directory = operand.ends(t"/") || operand == t"~"
-        // Resolution runs under its own optional tactic; no aliased writer.
-        // [by-name-receiver] safely by-name resolution shares ambient tactic
-        val prototype = scala.caps.unsafe.unsafeAssumeSeparate:
+        val prototype =
           workingDirectory.resolve(expand(operand))
 
         val showAll = tab > Prim || prototype.name.starts(t".")
@@ -148,9 +146,7 @@ object Pathname:
     // against the same argument (typically a `Subcommand`) must keep its suggestions.
     argument.suggest(Pathname.complete(argument(), argument.tab.or(Prim)) + prior)
 
-    // [by-name-receiver] safely by-name resolution shares ambient tactic
-    scala.caps.unsafe.unsafeAssumeSeparate:
-      safely(workingDirectory.resolve(expand(argument()))).option
+    safely(workingDirectory.resolve(expand(argument()))).option
 
 // The subject `Path on Local` belongs to serpentine, and `Discoverable`'s companion (in the
 // platform-neutral `args` module) cannot see galilei, so this given is structurally
