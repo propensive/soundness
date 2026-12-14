@@ -333,7 +333,7 @@ object Tests extends Suite("regex", m"Kaleidoscope tests"):
         test(m"Match a character"):
           t"hello" match
             case r"h$vowel[aeiou]llo" => vowel
-            case _                    => Nil
+            case _                    => Unset
 
         . assert(_ == 'e')
 
@@ -354,14 +354,14 @@ object Tests extends Suite("regex", m"Kaleidoscope tests"):
         test(m"Match maybe one character; preset"):
           t"favourite" match
             case r"favo$vowel[aeiou]?rite" => vowel
-            case _                         => Nil
+            case _                         => Unset
 
         . assert(_ == 'u')
 
         test(m"Match maybe one character; absent"):
           t"favourite" match
             case r"favou$vowel[aeiou]?rite" => vowel
-            case _                          => Nil
+            case _                          => Unset
 
         . assert(_ == Unset)
 
@@ -376,49 +376,49 @@ object Tests extends Suite("regex", m"Kaleidoscope tests"):
         test(m"Match any character"):
           t"act!scene" match
             case r"act$ch.scene" => ch
-            case _               => Nil
+            case _               => Unset
 
         . assert(_ == '!')
 
         test(m"Match a digit"):
           t"act5scene" match
             case r"act$d\dscene" => d
-            case _               => Nil
+            case _               => Unset
 
         . assert(_ == '5')
 
         test(m"Match a non-digit"):
           t"act!scene" match
             case r"act$c\Dscene" => c
-            case _               => Nil
+            case _               => Unset
 
         . assert(_ == '!')
 
         test(m"Match a word character"):
           t"abcdef" match
             case r"$c\wbcdef" => c
-            case _            => Nil
+            case _            => Unset
 
         . assert(_ == 'a')
 
         test(m"Match a non-word character"):
           t"abc def" match
             case r"abc$c\Wdef" => c
-            case _             => Nil
+            case _             => Unset
 
         . assert(_ == ' ')
 
         test(m"Match a whitespace character"):
           t"hello world" match
             case r"hello$ws\sworld" => ws
-            case _                  => Nil
+            case _                  => Unset
 
         . assert(_ == ' ')
 
         test(m"Match a non-whitespace character"):
           t" x " match
             case r" $c\S " => c
-            case _         => Nil
+            case _         => Unset
 
         . assert(_ == 'x')
 
@@ -453,21 +453,21 @@ object Tests extends Suite("regex", m"Kaleidoscope tests"):
         test(m"Match exact number of digits"):
           t"act123scene" match
             case r"act$ds\d{3}scene" => ds
-            case _                   => Nil
+            case _                   => Unset
 
         . assert(_ == List('1', '2', '3'))
 
         test(m"Match a bounded run of any characters"):
           t"act!?#scene" match
             case r"act$cs.{2,4}scene" => cs
-            case _                    => Nil
+            case _                    => Unset
 
         . assert(_ == List('!', '?', '#'))
 
         test(m"Match two single-character shorthands"):
           t"a 9z" match
             case r"$letter\w $digit\d$tail." => (letter, digit, tail)
-            case _                           => Nil
+            case _                           => Unset
 
         . assert(_ == ('a', '9', 'z'))
 
@@ -545,35 +545,35 @@ object Tests extends Suite("regex", m"Kaleidoscope tests"):
       test(m"Extract from a glob"):
         t"/home/work/docs" match
           case g"/$home/work/docs" => home
-          case _                   => Nil
+          case _                   => Unset
 
       . assert(_ == t"home")
 
       test(m"Extract from a glob with a star"):
         t"/home/work/docs" match
           case g"/$home/*/docs" => home
-          case _                => Nil
+          case _                => Unset
 
       . assert(_ == t"home")
 
       test(m"Extract from a glob with question marks"):
         t"/home/work/docs" match
           case g"/$home/????/docs" => home
-          case _                   => Nil
+          case _                   => Unset
 
       . assert(_ == t"home")
 
       test(m"Extract from a glob with two extractions"):
         t"/home/work/docs" match
           case g"/$home/$work/docs" => (home, work)
-          case _                    => Nil
+          case _                    => Unset
 
       . assert(_ == (t"home", t"work"))
 
       test(m"Extract from a glob with globstar"):
         t"/home/work/docs" match
           case g"/$home/**" => home
-          case _            => Nil
+          case _            => Unset
 
       . assert(_ == t"home")
 
@@ -640,7 +640,7 @@ object Tests extends Suite("regex", m"Kaleidoscope tests"):
       test(m"Extract a character class"):
         t"hello" match
           case r"h$vowel[aeiou]llo" => vowel
-          case _                    => Nil
+          case _                    => Unset
 
       . assert(_ == 'e')
 
@@ -752,10 +752,11 @@ object Tests extends Suite("regex", m"Kaleidoscope tests"):
       test(m"JavaBaseRegex and Re2 engines agree on capture groups"):
         var failures: List[Text] = Nil
 
+        // Each group as text, so that the two engines' groups can be compared.
         def strip(result: Option[Array[List[Text | Char] | Optional[Text | Char]]^{}])
-        :   Option[List[Any]] =
+        :   Option[List[Text]] =
           result.map: (groups: Array[List[Text | Char] | Optional[Text | Char]]^{}) =>
-            groups.to[List]
+            groups.to[List].map(Universal.toString(_).tt)
 
         patterns.each: pattern =>
           val regex = Regex.parse(List(pattern))

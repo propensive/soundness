@@ -702,13 +702,17 @@ object ProviderTests extends Suite("json-provider", m"JSON Provider tests"):
       . assert(_ == 7)
 
       test(m"a string-or-object union reads the string"):
-        UnionsSchema.record(text).exec
+        UnionsSchema.record(text).exec match
+          case text: Text => text
+          case _          => t""
+
       . assert(_ == t"make")
 
       test(m"a string-or-object union reads the object as a record"):
         UnionsSchema.record(other).exec match
           case record: Record => field[Text](record, "command")
-          case other          => other
+          case _              => t""
+
       . assert(_ == t"make")
 
       test(m"a string-or-array union reads the array as a list"):
@@ -753,8 +757,9 @@ object ProviderTests extends Suite("json-provider", m"JSON Provider tests"):
 
       test(m"a tuple reads a union too, its record alternative as a nested tuple"):
         UnionsSchema.tuple(other).exec match
-          case tuple: Tuple => tuple.productElement(0)
-          case other        => other
+          case tuple: Tuple => Universal.toString(tuple.productElement(0)).tt
+          case _            => t""
+
       . assert(_ == t"make")
 
     suite(m"Schema features: dictionaries"):
@@ -770,7 +775,7 @@ object ProviderTests extends Suite("json-provider", m"JSON Provider tests"):
 
       test(m"an absent dictionary reads as an empty Map"):
         DictionariesSchema.record(json(t"{}")).labels
-      . assert(_ == Map())
+      . assert(_.nil)
 
       test(m"a dictionary of bounded integers checks each value"):
         capture[Json.Provider.Error](DictionariesSchema.record(json(t"""{"scores": {"x": -1}}""")).scores).reason

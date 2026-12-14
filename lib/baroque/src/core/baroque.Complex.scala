@@ -180,7 +180,8 @@ object Complex:
     inline def unary_~(using neg: component is Negatable): Complex[component | neg.Result] =
       Complex[component | neg.Result](complex.real, -complex.imaginary)
 
-  inline given showable: [part: {Showable, Zeroic, Commensurable against part, Negatable to part}]
+  inline given showable
+  :   [ part: {Showable, Zeroic, Discernible, Commensurable against part, Negatable to part} ]
   =>  Complex[part] is Showable =
 
     complex =>
@@ -188,7 +189,8 @@ object Complex:
         case distributive: (`part` is Distributive) =>
           showDistributive[part](complex, distributive)
             ( using infer[Complex[distributive.Operand] is Showable],
-                    infer[distributive.Operand is Zeroic] )
+                    infer[distributive.Operand is Zeroic],
+                    infer[distributive.Operand is Discernible] )
 
         case _ =>
           if complex.imaginary == zero[part] then complex.real.show
@@ -199,7 +201,8 @@ object Complex:
 
   private inline def showDistributive[part]
     ( complex: Complex[part], distributive: part is Distributive )
-    ( using Complex[distributive.Operand] is Showable, distributive.Operand is Zeroic )
+    ( using Complex[distributive.Operand] is Showable, distributive.Operand is Zeroic,
+            distributive.Operand is Discernible )
   :   anticipation.Text =
 
     val reParts: List[distributive.Operand] = distributive.parts(complex.real)

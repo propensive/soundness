@@ -83,7 +83,7 @@ object EquivalenceTests extends Suite("tel-equivalence", m"Stratiform schema/cod
   // `expected`; type assignment against `schema` accrues nothing and its
   // scalar projection matches `oracle`; and the encoded form of `expected`
   // decodes back and validates cleanly too.
-  private inline def equivalent[value](document: Text, schema: Tels, expected: value,
+  private inline def equivalent[value: Discernible](document: Text, schema: Tels, expected: value,
       oracle: scala.collection.immutable.List[(String, String)])
     ( using value is Tel.Parsable, value is Tel.Decodable, value is Tel.Encodable )
   :   Boolean =

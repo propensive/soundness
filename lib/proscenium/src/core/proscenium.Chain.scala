@@ -44,6 +44,13 @@ import scala.collection.immutable as sci
 // value of a non-pure object type is a tracked capability, so `xs.to(Chain)` — which passes the
 // companion as a factory — would otherwise capture the forwarder and freshen its result.
 object Chain extends scala.caps.Pure:
+  // Element by element, in order, as `List` is; comparing forces both chains as far as they
+  // agree, so two infinite chains which agree never finish comparing.
+  given discernible: [element] => (element: Aggregate.Part[element])
+  =>  (Chain[element] is Discernible) =
+
+    new Aggregate.Sequential[Chain[element]](element)
+
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing lambdas
   // crashes the capture checker's boxer (boxDeeply assertion), and streaming code is cc-heavy.
   private[proscenium] def of[element](chain: sci.LazyList[element]): Chain[element] =

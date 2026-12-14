@@ -140,7 +140,8 @@ object PositionalTests extends Suite("tel-positional", m"Stratiform positional a
       given PPairBox is Tel.Parsable = Tel.Parsable.derived
 
       // The acceptance criterion: the direct read equals the AST-path read.
-      inline def parity[value](tel: Text)(using value is Tel.Parsable, value is Tel.Decodable)
+      inline def parity[value: Discernible](tel: Text)
+        ( using value is Tel.Parsable, value is Tel.Decodable )
       :   Boolean =
         tel.read[value in Tel] == tel.read[Tel].as[value]
 
@@ -245,7 +246,8 @@ object PositionalTests extends Suite("tel-positional", m"Stratiform positional a
 
       // The acceptance criterion for staged generation: the staged read must
       // equal the AST-path read, for the same input.
-      inline def parity[value](tel: Text)(using value is Tel.Parsable, value is Tel.Decodable)
+      inline def parity[value: Discernible](tel: Text)
+        ( using value is Tel.Parsable, value is Tel.Decodable )
       :   Boolean =
         tel.read[value in Tel] == tel.read[Tel].as[value]
 
@@ -309,7 +311,7 @@ object PositionalTests extends Suite("tel-positional", m"Stratiform positional a
       given canonicalGuardBox: (PGuardBox is Tel.Parsable) = Tel.Parsable.derived
 
       // The canonical text must reparse to the same value on both paths.
-      inline def reparses[value](value0: value)
+      inline def reparses[value: Discernible](value0: value)
         (using value is Tel.Encodable, value is Tel.Decodable, value is Tel.Parsable)
       :   Boolean =
         val printed = Tel.canonical(value0).show.s.tt

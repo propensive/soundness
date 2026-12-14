@@ -80,24 +80,8 @@ object settings:
   // which each such use is a warning naming the type: a clean build so is the count of what
   // remains.
   val fallbackEquality: Set[String] = Set
-    ( // Test modules: every library now compiles strictly.
-      "adversaria.test", "jacinta.test", "kaleidoscope.test", "stratiform.test", "xylophone.test",
-      // Tests the universal instance itself: what a type with none is given, and keys of `Any`.
-      "proscenium.test",
-      // `Database.lookup` expands to a map lookup whose key is typed `Any` at the call site.
-      "anamnesis.test",
-      // `Math` and `Mathml` have no equality, and the tests compare whole trees of them.
-      "archimedes.test",
-      // `Complex#show` expands to a comparison of an abstract `Operand` with zero.
-      "baroque.test",
-      // `Acp.SessionUpdate` holds content blocks, a union of classes which have no instances.
-      "espionage.test",
-      // `Parse.Error` is compared against unions with `Exception`; `Ledger` against `Map`.
-      "honeycomb.test",
-      // A `Record` has no instance, and is compared in unions with `Text` and `List`.
-      "polyvinyl.test",
-      // `reify` is typed `Any`, and `reifyAs` fails in the macro for these phantom types.
-      "typonym.test" )
+    ( // Tests the universal instance itself: what a type with none is given, and keys of `Any`.
+      "proscenium.test" )
 
   // Under `-Zgatherable-patterns`, what a sequence pattern binds to the rest of a sequence
   // (`case f(first, rest*)`) is a `List` of ours, gathered once where it is bound, and not the

@@ -774,7 +774,8 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
 
       // The acceptance criterion for derivation: the direct read must equal
       // the AST-path read, for the same input.
-      inline def parity[value](tel: Text)(using value is Tel.Parsable, value is Tel.Decodable)
+      inline def parity[value: Discernible](tel: Text)
+        ( using value is Tel.Parsable, value is Tel.Decodable )
       :   Boolean =
         tel.read[value in Tel] == tel.read[Tel].as[value]
 
@@ -905,7 +906,8 @@ object Tests extends Suite("tel", m"Stratiform Tests"):
 
       // The acceptance criterion for staged generation: the staged read must
       // equal the AST-path read, for the same input.
-      inline def parity[value](tel: Text)(using value is Tel.Parsable, value is Tel.Decodable)
+      inline def parity[value: Discernible](tel: Text)
+        ( using value is Tel.Parsable, value is Tel.Decodable )
       :   Boolean =
         tel.read[value in Tel] == tel.read[Tel].as[value]
 

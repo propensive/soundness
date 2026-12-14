@@ -269,51 +269,52 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
 
     suite(m"Hole-mode parsing"):
 
-      def shape(node: Any): Any = node.asMatchable match
+      // A hole-mode tree written out as text, so that it can be compared: `_` for a hole, a
+      // number array as `[…]`, an object as `{key:value,…}` and an array as `[…]`.
+      def shape(node: Any): Text = node.asMatchable match
         case nums: scala.Array[Double] @unchecked =>
           // Number-only array: recover Long for whole values, Double for the rest.
-          Array.unsafeFrozen(nums).to[List].map: d =>
+          scala.Predef.wrapDoubleArray(nums).toList.map: d =>
             if d.isWhole && d >= Long.MinValue.toDouble && d <= Long.MaxValue.toDouble
-            then d.toLong
-            else d
+            then Universal.toString(d.toLong)
+            else Universal.toString(d)
+          . mkString("[", ",", "]").tt
         case arr: Array[?] @unchecked =>
           val raw = arr.stdlib.toList
+          // An array has an odd length, padded where it would otherwise be even.
           if (raw.size & 1) == 0 then
             // Object: alternating key/value
-            val keys = (0 until raw.size/2).toList.map(i => Universal.cast[String](raw(i*2)))
-            val values = (0 until raw.size/2).toList.map(i => shape(raw(i*2 + 1)))
-            (keys, values)
-          else
-            // Array: strip sentinel pad if present
-            val elems =
-              if raw.nonEmpty && Universal.cast[AnyRef](raw.last) == Json.Ast.arrayPad
-              then raw.init else raw
-            elems.map(shape)
-        case other => other
+            (0 until raw.size/2).toList.map: i =>
+              Universal.cast[String](raw(i*2))+":"+shape(raw(i*2 + 1)).s
+            . mkString("{", ",", "}").tt
+          else raw.map(shape(_).s).mkString("[", ",", "]").tt
+        case Unset         => t"_"
+        case text: String  => ("\""+text+"\"").tt
+        case other         => Universal.toString(other).tt
 
       test(m"Hole as a top-level value"):
         shape(Json.Ast.parse(bytes(t"\u0000"), holes = true))
-      . assert(_ == Unset)
+      . assert(_ == t"_")
 
       test(m"Hole as an array element"):
         shape(Json.Ast.parse(bytes(t"[\u0000]"), holes = true))
-      . assert(_ == List(Unset))
+      . assert(_ == t"[_]")
 
       test(m"Hole as an object value"):
         shape(Json.Ast.parse(bytes(t"""{"a": \u0000 }"""), holes = true))
-      . assert(_ == (List("a"), List(Unset)))
+      . assert(_ == t"{a:_}")
 
       test(m"Hole as an object rest, no other entries"):
         shape(Json.Ast.parse(bytes(t"{\u0000}"), holes = true))
-      . assert(_ == (List("\u0000"), List(Unset)))
+      . assert(_ == t"{\u0000:_}")
 
       test(m"Hole as an object rest after literal entry"):
         shape(Json.Ast.parse(bytes(t"""{"a": 1, \u0000 }"""), holes = true))
-      . assert(_ == (List("a", "\u0000"), List(1L, Unset)))
+      . assert(_ == t"{a:1,\u0000:_}")
 
       test(m"Hole inside a string is preserved"):
         shape(Json.Ast.parse(bytes(t""" "x\u0000y" """), holes = true))
-      . assert(_ == "x\u0000y")
+      . assert(_ == t"\"x\u0000y\"")
 
       test(m"Plain mode rejects a value-position hole"):
         capture[Parse.Error](Json.Ast.parse(bytes(t"\u0000")))

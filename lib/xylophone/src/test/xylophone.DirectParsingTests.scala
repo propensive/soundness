@@ -138,7 +138,7 @@ object DirectParsingTests extends Suite("xml-direct", m"Xylophone direct parsing
 
     // The acceptance criterion: the direct read must equal the AST-path
     // read (parse to an `Xml` tree, then decode), for the same input.
-    inline def parity[value](input: Text)
+    inline def parity[value: Discernible](input: Text)
       ( using value is Xml.Parsable, value is Decodable in Xml )
     :   Boolean =
       input.read[value in Xml] == input.read[Xml].as[value]
@@ -360,7 +360,7 @@ object DirectParsingTests extends Suite("xml-direct", m"Xylophone direct parsing
     suite(m"Accrual parity"):
       test(m"A fully-valid input accrues zero errors"):
         issues(t"<root><name>A</name><age>1</age></root>".read[PPerson in Xml])
-      . assert(_ == Set())
+      . assert(_.nil)
 
       test(m"A missing field accrues the same focus on both paths"):
         val input = t"<root><name>Percy</name></root>"

@@ -136,7 +136,7 @@ class Database(size: Int) extends Findable:
   inline def lookup[left, right](left: Ref of left in this.type)
   :   Set[Ref of right in this.type] raises Database.Error =
 
-    Universal.cast[Set[Ref of right in this.type]](relate[left, right](_.at(left)).or(Set()))
+    Universal.cast[Set[Ref of right in this.type]](relate[left, right](_.at(left)).or(Set[Ref]()))
 
 
   inline def unassign[left, right]

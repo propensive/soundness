@@ -207,7 +207,7 @@ object PositionTests extends Suite("json-positions", m"Jacinta position-index te
       test(m"Plain parse leaves positionIndex Unset"):
         given PositionTracking = PositionTracking.Off
         t"42".read[Json].positionIndex
-      . assert(_ == Unset)
+      . assert(_.absent)
 
     suite(m"Span derivation"):
       test(m"a position's span carries its line as a 0-based ordinal"):

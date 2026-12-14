@@ -99,7 +99,7 @@ trait Tel4:
     given tel: ("tel" is Intensional in Tel.Provider from Tel to Tel) = Intensional(identity)
 
     object Error:
-      enum Reason(val number: Int) extends Clarification:
+      enum Reason(val number: Int) extends Clarification derives Discernible:
         case Absent(name: Text)    extends Reason(1)
         case NotSigil(value: Text) extends Reason(2)
 

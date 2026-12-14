@@ -1890,8 +1890,8 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
           events.replace(Ter, t"feast")
 
           ( events.count, events.record(Prim).let(_.text(t"theatre")), events.keyword(Sec),
-            events.keyword(Ter), events.record(Ter) )
-      . assert(_ == (3L, t"Blackfriars", t"masque", t"feast", Unset))
+            events.keyword(Ter), events.record(Ter).absent )
+      . assert(_ == (3L, t"Blackfriars", t"masque", t"feast", true))
 
       test(m"the last of the fillings a member must have is not taken out"):
         season.open[Ratel](Read & Write):

@@ -138,7 +138,7 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"an absent list member yields an empty list"):
         NestedRecords.record(Tree.Node(Map())).tags
-      . assert(_ == List())
+      . assert(_.nil)
 
     suite(m"Multiplicity"):
       test(m"an optional field is Unset when absent"):
@@ -164,7 +164,7 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"an optional record is Unset when absent"):
         MultiplicityRecords.record(hal).partner
-      . assert(_ == Unset)
+      . assert(_.absent)
 
       test(m"an optional record is read when present"):
         MultiplicityRecords.record(lear).partner.let(_.name)
@@ -193,7 +193,9 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
         t"tags" -> Tree.Leaf(t"solo")))
 
       test(m"a union reads the alternative matching the value's kind"):
-        ShapeRecords.record(shapes).id
+        ShapeRecords.record(shapes).id match
+          case text: Text => text
+          case _: Record  => t""
       . assert(_ == t"x1")
 
       test(m"a union's other alternative is a nested record"):
@@ -204,7 +206,9 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"a union has the union of its alternatives' types"):
         val id: Text | Record = ShapeRecords.record(shapes).id
-        id
+        id match
+          case text: Text => text
+          case _: Record  => t""
       . assert(_ == t"x1")
 
       test(m"a repeated alternative reads as a list"):
@@ -236,12 +240,15 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
       . assert(_.nil)
 
       test(m"a single-alternative union nests a multiplicity"):
-        ShapeRecords.record(shapes).rows.map(_.stdlib)
-      . assert(_ == List(List(t"r1"), Nil))
+        ShapeRecords.record(shapes).rows.map(_.join(t","))
+      . assert(_ == List(t"r1", t""))
 
       test(m"a tuple reads unions and maps too"):
         val tuple = ShapeRecords.tuple(shapes)
-        (tuple.id, tuple.tags, tuple.labels)
+        val id = tuple.id match
+          case text: Text => text
+          case _          => t""
+        (id, tuple.tags, tuple.labels)
       . assert(_ == (t"x1", List(t"a", t"b"), Map(t"k" -> t"v")))
 
     suite(m"Independence"):

@@ -178,7 +178,7 @@ object PositionTests extends Suite("tel-positions", m"Stratiform position-index 
       test(m"Without the import, the position index is Unset"):
         given PositionTracking = PositionTracking.Off
         t"greeting hello\n".read[Tel].positionIndex
-      . assert(_ == Unset)
+      . assert(_.absent)
 
       test(m"Locating in an untracked document returns Unset"):
         given PositionTracking = PositionTracking.Off

@@ -764,7 +764,7 @@ trait Xml4:
       def xsd(using Tactic[Specification.Error]): Xsd
 
     object Error:
-      enum Reason(val number: Int) extends Clarification:
+      enum Reason(val number: Int) extends Clarification derives Discernible:
         case OutOfRange(value: Text, minimum: Optional[Text], maximum: Optional[Text])
         extends Reason(1)
 

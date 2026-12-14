@@ -818,7 +818,7 @@ trait Json4:
           case NotPermitted(value, permitted) =>
             m"the value $value was not one of ${permitted.join(t", ")}"
 
-      enum Reason(val number: Int) extends Clarification:
+      enum Reason(val number: Int) extends Clarification derives Discernible:
         case JsonType(expected: Json.Primitive, found: Json.Primitive) extends Reason(1)
         case MissingValue(name: Optional[Text])                        extends Reason(2)
         case PatternMismatch(value: Text, pattern: Regex)              extends Reason(4)

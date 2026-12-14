@@ -192,7 +192,7 @@ object PositionTests extends Suite("html-positions", m"Honeycomb position-index 
       test(m"Without tracking, the document has no index"):
         given PositionTracking = PositionTracking.Off
         t"<html></html>".load[Html].metadata.positionIndex
-      . assert(_ == Unset)
+      . assert(_.absent)
 
       test(m"Without tracking, locate returns Unset"):
         given PositionTracking = PositionTracking.Off

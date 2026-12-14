@@ -912,12 +912,12 @@ object Tests extends Suite("xml", m"Xylophone tests"):
       . assert(_ == elem(t"a", Map(t"xmlns:p" -> t"http://example.com")))
 
       test(m"Prefixed element name is an error when the prefix is unbound"):
-        capture[Parse.Error](t"<p:a/>".read[Xml]).issue
-      . assert(_ == Xml.Issue.UnboundPrefix(t"p"))
+        capture[Parse.Error](t"<p:a/>".read[Xml]).issue.describe
+      . assert(_ == Xml.Issue.UnboundPrefix(t"p").describe)
 
       test(m"Prefixed attribute name is an error when the prefix is unbound"):
-        capture[Parse.Error](t"""<a p:b="c"/>""".read[Xml]).issue
-      . assert(_ == Xml.Issue.UnboundPrefix(t"p"))
+        capture[Parse.Error](t"""<a p:b="c"/>""".read[Xml]).issue.describe
+      . assert(_ == Xml.Issue.UnboundPrefix(t"p").describe)
 
       test(m"Prefixed element name"):
         import namespaceOptions.lenientNamespaces
@@ -1393,16 +1393,16 @@ object Tests extends Suite("xml", m"Xylophone tests"):
         val bytes: Data =
           Array[Byte]('<', 'a', '>', 0xc3.toByte, '(', '<', '/', 'a', '>')
 
-        capture[Parse.Error](bytes.read[Xml]).issue
-      . assert(_ == Xml.Issue.BadEncoding)
+        capture[Parse.Error](bytes.read[Xml]).issue.describe
+      . assert(_ == Xml.Issue.BadEncoding.describe)
 
       test(m"An overlong encoding is a parse error"):
         val bytes: Data =
           Array.unsafeFrozen
             ( scala.Array[Byte]('<', 'a', '>', 0xc0.toByte, 0xaf.toByte, '<', '/', 'a', '>') )
 
-        capture[Parse.Error](bytes.read[Xml]).issue
-      . assert(_ == Xml.Issue.BadEncoding)
+        capture[Parse.Error](bytes.read[Xml]).issue.describe
+      . assert(_ == Xml.Issue.BadEncoding.describe)
 
       test(m"A multi-byte sequence split across chunks in a name"):
         root(split(utf8(t"<résumé>x</résumé>"), 3).read[Xml])

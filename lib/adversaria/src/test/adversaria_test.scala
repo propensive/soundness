@@ -65,12 +65,12 @@ object Tests extends Suite("annotations", m"Adversaria tests"):
 
   def run(): Unit =
     test(m"access field annotations"):
-      summon[Part is Annotated on "lines"]()
-    . assert(_ == Set(ident(), unique()))
+      summon[Part is Annotated on "lines"]().map(Universal.toString(_).tt)
+    . assert(_ == Set(t"ident()", t"unique()"))
 
     test(m"access specific field annotation"):
-      summon[Part is Annotated by unique on "lines"]()
-    . assert(_ == Set(unique()))
+      summon[Part is Annotated by unique on "lines"]().map(Universal.toString(_).tt)
+    . assert(_ == Set(t"unique()"))
 
     test(m"access type annotations"):
       summon[Play is Annotated]()
@@ -85,26 +85,29 @@ object Tests extends Suite("annotations", m"Adversaria tests"):
     . assert(_.nil)
 
     test(m"unique annotation"):
-      summon[Letters is Annotated].fields
+      summon[Letters is Annotated].fields.map(_.map(Universal.toString(_).tt))
     . assert: result =>
         result ==
-          Map("alpha" -> Set(ref(1)), "beta" -> Set(ref(2), ref(3)), "delta" -> Set(ref(4)))
+          Map
+            ( t"alpha" -> Set(t"ref(1)"),
+              t"beta"  -> Set(t"ref(2)", t"ref(3)"),
+              t"delta" -> Set(t"ref(4)") )
 
     test(m"unique annotation 2"):
       summon[adversaria.Hsv is Annotated by ident].field
     . assert(_ == "value")
 
     test(m"subtype annotations"):
-      summon[Annotated under Colored].subtypes
-    . assert(_ == Map("Rgb" -> Set(unique()), "Hsv" -> Set(number(3))))
+      summon[Annotated under Colored].subtypes.map(_.map(Universal.toString(_).tt))
+    . assert(_ == Map(t"Rgb" -> Set(t"unique()"), t"Hsv" -> Set(t"number(3)")))
 
     test(m"read a type-parameterized annotation, filtered by type argument"):
-      summon[Marked is Annotated by marker[Person]].fields
-    . assert(_ == Map("one" -> Set(marker[Person](1))))
+      summon[Marked is Annotated by marker[Person]].fields.map(_.map(Universal.toString(_).tt))
+    . assert(_ == Map(t"one" -> Set(t"marker(1)")))
 
     test(m"a different type argument selects different annotations"):
       summon[Marked is Annotated by marker[Play]].fields
-    . assert(_ == Map("one" -> Set(marker[Play](2)), "two" -> Set(marker[Play](3))))
+    . assert(_ == Map(t"one" -> Set(marker[Play](2)), t"two" -> Set(marker[Play](3))))
 
     test(m"fieldAnnotations drops fields without the queried annotation"):
       fieldAnnotations[Marked, marker[Person]]
@@ -140,7 +143,7 @@ object Tests extends Suite("annotations", m"Adversaria tests"):
 
     test(m"relabelling is empty for a type without renames"):
       relabelling[Part, Person]
-    . assert(_ == Map())
+    . assert(_.nil)
 
     test(m"relabelling reads a rename which is not a literal"):
       relabelling[Dynamic, Person]
@@ -152,7 +155,7 @@ object Tests extends Suite("annotations", m"Adversaria tests"):
 
     test(m"annotatedFields is empty when no field carries the annotation"):
       annotatedFields[Part, number]
-    . assert(_ == Set())
+    . assert(_.nil)
 
     test(m"typeAnnotation reads the annotation on the type itself"):
       typeAnnotation[Play, number]
@@ -168,11 +171,11 @@ object Tests extends Suite("annotations", m"Adversaria tests"):
 
     test(m"a field without the queried annotation is not listed"):
       summon[Part is Annotated by unique].fields
-    . assert(_ == Map("lines" -> Set(unique())))
+    . assert(_ == Map(t"lines" -> Set(unique())))
 
     test(m"a named field without the annotation has an empty set"):
       summon[Part is Annotated by unique on "player"]()
-    . assert(_ == Set())
+    . assert(_.nil)
 
     test(m"naming a field which the type does not have does not compile"):
       demilitarize(summon[Part is Annotated on "costume"]()).map(_.message)
@@ -225,7 +228,7 @@ object Tests extends Suite("annotations", m"Adversaria tests"):
 
       test(m"a name which is not a field has no lens"):
         dereferenceable.lens(t"epsilon")
-      . assert(_ == Unset)
+      . assert(_.absent)
 
       // Reading is unchanged: every discovered field still reports, whether or not it is
       // writable, so nothing that depended on the read-only accessors changes.
@@ -241,7 +244,7 @@ object Tests extends Suite("annotations", m"Adversaria tests"):
 
       test(m"a field which is not a constructor parameter has no lens"):
         summon[Example1.type is Dereferenceable to Int].lens(t"lines")
-      . assert(_ == Unset)
+      . assert(_.absent)
 
       // A heterogeneous record dereferenced `to Any` (#1954): every field is readable, but none
       // can be written, since a `Person` or a `Long` field cannot accept an arbitrary `Any`.
@@ -249,12 +252,13 @@ object Tests extends Suite("annotations", m"Adversaria tests"):
       val part = Part(Person(t"Viola", t"viola@example.com"), 7L)
 
       test(m"a heterogeneous record dereferences to Any"):
-        heterogeneous.members(part)
-      . assert(_ == Map(t"player" -> part.player, t"lines" -> 7L))
+        // The values have no common type, so they are compared as text.
+        heterogeneous.members(part).map(Universal.toString(_).tt)
+      . assert(_ == Map(t"player" -> Universal.toString(part.player).tt, t"lines" -> t"7"))
 
       test(m"a field narrower than the yield type has no lens"):
         heterogeneous.lens(t"lines")
-      . assert(_ == Unset)
+      . assert(_.absent)
 
       test(m"a field narrower than the yield type is not updated"):
         heterogeneous.update(part, t"lines", 8L)

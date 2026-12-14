@@ -225,14 +225,14 @@ object Tests extends Suite("html", m"Honeycombd Tests"):
       . assert(_ == Ul(Li("First item"), Li("Second item")))
 
       test(m"unclosed tag 1"):
-        try t"""<ul><li>First item</li>""".read[Html of Flow]
-        catch case exception: Exception => exception
-      . assert(_ == Parse.Error(Html, Html.Position(1.u, 23.u), Html.Issue.Incomplete("ul")))
+        capture[Parse.Error](t"""<ul><li>First item</li>""".read[Html of Flow]).message
+      . assert:
+          _ == Parse.Error(Html, Html.Position(1.u, 23.u), Html.Issue.Incomplete("ul")).message
 
       test(m"unclosed tag 2"):
-        try t"""<ul><li>First item""".read[Html of Flow]
-        catch case exception: Exception => exception
-      . assert(_ == Parse.Error(Html, Html.Position(1.u, 18.u), Html.Issue.Incomplete("ul")))
+        capture[Parse.Error](t"""<ul><li>First item""".read[Html of Flow]).message
+      . assert:
+          _ == Parse.Error(Html, Html.Position(1.u, 18.u), Html.Issue.Incomplete("ul")).message
 
       test(m"infer both <head> and <body>"):
         t"""<title>Page title</title><p>A paragraph</p>""".read[Html of "html"]
@@ -286,9 +286,11 @@ object Tests extends Suite("html", m"Honeycombd Tests"):
       . assert(_ == Html(Body(Ul(Li("hello"), Li("world")))))
 
       test(m"Non-whitespace text not permitted between list items"):
-        try t"""<ul><li>hello</li>\n and <li>world</li></ul>""".read[Html of "html"]
-        catch case exception: Exception => exception
-      . assert(_ == Parse.Error(Html, Html.Position(2.u, 2.u), Html.Issue.OnlyWhitespace('a')))
+        capture[Parse.Error]:
+          t"""<ul><li>hello</li>\n and <li>world</li></ul>""".read[Html of "html"]
+        . message
+      . assert:
+          _ == Parse.Error(Html, Html.Position(2.u, 2.u), Html.Issue.OnlyWhitespace('a')).message
 
       test(m"Foreign SVG tag"):
         t"""<div><svg><circle r="1"/></svg></div>""".read[Html of Flow]
@@ -1158,8 +1160,8 @@ object Tests extends Suite("html", m"Honeycombd Tests"):
 
         test(m"a rejected attribute value is reported in plain words"):
           val width = 2
-          demilitarize(h"<a href=$width>The Globe</a>").map(_.message)
-        . assert(_.map(_.trim) == List(t"an Int cannot be the value of the attribute href, which takes a URL"))
+          demilitarize(h"<a href=$width>The Globe</a>").map(_.message.trim.nn.tt)
+        . assert(_ == List(t"an Int cannot be the value of the attribute href, which takes a URL"))
 
         test(m"single extraction"):
           P("whole text").absolve match
@@ -1175,12 +1177,12 @@ object Tests extends Suite("html", m"Honeycombd Tests"):
         test(m"extractor on tag body"):
           Form(Input(title = "text", disabled = true, style = t"testing"), "text").absolve match
             case h"""<form><input $atts>$more</form>""" => atts
-        . assert(_ == Ledger(t"style" -> t"testing", t"disabled" -> Unset, t"title" -> t"text"))
+        . assert(_ == proscenium.Map(t"style" -> t"testing", t"disabled" -> Unset, t"title" -> t"text"))
 
         test(m"extractor on tag body with removals"):
           Form(Input(title = "text", disabled = true, style = t"testing"), "text").absolve match
             case h"""<form><input style=$style $atts>$more</form>""" => atts
-        . assert(_ == Ledger(t"disabled" -> Unset, t"title" -> t"text"))
+        . assert(_ == proscenium.Map(t"disabled" -> Unset, t"title" -> t"text"))
 
         test(m"extractor on attribute"):
           Form(Input(title = "text", disabled = true, style = t"testing"), "text").absolve match
@@ -1505,9 +1507,9 @@ object Html4Tests extends Suite("html4", m"HTML4 parsing tests"):
       . assert(_ == Ul(Li("First item"), Li("Second item")))
 
       test(m"unclosed tag 1"):
-        try t"""<ul><li>First item</li>""".read[Html of Flow]
-        catch case exception: Exception => exception
-      . assert(_ == Parse.Error(Html, Html.Position(1.u, 23.u), Html.Issue.Incomplete("ul")))
+        capture[Parse.Error](t"""<ul><li>First item</li>""".read[Html of Flow]).message
+      . assert:
+          _ == Parse.Error(Html, Html.Position(1.u, 23.u), Html.Issue.Incomplete("ul")).message
 
       test(m"infer both <head> and <body>"):
         t"""<title>Page title</title><p>A paragraph</p>""".read[Html of "html"]

@@ -1169,7 +1169,7 @@ trait TelMutation:
 
           case WriteUnsupported => m"the source of the document does not support writing"
 
-      enum Reason(val number: Int) extends Clarification:
+      enum Reason(val number: Int) extends Clarification derives Discernible:
         case PointerNotFound     extends Reason(1)
         case AtomIndexOutOfRange extends Reason(2)
         case FlagAlreadySet      extends Reason(3)

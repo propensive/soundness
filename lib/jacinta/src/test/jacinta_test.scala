@@ -62,7 +62,7 @@ case class SongOpt(number: Int, title: Optional[Text])
 case class WithDefault(name: Text, age: Int = 18) derives Discernible
 case class Marked(@memo(t"the count") n: Int)
 case class Renamed(@name[Json](t"first_name") firstName: Text, @name(t"yob") year: Int)
-derives Discernible
+  derives Discernible
 
 enum Choice:
   case First(value: Int)
@@ -102,7 +102,7 @@ enum Rank derives Discernible:
 
 case class NewCourt(members: List[Rank]) derives Discernible
 
-case class Scene(number: Int, place: String)
+case class Scene(number: Int, place: String) derives Discernible
 case class Act(number: Int, scenes: List[Scene]) derives Discernible
 case class Play(title: String, opening: Act) derives Discernible
 
@@ -1255,7 +1255,7 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
 
       // The acceptance criterion for derivation: the direct read must equal
       // the AST-path read, for the same input.
-      inline def parity[value](json: Text)
+      inline def parity[value: Discernible](json: Text)
         ( using value is Json.Parsable, value is Json.Decodable )
       :   Boolean =
         json.read[value in Json] == json.read[Json].as[value]
@@ -1401,7 +1401,8 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
       test(m"A leading zero raises the same issue on both paths"):
         val direct = capture[Parse.Error](t"""{"name": "Nym", "age": 0123}""".read[Person in Json])
         val ast = capture[Parse.Error](t"""{"name": "Nym", "age": 0123}""".read[Json])
-        (direct.issue, ast.issue)
+        // The issue's type depends on the format, so the two are compared by their descriptions.
+        (direct.issue.describe, ast.issue.describe)
       . assert: (directIssue, astIssue) =>
           directIssue == astIssue
 
@@ -1442,7 +1443,8 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
       given Boxed[Int] is Json.Parsable = Json.Parsable.staged
       given Tally is Json.Parsable = Json.Parsable.staged
 
-      inline def agree[record](json: Text)(using record is Json.Parsable, record is Json.Decodable)
+      inline def agree[record: Discernible](json: Text)
+        ( using record is Json.Parsable, record is Json.Decodable )
       :   Boolean =
         json.read[record in Json] == json.read[Json].as[record]
 
@@ -1917,14 +1919,14 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
 
       test(m"Derived schema marks all fields required when none optional"):
         JsonSchema.derived[Song].schema() match
-          case obj: JsonSchema.Object => obj.required.let(_.to[Set]).or(Set())
-          case _                      => Set()
+          case obj: JsonSchema.Object => obj.required.let(_.to[Set]).or(Set[Text]())
+          case _                      => Set[Text]()
       . assert(_ == Set(t"number", t"title"))
 
       test(m"Derived schema omits optional fields from required"):
         JsonSchema.derived[SongOpt].schema() match
-          case obj: JsonSchema.Object => obj.required.let(_.to[Set]).or(Set())
-          case _                      => Set()
+          case obj: JsonSchema.Object => obj.required.let(_.to[Set]).or(Set[Text]())
+          case _                      => Set[Text]()
       . assert(_ == Set(t"number"))
 
       test(m"Derived schema for sum type uses oneOf"):

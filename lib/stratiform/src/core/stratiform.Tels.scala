@@ -522,7 +522,7 @@ object Tels extends Tels2:
       def bySelector(reference: Tel.Pragma.Reference): Optional[Body] raises Error
 
     object Error:
-      enum Reason:
+      enum Reason derives Discernible:
         case UnknownLayer(layer: Text)
         case ComponentCount(expected: Int, found: Int)
         case BaseMismatch
