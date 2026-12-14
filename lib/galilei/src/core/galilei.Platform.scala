@@ -100,7 +100,7 @@ object Platform:
       if path.entry() == Directory then
         val prefix: Int = path.encode.length + summon[plane is Filesystem].separator.length
 
-        path.descendants.to[List].order(_.encode).each: file =>
+        path.descendants.strict.to[List].order(_.encode).each: file =>
           if file.entry() == File then
             part(file.encode.skip(prefix))
             val bytes: Data = content(file)

@@ -248,9 +248,12 @@ object Grpc:
     def serverStreaming[request, response]
       ( method: Grpc.Method, value: request, metadata: Grpc.Metadata = Grpc.Metadata() )
       ( using request is Encodable in Protobuf, response is Decodable in Protobuf )
-      ( using Monitor^ )
-      ( using Tactic[Error], Tactic[Http2.Error], Tactic[Async.Error], Tactic[Protobuf.Error] )
-    :   Chain[response] =
+      ( using monitor: Monitor^ )
+      ( using error:    Tactic[Error],
+              http2:    Tactic[Http2.Error],
+              async:    Tactic[Async.Error],
+              protobuf: Tactic[Protobuf.Error] )
+    :   Chain[response]^{this, monitor, error, http2, async, protobuf} =
 
       given Tactic[Truncation.Error] = truncated
 
@@ -260,18 +263,21 @@ object Grpc:
       expectOk(response)
       val messages = stream.body.stream.records.frames[Framing]
 
-      def recur(): Chain[response] = messages.next() match
-        case Iterator.Exhausted =>
-          expectStatus(stream)
-          Chain()
+      def recur(): Chain[response]^{this, messages, monitor, error, http2, async, protobuf} =
+        messages.next() match
+          case Iterator.Exhausted =>
+            expectStatus(stream)
+            Chain()
 
-        case message: Data @unchecked =>
-          // Successive pulls from the same single-owner message iterator.
-          // [by-name-capture] the lazy tail captures the single-owner message iterator
-          scala.caps.unsafe.unsafeAssumeSeparate
-            ( decodeMessage[response](message) #:: recur() )
+          case message: Data @unchecked =>
+            // Successive pulls from the same single-owner message iterator.
+            // [by-name-capture] the lazy tail captures the single-owner message iterator
+            scala.caps.unsafe.unsafeAssumeSeparate
+              ( decodeMessage[response](message) #:: recur() )
 
-      recur()
+      // [owned-state] the message iterator is made here and nothing else holds it; what the
+      // chain retains besides is what the result's type says
+      scala.caps.unsafe.unsafeAssumePure(recur())
 
   // GrpcError → Grpc.Error
   // Raised when a gRPC call completes with a non-`Ok` `grpc-status` trailer, or when
@@ -296,7 +302,7 @@ object Grpc:
           val detail = t"the gRPC message could not be decompressed"
           Error(Grpc.Status.Internal, detail)(using error.diagnostics)
 
-      . protect(Gzip.compression.decompress(Chain(message)).read[Data])
+      . protect(Gzip.compression.decompress(Chain(message)).strict.read[Data])
 
     // Prefix one message for the wire, optionally gzip-compressing the payload.
     def encode(message: Data, compress: Boolean = false): Data =

@@ -149,6 +149,41 @@ object Iterator:
 
       protected[murmuration] def current: element = head
 
+  // The elements of a chain, each of whose cells is evaluated when the iterator reaches it. The
+  // iterator reads the chain without taking it over, so it retains what the chain does.
+  def over[element](source: Chain[element]^): Iterator[element]^{source, caps.any} =
+    new Iterator[element]:
+      // The chain is first read when the iterator first advances: a constructor reads nothing
+      // which may be exclusive.
+      private var rest: Chain[element]^{source} = Chain.empty
+      private var begun: Boolean = false
+      private var head: element = uninitialized
+
+      protected[murmuration] update def advance(): Boolean =
+        if !begun then
+          rest = source
+          begun = true
+
+        !Chain.nil(rest) && { head = Chain.head(rest); rest = Chain.tail(rest); true }
+
+      protected[murmuration] def current: element = head
+
+  // The same, over a chain which the iterator takes over: one which may retain anything.
+  def consuming[element](consume source: Chain[element]^): Iterator[element]^ =
+    new Iterator[element]:
+      private var rest: Chain[element]^{source} = Chain.empty
+      private var begun: Boolean = false
+      private var head: element = uninitialized
+
+      protected[murmuration] update def advance(): Boolean =
+        if !begun then
+          rest = source
+          begun = true
+
+        !Chain.nil(rest) && { head = Chain.head(rest); rest = Chain.tail(rest); true }
+
+      protected[murmuration] def current: element = head
+
   def from[element](iterator: java.util.Iterator[element]): Iterator[element]^ =
     new Iterator[element]:
       private var head: element = uninitialized
@@ -254,9 +289,12 @@ trait Iterator[+element] extends Stateful:
   update def option: Option[element] = if advance() then Some(current) else None
 
   // The remaining elements as a lazy `Chain`, pulled one cell at a time as the chain is forced:
-  // the chain memoizes what it has pulled, and nothing records the iterator it pulls from (a
-  // `Chain` is pure), so this is the one shape that lets an iterator outlive its owner.
-  update def chain: Chain[element] = Chain.from(sci.LazyList.unfold(())(_ => option.map((_, ()))))
+  // the chain memoizes what it has pulled, and retains the iterator it pulls from.
+  update def chain: Chain[element]^{this} =
+    def recur(): Chain[element]^{this} = Chain.lazily: () =>
+      if advance() then Chain.cell(current, recur()) else Chain.empty
+
+    recur()
 
   // Drain into a collection of the given shape: `iterator.to[List]`, `iterator.to[Set]`. An
   // iterator is not `Traversable` -- a traversal borrows, and borrowing an exclusive iterator

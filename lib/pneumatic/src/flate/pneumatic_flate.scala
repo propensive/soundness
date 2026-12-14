@@ -42,7 +42,7 @@ import murmuration.to
 extension (bytes: Data)
   def gzip: Data = concatenate(Gzip.compression.compress(Chain(bytes)))
   def gunzip(using Tactic[Compression.Error]): Data =
-    concatenate(Gzip.compression.decompress(Chain(bytes)))
+    concatenate(Gzip.compression.decompress(Chain(bytes)).strict)
 
 private def concatenate(stream: Chain[Data]): Data =
   val chunks: List[Data] = stream.to[List]

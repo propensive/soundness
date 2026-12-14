@@ -194,7 +194,7 @@ object Watch:
 class Watch(spool: Relay[Watch.Event], registration: Watcher.Registration^):
   // The legacy view of the event relay (the audited bridge): one lazy,
   // single-owner drain of the shared queue, as before.
-  def stream: Chain[Watch.Event] = spool.stream.records.chain
+  def stream: Chain[Watch.Event] = spool.chain
 
   // The debounced view: events coalesced into a `Batch` whenever no event has arrived for
   // `quiet`, so a burst of editor saves is reported once, after it has settled.

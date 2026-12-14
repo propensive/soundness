@@ -90,9 +90,18 @@ object Traversable extends Traversable2:
       def traverse(list: Self): Iterator[element]^ = Iterator.from(List.iterator(list))
       override def each(list: Self)(lambda: element => Unit): Unit = List.visit(list)(lambda)
 
-  // Opaque `Chain` likewise; its `iterator` is lazy (pulls elements on demand).
-  given chain: [element, chain <: Chain[element]] => chain is Traversable by element =
-    chain => Iterator.from(Chain.iterator(chain))
+  // A `Chain` may retain capabilities, which its instance names as a parameter, so that a chain
+  // which holds a lambda can be visited while the lambda is live. The instance is for a `Chain` exactly, and a second is for one proven
+  // `Populated`, since a receiver of a type parameter's type would be boxed.
+  given chain: [element, retained^]
+  =>  (Chain[element]^{retained}) is Traversable by element =
+
+    chain => Iterator.over(chain)
+
+  given populatedChain: [element, retained^]
+  =>  ((Chain[element]^{retained}) & Populated) is Traversable by element =
+
+    chain => Iterator.over(chain)
 
   // Opaque `Sequence` likewise; subtype-parametric for `Sequence[e] & Populated` receivers.
   given sequence: [element, sequence <: Sequence[element]] => sequence is Traversable by element =

@@ -213,7 +213,9 @@ object Brotli:
     override def compress(stream: Chain[Data]): Chain[Data] =
       drive(BrotliEncoderEngine(), stream)
 
-    override def decompress(stream: Chain[Data])(using Tactic[Compression.Error]): Chain[Data] =
+    override def decompress(stream: Chain[Data])(using tactic: Tactic[Compression.Error])
+    :   Chain[Data]^{tactic} =
+
       Corruption.guarded(drive(BrotliDecoderEngine(), stream))
 
   // Drives an engine over a lazy stream chunk by chunk, then collects its finished tail. The
@@ -230,6 +232,8 @@ object Brotli:
         val data = engine.gather()
         if data.length > 0 then Chain(data) else Chain.empty
 
-    Chain.defer(recur(engine0, stream))
+    // [owned-state] the engine is made when the chain is first evaluated, and nothing else
+    // ever holds it: what the chain retains is its own.
+    scala.caps.unsafe.unsafeAssumePure(Chain.defer(recur(engine0, stream)))
 
 sealed trait Brotli extends Compressor

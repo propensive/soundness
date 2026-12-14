@@ -186,7 +186,7 @@ private[facsimile] object Filter:
       case error: Compression.Error =>
         Pdf.Error(Pdf.Error.Reason.CorruptStream(t"LZWDecode"))(using error.diagnostics)
 
-    . protect(Lzw.decompress(Chain(data), earlyChange(parms)).flat.to[Array])
+    . protect(Lzw.decompress(Chain(data), earlyChange(parms)).strict.to[List].flat.to[Array])
 
   private def earlyChange(parms: Map[Text, Cos]): Boolean =
     parms(t"EarlyChange").let(_.long).or(1L) == 1L

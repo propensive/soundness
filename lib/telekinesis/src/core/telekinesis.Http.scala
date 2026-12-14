@@ -564,7 +564,8 @@ object Http:
           head.headers,
           new Spring[Data]:
             def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
-              Stream(cursor.remainder) )
+              // [legacy-bridge] the rest of the cursor, as a chain which retains it
+              Stream(scala.caps.unsafe.unsafeAssumePure(cursor.remainder)) )
 
     // The endpoint form: the request parses straight off the connection's pull
     // endpoint. The body spring lends the cursor's remainder as a SINGLE-OWNER

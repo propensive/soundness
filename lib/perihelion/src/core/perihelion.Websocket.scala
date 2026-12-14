@@ -469,7 +469,9 @@ object Websocket:
   // sends Close. Protocol violations raise `Websocket.Error`.
   class Reader(body: Spring[Data]^, channel: Channel)
     ( using Tactic[Websocket.Error], Websocket.Masking ):
-    def messages: Chain[Message] =
+    // The messages are read from the connection as they are asked for, so the chain retains
+    // the reader: its body, and the tactic a protocol violation is raised through.
+    def messages: Chain[Message]^{this} =
       // Deferred: constructing a stream-backed `Cursor` performs its first
       // refill, which on a live connection blocks until bytes arrive. The
       // cursor is created only when the first message is forced, so a server
@@ -504,7 +506,7 @@ object Websocket:
 
         // Extend a (new or in-progress) message by `data`, validating a text message
         // incrementally and emitting it once `fin` is seen.
-        def extend(text: Boolean, data: Data, fin: Boolean): Chain[Message] =
+        def extend(text: Boolean, data: Data, fin: Boolean): Chain[Message]^{this} =
           if text && !validUtf8(data, fin)
           then abort(Websocket.Error(Websocket.Error.Reason.InvalidText))
 
@@ -513,12 +515,12 @@ object Websocket:
         // A data frame arriving mid-message (a fragmented message is still open) is a
         // protocol violation, as is a continuation with nothing to continue.
         def started(fin: Boolean, text: Boolean, data: Data, partial: Optional[(Boolean, Data)])
-        :   Chain[Message] =
+        :   Chain[Message]^{this} =
 
           if partial.present then abort(Websocket.Error(Websocket.Error.Reason.BadFragmentation))
           else extend(text, data, fin)
 
-        def recur(partial: Optional[(Boolean, Data)]): Chain[Message] =
+        def recur(partial: Optional[(Boolean, Data)]): Chain[Message]^{this} =
           (Websocket.Frame.parse(cursor): @unchecked) match
             case Unset =>
               Chain()
@@ -594,7 +596,7 @@ class Websocket[message, state]
         // the instance under construction.
         given Websocket.Masking = Websocket.Masking.Server
 
-        def loop(messages: Chain[Message], state: state): state =
+        def loop(messages: Chain[Message]^, state: state): state =
           messages.flow(channel0.stop() yet state):
             Log.fine(Websocket.Event.Received(next.bytes.length))
 

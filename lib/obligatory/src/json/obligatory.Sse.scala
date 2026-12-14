@@ -201,7 +201,7 @@ object Sse:
         if current - start - 1 > capacity then abort(Error(Error.Reason.CapacityExceeded)) else
           ((start + 1) until current).map: index => spool.put(buffer(index%capacity))
 
-      spool.stream.records.chain
+      spool.chain
 
 case class Sse
   ( event: Text           = "message",

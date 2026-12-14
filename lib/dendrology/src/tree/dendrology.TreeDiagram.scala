@@ -55,8 +55,12 @@ object TreeDiagram:
   given printable: [node: Showable] => (style: Style[Text]) => TreeDiagram[node] is Printable =
     (diagram, termcap) => (diagram.render[Text] { node => t"▪ $node" }).join(t"\n")
 
-  def by[node](getChildren: node => List[node])(roots: node*): TreeDiagram[node] =
-    def recur(level: List[Tile], input: List[node]): Chain[(List[Tile], node)] =
+  def by[node](getChildren: node => List[node])(roots: node*)
+  :   TreeDiagram[node]^{getChildren} =
+
+    def recur(level: List[Tile], input: List[node])
+    :   Chain[(List[Tile], node)]^{getChildren} =
+
       val last = input.size - 1
 
       input.indexed.to[Chain].flatMap: (item, index) =>
@@ -65,7 +69,7 @@ object TreeDiagram:
 
         ((tiles, item) #::
           recur((if index.n0 == last then Space else Extender) :: level, getChildren(item)))
-        : Chain[(List[TreeDiagram.Tile], node)]
+        : Chain[(List[TreeDiagram.Tile], node)]^{getChildren}
 
     new TreeDiagram(recur(Nil, roots))
 
@@ -101,8 +105,10 @@ object TreeDiagram:
       case Tile.Branch   => extender
       case Tile.Extender => extender
 
-case class TreeDiagram[node](lines: Chain[(List[TreeDiagram.Tile], node)]):
-  def render[line](line: node => line)(using style: TreeDiagram.Style[line]): Chain[line] =
+case class TreeDiagram[node](lines: Chain[(List[TreeDiagram.Tile], node)]^):
+  def render[line](line: node => line)(using style: TreeDiagram.Style[line])
+  :   Chain[line]^{this, line} =
+
     map[line]: tiles => node => style.serialize(tiles, line(node))
 
   // Render with word wrapping: each node's content flows into rows no wider than `width`
@@ -111,7 +117,7 @@ case class TreeDiagram[node](lines: Chain[(List[TreeDiagram.Tile], node)]):
   def flow[line: Textual { type Result = Char }](width: Int)(line: node => line)
     ( using style: TreeDiagram.Style[line] )
     ( using Text is Measurable, Hyphenation )
-  :   Chain[line] =
+  :   Chain[line]^{this, line} =
 
     lines.flatMap: (tiles, node) =>
       val content = line(node)
@@ -131,6 +137,8 @@ case class TreeDiagram[node](lines: Chain[(List[TreeDiagram.Tile], node)]):
           val continuations = rest.map: row => style.followOn(tiles, row)
           (style.serialize(tiles, row) :: continuations).to[Chain]
 
-  def map[row](line: List[TreeDiagram.Tile] => node => row): Chain[row] = lines.map(line(_)(_))
-  def nodes: Chain[node] = lines.map(_(1))
-  def tiles: Chain[List[TreeDiagram.Tile]] = lines.map(_(0))
+  def map[row](line: List[TreeDiagram.Tile] => node => row): Chain[row]^{this, line} =
+    lines.map(line(_)(_))
+
+  def nodes: Chain[node]^{this} = lines.map(_(1))
+  def tiles: Chain[List[TreeDiagram.Tile]]^{this} = lines.map(_(0))

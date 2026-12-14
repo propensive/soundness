@@ -140,12 +140,13 @@ object Pem extends Pem2:
 
   // Every PEM block of the input, lazily: one block parses per forced cell,
   // and content between blocks (comments, subject lines in certificate
-  // chains) is skipped. An input with no blocks yields the empty list.
+  // chains) is skipped. An input with no blocks yields the empty list. The
+  // result retains the cursor it reads and the tactic a block may raise through.
   private def parseAll[cap^](cursor: Cursor[Text, cap]^)
-    ( using Diagnostics, Tactic[Pem.Error] )
-  :   Chain[Pem] =
+    ( using diagnostics: Diagnostics, tactic: Tactic[Pem.Error] )
+  :   Chain[Pem]^{cursor, cap, tactic} =
 
-    def recur(): Chain[Pem] = nextLine(cursor).lay(Chain()):
+    def recur(): Chain[Pem]^{cursor, cap, tactic} = nextLine(cursor).lay(Chain()):
       case r"-----* *BEGIN ${Pem.Label(label)}([ A-Z]+) *-----*" => block(cursor, label) #:: recur()
       case _                                                     => recur()
 
@@ -220,11 +221,14 @@ object Pem extends Pem2:
       type Operand = Text
 
       // `Cursor` is built from a stdlib `Iterator`, which the opaque `Chain` cannot yield.
-      def aggregate(stream: Chain[Text]): Chain[Pem] = parseAll(Cursor(stream))
+      // Every block is parsed before the chain is returned, since `Self` is a chain which
+      // retains nothing: it could not raise through the tactic later.
+      def aggregate(stream: Chain[Text]): Chain[Pem] = parseAll(Cursor(stream)).strict
 
       override def accept(stream: (Stream[Text] over Credit)^): Chain[Pem] =
         // See `aggregable` above.
         parseAll(Cursor(Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))))
+        . strict
 
   // The armored form is multi-line and base64-encoded, so it is not what an inspection shows:
   // the label identifies the block, and the payload is rendered as full-width hexadecimal, on

@@ -85,7 +85,7 @@ object Archive:
       val prefix: Text = root.encode
       val separator: Text = Tar.filesystem.separator
 
-      root.descendants.to[List].order(_.encode).map: path =>
+      root.descendants.strict.to[List].order(_.encode).map: path =>
         val encoded = path.encode
         val name = encoded.skip(prefix.length + separator.length)
         Member(path, name, backend.stat(path, follow))

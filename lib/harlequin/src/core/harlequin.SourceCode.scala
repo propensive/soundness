@@ -190,11 +190,10 @@ object SourceCode:
 
         val unparsed: Chain[Token] =
           if lastEnd == start then Chain() else
-            text.segment(lastEnd.z thru start.u)
-            . cut(t"\n")
-            . to[Chain]
-            . flatMap(untab(_).filter(_.length > 0))
-            . pipe: chain => chain.occupied.lay(chain)(_.lead)
+            val lines: Chain[Text] = text.segment(lastEnd.z thru start.u).cut(t"\n").to[Chain]
+            val tokens: Chain[Token] = lines.flatMap(untab(_).filter(_.length > 0))
+
+            tokens.occupied.lay(tokens)(_.lead)
 
         scanner.nextToken()
         val end = scanner.lastOffset max start
@@ -208,10 +207,12 @@ object SourceCode:
 
         val content: Chain[Token] =
           if start == end then Chain() else
-            text.segment(start.z thru end.u).cut(t"\n").to[Chain].flatMap: line =>
+            val lines: Chain[Text] = text.segment(start.z thru end.u).cut(t"\n").to[Chain]
+
+            val tokens: Chain[Token] = lines.flatMap: line =>
               Chain(Token(line, tokenAccent, meta, role = role), Token.Newline)
 
-            . pipe: chain => chain.occupied.lay(chain)(_.lead)
+            tokens.occupied.lay(tokens)(_.lead)
 
         unparsed #::: content #::: stream(end)
 

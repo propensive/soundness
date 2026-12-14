@@ -133,7 +133,7 @@ trait Aggregable extends Typeclass, Operable:
   def accept(stream: (Stream[Operand] over Credit)^): Self =
     given stream.addressable.type = stream.addressable
 
-    def recur(): Chain[Operand] =
+    def recur(): Chain[Operand]^{stream} =
       stream.refill(Credit(Long.MaxValue)) match
         case count: Int =>
           val chunk = stream.lend: region => range => region.materialize(range)
@@ -143,7 +143,9 @@ trait Aggregable extends Typeclass, Operable:
         case _ =>
           Chain()
 
-    aggregate(Chain.defer(recur()))
+    // [legacy-bridge] the chain retains the endpoint, which `aggregate`'s parameter cannot say;
+    // an instance which reads the windows directly overrides `accept` and never gets here.
+    aggregate(scala.caps.unsafe.unsafeAssumePure(Chain.defer(recur())))
 
   // A mapped instance forwards `accept` as well as `aggregate`: a SAM lambda would reach the
   // mapped instance only through `aggregate`, so a format whose `accept` streams (reading

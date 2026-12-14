@@ -128,7 +128,7 @@ class Session(transport: Transport):
       channel.exec(invocable.line(command))
       channel.write(input)
       channel.eof()
-      val stdout = Session.join(channel.stdout().to[List])
+      val stdout = Session.join(channel.stdout().strict.to[List])
       Session.Result(stdout, Session.join(channel.stderr), channel.exitStatus)
     finally channel.close()
 
