@@ -31,7 +31,7 @@ results:
 import soundness.*
 import strategies.throwUnsafely
 import stdios.javaLangSystemStdio, termcapDefinitions.xterm256Termcap
-import Svg.{Ellipse, Figure, Group, Lettering, Outline, Polyline, Rectangle}
+import Svg.{Circle, Ellipse, Figure, Group, Lettering, Outline, Polyline, Rectangle, Stop}
 ```
 
 The shapes are nested in `Svg`, as `Svg.Rectangle` and so on, and imported from it above.

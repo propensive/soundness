@@ -299,7 +299,7 @@ entry .Chart   data, a chart kind, and the fit of one to the other, revisable as
         given Chart.Standard = new Chart.Standard(width = 800.0, ordinateTitle = t"units sold"):
           override def bar(corner: Point, width: Double, height: Double, color: Color in Srgb, series: Int)
           :   List[Figure] =
-            List(Circle(corner, (width/2.0).toFloat))
+            List(Svg.Circle(corner, (width/2.0).toFloat))
 
         val sales = List(Series(t"north")((t"jan", 3.0), (t"feb", 5.0)))
         sales.chart(Bars()).in[Svg].in[Xml].show.contains(t"<circle")   // true

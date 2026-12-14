@@ -452,7 +452,7 @@ object Tests extends Suite("charts", m"Tasseomancy tests"):
         given Chart.Standard = new Chart.Standard(legend = Chart.Legend.Hidden):
           override def bar(corner: Point, width: Double, height: Double, color: Color in Srgb, series: Int)
           :   List[Figure] =
-            List(Circle(corner, (width/2.0).toFloat))
+            List(Svg.Circle(corner, (width/2.0).toFloat))
 
         val text = rendered(sales.chart(Bars()))
         (occurrences(text, t"<circle"), occurrences(text, t"<rect"))

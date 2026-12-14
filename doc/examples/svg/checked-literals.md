@@ -11,13 +11,13 @@ frame
   errors show
   code
       val dusk = Svg.LinearGradient
-        ( Svg.Id(t"dusk"), Stop(0.0, WebColors.Red), Stop(1.5, WebColors.Blue) )
+        ( Svg.Id(t"dusk"), Svg.Stop(0.0, WebColors.Red), Svg.Stop(1.5, WebColors.Blue) )
 frame
   label A stop at the end
   highlight 1.0  within the bounds of an offset
   code
       val dusk = Svg.LinearGradient
-        ( Svg.Id(t"dusk"), Stop(0.0, WebColors.Red), Stop(1.0, WebColors.Blue) )
+        ( Svg.Id(t"dusk"), Svg.Stop(0.0, WebColors.Red), Svg.Stop(1.0, WebColors.Blue) )
 ##
 ```
 

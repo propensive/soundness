@@ -1,0 +1,69 @@
+jiku 2 release
+
+@ 0 1 0 080a590087f11f1000f3e7c4749ad2dd
++     val drawing = Svg(50, 50, figures = List(plus, Svg.Circle((25, 25), 10).translate(Delta(3, 4))))
+
+@ 0 1 0 0d5fd150f019bf7e03a654731473eda4
++     The figures are `Svg.Rectangle`, `Svg.Ellipse` (and `Svg.Circle`, which makes one), `Svg.Outline`,
+
+@ 0 1 0 069bddfac88fdbc70b1a82092198045d
++     Definitions are `Svg.Def`s — a `Svg.LinearGradient` of `Svg.Stop`s — and an `Svg` assembles
+
+@ 0 1 0 068379e10db15bf91c3d5426ff8ffe9d
++       val fade = Svg.LinearGradient(Svg.Id(t"fade"), Svg.Stop(0.0, WebColors.Red), Svg.Stop(1.0, WebColors.Blue))
+
+@ 0 1 0 0617abca853e16e51e55815249e80031
++         `Svg.LinearGradient(id, stops*)`, where each `Svg.Stop` is an offset in `[0, 1]` and a
+
+@ 0 1 0 15f8a4db02ca848e16e52aed552d0fc0
++         Svg.LinearGradient(Svg.Id(t"grad2"), Svg.Stop(0.0, WebColors.Red), Svg.Stop(1.0, WebColors.Blue)).in[Xml].show
+
+@ 0 1 0 0e7380bb61c5dac21fdc464961bfba74
++               Svg.Circle((5, 5), 3),
+
+@ 0 1 0 0126ff684d6a2aa91648dfc8932ceb0f
++         with `cx`, `cy`, `rx` and `ry` (or `r`, as a `<circle>`, when `#circle` is true). `Svg.Circle`
+
+@ 0 1 0 14904f22ac23f3e01faa62295a70b870
++         Svg.Group(List(Svg.Rectangle((0, 0), 1, 1), Svg.Circle((0, 0), 1)), id = Svg.Id(t"pair")).in[Xml].show
+
+@ 0 5 0 00a0aa72b766d24515dd7e31295509a3
++   entry .Circle   makes an `Ellipse` with equal radii: a `<circle>`
++     detail
++         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` is an `Svg.Ellipse`
++         with both radii the radius and a zero angle. There is no `Svg.Circle` type: a match over
++         figures sees an `Svg.Ellipse` whose `circle` is true.
+
+@ 2 2 0 1a7815f28dd35433153120ec4bb22056
++         ```scala
++         import soundness.*
+
+@ 0 4 0 176a558f29adf9f50e27d992ee721bec
++         Svg.Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
++         Svg.Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
++         ```
++     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`: the ellipse of that radius
+
+@ 2 0 0 0fbc79e689d701320fad818e353c921d
++   entry .Stop   a color stop of a gradient: an offset in `[0, 1]` and a color of any `Chromatic` type
++     detail
++         `Svg.Stop(offset, color)`, where the offset is a cardinality `0.0 ~ 1.0` — a bounded number,
++         so an offset outside the range does not compile — and the color any type with a
++         `Chromatic` instance, such as a `WebColors` value or an `Srgb`. Rendered as `stop.in[Xml]`,
++         the color is six hexadecimal digits.
++
++         ```scala
++         import soundness.*
++
++         Svg.Stop(0.25, WebColors.White).in[Xml].show   // <stop offset="0.25" stop-color="#ffffff"/>
++         ```
++     refer savagery.Svg.LinearGradient
++     entry .encodable   a `<stop>` element with its color as `#rrggbb`, as `stop.in[Xml]`
++         Bounded as `stop <: Stop[color]` rather than over a bare parameter, so it is more
++         specific than xylophone's catch-all XML encoder.
++     entry #offset   where along the gradient the stop lies, from `0.0` to `1.0`
++     entry #color   the color
++     entry #chromatic   the color type's `Chromatic` instance, captured at construction
++
+
+@ 0 20 0 16396947207b7d5e191235951bae2e88

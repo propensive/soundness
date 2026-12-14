@@ -21,17 +21,17 @@ detail
     // <rect x="0.0" y="0.0" width="10.0" height="5.0"/>
 
     val plus = Svg.Outline().moveTo((0, 0)).lineTo((3, 4)).closed
-    val drawing = Svg(50, 50, figures = List(plus, Circle((25, 25), 10).translate(Delta(3, 4))))
+    val drawing = Svg(50, 50, figures = List(plus, Svg.Circle((25, 25), 10).translate(Delta(3, 4))))
     drawing.in[Xml].show.keep(4)                                       // t"<svg"
     Document(drawing, enc"UTF-8").show.keep(5)                         // t"<?xml"
     ```
 
-    The figures are `Svg.Rectangle`, `Svg.Ellipse` (and `Circle`, which makes one), `Svg.Outline`,
+    The figures are `Svg.Rectangle`, `Svg.Ellipse` (and `Svg.Circle`, which makes one), `Svg.Outline`,
     `Svg.Polyline`, `Svg.Lettering` and `Svg.Group`, all `Svg.Figure`s; every one may carry an `id` (an
     `Svg.Id`), a typed CSS `style` and a list of `transforms`. A `Svg.Lettering`'s `font` is a
     `Font in Web`, which exists only for a typeface with a provision in scope, so the `Svg`
     that carries the text also carries the `@font-face` that makes the typeface available.
-    Definitions are `Svg.Def`s — a `Svg.LinearGradient` of `Stop`s — and an `Svg` assembles
+    Definitions are `Svg.Def`s — a `Svg.LinearGradient` of `Svg.Stop`s — and an `Svg` assembles
     definitions and figures with a size, a `unit` and a `viewBox`.
 
     Parsing runs the other way: `text.read[Svg]` and `text.load[Svg]` (or `data.load[Svg]`)
@@ -73,7 +73,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
       Svg(100, 100).in[Xml].show
       // <svg xmlns="http://www.w3.org/2000/svg" viewBox="0.0 0.0 100.0 100.0" width="100.0" height="100.0"/>
 
-      val fade = Svg.LinearGradient(Svg.Id(t"fade"), Stop(0.0, WebColors.Red), Stop(1.0, WebColors.Blue))
+      val fade = Svg.LinearGradient(Svg.Id(t"fade"), Svg.Stop(0.0, WebColors.Red), Svg.Stop(1.0, WebColors.Blue))
       Svg(100, 100, defs = List(fade), figures = List(Svg.Rectangle((0, 0), 50, 50))).in[Xml].show
       ```
 
@@ -197,13 +197,13 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
     entry .encodable   a definition's element, as `definition.in[Xml]`
   entry .LinearGradient   a `<linearGradient>` with an identifier and typed stops
     detail
-        `Svg.LinearGradient(id, stops*)`, where each `Stop` is an offset in `[0, 1]` and a
+        `Svg.LinearGradient(id, stops*)`, where each `Svg.Stop` is an offset in `[0, 1]` and a
         color of any `Chromatic` type. Parsed gradients have `Color in Srgb` stops.
 
         ```scala
         import soundness.*
 
-        Svg.LinearGradient(Svg.Id(t"grad2"), Stop(0.0, WebColors.Red), Stop(1.0, WebColors.Blue)).in[Xml].show
+        Svg.LinearGradient(Svg.Id(t"grad2"), Svg.Stop(0.0, WebColors.Red), Svg.Stop(1.0, WebColors.Blue)).in[Xml].show
         // <linearGradient id="grad2"><stop offset="0.0" stop-color="#ff0000"/><stop offset="1.0" stop-color="#0000ff"/></linearGradient>
         ```
     entry #id   the gradient's identifier, which a figure's `fill` refers to
@@ -233,7 +233,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
         val figures: List[Svg.Figure] =
           List
             ( Svg.Rectangle((0, 0), 10, 10, style = Css.Style(fill = Srgb(1, 0, 0)), id = Svg.Id(t"box")),
-              Circle((5, 5), 3),
+              Svg.Circle((5, 5), 3),
               Svg.Lettering((1, 2), t"label", Svg.Lettering.Anchor.End, Svg.Lettering.Baseline.Middle) )
 
         figures.map(_.in[Xml].show)
@@ -357,7 +357,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
     detail
         `Ellipse(center, xRadius, yRadius, angle, transforms = Nil, style = Unset, id = Unset)`.
         The `angle` is kept on the value but not yet written to the element: an ellipse renders
-        with `cx`, `cy`, `rx` and `ry` (or `r`, as a `<circle>`, when `#circle` is true). `Circle`
+        with `cx`, `cy`, `rx` and `ry` (or `r`, as a `<circle>`, when `#circle` is true). `Svg.Circle`
         makes one with equal radii and a zero angle, and a parsed `<circle>` is an `Ellipse` too.
 
         ```scala
@@ -385,7 +385,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
         ```scala
         import soundness.*
 
-        Svg.Group(List(Svg.Rectangle((0, 0), 1, 1), Circle((0, 0), 1)), id = Svg.Id(t"pair")).in[Xml].show
+        Svg.Group(List(Svg.Rectangle((0, 0), 1, 1), Svg.Circle((0, 0), 1)), id = Svg.Id(t"pair")).in[Xml].show
         // <g id="pair"><rect x="0.0" y="0.0" width="1.0" height="1.0"/><circle cx="0.0" cy="0.0" r="1.0"/></g>
 
         Svg.Group(Nil).translate(Delta(1, 2)).in[Xml].show   // <g transform="translate(1.0,2.0)"/>
@@ -471,19 +471,39 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
     entry #transforms   the transforms, written as the `transform` attribute
     entry #fonts   the font, as a one-element list, or none
 
-entry .Circle   makes an `Ellipse` with equal radii: a `<circle>`
-  detail
-      `Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` is an `Svg.Ellipse`
-      with both radii the radius and a zero angle. There is no `Circle` type: a match over
-      figures sees an `Svg.Ellipse` whose `circle` is true.
+  entry .Circle   makes an `Ellipse` with equal radii: a `<circle>`
+    detail
+        `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` is an `Svg.Ellipse`
+        with both radii the radius and a zero angle. There is no `Svg.Circle` type: a match over
+        figures sees an `Svg.Ellipse` whose `circle` is true.
 
-      ```scala
-      import soundness.*
+        ```scala
+        import soundness.*
 
-      Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
-      Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
-      ```
-  entry .apply   `Circle(center, radius, transforms, style, id)`: the ellipse of that radius
+        Svg.Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
+        Svg.Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
+        ```
+    entry .apply   `Svg.Circle(center, radius, transforms, style, id)`: the ellipse of that radius
+
+  entry .Stop   a color stop of a gradient: an offset in `[0, 1]` and a color of any `Chromatic` type
+    detail
+        `Svg.Stop(offset, color)`, where the offset is a cardinality `0.0 ~ 1.0` — a bounded number,
+        so an offset outside the range does not compile — and the color any type with a
+        `Chromatic` instance, such as a `WebColors` value or an `Srgb`. Rendered as `stop.in[Xml]`,
+        the color is six hexadecimal digits.
+
+        ```scala
+        import soundness.*
+
+        Svg.Stop(0.25, WebColors.White).in[Xml].show   // <stop offset="0.25" stop-color="#ffffff"/>
+        ```
+    refer savagery.Svg.LinearGradient
+    entry .encodable   a `<stop>` element with its color as `#rrggbb`, as `stop.in[Xml]`
+        Bounded as `stop <: Stop[color]` rather than over a bare parameter, so it is more
+        specific than xylophone's catch-all XML encoder.
+    entry #offset   where along the gradient the stop lies, from `0.0` to `1.0`
+    entry #color   the color
+    entry #chromatic   the color type's `Chromatic` instance, captured at construction
 
 entry .Stroke   one operation of a path's data: a move, a line, a curve, an arc or a close
   detail
@@ -682,26 +702,6 @@ entry .unary_+   a tuple of two numbers as a `Delta`: `+(3, 4)` is `Delta(3, 4)`
 
 entry .negatableTuple   a tuple of two numbers negated as a `Delta`: `-(3, 4)` is `Delta(-3, -4)`
     The `Negatable` given which makes unary `-` on a pair the opposite displacement.
-
-entry .Stop   a color stop of a gradient: an offset in `[0, 1]` and a color of any `Chromatic` type
-  detail
-      `Stop(offset, color)`, where the offset is a cardinality `0.0 ~ 1.0` — a bounded number,
-      so an offset outside the range does not compile — and the color any type with a
-      `Chromatic` instance, such as a `WebColors` value or an `Srgb`. Rendered as `stop.in[Xml]`,
-      the color is six hexadecimal digits.
-
-      ```scala
-      import soundness.*
-
-      Stop(0.25, WebColors.White).in[Xml].show   // <stop offset="0.25" stop-color="#ffffff"/>
-      ```
-  refer savagery.Svg.LinearGradient
-  entry .encodable   a `<stop>` element with its color as `#rrggbb`, as `stop.in[Xml]`
-      Bounded as `stop <: Stop[color]` rather than over a bare parameter, so it is more
-      specific than xylophone's catch-all XML encoder.
-  entry #offset   where along the gradient the stop lies, from `0.0` to `1.0`
-  entry #color   the color
-  entry #chromatic   the color type's `Chromatic` instance, captured at construction
 
 entry .Segment   a raw path-data command: a symbol and its numeric or boolean parameters, as text
   detail

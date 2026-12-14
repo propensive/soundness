@@ -38,7 +38,7 @@ import errorDiagnostics.stackTracesDiagnostics
 import iridescence.WebColors.{Red, Blue, Green, Black, White}
 import strategies.throwUnsafely
 import proscenium.dysasymptotics.linearSize
-import savagery.Svg.{Ellipse, Group, Lettering, Outline, Polyline, Rectangle}
+import savagery.Svg.{Circle, Ellipse, Group, Lettering, Outline, Polyline, Rectangle, Stop}
 
 object Tests extends Suite("svg", m"Savagery tests"):
   def run(): Unit =

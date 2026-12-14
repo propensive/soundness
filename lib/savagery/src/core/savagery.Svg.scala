@@ -60,6 +60,38 @@ import zephyrine.*
 import murmuration.to
 
 object Svg:
+  object Circle:
+    def apply
+      ( center:     Point,
+        radius:     Float,
+        transforms: List[Transform]     = Nil,
+        style:      Optional[Css.Style] = Unset,
+        id:         Optional[Svg.Id]    = Unset )
+    :   Ellipse =
+
+      Ellipse(center, radius, radius, Angle(0.0), transforms, style, id)
+
+  object Stop:
+    import decimalConverters.javaDecimalConverter
+
+    private[savagery] def hex2(n: Int): Text =
+      val hex = Integer.toHexString(n & 0xff).nn
+      if hex.length == 1 then t"0${hex.tt}" else hex.tt
+
+    // A `<stop>` element, as `stop.in[Xml]`, with its colour as six hexadecimal digits. Bounded
+    // rather than `Stop[color]`: an instance over a bare type parameter ties with xylophone's
+    // catch-all `Encodable in Xml`, while a bounded one is the more specific.
+    given encodable: [color, stop <: Stop[color]] => stop is Encodable in Xml = stop =>
+      val red = stop.chromatic.red(stop.color)
+      val green = stop.chromatic.green(stop.color)
+      val blue = stop.chromatic.blue(stop.color)
+      val hex = t"#${hex2(red)}${hex2(green)}${hex2(blue)}"
+      val off = stop.offset.double.show
+
+      x"""<stop offset=$off stop-color=$hex/>"""
+
+  case class Stop[color](offset: 0.0 ~ 1.0, color: color)(using val chromatic: color is Chromatic)
+
   // The `<svg>` document element, with its definitions and figures, as `svg.in[Xml]`.
   given encodable: Svg is Encodable in Xml = _.markup
 
