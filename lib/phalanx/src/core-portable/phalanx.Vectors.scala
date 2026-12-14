@@ -48,15 +48,15 @@ object Vectors:
 
   def loop[element: Lucid]
     ( plan:         protointernal.Plan,
-      arrays:       List[Term],
-      targets:      List[Optional[Term]],
-      offsets:      List[Expr[Int]],
+      arrays:       Sequence[Term],
+      targets:      Sequence[Optional[Term]],
+      offsets:      Sequence[Expr[Int]],
       length:       Expr[Int],
-      constants:    List[Expr[element]],
-      accumulators: List[protointernal.Accumulator],
+      constants:    Sequence[Expr[element]],
+      accumulators: Sequence[protointernal.Accumulator],
       index:        protointernal.Variable[Int],
       base:         Expr[Int],
-      memories:     List[Optional[Term]] )
+      memories:     Sequence[Optional[Term]] )
     ( using Quotes )
   :   Expr[Unit] =
 
