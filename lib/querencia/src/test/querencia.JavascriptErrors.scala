@@ -40,17 +40,17 @@ import soundness.*
 // JavaScript classpath, which is the third case, and no quote which should compile can be
 // written in this file.
 object JavascriptErrors:
-  def spliced: List[CompileError] =
+  def spliced: List[Subcompiler.Diagnostic] =
     val count: Int = 3
 
     demilitarize:
       Javascript.script('{java.lang.System.out.nn.println(${scala.quoted.Expr(count)})})
 
-  def outside: List[CompileError] =
+  def outside: List[Subcompiler.Diagnostic] =
     val count: Int = 3
 
     demilitarize:
       Javascript.script('{java.lang.System.out.nn.println(count)})
 
-  def unconfigured: List[CompileError] = demilitarize:
+  def unconfigured: List[Subcompiler.Diagnostic] = demilitarize:
     Javascript.script('{java.lang.System.out.nn.println("Stand, and unfold yourself")})

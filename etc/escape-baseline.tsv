@@ -485,6 +485,7 @@ lib/punctuation/src/core/punctuation.Markdown.scala	0	0	0	0	0	0	0	0	1	1	0	0	0	0	
 lib/quantitative/src/core/quantitative.internal.scala	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0
 lib/quantitative/src/core/quantitative.protointernal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/quantitative/src/units/quantitative.Typometry.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0
+lib/querencia/src/core/querencia.internal.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	1	0	0	0
 lib/revolution/src/core/revolution.Manifest.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/revolution/src/semver/revolution.Semver.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0
 lib/revolution/src/semver/revolution.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0

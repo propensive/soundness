@@ -51,6 +51,10 @@ import prepositional.*
 import xenophile.*
 
 object internal:
+  // The compiler's symbols, names and sources, and the linker's levels, are told apart by which
+  // object they are.
+  private inline def same(left: AnyRef, right: AnyRef): Boolean = Universal.eq(left, right)
+
   private val setting: String = "querencia.manifest="
   private val entryPoint: String = "QuerenciaScript"
 
@@ -261,7 +265,7 @@ object internal:
       // no definition to be found, one whose position is within it.
       def local(symbol: Symbol): Boolean =
         val within: Boolean = symbol.span.exists && extent.span.contains(symbol.span)
-        defined.contains(symbol) || symbol.source == extent.source && within
+        defined.contains(symbol) || same(symbol.source, extent.source) && within
 
       // Whether an identifier, which has no prefix written, needs a value of the code around
       // the quote: a local value, or a member of a class which is not an object. An identifier
@@ -331,7 +335,8 @@ object internal:
       // The conversion, or what `soundness.embeddings` exports it as, which is another method
       // with the same parameters.
       def converts(symbol: Symbol): Boolean =
-        symbol == conversion || symbol.is(core.Flags.Exported) && symbol.name == conversion.name
+        val exported: Boolean = symbol.is(core.Flags.Exported)
+        same(symbol, conversion) || exported && same(symbol.name, conversion.name)
 
       val hole: Symbol = core.Symbols.requiredModule("querencia.internal").requiredMethod("spliced")
       val embedded: ju.ArrayList[Expr[String]] = ju.ArrayList()
@@ -347,7 +352,7 @@ object internal:
         case tpd.Typed(expression, _)       => application(expression)
         case tpd.Block(Nil, expression)     => application(expression)
 
-        case tpd.Select(qualifier, name) if name == core.StdNames.nme.apply =>
+        case tpd.Select(qualifier, name) if same(name, core.StdNames.nme.apply) =>
           application(qualifier)
 
         case _ =>
@@ -368,7 +373,7 @@ object internal:
             val (symbol, arguments) = application(body)
 
             val (value: tpd.Tree, encodable: tpd.Tree) =
-              if symbol == embed && arguments.length == 4 then (arguments(0), arguments(1))
+              if same(symbol, embed) && arguments.length == 4 then (arguments(0), arguments(1))
               else if converts(symbol) && arguments.length == 4
               then (arguments(3), arguments(0))
               else halt
@@ -610,7 +615,7 @@ object internal:
 
       object logger extends sjlog.Logger:
         def log(level: sjlog.Level, message: => String): Unit =
-          if level == sjlog.Level.Error then errors.add(message)
+          if same(level, sjlog.Level.Error) then errors.add(message)
 
         def trace(error: => Throwable): Unit = ()
 

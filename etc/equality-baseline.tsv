@@ -109,6 +109,7 @@ lib/proscenium/src/test/proscenium_test.scala	0	0	0	0	0	0	0	0	2
 lib/proscenium/src/test/prosceniumtest.Tests.scala	1	6	1	0	0	2	0	0	3
 lib/proscenium/src/universal/proscenium.Universalized.scala	0	0	0	2	0	0	0	0	0
 lib/punctuation/src/core/punctuation.EmphasisProcessor.scala	0	0	0	0	0	0	0	0	3
+lib/querencia/src/core/querencia.internal.scala	0	0	0	0	0	6	0	0	1
 lib/rudiments/src/core/rudiments.Atomic.scala	0	0	0	0	0	0	0	0	1
 lib/rudiments/src/core/rudiments.Sorting.scala	0	0	0	0	0	0	0	0	7
 lib/rudiments/src/core/rudiments.atomicMacros.scala	0	0	0	0	0	0	0	0	1
