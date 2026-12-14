@@ -34,6 +34,7 @@ package xenophile
 
 import anticipation.*
 import distillate.*
+import fulminate.*
 import hypotenuse.*
 import prepositional.*
 
@@ -45,6 +46,15 @@ import prepositional.*
 object Js:
   def apply(value: Any): Js = new Js(value)
   extension (js: Js) def as[carrier]: carrier = Universal.cast[carrier](js.value)
+
+  // The live JavaScript value which a `Foreign` holds, when it is one which a call yielded and
+  // not a navigation.
+  def held(foreign: Foreign): Any = foreign.expr match
+    case Foreign.Expression.Literal(value) =>
+      value
+
+    case _ =>
+      panic(m"the foreign value is a navigation which was never made")
 
   // Builds an `Encodable in Js` that also exposes the `Carrier` type the value is passed as.
   private def enc[self, carrier0](lambda: self => carrier0)
@@ -83,6 +93,18 @@ object Js:
   given u16Decodable: ((U16 is Decodable in Js) { type Carrier = Short }) = dec(_.bits.u16)
   given u32Encodable: ((U32 is Encodable in Js) { type Carrier = Int }) = enc(_.bits.s32.int)
   given u32Decodable: ((U32 is Decodable in Js) { type Carrier = Int }) = dec(_.bits.u32)
+  // A call made for its effect yields nothing which is read.
+  given unitDecodable: ((Unit is Decodable in Js) { type Carrier = Any }) = dec(_ => ())
+
+  // A JavaScript value which no Scala type stands for crosses as it is, held by a `Foreign` of
+  // the foreign type the ecosystem's definitions give it.
+  given foreignEncodable: [foreign <: Foreign] => (foreign is Encodable in Js) =
+    enc[foreign, Any](held(_))
+
+  given foreignDecodable: [foreign <: Foreign] => (foreign is Decodable in Js) =
+    dec[foreign, Any]: value =>
+      Universal.cast[foreign](Foreign.make(Foreign.Expression.Literal(value)))
+
   given intEncodable: ((Int is Encodable in Js) { type Carrier = Int }) = enc(identity)
   given intDecodable: ((Int is Decodable in Js) { type Carrier = Int }) = dec(identity)
   given doubleEncodable: ((Double is Encodable in Js) { type Carrier = Double }) = enc(identity)

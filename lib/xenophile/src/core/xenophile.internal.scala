@@ -210,6 +210,21 @@ object Xenophile:
 
       result
 
+  // The types each type of the definitions resource at `path` inherits from, cached as the
+  // definitions are.
+  private val inherited: Registry.Shared[Text, Map[Text, List[Text]]] = Registry.Shared()
+
+  def ancestors(origin: Type, path: Text)(using Quotes): Map[Text, List[Text]] =
+    inherited(_.at(path)).or:
+      val stream = Optional(runtimeClass(this).getResourceAsStream(path.s)).or:
+        halt(m"could not read foreign definitions at $path on the classpath")
+
+      val content = scala.io.Source.fromInputStream(stream).mkString.tt
+      val result = dialectFor(origin).ancestors(content)
+      inherited(_(path) = result)
+
+      result
+
   // Collects every `type X = …` member from a (possibly nested) refinement type into a map.
   private[xenophile] def refinements(tpe: Type)(using Quotes)
   :   scala.collection.immutable.Map[Text, Type] =
@@ -312,16 +327,54 @@ object Xenophile:
     tpe.absolve match
       case '[type result <: Foreign; result] => '{Universal.cast[result](Foreign.make($expression))}
 
-  // Builds the `Expression` for a single method argument. Every argument arrives as a `Foreign`
-  // (either already, or converted from a Scala value at the call site by the `converter`
-  // `Conversion`), so we need only check its foreign type (`Topic`) against the parameter type.
-  private def argTree(arg: Term of Foreign, paramType: Foreign.Type, method: Text)(using Quotes)
+  // A method argument, as the `Expression` it is and the foreign type (`Topic`) it has. An
+  // argument which is a `Foreign` already has both. Any other is a Scala value, and is converted
+  // here, by the `Interoperable` instance its type has for the receiver's ecosystem, with the
+  // same `converter` an implicit conversion would have applied.
+  //
+  // The conversion is made here, and not by the compiler at the call site, because that needs
+  // the receiver's `Origin` in its type, which a navigation step refines only when it is
+  // expanded: in a quote, where nothing is expanded until the quote is compiled again, the
+  // result of an earlier step is no more than a `Foreign`.
+  private def operand(arg: Term, origin: Type, method: Text)(using Quotes)
+  :   (Term of Foreign.Expression, Type) =
+
+    if arg.tpe <:< Type[Foreign] then
+      val foreign: Term of Foreign = arg.narrow[Foreign]
+
+      val topic = refinements(arg.tpe.widen).to(Map)(t"Topic").or:
+        halt(m"the foreign type of an argument to $method is not known")
+
+      ('{$foreign.expr}, topic)
+    else
+      (arg.tpe.widen, origin).absolve match
+        case ('[type value; value], '[type ecosystem <: Ecosystem; ecosystem]) =>
+          val interoperable = Term.summon[value is Interoperable in ecosystem].or:
+            halt
+              ( m"""
+                  an argument to $method is a ${arg.tpe.widen.show}, which has no `Interoperable`
+                  instance to say which foreign type it is
+                """,
+                arg.position )
+
+          val topic = refinements(interoperable.tpe.widen).to(Map)(t"Topic").or:
+            halt(m"the foreign type of an argument to $method is not known")
+
+          val typed: Term of value = arg.narrow[value]
+          ('{Foreign.converter[value, ecosystem](using $interoperable).apply($typed).expr}, topic)
+
+  // Checks an argument's foreign type against the parameter's, and gives its `Expression`.
+  private def argTree
+    ( arg:       Term,
+      origin:    Type,
+      paramType: Foreign.Type,
+      method:    Text,
+      ancestry:  Map[Text, List[Text]] )
+    ( using Quotes )
   :   Term of Foreign.Expression =
 
     val paramTopic = reprOf(paramType)
-
-    val argTopic = refinements(arg.tpe.widen).to(Map)(t"Topic").or:
-      halt(m"the foreign type of an argument to $method is not known")
+    val (expression, argTopic) = operand(arg, origin, method)
 
     // The `ok` arm topic of a `result<ok, err>` parameter, if it is one — so a value of that arm's
     // foreign type satisfies the parameter (the terminal materializer wraps it as an `Ok`), used
@@ -342,7 +395,18 @@ object Xenophile:
 
     // Subsumption, not equality: a `string` (or a bare `none`) argument satisfies an
     // `option<string>` (`string|none`) parameter, and an `ok`-arm value a `result<…>` parameter.
-    if argTopic <:< paramTopic || okArm.lay(false)(argTopic <:< _) || pointerOk then '{$arg.expr}
+    // A value of a type which inherits from the parameter's type is one of that type.
+    val inherits: Boolean = (argTopic, paramType) match
+      case (Type.Constant(name: String), Foreign.Type.Named(wanted)) =>
+        ancestry.at(name.tt).or(Nil).has(wanted)
+
+      case _ =>
+        false
+
+    val accepted: Boolean =
+      argTopic <:< paramTopic || okArm.lay(false)(argTopic <:< _) || pointerOk || inherits
+
+    if accepted then expression
     else halt(m"$method expects an argument of foreign type ${paramType.text}")
 
   // The member prototypes for `topic`: resolved on demand by a self-resolving dialect (which
@@ -418,7 +482,7 @@ object Xenophile:
       ( '{Foreign.Expression.Index($self.expr, Foreign.Expression.Literal($idx))},
         located(Type[Foreign], element, origin, receiverLocus(self)) )
 
-  def applied(self: Term of Foreign, field: Term of String, arguments: Term of Variadic[Foreign])
+  def applied(self: Term of Foreign, field: Term of String, arguments: Term of Variadic[Any])
   :   Macro[Foreign] =
 
     val fieldName = field.value.or(halt(m"the name of a member must be a literal")).tt
@@ -441,8 +505,11 @@ object Xenophile:
     if args.size != parameters.size then
       halt(m"$fieldName expects ${parameters.size} arguments, not ${args.size}")
 
+    val ancestry: Map[Text, List[Text]] =
+      locus.lay(Map[Text, List[Text]]()): locus => ancestors(origin, locusText(locus))
+
     val argTrees: List[Term of Foreign.Expression] = args.zip(parameters).map: (arg, paramType) =>
-      argTree(arg, paramType, fieldName)
+      argTree(arg, origin, paramType, fieldName, ancestry)
 
     val target: Term of Foreign.Expression =
       '{Foreign.Expression.Select($self.expr, ${Term(fieldName.s)}.tt, ${Term(topic.s)}.tt)}

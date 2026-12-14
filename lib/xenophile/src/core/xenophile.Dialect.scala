@@ -60,5 +60,10 @@ case class Prototype
 // no `Interface` (there is no `Locus`), and an `Unset` resolution means the type is unknown.
 trait Dialect:
   def parse(source: Text): Map[Text, Map[Text, Prototype]]
+
+  // The foreign types each foreign type may stand in for: those it inherits from, however
+  // distantly. A value of a type is accepted where one of these is the parameter's type. A
+  // grammar with no inheritance has none.
+  def ancestors(source: Text): Map[Text, List[Text]] = Map()
   def resolves: Boolean = false
   def resolve(typeName: Text): Optional[Map[Text, Prototype]] = Unset

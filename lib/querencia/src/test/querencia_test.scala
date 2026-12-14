@@ -177,6 +177,167 @@ object Tests extends Suite("dom", m"Querencia tests"):
           sh"node --input-type=module -e ${vigil.source}".exec[Text]().trim
         . assert(_ == t"the \"King\" </script> walks \\ again")
 
+      // A stage for the scripts which call the browser: Node.js has no DOM, so this stands in
+      // for one, with the members of `dom.idl` which the scripts use.
+      val stage: Text =
+        t"""
+          const element = (id) => ({
+            id, tagName: "P", nodeName: id.toUpperCase(), textContent: "words of " + id,
+            getAttribute(name) { return name + "@" + id; },
+            hasAttribute(name) { return name === "lang"; },
+            setAttribute(name, value) { console.log(id + "." + name + "=" + value); },
+            click() { console.log("click " + id); },
+            contains(other) { return other.id === id; },
+            appendChild(node) { console.log("append " + node.id); return node; }
+          });
+
+          globalThis.document = {
+            title: "Elsinore", nodeName: "#document",
+            getElementById: element, querySelector: element, createElement: element,
+            querySelectorAll(selectors) { return [element(selectors + "0"), element(selectors + "1")]; }
+          };
+
+          globalThis.window = {
+            document: globalThis.document,
+            alert(message) { console.log("alert: " + message); },
+            scrollTo(x, y) { console.log("scroll " + x + "," + y); }
+          };
+        """
+
+      def staged(script: Javascript): Text = sh"node -e ${stage+script.source}".exec[Text]().trim
+
+      val title: Javascript = Javascript.script:
+        '{java.lang.System.out.nn.println(document.title.call[Text]().s)}
+
+      val words: Javascript = Javascript.script:
+        '{java.lang.System.out.nn.println(document.getElementById(t"ghost").textContent.call[Text]().s)}
+
+      val nested: Javascript = Javascript.script:
+        '{java.lang.System.out.nn.println(window.document.nodeName.call[Text]().s)}
+
+      val attribute: Javascript = Javascript.script:
+        ' {
+            val value: Text = document.querySelector(t"p").getAttribute(t"lang").call[Text]()
+            java.lang.System.out.nn.println(value.s)
+          }
+
+      val flags: Javascript = Javascript.script:
+        ' {
+            val lang: Boolean = document.querySelector(t"p").hasAttribute(t"lang").call[Boolean]()
+            val dir: Boolean = document.querySelector(t"p").hasAttribute(t"dir").call[Boolean]()
+            java.lang.System.out.nn.println(java.lang.String.valueOf(lang).nn+" "+java.lang.String.valueOf(dir).nn)
+          }
+
+      val alert: Javascript = Javascript.script:
+        '{window.alert(t"Who's there?").call[Unit]()}
+
+      val nullary: Javascript = Javascript.script:
+        '{document.getElementById(t"lear").click().call[Unit]()}
+
+      val bare: Javascript = Javascript.script:
+        '{document.getElementById(t"fool").click.call[Unit]()}
+
+      val scroll: Javascript = Javascript.script:
+        ' {
+            val left: S32 = 3
+            val top: S32 = 480
+            window.scrollTo(left, top).call[Unit]()
+          }
+
+      val indexed: Javascript = Javascript.script:
+        '{java.lang.System.out.nn.println(document.querySelectorAll(t"p")(1).id.call[Text]().s)}
+
+      val held: Javascript = Javascript.script:
+        ' {
+            val ghost: Foreign of "HTMLElement" from Browser =
+              document.getElementById(t"ghost").call[Foreign of "HTMLElement" from Browser]()
+
+            java.lang.System.out.nn.println(ghost.textContent.call[Text]().s)
+            ghost.setAttribute(t"lang", t"da").call[Unit]()
+          }
+
+      val passed: Javascript = Javascript.script:
+        ' {
+            val ghost: Foreign of "HTMLElement" from Browser =
+              document.getElementById(t"ghost").call[Foreign of "HTMLElement" from Browser]()
+
+            val same: Boolean = document.getElementById(t"ghost").contains(ghost).call[Boolean]()
+            val other: Boolean = document.getElementById(t"lear").contains(ghost).call[Boolean]()
+            java.lang.System.out.nn.println(java.lang.String.valueOf(same).nn+" "+java.lang.String.valueOf(other).nn)
+          }
+
+      val composed: Javascript = Javascript.script:
+        ' {
+            val added: Text =
+              document.querySelector(t"p").appendChild(document.createElement(t"em")).nodeName
+              . call[Text]()
+
+            java.lang.System.out.nn.println(added.s)
+          }
+
+      val greeting: Text = t"Stand, and unfold yourself"
+
+      val spoken: Javascript = Javascript.script:
+        '{window.alert(${Javascript.embed(greeting)}).call[Unit]()}
+
+      if safely(sh"node --version".exec[Exit]()) == Exit.Ok then
+        suite(m"Calling the browser from a compiled script"):
+          test(m"a property of a global is read"):
+            staged(title)
+          . assert(_ == t"Elsinore")
+
+          test(m"a property is read from the result of a method"):
+            staged(words)
+          . assert(_ == t"words of ghost")
+
+          test(m"a property is read through another global"):
+            staged(nested)
+          . assert(_ == t"#document")
+
+          test(m"a method's result is read as text"):
+            staged(attribute)
+          . assert(_ == t"lang@p")
+
+          test(m"a method's result is read as a boolean"):
+            staged(flags)
+          . assert(_ == t"true false")
+
+          test(m"a method is called for its effect"):
+            staged(alert)
+          . assert(_ == t"alert: Who's there?")
+
+          test(m"a method with no parameters is called"):
+            staged(nullary)
+          . assert(_ == t"click lear")
+
+          test(m"a method with no parameters is called without parentheses"):
+            staged(bare)
+          . assert(_ == t"click fool")
+
+          test(m"numbers are passed as arguments"):
+            staged(scroll)
+          . assert(_ == t"scroll 3,480")
+
+          test(m"an element of a sequence is read"):
+            staged(indexed)
+          . assert(_ == t"p1")
+
+          test(m"a foreign value which a call yielded is navigated later"):
+            staged(held)
+          . assert(_ == t"words of ghost\nghost.lang=da")
+
+          test(m"a foreign value which a call yielded is passed as an argument"):
+            staged(passed)
+          . assert(_ == t"true false")
+
+          test(m"a navigation is passed as an argument"):
+            staged(composed)
+          . assert(_ == t"append em\nEM")
+
+          test(m"a spliced value is passed to the browser"):
+            staged(spoken)
+          . assert(_ == t"alert: Stand, and unfold yourself")
+
       test(m"a spliced string cannot close a script element"):
         sighting.source.contains(t"</script>")
       . assert(_ == false)

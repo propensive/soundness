@@ -130,12 +130,11 @@ trait Foreign extends Dynamic, Topical, Original:
   // `Dynamic`), so `array(0)` resolves here; the macro rejects indexing a non-array foreign type.
   transparent inline def apply(index: Int): Foreign = ${Xenophile.index('this, 'index)}
 
-  // Arguments are typed `Foreign from Origin` — i.e. a foreign value from this receiver's own
-  // source language. A Scala value with an `Interoperable` instance for that language is converted
-  // to a `Foreign` literal at the call site by the `converter` `Conversion` above (pinning the
-  // ecosystem to `Origin` is what lets the conversion infer its type parameters); the macro then
-  // checks each argument's foreign type against the declared parameter type.
-  transparent inline def applyDynamic(field: String)(inline arguments: (Foreign from Origin)*)
-  :   Foreign =
-
+  // An argument is a `Foreign`, or a Scala value with an `Interoperable` instance for this
+  // receiver's source language, which the macro converts to a `Foreign` literal; it then checks
+  // each argument's foreign type against the declared parameter type. The arguments are typed
+  // only as values, and not as `Foreign from Origin` with a conversion at the call site, so
+  // that a call can be written on a receiver whose type does not yet say where it is from: the
+  // result of an earlier step, in a quote.
+  transparent inline def applyDynamic(field: String)(inline arguments: Any*): Foreign =
     ${Xenophile.applied('this, 'field, 'arguments)}

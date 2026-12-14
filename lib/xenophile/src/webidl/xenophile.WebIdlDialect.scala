@@ -58,6 +58,30 @@ object WebIdlDialect extends Dialect:
   // Total, as `CHeader.Dialect.parse` is.
   def parse(source: Text): Map[Text, Map[Text, Prototype]] = safely(parse0(source)).or(Map())
 
+  // An interface or dictionary may stand in for each type it inherits from, and for each mixin
+  // it includes, or one of those does.
+  override def ancestors(source: Text): Map[Text, List[Text]] =
+    val definitions: List[WebIdl.Definition] = safely(WebIdl.Parser.parse(source)).or(Nil)
+
+    val direct: List[(Text, Text)] = definitions.bind:
+      case WebIdl.Definition.Interface(name, parent, _, _, _, _, _, _) =>
+        parent.lay(Nil): base => List(name -> base)
+
+      case WebIdl.Definition.Dictionary(name, parent, _, _) =>
+        parent.lay(Nil): base => List(name -> base)
+
+      case WebIdl.Definition.Includes(target, mixin) =>
+        List(target -> mixin)
+
+      case _ =>
+        Nil
+
+    def above(name: Text, seen: List[Text]): List[Text] =
+      direct.filter(_(0) == name).map(_(1)).filter(!seen.has(_)).fold(seen): (seen, base) =>
+        above(base, seen + List(base))
+
+    direct.map(_(0)).map { name => name -> above(name, Nil) }.to[Map]
+
   private def parse0(source: Text)(using Tactic[WebIdl.Error]): Map[Text, Map[Text, Prototype]] =
     val definitions: List[WebIdl.Definition] = WebIdl.Parser.parse(source)
 

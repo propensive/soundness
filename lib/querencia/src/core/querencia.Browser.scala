@@ -33,7 +33,6 @@
 package querencia
 
 import anticipation.*
-import gossamer.*
 import hellenism.*
 import honeycomb.*
 import hypotenuse.*
@@ -102,13 +101,20 @@ object Browser:
   // `window` — lowercase, distinct from the WebIDL interface names `Document`/`Window`, which is
   // why they are constructed directly rather than via `Foreign["Document", Browser]`, whose
   // reference is the type name).
-  val document: Foreign of "Document" from Browser =
+  //
+  // They are inline so that a navigation from one of them is written out where it is used: a
+  // script compiled for the browser makes each step of it as a JavaScript operation, and must
+  // see which global it begins from.
+  transparent inline def document: Foreign of "Document" from Browser =
     Universal.cast[Foreign of "Document" from Browser]:
-      Foreign.make(Foreign.Expression.Reference(t"document"))
+      Foreign.make(Foreign.Expression.Reference("document".tt))
 
-  val window: Foreign of "Window" from Browser =
+  transparent inline def window: Foreign of "Window" from Browser =
     Universal.cast[Foreign of "Window" from Browser]:
-      Foreign.make(Foreign.Expression.Reference(t"window"))
+      Foreign.make(Foreign.Expression.Reference("window".tt))
 
 trait Browser extends Ecosystem:
   type Grammar = WebIdlDialect.type
+
+  // In a script compiled for the browser, a navigation is made with Scala.js's dynamic calls.
+  type Emission = "xenophile.JsInvoke"
