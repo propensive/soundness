@@ -1,0 +1,6 @@
+jiku 2 release
+
+@ 0 1 0 046d1e37723d8d4c17fd92e2903dd329
++ knows its `path`, for whatever must be told where the file is. The handle cannot leave the scope,
++ but the path is a value and can. Once the scope has ended, it names a file which has been
++ deleted:

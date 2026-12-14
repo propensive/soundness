@@ -134,7 +134,7 @@ val password = Password(t"hunter2")
 run
 ##
 Out.println(password.show)
-Out.println(password.uncloak(String(cleartext.chars).tt))
+Out.println(password.uncloak(cleartext.length))
 ```
 
 ### Public-key encryption
@@ -680,7 +680,8 @@ them apart would tell someone who was guessing which of the two had gone wrong.
 Encrypting with DES, RC2, 1024-bit RSA, ECB mode, or any unauthenticated block cipher, needs a
 permission from the package `cryptoPermits` in scope. These are the same
 [permits](hashing.md#weak-algorithms) which gate MD5 and SHA-1. Accepting legacy cryptography
-is thus an explicit decision which can be audited, not a default. The permits nest, and
+is thus an explicit decision which can be audited, not a default. Generating a key for a weak
+algorithm, or of a weak size, needs the same permit as using it. The permits nest, and
 `permitDisallowedCrypto` includes every other:
 
 ```tabular

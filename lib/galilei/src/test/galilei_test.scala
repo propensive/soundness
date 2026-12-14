@@ -534,13 +534,11 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         test(m"A scratch file exists and reads back within its scope, and vanishes afterwards"):
           unsafely:
-            // [by-name-receiver] open lambda shares ambient tactic with receiver
-            scala.caps.unsafe.unsafeAssumeSeparate:
-              val (content, path) = base.open[Scratch.File](Read & Write): file ?=>
-                file.write(Chain(t"payload".in[Data]))
-                (file.path.read[Text], file.path)
+            val (content, path) = base.open[Scratch.File](Read & Write): file ?=>
+              file.write(Chain(t"payload".in[Data]))
+              (file.path.read[Text], file.path)
 
-              (content, path.existent())
+            (content, path.existent())
         . check(_ == (t"payload", false))
 
         test(m"A scratch file is removed even when the scope fails"):
@@ -548,11 +546,9 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
           unsafely:
             var path: Optional[Path on Linux] = Unset
             capture[Io.Error]:
-              // [by-name-receiver]
-              scala.caps.unsafe.unsafeAssumeSeparate:
-                base.open[Scratch.File](Read & Write): file ?=>
-                  path = file.path
-                  abort(Io.Error(base, Io.Error.Operation.Write, Io.Error.Reason.Unsupported))
+              base.open[Scratch.File](Read & Write): file ?=>
+                path = file.path
+                abort(Io.Error(base, Io.Error.Operation.Write, Io.Error.Reason.Unsupported))
             path.let(_.existent()).or(true)
         . check(_ == false)
 
@@ -567,13 +563,11 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
 
         test(m"A scratch directory works within its scope and vanishes afterwards"):
           unsafely:
-            // [by-name-receiver] open lambda shares ambient tactic with receiver
-            scala.caps.unsafe.unsafeAssumeSeparate:
-              val (written, stem) = base.open[Scratch](Read & Write): scratch ?=>
-                (scratch / "file.txt").overwrite(t"data")
-                ((scratch / "file.txt").extant(), scratch.stem)
+            val (written, stem) = base.open[Scratch](Read & Write): scratch ?=>
+              (scratch / "file.txt").overwrite(t"data")
+              ((scratch / "file.txt").extant(), scratch.stem)
 
-              (written, stem.existent())
+            (written, stem.existent())
         . check(_ == (true, false))
 
         test(m"A scratch directory is removed even when the scope fails"):
@@ -582,11 +576,9 @@ object Tests extends Suite("filesystem", m"Galilei tests"):
             var stem: Optional[Path on Linux] = Unset
 
             capture[Io.Error]:
-              // [by-name-receiver] open lambda shares ambient tactic with receiver
-              scala.caps.unsafe.unsafeAssumeSeparate:
-               base.open[Scratch](Read & Write): scratch ?=>
-                stem = scratch.stem
-                abort(Io.Error(base, Io.Error.Operation.Write, Io.Error.Reason.Unsupported))
+              base.open[Scratch](Read & Write): scratch ?=>
+               stem = scratch.stem
+               abort(Io.Error(base, Io.Error.Operation.Write, Io.Error.Reason.Unsupported))
 
             stem.let(_.existent()).or(true)
         . check(_ == false)

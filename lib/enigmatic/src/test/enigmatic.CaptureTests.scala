@@ -126,7 +126,7 @@ object CaptureTests extends Suite("crypto-capture", m"Capability confinement tes
     . assert(_ == Nil)
 
     test(m"a password's cleartext is available within uncloak"):
-      Password(t"hunter2").uncloak(String(cleartext.chars).tt)
+      Password(t"hunter2").uncloak(String(cleartext.unsafeChars(using Unsafe)).tt)
     . assert(_ == t"hunter2")
 
     test(m"the Cleartext capability cannot be returned from uncloak"):
@@ -139,7 +139,22 @@ object CaptureTests extends Suite("crypto-capture", m"Capability confinement tes
     test(m"a closure reading the cleartext later cannot escape uncloak"):
       demilitarize:
         val password = Password(t"hunter2")
-        val later = password.uncloak(() => cleartext.chars)
+        val later = password.uncloak(() => cleartext.length)
+    . assert(!_.nil)
+
+    test(m"a password's chars can be read within uncloak"):
+      demilitarize:
+        val password = Password(t"hunter2")
+        val first: Char = password.uncloak(cleartext(0))
+        val length: Int = password.uncloak(cleartext.length)
+    . assert(_ == Nil)
+
+    // #2696: the array is zeroed when `uncloak` exits, and no array type can be confined to
+    // the block, so reaching it has to be asked for by name.
+    test(m"a password's array is not reachable without Unsafe"):
+      demilitarize:
+        val password = Password(t"hunter2")
+        val stolen = password.uncloak(cleartext.unsafeChars)
     . assert(!_.nil)
 
     test(m"a password never renders its secret"):

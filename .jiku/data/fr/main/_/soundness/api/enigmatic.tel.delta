@@ -1,0 +1,33 @@
+jiku 2 language
+
+% 3 1 0 11a8c82b007f55e31278078abf763cf2
+
+% 0 2 0 0406e1181253f825106db0ec478c5edf
+
+@ 0 3 0 06839c69772f2df50f72b2c50f975dd2
++     detail
++         Le bloc est une fonction contextuelle sur `Cleartext^`, accessible sous le nom
++         `cleartext` ; renvoyer la capacité, ou une clôture qui la capture, est une erreur de
++         compilation. Les caractères sont mis à zéro à la sortie du bloc.
+
+@ 0 6 0 163a2aa5c7232165018c0296d01715ee
++   entry #length
++     info
++         le nombre de caractères du texte clair
++   entry #apply
++     info
++         le caractère à un indice du texte clair
++   entry #unsafeChars
++     info
++         le texte clair sous forme de `scala.Array[Char]` mutable, mis à zéro à la sortie du
++         bloc
++     detail
++         Aucun type de tableau ne peut être confiné au bloc : le tableau peut donc être conservé
++         après lui, et il ne contient alors que des zéros. Il est destiné à une méthode à laquelle
++         il faut fournir un `char[]` et qui n'en garde aucune référence, comme `KeyStore.load`,
++         et il exige `Unsafe`.
+
+@ 0 2 0 1f08da823c3e56b80eed27c573b9da13
++   detail
++       `cleartext.length` plutôt que `summon[Cleartext].length`, à la manière du `monitor` de
++       parasite. N'a de sens qu'à l'intérieur d'un bloc `Password#uncloak`.

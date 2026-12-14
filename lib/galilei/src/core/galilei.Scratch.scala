@@ -98,8 +98,8 @@ object Scratch:
   // The file form: `directory.open[Scratch.File](Read & Write)` creates a fresh, uniquely-named
   // file beneath `directory`, provides its handle for the scope, and deletes it when the scope
   // ends, however it ends. The handle also knows its `path`, for a tool that must be told where
-  // the file is — a throwaway index, a fixture — which a path into a scratch directory could
-  // not give without the directory outliving the scope.
+  // the file is: a throwaway index, a fixture. The path is a value, and is not confined to the
+  // scope as the handle is; after the scope it names a file which is no longer there.
   trait File
 
   trait Located[filesystem]:
@@ -158,6 +158,10 @@ object Scratch:
 // The form for transient working directories: `parent.open[Scratch](Read & Write)` creates a
 // fresh, uniquely-named directory beneath `parent`, provides a `Directory.Handle` over it for
 // the scope, and deletes it — and everything created within it — when the scope ends, however
-// it ends. The lifetime of the directory *is* the scope, and the fresh-plane machinery
-// guarantees that no path into it survives beyond it, so the deletion is always sound.
+// it ends. The lifetime of the directory *is* the scope: the handle cannot leave it, and a path
+// on the handle's fresh plane means nothing without the handle. A path on the real filesystem
+// is an ordinary value, though, and the handle gives two: its `stem`, and what `resolve` makes
+// of a path within it. Either may be kept after the scope, as a scratch file's `path` may, and
+// then names something which has been deleted (#2697). That is deliberate: a path is where a
+// file would be, and says nothing of whether one is there.
 trait Scratch

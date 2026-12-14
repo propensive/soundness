@@ -1,0 +1,30 @@
+jiku 2 language
+
+@ 0 5 0 003baf839d6a1bb40cda1dfceecf0496
++       Tipe yang nilainya adalah kapabilitas terlacak bukanlah sebuah `Monad`, karena tidak ada
++       apa pun dalam sebuah `Monad` yang dapat mencatat apa yang di-capture nilai-nilai itu. Tipe
++       seperti itu memberikan sebuah `.Tracked` di objek pendampingnya, sebagaimana `Task` milik
++       `parasite`, dan tidak ada instans yang diderivasi untuknya. Sebuah `Monad` bersifat
++       `Findable`. `sequence` dan `traverse` adalah operasi yang disediakan setiap `Monad` atas
++       sebuah koleksi.
+
+@ 0 4 0 08f17179a0e85135155d509ebf6a9bbf
++   entry .Tracked   bukti bahwa nilai-nilai sebuah konstruktor tipe adalah kapabilitas, sehingga ia tidak memiliki `Monad`
++       `given tracked: Monad.Tracked[Task] = Monad.Tracked()` di objek pendamping sebuah tipe
++       membuat pencarian `Monad`-nya gagal sebagai instans yang tidak ada, sehingga ekstensi milik
++       tipe itu sendiri dicoba sebagai ganti `sequence` atau `traverse`.
+
+@ 0 11 0 0495733f48634ec0031e66ad87c1e260
++   entry .monad   menderivasi `Monad[F]` untuk tipe apa pun yang memiliki satu metode `flatMap` dan sebuah `Functor[F]`
++       Makro `inline given`, dalam cakupan implisit, untuk tipe apa pun yang tidak memiliki
++       `.Tracked`. `#bind` memanggil `flatMap` milik tipe itu sendiri, sedangkan `point` dan
++       pemetaan berasal dari `Functor` yang ditemukannya.
++       `Functor` yang tidak ada adalah galat kompilasi, _could not find Functor value for
++       `Play`_ (↯/s.17.5); tipe tanpa `flatMap` adalah galat lain, _the type `Play` has no
++       flatMap methods_ (↯/s.17.1), dan tipe dengan beberapa overload `flatMap` adalah galat
++       ketiga, _the type `Play` has more than one possible flatMap method_ (↯/s.17.3).
++   entry #bind   menerapkan fungsi yang mengembalikan kontainer pada isi sebuah kontainer, lalu meratakannya
++       `monad.bind(value)(lambda)`: `flatMap` dengan nama lain.
++   entry #flatMap   bentuk ekstensi dari `#bind`, agar `for`-comprehension bekerja melalui sebuah `Monad`
++       Dapat dipakai pada `F[value]` di mana pun `Monad[F]` ini berada dalam cakupan leksikal
++       sebagai nilai.

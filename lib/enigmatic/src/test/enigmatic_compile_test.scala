@@ -66,10 +66,5 @@ object CompileChecks:
   //   val noTactic = SymmetricKey.generate[Aes[256] over Cbc against NoPadding]()
 
   // Permission regression: only `cryptoPermits.permitUnauthenticatedCrypto` is imported
-  // here, so AES (above) compiles, but reaching a "disallowed" algorithm without
-  // `cryptoPermits.permitDisallowedCrypto` does not — encrypting with DES fails with the
-  // `Permit` "no given instance" diagnostic (verified manually — uncomment). Note
-  // that key generation is *not* gated; only the encryption operation is.
-  //
-  //   val desKey = SymmetricKey.generate[Des over Cbc against Pkcs7]()
-  //   val desText = desKey.uncloak(t"Hello world".encrypt(InitializationVector.random))
+  // here, so AES (above) compiles, but neither making nor using a key for a "disallowed"
+  // algorithm does without `cryptoPermits.permitDisallowedCrypto`. `PermitTests` checks it.

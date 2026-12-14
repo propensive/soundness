@@ -34,3 +34,16 @@ package soundness
 
 export telekinesis.{ Http2, Http2Machine, Hpack, Huffman, FrameReader,
     PseudoHeaders}
+
+// A hand-written forwarder, in this capture-checked component, and not an `export`: a
+// synthesized export forwarder loses the given's capture set, so a session opened through it
+// was an instance of unknown capture, which no `session` call could accept (#2765).
+given httpUrlSessional: [url <: urticose.HttpUrl]
+=>  ( online: urticose.Online )
+=>  ( backend:      coaxial.Socket.Backend,
+      options:      gigantism.Every[coaxial.Socket.Option.Tcp],
+      buffering:    zephyrine.Buffering,
+      tls:          coaxial.Tls,
+      connectError: contingency.Tactic[telekinesis.Connect.Error] )
+=>  ( telekinesis.UrlSessional[url]^{online, connectError, scala.caps.any} ) =
+  telekinesis.httpUrlSessional[url]

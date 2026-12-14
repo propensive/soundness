@@ -1,0 +1,10 @@
+jiku 2 language
+
+% 0 1 0 181379ce1e9783be1ebd7c1e1e5b13b7
+
+@ 0 6 0 08c803858666f7d5145444cee96e9d12
++ 使用 DES、RC2、1024 位 RSA、ECB 模式或任何不带认证的分组密码进行加密，需要作用域中有来自 `cryptoPermits` 包的许可。
++ 这些就是门控 MD5 和 SHA-1 的同一批[许可](hashing.md#weak-algorithms)。
++ 因此，接受遗留密码学是一项可以审计的显式决定，而不是默认行为。
++ 为弱算法生成密钥，或生成弱长度的密钥，需要与使用它相同的许可。
++ 许可是嵌套的，`permitDisallowedCrypto` 包含其他所有许可：

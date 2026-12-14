@@ -51,6 +51,28 @@ object Tests extends Suite("http", m"Telekinesis tests"):
     import httpBackends.javaNetHttp
     import internetAccess.online
 
+    // The given is the one `soundness` exports, as a program has it (#2765): reached through a
+    // forwarder which had lost its capture set, no session on a URL could be opened.
+    suite(m"URL sessions under capture checking"):
+      import socketBackends.javaBaseSockets
+      val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil,
+          Spring[Data](Http.emptyBody()))
+
+      test(m"A status read within a URL's session compiles"):
+        demilitarize:
+          import soundness.httpUrlSessional
+          def page() = url"https://example.com".session: session ?=>
+            session.fetch(request).status
+        . map(_.message)
+      . assert(_ == Nil)
+
+      test(m"A response cannot leave a URL's session"):
+        demilitarize:
+          import soundness.httpUrlSessional
+          def page() = url"https://example.com".session: session ?=>
+            session.fetch(request)
+      . assert(!_.nil)
+
     suite(m"Response construction tests"):
       test(m"Create HTTP response with status and content type"):
         Http.Response(Http.Ok, contentType = media"application/json")(t"hello")

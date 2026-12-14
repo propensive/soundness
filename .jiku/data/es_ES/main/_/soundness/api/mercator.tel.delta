@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 5 0 003baf839d6a1bb40cda1dfceecf0496
++       Un tipo cuyos valores son capacidades rastreadas no es una `Monad`, puesto que nada en una
++       `Monad` podría registrar lo que capturan. Un tipo así da un `.Tracked` en su objeto
++       compañero, como hace la `Task` de `parasite`, y no se deriva ninguna instancia para él.
++       Una `Monad` es `Findable`. `sequence` y `traverse` son las operaciones que toda `Monad`
++       pone a disposición sobre una colección.
+
+@ 0 4 0 08f17179a0e85135155d509ebf6a9bbf
++   entry .Tracked   la evidencia de que los valores de un constructor de tipos son capacidades, así que no tiene `Monad`
++       `given tracked: Monad.Tracked[Task] = Monad.Tracked()` en el objeto compañero de un tipo
++       hace que la búsqueda de su `Monad` falle como una instancia ausente, de modo que se
++       prueba una extensión propia del tipo en lugar de `sequence` o `traverse`.
+
+@ 0 11 0 0495733f48634ec0031e66ad87c1e260
++   entry .monad   deriva `Monad[F]` para cualquier tipo con un único método `flatMap` y un `Functor[F]`
++       Una macro `inline given`, en el ámbito implícito, para cualquier tipo sin `.Tracked`.
++       `#bind` llama al propio `flatMap` del tipo, y `point` y la transformación vienen del
++       `Functor` que encuentra. Que falte el `Functor` es un error de compilación, _could not
++       find Functor value for `Play`_ (↯/s.17.5); un tipo sin `flatMap` es otro, _the type `Play`
++       has no flatMap methods_ (↯/s.17.1), y uno con varias sobrecargas de `flatMap` un tercero,
++       _the type `Play` has more than one possible flatMap method_ (↯/s.17.3).
++   entry #bind   aplica una función que devuelve un contenedor al contenido de un contenedor, y aplana
++       `monad.bind(value)(lambda)`: `flatMap` con otro nombre.
++   entry #flatMap   la forma de extensión de `#bind`, para que las comprensiones `for` funcionen a través de una `Monad`
++       Se puede usar sobre un `F[value]` siempre que esta `Monad[F]` esté en el ámbito léxico
++       como valor.

@@ -117,17 +117,23 @@ entry .Monad   a typeclass sequencing computations in a container: `bind`, with 
       monad.bind(Some(1)) { value => Some(value + 1) }   // Some(2)
       ```
 
-      Instances which cannot be derived are written by hand: `parasite`'s `Task` has a
-      `Monad[Task]` in its companion, needing a `Monitor` and a probate in scope. A `Monad` is
-      `Findable`. `sequence` and `traverse` are the operations every `Monad` makes available
-      over a collection.
+      A type whose values are tracked capabilities is not a `Monad`, since nothing in a
+      `Monad` could record what they capture. Such a type gives a `.Tracked` in its companion,
+      as `parasite`'s `Task` does, and no instance is derived for it. A `Monad` is `Findable`.
+      `sequence` and `traverse` are the operations every `Monad` makes available over a
+      collection.
   refer mercator.Functor
   refer mercator.sequence
   refer mercator.traverse
   refer mercator.bind
+  entry .Tracked   evidence that a type constructor's values are capabilities, so it has no `Monad`
+      `given tracked: Monad.Tracked[Task] = Monad.Tracked()` in a type's companion makes the
+      search for its `Monad` fail as a missing instance, so that an extension of the type's own
+      is tried in place of `sequence` or `traverse`.
   entry .monad   derives `Monad[F]` for any type with a single `flatMap` method and a `Functor[F]`
-      An `inline given` macro, in implicit scope. `#bind` calls the type's own `flatMap`, and
-      `point` and mapping come from the `Functor` it finds. A missing `Functor` is a compile
+      An `inline given` macro, in implicit scope, for any type with no `.Tracked`. `#bind` calls
+      the type's own `flatMap`, and `point` and mapping come from the `Functor` it finds. A
+      missing `Functor` is a compile
       error, _could not find Functor value for `Play`_ (↯/s.17.5); a type with no `flatMap` is
       another, _the type `Play` has no flatMap methods_ (↯/s.17.1), and one with several overloads
       of `flatMap` a third, _the type `Play` has more than one possible flatMap method_ (↯/s.17.3).

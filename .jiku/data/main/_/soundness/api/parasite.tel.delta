@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 0 2 0 04b191f3761f408b0724963c60f6eaf1
++       `worker.bind(f)` is `async(f(worker.join()).join())`, the monadic bind over tasks.
+
+@ 0 3 0 0b7bd2dd458279cf0a80786d78c91d6a
++       result with the rest canceled. A task handle is a shared capability which captures its
++       monitor, so it cannot leave the `supervise` block it was spawned in. That is why `Task` is
++       not a `mercator.Monad`, whose type constructor is pure: `Task.tracked` says so.
+
+@ 0 4 0 1164c14081e0caeb1e2ea61ff4bbe8e7
++   entry .tracked   the `Monad.Tracked[Task]`: a task's handle is a capability, so `Task` has no `Monad`
++       A `mercator.Monad` could not record what a task captures, and a task composed through one
++       could leave its supervisor. With this in scope, `tasks.sequence` is `.sequence` below and
++       not mercator's.

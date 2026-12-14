@@ -118,7 +118,10 @@ object PrivateKey:
 
         PrivateKey(data)
 
-  def generate[cipher <: Cipher]()(using cipher: cipher, cloak: Cloak^)
+  // Making a key for a weak cipher or a weak size needs the permit that signing with it
+  // needs (see `SymmetricKey.generate`).
+  def generate[cipher <: Cipher]()
+    ( using cipher: cipher, cloak: Cloak^, erased weakness: Permit[Weakness[cipher]] )
   :   Cloaked[PrivateKey[cipher], {cloak}] =
 
     PrivateKey(cipher.genKey())

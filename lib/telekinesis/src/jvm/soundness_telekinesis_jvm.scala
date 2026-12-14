@@ -32,8 +32,7 @@
                                                                                                   */
 package soundness
 
-export telekinesis.{requestTransmissible, udsFetchable, udsHttpClient,
-    httpUrlSessional}
+export telekinesis.{requestTransmissible, udsFetchable, udsHttpClient}
 
 package httpBackends:
   export telekinesis.httpBackends.javaNetHttp

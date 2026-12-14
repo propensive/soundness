@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 0cb5e9ab81c87e6c1fe53bf31b9d8cc1
++ legada é, assim, uma decisão explícita que pode ser auditada, e não uma predefinição. Gerar uma chave
++ para um algoritmo fraco, ou de um tamanho fraco, exige a mesma autorização que usá-lo. As
++ autorizações aninham-se, e `permitDisallowedCrypto` inclui todas as outras:

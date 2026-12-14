@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 1 0 181379ce1e9783be1ebd7c1e1e5b13b7
+
+@ 0 6 0 08c803858666f7d5145444cee96e9d12
++ Chiffrer avec DES, RC2, RSA 1024 bits, le mode ECB, ou tout chiffrement par bloc non
++ authentifié, exige une autorisation du package `cryptoPermits` dans la portée. Ce sont les
++ mêmes [permis](hashing.md#weak-algorithms) qui soumettent MD5 et SHA-1 à autorisation.
++ Accepter la cryptographie héritée est donc une décision explicite et auditable, et non un
++ comportement par défaut. Générer une clé pour un algorithme faible, ou d'une taille faible,
++ exige le même permis que son utilisation. Les permis s'emboîtent, et `permitDisallowedCrypto`
++ inclut tous les autres :

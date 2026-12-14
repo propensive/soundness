@@ -85,9 +85,10 @@ object Keystore:
         val keystore = js.KeyStore.getInstance("PKCS12").nn
 
         // A missing password loads without an integrity check, per `KeyStore.load`. The
-        // cleartext is lent as a mutable `Char` array, zeroed when the block exits.
+        // cleartext's array is zeroed when the block exits, and `KeyStore.load` keeps no
+        // reference to it.
         flags.head.lay(loadKeystore(keystore, in, null)): password =>
-          password.uncloak(loadKeystore(keystore, in, cleartext.chars))
+          password.uncloak(loadKeystore(keystore, in, cleartext.unsafeChars(using Unsafe)))
 
         block(using new KeystoreHandle(keystore) with Granting[grants] {})
       finally in.close()

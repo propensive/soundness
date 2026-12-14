@@ -1,0 +1,66 @@
+jiku 2 language
+
+@ 0 28 0 0a8c27b674676fc01ec1668747a8cf2f
++   entry #promise   obietnica rozstrzygana wynikiem ciała, gdy worker się kończy
++   entry #chain   miejsce uruchomienia tego workera, a po nim punkty kodu jego przodków
++   entry #evaluate   ciało, uruchamiane raz na paśmie workera z workerem jako argumentem
++   entry #supervisor   nadzorca rodzica, otypowany jako `Supervisor^{this}`
++   entry #apply   wynik albo `Unset`, jeśli worker się nie zakończył
++       `worker()` odczytuje `#promise` bez czekania.
++   entry #relentlessness   milisekundy, które upłynęły od startu workera, podzielone przez liczbę wywołań `relent()`
++       Przybliżony wskaźnik tego, jak często ciało udostępnia punkt anulowania: długo działające
++       ciało o wysokiej wartości to takie, którego nie da się szybko anulować.
++   entry #stack   ścieżka workera przez jego rodziców, jako `supervisor://name@site//name@site`
++   entry #relent   punkt anulowania: wraca natychmiast albo rzuca `InterruptedException`, jeśli worker jest anulowany
++       Wliczane do `#relentlessness`; wywołuje panikę, jeśli zostanie wywołane po zakończeniu
++       lub porażce workera, ponieważ żadne ciało nie powinno wtedy jeszcze działać.
++   entry #snooze   pauzuje na określony czas, rzucając `InterruptedException` przed pauzą lub po niej, jeśli worker jest anulowany
++   entry #map   zadanie, które stosuje funkcję do wyniku tego workera
++       `worker.map(f)` to `async(f(worker.join()))`: nowe zadanie, dziecko monitora w zasięgu,
++       które czeka na ten worker i przekształca jego wynik. Funkcja może przechwytywać tylko to,
++       co może przechwytywać ciało zadania. Wymaga `Monitor` i `Probate.Shared`.
++   entry #bind   zadanie, które uruchamia funkcję tworzącą zadanie na wyniku tego workera i czeka na nie
++       `worker.bind(f)` to `async(f(worker.join()).join())`, monadyczne wiązanie nad zadaniami.
++   entry #cancel   anuluje worker: przerywa jego pasmo, oznacza je jako anulowane i czeka na koniec pasma
++       Worker, który już się zakończył lub zakończył porażką, pozostaje nienaruszony, a
++       anulowanie anulowanego workera po prostu na niego czeka. Efekty anulowania zachodzą
++       dokładnie raz i dopiero wtedy, gdy stan anulowania jest widoczny, więc oczekujący
++       obudzony przez anulowanie nigdy nie widzi nieaktualnego stanu. Worker anulowany przed
++       rozpoczęciem ciała nigdy go nie uruchamia.
++   entry #result   wynik, jeśli worker się zakończył, bez czekania
++       Zgłasza `Async.Error(Incomplete)`, jeśli ciało się nie zakończyło,
++       `Async.Error(Cancelled)`, jeśli zostało anulowane, i ponownie rzuca oryginalny wyjątek,
++       jeśli zakończyło się porażką. Wymaga `Tactic[Async.Error]`.
++   entry #join   surowe, nietypowane oczekiwanie: czeka na workera i zwraca jego wynik, ponownie rzucając porażkę bez zmian
++       `join()` czeka bez ograniczenia; `join(duration)` zgłasza `Async.Error(Timeout)`, jeśli
++       wcześniej minie termin. Wyjątek ciała zakończonego porażką jest ponownie rzucany w
++       niezmienionej postaci, więc statycznym błędem jest tylko `Async.Error`; typowanym
++       oczekiwaniem jest `Task#await`, które przechodzi przez `#deliver`. Wymaga `Monitor` i
+
+@ 0 5 0 1dc17da76005e2130e67395d49b65b6a
++       Zadania dają się składać: `map` i `bind` wyprowadzają jedno zadanie z drugiego,
++       `sequence` dla `List[Task[result]]` to jedno zadanie wszystkich ich wyników po kolei,
++       `race()` kolekcji to pierwszy wynik z anulowaniem pozostałych. Uchwyt zadania jest
++       współdzieloną zdolnością przechwytującą swój monitor, więc nie może opuścić bloku
++       `supervise`, w którym zadanie uruchomiono. Dlatego `Task` nie jest `mercator.Monad`,
++       której konstruktor typu jest czysty: mówi o tym `Task.tracked`.
+
+@ 0 17 0 173a44d86e1ae77d1e5b1c37a312fa62
++         Czysta wartość opakowująca zasób na wyłączność, który skonsumowała strona uruchamiająca,
++         odbierana jako pierwszy parametr kontekstowy ciała:
++         `producer.transfer: (producer, _, _) ?=> producer().put(…)`. Konstruuje ją wyłącznie
++         `transfer`.
++     entry #apply   zasób, jako świeża referencja na wyłączność przy każdym dostępie
++   entry .tracked   `Monad.Tracked[Task]`: uchwyt zadania jest zdolnością, więc `Task` nie ma `Monad`
++       `mercator.Monad` nie mogłaby zapisać tego, co zadanie przechwytuje, a zadanie złożone
++       za jej pomocą mogłoby opuścić swojego nadzorcę. Gdy jest to w zasięgu, `tasks.sequence`
++       to poniższe `.sequence`, a nie to z mercatora.
++   entry .sleep   zadanie, które kończy się po upływie czasu trwania lub w danej chwili: monadyczne `snooze`
++       `Task.sleep(0.5*Second)` to `async(snooze(time))`, do składania za pomocą `bind`/`map`
++       bez zawieszania wywołującego pasma; akceptowane jest dowolne `Schedulable`. Wymaga
++       `Monitor`, `Probate.Shared` i `Codepoint`.
++   entry .sequence   jedno zadanie wszystkich wyników `List[Task[result]]`, w kolejności listy
++       Rozszerzenie dla `List[Task[result]]`: `tasks.sequence` to zadanie, które po kolei czeka
++       na każde i zwraca `List[result]` w tej samej kolejności, więc kolejność wyników nic nie
++       mówi o kolejności zakończenia; zadania i tak działają równolegle. Anulowany lub nieudany
++       element zgłasza błąd przy `await` sekwencji. Wymaga `Monitor` i `Probate.Shared`.

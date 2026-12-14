@@ -1,0 +1,36 @@
+jiku 2 language
+
+% 3 1 0 11a8c82b007f55e31278078abf763cf2
+
+% 0 2 0 0406e1181253f825106db0ec478c5edf
+
+@ 0 12 0 12d627fccf7abda20fc4ac4fe8264a24
++   entry .apply   `Text`로부터, 또는 0으로 지워지는 가변 `Array[Char]`로부터 만든 비밀번호
++       `Text` 오버로드에서는 평문이 이미 불변 `String`으로 힙에 고정되어 0으로 지울 수
++       없으므로, 클로크는 자신이 저장하는 사본만 보호합니다. 콘솔에서 읽은 것처럼 비밀번호가
++       가변 입력에서 온다면 `scala.Array[Char]` 오버로드를 쓰십시오. 이 오버로드는 문자들을
++       UTF-8로 인코딩한 뒤 입력 배열과 인코딩 버퍼를 모두 0으로 지우므로, 클로크로 감싼 사본만
++       유일한 평문으로 남습니다.
++   entry .showable   모든 비밀번호를 `Password(•••)`로 표현함
++   entry .inspectable   모든 비밀번호를 `Password(•••)`로 표현하므로, 디버거나 테스트 보고서에는 아무것도 보이지 않음
++   entry #uncloak   평문을 `Cleartext` 케이퍼빌리티로 빌려준 채 블록을 실행함
++       블록은 `Cleartext^` 위의 컨텍스트 함수이며, 케이퍼빌리티에는 `cleartext`로
++       도달합니다. 케이퍼빌리티나 그것을 닫아 넣은 클로저를 반환하면 컴파일 오류가 됩니다.
++       문자들은 블록이 끝날 때 0으로 지워집니다.
+
+@ 0 9 0 1040c3990a2de5eb0a25a84637be91f2
++       가변 문자 배열 위의 공유 케이퍼빌리티로, `uncloak` 블록 안에서는 자유롭게 별칭을 만들
++       수 있지만 그 밖으로는 안 됩니다. `Text` 접근자는 일부러 두지 않았습니다. 불변
++       `String` 사본은 블록 안에 가둘 수도, 블록이 끝난 뒤 0으로 지울 수도 없기 때문입니다.
++       `cleartext`로 도달합니다.
++   entry #length   평문의 문자 수
++   entry #apply   평문의 어떤 인덱스에 있는 문자
++   entry #unsafeChars   평문을 가변 `scala.Array[Char]`로 제공하며, 블록이 끝나면 0으로 지움
++       어떤 배열 타입도 블록 안에 가둘 수 없으므로, 배열은 블록이 끝난 뒤에도 보관될 수 있으며,
++       그때는 0이 읽힙니다. `KeyStore.load`처럼 `char[]`를 받아야 하고 그에 대한 참조를
++       보관하지 않는 메서드를 위한 것이며, `Unsafe`를 받습니다.
+
+@ 0 3 0 08bfd8e07eb508fd1168480df87b73c6
++ entry .cleartext   둘러싼 `Password#uncloak`이 빌려준 `Cleartext`로, 컨텍스트를 통해 도달함
++     parasite의 `monitor`와 같은 방식으로 `summon[Cleartext].length` 대신
++     `cleartext.length`라고 씁니다. `Password#uncloak` 블록 안에서만 의미가 있습니다.

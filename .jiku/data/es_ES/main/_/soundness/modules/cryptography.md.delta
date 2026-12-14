@@ -1,0 +1,11 @@
+jiku 2 language
+
+% 0 1 0 181379ce1e9783be1ebd7c1e1e5b13b7
+
+@ 0 6 0 08c803858666f7d5145444cee96e9d12
++ Cifrar con DES, RC2, RSA de 1024 bits, el modo ECB o cualquier cifrado por bloques sin
++ autenticación necesita en el ámbito un permiso del paquete `cryptoPermits`. Son los mismos
++ [permisos](hashing.md#weak-algorithms) que protegen MD5 y SHA-1. Aceptar la criptografía
++ heredada es así una decisión explícita que puede auditarse, no un comportamiento por defecto.
++ Generar una clave para un algoritmo débil, o de un tamaño débil, necesita el mismo permiso que
++ usarlo. Los permisos se anidan, y `permitDisallowedCrypto` incluye todos los demás:

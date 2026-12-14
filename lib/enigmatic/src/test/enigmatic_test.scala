@@ -602,7 +602,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         key.uncloak(t"Hello world".encrypt(InitializationVector.random).decrypt.as[Text])
 
       def passwordTrip()(using cloak: Cloak): Text =
-        Password(t"hunter2").uncloak(String(cleartext.chars).tt)
+        Password(t"hunter2").uncloak(String(cleartext.unsafeChars(using Unsafe)).tt)
 
       // Each strategy is imported through the `soundness` bundle, exercising the re-export
       // of the (inline, capability-yielding) givens as well as the strategies themselves.
@@ -644,7 +644,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
       test(m"constructing a password from chars zeroes the input array"):
         val chars = scala.Array('h', 'u', 'n', 't', 'e', 'r', '2')
         val password = Password(chars)
-        (chars.forall(_ == '\u0000'), password.uncloak(String(cleartext.chars).tt))
+        (chars.forall(_ == '\u0000'), password.uncloak(String(cleartext.unsafeChars(using Unsafe)).tt))
       . assert(_ == (true, t"hunter2"))
 
       test(m"DSA signing works through an off-heap cloak"):

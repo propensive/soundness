@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 28 0 0a8c27b674676fc01ec1668747a8cf2f
++   entry #promise   la promesa que se resuelve con el resultado del cuerpo cuando termina el worker
++   entry #chain   el punto de generación de este worker seguido de los puntos de código de sus antepasados
++   entry #evaluate   el cuerpo, ejecutado una vez en la hebra del worker con el worker como argumento
++   entry #supervisor   el supervisor de la madre, tipado como `Supervisor^{this}`
++   entry #apply   el resultado, o `Unset` si el worker no ha terminado
++       `worker()` lee `#promise` sin esperar.
++   entry #relentlessness   los milisegundos transcurridos desde que se inició el worker, divididos por el número de llamadas a `relent()`
++       Un indicador aproximado de con qué frecuencia ofrece un cuerpo un punto de cancelación:
++       un cuerpo de larga ejecución con un valor alto es uno que no puede cancelarse con
++       prontitud.
++   entry #stack   la ruta del worker a través de sus madres, como `supervisor://name@site//name@site`
++   entry #relent   un punto de cancelación: devuelve al instante, o lanza `InterruptedException` si el worker está cancelado
++       Cuenta para `#relentlessness`; entra en pánico si se llama después de que el worker haya
++       terminado o fallado, puesto que entonces ningún cuerpo debería seguir ejecutándose.
++   entry #snooze   se pausa durante una duración, y lanza `InterruptedException` antes o después si el worker está cancelado
++   entry #map   una tarea que aplica una función al resultado de este worker
++       `worker.map(f)` es `async(f(worker.join()))`: una tarea nueva, hija del monitor que hay en
++       el ámbito, que se une a esta y transforma su resultado. La función solo puede capturar lo
++       que puede capturar el cuerpo de una tarea. Necesita un `Monitor` y un `Probate.Shared`.
++   entry #bind   una tarea que ejecuta una función productora de tareas sobre el resultado de este worker y se une a ella
++       `worker.bind(f)` es `async(f(worker.join()).join())`, el bind monádico sobre tareas.
++   entry #cancel   cancela el worker: interrumpe su hebra, lo marca como cancelado y espera a que termine la hebra
++       Un worker que ya ha terminado o fallado no se ve afectado, y cancelar un worker cancelado
++       simplemente lo espera. Los efectos de la cancelación se disparan exactamente una vez, y
++       solo después de que el estado cancelado sea visible, así que quien se une y es despertado
++       por la cancelación nunca ve un estado obsoleto. Un worker cancelado antes de que haya
++       empezado su cuerpo nunca lo ejecuta.
++   entry #result   el resultado si el worker ha terminado, sin esperar
++       Lanza `Async.Error(Incomplete)` si el cuerpo no ha acabado, `Async.Error(Cancelled)` si fue
++       cancelado, y vuelve a lanzar la excepción original si falló. Necesita una
+
+@ 0 5 0 1dc17da76005e2130e67395d49b65b6a
++       Las tareas se componen: `map` y `bind` derivan una tarea de otra, el `sequence` de una
++       `List[Task[result]]` es una única tarea con todos sus resultados en orden, el `race()` de
++       una colección es el primer resultado, con las demás canceladas. El descriptor de una tarea
++       es una capacidad compartida que captura su monitor, así que no puede salir del bloque
++       `supervise` en el que se generó. Por eso `Task` no es una `mercator.Monad`, cuyo
++       constructor de tipos es puro: `Task.tracked` así lo dice.
+
+@ 0 17 0 173a44d86e1ae77d1e5b1c37a312fa62
++         Un valor puro que envuelve el recurso exclusivo que consumió quien generó la tarea, y que
++         se recibe como primer parámetro contextual del cuerpo:
++         `producer.transfer: (producer, _, _) ?=> producer().put(…)`.
++         Solo lo construye `transfer`.
++     entry #apply   el recurso, como una referencia exclusiva nueva en cada acceso
++   entry .tracked   el `Monad.Tracked[Task]`: el descriptor de una tarea es una capacidad, así que `Task` no tiene `Monad`
++       Una `mercator.Monad` no podría registrar lo que captura una tarea, y una tarea compuesta
++       a través de una podría salir de su supervisor. Con esto en el ámbito, `tasks.sequence` es
++       el `.sequence` de más abajo y no el de mercator.
++   entry .sleep   una tarea que termina tras una duración o en un instante: el `snooze` monádico
++       `Task.sleep(0.5*Second)` es `async(snooze(time))`, para componerla con `bind`/`map` sin
++       suspender la hebra que llama; se acepta cualquier `Schedulable`. Necesita un `Monitor`,
++       una `Probate.Shared` y un `Codepoint`.
++   entry .sequence   una única tarea con todos los resultados de una `List[Task[result]]`, en el orden de la lista
++       Una extensión de `List[Task[result]]`: `tasks.sequence` es una tarea que se une a cada una
++       por turno y produce una `List[result]` en el mismo orden, así que el orden de los
++       resultados no dice nada del orden en que terminaron; las tareas ya se ejecutan en
++       paralelo. Un miembro cancelado o fallido lanza en el `await` de la secuencia. Necesita un
++       `Monitor` y una `Probate.Shared`.

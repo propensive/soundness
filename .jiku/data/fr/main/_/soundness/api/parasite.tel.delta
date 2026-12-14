@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 1 0 0778b4e18d8816840858704e6ac3a0a6
++     detail
++         `worker.bind(f)` équivaut à `async(f(worker.join()).join())`, le bind monadique sur les
++         tâches.
+
+@ 0 5 0 1dc17da76005e2130e67395d49b65b6a
++       Les tâches se composent : `map` et `bind` dérivent une tâche d'une autre, la `sequence`
++       d'une `List[Task[result]]` est une seule tâche de tous leurs résultats dans l'ordre, le
++       `race()` d'une collection est le premier résultat, les autres étant annulés. Une poignée de
++       tâche est une capacité partagée qui capture son moniteur ; elle ne peut donc pas quitter le
++       bloc `supervise` dans lequel elle a été lancée. C'est pourquoi `Task` n'est pas une
++       `mercator.Monad`, dont le constructeur de type est pur : `Task.tracked` le déclare.
+
+@ 0 4 0 1680d5e6ae386a3f07d8c839f72b4322
++   entry .tracked
++     info
++         le `Monad.Tracked[Task]` : la poignée d'une tâche est une capacité, donc `Task` n'a pas
++         de `Monad`
++     detail
++         Une `mercator.Monad` ne pourrait pas consigner ce qu'une tâche capture, et une tâche
++         composée par son intermédiaire pourrait quitter son superviseur. Avec ceci dans la portée,
++         `tasks.sequence` est le `.sequence` ci-dessous et non celui de mercator.

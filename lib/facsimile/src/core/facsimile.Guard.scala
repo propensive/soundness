@@ -85,7 +85,7 @@ private[facsimile] object Guard:
     case 512 => data.digest[Sha2[512]].data
     case _   => data.digest[Sha2[256]].data
 
-  // The password arrives as a mutable char array — as lent by `Password.uncloak` — never as
+  // The password arrives as a mutable char array — as `Password.uncloak`'s cleartext holds it — never as
   // an immutable string, so the transient encodings derived from it here can all be zeroed.
   def apply(encrypt: Map[Text, Cos], id: Data, password: scala.Array[Char])(using pdf: Pdf)
   ( using Tactic[Pdf.Error] )

@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 5 0 1594c7ec360443fe1d66f6f29662e537
++ Un répertoire *temporaire* est créé et supprimé par sa portée, que celle-ci
++ réussisse ou échoue. Il en va de même d'un *fichier* temporaire, pour un index jetable ou une
++ fixture de test. Sa poignée connaît aussi son `path`, pour tout ce à qui il faut indiquer
++ où se trouve le fichier. La poignée ne peut pas quitter la portée, mais le chemin est une
++ valeur et le peut. Une fois la portée terminée, il désigne un fichier qui a été supprimé :
+
+@ 0 6 0 177ccd7b93552b090ede57ac806d21d7
++ `mapped` projette un fichier entier en lecture, et en prête une vue `Offheap` pendant la
++ durée d'un bloc. Un `Offheap` est un `Expanse`, avec sa `size` et son `read` qui copie, dont
++ les octets sont en mémoire. Rien n'est copié : les entiers sont chargés sur place depuis la
++ mémoire projetée, en petit-boutiste et à n'importe quel décalage, et une `slice` est une vue
++ plus étroite de la même mémoire. Plusieurs processus qui projettent un même fichier en
++ partagent une seule copie, dans le cache de pages du système d'exploitation, ce qui fait
++ d'un fichier projeté un moyen de partager un gros index entre programmes :
+
+@ 0 5 0 0950cd7bb46f56050da6672c019f4c70
++ Le fichier est déprojeté à la fin du bloc. La vue, et chacune de ses tranches, est une
++ [capacité] confinée au bloc, si bien qu'on ne peut pas écrire de chargement depuis une
++ mémoire qui n'est plus projetée. Une méthode qui reçoit une vue la déclare comme
++ `Offheap^`. Les mêmes chargements sont disponibles sur `Data`, avec à côté des versions
++ gros-boutistes `u16be`, `i32be`, `u32be` et `u64be`, de sorte qu'un analyseur lit un
++ format de la même façon depuis l'un ou l'autre.
+
+@ 0 9 0 088a5ee5e300ec201bbdd2eed5f9530e
++ `Offheap(data)` est une vue d'octets déjà en mémoire, pour lire à partir de `Data` un
++ format conçu pour un fichier projeté. Un chemin est `Viewable`, la classe de types d'une
++ valeur capable de prêter une vue de ses octets, de sorte qu'un format lu sur place s'ouvre
++ directement depuis son fichier. [RaTEL](tel.md#ratel) est un tel format, un document TEL
++ disposé de sorte qu'un enregistrement se trouve sans lire le reste, et
++ `file.open[Ratel]()` projette le fichier pendant la durée de son bloc. Un fichier lu par
++ `Viewable` est projeté sous un verrou partagé, là où `mapped` n'en prend aucun : un nombre
++ quelconque de lecteurs le tiennent ensemble, et il est `Busy` tant que dure un `hold` du même
++ fichier, comme un `hold` l'est tant qu'un lecteur le tient. Le verrou est pris sur la JVM ; sur
++ Scala Native, le fichier est projeté sans verrou.
+
+@ 0 7 0 1e1eee3b2526d7d80f137e18e1a65ee7
++ `hold` projette un fichier entier pour le modifier là où il se trouve, et prête un `Holding` :
++ un `Offheap` dans lequel on stocke aussi bien qu'on charge. `set8`, `set16`, `set32` et `set64`
++ stockent un entier à un décalage, `write` stocke des `Data`, `zero` efface une plage et `move`
++ en copie une à l'intérieur du fichier, et `expand` allonge la tenure, et le fichier avec lui. Un
++ fichier qui n'existe pas est créé, à la taille donnée à `hold`. Un verrou exclusif est tenu
++ sur le fichier pendant la durée du bloc, si bien qu'un second `hold` du même fichier, dans ce
++ programme ou dans un autre, est refusé avec `Busy` :
+
+@ 0 3 0 192ae0bcf16cdd7e0ab03dde2a6231ae
++ `observe` donne un `Observer`, qui lit ce que le propriétaire publie. Son `map` prête une vue
++ `Offheap` de la version qu'il détient, et son `refresh` le fait passer à la version vers
++ laquelle mène désormais le nom, et indique s'il y en avait une :

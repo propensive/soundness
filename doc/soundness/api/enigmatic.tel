@@ -390,7 +390,7 @@ entry .Cloak   where secret material is stored while it is not in use
       import providers.javaBaseProvider
 
       val password = Password(t"hunter2")
-      password.uncloak(String(cleartext.chars).tt)   // t"hunter2"
+      password.uncloak(cleartext.length)   // 7
       ```
 
       `heapCloak` keeps the material in a private byte array, and is pure: a heap-cloaked
@@ -434,8 +434,8 @@ entry .Password   a password held opaquely by a `Cloak`, readable only inside `u
       import cloaks.heapCloak
 
       val password = Password(t"hunter2")
-      password.uncloak(String(cleartext.chars).tt)   // t"hunter2"
-      password.show                                  // t"Password(•••)"
+      password.uncloak(cleartext.length)   // 7
+      password.show                        // t"Password(•••)"
       ```
   refer enigmatic.Cleartext
   refer enigmatic.Cloak
@@ -449,18 +449,23 @@ entry .Password   a password held opaquely by a `Cloak`, readable only inside `u
   entry .inspectable   renders every password as `Password(•••)`, so a debugger or test report sees nothing
   entry #uncloak   runs a block with the cleartext lent as a `Cleartext` capability
       The block is a context function over `Cleartext^`, reached as `cleartext`; returning the
-      capability, or a closure over it, is a compile error, and the chars are zeroed when the
-      block exits, so they must not escape either.
+      capability, or a closure over it, is a compile error. The chars are zeroed when the
+      block exits.
 
 entry .Cleartext   the scoped view of a password's cleartext, lent within `Password#uncloak`
   detail
       A shared capability over a mutable char array, freely aliasable within the `uncloak`
       block but not beyond it. There is deliberately no `Text` accessor: an immutable `String`
       copy could be neither confined to the block nor zeroed after it. Reached as `cleartext`.
-  entry #chars   the cleartext as a mutable `scala.Array[Char]`, zeroed when the block exits
+  entry #length   the number of chars in the cleartext
+  entry #apply   the char at an index of the cleartext
+  entry #unsafeChars   the cleartext as a mutable `scala.Array[Char]`, zeroed when the block exits
+      No array type can be confined to the block, so the array can be kept after it, and then
+      reads zeros. It is for a method which must be given a `char[]` and keeps no reference to
+      it, such as `KeyStore.load`, and takes `Unsafe`.
 
 entry .cleartext   the `Cleartext` lent by the enclosing `Password#uncloak`, reached contextually
-    `cleartext.chars` rather than `summon[Cleartext].chars`, in the manner of parasite's
+    `cleartext.length` rather than `summon[Cleartext].length`, in the manner of parasite's
     `monitor`. Only meaningful inside a `Password#uncloak` block.
 
 entry .Divulgence   the token which must be passed to reveal a private key's material

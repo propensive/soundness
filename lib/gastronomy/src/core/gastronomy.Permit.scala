@@ -44,23 +44,25 @@ import scala.caps
 // gastronomy so both gastronomy (weak hashes) and enigmatic (weak ciphers) share
 // one permit vocabulary.
 
-@implicitNotFound("this operation uses an algorithm whose status is \"legacy use\" or worse; "+
-    "import a permit (e.g. `cryptoPermits.permitLegacyCrypto` to process existing data, or "+
-    "`cryptoPermits.permitDisallowedCrypto`) to allow it")
+// The messages are on the traits, where a failed search reads them, and name the concession
+// which is missing as well as the permits which grant one.
 object ProcessingPermit:
   // [erased-evidence] erased crypto permit given
   erased given acceptable: ProcessingPermit[Concession.Acceptable] = caps.unsafe.unsafeErasedValue
 
+@implicitNotFound("this operation uses an algorithm whose status is \"legacy use\" or worse, "+
+    "and needs a permit for ${concession}; import one (e.g. `cryptoPermits.permitLegacyCrypto` "+
+    "to process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it")
 trait ProcessingPermit[concession]
 
-@implicitNotFound("this operation uses a sub-optimal algorithm, key length or mode — or a "+
-    "checksum in place of a hash; import the matching permit "+
-    "(`cryptoPermits.permitNonCryptographicHashes` for CRC-32/CRC-64/Adler-32, or "+
-    "`cryptoPermits.permitUnauthenticatedCrypto`, `cryptoPermits.permitDeprecatedCrypto` or "+
-    "`cryptoPermits.permitDisallowedCrypto`) to allow it")
 object Permit:
   // `Acceptable` crypto needs no permission, so this permit is always available.
   // [erased-evidence] erased crypto permit given
   erased given acceptable: Permit[Concession.Acceptable] = caps.unsafe.unsafeErasedValue
 
+@implicitNotFound("this operation uses a sub-optimal algorithm, key length or mode — or a "+
+    "checksum in place of a hash — and needs a permit for ${concession}; import the matching "+
+    "permit (`cryptoPermits.permitNonCryptographicHashes` for CRC-32/CRC-64/Adler-32, or "+
+    "`cryptoPermits.permitUnauthenticatedCrypto`, `cryptoPermits.permitDeprecatedCrypto` or "+
+    "`cryptoPermits.permitDisallowedCrypto`) to allow it")
 trait Permit[concession] extends ProcessingPermit[concession]

@@ -41,6 +41,7 @@ import scala.caps
 import anticipation.*
 import gossamer.*
 import spectacular.*
+import vacuous.*
 
 object Password:
   // From cleartext `Text`. The immutable `String` has already pinned the cleartext on the
@@ -90,11 +91,20 @@ class Password private[enigmatic] (private[enigmatic] val secret: Secret^):
 // not beyond it. There is deliberately no `Text` accessor: an immutable `String` copy of the
 // cleartext could be neither confined to the block nor zeroed after it.
 // The chars are held as the frozen form (a bare mutable `Array` field would violate this
-// shared capability's classifier); `chars` re-exposes the mutable view for zeroing.
+// shared capability's classifier). `length` and `apply` read them through the capability, so a
+// read is confined with it. The array itself cannot be: an array's capture set admits only
+// `Unscoped` capabilities, which this is not, so no array type can record that it belongs to
+// the block, and one lent to a function can be returned from it. It is zeroed when `uncloak`
+// exits, and a reference kept beyond that silently reads zeros, so reaching the array (as a
+// JDK method which takes a `char[]` password requires) is `unsafeChars`.
 class Cleartext private[enigmatic] (private val secret: Array[Char]^{})
 extends caps.SharedCapability:
-  def chars: scala.Array[Char] = Universal.cast[scala.Array[Char]](secret)
+  def length: Int = Universal.cast[scala.Array[Char]](secret).length
+  def apply(index: Int): Char = Universal.cast[scala.Array[Char]](secret)(index)
 
-// The cleartext lent within an `uncloak` block, reached contextually: `cleartext.chars` rather
-// than `summon[Cleartext].chars`, following the same idiom as parasite's `monitor`.
+  def unsafeChars(using erased unsafe: Unsafe): scala.Array[Char] =
+    Universal.cast[scala.Array[Char]](secret)
+
+// The cleartext lent within an `uncloak` block, reached contextually: `cleartext.length` rather
+// than `summon[Cleartext].length`, following the same idiom as parasite's `monitor`.
 transparent inline def cleartext: Cleartext^ = infer[Cleartext^]

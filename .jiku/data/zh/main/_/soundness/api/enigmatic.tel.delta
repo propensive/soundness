@@ -1,0 +1,30 @@
+jiku 2 language
+
+% 3 1 0 11a8c82b007f55e31278078abf763cf2
+
+% 0 2 0 0406e1181253f825106db0ec478c5edf
+
+@ 0 12 0 12d627fccf7abda20fc4ac4fe8264a24
++   entry .apply   由 `Text`，或由会被清零的可变 `Array[Char]` 构造的密码
++       `Text` 重载已经把明文作为不可变的 `String` 钉在堆上，无法清零，因此遮蔽器只保护它所存储的副本。
++       当密码来自可变输入（例如从控制台读取）时，应优先使用 `scala.Array[Char]` 重载：它把字符编码为 UTF-8，然后把输入数组和编码缓冲区都清零，只留下被遮蔽的副本作为唯一的明文。
++   entry .showable   把每个密码呈现为 `Password(•••)`
++   entry .inspectable   把每个密码呈现为 `Password(•••)`，因此调试器或测试报告什么也看不到
++   entry #uncloak   运行一个块，把明文作为 `Cleartext` 能力借给它
++       该块是一个作用于 `Cleartext^` 的上下文函数，以 `cleartext` 访问；返回该能力或捕获它的闭包是编译错误。
++       字符在块退出时被清零。
+
+@ 0 9 0 1040c3990a2de5eb0a25a84637be91f2
++       一个基于可变字符数组的共享能力，在 `uncloak` 块内可以自由别名，但不能超出该块。
++       刻意没有 `Text` 访问器：不可变的 `String` 副本既无法限制在块内，也无法在块之后清零。
++       以 `cleartext` 访问。
++   entry #length   明文中的字符数
++   entry #apply   明文中某个索引处的字符
++   entry #unsafeChars   作为可变 `scala.Array[Char]` 的明文，块退出时清零
++       没有任何数组类型可以被限制在块内，因此该数组可以在块之后被保留，届时读到的是零。
++       它用于必须接收 `char[]` 且不保留其引用的方法，例如 `KeyStore.load`，并且需要 `Unsafe`。
+
+@ 0 3 0 08bfd8e07eb508fd1168480df87b73c6
++ entry .cleartext   外围 `Password#uncloak` 借出的 `Cleartext`，以上下文方式访问
++     写 `cleartext.length` 而不是 `summon[Cleartext].length`，与 parasite 的 `monitor` 的方式相同。
++     只在 `Password#uncloak` 块内有意义。

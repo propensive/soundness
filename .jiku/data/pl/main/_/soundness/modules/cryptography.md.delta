@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 1 0 181379ce1e9783be1ebd7c1e1e5b13b7
+
+@ 0 6 0 08c803858666f7d5145444cee96e9d12
++ Szyfrowanie za pomocą DES, RC2, 1024-bitowego RSA, trybu ECB lub dowolnego szyfru blokowego
++ bez uwierzytelniania wymaga zezwolenia z pakietu `cryptoPermits` w zasięgu. To te same
++ [zezwolenia](hashing.md#weak-algorithms), które strzegą MD5 i SHA-1. Akceptacja przestarzałej
++ kryptografii jest więc jawną decyzją, którą można skontrolować, a nie wartością domyślną.
++ Wygenerowanie klucza dla słabego algorytmu lub o słabym rozmiarze wymaga tego samego zezwolenia
++ co jego użycie. Zezwolenia się zagnieżdżają, a `permitDisallowedCrypto` obejmuje wszystkie
++ pozostałe:
