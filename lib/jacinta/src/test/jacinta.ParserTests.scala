@@ -287,7 +287,15 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
             (0 until raw.size/2).toList.map: i =>
               Universal.cast[String](raw(i*2))+":"+shape(raw(i*2 + 1)).s
             . mkString("{", ",", "}").tt
-          else raw.map(shape(_).s).mkString("[", ",", "]").tt
+          else
+            // A mixed array of even length carries a pad as its last element, which is not one
+            // of its elements: it is told by its identity, as `arrayElements` tells it.
+            val elements =
+              if raw.nonEmpty && Universal.eq(Universal.cast[AnyRef](raw.last), Json.Ast.arrayPad)
+              then raw.init
+              else raw
+
+            elements.map(shape(_).s).mkString("[", ",", "]").tt
         case Unset         => t"_"
         case text: String  => ("\""+text+"\"").tt
         case other         => Universal.toString(other).tt
@@ -299,6 +307,10 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
       test(m"Hole as an array element"):
         shape(Json.Ast.parse(bytes(t"[\u0000]"), holes = true))
       . assert(_ == t"[_]")
+
+      test(m"Hole in a mixed array of even length"):
+        shape(Json.Ast.parse(bytes(t"[\u0000, \"Hamlet\"]"), holes = true))
+      . assert(_ == t"[_,\"Hamlet\"]")
 
       test(m"Hole as an object value"):
         shape(Json.Ast.parse(bytes(t"""{"a": \u0000 }"""), holes = true))
