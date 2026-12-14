@@ -265,6 +265,27 @@ object Discernible extends Aggregate:
         ( s"${plain(TypeRepr.of[self]).show} has no Discernible instance: it has no `==`, and "+
           "cannot be a key, until its type `derives Discernible` or is given an instance" )
 
+    // An intersection, such as `Tragedy & Product`, which a bound on a type parameter makes, is
+    // compared by the instance of the first of its parts which has one: its values are all
+    // values of that part.
+    lazy val conjunct: Option[Expr[self is Discernible]] =
+      def parts(tpe: TypeRepr): scala.List[TypeRepr] = tpe.dealias match
+        case AndType(left, right)     => parts(left) ++ parts(right)
+        case AnnotatedType(parent, _) => parts(parent)
+        case other                    => scala.List(other)
+
+      plain(TypeRepr.of[self].dealias) match
+        case AndType(_, _) =>
+          parts(TypeRepr.of[self]).iterator.map: part =>
+            part.asType match
+              case '[part] => Expr.summon[part is Discernible]
+              case _       => None
+          . collectFirst:
+              case Some(instance) => '{scala.Universal.cast[self is Discernible]($instance)}
+
+        case _ =>
+          None
+
     // A union of literals of one primitive type, such as `32 | 64`, is compared as that type.
     def literal: Option[Expr[self is Discernible]] =
       val widened = all.collect { case constant: ConstantType => constant.widen }
@@ -382,7 +403,8 @@ object Discernible extends Aggregate:
 
                 '{new Aggregate.Union[self]($classVector, $instanceVector)}
 
-    if literal.isDefined then literal.get
+    if conjunct.isDefined then conjunct.get
+    else if literal.isDefined then literal.get
     else if all.isEmpty || nulls.isEmpty && objects.isEmpty && soles.isEmpty then
       union(others).orElse(inherited(others))
       . map { instance => '{scala.Universal.cast[self is Discernible]($instance)} }
