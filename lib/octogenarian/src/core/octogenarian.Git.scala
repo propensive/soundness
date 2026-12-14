@@ -334,7 +334,7 @@ object Git:
 
     // What a tag name points at: a commit directly, or an annotation object which in turn
     // points at a commit.
-    enum Target:
+    enum Target derives Discernible:
       case Lightweight(commit: Git.Hash)
       case Annotated(annotation: Git.Hash, commit: Git.Hash)
 
@@ -834,7 +834,7 @@ object Git:
         case _             => Unset
 
     // A ref's content: the object it names, or the ref it points to.
-    enum Target:
+    enum Target derives Discernible:
       case Direct(hash: Git.Hash)
       case Symbolic(ref: Text)
 

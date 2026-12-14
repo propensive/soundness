@@ -81,12 +81,22 @@ object settings:
   // remains.
   val fallbackEquality: Set[String] = Set
     ( // Test modules: every library now compiles strictly.
-      "adversaria.test", "anamnesis.test", "archimedes.test", "aviation.test", "baroque.test",
-      "caduceus.test", "contingency.test", "escapade.test", "espionage.test", "guillotine.test",
-      "hellenism.test", "honeycomb.test", "jacinta.test", "kaleidoscope.test", "mercator.test",
-      "octogenarian.test", "panopticon.test", "polyvinyl.test", "proscenium.test",
-      "stratiform.test", "typonym.test", "ultimatum.test", "urticose.test", "xenophile.test",
-      "xylophone.test", "ypsiloid.test", "zephyrine.test" )
+      "adversaria.test", "aviation.test", "guillotine.test", "jacinta.test", "kaleidoscope.test",
+      "panopticon.test", "proscenium.test", "stratiform.test", "xylophone.test",
+      // `Database.lookup` expands to a map lookup whose key is typed `Any` at the call site.
+      "anamnesis.test",
+      // `Math` and `Mathml` have no equality, and the tests compare whole trees of them.
+      "archimedes.test",
+      // `Complex#show` expands to a comparison of an abstract `Operand` with zero.
+      "baroque.test",
+      // `Acp.SessionUpdate` holds content blocks, a union of classes which have no instances.
+      "espionage.test",
+      // `Parse.Error` is compared against unions with `Exception`; `Ledger` against `Map`.
+      "honeycomb.test",
+      // A `Record` has no instance, and is compared in unions with `Text` and `List`.
+      "polyvinyl.test",
+      // `reify` is typed `Any`, and `reifyAs` fails in the macro for these phantom types.
+      "typonym.test" )
 
   // Under `-Zgatherable-patterns`, what a sequence pattern binds to the rest of a sequence
   // (`case f(first, rest*)`) is a `List` of ours, gathered once where it is bound, and not the

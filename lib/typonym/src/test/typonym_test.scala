@@ -37,17 +37,15 @@ import soundness.*
 object Tests extends Suite("types", m"Typonym tests"):
   def run(): Unit =
     test(m"Get a list of strings"):
-      reifyAs[TypeList[("one", "two", "three")], List[String]]
+      reify[TypeList[("one", "two", "three")]]
     . assert(_ == List("one", "two", "three"))
 
     test(m"Get a map of strings"):
-      reifyAs[TypeMap[((1, "one"), (2, "two"), (3, "three"))], Map[Int, String]]
+      reify[TypeMap[((1, "one"), (2, "two"), (3, "three"))]]
     . assert(_ == Map(1 -> "one", 2 -> "two", 3 -> "three"))
 
     test(m"Get a multimap of strings"):
-      reifyAs
-        [ TypeMap[((1, TypeList[("one", "un", "ein")]), (2, TypeList[("two", "zwei", "deux")]))],
-          Map[Int, List[String]] ]
+      reify[TypeMap[((1, TypeList[("one", "un", "ein")]), (2, TypeList[("two", "zwei", "deux")]))]]
     . assert(_ == Map(1 -> List("one", "un", "ein"), 2 -> List("two", "zwei", "deux")))
 
     test(m"Reify a set of strings"):
@@ -80,11 +78,11 @@ object Tests extends Suite("types", m"Typonym tests"):
       . assert(_.coincides(3.5))
 
       test(m"Reify a list of booleans"):
-        reifyAs[TypeList[(true, false, true)], List[Boolean]]
+        reify[TypeList[(true, false, true)]]
       . assert(_ == List(true, false, true))
 
       test(m"Reify a list of doubles"):
-        reifyAs[TypeList[(1.5, 2.5)], List[Double]]
+        reify[TypeList[(1.5, 2.5)]]
       . assert(_ == List(1.5, 2.5))
 
     suite(m"reifyAs"):

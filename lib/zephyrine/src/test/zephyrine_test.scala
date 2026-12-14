@@ -429,7 +429,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           cursor.cue(mark)
 
         cursor.unsafeDatum(using Unsafe)
-      . assert(_ == '3')
+      . assert:
+          case datum: Char => datum == '3'
+          case _           => false
 
       test(m"Rewinding and continuing"):
         val cursor = numbers
@@ -443,7 +445,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
         cursor.next()
         cursor.unsafeDatum(using Unsafe)
-      . assert(_ == '4')
+      . assert:
+          case datum: Char => datum == '4'
+          case _           => false
 
       test(m"Rewinding and continuing to next block"):
         val cursor = numbers
@@ -457,7 +461,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
         for i <- 1 to 2 do cursor.next()
         cursor.unsafeDatum(using Unsafe)
-      . assert(_ == '5')
+      . assert:
+          case datum: Char => datum == '5'
+          case _           => false
 
       test(m"Capture from start to end"):
         val cursor = hello
@@ -515,14 +521,22 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         val cursor = byteCursor
         cursor.unsafeDatum(using Unsafe)
 
-      . assert(_ == 0.toByte)
+      . assert:
+
+          case datum: Byte => datum == 0.toByte
+
+          case _           => false
 
       test(m"Cursor[Data] second byte is 1"):
         val cursor = byteCursor
         cursor.next()
         cursor.unsafeDatum(using Unsafe)
 
-      . assert(_ == 1.toByte)
+      . assert:
+
+          case datum: Byte => datum == 1.toByte
+
+          case _           => false
 
       test(m"Cursor[Data] take first ten bytes"):
         val cursor = byteCursor
@@ -552,7 +566,11 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         cursor.seek(Universal.cast[cursor.addressable.Operand](15.toByte))
         cursor.unsafeDatum(using Unsafe)
 
-      . assert(_ == 15.toByte)
+      . assert:
+
+          case datum: Byte => datum == 15.toByte
+
+          case _           => false
 
       test(m"Cursor[Data] remainder from start equals full stream"):
         val blocks = Chain(Data(1, 2, 3), Data(4, 5), Data(6, 7))
@@ -1864,7 +1882,11 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         val parked = awaitParked(consumer)
         handoff.offer("x")
         consumer.join(10000)
-        (parked, received.get())
+        val value = received.get() match
+          case text: String => text
+          case _            => ""
+
+        (parked, value)
       . assert(_ == ((true, "x")))
 
       test(m"interrupting a parked producer raises InterruptedException"):

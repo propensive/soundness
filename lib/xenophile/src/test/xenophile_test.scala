@@ -66,6 +66,15 @@ given webIdlDom: WebIdlDomSource = Interface[WebIdlDom](cp"/xenophile/dom.idl")
 // no runtime representation and performs no evaluation, so these tests assert static foreign types
 // (by ascription) and the expression AST, plus the compile-time safety diagnostics.
 object Tests extends Suite("ffi", m"Xenophile tests"):
+  // An expression has no equality, since a literal holds any value; references and selections
+  // are compared by this sketch of them, and anything else by its kind alone.
+  def sketch(expression: Foreign.Expression): Text = expression match
+    case Foreign.Expression.Reference(name)               => name
+    case Foreign.Expression.Select(target, member, owner) => t"${sketch(target)}.$member:$owner"
+    case Foreign.Expression.Apply(target, _)              => t"${sketch(target)}(…)"
+    case Foreign.Expression.Index(target, _)              => t"${sketch(target)}[…]"
+    case Foreign.Expression.Literal(_)                    => t"literal"
+
   def run(): Unit =
     suite(m"Kotlin ecosystem"):
       test(m"a top-level Kotlin function call materializes as a direct JVM call"):
@@ -371,7 +380,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
         val scene: Foreign of "Scene" from Typescript = play.scene
         scene.expr
       . assert:
-          _ == Foreign.Expression.Select(Foreign.Expression.Reference(t"Play"), t"scene", t"Play")
+          sketch(_) == t"Play.scene:Play"
 
       test(m"navigate a cyclic foreign type graph"):
         val cyclic: Foreign of "Play" from Typescript = play.scene.play
@@ -379,7 +388,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       . assert: expr =>
           val root = Foreign.Expression.Reference(t"Play")
           val inner = Foreign.Expression.Select(root, t"scene", t"Play")
-          expr == Foreign.Expression.Select(inner, t"play", t"Scene")
+          sketch(expr) == sketch(Foreign.Expression.Select(inner, t"play", t"Scene"))
 
     suite(m"Function application"):
       test(m"applyDynamic builds an `Apply` node typed by the method's result"):
@@ -428,14 +437,14 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
         val tags: Foreign of ("Array" over "string") from Typescript = play.tags
         tags.expr
       . assert:
-          _ == Foreign.Expression.Select(Foreign.Expression.Reference(t"Play"), t"tags", t"Play")
+          sketch(_) == t"Play.tags:Play"
 
       test(m"indexing an array value yields the element's foreign type"):
         val tags: Foreign of ("Array" over "string") from Typescript = play.tags
         val tag: Foreign of "string" from Typescript = tags(0)
         tag.expr
       . assert:
-          case Foreign.Expression.Index(_, Foreign.Expression.Literal(index)) => index == 0
+          case Foreign.Expression.Index(_, Foreign.Expression.Literal(index: Int)) => index == 0
           case _                                                               => false
 
       test(m"an optional field is a union with `undefined`"):
@@ -493,7 +502,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       test(m"a C struct field has the field's foreign type"):
         val point: Foreign of "Point" from Native = Foreign["Point", Native]
         point.x.expr
-      . assert(_ == Foreign.Expression.Select(Foreign.Expression.Reference(t"Point"), t"x", t"Point"))
+      . assert(sketch(_) == t"Point.x:Point")
 
       test(m"applying a C function builds an `Apply` node typed by its result"):
         val absolute: Foreign of "int" from Native = library.abs(5)
@@ -512,7 +521,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       test(m"a `union` field has the field's foreign type"):
         val number: Foreign of "Number" from Native = Foreign["Number", Native]
         number.f.expr
-      . assert(_ == Foreign.Expression.Select(Foreign.Expression.Reference(t"Number"), t"f", t"Number"))
+      . assert(sketch(_) == t"Number.f:Number")
 
       test(m"a `typedef` alias resolves to its underlying foreign type"):
         val counter: Foreign of "int" from Native = library.increment(1)
@@ -538,7 +547,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       test(m"a WIT record field keeps its faithful (Hypotenuse-backed) type"):
         val point: Foreign of "point" from Wit = Foreign["point", Wit]
         point.x.expr
-      . assert(_ == Foreign.Expression.Select(Foreign.Expression.Reference(t"point"), t"x", t"point"))
+      . assert(sketch(_) == t"point.x:point")
 
       // `greet` is declared after a `resource { … }` in the interface, so this also checks that the
       // resource's braces are skipped and the functions following it are still parsed.
@@ -635,7 +644,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       test(m"an attribute is read as a field of its declared foreign type"):
         val name: Foreign of "string" from WebIdl = shape.name
         name.expr
-      . assert(_ == Foreign.Expression.Select(Foreign.Expression.Reference(t"Shape"), t"name", t"Shape"))
+      . assert(sketch(_) == t"Shape.name:Shape")
 
       test(m"`octet` canonicalises to the Hypotenuse-backed `u8`"):
         val sides: Foreign of "u8" from WebIdl = shape.sides
@@ -719,7 +728,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
       test(m"a DOM attribute is read as a field of its foreign type"):
         val nodeName: Foreign of "string" from WebIdlDom = node.nodeName
         nodeName.expr
-      . assert(_ == Foreign.Expression.Select(Foreign.Expression.Reference(t"Node"), t"nodeName", t"Node"))
+      . assert(sketch(_) == t"Node.nodeName:Node")
 
       test(m"`unsigned short` canonicalises to `u16`"):
         val nodeType: Foreign of "u16" from WebIdlDom = node.nodeType

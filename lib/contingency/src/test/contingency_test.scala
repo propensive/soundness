@@ -521,7 +521,9 @@ object Tests extends Suite("errors", m"Contingency"):
 
       test(m"attempt yields Success on a clean body"):
         attempt[ErrorA](succeed(t"x"))
-      . assert(_ == Attempt.Success(t"x"))
+      . assert:
+          case Attempt.Success(value) => value == t"x"
+          case _                      => false
 
       test(m"attempt yields Failure on a raised error"):
         attempt[ErrorA](failA(13)) match
@@ -574,11 +576,15 @@ object Tests extends Suite("errors", m"Contingency"):
 
       test(m"Attempt.map transforms Success value"):
         Attempt.Success[Int, ErrorA](5).map(_ * 2)
-      . assert(_ == Attempt.Success(10))
+      . assert:
+          case Attempt.Success(value) => value == 10
+          case _                      => false
 
       test(m"Attempt.map passes Failure through unchanged"):
         Attempt.Failure[Int, ErrorA](ErrorA(7)).map(_ * 2)
-      . assert(_ == Attempt.Failure(ErrorA(7)))
+      . assert:
+          case Attempt.Failure(value) => value == ErrorA(7)
+          case _                      => false
 
       test(m"Attempt.handle transforms a failure exception"):
         Attempt.Failure[Int, ErrorA](ErrorA(3)).handle:
@@ -590,7 +596,9 @@ object Tests extends Suite("errors", m"Contingency"):
 
       test(m"Attempt.handle leaves Success unchanged"):
         Attempt.Success[Int, ErrorA](9).handle { case _ => ErrorB(0) }
-      . assert(_ == Attempt.Success(9))
+      . assert:
+          case Attempt.Success(value) => value == 9
+          case _                      => false
 
       test(m"Attempt.acknowledge runs side-effect on Failure"):
         var seen: Int = -1
@@ -809,7 +817,7 @@ object Tests extends Suite("errors", m"Contingency"):
       test(m"Errors lookup returns Unset for absent focus"):
         val errs = Errors(t"x" -> ErrorA(1))
         errs(t"missing")
-      . assert(_ == Unset)
+      . assert(_.absent)
 
       test(m"Errors + adds a focus/error pair"):
         val errs = Errors() + (t"field", ErrorA(7))
@@ -890,7 +898,7 @@ object Tests extends Suite("errors", m"Contingency"):
     suite(m"Recovery and Accrual internals"):
       test(m"Recovery.Escape carries a value and has no stack trace"):
         val e = Recovery.Escape(t"payload")
-        e.value == t"payload" && e.fillInStackTrace() == e
+        e.value == t"payload" && Universal.eq(e.fillInStackTrace(), e)
       . assert(_ == true)
 
       test(m"Accrual.AccrueTactic.changed is false before any record"):
@@ -943,7 +951,7 @@ object Tests extends Suite("errors", m"Contingency"):
       . assert(_.contains("contingency_test"))
 
       test(m"Diagnostics.capture is distinct from Diagnostics.omit"):
-        Diagnostics.capture != Diagnostics.omit
+        !Equatable.Universal.equal(Diagnostics.capture, Diagnostics.omit)
       . assert(_ == true)
 
       test(m"captured-trace error still serialises its message correctly"):

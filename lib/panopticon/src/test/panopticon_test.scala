@@ -39,12 +39,12 @@ import dysasymptotics.linearEdit // the single edit is what is under test
 
 case class Play(title: String, hero: Person) derives Discernible
 case class Person(name: String, age: Int, speech: Speech) derives Discernible
-case class Speech(opening: String, lines: Int)
+case class Speech(opening: String, lines: Int) derives Discernible
 
 object Tests extends Suite("optics", m"Panopticon tests"):
   def run(): Unit =
     case class Play(troupe: Troupe, title: Text) derives Discernible
-    case class Troupe(name: Text, players: List[Person])
+    case class Troupe(name: Text, players: List[Person]) derives Discernible
     case class Person(name: Text, age: Int) derives Discernible
 
     case class Cast(title: Text, parts: Map[Text, Person]) derives Discernible
@@ -142,8 +142,8 @@ object Tests extends Suite("optics", m"Panopticon tests"):
         result == Play(Troupe("Mechanicals", players), "Pyramus")
 
     case class Address(street: Text, city: Text, postcode: Text) derives Discernible
-    case class Noble(name: Text, age: Int, home: Address, kin: Person)
-    case class House(name: Text, lord: Noble, members: List[Noble])
+    case class Noble(name: Text, age: Int, home: Address, kin: Person) derives Discernible
+    case class House(name: Text, lord: Noble, members: List[Noble]) derives Discernible
     case class City(name: Text, square: Address, houses: List[House]) derives Discernible
 
     val addr1 = Address("1 Way", "Verona", "AA1")

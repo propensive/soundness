@@ -86,6 +86,10 @@ object Moment:
     inline def apply(inline lambda: Reason.type => Reason)(using Diagnostics): Error =
       Error(lambda(Reason))
 
+    // By what it says: a `Format` reason carries an issue whose type depends on its format,
+    // which no derived instance can compare.
+    given discernible: Error is Discernible = Discernible.by[Error](_.message.text)
+
     object Reason:
       given Reason is Communicable =
         case reason@Format(text, format, offset) =>

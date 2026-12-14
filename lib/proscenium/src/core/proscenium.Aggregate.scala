@@ -526,6 +526,9 @@ object Aggregate:
 trait Aggregate:
   import Aggregate.{Part, Fieldwise}
 
+  given tuple1: [a] => (a: Part[a]) => (scala.Tuple1[a] is Discernible) =
+    Fieldwise(sci.Vector(a))
+
   given tuple2: [a, b] => (a: Part[a], b: Part[b]) => ((a, b) is Discernible) =
     Fieldwise(sci.Vector(a, b))
 

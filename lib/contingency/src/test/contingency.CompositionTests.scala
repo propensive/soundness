@@ -207,7 +207,9 @@ object CompositionTests extends Suite("errors-composition", m"Contingency compos
 
       test(m"guard is the identity under attempt"):
         attempt[CErrorA](guard(5))
-      . assert(_ == Attempt.Success(5))
+      . assert:
+          case Attempt.Success(value) => value == 5
+          case _                      => false
 
       test(m"Under safely, a failing venture escapes eagerly, before any guard"):
         safely[CErrorA]:

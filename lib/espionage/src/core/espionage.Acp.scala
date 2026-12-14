@@ -89,11 +89,11 @@ object Acp:
 
   case class FsCapabilities
     ( readTextFile:  Optional[Boolean] = Unset,
-      writeTextFile: Optional[Boolean] = Unset )
+      writeTextFile: Optional[Boolean] = Unset ) derives Discernible
 
   case class ClientCapabilities
     ( fs:       Optional[FsCapabilities] = Unset,
-      terminal: Optional[Boolean]        = Unset )
+      terminal: Optional[Boolean]        = Unset ) derives Discernible
 
   case class PromptCapabilities
     ( image:           Optional[Boolean] = Unset,
@@ -542,7 +542,7 @@ object Acp:
 
   // Filesystem and terminal results
 
-  case class ReadTextFileResult(content: Text)
+  case class ReadTextFileResult(content: Text) derives Discernible
   case class CreateTerminalResult(terminalId: Text)
 
   case class TerminalExitStatus(exitCode: Optional[Int] = Unset, signal: Optional[Text] = Unset)

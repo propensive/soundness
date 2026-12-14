@@ -859,14 +859,14 @@ object Tests extends Suite("ansi", m"Escapade tests"):
     suite(m"Ribbon"):
       test(m"single-segment ribbon contains the text"):
         emulate(Ribbon(Bg(red)).fill(e"one"), width = 80).buffer.find(t"one").or(Unset)
-      . assert(_ != Unset)
+      . assert(_.present)
 
       test(m"three-segment ribbon contains all parts"):
         val pty = emulate(Ribbon(Bg(red), Bg(yellow), Bg(green)).fill(e"one", e"two", e"three"), width = 80)
         ( pty.buffer.find(t"one").or(Unset),
           pty.buffer.find(t"two").or(Unset),
           pty.buffer.find(t"three").or(Unset) )
-      . assert { case (a, b, c) => a != Unset && b != Unset && c != Unset }
+      . assert { case (a, b, c) => a.present && b.present && c.present }
 
       test(m"first ribbon segment has correct background"):
         val pty = emulate(Ribbon(Bg(red), Bg(yellow)).fill(e"one", e"two"), width = 80)
@@ -946,7 +946,7 @@ object Tests extends Suite("ansi", m"Escapade tests"):
         val tt = e"hello $Bold(world)"
         val pty = emulate(tt)
         val visible = pty.buffer.find(t"hello world").or(Unset)
-        visible != Unset
+        visible.present
       . assert(_ == true)
 
       test(m"styled text is at the expected screen position"):

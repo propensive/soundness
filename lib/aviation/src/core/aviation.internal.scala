@@ -125,6 +125,8 @@ object internal:
   object Year extends Radix.Irregular:
     inline def apply(year: Int): Year = year
 
+    given discernible: Year is Discernible = summon[Int is Discernible]
+
     given multiplicable: Int is Multiplicable by Year.type to (Timespan of Year.type) =
       Multiplicable: (n, _) => Timespan(Year, n)
 

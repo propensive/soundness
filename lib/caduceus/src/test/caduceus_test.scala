@@ -117,8 +117,8 @@ object Tests extends Suite("email", m"Caduceus tests"):
 
       test(m"An email is sendable as itself"):
         val email = Email(t"hello")
-        Email(email)
-      . assert(_ == Email(t"hello"))
+        Email(email).text
+      . assert(_ == Email(t"hello").text)
 
       test(m"An email starts with no headers"):
         Email(t"hello").headers
@@ -126,11 +126,11 @@ object Tests extends Suite("email", m"Caduceus tests"):
 
       test(m"An email starts with no attachments"):
         Email(t"hello").attachments
-      . assert(_ == Nil)
+      . assert(_.nil)
 
       test(m"An email starts with no inlines"):
         Email(t"hello").inlines
-      . assert(_ == Nil)
+      . assert(_.nil)
 
       test(m"Contramap a Sendable onto another type"):
         val sendable = Sendable.text.contramap[Report](_.body)
@@ -141,12 +141,12 @@ object Tests extends Suite("email", m"Caduceus tests"):
       val asset = Asset(t"report.txt", media"text/plain", Chain())
 
       test(m"An Asset attaches as itself"):
-        Attachable.asset.attachment(asset)
-      . assert(_ == asset)
+        Attachable.asset.attachment(asset).name
+      . assert(_ == asset.name)
 
       test(m"Attaching adds the asset to the email"):
-        Email(t"hello").attach(asset).attachments
-      . assert(_ == List(asset))
+        Email(t"hello").attach(asset).attachments.map(_.name)
+      . assert(_ == List(asset.name))
 
       test(m"Attaching twice keeps both assets in order"):
         val other = Asset(t"data.csv", media"text/csv", Chain())

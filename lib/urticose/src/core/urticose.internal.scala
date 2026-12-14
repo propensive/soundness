@@ -226,14 +226,14 @@ object internal:
             case NotHex(group, content) =>
               m"group $group should be a two-digit hex number, but it is $content"
 
-        enum Reason(val number: Int) extends Clarification:
+        enum Reason(val number: Int) extends Clarification derives Discernible:
           case WrongGroupCount(count: Int)               extends Reason(1)
           case WrongGroupLength(group: Int, length: Int) extends Reason(2)
           case NotHex(group: Int, content: Text)         extends Reason(3)
 
       case class Error(reason: MacAddress.Error.Reason)(using Diagnostics)
       extends fulminate.Error(100, 7, reason.number)
-        ( m"the MAC address is not valid because $reason" )
+        ( m"the MAC address is not valid because $reason" ) derives Discernible
 
     object Port:
       inline given underlying: Underlying[Port, Int] = !!
@@ -278,7 +278,7 @@ object internal:
 
       // PortError → Port.Error
       case class Error()(using Diagnostics)
-      extends fulminate.Error(100, 3, 0)(m"the port is not in the valid range")
+      extends fulminate.Error(100, 3, 0)(m"the port is not in the valid range") derives Discernible
 
       // PortType → Port.Type
       // The structural bound of the `Port` opaque type. `Transport` distinguishes the

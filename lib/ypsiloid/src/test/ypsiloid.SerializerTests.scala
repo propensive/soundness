@@ -370,7 +370,7 @@ object SerializerTests extends Suite("yaml-serializer", m"Ypsiloid serializer te
 
       test(m"`derives Yaml.Direct` takes precedence over `codecs.direct`"):
         import codecs.direct
-        summon[YDeclared is Yaml.Parsable] == summon[Yaml.Direct[YDeclared]].parsable
+        Universal.eq(summon[YDeclared is Yaml.Parsable], summon[Yaml.Direct[YDeclared]].parsable)
       . assert(_ == true)
 
       test(m"a printed record is written in blocks as it is printed"):

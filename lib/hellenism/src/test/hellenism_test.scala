@@ -180,11 +180,11 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
 
       test(m"a built loader's parent is the chosen one"):
         classpath.classloader(Classloader.Delegation.Deferential, parent = own).parent.let(_.java)
-      . assert(Universal.eq(_, own.java))
+      . assert(_.lay(false)(Universal.eq(_, own.java)))
 
       test(m"the platform loader is the default parent"):
         classpath.classloader(Classloader.Delegation.Preferential).parent.let(_.java)
-      . assert(Universal.eq(_, ClassLoader.getPlatformClassLoader.nn))
+      . assert(_.lay(false)(Universal.eq(_, ClassLoader.getPlatformClassLoader.nn)))
 
     suite(m"Class references"):
       test(m"a top-level class is referenced by its own class"):

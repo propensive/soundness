@@ -254,6 +254,8 @@ object internal:
   opaque type StyleWord = Long
 
   object StyleWord:
+    given discernible: StyleWord is Discernible = summon[Long is Discernible]
+
     final val FgMask:           Long = 0x0000000000ffffffL
     final val BgMask:           Long = 0x0000ffffff000000L
     final val FgSet:            Long = 1L << 48
