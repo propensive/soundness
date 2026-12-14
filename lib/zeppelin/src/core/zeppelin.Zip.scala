@@ -51,6 +51,7 @@ import serpentine.*
 import turbulence.*
 import vacuous.*
 import zephyrine.*
+import murmuration.to
 
 object Zip:
   type Rules =
@@ -160,7 +161,7 @@ object Zip:
     Zip.Archivable[plane]
 
   // The compression method actually recorded on an entry.
-  enum Method(val id: Int):
+  enum Method(val id: Int) derives Discernible:
     case Stored  extends Method(0)
     case Deflate extends Method(8)
 
@@ -392,7 +393,7 @@ object Zip:
 
   // ZipError -> Zip.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case DuplicateEntry(path: Path on Zip)   extends Reason(1)
       case NotFound(path: Path on Zip)         extends Reason(2)
       case InvalidName(name: Text)             extends Reason(3)

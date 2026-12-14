@@ -47,6 +47,12 @@ import scala.collection.immutable as sci
 // value of a non-pure object type is a tracked capability, so `xs.to(List)` — which passes the
 // companion as a factory — would otherwise capture the forwarder and freshen its result.
 object List extends scala.caps.Pure:
+  // Element by element, in order, by the instance of the elements or of a supertype of them.
+  given discernible: [element] => (element: Aggregate.Part[element])
+  =>  (List[element] is Discernible) =
+
+    new Aggregate.Sequential[List[element]](element)
+
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
   private[proscenium] def of[element](list: sci.List[element]): List[element] =
@@ -133,15 +139,6 @@ object List extends scala.caps.Pure:
 
   def empty[element]: List[element] = of(sci.List.empty[element])
 
-  // A branded list (`& Populated`, as the literal constructors mint) compares with a plain one:
-  // `CanEqual` is sought in the companions of the compared types, and the brand, a refinement of
-  // `Any`, contributes no companion, so the equalities live here rather than at package level.
-  given populatedEquality: [left, right] => CanEqual[List[left] & Populated, List[right]] =
-    CanEqual.derived
-
-  given populatedEqualityReversed: [left, right] => CanEqual[List[left], List[right] & Populated] =
-    CanEqual.derived
-
   def from[element](elements: IterableOnce[element]^): List[element] =
     of(sci.List.from(elements))
 
@@ -165,7 +162,8 @@ object List extends scala.caps.Pure:
     update def add(element: element): Unit = buffer.addOne(element)
     private[proscenium] update def result(): sci.List[element] = buffer.result()
 
-  def unapplySeq[element](list: List[element]): Option[Seq[element]] = Some(list.stdlib)
+  // The list itself: a sequence pattern is matched against any collection which can be spread.
+  def unapplySeq[element](list: List[element]): Some[List[element]] = Some(list)
 
   def fill[element](count: Int)(element: => element): List[element] =
     of(sci.List.fill(count)(element))
@@ -191,41 +189,6 @@ object List extends scala.caps.Pure:
   extension [element](list: List[element])
     inline def stdlib: sci.List[element] = Universal.cast[sci.List[element]](list)
 
-  // Lifting and unlifting for macros: a native `List` of liftable elements is itself
-  // liftable, so macro code writes `Expr(list)` with no stdlib bridge. The lifted tree calls
-  // `from` — public, so the splice is accessible at every expansion site — over the stdlib
-  // `Expr.ofList`, which is transparent here. The unlift recognises exactly the shapes this
-  // file produces (`from` of an unliftable stdlib list, `empty`, and `Nil`), which covers
-  // round-tripping lifted values; arbitrary list-yielding trees are not constant-foldable.
-  given toExpr: [element: {scala.quoted.Type, scala.quoted.ToExpr}]
-  =>  scala.quoted.ToExpr[List[element]]:
-    def apply(list: List[element])(using scala.quoted.Quotes): scala.quoted.Expr[List[element]] =
-      '{List.from(${scala.quoted.Expr.ofList(list.map(scala.quoted.Expr(_)))})}
-
-  // The native counterpart of `Expr.ofList`: a native list of already-lifted expressions
-  // becomes one lifted native list. Macro code holding `List[Expr[T]]` calls this rather than
-  // bridging to the stdlib `Seq` that `Expr.ofList` takes; the hop is confined here.
-  def quoted[element: scala.quoted.Type](elements: List[scala.quoted.Expr[element]])
-    ( using scala.quoted.Quotes )
-  :   scala.quoted.Expr[List[element]] =
-
-    '{List.from(${scala.quoted.Expr.ofList(elements.stdlib)})}
-
-  given fromExpr: [element: {scala.quoted.Type, scala.quoted.FromExpr}]
-  =>  scala.quoted.FromExpr[List[element]]:
-    def unapply(expr: scala.quoted.Expr[List[element]])(using scala.quoted.Quotes)
-    :   Option[List[element]] =
-
-      expr match
-        // Backticked type references: a lower-case type name in a quoted pattern would bind a
-        // fresh type variable rather than refer to `element`.
-        case '{List.from($elements: sci.List[`element`])} =>
-          scala.quoted.FromExpr.ListFromExpr[element].unapply(elements).map(of(_))
-
-        case '{List.empty[`element`]} => Some(List.empty[element])
-        case '{Nil}                   => Some(List.empty[element])
-        case _                        => None
-
   // The primitive operations, for the typeclass instances defined in the libraries above
   // (murmuration, denominative, concordance, symbolism). Within this file the opaque alias
   // is transparent, so these bodies touch the underlying list with no cast and no bridge,
@@ -243,7 +206,11 @@ object List extends scala.caps.Pure:
   def define[element](list: List[element], index: Int, value: element): List[element] =
     list.updated(index, value)
 
-  def has[element](list: List[element], value: element): Boolean = list.contains(value)
+  def has[element](list: List[element], value: element)(using discernible: element is Discernible)
+  :   Boolean =
+
+    list.exists(discernible.equal(_, value))
+
   def drop[element](list: List[element], count: Int): List[element] = list.drop(count)
   // Appending or prepending an element makes the list non-empty, so both brand their result:
   // the construction *is* the proof, as with the literal constructors above.
@@ -257,11 +224,16 @@ object List extends scala.caps.Pure:
 
   // Multiset intersection and difference, in the left operand's order: an element of `right`
   // accounts for at most one equal element of `left`.
-  def intersect[element](left: List[element], right: List[element]): List[element] =
-    left.intersect(right)
+  def intersect[element](left: List[element], right: List[element])
+    ( using element is Discernible )
+  :   List[element] =
 
-  def except[element](left: List[element], right: List[element]): List[element] =
-    left.diff(right)
+    Multiset.select(left.iterator, right.iterator, true, sci.List.newBuilder[element])
+
+  def except[element](left: List[element], right: List[element])(using element is Discernible)
+  :   List[element] =
+
+    Multiset.select(left.iterator, right.iterator, false, sci.List.newBuilder[element])
 
   def invert[element](list: List[element]): List[element] = list.reverse
 
@@ -272,6 +244,9 @@ object List extends scala.caps.Pure:
     list.slice(from, until)
 
   def iterator[element](list: List[element]): Iterator[element] = list.iterator
+
+  // Every element in turn, by the list's own walk, with no iterator made.
+  def visit[element](list: List[element])(lambda: element => Unit): Unit = list.foreach(lambda)
 
 // The type a repeated parameter is received as, under proscala's `-Zgatherable-varargs`: the
 // body of `def f(xs: T*)` sees `xs` as a `List[T]`, converted once on entry, where the language

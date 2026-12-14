@@ -40,10 +40,17 @@ import anticipation.*
 import fulminate.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 object Encoding:
   given textualizable: Encoding is Textualizable = _.name
   given communicable: Encoding is Communicable = encoding => Message(encoding.name)
+
+  // By the character set's name, whichever of its aliases an encoding was made with.
+  private val named: Encoding is Discernible = Discernible.by[Encoding](_.name)
+
+  given discernible: [encoding <: Encoding] => (encoding is Discernible) =
+    scala.Universal.cast[encoding is Discernible](named)
 
   private val allCharsets: Set[jnc.Charset] =
     jnc.Charset.availableCharsets.nn.asScala.toMap.values.toSet.to(Set)

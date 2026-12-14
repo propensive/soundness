@@ -84,14 +84,15 @@ object Searchpaths:
             tactic:     Tactic[Io.Error] )
   :   List[Text] =
 
-    val names = scala.collection.mutable.LinkedHashSet[Text]()
+    val names = Register[Text, Unit]()
 
     stems.each: stem =>
       val resolved = resolve(stem, path)
 
-      if galilei.existent(resolved)() then resolved.children.each: child => names.add(child.name)
+      if galilei.existent(resolved)() then resolved.children.each: child =>
+        names(child.name) = ()
 
-    scala.List.from(names).to(List)
+    names.keys
 
 // The operation names are chosen not to collide with anything reachable at the `soundness`
 // umbrella or through companion extension scope: zephyrine exports a toplevel `locate`, and

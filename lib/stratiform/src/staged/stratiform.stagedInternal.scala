@@ -259,14 +259,14 @@ object stagedInternal:
   // recursive occurrence (`Tree` with `children: List[Tree]`) must degrade
   // to the runtime seam rather than expand forever.
   private[stratiform] final class Cache:
-    val instances: scm.HashMap[String, Option[Inlinable]] = scm.HashMap()
+    val instances = Registry[String, Option[Inlinable]]()
     val active: scm.Set[String] = scm.Set()
 
   private def resolve[field: Lucid](cache: Cache)(using Quotes): Option[Inlinable] =
     val tpe = Type[field].dealias
 
     builtinFor(tpe).orElse:
-      cache.instances.getOrElseUpdate(tpe.show.s, summonViaStaging[field].map(unwrap))
+      cache.instances.establish(tpe.show.s)(summonViaStaging[field].map(unwrap))
       . orElse(structuralFor[field](cache))
       . orElse(runtimeFor[field])
 
@@ -328,8 +328,9 @@ object stagedInternal:
       case Type.Applied(constructor, element) =>
         if alike(constructor, Type[proscenium.List[Any]])
         then Some(Type.Applied(Type[scala.collection.immutable.List], element))
+        // A `Set` is a table of its own, with a `Factory` of its own: it stands for itself.
         else if alike(constructor, Type[proscenium.Set[Any]])
-        then Some(Type.Applied(Type[scala.collection.immutable.Set], element))
+        then Some(Type.Applied(constructor, element))
         else if alike(constructor, Type[proscenium.Sequence[Any]])
         then Some(Type.Applied(Type[Vector], element))
         else None
@@ -354,8 +355,8 @@ object stagedInternal:
   // summoned: the opaque prelude collections have none, so they are built at the underlying
   // stdlib type and the result cast (a no-op at erasure).
   private def collectionOf(tpe: Type)(using Quotes): (Type, Type) = tpe.dealias match
-    case Type.Applied(_, arguments*) =>
-      (arguments.last, aliasCollectionUnderlying(tpe).getOrElse(tpe))
+    case applied: Type.Applied =>
+      (applied.lastArgument, aliasCollectionUnderlying(tpe).getOrElse(tpe))
 
     case _ =>
       halt(m"an inlinable collection requires an applied collection type")
@@ -369,8 +370,8 @@ object stagedInternal:
 
     if !isMap && (tpe <:< Type[Iterable[Any]] || aliasCollectionUnderlying(tpe).isDefined)
     then tpe match
-      case Type.Applied(_, arguments*) =>
-        arguments.last.absolve match
+      case applied: Type.Applied =>
+        applied.lastArgument.absolve match
           case '[element] =>
             resolve[element](cache).map: instance =>
               Inlinable.IterableInlinable[element]
@@ -604,8 +605,8 @@ object stagedInternal:
 
     // The element type of a gathered field.
     def elementOf(index: Int): Type = fieldTypes(index) match
-      case Type.Applied(_, arguments*) => arguments.last
-      case _                           => halt(m"unreachable gather shape")
+      case applied: Type.Applied => applied.lastArgument
+      case _                     => halt(m"unreachable gather shape")
 
     // ── Gathered collection fields: a typed builder per field, an element
     // def emitted once (composition points become local defs — a fully

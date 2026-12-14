@@ -65,7 +65,16 @@ extension (interval: Interval)
     Universal.cast[Interval in within.type](interval)
 
 extension [self](value: self)(using applicable: Applicable { type Self = self })
-  inline def defines(index: applicable.Operand): Boolean = applicable.contains(value, index)
+  // A map whose types are known where it is asked goes straight to its table, which for
+  // primitive keys is an unboxed one; anything else is asked through its instance.
+  inline def defines(index: applicable.Operand): Boolean =
+    summonFrom:
+      case _: (`self` <:< Map[applicable.Operand, applicable.Result]) =>
+        Map.settles[applicable.Operand, applicable.Result]
+          ( Universal.cast[Map[applicable.Operand, applicable.Result]](value), index )
+
+      case _ =>
+        applicable.contains(value, index)
 
   // Checks that `index` is defined for *this* value and, if so, returns it *confined* to it
   // (`Operand in value.type`), which `at` recognizes statically: the subsequent access returns a
@@ -138,6 +147,10 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
         // already in hand, by its static type: summoning a second one for `self` would give a
         // receiver holding frozen arrays a `Self` it cannot be passed to.
         summonFrom:
+          case _: (`self` <:< Map[applicable.Operand, applicable.Result]) =>
+            Map.swift[applicable.Operand, applicable.Result, Unset.type]
+              ( Universal.cast[Map[applicable.Operand, applicable.Result]](value), key, Unset )
+
           case _: (applicable.type <:< Applicable.Probing) =>
             applicable.probe(value, key)
 
@@ -160,6 +173,10 @@ extension [self](value: self)(using applicable: Applicable { type Self = self })
         // already in hand, by its static type: summoning a second one for `self` would give a
         // receiver holding frozen arrays a `Self` it cannot be passed to.
         summonFrom:
+          case _: (`self` <:< Map[applicable.Operand, applicable.Result]) =>
+            Map.swift[applicable.Operand, applicable.Result, Unset.type]
+              ( Universal.cast[Map[applicable.Operand, applicable.Result]](value), key, Unset )
+
           case _: (applicable.type <:< Applicable.Probing) =>
             applicable.probe(value, key)
 
@@ -186,3 +203,12 @@ extension [element, length <: Int](array: Array[element]^{caps.any.rd} & Sized[l
 extension [key, value](map: scala.collection.Map[key, value])
   inline def defines(key: key): Boolean = map.contains(key)
   inline def bijection: Bijection[key, value] = Bijection(map.to(scala.collection.immutable.Map))
+
+// A registry is read as a map is, though it is not `Applicable`: a typeclass's subject cannot
+// be a type which holds a capability. It is beside the `at` it overloads, since an extension
+// found in one scope hides those of the same name in the scopes outside it.
+extension [key, value](registry: Registry[key, value]^)
+  inline def at(key: key): Optional[value] = registry.probe(key, Unset)
+
+extension [key, value](register: Register[key, value]^)
+  inline def at(key: key): Optional[value] = register.probe(key, Unset)

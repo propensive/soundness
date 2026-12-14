@@ -68,7 +68,7 @@ object Connect:
         case Timeout     => m"the server did not respond within the time limit"
         case Unknown     => m"an unrecognized error occurred"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Dns                   extends Reason(1)
       case Refused               extends Reason(2)
       case Ssl(reason: Ssl.Reason) extends Reason(3)
@@ -77,3 +77,4 @@ object Connect:
 
   case class Error(reason: Error.Reason)(using Diagnostics)
   extends fulminate.Error(103, 5, reason.number)(m"the TCP connection failed because $reason")
+  derives Discernible

@@ -38,6 +38,7 @@ import gossamer.*
 import rudiments.*
 import spectacular.*
 import symbolism.*
+import murmuration.to
 
 // A namespace for the chemistry vocabulary. There is no `Chemical` type: the members
 // name the kinds of chemical thing the library models.
@@ -52,7 +53,7 @@ object Chemical:
     given inspectable: [element <: Element] => element is Inspectable = element =>
       t"⚛${element.symbol}(${element.number})"
 
-  case class Element(number: Int, symbol: Text, name: Text) extends Molecular:
+  case class Element(number: Int, symbol: Text, name: Text) extends Molecular derives Discernible:
     def apply[count <: Nat: ValueOf]: Molecule = Molecule(Map(this -> valueOf[count]), 0)
     def molecule: Molecule = apply[1]
 

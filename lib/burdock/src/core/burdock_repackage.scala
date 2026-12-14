@@ -59,12 +59,13 @@ import turbulence.*
 import urticose.*
 import vacuous.*
 import zeppelin.*
+import murmuration.to
 
 import Repackager.UserError
 import backstops.stackTraceBackstop
 // `linearSize`: the externalized-dependency count is reported once, at the end of a repackage
 // that has already walked every entry in the JAR.
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import denominative.size
 import environments.javaBaseEnvironment
 import executives.directExecutive

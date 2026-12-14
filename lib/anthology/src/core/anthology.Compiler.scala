@@ -156,7 +156,7 @@ object Compiler:
     // `updates`.
     def notices: List[Notice] = noticeList.reverse
 
-  enum Result:
+  enum Result derives Discernible:
     case Failure
     case Success
     case Crash(error: StackTrace)
@@ -173,6 +173,7 @@ object Compiler:
       span:       Optional[Span],
       markup:     Optional[Text]          = Unset,
       code:       Optional[fulminate.Bolt] = Unset )
+  derives Discernible
 
 trait Compiler:
   // The version of the compiler this drives, as the compiler itself reports it (`3.9.0-p16`,

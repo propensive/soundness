@@ -326,6 +326,7 @@ object Cursor:
     inline def apply(absolute: Long): Mark = absolute
 
     given comparable: Mark is Comparable = Comparable.long
+    given discernible: Mark is Discernible = summon[Long is Discernible]
 
   object Offset:
     inline def apply(line: Ordinal, column: Ordinal): Offset =
@@ -1228,7 +1229,9 @@ extends caps.Mutable:
     var continue = more
 
     while continue do
-      found = unsafeDatum(using Unsafe) == target
+      // The operand's type is abstract here, and has no instance: a boxed element is compared
+      // as its own `equals` compares it, as it was before equality needed one.
+      found = Universal.equal(unsafeDatum(using Unsafe), target)
       continue = !found && next()
 
     found

@@ -285,58 +285,64 @@ object Tests extends Suite("acp", m"Espionage Tests"):
                   PermissionOptionKind.RejectOnce, PermissionOptionKind.RejectAlways )
 
     suite(m"Session update codecs"):
+      // An update as it is written on the wire, so that updates can be compared.
+      def wire(update: SessionUpdate): Text = update.in[Json].encode
+
       test(m"agent_message_chunk decodes"):
         val json = t"""{"sessionUpdate":"agent_message_chunk","content":{"type":"text","text":"hi"}}"""
-        json.as[Json].as[SessionUpdate]
-      . assert(_ == AgentMessageChunk(TextContent(t"hi")))
+        wire(json.as[Json].as[SessionUpdate])
+      . assert(_ == wire(AgentMessageChunk(TextContent(t"hi"))))
 
       test(m"user_message_chunk decodes"):
         val json = t"""{"sessionUpdate":"user_message_chunk","content":{"type":"text","text":"hi"}}"""
-        json.as[Json].as[SessionUpdate]
-      . assert(_ == UserMessageChunk(TextContent(t"hi")))
+        wire(json.as[Json].as[SessionUpdate])
+      . assert(_ == wire(UserMessageChunk(TextContent(t"hi"))))
 
       test(m"agent_thought_chunk decodes"):
         val json = t"""{"sessionUpdate":"agent_thought_chunk","content":{"type":"text","text":"hm"}}"""
-        json.as[Json].as[SessionUpdate]
-      . assert(_ == AgentThoughtChunk(TextContent(t"hm")))
+        wire(json.as[Json].as[SessionUpdate])
+      . assert(_ == wire(AgentThoughtChunk(TextContent(t"hm"))))
 
       test(m"tool_call decodes with kind, status and a diff"):
         val json =
           t"""{"sessionUpdate":"tool_call","toolCallId":"c1","title":"Edit","kind":"edit",
               "status":"in_progress","content":[{"type":"diff","path":"/a.txt","newText":"x"}]}"""
 
-        json.as[Json].as[SessionUpdate]
+        wire(json.as[Json].as[SessionUpdate])
       . assert:
-          _ == ToolCall
-                ( t"c1",
-                  t"Edit",
-                  ToolKind.Edit,
-                  ToolCallStatus.InProgress,
-                  List(ToolDiff(t"/a.txt", Unset, t"x")) )
+          val expected: SessionUpdate =
+            ToolCall
+              ( t"c1",
+                t"Edit",
+                ToolKind.Edit,
+                ToolCallStatus.InProgress,
+                List(ToolDiff(t"/a.txt", Unset, t"x")) )
+
+          _ == wire(expected)
 
       test(m"tool_call_update decodes with only an id and status"):
         val json = t"""{"sessionUpdate":"tool_call_update","toolCallId":"c1","status":"completed"}"""
-        json.as[Json].as[SessionUpdate]
-      . assert(_ == ToolCallUpdate(t"c1", status = ToolCallStatus.Completed))
+        wire(json.as[Json].as[SessionUpdate])
+      . assert(_ == wire(ToolCallUpdate(t"c1", status = ToolCallStatus.Completed)))
 
       test(m"plan decodes"):
         val json =
           t"""{"sessionUpdate":"plan","entries":[{"content":"step","priority":"high","status":"pending"}]}"""
 
-        json.as[Json].as[SessionUpdate]
-      . assert(_ == Plan(List(PlanEntry(t"step", PlanPriority.High, PlanStatus.Pending))))
+        wire(json.as[Json].as[SessionUpdate])
+      . assert(_ == wire(Plan(List(PlanEntry(t"step", PlanPriority.High, PlanStatus.Pending)))))
 
       test(m"available_commands_update decodes"):
         val json =
           t"""{"sessionUpdate":"available_commands_update","availableCommands":[{"name":"web","description":"Search"}]}"""
 
-        json.as[Json].as[SessionUpdate]
-      . assert(_ == AvailableCommandsUpdate(List(AvailableCommand(t"web", t"Search"))))
+        wire(json.as[Json].as[SessionUpdate])
+      . assert(_ == wire(AvailableCommandsUpdate(List(AvailableCommand(t"web", t"Search")))))
 
       test(m"current_mode_update decodes"):
         val json = t"""{"sessionUpdate":"current_mode_update","currentModeId":"yolo"}"""
-        json.as[Json].as[SessionUpdate]
-      . assert(_ == CurrentModeUpdate(t"yolo"))
+        wire(json.as[Json].as[SessionUpdate])
+      . assert(_ == wire(CurrentModeUpdate(t"yolo")))
 
     suite(m"Permission outcome codecs"):
       test(m"a selection encodes with its discriminator"):

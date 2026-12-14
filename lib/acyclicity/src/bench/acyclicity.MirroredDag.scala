@@ -41,7 +41,7 @@ import scala.collection.immutable.{List, Map, Set}
 // `sources`, `sinks` and `invert` are O(1), `predecessors` O(log n), and `remove`/`bypass` need
 // no transpose, at the price of a second map update per edge, which made construction 3.7×
 // slower than `Dag`'s; kept so that the comparison stays reproducible.
-final class MirroredDag[node] private
+final class MirroredDag[node: proscenium.Discernible] private
   ( val forward:  Map[node, Set[node]],
     val backward: Map[node, Set[node]],
     val sources:  Set[node],
@@ -95,18 +95,26 @@ final class MirroredDag[node] private
 
     new MirroredDag(forward2, backward2, sources2, sinks2)
 
+  // This candidate's successors as the relation the shared searches walk: its sets are the
+  // standard library's, visited and stepped through as they are.
+  private def ours: Search.Relation[node] =
+    new Search.Relation[node]:
+      def each(node: node)(visit: node => Unit): Unit = successors(node).foreach(visit)
+      def cursor(node: node): Iterator[node] = successors(node).iterator
+      def set(node: node): proscenium.Set[node] = proscenium.Set.from(successors(node))
+
   private def search: Either[List[node], List[node]] =
-    Search.topological(forward.keysIterator, successors(_).iterator)
+    Search.topological(proscenium.List.from(forward.keysIterator), ours)
 
   def sorted: Option[List[node]] = search.toOption
   def cycle: Option[List[node]] = search.left.toOption
 
   def reachable(node: node): Set[node] =
-    proscenium.Set.iterator(Search.reachable(node, successors(_).iterator)).toSet
+    proscenium.Set.iterator(Search.reachable(node, ours)).toSet
 
   // Through the frozen form, as `Dag` does.
   private def frozen: Topology[node]^{} =
-    Topology.of(proscenium.List.from(sorted.get), successors(_).iterator)
+    Topology.of(proscenium.List.from(sorted.get), ours)
 
   private def entries(dag: Dag[node]): Map[node, Set[node]] =
     proscenium.Set.iterator(dag.nodes).map { node => node -> proscenium.Set.iterator(dag.successors(node)).toSet }.toMap
@@ -115,10 +123,10 @@ final class MirroredDag[node] private
   def reduction: MirroredDag[node] = MirroredDag(entries(frozen.reduction))
 
 object MirroredDag:
-  def empty[node]: MirroredDag[node] = new MirroredDag(Map(), Map(), Set(), Set())
+  def empty[node: proscenium.Discernible]: MirroredDag[node] = new MirroredDag(Map(), Map(), Set(), Set())
 
   // From a forward map alone, deriving the mirror: O(n + e), the price of a whole-graph result.
-  def apply[node](forward: Map[node, Set[node]]): MirroredDag[node] =
+  def apply[node: proscenium.Discernible](forward: Map[node, Set[node]]): MirroredDag[node] =
     val empty: Map[node, Set[node]] = forward.map { (from, _) => (from, Set[node]()) }
 
     val backward =

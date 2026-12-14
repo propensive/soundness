@@ -36,6 +36,7 @@ import rudiments.*
 import rudiments.sortingAlgorithms.timsort
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 // An iCalendar recurrence set: the union of one or more recurrences' occurrence streams (`include`,
 // e.g. each `rrule.occurrences`) plus explicit extra dates (`rdates`, RFC 5545 `RDATE`), minus
@@ -43,7 +44,7 @@ import vacuous.*
 // ascending, de-duplicated stream with the exclusions removed — so it composes uniformly with any
 // other `Recurrent`.
 object RecurrenceSet:
-  given recurrent: [point] => point is Comparable
+  given recurrent: [point: Discernible] => point is Comparable
   =>  ( RecurrenceSet[point] is Recurrent { type Topic = point } ) =
 
     set =>

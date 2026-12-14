@@ -182,4 +182,4 @@ object PositionTests extends Suite("yaml-positions", m"Ypsiloid position-index t
         // Locally override the suite-level import to verify the untracked path.
         given PositionTracking = PositionTracking.Off
         t"42".read[Yaml].positionIndex
-      . assert(_ == Unset)
+      . assert(_.absent)

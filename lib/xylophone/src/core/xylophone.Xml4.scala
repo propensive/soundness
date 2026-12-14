@@ -42,10 +42,12 @@ import gossamer.*
 import polyvinyl.*
 import prepositional.*
 import rudiments.*
+import symbolism.*
 import turbulence.read
 import vacuous.*
 import zephyrine.*
 import polyvinyl.Specification.{Member, Multiplicity}
+import murmuration.to
 
 // The decoding shared by `Xml.Provider`'s readers, in a module of its own: one nested in the
 // provider would make each reader capture it.
@@ -215,20 +217,21 @@ trait Xml4:
     // and `xmax` (exclusive) bounds, `minLength`, `maxLength`, `length`, `pattern`, `enum`
     // (alternatives separated by `|`), `totalDigits` and `fractionDigits`.
     private class Facets(params: List[Text]):
-      private val pairs: scm.HashMap[Text, scm.ArrayBuffer[Text]] = scm.HashMap()
+      import symbolism.+
 
-      params.each: param =>
-        param.offsetOf(t"=").let: equals =>
-          if equals != Prim
-          then pairs.getOrElseUpdate(param.before(equals), scm.ArrayBuffer()) += param.after(equals)
+      private val pairs: Map[Text, List[Text]] =
+        Map.build[Text, List[Text]]: pairs =>
+          params.each: param =>
+            param.offsetOf(t"=").let: equals =>
+              if equals != Prim then
+                val key = param.before(equals)
+                pairs(key) = pairs.fetch(key, Nil) + List(param.after(equals))
 
-      def apply(key: Text): Optional[Text] = pairs.get(key) match
-        case Some(values) if values.nonEmpty => values.head
-        case _                               => Unset
+      def apply(key: Text): Optional[Text] = all(key) match
+        case first :: _ => first
+        case _          => Unset
 
-      def all(key: Text): List[Text] = pairs.get(key) match
-        case Some(values) => List.from(values)
-        case None         => Nil
+      def all(key: Text): List[Text] = pairs.at(key).or(Nil)
 
       // The checks every restricted type shares: length, pattern and enumeration on the text
       def textual(value: Text)(using Tactic[Xml.Provider.Error]): Unit =
@@ -372,8 +375,8 @@ trait Xml4:
     private class Walk(xsd: Xsd):
       import Xsd.{AttributeUse, Builtin, Content, Facet, Particle, SimpleType, TypeRef}
 
-      private val elementNames = scm.HashMap[(Text, Text), Optional[Text]]()
-      private val attributeNames = scm.HashMap[(Text, Text), Optional[Text]]()
+      private val elementNames: Registry.Shared[(Text, Text), Optional[Text]] = Registry.Shared()
+      private val attributeNames: Registry.Shared[(Text, Text), Optional[Text]] = Registry.Shared()
 
       private type Bag = scm.LinkedHashMap[Text, Member]
 
@@ -381,7 +384,7 @@ trait Xml4:
       private type Seen = scala.collection.immutable.Set[Text]
 
       def layout(root: Optional[Text]): Layout =
-        val names = Map.keys(xsd.elements).to[List]
+        val names = xsd.elements.keys.to[List]
 
         // The root is the sole global element, or the sole one with complex content — a
         // schema often also declares the simple elements its types refer to
@@ -411,8 +414,8 @@ trait Xml4:
 
         Layout
           ( fields,
-            Map.from(scala.collection.immutable.Map.from(elementNames)),
-            Map.from(scala.collection.immutable.Map.from(attributeNames)) )
+            elementNames(_.snapshot()),
+            attributeNames(_.snapshot()) )
 
       private def hasComplexContent(declaration: Xsd.ElementDecl): Boolean =
         declaration.typeRef match
@@ -461,7 +464,7 @@ trait Xml4:
           case SimpleType.Builtin(base) => builtin(base, facets)
 
           case SimpleType.Restriction(base, own) =>
-            val combined = List.concat(own, facets)
+            val combined = own + facets
 
             base match
               case TypeRef.Inline(simple: SimpleType) => simpleMember(simple, combined, seen)
@@ -514,7 +517,7 @@ trait Xml4:
           case _                          => (t"string", Nil)
 
         val (label, implied) = labelled
-        val params = List.concat(implied, facetParams(facets))
+        val params = implied + facetParams(facets)
 
         if params.nil then Member.Value(label)
         else
@@ -657,7 +660,8 @@ trait Xml4:
                 Member.Value(t"string")
 
             val required = declaration.use == Xsd.Use.Required && declaration.default.absent
-            attributeNames((parent, name)) = expectedNamespace(qualified)
+            val expected = expectedNamespace(qualified)
+            attributeNames(_((parent, name)) = expected)
             merge(bag, name, if required then member else member.optional)
 
       // The wider of two multiplicities, for a name declared twice within one type
@@ -710,7 +714,8 @@ trait Xml4:
               val qualified = declaration.ref.present ||
                 declaration.form.or(xsd.elementFormDefault) == Xsd.Form.Qualified
 
-              elementNames((parent, name)) = expectedNamespace(qualified)
+              val expected = expectedNamespace(qualified)
+              elementNames(_((parent, name)) = expected)
               val base = member(declaration, name, seen)
 
               val multiplicity =
@@ -759,7 +764,7 @@ trait Xml4:
       def xsd(using Tactic[Specification.Error]): Xsd
 
     object Error:
-      enum Reason(val number: Int) extends Clarification:
+      enum Reason(val number: Int) extends Clarification derives Discernible:
         case OutOfRange(value: Text, minimum: Optional[Text], maximum: Optional[Text])
         extends Reason(1)
 
@@ -835,8 +840,8 @@ trait Xml4:
       case element: Xml.Element               => element
       case Xml.Fragment(element: Xml.Element) => element
 
-      case Xml.Fragment(nodes*) =>
-        nodes.collectFirst { case element: Xml.Element => element }.optional
+      case fragment: Xml.Fragment =>
+        fragment.nodes.collectFirst { case element: Xml.Element => element }.optional
 
       case _ =>
         Unset

@@ -38,7 +38,8 @@ import anticipation.*
 import distillate.*
 import gossamer.*
 import prepositional.*
-import rudiments.{head, reverse, to}
+import rudiments.{head, reverse}
+import murmuration.to
 import spectacular.*
 
 import decimalizers.fourDecimalPlaces
@@ -78,14 +79,14 @@ trait Axable extends Typeclass.Pure:
 object Axis:
   // The domain kind of an axis: discrete labels presented in declaration order, or
   // integer- or real-valued coordinates presented in numeric order.
-  enum Domain:
+  enum Domain derives Discernible:
     case Discrete, Integral, Decimal
 
   // The erased description of an axis as it is recorded in a report: what selection,
   // rendering and charting consume. An emergent axis acquires its coordinate values from
   // the run itself (such as a stress sweep's concurrency) rather than from a declared
   // domain.
-  case class Spec(label: Text, domain: Domain, emergent: Boolean = false)
+  case class Spec(label: Text, domain: Domain, emergent: Boolean = false) derives Discernible
 
   // What a listing knows of one axis of a test before anything runs: its spec, the distinct
   // values of the cells the selection admits in first-appearance order (none for an
@@ -97,6 +98,7 @@ object Axis:
       values: List[Value],
       least:  Optional[Double] = Unset,
       most:   Optional[Double] = Unset )
+  derives Discernible
 
   def apply[value: Axable](label: Text)(values: value*): Axis[value] =
     new Axis(label, values)
@@ -138,7 +140,7 @@ object Axis:
   // One coordinate on one axis of a test. A cell of a test is addressed by a list of values,
   // positionally aligned with the test's axes; a test with no axes has the single address
   // `Nil`.
-  enum Value:
+  enum Value derives Discernible:
     case Discrete(label: Text)
     case Integral(number: Long)
     case Decimal(number: Double)

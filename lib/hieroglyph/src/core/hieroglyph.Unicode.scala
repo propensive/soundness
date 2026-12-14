@@ -82,7 +82,7 @@ object Unicode:
       case java.lang.Character.PRIVATE_USE                => PrivateUse
       case _                                              => Unassigned
 
-  enum Category(val abbreviation: Text):
+  enum Category(val abbreviation: Text) derives Discernible:
     case Unassigned           extends Category("Cn".tt)
     case UppercaseLetter      extends Category("Lu".tt)
     case LowercaseLetter      extends Category("Ll".tt)
@@ -150,7 +150,7 @@ object Unicode:
         case "Na" => Some(Narrow)
         case _    => None
 
-  enum EaWidth:
+  enum EaWidth derives Discernible:
     case Neutral, Narrow, Wide, Ambiguous, FullWidth, HalfWidth
 
     def width: Int = this match

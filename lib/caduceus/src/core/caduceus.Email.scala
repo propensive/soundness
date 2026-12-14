@@ -34,7 +34,7 @@ package caduceus
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import rudiments.:+
 import gesticulate.*
 import turbulence.*
@@ -87,4 +87,6 @@ case class Email(headers: Map[Text, Text], message: Email.Message) extends Docum
   def attachments: List[Asset] = message.attachments
 
   def attach[attachable: Attachable](attachment: attachable): Email =
+    // one attachment joins the few an email has
+    import proscenium.dysasymptotics.linearEdit
     copy(message = message.copy(attachments = attachments :+ attachable.attachment(attachment)))

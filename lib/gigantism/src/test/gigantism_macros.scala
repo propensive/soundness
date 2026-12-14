@@ -35,6 +35,8 @@ package gigantism
 import scala.quoted.Quotes
 
 import soundness.*
+// These macros count the members a symbol has, a handful, to report the number to a test.
+import dysasymptotics.linearSize
 
 // What a term known by a bound is selected from: a plain class, a generic one, an exclusive
 // capability and a shared one.
@@ -112,7 +114,7 @@ object Macros:
       case term@Term.Apply(function@Term.Select(qualifier, name), _*) =>
         val application: Term.Apply of Int = term
         val selection: Term.Select = function
-        t"apply ${qualifier.show} $name ${List.size(application.args)}"
+        t"apply ${qualifier.show} $name ${application.args.size}"
 
       case Term.Apply(_, _*)    => t"apply"
       case Term.Select(_, name) => t"select $name"
@@ -132,7 +134,7 @@ object Macros:
     val description: Text = tpe match
       case tpe@Type.Applied(Type.Ref(name), _*) =>
         val applied: Type.Applied = tpe
-        t"applied $name ${List.size(applied.args)}"
+        t"applied $name ${applied.args.size}"
 
       case Type.Ref(name) => t"ref $name"
       case _             => t"other"
@@ -190,8 +192,12 @@ object Macros:
       case Pattern.Sequence()                 => t"sequence"
       case Pattern.Bind(symbol, inner)        => t"bind ${symbol.name} (${describe(inner)})"
       case Pattern.Typed(inner, tpe)          => t"typed (${describe(inner)})"
-      case Pattern.Alternatives(patterns*)    => t"alternatives ${patterns.length}"
-      case Pattern.Extractor(_, patterns*)    => t"extractor ${patterns.length}"
+      case Pattern.Gathered(inner)            => t"gathered (${describe(inner)})"
+      case Pattern.Alternatives(patterns*)    => t"alternatives ${patterns.size}"
+
+      case Pattern.Extractor(_, patterns*) =>
+        t"extractor ${patterns.size} (${patterns.map(describe(_)).join(t", ")})"
+
       case Pattern.Value(Term.Literal(value)) => t"literal ${Universal.toString(value).tt}"
       case Pattern.Value(term)                => t"value ${term.show}"
       case _                                  => t"other"
@@ -288,7 +294,7 @@ object Macros:
     Term(count)
 
   def parts(term: Term of Any): Macro[Int] =
-    Term(List.size(term.uninlined.children))
+    Term(term.uninlined.children.size)
 
   // The same term, with one added to each of its integer literals.
   def bumped(term: Term of Int): Macro[Int] =
@@ -343,7 +349,7 @@ object Macros:
       Type[topic].memberType(method) match
         case tpe@Type.Method(parameters, result) =>
           val text = if result =:= Type[Text] then t"Text" else t"another type"
-          t"(${tpe.names.join(t", ")}) ${List.size(parameters)} => $text"
+          t"(${tpe.names.join(t", ")}) ${parameters.size} => $text"
 
         case _ =>
           t"not a method"
@@ -439,17 +445,17 @@ object Macros:
     name.value.or(halt(m"the name must be a literal")).tt
 
   def overloads[topic: Lucid](name: Term of String): Macro[Int] =
-    Term(List.size(classOf[topic].methods(literal(name))))
+    Term(classOf[topic].methods(literal(name)).size)
 
   def statics[topic: Lucid](name: Term of String): Macro[Int] =
-    Term(classOf[topic].companion.lay(-1) { module => List.size(module.methods(literal(name))) })
+    Term(classOf[topic].companion.lay(-1) { module => module.methods(literal(name)).size })
 
   def constructors[topic: Lucid]: Macro[Int] =
-    Term(List.size(classOf[topic].constructors))
+    Term(classOf[topic].constructors.size)
 
   def packaged(name: Term of String): Macro[Int] =
     val found = Symbol.Package.named("gigantism".tt).lay(-1): scope =>
-      List.size(scope.methods(literal(name)))
+      scope.methods(literal(name)).size
 
     Term(found)
 
@@ -507,7 +513,7 @@ object Macros:
   def listed(first: Term of Int, second: Term of Int): Macro[Int] =
     val module = Symbol.Module.named("scala.collection.immutable.List".tt).or(halt(m"no list"))
     val constructor = Term.TypeApply(module.ref.select("apply".tt), Type[Int])
-    val made = Term.Apply(constructor, Term.varargs(Type[Int], List[Term](first, second)))
+    val made = Term.Apply(constructor, Term.variadic(Type[Int], List[Term](first, second)))
     '{${made.narrow[scala.collection.immutable.List[Int]]}.sum}
 
   // A term known by a bound is selected from as a value of its bound.
@@ -552,7 +558,7 @@ object Macros:
     val function = Term.summon[Int => Lantern].or(halt(m"there is no function"))
     '{$function(7).wick}
 
-  def givenCount: Macro[Int] = Term(List.size(Term.summonAll[Lantern]))
+  def givenCount: Macro[Int] = Term(Term.summonAll[Lantern].size)
 
   // A function and an array are terms known by a bound too: the type of each has a capture set,
   // which an exact topic cannot have.
@@ -665,3 +671,174 @@ inline def fourfold(inline value: Int): Int = ${Declared.fourfold('value)}
 inline def titled[topic]: Text = ${Declared.titled[topic]}
 inline def narrower(inline value: Int): Matchable = ${Declared.narrower('value)}
 inline def wider(inline value: Int): Any = ${Declared.wider('value)}
+
+// Values which a macro holds, written out as terms, and terms read back as values.
+object Quoted:
+  def sonnets: Macro[List[Int]] =
+    val sonnets: List[Int] = List(14, 28, 42)
+    Term(sonnets)
+
+  def nothing: Macro[List[Text]] = Term(List.empty[Text])
+  def acts: Macro[Sequence[Int]] =
+    val acts: Sequence[Int] = Sequence(1, 2, 3, 4, 5)
+    Term(acts)
+
+  def fools: Macro[Set[Text]] = Term(Set(t"Feste", t"Touchstone"))
+  def casts: Macro[Map[Text, Int]] = Term(Map(t"Hamlet" -> 30, t"Lear" -> 25))
+  def procession: Macro[Ledger[Text, Int]] =
+    Term(Ledger(t"Puck" -> 1, t"Ariel" -> 2))
+  def pair: Macro[(Text, Int)] = Term((t"Macbeth", 5))
+
+  def summed(numbers: Term of List[Int]): Macro[Int] =
+    Term(numbers.value.let(_.fold(0)(_ + _)).or(-1))
+
+  def greatest(numbers: Term of Set[Int]): Macro[Int] =
+    Term(numbers.value.let(_.fold(0)(_.max(_))).or(-1))
+
+  def speeches(parts: Term of Map[Int, Int]): Macro[Int] =
+    Term(parts.value.let(_.at(3).or(0)).or(-1))
+
+  def chosen(option: Term of Option[Int]): Macro[Int] =
+    Term(option.value.let(_.getOrElse(0)).or(-1))
+
+  def leading(pair: Term of (Int, Text)): Macro[Int] =
+    Term(pair.value.let(_(0)).or(-1))
+
+  // What is written out is read back as the same value.
+  def echoedList: Macro[Boolean] =
+    val sonnets: List[Int] = List(14, 28, 42)
+    val term: Term of List[Int] = Term(sonnets)
+    Term(term.value.let(_ == sonnets).or(false))
+
+  def echoedSet: Macro[Boolean] =
+    val primes = Set(2, 3, 5, 7)
+    val term: Term of Set[Int] = Term(primes)
+    Term(term.value.let(_ == primes).or(false))
+
+  def echoedMap: Macro[Boolean] =
+    val scenes = Map(1 -> 5, 2 -> 2, 3 -> 4)
+    val term: Term of Map[Int, Int] = Term(scenes)
+    Term(term.value.let(_ == scenes).or(false))
+
+  def spread(using Quotes): Term of List[Int] =
+    val arguments = Term.variadic[Int](List(Term[Int, Int](1), Term[Int, Int](2)))
+    '{List[Int]($arguments*)}
+
+// Types whose instances are derived: a class, an enumeration, a sealed type with an object
+// among its variants, a class of collections of the others, and a class which takes a type.
+case class Player(name: Text, lines: Int) derives Quotable, Spliceable, Discernible
+
+enum Humour derives Quotable, Spliceable, Discernible:
+  case Sanguine, Choleric, Melancholic, Phlegmatic
+
+sealed trait Departure derives Quotable, Spliceable, Discernible
+case object Pursued extends Departure
+case class Slain(act: Int, by: Player) extends Departure derives Discernible
+
+case class Troupe(patron: Text, players: List[Player], humours: Map[Text, Humour])
+derives Quotable, Spliceable, Discernible
+
+case class Brace[content](first: content, second: content) derives Spliceable
+
+// Two classes of one name, each in an object of its own.
+sealed trait Clown
+
+object Globe:
+  case class Fool(jests: Int) extends Clown derives Quotable, Spliceable
+
+object Curtain:
+  case class Fool(jests: Int) extends Clown derives Quotable, Spliceable
+
+object Brace:
+  given quotable: [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived
+
+
+object Derived:
+  private val burbage: Player = Player(t"Burbage", 1470)
+  private val kempe: Player = Player(t"Kempe", 310)
+
+  private val company: Troupe =
+    Troupe
+      ( t"Lord Chamberlain",
+        List(burbage, kempe),
+        Map(t"Burbage" -> Humour.Melancholic, t"Kempe" -> Humour.Sanguine) )
+
+  def player: Macro[Player] = Term(burbage)
+  def humour: Macro[Humour] = Term[Humour, Humour](Humour.Choleric)
+  def pursued: Macro[Departure] = Term[Departure, Departure](Pursued)
+  def slain: Macro[Departure] = Term[Departure, Departure](Slain(5, kempe))
+  def chamberlains: Macro[Troupe] = Term(company)
+  def brace: Macro[Brace[Int]] = Term(Brace(14, 154))
+
+  def lines(player: Term of Player): Macro[Int] = Term(player.value.let(_.lines).or(-1))
+
+  def act(departure: Term of Departure): Macro[Int] =
+    val act: Optional[Int] = departure.value.let:
+      case Pursued      => 3
+      case Slain(act, _) => act
+
+    Term(act.or(-1))
+
+  def ordinal(humour: Term of Humour): Macro[Int] = Term(humour.value.let(_.ordinal).or(-1))
+  def second(brace: Term of Brace[Int]): Macro[Int] = Term(brace.value.let(_.second).or(-1))
+
+  // The jests of a fool of the Globe, and of no other fool.
+  def jests(clown: Term of Clown): Macro[Int] =
+    Term(Universal.cast[Term of Globe.Fool](clown).value.let(_.jests).or(-1))
+
+  def echoedPlayer: Macro[Boolean] =
+    val term: Term of Player = Term(burbage)
+    Term(term.value.let(_ == burbage).or(false))
+
+  def echoedHumour: Macro[Boolean] =
+    val term: Term of Humour = Term[Humour, Humour](Humour.Phlegmatic)
+    Term(term.value.let(_ == Humour.Phlegmatic).or(false))
+
+  def echoedDeparture: Macro[Boolean] =
+    val departure: Departure = Slain(5, kempe)
+    val term: Term of Departure = Term(departure)
+    Term(term.value.let(_ == departure).or(false))
+
+  def echoedTroupe: Macro[Boolean] =
+    val term: Term of Troupe = Term(company)
+    Term(term.value.let(_ == company).or(false))
+
+  def echoedBrace: Macro[Boolean] =
+    val brace: Brace[Text] = Brace(t"Rosencrantz", t"Guildenstern")
+    val term: Term of Brace[Text] = Term(brace)
+    Term(term.value.let { value => value.first == brace.first && value.second == brace.second }.or(false))
+
+inline def player: Player = ${Derived.player}
+inline def humour: Humour = ${Derived.humour}
+inline def pursued: Departure = ${Derived.pursued}
+inline def slain: Departure = ${Derived.slain}
+inline def company: Troupe = ${Derived.chamberlains}
+inline def brace: Brace[Int] = ${Derived.brace}
+inline def spoken(inline player: Player): Int = ${Derived.lines('player)}
+inline def act(inline departure: Departure): Int = ${Derived.act('departure)}
+inline def temper(inline humour: Humour): Int = ${Derived.ordinal('humour)}
+inline def second(inline brace: Brace[Int]): Int = ${Derived.second('brace)}
+inline def jests(inline clown: Clown): Int = ${Derived.jests('clown)}
+inline def echoedPlayer: Boolean = ${Derived.echoedPlayer}
+inline def echoedHumour: Boolean = ${Derived.echoedHumour}
+inline def echoedDeparture: Boolean = ${Derived.echoedDeparture}
+inline def echoedTroupe: Boolean = ${Derived.echoedTroupe}
+inline def echoedBrace: Boolean = ${Derived.echoedBrace}
+
+inline def sonnets: List[Int] = ${Quoted.sonnets}
+inline def chosen(inline option: Option[Int]): Int = ${Quoted.chosen('option)}
+inline def leading(inline pair: (Int, Text)): Int = ${Quoted.leading('pair)}
+inline def nothing: List[Text] = ${Quoted.nothing}
+inline def acts: Sequence[Int] = ${Quoted.acts}
+inline def fools: Set[Text] = ${Quoted.fools}
+inline def casts: Map[Text, Int] = ${Quoted.casts}
+inline def procession: Ledger[Text, Int] = ${Quoted.procession}
+inline def pair: (Text, Int) = ${Quoted.pair}
+inline def summed(inline numbers: List[Int]): Int = ${Quoted.summed('numbers)}
+inline def greatest(inline numbers: Set[Int]): Int = ${Quoted.greatest('numbers)}
+inline def speeches(inline parts: Map[Int, Int]): Int = ${Quoted.speeches('parts)}
+inline def spread: List[Int] = ${Quoted.spread}
+inline def echoedList: Boolean = ${Quoted.echoedList}
+inline def echoedSet: Boolean = ${Quoted.echoedSet}
+inline def echoedMap: Boolean = ${Quoted.echoedMap}
+

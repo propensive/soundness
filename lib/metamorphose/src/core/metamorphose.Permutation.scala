@@ -38,7 +38,7 @@ import scala.collection.mutable.BitSet
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import prepositional.*
 import rudiments.*
@@ -92,7 +92,7 @@ object Permutation:
 
   // PermutationError → Permutation.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case BaseRange(value: Int, base: Int)        extends Reason(1)
       case DuplicateIndex(index: Int, element: Int) extends Reason(2)
       case InvalidIndex(last: Int, max: Int)       extends Reason(3)
@@ -115,12 +115,13 @@ object Permutation:
 
   case class Error(reason: Permutation.Error.Reason)(using Diagnostics)
   extends fulminate.Error(28, 1, reason.number)(m"could not construct permutation because $reason")
+  derives Discernible
 
 // A permutation of the natural numbers which moves only finitely many of them: it rearranges
 // the first `extent` positions, and fixes every position from `extent` on. So it is not tied to
 // one length: `Permutation(Sequence(0, 2, 1))` and `Permutation(Sequence(0, 2, 1, 3, 4))` are the
 // same permutation, which acts on any sequence of three elements or more.
-case class Permutation(factoradic: Factoradic):
+case class Permutation(factoradic: Factoradic) derives Discernible:
   // The inversion table, most significant digit first: the entry for position `extent - 1`,
   // which is never zero, down to the entry for position 0, which always is.
   private lazy val digits: List[Int] = factoradic.expand
@@ -157,7 +158,7 @@ case class Permutation(factoradic: Factoradic):
   def apply(n: Int): Int =
     // A permutation fixes every point outside its domain; `List` positional access is
     // O(n), accepted here explicitly through the asymptotic gate.
-    import denominative.dysasymptotics.linearAccess
+    import proscenium.dysasymptotics.linearAccess
     expansion(Ordinal.zerary(n)).or(n)
 
   def apply[element](sequence: List[element]): List[element] raises Permutation.Error =
@@ -171,7 +172,7 @@ case class Permutation(factoradic: Factoradic):
   // `expansion` gives it, and the rest follow unmoved.
   private def permute[element](sequence: List[element]): List[element] =
     // `List` positional access is O(n), accepted here explicitly through the asymptotic gate.
-    import denominative.dysasymptotics.linearAccess
+    import proscenium.dysasymptotics.linearAccess
     val moved = sequence.keep(extent)
     expansion.flatMap { index => moved(Ordinal.zerary(index)).lay(Nil)(List(_)) } +
       sequence.skip(extent)

@@ -46,6 +46,7 @@ import turbulence.*
 import urticose.*
 import vacuous.*
 import wisteria.*
+import murmuration.to
 
 // Constructors for fused `Encodable & Schematic` / `Decodable & Schematic`
 // instances. The schema is taken from the codec itself (`Json.Encodable` /
@@ -250,7 +251,7 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
     val schemaMap: Map[Text, JsonSchema] is Json.Decodable =
       // [by-name-receiver]
       caps.unsafe.unsafeAssumePure
-        ( Json.map[Text, JsonSchema](using self)(using summon, jsonError) )
+        ( Json.map[Text, JsonSchema](using self)(using summon, summon, jsonError) )
 
     // Every read below inspects the node's kind first, so that a document written to another
     // draft or dialect — a boolean `exclusiveMinimum`, a schema-valued `additionalProperties`,
@@ -477,14 +478,14 @@ object JsonSchema extends Derivable[Schematic over JsonSchema]:
       case "password"              => Password
       case other                   => Other(other.tt)
 
-  enum Format:
+  enum Format derives Discernible:
     case DateTime, Date, Time, Duration, Email, Hostname, Ipv4, Ipv6, Uri, UriReference,
       UriTemplate, Uuid, JsonPointer, RelativeJsonPointer, Regex, Int32, Int64, Float, Double,
       Byte, Binary, Password
 
     case Other(name: Text)
 
-enum JsonSchema extends Documentary:
+enum JsonSchema extends Documentary derives Discernible:
   def optional: scala.Boolean
   def description: Optional[Text]
 

@@ -32,8 +32,6 @@
                                                                                                   */
 package eucalyptus
 
-import java.util.concurrent as juc
-
 import scala.caps
 import scala.language.experimental.pureFunctions
 
@@ -53,8 +51,13 @@ object Logger:
   // destination it is given, so a `given` re-evaluated on each summon (a context-parameterised
   // given is a method, not a lazy val) reuses the same resource instead of leaking a fresh thread
   // per log call, while a site which makes loggers for several destinations gets one spool each.
-  private val registry: juc.ConcurrentHashMap[(Codepoint, Any), Relay[?]] =
-    juc.ConcurrentHashMap()
+  //
+  // A destination may be of any type, so it is keyed by its own `equals`.
+  private val registry: Registry.Shared[(Codepoint, Any), Relay[?]] =
+    given destination: (Any is Discernible) =
+      scala.Universal.cast[Any is Discernible](proscenium.Equatable.Universal)
+
+    Registry.Shared()
 
   def apply[eventType, loggingType, format, target]
     ( destination: target,
@@ -72,12 +75,10 @@ object Logger:
 
     val spool: Relay[format] =
       Universal.cast[Relay[format]]:
-        registry
-        . computeIfAbsent((codepoint, destination), _ =>
+        registry: registry =>
+          registry.establish((codepoint, destination)):
             establish[format, target](destination)
-              ( using writable, addressable, buffering, monitor, codepoint, probate ))
-
-        . nn
+              ( using writable, addressable, buffering, monitor, codepoint, probate )
 
     // The enqueue closure retains the formatter and writer, whose lifetime is the global
     // spool registry's (application-wide, by design of the shared-spool scheme); laundered

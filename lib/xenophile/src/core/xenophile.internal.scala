@@ -38,7 +38,7 @@ import scala.quoted.Quotes
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import gigantism.*
 import gossamer.*
@@ -195,20 +195,20 @@ object Xenophile:
   // Reads the definitions resource at `path` and parses it with the grammar for `origin`.
   // Parsed definitions are cached by resource path for the lifetime of a compilation run, so that
   // navigating a chain like `play.scene.play` parses each resource once instead of per access.
-  private val parsed: scala.collection.mutable.HashMap[Text, Map[Text, Map[Text, Prototype]]] =
-    scala.collection.mutable.HashMap()
+  // A resource is parsed outside the cache's block, so two threads may both parse one which is
+  // new; each stores the same definitions.
+  private val parsed: Registry.Shared[Text, Map[Text, Map[Text, Prototype]]] = Registry.Shared()
 
   def definitions(origin: Type, path: Text)(using Quotes): Map[Text, Map[Text, Prototype]] =
-    Universal.synchronized(parsed):
-      parsed.at(path).or:
-        val stream = Optional(runtimeClass(this).getResourceAsStream(path.s)).or:
-          halt(m"could not read foreign definitions at $path on the classpath")
+    parsed(_.at(path)).or:
+      val stream = Optional(runtimeClass(this).getResourceAsStream(path.s)).or:
+        halt(m"could not read foreign definitions at $path on the classpath")
 
-        val content = scala.io.Source.fromInputStream(stream).mkString.tt
-        val result = dialectFor(origin).parse(content)
-        parsed(path) = result
+      val content = scala.io.Source.fromInputStream(stream).mkString.tt
+      val result = dialectFor(origin).parse(content)
+      parsed(_(path) = result)
 
-        result
+      result
 
   // Collects every `type X = …` member from a (possibly nested) refinement type into a map.
   private[xenophile] def refinements(tpe: Type)(using Quotes)
@@ -418,7 +418,7 @@ object Xenophile:
       ( '{Foreign.Expression.Index($self.expr, Foreign.Expression.Literal($idx))},
         located(Type[Foreign], element, origin, receiverLocus(self)) )
 
-  def applied(self: Term of Foreign, field: Term of String, arguments: Term of Seq[Foreign])
+  def applied(self: Term of Foreign, field: Term of String, arguments: Term of Variadic[Foreign])
   :   Macro[Foreign] =
 
     val fieldName = field.value.or(halt(m"the name of a member must be a literal")).tt
@@ -433,7 +433,7 @@ object Xenophile:
       halt(m"$fieldName is not a method of $topic")
 
     val args = arguments match
-      case Term.Varargs(terms) => terms
+      case Term.Variadic(terms) => terms
 
       case _ =>
         halt(m"the arguments to $fieldName must be passed directly")
@@ -448,7 +448,7 @@ object Xenophile:
       '{Foreign.Expression.Select($self.expr, ${Term(fieldName.s)}.tt, ${Term(topic.s)}.tt)}
 
     // `Expression.Apply` takes a stdlib `List`, which `navigation` reads back as a tree.
-    val operands = Term.varargs[Foreign.Expression](argTrees)
+    val operands = Term.variadic[Foreign.Expression](argTrees)
 
     typed
       ( '{Foreign.Expression.Apply($target, scala.List($operands*))},

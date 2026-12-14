@@ -57,6 +57,12 @@ import scala.quoted.*
 // bits, and `String.hashCode`, which the language specifies. An identity hash is not
 // one of them.
 object PerfectHash extends caps.Pure:
+  // A step's cases hold only `Int`s, so their own `equals` and `hashCode` are trusted, as
+  // `BigInt`'s are: `derives` cannot be used inside the library which defines it.
+  object Step:
+    given discernible: (Step is Discernible) =
+      scala.Universal.cast[Step is Discernible](Equatable.Universal)
+
   // One operation on the accumulator, a `Long`. `Load`, `Xor` and `Add` take a word of the
   // key; the rest transform what has been accumulated.
   enum Step:
@@ -291,7 +297,7 @@ object PerfectHash extends caps.Pure:
         val entry = rest.head
         results(position) = entry(0)
         texts(position) = entry(1)
-        words(position) = entry(1).hashCode.toLong
+        words(position) = scala.Universal.hashCode(entry(1)).toLong
         position += 1
         rest = rest.tail
 
@@ -299,7 +305,7 @@ object PerfectHash extends caps.Pure:
 
       if hash == null then null else
         ' {
-            val code = $key.hashCode.toLong
+            val code = scala.Universal.hashCode($key).toLong
 
             $ {
                 switch(hash, words, 1, results, List.of(sci.List('code)), miss): index =>

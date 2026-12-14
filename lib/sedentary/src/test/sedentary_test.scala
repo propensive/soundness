@@ -33,13 +33,15 @@
 package sedentary
 
 import soundness.*
+import probably.Entry // not Galilei's, which `soundness.*` imports too
 
 // A wildcard import brings no givens: the `n"…"` literal's plane inference needs the
 // moniker and tag planes' `Nominative`s in lexical scope, by name.
 import soundness.{nominative, taggingNominative}
 
 import classloaders.threadContextClassloader
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 import environments.javaBaseEnvironment
 import strategies.throwUnsafely
 import superlunary.embeddings.automaticEmbedding
@@ -65,7 +67,7 @@ def listing(): Runner[Unit] =
 
 // One window of a simulated `StressSearch`: the worker count it ran at, and whether it was an
 // extended (confirmation) window.
-case class Window(count: Int, extended: Boolean)
+case class Window(count: Int, extended: Boolean) derives Discernible
 
 // What a simulated window measured: its throughput, whether it was feasible, and whether it
 // exhausted memory.
@@ -122,6 +124,16 @@ object Tests extends Suite("bench", m"Sedentary Tests"):
           ( ( probably.Entry.Kind.Bench,
               List(t"slow"),
               List((t"x", List(t"1", t"2")), (t"y", List(t"10", t"20"))) ) )
+
+    // An anchor is found among an axis's values by the `Discernible` instance of their type,
+    // and only among values of its own type: a `Text` is not looked for among `Int`s.
+    test(m"a baseline is found among the values of its own type"):
+      val anchor: Optional[Text] = t"Hamlet"
+
+      ( Bench.Plan.anchored(anchor, List(t"Lear", t"Hamlet")),
+        Bench.Plan.anchored(anchor, List(1, 2)),
+        Bench.Plan.anchored(anchor, List(t"Lear")) )
+    . assert(_ == (t"Hamlet", Unset, Unset))
 
     test(m"a listing reports a stress sweep's emergent axis with its bounds"):
       given runner: Runner[Unit] = listing()

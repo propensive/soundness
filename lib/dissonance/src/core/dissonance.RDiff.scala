@@ -34,7 +34,7 @@ package dissonance
 
 import vacuous.*
 
-case class RDiff[element](changes: Diff.Change[element]*):
+case class RDiff[element](changes: Diff.Change[element]*) derives Discernible:
   def flip: RDiff[Optional[element]] =
     val changes2 = changes.toList.map:
       case Diff.Par(left, right, value) => Diff.Par(right, left, value)

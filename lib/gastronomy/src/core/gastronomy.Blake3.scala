@@ -72,7 +72,7 @@ object Blake3:
   object Tuning:
     given default: Tuning = Scalar
 
-  enum Tuning derives CanEqual:
+  enum Tuning derives Discernible:
     case Scalar, Simd
 
   private final val Iv: Array[Int]^{} =

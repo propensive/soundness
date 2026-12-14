@@ -47,7 +47,7 @@ import vacuous.*
 
 // The declared arity is compared against the argument count, so `List#size` is genuinely
 // required; the list is a single prototype's parameters.
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import denominative.size
 
 // The terminal materializer for the native (C) ecosystem when the *target platform is the JVM*:
@@ -135,7 +135,7 @@ object PanamaInvoke extends Materializer:
             '{MemorySegment.ofAddress(Universal.cast[Long]($value)).nn}
 
     def call(arena: Optional[Term of Arena]): Term of Any =
-      val arguments = Term.varargs[AnyRef](marshalled(arena))
+      val arguments = Term.variadic[AnyRef](marshalled(arena))
 
       // The `java.util.List` overload of `invokeWithArguments`, not the varargs one: the
       // generated splice's array cannot flow into the Java varargs formal under separation

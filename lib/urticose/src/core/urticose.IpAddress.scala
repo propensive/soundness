@@ -71,7 +71,7 @@ object IpAddress:
         case Ipv6WrongNumberOfBytes(count) =>
           m"the address is $count bytes long instead of 16"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Ipv4ByteOutOfRange(byte: Int)            extends Reason(1)
       case Ipv4ByteNotNumeric(byte: Text)           extends Reason(2)
       case Ipv4WrongNumberOfGroups(count: Int)      extends Reason(3)
@@ -89,3 +89,4 @@ object IpAddress:
 
   case class Error(reason: IpAddress.Error.Reason)(using Diagnostics)
   extends fulminate.Error(100, 2, reason.number)(m"the IP address is not valid because $reason")
+  derives Discernible

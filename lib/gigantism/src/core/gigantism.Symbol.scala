@@ -44,6 +44,10 @@ import murmuration.*
 import vacuous.*
 
 object Symbol extends scala.caps.Pure:
+  // A symbol is unique to its definition, and is told apart by which object it is.
+  given discernible: [symbol <: Symbol] => (symbol is Discernible) =
+    scala.Universal.cast[symbol is Discernible](proscenium.equalities.identityEquality[AnyRef])
+
   // The definition a macro is being expanded in: the method or the value whose body its call
   // is part of. What the macro defines is local to it.
   def enclosing(using Quotes): Symbol =
@@ -71,8 +75,15 @@ object Symbol extends scala.caps.Pure:
   // Inside this object a kind is seen as what it is made of, so an element of a list of
   // methods is said to be a symbol before it is asked its name.
   private def methodNamed(methods: List[Method], name: Text)(using Quotes): Optional[Method] =
-    val found = List.iterator(methods).find(value => Universal.cast[Symbol](value).name == name)
-    Universal.cast[Optional[Method]](found.getOrElse(Unset))
+    Universal.cast[Optional[Method]]:
+      methods.fold(Unset: Optional[Symbol]): (found, method) =>
+        found match
+          case Unset =>
+            val symbol: Symbol = Universal.cast[Symbol](method)
+            if symbol.name == name then symbol else Unset
+
+          case _ =>
+            found
 
   private def memberNamed(scope: Symbols.Symbol, name: Text)(using Contexts.Context)
   :   Optional[Symbol] =
@@ -490,7 +501,6 @@ object Symbol extends scala.caps.Pure:
         wrapType(symbol.raw.typeRef)
 
   // Two symbols are equal where they are the same definition.
-  given equality: CanEqual[Symbol, Symbol] = CanEqual.derived
 
   extension (symbol: Symbol)
     def name(using Quotes): Text =

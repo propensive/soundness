@@ -59,8 +59,8 @@ extension (inline context: StringContext)
 // address the n-th, or every, child element of a node. All rebuild the element
 // immutably; non-element nodes (text, comments) are preserved in place.
 private def xmlNodes(xml: Xml): Array[Xml.Node]^{} = xml match
-  case Xml.Fragment(nodes*) => Array.from(nodes)
-  case node: Xml.Node       => Array(node)
+  case fragment: Xml.Fragment => Array.from(fragment.nodes)
+  case node: Xml.Node         => Array(node)
 
 private def firstNode(xml: Xml, fallback: Xml.Node): Xml.Node =
   val nodes = xmlNodes(xml)
@@ -76,13 +76,13 @@ private[xylophone] def replaceNamedChild(xml: Xml, name: String, value: Xml)(usi
     children.iterate: index =>
       children.at(index) match
         case element: Xml.Element if !done && parent.selects(element, name.tt) =>
-          buffer ++= replacement.stdlib
+          replacement.each(buffer += _)
           done = true
 
         case other =>
           buffer += other
 
-    if !done then buffer ++= replacement.stdlib
+    if !done then replacement.each(buffer += _)
     Xml.Element(label, attributes, Array.from(buffer))
 
   case Xml.Fragment(node: Xml.Element) =>
@@ -123,6 +123,13 @@ package optionalityOptions:
   given lenientXmlFaults:  distillate.Decodable.Fault in Xml   = distillate.Decodable.Fault(false)
 
 // Whether a parse treats a prefix with no binding as an error (the default) or as no namespace
+// How two XML nodes or fragments are compared, other than as the content they are.
+package equalities:
+  // An element is its attributes in the order they are in, and the namespaces in scope where
+  // it was read; and a fragment of one node is not that node.
+  given representationalXmlEquality: Xml is Discernible =
+    Discernible.by[Xml](xml => Xml.shape(xml, false))
+
 package namespaceOptions:
   inline given strictNamespaces: Xml.Namespacing = Xml.Namespacing.Strict
   inline given lenientNamespaces: Xml.Namespacing = Xml.Namespacing.Lenient

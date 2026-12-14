@@ -105,7 +105,7 @@ object Classpath extends Root(t""):
     case class Directory(path: Text) extends Classpath.Entry:
       def apply[directory: Instantiable across Paths from Text](): directory = directory(path)
 
-    case class Jar(path: Text) extends Classpath.Entry:
+    case class Jar(path: Text) extends Classpath.Entry derives Discernible:
       def apply[file: Instantiable across Paths from Text](): file = file(path)
 
     case class Url(url: Text) extends Classpath.Entry:
@@ -121,7 +121,7 @@ object Classpath extends Root(t""):
 
   // The `java.net.URL` conversions (`Loaders.entry(url)`, `Entry#javaUrl`) live in `core-jvm`:
   // Scala Native's javalib has no `URL`.
-  sealed trait Entry:
+  sealed trait Entry derives Discernible:
     // The path of a `Directory` or a `Jar`; `Unset` for a `Url` or the `JavaRuntime`.
     def path: Optional[Text]
 

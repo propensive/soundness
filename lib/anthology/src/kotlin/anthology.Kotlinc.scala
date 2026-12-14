@@ -58,6 +58,7 @@ import rudiments.*
 import serpentine.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 object Kotlinc:
   type Versions = 1.9 | 2.0 | 2.1 | 2.2 | 2.3 | 2.4
@@ -187,7 +188,7 @@ case class Kotlinc[version <: Kotlinc.Versions](options: List[Kotlinc.Option[ver
     // `ClassTag` witnesses a union element, so the native `to[Array]` cannot build it.
     compiler.parseArguments(arguments.map(_.s).stdlib.toArray, parsed)
     val exit = compiler.exec(collector, Services.EMPTY.nn, parsed).nn
-    val success = exit == ExitCode.OK
+    val success = Universal.eq(exit, ExitCode.OK)
 
     if success then process.put(Compiler.Progress(1.0, t"kotlinc"))
     process.put(if success then Compiler.Result.Success else Compiler.Result.Failure)

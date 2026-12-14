@@ -43,7 +43,38 @@ import scala.quoted.*
 // `Term of (? <: Int)`, since its type is not known exactly.
 type Macro[+result] = Quotes ?=> Term { type Topic <: result }
 
+// The compiler takes the standard library's lists, and gives them. These two are the only
+// places in Gigantism where a list of ours becomes one of the compiler's, each element made
+// into what the compiler knows it as on the way.
+private[gigantism] def lowered[element, raw](list: List[element])(lambda: element => raw)
+:   scala.collection.immutable.List[raw] =
+
+  List.iterator(list).map(lambda).toList
+
+private[gigantism] def lowered[element](list: List[element])
+:   scala.collection.immutable.List[element] =
+
+  List.iterator(list).toList
+
 inline def every[value]: Every[value] = ${Every.summonAll[value]}
+
+// The compiler's symbols, names and contexts, told apart by which object they are: a symbol is
+// unique to its definition, a name is interned, and a context is never rebuilt equal to
+// another. They have no companions of ours, so these are given here, for this library alone.
+private[gigantism] given compilerSymbolDiscernible
+:   [ symbol <: dotty.tools.dotc.core.Symbols.Symbol ] => (symbol is Discernible) =
+
+  scala.Universal.cast[symbol is Discernible](proscenium.equalities.identityEquality[AnyRef])
+
+private[gigantism] given compilerNameDiscernible
+:   [ name <: dotty.tools.dotc.core.Names.Name ] => (name is Discernible) =
+
+  scala.Universal.cast[name is Discernible](proscenium.equalities.identityEquality[AnyRef])
+
+private[gigantism] given compilerContextDiscernible
+:   [ context <: dotty.tools.dotc.core.Contexts.Context ] => (context is Discernible) =
+
+  scala.Universal.cast[context is Discernible](proscenium.equalities.identityEquality[AnyRef])
 
 inline def metaprogramming(using quotes: Quotes): Metaprogramming(quotes) =
   Metaprogramming(quotes)

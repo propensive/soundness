@@ -41,6 +41,9 @@ object Rgb32Opaque:
   opaque type Rgb32 = Int
 
   object Rgb32:
+    given discernible: Rgb32 is Discernible =
+      Universal.cast[Rgb32 is Discernible](summon[Int is Discernible])
+
     inline given underlying: Underlying[Rgb32, Int] = !!
     given chromatic: Rgb32 is Chromatic = _.chroma
 

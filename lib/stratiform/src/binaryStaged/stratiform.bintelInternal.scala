@@ -241,7 +241,7 @@ object bintelInternal:
   // rejected — the AST path is the fallback.
 
   private final class Cache:
-    val instances: scm.HashMap[String, Option[BintelInlinable]] = scm.HashMap()
+    val instances = Registry[String, Option[BintelInlinable]]()
     val active: scm.Set[String] = scm.Set()
 
   private inline val KInt = 0
@@ -278,7 +278,7 @@ object bintelInternal:
     val name = tpe.show.s
 
     if builtinKind(tpe).isDefined then None else
-      cache.instances.getOrElseUpdate(name, summonViaStaging[field].map(unwrap))
+      cache.instances.establish(name)(summonViaStaging[field].map(unwrap))
       . orElse:
           if productSupported(tpe) && !cache.active.contains(name)
           then Some(BintelInlinable.ProductInlinable[field]())
@@ -371,8 +371,9 @@ object bintelInternal:
     case Type.Applied(constructor, element) =>
       if alike(constructor, Type[proscenium.List[Any]])
       then Some(Type.Applied(Type[scala.collection.immutable.List], element))
+      // A `Set` is a table of its own, with a `Factory` of its own: it stands for itself.
       else if alike(constructor, Type[proscenium.Set[Any]])
-      then Some(Type.Applied(Type[scala.collection.immutable.Set], element))
+      then Some(Type.Applied(constructor, element))
       else if alike(constructor, Type[proscenium.Sequence[Any]])
       then Some(Type.Applied(Type[Vector], element))
       else None
@@ -437,8 +438,8 @@ object bintelInternal:
         then reject("a Map (a nested `entries` struct on the wire)")
         else if tpe <:< Type[Iterable[Any]] || aliasCollectionUnderlying(tpe).isDefined
         then tpe match
-          case Type.Applied(_, arguments*) =>
-            val elementType = arguments.last.dealias
+          case applied: Type.Applied =>
+            val elementType = applied.lastArgument.dealias
 
             builtinKind(elementType) match
               case Some(kind) =>

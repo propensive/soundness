@@ -33,6 +33,11 @@
 package proscenium
 
 object Comparison:
+  // Written by hand, since a derivation here would be a macro expanded in its own module: a
+  // case is told by its ordinal, which no two share.
+  given discernible: (Comparison is Discernible) = new Discernible.Exact[Comparison]:
+    def word(value: Comparison): Long = value.ordinal.toLong
+
   // Interop in the other direction: the sign of a `compareTo`/`Comparator` result. Magnitudes
   // are collapsed to the three cases, so every `Comparison` is canonical.
   def apply(sign: Int): Comparison =

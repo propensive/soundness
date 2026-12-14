@@ -66,7 +66,7 @@ object Tests extends Suite("java", m"Diuretic Tests"):
     suite(m"java.util.Date tests"):
       test(m"Instantiate a Date from epoch milliseconds"):
         JavaUtilDate(1000000000000L)
-      . assert(_ == ju.Date(1000000000000L))
+      . assert(_.getTime == 1000000000000L)
 
       test(m"Abstract a Date to epoch milliseconds"):
         JavaUtilDate.genericize(ju.Date(1000000000000L))
@@ -117,7 +117,7 @@ object Tests extends Suite("java", m"Diuretic Tests"):
     suite(m"java.io.File tests"):
       test(m"Instantiate a File from text"):
         JavaIoFile(t"/tmp/example")
-      . assert(_ == ji.File("/tmp/example"))
+      . assert(_.getPath == "/tmp/example")
 
       test(m"Abstract an absolute File to text"):
         JavaIoFile.genericize(ji.File("/tmp/example"))

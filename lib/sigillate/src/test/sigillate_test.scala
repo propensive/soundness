@@ -47,7 +47,7 @@ import webserverErrorPages.minimalErrorPage
 import threads.virtualThreads
 import probates.awaitProbate
 
-case class Role(part: Text, play: Text)
+case class Role(part: Text, play: Text) derives Discernible
 
 object Tests extends Suite("jose", m"Sigillate tests"):
   // The claims RFC 7515's examples sign, line breaks and all.

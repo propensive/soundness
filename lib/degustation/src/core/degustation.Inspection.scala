@@ -41,7 +41,8 @@ import gossamer.*
 import murmuration.*
 import nomenclature.*
 import prepositional.*
-import rudiments.{at, head, seek, to}
+import rudiments.{at, head, seek}
+import murmuration.to
 import serpentine.*
 import symbolism.*
 import turbulence.*
@@ -91,7 +92,7 @@ object Inspection:
             val data = read(path)
             (relativePath(path, data, directories), data)
 
-          Degustation.atomize(files, Universe.Source(sources.stdlib*))
+          Degustation.atomize(files, Universe.Source(sources*))
 
         catch
           case error: Degustation.Unencodable =>

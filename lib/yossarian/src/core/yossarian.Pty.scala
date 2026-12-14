@@ -176,7 +176,7 @@ case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
     var scrollTop: Ordinal = state.scrollTop
     var scrollBottom: Ordinal = state.scrollBottom
 
-    enum Context:
+    enum Context derives Discernible:
       case Normal, Escape, Csi, Csi2, Osc, Osc2, EatString, EatString2, Charset
 
     import Context.{Normal, Escape, Csi, Csi2, Osc, Osc2, EatString, EatString2, Charset}

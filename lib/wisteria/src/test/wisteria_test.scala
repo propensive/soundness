@@ -37,7 +37,7 @@ import scala.{compiletime, math}
 import soundness.*
 
 import scala.language.dynamics
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Tests extends Suite("derivation", m"Wisteria tests"):
 
@@ -213,20 +213,20 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
 
   sealed trait Temporal
   case class Date(day: Int, month: Month, year: Int) extends Temporal
-  case class Time(hour: Int, minute: Int, second: Int) extends Temporal
+  case class Time(hour: Int, minute: Int, second: Int) extends Temporal derives Discernible
 
   enum Tree derives Presentation, Eq:
     case Leaf
     case Branch(value: Int, left: Tree, right: Tree)
 
-  case class Person(name: Text = t"Lear", age: Int = 80, male: Boolean = true)
+  case class Person(name: Text = t"Lear", age: Int = 80, male: Boolean = true) derives Discernible
   case class User(person: Person, email: Text = t"lear@example.com")
 
   enum SumOnlyEnum:
     case Alpha(n: Int)
     case Beta(n: String)
 
-  case class ParserTestCaseClass(intValue: Int, booleanValue: Boolean)
+  case class ParserTestCaseClass(intValue: Int, booleanValue: Boolean) derives Discernible
 
   enum Adt:
     case First
@@ -561,8 +561,8 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
       . assert(_ == List(t"Circle", t"Square"))
 
     suite(m"Arithmetic derivation"):
-      case class Pair(name: Text, age: Int)
-      case class Pt(x: Int, y: Int)
+      case class Pair(name: Text, age: Int) derives Discernible
+      case class Pt(x: Int, y: Int) derives Discernible
 
       test(m"Addable composes products field-wise"):
         import arithmetic.addable

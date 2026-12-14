@@ -33,7 +33,6 @@
 package espionage
 
 import java.io as ji
-import java.util.concurrent as juc
 
 import scala.caps
 
@@ -84,16 +83,17 @@ object Acp:
   // it names — which a response does not — and the id it correlates on, which a notification does
   // not. Both are optional, so every message decodes.
   case class Envelope(method: Optional[Text] = Unset, id: Optional[Json] = Unset)
+  derives Discernible
 
   // Initialization
 
   case class FsCapabilities
     ( readTextFile:  Optional[Boolean] = Unset,
-      writeTextFile: Optional[Boolean] = Unset )
+      writeTextFile: Optional[Boolean] = Unset ) derives Discernible
 
   case class ClientCapabilities
     ( fs:       Optional[FsCapabilities] = Unset,
-      terminal: Optional[Boolean]        = Unset )
+      terminal: Optional[Boolean]        = Unset ) derives Discernible
 
   case class PromptCapabilities
     ( image:           Optional[Boolean] = Unset,
@@ -175,7 +175,7 @@ object Acp:
           case _                    => abort(Json.Error(Json.Error.Reason.OutOfRange))
 
   // Why a prompt turn ended: the result of `session/prompt`.
-  enum StopReason:
+  enum StopReason derives Discernible:
     case EndTurn, MaxTokens, MaxTurnRequests, Refusal, Cancelled
 
   object PromptResult:
@@ -183,7 +183,7 @@ object Acp:
       given tactic: Tactic[Json.Error] = ThrowTactic()
       Json.DecodableDerivation.derived
 
-  case class PromptResult(stopReason: StopReason, _meta: Optional[Json] = Unset)
+  case class PromptResult(stopReason: StopReason, _meta: Optional[Json] = Unset) derives Discernible
 
   // Tool calls
 
@@ -378,6 +378,7 @@ object Acp:
   case class PlanEntry(content: Text, priority: PlanPriority, status: PlanStatus)
 
   case class AvailableCommand(name: Text, description: Text, input: Optional[Json] = Unset)
+  derives Discernible
 
   // Session updates
 
@@ -496,7 +497,7 @@ object Acp:
           case t"reject_always" => PermissionOptionKind.RejectAlways
           case _                => abort(Json.Error(Json.Error.Reason.OutOfRange))
 
-  enum PermissionOptionKind:
+  enum PermissionOptionKind derives Discernible:
     case AllowOnce, AllowAlways, RejectOnce, RejectAlways
 
   object PermissionOption:
@@ -541,7 +542,7 @@ object Acp:
 
   // Filesystem and terminal results
 
-  case class ReadTextFileResult(content: Text)
+  case class ReadTextFileResult(content: Text) derives Discernible
   case class CreateTerminalResult(terminalId: Text)
 
   case class TerminalExitStatus(exitCode: Optional[Int] = Unset, signal: Optional[Text] = Unset)
@@ -1010,16 +1011,16 @@ object Acp:
   // `Cancelled` outcome). Pure, concurrent data: it is written by the caller's thread and read by
   // the reader's dispatch tasks.
   private[espionage] class State:
-    private val flags: juc.ConcurrentHashMap[Text, java.lang.Boolean] = juc.ConcurrentHashMap()
+    private val flags: Pool.Shared[Text] = Pool.Shared()
 
     private[espionage] def cancel(sessionId: Text): Unit =
-      flags.put(sessionId, java.lang.Boolean.TRUE)
+      flags(_.add(sessionId))
 
     // Opening a turn clears the session's cancellation, so a client may prompt again after
     // cancelling.
-    private[espionage] def begin(sessionId: Text): Unit = flags.remove(sessionId)
+    private[espionage] def begin(sessionId: Text): Unit = flags(_.remove(sessionId))
 
-    private[espionage] def cancelled(sessionId: Text): Boolean = flags.get(sessionId) != null
+    private[espionage] def cancelled(sessionId: Text): Boolean = flags(_.has(sessionId))
 
   // AcpService → Acp.Service
   // One live ACP client service: the bridge between the macro-generated JSON-RPC dispatchers and

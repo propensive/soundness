@@ -38,7 +38,7 @@ import anticipation.*
 // already unescaped. Bare keywords — `obj`, `R`, `true`, content-stream operators — are all
 // generic `Keyword`s for the parser to interpret, which is what lets the same lexer serve
 // both file bodies and content streams.
-private[facsimile] enum CosToken:
+private[facsimile] enum CosToken derives Discernible:
   case Integral(value: Long)
   case Real(value: Double)
   case Name(text: Text)

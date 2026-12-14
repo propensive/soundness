@@ -55,7 +55,7 @@ object Wire:
       case Reason.Trailing(count)   => m"$count bytes followed the end of the message"
       case Reason.Negative          => m"a negative integer was found where none is permitted"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Truncated extends Reason(1)
       case Oversized(length: Long) extends Reason(2)
       case Trailing(count: Int) extends Reason(3)
@@ -171,7 +171,7 @@ object Wire:
     // zero is the empty string.
     update def mpint(value: BigInt): Unit =
       // [java-boundary] fresh array returned by the JDK, retained by nobody else
-      if value == 0 then uint32(0) else string(Array.unsafeFrozen(value.toByteArray))
+      if value == BigInt(0) then uint32(0) else string(Array.unsafeFrozen(value.toByteArray))
 
     update def names(names: List[Text]): Unit = text(names.join(t","))
 

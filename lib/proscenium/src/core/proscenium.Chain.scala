@@ -44,6 +44,13 @@ import scala.collection.immutable as sci
 // value of a non-pure object type is a tracked capability, so `xs.to(Chain)` — which passes the
 // companion as a factory — would otherwise capture the forwarder and freshen its result.
 object Chain extends scala.caps.Pure:
+  // Element by element, in order, as `List` is; comparing forces both chains as far as they
+  // agree, so two infinite chains which agree never finish comparing.
+  given discernible: [element] => (element: Aggregate.Part[element])
+  =>  (Chain[element] is Discernible) =
+
+    new Aggregate.Sequential[Chain[element]](element)
+
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing lambdas
   // crashes the capture checker's boxer (boxDeeply assertion), and streaming code is cc-heavy.
   private[proscenium] def of[element](chain: sci.LazyList[element]): Chain[element] =
@@ -57,16 +64,6 @@ object Chain extends scala.caps.Pure:
   def apply[element](elements: element*): Chain[element] = of(sci.LazyList(elements*))
 
   def empty[element]: Chain[element] = of(sci.LazyList.empty[element])
-
-  // A branded chain (`& Populated`, as the literal constructors mint) compares with a plain one:
-  // `CanEqual` is sought in the companions of the compared types, and the brand, a refinement of
-  // `Any`, contributes no companion, so the equalities live here rather than at package level.
-  given populatedEquality: [left, right] => CanEqual[Chain[left] & Populated, Chain[right]] =
-    CanEqual.derived
-
-  given populatedEqualityReversed: [left, right]
-  =>  CanEqual[Chain[left], Chain[right] & Populated] =
-    CanEqual.derived
 
   def from[element](elements: IterableOnce[element]^): Chain[element] =
     of(sci.LazyList.from(elements))
@@ -97,7 +94,7 @@ object Chain extends scala.caps.Pure:
   def defer[element](chain: => Chain[element]): Chain[element] =
     Chain.empty[element].lazyAppendedAll(chain)
 
-  def unapplySeq[element](chain: Chain[element]): Option[Seq[element]] = Some(chain.stdlib)
+  def unapplySeq[element](chain: Chain[element]): Some[Chain[element]] = Some(chain)
 
   // `.to[Chain]` support (see `List`): the conversion is on `Chain.type` only, so it cannot
   // expose members of `Chain` values.
@@ -113,17 +110,6 @@ object Chain extends scala.caps.Pure:
 
   extension [element](chain: Chain[element])
     inline def stdlib: sci.LazyList[element] = Universal.cast[sci.LazyList[element]](chain)
-
-  // Lifting for macros; see `List`'s companion for the general rationale. Lifting FORCES the
-  // whole chain (a constant tree cannot be lazy), so this serves only finite chains that a
-  // macro has already materialised; there is deliberately no `FromExpr`, whose eager unlift
-  // would misrepresent the lazy shape.
-  given toExpr: [element: {scala.quoted.Type, scala.quoted.ToExpr}]
-  =>  scala.quoted.ToExpr[Chain[element]]:
-    def apply(chain: Chain[element])(using scala.quoted.Quotes)
-    :   scala.quoted.Expr[Chain[element]] =
-
-      '{Chain.from(${scala.quoted.Expr.ofList(chain.toList.map(scala.quoted.Expr(_)))})}
 
   // The primitive operations, for the typeclass instances defined in the libraries above;
   // see `List` for the rationale. `size`, `last` and `lead` force the whole chain — their
@@ -149,11 +135,38 @@ object Chain extends scala.caps.Pure:
   // Multiset intersection and difference, in the left operand's order: an element of `right`
   // accounts for at most one equal element of `left`. The right operand is read in full, so
   // it must be finite; the left is read only as far as the result is.
-  def intersect[element](left: Chain[element], right: Chain[element]): Chain[element] =
-    left.intersect(right)
+  def intersect[element](left: Chain[element], right: Chain[element])
+    ( using element is Discernible, Map.Shape[element, Int] )
+  :   Chain[element] =
 
-  def except[element](left: Chain[element], right: Chain[element]): Chain[element] =
-    left.diff(right)
+    selected(left, right, true)
+
+  def except[element](left: Chain[element], right: Chain[element])
+    ( using element is Discernible, Map.Shape[element, Int] )
+  :   Chain[element] =
+
+    selected(left, right, false)
+
+  // The counts are kept in a shared cell, which the lazy filter may hold: they are made, and
+  // `right` read, when the first element of the result is asked for.
+  private def selected[element](left: Chain[element], right: Chain[element], common: Boolean)
+    ( using element is Discernible, Map.Shape[element, Int] )
+  :   Chain[element] =
+
+    lazy val counts: Registry.Shared[element, Int] =
+      val cell = Registry.Shared[element, Int]()
+
+      cell: registry =>
+        right.foreach: next =>
+          registry.put(next, registry.lookup(next, 0) + 1)
+
+      cell
+
+    left.filter: next =>
+      counts: registry =>
+        val count = registry.lookup(next, 0)
+        if count > 0 then registry.put(next, count - 1)
+        (count > 0) == common
 
   def map[element, element2](chain: Chain[element], lambda: element => element2): Chain[element2] =
     chain.map(lambda)

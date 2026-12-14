@@ -32,5 +32,5 @@
                                                                                                   */
 package soundness
 
-export cosmopolite.{Collatable, de, en, es, fr, Language, Locale, localeCollation, pl,
-    Polyglot, via}
+export cosmopolite.{Collatable, cosmopoliteLanguageDiscernible, de, en, es, fr, Language, Locale,
+    localeCollation, pl, Polyglot, via}

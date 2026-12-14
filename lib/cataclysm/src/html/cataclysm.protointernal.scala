@@ -42,6 +42,7 @@ import gossamer.*
 import hellenism.*
 import prepositional.*
 import rudiments.*
+import symbolism.*
 import vacuous.*
 
 // Compile-time machinery behind `Styles` and the `cssBindings.checkedBinding` given. A
@@ -49,17 +50,16 @@ import vacuous.*
 // resource is read and parsed during macro expansion (cached per path), and a
 // requested name is checked against the stylesheet's class and id names.
 private[cataclysm] object protointernal:
-  private val cache: scala.collection.mutable.HashMap[Text, (Set[Text], Set[Text])] =
-    scala.collection.mutable.HashMap()
+  private val cache: Registry.Shared[Text, (Set[Text], Set[Text])] = Registry.Shared()
 
   // Every `type X = …` member of a (possibly nested) refinement type, as a map.
   private def refinements(tpe: Type)(using Quotes): Map[Text, Type] = tpe.dealias match
     case Type.Refinement(parent, name, member) => Map.define(refinements(parent), name, member)
-    case Type.Intersection(left, right)        => Map.concat(refinements(left), refinements(right))
+    case Type.Intersection(left, right)        => refinements(left) + refinements(right)
     case _                                     => Map()
 
   private def members(term: Term)(using Quotes): Map[Text, Type] =
-    Map.concat(refinements(term.tpe), refinements(term.tpe.widen))
+    refinements(term.tpe) + refinements(term.tpe.widen)
 
   // The path of the `Styles` stylesheet in scope, read from its `Locus` type.
   private def stylesPath(using Quotes): Text =
@@ -71,7 +71,10 @@ private[cataclysm] object protointernal:
       case _                           => halt(m"the stylesheet path is not a string literal")
 
   private def references(path: Text)(using Quotes): (Set[Text], Set[Text]) =
-    cache.getOrElseUpdate(path, parseResource(path))
+    cache(_.at(path)).or:
+      val parsed = parseResource(path)
+      cache(_(path) = parsed)
+      parsed
 
   private def parseResource(path: Text)(using Quotes): (Set[Text], Set[Text]) =
     val stream = Optional(runtimeClass(this).getResourceAsStream(path.s)).or:

@@ -114,7 +114,8 @@ object Convertible:
       Map.build[key, value] { map => traversable.traverse(self).each { pair => map(pair(0)) = pair(1) } }
         ( using discernible, shape )
 
-  given ledger: [self, key, value] => (traversable: self is Traversable by (key, value))
+  given ledger: [self, key, value]
+  =>  ( traversable: self is Traversable by (key, value), discernible: key is Discernible )
   =>  self is Convertible in Ledger to Ledger[key, value] =
     self =>
       Ledger.build[key, value]: ledger =>

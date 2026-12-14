@@ -33,7 +33,7 @@
 package gigantism
 
 import scala.quoted.runtime.impl.{ExprImpl, QuotesImpl, SpliceScope}
-import scala.quoted.{Expr, FromExpr, Quotes, ToExpr}
+import scala.quoted.{Expr, Quotes}
 import scala.reflect.TypeTest
 
 import dotty.tools.dotc.ast.tpd
@@ -89,8 +89,10 @@ object Term extends scala.caps.Pure, TermShapes:
   // The term for a value which is known when the macro runs. Its static type may be any
   // supertype of the value's — the one the context expects — so that the value's own type is
   // still what decides how it is lifted.
-  def apply[value, topic >: value](value: value)(using ToExpr[value], Quotes): Term of topic =
-    Universal.cast[Term of topic](Expr(value).term)
+  def apply[value, topic >: value](value: value)(using quotable: value is Quotable, quotes: Quotes)
+  :   Term of topic =
+
+    Universal.cast[Term of topic](quotable.quote(value))
 
   // The given instance of a type which is in scope where the macro is expanded, if there is
   // one. It is a term known by a bound: what is found for a type is an instance of it, whose
@@ -147,7 +149,7 @@ object Term extends scala.caps.Pure, TermShapes:
   // which passes over the given definitions it is told to ignore.
   def summon(tpe: Type, ignoring: Symbol*)(using quotes: Quotes): Optional[Term] =
     import quotes.reflect as stock
-    val ignored = List.iterator(ignoring).map(value => Universal.cast[stock.Symbol](value.raw)).toList
+    val ignored = lowered(ignoring)(value => Universal.cast[stock.Symbol](value.raw))
 
     stock.Implicits.searchIgnoring(Universal.cast[stock.TypeRepr](tpe.rawType))(ignored*) match
       case success: stock.ImplicitSearchSuccess => wrapTerm(Universal.cast[tpd.Tree](success.tree))
@@ -157,7 +159,7 @@ object Term extends scala.caps.Pure, TermShapes:
   // `Term.Failure`, which is as much of one as the compiler had put together when it gave up.
   def search(tpe: Type, ignoring: Symbol*)(using quotes: Quotes): Term =
     import quotes.reflect as stock
-    val ignored = List.iterator(ignoring).map(value => Universal.cast[stock.Symbol](value.raw)).toList
+    val ignored = lowered(ignoring)(value => Universal.cast[stock.Symbol](value.raw))
 
     stock.Implicits.searchIgnoring(Universal.cast[stock.TypeRepr](tpe.rawType))(ignored*) match
       case success: stock.ImplicitSearchSuccess => wrapTerm(Universal.cast[tpd.Tree](success.tree))
@@ -168,7 +170,7 @@ object Term extends scala.caps.Pure, TermShapes:
   // the words it would use to report it; and nothing, where the search finds one.
   def unavailable(tpe: Type, ignoring: Symbol*)(using quotes: Quotes): Optional[Text] =
     import quotes.reflect as stock
-    val ignored = List.iterator(ignoring).map(value => Universal.cast[stock.Symbol](value.raw)).toList
+    val ignored = lowered(ignoring)(value => Universal.cast[stock.Symbol](value.raw))
 
     stock.Implicits.searchIgnoring(Universal.cast[stock.TypeRepr](tpe.rawType))(ignored*) match
       case failure: stock.ImplicitSearchFailure => failure.explanation.tt
@@ -182,11 +184,11 @@ object Term extends scala.caps.Pure, TermShapes:
     val outer: Contexts.Context = context
     given Contexts.Context = outer
 
-    val assumed = List.iterator(givens).zipWithIndex.map: (assumption, index) =>
+    val assumed = lowered(givens).zipWithIndex.map: (assumption, index) =>
       Symbols.newSymbol
         ( outer.owner, Names.termName("assumed$"+index), Flags.Given, assumption.rawType )
 
-    val scope = outer.fresh.setScope(Scopes.newScopeWith(assumed.toList*))
+    val scope = outer.fresh.setScope(Scopes.newScopeWith(assumed*))
 
     val result =
       new Typer(0).inferImplicit(tpe.rawType, tpd.EmptyTree, outer.owner.span)(using scope)
@@ -198,21 +200,19 @@ object Term extends scala.caps.Pure, TermShapes:
   // The term for a tuple of terms, in order, whatever the type of each.
   def tuple(terms: List[Term])(using Quotes): Term of Tuple =
     val scope = SpliceScope.getCurrent(using context)
-    Expr.ofTupleFromSeq(List.iterator(terms).map(term => ExprImpl(term.tree, scope)).toList).term
+    Expr.ofTupleFromSeq(lowered(terms)(term => ExprImpl(term.tree, scope))).term
 
   // The term for a function of one parameter, or of two, each given as its name and its type,
   // whose body is made from the terms which refer to them; `Term.Lambda` makes one of any
   // number of parameters.
   def lambda(parameter: (Text, Type))(result: Type)(body: Term => Term)(using Quotes): Term =
-    Lambda(List(parameter), result)(arguments => body(List.iterator(arguments).next()))
+    Lambda(List(parameter), result) { case argument :: _ => body(argument) }
 
   def lambda(first: (Text, Type), second: (Text, Type))(result: Type)(body: (Term, Term) => Term)
     ( using Quotes )
   :   Term =
 
-    Lambda(List(first, second), result): arguments =>
-      val terms = List.iterator(arguments).toList
-      body(terms(0), terms(1))
+    Lambda(List(first, second), result) { case one :: two :: _ => body(one, two) }
 
   // The term for a list of terms, and for a list of terms as a repeated argument.
   // The class of a type's values, as `classOf` gives it.
@@ -223,7 +223,7 @@ object Term extends scala.caps.Pure, TermShapes:
   // constructor; the class's type arguments are those of the type.
   def construct(tpe: Type, arguments: Term*)(using Quotes): Term =
     given Contexts.Context = context
-    positioned(tpd.New(tpe.rawType, List.iterator(arguments).map(_.tree).toList))
+    positioned(tpd.New(tpe.rawType, lowered(arguments)(_.tree)))
 
   // The same, from the arguments of one of the class's `constructors`: a Java class has no
   // primary constructor, and may have several.
@@ -231,27 +231,61 @@ object Term extends scala.caps.Pure, TermShapes:
     given Contexts.Context = context
 
     positioned:
-      tpd.New(tpe.rawType, constructor.raw.asTerm, List.iterator(arguments).map(_.tree).toList)
+      tpd.New(tpe.rawType, constructor.raw.asTerm, lowered(arguments)(_.tree))
 
   // The elements may each be of a narrower type than the list's.
   def list[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
   :   Term of List[element] =
 
-    List.quoted[element](terms.map(value => Universal.cast[Term of element](value).expr)).term
+    '{List[element](${variadic[element](terms).expr}*)}.term
 
-  def varargs[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
-  :   Term of scala.Seq[element] =
+  // The term for a frozen array of terms, each of which may be of a narrower type than the
+  // array's; a list or an array of them is given with `*`. The `ClassTag` of its elements is
+  // found where the macro is expanded.
+  def array[element: Lucid](terms: (Term of (? <: element))*)(using quotes: Quotes)
+  :   Term of (Array[element]^{}) =
 
-    // `Varargs` takes a stdlib `Seq`: the hop is confined here.
-    val elements = List.iterator(terms).map(value => Universal.cast[Term of element](value).expr).toSeq
-    scala.quoted.Varargs(elements).term
+    arrayOf[element](terms)
+
+  // `array`, of a list: what this library calls, since a call of the repeated form from
+  // another file of it is not accepted by the capture checker.
+  private[gigantism] def arrayOf[element: Lucid](terms: List[Term of (? <: element)])
+    ( using quotes: Quotes )
+  :   Term of (Array[element]^{}) =
+
+    summon[scala.reflect.ClassTag[element]] match
+      case Unset =>
+        quotes.reflect.report.errorAndAbort
+          ( "gigantism: no ClassTag is available for the elements of the array" )
+
+      case classTag =>
+        val tag = Universal.cast[Term of scala.reflect.ClassTag[element]](classTag)
+
+        // A frozen array's `^{}` is made `any.rd` again inside a quote, so the type of the
+        // term is stated here, once, for every macro which makes an array.
+        // [quote-wall] a frozen literal built inside the quote re-minted at the splice
+        Universal.cast[Term of (Array[element]^{})]:
+          '{Array[element](${variadic[element](terms).expr}*)(using ${tag.expr})}.term
+
+  def variadic[element: Lucid](terms: List[Term of (? <: element)])(using Quotes)
+  :   Term of gigantism.Variadic[element] =
+
+    // The compiler's `Varargs` takes a stdlib `Seq`: the hop is confined here.
+    val elements = lowered(terms)(value => Universal.cast[Term of element](value).expr)
+    Universal.cast[Term of gigantism.Variadic[element]](scala.quoted.Varargs(elements).term)
 
   // A list of terms as a repeated argument whose element type is held as a value: that of a
   // parameter of a method the macro has looked up. The terms are not checked against it.
-  def varargs(element: Type, terms: List[Term])(using Quotes): Term =
+  def variadic(element: Type, terms: List[Term])(using Quotes): Term =
     given Contexts.Context = context
     val repeated = Symbols.defn.RepeatedParamType.appliedTo(element.rawType)
     positioned(tpd.Typed(Repeated(element, terms*).tree, typeTree(repeated)))
+
+  extension [element](term: Term of (? <: scala.Seq[element]))
+    // A term which is a sequence, read as the repeated argument it was written as; its elements
+    // are then matched with `Term.Variadic`.
+    def repeated: Term of gigantism.Variadic[element] =
+      Universal.cast[Term of gigantism.Variadic[element]](term)
 
   extension [topic](term: Term of topic)
     def expr(using Quotes): Expr[topic] =
@@ -259,10 +293,8 @@ object Term extends scala.caps.Pure, TermShapes:
 
     // The value of a term which is a constant, or is built only of constants; a macro which
     // needs one says what is wrong where there is none, with `.or(halt(..))`.
-    def value(using extract: FromExpr[topic], quotes: Quotes): Optional[topic] =
-      extract.unapply(term.expr) match
-        case Some(value) => value
-        case None        => Unset
+    def value(using spliceable: topic is Spliceable, quotes: Quotes): Optional[topic] =
+      spliceable.splice(term)
 
   extension (term: Term)
     def show(using Quotes): Text = term.tree.show(using context).tt
@@ -304,8 +336,8 @@ object Term extends scala.caps.Pure, TermShapes:
     // compiler would resolve it for a call which was written, from the arguments' types.
     def call(name: Text, types: Type*)(arguments: Term*)(using quotes: Quotes): Term =
       import quotes.reflect as stock
-      val targets = List.iterator(types).map(value => Universal.cast[stock.TypeRepr](value.rawType)).toList
-      val operands = List.iterator(arguments).map(value => Universal.cast[stock.Term](value.tree)).toList
+      val targets = lowered(types)(value => Universal.cast[stock.TypeRepr](value.rawType))
+      val operands = lowered(arguments)(value => Universal.cast[stock.Term](value.tree))
       val receiver = Universal.cast[stock.Term](term.tree)
       wrapTerm(Universal.cast[tpd.Tree](stock.Select.overloaded(receiver, name.s, targets, operands)))
 
@@ -351,12 +383,13 @@ object Term extends scala.caps.Pure, TermShapes:
       Universal.cast[List[Literal of String]](recur(term.tree, scala.Nil).reverse.to(List))
 
   // The terms of a repeated argument, where they were written out one by one: the counterpart
-  // of `Term.varargs`.
-  object Varargs:
-    def unapply[element](term: Term of scala.Seq[element])(using Quotes)
+  // of `Term.variadic`.
+  object Variadic:
+    def unapply[element](term: Term of gigantism.Variadic[element])(using Quotes)
     :   Option[List[Term of element]] =
 
-      scala.quoted.Varargs.unapply(term.expr).map(List.from(_).map(_.term))
+      val sequence = Universal.cast[Expr[scala.Seq[element]]](term.expr)
+      scala.quoted.Varargs.unapply(sequence).map(List.from(_).map(_.term))
 
   // The shape of a term which applies a function to one clause of arguments.
   opaque type Apply <: Term = Term
@@ -366,13 +399,12 @@ object Term extends scala.caps.Pure, TermShapes:
 
     // Its arguments are written out, or are a list followed by `*`.
     def apply(function: Term, arguments: Term*)(using Quotes): Apply =
-      val raw = List.iterator(arguments).map(Universal.cast[tpd.Tree](_)).toList
+      val raw = lowered(arguments)(Universal.cast[tpd.Tree](_))
       positioned(tpd.Apply(function.tree, raw)(using context))
 
     // Matched with its arguments written out, `Term.Apply(function, argument)`, or all
     // together, `Term.Apply(function, arguments*)`.
-    def unapplySeq(term: Apply): (Term, scala.Seq[Term]) =
-      (term.fun, Universal.cast[scala.Seq[Term]](List.iterator(term.args).toSeq))
+    def unapplySeq(term: Apply): (Term, List[Term]) = (term.fun, term.args)
 
     extension (term: Apply)
       def fun: Term = wrapTerm(Universal.cast[tpd.Apply](term.tree).fun)
@@ -388,12 +420,12 @@ object Term extends scala.caps.Pure, TermShapes:
 
     def apply(function: Term, arguments: Type*)(using Quotes): TypeApply =
       given Contexts.Context = context
-      val raw = List.iterator(arguments).map(argument => typeTree(argument.rawType)).toList
+      val raw = lowered(arguments)(argument => typeTree(argument.rawType))
       positioned(tpd.TypeApply(function.tree, raw))
 
-    def unapplySeq(term: TypeApply)(using Quotes): (Term, scala.Seq[Type]) =
+    def unapplySeq(term: TypeApply)(using Quotes): (Term, List[Type]) =
       val applied = Universal.cast[tpd.TypeApply](term.tree)
-      (wrapTerm(applied.fun), applied.args.map(argument => wrapType(argument.tpe)))
+      (wrapTerm(applied.fun), List.from(applied.args.map(argument => wrapType(argument.tpe))))
 
   // The shape of a term which selects a member of a qualifier.
   opaque type Select <: Term = Term
@@ -478,7 +510,7 @@ object Term extends scala.caps.Pure, TermShapes:
     given test: TypeTest[Optional[Tree], Block] = shapeTest(_.isInstanceOf[tpd.Block])
 
     def apply(statements: List[Statement], result: Term)(using Quotes): Block =
-      val raw = List.iterator(statements).map(Universal.cast[tpd.Tree](_)).toList
+      val raw = lowered(statements)(Universal.cast[tpd.Tree](_))
       positioned(tpd.Block(raw, result.tree)(using context))
 
     def unapply(term: Block): (List[Statement], Term) = (term.statements, term.result)

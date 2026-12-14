@@ -40,9 +40,10 @@ import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 object Argument:
-  enum Format:
+  enum Format derives Discernible:
     case Full, FlagSuffix, EqualityPrefix, EqualitySuffix
     case CharFlag(index: Ordinal)
 
@@ -56,7 +57,7 @@ case class Argument
     value:    Text,
     cursor:   Optional[Int],
     tab:      Optional[Ordinal],
-    format:   Argument.Format ):
+    format:   Argument.Format ) derives Discernible:
 
   def wrap(suggestion: Suggestion): Suggestion = format match
     case Argument.Format.Full            => suggestion

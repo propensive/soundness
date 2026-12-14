@@ -38,10 +38,10 @@ import soundness.*
 
 import prescience.inlinables.{int, string, boolean}
 
-case class Point(x: Int, y: Int)
-case class Order(id: Int, name: String, active: Boolean)
-case class Rank(value: Int)
-case class Reading(celsius: Celsius, station: String)
+case class Point(x: Int, y: Int) derives Discernible
+case class Order(id: Int, name: String, active: Boolean) derives Discernible
+case class Rank(value: Int) derives Discernible
+case class Reading(celsius: Celsius, station: String) derives Discernible
 
 // A same-compilation-run counterpart of `Celsius`: its conditional companion
 // given has the shape the staging tier evaluates, but it is compiled in the
@@ -54,8 +54,8 @@ case class Reading(celsius: Celsius, station: String)
 // deterministically degrades to the runtime tier, whose sibling here is
 // real so the observable behavior is identical on clean and incremental
 // builds.
-case class Fahrenheit(degrees: Int)
-case class Sample(fahrenheit: Fahrenheit)
+case class Fahrenheit(degrees: Int) derives Discernible
+case class Sample(fahrenheit: Fahrenheit) derives Discernible
 
 object Fahrenheit:
   given inlinable: (dummy: DummyImplicit) => (Fahrenheit is Inlinable) = new Inlinable:

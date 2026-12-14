@@ -127,7 +127,7 @@ private[hallucination] object GifLzw:
   def encode(minimum: Int, indices: scala.Array[Byte]): Data =
     val clear = 1 << minimum
     val end = clear + 1
-    val dictionary = scm.HashMap[Int, Int]()
+    val dictionary = Registry[Int, Int]()
     val output = scm.ArrayBuilder.ofByte()
 
     var codeSize = minimum + 1
@@ -155,7 +155,10 @@ private[hallucination] object GifLzw:
         val next = indices(index)&0xff
         val key = prefix << 8 | next
 
-        if dictionary.contains(key) then prefix = dictionary(key)
+        // Every code is positive, so a negative one stands for a key which is not there.
+        val known = dictionary.fetch(key, -1)
+
+        if known >= 0 then prefix = known
         else
           write(prefix)
 

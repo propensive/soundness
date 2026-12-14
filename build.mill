@@ -54,7 +54,30 @@ object settings:
   // below like the tools, and resolved from its GitHub release by crux, which also forces every
   // `org.scala-lang` artifact to it: the flare plugin names the release it was built with, and
   // the fork stays TASTy-compatible across its patch releases.
-  val scalaVersion = "3.11.0-08ac21414d63b4ea-pro-1.6.6"
+  val scalaVersion = "3.11.0-f6ace59e7934178b-pro-1.7.0"
+
+  // Under `-Zbare-equality`, `==`, `!=`, `hashCode` and `##` are members of no type: a
+  // comparison is the extension method `==` which Proscenium gives, and is made by the
+  // `Discernible` instance of its operands' type. It is one of `scalaOptions`, so every module
+  // is compiled with it but these, which still have universal equality, each for the reason
+  // its group gives: each is a `BareComponent`, which takes the flag out of its options. Every
+  // benchmark module is compiled without it too (see `BaseScalaModule#universalEquality`). A
+  // name stands for the module and its platform variants. A type compared or keyed in any other module must have a `Discernible` instance:
+  // there is no universal one to fall back to.
+  val universalEquality: Set[String] = Set
+    ( // Built without Proscenium on the classpath (`BareComponent`), so with no `==` to take
+      // the member's place, and comparing the compiler's own names and Java's nulls throughout.
+      "abscission.engine", "beneficence.plugin", "probably.coverage", "probably.instrument",
+      // A class here overrides `equals` or `hashCode`, which the flag forbids.
+      "proscenium.universal" )
+
+  // Under `-Zgatherable-patterns`, what a sequence pattern binds to the rest of a sequence
+  // (`case f(first, rest*)`) is a `List` of ours, gathered once where it is bound, and not the
+  // standard library's `Seq`. Every module is compiled with it but these, whose macros are
+  // written throughout in the standard library's collections and take the rest of a pattern
+  // as one of them; each joins when its file is rewritten, and then this goes, as
+  // `universalEquality` does.
+  val sequencePatterns: Set[String] = Set("frontier.core", "xenophile.core", "xenophile.kotlin")
 
   // The compiler *stream* — the major Scala version, without the patch level — which is what
   // decides the shape of the compiler-internal APIs a handful of modules wrap. Everything else
@@ -85,6 +108,8 @@ object settings:
     // `-Zsemantic-diagnostics` (anthology passes it per-invocation when a tool wants
     // markup diagnostics).
     "-Zalias-captures",
+    // `==`, `!=`, `hashCode` and `##` are members of no type (see `universalEquality`).
+    "-Zbare-equality",
     "-Zdiagnostic-givens",
     // Warn where a union is formed of types which a running program cannot tell apart: an
     // `Optional` of a type which may itself be `Unset`, say. `Optional` accepts an abstract
@@ -434,8 +459,49 @@ val mergeRules: Seq[mill.javalib.Assembly.Rule] =
 
 trait BaseScalaModule extends Fork:
   override def scalaVersion = settings.scalaVersion
-  override def scalacOptions = settings.scalaOptions
+  override def scalacOptions = Task:
+    settings.scalaOptions.filterNot(universalEquality && _ == "-Zbare-equality")
+
   def consoleScalacOptions = scalacOptions()
+
+  // Whether this module is compiled without `-Zbare-equality`: it is one which
+  // `settings.universalEquality` names, or a benchmark, as a benchmark always has been. Its
+  // rivals are written as their own users write them, comparing with `==` and keying stdlib
+  // maps, and a bench file holds both sides.
+  def universalEquality: Boolean =
+    val name = moduleSegments.render
+
+    val named =
+      settings.universalEquality.exists(entry => name == entry || name.startsWith(entry+"."))
+
+    named || name.endsWith("bench")
+
+  // `-Zgatherable-patterns`, unless the module is one `settings.sequencePatterns` names. It is a
+  // mandatory option, so that it reaches a module however the module composes its own
+  // `scalacOptions`, and it is given to the module's Scala.js and Scala Native variants too,
+  // which are not `BaseScalaModule`s. A module with no `Gatherable` instance to gather with
+  // overrides this to nothing.
+  def patternOptions: T[Seq[String]] = Task:
+    val name = moduleSegments.render
+
+    val exempt = settings.sequencePatterns.exists: entry =>
+      name == entry || name.startsWith(entry+".")
+
+    if exempt then Nil else Seq("-Zgatherable-patterns")
+
+  // `SOUNDNESS_UNION_CENSUS=1` has every comparison of a union made member by member, whose
+  // meaning differs from `==` on `Any` where members' values coincide, reported as a warning.
+  // The request is read by a `Task.Input`, since a plain task which reads `Task.env` is
+  // cached, and would not see the variable change.
+  def unionCensusRequested =
+    Task.Input(Task.env.get("SOUNDNESS_UNION_CENSUS").exists(_.nonEmpty))
+
+  def strictOptions: T[Seq[String]] = Task:
+    if universalEquality || !unionCensusRequested() then Nil
+    else Seq("-Xmacro-settings:proscenium.unionCensus")
+
+  override def mandatoryScalacOptions = Task:
+    super.mandatoryScalacOptions() ++ patternOptions() ++ strictOptions()
 
   override def assemblyRules = super.assemblyRules ++ mergeRules
 
@@ -518,7 +584,7 @@ trait PlatformCross extends BaseScalaModule:
   object js extends ScalaJSModule, Fork, SonatypeCentralPublishModule:
     def scalaVersion = settings.scalaVersion
     def scalaJSVersion = settings.scalaJsVersion
-    def scalacOptions = jvm.scalacOptions
+    def scalacOptions = Task { jvm.scalacOptions() ++ jvm.patternOptions() ++ jvm.strictOptions() }
     def sources = jvm.jsSources
     def generatedSources = jvm.generatedSources
     def resources = jvm.resources
@@ -537,7 +603,8 @@ trait PlatformCross extends BaseScalaModule:
   object native extends ScalaModule, Fork, SonatypeCentralPublishModule:
     def scalaVersion = settings.scalaVersion
     def scalacOptions = Task:
-      jvm.scalacOptions() :+ s"-Xplugin:${nativeToolchain.nscplugin().path}"
+      (jvm.scalacOptions() ++ jvm.patternOptions() ++ jvm.strictOptions()) :+
+        s"-Xplugin:${nativeToolchain.nscplugin().path}"
     def sources = jvm.nativeSources
     def generatedSources = jvm.generatedSources
     def resources = jvm.resources
@@ -569,9 +636,13 @@ extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
   def nativeModuleDeps = nativeDeps(moduleDeps)
 
   // A bare component sits beneath proscenium, so it has no `Gatherable` instance to receive
-  // its repeated parameters with: they stay the stdlib `Seq` the language gives them.
+  // its repeated parameters with: they stay the stdlib `Seq` the language gives them. Nor, if
+  // it is one which `settings.universalEquality` names, has it `-Zbare-equality`.
   override def scalacOptions = Task:
-    settings.scalaOptions.filterNot(_ == "-Zgatherable-varargs")
+    settings.scalaOptions.filterNot: option =>
+      option == "-Zgatherable-varargs" || universalEquality && option == "-Zbare-equality"
+
+  override def patternOptions: T[Seq[String]] = Task(Nil)
 
 trait Component(dependencies: PublishModule*)
 extends BaseScalaModule, SonatypeCentralPublishModule, PlatformCross:
@@ -648,7 +719,7 @@ trait Tests(dependencies: JavaModule*) extends BaseScalaModule:
   def moduleId: String = moduleDir.last
   def resources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
   def compileResources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
-  // `larceny.plugin` supplies the `demilitarize`/`CompileError` symbols that test sources import
+  // `larceny.plugin` supplies the `demilitarize`/`Subcompiler` symbols that test sources import
   // (`import larceny.*`); it is also applied as an `-Xplugin` below. This used to reach the test
   // classpath transitively via `chiaroscuro`, but chiaroscuro no longer depends on it (so it can
   // cross-compile to Scala.js), so the dependency is now explicit here.
@@ -868,9 +939,10 @@ object soundness extends Fork:
     vicarious.core,
     serpentine.core,
     concordance.core, corpuscular.core,
-    typonym.core, zephyrine.core, frontier.core, gigantism.core, stenography.core,
-    prophesy.core, murmuration.core, beneficence.core, proscenium.core, prescience.core,
-    prescience.leaves,
+    typonym.core, zephyrine.core, frontier.core, gigantism.core, gigantism.derivation,
+    stenography.core,
+    prophesy.core, murmuration.core, beneficence.core, proscenium.core, proscenium.universal,
+    prescience.core, prescience.leaves,
     hypotenuse.check, anticipation.codec, anticipation.color, anticipation.generic,
     anticipation.focus,
     anticipation.gfx, anticipation.http, anticipation.log,
@@ -1208,9 +1280,11 @@ object abscission extends Library:
     // compiles its own in: every option which can change generated code or how an inline
     // method expands. A caller adds the options of whatever else its classpath holds.
     def generatedSources = Task:
+      // Not `-Zbare-equality`, which this module is compiled without, as it always was.
       val options = settings.scalaOptions.filter: option =>
-        option.startsWith("-Z") || option.startsWith("-language:") ||
-          Set("-experimental", "-preview", "-Yno-flexible-types", "-Yexplicit-nulls")(option)
+        option != "-Zbare-equality" &&
+          ( option.startsWith("-Z") || option.startsWith("-language:") ||
+              Set("-experimental", "-preview", "-Yno-flexible-types", "-Yexplicit-nulls")(option) )
       val literals =
         (options ++ Seq("-Xmax-inlines", "64")).map("\"" + _ + "\"").mkString("List(\n    ", ",\n    ", ")\n")
       val source =
@@ -2277,7 +2351,11 @@ object gigantism extends Library:
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
 
-  object test extends Tests(core)
+  object derivation extends Component(core, wisteria.core):
+    override def scalacOptions = Task:
+      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
+
+  object test extends Tests(core, derivation)
 
 object gnossienne extends Library:
   object core extends Component(distillate.core, adversaria.core):
@@ -2682,7 +2760,8 @@ object mosquito extends Library:
   object test extends Tests(quantitative.units, core, baroque.core)
 
 object urticose extends Library:
-  object core extends Component(distillate.core, gossamer.core, anticipation.net):
+  object core extends Component(distillate.core, gossamer.core, anticipation.net,
+      gigantism.derivation):
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   object url extends Component(anticipation.url, serpentine.core, contextual.core, core):
@@ -2982,7 +3061,7 @@ object prescience extends Library:
       super.scalacOptions()
 
 object praxinoscope extends Library:
-  object core extends Component(contingency.core):
+  object core extends Component(contingency.core, gigantism.derivation):
     // Not capture-checked: the Pike VM's hot paths are built on locally-mutated arrays and
     // swapped thread lists, which the separation checker cannot yet express efficiently.
     override def scalacOptions = Task:
@@ -2996,8 +3075,11 @@ object prepositional extends Library:
   object test extends Tests(core)
 
 object proscenium extends Library:
+  // The one class of Proscenium's which overrides `equals` and `hashCode`, for the tables
+  // behind `Map`, `Set` and `Ledger`: compiled apart, without `-Zbare-equality`.
+  object universal extends BareComponent()
   object core extends Component:
-    override def moduleDeps = Seq(beneficence.core)
+    override def moduleDeps = Seq(beneficence.core, universal)
     // The word reads and writes behind `readWordUnchecked` and `writeWord`: the JVM variant is a
     // byte-array view `VarHandle`, which neither Scala.js nor Scala Native provides, so the
     // crosses compile the portable shift-and-or variant instead.
@@ -3009,6 +3091,10 @@ object proscenium extends Library:
     // language passes. Gathering that into a `List` first would copy every literal twice.
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions().filterNot(_ == "-Zgatherable-varargs") :+ "-Yno-predef")
+
+    // Nor with `-Zgatherable-patterns`, for the same reason: its own extractors are matched
+    // against the `Seq` they are given.
+    override def patternOptions: T[Seq[String]] = Task(Nil)
   object test extends Tests(core)
   object bench extends Benchmarks(core, quantitative.units)
 
@@ -3079,9 +3165,11 @@ object probably extends Library:
     // recompilation runs with this build's options, compiled in as `diagnosis` compiles its
     // own in: every option which can change generated code or how an inline method expands.
     def generatedSources = Task:
+      // Not `-Zbare-equality`, which this module is compiled without, as it always was.
       val options = settings.scalaOptions.filter: option =>
-        option.startsWith("-Z") || option.startsWith("-language:") ||
-          Set("-experimental", "-preview", "-Yno-flexible-types", "-Yexplicit-nulls")(option)
+        option != "-Zbare-equality" &&
+          ( option.startsWith("-Z") || option.startsWith("-language:") ||
+              Set("-experimental", "-preview", "-Yno-flexible-types", "-Yexplicit-nulls")(option) )
       val literals =
         (options ++ Seq("-Xmax-inlines", "64")).map("\"" + _ + "\"").mkString("List(\n    ", ",\n    ", ")\n")
       val source =

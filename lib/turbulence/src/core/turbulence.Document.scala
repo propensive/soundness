@@ -32,5 +32,15 @@
                                                                                                   */
 package turbulence
 
+object Document:
+  // Inline, so that the instances are those of the content and of its metadata where two
+  // documents are compared: the metadata's type is known only through the content's.
+  // Given for a document of any content beneath `content`: a document of an element and one
+  // of the type it was read as are compared as two of the wider.
+  inline given discernible: [content <: Documentary]
+  =>  (Document[? <: content]) is Discernible =
+
+    Discernible.by[Document[? <: content]](document => (document.root: content), _.metadata)
+
 case class Document[content <: Documentary](root: content, metadata: root.Metadata):
   def apply(): content = root

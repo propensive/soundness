@@ -47,7 +47,8 @@ import gossamer.*
 import hellenism.*
 import parasite.*
 import prepositional.*
-import rudiments.{map, to}
+import rudiments.{map}
+import murmuration.to
 import vacuous.*
 
 object Javac:

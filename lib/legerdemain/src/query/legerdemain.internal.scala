@@ -45,7 +45,7 @@ import symbolism.*
 import vacuous.*
 
 object internal:
-  def query(values: Term of Seq[(Label, Any)]): Macro[Query] =
+  def query(values: Term of Variadic[(Label, Any)]): Macro[Query] =
     def recur(terms: List[Term of (Label, Any)], done: List[Term of List[(Text, Text)]] = Nil)
     :   Term of Query =
 
@@ -96,4 +96,4 @@ object internal:
           '{Query($combined)}
 
     values.absolve match
-      case Term.Varargs(terms) => recur(terms)
+      case Term.Variadic(terms) => recur(terms)

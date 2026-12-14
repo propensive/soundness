@@ -35,14 +35,14 @@ package stratiform
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import gossamer.*
 import hieroglyph.*
 import murmuration.*
 import rudiments.`:+`
 import rudiments.each
-import rudiments.to
+import murmuration.to
 import rudiments.{after, all, at, before, define, head, keep, omit, segment, skip, upto}
 import vacuous.*
 
@@ -52,6 +52,10 @@ trait TelMutation:
   import Mutation.Error.Reason
 
   object Mutation:
+    // Every operation here is one edit of a document which is otherwise kept, and copies the
+    // arrays on the path to what it changes, once each.
+    import proscenium.dysasymptotics.linearEdit
+
     // §22.2 `reorder-groups` is a directed move: the addressed group's
     // blocks are placed immediately before or immediately after the other
     // group's blocks.
@@ -1017,7 +1021,7 @@ trait TelMutation:
           // exactly one occurrence is a present `prim` with an absent `sec`, and more
           // than one is a present `sec`.
           val first: Optional[Text] = occurrences.head
-          import denominative.dysasymptotics.linearAccess // the second element: a two-cell walk
+          import proscenium.dysasymptotics.linearAccess // the second element: a two-cell walk
           val second: Optional[Text] = occurrences.at(Sec)
 
           // Local `def`s, so each scan still happens only on the branch that needs it.
@@ -1165,7 +1169,7 @@ trait TelMutation:
 
           case WriteUnsupported => m"the source of the document does not support writing"
 
-      enum Reason(val number: Int) extends Clarification:
+      enum Reason(val number: Int) extends Clarification derives Discernible:
         case PointerNotFound     extends Reason(1)
         case AtomIndexOutOfRange extends Reason(2)
         case FlagAlreadySet      extends Reason(3)

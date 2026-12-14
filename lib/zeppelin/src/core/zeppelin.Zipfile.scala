@@ -37,7 +37,7 @@ import scala.math
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
 import galilei.*
@@ -113,10 +113,10 @@ object Zipfile:
             window.writeTo(0, update)
 
   private def checkDuplicates(entries: List[Zip.Entry]): Unit raises Zip.Error =
-    val seen = scala.collection.mutable.HashSet[Text]()
+    val seen = Pool[Text]()
 
     entries.each: entry =>
-      if !seen.add(entry.ref.encode)
+      if !seen.admit(entry.ref.encode)
       then raise(Zip.Error(Zip.Error.Reason.DuplicateEntry(entry.ref)))
 
   // Sources implement zephyrine's shared `Expanse`, the random-access view of the bytes
@@ -572,11 +572,11 @@ case class Zipfile
     // Each entry's payload stream is opened only when the serialization reaches it, and
     // drained in bounded chunks: the records are described, and `flatMap` opens one at a time.
     val local =
-      Iterator.from(List.iterator(records)).flatMap: (entry, _, header, descriptor, _) =>
+      records.iterator.flatMap: (entry, _, header, descriptor, _) =>
         Zipfile.Local(entry, header, descriptor)
 
     prefixIterator
     . concat(local)
-    . concat(Iterator.from(List.iterator(central)))
-    . concat(Iterator.from(List.iterator(tail)))
+    . concat(central.iterator)
+    . concat(tail.iterator)
     . stream

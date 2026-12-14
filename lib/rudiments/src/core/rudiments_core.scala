@@ -136,17 +136,6 @@ extension [value](value: value)
 
   def give[result](block: value ?=> result): result = block(using value)
 
-// A proof-carrying value compares as its unproven self: without this, strict equality rejects
-// comparing a `value & Populated` with a plain `value` (no `CanEqual` between them).
-given populatedEquality: [value] => CanEqual[value & Populated, value] = CanEqual.derived
-given populatedEqualityReversed: [value] => CanEqual[value, value & Populated] = CanEqual.derived
-
-given sizedEquality: [value, length <: Int] => CanEqual[value & Sized[length], value] =
-  CanEqual.derived
-
-given sizedEqualityReversed: [value, length <: Int] => CanEqual[value, value & Sized[length]] =
-  CanEqual.derived
-
 extension [input, result](inline lambda: (=> input) => result)
   inline def upon(inline value: => input): result = lambda(value)
 
@@ -231,6 +220,20 @@ extension [value <: Matchable](iterable: Iterable[value])
 // deliberately omitted: a path-dependent `traversable.Operand` makes it ambiguous
 // with the predicate form for any lambda argument, so `where(_ == value)` is the
 // idiom for locating a specific element.)
+// The `each` of a keyed collection, whose lambda may take a key and a value apart, or an
+// entry as a pair. What chooses between them is the lambda's shape, and an overload is chosen
+// so only among the members of a type: among extensions it is chosen by the receiver alone,
+// and those which follow a `using` clause not at all. So a map's `each` and a ledger's are a
+// `Traversable.Entries`, which costs nothing, and its two `apply` methods are the overloads.
+// They are here, beside the `each` of every `Traversable`, which their receivers choose them
+// over.
+extension [key, value](map: Map[key, value])
+  inline def each: Traversable.Entries[Map[key, value], key, value] = Traversable.Entries(map)
+
+extension [key, value](ledger: Ledger[key, value])
+  inline def each: Traversable.Entries[Ledger[key, value], key, value] =
+    Traversable.Entries(ledger)
+
 extension [self](self: self)(using traversable: self is Traversable)
   def seek(predicate: traversable.Operand => Boolean): Optional[traversable.Operand] =
     traversable.traverse(self).seek[Optional[traversable.Operand]](predicate)(Unset)(identity(_))
@@ -261,19 +264,26 @@ extension [self](self: self)(using traversable: self is Traversable)
   // derives from any `Comparable`, so a second `Comparable`-based pair here would be ambiguous
   // with them wherever both libraries are in scope.
 
-  transparent inline def each(lambda: Ordinal aka "ordinal" ?=> traversable.Operand => Unit)
+  // The lambda is inlined, so that its body is the body of the walk, and the position is
+  // counted as an `Int`: neither a function for each element nor a boxed ordinal is made, and
+  // a body which does not ask for `ordinal` pays for an increment alone. The position is a
+  // value of its own because the lambda is then given a name and not an expression, which is
+  // what lets it be reduced to its body.
+  transparent inline def each
+    ( inline lambda: Ordinal aka "ordinal" ?=> traversable.Operand => Unit )
   :   Unit =
 
-    var ordinal: Ordinal = Prim
+    var index: Int = 0
 
-    traversable.traverse(self).each: operand =>
-      lambda(using ordinal.aka["ordinal"])(operand)
-      ordinal = ordinal + 1
+    traversable.each(self): operand =>
+      val position: Ordinal aka "ordinal" = index.z.aka["ordinal"]
+      lambda(using position)(operand)
+      index += 1
 
   // Kept here (not moved to `murmuration`) so it stays overloaded with the `Iterable`/`Iterator`
   // `all` below, avoiding a split-name clash across two modules at the `soundness` umbrella.
   inline def all(predicate: traversable.Operand => Boolean): Boolean =
-    traversable.traverse(self).all(predicate)
+    traversable.all(self)(predicate)
 
   // The first element satisfying the predicate, or `Unset`: the `Traversable` sibling of the
   // stdlib's `find`, whose `Option` result the collections do not use.
@@ -288,7 +298,7 @@ extension [self](self: self)(using traversable: self is Traversable)
 
     var state: state = base
 
-    traversable.traverse(self).each: next =>
+    traversable.each(self): next =>
       state = lambda(using state.aka["state"], next.aka["next"])
 
     state
@@ -308,7 +318,7 @@ extension [self](self: self)(using traversable: self is Traversable)
         var started = false
         var state: traversable.Operand = Universal.cast[traversable.Operand](null)
 
-        traversable.traverse(self).each: element =>
+        traversable.each(self): element =>
           if started then state = addable.add(state, element)
           else
             state = element
@@ -344,8 +354,11 @@ extension [self](value: self)(using traversable: self is Traversable)
       case _: (`self` <:< Populated) =>
         val next = traversable.traverse(value).next()
 
-        if next == Iterator.Exhausted then throw java.util.NoSuchElementException()
-        else Universal.cast[traversable.Operand](next)
+        // Matched by its type, and so by identity, since the element type, which the
+        // comparison would be made at, may have no instance.
+        next match
+          case _: Iterator.Exhausted => throw java.util.NoSuchElementException()
+          case _                     => Universal.cast[traversable.Operand](next)
 
       case _ =>
         traversable.traverse(value)
@@ -396,29 +409,6 @@ extension [self, result](value: self)
 
       case _ =>
         if traversable.traverse(value).exists(_ => true) then truncable.lead(value) else Unset
-
-// Conversion to a requested shape, which may be a proper type or an unapplied constructor:
-// `chars.to[List]`, `text.to[Set]`, `pairs.to[Map]`. `transparent inline` so the
-// umbrella export forwards it by inlining: a plain def's path-dependent result fails at the
-// cross-package forwarder (#1411), and the result cannot be bound as a second type parameter here
-// because the explicit `form` argument precludes partial type application.
-//
-// The generic receiver coexists with the receiver-specific `to`s (quantitative's
-// `quantity.convert[Pounds]`, the tuple `to[Product]` below) because extension resolution falls
-// through when no `Convertible` instance is found. The bracket form `xs.to[List]` is the
-// normal spelling; the parens Factory form `xs.to[List]` survives in four cases: below
-// `rudiments`, where this extension is not in scope; on `Iterator`/`IterableOnce` receivers,
-// which have no `Traversable` instance and so no `Convertible`; inside `transparent inline`
-// contexts where the type parameter cannot be elaborated; and where no expected type pins
-// `convertible.Result`, leaving the bare type constructor unapplied.
-extension [self](self: self)
-  transparent inline def to[form <: AnyKind](using convertible: self is Convertible in form)
-  :   convertible.Result =
-
-    convertible.convert(self)
-
-extension [tuple <: Tuple](tuple: tuple)
-  def to[product: Mirror.ProductOf]: product = product.fromProduct(tuple)
 
 extension [value](iterables: Iterable[Iterable[value]])
   def intercalate(between: Iterable[value] = Iterable()): Iterable[value] =
@@ -512,12 +502,13 @@ extension [value](iterable: Iterable[value])
     iterable.foldLeft(unital.one)(multiplicable.multiply)
 
 
-  transparent inline def each(lambda: Ordinal aka "ordinal" ?=> value => Unit): Unit =
-    var ordinal: Ordinal = Prim
+  transparent inline def each(inline lambda: Ordinal aka "ordinal" ?=> value => Unit): Unit =
+    var index: Int = 0
 
     iterable.iterator.foreach: value =>
-      lambda(using ordinal.aka["ordinal"])(value)
-      ordinal += 1
+      val position: Ordinal aka "ordinal" = index.z.aka["ordinal"]
+      lambda(using position)(value)
+      index += 1
 
   // The explicit `Iterable[Tuple]` return type is load-bearing under capture checking: without it
   // the inferred type pickled into the cross-package `export` forwarder carries a malformed capture
@@ -553,7 +544,9 @@ extension [value](iterable: Iterable[value])
   transparent inline def tri: Iterable[(value, value, value)] =
     iterable.map: value => (value, value, value)
 
-  def indexBy[value2](lambda: value => value2): Map[value2, value] =
+  def indexBy[value2](lambda: value => value2)(using value2 is Discernible)
+  :   Map[value2, value] =
+
     // `Map.from`, not a conversion: the conversion route lets the (vacuous, strict-map)
     // `lambda` capture contaminate the result, where `from`'s signature is pure.
     Map.from(iterable.map { value => (lambda(value), value) })
@@ -633,18 +626,27 @@ extension [element](array: scala.Array[element])
       ( Universal.cast[scala.Array[element]](value), 0, array, ordinal.n0, value.length )
 
 extension [key, value](map: Map[key, value])
-  def upsert(key: key, optional: Optional[value] => value): Map[key, value] =
+  // One entry is changed, and the map copied whole to change it.
+  def upsert(key: key, optional: Optional[value] => value)(using Dysasymptotic.LinearEdit)
+  :   Map[key, value] =
+
     map.define(key, optional(map.at(key)))
 
+  // The entries of both, in a table filled in place: one copy of `map`, however many entries
+  // `right` has.
   def collate(right: Map[key, value])(merge: (value, value) => value): Map[key, value] =
-    right.fold(map): (state, next) =>
-      state.define(next(0), state.at(next(0)).lay(next(1))(merge(_, next(1))))
+    val registry = Map.thaw(map)
+
+    right.each: (key, value) =>
+      registry(key) = registry.at(key).lay(value)(merge(_, value))
+
+    Map.freeze(registry)
 
 extension [key, value](map: scm.Map[key, value])
   inline def establish(key: key)(evaluate: => value): value = map.getOrElseUpdate(key, evaluate)
 
 extension [key, value](map: Map[key, List[value]])
-  def plus(key: key, value: value): Map[key, List[value]] =
+  def plus(key: key, value: value)(using Dysasymptotic.LinearEdit): Map[key, List[value]] =
     map.define(key, value :: map.at(key).or(Nil))
 
 extension [value](list: List[value])
@@ -665,12 +667,12 @@ extension [element](sequence: List[element])
     case element :: Nil => element
     case _              => Unset
 
-  def runs: List[List[element]] = runsBy(identity)
+  def runs(using element is Discernible): List[List[element]] = runsBy(identity)
 
-  def runsBy(lambda: element => Any): List[List[element]] =
+  def runsBy[focus: Discernible](lambda: element => focus): List[List[element]] =
     @tailrec
     def recur
-      ( current: Any,
+      ( current: focus,
         todo:    List[element],
         run:     List[element],
         done:    List[List[element]] )

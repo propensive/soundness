@@ -45,6 +45,7 @@ import rudiments.*
 import serpentine.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 object Shrink:
   // ShrinkError → Shrink.Error

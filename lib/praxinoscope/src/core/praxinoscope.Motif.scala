@@ -32,16 +32,19 @@
                                                                                                   */
 package praxinoscope
 
-import scala.collection.concurrent.TrieMap
 import scala.collection.mutable.ArrayBuffer
+import scala.quoted.Quotes
 
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
+import gigantism.{Quotable, Term, derived}
+import prepositional.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 import Motif.Error.Reason.*
 import Motif.Node
@@ -52,10 +55,10 @@ object Motif:
   // complement, and a capturing group carries its 1-based index while a non-capturing group
   // carries `Unset`.
   object Node:
-    enum Anchor:
+    enum Anchor derives Quotable, Discernible:
       case Start, End, WordBoundary, NonWordBoundary, LineStart, LineEnd
 
-  enum Node:
+  enum Node derives Discernible:
     case Empty
     case Literal(codepoint: Int)
     case Klass(ranges: Ranges)
@@ -68,7 +71,13 @@ object Motif:
   // The largest repetition bound RE2 accepts in `{n,m}`.
   val maxRepetition: Int = 1000
 
-  private val stagedMotifs: TrieMap[String, Motif] = TrieMap()
+  private val stagedMotifs: Registry.Shared[String, Motif] = Registry.Shared()
+
+  // A motif is written out as the call which reconstructs it, `staged`, and not as its
+  // constructor: its program is made once for a pattern, and its node is not written at all.
+  given quotable: Motif is Quotable:
+    def quote(motif: Motif)(using Quotes): Term of Motif =
+      '{Motif.staged(${Term(motif.pattern.s)}.tt, ${Term(motif.captures)}, ${Term(motif.program)})}
 
   // Reconstructs a compile-time-staged Motif. A `case r"…" =>` expansion runs its extractor
   // construction on EVERY match, so the program (by-name) is materialized only on the first
@@ -77,7 +86,11 @@ object Motif:
   // structural node plays no part in matching once compiled, so it is not staged and a staged
   // Motif's `node` is `Empty`.
   def staged(pattern: Text, captures: Int, program: => Program): Motif =
-    stagedMotifs.getOrElseUpdate(pattern.s, Motif(pattern, Node.Empty, captures, program))
+    val key = pattern.s
+
+    stagedMotifs(_.at(key)).or:
+      val made = Motif(pattern, Node.Empty, captures, program)
+      stagedMotifs(_.establish(key)(made))
 
   def apply(text: Text): Motif raises Motif.Error = parse(text)
 
@@ -553,7 +566,7 @@ object Motif:
         case InvalidPosixClass   => m"the POSIX character class name is not recognised"
         case UnknownUnicodeClass => m"the Unicode class name is not recognised"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case UnclosedGroup        extends Reason(1)
       case NotInGroup           extends Reason(2)
       case UnexpectedChar       extends Reason(3)
@@ -579,6 +592,7 @@ object Motif:
   case class Error(index: Int, reason: Motif.Error.Reason)(using Diagnostics)
   extends fulminate.Error(33, 1, reason.number)
     ( m"the regular expression could not be compiled because $reason at $index" )
+  derives Discernible
 
   object Program:
     import contingency.*
@@ -695,7 +709,7 @@ object Motif:
     // followed at no cost during the Pike VM's ε-closure. `bounds` is the interleaved
     // `lo, hi, lo, hi, …` form of a `Ranges`, flattened for allocation-free scanning; `Split`
     // lists its `preferred` target first, which is how greed and reluctance are encoded.
-    enum Op:
+    enum Op derives Quotable:
       case Symbol(bounds: Array[Int], next: Int)
       case Split(preferred: Int, alternate: Int)
       case Jump(target: Int)
@@ -706,7 +720,7 @@ object Motif:
   // A regular expression compiled to a flat, array-indexed instruction sequence, executable by the
   // Pike VM and analyzable by the containment checker. Capture group `n` records its bounds in
   // slots `2n` and `2n + 1`; slots `0` and `1` are the whole match.
-  case class Program(ops: Array[Program.Op], slots: Int, captures: Int):
+  case class Program(ops: Array[Program.Op], slots: Int, captures: Int) derives Quotable:
     import anticipation.*
     import rudiments.*
 
@@ -863,15 +877,19 @@ object Motif:
           "word"   -> word,
           "xdigit" -> Ranges('0', '9').union(Ranges('A', 'F')).union(Ranges('a', 'f')) )
 
-    private val unicodeClasses: scala.collection.concurrent.TrieMap[String, Optional[Ranges]] =
-      scala.collection.concurrent.TrieMap()
+    private val unicodeClasses: Registry.Shared[String, Optional[Ranges]] = Registry.Shared()
 
     // A Unicode general category (`L`, `Lu`, `Nd`, …) or script (`Greek`, `Han`, …) by the name
     // RE2's `\p{…}` uses, or `Unset` if no such class exists. `Any` is RE2's name for the whole
     // domain. General categories are matched by prefix, so the one-letter `L` is the union of
     // `Lu`, `Ll`, `Lt`, `Lm` and `Lo`, exactly as RE2 defines it.
     def unicode(name: String): Optional[Ranges] =
-      unicodeClasses.getOrElseUpdate(name, compute(name))
+      // A class which does not exist is remembered as `Unset`, so whether the name is known is
+      // asked apart from what is known of it; nothing is ever removed between the two.
+      if unicodeClasses(_.defines(name)) then unicodeClasses(_.fetch(name, Unset)) else
+        val made = compute(name)
+        unicodeClasses(_(name) = made)
+        made
 
     private def compute(name: String): Optional[Ranges] =
       if name == "Any" then anySymbol
@@ -928,22 +946,24 @@ object Motif:
     // form. An orbit is not always a pair: `K`, `k` and the Kelvin sign all fold together, which
     // is why folding cannot be done by mapping each symbol up and down in isolation.
     private lazy val foldOrbits: scala.collection.immutable.Map[Int, scala.Array[Int]] =
-      val groups = scala.collection.mutable.HashMap.empty[Int, scala.List[Int]]
+      val groups = Registry[Int, scala.List[Int]]()
       var symbol = 0
 
       while symbol <= maxSymbol do
         val folded = Character.toLowerCase(Character.toUpperCase(symbol))
-        if folded != symbol then groups(folded) = symbol :: groups.getOrElse(folded, scala.Nil)
+        if folded != symbol then groups(folded) = symbol :: groups.fetch(folded, scala.Nil)
         symbol += 1
 
-      groups.map{ (key, members) => (key, (key :: members).toArray) }.toMap
+      val orbits = scala.collection.immutable.Map.newBuilder[Int, scala.Array[Int]]
+      groups.each: (key, members) => orbits += key -> (key :: members).toArray
+      orbits.result()
 
   // A set of symbols, represented as a sorted, disjoint, non-adjacent list of inclusive
   // `lo :: hi :: …` bounds. Symbols are `Int`-encoded members of an ordered alphabet: Unicode
   // codepoints today, though nothing here assumes more than an ordering and an upper bound. The
   // constructor is private because it admits unnormalized bounds; every public constructor and
   // operation preserves the invariant.
-  case class Ranges private(spans: List[Int]):
+  case class Ranges private(spans: List[Int]) derives Discernible:
 
     def vacant: Boolean = spans == Ranges.empty.spans
 

@@ -47,7 +47,7 @@ object StressSearch:
   // peak it found was a lucky window.
   val Restarts: Int = 2
 
-  enum Phase:
+  enum Phase derives Discernible:
     case Ascent, Boundary, Peak, Knee, Confirmation, StepDown, Done
 
 // Chooses the worker count for each window of a `Stress` measurement, from the outcome of the

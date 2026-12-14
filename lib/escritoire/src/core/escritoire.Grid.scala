@@ -43,6 +43,7 @@ import rudiments.*
 import symbolism.*
 import tessellate.*
 import vacuous.*
+import murmuration.to
 
 object Grid:
   given printable: [text]

@@ -35,7 +35,7 @@ package stratiform
 import anticipation.*
 import contextual.*
 import contingency.*
-import denominative.dysasymptotics.{linearAccess, linearSize}
+import proscenium.dysasymptotics.{linearAccess, linearSize}
 import denominative.{size, z}
 import distillate.*
 import fulminate.*
@@ -43,7 +43,8 @@ import gossamer.*
 import murmuration.{exists, filter}
 import prepositional.*
 import rudiments.each
-import rudiments.{`:+`, at, head, seek, to}
+import rudiments.{`:+`, at, head, seek}
+import murmuration.to
 import vacuous.*
 
 // TELP, the TEL Path companion specification: a schema-aware textual path
@@ -76,7 +77,7 @@ object Telp:
   object Error:
     // The failure kinds of telp.md §7. These are outcomes of the
     // resolving API, not document errors: they carry no E-codes.
-    enum Reason:
+    enum Reason derives Discernible:
       case Syntax, UnknownKeyword, NonStructDescent, AbsentMember, IndexOutOfRange,
         TypeNotKeyed, KeyNotFound
 
@@ -284,7 +285,7 @@ object Telp:
 
     . to[List]
 
-case class Telp(components: List[Text]) derives CanEqual:
+case class Telp(components: List[Text]) derives Discernible:
   // Push a component onto the root (front) of the path. The product
   // derivation's outer `focus` blocks run *after* the inner ones
   // (contingency's try/finally order), so each level prepends its own
@@ -292,7 +293,10 @@ case class Telp(components: List[Text]) derives CanEqual:
   // `/person/name`.
   def prepend(component: Text): Telp = Telp(component :: components)
 
-  def / (component: Text): Telp = Telp(components :+ component)
+  def / (component: Text): Telp =
+    // a pointer is as short as the document is deep
+    import proscenium.dysasymptotics.linearEdit
+    Telp(components :+ component)
 
   // Resolution per telp.md §4, over the assigned semantic model: the
   // context element is a `Tel.Element` as produced by `Tel.Type.assign`

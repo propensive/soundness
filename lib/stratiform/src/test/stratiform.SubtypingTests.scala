@@ -36,7 +36,7 @@ import soundness.*
 
 import strategies.throwUnsafely
 import codepages.utf8Codepage
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // The subtype relation of §24.3 (`Tels.Subtyping`), which decides compatibility between composed
 // schemas (§8.2), and the projection of §24.5 (`Tels.Projection`), which restricts an element

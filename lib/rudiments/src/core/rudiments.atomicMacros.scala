@@ -38,10 +38,13 @@ import scala.collection.immutable as sci
 import scala.quoted.Quotes
 
 import anticipation.*
+import denominative.*
 import fulminate.*
 import gigantism.*
 import prepositional.*
 import vacuous.*
+
+import rudiments.all
 
 // Shape recognition for `Atomic`'s `ere`/`since` transitions.
 //
@@ -80,7 +83,7 @@ object atomicMacros:
 
   private def strip(term: Term): Term = term match
     case Term.Inlined(_, inner)                                  => strip(inner)
-    case Term.Block(statements, inner) if List.size(statements) == 0 => strip(inner)
+    case Term.Block(statements, inner) if statements.nil => strip(inner)
     case Term.Typed(inner, _)                                    => strip(inner)
     case other                                                   => other
 
@@ -161,7 +164,7 @@ object atomicMacros:
               case _                                         => Unset
 
             if opaqueFunction && arguments.exists(mentions(_, roots)) then false
-            else receiver.lay(true)(accepts(_, roots)) && arguments.forall(accepts(_, roots))
+            else receiver.lay(true)(accepts(_, roots)) && arguments.all(accepts(_, roots))
 
           // An `inline` extension expands BEFORE this macro sees it, so an ordinary transition
           // such as `_.lower` arrives already rewritten into `text.map(x)(closure)` — a block

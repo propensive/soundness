@@ -41,6 +41,10 @@ import gossamer.*
 import vacuous.*
 
 object Dom:
+  // Each document model is one object.
+  given discernible: [dom <: Dom] => (dom is Discernible) =
+    scala.Universal.cast[dom is Discernible](proscenium.equalities.identityEquality[AnyRef])
+
   private[honeycomb] val elements: scm.HashMap[Dom, Dictionary[Tag]] = scm.HashMap()
   private[honeycomb] val attributes: scm.HashMap[Dom, Dictionary[Attribute]] = scm.HashMap()
   private[honeycomb] val entities: scm.HashMap[Dom, Dictionary[Text]] = scm.HashMap()

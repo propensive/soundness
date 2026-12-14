@@ -60,7 +60,7 @@ object protointernal:
     def apply(millis: Long): Duration = Quantity(millis/1000.0)
 
     case class Error(text: Text)(using Diagnostics)
-    extends fulminate.Error(73, 5, 0)(m"$text is not a recognized duration")
+    extends fulminate.Error(73, 5, 0)(m"$text is not a recognized duration") derives Discernible
 
     given generic: [units <: Measure: Normalizable to Seconds[1]]
     =>  Quantity[units] is Abstractable & Instantiable across Durations from Long to Long =
@@ -78,6 +78,10 @@ object protointernal:
           (duration.normalize.value*1_000_000_000L).toLong
 
   object Instant:
+    // An instant is its count of ticks, so it is compared as that `Long`, in any chronometry.
+    given discernible: [instant <: Instant] => instant is Discernible =
+      Universal.cast[instant is Discernible](summon[Long is Discernible])
+
     // What an `Instant`'s ticks mean is fixed by its phantom `Transport` — the timeline's
     // `Resolution` is a typeclass, not runtime state — so a rendering which is always available
     // (no context parameters) can only show the raw tick count. The hourglass keeps it from

@@ -46,6 +46,7 @@ import rudiments.*
 import rudiments.sortingAlgorithms.timsort
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 object Help:
   case class Param
@@ -56,11 +57,12 @@ object Help:
       global:      Boolean        = false,
       operand:     Optional[Text] = Unset,
       required:    Boolean        = false )
+  derives Discernible
 
   // A line of the rendered body: an indented label with an optional description, laid out so
   // that every description starts in the same column; a bold subheading, which does not
   // participate in that alignment; or a blank spacer between blocks.
-  private enum Row:
+  private enum Row derives Discernible:
     case Item(depth: Int, label: Text, bold: Boolean, description: Optional[Text | Teletype])
     case Label(depth: Int, text: Text)
     case Blank
@@ -154,7 +156,7 @@ case class Help
     // variables it consults, both discovered while the tree was built. Empty for a `Help`
     // constructed by hand.
     statuses:    List[Status]           = Nil,
-    variables:   List[Text]             = Nil ):
+    variables:   List[Text]             = Nil ) derives Discernible:
 
   // The view of this help tree from inside the given subcommand path, as matched during
   // dispatch: the selected node, its command joined to the full path (so the usage line names

@@ -1289,7 +1289,7 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
 
       test(m"A fixed-width signature of the wrong length is refused"):
         Ecdsa.signature[256](counting(63))
-      . assert(_ == Unset)
+      . assert(_.absent)
 
       test(m"A symmetric key verifies the MAC it made"):
         val key = SymmetricKey.generate[HmacCipher[Sha2[256]]]()
@@ -1813,8 +1813,9 @@ object Tests extends Suite("crypto", m"Enigmatic tests"):
         val (_, _, root, leaf) = chain()
         val parsed = parse(leaf)
 
-        ( parsed.getIssuerX500Principal == parse(root).getSubjectX500Principal,
-          parsed.getSubjectX500Principal == parse(certificate()).getSubjectX500Principal,
+        ( parsed.getIssuerX500Principal.nn.getName == parse(root).getSubjectX500Principal.nn.getName,
+          parsed.getSubjectX500Principal.nn.getName
+          == parse(certificate()).getSubjectX500Principal.nn.getName,
           parsed.getPublicKey.nn.getAlgorithm.nn.tt,
           parsed.getSigAlgName.nn.tt )
       . assert(_ == (true, true, t"EC", t"ML-DSA-65"))

@@ -48,8 +48,11 @@ export proscenium.Comparison
 export proscenium.Sized
 export proscenium.PerfectHash
 export proscenium.{Discernible, Equatable}
+export proscenium.{coincides, identical, nan, `==`, `!=`}
 export Predef.runtimeChecked as absolve
 export scala.reflect.{ClassTag, Typeable}
+export proscenium.{Pool, Register, Registry}
+export proscenium.Dysasymptotic
 type Set[element] = proscenium.Set[element]
 val Set: proscenium.Set.type = proscenium.Set
 type Map[key, +value] = proscenium.Map[key, value]
@@ -100,3 +103,10 @@ export Conversion.into
 // The policies a map's keys can be kept by, other than the universal `==` and `##`.
 package equalities:
   export proscenium.equalities.identityEquality
+
+// Mirrors proscenium's own choice package, so that `import soundness.dysasymptotics.linearSize`
+// opens a gate.
+package dysasymptotics:
+  export
+    proscenium.dysasymptotics
+    . { linearSize, linearAccess, unboundedSize, linearScan, linearEdit }

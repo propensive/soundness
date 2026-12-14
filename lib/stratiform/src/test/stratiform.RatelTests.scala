@@ -37,7 +37,7 @@ import soundness.*
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
-import denominative.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
 import filesystemBackends.javaBaseFilesystem
 import providers.javaBaseProvider
 
@@ -107,7 +107,7 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
   private val folioSchema: Tels = RatelFixture.folioSchema
   private val folio: Tel = RatelFixture.folio
 
-  case class Author(name: Text, born: Int)
+  case class Author(name: Text, born: Int) derives Discernible
 
   // A record of the catalogue, as a value which is put into it.
   case class Entry(name: Text, info: Optional[Text] = Unset)
@@ -157,8 +157,8 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
   private def modelled(holding: Holding): Data = holding.open[Ratel]()(ratel.seal().data)
 
   // The one declaration which a publisher and its observers share.
-  case class Part(@key name: Text, play: Text)
-  case class Playbill(@index(t"/play") part: List[Part])
+  case class Part(@key name: Text, play: Text) derives Discernible
+  case class Playbill(@index(t"/play") part: List[Part]) derives Discernible
   case class Troupe(player: List[Text])
 
   def run(): Unit =
@@ -1890,8 +1890,8 @@ object RatelTests extends Suite("ratel", m"Stratiform RaTEL tests"):
           events.replace(Ter, t"feast")
 
           ( events.count, events.record(Prim).let(_.text(t"theatre")), events.keyword(Sec),
-            events.keyword(Ter), events.record(Ter) )
-      . assert(_ == (3L, t"Blackfriars", t"masque", t"feast", Unset))
+            events.keyword(Ter), events.record(Ter).absent )
+      . assert(_ == (3L, t"Blackfriars", t"masque", t"feast", true))
 
       test(m"the last of the fillings a member must have is not taken out"):
         season.open[Ratel](Read & Write):

@@ -33,7 +33,7 @@
 package ulysses
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suite keeps prefixes of small key lists
+import proscenium.dysasymptotics.linearSize // the suite keeps prefixes of small key lists
 
 import providers.soundnessProvider
 import Blake3.hash   // the `Hash in Blake3` a filter asked for as `[Blake3]` digests by
@@ -227,7 +227,7 @@ object Tests extends Suite("bloom", m"Ulysses tests"):
       given bibliography: Bibliography = Bibliography(numbers)
       Palimpsest(numbers.skip(1).keep(3).to[Sequence]).resolve
 
-    . assert(_ == numbers.skip(1).keep(3).to[Sequence])
+    . assert(_ == numbers.skip(1).keep(3))
 
     def bytes(values: Int*): Data = values.map(_.toByte).to[Array]
 

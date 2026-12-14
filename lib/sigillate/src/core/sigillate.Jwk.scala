@@ -241,7 +241,7 @@ case class Jwk
     @name[Json](t"dp")       exponent1:        Optional[Text]       = Unset,
     @name[Json](t"dq")       exponent2:        Optional[Text]       = Unset,
     @name[Json](t"qi")       coefficient:      Optional[Text]       = Unset,
-    k:                                          Optional[Text]       = Unset ):
+    k:                                          Optional[Text]       = Unset ) derives Discernible:
 
   private[sigillate] def expect(expected: Text)(using Tactic[Jose.Error], Diagnostics): Unit =
     if keyType != expected then

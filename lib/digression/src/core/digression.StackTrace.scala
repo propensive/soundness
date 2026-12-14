@@ -34,7 +34,7 @@ package digression
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import hypotenuse.*
 import prepositional.*
@@ -44,7 +44,7 @@ import symbolism.*
 import vacuous.*
 
 object StackTrace:
-  case class Method(className: Text, method: Text):
+  case class Method(className: Text, method: Text) derives Discernible:
     private lazy val pivot = className.s.lastIndexOf(".")
 
     lazy val cls: Text = if pivot >= 0 then className.s.substring(pivot + 1).nn.tt else className.s
@@ -54,7 +54,7 @@ object StackTrace:
     // What a frame turned out to be, once resolved against the definitions the compiler recorded.
     // Everything from `Bridge` onwards is plumbing the compiler synthesized, which renderers may
     // reasonably dim or drop.
-    enum Kind:
+    enum Kind derives Discernible:
       case Method, Lambda, Value, Class, Constructor, Extension, Default
       case Bridge, Forwarder, Initializer, Specialized, Synthetic
 
@@ -67,7 +67,8 @@ object StackTrace:
     // class and the method in separate columns can keep doing so. `path` is the full source path,
     // of which a stack trace records only the last segment.
     case class Source
-      ( path: Text, owner: Text, name: Text, kind: Kind, code: Optional[Text] = Unset ):
+      ( path: Text, owner: Text, name: Text, kind: Kind, code: Optional[Text] = Unset )
+    derives Discernible:
 
       def definition: Text = if owner.s.isEmpty then name else (owner.s+"."+name.s).tt
 
@@ -78,6 +79,7 @@ object StackTrace:
     // falls within—the inline method itself—`source` names it, just as `Frame.source` names the
     // frame's own definition.
     case class Inlined(file: Text, path: Text, line: Int, source: Optional[Source] = Unset)
+    derives Discernible
 
   case class Frame
     ( method:    Method,
@@ -87,7 +89,8 @@ object StackTrace:
       jvmClass:  Text = "".tt,
       jvmMethod: Text = "".tt,
       source:    Optional[Frame.Source] = Unset,
-      inlined:   List[Frame.Inlined] = Nil ):
+      inlined:   List[Frame.Inlined] = Nil )
+  derives Discernible:
 
     // What to show for the frame's owner: the chain of source definitions it sits inside, when
     // that is known, and otherwise the demangled class name.
@@ -232,6 +235,7 @@ object StackTrace:
           ("$qmark".tt, '?'), ("$at".tt, '@') )
 
   case class Marker(jvm: Text, glyph: Text, meaning: Text, kind: Optional[Frame.Kind] = Unset)
+  derives Discernible
 
   // Each glyph `rewrite` produces, with what it means; a number following a glyph is the
   // compiler's own numbering, in subscript, and `⁅…⁆` brackets a package file's name.
@@ -454,7 +458,8 @@ case class StackTrace
     className: Text,
     message:   Message,
     frames:    List[StackTrace.Frame],
-    cause:     Optional[StackTrace] ):
+    cause:     Optional[StackTrace] )
+derives Discernible:
 
   def crop(cutClassName: Text, cutMethod: Text): StackTrace =
     val frames2 = frames.keep: f =>

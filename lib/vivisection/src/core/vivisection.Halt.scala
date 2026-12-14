@@ -41,7 +41,7 @@ import denominative.*
 // A line table's last covering entry, and the depth of the `$outer` chain walked below, are
 // genuinely counted; both lists are short, and the line table is already traversed once to filter
 // it.
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import proscenium.*
 import rudiments.*
@@ -82,6 +82,7 @@ object Halt:
   // A summary of the exception in flight at an exception stop: its class, the detail message it
   // was constructed with (absent when null), and whether the throw will be caught.
   case class ExceptionInfo(className: Text, message: Optional[Text], caught: Boolean)
+  derives Discernible
 
   // One logical position a physical frame stands for: for inlined code, the file and line where
   // the code was written; for the frame itself, its own source and its real line. `source` is

@@ -33,7 +33,6 @@
 package synesthesia
 
 import scala.annotation.*
-import scala.collection.mutable as scm
 
 import anticipation.*
 import beneficence.*
@@ -187,7 +186,7 @@ object Mcp:
 
   // The correlation id of a request, read on its own so that a failure can echo it whatever
   // else the request lacks.
-  private case class Correlation(id: Optional[Json] = Unset)
+  private case class Correlation(id: Optional[Json] = Unset) derives Discernible
 
   case class TaskAugmented(task: Optional[TaskMetadata] = Unset)
 
@@ -259,10 +258,12 @@ object Mcp:
   case class ListChanged(listChanged: Optional[Boolean] = Unset)
   case class Resources(subscribe: Optional[Boolean] = true, listChanged: Optional[Boolean] = true)
   case class Sampling(context: Optional[Json] = Unset, tools: Optional[Json] = Unset)
+  derives Discernible
   case class Elicitation(form: Optional[Json] = Unset, url: Optional[Json] = Unset)
-  case class RequestsElicitation(create: Optional[Json] = Unset)
-  case class Call(call: Optional[Json] = Unset)
-  case class RequestsSampling(createMessage: Optional[Json] = Unset)
+  derives Discernible
+  case class RequestsElicitation(create: Optional[Json] = Unset) derives Discernible
+  case class Call(call: Optional[Json] = Unset) derives Discernible
+  case class RequestsSampling(createMessage: Optional[Json] = Unset) derives Discernible
 
   case class Tasks
     ( list:     Optional[Json]     = Unset,
@@ -362,10 +363,11 @@ object Mcp:
           case t"emergency" => LoggingLevel.Emergency
           case _            => abort(Json.Error(Json.Error.Reason.OutOfRange))
 
-  enum LoggingLevel:
+  enum LoggingLevel derives Discernible:
     case Debug, Info, Notice, Warning, Error, Critical, Alert, Emergency
 
   case class LoggingMessage(level: LoggingLevel, logger: Optional[Text] = Unset, data: Json)
+  derives Discernible
 
   object TaskStatus:
     given encodable: TaskStatus is Json.Encodable = Json.Encodable({ () => Morphology.Str }):
@@ -435,6 +437,7 @@ object Mcp:
   case class ListTools(nextCursor: Optional[Cursor] = Unset, tools: List[Tool] = Nil)
   case class ListRoots(roots: List[Root] = Nil)
   case class Root(uri: Text, name: Optional[Text] = Unset, _meta: Optional[Json] = Unset)
+  derives Discernible
 
   case class Tool
     ( name:         Text,
@@ -518,7 +521,7 @@ object Mcp:
 
   case class ModelHint(name: Optional[Text] = Unset)
 
-  case class ToolUseContent(id: Text, name: Text, input: Json)
+  case class ToolUseContent(id: Text, name: Text, input: Json) derives Discernible
 
   case class ToolResultContent
     ( toolUseId:         Text,
@@ -557,10 +560,10 @@ object Mcp:
           case t"cancel"  => ElicitAction.Cancel
           case _          => abort(Json.Error(Json.Error.Reason.OutOfRange))
 
-  enum ElicitAction:
+  enum ElicitAction derives Discernible:
     case Accept, Decline, Cancel
 
-  case class ElicitResult(action: ElicitAction, content: Optional[Json] = Unset)
+  case class ElicitResult(action: ElicitAction, content: Optional[Json] = Unset) derives Discernible
 
   sealed trait ElicitRequest
 
@@ -697,8 +700,7 @@ object Mcp:
     :   Unit
 
   object Interface:
-    private val cache: scm.HashMap[Text, Interface] = scm.HashMap()
-    private val cacheMutex: Mutex = Mutex()
+    private val cache: Registry.Shared[Text, Interface] = Registry.Shared()
 
     // Sse values are records, so the interface streams on the boxed medium.
     given streamable: Interface is Streamable by Array[Sse] over zephyrine.Credit =
@@ -709,20 +711,17 @@ object Mcp:
       ( using spec: server.type is Mcp.Specification )
     :   Interface =
 
-      cacheMutex:
-        cache.establish(sessionId):
-          new Interface(sessionId, server, spec)
+      cache(_.establish(sessionId)(new Interface(sessionId, server, spec)))
 
     // Forgets the interface of a terminated session, ending its event stream so that an open
     // `GET` finishes. Answers whether there was one.
     private[synesthesia] def evict(sessionId: Text): Boolean =
-      cacheMutex(cache.remove(sessionId)) match
-        case Some(interface) =>
-          interface.stop()
-          true
+      val evicted = cache: cache =>
+        cache.pull(sessionId, Unset)
 
-        case None =>
-          false
+      evicted.lay(false): interface =>
+        interface.stop()
+        true
 
   class Interface
     (     sessionId: Text,
@@ -938,19 +937,23 @@ object Mcp:
   trait Server():
     import Mcp.*
 
-    private val sessions: scm.HashMap[Text, Session] = scm.HashMap()
+    private val sessions: Registry.Shared[Text, Session] = Registry.Shared()
     private val sessionsMutex: Mutex = Mutex()
 
     type Session <: Mcp.Session
     type Origin = Mcp.Client
 
-    def session(id: Text): Session = sessionsMutex(sessions.establish(id)(initialize()))
+    def session(id: Text): Session = sessionsMutex:
+      sessions(_.at(id)).or:
+        val session = initialize()
+        sessions(_(id) = session)
+        session
 
     // Ends a session, forgetting its state and its interface together, since an interface is only
     // meaningful while its session exists. Answers whether the session was known.
     def terminate(id: Text): Boolean =
       val interface = Mcp.Interface.evict(id)
-      sessionsMutex(sessions.remove(id)).isDefined || interface
+      sessions(_.remove(id)) || interface
 
     def initialize(): Session
 
@@ -992,7 +995,7 @@ object Mcp:
 
   // McpError → Mcp.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case UnknownMethod    extends Reason(1)
       case UnknownResource  extends Reason(2)
       case MissingParameter extends Reason(3)

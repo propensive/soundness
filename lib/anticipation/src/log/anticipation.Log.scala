@@ -53,6 +53,11 @@ object Log:
   // trait is paired with a companion `Category` selector value carrying the trait's runtime
   // `Class`, so a logger can test each event by type at runtime (the log call site only knows the
   // event type, so the concrete case's category is not statically available).
+  object Category:
+    // Each category is one object.
+    given discernible: [category <: Category] => (category is Discernible) =
+      scala.Universal.cast[category is Discernible](proscenium.equalities.identityEquality[AnyRef])
+
   abstract class Category(val reference: Class[?])
 
   object Memory extends Category(classOf[Memory])

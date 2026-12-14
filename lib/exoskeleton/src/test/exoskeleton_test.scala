@@ -33,7 +33,7 @@
 package exoskeleton
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
 import soundness.collationComparable
 import soundness.collations.codepointCollation
 import soundness.sortingAlgorithms.timsort
@@ -779,8 +779,8 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
                t"  Commands for user administration.",
                t"",
                t"  useradd                add a user account",
-               t"    --groups <value>...  add the user to a group",
                t"    --home <value>       specify the home directory",
+               t"    --groups <value>...  add the user to a group",
                t"",
                t"  userdel                remove a user account",
                t"    --wait <seconds>     delay the deletion",
@@ -856,9 +856,9 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
                t"  --verbose <value>    verbose output",
                t"",
                t"Options:",
+               t"  --home <value>       specify the home directory",
                t"  --groups <value>...  add the user to a group",
                t"  --force <value>      do not ask for confirmation",
-               t"  --home <value>       specify the home directory",
                t"",
                t"Exit statuses:",
                t"  1                    the server could not be reached",
@@ -1336,7 +1336,7 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
 
           val (exit, invocation) = invoke(app)()
           (exit, invocation.missingRequisites.map(_.name), invocation.faults)
-        . check(_ == (Exit.Fail(2), List(t"count"), Nil))
+        . check(_ == (Exit.Fail(2), List(t"count"), List()))
 
         test(m"Validating a well-formed flag inside execute yields the value directly"):
           def app(using cli: Cli): Execution =

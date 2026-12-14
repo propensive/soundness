@@ -35,6 +35,7 @@ package adversaria
 import scala.quoted.Quotes
 
 import anticipation.*
+import denominative.*
 import fulminate.*
 import gigantism.*
 import panopticon.*
@@ -54,7 +55,11 @@ object internal:
       . map(_.narrow[operand])
       . reverse
 
-    '{Set(${Term.varargs[operand](found)}*)}
+    // An annotation is an instance of any class, which compares itself.
+    '{
+        Set(${Term.variadic[operand](found)}*)
+          ( using scala.Universal.cast[operand is Discernible](proscenium.Equatable.Universal) )
+      }
 
   def general[operand <: StaticAnnotation: Lucid, self: Lucid, plane: Lucid, limit: Lucid]
   :   Macro[(self is Annotated by operand on plane under limit)] =
@@ -84,10 +89,10 @@ object internal:
         '{(${Term(parameter.name.s)}.tt, ${matching[operand](parameter.annotations)})}
 
       val fields: Term of Map[Text, Set[operand]] =
-        '{Map(${Term.varargs[(Text, Set[operand])](entries)}*)}
+        '{Map(${Term.variadic[(Text, Set[operand])](entries)}*)}
 
       annotated match
-        case field :: more if List.size(more) == 0 =>
+        case field :: more if more.nil =>
           (field.info, Type.Constant(field.name.s)).absolve match
             case ('[topic], '[type target <: Label; target]) =>
               ' {
@@ -108,7 +113,7 @@ object internal:
 
       ' {
           Annotated.AnnotatedSubtypes[operand, self, plane, limit]
-            ( Map(${Term.varargs[(Text, Set[operand])](subtypes)}*) )
+            ( Map(${Term.variadic[(Text, Set[operand])](subtypes)}*) )
         }
 
 
@@ -143,7 +148,7 @@ object internal:
   // The primary constructor's term parameters: a case class's fields, in declaration order.
   private def fieldSymbols(self: Type)(using Quotes): List[Symbol.Field] =
     classOf(self).lay(List[Symbol.Field]()): symbol =>
-      symbol.constructor.parameters.seek(List.size(_) > 0).or(List())
+      symbol.constructor.parameters.seek(!_.nil).or(List())
 
   // The string an annotation argument denotes when it is written as a literal — a bare `"…"`,
   // or a `t"…"` with no insertions, which gossamer expands to `"…".tt`, or `Text("…")`. A
@@ -151,9 +156,9 @@ object internal:
   // rebuild the annotation and read it back at runtime. Anything else is `Unset`, and the
   // caller falls back to rebuilding.
   private def literalText(term: Term)(using Quotes): Optional[String] = term match
-    case Term.Inlined(bindings, body) if List.size(bindings) == 0 => literalText(body)
+    case Term.Inlined(bindings, body) if bindings.nil => literalText(body)
     case Term.Typed(body, _)                                      => literalText(body)
-    case Term.Block(statements, body) if List.size(statements) == 0 => literalText(body)
+    case Term.Block(statements, body) if statements.nil => literalText(body)
     case Term.Literal(string: String)                             => string
 
     case Term.Apply(function, argument) =>
@@ -201,7 +206,7 @@ object internal:
         val pair: Term of (Text, Text) = '{($label.tt, $text)}
         List(pair)
 
-    '{Map(${Term.varargs[(Text, Text)](pairs)}*)}
+    '{Map(${Term.variadic[(Text, Text)](pairs)}*)}
 
   def relabelling[self: Lucid, format: Lucid]: Macro[Map[Text, Text]] =
     renames[format](fieldSymbols(Type[self]))
@@ -216,7 +221,7 @@ object internal:
 
     val names: List[Term of Text] = annotated.map: field => '{${Term(field.name.s)}.tt}
 
-    '{Set(${Term.varargs[Text](names)}*)}
+    '{Set(${Term.variadic[Text](names)}*)}
 
   // The `annotation` on the type itself, rebuilt once at the expansion site — the last one
   // declared, as `Annotated`'s `annotations.head` read it — or `Unset`.
@@ -297,15 +302,15 @@ object internal:
           type Result = value
 
           private val lambdas: scala.collection.immutable.Map[Text, Self => Result] =
-            scala.collection.immutable.Map(${Term.varargs[(Text, entity => value)](readers)}*)
+            scala.collection.immutable.Map(${Term.variadic[(Text, entity => value)](readers)}*)
 
           private val lenses
           :   scala.collection.immutable.Map[Text, Lens from entity onto value] =
 
             scala.collection.immutable.Map
-              ( ${Term.varargs[(Text, Lens from entity onto value)](writers)}* )
+              ( ${Term.variadic[(Text, Lens from entity onto value)](writers)}* )
 
-          def names(entity: Self): List[Text] = List(${Term.varargs[Text](readable.map(label))}*)
+          def names(entity: Self): List[Text] = List(${Term.variadic[Text](readable.map(label))}*)
           def select(entity: entity, name: Text): Result = lambdas(name)(entity)
 
           override def lens(name: Text): Optional[Lens from Self onto Result] =

@@ -37,7 +37,7 @@ import denominative.*
 import gossamer.*
 import prophesy.*
 import rudiments.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import vacuous.*
 import harlequin.SourceCode.Token
 

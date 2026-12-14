@@ -43,6 +43,6 @@ object PlaceholderKind:
     case "skolem"     => Skolem
     case _            => Other(text)
 
-enum PlaceholderKind:
+enum PlaceholderKind derives Discernible:
   case LocalType, LocalTerm, Error, Typevar, Skolem
   case Other(kind: Text)

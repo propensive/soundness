@@ -39,22 +39,24 @@ import denominative.*
 import distillate.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 object Smap:
   // One file in a stratum's `*F` table: the name a stack trace records, and the full path, when
   // the SMAP's writer supplied the two-line form (otherwise the path repeats the name).
-  case class File(name: Text, path: Text)
+  case class File(name: Text, path: Text) derives Discernible
 
   // One `*L` entry: `repeat` input lines starting at `inputLine` of file `fileId` map to output
   // lines starting at `outputLine`, each input line covering `increment` output lines.
-  case class Entry(inputLine: Int, fileId: Int, repeat: Int, outputLine: Int, increment: Int):
+  case class Entry(inputLine: Int, fileId: Int, repeat: Int, outputLine: Int, increment: Int)
+  derives Discernible:
     // The input line an output line falls at, if this entry covers it.
     def apply(line: Int): Optional[Int] =
       if increment < 1 || repeat < 1 then Unset
       else if line < outputLine || line >= outputLine + repeat*increment then Unset
       else inputLine + (line - outputLine)/increment
 
-  case class Stratum(files: Map[Int, File], entries: List[Entry]):
+  case class Stratum(files: Map[Int, File], entries: List[Entry]) derives Discernible:
     // The (file id, input line) an output line maps to, from the first entry which covers it.
     def apply(line: Int): Optional[(Int, Int)] =
       @tailrec
@@ -78,11 +80,12 @@ object Smap:
   // Scala compiler does — the binary name of the top-level class whose compilation unit the
   // position lies in, which is what lets a resolver find the class's TASTy without guessing.
   case class Origin(file: Text, path: Text, line: Int, cls: Optional[Text] = Unset)
+  derives Discernible
 
   // What a synthetic output line expands to: the chain of inline origins, innermost first, and
   // the real line of the frame's own file that the chain of calls started from—absent when the
   // SMAP's call-site information ran out before reaching one.
-  case class Expansion(inlined: List[Origin], line: Optional[Int])
+  case class Expansion(inlined: List[Origin], line: Optional[Int]) derives Discernible
 
   // A number, or `Unset` for anything else: the parser's only failure mode for a field.
   private def number(text: String): Optional[Int] =
@@ -126,16 +129,19 @@ object Smap:
     if lines.length < 3 || lines(0) != "SMAP" then Unset else
       val generated = lines(1)
       val default = lines(2)
-      var strata: Map[Text, Stratum] = Map()
+      val strata: Registry.Shared[Text, Stratum] = Registry.Shared()
       var stratum: String = ""
-      var files: Map[Int, File] = Map()
+      val files: Registry.Shared[Int, File] = Registry.Shared()
       var entries: List[Entry] = Nil
       var section: Char = ' '
       var index = 3
 
       def close(): Unit =
-        if stratum != "" then strata = strata.define(stratum.tt, Stratum(files, entries.reverse))
-        files = Map()
+        if stratum != "" then
+          val made = Stratum(files(_.snapshot()), entries.reverse)
+          strata(_(stratum.tt) = made)
+
+        files(_.clear())
         entries = Nil
 
       while index < lines.length do
@@ -164,7 +170,7 @@ object Smap:
               else
                 name
 
-            files = files.define(id, File(name, path))
+            files(_(id) = File(name, path))
         else if section == 'L' then
           entry(line.trim.nn, entries.head.lay(0)(_.fileId)).let: entry =>
             entries = entry :: entries
@@ -172,14 +178,15 @@ object Smap:
         index += 1
 
       close()
-      Smap(generated.tt, default.tt, strata)
+      Smap(generated.tt, default.tt, strata(_.snapshot()))
 
 // A parsed JSR-45 SMAP: the mapping from the synthetic line numbers a classfile records to the
 // source positions they stand for. The default stratum maps a line to where the code was written;
 // a `<default>Debug` stratum, when the writer emitted one (as the Scala and Kotlin compilers do),
 // maps it to its inline call site in output numbering, so that following it repeatedly peels one
 // level of inlining at a time until it reaches a real line.
-case class Smap(generated: Text, default: Text, strata: Map[Text, Smap.Stratum]):
+case class Smap(generated: Text, default: Text, strata: Map[Text, Smap.Stratum])
+derives Discernible:
   private lazy val stratum: Optional[Smap.Stratum] = strata.at(default)
   private lazy val debug: Optional[Smap.Stratum] = strata.at((default.s+"Debug").tt)
   private lazy val classes: Optional[Smap.Stratum] = strata.at((default.s+"Class").tt)
@@ -226,7 +233,7 @@ case class Smap(generated: Text, default: Text, strata: Map[Text, Smap.Stratum])
   def expand(line: Int): Optional[Smap.Expansion] =
     if real(line) then Unset else
       @tailrec
-      def recur(line: Int, seen: Set[Int], origins: List[Smap.Origin]): Smap.Expansion =
+      def recur(line: Int, seen: Pool[Int]^, origins: List[Smap.Origin]): Smap.Expansion =
         if real(line) then Smap.Expansion(origins.reverse, line)
         else
           val origins2 = stratum.let(_.origin(line)).lay(origins):
@@ -235,11 +242,14 @@ case class Smap(generated: Text, default: Text, strata: Map[Text, Smap.Stratum])
               Smap.Origin(file.name, file.path, input, cls) :: origins
 
           debug.let(_(line)) match
-            case (_, next: Int) if !seen.has(next) => recur(next, seen :+ next, origins2)
+            case (_, next: Int) if seen.admit(next) => recur(next, seen, origins2)
 
             case _ =>
               Smap.Expansion(origins2.reverse, Unset)
 
-      recur(line, Set(line), List()) match
+      val seen = Pool[Int]()
+      seen.add(line)
+
+      recur(line, seen, List()) match
         case expansion if expansion.inlined.nil => Unset
         case expansion                          => expansion

@@ -338,8 +338,8 @@ object Tests extends Suite("matrix", m"Mosquito tests"):
       . assert(_ == (7.0, 10.0))
 
       test(m"Composition with the identity is the transformation"):
-        val affine = Affine[Double](2.0, 1.0, 3.0, 4.0, 5.0, 6.0)
-        affine.andThen(Affine.identity[Double]) == affine
+        val affine: Affine[Double] = Affine[Double](2.0, 1.0, 3.0, 4.0, 5.0, 6.0)
+        affine == affine.andThen(Affine.identity[Double])
       . assert(_ == true)
 
     suite(m"Rational elements"):
@@ -492,7 +492,7 @@ object Tests extends Suite("matrix", m"Mosquito tests"):
         val v1 = Vector(5*Inch, 2*Inch, Inch)
         val v2 = Vector(2*Inch, 3*Inch, 6*Inch)
         v1.cross(v2)
-      . assert(_ == Vector(9*Inch, -28*Inch, 11*Inch))
+      . assert(_ == Vector(9*Inch*Inch, -28*Inch*Inch, 11*Inch*Inch))
 
       test(m"Sum of two tensors of quantities"):
         val v1 = Vector(5*Inch, 2*Inch, Inch)
@@ -785,6 +785,15 @@ object Tests extends Suite("matrix", m"Mosquito tests"):
       . assert(_ < 0.000001)
 
     suite(m"Native-rendering coverage"):
+      test(m"matrices of the same elements in the same shape are the same"):
+        val wide = Matrix[2, 3]((1, 2, 3), (4, 5, 6))
+        val again = Matrix[2, 3]((1, 2, 3), (4, 5, 6))
+
+        val discernible = summon[Matrix[Int, 2, 3] is Discernible]
+
+        (discernible.hash(wide) == discernible.hash(again), wide == again)
+      . assert(_ == (true, true))
+
       test(m"mosquito's types inspect natively"):
         Inspectable.fallbacks
          ( Vector(1, 2, 3).inspect,

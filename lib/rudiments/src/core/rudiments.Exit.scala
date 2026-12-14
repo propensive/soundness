@@ -35,7 +35,7 @@ package rudiments
 object Exit:
   def apply(value: Int): Exit = if value == 0 then Ok else Fail(value)
 
-enum Exit extends Termination:
+enum Exit extends Termination derives Discernible:
   case Ok
   case Fail(status: Int)
 

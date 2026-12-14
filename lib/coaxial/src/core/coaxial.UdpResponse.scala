@@ -34,6 +34,6 @@ package coaxial
 
 import anticipation.*
 
-enum UdpResponse:
+enum UdpResponse derives Discernible:
   case Ignore
   case Reply(data: Data)

@@ -40,12 +40,13 @@ import scala.math
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.{m, panic}
 import prepositional.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 export hypotenuse.internal
 . { B8, B16, B32, B64, S8, S16, S32, S64, U8, U16, U32, U64, F16, F32, F64 }
@@ -201,9 +202,6 @@ extension (float: Float)
   @targetName("infiniteFloat")
   inline def infinite: Boolean = java.lang.Float.isInfinite(float)
 
-  @targetName("nanFloat")
-  inline def nan: Boolean = java.lang.Float.isNaN(float)
-
   @targetName("successorFloat")
   inline def successor: Float = Math.nextUp(float)
 
@@ -217,7 +215,7 @@ extension (float: Float)
   inline infix def %% (right: Float): Float =
     val remainder: Float = float%right
 
-    if remainder != 0.0f && (remainder > 0.0f) != (right > 0.0f) then remainder + right
+    if !remainder.coincides(0.0f) && (remainder > 0.0f) != (right > 0.0f) then remainder + right
     else remainder
 
 extension (double: Double)
@@ -266,9 +264,6 @@ extension (double: Double)
   @targetName("infiniteDouble")
   inline def infinite: Boolean = java.lang.Double.isInfinite(double)
 
-  @targetName("nanDouble")
-  inline def nan: Boolean = java.lang.Double.isNaN(double)
-
   @targetName("successorDouble")
   inline def successor: Double = Math.nextUp(double)
 
@@ -282,7 +277,8 @@ extension (double: Double)
   inline infix def %% (right: Double): Double =
     val remainder = double%right
 
-    if remainder != 0.0 && (remainder > 0.0) != (right > 0.0) then remainder + right else remainder
+    if !remainder.coincides(0.0) && (remainder > 0.0) != (right > 0.0) then remainder + right
+    else remainder
 
 extension (byte: Byte)
   @targetName("bitsByte")

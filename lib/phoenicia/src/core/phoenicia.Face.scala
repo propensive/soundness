@@ -54,6 +54,11 @@ object Face:
       type Enabled = enabled
 
   object Feature:
+    private val tagged: Feature is Discernible = Discernible.by[Feature](_.tag)
+
+    given discernible: [feature <: Feature] => (feature is Discernible) =
+      scala.Universal.cast[feature is Discernible](tagged)
+
     // An OpenType layout feature is a four-character tag, which is also the feature's `Topic`:
     // `Feature.OldstyleNumerals` is a `Feature of "onum"`, so a face that enables it records the
     // tag in its type. The common registered features have names, stylistic sets and character
@@ -102,12 +107,6 @@ object Face:
     def enabled: Feature.Setting = Feature.Setting(this, 1)
     def disabled: Feature.Setting = Feature.Setting(this, 0)
     def set(value: Int): Feature.Setting = Feature.Setting(this, value)
-
-    override def equals(that: Any): Boolean = that match
-      case other: Feature => other.tag == tag
-      case _              => false
-
-    override def hashCode: Int = tag.##
 
   // A face of a typeface: regular and upright unless told otherwise. The typeface's family is
   // the face's `Topic`, so `Inter.bold` is a `Face of "Inter"`.

@@ -35,8 +35,8 @@ package escritoire
 import soundness.*
 
 import textMetrics.uniformMetric
-import denominative.dysasymptotics.linearSize
-import denominative.dysasymptotics.linearAccess
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearAccess
 
 case class Person(name: Text, age: Int)
 

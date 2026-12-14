@@ -46,7 +46,11 @@ import vacuous.*
 
 // `linearAccess`: linking outline siblings reads the neighbouring `refs` by position, exactly
 // as the stdlib-indexed form it replaces did.
-import denominative.dysasymptotics.{linearAccess, linearSize}
+import proscenium.dysasymptotics.{linearAccess, linearSize}
+
+// Every operation in this file is one edit of a document which is otherwise kept: each sets or
+// adds one entry of a page's or the catalog's small dictionary.
+import proscenium.dysasymptotics.linearEdit
 
 // The low-level write surface. These operations are extension methods on the write-granted
 // handle — `(Pdf & Granting[Grant.Write])^`, as galilei gates its `write` — so they exist
@@ -110,7 +114,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
 
       case _ =>
         val ref = pdf.allocate(dict)
-        pdf.trailerOverrides(t"Info") = ref
+        pdf.trailerOverrides(_(t"Info") = ref)
 
   // Embeds a font program as a simple WinAnsi TrueType font, returning a reference to the
   // `/Font` dictionary. The name defaults to the font's own PostScript name; with `subset`,
@@ -195,16 +199,20 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
       Cos.Sequence:
         List(rect.left, rect.bottom, rect.right, rect.top).map(_.value).map(number(_))
 
-    var dict: Map[Text, Cos] =
-      Map(t"Type" -> Cos.Name(t"Annot"), t"Subtype" -> Cos.Name(t"Link"), t"Rect" -> box)
+    val target: Optional[Cos] = destination.let(destinationArray(pdf, _))
 
-    uri.let: target =>
-      val action =
-        Map[Text, Cos](t"S" -> Cos.Name(t"URI"), t"URI" -> Cos.Chars(Cos.encodeText(target)))
+    val dict: Map[Text, Cos] = Map.build[Text, Cos]: dict =>
+      dict(t"Type") = Cos.Name(t"Annot")
+      dict(t"Subtype") = Cos.Name(t"Link")
+      dict(t"Rect") = box
 
-      dict = dict.define(t"A", Cos.Dictionary(action))
+      uri.let: target =>
+        val action =
+          Map[Text, Cos](t"S" -> Cos.Name(t"URI"), t"URI" -> Cos.Chars(Cos.encodeText(target)))
 
-    destination.let: dest => dict = dict.define(t"Dest", destinationArray(pdf, dest))
+        dict(t"A") = Cos.Dictionary(action)
+
+      target.let(dict(t"Dest") = _)
 
     val ref = pdf.allocate(Cos.Dictionary(dict))
 
@@ -222,12 +230,11 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
     val rootRef = pdf.allocate(Cos.Nil)
     val (first, last, total) = buildOutline(pdf, bookmarks, rootRef)
 
-    var root: Map[Text, Cos] =
-      Map(t"Type" -> Cos.Name(t"Outlines"), t"Count" -> Cos.Integral(total.toLong))
-
-    first.let: ref => root = root.define(t"First", ref)
-
-    last.let: ref => root = root.define(t"Last", ref)
+    val root: Map[Text, Cos] = Map.build[Text, Cos]: root =>
+      root(t"Type") = Cos.Name(t"Outlines")
+      root(t"Count") = Cos.Integral(total.toLong)
+      first.let(root(t"First") = _)
+      last.let(root(t"Last") = _)
 
     pdf.put(rootRef.number, Cos.Dictionary(root))
 
@@ -253,13 +260,16 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
         List(mediaBox.left, mediaBox.bottom, mediaBox.right, mediaBox.top).map(_.value)
         . map(number(_))
 
-    var entries = Map(t"Type" -> Cos.Name(t"Page"), t"Parent" -> rootRef, t"MediaBox" -> box)
+    val contents: Optional[Cos] =
+      if operators.nil then Unset
+      else pdf.allocate(pdf.newBody(Map(), ContentWriter.write(operators)))
 
-    resources.let: value => entries = entries.define(t"Resources", value)
-
-    if !operators.nil then
-      val stream = pdf.allocate(pdf.newBody(Map(), ContentWriter.write(operators)))
-      entries = entries.define(t"Contents", stream)
+    val entries: Map[Text, Cos] = Map.build[Text, Cos]: entries =>
+      entries(t"Type") = Cos.Name(t"Page")
+      entries(t"Parent") = rootRef
+      entries(t"MediaBox") = box
+      resources.let(entries(t"Resources") = _)
+      contents.let(entries(t"Contents") = _)
 
     val pageRef = pdf.allocate(Cos.Dictionary(entries))
 
@@ -312,7 +322,7 @@ private def editPage
   page.number.let(pdf.editDictionary(_)(transform))
 
 private def number(value: Double): Cos =
-  if value == value.toLong.toDouble then Cos.Integral(value.toLong) else Cos.Real(value)
+  if value.coincides(value.toLong.toDouble) then Cos.Integral(value.toLong) else Cos.Real(value)
 
 // Encodes text for a simple WinAnsi font, for a `ShowText` operand:
 // `ShowText(winAnsi(t"Hello"))`.
@@ -335,22 +345,21 @@ private def buildOutline
       val (childFirst, childLast, childCount) = buildOutline(pdf, bookmark.children, ref)
       total += childCount
 
-      var dict: Map[Text, Cos] =
-        Map(t"Title" -> Cos.Chars(Cos.encodeText(bookmark.title)), t"Parent" -> parent)
+      val target: Optional[Cos] = bookmark.destination.let(destinationArray(pdf, _))
 
-      // `at` is total: a sibling off either end of the list is simply `Unset`, so no bounds
-      // guard is needed. (`(ordinal.n0 - 1).z` rather than `previous`, which clamps at `Prim`.)
-      refs.at(ordinal - 1).let: previous => dict = dict.define(t"Prev", previous)
+      val dict: Map[Text, Cos] = Map.build[Text, Cos]: dict =>
+        dict(t"Title") = Cos.Chars(Cos.encodeText(bookmark.title))
+        dict(t"Parent") = parent
 
-      refs.at(ordinal.next).let: following => dict = dict.define(t"Next", following)
-
-      childFirst.let: first => dict = dict.define(t"First", first)
-
-      childLast.let: last => dict = dict.define(t"Last", last)
-
-      if childCount > 0 then dict = dict.define(t"Count", Cos.Integral(childCount.toLong))
-
-      bookmark.destination.let: dest => dict = dict.define(t"Dest", destinationArray(pdf, dest))
+        // `at` is total: a sibling off either end of the list is simply `Unset`, so no bounds
+        // guard is needed. (`(ordinal.n0 - 1).z` rather than `previous`, which clamps at
+        // `Prim`.)
+        refs.at(ordinal - 1).let(dict(t"Prev") = _)
+        refs.at(ordinal.next).let(dict(t"Next") = _)
+        childFirst.let(dict(t"First") = _)
+        childLast.let(dict(t"Last") = _)
+        if childCount > 0 then dict(t"Count") = Cos.Integral(childCount.toLong)
+        target.let(dict(t"Dest") = _)
 
       pdf.put(ref.number, Cos.Dictionary(dict))
 

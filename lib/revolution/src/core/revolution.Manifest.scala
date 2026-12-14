@@ -43,6 +43,7 @@ import symbolism.*
 import turbulence.*
 import vacuous.*
 import zephyrine.Credit
+import murmuration.to
 
 object Manifest:
   protected def parse[streamable: Streamable by Data over Credit](source: streamable): Manifest =
@@ -61,13 +62,18 @@ object Manifest:
   def apply(entries: Manifest.Entry*): Manifest = Manifest:
     entries.map { entry => (entry.key, entry.value) }.to[Map]
 
+  // A manifest has a few dozen entries at most, so the copy that changing one makes is accepted.
   given addable: Manifest is Addable by Manifest.Entry to Manifest = Addable: (manifest, entry) =>
+    import proscenium.dysasymptotics.linearEdit
     Manifest(manifest.entries.define(entry.key, entry.value))
 
   given subtractable: [key <: Label, attribute <: Manifest.Attribute[key, ?]]
   =>  Manifest is Subtractable by attribute to Manifest =
 
-    Subtractable: (manifest, attribute) => Manifest(manifest.entries.omit(attribute.key))
+    Subtractable: (manifest, attribute) =>
+      // as for `addable`
+      import proscenium.dysasymptotics.linearEdit
+      Manifest(manifest.entries.omit(attribute.key))
 
   // ManifestAttribute → Manifest.Attribute
   // An attribute names the type of its value, so that a value of another type is refused as

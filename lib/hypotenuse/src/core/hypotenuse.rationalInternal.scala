@@ -736,7 +736,10 @@ object rationalInternal:
 
     // [erased-evidence] underlying evidence for Q64
     inline given underlying: Underlying[Q64, Long] = caps.unsafe.unsafeErasedValue
-    inline given canEqual: CanEqual[Q64, Q64] = CanEqual.derived
+
+    // By its encoding, which is unique to each rational: equal values have equal words.
+    given discernible: Q64 is Discernible =
+      Universal.cast[Q64 is Discernible](summon[Long is Discernible])
 
     // `Q64` dealiases to `Long` here, so arrays of it — as `mosquito`'s `Matrix` builds —
     // are primitive `long[]`s.
@@ -763,7 +766,7 @@ object rationalInternal:
 
     def apply(value: Double): Q64 =
       if !JDouble.isFinite(value) then Nar
-      else if value == 0.0 then Zero
+      else if value.coincides(0.0) then Zero
       else
         val magnitude = doubleMagnitude(math.abs(value), Budget64)
 
@@ -801,7 +804,10 @@ object rationalInternal:
         ( inline left: Q64, inline right: Q64, inline strict: Boolean, inline greater: Boolean )
       :   Boolean =
 
-        if left == Long.MinValue || right == Long.MinValue then false else
+        // The universal comparison, by name: this body is inlined where the type is opaque,
+        // and an operator would be resolved again there.
+        if Universal.equal(left, Long.MinValue) || Universal.equal(right, Long.MinValue) then false
+        else
           val result = comparison(left, right)
 
           if greater then (if strict then result > 0 else result >= 0)
@@ -1080,9 +1086,12 @@ object rationalInternal:
     final val Max: Q32 = q32(encodeFraction(0x7ffeL, 1L, Budget32).toInt)
     final val Min: Q32 = q32(Max | Int.MinValue)
 
+    // By its encoding, which is unique to each rational, as `Q64`'s is.
+    given discernible: Q32 is Discernible =
+      Universal.cast[Q32 is Discernible](summon[Int is Discernible])
+
     // [erased-evidence] underlying evidence for Q32
     inline given underlying: Underlying[Q32, Int] = caps.unsafe.unsafeErasedValue
-    inline given canEqual: CanEqual[Q32, Q32] = CanEqual.derived
 
     // `Q32` dealiases to `Int` here, so arrays of it are primitive `int[]`s.
     given classTag: ClassTag[Q32] = Universal.cast[ClassTag[Q32]](summon[ClassTag[Int]])
@@ -1108,7 +1117,7 @@ object rationalInternal:
 
     def apply(value: Double): Q32 =
       if !JDouble.isFinite(value) then Nar
-      else if value == 0.0 then Zero
+      else if value.coincides(0.0) then Zero
       else
         val magnitude = doubleMagnitude(math.abs(value), Budget32)
 
@@ -1143,7 +1152,10 @@ object rationalInternal:
         ( inline left: Q32, inline right: Q32, inline strict: Boolean, inline greater: Boolean )
       :   Boolean =
 
-        if left == Int.MinValue || right == Int.MinValue then false else
+        // The universal comparison, by name: this body is inlined where the type is opaque,
+        // and an operator would be resolved again there.
+        if Universal.equal(left, Int.MinValue) || Universal.equal(right, Int.MinValue) then false
+        else
           val result = comparison(left, right)
 
           if greater then (if strict then result > 0 else result >= 0)

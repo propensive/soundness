@@ -38,7 +38,7 @@ import anticipation.*
 import aperture.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import galilei.*
 import gossamer.*
@@ -459,7 +459,7 @@ object Tar:
       case pax: Pax        => Entry.blocks512(Iterator(pax.records))
 
       case long: GnuLong =>
-        Entry.blocks512(Iterator(Array.from(long.content.in[Data].stdlib :+ 0.toByte)))
+        Entry.blocks512(Iterator(Array.concat(long.content.in[Data], Data(0.toByte))))
 
       case sparse: Sparse =>
         Entry.blocks512(sparse.data.chunks)
@@ -568,7 +568,7 @@ object Tar:
     def serialize: Iterator[Data]^ = this match
       case sparse: Sparse if sparse.segments.size > 4 =>
         Iterator(header)
-        . concat(Iterator.from(List.iterator(Entry.sparseExtensionBlocks(sparse.segments.skip(4)))))
+        . concat(Entry.sparseExtensionBlocks(sparse.segments.skip(4)).iterator)
         . concat(dataBlocks)
 
       case _ =>
@@ -576,7 +576,7 @@ object Tar:
 
   // TarError → Tar.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case NameTooLong(field: Text, length: Int, maximum: Int) extends Reason(1)
       case BadMagic(actual: Data) extends Reason(2)
       case BadChecksum(expected: U32, actual: U32) extends Reason(3)
@@ -686,6 +686,6 @@ object Tar:
     // handle was opened with, and advancing it is a use of the handle.
     def entries: Iterator[Tar.Entry]^{this} = entries0
 
-case class SparseSegment(offset: Long, length: Long)
+case class SparseSegment(offset: Long, length: Long) derives Discernible
 
 sealed trait Tar

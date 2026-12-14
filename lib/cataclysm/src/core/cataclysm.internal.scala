@@ -48,6 +48,7 @@ import nomenclature.*
 import prepositional.*
 import rudiments.{all, at}
 import spectacular.*
+import symbolism.*
 import vacuous.*
 import cataclysm.Css.Outcome
 
@@ -75,12 +76,12 @@ object internal:
   // NB: `Optional`'s `let`/`lay`/… are inline and crash `pickleQuotes` when used
   // around the quotes below, so this file branches on `Optional` with plain `match`.
   def expand[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
-    ( insertions0: Term of Seq[Any] )
+    ( insertions0: Term of Variadic[Any] )
   :   Macro[Css | Css.Style] =
 
     // The substitutions which have not yet been placed, in the order they were written.
     var pending: List[Term of Any] = insertions0 match
-      case Term.Varargs(insertions) => insertions
+      case Term.Variadic(insertions) => insertions
       case _                        => Nil
 
     val parts = Interpolation.decodeParts[parts]
@@ -238,7 +239,7 @@ object internal:
   // instance (which both renders it and tags it with a value-definition-syntax
   // type); and that type is checked against the property's grammar, so e.g.
   // `Css.Style(color = 4.0*Px)` and `Css.Style(notAProperty = …)` fail to compile.
-  def style(properties: Term of Seq[(Label, Any)]): Macro[Css.Style] =
+  def style(properties: Term of Variadic[(Label, Any)]): Macro[Css.Style] =
     def recur(terms: List[Term of (Label, Any)]): List[Term of (Text, Text)] = terms match
       case term :: more => term match
         case '{type key <: Label; ($key: key, $value: value)} =>
@@ -258,7 +259,7 @@ object internal:
         Nil
 
     properties match
-      case Term.Varargs(terms) => '{Css.Style.of(${Term.list(recur(terms))})}
+      case Term.Variadic(terms) => '{Css.Style.of(${Term.list(recur(terms))})}
       case _                   => '{Css.Style.of(Nil)}
 
   // The VDS type a `Css.Convertible` instance tags its values with (or "" if none).
@@ -268,12 +269,12 @@ object internal:
         Map.define(refinements(parent), name, member)
 
       case Type.Intersection(left, right) =>
-        Map.concat(refinements(left), refinements(right))
+        refinements(left) + refinements(right)
 
       case _ =>
         Map()
 
-    val members = Map.concat(refinements(convertible.tpe), refinements(convertible.tpe.widen))
+    val members = refinements(convertible.tpe) + refinements(convertible.tpe.widen)
 
     members.at(t"Topic").lay(t""):
       case Type.Constant(name: String) => name.tt

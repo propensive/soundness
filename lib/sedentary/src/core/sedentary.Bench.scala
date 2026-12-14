@@ -52,7 +52,7 @@ import inimitable.*
 import jacinta.*
 import parasite.*
 import prepositional.*
-import probably.*
+import probably.{Entry, *}
 import rudiments.*
 import serpentine.*
 import superlunary.*
@@ -63,7 +63,7 @@ import systems.javaBaseSystem
 import threads.platformThreads
 import workingDirectories.javaBaseWorkingDirectory
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Bench:
   // The staged measurement harness, shared by every cell of every plan: warmup, doubling
@@ -72,7 +72,7 @@ object Bench:
   // an absurdly small factor still leaves something measurable rather than a zero-length
   // batch (which would divide by zero in `measured`).
   private[sedentary] def scaled(target: Long, scale: Double): Long =
-    if scale == 1.0 then target else ((target*scale).toLong).max(1000L)
+    if scale.coincides(1.0) then target else ((target*scale).toLong).max(1000L)
 
   // The expected measuring time of one cell, from its declared metadata: `warmups` then
   // `iterations` batches, each of `target/iterations`. The calibration phase (doubling until
@@ -226,8 +226,32 @@ object Bench:
         operationSizeText, operationRateText, operationQuantity, allocation )
 
   object Plan:
+    // The value among `values` which is the anchor, told by the values' own `Discernible`
+    // instance; `Unset` if there is no anchor (whose type is then `Nothing`), if it is not
+    // among them, or if it is not of their type, which a biaxial plan's anchor need not be.
+    inline def anchored[anchor, value](anchor: Optional[anchor], values: List[value])
+    :   Optional[value] =
+
+      scala.compiletime.summonFrom:
+        case given (`anchor` =:= Nothing) => Unset
+
+        case conforms: (`anchor` <:< `value`) =>
+          val discernible = scala.compiletime.summonInline[value is Discernible]
+          anchor.let: anchor => values.seek(discernible.equal(_, conforms(anchor)))
+
+        case _ => Unset
+
+    // Whether a plan with this anchor may be spread over an axis of these values: it may if it
+    // has no anchor, or if the anchor is one of them.
+    transparent inline def fits[anchor, value]: Boolean =
+      scala.compiletime.summonFrom:
+        case given (`anchor` =:= Nothing) => true
+        case given (`anchor` <:< `value`) => true
+        case _                            => false
+
     // A plan whose single-axis cells are each sized by `size`.
-    case class Uniaxial[value](plan: Plan, size: value => Optional[OperationSize]):
+    case class Uniaxial[+anchor, value]
+      ( plan: Plan[anchor], size: value => Optional[OperationSize] ):
       import plan.*
 
       // See `Plan#over`: the measurement of every defined axis value.
@@ -275,13 +299,16 @@ object Bench:
                 coordinates,
                 Bench.statistics(results0, iterations, confidence, size(value).or(operationSize)) )
 
-        anchor.let: anchorValue =>
-          values.seek(_ == anchorValue).let: value =>
-            anchors.include
-              ( runner.report, testId, Nil, Anchor(axis.spec, axis.point(value), comparison) )
+        inline if !Plan.fits[anchor, value]
+        then scala.compiletime.error("the baseline is not a value of the axis")
+
+        Plan.anchored(anchor, values).let: value =>
+          anchors.include
+            ( runner.report, testId, Nil, Anchor(axis.spec, axis.point(value), comparison) )
 
     // A plan whose crosstab cells are each sized by `size`.
-    case class Biaxial[left, right](plan: Plan, size: (left, right) => Optional[OperationSize]):
+    case class Biaxial[+anchor, left, right]
+      ( plan: Plan[anchor], size: (left, right) => Optional[OperationSize] ):
       import plan.*
 
       // See `Plan#over`: the measurement of every defined combination of the two axes.
@@ -332,20 +359,27 @@ object Bench:
                   Bench.statistics
                     ( results0, iterations, confidence, size(left, right).or(operationSize) ) )
 
-        anchor.let: anchorValue =>
-          lefts.seek(_ == anchorValue).lay:
-            rights.seek(_ == anchorValue).let: value =>
-              anchors.include
-                ( runner.report,
-                  testId,
-                  Nil,
-                  Anchor(second.spec, second.point(value), comparison) )
+        // The anchor is a value of the first axis or of the second, and is sought first among
+        // the first's.
+        inline if !Plan.fits[anchor, left] && !Plan.fits[anchor, right]
+        then scala.compiletime.error("the baseline is a value of neither axis")
 
-          . apply: value =>
+        Plan.anchored(anchor, lefts).lay:
+          Plan.anchored(anchor, rights).let: value =>
             anchors.include
-              ( runner.report, testId, Nil, Anchor(first.spec, first.point(value), comparison) )
+              ( runner.report,
+                testId,
+                Nil,
+                Anchor(second.spec, second.point(value), comparison) )
 
-  case class Plan
+        . apply: value =>
+          anchors.include
+            ( runner.report, testId, Nil, Anchor(first.spec, first.point(value), comparison) )
+
+  // `anchor` is the type of the baseline, or `Nothing` if there is none. It is covariant so
+  // that a plan made with no baseline is inferred to be a `Plan[Nothing]`, and not a
+  // `Plan[Any]`, which would be a plan whose baseline might be anything.
+  case class Plan[+anchor]
     ( bench:         Bench,
       name:          Message,
       tags:          List[Tag],
@@ -354,7 +388,7 @@ object Bench:
       iterations:    Int,
       warmups:       Int,
       confidence:    Benchmark.Percentiles,
-      anchor:        Optional[Any],
+      anchor:        Optional[anchor],
       comparison:    Baseline ):
 
     // A single measurement: the plan applied directly to a quoted body.
@@ -385,11 +419,11 @@ object Bench:
     // measured over documents of different lengths reports each document's size, so that the
     // cells' rates are comparable where their times are not. A cell for which the function
     // answers `Unset` falls back to the plan's `operationSize`.
-    def sized[value](size: value => Optional[OperationSize]): Plan.Uniaxial[value] =
+    def sized[value](size: value => Optional[OperationSize]): Plan.Uniaxial[anchor, value] =
       Plan.Uniaxial(this, size)
 
     def sized[left, right](size: (left, right) => Optional[OperationSize])
-    :   Plan.Biaxial[left, right] =
+    :   Plan.Biaxial[anchor, left, right] =
 
       Plan.Biaxial(this, size)
 
@@ -506,17 +540,18 @@ extends Rig:
   // Captures the benchmark's name, tags and settings; the returned plan is applied to a
   // quoted body directly (a single measurement) or spread `over` one or two axes, one
   // measurement per defined combination. `baseline` names one axis value as the comparison
-  // anchor. The tags label the benchmark for selection (`tag:slow`) and exclusion.
-  def apply[duration: Abstractable across Durations to Long]
+  // anchor, and is a value of that axis's type, whose `Discernible` instance finds it among
+  // the axis's values. The tags label the benchmark for selection (`tag:slow`) and exclusion.
+  def apply[duration: Abstractable across Durations to Long, anchor]
     ( name: Message, tags: Tag* )
     ( target:        duration,
       operationSize: Optional[OperationSize]         = Unset,
       iterations:    Optional[Int]                   = Unset,
       warmups:       Optional[Int]                   = Unset,
       confidence:    Optional[Benchmark.Percentiles] = Unset,
-      baseline:      Optional[Any]                   = Unset,
+      baseline:      Optional[anchor]                = Unset,
       comparison:    Baseline                        = Baseline() )
-  :   Bench.Plan =
+  :   Bench.Plan[anchor] =
 
     val iterations0: Optional[Int] = iterations
     val iterations2: Int = iterations0.or(5)

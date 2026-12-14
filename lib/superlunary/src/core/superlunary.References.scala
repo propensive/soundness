@@ -36,7 +36,7 @@ import scala.quoted.*
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import prepositional.*
 import rudiments.*

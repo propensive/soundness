@@ -39,7 +39,8 @@ import soundness.*
 import strategies.throwUnsafely
 import textMetrics.eastAsianScriptsMetric
 import errorDiagnostics.stackTracesDiagnostics
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 case class DecodeIssues(items: List[(Int, Charset.Error)] = Nil)(using Diagnostics)
 extends Error(m"${items.size} decoding issues"):

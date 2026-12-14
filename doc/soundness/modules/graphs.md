@@ -258,18 +258,24 @@ it might:
 column  Edit
 column  Returns
 column  Acknowledgment
-row  `add(a, b)`  a `Dag`, or raises `Dag.Error`
-row  `remove(a, b)`  a `Dag`
+row  `add(a, b)`  a `Dag`, or raises `Dag.Error`  `linearEdit`
+row  `remove(a, b)`  a `Dag`  `linearEdit`
 row  `- n`  a `Dag`  `linearScan`
 row  `bypass(n)`  a `Dag`  `linearScan`
 row  `bypassAll(nodes)`  a `Dag`  `linearScan`
 row  `subgraph(nodes)`  a `Dag`  `linearSize`
-row  `+ (a -> b)`  a `Digraph`
+row  `+ (a -> b)`  a `Digraph`  `linearEdit`
 row  `++ other`  a `Digraph`
 row  `map(f)`  a `Digraph`
 ```
 
-`add` adds a dependency, and `remove` takes one away:
+`add` adds a dependency, and `remove` takes one away. Each copies the graph's table of edges to
+change one of them, which `linearEdit` acknowledges; a graph which takes many edits is thawed
+into a `Topology` and edited in place:
+
+```scala
+import dysasymptotics.linearEdit
+```
 
 ```scala fuel
 run

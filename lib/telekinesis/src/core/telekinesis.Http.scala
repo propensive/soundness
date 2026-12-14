@@ -57,6 +57,7 @@ import turbulence.*
 import urticose.*
 import vacuous.*
 import zephyrine.*
+import murmuration.to
 
 object Http:
   object Version:
@@ -101,7 +102,7 @@ object Http:
     // list-based field only loses a value the caller has explicitly replaced.
     def repeatable(key: Text): Boolean = repeatableFields.has(key.lower)
 
-  case class Header(key: Text, value: Text)
+  case class Header(key: Text, value: Text) derives Discernible
 
   object Method:
     given showable: Method is Showable =
@@ -139,7 +140,7 @@ object Http:
       case t"PATCH"   => Http.Patch
       case _          => Http.Get
 
-  sealed trait Method:
+  sealed trait Method derives Discernible:
     // `Payload` carries, at the type level, whether this method has a request
     // body (e.g. `Get.Payload =:= false`, `Post.Payload =:= true`). It has no
     // runtime accessor, so — unlike the former `tracked val payload` — it can
@@ -198,10 +199,10 @@ object Http:
 
     given communicable: Status is Communicable = status => m"${status.code} (${status.description})"
 
-    enum Category:
+    enum Category derives Discernible:
       case Informational, Successful, Redirection, ClientError, ServerError
 
-  enum Status(val code: Int, val description: Text):
+  enum Status(val code: Int, val description: Text) derives Discernible:
     case Continue                      extends Status(100, t"Continue")
     case SwitchingProtocols            extends Status(101, t"Switching Protocols")
     case EarlyHints                    extends Status(103, t"Early Hints")
@@ -372,8 +373,8 @@ object Http:
 
           Stream
             ( Iterator(text.in[Data])
-              . concat(Iterator.from(List.iterator(frame(first))))
-              . concat(Iterator.from(List.iterator(frame(second))))
+              . concat(frame(first).iterator)
+              . concat(frame(second).iterator)
               . concat(Iterator.continually(pull()).keep(_.present).flatMap(_.lay(Nil)(frame)))
               . concat(Iterator(t"0\r\n\r\n".in[Data])) )
 
@@ -964,7 +965,7 @@ object Http:
       // Chunked transfer-encoding is an HTTP/1.1 feature; a streaming body to an
       // HTTP/1.0 client must instead be delimited by closing the connection (the
       // server adds `Connection: close`), so its body is written raw.
-      val chunkable: Boolean = version != 1.0 && version != 0.9
+      val chunkable: Boolean = !version.coincides(1.0) && !version.coincides(0.9)
 
       // Case-insensitive on the raw strings: `.lower` would allocate a fresh `Text` per
       // header per response on this hot path.

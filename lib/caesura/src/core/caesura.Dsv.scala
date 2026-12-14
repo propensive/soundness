@@ -49,6 +49,7 @@ import turbulence.*
 import vacuous.*
 import wisteria.*
 import zephyrine.*
+import murmuration.to
 
 trait Dsv2:
   // Generic fallback: any `Decodable in Text` (custom types, enums, `Uuid`, …)
@@ -58,7 +59,8 @@ trait Dsv2:
   // mirroring how distillate keeps its generic instance in `Decodable2`.
   given decoder: [decodable] => (decodable: (decodable is Decodable in Text)^)
   =>  ( (decodable is Decodable in Dsv)^{decodable} ) =
-    value => decodable.decoded(value.data.stdlib.head)
+    // A row of no cells is read as one empty cell.
+    value => decodable.decoded(value.data.at(Prim).or(t""))
 
   // The write-side mirror of `read[Play in Dsv]`: `play.in[Text over Dsv]` is the value as a
   // single DSV record, encoded to the row and rendered in the `Dsv.Format` in scope.
@@ -91,13 +93,17 @@ trait Dsv2:
 
       def aggregate(text: Chain[Text]): value in Dsv =
         Universal.cast[value in Dsv]:
-          summon[(Sheet is Aggregable by Text)^].aggregate(text).rows.stdlib.head.as[value]
+          // A source of no records is read as one record of no cells, whose fields are
+          // then each reported missing.
+          val sheet = summon[(Sheet is Aggregable by Text)^].aggregate(text)
+          sheet.rows.head.or(Dsv(Array[Text]())).as[value]
 
-      // Only the first record is read from a stream, and only as far as it extends.
+      // Only the first record is read from a stream, and only as far as it extends; a stream
+      // of no records is, as above, one record of no cells.
       override def accept(stream: (Stream[Text] over Credit)^): value in Dsv =
         Universal.cast[value in Dsv]:
           Sheet.parseRows(Dsv.adopted(stream))
-          . seek(_ => true)(throw java.util.NoSuchElementException())(_.as[value])
+          . seek(_ => true)(Dsv(Array[Text]()).as[value])(_.as[value])
 
 trait Dsv1 extends Dsv2:
   this: Dsv.type =>
@@ -133,6 +139,9 @@ trait Dsv1 extends Dsv2:
     Codecs.strictFailure[value]("caesura")
 
 object Dsv extends Dsv1:
+  // A row is its cells: the headings it was read under are no part of it.
+  given discernible: Dsv is Discernible = Discernible.by[Dsv](_.data)
+
   // The stream an `Aggregable`'s `accept` receives, handed on to a consuming parser. `accept`'s
   // signature is pinned non-consuming, so ownership moves through a neutral reference: each
   // call delivers a stream that is used exactly once, by construction.
@@ -551,7 +560,7 @@ object Dsv extends Dsv1:
     // decoded into a product). The latter accrue through a `Foci[CellRef]`, which
     // carries the real cell location, so they construct via the position-free
     // companion `apply` below.
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case MisplacedQuote                          extends Reason(1)
       case Absent                                  extends Reason(2)
       case Unparseable(value: Text, expected: Text) extends Reason(3)
@@ -575,10 +584,11 @@ object Dsv extends Dsv1:
           m"could not parse row data at row ${row.n1}, column ${column.n1} because $reason"
 
         case _ =>
-          m"could not decode the cell because $reason" )
+          m"could not decode the cell because $reason" ) derives Discernible
 
   // DsvFormat → Dsv.Format
-  case class Format(header: Boolean, delimiter: Char, quote: Char, escape: Char):
+  case class Format(header: Boolean, delimiter: Char, quote: Char, escape: Char)
+  derives Discernible:
     val Delimiter: Char = delimiter
     val Quote: Char = quote
     val Escape: Char = escape
@@ -613,16 +623,3 @@ case class Dsv(data: Array[Text]^{}, columns: Optional[Map[Text, Int]] = Unset) 
 
   def apply[value](using value: (value is Decodable in Text)^)(field: Text): Optional[value] =
     columns.let(_(field)).let { index => data.at(index.z) }.let(value.decoded(_))
-
-  override def hashCode: Int =
-    var hash = 0
-    data.extent.each: index => hash = hash*31 + data(index).##
-    hash
-
-  override def equals(that: Any): Boolean = that.asMatchable match
-    case row: Dsv =>
-      data.length == row.data.length && data.extent.all: index =>
-        data(index) == row.data.readUnchecked(index.n0)
-
-    case _ =>
-      false

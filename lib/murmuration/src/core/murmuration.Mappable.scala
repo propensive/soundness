@@ -60,16 +60,9 @@ object Mappable extends Mappable.Fallback:
       def map[element2](self: container, lambda: element => element2): List[element2] =
         List.map(self, lambda)
 
-  given set: [element, container <: Set[element]]
-  =>  ( container is Mappable { type Operand = element; type Result[element2] = Set[element2] } ) =
-    new Mappable:
-      type Self = container
-      type Operand = element
-      type Result[element2] = Set[element2]
-      def map[element2](self: container, lambda: element => element2): Set[element2] =
-        // The primitive, not a conversion: the conversion route lets the (vacuous, strict-map)
-        // `lambda` capture contaminate the result, where the primitive's result type is pure.
-        Set.map(self, lambda)
+  // A `Set` is not `Mappable`: a set of other elements must be gathered by their `Discernible`,
+  // which this typeclass has no place for. `set.map` is an extension of its own, beside the
+  // generic one, which takes the instance.
 
   given sequence: [element, container <: Sequence[element]]
   =>  ( container is Mappable
@@ -106,7 +99,7 @@ object Mappable extends Mappable.Fallback:
         Map.map(self, lambda)
 
   // Mapping over values must preserve entry order; the primitive builds through
-  // `VectorMap.from` rather than a view's unordered `toMap`.
+  // a `Register` rather than a view's unordered `toMap`.
   given ledger: [key, value, container <: Ledger[key, value]]
   =>  ( container is Mappable
           { type Operand = value; type Result[value2] = Ledger[key, value2] } ) =

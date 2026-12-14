@@ -161,7 +161,7 @@ private[pneumatic] object Inflation:
   // At the top level, not nested in the class: a nested enum's case fields make the
   // capturing `Inflation` instance leak into the parent `Duct[Data, Data]` instantiation
   // as an `any.rd` the callers' `^{}`-typed ducts cannot accept.
-  private[pneumatic] enum Header:
+  private[pneumatic] enum Header derives Discernible:
     case Fixed(remaining: Int)
     case ExtraLength(byte: Int, low: Int)
     case Extra(remaining: Int)

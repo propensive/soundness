@@ -34,6 +34,14 @@ package cosmopolite
 
 import anticipation.*
 
+// By its code: a language is one object, and its code names it. The given stays at the top level,
+// since a companion `object Language` would be a term which shadows a consumer's own `Language`
+// wherever `soundness.*` is imported.
+private val languageCoded: Language is Discernible = Discernible.by[Language](_.code)
+
+given cosmopoliteLanguageDiscernible: [language <: Language] => (language is Discernible) =
+  scala.Universal.cast[language is Discernible](languageCoded)
+
 transparent trait Language(val code: Text) extends scala.caps.Pure:
   type Code
 

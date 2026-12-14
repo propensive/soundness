@@ -62,6 +62,8 @@ object internal:
     def char: Char = ('0' + int).toChar
 
   object Memory:
+    given discernible: Memory is Discernible = summon[Long is Discernible]
+
     def apply(long: Long): Memory = long
 
     given comparable: Memory is Comparable = Comparable.long

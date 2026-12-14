@@ -35,20 +35,21 @@ package probably
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import distillate.*
 import gossamer.*
 import hieroglyph.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 object Selection:
-  enum Term:
+  enum Term derives Discernible:
     case Identifier(name: Text)   // a stable moniker, or a 6-hex-digit hash
     case Glob(pattern: Text)      // matched against names and slash-joined name paths
 
-  enum Constraint:
+  enum Constraint derives Discernible:
     case Membership(axis: Text, values: Set[Text])
     case Least(axis: Text, limit: Double, inclusive: Boolean)
     case Most(axis: Text, limit: Double, inclusive: Boolean)
@@ -109,6 +110,8 @@ object Selection:
       // intersects with the first, so `tag:slow tag:network` means slow AND network.
       else if argument.starts(t"tag:") then
         val tags: Set[Text] = argument.skip(4).cut(t",").filter(_ != t"").to[Set]
+        // a selection has as many terms as the command line gave it
+        import proscenium.dysasymptotics.linearEdit
         if tags.nil then selection else selection.copy(tags = selection.tags :+ tags)
       // `not:<term>` subtracts: the inner term is parsed as a selection of its own, and any
       // cell it would admit is excluded. Each `not:` is independent (they union), so
@@ -118,9 +121,15 @@ object Selection:
       else if argument.starts(t"not:") then
         val exclusion = parse(List(argument.skip(4)))
 
+        // a selection has as many terms as the command line gave it
+        import proscenium.dysasymptotics.linearEdit
+
         if exclusion.trivial then selection
         else selection.copy(exclusions = selection.exclusions :+ exclusion)
       else
+        // a selection has as many terms as the command line gave it
+        import proscenium.dysasymptotics.linearEdit
+
         constraint(argument).lay(selection.copy(terms = selection.terms :+ term(argument))):
           constraint => selection.copy(constraints = selection.constraints :+ constraint)
 

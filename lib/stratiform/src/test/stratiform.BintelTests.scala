@@ -43,7 +43,8 @@ import anticipation.*
 import aperture.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 import fulminate.*
 import larceny.*
 import gastronomy.*
@@ -72,6 +73,7 @@ import threads.virtualThreads
 import probates.cancelProbate
 import Tel.given
 import Tests.*
+import murmuration.to
 
 // The BinTEL and direct-parsing suites, split from `Tests` so that neither object exceeds the
 // JVM's constant-pool limit.
@@ -649,8 +651,8 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       test(m"frame ↔ unframe round-trip for non-trivial body"):
         val original: Data = Universal.cast[Array[Byte]]((0 to 99).map(_.toByte).toArray)
         val framed = Bintel.frame(original, sig32)
-        val recovered = Bintel.unframe(framed).body.stdlib
-        recovered == original.stdlib
+        val recovered = Bintel.unframe(framed).body
+        recovered == original
       . assert(_ == true)
 
       test(m"tel.bintelDocument produces a file beginning with magic"):
@@ -748,7 +750,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
         val source = t"name Percy\n".read[Tel].bintelDocument(nameSchema, sig32)
         val text = Bintel.text(source)
         val recovered = Bintel.fromText(text)
-        recovered.stdlib == source.stdlib
+        recovered == source
       . assert(_ == true)
 
     suite(m"BinTEL §8.2 schema signature"):
@@ -793,19 +795,19 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
       test(m"single-component signature decodes back to the hash"):
         val sig = SchemaSignature.encode(List(h0))
         val recovered = SchemaSignature.decode(sig, List(h0))
-        recovered.map(_.stdlib) == List(h0.stdlib)
+        recovered == List(h0)
       . assert(_ == true)
 
       test(m"two-component signature round-trips through encode/decode"):
         val sig = SchemaSignature.encode(List(h0, h1))
         val recovered = SchemaSignature.decode(sig, List(h0, h1, h2))
-        recovered.map(_.stdlib) == List(h0.stdlib, h1.stdlib)
+        recovered == List(h0, h1)
       . assert(_ == true)
 
       test(m"three-component signature round-trips through encode/decode"):
         val sig = SchemaSignature.encode(List(h0, h1, h2))
         val recovered = SchemaSignature.decode(sig, List(h0, h1, h2))
-        recovered.map(_.stdlib) == List(h0.stdlib, h1.stdlib, h2.stdlib)
+        recovered == List(h0, h1, h2)
       . assert(_ == true)
 
       test(m"decode with reserved hash-size index raises BadSignatureLength"):
@@ -886,14 +888,14 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
     suite(m"BinTEL §3 value hash"):
       test(m"valueHash is deterministic"):
         val tel = t"name Percy\n".read[Tel]
-        val a = tel.valueHash(nameSchema).data.stdlib
-        val b = tel.valueHash(nameSchema).data.stdlib
+        val a = tel.valueHash(nameSchema).data
+        val b = tel.valueHash(nameSchema).data
         a == b
       . assert(_ == true)
 
       test(m"valueHash differs when value differs"):
-        val a = t"name Percy\n".read[Tel].valueHash(nameSchema).data.stdlib
-        val b = t"name Hal\n".read[Tel].valueHash(nameSchema).data.stdlib
+        val a = t"name Percy\n".read[Tel].valueHash(nameSchema).data
+        val b = t"name Hal\n".read[Tel].valueHash(nameSchema).data
         a == b
       . assert(_ == false)
 
@@ -908,8 +910,8 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
           stream.close()
           Array.unsafeFrozen(arr)
 
-        val a = Tel.Type.assign(source.read[Tel], Tels.Axiom.tels).valueHash(Tels.Axiom.tels).data.stdlib
-        val b = Tel.Type.assign(source.read[Tel], Tels.Axiom.tels).valueHash(Tels.Axiom.tels).data.stdlib
+        val a = Tel.Type.assign(source.read[Tel], Tels.Axiom.tels).valueHash(Tels.Axiom.tels).data
+        val b = Tel.Type.assign(source.read[Tel], Tels.Axiom.tels).valueHash(Tels.Axiom.tels).data
         (a.length, a == b)
       . assert(_ == (32, true))
 
@@ -1011,7 +1013,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
         val schema = Tels.Layers.compose(schemaDoc.read[Tel].as[Tels])
         val external = dataDoc.read[Tel].bintel(schema)
         val recovered = Bintel.decodeDocumentSelfContained(selfContained()).root.bintel(schema)
-        recovered.stdlib == external.stdlib
+        recovered == external
       . assert(_ == true)
 
       test(m"signature not matching the embedded schema raises B11"):
@@ -1152,7 +1154,7 @@ object BintelTests extends Suite("bintel", m"Stratiform BinTEL tests"):
 
       test(m"trailing bytes are rejected"):
         val good = Tests.Person(t"Percy", 30).bintel
-        val padded = Array.from(good.to[List].stdlib :+ 0.toByte)
+        val padded = Array.concat(good, Data(0.toByte))
         capture[Bintel.Error](Bintel.parse[Tests.Person](padded)).reason
       . assert(_ == Bintel.Error.Reason.TrailingBytes)
 

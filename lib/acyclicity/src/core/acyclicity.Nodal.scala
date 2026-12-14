@@ -32,8 +32,10 @@
                                                                                                   */
 package acyclicity
 
-import murmuration.Iterator
+import murmuration.*
 import prepositional.*
+import rudiments.{at, defines, iterator}
+import vacuous.*
 
 // A finite directed graph seen through its nodes: an enumerable node set and, for each node, the
 // nodes it has edges to — its `Operand`, bound with `by`, as `Dag[node] is Nodal by node`. Edge
@@ -57,22 +59,20 @@ object Nodal:
   given map: [node, map <: Map[node, Set[node]]] => (map is Nodal by node) = new Nodal:
     type Self = map
     type Operand = node
-    def nodes(self: map): Iterator[node]^ = Iterator.from(Set.iterator(Map.keys(self)))
-    def has(self: map, node: node): Boolean = Map.defines(self, node)
+    def nodes(self: map): Iterator[node]^ = (self: Map[node, Set[node]]).keys.iterator
+    def has(self: map, node: node): Boolean = (self: Map[node, Set[node]]).defines(node)
 
     def successors(self: map, node: node): Iterator[node]^ =
-      val targets = Map.read(self, node)
-      if targets == null then Iterator.empty else Iterator.from(Set.iterator(targets))
+      (self: Map[node, Set[node]]).at(node).lay(Iterator.empty)(_.iterator)
 
   given ledger: [node, ledger <: Ledger[node, Set[node]]] => (ledger is Nodal by node) = new Nodal:
     type Self = ledger
     type Operand = node
-    def nodes(self: ledger): Iterator[node]^ = Iterator.from(List.iterator(Ledger.keys(self)))
-    def has(self: ledger, node: node): Boolean = Ledger.defines(self, node)
+    def nodes(self: ledger): Iterator[node]^ = (self: Ledger[node, Set[node]]).keys.iterator
+    def has(self: ledger, node: node): Boolean = (self: Ledger[node, Set[node]]).defines(node)
 
     def successors(self: ledger, node: node): Iterator[node]^ =
-      val targets = Ledger.read(self, node)
-      if targets == null then Iterator.empty else Iterator.from(Set.iterator(targets))
+      (self: Ledger[node, Set[node]]).at(node).lay(Iterator.empty)(_.iterator)
 
 trait Nodal extends Typeclass.Pure, Operable:
   def nodes(self: Self): Iterator[Operand]^

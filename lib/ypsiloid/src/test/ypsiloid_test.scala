@@ -37,31 +37,31 @@ import soundness.*
 
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
-case class Person(name: Text, age: Int) derives CanEqual
-case class Inner(n: Int) derives CanEqual
-case class Outer(inner: Inner) derives CanEqual
-case class NamedOuter(name: Text, inner: Inner) derives CanEqual
-case class WithDefault(name: Text, age: Int = 18) derives CanEqual
-case class WithOption(name: Text, age: Option[Int]) derives CanEqual
-case class WithOptional(name: Text, age: Optional[Int]) derives CanEqual
+case class Person(name: Text, age: Int) derives Discernible
+case class Inner(n: Int) derives Discernible
+case class Outer(inner: Inner) derives Discernible
+case class NamedOuter(name: Text, inner: Inner) derives Discernible
+case class WithDefault(name: Text, age: Int = 18) derives Discernible
+case class WithOption(name: Text, age: Option[Int]) derives Discernible
+case class WithOptional(name: Text, age: Optional[Int]) derives Discernible
 case class YRenamed(@name[Yaml](t"full_name") fullName: Text, @name(t"yob") year: Int)
-derives CanEqual
+derives Discernible
 
-enum Shape derives CanEqual:
+enum Shape derives Discernible:
   case Circle(radius: Double)
   case Square(side: Double)
   case Triangle(a: Double, b: Double, c: Double)
 
-enum YStatus derives CanEqual:
+enum YStatus derives Discernible:
   @name[Yaml](t"ok") case Active(since: Int)
   @name(t"gone")     case Removed(at: Int)
                      case Pending(at: Int)
 
 // Recursion through a collection (#1429) and a generic product used over a recursive type.
-case class Tree(value: Text, children: List[Tree]) derives CanEqual
-case class Boxed[value](value: value) derives CanEqual
+case class Tree(value: Text, children: List[Tree]) derives Discernible
+case class Boxed[value](value: value) derives Discernible
 
 // Fixtures for the direct codecs: every field kind a derived parser and printer handle.
 case class YTroupe
@@ -72,9 +72,9 @@ case class YTroupe
     spare:   List[Int],
     lead:    Optional[Person],
     note:    Option[Text] )
-derives CanEqual
+derives Discernible
 
-case class YDeclared(n: Int, name: Text) derives Yaml.Direct, CanEqual
+case class YDeclared(n: Int, name: Text) derives Yaml.Direct, Discernible
 
 object Tests extends Suite("yaml", m"Ypsiloid Tests"):
   def run(): Unit =
@@ -94,6 +94,32 @@ object Tests extends Suite("yaml", m"Ypsiloid Tests"):
          ( 42.in[Yaml].inspect, t"puck".in[Yaml].inspect, Yaml.Ast.Integer(42).inspect,
            Yaml.Ast.Str(t"puck").inspect )
       . assert(_ == Nil)
+
+    suite(m"Equality"):
+      test(m"An integer is not the floating-point number of the same value"):
+        ( t"1".read[Yaml] == t"1.0".read[Yaml], t"1".read[Yaml] == t"1".read[Yaml],
+          t"1.0".read[Yaml] == t"1.00".read[Yaml] )
+      . assert(_ == (false, true, true))
+
+      test(m"A mapping is the same mapping with its entries in another order"):
+        val first = t"a: 1\nb: [1, 2]".read[Yaml]
+        val second = t"b: [1, 2]\na: 1".read[Yaml]
+
+        val discernible = summon[Yaml is Discernible]
+
+        (first == second, discernible.hash(first) == discernible.hash(second))
+      . assert(_ == (true, true))
+
+      test(m"Mappings with different entries are different"):
+        t"a: 1\nb: 2".read[Yaml] == t"a: 1\nb: 3".read[Yaml]
+      . assert(_ == false)
+
+      test(m"The order of a mapping's entries can be made significant"):
+        import equalities.representationalYamlEquality
+        val first = t"a: 1\nb: 2".read[Yaml]
+
+        (first == t"b: 2\na: 1".read[Yaml], first == t"a: 1\nb: 2".read[Yaml])
+      . assert(_ == (false, true))
 
     suite(m"Plain scalar parsing"):
       test(m"Parse a plain integer"):
@@ -122,27 +148,27 @@ object Tests extends Suite("yaml", m"Ypsiloid Tests"):
 
       test(m"Parse a float"):
         t"3.1415".read[Yaml].as[Float]
-      . assert(_ == 3.1415f)
+      . assert(_.coincides(3.1415f))
 
       test(m"Parse a double"):
         t"3.1415926".read[Yaml].as[Double]
-      . assert(_ == 3.1415926)
+      . assert(_.coincides(3.1415926))
 
       test(m"Parse a negative float"):
         t"-2.5".read[Yaml].as[Double]
-      . assert(_ == -2.5)
+      . assert(_.coincides(-2.5))
 
       test(m"Parse positive infinity"):
         t".inf".read[Yaml].as[Double]
-      . assert(_ == Double.PositiveInfinity)
+      . assert(_.coincides(Double.PositiveInfinity))
 
       test(m"Parse negative infinity"):
         t"-.inf".read[Yaml].as[Double]
-      . assert(_ == Double.NegativeInfinity)
+      . assert(_.coincides(Double.NegativeInfinity))
 
       test(m"Parse NaN"):
         t".nan".read[Yaml].as[Double]
-      . assert(_.isNaN)
+      . assert(_.nan)
 
       test(m"Parse true"):
         t"true".read[Yaml].as[Boolean]
@@ -624,11 +650,11 @@ object Tests extends Suite("yaml", m"Ypsiloid Tests"):
 
       test(m"!!float forces an integer value to a decimal"):
         t"!!float 7".read[Yaml].as[Double]
-      . assert(_ == 7.0)
+      . assert(_.coincides(7.0))
 
       test(m"!!float forces a quoted-string value to a decimal"):
         t"!!float \"3.14\"".read[Yaml].as[Double]
-      . assert(_ == 3.14)
+      . assert(_.coincides(3.14))
 
       test(m"!!bool forces a quoted-string value to a boolean"):
         t"!!bool \"true\"".read[Yaml].as[Boolean]
@@ -811,7 +837,8 @@ object Tests extends Suite("yaml", m"Ypsiloid Tests"):
       . assert(!_)
 
       test(m"Equal sequences hash to the same value"):
-        t"[1, 2, 3]".read[Yaml].hashCode == t"[1, 2, 3]".read[Yaml].hashCode
+        val discernible = summon[Yaml is Discernible]
+        discernible.hash(t"[1, 2, 3]".read[Yaml]) == discernible.hash(t"[1, 2, 3]".read[Yaml])
       . assert(identity)
 
     suite(m"Type errors"):
@@ -834,7 +861,7 @@ object Tests extends Suite("yaml", m"Ypsiloid Tests"):
 
       test(m"Encode a Double"):
         3.14.in[Yaml].as[Double]
-      . assert(_ == 3.14)
+      . assert(_.coincides(3.14))
 
       test(m"Encode a Boolean"):
         true.in[Yaml].as[Boolean]

@@ -35,4 +35,4 @@ package bitumen
 import anticipation.*
 import vacuous.*
 
-case class UnixUser(value: Int, name: Optional[Text] = Unset)
+case class UnixUser(value: Int, name: Optional[Text] = Unset) derives Discernible

@@ -36,7 +36,7 @@ import scala.annotation.targetName
 import scala.collection.immutable.Seq
 
 import soundness.*
-import denominative.dysasymptotics.linearAccess // the suite indexes small fixture lists
+import proscenium.dysasymptotics.linearAccess // the suite indexes small fixture lists
 
 // Adversaria's accessors are panopticon lenses (#490), which puts `panopticon.Filter` on this
 // classpath. This suite is `package facsimile`, but a package member declared in another file
@@ -57,7 +57,7 @@ import _root_.java.util.zip as juz
 import _root_.javax.crypto as jc
 import _root_.javax.crypto.spec as jcs
 import pneumatic.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // These fixtures assemble PDF and font byte streams from many small pieces. A `Concatenable`
 // result is fresh, so joining two `Data` values means freezing once at the join; this keeps the
@@ -1200,8 +1200,8 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
                   Universal.cast[Data](data).utf8
 
           case _ =>
-            scala.collection.immutable.List()
-      . assert(_ == scala.collection.immutable.List(t"A", -500.0, t"B"))
+            List[Double | Text]()
+      . assert(_ == List[Double | Text](t"A", -500.0, t"B"))
 
       test(m"unknown operators survive as Unrecognized"):
         operators(t"BX /x 7 fancyNewOp EX")
@@ -1831,7 +1831,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
             t"<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 100 100] >>".in[Data],
             t"<< /Type /Page /Parent 2 0 R >>".in[Data] )
 
-        document(List.concat(standard, objects)*)
+        document(standard + objects*)
 
       test(m"a named destination resolves through the name tree"):
         val doc = navigable

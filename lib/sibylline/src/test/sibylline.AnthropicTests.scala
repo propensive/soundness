@@ -33,7 +33,7 @@
 package sibylline
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
 
 import charsets.utf8Charset
 import codepages.utf8Codepage
@@ -153,7 +153,7 @@ class FakeModel(route: (Http.Method, Text, Int) -> Http.Response) extends Http.B
     route(method, path, attempt)
 
 // A structured answer type for these tests; `Verdict` is a probably name in the umbrella.
-case class Appraisal(ticker: Text, rating: Text)
+case class Appraisal(ticker: Text, rating: Text) derives Discernible
 
 object AnthropicTests extends Suite("anthropic", m"Anthropic dialect tests"):
   import Llm.{Content, Role, Stop, Usage}
@@ -313,7 +313,7 @@ object AnthropicTests extends Suite("anthropic", m"Anthropic dialect tests"):
       given fake: FakeModel = FakeModel((_, _, _) => FakeModel.reply(FakeModel.streamed))
 
       val reply = target.session(llm.stream(t"go").reply())
-      (reply.text, reply.usage, reply.id, reply.stop)
+      (reply.text, reply.usage, reply.id.let(_.text), reply.stop)
     . assert(_ == (t"fjord of Norway", Usage(11, 9), t"msg_2", Stop.Ended))
 
     test(m"streamed deltas arrive incrementally"):

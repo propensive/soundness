@@ -89,7 +89,7 @@ object WebAuthn:
       case Reason.Signature             => m"the signature did not verify"
       case Reason.Counter               => m"the signature counter did not advance"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Malformed(detail: Text)     extends Reason(1)
       case Ceremony(found: Text)       extends Reason(2)
       case Challenge                   extends Reason(3)
@@ -129,7 +129,7 @@ object WebAuthn:
 
   // The bytes a ceremony's answer must echo. A challenge is for one ceremony: it is kept on
   // the server between sending the options and checking the answer, and then discarded.
-  case class Challenge(bytes: Data)
+  case class Challenge(bytes: Data) derives Discernible
 
   // What an attestation established about the authenticator that made a credential.
   enum Attestation:

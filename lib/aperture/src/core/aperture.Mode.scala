@@ -42,6 +42,11 @@ package aperture
 // an `Openable` instance interrogates `atoms` (e.g. `mode.atoms.has(Read)`) to translate
 // the mode into whatever operational terms its backend needs, such as OS open flags. Atomic
 // modes are global values, compared by reference.
+object Mode:
+  // By reference: an atomic mode is a global value, and a composite one is told by its atoms.
+  given discernible: [mode <: Mode] => (mode is Discernible) =
+    scala.Universal.cast[mode is Discernible](proscenium.equalities.identityEquality[AnyRef])
+
 class Mode:
   type Grants <: Grant
 

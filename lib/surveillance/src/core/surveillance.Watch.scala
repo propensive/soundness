@@ -46,6 +46,7 @@ import spectacular.*
 import turbulence.*
 import vacuous.*
 import zephyrine.*
+import murmuration.to
 
 object Watch:
   // Any traversable collection of paths — a native `List(…)` literal or a stdlib `Iterable`.
@@ -85,7 +86,7 @@ object Watch:
 
   // WatchError → Watch.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case LimitExceeded     extends Reason(1)
       case Nonexistent       extends Reason(2)
       case NotDirectory      extends Reason(3)
@@ -103,7 +104,7 @@ object Watch:
   extends fulminate.Error(98, 1, reason.number)(m"the path could not be watched because $reason")
 
   // WatchEvent → Watch.Event
-  enum Event:
+  enum Event derives Discernible:
     case NewFile(dir: Text, file: Text)
     case NewDirectory(dir: Text, directory: Text)
     case Modify(dir: Text, file: Text)
@@ -128,7 +129,7 @@ object Watch:
   // tree has stopped changing for the requested interval.
   case class Batch(events: List[Watch.Event]):
     // Every path touched in the batch, once each, in first-occurrence order.
-    def paths[directory](using (directory is Instantiable across Paths from Text)^)
+    def paths[directory: Discernible](using (directory is Instantiable across Paths from Text)^)
     :   List[directory] =
 
       events.map(_.path[directory]).distinct

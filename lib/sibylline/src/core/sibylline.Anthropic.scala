@@ -422,7 +422,7 @@ object Anthropic:
   object Batch:
     // Where a batch is in its life on the wire. Decoding is total: a status this vocabulary
     // does not model keeps its code.
-    enum Status:
+    enum Status derives Discernible:
       case Processing, Canceling, Ended
       case Other(code: Text)
 

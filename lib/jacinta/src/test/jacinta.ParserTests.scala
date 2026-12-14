@@ -55,7 +55,7 @@ import filesystemOptions.dereferenceSymlinks
 import filesystemOptions.createParents
 
 import filesystemBackends.javaBaseFilesystem
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // A record with one string, read directly, and never through the AST.
 case class Verse(line: Text)
@@ -78,7 +78,7 @@ case class Lengths
     troilusCressida:    Int,
     merchantOfVenice:   Int,
     theTempestActFive:  Int,
-    loveLaboursLostTwo: Int )
+    loveLaboursLostTwo: Int ) derives Discernible
 
 object Lengths:
   given parsable: Lengths is Json.Parsable = Json.Parsable.derived
@@ -154,7 +154,7 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
           t"-0.000000000000000000000000000000000000000000000000000000000000000000000000000001"
           . read[Json.Ast]
         Universal.cast[Bcd](raw).toDouble
-      . assert(_ == -1.0e-78)
+      . assert(_.coincides(-1.0e-78))
 
       test(m"Parse 20e1"):
         t"20e1".read[Json.Ast]
@@ -269,51 +269,64 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
 
     suite(m"Hole-mode parsing"):
 
-      def shape(node: Any): Any = node.asMatchable match
+      // A hole-mode tree written out as text, so that it can be compared: `_` for a hole, a
+      // number array as `[…]`, an object as `{key:value,…}` and an array as `[…]`.
+      def shape(node: Any): Text = node.asMatchable match
         case nums: scala.Array[Double] @unchecked =>
           // Number-only array: recover Long for whole values, Double for the rest.
-          Array.unsafeFrozen(nums).to[List].map: d =>
+          scala.Predef.wrapDoubleArray(nums).toList.map: d =>
             if d.isWhole && d >= Long.MinValue.toDouble && d <= Long.MaxValue.toDouble
-            then d.toLong
-            else d
+            then Universal.toString(d.toLong)
+            else Universal.toString(d)
+          . mkString("[", ",", "]").tt
         case arr: Array[?] @unchecked =>
           val raw = arr.stdlib.toList
+          // An array has an odd length, padded where it would otherwise be even.
           if (raw.size & 1) == 0 then
             // Object: alternating key/value
-            val keys = (0 until raw.size/2).toList.map(i => Universal.cast[String](raw(i*2)))
-            val values = (0 until raw.size/2).toList.map(i => shape(raw(i*2 + 1)))
-            (keys, values)
+            (0 until raw.size/2).toList.map: i =>
+              Universal.cast[String](raw(i*2))+":"+shape(raw(i*2 + 1)).s
+            . mkString("{", ",", "}").tt
           else
-            // Array: strip sentinel pad if present
-            val elems =
-              if raw.nonEmpty && Universal.cast[AnyRef](raw.last) == Json.Ast.arrayPad
-              then raw.init else raw
-            elems.map(shape)
-        case other => other
+            // A mixed array of even length carries a pad as its last element, which is not one
+            // of its elements: it is told by its identity, as `arrayElements` tells it.
+            val elements =
+              if raw.nonEmpty && Universal.eq(Universal.cast[AnyRef](raw.last), Json.Ast.arrayPad)
+              then raw.init
+              else raw
+
+            elements.map(shape(_).s).mkString("[", ",", "]").tt
+        case Unset         => t"_"
+        case text: String  => ("\""+text+"\"").tt
+        case other         => Universal.toString(other).tt
 
       test(m"Hole as a top-level value"):
         shape(Json.Ast.parse(bytes(t"\u0000"), holes = true))
-      . assert(_ == Unset)
+      . assert(_ == t"_")
 
       test(m"Hole as an array element"):
         shape(Json.Ast.parse(bytes(t"[\u0000]"), holes = true))
-      . assert(_ == List(Unset))
+      . assert(_ == t"[_]")
+
+      test(m"Hole in a mixed array of even length"):
+        shape(Json.Ast.parse(bytes(t"[\u0000, \"Hamlet\"]"), holes = true))
+      . assert(_ == t"[_,\"Hamlet\"]")
 
       test(m"Hole as an object value"):
         shape(Json.Ast.parse(bytes(t"""{"a": \u0000 }"""), holes = true))
-      . assert(_ == (List("a"), List(Unset)))
+      . assert(_ == t"{a:_}")
 
       test(m"Hole as an object rest, no other entries"):
         shape(Json.Ast.parse(bytes(t"{\u0000}"), holes = true))
-      . assert(_ == (List("\u0000"), List(Unset)))
+      . assert(_ == t"{\u0000:_}")
 
       test(m"Hole as an object rest after literal entry"):
         shape(Json.Ast.parse(bytes(t"""{"a": 1, \u0000 }"""), holes = true))
-      . assert(_ == (List("a", "\u0000"), List(1L, Unset)))
+      . assert(_ == t"{a:1,\u0000:_}")
 
       test(m"Hole inside a string is preserved"):
         shape(Json.Ast.parse(bytes(t""" "x\u0000y" """), holes = true))
-      . assert(_ == "x\u0000y")
+      . assert(_ == t"\"x\u0000y\"")
 
       test(m"Plain mode rejects a value-position hole"):
         capture[Parse.Error](Json.Ast.parse(bytes(t"\u0000")))
@@ -455,7 +468,7 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
       // stored as a raw packed BCD-Long that `double`/`long` then misread.
       test(m"Boxed fractional element decodes to its scalar Double"):
         t"""["x", 1016.865234375]""".read[Json].root.arrayElement(1).double
-      . assert(_ == 1016.865234375)
+      . assert(_.coincides(1016.865234375))
 
       test(m"Boxed multi-digit integer element decodes to its scalar Long"):
         t"""["x", 12345678901234]""".read[Json].root.arrayElement(1).long
@@ -465,13 +478,13 @@ object ParserTests extends Suite("json-parser", m"Jacinta JSON parser tests"):
       // already correct — guard it against regressions.
       test(m"Pre-boxed fractional element decodes to its scalar Double"):
         t"""[1016.865234375, "x"]""".read[Json].root.arrayElement(0).double
-      . assert(_ == 1016.865234375)
+      . assert(_.coincides(1016.865234375))
 
       // The purely-numeric (unboxed Array[Long]) path was also already
       // correct — guard it too.
       test(m"Unboxed fractional array element decodes to its scalar Double"):
         t"""[1016.865234375]""".read[Json].root.arrayElement(0).double
-      . assert(_ == 1016.865234375)
+      . assert(_.coincides(1016.865234375))
 
     // Strings of every length up to 150 bytes, with one thing which is not plain ASCII at
     // every place in each, and each begun at each of eight alignments: every point at which a

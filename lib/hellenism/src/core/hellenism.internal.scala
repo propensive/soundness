@@ -39,6 +39,7 @@ import contingency.*
 import distillate.*
 import fulminate.*
 import gigantism.*
+import murmuration.map
 import prepositional.*
 import serpentine.*
 import spectacular.*
@@ -80,13 +81,13 @@ object internal extends Hellenism2:
     // `into opaque type Text` literal is rechecked into a spurious `Text^…` (which fails); building
     // the `Text`s at runtime from lifted `String`s keeps the opaque out of the rechecked tree.
     val rootString: String = path.root.s
-    val descentStrings = path.descent.map(_.s).toList
+    val descentStrings: List[String] = path.descent.map(_.s).to(List)
 
     val resource =
       ' {
           Resource:
             Path[Classpath, Classpath.type, Tuple]
-              ( ${Term(rootString)}.tt, (${Term(descentStrings)}.map(_.tt)).to(List) )
+              ( ${Term(rootString)}.tt, ${Term(descentStrings)}.map(_.tt) )
         }
 
     Type.Refinement(Type[Resource], "Locus".tt, Type.Constant(name)).absolve match

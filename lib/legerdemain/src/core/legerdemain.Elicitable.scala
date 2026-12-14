@@ -39,6 +39,7 @@ import gossamer.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
+import murmuration.to
 
 trait Elicitable2:
   given decodable: [value: Encodable in Text] => value is Elicitable:

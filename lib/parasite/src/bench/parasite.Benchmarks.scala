@@ -38,7 +38,7 @@ import scala.quoted.*
 import ambience.*, environments.javaBaseEnvironment, systems.javaBaseSystem
 import anticipation.*
 import contingency.*, strategies.throwUnsafely
-import denominative.*, dysasymptotics.linearSize
+import denominative.*, proscenium.dysasymptotics.linearSize
 import fulminate.*, errorDiagnostics.emptyDiagnostics
 import gossamer.*
 import hellenism.*, classloaders.threadContextClassloader
@@ -51,6 +51,7 @@ import symbolism.*
 import temporaryDirectories.systemTemporaryDirectory
 import vacuous.*
 import zephyrine.*
+import murmuration.to
 
 import probates.panicProbate
 

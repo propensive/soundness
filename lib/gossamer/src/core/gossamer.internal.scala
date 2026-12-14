@@ -57,7 +57,7 @@ object internal:
   // double-newlines into single newlines for multi-line literals.
   private def textInterpolator
     ( context:    Term of StringContext,
-      insertions: Term of Seq[Any],
+      insertions: Term of Variadic[Any],
       normalize:  Boolean )
   :   Macro[Text] =
 
@@ -72,7 +72,7 @@ object internal:
         case TextEscapes.Error(msg) => halt(msg)
 
     val insertionTerms: List[Term of Any] = insertions.absolve match
-      case Term.Varargs(terms) => proscenium.List.iterator(terms).toList
+      case Term.Variadic(terms) => proscenium.List.iterator(terms).toList
 
     val showedInsertions: List[Term of String] = insertionTerms.map: term =>
       term.absolve match
@@ -112,10 +112,10 @@ object internal:
       '{anticipation.Text($concatenation)}
 
 
-  def t(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Text] =
+  def t(context: Term of StringContext, insertions: Term of Variadic[Any]): Macro[Text] =
     textInterpolator(context, insertions, normalize = false)
 
-  def txt(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Text] =
+  def txt(context: Term of StringContext, insertions: Term of Variadic[Any]): Macro[Text] =
     textInterpolator(context, insertions, normalize = true)
 
   object opaques:
@@ -125,6 +125,9 @@ object internal:
     opaque type Grapheme = String
 
     object Grapheme:
+      given discernible: Grapheme is Discernible =
+        Universal.cast[Grapheme is Discernible](summon[String is Discernible])
+
       def apply(string: String): Grapheme = string
 
       given showable: Grapheme is Showable = grapheme => grapheme.tt
@@ -189,6 +192,9 @@ object internal:
         def concat(left: Ascii, right: Ascii): Ascii = textual.concat(left, right)
 
       extension (ascii: Ascii) def bytes: Data = ascii
+
+      // The instance is named, for here an `Ascii` is seen as the bytes it is made of.
+      given affixable: (Ascii is Affixable by Text) = affixableTextual[Ascii](using textual)
 
       given textual: Ascii is Textual:
         type Result = Byte
@@ -311,9 +317,9 @@ object internal:
           Array.unsafeFrozen:
             java.util.Arrays.copyOfRange(Universal.cast[scala.Array[Byte]](ascii), start, end).nn
 
-  def ascii(context: Term of StringContext, parts: Term of Seq[Ascii]): Macro[Ascii] =
+  def ascii(context: Term of StringContext, parts: Term of Variadic[Ascii]): Macro[Ascii] =
     val dynamicParts: List[Term of Ascii] = parts.absolve match
-      case Term.Varargs(parts) => proscenium.List.iterator(parts).toList
+      case Term.Variadic(parts) => proscenium.List.iterator(parts).toList
 
     val literalParts: List[String] =
       context.value.or:
@@ -326,7 +332,7 @@ object internal:
     // Deliberate stdlib opt-out: this file works in `sci.List` (imported above), so the opaque
     // `origins` list bridges at this boundary.
     val staticParts: List[Term of Ascii] = literalParts.zip(origins.stdlib).map: (part, origin) =>
-      val bytes: Array[Expr[Byte]]^{} = part.tt.chars.indexed.remap: (char, ordinal) =>
+      val bytes: Array[Term of Byte]^{} = part.tt.chars.indexed.remap: (char, ordinal) =>
         if char >= 128 then
           val position =
             contextual.Interpolation.sourcePosition
@@ -335,10 +341,9 @@ object internal:
 
           halt(42, 2, m"$char is not a valid ASCII character", position)
 
-        // An `Expr`, as `Array.quoted` takes its elements.
-        Expr[Byte](char.toByte)
+        Term[Byte, Byte](char.toByte)
 
-      '{Ascii(${Array.quoted(bytes)})}
+      '{Ascii(${Term.array[Byte](bytes*)})}
 
     def recur(first: List[Term of Ascii], second: List[Term of Ascii], term: Term of Ascii)
     :   Term of Ascii =

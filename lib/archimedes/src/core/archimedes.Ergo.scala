@@ -49,7 +49,7 @@ import vacuous.*
 
 import Mathml.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // A parser for "ergo": a one-line shorthand for Presentation MathML that emits
 // `archimedes` nodes. The whole expression is delimited by a bracket pair; the
@@ -533,7 +533,7 @@ object Ergo:
 
   // Ergo.Error → Ergo.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Empty                    extends Reason(1)
       case BadOpener(char: Char)    extends Reason(2)
       case Unclosed(expected: Char) extends Reason(3)

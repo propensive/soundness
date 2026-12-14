@@ -38,9 +38,9 @@ import randomization.seededRandomization
 import strategies.throwUnsafely
 given Seed = Seed(1L)
 
-case class Point(x: Int, y: Int)
+case class Point(x: Int, y: Int) derives Discernible
 
-enum Colour:
+enum Colour derives Discernible:
   case Red, Green, Blue
 
 given pointRandomizable: Point is Randomizable = Randomizable.derived

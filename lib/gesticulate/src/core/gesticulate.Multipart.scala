@@ -45,9 +45,10 @@ import rudiments.*
 import turbulence.*
 import vacuous.*
 import zephyrine.*
+import murmuration.to
 
 object Multipart:
-  enum Disposition:
+  enum Disposition derives Discernible:
     case Inline, Attachment, FormData
 
   // A multipart body is bulk by nature: let the cursor's fills grow from the staging block
@@ -274,7 +275,7 @@ object Multipart:
 
   // MultipartError → Multipart.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Expected(char: Char) extends Reason(1)
       case StreamContinues      extends Reason(2)
       case BadBoundaryEnding    extends Reason(3)

@@ -32,12 +32,10 @@
                                                                                                   */
 package hyperbole
 
-import scala.collection.mutable
-
 import ambience.*
 import anticipation.*
 import contingency.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import denominative.z
 import digression.*
 import distillate.*
@@ -51,6 +49,7 @@ import rudiments.*
 import serpentine.*
 import turbulence.*
 import vacuous.*
+import murmuration.to
 
 import StackTrace.Frame.Kind
 import charsets.utf8Charset
@@ -97,9 +96,9 @@ object StackResolver:
 // directory in scope, which is therefore the root the code was compiled under.
 class StackResolver(using classloader: Classloader, working: WorkingDirectory)
 extends StackTrace.Resolver:
-  private val tastyFiles: mutable.HashMap[Text, Optional[Tasty.File]] = mutable.HashMap()
-  private val sourceFiles: mutable.HashMap[Text, Optional[Sequence[Text]]] = mutable.HashMap()
-  private val smaps: mutable.HashMap[Text, Optional[Smap]] = mutable.HashMap()
+  private val tastyFiles: Registry.Shared[Text, Optional[Tasty.File]] = Registry.Shared()
+  private val sourceFiles: Registry.Shared[Text, Optional[Sequence[Text]]] = Registry.Shared()
+  private val smaps: Registry.Shared[Text, Optional[Smap]] = Registry.Shared()
   private val tastyFilesMutex: Mutex = Mutex()
   private val sourceFilesMutex: Mutex = Mutex()
   private val smapsMutex: Mutex = Mutex()
@@ -128,6 +127,8 @@ extends StackTrace.Resolver:
             // frame's owner, but only the compiled name can name the frame itself.
             if definition.kind == Kind.Class then
               val name = StackResolver.display(definition.name)
+              // a definition has a handful of owners
+              import proscenium.dysasymptotics.linearEdit
               ((chain :+ name).join(t"."), frame.method.method)
             else
               (chain.join(t"."), StackResolver.display(definition.name))
@@ -153,7 +154,11 @@ extends StackTrace.Resolver:
   // Mandible does the reading.
   private def smap(name: Text): Optional[Smap] =
     if name.s.isEmpty then Unset
-    else smapsMutex(smaps.getOrElseUpdate(name, loadSmap(name)))
+    else smapsMutex:
+      if smaps(_.defines(name)) then smaps(_.fetch(name, Unset)) else
+        val loaded = loadSmap(name)
+        smaps(_(name) = loaded)
+        loaded
 
   private def loadSmap(name: Text): Optional[Smap] =
     val resource = (name.s.replace('.', '/').nn+".class").tt
@@ -183,7 +188,11 @@ extends StackTrace.Resolver:
 
   private def tastyFile(name: Text): Optional[Tasty.File] =
     if name.s.isEmpty then Unset
-    else tastyFilesMutex(tastyFiles.getOrElseUpdate(name, load(name.s)))
+    else tastyFilesMutex:
+      if tastyFiles(_.defines(name)) then tastyFiles(_.fetch(name, Unset)) else
+        val loaded = load(name.s)
+        tastyFiles(_(name) = loaded)
+        loaded
 
   // TASTy is written once per top-level class, so a frame in a nested, anonymous or module class
   // resolves through the outermost class enclosing it, which is what stripping `$`-separated
@@ -208,10 +217,12 @@ extends StackTrace.Resolver:
   // line by number, which is O(1) here and would be a linear walk on a list.
   private def lines(path: Text): Optional[Sequence[Text]] =
     sourceFilesMutex:
-      sourceFiles.getOrElseUpdate
-        ( path,
-          file(path).let: file =>
-            safely(file.read[Text].cut(t"\n").to[Sequence]) )
+      if sourceFiles(_.defines(path)) then sourceFiles(_.fetch(path, Unset)) else
+        val read = file(path).let: file =>
+          safely(file.read[Text].cut(t"\n").to[Sequence])
+
+        sourceFiles(_(path) = read)
+        read
 
   // A path recorded relative to `-sourceroot` resolves against the working directory, as the
   // compiler resolves it when unpickling. Not `Path#resolve`, whose result captures the tactic it

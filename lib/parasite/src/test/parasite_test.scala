@@ -1462,7 +1462,9 @@ object Tests extends Suite("threads", m"Parasite tests"):
         supervise:
           val rounds = 50
           var allOk = true
-          (1 to rounds).each: _ =>
+          // A method, and not the lambda itself: `each` inlines its lambda, and the tasks made
+          // in one inlined here would lose the capture sets inferred for them.
+          def attempt(): Unit =
             val promise = Promise[Int]()
             val barrier = juc.CyclicBarrier(10)
             val winners = juca.AtomicInteger(0)
@@ -1475,6 +1477,8 @@ object Tests extends Suite("threads", m"Parasite tests"):
                 catch case _: Async.Error => ()
             tasks.each(_.await())
             if winners.get() != 1 then allOk = false
+
+          (1 to rounds).each(_ => attempt())
           allOk
       . assert(_ == true)
 

@@ -34,28 +34,31 @@ package proscenium
 
 // When two values are the same. `Discernible` extends it with a hash which agrees, and is what
 // a `Map` keeps its keys by; an `Equatable` alone serves whatever compares and never hashes.
-// The instance found for any type, unless another is given for it, is the universal one.
+// A type has equality only by an instance given for it, or derived; `Universal` is `==` and
+// `##`, taken on trust where it is named, and never found.
 object Equatable:
   // One instance for every type, which reads nothing of the type it is asked for: `==`, and
   // `##`, the equality and the hash the standard library's maps use. It is taken on trust
   // that the two agree for the type, as the language requires of every `equals` and
   // `hashCode`.
   object Universal extends Discernible.Derived[Any]:
-    def digest(value: Any): Long = value.##.toLong
-    def hash(value: Any): Long = Discernible.finish(value.##.toLong)
+    def digest(value: Any): Long = scala.Universal.hash(value).toLong
+    def hash(value: Any): Long = Discernible.finish(scala.Universal.hash(value).toLong)
 
     def hash(value: Any, seed: Long): Long =
-      Discernible.finish(Discernible.step(seed, value.##.toLong))
+      Discernible.finish(Discernible.step(seed, scala.Universal.hash(value).toLong))
 
-    def equal(left: Any, right: Any): Boolean = left == right
-    def residual(left: Any, right: Any): Boolean = left == right
+    def equal(left: Any, right: Any): Boolean = scala.Universal.equal(left, right)
+    def residual(left: Any, right: Any): Boolean = scala.Universal.equal(left, right)
     private[proscenium] override def native: Boolean = true
 
-  // Typed as a `Discernible`, and not as the `Equatable` it also is: an instance given for a
-  // type is then chosen over this one whichever of the two is asked for, where a universal
-  // `Equatable` would be ambiguous with every `Discernible` given in a companion.
-  given universal: [value] => (value is Discernible) =
-    scala.Universal.cast[value is Discernible](Universal)
+  // The instance of a union which no other serves: of one type with types of a single value
+  // each, such as an `Optional`, it is made from that one type's; of types with distinct
+  // runtime classes, it compares member by member (see `Discernible.fallback`). For any other
+  // type it is a compile error which names the type. It is typed as a `Discernible`, and not
+  // as the `Equatable` it also is, so that an instance given for a type is chosen over it
+  // whichever of the two is asked for.
+  inline given unions: [value] => (value is Discernible) = ${Discernible.fallback[value]}
 
   def apply[value](lambda: (value, value) -> Boolean): value is Equatable = new Equatable:
     type Self = value

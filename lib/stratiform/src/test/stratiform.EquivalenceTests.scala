@@ -38,7 +38,8 @@ import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
 import Tel.given
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 // The differential property issue #1694 proposes: for a document and a schema
 // derived from the corresponding Scala type, decoding through the codecs must
@@ -82,7 +83,7 @@ object EquivalenceTests extends Suite("tel-equivalence", m"Stratiform schema/cod
   // `expected`; type assignment against `schema` accrues nothing and its
   // scalar projection matches `oracle`; and the encoded form of `expected`
   // decodes back and validates cleanly too.
-  private inline def equivalent[value](document: Text, schema: Tels, expected: value,
+  private inline def equivalent[value: Discernible](document: Text, schema: Tels, expected: value,
       oracle: scala.collection.immutable.List[(String, String)])
     ( using value is Tel.Parsable, value is Tel.Decodable, value is Tel.Encodable )
   :   Boolean =

@@ -152,7 +152,7 @@ object SettingTests extends Suite("cli-settings", m"Setting tests"):
 
       given system: System = fixedSystem()
       Port()(using completion)
-      List.from(completion.flags.keySet).map(_.name)
+      completion.flags(_.keys).to[List].map(_.name)
     . assert(_ == List(t"port"))
 
     test(m"Reading a setting records its environment variable for help"):

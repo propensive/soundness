@@ -42,8 +42,8 @@ import Tel.given
 // crossing between a `Framed from Reply to Request` and its mirror image, messages queued before
 // any is read, and the two ways a record can be unreadable.
 object FramedTests extends Suite("tel-framed", m"Stratiform framed duplex tests"):
-  case class Request(id: Int, text: Text) derives CanEqual
-  case class Reply(id: Int, length: Int) derives CanEqual
+  case class Request(id: Int, text: Text) derives Discernible
+  case class Reply(id: Int, length: Int) derives Discernible
 
   // The next message, or a failure: a test that reads expects one to be there.
   def receive[message](messages: Iterator[message]): message =

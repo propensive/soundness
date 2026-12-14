@@ -33,7 +33,7 @@
 package gossamer
 
 import scala.annotation.unchecked.uncheckedVariance
-import scala.collection.mutable.{ArrayBuffer, HashMap as MutMap, LinkedHashSet}
+import scala.collection.mutable.{ArrayBuffer, HashMap as MutMap}
 
 import anticipation.*
 import vacuous.*
@@ -147,17 +147,18 @@ object Dictionary:
   // keys. Insertion order is preserved so the slot mapping is stable
   // across runs with the same input.
   private def autoAlphabet[value](pairs: List[(Text, value)]): Alphabet =
-    val chars = LinkedHashSet[Char]()
+    val seen = Pool[Char]()
+    val chars = new java.lang.StringBuilder()
 
     List.iterator(pairs).foreach: (key, _) =>
       val s = key.s
       var i = 0
 
       while i < s.length do
-        chars += s.charAt(i)
+        if seen.admit(s.charAt(i)) then chars.append(s.charAt(i))
         i += 1
 
-    Alphabet.of(chars.mkString)
+    Alphabet.of(Universal.toString(chars))
 
   // Internal: assemble flat children/values arrays from a sequence of
   // (key, value) pairs, then (optionally) compute Aho-Corasick failure

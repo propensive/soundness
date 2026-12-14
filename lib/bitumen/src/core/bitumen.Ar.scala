@@ -109,11 +109,11 @@ object Ar:
   // The kinds of member a GNU archive holds, told apart only by name — `ar` has no type field.
   // Debian's `.deb` uses `Regular` exclusively; the other two appear in `.a` static libraries,
   // which nest inside the `data.tar` of every `-dev` package.
-  enum Role:
+  enum Role derives Discernible:
     case Regular, SymbolTable, NameTable
 
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case BadMagic(actual: Data) extends Reason(1)
       case BadTerminator(actual: Data) extends Reason(2)
       case BadDecimal(field: Text, data: Data) extends Reason(3)

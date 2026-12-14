@@ -33,7 +33,7 @@
 package dendrology
 
 import soundness.*
-import denominative.dysasymptotics.{linearAccess, linearSize} // the suite counts and indexes small rendered lists
+import proscenium.dysasymptotics.{linearAccess, linearSize} // the suite counts and indexes small rendered lists
 
 import strategies.throwUnsafely
 import textMetrics.uniformMetric

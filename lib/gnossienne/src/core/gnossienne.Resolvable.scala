@@ -45,7 +45,8 @@ object Resolvable:
   def apply[result](store: -> Set[result])[operand]
     ( using annotated:   result is Annotated by primary,
             dereference: result is Dereferenceable to operand,
-            encodable:   operand is Encodable in Text )
+            encodable:   operand is Encodable in Text,
+            discernible: operand is Discernible )
   :   result is Resolvable by operand raises Reference.Error =
 
     new Resolvable:

@@ -32,7 +32,6 @@
                                                                                                   */
 package obligatory
 
-import java.util.concurrent as juc
 
 import scala.annotation.*
 import scala.quoted.*
@@ -61,16 +60,20 @@ object JsonRpc:
   // Requests in flight, by correlation id. Concurrent and self-evicting: the requesting thread
   // registers, and a reader on another thread completes and removes — a plain `HashMap` races,
   // and entries that are never removed leak for the lifetime of the process.
-  private val promises: juc.ConcurrentHashMap[Text | Int, Promise[Json]] = juc.ConcurrentHashMap()
+  //
+  // An id is a text or a number, never both, and each compares itself.
+  private given correlation: ((Text | Int) is Discernible) =
+    scala.Universal.cast[(Text | Int) is Discernible](proscenium.Equatable.Universal)
+
+  private val promises: Registry.Shared[Text | Int, Promise[Json]] = Registry.Shared()
 
   // Faults for requests answered with an `error` member. An error response carries no result to
   // fulfil the promise with, so the fault is recorded here and the promise cancelled; `outcome`
   // pairs the two back together for the caller awaiting the request.
-  private val faults: juc.ConcurrentHashMap[Text | Int, Failure] = juc.ConcurrentHashMap()
+  private val faults: Registry.Shared[Text | Int, Failure] = Registry.Shared()
 
-  private def claim(id: Text | Int): Optional[Promise[Json]] = promises.remove(id) match
-    case null                   => Unset
-    case promise: Promise[Json] => promise
+  private def claim(id: Text | Int): Optional[Promise[Json]] = promises: promises =>
+    promises.pull(id, Unset)
 
   // The dispatcher closes over the interface alone, so it may be called from a task when the
   // interface is pure or shared.
@@ -93,14 +96,15 @@ object JsonRpc:
       Json.DecodableDerivation.derived
 
   case class Request(jsonrpc: Text, method: Text, params: Json, id: Optional[Json])
-  case class Response(jsonrpc: Text, result: Json, id: Optional[Json])
+  derives Discernible
+  case class Response(jsonrpc: Text, result: Json, id: Optional[Json]) derives Discernible
 
   object Failure:
     given decodable: Failure is Json.Decodable =
       given tactic: Tactic[Json.Error] = ThrowTactic()
       Json.DecodableDerivation.derived
 
-  case class Failure(code: Int, message: Text, data: Optional[Json] = Unset)
+  case class Failure(code: Int, message: Text, data: Optional[Json] = Unset) derives Discernible
 
   // A specification-correct error response: the fault is carried in the `error` member (not
   // `result`), and `id` echoes the failing request's id — as an explicit JSON `null`, as the
@@ -126,7 +130,7 @@ object JsonRpc:
   def call(target: JsonRpc, method: Text, payload: Json): Pending =
     val uuid = Uuid()(using capricious.Random.secure).text
     val promise: Promise[Json] = Promise()
-    promises.put(uuid, promise)
+    promises(_(uuid) = promise)
 
     target.put(Request("2.0", method, payload, uuid.in[Json]).in[Json])
     Pending(uuid, promise)
@@ -142,18 +146,18 @@ object JsonRpc:
       case async: Async.Error =>
         given Diagnostics = async.diagnostics
 
-        faults.remove(pending.id) match
-          case null             => JsonRpc.Error(JsonRpc.Error.Reason.Abandoned)
+        val fault = faults: faults =>
+          faults.pull(pending.id, Unset)
 
-          case failure: Failure =>
-            JsonRpc.Error(JsonRpc.Error.Reason.Failed, failure.code, failure.message)
+        fault.lay(JsonRpc.Error(JsonRpc.Error.Reason.Abandoned)): failure =>
+          JsonRpc.Error(JsonRpc.Error.Reason.Failed, failure.code, failure.message)
 
     . protect(pending.promise.await())
 
   def receive(id: Text, result: Json): Unit = claim(id).let(_.offer(result))
 
   def receiveFailure(id: Text, failure: Failure): Unit =
-    faults.put(id, failure)
+    faults(_(id) = failure)
     claim(id).let(_.cancel())
 
   // Routes a response back to the caller awaiting it. A conformant peer answers with exactly one
@@ -174,7 +178,7 @@ object JsonRpc:
 
     val uuid = Uuid()(using capricious.Random.secure).text
     val promise: Promise[Json] = Promise()
-    promises.put(uuid, promise)
+    promises(_(uuid) = promise)
     import codepages.utf8Codepage
     import formatting.compactJsonFormatting
     import logging.silentLogging

@@ -38,7 +38,7 @@ import scala.collection.immutable.Vector
 import anticipation.*
 import aviation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import escapade.*
 import gossamer.*
 import hieroglyph.*
@@ -53,6 +53,7 @@ import symbolism.*
 import tessellate.*
 import turbulence.*
 import vacuous.*
+import murmuration.to
 
 // The namespace for ultimatum's terminal-interface vocabulary: the layout model (the
 // content-bearing `Pane` tree that `panel`, `strip`, `stack` and `grid` build, the pure `Frame` it
@@ -70,7 +71,7 @@ object Tui:
   // cells in a column align, as in a table), with `gap` blank cells between columns and between
   // rows. The names match the `strip`, `stack` and `grid` constructors that build each, so the
   // value a split carries and the call that produced it read the same.
-  enum Arrangement:
+  enum Arrangement derives Discernible:
     case Stack
     case Strip
     case Grid(columns: Int, gap: Int = 0)
@@ -89,7 +90,7 @@ object Tui:
 
   // The resolved minimum and maximum size of a frame along one axis. An `Unset`
   // maximum is unbounded.
-  case class Limits(min: Int, max: Optional[Int])
+  case class Limits(min: Int, max: Optional[Int]) derives Discernible
 
   // How much of the terminal an interactive layout occupies. `Fullscreen` takes over
   // the terminal via the alternate screen buffer and fills its fixed height;
@@ -102,7 +103,7 @@ object Tui:
   // `top` are zero-based offsets from the enclosing surface's top-left corner;
   // `width` and `height` are cell counts. These are internal layout numbers, so
   // plain `Int`s rather than `Ordinal`s.
-  case class Region(left: Int, top: Int, width: Int, height: Int):
+  case class Region(left: Int, top: Int, width: Int, height: Int) derives Discernible:
     def right: Int = left + width
     def bottom: Int = top + height
 
@@ -417,7 +418,7 @@ object Tui:
     // How an inline block relocates when the terminal is resized. `Block` reads
     // this from context; the default (`TopAfterResize`) is provided in the companion,
     // and a caller overrides it by importing one alternative from `inlineAnchoring`.
-    enum Anchoring:
+    enum Anchoring derives Discernible:
       case BottomDocked    // never switch; clear and re-dock on every resize
       case TopAnchored     // pinned to rows 1..height from the first frame
       case TopAfterResize  // bottom-docked, then top-anchored after the first resize
@@ -438,7 +439,7 @@ object Tui:
 
     // What happens when a frame is shorter than the last. The default
     // (`RedockBottom`) preserves the historic behaviour.
-    enum Shrink:
+    enum Shrink derives Discernible:
       case RedockBottom  // re-dock at the bottom, clearing the rows vacated above
       case KeepTop       // hold the top row and clear below (no re-dock gap)
 
@@ -1460,7 +1461,7 @@ object Tui:
   // these designs mark the scale, and colour the reading by where it sits on it rather than by how
   // far it has come. They differ in *height* as well as width (a thermometer is a column), which is
   // why `Meter` has no default design: the choice changes the layout, so it belongs to the caller.
-  enum Dial:
+  enum Dial derives Discernible:
     case Battery, Thermometer, Needle, Bullet, Column, Ascii
 
     def columnCount: Int = this match
@@ -1517,7 +1518,7 @@ object Tui:
             if filled <= 0 then gauging.tint(palette.track)(Teletype(t"░"))
             else gauging.tint(color)(Teletype(level(Fraction(filled))))
 
-          cells.toList.to(List) :+ gauging.tint(color)(Teletype(if plain then t"o" else t"◍"))
+          cells.toList.to(List) + List(gauging.tint(color)(Teletype(if plain then t"o" else t"◍")))
 
         case Battery =>
           // Caps, cells and a terminal nub. A battery reddens as it *empties*, so the severity ramp
@@ -1949,7 +1950,7 @@ object Tui:
             Fraction(samples.excerpt(from, to).map(_.value).maximum.or(0.0))
   // How a run of samples is drawn. `Blocks` gives eight levels in one row; `Tall` stacks two rows
   // for sixteen; `Dots` and `Ascii` trade resolution for a narrower character repertoire.
-  enum Sparkline:
+  enum Sparkline derives Discernible:
     case Blocks, Tall, Dots, Ascii
 
     def rowCount: Int = this match
@@ -2152,7 +2153,7 @@ object Tui:
   // How one unit of work has turned out — or has not yet. Kept separate from the glyphs that show
   // it, so that the same vocabulary serves a one-cell status marker, a checklist row and a colour
   // lookup in a palette.
-  enum Standing:
+  enum Standing derives Discernible:
     case Pending, Running, Succeeded, Failed, Warned, Skipped
 
   // One named stage of a multi-stage process, with how it has turned out and an optional note (the

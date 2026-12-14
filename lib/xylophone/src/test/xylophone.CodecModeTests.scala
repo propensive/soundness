@@ -36,7 +36,7 @@ import soundness.*
 
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // The codec modes over XML, and the generated printer: a suite of its own, since the direct
 // parsing suite's object is at the class-file size limit.

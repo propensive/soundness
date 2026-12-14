@@ -43,7 +43,7 @@ object Pointer:
   given encodable: Pointer is Encodable in Text = _.text
   given communicable: Pointer is Communicable = pointer => Message(pointer.text)
 
-enum Pointer:
+enum Pointer derives Discernible:
   case Self
   case Child(parent: Pointer, label: Text)
 

@@ -36,7 +36,7 @@ import scala.caps
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import escapade.*
 import hypotenuse.maximum
 import escritoire.*
@@ -45,6 +45,7 @@ import polysyllabic.*
 import profanity.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 object TableFixture:
   // The supplier genuinely captures the caller's data source and escapes into the long-lived

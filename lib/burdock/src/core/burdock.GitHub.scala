@@ -48,6 +48,7 @@ import telekinesis.*
 import urticose.*
 import vacuous.*
 import zephyrine.*
+import murmuration.to
 
 import Repackager.UserError
 import denominative.nil
@@ -72,15 +73,16 @@ object GitHub:
       case _ =>
         abort(UserError(m"$text is not a GitHub repository of the form owner/repo"))
 
-  case class Repository(owner: Text, name: Text):
+  case class Repository(owner: Text, name: Text) derives Discernible:
     def text: Text = t"$owner/$name"
 
   // The subset of the releases-API payload that matters here. `digest` is absent (or `null`) on
   // assets uploaded before GitHub started computing them; those cannot be matched.
   case class Asset
     ( name: Text, @name[Json](t"browser_download_url") url: Text, digest: Optional[Text] )
+  derives Discernible
 
-  case class Release(assets: List[Asset])
+  case class Release(assets: List[Asset]) derives Discernible
 
   private val pageSize: Int = 100
   private val digestPrefix: Text = t"sha256:"

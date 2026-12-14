@@ -50,7 +50,7 @@ object Diagnosis:
   // The ways a host may ask for a failure to be presented. Which typeclass renders a value is
   // decided when the diagnosis is compiled, so a suite contributes instances without knowing
   // whether any front-end will ask for them.
-  enum Presentation:
+  enum Presentation derives Discernible:
     // Each value through `Inspectable`, falling back to `Showable`.
     case Inspect
     // Each value through `Showable`, falling back to `Inspectable`.

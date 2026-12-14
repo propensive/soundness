@@ -32,5 +32,5 @@
                                                                                                   */
 package savagery
 
-enum Orientation:
+enum Orientation derives Discernible:
   case Horizontal, Vertical

@@ -52,7 +52,7 @@ import symbolism.*
 import temporaryDirectories.systemTemporaryDirectory
 import turbulence.*
 import vacuous.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import denominative.*
 
 object Benchmarks extends Suite("markdown-bench", m"Punctuation benchmarks"):

@@ -50,7 +50,8 @@ import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
+import murmuration.to
 
 // A `Timestamp` is a zoneless point on the millisecond-since-JDN-epoch grid, packed into one
 // `Long` as `jdn*MillisPerDay + msOfDay`. Its precision is a phantom `Form` type member (set with
@@ -95,6 +96,10 @@ object timestampInternal:
     // bound covers `Date` and `Monthstamp` too, since each is a `Timestamp` refined by its `Form`;
     // a `Date` shows its zeroed time-of-day, which is precisely its state. Milliseconds are
     // written only when non-zero, and the grid is millisecond-precise, so nothing is truncated.
+    // For a timestamp of any precision, such as a `Date`.
+    given discernible: [timestamp <: Timestamp] => (timestamp is Discernible) =
+      Universal.cast[timestamp is Discernible](summon[Long is Discernible])
+
     given inspectable: [timestamp <: Timestamp] => timestamp is Inspectable = timestamp =>
       val value: Timestamp = timestamp
       val calendar = calendars.gregorianCalendar

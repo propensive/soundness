@@ -42,7 +42,7 @@ import anticipation.*
 import contextual.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
 import gigantism.*
@@ -54,6 +54,7 @@ import rudiments.*
 import vacuous.*
 import wisteria.{Discriminable, Variant}
 import zephyrine.*
+import murmuration.to
 
 object internal:
 
@@ -61,7 +62,7 @@ object internal:
   // decoded at macro-expansion time and, if it fails, the `JsonPointer.Error`'s
   // offset is mapped back to a source position so the error points exactly at
   // the offending character.
-  def jsonPointer[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Seq[Any])
+  def jsonPointer[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Variadic[Any])
   :   Macro[JsonPointer] =
 
     val raw: String =
@@ -148,7 +149,7 @@ object internal:
   // The type of a field of the record at a schema position.
   private def fieldType(position: Type, name: String)(using Quotes): Type =
     position.classSymbol.let: classSymbol =>
-      List.iterator(classSymbol.fields).find(_.name.s == name).getOrElse(Unset)
+      classSymbol.fields.seek(_.name.s == name)
 
     . let(position.memberType(_))
     . or(halt(m"the schema position ${position.show} has no field $name"))
@@ -230,21 +231,21 @@ object internal:
     text.spot{ index => text(index) == Marker }.present
 
   private def preprocess(parts: List[String]): (List[String], Set[Int]) =
-    var spreads: Set[Int] = Set()
+    val spreads = Pool[Int]()
 
     val cleaned: List[String] = parts.indexed.map: (part, idx) =>
       if idx.n0 > 0 && part.startsWith("*") then
-        spreads = spreads :+ (idx.n0 - 1)
+        spreads.put(idx.n0 - 1)
         part.substring(1).nn
       else
         part
 
-    (cleaned, spreads)
+    (cleaned, Set.freeze(spreads))
 
   import Bcd.*
 
   def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
-    ( insertions0: Term of Seq[Any] )
+    ( insertions0: Term of Variadic[Any] )
   :   Macro[Json] =
 
     val parts: List[String] = Interpolation.decodeParts[parts]
@@ -253,7 +254,7 @@ object internal:
     val partOrigins: List[(Int, Int)] = Interpolation.decodeOrigins[origins]
 
     val insertions: IndexedSeq[Term of Any] = insertions0.absolve match
-      case Term.Varargs(insertions) => List.iterator(insertions).toIndexedSeq
+      case Term.Variadic(insertions) => List.iterator(insertions).toIndexedSeq
 
     val (parts2, spreads) = preprocess(parts)
     // The parts are `String`s, so `join` (which is `Text`-only) does not apply.
@@ -498,13 +499,13 @@ object internal:
             ' {
                 Json.Ast.arr
                   ( Universal.cast[Array[Any]^{}]
-                      ( Array[Json.Ast](${Term.varargs[Json.Ast](values)}*) ) )
+                      ( Array[Json.Ast](${Term.variadic[Json.Ast](values)}*) ) )
               }
 
           case Some(rest) =>
             ' {
                 val all =
-                  scala.collection.immutable.List(${Term.varargs[Json.Ast](values)}*) ++ $rest
+                  scala.collection.immutable.List(${Term.variadic[Json.Ast](values)}*) ++ $rest
 
                 Json.Ast.arr(Universal.cast[Array[Any]^{}](Array.from(all)))
               }
@@ -541,8 +542,8 @@ object internal:
 
           ' {
               Json.Ast.obj
-                ( Array[String](${Term.varargs[String](keys)}*),
-                  Universal.cast[Array[Any]^{}](Array[Json.Ast](${Term.varargs[Json.Ast](values)}*)) )
+                ( Array[String](${Term.variadic[String](keys)}*),
+                  Universal.cast[Array[Any]^{}](Array[Json.Ast](${Term.variadic[Json.Ast](values)}*)) )
             }
         else
           val groups: List[Rest] =
@@ -555,7 +556,7 @@ object internal:
           ' {
               val all =
                 scala.collection.immutable.List
-                  ( ${Term.varargs[Iterable[(String, Json.Ast)]](groups)}* )
+                  ( ${Term.variadic[Iterable[(String, Json.Ast)]](groups)}* )
 
                 . foldLeft(scala.collection.immutable.List.empty[(String, Json.Ast)])(_ ++ _)
 
@@ -608,13 +609,13 @@ object internal:
 
         case bcds: scala.Array[Long] @unchecked =>
           // Number-only array literal (BCD-Long packed).
-          val seq: Term of Seq[Long] = Term(bcds.toSeq)
-          '{Json.Ast.bcdArr($seq.toArray)}
+          val longs = Term.variadic[Long](bcds.iterator.map(Term[Long, Long](_)).to(List))
+          '{Json.Ast.bcdArr(scala.Array[Long]($longs*))}
 
         case smalls: scala.Array[Int] @unchecked =>
           // Number-only array literal (small-BCD packed).
-          val seq: Term of Seq[Int] = Term(smalls.toSeq)
-          '{Json.Ast.smallBcdArr($seq.toArray)}
+          val ints = Term.variadic[Int](smalls.iterator.map(Term[Int, Int](_)).to(List))
+          '{Json.Ast.smallBcdArr(scala.Array[Int]($ints*))}
 
         case arr: (Array[Any]^{}) @unchecked =>
           // Heterogeneous array or object, distinguished by parity.
@@ -834,7 +835,11 @@ object internal:
 
             while k < pairs do
               // In bounds: `pairs == arr.length/2`, so `k*2 + 1 <= arr.length - 1`.
-              if arr.readUnchecked(k*2) == MarkerString then c += 1
+              val marked = arr.readUnchecked(k*2) match
+                case key: String => key == MarkerString
+                case _           => false
+
+              if marked then c += 1
               else c += countHolesIn(arr.readUnchecked(k*2 + 1))
 
               k += 1
@@ -861,10 +866,13 @@ object internal:
 
         val pairs = node.length/2
 
-        val literalKeys =
-          (0 until pairs).toList.collect:
+        val literalKeys: List[String] =
+          List.range(0, pairs).sweep:
             case i if Universal.cast[String](node.readUnchecked(i*2)) != MarkerString =>
               Universal.cast[String](node.readUnchecked(i*2))
+
+        // The keys are counted once, here, where the macro is expanded.
+        val literalCount: Int = literalKeys.count { _ => true }
 
         val hasRest: Boolean =
           (0 until pairs).exists: i => Universal.cast[String](node.readUnchecked(i*2)) == MarkerString
@@ -876,14 +884,14 @@ object internal:
                 $accept && $scrutinee.isObject &&
                   {
                     val n = $scrutinee.objectSize
-                    var keysSet = Set.empty[String]
+                    val keysSet = Pool[String]()
                     var k = 0
 
                     while k < n do
-                      keysSet = keysSet :+ $scrutinee.objectKey(k)
+                      keysSet.put($scrutinee.objectKey(k))
                       k += 1
 
-                    ${Term(literalKeys)}.all(keysSet.has(_))
+                    ${Term(literalKeys)}.all(keysSet.holds(_))
                   }
               }
           else
@@ -892,15 +900,15 @@ object internal:
                   {
                     val n = $scrutinee.objectSize
 
-                    n == ${Term(literalKeys.length)} && {
-                      var keysSet = Set.empty[String]
+                    n == ${Term(literalCount)} && {
+                      val keysSet = Pool[String]()
                       var k = 0
 
                       while k < n do
-                        keysSet = keysSet :+ $scrutinee.objectKey(k)
+                        keysSet.put($scrutinee.objectKey(k))
                         k += 1
 
-                      ${Term(literalKeys)}.all(keysSet.has(_))
+                      ${Term(literalKeys)}.all(keysSet.holds(_))
                     }
                   }
               }
@@ -922,7 +930,7 @@ object internal:
               ' {
                   $combined && {
                     val n = $scrutinee.objectSize
-                    val keep = $literalKeysExpr.toSet
+                    val keep = $literalKeysExpr.to[Set]
                     val keysBuf = scala.collection.mutable.ArrayBuffer.empty[String]
                     val valsBuf = scala.collection.mutable.ArrayBuffer.empty[Any]
                     var j = 0
@@ -930,7 +938,7 @@ object internal:
                     while j < n do
                       val key = $scrutinee.objectKey(j)
 
-                      if !keep.contains(key) then
+                      if !keep.has(key) then
                         keysBuf += key
                         valsBuf += $scrutinee.objectValue(j)
 
@@ -1011,7 +1019,7 @@ object internal:
   // scoped quotes: chained quotes carrying `Type` bindings through closures
   // are unpicklable.
 
-  private enum StagedKind:
+  private enum StagedKind derives Discernible:
     case IntK, LongK, DoubleK, FloatK, BooleanK, TextK, StringK, InstanceK
 
   def stagedParsable[value: Lucid](renames: Term of Map[Text, Text])
@@ -1040,8 +1048,12 @@ object internal:
       case _ =>
         ()
 
-    if List.size(classSymbol.constructor.parameters) != 1 then
-      halt(m"staged parsing requires a single parameter list; use `Json.Parsable.derived`")
+    classSymbol.constructor.parameters match
+      case _ :: Nil =>
+        ()
+
+      case _ =>
+        halt(m"staged parsing requires a single parameter list; use `Json.Parsable.derived`")
 
     def kindOf(fieldType: Type): StagedKind =
       if fieldType =:= Type[Int] then IntK
@@ -1326,13 +1338,13 @@ object internal:
           val tactic: Tactic[Json.Error] = $summonedTactic
 
           val keys: Array[String]^{} =
-            Json.Parsable.wireKeys(Array[String](${Term.varargs[String](names)}*), $renames)
+            Json.Parsable.wireKeys(Array[String](${Term.variadic[String](names)}*), $renames)
 
           val table: Json.KeyTable = Json.KeyTable(keys)
           lazy val instances: Array[Json.Field | Null]^{} =
-            Array[Json.Field | Null](${Term.varargs[Json.Field | Null](fieldInstances)}*)
+            Array[Json.Field | Null](${Term.variadic[Json.Field | Null](fieldInstances)}*)
 
-          lazy val fallbacks: Array[Any]^{} = Array[Any](${Term.varargs[Any](defaults)}*)
+          lazy val fallbacks: Array[Any]^{} = Array[Any](${Term.variadic[Any](defaults)}*)
 
           new Json.Parsable:
             type Self = value
@@ -1372,7 +1384,7 @@ object internal:
 
     val children = classSymbol.children
 
-    if List.size(children) == 0 then halt(m"staged sum parsing requires at least one variant")
+    if children.nil then halt(m"staged sum parsing requires at least one variant")
 
     // A variant of the sum: its position among the variants, which the generated code carries
     // as a literal, its name and its type.
@@ -1455,10 +1467,10 @@ object internal:
           val tagField: Text = Json.Parsable.discriminantField(discriminable)
 
           val wireVariants: Array[String]^{} =
-            Json.Parsable.wireKeys(Array[String](${Term.varargs[String](names)}*), $renames)
+            Json.Parsable.wireKeys(Array[String](${Term.variadic[String](names)}*), $renames)
 
           lazy val variants: Array[Json.Field]^{} =
-            Array[Json.Field](${Term.varargs[Json.Field](variantInstances)}*)
+            Array[Json.Field](${Term.variadic[Json.Field](variantInstances)}*)
 
           new Json.Parsable:
             type Self = value

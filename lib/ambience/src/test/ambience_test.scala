@@ -36,7 +36,7 @@ import soundness.*
 
 import errorDiagnostics.stackTracesDiagnostics
 
-case class FakePath(text: Text)
+case class FakePath(text: Text) derives Discernible
 
 given fakePath: FakePath is Instantiable across Paths from Text = FakePath(_)
 

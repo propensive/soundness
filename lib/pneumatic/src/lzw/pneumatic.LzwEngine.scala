@@ -68,7 +68,7 @@ private[pneumatic] class LzwEncoder(earlyChange: Boolean) extends LzwEngine:
   // The code for each sequence which has one, keyed by the code of all but its last byte and
   // that byte, packed into one `Int`: a code is less than 4096, so it sits above the byte's
   // eight bits. A table of primitives, read once for every byte of input.
-  private val codes: Map.Builder[Int, Int]^ = Map.allocate[Int, Int]()
+  private val codes: Registry[Int, Int]^ = Registry[Int, Int]()
 
   private var nextCode = 258
   private var width = 9

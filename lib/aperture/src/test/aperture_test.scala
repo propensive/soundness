@@ -45,7 +45,7 @@ trait Bin
 case class Ref(name: Text)
 case class Sole(name: Text)
 
-enum TestFlag:
+enum TestFlag derives Discernible:
   case Fast, Careful
 
 class DocHandle(val name: Text, val flags: List[TestFlag]) extends caps.ExclusiveCapability:
@@ -298,7 +298,7 @@ object Tests extends Suite("open", m"Aperture Tests"):
 
     test(m"An atomic mode's atoms are itself"):
       Write.atoms
-    . assert(_ == Set(Write))
+    . assert(_ == Set[Mode](Write))
 
     test(m"A read operation with only the Write grant does not compile"):
       demilitarize:

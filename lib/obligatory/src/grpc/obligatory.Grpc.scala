@@ -66,7 +66,7 @@ object Grpc:
 
   // The seventeen canonical gRPC status codes, carried in the `grpc-status`
   // trailer of a response. `Ok` (0) signifies success; the rest are failures.
-  enum Status(val code: Int):
+  enum Status(val code: Int) derives Discernible:
     case Ok                 extends Status(0)
     case Cancelled          extends Status(1)
     case Unknown            extends Status(2)
@@ -339,7 +339,7 @@ object Grpc:
                   cursor.next()
                   // Masked before shifting, as in `LengthPrefix.framable`: an unmasked signed
                   // `Byte` sign-extends and corrupts every length of 128 or more.
-                  ( flag != 0,
+                  ( Universal.cast[Byte](flag) != 0,
                     (Universal.cast[Byte](byte0) & 0xff) << 24 |
                       (Universal.cast[Byte](byte1) & 0xff) << 16 |
                       (Universal.cast[Byte](byte2) & 0xff) << 8 |

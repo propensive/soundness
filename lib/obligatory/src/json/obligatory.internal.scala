@@ -47,6 +47,7 @@ import rudiments.*
 import spectacular.*
 import urticose.*
 import vacuous.*
+import denominative.*
 
 object internal:
   // The methods an interface declares which are annotated `@rpc`, or which override one
@@ -62,7 +63,7 @@ object internal:
   // The one clause of parameters which a remote method has.
   private def parametersOf(method: Symbol.Method)(using Quotes): List[Symbol.Field] =
     method.parameters match
-      case clause :: more if List.nil(more) => clause
+      case clause :: more if more.nil => clause
 
       case _ =>
         halt(112, 1, m"the method ${method.name} must have exactly one parameter list")
@@ -95,7 +96,7 @@ object internal:
     // The names are quoted as plain strings and converted at runtime: quoting `Text` values
     // directly gives the expansion a result type whose opaque `Text` freshens against a
     // capture-checked expansion site.
-    '{List(${Term.varargs[String](names)}*).map(_.tt)}
+    '{List(${Term.variadic[String](names)}*).map(_.tt)}
 
   // The dispatcher is a function, whose type captures, so it is a term known by a bound; its
   // quote gives the type of its parameter, which is not inferred from a bound.
@@ -215,7 +216,7 @@ object internal:
 
         if notification then
           ' {
-              val json = Map(${Term.varargs[(String, Json)](entries)}*).in[Json]
+              val json = Map(${Term.variadic[(String, Json)](entries)}*).in[Json]
 
               safely[Async.Error]:
                 JsonRpc.notification($url, $methodName, json)
@@ -235,7 +236,7 @@ object internal:
                 """
 
             ' {
-                val json = Map(${Term.varargs[(String, Json)](entries)}*).in[Json]
+                val json = Map(${Term.variadic[(String, Json)](entries)}*).in[Json]
 
                 // An explicit throwing tactic rather than `unsafely`, as in
                 // `client` below: the await's failure throws in place for the
@@ -266,7 +267,7 @@ object internal:
 
         val payload: Term of Json = values match
           case value :: more =>
-            if List.nil(more) then value
+            if more.nil then value
             else halt(m"the method ${method.name} declares more than one `@bare` parameter")
 
           case _ =>
@@ -277,7 +278,7 @@ object internal:
 
                 entry
 
-            '{Map(${Term.varargs[(String, Json)](entries)}*).in[Json]}
+            '{Map(${Term.variadic[(String, Json)](entries)}*).in[Json]}
 
         val result = resultOf(method)
         val methodName: Term of Text = Term(method.name)

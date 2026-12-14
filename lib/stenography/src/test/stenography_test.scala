@@ -71,15 +71,15 @@ object Tests extends Suite("typenames", m"Stenography Tests"):
   def run(): Unit =
     test(m"Decode a term"):
       Designator(t"immutable.List")
-    . assert(_ == Designator.Term(Designator.Top("immutable"), "List"))
+    . assert(_ == Designator.term(Designator.top("immutable"), "List"))
 
     test(m"Decode a type of a term"):
       Designator(t"immutable.List#Value")
-    . assert(_ == Designator.Term(Designator.Type(Designator.Top("immutable"), "List"), "Value"))
+    . assert(_ == Designator.term(Designator.member(Designator.top("immutable"), "List"), "Value"))
 
     test(m"Decode a term of a term"):
       Designator(t"immutable.List.Value")
-    . assert(_ == Designator.Term(Designator.Term(Designator.Top("immutable"), "List"), "Value"))
+    . assert(_ == Designator.term(Designator.term(Designator.top("immutable"), "List"), "Value"))
 
     test(m"Show `Int`"):
       Syntax.name[Int]
@@ -301,7 +301,7 @@ object Tests extends Suite("typenames", m"Stenography Tests"):
     . assert(identity(_))
 
     test(m"A designator made by its case constructor equals an interned one"):
-      Designator.Term(Designator.Type(Designator.Top("a"), "b"), "C") == Designator(t"a.b#C")
+      Designator.term(Designator.member(Designator.top("a"), "b"), "C") == Designator(t"a.b#C")
     . assert(identity(_))
 
     test(m"Show typeclass type"):

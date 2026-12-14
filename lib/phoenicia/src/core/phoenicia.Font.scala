@@ -44,6 +44,10 @@ import symbolism.*
 import vacuous.*
 
 object Font:
+  // A font is the object made for it: its provision is a typeclass instance, with no equality.
+  given discernible: [font <: Font] => (font is Discernible) =
+    scala.Universal.cast[font is Discernible](proscenium.equalities.identityEquality[AnyRef])
+
   // FontError → Font.Error
   object Error:
     enum Reason(val number: Int) extends Clarification:
@@ -150,7 +154,8 @@ object Font:
         italic:    Boolean,
         stretches: Stretch.Range,
         axes:      List[Variation.Range],
-        features:  Optional[List[Face.Feature]] ):
+        features:  Optional[List[Face.Feature]] )
+    derives Discernible:
 
       def sets(face: Face): Boolean =
         weights.contains(face.weight) && (if face.slant.upright then upright else italic) &&
@@ -212,7 +217,7 @@ object Font:
       val slanting =
         axis(Variation.Axis.Italic).lay(false)(_.upper >= 1.0) || axis(Variation.Axis.Slant).present
 
-      val italic = os2.italic || safely(sfnt.post.italicAngle).or(0.0) != 0.0
+      val italic = os2.italic || !safely(sfnt.post.italicAngle).or(0.0).coincides(0.0)
 
       Entry
         ( weights, upright = !italic || slanting, italic = italic || slanting, stretches, ranges,
@@ -266,7 +271,7 @@ object Font:
       case head :: tail => head.absent || anyAbsent(tail)
       case _            => false
 
-  enum Coverage derives CanEqual:
+  enum Coverage derives Discernible:
     // Nothing is known of the faces a source offers, so every face is admitted.
     case Unknown
     case Entries(entries: List[Coverage.Entry])

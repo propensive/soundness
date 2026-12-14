@@ -38,6 +38,7 @@ import scala.compiletime.*
 import anticipation.*
 import prepositional.*
 import rudiments.*
+import murmuration.to
 
 object PixelOpaque:
   // One pixel of the layout `layout`, packed into the low `Channel.TotalBits[layout]` bits of a
@@ -80,9 +81,9 @@ object PixelOpaque:
           case _: true =>
             val key = 1.0 - srgb.red.max(srgb.green).max(srgb.blue)
             val white = 1.0 - key
-            val cyan = if white == 0.0 then 0.0 else (white - srgb.red)/white
-            val magenta = if white == 0.0 then 0.0 else (white - srgb.green)/white
-            val yellow = if white == 0.0 then 0.0 else (white - srgb.blue)/white
+            val cyan = if white.coincides(0.0) then 0.0 else (white - srgb.red)/white
+            val magenta = if white.coincides(0.0) then 0.0 else (white - srgb.green)/white
+            val yellow = if white.coincides(0.0) then 0.0 else (white - srgb.blue)/white
 
             pack[layout, "cyan"](cyan) | pack[layout, "magenta"](magenta) |
               pack[layout, "yellow"](yellow) | pack[layout, "key"](key)

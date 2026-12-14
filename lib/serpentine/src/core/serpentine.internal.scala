@@ -35,6 +35,7 @@ package serpentine
 import scala.quoted.Quotes
 
 import anticipation.*
+import denominative.*
 import gigantism.*
 import murmuration.*
 import prepositional.*
@@ -74,7 +75,7 @@ object internal:
           Right(done.reverse)
 
         case _ =>
-          if List.nil(done) then Unset else Left(done.reverse)
+          if done.nil then Unset else Left(done.reverse)
 
     path match
       case '[type topic <: Tuple; Path { type Topic = topic }] => decompose(Type[topic])
@@ -108,14 +109,17 @@ object internal:
               case Right(subjectDescent) =>
                 topic(Type[base]).let:
                   case Right(baseDescent) =>
-                    val ascent: Int = List.size(subjectDescent) - List.size(baseDescent)
+                    // A path is a few names deep, and each descent is counted once where
+                    // the relation is expanded.
+                    import dysasymptotics.linearSize
+                    val ascent: Int = subjectDescent.size - baseDescent.size
 
                     Type.Constant(ascent).absolve match
                       case '[type limit <: Int; limit] =>
                         topic(Type[target]).let:
                           case Right(targetDescent) =>
                             val descent =
-                              without(targetDescent.reverse, List.size(baseDescent)).reverse
+                              without(targetDescent.reverse, baseDescent.size).reverse
 
                             tuple(descent).absolve match
                               case '[type tuple <: Tuple; tuple] =>
@@ -156,8 +160,8 @@ object internal:
           '{$left.calculate($right)}
 
   // The elements of a path, as the repeated argument of a `Relative`.
-  private def elements(descent: List[String]): Macro[scala.Seq[Text]] =
-    Term.varargs(descent.map { element => Term(element.tt): Term of Text })
+  private def elements(descent: List[String]): Macro[Variadic[Text]] =
+    Term.variadic(descent.map { element => Term(element.tt): Term of Text })
 
   private def tuple(elements: List[String])(using Quotes): Type =
     elements.fold(Type[EmptyTuple]: Type): (tuple, string) =>
@@ -169,7 +173,9 @@ object internal:
     case _                      => list
 
   private def calculate(left: List[String], right: List[String])(using Quotes): Type =
-    val difference = List.size(left) - List.size(right)
+    // A path is a few names deep, and each side is counted once.
+    import dysasymptotics.linearSize
+    val difference = left.size - right.size
     val left0 = without(left, difference)
     val right0 = without(right, -difference)
 

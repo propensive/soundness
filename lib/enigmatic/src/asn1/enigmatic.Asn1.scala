@@ -705,7 +705,7 @@ object Asn1:
         case NotConstructed(offset, tag) =>
           m"the tag $tag was encoded in primitive form at byte $offset"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Truncated(offset: Long) extends Reason(1)
       case IndefiniteLength(offset: Long) extends Reason(2)
       case NonMinimalLength(offset: Long) extends Reason(3)
@@ -730,7 +730,7 @@ object Asn1:
   extends fulminate.Error(105, 4, reason.number)
     ( m"could not process the ASN.1 value because $reason" )
 
-enum Asn1 derives CanEqual:
+enum Asn1 derives Discernible:
   case Boolean(value: scala.Boolean)
   case Integer(value: BigInt)
   case BitString(bytes: Data, unusedBits: Int)

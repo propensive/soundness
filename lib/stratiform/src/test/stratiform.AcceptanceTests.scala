@@ -38,7 +38,7 @@ import soundness.*
 
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // Acceptances (BinTEL §8.4): the built-in `acceptance` schema against the
 // specification's pinned vectors, the `base-256` and `schema-signature`

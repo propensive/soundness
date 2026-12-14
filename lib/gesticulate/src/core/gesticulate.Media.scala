@@ -96,7 +96,7 @@ object Media:
     given inspectable: Group is Inspectable = _.name
     given showable: Group is Showable = _.name.lower
 
-  enum Group:
+  enum Group derives Discernible:
     case Application, Audio, Image, Message, Multipart, Text, Video, Font, Example, Model, Haptics
 
     def name: Text = this.identifier.lower
@@ -104,7 +104,7 @@ object Media:
   object Subtype:
     given showable: Subtype is Showable = _.name
 
-  enum Subtype:
+  enum Subtype derives Discernible:
     case Standard(value: Text)
     case Vendor(value: Text)
     case Personal(value: Text)
@@ -122,7 +122,7 @@ object Media:
     // `fastinfoset`, with none.
     given showable: Suffix is Showable = _.name
 
-  enum Suffix:
+  enum Suffix derives Discernible:
     case
       Xml, Json, Ber, Cbor, Der, FastInfoset, Wbxml, Zip, Tlv, JsonSeq, Sqlite3, Jwt, Gzip,
       CborSeq, Zstd

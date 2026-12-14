@@ -32,19 +32,19 @@
                                                                                                   */
 package xenophile
 
-import scala.collection.mutable as scm
 import scala.jdk.CollectionConverters.*
 
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import kotlin.metadata.*
 import kotlin.metadata.jvm.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 // The Kotlin grammar: self-resolving, per foreign type name, from the `@Metadata` annotation of
 // the identically-named class on the compile classpath (which the macro classloader sees),
@@ -112,11 +112,15 @@ object KotlinDialect extends Dialect:
     resolved(typeName).let(_.entries).or(Nil)
 
   // Cached per type name for the lifetime of a compilation run, like the core `parsed` cache.
-  private val cache: scm.HashMap[Text, Optional[Resolution]] = scm.HashMap()
-  private val mutex: Mutex = Mutex()
+  // A resolution is computed outside the cache's block, which it may enter again for another
+  // type.
+  private val cache: Registry.Shared[Text, Optional[Resolution]] = Registry.Shared()
 
   private def resolved(typeName: Text): Optional[Resolution] =
-    mutex(cache.getOrElseUpdate(typeName, compute(typeName)))
+    if cache(_.defines(typeName)) then cache(_.fetch(typeName, Unset)) else
+      val resolution = compute(typeName)
+      cache(_(typeName) = resolution)
+      resolution
 
   // Loads a class through this object's own classloader — the macro classloader, which sees the
   // unified downstream compile classpath — without running its static initializers. A nested
@@ -384,9 +388,12 @@ object KotlinDialect extends Dialect:
     // First declaration wins per name, as `groupBy(_.name).mapValues(_.head)` did: a fold keeps
     // that without needing a non-emptiness proof for each group's head.
     val prototypes: Map[Text, Prototype] =
-      entries.fold(Map[Text, Prototype]()): (accumulated, entry) =>
-        if accumulated.defines(entry.name) then accumulated
-        else accumulated.define(entry.name, entry.prototype)
+      val registry = Registry[Text, Prototype]()
+
+      entries.each: entry =>
+        if !registry.holds(entry.name) then registry(entry.name) = entry.prototype
+
+      Map.freeze(registry)
 
     // `Map#map` maps values with the keys preserved.
     val jvmMembers: Map[Text, List[JvmMember]] = entries.group(_.name).map(_.map(_.member))

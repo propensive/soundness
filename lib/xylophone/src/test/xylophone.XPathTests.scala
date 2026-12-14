@@ -114,9 +114,10 @@ object XPathTests extends Suite("xpath", m"Xylophone XPath evaluation tests"):
         document.select(xp"//span | //button") match
           case Xml.Fragment(nodes*) =>
             nodes.map:
-              case element: Xml.Element => element.label.s
-              case _                => "?"
-            . mkString(",").tt
+              case element: Xml.Element => element.label
+              case _                    => t"?"
+
+            . join(t",")
       . assert(_ == t"button,button,span")
 
       test(m"revisited nodes deduplicate"):

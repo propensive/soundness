@@ -43,6 +43,7 @@ import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 object internal extends protointernal:
   opaque type Quantity[units <: Measure] = Double
@@ -58,6 +59,9 @@ object internal extends protointernal:
 
   object Temperature extends Temperature2:
     def apply(value: Double): Temperature = value
+
+    // By the bits of its kelvins, as a `Quantity` is compared.
+    given discernible: Temperature is Discernible = summon[Double is Discernible]
 
     given showable: (scale: TemperatureScale, decimalizer: Decimalizer) => Temperature is Showable =
       temperature => t"${scale.reading(temperature)} ${scale.suffix}"
@@ -96,9 +100,13 @@ object internal extends protointernal:
 
   object Quantity extends quantitative.internal2.Protoquantity:
     inline given underlying: [units <: Measure] => Underlying[Quantity[units], Double] = !!
-    inline given canEqual: [units <: Measure] => CanEqual[Quantity[units], Quantity[units]] = !!
 
-    inline def unitsMap[units <: Measure]: Map[Text, Int] =
+    // By the bits of the `Double`, as every `Double` is compared: so `0.0` and `-0.0` are two
+    // quantities, and a `NaN` is equal to itself.
+    given discernible: [units <: Measure] => (Quantity[units] is Discernible) =
+      summon[Double is Discernible]
+
+    inline def unitsMap[units <: Measure]: Ledger[Text, Int] =
       ${quantitative.internal.collectUnits[units]}
 
     inline def units[units <: Measure]: Text = expressUnits(unitsMap[units])
@@ -344,8 +352,8 @@ object internal extends protointernal:
     inline given inspectable: [units <: Measure] => Decimalizer => Quantity[units] is Inspectable =
       InspectableQuantity[units](_.express)
 
-    def expressUnits(units: Map[Text, Int]): Text =
-      units.remap: (unit, power) =>
+    def expressUnits(units: Ledger[Text, Int]): Text =
+      units.to[List].map: (unit, power) =>
         if power == 1 then unit else
           val exponent: Text =
             power.show.tr:

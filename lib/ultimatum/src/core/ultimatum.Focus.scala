@@ -34,7 +34,7 @@ package ultimatum
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import profanity.*
 import rudiments.*
@@ -75,7 +75,7 @@ class EditorField(initial: LineEditor = LineEditor()) extends Focus:
 
 // A focusable wrapping a `SelectMenu`. Its intrinsic height is one row per
 // option.
-class MenuField[item: Showable](initial: SelectMenu[item]) extends Focus:
+class MenuField[item: {Showable, Discernible}](initial: SelectMenu[item]) extends Focus:
   // [aliased-graph] menu var in non-Stateful MenuField
   @scala.caps.unsafe.untrackedCaptures
   private var menu: SelectMenu[item] = initial

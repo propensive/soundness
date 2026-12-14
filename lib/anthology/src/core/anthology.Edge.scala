@@ -38,3 +38,4 @@ import anthology.Toolchain.Tool
 // content. Sources are never produced, so a target is an intermediate representation or an
 // application format.
 case class Edge(source: Artifact, target: Artifact.Ir | Artifact.Application, tool: Tool)
+derives Discernible

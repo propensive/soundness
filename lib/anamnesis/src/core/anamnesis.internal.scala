@@ -66,6 +66,8 @@ object internal:
       entity0.lookup(Universal.cast[entity0.Operand](reference))
 
   object Ref:
+    given discernible: Ref is Discernible = Universal.cast[Ref is Discernible](summon[Int is Discernible])
+
     def apply[ref](db: Database): Ref of ref in db.type = db.allocate[ref]()
 
   extension [ref, database <: Database](ref: Ref of ref in database)

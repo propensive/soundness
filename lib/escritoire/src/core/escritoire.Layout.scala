@@ -43,9 +43,10 @@ import polysyllabic.*
 import rudiments.*
 import tessellate.*
 import vacuous.*
+import murmuration.to
 
 // Per-row decorations are a short `List` read by column position.
-import denominative.dysasymptotics.linearAccess
+import proscenium.dysasymptotics.linearAccess
 
 object Cells:
   def of[text: Textual { type Result = Char }](lines: Array[Array[text]^{}]^{})

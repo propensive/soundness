@@ -57,6 +57,7 @@ import turbulence.*
 import vacuous.*
 import xylophone.*
 import zephyrine.*
+import murmuration.to
 
 object Svg:
   // The `<svg>` document element, with its definitions and figures, as `svg.in[Xml]`.
@@ -115,13 +116,13 @@ object Svg:
 
       val full: Xml = document.root.in[Xml].absolve match
         case node: Xml.Node       => Xml.Fragment(header, node)
-        case Xml.Fragment(nodes*) => Xml.Fragment((header +: nodes)*)
+        case Xml.Fragment(nodes*) => Xml.Fragment(header, nodes*)
 
       full.show
 
   // SvgError → Svg.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case NotAnSvg(label: Text)                   extends Reason(1)
       case MalformedPathData(data: Text)           extends Reason(2)
       case MalformedColor(color: Text)             extends Reason(3)
@@ -141,7 +142,7 @@ object Svg:
 
   // The units an `<svg>` element's `width` and `height` may carry; a bare number is user units.
   // (`Units`, not `Unit`, which would shadow `scala.Unit` throughout this object.)
-  enum Units(val suffix: Text):
+  enum Units(val suffix: Text) derives Discernible:
     case Em      extends Units(t"em")
     case Ex      extends Units(t"ex")
     case Px      extends Units(t"px")
@@ -157,7 +158,7 @@ object Svg:
     given showable: ViewBox is Showable = box =>
       t"${box.x.show} ${box.y.show} ${box.width.show} ${box.height.show}"
 
-  case class ViewBox(x: Float, y: Float, width: Float, height: Float)
+  case class ViewBox(x: Float, y: Float, width: Float, height: Float) derives Discernible
 
   case class Error(reason: Svg.Error.Reason)(using Diagnostics)
   extends fulminate.Error(130, 1, reason.number)(m"the SVG could not be parsed because $reason")
@@ -174,7 +175,7 @@ object Svg:
 
     def rootElement(xml: Xml)(using Tactic[Svg.Error]): Xml.Element = xml match
       case e: Xml.Element if e.label == t"svg" => e
-      case Xml.Fragment(nodes*)                => findSvg(nodes.to(List))
+      case Xml.Fragment(nodes*)                => findSvg(nodes)
 
       case other =>
         abort(Svg.Error(Svg.Error.Reason.NotAnSvg(labelOf(other))))
@@ -641,6 +642,8 @@ object Svg:
 
     extension (id: Id) def text: Text = id
 
+    given discernible: Id is Discernible = summon[Text is Discernible]
+
     // An `Id` is a `Text` underneath, so a bare rendering of its text would be indistinguishable
     // from a `Text`; the constructor form names the type it belongs to.
     given inspectable: [id <: Id] => id is Inspectable = id => t"Svg.Id(${(id: Id).text.inspect})"
@@ -651,6 +654,12 @@ object Svg:
   // subtypes to its file, so they nest together or not at all.
   object Def:
     given encodable: [definition <: Def] => definition is Encodable in Xml = _.markup
+
+    private val marked: Def is Discernible = Discernible.by[Def](_.markup)
+
+    // By the markup a definition is written as.
+    given discernible: [definition <: Def] => (definition is Discernible) =
+      scala.Universal.cast[definition is Discernible](marked)
 
   sealed trait Def:
     private[savagery] def markup: Xml
@@ -785,7 +794,7 @@ object Svg:
       case head :: tail => head.fonts + fonts(tail)
       case _            => Nil
 
-  sealed trait Figure:
+  sealed trait Figure derives Discernible:
     import cataclysm.Web
     import phoenicia.Font
     import prepositional.*
@@ -803,7 +812,7 @@ object Svg:
       transforms: List[Transform]     = Nil,
       style:      Optional[Css.Style] = Unset,
       id:         Optional[Svg.Id]    = Unset )
-  extends Figure:
+  extends Figure derives Discernible:
     import anticipation.*
     import gossamer.*
     import spectacular.*
@@ -892,7 +901,7 @@ object Svg:
     import vacuous.*
     import xylophone.*
 
-    def circle: Boolean = xRadius == yRadius
+    def circle: Boolean = xRadius.coincides(yRadius)
 
     private[savagery] def markup: Xml =
       val attrs = VectorMap.newBuilder[Text, Text]
@@ -964,7 +973,7 @@ object Svg:
     import vacuous.*
 
     // Where the text sits relative to its position: `text-anchor`.
-    enum Anchor:
+    enum Anchor derives Discernible:
       case Start, Middle, End
 
       def text: Text = this match
@@ -974,7 +983,7 @@ object Svg:
 
     // Which line of the text the position lies on: `dominant-baseline`. Unset leaves it to the
     // renderer, which is the alphabetic baseline.
-    enum Baseline:
+    enum Baseline derives Discernible:
       case Alphabetic, Middle, Hanging
 
       def text: Text = this match
@@ -1034,7 +1043,8 @@ case class Svg
     transforms: List[Transform]       = Nil,
     unit:       Optional[Svg.Units]   = Unset,
     viewBox:    Optional[Svg.ViewBox] = Unset )
-extends Documentary:
+extends Documentary
+derives Discernible:
   import Svg.Figure
 
   type Self = Svg

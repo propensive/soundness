@@ -95,12 +95,6 @@ object internal:
     // already validated.
     private[zephyrine] inline def fromRaw(int: Int): Datum = int
 
-    inline given datumByte:  CanEqual[Datum, Byte]  = !!
-    inline given byteDatum:  CanEqual[Byte, Datum] = !!
-    inline given datumChar:  CanEqual[Datum, Char]  = !!
-    inline given charDatum:  CanEqual[Char, Datum] = !!
-    inline given datumDatum: CanEqual[Datum, Datum] = !!
-
     extension (datum: Datum)
       // The underlying `Int` representation. Use sparingly — anywhere it
       // leaks the `Datum` distinction is lost.

@@ -45,7 +45,7 @@ import proscenium.*
 // top-level `…$package` class with the `Benchmarks` object.
 
 case class Small(@field(1) id: Long, @field(2) name: Text, @field(3) active: Boolean)
-derives CanEqual
+derives Discernible
 
 case class User
    ( @field(1) id:       Long,
@@ -53,9 +53,9 @@ case class User
      @field(3) email:    Text,
      @field(4) active:   Boolean,
      @field(5) role:     Text )
-derives CanEqual
+derives Discernible
 
-case class Users(@field(1) users: List[User]) derives CanEqual
+case class Users(@field(1) users: List[User]) derives Discernible
 
 case class LogEntry
    ( @field(1) timestamp: Long,
@@ -64,31 +64,31 @@ case class LogEntry
      @field(4) requestId: Text,
      @field(5) userId:    Long,
      @field(6) message:   Text )
-derives CanEqual
+derives Discernible
 
-case class Logs(@field(1) logs: List[LogEntry]) derives CanEqual
+case class Logs(@field(1) logs: List[LogEntry]) derives Discernible
 
 // The same repeated message in the frozen-array representation (no cell per entry).
-case class LogArray(@field(1) logs: Array[LogEntry]) derives CanEqual
+case class LogArray(@field(1) logs: Array[LogEntry]) derives Discernible
 
-case class Ints(@field(1) values: List[Long]) derives CanEqual
+case class Ints(@field(1) values: List[Long]) derives Discernible
 
 // The same packed field in the unboxed representation (the frozen `Array[Long]^{}`; this
 // module is not capture-checked, so the annotation is not written).
-case class IntArray(@field(1) values: Array[Long]) derives CanEqual
+case class IntArray(@field(1) values: Array[Long]) derives Discernible
 
-case class Tags(@field(1) tags: List[Text]) derives CanEqual
+case class Tags(@field(1) tags: List[Text]) derives Discernible
 
-case class Attributes(@field(1) entries: Map[Text, Text]) derives CanEqual
+case class Attributes(@field(1) entries: Map[Text, Text]) derives Discernible
 
 // A chain of distinct wrapper messages giving a fixed five-level nesting depth.
 // (Distinct classes rather than a self-referential type so the inline derivation
 // has a finite, non-recursive shape to expand.)
-case class Deep5(@field(1) label: Text) derives CanEqual
-case class Deep4(@field(1) label: Text, @field(2) child: Deep5) derives CanEqual
-case class Deep3(@field(1) label: Text, @field(2) child: Deep4) derives CanEqual
-case class Deep2(@field(1) label: Text, @field(2) child: Deep3) derives CanEqual
-case class Deep1(@field(1) label: Text, @field(2) child: Deep2) derives CanEqual
+case class Deep5(@field(1) label: Text) derives Discernible
+case class Deep4(@field(1) label: Text, @field(2) child: Deep5) derives Discernible
+case class Deep3(@field(1) label: Text, @field(2) child: Deep4) derives Discernible
+case class Deep2(@field(1) label: Text, @field(2) child: Deep3) derives Discernible
+case class Deep1(@field(1) label: Text, @field(2) child: Deep2) derives Discernible
 
 // Anchor the intermediate nested types with explicit derivations; a deep
 // case-class graph otherwise overflows the inline-derivation budget.

@@ -38,20 +38,20 @@ import soundness.*
 
 import apparitions.spectral
 
-case class Courtier(name: Text, age: Int)
-case class Tragedy(title: Text, hero: Courtier, cast: List[Courtier])
+case class Courtier(name: Text, age: Int) derives Discernible
+case class Tragedy(title: Text, hero: Courtier, cast: List[Courtier]) derives Discernible
 
 // A type whose rendering is supplied by its companion: the suite which fails on one says
 // nothing about how it is to be shown.
-case class Ghost(name: Text)
+case class Ghost(name: Text) derives Discernible
 
 object Ghost:
   given inspectable: Ghost is Inspectable = ghost => t"the ghost of ${ghost.name}"
 
 // Two more, rendered by instances which are NOT in their implicit scope: one imported at the
 // top of this file, and one a member of the object its suite is written in.
-case class Spectre(name: Text)
-case class Witch(name: Text)
+case class Spectre(name: Text) derives Discernible
+case class Witch(name: Text) derives Discernible
 
 object apparitions:
   given spectral: Spectre is Inspectable = spectre => t"the spectre of ${spectre.name}"
@@ -79,6 +79,7 @@ class Dissected extends Suite(m"dissected"):
     test(m"equality")(Tragedy(t"Hamlet", Courtier(t"Hamlet", 31), Nil))
     . assert(_ == Tragedy(t"Hamlet", hero, Nil))
 
+    test(m"coincidence")(1.5).assert(_.coincides(2.5))
     test(m"passing")(1).assert(_ == 1)
     test(m"throwing")(0).assert(x => 1/x > 0)
     test(m"companion")(Ghost(t"Hamlet's father")).assert(_ == Ghost(t"Banquo"))

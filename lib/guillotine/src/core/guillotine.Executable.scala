@@ -48,6 +48,7 @@ import kaleidoscope.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
+import symbolism.+
 import turbulence.*
 import vacuous.*
 
@@ -114,8 +115,8 @@ sealed trait Executable:
   def apply(command: Executable): Pipeline = command match
     case Pipeline(commands*) =>
       this match
-        case Pipeline(commands2*) => Pipeline((commands ++ commands2)*)
-        case command: Command     => Pipeline((commands :+ command)*)
+        case Pipeline(commands2*) => Pipeline((commands + commands2)*)
+        case command: Command     => Pipeline((commands + List(command))*)
 
     case command: Command =>
       this match
@@ -264,7 +265,7 @@ object Command:
       if !javaArguments.isEmpty then javaArguments.set(0, locate(javaArguments.get(0).nn.tt).s)
       val variables = processBuilder.environment().nn
       variables.clear()
-      entries.stdlib.foreach: (name, value) => variables.put(name.s, value.s)
+      entries.each: (name, value) => variables.put(name.s, value.s)
 
     processBuilder
 

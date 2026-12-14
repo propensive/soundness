@@ -37,7 +37,7 @@ import scala.annotation.targetName
 import soundness.*
 
 import strategies.throwUnsafely
-import denominative.dysasymptotics.linearSize // the fixtures count small table lists
+import proscenium.dysasymptotics.linearSize // the fixtures count small table lists
 
 // These fixtures assemble SFNT/TrueType tables from many small pieces. A `Concatenable`
 // result is fresh, so joining two `Data` values means freezing once at the join; the operator
@@ -184,7 +184,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
         t"hmtx" -> hmtxTable, t"maxp" -> maxpTable, t"post" -> postTable, t"OS/2" -> os2Table,
         t"name" -> nameTable, t"loca" -> locaTable, t"glyf" -> glyfTable)
 
-    sfnt(List.concat(base, extra)*)
+    sfnt(base + extra*)
 
   def run(): Unit =
     suite(m"Character mapping"):
@@ -250,7 +250,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
 
       test(m"The post table decodes the fixed-point italic angle"):
         ttf.post.italicAngle
-      . assert(_ == -11.5)
+      . assert(_.coincides(-11.5))
 
       test(m"The post table identifies a monospaced font"):
         ttf.post.monospaced

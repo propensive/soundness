@@ -55,7 +55,8 @@ import columnAttenuation.ignoreAttenuation
 import tableStyles.minimalTableStyle
 import textMetrics.uniformMetric
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
+import murmuration.to
 
 object Bytecode:
   given teletypeable: (palette: BytecodePalette) => Bytecode is Teletypeable = bytecode =>
@@ -136,7 +137,7 @@ object Bytecode:
         case _: jlca.StackMapFrameInfo.UninitializedVerificationTypeInfo =>
           L(t"uninit")
 
-  enum Frame:
+  enum Frame derives Discernible:
     case Z, B, C, S, I, J, F, D
     case L(name: Text)
     case Array(frame: Frame)
@@ -164,6 +165,7 @@ object Bytecode:
 
   case class Instruction
     ( opcode: Opcode, line: Optional[Int], stack: Optional[List[Frame]], offset: Int )
+  derives Discernible
 
   object Linearized:
     given teletypeable: (palette: BytecodePalette) => List[Linearized] is Teletypeable = lines =>
@@ -798,7 +800,7 @@ object Bytecode:
         val name2 = StackTrace.rewrite(name.s, true)
         t"invoke·dynamic $name2"
 
-  enum Opcode:
+  enum Opcode derives Discernible:
     case Nop
     case AconstNull
     case IconstM1
@@ -1477,7 +1479,7 @@ case class Bytecode
   ( sourceFile:   Optional[Text],
     instructions: List[Bytecode.Instruction],
     maxStack:     Int,
-    maxLocals:    Int ):
+    maxLocals:    Int ) derives Discernible:
 
   def embed(codepoint: Codepoint): Bytecode =
     val instructions2 = instructions.map: (instruction: Bytecode.Instruction) =>

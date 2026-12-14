@@ -57,6 +57,7 @@ GENUINE = [
   ('out/doc/soundness/modules/automatic-https.md', 'people'),
   ('out/doc/soundness/api/chaparral.tel', 'people'),
   ('out/doc/errors/150.1.md', 'people'),
+  ('etc/migration/0.83.0.md', 'people'),                  # `chaparral.Acme`, as above
   ('lib/enigmatic/src/x509/enigmatic.Distinguished.scala', 'company'),   # X.509 `O=` attribute
   ('lib/scintillate/src/server/scintillate.Reactor.scala', 'company'),   # the reactor's boss thread
   ('lib/scintillate/src/bench/scintillate.RivalNetty.scala', 'company'), # Netty's boss group

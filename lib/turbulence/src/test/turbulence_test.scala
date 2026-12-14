@@ -39,7 +39,7 @@ import java.lang as jl
 import java.util.concurrent.atomic.AtomicLong
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suite counts small record lists
+import proscenium.dysasymptotics.linearSize // the suite counts small record lists
 import soundness.sortingAlgorithms.timsort
 
 import codepages.utf8Codepage, charsets.utf8Charset, textSanitizers.strictSanitizer
@@ -953,7 +953,7 @@ object Tests extends Suite("streams", m"Turbulence tests"):
       . assert(_ == List.fill(3)(payload.to[List]))
 
       val mixed: Data =
-        Array.from(Data.fill(50000) { index => (index%251).toByte }.stdlib ++ (t"repetition "*500).in[Data].stdlib)
+        Array.concat(Data.fill(50000) { index => (index%251).toByte }, (t"repetition "*500).in[Data])
 
       // A duct-chain source has a transient window (its buffer is reused between
       // refills), so the fan-out must snapshot each chunk rather than share it.

@@ -563,6 +563,11 @@ package filesystemBackends:
           (flags.has(OpenFlag.Create) || flags.has(OpenFlag.Exclusive)) &&
             !jnf.Files.exists(javaPath(path), jnf.LinkOption.NOFOLLOW_LINKS)
 
+        // Every option is a constant of one of the JDK's enumerations, and is itself.
+        given openOption: (jnf.OpenOption is Discernible) =
+          scala.Universal.cast[jnf.OpenOption is Discernible]
+            ( proscenium.equalities.identityEquality[AnyRef] )
+
         // `Lock`, `LockShared` and `Await` have no `OpenOption`, so they are swept away.
         val options: List[jnf.OpenOption] = flags.sweep[jnf.OpenOption, List[jnf.OpenOption]]:
           case OpenFlag.Read      => jnf.StandardOpenOption.READ

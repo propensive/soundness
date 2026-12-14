@@ -37,7 +37,7 @@ import scala.annotation.*
 import contingency.*
 import denominative.*
 import rudiments.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Factoradic:
   def apply(sequence: List[Int]): Factoradic raises Permutation.Error =
@@ -64,7 +64,7 @@ object Factoradic:
 
     Factoradic(recur(sequence, Factorial.sequence(sequence.size), 0))
 
-case class Factoradic(number: BigInt):
+case class Factoradic(number: BigInt) derives Discernible:
   def expand: List[Int] =
     @tailrec
     def recur(current: BigInt, sequence: List[BigInt], result: List[Int]): List[Int] =
@@ -75,5 +75,5 @@ case class Factoradic(number: BigInt):
           val next = (current/head).toInt
           recur(current - next*head, tail, next :: result)
 
-    if number == 0 then Nil
+    if number == BigInt(0) then Nil
     else recur(number, Factorial.sequence(Factorial.magnitude(number) - 1), Nil)

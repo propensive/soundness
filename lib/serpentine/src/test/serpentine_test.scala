@@ -33,7 +33,7 @@
 package serpentine
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suite counts small error lists
+import proscenium.dysasymptotics.linearSize // the suite counts small error lists
 import systems.javaBaseSystem // `Local is Filesystem` reads the separator from the system
 
 object Tests extends Suite("paths", m"internal Benchmarks"):
@@ -722,7 +722,7 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
         path.only:
           case root /: right => right
 
-      . assert(_ == ? / "home" / "work" / "data")
+      . assert(_ == (? / "home" / "work" / "data": Relative on Linux))
 
       test(m"Match descent on a short path"):
         shortPath match
@@ -742,7 +742,7 @@ object Tests extends Suite("paths", m"internal Benchmarks"):
         path.only:
           case root /: right0 /: right1 => right1
 
-      . assert(_ == ? / "work" / "data")
+      . assert(_ == (? / "work" / "data": Relative on Linux))
 
 
       test(m"Match last descent on a simple path"):

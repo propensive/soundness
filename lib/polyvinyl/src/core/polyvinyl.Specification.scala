@@ -302,9 +302,9 @@ object Specification:
         ( data:    Term of origin,
           context: Term of (? <: context),
           tactic:  Term of (? <: Tactic[failure]) )
-      :   Term of scala.Seq[Object] =
+      :   Term of Variadic[Object] =
 
-        Term.varargs[Object]:
+        Term.variadic[Object]:
           members.map[Term of Object]: field =>
             '{Universal.cast[Object](${read(field.reading, data, context, tactic)})}
 
@@ -596,7 +596,7 @@ object Specification:
   // (read as a `List`), or any number each under a name (read as a `Map[Text, _]`). The
   // specification's macro applies the multiplicity itself, so an `Intensional` instance describes
   // the single value only.
-  enum Multiplicity:
+  enum Multiplicity derives Discernible:
     import anticipation.*
 
     case One, Optional, Many, Keyed, Series

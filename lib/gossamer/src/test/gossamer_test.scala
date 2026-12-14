@@ -44,7 +44,7 @@ import soundness.*
 import textMetrics.uniformMetric
 import caseSensitivity.caseSensitive
 import soundness.sortingAlgorithms.timsort
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 case class Person(name: Text, age: Int)
 
@@ -241,11 +241,11 @@ object Tests extends Suite("text", m"Gossamer Tests"):
 
       test(m"equal texts have a Jaro similarity of one"):
         t"Ophelia".proximity(t"Ophelia")(using jaroProximity)
-      . assert(_ == 1.0)
+      . assert(_.coincides(1.0))
 
       test(m"texts with no character in common have a Jaro similarity of nought"):
         t"Puck".proximity(t"Oberon")(using jaroProximity)
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"a transposition lowers the Jaro similarity"):
         t"MARTHA".proximity(t"MARHTA")(using jaroProximity)
@@ -261,7 +261,7 @@ object Tests extends Suite("text", m"Gossamer Tests"):
 
       test(m"Jaro similarity ignores case when asked"):
         jaroProximity(using caseSensitivity.caseInsensitive).distance(t"Hamlet", t"HAMLET")
-      . assert(_ == 1.0)
+      . assert(_.coincides(1.0))
 
     suite(m"Minimum Edit Distance"):
       import proximities.levenshteinProximity
@@ -803,7 +803,7 @@ object Tests extends Suite("text", m"Gossamer Tests"):
       test(m"Get camel-case words"):
         t"oneTwoThree".uncamel
 
-      . assert(_ == Seq(t"one", "two", "three"))
+      . assert(_ == List(t"one", t"two", t"three"))
 
       test(m"Camel-case to dashed words"):
         t"oneTwoThree".uncamel.kebab
@@ -1449,7 +1449,7 @@ object Tests extends Suite("text", m"Gossamer Tests"):
 
       test(m"There are no exact matches on `booq`"):
         lexicon.search("booq", 0)
-      . assert(_ == Set())
+      . assert(_.nil)
 
       test(m"There several matches at distance 1 from `book`"):
         lexicon.search("book", 1)
@@ -1760,6 +1760,35 @@ object Tests extends Suite("text", m"Gossamer Tests"):
         . map(_.focus)
       . assert(_ == List("é"))
 
+    suite(m"Prefix and suffix tests on text"):
+      test(m"a text starts with a prefix"):
+        t"Elsinore".starts(t"Els")
+      . assert(_ == true)
+
+      test(m"a text does not start with another's prefix"):
+        t"Elsinore".starts(t"Dun")
+      . assert(_ == false)
+
+      test(m"a text starts and ends with the empty text"):
+        (t"Elsinore".starts(t""), t"Elsinore".ends(t""))
+      . assert(_ == (true, true))
+
+      test(m"a text ends with a suffix"):
+        t"Elsinore".ends(t"nore")
+      . assert(_ == true)
+
+      test(m"a text does not end with a longer text"):
+        t"nore".ends(t"Elsinore")
+      . assert(_ == false)
+
+      test(m"an ASCII text starts with a prefix given as text"):
+        (a"Dunsinane".starts(t"Dun"), a"Dunsinane".ends(t"Dun"))
+      . assert(_ == (true, false))
+
+      test(m"a text is chomped of its prefix and of its suffix"):
+        (t"Elsinore".chomp(t"Els"), t"Elsinore".chomp(t"nore", Rtl))
+      . assert(_ == (t"inore", t"Elsi"))
+
     suite(m"Collation"):
       // The reason is `NotAMember` rather than `MissingImplicitArgument` because `sort` is an
       // extension method: an extension whose implicit arguments cannot all be found is not
@@ -1771,7 +1800,7 @@ object Tests extends Suite("text", m"Gossamer Tests"):
         demilitarize:
           proscenium.List(t"b", t"a").sort
         . filter(_.error).map(_.reason)
-      . assert(_ == List(CompileError.Reason.NotAMember))
+      . assert(_ == List(Subcompiler.Diagnostic.Reason.NotAMember))
 
       test(m"the unsortable text names the missing comparison"):
         demilitarize:

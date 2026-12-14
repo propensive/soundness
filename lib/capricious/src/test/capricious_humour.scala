@@ -35,7 +35,7 @@ package capricious
 import soundness.*
 
 // Derived with no error strategy in scope: choosing a random variant of an enumeration cannot fail.
-enum Humour:
+enum Humour derives Discernible:
   case Blood, Phlegm, Choler, Melancholy
 
 given humourRandomizable: Humour is Randomizable = Randomizable.derived

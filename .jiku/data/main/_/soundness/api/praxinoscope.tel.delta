@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 0f2daa734e8b6f9c1fd80bea96f15b5e
++       Not for direct use: the `Quotable` givens which let kaleidoscope's `r"…"` macro splice a
+
+@ 0 4 0 01a8349c7be3a3771fc8a4173b239c3d
++   entry .anchor   `Motif.Node.Anchor is Quotable`
++   entry .op   `Program.Op is Quotable`
++   entry .program   `Program is Quotable`: the ops as an array literal
++   entry .motif   `Motif is Quotable`: a `Motif.staged(pattern, captures, program)` call, cached by pattern

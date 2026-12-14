@@ -58,6 +58,7 @@ object Intersectable:
   // subtype-parametric, as `Concatenable`'s are, so that a branded value (a non-empty literal)
   // matches on either side.
   given list: [element, list <: List[element], operand <: List[element]]
+  =>  ( element is Discernible )
   =>  list is Intersectable by operand to List[element] =
 
     new Intersectable:
@@ -69,6 +70,7 @@ object Intersectable:
       def except(left: Self, right: Operand): Result = List.except(left, right)
 
   given sequence: [element, sequence <: Sequence[element], operand <: Sequence[element]]
+  =>  ( element is Discernible )
   =>  sequence is Intersectable by operand to Sequence[element] =
 
     new Intersectable:
@@ -80,7 +82,8 @@ object Intersectable:
       def except(left: Self, right: Operand): Result = Sequence.except(left, right)
 
   // The operand of a `Chain` is read in full, so it must be finite.
-  given chain: [element] => Chain[element] is Intersectable by Chain[element] to Chain[element] =
+  given chain: [element] => (element is Discernible)
+  =>  Chain[element] is Intersectable by Chain[element] to Chain[element] =
     new Intersectable:
       type Self = Chain[element]
       type Operand = Chain[element]

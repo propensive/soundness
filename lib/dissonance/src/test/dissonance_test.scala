@@ -56,7 +56,7 @@ object Tests extends Suite("diff", m"Dissonance tests"):
     suite(m"Diff tests"):
       test(m"Empty lists"):
         diff(Sequence[Char](), Sequence[Char]())
-      . assert(_ == Diff())
+      . assert(_ == Diff[Char]())
 
       test(m"One element, equal"):
         diff(Sequence('a'), Sequence('a'))

@@ -34,5 +34,5 @@ package soundness
 
 export
   larceny
-  . { CompileError, demilitarize, LarcenyPlugin, LarcenyTransformer, procrastinate,
+  . { demilitarize, LarcenyPlugin, LarcenyTransformer, procrastinate,
       Subcompiler }

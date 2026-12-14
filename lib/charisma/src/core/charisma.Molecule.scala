@@ -43,6 +43,7 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 import rudiments.sortingAlgorithms.timsort
+import murmuration.to
 
 object Molecule:
   def apply(): Molecule = Molecule(Map(), 0)
@@ -62,6 +63,9 @@ object Molecule:
             List(PeriodicTable.H -> hydrogenCount)
 
         val rest =
+          // two elements are left out of one molecule's few
+          import proscenium.dysasymptotics.linearEdit
+
           molecule.elements.omit(PeriodicTable.C).omit(PeriodicTable.H)
           . to[List].order(_(0).symbol)
 
@@ -94,5 +98,5 @@ object Molecule:
 
 case class Molecule
   ( elements: Map[Chemical.Element, Int], charge: Int, state: Optional[PhysicalState] = Unset )
-extends Molecular:
+extends Molecular derives Discernible:
   def molecule: Molecule = this

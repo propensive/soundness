@@ -47,7 +47,7 @@ import rudiments.{pairs, triples, quads, adjacent}
 // Two separate cost gates, both needed to group a `List`: `linearSize` admits the O(n) size,
 // and `linearAccess` the O(n) indexed read that the combinators do once per element. An indexed
 // receiver such as `Sequence` needs neither.
-import denominative.dysasymptotics.{linearSize, linearAccess}
+import proscenium.dysasymptotics.{linearSize, linearAccess}
 
 object Tests extends Suite("concat", m"Concordance tests"):
   def run(): Unit =

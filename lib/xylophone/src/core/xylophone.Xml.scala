@@ -63,6 +63,7 @@ import vacuous.*
 import wisteria.*
 import zephyrine.*
 import Xml.Error.Reason
+import murmuration.to
 
 // The direct path: the instances that drive an `Xml.Parsable` or an `Xml.Printable` whenever
 // one exists. They sit above the derived path in `Xml2`, and below `object Xml`, where
@@ -173,6 +174,77 @@ trait Xml1 extends Xml2:
 object Xml extends Tag.Container
   ( label = "xml", admissible = Set("head", "body") ), Format, Xml1:
   private[xylophone] type BaseText = anticipation.Text
+
+  // What a node or a fragment is, in a form in which two can be compared and hashed. In the
+  // canonical form, an element's attributes are in no order, the namespaces in scope where it
+  // was read are no part of it, and a fragment of one node is that node. In the literal form,
+  // an element is its attributes in the order they are in and the bindings of its scope, and
+  // a fragment of one node is a fragment.
+  private[xylophone] enum Shape derives Discernible:
+    case Remark(text: BaseText)
+    case Declaration(text: BaseText)
+    case Verbatim(text: BaseText)
+    case Instruction(target: BaseText, data: BaseText)
+    case Words(text: BaseText)
+    case Prolog(version: BaseText, encoding: Optional[BaseText], standalone: Optional[Boolean])
+    case Tagged(label: BaseText, attributes: Map[BaseText, BaseText], children: List[Shape])
+
+    case Written
+      ( label:      BaseText,
+        attributes: List[BaseText],
+        scope:      List[BaseText],
+        children:   List[Shape] )
+
+    case Several(nodes: List[Shape])
+
+  private[xylophone] def shape(xml: Xml, canonical: Boolean): Shape = xml match
+    case Comment(text)                       => Shape.Remark(text)
+    case Doctype(text)                       => Shape.Declaration(text)
+    case Cdata(text)                         => Shape.Verbatim(text)
+    case ProcessingInstruction(target, data) => Shape.Instruction(target, data)
+    case Text(text)                          => Shape.Words(text)
+
+    case Header(version, encoding, standalone, _) =>
+      Shape.Prolog(version, encoding, standalone)
+
+    case element: Element =>
+      val children =
+        List.tabulate(element.children.length): index =>
+          shape(element.children.readUnchecked(index), canonical)
+
+      val pairs = xylophone.internal.Attributes.storage(element.attributes)
+
+      if canonical then
+        val attributes = Map.build[BaseText, BaseText]: entries =>
+          var index = 0
+
+          while index < pairs.length do
+            entries(pairs(index).tt) = pairs(index + 1).tt
+            index += 2
+
+        Shape.Tagged(element.label, attributes, children)
+      else
+        val scope = xylophone.internal.Scope.storage(element.scope)
+
+        Shape.Written
+          ( element.label,
+            List.tabulate(pairs.length)(pairs(_).tt),
+            List.tabulate(scope.length)(scope(_).tt),
+            children )
+
+    // The nodes are read from the fragment and not bound by the pattern, which would gather
+    // them into a list: they are read by position here.
+    case fragment: Fragment =>
+      val nodes = fragment.nodes
+
+      if canonical && nodes.length == 1 then shape(nodes(0), true)
+      else Shape.Several(List.tabulate(nodes.length) { index => shape(nodes(index), canonical) })
+
+  // Two nodes are the same whatever order their attributes were written in, and a fragment of
+  // one node is that node: see `equalities.representationalXmlEquality` for the instance which
+  // tells them apart.
+  given discernible: [xml <: Xml] => xml is Discernible =
+    Discernible.by[xml](xml => shape(xml, true))
 
   // The lens and optics of an `Xml`, in its companion, so that `xml.lens(…)` finds them with no
   // import. Dynamic access to an `Xml` is still a permission (`dynamicAccess.dynamicXml`).
@@ -299,7 +371,7 @@ object Xml extends Tag.Container
   object Namespacing:
     given default: Namespacing = Strict
 
-  enum Namespacing:
+  enum Namespacing derives Discernible:
     case Strict, Lenient
 
   // The bindings an element's scope makes for the prefixes it and its attributes use (and for
@@ -309,7 +381,7 @@ object Xml extends Tag.Container
   private[xylophone] def undeclared(element: Element, declared: Scope): Attributes =
     val scope = element.scope
 
-    if scope.isEmpty then Attributes.empty else
+    if scope.nil then Attributes.empty else
       val buffer = scm.ArrayBuffer[(BaseText, BaseText)]()
 
       def consider(prefix: Optional[BaseText]): Unit =
@@ -473,6 +545,14 @@ object Xml extends Tag.Container
   =>  ( factory: Factory[element, collection[element]] )
   =>  ( element0: => (element is Decodable in Xml)^ )
   =>  collection[element] is Decodable in Xml =
+    collectionDecodableOf[collection, element]
+
+  // The same for any type that can be built one element at a time, which a `Set`, being
+  // no standard-library collection, is as well.
+  private def collectionDecodableOf[collection[_], element]
+    ( using factory: Factory[element, collection[element]] )
+    ( using element0: => (element is Decodable in Xml)^ )
+  :   collection[element] is Decodable in Xml =
 
     // Sealed per the codec-thunk pattern: a by-name parameter cannot be
     // named in a capture set, so the honest capture of `element0` cannot be
@@ -510,11 +590,11 @@ object Xml extends Tag.Container
     Universal.cast[list[element] is Decodable in Xml]:
       collectionDecodable[scala.collection.immutable.List, element]
 
-  given setDecodable: [set <: Set, element]
+  given setDecodable: [set <: Set, element: Discernible]
   =>  ( element0: => (element is Decodable in Xml)^ )
   =>  set[element] is Decodable in Xml =
     Universal.cast[set[element] is Decodable in Xml]:
-      collectionDecodable[scala.collection.immutable.Set, element]
+      collectionDecodableOf[Set, element]
 
   given seriesDecodable: [sequence <: Sequence, element]
   =>  ( element0: => (element is Decodable in Xml)^ )
@@ -547,8 +627,8 @@ object Xml extends Tag.Container
               // A multi-node fragment (itself a repeated form — a nested
               // collection) has no per-element XML shape; it nests under an
               // unnamed element, relabelled by the enclosing product.
-              case Fragment(nested*) =>
-                nodes += Element(t"", Attributes.empty, Array.from(nested))
+              case fragment: Fragment =>
+                nodes += Element(t"", Attributes.empty, Array.from(fragment.nodes))
 
           Fragment(nodes.toSeq*)
 
@@ -562,8 +642,16 @@ object Xml extends Tag.Container
   given setEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Xml)^ )
   =>  set[element] is Encodable in Xml =
-    Universal.cast[set[element] is Encodable in Xml]:
-      collectionEncodable[scala.collection.immutable.Set, element]
+    // A set is encoded as the list of its elements.
+    val inner = listEncodable[List, element]
+
+    val outer: Set[element] is Encodable in Xml =
+      new anticipation.Encodable with Repeatable:
+        type Self = Set[element]
+        type Form = Xml
+        def encoded(values: Set[element]): Xml = inner.encoded(values.to[List])
+
+    Universal.cast[set[element] is Encodable in Xml](outer)
 
   given seriesEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Xml)^ )
@@ -650,8 +738,8 @@ object Xml extends Tag.Container
           case node: Node =>
             Element(label, Attributes.empty, Array(node))
 
-          case Fragment(nodes*) =>
-            Element(label, Attributes.empty, Array.unsafeFrozen(nodes.toArray))
+          case fragment: Fragment =>
+            Element(label, Attributes.empty, Array.unsafeFrozen(fragment.nodes.toArray))
 
         def encoded(map: Map[key, value]): Xml =
           val entries: scm.ArrayBuffer[Node] = scm.ArrayBuffer()
@@ -672,7 +760,7 @@ object Xml extends Tag.Container
   // value types. A missing child is handed the `Absent` sentinel, so a
   // primitive registers a focused error and an `Optional` value reads as
   // `Unset`, exactly as a missing product field does.
-  given mapDecodable: [key, value]
+  given mapDecodable: [key: Discernible, value]
   =>  ( keyDecodable:   => (key is Decodable in Xml)^,
         valueDecodable: => (value is Decodable in Xml)^ )
   =>  Map[key, value] is Decodable in Xml =
@@ -1156,8 +1244,8 @@ object Xml extends Tag.Container
         case element: Element           => relabel(element)
         case Fragment(element: Element) => relabel(element)
 
-        case Fragment(nodes*) =>
-          val children = Array.unsafeFrozen(nodes.toArray)
+        case fragment: Fragment =>
+          val children = Array.unsafeFrozen(fragment.nodes.toArray)
           Element(fieldName, Attributes.empty, children, scope.or(Scope.empty))
 
         case node: Node =>
@@ -1380,8 +1468,8 @@ object Xml extends Tag.Container
 
       val wrapped: scala.collection.immutable.List[Node] =
         if repeatable then encoded match
-          case Fragment(nodes*) =>
-            nodes.toList.map(EncodableDerivation.wrap(label.tt, _, Unset))
+          case fragment: Fragment =>
+            fragment.nodes.toList.map(EncodableDerivation.wrap(label.tt, _, Unset))
 
           case other =>
             scala.collection.immutable.List(EncodableDerivation.wrap(label.tt, other, Unset))
@@ -1574,7 +1662,7 @@ object Xml extends Tag.Container
     // (elements resolve through the field fallback chain, so nested products
     // still parse directly). Sealed per the codec-thunk pattern: a by-name
     // parameter cannot be named in a capture set.
-    def iterable[collection <: Iterable, element]
+    def iterable[collection[_], element]
       ( field: => (element is Xml.Parsing)^ )
       ( using factory: Factory[element, collection[element]] )
     :   collection[element] is Xml.Parsable =
@@ -2050,11 +2138,11 @@ object Xml extends Tag.Container
     Universal.cast[list[element] is Xml.Field]:
       Xml.Field(Xml.Parsable.iterable[scala.collection.immutable.List, element](field))
 
-  given fieldSet: [set <: Set, element]
+  given fieldSet: [set <: Set, element: Discernible]
   =>  ( field: => (element is Xml.Field)^ )
   =>  set[element] is Xml.Field =
     Universal.cast[set[element] is Xml.Field]:
-      Xml.Field(Xml.Parsable.iterable[scala.collection.immutable.Set, element](field))
+      Xml.Field(Xml.Parsable.iterable[Set, element](field))
 
   given fieldSeries: [sequence <: Sequence, element]
   =>  ( field: => (element is Xml.Field)^ )
@@ -2204,7 +2292,7 @@ object Xml extends Tag.Container
 
     given inspectable: Name is Inspectable = name => t"Name(${name.show.inspect})"
 
-  case class Name(namespace: Optional[BaseText], local: BaseText)
+  case class Name(namespace: Optional[BaseText], local: BaseText) derives Discernible
 
   def header: Header = Header("1.0", Unset, Unset)
 
@@ -2506,10 +2594,16 @@ object Xml extends Tag.Container
     def withIndex(header: Header): Header = header.copy(positionIndex = positionIndex)
 
     parsed match
+      // A header alone is no document; a header and one node is that node; and more are kept
+      // as a fragment.
+      case Fragment(_: Header) =>
+        abort(Parse.Error(Xml, Position(1.u, 1.u), Issue.BadDocument))
+
+      case Fragment((header: Header), only) =>
+        Document(only, withIndex(header))
+
       case Fragment((header: Header), rest*) =>
-        if rest.isEmpty then abort(Parse.Error(Xml, Position(1.u, 1.u), Issue.BadDocument))
-        else if rest.length == 1 then Document(rest.head, withIndex(header))
-        else Document(Fragment(rest*), withIndex(header))
+        Document(Fragment(rest*), withIndex(header))
 
       case _: Header =>
         abort(Parse.Error(Xml, Position(1.u, 1.u), Issue.BadDocument))
@@ -2756,7 +2850,7 @@ object Xml extends Tag.Container
       if attributes.declaresNamespace then Scope.declared(declared, attributes) else declared
 
     val inner =
-      if scope.isEmpty then own
+      if scope.nil then own
       else if scope.same(own) then scope
       else
         val missing = Xml.undeclared(element, own)
@@ -2928,7 +3022,7 @@ object Xml extends Tag.Container
       column:              Ordinal,
       override val offset: Optional[Int] = Unset,
       override val length: Optional[Int] = Unset )
-  extends Format.Position:
+  extends Format.Position derives Discernible:
     def describe: BaseText = t"line ${line.n1}, column ${column.n1}"
     override def span: Span = Span.line(line, column, length.or(0))
 
@@ -2952,7 +3046,7 @@ object Xml extends Tag.Container
   // line/column/length, populated when the document was loaded with
   // `parsing.trackPositions` in scope and `Unset` otherwise.
   case class Focus(path: XPath, position: Optional[Xml.Position] = Unset)
-  derives CanEqual:
+  derives Discernible:
 
     def withPosition(document: Document[Xml]): Focus =
       copy(position = document.locate(path))
@@ -3187,18 +3281,20 @@ object Xml extends Tag.Container
 
     private[xylophone] def utf8(chain: Chain[BaseText]): Chain[Data] =
       def encode(todo: Chain[BaseText], carry: String): Chain[Data] =
-        if todo.nil then
-          if carry.isEmpty then Chain.empty else Chain(utf8(carry.tt))
-        else
-          val chunk = carry + Chain.head(todo).s
-          val length = chunk.length
+        todo match
+          case head #:: tail =>
+            val chunk = carry + head.s
+            val length = chunk.length
 
-          val (whole, rest) =
-            if length > 0 && chunk.charAt(length - 1).highSurrogate
-            then (chunk.substring(0, length - 1).nn, chunk.substring(length - 1).nn)
-            else (chunk, "")
+            val (whole, rest) =
+              if length > 0 && chunk.charAt(length - 1).highSurrogate
+              then (chunk.substring(0, length - 1).nn, chunk.substring(length - 1).nn)
+              else (chunk, "")
 
-          utf8(whole.tt) #:: encode(Chain.tail(todo), rest)
+            utf8(whole.tt) #:: encode(tail, rest)
+
+          case _ =>
+            if carry.isEmpty then Chain.empty else Chain(utf8(carry.tt))
 
       Chain.defer(encode(chain, ""))
 
@@ -3953,7 +4049,7 @@ object Xml extends Tag.Container
           val keyStart = begin()
           val key = readName()
           val keyStr: String = key.s
-          val h: Int = keyStr.hashCode
+          val h: Int = Universal.hashCode(keyStr)
 
           if keyStr.startsWith("xmlns") then attrXmlns = true
           else if keyStr.indexOf(':') >= 0 then attrPrefixed = true
@@ -4513,7 +4609,7 @@ object Xml extends Tag.Container
           val keyStart = begin()
           val key = readName()
           val keyStr: String = key.s
-          val h: Int = keyStr.hashCode
+          val h: Int = Universal.hashCode(keyStr)
 
           if keyStr.startsWith("xmlns") then attrXmlns = true
           else if keyStr.indexOf(':') >= 0 then attrPrefixed = true
@@ -5298,7 +5394,7 @@ object Xml extends Tag.Container
   // per field rather than bailing at the first, so the reason is the only thing that
   // distinguishes them. `Foci[Xml.Focus]` carries *where*; the reason says *what*.
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       // A value was there, but wrong.
       case Malformed(text: BaseText, expected: BaseText)         extends Reason(1)
       case Untextual(expected: BaseText)                     extends Reason(2)
@@ -5477,47 +5573,16 @@ object Xml extends Tag.Container
   // and `Form` would otherwise be ambiguous with each node's inherited members.
   sealed trait Node extends Xml, caps.Pure
 
-  case class Comment(text: BaseText) extends Node:
-    override def hashCode: Int = text.## * 31 + 0x436F6D6D
+  case class Comment(text: BaseText) extends Node
 
-    override def equals(that: Any): Boolean = that match
-      case Comment(text0)           => text0 == text
-      case Fragment(Comment(text0)) => text0 == text
-      case _                        => false
+  case class Doctype(text: BaseText) extends Node
 
-  case class Doctype(text: BaseText) extends Node:
-    override def hashCode: Int = text.## * 31 + 0x44637470
+  case class Cdata(text: BaseText) extends Node
 
-    override def equals(that: Any): Boolean = that match
-      case Doctype(text0)           => text0 == text
-      case Fragment(Doctype(text0)) => text0 == text
-      case _                        => false
-
-  case class Cdata(text: BaseText) extends Node:
-    override def hashCode: Int = text.## * 31 + 0x43646174
-
-    override def equals(that: Any): Boolean = that match
-      case Cdata(text0)           => text0 == text
-      case Fragment(Cdata(text0)) => text0 == text
-      case _                      => false
-
-  case class ProcessingInstruction(target: BaseText, data: BaseText) extends Node:
-    override def hashCode: Int = (target.## * 31 + data.##)*31 + 0x50494E73
-
-    override def equals(that: Any): Boolean = that match
-      case ProcessingInstruction(target0, data0)           => target0 == target && data0 == data
-      case Fragment(ProcessingInstruction(target0, data0)) => target0 == target && data0 == data
-      case _                                               => false
+  case class ProcessingInstruction(target: BaseText, data: BaseText) extends Node
 
   case class Text(text: BaseText) extends Node:
     type Topic = "#text"
-
-    override def hashCode: Int = text.## * 31 + 0x54657874
-
-    override def equals(that: Any): Boolean = that match
-      case Fragment(textual: Text) => this == textual
-      case Text(text0)             => text0 == text
-      case _                       => false
 
   // A plain class rather than a case class: the `scope` — the namespace bindings in force at the
   // element, filled by the parser, an interpolated literal or a derived encoder — is provenance,
@@ -5591,23 +5656,6 @@ object Xml extends Tag.Container
         scope.resolve(prefix).or(resolve(prefix)).lay(child.label == name): uri =>
           child.qualified == Xml.Name(uri, local)
 
-    override def equals(that: Any): Boolean = that match
-      case Fragment(node: Element) => this == node
-
-      case Element(label, attributes, children) =>
-        label == this.label && attributes.equalsAttributes(this.attributes) &&
-          ju.Arrays.equals
-            ( Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(children)),
-              Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(this.children)) )
-
-      case _ =>
-        false
-
-    override def hashCode: Int =
-      ju.Arrays.hashCode(Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(children))) ^
-        attributes.hashAttributes ^
-        label.##
-
 
     def selectDynamic(name: Label)
       ( using attribute: name.type is Xml.XmlAttribute on this.Topic in this.Form )
@@ -5630,13 +5678,7 @@ object Xml extends Tag.Container
     def apply[topic <: Label](nodes: Xml of (? <: topic)*): Fragment of topic =
       new Fragment(nodes.nodes*).of[topic]
 
-  case class Fragment(nodes: Node*) extends Xml:
-    override def hashCode: Int = if nodes.length == 1 then nodes(0).hashCode else nodes.hashCode
-
-    override def equals(that: Any): Boolean = that match
-      case Fragment(nodes0*) => nodes0 == nodes
-      case node: Xml         => nodes.length == 1 && nodes(0) == node
-      case _                 => false
+  case class Fragment(nodes: Node*) extends Xml
 
   // The `positionIndex` rides in the document `Metadata` (a `Document[Xml]`'s
   // `metadata` is its `Header`), carrying the position index produced when the
@@ -5649,18 +5691,7 @@ object Xml extends Tag.Container
       encoding:      Optional[BaseText],
       standalone:    Optional[Boolean],
       positionIndex: Optional[Xml.PositionIndex] = Unset )
-  extends Node:
-    override def hashCode: Int =
-      ((version.## * 31 + encoding.##)*31 + standalone.##)*31 + 0x48646572
-
-    override def equals(that: Any): Boolean = that match
-      case Fragment(header: Header) => this == header
-
-      case Header(version0, encoding0, standalone0, _) =>
-        version0 == version && encoding0 == encoding && standalone0 == standalone
-
-      case _ =>
-        false
+  extends Node
 
 sealed into trait Xml extends Dynamic, Topical, Documentary, Formal:
   type Topic <: Label
@@ -5699,8 +5730,8 @@ sealed into trait Xml extends Dynamic, Topical, Documentary, Formal:
   // `Xml is Dynamical` (see `dynamicAccess.dynamicXml` and `dynamically`).
 
   private def selfNodes: Array[Xml.Node]^{} = this match
-    case Xml.Fragment(nodes*) => Array.from(nodes)
-    case node: Xml.Node       => Array(node)
+    case fragment: Xml.Fragment => Array.from(fragment.nodes)
+    case node: Xml.Node         => Array(node)
 
   // The child elements the name selects: a prefixed name whose prefix is bound in the scope, or
   // at the parent, selects by resolved name, whatever prefix the child uses; otherwise the raw

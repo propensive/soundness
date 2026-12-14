@@ -81,13 +81,13 @@ final class Ducats(val amount: Int) extends scala.AnyVal:
   def minus(that: Ducats): Ducats = Ducats(amount - that.amount)
   def text: String = String.valueOf(amount).nn.concat(" ducats").nn
 
-enum Humour:
+enum Humour derives Discernible:
   case Sanguine, Choleric, Melancholic, Phlegmatic
 
   def warm: Boolean = this == Sanguine || this == Choleric
   def dry: Boolean = this == Choleric || this == Melancholic
 
-case class Cue(act: Int, scene: Int):
+case class Cue(act: Int, scene: Int) derives Discernible:
   def next: Cue = Cue(act, scene + 1)
   def previous: Cue = Cue(act, scene - 1)
 

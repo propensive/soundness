@@ -44,6 +44,7 @@ import gossamer.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
+import symbolism.*
 import vacuous.*
 import zephyrine.*
 
@@ -51,10 +52,10 @@ object Xsd:
   val namespace: Text = t"http://www.w3.org/2001/XMLSchema"
   val instance: Text = t"http://www.w3.org/2001/XMLSchema-instance"
 
-  enum Form:
+  enum Form derives Discernible:
     case Qualified, Unqualified
 
-  enum Use:
+  enum Use derives Discernible:
     case Optional, Required, Prohibited
 
   // `max` is `Unset` for `unbounded`
@@ -63,14 +64,11 @@ object Xsd:
     def many: Boolean = max != 1
 
   object Builtin:
-    private lazy val byName: scm.HashMap[String, Builtin] =
-      val map = scm.HashMap[String, Builtin]()
-      values.foreach: builtin => map(builtin.local.s) = builtin
-      map
+    private lazy val byName: Map[String, Builtin] =
+      Map.build[String, Builtin]: map =>
+        values.foreach: builtin => map(builtin.local.s) = builtin
 
-    def apply(local: Text): Optional[Builtin] = byName.get(local.s) match
-      case Some(builtin) => builtin
-      case None          => Unset
+    def apply(local: Text): Optional[Builtin] = byName.at(local.s)
 
   // The builtin datatypes of XML Schema Part 2, by their local names in the XSD namespace
   enum Builtin(val local: Text):
@@ -210,7 +208,7 @@ object Xsd:
   case class Import(namespace: Optional[Text], location: Optional[Text])
 
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case NotSchema(found: Xml.Name)                        extends Reason(1)
       case Unexpected(element: Xml.Name, within: Text)       extends Reason(2)
       case MissingAttribute(element: Text, attribute: Text)  extends Reason(3)
@@ -260,8 +258,8 @@ object Xsd:
     case element: Xml.Element               => element
     case Xml.Fragment(element: Xml.Element) => element
 
-    case Xml.Fragment(nodes*) =>
-      nodes.collectFirst { case element: Xml.Element => element }
+    case fragment: Xml.Fragment =>
+      fragment.nodes.collectFirst { case element: Xml.Element => element }
       . getOrElse(Xml.Element(t"", Attributes.empty, Array()))
 
     case _ =>
@@ -637,7 +635,7 @@ object Xsd:
           then List(TypeRef.Inline(simpleDecl(member).definition))
           else Nil
 
-        SimpleType.Union(List.concat(named, inline))
+        SimpleType.Union(named + inline)
 
       case _ =>
         unexpected(child, "simpleType")

@@ -43,6 +43,8 @@ import scala.util.control.NonFatal
 
 import dotty.tools.*, dotc.*, util.*, ast.Trees.*, core.*
 
+import proscenium.{==, !=}
+
 import Constants.Constant, Contexts.*, Decorators.*, StdNames.*
 import plugins.*
 
@@ -76,7 +78,7 @@ object LarcenyTransformer:
           try
             val entry = jar.getEntry("plugin.properties")
 
-            if entry == null then null
+            if Universal.equal(entry, null) then null
             else
               val stream = jar.getInputStream(entry).nn
 
@@ -203,7 +205,7 @@ class LarcenyTransformer() extends PluginPhase:
     val plugins: List[String] =
       ctx.settings.plugin.value.filterNot(LarcenyTransformer.isLarceny)
 
-    val errors: List[CompileError] =
+    val errors: List[Subcompiler.Diagnostic] =
       Subcompiler.compile
         ( language, classpath, source, regions, plugins, ccNew, yimports, noPredef, warnings,
           zflags ++ preview )
@@ -231,7 +233,11 @@ class LarcenyTransformer() extends PluginPhase:
 
           val msgs = captured.map: error =>
             Apply
-              ( Select(Select(Ident(nme.ROOTPKG), "larceny".toTermName), "CompileError".toTermName),
+              ( Select
+                  ( Select
+                      ( Select(Ident(nme.ROOTPKG), "larceny".toTermName),
+                        "Subcompiler".toTermName ),
+                    "Diagnostic".toTermName ),
                 List
                   ( Literal(Constant(error.reason.ordinal)),
                     Literal(Constant(error.message)),

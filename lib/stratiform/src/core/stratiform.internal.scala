@@ -68,7 +68,7 @@ object internal:
   private def paired[value: Lucid](pairs: List[Term of (Text, value)])
   :   Macro[scala.List[(Text, value)]] =
 
-    '{scala.List(${Term.varargs[(Text, value)](pairs.to(proscenium.List))}*)}
+    '{scala.List(${Term.variadic[(Text, value)](pairs.to(proscenium.List))}*)}
 
   // The layer an `@assign` or `@retract` annotation names, read from the annotation's tree: its
   // argument must be a reference to a singleton object extending `Tel.Layer` with a literal name.
@@ -76,7 +76,7 @@ object internal:
   // name statically, and only an object is one stable definition of the layer.
   private def layerName(annotation: Term)(using Quotes): String =
     def unwrap(term: Term): Term = term match
-      case Term.Inlined(bindings, inner) if proscenium.List.nil(bindings) => unwrap(inner)
+      case Term.Inlined(bindings, inner) if bindings.nil => unwrap(inner)
       case Term.Typed(inner, _)                                           => unwrap(inner)
       case other                                                          => other
 
@@ -140,7 +140,7 @@ object internal:
   // Two types of one simple name are told apart by it, and a type reached twice is recognised.
   def identityOf[derivation: Lucid]: Macro[TelSchematic.Identity] =
     def sum(tpe: Type): Boolean = tpe.symbol match
-      case Symbol.Class(symbol) => !proscenium.List.nil(symbol.children)
+      case Symbol.Class(symbol) => !symbol.children.nil
       case _                    => false
 
     // The type is derived at an intersection or refinement of its class (a sum's variant is
@@ -172,7 +172,7 @@ object internal:
 
     ' {
         TelSchematic.Identity
-          ( $name.tt, proscenium.List(${Term.varargs[Text](segments.to(proscenium.List))}*) )
+          ( $name.tt, proscenium.List(${Term.variadic[Text](segments.to(proscenium.List))}*) )
       }
 
   // The `@assign` layer of each field of `product` that has one, as (field, layer) pairs.
@@ -268,7 +268,7 @@ object internal:
         if keys.isEmpty && indexes.isEmpty && scalars.isEmpty then Nil else
           val paths = indexes.map[Term of proscenium.List[Text]]: index =>
             val texts = index.map[Term of Text](path => '{${Term(path)}.tt})
-            '{proscenium.List(${Term.varargs[Text](texts.to(proscenium.List))}*)}
+            '{proscenium.List(${Term.variadic[Text](texts.to(proscenium.List))}*)}
 
           val encoding: Term of (? <: Optional[Text]) = encodings.headOption match
             case Some(name) => '{${Term(name)}.tt}
@@ -286,7 +286,7 @@ object internal:
                 TelSchematic.Storage
                   ( $key,
                     proscenium.List
-                      ( ${Term.varargs[proscenium.List[Text]](paths.to(proscenium.List))}* ),
+                      ( ${Term.variadic[proscenium.List[Text]](paths.to(proscenium.List))}* ),
                     $encoding,
                     $width,
                     $intern )
@@ -380,7 +380,7 @@ object internal:
   // that component within the literal, and thence to a source position, so
   // the compiler's caret lands on the offending component. Mirrors
   // `jacinta.internal.jsonPointer`, including the rejection of substitutions.
-  def telp[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Seq[Any])
+  def telp[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Variadic[Any])
   :   Macro[Telp] =
 
     val parts: List[String] = listed(contextual.Interpolation.decodeParts[parts])
@@ -434,7 +434,7 @@ object internal:
     '{Telp.unsafeParse(${Term(raw)}.tt)(using Unsafe)}
 
   def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
-    ( insertions0: Term of Seq[Any] )
+    ( insertions0: Term of Variadic[Any] )
   :   Macro[Tel] =
 
     val parts: List[String] = listed(contextual.Interpolation.decodeParts[parts])
@@ -442,7 +442,7 @@ object internal:
     val data: Data = Array.from(source.getBytes("UTF-8").nn.iterator)
 
     val insertions: Seq[Term of Any] = insertions0.absolve match
-      case Term.Varargs(insertions) => proscenium.List.iterator(insertions).toVector
+      case Term.Variadic(insertions) => proscenium.List.iterator(insertions).toVector
 
     // Parse the assembled source at compile-time to validate syntax. If
     // parsing fails, halt the macro with the error code as the message.
@@ -498,37 +498,34 @@ object internal:
 
           '{$result.tt}
 
-      // The functions whose results are lifted into a frozen array give `Expr`s, which is what
-      // `Array.quoted` and `Expr.ofList` take.
       def emitAtom(atom: Tel.Atom): Expr[Tel.Atom] = atom match
         case Tel.Atom.Inline(text, precedingSpaces) =>
           val textExpr = substituteMarker(text)
           val psExpr: Term of Int = Term(precedingSpaces)
-          '{Tel.Atom.Inline($textExpr, $psExpr)}
+          '{Tel.Atom.Inline($textExpr, $psExpr): Tel.Atom}
 
         case Tel.Atom.Source(text) =>
           val textExpr = substituteMarker(text)
-          '{Tel.Atom.Source($textExpr)}
+          '{Tel.Atom.Source($textExpr): Tel.Atom}
 
         case Tel.Atom.Literal(delimiter, text) =>
           val delimExpr: Term of String = Term(delimiter.s)
           val textExpr = substituteMarker(text)
-          '{Tel.Atom.Literal($delimExpr.tt, $textExpr)}
+          '{Tel.Atom.Literal($delimExpr.tt, $textExpr): Tel.Atom}
 
       // The casts happen on the `Expr`s, outside the quotes: any frozen-array-typed term
       // inside a quote picks up a fresh `any.rd` capability that cannot flow into `^{}`.
       // The emitted arrays are fresh and never written, so the frozen form is sound.
       def emitAtomsArray(atoms: Array[Tel.Atom]^{}): Expr[Array[Tel.Atom]^{}] =
-        val list = atoms.stdlib.toList.map(emitAtom)
-        Universal.cast[Expr[Array[Tel.Atom]^{}]]('{Array.from(${Expr.ofList(list)})})
+        Term.array[Tel.Atom](atoms.map(emitAtom(_).term)*).expr
 
       def emitComment(c: Tel.Comment): Expr[Tel.Comment] =
         '{Tel.Comment(${Term(c.text.s)}.tt)}
 
       def emitTabulation(t: Tel.Tabulation): Term of Tel.Tabulation =
-        val markers: Term of List[Int] = Term(t.markerOffsets.stdlib.toList)
-        val headings: Term of List[String] = Term(t.headings.stdlib.toList.map(_.s))
-        '{Tel.Tabulation(Array.from(${markers}), Array.from(${headings}.map(_.tt)))}
+        val markers = Term.array[Int](t.markerOffsets.map(Term[Int, Int](_))*)
+        val headings = Term.array[Text](t.headings.map(Term[Text, Text](_))*)
+        '{Tel.Tabulation($markers, $headings)}
 
       def emitCompound(c: Tel.Compound): Expr[Tel.Compound] =
         val keywordExpr: Term of String = Term(c.keyword.s)
@@ -542,19 +539,19 @@ object internal:
         '{Tel.Compound(${keywordExpr}.tt, $atomsExpr, $remarkExpr, $childrenExpr)}
 
       def emitBlock(b: Tel.Block): Expr[Tel.Block] =
-        val comments = Array.quoted(b.comments.map(emitComment))
+        val comments = Term.array[Tel.Comment](b.comments.map(emitComment(_).term)*)
 
         val tab: Term of (? <: Optional[Tel.Tabulation]) = b.tabulation match
           case t: Tel.Tabulation => '{${emitTabulation(t)}: Optional[Tel.Tabulation]}
           case _                 => '{Unset}
 
-        val compounds = Array.quoted(b.compounds.map(emitCompound))
+        val compounds = Term.array[Tel.Compound](b.compounds.map(emitCompound(_).term)*)
 
         val tbl: Term of Int = Term(b.trailingBlankLines)
         '{Tel.Block($comments, $tab, $compounds, $tbl)}
 
       def emitBlocks(blocks: Array[Tel.Block]^{}): Expr[Array[Tel.Block]^{}] =
-        Array.quoted(blocks.map(emitBlock))
+        Term.array[Tel.Block](blocks.map(emitBlock(_).term)*).expr
 
       val directiveExpr: Term of (? <: Optional[Text]) = document.interpreterDirective match
         case text: Text => '{${Term(text.s)}.tt: Optional[Text]}
@@ -672,11 +669,15 @@ object internal:
     // an embedded byte literal. We could emit the pre-parsed AST as an
     // Expr but that's a substantial amount of code; re-parsing once per
     // match-site invocation is cheap enough for the macro's purpose.
+    val patternBytes =
+      Term.variadic[Byte]:
+        proscenium.List.from(source.getBytes("UTF-8").nn.iterator.map(Term[Byte, Byte](_)))
+
     val patternBytesExpr: Expr[Data] =
       Universal.cast[Expr[Data]]:
         // In-quote cast so the expanded tree is `Data`-typed; the outer `Expr` cast erases
         // the fresh `any.rd` the checker puts on any frozen-array-typed quote.
-        '{Universal.cast[Data](${Term(source.getBytes("UTF-8").nn.toSeq)}.toArray)}
+        '{Universal.cast[Data](scala.Array[Byte]($patternBytes*))}
 
     val markerExpr: Term of Char = Term(Marker)
 
@@ -871,7 +872,7 @@ object internal:
   // quotes: chained quotes carrying `Type` bindings through closures are
   // unpicklable.
 
-  private enum StagedKind:
+  private enum StagedKind derives Discernible:
     case IntK, LongK, BooleanK, TextK, StringK, InstanceK
 
   def stagedParsable[value: Lucid](renames: Term of Map[Text, Text]): Macro[value is Tel.Parsable] =
@@ -898,8 +899,12 @@ object internal:
       case _ =>
         ()
 
-    if proscenium.List.size(classSymbol.constructor.parameters) != 1 then
-      halt(m"staged parsing requires a single parameter list; use `Tel.Parsable.derived`")
+    classSymbol.constructor.parameters match
+      case _ :: Nil =>
+        ()
+
+      case _ =>
+        halt(m"staged parsing requires a single parameter list; use `Tel.Parsable.derived`")
 
     def block(statements: Statement*)(result: Term): Term = Term.Block(statements, result)
 
@@ -1406,20 +1411,20 @@ object internal:
 
           val keys: Array[String]^{} =
             Tel.Parsable.wireKeywords
-              ( Array[String](${Term.varargs[String](names.to(proscenium.List))}*), $renames )
+              ( Array[String](${Term.variadic[String](names.to(proscenium.List))}*), $renames )
 
           lazy val instances: Array[Tel.Field | Null]^{} =
             Array[Tel.Field | Null]
-              ( ${Term.varargs[Tel.Field | Null](fieldInstances.to(proscenium.List))}* )
+              ( ${Term.variadic[Tel.Field | Null](fieldInstances.to(proscenium.List))}* )
 
           lazy val repeatables: Array[Boolean]^{} =
             instances.remap: instance => instance != null && Tel.Parsable.repeats(instance)
 
           lazy val fallbacks: Array[Any]^{} =
-            Array[Any](${Term.varargs[Any](defaults.to(proscenium.List))}*)
+            Array[Any](${Term.variadic[Any](defaults.to(proscenium.List))}*)
 
           lazy val natures: Array[Tel.Nature]^{} =
-            Array[Tel.Nature](${Term.varargs[Tel.Nature](kinds.to(proscenium.List))}*)
+            Array[Tel.Nature](${Term.variadic[Tel.Nature](kinds.to(proscenium.List))}*)
 
           // The §19.2 profile table: one per generated instance, built on
           // first use so recursive self-references stay deferred, like the

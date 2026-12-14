@@ -54,6 +54,10 @@ opaque type Type <: scala.caps.Pure & { type Topic <: AnyKind } =
   AnyRef & scala.caps.Pure & { type Topic <: AnyKind }
 
 object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
+  // As the compiler compares its types: by their structure, where it is the same structure.
+  given discernible: [typ <: Type] => (typ is Discernible) =
+    scala.Universal.cast[typ is Discernible](proscenium.Equatable.Universal)
+
   given typeIsQuoted: [topic <: AnyKind] => Quotes
   =>  Conversion[Type of topic, scala.quoted.Type[topic]] =
     _.quoted
@@ -86,7 +90,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
   def tuple(elements: Type*)(using Quotes): Type =
     given Contexts.Context = context
     wrapType:
-      Symbols.defn.tupleType(List.iterator(elements).map(Universal.cast[Types.Type](_)).toList)
+      Symbols.defn.tupleType(lowered(elements)(Universal.cast[Types.Type](_)))
 
   extension [topic <: AnyKind](tpe: Type of topic)
     // The evidence that `topic` is `Lucid`, for a type which is held only as a value.
@@ -217,7 +221,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
       given Contexts.Context = context
       val constructor = tpe.rawType
       val parameters = constructor.typeParams
-      val types = List.iterator(arguments).map(Universal.cast[Types.Type](_)).toList
+      val types = lowered(arguments)(Universal.cast[Types.Type](_))
 
       parameters.nonEmpty && parameters.length == types.length && {
         val application = constructor.appliedTo(types)
@@ -264,19 +268,23 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
 
     // Its arguments are written out, or are a list followed by `*`.
     def apply(constructor: Type, arguments: Type*)(using Quotes): Applied =
-      val raw = List.iterator(arguments).map(Universal.cast[Types.Type](_)).toList
+      val raw = lowered(arguments)(Universal.cast[Types.Type](_))
       wrapType(constructor.rawType.appliedTo(raw)(using context))
 
     // Matched with its arguments written out, `Type.Applied(constructor, argument)`, or all
     // together, `Type.Applied(constructor, arguments*)`.
-    def unapplySeq(tpe: Applied): (Type, scala.Seq[Type]) =
-      (tpe.constructor, Universal.cast[scala.Seq[Type]](List.iterator(tpe.args).toSeq))
+    def unapplySeq(tpe: Applied): (Type, List[Type]) = (tpe.constructor, tpe.args)
 
     extension (tpe: Applied)
       def constructor: Type = wrapType(Universal.cast[Types.AppliedType](tpe.rawType).tycon)
 
       def args: List[Type] =
         List.from(Universal.cast[Types.AppliedType](tpe.rawType).args).map(wrapType(_))
+
+      // The last of its arguments, which an applied type always has one of: the type of a
+      // collection's elements, however many parameters the collection has before it.
+      def lastArgument: Type =
+        wrapType(Universal.cast[Types.AppliedType](tpe.rawType).args.last)
 
   // The shape of a type which carries an annotation, over the type it annotates. Capture
   // checking leaves such annotations on the parts of a type it has inferred.
@@ -308,7 +316,7 @@ object Type extends scala.caps.Pure, TypeFallback, TypeShapes:
     // types which refer to them: `Type.Lambda("element".tt)(_ => …)` is `[element] =>> …`.
     def apply(names: Text*)(body: List[Type] => Type)(using Quotes): Lambda =
       given Contexts.Context = context
-      val parameters = List.iterator(names).map { name => Names.typeName(name.s) }.toList
+      val parameters = lowered(names) { name => Names.typeName(name.s) }
 
       wrapType:
         Types.HKTypeLambda(parameters)

@@ -88,6 +88,13 @@ def disassemble(using codepoint: Codepoint)(code0: Quotes ?=> Expr[Any])(using T
       . lay(abort(Bytecode.Error(Bytecode.Error.Reason.ClassfileUnreadable)))(_.embed(codepoint))
 
 
+// The JDK's classfile labels, each one object, which have no companion of ours: the instance is
+// given here, for this library alone.
+private[mandible] given classfileLabelDiscernible
+:   [ label <: java.lang.classfile.Label ] => (label is Discernible) =
+
+  scala.Universal.cast[label is Discernible](proscenium.equalities.identityEquality[AnyRef])
+
 type BytecodePalette = Palette:
   type Form = Srgb
   def bytecode: Color in Srgb

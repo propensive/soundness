@@ -66,4 +66,4 @@ object Signature:
   // `SHA256withRSA`. It has no hyphen, unlike the same digest's name as a `Hash`.
   case class Digest(token: Text)
 
-case class Signature[+cipher <: Cipher](bytes: Data)
+case class Signature[+cipher <: Cipher](bytes: Data) derives Discernible

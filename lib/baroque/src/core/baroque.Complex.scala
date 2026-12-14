@@ -47,26 +47,21 @@ import spectacular.*
 import symbolism.*
 
 object Complex:
+  // Its two parts, by the instance of their type. A `Double` part is compared by its bits, as
+  // `equals` compares it, so that a number is itself though a part is not a number, and the
+  // two zeros, which hash differently, are different.
+  given discernible: [component] => (component is Discernible) => Complex[component] is Discernible =
+    Discernible.by[Complex[component]](_.real, _.imaginary)
+
   // The two representations: two primitive `double`s for every component that is a `Double`
   // underneath — `Double` itself, a quantity, an `F64`; the component is a phantom there — and a
   // pair of references for any other. Which one a value has is decided by the component's
   // runtime class, so generic code and double-specific code always agree on it.
   final class Doubles[component](val real: Double, val imaginary: Double)
-  extends Complex[component]:
-    override def equals(right: Any): Boolean = right.asMatchable match
-      case that: Doubles[?] => real == that.real && imaginary == that.imaginary
-      case _                => false
-
-    override def hashCode: Int =
-      31*java.lang.Double.hashCode(real) + java.lang.Double.hashCode(imaginary)
+  extends Complex[component]
 
   final class Boxed[component](val real: component, val imaginary: component)
-  extends Complex[component]:
-    override def equals(right: Any): Boolean = right.asMatchable match
-      case that: Boxed[?] => real == that.real && imaginary == that.imaginary
-      case _              => false
-
-    override def hashCode: Int = 31*real.## + imaginary.##
+  extends Complex[component]
 
   // The component arithmetic, dispatched as symbolism's operators are: an `AddOp` first (the
   // macro-generated, unit-checked operations of quantities), else the `Addable` summoned with
@@ -185,7 +180,8 @@ object Complex:
     inline def unary_~(using neg: component is Negatable): Complex[component | neg.Result] =
       Complex[component | neg.Result](complex.real, -complex.imaginary)
 
-  inline given showable: [part: {Showable, Zeroic, Commensurable against part, Negatable to part}]
+  inline given showable
+  :   [ part: {Showable, Zeroic, Discernible, Commensurable against part, Negatable to part} ]
   =>  Complex[part] is Showable =
 
     complex =>
@@ -193,7 +189,8 @@ object Complex:
         case distributive: (`part` is Distributive) =>
           showDistributive[part](complex, distributive)
             ( using infer[Complex[distributive.Operand] is Showable],
-                    infer[distributive.Operand is Zeroic] )
+                    infer[distributive.Operand is Zeroic],
+                    infer[distributive.Operand is Discernible] )
 
         case _ =>
           if complex.imaginary == zero[part] then complex.real.show
@@ -204,7 +201,8 @@ object Complex:
 
   private inline def showDistributive[part]
     ( complex: Complex[part], distributive: part is Distributive )
-    ( using Complex[distributive.Operand] is Showable, distributive.Operand is Zeroic )
+    ( using Complex[distributive.Operand] is Showable, distributive.Operand is Zeroic,
+            distributive.Operand is Discernible )
   :   anticipation.Text =
 
     val reParts: List[distributive.Operand] = distributive.parts(complex.real)

@@ -34,11 +34,12 @@ package exoskeleton
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 package interpreters:
   given simpleInterpreter: Interpreter:
@@ -93,7 +94,7 @@ package interpreters:
     // The word the cursor is in, if any; only a completion has one. (Compared, not `present`:
     // an extension search inside the lambda, under `seek`'s live type variables, trips dotc's
     // `wildApprox` assertion, scala/scala3#24824.)
-    val cursorArgument: Optional[Argument] = arguments.seek(_.cursor != Unset)
+    val cursorArgument: Optional[Argument] = arguments.seek(_.cursor.present)
 
     def recur
       ( todo:        List[Argument],
@@ -103,6 +104,9 @@ package interpreters:
     :   Commandline =
 
       def push(): Commandline = current.lay(Commandline(arguments.reverse)): current =>
+        // one parameter joins the few a command line has
+        import proscenium.dysasymptotics.linearEdit
+
         commandline.copy
           ( parameters = commandline.parameters.define(current, arguments.reverse) )
 
@@ -123,7 +127,8 @@ package interpreters:
                   List.range(0, flag.length - 2).map: index =>
                     key.copy(format = Argument.Format.CharFlag(index.z)) -> (Nil: List[Argument])
 
-                init :+ (key.copy(format = Argument.Format.CharFlag((flag.length - 2).z)), values)
+                val last = key.copy(format = Argument.Format.CharFlag((flag.length - 2).z))
+                init + List((last, values))
               else
                 List:
                   key.copy(format = Argument.Format.CharFlag(Prim)) ->

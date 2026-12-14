@@ -51,6 +51,7 @@ object AccessRegister:
   // `range` is the locked byte range for a `Slice` open; a whole-entry registration has none,
   // and overlaps every range.
   private case class Registration(real: Text, atoms: Set[Mode], range: Optional[(Long, Long)])
+  derives Discernible
 
   private val mutex: Mutex = Mutex()
   // A registration has been released, so a conflict may be gone.

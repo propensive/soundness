@@ -57,6 +57,7 @@ object Tenacity:
   // RetryError → Tenacity.Error
   case class Error(count: Int)(using Diagnostics)
   extends fulminate.Error(69, 1, 0)(m"aborted repeated evaluation after $count attempts")
+  derives Discernible
 
 // A `Tenacity` is a pure retry policy (it holds no capabilities), so it extends `Pure`; this keeps
 // `this` out of capture sets when combinators like `limit` return a fresh policy delegating to it.

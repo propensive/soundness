@@ -45,7 +45,7 @@ import vacuous.*
 // A decomposition is rendered whole, so counting a sequence's elements (for the `[..n..]`
 // summary and for the last-element test while indenting) is a linear walk of a list that is
 // about to be walked anyway.
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Decomposition:
   def apply(optional: Optional[Decomposition]): Decomposition = optional.or:
@@ -56,6 +56,11 @@ object Decomposition:
   // unlike the JVM pipeline). Hand-written SAMs are unaffected. (Compiler divergence; see
   // #1520 and the identical laundering in `yossarian`.)
   given inspectable: Decomposition is Inspectable = _.text
+
+  // Each case holds the value it decomposes, of any type, as `ref`: a decomposition compares
+  // itself, by its fields, and that value by its own `equals`.
+  given discernible: [decomposition <: Decomposition] => (decomposition is Discernible) =
+    scala.Universal.cast[decomposition is Discernible](proscenium.Equatable.Universal)
 
 enum Decomposition:
   case Primitive(typeName: Text, value: Text, ref: Any)

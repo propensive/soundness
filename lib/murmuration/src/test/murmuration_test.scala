@@ -34,7 +34,8 @@
 package murmuration
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearSize // the suite reads list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 import murmuration.subsumes
 
@@ -45,7 +46,7 @@ import proscenium.{List, Set, Map, Sequence, Ledger}
 
 // A type whose order is expressed only as a stdlib `Ordering`, for checking that the bridge in
 // `Comparable`'s companion still makes it sortable.
-case class Suit(rank: Int)
+case class Suit(rank: Int) derives Discernible
 
 // A collection whose `Countable` lies about how many elements it has, so that the size `sort`
 // takes from it is exercised as the hint it is rather than the promise it looks like.
@@ -182,6 +183,85 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       test(m"text subsumes the empty text"):
         t"hello".subsumes(t"")
       . assert(_ == true)
+
+    suite(m"starts and ends on bytes"):
+      val data = Data(1, 2, 3, 4)
+
+      test(m"data starts with an empty prefix"):
+        data.starts(Data())
+      . assert(_ == true)
+
+      test(m"data starts with itself"):
+        data.starts(Data(1, 2, 3, 4))
+      . assert(_ == true)
+
+      test(m"data starts with a shorter prefix"):
+        data.starts(Data(1, 2))
+      . assert(_ == true)
+
+      test(m"data does not start with a longer prefix"):
+        data.starts(Data(1, 2, 3, 4, 5))
+      . assert(_ == false)
+
+      test(m"data does not start with a prefix whose last byte differs"):
+        data.starts(Data(1, 2, 4))
+      . assert(_ == false)
+
+      test(m"empty data starts with an empty prefix only"):
+        (Data().starts(Data()), Data().starts(Data(1)))
+      . assert(_ == (true, false))
+
+      test(m"data ends with an empty suffix"):
+        data.ends(Data())
+      . assert(_ == true)
+
+      test(m"data ends with itself"):
+        data.ends(Data(1, 2, 3, 4))
+      . assert(_ == true)
+
+      test(m"data ends with a shorter suffix"):
+        data.ends(Data(3, 4))
+      . assert(_ == true)
+
+      test(m"data does not end with a longer suffix"):
+        data.ends(Data(0, 1, 2, 3, 4))
+      . assert(_ == false)
+
+      test(m"data does not end with a suffix whose first byte differs"):
+        data.ends(Data(1, 3, 4))
+      . assert(_ == false)
+
+      test(m"a prefix is not a suffix"):
+        (data.ends(Data(1, 2)), data.starts(Data(3, 4)))
+      . assert(_ == (false, false))
+
+    suite(m"starts and ends on lists and sequences"):
+      val list = List(1, 2, 3, 4)
+      val sequence = Sequence(1, 2, 3, 4)
+
+      test(m"a list starts with its prefix and with nothing"):
+        (list.starts(List(1, 2)), list.starts(List[Int]()), list.starts(list))
+      . assert(_ == (true, true, true))
+
+      test(m"a list does not start with a longer or differing list"):
+        (list.starts(List(1, 2, 3, 4, 5)), list.starts(List(1, 3)))
+      . assert(_ == (false, false))
+
+      test(m"a list ends with its suffix and with nothing"):
+        (list.ends(List(3, 4)), list.ends(List[Int]()), list.ends(list))
+      . assert(_ == (true, true, true))
+
+      test(m"a list does not end with a longer or differing list"):
+        (list.ends(List(0, 1, 2, 3, 4)), list.ends(List(2, 4)), list.ends(List(1, 2)))
+      . assert(_ == (false, false, false))
+
+      test(m"a sequence starts with its prefix"):
+        (sequence.starts(Sequence(1, 2)), sequence.starts(Sequence(2)))
+      . assert(_ == (true, false))
+
+      test(m"a sequence ends with its suffix"):
+        (sequence.ends(Sequence(3, 4)), sequence.ends(Sequence(3)))
+      . assert(_ == (true, false))
 
     suite(m"bind and flatMap"):
       test(m"binding flattens the results"):
@@ -713,7 +793,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
         val array = mutableCopy(values)
         array.sort()
-        List.from(array.stdlib)
+        Array.freeze(array).to[List]
 
       test(m"a reference array sorts in place"):
         import sortingAlgorithms.quicksort
@@ -786,7 +866,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         import sortingAlgorithms.heapsort
         val array = Array.allocate[Int](0)
         array.sort()
-        List.from(array.stdlib)
+        Array.freeze(array).to[List]
       . assert(_ == List[Int]())
 
       test(m"a single-element array sorts to itself"):
@@ -799,7 +879,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         val values = pseudorandom(2000, 500)
         val array = mutableCopy(values)
         array.sort()
-        List.from(array.stdlib) == values.sort
+        Array.freeze(array).to[List] == values.sort
       . assert(_ == true)
 
       test(m"every algorithm sorts an array in place alike"):
@@ -809,7 +889,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
           given SortAlgorithm = algorithm
           val array = mutableCopy(values)
           array.sort()
-          List.from(array.stdlib)
+          Array.freeze(array).to[List]
 
         val results =
           scala.collection.immutable.List
@@ -830,7 +910,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         val array = mutableCopy(List(3, 1, 2))
         val sorted: List[Int] = List(3, 1, 2).sort
         val inPlace: Unit = array.sort()
-        (sorted, List.from(array.stdlib))
+        (sorted, Array.freeze(array).to[List])
       . assert(_ == (List(1, 2, 3), List(1, 2, 3)))
 
       // `sort` on an array means the in-place one, whatever the parens: an extension is chosen
@@ -853,7 +933,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       test(m"a frozen array orders into a new array"):
         import sortingAlgorithms.timsort
         val array: Array[Int]^{} = Array(3, 1, 2).order(identity)
-        List.from(array.stdlib)
+        array.to[List]
       . assert(_ == List(1, 2, 3))
 
       test(m"sorting in place needs an algorithm to be chosen"):
@@ -990,7 +1070,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       // Whether a map is read through a perfect hash: the one thing here that only its
       // runtime class can say.
       def perfect[key, value](map: Map[key, value]): Boolean =
-        map.stdlib.isInstanceOf[proscenium.PerfectMap[?, ?]]
+        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap[?, ?]]
 
       test(m"an optimized map of texts is read through a perfect hash"):
         perfect(optimized)
@@ -1005,7 +1085,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == (Unset, Unset, false))
 
       test(m"an optimized map equals the map it was made from"):
-        optimized == court && court == optimized && optimized.hashCode == court.hashCode
+        optimized == court && court == optimized && Universal.hashCode(optimized) == Universal.hashCode(court)
       . assert(_ == true)
 
       test(m"an optimized map has every entry of the map it was made from"):
@@ -1038,12 +1118,12 @@ object Tests extends Suite("collections", m"Murmuration tests"):
           fast == squares )
       . assert(_ == (true, true, Unset, true))
 
-      test(m"an integer key of an optimized map is found by an equal long"):
-        val ages: Map[Any, Int] =
-          Map[Any, Int](1 -> 10, 2 -> 20, 3 -> 30, 4 -> 40, 5 -> 50, 6 -> 60).optimize
+      test(m"a long key of an optimized map is found"):
+        val ages: Map[Long, Int] =
+          Map[Long, Int](1L -> 10, 2L -> 20, 3L -> 30, 4L -> 40, 5L -> 50, 6L -> 60).optimize
 
-        (perfect(ages), ages.at(3L), ages.at(7L), ages.at(t"3"))
-      . assert(_ == (true, 30, Unset, Unset))
+        (perfect(ages), ages.at(3L), ages.at(7L))
+      . assert(_ == (true, 30, Unset))
 
       test(m"a map of four entries is left as it was"):
         perfect(Map(t"Lear" -> 80, t"Kent" -> 48, t"Edgar" -> 28, t"Oswald" -> 33).optimize)
@@ -1059,7 +1139,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
     suite(m"Maps optimized by a perfect hash of their keys' words"):
       def discerned[key, value](map: Map[key, value]): Boolean =
-        map.stdlib.isInstanceOf[proscenium.PerfectMap.Discerned[?, ?]]
+        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap.Discerned[?, ?]]
 
       // Every play but the first and the last, so that the key whose word is zero is absent.
       val acts: Map[Play, Int] = Map.build[Play, Int]: map =>
@@ -1168,6 +1248,82 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         (array.length, array.to[List])
       . assert(_ == (100, List.range(0, 100)))
 
+    suite(m"Collections walked by their own tables"):
+      val sizes: scala.List[Int] = scala.List(0, 1, 4, 5, 64, 1000)
+
+      // Every operation which visits a whole collection, on one made of `size` keys, beside
+      // the same answers reckoned from the keys themselves.
+      def walked[key: Discernible](size: Int)(key: Int => key)(weight: key => Int): Boolean =
+        val keys = scala.List.tabulate(size)(key)
+        val map: Map[key, Int] = Map.from(keys.map { key => key -> weight(key) })
+        val set: Set[key] = Set.from(keys)
+        val ledger: Ledger[key, Int] = Ledger.from(keys.map { key => key -> weight(key) })
+        val total = keys.map(weight).sum
+        val even = keys.count { key => weight(key)%2 == 0 }
+        var visited = 0
+        map.foreach { entry => visited += entry(1) }
+        var seen = 0
+        set.foreach { key => seen += weight(key) }
+        var listed: scala.List[key] = scala.Nil
+        ledger.foreach { entry => listed = entry(0) :: listed }
+
+        map.fold(0) { (sum, entry) => sum + entry(1) } == total
+        && set.fold(0) { (sum, key) => sum + weight(key) } == total
+        && ledger.fold(0) { (sum, entry) => sum + entry(1) } == total
+        && visited == total && seen == total && listed.reverse == keys
+        && map.count { entry => entry(1)%2 == 0 } == even
+        && set.count { key => weight(key)%2 == 0 } == even
+        && ledger.count { entry => entry(1)%2 == 0 } == even
+        && map.all { entry => entry(1) == weight(entry(0)) }
+        && set.all { key => weight(key) >= 0 }
+        && ledger.all { entry => entry(1) >= 0 }
+        && map.all { entry => entry(1) != size - 1 } == (size == 0)
+        && map.exists { entry => entry(1) == size - 1 } == (size > 0)
+        && set.exists { key => weight(key) == size - 1 } == (size > 0)
+        && ledger.exists { entry => entry(1) == size - 1 } == (size > 0)
+        && !map.exists { entry => entry(1) == size }
+        && keys.forall { key => map.at(key) == weight(key) && map.defines(key) && set.has(key) }
+        && keys.forall { key => ledger.at(key) == weight(key) && ledger.defines(key) }
+
+      test(m"integer keys are folded, counted and found in an unboxed table"):
+        sizes.forall { size => walked[Int](size)(identity)(identity) }
+      . assert(_ == true)
+
+      test(m"long keys are folded, counted and found in an unboxed table"):
+        sizes.forall { size => walked[Long](size)(_.toLong << 33)(key => (key >> 33).toInt) }
+      . assert(_ == true)
+
+      test(m"text keys are folded, counted and found in a flat table"):
+        sizes.forall { size => walked[Text](size)(key => t"line$key")(_.s.drop(4).toInt) }
+      . assert(_ == true)
+
+      test(m"keys kept by their own instance are folded, counted and found"):
+        sizes.forall { size => walked[Verse](size)(Verse(_))(_.number) }
+      . assert(_ == true)
+
+      test(m"an absent key is not found, whatever the table"):
+        val numbers: Map[Int, Int] = Map.from(scala.List.tabulate(64) { key => key -> key })
+        val longs: Map[Long, Text] = Map.from(scala.List.tabulate(64) { key => key.toLong -> t"x" })
+        val few: Map[Text, Int] = Map(t"Lear" -> 80, t"Kent" -> 48, t"Fool" -> 20)
+        val names: Set[Text] = Set(t"Lear", t"Kent", t"Fool", t"Edgar")
+        val counts: Set[Int] = Set.from(scala.List.tabulate(64)(identity))
+
+        ( numbers.at(64), numbers.defines(64), numbers.at(0), longs.at(64L), longs.defines(-1L),
+          few.at(t"Kant"), few.at(t"Kent"), few.defines(t"Lean"), names.has(t"Edgar"),
+          names.has(t"Edgas"), counts.has(64), counts.has(0) )
+      . assert(_ == (Unset, false, 0, Unset, false, Unset, 48, false, true, false, false, true))
+
+      test(m"a small ledger of integers finds each key and no other"):
+        val ledger: Ledger[Int, Text] = Ledger(3 -> t"three", 1 -> t"one", 2 -> t"two", 0 -> t"zero")
+        (ledger.at(0), ledger.at(3), ledger.at(4), ledger.defines(2), ledger.defines(-1))
+      . assert(_ == (t"zero", t"three", Unset, true, false))
+
+      test(m"a map converts to a list of its entries, each once"):
+        val map: Map[Text, Int] = Map.from(scala.List.tabulate(100) { key => t"line$key" -> key })
+        val entries = map.to[List]
+        (entries.size, entries.fold(0) { (sum, entry) => sum + entry(1) })
+      . assert(_ == (100, 4950))
+
     suite(m"Shapes rebuilt in the table of their elements"):
       def table(collection: Any): Text = runtimeClass(collection).getSimpleName.nn.tt
 
@@ -1221,7 +1377,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
     suite(m"Maps fixed by a perfect hash of literal keys"):
       def perfect[key, value](map: Map[key, value]): Boolean =
-        map.stdlib.isInstanceOf[proscenium.PerfectMap[?, ?]]
+        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap[?, ?]]
 
       val court: Map[Text, Int] =
         Map.fixed
@@ -1240,7 +1396,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       . assert(_ == true)
 
       test(m"a fixed map equals the ordinary map of the same entries"):
-        court == plain && plain == court && court.hashCode == plain.hashCode
+        court == plain && plain == court && Universal.hashCode(court) == Universal.hashCode(plain)
       . assert(_ == true)
 
       test(m"a fixed map finds every key and no other"):

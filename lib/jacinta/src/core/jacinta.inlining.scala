@@ -266,8 +266,8 @@ object inlining:
     val isAliasCollection = aliasCollectionUnderlying(tpe).isDefined
 
     if !isMap && (tpe <:< Type[Iterable[Any]] || isAliasCollection) then tpe match
-      case Type.Applied(_, arguments*) =>
-        arguments.last.absolve match
+      case applied: Type.Applied =>
+        applied.lastArgument.absolve match
           case '[element] =>
             resolve[element](cache).map: instance =>
               Inlinable.IterableInlinable[element]
@@ -289,8 +289,9 @@ object inlining:
       case Type.Applied(constructor, element) =>
         if alike(constructor, Type[proscenium.List[Any]])
         then Some(Type.Applied(Type[scala.collection.immutable.List], element))
+        // A `Set` is a table of its own, with a `Factory` of its own: it stands for itself.
         else if alike(constructor, Type[proscenium.Set[Any]])
-        then Some(Type.Applied(Type[scala.collection.immutable.Set], element))
+        then Some(Type.Applied(constructor, element))
         else if alike(constructor, Type[proscenium.Sequence[Any]])
         then Some(Type.Applied(Type[scala.collection.immutable.Vector], element))
         else None
@@ -340,11 +341,11 @@ object inlining:
   :   Term of collection =
 
     Type[collection].dealias match
-      case Type.Applied(_, arguments*) =>
+      case applied: Type.Applied =>
         val factoryType: Type =
           aliasCollectionUnderlying(Type[collection]).getOrElse(Type[collection])
 
-        arguments.last.absolve match
+        applied.lastArgument.absolve match
           case '[element] => factoryType.absolve match
             case '[stdlib] =>
               val instance = Universal.cast[Inlinable { type Self = element }](element0)
@@ -792,14 +793,14 @@ object inlining:
   :   Term of Unit =
 
     Type[collection].dealias match
-      case Type.Applied(_, arguments*) =>
-        arguments.last.absolve match
+      case applied: Type.Applied =>
+        applied.lastArgument.absolve match
           case '[element] =>
             val instance = Universal.cast[Inlinable { type Self = element }](element0)
 
             ' {
                 // The opaque prelude collections erase to their stdlib counterparts.
-                val elements = Universal.cast[Iterable[element]]($value).iterator
+                val elements = proscenium.Traversal.iterable[element]($value).iterator
                 Json.Printable.writeAscii($out, "[")
                 def write(element: element): Unit = ${instance.write('element, out)}
 

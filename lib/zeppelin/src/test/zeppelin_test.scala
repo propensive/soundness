@@ -33,7 +33,7 @@
 package zeppelin
 
 import soundness.*
-import denominative.dysasymptotics.linearAccess // the suite indexes small fixture lists
+import proscenium.dysasymptotics.linearAccess // the suite indexes small fixture lists
 
 import charsets.utf8Charset
 import codepages.utf8Codepage
@@ -51,7 +51,7 @@ import _root_.java.io as ji
 import _root_.java.util.zip as juz
 
 import filesystemBackends.javaBaseFilesystem
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Tests extends Suite("zip", m"Zeppelin tests"):
   // Every test below ends in `check`, not `assert`: an `assert` may be deferred to run after
@@ -350,7 +350,7 @@ object Tests extends Suite("zip", m"Zeppelin tests"):
       test(m"An archive without a manifest has no attributes"):
         writeZip(t"plain.jar", entry(t"a.txt", t"alpha")).open[Jar]():
           zipfile.manifest
-      . check(_ == Map())
+      . check(_ == Map[Text, Text]())
 
     suite(m"Archiving directories"):
       def tree(): Path on Local =

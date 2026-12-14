@@ -35,7 +35,7 @@ package ultimatum
 import java.io as ji
 
 import soundness.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import ultimatum.Tui.{Arrangement, Frame, Limits, Occupancy, Pane, Panes, Region, Sizing}
 import ultimatum.Tui
   . { Captioned, Countdown, Facet, Fraction, Meter, Reading, Reckoning, Sparkline, Standing, Step,
@@ -340,7 +340,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
 
       test(m"an unchanged cell is not dirty"):
         dirtyCells(Sequence(Region(0, 0, 10, 1)), Sequence(Region(0, 0, 10, 1)), Set())
-      . assert(_ == Set())
+      . assert(_.nil)
 
       test(m"a content-changed cell is dirty though its rectangle is unchanged"):
         val regions = Sequence(Region(0, 0, 10, 1), Region(0, 1, 10, 1))
@@ -370,7 +370,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
       test(m"a growing editor re-tiles and pushes its sibling down"):
         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
         val root = FlowExtent(TerminalBoard(10, 4), Region(0, 0, 10, 4))
-        val events = List.concat(List.fill(21)(Keypress.CharKey('a')), List(Keypress.Escape))
+        val events = List.fill(21)(Keypress.CharKey('a')) + List(Keypress.Escape)
         Form(root, Occupancy.Fullscreen, stack(editor(), editor())).run(events.iterator)
         root.render
       . assert(_ == t"aaaaaaaaaa\naaaaaaaaaa\na         \n          ")
@@ -961,48 +961,53 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
       . assert(_ == t"A         \nB         ")
 
     suite(m"Dynamic panes"):
-      def cell(): Pane = panel()(())
+      // Panes have no equality, so each is told apart by the width it asks for.
+      def cell(width: Int): Pane = panel(minWidth = width)(())
+
+      def widths(panes: Panes): List[Int] = panes.contents.to[List].map:
+        case Pane.Leaf(sizing, _) => sizing.minWidth
+        case _                    => -1
 
       test(m"append adds a pane at the end"):
-        val a = cell()
-        val b = cell()
+        val a = cell(1)
+        val b = cell(2)
         val panes = Panes(a)
         panes.append(b)
-        panes.contents.to[List] == List(a, b)
+        widths(panes) == List(1, 2)
       . assert(_ == true)
 
       test(m"prepend adds a pane at the start"):
-        val a = cell()
-        val b = cell()
+        val a = cell(1)
+        val b = cell(2)
         val panes = Panes(a)
         panes.prepend(b)
-        panes.contents.to[List] == List(b, a)
+        widths(panes) == List(2, 1)
       . assert(_ == true)
 
       test(m"insertBefore places a pane immediately before the reference"):
-        val a = cell()
-        val b = cell()
-        val c = cell()
+        val a = cell(1)
+        val b = cell(2)
+        val c = cell(3)
         val panes = Panes(a, b)
         panes.insertBefore(b, c)
-        panes.contents.to[List] == List(a, c, b)
+        widths(panes) == List(1, 3, 2)
       . assert(_ == true)
 
       test(m"insertAfter places a pane immediately after the reference"):
-        val a = cell()
-        val b = cell()
-        val c = cell()
+        val a = cell(1)
+        val b = cell(2)
+        val c = cell(3)
         val panes = Panes(a, b)
         panes.insertAfter(a, c)
-        panes.contents.to[List] == List(a, c, b)
+        widths(panes) == List(1, 3, 2)
       . assert(_ == true)
 
       test(m"remove deletes a pane by identity"):
-        val a = cell()
-        val b = cell()
+        val a = cell(1)
+        val b = cell(2)
         val panes = Panes(a, b)
         panes.remove(a)
-        panes.contents.to[List] == List(b)
+        widths(panes) == List(2)
       . assert(_ == true)
 
       // Drive a running form, append a pane mid-loop (the synthetic iterator
@@ -1037,7 +1042,7 @@ object Tests extends Suite("tui", m"Ultimatum Tests"):
         supervise:
           // Start every task before awaiting any, with no collection of capturing handles.
           def fork(count: Int): Unit = if count > 0 then
-            val task = async(repeat(250)(panes.append(cell())))
+            val task = async(repeat(250)(panes.append(cell(0))))
             fork(count - 1)
             task.await()
 

@@ -37,7 +37,7 @@ import scala.language.experimental.pureFunctions
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
 import prepositional.*
@@ -45,6 +45,7 @@ import rudiments.*
 import symbolism.*
 import turbulence.*
 import vacuous.*
+import murmuration.to
 
 object Diff:
   given aggregable: (tactic: Tactic[Diff.Error])
@@ -98,13 +99,19 @@ object Diff:
             def unpair(string: String): (Int, Int) =
               def number(text: String): Int = Numerals.int(text.tt)(abort(Diff.Error(line, head)))
 
-              string.split(",").nn.iterator.to(List) match
+              // Named, with its type: a sequence pattern takes a list which holds nothing, and
+              // the list made of an array's iterator is not known to be one until it is said.
+              val ends: List[String | Null] = string.split(",").nn.iterator.to(List)
+
+              ends match
                 case List(start, end) => (number(start.nn) - 1, number(end.nn))
                 case List(start)      => (number(start.nn) - 1, number(start.nn))
                 case _                => abort(Diff.Error(line, head))
 
+            val sides: List[String | Null] = head.s.split("[acd]").nn.iterator.to(List)
+
             val pairs =
-              head.s.split("[acd]").nn.iterator.to(List) match
+              sides match
                 case List(left, right) => Some((unpair(left.nn), unpair(right.nn)))
                 case _                 => None
 
@@ -175,6 +182,17 @@ object Diff:
   case class Error(lineNo: Int, line: Text)(using Diagnostics)
   extends fulminate.Error(78, 1, 0)(m"could not read the diff at line $lineNo: $line")
 
+  object Change:
+    // A change by its kind, its positions and its values. The variants have type parameters, so
+    // the instance is written here rather than derived.
+    given discernible: [element: Discernible, change <: Change[element]] => (change is Discernible) =
+      scala.Universal.cast[change is Discernible]:
+        Discernible.by[Change[element]]:
+          case Del(left, value)                      => (0, left, -1, value, Unset)
+          case Ins(right, value)                     => (1, -1, right, value, Unset)
+          case Par(left, right, value)               => (2, left, right, value, Unset)
+          case Sub(left, right, leftValue, rightValue) => (3, left, right, leftValue, rightValue)
+
   sealed trait Change[+element] extends Product:
     import vacuous.*
 
@@ -212,7 +230,7 @@ object Diff:
   case class Chunk[element]
     ( position: Int, rightPosition: Int, dels: List[Del[element]], inss: List[Ins[element]] )
 
-case class Diff[element](edits: Diff.Edit[element]*):
+case class Diff[element](edits: Diff.Edit[element]*) derives Discernible:
   import Diff.{Change, Chunk, Del, Edit, Ins, Par, Sub}
 
   def size: Int = edits.count:

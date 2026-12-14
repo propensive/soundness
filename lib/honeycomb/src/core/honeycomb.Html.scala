@@ -45,7 +45,7 @@ import anticipation.*
 import contextual.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import gesticulate.*
 import gossamer.*
@@ -60,6 +60,7 @@ import turbulence.*
 import typonym.*
 import vacuous.*
 import zephyrine.*
+import murmuration.to
 
 object Html extends Tag.Container
   ( label       = "html",
@@ -70,6 +71,70 @@ object Html extends Tag.Container
     foreign     = false,
     boundary    = true ), Format:
   private type BaseText = anticipation.Text
+
+  // What a node or a fragment is, in a form in which two can be compared and hashed. In the
+  // canonical form, an element's attributes are in no order, and a fragment of one node is
+  // that node. In the literal form, an element is its attributes in the order they are in,
+  // and a fragment of one node is a fragment. An attribute with no value is not one whose
+  // value is empty, in either.
+  private[honeycomb] enum Shape derives Discernible:
+    case Remark(text: BaseText)
+    case Declaration(text: BaseText)
+    case Words(text: BaseText)
+
+    case Tagged
+      ( label:      BaseText,
+        foreign:    Boolean,
+        attributes: Map[BaseText, Optional[BaseText]],
+        children:   List[Shape] )
+
+    case Written
+      ( label:      BaseText,
+        foreign:    Boolean,
+        attributes: List[Optional[BaseText]],
+        children:   List[Shape] )
+
+    case Several(nodes: List[Shape])
+
+  private[honeycomb] def shape(html: Html, canonical: Boolean): Shape = html match
+    case Comment(text) => Shape.Remark(text)
+    case Doctype(text) => Shape.Declaration(text)
+    case Text(text)    => Shape.Words(text)
+
+    case Element(label, attributes, children, foreign) =>
+      val nodes =
+        List.tabulate(children.length) { index => shape(children.readUnchecked(index), canonical) }
+
+      val pairs = honeycomb.internal.Attributes.storage(attributes)
+
+      def part(index: Int): Optional[BaseText] = pairs(index) match
+        case null          => Unset
+        case value: String => value.tt
+
+      if canonical then
+        val unordered = Map.build[BaseText, Optional[BaseText]]: entries =>
+          var index = 0
+
+          while index < pairs.length do
+            entries(pairs(index).nn.tt) = part(index + 1)
+            index += 2
+
+        Shape.Tagged(label, foreign, unordered, nodes)
+      else Shape.Written(label, foreign, List.tabulate(pairs.length)(part(_)), nodes)
+
+    // The nodes are read from the fragment and not bound by the pattern, which would gather
+    // them into a list: they are read by position here.
+    case fragment: Fragment =>
+      val nodes = fragment.nodes
+
+      if canonical && nodes.length == 1 then shape(nodes(0), true)
+      else Shape.Several(List.tabulate(nodes.length) { index => shape(nodes(index), canonical) })
+
+  // Two nodes are the same whatever order their attributes were written in, and a fragment of
+  // one node is that node: see `equalities.representationalHtmlEquality` for the instance
+  // which tells them apart.
+  given discernible: [html <: Html] => html is Discernible =
+    Discernible.by[html](html => shape(html, true))
 
   // Controls how an `Html` document is serialized by `emit`. `indented` lays whitespace-mode
   // elements out one per indented line (the default); `compactHtmlFormatting` keeps it on one line.
@@ -429,7 +494,7 @@ object Html extends Tag.Container
         // No emptiness guard: `each` no-ops on an empty `Attributes`, and the
         // inline `nil` extension fails to dealias the opaque through its
         // capture-decorated pattern proxy under capture checking.
-        attributes.each: (key, value) =>
+        attributes.eachPair: (key, value) =>
           producer.put(" ")
           producer.put(key)
 
@@ -571,7 +636,7 @@ object Html extends Tag.Container
       column:              Ordinal,
       override val offset: Optional[Int] = Unset,
       override val length: Optional[Int] = Unset )
-  extends Format.Position:
+  extends Format.Position derives Discernible:
     def describe: BaseText = t"line ${line.n1}, column ${column.n1}"
     override def span: Span = Span.line(line, column, length.or(0))
 
@@ -610,12 +675,10 @@ object Html extends Tag.Container
   // and an untracked load of the same source compare equal. (Named `Provenance` rather than
   // `Metadata`: `object Html` is itself an `Element`, so a nested `Metadata` class would clash
   // with the trait's `Metadata` type member.)
-  case class Provenance(dom: Dom, positionIndex: Optional[PositionIndex] = Unset):
-    override def hashCode: Int = dom.hashCode
+  object Provenance:
+    given discernible: Provenance is Discernible = Discernible.by[Provenance](_.dom)
 
-    override def equals(that: Any): Boolean = that match
-      case Provenance(dom0, _) => dom0 == dom
-      case _                   => false
+  case class Provenance(dom: Dom, positionIndex: Optional[PositionIndex] = Unset)
 
   // A root-first path into a document, for `Document[Html]#locate`. Each element step names a
   // child element by label and 1-based ordinal among its same-labelled element siblings (text
@@ -623,15 +686,20 @@ object Html extends Tag.Container
   // and an optional final step names one of the last element's attributes:
   // `Html.Path().element(t"html").element(t"body").element(t"p", 2).attribute(t"class")`.
   object Path:
-    enum Step derives CanEqual:
+    enum Step derives Discernible:
       case Element(label: BaseText, rank: Int)
       case Attribute(name: BaseText)
 
-  case class Path(steps: List[Path.Step] = Nil) derives CanEqual:
+  case class Path(steps: List[Path.Step] = Nil) derives Discernible:
     def element(label: BaseText, ordinal: Int = 1): Path =
+      // a path is as short as the document is deep
+      import proscenium.dysasymptotics.linearEdit
       Path(steps :+ Path.Step.Element(label, ordinal))
 
-    def attribute(name: BaseText): Path = Path(steps :+ Path.Step.Attribute(name))
+    def attribute(name: BaseText): Path =
+      // a path is as short as the document is deep
+      import proscenium.dysasymptotics.linearEdit
+      Path(steps :+ Path.Step.Attribute(name))
 
   // Walks a `Document[Html]`'s position index to resolve a `Path` to a source `Position`;
   // see the descriptor-layout comment on `PositionIndex`.
@@ -726,7 +794,7 @@ object Html extends Tag.Container
       // HTML has no distinct key positions, so there is nothing to locate by key.
       def locateKey(document: Document[Html], path: Html.Path): Optional[Html.Position] = Unset
 
-  enum Mode:
+  enum Mode derives Discernible:
     case Raw, Rcdata, Whitespace, Normal
 
   // Bringing a `Recovery.Permissive` into scope selects the permissive HTML
@@ -1525,7 +1593,7 @@ object Html extends Tag.Container
                 . label
 
               val key2Str: String = key2.s
-              val h: Int = key2Str.hashCode
+              val h: Int = Universal.hashCode(key2Str)
 
               // Bloom-style fast-skip; only fall back to a linear scan when
               // the new hashcode's bits are entirely within the accumulated
@@ -2187,11 +2255,7 @@ object Html extends Tag.Container
     def body: Fragment of this.Topic over this.Transport in this.Form =
       Fragment[this.Topic]().over[this.Transport].in[this.Form]
 
-  case class Comment(text: BaseText) extends Node:
-    override def equals(that: Any): Boolean = that match
-      case Comment(text0)           => text0 == text
-      case Fragment(Comment(text0)) => text0 == text
-      case _                        => false
+  case class Comment(text: BaseText) extends Node
 
   object Text:
     // Character data inside foreign content (MathML, SVG), as `Element.foreign` builds elements.
@@ -2199,11 +2263,6 @@ object Html extends Tag.Container
 
   case class Text(text: BaseText) extends Node:
     type Topic = "#text"
-
-    override def equals(that: Any): Boolean = that match
-      case Fragment(textual: Text) => this == textual
-      case Text(text0)             => text0 == text
-      case _                       => false
 
   object Element:
     def foreign(label: BaseText, attributes: Attributes, children: Html of "#foreign"*)
@@ -2264,31 +2323,20 @@ object Html extends Tag.Container
     def +^ (html: Html of this.Transport): Element of this.Topic over this.Transport in this.Form =
       (html: Html).match
         case fragment: Fragment =>
-          Element(label, attributes, Array.from(children.stdlib ++ fragment.nodes), foreign)
+          Element
+            ( label, attributes,
+              Universal.cast[Array[Node]^{}]:
+                children + Universal.cast[Array[Node]^{}](Array.from(fragment.nodes)),
+              foreign )
 
         case node: Node =>
+          // one child is added, by an operator which names that single addition
+          import proscenium.dysasymptotics.linearEdit
           Element(label, attributes, children :+ node, foreign)
 
       . of[this.Topic]
       . over[this.Transport]
       . in[this.Form]
-
-    override def equals(that: Any): Boolean = that match
-      case Fragment(node: Element) => this == node
-
-      case Element(label, attributes, children, foreign) =>
-        label == this.label && attributes.equalsAttributes(this.attributes) &&
-          foreign == this.foreign &&
-          ju.Arrays.equals
-            ( Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(children)),
-              Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(this.children)) )
-
-      case _ =>
-        false
-
-    override def hashCode: Int =
-      ju.Arrays.hashCode(Universal.cast[scala.Array[Object | Null]](Array.unsafeJvm(children))) ^
-        attributes.hashAttributes ^ label.##
 
     transparent inline def selectDynamic(name: Label): Any =
 
@@ -2342,23 +2390,13 @@ object Html extends Tag.Container
       new Fragment(nodes.nodes*).of[topic]
 
   case class Fragment(nodes: Node*) extends Html:
-    override def hashCode: Int = if nodes.length == 1 then nodes(0).hashCode else nodes.hashCode
-
-    override def equals(that: Any): Boolean = that match
-      case Fragment(nodes0*) => nodes0 == nodes
-      case node: Html        => nodes.length == 1 && nodes(0) == node
-      case _                 => false
 
     override def / (tag: Tag): Fragment of tag.Topic in tag.Form =
       Fragment(nodes.flatMap { html => (html / tag).nodes }*).of[tag.Topic].in[tag.Form]
 
     def body: Fragment of this.Topic over this.Transport in this.Form = this
 
-  case class Doctype(text: BaseText) extends Node:
-    override def equals(that: Any): Boolean = that match
-      case Doctype(text0)           => text0 == text
-      case Fragment(Doctype(text0)) => text0 == text
-      case _                        => false
+  case class Doctype(text: BaseText) extends Node
 
 sealed into trait Html extends Topical, Documentary, Formal:
   type Topic <: Label

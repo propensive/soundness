@@ -37,7 +37,7 @@ import soundness.*
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // Acceptances from Scala types (`Tel.Acceptance[(A, B)]`): the derived schema's shape —
 // nested products as named records, optional members as atoms, `@assign` groups and `@retract`ed
@@ -51,49 +51,49 @@ object quiet extends Tel.Layer("quiet")
 object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform typed acceptance tests"):
   // A protocol whose messages are a sum, some of which layers retract: `lean` excludes `ping` and
   // `data`, and `quiet` excludes `data` too.
-  enum Message derives CanEqual:
+  enum Message derives Discernible:
     @retract(lean) case Ping
     @retract(lean) @retract(quiet) case Data(payload: Text)
     case Stop
 
-  sealed trait Shape
+  sealed trait Shape derives Discernible
   @retract(lean) case class Square(side: Int) extends Shape
   @retract(lean) case object Dot extends Shape
   case class Circle(radius: Int) extends Shape
 
   case class Envelope(id: Text, message: Message)
 
-  case class Address(street: Text, city: Text)
+  case class Address(street: Text, city: Text) derives Discernible
   case class ContactV1(name: Text, email: Optional[Text])
 
   case class ContactV2
     ( name:    Text,
       email:   Optional[Text],
       address: Optional[Address],
-      @assign(withPhone) phone: Optional[Text] )
+      @assign(withPhone) phone: Optional[Text] ) derives Discernible
 
   case class Invoice(number: Text, total: Int)
   case class Node(label: Text, child: Optional[Node])
 
   // Two sums whose cases share a simple name (#2319): each `Code` derives to a record of its own.
-  enum Phrase derives CanEqual:
+  enum Phrase derives Discernible:
     case Code(language: Text, tokens: List[Text])
     case Plain(text: Text)
 
-  enum Element derives CanEqual:
+  enum Element derives Discernible:
     case Code(language: Text, lines: List[Text], start: Int)
     case Para(content: List[Phrase])
 
-  case class Sheet(elements: List[Element]) derives CanEqual
+  case class Sheet(elements: List[Element]) derives Discernible
 
   // Two products whose simple names clash, under one root.
   object Alpha:
-    case class Item(label: Text) derives CanEqual
+    case class Item(label: Text) derives Discernible
 
   object Beta:
-    case class Item(count: Int) derives CanEqual
+    case class Item(count: Int) derives Discernible
 
-  case class Both(alpha: Alpha.Item, beta: Beta.Item) derives CanEqual
+  case class Both(alpha: Alpha.Item, beta: Beta.Item) derives Discernible
 
   // One type reached by two paths.
   case class Pair(left: Address, right: Address)
@@ -103,7 +103,7 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
   case class Clash(phrase: Phrase, element: Element, named: PhraseCode)
 
   // Sums at member positions (#2323): as a field, in a list, a set and an option, and recursively.
-  enum Figurine derives CanEqual:
+  enum Figurine derives Discernible:
     case Circle(radius: Int)
     case Square(side: Int)
 
@@ -112,13 +112,13 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
       shapes:  List[Figurine],
       spare:   Optional[Figurine],
       palette: Set[Figurine] )
-  derives CanEqual
+  derives Discernible
 
-  enum Outline derives CanEqual:
+  enum Outline derives Discernible:
     case Leaf(size: Int)
     case Branch(children: List[Outline])
 
-  case class Plan(outline: Outline) derives CanEqual
+  case class Plan(outline: Outline) derives Discernible
 
   // The type of the field `keyword` in a struct
   private def fieldType(struct: Tels.Struct, keyword: Text): Optional[Tels.Type] =

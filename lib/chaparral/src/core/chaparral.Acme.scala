@@ -61,6 +61,7 @@ import turbulence.*
 import urticose.*
 import vacuous.*
 import zephyrine.*
+import murmuration.to
 
 import charsets.utf8Charset
 import codepages.utf8Codepage
@@ -103,7 +104,7 @@ object Acme:
 
   // What binds a new account to one its holder already has with the authority (RFC 8555
   // §7.3.4): `authority.bind(key, identifier, secret)` makes it, for `register` to send.
-  case class Binding private[chaparral] (document: Json)
+  case class Binding private[chaparral] (document: Json) derives Discernible
 
   object Error:
     given communicable: Reason is Communicable =
@@ -132,7 +133,7 @@ object Acme:
 
     // The authority's own refusals are the types of its problem documents (RFC 8555 §6.7,
     // `urn:ietf:params:acme:error:…`); the rest are failures to reach it or to understand it.
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case RateLimited(seconds: Optional[Long], detail: Text) extends Reason(1)
       case Unauthorized(detail: Text)                         extends Reason(2)
       case RejectedIdentifier(detail: Text)                   extends Reason(3)
@@ -204,7 +205,7 @@ object Acme:
       case other          => abort(Error(Error.Reason.Malformed(t"the status $other is unknown")))
 
   // The states of an order, an authorization and a challenge (RFC 8555 §7.1.6).
-  enum Status:
+  enum Status derives Discernible:
     case Pending, Ready, Processing, Valid, Invalid, Deactivated, Expired, Revoked
 
   // The ways of showing control of a name. `authorization.challenge[Acme.Http01]` chooses one;
@@ -235,22 +236,22 @@ object Acme:
   // `Divulgence` to make; a store which writes one somewhere must see that nobody else can
   // read it.
   object Store:
-    case class Enrolment(url: Text, key: Pem)
+    case class Enrolment(url: Text, key: Pem) derives Discernible
     case class Holding(key: Pem, chain: List[Certificate])
 
     // A store which lasts as long as it is referred to.
     def memory(): Store = new Store:
-      private val enrolments: juc.ConcurrentHashMap[Text, Enrolment] = juc.ConcurrentHashMap()
-      private val holdings: juc.ConcurrentHashMap[Text, Holding] = juc.ConcurrentHashMap()
+      private val enrolments: Registry.Shared[Text, Enrolment] = Registry.Shared()
+      private val holdings: Registry.Shared[Text, Holding] = Registry.Shared()
 
-      def enrolment(authority: Text): Optional[Enrolment] = Optional(enrolments.get(authority))
-      def holding(names: List[Text]): Optional[Holding] = Optional(holdings.get(names.join(t",")))
+      def enrolment(authority: Text): Optional[Enrolment] = enrolments(_.at(authority))
+      def holding(names: List[Text]): Optional[Holding] = holdings(_.at(names.join(t",")))
 
       def enrol(authority: Text, enrolment: Enrolment)(using Tactic[Acme.Error]): Unit =
-        enrolments.put(authority, enrolment)
+        enrolments(_(authority) = enrolment)
 
       def hold(names: List[Text], holding: Holding)(using Tactic[Acme.Error]): Unit =
-        holdings.put(names.join(t","), holding)
+        holdings(_(names.join(t",")) = holding)
 
   trait Store:
     // The account with the authority whose directory is at the given URL. Reading gives
@@ -268,7 +269,7 @@ object Acme:
   case class Upkeep(check: Long = 60000L, retry: Long = 60000L, ceiling: Long = 3600000L)
 
   // The span in which an authority suggests a certificate be renewed (RFC 9773 §4.2).
-  case class Window(start: Instant over Unix, finish: Instant over Unix)
+  case class Window(start: Instant over Unix, finish: Instant over Unix) derives Discernible
 
   // When a certificate is due to be renewed if its authority does not say: two-thirds of the
   // way through its life, from its own dates, whatever that life is.
@@ -284,13 +285,13 @@ object Acme:
   // the `supervise` it was started under, and is told to stop through a flag they share.
   final class Certified private[chaparral]
     ( val identities: Tls.Identities,
-      files:          juc.ConcurrentHashMap[Text, Text],
+      files:          Registry.Shared[Text, Text],
       stopped:        juca.AtomicBoolean ):
 
     val tls: Tls = Tls.keyed(identities)
 
     // What to answer a request for `path` with, if it is one of the authority's.
-    def response(path: Text): Optional[Text] = Optional(files.get(path))
+    def response(path: Text): Optional[Text] = files(_.at(path))
 
     // The renewals stop at their next look at the clock. An attempt which is under way is
     // finished, and what it obtains is published and stored.
@@ -327,7 +328,7 @@ object Acme:
 
     val names = hosts.map(_.show)
     val identities = Tls.Identities()
-    val files: juc.ConcurrentHashMap[Text, Text] = juc.ConcurrentHashMap()
+    val files: Registry.Shared[Text, Text] = Registry.Shared()
     val current: juca.AtomicReference[Store.Holding | Null] = juca.AtomicReference(null)
     val deadline: juca.AtomicLong = juca.AtomicLong(Long.MinValue)
     val failures: juca.AtomicInteger = juca.AtomicInteger(0)
@@ -376,12 +377,12 @@ object Acme:
       holder.authorizations(order).each: authorization =>
         if authorization.status != Status.Valid then
           val challenge = authorization.challenge[Http01]
-          files.put(challenge.path, challenge.response)
+          files(_(challenge.path) = challenge.response)
 
           try
             holder.accept(challenge)
             holder.await(authorization)
-          finally files.remove(challenge.path)
+          finally files(_.remove(challenge.path))
 
       val key = PrivateKey.generate[Ecdsa[256]]()
 
@@ -600,7 +601,7 @@ object Acme:
 
       val plain = names.map(_.show)
       val starred = wildcards.map: name => t"*.${name.show}"
-      val all = List.concat(plain, starred)
+      val all = plain + starred
       val request = Wire.Request(all.map(Wire.Identifier(t"dns", _)), profile)
       val reply = post(authority.directory.newOrder, request.in[Json].show)
 

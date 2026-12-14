@@ -49,5 +49,5 @@ object IntercardinalWind:
     case wind: CardinalWind      => CardinalWind.showable.text(wind)
     case wind: IntercardinalWind => IntercardinalWind.showable.text(wind)
 
-enum IntercardinalWind:
+enum IntercardinalWind derives Discernible:
   case Northeast, Southeast, Southwest, Northwest

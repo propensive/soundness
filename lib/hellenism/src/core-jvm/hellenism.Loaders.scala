@@ -138,6 +138,10 @@ private[hellenism] object Loaders:
       val provider0 = provider.nn
       if seen.add(provider0.`type`.nn) then result += provider0.get.nn
 
+    // A provider is one object, and one is loaded for each class.
+    given providers: (service is Discernible) =
+      scala.Universal.cast[service is Discernible](proscenium.equalities.identityEquality[AnyRef])
+
     result.to(Set)
 
   // Defined here, rather than inline in `classloader`, so the anonymous

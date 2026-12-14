@@ -66,4 +66,4 @@ object Probe:
 
   def typeNameMacro(value: Expr[Any])(using Quotes): Expr[Text] =
     import quotes.reflect.*
-    Expr(stenography.internal.name(value.asTerm.tpe))
+    soundness.Term(stenography.internal.name(value.asTerm.tpe)).expr

@@ -41,4 +41,4 @@ import anticipation.*
 // then the `Any` defaults, then falls back to the field's own name; see each
 // format's `relabelling` wiring. Multiple `@name`s with different `format`s may
 // sit on one field.
-case class name[format](name: Text) extends StaticAnnotation
+case class name[format](name: Text) extends StaticAnnotation derives Discernible

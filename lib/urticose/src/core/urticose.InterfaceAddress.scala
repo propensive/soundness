@@ -38,3 +38,4 @@ case class InterfaceAddress
   ( address:   Ipv4 | Ipv6,
     prefix:    Int,
     broadcast: Optional[Ipv4] )
+derives Discernible

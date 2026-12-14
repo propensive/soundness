@@ -369,6 +369,43 @@ object Tests extends Suite("ordinal", m"Denominative Tests"):
         5.gamut.size
       . assert(_ == 5)
 
+    suite(m"Reads of an array which is not frozen"):
+      // An array is read through `at` by whatever reference holds it: the frozen array, a
+      // read-only view, and the exclusive array which may still be written. The array is a
+      // parameter in each, since the instance for a local value's array is inferred over the
+      // capability the value hides, which separation checking refuses.
+      def written(array: Array[Int]^, ordinal: Ordinal, value: Int): Optional[Int] =
+        array(ordinal.n0) = value
+        array.at(ordinal)
+
+      def viewed(array: Array[Int]^{scala.caps.any.rd}, ordinal: Ordinal): Optional[Int] =
+        array.at(ordinal)
+
+      def raised(array: Array[Int]^, ordinal: Ordinal): Optional[Int] =
+        val before: Int = array.at(ordinal).or(0)
+        array(ordinal.n0) = before + 1
+        array.at(ordinal)
+
+      test(m"an exclusive array is read at an ordinal after it is written"):
+        written(Array.allocate[Int](3), Sec, 7)
+      . assert(_ == 7)
+
+      test(m"an exclusive array is read, written and read again"):
+        raised(Array.allocate[Int](3), Ter)
+      . assert(_ == 1)
+
+      test(m"an ordinal past the end of an exclusive array reads as Unset"):
+        written(Array.allocate[Int](3), Prim, 7).let { _ => viewed(Array.allocate[Int](3), 3.z) }
+      . assert(_ == Unset)
+
+      test(m"a read-only view of an array is read at an ordinal"):
+        viewed(Array(10, 20, 30), Ter)
+      . assert(_ == 30)
+
+      test(m"a frozen array is still read at an ordinal"):
+        Array(10, 20, 30).at(Sec)
+      . assert(_ == 20)
+
     suite(m"Confined-iteration tests"):
       // `extent` brands the whole range of a value to it, and iterating a branded interval
       // yields branded ordinals, so the read inside the loop goes through the total `apply`:

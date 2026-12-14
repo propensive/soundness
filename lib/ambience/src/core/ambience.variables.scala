@@ -39,6 +39,7 @@ import gossamer.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 object variables extends Dynamic:
   inline def applyDynamicNamed[result](apply: "apply")(variables: (String, Text)*)

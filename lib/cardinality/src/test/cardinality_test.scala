@@ -180,17 +180,17 @@ object Tests extends Suite("ranges", m"Cardinality tests"):
       test(m"The underlying value survives the opaque type"):
         val x: 0.0 ~ 1.0 = 0.5
         x.double
-      . assert(_ == 0.5)
+      . assert(_.coincides(0.5))
 
       test(m"An in-range value is forced without change"):
         0.75.force[0.0, 1.0].double
-      . assert(_ == 0.75)
+      . assert(_.coincides(0.75))
 
       test(m"Arithmetic computes the value, not just the type"):
         val x: 0.0 ~ 1.0 = 0.5
         val y: 0.0 ~ 2.0 = 1.25
         (x + y).double
-      . assert(_ == 1.75)
+      . assert(_.coincides(1.75))
 
     suite(m"Type test"):
       // The `comparable` given is what lets a range type be used in pattern position; without it
@@ -202,7 +202,7 @@ object Tests extends Suite("ranges", m"Cardinality tests"):
           case narrowed: (0.0 ~ 1.0) => narrowed.double
           case _                     => -1.0
 
-      . assert(_ == 0.5)
+      . assert(_.coincides(0.5))
 
       test(m"A value above the range does not match"):
         val value: Double = 1.5
@@ -211,7 +211,7 @@ object Tests extends Suite("ranges", m"Cardinality tests"):
           case narrowed: (0.0 ~ 1.0) => narrowed.double
           case _                     => -1.0
 
-      . assert(_ == -1.0)
+      . assert(_.coincides(-1.0))
 
       test(m"A value below the range does not match"):
         val value: Double = -0.5
@@ -220,7 +220,7 @@ object Tests extends Suite("ranges", m"Cardinality tests"):
           case narrowed: (0.0 ~ 1.0) => narrowed.double
           case _                     => -1.0
 
-      . assert(_ == -1.0)
+      . assert(_.coincides(-1.0))
 
       test(m"A value on the boundary matches"):
         val value: Double = 1.0
@@ -229,4 +229,4 @@ object Tests extends Suite("ranges", m"Cardinality tests"):
           case narrowed: (0.0 ~ 1.0) => narrowed.double
           case _                     => -1.0
 
-      . assert(_ == 1.0)
+      . assert(_.coincides(1.0))

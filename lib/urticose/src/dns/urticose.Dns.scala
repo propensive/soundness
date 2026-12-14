@@ -35,7 +35,6 @@ package urticose
 import java.net as jn
 
 import scala.caps
-import scala.collection.mutable as scm
 import scala.compiletime.asMatchable
 import scala.quoted.*
 
@@ -44,7 +43,7 @@ import contingency.*
 import denominative.*, dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
-import gigantism.Term
+import gigantism.{Quotable, Term}
 import gossamer.*
 import hieroglyph.*, codepages.utf8Codepage
 import hypotenuse.*
@@ -54,6 +53,7 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
+import murmuration.to
 
 import Dns.Error.Reason.*
 
@@ -68,6 +68,9 @@ object Dns:
 
   // ── Names ───────────────────────────────────────────────────────────────────────────────────
   object Name:
+    // A name's labels with their ASCII case folded, as DNS compares names (RFC 4343).
+    given discernible: Name is Discernible = Discernible.by[Name](_.folded)
+
     val Root: Name = new Name(Nil)
     val local: Name = new Name(List(t"local"))
 
@@ -93,13 +96,13 @@ object Dns:
       if name.octets > 255 then abort(Dns.Error(LongName(name.show)))
       name
 
-    given toExpr: ToExpr[Name]:
-      def apply(name: Name)(using Quotes): Expr[Name] =
-        // Hoisted from the `map` below: a quote (with its implicit `ToExpr` search) inside a
+    given quotable: Name is Quotable:
+      def quote(name: Name)(using Quotes): Term of Name =
+        // Hoisted from the `map` below: a quote (with its implicit `Quotable` search) inside a
         // combinator lambda in a macro risks the `wildApprox` crash.
         def liftLabel(label: Text): Term of Text = '{${Term(label.s)}.tt}
 
-        val labels = Term.varargs[Text](name.labels.map(liftLabel))
+        val labels = Term.variadic[Text](name.labels.map(liftLabel))
         '{Name.unchecked(List($labels*))}
 
     // For names whose labels are known to satisfy the limits: the wire parser's and the
@@ -186,7 +189,7 @@ object Dns:
     private[urticose] lazy val folded: List[Text] = labels.map(Name.fold)
 
     // Composition can breach the 255-octet limit, so it is checked like construction.
-    def + (suffix: Name): Name raises Dns.Error = Name.checked(List.concat(labels, suffix.labels))
+    def + (suffix: Name): Name raises Dns.Error = Name.checked(labels + suffix.labels)
     def prefix(label: Text): Name raises Dns.Error = Name.checked(label :: labels)
 
     def parent: Optional[Name] = labels.absolve match
@@ -206,12 +209,6 @@ object Dns:
     // The length on the wire, uncompressed: each label's octets plus its length byte, plus the
     // terminating zero.
     def octets: Int = labels.map(utf8(_).length + 1).total + 1
-
-    override def equals(that: Any): Boolean = that.asMatchable match
-      case that: Name => folded == that.folded
-      case _          => false
-
-    override def hashCode: Int = folded.##
 
   // ── The numbers ─────────────────────────────────────────────────────────────────────────────
   object Type:
@@ -246,7 +243,7 @@ object Dns:
 
     given inspectable: [rtype <: Type] => rtype is Inspectable = showable.text(_)
 
-  case class Type(number: Int)
+  case class Type(number: Int) derives Discernible
 
   // A record's class; the top bit of the field on the wire is not part of it, but an mDNS flag
   // (except in an `OPT` record, where the field carries the UDP payload size, `Record#udpPayload`).
@@ -261,14 +258,14 @@ object Dns:
 
     given inspectable: [netClass <: NetClass] => netClass is Inspectable = showable.text(_)
 
-  case class NetClass(number: Int)
+  case class NetClass(number: Int) derives Discernible
 
   object Opcode:
     val Query: Opcode = Opcode(0)
     val Notify: Opcode = Opcode(4)
     val Update: Opcode = Opcode(5)
 
-  case class Opcode(number: Int)
+  case class Opcode(number: Int) derives Discernible
 
   object Rcode:
     val NoError: Rcode = Rcode(0)
@@ -287,7 +284,7 @@ object Dns:
       case 5 => t"REFUSED"
       case n => t"RCODE${n.show}"
 
-  case class Rcode(number: Int)
+  case class Rcode(number: Int) derives Discernible
 
   // ── Questions and records ───────────────────────────────────────────────────────────────────
   // `unicast` is mDNS's "QU" bit (RFC 6762 §5.4): the querier accepts a unicast response.
@@ -297,16 +294,14 @@ object Dns:
 
   case class Question
     ( name: Name, rtype: Type, netClass: NetClass = NetClass.Internet, unicast: Boolean = false )
+  derives Discernible
 
-  // The typed data of a record. Octet-carrying cases (`Txt`, `Opt`, `Unknown`) compare their
-  // bytes structurally, since `Data` itself compares by reference; the others are plain case
-  // classes. `Srv`'s port is a bare number because the transport is a naming convention of the
+  // The typed data of a record, compared by what it holds: the octets of `Txt`, `Opt` and
+  // `Unknown` among them, byte by byte. `Srv`'s port is a bare number because the transport is
+  // a naming convention of the
   // owner name (`_tcp`/`_udp`), which the data does not see.
   object Rdata:
-    private def octets(data: Data): scala.collection.immutable.ArraySeq[Byte] =
-      scala.collection.immutable.ArraySeq.unsafeWrapArray(Array.unsafeJvm(data))
-
-    case class A(address: Ipv4) extends Rdata
+    case class A(address: Ipv4) extends Rdata derives Discernible
     case class Aaaa(address: Ipv6) extends Rdata
     case class Ptr(target: Name) extends Rdata
     case class Cname(target: Name) extends Rdata
@@ -325,6 +320,10 @@ object Dns:
     extends Rdata
 
     object Txt:
+      // By the octets of each string, as lists: a list of frozen arrays is not compared in
+      // place, since a projection's type is made anew and its arrays are no longer frozen there.
+      given discernible: Txt is Discernible = Discernible.by[Txt](_.strings.map(_.to[List]))
+
       // The strings as they were given, where `Rdata`'s `Showable` sets them as a zone file does.
       given showable: Txt is Showable = txt => t"Txt(${txt.strings.map(_.utf8).join(t", ")})"
 
@@ -341,33 +340,20 @@ object Dns:
 
     // The character-strings of RFC 1035 §3.3.14, each at most 255 octets; DNS-SD reads them as
     // `key=value` pairs (RFC 6763 §6). An empty list encodes as one empty string.
-    final class Txt private (val strings: List[Data]) extends Rdata:
+    final case class Txt private[urticose] (strings: List[Data]) extends Rdata:
       def texts: List[Text] = strings.map(_.utf8)
-
-      override def equals(that: Any): Boolean = that.asMatchable match
-        case that: Txt => strings.map(octets) == that.strings.map(octets)
-        case _         => false
-
-      override def hashCode: Int = strings.map(octets).##
 
     // The EDNS(0) options of RFC 6891 §6.1.2, as `(code, data)` pairs; the record's other
     // fields are reinterpreted, see `Record.opt`.
-    case class Opt(options: List[(Int, Data)]) extends Rdata:
-      override def equals(that: Any): Boolean = that.asMatchable match
-        case that: Opt => comparable == that.comparable
-        case _         => false
+    object Opt:
+      given discernible: Opt is Discernible =
+        Discernible.by[Opt](_.options.map { option => (option(0), option(1).to[List]) })
 
-      override def hashCode: Int = comparable.##
-      private def comparable = options.map { case (code, data) => (code, octets(data)) }
+    case class Opt(options: List[(Int, Data)]) extends Rdata
 
     // A type this vocabulary does not interpret, carried as its wire octets (RFC 3597) so that
     // it round-trips.
-    case class Unknown(override val rtype: Type, data: Data) extends Rdata:
-      override def equals(that: Any): Boolean = that.asMatchable match
-        case that: Unknown => rtype == that.rtype && octets(data) == octets(that.data)
-        case _             => false
-
-      override def hashCode: Int = (rtype, octets(data)).hashCode
+    case class Unknown(override val rtype: Type, data: Data) extends Rdata
 
     given showable: Rdata is Showable =
       case A(address)              => address.show
@@ -385,7 +371,7 @@ object Dns:
         val timings = t"${refresh.show} ${retry.show} ${expire.show} ${minimum.show}"
         t"${mname.show} ${rname.show} ${serial.show} $timings"
 
-  sealed trait Rdata:
+  sealed trait Rdata derives Discernible:
     def rtype: Type = this match
       case _: Rdata.A             => Type.A
       case _: Rdata.Aaaa          => Type.Aaaa
@@ -419,7 +405,8 @@ object Dns:
       ttl:      Int,
       rdata:    Rdata,
       netClass: NetClass = NetClass.Internet,
-      flush:    Boolean = false ):
+      flush:    Boolean = false )
+  derives Discernible:
 
     def rtype: Type = rdata.rtype
 
@@ -452,7 +439,7 @@ object Dns:
       recursionAvailable: Boolean = false,
       authentic:          Boolean = false,
       checkingDisabled:   Boolean = false,
-      rcode:              Rcode   = Rcode.NoError )
+      rcode:              Rcode   = Rcode.NoError ) derives Discernible
 
   object Message:
     def query(id: Int, questions: List[Question], recursionDesired: Boolean = true): Message =
@@ -499,6 +486,7 @@ object Dns:
       answers:    List[Record]   = Nil,
       authority:  List[Record]   = Nil,
       additional: List[Record]   = Nil )
+  derives Discernible
 
   // ── Resolution through the platform's resolver ──────────────────────────────────────────────
   def resolve(name: Name): List[Ipv4 | Ipv6] raises Dns.Error =
@@ -530,12 +518,13 @@ object Dns:
       message
 
     def write(message: Message): Data =
-      Producer.collect[Data](512): out => Writer(0, scm.HashMap(), true).message(message)(using out)
+      Producer.collect[Data](512): out =>
+        Writer(0, Registry.Shared(), true).message(message)(using out)
 
     // A record's data in its uncompressed form: the bytes RFC 6762 §8.2.1 compares to break a
     // tie between simultaneous probes.
     def rdata(rdata: Rdata): Data =
-      Producer.collect[Data](64): out => Writer(0, scm.HashMap(), false).rdata(rdata)(using out)
+      Producer.collect[Data](64): out => Writer(0, Registry.Shared(), false).rdata(rdata)(using out)
 
     final class Parser private[urticose] (data: Data) extends caps.Mutable:
       // Exposed to the `parse` entry point only, so that it can detect trailing bytes.
@@ -730,7 +719,7 @@ object Dns:
     // data, written through a producer of its own, shares the message's compression `table` of
     // absolute offsets. `compressing` is off for the canonical uncompressed form.
     final class Writer private[urticose]
-      ( start: Int, table: scm.HashMap[List[Text], Int], compressing: Boolean )
+      ( start: Int, table: Registry.Shared[List[Text], Int], compressing: Boolean )
     extends caps.Mutable:
 
       private var written: Int = start
@@ -760,10 +749,11 @@ object Dns:
 
         def recur(labels: List[Text], folded: List[Text]): Unit = (labels, folded) match
           case (label :: tail, key :: keys) =>
-            val known = if compressing && compress then table.getOrElse(folded, -1) else -1
+            val known = if compressing && compress then table(_.fetch(folded, -1)) else -1
 
             if known >= 0 then u16(0xc000 | known) else
-              if written < 0x4000 && !table.contains(folded) then table(folded) = written
+              val position = written
+              if position < 0x4000 then table(_.establish(folded)(position))
               val bytes = utf8(label)
               u8(bytes.length)
               data(bytes)
@@ -901,7 +891,7 @@ object Dns:
         case Timeout                 => m"no response arrived before the timeout"
         case Mismatch(id)            => m"the response with ID $id does not answer the query"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Truncated(offset: Int)             extends Reason(1)
       case BadPointer(offset: Int)            extends Reason(2)
       case BadLabel(offset: Int, kind: Int)   extends Reason(3)

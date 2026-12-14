@@ -56,8 +56,9 @@ import errorDiagnostics.emptyDiagnostics
 import parasite.probates.cancelProbate
 import parasite.threads.virtualThreads
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import filesystemBackends.javaBaseFilesystem
+import murmuration.to
 
 // The repackager. Reads the dependency hashes embedded by the compile-time macro
 // and partitions them: a hash that resolves to a public URL is externalized (a

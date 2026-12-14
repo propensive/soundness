@@ -36,7 +36,8 @@ import soundness.*
 import contingency.strategies.throwUnsafely
 
 import errorDiagnostics.stackTracesDiagnostics
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 case class CErrorA(value: Int)(using Diagnostics) extends Error(m"composition error a: $value")
 case class CErrorB(value: Int)(using Diagnostics) extends Error(m"composition error b: $value")
@@ -206,7 +207,9 @@ object CompositionTests extends Suite("errors-composition", m"Contingency compos
 
       test(m"guard is the identity under attempt"):
         attempt[CErrorA](guard(5))
-      . assert(_ == Attempt.Success(5))
+      . assert:
+          case Attempt.Success(value) => value == 5
+          case _                      => false
 
       test(m"Under safely, a failing venture escapes eagerly, before any guard"):
         safely[CErrorA]:

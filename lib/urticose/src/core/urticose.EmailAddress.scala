@@ -141,6 +141,11 @@ object EmailAddress:
 
   // EmailAddressError → EmailAddress.Error
   object Error:
+    // The error a domain was refused with, as each error compares itself: by its reason.
+    private given domainError: ((IpAddress.Error | Hostname.Error) is Discernible) =
+      scala.Universal.cast[(IpAddress.Error | Hostname.Error) is Discernible]
+        ( proscenium.Equatable.Universal )
+
     object Reason:
       given communicable: Reason is Communicable =
         case Empty             => m"it is empty"
@@ -162,7 +167,7 @@ object EmailAddress:
             case error: IpAddress.Error => m"the domain is not a valid IP address: ${error.message}"
             case error: Hostname.Error  => m"the domain is not a valid hostname: ${error.message}"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Empty                                              extends Reason(1)
       case InvalidDomain(error: IpAddress.Error | Hostname.Error) extends Reason(2)
       case LongLocalPart                                      extends Reason(3)
@@ -178,9 +183,11 @@ object EmailAddress:
 
   case class Error(reason: EmailAddress.Error.Reason)(using Diagnostics)
   extends fulminate.Error(100, 4, reason.number)(m"the email address is not valid because $reason")
+  derives Discernible
 
 case class EmailAddress
-  ( displayName: Optional[Text], localPart: LocalPart, domain: Hostname | Ipv4 | Ipv6 ):
+  ( displayName: Optional[Text], localPart: LocalPart, domain: Hostname | Ipv4 | Ipv6 )
+derives Discernible:
 
   def text: Text =
     val local = localPart match

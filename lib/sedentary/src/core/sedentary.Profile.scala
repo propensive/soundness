@@ -49,8 +49,8 @@ import hellenism.*
 import jacinta.*
 import prepositional.*
 import rudiments.*
-import denominative.dysasymptotics.linearSize
-import probably.*
+import proscenium.dysasymptotics.linearSize
+import probably.{Entry, *}
 import serpentine.*
 import superlunary.*
 import vacuous.*

@@ -33,7 +33,7 @@
 package praxinoscope
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
 
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
@@ -335,11 +335,11 @@ object Tests extends Suite("re2", m"Praxinoscope tests"):
       test(m"Seek misses absent patterns")(motif(t"z").seek(t"lear")).assert(_ == Unset)
 
       test(m"Search finds every occurrence")(motif(t"a").search(t"banana"))
-      . assert(_ == Chain(Interval.zerary(1, 2), Interval.zerary(3, 4), Interval.zerary(5, 6)))
+      . assert(_.to[List] == List(Interval.zerary(1, 2), Interval.zerary(3, 4), Interval.zerary(5, 6)))
 
       test(m"Search survives empty matches")(motif(t"a*").search(t"ab"))
       . assert:
-          _ == Chain(Interval.zerary(0, 1), Interval.zerary(1, 1), Interval.zerary(2, 2))
+          _.to[List] == List(Interval.zerary(0, 1), Interval.zerary(1, 1), Interval.zerary(2, 2))
 
     suite(m"Seek acceleration"):
       def motif(pattern: Text): Motif = Motif.parse(pattern)
@@ -368,7 +368,7 @@ object Tests extends Suite("re2", m"Praxinoscope tests"):
 
       test(m"Skipping does not confuse repeated search"):
         motif(t"ERROR").search((filler.s + "ERROR ERROR").tt)
-      . assert(_ == Chain(Interval.zerary(filler.s.length, filler.s.length + 5),
+      . assert(_.to[List] == List(Interval.zerary(filler.s.length, filler.s.length + 5),
           Interval.zerary(filler.s.length + 6, filler.s.length + 11)))
 
     suite(m"Captures"):

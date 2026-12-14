@@ -46,6 +46,9 @@ import prepositional.*
 import spectacular.*
 
 object Digest:
+  // The bytes of the digest, whichever algorithm made it, as `equals` compares it.
+  given discernible: [digest <: Digest] => digest is Discernible = Discernible.by[digest](_.data)
+
   def apply[hash <: Algorithm](data: Data): Digest in hash = new Digest(data):
     type Form = hash
 
@@ -82,9 +85,3 @@ object Digest:
 
 class Digest(val data: Data):
   type Form <: Algorithm
-
-  override def equals(that: Any) = that.asMatchable match
-    case digest: Digest => Array.same(data, digest.data)
-    case _              => false
-
-  override def hashCode: Int = ju.Arrays.hashCode(Array.unsafeJvm(data))

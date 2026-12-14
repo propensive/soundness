@@ -40,7 +40,8 @@ import symbolism.*
 object Hsl:
   given perceptual: Hsl is Perceptual in Srgb =
     color =>
-      if color.saturation == 0 then Srgb(color.lightness, color.lightness, color.lightness) else
+      if color.saturation.coincides(0)
+      then Srgb(color.lightness, color.lightness, color.lightness) else
         val v2 =
           if color.lightness < 0.5 then color.lightness*(1 + color.saturation)
           else (color.lightness + color.saturation - color.saturation*color.lightness)
@@ -59,7 +60,7 @@ object Hsl:
 
         Srgb(convert(color.hue + third), convert(color.hue), convert(color.hue - third))
 
-case class Hsl(hue: Angle, saturation: Double, lightness: Double) extends Color:
+case class Hsl(hue: Angle, saturation: Double, lightness: Double) extends Color derives Discernible:
   type Form = Hsl
 
   def saturate: Hsl               = Hsl(hue, 1, lightness)

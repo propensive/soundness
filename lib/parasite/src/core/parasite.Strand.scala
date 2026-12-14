@@ -48,18 +48,19 @@ object Strand:
     def join(): Unit = ()
     def unpark(): Unit = ()
 
-  // Equality delegates to the underlying thread: `Promise` stores waiters in a `Set[Strand]`, and
-  // two handles on the same thread must coincide there, however they were obtained.
+  // A handle on a thread has the thread's own number, so that two handles on one thread,
+  // however they were obtained, are one waiter of a `Promise`.
   final class Threaded(val thread: Thread) extends Strand:
+    override val serial: Long = thread.threadId()
     def interrupt(): Unit = thread.interrupt()
     def join(): Unit = thread.join()
     def unpark(): Unit = jucl.LockSupport.unpark(thread)
 
-    override def equals(that: Any): Boolean = that.asMatchable match
-      case that: Threaded => that.thread == thread
-      case _              => false
+  // The numbers of the strands which are not threads: negative, so that none is a thread's.
+  private val serials: java.util.concurrent.atomic.AtomicLong =
+    java.util.concurrent.atomic.AtomicLong(0L)
 
-    override def hashCode: Int = thread.hashCode
+  private[parasite] def next(): Long = serials.decrementAndGet()
 
 // The abstract handle on a unit of execution forked by a `Supervisor`: the minimal surface that
 // supervision (`Worker.cancel`) and wakeup (`Promise`) require. On the JVM it wraps a `Thread`; an
@@ -68,6 +69,10 @@ object Strand:
 // `cancel`) runs with no `Monitor` in scope, possibly on a foreign strand: a strand must be
 // self-wakeable.
 trait Strand:
+  // The number by which a `Promise` knows this strand among those waiting for it: two handles
+  // with one number are one waiter.
+  val serial: Long = Strand.next()
+
   def interrupt(): Unit   // request cancellation of the strand
   def join(): Unit        // block until the strand has terminated
   def unpark(): Unit      // release the strand from a `Supervisor.park`

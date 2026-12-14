@@ -49,7 +49,7 @@ object Slant:
 
 // Whether a face leans: upright, a true italic (drawn separately), or an oblique (slanted
 // upright) at an angle in degrees, leaning right when positive.
-enum Slant derives CanEqual:
+enum Slant derives Discernible:
   case Upright, Italic
   case Oblique(angle: Double)
 

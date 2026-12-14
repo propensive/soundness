@@ -43,6 +43,7 @@ import prepositional.*
 import rudiments.*
 import spectacular.*
 import vacuous.*
+import murmuration.to
 
 // OpenSSH's `known_hosts` file (sshd(8), "SSH_KNOWN_HOSTS FILE FORMAT"): one host key per line
 // as `hosts type base64 [comment]`, where `hosts` is a comma-separated list of patterns (`*`
@@ -55,7 +56,7 @@ import vacuous.*
 // presented, it answers whether the key is the one on file, a different one (the message every
 // SSH user has read in capitals), unknown, or revoked.
 object KnownHosts:
-  enum Verdict:
+  enum Verdict derives Discernible:
     case Known, Unknown, Changed, Revoked
 
   // A line's host specification: the patterns it names, or the hash it hides them behind.

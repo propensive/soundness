@@ -50,6 +50,7 @@ import symbolism.*
 import temporaryDirectories.systemTemporaryDirectory
 import turbulence.*
 import vacuous.*
+import murmuration.to
 
 // The benchmark message schema (the `Small`/`Users`/`Logs`/… case classes) lives
 // in `locomotion.BenchmarkSchema.scala`.

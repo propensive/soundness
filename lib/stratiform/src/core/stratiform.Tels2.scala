@@ -45,6 +45,7 @@ import symbolism.*
 import vacuous.*
 import wisteria.*
 import Tels.Polarity
+import murmuration.to
 
 // Constructors for fused `Encodable & Schematic` / `Decodable & Schematic`
 // instances. The schema is taken from the codec itself (`Tel.Encodable` /
@@ -217,7 +218,7 @@ object TelSchematic:
   // the names of the packages, objects and classes enclosing the type, innermost first. Keying
   // on the type rather than the name is what tells `Phrase.Code` from `Element.Code` while still
   // recognising one type reached by several paths.
-  case class Identity(name: Text, enclosing: List[Text]):
+  case class Identity(name: Text, enclosing: List[Text]) derives Discernible:
 
     // The name qualified by the innermost `depth - 1` enclosing names, each as a TypeName
     // (§20.7): `PhraseCode` for `Phrase.Code` at depth 2.
@@ -303,11 +304,11 @@ object TelSchematic:
   // Layers of the same name, contributed by several fields or nested records, merged into one,
   // in order of first appearance.
   def merge(layers: List[Tels.Layer]): List[Tels.Layer] =
-    val buffer = scala.collection.mutable.LinkedHashMap.empty[Text, Tels.Layer]
+    val buffer = Register[Text, Tels.Layer]()
 
     layers.each: layer =>
-      buffer.get(layer.name) match
-        case scala.Some(existing) =>
+      buffer.at(layer.name) match
+        case existing: Tels.Layer =>
           val members =
             existing.overlay.members + layer.overlay.members
 
@@ -316,41 +317,44 @@ object TelSchematic:
 
           val records = existing.records + layer.records
           val scalars = existing.scalars + layer.scalars
-          val selects = combine(existing.selects.stdlib.toList ++ layer.selects.stdlib.toList)
+          val selects = combine(existing.selects.to[List] + layer.selects.to[List])
           val overlay = Tels.Struct(members, validators)
           buffer(layer.name) = Tels.Layer(layer.name, overlay, records, scalars, selects)
 
-        case scala.None =>
+        case Unset =>
           buffer(layer.name) = layer
 
-    proscenium.List.from(buffer.values)
+    buffer.values
 
   // A layer's `select` definitions with those of the same name combined: a sum reached through
   // several members contributes its layer's excludes once each, since the second `exclude` of a
   // keyword would name a variant the first had already removed.
-  private def combine(selects: scala.List[Tels.SelectDefinition])
+  private def combine(selects: List[Tels.SelectDefinition])
   :   Array[Tels.SelectDefinition]^{} =
 
-    val names = selects.map(_.name).distinct
+    val names: List[Text] = selects.map(_.name).distinct
 
-    val combined = names.map: name =>
-      val same = selects.filter(_.name == name)
+    val combined: List[Tels.SelectDefinition] = names.map: name =>
+      val same: List[Tels.SelectDefinition] = selects.filter(_.name == name)
+      val variants: List[Tels.Variant] = same.bind(_.variants.to[List]).deduplicate(_.keyword)
+      val validators: List[Text] = same.bind(_.validators.to[List]).distinct
+      val excludes: List[Text] = same.bind(_.excludes.to[List]).distinct
 
       Tels.SelectDefinition
         ( name,
-          Array.from(same.flatMap(_.variants.stdlib.toList).distinctBy(_.keyword)),
-          Array.from(same.flatMap(_.validators.stdlib.toList).distinct),
-          same.map(_.description).find(_.present).optional,
-          Array.from(same.flatMap(_.excludes.stdlib.toList).distinct) )
+          variants.to[Array],
+          validators.to[Array],
+          same.fold(Unset: Optional[Text]) { (found, select) => found.or(select.description) },
+          excludes.to[Array] )
 
-    Array.from(combined)
+    combined.to[Array]
 
   // The first definition of each name.
   def distinct[definition](definitions: List[definition], name: definition => Text)
   :   List[definition] =
 
-    val seen = scala.collection.mutable.HashSet.empty[Text]
-    definitions.filter: definition => seen.add(name(definition))
+    val seen = Pool[Text]()
+    definitions.filter: definition => seen.admit(name(definition))
 
 // TEL refinement of the shared `anticipation.Schematic`: it adds field-level
 // `polarity` (so the product derivation can mark `Optional` fields `Loose`) and
@@ -790,13 +794,13 @@ object TelsDerivation extends Derivable[TelSchematic over Tels.Type]:
       override def fieldType(naming: Naming): Tels.Type = Tels.Reference(naming(identity))
 
       override def identities(seen: scala.collection.immutable.Set[Identity]): List[Identity] =
-        if seen.contains(identity) then Nil
+        if seen.has(identity) then Nil
         else identity :: members.bind(_.schematic.identities(seen + identity))
 
       override def definitions(seen: scala.collection.immutable.Set[Identity], naming: Naming)
       :   TelSchematic.Definitions =
 
-        if seen.contains(identity) then TelSchematic.Definitions(Nil, Nil)
+        if seen.has(identity) then TelSchematic.Definitions(Nil, Nil)
         else
           val members1 = structOf(base, naming).members
           val record = Tels.RecordDefinition(naming(identity), members1, Array.empty)
@@ -815,7 +819,7 @@ object TelsDerivation extends Derivable[TelSchematic over Tels.Type]:
       override def layers(seen: scala.collection.immutable.Set[Identity], naming: Naming)
       :   List[Tels.Layer] =
 
-        if seen.contains(identity) then Nil
+        if seen.has(identity) then Nil
         else
           val record = naming(identity)
           val own: List[Tels.Layer] = grouped.map: group => recordLayer(record, group, naming)
@@ -939,14 +943,14 @@ object TelsDerivation extends Derivable[TelSchematic over Tels.Type]:
         List(select(naming))
 
       override def identities(seen: scala.collection.immutable.Set[Identity]): List[Identity] =
-        if seen.contains(identity) then Nil
+        if seen.has(identity) then Nil
         else identity :: variants.bind(_(1).identities(seen + identity))
 
       // The layers that retract this sum's cases, and those its variants' types contribute.
       override def layers(seen: scala.collection.immutable.Set[Identity], naming: Naming)
       :   List[Tels.Layer] =
 
-        if seen.contains(identity) then Nil
+        if seen.has(identity) then Nil
         else
           val own = retractionLayers(naming(identity), retractions)
           val below = variants.bind(_(1).layers(seen + identity, naming))
@@ -955,7 +959,7 @@ object TelsDerivation extends Derivable[TelSchematic over Tels.Type]:
       override def definitions(seen: scala.collection.immutable.Set[Identity], naming: Naming)
       :   TelSchematic.Definitions =
 
-        if seen.contains(identity) then TelSchematic.Definitions(Nil, Nil)
+        if seen.has(identity) then TelSchematic.Definitions(Nil, Nil)
         else
           val below = variants.map(_(1).definitions(seen + identity, naming))
 

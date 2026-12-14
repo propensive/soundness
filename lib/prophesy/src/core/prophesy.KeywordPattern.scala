@@ -79,7 +79,7 @@ object KeywordPattern:
   // What the grammar expects at the caret beyond (or instead of) keywords: a fresh term or
   // type name (suppressing member completions), a type identifier, or nothing at all (e.g.
   // after `.`, where keywords are impossible but member completions remain valid).
-  enum Expectation:
+  enum Expectation derives Discernible:
     case TermBinding, TypeBinding, TypeIdentifier, Nothing
 
 object Keywords:
@@ -89,7 +89,7 @@ object Keywords:
 // optionally what non-keyword content the grammar expects there.
 case class Keywords
   ( keywords:    Set[Text],
-    expectation: Optional[KeywordPattern.Expectation] = Unset )
+    expectation: Optional[KeywordPattern.Expectation] = Unset ) derives Discernible
 
 // A node of the pattern tree: a trie over reversed lexeme sequences. `result`, when present,
 // is the keyword set determined by the context consumed so far; `branches` refine it by

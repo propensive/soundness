@@ -86,6 +86,10 @@ object Moment:
     inline def apply(inline lambda: Reason.type => Reason)(using Diagnostics): Error =
       Error(lambda(Reason))
 
+    // By what it says: a `Format` reason carries an issue whose type depends on its format,
+    // which no derived instance can compare.
+    given discernible: Error is Discernible = Discernible.by[Error](_.message.text)
+
     object Reason:
       given Reason is Communicable =
         case reason@Format(text, format, offset) =>
@@ -116,7 +120,7 @@ case class Moment
     time:       Clockface,
     timezone:   Timezone,
     occurrence: Occurrence = Occurrence.First,
-    leap:       Leap       = Leap.None ):
+    leap:       Leap       = Leap.None ) derives Discernible:
 
   // A `Moment` grounds to the Unix/POSIX timeline (`java.time` works in epoch milliseconds).
   def instant(using calendar: RomanCalendar, gap: GapPolicy): Instant over Unix =

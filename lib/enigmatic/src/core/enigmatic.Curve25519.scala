@@ -176,7 +176,8 @@ private[enigmatic] object Curve25519:
           else Unset
 
         x.let: x =>
-          if x == 0 && sign then Unset else affine(if x.testBit(0) != sign then P - x else x, y)
+          if x == BigInt(0) && sign then Unset
+          else affine(if x.testBit(0) != sign then P - x else x, y)
 
   // A point in extended twisted Edwards coordinates, `x = X/Z`, `y = Y/Z`, `T = XY/Z`.
   private final case class Point(x: BigInt, y: BigInt, z: BigInt, t: BigInt):
@@ -211,7 +212,7 @@ private[enigmatic] object Curve25519:
       recur(scalar.bitLength - 1, Point.Identity)
 
     def same(that: Point): Boolean =
-      ((x*that.z - that.x*z) mod P) == 0 && ((y*that.z - that.y*z) mod P) == 0
+      ((x*that.z - that.x*z) mod P) == BigInt(0) && ((y*that.z - that.y*z) mod P) == BigInt(0)
 
     def encoded: Array[Byte]^ =
       val inverse = z.modPow(P - 2, P)

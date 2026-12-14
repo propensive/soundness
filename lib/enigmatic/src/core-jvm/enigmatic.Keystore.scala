@@ -113,7 +113,7 @@ object Keystore:
       case Reason.Unreadable       => m"the keystore could not be read with the given password"
       case Reason.WriteUnsupported => m"keystores cannot yet be opened for writing"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Unreadable       extends Reason(1)
       case WriteUnsupported extends Reason(2)
 

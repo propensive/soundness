@@ -34,11 +34,11 @@ package gigantism
 
 import soundness.*
 
-case class Colour(name: Text)
+case class Colour(name: Text) derives Discernible
 
-case class Shape(name: Text)
+case class Shape(name: Text) derives Discernible
 
-case class Missing(name: Text)
+case class Missing(name: Text) derives Discernible
 
 class Lonely
 
@@ -202,7 +202,7 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
 
       test(m"Instances are not found outside their import scope"):
         every[Colour].values
-      . assert(_ == Nil)
+      . assert(_.isEmpty)
 
       test(m"A locally-defined instance is found"):
         given local: Shape = Shape(t"triangle")
@@ -227,7 +227,9 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
 
       test(m"Terms of different types are collected as terms of a bound"):
         gathered(1, "two")
-      . assert(_ == List[Any](1, "two"))
+      . assert:
+          case List(one: Int, two: String) => one == 1 && two == "two"
+          case _                           => false
 
       test(m"A term known by a bound is returned as a term of the bound"):
         answer
@@ -316,7 +318,12 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
           case _                 => 6
       . assert: description =>
           description == t"typed (wildcard); bind text (typed (wildcard)); alternatives 2; "+
-            t"typed (extractor 1); value None if; wildcard"
+            t"typed (extractor 1 (bind value (wildcard))); value None if; wildcard"
+
+      test(m"The rest of a sequence is seen as what it is gathered and matched as"):
+        cases:
+          case List(first, rest*) => 1
+      . assert(_ == t"typed (extractor 2 (bind first (wildcard), gathered (bind rest (wildcard))))")
 
       test(m"A match which is made chooses a literal case"):
         numbered(1)
@@ -647,6 +654,189 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
         yielded[String]("trim")
       . assert(_ == t"either java.lang.String or scala.Null")
 
+    suite(m"Values written out as terms and read back"):
+      test(m"A list is written out as its own literal"):
+        sonnets
+      . assert(_ == List(14, 28, 42))
+
+      test(m"An empty list is written out"):
+        nothing
+      . assert(_ == List.empty[Text])
+
+      test(m"A sequence is written out as its own literal"):
+        acts
+      . assert(_ == Sequence(1, 2, 3, 4, 5))
+
+      test(m"A set of texts is written out with its instance"):
+        fools
+      . assert(_ == Set(t"Feste", t"Touchstone"))
+
+      test(m"A map is written out from its entries"):
+        casts
+      . assert(_ == Map(t"Hamlet" -> 30, t"Lear" -> 25))
+
+      test(m"A ledger is written out in its order"):
+        procession.keys
+      . assert(_ == List(t"Puck", t"Ariel"))
+
+      test(m"A pair is written out"):
+        pair
+      . assert(_ == (t"Macbeth", 5))
+
+      test(m"A list literal written by hand is read as a value"):
+        summed(List(14, 28, 42))
+      . assert(_ == 84)
+
+      test(m"A list of many elements is read as a value"):
+        summed(List(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14))
+      . assert(_ == 105)
+
+      test(m"An empty list is read as a value"):
+        summed(List.empty[Int])
+      . assert(_ == 0)
+
+      test(m"Nil is read as a value"):
+        summed(Nil)
+      . assert(_ == 0)
+
+      test(m"A list which is not a literal is not a value"):
+        val numbers = List(1, 2)
+        summed(numbers)
+      . assert(_ == -1)
+
+      test(m"A set literal is read as a value"):
+        greatest(Set(14, 154, 37))
+      . assert(_ == 154)
+
+      test(m"A map literal is read as a value"):
+        speeches(Map(3 -> 30, 5 -> 25))
+      . assert(_ == 30)
+
+      test(m"An option which holds a value is read as a value"):
+        chosen(Some(154))
+      . assert(_ == 154)
+
+      test(m"An option which holds nothing is read as a value"):
+        chosen(None)
+      . assert(_ == 0)
+
+      test(m"An option which is not a literal is not a value"):
+        val sonnet: Option[Int] = Some(154)
+        chosen(sonnet)
+      . assert(_ == -1)
+
+      test(m"A pair in parentheses is read as a value"):
+        leading((37, t"plays"))
+      . assert(_ == 37)
+
+      test(m"A pair written with an arrow is read as a value"):
+        leading(37 -> t"plays")
+      . assert(_ == 37)
+
+      test(m"A list which is written out is read back"):
+        echoedList
+      . assert(_ == true)
+
+      test(m"A set which is written out is read back"):
+        echoedSet
+      . assert(_ == true)
+
+      test(m"A map which is written out is read back"):
+        echoedMap
+      . assert(_ == true)
+
+      test(m"A repeated argument of terms is spread where it is spliced"):
+        spread
+      . assert(_ == List(1, 2))
+
+    suite(m"Instances which are derived"):
+      test(m"A value of a class is written out by its constructor"):
+        player
+      . assert(_ == Player(t"Burbage", 1470))
+
+      test(m"A case of an enumeration is written out as itself"):
+        humour
+      . assert(_ == Humour.Choleric)
+
+      test(m"An object of a sealed type is written out as itself"):
+        pursued
+      . assert(_ == Pursued)
+
+      test(m"A class of a sealed type is written out with its fields"):
+        slain
+      . assert(_ == Slain(5, Player(t"Kempe", 310)))
+
+      test(m"A class whose fields are collections is written out"):
+        company.humours
+      . assert(_ == Map(t"Burbage" -> Humour.Melancholic, t"Kempe" -> Humour.Sanguine))
+
+      test(m"A class which takes a type is written out"):
+        val pair = brace
+        (pair.first, pair.second)
+      . assert(_ == (14, 154))
+
+      test(m"A class applied by hand is read as a value"):
+        spoken(Player(t"Armin", 96))
+      . assert(_ == 96)
+
+      test(m"A class made with `new` is read as a value"):
+        spoken(new Player(t"Armin", 96))
+      . assert(_ == 96)
+
+      test(m"A class one of whose fields is not a constant is not a value"):
+        val count = 96
+        spoken(Player(t"Armin", count))
+      . assert(_ == -1)
+
+      test(m"A value which is not a literal is not a value"):
+        val armin = Player(t"Armin", 96)
+        spoken(armin)
+      . assert(_ == -1)
+
+      test(m"A class is read as a value of the class it is"):
+        jests(Globe.Fool(12))
+      . assert(_ == 12)
+
+      test(m"A class of the same name in another object is not read"):
+        jests(Curtain.Fool(12))
+      . assert(_ == -1)
+
+      test(m"A case of an enumeration is read as a value"):
+        temper(Humour.Melancholic)
+      . assert(_ == 2)
+
+      test(m"An object of a sealed type is read as a value"):
+        act(Pursued)
+      . assert(_ == 3)
+
+      test(m"A class of a sealed type is read as a value"):
+        act(Slain(5, Player(t"Kempe", 310)))
+      . assert(_ == 5)
+
+      test(m"A class which takes a type is read as a value"):
+        second(Brace(14, 154))
+      . assert(_ == 154)
+
+      test(m"A class which is written out is read back"):
+        echoedPlayer
+      . assert(_ == true)
+
+      test(m"A case of an enumeration which is written out is read back"):
+        echoedHumour
+      . assert(_ == true)
+
+      test(m"A value of a sealed type which is written out is read back"):
+        echoedDeparture
+      . assert(_ == true)
+
+      test(m"A class of nested collections which is written out is read back"):
+        echoedTroupe
+      . assert(_ == true)
+
+      test(m"A class which takes a type and is written out is read back"):
+        echoedBrace
+      . assert(_ == true)
+
     suite(m"Macros declared by their result"):
       test(m"A macro declared as a Macro is spliced"):
         twice(21)
@@ -662,8 +852,12 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
 
       test(m"A macro gives a narrower term than it declares"):
         narrower(7)
-      . assert(_ == "7")
+      . assert:
+          case text: String => text == "7"
+          case _            => false
 
       test(m"A macro of a narrower result stands for one of a wider"):
         wider(4)
-      . assert(_ == 8)
+      . assert:
+          case number: Int => number == 8
+          case _           => false

@@ -43,5 +43,5 @@ object Shell:
   given encodable: Shell is Encodable in Text = _.identifier.lower
   given showable: Shell is Showable = _.identifier.lower
 
-enum Shell:
+enum Shell derives Discernible:
   case Zsh, Bash, Fish, Powershell

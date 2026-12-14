@@ -270,7 +270,7 @@ object Pem extends Pem2:
 
     def unapply(text: Text): Some[Pem.Label] = Some(index.at(text).or(Proprietary(text)))
 
-  enum Label:
+  enum Label derives Discernible:
     case Certificate, CertificateRequest, NewCertificateRequest, PrivateKey, RsaPrivateKey,
       DsaPrivateKey, EcPrivateKey, EncryptedPrivateKey, PublicKey, Pkcs7, Cms, DhParameters,
       X509Crl, AttributeCertificate, EncryptedMessage, SignedMessage, RsaPublicKey, DsaPublicKey,
@@ -278,7 +278,7 @@ object Pem extends Pem2:
 
     case Proprietary(label: Text)
 
-case class Pem(label: Pem.Label, data: Data):
+case class Pem(label: Pem.Label, data: Data) derives Discernible:
   def serialize: Text =
     List
       ( List(t"-----BEGIN $label-----"),

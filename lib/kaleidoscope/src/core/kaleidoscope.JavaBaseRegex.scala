@@ -40,6 +40,7 @@ import anticipation.*
 import denominative.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 object JavaBaseRegex:
   // In the subject type's companion (issue #1632), so `Regex in JavaBaseRegex` operations resolve
@@ -113,8 +114,7 @@ object JavaBaseRegex:
                 else
                   val subpattern = regex.pattern.s.substring(group.start, group.end).nn
 
-                  val compiled =
-                    Regex.cache.getOrElseUpdate(subpattern, jur.Pattern.compile(subpattern).nn)
+                  val compiled = Regex.compiled(subpattern)
 
                   val submatcher = compiled.matcher(matchedText).nn
                   var submatches: List[Text] = Nil

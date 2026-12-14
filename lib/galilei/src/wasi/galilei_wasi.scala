@@ -51,6 +51,7 @@ import turbulence.*
 import turbulence.Aggregable
 import vacuous.*
 import xenophile.*
+import murmuration.to
 
 // The WIT definitions the navigation below is typechecked against, and which the `call`
 // materializer consults (at its downstream expansion site) for module ids, resource methods and
@@ -135,7 +136,7 @@ package filesystemBackends:
           preopens.each(_(0).dispose())
           abort(Io.Error(path, operation, Reason.PermissionDenied))
 
-        preopens.each: entry => if entry(0) != descriptor then entry(0).dispose()
+        preopens.each: entry => if !Universal.eq(entry(0), descriptor) then entry(0).dispose()
 
         val remainder =
           if target == prefix then t"."

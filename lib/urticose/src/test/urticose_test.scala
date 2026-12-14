@@ -36,7 +36,7 @@ import soundness.*
 import fulminate.errorDiagnostics.stackTracesDiagnostics
 import strategies.throwUnsafely
 import urticose.teletypeables.urlTeletype
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import alphabets.hexUpperCase
 
 object Tests extends Suite("internet", m"Urticose tests"):
@@ -76,7 +76,7 @@ object Tests extends Suite("internet", m"Urticose tests"):
       //   .map(_.id)
       //   println(result)
       //   result
-      // .assert(_ == List(CompileError.Id.MissingImplicitArgument))
+      // .assert(_ == List(Subcompiler.Diagnostic.Id.MissingImplicitArgument))
 
 
     // A missing `Inspectable` is never a compile error — `derived` always succeeds and
@@ -1062,7 +1062,10 @@ object Tests extends Suite("internet", m"Urticose tests"):
       . assert(_ == true)
 
       test(m"Case-insensitive names hash alike"):
-        Dns.Name.parse(t"Example.COM").hashCode == Dns.Name.parse(t"example.com").hashCode
+        val discernible = summon[Dns.Name is Discernible]
+
+        discernible.hash(Dns.Name.parse(t"Example.COM"))
+        == discernible.hash(Dns.Name.parse(t"example.com"))
       . assert(_ == true)
 
       test(m"Labels keep the case they were written with"):

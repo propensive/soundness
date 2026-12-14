@@ -41,21 +41,28 @@ import prepositional.*
 import vacuous.*
 
 object Applicable:
-  // The frozen array, `Array[element]^{}`, likewise: the bounds-partial `readUnchecked` is
-  // safe behind `contains`.
-  given frozenArray: [element] => (Array[element]^{}) is Applicable:
-    type Self = Array[element]^{}
+  // The array, frozen or not: reading through any reference is sound under separation
+  // checking, since a live writer is excluded wherever a reader aliases it, and an array's
+  // length never changes, so an index confined to one stays in range whatever is written to
+  // it. Capture-set polymorphism, as in `Traversable.frozenArray`, admits the frozen
+  // `Array[element]^{}`, a read-only view and an exclusive array alike. The bounds-partial
+  // `readUnchecked` is safe behind `contains`.
+  given frozenArray: [element, refs^] => (Array[element]^{refs}) is Applicable:
+    type Self = Array[element]^{refs}
     type Operand = Ordinal
     type Result = element
 
-    def contains(array: Array[element]^{}, index: Ordinal): Boolean =
+    def contains(array: Array[element]^{refs}, index: Ordinal): Boolean =
       index.n0 >= 0 && index.n0 < array.length
 
-    def access(array: Array[element]^{}, index: Ordinal): Result = array.readUnchecked(index.n0)
+    def access(array: Array[element]^{refs}, index: Ordinal): Result =
+      array.readUnchecked(index.n0)
 
   // A `Sized` array's own instance, for the reason `Countable.sizedFrozenArray` gives. A
   // variable ordinal on a proven array is still a bounds-checked `Optional` read; the literal
-  // reads go through the `Sized` macro and never reach this instance.
+  // reads go through the `Sized` macro and never reach this instance. It is the frozen array
+  // alone: the brand's intersection with a capture variable is given the read-only root as
+  // well, which no method of the instance can then be declared to take.
   given sizedFrozenArray: [element, length <: Int]
   =>  (Array[element]^{} & Sized[length]) is Applicable:
     type Self = Array[element]^{} & Sized[length]
@@ -119,13 +126,16 @@ object Applicable:
     def access(value: Self, index: key): value = Map.at(value, index)
     override def probe(value: Self, index: key): Optional[value] = Map.probe(value, index, Unset)
 
-  given ledger: [key, value] => Ledger[key, value] is Applicable:
+  given ledger: [key, value] => Ledger[key, value] is Probing:
     type Self = Ledger[key, value]
     type Operand = key
     type Result = value
 
     def contains(value: Self, index: key): Boolean = Ledger.defines(value, index)
     def access(value: Self, index: key): value = Ledger.at(value, index)
+
+    override def probe(value: Self, index: key): Optional[value] =
+      Ledger.probe(value, index, Unset)
 
   given hashMap: [key, value] => scm.HashMap[key, value] is Probing:
     type Self = scm.HashMap[key, value]

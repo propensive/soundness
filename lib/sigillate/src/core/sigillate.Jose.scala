@@ -95,7 +95,7 @@ object Jose:
       case Reason.Claim(name)              => m"the claim $name was absent or of the wrong type"
       case Reason.Unavailable(detail)      => m"the keys could not be fetched: $detail"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Malformed(detail: Text)                extends Reason(1)
       case Unsupported(name: Text)                extends Reason(2)
       case Mismatch(expected: Text, found: Text)  extends Reason(3)

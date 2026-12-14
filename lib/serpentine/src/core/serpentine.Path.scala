@@ -38,7 +38,7 @@ import scala.compiletime.*
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
 import gossamer.*
@@ -49,6 +49,16 @@ import symbolism.*
 import vacuous.*
 
 object Path:
+  // A root and what descends from it, as the case class compares them: a `Root` is the path
+  // with nothing descending from it, whichever class it is.
+  //
+  // For a path of any refinement or subclass, such as a `Path on Linux` or a URL, so that the
+  // instance is found for the exact type which a collection of paths asks for.
+  private val structural: Path is Discernible = Discernible.by[Path](_.root, _.descent.to(List))
+
+  given discernible: [path <: Path] => (path is Discernible) =
+    scala.Universal.cast[path is Discernible](structural)
+
   // Platform `Representative` instances (`Path on Linux`, …) live with the OS platform types in
   // galilei; the generic `Path` algebra stays here.
 
@@ -221,7 +231,7 @@ object Path:
         case Reason.DifferentRoots => m"it does not have the same root as the source"
         case Reason.InvalidName    => m"the name is not valid"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case RootParent     extends Reason(1)
       case InvalidRoot    extends Reason(2)
       case DifferentRoots extends Reason(3)

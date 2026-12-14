@@ -46,6 +46,11 @@ import turbulence.*
 import vacuous.*
 import zephyrine.*
 
+// The JDK's audio encodings, compared by their names as they compare themselves. Their type is
+// the JDK's, with no companion of ours, so the instance is given here, for this library alone.
+private[cacophony] given audioEncodingDiscernible: (jss.AudioFormat.Encoding is Discernible) =
+  scala.Universal.cast[jss.AudioFormat.Encoding is Discernible](proscenium.Equatable.Universal)
+
 object Audio:
   def apply[streamable: Streamable by Data over Credit](input: streamable)
   :   Audio raises Audio.Error =
@@ -143,6 +148,11 @@ object Audio:
   case class Error(audible: Optional[Audible])(using Diagnostics)
   extends
     fulminate.Error(m"unable to read the audio in ${audible.lay(t"unspecified")(_.name)} format")
+
+  object Error:
+    // By the name of the format the audio could not be read in: an `Audible` is a typeclass,
+    // and has no equality of its own.
+    given discernible: Error is Discernible = Discernible.by[Error](_.audible.let(_.name))
 
   case class Configuration
     ( channels:      Int,

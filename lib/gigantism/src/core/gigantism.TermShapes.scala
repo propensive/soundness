@@ -55,7 +55,7 @@ trait TermShapes:
 
     def apply(scrutinee: Term, cases: List[Case])(using Quotes): Match =
       given Contexts.Context = context
-      val raw = List.iterator(cases).map(value => Universal.cast[tpd.CaseDef](value.rawTree)).toList
+      val raw = lowered(cases)(value => Universal.cast[tpd.CaseDef](value.rawTree))
       positioned(tpd.Match(scrutinee.tree, raw))
 
     def unapply(term: Match): (Term, List[Case]) = (term.scrutinee, term.cases)
@@ -181,7 +181,7 @@ trait TermShapes:
     def unapply(term: New): Some[Type] = Some(wrapType(Universal.cast[tpd.New](term.tree).tpt.tpe))
 
   // The shape of a term which is the elements of a repeated argument, written out. It is found
-  // beneath a `Term.Typed`; `Term.Varargs` matches the two together, and `Term.varargs` makes
+  // beneath a `Term.Typed`; `Term.Variadic` matches the two together, and `Term.variadic` makes
   // them.
   opaque type Repeated <: Term = Term
 
@@ -190,14 +190,14 @@ trait TermShapes:
 
     // The elements alone, of a given type, which are not yet an argument: `Term.Typed` makes
     // them one, at the type of the repeated parameter they are for, where that is not the
-    // compiler's own `element*`, which `Term.varargs` ascribes.
+    // compiler's own `element*`, which `Term.variadic` ascribes.
     def apply(element: Type, elements: Term*)(using Quotes): Repeated =
       given Contexts.Context = context
-      val raw = List.iterator(elements).map(_.tree).toList
+      val raw = lowered(elements)(_.tree)
       positioned(tpd.SeqLiteral(raw, typeTree(element.rawType)))
 
-    def unapplySeq(term: Repeated): Some[scala.Seq[Term]] =
-      Some(Universal.cast[tpd.SeqLiteral](term.tree).elems.map(wrapTerm(_)))
+    def unapplySeq(term: Repeated): Some[List[Term]] =
+      Some(List.from(Universal.cast[tpd.SeqLiteral](term.tree).elems.map(wrapTerm(_))))
 
   // The shape of a term which makes a function value of a method: what a lambda ends in,
   // after the definition of the method which is its body.
@@ -278,7 +278,7 @@ trait TermShapes:
 
     val parent = Universal.cast[stock.TypeRepr](interface.rawType)
     val parents = scala.List(stock.Inferred(stock.TypeRepr.of[Object]), stock.Inferred(parent))
-    val declared = List.iterator(methods).map(Universal.cast[stock.Symbol](_)).toList
+    val declared = lowered(methods)(Universal.cast[stock.Symbol](_))
 
     def declarations(owner: stock.Symbol): scala.List[stock.Symbol] = declared.map: method =>
       stock.Symbol.newMethod

@@ -36,7 +36,7 @@ import soundness.*
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // The schema-validity checks of §20.1 beyond keys and encodings: E207
 // (sigil validity), E202/E216 base-side select constraints, E206 layer

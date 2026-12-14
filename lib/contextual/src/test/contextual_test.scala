@@ -38,7 +38,7 @@ import proscenium.List.stdlib
 
 import scala.compiletime
 
-case class Slug(text: Text)
+case class Slug(text: Text) derives Discernible
 
 object Slug:
   // The assembly runs on the stdlib view of the parts: `join` is ambiguous on the opaque `List`

@@ -37,6 +37,7 @@ import acyclicity.*
 import cartouche.*
 import cataclysm.Css
 
+import fulminate.*
 import geodesy.*
 import gossamer.*
 import hypotenuse.*
@@ -48,6 +49,7 @@ import savagery.*
 import symbolism.*
 import vacuous.*
 import savagery.Svg.{Figure, Group, Outline}
+import murmuration.to
 
 object Annulus:
   // A node's place in its band: the angles its sector starts and ends at, clockwise from north in
@@ -88,7 +90,8 @@ object Annulus:
     def remainder(ops: List[Stroke], color: Color in Srgb, rank: Int, index: Int): List[Figure] =
       List(Outline(ops, style = filled(color) + evenOdd, id = Svg.Id(t"sector-$index-rest")))
 
-  given dag: [node: {Weighted as weighted, Progressive as progressive}] => (ranking: Ranking)
+  given dag: [node: {Weighted as weighted, Progressive as progressive, Discernible}]
+  =>  ( ranking: Ranking )
   =>  Dag[node] is Plottable in Annulus to Annulus.Fit[node] by Annulus.Style =
 
     new Plottable:
@@ -109,14 +112,17 @@ object Annulus:
           // Every node asked about below comes from the graph the layering was made of.
           val ranks = layering.rank
           val positions = layering.position
-          val depth = nodes.fold(0): (acc, node) => acc.max(Map.at(ranks, node) + 1)
+          def unranked: Nothing = panic(m"a node of the graph is missing from its own layering")
+          def rankOf(node: node): Int = ranks.at(node).or(unranked)
+          def placeOf(node: node): Int = positions.at(node).or(unranked)
+          val depth = nodes.fold(0): (acc, node) => acc.max(rankOf(node) + 1)
           def sizeOf(node: node): Double = weighted.weight(node).max(0.0)
 
-          var middles: Map[node, Double] = Map()
+          val middles = Registry[node, Double]()
           var bands: List[Band[node]] = Nil
 
           List.range(0, depth).each: rank =>
-            val initial = nodes.filter(Map.at(ranks, _) == rank).order(Map.at(positions, _))
+            val initial = nodes.filter(rankOf(_) == rank).order(placeOf(_))
             val count = countOf(initial)
 
             // A node's key is the circular mean of the midpoints of its dependencies in the
@@ -124,12 +130,13 @@ object Annulus:
             // dependencies lie on opposite sides and have no mean, keeps the layering's place,
             // scaled into the same turn.
             val ordered = if rank == 0 then initial else initial.order: node =>
-              val dependencies = data.successors(node).to[List].filter(Map.at(ranks, _) < rank)
-              val fallback = 2.0*π*Map.at(positions, node)/count
+              val dependencies = data.successors(node).to[List].filter(rankOf(_) < rank)
+              val fallback = 2.0*π*placeOf(node)/count
 
               if countOf(dependencies) == 0 then fallback else
                 val (sines, cosines) = dependencies.fold((0.0, 0.0)): (acc, dependency) =>
-                  val middle = Map.at(middles, dependency)
+                  // a dependency is in an earlier ring, so it has been placed; one that has not counts as zero
+                  val middle = middles.at(dependency).or(0.0)
                   (acc(0) + sin(middle).double, acc(1) + cos(middle).double)
 
                 if sines.abs + cosines.abs < Scale.tolerance then fallback else
@@ -143,7 +150,7 @@ object Annulus:
               val size = sizeOf(node)
               val sweep = if total <= 0.0 then 2.0*π/count else 2.0*π*size/total
               val end = start + sweep
-              middles = Map.define(middles, node, (start + end)/2.0)
+              middles(node) = (start + end)/2.0
               start = end
               Sector(node, end - sweep, end, size) :: acc
 

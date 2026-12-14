@@ -147,7 +147,8 @@ object Tests extends Suite("complex", m"Baroque tests"):
 
     test(m"Divide complex numbers"):
       Complex(3.0, 2.0)/Complex(1.0, -4.0)
-    . assert { c => c.real == -0.29411764705882354 && c.imaginary == 0.8235294117647058 }
+    . assert: c =>
+        c.real.coincides(-0.29411764705882354) && c.imaginary.coincides(0.8235294117647058)
 
     test(m"Divide complex quantities"):
       Complex(3.0*Metre, 2.0*Metre)/Complex(1.0*Foot, -4.0*Foot)
@@ -164,6 +165,28 @@ object Tests extends Suite("complex", m"Baroque tests"):
     test(m"Negate a complex quantity"):
       -Complex(10*Inch, 7*Inch)
     . assert(_ == Complex(-10*Inch, -7*Inch))
+
+    suite(m"Equality"):
+      test(m"A complex number with a part which is not a number is itself"):
+        val discernible = summon[Complex[Double] is Discernible]
+        val first = Complex(0.0/0.0, 1.0)
+        val second = Complex(0.0/0.0, 1.0)
+
+        (discernible.equal(first, second), discernible.hash(first) == discernible.hash(second))
+      . assert(_ == (true, true))
+
+      test(m"The two zeros are different parts, as their hashes are"):
+        val discernible = summon[Complex[Double] is Discernible]
+        val positive = Complex(0.0, 1.0)
+        val negative = Complex(-0.0, 1.0)
+
+        ( discernible.equal(positive, negative),
+          discernible.hash(positive) == discernible.hash(negative) )
+      . assert(_ == (false, false))
+
+      test(m"Complex numbers with parts of another type are compared by their parts"):
+        (Complex(1, 3) == Complex(1, 3), Complex(1, 3) == Complex(1, 4))
+      . assert(_ == (true, false))
 
     suite(m"Native-rendering coverage"):
       test(m"baroque's types inspect natively"):

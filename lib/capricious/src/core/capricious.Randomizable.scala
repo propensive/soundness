@@ -38,7 +38,7 @@ import scala.language.experimental.genericNumberLiterals
 import contingency.*
 import fulminate.*
 import prepositional.*
-import rudiments.to
+import murmuration.to
 import wisteria.*
 
 object Randomizable extends Derivation[[derivation] =>> derivation is Randomizable]:
@@ -61,7 +61,8 @@ object Randomizable extends Derivation[[derivation] =>> derivation is Randomizab
         given random0: (Random^{random}) = random
         List.fill(size.generate(random))(randomizable.randomize(random))
 
-  given set: [element] => (randomizable: => element is Randomizable) => (size: Random.Size)
+  given set: [element: Discernible] => (randomizable: => element is Randomizable)
+  =>  ( size: Random.Size )
   =>  Set[element] is Randomizable =
 
     // Laundered pure: the by-name element instance shares this instance's given-resolution

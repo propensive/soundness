@@ -36,7 +36,7 @@ object CaseSensitivity:
   // How a `CaseSensitivity` compares two characters, where that is by an equality: of the
   // characters themselves, or of their majuscules. `Bespoke` is any other way, of which nothing
   // is known but what `compare` says of each pair.
-  enum Folding:
+  enum Folding derives Discernible:
     case Exact, Majuscule, Bespoke
 
 trait CaseSensitivity:

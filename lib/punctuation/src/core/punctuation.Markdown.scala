@@ -46,6 +46,12 @@ import attributives.textAttributive
 import htmlDoms.whatwg, whatwg.*
 
 object Markdown:
+  // By the nodes alone: two documents with the same children are one, whatever their link
+  // references.
+  given discernible: [topic <: Node: Discernible, markdown <: Markdown of topic]
+  =>  markdown is Discernible =
+    Discernible.by[markdown](_.children)
+
   // Controls how a `Markdown` document is serialized. `width` is the column at which paragraph text
   // is word-wrapped; `Unset` (the default) leaves each paragraph on one line. Use
   // `formatting.unboundedMarkdownFormatting` or `Markdown.Formatting.bounded(80)`.
@@ -172,45 +178,45 @@ object Markdown:
     case Prose.Linebreak              => t"Linebreak"
     case Prose.Code(code)             => t"Code(${code.inspect})"
     case Prose.HtmlInline(html)       => t"HtmlInline(${html.inspect})"
-    case Prose.Emphasis(prose*)       => t"Emphasis(${inspectNodes(prose.to(List))})"
-    case Prose.Strong(prose*)         => t"Strong(${inspectNodes(prose.to(List))})"
+    case Prose.Emphasis(prose*)       => t"Emphasis(${inspectNodes(prose)})"
+    case Prose.Strong(prose*)         => t"Strong(${inspectNodes(prose)})"
     case Layout.ThematicBreak(line)   => t"ThematicBreak(${line.inspect})"
     case Layout.HtmlBlock(line, html) => t"HtmlBlock(${line.inspect} ╱ ${html.inspect})"
 
     case Prose.Link(destination, title, prose*) =>
-      val nodes = inspectNodes(prose.to(List))
+      val nodes = inspectNodes(prose)
       t"Link(${destination.inspect} ╱ ${title.lay(t"○")(_.inspect)} ╱ $nodes)"
 
     case Prose.Image(destination, title, prose*) =>
-      val nodes = inspectNodes(prose.to(List))
+      val nodes = inspectNodes(prose)
       t"Image(${destination.inspect} ╱ ${title.lay(t"○")(_.inspect)} ╱ $nodes)"
 
     case Layout.BlockQuote(line, layout*) =>
-      t"BlockQuote(${line.inspect} ╱ ${inspectNodes(layout.to(List))})"
+      t"BlockQuote(${line.inspect} ╱ ${inspectNodes(layout)})"
 
     case Layout.Paragraph(line, prose*) =>
-      t"Paragraph(${line.inspect} ╱ ${inspectNodes(prose.to(List))})"
+      t"Paragraph(${line.inspect} ╱ ${inspectNodes(prose)})"
 
     case Layout.Heading(line, level, prose*) =>
-      t"Heading(${line.inspect} ╱ ${level.inspect} ╱ ${inspectNodes(prose.to(List))})"
+      t"Heading(${line.inspect} ╱ ${level.inspect} ╱ ${inspectNodes(prose)})"
 
     case Layout.CodeBlock(line, info, content) =>
       t"CodeBlock(${line.inspect} ╱ ${info.inspect} ╱ ${content.inspect})"
 
     case Layout.BulletList(line, tight, items*) =>
-      t"BulletList(${line.inspect} ╱ ${tight.inspect} ╱ ${inspectItems(items.toList)})"
+      t"BulletList(${line.inspect} ╱ ${tight.inspect} ╱ ${inspectItems(items)})"
 
     case Layout.OrderedList(line, start, tight, delimiter, items*) =>
       val head = t"${line.inspect} ╱ ${start.inspect} ╱ ${tight.inspect}"
       val mark = delimiter.lay(t"○")(_.inspect)
-      t"OrderedList($head ╱ $mark ╱ ${inspectItems(items.toList)})"
+      t"OrderedList($head ╱ $mark ╱ ${inspectItems(items)})"
 
     // `Markdown.Node` is an open trait, so a node which is neither a `Layout` nor a `Prose`
     // is marked as having no rendering of its own, exactly as spectacular's own fallback does.
     case node =>
       t"“${Universal.toString(node).tt}”"
 
-  private def inspectItems(items: scala.collection.immutable.List[List[Layout]]): Text =
+  private def inspectItems(items: List[List[Layout]]): Text =
     items.map(inspectNodes(_)).join(t"[", t", ", t"]")
 
   given prose: (Markdown of Prose) is Renderable:
@@ -344,9 +350,3 @@ trait Markdown:
 
   val linkRefs: List[Markdown.LinkRef]
   val children: List[Topic]
-
-  override def equals(that: Any): Boolean = that match
-    case that: Markdown => that.children == children
-    case _              => false
-
-  override def hashCode: Int = children.##

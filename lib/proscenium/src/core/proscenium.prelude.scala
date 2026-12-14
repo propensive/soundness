@@ -64,8 +64,7 @@ export scala.{Either, Left, None, Option, Right, Some}
 export scala.{EmptyTuple, NonEmptyTuple, Tuple, Tuple1, Tuple2, *:}
 
 // Abstractions.
-export scala.{CanEqual, Conversion, Dynamic, Function, PartialFunction, Product, Selectable,
-    StringContext}
+export scala.{Conversion, Dynamic, Function, PartialFunction, Product, Selectable, StringContext}
 
 // Numeric abstractions (aliases in the `scala` package object). `Ordering` and `Ordered` are
 // deliberately absent: `symbolism.Comparable` is how comparison is expressed, and the few places

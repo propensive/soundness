@@ -37,7 +37,7 @@ import scala.reflect.*
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import hypotenuse.*
 import prepositional.*
@@ -47,6 +47,7 @@ import symbolism.*
 import vacuous.*
 import wisteria.*
 import dissonance.Diff.{Del, Ins, Par, Sub}
+import murmuration.to
 
 object Contrastable:
   inline given derived: [entity] => entity is Contrastable = summonFrom:
@@ -94,7 +95,7 @@ object Contrastable:
     given byte: Byte is Contrastable.Foundation = long.juxtaposition(_, _)
     given float: Float is Contrastable.Foundation = double.juxtaposition(_, _)
 
-    given set: [element: Showable] => Set[element] is Contrastable.Foundation =
+    given set: [element: {Showable, Discernible}] => Set[element] is Contrastable.Foundation =
       (left, right) =>
         if left == right then Juxtaposition.Same(left.show) else
           val leftExtra: Set[element] = left.except(right)
@@ -103,7 +104,7 @@ object Contrastable:
           val rightOnly: Set[Text] = rightExtra.map(_.show)
 
           def describe(set: Set[Text]): Text =
-            ( if set.size > 5 then set.to[List].keep(4) :+ t"…${(set.size - 4).show.subscripts}"
+            ( if set.size > 5 then set.to[List].keep(4) + List(t"…${(set.size - 4).show.subscripts}")
               else set.to[List] )
 
             . join(t"{", t", ", t"}")
@@ -127,7 +128,7 @@ object Contrastable:
     given double: Double is Contrastable.Foundation = (left, right) =>
       given Decimalizer(3)
 
-      if left == right then Juxtaposition.Same(left.show)
+      if left.coincides(right) then Juxtaposition.Same(left.show)
       else
         val difference =
           given Decimalizer(plusSign = '+', significantFigures = 4)
@@ -162,7 +163,7 @@ object Contrastable:
     provide[value is Decomposable](Juxtaposition.Same(left.decompose.text))
 
   def juxtaposition(typeName: Text, left: Decomposition, right: Decomposition): Juxtaposition =
-    if left.ref == right.ref then Juxtaposition.Same(left.text) else (left, right) match
+    if Universal.equal(left.ref, right.ref) then Juxtaposition.Same(left.text) else (left, right) match
       case (Decomposition.Primitive(_, left, lRef), Decomposition.Primitive(_, right, rRef)) =>
         Juxtaposition.Different(left, right)
 
@@ -253,7 +254,7 @@ object Contrastable:
     def juxtaposition(left: Self, right: Self): Juxtaposition
 
   trait Protofoundation:
-    given showable: [value: Showable] => value is Contrastable = (left, right) =>
+    given showable: [value: {Showable, Discernible}] => value is Contrastable = (left, right) =>
       if left == right then Juxtaposition.Same(left.show)
       else Juxtaposition.Different(left.show, right.show)
 

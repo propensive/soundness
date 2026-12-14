@@ -93,7 +93,8 @@ object Test:
       tags:      List[Tag] = Nil,
       // A suite's id (see `Suite`): what a selection, and a path, know it by. Unlike a
       // moniker it need not be a Java identifier, so it is plain text.
-      key:       Optional[Text] = Unset ):
+      key:       Optional[Text] = Unset )
+  derives Discernible:
     val timestamp: Long = System.currentTimeMillis
 
     import textMetrics.uniformMetric
@@ -105,7 +106,7 @@ object Test:
     // `String#hashCode`s of the texts of the suite's name and its ancestors' names, the id is
     // the low 24 bits of `h(suite) ^ name.text.hashCode`, in hex.
     lazy val id: Text =
-      (suite.lay(0)(_.hashCode) ^ name.text.s.hashCode).hex.pad(6, Rtl, '0').keep(6, Rtl)
+      (suite.lay(0)(_.digest) ^ Universal.hashCode(name.text.s)).hex.pad(6, Rtl, '0').keep(6, Rtl)
 
     lazy val ids: List[Text] = id :: suite.let(_.id.ids).or(Nil)
 

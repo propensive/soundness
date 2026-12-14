@@ -42,6 +42,7 @@ import prepositional.*
 import rudiments.*
 import vacuous.*
 import xylophone.*
+import murmuration.to
 
 // The base type for every MathML (Presentation MathML) node. Each element is an
 // immutable case class that knows its own tag `label`, its ordered `attributes`
@@ -362,7 +363,7 @@ object Mathml:
 
   // MathmlError → Mathml.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case NotMathml(label: Text)      extends Reason(1)
       case UnknownElement(label: Text) extends Reason(2)
 
@@ -391,7 +392,7 @@ object Mathml:
 
     def rootElement(xml: Xml)(using Tactic[Mathml.Error]): Xml.Element = xml match
       case element: Xml.Element if element.label == t"math" => element
-      case Xml.Fragment(nodes*)                             => findMath(nodes.to(List))
+      case Xml.Fragment(nodes*)                             => findMath(nodes)
 
       case other =>
         abort(Mathml.Error(Mathml.Error.Reason.NotMathml(labelOf(other))))
@@ -407,7 +408,7 @@ object Mathml:
 
     // A MathML element has few children, so reading one by position is cheap.
     private def at(nodes: List[Mathml], index: Int): Mathml =
-      import denominative.dysasymptotics.linearAccess
+      import proscenium.dysasymptotics.linearAccess
       nodes.at(index.z).or(Mrow(Nil))
 
     def decodeMath(elem: Xml.Element)(using Tactic[Mathml.Error]): Math =

@@ -51,6 +51,14 @@ import symbolism.*
 // `+` with another `Bitset` is their union, `intersect` and `except` are as for a `Set`, `size`
 // counts the members, and traversal gives them in ascending order.
 object Bitset:
+  // By the bits which are set, as `java.util.BitSet` compares itself: it has no instance of
+  // its own, so it is compared by its `equals` and hashed by its `hashCode`. It is mutable,
+  // but a `Bitset` never changes the one it holds.
+  private given javaBitset: (ju.BitSet is Discernible) =
+    scala.Universal.cast[ju.BitSet is Discernible](proscenium.Equatable.Universal)
+
+  given discernible: Bitset is Discernible = Discernible.by[Bitset](_.bits)
+
   val empty: Bitset = new Bitset(ju.BitSet())
 
   def apply(ordinals: Ordinal*): Bitset =
@@ -140,9 +148,3 @@ final class Bitset private[vexillology] (private val bits: ju.BitSet):
   // The greatest member, if there is one.
   def last: vacuous.Optional[Ordinal] =
     if bits.isEmpty then vacuous.Unset else (bits.length - 1).z
-
-  override def equals(that: Any): Boolean = Universal.cast[Matchable](that) match
-    case that: Bitset => bits == that.bits
-    case _            => false
-
-  override def hashCode: Int = bits.hashCode

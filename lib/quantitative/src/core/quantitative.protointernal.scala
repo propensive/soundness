@@ -45,12 +45,13 @@ import prepositional.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 // `caps.Pure`: a stateless namespace of macro-support value classes; without the marker, the
 // nested classes' references to sibling members capture `protointernal.this`, which their pure
 // self types reject under capture checking.
 trait protointernal extends caps.Pure:
-  case class UnitPower(ref: UnitRef, power: Int)
+  case class UnitPower(ref: UnitRef, power: Int) derives Discernible
 
   trait Temperature2:
     inline given orderable: Temperature is Commensurable:
@@ -64,7 +65,7 @@ trait protointernal extends caps.Pure:
           inline greater: Boolean )
       :   Boolean =
 
-        !strict && left.kelvin == right.kelvin || (left.kelvin < right.kelvin) ^ greater
+        !strict && left.kelvin.coincides(right.kelvin) || (left.kelvin < right.kelvin) ^ greater
 
   // A type as its structure is matched on: with its aliases followed, and without the
   // annotations which capture checking leaves on a type it has inferred (and on the branches of
@@ -76,7 +77,7 @@ trait protointernal extends caps.Pure:
   private object UnitsMap:
     def apply(measure: Type)(using Quotes): UnitsMap =
       def recur(tpe: Type): Map[DimensionRef, UnitPower] = strip(tpe) match
-        case Type.Intersection(left, right) => Map.concat(recur(left), recur(right))
+        case Type.Intersection(left, right) => recur(left) + recur(right)
 
         case Type.Applied(_, _) =>
           val unitPower = readUnitPower(tpe)
@@ -87,7 +88,7 @@ trait protointernal extends caps.Pure:
 
       new UnitsMap(recur(measure))
 
-  case class Dimensionality(map: Map[DimensionRef, Int]):
+  case class Dimensionality(map: Map[DimensionRef, Int]) derives Discernible:
     def quantityName(using Quotes): Optional[Text] =
       val units = map.fold(Type[Units[?, ?]]: Type): (current, entry) =>
         Type.Intersection(current, entry(0).power(entry(1)))
@@ -104,7 +105,7 @@ trait protointernal extends caps.Pure:
       case Type.Constant(power: Int) => strip(unit).absolve match
         case unit: Type.Ref => UnitPower(UnitRef(unit, unit.show.s), power)
 
-  case class UnitsMap(map: Map[DimensionRef, UnitPower]):
+  case class UnitsMap(map: Map[DimensionRef, UnitPower]) derives Discernible:
     def repr(using Quotes): Optional[Type] = apply(map.values)
 
     // The type of these units, where a quantity is known to have some.
@@ -127,15 +128,16 @@ trait protointernal extends caps.Pure:
     // other's, and its power is the two powers combined, a dimension which a map lacks counting
     // as the power zero; a dimension whose power comes to zero is dropped.
     private def combine(that: UnitsMap)(combined: (Int, Int) => Int): UnitsMap =
-      val all = that.map.fold(map): (state, entry) =>
-        val power = entry(1).power
+      val registry = Map.thaw(map)
 
-        val unitPower = state.at(entry(0)).lay(UnitPower(entry(1).ref, combined(0, power))): own =>
-          UnitPower(own.ref, combined(own.power, power))
+      that.map.each: (dimension, other) =>
+        val power = other.power
 
-        state.define(entry(0), unitPower)
+        registry(dimension) =
+          registry.at(dimension).lay(UnitPower(other.ref, combined(0, power))): own =>
+            UnitPower(own.ref, combined(own.power, power))
 
-      new UnitsMap(all.filter(_(1).power != 0))
+      new UnitsMap(Map.freeze(registry).filter(_(1).power != 0))
 
     def apply(types: List[UnitPower])(using Quotes): Optional[Type] =
       types.filter(_.power != 0) match
@@ -146,10 +148,15 @@ trait protointernal extends caps.Pure:
           Unset
 
     def sub(dimension: DimensionRef, unit: UnitRef, power: Int): UnitsMap =
+      // one dimension's unit is replaced, among the handful a quantity has
+      import proscenium.dysasymptotics.linearEdit
       new UnitsMap(map.define(dimension, UnitPower(unit, power)))
 
     def unit(dimension: DimensionRef): Optional[UnitRef] = map.at(dimension).let(_.ref)
     def unitPower(dimension: DimensionRef): Int = map.at(dimension).let(_.power).or(0)
+
+  object UnitRef:
+    given discernible: UnitRef is Discernible = Discernible.by[UnitRef](_.name)
 
   class UnitRef(val ref: Type, val name: String):
     def designation: Macro[Text] =
@@ -164,11 +171,8 @@ trait protointernal extends caps.Pure:
 
     def power(n: Int)(using Quotes): Type = Type.Applied(ref, Type.Constant(n))
 
-    override def equals(that: Any): Boolean = that.asMatchable match
-      case that: UnitRef => name == that.name
-      case _             => false
-
-    override def hashCode: Int = name.hashCode
+  object DimensionRef:
+    given discernible: DimensionRef is Discernible = Discernible.by[DimensionRef](_.name)
 
   class DimensionRef(val ref: Type, val name: String):
     def dimensionality(using Quotes): Dimensionality = Dimensionality(Map(this -> 1))
@@ -196,12 +200,6 @@ trait protointernal extends caps.Pure:
 
             case other =>
               halt(m"principal units had an unexpected type: ${other.show}")
-
-    override def equals(that: Any): Boolean = that.asMatchable match
-      case that: DimensionRef => name == that.name
-      case _                  => false
-
-    override def hashCode: Int = name.hashCode
 
 
   def normalizable[source <: Measure: Lucid, result <: Measure: Lucid]
@@ -285,9 +283,11 @@ trait protointernal extends caps.Pure:
     recur(units.dimensions, units, init)
 
 
-  def collectUnits[units <: Measure: Lucid]: Macro[proscenium.Map[Text, Int]] =
-    def recur(term: Term of proscenium.Map[Text, Int], todo: List[UnitPower])
-    :   Term of proscenium.Map[Text, Int] =
+  // The units are a `Ledger`, since the order they are written in is the order they are read
+  // out in when a quantity is shown.
+  def collectUnits[units <: Measure: Lucid]: Macro[proscenium.Ledger[Text, Int]] =
+    def recur(term: Term of proscenium.Ledger[Text, Int], todo: List[UnitPower])
+    :   Term of proscenium.Ledger[Text, Int] =
 
       todo match
         case UnitPower(unit, power) :: todo2 =>
@@ -296,19 +296,15 @@ trait protointernal extends caps.Pure:
               val designation = Term.summon[Designation[ref]].or:
                 halt(m"the unit ${unit.name} has no designation")
 
-              // `Map.from` inside the quote, not a conversion: a `Factory` conversion in
-              // *generated* code carries a capture into a capture-set position, which crashes
-              // capture checking with `IllegalCaptureRef` at every use of the macro.
               recur
-                ( '{proscenium.Map.from($term.stdlib.updated($designation.text, ${Term(power)}))},
-                  todo2 )
+                ( '{proscenium.Ledger.define($term, $designation.text, ${Term(power)})}, todo2 )
 
         case _ =>
           term
 
-    Term.summon[Redesignation[units]].lay[Term of proscenium.Map[Text, Int]]
-      ( recur('{proscenium.Map[Text, Int]()}, UnitsMap(Type[units]).map.values) ):
-      redesignation => '{proscenium.Map[Text, Int](($redesignation.name -> 1))}
+    Term.summon[Redesignation[units]].lay[Term of proscenium.Ledger[Text, Int]]
+      ( recur('{proscenium.Ledger[Text, Int]()}, UnitsMap(Type[units]).map.values) ):
+      redesignation => '{proscenium.Ledger[Text, Int](($redesignation.name -> 1))}
 
 
   def multiply[left <: Measure: Lucid, right <: Measure: Lucid]
@@ -563,7 +559,7 @@ trait protointernal extends caps.Pure:
     val (right2, rightValue) = normalize(right, left, '{$rightTerm.underlying})
 
     if left2 != right2 then '{compiletime.error(${Term(incompatibleTypeText(left, right).s)})}
-    else '{$leftValue == $rightValue}
+    else '{$leftValue.coincides($rightValue)}
 
 
   def sub[left <: Measure: Lucid, right <: Measure: Lucid]

@@ -168,7 +168,7 @@ object Typescript:
 
   // TypescriptError → Typescript.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Syntax(detail: Text, near: Text)  extends Reason(1)
       case Unsupported(construct: Text)      extends Reason(2)
       case Duplicate(name: Text)             extends Reason(3)
@@ -197,7 +197,7 @@ object Typescript:
     enum Kind:
       case Property, Method, Getter, Setter, Call, Construct, Index
 
-    enum Visibility:
+    enum Visibility derives Discernible:
       case Public, Protected, Private
 
   // One member of an interface, class or inline object type.
@@ -327,7 +327,7 @@ object Typescript:
   // types, `infer`, decorators — raise `Unsupported` rather than being approximated.
   object Parser:
 
-    enum Token:
+    enum Token derives Discernible:
       case Word(text: Text)
       case Str(text: Text)
       case Num(text: Text)
@@ -518,7 +518,7 @@ object Typescript:
         val result = scala.collection.mutable.ListBuffer[Typescript.Declaration]()
         block(Nil, module, result, ambient = false)
 
-        val seen = scala.collection.mutable.HashSet[Text]()
+        val seen = Pool[Text]()
 
         // Interfaces and namespaces merge in TypeScript; classes, aliases and enums do not. A
         // repeated non-mergeable name is a source error, not something to resolve by last-wins.
@@ -530,7 +530,7 @@ object Typescript:
         result.toList.foreach: declaration =>
           val key = declaration.key
 
-          if !mergeable(declaration) && !seen.add(key)
+          if !mergeable(declaration) && !seen.admit(key)
           then abort(Typescript.Error(Reason.Duplicate(key)))
 
         result.toList.to(List)
@@ -723,21 +723,21 @@ object Typescript:
         // Overload groups are folded here rather than in the grammar: consecutive signatures under
         // one name and kind are one member with several signatures, in declaration order, because
         // that order is what TypeScript's overload resolution reads.
-        val merged = scala.collection.mutable.LinkedHashMap[Text, Typescript.Member]()
+        val merged = Register[Text, Typescript.Member]()
 
         members.toList.foreach: member =>
           val selector = member.selector
 
-          merged.get(selector) match
-            case scala.Some(existing) =>
+          merged.at(selector) match
+            case existing: Typescript.Member =>
               val signatures: List[Typescript.Type] =
                 existing.signatures + member.signatures
 
-              merged.put(selector, existing.copy(signatures = signatures))
+              merged(selector) = existing.copy(signatures = signatures)
 
-            case scala.None => merged.put(selector, member)
+            case Unset => merged(selector) = member
 
-        merged.values.toList.to(List)
+        merged.values
 
       private update def member()(using Tactic[Typescript.Error]): Optional[Typescript.Member] =
         if skip(t";") then Unset

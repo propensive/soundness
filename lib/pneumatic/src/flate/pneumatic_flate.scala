@@ -35,6 +35,7 @@ package pneumatic
 import anticipation.*
 import contingency.*
 import rudiments.*
+import murmuration.to
 
 // One-shot gzip/gunzip for a whole `Data` block, over the pure-Scala DEFLATE implementation, and
 // therefore available on every platform.

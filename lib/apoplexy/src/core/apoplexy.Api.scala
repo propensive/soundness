@@ -49,6 +49,7 @@ import polyvinyl.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
+import symbolism.*
 import telekinesis.*
 import turbulence.*
 import urticose.*
@@ -164,7 +165,7 @@ object Api:
     val others = request.headers.filter(_.key != t"cookie")
 
     val headers: List[Http.Header] =
-      List.concat(acceptHeader, List.concat(contentTypeHeader, List.concat(others, cookieHeader)))
+      acceptHeader + (contentTypeHeader + (others + cookieHeader))
 
     val httpRequest =
       Http.Request
@@ -195,7 +196,7 @@ object Api:
     // quote wall), so the `invoke` macro cannot write `content[Data]` and have it mean `Data`.
     def data(mediaType: MediaType, value: Data): Api.Body = content[Data](mediaType, value)
 
-  enum Body derives CanEqual:
+  enum Body:
     case Empty
     case Content(mediaType: MediaType, spring: Spring[Data])
 

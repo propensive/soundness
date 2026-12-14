@@ -55,7 +55,7 @@ object Weekday:
 
     (total/7) + extra
 
-enum Weekday:
+enum Weekday derives Discernible:
   case Mon, Tue, Wed, Thu, Fri, Sat, Sun
 
   def weekend(using hebdomad: Hebdomad): Boolean = hebdomad.weekend(this)

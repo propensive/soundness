@@ -42,6 +42,7 @@ import prepositional.*
 import rudiments.*
 import vacuous.*
 import polyvinyl.Specification.{Member, Multiplicity}
+import murmuration.to
 
 // Holds `Tel.Provider`, the type provider over a TEL schema. Its own layer in `Tel`'s companion
 // chain so that `Tel.scala` need not carry it, and so that it precedes nothing: it contributes
@@ -98,7 +99,7 @@ trait Tel4:
     given tel: ("tel" is Intensional in Tel.Provider from Tel to Tel) = Intensional(identity)
 
     object Error:
-      enum Reason(val number: Int) extends Clarification:
+      enum Reason(val number: Int) extends Clarification derives Discernible:
         case Absent(name: Text)    extends Reason(1)
         case NotSigil(value: Text) extends Reason(2)
 
@@ -129,25 +130,26 @@ trait Tel4:
         baseStruct.lay(Set()): struct =>
           struct.members.sweep { case field: Tels.Field => field.keyword }.to[Set]
 
-      struct.members.stdlib.toList.flatMap:
-        case field: Tels.Field =>
-          val layered = base.present && !declared.has(field.keyword)
-          scala.List(field.keyword -> memberOf(field, schema, base, layered, within))
+      List.build[(Text, Member)]: list =>
+        struct.members.each:
+          case field: Tels.Field =>
+            val layered = base.present && !declared.has(field.keyword)
+            list.add(field.keyword -> memberOf(field, schema, base, layered, within))
 
-        // A select member is one of its definition's variants, each a field of its own
-        // keyword, optional since any one of them may be the one present
-        case select: Tels.SelectRef =>
-          schema.selects.seek(_.name == select.reference).lay(scala.Nil): definition =>
-            definition.variants.stdlib.toList.map: variant =>
-              val multiplicity =
-                if select.repeatable == Tels.Polarity.Loose then Multiplicity.Many
-                else Multiplicity.Optional
+          // A select member is one of its definition's variants, each a field of its own
+          // keyword, optional since any one of them may be the one present
+          case select: Tels.SelectRef =>
+            schema.selects.seek(_.name == select.reference).let: definition =>
+              definition.variants.each: variant =>
+                val multiplicity =
+                  if select.repeatable == Tels.Polarity.Loose then Multiplicity.Many
+                  else Multiplicity.Optional
 
-              variant.keyword -> typeMember(variant.variantType, schema, base, multiplicity, within)
+                list.add:
+                  variant.keyword
+                  -> typeMember(variant.variantType, schema, base, multiplicity, within)
 
-        case _ => scala.Nil
-
-      . to(List)
+          case _ => ()
 
     // Map a single Tels.Field to its polyvinyl Member representation. A repeatable field
     // (`repeatable` = Loose) reads every occurrence; otherwise an optional one (`required` =
@@ -295,19 +297,22 @@ trait Tel4:
     // Every keyword the composed schema declares as a flag, anywhere: a flag is never absent,
     // since its absence reads as `false`
     private lazy val flags: scala.collection.immutable.Set[Text] =
-      def within(members: Array[Tels.Member]^{}): scala.List[Text] =
-        members.stdlib.toList.flatMap:
-          case Tels.Field(_, _, keyword, Tels.Flag, _, _, _, _)     => scala.List(keyword)
-          case Tels.Field(_, _, _, struct: Tels.Struct, _, _, _, _) => within(struct.members)
-          case _                                                    => scala.Nil
+      val found = scala.collection.immutable.Set.newBuilder[Text]
 
-      val variants = composed.selects.stdlib.toList.flatMap: select =>
-        select.variants.stdlib.toList.collect:
-          case Tels.Variant(keyword, Tels.Flag, _) => keyword
+      def within(members: Array[Tels.Member]^{}): Unit = members.each:
+        case Tels.Field(_, _, keyword, Tels.Flag, _, _, _, _)     => found += keyword
+        case Tels.Field(_, _, _, struct: Tels.Struct, _, _, _, _) => within(struct.members)
+        case _                                                    => ()
 
-      val records = composed.records.stdlib.toList.flatMap: record => within(record.members)
+      within(composed.document.members)
+      composed.records.each { record => within(record.members) }
 
-      (within(composed.document.members) ++ records ++ variants).toSet
+      composed.selects.each: select =>
+        select.variants.each:
+          case Tels.Variant(keyword, Tels.Flag, _) => found += keyword
+          case _                                   => ()
+
+      found.result()
 
     // A required field which is absent fails as it is read, rather than reading as empty text;
     // a flag's absence is its `false`

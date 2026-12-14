@@ -162,8 +162,8 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
         ( credential.id.serialize[Base64] == authenticator.credential.serialize[Base64],
           credential.key.algorithm,
           credential.counter,
-          credential.attestation )
-      . assert(_ == (true, -7L, 1L, WebAuthn.Attestation.Unattested))
+          credential.attestation.ordinal )
+      . assert(_ == (true, -7L, 1L, WebAuthn.Attestation.Unattested.ordinal))
 
       test(m"A registered security key signs in, and its counter advances"):
         val authenticator = SecurityKey()
@@ -213,8 +213,8 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
 
     suite(m"Attestation"):
       test(m"Self attestation is recognised as such"):
-        enrol(EdwardsKey(), Conveyance.Self).attestation
-      . assert(_ == WebAuthn.Attestation.Self)
+        enrol(EdwardsKey(), Conveyance.Self).attestation.ordinal
+      . assert(_ == WebAuthn.Attestation.Self.ordinal)
 
       test(m"A certified attestation is reported, untrusted where no root is given"):
         enrol(SecurityKey(), Conveyance.Certified).attestation match
@@ -258,8 +258,8 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
 
       test(m"16.2: an ES256 credential with no attestation registers and signs in"):
         val (credential, updated) = reference(Vectors.none)
-        (credential.key.algorithm, credential.attestation, updated.counter)
-      . assert(_ == (-7L, WebAuthn.Attestation.Unattested, 0L))
+        (credential.key.algorithm, credential.attestation.ordinal, updated.counter)
+      . assert(_ == (-7L, WebAuthn.Attestation.Unattested.ordinal, 0L))
 
       test(m"16.2: the credential's identifier and model are read from the attestation"):
         val (credential, _) = reference(Vectors.none)
@@ -270,8 +270,8 @@ object Tests extends Suite("webauthn", m"Chatelaine tests"):
           t"8446ccb9ab1db374750b2367ff6f3a1f" ))
 
       test(m"16.3: an ES256 credential with self attestation registers and signs in"):
-        reference(Vectors.self)(0).attestation
-      . assert(_ == WebAuthn.Attestation.Self)
+        reference(Vectors.self)(0).attestation.ordinal
+      . assert(_ == WebAuthn.Attestation.Self.ordinal)
 
       test(m"16.4: a cross-origin answer is refused"):
         refused(reference(Vectors.crossOrigin))

@@ -36,6 +36,7 @@ import scala.quoted.*
 
 import anticipation.*
 import denominative.*
+import fulminate.*
 import panopticon.*
 import prepositional.*
 import rudiments.*
@@ -93,7 +94,8 @@ object Annotated extends Annotated2:
     type Target = target
     // Exactly one key, by construction; the primitive keeps the impossible empty case loud.
     def field: Text = Set.iterator(fields.keys).next()
-    override def apply(): Set[operand] = fields(field).or(Set())
+    override def apply(): Set[operand] =
+      fields(field).or(panic(m"the field $field has no annotations"))
 
   trait Subtypes extends Annotated:
     def subtypes: Map[Text, Set[Operand]]

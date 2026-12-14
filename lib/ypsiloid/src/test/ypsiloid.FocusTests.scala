@@ -37,11 +37,12 @@ import soundness.*
 
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
-case class FPerson(name: Text, age: Int, email: Text) derives CanEqual
-case class FAddress(street: Text, city: Text, zip: Text) derives CanEqual
-case class FContact(person: FPerson, address: FAddress) derives CanEqual
+case class FPerson(name: Text, age: Int, email: Text) derives Discernible
+case class FAddress(street: Text, city: Text, zip: Text) derives Discernible
+case class FContact(person: FPerson, address: FAddress) derives Discernible
 
 object FocusTests extends Suite("yaml-focus", m"Ypsiloid focus + position tests"):
 

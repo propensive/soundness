@@ -36,7 +36,6 @@ import java.net as jn
 import java.util.concurrent as juc
 
 import scala.caps
-import scala.collection.mutable as scm
 
 import anticipation.*, abstractables.millisecondsAbstractable
 import capricious.*
@@ -56,6 +55,8 @@ import urticose.*
 import vacuous.*
 
 import Mdns.Error.Reason.*
+import symbolism.*
+import murmuration.to
 
 // Multicast DNS (RFC 6762): the transport a responder speaks through, the cache of what it has
 // heard, and the responder itself. The transport is a seam of its own, below `Discovery`'s:
@@ -98,9 +99,9 @@ object Mdns:
       val binding6 = join(group6, interfaces.exists(_.ipv6 != Nil))
 
       val bindings: List[backend.MulticastSocket] =
-        List.concat(binding4.let(List(_)).or(Nil), binding6.let(List(_)).or(Nil))
+        binding4.let(List(_)).or(Nil) + binding6.let(List(_)).or(Nil)
 
-      if bindings == Nil then abort(Mdns.Error(Join(group4.show)))
+      if bindings.nil then abort(Mdns.Error(Join(group4.show)))
 
       val addresses2: List[Ipv4 | Ipv6] =
         interfaces.flatMap(_.addresses.map(_.address))
@@ -188,7 +189,7 @@ object Mdns:
 
     // What absorbing records or sweeping the cache changed, for the responder to turn into
     // browse events.
-    enum Transition:
+    enum Transition derives Discernible:
       case Added(record: Dns.Record)
       case Refreshed(record: Dns.Record)
       case Removed(record: Dns.Record)
@@ -202,7 +203,8 @@ object Mdns:
     import Cache.*, Cache.Transition.*
 
     private val mutex: Mutex = Mutex()
-    private val entries: scm.HashMap[(Dns.Name, Dns.Type, Dns.Rdata), Entry] = scm.HashMap()
+    private val entries: Registry.Shared[(Dns.Name, Dns.Type, Dns.Rdata), Entry] =
+      Registry.Shared()
 
     def absorb(records: List[Dns.Record], now: Long): List[Transition] = mutex:
       var transitions: List[Transition] = Nil
@@ -211,52 +213,53 @@ object Mdns:
         val key = record.key
 
         if record.ttl == 0 then
-          entries.get(key).foreach: entry => entries(key) = entry.copy(expiry = now + second)
+          entries(_.at(key)).let: entry =>
+            entries(_(key) = entry.copy(expiry = now + second))
         else
           if record.flush then
-            entries.foreach: (key2, entry) =>
+            entries(_.snapshot()).each: (key2, entry) =>
               val sameSet = key2 != key && key2(0) == key(0) && key2(1) == key(1)
 
               if sameSet && entry.received < now - second
-              then entries(key2) = entry.copy(expiry = (now + second).min(entry.expiry))
+              then entries(_(key2) = entry.copy(expiry = (now + second).min(entry.expiry)))
 
-          val known = entries.contains(key)
-          entries(key) = Entry(record, now, now + record.ttl*second)
+          val known = entries(_.defines(key))
+          entries(_(key) = Entry(record, now, now + record.ttl*second))
           transitions = (if known then Refreshed(record) else Added(record)) :: transitions
 
       transitions.reverse
 
     // Drops every lapsed record, reporting each.
     def sweep(now: Long): List[Transition] = mutex:
-      val lapsed = List.from(entries.values.filter(_.expiry <= now).map(_.record))
-      lapsed.each: record => entries.remove(record.key)
+      val lapsed = entries(_.values).filter(_.expiry <= now).map(_.record)
+      lapsed.each: record => entries(_.remove(record.key))
       lapsed.map(Removed(_))
 
     // The unexpired records of a name and type.
     def lookup(name: Dns.Name, rtype: Dns.Type, now: Long): List[Dns.Record] = mutex:
-      List.from:
-        entries.values.filter: entry =>
-          entry.record.name == name && entry.record.rtype == rtype && entry.expiry > now
+      entries(_.values).filter: entry =>
+        entry.record.name == name && entry.record.rtype == rtype && entry.expiry > now
 
-        . map(_.record)
+      . map(_.record)
 
     // The records worth telling a responder we already know (RFC 6762 §7.1): those with more
     // than half their TTL remaining, with the TTL that remains.
     def knownAnswers(name: Dns.Name, rtype: Dns.Type, now: Long): List[Dns.Record] = mutex:
-      List.from:
-        entries.values.filter: entry =>
-          entry.record.name == name && entry.record.rtype == rtype &&
-            (entry.expiry - now)*2 > (entry.expiry - entry.received)
+      entries(_.values).filter: entry =>
+        entry.record.name == name && entry.record.rtype == rtype &&
+          (entry.expiry - now)*2 > (entry.expiry - entry.received)
 
-        . map: entry => entry.record.copy(ttl = ((entry.expiry - now)/second).toInt)
+      . map: entry => entry.record.copy(ttl = ((entry.expiry - now)/second).toInt)
 
     def earliestExpiry(name: Dns.Name, rtype: Dns.Type): Optional[Long] = mutex:
-      val expiries = entries.values.filter: entry =>
+      val expiries = entries(_.values).filter: entry =>
         entry.record.name == name && entry.record.rtype == rtype
 
-      if expiries.isEmpty then Unset else expiries.map(_.expiry).min
+      var earliest: Optional[Long] = Unset
+      expiries.each: entry => earliest = earliest.lay(entry.expiry)(_.min(entry.expiry))
+      earliest
 
-    def size: Int = mutex(entries.size)
+    def size: Int = entries(_.size)
 
   // ── Tiebreaking ─────────────────────────────────────────────────────────────────────────────
   // The order RFC 6762 §8.2.1 puts records in to break a tie between two hosts probing for one
@@ -305,7 +308,7 @@ object Mdns:
   // for it (a conflict, §8.1), so it must be renamed; or another host probed for it at the
   // same time and won the tiebreak (§8.2.1), so we yield and probe for the same name again a
   // second later.
-  private enum Verdict:
+  private enum Verdict derives Discernible:
     case Clear, Conflict, Yield
 
   // A name being probed for (RFC 6762 §8.1), with the records proposed for it.
@@ -508,7 +511,7 @@ object Mdns:
         message.questions.exists(matches(_, record)) &&
           !message.answers.exists: known => known.key == record.key && known.ttl*2 >= record.ttl
 
-      if answers != Nil then
+      if !answers.nil then
         val legacy = packet.port != port
         val defence = message.authority != Nil
 
@@ -527,7 +530,7 @@ object Mdns:
     private def defer(answers: List[Dns.Record])(using Monitor^, Probate.Shared): Unit =
       val first = mutex:
         val first = deferred == Nil
-        deferred = List.concat(deferred, answers)
+        deferred = deferred + answers
         first
 
       if first then
@@ -547,7 +550,7 @@ object Mdns:
     // complete a resolution; for a name we are probing, a conflict if its records differ from
     // ours; and for a name we hold, a contest.
     private def absorb(message: Dns.Message)(using Monitor^, Probate.Shared): Unit =
-      val records = List.concat(message.answers, message.additional)
+      val records = message.answers + message.additional
       notify(cache.absorb(records, now))
 
       if message.id != tag then
@@ -615,7 +618,7 @@ object Mdns:
 
       pending2.each: pend =>
         resolved(pend.instance).let: resolution =>
-          mutex { pending = pending.filter(_ != pend) }
+          mutex { pending = pending.filter(!Universal.eq(_, pend)) }
           pend.promise.offer(resolution)
 
     // An instance's resolution from the cache alone, if its SRV, TXT and the target host's
@@ -663,7 +666,7 @@ object Mdns:
 
       val host: Dns.Name =
         description.host.let: hostname =>
-          val labels = List.concat(Dns.Name(hostname).labels, Discovery.local.labels)
+          val labels = Dns.Name(hostname).labels + Discovery.local.labels
           Discovery.named(hostname.show, labels)
 
         . or(transport.host)
@@ -687,7 +690,7 @@ object Mdns:
               Dns.Record(service.dnsName, 4500, Dns.Rdata.Ptr(name)),
               Dns.Record(name, 120, srv, flush = true),
               Dns.Record(name, 4500, txt, flush = true) ),
-          List.concat(subtypes, addresses) )
+          subtypes + addresses )
 
     def advertise(service: Discovery.Service, description: Discovery.Description)
       ( using Monitor^, Probate.Shared, Tactic[Discovery.Error], (Discovery.Activity is Loggable)^ )
@@ -762,7 +765,7 @@ object Mdns:
             if probe.verdict == Verdict.Clear then probes(remaining - 1) else probe.verdict
 
         val verdict = probes(3)
-        mutex { probing = probing.filter(_ != probe) }
+        mutex { probing = probing.filter(!Universal.eq(_, probe)) }
 
         verdict match
           case Verdict.Conflict =>
@@ -887,7 +890,7 @@ object Mdns:
 
           . protect(promise.await(timeout))
 
-        finally mutex { pending = pending.filter(_ != pend) }
+        finally mutex { pending = pending.filter(!Universal.eq(_, pend)) }
 
       . also(Log.info(Discovery.Activity.Resolved(instance)))
 

@@ -170,7 +170,9 @@ object Tests extends Suite("acme", m"Chaparral tests"):
   def issued(events: juc.ConcurrentLinkedQueue[Acme.Event]): Int =
     var count = 0
     events.forEach: event =>
-      if event.nn == Acme.Event.Issued(List(t"elsinore.example")) then count += 1
+      event.nn match
+        case Acme.Event.Issued(names) if names == List(t"elsinore.example") => count += 1
+        case _                                                             => ()
 
     count
 
@@ -385,7 +387,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
           ( calls.sole.header.key.present,
             calls.sole.header.keyId.present,
             later.all { call => call.header.key.absent && call.header.keyId == account.url },
-            List.size(later) > 5 )
+            later.size > 5 )
       . assert(_ == (true, false, true, true))
 
       test(m"Every request is signed for the URL it is sent to"):
@@ -398,7 +400,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
         scene(): (authority, acme, files) =>
           obtain(enrol(acme), both, files)
           val nonces = authority.history.map(_.header.nonce.or(t""))
-          (authority.reused.get(), nonces.has(t""), List.size(nonces.distinct) == List.size(nonces))
+          (authority.reused.get(), nonces.has(t""), nonces.distinct.size == nonces.size)
       . assert(_ == (0, false, true))
 
       test(m"A nonce is asked for once, and each response's used after"):
@@ -619,7 +621,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
           val chain = account.conclude(order, key)
           val leaf = chain.sole
 
-          ( List.size(chain), leaf.alternatives, leaf.publicKey.let(Der(_)) == Der(key.public.bytes),
+          ( chain.size, leaf.alternatives, leaf.publicKey.let(Der(_)) == Der(key.public.bytes),
             account.refresh(order).status )
       . assert: found =>
           found == (2, List(t"elsinore.example", t"dunsinane.example"), true, Acme.Status.Valid)
@@ -638,7 +640,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
           account.authorizations(order).each(prove(account, _, files))
           val key = PrivateKey.generate[Ecdsa[256]]()
           val identity = Tls.Identity.certified(key, account.conclude(order, key))
-          (identity.names, identity.covers(t"elsinore.example"), List.size(identity.chain))
+          (identity.names, identity.covers(t"elsinore.example"), identity.chain.size)
       . assert(_ == (List(t"elsinore.example"), true, 2))
 
       test(m"An RSA key is certified"):
@@ -912,7 +914,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
           val certified = start(store)
           val arrived = eventually(serial(certified).present)
           val identity = certified.identities(host"elsinore.example")
-          (arrived, identity.let(_.names), List.size(identity.let(_.chain).or(Nil)))
+          (arrived, identity.let(_.names), identity.let(_.chain).or(Nil).size)
       . assert(_ == (true, List(t"elsinore.example"), 2))
 
       test(m"The certificate obtained and the account made are given to the store"):
@@ -978,11 +980,11 @@ object Tests extends Suite("acme", m"Chaparral tests"):
           eventually(serial(first).present)
           val held = serial(first)
           first.cancel()
-          val calls = List.size(authority.history)
+          val calls = authority.history.size
           val second = start(store)
           val published = serial(second)
           settle()
-          (published == held, published.present, List.size(authority.history) == calls)
+          (published == held, published.present, authority.history.size == calls)
       . assert(_ == (true, true, true))
 
       test(m"A stored account is used again for a certificate which is missing"):
@@ -1113,7 +1115,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
           val certified = start(Acme.Store.memory())
           eventually(serial(certified).present)
           val attempts = authority.history.filter(_.path == t"/new-order").map(_.at)
-          (List.size(attempts), attempts.last.sure - attempts.sole >= 1000L)
+          (attempts.size, attempts.last.sure - attempts.sole >= 1000L)
       . assert(_ == (2, true))
 
       test(m"Once cancelled, nothing more is renewed, and what was published stays"):
@@ -1187,8 +1189,8 @@ object Tests extends Suite("acme", m"Chaparral tests"):
 
       test(m"An empty directory holds nothing"):
         stored: (root, store) =>
-          (store.enrolment(authority), store.holding(names))
-      . assert(_ == (Unset, Unset))
+          (store.enrolment(authority).absent, store.holding(names).absent)
+      . assert(_ == (true, true))
 
       test(m"An account is read back as it was written"):
         stored: (root, store) =>
@@ -1204,7 +1206,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
           unsafely(store.hold(names, holding))
           val found = Acme.Store.directory(Universal.toString(root).tt).holding(names).sure
 
-          ( List.size(found.chain),
+          ( found.chain.size,
             found.chain.sole.in[Der] == holding.chain.sole.in[Der],
             Der(found.key.data) == Der(holding.key.data) )
       . assert(_ == (2, true, true))
@@ -1212,8 +1214,9 @@ object Tests extends Suite("acme", m"Chaparral tests"):
       test(m"A certificate is held for exactly the names it is for"):
         stored: (root, store) =>
           unsafely(store.hold(names, sample()(1)))
-          (store.holding(List(t"elsinore.example")), store.holding(names.reverse))
-      . assert(_ == (Unset, Unset))
+          val elsinore = store.holding(List(t"elsinore.example"))
+          (elsinore.absent, store.holding(names.reverse).absent)
+      . assert(_ == (true, true))
 
       test(m"An account is held for the authority it is with"):
         stored: (root, store) =>
@@ -1243,7 +1246,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
             modes = jnf.attribute.PosixFilePermissions.toString(permissions).nn.tt :: modes
           finally entries.close()
 
-          (List.size(modes), modes.distinct)
+          (modes.size, modes.distinct)
       . assert(_ == (4, List(t"rw-------")))
 
       test(m"No partial file is left behind"):
@@ -1267,7 +1270,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
           finally entries.close()
 
           store.holding(names)
-      . assert(_ == Unset)
+      . assert(_.absent)
 
       test(m"A directory which is not there is made"):
         within: root =>
@@ -1293,9 +1296,9 @@ object Tests extends Suite("acme", m"Chaparral tests"):
             eventually(serial(first).present)
             val held = serial(first)
             first.cancel()
-            val calls = List.size(authority.history)
+            val calls = authority.history.size
             val second = start(Acme.Store.directory(Universal.toString(root).tt))
-            (serial(second) == held, held.present, List.size(authority.history) == calls)
+            (serial(second) == held, held.present, authority.history.size == calls)
       . assert(_ == (true, true, true))
 
     suite(m"Messages"):

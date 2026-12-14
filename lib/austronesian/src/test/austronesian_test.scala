@@ -35,13 +35,13 @@ package austronesian
 import soundness.*
 
 
-case class Person(name: Text, age: Int)
-case class Troupe(players: List[Person], size: Int)
+case class Person(name: Text, age: Int) derives Discernible
+case class Troupe(players: List[Person], size: Int) derives Discernible
 
 // Recursion through a collection (#1431).
-case class Tree(value: Text, children: List[Tree]) derives CanEqual
+case class Tree(value: Text, children: List[Tree]) derives Discernible
 
-enum Color:
+enum Color derives Discernible:
   case Red, Green, Blue
 
 object Tests extends Suite("pojo", m"Austronesian tests"):

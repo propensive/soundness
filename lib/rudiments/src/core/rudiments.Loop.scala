@@ -33,7 +33,7 @@
 package rudiments
 
 object Loop:
-  enum State:
+  enum State derives Discernible:
     case Active, Stopping, Finished
 
 // A shared capability: a loop runs on one task and is stopped from another, and `stop` is

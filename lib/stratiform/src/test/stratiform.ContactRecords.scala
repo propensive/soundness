@@ -162,7 +162,7 @@ object ProfileSchemaFixture:
 object ProfileRecords extends Tel.Provider(ProfileSchemaFixture.tels)
 
 // A user type for the custom `handle` validator, read through a given at the call site
-case class Handle(name: Text)
+case class Handle(name: Text) derives Discernible
 
 // A required sigil, read by the provider's `sigil` reader
 object SigilSchemaFixture:

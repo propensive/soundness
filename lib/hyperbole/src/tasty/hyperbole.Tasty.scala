@@ -70,7 +70,7 @@ object Tasty:
       nodes:        List[Tree],
       param:        Optional[Text],
       term:         Boolean,
-      definitional: Boolean ):
+      definitional: Boolean ) derives Discernible:
 
     def shortCode: Text =
       val c = expr.upto(_ != '\n')

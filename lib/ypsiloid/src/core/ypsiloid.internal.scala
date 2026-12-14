@@ -44,7 +44,7 @@ import anticipation.*
 import contextual.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
 import gigantism.*
@@ -52,6 +52,7 @@ import prepositional.*
 import rudiments.*
 import vacuous.*
 import zephyrine.*
+import murmuration.to
 
 // `y"…"` interpolator and extractor macros.
 //
@@ -83,22 +84,22 @@ object internal:
     else arr
 
   private def preprocess(parts: List[String]): (List[String], Set[Int]) =
-    var spreads: Set[Int] = Set()
+    val spreads = Pool[Int]()
 
     val cleaned: List[String] = parts.indexed.map: (part, idx) =>
       if idx.n0 > 0 && part.startsWith("*") then
-        spreads = spreads :+ (idx.n0 - 1)
+        spreads.put(idx.n0 - 1)
         part.substring(1).nn
       else
         part
 
-    (cleaned, spreads)
+    (cleaned, Set.freeze(spreads))
 
   // Reuses `YamlPath`'s own `Decodable` for validation: the literal is decoded
   // at macro-expansion time and, if it fails, the `YamlPath.Error`'s offset is
   // mapped back to a source position so the error points exactly at the
   // offending character. Mirrors `jacinta.internal.jsonPointer`.
-  def yamlPath[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Seq[Any])
+  def yamlPath[parts <: Tuple: Lucid, origins <: Tuple: Lucid](insertions: Term of Variadic[Any])
   :   Macro[YamlPath] =
 
     val parts = Interpolation.decodeParts[parts]
@@ -130,7 +131,7 @@ object internal:
     '{YamlPath.unsafeParse(${Term(raw)}.tt)(using Unsafe)}
 
   def interpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
-    ( insertions0: Term of Seq[Any] )
+    ( insertions0: Term of Variadic[Any] )
   :   Macro[Yaml] =
 
     val parts = Interpolation.decodeParts[parts]
@@ -138,7 +139,7 @@ object internal:
     val partOrigins: List[(Int, Int)] = Interpolation.decodeOrigins[origins]
 
     val insertions: IndexedSeq[Term of Any] = insertions0.absolve match
-      case Term.Varargs(insertions) => List.iterator(insertions).toIndexedSeq
+      case Term.Variadic(insertions) => List.iterator(insertions).toIndexedSeq
 
     val (parts2, spreads) = preprocess(parts)
     val source: String = parts2.stdlib.mkString(MarkerString)
@@ -312,7 +313,7 @@ object internal:
 
         ' {
             val all =
-              ${Term.varargs[Iterable[Yaml.Ast]](pieces)}
+              scala.Seq(${Term.variadic[Iterable[Yaml.Ast]](pieces).expr}*)
               . foldLeft(scala.collection.immutable.List.empty[Yaml.Ast])(_ ++ _)
             Yaml.Ast.Sequence(Array.from(all))
           }
@@ -346,7 +347,7 @@ object internal:
 
         ' {
             val all =
-              ${Term.varargs[Iterable[(String, Yaml.Ast)]](pieces)}
+              scala.Seq(${Term.variadic[Iterable[(String, Yaml.Ast)]](pieces).expr}*)
               . foldLeft(scala.collection.immutable.List.empty[(String, Yaml.Ast)])(_ ++ _)
 
             val arr = new scala.Array[Any](all.length*2)
@@ -559,7 +560,11 @@ object internal:
 
             while k < pairs do
               // In bounds: `pairs == arr.length/2`, so `k*2 + 1 <= arr.length - 1`.
-              if arr.readUnchecked(k*2) == MarkerString then c += 1
+              val marked = arr.readUnchecked(k*2) match
+                case key: String => key == MarkerString
+                case _           => false
+
+              if marked then c += 1
               else c += countHolesIn(arr.readUnchecked(k*2 + 1))
 
               k += 1
@@ -584,10 +589,13 @@ object internal:
 
         val pairs = node.length/2
 
-        val literalKeys: scala.collection.immutable.List[String] =
-          (0 until pairs).toList.collect:
+        val literalKeys: List[String] =
+          List.range(0, pairs).sweep:
             case i if Universal.cast[String](node.readUnchecked(i*2)) != MarkerString =>
               Universal.cast[String](node.readUnchecked(i*2))
+
+        // The keys are counted once, here, where the macro is expanded.
+        val literalCount: Int = literalKeys.count { _ => true }
 
         val hasRest: Boolean =
           (0 until pairs).exists: i => Universal.cast[String](node.readUnchecked(i*2)) == MarkerString
@@ -598,14 +606,14 @@ object internal:
                 $accept && $scrutinee.isObject &&
                   {
                     val n = $scrutinee.objectSize
-                    var keysSet = Set.empty[String]
+                    val keysSet = Pool[String]()
                     var k = 0
 
                     while k < n do
-                      keysSet = keysSet :+ $scrutinee.objectKey(k)
+                      keysSet.put($scrutinee.objectKey(k))
                       k += 1
 
-                    ${Term(literalKeys)}.all(keysSet.has(_))
+                    ${Term(literalKeys)}.all(keysSet.holds(_))
                   }
               }
           else
@@ -614,15 +622,15 @@ object internal:
                   {
                     val n = $scrutinee.objectSize
 
-                    n == ${Term(literalKeys.length)} && {
-                      var keysSet = Set.empty[String]
+                    n == ${Term(literalCount)} && {
+                      val keysSet = Pool[String]()
                       var k = 0
 
                       while k < n do
-                        keysSet = keysSet :+ $scrutinee.objectKey(k)
+                        keysSet.put($scrutinee.objectKey(k))
                         k += 1
 
-                      ${Term(literalKeys)}.all(keysSet.has(_))
+                      ${Term(literalKeys)}.all(keysSet.holds(_))
                     }
                   }
               }
@@ -644,7 +652,7 @@ object internal:
               ' {
                   $combined && {
                     val n = $scrutinee.objectSize
-                    val keep = $literalKeysExpr.toSet
+                    val keep = $literalKeysExpr.to[Set]
                     val keysBuf = scala.collection.mutable.ArrayBuffer.empty[String]
                     val valsBuf = scala.collection.mutable.ArrayBuffer.empty[Any]
                     var j = 0

@@ -56,7 +56,7 @@ private[bitumen] object TarFilesystem:
   // exact, since a skipped `mkdir` would fail the write that follows, and it must not outlive the
   // extraction, since the disk may change between runs.
   def applyEntry[plane <: Platform: Filesystem]
-    ( root: Path on plane, entry: Tar.Entry, created: scm.HashSet[jnf.Path] )
+    ( root: Path on plane, entry: Tar.Entry, created: Pool[jnf.Path]^ )
     ( using CreateParents on plane,
             OverwritePreexisting on plane,
             Tactic[Io.Error],
@@ -75,7 +75,7 @@ private[bitumen] object TarFilesystem:
       case d: Tar.Entry.Directory =>
         val path = absolutize(root, d.path)
         jnf.Files.createDirectories(path.javaPath)
-        created += path.javaPath
+        created.add(path.javaPath)
         applyPermissions(path.javaPath, d.mode)
 
       case s: Tar.Entry.Symlink =>
@@ -98,12 +98,12 @@ private[bitumen] object TarFilesystem:
 
       case _: Tar.Entry.Pax | _: Tar.Entry.GnuLong => ()
 
-  private def createParent(path: jnf.Path, created: scm.HashSet[jnf.Path]): Unit =
+  private def createParent(path: jnf.Path, created: Pool[jnf.Path]^): Unit =
     val parent = path.getParent.nn
 
-    if !created.contains(parent) then
+    if !created.has(parent) then
       jnf.Files.createDirectories(parent)
-      created += parent
+      created.add(parent)
 
   private def absolutize[plane <: Platform: Filesystem]
     ( root: Path on plane, ref: Tar.Ref )

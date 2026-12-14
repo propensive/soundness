@@ -33,6 +33,7 @@
 package octogenarian
 
 import anticipation.*
+import denominative.nil
 import contingency.*
 import distillate.*
 import galilei.*
@@ -43,6 +44,7 @@ import serpentine.*
 import symbolism.*
 import turbulence.*
 import vacuous.*
+import murmuration.to
 
 import ambience.systems.javaBaseSystem
 import filesystemOptions.createParents
@@ -253,7 +255,7 @@ private[octogenarian] object Sequencer:
     val modified =
       Workspace.modifiedPaths(context.gitDir, context.commonDir, context.objects, context.worktree)
 
-    if modified != Set() then abort(Git.Error(Reason.Dirty(modified.to[List])))
+    if !modified.nil then abort(Git.Error(Reason.Dirty(modified.to[List])))
 
   // Checks out `to` over `from` in the working files and the index, without moving HEAD.
   private def checkoutTree(context: Context, from: Workspace.Snapshot, to: Workspace.Snapshot)

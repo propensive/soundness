@@ -48,157 +48,158 @@ object Tests extends Suite("shell", m"Guillotine tests"):
     suite(m"Parsing"):
       test(m"parse simple command"):
         sh"ls -la"
-      . assert(_ == Command(t"ls", t"-la"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"-la"))
 
       test(m"parse a substitution"):
         val flags = t"-la"
         sh"ls $flags"
-      . assert(_ == Command(t"ls", t"-la"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"-la"))
 
       test(m"a substituted list gives an argument for each element"):
         val files = List(t"romeo.txt", t"juliet.txt")
         sh"cat -n $files"
-      . assert(_ == Command(t"cat", t"-n", t"romeo.txt", t"juliet.txt"))
+      . assert:
+          _.arguments == scala.collection.immutable.Seq(t"cat", t"-n", t"romeo.txt", t"juliet.txt")
 
       test(m"a substituted list joins the text on either side of it"):
         val files = List(t"romeo", t"juliet")
         sh"cat act-$files.txt"
-      . assert(_ == Command(t"cat", t"act-romeo", t"juliet.txt"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"cat", t"act-romeo", t"juliet.txt"))
 
       test(m"an empty substituted list gives no argument"):
         val files = List[Text]()
         sh"cat $files -n"
-      . assert(_ == Command(t"cat", t"-n"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"cat", t"-n"))
 
       test(m"an empty substituted list leaves the text beside it"):
         val files = List[Text]()
         sh"cat act-$files.txt"
-      . assert(_ == Command(t"cat", t"act-.txt"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"cat", t"act-.txt"))
 
       test(m"an empty list before an empty quotation gives an empty argument"):
         val files = List[Text]()
         sh"cat $files''"
-      . assert(_ == Command(t"cat", t""))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"cat", t""))
 
       test(m"a substituted list within a quotation is a single argument"):
         val names = List(t"Romeo", t"Juliet")
         sh"echo 'O $names'"
-      . assert(_ == Command(t"echo", t"O Romeo Juliet"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"echo", t"O Romeo Juliet"))
 
       test(m"parse two substitutions"):
         val flags = t"-la"
         val file = t"filename"
         sh"ls $flags $file"
-      . assert(_ == Command(t"ls", t"-la", t"filename"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"-la", t"filename"))
 
       test(m"parse irregular spacing"):
         val flags = t"-la"
         val file = t"filename"
         sh"ls  $flags     $file"
-      . assert(_ == Command(t"ls", t"-la", t"filename"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"-la", t"filename"))
 
       test(m"parse irregular spacing 2"):
         val flags = t"-la"
         val file = t"filename"
         sh"ls  $flags $file"
-      . assert(_ == Command(t"ls", t"-la", t"filename"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"-la", t"filename"))
 
       test(m"adjacent substitutions"):
         val a = t"a"
         val b = t"b"
         sh"ls $a$b"
-      . assert(_ == Command(t"ls", t"ab"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"ab"))
 
       test(m"substitute a list"):
         val a = List(t"a", t"b")
         sh"ls $a"
-      . assert(_ == Command(t"ls", t"a", t"b"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"a", t"b"))
 
       test(m"substitute a single-quoted list"):
         val a = List(t"a", t"b")
         sh"ls '$a'"
-      . assert(_ == Command(t"ls", t"a b"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"a b"))
 
       test(m"substitute in a double-quoted list"):
         val a = List(t"a", t"b")
         sh"""ls "$a""""
-      . assert(_ == Command(t"ls", t"a b"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"a b"))
 
       test(m"insertion after arg"):
         val a = List(t"a", t"b")
         sh"""ls ${a}x"""
-      . assert(_ == Command(t"ls", t"a", t"bx"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"a", t"bx"))
 
       test(m"insertion before arg"):
         val a = List(t"a", t"b")
         sh"""ls x${a}"""
-      . assert(_ == Command(t"ls", t"xa", t"b"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"xa", t"b"))
 
       test(m"insertion before quoted arg"):
         val a = List(t"a", t"b")
         sh"""ls ${a}'x'"""
-      . assert(_ == Command(t"ls", t"a", t"bx"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"a", t"bx"))
 
       test(m"insertion after quoted arg"):
         val a = List(t"a", t"b")
         sh"""ls 'x'${a}"""
-      . assert(_ == Command(t"ls", t"xa", t"b"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"xa", t"b"))
 
       test(m"empty list insertion unquoted"):
         val a = List()
         sh"""ls ${a}"""
-      . assert(_ == Command(t"ls"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls"))
 
       test(m"empty list insertion quoted"):
         val a = List()
         sh"""ls '${a}'"""
-      . assert(_ == Command(t"ls", t""))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t""))
 
       test(m"empty parameters"):
         sh"""ls '' ''"""
-      . assert(_ == Command(t"ls", t"", t""))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"", t""))
 
       test(m"three empty parameters"):
         sh"""ls '' '' ''"""
-      . assert(_ == Command(t"ls", t"", t"", t""))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"", t"", t""))
 
       test(m"one empty parameter, specified twice"):
         sh"""ls ''''"""
-      . assert(_ == Command(t"ls", t""))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t""))
 
       test(m"single quote inside double quotes"):
         sh"""ls "'" """
-      . assert(_ == Command(t"ls", t"'"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"'"))
 
       test(m"double quote inside single quotes"):
         sh"""ls '"' """
-      . assert(_ == Command(t"ls", t"\""))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"\""))
 
       test(m"escaped double quote"):
         sh"""ls \" """
-      . assert(_ == Command(t"ls", t"\""))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"\""))
 
       test(m"escaped single quote"):
         sh"""ls \' """
-      . assert(_ == Command(t"ls", t"'"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"'"))
 
       test(m"escape inside double quotes"):
         sh"""ls "a\"b" """
-      . assert(_ == Command(t"ls", t"a\"b"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"a\"b"))
 
       test(m"backslash inside single quotes is literal"):
         sh"""ls 'a\b'"""
-      . assert(_ == Command(t"ls", t"a\\b"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"ls", t"a\\b"))
 
       test(m"substitute a Pid"):
         val pid = Pid(42L)
         sh"echo $pid"
-      . assert(_ == Command(t"echo", t"↯42"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"echo", t"↯42"))
 
       test(m"substitute a Path on Linux"):
         val path: Path on Linux = (% / "etc" / "hosts").on[Linux]
         sh"cat $path"
-      . assert(_ == Command(t"cat", t"/etc/hosts"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"cat", t"/etc/hosts"))
 
     suite(m"Compile-time checking"):
       test(m"a value which is not a parameter is refused in plain words"):
@@ -310,11 +311,11 @@ object Tests extends Suite("shell", m"Guillotine tests"):
 
       test(m"two commands written differently are equivalent"):
         sh"echo 'hello world'"
-      . assert(_ == sh"""echo "hello world"""")
+      . assert(_.arguments == sh"""echo "hello world"""".arguments)
 
       test(m"commands with different whitespace are equal"):
         sh"one two   three"
-      . assert(_ == sh"one   two three")
+      . assert(_.arguments == sh"one   two three".arguments)
 
     suite(m"Pipeline construction"):
       test(m"pipe of two commands produces Pipeline of length 2"):
@@ -338,25 +339,26 @@ object Tests extends Suite("shell", m"Guillotine tests"):
       . assert(_ == 4)
 
       test(m"`|` and `apply` produce equal pipelines"):
-        (sh"echo a" | sh"cat") == sh"cat"(sh"echo a")
+        (sh"echo a" | sh"cat").commands.map(_.arguments)
+        == sh"cat"(sh"echo a").commands.map(_.arguments)
       . assert(_ == true)
 
     suite(m"Parameterizable substitution"):
       test(m"Pid substitutes with no extra quoting"):
         val pid = Pid(42L)
         sh"kill $pid"
-      . assert(_ == Command(t"kill", t"↯42"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"kill", t"↯42"))
 
       test(m"Path substitutes encoded form"):
         val path: Path on Linux = (% / "tmp" / "x").on[Linux]
         sh"rm $path"
-      . assert(_ == Command(t"rm", t"/tmp/x"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"rm", t"/tmp/x"))
 
       test(m"Custom Parameterizable via contramap"):
         case class Tag(value: Int)
         given Tag is Parameterizable = summon[Text is Parameterizable].contramap(t => t"<${t.value}>")
         sh"echo ${Tag(7)}"
-      . assert(_ == Command(t"echo", t"<7>"))
+      . assert(_.arguments == scala.collection.immutable.Seq(t"echo", t"<7>"))
 
     suite(m"Execution — result shapes"):
       test(m"echo string"):

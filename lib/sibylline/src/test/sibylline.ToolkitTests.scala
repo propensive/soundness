@@ -33,13 +33,13 @@
 package sibylline
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
 
 import dynamicAccess.dynamicJson
 import errorDiagnostics.stackTracesDiagnostics
 import strategies.throwUnsafely
 
-case class Verdict(ticker: Text, rating: Text)
+case class Verdict(ticker: Text, rating: Text) derives Discernible
 
 object Broker:
   @ability

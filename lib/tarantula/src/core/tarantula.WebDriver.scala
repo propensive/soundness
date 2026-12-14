@@ -67,15 +67,15 @@ import zephyrine.memoize
 private case class Locator(`using`: Text, value: Text)
 private case class Address(url: Text)
 private case class Keys(text: Text)
-private case class Script(script: Text, args: List[Json])
+private case class Script(script: Text, args: List[Json]) derives Discernible
 private case class Empty()
 private case class Handle(handle: Text)
-private case class Frame(id: Json)
+private case class Frame(id: Json) derives Discernible
 private case class Kind(`type`: Text)
 private case class Alert(text: Text)
 private case class Cookies(cookie: Cookie.Value)
-private case class Sequence(id: Text, `type`: Text, actions: List[Json])
-private case class Sequences(actions: List[Json])
+private case class Sequence(id: Text, `type`: Text, actions: List[Json]) derives Discernible
+private case class Sequences(actions: List[Json]) derives Discernible
 
 // The W3C error object, with every field optional: a driver may omit the stacktrace, and a
 // reply that is JSON but not this shape must still yield a `Error`, not a `Json.Error`.
@@ -336,7 +336,7 @@ object WebDriver:
     // the error object. The numbers are the `↯/s.127.1.e` subcodes, and are frozen: 1–8 keep the
     // meanings they were first published with — including `Other` at 8, out of alphabetical
     // order — and every code added since appends from 9.
-    enum Reason(val number: Int, val code: Text) extends Clarification:
+    enum Reason(val number: Int, val code: Text) extends Clarification derives Discernible:
       case NoSuchElement           extends Reason(1, t"no such element")
       case StaleElement            extends Reason(2, t"stale element reference")
       case NoSuchWindow            extends Reason(3, t"no such window")

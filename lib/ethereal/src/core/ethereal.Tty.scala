@@ -37,7 +37,7 @@ package ethereal
 // line input asks, over the session, for `Canonical` instead — and the terminal driver then
 // provides echo and line editing itself — or for `Concealed`, canonical mode with nothing
 // echoed, which is how a password is read.
-enum Tty:
+enum Tty derives Discernible:
   case Raw, Canonical, Concealed
 
   def canonical: Boolean = this != Raw

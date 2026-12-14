@@ -44,13 +44,14 @@ import dotty.tools.dotc.reporting.UniqueMessagePositions
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.{linearSize, unboundedSize}
+import proscenium.dysasymptotics.{linearSize, unboundedSize}
 import gossamer.*
 import rudiments.*
 import rudiments.sortingAlgorithms.timsort
 import stenography.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 object SourceCode:
   private def accent(token: Int): Accent =
@@ -272,23 +273,23 @@ object SourceCode:
   private class Trees() extends ast.untpd.UntypedTreeTraverser:
     import ast.*, untpd.*
 
-    private val trees: scm.HashMap[(Int, Int), TokenTag] = scm.HashMap()
+    private val trees: Registry.Shared[(Int, Int), TokenTag] = Registry.Shared()
 
-    def apply(start: Int, end: Int): Optional[TokenTag] = trees.get((start, end)).optional
+    def apply(start: Int, end: Int): Optional[TokenTag] = trees(_.at((start, end)))
 
     private def tag(span: Spans.Span, accent: Accent, role: Token.Role): Unit =
-      if span.exists then trees += (span.start, span.end) -> TokenTag(accent, role)
+      if span.exists then trees(_((span.start, span.end)) = TokenTag(accent, role))
 
     def ignored(tree: NameTree): Boolean =
       val name = tree.name.toTermName
-      name == StdNames.nme.ERROR || name == StdNames.nme.CONSTRUCTOR
+      Universal.eq(name, StdNames.nme.ERROR) || Universal.eq(name, StdNames.nme.CONSTRUCTOR)
 
     // An `Ident` reached in pattern position that genuinely *binds* a name: a simple
     // lowercase-led var-pattern name, not the `_` wildcard, not a backquoted
     // stable-identifier usage (`` case `x` => ``), and not a type.
     private def isBinderIdent(tree: Ident): Boolean =
-      tree.name != StdNames.nme.WILDCARD && tree.name.isVarPattern && !tree.isBackquoted &&
-        !tree.isType
+      !Universal.eq(tree.name, StdNames.nme.WILDCARD) && tree.name.isVarPattern
+      && !tree.isBackquoted && !tree.isType
 
     // Walk a subtree known to be in *pattern* position. Simple var-pattern binders and
     // `Bind` names are term bindings; everything else — extractor and stable-id usages,
@@ -650,7 +651,7 @@ object SourceCode:
           // The base classes that introduce `Dynamic`, tried in linearization order: the first
           // whose companion loads and implements `Completable` provides the completions.
           val candidates = repr.baseClasses.filter: cls =>
-            cls != dynamicClass && cls.typeRef.derivesFrom(dynamicClass) &&
+            !Universal.eq(cls, dynamicClass) && cls.typeRef.derivesFrom(dynamicClass) &&
               cls.companionModule.exists
 
           val provided = candidates.view.map: cls =>
@@ -687,17 +688,20 @@ object SourceCode:
 
     given quotes: scala.quoted.Quotes = scala.quoted.runtime.impl.QuotesImpl()(using context)
 
-    val types: scm.HashMap[(Int, Int), Syntax] = scm.HashMap()
+    val types: Registry.Shared[(Int, Int), Syntax] = Registry.Shared()
 
     // Highlighting must never fail on a type Stenography can't render; such a
     // token simply carries no type metadata.
     def record(start: Int, end: Int, tpe: Types.Type): Unit =
       if tpe.exists then
-        try types((start, end)) = syntaxOf(tpe)
+        try
+          val syntax = syntaxOf(tpe)
+          types(_((start, end)) = syntax)
+
         catch case scala.util.control.NonFatal(_) => ()
 
     def ignored(name: Names.Name): Boolean =
-      name == StdNames.nme.ERROR || name == StdNames.nme.CONSTRUCTOR
+      Universal.eq(name, StdNames.nme.ERROR) || Universal.eq(name, StdNames.nme.CONSTRUCTOR)
 
     object traverser extends ast.tpd.TreeTraverser:
       import ast.tpd.*
@@ -723,7 +727,7 @@ object SourceCode:
 
     run.units.each: unit => traverser.traverse(unit.tpdTree)
 
-    types.to(Map)
+    types(_.snapshot())
 
   // The call sites the typer elaborated beyond their source text, keyed — like
   // `collectTypes` — by the callee token's offsets, so each attaches to the token the user
@@ -735,15 +739,15 @@ object SourceCode:
 
     given quotes: scala.quoted.Quotes = scala.quoted.runtime.impl.QuotesImpl()(using context)
 
-    val found: scm.HashMap[(Int, Int), prophesy.Elaboration] = scm.HashMap()
+    val found: Registry.Shared[(Int, Int), prophesy.Elaboration] = Registry.Shared()
 
     run.units.each: unit =>
       val root = Universal.cast[quotes.reflect.Tree](unit.tpdTree)
 
       prophesy.Elaboration.scan(root).each: elaboration =>
-        found((elaboration.start, elaboration.end)) = elaboration
+        found(_((elaboration.start, elaboration.end)) = elaboration)
 
-    found.to(Map)
+    found(_.snapshot())
 
   object Token:
     import anticipation.*
@@ -773,6 +777,7 @@ object SourceCode:
     // `elaboration` is present on a callee token whose call the typer elaborated beyond its
     // source text: inferred type arguments or synthesized `using` arguments.
     case class Meta(tpe: Syntax, elaboration: Optional[prophesy.Elaboration] = Unset)
+    derives Discernible
 
     object Role:
       import anticipation.*
@@ -801,7 +806,7 @@ object SourceCode:
       accent: Accent,
       meta:   Optional[Token.Meta] = Unset,
       span:   Span                 = Span.empty,
-      role:   Optional[Token.Role]       = Unset ):
+      role:   Optional[Token.Role]       = Unset ) derives Discernible:
     import anticipation.*
     import denominative.*
     import gossamer.*

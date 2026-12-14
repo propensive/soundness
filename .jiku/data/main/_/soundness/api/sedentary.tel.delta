@@ -1,0 +1,15 @@
+jiku 2 release
+
+@ 0 1 0 1aecb77bab1645720949ab3b791255ac
++           cell is reported as the anchor the others are compared against: it is found by the
++           `Discernible` instance of the axis's value type, and a `baseline` which is not of
++           that type does not compile.
+
+@ 0 1 0 098c6f73fc01e15a14bb6a3d9bd47a6b
++           `baseline` is looked for among the first axis's values, and then the second's, if it
++           is of their type; one which is of neither axis's value type does not compile.
+
+@ 0 1 0 0395125a0a055cc90eefc95ac3cd0d1b
++         axis, and `comparison` how the comparison is made, a probably `Baseline`. The plan is
++         typed by the baseline's type, `Bench.Plan[anchor]`, or is a `Bench.Plan[Nothing]`
++         without one.

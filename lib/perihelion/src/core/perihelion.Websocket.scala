@@ -103,7 +103,7 @@ object Websocket:
   // WebsocketError → Websocket.Error
   object Error:
     // Each reason carries the RFC 6455 close code the server sends before closing.
-    enum Reason(val number: Int, val closeCode: Int) extends Clarification:
+    enum Reason(val number: Int, val closeCode: Int) extends Clarification derives Discernible:
       case Unmasked                extends Reason(1, 1002)
       case BadOpcode(code: Int)    extends Reason(2, 1002)
       case BadControl              extends Reason(3, 1002)

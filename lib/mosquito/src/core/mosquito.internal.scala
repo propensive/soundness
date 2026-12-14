@@ -44,6 +44,7 @@ import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 object internal:
   // Element arithmetic for the inline instances below, dispatched as symbolism's operators
@@ -129,6 +130,11 @@ object internal:
     Array.freeze(buffer)
 
   object Vector:
+    given discernible: [value, size <: Int] => (value is Discernible)
+    =>  Vector[value, size] is Discernible =
+
+      Discernible.by[Vector[value, size]](_.data)
+
     // The elements' common type gives the storage its class: a `Vector(1.0, 2.0)` is a
     // `double[]`, a vector of quantities (opaquely `Double`) likewise, so element reads and the
     // arithmetic below never box. A tuple of mixed types has no `ClassTag` and is rejected.
@@ -541,21 +547,4 @@ object internal:
 
       sum
 
-  class Vector[value, size <: Int](val data: Array[value]^{}):
-    override def equals(right: Any): Boolean = right.asMatchable match
-      // The cast is unchecked (the alias erases to `Object`): `same` compares element by
-      // element through the JVM's generic array access, whatever the two element kinds.
-      case that: Vector[?, ?] => Array.same(data, Universal.cast[Array[value]^{}](that.data))
-      case _                  => false
-
-    override def hashCode: Int =
-      // Inlined `MurmurHash3.arrayHash`: `arrayHash` demands a pure `Array`, which the
-      // capture-checked frozen form cannot supply without an unsafe cast.
-      var hash = scala.util.hashing.MurmurHash3.arraySeed
-      var index = 0
-
-      while index < data.length do
-        hash = scala.util.hashing.MurmurHash3.mix(hash, data.readUnchecked(index).##)
-        index += 1
-
-      scala.util.hashing.MurmurHash3.finalizeHash(hash, data.length)
+  class Vector[value, size <: Int](val data: Array[value]^{})

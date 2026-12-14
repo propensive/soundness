@@ -36,7 +36,6 @@ import java.nio.charset.StandardCharsets
 
 import scala.caps
 import scala.compiletime.*
-import scala.quoted.*
 import scala.reflect.*
 import scala.util.*
 
@@ -46,7 +45,18 @@ import symbolism.*
 object internal:
   into opaque type Text <: Matchable & caps.Pure = String & caps.Pure
 
-  object Text:
+  // A value which is either a text or a string: the two are the same at runtime, and are
+  // compared as the string either is. It is inherited by `Text`'s companion, so that the
+  // instance for a text alone is preferred to it wherever both would serve.
+  trait TextOrString:
+    given stringOrText: ((String | Text) is Discernible) =
+      scala.Universal.cast[(String | Text) is Discernible](Discernible.string)
+
+    // A character or a text, each by its own equality, and never one equal to the other.
+    given charOrText: ((Char | Text) is Discernible) =
+      scala.Universal.cast[(Char | Text) is Discernible](proscenium.Equatable.Universal)
+
+  object Text extends TextOrString:
     // `caps.Pure` is an erased marker, so `Text` still erases to `String`; this cast is a
     // runtime no-op that lets the capture checker treat `Text` as a pure type.
     private inline def make(string: String): Text = Universal.cast[Text](string)
@@ -137,20 +147,15 @@ object internal:
         type Result = Text
         def reverse(value: text): Text = make(StringBuilder(value.s).reverse.result())
 
-    given fromExpr: (fromExpr: FromExpr[String]) => FromExpr[Text]:
-      def unapply(expr: Expr[Text])(using Quotes): Option[Text] = fromExpr.unapply(expr).map(make)
-
-    given toExpr: ToExpr[Text]:
-      def apply(text: Text)(using Quotes) =
-        import quotes.reflect.*
-
-        val expr = Literal(StringConstant(text)).asExprOf[String]
-        '{Text($expr)}
+    // Whether a text begins or ends with another, by the string's own test.
+    given affixable: [text <: Text] => (text is murmuration.Affixable by Text) =
+      new murmuration.Affixable:
+        type Self = text
+        type Operand = Text
+        def starts(value: text, prefix: Text): Boolean = value.s.startsWith(prefix.s)
+        def ends(value: text, suffix: Text): Boolean = value.s.endsWith(suffix.s)
 
     given conversion: Conversion[String, Text] = make(_)
-    inline given canEqual: CanEqual[Text, Text] = CanEqual.derived
-    inline given canEqual2: CanEqual[String, Text] = CanEqual.derived
-    inline given canEqual3: CanEqual[Text, String] = CanEqual.derived
 
     given typeable: Typeable[Text]:
       def unapply(value: Any): Option[value.type & Text] = value.asMatchable match

@@ -37,7 +37,7 @@ import soundness.*
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import codepages.utf8Codepage
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // Rendering schema values back to their typed documents (`Tels.Renderer`), the canonical
 // decomposition into atoms (§20.3 of the TEL specification, `Tels.Atoms`), and lineages and

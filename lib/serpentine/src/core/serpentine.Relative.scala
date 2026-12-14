@@ -144,13 +144,14 @@ object Relative:
 
   :   relative is Quotient of Text over (Relative on filesystem) | Text
 
-case class Relative(ascent: Int, descent: List[Text] = Nil) extends Planar, Topical, Limited:
+case class Relative(ascent: Int, descent: List[Text] = Nil) extends Planar, Topical, Limited
+derives Discernible:
   type Topic <: Tuple
   type Limit <: Int
 
   // Paths are shallow, so counting the descent by walking it is cheap.
   def delta: Int =
-    import denominative.dysasymptotics.linearSize
+    import proscenium.dysasymptotics.linearSize
     descent.size - ascent
 
   def name: Optional[Text] = descent.head

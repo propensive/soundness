@@ -60,7 +60,7 @@ object Llm:
   // The two turn-taking roles a conversation alternates between. The system prompt is not a
   // role: two of the four wire APIs carry it outside the message list, so it is a field of the
   // `Exchange` rather than a message.
-  enum Role:
+  enum Role derives Discernible:
     case User, Assistant
 
   object Id:
@@ -102,7 +102,7 @@ object Llm:
     // Where binary content lives: inline bytes, rendered as base64 at the wire, or a URL the
     // provider fetches itself. Some wire APIs distinguish these structurally; the others render
     // whichever form as a (data-)URL. The base64 encoding happens in the dialects, not here.
-    enum Source:
+    enum Source derives Discernible:
       case Inline(data: Data, mediaType: MediaType)
       case Remote(url: HttpUrl)
 
@@ -110,7 +110,7 @@ object Llm:
   // from. `Opaque` carries any provider block the vocabulary does not model, verbatim: a dialect
   // replays its own provider's opaque blocks when history is re-sent, and drops another
   // provider's, so a transcript is never corrupted and never lies.
-  enum Content:
+  enum Content derives Discernible:
     case Textual(text: Text)
     case Graphic(source: Content.Source)
     case Document(source: Content.Source)
@@ -123,12 +123,12 @@ object Llm:
   object Message:
     def apply(role: Role, text: Text): Message = Message(role, List(Content.Textual(text)))
 
-  case class Message(role: Role, content: List[Content])
+  case class Message(role: Role, content: List[Content]) derives Discernible
 
   // Why the model stopped emitting. Decoding is total: a stop reason this vocabulary does not
   // model becomes `Other`, and the code the provider sent is never lost. `ToolCall` is what the
   // tool loop dispatches on.
-  enum Stop:
+  enum Stop derives Discernible:
     case Ended
     case Exhausted
     case ToolCall
@@ -158,6 +158,7 @@ object Llm:
       cacheRead:  Optional[Int] = Unset,
       cacheWrite: Optional[Int] = Unset,
       reasoning:  Optional[Int] = Unset )
+  derives Discernible
 
   // One completed assistant turn: pure data, so it may leave the session block.
   case class Reply
@@ -165,7 +166,8 @@ object Llm:
       stop:    Stop,
       usage:   Usage,
       model:   Optional[Text]      = Unset,
-      id:      Optional[Id[Reply]] = Unset ):
+      id:      Optional[Id[Reply]] = Unset )
+  derives Discernible:
 
     def text: Text =
       message.content.bind:
@@ -180,7 +182,7 @@ object Llm:
         case _                        => List()
 
   // Whether the model may, must, must not, or must specifically call a tool.
-  enum ToolChoice:
+  enum ToolChoice derives Discernible:
     case Auto
     case Forbidden
     case Required
@@ -195,10 +197,11 @@ object Llm:
       stopSequences: List[Text]           = List(),
       toolChoice:    Optional[ToolChoice] = Unset,
       iterations:    Optional[Int]        = Unset )
+  derives Discernible
 
   // A tool the model may call: its name, what it does, and the JSON schema of its arguments.
   // The `Toolkit` macro produces these from typed Scala methods; the core only carries them.
-  case class Tool(name: Text, description: Text, parameters: JsonSchema)
+  case class Tool(name: Text, description: Text, parameters: JsonSchema) derives Discernible
 
   // A pure description of one request: everything a dialect needs to encode a wire call.
   // `format`, when set, is the JSON schema the reply's text must conform to; only sibylline
@@ -210,11 +213,12 @@ object Llm:
       tools:    List[Tool],
       settings: Settings,
       format:   Optional[JsonSchema] = Unset )
+  derives Discernible
 
   object Event:
     // A fragment of an open content block. `Arguments` carries partial JSON text, complete only
     // when the block closes.
-    enum Increment:
+    enum Increment derives Discernible:
       case Textual(text: Text)
       case Thinking(text: Text)
       case Signature(text: Text)
@@ -222,7 +226,7 @@ object Llm:
 
   // The neutral streaming vocabulary, index-addressed: every wire API's event stream reduces to
   // blocks that open, grow by increments, and close, with message-level updates alongside.
-  enum Event:
+  enum Event derives Discernible:
     case Started(id: Optional[Id[Reply]], model: Optional[Text])
     case Opened(index: Int, content: Content)
     case Delta(index: Int, increment: Event.Increment)
@@ -246,7 +250,7 @@ object Llm:
 
   object Error:
     // The numbers are the `↯/s.126.1.e` subcodes, and are frozen: codes added later append.
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Unreachable          extends Reason(1)
       case Unauthorized         extends Reason(2)
       case Invalid              extends Reason(3)

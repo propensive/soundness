@@ -143,7 +143,7 @@ object Debugger:
       case Reason.Disconnected       => m"the connection to the debuggee was lost"
       case Reason.Other(code0)       => m"the VM reported error code $code0"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case InvalidThread extends Reason(10)
       case InvalidThreadGroup extends Reason(11)
       case ThreadNotSuspended extends Reason(13)

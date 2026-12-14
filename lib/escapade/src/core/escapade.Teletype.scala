@@ -47,7 +47,31 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 
-object Teletype:
+// A description is often either plain text or a teletype, and is compared as a teletype, with
+// its kind first, so that the two kinds are never equal. The instance sits in a parent of
+// `Teletype`'s companion, where `Text | Teletype` finds it, beneath the one `Teletype` derives.
+trait TextualDiscernible:
+  given textualDiscernible: (Text | Teletype) is Discernible = TextualTeletype.discernible
+
+// Both instances are made apart from `Teletype`'s companion, inside which the instance for
+// `Text | Teletype` is in scope and would be found for a `Text` or a `Teletype` in place of
+// their own.
+private[escapade] object TextualTeletype:
+  // A given, so that the projection to a `Teletype` below finds it rather than the companion's,
+  // which is initialized from this object and would wait on it.
+  given teletype: Teletype is Discernible = Discernible.derived[Teletype]
+
+  val discernible: (Text | Teletype) is Discernible = Discernible.by[Text | Teletype]
+    ( value => value match
+        case _: Teletype => 1
+        case _           => 0,
+      value => value match
+        case teletype: Teletype      => teletype
+        case text: (Text @unchecked) => Teletype(text) )
+
+object Teletype extends TextualDiscernible:
+  given discernible: Teletype is Discernible = TextualTeletype.teletype
+
   // Heuristic: convert a dense styles array to sparse iff
   //   runs * SparseThreshold <= plain.length
   // (i.e., text is at least ~SparseThreshold× longer than the run count)
@@ -73,6 +97,9 @@ object Teletype:
   // gossamer's shared textual reversal so `teletype.reverse` resolves through the single
   // `rudiments` `reverse`.
   given reversible: (Teletype is Reversible { type Result = Teletype }) = reversibleTextual
+
+  // Likewise for `starts` and `ends`, asked of the plain text.
+  given affixable: (Teletype is Affixable by Text) = affixableTextual
 
   // Likewise for traversal: this is what lets the generic predicate forms of `keep` and `skip`
   // (in `rudiments`) serve `Teletype`, boundary-by-traversal and rebuild-by-`segment`, so
@@ -230,7 +257,7 @@ object Teletype:
   class Builder(size: Optional[Int] = Unset) extends anticipation.Builder[Teletype]:
     private val builder: TextBuilder = TextBuilder()
     private val styles: Scroll[Long] = Scroll[Long]()
-    private val hyperlinks: scm.HashMap[Int, Text] = scm.HashMap()
+    private val hyperlinks: Registry.Shared[Int, Text] = Registry.Shared()
     private val insertions: scm.TreeMap[Int, Text] = scm.TreeMap()
 
     // [field-purity] plain offset var in non-Stateful Builder
@@ -243,7 +270,7 @@ object Teletype:
       offset = 0
       builder.clear()
       styles.clear()
-      hyperlinks.clear()
+      hyperlinks(_.clear())
       insertions.clear()
 
     protected def put(text: Teletype): Unit =
@@ -254,7 +281,8 @@ object Teletype:
         styles.append(text.styleAt(i))
         i += 1
 
-      text.hyperlinks.each: (k, v) => hyperlinks(k + offset) = v
+      val shift = offset
+      text.hyperlinks.each: (k, v) => hyperlinks(_(k + shift) = v)
       text.insertions.each: (k, v) => insertions(k + offset) = v
 
       offset += text.plain.length
@@ -274,7 +302,7 @@ object Teletype:
       Teletype
         ( plainText,
           newStyles,
-          hyperlinks.to(Map),
+          hyperlinks(_.snapshot()),
           insertions.to(TreeMap),
           newBoundaries )
 

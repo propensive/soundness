@@ -47,6 +47,15 @@ import vacuous.*
 import errorDiagnostics.stackTracesDiagnostics
 
 object Semver:
+  // Two versions which differ only in their build metadata are one version, as the
+  // specification has it. An identifier is told from another by whether it is a number.
+  given discernible: Semver is Discernible =
+    Discernible.by[Semver](_.major, _.minor, _.patch, _.prerelease.map(identifier))
+
+  private def identifier(element: Long | Text): (Boolean, Long, Text) = element.absolve match
+    case number: Long => (true, number, "".tt)
+    case text: Text   => (false, 0L, text)
+
   given encodable: Semver is Encodable in Text =
     semver =>
       extension (element: Long | Text) def text: Text = element.absolve match
@@ -148,7 +157,7 @@ object Semver:
 
   // SemverError → Semver.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case BadFormat        extends Reason(1)
       case EmptyIdentifier  extends Reason(2)
       case LeadingZero      extends Reason(3)
@@ -215,18 +224,6 @@ case class Semver private[revolution]
 
   def development: Boolean = major == 0
   def release: Semver = new Semver(major, minor, patch, Nil, Nil)
-
-  override def equals(that: Any): Boolean = that match
-    case that: Semver =>
-      major         == that.major &&
-        minor      == that.minor &&
-        patch      == that.patch &&
-        prerelease == that.prerelease
-
-    case _ =>
-      false
-
-  override def hashCode: Int = (major, minor, patch, prerelease).hashCode
 
   def compatibility(right: Semver): Compatibility =
     if !prerelease.nil || !right.prerelease.nil then Compatibility.Breaking

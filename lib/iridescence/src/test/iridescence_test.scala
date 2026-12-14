@@ -234,11 +234,11 @@ object Tests extends Suite("color", m"Iridescence tests"):
 
       test(m"lighten moves halfway toward 1"):
         Hsl(180.deg, 0.3, 0.4).lighten(0.5).lightness
-      . assert(_ == 0.7)
+      . assert(_.coincides(0.7))
 
       test(m"darken moves halfway toward 0"):
         Hsl(180.deg, 0.3, 0.4).darken(0.5).lightness
-      . assert(_ == 0.2)
+      . assert(_.coincides(0.2))
 
     suite(m"Hsv manipulation"):
       test(m"saturate stays in Hsv"):
@@ -267,7 +267,7 @@ object Tests extends Suite("color", m"Iridescence tests"):
 
       test(m"shade(1) drives value to 0"):
         Hsv(180.deg, 0.3, 0.4).shade(1).value
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"tint(0) is a no-op"):
         Hsv(180.deg, 0.3, 0.4).tint(0)
@@ -275,7 +275,7 @@ object Tests extends Suite("color", m"Iridescence tests"):
 
       test(m"tint(1) drives saturation to 0"):
         Hsv(180.deg, 0.3, 0.4).tint(1).saturation
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
     suite(m"Srgb manipulation"):
       test(m"mix at 0 returns the receiver"):
@@ -423,11 +423,11 @@ object Tests extends Suite("color", m"Iridescence tests"):
     suite(m"Cielab manipulation"):
       test(m"delta to self is zero"):
         Cielab(50, 10, -20).delta(Cielab(50, 10, -20))
-      . assert(_ == 0.0)
+      . assert(_.coincides(0.0))
 
       test(m"delta is a 3-D Euclidean distance"):
         Cielab(0, 0, 0).delta(Cielab(3, 4, 12))
-      . assert(_ == 13.0)
+      . assert(_.coincides(13.0))
 
       test(m"mix at 0.5 averages all axes"):
         Cielab(0, 0, 0).mix(Cielab(40, 20, 10))
@@ -501,4 +501,4 @@ object Tests extends Suite("color", m"Iridescence tests"):
 
       test(m"a 16-bit channel is exact in proportion"):
         Pixel.make[(Red[16], Green[16], Blue[16])](65535L << 32).proportion["red"]
-      . assert(_ == 1.0)
+      . assert(_.coincides(1.0))

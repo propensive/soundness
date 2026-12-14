@@ -57,7 +57,7 @@ object Definable:
   // update copies the whole array — dysasymptotic, like the frozen array's `Appendable`,
   // `Prependable` and `Truncable` instances — so it is gated on the same acknowledgement.
   given frozenArray: [element: scala.reflect.ClassTag]
-  =>  ( complexity: Dysasymptotic.LinearSize )
+  =>  ( complexity: Dysasymptotic.LinearEdit )
   =>  (Array[element]^{}) is Definable:
     type Self = Array[element]^{}
     type Operand = Ordinal
@@ -98,7 +98,10 @@ object Definable:
       if index.n0 >= 0 && index.n0 < sequence.length then sequence.updated(index.n0, value)
       else sequence
 
-  given map: [key, value] => Map[key, value] is Definable:
+  // A frozen map is copied whole by an edit, as a frozen array is: one entry is the scope, and
+  // the cost is that of every other, so the instance demands the acknowledgement.
+  given map: [key, value] => (complexity: Dysasymptotic.LinearEdit)
+  =>  Map[key, value] is Definable:
     type Self = Map[key, value]
     type Operand = key
     type Result = value
@@ -106,7 +109,8 @@ object Definable:
     def define(map: Self, index: key, value: value): Self =
       Map.define(map, index, value)
 
-  given ledger: [key, value] => Ledger[key, value] is Definable:
+  given ledger: [key, value] => (complexity: Dysasymptotic.LinearEdit)
+  =>  Ledger[key, value] is Definable:
     type Self = Ledger[key, value]
     type Operand = key
     type Result = value
@@ -128,7 +132,7 @@ object Omissible:
   // rebuilt array is fresh, so freezing it is discharged by construction. An out-of-range
   // ordinal returns the array unchanged.
   given frozenArray: [element: scala.reflect.ClassTag]
-  =>  ( complexity: Dysasymptotic.LinearSize )
+  =>  ( complexity: Dysasymptotic.LinearEdit )
   =>  ( (Array[element]^{}) is Omissible { type Operand = Ordinal } ) =
     new Omissible:
       type Self = Array[element]^{}
@@ -143,14 +147,19 @@ object Omissible:
         else
           array
 
-  given map: [key, value] => (Map[key, value] is Omissible { type Operand = key }) =
+  // Copied whole, as `Definable.map` is, and gated on the same acknowledgement.
+  given map: [key, value] => (complexity: Dysasymptotic.LinearEdit)
+  =>  ( Map[key, value] is Omissible { type Operand = key } ) =
+
     new Omissible:
       type Self = Map[key, value]
       type Operand = key
 
       def omit(map: Self, index: key): Self = Map.omit(map, index)
 
-  given ledger: [key, value] => (Ledger[key, value] is Omissible { type Operand = key }) =
+  given ledger: [key, value] => (complexity: Dysasymptotic.LinearEdit)
+  =>  ( Ledger[key, value] is Omissible { type Operand = key } ) =
+
     new Omissible:
       type Self = Ledger[key, value]
       type Operand = key

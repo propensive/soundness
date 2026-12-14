@@ -35,7 +35,7 @@ package zephyrine
 import java.util.concurrent.atomic.{AtomicInteger, AtomicLong, AtomicReference}
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
 
 import randomization.unseededRandomization
 
@@ -49,17 +49,17 @@ import probates.panicProbate
 object network:
   import byteOrders.bigEndianByteOrder
 
-  case class Preamble(magic: Int, version: Short, flags: Byte)
+  case class Preamble(magic: Int, version: Short, flags: Byte) derives Discernible
 
   object Preamble:
     given structural: Preamble is Structural = Structural.derived
 
-  case class Extent(left: Short, right: Short)
+  case class Extent(left: Short, right: Short) derives Discernible
 
   object Extent:
     given structural: Extent is Structural = Structural.derived
 
-  case class Envelope(preamble: Preamble, extent: Extent, tail: Byte)
+  case class Envelope(preamble: Preamble, extent: Extent, tail: Byte) derives Discernible
 
   object Envelope:
     given structural: Envelope is Structural = Structural.derived
@@ -74,13 +74,13 @@ object network:
 object intel:
   import byteOrders.littleEndianByteOrder
 
-  case class Preamble(magic: Int, version: Short, flags: Byte)
+  case class Preamble(magic: Int, version: Short, flags: Byte) derives Discernible
 
   object Preamble:
     given structural: Preamble is Structural = Structural.derived
 
   // Mixed order: a little-endian record holding a big-endian one.
-  case class Mixed(count: U16, extent: network.Extent, total: U32)
+  case class Mixed(count: U16, extent: network.Extent, total: U32) derives Discernible
 
   object Mixed:
     given structural: Mixed is Structural = Structural.derived
@@ -429,7 +429,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
           cursor.cue(mark)
 
         cursor.unsafeDatum(using Unsafe)
-      . assert(_ == '3')
+      . assert:
+          case datum: Char => datum == '3'
+          case _           => false
 
       test(m"Rewinding and continuing"):
         val cursor = numbers
@@ -443,7 +445,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
         cursor.next()
         cursor.unsafeDatum(using Unsafe)
-      . assert(_ == '4')
+      . assert:
+          case datum: Char => datum == '4'
+          case _           => false
 
       test(m"Rewinding and continuing to next block"):
         val cursor = numbers
@@ -457,7 +461,9 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
         for i <- 1 to 2 do cursor.next()
         cursor.unsafeDatum(using Unsafe)
-      . assert(_ == '5')
+      . assert:
+          case datum: Char => datum == '5'
+          case _           => false
 
       test(m"Capture from start to end"):
         val cursor = hello
@@ -515,14 +521,22 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         val cursor = byteCursor
         cursor.unsafeDatum(using Unsafe)
 
-      . assert(_ == 0.toByte)
+      . assert:
+
+          case datum: Byte => datum == 0.toByte
+
+          case _           => false
 
       test(m"Cursor[Data] second byte is 1"):
         val cursor = byteCursor
         cursor.next()
         cursor.unsafeDatum(using Unsafe)
 
-      . assert(_ == 1.toByte)
+      . assert:
+
+          case datum: Byte => datum == 1.toByte
+
+          case _           => false
 
       test(m"Cursor[Data] take first ten bytes"):
         val cursor = byteCursor
@@ -552,7 +566,11 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         cursor.seek(Universal.cast[cursor.addressable.Operand](15.toByte))
         cursor.unsafeDatum(using Unsafe)
 
-      . assert(_ == 15.toByte)
+      . assert:
+
+          case datum: Byte => datum == 15.toByte
+
+          case _           => false
 
       test(m"Cursor[Data] remainder from start equals full stream"):
         val blocks = Chain(Data(1, 2, 3), Data(4, 5), Data(6, 7))
@@ -1864,7 +1882,11 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         val parked = awaitParked(consumer)
         handoff.offer("x")
         consumer.join(10000)
-        (parked, received.get())
+        val value = received.get() match
+          case text: String => text
+          case _            => ""
+
+        (parked, value)
       . assert(_ == ((true, "x")))
 
       test(m"interrupting a parked producer raises InterruptedException"):
@@ -1923,7 +1945,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
 
   // A reference-typed record for the boxed-medium (record stream) tests.
-  case class Row(id: Int)
+  case class Row(id: Int) derives Discernible
 
   // A byte intake that gathers everything written to it, with a configurable
   // reported demand, for asserting demand translation.

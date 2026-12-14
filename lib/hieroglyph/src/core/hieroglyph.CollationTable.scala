@@ -102,10 +102,10 @@ object CollationTable:
     // Each directive's subtrahend is the range start of the *first* directive sharing its
     // base primary: the Tangut Supplement shares Tangut's base and subtrahend (UTS #10
     // §10.1.3).
-    val firstStarts = scm.HashMap[Int, Int]()
+    val firstStarts = Registry[Int, Int]()
 
     directives.foreach: (start, _, base) =>
-      if !firstStarts.contains(base) then firstStarts(base) = start
+      firstStarts.establish(base)(start)
 
     val implicitStarts = Array.allocate[Int](directives.length)
     val implicitEnds = Array.allocate[Int](directives.length)
@@ -118,7 +118,11 @@ object CollationTable:
       implicitStarts(index) = directives(index)(0)
       implicitEnds(index) = directives(index)(1)
       implicitBases(index) = directives(index)(2)
-      implicitSubtrahends(index) = firstStarts(directives(index)(2))
+      val base = directives(index)(2)
+
+      implicitSubtrahends(index) =
+        firstStarts.at(base).or(panic(m"the implicit base $base has no first range"))
+
       index += 1
 
     build

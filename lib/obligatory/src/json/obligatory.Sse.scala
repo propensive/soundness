@@ -74,7 +74,7 @@ object Sse:
           cursor.next()
 
           cursor.lay(cursor.grab(start, end)): char =>
-            if char == Lf then cursor.next() yet cursor.grab(start, end) else frame(start)
+            if Universal.cast[Char](char) == Lf then cursor.next() yet cursor.grab(start, end) else frame(start)
         else if cursor.mark == start then
           Unset
         else
@@ -207,4 +207,4 @@ case class Sse
   ( event: Text           = "message",
     data:  List[Text]     = Nil,
     id:    Optional[Text] = Unset,
-    retry: Optional[Long] = Unset )
+    retry: Optional[Long] = Unset ) derives Discernible

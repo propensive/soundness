@@ -60,7 +60,8 @@ import zephyrine.*
 
 import Yaml.Error.Reason
 import spectacular.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
+import murmuration.to
 
 // `Yaml2` is only ever mixed into the `Yaml` object; pinning its self type to `Yaml.type` makes
 // `this` a stable singleton, so the `provide`-wrapped decoder SAMs defined here do not capture an
@@ -410,7 +411,7 @@ trait Yaml2:
               focus(DecodableDerivation.slotFocus(prior, key)):
                 val encoded = contextual.encode(field).root
 
-                if !(encoded == Unset) then
+                if !Universal.equal(encoded, Unset) then
                   entries += Universal.cast[Any](Yaml.Ast.Str(key))
                   entries += Universal.cast[Any](encoded)
 
@@ -492,6 +493,77 @@ trait Yaml1 extends Yaml2:
     Codecs.strictFailure[value]("ypsiloid")
 
 object Yaml extends Yaml1, Dynamic:
+  // What a value is, in a form in which two values can be compared and hashed. In the
+  // canonical form, two values are the same when YAML says they are: scalars with the same
+  // tag and the same canonical form, so that an integer is not a floating-point number of the
+  // same value, though each is itself however many digits it was written with; and mappings
+  // with the same entries, in whichever order. In the literal form, a number is what it is
+  // held as, and a mapping is its entries in the order they are in.
+  private[ypsiloid] enum Form derives Discernible:
+    case Integer(value: String)
+    case Fraction(value: String)
+    case Whole(value: Long)
+    case Real(value: Double)
+    case Decimal(digits: String)
+    case Words(value: String)
+    case Flag(value: Boolean)
+    case Null
+    case Absent
+    case Items(values: List[Form])
+    case Mapping(values: Map[Form, Form])
+    case Entries(values: List[Form])
+
+  // A number written with a point or an exponent is a floating-point number, and any other is
+  // an integer; either is its value, written one way.
+  private def number(digits: String): Form =
+    val value = new java.math.BigDecimal(digits)
+
+    if digits.indexOf('.') >= 0 || digits.indexOf('e') >= 0 || digits.indexOf('E') >= 0
+    then Form.Fraction(Universal.toString(value.stripTrailingZeros.nn))
+    else Form.Integer(Universal.toString(value.toBigInteger.nn))
+
+  private[ypsiloid] def form(ast: Ast, canonical: Boolean): Form =
+    import Ast.*
+
+    if ast.isString then Form.Words(Universal.cast[String](ast))
+    else if ast.isBoolean then Form.Flag(Universal.cast[Boolean](ast))
+    else if ast.isLong then
+      val value = Universal.cast[Long](ast)
+      if canonical then Form.Integer(java.lang.Long.toString(value)) else Form.Whole(value)
+    else if ast.isDouble then
+      val value = Universal.cast[Double](ast)
+
+      if !canonical || value.nan || java.lang.Double.isInfinite(value) then Form.Real(value) else
+        val decimal = new java.math.BigDecimal(java.lang.Double.toString(value))
+        Form.Fraction(Universal.toString(decimal.stripTrailingZeros.nn))
+    else if ast.isBcd then
+      val digits = hypotenuse.Bcd.adopt(Universal.cast[scala.Array[Double]](ast)).text
+      if canonical then number(digits) else Form.Decimal(digits)
+    else if ast.isNull then Form.Null
+    else if ast.isArray then
+      Form.Items(List.tabulate(ast.arrayLength) { index => form(ast.arrayElement(index), canonical) })
+    else if ast.isObject then
+      val pairs = Universal.cast[Array[Ast]^{}](ast)
+      val size = ast.objectSize
+
+      if canonical then
+        Form.Mapping:
+          Map.build[Form, Form]: entries =>
+            var index = 0
+
+            while index < size do
+              entries(form(pairs.readUnchecked(index*2), true)) =
+                form(pairs.readUnchecked(index*2 + 1), true)
+
+              index += 1
+      else Form.Entries(List.tabulate(size*2) { index => form(pairs.readUnchecked(index), false) })
+    else Form.Absent
+
+  // Two values are the same when YAML says they are: see
+  // `equalities.representationalYamlEquality` for the instance which tells apart what YAML
+  // does not.
+  given discernible: Yaml is Discernible = Discernible.by[Yaml](yaml => form(yaml.root, true))
+
   // In the companion (implicit scope), delegating to the block emitter in the package.
   given showable: Formatting => Yaml is Showable = unseal(_).show
 
@@ -598,11 +670,14 @@ object Yaml extends Yaml1, Dynamic:
   case class Focus
     ( pointer:  YamlPath,
       position: Optional[Yaml.Ast.Position] = Unset )
-  derives CanEqual:
+  derives Discernible:
 
     def withPosition(yaml: Yaml): Focus = copy(position = yaml.locate(pointer))
 
   object Ast extends Format:
+    // The same YAML value, whatever it was written as, as `Yaml`'s own instance compares.
+    given discernible: Ast is Discernible = Discernible.by[Ast](form(_, true))
+
     // In `Ast`'s companion (implicit scope), delegating to the block emitter in the
     // package; bring a `Yaml.Formatting` into scope to enable `.show`.
     given showable: (formatting: Formatting) => Ast is Showable = renderAst(_)
@@ -625,7 +700,7 @@ object Yaml extends Yaml1, Dynamic:
         column:              Int,
         override val offset: Optional[Int] = Unset,
         override val length: Optional[Int] = Unset )
-    extends Format.Position:
+    extends Format.Position derives Discernible:
       def describe: Text = ("line "+line+", column "+column).tt
 
       // `line`/`column` are 1-based here; the public span is 0-based.
@@ -1080,7 +1155,7 @@ object Yaml extends Yaml1, Dynamic:
       if Universal.eq(Universal.cast[AnyRef](left), Universal.cast[AnyRef](right)) then true
       else (left, right) match
         case (a: Long, b: Long)         => a == b
-        case (a: Double, b: Double)     => a == b
+        case (a: Double, b: Double)     => a.coincides(b)
         case (a: Boolean, b: Boolean)   => a == b
         case (a: String, b: String)     => a == b
 
@@ -1123,33 +1198,6 @@ object Yaml extends Yaml1, Dynamic:
 
         case _ => false
 
-    def deepHash(ast: Yaml.Ast): Int = (ast: @unchecked) match
-      case Yaml.YamlNull => 0
-      case b: Boolean    => b.##
-      case n: Long       => n.##
-      case d: Double     => d.##
-      case s: String     => s.hashCode
-
-      case b: scala.Array[Double] @unchecked =>
-        // Hash via the BigDecimal projection so a `Bcd` whose value equals
-        // a numeric `Long`/`Double` literal has a consistent hash.
-        Bcd.adopt(b).toBigDecimal.hashCode
-
-      case xs: scala.Array[AnyRef] @unchecked =>
-        var h = xs.length
-        var i = 0
-
-        while i < xs.length do
-          val item = Universal.cast[AnyRef](xs(i))
-
-          if !Universal.eq(item, arrayPad) then h = h*31 + deepHash(Universal.cast[Yaml.Ast](xs(i)))
-
-          i += 1
-
-        h
-
-      case Unset         => 1
-
     // AST predicates and accessors mirroring Jacinta's `Json.Ast` extensions.
     // They live in the `Ast` companion so they are in scope wherever a
     // `Yaml.Ast` is used, without being top-level (and out of the `soundness`
@@ -1158,7 +1206,7 @@ object Yaml extends Yaml1, Dynamic:
     // from sequences (odd-length, with a trailing `arrayPad` sentinel when the
     // user-visible item count is even).
     extension (yaml: Yaml.Ast)
-      inline def isAbsent:  Boolean = yaml == Unset
+      inline def isAbsent:  Boolean = Universal.equal(yaml, Unset)
       inline def isNull:    Boolean = Universal.eq(Universal.cast[AnyRef](yaml), Yaml.YamlNull)
       inline def isLong:    Boolean = yaml.isInstanceOf[Long]
       inline def isDouble:  Boolean = yaml.isInstanceOf[Double]
@@ -1523,13 +1571,13 @@ object Yaml extends Yaml1, Dynamic:
     Universal.cast[(list[element] is Decodable in Yaml)^{tactic, caps.any}]:
       iterable[scala.collection.immutable.List, element]
 
-  given setDecodable: [set <: Set, element]
+  given setDecodable: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Yaml.Error],
         foci:   Foci[Yaml.Focus] )
   =>  ( decodable: => (element is Decodable in Yaml)^ )
   =>  ( (set[element] is Decodable in Yaml)^{tactic, caps.any} ) =
     Universal.cast[(set[element] is Decodable in Yaml)^{tactic, caps.any}]:
-      iterable[scala.collection.immutable.Set, element]
+      iterableOf[Set, element]
 
   given seriesDecodable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Yaml.Error],
@@ -1545,6 +1593,16 @@ object Yaml extends Yaml1, Dynamic:
         foci:      Foci[Yaml.Focus] )
   =>  ( decodable: => (element is Decodable in Yaml)^ )
   =>  ( (collection[element] is Decodable in Yaml)^{tactic, decodable} ) =
+    iterableOf[collection, element]
+
+  // The same for any type that can be built one element at a time, which a `Set`, being
+  // no standard-library collection, is as well.
+  private def iterableOf[collection[_], element]
+    ( using factory:   Factory[element, collection[element]],
+            tactic:    Tactic[Yaml.Error],
+            foci:      Foci[Yaml.Focus] )
+    ( using decodable: => (element is Decodable in Yaml)^ )
+  :   ( (collection[element] is Decodable in Yaml)^{tactic, decodable} ) =
     // An honest capability, as `optional` above.
     yaml =>
       yaml.root.asMatchable match
@@ -1667,8 +1725,10 @@ object Yaml extends Yaml1, Dynamic:
   given setAliasEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Yaml)^ )
   =>  ( (set[element] is Encodable in Yaml)^ ) =
-    Universal.cast[(set[element] is Encodable in Yaml)^]:
-      iterableEncodable[scala.collection.immutable.Set, element]
+    // A `Set` is no standard-library collection, so it is encoded through its view.
+    val inner = iterableEncodable[scala.collection.immutable.Set, element]
+    val outer: (Set[element] is Encodable in Yaml)^{encodable} = set => inner.encoded(set.stdlib)
+    Universal.cast[(set[element] is Encodable in Yaml)^](outer)
 
   given seriesAliasEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Yaml)^ )
@@ -2707,15 +2767,20 @@ object Yaml extends Yaml1, Dynamic:
     private update def skipBom(): Unit =
       syncTo()
 
-      cursor.hold:
-        val mk = cursor.mark
+      // Bound once, so that the type of a datum is the cursor's own and a byte is compared
+      // with a byte.
+      val current = cursor
 
-        val isBom =
-          cursor.more && cursor.unsafeDatum(using Unsafe) == (-17).toByte &&
-            { cursor.next(); cursor.more && cursor.unsafeDatum(using Unsafe) == (-69).toByte } &&
-            { cursor.next(); cursor.more && cursor.unsafeDatum(using Unsafe) == (-65).toByte }
+      current.hold:
+        val mk = current.mark
 
-        if isBom then cursor.next() else cursor.cue(mk)
+        // The cursor is over bytes, so each operand is a byte.
+        def holds(byte: Int): Boolean =
+          current.more && Universal.cast[Byte](current.unsafeDatum(using Unsafe)) == byte.toByte
+
+        val isBom = holds(-17) && { current.next(); holds(-69) } && { current.next(); holds(-65) }
+
+        if isBom then current.next() else current.cue(mk)
 
       syncFrom()
 
@@ -4519,10 +4584,10 @@ object Yaml extends Yaml1, Dynamic:
 
     // ── Block scalars (|/>) ─────────────────────────────────────────────────
 
-    private enum BlockChomp:
+    private enum BlockChomp derives Discernible:
       case Clip, Strip, Keep
 
-    private enum BlockLineType:
+    private enum BlockLineType derives Discernible:
       case None, Blank, Regular, MoreIndented
 
     private update def parseBlockScalar(literal: Boolean)
@@ -6192,6 +6257,14 @@ object Yaml extends Yaml1, Dynamic:
     =>  ( factory: Factory[element, collection[element]] )
     =>  ( field: => (element is Yaml.Field)^ )
     =>  ( (collection[element] is Yaml.Field)^{field} ) =
+      iterableOf[collection, element]
+
+    // The same for any type that can be built one element at a time, which a `Set`, being
+    // no standard-library collection, is as well.
+    private def iterableOf[collection[_], element]
+      ( using factory: Factory[element, collection[element]] )
+      ( using field: => (element is Yaml.Field)^ )
+    :   ( (collection[element] is Yaml.Field)^{field} ) =
 
       new Field:
         type Self = collection[element]
@@ -6221,11 +6294,11 @@ object Yaml extends Yaml1, Dynamic:
       Universal.cast[(list[element] is Yaml.Field)^{field}]:
         iterable[scala.collection.immutable.List, element]
 
-    given set: [set <: Set, element] => (field: => (element is Yaml.Field)^)
+    given set: [set <: Set, element: Discernible] => (field: => (element is Yaml.Field)^)
     =>  ( (set[element] is Yaml.Field)^{field} ) =
 
       Universal.cast[(set[element] is Yaml.Field)^{field}]:
-        iterable[scala.collection.immutable.Set, element]
+        iterableOf[Set, element]
 
     given series: [sequence <: Sequence, element] => (field: => (element is Yaml.Field)^)
     =>  ( (sequence[element] is Yaml.Field)^{field} ) =
@@ -6481,9 +6554,9 @@ object Yaml extends Yaml1, Dynamic:
     update def double(value: Double): Unit =
       lead()
 
-      if value.isNaN then builder.append(t".nan")
-      else if value == Double.PositiveInfinity then builder.append(t".inf")
-      else if value == Double.NegativeInfinity then builder.append(t"-.inf")
+      if value.nan then builder.append(t".nan")
+      else if value.coincides(Double.PositiveInfinity) then builder.append(t".inf")
+      else if value.coincides(Double.NegativeInfinity) then builder.append(t"-.inf")
       else builder.append(Text(value))
 
       line()
@@ -6613,8 +6686,15 @@ object Yaml extends Yaml1, Dynamic:
     given set: [set <: Set, element] => (writable: (element is Yaml.Writable)^)
     =>  ( (set[element] is Yaml.Writable)^{writable} ) =
 
-      Universal.cast[(set[element] is Yaml.Writable)^{writable}]:
-        iterable[scala.collection.immutable.Set, element]
+      // A `Set` is no standard-library collection, so it is written through its view.
+      val inner = iterable[scala.collection.immutable.Set, element]
+
+      val outer: (Set[element] is Yaml.Writable)^{writable} =
+        new Writable:
+          type Self = Set[element]
+          def write(value: Set[element], out: Yaml.Out^): Unit = inner.write(value.stdlib, out)
+
+      Universal.cast[(set[element] is Yaml.Writable)^{writable}](outer)
 
     given series: [sequence <: Sequence, element] => (writable: (element is Yaml.Writable)^)
     =>  ( (sequence[element] is Yaml.Writable)^{writable} ) =
@@ -6780,7 +6860,7 @@ object Yaml extends Yaml1, Dynamic:
         case NotType(found, expected) => m"the YAML value had type $found instead of $expected"
         case Absent                   => m"the YAML value was not present"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case NotType(found: Yaml.Primitive, expected: Yaml.Primitive) extends Reason(1)
       case Absent extends Reason(2)
 
@@ -6791,11 +6871,11 @@ object Yaml extends Yaml1, Dynamic:
   object Primitive:
     given communicable: Yaml.Primitive is Communicable = primitive => Message(primitive.show)
 
-  enum Primitive:
+  enum Primitive derives Discernible:
     case Null, Bool, Integer, Decimal, Str, Sequence, Mapping
 
 class Yaml(rootValue: Yaml.Ast, positions: Optional[Yaml.PositionIndex] = Unset)
-extends Dynamic derives CanEqual:
+extends Dynamic:
   // The document's tree, for the accessors in `Yaml.Ast`'s companion and for bridges to other
   // tree formats (as jacinta's `Json.root` is public for the same reason)
   def root: Yaml.Ast = rootValue
@@ -6924,8 +7004,3 @@ extends Dynamic derives CanEqual:
           out.place(arr, index*2 + 2, index*2, len - index*2 - 2)
           Yaml.ast(Yaml.Ast.mapFromAnyArray(Array.freeze(out)))
 
-  override def hashCode: Int = Yaml.Ast.deepHash(root)
-
-  override def equals(right: Any): Boolean = right match
-    case right: Yaml => Yaml.Ast.deepEquals(root, right.root)
-    case _           => false

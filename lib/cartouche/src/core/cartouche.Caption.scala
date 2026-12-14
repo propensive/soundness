@@ -47,7 +47,7 @@ object Caption:
   // Which side of its target a label lies on, in a y-down frame, so `North` is above. `dx` and
   // `dy` are the unit offsets from the target to the label's near edge, which is what places
   // the label's footprint around its anchor point.
-  enum Attachment(val dx: Int, val dy: Int):
+  enum Attachment(val dx: Int, val dy: Int) derives Discernible:
     case North     extends Attachment(0, -1)
     case Northeast extends Attachment(1, -1)
     case East      extends Attachment(1, 0)
@@ -60,11 +60,11 @@ object Caption:
 
   // What becomes of a label that overlaps something wherever it is put: drawn where it overlaps
   // least, or not drawn at all.
-  enum Fallback:
+  enum Fallback derives Discernible:
     case Overlap, Hide
 
   // A line from a displaced label's edge back to the target it describes.
-  case class Leader(x1: Double, y1: Double, x2: Double, y2: Double)
+  case class Leader(x1: Double, y1: Double, x2: Double, y2: Double) derives Discernible
 
   // The engine's answer for a caption: the anchor point to set the text at, the side of the
   // target it lies on (from which a renderer derives its own alignment), the footprint it
@@ -76,7 +76,7 @@ object Caption:
       attachment: Attachment,
       box:        Obstacle.Box,
       leader:     Optional[Leader],
-      visible:    Boolean )
+      visible:    Boolean ) derives Discernible
 
   // The answer before any arrangement has happened: the label where it was asked for, on its
   // first-choice side. This is what the first pass of an `arrange` body receives.
@@ -102,7 +102,7 @@ case class Caption
     reach:       Double                   = 0.0,
     padding:     Double                   = 0.0,
     priority:    Int                      = 0,
-    fallback:    Caption.Fallback         = Caption.Fallback.Overlap ):
+    fallback:    Caption.Fallback         = Caption.Fallback.Overlap ) derives Discernible:
 
   // The sides to try; a caption with none is treated as one that may lie to the east.
   def sides: List[Caption.Attachment] = attachments match

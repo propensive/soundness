@@ -302,7 +302,7 @@ package lineSeparation:
 extension [element](stream: Chain[element])
   // Collapses each run of consecutive equal elements to one, lazily; distinct from
   // `deduplicate`, which is the key-projected, whole-collection `distinctBy`.
-  def condense: Chain[element] =
+  def condense(using element is Discernible): Chain[element] =
     def recur(last: element, stream: Chain[element]): Chain[element] =
       stream.flow(Chain()):
         if last == next then recur(last, more) else next #:: recur(next, more)
@@ -322,7 +322,7 @@ extension [element](stream: Chain[element])
 
 
   def strict: Chain[element] =
-    import denominative.dysasymptotics.unboundedSize
+    import proscenium.dysasymptotics.unboundedSize
     stream.size yet stream
 
 extension (stream: Chain[Data])

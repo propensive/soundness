@@ -45,7 +45,7 @@ import vacuous.*
 
 // The declared arity is compared against the argument count, so `List#size` is genuinely
 // required; the list is a single prototype's parameters.
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import denominative.size
 
 // The terminal materializer for the native (C) ecosystem when the *target platform is Scala
@@ -128,7 +128,7 @@ object NativeInvoke extends Materializer:
     val cstringType = parameters(dlopen).head.head.info
     val ptrByteType = Type.Applied(required(t"scala.scalanative.unsafe.Ptr").tpe, Type[Byte])
 
-    enum Kind:
+    enum Kind derives Discernible:
       case Plain, Str, Address
 
     def cType(tpe: Foreign.Type): (Type, Kind) = tpe match

@@ -43,7 +43,7 @@ import vacuous.*
 
 // Index paths are tree-depth-short, so the linear `last` and `lead` they need are
 // acknowledged rather than avoided.
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import rudiments.*
 import symbolism.*
 import rudiments.sortingAlgorithms.timsort
@@ -185,7 +185,8 @@ private[xylophone] object XPathEngine:
 
     case (left, right) => (left, right) match
       case (Value.Truth(_), _) | (_, Value.Truth(_))     => (left.truth == right.truth) == equal
-      case (Value.Numeric(_), _) | (_, Value.Numeric(_)) => (left.number == right.number) == equal
+      case (Value.Numeric(_), _) | (_, Value.Numeric(_)) =>
+        left.number.coincides(right.number) == equal
       case _                                             => (left.text.s == right.text.s) == equal
 
   private def nodeSetTest(loci: List[Locus], other: Value, equal: Boolean): Boolean =
@@ -193,7 +194,7 @@ private[xylophone] object XPathEngine:
       case Value.Truth(value) => (!loci.nil == value) == equal
 
       case Value.Numeric(value) =>
-        loci.exists: locus => (XPath.parseNumber(locus.stringValue) == value) == equal
+        loci.exists: locus => XPath.parseNumber(locus.stringValue).coincides(value) == equal
 
       case Value.Textual(value) =>
         loci.exists: locus => (locus.stringValue.s == value.s) == equal
@@ -279,8 +280,8 @@ private[xylophone] object XPathEngine:
         Nil
 
       case _ => locus.document match
-        case Xml.Fragment(nodes*) =>
-          nodes.zipWithIndex.collect:
+        case fragment: Xml.Fragment =>
+          fragment.nodes.zipWithIndex.collect:
             case (node, index) if treeNode(node) =>
               Locus(locus.document, appendIndex(locus.path, index), node, Unset)
 
@@ -298,7 +299,7 @@ private[xylophone] object XPathEngine:
     case element: Xml.Element => element.children.readUnchecked(index)
 
     case _ => locus.document match
-      case Xml.Fragment(nodes*) => nodes(index)
+      case fragment: Xml.Fragment => fragment.nodes(index)
       case node: Xml.Node       => node
 
   private def resolve(document: Xml, path: List[Int]): Locus =
@@ -309,6 +310,8 @@ private[xylophone] object XPathEngine:
     if attributeIndexOf(locus) >= 0
     then List(Locus(locus.document, locus.path, locus.subject, Unset))
     else
+      // a path is as short as the document is deep
+      import proscenium.dysasymptotics.linearEdit
       locus.path.occupied.lay(Nil): path => List(resolve(locus.document, path.lead))
 
   // Nearest-first, as a reverse axis requires for proximity positions.
@@ -472,7 +475,7 @@ private[xylophone] object XPathEngine:
         val inner = Context(locus, ordinal.n1, size, context.variables, context.scope)
 
         evaluate(predicate, inner) match
-          case Value.Numeric(value) => value == ordinal.n1
+          case Value.Numeric(value) => value.coincides(ordinal.n1)
           case value                => value.truth
 
       . map(_(0))
@@ -520,7 +523,7 @@ private[xylophone] object XPathEngine:
   // The rounding used by `round()` and `substring()` (§4.2, §4.4):
   // floor(x + 0.5), with NaN and the infinities passing through.
   private def xpathRound(value: Double): Double =
-    if value != value || java.lang.Double.isInfinite(value) then value else Math.floor(value + 0.5)
+    if value.nan || java.lang.Double.isInfinite(value) then value else Math.floor(value + 0.5)
 
   // The core function library (§4). Zero-argument forms of `string`,
   // `number`, `string-length`, `normalize-space`, `name` and friends default
@@ -529,43 +532,47 @@ private[xylophone] object XPathEngine:
     ( using Tactic[Error] )
   :   Value =
 
-    def arity(minimum: Int, maximum: Int): Unit =
-      if arguments.size < minimum || arguments.size > maximum
-      then abort(Error(Reason.BadArity(name)))
+    def misapplied: Nothing = abort(Error(Reason.BadArity(name)))
 
-    // Every positional read below is preceded by the `arity` check its function
-    // requires, so one stdlib view serves them all rather than threading a
-    // presence proof through each of XPath's twenty-odd core functions.
-    val args = arguments.stdlib
+    // Each function takes its arguments by a pattern of the arity it requires, so none is
+    // read by position.
+    def none(): Unit = if !arguments.nil then misapplied
+
+    def one: Value = arguments match
+      case value :: Nil => value
+      case _            => misapplied
+
+    def two: (Value, Value) = arguments match
+      case first :: second :: Nil => (first, second)
+      case _                      => misapplied
 
     def nodeSetArgument(value: Value): List[Locus] = value match
       case Value.NodeSet(loci) => sortDedup(loci)
       case _                   => abort(Error(Reason.NotNodeSet))
 
-    def defaulted: Value =
-      arguments.head.lay(Value.NodeSet(List(context.locus)))(identity(_))
+    // The one argument of a function which takes the context node when it is given none.
+    def defaulted: Value = arguments match
+      case Nil          => Value.NodeSet(List(context.locus))
+      case value :: Nil => value
+      case _            => misapplied
 
     name.s match
       case "last" =>
-        arity(0, 0)
+        none()
         Value.Numeric(context.size)
 
       case "position" =>
-        arity(0, 0)
+        none()
         Value.Numeric(context.position)
 
       case "count" =>
-        arity(1, 1)
-        Value.Numeric(nodeSetArgument(args.head).size)
+        Value.Numeric(nodeSetArgument(one).size)
 
       case "id" =>
         abort(Error(Reason.Unsupported(t"the id() function")))
 
       case "local-name" | "name" | "namespace-uri" =>
-        arity(0, 1)
-
-        val loci =
-          if arguments.nil then List(context.locus) else nodeSetArgument(args.head)
+        val loci = nodeSetArgument(defaulted)
 
         if name.s == "namespace-uri" then
           val uri = loci.head.let: locus =>
@@ -580,43 +587,50 @@ private[xylophone] object XPathEngine:
           else Value.Textual(Xml.Name.split(qualified)(1))
 
       case "string" =>
-        arity(0, 1)
         Value.Textual(defaulted.text)
 
       case "concat" =>
-        if args.length < 2 then abort(Error(Reason.BadArity(name)))
-        val builder = TextBuilder()
-        arguments.each: argument => builder.append(argument.text)
-        Value.Textual(builder())
+        arguments match
+          case _ :: _ :: _ =>
+            val builder = TextBuilder()
+            arguments.each: argument => builder.append(argument.text)
+            Value.Textual(builder())
+
+          case _ =>
+            misapplied
 
       case "starts-with" =>
-        arity(2, 2)
-        Value.Truth(args(0).text.starts(args(1).text))
+        val (whole, prefix) = two
+        Value.Truth(whole.text.starts(prefix.text))
 
       case "contains" =>
-        arity(2, 2)
-        Value.Truth(args(0).text.contains(args(1).text))
+        val (whole, part) = two
+        Value.Truth(whole.text.contains(part.text))
 
       case "substring-before" =>
-        arity(2, 2)
-        val whole = args(0).text.s
-        val index = whole.indexOf(args(1).text.s)
+        val (subject, mark) = two
+        val whole = subject.text.s
+        val index = whole.indexOf(mark.text.s)
         Value.Textual(if index < 0 then t"" else whole.substring(0, index).nn.tt)
 
       case "substring-after" =>
-        arity(2, 2)
-        val whole = args(0).text.s
-        val part = args(1).text.s
+        val (subject, mark) = two
+        val whole = subject.text.s
+        val part = mark.text.s
         val index = whole.indexOf(part)
         Value.Textual(if index < 0 then t"" else whole.substring(index + part.length).nn.tt)
 
       case "substring" =>
-        arity(2, 3)
-        val whole = args(0).text.s
-        val start = xpathRound(args(1).number)
+        val (subject, from, extent) = arguments match
+          case subject :: from :: Nil           => (subject, from, Unset)
+          case subject :: from :: extent :: Nil => (subject, from, extent)
+          case _                                => misapplied
+
+        val whole = subject.text.s
+        val start = xpathRound(from.number)
 
         val limit =
-          if args.length == 3 then start + xpathRound(args(2).number) else Double.PositiveInfinity
+          extent.lay(Double.PositiveInfinity): extent => start + xpathRound(extent.number)
 
         val builder = TextBuilder()
         var position = 1
@@ -628,11 +642,9 @@ private[xylophone] object XPathEngine:
         Value.Textual(builder())
 
       case "string-length" =>
-        arity(0, 1)
         Value.Numeric(defaulted.text.length)
 
       case "normalize-space" =>
-        arity(0, 1)
         val whole = defaulted.text.s
         val builder = TextBuilder()
         var pending = false
@@ -653,10 +665,10 @@ private[xylophone] object XPathEngine:
         Value.Textual(builder())
 
       case "translate" =>
-        arity(3, 3)
-        val whole = args(0).text.s
-        val from = args(1).text.s
-        val to = args(2).text.s
+        val (whole, from, to) = arguments match
+          case subject :: from :: to :: Nil => (subject.text.s, from.text.s, to.text.s)
+          case _                            => misapplied
+
         val builder = TextBuilder()
         var index = 0
 
@@ -672,24 +684,21 @@ private[xylophone] object XPathEngine:
         Value.Textual(builder())
 
       case "boolean" =>
-        arity(1, 1)
-        Value.Truth(args.head.truth)
+        Value.Truth(one.truth)
 
       case "not" =>
-        arity(1, 1)
-        Value.Truth(!args.head.truth)
+        Value.Truth(!one.truth)
 
       case "true" =>
-        arity(0, 0)
+        none()
         Value.Truth(true)
 
       case "false" =>
-        arity(0, 0)
+        none()
         Value.Truth(false)
 
       case "lang" =>
-        arity(1, 1)
-        val wanted = args.head.text.lower
+        val wanted = one.text.lower
 
         val declared = (context.locus :: ancestorLoci(context.locus)).flatMap: locus =>
           locus.subject match
@@ -706,28 +715,23 @@ private[xylophone] object XPathEngine:
           . or(false)
 
       case "number" =>
-        arity(0, 1)
         Value.Numeric(defaulted.number)
 
       case "sum" =>
-        arity(1, 1)
         var total = 0.0
 
-        nodeSetArgument(args.head).foreach: locus => total += XPath.parseNumber(locus.stringValue)
+        nodeSetArgument(one).foreach: locus => total += XPath.parseNumber(locus.stringValue)
 
         Value.Numeric(total)
 
       case "floor" =>
-        arity(1, 1)
-        Value.Numeric(Math.floor(args.head.number))
+        Value.Numeric(Math.floor(one.number))
 
       case "ceiling" =>
-        arity(1, 1)
-        Value.Numeric(Math.ceil(args.head.number))
+        Value.Numeric(Math.ceil(one.number))
 
       case "round" =>
-        arity(1, 1)
-        Value.Numeric(xpathRound(args.head.number))
+        Value.Numeric(xpathRound(one.number))
 
       case _ =>
         abort(Error(Reason.UnknownFunction(name)))

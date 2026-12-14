@@ -1,0 +1,125 @@
+jiku 2 release
+
+@ 0 1 0 1f23a33ab60a94bc07444d62e82c5319
++     a `List[Subcompiler.Diagnostic]` instead of failing the build. A test can then assert that an invalid
+
+@ 1 1 0 0ce7505fab0b7967074f8384d4beda3a
++     . assert(_ == List(Subcompiler.Diagnostic.Reason.TypeMismatch))
+
+@ 0 2 0 12d69d95df72f1a4100ca1cd5700df46
++     must also be on the compile classpath, since `demilitarize` and `Subcompiler.Diagnostic`
++     are ordinary symbols. Soundness's own test modules add both.
+
+@ 0 3 0 1ffefa6596b6f4cd0b31363edddb4009
++     compilation, by code constructing the corresponding `Subcompiler.Diagnostic` values;
++     typing then sees only those constructions, so the build succeeds as long as nothing
++     outside a `demilitarize` block is wrong. `-Werror` is deliberately not propagated, so warnings are
+
+@ 0 1 0 00926f792c943ca1136942746871b560
++     compiler and nothing of Soundness's. `Subcompiler` and `demilitarize` are exported to the
+
+@ 0 1 0 057d0d63d42ebd960ee33c0f28dabf6e
++ refer larceny.Subcompiler
+
+@ 0 1 0 0766d37989e5476e1e8ffc5c995aea1a
++     `List[Subcompiler.Diagnostic]` of every diagnostic whose point lies inside `code`, in the order the
+
+@ 1 1 0 092a92ed42e834ba0bd737ac49eda9b2
++     . assert(_ == List(Subcompiler.Diagnostic.Reason.TypeMismatch))
+
+@ 0 73 0 17dc600cf87eb84d0f0f69b8a4b9e52f
+
+@ 0 1 0 0e95b289e60d5f0c1973b4564746b3d6
++       its captured `Subcompiler.Diagnostic`s.
+
+@ 0 2 0 106491663e55fe8d0b559129f3dd376c
++ entry .Subcompiler   the sub-compilation that compiles a source, and the diagnostics it collects
+
+@ 0 6 0 12fd3c11f7b4c0280d6237cb45ae80ff
++       Holds `Diagnostic`, the value `demilitarize` returns for each captured diagnostic. The
++       rest is not for direct use: `.compile` compiles a source with a fresh compiler,
++       collecting every diagnostic as a `Diagnostic`; given regions, it blanks each one
++       containing an error and recompiles until no new errors appear, so that one block's error
++       cannot hide another's diagnostics.
++   entry .Diagnostic   one diagnostic captured by `demilitarize`: its reason, message, position and severity
+
+@ 2 0 0 1ac60320c74122f61c7f53034d36731b
++         A case class describing a single compiler error, warning or informational message from
++         within a `demilitarize` block. `#reason` is the compiler's own message identifier, as a
++         `Diagnostic.Reason`, which is the most robust thing to assert on; `#message` is its
++         full text; `#focus` is the source text the diagnostic spans; and `#importance` says
++         whether it is an error, a warning or information.
++
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++
++         @deprecated("superseded by `current`", "0.1.0")
++         def obsolete(): Int = 42
++
++         test(m"a deprecation warning names the deprecated method"):
++           demilitarize:
++             obsolete()
++           . map(_.message)
++         . assert(_.exists(_.contains("obsolete")))
++         ```
++
++         Positions are taken from the user's source even for a diagnostic raised inside an
++         inline or macro expansion: the plugin takes the narrowest position in the compilation
++         unit which lies within the call site, so `#focus` is, for example, the bad splice in an
++         interpolator rather than the whole literal.
++     refer larceny.demilitarize
++       refer larceny.Subcompiler.Diagnostic.Reason
++     entry .apply   a `Diagnostic` from a reason ordinal, message, focus, start, offset and severity level
++         The form the plugin generates. An ordinal newer than `Subcompiler.Diagnostic.Reason` knows becomes
++         `NoExplanation`, and a level outside the known range an `Error`, so that a diagnostic
++         from a newer compiler is still captured rather than silently dropped.
++     entry .Importance   the severity of a captured diagnostic: `Info`, `Warning` or `Error`
++       detail
++           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
++           `anthology.Importance`'s are. It is restated here because the plugin depends on
++           nothing of Soundness's.
++       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
++     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`
++       detail
++           An enum with one case for each of the Scala 3 compiler's `ErrorMessageID`s, in the
++           same order, so that a captured diagnostic can be matched by kind rather than by the
++           wording of its message: `TypeMismatch`, `NotAMember`, `MissingImplicitArgument`,
++           `AmbiguousOverload`, `PatternMatchExhaustivity`, `MatchCaseUnreachable`, and so on.
++           `NoExplanation` is the reason of a diagnostic with no specific identifier, which
++           includes every error a macro raises with `halt` and every `compiletime.error`. The
++           cases marked _old_ in the source are retired identifiers kept for their position.
++
++           ```scala fuel
++           typecheck
++           ##
++           import soundness.*
++
++           test(m"a missing member is reported by its reason"):
++             demilitarize:
++               t"text".noSuchMember
++             . map(_.reason)
++           . assert(_ == List(Subcompiler.Diagnostic.Reason.NotAMember))
++           ```
++     entry .Id   an extractor matching a `Diagnostic` by its `Diagnostic.Reason`
++         `case Subcompiler.Diagnostic.Id(reason) =>` binds the error's reason; it always
++         matches. It was formerly `CompileError.Id`, and before that the separate type
++         `CompileErrorId`.
++     entry #reason   the compiler's identifier for the kind of diagnostic, as a `Diagnostic.Reason`
++     entry #message   the full text of the diagnostic, as the compiler wrote it
++     entry #focus   the source text spanned by the diagnostic's position
++     entry #start   the offset in the source file at which the diagnostic's span starts
++     entry #offset   the distance of the diagnostic's point from the start of its span
++     entry #importance   whether the diagnostic is an error, a warning or information
++     entry #point   the offset in the source file of the diagnostic's point: `#start` plus `#offset`
++     entry #warning   whether the diagnostic is a warning
++     entry #error   whether the diagnostic is an error
++   entry .compile   compiles a source and returns its diagnostics as `Diagnostic`s
++     hidden
++   entry .CustomReporter   the compiler reporter which records diagnostics as `Diagnostic`s
++     hidden
++     detail
+
+@ 0 1 0 1be151b493e44ae61db97830b2fbc77e
++     entry #doReport   records one diagnostic as a `Diagnostic`

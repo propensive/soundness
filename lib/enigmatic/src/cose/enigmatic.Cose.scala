@@ -46,6 +46,7 @@ import prepositional.*
 import rudiments.*
 import turbulence.*
 import vacuous.*
+import murmuration.to
 
 object Cose:
   // Serialises a COSE message to its CBOR-tagged wire form, as `cose.in[Data]`. Bounded by
@@ -370,7 +371,7 @@ object Cose:
         case AlgorithmMismatch(want, got) =>
           m"expected COSE algorithm $want but found $got"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case MalformedStructure                              extends Reason(1)
       case UnknownTag(tag: Long)                           extends Reason(2)
       case UnsupportedAlgorithm(id: Long)                  extends Reason(3)
@@ -386,6 +387,7 @@ object Cose:
 
   // CoseRecipient → Cose.Recipient
   case class Recipient(protectedHeader: Data, unprotectedHeader: Cbor, authentication: Data)
+  derives Discernible
 
   // CoseVerifier → Cose.Verifier
   // Counterpart to Cose.Authenticator. Selects how the public/symmetric key is

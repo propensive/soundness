@@ -53,7 +53,7 @@ import backstops.silentBackstop
 import probates.cancelProbate
 
 import Shell.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Tests extends Suite("terminal", m"Profanity Tests"):
   def run(): Unit =
@@ -140,7 +140,7 @@ object Tests extends Suite("terminal", m"Profanity Tests"):
           // fixture emits `GOT:` and never `RESULT:`, so the old `RESULT:`-first
           // probe always burnt the full timeout before falling back to `GOT:`.
           waitFor(marker)
-          Pane.screenshot().screen.stdlib.join(t"\n")
+          Pane.screenshot().screen.join(t"\n")
 
       launcher.sandbox:
         // Warmup run to spawn the daemon and avoid timing flake on the first real test

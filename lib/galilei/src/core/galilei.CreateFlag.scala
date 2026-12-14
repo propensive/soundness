@@ -36,5 +36,5 @@ package galilei
 // missing, or which already exists, is an error unless `Parents` or `Replace` (respectively)
 // says otherwise — the caller states destructive intent at the call site, rather than
 // through option imports.
-enum CreateFlag:
+enum CreateFlag derives Discernible:
   case Parents, Replace

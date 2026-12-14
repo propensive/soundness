@@ -37,6 +37,7 @@ import contingency.*
 import distillate.*
 import gossamer.*
 import prepositional.*
+import rudiments.*
 import spectacular.*
 import vacuous.*
 
@@ -44,6 +45,8 @@ import vacuous.*
 // (`S-1-5-…`) on Windows. Carried as text because the two forms share no numeric
 // representation; `unix` and `sid` read the form that applies.
 object UserId:
+  given discernible: UserId is Discernible = summon[Text is Discernible]
+
   def apply(text: Text): UserId = text
 
   given showable: UserId is Showable = _.text

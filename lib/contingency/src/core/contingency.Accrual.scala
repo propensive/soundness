@@ -84,14 +84,16 @@ object Accrual:
       val before = accumulated
       val result = try block catch case _: Exception => Unset
 
-      if accumulated != before then
+      if !Universal.eq(accumulated, before) then
         accrued() = before
         Unset
       else
         result
 
     def accumulated: accrual = accrued()
-    def changed: Boolean = accumulated != initial
+    // By which object the accrual is: an exception has no equality of its own, and each error
+    // folded in makes a new accrual.
+    def changed: Boolean = !Universal.eq(accumulated, initial)
 
   extension [accrual <: Hazard, lambda[_]](inline accrual: Accrual[accrual, lambda])
     inline def protect[result](inline body: lambda[result])

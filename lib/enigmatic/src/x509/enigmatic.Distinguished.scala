@@ -123,4 +123,4 @@ case class Distinguished
     locality:           Optional[Text] = Unset,
     state:              Optional[Text] = Unset,
     country:            Optional[Text] = Unset,
-    email:              Optional[Text] = Unset )
+    email:              Optional[Text] = Unset ) derives Discernible

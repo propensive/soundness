@@ -89,7 +89,7 @@ object protointernal:
     case Literal(text: String)
     case Hole(index: Int)
 
-  def refined(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Url[Label]] =
+  def refined(context: Term of StringContext, insertions: Term of Variadic[Any]): Macro[Url[Label]] =
     import unsafeExceptions.canThrowAny
 
     val parts: List[String] =
@@ -102,7 +102,7 @@ object protointernal:
       Interpolation.literalOrigins(context, parts.length).stdlib.toList
 
     val insertionTerms: List[Term of Any] = insertions.absolve match
-      case Term.Varargs(terms) => proscenium.List.iterator(terms).toList
+      case Term.Variadic(terms) => proscenium.List.iterator(terms).toList
 
     // Each substitution as the `Url.Fragment` its `Insertion` makes of it, and the text which
     // stands for it while the literal is checked: a substitution declares that text as its

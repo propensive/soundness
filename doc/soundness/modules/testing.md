@@ -281,9 +281,9 @@ The plugin runs after parsing, but before typechecking. When it finds a `demilit
 in the untyped code, it starts a *separate* compilation of the same file, on the same
 classpath, but without the plugin, and expects it to fail. The errors which fall inside the
 block are captured. In the main compilation, they are replaced by code which constructs the
-corresponding `CompileError` values. Typechecking then sees only those constructions, and
-never the erroneous code, so the build succeeds, so long as nothing outside a `demilitarize`
-block is wrong.
+corresponding `Subcompiler.Diagnostic` values. Typechecking then sees only those
+constructions, and never the erroneous code, so the build succeeds, so long as nothing
+outside a `demilitarize` block is wrong.
 
 One consequence is worth knowing. An error in an early phase of the compiler can stop later
 phases from running, so errors which would have come from those phases go uncaptured on the

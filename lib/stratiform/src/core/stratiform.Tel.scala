@@ -44,7 +44,7 @@ import anticipation.*
 import aperture.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import denominative.{Span, z}
 import distillate.*
 import fulminate.*
@@ -57,6 +57,7 @@ import turbulence.*
 import vacuous.*
 import wisteria.*
 import zephyrine.*
+import murmuration.to
 
 // Presentation model from §17 of the TEL specification. The Scala AST is
 // structurally identical to the reference implementation's AST so that
@@ -109,7 +110,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // position tracking (hence no `positionIndex`) leaves `span` empty and the
   // success path pays nothing.
   case class Focus(pointer: Telp = Telp.Root, span: Span = Span.empty)
-  derives CanEqual:
+  derives Discernible:
     def withSpan(tel: Tel): Focus = copy(span = tel.locate(pointer).lay(Span.empty)(_.span))
 
     def withKeySpan(tel: Tel): Focus =
@@ -173,7 +174,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // decodes through its text codec and so is `Scalar`, and non-singleton
   // sums are `Struct` even where a schema's all-Flag select would be
   // atom-assignable.
-  enum Nature:
+  enum Nature derives Discernible:
     case Scalar, Flag, Struct
 
   object Encodable:
@@ -498,7 +499,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // trigger stays opt-in) and by the `Tel.Field` given in `Tel2` (elements
     // resolve through the fallback chain). Sealed per the codec-thunk
     // pattern: a by-name parameter cannot be named in a capture set.
-    def iterable[collection <: Iterable, element]
+    def iterable[collection[_], element]
       ( field: => (element is Tel.Parsing)^ )
       ( using factory: Factory[element, collection[element]], tactic: Tactic[Tel.Error] )
     :   collection[element] is Tel.Parsable =
@@ -1253,7 +1254,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     private def keywordMap(parent: Tels.Struct, schema: Tels)
     :   Map[Text, KeywordEntry] raises Tel.Error =
 
-      val builder = scala.collection.mutable.LinkedHashMap.empty[Text, KeywordEntry]
+      val builder = Registry[Text, KeywordEntry]()
       var idx = 0
       var flatIdx = 0
 
@@ -1283,7 +1284,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
         idx += 1
 
-      builder.to(Map)
+      Map.freeze(builder)
 
     private def atomAssignable(member: Tels.Member, schema: Tels): Boolean raises Tel.Error =
       member match
@@ -1462,12 +1463,12 @@ object Tel extends Tel2, TelMutation, TelRevision:
       val km = keywordMap(parent, schema)
       val results = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
       var currentMember = -1
-      val seenMembers = scala.collection.mutable.HashSet.empty[Int]
+      val seenMembers = Pool[Int]()
 
       // How many compounds of each keyword have been seen so far among these
       // siblings, keyed by the keyword's flat index: the next one's occurrence
       // index, when its member is repeatable.
-      val occurrences = scala.collection.mutable.HashMap.empty[Int, Int]
+      val occurrences = Registry[Int, Int]()
 
       compounds.extent.each: i =>
         val compound = compounds(i)
@@ -1483,7 +1484,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         // single occurrence, and an unknown keyword, take no index.
         val occurrence: Optional[Int] = entry match
           case entry: KeywordEntry if repeatableOf(entry.member) =>
-            val index = occurrences.getOrElse(entry.flatIndex, 0)
+            val index = occurrences.fetch(entry.flatIndex, 0)
             occurrences(entry.flatIndex) = index + 1
             index
 
@@ -1509,9 +1510,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
               // E309, reported once per returned-to run; the child is still
               // assigned.
               if entry.ordinal != currentMember then
-                if currentMember >= 0 then seenMembers += currentMember
+                if currentMember >= 0 then seenMembers.add(currentMember)
 
-                if seenMembers.contains(entry.ordinal)
+                if seenMembers.has(entry.ordinal)
                 then recoverNode(Reason.MembersNonContiguous)(())
 
                 currentMember = entry.ordinal
@@ -1531,8 +1532,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
     :   Array[Tel.Element]^{} raises Tel.Error tracks Tel.Focus =
 
       val results = scala.collection.mutable.ArrayBuffer.empty[Tel.Element]
-      results ++= atomElements.stdlib
-      results ++= childElements.stdlib
+      atomElements.each(results += _)
+      childElements.each(results += _)
 
       def flatWidth(member: Tels.Member): Int = member match
         case _: Tels.Field      => 1
@@ -1603,7 +1604,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // a keyed child whose key field is absent with no default simply has
       // no key Value and is excluded. Self-contained per §19.5: record and
       // continue, treating the duplicate as present.
-      val seenKeys = scala.collection.mutable.HashSet.empty[Text]
+      val seenKeys = Pool[Text]()
 
       def keyValueOf(element: Tel.Element): Optional[Text] = element match
         case node: Tel.Element.Node => resolveType(node.elementType, schema) match
@@ -1665,7 +1666,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
           if idx >= flatStart && idx < flatStart + width then
             keyValueOf(element).let: keyValue =>
-              if !seenKeys.add(keyValue) then
+              if !seenKeys.admit(keyValue) then
                 focus({
                   val base = prior.let(_.pointer).or(Telp.Root)
                   Tel.Focus(base.prepend(keywordAt(idx)))
@@ -1765,7 +1766,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       case Scalar(method: Text, value: Text)
       case Struct(method: Text, element: Tel.Element.Node)
 
-    enum Diagnostic:
+    enum Diagnostic derives Discernible:
       case Scalar
         ( message: Text,
           span:    Optional[(Int, Int)] = Unset )
@@ -1774,7 +1775,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         ( message: Text,
           fields:  Map[Text, Diagnostic] = Map.empty )
 
-    enum Response:
+    enum Response derives Discernible:
       case Valid
       case Invalid(diagnostic: Diagnostic)
 
@@ -1887,7 +1888,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       case Bytes(data: Data)
       case Invalid(message: Text)
 
-    enum Decoded:
+    enum Decoded derives Discernible:
       case Value(text: Text)
       case Failure(message: Text)
 
@@ -1927,11 +1928,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // resolved at most once per run, a cached `Unset` recording a
     // definitive "unknown name" answer.
     final class Resolver(bindings: Bindings):
-      private val cache =
-        scala.collection.mutable.HashMap.empty[Text, Optional[Tel.Codec]]
+      private val cache: Registry.Shared[Text, Optional[Tel.Codec]] = Registry.Shared()
 
+      // The binding is looked up outside the cache's block, which it might otherwise enter.
       def apply(name: Text): Optional[Tel.Codec] =
-        cache.getOrElseUpdate(name, bindings(name))
+        if cache(_.defines(name)) then cache(_.fetch(name, Unset)) else
+          val resolved = bindings(name)
+          cache(_(name) = resolved)
+          resolved
 
     // BinTEL §8.4 `base-256`: the accepted texts are the BASE-256 strings
     // (including the empty string); `encode` is the BASE-256 decoder and
@@ -2018,7 +2022,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // BASE-256 text.
     def apply(data: Data)(using Tactic[Bintel.Error], Tactic[Error]): Acceptance =
       val body: Data =
-        if data.stdlib.startsWith(Bintel.magic.stdlib) then
+        if data.starts(Bintel.magic) then
           val framed = Bintel.unframe(data)
 
           if !sameBytes(framed.signature, signatureData)
@@ -2191,6 +2195,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
                 composition match
                   case _ :: further => further.each: hash =>
                     if !includes(chosen, hash) && permitted(hash) then
+                      // each candidate is a composition of its own, tried and kept or dropped,
+                      // and a composition has few layers
+                      import proscenium.dysasymptotics.linearEdit
                       val candidate = chosen :+ hash
 
                       safely(held.compose(candidate)).let: schema =>
@@ -2275,6 +2282,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
         val extra = lineage[format](nameOf[format])(using schematic)
         val added = alternative(extra, selfContained, anyPublished)
 
+        // one format joins the few already accepted
+        import proscenium.dysasymptotics.linearEdit
+
         new Typed[Tuple.Append[formats, format]]
           ( Acceptance(acceptance.alternatives :+ added),
             lineages :+ extra,
@@ -2340,11 +2350,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // Every compound keyword of a document, at any depth.
     private[stratiform] def keywords(document: Tel): scala.collection.immutable.Set[Text] =
-      document.childCompounds.stdlib.toList.flatMap: compound =>
-        val child = Tel.make(compound)
-        keywords(child) + child.keyword
+      val found = scala.collection.immutable.Set.newBuilder[Text]
 
-      . toSet
+      document.childCompounds.each: compound =>
+        val child = Tel.make(compound)
+        found ++= keywords(child)
+        found += child.keyword
+
+      found.result()
 
     // Whether serving a document under `component` would break it: a layer which excludes a
     // variant whose keyword the document uses (a case its type retracts from the layer). The
@@ -2421,7 +2434,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
       ( schema:        Signature,
         selfContained: Boolean         = false,
         anyPublished:  Boolean         = false,
-        components:    List[Component] = Nil ):
+        components:    List[Component] = Nil )
+    derives Discernible:
 
       // The `accept` line. Member order is load-bearing (§8.4): the schema
       // is the first atom, the flags follow, and every remaining atom is a
@@ -2444,6 +2458,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // `0x79`. Which hashes it names is a question for a library holding
     // them (`SchemaSignature.decode`), not for the value.
     object Signature:
+      // The count is read from the bytes, which are therefore the whole of a signature.
+      given discernible: Signature is Discernible = Discernible.by[Signature](_.data)
+
       given showable: Signature is Showable = signature => t"Signature(${signature.text})"
 
       def parse(data: Data): Optional[Signature] =
@@ -2459,17 +2476,13 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       def text: Text = Base256.encode(data)
 
-      override def equals(that: Any): Boolean = that match
-        case that: Signature => sameBytes(data, that.data)
-        case _               => false
-
-      override def hashCode: Int = java.util.Arrays.hashCode(Array.unsafeJvm(data))
-
     // A further component of the base's lineage — a layer or an atom — named
     // by its 32-byte hash or by a prefix of it at least four bytes long. A
     // prefix denotes the one component of the writer's lineage whose hash
     // begins with it; one matching none or several denotes nothing (§8.4).
     object Component:
+      given discernible: Component is Discernible = Discernible.by[Component](_.prefix)
+
       given showable: Component is Showable = component => t"Component(${component.text})"
 
       def parse(data: Data): Optional[Component] =
@@ -2483,12 +2496,6 @@ object Tel extends Tel2, TelMutation, TelRevision:
       def full: Boolean = prefix.length == 32
 
       def text: Text = Base256.encode(prefix)
-
-      override def equals(that: Any): Boolean = that match
-        case that: Component => sameBytes(prefix, that.prefix)
-        case _               => false
-
-      override def hashCode: Int = java.util.Arrays.hashCode(Array.unsafeJvm(prefix))
 
     object Error:
       object Reason:
@@ -2508,7 +2515,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           case Unread =>
             m"no alternative's schema is a supertype of the document's composed schema"
 
-      enum Reason(val number: Int) extends Clarification:
+      enum Reason(val number: Int) extends Clarification derives Discernible:
         // Not 33 or `37 + 2·(n − 2)` bytes, or not XORing to `0x79`.
         case MalformedSignature(length: Int) extends Reason(1)
         case ComponentLength(length: Int)    extends Reason(2)
@@ -2535,7 +2542,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // acceptance), read by `Acceptance(data)` and written by `framed`/`bintel`;
   // and BASE-256 of the bare form, read by `Acceptance(text)` and written by
   // `text`. Whichever form travels, `valueHash` is that of the bare form.
-  case class Acceptance(alternatives: List[Acceptance.Alternative]):
+  case class Acceptance(alternatives: List[Acceptance.Alternative]) derives Discernible:
 
     // The text form, rendered. A member rather than only the `Encodable`'s extension: nested in
     // `Tel`, the type's implicit scope also holds `Tel`'s derived `Tel.Encodable` givens, whose
@@ -2590,7 +2597,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
   // Semantic model from §18.2 of the TEL specification — the result
   // of applying type assignment (§20.2) to the presentation model.
-  sealed trait Element
+  sealed trait Element derives Discernible
 
   object Pointer:
     case class Step(keyword: Text, index: Optional[Int])
@@ -2607,19 +2614,23 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // first" (index 0).
   case class Pointer(steps: Array[Pointer.Step]^{}):
     def / (keyword: Text): Pointer =
+      // a pointer is as short as the document is deep
+      import proscenium.dysasymptotics.linearEdit
       Pointer(steps :+ Pointer.Step(keyword, Unset))
 
     def / (keyword: Text, index: Int): Pointer =
+      // a pointer is as short as the document is deep
+      import proscenium.dysasymptotics.linearEdit
       Pointer(steps :+ Pointer.Step(keyword, index))
 
     def isEmpty: Boolean = steps.length == 0
 
-  enum LineEndings:
+  enum LineEndings derives Discernible:
     case Lf, Crlf
 
   object Pragma:
     object Reference:
-      enum Selector:
+      enum Selector derives Discernible:
         case Version(major: Int, minor: Int, patch: Int)
         case Tag(name: Text)
 
@@ -2709,7 +2720,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // A LIRA schema reference (§8.1): `domain/name[:selector]`, where a
     // selector names a published release by version or tag and a bare
     // reference is a local-only development handle.
-    case class Reference(domain: Text, name: Text, selector: Optional[Reference.Selector]):
+    case class Reference(domain: Text, name: Text, selector: Optional[Reference.Selector])
+    derives Discernible:
       def text: Text = t"$domain/$name${selector.lay(t"") { s => t":${s.text}" }}"
 
       // Whether this is the built-in `tels` meta-schema's coordinate,
@@ -2816,6 +2828,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
   object Atom:
     object Inline:
+      // The text an atom decodes to, wherever its bytes are kept, and the spaces before it.
+      given discernible: Inline is Discernible =
+        Discernible.by[Inline](_.text, _.precedingSpaces)
+
       given showable: Inline is Showable = atom => t"Inline(${atom.text},${atom.precedingSpaces})"
 
       def apply(text: Text, precedingSpaces: Int): Inline =
@@ -2887,12 +2903,6 @@ object Tel extends Tel2, TelMutation, TelRevision:
       private[stratiform] def vacant: Boolean =
         val t = _text
         if t == null then byteLen == 0 else t.isEmpty
-
-      override def equals(other: Any): Boolean = other match
-        case o: Inline => text == o.text && precedingSpaces == o.precedingSpaces
-        case _         => false
-
-      override def hashCode: Int = text.## * 31 + precedingSpaces
 
     case class Source(text: Text)                       extends Atom
     case class Literal(delimiter: Text, text: Text)     extends Atom
@@ -3187,7 +3197,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // and the source region to highlight — the inline-atom run when the
   // coordinate falls within it, the keyword otherwise (the same two regions
   // `locate` and `locateKey` name).
-  case class Enclosure(path: Telp, position: Tel.Error.Position) derives CanEqual
+  case class Enclosure(path: Telp, position: Tel.Error.Position) derives Discernible
 
   // The reverse of `walkIndex` (#1463): resolve a 1-indexed source coordinate
   // to the innermost compound enclosing it. Descriptors are laid out in
@@ -3479,12 +3489,12 @@ object Tel extends Tel2, TelMutation, TelRevision:
     Universal.cast[list[element] is Tel.Parsable]:
       Tel.Parsable.iterable[scala.collection.immutable.List, element](parsable)
 
-  given setParsable: [set <: Set, element]
+  given setParsable: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Tel.Error] )
   =>  ( parsable: => (element is Tel.Parsable)^ )
   =>  set[element] is Tel.Parsable =
     Universal.cast[set[element] is Tel.Parsable]:
-      Tel.Parsable.iterable[scala.collection.immutable.Set, element](parsable)
+      Tel.Parsable.iterable[Set, element](parsable)
 
   given seriesParsable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Tel.Error] )
@@ -3909,6 +3919,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
     ( blocks: Array[Block]^{}, keyword: Text, compound: Compound )
   :   Array[Block]^{} =
 
+    // One compound is replaced or added in a document that is otherwise kept: the blocks and one
+    // block's compounds are copied once each.
+    import proscenium.dysasymptotics.linearEdit
+
     var replaced: Optional[Array[Block]^{}] = Unset
 
     blocks.extent.each: index =>
@@ -3940,6 +3954,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       if index >= base && index < base + compounds.length
       then
+        // one compound is replaced in the one block which holds it
+        import proscenium.dysasymptotics.linearEdit
+
         block.copy
           ( compounds =
               compounds.define
@@ -7944,7 +7961,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         column:              Int,
         override val offset: Optional[Int] = Unset,
         override val length: Optional[Int] = Unset )
-    extends Format.Position derives CanEqual:
+    extends Format.Position derives Discernible:
       def describe: Text = t"line $line, column $column"
 
       override def span: Span =
@@ -8197,7 +8214,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         case Absent | NotScalar(_, _) | NestingLimitExceeded =>
           Unset
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case BomPresent              extends Reason(101)
       case PragmaNotFirst          extends Reason(102)
       case PragmaTooLong           extends Reason(103)
@@ -8324,7 +8341,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
   // TelFlag → Tel.Flag
   // Flags for `open[Tel]`.
-  enum Flag:
+  enum Flag derives Discernible:
     // Serialize and write back on scope close even when no mutation was
     // applied: a canonicalizing rewrite of the source.
     case Force

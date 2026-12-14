@@ -49,6 +49,7 @@ import rudiments.*
 import turbulence.*
 import vacuous.*
 import wisteria.*
+import murmuration.to
 
 // Phase-2 encode/decode typeclasses and Wisteria derivation. Mirrors
 // jacinta.Json2 / DecodableDerivation / EncodableDerivation but produces
@@ -164,12 +165,12 @@ trait Tel2 extends Tel3:
     Universal.cast[list[element] is Tel.Field]:
       Tel.Field(Tel.Parsable.iterable[scala.collection.immutable.List, element](field))
 
-  given fieldSet: [set <: Set, element]
+  given fieldSet: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Tel.Error] )
   =>  ( field: => (element is Tel.Field)^ )
   =>  set[element] is Tel.Field =
     Universal.cast[set[element] is Tel.Field]:
-      Tel.Field(Tel.Parsable.iterable[scala.collection.immutable.Set, element](field))
+      Tel.Field(Tel.Parsable.iterable[Set, element](field))
 
   given fieldSeries: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Tel.Error] )
@@ -825,12 +826,11 @@ trait Tel2 extends Tel3:
     RepeatedDecodable[list[element], element]
       ( element0, () => scala.collection.immutable.List.newBuilder[element] )
 
-  given setDecodable: [set <: Set, element]
+  given setDecodable: [set <: Set, element: Discernible]
   =>  ( element0: => (element is Tel.Decodable)^ )
   =>  Tactic[Tel.Error]
   =>  ( (set[element] is Tel.Decodable)^{element0} ) =
-    RepeatedDecodable[set[element], element]
-      ( element0, () => scala.collection.immutable.Set.newBuilder[element] )
+    RepeatedDecodable[set[element], element](element0, () => Set.gathering[element].newBuilder)
 
   given seriesDecodable: [sequence <: Sequence, element]
   =>  ( element0: => (element is Tel.Decodable)^ )
@@ -852,7 +852,7 @@ trait Tel2 extends Tel3:
 
       Tel.compound(t"", Array.empty, entryList.to[Array])
 
-  given mapDecodable: [key, value]
+  given mapDecodable: [key: Discernible, value]
   =>  ( keyCodec:   (key is Tel.Decodable)^,
         valueCodec: (value is Tel.Decodable)^,
         tactic:     Tactic[Tel.Error] )

@@ -39,13 +39,14 @@ import scala.language.unsafeNulls
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import gossamer.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
+import murmuration.to
 
 import Ratel.{Extent, Tree}
 import RatelLayout.{Entry, Kind, Payload, Slot}

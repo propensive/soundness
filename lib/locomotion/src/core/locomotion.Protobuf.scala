@@ -60,6 +60,7 @@ import zephyrine.*
 
 import Protobuf.Error.Reason
 import fulminate.*
+import murmuration.to
 
 trait Protobuf2:
   this: Protobuf.type =>
@@ -95,14 +96,18 @@ trait Protobuf2:
   given aliasSetEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^ )
   =>  ( (set[element] is Encodable in Protobuf)^ ) =
-    Universal.cast[(set[element] is Encodable in Protobuf)^]:
-      listEncodable[scala.collection.immutable.Set, element]
+    // A `Set` is no standard-library collection, so it is encoded through its view.
+    val inner = listEncodable[scala.collection.immutable.Set, element]
+    val outer: (Set[element] is Encodable in Protobuf)^{encodable} =
+      set => inner.encoded(set.stdlib)
 
-  given aliasSetDecodable: [set <: Set, element]
+    Universal.cast[(set[element] is Encodable in Protobuf)^](outer)
+
+  given aliasSetDecodable: [set <: Set, element: Discernible]
   =>  ( decodable: => (element is Decodable in Protobuf)^ )
   =>  ( (set[element] is Decodable in Protobuf)^ ) =
     Universal.cast[(set[element] is Decodable in Protobuf)^]:
-      listDecodable[scala.collection.immutable.Set, element]
+      listDecodableOf[Set, element]
 
   given aliasSeriesEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^ )
@@ -143,9 +148,9 @@ trait Protobuf2:
 
       // A single in-memory block — the common case — is decoded in place, not copied.
       def aggregate(bytes: Chain[Data]): value in Protobuf =
-        val message =
-          if !bytes.nil && Chain.tail(bytes).nil then Protobuf.message(Chain.head(bytes))
-          else Protobuf.message(Aggregable.bytesData.aggregate(bytes))
+        val message = bytes match
+          case block #:: rest if rest.nil => Protobuf.message(block)
+          case _                          => Protobuf.message(Aggregable.bytesData.aggregate(bytes))
 
         Universal.cast[value in Protobuf](message.as[value])
 
@@ -197,6 +202,14 @@ trait Protobuf2:
   =>  ( factory: Factory[element, collection[element]] )
   =>  ( decodable: => (element is Decodable in Protobuf)^ )
   =>  ( (collection[element] is Decodable in Protobuf)^{decodable} ) =
+    listDecodableOf[collection, element]
+
+  // The same for any type that can be built one element at a time, which a `Set`, being
+  // no standard-library collection, is as well.
+  private def listDecodableOf[collection[_], element]
+    ( using factory: Factory[element, collection[element]] )
+    ( using decodable: => (element is Decodable in Protobuf)^ )
+  :   ( (collection[element] is Decodable in Protobuf)^{decodable} ) =
     // An honest capability, as `listEncodable` above.
     protobuf =>
       val builder = factory.newBuilder
@@ -806,6 +819,16 @@ object Protobuf extends Protobuf1:
         packable:  element is Packable )
   =>  ( tactic: Tactic[Protobuf.Error] )
   =>  ( (collection[element] is Decodable in Protobuf)^{tactic, decodable} ) =
+    packedDecodableOf[collection, element]
+
+  // The same for any type that can be built one element at a time, which a `Set`, being
+  // no standard-library collection, is as well.
+  private def packedDecodableOf[collection[_], element]
+    ( using factory:   Factory[element, collection[element]],
+            decodable: => (element is Decodable in Protobuf)^,
+            packable:  element is Packable )
+    ( using tactic: Tactic[Protobuf.Error] )
+  :   ( (collection[element] is Decodable in Protobuf)^{tactic, decodable} ) =
     // An honest capability, as `listEncodable` above.
     protobuf =>
       val builder = factory.newBuilder
@@ -841,15 +864,18 @@ object Protobuf extends Protobuf1:
   given packedSetEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^, packable: element is Packable )
   =>  ( (set[element] is Encodable in Protobuf)^ ) =
-    Universal.cast[(set[element] is Encodable in Protobuf)^]:
-      packedEncodable[scala.collection.immutable.Set, element]
+    val inner = packedEncodable[scala.collection.immutable.Set, element]
+    val outer: (Set[element] is Encodable in Protobuf)^{encodable} =
+      set => inner.encoded(set.stdlib)
 
-  given packedSetDecodable: [set <: Set, element]
+    Universal.cast[(set[element] is Encodable in Protobuf)^](outer)
+
+  given packedSetDecodable: [set <: Set, element: Discernible]
   =>  ( decodable: => (element is Decodable in Protobuf)^, packable: element is Packable )
   =>  ( tactic: Tactic[Protobuf.Error] )
   =>  ( (set[element] is Decodable in Protobuf)^{tactic} ) =
     Universal.cast[(set[element] is Decodable in Protobuf)^{tactic}]:
-      packedDecodable[scala.collection.immutable.Set, element]
+      packedDecodableOf[Set, element]
 
   given packedSeriesEncodable: [sequence <: Sequence, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^, packable: element is Packable )
@@ -945,7 +971,7 @@ object Protobuf extends Protobuf1:
 
         Repeated(entries)
 
-  given mapDecodable: [key, value]
+  given mapDecodable: [key: Discernible, value]
   =>  ( keyDecodable:   => (key is Decodable in Protobuf)^,
         valueDecodable: => (value is Decodable in Protobuf)^ )
   =>  ( tactic: Tactic[Protobuf.Error] )
@@ -970,7 +996,7 @@ object Protobuf extends Protobuf1:
         // Each number is computed exactly as `fieldNumbers` would, from the field's own label
         // and index — no map lookup whose totality would need asserting.
         val numbers: Array[Int]^{} = fields(value):
-          [field0] => _ => annotated(label).let(_.stdlib.head.number).or(index + 1)
+          [field0] => _ => annotated(label).let(_.head).let(_.number).or(index + 1)
 
         val wires: Array[Protobuf]^{} = fields(value):
           [field0] => fieldValue => contextual.encode(fieldValue)
@@ -1007,7 +1033,7 @@ object Protobuf extends Protobuf1:
 
           build[derivation]:
             [field0] => context =>
-              val wire = table(annotated(label).let(_.stdlib.head.number).or(index + 1))
+              val wire = table(annotated(label).let(_.head).let(_.number).or(index + 1))
 
               if wire.isAbsent then default.or(context.decoded(Protobuf.Absent))
               else context.decoded(wire) }
@@ -1051,7 +1077,7 @@ object Protobuf extends Protobuf1:
     // each decoded with a fresh parser over their own payload slice, so only the
     // top-level message's offsets are absolute. `MissingField` is a semantic
     // (decode-level) failure and carries no offset.
-    enum Reason:
+    enum Reason derives Discernible:
       case Truncated(offset: Int)
       case MalformedVarint(offset: Int)
       case UnexpectedWireType(found: Int, offset: Int)
@@ -1060,6 +1086,7 @@ object Protobuf extends Protobuf1:
 
   case class Error(reason: Protobuf.Error.Reason)(using Diagnostics)
   extends fulminate.Error(111, 1, 0)(m"the protobuf data was not valid: $reason")
+  derives Discernible
 
 // A single Protocol Buffers wire value, tagged with its wire type — the `Form` of
 // `Encodable`/`Decodable in Protobuf`. `Repeated` carries every occurrence of a

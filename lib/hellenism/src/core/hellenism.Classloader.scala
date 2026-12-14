@@ -47,7 +47,7 @@ object Classloader:
   // How a classloader built over a classpath resolves a name which both it and its parent
   // offer: the JVM's own order, deferring to the parent, or the reverse, preferring its own
   // entries, so that a plugin's versions of shared libraries are isolated from its host's.
-  enum Delegation:
+  enum Delegation derives Discernible:
     case Deferential, Preferential
 
 class Classloader(val java: ClassLoader) extends Findable:

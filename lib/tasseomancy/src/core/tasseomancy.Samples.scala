@@ -35,6 +35,7 @@ package tasseomancy
 import anticipation.*
 import rudiments.*
 import spectacular.*
+import murmuration.to
 
 object Samples:
   def apply[name: Showable, y](name: name)(values: y*): Samples[y] =
@@ -43,4 +44,4 @@ object Samples:
 // Raw measurements under one name, before any summary: what a histogram bins and a box plot
 // summarizes.
 case class Samples[y](name: Text, values: Sequence[y]):
-  def add(value: y): Samples[y] = Samples(name, Sequence.append(values, value))
+  def add(value: y): Samples[y] = Samples(name, values :+ value)

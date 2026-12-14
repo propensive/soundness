@@ -45,11 +45,12 @@ import prepositional.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 // Kotlin metadata declares a member's parameters and default flags as short, declaration-sized
 // lists, read positionally against the arity the metadata itself supplies, so `size`, `skip` and
 // indexed access on `List` are acknowledged as linear here.
-import denominative.dysasymptotics.{linearAccess, linearSize}
+import proscenium.dysasymptotics.{linearAccess, linearSize}
 import rudiments.sortingAlgorithms.timsort
 
 // The macro engine behind `Facade`: resolves member accesses against `KotlinDialect`'s
@@ -106,8 +107,8 @@ object KotlinFacade:
     tpe.classSymbol.or(halt(m"not a class type"))
 
   // The terms of the arguments of a `Dynamic` application, which are written out one by one.
-  private def operands(arguments: Term of Seq[Any])(using Quotes): List[Term] = arguments match
-    case Term.Varargs(terms) => proscenium.List.iterator(terms).toList
+  private def operands(arguments: Term of Variadic[Any])(using Quotes): List[Term] = arguments match
+    case Term.Variadic(terms) => proscenium.List.iterator(terms).toList
     case _                   => halt(m"the arguments must be passed directly")
 
   private def literal(name: Term of String)(using Quotes): Text =
@@ -809,7 +810,7 @@ object KotlinFacade:
   // A `setX(SAM)`-derived property assigned with `x = value` reaches this as `applyDynamic` of
   // the synthesized setter name (`x_$eq`), routing to `setX` — where the value, typed by the
   // refinement, is adapted (a lambda proxied to the interface).
-  private def setterCall(self: Term of Facade, field: Text, arguments: Term of Seq[Any])
+  private def setterCall(self: Term of Facade, field: Text, arguments: Term of Variadic[Any])
     ( using Quotes )
   :   Term =
 
@@ -821,7 +822,7 @@ object KotlinFacade:
     val classSymbol = jvmClass(tpe)
 
     val single: Optional[Term] = arguments match
-      case Term.Varargs(values) =>
+      case Term.Variadic(values) =>
         proscenium.List.iterator(values).toList match
           case List(single) => single
           case _            => Unset
@@ -845,7 +846,7 @@ object KotlinFacade:
 
     '{$call; ()}
 
-  def applied(self: Term of Facade, name: Term of String, arguments: Term of Seq[Any])
+  def applied(self: Term of Facade, name: Term of String, arguments: Term of Variadic[Any])
     ( using Quotes )
   :   Term =
 
@@ -983,11 +984,11 @@ object KotlinFacade:
 
       val rest = args.drop(fixed.length).map: argument => cast(bare(argument), target)
 
-      front :+ Term.varargs(target, rest.to(proscenium.List))
+      front :+ Term.variadic(target, rest.to(proscenium.List))
 
     refined(Term.Apply(receiver(self, tpe).select(method), adaptedArgs*), prototype.result)
 
-  def construct[kotlinType: Lucid](arguments: Term of Seq[Any])(using Quotes): Term =
+  def construct[kotlinType: Lucid](arguments: Term of Variadic[Any])(using Quotes): Term =
     val tpe = Type[kotlinType]
     val className = classNameOf(tpe)
     val args = operands(arguments)
@@ -1095,7 +1096,7 @@ object KotlinFacade:
 
     val trailer = List[Term](Term[Int, Int](mask), '{null})
     val boxed = (receiver(self, tpe) :: values ::: trailer).to(proscenium.List)
-    val arguments = Term.varargs[Any | Null](boxed)
+    val arguments = Term.variadic[Any | Null](boxed)
 
     val call: Term =
       ' {
@@ -1144,7 +1145,7 @@ object KotlinFacade:
     '{$call; ()}
 
   // The `facade(…) = value` form: Kotlin's `operator fun set`, its result discarded.
-  def discarded(self: Term of Facade, name: Term of String, arguments: Term of Seq[Any])
+  def discarded(self: Term of Facade, name: Term of String, arguments: Term of Variadic[Any])
   :   Macro[Unit] =
 
     '{${applied(self, name, arguments)}; ()}
@@ -1166,7 +1167,7 @@ object KotlinFacade:
   // resolves as an ordinary call; missing positions must declare defaults, and route through
   // the `$default` bridge.
   def appliedNamed
-    ( self: Term of Facade, name: Term of String, arguments: Term of Seq[(String, Any)] )
+    ( self: Term of Facade, name: Term of String, arguments: Term of Variadic[(String, Any)] )
     ( using Quotes )
   :   Term =
 
@@ -1175,7 +1176,7 @@ object KotlinFacade:
     val className = classNameOf(tpe)
 
     val pairs: List[(Text, Term)] = arguments match
-      case Term.Varargs(terms) => proscenium.List.iterator(terms).toList.map:
+      case Term.Variadic(terms) => proscenium.List.iterator(terms).toList.map:
         case '{($key: String, $value: v)} => (literal(key), value.untyped)
         case other                        => (t"", other)
 
@@ -1194,25 +1195,21 @@ object KotlinFacade:
       member.parameters.indexed.map { (name, ordinal) => (name, ordinal.n0) }.to[Map]
 
     val provided: Map[Int, Term] =
-      def assign(pairs: List[(Text, Term)], next: Int, acc: Map[Int, Term]): Map[Int, Term] =
-        pairs match
-          case Nil =>
-            acc
+      val assigned = Registry[Int, Term]()
 
-          case (t"", term) :: rest =>
-            val index = (0 until member.arity).find(!acc.defines(_)).getOrElse:
+      pairs.each: (key, term) =>
+        val index =
+          if key == t"" then
+            (0 until member.arity).find(!assigned.holds(_)).getOrElse:
               halt(m"too many arguments for $className.$field")
-
-            assign(rest, next, acc.define(index, term))
-
-          case (key, term) :: rest =>
-            val index = positions(key).or:
+          else
+            positions(key).or:
               val declared = member.parameters.join(t", ")
               halt(m"$className.$field has no parameter $key; it declares: $declared")
 
-            assign(rest, next, acc.define(index, term))
+        assigned(index) = term
 
-      assign(pairs, 0, Map())
+      Map.freeze(assigned)
 
     // All-or-nothing: `entire` is present exactly when every position was provided.
     proscenium.List.range(0, member.arity).map(provided(_)).entire.lay:
@@ -1267,7 +1264,7 @@ object KotlinFacade:
 
       if KotlinDialect.members(className, name).exists(!_.property) then
         val component =
-          applied(self, Term[String, String](name.s), Term.varargs[Any](proscenium.Nil))
+          applied(self, Term[String, String](name.s), Term.variadic[Any](proscenium.Nil))
 
         components(index + 1, component :: acc)
       else

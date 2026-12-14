@@ -42,6 +42,7 @@ import prepositional.*
 import rudiments.*
 import typonym.*
 import vacuous.*
+import murmuration.to
 
 object Tag:
   // Polymorphic in the tag type, not `Tag is Focusable`: every tag in a vocabulary has a singleton
@@ -162,6 +163,8 @@ object Tag:
             then presets(t"class").lay(name): preset => t"$preset $name"
             else name
 
+          // one attribute is set among a tag's few presets
+          import proscenium.dysasymptotics.linearEdit
           presets.define(attribution.attribute, value)
 
       Html.Element(label, Attributes.from(presets2), nodes, foreign)
@@ -212,6 +215,8 @@ object Tag:
             then presets(t"class").lay(name): preset => t"$preset $name"
             else name
 
+          // one attribute is set among a tag's few presets
+          import proscenium.dysasymptotics.linearEdit
           presets.define(attribution.attribute, value)
 
       val nodes: Array[Html.Node]^{} = children.compact.nodes

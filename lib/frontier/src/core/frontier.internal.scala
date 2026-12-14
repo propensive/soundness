@@ -45,6 +45,7 @@ import gigantism.*
 import gossamer.*
 import prepositional.*
 import proscenium.*
+import rudiments.*
 import spectacular.*
 import vacuous.*
 
@@ -129,8 +130,8 @@ object internal:
     // chain (#2629). An expansion in a search the compiler makes for itself is not one of
     // these, at any depth: its account may be the one reported.
     val trials: Int = compiler.searchHistory.openSearchPairs.count: (candidate, _) =>
-      val symbol: Any = candidate.ref.symbol(using compiler)
-      self.exists { catchAll => (catchAll: Any) == symbol }
+      val symbol: Symbol = Universal.cast[Symbol](candidate.ref.symbol(using compiler))
+      self.exists(_ == symbol)
 
     if trials > 1 then abort(t"contextual value not found")
 
@@ -153,10 +154,10 @@ object internal:
       harmlessly:
         val functions = term.sweep { case Term.Apply(function, _*) => function }
 
-        proscenium.List.iterator(functions).foreach: function =>
+        functions.each: function =>
           function.tpe.widen match
             case method: Type.Method if method.contextual =>
-              proscenium.List.iterator(method.parameters).foreach(remember(_))
+              method.parameters.each(remember(_))
 
             case _ =>
               ()

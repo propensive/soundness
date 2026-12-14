@@ -42,6 +42,7 @@ import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 import DagDiagram.Tile.*
 
@@ -86,6 +87,7 @@ object LayeredDagDiagram:
   def apply[graph, node](dag: graph)
     ( using nodal:       graph is Nodal by node,
             topological: graph is Topological,
+            discernible: node is Discernible,
             ranking:     Ranking )
   :   LayeredDagDiagram[node] =
 

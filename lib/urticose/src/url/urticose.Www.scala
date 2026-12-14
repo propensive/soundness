@@ -35,6 +35,7 @@ package urticose
 import anticipation.*
 import gossamer.*
 import prepositional.*
+import rudiments.*
 import serpentine.*
 
 object Www:

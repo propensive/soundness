@@ -38,7 +38,7 @@ import scala.quoted.Quotes
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import gigantism.*
 import gossamer.*
@@ -160,7 +160,7 @@ object internal:
         least $floor is in scope
       """
 
-  def mediaInterpolator[parts <: Tuple: Lucid](insertions: Term of Seq[Any]): Macro[MediaType] =
+  def mediaInterpolator[parts <: Tuple: Lucid](insertions: Term of Variadic[Any]): Macro[MediaType] =
     def recur(tuple: Type, strings: List[String]): List[String] = tuple match
       case '[head *: tail] => Type[head] match
         case Type.Constant(part: String) => recur(Type[tail], part :: strings)

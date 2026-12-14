@@ -32,5 +32,5 @@
                                                                                                   */
 package iridescence
 
-enum Brightness:
+enum Brightness derives Discernible:
   case Dark, Light

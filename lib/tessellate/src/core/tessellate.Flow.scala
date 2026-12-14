@@ -42,6 +42,7 @@ import hieroglyph.*
 import polysyllabic.*
 import rudiments.*
 import symbolism.*
+import murmuration.to
 
 // Arranges a line of textual content within a fixed width: `wrap` flows a paragraph into
 // width-bounded lines (breaking preferentially at hyphenation points, then at spaces, and

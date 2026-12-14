@@ -48,6 +48,14 @@ import scala.reflect.ClassTag
 // The total, `Optional`-returning read (`at`) lives in `concordance`, which sits above this
 // module; it is built from `length` and the bounds-partial `readUnchecked` below.
 object Array:
+  // Element by element, in order — for an array which nothing can write. A given is found by
+  // type and not by what a value captures, so it is found for an array which can still be
+  // written, too; but that array is not an `Array[element]^{}`, and the comparison is rejected.
+  given discernible: [element] => (element: Aggregate.Part[element])
+  =>  ((Array[element]^{}) is Discernible) =
+
+    new Aggregate.Indexed[Array[element]^{}](element)
+
   // Named `allocate`, not `apply`: the companion's `apply` is the frozen element-wise
   // literal, and a single-`Int` application must mean the one-element array, never a size.
   inline def allocate[element: ClassTag](size: Int): Array[element]^ =
@@ -213,11 +221,22 @@ object Array:
       var equal = true
 
       while equal && index < left.length do
-        equal = left(index) == right(index)
+        equal = Universal.equal(left(index), right(index))
         index += 1
 
       equal
     }
+
+  // Whether the first bytes of `data` are those of `prefix`, and whether its last are those of
+  // `suffix`: compared in place over the range, with nothing copied or boxed. An empty prefix
+  // or suffix is one of every array; one longer than the data is one of none.
+  def starts(data: Array[Byte]^{caps.any.rd}, prefix: Array[Byte]^{caps.any.rd}): Boolean =
+    prefix.length <= data.length
+    && java.util.Arrays.equals(data, 0, prefix.length, prefix, 0, prefix.length)
+
+  def ends(data: Array[Byte]^{caps.any.rd}, suffix: Array[Byte]^{caps.any.rd}): Boolean =
+    val offset = data.length - suffix.length
+    offset >= 0 && java.util.Arrays.equals(data, offset, data.length, suffix, 0, suffix.length)
 
   // A bare JVM array, allocated through the companion so that interior scratch (the
   // fields of `caps.Mutable` state machines, and other code below the reach of `Array`'s
@@ -233,39 +252,6 @@ object Array:
   def freeze[element](consume array: Array[element]^): Array[element]^{} =
     // [transfer] freeze: consume retires writers, drops write capability
     caps.unsafe.unsafeAssumePure(array)
-
-  // The native counterpart of `Expr.ofList` for a frozen array (see `List.quoted`): a list of
-  // lifted elements becomes one lifted frozen array. The element's `ClassTag` is resolved at
-  // the expansion site, where the element type is concrete.
-  def quoted[element: scala.quoted.Type](elements: List[scala.quoted.Expr[element]])
-    ( using quotes: scala.quoted.Quotes )
-  :   scala.quoted.Expr[Array[element]^{}] =
-
-    quotedElements(elements.stdlib)
-
-  // The same, from a frozen array of lifted elements, which is what a macro walking an array
-  // of children naturally holds.
-  def quoted[element: scala.quoted.Type](elements: Array[scala.quoted.Expr[element]]^{})
-    ( using quotes: scala.quoted.Quotes )
-  :   scala.quoted.Expr[Array[element]^{}] =
-
-    quotedElements(elements.stdlib)
-
-  private def quotedElements[element: scala.quoted.Type]
-    ( elements: scala.collection.immutable.Seq[scala.quoted.Expr[element]] )
-    ( using quotes: scala.quoted.Quotes )
-  :   scala.quoted.Expr[Array[element]^{}] =
-
-    scala.quoted.Expr.summon[ClassTag[element]] match
-      case Some(classTag) =>
-        Universal.cast[scala.quoted.Expr[Array[element]^{}]]:
-          // Cast-erased: a frozen array's `^{}` is re-freshened to `any.rd` inside a quote, so
-          // the lifted tree's type is restated here, once, for every macro that lifts an array.
-          '{Array.from[element](${scala.quoted.Expr.ofList(elements)})(using $classTag)}
-
-      case None =>
-        quotes.reflect.report.errorAndAbort
-          ( "no ClassTag is available for the elements of the array" )
 
   // The inverse of `freeze`: an exclusive copy of any readable array, which the caller may
   // write through -- `copy(i) = value` -- and then `freeze` again. This is the shape for an

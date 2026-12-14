@@ -167,9 +167,9 @@ object sjsEdges:
 
     object logger extends Logger:
       def log(level: Level, message: => String): Unit =
-        if level == Level.Error || level == Level.Warn
+        if Universal.eq(level, Level.Error) || Universal.eq(level, Level.Warn)
         then Log.warn(LinkEvent.Message(message.tt))
-        else if level == Level.Info then Log.info(LinkEvent.Message(message.tt))
+        else if Universal.eq(level, Level.Info) then Log.info(LinkEvent.Message(message.tt))
         else Log.fine(LinkEvent.Message(message.tt))
 
       def trace(error: => Throwable): Unit = Log.warn(LinkEvent.Message(error.gist))

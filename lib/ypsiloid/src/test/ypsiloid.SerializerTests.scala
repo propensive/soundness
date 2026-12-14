@@ -37,7 +37,7 @@ import soundness.*
 
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // The serializer, emitter and codec-mode suites, split from `Tests` so that neither object
 // exceeds the JVM's constant-pool limit.
@@ -71,19 +71,19 @@ object SerializerTests extends Suite("yaml-serializer", m"Ypsiloid serializer te
 
       test(m"Roundtrip a double"):
         roundtrip(3.1415926)
-      . assert(_ == 3.1415926)
+      . assert(_.coincides(3.1415926))
 
       test(m"Roundtrip positive infinity"):
         roundtrip(Double.PositiveInfinity)
-      . assert(_ == Double.PositiveInfinity)
+      . assert(_.coincides(Double.PositiveInfinity))
 
       test(m"Roundtrip negative infinity"):
         roundtrip(Double.NegativeInfinity)
-      . assert(_ == Double.NegativeInfinity)
+      . assert(_.coincides(Double.NegativeInfinity))
 
       test(m"Roundtrip NaN"):
         roundtrip(Double.NaN)
-      . assert(_.isNaN)
+      . assert(_.nan)
 
       test(m"Roundtrip true"):
         roundtrip(true)
@@ -370,7 +370,7 @@ object SerializerTests extends Suite("yaml-serializer", m"Ypsiloid serializer te
 
       test(m"`derives Yaml.Direct` takes precedence over `codecs.direct`"):
         import codecs.direct
-        summon[YDeclared is Yaml.Parsable] == summon[Yaml.Direct[YDeclared]].parsable
+        Universal.eq(summon[YDeclared is Yaml.Parsable], summon[Yaml.Direct[YDeclared]].parsable)
       . assert(_ == true)
 
       test(m"a printed record is written in blocks as it is printed"):

@@ -55,7 +55,7 @@ object Architecture:
     case t"s390x"              => S390(64)
     case name                  => Other(name)
 
-enum Architecture:
+enum Architecture derives Discernible:
   case X86(bits: 32 | 64)
   case Arm(bits: 32 | 64)
   case Ppc(bits: 32 | 64, littleEndian: Boolean = false)

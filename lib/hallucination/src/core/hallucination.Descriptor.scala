@@ -38,6 +38,7 @@ import anticipation.*
 import iridescence.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 // The runtime mirror of a pixel layout: one entry per channel, most significant first. It is
 // fixed at construction from the static layout, and powers the layout-agnostic operations —
@@ -48,7 +49,7 @@ import vacuous.*
 // `soundness` umbrella; reach it via `hallucination.Descriptor`.
 @unexported
 object Descriptor:
-  case class Entry(label: Text, depth: Int)
+  case class Entry(label: Text, depth: Int) derives Discernible
 
   val rgb: Descriptor = Descriptor.of[Rgb]
   val rgba: Descriptor = Descriptor.of[Rgba]
@@ -63,7 +64,7 @@ object Descriptor:
         Entry(constValue[Channel.Label[head]].tt, constValue[Channel.Bits[head]]) ::
           entries[tail]
 
-case class Descriptor(entries: List[Descriptor.Entry]):
+case class Descriptor(entries: List[Descriptor.Entry]) derives Discernible:
   val totalBits: Int =
     val depths: List[Int] = entries.map(_.depth)
     depths.total
@@ -167,9 +168,9 @@ case class Descriptor(entries: List[Descriptor.Entry]):
     def cmyk: Long = cmykPositions.lay(grey): (cyanPos, magentaPos, yellowPos, keyPos) =>
       val key = 1.0 - color.red.max(color.green).max(color.blue)
       val white = 1.0 - key
-      val cyan = if white == 0.0 then 0.0 else (white - color.red)/white
-      val magenta = if white == 0.0 then 0.0 else (white - color.green)/white
-      val yellow = if white == 0.0 then 0.0 else (white - color.blue)/white
+      val cyan = if white.coincides(0.0) then 0.0 else (white - color.red)/white
+      val magenta = if white.coincides(0.0) then 0.0 else (white - color.green)/white
+      val yellow = if white.coincides(0.0) then 0.0 else (white - color.blue)/white
 
       scale(cyan, cyanPos) + scale(magenta, magentaPos) + scale(yellow, yellowPos) +
         scale(key, keyPos)

@@ -42,6 +42,8 @@ import proscenium.*
 import rudiments.*
 import vacuous.*
 
+import proscenium.dysasymptotics.linearEdit // the single edit is what is measured
+
 // What `Map.build` is worth, and what a read of a `Map` costs. A map built in place is a flat
 // hash table behind the same opaque type as the standard library's persistent tree, so every
 // row here but the JDK's is an ordinary `Map`, differing only in how it was made and read.
@@ -219,6 +221,10 @@ object MapBench:
     found
 
   // ─── builds: one map of `size` entries, from nothing ──────────────────────────────────────
+
+  // The keys are strings and boxed integers, compared as the rivals compare them: by `==`.
+  private given keys: (AnyRef is Discernible) =
+    Universal.cast[AnyRef is Discernible](Equatable.Universal)
 
   def defineLoop(keys: scala.Array[AnyRef]): Map[AnyRef, AnyRef] =
     var map: Map[AnyRef, AnyRef] = Map()

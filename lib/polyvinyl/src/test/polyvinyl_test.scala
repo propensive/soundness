@@ -36,7 +36,8 @@ import soundness.*
 
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 case class Failures(reasons: List[Text])(using Diagnostics)
 extends Error(m"${reasons.size} failures")
@@ -137,7 +138,7 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"an absent list member yields an empty list"):
         NestedRecords.record(Tree.Node(Map())).tags
-      . assert(_ == List())
+      . assert(_.nil)
 
     suite(m"Multiplicity"):
       test(m"an optional field is Unset when absent"):
@@ -163,7 +164,7 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"an optional record is Unset when absent"):
         MultiplicityRecords.record(hal).partner
-      . assert(_ == Unset)
+      . assert(_.absent)
 
       test(m"an optional record is read when present"):
         MultiplicityRecords.record(lear).partner.let(_.name)
@@ -192,7 +193,9 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
         t"tags" -> Tree.Leaf(t"solo")))
 
       test(m"a union reads the alternative matching the value's kind"):
-        ShapeRecords.record(shapes).id
+        ShapeRecords.record(shapes).id match
+          case text: Text => text
+          case _: Record  => t""
       . assert(_ == t"x1")
 
       test(m"a union's other alternative is a nested record"):
@@ -203,7 +206,9 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"a union has the union of its alternatives' types"):
         val id: Text | Record = ShapeRecords.record(shapes).id
-        id
+        id match
+          case text: Text => text
+          case _: Record  => t""
       . assert(_ == t"x1")
 
       test(m"a repeated alternative reads as a list"):
@@ -232,15 +237,18 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"an absent keyed member reads as an empty map"):
         ShapeRecords.record(shapes2).labels
-      . assert(_ == Map())
+      . assert(_.nil)
 
       test(m"a single-alternative union nests a multiplicity"):
-        ShapeRecords.record(shapes).rows.map(_.stdlib)
-      . assert(_ == List(List(t"r1"), Nil))
+        ShapeRecords.record(shapes).rows.map(_.join(t","))
+      . assert(_ == List(t"r1", t""))
 
       test(m"a tuple reads unions and maps too"):
         val tuple = ShapeRecords.tuple(shapes)
-        (tuple.id, tuple.tags, tuple.labels)
+        val id = tuple.id match
+          case text: Text => text
+          case _          => t""
+        (id, tuple.tags, tuple.labels)
       . assert(_ == (t"x1", List(t"a", t"b"), Map(t"k" -> t"v")))
 
     suite(m"Independence"):
@@ -295,7 +303,7 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"an undeclared tuple element does not compile"):
         demilitarize(PersonRecords.tuple(Tree.Absent).nope)
-      . assert(_.exists(_.reason == CompileError.Reason.NotAMember))
+      . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.NotAMember))
 
     suite(m"Failures through the caller's tactic"):
       test(m"a failing field raises through attempt, not by throwing"):
@@ -341,12 +349,12 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
     suite(m"Compiletime checks"):
       test(m"an undeclared field does not compile"):
         demilitarize(PersonRecords.record(Tree.Absent).nope)
-      . assert(_.exists(_.reason == CompileError.Reason.NotAMember))
+      . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.NotAMember))
 
       test(m"a field cannot be used at the wrong type"):
         demilitarize:
           val size: Text = PersonRecords.record(Tree.Absent).size
-      . assert(_.exists(_.reason == CompileError.Reason.TypeMismatch))
+      . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.TypeMismatch))
 
       test(m"a missing Intensional instance is a compile error"):
         demilitarize(UnknownValueRecords.record(Tree.Absent))
@@ -362,4 +370,4 @@ object Tests extends Suite("records", m"Polyvinyl tests"):
 
       test(m"a nested record does not expose its parent's fields"):
         demilitarize(NestedRecords.record(Tree.Absent).owner.tags)
-      . assert(_.exists(_.reason == CompileError.Reason.NotAMember))
+      . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.NotAMember))

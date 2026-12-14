@@ -143,7 +143,7 @@ object DerivationTutorial:
 
   import arithmetic.addable
 
-  case class Pair(label: Text, count: Int)
+  case class Pair(label: Text, count: Int) derives Discernible
 
   Pair(t"Rosen", 10) + Pair(t"crantz", 15)   // Pair(t"Rosencrantz", 25)
 

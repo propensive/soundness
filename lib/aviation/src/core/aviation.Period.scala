@@ -82,7 +82,7 @@ object Period:
 // `Instant over X` (in that timeline's seconds), a `Timespan` for a `Timestamp`/`Moment`. Ordering
 // uses the runtime `Comparable`, not hypotenuse's inline operators, since the point is abstract
 // here.
-case class Period[point](start: point, finish: point):
+case class Period[point](start: point, finish: point) derives Discernible:
   def duration(using subtractable: point is Subtractable by point): subtractable.Result =
     subtractable.subtract(finish, start)
 
@@ -91,6 +91,9 @@ case class Period[point](start: point, finish: point):
     val finish2 = order.min(period.finish, finish)
     if order.atLeast(start2, finish2) then Unset else Period(start2, finish2)
 
-  def union(period: Period[point])(using order: point is Comparable): Set[Period[point]] =
+  def union(period: Period[point])
+    ( using order: point is Comparable, discernible: point is Discernible )
+  :   Set[Period[point]] =
+
     if intersect(period).absent then Set(this, period)
     else Set(Period(order.min(start, period.start), order.max(finish, period.finish)))

@@ -36,6 +36,7 @@ import anticipation.*
 import distillate.*
 import gossamer.*
 import prepositional.*
+import rudiments.*
 
 object Os:
   // Decoded from the JVM's `os.name`, whose spellings vary by platform and version (`Mac OS X`,
@@ -53,6 +54,6 @@ object Os:
     else if lower.starts(t"aix") then Aix
     else Other(name)
 
-enum Os:
+enum Os derives Discernible:
   case Linux, MacOs, Windows, FreeBsd, OpenBsd, NetBsd, Solaris, Aix
   case Other(name: Text)

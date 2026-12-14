@@ -144,7 +144,7 @@ private[galilei] object PointerMapping:
           try mman.mmap(nowhere, length, mman.PROT_READ, mman.MAP_SHARED, descriptor, 0.toSize)
           finally unistd.close(descriptor)
 
-      if base == failed then Unset else new PointerMapping(base, extent)
+      if base.toLong == failed.toLong then Unset else new PointerMapping(base, extent)
 
 // A whole file mapped for changing in place: the Scala Native twin of the JVM's
 // `SegmentHolding`. The descriptor stays open for as long as the file is mapped, since the
@@ -216,7 +216,7 @@ extends PointerOffheap(first, initial), FilesystemBackend.Hold:
 
     val grown = PointerHolding.map(descriptor, size)
 
-    if grown == PointerHolding.failed
+    if grown.toLong == PointerHolding.failed.toLong
     then PointerHolding.fail(s"$name could not be mapped at $size bytes")
 
     val before = origin
@@ -289,7 +289,7 @@ private[galilei] object PointerHolding:
   def apply(descriptor: Int, name: String, length: Long): Optional[PointerHolding] =
     val base = map(descriptor, length)
 
-    if base == failed then
+    if base.toLong == failed.toLong then
       unistd.close(descriptor)
       held.remove(name)
       Unset

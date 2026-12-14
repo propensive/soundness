@@ -41,6 +41,7 @@ import prepositional.*
 import rudiments.*
 import typonym.*
 import vacuous.*
+import murmuration.to
 
 object Html4Transitional:
   // Reuse WHATWG attribute value type markers (Textual, Url, Color, Presence, etc.)
@@ -526,15 +527,15 @@ class Html4Transitional() extends Dom:
 
   val attributes: Dictionary[Attribute] =
     val list: List[(Text, Attribute)] =
-      Html4Transitional.membersOfType[honeycomb.Attribute]
-      . fold(proscenium.Map[Text, Attribute]()): (map, next) =>
+      val registry = Registry[Text, Attribute]()
+
+      Html4Transitional.membersOfType[honeycomb.Attribute].each: next =>
         val coerced = Universal.cast[Attribute](next)
 
-        val merged =
-          map.at(coerced.label).let(value => Universal.cast[Attribute](value.merge(coerced))).or(coerced)
+        registry(coerced.label) =
+          registry.at(coerced.label).let(value => Universal.cast[Attribute](value.merge(coerced)))
+          . or(coerced)
 
-        map.define(coerced.label, merged)
-
-      . to[List]
+      proscenium.Map.freeze(registry).to[List]
 
     Dictionary(list*)

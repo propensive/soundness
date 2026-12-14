@@ -43,6 +43,7 @@ import prepositional.*
 import rudiments.*
 import vacuous.*
 import zephyrine.*
+import murmuration.to
 
 // How an `Optional` field reads an absent cell (a short row, or a heading the row lacks), or a
 // cell its inner decoder rejects: lenient yields `Unset`, strict raises `Dsv.Error`. Absence is
@@ -115,7 +116,7 @@ package optics:
 
   private def withCell(row: Dsv, name: String, value: Text): Dsv =
     // A row has few cells, so copying them to replace one is cheap.
-    import denominative.dysasymptotics.linearSize
+    import proscenium.dysasymptotics.linearEdit
 
     row.columns.let(_(name.tt)).lay(row): index => row.copy(data = row.data.define(index.z, value))
 

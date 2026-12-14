@@ -50,9 +50,10 @@ import serpentine.*
 import spectacular.*
 import turbulence.*
 import vacuous.*
+import murmuration.to
 
 import alphabets.hexLowerCase
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 // A content-addressed store: one blob per digest of its bytes, kept under one root, so a blob
 // is written once, verified as it is written, and found by anything that knows its digest.
@@ -136,7 +137,7 @@ object Cas:
 
   given traversable: [algorithm <: Algorithm, cas <: Cas in algorithm]
   =>  cas is Traversable by (Digest in algorithm) =
-    cas => Iterator.from(List.iterator(safely(cas.digests).or(Nil)))
+    cas => safely(cas.digests).or(Nil).iterator
 
   given inclusive: [algorithm <: Algorithm, cas <: Cas in algorithm]
   =>  cas is Inclusive by (Digest in algorithm) =

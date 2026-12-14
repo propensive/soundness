@@ -36,10 +36,11 @@ import soundness.*
 
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
-case class QPerson(name: Text, email: Text) derives CanEqual
-case class QScene(speaker: QPerson, place: Text) derives CanEqual
+case class QPerson(name: Text, email: Text) derives Discernible
+case class QScene(speaker: QPerson, place: Text) derives Discernible
 
 object QProbe:
   // [test-harness] test probe counter var in object
@@ -48,7 +49,7 @@ object QProbe:
 
 // The body statement observes construction: decoding must never construct from garbage
 // fallback values, so a decode with any failed parameter must leave the counter untouched.
-case class QChecked(name: Text, email: Text) derives CanEqual:
+case class QChecked(name: Text, email: Text) derives Discernible:
   QProbe.constructions += 1
 
 object Tests extends Suite("forms", m"Legerdemain tests"):

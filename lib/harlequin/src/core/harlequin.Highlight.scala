@@ -35,7 +35,7 @@ package harlequin
 import anticipation.*
 import vacuous.*
 
-enum Depth:
+enum Depth derives Discernible:
   case Tokenized, Typechecked, Compiled
 
 object Highlight:

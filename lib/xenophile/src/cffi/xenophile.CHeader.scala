@@ -35,6 +35,7 @@ package xenophile
 import anticipation.*
 import distillate.*
 import fulminate.*
+import murmuration.to
 
 // The C header front end: the declaration model a header parses to, the `Dialect` that
 // projects it for the FFI backends, the parser itself, and the error it raises. `Dialect`
@@ -143,6 +144,8 @@ object CHeader:
 
         . to[Map]
 
+      // one library's functions are added, once, to the structures
+      import proscenium.dysasymptotics.linearEdit
       val all = if functions.nil then structs else structs.define(library, functions)
       resolve(all, typedefs)
 

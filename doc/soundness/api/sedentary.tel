@@ -221,7 +221,9 @@ entry .Bench   a benchmark harness: times a quoted operation in its own JVM, sin
           As `Bench.Plan#over` for one axis. The body is a partial function from the axis value
           to a quoted body: a value for which it is not defined is a gap in the row, probed
           without staging anything. If the plan has a `baseline` among the axis's values, that
-          cell is reported as the anchor the others are compared against.
+          cell is reported as the anchor the others are compared against: it is found by the
+          `Discernible` instance of the axis's value type, and a `baseline` which is not of
+          that type does not compile.
     entry .Biaxial   a plan whose crosstab cells are each given their own `OperationSize`
       detail
           What `Plan#sized` returns for a function of two values. Its `#over` measures every
@@ -232,7 +234,8 @@ entry .Bench   a benchmark harness: times a quoted operation in its own JVM, sin
       entry #over   one measurement per defined combination of two axes, each sized by `#size`
           As `Bench.Plan#over` for two axes. The body is a partial function from a pair of axis
           values to a quoted body, so a combination which makes no sense is left as a gap. A
-          `baseline` is looked for among the first axis's values, and then the second's.
+          `baseline` is looked for among the first axis's values, and then the second's, if it
+          is of their type; one which is of neither axis's value type does not compile.
     entry #bench   the `Bench` which stages and runs the plan's measurements
     entry #name   the benchmark's name, as a `Message`
     entry #tags   the tags which label the benchmark for selection and exclusion, such as `slow`
@@ -321,7 +324,9 @@ entry .Bench   a benchmark harness: times a quoted operation in its own JVM, sin
       - `confidence` the percentile of the confidence interval: 80, 85, 90, 95 (the default),
         96, 97, 98 or 99;
       - `baseline` an axis value whose cell anchors a comparison, for a plan spread `over` an
-        axis, and `comparison` how the comparison is made, a probably `Baseline`.
+        axis, and `comparison` how the comparison is made, a probably `Baseline`. The plan is
+        typed by the baseline's type, `Bench.Plan[anchor]`, or is a `Bench.Plan[Nothing]`
+        without one.
   entry #stage   builds the code under measurement into a JAR and deploys it to the device
       Bundles the staged code with superlunary's executor as its entry point, names the JAR by
       a fresh UUID, and calls the device's `deploy`. A failure to build or deploy is raised as

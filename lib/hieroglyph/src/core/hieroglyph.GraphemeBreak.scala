@@ -37,7 +37,7 @@ import java.io as ji
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
 import kaleidoscope.*
@@ -46,7 +46,7 @@ import rudiments.sortingAlgorithms.timsort
 import vacuous.*
 
 object GraphemeBreak:
-  enum Property:
+  enum Property derives Discernible:
     case
       Other, Cr, Lf, Control, Extend, Zwj, RegionalIndicator, Prepend, SpacingMark, L, V, T, Lv, Lvt
 

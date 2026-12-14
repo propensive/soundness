@@ -33,6 +33,7 @@
 package octogenarian
 
 import anticipation.*
+import denominative.nil
 import aperture.*
 import contingency.*
 import galilei.*
@@ -43,6 +44,7 @@ import serpentine.*
 import symbolism.*
 import turbulence.*
 import vacuous.*
+import murmuration.to
 
 import ambience.systems.javaBaseSystem
 import filesystemOptions.deleteRecursively
@@ -93,15 +95,15 @@ private[octogenarian] object Transfer:
     ( using Tactic[Git.Error] )
   :   List[Git.Hash] =
 
-    val seen = java.util.HashSet[Git.Hash]()
+    val seen = Pool.Shared[Git.Hash]()
     val shallow = java.util.ArrayList[Git.Hash]()
 
     // Each pending object with the number of commits followed to reach it.
     def recur(pending: List[(Git.Hash, Int)]): Unit = pending match
       case (hash, level) :: rest =>
-        if seen.contains(hash) || has(hash) then recur(rest)
+        if seen(_.has(hash)) || has(hash) then recur(rest)
         else
-          seen.add(hash)
+          seen(_.add(hash))
           val (kind, data) = read(hash).or(abort(Git.Error(Reason.NoSuchObject(hash.text))))
           store(kind, data)
           activity.advance()
@@ -133,16 +135,16 @@ private[octogenarian] object Transfer:
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   List[Git.Hash] =
 
-    val known = java.util.HashSet[Git.Hash]()
-    val excludedCommits = java.util.HashSet[Git.Hash]()
+    val known = Pool.Shared[Git.Hash]()
+    val excludedCommits = Pool.Shared[Git.Hash]()
 
     // Everything reachable from `haves` is known, commits and their trees alike: trees are
     // walked lazily, as they are met.
     def excludeCommits(pending: List[Git.Hash]): Unit = pending match
       case hash :: rest =>
-        if excludedCommits.contains(hash) then excludeCommits(rest)
+        if excludedCommits(_.has(hash)) then excludeCommits(rest)
         else
-          excludedCommits.add(hash)
+          excludedCommits(_.add(hash))
 
           Store.readOr(objects, hash) match
             case (Git.Object.Kind.Commit, data) =>
@@ -158,8 +160,8 @@ private[octogenarian] object Transfer:
 
     excludeCommits(haves)
 
-    def markTree(hash: Git.Hash): Unit = if !known.contains(hash) then
-      known.add(hash)
+    def markTree(hash: Git.Hash): Unit = if !known(_.has(hash)) then
+      known(_.add(hash))
 
       Store.readOr(objects, hash) match
         case (Git.Object.Kind.Tree, data) => Objects.parseTree(data).each: entry =>
@@ -172,20 +174,21 @@ private[octogenarian] object Transfer:
       case (Git.Object.Kind.Commit, data) => markTree(Objects.parseCommit(hash, data).tree)
       case _                              => ()
 
-    val sent = java.util.HashSet[Git.Hash]()
+    val sent = Pool.Shared[Git.Hash]()
 
     def recur(pending: List[Git.Hash], acc: List[Git.Hash]): List[Git.Hash] = pending match
       case hash :: rest =>
-        if sent.contains(hash) || known.contains(hash) || excludedCommits.contains(hash)
+        if sent(_.has(hash)) || known(_.has(hash)) || excludedCommits(_.has(hash))
         then recur(rest, acc)
         else
-          sent.add(hash)
+          sent(_.add(hash))
           val (kind, data) = Store.readOr(objects, hash)
 
           val next = kind match
             case Git.Object.Kind.Commit =>
               val commit = Objects.parseCommit(hash, data)
-              commit.parents.filter(excludedCommits.contains(_)).each(markCommitTree(_))
+              commit.parents.filter { parent => excludedCommits(_.has(parent)) }
+              . each(markCommitTree(_))
               commit.tree :: commit.parents
 
             case _ => references(kind, data)
@@ -556,26 +559,25 @@ private[octogenarian] object Transfer:
       val current: Optional[Git.Hash] = remoteMap.at(intent.remote)
       val forced = intent.force || force == Git.Push.Force.Always
 
-      lease.filter(_(0) == intent.remote).head match
-        case (_, expected) if expected != current => (intent, Left(t"stale info"))
+      val leased: Optional[(Text, Optional[Git.Hash])] = lease.filter(_(0) == intent.remote).head
 
-        case _ =>
-          intent.to match
-            case to: Git.Hash =>
-              current match
-                case from: Git.Hash =>
-                  if from == to then (intent, Right(Git.Push.Outcome.UpToDate))
-                  else if !fastForward(from, to) then
-                    if forced then (intent, Right(Unset)) else (intent, Left(t"non-fast-forward"))
-                  else
-                    (intent, Right(Unset))
+      if leased.lay(false)(_(1) != current) then (intent, Left(t"stale info")) else
+        intent.to match
+          case to: Git.Hash =>
+            current match
+              case from: Git.Hash =>
+                if from == to then (intent, Right(Git.Push.Outcome.UpToDate))
+                else if !fastForward(from, to) then
+                  if forced then (intent, Right(Unset)) else (intent, Left(t"non-fast-forward"))
+                else
+                  (intent, Right(Unset))
 
-                case _ => (intent, Right(Unset))
+              case _ => (intent, Right(Unset))
 
-            case _ =>
-              current match
-                case from: Git.Hash => (intent, Right(Unset))
-                case _              => (intent, Left(t"remote ref does not exist"))
+          case _ =>
+            current match
+              case from: Git.Hash => (intent, Right(Unset))
+              case _              => (intent, Left(t"remote ref does not exist"))
 
     val decided = all.map(decide(_))
 
@@ -595,7 +597,7 @@ private[octogenarian] object Transfer:
       RefUpdate(intent.remote, Git.Backend.Expectation(remoteMap.at(intent.remote)), intent.to)
 
     val results =
-      if pending == Nil then Nil
+      if pending.nil then Nil
       else
         def read(hash: Git.Hash): (Git.Object.Kind, Data) = Store.readOr(context.objects, hash)
         peer.upload(objects, read(_), pending.map(update(_)), activity)

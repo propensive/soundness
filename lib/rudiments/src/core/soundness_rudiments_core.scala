@@ -48,13 +48,12 @@ export
       prior, probe, product, Fixpoint, reflectClass, repeat, runs, runsBy, segment, Segmentable,
       before, upto, from, after, snip, tail, Appendable, Prependable, `:+`, `+:`,
       indexed, sort, Sorting, order, maximize, minimize, sift, snapshot, state, std, sumBy, tap,
-      that, tib, to, total, tri,
+      that, tib, total, tri,
       triple, tuple, twin,
       typed, typeName, unit, unsafeMatchable, unwind, upsert,
       variance, waive, weave, when, yet, upon, context,
       mean2, unique, seek, reap, where, Scoped, unused,
-      Populated, head, last, lead, reduce, populatedEquality, sized, sizedEquality,
-      sizedEqualityReversed }
+      Populated, head, last, lead, reduce, sized }
 
 // The two interval `each` overloads are re-declared here, beside the exported collection `each`,
 // rather than exported from denominative: two toplevel definitions of one name in `package
@@ -136,6 +135,13 @@ extension [self](value: self)(using applicable: denominative.Applicable { type S
   :   vacuous.Optional[applicable.Result] =
 
     rudiments.at(value)(ordinal)
+
+// Re-declared beside the `at` above, which it overloads.
+extension [key, value](registry: proscenium.Registry[key, value]^)
+  inline def at(key: key): vacuous.Optional[value] = rudiments.at(registry)(key)
+
+extension [key, value](register: proscenium.Register[key, value]^)
+  inline def at(key: key): vacuous.Optional[value] = rudiments.at(register)(key)
 
 // The `Sized` read, re-declared like the group above: `inline` so the literal ordinal reaches
 // the macro behind `rudiments.apply` as a literal tree, which is what it checks.

@@ -38,7 +38,15 @@ import prepositional.*
 // value type is fixed by the instance's `Operand`. Whether a *key/index* is present is
 // `Applicable`'s `defines` instead (that lives in `rudiments`, being `Ordinal`-adjacent).
 extension [self](self: self)(using inclusive: self is Inclusive)
-  def has(value: inclusive.Operand): Boolean = inclusive.has(self, value)
+  // A set whose element type is known where it is asked goes straight to its table, which
+  // for primitives is an unboxed one; anything else is asked through its instance.
+  inline def has(value: inclusive.Operand): Boolean =
+    scala.compiletime.summonFrom:
+      case _: (`self` <:< Set[inclusive.Operand]) =>
+        Set.quick[inclusive.Operand](Universal.cast[Set[inclusive.Operand]](self), value)
+
+      case _ =>
+        inclusive.has(self, value)
 
 // The shape-preserving `map`, driven by `Mappable` rather than `Traversable`+`Reshapable`, so a
 // `Map` maps its *values* (keys preserved) instead of iterating `(key, value)` pairs; `remap`
@@ -51,6 +59,14 @@ extension [self, result[_]](self: self)
   ( using mappable: self is Mappable { type Result[element2] = result[element2] } )
   def map[element2](lambda: mappable.Operand => element2): result[element2] =
     mappable.map(self, lambda)
+
+// A set maps to a set of other elements, which is gathered by the instance found for them
+// here; it is beside the `map` above, which it overloads. The primitive, not a conversion:
+// the conversion route lets the lambda's capture contaminate the result, where the
+// primitive's result type is pure.
+extension [element](set: Set[element])
+  def map[element2](lambda: element => element2)(using element2 is Discernible): Set[element2] =
+    Set.map(set, lambda)
 
 // The transforming operations over any `Traversable`, rebuilt through `Reshapable`. `remap` is the
 // pairwise/entry map (a `Map`'s entries as `(key, value)` pairs, reshaped into whatever the
@@ -65,13 +81,18 @@ extension [self](self: self)(using traversable: self is Traversable)
 
   // `subsumes` tests whether `subsequence` occurs as a contiguous run of elements within `self` — a
   // substring, for `Text`. The empty subsequence is always present.
-  def subsumes(subsequence: self): Boolean =
-    val whole = Array.gather[Any]: array => traversable.traverse(self).each(array.add(_))
+  def subsumes(subsequence: self)(using discernible: traversable.Operand is Discernible)
+  :   Boolean =
+
+    val whole = Array.gather[Any]: array => traversable.each(self)(array.add(_))
     val part = Array.gather[Any]: array => traversable.traverse(subsequence).each(array.add(_))
     val last = whole.length - part.length
 
     part.length == 0 || scala.Range.inclusive(0, last).exists: start =>
-      scala.Range(0, part.length).forall: offset => whole(start + offset) == part(offset)
+      scala.Range(0, part.length).forall: offset =>
+        discernible.equal
+          ( Universal.cast[traversable.Operand](whole(start + offset)),
+            Universal.cast[traversable.Operand](part(offset)) )
 
   // The preferred name for monadic binding at explicit call sites; `flatMap` (below) is the same
   // operation, retained solely because `for`-comprehensions desugar to that name.
@@ -105,19 +126,19 @@ extension [self](self: self)(using traversable: self is Traversable)
     reshapable.reshape(traversable.traverse(self).filter(predicate))
 
   def foreach(lambda: traversable.Operand => Unit): Unit =
-    traversable.traverse(self).each(lambda)
+    traversable.each(self)(lambda)
 
   inline def exists(predicate: traversable.Operand => Boolean): Boolean =
-    traversable.traverse(self).exists(predicate)
+    traversable.exists(self)(predicate)
 
   def fold[state](initial: state)(lambda: (state, traversable.Operand) => state): state =
-    traversable.traverse(self).fold(initial)(lambda)
+    traversable.fold(self, initial)(lambda)
 
   // A value-taking overload is deliberately omitted, like `where`'s: a path-dependent
   // `traversable.Operand` makes it ambiguous with the predicate form for any lambda argument,
   // so `count(_ == value)` is the idiom for counting a specific element.
   inline def count(predicate: traversable.Operand => Boolean): Int =
-    traversable.traverse(self).count(predicate)
+    traversable.count(self)(predicate)
 
   // Flattens one level of nesting, rebuilding in the outer source's shape: the inner
   // values may be any `Traversable`, so a `List[Set[element]]` flattens to `List[element]`.
@@ -154,37 +175,43 @@ extension [self](self: self)(using traversable: self is Traversable)
 
   // Each group is rebuilt in the source's own shape.
   inline def group[key, result](lambda: traversable.Operand => key)
-    ( using reshapable: self is Reshapable by traversable.Operand to result )
+    ( using reshapable:  self is Reshapable by traversable.Operand to result,
+            discernible: key is Discernible )
   :   Map[key, result] =
 
-    grouped[key, result](lambda)(using reshapable, scala.compiletime.summonInline[Map.Shape[key, result]])
+    grouped[key, result](lambda)
+      ( using reshapable, discernible, scala.compiletime.summonInline[Map.Shape[key, result]] )
 
   // `group`, with the shape of its map: found by `group` once its types are decided.
   def grouped[key, result](lambda: traversable.Operand => key)
-    ( using reshapable: self is Reshapable by traversable.Operand to result,
-            shape:      Map.Shape[key, result] )
+    ( using reshapable:  self is Reshapable by traversable.Operand to result,
+            discernible: key is Discernible,
+            shape:       Map.Shape[key, result] )
   :   Map[key, result] =
 
-    val groups =
-      List.build[traversable.Operand]: list => traversable.traverse(self).each(list.add(_))
-      . stdlib
-      . groupBy(lambda)
+    // The elements of each group gather in the order they are met, under the key's instance.
+    val groups = Register[key, scala.collection.mutable.ListBuffer[traversable.Operand]]()
+
+    traversable.each(self): element =>
+      groups.establish(lambda(element))(scala.collection.mutable.ListBuffer()).addOne(element)
 
     Map.build[key, result]: map =>
-      groups.foreachEntry: (key, elements) =>
+      groups.each: (key, elements) =>
         map(key) = reshapable.reshape(Iterator.from(elements.iterator))
 
   def distinct[result]
     ( using reshapable: self is Reshapable.Stable by traversable.Operand to result )
+    ( using discernible: traversable.Operand is Discernible )
   :   result =
 
-    reshapable.reshape(traversable.traverse(self).distinct)
+    reshapable.reshape(traversable.traverse(self).distinct[traversable.Operand])
 
   // The first element for each value of `lambda`, in first-occurrence order (the stdlib's
   // `distinctBy`). Which occurrence survives is positional, so — like `distinct` — this is
   // honestly unavailable on unordered shapes.
   def deduplicate[key, result](lambda: traversable.Operand => key)
     ( using reshapable: self is Reshapable.Stable by traversable.Operand to result )
+    ( using discernible: key is Discernible )
   :   result =
 
     reshapable.reshape(traversable.traverse(self).deduplicate(lambda))
@@ -231,6 +258,32 @@ extension [self](self: self)(using traversable: self is Traversable)
 // The choice of sorting algorithm, imported by name to make it. Only one may be in scope: two
 // would make every `sorted` and `order` ambiguous, which is the intended way of saying that a
 // program sorts with one algorithm unless it says otherwise at the call site.
+// Conversion to a requested shape, which may be a proper type or an unapplied constructor:
+// `chars.to[List]`, `text.to[Set]`, `pairs.to[Map]`. `transparent inline` so the
+// umbrella export forwards it by inlining: a plain def's path-dependent result fails at the
+// cross-package forwarder (#1411), and the result cannot be bound as a second type parameter here
+// because the explicit `form` argument precludes partial type application.
+//
+// The generic receiver coexists with the receiver-specific `to`s (quantitative's
+// `quantity.convert[Pounds]`, the tuple `to[Product]` below) because extension
+// resolution falls through when no `Convertible` instance is found. It is here, beside
+// `Convertible`, so that the libraries beneath `rudiments` have it. The bracket form
+// `xs.to[List]` is the normal spelling; the parens Factory form `xs.to(List)` survives in three
+// cases: on `Iterator`/`IterableOnce` receivers, which have no `Traversable` instance and so no
+// `Convertible`; inside `transparent inline` contexts where the type parameter cannot be
+// elaborated; and where no expected type pins `convertible.Result`, leaving the bare type
+// constructor unapplied.
+extension [self](self: self)
+  transparent inline def to[form <: AnyKind](using convertible: self is Convertible in form)
+  :   convertible.Result =
+
+    convertible.convert(self)
+
+// A tuple as the product whose fields it has. It is with the `to` above because two
+// extensions of one name are overloads only where one package defines them both.
+extension [tuple <: Tuple](tuple: tuple)
+  def to[product: scala.deriving.Mirror.ProductOf]: product = product.fromProduct(tuple)
+
 package sortingAlgorithms:
   given timsort: SortAlgorithm = SortAlgorithm.timsorted(_, _)
   given powersort: SortAlgorithm = SortAlgorithm.powersorted(_, _)

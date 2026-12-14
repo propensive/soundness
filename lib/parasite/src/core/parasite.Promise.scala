@@ -46,7 +46,7 @@ import unsafeExceptions.canThrowAny
 
 object Promise:
   enum State[+value]:
-    case Incomplete(waiting: scala.collection.immutable.Set[Strand])
+    case Incomplete(waiting: scala.collection.immutable.LongMap[Strand])
     case Complete(value: value)
     case Cancelled
 
@@ -56,9 +56,9 @@ final class Promise[value]():
   import Promise.State, State.{Incomplete, Complete, Cancelled}
 
   private val state: Atomic[State[value]] =
-    Atomic(Incomplete(scala.collection.immutable.Set()))
+    Atomic(Incomplete(scala.collection.immutable.LongMap.empty))
 
-  def cancelled: Boolean = state() == Cancelled
+  def cancelled: Boolean = Universal.eq(state(), Cancelled)
 
   // `@distinct`: for a promise of an `Optional`, "not yet complete" and "completed with
   // `Unset`" are one answer, which is reported under `-Zdistinct-unions`.
@@ -97,7 +97,7 @@ final class Promise[value]():
     displaced match
       case Cancelled           => raise(Async.Error(Async.Error.Reason.Cancelled))
       case Complete(_)         => raise(Async.Error(Async.Error.Reason.AlreadyComplete))
-      case Incomplete(waiting) => waiting.each(_.unpark())
+      case Incomplete(waiting) => waiting.valuesIterator.foreach(_.unpark())
 
   def offer(supplied: => value): Unit =
     val installed: value = supplied
@@ -107,7 +107,7 @@ final class Promise[value]():
       case settled       => settled
 
     displaced match
-      case Incomplete(waiting) => waiting.each(_.unpark())
+      case Incomplete(waiting) => waiting.valuesIterator.foreach(_.unpark())
       case _                   => ()
 
   def await()(using monitor: Monitor^): (Tactic[Async.Error]^) ?->{monitor} value =
@@ -128,7 +128,7 @@ final class Promise[value]():
           if monitor.supervisor.interrupted() then throw new InterruptedException()
 
           val displaced = state.ere:
-            case Incomplete(waiting) => Incomplete(waiting + strand0)
+            case Incomplete(waiting) => Incomplete(waiting.updated(strand0.serial, strand0))
             case settled             => settled
 
           displaced match
@@ -149,7 +149,7 @@ final class Promise[value]():
         if monitor.supervisor.interrupted() then throw new InterruptedException()
 
         val displaced = state.ere:
-          case Incomplete(waiting) => Incomplete(waiting + strand0)
+          case Incomplete(waiting) => Incomplete(waiting.updated(strand0.serial, strand0))
           case settled             => settled
 
         displaced match
@@ -168,7 +168,7 @@ final class Promise[value]():
       case settled       => settled
 
     displaced match
-      case Incomplete(waiting) => waiting.each(_.unpark())
+      case Incomplete(waiting) => waiting.valuesIterator.foreach(_.unpark())
       case _                   => ()
 
 
@@ -192,7 +192,7 @@ final class Promise[value]():
           else if deadline < jl.System.nanoTime then abort(Async.Error(Async.Error.Reason.Timeout))
           else
             val displaced = state.ere:
-              case Incomplete(waiting) => Incomplete(waiting + strand0)
+              case Incomplete(waiting) => Incomplete(waiting.updated(strand0.serial, strand0))
               case settled             => settled
 
             displaced match
@@ -225,7 +225,7 @@ final class Promise[value]():
         else if deadline > jl.System.nanoTime
         then
           val displaced = state.ere:
-            case Incomplete(waiting) => Incomplete(waiting + strand0)
+            case Incomplete(waiting) => Incomplete(waiting.updated(strand0.serial, strand0))
             case settled             => settled
 
           displaced match

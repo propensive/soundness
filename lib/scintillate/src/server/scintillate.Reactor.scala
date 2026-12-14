@@ -305,8 +305,10 @@ object Reactor:
     private def machine: Http2Machine^ = Universal.cast[Http2Machine^](machine0)
 
     // The bodies of the HTTP/2 requests which are being served on threads of their own, by
-    // stream: the lane adds to each what arrives for it.
-    private val feeds: java.util.HashMap[Int, Http2.Stream.Body] = java.util.HashMap()
+    // stream: the lane adds to each what arrives for it. Only the lane reaches the registry, as
+    // it reaches the rest of the connection, so it needs no lock. A `var`, as a field which
+    // holds a fresh capability must be: a `val` would hide it from the connection's methods.
+    private var feeds: Registry[Int, Http2.Stream.Body]^ = Registry()
 
     // The tasks whose permits are kept until there is room for more of what they brought.
     private val waiting: java.util.ArrayDeque[Task] = java.util.ArrayDeque()
@@ -664,20 +666,20 @@ object Reactor:
     // and end it if that was the last of it, or if the stream has closed.
     private update def feed(stream: Int): Unit =
       val machine = this.machine
-      val body = feeds.get(stream)
+      val body = feeds.probe(stream, null)
       val slot = machine.slot(stream)
 
       if body != null then
         if slot < 0 then
           body.stop()
-          feeds.remove(stream)
+          feeds.discard(stream)
         else
           val data = machine.take(slot)
           if data.length > 0 then body.put(data)
 
           if machine.ended(slot) then
             body.stop()
-            feeds.remove(stream)
+            feeds.discard(stream)
 
     // Start a thread to serve a request whose body is to be read as it arrives.
     private update def offload(slot: Int, reactor: Reactor^): Unit =
@@ -1110,7 +1112,7 @@ object Reactor:
       // Those serving this connection's requests on other threads have nothing more to read,
       // and nothing to wait for.
       if inlet != null then inlet.nn.end()
-      feeds.values.nn.forEach(_.nn.stop())
+      feeds.values.each(_.stop())
       feeds.clear()
       relieve()
 

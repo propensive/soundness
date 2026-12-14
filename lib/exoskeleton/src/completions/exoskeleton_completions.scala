@@ -32,7 +32,6 @@
                                                                                                   */
 package exoskeleton
 
-import scala.collection.mutable as scm
 
 import ambience.*
 import anticipation.*
@@ -51,8 +50,9 @@ import rudiments.*
 import spectacular.*
 import turbulence.*
 import vacuous.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import rudiments.sortingAlgorithms.timsort
+import murmuration.to
 
 // The block returns any `Termination` — a `Status` object, an `Exit`, or a union of them —
 // and its `result` type, kept precise (rather than widened by lubbing to `Status`) by the
@@ -110,7 +110,7 @@ case class Probe
     flags:       List[Flag],
     globals:     Set[Flag],
     required:    Set[Flag],
-    operands:    scala.collection.Map[Flag, Text],
+    operands:    Map[Flag, Text],
     statuses:    List[Status],
     variables:   List[Text] )
 
@@ -130,6 +130,8 @@ def helpTree
 
   def probe(prefix: List[Text]): Probe =
     val focus = prefix.size
+    // one empty word joins the few a command line has
+    import proscenium.dysasymptotics.linearEdit
     val textArguments = prefix :+ t""
     val synthesized = Cli.arguments(textArguments, focus, Unset, Prim)
 
@@ -137,10 +139,10 @@ def helpTree
     // structure is being probed is noted, so that the variables it consults can be documented
     // without being listed by hand. Only reads made before the `execute` block are seen, since
     // that block is not run in completion mode.
-    val variables: scm.LinkedHashSet[Text] = scm.LinkedHashSet()
+    val variables: Register.Shared[Text, Unit] = Register.Shared()
 
     val recording: Environment = name =>
-      variables += name
+      variables(_(name) = ())
       environment.variable(name)
 
     val completion =
@@ -161,12 +163,12 @@ def helpTree
 
     Probe
       ( completion.cursorSuggestions,
-        completion.flags.keySet.to(List),
-        completion.globalFlags.foldLeft(Set[Flag]())(_ :+ _),
-        completion.requiredFlags.foldLeft(Set[Flag]())(_ :+ _),
-        completion.operandNames,
-        completion.statuses.to(scala.List).to(List),
-        variables.to(scala.List).to(List) )
+        completion.flags(_.keys).to[List],
+        completion.globalFlags(_.snapshot()),
+        completion.requiredFlags(_.snapshot()),
+        completion.operandNames(_.snapshot()),
+        completion.statuses(_.keys),
+        variables(_.keys) )
 
   def build
     ( prefix:      List[Text],
@@ -192,10 +194,12 @@ def helpTree
             flag.description,
             flag.repeatable,
             globals.has(flag),
-            operands.get(flag).optional,
+            operands.at(flag),
             required.has(flag) )
 
-      val known = flags.fold(inherited)(_ :+ _)
+      val pool = Set.thaw(inherited)
+      flags.each(pool.put(_))
+      val known = Set.freeze(pool)
 
       // Deduplicated by `core` — the native `distinct` compares whole elements — keeping the
       // first occurrence of each; the fold accumulates in reverse, hence the `reverse`.
@@ -203,8 +207,15 @@ def helpTree
         suggestions.fold(Nil: List[Suggestion]): (seen, suggestion) =>
           if seen.exists(_.core == suggestion.core) then seen else suggestion :: seen
 
+      // the prefixes on the path from the root, shared by every subcommand below it
+      val seen2 =
+        import proscenium.dysasymptotics.linearEdit
+        seen :+ prefix
+
       val children =
         distinctSuggestions.reverse.bind: suggestion =>
+          // a subcommand's path is as short as the command tree is deep
+          import proscenium.dysasymptotics.linearEdit
           val childPrefix = prefix :+ suggestion.core
 
           // An operand *value* (a filename, a `select` option) is offered at the cursor exactly
@@ -218,7 +229,7 @@ def helpTree
                     suggestion.core,
                     suggestion.description,
                     suggestion.group,
-                    seen :+ prefix,
+                    seen2,
                     known ) )
 
       Help
@@ -264,6 +275,8 @@ package executives:
             Nil =>
 
           val parts0 = rawLine.cut(t" ")
+          // one empty word joins the few a command line has
+          import proscenium.dysasymptotics.linearEdit
           val parts = if cursor > rawLine.length then parts0 :+ t"" else parts0
           // A single documented stdlib view: locating the cursor's word needs a running scan
           // and then several already-guarded positional reads over its result.

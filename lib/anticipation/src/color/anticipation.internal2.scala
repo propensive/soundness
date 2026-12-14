@@ -45,6 +45,10 @@ object internal2:
     // lets a packed colour stand wherever a `color is Chromatic` is asked for.
     given chromatic: Chroma is Chromatic = chroma => chroma
 
+    // Compared as the packed `Int` it is, so two colours are equal when their channels are.
+    given discernible: [chroma <: Chroma] => (chroma is Discernible) =
+      scala.Universal.cast[chroma is Discernible](summon[Int is Discernible])
+
     def apply(value: Int): Chroma = value
 
     def apply(red: Int, green: Int, blue: Int): Chroma =

@@ -87,16 +87,16 @@ object Tests extends Suite("mathml", m"Archimedes tests"):
         val source = t"""<math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>x</mi>"""
             + t"<mn>2</mn></msup></math>"
 
-        source.read[Math].contents
-      .assert(_ == List(Msup(Mi(t"x"), Mn(t"2"))))
+        source.read[Math].in[Xml].show
+      .assert(_ == Math(Msup(Mi(t"x"), Mn(t"2"))).in[Xml].show)
 
       test(m"Round-trip a nested expression"):
         nested.in[Xml].show.read[Math].in[Xml].show
       .assert(_ == nested.in[Xml].show)
 
       test(m"Preserve unknown attributes on round-trip"):
-        stretchy.in[Xml].show.read[Math]
-      .assert(_ == stretchy)
+        stretchy.in[Xml].show.read[Math].in[Xml].show
+      .assert(_ == stretchy.in[Xml].show)
 
       test(m"Load a document from bytes"):
         val bytes: Data = Array.unsafeFrozen(nested.in[Xml].show.s.getBytes("UTF-8").nn)
@@ -115,8 +115,8 @@ object Tests extends Suite("mathml", m"Archimedes tests"):
       .assert(_.contains(t"<math"))
 
       test(m"Extract MathML back out of the HTML tree"):
-        Mathml.Reader.read(expression.html)
-      .assert(_ == expression)
+        Mathml.Reader.read(expression.html).in[Xml].show
+      .assert(_ == expression.in[Xml].show)
 
     def body(ergo: Text): Text =
       Ergo.parse(ergo).in[Xml].show
@@ -281,8 +281,8 @@ object Tests extends Suite("mathml", m"Archimedes tests"):
 
       test(m"the quadratic formula round-trips to an equal tree"):
         val quadratic = t"(x = (-b ± √(b↗2 - 4 a c))/(2 a))"
-        Ergo.parse(rt(quadratic))
-      .assert(_ == Ergo.parse(t"(x = (-b ± √(b↗2 - 4 a c))/(2 a))"))
+        Ergo.parse(rt(quadratic)).in[Xml].show
+      .assert(_ == Ergo.parse(t"(x = (-b ± √(b↗2 - 4 a c))/(2 a))").in[Xml].show)
 
       test(m"an element outside the ergo subset is rejected"):
         capture[Ergo.Error](Ergo.serialize(Math(List(Mtext(t"hi"))))).reason
@@ -290,8 +290,8 @@ object Tests extends Suite("mathml", m"Archimedes tests"):
 
     suite(m"The ergo interpolator"):
       test(m"a literal is parsed at compile time to a Math value"):
-        ergo"(x↗(y + 1))"
-      .assert(_ == Ergo.parse(t"(x↗(y + 1))"))
+        ergo"(x↗(y + 1))".in[Xml].show
+      .assert(_ == Ergo.parse(t"(x↗(y + 1))").in[Xml].show)
 
       test(m"an interpolated matrix renders"):
         ergo"(⋱(((1)(2))((3)(4))))".in[Xml].show.contains(t"<mtable>")

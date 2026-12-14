@@ -53,11 +53,13 @@ import panopticon.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
+import symbolism.*
 import turbulence.*
 import vacuous.*
 import wisteria.*
 import zephyrine.*
 import Cbor.Error.{Primitive, Reason}
+import murmuration.to
 
 trait Cbor2:
   this: Cbor.type =>
@@ -609,9 +611,9 @@ object Cbor extends Cbor1, Dynamic:
         else if cbor.isFloat then
           val double = Universal.cast[Double](cbor)
 
-          if double.isNaN then builder.append(t"NaN")
-          else if double == Double.PositiveInfinity then builder.append(t"Infinity")
-          else if double == Double.NegativeInfinity then builder.append(t"-Infinity")
+          if double.nan then builder.append(t"NaN")
+          else if double.coincides(Double.PositiveInfinity) then builder.append(t"Infinity")
+          else if double.coincides(Double.NegativeInfinity) then builder.append(t"-Infinity")
           else builder.append(Text(double))
 
         else if cbor.isTextString then
@@ -695,7 +697,7 @@ object Cbor extends Cbor1, Dynamic:
     // being top-level names whose generic spellings (`long`, `string`, `array`, `index`) would
     // clash in the umbrella.
     extension (cbor: Cbor.Ast)
-      inline def unset: Boolean = cbor == vacuous.Unset
+      inline def unset: Boolean = Universal.equal(cbor, vacuous.Unset)
       inline def isInteger: Boolean = cbor.isInstanceOf[Long]
       inline def isFloat: Boolean = cbor.isInstanceOf[Double]
       inline def isTextString: Boolean = cbor.isInstanceOf[String]
@@ -754,7 +756,10 @@ object Cbor extends Cbor1, Dynamic:
         var index = 0
 
         while index < count do
-          if array.readUnchecked(index) == key then return index/2
+          array.readUnchecked(index) match
+            case name: String => if name == key then return index/2
+            case _            => ()
+
           index += 2
 
         -1
@@ -793,12 +798,113 @@ object Cbor extends Cbor1, Dynamic:
           expected(Primitive.Array)
           Array.empty[Cbor.Ast]
 
-  final class Tag(val tag: Long, val value: Any):
-    override def hashCode: Int = (tag.## * 31)^value.##
+  // A tag and the value it tags, which is compared as a value is: its byte strings and its
+  // arrays by what they hold, and not as the JVM arrays they are.
+  final class Tag(val tag: Long, val value: Any)
 
-    override def equals(that: Any): Boolean = that match
-      case that: Tag => tag == that.tag && value == that.value
-      case _         => false
+  // What a value is, whatever it is stored as: the form by which two values are compared and
+  // hashed. An array and a map are stored alike, and are different here; a number which is
+  // not an integer is its bits, so that a value is always itself; and a map's entries are in
+  // the order they were written, as two maps with the same entries in another order are
+  // different documents.
+  private[breviloquence] enum Form derives Discernible:
+    case Whole(value: Long)
+    case Real(value: Double)
+    case Words(value: String)
+    case Bytes(value: Data)
+    case Flag(value: Boolean)
+    case Null
+    case Undefined
+    case Tagged(tag: Long, value: Form)
+    case Items(values: List[Form])
+    case Entries(values: List[Form])
+
+  private[breviloquence] def form(ast: Ast): Form =
+    import Ast.*
+
+    if ast.isInteger then Form.Whole(Universal.cast[Long](ast))
+    else if ast.isFloat then Form.Real(Universal.cast[Double](ast))
+    else if ast.isTextString then Form.Words(Universal.cast[String](ast))
+    else if ast.isBoolean then Form.Flag(Universal.cast[Boolean](ast))
+    else if ast.isByteString then Form.Bytes(Universal.cast[Data](ast))
+    else if ast.nullary then Form.Null
+    else if ast.isTag then
+      val tag = Universal.cast[Tag](ast)
+      Form.Tagged(tag.tag, form(Universal.cast[Ast](tag.value)))
+    else if ast.isArray then
+      Form.Items(List.tabulate(ast.elements) { index => form(ast.element(index)) })
+    else if ast.isMap then
+      Form.Entries:
+        List.tabulate(ast.entries*2): index =>
+          form(if (index & 1) == 0 then ast.key(index/2) else ast.value(index/2))
+    else Form.Undefined
+
+  given discernible: Cbor is Discernible = Discernible.by[Cbor](cbor => form(cbor.root))
+
+  // Whether two values are the same, without making the form of either.
+  private[breviloquence] def same(left: Ast, right: Ast): Boolean =
+    import Ast.*
+
+    if left.isInteger && right.isInteger then Universal.cast[Long](left) == Universal.cast[Long](right)
+    else if left.isFloat && right.isFloat
+    then Universal.cast[Double](left).identical(Universal.cast[Double](right))
+    else if left.isTextString && right.isTextString
+    then Universal.cast[String](left) == Universal.cast[String](right)
+    else if left.isBoolean && right.isBoolean
+    then Universal.cast[Boolean](left) == Universal.cast[Boolean](right)
+    else if left.isByteString && right.isByteString
+    then
+      java.util.Arrays.equals
+        ( Universal.cast[scala.Array[Byte]](left), Universal.cast[scala.Array[Byte]](right) )
+    else if left.nullary && right.nullary then
+      true
+    else if left.unset && right.unset then
+      true
+    else if left.isTag && right.isTag
+    then
+      val leftTag = Universal.cast[Cbor.Tag](left)
+      val rightTag = Universal.cast[Cbor.Tag](right)
+
+      leftTag.tag == rightTag.tag &&
+        same(Universal.cast[Cbor.Ast](leftTag.value), Universal.cast[Cbor.Ast](rightTag.value))
+
+    else if left.isArray && right.isArray then
+      val leftElements = left.elements
+      val rightElements = right.elements
+
+      if leftElements != rightElements then false else
+        var index = 0
+        var equal = true
+
+        while index < leftElements && equal do
+          if !same(left.element(index), right.element(index)) then equal = false
+          index += 1
+
+        equal
+
+    else if left.isMap && right.isMap then
+      val ln = left.entries
+      val rn = right.entries
+
+      if ln != rn then false else
+        // Maps with arbitrary keys: compare position-by-position. This is
+        // strict — re-ordered maps compare as unequal. Canonical CBOR uses a
+        // deterministic key order, so well-formed inputs round-trip cleanly.
+        var index = 0
+        var equal = true
+
+        while index < ln && equal do
+          if
+            !same(left.key(index), right.key(index)) ||
+              !same(left.value(index), right.value(index))
+          then equal = false
+
+          index += 1
+
+        equal
+
+    else
+      false
 
   // A value's bytes a block at a time, as each is pulled: a depth-first walk over an explicit
   // stack of the nodes still to write, so serialization pauses between blocks without a fiber.
@@ -821,7 +927,7 @@ object Cbor extends Cbor1, Dynamic:
           while size < block && !pending.nil do pending match
             case node :: rest =>
               size += Ast.opening(out, node)
-              pending = List.concat(Ast.contents(node), rest)
+              pending = Ast.contents(node) + rest
 
             case _ =>
               ()
@@ -1242,6 +1348,14 @@ object Cbor extends Cbor1, Dynamic:
   =>  ( factory: sc.Factory[element, collection[element]], tactic:  Tactic[Cbor.Error] )
   =>  ( decodable: => (element is Decodable in Cbor)^ )
   =>  ( (collection[element] is Decodable in Cbor)^{tactic, decodable} ) =
+    collectionDecodableOf[collection, element]
+
+  // The same for any type that can be built one element at a time, which a `Set`, being
+  // no standard-library collection, is as well.
+  private def collectionDecodableOf[collection[_], element]
+    ( using factory: sc.Factory[element, collection[element]], tactic:  Tactic[Cbor.Error] )
+    ( using decodable: => (element is Decodable in Cbor)^ )
+  :   ( (collection[element] is Decodable in Cbor)^{tactic, decodable} ) =
 
     // An honest capability, as `optional` above.
     value =>
@@ -1260,12 +1374,12 @@ object Cbor extends Cbor1, Dynamic:
     Universal.cast[(list[element] is Decodable in Cbor)^{tactic, decodable}]:
       collectionDecodable[scala.collection.immutable.List, element]
 
-  given setDecodable: [set <: Set, element]
+  given setDecodable: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Cbor.Error] )
   =>  ( decodable: => (element is Decodable in Cbor)^ )
   =>  ( (set[element] is Decodable in Cbor)^{tactic, decodable} ) =
     Universal.cast[(set[element] is Decodable in Cbor)^{tactic, decodable}]:
-      collectionDecodable[scala.collection.immutable.Set, element]
+      collectionDecodableOf[Set, element]
 
   given seriesDecodable: [sequence <: Sequence, element]
   =>  ( tactic: Tactic[Cbor.Error] )
@@ -1274,7 +1388,7 @@ object Cbor extends Cbor1, Dynamic:
     Universal.cast[(sequence[element] is Decodable in Cbor)^{tactic, decodable}]:
       collectionDecodable[Vector, element]
 
-  given mapDecodable: [key: Decodable in Text, element]
+  given mapDecodable: [key: {Decodable in Text, Discernible}, element]
   =>  ( decodable: => (element is Decodable in Cbor)^ )
   =>  ( tactic: Tactic[Cbor.Error] )
   =>  ( (Map[key, element] is Decodable in Cbor)^{tactic, decodable} ) =
@@ -1346,7 +1460,7 @@ object Cbor extends Cbor1, Dynamic:
         case Null       => m"null"
         case Undefined  => m"undefined"
 
-    enum Primitive:
+    enum Primitive derives Discernible:
       case Integer, Float, ByteString, TextString, Array, Map, Tag, Boolean, Null, Undefined
 
     object Reason:
@@ -1367,7 +1481,7 @@ object Cbor extends Cbor1, Dynamic:
         case BadSimpleValue(offset, value) =>
           m"an invalid simple value $value was found at byte $offset"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Truncated(offset: Long) extends Reason(1)
       case Reserved(offset: Long, byte: Int) extends Reason(2)
       case BadSimpleValue(offset: Long, value: Int) extends Reason(3)
@@ -1489,7 +1603,7 @@ object Cbor extends Cbor1, Dynamic:
         case null        => Unset
         case tag: String => tag.tt
 
-class Cbor(private[breviloquence] val root: Cbor.Ast) extends Dynamic derives CanEqual:
+class Cbor(private[breviloquence] val root: Cbor.Ast) extends Dynamic:
   def apply(index: Int): Cbor raises Cbor.Error = Cbor(root.array.readUnchecked(index))
 
   def selectDynamic(field: String)(using erased dynamical: (? >: Cbor) is Dynamical)
@@ -1558,74 +1672,6 @@ class Cbor(private[breviloquence] val root: Cbor.Ast) extends Dynamic derives Ca
     else root.index(field.s) match
       case -1    => Cbor.ast(Cbor.Ast(Unset))
       case index => Cbor(root.value(index))
-
-  override def hashCode: Int = root.##
-
-  override def equals(right: Any): Boolean = right match
-    case right: Cbor => recur(root, right.root)
-    case _           => false
-
-  private def recur(left: Cbor.Ast, right: Cbor.Ast): Boolean =
-    if left.isInteger && right.isInteger then Universal.cast[Long](left) == Universal.cast[Long](right)
-    else if left.isFloat && right.isFloat
-    then Universal.cast[Double](left) == Universal.cast[Double](right)
-    else if left.isTextString && right.isTextString
-    then Universal.cast[String](left) == Universal.cast[String](right)
-    else if left.isBoolean && right.isBoolean
-    then Universal.cast[Boolean](left) == Universal.cast[Boolean](right)
-    else if left.isByteString && right.isByteString
-    then
-      java.util.Arrays.equals
-        ( Universal.cast[scala.Array[Byte]](left), Universal.cast[scala.Array[Byte]](right) )
-    else if left.nullary && right.nullary then
-      true
-    else if left.unset && right.unset then
-      true
-    else if left.isTag && right.isTag
-    then
-      val leftTag = Universal.cast[Cbor.Tag](left)
-      val rightTag = Universal.cast[Cbor.Tag](right)
-
-      leftTag.tag == rightTag.tag &&
-        recur(Universal.cast[Cbor.Ast](leftTag.value), Universal.cast[Cbor.Ast](rightTag.value))
-
-    else if left.isArray && right.isArray then
-      val leftElements = left.elements
-      val rightElements = right.elements
-
-      if leftElements != rightElements then false else
-        var index = 0
-        var equal = true
-
-        while index < leftElements && equal do
-          if !recur(left.element(index), right.element(index)) then equal = false
-          index += 1
-
-        equal
-
-    else if left.isMap && right.isMap then
-      val ln = left.entries
-      val rn = right.entries
-
-      if ln != rn then false else
-        // Maps with arbitrary keys: compare position-by-position. This is
-        // strict — re-ordered maps compare as unequal. Canonical CBOR uses a
-        // deterministic key order, so well-formed inputs round-trip cleanly.
-        var index = 0
-        var equal = true
-
-        while index < ln && equal do
-          if
-            !recur(left.key(index), right.key(index)) ||
-              !recur(left.value(index), right.value(index))
-          then equal = false
-
-          index += 1
-
-        equal
-
-    else
-      false
 
   def as[value](using decodable: (value is Decodable in Cbor)^)
   :   (Tactic[Cbor.Error]^) ?->{decodable} value =

@@ -107,7 +107,7 @@ object Discovery:
       t"_${service.name}.${protocolLabel(service.protocol)}"
 
   case class Service private (name: Text, protocol: Tcp.type | Udp.type, subtypes: List[Text])
-    ( val dnsName: Dns.Name ):
+    ( val dnsName: Dns.Name ) derives Discernible:
 
     // `_printer._sub._fury._tcp.local`: the name a subtype's instances are browsed under.
     def subtypeName(subtype: Text): Dns.Name raises Discovery.Error =
@@ -147,7 +147,8 @@ object Discovery:
     // The presentation form of RFC 6763 §4.3: the DNS name, with the label's dots escaped.
     given showable: Instance is Showable = _.dnsName.show
 
-  case class Instance private (label: Text, service: Service)(val dnsName: Dns.Name):
+  case class Instance private (label: Text, service: Service)(val dnsName: Dns.Name)
+  derives Discernible:
     def renamed: Instance raises Discovery.Error = Instance(Instance.next(label), service)
 
   // ── TXT records ─────────────────────────────────────────────────────────────────────────────
@@ -233,7 +234,7 @@ object Discovery:
       case Found(instance) => t"found $instance"
       case Lost(instance)  => t"lost $instance"
 
-  enum Event:
+  enum Event derives Discernible:
     case Found(instance: Instance)
     case Lost(instance: Instance)
 
@@ -254,7 +255,7 @@ object Discovery:
       case Browsing(service)   => m"browsing for $service"
       case Resolved(instance)  => m"resolved $instance"
 
-  enum Activity:
+  enum Activity derives Discernible:
     case Probing(name: Dns.Name) extends Activity, Log.Network, Log.Protocol
     case Yielded(name: Dns.Name) extends Activity, Log.Network, Log.Protocol
     case Conflicted(name: Dns.Name) extends Activity, Log.Network, Log.Protocol
@@ -328,7 +329,7 @@ object Discovery:
         case InvalidService(name) => m"the service name $name is not valid"
         case Unavailable          => m"no service discovery backend could be started"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Conflict(name: Text)       extends Reason(1)
       case Timeout(instance: Text)    extends Reason(2)
       case InvalidName(text: Text)    extends Reason(3)

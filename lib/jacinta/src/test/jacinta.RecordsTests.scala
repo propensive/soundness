@@ -34,7 +34,7 @@ package jacinta
 
 
 import soundness.*
-import denominative.dysasymptotics.linearAccess // the suite indexes small fixture lists
+import proscenium.dysasymptotics.linearAccess // the suite indexes small fixture lists
 
 
 import codepages.utf8Codepage
@@ -88,12 +88,12 @@ object RecordsTests extends Suite("json-records", m"Jacinta records tests"):
 
     test(m"A field the schema does not declare does not compile"):
       demilitarize(RecordsExampleSchema.record(t"{}".read[Json]).nope)
-    . assert(_.exists(_.reason == CompileError.Reason.NotAMember))
+    . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.NotAMember))
 
     test(m"A field cannot be read at the wrong type"):
       demilitarize:
         val name: Int = RecordsExampleSchema.record(t"{}".read[Json]).name
-    . assert(_.exists(_.reason == CompileError.Reason.TypeMismatch))
+    . assert(_.exists(_.reason == Subcompiler.Diagnostic.Reason.TypeMismatch))
 
     test(m"Get a text value"):
       record.name
@@ -119,9 +119,8 @@ object RecordsTests extends Suite("json-records", m"Jacinta records tests"):
       capture[Json.Provider.Error]:
         // The blueprint error escapes `let`: the lambda runs eagerly on a present value.
         record.children.head.let(_.color)
-    . assert
-        ( _ == Json.Provider.Error
-                  ( Json.Provider.Error.Reason.PatternMismatch(t"green", r"#[0-9a-f]{6}") ) )
+      . reason
+    . assert(_ == Json.Provider.Error.Reason.PatternMismatch(t"green", r"#[0-9a-f]{6}"))
 
     test(m"Get a color"):
       record.children.at(Sec).let(_.color)
@@ -136,9 +135,10 @@ object RecordsTests extends Suite("json-records", m"Jacinta records tests"):
     . assert(identity)
 
     test(m"Get some values in a list"):
-      capture:
+      capture[Json.Provider.Error]:
         record.children.map { elem => elem.height }
-    . assert(_ == Json.Provider.Error(Json.Provider.Error.Reason.IntOutOfRange(100, 1, 99)))
+      . reason
+    . assert(_ == Json.Provider.Error.Reason.IntOutOfRange(100, 1, 99))
 
     test(m"Get a boolean value"):
       record.active
@@ -201,5 +201,5 @@ object RecordsTests extends Suite("json-records", m"Jacinta records tests"):
           "email": "test@example.com"
         }""".read[Json]
 
-      capture[Json.Provider.Error](RecordsExampleSchema.tuple(invalid))
-    . assert(_ == Json.Provider.Error(Json.Provider.Error.Reason.IntOutOfRange(100, 1, 99)))
+      capture[Json.Provider.Error](RecordsExampleSchema.tuple(invalid)).reason
+    . assert(_ == Json.Provider.Error.Reason.IntOutOfRange(100, 1, 99))

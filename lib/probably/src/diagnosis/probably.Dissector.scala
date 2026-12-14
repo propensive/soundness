@@ -124,7 +124,7 @@ object Dissector extends Diagnostician:
   private class Unsupported(val reason: String) extends java.lang.RuntimeException(reason)
 
   // How finely a predicate is instrumented; each is tried in turn until one compiles.
-  private enum Depth:
+  private enum Depth derives Discernible:
     case Full, Shallow, Value
 
   private val cache: juc.ConcurrentHashMap[(Text, Int, Int, Boolean, Boolean), Optional[Compiled]] =
@@ -505,7 +505,7 @@ object Dissector extends Diagnostician:
                       if term.symbol.flags.is(Flags.Module) then Ref(term.symbol.companionModule)
                       else throw Unsupported("the predicate refers to an enclosing instance")
 
-                    case Ident(_) if term.symbol == parameterSymbol =>
+                    case Ident(_) if Universal.eq(term.symbol, parameterSymbol) =>
                       if depth == Depth.Value then live(term) else
                         val id = fresh(parent, term)
                         if subject < 0 then subject = id
@@ -546,17 +546,61 @@ object Dissector extends Diagnostician:
                     val identity: Term = Ref(parameterSymbol)
                     Block(scala.List(record(id, live(identity))), Literal(BooleanConstant(false)))
                   else
-                    unwrap(body2) match
+                    // A comparison is one of three shapes: the member `==`, which is also what
+                    // the `==` of a primitive is once it is inlined; the extension method `==`
+                    // of any other type, applied to its operands and then to the evidence it
+                    // compares them by; and `coincides` or `identical`, on a floating-point
+                    // number. Each yields its two sides, and how to compare two values in
+                    // their place.
+                    def comparison(term: Term): Option[(Term, Term, (Term, Term) => Term)] =
+                      def named(function: Term): Boolean =
+                        function.symbol.flags.is(Flags.ExtensionMethod)
+                        && scala.List("==", "coincides", "identical").contains(function.symbol.name)
+
+                      term match
+                        case Apply(select@Select(left, "=="), scala.List(right)) =>
+                          Some:
+                            ( left,
+                              right,
+                              (left, right) => Apply(Select(left, select.symbol), scala.List(right)) )
+
+                        case Apply
+                              ( Apply(Apply(function, scala.List(left)), scala.List(right)),
+                                evidence )
+                          if named(function) =>
+
+                          Some:
+                            ( left,
+                              right,
+                              (left, right) =>
+                                Apply
+                                  ( Apply(Apply(function, scala.List(left)), scala.List(right)),
+                                    evidence ) )
+
+                        case Apply(Apply(function, scala.List(left)), scala.List(right))
+                          if named(function) =>
+
+                          Some:
+                            ( left,
+                              right,
+                              (left, right) =>
+                                Apply(Apply(function, scala.List(left)), scala.List(right)) )
+
+                        case _ =>
+                          None
+
+                    val unwrapped = unwrap(body2)
+
+                    (if contrasted then comparison(unwrapped) else None) match
                       // An equality is evaluated one side at a time, so that the two sides can be
                       // contrasted, as values of the type of whichever side is the wider.
-                      case equality@Apply(select@Select(left, "=="), scala.List(right))
-                        if contrasted =>
-
+                      case Some((left, right, compare)) =>
+                        val equality = unwrapped
                         val id = fresh(-1, equality)
                         val instrument = Instrument(id)
                         val left2 = instrument.transformTerm(left)(Symbol.spliceOwner)
                         val right2 = instrument.transformTerm(right)(Symbol.spliceOwner)
-                        val reversed: Boolean = right.symbol == parameterSymbol
+                        val reversed: Boolean = Universal.eq(right.symbol, parameterSymbol)
                         val leftType = plain(left.tpe)
                         val rightType = plain(right.tpe)
 
@@ -585,10 +629,7 @@ object Dissector extends Diagnostician:
                                         else '{()}
 
                                       val test: Expr[Boolean] =
-                                        Apply
-                                          ( Select('leftValue.asTerm, select.symbol),
-                                            scala.List('rightValue.asTerm) )
-
+                                        compare('leftValue.asTerm, 'rightValue.asTerm)
                                         . asExprOf[Boolean]
 
                                       '{$contrast; $test}
@@ -597,8 +638,8 @@ object Dissector extends Diagnostician:
 
                             record(id, result.asTerm)
 
-                      case other =>
-                        Instrument(-1).transformTerm(other)(Symbol.spliceOwner)
+                      case None =>
+                        Instrument(-1).transformTerm(unwrapped)(Symbol.spliceOwner)
 
                 Block(scope(Symbol.spliceOwner), instrumented).asExprOf[Boolean]
               }

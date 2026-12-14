@@ -57,7 +57,8 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 import zephyrine.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
+import murmuration.to
 
 object Pdf:
   // A fresh, empty document: a catalog and an empty page tree, over which a creation scope's
@@ -84,7 +85,7 @@ object Pdf:
     val source = DataSource(bytes)
     Pdf(source, Xref.load(source), Version(1, 7))
 
-  case class Version(major: Int, minor: Int)
+  case class Version(major: Int, minor: Int) derives Discernible
 
   // An embedded file from the `/EmbeddedFiles` name tree. Its metadata is materialized, but
   // `data` still reads through the document, so an `Attachment` is confined to the scope;
@@ -150,7 +151,7 @@ object Pdf:
 
   // PdfError → Pdf.Error
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case NotPdf                                       extends Reason(1)
       case Truncated                                    extends Reason(2)
       case MissingStartxref                             extends Reason(3)
@@ -232,7 +233,7 @@ object Pdf:
   // PdfFont → Pdf.Font
   object Font:
     // The standard fourteen, each with the PostScript name a `/BaseFont` entry gives it.
-    enum Standard(val baseFont: Text):
+    enum Standard(val baseFont: Text) derives Discernible:
       case Helvetica            extends Standard(t"Helvetica")
       case HelveticaBold        extends Standard(t"Helvetica-Bold")
       case HelveticaOblique     extends Standard(t"Helvetica-Oblique")
@@ -527,7 +528,7 @@ object Pdf:
     // A PDF date (ISO 32000-2 §7.9.4): local time with an *optional* UTC offset — absence
     // means the relationship to UTC is unknown, so a zoneless `Timestamp` carries the moment
     // and the offset rides alongside only when the file stated one.
-    case class Timing(timestamp: Timestamp, offset: Optional[Duration])
+    case class Timing(timestamp: Timestamp, offset: Optional[Duration]) derives Discernible
 
     // `D:YYYYMMDDHHmmSS±HH'mm'`, everything after the year optional; a malformed date is
     // `Unset`, never an error, since real files abound with slightly-wrong dates.
@@ -603,16 +604,27 @@ object Pdf:
 
   // PdfOperator → Pdf.Operator
   object Operator:
-    enum LineCap:
+    // A string in a union with a number is found no instance under capture checking, so each
+    // element is read as what it is: a number, or the bytes of a string.
+    given showTexts: Operator.ShowTexts is Discernible =
+      Discernible.by[Operator.ShowTexts](operator => texts(operator.elements))
+
+    private def texts(elements: List[Data | Double]): List[(Boolean, Double, List[Byte])] =
+      elements.map: element =>
+        (Universal.cast[Matchable](element): @unchecked) match
+          case number: Double => (true, number, List[Byte]())
+          case string         => (false, 0.0, Universal.cast[Data](string).to[List])
+
+    enum LineCap derives Discernible:
       case Butt, Round, Square
 
-    enum LineJoin:
+    enum LineJoin derives Discernible:
       case Miter, Round, Bevel
 
-    enum FillRule:
+    enum FillRule derives Discernible:
       case NonZero, EvenOdd
 
-    enum TextRenderMode:
+    enum TextRenderMode derives Discernible:
       case Fill, Stroke, FillStroke, Invisible, FillClip, StrokeClip, FillStrokeClip, Clip
 
     // Interprets one lexed instruction as a typed operator. Unknown operators become
@@ -649,7 +661,7 @@ object Pdf:
         val value = number.toInt
         if value < 0 || value >= limit then malformed else value
 
-      import denominative.dysasymptotics.linearAccess // the second element: a two-cell walk
+      import proscenium.dysasymptotics.linearAccess // the second element: a two-cell walk
       def pair: Optional[Cos] = operands.at(Sec)
 
       operator.s match
@@ -823,7 +835,7 @@ object Pdf:
   // `Double`: they are user-space values, meaningful only under the current transformation
   // matrix. Show-text operands stay encoded `Data`: mapping them to text needs the font. The
   // AST is deliberately symmetric enough to serialize back — the seed of the future writer.
-  enum Operator:
+  enum Operator derives Discernible:
     // Graphics state
     case Save, Restore
     case Concat(matrix: Matrix)
@@ -927,7 +939,8 @@ object Pdf:
     ( left:   Quantity[Points[1]],
       bottom: Quantity[Points[1]],
       right:  Quantity[Points[1]],
-      top:    Quantity[Points[1]] ):
+      top:    Quantity[Points[1]] )
+  derives Discernible:
 
     import symbolism.*
 
@@ -1016,7 +1029,7 @@ object Pdf:
 
   // Where a link, bookmark or navigation action lands: a page — by position in the flattened
   // page sequence — and how the viewer should fit it.
-  enum Destination:
+  enum Destination derives Discernible:
     import anticipation.*
     import contingency.*
     import denominative.*
@@ -1045,19 +1058,15 @@ class Pdf private[facsimile]
 extends caps.ExclusiveCapability:
   import Pdf.Destination
 
-  private val cache: scala.collection.mutable.HashMap[Int, Cos] =
-    scala.collection.mutable.HashMap()
+  private val cache: Registry.Shared[Int, Cos] = Registry.Shared()
 
-  private val loading: scala.collection.mutable.HashSet[Int] =
-    scala.collection.mutable.HashSet()
+  private val loading: Pool.Shared[Int] = Pool.Shared()
 
-  private val containers: scala.collection.mutable.HashMap[Int, ObjectStream] =
-    scala.collection.mutable.HashMap()
+  private val containers: Registry.Shared[Int, ObjectStream] = Registry.Shared()
 
   // The stream at each recorded payload offset belongs to this indirect object, so its bytes
   // can be decrypted with the right per-object key. Populated as `Direct` objects load.
-  private val streamOwners: scala.collection.mutable.HashMap[Long, (Int, Int)] =
-    scala.collection.mutable.HashMap()
+  private val streamOwners: Registry.Shared[Long, (Int, Int)] = Registry.Shared()
 
   // The security handler, installed by `Pdf.unlock` after the document exists (it must read
   // the unencrypted `/Encrypt` dictionary through this same document first).
@@ -1069,11 +1078,9 @@ extends caps.ExclusiveCapability:
   // them first, so every existing read view reflects pending edits with no change of its own.
   // Empty in a read-only session; serialised and appended to the file when the write scope
   // closes.
-  private[facsimile] val overlay: scala.collection.mutable.HashMap[Int, Cos] =
-    scala.collection.mutable.HashMap()
+  private[facsimile] val overlay: Registry.Shared[Int, Cos] = Registry.Shared()
 
-  private[facsimile] val freed: scala.collection.mutable.HashSet[Int] =
-    scala.collection.mutable.HashSet()
+  private[facsimile] val freed: Pool.Shared[Int] = Pool.Shared()
 
   // The next free object number, one past the largest the original file used.
   private[facsimile] val nextNumber: Atomic.Int =
@@ -1083,43 +1090,43 @@ extends caps.ExclusiveCapability:
   // Payloads for streams created during the write scope. A `Cos.Body` locates its bytes by a
   // file offset; a new stream has none, so it is given a negative sentinel `start` that keys
   // its bytes here — inert to a reader, resolved to these bytes by `raw` and the writer.
-  private[facsimile] val newStreams: scala.collection.mutable.HashMap[Long, Data] =
-    scala.collection.mutable.HashMap()
+  private[facsimile] val newStreams: Registry.Shared[Long, Data] = Registry.Shared()
 
   private val nextStreamId: Atomic.Long = Atomic.Long(-1L)
 
   // Trailer entries set or overridden during the write scope — e.g. a newly-created `/Info`
   // reference. Merged over the original trailer's carried-forward entries by the writer.
-  private[facsimile] val trailerOverrides: scala.collection.mutable.HashMap[Text, Cos] =
-    scala.collection.mutable.HashMap()
+  private[facsimile] val trailerOverrides: Registry.Shared[Text, Cos] = Registry.Shared()
 
   // A new stream object carrying inline bytes, for content the write scope produces.
   private[facsimile] def newBody(entries: Map[Text, Cos], data: Data): Cos.Body =
     val id = nextStreamId()
     nextStreamId() = id - 1
-    newStreams(id) = data
+    newStreams(_(id) = data)
+    // one entry of a stream's small dictionary is set
+    import proscenium.dysasymptotics.linearEdit
     Cos.Body(entries.define(t"Length", Cos.Integral(data.length.toLong)), id)
 
   private[facsimile] def dirty: Boolean =
-    overlay.nonEmpty || freed.nonEmpty || trailerOverrides.nonEmpty
+    overlay(_.size) > 0 || freed(_.size) > 0 || trailerOverrides(_.size) > 0
 
   // Records a new value for an existing or new object number; un-frees it if it was deleted.
   private[facsimile] def put(number: Int, value: Cos): Unit =
-    overlay(number) = value
-    freed.remove(number)
+    overlay(_(number) = value)
+    freed(_.remove(number))
 
   // Allocates a fresh object number for a new value, returning a reference to it.
   private[facsimile] def allocate(value: Cos): Cos.Ref =
     val number = nextNumber()
     nextNumber() = number + 1
-    overlay(number) = value
+    overlay(_(number) = value)
     Cos.Ref(number, 0)
 
   // Marks an object deleted: dropped from the overlay, and — if it exists in the base file —
   // recorded as freed so the incremental update writes a free entry for it.
   private[facsimile] def remove(number: Int): Unit =
-    overlay.remove(number)
-    if xref.entries.defines(number) then freed += number
+    overlay(_.remove(number))
+    if xref.entries.defines(number) then freed(_.add(number))
 
   // Rewrites an object's dictionary in place, reading its current value (overlay-aware) so
   // successive edits within a scope compose.
@@ -1162,24 +1169,23 @@ extends caps.ExclusiveCapability:
   (using Tactic[Pdf.Error])
   :   Sequence[(Optional[Int], Map[Text, Cos], Page.Inherited)] =
 
-    var visited: Set[Int] = Set()
-
-    def recur(node: Cos, number: Optional[Int], inherited: Page.Inherited)
+    def recur
+      ( node: Cos, number: Optional[Int], inherited: Page.Inherited, visited: Pool[Int]^ )
     :   Sequence[(Optional[Int], Map[Text, Cos], Page.Inherited)] =
 
       node match
         case Cos.Ref(reference, _) =>
-          if visited.has(reference) then abort(Pdf.Error(Pdf.Error.Reason.CircularPageTree))
+          if !visited.admit(reference)
+          then abort(Pdf.Error(Pdf.Error.Reason.CircularPageTree))
 
-          visited = visited :+ reference
-          recur(resolved(node), reference, inherited)
+          recur(resolved(node), reference, inherited, visited)
 
         case Cos.Dictionary(entries) => entries(t"Type").let(_.name) match
           case t"Pages" =>
             val updated = inherited.update(entries)
 
             resolved(entries(t"Kids").or(Cos.Nil)).elements.lay(Sequence()): kids =>
-              kids.to[Sequence].flatMap(recur(_, Unset, updated))
+              kids.to[Sequence].flatMap(recur(_, Unset, updated, visited))
 
           case _ =>
             Sequence((number, entries, inherited))
@@ -1187,7 +1193,7 @@ extends caps.ExclusiveCapability:
         case _ =>
           Sequence()
 
-    recur(catalog(t"Pages").or(Cos.Nil), Unset, Page.Inherited())
+    recur(catalog(t"Pages").or(Cos.Nil), Unset, Page.Inherited(), Pool[Int]())
 
   // Pages are exposed by position rather than as a collection: a `Page` captures its
   // document, and capture-carrying elements do not yet flow through the opaque collections'
@@ -1233,7 +1239,6 @@ extends caps.ExclusiveCapability:
   def bookmarks(using Tactic[Pdf.Error]): List[Bookmark] =
     val pages = pageNumbers
     val raw = rawDestinations
-    var visited: Set[Int] = Set()
 
     // `/Dest` directly, or the `/D` of a `/GoTo` action.
     def target(entries: Map[Text, Cos])(using Tactic[Pdf.Error]): Optional[Cos] =
@@ -1242,11 +1247,9 @@ extends caps.ExclusiveCapability:
 
         if action(t"S").let(_.name).or(t"") == t"GoTo" then action(t"D") else Unset
 
-    def item(value: Cos)(using Tactic[Pdf.Error]): List[Bookmark] = value match
+    def item(value: Cos, visited: Pool[Int]^)(using Tactic[Pdf.Error]): List[Bookmark] = value match
       case Cos.Ref(number, _) =>
-        if visited.has(number) then List() else
-          visited = visited :+ number
-          item(resolved(value))
+        if visited.admit(number) then item(resolved(value), visited) else List()
 
       case Cos.Dictionary(entries) =>
         val title = entries(t"Title").let(resolved(_).text).or(t"")
@@ -1254,16 +1257,16 @@ extends caps.ExclusiveCapability:
         val destination =
           target(entries).let(Destination.read(_, pages, raw(_))(using this))
 
-        Bookmark(title, destination, chain(entries(t"First"))) ::
-          chain(entries(t"Next"))
+        val children = chain(entries(t"First"), visited)
+        Bookmark(title, destination, children) :: chain(entries(t"Next"), visited)
 
       case _ =>
         List()
 
-    def chain(first: Optional[Cos])(using Tactic[Pdf.Error]): List[Bookmark] =
-      first.lay(List())(item(_))
+    def chain(first: Optional[Cos], visited: Pool[Int]^)(using Tactic[Pdf.Error]): List[Bookmark] =
+      first.lay(List())(item(_, visited))
 
-    chain(resolved(catalog(t"Outlines").or(Cos.Nil))(t"First"))
+    chain(resolved(catalog(t"Outlines").or(Cos.Nil))(t"First"), Pool[Int]())
 
   def attachments(using Tactic[Pdf.Error]): List[Pdf.Attachment^{this}] =
     resolved(catalog(t"Names").or(Cos.Nil))(t"EmbeddedFiles").lay(List()): tree =>
@@ -1349,11 +1352,11 @@ extends caps.ExclusiveCapability:
   // recorded file offset, or a containing object stream. A freed, missing or invalid entry,
   // or a generation mismatch, is `null` per ISO 32000-2 §7.3.10.
   def apply(number: Int, generation: Int = 0)(using Tactic[Pdf.Error]): Cos =
-    if freed.contains(number) then Cos.Nil
-    else overlay.at(number).or(cache.at(number).or(load(number, generation)))
+    if freed(_.has(number)) then Cos.Nil
+    else overlay(_.at(number)).or(cache(_.at(number)).or(load(number, generation)))
 
   private def load(number: Int, generation: Int)(using Tactic[Pdf.Error]): Cos =
-    if !loading.add(number) then abort(Pdf.Error(Pdf.Error.Reason.CircularReference(number)))
+    if !loading(_.admit(number)) then abort(Pdf.Error(Pdf.Error.Reason.CircularReference(number)))
 
     try
       val resolution = xref.entries(number) match
@@ -1367,7 +1370,7 @@ extends caps.ExclusiveCapability:
             // A top-level indirect stream: record its owner so its payload can be
             // decrypted with the right key.
             content match
-              case Cos.Body(_, start) => streamOwners(start) = (number, generation)
+              case Cos.Body(_, start) => streamOwners(_(start) = (number, generation))
               case _                  => ()
 
             // Strings in a directly-stored object are encrypted individually; those inside
@@ -1382,9 +1385,9 @@ extends caps.ExclusiveCapability:
         case _ =>
           Cos.Nil
 
-      cache(number) = resolution
+      cache(_(number) = resolution)
       resolution
-    finally loading.remove(number)
+    finally loading(_.remove(number))
 
   // Parses the object at an offset, returning its content only if the header matches the
   // number and generation asked for; a mismatch (a lie in the cross-reference table) is
@@ -1511,12 +1514,12 @@ extends caps.ExclusiveCapability:
   // The raw payload, decrypted if the document is encrypted and this stream is not exempt. A
   // stream created in this scope (negative sentinel start) yields its inline bytes directly.
   private[facsimile] def raw(body: Cos.Body)(using Tactic[Pdf.Error]): Data =
-    if body.start < 0 then newStreams.at(body.start).or(Array.empty[Byte]) else
+    if body.start < 0 then newStreams(_.at(body.start)).or(Array.empty[Byte]) else
       val bytes = source.read(body.start, (payloadEnd(body) - body.start).toInt)
 
       if !encryptedStream(body) then bytes else
         guard().lay(bytes): guard =>
-          streamOwners.at(body.start).lay(bytes): (number, generation) =>
+          streamOwners(_.at(body.start)).lay(bytes): (number, generation) =>
             guard.stream(bytes, number, generation, Unset)
 
   // Whether a stream's raw bytes need decrypting: the document is encrypted and the stream is
@@ -1531,7 +1534,7 @@ extends caps.ExclusiveCapability:
           (kind == t"Metadata" && !guard.encryptMetadata) ||
           cryptMethod(body) == Guard.Method.Identity
 
-      !exempt && streamOwners.contains(body.start)
+      !exempt && streamOwners(_.defines(body.start))
 
   // A `/Crypt` filter in the stream's filter chain selects a crypt method by name; `Identity`
   // (the default) means the stream is stored in the clear.
@@ -1614,7 +1617,7 @@ extends caps.ExclusiveCapability:
     case other                   => other
 
   private def containerStream(container: Int)(using Tactic[Pdf.Error]): ObjectStream =
-    containers.at(container).or:
+    containers(_.at(container)).or:
       val stream = apply(container) match
         case body @ Cos.Body(entries, _) =>
           val data = payload(body)
@@ -1630,5 +1633,5 @@ extends caps.ExclusiveCapability:
         case _ =>
           abort(Pdf.Error(Pdf.Error.Reason.MissingObject(container, 0)))
 
-      containers(container) = stream
+      containers(_(container) = stream)
       stream

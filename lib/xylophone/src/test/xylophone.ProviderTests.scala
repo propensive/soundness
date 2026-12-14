@@ -40,7 +40,8 @@ import errorDiagnostics.stackTracesDiagnostics
 import strategies.throwUnsafely
 import textSanitizers.skipSanitizer
 import xmlSchemas.freeformXmlSchema
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 case class XmlViolations(reasons: List[Xml.Provider.Error.Reason])(using Diagnostics)
 extends Error(m"${reasons.size} violations")
@@ -114,7 +115,7 @@ object ProviderTests extends Suite("xml-provider", m"Xylophone type provider tes
 
       test(m"A decimal reads as a Double"):
         record.billTo.zip
-      . assert(_ == 95819.0)
+      . assert(_.coincides(95819.0))
 
       test(m"An optional element that is present"):
         record.comment
@@ -281,7 +282,7 @@ object ProviderTests extends Suite("xml-provider", m"Xylophone type provider tes
 
       test(m"Digit facets accept a valid decimal"):
         Facets.record(t"<person><amount>123.45</amount></person>".read[Xml]).amount
-      . assert(_ == 123.45)
+      . assert(_.coincides(123.45))
 
       test(m"An unsigned byte has implied bounds"):
         capture[Xml.Provider.Error](Facets.record(t"<person><count>300</count></person>".read[Xml]).count).reason

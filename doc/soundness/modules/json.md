@@ -674,7 +674,7 @@ strategy reads through `prior`. This contact has a person and an address which a
 two places:
 
 ```scala
-import dysasymptotics.linearSize
+import dysasymptotics.{linearSize, linearEdit}
 
 case class Address(street: Text, postcode: Text)
 case class Contact(person: Person, address: Address)

@@ -49,9 +49,6 @@ object Iterator:
   case object Exhausted extends caps.Pure
   type Exhausted = Exhausted.type
 
-  given exhaustedEquality: [value] => CanEqual[value, Exhausted] = CanEqual.derived
-  given equalityExhausted: [value] => CanEqual[Exhausted, value] = CanEqual.derived
-
   // The linear token over a present element: the iterator reference itself, so a pull allocates
   // nothing, and opaque so it cannot be forged. Bounded by `Stateful` so that a `match` can test
   // for it against the sentinel.
@@ -488,11 +485,16 @@ trait Iterator[+element] extends Stateful:
     skip(from).keep((until - from).max(0))
 
   // The first occurrence of each key, in first-occurrence order.
-  consume def deduplicate[key](lambda: element => key): Iterator[element]^{lambda, caps.any} =
-    val seen = scm.HashSet[key]()
-    filter: element => seen.add(lambda(element))
+  consume def deduplicate[key](lambda: element => key)(using key is Discernible)
+  :   Iterator[element]^{lambda, caps.any} =
 
-  consume def distinct: Iterator[element]^ = deduplicate(identity(_))
+    val seen = Pool[key]()
+    filter: element => seen.admit(lambda(element))
+
+  consume def distinct[element2 >: element](using element2 is Discernible)
+  :   Iterator[element]^ =
+
+    deduplicate[element2](element => element)
 
   // Consecutive batches of at most `size` elements; the last may be shorter.
   consume def batched(length: Int): Iterator[List[element]]^ =

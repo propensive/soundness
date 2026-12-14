@@ -54,7 +54,7 @@ object internal:
   // literal fails compilation with the parser's own diagnostic, then emits runtime
   // code that re-parses with the substitutions woven in.
   def ergoInterpolator[parts <: Tuple: Lucid, origins <: Tuple: Lucid]
-    ( insertions: Term of Seq[Any] )
+    ( insertions: Term of Variadic[Any] )
   :   Macro[Math] =
 
     def recur(tuple: Type, strings: List[String]): List[String] = tuple match
@@ -71,7 +71,7 @@ object internal:
     val parts = recur(Type[parts], Nil)
 
     val insertionTerms: List[Term of Any] = insertions.absolve match
-      case Term.Varargs(terms) => terms
+      case Term.Variadic(terms) => terms
 
     val atoms: List[Term of Mathml] = insertionTerms.map: insertion =>
       insertion.absolve match
@@ -87,7 +87,7 @@ object internal:
 
     locally:
       // An interpolation has few substitutions, so counting them is cheap.
-      import denominative.dysasymptotics.linearSize
+      import proscenium.dysasymptotics.linearSize
       import errorDiagnostics.emptyDiagnostics
 
       // A positioned halt: the parser's offset refers to the parts joined with a one-character
@@ -109,6 +109,13 @@ object internal:
     // `wildApprox` crash.
     def liftText(part: String): Term of Text = '{${Term(part)}.tt}
 
-    val partTerms: Term of Seq[Text] = Term.varargs(parts.map(liftText))
+    val partTerms: Term of Variadic[Text] = Term.variadic(parts.map(liftText))
 
-    '{Ergo.unsafeInterpolate($partTerms, ${Term.varargs(atoms)})(using Unsafe)}
+    val atomTerms: Term of Variadic[Mathml] = Term.variadic(atoms)
+
+    // `Ergo.unsafeInterpolate` takes two sequences, so each repeated argument is spread into one.
+    ' {
+        Ergo.unsafeInterpolate
+          ( scala.Seq(${partTerms.expr}*), scala.Seq(${atomTerms.expr}*) )
+          ( using Unsafe )
+      }

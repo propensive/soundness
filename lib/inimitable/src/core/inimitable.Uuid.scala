@@ -94,9 +94,9 @@ object Uuid extends Extractor[Text, Uuid]:
 
   // UuidError → Uuid.Error
   case class Error(badUuid: Text)(using Diagnostics)
-  extends fulminate.Error(47, 1, 0)(m"$badUuid is not a valid UUID")
+  extends fulminate.Error(47, 1, 0)(m"$badUuid is not a valid UUID") derives Discernible
 
-case class Uuid(msb: Long, lsb: Long):
+case class Uuid(msb: Long, lsb: Long) derives Discernible:
   def java: ju.UUID = ju.UUID(msb, lsb)
   def text: Text = Universal.toString(this.java).tt
 

@@ -38,20 +38,21 @@ import denominative.*
 import fulminate.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 import Redraft.Error.Reason
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import rudiments.sortingAlgorithms.timsort
 
 object Redraft:
 
-  enum Directive:
+  enum Directive derives Discernible:
     case Keep(line: Text)
     case Add(line: Text)
     case Cut(line: Text)
     case Mark(line: Text, insert: Boolean)
 
-  case class Anomaly(line: Int, text: Text, reason: Reason)
+  case class Anomaly(line: Int, text: Text, reason: Reason) derives Discernible
 
   enum Context:
     case Minimal, Full
@@ -79,7 +80,7 @@ object Redraft:
       else Directive.Keep(line)
 
     // `Redraft` is a varargs case class, so its constructor takes a stdlib `Seq`.
-    Redraft(directives.stdlib*)
+    Redraft(directives*)
 
   private def render1(directive: Directive): Text = directive match
     case Directive.Keep(line)        => if needsEscape(line) then ("\\"+line.s).tt else line
@@ -299,7 +300,7 @@ object Redraft:
         case Ambiguous  => m"the change could be interpreted in more than one way"
         case Unanchored => m"there is not enough context to locate the change unambiguously"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case NoMatch    extends Reason(1)
       case Ambiguous  extends Reason(2)
       case Unanchored extends Reason(3)
@@ -308,7 +309,7 @@ object Redraft:
   extends fulminate.Error(78, 2, reason.number)
     ( m"the redraft could not be applied at line $line ($text) because $reason" )
 
-case class Redraft(directives: Redraft.Directive*):
+case class Redraft(directives: Redraft.Directive*) derives Discernible:
   def serialize: Chain[Text] = directives.map(Redraft.render1).to(Chain)
 
   def resolve(original: Sequence[Text], compare: (Text, Text) -> Boolean = _ == _)

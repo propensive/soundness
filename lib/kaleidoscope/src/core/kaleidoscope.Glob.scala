@@ -37,6 +37,7 @@ import distillate.*
 import prepositional.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 object Glob:
   // `parse` is total — any character outside the wildcard syntax is an `Exact` token — so
@@ -76,7 +77,7 @@ object Glob:
   object Token:
     private val needsEscaping: Set[Char] = ("\\.[]{}()<>*+-=!?^$|".iterator).to(Set)
 
-  enum Token:
+  enum Token derives Discernible:
     case Star, Globstar, OneChar
     case Exact(char: Char)
     case Range(start: Char, end: Char, inverse: Boolean)
@@ -101,7 +102,7 @@ object Glob:
       case Specific(chars, inverse) =>
         chars.flatMap(Exact(_).regex).mkString(s"[${if inverse then "^" else ""}", "", "]")
 
-case class Glob(tokens: Glob.Token*):
+case class Glob(tokens: Glob.Token*) derives Discernible:
   lazy val regex: Text = Text(tokens.map(_.regex).mkString)
 
   // Matches the whole of `text`, on the backend selected by an imported `Regex.Backend`

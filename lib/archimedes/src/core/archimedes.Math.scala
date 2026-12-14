@@ -55,6 +55,7 @@ import vacuous.*
 import xylophone.*
 import Mathml.*
 import zephyrine.Parse
+import murmuration.to
 
 // The root `<math>` element and Archimedes' integration points.
 //
@@ -112,7 +113,7 @@ object Math extends Mathml.Container(new Math(_)):
 
       val full: Xml = document.root.in[Xml].absolve match
         case node: Xml.Node       => Xml.Fragment(header, node)
-        case Xml.Fragment(nodes*) => Xml.Fragment((header +: nodes)*)
+        case Xml.Fragment(nodes*) => Xml.Fragment(header, nodes*)
 
       full.show
 
@@ -197,7 +198,8 @@ object Math extends Mathml.Container(new Math(_)):
   // A quantity renders its magnitude as `<mn>` followed by each unit as `<mi>`
   // (or `<msup>` when the exponent is not 1), joined by invisible multiplication.
   inline given quantity: [units <: Measure] => Quantity[units] is Encodable in Math =
-    QuantityEncodable[units]: quantity => Math(quantityMathml(quantity.value, quantity.units))
+    QuantityEncodable[units]: quantity =>
+      Math(quantityMathml(quantity.value, quantity.units.to[Map]))
 
   given complex: [component: Encodable in Math] => Complex[component] is Encodable in Math =
     value => Math(Mrow(List(value.real.mathml, Mo(t"+"), value.imaginary.mathml, Mi(t"i"))))

@@ -39,7 +39,7 @@ import contingency.*
 import denominative.*, dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
-import gigantism.Term
+import gigantism.{Quotable, Term}
 import gossamer.*
 import hypotenuse.*
 import prepositional.*
@@ -59,13 +59,13 @@ object Hostname:
 
   given encodable: Hostname is Encodable in Text = showable.text(_)
 
-  given toExpr: ToExpr[Hostname]:
-    def apply(hostname: Hostname)(using Quotes): Expr[Hostname] =
-      // Hoisted from the `map` below: a quote (with its implicit `ToExpr` search) inside a
+  given quotable: Hostname is Quotable:
+    def quote(hostname: Hostname)(using Quotes): Term of Hostname =
+      // Hoisted from the `map` below: a quote (with its implicit `Quotable` search) inside a
       // combinator lambda in a macro risks the `wildApprox` crash.
       def liftLabel(label: DnsLabel): Term of DnsLabel = '{DnsLabel(${Term(label.text.s)}.tt)}
 
-      val labels = Term.varargs[DnsLabel](List.from(hostname.dnsLabels).map(liftLabel))
+      val labels = Term.variadic[DnsLabel](List.from(hostname.dnsLabels).map(liftLabel))
 
       '{Hostname($labels*)}
 
@@ -107,7 +107,7 @@ object Hostname:
         case EmptyDnsLabel(n)    => m"a DNS label cannot be empty"
         case InitialDash(label)  => m"the DNS label $label begins with a dash which is not allowed"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case LongDnsLabel(label: Text) extends Reason(1)
       case LongHostname              extends Reason(2)
       case InvalidChar(char: Char)   extends Reason(3)
@@ -116,5 +116,6 @@ object Hostname:
 
   case class Error(text: Text, reason: Hostname.Error.Reason)(using Diagnostics)
   extends fulminate.Error(100, 10, reason.number)(m"the hostname is not valid because $reason")
+  derives Discernible
 
-case class Hostname(dnsLabels: DnsLabel*)
+case class Hostname(dnsLabels: DnsLabel*) derives Discernible

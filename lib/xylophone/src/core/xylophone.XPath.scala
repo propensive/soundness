@@ -36,7 +36,7 @@ import anticipation.*
 import contextual.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
 import gossamer.*
@@ -69,7 +69,7 @@ object XPath extends Format:
 
   // The thirteen XPath 1.0 axes (§2.2). `keyword` is the spelling used in the
   // unabbreviated `axis::test` syntax.
-  enum Axis(val keyword: Text) derives CanEqual:
+  enum Axis(val keyword: Text) derives Discernible:
     case Ancestor          extends Axis(t"ancestor")
     case AncestorOrSelf    extends Axis(t"ancestor-or-self")
     case Attribute         extends Axis(t"attribute")
@@ -86,7 +86,7 @@ object XPath extends Format:
 
   // A node test (§2.3). `Textual` rather than `Text`, which would shadow
   // gossamer's `Text` throughout this file.
-  enum NodeTest derives CanEqual:
+  enum NodeTest derives Discernible:
     case Name(prefix: Optional[Text], local: Text)
     case Wildcard                                    // *
     case PrefixWildcard(prefix: Text)                // prefix:*
@@ -101,11 +101,11 @@ object XPath extends Format:
   // `self::node()`, `..` is `parent::node()` and `@name` is
   // `attribute::name`; the encoder re-sugars them.
   case class Step(axis: Axis, test: NodeTest, predicates: List[Expression] = Nil)
-  derives CanEqual
+  derives Discernible
 
   // Where a path starts: the document root (absolute paths), the context node
   // (relative paths), or a filter expression (`(//a)[1]/b`).
-  enum Origin derives CanEqual:
+  enum Origin derives Discernible:
     case Root
     case Here
     case Filter(expression: Expression, predicates: List[Expression])
@@ -113,7 +113,7 @@ object XPath extends Format:
   // The XPath 1.0 expression language (§3). `Route` is any location path or
   // path expression; `Substitution` marks an `xp"…"` interpolator insertion
   // and never appears in a decoded or evaluated expression.
-  enum Expression derives CanEqual:
+  enum Expression derives Discernible:
     case Or(left: Expression, right: Expression)
     case And(left: Expression, right: Expression)
     case Equal(left: Expression, right: Expression)
@@ -162,7 +162,7 @@ object XPath extends Format:
   // The simple positional view of a path: what `Xml`'s position `Locator` can
   // resolve against a `PositionIndex`, and what the Wisteria-derived decoders
   // produce for diagnostics.
-  enum Location derives CanEqual:
+  enum Location derives Discernible:
     case Element(name: Text, rank: Int)
     case Attribute(name: Text)
 
@@ -259,7 +259,8 @@ object XPath extends Format:
     ( document:       Xml,
       path:           List[Int],
       subject:        Optional[Xml.Node],
-      attributeIndex: Optional[Int] ):
+      attributeIndex: Optional[Int] )
+  derives Discernible:
 
     private[xylophone] def attributeName: Optional[Text] = attributeIndex match
       case index: Int => subject match
@@ -295,7 +296,7 @@ object XPath extends Format:
   // The four XPath 1.0 value types (§1), with the conversion rules of §3.2,
   // §4.2 and §4.3 as members. A node-set is always in document order without
   // duplicates.
-  enum Value derives CanEqual:
+  enum Value derives Discernible:
     case NodeSet(loci: List[Locus])
     case Truth(value: Boolean)
     case Numeric(value: Double)
@@ -303,7 +304,7 @@ object XPath extends Format:
 
     def truth: Boolean = this match
       case Truth(value)   => value
-      case Numeric(value) => value == value && value != 0.0
+      case Numeric(value) => !value.nan && !value.coincides(0.0)
       case Textual(value) => value.length > 0
       case NodeSet(loci)  => !loci.nil
 
@@ -409,10 +410,10 @@ object XPath extends Format:
   // XPath 1.0 number syntax has no exponent, and the canonical form of an
   // integral value has no decimal point (`string(1.0)` is `1`).
   private[xylophone] def renderNumber(value: Double): Text =
-    if value != value then t"NaN"
+    if value.nan then t"NaN"
     else if java.lang.Double.isInfinite(value)
     then (if value > 0 then t"Infinity" else t"-Infinity")
-    else if value == Math.floor(value) && Math.abs(value) < 1e15
+    else if value.coincides(Math.floor(value)) && Math.abs(value) < 1e15
     then value.toLong.tt
     else Text(value)
 
@@ -539,7 +540,7 @@ object XPath extends Format:
 case class XPath
   ( expression: XPath.Expression = XPath.Expression.Route(XPath.Origin.Root, Nil),
     scope:      Scope = Scope.xml )
-derives CanEqual:
+derives Discernible:
 
   def in(scope: Scope): XPath = copy(scope = scope)
 
@@ -548,6 +549,8 @@ derives CanEqual:
   // RelativeLocationPath` production.
   private def append(step: XPath.Step): XPath = expression match
     case XPath.Expression.Route(origin, steps) =>
+      // a path has a handful of steps
+      import proscenium.dysasymptotics.linearEdit
       XPath(XPath.Expression.Route(origin, steps :+ step))
 
     case other =>
@@ -567,19 +570,23 @@ derives CanEqual:
   // the filter expression): `XPath.deep(t"div").where(...)` is `//div[...]`.
   def where(predicate: into[XPath.Expression]): XPath = expression match
     case XPath.Expression.Route(origin, steps) =>
-      val stdlibSteps = steps.stdlib
+      // a step has a handful of predicates
+      import proscenium.dysasymptotics.linearEdit
 
-      if stdlibSteps.isEmpty then origin match
-        case XPath.Origin.Filter(filtered, predicates) =>
-          val amended = XPath.Origin.Filter(filtered, predicates :+ predicate)
-          XPath(XPath.Expression.Route(amended, Nil))
+      // The final step is the first of the steps reversed.
+      steps.reverse match
+        case Nil =>
+          origin match
+            case XPath.Origin.Filter(filtered, predicates) =>
+              val amended = XPath.Origin.Filter(filtered, predicates :+ predicate)
+              XPath(XPath.Expression.Route(amended, Nil))
 
-        case _ =>
-          XPath(XPath.Expression.Route(XPath.Origin.Filter(expression, List(predicate)), Nil))
-      else
-        val lastStep = stdlibSteps.last
-        val amended = lastStep.copy(predicates = lastStep.predicates :+ predicate)
-        XPath(XPath.Expression.Route(origin, (stdlibSteps.init :+ amended).to(List)))
+            case _ =>
+              XPath(XPath.Expression.Route(XPath.Origin.Filter(expression, List(predicate)), Nil))
+
+        case terminal :: earlier =>
+          val amended = terminal.copy(predicates = terminal.predicates :+ predicate)
+          XPath(XPath.Expression.Route(origin, (amended :: earlier).reverse))
 
     case other =>
       XPath(XPath.Expression.Route(XPath.Origin.Filter(other, List(predicate)), Nil))
@@ -634,7 +641,7 @@ derives CanEqual:
             recur(rest, Location.Element(local, 1) :: done)
 
           case List(Expression.Number(value)) =>
-            if value == Math.floor(value) && value >= 1
+            if value.coincides(Math.floor(value)) && value >= 1
             then recur(rest, Location.Element(local, value.toInt) :: done)
             else Unset
 

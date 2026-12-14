@@ -43,9 +43,10 @@ import gossamer.*
 import hieroglyph.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 // The row count is a plain linear count of a `List`, made once per table.
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
 object Scaffold:
   @targetName("make")

@@ -39,6 +39,7 @@ import panopticon.*
 import prepositional.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 object Dereferenceable:
   inline given [entity, value] => entity is Dereferenceable to value =

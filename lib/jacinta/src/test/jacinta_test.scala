@@ -44,35 +44,35 @@ import formatting.compactJsonFormatting
 
 import discriminables.jsonByKindDiscriminable
 import errorDiagnostics.stackTracesDiagnostics
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 
-case class Sonnet(number: Int, firstLine: Text) derives CanEqual
+case class Sonnet(number: Int, firstLine: Text) derives Discernible
 
 case class InvalidState(name: String) extends Exception("Not a valid state: "+name)
 
-case class Empty()
-case class Inner(n: Int)
-case class Outer(inner: Inner)
+case class Empty() derives Discernible
+case class Inner(n: Int) derives Discernible
+case class Outer(inner: Inner) derives Discernible
 case class NamedOuter(name: Text, inner: Inner)
 case class OptLine(line: Option[Int])
 case class OptionalLine(line: Optional[Int])
 case class OptInner(inner: Optional[Inner] = Unset)
 case class Song(number: Int, title: Text)
 case class SongOpt(number: Int, title: Optional[Text])
-case class WithDefault(name: Text, age: Int = 18) derives CanEqual
+case class WithDefault(name: Text, age: Int = 18) derives Discernible
 case class Marked(@memo(t"the count") n: Int)
 case class Renamed(@name[Json](t"first_name") firstName: Text, @name(t"yob") year: Int)
-derives CanEqual
+  derives Discernible
 
 enum Choice:
   case First(value: Int)
   case Second(value: Text)
 
-enum Shape:
+enum Shape derives Discernible:
   case Circle(radius: Double)
   case Square(side: Double)
 
-enum Status derives CanEqual:
+enum Status derives Discernible:
   @name[Json](t"ok") case Active(since: Int)
   @name(t"gone")     case Removed(at: Int)
                      case Pending(at: Int)
@@ -83,53 +83,54 @@ object Prompter:
 
 case class Cue(act: Int, line: Int = Prompter.cues.incrementAndGet())
 
-case class Person(name: Text, age: Int)
-case class Court(lords: List[Person], king: Person, heir: Option[Person])
+case class Person(name: Text, age: Int) derives Discernible
+case class Court(lords: List[Person], king: Person, heir: Option[Person]) derives Discernible
 
-case class CueOption(act: Int, scene: Option[Int])
-case class CueOptional(act: Int, scene: Optional[Int])
+case class CueOption(act: Int, scene: Option[Int]) derives Discernible
+case class CueOptional(act: Int, scene: Optional[Int]) derives Discernible
 
 // Wide enough that a staged parser finds its fields by a perfect hash of their names rather
 // than by comparing with each in turn.
 case class Tally
   ( acts: Int, scenes: Int, lines: Int, songs: Int, deaths: Int, duels: Int, ghosts: Int, fools: Int )
+  derives Discernible
 
-enum Rank:
+enum Rank derives Discernible:
   case Lord(person: Person)
   case King(person: Person)
   case Heir(person: Person)
 
-case class NewCourt(members: List[Rank])
+case class NewCourt(members: List[Rank]) derives Discernible
 
-case class Scene(number: Int, place: String)
-case class Act(number: Int, scenes: List[Scene])
-case class Play(title: String, opening: Act)
+case class Scene(number: Int, place: String) derives Discernible
+case class Act(number: Int, scenes: List[Scene]) derives Discernible
+case class Play(title: String, opening: Act) derives Discernible
 
-enum Animal:
+enum Animal derives Discernible:
   case Dog(name: Text)
   case Cat(name: Text)
 
-case class Noble(name: Text, age: Int) derives CanEqual
-case class Duel(hero: Noble, rival: Noble) derives CanEqual
+case class Noble(name: Text, age: Int) derives Discernible
+case class Duel(hero: Noble, rival: Noble) derives Discernible
 
-case class Cabal(head: Noble, members: List[Noble]) derives CanEqual
+case class Cabal(head: Noble, members: List[Noble]) derives Discernible
 
 // Recursion through a collection (#1429), direct recursion, recursion through a map, and a generic
 // product used over a recursive type (which must stay structurally derived, not mis-read as a codec).
-case class Tree(value: Text, children: List[Tree]) derives CanEqual
-case class Counts(counts: Map[Text, Int], tag: Text) derives CanEqual
-case class TreeOpt(value: Text, child: Optional[TreeOpt]) derives CanEqual
-case class Forest(trees: Map[Text, Tree]) derives CanEqual
-case class Boxed[value](value: value) derives CanEqual
+case class Tree(value: Text, children: List[Tree]) derives Discernible
+case class Counts(counts: Map[Text, Int], tag: Text) derives Discernible
+case class TreeOpt(value: Text, child: Optional[TreeOpt]) derives Discernible
+case class Forest(trees: Map[Text, Tree]) derives Discernible
+case class Boxed[value](value: value) derives Discernible
 
 // Read by a hand-written `Json.Parsable` in the direct-parsing tests.
-case class DirectPoint(x: Int, y: Int) derives CanEqual
+case class DirectPoint(x: Int, y: Int) derives Discernible
 
 // For the codec modes: a record that generates its codec once with `derives`, and a pair of
 // mutually recursive records.
-case class JDeclared(id: Int, name: Text) derives Json.Direct, CanEqual
-case class JPing(n: Int, pongs: List[JPong]) derives CanEqual
-case class JPong(n: Int, pings: List[JPing]) derives CanEqual
+case class JDeclared(id: Int, name: Text) derives Json.Direct, Discernible
+case class JPing(n: Int, pongs: List[JPong]) derives Discernible
+case class JPong(n: Int, pings: List[JPing]) derives Discernible
 
 
 object Tests extends Suite("json", m"Jacinta Tests"):
@@ -154,11 +155,11 @@ object Tests extends Suite("json", m"Jacinta Tests"):
 
       test(m"Parse float"):
         t"3.1415".read[Json].as[Float]
-      . assert(_ == 3.1415f)
+      . assert(_.coincides(3.1415f))
 
       test(m"Parse double"):
         t"3.1415926".read[Json].as[Double]
-      . assert(_ == 3.1415926)
+      . assert(_.coincides(3.1415926))
 
       test(m"Parse a long"):
         t"1234567890123".read[Json].as[Long]
@@ -206,6 +207,38 @@ object Tests extends Suite("json", m"Jacinta Tests"):
 
     // A missing `Inspectable` is never a compile error, so coverage is held in place by
     // asserting on the renderings: `fallbacks` returns those which used a marked fallback.
+    suite(m"Equality"):
+      test(m"A number is the same number however it is written"):
+        ( t"1".read[Json] == t"1.0".read[Json], t"100".read[Json] == t"1e2".read[Json],
+          t"0.5".read[Json] == t"5e-1".read[Json], t"1".read[Json] == t"2".read[Json] )
+      . assert(_ == (true, true, true, false))
+
+      test(m"An object is the same object with its members in another order"):
+        val first = t"""{"a": 1, "b": [1, 2]}""".read[Json]
+        val second = t"""{"b": [1.0, 2], "a": 1}""".read[Json]
+
+        val discernible = summon[Json is Discernible]
+
+        (first == second, discernible.hash(first) == discernible.hash(second))
+      . assert(_ == (true, true))
+
+      test(m"Objects with different members are different"):
+        t"""{"a": 1, "b": 2}""".read[Json] == t"""{"a": 1, "b": 3}""".read[Json]
+      . assert(_ == false)
+
+      test(m"The order of an object's members can be made significant"):
+        import equalities.representationalJsonEquality
+        val first = t"""{"a": 1, "b": 2}""".read[Json]
+        val second = t"""{"b": 2, "a": 1}""".read[Json]
+
+        (first == second, first == t"""{"a": 1, "b": 2}""".read[Json])
+      . assert(_ == (false, true))
+
+      test(m"How a number is written can be made significant"):
+        import equalities.representationalJsonEquality
+        (t"1".read[Json] == t"1.0".read[Json], t"1.0".read[Json] == t"1.0".read[Json])
+      . assert(_ == (false, true))
+
     suite(m"Native-rendering coverage"):
       test(m"a Json document inspects compactly, whatever formatting is in scope"):
         t"puck".in[Json].inspect
@@ -842,9 +875,10 @@ object Tests extends Suite("json", m"Jacinta Tests"):
         t"5".read[Json] == t"5.0".read[Json]
       . assert(identity)
 
-      test(m"Equal primitive JSON values have the same hashCode"):
-        val a = t"42".read[Json].hashCode
-        val b = t"42".read[Json].hashCode
+      test(m"Equal primitive JSON values have the same hash"):
+        val discernible = summon[Json is Discernible]
+        val a = discernible.hash(t"42".read[Json])
+        val b = discernible.hash(t"42".read[Json])
         a == b
       . assert(identity)
 
@@ -941,11 +975,11 @@ object Tests extends Suite("json", m"Jacinta Tests"):
 
       test(m"Decode a Double from a number"):
         t"3.14".read[Json].as[Double]
-      . assert(_ == 3.14)
+      . assert(_.coincides(3.14))
 
       test(m"Decode a Double from an integer"):
         t"5".read[Json].as[Double]
-      . assert(_ == 5.0)
+      . assert(_.coincides(5.0))
 
       test(m"Decode a String"):
         t""""hello"""".read[Json].as[String]
@@ -1138,7 +1172,7 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
 
       test(m"Read a Double directly"):
         t"3.1415926".read[Double in Json]
-      . assert(_ == 3.1415926)
+      . assert(_.coincides(3.1415926))
 
       test(m"Read a Boolean directly"):
         t"true".read[Boolean in Json]
@@ -1221,7 +1255,7 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
 
       // The acceptance criterion for derivation: the direct read must equal
       // the AST-path read, for the same input.
-      inline def parity[value](json: Text)
+      inline def parity[value: Discernible](json: Text)
         ( using value is Json.Parsable, value is Json.Decodable )
       :   Boolean =
         json.read[value in Json] == json.read[Json].as[value]
@@ -1367,7 +1401,8 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
       test(m"A leading zero raises the same issue on both paths"):
         val direct = capture[Parse.Error](t"""{"name": "Nym", "age": 0123}""".read[Person in Json])
         val ast = capture[Parse.Error](t"""{"name": "Nym", "age": 0123}""".read[Json])
-        (direct.issue, ast.issue)
+        // The issue's type depends on the format, so the two are compared by their descriptions.
+        (direct.issue.describe, ast.issue.describe)
       . assert: (directIssue, astIssue) =>
           directIssue == astIssue
 
@@ -1408,7 +1443,8 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
       given Boxed[Int] is Json.Parsable = Json.Parsable.staged
       given Tally is Json.Parsable = Json.Parsable.staged
 
-      inline def agree[record](json: Text)(using record is Json.Parsable, record is Json.Decodable)
+      inline def agree[record: Discernible](json: Text)
+        ( using record is Json.Parsable, record is Json.Decodable )
       :   Boolean =
         json.read[record in Json] == json.read[Json].as[record]
 
@@ -1818,11 +1854,11 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
 
       test(m"Decode a Duration from a Long of milliseconds"):
         t"5000".read[Json].as[Duration].value
-      . assert(_ == 5.0)
+      . assert(_.coincides(5.0))
 
       test(m"Round-trip a Duration"):
         Duration(60_000L).in[Json].as[Duration].value
-      . assert(_ == 60.0)
+      . assert(_.coincides(60.0))
 
     suite(m"JsonSchema tests"):
       test(m"Schematic for Int yields an Integer schema"):
@@ -1883,14 +1919,14 @@ object DirectTests extends Suite("json-direct", m"Jacinta direct parsing and for
 
       test(m"Derived schema marks all fields required when none optional"):
         JsonSchema.derived[Song].schema() match
-          case obj: JsonSchema.Object => obj.required.let(_.to[Set]).or(Set())
-          case _                      => Set()
+          case obj: JsonSchema.Object => obj.required.let(_.to[Set]).or(Set[Text]())
+          case _                      => Set[Text]()
       . assert(_ == Set(t"number", t"title"))
 
       test(m"Derived schema omits optional fields from required"):
         JsonSchema.derived[SongOpt].schema() match
-          case obj: JsonSchema.Object => obj.required.let(_.to[Set]).or(Set())
-          case _                      => Set()
+          case obj: JsonSchema.Object => obj.required.let(_.to[Set]).or(Set[Text]())
+          case _                      => Set[Text]()
       . assert(_ == Set(t"number"))
 
       test(m"Derived schema for sum type uses oneOf"):

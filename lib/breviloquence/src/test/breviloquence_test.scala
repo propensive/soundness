@@ -38,12 +38,13 @@ import soundness.*
 
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 import supervisors.globalSupervisor
 import threads.virtualThreads
 import probates.panicProbate
 
-case class BadPerson(name: Int, age: Text) derives CanEqual
+case class BadPerson(name: Int, age: Text) derives Discernible
 
 object BProbe:
   // [test-harness] test construction-counter object var
@@ -52,50 +53,50 @@ object BProbe:
 
 // The body statement observes construction: decoding must never construct from garbage
 // fallback values, so a decode with any failed field must leave the counter untouched.
-case class BChecked(name: Text, age: Int) derives CanEqual:
+case class BChecked(name: Text, age: Int) derives Discernible:
   BProbe.constructions += 1
 
-case class Point(x: Int, y: Int) derives CanEqual
-case class Person(name: Text, age: Int) derives CanEqual
-case class Wrapper(values: List[Int], label: Text) derives CanEqual
+case class Point(x: Int, y: Int) derives Discernible
+case class Person(name: Text, age: Int) derives Discernible
+case class Wrapper(values: List[Int], label: Text) derives Discernible
 
 // Recursion through a collection (#1429) and a generic product used over a recursive type.
-case class Tree(value: Text, children: List[Tree]) derives CanEqual
-case class Boxed[value](value: value) derives CanEqual
-case class Play(hero: Person, year: Int) derives CanEqual
-case class OptPerson(name: Text, age: Optional[Int]) derives CanEqual
-case class OptionPerson(name: Text, age: Option[Int]) derives CanEqual
+case class Tree(value: Text, children: List[Tree]) derives Discernible
+case class Boxed[value](value: value) derives Discernible
+case class Play(hero: Person, year: Int) derives Discernible
+case class OptPerson(name: Text, age: Optional[Int]) derives Discernible
+case class OptionPerson(name: Text, age: Option[Int]) derives Discernible
 case class Renamed
    (@name[Cbor](t"data_files")  dataFiles:  List[Long],
     @name[Cbor](t"index_files") indexFiles: List[Long])
-derives CanEqual
+derives Discernible
 
-enum Shape derives CanEqual:
+enum Shape derives Discernible:
   case Circle(radius: Double)
   case Square(side: Double)
 
 // Model types for the direct-parsing (`Inlinable`) suite. Same-run types
 // stay on the structural ladder: the staging summon refuses them, which is
 // exactly the degradation the suite exercises.
-case class Defaulted(x: Int, y: Int = 7) derives CanEqual
-case class Wide(seventeenCharacter: Int, y: Int) derives CanEqual
+case class Defaulted(x: Int, y: Int = 7) derives Discernible
+case class Wide(seventeenCharacter: Int, y: Int) derives Discernible
 
 // Wide enough that a generated parser finds its fields by a perfect hash of their names rather
 // than by comparing with each in turn.
 case class Census
   ( acts: Int, scenes: Int, lines: Int, songs: Int, deaths: Int, duels: Int, ghosts: Int, fools: Int )
-derives CanEqual
+derives Discernible
 case class Blob(data: Data)
-case class Nums(values: List[Int]) derives CanEqual
-case class Mixed(a: Double, b: Boolean, c: Text) derives CanEqual
+case class Nums(values: List[Int]) derives Discernible
+case class Mixed(a: Double, b: Boolean, c: Text) derives Discernible
 
 // For the codec modes: a record that generates its codec once with `derives`, and a pair of
 // mutually recursive records.
-case class CDeclared(id: Int, name: Text) derives Cbor.Direct, CanEqual
-case class CPing(n: Int, pongs: List[CPong]) derives CanEqual
-case class CPong(n: Int, pings: List[CPing]) derives CanEqual
+case class CDeclared(id: Int, name: Text) derives Cbor.Direct, Discernible
+case class CPing(n: Int, pongs: List[CPong]) derives Discernible
+case class CPong(n: Int, pings: List[CPing]) derives Discernible
 
-enum CStatus derives CanEqual:
+enum CStatus derives Discernible:
   @name[Cbor](t"ok") case Active(since: Int)
   @name(t"gone")     case Removed(at: Int)
                      case Pending(at: Int)
@@ -131,6 +132,35 @@ private def chunked(bytes: Data, size: Int): Chain[Data] =
 object Tests extends Suite("cbor", m"Breviloquence Tests"):
   def run(): Unit =
     suite(m"Parsing primitives"):
+      test(m"Equal values which hold byte strings have the same hash"):
+        val first = Cbor.ast(Cbor.Ast.parse(hex("82430102036161")))
+        val second = Cbor.ast(Cbor.Ast.parse(hex("82430102036161")))
+        val third = Cbor.ast(Cbor.Ast.parse(hex("82430102046161")))
+
+        val discernible = summon[Cbor is Discernible]
+
+        (first == second, discernible.hash(first) == discernible.hash(second), first == third)
+      . assert(_ == (true, true, false))
+
+      test(m"A value which holds a number which is not a number is itself"):
+        val first = Cbor.ast(Cbor.Ast.parse(hex("81f97e00")))
+        val second = Cbor.ast(Cbor.Ast.parse(hex("81f97e00")))
+
+        val discernible = summon[Cbor is Discernible]
+
+        (first == second, discernible.hash(first) == discernible.hash(second))
+      . assert(_ == (true, true))
+
+      test(m"A tagged byte string is compared by its bytes"):
+        val first = Cbor.ast(Cbor.Ast.parse(hex("c243010203")))
+        val second = Cbor.ast(Cbor.Ast.parse(hex("c243010203")))
+
+        val discernible = summon[Cbor is Discernible]
+
+        ( first == second, discernible.hash(first) == discernible.hash(second),
+          first == Cbor.ast(Cbor.Ast.parse(hex("c243010204"))) )
+      . assert(_ == (true, true, false))
+
       test(m"Parse 0"):
         Cbor.ast(Cbor.Ast.parse(hex("00"))).as[Int]
       . assert(_ == 0)
@@ -181,7 +211,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
 
       test(m"Parse double-precision float"):
         Cbor.ast(Cbor.Ast.parse(hex("fb3ff199999999999a"))).as[Double]
-      . assert(_ == 1.1)
+      . assert(_.coincides(1.1))
 
       test(m"Parse single-precision float (3.4028235e38)"):
         // 0xfa 7f7fffff = max positive float
@@ -191,7 +221,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
 
       test(m"Parse half-precision float 1.0"):
         Cbor.ast(Cbor.Ast.parse(hex("f93c00"))).as[Double]
-      . assert(_ == 1.0)
+      . assert(_.coincides(1.0))
 
     suite(m"Parsing strings"):
       test(m"Parse empty text string"):
@@ -227,7 +257,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
     suite(m"Parsing maps"):
       test(m"Parse empty map"):
         Cbor.ast(Cbor.Ast.parse(hex("a0"))).as[Map[Text, Int]]
-      . assert(_ == Map())
+      . assert(_.nil)
 
       test(m"Parse {a: 1}"):
         Cbor.ast(Cbor.Ast.parse(hex("a1616101"))).as[Map[Text, Int]]
@@ -358,7 +388,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
 
       test(m"a double split mid-value reads whole"):
         chunked(hex("fb 3ff8000000000000"), 4).read[Cbor].as[Double]
-      . assert(_ == 1.5)
+      . assert(_.coincides(1.5))
 
       test(m"a long text string split across chunks reads whole"):
         chunked(hex("79 012c " + "78".repeat(300).nn), 7).read[Cbor].as[Text]
@@ -425,10 +455,10 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
 
       val value = Wrapper(List(1, 2, 300, 70000), t"hello, world")
       val cbor = value.in[Cbor]
-      val whole = Cbor.Ast.encodable.encoded(Cbor.unseal(cbor)).to[List].stdlib
+      val whole = Cbor.Ast.encodable.encoded(Cbor.unseal(cbor)).to[List]
 
       test(m"the pulled blocks are the tree's bytes"):
-        Cbor.emit(cbor).flatMap(_.to[List]).to[List].stdlib
+        Cbor.emit(cbor).flatMap(_.to[List]).to[List]
       . assert(_ == whole)
 
       test(m"a tree is emitted in several blocks"):
@@ -439,7 +469,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
         val blocks = scala.collection.mutable.ListBuffer[Data]()
         Cbor.emit(cbor, blocks += _)
         blocks.toList.flatMap(_.to[List].stdlib)
-      . assert(_ == whole)
+      . assert(_ == whole.stdlib)
 
       test(m"a streamed tree reads back as the value"):
         val stream = summon[Cbor is Streamable by Data over Credit].stream(cbor)
@@ -744,7 +774,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
 
       test(m"trailing bytes are rejected as on the AST path"):
         val bytes = encoded(Point(3, 4))
-        val padded = Array.from(bytes.stdlib :+ 0.toByte)
+        val padded = Array.concat(bytes, Data(0.toByte))
         capture[Cbor.Error](padded.read[Point in Cbor]).reason match
           case Cbor.Error.Reason.Trailing(offset) => offset
           case _                                 => -1L

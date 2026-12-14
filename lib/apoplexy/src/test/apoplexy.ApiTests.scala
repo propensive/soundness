@@ -49,10 +49,10 @@ import errorDiagnostics.stackTracesDiagnostics
 case class Credentials(username: Text, password: Text)
 case class NewPet(name: Text, tag: Optional[Text] = Unset)
 case class Photo(url: Text, width: Optional[Int] = Unset, height: Optional[Int] = Unset)
-case class Pet(id: Int, name: Text, tag: Optional[Text] = Unset)
-case class Note(id: Int, text: Text)
+case class Pet(id: Int, name: Text, tag: Optional[Text] = Unset) derives Discernible
+case class Note(id: Int, text: Text) derives Discernible
 case class NewNote(text: Text)
-case class Item(id: Long, name: Text)
+case class Item(id: Long, name: Text) derives Discernible
 case class NewItem(name: Text)
 
 // A test `Http.Backend` that captures the request it is given and replies with a
@@ -123,14 +123,15 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
         api.login(Credentials(t"hamlet", t"pw")).request
 
       . assert: request =>
-          request.method == Http.Post && request.path == t"/login" && request.body != Api.Body.Empty
+          request.method == Http.Post && request.path == t"/login"
+          && request.body.ordinal != Api.Body.Empty.ordinal
 
       test(m"PUT sole method with a positional body (verb omitted)"):
         api.profile(NewPet(t"Crab")).request
 
       . assert: request =>
           request.method == Http.Put && request.path == t"/profile" &&
-            request.body != Api.Body.Empty
+            request.body.ordinal != Api.Body.Empty.ordinal
 
       test(m"the verb is still explicitly usable on a sole-method endpoint"):
         api.profile.put(NewPet(t"Crab")).request.method
@@ -148,7 +149,8 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
 
       test(m"POST /pets via explicit .post with a body"):
         api.pets.post(NewPet(t"Graymalkin", tag = t"cat")).request
-      . assert(request => request.method == Http.Post && (request.body != Api.Body.Empty))
+      . assert: request =>
+          request.method == Http.Post && request.body.ordinal != Api.Body.Empty.ordinal
 
       test(m"GET /pets/{petId} via explicit .get with no arguments"):
         api.pets(42).get.request

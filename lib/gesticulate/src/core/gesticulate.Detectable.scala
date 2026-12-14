@@ -37,6 +37,7 @@ import denominative.*
 import prepositional.*
 import rudiments.*
 import zephyrine.*
+import murmuration.to
 
 // The ability to detect a media type from content: `("image/gif" is Detectable under Likely over
 // Probe to (Raster in Gif))` says that a stream can be recognised as `image/gif` from a forward

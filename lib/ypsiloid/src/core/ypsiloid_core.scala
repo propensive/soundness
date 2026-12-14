@@ -150,9 +150,9 @@ private[ypsiloid] object YamlEmitter:
       case n: Long                             => builder.append(n)
 
       case d: Double =>
-        if d.isNaN then builder.append(t".nan")
-        else if d == Double.PositiveInfinity then builder.append(t".inf")
-        else if d == Double.NegativeInfinity then builder.append(t"-.inf")
+        if d.nan then builder.append(t".nan")
+        else if d.coincides(Double.PositiveInfinity) then builder.append(t".inf")
+        else if d.coincides(Double.NegativeInfinity) then builder.append(t"-.inf")
         else builder.append(Text(d))
 
       case b: Boolean => builder.append(if b then t"true" else t"false")
@@ -240,6 +240,13 @@ package optionalityOptions:
   given lenientYamlNulls:   Nullity in Yaml = Nullity(false)
   given strictYamlFaults:   Fault in Yaml   = Fault(true)
   given lenientYamlFaults:  Fault in Yaml   = Fault(false)
+
+// How two `Yaml` values are compared, other than as YAML compares them.
+package equalities:
+  // A number is what it is held as — an integer, a floating-point number, or the digits it
+  // was written with — and a mapping is its entries in the order they are in.
+  given representationalYamlEquality: Yaml is Discernible =
+    Discernible.by[Yaml](yaml => Yaml.form(yaml.root, false))
 
 package formatting:
   // Block-style serializer. The default (and currently only) printer; flow

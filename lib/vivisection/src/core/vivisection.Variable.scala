@@ -34,7 +34,7 @@ package vivisection
 
 import anticipation.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import gossamer.*
 import proscenium.*
 import rudiments.*
@@ -59,7 +59,7 @@ object Variable:
   // Whether a lazy binding has been evaluated. An unforced lazy val is *never* forced by the
   // debugger — forcing would change the program under observation — so its value is absent and
   // it renders as `∿∿∿`, the notation for unforced state.
-  enum State:
+  enum State derives Discernible:
     case Forced
     case Unforced
 
@@ -110,7 +110,7 @@ object Variable:
   // The decoded, debugger-side view of a remote value: primitives arrive whole, strings and a
   // bounded prefix of each array are fetched eagerly, and any other object stays a summary for
   // on-demand expansion.
-  enum Snapshot:
+  enum Snapshot derives Discernible:
     case Primitive(value: Jdwp.Value)
     case Str(id: ObjectId, text: Text)
     case Arr(id: ObjectId, component: Jdwp.Tag, length: Int, prefix: List[Snapshot])

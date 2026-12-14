@@ -46,6 +46,7 @@ import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 object internal:
   opaque type Money = Long
@@ -56,6 +57,9 @@ object internal:
 
   object Isin:
     protected[plutocrat] def encoded(bits: Long): Isin = bits
+
+    given discernible: Isin is Discernible =
+      Universal.cast[Isin is Discernible](summon[Long is Discernible])
 
     def apply(isin: Text): Isin raises Isin.Error =
       if isin.length != 12 then abort(Isin.Error(Isin.Error.WrongLength(isin.length))) else
@@ -170,6 +174,9 @@ object internal:
 
   object Money:
     inline given underlying: [currency <: Label] => Underlying[Money in currency, Long] = !!
+
+    given discernible: [money <: Money] => money is Discernible =
+      Universal.cast[money is Discernible](summon[Long is Discernible])
 
 
     protected[plutocrat] def apply[currency <: Label](currency: Text, value: Long)

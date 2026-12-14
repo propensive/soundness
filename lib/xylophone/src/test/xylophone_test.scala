@@ -40,11 +40,11 @@ import errorDiagnostics.stackTracesDiagnostics
 import threads.virtualThreads
 import probates.cancelProbate
 
-case class Person(name: Text, age: Int)
-case class Play(title: Text, hero: Person)
+case class Person(name: Text, age: Int) derives Discernible
+case class Play(title: Text, hero: Person) derives Discernible
 
-case class Book(title: Text, @attribute isbn: Text) derives CanEqual
-case class Bibliography(author: Text, book: Book) derives CanEqual
+case class Book(title: Text, @attribute isbn: Text) derives Discernible
+case class Bibliography(author: Text, book: Book) derives Discernible
 
 enum ColorVal:
   case Rgb(red: Int, green: Int, blue: Int)
@@ -91,6 +91,24 @@ object Tests extends Suite("xml", m"Xylophone tests"):
            Xml.ProcessingInstruction(t"hal", t"nym").inspect,
            Attributes(t"id" -> t"x").inspect )
       . assert(_ == Nil)
+
+    suite(m"Equality"):
+      test(m"Elements are the same with their attributes in another order"):
+        val first = t"""<play title="Hamlet" acts="5"><act/></play>""".read[Xml]
+        val second = t"""<play acts="5" title="Hamlet"><act/></play>""".read[Xml]
+        val third = t"""<play acts="4" title="Hamlet"><act/></play>""".read[Xml]
+        val discernible = summon[Xml is Discernible]
+
+        (first == second, discernible.hash(first) == discernible.hash(second), first == third)
+      . assert(_ == (true, true, false))
+
+      test(m"The order of an element's attributes can be made significant"):
+        import equalities.representationalXmlEquality
+        val first = t"""<play title="Hamlet" acts="5"/>""".read[Xml]
+
+        ( first == t"""<play acts="5" title="Hamlet"/>""".read[Xml],
+          first == t"""<play title="Hamlet" acts="5"/>""".read[Xml] )
+      . assert(_ == (false, true))
 
     suite(m"Interpolator tests"):
       test(m"Simple interpolator"):
@@ -894,12 +912,12 @@ object Tests extends Suite("xml", m"Xylophone tests"):
       . assert(_ == elem(t"a", Map(t"xmlns:p" -> t"http://example.com")))
 
       test(m"Prefixed element name is an error when the prefix is unbound"):
-        capture[Parse.Error](t"<p:a/>".read[Xml]).issue
-      . assert(_ == Xml.Issue.UnboundPrefix(t"p"))
+        capture[Parse.Error](t"<p:a/>".read[Xml]).issue.describe
+      . assert(_ == Xml.Issue.UnboundPrefix(t"p").describe)
 
       test(m"Prefixed attribute name is an error when the prefix is unbound"):
-        capture[Parse.Error](t"""<a p:b="c"/>""".read[Xml]).issue
-      . assert(_ == Xml.Issue.UnboundPrefix(t"p"))
+        capture[Parse.Error](t"""<a p:b="c"/>""".read[Xml]).issue.describe
+      . assert(_ == Xml.Issue.UnboundPrefix(t"p").describe)
 
       test(m"Prefixed element name"):
         import namespaceOptions.lenientNamespaces
@@ -1375,16 +1393,16 @@ object Tests extends Suite("xml", m"Xylophone tests"):
         val bytes: Data =
           Array[Byte]('<', 'a', '>', 0xc3.toByte, '(', '<', '/', 'a', '>')
 
-        capture[Parse.Error](bytes.read[Xml]).issue
-      . assert(_ == Xml.Issue.BadEncoding)
+        capture[Parse.Error](bytes.read[Xml]).issue.describe
+      . assert(_ == Xml.Issue.BadEncoding.describe)
 
       test(m"An overlong encoding is a parse error"):
         val bytes: Data =
           Array.unsafeFrozen
             ( scala.Array[Byte]('<', 'a', '>', 0xc0.toByte, 0xaf.toByte, '<', '/', 'a', '>') )
 
-        capture[Parse.Error](bytes.read[Xml]).issue
-      . assert(_ == Xml.Issue.BadEncoding)
+        capture[Parse.Error](bytes.read[Xml]).issue.describe
+      . assert(_ == Xml.Issue.BadEncoding.describe)
 
       test(m"A multi-byte sequence split across chunks in a name"):
         root(split(utf8(t"<résumé>x</résumé>"), 3).read[Xml])

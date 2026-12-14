@@ -33,7 +33,7 @@
 package sibylline
 
 import soundness.*
-import denominative.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
+import proscenium.dysasymptotics.linearSize // the suites read list sizes; the cost is irrelevant here
 
 import scala.collection.mutable as scm
 
@@ -62,7 +62,7 @@ extends Llm.Dialect:
 
   def stream(turn: Llm.Exchange): Iterator[Llm.Event]^{this, scala.caps.any} =
     calls.append(turn)
-    Iterator.from(List.iterator(streams.dequeue()))
+    streams.dequeue().iterator
 
 object Tests extends Suite("llm", m"Sibylline tests"):
   import Llm.{Content, Event, Message, Role, Settings, Stop, Usage}

@@ -58,7 +58,7 @@ extends DecimalConverter:
       val negative: Boolean = double < 0.0
       val abs: Double = double.abs
 
-      val baseScale: Int = if double == 0 then 0 else log10(abs).floor.double.toInt
+      val baseScale: Int = if double.coincides(0) then 0 else log10(abs).floor.double.toInt
 
       // Whether rounding `norm` to `digits` digits carries past its leading digit: every digit
       // kept is a nine and the first digit dropped rounds up, as in 9.96 to one decimal place.
@@ -87,7 +87,7 @@ extends DecimalConverter:
           // The sign character and its presence are one value: the flag previously implied
           // plusSign's presence from sixty lines away, which the write below had to assert.
           val signChar: Optional[Char] =
-            if double == 0.0 then Unset else if negative then minusSign else plusSign
+            if double.coincides(0.0) then Unset else if negative then minusSign else plusSign
 
           val sign = signChar.present
 
@@ -170,7 +170,7 @@ extends DecimalConverter:
           Text(new String(chars))
 
       render(baseScale, abs*(10 ** -baseScale))
-    else if double.isNaN then
+    else if double.nan then
       nan
     else if double.isNegInfinity then
       t"$minusSign$infinity"

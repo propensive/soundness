@@ -216,7 +216,7 @@ private[hyperbole] object stacksInternal:
         sizes(index) = if size == 0xFFFFFFFFL then 0 else size.toInt
         index += 1
 
-      val spans = mutable.HashMap[Int, (Int, Int)]()
+      val spans = Registry[Int, (Int, Int)]()
       var address = 0
       var start = 0
       var end = 0
@@ -233,7 +233,7 @@ private[hyperbole] object stacksInternal:
           if (header & 1) != 0 then readInt()
           spans(address) = (start, end)
 
-      Positions(Lines(Array.freeze(sizes)), spans.to(Map))
+      Positions(Lines(Array.freeze(sizes)), spans.snapshot())
 
   class AttributeSection extends Section[Optional[Text]](AttributesSection.tt):
     def unpickle(reader: TastyReader, names: Names): Optional[Text] =

@@ -48,9 +48,10 @@ import gossamer.*
 import hellenism.*
 import inimitable.*
 import prepositional.*
-import rudiments.{define, defines}
+import rudiments.{at, defines}
 import serpentine.*
 import spectacular.*
+import vacuous.*
 import pathInterfaces.pathOnLocal
 import systems.javaBaseSystem
 
@@ -90,7 +91,8 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
   // Keyed by call site AND the staged tree's printed form: one call site may legitimately
   // dispatch different trees (an axial benchmark stages one tree per implementation), and
   // trees which differ only in `References`-transported data share one compilation.
-  private var cache: Map[(Codepoint, Text), (Target, juf.Function[Form, Form])] = Map()
+  private val cache: Registry.Shared[(Codepoint, Text), (Target, juf.Function[Form, Form])] =
+    Registry.Shared()
 
   protected val classloader = classloader0
 
@@ -148,7 +150,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
     val key: (Codepoint, Text) = (codepoint, fingerprint)
 
     val (target, function): (Target, juf.Function[Form, Form]) =
-      if cache.defines(key) then
+      if cache(_.defines(key)) then
         given staging.Compiler = compiler2
 
         // This is necessary to allocate references as a side effect
@@ -162,7 +164,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
                   }
             }
 
-        cache.stdlib(key)
+        cache(_.at(key)).or(panic(m"the staged function was removed from its cache"))
 
       else
         val uuid = Uuid()(using capricious.Random.secure)
@@ -206,7 +208,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
             }
 
         val target = stage(out)
-        cache = cache.define(key, (target, function))
+        cache(_(key) = (target, function))
 
         (target, function)
 

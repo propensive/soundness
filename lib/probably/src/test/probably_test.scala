@@ -37,9 +37,11 @@ import java.util.concurrent as juc
 
 import scala.jdk.CollectionConverters.*
 
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 
 import soundness.*
+import probably.Entry // not Galilei's, which `soundness.*` imports too
 
 enum Codec:
   case Zip, Tar, Cpio
@@ -119,7 +121,8 @@ object Tests extends Suite("testing", m"Probably Tests"):
       def path(line: Text): List[(Text, Text)] = line.cut(t"\t") match
         case t"test" :: t"probe" :: t"" :: groups :: _ :: name :: _ =>
           val above: List[Text] = t"probe" :: groups.cut(t"/").filter(_ != t"")
-          val hash: Int = above.fold(0) { (sum, name) => sum + name.s.hashCode } ^ name.s.hashCode
+          def hashOf(text: Text): Int = Universal.hashCode(text.s)
+          val hash: Int = above.fold(0) { (sum, name) => sum + hashOf(name) } ^ hashOf(name)
 
           List
             ( ( (above :+ name).join(t"/"),
@@ -198,10 +201,11 @@ object Tests extends Suite("testing", m"Probably Tests"):
       . assert(_ == t"The index of tests")
 
       test(m"a test's id is the low 24 bits of its hash over the texts of the names"):
-        val hash = (t"Probably Tests".s.hashCode + t"group".s.hashCode) ^ t"a quoted name".s.hashCode
+        def hashOf(text: Text): Int = Universal.hashCode(text.s)
+        val hash = (hashOf(t"Probably Tests") + hashOf(t"group")) ^ hashOf(t"a quoted name")
         val group = Testable.of[Impromptu](m"group", Testable.of[Impromptu](m"Probably Tests"))
-        Test.Id(m"a `quoted` name", group, summon[Codepoint]).id
-        == String.format("%06x", Int.box(hash & 0xffffff)).nn.tt
+        val expected: Text = String.format("%06x", Int.box(hash & 0xffffff)).nn.tt
+        Test.Id(m"a `quoted` name", group, summon[Codepoint]).id == expected
       . assert(_ == true)
 
     suite(m"Coverage"):
@@ -228,7 +232,8 @@ object Tests extends Suite("testing", m"Probably Tests"):
         . check(_ == List(t"probably.Casket", t"probably.Lottery"))
 
         test(m"a second plan for the same units finds the same probes"):
-          probed.sourced.units.flatMap(_.probes) == probed.probes
+          probed.sourced.units.flatMap(_.probes).map(Tuple.fromProductTyped(_))
+          == probed.probes.map(Tuple.fromProductTyped(_))
         . check(_ == true)
 
         test(m"a term which names nothing is a problem"):
@@ -379,8 +384,8 @@ object Tests extends Suite("testing", m"Probably Tests"):
       . assert(_ == scala.List(2, 0, 0))
 
       test(m"without --diagnose a failure has no details"):
-        details(t"")
-      . assert(_ == scala.Nil)
+        details(t"").isEmpty
+      . assert(_ == true)
 
       test(m"a failed predicate is dissected into its intermediate values"):
         rows(t"--diagnose=dissect,inspect", t"arithmetic")
@@ -403,6 +408,11 @@ object Tests extends Suite("testing", m"Probably Tests"):
           case _ =>
             Nil
       . assert(_ == List((t"age", t"30", t"31")))
+
+      test(m"a failed coincidence of two numbers is contrasted too"):
+        details(t"--diagnose=contrast,inspect").collect:
+          case (t"coincidence", TestEvent.DetailCompare(_, left, right, _)) => (left, right)
+      . assert(_ == scala.List((t"2.5", t"1.5")))
 
       test(m"a rendering supplied by a companion is found without the suite naming it"):
         rows(t"--diagnose=dissect,inspect", t"companion").map(_(2))
@@ -509,11 +519,11 @@ object Tests extends Suite("testing", m"Probably Tests"):
 
     test(m"a run's duration multiplier defaults to 1"):
       Selection.all.scale
-    . assert(_ == 1.0)
+    . assert(_.coincides(1.0))
 
     test(m"--scale sets the duration multiplier"):
       Selection.parse(List(t"--scale=2.5")).scale
-    . assert(_ == 2.5)
+    . assert(_.coincides(2.5))
 
     test(m"--scale is not mistaken for a name term"):
       Selection.parse(List(t"--scale=2")).terms

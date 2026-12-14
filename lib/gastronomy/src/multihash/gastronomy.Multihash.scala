@@ -51,6 +51,8 @@ import vacuous.*
 // contrast, goes through `Multicodec`, so only an algorithm with a registered code can be
 // enveloped.
 object Multihash:
+  given discernible: Multihash is Discernible = Discernible.by[Multihash](_.code, _.digest)
+
   // The unsigned-varint of the multiformats specification: LEB128, low-order group first, the
   // high bit of each byte marking continuation. The spec caps a value at 63 bits — nine groups —
   // so a longer run is malformed rather than merely large.
@@ -96,7 +98,7 @@ object Multihash:
 
     Multihash(code.toInt, data.skip(afterLength).keep(length.toInt))
 
-  enum Reason:
+  enum Reason derives Discernible:
     case Truncated, Trailing, Oversize
 
   given Reason is Communicable =
@@ -115,11 +117,3 @@ case class Multihash(code: Int, digest: Data):
   def serialize: Data =
     val prefix = Multihash.varint(code.toLong) ++ Multihash.varint(digest.length.toLong)
     Array.unsafeFrozen((prefix ++ digest.stdlib).toArray)
-
-  override def equals(that: Any): Boolean = (that: Any @unchecked) match
-    case multihash: Multihash =>
-      code == multihash.code && Array.same(digest, multihash.digest)
-
-    case _ => false
-
-  override def hashCode: Int = code*31 + digest.stdlib.hashCode

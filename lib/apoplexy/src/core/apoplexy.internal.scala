@@ -38,7 +38,7 @@ import scala.quoted.{Expr, Quotes}
 import anticipation.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import distillate.*
 import fulminate.*
 import gesticulate.*
@@ -52,10 +52,12 @@ import polyvinyl.*
 import prepositional.*
 import rudiments.*
 import spectacular.*
+import symbolism.*
 import telekinesis.*
 import turbulence.*
 import urticose.*
 import vacuous.*
+import murmuration.to
 
 import polyvinyl.Specification.{Member, Multiplicity}
 import rudiments.sortingAlgorithms.timsort
@@ -64,10 +66,8 @@ import zephyrine.Parse
 object Apoplexy:
   // --- compile-time spec access -------------------------------------------
 
-  private val specs: scala.collection.mutable.HashMap[Text, OpenApi] =
-    scala.collection.mutable.HashMap()
-
-  private val specsMutex: Mutex = Mutex()
+  // A spec is read outside the cache's block, so two threads may both read one which is new.
+  private val specs: Registry.Shared[Text, OpenApi] = Registry.Shared()
 
   private def resource(using Quotes)(source: Text): Text =
     val stream = Optional(runtimeClass(this).getResourceAsStream(source.s)).or:
@@ -77,19 +77,20 @@ object Apoplexy:
 
   // The caches are keyed by the resource's content as well as its name, so that a spec edited
   // between two compilations in the same compiler process is read afresh.
-  private def key(source: Text, content: Text): Text = t"$source#${content.##}"
+  private def key(source: Text, content: Text): Text = t"$source#${Universal.hash(content)}"
 
   private def spec(using Quotes)(source: Text): OpenApi =
     val content = resource(source)
 
-    specsMutex:
-      specs.at(key(source, content)).or:
-        val doc =
-          safely(content.read[OpenApi]).or:
-            halt(m"the OpenAPI spec at $source is not valid")
+    val name = key(source, content)
 
-        specs(key(source, content)) = doc
-        doc
+    specs(_.at(name)).or:
+      val doc =
+        safely(content.read[OpenApi]).or:
+          halt(m"the OpenAPI spec at $source is not valid")
+
+      specs(_(name) = doc)
+      doc
 
   // --- refinement-type helpers (mirroring xenophile) ----------------------
 
@@ -207,7 +208,7 @@ object Apoplexy:
     def overridden(parameter: OpenApi.Parameter): Boolean =
       own.exists: param => param.name == parameter.name && param.`in` == parameter.`in`
 
-    List.concat(own, shared.filter(!overridden(_)))
+    own + shared.filter(!overridden(_))
 
   // --- security ----------------------------------------------------------------
 
@@ -340,7 +341,7 @@ object Apoplexy:
 
       case scala.collection.immutable.::(requirement, rest) =>
         val schemes: scala.collection.immutable.List[Text] =
-          Map.keys(requirement).to[List].order(_.s).stdlib
+          requirement.keys.to[List].order(_.s).stdlib
 
         val found: Optional[Presentations] = satisfy(doc, verb, key, requirement, schemes)
 
@@ -349,7 +350,7 @@ object Apoplexy:
           case found: Presentations @unchecked => found
 
   private def empty(requirement: OpenApi.Requirement): Boolean =
-    Map.keys(requirement).to[List].nil
+    requirement.keys.to[List].nil
 
   // The presentations of the first requirement alternative every scheme of which has a
   // credential in scope; none when the operation requires no credentials (or offers an empty
@@ -394,7 +395,7 @@ object Apoplexy:
   :   Nothing =
 
     val described: List[Text] = alternatives.map: requirement =>
-      val schemes = Map.keys(requirement).to[List].order(_.s).stdlib
+      val schemes = requirement.keys.to[List].order(_.s).stdlib
       List.from(describeAll(doc, schemes)).join(t" and ")
 
     val listed = described.join(t"; or ")
@@ -485,7 +486,7 @@ object Apoplexy:
     val names = content.keys.to[List].map(normalise).order(_.s)
 
     if names.has(t"application/json")
-    then List.concat(List(t"application/json"), names.filter(_ != t"application/json"))
+    then List(t"application/json") + names.filter(_ != t"application/json")
     else names
 
   // The media type of a body among those the specification offers: the first for which a
@@ -742,7 +743,7 @@ object Apoplexy:
       if !queryParams.exists(_.name == name) && !headerParams.exists(_.name == name)
       then halt(m"$verb $locus has no query or header parameter $name")
 
-    List.concat(queryParams, headerParams).filter(_.required.or(false)).each: param =>
+    (queryParams + headerParams).filter(_.required.or(false)).each: param =>
       if !named.exists(_(0) == param.name)
       then halt(m"required parameter ${param.name} is missing")
 
@@ -755,13 +756,13 @@ object Apoplexy:
       List.from(presented.collect { case Presentation.Parameter(entry) => entry })
 
     val queryExpr: Term of Query =
-      '{Query(${Term.list[(Text, Text)](List.concat(queryEntries, credentialQueries))})}
+      '{Query(${Term.list[(Text, Text)](queryEntries + credentialQueries)})}
 
     val paramHeaders: List[Term of Http.Header] =
       headerEntries.map[Term of Http.Header]: entry => '{Http.Header($entry(0), $entry(1))}
 
     val headersExpr: Term of List[Http.Header] =
-      Term.list[Http.Header](List.concat(paramHeaders, credentialHeaders))
+      Term.list[Http.Header](paramHeaders + credentialHeaders)
 
     val status = successStatus(operation).or(t"200")
 
@@ -909,7 +910,7 @@ object Apoplexy:
 
   // Extracts the (name, value) pairs from `applyDynamicNamed` arguments; a
   // positional argument arrives with an empty name.
-  private def pairs(using Quotes)(args: Term of Seq[(String, Any)]): List[(Text, Term)] =
+  private def pairs(using Quotes)(args: Term of Variadic[(String, Any)]): List[(Text, Term)] =
     // Hoisted from the `map` below: quote patterns inside a combinator lambda in a macro risk
     // the `wildApprox` crash.
     def pair(term: Term of (String, Any)): (Text, Term) = term match
@@ -920,7 +921,7 @@ object Apoplexy:
         halt(m"arguments must be passed directly")
 
     args match
-      case Term.Varargs(terms) => terms.map(pair)
+      case Term.Variadic(terms) => terms.map(pair)
 
       case _ =>
         halt(m"arguments must be passed directly")
@@ -1005,7 +1006,7 @@ object Apoplexy:
       case '[type result <: Api; result] =>
         '{Universal.cast[result](Api.make($self.request.copy(path = $locusExpr.tt)))}
 
-  def applied(self: Term of Api, field: Term of String, args: Term of Seq[Any])(using Quotes)
+  def applied(self: Term of Api, field: Term of String, args: Term of Variadic[Any])(using Quotes)
   :   Term =
 
     val name = member(field)
@@ -1013,7 +1014,7 @@ object Apoplexy:
     val doc = spec(source)
 
     val positional: List[Term] = args match
-      case Term.Varargs(terms) => terms
+      case Term.Variadic(terms) => terms
       case _                   => halt(m"arguments must be passed directly")
 
     verbs(name) match
@@ -1070,6 +1071,9 @@ object Apoplexy:
             halt(m"the path parameter $parameter cannot be rendered as text")
 
           ' {
+              // one path parameter joins the few a request has
+              import proscenium.dysasymptotics.linearEdit
+
               val rendered = $showable.text($value)
               val updated = $self.request.substitutions.define($paramExpr.tt, rendered)
 
@@ -1078,7 +1082,7 @@ object Apoplexy:
             }
 
   def appliedNamed
-    ( self: Term of Api, field: Term of String, args: Term of Seq[(String, Any)] )
+    ( self: Term of Api, field: Term of String, args: Term of Variadic[(String, Any)] )
     ( using Quotes )
   :   Term =
 
@@ -1107,22 +1111,20 @@ object Apoplexy:
 
   // --- response decoding ---------------------------------------------------
 
-  private val specJsons: scala.collection.mutable.HashMap[Text, Json] =
-    scala.collection.mutable.HashMap()
-
-  private val specJsonsMutex: Mutex = Mutex()
+  private val specJsons: Registry.Shared[Text, Json] = Registry.Shared()
 
   private def specJson(using Quotes)(source: Text): Json =
     val content = resource(source)
 
-    specJsonsMutex:
-      specJsons.at(key(source, content)).or:
-        val json =
-          safely(OpenApi.sourceJson(content)).or:
-            halt(m"the OpenAPI spec at $source is not valid")
+    val name = key(source, content)
 
-        specJsons(key(source, content)) = json
-        json
+    specJsons(_.at(name)).or:
+      val json =
+        safely(OpenApi.sourceJson(content)).or:
+          halt(m"the OpenAPI spec at $source is not valid")
+
+      specJsons(_(name) = json)
+      json
 
   // The raw JSON of the response schema at a JSON pointer into the spec
   private def schemaNode(using Quotes)(source: Text, pointer: Text): Json =

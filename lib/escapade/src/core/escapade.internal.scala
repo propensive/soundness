@@ -56,7 +56,7 @@ object internal:
   // typeclasses at the macro level, run the State machine at compile time
   // to surface bracket-matching errors, and emit a runtime sequence of
   // parse/insert calls against the same State machine.
-  def eMacro(context: Term of StringContext, insertions: Term of Seq[Any]): Macro[Teletype] =
+  def eMacro(context: Term of StringContext, insertions: Term of Variadic[Any]): Macro[Teletype] =
     val parts: List[String] =
       context.value.or:
         halt(m"the StringContext extension method parameter does not appear to be inline")
@@ -64,7 +64,7 @@ object internal:
       . parts.to(List)
 
     val insertionTerms: List[Term of Any] = insertions.absolve match
-      case Term.Varargs(terms) => proscenium.List.iterator(terms).toList
+      case Term.Variadic(terms) => proscenium.List.iterator(terms).toList
 
     // Determine each insertion's substitution label (e.g. "esc" for stylize
     // markup, "t" for text-input). Returns None for insertions that aren't
@@ -254,6 +254,8 @@ object internal:
   opaque type StyleWord = Long
 
   object StyleWord:
+    given discernible: StyleWord is Discernible = summon[Long is Discernible]
+
     final val FgMask:           Long = 0x0000000000ffffffL
     final val BgMask:           Long = 0x0000ffffff000000L
     final val FgSet:            Long = 1L << 48

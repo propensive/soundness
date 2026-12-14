@@ -42,4 +42,4 @@ extension (inline context: StringContext)
   inline def fqcn(): Fqcn = ${digression.internal.fqcn('context)}
 
 def idempotent(lambda: => Unit)(using codepoint: Codepoint): Unit =
-  Codepoint.idempotentActions.computeIfAbsent(codepoint, void => lambda)
+  if Codepoint.idempotentActions(_.admit(codepoint)) then lambda

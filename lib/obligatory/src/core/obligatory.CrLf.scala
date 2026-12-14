@@ -62,7 +62,7 @@ object CrLf:
             then cursor.grab(start, cursor.mark).also:
               cursor.next()
 
-              if !cursor.lay(false)(_ == Lf)
+              if !cursor.lay(false) { char => Universal.cast[Char](char) == Lf }
               then abort(Framing.Error(Framing.Error.Reason.MissingLineFeed))
               else cursor.next()
             else if cursor.mark == start then Unset else cursor.grab(start, cursor.mark)

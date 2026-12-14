@@ -49,11 +49,11 @@ object Invertible:
 
   given hasse: [node] => Hasse[node] is Invertible by node to Hasse[node] = _.invert
 
-  def generic[self, node](nodal: self is Nodal by node)
+  def generic[self, node](nodal: self is Nodal by node)(using node is Discernible)
   :   self is Invertible by node to Digraph[node] =
 
     graph =>
-      Digraph.of(Search.transpose(nodal.nodes(graph).stdlib, nodal.successors(graph, _).stdlib))
+      Digraph.of(Search.transpose(nodal.nodes(graph).to[List], Search.relation(graph)(using nodal)))
 
 trait Invertible extends Typeclass.Pure, Operable, Resultant:
   def invert(self: Self): Result

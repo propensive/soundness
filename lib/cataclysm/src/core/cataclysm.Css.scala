@@ -38,7 +38,7 @@ import anticipation.*
 import contextual.*
 import contingency.*
 import denominative.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
 import fulminate.*
 import gesticulate.*
 import gossamer.*
@@ -77,7 +77,7 @@ object Css:
     def newlines: Boolean
     def spaces: Boolean
 
-  enum Node derives CanEqual:
+  enum Node derives Discernible:
     case Rule(selector: SelectorList, body: List[Node])
     case Declaration(property: Text, value: Text)
     case At(name: Text, prelude: Text, body: Optional[List[Node]])
@@ -179,6 +179,9 @@ object Css:
     given addable: Style is Addable by Style to Style =
       Addable: (left, right) => Style.of(left.properties + right.properties)
 
+    // By its properties, in order.
+    given discernible: Style is Discernible = Discernible.by[Style](_.properties)
+
   class Style private (val properties: List[(Text, Text)]):
     // `declaration` is a named method rather than a lambda: an interpolation inside a lambda
     // passed to a collection combinator runs its implicit search while the combinator's element
@@ -210,16 +213,16 @@ object Css:
     if !value.isFinite then Text(value)
     else
       val rounded = Math.rint(value*1000000.0)/1000000.0
-      if rounded == rounded.floor then rounded.toLong.show else Text(rounded)
+      if rounded.coincides(rounded.floor) then rounded.toLong.show else Text(rounded)
 
   // The CSS-wide keywords (valid for every property) and the colour keywords, as
   // typed values for `Css.Style(…)` and `css"…"`, e.g. `Css.Style(color = Css.inherit)`
   // or `css"a { color: ${Css.transparent} }"`. The lowercase accessors avoid the
   // clash a bare `Unset` would have with `vacuous.Unset`.
-  enum Keyword derives CanEqual:
+  enum Keyword derives Discernible:
     case Inherit, Initial, Unset, Revert, RevertLayer
 
-  enum ColorKeyword derives CanEqual:
+  enum ColorKeyword derives Discernible:
     case Transparent, CurrentColor
 
   val inherit: Keyword = Keyword.Inherit
@@ -250,7 +253,7 @@ object Css:
         case UnknownDescriptor(rule, name) =>
           m"$name is not a recognized descriptor of the @$rule rule"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case UnterminatedComment         extends Reason(1)
       case UnterminatedString          extends Reason(2)
       case UnexpectedEnd               extends Reason(3)
@@ -364,7 +367,7 @@ object Css:
   // grammar string such as `<line-width> || <line-style> || <color>`; it is what a
   // later step matches a concrete value against. Nesting it under `Css` resolves the
   // clash with stenography's `Syntax` that kept it unexported.
-  enum Syntax derives CanEqual:
+  enum Syntax derives Discernible:
     case Keyword(name: Text)                        // a literal identifier, e.g. `auto`
     case Literal(token: Text)                       // a literal token, e.g. `/` `,` or quoted `'+'`
     case Type(name: Text, bounds: Optional[Text])   // `<length>`, `<integer [1,4]>` (bounds raw)
@@ -381,11 +384,11 @@ object Css:
   // The result of checking a property value against its grammar. `Unsupported`
   // carries the names of the value types the matcher does not yet implement and so
   // could not verify against.
-  enum Outcome derives CanEqual:
+  enum Outcome derives Discernible:
     import anticipation.*
 
     case Valid
     case Invalid
     case Unsupported(types: List[Text])
 
-case class Css(rules: List[Css.Node]) derives CanEqual
+case class Css(rules: List[Css.Node]) derives Discernible

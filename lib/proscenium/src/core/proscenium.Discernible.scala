@@ -57,7 +57,19 @@ import scala.quoted.*
 // A product is exact when it has one part which is, and also when its parts are primitives
 // which fit in sixty-four bits together — two `Int`s, or an `Int`, a `Short` and a `Boolean` —
 // since those are packed side by side into one word.
-object Discernible:
+object Discernible extends Aggregate:
+  // A type which has one value, and what that value is: an instance for a union of such types
+  // with one other type — `Unset | Text` — is made from that other type's instance, and
+  // knows the one value for itself and nothing else.
+  trait Sole extends scala.caps.Pure:
+    type Self
+    def value: Self
+
+  object Sole:
+    def apply[self](single: self): self is Sole = new Sole:
+      type Self = self
+      def value: self = single
+
   // One word folded into the state. For a fixed word it is a bijection of the state, and for
   // a fixed state a bijection of the word: `residual` depends on both.
   inline def step(state: Long, word: Long): Long =
@@ -137,8 +149,8 @@ object Discernible:
   // slower than `hashCode` and `equals`. The seeded hash reads every character, for a caller
   // (a Bloom filter) who needs more than the hash code's thirty-two bits.
   object Strings extends Derived[String]:
-    def digest(value: String): Long = value.hashCode.toLong
-    def hash(value: String): Long = finish(value.hashCode.toLong)
+    def digest(value: String): Long = scala.Universal.hashCode(value).toLong
+    def hash(value: String): Long = finish(scala.Universal.hashCode(value).toLong)
 
     def hash(value: String, seed: Long): Long =
       @scala.annotation.tailrec
@@ -158,6 +170,7 @@ object Discernible:
   given byte: Bytes.type = Bytes
   given char: Chars.type = Chars
   given boolean: Booleans.type = Booleans
+  given unit: Aggregate.Units.type = Aggregate.Units
   given double: Doubles.type = Doubles
   given float: Floats.type = Floats
   given string: Strings.type = Strings
@@ -180,6 +193,237 @@ object Discernible:
     case Primitive
     case Precise
     case Lossy
+
+  // What is found for a type which has no instance given for it. A union of types which have
+  // one value each (`null`, an object, a `Sole` type) with one other type has an instance
+  // made from that type's; so has one such type alone, such as `Unset`, compared by identity;
+  // anything else has none, and asking for one is an error which names the type.
+  def fallback[self: Type](using Quotes): Expr[self is Discernible] =
+    import quotes.reflect.*
+
+    def members(tpe: TypeRepr): scala.List[TypeRepr] = tpe.dealias match
+      case OrType(left, right)      => members(left) ++ members(right)
+      case AnnotatedType(parent, _) => members(parent)
+      case other                    => scala.List(other)
+
+    def plain(tpe: TypeRepr): TypeRepr = tpe match
+      case AnnotatedType(parent, _) => plain(parent)
+      case other                    => other
+
+    def singleton(tpe: TypeRepr): Option[Expr[AnyRef]] = tpe match
+      case reference: TermRef
+      if reference.termSymbol.flags.is(Flags.Module) || reference.termSymbol.flags.is(Flags.Enum) =>
+        Some('{scala.Universal.cast[AnyRef](${Ref.term(reference).asExpr})})
+
+      case tpe if tpe.typeSymbol.flags.is(Flags.Module) =>
+        Some('{scala.Universal.cast[AnyRef](${Ref(tpe.typeSymbol.companionModule).asExpr})})
+
+      case _ =>
+        None
+
+    def sole(tpe: TypeRepr): Option[Expr[Sole]] = tpe.asType match
+      case '[single] => Expr.summon[single is Sole]
+      case _         => None
+
+    // In a union, an enum whose every case is a singleton stands for those singletons, so that
+    // a union of such enums, which no instance serves, is compared as a union of objects.
+    def cases(tpe: TypeRepr): scala.List[TypeRepr] =
+      val symbol = tpe.typeSymbol
+      val children = symbol.children
+
+      if symbol.isClassDef && symbol.flags.is(Flags.Enum) && children.nonEmpty
+         && children.forall(_.isTerm)
+      then children.map(_.termRef)
+      else scala.List(tpe)
+
+    // An enum which is a member of objects only, and whose every case is a singleton, is so
+    // expanded on its own, too: its values are its cases, compared by identity, as a union of
+    // objects is. One declared in a method or a class is not, since its cases cannot be named
+    // from wherever the instance is made.
+    def static(symbol: Symbol): Boolean =
+      symbol.exists
+      && (symbol.isPackageDef || symbol.flags.is(Flags.Module) && static(symbol.owner))
+
+    val parts = members(TypeRepr.of[self])
+
+    val all =
+      if parts.length > 1 then parts.flatMap(cases(_))
+      else parts.flatMap: part =>
+        val symbol = part.typeSymbol
+        if symbol.exists && static(symbol.maybeOwner) then cases(part) else scala.List(part)
+    val nulls = all.filter(_ =:= TypeRepr.of[Null])
+    val objects = all.flatMap(singleton(_))
+    val soles = all.filter { tpe => !nulls.contains(tpe) && singleton(tpe).isEmpty }.flatMap(sole(_))
+
+    val others = all.filter: tpe =>
+      !nulls.contains(tpe) && singleton(tpe).isEmpty && sole(tpe).isEmpty
+
+    // A type with no instance has no equality, and the error names the type. A union with
+    // types of one value each is still served, by its other member's.
+    def absent: Expr[self is Discernible] =
+      report.errorAndAbort
+        ( s"${plain(TypeRepr.of[self]).show} has no Discernible instance: it has no `==`, and "+
+          "cannot be a key, until its type `derives Discernible` or is given an instance" )
+
+    // An intersection, such as `Tragedy & Product`, which a bound on a type parameter makes, is
+    // compared by the instance of the first of its parts which has one: its values are all
+    // values of that part.
+    lazy val conjunct: Option[Expr[self is Discernible]] =
+      def parts(tpe: TypeRepr): scala.List[TypeRepr] = tpe.dealias match
+        case AndType(left, right)     => parts(left) ++ parts(right)
+        case AnnotatedType(parent, _) => parts(parent)
+        case other                    => scala.List(other)
+
+      plain(TypeRepr.of[self].dealias) match
+        case AndType(_, _) =>
+          parts(TypeRepr.of[self]).iterator.map: part =>
+            part.asType match
+              case '[part] => Expr.summon[part is Discernible]
+              case _       => None
+          . collectFirst:
+              case Some(instance) => '{scala.Universal.cast[self is Discernible]($instance)}
+
+        case _ =>
+          None
+
+    // A union of literals of one primitive type, such as `32 | 64`, is compared as that type.
+    def literal: Option[Expr[self is Discernible]] =
+      val widened = all.collect { case constant: ConstantType => constant.widen }
+
+      if widened.length != all.length || widened.isEmpty then None
+      else if !widened.forall(_ =:= widened.head) then None
+      else widened.head.asType match
+        case '[primitive] => Expr.summon[primitive is Discernible].map: instance =>
+          '{scala.Universal.cast[self is Discernible]($instance)}
+
+        case _ =>
+          None
+
+    // The class a member's values have at runtime, boxed for a primitive and seen through an
+    // opaque alias, so that a value can be told to be of it.
+    def runtime(tpe: TypeRepr): Option[Symbol] =
+      val dealiased = tpe.dealias
+      val tops = scala.List(defn.AnyClass, defn.AnyRefClass, defn.ObjectClass, defn.MatchableClass)
+
+      def boxed(symbol: Symbol): Symbol =
+        val boxes = scala.List
+          ( defn.IntClass     -> TypeRepr.of[java.lang.Integer],
+            defn.LongClass    -> TypeRepr.of[java.lang.Long],
+            defn.ShortClass   -> TypeRepr.of[java.lang.Short],
+            defn.ByteClass    -> TypeRepr.of[java.lang.Byte],
+            defn.CharClass    -> TypeRepr.of[java.lang.Character],
+            defn.BooleanClass -> TypeRepr.of[java.lang.Boolean],
+            defn.DoubleClass  -> TypeRepr.of[java.lang.Double],
+            defn.FloatClass   -> TypeRepr.of[java.lang.Float] )
+
+        boxes.find { (primitive, _) => scala.Universal.equal(symbol, primitive) }
+        . fold(symbol)(_(1).typeSymbol)
+
+      dealiased match
+        case _: ConstantType | _: TermRef => None
+
+        // An intersection such as `String & Pure` is of the class among its parts; a trait
+        // which is only declared, as `Pure` is, may not be among a value's runtime types.
+        case AndType(left, right) =>
+          val classes = scala.List(left, right).flatMap(runtime(_))
+          val concrete = classes.filter(!_.flags.is(Flags.Trait))
+          if concrete.length == 1 then concrete.headOption else None
+
+        case _ =>
+          val symbol = dealiased.typeSymbol
+          if symbol.flags.is(Flags.Opaque) then dealiased match
+            case reference: TypeRef => runtime(reference.translucentSuperType)
+            case AppliedType(constructor: TypeRef, arguments) =>
+              runtime(constructor.translucentSuperType.appliedTo(arguments))
+            case _ => None
+          else if !symbol.isClassDef || tops.exists(scala.Universal.equal(symbol, _)) then None
+          else Some(boxed(symbol))
+
+    // A case of a sealed type, or an enum's case, which has no instance of its own is compared
+    // by the instance of the sealed type, the same notion of equality its values have there.
+    def inherited(members: scala.List[TypeRepr]): Option[Expr[Discernible]] = members match
+      // Each sealed parent is asked for by its own type, and not as any supertype of the case,
+      // which `Equatable.unions` would answer by asking again for the case itself.
+      // Not within the parent or its companion, where the parent's instance may be the one
+      // being made, and asking for it would make it of itself.
+      case scala.List(member) =>
+        def owners(symbol: Symbol): scala.List[Symbol] =
+          if symbol.isNoSymbol || symbol.isPackageDef then scala.Nil else symbol :: owners(symbol.owner)
+
+        val enclosing = owners(Symbol.spliceOwner)
+
+        def within(parent: Symbol): Boolean =
+          enclosing.exists: owner =>
+            scala.Universal.equal(owner, parent)
+            || scala.Universal.equal(owner, parent.companionClass)
+            || scala.Universal.equal(owner, parent.companionModule.moduleClass)
+
+        val parents =
+          member.baseClasses.drop(1).filter(_.flags.is(Flags.Sealed)).filter(!within(_))
+
+        parents.iterator.map(member.baseType(_)).map: parent =>
+          parent.asType match
+            case '[parent] => Expr.summon[parent is Discernible]
+        . collectFirst { case Some(instance) => instance }
+
+      case _ =>
+        None
+
+    // A union of members which each have an instance, and whose runtime classes are distinct
+    // with none a subclass of another, is compared member by member.
+    def union(members: scala.List[TypeRepr]): Option[Expr[Discernible]] =
+      if members.length < 2 then None else
+        val classes = members.map(runtime(_))
+
+        if classes.exists(_.isEmpty) then None else
+          val symbols = classes.map(_.get)
+
+          val overlapping = symbols.indices.exists: left =>
+            symbols.indices.exists: right =>
+              left != right && symbols(left).typeRef.derivesFrom(symbols(right))
+
+          if overlapping then None else
+            val instances = members.map: member =>
+              member.asType match
+                case '[part] => Expr.summon[Discernible { type Self >: part }]
+
+            if instances.exists(_.isEmpty) then None else
+              val classList = symbols.map: symbol =>
+                Literal(ClassOfConstant(symbol.typeRef)).asExprOf[Class[?]]
+
+              Some:
+                val classVector =
+                  '{scala.collection.immutable.Vector[Class[?]](${Varargs(classList)}*)}
+
+                val found = Varargs(instances.map(_.get))
+                val instanceVector = '{scala.collection.immutable.Vector[Discernible]($found*)}
+
+                if CompilationInfo.XmacroSettings.contains("proscenium.unionCensus")
+                then report.warning(s"${TypeRepr.of[self].show} is compared member by member")
+
+                '{new Aggregate.Union[self]($classVector, $instanceVector)}
+
+    if conjunct.isDefined then conjunct.get
+    else if literal.isDefined then literal.get
+    else if all.isEmpty || nulls.isEmpty && objects.isEmpty && soles.isEmpty then
+      union(others).orElse(inherited(others))
+      . map { instance => '{scala.Universal.cast[self is Discernible]($instance)} }
+      . getOrElse(absent)
+    else
+      val objectList = '{scala.collection.immutable.Vector[AnyRef](${Varargs(objects)}*)}
+      val soleList = '{scala.collection.immutable.Vector[Sole](${Varargs(soles)}*)}
+      val nullable = Expr(nulls.nonEmpty)
+
+      if others.isEmpty
+      then '{new Aggregate.Alternative[self](null, $objectList, $soleList, $nullable)}
+      else others.reduce(OrType(_, _)).asType match
+        case '[rest] =>
+          Expr.summon[Discernible { type Self >: rest }].orElse(union(others)) match
+            case Some(instance) =>
+              '{new Aggregate.Alternative[self]($instance, $objectList, $soleList, $nullable)}
+
+            case None =>
+              absent
 
   def derivation[self: Type](using Quotes): Expr[self is Discernible] =
     import quotes.reflect.*
@@ -243,7 +487,7 @@ object Discernible:
     // Several primitives which fit in sixty-four bits together are one word: each cut to its
     // width, side by side. No two different sets of values make the same word.
     private def packable(members: scala.List[Member]): Boolean =
-      members.length > 1 && members.forall(_.part == Part.Primitive) &&
+      members.length > 1 && members.forall(member => scala.Universal.equal(member.part, Part.Primitive)) &&
         members.map { member => width(member.reader.tpe) }.sum <= 64
 
     private def packed(members: scala.List[Member], value: Term): Expr[Long] =
@@ -252,11 +496,31 @@ object Discernible:
         val mask = (1L << bits) - 1L
         '{($state << ${Expr(bits)}) | (${wordOf(member, value, None)} & ${Expr(mask)})}
 
+    // Whether a part's type leads back to the type being derived: it is that type, or has it
+    // among its type arguments, or is a case class or a sealed type whose own fields or
+    // variants lead back to it. Two records which each hold the other are each a part of
+    // themselves, and neither instance can be built by first building the other.
     private def recursive(tpe: TypeRepr): Boolean =
-      val plain = tpe.dealias
+      !scala.Universal.equal(rootSymbol, Symbol.noSymbol) && reaches(tpe, scala.Nil)
 
-      rootSymbol != Symbol.noSymbol &&
-        (plain.typeSymbol == rootSymbol || plain.typeArgs.exists(recursive(_)))
+    private def reaches(tpe: TypeRepr, seen: scala.List[Symbol]): Boolean = tpe.dealias match
+      case OrType(left, right)  => reaches(left, seen) || reaches(right, seen)
+      case AndType(left, right) => reaches(left, seen) || reaches(right, seen)
+
+      case plain =>
+        val symbol = plain.typeSymbol
+
+        def within: Boolean =
+          if !symbol.isClassDef || seen.exists(scala.Universal.equal(_, symbol)) then false
+          else if symbol.flags.is(Flags.Case) then
+            symbol.caseFields.exists { field => reaches(plain.memberType(field), symbol :: seen) }
+          else if symbol.flags.is(Flags.Sealed) then
+            symbol.children.exists: child =>
+              child.isClassDef && reaches(child.typeRef, symbol :: seen)
+          else false
+
+        scala.Universal.equal(symbol, rootSymbol) || plain.typeArgs.exists(reaches(_, seen))
+        || within
 
     private def precision(instance: Term): Part =
       if instance.tpe.widen <:< TypeRepr.of[Exact[?]] then Part.Precise else Part.Lossy
@@ -278,7 +542,7 @@ object Discernible:
       case Some((parameter, body)) =>
         val map = new TreeMap:
           override def transformTerm(tree: Term)(owner: Symbol): Term = tree match
-            case ident: Ident if ident.symbol == parameter => value
+            case ident: Ident if scala.Universal.equal(ident.symbol, parameter) => value
             case other                                     => super.transformTerm(other)(owner)
 
         map.transformTerm(body)(Symbol.spliceOwner).changeOwner(Symbol.spliceOwner)
@@ -324,6 +588,18 @@ object Discernible:
 
           case _ =>
             report.errorAndAbort(s"${head.tpe.widen.show} is not a type of values")
+
+    // Whether an instance which was found is made by `Equatable.unions`, or is the universal one.
+    private def fallen(tree: Term): Boolean =
+      val fallback = Symbol.requiredModule("proscenium.Equatable").methodMember("unions")
+      val instance = TypeRepr.of[Equatable.Universal.type].termSymbol
+
+      val accumulator = new TreeAccumulator[Boolean]:
+        def foldTree(found: Boolean, tree: Tree)(owner: Symbol): Boolean =
+          found || fallback.contains(tree.symbol) || scala.Universal.equal(tree.symbol, instance)
+          || foldOverTree(found, tree)(owner)
+
+      accumulator.foldTree(false, tree)(Symbol.spliceOwner)
 
     private def search(tpe: TypeRepr): Term = tpe.asType match
       case '[part] =>
@@ -393,7 +669,7 @@ object Discernible:
       ( members: scala.List[Member], left: Term, right: Term, residual: Boolean )
     :   Expr[Boolean] =
 
-      val (words, others) = members.partition(_.part != Part.Lossy)
+      val (words, others) = members.partition(member => !scala.Universal.equal(member.part, Part.Lossy))
 
       val tests: scala.List[Expr[Boolean]] =
         if !residual then (words ++ others).map(same(_, left, right, false))
@@ -412,7 +688,7 @@ object Discernible:
 
       binding[self is Discernible](bound): references =>
         allotted(sought, references) match
-          case scala.List(member) if member.part != Part.Lossy =>
+          case scala.List(member) if !scala.Universal.equal(member.part, Part.Lossy) =>
             // `hash` and `equal` are written out again, though `Exact` has them: there they
             // call `word` on whichever instance it is, and here the word is in place.
             ' {
@@ -456,8 +732,14 @@ object Discernible:
                     ${conjunction(members, 'left.asTerm, 'right.asTerm, true)}
               }
 
+    // A value which can change is not the same value from one moment to the next: it has no
+    // equality, and a hash of it would be stale as soon as it was kept.
     private def fields(tpe: TypeRepr): scala.List[Reader] =
       tpe.typeSymbol.caseFields.map: field =>
+        if field.flags.is(Flags.Mutable) then
+          val advice = "a type whose values can change cannot derive Discernible"
+          report.errorAndAbort(s"the field ${field.name} of ${tpe.show} is a `var`; $advice")
+
         new Reader(tpe.memberType(field).widen, Some(field), None)
 
     // The member for each variant which has contents, in the order of the variants.
@@ -507,7 +789,7 @@ object Discernible:
 
       switch[Boolean](members, ordinal):
         case Some(member) =>
-          if residual && member.part == Part.Precise then '{true}
+          if residual && scala.Universal.equal(member.part, Part.Precise) then '{true}
           else same(member, left, right, residual)
 
         case None =>
@@ -538,7 +820,11 @@ object Discernible:
 
             val instance = variant.asType match
               case '[variant] =>
-                val existing = Expr.summon[variant is Discernible]
+                // A variant with no instance of its own is derived here, as the sum is: what
+                // `Equatable.unions` would make for it is not its own.
+                val existing =
+                  Expr.summon[variant is Discernible].filter { found => !fallen(found.asTerm) }
+
                 existing.getOrElse(this.instance[variant](variant)).asTerm
 
               case _ =>
@@ -580,6 +866,10 @@ object Discernible:
 
     def instance[self: Type](tpe: TypeRepr): Expr[self is Discernible] =
       val symbol = tpe.typeSymbol
+
+      if tpe.baseClasses.contains(Symbol.requiredClass("scala.caps.Mutable")) then
+        val advice = "a type whose values can change cannot derive Discernible"
+        report.errorAndAbort(s"${tpe.show} is mutable; $advice")
 
       if symbol.flags.is(Flags.Case) && !symbol.flags.is(Flags.Abstract)
       then product[self](fields(tpe))

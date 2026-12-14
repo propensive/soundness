@@ -36,6 +36,7 @@ import anticipation.*
 import denominative.*
 import gossamer.*
 import rudiments.*
+import murmuration.to
 
 object Ribbon:
   def apply[color: Chromatic](colors: color*): Ribbon = Ribbon(colors.map(Bg(_))*)

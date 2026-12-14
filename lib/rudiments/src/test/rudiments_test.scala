@@ -35,10 +35,11 @@ package rudiments
 import soundness.*
 import soundness.collationComparable
 import soundness.collations.codepointCollation
-import denominative.dysasymptotics.{linearAccess, linearSize} // the suite indexes small lists
+import proscenium.dysasymptotics.{linearAccess, linearSize} // the suite indexes small lists
+import proscenium.dysasymptotics.linearEdit // single edits are what these suites build their fixtures with
 import soundness.sortingAlgorithms.timsort
 
-case class Person(name: Text, age: Int)
+case class Person(name: Text, age: Int) derives Discernible
 
 object Tests extends Suite("core", m"Rudiments Tests"):
   def run(): Unit =
@@ -105,6 +106,39 @@ object Tests extends Suite("core", m"Rudiments Tests"):
         Map(t"a" -> 1, t"b" -> 2).defines(t"c")
       . assert(_ == false)
 
+    suite(m"Keyed each tests"):
+      test(m"a map's each gives a key and a value apart"):
+        var total = 0
+        Map(1 -> 10, 2 -> 20).each: (key, value) =>
+          total += key*value
+
+        total
+      . assert(_ == 50)
+
+      test(m"a map's each gives an entry as a pair to a lambda of one"):
+        var total = 0
+        Map(1 -> 10, 2 -> 20).each: entry =>
+          total += entry(0) + entry(1)
+
+        total
+      . assert(_ == 33)
+
+      test(m"a ledger's each gives a key and a value apart, in order"):
+        var seen: List[Text] = Nil
+        Ledger(t"Cordelia" -> 3, t"Goneril" -> 1, t"Regan" -> 2).each: (name, rank) =>
+          seen = seen :+ t"$name$rank"
+
+        seen
+      . assert(_ == List(t"Cordelia3", t"Goneril1", t"Regan2"))
+
+      test(m"a list of pairs still gives each pair untupled"):
+        var total = 0
+        List((1, 10), (2, 20)).each: (left, right) =>
+          total += left*right
+
+        total
+      . assert(_ == 50)
+
     suite(m"Mapping tests"):
       // The `Map[…]`/`Set[…]` ascriptions are the established pattern for opaque-alias
       // literals (a bare literal in a receiver position mis-elaborates).
@@ -160,7 +194,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == Person(t"Juliet", 13))
 
       test(m"last on an occupied chain demands the unbounded acknowledgement"):
-        import denominative.dysasymptotics.unboundedSize
+        import proscenium.dysasymptotics.unboundedSize
         val xs: Chain[Int] = Chain(1, 2, 3)
         xs.last
       . assert(_ == 3)
@@ -525,7 +559,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == true)
 
     suite(m"Maps with keys kept by a chosen equality"):
-      case class Role(name: Text)
+      case class Role(name: Text) derives Discernible
 
       val first: Role = Role(t"Viola")
       val second: Role = Role(t"Viola")
@@ -728,7 +762,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
     suite(m"Attested tests"):
       test(m"an unsafeAttested ordinal reads bare, with no Optional"):
-        import denominative.dysasymptotics.linearAccess
+        import proscenium.dysasymptotics.linearAccess
         val xs: proscenium.List[Int] = proscenium.List(10, 20, 30)
 
         unsafely:
@@ -790,31 +824,31 @@ object Tests extends Suite("core", m"Rudiments Tests"):
       . assert(_ == Map(t"a" -> 1, t"b" -> 2))
 
       test(m"define on a list demands the linear-access acknowledgement"):
-        import denominative.dysasymptotics.linearAccess
+        import proscenium.dysasymptotics.linearAccess
         val xs: List[Int] = List(1, 2, 3)
         xs.define(Sec, 20)
       . assert(_ == List(1, 20, 3))
 
       test(m"define outside a list returns it unchanged"):
-        import denominative.dysasymptotics.linearAccess
+        import proscenium.dysasymptotics.linearAccess
         val xs: List[Int] = List(1, 2, 3)
         xs.define(Quat, 40)
       . assert(_ == List(1, 2, 3))
 
       test(m"define replaces a frozen array element"):
-        import denominative.dysasymptotics.linearSize
+        import proscenium.dysasymptotics.linearEdit
         val xs: Array[Int]^{} = Array.tabulate(3)(_ + 1)
         xs.define(Prim, 10).to[List]
       . assert(_ == List(10, 2, 3))
 
       test(m"omit removes a frozen array element"):
-        import denominative.dysasymptotics.linearSize
+        import proscenium.dysasymptotics.linearEdit
         val xs: Array[Int]^{} = Array.tabulate(4)(_ + 1)
         xs.omit(Sec).to[List]
       . assert(_ == List(1, 3, 4))
 
       test(m"omit outside a frozen array returns it unchanged"):
-        import denominative.dysasymptotics.linearSize
+        import proscenium.dysasymptotics.linearEdit
         val xs: Array[Int]^{} = Array.tabulate(3)(_ + 1)
         xs.omit(Quat).to[List]
       . assert(_ == List(1, 2, 3))
@@ -1205,8 +1239,8 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
         data.lattice(3, 4, 0): lattice =>
           val hit = lattice.point(2, 1).let { i => data.at(i) }
-          (hit, lattice.point(3, 1), lattice.point(0, 3), lattice.height)
-      . assert(_ == ((6, Unset, Unset, 3)))
+          (hit, lattice.point(3, 1).absent, lattice.point(0, 3).absent, lattice.height)
+      . assert(_ == ((6, true, true, 3)))
 
       test(m"a lattice with an offset addresses a sub-plane"):
         val data = Array(9, 9, 0, 1, 2, 3)
@@ -1574,7 +1608,7 @@ object Tests extends Suite("core", m"Rudiments Tests"):
 
       test(m"Divide one `Memory` by another"):
         1024.b/128.b
-      . assert(_ == 8.0)
+      . assert(_.coincides(8.0))
 
       // test(m"Construct a simple Memory in kB"):
       //   4.kb: Memory

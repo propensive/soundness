@@ -48,6 +48,16 @@ import symbolism.*
 import vacuous.*
 
 object Matrix:
+  // Its shape and then its elements: six elements are a different matrix as two rows of three
+  // and as three rows of two.
+  // Given for each type which is a matrix, an `Affine` among them, and not for `Matrix` alone:
+  // an instance is found for exactly the type of a field.
+  given discernible: [element, rows <: Int, columns <: Int, matrix <: Matrix[element, rows, columns]]
+  =>  (element is Discernible)
+  =>  matrix is Discernible =
+
+    Discernible.by[matrix](_.rows, _.columns, _.elements)
+
   // The `Showable` sets a matrix as a multi-line grid inside stretched brackets, which inspection
   // (always one line) cannot use: rows are separated by `⫽` and elements within a row by `∣`,
   // between the corner brackets which stand in for the tall ones. Elements are visited with an
@@ -520,6 +530,7 @@ object Matrix:
 
     def solve(rhs: Vector[element, n])
       ( using zeroic:         element is Zeroic,
+              discernible:    element is Discernible,
               subtraction:    element is Subtractable by element to element,
               multiplication: element is Multiplicable by element to element,
               divisible:      element is Divisible by element to element,
@@ -651,6 +662,7 @@ object Matrix:
               subtraction:    element is Subtractable by element to element,
               divisible:      element is Divisible by element to element,
               zeroic:         element is Zeroic,
+              discernible:    element is Discernible,
               classTag:       ClassTag[element] )
     :   Optional[Matrix[element, n, n]] =
 
@@ -938,6 +950,7 @@ class Matrix[element, rows <: Int, columns <: Int]
 
   def rank
     ( using zeroic:         element is Zeroic,
+            discernible:    element is Discernible,
             subtraction:    element is Subtractable by element to element,
             multiplication: element is Multiplicable by element to element,
             divisible:      element is Divisible by element to element )
@@ -987,21 +1000,3 @@ class Matrix[element, rows <: Int, columns <: Int]
       col += 1
 
     rankCount
-
-  override def equals(right: Any): Boolean = right.asMatchable match
-    // The cast fixes the wildcard element type only: `sameElements` compares via `equals`,
-    // which is safe across element types.
-    case matrix: Matrix[?, ?, ?] =>
-      elements.stdlib.sameElements(Universal.cast[Array[element]^{}](matrix.elements).stdlib)
-
-    case _                       => false
-
-  override def hashCode: Int =
-    // Inlined `MurmurHash3.arrayHash`: `arrayHash` demands a pure `Array`, which the
-    // capture-checked frozen form cannot supply without an unsafe cast.
-    var hash = scala.util.hashing.MurmurHash3.arraySeed
-
-    elements.extent.each: index =>
-      hash = scala.util.hashing.MurmurHash3.mix(hash, elements(index).##)
-
-    scala.util.hashing.MurmurHash3.finalizeHash(hash, elements.length)

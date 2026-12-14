@@ -33,13 +33,13 @@
 package acyclicity
 
 import scala.caps
-import scala.collection as sc
 import scala.collection.immutable as sci
 
 import contingency.*
 import denominative.*
 import murmuration.*
 import prepositional.*
+import rudiments.iterator
 
 // A directed acyclic graph edited in place, under separation checking: the exclusive handle is
 // the only route to its tables, so there is nothing for the checker to be unable to express. The
@@ -60,12 +60,13 @@ import prepositional.*
 //
 // Every table is a dense array by node id: adjacency in both directions as singly-linked edge
 // lists threaded through one slot pool, in- and out-degrees, the sources and sinks as swap-remove
-// bags, and the node-to-id dictionary as an open-addressing hash table. Slot and bag indices are
+// bags, and the node-to-id dictionary as a `Registry`. Slot and bag indices are
 // stored one-based, so a zero-filled array means "none". The loops are the second shape
 // `doc/standards/loops.md` sanctions — index arithmetic derived from the data — with the
 // invariant that bounds each stated above it.
 object Topology:
-  def apply[node]()(using Map.Shape[node, Any]): Topology[node]^ = new Topology()
+  def apply[node]()(using Map.Shape[node, Any], node is Discernible): Topology[node]^ =
+    new Topology()
 
   // Freezing consumes the handle: `consume` statically retires every writer, so the surviving
   // reference can drop its exclusivity without copying — the launder only forgets a capability
@@ -76,25 +77,27 @@ object Topology:
 
   // A frozen topology from an order (dependencies first) and the successor relation: nodes
   // arrive already ordered, so no edge needs reordering.
-  private[acyclicity] def of[node](order: List[node], successors: node => sc.Iterator[node])
-    ( using Map.Shape[node, Any] )
+  private[acyclicity] def of[node](order: List[node], successors: Search.Relation[node]^)
+    ( using Map.Shape[node, Any], node is Discernible )
   :   Topology[node]^{} =
 
     val topology: Topology[node]^ = new Topology()
+    // Stepped by hand, here and in the two copies below: a lambda given to `each` would hold
+    // the topology being filled, and what a lambda holds it may only read.
     val nodes = List.iterator(order)
     while nodes.hasNext do topology.add(nodes.next())
     val again = List.iterator(order)
 
     while again.hasNext do
       val node = again.next()
-      val children = successors(node)
+      val children = successors.cursor(node)
       while children.hasNext do topology.attach(node, children.next())
 
     freeze(topology)
 
   // A fresh, editable copy of a frozen topology.
   def apply[node](frozen: Topology[node]^{}): Topology[node]^ =
-    val topology: Topology[node]^ = new Topology()(using frozen.shape)
+    val topology: Topology[node]^ = new Topology()(using frozen.shape, frozen.discernible)
     val nodes = List.iterator(frozen.linearized)
     while nodes.hasNext do topology.add(nodes.next())
     val again = List.iterator(frozen.linearized)
@@ -111,12 +114,12 @@ object Topology:
     type Operand = node
 
     def nodes(self: Topology[node]^{}): Iterator[node]^ =
-      Iterator.from(List.iterator(self.linearized))
+      self.linearized.iterator
 
     def has(self: Topology[node]^{}, node: node): Boolean = self.has(node)
 
     def successors(self: Topology[node]^{}, node: node): Iterator[node]^ =
-      Iterator.from(Set.iterator(self.successors(node)))
+      self.successors(node).iterator
 
   given bidirectional: [node] => ((Topology[node]^{}) is Bidirectional by node) =
     new Bidirectional:
@@ -124,14 +127,14 @@ object Topology:
       type Operand = node
 
       def predecessors(self: Topology[node]^{}, node: node): Iterator[node]^ =
-        Iterator.from(Set.iterator(self.predecessors(node)))
+        self.predecessors(node).iterator
 
   given topological: [node] => (Topology[node]^{}) is Topological =
     new Topological { type Self = Topology[node]^{} }
 
   // As a collection, a frozen topology is its nodes, in topological order.
   given traversable: [node] => ((Topology[node]^{}) is Traversable by node) =
-    topology => Iterator.from(List.iterator(topology.linearized))
+    topology => topology.linearized.iterator
 
   given inclusive: [node] => ((Topology[node]^{}) is Inclusive by node) = _.has(_)
 
@@ -141,14 +144,14 @@ object Topology:
 
   // Thawing a persistent graph: nodes in topological order, so no edge needs reordering.
   def apply[node](dag: Dag[node]): Topology[node]^ =
-    val topology: Topology[node]^ = new Topology()(using dag.shape)
+    val topology: Topology[node]^ = new Topology()(using dag.shape, dag.discernible)
     val order = List.iterator(dag.linearized)
     while order.hasNext do topology.add(order.next())
-    val entries = dag.adjacency.iterator
+    val entries = Ledger.iterator(dag.adjacency)
 
     while entries.hasNext do
       val (from, targets) = entries.next()
-      val children = targets.iterator
+      val children = Set.iterator(targets)
       while children.hasNext do topology.attach(from, children.next())
 
     topology
@@ -175,13 +178,9 @@ object Topology:
     System.arraycopy(array, 0, bigger, 0, array.length)
     bigger
 
-  // Spread the hash's high bits into the low ones the mask keeps.
-  def hash(key: Any): Int =
-    val raw = key.##
-    raw ^ (raw >>> 16)
-
 final class Topology[node] private[acyclicity]()
-  ( using private[acyclicity] val shape: Map.Shape[node, Any] )
+  ( using private[acyclicity] val shape:       Map.Shape[node, Any],
+          private[acyclicity] val discernible: node is Discernible )
 extends caps.ExclusiveCapability, caps.Stateful:
   private[acyclicity] var count: Int = 0       // ids allocated, removed ones included
   private[acyclicity] var living: Int = 0
@@ -190,15 +189,10 @@ extends caps.ExclusiveCapability, caps.Stateful:
   private[acyclicity] var epoch: Int = 0
   private[acyclicity] var revision: Int = 0    // bumped by every edit that changes reachability
 
-  // The dictionary: open addressing with linear probing, capacity a power of two, at most half
-  // full. `keys(slot)` is the node whose id is `ids(slot)`, or null for an empty slot, and
-  // `hashes(slot)` its hash, so that a probe compares hashes and calls `equals` on the boxed key
-  // only when they agree. (The keys are boxed: generic code reaches an `Array[node]` through
-  // `ScalaRunTime`, which boxes on every access, so a typed array would gain nothing.)
-  private[acyclicity] var keys: scala.Array[AnyRef | Null]^ = new scala.Array[AnyRef | Null](32)
-  private[acyclicity] var hashes: scala.Array[Int]^ = new scala.Array[Int](32)
-  private[acyclicity] var ids: scala.Array[Int]^ = new scala.Array[Int](32)
-  private[acyclicity] var occupied: Int = 0
+  // The dictionary, from a node to its id: a registry, which is the kind of table Proscenium
+  // would make for the node's type, so how a node is hashed and compared is settled there.
+  private[acyclicity] val index: Registry[node, Int]^ =
+    Registry[node, Int]()(using discernible, Universal.cast[Map.Shape[node, Int]](shape))
 
   // Per node, by id.
   private[acyclicity] var names: scala.Array[AnyRef]^ = new scala.Array[AnyRef](16)
@@ -278,65 +272,14 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
   // ─── the dictionary ───────────────────────────────────────────────────────
 
-  // The slot holding `node`, or -1. Terminated by state: the table is never full, so the probe
-  // reaches an empty slot.
-  private[acyclicity] def slotOf(node: node): Int =
-    val mask = keys.length - 1
-    val hash = Topology.hash(node)
-    var slot = hash & mask
-    var result = -1
-    var probing = true
+  // The id of `node`, or -1.
+  private[acyclicity] def idOf(node: node): Int = index.fetch(node, -1)
 
-    while probing do
-      val key = keys(slot)
+  def has(node: node): Boolean = idOf(node) >= 0
 
-      if key == null then probing = false
-      else if hashes(slot) == hash && key == node then
-        result = slot
-        probing = false
-      else
-        slot = (slot + 1) & mask
-
-    result
-
-  def has(node: node): Boolean = slotOf(node) >= 0
-
-  private[acyclicity] update def growIndex(): Unit =
-    val capacity = keys.length*2
-    val bigger: scala.Array[AnyRef | Null]^ = new scala.Array[AnyRef | Null](capacity)
-    val biggerHashes: scala.Array[Int]^ = new scala.Array[Int](capacity)
-    val biggerIds: scala.Array[Int]^ = new scala.Array[Int](capacity)
-    val mask = capacity - 1
-    var from = 0
-
-    // Every occupied slot of the old table lands in an empty slot of the larger one.
-    while from < keys.length do
-      if keys(from) != null then
-        var slot = hashes(from) & mask
-        while bigger(slot) != null do slot = (slot + 1) & mask
-        bigger(slot) = keys(from)
-        biggerHashes(slot) = hashes(from)
-        biggerIds(slot) = ids(from)
-
-      from += 1
-
-    keys = bigger
-    hashes = biggerHashes
-    ids = biggerIds
-
-  // The id of `node`, allocating one (and the node's tables) if it has none: a single probe
-  // either finds the node or ends at the empty slot the node then takes.
+  // The id of `node`, allocating one (and the node's tables) if it has none.
   private[acyclicity] update def identify(node: node): Int =
-    if (occupied + 1)*2 > keys.length then growIndex()
-    val mask = keys.length - 1
-    val hash = Topology.hash(node)
-    var slot = hash & mask
-    var found = -1
-
-    // Terminated by state: at most half the slots are occupied.
-    while found < 0 && keys(slot) != null do
-      if hashes(slot) == hash && keys(slot) == node then found = ids(slot)
-      else slot = (slot + 1) & mask
+    val found = idOf(node)
 
     if found >= 0 then found else
       if count == names.length then growNodes()
@@ -345,39 +288,13 @@ extends caps.ExclusiveCapability, caps.Stateful:
       living += 1
       names(id) = Universal.cast[AnyRef](node)
       alive(id) = true
-      keys(slot) = Universal.cast[AnyRef](node)
-      hashes(slot) = hash
-      ids(slot) = id
-      occupied += 1
+      index(node) = id
       rank(id) = id
       atRank(id) = id + 1
       enlistSource(id)
       enlistSink(id)
       revision += 1
       id
-
-  // Backward-shift deletion: later entries of the same probe run move up into the hole, so no
-  // tombstones are needed.
-  private[acyclicity] update def deleteIndex(slot: Int): Unit =
-    val mask = keys.length - 1
-    var hole = slot
-    var next = (hole + 1) & mask
-
-    // Terminated by state: the run ends at an empty slot.
-    while keys(next) != null do
-      val home = hashes(next) & mask
-
-      // The entry may move iff the hole lies on its probe path from `home`.
-      if ((hole - home) & mask) < ((next - home) & mask) then
-        keys(hole) = keys(next)
-        hashes(hole) = hashes(next)
-        ids(hole) = ids(next)
-        hole = next
-
-      next = (next + 1) & mask
-
-    keys(hole) = null
-    occupied -= 1
 
   // ─── growth ───────────────────────────────────────────────────────────────
 
@@ -618,10 +535,9 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
   // Drops a node and every edge at either end of it.
   update def remove(node: node): Unit =
-    val index = slotOf(node)
+    val id = idOf(node)
 
-    if index >= 0 then
-      val id = ids(index)
+    if id >= 0 then
       var slot = outHead(id)
 
       // Terminated by state: each list ends at slot 0.
@@ -648,16 +564,15 @@ extends caps.ExclusiveCapability, caps.Stateful:
       alive(id) = false
       living -= 1
       atRank(rank(id)) = 0
-      deleteIndex(index)
+      index.remove(node)
       revision += 1
 
   // Drops a node, rerouting each dependant to each dependency; no reordering can be needed,
   // since every dependant already ranks above every dependency.
   update def bypass(node: node): Unit =
-    val index = slotOf(node)
+    val id = idOf(node)
 
-    if index >= 0 then
-      val id = ids(index)
+    if id >= 0 then
       var inSlot = inHead(id)
 
       while inSlot != 0 do
@@ -680,21 +595,21 @@ extends caps.ExclusiveCapability, caps.Stateful:
   // Everything a node reaches, itself included: depth-first over the out-lists, marking on push,
   // so every id is pushed at most once and a stack of `count` entries suffices.
   def reachable(node: node): Set[node] =
-    val start = slotOf(node)
+    val start = idOf(node)
 
-    if start < 0 then Set() else
+    if start < 0 then Set.vacant(discernible) else
       val seen = new scala.Array[Boolean](count)
       val pending = new scala.Array[Int](count)
-      val builder = sci.Set.newBuilder[node]
+      val builder = Pool[node]()
       var top = 0
-      pending(top) = ids(start)
+      pending(top) = start
       top += 1
-      seen(ids(start)) = true
+      seen(start) = true
 
       while top > 0 do
         top -= 1
         val id = pending(top)
-        builder += name(id)
+        builder.add(name(id))
         var slot = outHead(id)
 
         while slot != 0 do
@@ -707,10 +622,10 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
           slot = outNext(slot - 1)
 
-      Set.from(builder.result())
+      Set.freeze(builder)
 
   def edges: Set[(node, node)] =
-    val builder = sci.Set.newBuilder[(node, node)]
+    val builder = Pool[(node, node)]()
     var id = 0
 
     while id < count do
@@ -718,63 +633,63 @@ extends caps.ExclusiveCapability, caps.Stateful:
         var slot = outHead(id)
 
         while slot != 0 do
-          builder += ((name(id), name(edgeTo(slot - 1))))
+          builder.add((name(id), name(edgeTo(slot - 1))))
           slot = outNext(slot - 1)
 
       id += 1
 
-    Set.from(builder.result())
+    Set.freeze(builder)
 
   // Each list reader fetches the fields itself: passing a field of `this` to a method on `this`
   // is a separation failure.
-  private def outgoing(id: Int): sci.Set[node] =
-    val builder = sci.Set.newBuilder[node]
+  private def outgoing(id: Int): Set[node] =
+    val builder = Pool[node]()
     var slot = outHead(id)
 
     while slot != 0 do
-      builder += name(edgeTo(slot - 1))
+      builder.add(name(edgeTo(slot - 1)))
       slot = outNext(slot - 1)
 
-    builder.result()
+    Set.freeze(builder)
 
-  private def incoming(id: Int): sci.Set[node] =
-    val builder = sci.Set.newBuilder[node]
+  private def incoming(id: Int): Set[node] =
+    val builder = Pool[node]()
     var slot = inHead(id)
 
     while slot != 0 do
-      builder += name(edgeFrom(slot - 1))
+      builder.add(name(edgeFrom(slot - 1)))
       slot = inNext(slot - 1)
 
-    builder.result()
+    Set.freeze(builder)
 
   def successors(node: node): Set[node] =
-    val slot = slotOf(node)
-    if slot >= 0 then Set.from(outgoing(ids(slot))) else Set()
+    val id = idOf(node)
+    if id >= 0 then outgoing(id) else Set.vacant(discernible)
 
   def predecessors(node: node): Set[node] =
-    val slot = slotOf(node)
-    if slot >= 0 then Set.from(incoming(ids(slot))) else Set()
+    val id = idOf(node)
+    if id >= 0 then incoming(id) else Set.vacant(discernible)
 
   // `sourceList(0 until sourceCount)` are exactly the live nodes with no successors.
   def sources: Set[node] =
-    val builder = sci.Set.newBuilder[node]
+    val builder = Pool[node]()
     var slot = 0
 
     while slot < sourceCount do
-      builder += name(sourceList(slot))
+      builder.add(name(sourceList(slot)))
       slot += 1
 
-    Set.from(builder.result())
+    Set.freeze(builder)
 
   def sinks: Set[node] =
-    val builder = sci.Set.newBuilder[node]
+    val builder = Pool[node]()
     var slot = 0
 
     while slot < sinkCount do
-      builder += name(sinkList(slot))
+      builder.add(name(sinkList(slot)))
       slot += 1
 
-    Set.from(builder.result())
+    Set.freeze(builder)
 
   // The maintained order, dependencies first: a read, O(n).
   def linearized: List[node] =
@@ -788,50 +703,50 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
     List.from(result)
 
-  def nodes: Set[node] = Set.from(List.iterator(linearized))
+  def nodes: Set[node] = linearized.to[Set]
 
-  private[acyclicity] def adjacency: sci.VectorMap[node, sci.Set[node]] =
-    val builder = sci.VectorMap.newBuilder[node, sci.Set[node]]
+  private[acyclicity] def adjacency: Search.Adjacency[node] =
+    val builder = Register[node, Set[node]]()
     var position = 0
 
     while position < count do
       if atRank(position) != 0 then
         val id = atRank(position) - 1
-        builder += ((name(id), outgoing(id)))
+        builder(name(id)) = outgoing(id)
 
       position += 1
 
-    builder.result()
+    Ledger.freeze(builder)
 
   // Whether `from` reaches `to`, in O(1) once the matrix exists.
   def reaches(from: node, to: node): Boolean =
-    val source = slotOf(from)
-    val target = slotOf(to)
-    source >= 0 && target >= 0 && bit(reach, ids(source)*words, ids(target))
+    val source = idOf(from)
+    val target = idOf(to)
+    source >= 0 && target >= 0 && bit(reach, source*words, target)
 
   // Every implied edge made explicit.
   def closure: Dag[node] =
     val bits = reach
     val words = this.words
-    val builder = sci.VectorMap.newBuilder[node, sci.Set[node]]
+    val builder = Register[node, Set[node]]()
     var position = 0
 
     // `atRank` has an entry for every rank below `count`; zero marks a removed node.
     while position < count do
       if atRank(position) != 0 then
         val id = atRank(position) - 1
-        val row = sci.Set.newBuilder[node]
-        var other = 0
 
-        while other < count do
-          if alive(other) && bit(bits, id*words, other) then row += name(other)
-          other += 1
+        // A set built in its own block: a pool made in a loop cannot be frozen in it.
+        builder(name(id)) = Set.build[node]: row =>
+          var other = 0
 
-        builder += ((name(id), row.result()))
+          while other < count do
+            if alive(other) && bit(bits, id*words, other) then row.add(name(other))
+            other += 1
 
       position += 1
 
-    Dag.unchecked(builder.result())
+    Dag.unchecked(Ledger.freeze(builder))
 
   // Aho–Garey–Ullman: a successor is redundant when a later successor (higher rank) of the same
   // node already reaches it, so visiting the successors by descending rank with a running union
@@ -849,7 +764,8 @@ extends caps.ExclusiveCapability, caps.Stateful:
       position += 1
 
     val ordered = new scala.Array[Long](largest)
-    val builder = sci.VectorMap.newBuilder[node, sci.Set[node]]
+    val chosen = new scala.Array[Int](largest)
+    val builder = Register[node, Set[node]]()
     position = 0
 
     // `degree <= largest`, so `ordered` holds every successor of `id`, each packed as its rank in
@@ -868,14 +784,15 @@ extends caps.ExclusiveCapability, caps.Stateful:
           slot = outNext(slot - 1)
 
         java.util.Arrays.sort(ordered, 0, degree)
-        val kept = sci.Set.newBuilder[node]
+        var kept = 0
         var index = degree - 1
 
         while index >= 0 do
           val child = (ordered(index) & 0xffffffffL).toInt
 
           if !bit(Array.unsafeFrozen(covered), 0, child) then
-            kept += name(child)
+            chosen(kept) = child
+            kept += 1
             var word = 0
 
             while word < words do
@@ -884,17 +801,24 @@ extends caps.ExclusiveCapability, caps.Stateful:
 
           index -= 1
 
-        builder += ((name(id), kept.result()))
+        val keeping = kept
+
+        // A set built in its own block: a pool made in a loop cannot be frozen in it.
+        builder(name(id)) = Set.build[node]: pool =>
+          var at = 0
+
+          while at < keeping do
+            pool.add(name(chosen(at)))
+            at += 1
 
       position += 1
 
-    Dag.unchecked(builder.result())
+    Dag.unchecked(Ledger.freeze(builder))
 
   // Every edge reversed, as a frozen topology: the reversed order is a valid order for the
   // reversed edges, so the copy needs no reordering.
   def invert: Topology[node]^{} =
-    val reversed = List.from(List.iterator(linearized).toList.reverse)
-    Topology.of(reversed, node => Set.iterator(predecessors(node)))
+    Topology.of(linearized.reverse, Search.relation(predecessors(_)))
 
   // A persistent copy, without giving up the handle.
   def snapshot: Dag[node] = Dag.unchecked(adjacency)

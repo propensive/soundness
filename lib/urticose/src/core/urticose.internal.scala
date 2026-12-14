@@ -35,7 +35,7 @@ package urticose
 import java.io as ji
 
 import scala.compiletime.asMatchable
-import scala.quoted.{Expr, Quotes, ToExpr}
+import scala.quoted.{Expr, Quotes}
 
 import anticipation.*
 import contingency.*
@@ -53,7 +53,8 @@ import vacuous.*
 import IpAddress.Error.Reason, Reason.*
 import denominative.*
 import symbolism.*
-import denominative.dysasymptotics.linearSize
+import proscenium.dysasymptotics.linearSize
+import murmuration.to
 
 object internal:
   // Resolve `Ipv4` to the nested opaque type directly rather than via the
@@ -103,6 +104,7 @@ object internal:
 
     object DnsLabel:
       given showable: DnsLabel is Showable = identity(_)
+      given discernible: DnsLabel is Discernible = summon[Text is Discernible]
 
       def apply(text: Text): DnsLabel = text
 
@@ -111,6 +113,9 @@ object internal:
 
     object Ipv4:
       inline given underlying: Underlying[Ipv4, Int] = !!
+
+      // An address is its 32 bits, so it is compared as that `Int`.
+      given discernible: Ipv4 is Discernible = summon[Int is Discernible]
 
       given showable: Ipv4 is Showable = ip =>
         t"${ip.byte0}.${ip.byte1}.${ip.byte2}.${ip.byte3}"
@@ -166,6 +171,7 @@ object internal:
       import MacAddress.Error.Reason.*
 
       inline given underlying: Underlying[MacAddress, Long] = !!
+      given discernible: MacAddress is Discernible = summon[Long is Discernible]
       given showable: MacAddress is Showable = _.text
       // Unascribed, so the parameter infers as `Self` — see the note on `EmailAddress`'s
       // `inspectable`: an ascribed parameter fails the anon-class expansion under `-scalajs`.
@@ -220,17 +226,21 @@ object internal:
             case NotHex(group, content) =>
               m"group $group should be a two-digit hex number, but it is $content"
 
-        enum Reason(val number: Int) extends Clarification:
+        enum Reason(val number: Int) extends Clarification derives Discernible:
           case WrongGroupCount(count: Int)               extends Reason(1)
           case WrongGroupLength(group: Int, length: Int) extends Reason(2)
           case NotHex(group: Int, content: Text)         extends Reason(3)
 
       case class Error(reason: MacAddress.Error.Reason)(using Diagnostics)
       extends fulminate.Error(100, 7, reason.number)
-        ( m"the MAC address is not valid because $reason" )
+        ( m"the MAC address is not valid because $reason" ) derives Discernible
 
     object Port:
       inline given underlying: Underlying[Port, Int] = !!
+
+      // For a port of any refinement, as `tcp"docker"` is.
+      given discernible: [port <: Port] => (port is Discernible) =
+        Universal.cast[port is Discernible](summon[Int is Discernible])
       // A port is routinely refined more than once — `tcp"docker"` is a
       // `Port over Tcp of 2375` — and `Self` is invariant, so this covers every subtype of
       // `Port`, as `inspectable` does.
@@ -268,7 +278,7 @@ object internal:
 
       // PortError → Port.Error
       case class Error()(using Diagnostics)
-      extends fulminate.Error(100, 3, 0)(m"the port is not in the valid range")
+      extends fulminate.Error(100, 3, 0)(m"the port is not in the valid range") derives Discernible
 
       // PortType → Port.Type
       // The structural bound of the `Port` opaque type. `Transport` distinguishes the
@@ -341,11 +351,29 @@ object internal:
         case other =>
           abort(IpAddress.Error(SubnetWrongFormat(other.size)))
 
-  case class Ipv4Subnet(ipv4: Ipv4, size: Int):
+  case class Ipv4Subnet(ipv4: Ipv4, size: Int) derives Discernible:
     // Masked on both sides, since a subnet constructed directly may have host bits set.
     def has(address: Ipv4): Boolean = address.subnet(size) == ipv4.subnet(size)
 
-  object Ipv6:
+  // A host is told by its kind, and then by the text which `hostShowable` gives, which is one
+  // text for each address or name of that kind. The instance sits in a parent of `Ipv6`'s
+  // companion, where a `Host` finds it, beneath the instance `Ipv6` derives, so that an `Ipv6`
+  // is still compared by its own.
+  // An IP address of either version, as the host it is; below `hostDiscernible`, which serves any
+  // search for a supertype of the union.
+  trait IpAddressDiscernible:
+    given ipAddressDiscernible: ((Ipv4 | Ipv6) is Discernible) =
+      scala.Universal.cast[(Ipv4 | Ipv6) is Discernible](Ipv6.hostDiscernible)
+
+  trait HostDiscernible extends IpAddressDiscernible:
+    given hostDiscernible: urticose.Host is Discernible = Discernible.by[urticose.Host]
+      ( host => host match
+          case _: Hostname => 0
+          case _: Ipv6     => 1
+          case _           => 2,
+        host => host.show )
+
+  object Ipv6 extends HostDiscernible:
     lazy val Localhost: Ipv6 = apply(0, 0, 0, 0, 0, 0, 0, 1)
 
     // The sixteen octets in network order, as a resolver or a DNS `AAAA` record carries them;
@@ -369,10 +397,6 @@ object internal:
     given decodable: (tactic: Tactic[IpAddress.Error])
     =>  ( (Ipv6 is Decodable in Text)^{tactic} ) =
       parse(_)
-
-    given toExpr: ToExpr[Ipv6]:
-      def apply(ipv6: Ipv6)(using Quotes): Expr[Ipv6] =
-        '{Ipv6(${Expr(ipv6.highBits)}, ${Expr(ipv6.lowBits)})}
 
     given showable: Ipv6 is Showable = ip =>
       def unpack(long: Long, groups: List[Int] = Nil): List[Int] =
@@ -436,7 +460,7 @@ object internal:
         ( pack(groups.keep(4).map(parseGroup)),
           pack(groups.skip(4).map(parseGroup)) )
 
-  case class Ipv6(highBits: Long, lowBits: Long)
+  case class Ipv6(highBits: Long, lowBits: Long) derives Quotable, Discernible
 
   // The octets in network order, four or sixteen: what each address's `Encodable in Data`
   // produces, as one extension over the union (a given cannot target a union), here in the
@@ -486,7 +510,7 @@ object internal:
         case other =>
           abort(IpAddress.Error(SubnetWrongFormat(other.size)))
 
-  case class Ipv6Subnet(ipv6: Ipv6, size: Int):
+  case class Ipv6Subnet(ipv6: Ipv6, size: Int) derives Discernible:
     // Masked on both sides, since a subnet constructed directly may have host bits set.
     def has(address: Ipv6): Boolean = address.subnet(size) == ipv6.subnet(size)
 

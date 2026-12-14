@@ -37,6 +37,7 @@ import java.security.cert as jsc
 import javax.net.ssl as jns
 
 import anticipation.*
+import denominative.nil
 import fulminate.*
 import gastronomy.*
 import gossamer.*
@@ -60,7 +61,11 @@ import vacuous.*
 // only be unlocked process-wide, once, before JSSE initializes — see
 // `Trust.unlock`.
 object Trust:
-  enum Version:
+  // A certificate compares itself, by its encoding.
+  private given certificate: (jsc.X509Certificate is Discernible) =
+    scala.Universal.cast[jsc.X509Certificate is Discernible](proscenium.Equatable.Universal)
+
+  enum Version derives Discernible:
     case Tls12, Tls13
     case Tls10, Tls11
 
@@ -70,7 +75,7 @@ object Trust:
       case Tls12 => t"TLSv1.2"
       case Tls13 => t"TLSv1.3"
 
-  enum Revocation:
+  enum Revocation derives Discernible:
     case Required, SoftFail, Unchecked
 
   val Strict: Trust = Trust()
@@ -116,6 +121,7 @@ case class Trust
     hostname:   Boolean = true,
     anchors:    List[jsc.X509Certificate] = Nil,
     pinned:     Optional[Data] = Unset )
+derives Discernible
 
 // The runtime acceptance value, resolved contextually wherever a TLS
 // connection is made. The companion default is strict; relaxed instances are
@@ -213,7 +219,7 @@ object TlsAcceptance:
   :   jns.X509ExtendedTrustManager =
 
     val keystore: js.KeyStore | Null =
-      if anchors == Nil then null else
+      if anchors.nil then null else
         val store = js.KeyStore.getInstance(js.KeyStore.getDefaultType.nn).nn
         store.load(null, null)
 
@@ -365,7 +371,8 @@ object TlsAcceptance:
 case class TlsAcceptance
   ( versions:   List[Trust.Version] = Nil, // Nil selects the platform default set
     trust:      Trust = Trust.Strict,
-    revocation: Trust.Revocation = Trust.Revocation.SoftFail ):
+    revocation: Trust.Revocation = Trust.Revocation.SoftFail )
+derives Discernible:
 
   def permitExpired(using erased permit: Permit[Concession.ExpiredCertificate]): TlsAcceptance =
     copy(trust = trust.copy(expired = true))

@@ -73,7 +73,7 @@ object internal:
 
     // An inclusive span of weights, as a variable font's `wght` axis or a `@font-face` declaration
     // offers.
-    case class Range(lower: Weight, upper: Weight):
+    case class Range(lower: Weight, upper: Weight) derives Discernible:
       def contains(weight: Weight): Boolean = weight >= lower && weight <= upper
 
     extension (weight: Weight)
@@ -81,6 +81,7 @@ object internal:
       infix def to(upper: Weight): Range = Range(weight, upper)
       def range: Range = Range(weight, weight)
 
+    given discernible: Weight is Discernible = summon[Int is Discernible]
     given showable: Weight is Showable = _.value.show
     given inspectable: Weight is Inspectable = weight => t"Weight(${weight.value})"
 
@@ -112,7 +113,7 @@ object internal:
       case 9 => UltraExpanded
       case _ => Normal
 
-    case class Range(lower: Stretch, upper: Stretch):
+    case class Range(lower: Stretch, upper: Stretch) derives Discernible:
       def contains(stretch: Stretch): Boolean = stretch >= lower && stretch <= upper
 
     extension (stretch: Stretch)
@@ -120,6 +121,7 @@ object internal:
       infix def to(upper: Stretch): Range = Range(stretch, upper)
       def range: Range = Range(stretch, stretch)
 
+    given discernible: Stretch is Discernible = summon[Double is Discernible]
     given showable: Stretch is Showable = stretch => t"${Text(stretch.percentage)}%"
 
     given inspectable: Stretch is Inspectable =
@@ -133,8 +135,14 @@ object internal:
   // as its type records it, is checked against the file's coverage; a refusal halts compilation
   // with the same message the runtime check would raise. A face or provision without static
   // information is left to the runtime check, which always runs.
-  private val coverages: scala.collection.mutable.HashMap[Text, Optional[Font.Coverage]] =
-    scala.collection.mutable.HashMap()
+  private val coverages: Registry.Shared[Text, Optional[Font.Coverage]] = Registry.Shared()
+
+  // The coverage of the font at a path, which is read outside the cache's block.
+  private def coverage(path: Text): Optional[Font.Coverage] =
+    if coverages(_.defines(path)) then coverages(_.fetch(path, Unset)) else
+      val found = read(path)
+      coverages(_(path) = found)
+      found
 
   def font[family <: Label: Lucid, medium <: Medium: Lucid]
     ( face:      Term of (Face of family),
@@ -162,7 +170,7 @@ object internal:
     members.get(t"Locus").foreach: locus =>
       strip(locus) match
         case Type.Constant(path: String) =>
-          coverages.getOrElseUpdate(path.tt, read(path.tt)).let: coverage =>
+          coverage(path.tt).let: coverage =>
             val request = refinements(face.tpe) ++ refinements(face.tpe.widen)
 
             val weight: Optional[Weight] = request.get(t"Weights").map(strip(_)).optional.let:

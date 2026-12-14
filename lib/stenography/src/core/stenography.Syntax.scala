@@ -43,6 +43,7 @@ import fulminate.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
+import murmuration.to
 
 // `stenography` sits below `gossamer`, so `Text` has no `join` here; this is the native-`List`
 // stand-in for the stdlib `mkString` forms this file renders syntax through.
@@ -119,7 +120,7 @@ object Syntax:
       case OrType(left, right) => elements(left) ++ elements(right)
 
       case repr =>
-        if repr.typeSymbol == defn.NothingClass then scala.Nil else sciList(repr)
+        if Universal.eq(repr.typeSymbol, defn.NothingClass) then scala.Nil else sciList(repr)
 
     annotation.absolve match
       case AppliedType(_, scala.List(argument)) => elements(argument)
@@ -219,11 +220,12 @@ object Syntax:
     import quotes.reflect.*
 
     captureVarBounds(sub, lower, upper).or:
-      if lower == upper then apply(lower)
-      else if lower.typeSymbol == defn.NothingClass && upper.typeSymbol == defn.AnyClass
+      if Universal.equal(lower, upper) then apply(lower)
+      else if Universal.eq(lower.typeSymbol, defn.NothingClass)
+              && Universal.eq(upper.typeSymbol, defn.AnyClass)
       then sub
-      else if lower.typeSymbol == defn.NothingClass then Infix(sub, "<:", apply(upper))
-      else if upper.typeSymbol == defn.AnyClass then Infix(sub, ">:", apply(lower))
+      else if Universal.eq(lower.typeSymbol, defn.NothingClass) then Infix(sub, "<:", apply(upper))
+      else if Universal.eq(upper.typeSymbol, defn.AnyClass) then Infix(sub, ">:", apply(lower))
       else Infix(Infix(sub, ">:", apply(lower)), "<:", apply(upper))
 
 
@@ -605,7 +607,7 @@ object Syntax:
         case typ@AppliedType(base, arguments0) =>
           if typ.isFunctionType then
             functionSyntax(typ, Nil, false).or(Primitive("<unknown>"))
-          else if typ.typeSymbol == defn.RepeatedParamClass
+          else if Universal.eq(typ.typeSymbol, defn.RepeatedParamClass)
           then
             Suffix(apply(arguments0.head), " *")
           else if arguments0.length == 2 && repr.typeSymbol.flags.is(Flags.Infix)
@@ -665,6 +667,9 @@ object Syntax:
         case Refinement(base, name, member) =>
           if name == "Self" then Infix(apply(member), "is", apply(base))
           else
+            // One member joins the few a refinement has.
+            import proscenium.dysasymptotics.linearEdit
+
             val refined: Structural = apply(base) match
               case refined@Structural(base, members, defs) => refined
 
@@ -672,7 +677,7 @@ object Syntax:
                 Structural(other, Ledger(), Ledger())
 
             member match
-              case TypeBounds(lower, upper) if lower == upper =>
+              case TypeBounds(lower, upper) if Universal.equal(lower, upper) =>
                 refined.copy(types = refined.types.define(name, apply(lower)))
 
               case _ =>
@@ -734,7 +739,7 @@ object Syntax:
         case repr =>
           if retry then apply(repr.typeSymbol.typeRef, false) else Primitive("<unknown>")
 
-enum Syntax:
+enum Syntax derives Discernible:
   case Simple(designator: Designator)
   case Symbolic(text: Text)
   case Primitive(text: Text)
@@ -807,7 +812,7 @@ enum Syntax:
   // can make it first.
   private def infixed(using imports: Imports): Syntax = this match
     case Application(Simple(Designator.Type(parent, name)), List(first, second), true)
-    if imports.has(parent) || imports.hasDirect(Designator.Type(parent, name)) =>
+    if imports.has(parent) || imports.hasDirect(Designator.member(parent, name)) =>
       Infix(first, name, second)
 
     case other =>
@@ -878,6 +883,9 @@ enum Syntax:
       val entries = members.to[List]
 
       if entries.exists(aliasable(_, _)) then
+        // The members which stay are those of one refinement: a few, kept one at a time.
+        import proscenium.dysasymptotics.linearEdit
+
         val written = entries.fold(base): (left, entry) =>
           val (name, syntax) = entry
 

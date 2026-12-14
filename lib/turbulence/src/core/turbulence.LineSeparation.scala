@@ -584,7 +584,7 @@ object LineSeparation:
       case CrLf => "\r\n".tt
       case LfCr => "\n\r".tt
 
-  enum Action:
+  enum Action derives Discernible:
     case Nl, NlCr, NlLf, LfNl, CrNl, NlNl, Cr, Lf, Skip
 
 case class LineSeparation

@@ -81,6 +81,10 @@ object internal:
     // [erased-evidence] underlying evidence for F64
     inline given underlying: Underlying[F64, Double] = caps.unsafe.unsafeErasedValue
 
+    // By the bits of the `Double`, as every `Double` is compared: `0.0` is not `-0.0`, and a
+    // `NaN` is equal to itself.
+    given discernible: F64 is Discernible = summon[Double is Discernible]
+
     // The instances are objects, named by their singleton types, so that an operator inlined
     // through them leaves no allocation behind (`CheckOverflow` explains); here, inside the
     // opaque scope, `F64` is a `Double`, and the bodies are the primitive operations.
@@ -160,11 +164,6 @@ object internal:
     transparent inline given divisibleWidening: [right] => (widening: Widening[right])
     =>  F64 is Divisible by right to F64 =
       widening.Division
-
-    inline given canEqual: CanEqual
-      [ F64, F64 | S64 | S32 | S16 | S8 | Double | Long | Int | Short | Byte ] =
-
-      CanEqual.derived
 
     inline def apply(inline sign: Boolean, inline exponent: B16, inline mantissa: B64): F64 = F64:
       (if sign then Long.MinValue else 0L) | ((exponent & 0x7ffL) << 52) |
@@ -283,6 +282,9 @@ object internal:
     // [erased-evidence] underlying evidence for F32
     inline given underlying: Underlying[F32, Float] = caps.unsafe.unsafeErasedValue
 
+    // By the bits of the `Float`, as every `Float` is compared.
+    given discernible: F32 is Discernible = summon[Float is Discernible]
+
     // The instances are objects, named by their singleton types, so that an operator inlined
     // through them leaves no allocation behind (`CheckOverflow` explains); here, inside the
     // opaque scope, `F32` is a `Float`, and the bodies are the primitive operations.
@@ -363,11 +365,6 @@ object internal:
     =>  F32 is Divisible by right to F32 =
       widening.Division
 
-    inline given canEqual: CanEqual
-      [ F32, F32 | S64 | S32 | S16 | S8 | Float | Long | Int | Short | Byte ] =
-
-      CanEqual.derived
-
     inline given orderable: F32 is Orderable:
       inline def compare
         ( inline left:        F32,
@@ -428,6 +425,9 @@ object internal:
     // The most negative of the finite numbers, and the greatest: 65504, either way.
     final val Min: F16 = 0xfbff.toShort
     final val Max: F16 = 0x7bff.toShort
+
+    // By its sixteen bits, as a `Double` or a `Float` is compared by its own.
+    given discernible: F16 is Discernible = summon[Short is Discernible]
 
     // The float which a number is, exactly, and the number nearest to a float or a double.
     // These are not inline, though the operations below which use them are: an operation
@@ -543,7 +543,6 @@ object internal:
     // Equality is of the bits, since a binary16 number is held as its bits and not as a
     // primitive floating-point number: so a NaN is equal to itself, and nought is not equal
     // to negative nought. The order is that of the numbers, in which neither is so.
-    inline given canEqual: CanEqual[F16, F16] = CanEqual.derived
 
     inline given orderable: F16 is Orderable:
       inline def compare
@@ -582,6 +581,8 @@ object internal:
     inline given s8Conversion: S8Conversion.type = S8Conversion
 
   object U64:
+    given discernible: U64 is Discernible = summon[Long is Discernible]
+
     final val Min: U64 = 0L
     final val Max: U64 = -1L
 
@@ -600,8 +601,6 @@ object internal:
 
     inline given divisible: (division: DivisionByZero) => division.divideU64.type =
       division.divideU64
-
-    inline given canEqual: CanEqual[U64, U64] = CanEqual.derived
 
     given fromDigits: FromDigits[U64]:
       inline def fromDigits(digits: String): U64 = ${hypotenuse.protointernal.parseU64('digits)}
@@ -626,6 +625,8 @@ object internal:
           else JLong.compareUnsigned(left, right) != 1
 
   object S64:
+    given discernible: S64 is Discernible = summon[Long is Discernible]
+
     final val Min: S64 = Long.MinValue
     final val Max: S64 = Long.MaxValue
 
@@ -644,11 +645,6 @@ object internal:
 
     inline given divisible: (division: DivisionByZero) => division.divideS64.type =
       division.divideS64
-
-    inline given canEqual: CanEqual[S64, F64 | F32 | S64 | S32 | S16 | S8 | Float | Double | Long |
-      Int | Short | Byte] =
-
-      CanEqual.derived
 
     given fromDigits: FromDigits[S64]:
       inline def fromDigits(digits: String): S64 = ${hypotenuse.protointernal.parseS64('digits)}
@@ -670,6 +666,8 @@ object internal:
         else inline if strict then (left: Long) < (right: Long) else (left: Long) <= (right: Long)
 
   object U32:
+    given discernible: U32 is Discernible = summon[Int is Discernible]
+
     final val Min: U32 = 0
     final val Max: U32 = -1
 
@@ -688,8 +686,6 @@ object internal:
 
     inline given divisible: (division: DivisionByZero) => division.divideU32.type =
       division.divideU32
-
-    inline given canEqual: CanEqual[U32, U32] = CanEqual.derived
 
     given fromDigits: FromDigits[U32]:
       inline def fromDigits(digits: String): U32 = ${hypotenuse.protointernal.parseU32('digits)}
@@ -714,6 +710,8 @@ object internal:
           else JInt.compareUnsigned(left, right) != 1
 
   object S32:
+    given discernible: S32 is Discernible = summon[Int is Discernible]
+
     final val Min: S32 = Int.MinValue
     final val Max: S32 = Int.MaxValue
 
@@ -732,11 +730,6 @@ object internal:
 
     inline given divisible: (division: DivisionByZero) => division.divideS32.type =
       division.divideS32
-
-    inline given canEqual: CanEqual[S32, F64 | F32 | S64 | S32 | S16 | S8 | Float | Double | Long |
-      Int | Short | Byte] =
-
-      CanEqual.derived
 
     given fromDigits: FromDigits[S32]:
       inline def fromDigits(digits: String): S32 = ${hypotenuse.protointernal.parseS32('digits)}
@@ -758,6 +751,8 @@ object internal:
         else inline if strict then (left: Int) < (right: Int) else (left: Int) <= (right: Int)
 
   object U16:
+    given discernible: U16 is Discernible = summon[Short is Discernible]
+
     final val Min: U16 = 0
     final val Max: U16 = -1
 
@@ -776,8 +771,6 @@ object internal:
 
     inline given divisible: (division: DivisionByZero) => division.divideU16.type =
       division.divideU16
-
-    inline given canEqual: CanEqual[U16, U16] = CanEqual.derived
 
     given fromDigits: FromDigits[U16]:
       inline def fromDigits(digits: String): U16 = ${hypotenuse.protointernal.parseU16('digits)}
@@ -803,6 +796,8 @@ object internal:
         else inline if strict then left2 < right2 else left2 <= right2
 
   object S16:
+    given discernible: S16 is Discernible = summon[Short is Discernible]
+
     final val Min: S16 = Short.MinValue
     final val Max: S16 = Short.MaxValue
 
@@ -821,12 +816,6 @@ object internal:
 
     inline given divisible: (division: DivisionByZero) => division.divideS16.type =
       division.divideS16
-
-    inline given canEqual: CanEqual[S16,
-                                    F64 | F32 | S64 | S32 | S16 | S8 | Float | Double | Long | Int |
-                                      Short | Byte] =
-
-      CanEqual.derived
 
     given fromDigits: FromDigits[S16]:
       inline def fromDigits(digits: String): S16 = ${hypotenuse.protointernal.parseS16('digits)}
@@ -851,6 +840,8 @@ object internal:
           else (left: Short) <= (right: Short)
 
   object U8:
+    given discernible: U8 is Discernible = summon[Byte is Discernible]
+
     final val Min: U8 = 0
     final val Max: U8 = -1
 
@@ -869,8 +860,6 @@ object internal:
 
     inline given divisible: (division: DivisionByZero) => division.divideU8.type =
       division.divideU8
-
-    inline given canEqual: CanEqual[U8, U8] = CanEqual.derived
 
     given fromDigits: FromDigits[U8]:
       inline def fromDigits(digits: String): U8 = ${hypotenuse.protointernal.parseU8('digits)}
@@ -895,6 +884,8 @@ object internal:
         else inline if strict then left2 < right2 else left2 <= right2
 
   object S8:
+    given discernible: S8 is Discernible = summon[Byte is Discernible]
+
     final val Min: S8 = Byte.MinValue
     final val Max: S8 = Byte.MaxValue
 
@@ -913,11 +904,6 @@ object internal:
 
     inline given divisible: (division: DivisionByZero) => division.divideS8.type =
       division.divideS8
-
-    inline given canEqual: CanEqual[S8, F64 | F32 | S64 | S32 | S16 | S8 | Float | Double | Long |
-      Int | Short | Byte] =
-
-      CanEqual.derived
 
     given fromDigits: FromDigits[S8]:
       inline def fromDigits(digits: String): S8 = ${hypotenuse.protointernal.parseS8('digits)}
@@ -939,6 +925,8 @@ object internal:
         else inline if strict then (left: Byte) < (right: Byte) else (left: Byte) <= (right: Byte)
 
   object B64:
+    given discernible: B64 is Discernible = summon[Long is Discernible]
+
     // [erased-evidence] underlying evidence for B64
     inline given underlying: Underlying[B64, Long] = caps.unsafe.unsafeErasedValue
 
@@ -974,6 +962,8 @@ object internal:
       b64
 
   object B32:
+    given discernible: B32 is Discernible = summon[Int is Discernible]
+
     // [erased-evidence] underlying evidence for B32
     inline given underlying: Underlying[B32, Int] = caps.unsafe.unsafeErasedValue
 
@@ -996,6 +986,8 @@ object internal:
       b32
 
   object B16:
+    given discernible: B16 is Discernible = summon[Short is Discernible]
+
     // [erased-evidence] underlying evidence for B16
     inline given underlying: Underlying[B16, Short] = caps.unsafe.unsafeErasedValue
 
@@ -1016,6 +1008,8 @@ object internal:
       b16.toShort
 
   object B8:
+    given discernible: B8 is Discernible = summon[Byte is Discernible]
+
     // [erased-evidence] underlying evidence for B8
     inline given underlying: Underlying[B8, Byte] = caps.unsafe.unsafeErasedValue
 

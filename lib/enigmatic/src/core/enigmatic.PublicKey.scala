@@ -56,7 +56,7 @@ object PublicKey:
       case Reason.Mismatch(expected, found) => m"a $expected key was expected but $found was found"
       case Reason.Unsupported(detail)       => m"the key uses an unsupported $detail"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case Malformed(detail: Text) extends Reason(1)
       case Mismatch(expected: Text, found: Text) extends Reason(2)
       case Unsupported(detail: Text) extends Reason(3)

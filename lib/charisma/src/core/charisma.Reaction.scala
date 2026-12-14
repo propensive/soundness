@@ -44,5 +44,5 @@ object Reaction:
     case Stoichiometric => t"="
     case Resonance      => t"↔"
 
-enum Reaction:
+enum Reaction derives Discernible:
   case NetForward, BothDirections, Equilibrium, Stoichiometric, Resonance

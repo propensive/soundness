@@ -45,6 +45,12 @@ import scala.collection.immutable as sci
 // value of a non-pure object type is a tracked capability, so `xs.to(Sequence)` — which passes the
 // companion as a factory — would otherwise capture the forwarder and freshen its result.
 object Sequence extends scala.caps.Pure:
+  // Element by element, in order, by the instance of the elements or of a supertype of them.
+  given discernible: [element] => (element: Aggregate.Part[element])
+  =>  (Sequence[element] is Discernible) =
+
+    new Aggregate.Sequential[Sequence[element]](element)
+
   // `of` is a plain method, not `inline`: inline expansion of the cast inside capturing
   // lambdas crashes the capture checker's boxer (boxDeeply assertion).
   private[proscenium] def of[element](vector: sci.Vector[element]): Sequence[element] =
@@ -124,18 +130,6 @@ object Sequence extends scala.caps.Pure:
 
   def empty[element]: Sequence[element] = of(sci.Vector.empty[element])
 
-  // The parameter is capturing (`^`): iterators produced by the transforming operations capture
-  // their lambdas, and a pure parameter type would reject them. It is consumed eagerly here.
-  // A branded sequence (`& Populated`, as the literal constructors mint) compares with a plain one:
-  // `CanEqual` is sought in the companions of the compared types, and the brand, a refinement of
-  // `Any`, contributes no companion, so the equalities live here rather than at package level.
-  given populatedEquality: [left, right] => CanEqual[Sequence[left] & Populated, Sequence[right]] =
-    CanEqual.derived
-
-  given populatedEqualityReversed: [left, right]
-  =>  CanEqual[Sequence[left], Sequence[right] & Populated] =
-    CanEqual.derived
-
   def from[element](elements: IterableOnce[element]^): Sequence[element] =
     of(sci.Vector.from(elements))
 
@@ -165,7 +159,7 @@ object Sequence extends scala.caps.Pure:
 
     private[proscenium] update def result(): sci.Vector[element] = buffer.result()
 
-  def unapplySeq[element](sequence: Sequence[element]): Option[Seq[element]] = Some(sequence.stdlib)
+  def unapplySeq[element](sequence: Sequence[element]): Some[Sequence[element]] = Some(sequence)
 
   // Deliberately NO `Conversion[Sequence[e], Seq[e]]`: with `implicitConversions` enabled
   // globally, such a conversion applies at *member selection* too, silently re-exposing the
@@ -176,26 +170,6 @@ object Sequence extends scala.caps.Pure:
 
   extension [element](sequence: Sequence[element])
     inline def stdlib: sci.Vector[element] = Universal.cast[sci.Vector[element]](sequence)
-
-  // Lifting and unlifting for macros; see `List`'s companion for the full rationale
-  // (public `from` splice, backticked pattern types, unlift limited to produced shapes).
-  given toExpr: [element: {scala.quoted.Type, scala.quoted.ToExpr}]
-  =>  scala.quoted.ToExpr[Sequence[element]]:
-    def apply(sequence: Sequence[element])(using scala.quoted.Quotes)
-    :   scala.quoted.Expr[Sequence[element]] =
-
-      '{Sequence.from(${scala.quoted.Expr.ofList(sequence.toList.map(scala.quoted.Expr(_)))})}
-
-  given fromExpr: [element: {scala.quoted.Type, scala.quoted.FromExpr}]
-  =>  scala.quoted.FromExpr[Sequence[element]]:
-    def unapply(expr: scala.quoted.Expr[Sequence[element]])(using scala.quoted.Quotes)
-    :   Option[Sequence[element]] =
-
-      expr match
-        case '{Sequence.from($elements: sci.List[`element`])} =>
-          scala.quoted.FromExpr.ListFromExpr[element].unapply(elements).map(Sequence.from(_))
-
-        case _ => None
 
   // The primitive operations, for the typeclass instances defined in the libraries above;
   // see `List` for the rationale. Within this file the opaque alias is transparent.
@@ -212,8 +186,11 @@ object Sequence extends scala.caps.Pure:
 
     sequence.updated(index, value)
 
-  def has[element](sequence: Sequence[element], value: element): Boolean =
-    sequence.contains(value)
+  def has[element](sequence: Sequence[element], value: element)
+    ( using discernible: element is Discernible )
+  :   Boolean =
+
+    sequence.exists(discernible.equal(_, value))
 
   def drop[element](sequence: Sequence[element], count: Int): Sequence[element] =
     sequence.drop(count)
@@ -229,11 +206,17 @@ object Sequence extends scala.caps.Pure:
 
   // Multiset intersection and difference, in the left operand's order: an element of `right`
   // accounts for at most one equal element of `left`.
-  def intersect[element](left: Sequence[element], right: Sequence[element]): Sequence[element] =
-    left.intersect(right)
+  def intersect[element](left: Sequence[element], right: Sequence[element])
+    ( using element is Discernible )
+  :   Sequence[element] =
 
-  def except[element](left: Sequence[element], right: Sequence[element]): Sequence[element] =
-    left.diff(right)
+    Multiset.select(left.iterator, right.iterator, true, sci.Vector.newBuilder[element])
+
+  def except[element](left: Sequence[element], right: Sequence[element])
+    ( using element is Discernible )
+  :   Sequence[element] =
+
+    Multiset.select(left.iterator, right.iterator, false, sci.Vector.newBuilder[element])
 
   def invert[element](sequence: Sequence[element]): Sequence[element] = sequence.reverse
 
@@ -246,6 +229,10 @@ object Sequence extends scala.caps.Pure:
     sequence.slice(from, until)
 
   def iterator[element](sequence: Sequence[element]): Iterator[element] = sequence.iterator
+
+  // Every element in turn, by the sequence's own walk, with no iterator made.
+  def visit[element](sequence: Sequence[element])(lambda: element => Unit): Unit =
+    sequence.foreach(lambda)
 
   // Subtype-parametric so branded sequences splat too.
   given sequenceIsSpreadable: [element, sequence <: Sequence[element]]

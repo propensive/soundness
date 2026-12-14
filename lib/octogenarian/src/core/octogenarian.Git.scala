@@ -49,6 +49,7 @@ import spectacular.*
 import turbulence.*
 import urticose.*
 import vacuous.*
+import murmuration.to
 
 import ambience.systems.javaBaseSystem
 
@@ -60,7 +61,7 @@ object Git:
   // ───────────────────────────────────────────── Errors ─────────────────────────────────────────
 
   object Error:
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case CannotExecuteGit                                                 extends Reason(1)
       case NoRepository(path: Text)                                         extends Reason(2)
       case NoWorktree                                                       extends Reason(3)
@@ -309,7 +310,8 @@ object Git:
     given encodable: Refspec is Encodable in Text = _.text
     given showable: Refspec is Showable = _.text
 
-  case class Refspec(source: Optional[Text], destination: Optional[Text], force: Boolean = false):
+  case class Refspec(source: Optional[Text], destination: Optional[Text], force: Boolean = false)
+  derives Discernible:
     def text: Text =
       val prefix = if force then t"+" else t""
 
@@ -332,7 +334,7 @@ object Git:
 
     // What a tag name points at: a commit directly, or an annotation object which in turn
     // points at a commit.
-    enum Target:
+    enum Target derives Discernible:
       case Lightweight(commit: Git.Hash)
       case Annotated(annotation: Git.Hash, commit: Git.Hash)
 
@@ -350,7 +352,7 @@ object Git:
         message:   Text,
         signature: Optional[Text] )
 
-  case class Tag(text: Text) extends Git.Revision:
+  case class Tag(text: Text) extends Git.Revision derives Discernible:
     def ref: Git.Ref = Git.Refs / t"tags" / text
 
   object Branch:
@@ -367,7 +369,7 @@ object Git:
     given inspectable: [branch <: Git.Branch] => branch is Inspectable = branch =>
       t"Branch(${branch.text})"
 
-  case class Branch(text: Text) extends Git.Revision:
+  case class Branch(text: Text) extends Git.Revision derives Discernible:
     def ref: Git.Ref = Git.Refs / t"heads" / text
 
   // `Git.Hash` extends Serpentine's `Root`, so a hash is the root of a notes path:
@@ -392,15 +394,9 @@ object Git:
     type Plane = Notes
     type Limit = Git.Hash
 
-    override def hashCode: Int = text.##
-
-    override def equals(any: Any): Boolean = any match
-      case other: Git.Hash => text == other.text
-      case _               => false
-
   // ─────────────────────────────────────────── Identities ─────────────────────────────────────
 
-  case class Identity(name: Text, email: Text):
+  case class Identity(name: Text, email: Text) derives Discernible:
     def text: Text = t"$name <$email>"
 
   // Git's own timestamp: seconds since the epoch and a UTC offset in minutes, rendered as
@@ -423,7 +419,7 @@ object Git:
         case _ =>
           Unset
 
-  case class Timestamp(seconds: Long, offsetMinutes: Int):
+  case class Timestamp(seconds: Long, offsetMinutes: Int) derives Discernible:
     def offset: Text =
       val sign = if offsetMinutes < 0 then t"-" else t"+"
       val magnitude = if offsetMinutes < 0 then -offsetMinutes else offsetMinutes
@@ -446,7 +442,7 @@ object Git:
       case _ =>
         Unset
 
-  case class Signature(identity: Identity, timestamp: Timestamp):
+  case class Signature(identity: Identity, timestamp: Timestamp) derives Discernible:
     def text: Text = t"${identity.text} ${timestamp.text}"
 
   // ──────────────────────────────────────────── Objects ───────────────────────────────────────
@@ -460,7 +456,7 @@ object Git:
         case t"tag"    => Kind.Tag
         case _         => Unset
 
-    enum Kind:
+    enum Kind derives Discernible:
       case Blob, Tree, Commit, Tag
 
       def text: Text = this match
@@ -479,7 +475,7 @@ object Git:
           case t"40000" | t"040000"  => Directory
           case _                     => Unset
 
-      enum Mode(val octal: Text):
+      enum Mode(val octal: Text) derives Discernible:
         case Regular    extends Mode(t"100644")
         case Executable extends Mode(t"100755")
         case Symlink    extends Mode(t"120000")
@@ -506,7 +502,7 @@ object Git:
 
   // ───────────────────────────────────────────── HEAD ─────────────────────────────────────────
 
-  enum Head:
+  enum Head derives Discernible:
     // `tip` is `Unset` on an unborn branch: a fresh repository whose first commit has not been
     // made.
     case Attached(branch: Git.Branch, tip: Optional[Git.Hash])
@@ -563,14 +559,15 @@ object Git:
         case t"Updating files"      => Checkout
         case _                      => Unset
 
-    enum Phase:
+    enum Phase derives Discernible:
       case Idle, Enumerating, Counting, Compressing, Writing, Receiving, Resolving, Unpacking
       case Checkout, Done
 
     // One observation of an activity: pure data, stale as soon as it is read. `remote` is set
     // while the phase is being reported by the other end of a transfer.
     case class Report
-      ( phase: Phase, remote: Boolean, done: Long, total: Optional[Long], bytes: Long ):
+      ( phase: Phase, remote: Boolean, done: Long, total: Optional[Long], bytes: Long )
+    derives Discernible:
 
       def complete: Optional[Double] = total.let: total =>
         if total == 0L then 1.0 else done.toDouble/total.toDouble
@@ -659,7 +656,7 @@ object Git:
 
       given showable: Key is Showable = _.text
 
-    case class Key(section: Text, subsection: Optional[Text], name: Text):
+    case class Key(section: Text, subsection: Optional[Text], name: Text) derives Discernible:
       def text: Text = subsection.lay(t"$section.$name"): sub => t"$section.$sub.$name"
 
     // The configuration file a handle reads and writes: a repository's own, or a named file
@@ -739,7 +736,7 @@ object Git:
 
   // What `.git` records about an operation that has stopped part-way: a merge, rebase,
   // cherry-pick or revert waiting for conflicts to be resolved, or a bisection.
-  enum Operation:
+  enum Operation derives Discernible:
     case Merging(merging: List[Git.Hash], conflicting: List[Text])
 
     case Rebasing
@@ -766,14 +763,14 @@ object Git:
       case Continue, Skip, Abort, Quit
 
   object Merge:
-    enum Outcome:
+    enum Outcome derives Discernible:
       case FastForwarded(head: Git.Hash)
       case Merged(head: Git.Hash)
       case UpToDate
       case Stopped(operation: Git.Operation)
 
   object Rebase:
-    enum Option:
+    enum Option derives Discernible:
       case Autosquash, KeepEmpty, NoRenames, Signoff, Autostash
 
   object Pull:
@@ -781,14 +778,14 @@ object Git:
       case Merge, Rebase, FastForwardOnly
 
   object Push:
-    enum Force:
+    enum Force derives Discernible:
       case Never
       case Always
       // `--force-with-lease`: the remote-side counterpart of a compare-and-swap, from values the
       // remote's refs were seen to have.
       case Lease(expectations: Map[Git.Ref, Stale[Optional[Git.Hash]]])
 
-    enum Outcome:
+    enum Outcome derives Discernible:
       case Updated(from: Git.Hash, to: Git.Hash, forced: Boolean)
       case Created(to: Git.Hash)
       case Deleted(from: Git.Hash)
@@ -808,7 +805,7 @@ object Git:
   trait Verifier:
     def verify(payload: Data, signature: Text)(using Tactic[Git.Error]): Verification
 
-  enum Verification:
+  enum Verification derives Discernible:
     case Good(signer: Text)
     case Bad(detail: Text)
     case Unknown(detail: Text)
@@ -827,7 +824,7 @@ object Git:
       def apply(hash: Optional[Git.Hash]): Expectation =
         hash.lay(Expectation.Absent)(Expectation.Exactly(_))
 
-    enum Expectation:
+    enum Expectation derives Discernible:
       case Unconditional
       case Absent
       case Exactly(hash: Git.Hash)
@@ -837,7 +834,7 @@ object Git:
         case _             => Unset
 
     // A ref's content: the object it names, or the ref it points to.
-    enum Target:
+    enum Target derives Discernible:
       case Direct(hash: Git.Hash)
       case Symbolic(ref: Text)
 
@@ -845,7 +842,7 @@ object Git:
       ( index:    Optional[Git.Status],
         worktree: Optional[Git.Status],
         path:     Text,
-        origin:   Optional[Text] )
+        origin:   Optional[Text] ) derives Discernible
 
     enum NoteEdit:
       case Add(target: Git.Hash, body: Text, force: Boolean)
@@ -1153,7 +1150,7 @@ object Git:
 
   // ────────────────────────────────────────── Open flags ──────────────────────────────────────
 
-  enum OpenFlag:
+  enum OpenFlag derives Discernible:
     // Wait for a conflicting handle in this JVM to close, rather than failing with `Busy`.
     case Await
 
@@ -2123,7 +2120,7 @@ object Git:
   case class Remote
     ( name:     Text,
       fetchUrl: Text,
-      pushUrl:  Optional[Text] = Unset )
+      pushUrl:  Optional[Text] = Unset ) derives Discernible
 
   object Patch:
     import anticipation.*
@@ -2158,7 +2155,7 @@ object Git:
     // Flattens every hunk's edits into a single Dissonance Diff[Text]. Assembled exclusively from
     // `Retained` edits, so the `Diff` carries the proof.
     def asDiff(file: Delta): Diff[Text] & Retained =
-      Diff(file.hunks.bind(_.edits).stdlib*).retained
+      Diff(file.hunks.bind(_.edits)*).retained
 
     private def parseHunkRange(text: Text): (Int, Int) = text.cut(t",") match
       case List(start)        => (safely(start.as[Int]).or(0), 1)
@@ -2264,15 +2261,16 @@ object Git:
       newLines: Int,
       section:  Text,
       edits:    List[dissonance.Diff.Edit[Text] & dissonance.Retained] )
+  derives Discernible
 
   // One file's part of a diff, in libgit2's terms: its paths on either side, how it changed, and
   // its hunks.
   object Delta:
-    enum Status:
+    enum Status derives Discernible:
       case Added, Modified, Deleted, Renamed, Copied, TypeChanged
 
   case class Delta
     ( oldPath: Optional[Text],
       newPath: Optional[Text],
       status:  Delta.Status,
-      hunks:   List[Hunk] )
+      hunks:   List[Hunk] ) derives Discernible

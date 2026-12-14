@@ -40,23 +40,23 @@ import codepages.utf8Codepage
 // product, repeated `List`/`Set` fields with and without defaults, `Optional`, `Map`, an enum
 // and a recursive type. The values asserted are secondary; the suite's job is to compile.
 object CheckedTests extends Suite("tel-checked", m"Stratiform capture-checked derivation tests"):
-  case class Language(form: Text, flag: List[Text] = Nil)
-  case class Script(language: Language, classpath: List[Text] = Nil)
-  case class Plain(form: Text, count: Int)
-  case class Sets(names: Set[Text])
-  case class Table(entries: Map[Text, Int])
-  case class Counted(name: Text, count: Optional[Int])
+  case class Language(form: Text, flag: List[Text] = Nil) derives Discernible
+  case class Script(language: Language, classpath: List[Text] = Nil) derives Discernible
+  case class Plain(form: Text, count: Int) derives Discernible
+  case class Sets(names: Set[Text]) derives Discernible
+  case class Table(entries: Map[Text, Int]) derives Discernible
+  case class Counted(name: Text, count: Optional[Int]) derives Discernible
 
-  enum Shape derives CanEqual:
+  enum Shape derives Discernible:
     case Circle(radius: Double)
     case Square(side: Double)
 
-  case class Shapes(shape: Shape, tags: List[Text] = Nil)
-  case class Tree(name: Text, children: List[Tree] = Nil)
+  case class Shapes(shape: Shape, tags: List[Text] = Nil) derives Discernible
+  case class Tree(name: Text, children: List[Tree] = Nil) derives Discernible
 
   // A type whose schema is derived with its layout: a key, and an encoded scalar.
-  case class Actor(@key name: Text, @encoding(t"u32") lines: Optional[Int])
-  case class Players(actor: List[Actor])
+  case class Actor(@key name: Text, @encoding(t"u32") lines: Optional[Int]) derives Discernible
+  case class Players(actor: List[Actor]) derives Discernible
 
   def run(): Unit =
     suite(m"product decoders"):
@@ -118,7 +118,7 @@ object CheckedTests extends Suite("tel-checked", m"Stratiform capture-checked de
       val troupe: Tel = t"player Bottom\n  part Pyramus\nplayer Snug\n".read[Tel]
       val image: Ratel = troupe.ratel(schema)
 
-      case class Player(name: Text, part: Optional[Text])
+      case class Player(name: Text, part: Optional[Text]) derives Discernible
 
       // A view as a file lends it: tracked, and confined to whoever was lent it.
       def parts(view: Offheap^): List[Optional[Text]] =

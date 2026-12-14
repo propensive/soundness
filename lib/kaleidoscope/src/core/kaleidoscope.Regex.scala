@@ -34,7 +34,6 @@ package kaleidoscope
 
 import java.util.regex as jur
 
-import scala.collection.concurrent.TrieMap
 import scala.language.experimental.pureFunctions
 
 import anticipation.*
@@ -45,11 +44,22 @@ import praxinoscope.*
 import prepositional.*
 import rudiments.*
 import vacuous.*
+import murmuration.to
 
 import Regex.Error.Reason.*
 
 object Regex:
-  private[kaleidoscope] val cache: TrieMap[String, jur.Pattern] = TrieMap()
+  // Each cache is a registry behind a lock, and not an immutable map in an atomic cell: a
+  // program may compile any number of patterns as it runs, and each one added to an immutable
+  // map would copy the map.
+  private val cache: Registry.Shared[String, jur.Pattern] = Registry.Shared()
+
+  // The compiled form of a pattern. Two threads may both compile one which is new, and
+  // either's is as good as the other's.
+  private[kaleidoscope] def compiled(pattern: String): jur.Pattern =
+    cache(_.at(pattern)).or:
+      val made = jur.Pattern.compile(pattern).nn
+      cache(_.establish(pattern)(made))
 
   // Compile-time backend selector for the `r""` and `g""` interpolators: the macro summons a
   // `Regex.Backend[Re2]` during expansion, so `import regexBackends.re2` switches a literal to the
@@ -58,7 +68,7 @@ object Regex:
   sealed trait Backend[form]
 
   object Engine:
-    private val motifs: TrieMap[String, Motif] = TrieMap()
+    private val motifs: Registry.Shared[String, Motif] = Registry.Shared()
 
     // The praxinoscope form of `regex`, by its rendered pattern. Every `Regex in Re2` was
     // admitted to the cache when it was made: an `r"…"` literal compiled under
@@ -67,21 +77,22 @@ object Regex:
     private[kaleidoscope] def motif(regex: Regex): Motif =
       val pattern: Text = regex.plainPattern
 
-      motifs.get(pattern.s).getOrElse:
+      motifs(_.at(pattern.s)).or:
         panic(m"the pattern $pattern was never admitted for the RE2 engine")
 
     // Pre-seeds the cache with a Motif staged at compile time, so an `r"…"` literal compiled
     // under `regexBackends.re2` never parses or compiles its pattern at runtime.
     private[kaleidoscope] def install(motif: Motif): Unit =
-      if !motifs.contains(motif.pattern.s) then motifs(motif.pattern.s) = motif
+      val key = motif.pattern.s
+      motifs { registry => if !registry.defines(key) then registry(key) = motif }
 
     // The praxinoscope form of a group's body within an admitted pattern, cached like the
     // whole: a sub-expression of a pattern in the RE2 subset is in the subset too, so a body
     // which does not parse is a defect of the admission.
     private def compile(pattern: Text): Motif =
-      motifs.getOrElseUpdate
-        ( pattern.s,
-          safely(Motif.parse(pattern)).or(panic(m"the group body $pattern is not RE2")) )
+      motifs(_.at(pattern.s)).or:
+        val made = safely(Motif.parse(pattern)).or(panic(m"the group body $pattern is not RE2"))
+        motifs(_.establish(pattern.s)(made))
 
     // `Re2`'s companion sits below this library, so per issue #1632 the instance lives in the
     // typeclass companion. It bridges to praxinoscope: the pattern is re-rendered with a plain
@@ -205,7 +216,7 @@ object Regex:
     private[kaleidoscope] def matchGroups(regex: Regex, text: Text)(using Scanner^)
     :   Option[Array[List[Text | Char] | Optional[Text | Char]]^{}]
 
-  enum Greed:
+  enum Greed derives Discernible:
     case Greedy, Reluctant, Possessive
 
     def serialize: Text = this match
@@ -213,7 +224,7 @@ object Regex:
       case Reluctant  => "?".tt
       case Possessive => "+".tt
 
-  enum Quantifier:
+  enum Quantifier derives Discernible:
     case Exactly(start: Int)
     case AtLeast(start: Int)
     case Between(start: Int, end: Int)
@@ -238,7 +249,7 @@ object Regex:
       greed:      Greed       = Greed.Greedy,
       capture:    Boolean     = false,
       charClass:  Boolean     = false,
-      singleChar: Boolean     = false ):
+      singleChar: Boolean     = false ) derives Discernible:
 
     def outerStart: Int = if singleChar && !charClass then start else (start - 1).max(0)
 
@@ -289,14 +300,21 @@ object Regex:
       case head :: tail =>
         if !tail.all(validStart) then abort(Regex.Error(0, ExpectedGroup))
 
-    def captures(todo: List[Text], last: Int, done: Set[Int]): Set[Int] = todo.absolve match
-      case Nil          => done
-      case head :: tail => captures(tail, last + head.s.length, done :+ last)
+    def captures(todo: List[Text], last: Int, done: Pool[Int]^): Unit = todo.absolve match
+      case Nil          => ()
+      case head :: tail =>
+        done.add(last)
+        captures(tail, last + head.s.length, done)
 
     val captured: Set[Int] =
       parts match
-        case head :: tail if !tail.nil => captures(tail, head.s.size, Set())
-        case _                         => Set()
+        case head :: tail if !tail.nil =>
+          val pool = Pool[Int]()
+          captures(tail, head.s.size, pool)
+          Set.freeze(pool)
+
+        case _ =>
+          Set()
 
     val text: Text = parts.stdlib.mkString.tt
 
@@ -516,7 +534,7 @@ object Regex:
         case ZeroMaximum =>
           m"the maximum number of repetitions must be greater than zero"
 
-    enum Reason(val number: Int) extends Clarification:
+    enum Reason(val number: Int) extends Clarification derives Discernible:
       case UnclosedGroup       extends Reason(1)
       case ExpectedGroup       extends Reason(2)
       case BadRepetition       extends Reason(3)
@@ -531,9 +549,9 @@ object Regex:
 
   case class Error(index: Int, reason: Regex.Error.Reason)(using Diagnostics)
   extends fulminate.Error(34, 1, reason.number)
-    ( m"the regular expression could not be parsed because $reason at $index" )
+    ( m"the regular expression could not be parsed because $reason at $index" ) derives Discernible
 
-case class Regex(pattern: Text, groups: List[Regex.Group]) extends Formal:
+case class Regex(pattern: Text, groups: List[Regex.Group]) extends Formal derives Discernible:
   // A retag alone: an engine which validates its patterns (RE2) admits them through its own
   // method, `re2`, so that every `Regex in Re2` has been checked against its subset.
   private[kaleidoscope] def to[form: Regex.Engine]: Regex in form = Universal.cast[Regex in form]
@@ -606,7 +624,7 @@ case class Regex(pattern: Text, groups: List[Regex.Group]) extends Formal:
   def captureGroups: List[Regex.Group] = allGroups.filter(_.capture)
 
   private[kaleidoscope] lazy val javaPattern: jur.Pattern =
-    Regex.cache.getOrElseUpdate(capturePattern.s, jur.Pattern.compile(capturePattern.s).nn)
+    Regex.compiled(capturePattern.s)
 
 package regexBackends:
   given javaBaseRegex: Regex.Backend[JavaBaseRegex] = new Regex.Backend[JavaBaseRegex] {}

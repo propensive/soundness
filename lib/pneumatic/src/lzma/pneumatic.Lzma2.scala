@@ -101,7 +101,7 @@ object Lzma2:
 
     Corruption.guarded(Xz.drive(decompressorEngine(dictSize), stream))
 
-private enum Lzma2State:
+private enum Lzma2State derives Discernible:
   case Control, UncompressedHeader, UncompressedData, LzmaHeader, LzmaData, Ended
 
 // The streaming LZMA2 decompressor. The original XZ-for-Java shape is a graph of

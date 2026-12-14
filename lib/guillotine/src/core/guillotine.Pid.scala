@@ -59,4 +59,4 @@ object Pid:
   case class Error(pid: Pid)(using Diagnostics)
   extends fulminate.Error(84, 2, 0)(m"the process with PID ${pid.value} is not running")
 
-case class Pid(value: Long)
+case class Pid(value: Long) derives Discernible
