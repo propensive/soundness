@@ -136,7 +136,7 @@ package filesystemBackends:
           preopens.each(_(0).dispose())
           abort(Io.Error(path, operation, Reason.PermissionDenied))
 
-        preopens.each: entry => if entry(0) != descriptor then entry(0).dispose()
+        preopens.each: entry => if !Universal.eq(entry(0), descriptor) then entry(0).dispose()
 
         val remainder =
           if target == prefix then t"."

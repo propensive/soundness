@@ -48,6 +48,7 @@ object Main extends Run:
 
   private def random(): Unit =
     import capricious.{arbitrary, stochastic}, capricious.wasiApis.wasiRandomApi
+    import proscenium.!=
     import capricious.randomization.wasiRandomization
 
     stochastic:
