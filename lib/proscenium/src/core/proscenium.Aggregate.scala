@@ -638,7 +638,9 @@ trait Aggregate:
     scala.Universal.cast[path is Discernible](Equatable.Universal)
 
   // A UUID is its two halves, the most significant first.
-  given uuid: Aggregate.Uuids.type = Aggregate.Uuids
+  // Typed as an instance for `UUID`, not as the object's singleton type, which the universal
+  // instance would otherwise tie with wherever the other is not more specific.
+  given uuid: (java.util.UUID is Discernible) = Aggregate.Uuids
 
   // An instant is a value of the JDK whose `equals` and `hashCode` compare its seconds and
   // nanoseconds, and are trusted as `BigInt`'s are.
