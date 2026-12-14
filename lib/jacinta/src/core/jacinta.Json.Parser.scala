@@ -889,7 +889,8 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     // Span from the string token's opening quote (one byte before the
     // content region) — see `tail`.
-    if !more then errorAt(Issue.PrematureEnd, Cursor.Mark(region.absolute - 1))
+    if !more
+    then errorAt(Issue.PrematureEnd, Cursor.Mark.unsafeAt(region.absolute - 1)(using Unsafe))
 
     if peek == Quote then slice(region).also(advance()) else tail(region)
 
@@ -953,7 +954,8 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
     // Span from the string token's opening quote (one byte before the
     // content region) — see `tail`.
-    if !more then errorAt(Issue.PrematureEnd, Cursor.Mark(region.absolute - 1))
+    if !more
+    then errorAt(Issue.PrematureEnd, Cursor.Mark.unsafeAt(region.absolute - 1)(using Unsafe))
 
     if peek != Quote then tail(region)
     else
@@ -1022,7 +1024,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     // error spans must cover the whole string token from its opening quote —
     // one byte earlier. A synthesized mark is safe here: `errorAt` only reads
     // its absolute position.
-    val token: Region = Cursor.Mark(start.absolute - 1)
+    val token: Region = Cursor.Mark.unsafeAt(start.absolute - 1)(using Unsafe)
     var continue = true
 
     while continue do

@@ -2364,7 +2364,7 @@ object Yaml extends Yaml1, Dynamic:
       syncTo()
       val end = cursor.mark(using heldToken.nn)
 
-      cursor.slice(start, end): (storage, off, len) =>
+      cursor.slice(start, end)(using heldToken.nn): (storage, off, len) =>
         val arr = Universal.cast[scala.Array[Byte]](storage)
         new String(arr, off, len, java.nio.charset.StandardCharsets.UTF_8)
 

@@ -121,7 +121,7 @@ object Multipart:
 
     // The token as one `String` straight off the buffer, as telekinesis reads a request head:
     // not a `Data` copied out of it and then a `String` copied out of that.
-    def ascii(start: Cursor.Mark, end: Cursor.Mark): Text =
+    def ascii(start: Cursor.Mark, end: Cursor.Mark)(using Cursor.Held): Text =
       cursor.slice(start, end): (bytes, offset, length) =>
         Text
           ( java.lang.String

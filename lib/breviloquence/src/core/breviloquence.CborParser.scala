@@ -288,7 +288,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     // Block-scoped like `begin`; the parser snapshot is refreshed afterwards.
     locally:
       val current = cursor
-      current.cue(mark)(using Cursor.shared)
+      current.cue(mark)(using Cursor.unsafeHeld(using Unsafe))
 
     syncFrom()
 
