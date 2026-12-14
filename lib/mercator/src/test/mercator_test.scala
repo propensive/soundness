@@ -68,11 +68,11 @@ object Tests extends Suite("monads", m"Mercator tests"):
 
     test(m"Identity for Try"):
       summon[Identity[scala.util.Try]].point(1)
-    . assert(_ == scala.util.Success(1))
+    . assert(_.toOption == scala.Some(1))
 
     test(m"Identity for Either"):
       summon[Identity[[T] =>> Either[Any, T]]].point(1)
-    . assert(_ == Right(1))
+    . assert(_.toOption == scala.Some(1))
 
     test(m"Functor for Option"):
       val functor = summon[Functor[Option]]
@@ -97,12 +97,12 @@ object Tests extends Suite("monads", m"Mercator tests"):
     test(m"Functor for Try"):
       val functor = summon[Functor[scala.util.Try]]
       functor.map(scala.util.Success(1))(_ + 1)
-    . assert(_ == scala.util.Success(2))
+    . assert(_.toOption == scala.Some(2))
 
     test(m"Functor for Either"):
       val functor = summon[Functor[[T] =>> Either[Any, T]]]
       functor.map(Right(1))(_ + 1)
-    . assert(_ == Right(2))
+    . assert(_.toOption == scala.Some(2))
 
     test(m"Monad for Option"):
       val monad = summon[Monad[Option]]
@@ -128,15 +128,15 @@ object Tests extends Suite("monads", m"Mercator tests"):
     test(m"Monad for Try"):
       val monad = summon[Monad[scala.util.Try]]
       monad.bind(scala.util.Success(1)) { v => scala.util.Try(v + 1) }
-    . assert(_ == scala.util.Success(2))
+    . assert(_.toOption == scala.Some(2))
 
     test(m"Sequence on List/Try"):
       proscenium.List(Try(1), Try(2), Try(3)).sequence
-    . assert(_ == Success(proscenium.List(1, 2, 3)))
+    . assert(_.toOption == scala.Some(proscenium.List(1, 2, 3)))
 
     test(m"Sequence on Sequence/Try"):
       proscenium.Sequence(Try(1), Try(2), Try(3)).sequence
-    . assert(_ == Success(proscenium.Sequence(1, 2, 3)))
+    . assert(_.toOption == scala.Some(proscenium.Sequence(1, 2, 3)))
 
     test(m"Sequence on List/Try with a failure"):
       proscenium.List(Try(1), scala.util.Failure[Int](Exception("two")), Try(3)).sequence.isFailure
@@ -148,15 +148,15 @@ object Tests extends Suite("monads", m"Mercator tests"):
           scala.collection.immutable.Set(2),
           scala.collection.immutable.Set(3) )
       . sequence
-    . assert(_ == scala.collection.immutable.Set(proscenium.List(1, 2, 3)))
+    . assert(_ == scala.collection.immutable.Set[proscenium.List[Int]](proscenium.List(1, 2, 3)))
 
     test(m"Traverse on List/Try"):
       proscenium.List(1, 2, 3).traverse { value => Try(value*2) }
-    . assert(_ == Success(proscenium.List(2, 4, 6)))
+    . assert(_.toOption == scala.Some(proscenium.List(2, 4, 6)))
 
     test(m"Traverse on Set/Try"):
       proscenium.Set(1, 2, 3).traverse { value => Try(value*2) }
-    . assert(_ == Success(proscenium.Set(2, 4, 6)))
+    . assert(_.toOption == scala.Some(proscenium.Set(2, 4, 6)))
 
     // test(m"Monad for Either"):
     //   val monad = summon[Monad[[T] =>> Either[Any, T]]]

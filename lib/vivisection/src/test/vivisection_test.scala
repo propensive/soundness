@@ -1632,7 +1632,9 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
 
             named(stop.variables()).get(t"int").map(_.value)
 
-    . assert(_ == scala.Some(Variable.Snapshot.Primitive(Jdwp.Value.OfInt(99))))
+    . assert:
+        case scala.Some(snapshot: Variable.Snapshot) => snapshot == Variable.Snapshot.Primitive(Jdwp.Value.OfInt(99))
+        case _                                     => false
 
     // A captured `var` lives in a ref cell; its assignment routes through the cell's `elem`.
     test(m"assigning a captured var writes through its ref cell"):
@@ -1644,7 +1646,9 @@ object Tests extends Suite("debugger", m"Vivisection tests"):
 
             named(stop.variables()).get(t"tally").map(_.value)
 
-    . assert(_ == scala.Some(Variable.Snapshot.Primitive(Jdwp.Value.OfInt(7))))
+    . assert:
+        case scala.Some(snapshot: Variable.Snapshot) => snapshot == Variable.Snapshot.Primitive(Jdwp.Value.OfInt(7))
+        case _                                     => false
 
     // A watchpoint placed once `Account` is loaded (from a function-breakpoint stop at
     // `deposit`) reports each write to `balance` before it lands. The handler holds the thread

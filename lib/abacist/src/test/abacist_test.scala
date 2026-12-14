@@ -242,12 +242,12 @@ object Tests extends Suite("count", m"Abacist Tests"):
 
       suite(m"Aggregate tests"):
         test(m"Total of several values"):
-          List(Quanta(10): Weight, Quanta(1, 6), Quanta(2, 4, 1)).total
-        . assert(_ == (Quanta(2, 6, 1): Weight))
+          List(Quanta(10): Weight, Quanta(1, 6), Quanta(2, 4, 1)).total.let(_.long)
+        . assert(_ == (Quanta(2, 6, 1): Weight).long)
 
         test(m"Mean of several values"):
-          List(Quanta(10): Weight, Quanta(1, 6), Quanta(2, 4, 1)).mean
-        . assert(_ == (Quanta(11, 6): Weight))
+          List(Quanta(10): Weight, Quanta(1, 6), Quanta(2, 4, 1)).mean.let(_.long)
+        . assert(_ == (Quanta(11, 6): Weight).long)
 
     suite(m"Native-rendering coverage"):
       type Weight = Quanta[Ounces[1]] in (Pounds[1], Stones[1])

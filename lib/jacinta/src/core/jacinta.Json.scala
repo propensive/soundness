@@ -1875,6 +1875,9 @@ object Json extends Json1, Dynamic:
   object Ast extends Format:
     def name: Text = "JSON"
 
+    // The same JSON value, whatever it was written as, as `Json`'s own instance compares.
+    given discernible: Ast is Discernible = Discernible.by[Ast](form(_, true))
+
     // Captures the tactic it raises through, as `Json.aggregable` does.
     given parserAggregable: (tactic: Tactic[Parse.Error], mode: NumberMode, tuning: Json.Tuning)
     =>  ( (Json.Ast is Aggregable by Data)^{tactic} ) =

@@ -275,8 +275,10 @@ object Bench:
                 coordinates,
                 Bench.statistics(results0, iterations, confidence, size(value).or(operationSize)) )
 
+        // The anchor is held untyped by the plan, so it is told among the axis's values by
+        // their own `equals`.
         anchor.let: anchorValue =>
-          values.seek(_ == anchorValue).let: value =>
+          values.seek(Universal.equal(_, anchorValue)).let: value =>
             anchors.include
               ( runner.report, testId, Nil, Anchor(axis.spec, axis.point(value), comparison) )
 
@@ -332,9 +334,10 @@ object Bench:
                   Bench.statistics
                     ( results0, iterations, confidence, size(left, right).or(operationSize) ) )
 
+        // The anchor is untyped, as above.
         anchor.let: anchorValue =>
-          lefts.seek(_ == anchorValue).lay:
-            rights.seek(_ == anchorValue).let: value =>
+          lefts.seek(Universal.equal(_, anchorValue)).lay:
+            rights.seek(Universal.equal(_, anchorValue)).let: value =>
               anchors.include
                 ( runner.report,
                   testId,

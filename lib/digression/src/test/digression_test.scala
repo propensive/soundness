@@ -161,9 +161,12 @@ object Tests extends Suite("stacktrace", m"Digression Tests"):
       . assert(_.let(_.starts(t"digression.Tests")) == true)
 
       test(m"Frames are unresolved unless a resolver is imported"):
-        Exception("boom").stackTrace.frames.map(_.source).to[Set]
+        val sources: Set[Optional[StackTrace.Frame.Source]] =
+          Exception("boom").stackTrace.frames.map(_.source).to[Set]
 
-      . assert(_ == Set(Unset))
+        sources
+
+      . assert(_ == Set[Optional[StackTrace.Frame.Source]](Unset))
 
       test(m"An unresolved frame displays its demangled names"):
         Exception("boom").stackTrace.frames.head.let: frame =>

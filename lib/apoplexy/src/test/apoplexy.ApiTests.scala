@@ -123,14 +123,15 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
         api.login(Credentials(t"hamlet", t"pw")).request
 
       . assert: request =>
-          request.method == Http.Post && request.path == t"/login" && request.body != Api.Body.Empty
+          request.method == Http.Post && request.path == t"/login"
+          && request.body.ordinal != Api.Body.Empty.ordinal
 
       test(m"PUT sole method with a positional body (verb omitted)"):
         api.profile(NewPet(t"Crab")).request
 
       . assert: request =>
           request.method == Http.Put && request.path == t"/profile" &&
-            request.body != Api.Body.Empty
+            request.body.ordinal != Api.Body.Empty.ordinal
 
       test(m"the verb is still explicitly usable on a sole-method endpoint"):
         api.profile.put(NewPet(t"Crab")).request.method
@@ -148,7 +149,8 @@ object ApiTests extends Suite("openapi-client", m"Api client tests"):
 
       test(m"POST /pets via explicit .post with a body"):
         api.pets.post(NewPet(t"Graymalkin", tag = t"cat")).request
-      . assert(request => request.method == Http.Post && (request.body != Api.Body.Empty))
+      . assert: request =>
+          request.method == Http.Post && request.body.ordinal != Api.Body.Empty.ordinal
 
       test(m"GET /pets/{petId} via explicit .get with no arguments"):
         api.pets(42).get.request

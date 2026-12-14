@@ -59,7 +59,7 @@ object Variable:
   // Whether a lazy binding has been evaluated. An unforced lazy val is *never* forced by the
   // debugger — forcing would change the program under observation — so its value is absent and
   // it renders as `∿∿∿`, the notation for unforced state.
-  enum State:
+  enum State derives Discernible:
     case Forced
     case Unforced
 

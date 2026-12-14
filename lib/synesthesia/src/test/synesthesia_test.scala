@@ -167,8 +167,14 @@ object Tests extends Suite("mcp", m"Synesthesia Tests"):
       . assert(_ == Mcp.Error.Reason.UnknownMethod)
 
       test(m"A tool that throws answers a result marked isError"):
-        call(t"explode", t"""{"reason": "boom"}""")
-      . assert(_ == Mcp.CallTool(List(Mcp.TextContent(t"boom")), isError = true))
+        val result = call(t"explode", t"""{"reason": "boom"}""")
+
+        val texts = result.content.map:
+          case content: Mcp.TextContent => content.text
+          case _                        => t""
+
+        (texts, result.isError)
+      . assert(_ == (List(t"boom"), true))
 
       def mimeType(uri: Text): Optional[Text] =
         interface.`resources/read`(uri, Unset).contents.head.let(_.contents).let:

@@ -42,4 +42,6 @@ import errorDiagnostics.stackTracesDiagnostics
 object UmbrellaAccess:
   def tagged(bytes: Data): Boolean =
     val ast = Cbor.unseal(Cbor.ast(Cbor.Ast.parse(bytes)))
-    ast.isTag && ast.tag.tag == 1L && ast.tag.value == 1363896240L
+    ast.isTag && ast.tag.tag == 1L && ast.tag.value.match
+      case value: Long => value == 1363896240L
+      case _           => false

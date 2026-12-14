@@ -179,6 +179,11 @@ object Raster:
 
   // RasterError → Raster.Error
   object Error:
+    // By the name of the format the image could not be read in, and the reason: a
+    // `Rasterizable` is a typeclass, and has no equality of its own.
+    given discernible: Error is Discernible =
+      Discernible.by[Error](_.rasterizable.let(_.name), _.reason)
+
     enum Reason derives Discernible:
       case BadSignature, BadCrc, Truncated, UnsupportedVariant, Bitstream, Huffman, InvalidTransform
 

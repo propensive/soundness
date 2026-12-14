@@ -591,7 +591,7 @@ object Tests extends Suite("svg", m"Savagery tests"):
 
         svg.defs.head
       .assert:
-          case lg: Svg.LinearGradient[?] =>
+          case lg: Svg.LinearGradient[Srgb @unchecked] =>
             lg.stops.length == 1 && lg.stops.head.color == Srgb(1.0, 0.0, 0.0)
 
       test(m"Parse short hex #f00"):
@@ -601,7 +601,7 @@ object Tests extends Suite("svg", m"Savagery tests"):
 
         svg.defs.head
       .assert:
-          case lg: Svg.LinearGradient[?] => lg.stops.head.color == Srgb(1.0, 0.0, 0.0)
+          case lg: Svg.LinearGradient[Srgb @unchecked] => lg.stops.head.color == Srgb(1.0, 0.0, 0.0)
 
       test(m"Parse rgb function"):
         val svg =
@@ -610,7 +610,7 @@ object Tests extends Suite("svg", m"Savagery tests"):
 
         svg.defs.head
       .assert:
-          case lg: Svg.LinearGradient[?] => lg.stops.head.color == Srgb(1.0, 0.0, 0.0)
+          case lg: Svg.LinearGradient[Srgb @unchecked] => lg.stops.head.color == Srgb(1.0, 0.0, 0.0)
 
       test(m"Parse named color red"):
         val svg =
@@ -619,7 +619,7 @@ object Tests extends Suite("svg", m"Savagery tests"):
 
         svg.defs.head
       .assert:
-          case lg: Svg.LinearGradient[?] => lg.stops.head.color == Srgb(1.0, 0.0, 0.0)
+          case lg: Svg.LinearGradient[Srgb @unchecked] => lg.stops.head.color == Srgb(1.0, 0.0, 0.0)
 
       test(m"Parse linear gradient with id"):
         val svg =

@@ -170,7 +170,9 @@ object Tests extends Suite("acme", m"Chaparral tests"):
   def issued(events: juc.ConcurrentLinkedQueue[Acme.Event]): Int =
     var count = 0
     events.forEach: event =>
-      if event.nn == Acme.Event.Issued(List(t"elsinore.example")) then count += 1
+      event.nn match
+        case Acme.Event.Issued(names) if names == List(t"elsinore.example") => count += 1
+        case _                                                             => ()
 
     count
 
@@ -1187,8 +1189,8 @@ object Tests extends Suite("acme", m"Chaparral tests"):
 
       test(m"An empty directory holds nothing"):
         stored: (root, store) =>
-          (store.enrolment(authority), store.holding(names))
-      . assert(_ == (Unset, Unset))
+          (store.enrolment(authority).absent, store.holding(names).absent)
+      . assert(_ == (true, true))
 
       test(m"An account is read back as it was written"):
         stored: (root, store) =>
@@ -1212,8 +1214,9 @@ object Tests extends Suite("acme", m"Chaparral tests"):
       test(m"A certificate is held for exactly the names it is for"):
         stored: (root, store) =>
           unsafely(store.hold(names, sample()(1)))
-          (store.holding(List(t"elsinore.example")), store.holding(names.reverse))
-      . assert(_ == (Unset, Unset))
+          val elsinore = store.holding(List(t"elsinore.example"))
+          (elsinore.absent, store.holding(names.reverse).absent)
+      . assert(_ == (true, true))
 
       test(m"An account is held for the authority it is with"):
         stored: (root, store) =>
@@ -1267,7 +1270,7 @@ object Tests extends Suite("acme", m"Chaparral tests"):
           finally entries.close()
 
           store.holding(names)
-      . assert(_ == Unset)
+      . assert(_.absent)
 
       test(m"A directory which is not there is made"):
         within: root =>

@@ -51,6 +51,15 @@ object protointernal extends anteprotointernal:
 
     inline given underlyingBare: [base <: AnyUnit] => Underlying[Quanta[base], Long] = !!
 
+    // By the count of the smallest unit, whatever divisions it is shown in.
+    given discernible: [base <: AnyUnit] => Quanta[base] is Discernible =
+      Universal.cast[Quanta[base] is Discernible](summon[Long is Discernible])
+
+    given discernible2: [base <: AnyUnit, form <: Divisions]
+    =>  ((Quanta[base] in form) is Discernible) =
+
+      Universal.cast[(Quanta[base] in form) is Discernible](summon[Long is Discernible])
+
     // Two givens with structured `Self` types (rather than a single `quanta <: Quanta[base]`)
     // so that a `(? <: value) is Zeroic` search cannot collapse the wildcard to `Nothing`
     // (whose `zero` would throw on the cast in `fromLong`).

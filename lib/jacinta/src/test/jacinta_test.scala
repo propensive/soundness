@@ -103,7 +103,7 @@ enum Rank derives Discernible:
 case class NewCourt(members: List[Rank]) derives Discernible
 
 case class Scene(number: Int, place: String)
-case class Act(number: Int, scenes: List[Scene])
+case class Act(number: Int, scenes: List[Scene]) derives Discernible
 case class Play(title: String, opening: Act) derives Discernible
 
 enum Animal derives Discernible:

@@ -226,7 +226,7 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
     case Alpha(n: Int)
     case Beta(n: String)
 
-  case class ParserTestCaseClass(intValue: Int, booleanValue: Boolean)
+  case class ParserTestCaseClass(intValue: Int, booleanValue: Boolean) derives Discernible
 
   enum Adt:
     case First
@@ -561,7 +561,7 @@ object Tests extends Suite("derivation", m"Wisteria tests"):
       . assert(_ == List(t"Circle", t"Square"))
 
     suite(m"Arithmetic derivation"):
-      case class Pair(name: Text, age: Int)
+      case class Pair(name: Text, age: Int) derives Discernible
       case class Pt(x: Int, y: Int) derives Discernible
 
       test(m"Addable composes products field-wise"):

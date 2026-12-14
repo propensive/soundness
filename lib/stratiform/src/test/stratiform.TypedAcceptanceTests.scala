@@ -56,14 +56,14 @@ object TypedAcceptanceTests extends Suite("tel-typed-acceptance", m"Stratiform t
     @retract(lean) @retract(quiet) case Data(payload: Text)
     case Stop
 
-  sealed trait Shape
+  sealed trait Shape derives Discernible
   @retract(lean) case class Square(side: Int) extends Shape
   @retract(lean) case object Dot extends Shape
   case class Circle(radius: Int) extends Shape
 
   case class Envelope(id: Text, message: Message)
 
-  case class Address(street: Text, city: Text)
+  case class Address(street: Text, city: Text) derives Discernible
   case class ContactV1(name: Text, email: Optional[Text])
 
   case class ContactV2

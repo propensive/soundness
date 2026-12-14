@@ -227,7 +227,7 @@ object Socket:
     // arrives whole: 1472 bytes (one Ethernet frame) unless set, though mDNS allows 9000.
     case class  DatagramSize(bytes: Int)       extends Udp
 
-  sealed trait Option
+  sealed trait Option derives Discernible
 
   // SocketService → Socket.Service
   // A running socket server is a capability: it owns the accept loop and the supervised

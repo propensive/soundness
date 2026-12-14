@@ -39,6 +39,8 @@ import scala.util.control.NonFatal
 
 import dotty.tools.*, dotc.*, util.*, reporting.*, core.*, config.Settings, Contexts.*
 
+import proscenium.{==, !=}
+
 object Subcompiler:
   // One diagnostic the compiler reported: what `demilitarize` returns. It records a diagnostic,
   // which may be a warning, and is not itself raised, so it is not an `Error`.
@@ -379,9 +381,12 @@ object Subcompiler:
       var cur = diagnostic.pos
 
       while cur.exists do
-        if cur.source == cuSource then outermostInCu = cur
+        if scala.Universal.equal(cur.source, cuSource) then outermostInCu = cur
         val outer = cur.outer
-        cur = if outer == null || outer == NoSourcePosition then NoSourcePosition else outer
+        cur =
+          if scala.Universal.equal(outer, null) || scala.Universal.equal(outer, NoSourcePosition)
+          then NoSourcePosition
+          else outer
 
       var position = diagnostic.pos
 
@@ -392,21 +397,28 @@ object Subcompiler:
 
           while c.exists do
             if
-              c.source == cuSource &&
+              scala.Universal.equal(c.source, cuSource) &&
                 c.start >= bound.start &&
                 c.end <= bound.end &&
                 (c.end - c.start) < (found.end - found.start)
             then found = c
 
             val outer = c.outer
-            c = if outer == null || outer == NoSourcePosition then NoSourcePosition else outer
+            c =
+              if scala.Universal.equal(outer, null)
+                 || scala.Universal.equal(outer, NoSourcePosition)
+              then NoSourcePosition
+              else outer
 
           position = found
 
         case null =>
           var outer = position.outer
 
-          while outer != null && outer != NoSourcePosition do
+          while
+            !scala.Universal.equal(outer, null)
+            && !scala.Universal.equal(outer, NoSourcePosition)
+          do
             position = outer
             outer = position.outer
 

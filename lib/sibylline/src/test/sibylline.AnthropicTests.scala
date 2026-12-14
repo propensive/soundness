@@ -313,7 +313,7 @@ object AnthropicTests extends Suite("anthropic", m"Anthropic dialect tests"):
       given fake: FakeModel = FakeModel((_, _, _) => FakeModel.reply(FakeModel.streamed))
 
       val reply = target.session(llm.stream(t"go").reply())
-      (reply.text, reply.usage, reply.id, reply.stop)
+      (reply.text, reply.usage, reply.id.let(_.text), reply.stop)
     . assert(_ == (t"fjord of Norway", Usage(11, 9), t"msg_2", Stop.Ended))
 
     test(m"streamed deltas arrive incrementally"):

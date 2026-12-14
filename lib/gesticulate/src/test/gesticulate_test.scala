@@ -111,12 +111,12 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
         test(m"Two parts: names at block size $blockSize"):
           Multipart.parse(chunks(twoParts, blockSize)).parts.map(_.name.or(t""))
 
-        . assert(_ == Chain(t"field1", t"field2"))
+        . assert(_.to[List] == List(t"field1", t"field2"))
 
         test(m"Two parts: bodies at block size $blockSize"):
           Multipart.parse(chunks(twoParts, blockSize)).parts.map(bodyText)
 
-        . assert(_ == Chain(t"value1", t"value2"))
+        . assert(_.to[List] == List(t"value1", t"value2"))
 
       test(m"Filename extraction"):
         Multipart.parse(chunks(partsWithFilename, 4096)).parts.head.let(_.filename.or(t""))
@@ -193,12 +193,12 @@ object Tests extends Suite("mime", m"Gesticulate tests"):
         test(m"Declared boundary, block size $blockSize: both parts are read"):
           Multipart.parse(chunks(twoParts, blockSize), t"xyz").parts.map(bodyText)
 
-        . assert(_ == Chain(t"value1", t"value2"))
+        . assert(_.to[List] == List(t"value1", t"value2"))
 
         test(m"Declared boundary, block size $blockSize: a preamble is skipped"):
           Multipart.parse(chunks(preamble + twoParts, blockSize), t"xyz").parts.map(bodyText)
 
-        . assert(_ == Chain(t"value1", t"value2"))
+        . assert(_.to[List] == List(t"value1", t"value2"))
 
       test(m"Undeclared boundary: a preamble is refused"):
         capture[Multipart.Error](Multipart.parse(chunks(preamble + twoParts, 4096))).reason

@@ -1054,7 +1054,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
           withWorktree: worktree ?=>
             commitFile(t"a", t"a\n", t"first")
             worktree.tags().value
-        .assert(_ == Map())
+        .assert(_ == Map[Git.Tag, Git.Hash]())
 
         test(m"makeTag creates a lightweight tag at a commit"):
           withWorktree: worktree ?=>
@@ -1077,7 +1077,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
             worktree.makeTag(Git.Tag(t"v1"), hash)
             worktree.deleteTag(Git.Tag(t"v1"), Stale(hash))
             worktree.tags().value
-        .assert(_ == Map())
+        .assert(_ == Map[Git.Tag, Git.Hash]())
 
         test(m"multiple tags are reported with their commits"):
           withWorktree: worktree ?=>
@@ -1707,7 +1707,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
           withWorktree: worktree ?=>
             commitFile(t"a", t"a\n", t"first")
             worktree.notes().value
-        .assert(_ == Map())
+        .assert(_ == Map[Git.Hash, Git.Hash]())
 
         test(m"notes yields one entry per annotated commit"):
           withWorktree: worktree ?=>

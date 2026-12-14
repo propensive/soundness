@@ -98,7 +98,7 @@ object OpenAITests extends Suite("openai", m"OpenAI dialect tests"):
     test(m"a one-shot ask decodes the reply"):
       given fake: FakeModel = FakeModel((_, _, _) => answer(t"Suur Munamägi"))
       val reply = target.session(llm.ask(t"Tallest mountain in Estonia?"))
-      (reply.text, reply.stop, reply.usage, reply.id)
+      (reply.text, reply.stop, reply.usage, reply.id.let(_.text))
     . assert(_ == (t"Suur Munamägi", Stop.Ended, Usage(3, 5), t"cmpl_1"))
 
     test(m"the request goes to the configured base with Bearer auth"):
@@ -151,7 +151,7 @@ object OpenAITests extends Suite("openai", m"OpenAI dialect tests"):
     test(m"a streamed turn assembles text, usage and identity"):
       given fake: FakeModel = FakeModel((_, _, _) => FakeModel.reply(streamed))
       val reply = target.session(llm.stream(t"go").reply())
-      (reply.text, reply.usage, reply.id, reply.stop)
+      (reply.text, reply.usage, reply.id.let(_.text), reply.stop)
     . assert(_ == (t"fjord of Norway", Usage(11, 9), t"cmpl_3", Stop.Ended))
 
     test(m"a streamed request asks for usage"):
@@ -215,7 +215,7 @@ object ResponsesTests extends Suite("openai-responses", m"OpenAI Responses diale
     test(m"a one-shot ask decodes output items"):
       given fake: FakeModel = FakeModel((_, _, _) => answer(t"Suur Munamägi"))
       val reply = target.session(llm.ask(t"Tallest mountain in Estonia?"))
-      (reply.text, reply.stop, reply.usage, reply.id)
+      (reply.text, reply.stop, reply.usage, reply.id.let(_.text))
     . assert(_ == (t"Suur Munamägi", Stop.Ended, Usage(3, 5), t"resp_1"))
 
     test(m"the request uses input items and instructions"):
@@ -244,7 +244,7 @@ object ResponsesTests extends Suite("openai-responses", m"OpenAI Responses diale
     test(m"a streamed turn assembles from semantic events"):
       given fake: FakeModel = FakeModel((_, _, _) => FakeModel.reply(streamed))
       val reply = target.session(llm.stream(t"go").reply())
-      (reply.text, reply.usage, reply.id)
+      (reply.text, reply.usage, reply.id.let(_.text))
     . assert(_ == (t"fjord of Norway", Usage(11, 9), t"resp_2"))
 
 object GeminiTests extends Suite("gemini", m"Gemini dialect tests"):
@@ -272,7 +272,7 @@ object GeminiTests extends Suite("gemini", m"Gemini dialect tests"):
     test(m"a one-shot ask decodes the candidate"):
       given fake: FakeModel = FakeModel((_, _, _) => answer(t"Suur Munamägi"))
       val reply = target.session(llm.ask(t"Tallest mountain in Estonia?"))
-      (reply.text, reply.stop, reply.usage, reply.id)
+      (reply.text, reply.stop, reply.usage, reply.id.let(_.text))
     . assert(_ == (t"Suur Munamägi", Stop.Ended, Usage(3, 5), t"gen_1"))
 
     test(m"the endpoint addresses the model and the key travels as a header"):
@@ -330,7 +330,7 @@ object GeminiTests extends Suite("gemini", m"Gemini dialect tests"):
     test(m"a streamed turn accumulates text and takes the final usage"):
       given fake: FakeModel = FakeModel((_, _, _) => FakeModel.reply(streamed))
       val reply = target.session(llm.stream(t"go").reply())
-      (reply.text, reply.usage, reply.id, reply.stop)
+      (reply.text, reply.usage, reply.id.let(_.text), reply.stop)
     . assert(_ == (t"fjord of Norway", Usage(11, 9), t"gen_2", Stop.Ended))
 
     test(m"a Google error envelope maps to the status"):

@@ -69,7 +69,7 @@ enum Exit derives Discernible:
 
 sealed trait Lineage derives Discernible
 case object Founder extends Lineage
-case class Heir(name: String, parent: Lineage) extends Lineage
+case class Heir(name: String, parent: Lineage) extends Lineage derives Discernible
 
 // Two records which each hold the other: neither instance can be built by building the other.
 case class Montague(name: String, foes: List[Capulet]) derives Discernible
@@ -82,7 +82,7 @@ enum Omen derives Discernible:
   case Read(weight: Double)
 
 // One with no instance of its own, for which the universal one is found.
-case class Prop(name: String)
+case class Prop(name: String) derives Discernible
 
 // One with an equality of its own which is no `Discernible`, given in its companion.
 case class Cue(line: String)
@@ -772,6 +772,37 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
         val map = Map.build[Act, Int] { map => for number <- 1 to 9 do map(Act(number)) = number }
         (Map.keys(map).size, List.size(Map.values(map)))
       . assert(_ == (9, 9))
+
+      // A union of members told apart by their classes is compared member by member.
+      test(m"a union's equal values of one member are equal and hash alike"):
+        val discernible = summon[(Int | Text) is Discernible]
+        lawful[Int | Text](Text("Viola"), Text("Viola")) && discernible.equal(3, 3)
+      . assert(_ == true)
+
+      test(m"values of different members of a union are unequal"):
+        val discernible = summon[(Byte | Int) is Discernible]
+        (discernible.equal(1.toByte, 1), discernible.equal(1, 1), discernible.equal(1, 2))
+      . assert(_ == (false, true, false))
+
+      test(m"a union's hash agrees with its equality"):
+        lawful[Int | Text](7, 7) && lawful[Int | Text](7, Text("7"))
+        && lawful[Long | Role](Role("Feste", 2), Role("Feste", 2))
+      . assert(_ == true)
+
+      test(m"an optional union compares its set values member by member"):
+        val discernible = summon[Optional[Int | Text] is Discernible]
+
+        ( discernible.equal(Unset, Unset), discernible.equal(Unset, 1), discernible.equal(1, 1),
+          discernible.equal(Text("1"), 1) )
+      . assert(_ == (true, false, true, false))
+
+      test(m"a three-member union compares each member by its own instance"):
+        val discernible = summon[(Int | Text | Role) is Discernible]
+
+        ( discernible.equal(Role("Viola", 1), Role("Viola", 1)),
+          discernible.equal(Role("Viola", 1), Text("Viola")),
+          discernible.equal(Text("Viola"), Text("Viola")), discernible.equal(4, Role("Viola", 4)) )
+      . assert(_ == (true, false, true, false))
 
     // `Set.build` is `Map.build` for a set. `Weight(Double.NaN)` tells the two policies apart:
     // the derived instance finds it again, and `==` never would.

@@ -385,10 +385,7 @@ object Aggregate:
     private val instances: sci.Vector[Discernible.Derived[Any]] =
       parts.map(scala.Universal.cast[Discernible.Derived[Any]](_))
 
-    private def member(value: Any): Int =
-      var index = 0
-      while index < classes.length && !classes(index).isInstance(value) do index += 1
-      index
+    private def member(value: Any): Int = classes.indexWhere(_.isInstance(value))
 
     def digest(value: self): Long =
       val index = member(value)
@@ -404,6 +401,21 @@ object Aggregate:
       index == member(right) && instances(index).equal(left, right)
 
     def residual(left: self, right: self): Boolean = equal(left, right)
+
+  object Uuids extends Discernible.Derived[java.util.UUID]:
+    def digest(value: java.util.UUID): Long =
+      Discernible.step(value.getMostSignificantBits, value.getLeastSignificantBits)
+
+    def hash(value: java.util.UUID): Long = Discernible.finish(digest(value))
+
+    def hash(value: java.util.UUID, seed: Long): Long =
+      Discernible.finish(Discernible.step(seed, digest(value)))
+
+    def equal(left: java.util.UUID, right: java.util.UUID): Boolean =
+      left.getMostSignificantBits == right.getMostSignificantBits
+      && left.getLeastSignificantBits == right.getLeastSignificantBits
+
+    def residual(left: java.util.UUID, right: java.util.UUID): Boolean = equal(left, right)
 
   object Units extends Discernible.Exact[Unit]:
     def word(value: Unit): Long = 0L
@@ -621,3 +633,11 @@ trait Aggregate:
 
   given filePath: [path <: java.nio.file.Path] => (path is Discernible) =
     scala.Universal.cast[path is Discernible](Equatable.Universal)
+
+  // A UUID is its two halves, the most significant first.
+  given uuid: Aggregate.Uuids.type = Aggregate.Uuids
+
+  // An instant is a value of the JDK whose `equals` and `hashCode` compare its seconds and
+  // nanoseconds, and are trusted as `BigInt`'s are.
+  given instant: (java.time.Instant is Discernible) =
+    scala.Universal.cast[java.time.Instant is Discernible](Equatable.Universal)

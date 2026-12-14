@@ -948,7 +948,7 @@ object Tests extends Suite("protobuf", m"Locomotion Protobuf Tests"):
 
       test(m"`derives Protobuf.Direct` takes precedence over `codecs.direct`"):
         import codecs.direct
-        summon[Declared is Protobuf.Parsable] == summon[Protobuf.Direct[Declared]].parsable
+        Universal.eq(summon[Declared is Protobuf.Parsable], summon[Protobuf.Direct[Declared]].parsable)
       . assert(_ == true)
 
       test(m"`codecs.derived` decodes a type that derives `Protobuf.Direct`"):

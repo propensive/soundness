@@ -149,6 +149,11 @@ object Audio:
   extends
     fulminate.Error(m"unable to read the audio in ${audible.lay(t"unspecified")(_.name)} format")
 
+  object Error:
+    // By the name of the format the audio could not be read in: an `Audible` is a typeclass,
+    // and has no equality of its own.
+    given discernible: Error is Discernible = Discernible.by[Error](_.audible.let(_.name))
+
   case class Configuration
     ( channels:      Int,
       sampleRate:    Optional[Quantity[Seconds[-1]]],

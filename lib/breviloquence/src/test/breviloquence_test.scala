@@ -469,7 +469,7 @@ object Tests extends Suite("cbor", m"Breviloquence Tests"):
         val blocks = scala.collection.mutable.ListBuffer[Data]()
         Cbor.emit(cbor, blocks += _)
         blocks.toList.flatMap(_.to[List].stdlib)
-      . assert(_ == whole)
+      . assert(_ == whole.stdlib)
 
       test(m"a streamed tree reads back as the value"):
         val stream = summon[Cbor is Streamable by Data over Credit].stream(cbor)

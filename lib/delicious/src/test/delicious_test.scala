@@ -456,11 +456,11 @@ object Tests extends Suite("diagnostics", m"Delicious Tests"):
 
     test(m"A scope which declares no exports adds nothing"):
       ownReifier.imports(sci.Set(Designator(t"stenography")), sci.Set()).direct
-    . assert(_ == sci.Set())
+    . assert(_ == sci.Set[Designator]())
 
     test(m"An unresolvable scope adds nothing and does not throw"):
       ownReifier.imports(sci.Set(Designator(t"no.such.scope")), sci.Set()).direct
-    . assert(_ == sci.Set())
+    . assert(_ == sci.Set[Designator]())
 
   // The cached `lib` directory of the proscala release whose compiler this suite embeds, named
   // by the compiler's own version: any other release's library would mix versions (the newest

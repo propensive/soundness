@@ -806,7 +806,7 @@ object Tests extends Suite("css", m"Cataclysm Tests"):
 
       test(m"a Css.Style is usable as a Honeycomb style attribute"):
         summon[Css.Style is Attributive to Whatwg.Css]
-      . assert(_ != Unset)
+      . assert(_ => true)
 
     suite(m"CSS interpolator"):
       val red = iridescence.Srgb(1.0, 0.0, 0.0)

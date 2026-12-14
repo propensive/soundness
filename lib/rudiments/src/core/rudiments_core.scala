@@ -365,8 +365,11 @@ extension [self](value: self)(using traversable: self is Traversable)
       case _: (`self` <:< Populated) =>
         val next = traversable.traverse(value).next()
 
-        if next == Iterator.Exhausted then throw java.util.NoSuchElementException()
-        else Universal.cast[traversable.Operand](next)
+        // Matched by its type, and so by identity, since the element type, which the
+        // comparison would be made at, may have no instance.
+        next match
+          case _: Iterator.Exhausted => throw java.util.NoSuchElementException()
+          case _                     => Universal.cast[traversable.Operand](next)
 
       case _ =>
         traversable.traverse(value)

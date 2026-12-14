@@ -227,7 +227,9 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
 
       test(m"Terms of different types are collected as terms of a bound"):
         gathered(1, "two")
-      . assert(_ == List[Any](1, "two"))
+      . assert:
+          case List(one: Int, two: String) => one == 1 && two == "two"
+          case _                           => false
 
       test(m"A term known by a bound is returned as a term of the bound"):
         answer
@@ -850,8 +852,12 @@ object Tests extends Suite("macros", m"Gigantism Tests"):
 
       test(m"A macro gives a narrower term than it declares"):
         narrower(7)
-      . assert(_ == "7")
+      . assert:
+          case text: String => text == "7"
+          case _            => false
 
       test(m"A macro of a narrower result stands for one of a wider"):
         wider(4)
-      . assert(_ == 8)
+      . assert:
+          case number: Int => number == 8
+          case _           => false

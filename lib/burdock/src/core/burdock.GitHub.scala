@@ -80,8 +80,9 @@ object GitHub:
   // assets uploaded before GitHub started computing them; those cannot be matched.
   case class Asset
     ( name: Text, @name[Json](t"browser_download_url") url: Text, digest: Optional[Text] )
+  derives Discernible
 
-  case class Release(assets: List[Asset])
+  case class Release(assets: List[Asset]) derives Discernible
 
   private val pageSize: Int = 100
   private val digestPrefix: Text = t"sha256:"

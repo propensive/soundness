@@ -232,7 +232,8 @@ object Tests extends Suite("testing", m"Probably Tests"):
         . check(_ == List(t"probably.Casket", t"probably.Lottery"))
 
         test(m"a second plan for the same units finds the same probes"):
-          probed.sourced.units.flatMap(_.probes) == probed.probes
+          probed.sourced.units.flatMap(_.probes).map(Tuple.fromProductTyped(_))
+          == probed.probes.map(Tuple.fromProductTyped(_))
         . check(_ == true)
 
         test(m"a term which names nothing is a problem"):
@@ -383,8 +384,8 @@ object Tests extends Suite("testing", m"Probably Tests"):
       . assert(_ == scala.List(2, 0, 0))
 
       test(m"without --diagnose a failure has no details"):
-        details(t"")
-      . assert(_ == scala.Nil)
+        details(t"").isEmpty
+      . assert(_ == true)
 
       test(m"a failed predicate is dissected into its intermediate values"):
         rows(t"--diagnose=dissect,inspect", t"arithmetic")

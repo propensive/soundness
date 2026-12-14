@@ -350,7 +350,7 @@ object Tests extends Suite("zip", m"Zeppelin tests"):
       test(m"An archive without a manifest has no attributes"):
         writeZip(t"plain.jar", entry(t"a.txt", t"alpha")).open[Jar]():
           zipfile.manifest
-      . check(_ == Map())
+      . check(_ == Map[Text, Text]())
 
     suite(m"Archiving directories"):
       def tree(): Path on Local =

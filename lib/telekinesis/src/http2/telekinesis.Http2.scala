@@ -127,7 +127,7 @@ object Http2:
     case MaxHeaderListSize    extends SettingId(0x6)
 
   // A 16-bit setting identifier paired with its 32-bit value.
-  case class Setting(id: Int, value: Long)
+  case class Setting(id: Int, value: Long) derives Discernible
 
   object Frame:
     private[telekinesis] def uint24(data: Bytes, offset: Int): Int =
@@ -331,7 +331,7 @@ object Http2:
   // and PRIORITY is not represented (its bits are skipped where they appear on
   // HEADERS). The byte type is aliased `Bytes` so the `Data` case does not shadow
   // `anticipation.Data`.
-  enum Frame:
+  enum Frame derives Discernible:
     // `endStream` closes the sending half; `headerBlock` is the (already
     // padding-stripped, priority-stripped) HPACK fragment.
     case Headers

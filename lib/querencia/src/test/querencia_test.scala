@@ -68,18 +68,21 @@ object Tests extends Suite("dom", m"Querencia tests"):
         val element: Foreign of "HTMLElement" from Browser = document.getElementById(t"lear")
 
         element.expr
-      . assert: expr =>
-          val root = Foreign.Expression.Reference(t"document")
-          val select = Foreign.Expression.Select(root, t"getElementById", t"Document")
-          expr == Foreign.Expression.Apply(select, List(Foreign.Expression.Literal(t"lear")).stdlib)
+      . assert:
+          case Foreign.Expression.Apply(Foreign.Expression.Select(root, member, owner), arguments) =>
+            Javascript.serialize(root) == t"document" && member == t"getElementById"
+            && owner == t"Document" && arguments.map(Javascript.serialize(_)) == scala.List(t"'lear'")
+
+          case _ =>
+            false
 
       test(m"indexing yields the element's foreign type"):
         val element: Foreign of "HTMLElement" from Browser = document.querySelectorAll(t".x")(0)
 
         element.expr
       . assert:
-          case Foreign.Expression.Index(_, Foreign.Expression.Literal(index)) => index == 0
-          case _                                                               => false
+          case Foreign.Expression.Index(_, Foreign.Expression.Literal(index: Int)) => index == 0
+          case _                                                                    => false
 
     suite(m"Honeycomb integration"):
       test(m"a foreign DOM expression is accepted as an `onclick` handler"):

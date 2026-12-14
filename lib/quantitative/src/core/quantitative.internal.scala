@@ -60,6 +60,9 @@ object internal extends protointernal:
   object Temperature extends Temperature2:
     def apply(value: Double): Temperature = value
 
+    // By the bits of its kelvins, as a `Quantity` is compared.
+    given discernible: Temperature is Discernible = summon[Double is Discernible]
+
     given showable: (scale: TemperatureScale, decimalizer: Decimalizer) => Temperature is Showable =
       temperature => t"${scale.reading(temperature)} ${scale.suffix}"
 

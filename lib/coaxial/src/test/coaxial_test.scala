@@ -136,7 +136,9 @@ object Tests extends Suite("sockets", m"Coaxial tests"):
     suite(m"Control state machine"):
       test(m"Terminate is a Control value"):
         (Terminate: Control[Int])
-      . assert(_ == Terminate)
+      . assert:
+          case _: Terminate.type => true
+          case _                 => false
 
       test(m"Continue carries an optional state"):
         Continue[Int](7).pipe { case Continue(state) => state.or(0) }

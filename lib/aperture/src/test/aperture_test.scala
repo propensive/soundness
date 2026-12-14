@@ -298,7 +298,7 @@ object Tests extends Suite("open", m"Aperture Tests"):
 
     test(m"An atomic mode's atoms are itself"):
       Write.atoms
-    . assert(_ == Set(Write))
+    . assert(_ == Set[Mode](Write))
 
     test(m"A read operation with only the Write grant does not compile"):
       demilitarize:

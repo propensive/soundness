@@ -1200,8 +1200,8 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
                   Universal.cast[Data](data).utf8
 
           case _ =>
-            scala.collection.immutable.List()
-      . assert(_ == scala.collection.immutable.List(t"A", -500.0, t"B"))
+            List[Double | Text]()
+      . assert(_ == List[Double | Text](t"A", -500.0, t"B"))
 
       test(m"unknown operators survive as Unrecognized"):
         operators(t"BX /x 7 fancyNewOp EX")

@@ -328,7 +328,7 @@ object Atomizer:
           var found = false
 
           while !found && !current.isNoSymbol do
-            if current == symbol then found = true
+            if Equatable.Universal.equal(current, symbol) then found = true
             current = if current.isNoSymbol then current else current.owner
 
           found

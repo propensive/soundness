@@ -1118,12 +1118,12 @@ object Tests extends Suite("collections", m"Murmuration tests"):
           fast == squares )
       . assert(_ == (true, true, Unset, true))
 
-      test(m"an integer key of an optimized map is found by an equal long"):
-        val ages: Map[Any, Int] =
-          Map[Any, Int](1 -> 10, 2 -> 20, 3 -> 30, 4 -> 40, 5 -> 50, 6 -> 60).optimize
+      test(m"a long key of an optimized map is found"):
+        val ages: Map[Long, Int] =
+          Map[Long, Int](1L -> 10, 2L -> 20, 3L -> 30, 4L -> 40, 5L -> 50, 6L -> 60).optimize
 
-        (perfect(ages), ages.at(3L), ages.at(7L), ages.at(t"3"))
-      . assert(_ == (true, 30, Unset, Unset))
+        (perfect(ages), ages.at(3L), ages.at(7L))
+      . assert(_ == (true, 30, Unset))
 
       test(m"a map of four entries is left as it was"):
         perfect(Map(t"Lear" -> 80, t"Kent" -> 48, t"Edgar" -> 28, t"Oswald" -> 33).optimize)

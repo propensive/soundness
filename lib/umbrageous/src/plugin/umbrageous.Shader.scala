@@ -34,6 +34,8 @@ package umbrageous
 
 import dotty.tools.dotc.*, ast.*, core.*, Contexts.*, Decorators.*, plugins.*
 
+import proscenium.{==, !=}
+
 class Shader(options: List[String]) extends PluginPhase:
   val phaseName: String = "shade"
   override val runsAfter: Set[String] = Set("parser")
@@ -88,7 +90,7 @@ class Shader(options: List[String]) extends PluginPhase:
 
       def rewriteRootRef(tree: Tree): Option[Tree] =
         def collect(t: Tree, acc: List[String]): Option[List[String]] = t match
-          case Ident(name) if name == StdNames.nme.ROOTPKG =>
+          case Ident(name) if scala.Universal.equal(name, StdNames.nme.ROOTPKG) =>
             Some(acc)
 
           case Select(qual, name) =>

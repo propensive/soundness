@@ -124,7 +124,7 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
       test(m"a preferential loader defines the class afresh"):
         val loader = classpath.classloader(Classloader.Delegation.Preferential, parent = own)
         loader.on(name).let: cls =>
-          cls.getClassLoader == loader.java && cls != classOf[TestServiceA]
+          Universal.eq(cls.getClassLoader, loader.java) && cls != classOf[TestServiceA]
       . assert(_ == true)
 
       test(m"a deferential loader defers to its parent's class"):
@@ -136,7 +136,7 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
         val classes = Map(Classpath / "hellenism" / "TestServiceA.class" -> classfile)
         val loader = classes.classloader(Classloader.Delegation.Preferential, own)
         loader.on(name).let: cls =>
-          cls.getClassLoader == loader.java && cls != classOf[TestServiceA]
+          Universal.eq(cls.getClassLoader, loader.java) && cls != classOf[TestServiceA]
       . assert(_ == true)
 
       test(m"a deferential loader over classes in memory defers to its parent's class"):
@@ -180,11 +180,11 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
 
       test(m"a built loader's parent is the chosen one"):
         classpath.classloader(Classloader.Delegation.Deferential, parent = own).parent.let(_.java)
-      . assert(_ == own.java)
+      . assert(Universal.eq(_, own.java))
 
       test(m"the platform loader is the default parent"):
         classpath.classloader(Classloader.Delegation.Preferential).parent.let(_.java)
-      . assert(_ == ClassLoader.getPlatformClassLoader.nn)
+      . assert(Universal.eq(_, ClassLoader.getPlatformClassLoader.nn))
 
     suite(m"Class references"):
       test(m"a top-level class is referenced by its own class"):
@@ -209,7 +209,7 @@ object Tests extends Suite("classpath", m"Hellenism Tests"):
 
       test(m"a nested type's classloader is the one that loaded it"):
         Classloader[Outer.Nested].java
-      . assert(_ == classOf[Outer.Nested].getClassLoader)
+      . assert(Universal.eq(_, classOf[Outer.Nested].getClassLoader))
 
     suite(m"Entries classified by content"):
       import systems.javaBaseSystem

@@ -38,14 +38,14 @@ import proscenium.dysasymptotics.linearAccess // the suite indexes small fixture
 import dysasymptotics.linearEdit // the single edit is what is under test
 
 case class Play(title: String, hero: Person) derives Discernible
-case class Person(name: String, age: Int, speech: Speech)
+case class Person(name: String, age: Int, speech: Speech) derives Discernible
 case class Speech(opening: String, lines: Int)
 
 object Tests extends Suite("optics", m"Panopticon tests"):
   def run(): Unit =
-    case class Play(troupe: Troupe, title: Text)
+    case class Play(troupe: Troupe, title: Text) derives Discernible
     case class Troupe(name: Text, players: List[Person])
-    case class Person(name: Text, age: Int)
+    case class Person(name: Text, age: Int) derives Discernible
 
     case class Cast(title: Text, parts: Map[Text, Person]) derives Discernible
 
@@ -141,10 +141,10 @@ object Tests extends Suite("optics", m"Panopticon tests"):
         val players = List(flute, Person("Quince", 0), Person("Bottom", 0))
         result == Play(Troupe("Mechanicals", players), "Pyramus")
 
-    case class Address(street: Text, city: Text, postcode: Text)
+    case class Address(street: Text, city: Text, postcode: Text) derives Discernible
     case class Noble(name: Text, age: Int, home: Address, kin: Person)
     case class House(name: Text, lord: Noble, members: List[Noble])
-    case class City(name: Text, square: Address, houses: List[House])
+    case class City(name: Text, square: Address, houses: List[House]) derives Discernible
 
     val addr1 = Address("1 Way", "Verona", "AA1")
     val addr2 = Address("2 Way", "Verona", "AA2")
@@ -274,12 +274,12 @@ object Tests extends Suite("optics", m"Panopticon tests"):
       r.houses.head.lay((t"", 0, t"")) { h => (h.lord.name, h.lord.age, h.lord.kin.name) }
     . assert(_ == ("Renamed", 99, "Paris"))
 
-    case class Bag(items: Sequence[Int])
+    case class Bag(items: Sequence[Int]) derives Discernible
     test(m"ordinal optic on a Sequence field"):
       Bag(Sequence(1, 2, 3)).lens(_.items(Sec) = 9)
     . assert(_ == Bag(Sequence(1, 9, 3)))
 
-    case class Chorus(voices: List[Text])
+    case class Chorus(voices: List[Text]) derives Discernible
     test(m"ordinal optic on a List field"):
       Chorus(List(t"a", t"b", t"c")).lens(_.voices(Prim) = t"z")
     . assert(_ == Chorus(List(t"z", t"b", t"c")))

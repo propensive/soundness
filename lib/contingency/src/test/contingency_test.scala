@@ -42,7 +42,7 @@ import proscenium.dysasymptotics.linearEdit // single edits are what these suite
 case class VarargsError(arguments: Text*)(using Diagnostics) extends Error(m"varargs error")
 case class VarargsError2(argument: Text, arguments: Text*)(using Diagnostics) extends Error(m"varargs error 2")
 
-case class ErrorA(value: Int)(using Diagnostics) extends Error(m"error a: $value")
+case class ErrorA(value: Int)(using Diagnostics) extends Error(m"error a: $value") derives Discernible
 case class ErrorB(value: Int)(using Diagnostics) extends Error(m"error b: $value")
 case class ErrorC(value: Int)(using Diagnostics) extends Error(m"error c: $value")
 

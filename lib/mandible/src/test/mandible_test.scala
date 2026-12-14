@@ -53,8 +53,8 @@ object Tests extends Suite("bytecode", m"Mandible tests"):
 
   def run(): Unit =
     test(m"Locate a known method on a classfile"):
-      Classfile[StackTrace].let(_.methods.seek(_.name == t"rewrite"))
-    . assert(_ != Unset)
+      Classfile[StackTrace].let(_.methods.seek(_.name == t"rewrite")).present
+    . assert(_ == true)
 
     test(m"Disassemble a known method's bytecode"):
       Classfile[StackTrace]

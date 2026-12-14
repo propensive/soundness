@@ -671,9 +671,9 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       . check(_ == Http.NotFound)
 
       test(m"A response to HEAD has no body"):
-        fetchNative(t"/fixed", Http.Head).body
+        fetchNative(t"/fixed", Http.Head).body.ordinal
 
-      . check(_ == Http.Body.Empty)
+      . check(_ == Http.Body.Empty.ordinal)
 
       test(m"A request body is transmitted"):
         fetchNative(t"/echo", Http.Post, t"ping-pong").body.stream.memoize.utf8
@@ -1071,7 +1071,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
       test(m"an expired-tolerant acceptance materializes a custom context"):
         import cryptoPermits.permitUntrustedCertificates
         val (context, _) = TlsAcceptance().permitExpired.materialize()
-        context != javax.net.ssl.SSLContext.getDefault
+        !Universal.eq(context, javax.net.ssl.SSLContext.getDefault)
       . assert(identity)
 
       test(m"protocol restriction is applied to parameters"):

@@ -675,6 +675,9 @@ object Yaml extends Yaml1, Dynamic:
     def withPosition(yaml: Yaml): Focus = copy(position = yaml.locate(pointer))
 
   object Ast extends Format:
+    // The same YAML value, whatever it was written as, as `Yaml`'s own instance compares.
+    given discernible: Ast is Discernible = Discernible.by[Ast](form(_, true))
+
     // In `Ast`'s companion (implicit scope), delegating to the block emitter in the
     // package; bring a `Yaml.Formatting` into scope to enable `.show`.
     given showable: (formatting: Formatting) => Ast is Showable = renderAst(_)

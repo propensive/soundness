@@ -413,7 +413,7 @@ object Tests extends Suite("image", m"Hallucination Tests"):
 
     test(m"decoding data in no known format raises an error"):
       capture[Raster.Error](Raster(broken)).rasterizable
-    . assert(_ == Unset)
+    . assert(_.absent)
 
     test(m"a layout-typed raster gives typed pixel access"):
       val raster = Raster[Rgba](2, 2): (x, y) =>

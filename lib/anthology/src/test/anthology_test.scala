@@ -110,13 +110,13 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
       Universal.cast[StandardConfig]:
         initialOf(sjsEdges(), anthology.Js(anthology.Js.Module.CommonJs))
       . moduleKind
-    . assert(_ == ModuleKind.CommonJSModule)
+    . assert(Equatable.Universal.equal(_, ModuleKind.CommonJSModule))
 
     test(m"The ES-module edge produces an ES module"):
       Universal.cast[StandardConfig]:
         initialOf(sjsEdges(), anthology.Js(anthology.Js.Module.Es))
       . moduleKind
-    . assert(_ == ModuleKind.ESModule)
+    . assert(Equatable.Universal.equal(_, ModuleKind.ESModule))
 
     test(m"The browser Wasm edge enables the WebAssembly backend"):
       Universal.cast[StandardConfig](initialOf(sjsEdges(), anthology.Wasm))
@@ -605,7 +605,7 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
                 process.complete()
                 val delegation = Classloader.Delegation.Preferential
                 val loader = process.classfiles.classloader(delegation, Classloader[Tests.type])
-                loader.on(t"Alpha").let(_.getClassLoader == loader.java)
+                loader.on(t"Alpha").let(alpha => Universal.eq(alpha.getClassLoader, loader.java))
             . check(_ == true)
 
             test(m"A session compile's updates report progress and completion"):

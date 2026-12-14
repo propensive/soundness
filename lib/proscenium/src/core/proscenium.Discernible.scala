@@ -291,6 +291,7 @@ object Discernible extends Aggregate:
     // opaque alias, so that a value can be told to be of it.
     def runtime(tpe: TypeRepr): Option[Symbol] =
       val dealiased = tpe.dealias
+      val tops = scala.List(defn.AnyClass, defn.AnyRefClass, defn.ObjectClass, defn.MatchableClass)
 
       def boxed(symbol: Symbol): Symbol =
         val boxes = scala.List
@@ -308,15 +309,53 @@ object Discernible extends Aggregate:
 
       dealiased match
         case _: ConstantType | _: TermRef => None
+
+        // An intersection such as `String & Pure` is of the class among its parts; a trait
+        // which is only declared, as `Pure` is, may not be among a value's runtime types.
+        case AndType(left, right) =>
+          val classes = scala.List(left, right).flatMap(runtime(_))
+          val concrete = classes.filter(!_.flags.is(Flags.Trait))
+          if concrete.length == 1 then concrete.headOption else None
+
         case _ =>
           val symbol = dealiased.typeSymbol
           if symbol.flags.is(Flags.Opaque) then dealiased match
             case reference: TypeRef => runtime(reference.translucentSuperType)
-            case _                  => None
-          else if symbol.isClassDef && !scala.Universal.equal(symbol, defn.AnyClass) && !scala.Universal.equal(symbol, defn.AnyRefClass)
-                  && !scala.Universal.equal(symbol, defn.ObjectClass) && !scala.Universal.equal(symbol, defn.MatchableClass)
-          then Some(boxed(symbol))
-          else None
+            case AppliedType(constructor: TypeRef, arguments) =>
+              runtime(constructor.translucentSuperType.appliedTo(arguments))
+            case _ => None
+          else if !symbol.isClassDef || tops.exists(scala.Universal.equal(symbol, _)) then None
+          else Some(boxed(symbol))
+
+    // A case of a sealed type, or an enum's case, which has no instance of its own is compared
+    // by the instance of the sealed type, the same notion of equality its values have there.
+    def inherited(members: scala.List[TypeRepr]): Option[Expr[Discernible]] = members match
+      // Each sealed parent is asked for by its own type, and not as any supertype of the case,
+      // which the universal instance would answer by asking again for the case itself.
+      // Not within the parent or its companion, where the parent's instance may be the one
+      // being made, and asking for it would make it of itself.
+      case scala.List(member) =>
+        def owners(symbol: Symbol): scala.List[Symbol] =
+          if symbol.isNoSymbol || symbol.isPackageDef then scala.Nil else symbol :: owners(symbol.owner)
+
+        val enclosing = owners(Symbol.spliceOwner)
+
+        def within(parent: Symbol): Boolean =
+          enclosing.exists: owner =>
+            scala.Universal.equal(owner, parent)
+            || scala.Universal.equal(owner, parent.companionClass)
+            || scala.Universal.equal(owner, parent.companionModule.moduleClass)
+
+        val parents =
+          member.baseClasses.drop(1).filter(_.flags.is(Flags.Sealed)).filter(!within(_))
+
+        parents.iterator.map(member.baseType(_)).map: parent =>
+          parent.asType match
+            case '[parent] => Expr.summon[parent is Discernible]
+        . collectFirst { case Some(instance) => instance }
+
+      case _ =>
+        None
 
     // A union of members which each have an instance, and whose runtime classes are distinct
     // with none a subclass of another, is compared member by member.
@@ -344,14 +383,18 @@ object Discernible extends Aggregate:
                 val classVector =
                   '{scala.collection.immutable.Vector[Class[?]](${Varargs(classList)}*)}
 
-                val instanceVector =
-                  '{scala.collection.immutable.Vector[Discernible](${Varargs(instances.map(_.get))}*)}
+                val found = Varargs(instances.map(_.get))
+                val instanceVector = '{scala.collection.immutable.Vector[Discernible]($found*)}
+
+                if CompilationInfo.XmacroSettings.contains("proscenium.unionCensus")
+                then report.warning(s"${TypeRepr.of[self].show} is compared member by member")
 
                 '{new Aggregate.Union[self]($classVector, $instanceVector)}
 
     if literal.isDefined then literal.get
     else if all.isEmpty || nulls.isEmpty && objects.isEmpty && soles.isEmpty then
-      union(others).map { instance => '{scala.Universal.cast[self is Discernible]($instance)} }
+      union(others).orElse(inherited(others))
+      . map { instance => '{scala.Universal.cast[self is Discernible]($instance)} }
       . getOrElse(universal)
     else
       val objectList = '{scala.collection.immutable.Vector[AnyRef](${Varargs(objects)}*)}

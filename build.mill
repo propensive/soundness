@@ -63,10 +63,9 @@ object settings:
   // for the module and its platform variants. The set shrinks to nothing, and then the flag
   // moves into `scalaOptions` and this goes.
   val universalEquality: Set[String] = Set
-    ( // Compiled without Proscenium as a root import, so with no `==` in scope at all, and
-      // comparing the compiler's own names and Java's nulls throughout.
-      "abscission.engine", "beneficence.plugin", "larceny.plugin", "probably.coverage",
-      "probably.instrument", "umbrageous.plugin",
+    ( // Built without Proscenium on the classpath (`BareComponent`), so with no `==` to take
+      // the member's place, and comparing the compiler's own names and Java's nulls throughout.
+      "abscission.engine", "beneficence.plugin", "probably.coverage", "probably.instrument",
       // A class here overrides `equals` or `hashCode`, which the flag forbids.
       "proscenium.universal" )
 
@@ -82,22 +81,12 @@ object settings:
   // remains.
   val fallbackEquality: Set[String] = Set
     ( // Test modules: every library now compiles strictly.
-      "abacist.test", "acyclicity.test", "adversaria.test", "anamnesis.test", "anthology.test",
-      "aperture.test", "apoplexy.test", "archimedes.test", "aviation.test", "baroque.test",
-      "breviloquence.test", "burdock.test", "cacophony.test", "caduceus.test", "caesura.test",
-      "cataclysm.test", "chaparral.test", "chatelaine.test", "coaxial.test", "contingency.test",
-      "degustation.test", "delicious.test", "digression.test", "dissonance.test",
-      "distillate.test", "diuretic.test", "enigmatic.test", "escapade.test", "espionage.test",
-      "facsimile.test", "gesticulate.test", "gigantism.test", "gossamer.test", "guillotine.test",
-      "hallucination.test", "hellenism.test", "honeycomb.test", "hypotenuse.test",
-      "inimitable.test", "jacinta.test", "kaleidoscope.test", "locomotion.test", "mandible.test",
-      "mercator.test", "metamorphose.test", "murmuration.test", "obligatory.test",
-      "octogenarian.test", "panopticon.test", "polyvinyl.test", "praxinoscope.test",
-      "probably.test", "proscenium.test", "querencia.test", "revolution.test", "rudiments.test",
-      "savagery.test", "sedentary.test", "serpentine.test", "sibylline.test", "stratiform.test",
-      "synesthesia.test", "telekinesis.test", "typonym.test", "ultimatum.test", "ulysses.test",
-      "urticose.test", "vivisection.test", "wisteria.test", "xenophile.test", "xylophone.test",
-      "ypsiloid.test", "zephyrine.test", "zeppelin.test" )
+      "adversaria.test", "anamnesis.test", "archimedes.test", "aviation.test", "baroque.test",
+      "caduceus.test", "contingency.test", "escapade.test", "espionage.test", "guillotine.test",
+      "hellenism.test", "honeycomb.test", "jacinta.test", "kaleidoscope.test", "mercator.test",
+      "octogenarian.test", "panopticon.test", "polyvinyl.test", "proscenium.test",
+      "stratiform.test", "typonym.test", "ultimatum.test", "urticose.test", "xenophile.test",
+      "xylophone.test", "ypsiloid.test", "zephyrine.test" )
 
   // Under `-Zgatherable-patterns`, what a sequence pattern binds to the rest of a sequence
   // (`case f(first, rest*)`) is a `List` of ours, gathered once where it is bound, and not the
@@ -516,16 +505,24 @@ trait BaseScalaModule extends Fork:
   // which reads `Task.env` is cached, and would not see the variable change.
   def censusRequested = Task.Input(Task.env.get("SOUNDNESS_EQUALITY_CENSUS").exists(_.nonEmpty))
 
+  // `SOUNDNESS_UNION_CENSUS=1` has every comparison of a union made member by member, whose
+  // meaning differs from `==` on `Any` where members' values coincide, reported as a warning.
+  def unionCensusRequested =
+    Task.Input(Task.env.get("SOUNDNESS_UNION_CENSUS").exists(_.nonEmpty))
+
   def strictOptions: T[Seq[String]] = Task:
     val name = moduleSegments.render
 
     val loose = settings.fallbackEquality.exists: entry =>
       name == entry || name.startsWith(entry+".")
 
+    val unions =
+      if unionCensusRequested() then Seq("-Xmacro-settings:proscenium.unionCensus") else Nil
+
     if equalityOptions().isEmpty then Nil
-    else if !loose then Seq("-Xmacro-settings:proscenium.strictEquality")
-    else if censusRequested() then Seq("-Xmacro-settings:proscenium.censusEquality")
-    else Nil
+    else if !loose then Seq("-Xmacro-settings:proscenium.strictEquality") ++ unions
+    else if censusRequested() then Seq("-Xmacro-settings:proscenium.censusEquality") ++ unions
+    else unions
 
   override def mandatoryScalacOptions = Task:
     super.mandatoryScalacOptions() ++ equalityOptions() ++ patternOptions() ++ strictOptions()
@@ -744,7 +741,7 @@ trait Tests(dependencies: JavaModule*) extends BaseScalaModule:
   def moduleId: String = moduleDir.last
   def resources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
   def compileResources = Task.Sources(moduleDir / ".." / ".." / "res" / moduleId)
-  // `larceny.plugin` supplies the `demilitarize`/`CompileError` symbols that test sources import
+  // `larceny.plugin` supplies the `demilitarize`/`Subcompiler` symbols that test sources import
   // (`import larceny.*`); it is also applied as an `-Xplugin` below. This used to reach the test
   // classpath transitively via `chiaroscuro`, but chiaroscuro no longer depends on it (so it can
   // cross-compile to Scala.js), so the dependency is now explicit here.

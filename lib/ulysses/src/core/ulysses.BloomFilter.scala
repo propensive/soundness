@@ -61,12 +61,10 @@ import rudiments.*
 object BloomFilter:
   // By its sizes and its bits — for a filter which nothing can write, as an array's instance
   // is for an array: a filter which can still be written is not a `BloomFilter[…]^{}`, and a
-  // comparison of it is rejected.
-  given discernible: [element, algorithm]
-  =>  ((BloomFilter[element, algorithm]^{}) is Discernible) =
-
-    Discernible.by[BloomFilter[element, algorithm]^{}]
-      ( _.bitSize, _.hashCount, filter => Array.unsafeFrozen(filter.words) )
+  // comparison of it is rejected. Any two filters are compared alike, so that two whose
+  // algorithms differ, and whose common type has a wildcard for its algorithm, are compared.
+  given discernible: [filter <: BloomFilter[?, ?]^{}] => (filter is Discernible) =
+    Discernible.by[filter](_.bitSize, _.hashCount, filter => Array.unsafeFrozen(filter.words))
 
   // How an element gives the words its positions come from, for a filter of `algorithm`.
   sealed abstract class Source[element, algorithm] extends caps.Pure

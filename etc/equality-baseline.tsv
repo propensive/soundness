@@ -9,6 +9,7 @@ lib/anamnesis/src/core/anamnesis.Database.scala	0	0	0	0	0	0	0	1	0
 lib/anthology/src/core/anthology.Toolchain.scala	0	0	0	0	0	4	0	1	0
 lib/anthology/src/kotlin/anthology.Kotlinc.scala	0	0	0	0	0	0	0	0	1
 lib/anthology/src/link/anthology_link.scala	0	0	0	0	0	0	0	0	3
+lib/anthology/src/test/anthology_test.scala	2	0	0	0	0	0	0	2	1
 lib/anticipation/src/text/anticipation.internal.scala	0	0	0	0	6	0	0	1	0
 lib/apoplexy/src/core/apoplexy.OpenApi.scala	0	0	0	0	0	0	0	1	0
 lib/austronesian/src/core/austronesian.internal.scala	1	0	0	0	0	0	0	0	0
@@ -29,7 +30,7 @@ lib/contingency/src/core/contingency.Accrual.scala	0	0	0	0	0	0	0	0	2
 lib/contingency/src/core/contingency.Venture.scala	0	0	0	0	0	0	0	0	1
 lib/contingency/src/test/contingency_test.scala	0	0	0	0	0	0	0	0	1
 lib/degustation/src/tasty/degustation.Universe.scala	0	0	0	0	0	1	0	0	0
-lib/degustation/src/test/degustation.Atomizer.scala	0	0	0	0	0	2	0	0	0
+lib/degustation/src/test/degustation.Atomizer.scala	1	0	0	0	0	2	0	1	0
 lib/denominative/src/core/denominative.Applicable.scala	0	0	0	0	0	2	0	0	0
 lib/denominative/src/core/denominative.Countable.scala	0	0	0	0	0	8	0	0	0
 lib/denominative/src/core/denominative.internal.scala	0	0	0	0	2	0	0	0	0
@@ -52,6 +53,7 @@ lib/hallucination/src/gif/hallucination.GifCodec.scala	0	0	0	0	0	1	0	0	0
 lib/hallucination/src/test/hallucination_test.scala	0	0	0	0	0	0	0	0	1
 lib/harlequin/src/core/harlequin.SourceCode.scala	0	0	0	0	0	0	0	0	6
 lib/hellenism/src/core-jvm/hellenism.Loaders.scala	0	0	0	0	0	3	0	0	0
+lib/hellenism/src/test/hellenism_test.scala	0	0	0	0	0	0	0	0	5
 lib/hieroglyph/src/core/hieroglyph.CollationTable.scala	0	0	0	0	0	4	0	0	0
 lib/honeycomb/src/core/honeycomb.Dom.scala	0	0	0	0	0	6	0	0	0
 lib/honeycomb/src/core/honeycomb.Html.scala	0	1	0	0	0	2	0	0	3
@@ -62,7 +64,10 @@ lib/jacinta/src/core/jacinta.Json.scala	0	0	0	0	2	0	0	0	16
 lib/jacinta/src/core/jacinta.inlining.scala	0	0	0	0	0	4	0	0	0
 lib/jacinta/src/core/jacinta.internal.scala	0	0	0	0	0	0	0	0	1
 lib/jacinta/src/test/jacinta_test.scala	1	0	0	0	0	0	0	0	0
+lib/larceny/src/plugin/larceny.LarcenyTransformer.scala	1	0	0	0	0	0	0	0	0
+lib/larceny/src/plugin/larceny.Subcompiler.scala	8	0	0	0	0	0	0	0	0
 lib/locomotion/src/core/locomotion.inlining.scala	0	0	0	0	0	4	0	0	0
+lib/locomotion/src/test/locomotion_test.scala	0	0	0	0	0	0	0	0	1
 lib/monotonous/src/core/monotonous.Hex.scala	0	0	0	0	1	0	0	0	0
 lib/murmuration/src/bench/murmuration.Benchmarks.scala	0	0	0	0	0	7	0	0	0
 lib/murmuration/src/bench/murmuration.MapBench.scala	0	0	2	0	0	6	1	0	4
@@ -91,7 +96,7 @@ lib/proscenium/src/bench/proscenium.IntData.scala	0	0	0	0	0	2	0	0	0
 lib/proscenium/src/core/proscenium.Aggregate.scala	0	0	0	0	0	0	0	0	4
 lib/proscenium/src/core/proscenium.Array.scala	1	0	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Chain.scala	0	0	0	0	4	0	0	0	0
-lib/proscenium/src/core/proscenium.Discernible.scala	11	2	0	0	0	0	0	0	0
+lib/proscenium/src/core/proscenium.Discernible.scala	16	2	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Equatable.scala	2	3	0	0	0	0	0	0	2
 lib/proscenium/src/core/proscenium.Hashtable.scala	3	2	0	0	0	0	0	0	1
 lib/proscenium/src/core/proscenium.Ledger.scala	0	0	0	0	0	0	0	0	2
@@ -117,6 +122,7 @@ lib/rudiments/src/core/rudiments.Sorting.scala	0	0	0	0	0	0	0	0	7
 lib/rudiments/src/core/rudiments.atomicMacros.scala	0	0	0	0	0	0	0	0	1
 lib/rudiments/src/core/rudiments_core.scala	0	0	0	0	8	0	0	0	0
 lib/scintillate/src/server/scintillate.Reactor.scala	0	0	0	0	0	2	0	0	1
+lib/sedentary/src/core/sedentary.Bench.scala	3	0	0	0	0	0	0	0	0
 lib/sedentary/src/core/sedentary.Profile.scala	0	0	0	0	0	2	0	0	0
 lib/sedentary/src/core/sedentary.StressSearch.scala	0	0	0	0	0	2	0	0	0
 lib/serpentine/src/core/serpentine.Case.scala	0	1	0	0	0	0	0	0	0
@@ -135,11 +141,13 @@ lib/surveillance/src/core/surveillance.JavaBaseWatcher.scala	0	0	0	0	0	2	0	0	0
 lib/susurration/src/core/susurration.Transport.scala	0	0	0	0	0	0	0	0	1
 lib/syndesis/src/core/syndesis.Mdns.scala	0	0	0	0	0	0	0	0	10
 lib/telekinesis/src/sockets/telekinesis_sockets.scala	0	0	0	0	0	0	0	0	1
+lib/telekinesis/src/test/telekinesis_test.scala	0	0	0	0	0	0	0	0	1
 lib/turbulence/src/bench/turbulence.Benchmarks.scala	0	0	0	0	0	0	0	0	4
 lib/turbulence/src/stdio/turbulence.Stdio.scala	0	0	0	0	0	0	0	0	5
 lib/turbulence/src/test/turbulence_test.scala	0	0	0	0	0	0	0	0	3
 lib/ultimatum/src/core/ultimatum.Form.scala	0	0	0	0	0	0	0	0	2
 lib/ultimatum/src/core/ultimatum.Tui.scala	0	0	0	0	0	0	0	0	3
+lib/umbrageous/src/plugin/umbrageous.Shader.scala	1	0	0	0	0	0	0	0	0
 lib/urticose/src/core/urticose.EmailAddress.scala	0	0	0	0	0	0	0	1	0
 lib/vacuous/src/core/vacuous_core.scala	0	0	0	0	0	0	0	0	2
 lib/vacuous/src/optional/vacuous_optional.scala	0	0	0	0	4	0	0	0	0

@@ -185,19 +185,19 @@ object Tests extends Suite("arithmetic", m"Hypotenuse tests"):
       . assert(_ == t"ff")
 
       test(m"B8.ones counts only its own eight bits"):
-        (0x80.toByte).bits.ones
+        (0x80.toByte).bits.ones.int
       . assert(_ == 1)
 
       test(m"B8.zeros counts only its own eight bits"):
-        (0x80.toByte).bits.zeros
+        (0x80.toByte).bits.zeros.int
       . assert(_ == 7)
 
       test(m"B16.ones counts only its own sixteen bits"):
-        (-1: Short).bits.ones
+        (-1: Short).bits.ones.int
       . assert(_ == 16)
 
       test(m"B64.zeros counts all sixty-four bits"):
-        B64(-1L).zeros
+        B64(-1L).zeros.int
       . assert(_ == 0)
 
       test(m"U16 at its maximum is not less than or equal to one"):
