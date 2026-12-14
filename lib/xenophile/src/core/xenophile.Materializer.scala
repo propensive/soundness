@@ -55,3 +55,13 @@ trait Materializer:
   // which each must implement.
   def assign(self: Term of Foreign, member: Text, value: Term of Foreign.Expression): Macro[Unit] =
     halt(m"a member of a foreign value cannot be assigned to on this platform")
+
+  // Turns a foreign promise into the tree that waits for it to settle, and reads what it
+  // settles as.
+  def await[result: Lucid](self: Term of Foreign): Macro[result] =
+    halt(m"a foreign promise cannot be waited for on this platform")
+
+  // Turns a block into the tree that makes a foreign promise of its value: the value which
+  // the foreign side holds, and not a `Foreign`. Promises may be waited for in the block.
+  def async[result: Lucid](body: Term of result): Macro[Any] =
+    halt(m"a foreign promise cannot be made on this platform")

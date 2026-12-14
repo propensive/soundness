@@ -684,6 +684,99 @@ object Xenophile:
       ( '{Foreign.Expression.Apply($target, scala.List($operands*))},
         located(Type[Foreign], reprOf(signature.result), origin, locus) )
 
+  // The foreign type a promise settles as, if a foreign type is one of a promise.
+  private def settled(topic: Type)(using Quotes): Optional[Type] = topic.dealias match
+    case Type.Refinement(parent, t"Transport", inner) => parent.dealias match
+      case Type.Constant("Promise") => inner
+      case _                        => Unset
+
+    case _ =>
+      Unset
+
+  // A foreign type, as it is named in a message.
+  private def named(topic: Type)(using Quotes): Text = topic.dealias match
+    case Type.Constant(name: String) => name.tt
+    case other                       => other.show
+
+  private def promised(inner: Type)(using Quotes): Type =
+    Type.Refinement(Type.Constant("Promise"), t"Transport", inner)
+
+  // The foreign type of what a function yields: nothing, of one which yields no value.
+  private def yielded(result: Type, origin: Type, position: Position)(using Quotes): Type =
+    if result =:= Type[Unit] then Type.Constant("undefined")
+    else topicOf(result, origin, t"a promise", position)
+
+  def await[result: Lucid](self: Term of Foreign): Macro[result] =
+    val (topic, origin) = receiver(self)
+    settled(topic).or(halt(m"only a promise can be waited for, and this is a ${named(topic)}"))
+    materializerFor(origin).await[result](self)
+
+  // A block as a foreign promise of its value, in the ecosystem `origin`.
+  def async[origin: Lucid, result: Lucid](body: Term of result): Macro[Foreign] =
+    val origin: Type = Type[origin]
+    val topic = promised(yielded(Type[result], origin, body.position))
+    val promise: Term of Any = materializerFor(origin).async[result](body).narrow[Any]
+
+    typed
+      ( '{Foreign.Expression.Literal($promise)},
+        located(Type[Foreign], topic, origin, summonedLocus(origin)) )
+
+  // A promise chained to a function, by its `then` or, for one which handles a failure, its
+  // `catch`. The function must be able to take what the promise settles as; one which handles
+  // a failure is given a value of no known type.
+  //
+  // What the function yields is read from its body, and not from its type: in a quote, its
+  // type was settled before the navigations in its body had the foreign types they have here.
+  def chained[parameter: Lucid]
+    ( self: Term of Foreign, lambda: Term of (parameter => Any), recovery: Boolean )
+  :   Macro[Foreign] =
+
+    val (topic, origin) = receiver(self)
+    val locus = receiverLocus(self).or(summonedLocus(origin))
+
+    val inner: Type = settled(topic).or:
+      halt(m"only a promise can be chained to a function, and this is a ${named(topic)}")
+
+    val declared: List[Type] = List(Type[parameter])
+    val applied: Term of Any = '{$lambda(???)}
+    val result: Type = applied.betaReduce.tpe.widen
+
+    val ancestry: Map[Text, List[Text]] =
+      locus.lay(Map[Text, List[Text]]()): locus => ancestors(origin, locusText(locus))
+
+    def related(left: Type, right: Type): Boolean = (left, right) match
+      case (Type.Constant(one: String), Type.Constant(other: String)) =>
+        ancestry.at(one.tt).or(Nil).has(other.tt) || ancestry.at(other.tt).or(Nil).has(one.tt)
+
+      case _ =>
+        false
+
+    declared.each: parameter =>
+      val taken = topicOf(parameter, origin, t"a promise", lambda.position)
+
+      if !recovery && !(inner <:< taken || related(inner, taken)) then
+        halt
+          ( m"the function cannot take the ${named(inner)} which the promise settles as",
+            lambda.position )
+
+    val made = yielded(result, origin, lambda.position)
+    val flat = settled(made).or(made)
+
+    if recovery && !(flat <:< inner || related(flat, inner)) && !(result =:= Type[Unit]) then
+      halt
+        ( m"the function must yield the ${named(inner)} which the promise settles as",
+          lambda.position )
+
+    val member: Text = if recovery then t"catch" else t"then"
+    val function0: Term of Any = lambda.narrow[Any]
+
+    val target: Term of Foreign.Expression =
+      '{Foreign.Expression.Select($self.expr, ${Term(member.s)}.tt, "Promise".tt)}
+
+    typed
+      ( '{Foreign.Expression.Apply($target, scala.List(Foreign.Expression.Literal($function0)))},
+        located(Type[Foreign], if recovery then topic else promised(flat), origin, locus) )
+
   // An assignment to an attribute of a foreign value: the value is checked against the
   // attribute's type as an argument is against a parameter's, and the backend makes it.
   def update(self: Term of Foreign, field: Term of String, value: Term of Any): Macro[Unit] =

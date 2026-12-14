@@ -624,6 +624,8 @@ object internal:
       val configuration =
         sjli.StandardConfig().withModuleKind(kind).withOptimizer(true).withSourceMap(false)
         . withBatchMode(true)
+        // `async` functions, which a script waits for a promise in, are of ECMAScript 2017.
+        . withESFeatures(_.withESVersion(sjli.ESVersion.ES2017))
 
       val entries: List[jnf.Path] = classes :: classpath.asScala.toList.map(jnf.Path.of(_).nn)
 

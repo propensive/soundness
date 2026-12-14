@@ -33,7 +33,7 @@
 package soundness
 
 export querencia.{Browser, Javascript}
-export querencia.Browser.{document, window}
+export querencia.Browser.{async, document, window}
 
 package embeddings:
   export querencia.embeddings.scriptEmbedding

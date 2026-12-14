@@ -113,6 +113,12 @@ object Browser:
     Universal.cast[Foreign of "Window" from Browser]:
       Foreign.make(Foreign.Expression.Reference("window".tt))
 
+  // A promise of the value of a block, which is run at once, as far as the first promise it
+  // waits for. Within the block, and not within a function written in it, a promise may be
+  // waited for with `await`.
+  transparent inline def async[result](inline body: result): Foreign =
+    ${Xenophile.async[Browser, result]('body)}
+
 trait Browser extends Ecosystem:
   type Grammar = WebIdlDialect.type
 

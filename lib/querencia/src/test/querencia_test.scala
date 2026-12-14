@@ -214,7 +214,12 @@ object Tests extends Suite("dom", m"Querencia tests"):
             document: globalThis.document,
             alert(message) { console.log("alert: " + message); },
             scrollTo(x, y) { console.log("scroll " + x + "," + y); },
-            setTimeout(handler, timeout) { console.log("in " + timeout); handler(); return 4; }
+            setTimeout(handler, timeout) { console.log("in " + timeout); handler(); return 4; },
+            fetch(input) {
+              if (input.endsWith("lost")) return Promise.reject(new Error("no such play"));
+              const text = () => Promise.resolve("words of " + input);
+              return Promise.resolve({ status: 200, ok: true, text });
+            }
           };
         """
 
@@ -364,6 +369,50 @@ object Tests extends Suite("dom", m"Querencia tests"):
             java.lang.System.out.nn.println(flowers.nextNode().nodeName.call[Text]().s)
           }
 
+      val mapped: Javascript = Javascript.script:
+        ' {
+            window.fetch(t"/hamlet")
+            . map((response: Foreign of "Response" from Browser) => response.text())
+            . map((body: Text) => java.lang.System.out.nn.println(body.s))
+            . call[Unit]()
+
+            java.lang.System.out.nn.println("first")
+          }
+
+      val recovered: Javascript = Javascript.script:
+        ' {
+            window.fetch(t"/lost")
+            . map((response: Foreign of "Response" from Browser) => response.text())
+            . recover((error: Foreign of "any" from Browser) => t"the rest is silence")
+            . map((body: Text) => java.lang.System.out.nn.println(body.s))
+            . call[Unit]()
+          }
+
+      val awaited: Javascript = Javascript.script:
+        ' {
+            async:
+              val response: Foreign of "Response" from Browser =
+                window.fetch(t"/macbeth").await[Foreign of "Response" from Browser]()
+
+              val status: U16 = response.status.call[U16]()
+              val body: Text = response.text().await[Text]()
+              java.lang.System.out.nn.println(body.s)
+
+            java.lang.System.out.nn.println("first")
+          }
+
+      val promised: Javascript = Javascript.script:
+        ' {
+            async:
+              val response: Foreign of "Response" from Browser =
+                window.fetch(t"/othello").await[Foreign of "Response" from Browser]()
+
+              response.text().await[Text]()
+
+            . map((body: Text) => java.lang.System.out.nn.println(body.s))
+            . call[Unit]()
+          }
+
       if safely(sh"node --version".exec[Exit]()) == Exit.Ok then
         suite(m"Calling the browser from a compiled script"):
           test(m"a property of a global is read"):
@@ -446,6 +495,22 @@ object Tests extends Suite("dom", m"Querencia tests"):
             staged(filtered)
           . assert(_ == t"ROSE\nLILY")
 
+          test(m"functions are chained to a promise"):
+            staged(mapped)
+          . assert(_ == t"first\nwords of /hamlet")
+
+          test(m"a failed promise is recovered"):
+            staged(recovered)
+          . assert(_ == t"the rest is silence")
+
+          test(m"promises are waited for in an async block"):
+            staged(awaited)
+          . assert(_ == t"first\nwords of /macbeth")
+
+          test(m"an async block is a promise of its value"):
+            staged(promised)
+          . assert(_ == t"words of /othello")
+
       suite(m"Calls to the browser which the definitions reject"):
         test(m"an attribute which can only be read is not assigned to"):
           BrowserErrors.unreadable.map(_.message)
@@ -486,6 +551,22 @@ object Tests extends Suite("dom", m"Querencia tests"):
         test(m"a value is not passed as a type it does not inherit from"):
           BrowserErrors.inherited.map(_.message)
         . assert(_ == List("dispatchEvent expects an argument of foreign type Event"))
+
+        test(m"only a promise is waited for"):
+          BrowserErrors.unawaited.map(_.message)
+        . assert(_ == List("only a promise can be waited for, and this is a string"))
+
+        test(m"only a promise is chained to a function"):
+          BrowserErrors.unchained.map(_.message)
+        . assert(_ == List("only a promise can be chained to a function, and this is a string"))
+
+        test(m"a chained function must take what the promise settles as"):
+          BrowserErrors.mismatched.map(_.message)
+        . assert(_ == List("the function cannot take the Response which the promise settles as"))
+
+        test(m"a recovery must yield what the promise settles as"):
+          BrowserErrors.irrecoverable.map(_.message)
+        . assert(_ == List("the function must yield the Response which the promise settles as"))
 
       test(m"a spliced string cannot close a script element"):
         sighting.source.contains(t"</script>")

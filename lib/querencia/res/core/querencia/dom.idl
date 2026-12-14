@@ -84,9 +84,16 @@ interface NodeIterator {
   Node nextNode();
 };
 
+interface Response {
+  readonly attribute unsigned short status;
+  readonly attribute boolean ok;
+  Promise<DOMString> text();
+};
+
 interface Window : EventTarget {
   readonly attribute Document document;
   undefined alert(DOMString message);
   undefined scrollTo(long x, long y);
   long setTimeout(VoidFunction handler, long timeout);
+  Promise<Response> fetch(DOMString input);
 };

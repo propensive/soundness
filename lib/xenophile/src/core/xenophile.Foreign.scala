@@ -144,3 +144,26 @@ trait Foreign extends Dynamic, Topical, Original:
   // Scala value with an `Interoperable` instance, or a function, as an argument may be.
   inline def updateDynamic(field: String)(inline value: Any): Unit =
     ${Xenophile.update('this, 'field, 'value)}
+
+  // The three which follow are for a foreign promise. They are members, and not extensions as
+  // `call` is, because a name which is not a member of a `Dynamic` is taken for a member of
+  // the foreign value unless an extension of that name is in scope, and these are common
+  // names to bring into every scope. A foreign member of one of these names is reached with
+  // `applyDynamic`.
+
+  // What a foreign promise settles as, read as `call` reads what a navigation yields. It may
+  // be written only where the platform can wait, which in JavaScript is in an `async` block,
+  // and not in a function within one.
+  inline def await[result](): result = ${Xenophile.await[result]('this)}
+
+  // A promise of what a function makes of the value this promise settles as: the function is
+  // called with it when it does. Where the function yields a promise itself, the promise is of
+  // what that one settles as, as it is for the `then` of a JavaScript promise, which this is.
+  // Like any navigation, it is made when it is called, or passed to a call which is.
+  transparent inline def map[parameter](inline lambda: parameter => Any): Foreign =
+    ${Xenophile.chained[parameter]('this, 'lambda, false)}
+
+  // A promise of the value this promise settles as, or, should it fail, of what a function
+  // makes of the failure.
+  transparent inline def recover[parameter](inline lambda: parameter => Any): Foreign =
+    ${Xenophile.chained[parameter]('this, 'lambda, true)}

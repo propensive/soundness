@@ -72,3 +72,15 @@ object BrowserErrors:
 
   def inherited: List[Subcompiler.Diagnostic] = demilitarize:
     window.dispatchEvent(document)
+
+  def unawaited: List[Subcompiler.Diagnostic] = demilitarize:
+    document.title.await[Text]()
+
+  def unchained: List[Subcompiler.Diagnostic] = demilitarize:
+    document.title.map((title: Text) => ())
+
+  def mismatched: List[Subcompiler.Diagnostic] = demilitarize:
+    window.fetch(t"/hamlet").map((body: Text) => ())
+
+  def irrecoverable: List[Subcompiler.Diagnostic] = demilitarize:
+    window.fetch(t"/hamlet").recover((error: Foreign of "any" from Browser) => t"silence")

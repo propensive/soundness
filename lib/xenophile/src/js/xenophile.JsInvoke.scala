@@ -64,10 +64,12 @@ import vacuous.*
 //   parameter — holds a live JavaScript value, which is used as it is.
 object JsInvoke extends Materializer:
   def materialize[result: Lucid](navigated: Term of Foreign): Macro[result] =
-    val value = emit(navigated, Unset)
+    decoded[result](emit(navigated, Unset))
 
-    // The result crosses the boundary via its `Decodable in Js` codec, which reads the value at
-    // its `Carrier` type (via `Js.as`) and lifts it to the Scala type.
+  // A value which has crossed the boundary, read by the `Decodable in Js` codec of the type it
+  // is wanted as: the codec reads the value at its `Carrier` type (via `Js.as`) and lifts it
+  // to the Scala type.
+  private def decoded[result: Lucid](value: Term): Macro[result] =
     val decodable = Term.summon[result is Decodable in Js].or:
       halt(m"no way to read a ${Type[result].show} from a JavaScript boundary")
 
@@ -76,6 +78,46 @@ object JsInvoke extends Materializer:
         val decoder: result is Decodable in Js = $decodable
         decoder.decoded(Js($value))
       }
+
+  private def absent(name: Text)(using Quotes): Nothing = halt(m"$name is not on the classpath")
+
+  // A member of the `scala.scalajs.js` package object, which has `async` and `await`.
+  private def packaged(name: Text)(using Quotes): Term =
+    val scope = Symbol.Module.named("scala.scalajs.js.package".tt).or:
+      absent("scala.scalajs.js".tt)
+
+    scope.methods(name) match
+      case method :: _ => scope.ref.select(method)
+      case _           => absent(name)
+
+  // A promise is waited for with `js.await`, which Scala.js makes an `await` of.
+  override def await[result: Lucid](self: Term of Foreign): Macro[result] =
+    val jsAny =
+      Symbol.Class.named("scala.scalajs.js.Any".tt).or(absent("scala.scalajs.js.Any".tt)).tpe
+
+    val promise = Symbol.Class.named("scala.scalajs.js.Promise".tt).or:
+      absent("scala.scalajs.js.Promise".tt)
+
+    val value: Term =
+      Term.TypeApply(emit(self, Unset).select(t"asInstanceOf"), Type.Applied(promise.tpe, jsAny))
+
+    decoded[result](Term.Apply(Term.TypeApply(packaged("await".tt), jsAny), value))
+
+  // A block is made a promise by `js.async`, which Scala.js makes an `async` function of, and
+  // calls. Its value crosses as the result of a function passed to JavaScript does.
+  override def async[result: Lucid](body: Term of result): Macro[Any] =
+    val value: Term =
+      if Type[result] <:< Type[Foreign] then emit(body.narrow[Foreign], Unset)
+      else
+        Term.summon[result is Encodable in Js].lay('{$body; ()}.term): encodable =>
+          ' {
+              val encoder: result is Encodable in Js = $encodable
+              encoder.encoded($body).value
+            }
+
+          . term
+
+    Term.Apply(Term.TypeApply(packaged("async".tt), Type[Any]), value).narrow[Any]
 
   // An assignment to a property: `receiver.updateDynamic(name)(value)`.
   override def assign
@@ -198,22 +240,42 @@ object JsInvoke extends Materializer:
         Term.summon[value is Decodable in Js].or:
           halt(m"no way to read a ${Type[value].show} from a JavaScript boundary")
 
-      def encoder[value: Lucid]: Optional[Term { type Topic <: value is Encodable in Js }] =
-        Term.summon[value is Encodable in Js]
+      // What the function yields, as the value JavaScript is given. The call is reduced to
+      // the function's body, where the function is written out, and the body's type is what
+      // is read: the function's own type may say less, having been settled, in a quote,
+      // before the navigations in its body had their foreign types. A navigation is made. Any
+      // other value crosses by its codec, and one with no codec is one the caller wants
+      // nothing of.
+      def yielded[result: Lucid](application: Term of result): Term of Any =
+        val reduced: Term = application.betaReduce
+
+        def declared: Optional[Term of Any] =
+          Term.summon[result is Encodable in Js].let: encodable =>
+            ' {
+                val encoder: result is Encodable in Js = $encodable
+                encoder.encoded($application).value
+              }
+
+        if reduced.tpe.widen <:< Type[Foreign] then foreign(reduced).narrow[Any]
+        else declared.or:
+          reduced.tpe.widen.absolve match
+            case '[type actual; actual] =>
+              val value: Term of actual = reduced.narrow[actual]
+
+              Term.summon[actual is Encodable in Js].lay('{$value; ()}.term): encodable =>
+                ' {
+                    val encoder: actual is Encodable in Js = $encodable
+                    encoder.encoded($value).value
+                  }
+
+                . term
+
+              . narrow[Any]
 
       term.tpe.widen.dealias.absolve match
         case '[() => result] =>
           val lambda: Term of (() => result) = term.narrow[() => result]
-
-          wrap
-            ( 0,
-              encoder[result].lay('{() => { $lambda(); () }}.term): encodable =>
-                ' {
-                    val encoder: result is Encodable in Js = $encodable
-                    () => encoder.encoded($lambda()).value
-                  }
-
-                . term )
+          wrap(0, '{() => ${yielded[result]('{$lambda()})}}.term)
 
         case '[first => result] =>
           val lambda: Term of (first => result) = term.narrow[first => result]
@@ -221,20 +283,12 @@ object JsInvoke extends Materializer:
 
           wrap
             ( 1,
-              encoder[result].lay
-                ( ' {
-                      val decoder: first is Decodable in Js = $decodable
-                      (one: Any) => { $lambda(decoder.decoded(Js(one))); () }
-                    }
+              ' {
+                  val decoder: first is Decodable in Js = $decodable
+                  (one: Any) => ${yielded[result]('{$lambda(decoder.decoded(Js(one)))})}
+                }
 
-                  . term ): encodable =>
-                ' {
-                    val decoder: first is Decodable in Js = $decodable
-                    val encoder: result is Encodable in Js = $encodable
-                    (one: Any) => encoder.encoded($lambda(decoder.decoded(Js(one)))).value
-                  }
-
-                . term )
+              . term )
 
         case '[(first, second) => result] =>
           val lambda: Term of ((first, second) => result) = term.narrow[(first, second) => result]
@@ -243,28 +297,18 @@ object JsInvoke extends Materializer:
 
           wrap
             ( 2,
-              encoder[result].lay
-                ( ' {
-                      val decoder: first is Decodable in Js = $decodable
-                      val decoder2: second is Decodable in Js = $decodable2
+              ' {
+                  val decoder: first is Decodable in Js = $decodable
+                  val decoder2: second is Decodable in Js = $decodable2
 
-                      (one: Any, two: Any) =>
-                        $lambda(decoder.decoded(Js(one)), decoder2.decoded(Js(two)))
-                        ()
-                    }
+                  (one: Any, two: Any) =>
+                    $ {
+                        yielded[result]:
+                          '{$lambda(decoder.decoded(Js(one)), decoder2.decoded(Js(two)))}
+                      }
+                }
 
-                  . term ): encodable =>
-                ' {
-                    val decoder: first is Decodable in Js = $decodable
-                    val decoder2: second is Decodable in Js = $decodable2
-                    val encoder: result is Encodable in Js = $encodable
-
-                    (one: Any, two: Any) =>
-                      encoder.encoded($lambda(decoder.decoded(Js(one)), decoder2.decoded(Js(two))))
-                      . value
-                  }
-
-                . term )
+              . term )
 
         case _ =>
           Unset
@@ -281,6 +325,9 @@ object JsInvoke extends Materializer:
 
     // The JavaScript value of a term which is a `Foreign`.
     def foreign(term: Term): Term = strip(term) match
+      case Term.Block(statements, body) =>
+        Term.Block(statements, foreign(body))
+
       case Term.Apply(Term.Select(_, t"make"), construction) =>
         expression(strip(construction))
 
