@@ -55,6 +55,12 @@ import serpentine.*
 import systems.javaBaseSystem
 
 object Toolchain:
+  // A toolchain edge: the tool that produces `target`-format content from `source`-format
+  // content. Sources are never produced, so a target is an intermediate representation or an
+  // application format.
+  case class Edge(source: Artifact, target: Artifact.Ir | Artifact.Application, tool: Tool)
+  derives Discernible
+
   // Assembles a toolchain from any number of edge groups, as the providers supply them:
   // `Toolchain(jarEdges(), dexEdges(), apkEdges())`.
   // What an artifact is told from another by, as its `Discernible` instance has it: the
@@ -241,12 +247,12 @@ object Toolchain:
 // an edge for a new format extends the graph—and a format two or more edges away is reached
 // through each intermediate product in turn, so multi-stage pipelines (classfiles dexed then
 // packaged as an APK; a WASI component wrapped as an OCI artifact) need no bespoke composition.
-case class Toolchain private (edges: List[Edge]):
+case class Toolchain private (edges: List[Toolchain.Edge]):
 
   // The unique shortest path between two formats. No route raises `NoPath`; two or more
   // shortest routes raise `AmbiguousPath`, resolved by producing an explicit intermediate
   // format in a separate step.
-  def path(source: Artifact, target: Artifact): List[Edge] raises Link.Error =
+  def path(source: Artifact, target: Artifact): List[Toolchain.Edge] raises Link.Error =
     if source == target then Nil else
       // Deliberate stdlib opt-out, as noted above: the BFS below is stdlib queue-and-map code.
       val adjacency = edges.stdlib.groupBy { edge => Toolchain.key(edge.source) }
@@ -255,7 +261,7 @@ case class Toolchain private (edges: List[Edge]):
 
       // Level-synchronous breadth-first search, counting shortest routes (capped at two) to
       // detect ambiguity, and recording each node's discovering edge for reconstruction.
-      val discovery = scm.HashMap[Toolchain.Key, Edge]()
+      val discovery = scm.HashMap[Toolchain.Key, Toolchain.Edge]()
       val routes = scm.HashMap[Toolchain.Key, Int](origin -> 1)
       var frontier: sci.List[Toolchain.Key] = sci.List(origin)
       var visited: sci.Set[Toolchain.Key] = sci.Set(origin)
@@ -281,7 +287,7 @@ case class Toolchain private (edges: List[Edge]):
       if routes(goal) > 1
       then abort(Link.Error(Link.Error.Reason.AmbiguousPath(source.id, target.id)))
 
-      var route: List[Edge] = Nil
+      var route: List[Toolchain.Edge] = Nil
       var current: Artifact = target
 
       while current != source do
@@ -314,7 +320,7 @@ case class Toolchain private (edges: List[Edge]):
 
     Log.info(Link.Event.Start)
 
-    def step(edge: Edge, current: Deliverable, destination: Path on Local): Deliverable =
+    def step(edge: Toolchain.Edge, current: Deliverable, destination: Path on Local): Deliverable =
       val tool: edge.tool.type = edge.tool
 
       val configured: tool.Settings =
@@ -328,7 +334,7 @@ case class Toolchain private (edges: List[Edge]):
 
       tool.run(configured, current, entryPoints, destination)
 
-    def walk(remaining: List[Edge], current: Deliverable): Deliverable = remaining match
+    def walk(remaining: List[Toolchain.Edge], current: Deliverable): Deliverable = remaining match
       case edge :: rest =>
         if rest.nil then step(edge, current, out)
         else

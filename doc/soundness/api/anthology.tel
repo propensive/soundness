@@ -61,7 +61,7 @@ detail
     only the dependencies it uses:
 
     - `anthology.core` — the vocabulary: `Compiler`, `Compiler.Process`, `Compiler.Notice`, `Importance`,
-      `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`, `Deliverable`, `Edge`, `Toolchain.Tool`,
+      `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`, `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`,
       `Toolchain`, `EntryPoint`, `Link`, `Link.Event`, `Toolchain.Triple`, `NirPlugin` and the two
       edgeless nodes `Component` and `WasmObject`. JVM only (it needs hellenism's classpath).
     - `anthology.scala` — `Scalac`, its `scalacOptions`, warm `Scalac.Session`s, and the
@@ -415,7 +415,7 @@ entry .Artifact   a node of a toolchain: a source language, an intermediate repr
       `anthology.Language.Scala`, which compilers consume; an `.Ir` such as a `Toolchain.Universe`,
       holding open-world, pre-link content in which libraries compose; or an `.Application`
       such as `Artifact.Jar` or `Apk`, a closed format a host runs. Tools consume any format
-      but only ever produce an `Ir` or an `Application` — `Edge` says so in its types.
+      but only ever produce an `Ir` or an `Application` — `Toolchain.Edge` says so in its types.
 
       A format's identity is its `#kind` and its `#id`, and nothing else: `equals` and
       `hashCode` are final and compare only those. So wherever a parameter changes what a
@@ -446,7 +446,7 @@ entry .Artifact   a node of a toolchain: a source language, an intermediate repr
       distinguish nodes must encode them in its `id`, as every built-in format does.
   refer anthology.Toolchain.Universe
   refer anthology.Toolchain
-  refer anthology.Edge
+  refer anthology.Toolchain.Edge
   entry .Kind   the tier a format belongs to: `Source`, `Ir` or `Application`
       The kind a format is declared with, as data. Two formats are equal only when their
       kinds are, so a source and an application may share a name.
@@ -525,30 +525,6 @@ entry .Deliverable   the value flowing along a toolchain path: sources, an emiss
       The `Apk` and `OciImage` tools consume the product of the edge before them this way.
       Raises `Link.Error(UnexpectedInput(target.id))` unless this is a `Product`.
 
-entry .Edge   one edge of a toolchain: a tool producing the `target` format from the `source` format
-  detail
-      `Edge(source, target, tool)`. The target is typed `Artifact.Ir | Artifact.Application`,
-      since sources are never produced. The edge providers — `jarEdges()`, `dexEdges()`,
-      `apkEdges()`, `sjsEdges()`, `nativeEdges()`, `ociEdges()`, `scalacEdges.classfile(…)`,
-      `javacEdges(…)`, `kotlincEdges(…)` — each return the edges for their tool, and
-      `Toolchain(…)` assembles any number of such lists; an edge for a new format is written
-      directly, with a `Toolchain.Tool` of its own.
-
-      ```scala fuel
-      substitute ???  ...
-      ##
-      import soundness.*
-
-      val proto = Artifact.source(t"proto")
-      val descriptor = Artifact.ir(t"descriptor")
-
-      def protoc: Toolchain.Tool = ???
-      val edge = Edge(proto, descriptor, protoc)
-      ```
-  entry #source   the format the tool consumes
-  entry #target   the format the tool produces: an intermediate representation or an application
-  entry #tool   the tool which runs the edge
-
 entry .Toolchain   a graph of formats and tools, over which producing one format from another is path search
   detail
       A `Toolchain` is a directed acyclic graph whose nodes are `Artifact`s and whose edges
@@ -597,7 +573,7 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
       the API level governs both how D8 desugars and what the manifest declares, and
       `linkerOptions.optimize.fast` to every format the Scala.js linker produces. A setting
       matching no format on the path is rejected before any tool runs.
-  refer anthology.Edge
+  refer anthology.Toolchain.Edge
   refer anthology.Deliverable
   refer anthology.Link
   entry .apply   assembles a toolchain from any number of edge lists, checking for duplicates and cycles
@@ -641,7 +617,7 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
     entry #edit   the setting applied to an edge's settings, given the format that edge produces
   entry #edges   the toolchain's edges
   entry #path   the unique shortest path between two formats, as the edges to run in order
-      `toolchain.path(Toolchain.Universe.Classfile, Apk)` is the list of `Edge`s from the first to the
+      `toolchain.path(Toolchain.Universe.Classfile, Apk)` is the list of `Toolchain.Edge`s from the first to the
       second; a format is a zero-length path from itself. Raises `Link.Error` with reason
       `NoPath(source, target)` when no route exists — against the direction of the edges, or
       to a node whose edge was never registered — and `AmbiguousPath(source, target)` when two
@@ -796,8 +772,8 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
         ```
 
         The built-in tools are private to their edge providers; what a user holds is the
-        `Edge`, whose `tool.name` is what a path reports.
-    refer anthology.Edge
+        `Toolchain.Edge`, whose `tool.name` is what a path reports.
+    refer anthology.Toolchain.Edge
     refer anthology.Toolchain
     entry #Settings   the configuration type this tool is driven by
         `Unit` for the compile edges (the compiler carries its own options), `Text` for the JAR
@@ -834,6 +810,30 @@ entry .Toolchain   a graph of formats and tools, over which producing one format
         `Unset`, and `nativeEdges()` with no explicit triples reports it as the absence of
         `clang`, since such a host has no Scala Native runtime either.
     entry #text   the LLVM target triple
+
+  entry .Edge   one edge of a toolchain: a tool producing the `target` format from the `source` format
+    detail
+        `Toolchain.Edge(source, target, tool)`. The target is typed `Artifact.Ir | Artifact.Application`,
+        since sources are never produced. The edge providers — `jarEdges()`, `dexEdges()`,
+        `apkEdges()`, `sjsEdges()`, `nativeEdges()`, `ociEdges()`, `scalacEdges.classfile(…)`,
+        `javacEdges(…)`, `kotlincEdges(…)` — each return the edges for their tool, and
+        `Toolchain(…)` assembles any number of such lists; an edge for a new format is written
+        directly, with a `Toolchain.Tool` of its own.
+
+        ```scala fuel
+        substitute ???  ...
+        ##
+        import soundness.*
+
+        val proto = Artifact.source(t"proto")
+        val descriptor = Artifact.ir(t"descriptor")
+
+        def protoc: Toolchain.Tool = ???
+        val edge = Toolchain.Edge(proto, descriptor, protoc)
+        ```
+    entry #source   the format the tool consumes
+    entry #target   the format the tool produces: an intermediate representation or an application
+    entry #tool   the tool which runs the edge
 
 entry .Component   the WebAssembly component universe: an intermediate node with no edges yet
     An `Artifact.Ir` with id `component`: WebAssembly library components, composing with one

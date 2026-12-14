@@ -54,7 +54,7 @@ import murmuration.to
 import symbolism.`+`
 import serpentine.*
 import vacuous.*
-import anthology.Toolchain.{Tool, Universe}
+import anthology.Toolchain.{Edge, Tool, Universe}
 import systems.javaBaseSystem
 
 // The dexing configuration `dexEdges`' tool folds settings into: the lowest Android API level

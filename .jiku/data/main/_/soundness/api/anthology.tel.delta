@@ -1,5 +1,8 @@
 jiku 2 release
 
+@ 0 1 0 1e048174ca2b32481e0bc0fceb15eb2b
++       `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`, `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`,
+
 @ 0 1 0 140d27366835f8f61519c27521dcb125
 +       `Toolchain`, `EntryPoint`, `Link`, `Link.Event`, `Toolchain.Triple`, `NirPlugin` and the two
 
@@ -16,14 +19,58 @@ jiku 2 release
 @ 0 1 0 038fb2537052d2621ae47a4ecd2512ba
 +         logged at the same level as a `Link.Event.Message`. It captures whatever the link
 
+@ 0 1 0 1686219825df7df91885823944af79d4
++       but only ever produce an `Ir` or an `Application` — `Toolchain.Edge` says so in its types.
+
+@ 1 1 0 1f43fe9da9580bf51b1a90b5a686fa66
++   refer anthology.Toolchain.Edge
+
+@ 0 24 0 1c24ab72ce84e75b1c7fe746687a371e
+
+@ 1 1 0 076e5fcbe81cb5f304d37ed5465d0c1f
++   refer anthology.Toolchain.Edge
+
+@ 0 1 0 0a93c1b5fa1dc22d1d67e9f2fd7d63d7
++       `toolchain.path(Toolchain.Universe.Classfile, Apk)` is the list of `Toolchain.Edge`s from the first to the
+
 @ 0 1 0 16c49e9074f4956513d264221b844146
 +       `Link.Event.Start` before the first tool and `Link.Event.Linked` with the output's path
 
 @ 0 1 0 1a4d2de65a1abe7c0680702582d7ca3a
 +             ( using Tactic[Link.Error], (Link.Event is Loggable)^ )
 
+@ 0 2 0 17cf98321bd25c6800d98784af53bc6c
++         `Toolchain.Edge`, whose `tool.name` is what a path reports.
++     refer anthology.Toolchain.Edge
+
 @ 0 1 0 05ca653d52e746c6018e50336d07ce80
 +         `Link.Event`s.
+
+@ 2 0 0 1dea4fba1527c99b0de11e4f478ef20d
++   entry .Edge   one edge of a toolchain: a tool producing the `target` format from the `source` format
++     detail
++         `Toolchain.Edge(source, target, tool)`. The target is typed `Artifact.Ir | Artifact.Application`,
++         since sources are never produced. The edge providers — `jarEdges()`, `dexEdges()`,
++         `apkEdges()`, `sjsEdges()`, `nativeEdges()`, `ociEdges()`, `scalacEdges.classfile(…)`,
++         `javacEdges(…)`, `kotlincEdges(…)` — each return the edges for their tool, and
++         `Toolchain(…)` assembles any number of such lists; an edge for a new format is written
++         directly, with a `Toolchain.Tool` of its own.
++
++         ```scala fuel
++         substitute ???  ...
++         ##
++         import soundness.*
++
++         val proto = Artifact.source(t"proto")
++         val descriptor = Artifact.ir(t"descriptor")
++
++         def protoc: Toolchain.Tool = ???
++         val edge = Toolchain.Edge(proto, descriptor, protoc)
++         ```
++     entry #source   the format the tool consumes
++     entry #target   the format the tool produces: an intermediate representation or an application
++     entry #tool   the tool which runs the edge
++
 
 @ 0 11 0 06c6248c9765cc351456d2ca7ae6ce06
 +   entry .Event   what a toolchain logs as it links: start, each message, and the output's path

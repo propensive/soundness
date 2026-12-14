@@ -52,7 +52,7 @@ import turbulence.*
 import vacuous.*
 import xenophile.*
 import zephyrine.*
-import anthology.Toolchain.Tool
+import anthology.Toolchain.{Edge, Tool}
 import systems.javaBaseSystem
 
 object ociOptions:

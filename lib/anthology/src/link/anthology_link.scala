@@ -54,7 +54,7 @@ import parasite.*
 import prepositional.*
 import rudiments.*
 import serpentine.*
-import anthology.Toolchain.{Tool, Universe}
+import anthology.Toolchain.{Edge, Tool, Universe}
 import systems.javaBaseSystem
 
 object linkerOptions:

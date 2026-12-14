@@ -50,7 +50,7 @@ import serpentine.*
 import turbulence.*
 import zeppelin.*
 
-import anthology.Toolchain.Tool
+import anthology.Toolchain.{Edge, Tool}
 import filesystemBackends.javaBaseFilesystem
 import systems.javaBaseSystem
 

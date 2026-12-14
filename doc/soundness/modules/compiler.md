@@ -179,10 +179,10 @@ delivery mode of a bundle. A binary for `Triple.Arm64MacOs` is as distinct from 
 `Triple.X64Linux` as a JAR is from a JavaScript bundle. That they share a linker does not make
 them interchangeable.
 
-The set of nodes is open. `Artifact`, `Tool` and `Edge` are ordinary public types, so an edge
-registered for a format which these libraries have never heard of extends the graph. A format
-can be declared as data, by its kind and name, which is how a registry read at runtime declares
-one:
+The set of nodes is open. `Artifact`, `Toolchain.Tool` and `Toolchain.Edge` are ordinary public
+types, so an edge registered for a format which these libraries have never heard of extends the
+graph. A format can be declared as data, by its kind and name, which is how a registry read at
+runtime declares one:
 
 ```scala fuel
 typecheck

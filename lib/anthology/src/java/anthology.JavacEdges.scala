@@ -44,7 +44,7 @@ import parasite.*
 import prepositional.*
 import serpentine.*
 
-import anthology.Toolchain.{Tool, Universe}
+import anthology.Toolchain.{Edge, Tool, Universe}
 import errorDiagnostics.emptyDiagnostics
 import probates.cancelProbate
 
