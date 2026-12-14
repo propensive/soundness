@@ -47,9 +47,6 @@ import vacuous.*
 package decimalizers:
   given fourDecimalPlaces: Decimalizer = Decimalizer(4)
 
-export Baseline.Compare.{Min, Mean, Max}
-export Baseline.Metric.{Cadential, Temporal}
-
 // Exported at package level so that `n"…"` moniker and tag literals work wherever probably is
 // imported, without a separate `import Probing.nominative` in every suite. Both planes are in
 // scope together, so a literal valid in both (`n"slow"`) infers to their intersection and is

@@ -1,7 +1,10 @@
 jiku 2 release
 
-@ 0 1 0 0f95dcef746d11190ac2909bb7eb9639
-+       `Stream`, `Frame`, `Event` and `Error`, the `Hpack` and `Huffman` codecs, `Http2.FrameReader`
+@ 0 4 0 13b86f274276fa1d1d94d97fa51ed1f6
++       `Stream`, `Frame`, `Event` and `Error`, the `Hpack` and `Hpack.Huffman` codecs,
++       `Http2.FrameReader` and `PseudoHeaders`, the `Http.Session` implementations and the
++       `httpUrlSessional` given which opens a session on a URL (`url.session: session ?=> …`).
++       Each has its own page.
 
 @ 0 1 0 189279173e75f7ad1c3e04c467dcb6ac
 +       `Connection#fetch` does all of this for an `Http.Request`, and `Http2.FrameReader` and
@@ -13,8 +16,10 @@ jiku 2 release
 +         with a `Http2.FrameReader`, which reassembles frames from a socket's arbitrary chunks.
 +     refer telekinesis.Http2.FrameReader
 
-@ 0 1 0 0cae8a63d1de98f61bf13e5c778d984a
-+         _the HTTP/2 operation failed because `reason`_. Raised by `Frame.decode`, `Http2.FrameReader`,
+@ 0 3 0 184d256135845632062c4fd85ade5519
++         _the HTTP/2 operation failed because `reason`_. Raised by `Frame.decode`,
++         `Http2.FrameReader`, `Hpack#decode`, `Hpack.Huffman.decode` and `PseudoHeaders` through a
++         `Tactic[Http2.Error]`, and by `Connection#fetch` for the exchange it drives. Inside a connection's reader
 
 @ 2 0 0 0f23b10ffcf89dd314f2f05ac3625377
 +   entry .FrameReader   reassembles whole HTTP/2 frames from a byte stream which arrives in arbitrary chunks
@@ -63,5 +68,35 @@ jiku 2 release
 +         before its payload is complete raises `Http2.Error` with reason `Truncated`; a stream
 +         ending between frames is `Unset`. Needs a `Tactic[Http2.Error]`. An update method.
 +
+
+@ 0 1 0 05a840856c6a73b5008373548dd9e2db
++   refer telekinesis.Hpack.Huffman
+
+@ 0 5 0 1d3302d8c721011b167e66507f2b5b07
++   entry .Huffman   the HPACK Huffman code: compresses and decompresses the strings of a header block
++     detail
++         The canonical code of RFC 7541 Appendix B, over the 256 byte values and an end-of-string
++         symbol. `Hpack` uses it for every name and value where it is shorter than the raw bytes;
++         a program needs it directly only to speak HPACK by hand.
+
+@ 0 4 0 078f461ccdaefdc813c52f4f63e68f20
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++         import codepages.asciiCodepage
+
+@ 0 12 0 01a10399a18f947003dfd6637266efa4
++         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])  // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                       // t"www.example.com"
++         ```
++     refer telekinesis.Hpack
++     entry .encode   Huffman-codes bytes, padding the final byte with one-bits
++         Most-significant bit first, with the last partial byte padded with the leading bits of the
++         end-of-string symbol, as the RFC requires. Never fails.
++     entry .decode   decodes a Huffman-coded string back to its bytes
++         Walks the bits against the code table, accepting and discarding the trailing padding.
++         Needs a `Tactic[Http2.Error]`, raised with reason `BadHuffman` for a run of more than 30
++         bits matching no symbol, or for padding which is eight bits or more or not all ones. The
++         decoder is a linear scan of the table per bit, so it is correct rather than fast.
 
 @ 0 46 0 0deefa37c86c5ba3051e9ccc759e225e

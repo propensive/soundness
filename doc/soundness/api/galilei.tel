@@ -380,28 +380,24 @@ entry .Drive   a Windows drive letter, the root of a `Path on Windows`
   detail
       `Drive('C')` is the root `C:\`. It is a serpentine `Root` whose plane is `Windows`, so
       `Drive('C') / "Windows"` is a Windows path, and it is what `Windows.eradicable` decodes
-      from the front of `C:\…`. Two drives are equal when their letters are. The package
-      defines `C` and `D` as the two commonest drives.
+      from the front of `C:\…`. Two drives are equal when their letters are. The companion
+      defines `Drive.C` and `Drive.D` as the two commonest drives.
 
       ```scala
       import soundness.*
 
       val system: Path on Windows = (Drive('C') / "Windows").on[Windows]
-      Drive('C') == C   // true
+      Drive('C') == Drive.C   // true
       ```
   refer galilei.Windows
-  refer galilei.C
   entry .apply   `Drive(letter)`: the drive with that letter
   entry .unapply   matches a drive, extracting its letter
+  entry .C   the drive `C:\`, as `Drive('C')`
+      The usual system drive, so that `Drive.C / "Windows"` reads as a Windows path.
+  entry .D   the drive `D:\`, as `Drive('D')`
   entry .submissible   lets a `Drive` be the root of a `Path on Windows` built with `/`
   entry #letter   the drive's letter
   entry #Plane   the plane a drive roots: `Windows`
-
-entry .C   the drive `C:\`, as `Drive('C')`
-    A top-level value for the usual system drive, so that `C / "Windows"` reads as a Windows
-    path.
-
-entry .D   the drive `D:\`, as `Drive('D')`
 
 entry .p   the `p"…"` interpolator: a path literal, checked and typed as the code compiles
     `p"/home/user/data.csv"` decodes its literal as a POSIX path and, failing that, as a

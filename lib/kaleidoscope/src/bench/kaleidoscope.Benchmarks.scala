@@ -42,6 +42,7 @@ import gossamer.*
 import hellenism.*, classloaders.threadContextClassloader
 import praxinoscope.*
 import probably.*
+import probably.Baseline.Compare.Min
 import proscenium.*
 import quantitative.*
 import sedentary.*

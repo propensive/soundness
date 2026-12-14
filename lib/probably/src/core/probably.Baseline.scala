@@ -43,6 +43,6 @@ object Baseline:
     case Geometric, Arithmetic
 
 case class Baseline
-  ( compare: Baseline.Compare = Mean,
-    metric:  Baseline.Metric  = Cadential,
+  ( compare: Baseline.Compare = Baseline.Compare.Mean,
+    metric:  Baseline.Metric  = Baseline.Metric.Cadential,
     mode:    Baseline.Mode    = Baseline.Mode.Geometric )

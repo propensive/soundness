@@ -842,6 +842,7 @@ object Http2:
               regular = true
               builder += entry.header
               val value = contentLength(entry.value.s)
+
               if value < 0 || length >= 0 && length != value then malformed = true
               else length = value
 
@@ -913,6 +914,7 @@ object Http2:
     update def body(slot: Int): Data =
       val bytes = bodies(slot)
       bodies(slot) = null
+
       if bytes == null then Array.unsafeFrozen(new scala.Array[Byte](0))
       else Array.unsafeFrozen(bytes)
 
@@ -1005,8 +1007,10 @@ object Http2:
         while offset < size do
           val part = (size - offset).min(peerFrame)
           val last = if offset + part == size then Flags.EndHeaders else 0
+
           if offset == 0 then frame(part, 0x1, flags | last, stream)
           else frame(part, 0x9, last, stream)
+
           java.lang.System.arraycopy(whole, offset, out, outLength, part)
           outLength += part
           offset += part
@@ -1121,8 +1125,10 @@ object Http2:
 
           if item.trailers then
             ensure(item.bytes.length)
+
             java.lang.System.arraycopy
               ( Array.unsafeJvm(item.bytes), 0, out, outLength, item.bytes.length )
+
             outLength += item.bytes.length
             queue.poll()
             continue = false

@@ -60,9 +60,6 @@ import murmuration.to
 // which takes the `Universal.toString` backdoor.
 private[galilei] def pathText(path: jnf.Path): Text = Universal.toString(path).tt
 
-final val C: Drive = Drive('C')
-final val D: Drive = Drive('D')
-
 extension (inline context: StringContext)
   transparent inline def p(): Path = ${galilei.internal.path('context)}
 

@@ -34,11 +34,11 @@ package soundness
 
 export
   galilei
-  . { accessed, Apfs, attribute, attributes, Attributed, BlockDevice, Btrfs, C, CharDevice,
+  . { accessed, Apfs, attribute, attributes, Attributed, BlockDevice, Btrfs, CharDevice,
       canonical, Cas, children, claim, CopyAttributes, copyInto, copyTo, created, CreateFlag,
       CreateParents,
       Creation, creation, CreationTimed,
-      D, delete, Edition, Ext4,
+      delete, Edition, Ext4,
       DeleteRecursively, DereferenceSymlinks, descendants, dir, Directory, Dos, Drive, Entry,
       entry, entryIdentity, executable, expanse, Explorable, existent, Fifo, file, File,
       FileOpenable,

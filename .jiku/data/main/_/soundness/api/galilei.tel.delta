@@ -1,5 +1,21 @@
 jiku 2 release
 
+@ 0 2 0 0728af091e2b023d187e78dd4291513f
++       from the front of `C:\…`. Two drives are equal when their letters are. The companion
++       defines `Drive.C` and `Drive.D` as the two commonest drives.
+
+@ 0 1 0 0dde39f73905e6ed1614848ebadb974f
++       Drive('C') == Drive.C   // true
+
+@ 0 1 0 0aa62458a394e1dc030eb101b357fb2d
+
+@ 1 0 0 10ef8faa1f6b7d3b0a20b871ca9aa655
++   entry .C   the drive `C:\`, as `Drive('C')`
++       The usual system drive, so that `Drive.C / "Windows"` reads as a Windows path.
++   entry .D   the drive `D:\`, as `Drive('D')`
+
+@ 0 6 0 148027bfa2feb7ea0c733e2c9e4bb883
+
 @ 0 1 0 11860e5a2070c733053ee0681f5ce8cc
 +       file.create[Ram](Ram.Flag.Size(16L)): ram ?=>
 

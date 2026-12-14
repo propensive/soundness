@@ -63,10 +63,10 @@ detail
       domain-socket client (`udsFetchable`, `udsHttpClient`,
       `requestTransmissible`).
     - `telekinesis.http2` — the HTTP/2 layer (JVM only): `Http2` with its `Connection`,
-      `Stream`, `Frame`, `Event` and `Error`, the `Hpack` and `Huffman` codecs, `Http2.FrameReader`
-      and `PseudoHeaders`, the `Http.Session` implementations and the `httpUrlSessional`
-      given which opens a session on a URL (`url.session: session ?=> …`). Each has its own
-      page.
+      `Stream`, `Frame`, `Event` and `Error`, the `Hpack` and `Hpack.Huffman` codecs,
+      `Http2.FrameReader` and `PseudoHeaders`, the `Http.Session` implementations and the
+      `httpUrlSessional` given which opens a session on a URL (`url.session: session ?=> …`).
+      Each has its own page.
     - `telekinesis.wasi` — `httpBackends.wasiHttp`, a backend over `wasi:http` for a Wasm
       component, `WasiHttpServer` for serving from one, and `wasiApis.wasiHttpApi`.
 
@@ -2264,9 +2264,9 @@ entry .Http2   the HTTP/2 engine: frames, HPACK-coded headers, and the client an
     entry #value   the parameter's value, as an unsigned 32-bit number in a `Long`
   entry .Error   raised for a malformed or protocol-violating HTTP/2 exchange, with a `Reason`
     detail
-        _the HTTP/2 operation failed because `reason`_. Raised by `Frame.decode`, `Http2.FrameReader`,
-        `Hpack#decode`, `Huffman.decode` and `PseudoHeaders` through a `Tactic[Http2.Error]`,
-        and by `Connection#fetch` for the exchange it drives. Inside a connection's reader
+        _the HTTP/2 operation failed because `reason`_. Raised by `Frame.decode`,
+        `Http2.FrameReader`, `Hpack#decode`, `Hpack.Huffman.decode` and `PseudoHeaders` through a
+        `Tactic[Http2.Error]`, and by `Connection#fetch` for the exchange it drives. Inside a connection's reader
         daemon the error tears that one connection down rather than escaping; an `https`
         session reports it as a `Connect.Error`.
     entry .Reason   why an HTTP/2 operation failed
@@ -2422,7 +2422,7 @@ entry .Hpack   an HPACK codec: compresses and decompresses HTTP/2 header blocks 
       `PseudoHeaders` arranges.
   refer telekinesis.Hpack.Entry
   refer telekinesis.Hpack.Table
-  refer telekinesis.Huffman
+  refer telekinesis.Hpack.Huffman
   refer telekinesis.Http2
   entry .apply   a fresh codec with an empty dynamic table, as `Hpack()` or `Hpack(maxTableSize)`
       The table's byte limit is 4096 by default, the protocol's initial `SETTINGS_HEADER_TABLE_SIZE`.
@@ -2484,29 +2484,29 @@ entry .Hpack   an HPACK codec: compresses and decompresses HTTP/2 header blocks 
       order given, so pseudo-headers must come first. An update method: the codec must be held
       exclusively.
 
-entry .Huffman   the HPACK Huffman code: compresses and decompresses the strings of a header block
-  detail
-      The canonical code of RFC 7541 Appendix B, over the 256 byte values and an end-of-string
-      symbol. `Hpack` uses it for every name and value where it is shorter than the raw bytes;
-      a program needs it directly only to speak HPACK by hand.
+  entry .Huffman   the HPACK Huffman code: compresses and decompresses the strings of a header block
+    detail
+        The canonical code of RFC 7541 Appendix B, over the 256 byte values and an end-of-string
+        symbol. `Hpack` uses it for every name and value where it is shorter than the raw bytes;
+        a program needs it directly only to speak HPACK by hand.
 
-      ```scala
-      import soundness.*
-      import strategies.throwUnsafely
-      import codepages.asciiCodepage
+        ```scala
+        import soundness.*
+        import strategies.throwUnsafely
+        import codepages.asciiCodepage
 
-      val coded: Data = Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
-      Huffman.decode(coded).utf8                                        // t"www.example.com"
-      ```
-  refer telekinesis.Hpack
-  entry .encode   Huffman-codes bytes, padding the final byte with one-bits
-      Most-significant bit first, with the last partial byte padded with the leading bits of the
-      end-of-string symbol, as the RFC requires. Never fails.
-  entry .decode   decodes a Huffman-coded string back to its bytes
-      Walks the bits against the code table, accepting and discarding the trailing padding.
-      Needs a `Tactic[Http2.Error]`, raised with reason `BadHuffman` for a run of more than 30
-      bits matching no symbol, or for padding which is eight bits or more or not all ones. The
-      decoder is a linear scan of the table per bit, so it is correct rather than fast.
+        val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])  // 12 bytes, from 15
+        Hpack.Huffman.decode(coded).utf8                                       // t"www.example.com"
+        ```
+    refer telekinesis.Hpack
+    entry .encode   Huffman-codes bytes, padding the final byte with one-bits
+        Most-significant bit first, with the last partial byte padded with the leading bits of the
+        end-of-string symbol, as the RFC requires. Never fails.
+    entry .decode   decodes a Huffman-coded string back to its bytes
+        Walks the bits against the code table, accepting and discarding the trailing padding.
+        Needs a `Tactic[Http2.Error]`, raised with reason `BadHuffman` for a run of more than 30
+        bits matching no symbol, or for padding which is eight bits or more or not all ones. The
+        decoder is a linear scan of the table per bit, so it is correct rather than fast.
 
 entry .PseudoHeaders   translates between `Http.Request`/`Http.Response` and HTTP/2 header blocks, in both directions
   detail
