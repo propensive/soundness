@@ -738,3 +738,76 @@ Either general vocabulary or a library's principal type: `Data`, `Builder`, `Cac
 `Job`, `Credential`, `Catalog`, `Message`, `Session`, `Stream`, `Task`, `Promise`, `Path`,
 `Root`, `Query`, `Record`, `Url`, `Origin`, `Range`, `Span`, `Theme`, `Point`, `Segment`,
 `Series`, `Scale`, `Table`, `Sheet`, `Watch`, `Volume`, `Variant`.
+
+## Tenth-pass review (2026-12-14)
+
+A rescan of the main sources: 2,144 top-level type and object names, 729 of them compound, of
+which 1,867 type-level names are exported into `package soundness` (2,008 at the ninth pass) and
+421 of those are compound. Fifteen compound exports arrived since the inventory was last
+regenerated; ten keep their compounds as specification or proper names (`AesCbcHmac`,
+`AesKeyWrap`, `RsaOaep`, `RsaPss`, `WebAuthn`, `KeyDerivation`, `PerfectHash`,
+`TypographicPoint`, `MustNotBeReserved`, `ByteOrder`), and five are candidates below.
+
+### Compound names to nest (R1), owner in the same component
+
+| current | proposed |
+|---|---|
+| `KotlinDialect`, `KotlinFacade`, `KotlinInvoke` | `Kotlin.Dialect`, `Kotlin.Facade`, `Kotlin.Invoke` (as `CHeader.Dialect`) |
+| `TypescriptDialect`, `WitDialect`, `WebIdlDialect` | `Typescript.Dialect`, `Wit.Dialect`, `WebIdl.Dialect` |
+| `JsInvoke`, `WasmInvoke` | `Js.Invoke`, `Wasm.Invoke` |
+| `Http2Machine`, `FrameReader` | `Http2.Machine`, `Http2.FrameReader` |
+| `PcmFlag`, `RamFlag` | `Pcm.Flag`, `Ram.Flag` |
+| `SignalResponse` | `Signal.Response` |
+| `TerminalBoard`, `InlineBoard` | `Board.Terminal`, `Board.Inline` |
+| `WritingBuilder`, `AsciiBuilder` | `Writing.Builder`, `Ascii.Builder` |
+| `Ipv4Subnet`, `Ipv6Subnet` | `Ipv4.Subnet`, `Ipv6.Subnet` |
+| `LinkEvent` | `Link.Event` |
+| `TelReader` | `Tel.Reader` |
+| `PlaceholderKind` | `Placeholder.Kind` |
+| `ProcessingPermit` | `Permit.Processing` |
+| `UniformDistribution`, `PolarGaussian` | `Distribution.Uniform`, `Gaussian.Polar` |
+| `ReflogEntry`, `FastForward`, `ResetMode` | `Git.ReflogEntry`, `Git.FastForward`, `Git.Reset.Mode` |
+| `CellRef` | `Sheet.Cell` |
+| `PropertyDef` | `Css.Property` |
+| `WebserverErrorPage` | `Httpd.ErrorPage` |
+| `NumberMode` | `Json.NumberMode` |
+| `ChannelLayout` | `Audio.ChannelLayout` |
+| `StressSearch` | `Stress.Search` |
+| `EncodingSanitizer` | `Encoding.Sanitizer` |
+| `TemperatureScale` | `Temperature.Scale` |
+| `LspSessional`, `GrpcSessional`, `WsSessional` | `Lsp.Sessional`, `Grpc.Sessional`, `Websocket.Sessional` |
+
+Not nested but unexported: `PixelOpaque`, `Rgb12Opaque`, `Rgb32Opaque`, holders of opaque
+types. Wanting a ruling: the `*Supervisor` family under `Supervisor`, and
+`DecodableManifest`/`EncodableManifest` under `Manifest`. A synonym: aviation's `Endianness` is
+the order of a date's fields, not of bytes (zephyrine's `ByteOrder`), and wants `Date.*`.
+Still R6: `CanvasHandle`, `CliEvent`, `TarBuilder`, `DnsLabel`, `OciImage`, `OciConfiguration`,
+`NativeInvoke`, `PanamaInvoke`, `ForeignBuffer`, `ForeignLibrary`.
+
+### R8 candidates
+
+Strong: probably's re-exported `Min`, `Mean`, `Max`, `Cadential`, `Temporal` (as
+`Arithmetic`); galilei's `C`, `D` → `Drive.*`; facsimile's `Annotation`, `Bookmark`, `Page`,
+`Print` → `Pdf.*`; yossarian's `Screen`, `Style` → `Pty.*`; telekinesis's `Huffman` →
+`Hpack.Huffman`; savagery's `Circle`, `Stop`, `Sweep`, `Stroke` → `Svg.*`; ultimatum's `Form`,
+`Focus`, `Fixture`, `Extent` and their satellites → `Tui.*`; octogenarian's `Commit` →
+`Git.Commit`; anthology's `Edge` → `Toolchain.Edge`; gesticulate's `Certain`, `Likely`,
+`Plausible` → `Detection.*`; aviation's `Frequency` → `Recurrence.Frequency`; harlequin's
+`Depth`, `Accent`, `Highlight` → `SourceCode.*`; stenography's `Imports`, `Bindings`,
+`Designator` → `Syntax.*`; gossamer's `Ltr`, `Rtl` → `Bidi.*`.
+
+Wanting a ruling: gastronomy `Provider`; coaxial `Control`; zephyrine `Format`, `Datum`,
+`Records`, `Credit`, `Spring`; exoskeleton `Status`, `Setting`, `Help`, `Install`, `Shell`,
+`Switch`; vivisection `Namer`, `Evaluator`, `Purview`; caduceus `Courier`, `Envelope`, `Sender`;
+tasseomancy `Ruler`, `Samples`, `Weighted`, `Noted`; phoenicia `Weight`, `Slant`, `Stretch`;
+ambience `Property`, `Variable`; graffiti's page archetypes; and the ninth pass's list.
+
+### Unexported but public
+
+punctuation's 29 Markdown parser builders (`punctuation.BlockBuilder.scala`) are public in
+`package punctuation`, and want `private[punctuation]`.
+
+### Rulings (2026-12-14)
+
+Kept top-level: hieroglyph's control characters (`Cr`, `Lf`, `Esc`, …), cataclysm's unit values
+and their `Css*` unit types, and xenophile's `Interface`, `Prototype`, `Dialect`, `Facade`.
