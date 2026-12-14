@@ -34,7 +34,14 @@ package querencia
 
 import soundness.*
 
+import environments.javaBaseEnvironment
 import htmlDoms.html4Transitional
+import logging.silentLogging
+import stdios.javaLangSystemStdio
+import strategies.throwUnsafely
+import systems.javaBaseSystem
+import termcaps.environmentTermcap
+import workingDirectories.javaBaseWorkingDirectory
 import html4Transitional.*
 
 // Querencia navigates the DOM (described by WebIDL) at compile time, builds a `Foreign.Expression`,
@@ -92,3 +99,62 @@ object Tests extends Suite("dom", m"Querencia tests"):
       test(m"a chained handler renders inside the rendered HTML"):
         Button(onclick = document.querySelector(t".x").click()).show
       . assert(_.contains(t"document.querySelector('.x').click()"))
+
+    // Each quote is compiled with Scala.js and linked as this suite is compiled, so what is
+    // tested here is a constant of this class. The scripts are run when Node.js is installed,
+    // which `make attest` does not require.
+    suite(m"Compiling quotes to JavaScript"):
+      val challenge: Javascript = Javascript.script:
+        '{java.lang.System.out.nn.println("Who's there?")}
+
+      val census: Javascript = Javascript.script:
+        '{
+          val name: Text = t"Horatio"
+          java.lang.System.out.nn.println(t"$name has ${name.length} letters".s)
+        }
+
+      val answer: Javascript = Javascript.module:
+        '{java.lang.System.out.nn.println("Nay, answer me")}
+
+      test(m"a quote compiles to a classic script"):
+        challenge.kind
+      . assert(_ == Javascript.Kind.Script)
+
+      test(m"a quote compiles to a module"):
+        answer.kind
+      . assert(_ == Javascript.Kind.Module)
+
+      test(m"a compiled script includes its string literals"):
+        challenge.source.contains(t"Who's there?")
+      . assert(_ == true)
+
+      test(m"a script has the JavaScript media type"):
+        challenge.mediaType.show
+      . assert(_ == t"text/javascript; charset=UTF-8")
+
+      if safely(sh"node --version".exec[Exit]()) != Exit.Ok
+      then Out.println(t"Node.js is not installed; skipping the tests which run a script.")
+      else
+        test(m"a compiled script runs"):
+          sh"node -e ${challenge.source}".exec[Text]().trim
+        . assert(_ == t"Who's there?")
+
+        test(m"a script which uses a Soundness library runs"):
+          sh"node -e ${census.source}".exec[Text]().trim
+        . assert(_ == t"Horatio has 7 letters")
+
+        test(m"a compiled module runs"):
+          sh"node --input-type=module -e ${answer.source}".exec[Text]().trim
+        . assert(_ == t"Nay, answer me")
+
+      test(m"a spliced value is rejected"):
+        JavascriptErrors.spliced.map(_.message)
+      . assert(_ == List("a value cannot yet be spliced into a quote which is compiled to JavaScript"))
+
+      test(m"a value from outside the quote is rejected"):
+        JavascriptErrors.outside.map(_.message)
+      . assert(_ == List("the quote refers to count, which is outside the quote"))
+
+      test(m"a quote is rejected when the build passes no JavaScript classpath"):
+        JavascriptErrors.unconfigured.map(_.message.contains("-Xmacro-settings:querencia.manifest"))
+      . assert(_ == List(true))

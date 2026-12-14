@@ -32,14 +32,44 @@
                                                                                                   */
 package querencia
 
-import anticipation.*
-import gossamer.*
-import xenophile.*
+import scala.quoted.*
 
-// Renders a `Foreign.Expression` (built by navigating the DOM) to JavaScript source. The output is
-// intended to sit inside an HTML event-handler attribute, so string literals use single quotes (to
-// nest cleanly inside the attribute's double quotes).
+import anticipation.*
+import gesticulate.*
+import gossamer.*
+import prepositional.*
+import turbulence.*
+import xenophile.*
+import zephyrine.*
+
 object Javascript:
+  // How a script is loaded: a classic script, which a `<script>` element or a service worker
+  // loads with no further ceremony, or an ECMAScript module.
+  enum Kind:
+    case Script, Module
+
+  // Compiles the quoted Scala to JavaScript with Scala.js, as the enclosing code is compiled,
+  // so the script is a constant of the compiled program. The quote may refer only to
+  // definitions of its own and to those of libraries which are compiled for Scala.js too: the
+  // build passes their classpath with `-Xmacro-settings:querencia.manifest=…`, and the
+  // compilation fails if it does not. Values cannot yet be spliced into the quote.
+  inline def script(inline body: Quotes ?=> Expr[Unit]): Javascript =
+    ${querencia.internal.compile('body, '{false})}
+
+  inline def module(inline body: Quotes ?=> Expr[Unit]): Javascript =
+    ${querencia.internal.compile('body, '{true})}
+
+  // Serve a script as an HTTP `text/javascript` response body (paired with the `Streamable`
+  // instance below).
+  given media: Javascript is Media:
+    extension (value: Javascript)
+      def mediaType: MediaType = media"text/javascript"(charset = "UTF-8")
+
+  given streamable: Javascript is Streamable by Text over Credit = script => Stream(script.source)
+
+  // Renders a `Foreign.Expression` (built by navigating the DOM) to JavaScript source. The output
+  // is intended to sit inside an HTML event-handler attribute, so string literals use single
+  // quotes (to nest cleanly inside the attribute's double quotes).
   def serialize(expression: Foreign.Expression): Text = expression match
     case Foreign.Expression.Reference(name) =>
       name
@@ -71,3 +101,6 @@ object Javascript:
       . replace("\r", "\\r").nn.tt
 
     t"'$escaped'"
+
+// A JavaScript program, as its source.
+case class Javascript(kind: Javascript.Kind, source: Text)
