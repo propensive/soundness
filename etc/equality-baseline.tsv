@@ -110,7 +110,7 @@ lib/punctuation/src/core/punctuation.EmphasisProcessor.scala	0	0	0	0	0	0	0	0	3
 lib/rudiments/src/core/rudiments.Atomic.scala	0	0	0	0	0	0	0	0	1
 lib/rudiments/src/core/rudiments.Sorting.scala	0	0	0	0	0	0	0	0	7
 lib/rudiments/src/core/rudiments.atomicMacros.scala	0	0	0	0	0	0	0	0	1
-lib/scintillate/src/server/scintillate.Reactor.scala	0	0	0	0	0	2	0	0	1
+lib/scintillate/src/server/scintillate.Reactor.scala	0	0	0	0	0	0	0	0	1
 lib/sedentary/src/core/sedentary.Bench.scala	3	0	0	0	0	0	0	0	0
 lib/sedentary/src/core/sedentary.Profile.scala	0	0	0	0	0	2	0	0	0
 lib/sedentary/src/core/sedentary.StressSearch.scala	0	0	0	0	0	2	0	0	0
