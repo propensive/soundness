@@ -67,6 +67,8 @@ object Aggregate:
     private def elements(value: self): Iterator[Any] =
       if value.isInstanceOf[MapTable[?, ?]]
       then scala.Universal.cast[MapTable[Any, Any]](value).iterator
+      else if value.isInstanceOf[ListCell[?]]
+      then ListCell.iterator(scala.Universal.cast[ListCell[Any]](value))
       else if value.isInstanceOf[Chain[?]]
       then scala.Universal.cast[Chain[Any]](value).iterator
       else scala.Universal.cast[sci.Iterable[Any]](value).iterator
