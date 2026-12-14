@@ -41,10 +41,14 @@ import scala.jdk.CollectionConverters.*
 import scala.quoted.*
 import scala.util.control.NonFatal
 
-import dotty.tools.dotc.{ast, config, core, interfaces, quoted as compilerQuoted, Driver}
+import dotty.tools.dotc.quoted as compilerQuoted
+import dotty.tools.dotc.{ast, config, core, interfaces, reporting, util, Driver}
 
 import anticipation.*
+import distillate.*
 import fulminate.*
+import prepositional.*
+import xenophile.*
 
 object internal:
   private val setting: String = "querencia.manifest="
@@ -64,6 +68,76 @@ object internal:
 
     Universal.cast[scala.quoted.runtime.QuoteUnpickler](quotes)
     . unpickleExprV2[Unit](strings, null, null)
+
+  // The name a script knows its spliced values by: an array, which the text put before the
+  // script binds, and which nothing outside the script can see.
+  private val values: String = "querenciaValues"
+
+  // Stands in a quote for a value spliced into it: `compile` puts it in place of the splice,
+  // and it expands in the Scala.js compilation into a read of that value from the script's
+  // array. Scala.js is not on the classpath of the JVM compilation of this file, so its
+  // dynamic selections are found by name where the macro runs.
+  inline def spliced[value](inline index: Int): value = ${splicedMacro[value]('index)}
+
+  def splicedMacro[value: Type](index: Expr[Int])(using quotes: Quotes): Expr[value] =
+    import quotes.reflect.*
+
+    def method(owner: Symbol): Symbol =
+      val found = owner.methodMember("selectDynamic")
+      if found.isEmpty then halt(m"Scala.js is not on the classpath") else found.head
+
+    val global: Symbol = Symbol.requiredModule("scala.scalajs.js.Dynamic.global")
+    val dynamic: Symbol = Symbol.requiredClass("scala.scalajs.js.Dynamic")
+    def text(value: String): Term = Literal(StringConstant(value))
+    val array: Term = Apply(Ref(global).select(method(global)), List(text(values)))
+    val name: String = java.lang.Integer.toString(index.valueOrAbort).nn
+    val element: Expr[Any] = Apply(array.select(method(dynamic)), List(text(name))).asExpr
+
+    Expr.summon[value is Decodable in Js] match
+      case Some(decodable) =>
+        // The instance found has a type of its own, whose `Self` is not seen to be `value`.
+        ' {
+            val decoder: value is Decodable in Js = $decodable
+            decoder.decoded(Js($element))
+          }
+
+      case _ =>
+        halt(m"a spliced value has no way to be read from JavaScript")
+
+  // A value as JSON. Only the carriers of `Encodable in Js` which are JSON values themselves
+  // can be written.
+  def literal(value: Js): String = scala.compiletime.asMatchable(value.value) match
+    case value: String =>
+      val builder: java.lang.StringBuilder = java.lang.StringBuilder("\"")
+
+      value.chars.nn.forEach: char =>
+        if char == '"' then builder.append("\\\"")
+        else if char == '\\' then builder.append("\\\\")
+        else if char < ' ' || char == '<' || char == 0x2028 || char == 0x2029
+        then builder.append("\\u").nn.append(ju.HexFormat.of().nn.toHexDigits(char.toChar))
+        else builder.append(char.toChar)
+
+      builder.append("\"").nn.substring(0).nn
+
+    case value: (Boolean | Byte | Short | Int | Double) =>
+      Universal.toString(value)
+
+    case value =>
+      panic(m"a value which is not a string, number or boolean cannot be spliced")
+
+  // The script with its spliced values: the linked code never changes, and reads the values
+  // from an array which is parsed, as JSON, by the browser. A classic script is made the body
+  // of a function, so that the array is not a global of the page.
+  def assemble(module: Boolean, code: String, literals: List[String]): Text =
+    if literals.isEmpty then code.tt else
+      // The JSON is the content of a JavaScript string, in which its own quotes and
+      // backslashes are escaped again.
+      val json: String = literals.mkString("[", ",", "]")
+      val string: String = json.replace("\\", "\\\\").nn.replace("\"", "\\\"").nn
+      val parse: String = "JSON.parse(\""+string+"\")"
+
+      if module then ("const "+values+" = "+parse+";\n"+code).tt
+      else ("(("+values+") => {\n"+code+"\n})("+parse+");\n").tt
 
   // What the build passes for a module which compiles quotes to JavaScript: the classpath its
   // dependencies have when compiled for Scala.js, the compiler options a quote's inline
@@ -87,10 +161,42 @@ object internal:
         else if key == "option" then options.add(value)
         else if key == "cache" then caches.add(value)
 
+    // The files the classpath has, by their paths within its entries.
+    lazy val files: ju.Set[String] =
+      val names: ju.HashSet[String] = ju.HashSet()
+
+      def add(root: jnf.Path): Unit =
+        val found = jnf.Files.walk(root).nn
+
+        try
+          val paths = found.map[String]: file =>
+            Universal.toString(root.relativize(file.nn)).replace('\\', '/').nn
+
+          names.addAll(paths.nn.toList)
+
+        finally found.close()
+
+      classpath.forEach: entry =>
+        val root: jnf.Path = jnf.Path.of(entry.nn).nn
+
+        if jnf.Files.isDirectory(root) then add(root)
+        else if jnf.Files.isRegularFile(root) then
+          val archive = jnf.FileSystems.newFileSystem(root).nn
+
+          try add(archive.getPath("/").nn) finally archive.close()
+
+      names
+
+  // Reading a classpath takes long enough to be done once for each manifest; a manifest's name
+  // changes whenever its content does.
+  private val manifests: ju.concurrent.ConcurrentHashMap[String, Manifest] =
+    ju.concurrent.ConcurrentHashMap()
+
   def compile(body: Expr[Quotes ?=> Expr[Unit]], module: Expr[Boolean])(using quotes: Quotes)
   :   Expr[Javascript] =
 
     import ast.tpd
+    import ast.tpd.{appliedTo, appliedToType, changeOwner, select}
     import core.Contexts.Context
     import core.Symbols.Symbol
     import config.Settings.Setting.value
@@ -119,7 +225,25 @@ object internal:
       if quotes0.size != 1
       then halt(m"the code to compile to JavaScript must be written as a single quote, `'{…}`")
 
-      val quote: tpd.Tree = quotes0.get(0).nn.body
+      val written: tpd.Tree = quotes0.get(0).nn.body
+      val extent: util.SourcePosition = quotes0.get(0).nn.sourcePos
+
+      // The position in the source being compiled which a diagnostic of the second compiler
+      // has, if it is within the quote; the stub which that compiler is given has no source
+      // worth showing.
+      def locate(diagnostic: interfaces.Diagnostic): util.SourcePosition | Null =
+        val found = diagnostic.position.nn
+
+        if !found.isPresent || !extent.exists then null else
+          val position = found.get.nn
+          // A pickled position names its source relative to the compiler's source root.
+          val path = jnf.Path.of(position.source.nn.path.nn).nn.normalize.nn
+          val here = jnf.Path.of(extent.source.path).nn.toAbsolutePath.nn.normalize.nn
+
+          if !here.endsWith(path) || position.start < extent.start || position.end > extent.end
+          then null
+          else util.SourcePosition(extent.source, util.Spans.Span(position.start, position.end))
+
       val defined: ju.HashSet[Symbol] = ju.HashSet()
 
       val definitions = new tpd.TreeTraverser:
@@ -131,32 +255,50 @@ object internal:
 
           traverseChildren(tree)
 
-      definitions.traverse(quote)
+      definitions.traverse(written)
+
+      // A symbol of the quote's own: one it defines, or, as a parameter of a type within it has
+      // no definition to be found, one whose position is within it.
+      def local(symbol: Symbol): Boolean =
+        val within: Boolean = symbol.span.exists && extent.span.contains(symbol.span)
+        defined.contains(symbol) || symbol.source == extent.source && within
+
+      // Whether an identifier, which has no prefix written, needs a value of the code around
+      // the quote: a local value, or a member of a class which is not an object. An identifier
+      // the compiler wrote for a member of an object has that object as its prefix.
+      def enclosed(tree: tpd.Ident): Boolean = tree.tpe match
+        case reference: core.Types.NamedType =>
+          reference.prefix match
+            case core.Types.NoPrefix         => true
+            case prefix: core.Types.ThisType => !prefix.cls.isStaticOwner && !local(prefix.cls)
+            case _                           => false
+
+        case _ =>
+          false
 
       // The quote is compiled again, elsewhere, so it may refer only to what is found there:
       // not to a value of the code around it, nor to a definition of the module it is in.
       val references = new tpd.TreeTraverser:
         def traverse(tree: tpd.Tree)(using Context): Unit =
           tree match
+            // What a splice contains is code around the quote, and is checked as it is embedded.
             case splice: tpd.Splice =>
-              halt
-                ( m"a value cannot yet be spliced into a quote which is compiled to JavaScript",
-                  position(splice) )
+              ()
 
             case tree: tpd.This
-              if !tree.symbol.isStaticOwner && !defined.contains(tree.symbol) =>
+              if !tree.symbol.isStaticOwner && !local(tree.symbol) =>
               val name = tree.symbol.name.show.tt
 
               halt
                 ( m"the quote refers to an instance of $name, which is outside the quote",
                   position(tree) )
 
-            case tree: tpd.RefTree if tree.symbol.exists && !defined.contains(tree.symbol) =>
+            case tree: tpd.RefTree if tree.symbol.exists && !local(tree.symbol) =>
               val symbol = tree.symbol
               val name = symbol.name.show.tt
 
               tree match
-                case _: tpd.Ident if !symbol.isStatic =>
+                case tree: tpd.Ident if !symbol.isStatic && enclosed(tree) =>
                   halt(m"the quote refers to $name, which is outside the quote", position(tree))
 
                 case _ =>
@@ -172,9 +314,88 @@ object internal:
             case _ =>
               ()
 
-          traverseChildren(tree)
+          tree match
+            case _: tpd.Splice => ()
+            case _             => traverseChildren(tree)
 
-      references.traverse(quote)
+      references.traverse(written)
+
+      // A splice is a value of the code around the quote, which that code encodes when the
+      // script is made. In the quote, a read of that value from the script takes its place.
+      val embed: Symbol =
+        core.Symbols.requiredModule("querencia.Javascript").requiredMethod("embed")
+
+      val conversion: Symbol =
+        core.Symbols.requiredPackage("querencia.embeddings").requiredMethod("scriptEmbedding")
+
+      // The conversion, or what `soundness.embeddings` exports it as, which is another method
+      // with the same parameters.
+      def converts(symbol: Symbol): Boolean =
+        symbol == conversion || symbol.is(core.Flags.Exported) && symbol.name == conversion.name
+
+      val hole: Symbol = core.Symbols.requiredModule("querencia.internal").requiredMethod("spliced")
+      val embedded: ju.ArrayList[Expr[String]] = ju.ArrayList()
+
+      // The method a tree applies, and every argument it is applied to.
+      def application(tree: tpd.Tree): (Symbol, List[tpd.Tree]) = tree match
+        case tpd.Apply(function, arguments) =>
+          val (symbol, earlier) = application(function)
+          (symbol, earlier ++ arguments)
+
+        case tpd.TypeApply(function, _)     => application(function)
+        case tpd.Inlined(_, Nil, expansion) => application(expansion)
+        case tpd.Typed(expression, _)       => application(expression)
+        case tpd.Block(Nil, expression)     => application(expression)
+
+        case tpd.Select(qualifier, name) if name == core.StdNames.nme.apply =>
+          application(qualifier)
+
+        case _ =>
+          (tree.symbol, Nil)
+
+      val embedder = new tpd.TreeMap:
+        override def transform(tree: tpd.Tree)(using Context): tpd.Tree = tree match
+          case splice: tpd.Splice =>
+            val (closure: Symbol, body: tpd.Tree) = splice.expr match
+              case tpd.Block(definitions, _: tpd.Closure) if definitions.length == 1 =>
+                definitions.head match
+                  case definition: tpd.DefDef => (definition.symbol, definition.rhs)
+                  case _                      => (core.Symbols.NoSymbol, splice.expr)
+
+              case other =>
+                (core.Symbols.NoSymbol, other)
+
+            val (symbol, arguments) = application(body)
+
+            val (value: tpd.Tree, encodable: tpd.Tree) =
+              if symbol == embed && arguments.length == 4 then (arguments(0), arguments(1))
+              else if converts(symbol) && arguments.length == 4
+              then (arguments(3), arguments(0))
+              else halt
+                ( m"""
+                    only a value may be spliced into a quote which is compiled to JavaScript,
+                    with `Javascript.embed` or by importing `embeddings.scriptEmbedding`
+                  """,
+                  position(splice) )
+
+            def moved(tree: tpd.Tree): tpd.Tree =
+              if closure.exists then tree.changeOwner(closure, context.owner) else tree
+
+            val encoded: tpd.Tree =
+              moved(encodable).select(core.Names.termName("encoded")).appliedTo(moved(value))
+
+            val js: Expr[Js] = Universal.cast[quotes.reflect.Term](encoded).asExprOf[Js]
+            val index: Int = embedded.size
+            embedded.add('{querencia.internal.literal($js)})
+
+            tpd.ref(hole).appliedToType(splice.tpe.widen)
+            . appliedTo(tpd.Literal(core.Constants.Constant(index)))
+            . withSpan(splice.span)
+
+          case _ =>
+            super.transform(tree)
+
+      val quote: tpd.Tree = embedder.transform(written)
 
       val manifest: Manifest =
         val settings: List[String] = value(context.settings.XmacroSettings)
@@ -183,8 +404,11 @@ object internal:
           case Some(found) =>
             val path = found.substring(setting.length).nn
 
-            if jnf.Files.isRegularFile(jnf.Path.of(path)) then Manifest(path) else halt:
-              m"the JavaScript classpath manifest ${path.tt} does not exist"
+            if !jnf.Files.isRegularFile(jnf.Path.of(path))
+            then halt(m"the JavaScript classpath manifest ${path.tt} does not exist")
+
+            if manifests.size > 8 then manifests.clear()
+            manifests.computeIfAbsent(path, key => Manifest(key.nn)).nn
 
           case _ =>
             halt:
@@ -194,12 +418,58 @@ object internal:
                 which the `Scripted` trait of the Soundness build adds
               """
 
+      // A dependency which is not compiled for Scala.js is on the classpath here, but not on
+      // the JavaScript classpath, where the second compiler would fail to find it.
+      val available = new tpd.TreeTraverser:
+        def traverse(tree: tpd.Tree)(using Context): Unit =
+          tree match
+            case tree: tpd.RefTree if tree.symbol.exists && !local(tree.symbol) =>
+              val symbol = tree.symbol
+              val owner = symbol.topLevelClass
+
+              val scala: Boolean =
+                owner.exists && !symbol.is(core.Flags.Package) && !owner.is(core.Flags.JavaDefined)
+
+              if scala && owner.associatedFile != null then
+                val file: String = owner.fullName.mangledString.replace('.', '/').nn
+
+                val name: String =
+                  if file.endsWith("$") then file.substring(0, file.length - 1).nn else file
+
+                // A class which Scala 2 compiled has no TASTy.
+                val found: Boolean =
+                  List(".tasty", ".sjsir", ".class").exists: extension =>
+                    manifest.files.contains(name+extension)
+
+                if !found then
+                  val shown = owner.showFullName.tt
+
+                  halt
+                    ( m"""
+                        the quote refers to $shown, which is not on the JavaScript classpath; a
+                        quote may refer only to a dependency which is compiled for Scala.js
+                      """,
+                      position(tree) )
+
+            case _ =>
+              ()
+
+          traverseChildren(tree)
+
+      available.traverse(quote)
+
       val pickled: List[String] =
-        try compilerQuoted.PickledQuotes.pickleQuote(tpd.Inlined(tpd.EmptyTree, Nil, quote))
+        try
+          compilerQuoted.PickledQuotes.pickleQuote:
+            tpd.Inlined(tpd.EmptyTree, Nil, quote).withSpan(quote.span)
+
         catch case NonFatal(error) =>
           halt(m"the quote could not be pickled: ${Universal.toString(error).tt}")
 
-      if pickled.isEmpty then halt(m"the quote could not be pickled")
+      // A quote is not pickled once the compilation has an error, which has been reported.
+      if pickled.isEmpty then
+        if context.reporter.hasErrors then throw scala.quoted.runtime.StopMacroExpansion()
+        else halt(m"the quote could not be pickled")
 
       // The pickled quote includes its positions, so a script is linked again when the code
       // above its quote changes. The manifest's name changes whenever its content does.
@@ -248,10 +518,11 @@ object internal:
               . flatten
 
             val errors: ju.ArrayList[String] = ju.ArrayList()
+            val diagnostics: ju.ArrayList[interfaces.Diagnostic] = ju.ArrayList()
 
             val reporter: interfaces.SimpleReporter = diagnostic =>
               if diagnostic.nn.level == interfaces.Diagnostic.ERROR
-              then errors.add(diagnostic.nn.message)
+              then diagnostics.add(diagnostic.nn)
 
             // [construction-fresh] the compiler is not capture-checked, so wants an array which
             // is pure; this one is fresh, and is not written to again
@@ -260,11 +531,26 @@ object internal:
 
             Driver().process(frozen, reporter, null)
 
+            // The quote was pickled with its positions, so an error the second compiler finds
+            // in it is at a position in the source being compiled here, and is reported there.
+            diagnostics.forEach: diagnostic =>
+              val message: String = diagnostic.nn.message.nn
+
+              locate(diagnostic.nn) match
+                case position: util.SourcePosition =>
+                  val text = "the quote could not be compiled for JavaScript: "+message
+                  context.reporter.report(reporting.Diagnostic.Error(text, position))
+
+                case _ =>
+                  errors.add(message)
+
             if !errors.isEmpty then halt:
               m"""
                 the quote could not be compiled for JavaScript:
                 ${java.lang.String.join("\n", errors).nn.tt}
               """
+
+            if !diagnostics.isEmpty then throw scala.quoted.runtime.StopMacroExpansion()
 
             val linked: String | Null = Linker.link(classes, manifest.classpath, isModule, errors)
 
@@ -283,15 +569,28 @@ object internal:
             jnf.Files.walk(work).nn.sorted(ju.Comparator.reverseOrder()).nn.forEach: file =>
               jnf.Files.deleteIfExists(file)
 
-      val builder: Expr[java.lang.StringBuilder] =
-        scala.Range(0, source.length, chunkSize).foldLeft('{java.lang.StringBuilder()}):
-          (builder, index) =>
-            val chunk: Expr[String] =
-              Expr(source.substring(index, scala.math.min(index + chunkSize, source.length)).nn)
+      val chunks: List[Expr[String]] =
+        scala.Range(0, source.length, chunkSize).toList.map: index =>
+          Expr(source.substring(index, scala.math.min(index + chunkSize, source.length)).nn)
 
-            '{$builder.append($chunk).nn}
+      // The chunks are appended by one statement each: as one expression, a large script would
+      // be nested more deeply than the compiler can type.
+      ' {
+          val builder: java.lang.StringBuilder = java.lang.StringBuilder(${Expr(source.length)})
 
-      '{Javascript($kind, $builder.substring(0).nn.tt)}
+          $ {
+              Expr.block
+                ( chunks.map { chunk => '{builder.append($chunk); ()} },
+                  ' {
+                      Javascript
+                        ( $kind,
+                          querencia.internal.assemble
+                            ( ${Expr(isModule)},
+                              builder.substring(0).nn,
+                              ${Expr.ofList(embedded.asScala.toList)} ) )
+                    } )
+            }
+        }
 
   // The Scala.js linker, which need only be on the classpath of a compilation which links.
   object Linker:

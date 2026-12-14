@@ -34,3 +34,6 @@ package soundness
 
 export querencia.{Browser, Javascript}
 export querencia.Browser.{document, window}
+
+package embeddings:
+  export querencia.embeddings.scriptEmbedding

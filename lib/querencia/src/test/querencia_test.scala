@@ -116,6 +116,23 @@ object Tests extends Suite("dom", m"Querencia tests"):
       val answer: Javascript = Javascript.module:
         '{java.lang.System.out.nn.println("Nay, answer me")}
 
+      val ghost: Text = t"the \"King\" </script> walks \\ again"
+      val hour: Int = 12
+
+      def hail(name: Text): Javascript = Javascript.script:
+        '{java.lang.System.out.nn.println("Hail, "+${Javascript.embed(name)}.s)}
+
+      val sighting: Javascript = Javascript.script:
+        ' {
+            val seen: Text = ${Javascript.embed(ghost)}
+            val time: Int = ${Javascript.embed(hour)}
+            java.lang.System.out.nn.println(t"$seen at ${time + 1}".s)
+          }
+
+      val vigil: Javascript =
+        import embeddings.scriptEmbedding
+        Javascript.module('{java.lang.System.out.nn.println($ghost.s)})
+
       test(m"a quote compiles to a classic script"):
         challenge.kind
       . assert(_ == Javascript.Kind.Script)
@@ -147,9 +164,26 @@ object Tests extends Suite("dom", m"Querencia tests"):
           sh"node --input-type=module -e ${answer.source}".exec[Text]().trim
         . assert(_ == t"Nay, answer me")
 
-      test(m"a spliced value is rejected"):
-        JavascriptErrors.spliced.map(_.message)
-      . assert(_ == List("a value cannot yet be spliced into a quote which is compiled to JavaScript"))
+        test(m"a script reads the values spliced into it"):
+          sh"node -e ${sighting.source}".exec[Text]().trim
+        . assert(_ == t"the \"King\" </script> walks \\ again at 13")
+
+        test(m"one compiled script takes different values"):
+          List(t"Marcellus", t"Bernardo").map: name =>
+            sh"node -e ${hail(name).source}".exec[Text]().trim
+        . assert(_ == List(t"Hail, Marcellus", t"Hail, Bernardo"))
+
+        test(m"a module reads a value spliced by conversion"):
+          sh"node --input-type=module -e ${vigil.source}".exec[Text]().trim
+        . assert(_ == t"the \"King\" </script> walks \\ again")
+
+      test(m"a spliced string cannot close a script element"):
+        sighting.source.contains(t"</script>")
+      . assert(_ == false)
+
+      test(m"a splice of anything but a value is rejected"):
+        JavascriptErrors.spliced.map(_.message.contains("only a value may be spliced"))
+      . assert(_ == List(true))
 
       test(m"a value from outside the quote is rejected"):
         JavascriptErrors.outside.map(_.message)

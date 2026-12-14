@@ -35,6 +35,8 @@ package querencia
 import scala.quoted.*
 
 import anticipation.*
+import distillate.*
+import fulminate.*
 import gesticulate.*
 import gossamer.*
 import prepositional.*
@@ -52,12 +54,26 @@ object Javascript:
   // so the script is a constant of the compiled program. The quote may refer only to
   // definitions of its own and to those of libraries which are compiled for Scala.js too: the
   // build passes their classpath with `-Xmacro-settings:querencia.manifest=…`, and the
-  // compilation fails if it does not. Values cannot yet be spliced into the quote.
+  // compilation fails if it does not. A value of the code around the quote is spliced into it
+  // with `embed`, and is written into the script when the script is made, not when it is
+  // compiled.
   inline def script(inline body: Quotes ?=> Expr[Unit]): Javascript =
     ${querencia.internal.compile('body, '{false})}
 
   inline def module(inline body: Quotes ?=> Expr[Unit]): Javascript =
     ${querencia.internal.compile('body, '{true})}
+
+  // Splices a value of the code around a quote into a script: `${Javascript.embed(name)}`.
+  // The value crosses as JSON which the browser parses itself, so the script carries no
+  // parser. This is only ever read by `script` and `module`, which find it in the quote and
+  // compile it away, so it is never called.
+  def embed[value](value: value)
+    ( using encodable: value is Encodable in Js,
+            decodable: value is Decodable in Js,
+            quotes:    Quotes )
+  :   Expr[value] =
+
+    panic(m"a value was embedded in a quote which was not compiled to JavaScript")
 
   // Serve a script as an HTTP `text/javascript` response body (paired with the `Streamable`
   // instance below).
@@ -104,3 +120,12 @@ object Javascript:
 
 // A JavaScript program, as its source.
 case class Javascript(kind: Javascript.Kind, source: Text)
+
+package embeddings:
+  // Lets a value be spliced as `$name` rather than `${Javascript.embed(name)}`.
+  given scriptEmbedding: [value]
+  =>  ( encodable: value is Encodable in Js, decodable: value is Decodable in Js )
+  =>  Quotes
+  =>  Conversion[value, Expr[value]] =
+
+    Javascript.embed(_)

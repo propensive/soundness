@@ -3921,8 +3921,8 @@ object xenophile extends Library:
     def mvnDeps = Seq(mvn"org.jetbrains.kotlin:kotlin-stdlib:2.4.10")
 
 object querencia extends Library:
-  object core extends Component(xenophile.webidl, honeycomb.core, hypotenuse.core, gossamer.core,
-    prepositional.core, vacuous.core, hellenism.core):
+  object core extends Component(xenophile.webidl, xenophile.js, honeycomb.core, hypotenuse.core,
+    gossamer.core, prepositional.core, vacuous.core, hellenism.core):
     override def scalaNative = false // browser DOM via honeycomb + hellenism (JVM/JS-only)
     // `Javascript.script` compiles and links a quote as the code around it is compiled, so the
     // compiler and the Scala.js linker are needed to compile it, and by nothing which runs.
