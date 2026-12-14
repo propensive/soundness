@@ -35,12 +35,16 @@ package enigmatic
 import scala.annotation.targetName
 
 import anticipation.*
+import gastronomy.Permit
 import gastronomy.ProcessingPermit
 import gastronomy.Signing
 import prepositional.*
 
 object SymmetricKey:
-  def generate[cipher <: Cipher & Symmetric]()(using cipher: cipher, cloak: Cloak^)
+  // Making a key for a weak cipher needs the permit that using it needs: a key which may
+  // not be used should not be created, stored or sent either.
+  def generate[cipher <: Cipher & Symmetric]()
+    ( using cipher: cipher, cloak: Cloak^, erased weakness: Permit[Weakness[cipher]] )
   :   Cloaked[SymmetricKey[cipher], {cloak}] =
 
     // `Cloak.cloak` zeroes the array it is given, so it gets its own exclusive copy of the
