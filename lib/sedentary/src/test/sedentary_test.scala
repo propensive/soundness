@@ -125,6 +125,16 @@ object Tests extends Suite("bench", m"Sedentary Tests"):
               List(t"slow"),
               List((t"x", List(t"1", t"2")), (t"y", List(t"10", t"20"))) ) )
 
+    // An anchor is found among an axis's values by the `Discernible` instance of their type,
+    // and only among values of its own type: a `Text` is not looked for among `Int`s.
+    test(m"a baseline is found among the values of its own type"):
+      val anchor: Optional[Text] = t"Hamlet"
+
+      ( Bench.Plan.anchored(anchor, List(t"Lear", t"Hamlet")),
+        Bench.Plan.anchored(anchor, List(1, 2)),
+        Bench.Plan.anchored(anchor, List(t"Lear")) )
+    . assert(_ == (t"Hamlet", Unset, Unset))
+
     test(m"a listing reports a stress sweep's emergent axis with its bounds"):
       given runner: Runner[Unit] = listing()
       given strains: Inclusion[Unit, Strain] = (_, _, _, _) => ()
