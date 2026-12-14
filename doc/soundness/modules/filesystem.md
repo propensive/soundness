@@ -227,7 +227,9 @@ target.create[File](): handle ?=>
 
 A *scratch* directory is created and removed by its scope, whether the scope succeeds or
 fails. A scratch *file* is likewise, for a throwaway index or a test fixture. Its handle also
-knows its `path`, for whatever must be told where the file is:
+knows its `path`, for whatever must be told where the file is. The handle cannot leave the scope,
+but the path is a value and can. Once the scope has ended, it names a file which has been
+deleted:
 
 ```scala fuel
 run

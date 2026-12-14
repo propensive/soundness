@@ -1,0 +1,8 @@
+jiku 2 language
+
+!       `worker.bind(f)` is `async(f(worker.join()).join())`, the monadic bind over tasks; `Task.monad`
+!       is the `mercator.Monad[Task]` built from it.
+@ 0 1 0 0778b4e18d8816840858704e6ac3a0a6
++     detail
++         `worker.bind(f)` équivaut à `async(f(worker.join()).join())`, le bind monadique sur les
++         tâches ; `Task.monad` est la `mercator.Monad[Task]` construite à partir de lui.

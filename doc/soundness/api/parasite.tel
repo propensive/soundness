@@ -683,8 +683,7 @@ entry .Worker   a task as a monitor: the node of the tree a spawned body runs un
       which joins this one and transforms its result. The function may capture only what a
       task body may. Needs a `Monitor` and a `Probate.Shared`.
   entry #bind   a task which runs a task-producing function on this worker's result and joins it
-      `worker.bind(f)` is `async(f(worker.join()).join())`, the monadic bind over tasks; `Task.monad`
-      is the `mercator.Monad[Task]` built from it.
+      `worker.bind(f)` is `async(f(worker.join()).join())`, the monadic bind over tasks.
   entry #cancel   cancels the worker: interrupts its strand, marks it canceled and waits for the strand to end
       A worker which has already completed or failed is unaffected, and canceling a canceled
       worker simply waits for it. The cancellation effects fire exactly once, and only after
@@ -897,9 +896,9 @@ entry .Task   the handle on a spawned computation, awaited for its result
 
       Tasks compose: `map` and `bind` derive one task from another, a `List[Task[result]]`'s
       `sequence` is one task of all their results in order, a collection's `race()` is the first
-      result with the rest canceled, and `Task.monad` makes `Task` a `mercator.Monad`. A task
-      handle is a shared capability which captures its monitor, so it cannot leave the
-      `supervise` block it was spawned in.
+      result with the rest canceled. A task handle is a shared capability which captures its
+      monitor, so it cannot leave the `supervise` block it was spawned in. That is why `Task` is
+      not a `mercator.Monad`, whose type constructor is pure: `Task.tracked` says so.
   refer parasite.async
   refer parasite.Worker
   refer parasite.Async
@@ -915,10 +914,10 @@ entry .Task   the handle on a spawned computation, awaited for its result
         first context parameter: `producer.transfer: (producer, _, _) ?=> producer().put(…)`.
         It is constructed only by `transfer`.
     entry #apply   the resource, as a fresh exclusive reference on each access
-  entry .monad   the `mercator.Monad[Task]`, so tasks compose with the generic monadic combinators
-      Needs a `Monitor` and a `Probate.Shared` in scope when resolved: `point` is `async`, `bind`
-      is `Task#bind` and `apply` (map) is `Task#map`. The tasks it produces are bound and
-      awaited within the same monitor scope.
+  entry .tracked   the `Monad.Tracked[Task]`: a task's handle is a capability, so `Task` has no `Monad`
+      A `mercator.Monad` could not record what a task captures, and a task composed through one
+      could leave its supervisor. With this in scope, `tasks.sequence` is `.sequence` below and
+      not mercator's.
   entry .sleep   a task which completes after a duration or at an instant: the monadic `snooze`
       `Task.sleep(0.5*Second)` is `async(snooze(time))`, for composition with `bind`/`map`
       without suspending the calling strand; any `Schedulable` is accepted. Needs a `Monitor`,

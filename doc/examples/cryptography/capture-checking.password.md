@@ -17,12 +17,12 @@ frame
       def reveal(password: Password) = password.uncloak(cleartext)
 frame
   label A fact about it, computed inside
-  highlight cleartext.chars.length
+  highlight cleartext.length
   code
       import cloaks.heapCloak
 
       def strength(password: Password): Int =
-        password.uncloak(cleartext.chars.length)
+        password.uncloak(cleartext.length)
 ##
 ```
 

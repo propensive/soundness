@@ -1,8 +1,9 @@
 # A scratch directory cannot be kept
 
 A directory opened as `Scratch` is created for a block and deleted when the block ends. Its handle
-is the only way to reach anything inside it, and the handle cannot be returned, so no part of
-the program is left holding a directory which is no longer there.
+is how the block reads and writes what is inside it, and the handle cannot be returned, so no
+part of the program is left holding an open directory which is no longer there. A path is only a
+value: one which the block returns names nothing once the directory has been deleted.
 
 ```scala fuel
 compile
