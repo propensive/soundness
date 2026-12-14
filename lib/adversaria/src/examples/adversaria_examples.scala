@@ -35,13 +35,13 @@ package adversaria
 import soundness.*
 
 final case class ident() extends StaticAnnotation
-final case class unique() extends StaticAnnotation derives Discernible
-final case class number(number: Int) extends StaticAnnotation derives Discernible
-final case class ref(x: Int) extends StaticAnnotation derives Discernible
+final case class unique() extends StaticAnnotation
+final case class number(number: Int) extends StaticAnnotation
+final case class ref(x: Int) extends StaticAnnotation
 
 // A type-parameterized annotation, used to check that adversaria can read and
 // filter annotations by their type argument (e.g. `@marker[Person]`).
-final case class marker[topic](id: Int) extends StaticAnnotation derives Discernible
+final case class marker[topic](id: Int) extends StaticAnnotation
 
 case class Marked
   ( @marker[Person](1) @marker[Play](2) one: Int,

@@ -99,7 +99,7 @@ object Tests extends Suite("rpc", m"Obligatory Tests"):
         Chain(Data(0, 0, 0, 3, 50, 100, -100, 0, 0, 0, 1, -128, 0, 0, 0, 5, 5, 4, 3, 2, 1))
         . frames[LengthPrefix]
         . to[List]
-        . map(_.to[List])
+        . map(_.to[List].map(_.toInt))
       . assert(_ == List(List(50, 100, -100), List(-128), List(5, 4, 3, 2, 1)))
 
       // A length byte of 128 or more is negative as a signed `Byte`; before the masks in

@@ -177,12 +177,14 @@ object Tests extends Suite("decode", m"Distillate Tests"):
       . assert(_ == Nil)
 
       test(m"A short out of range falls back"):
-        (Numerals.short(t"32767")(0), Numerals.short(t"32768")(0), Numerals.short(t"-32768")(0))
-      . assert(_ == (32767, 0, -32768))
+        ( Numerals.short(t"32767")(0.toShort), Numerals.short(t"32768")(0.toShort),
+          Numerals.short(t"-32768")(0.toShort) )
+      . assert(_ == (32767.toShort, 0.toShort, (-32768).toShort))
 
       test(m"A byte out of range falls back"):
-        (Numerals.byte(t"127")(0), Numerals.byte(t"128")(0), Numerals.byte(t"-129")(0))
-      . assert(_ == (127, 0, 0))
+        ( Numerals.byte(t"127")(0.toByte), Numerals.byte(t"128")(0.toByte),
+          Numerals.byte(t"-129")(0.toByte) )
+      . assert(_ == (127.toByte, 0.toByte, 0.toByte))
 
       test(m"Digits from another script are not read"):
         Numerals.int("\u0661\u0662\u0663".tt)(Unset)

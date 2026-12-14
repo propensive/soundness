@@ -42,11 +42,11 @@ import errorDiagnostics.stackTracesDiagnostics
 object Tests extends Suite("permutations", m"Metamorphose tests"):
   def run(): Unit =
     suite(m"Factorial tests"):
-      test(m"Calculate 0!")(Factorial(0)).assert(_ == 1)
-      test(m"Calculate 1!")(Factorial(1)).assert(_ == 1)
-      test(m"Calculate 2!")(Factorial(2)).assert(_ == 2)
-      test(m"Calculate 3!")(Factorial(3)).assert(_ == 6)
-      test(m"Calculate 4!")(Factorial(4)).assert(_ == 24)
+      test(m"Calculate 0!")(Factorial(0)).assert(_ == BigInt(1))
+      test(m"Calculate 1!")(Factorial(1)).assert(_ == BigInt(1))
+      test(m"Calculate 2!")(Factorial(2)).assert(_ == BigInt(2))
+      test(m"Calculate 3!")(Factorial(3)).assert(_ == BigInt(6))
+      test(m"Calculate 4!")(Factorial(4)).assert(_ == BigInt(24))
 
       val factorial21: BigInt = 51090942171709440000
       test(m"Calculate 21!")(Factorial(21)).assert(_ == factorial21)
