@@ -42,6 +42,9 @@ package currencyStyles:
   given genericCurrencyStyle: Currency.Style =
     (code, symbol, unit, subunit) => t"$unit.$subunit $code"
 
+// The result of the `isin"…"` macro, typed from outside `internal`.
+private[plutocrat] def encodedIsin(bits: Long): Isin = plutocrat.internal.Isin.encoded(bits)
+
 extension (inline context: StringContext)
   inline def isin(): Isin = ${plutocrat.internal.interpolator('context)}
 

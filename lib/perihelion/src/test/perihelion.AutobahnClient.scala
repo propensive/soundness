@@ -60,9 +60,9 @@ object AutobahnClient:
     val port: Int = if args.length > 1 then Integer.parseInt(args(1)) else 9001
 
     supervise:
-      // Open one connection, hand each inbound message to `consume`, and always close cleanly;
+      // Open one connection, hand each inbound message to `handle`, and always close cleanly;
       // a protocol violation surfaces as a `Websocket.Error` and is answered with its close code.
-      def session(path: Text)(consume: Channel => perihelion.Websocket.Message => Unit): Unit =
+      def session(path: Text)(handle: Channel => perihelion.Websocket.Message => Unit): Unit =
         val url = t"ws://$host:$port$path".as[Websocket.Url]
         val connection = summon[Websocket.Url is Duplexable].connect(url, Unset)
         given Websocket.Masking = connection.masking
@@ -81,7 +81,7 @@ object AutobahnClient:
 
               Reader(inbound, connection.channel)
               . messages.each:
-                consume(connection.channel)(_)
+                handle(connection.channel)(_)
 
         finally
           connection.channel.stop()
