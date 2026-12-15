@@ -49,6 +49,9 @@ import vacuous.*
 import zephyrine.*
 
 object Compiler:
+  enum Importance derives Discernible:
+    case Info, Warning, Error
+
   // CompilerError → Compiler.Error
   case class Error()(using Diagnostics)
   extends fulminate.Error(137, 3, 0)(m"there was a problem with the compiler configuration")

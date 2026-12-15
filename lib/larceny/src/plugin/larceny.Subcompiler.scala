@@ -66,9 +66,9 @@ object Subcompiler:
 
       new Diagnostic(reason, message, focus, start, offset, Importance(level))
 
-    // Severity, named as `anthology.Importance` and `harlequin`'s are. Larceny's plugin component
-    // has no Soundness dependencies at all (`object plugin extends Component()`), so the enum is
-    // restated here rather than imported; the case names are kept identical deliberately.
+    // Severity, named as `anthology.Compiler.Importance` and `harlequin`'s are. Larceny's plugin
+    // component has no Soundness dependencies at all (`object plugin extends Component()`), so the
+    // enum is restated here rather than imported; the case names are kept identical deliberately.
     object Importance:
       // dotc's diagnostic levels are `interfaces.Diagnostic`'s INFO(0), WARNING(1), ERROR(2). A
       // level outside that range would come from a compiler newer than this enum, and must not

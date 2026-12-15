@@ -40,7 +40,7 @@ import denominative.*
 // may cover part of a token or several tokens, it is kept separate from the token
 // stream and reapplied by the caller.
 object Diagnostic:
-  // Severity, named as anthology's `Importance` and larceny's are.
+  // Severity, named as anthology's `Compiler.Importance` and larceny's are.
   enum Importance:
     case Info, Warning, Error
 

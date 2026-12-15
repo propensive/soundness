@@ -94,7 +94,7 @@ object Link:
 
       case Reason.CompilationFailed(notices) =>
         val errors: Int = notices.fold(0): (count, notice) =>
-          if notice.importance == Importance.Error then count + 1 else count
+          if notice.importance == Compiler.Importance.Error then count + 1 else count
 
         m"compilation failed with $errors errors"
 

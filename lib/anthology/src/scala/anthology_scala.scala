@@ -139,7 +139,7 @@ object scalacOptions:
 private[anthology] def notice(diagnostic: Diagnostic)(using dtdc.Contexts.Context)
 :   Compiler.Notice =
 
-  val importance: Importance = Importance.fromOrdinal(diagnostic.level)
+  val importance: Compiler.Importance = Compiler.Importance.fromOrdinal(diagnostic.level)
   val file: Text = diagnostic.position.map(_.nn.source.nn.name.nn.tt).nn.orElse(t"unknown").nn
   val message: Text = diagnostic.message.tt
 

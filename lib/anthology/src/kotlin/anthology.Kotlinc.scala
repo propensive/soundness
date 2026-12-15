@@ -145,14 +145,14 @@ case class Kotlinc[version <: Kotlinc.Versions](options: List[Kotlinc.Option[ver
       :   Unit =
 
         val importance =
-          if severity == null then Importance.Info
-          else if severity.isError then Importance.Error
-          else if severity.isWarning then Importance.Warning
-          else Importance.Info
+          if severity == null then Compiler.Importance.Info
+          else if severity.isError then Compiler.Importance.Error
+          else if severity.isWarning then Compiler.Importance.Warning
+          else Compiler.Importance.Info
 
         // Only what the compiler says about the sources becomes a notice; its logging output,
         // which `-verbose` makes copious, would otherwise flood the stream.
-        if importance != Importance.Info || location != null then
+        if importance != Compiler.Importance.Info || location != null then
           val text: Text = if message == null then t"" else message.tt
           Log.fine(Compiler.Event.Notice(text))
 

@@ -560,7 +560,7 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
 
                 . reason match
                     case Link.Error.Reason.CompilationFailed(notices) =>
-                      notices.filter(_.importance == Importance.Error).map(_.file).to[List]
+                      notices.filter(_.importance == Compiler.Importance.Error).map(_.file).to[List]
 
                     case _ => List()
             . check(_ == List(t"bad.scala"))

@@ -332,7 +332,7 @@ object Tests extends Suite("diagnostics", m"Delicious Tests"):
           val notices = process.notices.to[List]
 
           test(m"A failed compilation produces at least one error notice"):
-            notices.count(_.importance == Importance.Error)
+            notices.count(_.importance == Compiler.Importance.Error)
           . assert(_ > 0)
 
           val marked = notices.filter(_.markup.present)
@@ -381,7 +381,7 @@ object Tests extends Suite("diagnostics", m"Delicious Tests"):
 
           val process = Scalac[3.9](options)(ownClasspath)(Map(t"wood.scala" -> source), out)
           process.complete()
-          val notices = process.notices.to[List].filter(_.importance == Importance.Error)
+          val notices = process.notices.to[List].filter(_.importance == Compiler.Importance.Error)
 
           def outline(node: Markup.Node): Text =
             val inner = if node.nodes.nil then t"" else node.nodes.map(outline).join(t"[", t" ", t"]")

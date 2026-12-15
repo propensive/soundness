@@ -543,7 +543,7 @@ entry .Diagnostic   a compiler diagnostic captured while highlighting: its span,
       ```
   refer harlequin.SourceCode
   entry .Importance   the severity of a diagnostic: `Info`, `Warning` or `Error`
-      Harlequin's own enum, named as anthology's `Importance` and larceny's are, so that
+      Harlequin's own enum, named as anthology's `Compiler.Importance` and larceny's are, so that
       `harlequin.core` does not depend on anthology.
   entry #span   where the diagnostic is: an offset-mode `Span` into the highlighted text
   entry #message   the compiler's message, as text

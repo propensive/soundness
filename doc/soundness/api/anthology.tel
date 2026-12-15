@@ -60,7 +60,7 @@ detail
     The library is split into components by the tool each one wraps, so that a build takes on
     only the dependencies it uses:
 
-    - `anthology.core` — the vocabulary: `Compiler`, `Compiler.Process`, `Compiler.Notice`, `Importance`,
+    - `anthology.core` — the vocabulary: `Compiler`, `Compiler.Process`, `Compiler.Notice`, `Compiler.Importance`,
       `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`, `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`,
       `Toolchain`, `EntryPoint`, `Link`, `Link.Event`, `Toolchain.Triple`, `NirPlugin` and the two
       edgeless nodes `Component` and `WasmObject`. JVM only (it needs hellenism's classpath).
@@ -344,6 +344,12 @@ entry .Compiler   the shape of an in-process compiler: a version, and sources pl
     entry #markup   the raw message with semantic markers, under `-Zsemantic-diagnostics`, else `Unset`
     entry #code   the diagnostic's bolt code, under `-Zbolt-codes`, else `Unset`
 
+  entry .Importance   the level of a diagnostic: `Info`, `Warning` or `Error`
+      Ordered as the Scala compiler's own levels (its ordinal is the compiler's), so a notice
+      counts as an error when its importance is `Compiler.Importance.Error`. `Link.Error.Reason
+      .CompilationFailed` counts its errors the same way:
+      `notices.filter(_.importance == Compiler.Importance.Error).length`.
+
 entry .Compilation   a compilation's output directory and classpath, tagged with its `Universe`
   detail
       A token pairing the directory a compilation wrote to with the `LocalClasspath` it was
@@ -363,12 +369,6 @@ entry .Compilation   a compilation's output directory and classpath, tagged with
       since there the universe is a node of the graph rather than a type.
   entry #out   the directory the compilation wrote its output to
   entry #classpath   the classpath the sources were compiled against
-
-entry .Importance   the level of a diagnostic: `Info`, `Warning` or `Error`
-    Ordered as the Scala compiler's own levels (its ordinal is the compiler's), so a notice
-    counts as an error when its importance is `Importance.Error`. `Link.Error.Reason
-    .CompilationFailed` counts its errors the same way:
-    `notices.filter(_.importance == Importance.Error).length`.
 
 entry .ProgrammingLanguage   the source languages, as the source nodes of a toolchain: `Scala`, `Java`, `Kotlin`
     An `Artifact.Source` per language the library has a compiler for, with ids `scala`,
