@@ -124,8 +124,7 @@ lib/stratiform/src/core/stratiform.Ratel.scala	0	0	0	0	0	0	0	1	2
 lib/stratiform/src/core/stratiform.SchemaResolver.scala	0	0	0	0	0	2	0	0	1
 lib/stratiform/src/core/stratiform.Tel.scala	0	0	0	0	0	0	0	0	2
 lib/stratiform/src/core/stratiform.TelMutation.scala	0	0	0	0	0	0	0	0	3
-lib/stratiform/src/core/stratiform.Tels.scala	0	0	0	0	0	0	0	1	0
-lib/stratiform/src/core/stratiform.Tels2.scala	0	0	0	0	0	2	0	0	0
+lib/stratiform/src/core/stratiform.Tels.scala	0	0	0	0	0	2	0	1	0
 lib/surveillance/src/core/surveillance.JavaBaseWatcher.scala	0	0	0	0	0	2	0	0	0
 lib/susurration/src/core/susurration.Transport.scala	0	0	0	0	0	0	0	0	1
 lib/syndesis/src/core/syndesis.Mdns.scala	0	0	0	0	0	0	0	0	10
