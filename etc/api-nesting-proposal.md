@@ -814,20 +814,52 @@ and their `Css*` unit types, and xenophile's `Interface`, `Prototype`, `Dialect`
 
 ### Applied (branch `api/tenth-pass`)
 
-Every R1 row above except xenophile's (`Kotlin*`, `Typescript`/`Wit`/`WebIdlDialect`,
-`Js`/`WasmInvoke`), with `ReflogEntry` as `Git.Reflog.Entry` and octogenarian's `Commit` as
+Every R1 row above, with `ReflogEntry` as `Git.Reflog.Entry` and octogenarian's `Commit` as
 `Git.Commit`; the three `*Opaque` holders unexported; aviation's `Endianness` as
-`Date.Endianness`. Of the strong R8 rows: probably's five re-exports dropped; `Drive.C`,
-`Drive.D`; `Pdf.Annotation`, `Pdf.Bookmark`, `Pdf.Page`; `Hpack.Huffman`; `Svg.Circle`,
-`Svg.Stop`; `Toolchain.Edge`; `Detection.Plausible`, `Detection.Likely`, `Detection.Certain`;
-`Rrule.Frequency` (not `Recurrence.Frequency`: the `FREQ` belongs to an iCalendar rule, and
-`Recurrence` is ISO 8601's repeating interval); `Highlight.Depth` and `SourceCode.Accent`;
-`Syntax.Designator`, `Syntax.Imports`, `Syntax.Bindings`; and in `Tui`, `Form`, `Focus`,
-`Fixture`, `ScrollFixture`, `Extent`, `FlowExtent`, `BorderStyle`, `EditorField`, `MenuField`.
+`Date.Endianness`. xenophile's rows overturn two earlier blocks. `Kotlin.Facade` shadows the
+`Facade` trait inside `object Kotlin`, which therefore writes `xenophile.Facade` throughout. And
+`Kotlin.Invoke`, `Js.Invoke` and `Wasm.Invoke` are named in `Emission` by their binary names
+(`"xenophile.Wasm$Invoke"`), since the loader appends `$` and calls `Class.forName`. Both
+families were ruled to nest as well:
 
-Not applied: facsimile's `Print` (a medium phoenicia names too), savagery's `Sweep` and `Stroke`
-(`Stroke` is shared with facsimile), yossarian's `Screen` and `Style` (`Screen` is also
-ultimatum's), harlequin's `Highlight` (the typeclass a user names), the gauge family
-(`Gaugeable`, `Gauging`, `GaugePalette`), `TableFixture` (another component: R6), and gossamer's
-`Ltr` and `Rtl`, which are exported deliberately and written in about two hundred `pad` and
-`skip` calls.
+- the `*Supervisor` family is now `Supervisor.Platform`, `.Virtual`, `.Adaptive`, `.Pooled`,
+  `.Pooling`, `.Stack` and `.Javascript`. The JVM and Scala Native each define `Virtual`,
+  `Adaptive` and `Pooled`, so each platform's sources declare a `PlatformSupervisors` trait,
+  which `object Supervisor` mixes in. Holding capabilities makes `object Supervisor` a capability
+  itself, so a `uses` clause names it. `ThreadSupervisor`, the base, is unchanged: as
+  `Supervisor.Thread` it would shadow `java.lang.Thread` in the companion.
+- `EncodableManifest` and `DecodableManifest` are now `Manifest.Encodable` and
+  `Manifest.Decodable`.
+
+Of the strong R8 rows:
+
+- probably's five re-exports dropped;
+- `Drive.C`, `Drive.D`;
+- `Pdf.Annotation`, `Pdf.Bookmark`, `Pdf.Page`;
+- `Hpack.Huffman`;
+- `Svg.Circle`, `Svg.Stop`;
+- `Toolchain.Edge`;
+- `Rrule.Frequency`, not `Recurrence.Frequency`: the `FREQ` belongs to an iCalendar rule, and
+  `Recurrence` is ISO 8601's repeating interval;
+- `Highlight.Depth` and `SourceCode.Accent`;
+- `Syntax.Designator`, `Syntax.Imports`, `Syntax.Bindings`;
+- in `Tui`: `Form`, `Focus`, `Fixture`, `ScrollFixture`, `Extent`, `FlowExtent`, `BorderStyle`,
+  `EditorField`, `MenuField`.
+
+Kept at the top level by ruling:
+
+- gesticulate's `Plausible`, `Likely` and `Certain`, which read better bare in detector types
+  such as `Media["image/png", Likely]`. They were nested as `Detection.*` and then restored.
+- gossamer's `Ltr` and `Rtl`.
+- hieroglyph's control characters.
+- cataclysm's units.
+- xenophile's single-word core names.
+
+Not applied:
+
+- facsimile's `Print`, a medium phoenicia names too.
+- savagery's `Sweep` and `Stroke`; `Stroke` is shared with facsimile.
+- yossarian's `Screen` and `Style`; `Screen` is also ultimatum's.
+- harlequin's `Highlight`, the typeclass a user names.
+- the gauge family: `Gaugeable`, `Gauging`, `GaugePalette`.
+- `TableFixture`, which is in another component (R6).
