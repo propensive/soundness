@@ -88,7 +88,7 @@ object Optimizer:
 
       type Maker =
         (scala.Array[Any], scala.Array[Long], Int, scala.Array[Int], Exact)
-        =>  PerfectMap.Discerned[Any, Any]
+        =>  PerfectMap.Worded[Any, Any]
 
       val compilation: java.util.concurrent.Callable[Maker] = () =>
         given staging.Compiler = compiler
@@ -100,7 +100,7 @@ object Optimizer:
                 count:  Int,
                 table:  scala.Array[Int],
                 policy: Exact ) =>
-                new PerfectMap.Discerned[Any, Any](slots, words, count, table, policy):
+                new PerfectMap.Worded[Any, Any](slots, words, count, table, policy):
                   def locate(word: Long, table: scala.Array[Int]): Int =
                     ${PerfectMap.discerning(hash, 'word)('table)}
             }
@@ -109,7 +109,7 @@ object Optimizer:
       val table: scala.Array[Int] = scala.Universal.cast[scala.Array[Int]](hash.table)
 
       Map.discerned(map, hash.capacity): (slots, words, policy) =>
-        scala.Universal.cast[PerfectMap.Discerned[key, value]]:
+        scala.Universal.cast[PerfectMap.Worded[key, value]]:
           make(slots, words, count, table, scala.Universal.cast[Exact](policy))
 
   private def universal[key, value](map: Map[key, value]): Map[key, value] =
@@ -137,7 +137,7 @@ object Optimizer:
     if hash == null || keyed == null then map else
       // The displacement table is handed to the generated class, not written into it: as a
       // literal, a table for a large map would overflow the JVM's limit on a method's size.
-      type Maker = (scala.Array[Any], Int, scala.Array[Int]) => PerfectMap[Any, Any]
+      type Maker = (scala.Array[Any], Int, scala.Array[Int]) => PerfectMap.Universal[Any, Any]
 
       val compilation: java.util.concurrent.Callable[Maker] = () =>
         given staging.Compiler = compiler
@@ -145,7 +145,7 @@ object Optimizer:
         staging.run:
           ' {
               (slots: scala.Array[Any], count: Int, table: scala.Array[Int]) =>
-                new PerfectMap[Any, Any](slots, count, table):
+                new PerfectMap.Universal[Any, Any](slots, count, table):
                   def locate(key: Any, table: scala.Array[Int]): Int =
                     ${PerfectMap.indexing(keyed, hash, 'key)('table)}
             }
@@ -154,4 +154,4 @@ object Optimizer:
       val table: scala.Array[Int] = Universal.cast[scala.Array[Int]](hash.table)
 
       Map.perfect(map, hash.capacity): slots =>
-        Universal.cast[PerfectMap[key, value]](make(slots, count, table))
+        Universal.cast[PerfectMap.Universal[key, value]](make(slots, count, table))

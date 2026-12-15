@@ -125,7 +125,7 @@ object Map extends scala.caps.Pure:
     ${PerfectMap.fixed[key, value]('entries)}
 
   // A perfect-hash table as a map: what the code `fixed` generates calls.
-  def perfected[key, value](table: PerfectMap[key, value]): Map[key, value] = of(table)
+  def perfected[key, value](table: PerfectMap.Universal[key, value]): Map[key, value] = of(table)
 
   // Allocate → mutate → freeze, for a map: the block is lent an exclusive `Registry` to fill in
   // place, and what it has filled comes back as an ordinary immutable `Map` without being
@@ -289,7 +289,7 @@ object Map extends scala.caps.Pure:
   // key is sent outside `capacity` slots, or two to the same one, or there is a `null` key,
   // `map` is handed back as it was.
   def perfect[key, value](map: Map[key, value], capacity: Int)
-    ( make: scala.Array[Any]^{} => PerfectMap[key, value] )
+    ( make: scala.Array[Any]^{} => PerfectMap.Universal[key, value] )
   :   Map[key, value] =
 
     val count = map.size
@@ -315,19 +315,21 @@ object Map extends scala.caps.Pure:
       val table: scala.Array[Any]^{} = scala.caps.unsafe.unsafeAssumePure(slots)
       of(make(table))
 
-  // The same for a map whose keys are kept by an exact instance (see `words`), read through a
-  // perfect hash of their words: `make` supplies a `PerfectMap.Discerned` over the slots, the
-  // word beside each, and the instance, which is the map's own and never the caller's. As
-  // little is taken on trust: `map` is handed back as it was if it has no such instance, or
-  // the hash sends a key outside `capacity` slots or two keys to the same one.
+  // The same for a map whose keys are kept by an instance of its own, read through a perfect
+  // hash of the word `PerfectMap.word` gives each key: `make` supplies a `PerfectMap` over the
+  // slots and the word beside each, made with the instance it is given, which is the map's own
+  // and never the caller's. As little is taken on trust: `map` is handed back as it was if it
+  // has no such instance, or the hash sends a key outside `capacity` slots or two keys to the
+  // same one.
   def discerned[key, value](map: Map[key, value], capacity: Int)
-    ( make: (scala.Array[Any]^{}, scala.Array[Long]^{}, Discernible.Exact[key])
-            =>  PerfectMap.Discerned[key, value] )
+    ( make: (scala.Array[Any]^{}, scala.Array[Long]^{}, key is Discernible)
+            =>  PerfectMap[key, value] )
   :   Map[key, value] =
 
-    val instance = exact(map)
+    val kept = policy(map)
 
-    if instance == null then map else
+    if kept == null then map else
+      val instance: key is Discernible = Universal.cast[key is Discernible](kept)
       val count = map.size
       // [construction-fresh] empty arrays, which nothing could write to
       val none: scala.Array[Any]^{} = scala.caps.unsafe.unsafeAssumePure(new scala.Array[Any](0))
@@ -344,7 +346,7 @@ object Map extends scala.caps.Pure:
         val key = pair._1
 
         if key == null then sound = false else
-          val word = instance.word(key)
+          val word = probe.word(key)
           val at = probe.index(word)
 
           if at < 0 || at >= capacity || slots(at << 1) != null then sound = false else

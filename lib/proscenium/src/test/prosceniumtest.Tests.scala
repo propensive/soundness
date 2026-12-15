@@ -103,7 +103,7 @@ def layout(collection: Any): Text = runtimeClass(tableOf(collection)).getSimpleN
 // each is its own slot. Any other text is sent to the first slot, where it is not found.
 final class Numbered[+value]
   ( slots: scala.Array[Any]^{}, count: Int, table: scala.Array[Int]^{} )
-extends proscenium.PerfectMap[Text, value](slots, count, table):
+extends proscenium.PerfectMap.Universal[Text, value](slots, count, table):
   def locate(key: Any, table: scala.Array[Int]): Int =
     scala.Universal.cast[Matchable](key) match
       case text: String =>
@@ -120,6 +120,19 @@ extends proscenium.PerfectMap[Text, value](slots, count, table):
 
       case _ =>
         -1
+
+// A perfect map whose hash is interpreted rather than generated, which is enough to test how it
+// is read: the hash was found over the digests of its keys, and is run over one word at a time.
+final class Interpreted[key, +value]
+  ( slots:       scala.Array[Any]^{},
+    words:       scala.Array[Long]^{},
+    count:       Int,
+    hash:        PerfectHash,
+    discernible: key is Discernible )
+extends proscenium.PerfectMap.Digested[key, value]
+  ( slots, words, count, proscenium.PerfectMap.tabled(), discernible, 0L ):
+
+  def locate(word: Long, table: scala.Array[Int]): Int = hash.slot(scala.Array(word), 0)
 
 object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"):
   def run(): Unit =
@@ -1726,6 +1739,17 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           val table: scala.Array[Int]^{} = proscenium.PerfectMap.tabled(scala.Seq.fill(until)(0)*)
           Map.perfect(plain, until) { slots => new Numbered[Int](slots, until - from, table) }
 
+      // Roles, which their derived instance keeps, read through a perfect hash of their digests.
+      def digested(from: Int, until: Int): Map[Role, Int] =
+        val plain = filled(from, until) { index => Role("Lear", index) }
+        val instance = summon[Role is Discernible]
+        val digests = scala.Array.tabulate(until - from) { index => instance.digest(Role("Lear", from + index)) }
+        val hash = if until == from then null else PerfectHash.search(digests, 1)
+
+        if hash == null then plain else
+          Map.discerned(plain, hash.capacity): (slots, words, discernible) =>
+            new Interpreted[Role, Int](slots, words, until - from, hash, discernible)
+
       def checked[key]
         ( name: Text, key: Int -> key )
         ( make: (Int, Int) -> Map[key, Int] )
@@ -1812,12 +1836,15 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
       checked[Role](t"a map kept by an instance", index => Role("Lear", index)): (from, until) =>
         filled(from, until) { index => Role("Lear", index) }
       checked[Text](t"a perfect map", numeral)(perfect)
+      checked[Role](t"a perfect map kept by an instance", index => Role("Lear", index))(digested)
 
       test(m"each layout is the one it is meant to be"):
         ( layout(unboxed(0, 64)), layout(filled(0, 4)(numeral)), layout(filled(0, 64)(numeral)),
           layout(filled(0, 64) { index => Role("Lear", index) }), layout(perfect(0, 64)),
-          layout(Ledger(1 -> 2)) )
-      . assert(_ == (t"IntInt", t"FlatMap", t"FlatMap", t"DiscernedMap", t"Numbered", t"OrderedTable"))
+          layout(digested(0, 64)), layout(Ledger(1 -> 2)) )
+      . assert:
+          _ == ( t"IntInt", t"FlatMap", t"FlatMap", t"DiscernedMap", t"Numbered", t"Interpreted",
+                 t"OrderedTable" )
 
       def ordered(from: Int, until: Int): Ledger[Text, Int] = Ledger.build[Text, Int]: ledger =>
         var index = until - 1

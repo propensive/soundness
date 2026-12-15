@@ -230,7 +230,7 @@ object PerfectMap extends caps.Pure:
 
           ' {
               Map.perfected[key, value]:
-                new PerfectMap[key, value]
+                new PerfectMap.Universal[key, value]
                   ( slots($capacity, scala.Array[Int](${Varargs(positions)}*), $entries),
                     ${Expr(count)},
                     tabled(${Varargs(table)}*) ):
@@ -242,36 +242,93 @@ object PerfectMap extends caps.Pure:
       case _ =>
         report.errorAndAbort("the entries of a fixed map must be written out where it is made")
 
-  // A perfect map whose keys are kept by an exact `Discernible`, which it carries, as
-  // `DiscernedMap` does. The instance gives each key one word that no unequal key shares, so
-  // the word is what is hashed, and a read is confirmed by comparing it with the word kept
-  // beside the slot: one comparison of two `Long`s, with no call to the key and no key
-  // fetched. `words(i)` is the word of the key in slot i, and means nothing for an empty slot,
-  // which is why a slot's key is still asked whether it is there.
-  //
-  // Equality is the instance's, so no value of another kind can equal a key, and there is no
-  // slow path.
-  abstract class Discerned[key, +value]
+  // A perfect map whose keys are kept by an exact `Discernible`: the instance gives each key one
+  // word that no unequal key shares, so the word is what is hashed, and a read is confirmed by
+  // comparing it with the word kept beside the slot — one comparison of two `Long`s, with no
+  // call to the key and no key fetched.
+  abstract class Worded[key, +value]
     ( slots:         scala.Array[Any]^{},
       words:         scala.Array[Long]^{},
       count:         Int,
       displacements: scala.Array[Int]^{},
-      val policy:    Discernible.Exact[key] )
+      exact:         Discernible.Exact[key] )
+  extends PerfectMap[key, value](slots, words, count, displacements, exact):
+
+    def word(key: key): Long = exact.word(key)
+    protected def confirm(key: key, at: Int): Boolean = true
+
+  // A perfect map whose keys are kept by any other instance — a text's, or a record's of more
+  // than one word. What is hashed is the key's digest, or, where two keys' digests are the same,
+  // its hash under `seed`, which reads the whole of the key; the digest or hash kept beside the
+  // slot rejects almost every absent key without the key being fetched, and `residual` settles
+  // the rest. A `seed` of zero means the digest.
+  abstract class Digested[key, +value]
+    ( slots:         scala.Array[Any]^{},
+      words:         scala.Array[Long]^{},
+      count:         Int,
+      displacements: scala.Array[Int]^{},
+      discernible:   key is Discernible,
+      val seed:      Long )
+  extends PerfectMap[key, value](slots, words, count, displacements, discernible):
+
+    def word(key: key): Long =
+      if seed == 0L then discernible.digest(key) else discernible.hash(key, seed)
+
+    protected def confirm(key: key, at: Int): Boolean =
+      discernible.residual(key, Universal.cast[key](slots(at << 1)))
+
+  // The first perfect map, which predates `Discernible`, and is to go: a map whose keys were all
+  // known when it was made, read through a perfect hash of them: the
+  // slot a key would occupy is computed, not searched for, so a read is that computation and
+  // one comparison, whether or not the key is there, and the table holds no hashes and need be
+  // no larger than its entries. Slot i holds its key at 2i and its value at 2i + 1; an empty
+  // slot's key is `null`, and no key is.
+  //
+  // The hash is the one abstract member, `locate`, because the class that supplies it is
+  // generated for one set of keys: by `Map.fixed`, a macro, for keys written in the source, or
+  // by code staged when the keys become known (murmuration's `optimize`). A subclass rather
+  // than a function held in a field: a call site which only ever sees one such map can then
+  // have the hash inlined into its read, where a shared field's call could not be.
+  //
+  // Like a table from `Map.build`, it stands behind the opaque `Map` as a `MapTable`, equal to
+  // the others and hashed like them, and an edit copies its entries into an ordinary table.
+  //
+  // `displacements` is the table a displacing hash reads, empty for any other. It is held here,
+  // frozen, and handed to `locate` as an argument. The generated subclass cannot hold it, since
+  // a field there would be an array the checker could not know to be immutable; nor can its
+  // code reach a member of this class from inside a splice, which the compiler cannot pickle
+  // for an anonymous class.
+  abstract class Universal[key, +value]
+    ( slots: scala.Array[Any]^{}, count: Int, displacements: scala.Array[Int]^{} )
   extends MapTable[key, value]:
 
-    // The hash, which the generated subclass supplies: the slot a key with this word occupies
-    // if it is defined, and always a slot of the table. `table` is the displacement table.
-    def locate(word: Long, table: scala.Array[Int]): Int
+    // The hash, which the generated subclass supplies: the slot `key` occupies if it is
+    // defined — always a slot of the table, for any value of the kind the keys are — and -1 for
+    // a value of any other kind. `table` is the displacement table.
+    def locate(key: Any, table: scala.Array[Int]): Int
 
-    final def index(word: Long): Int = locate(word, displacements)
+    final def index(key: Any): Int = locate(key, displacements)
 
+
+    // A value of another kind than the keys can still equal one of them, as `1L` equals `1`,
+    // so it is looked for the slow way. Bounded by the table.
+    private def scan(key: Any): Int =
+      var from = 0
+      var result = -1
+
+      while result < 0 && from < slots.length do
+        val found = slots(from)
+        if found != null && Universal.equal(key, found) then result = from >> 1
+        from += 2
+
+      result
 
     private def slot(key: key): Int =
-      val word = policy.word(key)
-      val at = index(word)
-      if words(at) == word && slots(at << 1) != null then at else -1
+      val at = index(key)
 
-    def kept: Hashtable.Policy | Null = Hashtable.policy(policy)
+      if at < 0 then scan(key) else if java.util.Objects.equals(key, slots(at << 1)) then at else -1
+
+    def kept: Hashtable.Policy | Null = null
     override def size: Int = count
     override def knownSize: Int = count
     override def isEmpty: Boolean = false
@@ -296,21 +353,25 @@ object PerfectMap extends caps.Pure:
         if key != null then lambda(Universal.cast[key](key), Universal.cast[value](slots(from + 1)))
         from += 2
 
-
 // A map whose keys were all known when it was made, read through a perfect hash of them: the
-// slot a key would occupy is computed, not searched for, so a read is that computation and
-// one comparison, whether or not the key is there, and the table holds no hashes and need be
-// no larger than its entries. Slot i holds its key at 2i and its value at 2i + 1; an empty
-// slot's key is `null`, and no key is.
+// slot a key would occupy is computed, not searched for, so a read is that computation and one
+// or two comparisons, whether or not the key is there, and the table holds no more slots than
+// its hash needs. Slot i holds its key at 2i and its value at 2i + 1, and the word that was
+// hashed for that key at `words(i)`; an empty slot's key is `null`, and no key is.
 //
-// The hash is the one abstract member, `locate`, because the class that supplies it is
-// generated for one set of keys: by `Map.fixed`, a macro, for keys written in the source, or
-// by code staged when the keys become known (murmuration's `optimize`). A subclass rather
-// than a function held in a field: a call site which only ever sees one such map can then
-// have the hash inlined into its read, where a shared field's call could not be.
+// The keys are kept by `discernible`, as any other map's are: what is hashed is a word that
+// instance gives each key, `word`, and a read is confirmed by `confirm`, which the strategy
+// supplies (`PerfectMap.Worded` or `PerfectMap.Digested`).
+//
+// The hash is `locate`, because the class that supplies it is generated for one set of keys:
+// by `Map.fixed`, a macro, for keys written in the source, or by code staged when the keys
+// become known (murmuration's `optimize`). A subclass rather than a function held in a field:
+// a call site which only ever sees one such map can then have the hash inlined into its read,
+// where a shared field's call could not be.
 //
 // Like a table from `Map.build`, it stands behind the opaque `Map` as a `MapTable`, equal to
-// the others and hashed like them, and an edit copies its entries into an ordinary table.
+// the others and hashed like them, and an edit copies its entries into an ordinary table kept
+// by the same instance.
 //
 // `displacements` is the table a displacing hash reads, empty for any other. It is held here,
 // frozen, and handed to `locate` as an argument. The generated subclass cannot hold it, since
@@ -318,36 +379,35 @@ object PerfectMap extends caps.Pure:
 // code reach a member of this class from inside a splice, which the compiler cannot pickle
 // for an anonymous class.
 abstract class PerfectMap[key, +value]
-  ( slots: scala.Array[Any]^{}, count: Int, displacements: scala.Array[Int]^{} )
+  ( slots:            scala.Array[Any]^{},
+    words:            scala.Array[Long]^{},
+    count:            Int,
+    displacements:    scala.Array[Int]^{},
+    val discernible:  key is Discernible )
 extends MapTable[key, value]:
 
-  // The hash, which the generated subclass supplies: the slot `key` occupies if it is
-  // defined — always a slot of the table, for any value of the kind the keys are — and -1 for
-  // a value of any other kind. `table` is the displacement table.
-  def locate(key: Any, table: scala.Array[Int]): Int
+  // The hash, which the generated subclass supplies: the slot a key with this word occupies if
+  // it is defined, and always a slot of the table. `table` is the displacement table.
+  def locate(word: Long, table: scala.Array[Int]): Int
 
-  final def index(key: Any): Int = locate(key, displacements)
+  final def index(word: Long): Int = locate(word, displacements)
 
+  // The word that is hashed for `key`, and kept beside its slot.
+  def word(key: key): Long
 
-  // A value of another kind than the keys can still equal one of them, as `1L` equals `1`,
-  // so it is looked for the slow way. Bounded by the table.
-  private def scan(key: Any): Int =
-    var from = 0
-    var result = -1
-
-    while result < 0 && from < slots.length do
-      val found = slots(from)
-      if found != null && Universal.equal(key, found) then result = from >> 1
-      from += 2
-
-    result
+  // Whether `key`, whose word is the one kept at slot `at`, is the key there.
+  protected def confirm(key: key, at: Int): Boolean
 
   private def slot(key: key): Int =
-    val at = index(key)
+    val word = this.word(key)
+    val at = index(word)
+    if words(at) == word && slots(at << 1) != null && confirm(key, at) then at else -1
 
-    if at < 0 then scan(key) else if java.util.Objects.equals(key, slots(at << 1)) then at else -1
+  // Kept as a table from `Map.build` would keep them: by nothing of its own when the instance
+  // agrees with `==` and `##`.
+  def kept: Hashtable.Policy | Null =
+    if discernible.native then null else Hashtable.policy(discernible)
 
-  def kept: Hashtable.Policy | Null = null
   override def size: Int = count
   override def knownSize: Int = count
   override def isEmpty: Boolean = false
@@ -371,4 +431,3 @@ extends MapTable[key, value]:
       val key = slots(from)
       if key != null then lambda(Universal.cast[key](key), Universal.cast[value](slots(from + 1)))
       from += 2
-
