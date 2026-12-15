@@ -450,7 +450,7 @@ object Xenophile:
       val foreign: Term of Foreign = arg.narrow[Foreign]
       ('{$foreign.expr}, topicOf(arg.tpe, origin, method, arg.position))
     else
-      (arg.tpe.widen, origin).absolve match
+      (plain(arg.tpe), origin).absolve match
         case ('[type value; value], '[type ecosystem <: Ecosystem; ecosystem]) =>
           // A type which is a foreign type is passed as it is, before one is made of it.
           def direct: (Term of Foreign.Expression, Type) =
@@ -467,9 +467,18 @@ object Xenophile:
           if Term.summon[value is Interoperable in ecosystem].present then direct
           else built(arg, origin).or(direct)
 
+  // The type a value is passed as: a list which is written out is known to have elements,
+  // which is no part of the foreign type it is.
+  private def plain(tpe: Type)(using Quotes): Type = tpe.widen match
+    case Type.Intersection(left, right) =>
+      if right.show.ends(t"Populated") then plain(left) else tpe.widen
+
+    case other =>
+      other
+
   // The `Constructible` instance of a Scala type which a foreign value is made of.
   private def constructible(tpe: Type, origin: Type)(using Quotes): Optional[Term] =
-    (tpe.widen, origin).absolve match
+    (plain(tpe), origin).absolve match
       case ('[type value; value], '[type ecosystem <: Ecosystem; ecosystem]) =>
         Term.summon[value is Constructible in ecosystem]
 
@@ -487,7 +496,7 @@ object Xenophile:
   // the instance's `operand` of it.
   private def kernel(arg: Term, origin: Type)(using Quotes): Optional[Term of Any] =
     constructible(arg.tpe, origin).let: found =>
-      (arg.tpe.widen, origin, carrier(found)).absolve match
+      (plain(arg.tpe), origin, carrier(found)).absolve match
         case ('[type value; value], '[type ecosystem <: Ecosystem; ecosystem], '[carrier]) =>
           val instance: Term of (value is Constructible in ecosystem by carrier) =
             found.narrow[value is Constructible in ecosystem by carrier]
@@ -527,7 +536,7 @@ object Xenophile:
     ( using Quotes )
   :   Term =
 
-    (tpe.widen, origin).absolve match
+    (plain(tpe), origin).absolve match
       case ('[type value; value], '[type ecosystem <: Ecosystem; ecosystem]) =>
         Term.summon[value is Interoperable in ecosystem].or:
           halt
@@ -543,7 +552,7 @@ object Xenophile:
   :   Type =
 
     def instance: Type =
-      val direct: Optional[Term] = (tpe.widen, origin).absolve match
+      val direct: Optional[Term] = (plain(tpe), origin).absolve match
         case ('[type value; value], '[type ecosystem <: Ecosystem; ecosystem]) =>
           Term.summon[value is Interoperable in ecosystem]
 
@@ -652,7 +661,7 @@ object Xenophile:
     val refined: Optional[Type] =
       if tpe <:< Type[Foreign] then tpe.widen
       else
-        (tpe.widen, origin).absolve match
+        (plain(tpe), origin).absolve match
           case ('[type value; value], '[type ecosystem <: Ecosystem; ecosystem]) =>
             Term.summon[value is Interoperable in ecosystem].or(constructible(tpe, origin))
             . let(_.tpe.widen)
@@ -1235,10 +1244,15 @@ object Xenophile:
     case Type.Union(left, right) => List(left, right).bind(parts(_))
     case _                       => List(topic)
 
-  // Whether a foreign type is that of an absent value. Where a call is inlined, that type is
-  // seen as what it is an opaque alias of, which is a null.
+  // Whether a foreign type is that of an absent value: a null, or JavaScript's `undefined`
+  // as one of the types a value may be. Where a call is inlined, the type of a null is seen
+  // as what it is an opaque alias of.
   private def void(topic: Type)(using Quotes): Boolean =
-    topic =:= Type[Unset] || topic.dealias <:< Type[Null]
+    def undefined: Boolean = topic.dealias match
+      case Type.Constant(name: String) => name == "undefined"
+      case _                           => false
+
+    topic =:= Type[Unset] || topic.dealias <:< Type[Null] || undefined
 
   // The foreign type a value is of when it is present, if a foreign type is of a value which
   // may be absent.

@@ -186,7 +186,7 @@ object JsInvoke extends Materializer:
     // A term without the wrappers inlining leaves around it, and, where it is a name which
     // inlining bound an argument or a receiver to, as what that name stands for. Each step of a
     // navigation is an inline call whose receiver is bound in that way.
-    def strip(term: Term): Term = term.underlying match
+    def strip(term: Term): Term = term.referent match
       case Term.Inlined(_, body)                                  => strip(body)
       case Term.Typed(body, _)                                    => strip(body)
       case Term.Block(statements, body) if statements.all(bound)  => strip(body)
@@ -406,14 +406,55 @@ object JsInvoke extends Materializer:
           Unset
 
     // A Scala value, as the JavaScript value its codec makes of it.
+    //
+    // A list is a JavaScript array of what the codec of its elements makes of each.
     def encoded(value: Term): Term =
-      value.tpe.widen.absolve match
+      val whole: Type = value.tpe.widen match
+        case Type.Intersection(left, right) if right.show.ends(t"Populated") => left
+        case other                                                           => other
+
+      // The type of a list is read as it is written: it is an opaque type, which a quoted
+      // pattern does not match.
+      val member: Optional[Type] = whole match
+        case Type.Applied(constructor, element) =>
+          if constructor.show.ends(t"List") then element else Unset
+
+        case _ =>
+          Unset
+
+      def single: Term = whole.absolve match
         case '[type value; value] =>
           val encodable = Term.summon[value is Encodable in Js].or:
-            halt(m"no way to pass a ${value.tpe.widen.show} across a JavaScript boundary")
+            halt(m"no way to pass a ${whole.show} across a JavaScript boundary")
 
           val typed: Term of value = value.narrow[value]
           '{$encodable.encoded($typed).value}.term
+
+      def several(member: Type): Term = member.absolve match
+        case '[element] =>
+          val encodable = Term.summon[element is Encodable in Js].or:
+            halt(m"no way to pass a ${member.show} across a JavaScript boundary")
+
+          val list: Term of List[element] = '{Universal.cast[List[element]](${value.narrow[Any]})}
+          val made: Term of Any = construction("Array".tt, Nil).narrow[Any]
+
+          ' {
+              val array: Any = $made
+
+              $list.each: element =>
+                $ {
+                    val item: Term = '{$encodable.encoded(element).value}.term
+
+                    invocation(cast('{array}.term, dynamic.tpe), "push".tt, List(cast(item, jsAny)))
+                    . narrow[Any]
+                  }
+
+              array
+            }
+
+          . term
+
+      member.lay(single)(several(_))
 
     // The JavaScript value of a term which is a `Foreign`.
     //

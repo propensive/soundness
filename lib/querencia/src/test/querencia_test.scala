@@ -238,16 +238,34 @@ object Tests extends Suite("dom", m"Querencia tests"):
           };
 
           globalThis.self = {
+            caches: {
+              open(name) {
+                const addAll = (all) => Promise.resolve(console.log("stock " + name + ": " + all.join(" ")));
+                return Promise.resolve({ addAll });
+              },
+              match(request) { return Promise.resolve(undefined); }
+            },
+            skipWaiting() { console.log("skip waiting"); return Promise.resolve(); },
+            fetch(request) { return Promise.resolve(new Response("fetched " + request.url)); },
             addEventListener(type, listener) {
               listener({
                 request: new Request("https://globe.example/lear"),
-                respondWith(response) { response.then((made) => made.text()).then(console.log); }
+                respondWith(response) { response.then((made) => made.text()).then(console.log); },
+                waitUntil(work) { work.then(() => console.log(type + " done")); }
               });
             }
           };
 
           globalThis.window = {
             document: globalThis.document,
+            navigator: {
+              serviceWorker: {
+                register(script) {
+                  console.log("register " + script);
+                  return Promise.resolve({ scope: "https://globe.example/" });
+                }
+              }
+            },
             alert(message) { console.log("alert: " + message); },
             scrollTo(x, y) { console.log("scroll " + x + "," + y); },
             setTimeout(handler, timeout) { console.log("in " + timeout); handler(); return 4; },
@@ -630,6 +648,47 @@ object Tests extends Suite("dom", m"Querencia tests"):
             java.lang.System.out.nn.println(play.getPath)
           }
 
+      val enrolled: Javascript = Javascript.script:
+        ' {
+            promise:
+              val enrolment = window.navigator.serviceWorker.register(t"/worker.js").await()
+              val reach: Text = enrolment.scope.call()
+              java.lang.System.out.nn.println(reach.s)
+          }
+
+      val stocked: Javascript = Javascript.worker:
+        ' {
+            worker.addEventListener
+              ( t"install",
+                (event: Foreign of "ExtendableEvent" from Browser) =>
+                  event.waitUntil:
+                    promise:
+                      val store = worker.caches.open(t"globe").await()
+                      store.addAll(List(t"/", t"/hamlet")).await()
+                      worker.skipWaiting().await() )
+          }
+
+      val answered: Javascript = Javascript.worker:
+        ' {
+            worker.addEventListener
+              ( t"fetch",
+                (event: Foreign of "FetchEvent" from Browser) =>
+                  event.respondWith:
+                    promise:
+                      val kept = worker.caches.`match`(event.request).await()
+                      kept.or(worker.fetch(event.request).await()) )
+          }
+
+      val twice: Javascript = Javascript.script:
+        ' {
+            window.setTimeout
+              ( () =>
+                  promise:
+                    window.fetch(t"/lear", (method = t"PUT", keepalive = true)).await()
+                    window.fetch(t"/fool", (method = t"GET", keepalive = false)).await(),
+                1 )
+          }
+
       val entered: Javascript = Javascript.script:
         ' {
             given entrance: (Message is Constructible in Browser of "Event" by Text) =
@@ -651,6 +710,23 @@ object Tests extends Suite("dom", m"Querencia tests"):
           test(m"a foreign value is made of a value given where one is wanted"):
             staged(entered)
           . assert(_ == t"create p\nenter to p")
+
+        suite(m"The scripts of an application which works offline"):
+          test(m"a page registers its service worker"):
+            staged(enrolled)
+          . assert(_ == t"register /worker.js\nhttps://globe.example/")
+
+          test(m"a service worker stocks its cache with a list of addresses"):
+            staged(stocked)
+          . assert(_ == t"stock globe: / /hamlet\nskip waiting\ninstall done")
+
+          test(m"a promise waited for in a function is made once"):
+            staged(twice)
+          . assert(_ == t"in 1\nPUT true\nGET false")
+
+          test(m"a service worker fetches what its cache does not have"):
+            staged(answered)
+          . assert(_ == t"fetched https://globe.example/lear")
 
         suite(m"Calling the browser from a compiled script"):
           test(m"a property of a global is read"):

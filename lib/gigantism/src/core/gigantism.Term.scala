@@ -311,6 +311,28 @@ object Term extends scala.caps.Pure, TermShapes:
     def underlying(using Quotes): Term =
       wrapTerm(term.tree.underlyingArgument(using context))
 
+    // The term a name stands for, where the term is a name which inlining bound an argument
+    // to, without the wrappers inlining leaves around it. Nothing within the term is
+    // replaced, as `underlying` replaces every such name: a macro which writes out what
+    // `underlying` gives it evaluates again whatever those names were bound to.
+    def referent(using Quotes): Term =
+      given Contexts.Context = context
+
+      def recur(tree: tpd.Tree): tpd.Tree = tree match
+        case tpd.Inlined(_, Nil, argument) => recur(argument)
+        case tpd.Block(Nil, argument)      => recur(argument)
+        case tpd.NamedArg(_, argument)     => recur(argument)
+
+        case ident: tpd.Ident if ident.symbol.is(Flags.InlineProxy) =>
+          ident.symbol.defTree match
+            case definition: tpd.ValOrDefDef => recur(definition.rhs)
+            case _                           => tree
+
+        case _ =>
+          tree
+
+      wrapTerm(recur(term.tree))
+
     // The definition a term refers to, if it refers to one.
     def symbol(using Quotes): Optional[Symbol] =
       given Contexts.Context = context
@@ -347,8 +369,25 @@ object Term extends scala.caps.Pure, TermShapes:
   // not known.
   extension (term: Term)
     def betaReduce(using Quotes): Term of term.Topic =
+      given Contexts.Context = context
       val expr = ExprImpl(term.tree, SpliceScope.getCurrent(using context))
-      Universal.cast[Term of term.Topic](Expr.betaReduce(expr).term)
+      val reduced: Term = Expr.betaReduce(expr).term
+
+      // The reduction defines anew the names which inlining had bound within the function,
+      // and each is told here what it is defined as, for `referent` to find.
+      val anchor = new tpd.TreeTraverser:
+        def traverse(tree: tpd.Tree)(using Contexts.Context): Unit =
+          tree match
+            case definition: tpd.ValDef if definition.symbol.is(Flags.InlineProxy) =>
+              tpd.setDefTree(definition)
+
+            case _ =>
+              ()
+
+          traverseChildren(tree)
+
+      anchor.traverse(reduced.tree)
+      Universal.cast[Term of term.Topic](reduced)
 
   // The term beneath the `Inlined` wrappers which the argument of an inline method arrives in,
   // and the term itself where there are none; a macro applies it to any term whose shape it is
