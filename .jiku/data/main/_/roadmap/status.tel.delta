@@ -1,0 +1,48 @@
+jiku 2 release
+
+@ 0 2 0 12a3457701b2268418cfb0860c56437b
++   baseline  19 files use sorted stdlib collections (2026-12-15, when the criterion gave TrieMap to core-9; with it, 22 on 2026-12-15, 32 on 2026-12-06, 31 on 2026-10-21, 32 on 2026-09-25, 16 on 2026-08-01)
++   criterion  git grep -lE 'TreeMap|TreeSet|SortedMap|SortedSet' -- lib | grep -v '^lib/proscenium/' | wc -l == 0
+
+@ 0 2 0 10f117351dc39e0c1ffcc9f738dc61ed
++   needs core-7
++   needs core-8
++   needs core-9
++   needs core-10
++   baseline  193 files import scala.collection, and 51 name a java.util collection (2026-12-15, when the Java collections joined the criterion; of scala.collection alone, 232 and 116 mutable on 2026-12-06; 239 and 115 on 2026-10-21; 228 and 106 on 2026-09-25; 219 and 170 on 2026-08-01)
++   criterion  outside lib/proscenium, no file imports scala.collection or names a java.util collection except at a boundary: python3 etc/check-escape-count.py --totals reports collectionImport as the count of boundary files, each tagged with the foreign API it serves
+
+@ 3 0 0 1af7dfe14089e48b0ef5b16e39d88bd9
++   id core-7
++   track core
++   horizon near
++   status open
++   baseline  Sequence is an opaque alias of scala.collection.immutable.Vector; 153 files outside proscenium use ArrayBuffer, ListBuffer, ArrayList or VectorBuilder, and 34 name Vector (2026-12-15)
++   criterion  Sequence is a relaxed-radix vector of proscenium's own, with an exclusive mutable form frozen in constant time; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
++
++ item
++   id core-8
++   track core
++   horizon near-mid
++   status open
++   baseline  27 files use a stdlib or Java queue, deque, priority queue, bit set, LongMap, or weak or identity-keyed map (2026-12-15)
++   criterion  proscenium provides each; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l counts only boundary files
++
++ item
++   id core-9
++   track core
++   horizon near-mid
++   status open
++   needs core-7
++   baseline  38 files use a concurrent collection of the Scala or Java libraries; Registry.Shared, Pool.Shared and Register.Shared are three copies of one cell (2026-12-15)
++   criterion  one cell lends any exclusive collection to one thread at a time, and a channel replaces the blocking queues; git grep -lE 'TrieMap|ConcurrentHashMap|ConcurrentLinkedQueue|ConcurrentLinkedDeque|LinkedBlockingQueue|ArrayBlockingQueue|CopyOnWriteArray|ConcurrentSkipList' -- lib | wc -l == 0
++
++ item
++   id core-10
++   track core
++   horizon near-mid
++   status open
++   baseline  proscenium's benchmarks cover Map and Set against the stdlib's; List, Chain, Sequence, Ledger and the mutable collections have none (2026-12-15)
++   criterion  every proscenium collection has a benchmark of each operation its users rely on against the stdlib or Java collection it replaces, recorded with each commit, and none is slower beyond the noise of the run
++
++ item
