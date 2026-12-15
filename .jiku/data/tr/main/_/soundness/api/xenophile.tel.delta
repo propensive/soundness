@@ -1,0 +1,193 @@
+jiku 2 language
+
+@ 0 25 0 1bf6d35afde3510c1766efb67ee52b4f
++       `Interoperable`, `Constructible`, `Materializer` ve `call`. Platformdan bağımsızdır: JVM, Scala.js ve Scala
++       Native için derlenir ve hiçbir ekosisteme ya da arka uca bağlı değildir (ikisine de derleme
++       zamanında, bir `Ecosystem`'in kaydettiği adlar üzerinden yansıma yoluyla ulaşılır).
++     - `xenophile.cffi` — C ön ucu: `Interoperable` işaretleyicileriyle birlikte `Native` ekosistemi,
++       `CHeader` ayrıştırıcısı ve lehçesi ile opak ham işaretçi `Address`.
++       Platformdan bağımsızdır.
++     - `xenophile.native` — C için JVM arka ucu: `PanamaInvoke` ile Panama destekli
++       `ForeignLibrary` (kütüphane yükleme ve sembol çözümleme) ve `ForeignBuffer` (elle
++       yönetilen yabancı bellek).
++     - `xenophile.scalanative` — C için Scala Native arka ucu `NativeInvoke` ve aynı yüzeyi
++       `dlopen`/`dlsym` ve `malloc` üzerinden sunan, `ForeignLibrary` ile `ForeignBuffer`'ın Scala
++       Native ikizleri. Bir derleme `xenophile.native`'e *ya da*
++       `xenophile.scalanative`'e bağlıdır, asla ikisine birden değil; C ekosistemi ikisini de adlandırır
++       ve `call` hangisini bulursa onu kullanır.
++     - `xenophile.wit` ve `xenophile.wasm` — `Wit` ekosistemi ve `WitDialect` ile Wasm arka ucu:
++       `WasmInvoke`, kodekleriyle birlikte `Wasm` aktarma biçimi ve WIT kaynakları, varyantları ve
++       sonuçları için `Wasm.Handle`, `Wasm.Case`, `Wasm.Variant` ve `Wasm.Error`.
++     - `xenophile.typescript`, `xenophile.webidl` ve `xenophile.js` — lehçeleriyle birlikte `Typescript`
++       ve `WebIdl` ekosistemleri ile `JsInvoke` ve `Js` biçimi; yani ikisinin paylaştığı Scala.js
++       arka ucu.
++     - `xenophile.kotlin` — `Kotlin` ekosistemi (`KotlinDialect`'i bildirimleri bir dosyadan değil,
++       derleme sınıf yolundaki sınıf dosyalarından okur), `KotlinInvoke` ve canlı bir Kotlin ya da Java
++       değerini saran `Facade`; bu sayede `make[kotlin.text.Regex](t"[0-9]+")` üzerinde
++       doğrudan, statik türlü JVM çağrılarıyla gezinilir. `companion`, `singleton` ve
++       `enumEntry` diğer Kotlin bildirim çeşitlerine ulaşır.
+
+@ 0 27 0 0fd8b152707bd8f910830b991eacad16
++       onu sabitler, böylece argüman dönüşümleri kendi ekosistemlerini çözümleyebilir.
++   entry .make   bir `Expression`'ı inceltme olmadan bir `Foreign` olarak sarar
++       `Foreign.make(expression)`, makroların yerleştirdiği düz kurucudur; sonuç türü yalın
++       `Foreign`'dır, bu yüzden gezinmek yerine ifadeleri kendisi oluşturan kod
++       içindir.
++   entry .completions   bir tamamlama motoru için, bir alıcının yabancı türünün üyeleri
++       `prophesy.Completable` üzerinden yansıma yoluyla çağrılır: alıcının `TypeRepr`'ı ve o ana dek
++       yazılmış önek verildiğinde inceltmeden `Topic`, `Origin` ve `Locus`'u okur, bu konumdaki
++       tanımları ayrıştırır ve her üyeyi, imzası (`(string): Play`) simgesel biçimde gösterilen bir
++       terim ya da metot olarak listeler. Konusu bileşik olan bir alıcı
++       ya da kökü hiçbir `Locus` kaydetmemiş bir alıcı hiçbir şey sunmaz.
++   entry .converter   `Interoperable` örneği olan bir Scala değeri bir `Foreign` literal'ine dönüşür
++       `Conversion[value, Foreign of Topic from Ecosystem]`; `t"hello"`'nun, konusu `string` olan
++       bir `Foreign from Typescript` beklenen yerde geçirilmesini ya da bir `Wasm.Handle of
++       "tcp-socket"`'in bir `Foreign of "tcp-socket" from Wit` olarak bağlanıp gezinilmesini sağlar.
++       Değer `Foreign.Expression.Literal` içinde değiştirilmeden taşınır ve yabancı tür, örneğin
++       `Topic`'idir. Ekosistemi `#applyDynamic` içinde alıcının `Origin`'ine sabitlemek,
++       dönüşümün tür parametrelerini çıkarabilmesini sağlar; bu yüzden yalın bir `"…"`
++       `String` literal'i, bir `Text`'in dönüştürülebildiği yerde dönüştürülemez: C ve WIT örnekleri
++       `Text` içindir.
++   entry .Expression   bir gezinmenin oluşturduğu AST: başvurular, seçimler, uygulamalar, indeksler, literal'ler
++       Yedi durumlu bir `enum`. `Reference(name)` bir köktür: adlandırılmış yabancı tür ya da değer.
++       `Select(target, member, owner)` bir üye seçimidir ve üyenin seçildiği yabancı tür olan
++       `owner`'ı kaydeder; türün yerleşimine ihtiyaç duyan bir arka uç (C
++       değerlendiricisi) bunu kullanır, kendini tanımlayan bir arka uç ise yok sayar. `Apply(target, arguments)`
++       bir fonksiyon uygulamasıdır; `Index(target, index)` dizi türlü bir değere indeksli erişimdir;
++       `Literal(value)` ise `.converter`'ın oluşturduğu biçimde, değiştirilmeden taşınan bir Scala işlenenidir.
+
+@ 0 3 0 00f4b00505f39e341d769fcdd35f97ec
++       `Construct(name, arguments)` adlandırılmış yabancı türden yeni bir değer,
++       `Record(names, values)` ise adlandırılmış değerlerden oluşan bir sözlüktür. Bulunmayabilen bir
++       değerle yapılan şey, sahibi `Optional` olan bir `Select`'tir.
+
+@ 0 7 0 1ef7b40b83554cbb024d41a06c9ee1b8
++       `Apply` durumunun argüman listesi Soundness'in değil, standart kütüphanenin `List`'idir.
++   entry .perform   bir gezinmeyi, yazıldığı yerde, etkisi için yapar
++       `hold` ve `recall` ile birlikte, alıntılanmış bir betiğin derleyicisi tarafından, deyim olan
++       ya da bir ada bağlanan bir gezinme için yazılır; doğrudan kullanım için değildir.
++   entry .hold   bir gezinmeyi, verdiği şeyi tutan bir yabancı değer olarak bir kez yapar
++   entry .recall   tutulan bir yabancı değer, onu yapan gezinmenin yabancı türüyle
++   entry .Type   bir lehçenin bildirdiği biçimiyle yabancı bir tür: adlandırılmış, bir birleşim ya da jenerik bir uygulama
+
+@ 0 25 0 1dc00415b1df710a177e8850fc8149c1
++   entry #updateDynamic   `foreign.member = value`: bir yabancı değerin bir özniteliğine atama yapar
++       Çağrıldığında yapılan bir gezinmenin aksine, bir atama hemen yapılır. Üye,
++       tanımların salt okunur kılmadığı bir öznitelik olmalıdır ve değer, bir argüman gibi,
++       özniteliğin türüne karşı denetlenir.
++   entry #narrow   `foreign.narrow["HTMLElement"]`: olabileceği daha belirli bir tür olarak değer
++       Tür, alıcının türünün seçeneklerinden biri ya da onlardan birinden kalıtım alan bir tür
++       olmalıdır. Program çalıştığında değerin o türden olduğunu hiçbir şey denetlemez.
++       Bulunmayabilen bir değer yine de bulunmayabilir.
++   entry #present   bulunmayabilen bir değerin mevcut olup olmadığı, yabancı bir boolean olarak
++   entry #absent   bulunmayabilen bir değerin yok olup olmadığı, yabancı bir boolean olarak
++   entry #or   bulunmayabilen bir değer ya da onun yerine bir başkası
++       Tanımların türünü boş değer alabilir kıldığı bir değerin konusu, mevcut olduğunda sahip
++       olduğu türün `Optional[…]`'ıdır ve `or`, `let` ya da `lay` bulunmadığında ne yapılacağını
++       söyleyene dek o türün hiçbir üyesine sahip değildir. Hiçbir zaman yok olmayan bir alıcı bir derleme hatasıdır.
++   entry #let   mevcut olduğu yerde, bir fonksiyonun bulunmayabilen bir değerden yaptığı şey
++       Fonksiyonun parametresi türüyle, yani değerin mevcut olduğundaki yabancı türüyle
++       yazılır. Sonucun kendisi de bulunmayabilir.
++   entry #lay   bir fonksiyonun bulunmayabilen bir değerden yaptığı şey ya da yok olduğu yerde başka bir değer
++   entry #await   yabancı bir promise'in sonuçlandığı değer, bir yabancı değer olarak tutulur
++       Yalnızca platformun bekleyebildiği yerde yazılabilir; JavaScript'te bu bir `promise`
++       bloğudur, onun içindeki bir fonksiyon değil.
++   entry #map   bir fonksiyonun, bir promise'in sonuçlandığı değerden yaptığı şeyin promise'i
++       JavaScript'in `then`'i: fonksiyonun kendisinin bir promise verdiği yerde sonuç,
++       o promise'in sonuçlandığı değerin bir promise'idir.
++   entry #recover   bir promise'in sonuçlandığı değerin ya da bir fonksiyonun onun başarısızlığından yaptığı şeyin promise'i
+
+@ 0 3 0 155a1fd4fc3a09bc173813f080b43306
++   entry #writable   bir alana atama yapılıp yapılamayacağı: `readonly` olmayan bir WebIDL özniteliği
++   entry #optional   son parametrelerden kaçının atlanabileceği
++   entry #alternatives   aşırı yüklenmiş bir üyenin diğer imzaları
+
+@ 0 1 0 0aacf57a4bda61ea184ddeaa2c1dbe86
++ entry .Constructible   bir yabancı değerin, türünün kurucusuyla bir Scala değerinden yapıldığını kaydeder
+
+% 1 1 0 1504c3cc0b632e04093e99086b716639
+
+@ 0 5 0 02d7e7001046ba8d0d146cd13e9bdf70
++       `Cue is Constructible in Browser of "Event" by Text`, bir `Cue`'nun tarayıcıya, bir `Text`'ten
++       kurulan yeni bir `Event` olarak verildiğini söyler. Bir parametrenin yabancı türü istediği
++       yerde değer, kurma işlemi olarak geçirilir ve bu, tanımların bildirdiği kurucuya karşı
++       denetlenir. Bir parametrenin bunun yerine işlenenin ne olduğunu istediği yerde
++       değer, işleneni olarak geçirilir.
+
+% 2 1 0 0d5c0090fc4ddcc2170bdddbf2c78603
+
+% 3 1 0 0455d4ee55da2a42039218cf6ce00a86
+
+% 0 1 0 0f44b125dfff97020c4167d04503d532
+
+% 0 1 0 1417a84c7be727b81f5c231702651f1d
+
+% 0 1 0 1ad86e331aef86aa0dd83c9c8ba7bfbd
+
+% 0 1 0 0c1730e50ab68331032b05b6cde6e4cd
+
+% 1 1 0 037f37c3254cc70a16f206419ca76e07
+
+@ 0 2 0 10796aef47301e2707f69a598dfdc13d
++       Parametreye uyan bir `Interoperable` örneği olan bir değer doğrudan
++       geçirilir ve yalnızca bu uymadığında kurulur.
+
+% 1 1 0 0635dedf619958031418842487bbcb2d
+
+@ 0 3 0 1612f5455cfb526503d6fff8c540ae8e
++   entry .apply   `Constructible(_.name)`: bir değerin işlenenini veren fonksiyondan bir örnek
++   entry #Self   örneğin ilgili olduğu Scala türü
++   entry #operand   yabancı değerin kurulduğu şey
+
+@ 0 18 0 05c5dbdc84b3fdf11598678b39ea3598
++   entry .update   `Foreign#updateDynamic`'in arkasındaki makro
++   entry .narrowed   `Foreign#narrow`'un arkasındaki makro
++   entry .presence   `Foreign#present` ve `Foreign#absent`'in arkasındaki makro
++   entry .otherwise   `Foreign#or`'un arkasındaki makro
++   entry .bound   `Foreign#let`'in arkasındaki makro
++   entry .laid   `Foreign#lay`'in arkasındaki makro
++   entry .await   `Foreign#await`'in arkasındaki makro
++   entry .chained   `Foreign#map` ve `Foreign#recover`'ın arkasındaki makro
++   entry .held   `Foreign.hold`'un arkasındaki makro
++   entry .recalled   `Foreign.recall`'un arkasındaki makro
++   entry .constructed   `Browser.Event(…)` gibi yeni bir yabancı değerin arkasındaki makro
++   entry .statics   `Browser.URL` gibi, bir yabancı türün adının nesnesinin arkasındaki makro
++   entry .async   bir `promise` bloğunun arkasındaki makro
++   entry .ancestors   her yabancı türün kalıtım aldığı türler, ada göre
++   entry .callbacks   tanımların bildirdiği her geri çağırma türünün imzası
++   entry .constructors   bir kurucu bildiren her yabancı türün kurucusu
++   entry .records   her sözlük türünün zorunlu üyeleri
++   entry .exposure   her yabancı türün sunulduğu global kapsamlar
+
+@ 0 31 0 12c3a4959d70f0431e711df9a6b19b79
++   entry .apply   bir taşıyıcı değeri bir `Js` olarak sarar
++   entry .as   taşıyıcı türündeki sarılı değer: `js.as[String]`
++       `Js` üzerinde bir genişletme; denetlenmeyen bir dönüştürme olduğundan taşıyıcı, kodeğin adlandırdığı olmalıdır.
++   entry .s8Encodable   `S8` bir `Byte` olarak geçer
++   entry .s8Decodable   bir `Byte`'tan okunan bir `S8`
++   entry .s16Encodable   `S16` bir `Short` olarak geçer
++   entry .s16Decodable   bir `Short`'tan okunan bir `S16`
++   entry .s32Encodable   `S32` bir `Int` olarak geçer
++   entry .s32Decodable   bir `Int`'ten okunan bir `S32`
++   entry .u8Encodable   `U8`, bitleriyle bir `Byte` olarak geçer
++   entry .u8Decodable   bir `Byte`'ın bitlerinden okunan bir `U8`
++   entry .u16Encodable   `U16`, bitleriyle bir `Short` olarak geçer
++   entry .u16Decodable   bir `Short`'un bitlerinden okunan bir `U16`
++   entry .u32Encodable   `U32`, bitleriyle bir `Int` olarak geçer
++   entry .u32Decodable   bir `Int`'in bitlerinden okunan bir `U32`
++   entry .intEncodable   `Int` kendisi olarak geçer
++   entry .intDecodable   kendisi olarak okunan bir `Int`
++   entry .doubleEncodable   `Double` kendisi olarak geçer
++   entry .doubleDecodable   kendisi olarak okunan bir `Double`
++   entry .boolEncodable   `Boolean` kendisi olarak geçer
++   entry .boolDecodable   kendisi olarak okunan bir `Boolean`
++   entry .textEncodable   `Text` bir `String` olarak geçer
++   entry .textDecodable   bir `String`'den okunan bir `Text`
++   entry .unitDecodable   herhangi bir şeyden okunan bir `Unit`: etkisi için yapılan bir çağrının sonucu
++   entry .foreignEncodable   bir `Foreign`, tuttuğu JavaScript değeri olarak geçer
++   entry .foreignDecodable   JavaScript değerinin kendisi olarak okunan bir `Foreign`
++   entry .optionalEncodable   bir `Optional` değeri olarak, `Unset` olduğu yerde ise `null` olarak geçer
++   entry .optionalDecodable   `null` ya da `undefined` olabilen bir değerden okunan bir `Optional`
++   entry .urlEncodable   bir adres metni olarak geçer
++   entry .urlDecodable   `URL` gibi bir JavaScript değerinin metninden okunan bir adres
++   entry #value   türsüz olarak sarılı taşıyıcı değer

@@ -1,0 +1,163 @@
+jiku 2 language
+
+@ 0 26 0 0f17dbca7d206099129c2a403325f611
++     - `xenophile.core`：`Foreign`、`Interface`、`Ecosystem`、`Dialect`、`Prototype`、`Interoperable`、`Constructible`、`Materializer`、`call`。プラットフォーム中立であり、JVM、Scala.js、Scala Native 向けにコンパイルでき、どのエコシステムにもどのバックエンドにも依存しない（どちらも、`Ecosystem` が記録する名前によって、コンパイル時にリフレクションで到達される）。
++     - `xenophile.cffi`：C のフロントエンド。`Interoperable` のマーカーを持つ `Native` エコシステム、`CHeader` のパーサーと方言、そして不透明な生のポインターである `Address`。プラットフォーム中立である。
++     - `xenophile.native`：C のための JVM バックエンド。`PanamaInvoke` と、Panama に裏付けられた `ForeignLibrary`（ライブラリの読み込みとシンボルの解決）と `ForeignBuffer`（手動で管理する外部のメモリー）。
++     - `xenophile.scalanative`：C のための Scala Native バックエンドである `NativeInvoke` と、`dlopen`/`dlsym` と `malloc` の上に同じ表面を提示する `ForeignLibrary` と `ForeignBuffer` の Scala Native 版。ビルドは `xenophile.native` *または* `xenophile.scalanative` に依存し、両方に依存することはない。C のエコシステムは両方を指し、`call` は見つかった方を使う。
++     - `xenophile.wit` と `xenophile.wasm`：`Wit` エコシステムと `WitDialect`、そして Wasm バックエンド。`WasmInvoke`、コーデックを持つ `Wasm` のマーシャリング形式、そして WIT のリソース、バリアント、結果のための `Wasm.Handle`、`Wasm.Case`、`Wasm.Variant`、`Wasm.Error` である。
++     - `xenophile.typescript`、`xenophile.webidl`、`xenophile.js`：方言を持つ `Typescript` と `WebIdl` のエコシステム、そして両者が共有する Scala.js バックエンドである、`Js` 形式を伴う `JsInvoke`。
++     - `xenophile.kotlin`：`Kotlin` エコシステム。その `KotlinDialect` はファイルからではなくコンパイルのクラスパス上のクラスファイルから宣言を読む。そして `KotlinInvoke` と、生きた Kotlin や Java の値を包む `Facade`。これによって `make[kotlin.text.Regex](t"[0-9]+")` は静的に型付けされた JVM の直接の呼び出しでナビゲートされる。`companion`、`singleton`、`enumEntry` は Kotlin の他の種類の宣言に到達する。
+
+@ 0 30 0 0a6703a508961b671f80cacf61e9fe63
++       別の `inline` 定義の内側では、遅延された展開によって細分化が暗黙のままになることがある。`Foreign["tcp-create-socket", Wit].asInstanceOf[Foreign of "tcp-create-socket" from Wit]` のように、明示的な型注釈を付けた `val` にルートを束縛すると、それが固定され、引数の変換がそのエコシステムを解決できるようになる。
++   entry .make   `Expression` を、細分化なしで `Foreign` として包む
++       `Foreign.make(expression)` はマクロが埋め込むただのコンストラクターである。結果の型は素の `Foreign` なので、ナビゲートするのではなく自分で式を組み立てるコードのためのものである。
++   entry .completions   補完エンジンのための、レシーバの外部の型のメンバー
++       `prophesy.Completable` を通じてリフレクションで呼び出される。
++       レシーバの `TypeRepr` とそれまでに入力された接頭辞を与えられると、細分化から `Topic`、`Origin`、`Locus` を読み、その場所の定義をパースし、各メンバーを項またはメソッドとして、記号的に描画したシグネチャ（`(string): Play`）とともに列挙する。
++       トピックが複合的なレシーバや、ルートが `Locus` を記録しなかったレシーバは、何も提供しない。
++   entry .converter   `Interoperable` のインスタンスを持つ Scala の値は `Foreign` のリテラルに変換される
++       `Conversion[value, Foreign of Topic from Ecosystem]` である。これによって、トピックが `string` の `Foreign from Typescript` が期待される場所に `t"hello"` を渡したり、`Wasm.Handle of "tcp-socket"` を `Foreign of "tcp-socket" from Wit` として束縛してからナビゲートしたりできる。
++       値は `Foreign.Expression.Literal` の中にそのまま運ばれ、外部の型はインスタンスの `Topic` である。
++       `#applyDynamic` でエコシステムをレシーバの `Origin` に固定することで、変換はその型パラメーターを推論できる。そのため、`Text` なら変換できる場所でも、素の `"…"` の `String` リテラルは変換できない。C と WIT のインスタンスは `Text` に対するものである。
++   entry .Expression   ナビゲーションが組み立てる AST：参照、選択、適用、インデックス、リテラル
++       七つのケースを持つ `enum` である。
++       `Reference(name)` はルートであり、名前を指定した外部の型または値である。
++       `Select(target, member, owner)` はメンバーの選択であり、選択元の外部の型 `owner` を記録する。型のレイアウトを必要とするバックエンド（C の評価器）はそれを使い、自己記述的なバックエンドは無視する。
++       `Apply(target, arguments)` は関数の適用、`Index(target, index)` は配列型の値へのインデックスアクセス、`Literal(value)` はそのまま運ばれる Scala のオペランドであり、`.converter` が作るものである。
+
+@ 0 3 0 00f4b00505f39e341d769fcdd35f97ec
++       `Construct(name, arguments)` は名前を指定した外部の型の新しい値であり、
++       `Record(names, values)` は名前付きの値の辞書である。存在しないかもしれない値に対して
++       行われることは、owner が `Optional` である `Select` である。
+
+@ 0 7 0 1ef7b40b83554cbb024d41a06c9ee1b8
++       `Apply` のケースの引数リストは、Soundness のものではなく標準ライブラリの `List` である。
++   entry .perform   ナビゲーションを、書かれた場所で、その効果のために行う
++       `hold` と `recall` とともに、文であるか名前に束縛されたナビゲーションのために、クォートされたスクリプトのコンパイラが書くものである。直接使うためのものではない。
++   entry .hold   ナビゲーションを一度だけ行い、それが生み出したものを保持する外部の値とする
++   entry .recall   保持された外部の値を、それを作ったナビゲーションの外部の型として
++   entry .Type   方言が報告する外部の型：名前付き、ユニオン、またはジェネリックの適用
+
+@ 0 25 0 1dc00415b1df710a177e8850fc8149c1
++   entry #updateDynamic   `foreign.member = value`：外部の値の属性に代入する
++       呼び出されたときに行われるナビゲーションとは違って、代入はただちに行われる。
++       メンバーは、定義が読み取り専用にしていない属性でなければならず、値は、
++       引数と同じように、その型に照らして検査される。
++   entry #narrow   `foreign.narrow["HTMLElement"]`：その値を、それがそうであるかもしれない、より特定の型として
++       その型は、レシーバの型の選択肢の一つか、その一つを継承する型でなければならない。
++       プログラムが実行されるときに、値がその型であることを検査するものは何もない。
++       存在しないかもしれない値は、依然として存在しないかもしれない。
++   entry #present   存在しないかもしれない値が存在するかどうか。外部の真偽値として
++   entry #absent   存在しないかもしれない値が存在しないかどうか。外部の真偽値として
++   entry #or   存在しないかもしれない値、またはその代わりの別の値
++       定義が null 許容とする型の値は、存在するときの型の `Optional[…]` というトピックを持ち、
++       存在しないときに何をするかを `or`、`let`、`lay` が述べるまで、その型のメンバーを持たない。
++       決して存在しないことのないレシーバは、コンパイルエラーになる。
++   entry #let   存在しないかもしれない値が存在する場合に、関数がその値から作るもの
++       関数のパラメーターはその型とともに書かれる。それは、値が存在するときの
++       外部の型である。結果そのものも存在しないかもしれない。
++   entry #lay   存在しないかもしれない値から関数が作るもの、または存在しない場合の別の値
++   entry #await   外部のプロミスが決着した値。外部の値として保持される
++       プラットフォームが待つことのできる場所にだけ書ける。JavaScript ではそれは `promise`
++       ブロックであり、その中の関数ではない。
++   entry #map   プロミスが決着した値から関数が作るもののプロミス
++       JavaScript の `then` である。関数そのものがプロミスを生み出す場合、結果は
++       そのプロミスが決着した値のプロミスである。
++   entry #recover   プロミスが決着した値のプロミス、または関数がその失敗から作るもののプロミス
+
+@ 0 3 0 155a1fd4fc3a09bc173813f080b43306
++   entry #writable   フィールドに代入できるかどうか：`readonly` でない WebIDL の属性
++   entry #optional   末尾のパラメーターのうち、いくつを省略できるか
++   entry #alternatives   オーバーロードされたメンバーの他のシグネチャ
+
+@ 0 1 0 0aacf57a4bda61ea184ddeaa2c1dbe86
++ entry .Constructible   外部の値が、その型のコンストラクターによって Scala の値から作られることを記録する
+
+% 1 1 0 1504c3cc0b632e04093e99086b716639
+
+@ 0 5 0 02d7e7001046ba8d0d146cd13e9bdf70
++       `Cue is Constructible in Browser of "Event" by Text` は、`Cue` が `Text` から構築される新しい `Event` として
++       ブラウザに与えられることを述べる。パラメーターがその外部の型を求める場所では、
++       値はその構築として渡され、それは定義が宣言するコンストラクターに照らして
++       検査される。パラメーターがそうではなくオペランドの型を求める場所では、
++       値はそのオペランドとして渡される。
+
+% 2 1 0 0d5c0090fc4ddcc2170bdddbf2c78603
+
+% 3 1 0 0455d4ee55da2a42039218cf6ce00a86
+
+% 0 1 0 0f44b125dfff97020c4167d04503d532
+
+% 0 1 0 1417a84c7be727b81f5c231702651f1d
+
+% 0 1 0 1ad86e331aef86aa0dd83c9c8ba7bfbd
+
+% 0 1 0 0c1730e50ab68331032b05b6cde6e4cd
+
+% 1 1 0 037f37c3254cc70a16f206419ca76e07
+
+@ 0 2 0 10796aef47301e2707f69a598dfdc13d
++       パラメーターに適合する `Interoperable` インスタンスを持つ値は直接渡され、
++       それが適合しない場合にだけ構築される。
+
+% 1 1 0 0635dedf619958031418842487bbcb2d
+
+@ 0 3 0 1612f5455cfb526503d6fff8c540ae8e
++   entry .apply   `Constructible(_.name)`：値のオペランドを与える関数からのインスタンス
++   entry #Self   インスタンスが対象とする Scala の型
++   entry #operand   外部の値が何から構築されるか
+
+@ 0 18 0 05c5dbdc84b3fdf11598678b39ea3598
++   entry .update   `Foreign#updateDynamic` の背後にあるマクロ
++   entry .narrowed   `Foreign#narrow` の背後にあるマクロ
++   entry .presence   `Foreign#present` と `Foreign#absent` の背後にあるマクロ
++   entry .otherwise   `Foreign#or` の背後にあるマクロ
++   entry .bound   `Foreign#let` の背後にあるマクロ
++   entry .laid   `Foreign#lay` の背後にあるマクロ
++   entry .await   `Foreign#await` の背後にあるマクロ
++   entry .chained   `Foreign#map` と `Foreign#recover` の背後にあるマクロ
++   entry .held   `Foreign.hold` の背後にあるマクロ
++   entry .recalled   `Foreign.recall` の背後にあるマクロ
++   entry .constructed   `Browser.Event(…)` のような、新しい外部の値の背後にあるマクロ
++   entry .statics   `Browser.URL` のような、外部の型の名前のオブジェクトの背後にあるマクロ
++   entry .async   `promise` ブロックの背後にあるマクロ
++   entry .ancestors   各外部の型が継承する型。名前による
++   entry .callbacks   定義が宣言する各コールバック型のシグネチャ
++   entry .constructors   コンストラクターを宣言する各外部の型のコンストラクター
++   entry .records   各辞書型の必須のメンバー
++   entry .exposure   各外部の型が公開されるグローバルスコープ
+
+@ 0 31 0 12c3a4959d70f0431e711df9a6b19b79
++   entry .apply   キャリアの値を `Js` として包む
++   entry .as   包まれた値をそのキャリア型で：`js.as[String]`
++       `Js` に対する拡張であり、検査されないキャストなので、キャリアはコーデックが示すものでなければならない。
++   entry .s8Encodable   `S8` は `Byte` として越える
++   entry .s8Decodable   `Byte` から読まれる `S8`
++   entry .s16Encodable   `S16` は `Short` として越える
++   entry .s16Decodable   `Short` から読まれる `S16`
++   entry .s32Encodable   `S32` は `Int` として越える
++   entry .s32Decodable   `Int` から読まれる `S32`
++   entry .u8Encodable   `U8` はそのビットによって `Byte` として越える
++   entry .u8Decodable   `Byte` のビットから読まれる `U8`
++   entry .u16Encodable   `U16` はそのビットによって `Short` として越える
++   entry .u16Decodable   `Short` のビットから読まれる `U16`
++   entry .u32Encodable   `U32` はそのビットによって `Int` として越える
++   entry .u32Decodable   `Int` のビットから読まれる `U32`
++   entry .intEncodable   `Int` はそのまま越える
++   entry .intDecodable   そのまま読まれる `Int`
++   entry .doubleEncodable   `Double` はそのまま越える
++   entry .doubleDecodable   そのまま読まれる `Double`
++   entry .boolEncodable   `Boolean` はそのまま越える
++   entry .boolDecodable   そのまま読まれる `Boolean`
++   entry .textEncodable   `Text` は `String` として越える
++   entry .textDecodable   `String` から読まれる `Text`
++   entry .unitDecodable   何からでも読まれる `Unit`：効果のために行われた呼び出しの結果
++   entry .foreignEncodable   `Foreign` は、それが保持する JavaScript の値として越える
++   entry .foreignDecodable   JavaScript の値そのものとして読まれる `Foreign`
++   entry .optionalEncodable   `Optional` はその値として、`Unset` の場合は `null` として越える
++   entry .optionalDecodable   `null` または `undefined` かもしれない値から読まれる `Optional`
++   entry .urlEncodable   アドレスはそのテキストとして越える
++   entry .urlDecodable   `URL` のような JavaScript の値のテキストから読まれるアドレス
++   entry #value   包まれたキャリアの値。型なし
