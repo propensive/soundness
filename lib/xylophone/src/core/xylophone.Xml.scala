@@ -3429,6 +3429,15 @@ object Xml extends Tag.Container
     // as the opaque `Attributes`. Geometric growth.
     private var attrBuf: scala.Array[String]^ = new scala.Array[String](16)
 
+    // The attribute names of the tag being read, by their hashes, once it has `AttrLinear` of
+    // them: each entry is one more than a name's position among the attributes, in an
+    // open-addressed table at least four times as long as there are names. `attrTabled` is
+    // how many of the names are in it.
+    private var attrTable: scala.Array[Int]^ = new scala.Array[Int](4*AttrLinear)
+    private var attrTabled: Int = 0
+    private inline val AttrLinear = 32
+    private inline val AttrScramble = 0x9e3779b9
+
     // Pool of `ArrayBuffer[Node]` instances re-used across recursive
     // `readChildren` calls. Each nesting level borrows one, fills it, copies
     // its contents into an `Array[Node]^{}`, and returns it. Pool grows on
@@ -4008,23 +4017,50 @@ object Xml extends Tag.Container
         advance() // consume closing quote
         String(buf).tt
 
+    // Whether `key` is one of the first `n` attribute names. The names not yet in the table
+    // are added first: every one is known to differ from those before it. A slot is the top
+    // bits of a name's hash, and those probed after it are masked to the table's length; an
+    // entry is one more than a position below `n`.
+    private update def attrRepeated(n: Int, key: String): Boolean =
+      if 4*(n + 1) > attrTable.length then
+        attrTable = new scala.Array[Int](attrTable.length*4)
+        attrTabled = 0
+      else if attrTabled == 0 then java.util.Arrays.fill(attrTable, 0)
+
+      val mask = attrTable.length - 1
+      val shift = 64 - java.lang.Integer.numberOfTrailingZeros(attrTable.length)
+
+      while attrTabled < n do
+        var slot = (Discernible.string.hash(attrBuf(2*attrTabled).nn) >>> shift).toInt
+        while attrTable(slot) != 0 do slot = (slot + 1) & mask
+        attrTabled += 1
+        attrTable(slot) = attrTabled
+
+      var slot = (Discernible.string.hash(key) >>> shift).toInt
+      var found = false
+
+      while !found && attrTable(slot) != 0 do
+        if attrBuf(2*attrTable(slot) - 2) == key then found = true
+        else slot = (slot + 1) & mask
+
+      found
+
     protected update def readAttributes(tag: BaseText)(using Tactic[Parse.Error]): Attributes =
       // Append into the parser-shared interleaved scratch buffer (laid out as
       // `[k0, v0, k1, v1, ...]`); on close, snapshot the populated prefix
       // into a freshly-sized `Array[String]^{}` and wrap it as the opaque
       // `Attributes`.
       //
-      // Duplicate detection uses a Bloom-filter-style cheap test before
-      // falling back to a linear scan: maintain a running OR of the
-      // hashCodes of all already-stored keys, and for each new key check
-      // whether `(hashOr | h) == hashOr`. If the new hash has any bit
-      // outside the accumulated envelope it cannot match any prior key and
-      // the scan is skipped. Only when its bits are all already in the
-      // envelope (rare for typical low-attribute-count elements with
-      // disjoint label hashes) do we walk the existing keys to confirm.
+      // A repeated name is looked for only where it could be. Each name sets two bits of a
+      // word, one in each half, chosen by its hash; a name whose two bits are not both set
+      // already is new, and no earlier name is compared with it. With eight attributes one
+      // name in nine is compared, where a filter of the whole hash code would compare one in
+      // three. Past `AttrLinear` names the word is too full to say much, and a table of the
+      // names' positions takes over, so that a tag of any length is read in linear time.
       var n = 0
       var done = false
-      var hashOr = 0
+      var seen = 0L
+      attrTabled = 0
       attrXmlns = false
       attrPrefixed = false
 
@@ -4060,14 +4096,19 @@ object Xml extends Tag.Container
           if keyStr.startsWith("xmlns") then attrXmlns = true
           else if keyStr.indexOf(':') >= 0 then attrPrefixed = true
 
-          if (hashOr | h) == hashOr then
+          val mix = h*AttrScramble
+          val bits = (1L << (mix >>> 27)) | (1L << (32 | (mix >>> 22)))
+
+          if n >= AttrLinear then
+            if attrRepeated(n, keyStr) then fail(Issue.DuplicateAttribute(key), keyStart)
+          else if (seen & bits) == bits then
             var dup = 0
 
             while dup < 2*n do
               if attrBuf(dup) == keyStr then fail(Issue.DuplicateAttribute(key), keyStart)
               dup += 2
 
-          hashOr |= h
+          seen |= bits
 
           skipWs()
           expectChar('=')
@@ -4577,7 +4618,8 @@ object Xml extends Tag.Container
 
       var n = 0
       var done = false
-      var hashOr = 0
+      var seen = 0L
+      attrTabled = 0
       attrXmlns = false
       attrPrefixed = false
 
@@ -4620,14 +4662,19 @@ object Xml extends Tag.Container
           if keyStr.startsWith("xmlns") then attrXmlns = true
           else if keyStr.indexOf(':') >= 0 then attrPrefixed = true
 
-          if (hashOr | h) == hashOr then
+          val mix = h*AttrScramble
+          val bits = (1L << (mix >>> 27)) | (1L << (32 | (mix >>> 22)))
+
+          if n >= AttrLinear then
+            if attrRepeated(n, keyStr) then fail(Issue.DuplicateAttribute(key), keyStart)
+          else if (seen & bits) == bits then
             var dup = 0
 
             while dup < 2*n do
               if attrBuf(dup) == keyStr then fail(Issue.DuplicateAttribute(key), keyStart)
               dup += 2
 
-          hashOr |= h
+          seen |= bits
 
           skipWs()
           expectChar('=')

@@ -368,6 +368,29 @@ object Tests extends Suite("xml", m"Xylophone tests"):
             case Xml.Issue.DuplicateAttribute(t"x") => true
             case _                                  => false
 
+      // A tag's names are checked through a word of bits while they are few, and through a
+      // table from the thirty-third: tags on both sides of that, with a name repeated early,
+      // in the middle and last.
+      test(m"A tag of any number of distinct attributes is read"):
+        (1 to 120).count: count =>
+          val names = (0 until count).map { index => "n"+index+"=\"\"" }.mkString(" ")
+          try ("<a "+names+"/>").tt.read[Xml] yet false catch case error: Parse.Error => true
+      . assert(_ == 0)
+
+      test(m"A repeated attribute is rejected wherever it is in a tag of any length"):
+        (2 to 120).count: count =>
+          List(0, (count - 1)/2, count - 2).exists: repeated =>
+            val names =
+              (0 until count).map: index =>
+                "n"+(if index == count - 1 then repeated else index)+"=\"\""
+              . mkString(" ")
+
+            try ("<a "+names+"/>").tt.read[Xml] yet true catch case error: Parse.Error =>
+              error.issue match
+                case Xml.Issue.DuplicateAttribute(name) => name != ("n"+repeated).tt
+                case _                                  => true
+      . assert(_ == 0)
+
       test(m"Unquoted attribute is rejected"):
         capture[Parse.Error](t"<a x=1/>".read[Xml]).issue
       . assert: issue =>

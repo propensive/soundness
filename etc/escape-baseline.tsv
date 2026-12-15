@@ -664,7 +664,7 @@ lib/xenophile/src/typescript/xenophile.Typescript.scala	0	0	0	0	0	0	0	0	0	0	1	0	
 lib/xenophile/src/wasm/xenophile.WasmInvoke.scala	0	0	0	0	0	0	0	0	0	0	4	1	0	0	2	0	0	10
 lib/xenophile/src/webidl/xenophile.WebIdl.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	0
 lib/xenophile/src/wit/xenophile.Wit.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	0
-lib/xylophone/src/bench/xylophone.Benchmarks.scala	0	0	0	0	5	0	0	0	0	0	0	0	0	0	0	0	0	0
+lib/xylophone/src/bench/xylophone.Benchmarks.scala	0	0	0	0	6	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/xylophone/src/core/xylophone.XPathEngine.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/xylophone/src/core/xylophone.XPathReader.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/xylophone/src/core/xylophone.Xml.scala	12	1	0	0	4	0	0	0	15	6	0	0	0	0	4	0	0	0

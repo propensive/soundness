@@ -518,6 +518,33 @@ object Tests extends Suite("html", m"Honeycombd Tests"):
             (result: @unchecked) match
               case Parse.Error(_, _, Html.Issue.DuplicateAttribute(name)) => name == t"alt"
 
+        // A tag's names are checked through a word of bits while they are few, and through
+        // a table from the thirty-third. A foreign element takes any names of letters.
+        def named(index: Int): String = "n"+('a' + index/26).toChar+('a' + index%26).toChar
+
+        test(m"a foreign tag of any number of distinct attributes is read"):
+          (1 to 120).count: count =>
+            val names = (0 until count).map { index => named(index)+"=\"\"" }.mkString(" ")
+
+            try ("<div><svg><g "+names+"/></svg></div>").tt.read[Html of Flow] yet false
+            catch case error: Parse.Error => true
+        . assert(_ == 0)
+
+        test(m"a repeated attribute is rejected wherever it is in a tag of any length"):
+          (2 to 120).count: count =>
+            List(0, (count - 1)/2, count - 2).exists: repeated =>
+              val names =
+                (0 until count).map: index =>
+                  named(if index == count - 1 then repeated else index)+"=\"\""
+                . mkString(" ")
+
+              try ("<div><svg><g "+names+"/></svg></div>").tt.read[Html of Flow] yet true
+              catch case error: Parse.Error =>
+                error.issue match
+                  case Html.Issue.DuplicateAttribute(name) => name != named(repeated).tt
+                  case _                                   => true
+        . assert(_ == 0)
+
         test(m"unknown attribute on known tag"):
           try t"""<div bogus="x"></div>""".read[Html of "div"]
           catch case exception: Exception => exception

@@ -163,6 +163,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
   lazy val xmlBytes3: Data = Array.unsafeFrozen(xmlText3.getBytes("UTF-8").nn)
   lazy val xmlBytes4: Data = Array.unsafeFrozen(xmlText4.getBytes("UTF-8").nn)
   lazy val xmlBytes5: Data = Array.unsafeFrozen(xmlText5.getBytes("UTF-8").nn)
+  lazy val xmlBytes6: Data = Array.unsafeFrozen(xmlText6.getBytes("UTF-8").nn)
   lazy val dom3: org.w3c.dom.Document = parseDom(xmlText3)
   lazy val dom4: org.w3c.dom.Document = parseDom(xmlText4)
   lazy val dom5: org.w3c.dom.Document = parseDom(xmlText5)
@@ -192,6 +193,7 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
     val size2 = xmlText2.getBytes("UTF-8").nn.length*Byte
     val size3 = xmlText3.getBytes("UTF-8").nn.length*Byte
     val size4 = xmlText4.getBytes("UTF-8").nn.length*Byte
+    val size6 = xmlText6.getBytes("UTF-8").nn.length*Byte
     val size5 = xmlText5.getBytes("UTF-8").nn.length*Byte
 
     suite(m"Parse example 1 (RSS feed)"):
@@ -368,6 +370,54 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
       bench(m"Scan bytes with Aalto (no tree)")(target = 1*Second, operationSize = size4):
         '{
             val bytes = Universal.cast[scala.Array[Byte]](xylophone.Benchmarks.xmlBytes4)
+
+            val input = java.io.ByteArrayInputStream(bytes)
+            val reader = xylophone.Benchmarks.aaltoInput.createXMLStreamReader(input).nn
+
+            var events = 0
+
+            while reader.hasNext do
+              reader.next()
+              events += 1
+
+            reader.close()
+            events
+        }
+
+    // Elements with six, ten and sixteen attributes each: what a drawing has, and where the
+    // check for a repeated attribute is most of the work of reading a tag.
+    suite(m"Parse example 6 (300 shapes of a drawing)"):
+      bench(m"Parse file with Xylophone")(target = 1*Second, operationSize = size6):
+        '{
+            given XmlSchema = XmlSchema.Freeform
+            unsafely(xylophone.Benchmarks.xml6.load[Xml])
+        }
+
+      bench(m"Parse file with Xylophone (tracked)")(target = 1*Second, operationSize = size6):
+        '{
+            import zephyrine.parsing.trackPositions
+            given XmlSchema = XmlSchema.Freeform
+            unsafely(xylophone.Benchmarks.xml6.load[Xml])
+        }
+
+      bench(m"Parse file with scala-xml")(target = 1*Second, operationSize = size6):
+        '{ scala.xml.XML.loadString(xylophone.Benchmarks.xmlText6) }
+
+      bench(m"Parse bytes with Xylophone")(target = 1*Second, operationSize = size6):
+        '{
+            val bytes = xylophone.Benchmarks.xmlBytes6
+            unsafely(Xml.XmlParser.fromData(bytes).parseXml(keepHeader = true))
+        }
+
+      bench(m"Parse bytes with JDK DOM")(target = 1*Second, operationSize = size6):
+        '{
+            val bytes = Universal.cast[scala.Array[Byte]](xylophone.Benchmarks.xmlBytes6)
+            xylophone.Benchmarks.domBuilder.parse(java.io.ByteArrayInputStream(bytes)).nn
+        }
+
+      bench(m"Scan bytes with Aalto (no tree)")(target = 1*Second, operationSize = size6):
+        '{
+            val bytes = Universal.cast[scala.Array[Byte]](xylophone.Benchmarks.xmlBytes6)
 
             val input = java.io.ByteArrayInputStream(bytes)
             val reader = xylophone.Benchmarks.aaltoInput.createXMLStreamReader(input).nn
@@ -795,6 +845,32 @@ object Benchmarks extends Suite("xml-bench", m"Xylophone benchmarks"):
     Universal.toString(sb)
 
   lazy val xml5: Text = xmlText5.tt
+
+  // Example 6: a drawing of 300 shapes, each with six, ten or sixteen attributes.
+  lazy val xmlText6: String =
+    val sb = new _root_.java.lang.StringBuilder
+    sb.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>")
+    sb.append("<svg width=\"800\" height=\"600\" viewBox=\"0 0 800 600\" version=\"1.1\">")
+    var i = 0
+    while i < 100 do
+      sb.append("<circle id=\"c" + i + "\" cx=\"" + (i*7) + "\" cy=\"")
+      sb.append("" + (i*5) + "\" r=\"" + (3 + i%9) + "\" fill=\"#4a6\" stroke=\"none\"/>")
+      sb.append("<rect id=\"r" + i + "\" x=\"" + (i*8) + "\" y=\"")
+      sb.append("" + (i*6) + "\" width=\"" + (10 + i%30) + "\" height=\"")
+      sb.append("" + (10 + i%20) + "\" rx=\"2\" fill=\"#c33\" stroke=\"#222\" stroke-width=\"1.5\"")
+      sb.append(" opacity=\"0.8\"/>")
+      sb.append("<path id=\"p" + i + "\" d=\"M" + i + " 0L" + (i*2))
+      sb.append(" 40Z\" fill=\"none\" stroke=\"#06c\" stroke-width=\"2\" stroke-linecap=\"round\"")
+      sb.append(" stroke-linejoin=\"round\" stroke-dasharray=\"4 2\" opacity=\"0.9\"")
+      sb.append(" transform=\"rotate(" + (i%360) + ")\" class=\"outline\"")
+      sb.append(" style=\"mix-blend-mode:multiply\" data-layer=\"" + (i%5))
+      sb.append("\" data-name=\"path" + i + "\" aria-label=\"Path " + i)
+      sb.append("\" role=\"img\" visibility=\"visible\"/>")
+      i += 1
+    sb.append("</svg>")
+    Universal.toString(sb)
+
+  lazy val xml6: Text = xmlText6.tt
 
   // Example 1: a small, self-contained RSS 2.0 feed with two items.
   val xmlExample1: Text = t"""<?xml version="1.0" encoding="UTF-8"?>

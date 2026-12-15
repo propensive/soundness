@@ -70,6 +70,7 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
     val size3 = htmlText3.getBytes("UTF-8").nn.length*Byte
     val size4 = htmlText4.getBytes("UTF-8").nn.length*Byte
     val size5 = htmlText5.getBytes("UTF-8").nn.length*Byte
+    val size6 = htmlText6.getBytes("UTF-8").nn.length*Byte
 
     suite(m"Parse example 1 (small page)"):
       bench(m"Parse file with Honeycomb")
@@ -125,6 +126,18 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
 
       bench(m"Parse file with jsoup")(target = 1*Second, operationSize = size5):
         '{ org.jsoup.Jsoup.parse(honeycomb.Benchmarks.htmlText5).nn }
+
+    // Elements with six to ten attributes each, as the fields of a form have: where the check
+    // for a repeated attribute is most of the work of reading a tag.
+    suite(m"Parse example 6 (100 rows of a form)"):
+      bench(m"Parse file with Honeycomb")(target = 1*Second, operationSize = size6):
+        '{
+            import htmlDoms.whatwg
+            unsafely(honeycomb.Benchmarks.html6.load[Html])
+        }
+
+      bench(m"Parse file with jsoup")(target = 1*Second, operationSize = size6):
+        '{ org.jsoup.Jsoup.parse(honeycomb.Benchmarks.htmlText6).nn }
 
   lazy val html1: Text = htmlExample1.trim
   lazy val html2: Text = htmlExample2.trim
@@ -199,6 +212,27 @@ object Benchmarks extends Suite("html-bench", m"Honeycomb benchmarks"):
     Universal.toString(sb)
 
   lazy val html5: Text = htmlText5.tt
+
+  // Example 6: a form of 100 rows, whose elements have six to ten attributes each.
+  lazy val htmlText6: String =
+    val sb = new _root_.java.lang.StringBuilder
+    sb.append("<!doctype html><html><head><title>Cast</title></head><body><form>")
+    var i = 0
+    while i < 100 do
+      sb.append("<input type=\"text\" name=\"part" + i + "\" id=\"part" + i)
+      sb.append("\" class=\"field\" value=\"Player " + i + "\" placeholder=\"Part\"")
+      sb.append(" maxlength=\"40\" title=\"The part played\" tabindex=\"" + i)
+      sb.append("\" required>")
+      sb.append("<a href=\"/cast/" + i + "\" class=\"more\" id=\"link" + i)
+      sb.append("\" title=\"More\" target=\"_blank\" rel=\"noopener\">More</a>")
+      sb.append("<img src=\"/cast/" + i + ".jpg\" alt=\"Player " + i)
+      sb.append("\" width=\"64\" height=\"64\" class=\"portrait\" id=\"image" + i)
+      sb.append("\" title=\"Portrait\" lang=\"en\">")
+      i += 1
+    sb.append("</form></body></html>")
+    Universal.toString(sb)
+
+  lazy val html6: Text = htmlText6.tt
 
   // Example 1: a small, self-contained page — the "hello world" of HTML with
   // a title, a heading and a short paragraph.
