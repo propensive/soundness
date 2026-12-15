@@ -409,9 +409,12 @@ object JsInvoke extends Materializer:
     //
     // A list is a JavaScript array of what the codec of its elements makes of each.
     def encoded(value: Term): Term =
-      val whole: Type = value.tpe.widen match
-        case Type.Intersection(left, right) if right.show.ends(t"Populated") => left
+      def plain(tpe: Type): Type = tpe match
+        case Type.Intersection(left, right) if right.show.ends(t"Populated") => plain(left)
+        case Type.Refinement(parent, t"Occupied", _)                         => plain(parent)
         case other                                                           => other
+
+      val whole: Type = plain(value.tpe.widen)
 
       // The type of a list is read as it is written: it is an opaque type, which a quoted
       // pattern does not match.

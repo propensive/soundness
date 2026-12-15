@@ -467,9 +467,12 @@ object Xenophile:
           if Term.summon[value is Interoperable in ecosystem].present then direct
           else built(arg, origin).or(direct)
 
-  // The type a value is passed as: a list which is written out is known to have elements,
-  // which is no part of the foreign type it is.
+  // The type a value is passed as: a list may be known to have elements, as one which is
+  // written out is, which is no part of the foreign type it is.
   private def plain(tpe: Type)(using Quotes): Type = tpe.widen match
+    case Type.Refinement(parent, t"Occupied", _) =>
+      plain(parent)
+
     case Type.Intersection(left, right) =>
       if right.show.ends(t"Populated") then plain(left) else tpe.widen
 

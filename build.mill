@@ -1063,7 +1063,7 @@ object soundness extends Fork:
     sibylline.core,
     synesthesia.content,
     synesthesia.core, apoplexy.core,
-    cataclysm.html, querencia.core, telekinesis.http2, embarcadero.containerd, obligatory.grpc,
+    cataclysm.html, querencia.core, querencia.pwa, telekinesis.http2, embarcadero.containerd, obligatory.grpc,
     xenophile.core, xenophile.js, xenophile.wasm, xenophile.typescript, xenophile.webidl,
     xenophile.wit, xenophile.cffi, xenophile.scalanative, xenophile.kotlin, telekinesis.core,
     graffiti.core):
@@ -3932,7 +3932,14 @@ object querencia extends Library:
     )
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object test extends Tests(core, guillotine.core, eucalyptus.core, urticose.url), Scripted
+  // A progressive web application: its manifest, its icons and its service worker, which is
+  // written as a quote and so compiled, as `test`'s scripts are, with `Scripted`.
+  object pwa extends Component(core, telekinesis.core, jacinta.core, hallucination.png,
+      revolution.semver), Scripted:
+    override def scalaJs = false // serves HTTP responses, and compiles quotes to JavaScript
+    override def scalacOptions = Task:
+      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
+  object test extends Tests(core, pwa, guillotine.core, eucalyptus.core, urticose.url), Scripted
 
 object xylophone extends Library:
   object core extends Component(zephyrine.core, adversaria.core, typonym.core, wisteria.core,

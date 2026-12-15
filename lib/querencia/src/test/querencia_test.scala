@@ -245,6 +245,7 @@ object Tests extends Suite("dom", m"Querencia tests"):
               },
               match(request) { return Promise.resolve(undefined); }
             },
+            clients: { claim() { console.log("claim"); return Promise.resolve(); } },
             skipWaiting() { console.log("skip waiting"); return Promise.resolve(); },
             fetch(request) { return Promise.resolve(new Response("fetched " + request.url)); },
             addEventListener(type, listener) {
@@ -689,6 +690,32 @@ object Tests extends Suite("dom", m"Querencia tests"):
                 1 )
           }
 
+      def icon(size: Int): Raster in Png = Raster(size, size)((x, y) => Chroma(0x8b0000)).to[Png]
+
+      val globe: Pwa =
+        Pwa
+          ( name    = t"Globe",
+            short   = t"Globe",
+            theme   = Chroma(0x8b0000),
+            icons   = List(icon(192), icon(512)),
+            offline = List(%.on[Www], (% / "hamlet").on[Www]),
+            version = v"3.1.0" )
+
+      def asked(target: Text): Http.Request =
+        Http.Request(Http.Get, 1.1, t"localhost".as[Host], target, Nil,
+            new Spring[Data]:
+              def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit =
+                Http.emptyBody())
+
+      def replied(target: Text): Http.Response =
+        given Http.Request = asked(target)
+        globe.serve(Http.Response(Http.NotFound)())
+
+      def kind(response: Http.Response): Optional[Text] =
+        response.textHeaders.filter(_.key.lower == t"content-type") match
+          case header :: _ => header.value
+          case _           => Unset
+
       val entered: Javascript = Javascript.script:
         ' {
             given entrance: (Message is Constructible in Browser of "Event" by Text) =
@@ -1011,6 +1038,60 @@ object Tests extends Suite("dom", m"Querencia tests"):
       test(m"a new value and a record are rendered as JavaScript writes them"):
         Javascript.serialize(window.dispatchEvent(Browser.Event(t"toll", (bubbles = true))).expr)
       . assert(_ == t"window.dispatchEvent(new Event('toll', {'bubbles': true}))")
+
+      suite(m"An application which is installed and works offline"):
+        test(m"the manifest names the application and its icons"):
+          import formatting.compactJsonFormatting
+          globe.manifest.show
+
+        . assert: manifest =>
+            manifest.contains(t""" "name":"Globe" """.trim)
+            && manifest.contains(t""" "short_name":"Globe" """.trim)
+            && manifest.contains(t""" "start_url":"/" """.trim)
+            && manifest.contains(t""" "display":"standalone" """.trim)
+            && manifest.contains(t""" "theme_color":"#8b0000" """.trim)
+            && manifest.contains(t""" "src":"/icon-512.png" """.trim)
+            && manifest.contains(t""" "sizes":"192x192" """.trim)
+            && !manifest.contains(t"description")
+
+        test(m"a page's head links the manifest and the registration script"):
+          import htmlDoms.whatwg
+          globe.head.map(_.show).join
+
+        . assert: head =>
+            head.contains(t"/manifest.webmanifest") && head.contains(t"/register.js")
+
+        test(m"the manifest is served as one"):
+          kind(replied(t"/manifest.webmanifest"))
+        . assert(_ == t"application/manifest+json")
+
+        test(m"the service worker is served as JavaScript from the root"):
+          kind(replied(t"/worker.js")).let(_.starts(t"text/javascript"))
+        . assert(_ == true)
+
+        test(m"an icon is served as an image"):
+          kind(replied(t"/icon-192.png"))
+        . assert(_ == t"image/png")
+
+        test(m"a request for anything else is left to the application"):
+          replied(t"/hamlet").status
+        . assert(_ == Http.NotFound)
+
+        if safely(sh"node --version".exec[Exit]()) == Exit.Ok then
+          test(m"the registration script registers the worker"):
+            staged(globe.registration)
+          . assert(_ == t"register /worker.js")
+
+          test(m"the worker stocks its store, claims its pages and answers requests"):
+            staged(globe.worker).cut(t"\n")
+
+          . assert: lines =>
+              val paths = t"/icon-512.png /icon-192.png /manifest.webmanifest / /hamlet"
+              val stock = t"stock Globe-3.1.0: $paths"
+
+              lines.has(stock) && lines.has(t"skip waiting")
+              && lines.has(t"install done") && lines.has(t"claim") && lines.has(t"activate done")
+              && lines.has(t"fetched https://globe.example/lear")
 
       test(m"an address is rendered as its text"):
         Javascript.serialize(window.fetch(address).expr)
