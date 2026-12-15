@@ -41,7 +41,7 @@ import murmuration.to
 
 // Mixed into `Tel`, which makes this `Revision`. Kept in a file of its own, so that it
 // keeps its own imports.
-trait TelRevision:
+private[stratiform] trait TelRevision:
   object Revision:
 
     val noop: Revision = new Revision(Array.empty)

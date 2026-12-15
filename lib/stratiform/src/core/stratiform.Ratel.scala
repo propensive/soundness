@@ -97,7 +97,7 @@ object Ratel:
   // `topic` is refused, as `Mismatched`, before the block runs.
   given typedOpenable: [source, topic]
   =>  ( viewable:  (source is Viewable)^,
-        schematic: topic is TelSchematic over Tels.Type,
+        schematic: topic is Tels.Schematic over Tels.Type,
         tactic:    Tactic[Ratel.Error] )
   =>  ( Ratel.TypedOpenable[source, topic]^{viewable, tactic} ) =
     Ratel.TypedOpenable[source, topic]()
@@ -117,7 +117,7 @@ object Ratel:
         reading(view, Read, flags, Array.empty[Byte])(block)
 
   given typedSurveyable: [topic]
-  =>  ( schematic: topic is TelSchematic over Tels.Type, tactic: Tactic[Ratel.Error] )
+  =>  ( schematic: topic is Tels.Schematic over Tels.Type, tactic: Tactic[Ratel.Error] )
   =>  ( ((Ratel of topic) is Surveyable by Ratel.Flag to Reader)^{tactic} ) =
     new Surveyable:
       type Self = Ratel of topic
@@ -132,7 +132,7 @@ object Ratel:
   // The signature of the schema derived from a type, as an image of a value of the type
   // carries it. A type which has no such schema has no images to be mistaken for.
   private[stratiform] def signatureOf[topic]
-    ( using schematic: topic is TelSchematic over Tels.Type, tactic: Tactic[Ratel.Error] )
+    ( using schematic: topic is Tels.Schematic over Tels.Type, tactic: Tactic[Ratel.Error] )
   :   Data =
 
     mitigate:
@@ -184,7 +184,7 @@ object Ratel:
 
   class TypedOpenable[source, topic]
     ( using viewable:  (source is Viewable)^,
-            schematic: topic is TelSchematic over Tels.Type,
+            schematic: topic is Tels.Schematic over Tels.Type,
             tactic:    Tactic[Ratel.Error] )
   extends aperture.Openable:
     type Self = source
@@ -780,7 +780,7 @@ object Ratel:
       Ratel(RatelWriter.write(materialise(), opening.declared, codecs, true))
 
     // As `seal`, for an image which is known to be of a value of the type `topic`.
-    def sealAs[topic](using topic is TelSchematic over Tels.Type)
+    def sealAs[topic](using topic is Tels.Schematic over Tels.Type)
       ( using Tactic[Ratel.Error], Tactic[Tel.Error] )
     :   Ratel of topic =
 

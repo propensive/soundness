@@ -2433,7 +2433,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                 Tactic[Error], Tactic[Tel.Error] )
       :   Typed[Tuple.Append[formats, format]] =
 
-        val schematic = summonInline[format is TelSchematic over Tels.Type]
+        val schematic = summonInline[format is Tels.Schematic over Tels.Type]
         val extra = lineage[format](nameOf[format])(using schematic)
         val added = alternative(extra, selfContained, anyPublished)
 
@@ -2496,7 +2496,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // The lineage a type's derived schema forms for acceptances (`Tels.Atoms.split`): the
     // base is its required members, and its optional members are atoms of the lineage.
-    def lineage[value](name: Text)(using schematic: value is TelSchematic over Tels.Type)
+    def lineage[value](name: Text)(using schematic: value is Tels.Schematic over Tels.Type)
       ( using Tactic[Bintel.Error], Tactic[Tels.Renderer.Error], Tactic[Tel.Error] )
     :   SchemaSignature.Lineage =
 
@@ -2554,7 +2554,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         case _: EmptyTuple => Nil
 
         case _: (head *: tail) =>
-          val schematic = summonInline[head is TelSchematic over Tels.Type]
+          val schematic = summonInline[head is Tels.Schematic over Tels.Type]
           lineage[head](nameOf[head])(using schematic) :: lineages[tail]
 
     // The decoders of a tuple of types, in order, each from the presented document.

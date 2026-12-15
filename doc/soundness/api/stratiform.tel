@@ -1824,7 +1824,7 @@ entry .bintel   a document, element or value as BinTEL body bytes, guided by a s
     Three extensions. `tel.bintel(schema)` type-assigns the document against the schema
     (`Tel.Type.assign`) and encodes the result; `element.bintel(schema)` encodes an already
     typed `Tel.Element`; and `value.bintel`, for a value with a `Tel.Encodable` and a
-    `TelSchematic`, encodes it under the schema derived from its type, with an internal name
+    `Tels.Schematic`, encodes it under the schema derived from its type, with an internal name
     a BinTEL body never embeds, so a decoder deriving the schema from the same type agrees
     on the layout. Each has an overload taking `Tel.Codec.Bindings`, which writes a scalar
     with a declared encoding as its codec's bytes. The body is TEL §7.1's document root
@@ -2215,7 +2215,7 @@ entry .Tels   a TEL schema: a root struct, named record, scalar and select defin
       validates a document before decoding it; and `.Axiom` holds the two schemas every
       implementation has built in, the schema of schemas and the acceptance schema.
 
-      The `Tels2` mixin contributes the `TelSchematic` givens by which a type derives its
+      The `Tels2` mixin contributes the `Tels.Schematic` givens by which a type derives its
       schema — `text`, `int`, `optional`, `list`, `map`, `schematic`, … — and the
       `tels` method which assembles them into a schema. `Tels` inherits them, so they are in
       the companion's implicit scope and a derived schema needs no import beyond
@@ -2227,7 +2227,7 @@ entry .Tels   a TEL schema: a root struct, named record, scalar and select defin
       the variants of its selects (E201), and `tel` is reserved as a keyword (E208).
   refer stratiform.Tel
   refer stratiform.Telp
-  refer stratiform.TelSchematic
+  refer stratiform.Tels.Schematic
   refer stratiform.Bintel
   refer stratiform.SchemaSignature
   entry #name   the schema's kebab-case name, as the `name` line of its document
@@ -2769,6 +2769,99 @@ entry .Tels   a TEL schema: a root struct, named record, scalar and select defin
     entry .project   an element typed under `from`, projected onto `to`
         Raises `Bintel.Error` from the keyword flattening of the two schemas.
 
+  entry .Schematic   the TEL refinement of `Schematic`: a type's schema with field-level polarity and definitions
+    detail
+        `Schematic over Tels.Type` says how a type's schema is represented; `Tels.Schematic`
+        adds what TEL records on the field rather than the type — `#polarity` and
+        `#repeatable`, so that an `Optional` field is `Loose` and a `List` field repeatable —
+        and what a type contributes to the schema's namespace: its `#identities`, the
+        `#definitions` and `#layers` it and the types it references declare, and the
+        `#fieldType` a member of its type is declared with (a reference to its record, for a
+        product, since a schema names definitions and never nests structs). `Tels.tels` collects
+        these from the root type's instance; the givens in the `Tels` companion (`Tels.text`,
+        `Tels.optional`, `Tels.list`, `Tels.schematic`, …) supply the instances, and a type
+        may hand-write one, `() => Tels.Scalar(Array(t"identifier"))`, to constrain how it
+        derives.
+
+        Definitions are named by the companion's `.Naming`, keyed on a type's `.Identity`
+        rather than its name: a type keeps its simple name unless another type reached from the
+        root shares it, in which case each of the group is qualified by its enclosing types to
+        the shallowest depth which tells them apart, so a name depends only on which types the
+        schema reaches, never on the order it reaches them.
+    refer stratiform.Tels
+    entry .Definitions   the record and select definitions a type contributes
+      entry #records   record definitions, the product's own first
+      entry #selects   select definitions, the sum's own first
+    entry .Identity   a derived definition's identity: a type's simple name and its enclosing names
+      detail
+          `enclosing` lists the packages, objects and classes around the type, innermost first,
+          with compiler-generated `$` suffixes stripped. Keying on the type rather than the name
+          is what tells `Phrase.Code` from `Element.Code` while still recognizing one type
+          reached by several paths.
+      entry #name   the type's simple name
+      entry #enclosing   the enclosing scopes' names, innermost first
+      entry #qualified   the name qualified by the innermost `depth - 1` enclosing names
+          Each enclosing name contributes its ASCII letters and digits, capitalized, as part of
+          a `TypeName`: `PhraseCode` for `Phrase.Code` at depth 2, `PkgPhraseCode` at depth 3. An
+          anonymous scope contributes nothing.
+    entry .Naming   how a schema's definitions are named, given every identity it reaches
+      detail
+          Built with `Naming(identities)`: types whose simple names clash are grouped, and each
+          group is qualified (`Identity#qualified`) at increasing depth until the names differ
+          or stop changing. Names which coincide even so are `#ambiguous`, and `Tels.tels`
+          rejects the schema (E210) rather than silently collapse two types into one
+          definition.
+      entry .simple   every type by its simple name
+      entry .apply   the naming of a list of identities, qualifying only the clashing groups
+      entry #apply   the name of a definition, by its identity
+      entry #ambiguous   the names which two distinct types still share after qualification
+    entry .schemaOf   a member's schema under a naming, from a `Schematic` which may or may not be a `Tels.Schematic`
+        A plain `Schematic` has no naming to thread, so its `schema()` is used as is.
+    entry .fieldTypeOf   the type a member is declared with, under a naming
+    entry .identitiesOf   the identities a member's schematic contributes; none for a plain `Schematic`
+    entry .definitionsOf   the definitions a member's schematic contributes; none for a plain `Schematic`
+    entry .layersOf   the layers a member's schematic contributes; none for a plain `Schematic`
+    entry .merge   layers of the same name, contributed by several fields or nested records, merged into one
+        In order of first appearance. Overlay members and validators, records and scalars are
+        concatenated; selects of the same name are combined so that a sum reached through
+        several members contributes its excludes once each.
+    entry .distinct   the first definition of each name
+    entry #Transport   the schema representation: `Tels.Type`
+    entry #polarity   the required-axis polarity of a field of this type; `Implicit` unless overridden
+        `Loose` for `Optional[T]` and for collections. `Implicit` rather than `Tight` by
+        default, so a derived schema hashes as the schema its author would write, with no
+        `required` flag.
+    entry #repeatable   the repeatable-axis polarity of a field of this type; `Loose` for collections
+    entry #schema   the type's schema, with its definitions named by a `Naming`
+        The no-argument `schema()` names each definition by its simple name, as a schema without
+        clashes does; `schema(naming)` is what `Tels.tels` calls.
+    entry #fieldType   the type a member of this type is declared with
+        The schema itself for a scalar or flag; a `Tels.Reference` to the registered record for
+        a product; a reference to the `<Sum>Value` wrapper record for a sum.
+    entry #selectDefinitions   the select definitions a sum contributes; empty for scalars and products
+    entry #identities   every definition identity this type and the types it references contribute
+        `seen` cuts off the recursion through a recursive type. `Tels.tels` names all of them
+        together, so two types sharing a simple name are told apart before any is built.
+    entry #definitions   every definition this type and the types it references contribute, under a naming
+    entry #layers   the layers a product's `@assign` fields form, as a nested record contributes them
+        Each layer refines the record by the fields it groups; a sum contributes the layers its
+        `@retract` cases name, each a select of the sum's name excluding those cases.
+    entry #rootLayers   the same layers as the root document contributes them: its own fields in the overlay
+
+  entry .Derivation   the `Derivable` behind `Tels.schematic`: products to records, sums to selects
+    hidden
+    detail
+        Not for direct use: the derivation home `Tels.schematic` delegates to. `conjunction`
+        derives a product as a `Tels.Schematic` whose `schema()` is the struct of its unlayered
+        fields, whose `fieldType` is a reference to its record, and whose `@assign`-annotated
+        fields form layers; `disjunction` derives a sum as a named select of its cases, with
+        `@retract` annotations forming layers which exclude cases, and a `<Sum>Value` wrapper
+        record for use at a member position. Field keywords are the labels in kebab-case, or
+        their `@name`. Members are built lazily so that a recursive type can summon its own
+        instance.
+    entry .conjunction   derives a product type's `Tels.Schematic`
+    entry .disjunction   derives a sum type's `Tels.Schematic`
+
 entry .Tels2   the trait which holds the schema-derivation givens and `tels`
   hidden
   detail
@@ -2800,7 +2893,7 @@ entry .Tels2   the trait which holds the schema-derivation givens and `tels`
       The `entries` struct is inline — it has no record of its own to reference — so a schema
       with a `Map` field types documents but cannot be rendered by `Tels.Renderer`
       (`InlineStruct`), hashed or signed.
-  entry #schematic   derives the schema of any product or sum type, through `TelsDerivation`
+  entry #schematic   derives the schema of any product or sum type, through `Tels.Derivation`
       A case class derives as a record of its fields, each keyword the field's name in
       kebab-case (or its `@name`), `Optional` and collection fields loosened as `#optional`
       and `#list` say, and `@assign(layer)` fields grouped into layers. An enum or sealed
@@ -2855,99 +2948,6 @@ entry .telSchematics   fused codec-plus-schema instances built from a type's `Te
       ```
   entry .encodable   `T is Encodable & Schematic in Tel over Tels.Type`, from `T is Tel.Encodable`
   entry .decodable   `T is Decodable & Schematic in Tel over Tels.Type`, from `T is Tel.Decodable`
-
-entry .TelSchematic   the TEL refinement of `Schematic`: a type's schema with field-level polarity and definitions
-  detail
-      `Schematic over Tels.Type` says how a type's schema is represented; `TelSchematic`
-      adds what TEL records on the field rather than the type — `#polarity` and
-      `#repeatable`, so that an `Optional` field is `Loose` and a `List` field repeatable —
-      and what a type contributes to the schema's namespace: its `#identities`, the
-      `#definitions` and `#layers` it and the types it references declare, and the
-      `#fieldType` a member of its type is declared with (a reference to its record, for a
-      product, since a schema names definitions and never nests structs). `Tels.tels` collects
-      these from the root type's instance; the givens in the `Tels` companion (`Tels.text`,
-      `Tels.optional`, `Tels.list`, `Tels.schematic`, …) supply the instances, and a type
-      may hand-write one, `() => Tels.Scalar(Array(t"identifier"))`, to constrain how it
-      derives.
-
-      Definitions are named by the companion's `.Naming`, keyed on a type's `.Identity`
-      rather than its name: a type keeps its simple name unless another type reached from the
-      root shares it, in which case each of the group is qualified by its enclosing types to
-      the shallowest depth which tells them apart, so a name depends only on which types the
-      schema reaches, never on the order it reaches them.
-  refer stratiform.Tels
-  entry .Definitions   the record and select definitions a type contributes
-    entry #records   record definitions, the product's own first
-    entry #selects   select definitions, the sum's own first
-  entry .Identity   a derived definition's identity: a type's simple name and its enclosing names
-    detail
-        `enclosing` lists the packages, objects and classes around the type, innermost first,
-        with compiler-generated `$` suffixes stripped. Keying on the type rather than the name
-        is what tells `Phrase.Code` from `Element.Code` while still recognizing one type
-        reached by several paths.
-    entry #name   the type's simple name
-    entry #enclosing   the enclosing scopes' names, innermost first
-    entry #qualified   the name qualified by the innermost `depth - 1` enclosing names
-        Each enclosing name contributes its ASCII letters and digits, capitalized, as part of
-        a `TypeName`: `PhraseCode` for `Phrase.Code` at depth 2, `PkgPhraseCode` at depth 3. An
-        anonymous scope contributes nothing.
-  entry .Naming   how a schema's definitions are named, given every identity it reaches
-    detail
-        Built with `Naming(identities)`: types whose simple names clash are grouped, and each
-        group is qualified (`Identity#qualified`) at increasing depth until the names differ
-        or stop changing. Names which coincide even so are `#ambiguous`, and `Tels.tels`
-        rejects the schema (E210) rather than silently collapse two types into one
-        definition.
-    entry .simple   every type by its simple name
-    entry .apply   the naming of a list of identities, qualifying only the clashing groups
-    entry #apply   the name of a definition, by its identity
-    entry #ambiguous   the names which two distinct types still share after qualification
-  entry .schemaOf   a member's schema under a naming, from a `Schematic` which may or may not be a `TelSchematic`
-      A plain `Schematic` has no naming to thread, so its `schema()` is used as is.
-  entry .fieldTypeOf   the type a member is declared with, under a naming
-  entry .identitiesOf   the identities a member's schematic contributes; none for a plain `Schematic`
-  entry .definitionsOf   the definitions a member's schematic contributes; none for a plain `Schematic`
-  entry .layersOf   the layers a member's schematic contributes; none for a plain `Schematic`
-  entry .merge   layers of the same name, contributed by several fields or nested records, merged into one
-      In order of first appearance. Overlay members and validators, records and scalars are
-      concatenated; selects of the same name are combined so that a sum reached through
-      several members contributes its excludes once each.
-  entry .distinct   the first definition of each name
-  entry #Transport   the schema representation: `Tels.Type`
-  entry #polarity   the required-axis polarity of a field of this type; `Implicit` unless overridden
-      `Loose` for `Optional[T]` and for collections. `Implicit` rather than `Tight` by
-      default, so a derived schema hashes as the schema its author would write, with no
-      `required` flag.
-  entry #repeatable   the repeatable-axis polarity of a field of this type; `Loose` for collections
-  entry #schema   the type's schema, with its definitions named by a `Naming`
-      The no-argument `schema()` names each definition by its simple name, as a schema without
-      clashes does; `schema(naming)` is what `Tels.tels` calls.
-  entry #fieldType   the type a member of this type is declared with
-      The schema itself for a scalar or flag; a `Tels.Reference` to the registered record for
-      a product; a reference to the `<Sum>Value` wrapper record for a sum.
-  entry #selectDefinitions   the select definitions a sum contributes; empty for scalars and products
-  entry #identities   every definition identity this type and the types it references contribute
-      `seen` cuts off the recursion through a recursive type. `Tels.tels` names all of them
-      together, so two types sharing a simple name are told apart before any is built.
-  entry #definitions   every definition this type and the types it references contribute, under a naming
-  entry #layers   the layers a product's `@assign` fields form, as a nested record contributes them
-      Each layer refines the record by the fields it groups; a sum contributes the layers its
-      `@retract` cases name, each a select of the sum's name excluding those cases.
-  entry #rootLayers   the same layers as the root document contributes them: its own fields in the overlay
-
-entry .TelsDerivation   the `Derivable` behind `Tels.schematic`: products to records, sums to selects
-  hidden
-  detail
-      Not for direct use: the derivation home `Tels.schematic` delegates to. `conjunction`
-      derives a product as a `TelSchematic` whose `schema()` is the struct of its unlayered
-      fields, whose `fieldType` is a reference to its record, and whose `@assign`-annotated
-      fields form layers; `disjunction` derives a sum as a named select of its cases, with
-      `@retract` annotations forming layers which exclude cases, and a `<Sum>Value` wrapper
-      record for use at a member position. Field keywords are the labels in kebab-case, or
-      their `@name`. Members are built lazily so that a recursive type can summon its own
-      instance.
-  entry .conjunction   derives a product type's `TelSchematic`
-  entry .disjunction   derives a sum type's `TelSchematic`
 
 entry .Telp   a TEL path: a delimiter-first sequence of keywords and selectors over the semantic model
   detail
@@ -3343,7 +3343,7 @@ entry .Bintel   the BinTEL binary form of a typed TEL document: framing, encodin
   entry .read   BinTEL body bytes straight to a typed value, deriving the schema from the type
       `Bintel.read[Person](bytes)` is the inverse of `person.bintel`: it derives the schema with
       `Tels.tels[Person](t"root")`, decodes the body under it, presents the tree as a `Tel`,
-      and decodes that with the type's `Tel.Decodable`. The type needs a `TelSchematic` (every
+      and decodes that with the type's `Tel.Decodable`. The type needs a `Tels.Schematic` (every
       case class and sealed sum derives one) and the call a `Tactic[Bintel.Error]` for the
       bytes and a `Tactic[Tel.Error]` for the values, which accrue through the usual `Foci`.
       The overload with a `Tel.Codec.Bindings` and `checkCanonical` reads encoded scalars
@@ -4183,7 +4183,7 @@ entry .internal   the macro implementations behind `tel"…"`, `telp"…"`, the 
       Not for direct use: the object exists so that the macros have a stable home. (`object
       Tel`, the companion of `Tel`, is declared in the same source file and is documented
       under `Tel`.)
-  entry .identityOf   the macro behind `TelSchematic.Identity`: a type's simple name and its enclosing scopes, innermost first
+  entry .identityOf   the macro behind `Tels.Schematic.Identity`: a type's simple name and its enclosing scopes, innermost first
       How two types of one simple name are told apart in a derived schema, and a type reached
       twice is recognized.
   entry .assignments   reads a product's `@assign(layer)` annotations as `(field, layer)` pairs
@@ -4451,7 +4451,7 @@ entry .Framed   a `Duplex` connection speaking length-prefixed BinTEL messages: 
   refer stratiform.Bintel
   entry .apply   frames a `Duplex` for `inbound` and `outbound` message types
       `Framed[Reply, Request](duplex)` derives the two schemas with `Tels.tels`, so both types
-      need a `TelSchematic`, `inbound` a `Tel.Decodable` and `outbound` a `Tel.Encodable`. The
+      need a `Tels.Schematic`, `inbound` a `Tel.Decodable` and `outbound` a `Tel.Encodable`. The
       inbound iterator is opened on the first pull, not when the connection is framed, so
       framing never blocks on a peer which has not yet sent anything.
   entry #send   encodes a message to BinTEL and sends it as one length-prefixed frame
