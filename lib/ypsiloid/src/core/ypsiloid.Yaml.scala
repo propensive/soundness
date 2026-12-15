@@ -1569,7 +1569,7 @@ object Yaml extends Yaml1, Dynamic:
   =>  ( decodable: => (element is Decodable in Yaml)^ )
   =>  ( (list[element] is Decodable in Yaml)^{tactic, caps.any} ) =
     Universal.cast[(list[element] is Decodable in Yaml)^{tactic, caps.any}]:
-      iterable[scala.collection.immutable.List, element]
+      iterableOf[List, element]
 
   given setDecodable: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Yaml.Error],
@@ -1719,8 +1719,10 @@ object Yaml extends Yaml1, Dynamic:
   given listEncodable: [list <: List, element]
   =>  ( encodable: => (element is Encodable in Yaml)^ )
   =>  ( (list[element] is Encodable in Yaml)^ ) =
-    Universal.cast[(list[element] is Encodable in Yaml)^]:
-      iterableEncodable[scala.collection.immutable.List, element]
+    // A `List` is no standard-library collection, so it is encoded through its view.
+    val inner = iterableEncodable[scala.collection.immutable.LinearSeq, element]
+    val outer: (List[element] is Encodable in Yaml)^{encodable} = list => inner.encoded(list.view)
+    Universal.cast[(list[element] is Encodable in Yaml)^](outer)
 
   given setAliasEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Yaml)^ )
@@ -6292,7 +6294,7 @@ object Yaml extends Yaml1, Dynamic:
     =>  ( (list[element] is Yaml.Field)^{field} ) =
 
       Universal.cast[(list[element] is Yaml.Field)^{field}]:
-        iterable[scala.collection.immutable.List, element]
+        iterableOf[List, element]
 
     given set: [set <: Set, element: Discernible] => (field: => (element is Yaml.Field)^)
     =>  ( (set[element] is Yaml.Field)^{field} ) =
@@ -6680,8 +6682,15 @@ object Yaml extends Yaml1, Dynamic:
     given list: [list <: List, element] => (writable: (element is Yaml.Writable)^)
     =>  ( (list[element] is Yaml.Writable)^{writable} ) =
 
-      Universal.cast[(list[element] is Yaml.Writable)^{writable}]:
-        iterable[scala.collection.immutable.List, element]
+      // A `List` is no standard-library collection, so it is written through its view.
+      val inner = iterable[scala.collection.immutable.LinearSeq, element]
+
+      val outer: (List[element] is Yaml.Writable)^{writable} =
+        new Writable:
+          type Self = List[element]
+          def write(value: List[element], out: Yaml.Out^): Unit = inner.write(value.view, out)
+
+      Universal.cast[(list[element] is Yaml.Writable)^{writable}](outer)
 
     given set: [set <: Set, element] => (writable: (element is Yaml.Writable)^)
     =>  ( (set[element] is Yaml.Writable)^{writable} ) =

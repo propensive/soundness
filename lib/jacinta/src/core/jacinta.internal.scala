@@ -419,11 +419,11 @@ object internal:
             case Type.Applied(constructor, element) if aliasCollection(constructor) =>
               element.absolve match
                 case '[t] =>
-                  spreadIterable[t]('{Universal.cast[Iterable[t]]($value)}, Type[tpe], pos)
+                  spreadIterable[t]('{proscenium.Traversal.iterable[t]($value)}, Type[tpe], pos)
 
             case _ => Type[tpe] match
               case '[Iterable[t]] =>
-                spreadIterable[t]('{Universal.cast[Iterable[t]]($value)}, Type[tpe], pos)
+                spreadIterable[t]('{proscenium.Traversal.iterable[t]($value)}, Type[tpe], pos)
 
               case _ =>
                 halt(m"a `*`-spread requires an Iterable, but got ${Type[tpe].show}", pos)

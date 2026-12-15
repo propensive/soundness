@@ -588,7 +588,7 @@ object Xml extends Tag.Container
   =>  ( element0: => (element is Decodable in Xml)^ )
   =>  list[element] is Decodable in Xml =
     Universal.cast[list[element] is Decodable in Xml]:
-      collectionDecodable[scala.collection.immutable.List, element]
+      collectionDecodableOf[List, element]
 
   given setDecodable: [set <: Set, element: Discernible]
   =>  ( element0: => (element is Decodable in Xml)^ )
@@ -636,8 +636,16 @@ object Xml extends Tag.Container
   given listEncodable: [list <: List, element]
   =>  ( encodable: => (element is Encodable in Xml)^ )
   =>  list[element] is Encodable in Xml =
-    Universal.cast[list[element] is Encodable in Xml]:
-      collectionEncodable[scala.collection.immutable.List, element]
+    // A `List` is no standard-library collection, so it is encoded through its view.
+    val inner = collectionEncodable[scala.collection.immutable.LinearSeq, element]
+
+    val outer: List[element] is Encodable in Xml =
+      new anticipation.Encodable with Repeatable:
+        type Self = List[element]
+        type Form = Xml
+        def encoded(values: List[element]): Xml = inner.encoded(values.view)
+
+    Universal.cast[list[element] is Encodable in Xml](outer)
 
   given setEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Xml)^ )
@@ -2136,7 +2144,7 @@ object Xml extends Tag.Container
   =>  ( field: => (element is Xml.Field)^ )
   =>  list[element] is Xml.Field =
     Universal.cast[list[element] is Xml.Field]:
-      Xml.Field(Xml.Parsable.iterable[scala.collection.immutable.List, element](field))
+      Xml.Field(Xml.Parsable.iterable[List, element](field))
 
   given fieldSet: [set <: Set, element: Discernible]
   =>  ( field: => (element is Xml.Field)^ )

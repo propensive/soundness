@@ -42,21 +42,16 @@ import scala.collection.immutable as sci
 // copies it into one, and `from` copies one into it.
 //
 // Pattern support: `case head :: tail =>` matches via the name-based extractor below, which
-// is the cell itself and allocates nothing; `case Nil =>` matches by equality against the
+// allocates no `Option`; `case Nil =>` matches by equality against the
 // `Nil` value (not an extractor object), so existing syntax compiles unchanged;
 // `case List(a, b)` matches via `unapplySeq`.
 
 // A cell of a list: a link, which has a head and the cell which follows it, or the end. It is
 // immutable, and a list is built from its last link backwards.
-sealed abstract class ListCell[+element] extends Universalized, scala.caps.Pure:
+abstract class ListCell[+element] private[proscenium] () extends Universalized, scala.caps.Pure:
   def isEmpty: Boolean
   private[proscenium] def head: element
   private[proscenium] def tail: ListCell[element]
-
-  // The protocol of a name-based extractor, for `case head :: tail`.
-  def get: this.type = this
-  def _1: element = head
-  def _2: List[element] = List.wrap(tail)
 
   protected def universallyEqual(that: scala.Any): scala.Boolean = that match
     case that: ListCell[?] =>
@@ -66,7 +61,22 @@ sealed abstract class ListCell[+element] extends Universalized, scala.caps.Pure:
 
       // Terminated by the shorter list's end.
       while same && !left.isEmpty && !right.isEmpty do
-        same = Universal.equals(left.head, right.head)
+        same = Universal.equal(left.head, right.head)
+        left = left.tail
+        right = right.tail
+
+      same && left.isEmpty && right.isEmpty
+
+    // A standard-library list with the same elements, so that `case Nil` and a comparison
+    // written when the two were one representation still hold of one.
+    case that: sci.List[?] =>
+      var left: ListCell[Any] = this
+      var right: sci.List[Any] = that
+      var same = true
+
+      // Terminated by the shorter list's end.
+      while same && !left.isEmpty && !right.isEmpty do
+        same = Universal.equal(left.head, right.head)
         left = left.tail
         right = right.tail
 
@@ -81,7 +91,7 @@ sealed abstract class ListCell[+element] extends Universalized, scala.caps.Pure:
 
     // Terminated by the list's end.
     while !current.isEmpty do
-      hash = hash*31 + Universal.hashCode(current.head)
+      hash = hash*31 + Universal.hash(current.head)
       current = current.tail
 
     hash
@@ -97,6 +107,19 @@ object ListEnd extends ListCell[Nothing]:
 
   private[proscenium] def tail: ListCell[Nothing] =
     throw new java.lang.UnsupportedOperationException("tail of Nil")
+
+// A list as a standard-library sequence: a view of its cells, which copies nothing.
+private[proscenium] final class ListView[+element](private[proscenium] val cells: ListCell[element])
+extends sci.AbstractSeq[element], sci.LinearSeq[element]:
+  override def isEmpty: Boolean = cells.isEmpty
+  override def head: element = cells.head
+  override def tail: sci.LinearSeq[element] = new ListView[element](cells.tail)
+  override def iterator: scala.collection.Iterator[element] = ListCell.iterator(cells)
+  override def length: Int = ListCell.length(cells)
+  override def knownSize: Int = if cells.isEmpty then 0 else -1
+
+  // Shown as the list it is a view of, to whatever writes a sequence by its class name.
+  override protected def className: String = "List"
 
 // The loops over cells which the companion's primitives are made of.
 private[proscenium] object ListCell:
@@ -207,6 +230,11 @@ private[proscenium] object ListCell:
     link(array, array.length, ListEnd)
 
   def from[element](elements: IterableOnce[element]^): ListCell[element] =
+    if elements.isInstanceOf[ListView[?]]
+    then Universal.cast[ListView[element]](elements).cells
+    else copied(elements)
+
+  private def copied[element](elements: IterableOnce[element]^): ListCell[element] =
     val builder: List.Builder[element]^ = new List.Builder[element]()
     val iterator = elements.iterator
 
@@ -225,7 +253,10 @@ private[proscenium] object ListCell:
         current = current.tail
         value
 
-  def stdlib[element](list: ListCell[element]): sci.List[element] =
+  // The list as the standard library sees a sequence, made in constant time.
+  def view[element](list: ListCell[element]): sci.LinearSeq[element] = new ListView[element](list)
+
+  def standard[element](list: ListCell[element]): sci.List[element] =
     val builder = sci.List.newBuilder[element]
     var current = list
 
@@ -405,17 +436,27 @@ object List extends scala.caps.Pure:
   // expose members of `List` values.
   given factory: [element]
   =>  Conversion[List.type, scala.collection.Factory[element, List[element]]] =
-    _ =>
-      new scala.collection.Factory[element, List[element]]:
-        def fromSpecific(elements: IterableOnce[element]^): List[element] =
-          List.from(elements)
+    _ => gathering[element]
 
-        def newBuilder: scala.collection.mutable.Builder[element, List[element]] =
-          sci.List.newBuilder[element].mapResult(of(_))
+  // The standard library's own way to build a collection one element at a time, for a `List`:
+  // what a codec's generated code asks for, by the type of the field it is filling.
+  given gathering: [element] => scala.collection.Factory[element, List[element]] =
+    new scala.collection.Factory[element, List[element]]:
+      def fromSpecific(elements: IterableOnce[element]^): List[element] = List.from(elements)
 
-  // The elements as a standard-library list, which is a copy.
+      def newBuilder: scala.collection.mutable.Builder[element, List[element]] =
+        sci.List.newBuilder[element].mapResult(of(_))
+
+  // The elements as a standard-library list, which is a copy of them: what a boundary with
+  // code that takes one needs. `view` is the list as a sequence, with nothing copied.
   extension [element](list: List[element])
-    def stdlib: sci.List[element] = ListCell.stdlib(list)
+    inline def stdlib: sci.List[element] =
+      Universal.cast[sci.List[element]](ListCell.standard(Universal.cast[ListCell[Any]](list)))
+
+  // The list as a standard-library sequence, made in constant time: for a codec, which walks
+  // a collection it knows only as one, and for spreading a list into a variadic call.
+  extension [element](list: List[element])
+    def view: sci.LinearSeq[element] = ListCell.view(list)
 
   // The primitive operations, for the typeclass instances defined in the libraries above
   // (murmuration, denominative, concordance, symbolism). Within this file the opaque alias
@@ -500,13 +541,13 @@ object List extends scala.caps.Pure:
       lambda(current.head)
       current = current.tail
 
-  // For spreading a list into a variadic call (`f(list*)`), which copies it.
+  // For spreading a list into a variadic call (`f(list*)`), as its view, which copies nothing.
   // Subtype-parametric so branded lists (`List[T] & Populated`) splat too.
   given listIsSpreadable: [element, list <: List[element]]
-  =>  ( Spreadable[list] { type Out = sci.List[element] } ) =
+  =>  ( Spreadable[list] { type Out = sci.LinearSeq[element] } ) =
     new Spreadable[list]:
-      type Out = sci.List[element]
-      def spread(value: list): sci.List[element] = ListCell.stdlib(value)
+      type Out = sci.LinearSeq[element]
+      def spread(value: list): sci.LinearSeq[element] = ListCell.view(value)
 
 // The type a repeated parameter is received as, under proscala's `-Zgatherable-varargs`: the
 // body of `def f(xs: T*)` sees `xs` as a `List[T]`, converted once on entry, where the language
@@ -533,9 +574,15 @@ given consConstructor: Object with
   extension [element](head: element)
     infix def :: (tail: List[element]): List[element] = List.prepend(tail, head)
 
-// The cons deconstructor: a name-based extractor for `case head :: tail =>` patterns on the
-// opaque alias. What it returns is the list's own cell, so a match allocates nothing.
+// The cons deconstructor: a name-based extractor (no `Option` allocation) for
+// `case head :: tail =>` patterns on the opaque alias.
 object `::`:
-  def unapply[element](list: List[element]): ListCell[element] = List.cell(list)
+  final class ConsView[element](list: ListCell[element]):
+    def isEmpty: Boolean = list.isEmpty
+    def get: this.type = this
+    def _1: element = list.head
+    def _2: List[element] = List.wrap(list.tail)
+
+  def unapply[element](list: List[element]): ConsView[element] = ConsView(List.cell(list))
 
 opaque type List[+element] = ListCell[element]

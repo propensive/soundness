@@ -1189,7 +1189,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
       . assert(_ == List(Pdf.Operator.SetDashPattern(List(2.0, 1.0), 0.0)))
 
       test(m"TJ mixes strings and kerning adjustments"):
-        operators(t"BT [(A) -500 (B)] TJ ET").stdlib match
+        operators(t"BT [(A) -500 (B)] TJ ET") match
           case List(_, Pdf.Operator.ShowTexts(elements), _) =>
             // Via the stdlib list and a `Double`-first match: the frozen-array union member
             // takes a reach capture under pattern binding that `Mappable` rejects.
@@ -1214,7 +1214,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
       . assert(_ == Pdf.Error.Reason.MalformedOperator(t"w"))
 
       test(m"an inline image folds into one operator"):
-        operators(t"BI /W 2 /H 2 /L 4 ID \u0001\u0002\u0003\u0004 EI").stdlib match
+        operators(t"BI /W 2 /H 2 /L 4 ID \u0001\u0002\u0003\u0004 EI") match
           case List(Pdf.Operator.InlineImage(parameters, data)) =>
             (parameters(t"W"), data.length)
 
@@ -1826,12 +1826,12 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
     suite(m"Navigation"):
       def navigable(catalogExtra: Text, objects: Data*): Data =
-        val standard = List
+        val standard: List[Data] = List
           ( t"<< /Type /Catalog /Pages 2 0 R $catalogExtra >>".in[Data],
             t"<< /Type /Pages /Kids [3 0 R] /Count 1 /MediaBox [0 0 100 100] >>".in[Data],
             t"<< /Type /Page /Parent 2 0 R >>".in[Data] )
 
-        document(standard + objects*)
+        document(List.build[Data] { all => standard.each(all.add(_)); objects.each(all.add(_)) }*)
 
       test(m"a named destination resolves through the name tree"):
         val doc = navigable

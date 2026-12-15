@@ -84,14 +84,18 @@ trait Protobuf2:
   given aliasListEncodable: [list <: List, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^ )
   =>  ( (list[element] is Encodable in Protobuf)^ ) =
-    Universal.cast[(list[element] is Encodable in Protobuf)^]:
-      listEncodable[scala.collection.immutable.List, element]
+    // A `List` is no standard-library collection, so it is encoded through its view.
+    val inner = listEncodable[scala.collection.immutable.LinearSeq, element]
+    val outer: (List[element] is Encodable in Protobuf)^{encodable} =
+      list => inner.encoded(list.view)
+
+    Universal.cast[(list[element] is Encodable in Protobuf)^](outer)
 
   given aliasListDecodable: [list <: List, element]
   =>  ( decodable: => (element is Decodable in Protobuf)^ )
   =>  ( (list[element] is Decodable in Protobuf)^ ) =
     Universal.cast[(list[element] is Decodable in Protobuf)^]:
-      listDecodable[scala.collection.immutable.List, element]
+      listDecodableOf[List, element]
 
   given aliasSetEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^ )
@@ -851,15 +855,18 @@ object Protobuf extends Protobuf1:
   given packedListEncodable: [list <: List, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^, packable: element is Packable )
   =>  ( (list[element] is Encodable in Protobuf)^ ) =
-    Universal.cast[(list[element] is Encodable in Protobuf)^]:
-      packedEncodable[scala.collection.immutable.List, element]
+    val inner = packedEncodable[scala.collection.immutable.LinearSeq, element]
+    val outer: (List[element] is Encodable in Protobuf)^{encodable} =
+      list => inner.encoded(list.view)
+
+    Universal.cast[(list[element] is Encodable in Protobuf)^](outer)
 
   given packedListDecodable: [list <: List, element]
   =>  ( decodable: => (element is Decodable in Protobuf)^, packable: element is Packable )
   =>  ( tactic: Tactic[Protobuf.Error] )
   =>  ( (list[element] is Decodable in Protobuf)^{tactic} ) =
     Universal.cast[(list[element] is Decodable in Protobuf)^{tactic}]:
-      packedDecodable[scala.collection.immutable.List, element]
+      packedDecodableOf[List, element]
 
   given packedSetEncodable: [set <: Set, element]
   =>  ( encodable: => (element is Encodable in Protobuf)^, packable: element is Packable )

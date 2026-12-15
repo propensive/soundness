@@ -1381,7 +1381,7 @@ object Tests extends Suite("html", m"Honeycombd Tests"):
 
           errors.toList.map(_.issue)
         . assert:
-            case List(Html.Issue.DuplicateAttribute(name)) => name == t"alt"
+            case scala.List(Html.Issue.DuplicateAttribute(name)) => name == t"alt"
             case _                                         => false
 
 
