@@ -134,8 +134,7 @@ lib/telekinesis/src/test/telekinesis_test.scala	0	0	0	0	0	0	0	0	1
 lib/turbulence/src/bench/turbulence.Benchmarks.scala	0	0	0	0	0	0	0	0	4
 lib/turbulence/src/stdio/turbulence.Stdio.scala	0	0	0	0	0	0	0	0	5
 lib/turbulence/src/test/turbulence_test.scala	0	0	0	0	0	0	0	0	3
-lib/ultimatum/src/core/ultimatum.Form.scala	0	0	0	0	0	0	0	0	2
-lib/ultimatum/src/core/ultimatum.Tui.scala	0	0	0	0	0	0	0	0	3
+lib/ultimatum/src/core/ultimatum.Tui.scala	0	0	0	0	0	0	0	0	5
 lib/umbrageous/src/plugin/umbrageous.Shader.scala	1	0	0	0	0	0	0	0	0
 lib/urticose/src/core/urticose.EmailAddress.scala	0	0	0	0	0	0	0	1	0
 lib/vacuous/src/core/vacuous_core.scala	0	0	0	0	0	0	0	0	2

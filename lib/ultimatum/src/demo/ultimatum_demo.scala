@@ -47,7 +47,7 @@ import sparklines.blockSparkline
 import strategies.throwUnsafely
 import textMetrics.eastAsianScriptsMetric
 import threads.platformThreads
-import ultimatum.Tui.{Occupancy, Pane}
+import ultimatum.Tui.{BorderStyle, Occupancy, Pane}
 import ultimatum.Tui.{Captioned, Fraction, Reading, Reckoning, Standing, Step}
 
 // A medium-complexity fullscreen layout demonstrating the framework: a title bar

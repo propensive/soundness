@@ -1,16 +1,424 @@
 jiku 2 release
 
+@ 0 1 0 00dfaa5641d98c5816316a1cff5e75d6
++     `Tui.Extent` confined to its rectangle, which is both a `Board` to draw on and a `Stdio`,
+
+@ 0 1 0 1537fab097a951ec1c873395f3057b21
++     event goes to the focused field. The layout is _reactive_: a `Tui.Fixture` reports the
+
+@ 0 2 0 00e171c57dad221b0033249dac544261
++       `Tui.Form`), the surfaces (`Tui.Extent`, `Tui.FlowExtent`, `Tui.Block`, `Tui.Screen`), the
++       fixtures (`Tui.Fixture`, `Tui.Focus`, `Tui.EditorField`, `Tui.MenuField`, `Tui.ScrollFixture`), the
+
+@ 0 1 0 0cfae9947aca7e9a1f9d822d9bc5f1b7
++     `Tui.Block(width, height)`, `Tui.FlowExtent`) need only a `Stdio`, which is how the layout
+
+@ 0 2 0 033d66ff7b9c494013607b8f2ee85a51
++ refer ultimatum.Tui.Form
++ refer ultimatum.Tui.Fixture
+
+@ 0 1 0 1ccfc197500a063c08ea561787474b2c
++       `conduct(mode)(pane)` drives a `Tui.Form` over the terminal of the enclosing `interactive`
+
+@ 0 1 0 17c53358660612f91e828eb2ff5b115f
++       `Probate` for the deferred-repaint task, and a `Tui.Block.Anchoring`, `Tui.Block.Growth` and
+
+@ 0 2 0 17736bc0bc355ea8154952cd6d5d42b0
++       `Tui.Form`.
++   refer ultimatum.Tui.Form
+
+@ 0 1 0 1c6e8f9e00be8cf40f0c3799f0be7daa
++     `layout(pane)` solves and paints the pane tree into a `Tui.Block` over the session's
+
+@ 0 2 0 10f7933a583c845a09e1371239e0d79d
++     for a `Tui.Block`, the height the content measures; for any other board, the board's
++     height), and each leaf's content or fixture is rendered into a `Tui.FlowExtent` over its
+
 @ 0 1 0 02adbdac4576533f0b842971f8ee6e23
 +     layout is rendered into an in-memory surface for testing, or onto a `Board.Terminal`
 
 @ 0 1 0 0f5d98382800035502504cecad4348b4
-+     val root = FlowExtent(Board.Terminal(8, 3), Tui.Region(0, 0, 8, 3))
++     val root = Tui.FlowExtent(Board.Terminal(8, 3), Tui.Region(0, 0, 8, 3))
 
-@ 0 1 0 117bd90e6872787907b3441483dd8198
-+       val flow = FlowExtent(Board.Terminal(3, 2), Tui.Region(0, 0, 3, 2))
+@ 0 2 0 0060e46e42a99b15061bd9147c0c936c
++     A `Tui.FlowExtent` used as the root is itself a `Board`, and its `render` reads back the
++     composed grid as plain text, one row per line. A `Tui.Fixture` painted this way is given
 
-@ 0 1 0 08abd47e1b76eceb0a2532aa2005950b
-+       are inherited from the common surface. A `FlowExtent` over a `Board.Terminal` is the
+@ 0 1 0 09edba4fa06e008f1e196d0f65be1e99
++     the pane's rectangle is known, with that rectangle's `Tui.Extent` in context. The `Tui.Extent`
 
-@ 0 1 0 17eed76066dc4a691b090f7ab604c151
-+       val root = FlowExtent(Board.Terminal(10, 4), Tui.Region(0, 0, 10, 4))
+@ 0 1 0 1b32c9bdab84911902a807303bb310d2
++       val extent = summon[Tui.Extent]
+
+@ 0 1 0 008666cdbb8af4ca0d4d1be7224a953e
++     `Tui.Pane.Widget` hosting a `Tui.EditorField` over a profanity `LineEditor`. The field is
+
+@ 0 1 0 041965c57851ccb115998726ecfb70a8
++     `Tui.EditorField`, which is why a form that needs the text afterwards builds the field
+
+@ 0 1 0 0e2d7d82f79ad20b17360282ad43bda3
++     val field = Tui.EditorField()
+
+@ 0 1 0 0349a24125e795410d9990c72c5d78ca
++     `Tui.Pane.Widget` hosting a `Tui.MenuField` over a profanity `SelectMenu`: `options` are any
+
+@ 0 1 0 02a70556ede5c5ab0d054749ccbf7e43
++ entry .scrolling   a viewport pane over a `Tui.ScrollFixture`, scrolled with Up and Down when focused
+
+@ 0 1 0 177dc1f98b54443a01d25652c5a92bcb
++     `Tui.ScrollFixture` the caller has already built: the fixture, not its content, is the
+
+@ 0 1 0 06fa0303f7ccdfce1177331db21d75ab
++     val log = Tui.ScrollFixture()(List(e"first line", e"second line"))
+
+@ 0 1 0 1bdc807f1f786f161caa3238ec2284d8
++     a `Tui.BorderStyle` (`Tui.BorderStyle.light` by default): each requested side is a one-cell
+
+@ 0 1 0 13fda5bb73e6bafc0598ecb9505dc073
++           val boxed: Tui.Pane = ultimatum.border(Tui.BorderStyle.rounded)(panel()(Out.print(t"hi")))
+
+@ 0 2 0 0b778a1217ef05c708ad40f1a8b12107
++         the solved `Tui.Extent^` to `Unit`, run once the rectangle is known. `Widget(sizing,
++         fixture)` hosts a live `Tui.Fixture` (`editor`, `menu`, `scrolling`, `gauge`, `tabular`)
+
+@ 0 1 0 09c709cd2c99ee8718b9152ef6a55d53
++         A pane tree is pure: a leaf's content is a pure function of its `Tui.Extent`, which is
+
+@ 0 1 0 1e22484e796276ce06d2c1995bb95014
++     refer ultimatum.Tui.Fixture
+
+@ 0 1 0 08fc09fe532ba1b5039d38cf352664cc
++         mutated `Panes` re-solves. A running `Tui.Form` does not use this projection directly: it
+
+@ 0 1 0 03f632e64d6e66b7125245356f530c8a
++       The mode `conduct` and `Tui.Form` run in. `Fullscreen` takes over the terminal through the
+
+@ 0 1 0 1008fc289578269618c17123ced3a049
++         anchor is consumed by that present, used or not. `Tui.Form` does this plumbing itself.
+
+@ 0 8 0 1464a1f653bc3768145c8c0076243074
++   entry .BorderStyle   the six glyphs a `border` draws with: two rules and four corners
++     detail
++         A `Tui.BorderStyle` names a horizontal rule, a vertical rule and the top-left, top-right,
++         bottom-left and bottom-right corners, each as `Text`. An edge fills its rectangle by
++         repeating its rule, so one style serves any size, and a corner is drawn only where
++         two requested sides meet. Five styles are provided as companion values, and `.apply`
++         builds one from tessellate's box-drawing table so that any line weight has coherent
++         corners.
+
+@ 2 2 0 00b4fb4488ea29240067b1d74612cd1a
++         ```scala
++         import soundness.*
+
+@ 0 23 0 0ef74727f576bf32016aa98f64e1f2ee
++         Tui.BorderStyle.light.topLeft     // t"┌"
++         Tui.BorderStyle.rounded.topLeft   // t"╭"
++         Tui.BorderStyle.heavy.horizontal  // t"━"
++         Tui.BorderStyle.double.vertical   // t"║"
++         Tui.BorderStyle.ascii.topLeft     // t"+"
++         ```
++     refer ultimatum.border
++     entry .apply   a style looked up from a tessellate `LineCharset` and `BoxLine` weight
++         `Tui.BorderStyle(charset, line)` reads every glyph from the charset by the weights of the
++         edges meeting at it — a horizontal rule is `line` on the left and right, a top-left
++         corner `line` on the right and bottom, and so on — so the corners always match the
++         rules. `Tui.BorderStyle(LineCharset.Default, BoxLine.Thin)` is `.light`.
++     entry .light   light single lines with square corners; the default
++     entry .rounded   light single lines with rounded corners
++     entry .heavy   heavy single lines with square corners
++     entry .double   double lines
++     entry .ascii   `-`, `|` and `+`, for a terminal without box-drawing glyphs
++     entry #horizontal   the glyph a horizontal rule repeats
++     entry #vertical   the glyph a vertical rule repeats
++     entry #topLeft   the top-left corner
++     entry #topRight   the top-right corner
++     entry #bottomLeft   the bottom-left corner
++     entry #bottomRight   the bottom-right corner
+
+@ 0 9 0 0b55837a1023d0481d841b279b5031b1
++   entry .Extent   a virtual terminal confined to a rectangle: the `Board` and `Stdio` a panel draws into
++     detail
++         A `Tui.Extent` is what a `panel` body receives in context. It is a `Board`, so a widget
++         positions with `move` and writes with `put`, and it is a `Stdio`, so a bare
++         `Out.println` in the body flows into the rectangle; because it is a `Stdio`, the
++         extent in a panel body shadows any terminal-wide `Stdio` in scope, which is what keeps
++         a panel's output inside the panel rather than on the whole screen. `#region` is the
++         rectangle it covers within its parent surface. `Tui.FlowExtent` is the standard
++         implementation.
+
+@ 2 2 0 07c5b9699fceb17919e2c74d31a9da28
++         ```scala
++         import soundness.*
+
+@ 0 8 0 0c8b9a616f4e4ed90818e7025b2e7d3c
++         val ruler: Tui.Pane = panel(minHeight = 1, maxHeight = 1):
++           val extent = summon[Tui.Extent]
++           extent.move(Prim, Prim)
++           extent.put(t"·"*extent.width)
++         ```
++     refer ultimatum.Tui.FlowExtent
++     refer ultimatum.panel
++     entry #region   the rectangle this extent covers within its parent surface
+
+@ 0 11 0 058052e7de94bdc4020fe4709cfaa27c
++   entry .FlowExtent   a `Board` confined to a rectangle of a parent surface, backed by a character grid
++     detail
++         `Tui.FlowExtent(parent, rect)` is the `Tui.Extent` the drivers hand to every leaf: writes
++         flow and wrap within the rectangle (counting display columns, so a wide CJK glyph
++         takes two cells and wraps whole rather than straddling the edge), a newline moves to
++         the start of the next row, the grid scrolls up once the last row fills, and
++         `#flush` composites the grid onto the parent one row at a time through the parent's
++         own `move` and `put`, so positioning is always expressed through the `Board`
++         interface and never as inline escapes. The parent is not flushed by the extent: the
++         driver presents the root once after every panel has composited, so a frame is
++         emitted whole.
+
+@ 2 2 0 036a0307354d60c90fa2dc04f0d78b52
++         ```scala
++         import soundness.*
+
+@ 0 4 0 1bb45bb19a049d5d12278dc4f9fc963c
++         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
++         val flow = Tui.FlowExtent(Board.Terminal(3, 2), Tui.Region(0, 0, 3, 2))
++         flow.put(t"abcdefghi")
++         flow.render   // t"def\nghi": the grid scrolled
+
+@ 0 3 0 0e4385fb31c494b11285218ed5bf38f9
++         given (Stdio^{flow}) = flow
++         Out.print(t"hi")
++         ```
+
+@ 0 16 0 1959a7ec47ccc1660fa5098ce2abad9b
++         The grid-backed members it shares with the roots — `width`, `height`, `move`, `put`
++         (for `Text` or `Teletype`, so color survives), `clear`, `clearLine`, `invalidate`
++         and `render`, which reads the grid back as plain text with rows joined by newlines —
++         are inherited from the common surface. A `Tui.FlowExtent` over a `Board.Terminal` is the
++         root the tests paint into and read back with `render`.
++     refer ultimatum.Tui.Extent
++     refer ultimatum.paint
++     entry #region   the rectangle this extent covers within its parent
++     entry #cursor   shows or hides the hardware cursor, through the parent
++     entry #showCaret   leaves the caret at an extent-local cell, translated to the parent's coordinates
++     entry #flush   composites the grid onto the parent, one row at a time, at the rectangle's offset
++     entry #termcap   the `Termcap` the extent reports as a `Stdio`: ANSI, true color, the rectangle's width
++     entry #out   the standard output stream of the extent as a `Stdio`: muted, since rendering goes through `flush`
++     entry #err   the standard error stream of the extent as a `Stdio`: muted
++     entry #in   the standard input stream of the extent as a `Stdio`: muted
++     entry #print   the `Stdio` write: lays text out through the same cursor model as `put`
+
+@ 2 0 0 0fd8000c4bfbada71d4e6180736fa2c4
++   entry .Fixture   a live element the layout can host: it keeps state, renders itself and reports its size
++     detail
++         A `Tui.Fixture` is what a `Tui.Pane.Widget` carries. It owns its own mutable state, renders
++         itself onto whichever `Board` the driver gives it — so the driver can move it to a
++         new rectangle on re-layout — and reports through `#measure` the intrinsic size its
++         current content needs, which is the hook the reactive layout uses to grow or shrink
++         a pane: a running `Tui.Form` raises each widget's minimum width and height to what it
++         measures at the width it last occupied. `#period` is the animation contract: a
++         fixture which wants redrawing on a clock says how often, the form arms one timer at
++         the shortest period over the live fixtures, and arms none when every fixture is
++         static.
++
++         A fixture need not accept input: a gauge does not, and so stays out of the Tab cycle.
++         `Tui.Focus` adds input handling on top, and `Tui.EditorField`, `Tui.MenuField` and
++         `Tui.ScrollFixture` are the focusable fixtures in the core; `TableFixture` and the gauge
++         fixture are display-only.
++
++         ```scala
++         import soundness.*
++
++         class Clock extends Tui.Fixture:
++           def render(canvas: Board^, focused: Boolean): Unit =
++             canvas.move(Prim, Prim)
++             canvas.put(t"tick")
++
++           def measure(width: Int): (Int, Int) = (4, 1)
++           override def period: Optional[Int] = 1000
++
++         val pane: Tui.Pane = Tui.Pane.Widget(Tui.Sizing(minHeight = 1, maxHeight = 1), Clock())
++         ```
++     refer ultimatum.Tui.Focus
++     refer ultimatum.Tui.Pane
++     refer ultimatum.Tui.Form
++     entry #render   draws the fixture onto a board, told whether it currently has focus
++         `render(canvas, focused)`: the canvas is the `Tui.FlowExtent` over the fixture's solved
++         rectangle, so drawing is relative to its top-left corner and clipped to its size.
++         A `paint`-driven host passes `focused = false`.
++     entry #measure   the minimum width and height the fixture's current content needs at a given width
++         `measure(width)` returns `(minWidth, minHeight)`; the form takes the larger of each
++         and the pane's declared `Tui.Sizing` bound. A fixture which claims no intrinsic size
++         returns `(0, 1)` and takes whatever rectangle the sizing gives it.
++     entry #period   how many milliseconds until the fixture wants redrawing again, or `Unset` if only on change
++         A spinner returns its frame interval; a bar, an editor or a table returns `Unset`.
++         A fixture with a period is repainted on every frame whether or not anything else
++         about it changed, since its appearance depends on the clock.
++
++   entry .Focus   a fixture which accepts input: the focusable kind, cycled with Tab
++     detail
++         `Tui.Focus` extends `Tui.Fixture` with `#handle`, which folds one terminal event into the
++         fixture's state. A `Tui.Form` keeps the focusable fixtures in leaf order, moves focus
++         between them on Tab (tracked by identity, so it survives an inserted pane), sends
++         every keypress other than Tab, Escape and Ctrl-C to the focused one, and repaints
++         both the pane losing focus and the pane gaining it. `Tui.EditorField`, `Tui.MenuField` and
++         `Tui.ScrollFixture` implement it.
++     refer ultimatum.Tui.Fixture
++     refer ultimatum.Tui.EditorField
++     refer ultimatum.Tui.MenuField
++     entry #handle   folds a terminal event into the fixture's state
++
++   entry .EditorField   a focusable fixture wrapping a `LineEditor`, as tall as its wrapped text
++     detail
++         The fixture `editor` builds. It holds a profanity `LineEditor`, draws it through the
++         shared `Interaction[Text, LineEditor]` which also positions the caret, shows the
++         hardware cursor only while focused, and reports as its height the rows its value
++         wraps onto at the width it was last given, so an editor that grows past one line
++         pushes the rest of the layout down. `#value` is the current text.
++
++         ```scala
++         import soundness.*
++
++         val field = Tui.EditorField(LineEditor(t"ab\ncd", mode = LineEditor.Mode.Multiline(_ => false)))
++         field.handle(Keypress.Up)
++         field.handle(Keypress.CharKey('X'))
++         field.value                             // t"abX\ncd"
++         Tui.EditorField(LineEditor(t"aaaaa")).measure(3)   // (0, 2)
++         ```
++     refer ultimatum.editor
++     entry #value   the editor's current text
++     entry #render   draws the editor and its caret; the hardware cursor is shown only when focused
++     entry #handle   applies a keypress or other event to the line editor
++     entry #measure   `(0, rows)`: no minimum width, and one row per wrapped line of the value
++
++   entry .MenuField   a focusable fixture wrapping a `SelectMenu`, one row per option
++     detail
++         The fixture `menu` builds, over a profanity `SelectMenu` of `Showable` items. Up and
++         Down move the selection; the selected option is marked ` > ` while the menu has focus
++         and ` · ` otherwise, every other option is indented three cells, and the hardware
++         cursor is kept hidden since a menu has no caret. `#value` is the selected item.
++
++         ```scala
++         import soundness.*
++
++         val field = Tui.MenuField(SelectMenu(List(t"a", t"b", t"c"), t"a"))
++         field.handle(Keypress.Down)
++         field.value   // t"b"
++         ```
++     refer ultimatum.menu
++     entry #value   the currently selected item
++     entry #render   draws the options with the selection marked, pointer when focused and dot when not
++     entry #handle   applies a keypress to the select menu
++     entry #measure   `(0, options)`: no minimum width, and one row per option
++
++   entry .ScrollFixture   a viewport over content taller than its space, with a scrollbar and a position
++     detail
++         `Tui.ScrollFixture(track, thumb)(content)` shows the window of `content` — a by-name
++         list of `Teletype` lines, re-read on every render, so a growing log is seen as it
++         grows — that its scroll position selects, and draws a scrollbar in its rightmost
++         column whenever the content is taller than the viewport: a track of `track` glyphs
++         (the light vertical rule by default) with a `thumb` (the heavy one) whose height is
++         proportional to the visible fraction and whose position to the scroll offset. When
++         the content fits, no bar is drawn and the full width is used; content is clipped to
++         the remaining width so a long line never wraps into the bar.
++
++         The position is either _docked to the bottom_, the initial state, in which the
++         viewport follows the end of the content as it grows — a live log follows its tail —
++         or an explicit offset, which holds still while content is appended. Scrolling down
++         to the bottom re-docks. Under a form the Up and Down keys scroll when the fixture is
++         focused; a `paint`-driven host calls `#scroll` directly.
++
++         ```scala
++         import soundness.*
++
++         val lines = List(e"one", e"two", e"three", e"four")
++         val viewport = Tui.ScrollFixture()(lines)
++         val pane: Tui.Pane = scrolling(viewport)
++
++         viewport.atBottom     // true
++         viewport.scroll(-1)   // up one line, holding still as content is appended
++         viewport.toBottom()   // docked again
++         ```
++
++         The fixture holds the content supplier for its lifetime, so the supplier must stay
++         valid while the hosting form runs.
++     refer ultimatum.scrolling
++     entry .apply   a viewport over by-name content, with the scrollbar's track and thumb glyphs
++         `Tui.ScrollFixture(track = Tui.BorderStyle.light.vertical, thumb = Tui.BorderStyle.heavy.vertical)(content)`.
++     entry #refresh   wakes the running form to re-render, after the content has changed
++     entry #atBottom   whether the viewport is docked to the bottom, tracking growth
++     entry #toBottom   docks the viewport to the bottom again and wakes the form
++     entry #scroll   moves the viewport by a number of lines, negative for up; reaching the bottom re-docks
++         Scrolling up from the docked state first materializes the current bottom offset;
++         the request is clamped to the content length and viewport height last rendered.
++     entry #handle   `Keypress.Up` scrolls up one line and `Keypress.Down` down one; other events are ignored
++     entry #measure   `(0, 1)`: no intrinsic size; whatever rectangle the sizing gives becomes the viewport
++     entry #render   draws the visible window of lines and, when they overflow, the scrollbar in the last column
++
++   entry .Form   the interactive driver: re-solves, repaints and routes events over a pane tree
++     detail
++         A `Tui.Form` is what `conduct` builds and runs; it is used directly to drive a layout
++         over a root of one's own choosing — an in-memory `Tui.FlowExtent` or `Tui.Screen` for a
++         test, with a hand-made event iterator. `Tui.Form(root, mode, pane, wake, throttle,
++         debounce, scheduleWake)` takes the `Board` to draw on, the `Occupancy`, the pane
++         tree, a `wake` callback which puts a `Terminal.Info.Redraw` on the event spool (bound
++         into every `Tui.Panes` and `Tui.Fixture` so a background change repaints), the resize
++         `throttle` and `debounce` in milliseconds, and `scheduleWake`, which arranges a
++         deferred wake after a delay — the debounced resize repaint and the animation tick
++         both use it. `#run` then loops over an event iterator until it is exhausted or the
++         user exits.
++
++         ```scala
++         import soundness.*
++
++         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
++         val root = Tui.FlowExtent(Board.Terminal(10, 4), Tui.Region(0, 0, 10, 4))
++
++         val events = List
++           ( Keypress.CharKey('h'), Keypress.CharKey('i'),
++             Keypress.Tab,
++             Keypress.CharKey('y'), Keypress.CharKey('o'),
++             Keypress.Escape )
++
++         Tui.Form(root, Tui.Occupancy.Fullscreen, stack(editor(), editor())).run(events.iterator)
++         root.render   // t"hi        \n          \nyo        \n          "
++         ```
++
++         The pane tree is re-derived from its live containers on every frame, so panes
++         appended or inserted while the form runs are picked up and the layout re-tiles;
++         each widget's minimum is raised to the size its content measures. In fullscreen a
++         frame repaints only the leaves `dirtyCells` names (plus every animated fixture),
++         clearing the screen first when the number of leaves changed or the geometry is
++         stale; inline re-measures the block's height and re-presents it whole. A
++         `WindowSize` event marks the geometry stale and, with a debounce, coalesces until
++         the drag pauses, during which a keypress updates its widget but does not present;
++         the inline root is also handed the cursor reply so it can recover the block's
++         position. A form is a stateful, exclusive capability: it is owned by the one call
++         that runs it, held in a local or passed as `Tui.Form^`, and a closure which captures it
++         cannot call `run`.
++     refer ultimatum.conduct
++     refer ultimatum.Tui.Pane
++     refer ultimatum.Tui.Occupancy
++     refer ultimatum.dirtyCells
++     entry .apply   a fresh form over a board, mode and pane tree, with optional wake and timing parameters
++         `Tui.Form(root, mode, pane, wake = () => (), throttle = 0, debounce = 0, scheduleWake = _ => ())`
++         returns a `Tui.Form^` which retains its root and its wake callbacks. `conduct` passes
++         the terminal's spool as `wake`, a `snooze`-then-redraw task as `scheduleWake`, and
++         `100`/`50` as the inline throttle and debounce.
++     entry #run   drives the form over an iterator of terminal events until it is exhausted or the user exits
++         `run(events)` paints the first frame, then for each event: Tab moves focus to the
++         next focusable fixture and repaints both; Escape, Ctrl-C or Ctrl-D ends the loop;
++         `Interrupt.Winch` and `Terminal.Info.WindowSize` start a coalesced resize repaint;
++         `Terminal.Info.CursorPosition` is stashed as the resize anchor;
++         `Terminal.Info.Redraw` repaints (or reschedules its wake while a resize is still
++         pending); any other `Interrupt` is ignored; and any other event goes to the focused
++         fixture's `handle`, whose pane is then repainted. A `Tui.Block` is `finish`ed when
++         the loop ends. The events are a murmuration `Iterator`, so a hand-rolled source is
++         `new Iterator[Terminal.Event]` with `advance()` and `current`, or `list.iterator`.
++
+
+@ 0 207 0 1c812bcb7b2ec12a02dd2c1dec823737
+
+@ 1 1 0 01d40f3c2ac95ef505b0fe2cc91c0442
++   refer ultimatum.Tui.Fixture
+
+@ 0 1 0 0d599d431849f5ea197bb65bbbfbe9f5
++         independently phased. A fixture is not a `Tui.Focus`, so Tab skips over it.

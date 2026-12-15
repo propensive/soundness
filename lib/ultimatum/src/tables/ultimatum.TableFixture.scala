@@ -65,7 +65,7 @@ object TableFixture:
 // after changing the underlying data to wake the form and re-render.
 class TableFixture(content: () -> Tabulation[Teletype])
   ( using style: Table.Style, metric: Text is Measurable, hyphenation: Hyphenation )
-extends Fixture:
+extends Tui.Fixture:
 
   // A no-op until the fixture is bound into a running form; see `bindWake`.
   // [aliased-graph] wake callback var in TableFixture

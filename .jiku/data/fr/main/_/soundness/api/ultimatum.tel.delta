@@ -1,0 +1,56 @@
+jiku 2 language
+
+!       The grid-backed members it shares with the roots — `width`, `height`, `move`, `put`
+!       (for `Text` or `Teletype`, so color survives), `clear`, `clearLine`, `invalidate`
+!       and `render`, which reads the grid back as plain text with rows joined by newlines —
+!       are inherited from the common surface. A `FlowExtent` over a `Board.Terminal` is the
+!       root the tests paint into and read back with `render`.
+!   refer ultimatum.Extent
+!   refer ultimatum.paint
+!   entry #region   the rectangle this extent covers within its parent
+!   entry #cursor   shows or hides the hardware cursor, through the parent
+!   entry #showCaret   leaves the caret at an extent-local cell, translated to the parent's coordinates
+!   entry #flush   composites the grid onto the parent, one row at a time, at the rectangle's offset
+!   entry #termcap   the `Termcap` the extent reports as a `Stdio`: ANSI, true color, the rectangle's width
+!   entry #out   the standard output stream of the extent as a `Stdio`: muted, since rendering goes through `flush`
+!   entry #err   the standard error stream of the extent as a `Stdio`: muted
+!   entry #in   the standard input stream of the extent as a `Stdio`: muted
+!   entry #print   the `Stdio` write: lays text out through the same cursor model as `put`
+@ 0 16 0 1b931bf99ff4a69e16140f61c62128bf
++       Les membres adossés à la grille qu'il partage avec les racines — `width`, `height`, `move`,
++       `put` (pour `Text` ou `Teletype`, si bien que la couleur survit), `clear`, `clearLine`,
++       `invalidate` et `render`, qui relit la grille sous forme de texte brut avec les lignes
++       jointes par des sauts de ligne — sont hérités de la surface commune. Un `FlowExtent` sur un
++       `TerminalBoard` est la racine dans laquelle les tests dessinent et qu'ils relisent avec
++       `render`.
++   refer ultimatum.Extent
++   refer ultimatum.paint
++   entry #region
++     info
++         le rectangle que couvre cet extent dans son parent
++   entry #cursor
++     info
++         affiche ou masque le curseur matériel, par l'intermédiaire du parent
++   entry #showCaret
++     info
++         laisse le caret sur une cellule locale à l'extent, traduite dans les coordonnées du parent
++   entry #flush
++     info
++         compose la grille sur le parent, une ligne à la fois, au décalage du rectangle
++   entry #termcap
++     info
++         le `Termcap` qu'indique l'extent en tant que `Stdio` : ANSI, couleurs vraies, la largeur
++         du rectangle
++   entry #out
++     info
++         le flux de sortie standard de l'extent en tant que `Stdio` : rendu muet, puisque le rendu
++         passe par `flush`
++   entry #err
++     info
++         le flux d'erreur standard de l'extent en tant que `Stdio` : rendu muet
++   entry #in
++     info
++         le flux d'entrée standard de l'extent en tant que `Stdio` : rendu muet
++   entry #print
++     info
++         l'écriture du `Stdio` : dispose le texte selon le même modèle de curseur que `put`

@@ -36,7 +36,8 @@ import java.io as ji
 
 import soundness.*
 import proscenium.dysasymptotics.linearSize
-import ultimatum.Tui.{Arrangement, Frame, Limits, Occupancy, Pane, Panes, Region, Sizing}
+import ultimatum.Tui.{Arrangement, BorderStyle, EditorField, FlowExtent, Focus, Form, Frame, Limits,
+    MenuField, Occupancy, Pane, Panes, Region, Sizing}
 import ultimatum.Tui
   . { Captioned, Countdown, Facet, Fraction, Meter, Reading, Reckoning, Sparkline, Standing, Step,
       Tick }

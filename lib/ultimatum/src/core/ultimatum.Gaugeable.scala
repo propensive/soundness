@@ -91,7 +91,8 @@ object Gaugeable:
   // through which a gauge becomes something the layout can host.
   // The design is summoned where the pane is built, so the palette, glyph repertoire and metric it
   // captured are the ones the *user's* imports chose, not the driver's.
-  class Fixture[status: Gaugeable as design](reading: Reading[status]) extends ultimatum.Fixture:
+  class Fixture[status: Gaugeable as design](reading: Reading[status])
+  extends ultimatum.Tui.Fixture:
     // Monotonic, so that a spinner does not jump when the system clock is stepped; and per-gauge,
     // so that two spinners started at different moments stay independently phased.
     private val started: Long = System.nanoTime
