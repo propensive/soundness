@@ -53,7 +53,7 @@ import turbulence.*
 import vacuous.*
 import zeppelin.*
 
-import anthology.Toolchain.{Tool, Universe}
+import anthology.Toolchain.{Edge, Tool, Universe}
 
 object shrinkOptions:
   // A pattern of the classes to keep whole, which reflection reaches.

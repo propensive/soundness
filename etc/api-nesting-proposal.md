@@ -811,3 +811,23 @@ punctuation's 29 Markdown parser builders (`punctuation.BlockBuilder.scala`) are
 
 Kept top-level: hieroglyph's control characters (`Cr`, `Lf`, `Esc`, …), cataclysm's unit values
 and their `Css*` unit types, and xenophile's `Interface`, `Prototype`, `Dialect`, `Facade`.
+
+### Applied (branch `api/tenth-pass`)
+
+Every R1 row above except xenophile's (`Kotlin*`, `Typescript`/`Wit`/`WebIdlDialect`,
+`Js`/`WasmInvoke`), with `ReflogEntry` as `Git.Reflog.Entry` and octogenarian's `Commit` as
+`Git.Commit`; the three `*Opaque` holders unexported; aviation's `Endianness` as
+`Date.Endianness`. Of the strong R8 rows: probably's five re-exports dropped; `Drive.C`,
+`Drive.D`; `Pdf.Annotation`, `Pdf.Bookmark`, `Pdf.Page`; `Hpack.Huffman`; `Svg.Circle`,
+`Svg.Stop`; `Toolchain.Edge`; `Detection.Plausible`, `Detection.Likely`, `Detection.Certain`;
+`Rrule.Frequency` (not `Recurrence.Frequency`: the `FREQ` belongs to an iCalendar rule, and
+`Recurrence` is ISO 8601's repeating interval); `Highlight.Depth` and `SourceCode.Accent`;
+`Syntax.Designator`, `Syntax.Imports`, `Syntax.Bindings`; and in `Tui`, `Form`, `Focus`,
+`Fixture`, `ScrollFixture`, `Extent`, `FlowExtent`, `BorderStyle`, `EditorField`, `MenuField`.
+
+Not applied: facsimile's `Print` (a medium phoenicia names too), savagery's `Sweep` and `Stroke`
+(`Stroke` is shared with facsimile), yossarian's `Screen` and `Style` (`Screen` is also
+ultimatum's), harlequin's `Highlight` (the typeclass a user names), the gauge family
+(`Gaugeable`, `Gauging`, `GaugePalette`), `TableFixture` (another component: R6), and gossamer's
+`Ltr` and `Rtl`, which are exported deliberately and written in about two hundred `pad` and
+`skip` calls.
