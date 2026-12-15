@@ -648,14 +648,22 @@ object internal:
         digest.update(global.getBytes(UTF_8))
         ju.HexFormat.of().nn.formatHex(digest.digest()).nn
 
+      // Without a directory from the build, linked scripts are kept in one which every
+      // compilation shares, so nothing is left behind for each.
       val cache: jnf.Path =
-        if manifest.cache.isEmpty then jnf.Files.createTempDirectory("querencia").nn
-        else jnf.Files.createDirectories(jnf.Path.of(manifest.cache)).nn
+        val shared: String =
+          if manifest.cache.isEmpty
+          then java.lang.System.getProperty("java.io.tmpdir").nn+java.io.File.separator+"querencia"
+          else manifest.cache
+
+        jnf.Files.createDirectories(jnf.Path.of(shared)).nn
 
       val cached: jnf.Path = cache.resolve(key+".js").nn
 
       val source: String =
         if jnf.Files.isRegularFile(cached) then jnf.Files.readString(cached).nn else
+          // This is deleted when the script is linked, or fails to be: a macro has no scope
+          // to be lent a scratch directory for.
           val work: jnf.Path = jnf.Files.createTempDirectory(cache, key.substring(0, 16)).nn
 
           try
