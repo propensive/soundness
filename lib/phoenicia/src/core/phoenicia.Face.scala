@@ -40,7 +40,60 @@ import prepositional.*
 import spectacular.*
 import symbolism.*
 
+import Face.{Slant, Stretch, Variation, Weight}
+
 object Face:
+  // The weight and stretch of a face are opaque types, declared in `internal`.
+  export phoenicia.internal.{Stretch, Weight}
+
+  object Slant:
+    given showable: Slant is Showable =
+      case Upright        => t"upright"
+      case Italic         => t"italic"
+      case Oblique(angle) => t"oblique ${Text(angle)}°"
+
+    given inspectable: Slant is Inspectable =
+      case Upright        => t"Face.Slant.Upright"
+      case Italic         => t"Face.Slant.Italic"
+      case Oblique(angle) => t"Face.Slant.Oblique(${Text(angle)})"
+
+  // Whether a face leans: upright, a true italic (drawn separately), or an oblique (slanted
+  // upright) at an angle in degrees, leaning right when positive.
+  enum Slant derives Discernible:
+    case Upright, Italic
+    case Oblique(angle: Double)
+
+    def upright: Boolean = this == Upright
+
+  object Variation:
+    object Axis:
+      // An OpenType variation axis is a four-character tag. The five registered axes have names;
+      // a font's own axes are made from their tags.
+      def apply(tag: Text): Axis = tag
+
+      val Weight: Axis = t"wght"
+      val Width: Axis = t"wdth"
+      val Italic: Axis = t"ital"
+      val Slant: Axis = t"slnt"
+      val OpticalSize: Axis = t"opsz"
+
+      extension (axis: Axis) def tag: Text = axis
+
+      given discernible: Axis is Discernible = summon[Text is Discernible]
+      given showable: Axis is Showable = _.tag
+      given inspectable: Axis is Inspectable = axis => t"Face.Variation.Axis(${axis.tag.inspect})"
+
+    opaque type Axis = Text
+
+    // The values a font admits on one of its axes.
+    case class Range(axis: Axis, lower: Double, upper: Double) derives Discernible:
+      def contains(value: Double): Boolean = value >= lower && value <= upper
+
+  // A position on one axis of a variable font. The registered weight, width, italic and slant
+  // axes are set through a face's `Weight`, `Stretch` and `Slant`; a `Variation` is for optical
+  // size and a font's own axes.
+  case class Variation(axis: Variation.Axis, value: Double)
+
   // Marks a part of a face's request that is decided at runtime — a computed weight, a feature
   // by its tag — and so is checked only when the font is made, not as the code compiles.
   sealed trait Runtime

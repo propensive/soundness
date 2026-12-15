@@ -329,7 +329,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
         catch case error: Font.Error => error.reason.number
 
       test(m"A weight outside the scale is brought to its end"):
-        Weight(1200).value
+        Face.Weight(1200).value
       . assert(_ == 1000)
 
       test(m"A face shows its typeface, weight and slant"):
@@ -338,12 +338,16 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
 
       test(m"A file's coverage reads the OS/2 weight and the post italic angle"):
         Font.Coverage.of(font())
-      . assert(_ == Font.Coverage.Entries(List(Font.Coverage.Entry(Weight.Bold.range, false, true,
-            Stretch.Normal.range, Nil, Nil))))
+      . assert:
+          _ == Font.Coverage.Entries
+                ( List
+                    ( Font.Coverage.Entry
+                        ( Face.Weight.Bold.range, false, true, Face.Stretch.Normal.range, Nil,
+                          Nil ) ) )
 
       test(m"The face the file has is admitted"):
         Font.of[Paper](sans.bold.italic).face.weight
-      . assert(_ == Weight.Bold)
+      . assert(_ == Face.Weight.Bold)
 
       test(m"A weight the file lacks is refused"):
         refusal(Font.of[Paper](sans.regular.italic))
@@ -358,7 +362,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
       . assert(_ == 10)
 
       test(m"An axis the file does not have is refused"):
-        refusal(Font.of[Paper](sans.bold.italic.varying(Variation.Axis.OpticalSize, 12.0)))
+        refusal(Font.of[Paper](sans.bold.italic.varying(Face.Variation.Axis.OpticalSize, 12.0)))
       . assert(_ == 8)
 
       test(m"The GSUB feature list names the font's features"):
@@ -370,7 +374,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
       . assert(_ == true)
 
       test(m"A value beyond an axis's range is refused"):
-        val face = sans.italic.varying(Variation.Axis.Weight, 950.0)
+        val face = sans.italic.varying(Face.Variation.Axis.Weight, 950.0)
         Font.Coverage.of(font(extra = t"fvar" -> fvarTable)).complaint(face).let(_.number)
       . assert(_ == 9)
 
@@ -419,7 +423,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
         summon[face.Slanting =:= "italic"]
         summon[face.Enabled =:= "liga"]
         face.weight
-      . assert(_ == Weight.Bold)
+      . assert(_ == Face.Weight.Bold)
 
       test(m"the face the file has compiles"):
         demilitarize:
@@ -472,7 +476,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
 
       test(m"a weight decided at runtime defers to the runtime check"):
         demilitarize:
-          Font.of[Paper](boldItalicFace.face.weighing(Weight(300)).italic)
+          Font.of[Paper](boldItalicFace.face.weighing(Face.Weight(300)).italic)
         . exists(_.error)
       . assert(_ == false)
 
@@ -481,7 +485,7 @@ object Tests extends Suite("fonts", m"Phoenicia Tests"):
           Typesettable.embedded(font())
 
         try
-          Font.of[Paper](Typeface["Memory"].face.weighing(Weight(300)).italic)
+          Font.of[Paper](Typeface["Memory"].face.weighing(Face.Weight(300)).italic)
           0
         catch case error: Font.Error => error.reason.number
       . assert(_ == 5)

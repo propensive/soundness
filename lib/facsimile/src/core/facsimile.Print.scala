@@ -40,6 +40,8 @@ import prepositional.*
 import symbolism.*
 import vacuous.*
 
+import phoenicia.Face.{Stretch, Weight}
+
 object Print:
   // The instance the standard fonts share; a named class gives it a stable type.
   class Provision[family <: Label](name: Text, val coverage: Font.Coverage) extends Typesettable:

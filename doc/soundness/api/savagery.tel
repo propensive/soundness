@@ -444,7 +444,7 @@ entry .Svg   the `<svg>` document element: a size, definitions and figures, writ
 
         given (Typeface of "Menlo") is Typesettable in Web = Web.local()
 
-        Svg.Lettering((0, 0), t"x", font = Font(Typeface["Menlo"].bold)).font.let(_.face.weight)   // Weight.Bold
+        Svg.Lettering((0, 0), t"x", font = Font(Typeface["Menlo"].bold)).font.let(_.face.weight)   // Face.Weight.Bold
         Svg.Lettering((1, 2), t"Hi", font = Web.sansSerifFont).in[Xml].show
         // <text x="1.0" y="2.0" style="font-family: sans-serif; font-weight: 400">Hi</text>
         ```

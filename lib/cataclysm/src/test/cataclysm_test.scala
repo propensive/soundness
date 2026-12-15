@@ -323,7 +323,7 @@ object Tests extends Suite("css", m"Cataclysm Tests"):
       . assert(_ == t"font-family: sans-serif; font-weight: 400")
 
       test(m"Variations and features are low-level settings"):
-        inter.face.varying(Variation.Axis.OpticalSize, 14.0).disabling(Face.Feature.Ligatures)
+        inter.face.varying(Face.Variation.Axis.OpticalSize, 14.0).disabling(Face.Feature.Ligatures)
         . style.text
       . assert(_ == t"font-family: \"Inter\"; font-weight: 400; font-variation-settings: "+
             t"\"opsz\" 14.0; font-feature-settings: \"liga\" 0")
@@ -332,7 +332,7 @@ object Tests extends Suite("css", m"Cataclysm Tests"):
         given (Typeface of "Inter") is Typesettable in Web =
           Web.linked
             ( Link(t"https://x/inter.woff2"),
-              Font.Coverage(weights = Weight.Thin to Weight.Black, italic = true),
+              Font.Coverage(weights = Face.Weight.Thin to Face.Weight.Black, italic = true),
               Typesettable.Source.Format.Woff2 )
 
         Css.fontFace(Web.font(inter.bold)).show

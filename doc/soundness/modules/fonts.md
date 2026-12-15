@@ -127,7 +127,7 @@ the layout features to turn on or off. It says nothing about where the font come
 val inter = Typeface["Inter"]
 val heading = inter.bold.italic
 val figures = inter.face.enabling(Face.Feature.TabularNumerals).disabling(Face.Feature.Ligatures)
-val display = inter.face.varying(Variation.Axis.OpticalSize, 24.0)
+val display = inter.face.varying(Face.Variation.Axis.OpticalSize, 24.0)
 ```
 
 A face has these attributes:
@@ -136,7 +136,7 @@ A face has these attributes:
 column  Attribute
 column  Values
 column  Set with
-row  weight  1–1000, the scale CSS and OpenType share, `Weight.Thin` to `Weight.Black`  `thin` … `black`, `weighing(weight)`
+row  weight  1–1000, the scale CSS and OpenType share, `Face.Weight.Thin` to `Face.Weight.Black`  `thin` … `black`, `weighing(weight)`
 row  slant  `Upright`, `Italic`, or `Oblique` at an angle  `upright`, `italic`, `oblique(angle)`, `slanted(slant)`
 row  stretch  a percentage of the normal width  `condensed`, `expanded`, `stretched(stretch)`
 row  variation  a position on a variable font's axis  `varying(axis, value)`
@@ -144,7 +144,7 @@ row  features  OpenType layout features, on or off  `enabling`, `disabling`, `fe
 ```
 
 The registered weight, width and italic axes of a variable font are set through the first three,
-so a static and a variable font are asked for alike. A `Variation` is for optical size and a
+so a static and a variable font are asked for alike. A `Face.Variation` is for optical size and a
 font's own axes. Features are named by their OpenType tags. Stylistic sets,
 `Face.Feature.stylisticSet(n)`, and character variants, `Face.Feature.characterVariant(n)`, are
 numbered:

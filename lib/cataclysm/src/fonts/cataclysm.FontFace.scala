@@ -42,6 +42,8 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 
+import phoenicia.Face.{Stretch, Weight}
+
 // Renders a font's provision as CSS at-rules. An embedded font becomes a `@font-face` whose
 // `src` is a base-64 data URI, so the stylesheet — or the SVG carrying it — is self-contained;
 // a linked or local font becomes a `@font-face` naming it; a stylesheet becomes an `@import`;

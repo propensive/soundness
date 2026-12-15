@@ -43,6 +43,8 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 
+import Face.{Slant, Stretch, Variation, Weight}
+
 object Font:
   // A font is the object made for it: its provision is a typeclass instance, with no equality.
   given discernible: [font <: Font] => (font is Discernible) =

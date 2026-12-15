@@ -931,7 +931,7 @@ entry .Web   the web as a typesetting medium: how a browser obtains a typeface, 
 
             given (Typeface of "Inter") is Typesettable in Web =
               Web.linked(url"https://fonts.example/inter.woff2",
-                Font.Coverage(weights = Weight.Thin to Weight.Black, italic = true),
+                Font.Coverage(weights = Face.Weight.Thin to Face.Weight.Black, italic = true),
                 Typesettable.Source.Format.Woff2)
       frame
         label The face paired with its provision: a font for the web
@@ -944,7 +944,7 @@ entry .Web   the web as a typesetting medium: how a browser obtains a typeface, 
 
             given (Typeface of "Inter") is Typesettable in Web =
               Web.linked(url"https://fonts.example/inter.woff2",
-                Font.Coverage(weights = Weight.Thin to Weight.Black, italic = true),
+                Font.Coverage(weights = Face.Weight.Thin to Face.Weight.Black, italic = true),
                 Typesettable.Source.Format.Woff2)
 
             val heading: Font in Web = Web.font(inter.bold.italic)
@@ -959,7 +959,7 @@ entry .Web   the web as a typesetting medium: how a browser obtains a typeface, 
 
             given (Typeface of "Inter") is Typesettable in Web =
               Web.linked(url"https://fonts.example/inter.woff2",
-                Font.Coverage(weights = Weight.Thin to Weight.Black, italic = true),
+                Font.Coverage(weights = Face.Weight.Thin to Face.Weight.Black, italic = true),
                 Typesettable.Source.Format.Woff2)
 
             val heading: Font in Web = Web.font(inter.bold.italic)
@@ -1116,7 +1116,7 @@ entry .style   the declarations which select a phoenicia `Face` or `Font`, as a 
     // font-family: "Inter"; font-weight: 700; font-style: italic
     Typeface.SansSerif.face.style.text
     // font-family: sans-serif; font-weight: 400
-    inter.face.varying(Variation.Axis.OpticalSize, 14.0).disabling(Face.Feature.Ligatures).style.text
+    inter.face.varying(Face.Variation.Axis.OpticalSize, 14.0).disabling(Face.Feature.Ligatures).style.text
     // font-family: "Inter"; font-weight: 400; font-variation-settings: "opsz" 14.0; font-feature-settings: "liga" 0
     ```
 
