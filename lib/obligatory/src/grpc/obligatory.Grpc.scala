@@ -187,7 +187,7 @@ object Grpc:
           Http.Header(t"te", t"trailers") ::
           metadataHeaders
 
-      val body: Spring[Data] = new Spring[Data]:
+      val body: Stream.Source[Data] = new Stream.Source[Data]:
         def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
           Stream(Framing.encode(message))
 

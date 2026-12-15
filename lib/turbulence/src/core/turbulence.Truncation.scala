@@ -32,6 +32,6 @@
                                                                                                   */
 package turbulence
 
-// `Truncation` moved to zephyrine, with `Spring`, whose pull raises it; the name is kept here
-// for the modules that import it from turbulence.
+// `Truncation` moved to zephyrine, with `Stream.Source`, whose pull raises it; the name is kept
+// here for the modules that import it from turbulence.
 export zephyrine.Truncation

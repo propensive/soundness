@@ -80,7 +80,7 @@ object Tests extends Suite("mcp", m"Synesthesia Tests"):
               t"localhost".as[Host],
               t"/mcp",
               headers,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody() )
 

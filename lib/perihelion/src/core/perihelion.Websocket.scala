@@ -102,7 +102,7 @@ object Websocket:
         // The channel's reader endpoint is a singleton: the upgrade body is
         // materialized exactly once, by the server's response writer.
         ( Http.Body.Flowing:
-            new Spring[Data]:
+            new Stream.Source[Data]:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                 websocket.channel.stream )
 
@@ -191,7 +191,7 @@ object Websocket:
     def messages(using Tactic[Websocket.Error]): (Stream[Data] over Credit)^{this, caps.any} =
       given Masking = masking
 
-      val spring: Spring[Data]^ = new Spring[Data]:
+      val spring: Stream.Source[Data]^ = new Stream.Source[Data]:
         def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
           Universal.cast[(Stream[Data] over Credit)^](inbound)
 
@@ -491,7 +491,7 @@ object Websocket:
   // Reads client frames off the connection, reassembles fragmented messages,
   // answers Ping with Pong, and ends (stopping the outgoing side) when the peer
   // sends Close. Protocol violations raise `Websocket.Error`.
-  class Reader(body: Spring[Data]^, channel: Channel)
+  class Reader(body: Stream.Source[Data]^, channel: Channel)
     ( using Tactic[Websocket.Error], Websocket.Masking ):
     // The messages are read from the connection as they are asked for, so the chain retains
     // the reader: its body, and the tactic a protocol violation is raised through.
@@ -642,4 +642,4 @@ class Websocket[message, state]
                 channel0.stop()
                 state2.or(state)
 
-        loop(Reader(Universal.cast[Spring[Data]^](bodyRef), channel0).messages, initial0)
+        loop(Reader(Universal.cast[Stream.Source[Data]^](bodyRef), channel0).messages, initial0)

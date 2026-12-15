@@ -545,7 +545,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
             // expresses that retention honestly, so no seal is needed.
             Http.Response(Http.SwitchingProtocols):
               Http.Body.Flowing:
-                new Spring[Data]:
+                new Stream.Source[Data]:
                   def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                     request.body()
 
@@ -606,7 +606,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
             caps.unsafe.unsafeAssumePure:
               Http.Response(Http.Ok):
                 Http.Body.Flowing:
-                  new Spring[Data]:
+                  new Stream.Source[Data]:
                     def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                       val producer = Producer[Data]()
                       val output = producer.iterator
@@ -1116,7 +1116,7 @@ object Tests extends Suite("httpd", m"Scintillate tests"):
 
       test(m"A streaming response to HTTP/1.0 is close-delimited, not chunked"):
         val body = Http.Body.Flowing:
-          new Spring[Data]:
+          new Stream.Source[Data]:
             def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
               Stream(Chain(t"Hello".in[Data], t"World".in[Data]))
         inProcess(Http.Response(Http.Ok)(body), t"GET / HTTP/1.0\r\nHost: x\r\n\r\n")

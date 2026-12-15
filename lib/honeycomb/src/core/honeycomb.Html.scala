@@ -69,7 +69,7 @@ object Html extends Tag.Container
     mode        = Html.Mode.Whitespace,
     insertable  = true,
     foreign     = false,
-    boundary    = true ), Format:
+    boundary    = true ), Parse.Format:
   private type BaseText = anticipation.Text
 
   // What a node or a fragment is, in a form in which two can be compared and hashed. In the
@@ -581,7 +581,7 @@ object Html extends Tag.Container
 
     (sequence: List[nodal]) => sequence.map(conversion(_))
 
-  enum Issue extends Format.Issue:
+  enum Issue extends Parse.Format.Issue:
     case BadInsertion
     case ExpectedMore
     case UnexpectedDoctype
@@ -636,7 +636,7 @@ object Html extends Tag.Container
       column:              Ordinal,
       override val offset: Optional[Int] = Unset,
       override val length: Optional[Int] = Unset )
-  extends Format.Position derives Discernible:
+  extends Parse.Format.Position derives Discernible:
     def describe: BaseText = t"line ${line.n1}, column ${column.n1}"
     override def span: Span = Span.line(line, column, length.or(0))
 

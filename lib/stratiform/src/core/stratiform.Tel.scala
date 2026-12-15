@@ -8122,7 +8122,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     //
     // Aliased as `Tel.Position`. This is also the `Positionable` `Result` for
     // `tel.locate(pointer)`, so it
-    // extends zephyrine's `Format.Position` — `line`/`column` stay 1-based here
+    // extends zephyrine's `Parse.Format.Position` — `line`/`column` stay 1-based here
     // while the uniform, public `span` is 0-based (mirrors `Json.Ast.Position` /
     // `Yaml.Ast.Position`). `length` is the length in characters of the located
     // token (a compound's keyword), enabling precise LSP ranges.
@@ -8131,7 +8131,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         column:              Int,
         override val offset: Optional[Int] = Unset,
         override val length: Optional[Int] = Unset )
-    extends Format.Position derives Discernible:
+    extends Parse.Format.Position derives Discernible:
       def describe: Text = t"line $line, column $column"
 
       override def span: Span =

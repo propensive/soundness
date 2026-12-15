@@ -1659,7 +1659,7 @@ extends caps.ExclusiveCapability:
   // pull endpoint reading the raw range in chunks and decoding through the filter chain, so
   // a large image or embedded file is never materialized whole. The endpoint reads through
   // this document, so — like everything that does — it cannot outlive the `open` scope.
-  def spring(body: Cos.Body)(using tactic: Tactic[Pdf.Error]): Spring[Data]^{this, tactic} =
+  def spring(body: Cos.Body)(using tactic: Tactic[Pdf.Error]): Stream.Source[Data]^{this, tactic} =
     val chain =
       Filter.chain
         ( body.entries(t"Filter").let(deepResolved(_)),
@@ -1673,7 +1673,7 @@ extends caps.ExclusiveCapability:
     // so it starts the pipeline as one materialized chunk; a plain stream reads in chunks.
     val decrypted: Optional[Data] = if encryptedStream(body) then raw(body) else Unset
 
-    new Spring[Data]:
+    new Stream.Source[Data]:
       def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
         // Both branches build the pipeline over this document's own single-owner data.
         // [by-name-receiver] lay lambda builds pipeline over same document's data

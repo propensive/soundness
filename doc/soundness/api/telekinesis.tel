@@ -245,22 +245,22 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
       export of `Http.Status`'s members.
   entry .emptyBody   a fresh, already-empty request body stream
       `Http.emptyBody()` is the `Stream[Data] over Credit` with nothing in it, built anew on
-      each call so that a request body `Spring` which returns it can be re-materialized
-      (for a redirect, or for logging) as the `Spring` contract requires.
+      each call so that a request body `Stream.Source` which returns it can be re-materialized
+      (for a redirect, or for logging) as the `Stream.Source` contract requires.
 
       ```scala
       import soundness.*
       import strategies.throwUnsafely
 
-      val empty = new Spring[Data]:
+      val empty = new Stream.Source[Data]:
         def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ = Http.emptyBody()
 
       val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil, empty)
       ```
   entry .Body   a message body: streamed from a spring, a fixed block of bytes, or nothing
     detail
-        An enum of three cases. `Flowing(source: Spring[Data]^)` is a body produced on demand
-        by a `Spring`, which can mint a fresh stream each time it is asked (a request body
+        An enum of three cases. `Flowing(source: Stream.Source[Data]^)` is a body produced on demand
+        by a `Stream.Source`, which can mint a fresh stream each time it is asked (a request body
         may be sent more than once, after a redirect) or, for a response read off a live
         connection, re-lend a single stream which resumes where the last reader stopped.
         `Fixed(data)` is a body whose bytes are already in hand, and `Empty` has none. A
@@ -287,7 +287,7 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
     detail
         A request as the client sends it and as the server receives it. It is built directly
         (`Http.Request(method, version, host, target, headers, body)`, the body a
-        `Spring[Data]` which mints a fresh stream on each call) or parsed off a connection
+        `Stream.Source[Data]` which mints a fresh stream on each call) or parsed off a connection
         with `.parse`. The `fetch` and `submit` macros build one from a URL and its named
         header arguments.
 
@@ -378,7 +378,7 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
     entry #host   the host the request is addressed to, from its `Host` header
     entry #target   the request target as written: path, and query if any
     entry #textHeaders   every header field, in order, as `Http.Header`s
-    entry #body   the body as a `Spring[Data]`: call it for a fresh stream
+    entry #body   the body as a `Stream.Source[Data]`: call it for a fresh stream
         `request.body()` mints a stream (needing a `Tactic[Truncation.Error]`); for a parsed
         request it lends the remainder of the input, so read it once or `memoize` it.
     entry #request   the request itself, for a handler's context-function receiver
@@ -422,7 +422,7 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
         import strategies.throwUnsafely
 
         val backend: Http.Backend = summon[Http.Backend]
-        val empty = new Spring[Data]:
+        val empty = new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ = Http.emptyBody()
 
         val response = backend.request(t"http://127.0.0.1:8080/", Http.Get, Nil, empty)
@@ -715,7 +715,7 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
         import socketBackends.javaBaseSockets
         import strategies.throwUnsafely
 
-        val empty = new Spring[Data]:
+        val empty = new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ = Http.emptyBody()
 
         val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil, empty)
@@ -2546,7 +2546,7 @@ entry .PseudoHeaders   translates between `Http.Request`/`Http.Response` and HTT
       `PseudoHeaders.requestOf(headerBlock, body)`: `:method` and `:path` become the method and
       target, `:authority` becomes the host (any port stripped, as for an HTTP/1.1 `Host`
       header), other pseudo-headers are dropped, and the remaining fields become the request's
-      headers; the version is 2.0. The body is a `Spring[Data]` the request takes ownership of,
+      headers; the version is 2.0. The body is a `Stream.Source[Data]` the request takes ownership of,
       typically one over the stream's inbound `DATA` frames. Needs a `Tactic[Http2.Error]`,
       raised with a `Protocol` reason for a block missing `:authority`, `:path` or `:method`, or
       whose `:authority` is not a host. The server role's inverse of `.request`.

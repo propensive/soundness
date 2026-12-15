@@ -96,7 +96,7 @@ private[scintillate] object Connections:
           // single-owner discipline (explicit `memoize` for re-reads) — under the
           // tactic of the pull, through which a read cut short is raised.
           body        =
-            new Spring[Data]:
+            new Stream.Source[Data]:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                 summon[(ji.InputStream is Streamable by Data over Credit)^].stream(in),
           textHeaders = headers )

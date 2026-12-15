@@ -87,7 +87,7 @@ class FakeDriver(route: (Http.Method, Text, Int) -> Http.Response) extends Http.
   // The route sees how many requests have already been made, so a pure function can still model a
   // driver whose answer changes over time — which is what testing a retry needs.
   def request
-     ( url: Text, method: Http.Method, headers: List[Http.Header], body: Spring[Data]^ )
+     ( url: Text, method: Http.Method, headers: List[Http.Header], body: Stream.Source[Data]^ )
      ( using Tactic[Connect.Error] )
   :   Http.Response =
 

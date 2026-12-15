@@ -79,7 +79,7 @@ private def buildJavaRequest
   ( uri:         jn.URI,
     method:      Http.Method,
     textHeaders: List[Http.Header],
-    bodyFn:      Spring[Data] )
+    bodyFn:      Stream.Source[Data] )
 :   jnh.HttpRequest =
 
   val request: jnh.HttpRequest.Builder = jnh.HttpRequest.newBuilder().nn.uri(uri).nn
@@ -176,7 +176,7 @@ private def buildResponse(response: jnh.HttpResponse[ji.InputStream])(using Tact
     (key, values) => values.to[List].map: value => Http.Header(key.tt, value.tt)
 
   val body = Http.Body.Flowing:
-    new Spring[Data]:
+    new Stream.Source[Data]:
       def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit =
         summon[ji.InputStream is Streamable by Data over Credit].stream(response.body().nn)
 
@@ -191,7 +191,7 @@ package httpBackends:
       ( url:     Text,
         method:  Http.Method,
         headers: List[Http.Header],
-        body:    Spring[Data] )
+        body:    Stream.Source[Data] )
       ( using Tactic[Connect.Error] )
     :   Http.Response =
 

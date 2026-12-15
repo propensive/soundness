@@ -99,7 +99,7 @@ open class JavaServlet(handle: Http.Connection => Http.Response) extends jsh.Htt
           host        = request.getServerName.nn.tt.as[Hostname],
           target      = target,
           body        =
-            new Spring[Data]:
+            new Stream.Source[Data]:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                 Streamable.inputStream.stream(Universal.cast[ji.InputStream](in)),
           textHeaders = headers )

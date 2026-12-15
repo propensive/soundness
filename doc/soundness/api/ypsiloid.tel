@@ -669,7 +669,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
     entry .primitive   the node's `Yaml.Primitive` kind
     entry .Position   a source position: line and column (1-based), with the node's offset and length
       detail
-          The `Format.Position` of a YAML parse, carried by every `Parse.Error` and returned
+          The `Parse.Format.Position` of a YAML parse, carried by every `Parse.Error` and returned
           by `locate`. `line` and `column` are 1-based as an editor shows them; `span` is the
           0-based range a diagnostic highlights. `describe` renders `line 2, column 10`.
       entry #line   the 1-based line
@@ -680,7 +680,7 @@ entry .Yaml   a YAML document: an immutable tree, decoded with `as`, updated thr
       entry #span   the position as a 0-based `Span` of `length` characters
     entry .Issue   what a parse can find wrong, each with its message
       detail
-          The `Format.Issue` of a YAML parse: a `Parse.Error`'s `issue` is one of these, and
+          The `Parse.Format.Issue` of a YAML parse: a `Parse.Error`'s `issue` is one of these, and
           `describe` gives its message. The cases cover the document structure (a `---`
           missing between documents, content after `...`, a directive out of place or
           malformed, `%YAML` repeated or without a `major.minor` version, `%TAG` without a

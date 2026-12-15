@@ -808,7 +808,7 @@ object Reactor:
             machine.host(slot),
             machine.target(slot),
             machine.headers(slot),
-            new Spring[Data]:
+            new Stream.Source[Data]:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                 Universal.cast[Stream[Data] over Credit](bodyRef) )
 
@@ -973,7 +973,7 @@ object Reactor:
             head.host,
             head.target,
             head.headers,
-            new Spring[Data]:
+            new Stream.Source[Data]:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                 Universal.cast[Stream[Data] over Credit](bodyRef) )
 
@@ -1342,7 +1342,7 @@ final class Reactor
               host,
               target,
               headers,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   zephyrine.Stream(body.stream.records) )
 

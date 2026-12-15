@@ -282,7 +282,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
 
           val request = Http.Request(Http.Post, 2.0, unsafely(t"unix".as[Host]),
               t"/echo.Service/Call", Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Stream(ascii(t"ping")))
 
@@ -317,7 +317,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
 
           val request = Http.Request(Http.Get, 2.0, unsafely(t"unix".as[Host]),
               t"/echo.Service/Call", Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Iterator.empty[Data].stream)
 
@@ -342,7 +342,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
               server0.accepted.stream.records.each: stream =>
                 unsafely:
                   val entries = stream.headers.await()
-                  val empty: Spring[Data] = new Spring[Data]:
+                  val empty: Stream.Source[Data] = new Stream.Source[Data]:
                     def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                       Http.emptyBody()
 
@@ -362,7 +362,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           serverStarted.await()
 
           val request = Http.Request(Http.Get, 2.0, unsafely(t"unix".as[Host]), t"/hello", Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody())
 
@@ -402,7 +402,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           serverStarted.await()
 
           val request = Http.Request(Http.Post, 2.0, unsafely(t"unix".as[Host]), t"/call", Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Stream(ascii(t"ping")))
 
@@ -478,7 +478,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           serverStarted.await()
 
           val request = Http.Request(Http.Get, 2.0, unsafely(t"unix".as[Host]), t"/big", Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody())
 
@@ -524,7 +524,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           serverStarted.await()
 
           val request = Http.Request(Http.Get, 2.0, unsafely(t"unix".as[Host]), t"/slow", Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody())
 
@@ -599,7 +599,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
 
           val request = Http.Request(Http.Post, 2.0, unsafely(t"unix".as[Host]), t"/upload",
               Nil,
-                new Spring[Data]:
+                new Stream.Source[Data]:
                   def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                     Stream(payload))
 
@@ -667,7 +667,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           endpoint.session: connection ?=>
             val request = Http.Request(Http.Post, 2.0, unsafely(t"unix".as[Host]),
                 t"/echo.Service/Call", Nil,
-                new Spring[Data]:
+                new Stream.Source[Data]:
                   def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                     Stream(ascii(t"ping")))
 

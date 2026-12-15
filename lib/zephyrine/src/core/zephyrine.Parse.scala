@@ -32,10 +32,32 @@
                                                                                                   */
 package zephyrine
 
+import anticipation.*
 import denominative.*
 import fulminate.*
+import vacuous.*
 
 object Parse:
+  object Format:
+    trait Position:
+      def describe: Text
+      def offset: Optional[Int] = Unset
+      def length: Optional[Int] = Unset
+
+      // The line/column/offset fields stay internal to each parser; `span` is the
+      // uniform location exposed through public error APIs. Implementors that track
+      // a line and column override this with a `Line`-mode span.
+      def span: Span = offset.lay(Span.empty): start => Span.offset(start.z, length.or(0))
+
+    trait Issue:
+      def describe: Message
+
+  trait Format:
+    def name: Text
+
+    type Position <: Format.Position
+    type Issue <: Format.Issue
+
   // ParseError → Parse.Error
   case class Error(format: Format, position: format.Position, issue: format.Issue)
     ( using Diagnostics )

@@ -883,7 +883,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
         the two numeric representations, `.isBcd` and `.isSmallBcd` the two packed ones, and
         `.isNumber` covers all four. The accessors raise `Json.Error(NotType(found, expected))`
         for a node of the wrong kind, and `Absent` for an absent one. `Json.Ast` is also a
-        zephyrine `Format`, which gives it the `Position` and `Issue` types every parse error
+        zephyrine `Parse.Format`, which gives it the `Position` and `Issue` types every parse error
         carries. The low-level parsers in `.parse` build a tree from bytes; ordinary reading
         goes through `read[Json]`.
     refer jacinta.Json
@@ -926,7 +926,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       entry #bcd   writes a `Bcd` as canonical JSON-number text
     entry .Position   a value's place in the source: line and column, with its offset and length
       detail
-          The `Format.Position` of JSON: `#line` and `#column` are 1-based; `#span` is the
+          The `Parse.Format.Position` of JSON: `#line` and `#column` are 1-based; `#span` is the
           0-based range. A `Parse.Error` carries one for the fault, and `json.locate(pointer)`
           returns one for a value of a tracked document, spanning the whole value.
       entry #line   the 1-based line

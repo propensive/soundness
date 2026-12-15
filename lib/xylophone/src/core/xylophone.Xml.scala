@@ -172,7 +172,7 @@ trait Xml1 extends Xml2:
     Codecs.strictFailure[value]("xylophone")
 
 object Xml extends Tag.Container
-  ( label = "xml", admissible = Set("head", "body") ), Format, Xml1:
+  ( label = "xml", admissible = Set("head", "body") ), Parse.Format, Xml1:
   private[xylophone] type BaseText = anticipation.Text
 
   // What a node or a fragment is, in a form in which two can be compared and hashed. In the
@@ -2975,7 +2975,7 @@ object Xml extends Tag.Container
 
     (sequence: Seq[nodal]) => sequence.map(conversion(_))
 
-  enum Issue extends Format.Issue:
+  enum Issue extends Parse.Format.Issue:
     case BadInsertion
     case ExpectedMore
     case BadDocument
@@ -3030,7 +3030,7 @@ object Xml extends Tag.Container
       column:              Ordinal,
       override val offset: Optional[Int] = Unset,
       override val length: Optional[Int] = Unset )
-  extends Format.Position derives Discernible:
+  extends Parse.Format.Position derives Discernible:
     def describe: BaseText = t"line ${line.n1}, column ${column.n1}"
     override def span: Span = Span.line(line, column, length.or(0))
 
@@ -5687,7 +5687,7 @@ object Xml extends Tag.Container
     def namespace: Optional[BaseText] = resolve(prefix)
 
     // The resolved name: the namespace URI, if any, and the local part. (`name` is taken: the
-    // typed tags, which are elements, are `Format`s with a `name`.)
+    // typed tags, which are elements, are `Parse.Format`s with a `name`.)
     def qualified: Xml.Name =
       val (prefix, local) = Xml.Name.split(label)
       Xml.Name(bindings.resolve(prefix), local)

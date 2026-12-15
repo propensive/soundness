@@ -415,7 +415,7 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
     detail
         `Reader(body, channel)` is the inbound half shared by the server and the client. Its
         `#messages` is a lazy `Chain[Message]` over the frames parsed from `body` (a
-        `Spring[Data]`, re-lent each time the chain is forced): data frames are accumulated
+        `Stream.Source[Data]`, re-lent each time the chain is forced): data frames are accumulated
         until the one with FIN, a text message is validated as UTF-8 incrementally so bad
         bytes fail the connection at once, a `Ping` is answered with a `Pong` through the
         channel, a `Pong` is dropped, and a `Close` is echoed (with `1000` for an absent
@@ -432,7 +432,7 @@ entry .Websocket   the server-side WebSocket: the handshake response, its channe
 
         given Websocket.Masking = Websocket.Masking.Server
         val frames = Chain(Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, t"hi".in[Data]).encode))
-        val spring: Spring[Data] = new Spring[Data]:
+        val spring: Stream.Source[Data] = new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit = Stream(frames)
 
         Reader(spring, Channel()).messages.to[List]

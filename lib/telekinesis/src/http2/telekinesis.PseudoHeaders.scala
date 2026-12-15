@@ -89,7 +89,7 @@ object PseudoHeaders:
     status
       ( headers.to(List),
         Http.Body.Flowing:
-          new Spring[Data]:
+          new Stream.Source[Data]:
             def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
               zephyrine.Stream(body) )
 
@@ -100,7 +100,7 @@ object PseudoHeaders:
   // The inverse of `request`, used by the server role.
   // Plain using-parameter, de-sugared from `raises`: a context-function result
   // may not hide the capturing request.
-  def requestOf(headerBlock: List[Hpack.Entry], consume body: Spring[Data]^)
+  def requestOf(headerBlock: List[Hpack.Entry], consume body: Stream.Source[Data]^)
     ( using Tactic[Http2.Error] )
   :   Http.Request^ =
 

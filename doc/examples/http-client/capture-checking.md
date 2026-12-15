@@ -17,7 +17,7 @@ frame
       import logging.silentLogging, strategies.throwUnsafely
 
       val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil,
-          Spring[Data](Http.emptyBody()))
+          Stream.Source[Data](Http.emptyBody()))
 
       def page() = url"https://example.com".session: session ?=>
         session.fetch(request)
@@ -30,7 +30,7 @@ frame
       import logging.silentLogging, strategies.throwUnsafely
 
       val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil,
-          Spring[Data](Http.emptyBody()))
+          Stream.Source[Data](Http.emptyBody()))
 
       def page() = url"https://example.com".session: session ?=>
         session.fetch(request).status

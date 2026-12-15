@@ -58,7 +58,7 @@ object Sse:
 
     Servable[Chain[Sse]](_ => media"text/event-stream"): stream =>
       Http.Body.Flowing:
-        new Spring[Data]:
+        new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
             zephyrine.Stream(stream.map(_.encode.in[Data]))
 

@@ -50,7 +50,7 @@ trait Receivable2:
 
 object Receivable extends Receivable2:
   // A named SAM rather than a function type: a function type may not take a
-  // capability-typed (`^`) parameter (the `Spring` precedent), and SAM
+  // capability-typed (`^`) parameter (the `Stream.Source` precedent), and SAM
   // conversion keeps `Receivable(stream => ...)` call sites unchanged. The
   // parameter is NOT `consume` (a SAM-lambda cannot provide one, on the
   // `-scalajs` row): consuming readers cross it through a neutral carrier,

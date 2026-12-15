@@ -169,7 +169,7 @@ object Multipart:
     // A part's body, lent from the cursor up to the delimiter (`streamOf`) for as long as
     // the part is the current one. Forcing the tail of the parts chain closes it: whatever
     // remains is skipped, and it reads as empty thereafter.
-    final class Body extends Spring[Data], caps.Mutable:
+    final class Body extends Stream.Source[Data], caps.Mutable:
       private var open: Boolean = true
       update def close(): Unit = open = false
 
@@ -192,7 +192,7 @@ object Multipart:
       // pulls nothing a tactic could report.
       def skip(): Unit = if open then current.drain: region => range => ()
 
-    def parsePart(headers: Map[Text, Text], stream: Spring[Data])
+    def parsePart(headers: Map[Text, Text], stream: Stream.Source[Data])
     :   Part =
 
       headers.at(t"Content-Disposition").let: disposition =>
@@ -313,7 +313,7 @@ object Multipart:
     import prepositional.*
     import turbulence.*
     import vacuous.*
-    import zephyrine.{Credit, Spring}
+    import zephyrine.{Credit, Stream}
 
     given streamable: (tactic: Tactic[Truncation.Error])
     =>  ( (Part is Streamable by Data over Credit)^{tactic} ) =
@@ -327,7 +327,7 @@ object Multipart:
       headers:     Map[Text, Text],
       name:        Optional[Text],
       filename:    Optional[Text],
-      body:        Spring[Data] )
+      body:        Stream.Source[Data] )
 
 case class Multipart(parts: Chain[Multipart.Part]):
   import Multipart.Part

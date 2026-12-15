@@ -290,7 +290,7 @@ entry .Api   a client navigated by path, each step checked against the specifica
     detail
         `Api.Body` is an enum of two cases. `Empty` is a request with no body, the default of
         `Api.Request`. `Content(mediaType, spring)` is a body of the `MediaType` the
-        specification declares for it and a `Spring[Data]`, which yields the bytes anew each
+        specification declares for it and a `Stream.Source[Data]`, which yields the bytes anew each
         time the request is sent, so a retried request is not sent from a drained stream.
 
         The invoking macro builds a `Content` from the positional argument of a call: the

@@ -562,7 +562,7 @@ object Http:
           head.host,
           head.target,
           head.headers,
-          new Spring[Data]:
+          new Stream.Source[Data]:
             def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
               // [chain-bridge] the rest of the cursor, as a chain which retains it
               Stream(scala.caps.unsafe.unsafeAssumePure(cursor.remainder)) )
@@ -578,13 +578,13 @@ object Http:
       val head = parseHead(cursor)
 
       // Sealed like `Response.parse`: the cursor is single-owner and reachable
-      // only through the spring; a capturing `Spring` would cascade `^` through
+      // only through the spring; a capturing `Stream.Source` would cascade `^` through
       // every `Request` value. The neutral carrier keeps the spring's result
       // from naming the non-local cursor (the `-scalajs` row enforces the
       // hiding rule where the JVM row does not).
       val cursorRef: AnyRef = Universal.cast[AnyRef](cursor)
 
-      val spring: Spring[Data]^ = new Spring[Data]:
+      val spring: Stream.Source[Data]^ = new Stream.Source[Data]:
         def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
           streamOf(Universal.cast[Cursor[Data, {}]^](cursorRef))
 
@@ -720,12 +720,12 @@ object Http:
     extends fulminate.Error(103, 2, reason.number)(m"could not parse HTTP request because $reason")
 
   enum Body:
-    case Flowing(source: Spring[Data]^)
+    case Flowing(source: Stream.Source[Data]^)
     case Fixed(data: Data)
     case Empty
 
     // A fresh pull endpoint over this body's content: mintable repeatedly for
-    // `Fixed`/`Empty`, and per the `Spring` contract for `Flowing`, whose pull may be cut
+    // `Fixed`/`Empty`, and per the `Stream.Source` contract for `Flowing`, whose pull may be cut
     // short, which the tactic reports.
     def stream(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ = this match
       case Body.Fixed(data)     => data.stream
@@ -742,7 +742,7 @@ object Http:
       val host:        Host,
       val target:      Text,
       val textHeaders: List[Http.Header],
-      val body:        Spring[Data]^ ):
+      val body:        Stream.Source[Data]^ ):
 
     inline def request: this.type = this
 
@@ -794,7 +794,7 @@ object Http:
       ( url:     Text,
         method:  Http.Method,
         headers: List[Http.Header],
-        body:    Spring[Data]^ )
+        body:    Stream.Source[Data]^ )
       ( using Tactic[telekinesis.Connect.Error] )
     :   Http.Response
 
@@ -1187,7 +1187,7 @@ object Http:
       val cursorRef: AnyRef = Universal.cast[AnyRef](cursor)
 
       def remainder(): Http.Body =
-        val spring: Spring[Data]^ = new Spring[Data]:
+        val spring: Stream.Source[Data]^ = new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
             streamOf(Universal.cast[Cursor[Data, {}]^](cursorRef))
 
@@ -1197,7 +1197,7 @@ object Http:
       def framed(fixed: Optional[Int]): Http.Body =
         var stream0: Optional[AnyRef] = Unset
 
-        val spring: Spring[Data]^ = new Spring[Data]:
+        val spring: Stream.Source[Data]^ = new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
             if stream0.absent then
               stream0 =
@@ -1398,7 +1398,7 @@ object Http:
           def loop(current: Url[Label], method: Http.Method, bodyRef: AnyRef, remaining: Int)
           :   Http.Response =
 
-            val bodyFn = Universal.cast[Spring[Data]^](bodyRef)
+            val bodyFn = Universal.cast[Stream.Source[Data]^](bodyRef)
             val response = backend.request(current.show, method, httpRequest.textHeaders, bodyFn)
             val code = response.status.code
 
@@ -1419,7 +1419,7 @@ object Http:
 
                     val nextBody: AnyRef =
                       if nextMethod == method then bodyRef else
-                        val empty: Spring[Data] = new Spring[Data]:
+                        val empty: Stream.Source[Data] = new Stream.Source[Data]:
                           def apply()(using Tactic[Truncation.Error])
                           :   (Stream[Data] over Credit)^ =
 
@@ -1487,7 +1487,7 @@ object Http:
   object Connection:
     // The sink that writes the response to (and closes) the client connection. `out` may
     // capture the live connection (a streamed body reading the request stream), and a
-    // function type cannot take a `^` parameter (the `Spring` precedent). The tactic is a
+    // function type cannot take a `^` parameter (the `Stream.Source` precedent). The tactic is a
     // using-parameter, not a curried context-function result — a value of curried dependent
     // context-function type is not yet supported — so nothing escapes `apply`.
     trait Respond:

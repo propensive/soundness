@@ -319,7 +319,7 @@ extends RequestServable:
                 head.host,
                 head.target,
                 head.headers,
-                new Spring[Data]:
+                new Stream.Source[Data]:
                   def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                     Universal.cast[Stream[Data] over Credit](bodyRef) )
 

@@ -26,7 +26,7 @@ detail
     cross-reference chain (and, for an encrypted file, checks the password), and the block
     runs with a contextual `Pdf`, reached through the package-level `pdf` accessor. The `Pdf`
     is a capability confined to the block by capture checking, as is anything which still
-    resolves through it (a `Pdf.Page`, an `Attachment`, a `Spring` over a stream's payload), while
+    resolves through it (a `Pdf.Page`, an `Attachment`, a `Stream.Source` over a stream's payload), while
     everything decoded — `Data`, `Cos` values, `Text`, `Pdf.Info`, `Pdf.Font`, `Pdf.Bookmark`s —
     is pure and escapes freely:
 
@@ -631,8 +631,8 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
             case body: Cos.Body => pdf.payload(body).length
             case _              => 0
       ```
-  entry #spring   a stream's decoded bytes as a re-materializable `Spring` of chunks
-      Where `#payload` materializes a stream whole, `spring` returns a `Spring[Data]` whose
+  entry #spring   a stream's decoded bytes as a re-materializable `Stream.Source` of chunks
+      Where `#payload` materializes a stream whole, `spring` returns a `Stream.Source[Data]` whose
       every `apply()` mints a fresh pull endpoint reading the raw range in 64 KiB chunks and
       decoding through the same filter chain as a streaming pipeline (pneumatic's inflater
       and LZW decompressor, with the predictors and ASCII decoders gathered behind them),

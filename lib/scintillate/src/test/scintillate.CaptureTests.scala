@@ -66,7 +66,7 @@ object CaptureTests extends Suite("httpd-capture", m"Connection confinement test
           server.handle:
             Http.Response(Http.Ok):
               Http.Body.Flowing:
-                new Spring[Data]:
+                new Stream.Source[Data]:
                   def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                     foreign
 

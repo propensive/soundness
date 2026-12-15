@@ -69,7 +69,7 @@ package httpBackends:
       ( url:     Text,
         method:  Http.Method,
         headers: List[Http.Header],
-        body:    Spring[Data] )
+        body:    Stream.Source[Data] )
       ( using Tactic[Connect.Error] )
     :   Http.Response =
 
@@ -121,7 +121,7 @@ private def plaintextExchange
     target:  Text,
     method:  Http.Method,
     headers: List[Http.Header],
-    body:    Spring[Data] )
+    body:    Stream.Source[Data] )
   ( using backend: Socket.Backend, options: Every[Socket.Option.Tcp], buffering: Buffering )
   ( using Tactic[Connect.Error] )
 :   Http.Response =

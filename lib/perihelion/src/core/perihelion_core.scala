@@ -247,7 +247,7 @@ given wsClient: ( online:            Online,
                 Http.Header(t"Upgrade", t"websocket"),
                 Http.Header(t"Sec-WebSocket-Key", key),
                 Http.Header(t"Sec-WebSocket-Version", t"13") ),
-            new Spring[Data]:
+            new Stream.Source[Data]:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                 Http.emptyBody() )
 

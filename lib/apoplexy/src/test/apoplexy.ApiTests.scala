@@ -73,7 +73,7 @@ class Recorder(canned: () => Http.Response) extends Http.Backend:
 
   def request
      ( url: Text, method: Http.Method, headers: List[Http.Header],
-        body: Spring[Data]^ )
+        body: Stream.Source[Data]^ )
      ( using Tactic[Connect.Error] )
   :   Http.Response =
     lastUrl = url

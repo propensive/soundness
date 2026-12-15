@@ -1571,7 +1571,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       . assert(_.to[List].map(_.toInt) == List(1, 2, 3, 4, 5))
 
       test(m"a spring made from an expression gives a fresh stream each time"):
-        val spring = Spring[Data](small.stream)
+        val spring = Stream.Source[Data](small.stream)
         (spring().memoize.to[List], spring().memoize.to[List])
       . assert(_ == (small.to[List], small.to[List]))
 

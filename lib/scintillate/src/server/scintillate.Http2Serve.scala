@@ -87,8 +87,8 @@ object Http2Serve:
           val entries = stream0.headers.await()
 
           // The request body streams the stream's inbound DATA frames, per the
-          // `Spring` re-lending contract.
-          val body: Spring[Data]^ = new Spring[Data]:
+          // `Stream.Source` re-lending contract.
+          val body: Stream.Source[Data]^ = new Stream.Source[Data]:
             def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
               zephyrine.Stream(stream0.body.stream.records)
 

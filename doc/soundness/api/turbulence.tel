@@ -105,7 +105,7 @@ entry .Streamable   a value which opens as a pull endpoint: a `Stream` of `Data`
       Values which are streamable without any instance of their own: `Data` and `Text`
       (`.bytes`, `.text`, and `.textData` to stream text as bytes through the `Codepage` in
       scope), a `Chain[Data]` or `Chain[Text]` of chunks, an `HttpStreams.Body`, a
-      zephyrine `Spring[Data]`, and the JDK's `InputStream`, `ReadableByteChannel` and
+      zephyrine `Stream.Source[Data]`, and the JDK's `InputStream`, `ReadableByteChannel` and
       `Reader`. A stream opened from a JDK source raises `Truncation.Error` through the
       `Tactic` the given captured if the source fails mid-read, and closes the source when it
       ends.
@@ -150,7 +150,7 @@ entry .Streamable   a value which opens as a pull endpoint: a `Stream` of `Data`
   entry .httpBody   an `HttpStreams.Body` (the HTTP-body interchange protocol) is a byte source
       Needs a `Buffering`. Each refill asks the body for one block-sized chunk, so a request
       or response body is `read` directly, without first being materialized.
-  entry .spring   a zephyrine `Spring[Data]` is a byte source, minting a fresh endpoint per pull
+  entry .spring   a zephyrine `Stream.Source[Data]` is a byte source, minting a fresh endpoint per pull
       Needs a `Tactic[Truncation.Error]`, which the instance captures: a spring's `apply()`
       raises it when the source is cut, so a request body or a multipart part can be `read`
       or handed to a parser as it is.
@@ -956,10 +956,10 @@ entry .StreamOutputStream   a `java.io.OutputStream` whose writes become a lazy 
 entry .Truncation   `zephyrine.Truncation`, re-exported: the error a stream raises when it is cut short
   detail
       `Truncation.Error(total)` is error `↯/s.60.1`, _the stream was cut prematurely after `total`_,
-      where `total` is the `Memory` delivered before the cut. A `Spring`'s pull and the
+      where `total` is the `Memory` delivered before the cut. A `Stream.Source`'s pull and the
       `Streamable` givens for JDK sources abort with it through a `Tactic`; the `Writable` and
       `Sink` givens for JDK targets `raise` it through an `Emit`, since a writer only reports a
-      cut and never aborts. The type lives in zephyrine, beside `Stream` and `Spring`; this
+      cut and never aborts. The type lives in zephyrine, beside `Stream` and `Stream.Source`; this
       export keeps `import turbulence.*` sufficient for modules which name it.
   refer zephyrine.Truncation
 
