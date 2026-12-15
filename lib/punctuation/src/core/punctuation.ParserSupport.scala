@@ -39,9 +39,9 @@ import gossamer.*
 import hypotenuse.*
 import vacuous.*
 
-case class BulletMarker(char: Char, contentIndent: Ordinal, rest: Text)
+private[punctuation] case class BulletMarker(char: Char, contentIndent: Ordinal, rest: Text)
 
-case class OrderedMarker
+private[punctuation] case class OrderedMarker
   ( start:         Int,
     delimiter:     '.' | ')',
     contentIndent: Ordinal,

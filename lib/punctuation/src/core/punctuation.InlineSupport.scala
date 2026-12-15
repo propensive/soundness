@@ -41,9 +41,9 @@ import gossamer.*
 import rudiments.*
 import vacuous.*
 
-case class EntityMatch(decoded: String, end: Int)
-case class CodeSpanMatch(content: Text, end: Int)
-case class AutolinkMatch(link: Prose, end: Int)
+private[punctuation] case class EntityMatch(decoded: String, end: Int)
+private[punctuation] case class CodeSpanMatch(content: Text, end: Int)
+private[punctuation] case class AutolinkMatch(link: Prose, end: Int)
 
 private[punctuation] object InlineSupport:
 

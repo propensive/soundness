@@ -48,34 +48,34 @@ import vacuous.*
 // with closers per the CommonMark rules and inserting `EmphasisData` /
 // `StrongData` wrappers in their place.
 
-sealed trait InlineData
+private[punctuation] sealed trait InlineData
 
-case class TextData(text: Text)                                                extends InlineData
-case class CodeData(code: Text)                                                extends InlineData
-case class HtmlInlineData(html: Text)                                          extends InlineData
-case object SoftbreakData                                                      extends InlineData
-case object LinebreakData                                                      extends InlineData
+private[punctuation] case class TextData(text: Text)                              extends InlineData
+private[punctuation] case class CodeData(code: Text)                              extends InlineData
+private[punctuation] case class HtmlInlineData(html: Text)                        extends InlineData
+private[punctuation] case object SoftbreakData                                    extends InlineData
+private[punctuation] case object LinebreakData                                    extends InlineData
 
-case class LinkData
+private[punctuation] case class LinkData
   ( dest: Text, title: Optional[Text], children: List[InlineNode] )
 extends InlineData
 
-case class ImageData
+private[punctuation] case class ImageData
   ( dest: Text, title: Optional[Text], children: List[InlineNode] )
 extends InlineData
 
-case class EmphasisData(children: List[InlineNode])                            extends InlineData
-case class StrongData(children: List[InlineNode])                              extends InlineData
+private[punctuation] case class EmphasisData(children: List[InlineNode])          extends InlineData
+private[punctuation] case class StrongData(children: List[InlineNode])            extends InlineData
 
 // `[` or `![` marker placed in the inline list when a link/image bracket
 // opens. After tokenization the corresponding `BracketEntry` in the parser's
 // bracket stack tells us whether to wrap as a link, leave as literal text,
 // or skip (if the marker was deactivated by a containing link).
-final class BracketData(val isImage: Boolean) extends InlineData
+private[punctuation] final class BracketData(val isImage: Boolean) extends InlineData
 
 // `*` or `_` delimiter run. `length` may be reduced as the emphasis
 // algorithm consumes characters from the run.
-final class DelimData
+private[punctuation] final class DelimData
   ( val char: Char,
     // [aliased-graph] mutable delimiter length in non-Stateful class
     @scala.caps.unsafe.untrackedCaptures
@@ -85,7 +85,9 @@ final class DelimData
 extends InlineData
 
 // [aliased-graph] a node of the doubly linked inline list, reachable from its neighbours
-final class InlineNode(@scala.caps.unsafe.untrackedCaptures var data: InlineData):
+private[punctuation] final class InlineNode
+  ( @scala.caps.unsafe.untrackedCaptures var data: InlineData ):
+
   // [aliased-graph]
   @scala.caps.unsafe.untrackedCaptures
   var prev: InlineNode | Null = null
@@ -93,7 +95,7 @@ final class InlineNode(@scala.caps.unsafe.untrackedCaptures var data: InlineData
   @scala.caps.unsafe.untrackedCaptures
   var next: InlineNode | Null = null
 
-final class InlineList:
+private[punctuation] final class InlineList:
   // [aliased-graph] mutable list head in non-Stateful class
   @scala.caps.unsafe.untrackedCaptures
   var first: InlineNode | Null = null
