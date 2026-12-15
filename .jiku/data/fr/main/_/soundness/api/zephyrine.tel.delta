@@ -35,11 +35,27 @@ jiku 2 language
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
+@ 0 5 0 1a4906b552ba62bd12edf5706d1d88f5
++     detail
++         Exige un `Cursor.Held`, que seuls `#hold` et `.lookahead` fournissent. La marque est
++         estampillée de ce jeton, sous la forme `Cursor.Mark in held.type`, et `#cue`, `#grab`,
++         `#slice`, `#clone` et `#offset` n'acceptent qu'une marque du hold qu'ils reçoivent : une
++         marque conservée d'un hold est une erreur de type dans un autre. Quand la lineation est
++         active, la ligne et la colonne sont enregistrées à côté de la marque, dans des tableaux
++         parallèles non boxés, afin que `#cue` puisse les restaurer.
+
 @ 0 1 0 01e0cf87b919c3f21ed72d6056263015
 +   entry #offset
 +     info
 +         la ligne et la colonne enregistrées au moment où une marque a été prise, lues à l'intérieur
 +         d'un hold
+
+@ 0 3 0 16030d81373de63615bdd135fc17f134
++     detail
++         La marque doit être une marque du hold courant, ce que dit son type, puisque seule une
++         région retenue est garantie d'être encore en tampon. Une méthode à laquelle on passe une
++         marque prend le jeton avant elle :
++         `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
 
 @ 0 2 0 025300221112ae0604c0b3dcca0e4293
 +     detail

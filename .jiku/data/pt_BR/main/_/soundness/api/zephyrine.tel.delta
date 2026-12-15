@@ -38,7 +38,7 @@ jiku 2 language
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
-@ 0 19 0 04a9d9e4e73d51a51b88c7172aa99270
+@ 0 22 0 05bdf20a198fd93e1f91b64f81029680
 +   entry #consume   casa com uma string literal elemento a elemento, executando `otherwise` na primeira divergência
 +       Uma macro: `cursor.consume(fail())("--")` se expande para um `next()` e uma comparação
 +       por caractere do literal, que deve ser uma constante. Cada caractere é comparado *depois*
@@ -47,13 +47,16 @@ jiku 2 language
 +       `next()`, de modo que ela não é segura para os bytes finais de uma mensagem em um stream
 +       ativo.
 +   entry #mark   a posição atual como uma `Cursor.Mark`, feita dentro de um hold
-+       Precisa de um `Cursor.Held`, que só `#hold` e `.lookahead` fornecem. Quando o lineation
-+       está ativo, a linha e a coluna são registradas ao lado da marca, em arrays paralelos sem
-+       boxing, para que `#cue` possa restaurá-las.
++       Precisa de um `Cursor.Held`, que só `#hold` e `.lookahead` fornecem. A marca é carimbada com
++       esse token, como uma `Cursor.Mark in held.type`, e `#cue`, `#grab`, `#slice`, `#clone` e
++       `#offset` aceitam apenas uma marca do hold que recebem: uma marca guardada de um hold é um
++       erro de tipo em outro. Quando o lineation está ativo, a linha e a coluna são registradas ao
++       lado da marca, em arrays paralelos sem boxing, para que `#cue` possa restaurá-las.
 +   entry #offset   a linha e a coluna registradas quando uma marca foi feita, lidas dentro de um hold
 +   entry #cue   devolve o cursor a uma marca, restaurando a sua linha e a sua coluna
-+       A marca deve estar dentro do hold atual, já que só uma região retida tem a garantia de
-+       ainda estar no buffer.
++       A marca deve ser uma do hold atual, o que o seu tipo diz, já que só uma região retida tem a
++       garantia de ainda estar no buffer. Um método que recebe uma marca recebe o token antes dela:
++       `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
 +   entry #hold   executa uma ação com o buffer fixado a partir da posição atual, para que marcas possam ser feitas
 +       Do início do hold mais externo até o seu fim, a compactação não pode descartar nada
 +       depois do início do hold, de modo que toda marca feita dentro dele ainda está no buffer;
@@ -76,5 +79,9 @@ jiku 2 language
 +       modo que é seguro para os bytes finais de uma mensagem em um stream ativo (a máscara e
 +       depois o payload de um quadro WebSocket, chegando um byte por chunk). Se o stream
 +       terminar antes, produz `otherwise`.
+
+@ 0 2 0 06f69d704bd490ce1aae212cede11c00
++       Na JVM é `java.lang.foreign.MemorySegment`. Em Scala.js e Scala Native não existe esse tipo, e
++       ele não tem valores.
 
 @ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5

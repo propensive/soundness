@@ -40,7 +40,7 @@ jiku 2 language
 
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
-@ 0 19 0 04a9d9e4e73d51a51b88c7172aa99270
+@ 0 22 0 05bdf20a198fd93e1f91b64f81029680
 +   entry #consume   dopasowuje literał napisowy element po elemencie, wykonując `otherwise` przy pierwszej niezgodności
 +       Makro: `cursor.consume(fail())("--")` rozwija się do jednego `next()` i porównania na
 +       każdy znak literału, który musi być stałą. Każdy znak jest porównywany *po* `next()`,
@@ -48,13 +48,18 @@ jiku 2 language
 +       ostatnim znaku literału. Każdy krok używa `next()`, więc nie jest to bezpieczne dla
 +       końcowych bajtów komunikatu na żywym strumieniu.
 +   entry #mark   bieżąca pozycja jako `Cursor.Mark`, brana wewnątrz przytrzymania
-+       Wymaga `Cursor.Held`, którego dostarczają tylko `#hold` i `.lookahead`. Gdy aktywne jest
-+       śledzenie wierszy, wiersz i kolumna są zapisywane obok znacznika, w nieopakowanych
-+       tablicach równoległych, aby `#cue` mogło je przywrócić.
++       Wymaga `Cursor.Held`, którego dostarczają tylko `#hold` i `.lookahead`. Znacznik jest
++       oznaczony tym tokenem, jako `Cursor.Mark in held.type`, a `#cue`, `#grab`, `#slice`, `#clone`
++       i `#offset` przyjmują tylko znacznik tego przytrzymania, które otrzymują: znacznik zachowany z
++       jednego przytrzymania jest w innym błędem typu. Gdy aktywne jest śledzenie wierszy, wiersz i
++       kolumna są zapisywane obok znacznika, w nieopakowanych tablicach równoległych, aby `#cue`
++       mogło je przywrócić.
 +   entry #offset   wiersz i kolumna zapisane przy braniu znacznika, odczytywane wewnątrz przytrzymania
 +   entry #cue   wraca kursorem do znacznika, przywracając jego wiersz i kolumnę
-+       Znacznik musi leżeć w bieżącym przytrzymaniu, ponieważ tylko przytrzymany obszar na pewno
-+       jest nadal w buforze.
++       Znacznik musi należeć do bieżącego przytrzymania, o czym mówi jego typ, ponieważ tylko
++       przytrzymany obszar na pewno jest nadal w buforze. Metoda, której przekazuje się znacznik,
++       przyjmuje token przed nim:
++       `def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type)`.
 +   entry #hold   wykonuje akcję z buforem przypiętym od bieżącej pozycji, aby można było brać znaczniki
 +       Od początku najbardziej zewnętrznego przytrzymania aż do jego końca zagęszczanie nie może
 +       odrzucić niczego po początku przytrzymania, więc każdy znacznik wzięty wewnątrz jest
@@ -77,5 +82,9 @@ jiku 2 language
 +       ostatnim, więc jest bezpieczne dla końcowych bajtów komunikatu na żywym strumieniu (maski,
 +       a potem ładunku ramki WebSocket, przychodzących po bajcie na porcję). Jeśli strumień
 +       skończy się wcześniej, daje `otherwise`.
+
+@ 0 2 0 06f69d704bd490ce1aae212cede11c00
++       Na JVM jest to `java.lang.foreign.MemorySegment`. W Scala.js i Scala Native nie ma takiego
++       typu i nie ma on żadnych wartości.
 
 @ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
