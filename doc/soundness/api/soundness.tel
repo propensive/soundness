@@ -469,7 +469,7 @@ entry .strategies   the error-handling strategies, merged from every library; `t
       ```
   refer contingency.strategies
   entry .throwUnsafely   throws every error as an ordinary exception, with no capability required
-      A pure `ThrowTactic[Hazard]^{}` delegating to `contingency.strategies.throwUnsafely`,
+      A pure `Tactic.Throw[Hazard]^{}` delegating to `contingency.strategies.throwUnsafely`,
       so by contravariance it satisfies every `Tactic[error]` at once. It is a delegating
       given rather than an export forwarder: a forwarder is a method, and the umbrella name
       of a value given would land in the capture set of every `^{tactic}` instance summoned

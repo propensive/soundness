@@ -58,7 +58,7 @@ object Specification:
   :   Macro[Record] =
 
     val (target, specification) = locate[self, origin, form, failure]
-    given Tactic[Specification.Error] = HaltTactic[Specification.Error, Any]()
+    given Tactic[Specification.Error] = Tactic.Halt[Specification.Error, Any]()
 
     val (refined, transform) =
       Expansion[origin, Unit, form, failure](target, false).record(specification.fields)
@@ -76,7 +76,7 @@ object Specification:
   :   Macro[Record] =
 
     val (target, specification) = locate[self, origin, form, failure]
-    given Tactic[Specification.Error] = HaltTactic[Specification.Error, Any]()
+    given Tactic[Specification.Error] = Tactic.Halt[Specification.Error, Any]()
 
     val (refined, transform) =
       Expansion[origin, context, form, failure](target, true).record(specification.fields)
@@ -90,7 +90,7 @@ object Specification:
   :   Macro[NamedTuple.AnyNamedTuple] =
 
     val (target, specification) = locate[self, origin, form, failure]
-    given Tactic[Specification.Error] = HaltTactic[Specification.Error, Any]()
+    given Tactic[Specification.Error] = Tactic.Halt[Specification.Error, Any]()
 
     val (tuple, make) =
       Expansion[origin, Unit, form, failure](target, false).tuple(specification.fields)

@@ -65,7 +65,7 @@ import murmuration.to
 //
 // Errors reported by `Yaml.Parser` carry `(offset, length)` on the
 // `Parse.Error.position` (set by `Yaml.Parser.errorAt`); a custom
-// `HaltTactic` translates those positions back through the
+// `Tactic.Halt` translates those positions back through the
 // part-origins map to source-file ranges, so diagnostics highlight
 // the exact bad span in the user's `y"…"` template.
 object internal:
@@ -188,8 +188,8 @@ object internal:
     val ast: Yaml.Ast =
       given diagnostics: Diagnostics = Diagnostics.omit
 
-      given parseTactic: HaltTactic[Parse.Error, Yaml.Ast] =
-        new HaltTactic[Parse.Error, Yaml.Ast]:
+      given parseTactic: Tactic.Halt[Parse.Error, Yaml.Ast] =
+        new Tactic.Halt[Parse.Error, Yaml.Ast]:
           override def abort(error: Diagnostics ?=> Parse.Error): Nothing =
             val pe = error
 

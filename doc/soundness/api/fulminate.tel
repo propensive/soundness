@@ -179,7 +179,7 @@ entry .Error   the base of every Soundness error: a number, a structured message
   entry #errorCode   the code as text, `↯/s.25.1` or `↯/s.25.1.2`; empty for an unnumbered error
   entry #colourCode   the code as `↯/s.25.1.2`, with ANSI colors; empty for an unnumbered error
   entry #labelled   the message with its code prefixed: `↯/s.25.1.2 message`
-      The message alone when the error has no number. This is what `HaltTactic` reports when
+      The message alone when the error has no number. This is what `Tactic.Halt` reports when
       an error becomes a compile error.
 
   entry .Unchecked   a foreign `Throwable` wrapped as an `Error`, so that it can be raised
@@ -497,7 +497,7 @@ entry .halt   reports a compile error from a macro and aborts the expansion
       if value > 0 then count else halt(m"the count must be positive", count.position)
     ```
 
-    `HaltTactic`, from `contingency`, turns a raised `Error` into a `halt` of its `labelled`
+    `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of its `labelled`
     message, so a parser which raises at run time reports the same error at compile time.
 
 entry .warn   reports a compile warning from a macro

@@ -183,7 +183,7 @@ object Apoplexy:
 
     given OpenApi = doc
 
-    given HaltTactic[OpenApi.Error, Any] = new HaltTactic[OpenApi.Error, Any]:
+    given Tactic.Halt[OpenApi.Error, Any] = new Tactic.Halt[OpenApi.Error, Any]:
       override def abort(error: Diagnostics ?=> OpenApi.Error): Nothing =
         val error0: OpenApi.Error = error
         halt(m"${error0.message}")

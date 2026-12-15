@@ -90,7 +90,7 @@ object internal:
     val css: Css =
       given Diagnostics = Diagnostics.omit
 
-      given HaltTactic[Css.Error, Css] = new HaltTactic[Css.Error, Css]:
+      given Tactic.Halt[Css.Error, Css] = new Tactic.Halt[Css.Error, Css]:
         // A validation error is raised, not aborted, so that reading at runtime can
         // accumulate them all; at compiletime the first one stops the expansion.
         override def record(error: Diagnostics ?=> Css.Error): Unit = abort(error)

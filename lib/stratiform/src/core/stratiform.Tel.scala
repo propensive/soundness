@@ -1241,9 +1241,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // Record an E2xx/E3xx validation error and continue with `continuation` —
     // the §19.5 `IgnoreErroneousNode` recovery: discard the offending node and
-    // keep validating siblings. Under the default `ThrowTactic` `raise` throws,
+    // keep validating siblings. Under the default `Tactic.Throw` `raise` throws,
     // preserving fail-fast validation; under a `validate[Tel.Focus]` boundary's
-    // `TrackTactic` it accrues and the continuation supplies the skipped value.
+    // `Tactic.Track` it accrues and the continuation supplies the skipped value.
     private inline def recoverNode[value](reason: Reason)(continuation: => value)
       ( using Tactic[Tel.Error], Foci[Tel.Focus] )
     :   value =
@@ -4957,9 +4957,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // Recoverable-error variants of `errorHere`/`errorAt`. They `raise` the error
     // (rather than `abort`) and continue with `continuation`, which realises the
-    // §19.5 `recoveryOf(reason)` strategy. Under the default `ThrowTactic` `raise`
+    // §19.5 `recoveryOf(reason)` strategy. Under the default `Tactic.Throw` `raise`
     // throws, so parsing stays fail-fast and identical to `errorHere`/`errorAt`;
-    // under a `validate`-installed `TrackTactic` the error accrues and parsing
+    // under a `validate`-installed `Tactic.Track` the error accrues and parsing
     // continues, so a document with several recoverable defects reports them all.
     // The continuation MUST advance the cursor past the offending input (or the
     // surrounding flow must), otherwise an enclosing scan loop would not progress.

@@ -92,7 +92,7 @@ object internal:
 
       // A positioned halt: the parser's offset refers to the parts joined with a one-character
       // hole sentinel per substitution; clamp end-of-input errors onto the last character.
-      given HaltTactic[Ergo.Error, Math] = new HaltTactic[Ergo.Error, Math]:
+      given Tactic.Halt[Ergo.Error, Math] = new Tactic.Halt[Ergo.Error, Math]:
         override def abort(error: Diagnostics ?=> Ergo.Error): Nothing =
           val error0: Ergo.Error = error
           val joinedLength = parts.map(_.length).total + atoms.size

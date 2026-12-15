@@ -74,7 +74,7 @@ object Lsp:
     given encodable: Range is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: Range is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
     def from(span: Span): Optional[Range] = span.startLine.let: startLine =>
@@ -93,7 +93,7 @@ object Lsp:
     given encodable: Location is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: Location is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class Location(uri: Text, range: Range)
@@ -104,7 +104,7 @@ object Lsp:
     given encodable: Envelope is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: Envelope is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   // Any JSON-RPC message, read only for the two members that decide how it is handled: the method
@@ -187,7 +187,7 @@ object Lsp:
     given encodable: InitializeResult is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: InitializeResult is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class InitializeResult
@@ -209,7 +209,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class CompletionItem
@@ -226,7 +226,7 @@ object Lsp:
     given encodable: CompletionList is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: CompletionList is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class CompletionList(isIncomplete: Boolean = false, items: List[CompletionItem] = Nil)
@@ -237,7 +237,7 @@ object Lsp:
     given encodable: Hover is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: Hover is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class Hover(contents: MarkupContent, range: Optional[Range] = Unset)
@@ -250,7 +250,7 @@ object Lsp:
     given encodable: DocumentSymbol is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: DocumentSymbol is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class DocumentSymbol
@@ -268,7 +268,7 @@ object Lsp:
     given encodable: TextEdit is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: TextEdit is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class TextEdit(range: Range, newText: Text)
@@ -283,7 +283,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class WorkspaceEdit(changes: Optional[Map[Text, List[TextEdit]]] = Unset)
@@ -300,7 +300,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class CodeAction
@@ -322,7 +322,7 @@ object Lsp:
     given encodable: SignatureHelp is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: SignatureHelp is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class SignatureHelp
@@ -336,7 +336,7 @@ object Lsp:
     given encodable: DocumentHighlight is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: DocumentHighlight is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class DocumentHighlight(range: Range, kind: Optional[DocumentHighlightKind] = Unset)
@@ -347,7 +347,7 @@ object Lsp:
     given encodable: FoldingRange is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: FoldingRange is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class FoldingRange
@@ -364,7 +364,7 @@ object Lsp:
     given encodable: SelectionRange is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: SelectionRange is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class SelectionRange(range: Range, parent: Optional[SelectionRange] = Unset)
@@ -385,7 +385,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class CodeLens
@@ -401,7 +401,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class DocumentLink
@@ -419,7 +419,7 @@ object Lsp:
     given encodable: ColorInformation is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: ColorInformation is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class ColorInformation(range: Range, color: Color)
@@ -430,7 +430,7 @@ object Lsp:
     given encodable: ColorPresentation is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: ColorPresentation is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class ColorPresentation
@@ -450,7 +450,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class CallHierarchyItem
@@ -469,7 +469,7 @@ object Lsp:
     given encodable: CallHierarchyIncomingCall is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: CallHierarchyIncomingCall is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class CallHierarchyIncomingCall(from: CallHierarchyItem, fromRanges: List[Range])
@@ -479,7 +479,7 @@ object Lsp:
     given encodable: CallHierarchyOutgoingCall is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: CallHierarchyOutgoingCall is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class CallHierarchyOutgoingCall(to: CallHierarchyItem, fromRanges: List[Range])
@@ -494,7 +494,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class TypeHierarchyItem
@@ -516,7 +516,7 @@ object Lsp:
     given encodable: SemanticTokens is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: SemanticTokens is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class SemanticTokens(resultId: Optional[Text] = Unset, data: List[Int] = Nil)
@@ -528,7 +528,7 @@ object Lsp:
     given encodable: SemanticTokensDelta is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: SemanticTokensDelta is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class SemanticTokensDelta
@@ -546,7 +546,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class InlayHint
@@ -568,7 +568,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class InlineValueContext(frameId: Int, stoppedLocation: Range)
@@ -578,7 +578,7 @@ object Lsp:
     given encodable: InlineValueText is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: InlineValueText is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class InlineValueText(range: Range, text: Text)
@@ -589,7 +589,7 @@ object Lsp:
     given encodable: LinkedEditingRanges is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: LinkedEditingRanges is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class LinkedEditingRanges(ranges: List[Range], wordPattern: Optional[Text] = Unset)
@@ -599,7 +599,7 @@ object Lsp:
     given encodable: Moniker is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: Moniker is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class Moniker(scheme: Text, identifier: Text, unique: Text, kind: Optional[Text] = Unset)
@@ -612,7 +612,7 @@ object Lsp:
     given encodable: DocumentDiagnosticReport is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: DocumentDiagnosticReport is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class DocumentDiagnosticReport
@@ -630,7 +630,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class WorkspaceSymbol
@@ -651,7 +651,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class FileEvent(uri: Text, `type`: FileChangeType)
@@ -667,7 +667,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class WorkspaceFoldersChangeEvent(added: List[Folder], removed: List[Folder])
@@ -682,7 +682,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class FileCreate(uri: Text)
@@ -697,7 +697,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class FileRename(oldUri: Text, newUri: Text)
@@ -712,7 +712,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class FileDelete(uri: Text)
@@ -729,7 +729,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class Diagnostic

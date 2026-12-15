@@ -717,13 +717,13 @@ object internal:
 
     given XmlSchema = XmlSchema.Freeform
 
-    // Custom HaltTactic: when Xml.parse raises Parse.Error, translate the parser
+    // Custom Tactic.Halt: when Xml.parse raises Parse.Error, translate the parser
     // offset/length to a source-file Position and pass it to halt, so editors
     // underline the precise span inside the literal.
     val xml: Xml =
       given diagnostics: Diagnostics = Diagnostics.omit
 
-      given parseTactic: HaltTactic[Parse.Error, Xml] = new HaltTactic[Parse.Error, Xml]:
+      given parseTactic: Tactic.Halt[Parse.Error, Xml] = new Tactic.Halt[Parse.Error, Xml]:
         override def abort(error: Diagnostics ?=> Parse.Error): Nothing =
           val pe = error
           val off = pe.position.offset.or(0)

@@ -97,7 +97,7 @@ object Randomizable extends Derivation[[derivation] =>> derivation is Randomizab
   inline def disjunction[derivation: SumReflection]: derivation is Randomizable = random =>
     val labels = variantLabels.stdlib
     val label = labels(java.lang.Math.floorMod(random.long(), labels.length.toLong).toInt)
-    given tactic: Tactic[Variant.Error] = ThrowTactic()
+    given tactic: Tactic[Variant.Error] = Tactic.Throw()
 
     try delegate(label)([variant <: derivation] => _.randomize(random))
     catch case error: Variant.Error =>

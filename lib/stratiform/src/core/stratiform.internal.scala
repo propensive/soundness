@@ -451,7 +451,7 @@ object internal:
 
       // `record` is overridden too: the parser reports recoverable errors (e.g. odd
       // indentation) by raising rather than aborting, and both must land positioned.
-      given HaltTactic[Tel.Error, Tel.Document] = new HaltTactic[Tel.Error, Tel.Document]:
+      given Tactic.Halt[Tel.Error, Tel.Document] = new Tactic.Halt[Tel.Error, Tel.Document]:
         private def fail(telError: Tel.Error): Nothing =
           halt
             ( m"${telError.bolt.label} the tel\"…\" literal is invalid because ${telError.reason}",
@@ -654,7 +654,7 @@ object internal:
     locally:
       given Diagnostics = Diagnostics.omit
 
-      given HaltTactic[Tel.Error, Tel.Document] = new HaltTactic[Tel.Error, Tel.Document]:
+      given Tactic.Halt[Tel.Error, Tel.Document] = new Tactic.Halt[Tel.Error, Tel.Document]:
         private def fail(telError: Tel.Error): Nothing =
           halt
             ( m"${telError.bolt.label} the tel\"…\" pattern is invalid because ${telError.reason}",

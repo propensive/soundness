@@ -170,7 +170,7 @@ object AccrualTests extends Suite("tel-accrual", m"Stratiform multi-error accrua
 
   // Parse a document under an accrual boundary: recoverable parse defects
   // (§19.5) accrue rather than aborting on the first, because `read[Tel]` parses
-  // through the installed `TrackTactic`.
+  // through the installed `Tactic.Track`.
   private def validateRead(text: Text): Issues =
     validate[Tel.Focus](Issues()):
       case error: Tel.Error =>

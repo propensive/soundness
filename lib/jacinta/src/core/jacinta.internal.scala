@@ -310,12 +310,12 @@ object internal:
 
       macroPos
 
-    // Custom HaltTactic: translate parser Parse.Error positions to source-file ranges.
+    // Custom Tactic.Halt: translate parser Parse.Error positions to source-file ranges.
     val ast: Json.Ast =
       given diagnostics: Diagnostics = Diagnostics.omit
 
-      given parseTactic: HaltTactic[Parse.Error, Json.Ast] =
-        new HaltTactic[Parse.Error, Json.Ast]:
+      given parseTactic: Tactic.Halt[Parse.Error, Json.Ast] =
+        new Tactic.Halt[Parse.Error, Json.Ast]:
           override def abort(error: Diagnostics ?=> Parse.Error): Nothing =
             val pe = error
 

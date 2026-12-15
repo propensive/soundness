@@ -114,8 +114,7 @@ lib/contextual/src/test/contextual_test.scala	0	0	0	0	0	0	0	0	0	0	3	0	0	0	0	0	0	
 lib/contingency/src/core/contingency.Errors.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/contingency/src/core/contingency.Foci.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/contingency/src/core/contingency.Recovery.scala	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0
-lib/contingency/src/core/contingency.ThrowTactic.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
-lib/contingency/src/core/contingency.UncheckedTactic.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+lib/contingency/src/core/contingency.Tactic.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/contingency/src/core/contingency.Validation.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/contingency/src/core/contingency.Venture.scala	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0
 lib/contingency/src/core/contingency.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	5

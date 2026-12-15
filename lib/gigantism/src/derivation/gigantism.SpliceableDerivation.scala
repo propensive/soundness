@@ -77,7 +77,7 @@ object SpliceableDerivation extends Derivable[Spliceable]:
       given Quotes = quotes
 
       // Each label is one of the sum's own, so `delegate` cannot raise for it.
-      given tactic: Tactic[Variant.Error] = ThrowTactic()
+      given tactic: Tactic[Variant.Error] = Tactic.Throw()
 
       // A variant which the term is not a value of gives `None`, and not `Unset`, which
       // `delegate` would take for a label that names no variant.

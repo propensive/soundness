@@ -99,7 +99,7 @@ detail
 
     The library is one source set, `contingency.core`, built on `fulminate` (for `Error`,
     `Message` and `Diagnostics`) and `vacuous` (for `Optional`), and it compiles for the JVM,
-    Scala.js and Scala Native alike. Everything but `raising` and `FatalTactic` is exported to
+    Scala.js and Scala Native alike. Everything but `raising` and `Tactic.Fatal` is exported to
     the `soundness` umbrella, and `strategies` merges with the umbrella's own package of that
     name.
 
@@ -116,12 +116,12 @@ entry .Tactic   the capability to report an error and to abort with one: what `r
       A `Tactic[error]` is an `Emit[error]` which can additionally `abort`: a value-replacing
       abnormal exit. `success raises error` is `Tactic[error]^ ?=> success`, so every fallible
       method takes a tactic as a contextual parameter, `raise` calls its `record` and `abort`
-      calls its `abort`. What each does is the tactic's choice: a `ThrowTactic` throws, an
-      `OptionalTactic` breaks out of `safely` with `Unset`, an `AccrueTactic` folds the error
+      calls its `abort`. What each does is the tactic's choice: a `Tactic.Throw` throws, an
+      `Tactic.Optional` breaks out of `safely` with `Unset`, an `AccrueTactic` folds the error
       into an accumulation and carries on.
 
       The type is contravariant in `error`, which is what lets the ambient
-      `ThrowTactic[Hazard]` satisfy a `Tactic[PortError]`. A tactic is rarely built by hand:
+      `Tactic.Throw[Hazard]` satisfy a `Tactic[PortError]`. A tactic is rarely built by hand:
       the handlers (`safely`, `attempt`, `recover`…) and the `strategies` givens supply one,
       and `summon[Tactic[PortError]]` reaches the one in scope, as a method body does when it
       calls `#tolerate`.
@@ -145,7 +145,7 @@ entry .Tactic   the capability to report an error and to abort with one: what `r
   entry #abort   reports an error and does not return
       The value-replacing exit. Under a fail-fast tactic the error escapes at once; under an
       accruing tactic it is folded in and the enclosing aggregation scope is surrendered; under
-      a `VentureTactic` only the venture is abandoned.
+      a `Tactic.Venture` only the venture is abandoned.
   entry #certify   the flush point of an aggregation scope: surrenders it if anything was recorded
       If the tactic is `#tainted`, `certify` does not return — the scope escapes with its
       accumulated errors; otherwise it is a no-op. On every fail-fast tactic it is always a
@@ -160,7 +160,7 @@ entry .Tactic   the capability to report an error and to abort with one: what `r
       The block's result, or `Unset` once an error has been recorded or the block aborts —
       within the ambient tactic, not under a new one as `safely` would install. The default
       catches the escape a fail-fast tactic makes; an accruing tactic (`AccrueTactic`,
-      `TrackTactic`, `VentureTactic`) also rolls its accrual back to what it was before the
+      `Tactic.Track`, `Tactic.Venture`) also rolls its accrual back to what it was before the
       block, so a tolerated fault leaves no trace. This is the lever for a codec decoding an
       optional field leniently: the field's decoder was bound to the ambient tactic when it was
       resolved, so the tactic is the only place its fault can be intercepted.
@@ -171,6 +171,148 @@ entry .Tactic   the capability to report an error and to abort with one: what `r
       retain only shared capabilities and pure values, and an error transformer has no
       business capturing anything else. `strategies.mitigation` and `mitigate` are built on
       it.
+
+  entry .Track   the tactic `track` and `validate` inject: registers each error with the foci and continues
+    detail
+        A `Tactic[error]` over a `boundary` label, an initial accumulation and the `Foci` to
+        register into, with the `Diagnostics` it builds errors with. `record` registers the
+        error and returns; `abort` registers it and breaks out of the block; `certify` breaks
+        out if the foci are tainted; `tolerate` truncates the foci back to where they were
+        before its block.
+    entry #diagnostics   the `Diagnostics` errors are built with
+    entry #record   registers the error with the foci and returns
+    entry #finish   a no-op, kept for the tactic's shape
+    entry #certify   breaks out of the tracked block if any error has been registered
+    entry #tainted   whether the foci hold any error
+    entry #tolerate   a block's value, or `Unset` with the errors it registered dropped from the foci
+    entry #abort   registers the error and breaks out of the tracked block
+
+  entry .Venture   the tactic `venture` interposes: records into the ambient scope, aborts only the venture
+    detail
+        A `Tactic[error]` and `Guard` over the ambient tactic and the venture's `boundary`
+        label. `record` counts the error and forwards it to the ambient tactic; `abort` does the
+        same and breaks out of the venture with `Venture.failed`; `certify` fails the venture if
+        it has recorded anything; `tolerate` delegates to the ambient tactic's `tolerate` and
+        restores the venture's own count; `escape` fails the venture. Under a fail-fast ambient
+        tactic the forwarded `record` never returns.
+    entry #diagnostics   the ambient tactic's `Diagnostics`
+    entry #failed   whether an error was recorded during this venture's evaluation
+        Distinct from `tainted`, which also reflects the ambient scope: an earlier venture's
+        failure must not fail this one.
+    entry #tainted   whether this venture, or the ambient scope, has recorded an error
+    entry #record   counts the error and forwards it to the ambient tactic
+    entry #abort   counts and forwards the error, then abandons the venture
+    entry #certify   abandons the venture if it has recorded anything
+    entry #tolerate   the ambient tactic's `tolerate`, with this venture's count restored afterwards
+    entry #escape   abandons the venture, recording nothing further
+
+  entry .Throw   the tactic which throws: behind `throwUnsafely`, `throwSafely`, `unsafely` and `throwErrors`
+    detail
+        A `Tactic[error]` whose `record` and `abort` both throw the error as an unchecked
+        exception, built with `Diagnostics.capture` so it carries a stack trace. A throwing
+        tactic captures nothing (`CanThrow` is erased), which makes it the natural ambient
+        strategy: `.ambient` is the pure instance `strategies.throwUnsafely` provides, and the
+        scoped forms mint their own. Contravariant in `error`, so one `Tactic.Throw[Hazard]`
+        satisfies every `Tactic[error]`. A local `given tactic: Tactic[Json.Error] = Tactic.Throw()`
+        is the way to supply a throwing tactic to one method without importing a strategy.
+    refer contingency.strategies
+    entry .ambient   the pure `Tactic.Throw[Hazard]^{}` behind `strategies.throwUnsafely`
+        A pure value, as `unsafeExceptions.canThrowAny` is: an unscoped throw retains no return
+        point, and a tracked ambient tactic could satisfy neither a derivation's synthesized
+        thunk nor a lambda which raises through it.
+    entry #diagnostics   `Diagnostics.capture`: a thrown error carries its stack trace
+    entry #record   throws the error
+    entry #abort   throws the error
+    entry #certify   a no-op: a thrown error has already escaped
+
+  entry .Optional   the tactic `safely` and `dare` install: breaks out with `Unset`
+    detail
+        A `Tactic[error]` over a `boundary.Label[Optional[success]]`: `record` and `abort` both
+        break out of the block with `Unset`, and the error is never materialized, so it is built
+        with `Diagnostics.omit`.
+    refer contingency.safely
+    entry #Result   `Optional[success]`
+    entry #Return   `Optional[success]`
+    entry #diagnostics   `Diagnostics.omit`: the error is discarded, so no trace is captured
+    entry #record   breaks out of the block with `Unset`
+    entry #abort   breaks out of the block with `Unset`
+    entry #certify   a no-op
+
+  entry .Attempt   the tactic `attempt` installs: breaks out with `Attempt.Failure(error)`
+    detail
+        A `Tactic[error]` over a `boundary.Label[Attempt[success, error]]`, with the
+        `Diagnostics` in scope at the `attempt`: `record` and `abort` break out with the error
+        wrapped as a `Failure`.
+    refer contingency.attempt
+    entry #Result   `Attempt[success, error]`
+    entry #Return   `Attempt[success, error]`
+    entry #diagnostics   the `Diagnostics` given at the `attempt`
+    entry #record   breaks out with `Attempt.Failure(error)`
+    entry #abort   breaks out with `Attempt.Failure(error)`
+    entry #certify   a no-op
+
+  entry .Either   the tactic `capture` installs: breaks out with `Left(error)`
+    detail
+        A `Tactic[error]` over a `boundary.Label[Either[error, success]]`, with the
+        `Diagnostics` in scope: `record` and `abort` break out with `Left(error)`. `capture`
+        unwraps the `Either` to return the error, or aborts with `Expectation.Error` on a
+        `Right`.
+    refer contingency.capture
+    entry #diagnostics   the `Diagnostics` given at the `capture`
+    entry #record   breaks out with `Left(error)`
+    entry #abort   breaks out with `Left(error)`
+    entry #certify   a no-op
+
+  entry .Amalgamate   the tactic `amalgamate` installs: breaks out with the error itself
+    detail
+        A `Tactic[error]` over a `boundary.Label[success | error]`, with the `Diagnostics` in
+        scope: `record` and `abort` break out with the bare error, which the caller
+        distinguishes from a value by a type match.
+    refer contingency.amalgamate
+    entry #Result   `success | error`
+    entry #Return   `success | error`
+    entry #diagnostics   the `Diagnostics` given at the `amalgamate`
+    entry #record   breaks out with the error
+    entry #abort   breaks out with the error
+    entry #certify   a no-op
+
+  entry .Halt   a tactic for macros: an error halts the compilation with its labeled message
+    detail
+        An `open class` taking `Quotes`, for `error <: Error`: `record` and `abort` both call
+        `halt` with the error's `labelled` message (its bolt code and text), so a parse which
+        fails at expansion time is reported as a compile error. `abortive` installs one; a
+        macro which wants the error positioned at a particular tree subclasses it and overrides
+        `record`/`abort` to pass the position.
+    refer contingency.abortive
+    entry #diagnostics   `Diagnostics.omit`, as a given: a compile-time error needs no stack trace
+    entry #record   halts the compilation with the error's message
+    entry #abort   halts the compilation with the error's message
+    entry #certify   a no-op
+
+  entry .Unchecked   the tactic which throws an error classified `Unchecked`
+    detail
+        A `Tactic[error]` whose `record` and `abort` throw, built with
+        `errorDiagnostics.stackTracesDiagnostics`. The `error is Unchecked` evidence is checked
+        at the summon site by `strategies.uncheckedErrors`, which provides the pure
+        `.ambient` instance, rather than held by the tactic.
+    refer contingency.Unchecked
+    entry .ambient   the pure `Tactic.Unchecked[Hazard]^{}` behind `strategies.uncheckedErrors`
+    entry #diagnostics   stack traces are captured, as a given
+    entry #record   throws the error
+    entry #abort   throws the error
+    entry #certify   a no-op
+
+  entry .Fatal   the tactic which terminates the process with the error's `Exit` status
+    detail
+        A `Tactic[exception]` for an error type with an `is Fatal` given: `record` and `abort`
+        both ask the `Fatal` instance for the error's `Exit` status and `terminate()` the
+        process with it. `strategies.fatalErrors` provides the pure instance. Not exported to
+        the `soundness` umbrella: it is reached through the strategy, not named directly.
+    refer contingency.Fatal
+    entry #diagnostics   stack traces are captured, as a given
+    entry #record   terminates the process with the error's status
+    entry #abort   terminates the process with the error's status
+    entry #certify   a no-op
 
 entry .Emit   the capability to report an error as a side-effect, without the power to abort
   detail
@@ -196,7 +338,7 @@ entry .Emit   the capability to report an error as a side-effect, without the po
   entry #diagnostics   the `Diagnostics` errors reported through this emitter are built with
       Every `record` and `abort` takes its error as a `Diagnostics ?=> error` thunk and
       evaluates it with this, so the tactic — not the raising code — decides whether a stack
-      trace is captured. `ThrowTactic` captures one; `OptionalTactic` omits it, since the error
+      trace is captured. `Tactic.Throw` captures one; `Tactic.Optional` omits it, since the error
       is discarded.
   entry #record   reports an error; whether control continues is the implementation's choice
   entry #contramap   an emitter for another error type, by translating each error into this one
@@ -229,18 +371,18 @@ entry .strategies   the broad, importable tactics: throw, throw under `CanThrow`
       a tracked ambient tactic would either fail the level check inside a derived codec's
       synthesized thunk or be captured by every lambda raising through it. `throwSafely` is
       the scoped one, capturing the `CanThrow` evidence it throws under.
-  refer contingency.ThrowTactic
+  refer contingency.Tactic.Throw
   refer contingency.Unchecked
   refer contingency.Fatal
   refer contingency.Mitigable
   entry .throwUnsafely   throws every error as an ordinary exception, with no capability required
-      A pure `ThrowTactic[Hazard]^{}`, so by contravariance it satisfies every `Tactic[error]`
+      A pure `Tactic.Throw[Hazard]^{}`, so by contravariance it satisfies every `Tactic[error]`
       at once. The error is built with `Diagnostics.capture`, so it carries a stack trace.
       Suits scripts, prototypes and the outermost layer of a program; a library should say
       what it does instead, with `unsafely` and a reason beside it where an obligation cannot
       fire.
   entry .throwSafely   throws, but only where a `CanThrow[error]` capability is in scope
-      `throwSafely[error]` is a `ThrowTactic[error]^{canThrow}`: it throws exactly as
+      `throwSafely[error]` is a `Tactic.Throw[error]^{canThrow}`: it throws exactly as
       `throwUnsafely` does, but it needs an (erased) `CanThrow[error]` given, so the
       possibility of the throw stays visible in the types under `saferExceptions`. Its capture
       set is the `CanThrow` evidence, a `caps.Control` capability, which keeps it out of a
@@ -264,11 +406,11 @@ entry .strategies   the broad, importable tactics: throw, throw under `CanThrow`
       def age(text: Text): Int raises InputError = text.as[Int]
       ```
   entry .fatalErrors   terminates the process with the error's `Exit` status, for errors marked `Fatal`
-      A pure `FatalTactic[exception]^{}` for any error type with an `is Fatal` given, which
+      A pure `Tactic.Fatal[exception]^{}` for any error type with an `is Fatal` given, which
       says what status to exit with. Suits failures during initialization, where there is no
       meaningful way to continue.
   entry .uncheckedErrors   throws, unhandled, any error which is marked `Unchecked`
-      A pure `UncheckedTactic[error]^{}` for any error with an erased `error is Unchecked`
+      A pure `Tactic.Unchecked[error]^{}` for any error with an erased `error is Unchecked`
       given. The error is thrown with a stack trace (`Diagnostics.capture`). It lets a type
       whose errors are not worth handling — an impossible-in-practice failure — be raised
       without a handler at each site, while still being declared.
@@ -371,7 +513,7 @@ entry .certify   surrenders the enclosing aggregation scope if any error has bee
     the same thing around a block.
 
 entry .safely   runs a block and makes its failure absent: the value, or `Unset`
-    `safely(block)` evaluates the block with an `OptionalTactic` in scope and returns
+    `safely(block)` evaluates the block with an `Tactic.Optional` in scope and returns
     `Optional[success]`: the block's value, or `Unset` on the first error recorded or aborted.
     The error itself is discarded, so it is built with `Diagnostics.omit` — no stack trace is
     captured — and `safely` needs no `Diagnostics` of its own. An exception thrown by the
@@ -393,7 +535,7 @@ entry .safely   runs a block and makes its failure absent: the value, or `Unset`
     which stays inside the ambient tactic.
 
 entry .unsafely   runs a block whose error is asserted not to happen: the value, or a throw
-    `unsafely(block)` evaluates the block under a `ThrowTactic`, so an error which does occur
+    `unsafely(block)` evaluates the block under a `Tactic.Throw`, so an error which does occur
     is thrown as an ordinary, unchecked exception, with a stack trace. It discharges the
     obligation without handling it — legitimate at a program's boundary, in a test which has
     already established the value is fine, or beside a check which has just proved the error
@@ -453,14 +595,14 @@ entry .Survivable   an extractor matching the throwables a process can survive
     `OutOfMemoryError`, `ThreadDeath`, or a control throwable such as `boundary.Break`. It
     is the rule `pacify`, `harmlessly` and `insulate` apply.
 
-entry .throwErrors   runs a block under a `ThrowTactic`, given a `CanThrow[error]`
-    `throwErrors[error](block)` supplies a `ThrowTactic[error]` to the block, so an error is
+entry .throwErrors   runs a block under a `Tactic.Throw`, given a `CanThrow[error]`
+    `throwErrors[error](block)` supplies a `Tactic.Throw[error]` to the block, so an error is
     thrown; unlike `unsafely`, it requires a `CanThrow[error]` capability in scope, so the
     throw remains checked under `saferExceptions`. It is the block form of
     `strategies.throwSafely`.
 
 entry .capture   runs a block which is expected to fail, and returns the error it raised
-    `capture[error](block)` evaluates the block with an `EitherTactic` and returns the
+    `capture[error](block)` evaluates the block with an `Tactic.Either` and returns the
     `error` it recorded or aborted with. A block which succeeds is itself a failure — the
     test was checking the wrong thing — and aborts with `Expectation.Error` carrying the value
     produced: through the `Tactic[Expectation.Error[success]]` in scope, if there is one, and
@@ -482,7 +624,7 @@ entry .captured   what `capture` expands to, once it has found its tactic
     Not for direct use: `capture` is inline, and summons its tactic before calling this.
 
 entry .attempt   runs a block and returns an `Attempt`: its value, or the error it failed with
-    `attempt[error](block)` evaluates the block with an `AttemptTactic` and returns
+    `attempt[error](block)` evaluates the block with an `Tactic.Attempt` and returns
     `Attempt.Success(value)` or `Attempt.Failure(error)` on the first error recorded or
     aborted, for code which must branch on both outcomes. It needs a `Diagnostics` in scope,
     since the error is kept.
@@ -498,7 +640,7 @@ entry .attempt   runs a block and returns an `Attempt`: its value, or the error 
     ```
 
 entry .amalgamate   runs a block and returns its value or its error, as a union
-    `amalgamate[error](block)` evaluates the block with an `AmalgamateTactic` and returns
+    `amalgamate[error](block)` evaluates the block with an `Tactic.Amalgamate` and returns
     `success | error`: the value, or the first error recorded or aborted. A match on the result
     separates them, with no wrapper. Needs a `Diagnostics`.
 
@@ -511,9 +653,9 @@ entry .amalgamate   runs a block and returns its value or its error, as a union
       case value: Int          => t"$value"
     ```
 
-entry .abortive   runs a macro's block under a `HaltTactic`: an error becomes a compile error
+entry .abortive   runs a macro's block under a `Tactic.Halt`: an error becomes a compile error
     For macro implementations, with `Quotes` in scope. `abortive[error](block)` supplies a
-    `HaltTactic[error, success]` and `Diagnostics.omit`, so an error recorded or aborted in
+    `Tactic.Halt[error, success]` and `Diagnostics.omit`, so an error recorded or aborted in
     the block halts the compilation with the error's `labelled` message (its bolt code and
     text) as the diagnostic. A macro which parses a literal at expansion time wraps the parse
     in `abortive` to report a malformed literal where it is written.
@@ -748,7 +890,7 @@ entry .Handler   a `handle` handler, waiting for the block it protects
 
 entry .track   collects chosen errors, each with the focus it was raised at, into one accumulated error
     `track[focus](initial) { cases }.protect(block)` is `accrue` with positions. The block
-    runs with a `Foci[focus]` and a `TrackTactic` for each error type the cases cover; every
+    runs with a `Foci[focus]` and a `Tactic.Track` for each error type the cases cover; every
     covered error is registered against the foci, together with the focus current at the
     time (set by `focus`), and the block continues. When it finishes, if anything was
     registered, the errors are folded — each case receives the error, with `prior` (the
@@ -787,7 +929,7 @@ entry .Tracking   a `track` handler, waiting for the block it protects
   detail
       `track[focus](initial) { cases }` is a `Tracking[accrual, lambda, focus]` holding the
       initial accumulation and the fold; `.protect(block)` runs the block with a fresh
-      `TrackFoci` and a `TrackTactic` per covered error type, and needs a `Tactic[accrual]^`
+      `TrackFoci` and a `Tactic.Track` per covered error type, and needs a `Tactic[accrual]^`
       and a `Diagnostics` in scope. Used only as `track[…](…) { … }.protect { … }`. A function
       *value* typed `… raises E tracks F` cannot be written under capture checking, so a
       helper wrapping `track` should be an `inline def` whose body is spliced into `protect`.
@@ -798,7 +940,7 @@ entry .Tracking   a `track` handler, waiting for the block it protects
 
 entry .validate   collects chosen errors with their foci into a value which is returned, not raised
     `validate[focus](initial) { cases }.protect(block)` is `track` whose result is the
-    accumulation itself: the block runs with a `Foci[focus]` and a `TrackTactic` per covered
+    accumulation itself: the block runs with a `Foci[focus]` and a `Tactic.Track` per covered
     error type, and whatever the block returns is discarded; the fold over the registered
     errors (each case with `prior` and `accrual` in scope) is the value of the whole
     expression. The accumulation need not be an error — a `validate` collecting a `Count`,
@@ -826,7 +968,7 @@ entry .validate   collects chosen errors with their foci into a value which is r
 entry .Validate   a `validate` handler, waiting for the block it protects
   detail
       `validate[focus](initial) { cases }` is a `Validate[accrual, lambda, focus]`; `.protect
-      (block)` runs the block with a fresh `TrackFoci` and a `TrackTactic` per covered type,
+      (block)` runs the block with a fresh `TrackFoci` and a `Tactic.Track` per covered type,
       then returns the fold. It can be constructed directly — `Validate[Tally, [r] =>> r
       raises CErrorA, Pointer](initial, cases)` — where a helper needs to name the covered
       types itself.
@@ -863,7 +1005,7 @@ entry .focus   runs a block, and tags each error registered within it with a foc
 
 entry .Foci   the record of where errors were registered: the positions a `track` or `validate` collects
   detail
-      A `Foci[focus]` is the mutable register a `TrackTactic` reports into: each error, with
+      A `Foci[focus]` is the mutable register a `Tactic.Track` reports into: each error, with
       an `Optional[focus]` saying where in a structure it arose, which `focus` fills in as the
       traversal unwinds. `TrackFoci` is the recording implementation which `track` and
       `validate` install; `Foci.default` is the inert one in implicit scope everywhere else,
@@ -889,7 +1031,7 @@ entry .Foci   the record of where errors were registered: the positions a `track
       How `focus` attaches a position: the transform takes the `Optional[focus]` already
       there and returns the new one.
   entry #truncate   drops every error registered after the first `length`
-      How a `TrackTactic#tolerate` rolls back what its block recorded.
+      How a `Tactic.Track#tolerate` rolls back what its block recorded.
   entry #tainted   whether any error has been registered
 
 entry .TrackFoci   the recording `Foci`: keeps every registered error with its focus
@@ -916,21 +1058,6 @@ entry .Pointer   a dotted path into a structure, as the focus of an error
   entry .communicable   renders a pointer as a message of its dotted text
   entry #text   the labels joined with `.`; empty for the root
   entry #apply   `pointer(label)`: the child of this pointer with that label
-
-entry .TrackTactic   the tactic `track` and `validate` inject: registers each error with the foci and continues
-  detail
-      A `Tactic[error]` over a `boundary` label, an initial accumulation and the `Foci` to
-      register into, with the `Diagnostics` it builds errors with. `record` registers the
-      error and returns; `abort` registers it and breaks out of the block; `certify` breaks
-      out if the foci are tainted; `tolerate` truncates the foci back to where they were
-      before its block.
-  entry #diagnostics   the `Diagnostics` errors are built with
-  entry #record   registers the error with the foci and returns
-  entry #finish   a no-op, kept for the tactic's shape
-  entry #certify   breaks out of the tracked block if any error has been registered
-  entry #tainted   whether the foci hold any error
-  entry #tolerate   a block's value, or `Unset` with the errors it registered dropped from the foci
-  entry #abort   registers the error and breaks out of the tracked block
 
 entry .Errors   several errors reported together, each keyed by the text of its focus
   detail
@@ -986,7 +1113,7 @@ entry .Expectation   the home of `Expectation.Error`, raised when `capture`'s bl
     entry #result   the value the block produced instead of failing
 
 entry .venture   evaluates a block eagerly, remembering whether it recorded any error
-    `venture(block)` runs the block at once, under a `VentureTactic` interposed before the
+    `venture(block)` runs the block at once, under a `Tactic.Venture` interposed before the
     ambient `Tactic[error]`: every error it raises is recorded into the ambient scope exactly
     as it would be outside, but the result is a `Venture[value]` — the value if the block
     recorded nothing, or the `Failed` marker if it did. An `abort` inside a venture is
@@ -1089,133 +1216,6 @@ entry .Venture   the outcome of a `venture`: the value, or the marker that error
       decoder which checks a whole batch before using any. Reaching a failed venture here is
       a logic error, so it panics rather than skipping.
 
-entry .VentureTactic   the tactic `venture` interposes: records into the ambient scope, aborts only the venture
-  detail
-      A `Tactic[error]` and `Guard` over the ambient tactic and the venture's `boundary`
-      label. `record` counts the error and forwards it to the ambient tactic; `abort` does the
-      same and breaks out of the venture with `Venture.failed`; `certify` fails the venture if
-      it has recorded anything; `tolerate` delegates to the ambient tactic's `tolerate` and
-      restores the venture's own count; `escape` fails the venture. Under a fail-fast ambient
-      tactic the forwarded `record` never returns.
-  entry #diagnostics   the ambient tactic's `Diagnostics`
-  entry #failed   whether an error was recorded during this venture's evaluation
-      Distinct from `tainted`, which also reflects the ambient scope: an earlier venture's
-      failure must not fail this one.
-  entry #tainted   whether this venture, or the ambient scope, has recorded an error
-  entry #record   counts the error and forwards it to the ambient tactic
-  entry #abort   counts and forwards the error, then abandons the venture
-  entry #certify   abandons the venture if it has recorded anything
-  entry #tolerate   the ambient tactic's `tolerate`, with this venture's count restored afterwards
-  entry #escape   abandons the venture, recording nothing further
-
-entry .ThrowTactic   the tactic which throws: behind `throwUnsafely`, `throwSafely`, `unsafely` and `throwErrors`
-  detail
-      A `Tactic[error]` whose `record` and `abort` both throw the error as an unchecked
-      exception, built with `Diagnostics.capture` so it carries a stack trace. A throwing
-      tactic captures nothing (`CanThrow` is erased), which makes it the natural ambient
-      strategy: `.ambient` is the pure instance `strategies.throwUnsafely` provides, and the
-      scoped forms mint their own. Contravariant in `error`, so one `ThrowTactic[Hazard]`
-      satisfies every `Tactic[error]`. A local `given tactic: Tactic[Json.Error] = ThrowTactic()`
-      is the way to supply a throwing tactic to one method without importing a strategy.
-  refer contingency.strategies
-  entry .ambient   the pure `ThrowTactic[Hazard]^{}` behind `strategies.throwUnsafely`
-      A pure value, as `unsafeExceptions.canThrowAny` is: an unscoped throw retains no return
-      point, and a tracked ambient tactic could satisfy neither a derivation's synthesized
-      thunk nor a lambda which raises through it.
-  entry #diagnostics   `Diagnostics.capture`: a thrown error carries its stack trace
-  entry #record   throws the error
-  entry #abort   throws the error
-  entry #certify   a no-op: a thrown error has already escaped
-
-entry .OptionalTactic   the tactic `safely` and `dare` install: breaks out with `Unset`
-  detail
-      A `Tactic[error]` over a `boundary.Label[Optional[success]]`: `record` and `abort` both
-      break out of the block with `Unset`, and the error is never materialized, so it is built
-      with `Diagnostics.omit`.
-  refer contingency.safely
-  entry #Result   `Optional[success]`
-  entry #Return   `Optional[success]`
-  entry #diagnostics   `Diagnostics.omit`: the error is discarded, so no trace is captured
-  entry #record   breaks out of the block with `Unset`
-  entry #abort   breaks out of the block with `Unset`
-  entry #certify   a no-op
-
-entry .AttemptTactic   the tactic `attempt` installs: breaks out with `Attempt.Failure(error)`
-  detail
-      A `Tactic[error]` over a `boundary.Label[Attempt[success, error]]`, with the
-      `Diagnostics` in scope at the `attempt`: `record` and `abort` break out with the error
-      wrapped as a `Failure`.
-  refer contingency.attempt
-  entry #Result   `Attempt[success, error]`
-  entry #Return   `Attempt[success, error]`
-  entry #diagnostics   the `Diagnostics` given at the `attempt`
-  entry #record   breaks out with `Attempt.Failure(error)`
-  entry #abort   breaks out with `Attempt.Failure(error)`
-  entry #certify   a no-op
-
-entry .EitherTactic   the tactic `capture` installs: breaks out with `Left(error)`
-  detail
-      A `Tactic[error]` over a `boundary.Label[Either[error, success]]`, with the
-      `Diagnostics` in scope: `record` and `abort` break out with `Left(error)`. `capture`
-      unwraps the `Either` to return the error, or aborts with `Expectation.Error` on a
-      `Right`.
-  refer contingency.capture
-  entry #diagnostics   the `Diagnostics` given at the `capture`
-  entry #record   breaks out with `Left(error)`
-  entry #abort   breaks out with `Left(error)`
-  entry #certify   a no-op
-
-entry .AmalgamateTactic   the tactic `amalgamate` installs: breaks out with the error itself
-  detail
-      A `Tactic[error]` over a `boundary.Label[success | error]`, with the `Diagnostics` in
-      scope: `record` and `abort` break out with the bare error, which the caller
-      distinguishes from a value by a type match.
-  refer contingency.amalgamate
-  entry #Result   `success | error`
-  entry #Return   `success | error`
-  entry #diagnostics   the `Diagnostics` given at the `amalgamate`
-  entry #record   breaks out with the error
-  entry #abort   breaks out with the error
-  entry #certify   a no-op
-
-entry .HaltTactic   a tactic for macros: an error halts the compilation with its labeled message
-  detail
-      An `open class` taking `Quotes`, for `error <: Error`: `record` and `abort` both call
-      `halt` with the error's `labelled` message (its bolt code and text), so a parse which
-      fails at expansion time is reported as a compile error. `abortive` installs one; a
-      macro which wants the error positioned at a particular tree subclasses it and overrides
-      `record`/`abort` to pass the position.
-  refer contingency.abortive
-  entry #diagnostics   `Diagnostics.omit`, as a given: a compile-time error needs no stack trace
-  entry #record   halts the compilation with the error's message
-  entry #abort   halts the compilation with the error's message
-  entry #certify   a no-op
-
-entry .UncheckedTactic   the tactic which throws an error classified `Unchecked`
-  detail
-      A `Tactic[error]` whose `record` and `abort` throw, built with
-      `errorDiagnostics.stackTracesDiagnostics`. The `error is Unchecked` evidence is checked
-      at the summon site by `strategies.uncheckedErrors`, which provides the pure
-      `.ambient` instance, rather than held by the tactic.
-  refer contingency.Unchecked
-  entry .ambient   the pure `UncheckedTactic[Hazard]^{}` behind `strategies.uncheckedErrors`
-  entry #diagnostics   stack traces are captured, as a given
-  entry #record   throws the error
-  entry #abort   throws the error
-  entry #certify   a no-op
-
-entry .FatalTactic   the tactic which terminates the process with the error's `Exit` status
-  detail
-      A `Tactic[exception]` for an error type with an `is Fatal` given: `record` and `abort`
-      both ask the `Fatal` instance for the error's `Exit` status and `terminate()` the
-      process with it. `strategies.fatalErrors` provides the pure instance. Not exported to
-      the `soundness` umbrella: it is reached through the strategy, not named directly.
-  refer contingency.Fatal
-  entry #diagnostics   stack traces are captured, as a given
-  entry #record   terminates the process with the error's status
-  entry #abort   terminates the process with the error's status
-  entry #certify   a no-op
-
 entry .Unchecked   the marker typeclass for an error which may be thrown without being handled
     `error is Unchecked` has no members, so the given can be `erased`: `erased given
     AsciiError is Unchecked`. With `strategies.uncheckedErrors` imported, a method raising an
@@ -1284,7 +1284,7 @@ entry .lest   `optional.lest(error)`: the value, or aborts with the error if `Un
 entry .dare   `optional.dare(block)`: applies a fallible block to a present value, absent on failure
     An extension on `Optional[value]`: `optional.dare[error](value => …)` is `Unset` if the
     optional is absent, else the block's result, or `Unset` if the block raises — `let`
-    composed with `safely`, with the same `OptionalTactic` and no stack trace captured.
+    composed with `safely`, with the same `Tactic.Optional` and no stack trace captured.
 
     ```scala
     import soundness.*

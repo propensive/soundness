@@ -76,7 +76,7 @@ object Acp:
     given encodable: Envelope is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: Envelope is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   // Any JSON-RPC message, read only for the two members that decide how it is handled: the method
@@ -116,7 +116,7 @@ object Acp:
     // surfaces as `Json.Error` handled at the transport. Sealed pure so the instance can live
     // in this object. The other decoder anchors below follow the same shape.
     given decodable: InitializeResult is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class InitializeResult
@@ -143,7 +143,7 @@ object Acp:
 
   object NewSessionResult:
     given decodable: NewSessionResult is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class NewSessionResult
@@ -180,7 +180,7 @@ object Acp:
 
   object PromptResult:
     given decodable: PromptResult is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class PromptResult(stopReason: StopReason, _meta: Optional[Json] = Unset) derives Discernible
@@ -271,7 +271,7 @@ object Acp:
 
   object ToolContent:
     given decodable: ToolContent is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
     given encodable: ToolContent is Json.Encodable = Json.EncodableDerivation.derived
@@ -280,7 +280,7 @@ object Acp:
 
   object ToolDiff:
     given decodable: ToolDiff is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
     given encodable: ToolDiff is Json.Encodable = Json.EncodableDerivation.derived
@@ -290,7 +290,7 @@ object Acp:
 
   object ToolTerminal:
     given decodable: ToolTerminal is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
     given encodable: ToolTerminal is Json.Encodable = Json.EncodableDerivation.derived
@@ -299,7 +299,7 @@ object Acp:
 
   object ToolCall:
     given decodable: ToolCall is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   // A tool call as first reported (the `tool_call` update): only the id and title are required.
@@ -316,7 +316,7 @@ object Acp:
 
   object ToolCallUpdate:
     given decodable: ToolCallUpdate is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   // A later report about an existing tool call (the `tool_call_update` update): every member but
@@ -422,7 +422,7 @@ object Acp:
 
   object UserMessageChunk:
     given decodable: UserMessageChunk is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
     given encodable: UserMessageChunk is Json.Encodable = Json.EncodableDerivation.derived
@@ -431,7 +431,7 @@ object Acp:
 
   object AgentMessageChunk:
     given decodable: AgentMessageChunk is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
     given encodable: AgentMessageChunk is Json.Encodable = Json.EncodableDerivation.derived
@@ -440,7 +440,7 @@ object Acp:
 
   object AgentThoughtChunk:
     given decodable: AgentThoughtChunk is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
     given encodable: AgentThoughtChunk is Json.Encodable = Json.EncodableDerivation.derived
@@ -449,7 +449,7 @@ object Acp:
 
   object Plan:
     given decodable: Plan is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
     given encodable: Plan is Json.Encodable = Json.EncodableDerivation.derived
@@ -458,7 +458,7 @@ object Acp:
 
   object AvailableCommandsUpdate:
     given decodable: AvailableCommandsUpdate is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
     given encodable: AvailableCommandsUpdate is Json.Encodable = Json.EncodableDerivation.derived
@@ -468,7 +468,7 @@ object Acp:
 
   object CurrentModeUpdate:
     given decodable: CurrentModeUpdate is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
     given encodable: CurrentModeUpdate is Json.Encodable = Json.EncodableDerivation.derived
@@ -502,7 +502,7 @@ object Acp:
 
   object PermissionOption:
     given decodable: PermissionOption is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
     given encodable: PermissionOption is Json.Encodable = Json.EncodableDerivation.derived

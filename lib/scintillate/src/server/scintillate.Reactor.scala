@@ -816,7 +816,7 @@ object Reactor:
 
       // [by-name-receiver] response by-name captures connection it is delivered on
       scala.caps.unsafe.unsafeAssumeSeparate:
-        given (Tactic[Truncation.Error]^) = ThrowTactic()
+        given (Tactic[Truncation.Error]^) = Tactic.Throw()
 
         connection.respond:
           try reactor.invoke(connection)
@@ -986,7 +986,7 @@ object Reactor:
       // [by-name-receiver] response by-name captures connection it is delivered on
       scala.caps.unsafe.unsafeAssumeSeparate:
         // A truncated write to the channel is thrown on the lane, whose loop handles it.
-        given (Tactic[Truncation.Error]^) = ThrowTactic()
+        given (Tactic[Truncation.Error]^) = Tactic.Throw()
 
         connection.respond:
           try reactor.invoke(connection)
@@ -996,7 +996,7 @@ object Reactor:
     private update def refuse(status: Http.Status): Unit =
       val response = Http.Response(status)() + closeHeader
       // The server's own response has no body to cut short.
-      given (Tactic[Truncation.Error]^) = ThrowTactic()
+      given (Tactic[Truncation.Error]^) = Tactic.Throw()
       enqueue(Http.Response.serialize(response).memoize)
       closing = true
 
@@ -1379,7 +1379,7 @@ final class Reactor
 
         // [by-name-receiver] response by-name captures connection it is delivered on
         scala.caps.unsafe.unsafeAssumeSeparate:
-          given (Tactic[Truncation.Error]^) = ThrowTactic()
+          given (Tactic[Truncation.Error]^) = Tactic.Throw()
 
           connection.respond:
             try invoke(connection)
