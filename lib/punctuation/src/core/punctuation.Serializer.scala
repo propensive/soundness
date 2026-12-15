@@ -286,14 +286,27 @@ private[punctuation] object Serializer:
     case Prose.HtmlInline(html) =>
       builder.append(html)
 
-  // Render the inline content of a heading to a fresh `Text`, applying first-character block-start
-  // protection so a leading `#` etc. does not re-parse as a new block.
+  // Render the inline content of a heading to a fresh `Text`. A block-start character which
+  // opens its text is escaped, as a paragraph's is; an inline construct which opens it is not.
   private def inlineLine(children: List[Prose]): Text =
     val buf = TextBuilder()
-    children.each(prose(buf, _))
-    val out = buf()
+    var leading = true
+    var guard = false
 
-    if out.length == 0 then out else if blockStart(out.s.charAt(0)) then t"\\$out" else out
+    children.each: child =>
+      if leading then child match
+        case Prose.Textual(text) =>
+          if text.s.length > 0 then
+            leading = false
+            guard = blockStart(text.s.charAt(0)) && !inlineSpecial(text.s.charAt(0))
+
+        case _ =>
+          leading = false
+
+      prose(buf, child)
+
+    val out = buf()
+    if guard then t"\\$out" else out
 
   // Render one inline construct (code span, emphasis, link, …) to a `Text`, emitted as a single
   // unbreakable unit by the paragraph word-wrapper.
@@ -465,7 +478,11 @@ private[punctuation] object Serializer:
 
         i += 1
 
-    update def atom(content: Text): Unit = seg.append(content)
+    // An inline construct is not the start of a block, even where it opens a paragraph: only
+    // text is escaped there.
+    update def atom(content: Text): Unit =
+      if seg.length == 0 then protect = false
+      seg.append(content)
 
     update def soft(): Unit =
       flushSeg()
@@ -478,7 +495,11 @@ private[punctuation] object Serializer:
       raw(t"\\")
       newline()
 
-    update def endFlow(): Unit = flushSeg()
+    // Spaces which end a paragraph are not written, and are not kept for the next one.
+    update def endFlow(): Unit =
+      flushSeg()
+      pendingSpaces = 0
+      protect = false
 
     private update def flushSeg(): Unit =
       if seg.length > 0 then
