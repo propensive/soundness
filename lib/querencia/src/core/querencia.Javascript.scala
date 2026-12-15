@@ -57,11 +57,18 @@ object Javascript:
   // compilation fails if it does not. A value of the code around the quote is spliced into it
   // with `embed`, and is written into the script when the script is made, not when it is
   // compiled.
+  //
+  // A script is compiled for where it is to run, and may call only what the platform has
+  // there: `script` and `module` are for a page, whose global is a `Window`, and `worker`,
+  // a classic script as `script` is, is for a service worker.
   inline def script(inline body: Quotes ?=> Expr[Unit]): Javascript =
-    ${querencia.internal.compile('body, '{false})}
+    ${querencia.internal.compile('body, '{false}, '{"Window"})}
 
   inline def module(inline body: Quotes ?=> Expr[Unit]): Javascript =
-    ${querencia.internal.compile('body, '{true})}
+    ${querencia.internal.compile('body, '{true}, '{"Window"})}
+
+  inline def worker(inline body: Quotes ?=> Expr[Unit]): Javascript =
+    ${querencia.internal.compile('body, '{false}, '{"ServiceWorker"})}
 
   // Splices a value of the code around a quote into a script: `${Javascript.embed(name)}`.
   // The value crosses as JSON which the browser parses itself, so the script carries no
@@ -90,8 +97,24 @@ object Javascript:
     case Foreign.Expression.Reference(name) =>
       name
 
+    // A member of `Optional` is a test for `null`, which `undefined` passes too.
+    case Foreign.Expression.Select(target, member, t"Optional") =>
+      if member == t"absent" then t"(${serialize(target)} == null)"
+      else t"(${serialize(target)} != null)"
+
     case Foreign.Expression.Select(target, member, _) =>
       t"${serialize(target)}.$member"
+
+    case Foreign.Expression.Apply(Foreign.Expression.Select(target, member, t"Optional"), terms) =>
+      val value: Text = serialize(target)
+
+      // What is done with a value which is present is a function of it, called at once.
+      def choice(absent: Text, present: Text): Text =
+        t"(function (it) { return it == null ? $absent : $present; })($value)"
+
+      if member == t"or" then t"($value ?? ${serialize(terms(0))})"
+      else if member == t"let" then choice(t"null", applied(terms(0)))
+      else choice(serialize(terms(0)), applied(terms(1)))
 
     case Foreign.Expression.Apply(target, arguments) =>
       t"${serialize(target)}(${arguments.map(serialize).join(t", ")})"
@@ -108,6 +131,21 @@ object Javascript:
     case Foreign.Expression.Record(names, values) =>
       val members = names.zip(values).map: (name, value) => t"${quote(name)}: ${serialize(value)}"
       t"{${members.join(t", ")}}"
+
+  // What a function makes of a value which is present, where the value is the one the
+  // script names `it`: the function is called here, with a foreign value of that name, and
+  // what it navigates to from there is what is written.
+  private def applied(function: Foreign.Expression): Text = function match
+    case Foreign.Expression.Literal(lambda: scala.Function1[?, ?]) =>
+      val subject: Foreign = Foreign.make(Foreign.Expression.Reference(t"it"))
+
+      Universal.cast[Foreign => Any](lambda)(subject) match
+        case foreign: Foreign => serialize(foreign.expr)
+        case _: Unit          => t"undefined"
+        case other            => literal(other)
+
+    case other =>
+      serialize(other)
 
   // A `Text`/`String` literal becomes a single-quoted JavaScript string; a `Boolean` becomes
   // `true`/`false`; numbers (including the Hypotenuse fixed-width types, boxed as `Int`/`Long`/…)

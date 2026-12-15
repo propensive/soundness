@@ -171,6 +171,36 @@ trait Foreign extends Dynamic, Topical, Original:
   inline def updateDynamic(field: String)(inline value: Any): Unit =
     ${Xenophile.update('this, 'field, 'value)}
 
+  // A foreign value as one of a type its own type allows it to be: one of the alternatives
+  // of a union, or a type which inherits from one of them. Nothing checks that the value is
+  // of that type when the program runs, any more than the foreign platform would. A value
+  // which may be absent may be absent still.
+  transparent inline def narrow[name <: Label]: Foreign = ${Xenophile.narrowed[name]('this)}
+
+  // The five which follow are for a foreign value which may be absent: one whose type the
+  // definitions make nullable, which is the foreign type `Optional[…]` of the type it is
+  // when it is present. They are what an `Optional` has, and are members for the reason the
+  // three for a promise are. Such a value has no members of its foreign type until one of
+  // these says what is done when it is absent.
+
+  // Whether the value is present, as a foreign boolean.
+  transparent inline def present: Foreign = ${Xenophile.presence('this, false)}
+  transparent inline def absent: Foreign = ${Xenophile.presence('this, true)}
+
+  // The value, or another where it is absent.
+  transparent inline def or(inline default: Any): Foreign =
+    ${Xenophile.otherwise('this, 'default)}
+
+  // What a function makes of the value, where it is present: one which may be absent itself.
+  transparent inline def let[parameter](inline lambda: parameter => Any): Foreign =
+    ${Xenophile.bound[parameter]('this, 'lambda)}
+
+  // What a function makes of the value, or another value where it is absent.
+  transparent inline def lay[parameter](inline default: Any)(inline lambda: parameter => Any)
+  :   Foreign =
+
+    ${Xenophile.laid[parameter]('this, 'default, 'lambda)}
+
   // The three which follow are for a foreign promise. They are members, and not extensions as
   // `call` is, because a name which is not a member of a `Dynamic` is taken for a member of
   // the foreign value unless an extension of that name is in scope, and these are common

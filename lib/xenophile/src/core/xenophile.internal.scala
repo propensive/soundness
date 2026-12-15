@@ -132,7 +132,10 @@ object Xenophile:
       case Term.Inlined(_, body)                                  => strip(body)
       case Term.Typed(body, _)                                    => strip(body)
       case Term.Block(statements, body) if statements.nil         => strip(body)
-      case Term.TypeApply(Term.Select(body, t"asInstanceOf"), _*) => strip(body)
+
+      case Term.TypeApply(Term.Select(body, name), _*) if name.contains(t"asInstanceOf") =>
+        strip(body)
+
       case _                                                      => term
 
     def stringOf(term: Term): Text = strip(term).absolve match
@@ -266,6 +269,41 @@ object Xenophile:
 
       result
 
+  // The scopes each type of the definitions resource at `path` is found in, cached as the
+  // definitions are.
+  private val scopes: Registry.Shared[Text, Map[Text, List[Text]]] = Registry.Shared()
+
+  def exposure(origin: Type, path: Text)(using Quotes): Map[Text, List[Text]] =
+    scopes(_.at(path)).or:
+      val result = dialectFor(origin).exposure(source(path))
+      scopes(_(path) = result)
+
+      result
+
+  // The kind of program which is being compiled, where the build says which it is, with
+  // `-Xmacro-settings:xenophile.scope=…`.
+  private def scope(using Quotes): Optional[Text] =
+    val settings: scala.collection.immutable.List[String] =
+      summon[Quotes].reflect.CompilationInfo.XmacroSettings
+
+    var found: Optional[Text] = Unset
+
+    settings.foreach: setting =>
+      if setting.startsWith("xenophile.scope=") then found = setting.substring(16).nn.tt
+
+    found
+
+  // Halts unless a foreign type is found in the kind of program which is being compiled. A
+  // type found in every kind of worker is found in each.
+  private def available(topic: Text, origin: Type, locus: Optional[Type])(using Quotes): Unit =
+    scope.let: scope =>
+      locus.let: locus =>
+        exposure(origin, locusText(locus)).at(topic).let: found =>
+          val shared: Boolean = scope.ends(t"Worker") && found.has(t"Worker")
+
+          if !(found.has(t"*") || found.has(scope) || shared)
+          then halt(m"the foreign type $topic is not found in a $scope")
+
   // What an argument is checked against, beside the type of the parameter it is given to:
   // the members of each type, the types each inherits from, the function types, and the
   // record types. A language whose definitions are not read from a resource has none.
@@ -312,7 +350,10 @@ object Xenophile:
   private[xenophile] def topicName(topic: Type)(using Quotes): Text = topic match
     case Type.Constant(name: String) => name.tt
 
-    case _ =>
+    case other =>
+      mandatory(other).let: inner =>
+        halt(m"this ${named(inner)} may be absent: use `let`, `lay` or `or` to reach its members")
+
       halt(m"a compound foreign type (such as a union) has no members to select")
 
   // The receiver's recorded definitions path: the `Locus` member of its refinement, if the
@@ -343,7 +384,13 @@ object Xenophile:
   // Builds the type-level representation of a foreign type: a string-singleton for a named type, a
   // bare union for `Union`, and `constructor over (arguments…)` (the prepositional `over`, i.e.
   // `constructor { type Transport = (arguments…) }`) for a generic application.
+  //
+  // The foreign type `null` is the type of an absent `Optional`, so that a nullable type is
+  // the `Optional` of the type it is when it is not null.
   private def reprOf(foreign: Foreign.Type)(using Quotes): Type = foreign match
+    case Foreign.Type.Named(t"null") =>
+      Type[Unset]
+
     case Foreign.Type.Named(name) =>
       Type.Constant(name.s)
 
@@ -462,14 +509,100 @@ object Xenophile:
     ( using Quotes )
   :   Boolean =
 
-    val inherits: Boolean = (topic, wanted) match
-      case (Type.Constant(name: String), Foreign.Type.Named(base)) =>
-        ancestry.at(name.tt).or(Nil).has(base)
+    fits(topic, wanted, ancestry)
+
+  private val integers: Set[Text] =
+    Set(t"s8", t"s16", t"s32", t"s64", t"u8", t"u16", t"u32", t"u64")
+
+  private val fractions: Set[Text] = Set(t"f32", t"f64")
+
+  // Whether a value of a foreign type is one the definitions accept as another. It is where
+  // the two are the same, or the one is among the alternatives of the other; where the one
+  // inherits from the other; where anything is accepted; where both are numbers, and the
+  // one is not a fraction given as an integer; and where both are the same kind of
+  // container, such as a promise, of types of which this holds.
+  private def fits(topic: Type, wanted: Foreign.Type, ancestry: Map[Text, List[Text]])
+    ( using Quotes )
+  :   Boolean =
+
+    def some(members: List[Foreign.Type]): Boolean =
+      !members.filter(fits(topic, _, ancestry)).nil
+
+    def structural: Boolean = topic.dealias match
+      case Type.Union(left, right) =>
+        fits(left, wanted, ancestry) && fits(right, wanted, ancestry)
+
+      case Type.Constant(name: String) =>
+        wanted match
+          case Foreign.Type.Named(t"any") =>
+            true
+
+          case Foreign.Type.Named(base) =>
+            val number: Boolean =
+              if integers.has(name.tt) then integers.has(base) || fractions.has(base)
+              else fractions.has(name.tt) && fractions.has(base)
+
+            number || ancestry.at(name.tt).or(Nil).has(base)
+
+          case Foreign.Type.Union(members) =>
+            some(members)
+
+          case _ =>
+            false
+
+      case Type.Refinement(parent, t"Transport", argument) =>
+        wanted match
+          case Foreign.Type.Named(t"any") =>
+            true
+
+          case Foreign.Type.Applied(constructor, inner :: Nil) =>
+            parent.dealias match
+              case Type.Constant(name: String) =>
+                name.tt == constructor && fits(argument, inner, ancestry)
+
+              case _ =>
+                false
+
+          case Foreign.Type.Union(members) =>
+            some(members)
+
+          case _ =>
+            false
 
       case _ =>
         false
 
-    topic <:< reprOf(wanted) || inherits
+    topic <:< reprOf(wanted) || structural
+
+  // The names of the types a parameter may be given a value of.
+  private def alternatives(wanted: Foreign.Type): List[Text] = wanted match
+    case Foreign.Type.Named(name)    => List(name)
+    case Foreign.Type.Union(members) => members.bind(alternatives(_))
+    case _                           => Nil
+
+  // The foreign type of a Scala type, if it has one: the `Topic` of a `Foreign`, or of the
+  // `Interoperable` instance of any other.
+  private def topical(tpe: Type, origin: Type)(using Quotes): Optional[Type] =
+    val refined: Optional[Type] =
+      if tpe <:< Type[Foreign] then tpe.widen
+      else
+        (tpe.widen, origin).absolve match
+          case ('[type value; value], '[type ecosystem <: Ecosystem; ecosystem]) =>
+            Term.summon[value is Interoperable in ecosystem].let(_.tpe.widen)
+
+    refined.let(refinements(_).to(Map)(t"Topic"))
+
+  // Whether an argument is one a parameter could be given, without saying why it is not:
+  // this is asked of each prototype of an overloaded name, to find which is meant.
+  private def suits(arg: Term, wanted: Foreign.Type, origin: Type, lexicon: Lexicon)
+    ( using Quotes )
+  :   Boolean =
+
+    val names: List[Text] = alternatives(wanted)
+
+    if shape(arg).present then !names.filter(lexicon.records.at(_).present).nil
+    else if function(arg.tpe).present then !names.filter(lexicon.functions.at(_).present).nil
+    else topical(arg.tpe, origin).lay(false)(fits(_, wanted, lexicon.ancestry))
 
   // A function passed where the definitions want one of their function types, as a literal
   // operand: the backend makes a foreign function of it. Each parameter the function declares
@@ -762,15 +895,8 @@ object Xenophile:
     // Subsumption, not equality: a `string` (or a bare `none`) argument satisfies an
     // `option<string>` (`string|none`) parameter, and an `ok`-arm value a `result<…>` parameter.
     // A value of a type which inherits from the parameter's type is one of that type.
-    val inherits: Boolean = (argTopic, paramType) match
-      case (Type.Constant(name: String), Foreign.Type.Named(wanted)) =>
-        ancestry.at(name.tt).or(Nil).has(wanted)
-
-      case _ =>
-        false
-
     val accepted: Boolean =
-      argTopic <:< paramTopic || okArm.lay(false)(argTopic <:< _) || pointerOk || inherits
+      fits(argTopic, paramType, ancestry) || okArm.lay(false)(argTopic <:< _) || pointerOk
 
     if accepted then expression
     else halt(m"$method expects an argument of foreign type ${paramType.text}")
@@ -808,6 +934,8 @@ object Xenophile:
     val signature = typeMembers(fieldName).or:
       halt(m"the foreign type $topic has no member $fieldName")
 
+    available(topic, origin, locus)
+
     // A method with parameters cannot be bare-selected, but a zero-parameter method can: the
     // selection is typed by its result, so a terminal materializer (e.g. WIT `call`) can treat it
     // as a nullary call — avoiding an empty-varargs application, which trips path-dependent type
@@ -841,6 +969,11 @@ object Xenophile:
         case _ =>
           unindexable
 
+      // A type which is not an array may say how it is indexed.
+      case Type.Constant(name: String) =>
+        val (members, _) = prototypes(self, origin, name.tt)
+        members.at(Dialect.Index).lay(unindexable): getter => reprOf(getter.result)
+
       case _ =>
         unindexable
 
@@ -859,31 +992,33 @@ object Xenophile:
     val signature = typeMembers(fieldName).or:
       halt(m"the foreign type $topic has no member $fieldName")
 
-    val parameters = signature.parameters.or:
-      halt(m"$fieldName is not a method of $topic")
+    if signature.parameters.absent then halt(m"$fieldName is not a method of $topic")
+    available(topic, origin, locus)
 
     val target: Term of Foreign.Expression =
       '{Foreign.Expression.Select($self.expr, ${Term(fieldName.s)}.tt, ${Term(topic.s)}.tt)}
 
     // `Expression.Apply` takes a stdlib `List`, which `navigation` reads back as a tree.
-    val operands =
-      passed(arguments, parameters, signature.optional, fieldName, origin, lexicon(origin, locus))
+    val (operands, chosen) =
+      passed(arguments, signature, fieldName, origin, lexicon(origin, locus))
 
     typed
       ( '{Foreign.Expression.Apply($target, scala.List($operands*))},
-        located(Type[Foreign], reprOf(signature.result), origin, locus) )
+        located(Type[Foreign], reprOf(chosen.result), origin, locus) )
 
-  // The arguments of a call, each checked against the parameter it is given to. As many of
-  // the last parameters as are `optional` may be left without one.
+  // The arguments of a call, each checked against the parameter it is given to, with the
+  // prototype they were checked against. As many of the last parameters as are `optional`
+  // may be left without one. Where a name has several prototypes, the call is made by the
+  // one which takes as many arguments as are given, or, of several which do, the first
+  // which each argument suits.
   private def passed
-    ( arguments:  Term of Variadic[Any],
-      parameters: List[Foreign.Type],
-      optional:   Int,
-      method:     Text,
-      origin:     Type,
-      lexicon:    Lexicon )
+    ( arguments: Term of Variadic[Any],
+      prototype: Prototype,
+      method:    Text,
+      origin:    Type,
+      lexicon:   Lexicon )
     ( using Quotes )
-  :   Term of Variadic[Foreign.Expression] =
+  :   (Term of Variadic[Foreign.Expression], Prototype) =
 
     val args = arguments match
       case Term.Variadic(terms) => terms
@@ -891,17 +1026,89 @@ object Xenophile:
       case _ =>
         halt(m"the arguments to $method must be passed directly")
 
-    val most: Int = parameters.size
-    val least: Int = most - optional
+    def takes(candidate: Prototype): Boolean =
+      val most: Int = candidate.parameters.or(Nil).size
+      args.size <= most && args.size >= most - candidate.optional
 
-    if args.size > most || args.size < least then
-      if optional == 0 then halt(m"$method expects $most arguments, not ${args.size}")
-      else halt(m"$method expects from $least to $most arguments, not ${args.size}")
+    def suited(candidate: Prototype): Boolean =
+      args.zip(candidate.parameters.or(Nil)).all: (arg, paramType) =>
+        suits(arg, paramType, origin, lexicon)
 
-    val argTrees: List[Term of Foreign.Expression] = args.zip(parameters).map: (arg, paramType) =>
-      argTree(arg, origin, paramType, method, lexicon)
+    val most: Int = prototype.parameters.or(Nil).size
+    val least: Int = most - prototype.optional
 
-    Term.variadic[Foreign.Expression](argTrees)
+    val chosen: Prototype = (prototype :: prototype.alternatives).filter(takes(_)) match
+      case only :: Nil =>
+        only
+
+      case first :: others =>
+        (first :: others).filter(suited(_)) match
+          case suited :: _ => suited
+          case _           => first
+
+      case _ =>
+        if !prototype.alternatives.nil
+        then halt(m"$method is not given ${args.size} arguments by any of its definitions")
+        else if prototype.optional == 0
+        then halt(m"$method expects $most arguments, not ${args.size}")
+        else halt(m"$method expects from $least to $most arguments, not ${args.size}")
+
+    val argTrees: List[Term of Foreign.Expression] =
+      args.zip(chosen.parameters.or(Nil)).map: (arg, paramType) =>
+        argTree(arg, origin, paramType, method, lexicon)
+
+    (Term.variadic[Foreign.Expression](argTrees), chosen)
+
+  // A foreign value, as one of a type which its own type allows it to be.
+  def narrowed[name <: Label: Lucid](self: Term of Foreign): Macro[Foreign] =
+    val target: Text = Type[name] match
+      case Type.Constant(name: String) => name.tt
+      case _                           => halt(m"the foreign type must be a string literal type")
+
+    val (topic, origin) = receiver(self)
+    val locus = receiverLocus(self).or(summonedLocus(origin))
+    val ancestry: Map[Text, List[Text]] = lexicon(origin, locus).ancestry
+
+    val held: List[Text] = parts(topic).bind:
+      case Type.Constant(name: String) => List(name.tt)
+      case _                           => Nil
+
+    val above: List[Text] = ancestry.at(target).or(Nil)
+
+    val possible: Boolean =
+      held.has(t"any") || held.has(t"object") || held.has(target) || !held.filter(above.has(_)).nil
+
+    if !possible then halt(m"a ${named(topic)} cannot be a $target")
+
+    // A value which may be absent is no more certain to be present for being narrowed.
+    val narrowed: Type =
+      if mandatory(topic).present then optional(Type.Constant(target.s))
+      else Type.Constant(target.s)
+
+    typed('{$self.expr}, located(Type[Foreign], narrowed, origin, locus))
+
+  // The object of a foreign type's name, whose members are those the type itself has, and
+  // not those a value of it has.
+  def statics[origin: Lucid](name: Term of String): Macro[Foreign] =
+    val origin: Type = Type[origin]
+    val topic = name.value.or(halt(m"the name of a foreign type must be a literal")).tt
+
+    val locus = summonedLocus(origin).or:
+      halt(m"no `Interface` with a definitions path is in scope")
+
+    val path = locusText(locus)
+    val shared: Text = dialectFor(origin).statics(topic)
+
+    if definitions(origin, path).at(shared).absent then
+      if definitions(origin, path).at(topic).absent
+      then halt(m"the foreign type $topic is not defined")
+      else halt(m"the foreign type $topic has no members of its own")
+
+    available(topic, origin, locus)
+
+    typed
+      ( '{Foreign.Expression.Reference(${Term(topic.s)}.tt)},
+        located(Type[Foreign], Type.Constant(shared.s), origin, locus) )
 
   // A new value of a foreign type, made by the constructor the definitions give that type.
   def constructed[origin: Lucid](name: Term of String, arguments: Term of Variadic[Any])
@@ -920,18 +1127,137 @@ object Xenophile:
       then halt(m"the foreign type $topic is not defined")
       else halt(m"the foreign type $topic has no constructor")
 
-    val operands =
-      passed
-        ( arguments,
-          prototype.parameters.or(Nil),
-          prototype.optional,
-          topic,
-          origin,
-          lexicon(origin, locus) )
+    available(topic, origin, locus)
+    val (operands, _) = passed(arguments, prototype, topic, origin, lexicon(origin, locus))
 
     typed
       ( '{Foreign.Expression.Construct(${Term(topic.s)}.tt, scala.List($operands*))},
         located(Type[Foreign], Type.Constant(topic.s), origin, locus) )
+
+  // The alternatives of a foreign type.
+  private def parts(topic: Type)(using Quotes): List[Type] = topic.dealias match
+    case Type.Union(left, right) => List(left, right).bind(parts(_))
+    case _                       => List(topic)
+
+  // Whether a foreign type is that of an absent value. Where a call is inlined, that type is
+  // seen as what it is an opaque alias of, which is a null.
+  private def void(topic: Type)(using Quotes): Boolean =
+    topic =:= Type[Unset] || topic.dealias <:< Type[Null]
+
+  // The foreign type a value is of when it is present, if a foreign type is of a value which
+  // may be absent.
+  private def mandatory(topic: Type)(using Quotes): Optional[Type] =
+    val all: List[Type] = parts(topic)
+
+    all.filter(!void(_)) match
+      case first :: more if more.size + 1 < all.size => more.fold(first)(Type.Union(_, _))
+      case _                                         => Unset
+
+  private def optional(topic: Type)(using Quotes): Type = topic.absolve match
+    case '[topic] => Type[Optional[topic]]
+
+  // The type of a value which may be absent when it is present, or a halt for one which is
+  // never absent.
+  private def inner(self: Term of Foreign, topic: Type)(using Quotes): Type =
+    mandatory(topic).or:
+      halt(m"this is a ${named(topic)}, which is never absent", self.position)
+
+  private def member(self: Term of Foreign, name: Text)(using Quotes)
+  :   Term of Foreign.Expression =
+
+    '{Foreign.Expression.Select($self.expr, ${Term(name.s)}.tt, "Optional".tt)}
+
+  // Whether a value which may be absent is present, or is absent.
+  def presence(self: Term of Foreign, negated: Boolean): Macro[Foreign] =
+    val (topic, origin) = receiver(self)
+    val locus = receiverLocus(self).or(summonedLocus(origin))
+    inner(self, topic)
+
+    typed
+      ( member(self, if negated then t"absent" else t"present"),
+        located(Type[Foreign], Type.Constant("boolean"), origin, locus) )
+
+  // A value which may be absent, or another in its place. The other is of a type the value
+  // could be, or the result is of either type.
+  def otherwise(self: Term of Foreign, default: Term of Any): Macro[Foreign] =
+    val (topic, origin) = receiver(self)
+    val locus = receiverLocus(self).or(summonedLocus(origin))
+    val present: Type = inner(self, topic)
+    val (expression, other) = operand(default, origin, t"or")
+    val ancestry: Map[Text, List[Text]] = lexicon(origin, locus).ancestry
+
+    // A value of a type which inherits from the type of the value it stands for is one.
+    val inherits: Boolean = (other, present) match
+      case (Type.Constant(one: String), Type.Constant(base: String)) =>
+        ancestry.at(one.tt).or(Nil).has(base.tt)
+
+      case _ =>
+        false
+
+    val result: Type = if other <:< present || inherits then present else Type.Union(present, other)
+
+    typed
+      ( '{Foreign.Expression.Apply(${member(self, t"or")}, scala.List($expression))},
+        located(Type[Foreign], result, origin, locus) )
+
+  // What a function yields when it is given a value which may be absent, and is not. The
+  // function must be able to take the value: it declares the value's type, or one that type
+  // inherits from, or, on trust, one which inherits from it.
+  private def handed[parameter: Lucid]
+    ( self: Term of Foreign, lambda: Term of (parameter => Any) )
+    ( using Quotes )
+  :   Type =
+
+    val (topic, origin) = receiver(self)
+    val locus = receiverLocus(self).or(summonedLocus(origin))
+    val present: Type = inner(self, topic)
+    val taken: Type = topicOf(Type[parameter], origin, t"a function", lambda.position)
+    val ancestry: Map[Text, List[Text]] = lexicon(origin, locus).ancestry
+
+    val related: Boolean = (present, taken) match
+      case (Type.Constant(one: String), Type.Constant(other: String)) =>
+        ancestry.at(one.tt).or(Nil).has(other.tt) || ancestry.at(other.tt).or(Nil).has(one.tt)
+
+      case _ =>
+        false
+
+    if !(present <:< taken || related) then
+      halt(m"the function cannot take the ${named(present)} which this is", lambda.position)
+
+    val applied: Term of Any = '{$lambda(???)}
+    yielded(applied.betaReduce.tpe.widen, origin, lambda.position)
+
+  def bound[parameter: Lucid](self: Term of Foreign, lambda: Term of (parameter => Any))
+  :   Macro[Foreign] =
+
+    val (_, origin) = receiver(self)
+    val locus = receiverLocus(self).or(summonedLocus(origin))
+    val made: Type = handed[parameter](self, lambda)
+    val function0: Term of Any = lambda.narrow[Any]
+    val target = member(self, t"let")
+
+    typed
+      ( '{Foreign.Expression.Apply($target, scala.List(Foreign.Expression.Literal($function0)))},
+        located(Type[Foreign], optional(mandatory(made).or(made)), origin, locus) )
+
+  def laid[parameter: Lucid]
+    ( self: Term of Foreign, default: Term of Any, lambda: Term of (parameter => Any) )
+  :   Macro[Foreign] =
+
+    val (_, origin) = receiver(self)
+    val locus = receiverLocus(self).or(summonedLocus(origin))
+    val made: Type = handed[parameter](self, lambda)
+    val (expression, other) = operand(default, origin, t"lay")
+    val result: Type = if other <:< made then made else Type.Union(made, other)
+    val function0: Term of Any = lambda.narrow[Any]
+    val target = member(self, t"lay")
+
+    val operands: Term of scala.collection.immutable.List[Foreign.Expression] =
+      '{scala.List($expression, Foreign.Expression.Literal($function0))}
+
+    typed
+      ( '{Foreign.Expression.Apply($target, $operands)},
+        located(Type[Foreign], result, origin, locus) )
 
   // The foreign type a promise settles as, if a foreign type is one of a promise.
   private def settled(topic: Type)(using Quotes): Optional[Type] = topic.dealias match
@@ -1062,6 +1388,7 @@ object Xenophile:
     then halt(m"$fieldName is a method of $topic, and cannot be assigned to")
 
     if !signature.writable then halt(m"$fieldName is a member of $topic which can only be read")
+    available(topic, origin, locus)
 
     val tree = argTree(value, origin, signature.result, fieldName, lexicon(origin, locus))
 

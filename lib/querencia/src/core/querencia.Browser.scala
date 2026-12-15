@@ -42,8 +42,9 @@ import prepositional.*
 import vacuous.*
 import xenophile.*
 
-// The `Browser` ecosystem: the web platform's foreign types, read from a WebIDL description of the
-// DOM (`/querencia/dom.idl`) with xenophile's `WebIdlDialect`. `Browser` is a distinct ecosystem
+// The `Browser` ecosystem: the web platform's foreign types, read with xenophile's
+// `WebIdlDialect` from the WebIDL of its specifications (`/querencia/web.idl`, which
+// `etc/update-web-idl.py` generates). `Browser` is a distinct ecosystem
 // from the general `WebIdl` one so it owns the DOM's `Interface` (and so its `Foreign` values may
 // render to JavaScript and serve as Honeycomb event handlers) without monopolising `WebIdl`.
 //
@@ -57,6 +58,11 @@ object Browser extends Dynamic:
   transparent inline def applyDynamic(name: String)(inline arguments: Any*): Foreign =
     ${Xenophile.constructed[Browser]('name, 'arguments)}
 
+  // The object of a type's name, which has the members the type itself has:
+  // `Browser.Notification.permission` is JavaScript's `Notification.permission`.
+  transparent inline def selectDynamic(name: String): Foreign =
+    ${Xenophile.statics[Browser]('name)}
+
   // `Interoperable` markers (mirroring `xenophile.WebIdl`, scoped to `Browser`) for the WebIDL
   // primitives, so Scala literal arguments convert to `Foreign` values of the right foreign type.
   given s8: (S8 is Interoperable in Browser of "s8") = Interoperable[S8, Browser, "s8"]()
@@ -69,6 +75,12 @@ object Browser extends Dynamic:
   given u64: (U64 is Interoperable in Browser of "u64") = Interoperable[U64, Browser, "u64"]()
   given f32: (F32 is Interoperable in Browser of "f32") = Interoperable[F32, Browser, "f32"]()
   given f64: (F64 is Interoperable in Browser of "f64") = Interoperable[F64, Browser, "f64"]()
+
+  // JavaScript has one type of number, and a Scala `Int` or `Double` is one.
+  given int: (Int is Interoperable in Browser of "s32") = Interoperable[Int, Browser, "s32"]()
+
+  given double: (Double is Interoperable in Browser of "f64") =
+    Interoperable[Double, Browser, "f64"]()
 
   given boolean: (Boolean is Interoperable in Browser of "boolean") =
     Interoperable[Boolean, Browser, "boolean"]()
@@ -84,20 +96,20 @@ object Browser extends Dynamic:
     Interoperable[List[element], Browser, ("sequence" over topic)]()
 
   // WebIDL `null` (produced by reading a nullable `T?` as `T | null`) is the absent `Optional`.
-  given nullable: (Unset.type is Interoperable in Browser of "null") =
-    Interoperable[Unset.type, Browser, "null"]()
+  given nullable: (Unset.type is Interoperable in Browser of Unset) =
+    Interoperable[Unset.type, Browser, Unset]()
 
   // A WebIDL nullable `T?` (read as `T | null`) corresponds to a Scala `Optional`. The `Mandatable`
   // constraint identifies the mandatory type `inner`, so the instance applies only to genuine
   // optionals and never competes with `inner`'s instance.
   given optional: [inner <: value, value >: Unset.type: Mandatable to inner, topic]
   =>  ( inner is Interoperable in Browser of topic )
-  =>  ( value is Interoperable in Browser of (topic | "null") ) =
-    Interoperable[value, Browser, (topic | "null")]()
+  =>  ( value is Interoperable in Browser of Optional[topic] ) =
+    Interoperable[value, Browser, Optional[topic]]()
 
   // The DOM definitions: the bundled WebIDL on the classpath. Summoned by the navigation macro.
-  given interface: (Interface in Browser at "/querencia/dom.idl") =
-    Interface[Browser](cp"/querencia/dom.idl")
+  given interface: (Interface in Browser at "/querencia/web.idl") =
+    Interface[Browser](cp"/querencia/web.idl")
 
   // The Honeycomb bridge: a foreign DOM expression is a valid scripting attribute value (e.g. for
   // `onclick`), rendered to JavaScript when the page is shown. Scoped to `Browser`, so a `Foreign`
@@ -120,6 +132,13 @@ object Browser extends Dynamic:
   transparent inline def window: Foreign of "Window" from Browser =
     Universal.cast[Foreign of "Window" from Browser]:
       Foreign.make(Foreign.Expression.Reference("window".tt))
+
+  // The global of a service worker, which JavaScript names `self`. It is found only in a
+  // script compiled for one, with `Javascript.worker`, as `document` and `window` are found
+  // only in a script for a page.
+  transparent inline def worker: Foreign of "ServiceWorkerGlobalScope" from Browser =
+    Universal.cast[Foreign of "ServiceWorkerGlobalScope" from Browser]:
+      Foreign.make(Foreign.Expression.Reference("self".tt))
 
   // A promise of the value of a block, which is run at once, as far as the first promise it
   // waits for. Within the block, and not within a function written in it, a promise may be

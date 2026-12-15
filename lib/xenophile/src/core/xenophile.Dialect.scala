@@ -44,7 +44,8 @@ import vacuous.*
 // `[method]output-stream.blocking-write-and-flush`) and thread the receiver's handle. A `static`
 // member of a resource (a WIT `static` function or `constructor`) is addressed through the
 // resource but takes no receiver. `optional` is how many of a method's parameters, counted from
-// the last, need not be given.
+// the last, need not be given. `alternatives` are the other prototypes a method of the same name
+// has, where a name is overloaded: a call is made by the first which its arguments suit.
 case class Prototype
   ( parameters: Optional[List[Foreign.Type]],
     result:     Foreign.Type,
@@ -52,7 +53,8 @@ case class Prototype
     resource:   Optional[Text] = Unset,
     static:     Boolean = false,
     writable:   Boolean = false,
-    optional:   Int = 0 )
+    optional:     Int             = 0,
+    alternatives: List[Prototype] = Nil )
 
 // A grammar for a particular foreign type system: parses a definitions source into a map from each
 // foreign type name to its members' prototypes. Keyed on an ecosystem so the macro stays agnostic.
@@ -61,6 +63,11 @@ case class Prototype
 // `@Metadata` in classfiles) rather than in a text resource declares itself self-resolving
 // (`resolves`) and answers `resolve` on demand, per foreign type name; such an ecosystem needs
 // no `Interface` (there is no `Locus`), and an `Unset` resolution means the type is unknown.
+object Dialect:
+  // The name the prototype of indexing a value of a foreign type is defined under, for a
+  // type whose values are indexed as an array is, and which is not one.
+  val Index: Text = "[]".tt
+
 trait Dialect:
   def parse(source: Text): Map[Text, Map[Text, Prototype]]
 
@@ -82,5 +89,13 @@ trait Dialect:
   // with the names of the members a value must have. The members themselves, and their
   // types, are among the definitions. A grammar with no records has none.
   def records(source: Text): Map[Text, List[Text]] = Map()
+
+  // The scopes each foreign type is to be found in, for a type which is not found in them
+  // all: the kinds of program whose globals it is among. A grammar with no scopes has none.
+  def exposure(source: Text): Map[Text, List[Text]] = Map()
+
+  // The name the members of a foreign type which belong to the type itself, and not to a
+  // value of it, are defined under.
+  def statics(name: Text): Text = name
   def resolves: Boolean = false
   def resolve(typeName: Text): Optional[Map[Text, Prototype]] = Unset

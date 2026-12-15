@@ -196,7 +196,9 @@ object internal:
   private val manifests: ju.concurrent.ConcurrentHashMap[String, Manifest] =
     ju.concurrent.ConcurrentHashMap()
 
-  def compile(body: Expr[Quotes ?=> Expr[Unit]], module: Expr[Boolean])(using quotes: Quotes)
+  def compile
+    ( body: Expr[Quotes ?=> Expr[Unit]], module: Expr[Boolean], scope: Expr[String] )
+    ( using quotes: Quotes )
   :   Expr[Javascript] =
 
     import ast.tpd
@@ -207,6 +209,10 @@ object internal:
 
     given context: Context = Universal.cast[scala.quoted.runtime.impl.QuotesImpl](quotes).ctx
     val isModule: Boolean = module.valueOrAbort
+
+    // The kind of program the script is: the name of the global it runs with, which the
+    // platform's definitions say what is found in.
+    val global: String = scope.valueOrAbort
 
     val kind: Expr[Javascript.Kind] =
       if isModule then '{Javascript.Kind.Module} else '{Javascript.Kind.Script}
@@ -639,6 +645,7 @@ object internal:
         digest.update(manifest.path.getBytes(UTF_8))
         digest.update(config.Properties.versionString.getBytes(UTF_8))
         digest.update(if isModule then 1.toByte else 0.toByte)
+        digest.update(global.getBytes(UTF_8))
         ju.HexFormat.of().nn.formatHex(digest.digest()).nn
 
       val cache: jnf.Path =
@@ -671,6 +678,7 @@ object internal:
             val arguments: List[String] =
               List
                 ( List("-scalajs", "-color:never", "-classpath", classpath),
+                  List("-Xmacro-settings:xenophile.scope="+global),
                   output,
                   manifest.options.asScala.toList,
                   List(Universal.toString(stub)) )

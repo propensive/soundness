@@ -49,30 +49,48 @@ import html4Transitional.*
 // assert the rendered JavaScript and the expression AST, and that a foreign DOM value is accepted
 // as an `onclick` attribute (where plain text now is not).
 object Tests extends Suite("dom", m"Querencia tests"):
+  type Element = Foreign of "HTMLElement" from Browser
+
   def run(): Unit =
     suite(m"DOM navigation and JavaScript rendering"):
       test(m"a navigated DOM call renders to JavaScript"):
-        Javascript.serialize(document.getElementById(t"lear").focus().expr)
-      . assert(_ == t"document.getElementById('lear').focus()")
+        Javascript.serialize(document.createElement(t"p").setAttribute(t"lang", t"da").expr)
+      . assert(_ == t"document.createElement('p').setAttribute('lang', 'da')")
+
+      test(m"what is done with a value which may be absent renders as a test for it"):
+        Javascript.serialize:
+          document.getElementById(t"lear").narrow["HTMLElement"].let((lear: Element) => lear.focus())
+          . expr
+      . assert:
+          _ == t"(function (it) { return it == null ? null : it.focus(); })(document.getElementById('lear'))"
+
+      test(m"a value in place of one which is absent renders as a choice"):
+        Javascript.serialize(document.getElementById(t"lear").or(document.createElement(t"p")).expr)
+      . assert(_ == t"(document.getElementById('lear') ?? document.createElement('p'))")
+
+      test(m"whether a value is present renders as a comparison"):
+        Javascript.serialize(document.getElementById(t"lear").present.expr)
+      . assert(_ == t"(document.getElementById('lear') != null)")
 
       test(m"array indexing renders to a bracket access"):
-        Javascript.serialize(document.querySelectorAll(t".btn")(0).click().expr)
-      . assert(_ == t"document.querySelectorAll('.btn')[0].click()")
+        Javascript.serialize(document.querySelectorAll(t".btn")(0).absent.expr)
+      . assert(_ == t"(document.querySelectorAll('.btn')[0] == null)")
 
       test(m"the `window` global renders a method call"):
         Javascript.serialize(window.alert(t"hi").expr)
       . assert(_ == t"window.alert('hi')")
 
       test(m"navigating through `window.document` chains"):
-        Javascript.serialize(window.document.getElementById(t"x").focus().expr)
-      . assert(_ == t"window.document.getElementById('x').focus()")
+        Javascript.serialize(window.document.createElement(t"x").remove().expr)
+      . assert(_ == t"window.document.createElement('x').remove()")
 
       test(m"a string argument is escaped for the JavaScript string literal"):
         Javascript.serialize(document.getElementById(t"it's a \\ backslash").expr)
       . assert(_ == t"document.getElementById('it\\'s a \\\\ backslash')")
 
       test(m"a member access has the precise refined foreign type"):
-        val element: Foreign of "HTMLElement" from Browser = document.getElementById(t"lear")
+        val element: Foreign of Optional["HTMLElement"] from Browser =
+          document.getElementById(t"lear").narrow["HTMLElement"]
 
         element.expr
       . assert:
@@ -84,7 +102,7 @@ object Tests extends Suite("dom", m"Querencia tests"):
             false
 
       test(m"indexing yields the element's foreign type"):
-        val element: Foreign of "HTMLElement" from Browser = document.querySelectorAll(t".x")(0)
+        val element: Foreign of Optional["Node"] from Browser = document.querySelectorAll(t".x")(0)
 
         element.expr
       . assert:
@@ -93,12 +111,13 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
     suite(m"Honeycomb integration"):
       test(m"a foreign DOM expression is accepted as an `onclick` handler"):
-        Button(onclick = document.getElementById(t"lear").focus()).show
-      . assert(_.contains(t"onclick=\"document.getElementById('lear').focus()\""))
+        Button(onclick = document.createElement(t"p").remove()).show
+      . assert(_.contains(t"onclick=\"document.createElement('p').remove()\""))
 
       test(m"a chained handler renders inside the rendered HTML"):
-        Button(onclick = document.querySelector(t".x").click()).show
-      . assert(_.contains(t"document.querySelector('.x').click()"))
+        val found = document.querySelector(t".x").narrow["HTMLElement"]
+        Button(onclick = found.let((found: Element) => found.click())).show
+      . assert(_.contains(t"it.click(); })(document.querySelector('.x'))"))
 
     // Each quote is compiled with Scala.js and linked as this suite is compiled, so what is
     // tested here is a constant of this class. The scripts are run when Node.js is installed,
@@ -203,13 +222,22 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
           globalThis.document = {
             title: "Elsinore", nodeName: "#document",
-            getElementById: element, querySelector: element,
+            getElementById: (id) => id === "nobody" ? null : element(id), querySelector: element,
             createElement(name) { console.log("create " + name); return element(name); },
             createNodeIterator(root, show, filter) {
               const nodes = ["rose", "thorn", "lily"].map(element).filter((n) => filter(n) === 1);
               return { nextNode() { return nodes.shift(); } };
             },
             querySelectorAll(selectors) { return [element(selectors + "0"), element(selectors + "1")]; }
+          };
+
+          globalThis.self = {
+            addEventListener(type, listener) {
+              listener({
+                request: new Request("https://globe.example/lear"),
+                respondWith(response) { response.then((made) => made.text()).then(console.log); }
+              });
+            }
           };
 
           globalThis.window = {
@@ -232,21 +260,21 @@ object Tests extends Suite("dom", m"Querencia tests"):
         '{java.lang.System.out.nn.println(document.title.call[Text]().s)}
 
       val words: Javascript = Javascript.script:
-        '{java.lang.System.out.nn.println(document.getElementById(t"ghost").textContent.call[Text]().s)}
+        '{java.lang.System.out.nn.println(document.getElementById(t"ghost").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.textContent).call[Text]().s)}
 
       val nested: Javascript = Javascript.script:
         '{java.lang.System.out.nn.println(window.document.nodeName.call[Text]().s)}
 
       val attribute: Javascript = Javascript.script:
         ' {
-            val value: Text = document.querySelector(t"p").getAttribute(t"lang").call[Text]()
+            val value: Text = document.querySelector(t"p").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.getAttribute(t"lang")).call[Text]()
             java.lang.System.out.nn.println(value.s)
           }
 
       val flags: Javascript = Javascript.script:
         ' {
-            val lang: Boolean = document.querySelector(t"p").hasAttribute(t"lang").call[Boolean]()
-            val dir: Boolean = document.querySelector(t"p").hasAttribute(t"dir").call[Boolean]()
+            val lang: Boolean = document.querySelector(t"p").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.hasAttribute(t"lang")).call[Boolean]()
+            val dir: Boolean = document.querySelector(t"p").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.hasAttribute(t"dir")).call[Boolean]()
             java.lang.System.out.nn.println(java.lang.String.valueOf(lang).nn+" "+java.lang.String.valueOf(dir).nn)
           }
 
@@ -254,10 +282,10 @@ object Tests extends Suite("dom", m"Querencia tests"):
         '{window.alert(t"Who's there?").call[Unit]()}
 
       val nullary: Javascript = Javascript.script:
-        '{document.getElementById(t"lear").click().call[Unit]()}
+        '{document.getElementById(t"lear").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.click()).call[Unit]()}
 
       val bare: Javascript = Javascript.script:
-        '{document.getElementById(t"fool").click.call[Unit]()}
+        '{document.getElementById(t"fool").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.click).call[Unit]()}
 
       val scroll: Javascript = Javascript.script:
         ' {
@@ -267,12 +295,13 @@ object Tests extends Suite("dom", m"Querencia tests"):
           }
 
       val indexed: Javascript = Javascript.script:
-        '{java.lang.System.out.nn.println(document.querySelectorAll(t"p")(1).id.call[Text]().s)}
+        '{java.lang.System.out.nn.println(document.querySelectorAll(t"p")(1).narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.id).call[Text]().s)}
 
       val held: Javascript = Javascript.script:
         ' {
-            val ghost: Foreign of "HTMLElement" from Browser =
-              document.getElementById(t"ghost").call[Foreign of "HTMLElement" from Browser]()
+            val ghost: Foreign of "Element" from Browser =
+              document.getElementById(t"ghost").or(document.createElement(t"p"))
+              . call[Foreign of "Element" from Browser]()
 
             java.lang.System.out.nn.println(ghost.textContent.call[Text]().s)
             ghost.setAttribute(t"lang", t"da").call[Unit]()
@@ -280,18 +309,21 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
       val passed: Javascript = Javascript.script:
         ' {
-            val ghost: Foreign of "HTMLElement" from Browser =
-              document.getElementById(t"ghost").call[Foreign of "HTMLElement" from Browser]()
+            val ghost: Foreign of "Element" from Browser =
+              document.getElementById(t"ghost").or(document.createElement(t"p"))
+              . call[Foreign of "Element" from Browser]()
 
-            val same: Boolean = document.getElementById(t"ghost").contains(ghost).call[Boolean]()
-            val other: Boolean = document.getElementById(t"lear").contains(ghost).call[Boolean]()
+            val same: Boolean = document.getElementById(t"ghost").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.contains(ghost)).call[Boolean]()
+            val other: Boolean = document.getElementById(t"lear").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.contains(ghost)).call[Boolean]()
             java.lang.System.out.nn.println(java.lang.String.valueOf(same).nn+" "+java.lang.String.valueOf(other).nn)
           }
 
       val composed: Javascript = Javascript.script:
         ' {
             val added: Text =
-              document.querySelector(t"p").appendChild(document.createElement(t"em")).nodeName
+              document.querySelector(t"p").let: (stage: Foreign of "Element" from Browser) =>
+                stage.appendChild(document.createElement(t"em")).nodeName
+
               . call[Text]()
 
             java.lang.System.out.nn.println(added.s)
@@ -305,15 +337,16 @@ object Tests extends Suite("dom", m"Querencia tests"):
       val renamed: Javascript = Javascript.script:
         ' {
             val ghost: Foreign of "HTMLElement" from Browser =
-              document.getElementById(t"ghost").call[Foreign of "HTMLElement" from Browser]()
+              document.getElementById(t"ghost").or(document.createElement(t"p")).narrow["HTMLElement"]
+              . call[Foreign of "HTMLElement" from Browser]()
 
             ghost.title = t"Hamlet's father"
-            document.getElementById(t"lear").hidden = true
+            document.getElementById(t"lear").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.hidden = true)
           }
 
       val listened: Javascript = Javascript.script:
         ' {
-            document.getElementById(t"bell").addEventListener
+            document.getElementById(t"bell").or(document.createElement(t"p")).addEventListener
               ( t"toll",
                 (event: Foreign of "Event" from Browser) =>
                   java.lang.System.out.nn.println(event.`type`.call[Text]().s)
@@ -323,7 +356,7 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
       val narrowed: Javascript = Javascript.script:
         ' {
-            document.getElementById(t"door").addEventListener
+            document.getElementById(t"door").or(document.createElement(t"p")).addEventListener
               ( t"click",
                 (event: Foreign of "MouseEvent" from Browser) =>
                   val x: S32 = event.clientX.call[S32]()
@@ -334,10 +367,12 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
       val targeted: Javascript = Javascript.script:
         ' {
-            document.getElementById(t"door").onclick =
+            val door = document.getElementById(t"door").or(document.createElement(t"p"))
+
+            door.narrow["HTMLElement"].onclick =
               (event: Foreign of "Event" from Browser) =>
                 val target: Foreign of "EventTarget" from Browser =
-                  event.target.call[Foreign of "EventTarget" from Browser]()
+                  event.target.or(window).call[Foreign of "EventTarget" from Browser]()
 
                 val sent: Boolean = target.dispatchEvent(event).call[Boolean]()
                 java.lang.System.out.nn.println(java.lang.String.valueOf(sent))
@@ -368,8 +403,11 @@ object Tests extends Suite("dom", m"Querencia tests"):
                     if node.nodeName.call[Text]() == t"THORN" then reject else accept )
               . call[Foreign of "NodeIterator" from Browser]()
 
-            java.lang.System.out.nn.println(flowers.nextNode().nodeName.call[Text]().s)
-            java.lang.System.out.nn.println(flowers.nextNode().nodeName.call[Text]().s)
+            def name(node: Foreign of "Node" from Browser): Text = node.nodeName.call[Text]()
+            val first: Optional[Foreign of "Node" from Browser] = flowers.nextNode().call()
+            val second: Optional[Foreign of "Node" from Browser] = flowers.nextNode().call()
+            java.lang.System.out.nn.println(first.lay(t"none")(name(_)).s)
+            java.lang.System.out.nn.println(second.lay(t"none")(name(_)).s)
           }
 
       val mapped: Javascript = Javascript.script:
@@ -413,23 +451,24 @@ object Tests extends Suite("dom", m"Querencia tests"):
       val stated: Javascript = Javascript.script:
         ' {
             window.alert(t"Who's there?")
-            document.getElementById(t"lear").click()
-            document.getElementById(t"fool").click().call()
+            document.getElementById(t"lear").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.click())
+            document.getElementById(t"fool").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.click()).call()
           }
 
       val bound: Javascript = Javascript.script:
         ' {
-            val ghost = document.getElementById(t"ghost")
-            val words: Text = ghost.textContent.call()
-            java.lang.System.out.nn.println(words.s)
-            ghost.setAttribute(t"lang", t"da")
-            ghost.title = words
+            document.getElementById(t"ghost").narrow["HTMLElement"].let:
+              (ghost: Foreign of "HTMLElement" from Browser) =>
+                val words: Text = ghost.textContent.call()
+                java.lang.System.out.nn.println(words.s)
+                ghost.setAttribute(t"lang", t"da")
+                ghost.title = words
           }
 
       val once: Javascript = Javascript.script:
         ' {
             val made = document.createElement(t"em")
-            val stage = document.querySelector(t"p")
+            val stage = document.querySelector(t"p").or(document.createElement(t"div"))
             stage.appendChild(made)
             stage.appendChild(made)
           }
@@ -437,15 +476,22 @@ object Tests extends Suite("dom", m"Querencia tests"):
       val derived: Javascript = Javascript.script:
         ' {
             val paragraphs = document.querySelectorAll(t"p")
-            val second = paragraphs(1)
-            val name: Text = second.id.call()
-            val known: Boolean = second.hasAttribute(t"lang").call()
-            java.lang.System.out.nn.println(name.s+" "+java.lang.String.valueOf(known))
+            val second = paragraphs(1).narrow["Element"]
+            val there: Boolean = second.present.call()
+            val name: Text = second.lay(t"nobody")((found: Foreign of "Element" from Browser) => found.id).call()
+
+            val known: Boolean =
+              second.lay(false): (found: Foreign of "Element" from Browser) =>
+                found.hasAttribute(t"lang")
+
+              . call()
+
+            java.lang.System.out.nn.println(name.s+" "+java.lang.String.valueOf(known).nn+" "+there)
           }
 
       val chosen: Javascript = Javascript.script:
         ' {
-            val door = document.getElementById(t"door")
+            val door = document.getElementById(t"door").or(document.createElement(t"p"))
             val open: Boolean = door.hasAttribute(t"lang").call()
             if open then window.alert(t"Enter") else window.alert(t"Knock")
             if !open then window.alert(t"Enter") else window.alert(t"Knock")
@@ -453,7 +499,7 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
       val heard: Javascript = Javascript.script:
         ' {
-            document.getElementById(t"bell").addEventListener
+            document.getElementById(t"bell").or(document.createElement(t"p")).addEventListener
               ( t"toll",
                 (event: Foreign of "Event" from Browser) =>
                   val kind: Text = event.`type`.call()
@@ -476,7 +522,7 @@ object Tests extends Suite("dom", m"Querencia tests"):
           }
 
       val announced: Javascript = Javascript.script:
-        '{document.getElementById(t"ghost").dispatchEvent(Browser.Event(t"enter"))}
+        '{document.getElementById(t"ghost").narrow["HTMLElement"].let((it: Foreign of "HTMLElement" from Browser) => it.dispatchEvent(Browser.Event(t"enter")))}
 
       val recorded: Javascript = Javascript.script:
         ' {
@@ -503,10 +549,54 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
       val shaded: Javascript = Javascript.script:
         ' {
-            val ghost = document.getElementById(t"ghost")
+            val ghost = document.getElementById(t"ghost").or(document.createElement(t"p"))
             val shade = ghost.attachShadow((mode = t"open"))
             val name: Text = shade.nodeName.call()
             java.lang.System.out.nn.println(name.s)
+          }
+
+      val serving: Javascript = Javascript.worker:
+        ' {
+            worker.addEventListener
+              ( t"fetch",
+                (event: Foreign of "FetchEvent" from Browser) =>
+                  val address: Text = event.request.url.call()
+                  java.lang.System.out.nn.println(address.s)
+                  event.respondWith(promise(Browser.Response(t"words of Lear"))) )
+          }
+
+      val missed: Javascript = Javascript.script:
+        ' {
+            val nobody = document.getElementById(t"nobody")
+            val missing: Boolean = nobody.absent.call()
+            nobody.let((found: Foreign of "Element" from Browser) => found.remove())
+
+            val name: Text =
+              nobody.lay(t"no one")((found: Foreign of "Element" from Browser) => found.id).call()
+
+            val stand: Text = nobody.or(document.createElement(t"em")).tagName.call()
+
+            java.lang.System.out.nn.println:
+              java.lang.String.valueOf(missing).nn+" "+name.s+" "+stand.s
+          }
+
+      val parsed: Javascript = Javascript.script:
+        ' {
+            val sound: Boolean = Browser.URL.canParse(t"https://globe.example/lear").call()
+            val unsound: Boolean = Browser.URL.canParse(t"the globe").call()
+            java.lang.System.out.nn.println(java.lang.String.valueOf(sound).nn+" "+unsound)
+          }
+
+      val sought: Javascript = Javascript.script:
+        ' {
+            val nobody: Optional[Foreign of "Element" from Browser] =
+              document.getElementById(t"nobody").call()
+
+            val ghost: Optional[Foreign of "Element" from Browser] =
+              document.getElementById(t"ghost").call()
+
+            val name: Text = ghost.lay(t"nobody"): ghost => ghost.id.call[Text]()
+            java.lang.System.out.nn.println(java.lang.String.valueOf(nobody.absent).nn+" "+name.s)
           }
 
       if safely(sh"node --version".exec[Exit]()) == Exit.Ok then
@@ -621,7 +711,7 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
           test(m"a value is bound to a navigation from another"):
             staged(derived)
-          . assert(_ == t"p1 true")
+          . assert(_ == t"p1 true true")
 
           test(m"each branch of a conditional statement is made"):
             staged(chosen)
@@ -660,10 +750,27 @@ object Tests extends Suite("dom", m"Querencia tests"):
             staged(shaded)
           . assert(_ == t"open shadow of ghost\nSHADE")
 
+        suite(m"The platform as its specifications define it"):
+          test(m"a service worker answers a request with a new response"):
+            staged(serving)
+          . assert(_ == t"https://globe.example/lear\nwords of Lear")
+
+          test(m"a member of a type itself is called"):
+            staged(parsed)
+          . assert(_ == t"true false")
+
+          test(m"what is done with an absent value is what is said for one"):
+            staged(missed)
+          . assert(_ == t"create em\ntrue no one P")
+
+          test(m"a value which may be null is read as one which may be absent"):
+            staged(sought)
+          . assert(_ == t"true ghost")
+
       suite(m"Calls to the browser which the definitions reject"):
         test(m"an attribute which can only be read is not assigned to"):
           BrowserErrors.unreadable.map(_.message)
-        . assert(_ == List("title is a member of Document which can only be read"))
+        . assert(_ == List("nodeName is a member of Document which can only be read"))
 
         test(m"a method is not assigned to"):
           BrowserErrors.uncallable.map(_.message)
@@ -675,7 +782,7 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
         test(m"an attribute is not assigned a value of the wrong type"):
           BrowserErrors.mistyped.map(_.message)
-        . assert(_ == List("hidden expects an argument of foreign type boolean"))
+        . assert(_ == List("draggable expects an argument of foreign type boolean"))
 
         test(m"a function is not passed where a value is wanted"):
           BrowserErrors.unwanted.map(_.message)
@@ -723,7 +830,7 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
         test(m"a type with no constructor is not made"):
           BrowserErrors.unmakeable.map(_.message)
-        . assert(_ == List("the foreign type Response has no constructor"))
+        . assert(_ == List("the foreign type Window has no constructor"))
 
         test(m"a constructor is not given more than it takes"):
           BrowserErrors.overfull.map(_.message)
@@ -744,6 +851,34 @@ object Tests extends Suite("dom", m"Querencia tests"):
         test(m"a record is not passed where a value is wanted"):
           BrowserErrors.unrecorded.map(_.message)
         . assert(_ == List("alert expects a value of foreign type string, and not a record"))
+
+        test(m"a value which may be absent has no members"):
+          BrowserErrors.nullable.map(_.message)
+        . assert(_ == List("this Element may be absent: use let, lay or or to reach its members"))
+
+        test(m"a value which is never absent has nothing in its place"):
+          BrowserErrors.certain.map(_.message)
+        . assert(_ == List("this is a Element, which is never absent"))
+
+        test(m"a function must be able to take the value which is present"):
+          BrowserErrors.unfit.map(_.message)
+        . assert(_ == List("the function cannot take the Element which this is"))
+
+        test(m"a value is not narrowed to a type it cannot be"):
+          BrowserErrors.unlike.map(_.message)
+        . assert(_ == List("a string cannot be a Element"))
+
+        test(m"a type with no members of its own has no object"):
+          BrowserErrors.unshared.map(_.message)
+        . assert(_ == List("the foreign type Window has no members of its own"))
+
+        test(m"a type which is not defined has no object"):
+          BrowserErrors.unknown.map(_.message)
+        . assert(_ == List("the foreign type Macbeth is not defined"))
+
+        test(m"an overloaded method is given as many arguments as one takes"):
+          BrowserErrors.overloaded.map(_.message)
+        . assert(_ == List("scrollTo is not given 3 arguments by any of its definitions"))
 
       test(m"a new value and a record are rendered as JavaScript writes them"):
         Javascript.serialize(window.dispatchEvent(Browser.Event(t"toll", (bubbles = true))).expr)

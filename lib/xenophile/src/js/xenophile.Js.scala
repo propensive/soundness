@@ -37,6 +37,7 @@ import distillate.*
 import fulminate.*
 import hypotenuse.*
 import prepositional.*
+import vacuous.*
 
 // The uniform form of a value marshalled across a JavaScript call boundary — the JS analogue of the
 // `Wasm` form. A single form lets a codec be summoned for any Scala type without knowing its JS
@@ -55,6 +56,13 @@ object Js:
 
     case _ =>
       panic(m"the foreign value is a navigation which was never made")
+
+  // Whether a JavaScript value is one which stands for no value: `null`, or `undefined`,
+  // which Scala.js has as the unit value.
+  def missing(value: Any): Boolean = value match
+    case null    => true
+    case _: Unit => true
+    case _       => false
 
   // The live JavaScript value at a place within the navigation a `Foreign` holds: each step
   // of the place is the target of the node it is at, for zero, or the argument of that
@@ -140,6 +148,21 @@ object Js:
   given foreignDecodable: [foreign <: Foreign] => (foreign is Decodable in Js) =
     dec[foreign, Any]: value =>
       Universal.cast[foreign](Foreign.make(Foreign.Expression.Literal(value)))
+
+  // A value which may be absent is JavaScript's `null` when it is: `undefined`, which
+  // Scala.js has as the unit value, is read as absent too.
+  given optionalEncodable: [value]
+  =>  ( encodable: value is Encodable in Js )
+  =>  ( Optional[value] is Encodable in Js ) =
+    enc[Optional[value], Any](_.lay(null)(encodable.encoded(_).value))
+
+  given optionalDecodable: [value]
+  =>  ( decodable: value is Decodable in Js )
+  =>  ( Optional[value] is Decodable in Js ) =
+    dec[Optional[value], Any]:
+      case null    => Unset
+      case _: Unit => Unset
+      case value   => decodable.decoded(Js(value))
 
   given intEncodable: ((Int is Encodable in Js) { type Carrier = Int }) = enc(identity)
   given intDecodable: ((Int is Decodable in Js) { type Carrier = Int }) = dec(identity)

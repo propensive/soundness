@@ -62,6 +62,8 @@ import vacuous.*
 // - an `Index` reads an element;
 // - a `Construct` makes a new value, with `new`, of the global of its name;
 // - a `Record` is an object with a property for each of its values;
+// - a member of `Optional` is a test of whether a value is `null` or `undefined`, and what is
+//   done when it is, or is not;
 // - and a `Foreign` which is not a navigation written here — a value bound earlier, or a
 //   parameter — holds a live JavaScript value, which is used as it is.
 object JsInvoke extends Materializer:
@@ -188,7 +190,10 @@ object JsInvoke extends Materializer:
       case Term.Inlined(_, body)                                  => strip(body)
       case Term.Typed(body, _)                                    => strip(body)
       case Term.Block(statements, body) if statements.all(bound)  => strip(body)
-      case Term.TypeApply(Term.Select(body, t"asInstanceOf"), _*) => strip(body)
+
+      case Term.TypeApply(Term.Select(body, name), _*) if name.contains(t"asInstanceOf") =>
+        strip(body)
+
       case other                                                  => other
 
     // Whether a statement binds a receiver or an argument of an inline call to a name. Inlining
@@ -258,6 +263,50 @@ object JsInvoke extends Materializer:
         }
 
       . term
+
+    // What is done with a value which may be absent: the value is made once, and tested.
+    def chosen(name: Text, value: Term, operands: List[Term]): Term =
+      val made: Term of Any = value.narrow[Any]
+
+      def called(function: Term, held: Term of Any): Term of Any =
+        invocation
+          ( cast(function, dynamic.tpe),
+            "call".tt,
+            List(cast('{null}.term, jsAny), cast(held.term, jsAny)) )
+
+        . narrow[Any]
+
+      operands match
+        case only :: Nil =>
+          val other: Term of Any = only.narrow[Any]
+
+          if name == t"or" then
+            ' {
+                val held: Any = $made
+                if Js.missing(held) then $other else held
+              }
+
+            . term
+          else
+            ' {
+                val held: Any = $made
+                if Js.missing(held) then null else ${called(only, '{held})}
+              }
+
+            . term
+
+        case default :: function :: Nil =>
+          val other: Term of Any = default.narrow[Any]
+
+          ' {
+              val held: Any = $made
+              if Js.missing(held) then $other else ${called(function, '{held})}
+            }
+
+          . term
+
+        case _ =>
+          if name == t"absent" then '{Js.missing($made)}.term else '{!Js.missing($made)}.term
 
     // The terms of a list which is written out.
     def listed(term: Term): List[Term] = strip(term) match
@@ -435,7 +484,10 @@ object JsInvoke extends Materializer:
     def peel(term: Term): Term = term match
       case inlined @ Term.Inlined(_, body) if inlined.bindings.nil => peel(body)
       case Term.Typed(body, _)                                     => peel(body)
-      case Term.TypeApply(Term.Select(body, t"asInstanceOf"), _*)  => peel(body)
+
+      case Term.TypeApply(Term.Select(body, name), _*) if name.contains(t"asInstanceOf") =>
+        peel(body)
+
       case other                                                   => other
 
     // Whether a term constructs a navigation where it is written.
@@ -507,11 +559,17 @@ object JsInvoke extends Materializer:
             record(listed(target).map(text), operands(listed(second), 1))
           else
             strip(target) match
-              case Term.Apply(Term.Select(_, t"apply"), receiver, member, _) =>
-                invocation
-                  ( cast(expression(receiver, within(0)), dynamic.tpe),
-                    text(member),
-                    operands(listed(second), 1) )
+              case Term.Apply(Term.Select(_, t"apply"), receiver, member, owner) =>
+                if text(owner) == t"Optional" then
+                  chosen
+                    ( text(member),
+                      expression(receiver, within(0)),
+                      operands(listed(second), 1) )
+                else
+                  invocation
+                    ( cast(expression(receiver, within(0)), dynamic.tpe),
+                      text(member),
+                      operands(listed(second), 1) )
 
               case _ =>
                 halt(m"only a member of a foreign value can be called")
@@ -520,7 +578,8 @@ object JsInvoke extends Materializer:
           val receiver = cast(expression(target, at(0)), dynamic.tpe)
           val name = text(member)
 
-          if method(text(owner), name) then invocation(receiver, name, Nil)
+          if text(owner) == t"Optional" then chosen(name, receiver, Nil)
+          else if method(text(owner), name) then invocation(receiver, name, Nil)
           else property(receiver, literal(name))
 
         case _ =>

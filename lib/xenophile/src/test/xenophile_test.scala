@@ -668,7 +668,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
           case _                                                                  => false
 
       test(m"a nullable `T?` result is a union with `null`"):
-        val described: Foreign of ("string" | "null") from WebIdl = shape.describe(t"the ")
+        val described: Foreign of Optional["string"] from WebIdl = shape.describe(t"the ")
         described.expr
       . assert:
           case Foreign.Expression.Apply(Foreign.Expression.Select(_, m, _), args__) if args__.length == 1 => m == t"describe"
@@ -734,6 +734,36 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
 
         WebIdlDialect.parse(source).at(t"Play").let(_.at(t"stage")).let(_.optional)
       . assert(_ == 1)
+
+      test(m"a default value which is a fraction is passed over"):
+        val source = t"dictionary Storm { double thunder = 0.5; long lightning = 3; };"
+        WebIdlDialect.parse(source).at(t"Storm").let(_.at(t"lightning")).let(_.result.text)
+      . assert(_ == t"s32")
+
+      test(m"the prototypes of an overloaded operation are kept together"):
+        val source =
+          t"interface Play { undefined stage(long act); undefined stage(DOMString scene); };"
+
+        WebIdlDialect.parse(source).at(t"Play").let(_.at(t"stage")).let: prototype =>
+          (prototype :: prototype.alternatives).map(_.parameters.let(_.map(_.text)))
+      . assert(_ == List(List(t"s32"), List(t"string")))
+
+      test(m"the static members of an interface are those of its object"):
+        val source = t"interface Play { static Play revive(); attribute DOMString title; };"
+        val types = WebIdlDialect.parse(source)
+        (types.at(t"Play").let(_.at(t"revive")).absent, types.at(t"typeof Play").absent)
+      . assert(_ == (true, false))
+
+      test(m"an indexed getter is how a value of an interface is indexed"):
+        val source = t"interface Cast { getter Player? item(unsigned long index); };"
+        WebIdlDialect.parse(source).at(t"Cast").let(_.at(Dialect.Index)).let(_.result.text)
+      . assert(_ == t"Player|null")
+
+      test(m"an interface is found in the scopes it is exposed in"):
+        val source = t"[Exposed=(Window,Worker)] interface Play {}; dictionary Scene {};"
+        val scopes = WebIdlDialect.exposure(source)
+        (scopes.at(t"Play"), scopes.at(t"Scene").absent)
+      . assert(_ == (List(t"Window", t"Worker"), true))
 
       test(m"a dictionary requires the members those it inherits from do"):
         val source =
