@@ -51,7 +51,7 @@ package inlineShrink:
 
 export
   ultimatum
-  . { gauge, Gaugeable, GaugePalette, gaugeLine, gaugeRows, Gauging, whilst }
+  . { gauge, Gaugeable, gaugeLine, gaugeRows, Gauging, whilst }
 
 // Every given is exported by name: a wildcard would silently drop them, since `import p.*` does not
 // import givens.

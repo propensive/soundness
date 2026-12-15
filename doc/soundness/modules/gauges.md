@@ -147,7 +147,7 @@ row  `timers`  `Duration`, `Countdown`  5  compact and digital elapsed times; co
 
 ### Colors and glyphs
 
-Color is an independent choice. A `GaugePalette` names its colors by *role*, so one design
+Color is an independent choice. A `Gaugeable.Palette` names its colors by *role*, so one design
 is drawn under any palette:
 
 ```tabular
