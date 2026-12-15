@@ -1,0 +1,198 @@
+jiku 2 language
+
+@ 0 26 0 0f17dbca7d206099129c2a403325f611
++     - `xenophile.core`: `Foreign`, `Interface`, `Ecosystem`, `Dialect`, `Prototype`,
++       `Interoperable`, `Constructible`, `Materializer` y `call`. Es neutral respecto a la plataforma: compila para
++       la JVM, Scala.js y Scala Native, y no depende de ningún ecosistema ni de ningún backend (a
++       ambos se llega por reflexión en tiempo de compilación, mediante los nombres que registra un
++       `Ecosystem`).
++     - `xenophile.cffi`: la parte frontal de C: el ecosistema `Native` con sus marcadores
++       `Interoperable`, el analizador y el dialecto `CHeader`, y `Address`, el puntero en bruto
++       opaco. Es neutral respecto a la plataforma.
++     - `xenophile.native`: el backend de la JVM para C: `PanamaInvoke`, y los `ForeignLibrary`
++       (carga de bibliotecas y resolución de símbolos) y `ForeignBuffer` (memoria foránea
++       gestionada manualmente) basados en Panama.
++     - `xenophile.scalanative`: `NativeInvoke`, el backend de Scala Native para C, con los
++       gemelos de Scala Native de `ForeignLibrary` y `ForeignBuffer`, que presentan la misma
++       superficie sobre `dlopen`/`dlsym` y `malloc`. Una compilación depende de `xenophile.native`
++       *o* de `xenophile.scalanative`, nunca de ambos; el ecosistema de C nombra los dos y `call`
++       usa el que encuentre.
++     - `xenophile.wit` y `xenophile.wasm`: el ecosistema `Wit` y `WitDialect`, y el backend de
++       Wasm: `WasmInvoke`, la forma de serialización `Wasm` con sus códecs, y `Wasm.Handle`,
++       `Wasm.Case`, `Wasm.Variant` y `Wasm.Error` para los recursos, variantes y resultados de WIT.
++     - `xenophile.typescript`, `xenophile.webidl` y `xenophile.js`: los ecosistemas `Typescript` y
++       `WebIdl` con sus dialectos, y `JsInvoke` con la forma `Js`, el backend de Scala.js que
++       comparten ambos.
++     - `xenophile.kotlin`: el ecosistema `Kotlin`, cuyo `KotlinDialect` lee las declaraciones de
++       ficheros de clase del classpath de compilación en lugar de un fichero, `KotlinInvoke`, y la
++       `Facade`, que envuelve un valor vivo de Kotlin o Java de modo que
++       `make[kotlin.text.Regex](t"[0-9]+")` navega con llamadas directas de la JVM, tipadas
++       estáticamente: `companion`, `singleton` y `enumEntry` llegan a las demás clases de
++       declaración de Kotlin.
+
+@ 0 27 0 0fd8b152707bd8f910830b991eacad16
++       lo fija para que las conversiones de argumentos puedan resolver su ecosistema.
++   entry .make   envuelve una `Expression` como un `Foreign`, sin refinamiento
++       `Foreign.make(expression)` es el constructor simple que insertan las macros; su tipo de
++       resultado es el `Foreign` desnudo, así que sirve para código que construye expresiones por
++       sí mismo en lugar de navegar.
++   entry .completions   los miembros del tipo foráneo de un receptor, para un motor de compleción
++       Se invoca por reflexión mediante `prophesy.Completable`: dado el `TypeRepr` del receptor y
++       el prefijo escrito hasta el momento, lee `Topic`, `Origin` y `Locus` del refinamiento,
++       analiza las definiciones del locus y enumera cada miembro como término o como método con su
++       signatura (`(string): Play`) representada simbólicamente. Un receptor con un tema
++       compuesto, o cuya raíz no registró ningún `Locus`, no ofrece nada.
++   entry .converter   un valor de Scala con una instancia de `Interoperable` se convierte en un literal `Foreign`
++       La `Conversion[value, Foreign of Topic from Ecosystem]` que permite pasar `t"hello"` donde
++       se espera un `Foreign from Typescript` de tema `string`, o ligar un `Wasm.Handle of
++       "tcp-socket"` como un `Foreign of "tcp-socket" from Wit` y después navegarlo. El valor se
++       transporta tal cual dentro de `Foreign.Expression.Literal`, y el tipo foráneo es el `Topic`
++       de la instancia. Fijar el ecosistema al `Origin` del receptor en `#applyDynamic` es lo que
++       permite a la conversión inferir sus parámetros de tipo, así que un literal `"…"` de tipo
++       `String` desnudo no es convertible donde sí lo es un `Text`: las instancias de C y de WIT
++       son para `Text`.
++   entry .Expression   el AST que construye una navegación: referencias, selecciones, aplicaciones, índices y literales
++       Un `enum` de siete casos. `Reference(name)` es una raíz, el tipo o valor foráneo indicado.
++       `Select(target, member, owner)` es una selección de miembro, que registra el tipo foráneo
++       `owner` del que se seleccionó, que usa un backend que necesita la disposición del tipo (el
++       evaluador de C) e ignora uno autodescriptivo. `Apply(target, arguments)` es una aplicación
++       de función; `Index(target, index)`, un acceso indexado a un valor de tipo array; y
++       `Literal(value)`, un operando de Scala transportado tal cual, como lo crea `.converter`.
+
+@ 0 3 0 00f4b00505f39e341d769fcdd35f97ec
++       `Construct(name, arguments)` es un valor nuevo del tipo foráneo indicado, y
++       `Record(names, values)`, un diccionario de valores con nombre. Lo que se hace con un valor
++       que puede estar ausente es un `Select` cuyo propietario es `Optional`.
+
+@ 0 7 0 1ef7b40b83554cbb024d41a06c9ee1b8
++       La lista de argumentos del caso `Apply` es una `List` de la biblioteca estándar, no la de
++       Soundness.
++   entry .perform   hace una navegación por su efecto, donde está escrita
++       Junto con `hold` y `recall`, lo escribe el compilador de un script citado para una navegación
++       que es una sentencia o que se liga a un nombre; no es para uso directo.
++   entry .hold   hace una navegación una sola vez, como un valor foráneo que retiene lo que produjo
++   entry .recall   un valor foráneo retenido, con el tipo foráneo de la navegación que lo creó
++   entry .Type   un tipo foráneo tal como lo describe un dialecto: con nombre, una unión o una aplicación genérica
+
+@ 0 25 0 1dc00415b1df710a177e8850fc8149c1
++   entry #updateDynamic   `foreign.member = value`: asigna a un atributo de un valor foráneo
++       A diferencia de una navegación, que se hace cuando se llama, una asignación se hace de
++       inmediato. El miembro debe ser un atributo que las definiciones no hagan de solo lectura, y
++       el valor se comprueba contra su tipo, como un argumento.
++   entry #narrow   `foreign.narrow["HTMLElement"]`: el valor como un tipo más concreto que puede ser
++       El tipo debe ser una de las alternativas del tipo del receptor, o uno que herede de una de
++       ellas. Nada comprueba que el valor sea de ese tipo cuando el programa se ejecuta.
++       Un valor que puede estar ausente puede seguir estándolo.
++   entry #present   si un valor que puede estar ausente está presente, como un booleano foráneo
++   entry #absent   si un valor que puede estar ausente está ausente, como un booleano foráneo
++   entry #or   un valor que puede estar ausente, u otro en su lugar
++       Un valor cuyo tipo las definiciones hacen que admita null tiene el tema `Optional[…]` del
++       tipo que es cuando está presente, y ningún miembro de ese tipo hasta que `or`, `let` o `lay`
++       dice qué se hace cuando está ausente. Un receptor que nunca está ausente es un error de compilación.
++   entry #let   lo que una función hace de un valor que puede estar ausente, donde está presente
++       El parámetro de la función se escribe con su tipo, el tipo foráneo del valor cuando está
++       presente. El resultado puede estar ausente a su vez.
++   entry #lay   lo que una función hace de un valor que puede estar ausente, u otro valor donde está ausente
++   entry #await   aquello con lo que se resuelve una promesa foránea, retenido como un valor foráneo
++       Solo puede escribirse donde la plataforma puede esperar, que en JavaScript es un bloque
++       `promise`, y no una función dentro de uno.
++   entry #map   una promesa de lo que una función hace del valor con el que se resuelve una promesa
++       El `then` de JavaScript: donde la función produce a su vez una promesa, el resultado es una
++       promesa de aquello con lo que esta se resuelve.
++   entry #recover   una promesa del valor con el que se resuelve una promesa, o de lo que una función hace de su fallo
+
+@ 0 3 0 155a1fd4fc3a09bc173813f080b43306
++   entry #writable   si puede asignarse a un campo: un atributo de WebIDL que no es `readonly`
++   entry #optional   cuántos de los últimos parámetros pueden omitirse
++   entry #alternatives   las demás signaturas de un miembro sobrecargado
+
+@ 0 1 0 0aacf57a4bda61ea184ddeaa2c1dbe86
++ entry .Constructible   registra que un valor foráneo se crea a partir de un valor de Scala, mediante el constructor de su tipo
+
+% 1 1 0 1504c3cc0b632e04093e99086b716639
+
+@ 0 5 0 02d7e7001046ba8d0d146cd13e9bdf70
++       `Cue is Constructible in Browser of "Event" by Text` dice que un `Cue` se entrega al
++       navegador como un `Event` nuevo, construido a partir de un `Text`. Donde un parámetro quiere
++       el tipo foráneo, el valor se pasa como la construcción, que se comprueba contra el
++       constructor que declaran las definiciones. Donde un parámetro quiere, en cambio, lo que es
++       el operando, el valor se pasa como su operando.
+
+% 2 1 0 0d5c0090fc4ddcc2170bdddbf2c78603
+
+% 3 1 0 0455d4ee55da2a42039218cf6ce00a86
+
+% 0 1 0 0f44b125dfff97020c4167d04503d532
+
+% 0 1 0 1417a84c7be727b81f5c231702651f1d
+
+% 0 1 0 1ad86e331aef86aa0dd83c9c8ba7bfbd
+
+% 0 1 0 0c1730e50ab68331032b05b6cde6e4cd
+
+% 1 1 0 037f37c3254cc70a16f206419ca76e07
+
+@ 0 2 0 10796aef47301e2707f69a598dfdc13d
++       Un valor que tiene una instancia de `Interoperable` que encaja con el parámetro se pasa
++       directamente, y solo se construye donde esta no encaja.
+
+% 1 1 0 0635dedf619958031418842487bbcb2d
+
+@ 0 3 0 1612f5455cfb526503d6fff8c540ae8e
++   entry .apply   `Constructible(_.name)`: una instancia a partir de la función que da el operando de un valor
++   entry #Self   el tipo de Scala del que trata la instancia
++   entry #operand   aquello a partir de lo cual se construye el valor foráneo
+
+@ 0 18 0 05c5dbdc84b3fdf11598678b39ea3598
++   entry .update   la macro que hay detrás de `Foreign#updateDynamic`
++   entry .narrowed   la macro que hay detrás de `Foreign#narrow`
++   entry .presence   la macro que hay detrás de `Foreign#present` y `Foreign#absent`
++   entry .otherwise   la macro que hay detrás de `Foreign#or`
++   entry .bound   la macro que hay detrás de `Foreign#let`
++   entry .laid   la macro que hay detrás de `Foreign#lay`
++   entry .await   la macro que hay detrás de `Foreign#await`
++   entry .chained   la macro que hay detrás de `Foreign#map` y `Foreign#recover`
++   entry .held   la macro que hay detrás de `Foreign.hold`
++   entry .recalled   la macro que hay detrás de `Foreign.recall`
++   entry .constructed   la macro que hay detrás de un valor foráneo nuevo, como `Browser.Event(…)`
++   entry .statics   la macro que hay detrás del objeto del nombre de un tipo foráneo, como `Browser.URL`
++   entry .async   la macro que hay detrás de un bloque `promise`
++   entry .ancestors   los tipos de los que hereda cada tipo foráneo, por nombre
++   entry .callbacks   la signatura de cada tipo de callback que declaran las definiciones
++   entry .constructors   el constructor de cada tipo foráneo que declara uno
++   entry .records   los miembros obligatorios de cada tipo de diccionario
++   entry .exposure   los ámbitos globales en los que se expone cada tipo foráneo
+
+@ 0 31 0 12c3a4959d70f0431e711df9a6b19b79
++   entry .apply   envuelve un valor portador como un `Js`
++   entry .as   el valor envuelto en su tipo portador: `js.as[String]`
++       Una extensión sobre `Js`; una conversión de tipo no comprobada, así que el portador debe
++       ser el que nombra el códec.
++   entry .s8Encodable   `S8` cruza como un `Byte`
++   entry .s8Decodable   un `S8` leído de un `Byte`
++   entry .s16Encodable   `S16` cruza como un `Short`
++   entry .s16Decodable   un `S16` leído de un `Short`
++   entry .s32Encodable   `S32` cruza como un `Int`
++   entry .s32Decodable   un `S32` leído de un `Int`
++   entry .u8Encodable   `U8` cruza como un `Byte`, por sus bits
++   entry .u8Decodable   un `U8` leído de los bits de un `Byte`
++   entry .u16Encodable   `U16` cruza como un `Short`, por sus bits
++   entry .u16Decodable   un `U16` leído de los bits de un `Short`
++   entry .u32Encodable   `U32` cruza como un `Int`, por sus bits
++   entry .u32Decodable   un `U32` leído de los bits de un `Int`
++   entry .intEncodable   `Int` cruza tal cual
++   entry .intDecodable   un `Int` leído tal cual
++   entry .doubleEncodable   `Double` cruza tal cual
++   entry .doubleDecodable   un `Double` leído tal cual
++   entry .boolEncodable   `Boolean` cruza tal cual
++   entry .boolDecodable   un `Boolean` leído tal cual
++   entry .textEncodable   `Text` cruza como un `String`
++   entry .textDecodable   un `Text` leído de un `String`
++   entry .unitDecodable   un `Unit` leído de cualquier cosa: el resultado de una llamada hecha por su efecto
++   entry .foreignEncodable   un `Foreign` cruza como el valor de JavaScript que contiene
++   entry .foreignDecodable   un `Foreign` leído como el propio valor de JavaScript
++   entry .optionalEncodable   un `Optional` cruza como su valor, o como `null` donde es `Unset`
++   entry .optionalDecodable   un `Optional` leído de un valor que puede ser `null` o `undefined`
++   entry .urlEncodable   una dirección cruza como su texto
++   entry .urlDecodable   una dirección leída del texto de un valor de JavaScript, como una `URL`
++   entry #value   el valor portador envuelto, sin tipo

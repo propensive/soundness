@@ -1,0 +1,193 @@
+jiku 2 language
+
+@ 0 26 0 0f17dbca7d206099129c2a403325f611
++     - `xenophile.core`: `Foreign`, `Interface`, `Ecosystem`, `Dialect`, `Prototype`,
++       `Interoperable`, `Constructible`, `Materializer`, `call`. 플랫폼 중립적입니다. JVM, Scala.js, Scala
++       Native용으로 컴파일되며, 어떤 생태계에도 어떤 백엔드에도 의존하지 않습니다(둘 다
++       컴파일 타임에 `Ecosystem`이 기록한 이름으로 리플렉션을 통해 도달함).
++     - `xenophile.cffi`: C 프런트엔드입니다. `Interoperable` 마커를 가진 `Native` 생태계,
++       `CHeader` 파서와 방언, 그리고 불투명한 원시 포인터인 `Address`. 플랫폼 중립적입니다.
++     - `xenophile.native`: C를 위한 JVM 백엔드입니다. `PanamaInvoke`, 그리고 Panama 기반의
++       `ForeignLibrary`(라이브러리 불러오기와 심볼 해석)와 `ForeignBuffer`(수동으로 관리하는
++       외부 메모리).
++     - `xenophile.scalanative`: C를 위한 Scala Native 백엔드인 `NativeInvoke`, 그리고
++       `dlopen`/`dlsym`과 `malloc` 위에서 같은 표면을 제공하는 `ForeignLibrary`와
++       `ForeignBuffer`의 Scala Native 쌍둥이. 빌드는 `xenophile.native` *또는*
++       `xenophile.scalanative`에 의존하며, 결코 둘 다에 의존하지 않습니다. C 생태계는 둘 다
++       이름으로 지정하며 `call`은 찾은 쪽을 씁니다.
++     - `xenophile.wit`와 `xenophile.wasm`: `Wit` 생태계와 `WitDialect`, 그리고 Wasm 백엔드인
++       `WasmInvoke`, 코덱을 가진 `Wasm` 마셜링 형태, WIT 리소스, 변형, 결과를 위한
++       `Wasm.Handle`, `Wasm.Case`, `Wasm.Variant`, `Wasm.Error`.
++     - `xenophile.typescript`, `xenophile.webidl`, `xenophile.js`: 방언을 가진 `Typescript`와
++       `WebIdl` 생태계, 그리고 둘이 공유하는 Scala.js 백엔드인 `Js` 형태를 가진 `JsInvoke`.
++     - `xenophile.kotlin`: 파일이 아니라 컴파일 클래스패스의 클래스 파일에서 선언을 읽는
++       `KotlinDialect`를 가진 `Kotlin` 생태계, `KotlinInvoke`, 그리고 살아 있는 Kotlin 또는
++       Java 값을 감싸 `make[kotlin.text.Regex](t"[0-9]+")`가 정적으로 타입이 정해진 직접 JVM
++       호출로 탐색되게 하는 `Facade`. `companion`, `singleton`, `enumEntry`는 다른 종류의
++       Kotlin 선언에 도달합니다.
+
+@ 0 30 0 0a6703a508961b671f80cacf61e9fe63
++       다른 `inline` 정의 안에서는 지연된 전개 때문에 세분화가 암시적으로 남을 수 있습니다.
++       `Foreign["tcp-create-socket", Wit].asInstanceOf[Foreign of "tcp-create-socket" from Wit]`
++       처럼 루트를 명시적 타입 표기와 함께 `val`에 묶으면 세분화가 고정되어, 인자 변환이 자신의
++       생태계를 해석할 수 있습니다.
++   entry .make   `Expression`을 세분화 없이 `Foreign`으로 감쌈
++       `Foreign.make(expression)`은 매크로가 스플라이스하는 평범한 생성자입니다. 그 결과
++       타입은 맨 `Foreign`이므로, 탐색하는 대신 표현식을 직접 구성하는 코드를 위한 것입니다.
++   entry .completions   완성 엔진을 위한, 수신자의 외부 타입의 멤버들
++       `prophesy.Completable`을 통해 리플렉션으로 호출됩니다. 수신자의 `TypeRepr`와 지금까지
++       입력된 접두사를 받아, 세분화에서 `Topic`, `Origin`, `Locus`를 읽고, 그 위치의 정의를
++       파싱하며, 각 멤버를 항이나 메서드로 나열하고 그 시그니처(`(string): Play`)를 기호로
++       렌더링합니다. 복합 토픽을 가진 수신자나, 루트가 `Locus`를 기록하지 않은 수신자는
++       아무것도 제공하지 않습니다.
++   entry .converter   `Interoperable` 인스턴스가 있는 Scala 값을 `Foreign` 리터럴로 변환함
++       토픽이 `string`인 `Foreign from Typescript`가 기대되는 곳에 `t"hello"`를 전달하거나,
++       `Wasm.Handle of "tcp-socket"`을 `Foreign of "tcp-socket" from Wit`로 묶은 뒤 탐색할 수
++       있게 하는 `Conversion[value, Foreign of Topic from Ecosystem]`입니다. 값은
++       `Foreign.Expression.Literal` 안에 그대로 실리며, 외부 타입은 인스턴스의 `Topic`입니다.
++       `#applyDynamic`에서 생태계를 수신자의 `Origin`으로 고정하는 것이 변환이 자신의 타입
++       매개변수를 추론할 수 있게 해 주므로, `Text`가 변환되는 곳에서 맨 `"…"` `String`
++       리터럴은 변환되지 않습니다. C와 WIT 인스턴스는 `Text`를 위한 것입니다.
++   entry .Expression   탐색이 구성하는 AST: 참조, 선택, 적용, 인덱스, 리터럴
++       일곱 케이스를 가진 `enum`입니다. `Reference(name)`은 루트, 즉 이름이 지정된 외부
++       타입이나 값입니다. `Select(target, member, owner)`는 멤버 선택이며, 선택이 이루어진
++       외부 타입 `owner`를 기록합니다. 타입의 레이아웃이 필요한 백엔드(C 평가기)는 이를 쓰고,
++       스스로를 기술하는 백엔드는 무시합니다. `Apply(target, arguments)`는 함수 적용,
++       `Index(target, index)`는 배열 타입 값에 대한 인덱스 접근, `Literal(value)`는
++       `.converter`가 만드는 대로 그대로 실린 Scala 피연산자입니다.
+
+@ 0 3 0 00f4b00505f39e341d769fcdd35f97ec
++       `Construct(name, arguments)`는 이름이 지정된 외부 타입의 새 값이고,
++       `Record(names, values)`는 이름 있는 값들의 딕셔너리입니다. 없을 수도 있는 값에 대해
++       하는 일은 owner가 `Optional`인 `Select`입니다.
+
+@ 0 7 0 1ef7b40b83554cbb024d41a06c9ee1b8
++       `Apply` 케이스의 인자 목록은 Soundness의 것이 아니라 표준 라이브러리의 `List`입니다.
++   entry .perform   탐색을 작성된 자리에서 그 효과를 위해 수행함
++       `hold`, `recall`과 함께, 인용된 스크립트의 컴파일러가 문장이거나 이름에 묶인 탐색을 위해
++       작성합니다. 직접 쓰기 위한 것이 아닙니다.
++   entry .hold   탐색을 한 번 수행하여, 그것이 돌려준 것을 보관하는 외부 값으로 만듦
++   entry .recall   보관된 외부 값을, 그것을 만든 탐색의 외부 타입으로
++   entry .Type   방언이 보고하는 외부 타입: 이름 있는 타입, 유니언, 또는 제네릭 적용
+
+@ 0 25 0 1dc00415b1df710a177e8850fc8149c1
++   entry #updateDynamic   `foreign.member = value`: 외부 값의 속성에 대입함
++       호출될 때 수행되는 탐색과 달리, 대입은 즉시 수행됩니다. 멤버는 정의가 읽기 전용으로
++       만들지 않은 속성이어야 하며, 값은 인자처럼 그 타입에 대해
++       검사됩니다.
++   entry #narrow   `foreign.narrow["HTMLElement"]`: 값을, 그것이 될 수 있는 더 구체적인 타입으로
++       그 타입은 수신자 타입의 대안 중 하나이거나, 그중 하나를 상속하는 타입이어야 합니다.
++       프로그램이 실행될 때 값이 그 타입인지는 아무것도 검사하지 않습니다.
++       없을 수도 있는 값은 여전히 없을 수 있습니다.
++   entry #present   없을 수도 있는 값이 있는지 여부, 외부 불리언으로
++   entry #absent   없을 수도 있는 값이 없는지 여부, 외부 불리언으로
++   entry #or   없을 수도 있는 값, 또는 그 자리를 대신하는 다른 값
++       정의가 nullable로 만든 타입의 값은 토픽이 값이 있을 때의 타입에 대한 `Optional[…]`이며,
++       `or`, `let` 또는 `lay`가 값이 없을 때 무엇을 할지 알려 주기 전까지는 그 타입의 멤버가
++       없습니다. 결코 없을 수 없는 수신자는 컴파일 오류입니다.
++   entry #let   없을 수도 있는 값이 있을 때, 함수가 그 값으로 만드는 것
++       함수의 매개변수는 그 타입, 즉 값이 있을 때의 외부 타입과 함께 작성합니다.
++       결과 자체도 없을 수 있습니다.
++   entry #lay   함수가 없을 수도 있는 값으로 만드는 것, 또는 값이 없을 때의 다른 값
++   entry #await   외부 프로미스가 확정되는 값, 외부 값으로 보관됨
++       플랫폼이 기다릴 수 있는 곳에서만 쓸 수 있으며, JavaScript에서 그곳은 `promise` 블록이고,
++       그 안의 함수는 아닙니다.
++   entry #map   프로미스가 확정되는 값으로 함수가 만드는 것의 프로미스
++       JavaScript의 `then`입니다. 함수가 스스로 프로미스를 돌려주는 곳에서, 결과는 그 프로미스가
++       확정되는 값의 프로미스입니다.
++   entry #recover   프로미스가 확정되는 값의 프로미스, 또는 함수가 그 실패로 만드는 것의 프로미스
+
+@ 0 3 0 155a1fd4fc3a09bc173813f080b43306
++   entry #writable   필드에 대입할 수 있는지 여부: `readonly`가 아닌 WebIDL 속성
++   entry #optional   마지막 매개변수 중 몇 개를 생략할 수 있는지
++   entry #alternatives   오버로드된 멤버의 다른 시그니처들
+
+@ 0 1 0 0aacf57a4bda61ea184ddeaa2c1dbe86
++ entry .Constructible   외부 값이 그 타입의 생성자로 Scala 값에서 만들어진다는 것을 기록함
+
+% 1 1 0 1504c3cc0b632e04093e99086b716639
+
+@ 0 5 0 02d7e7001046ba8d0d146cd13e9bdf70
++       `Cue is Constructible in Browser of "Event" by Text`는 `Cue`가 `Text`로부터 생성된 새
++       `Event`로 브라우저에 주어진다는 것을 알려 줍니다. 매개변수가 그 외부 타입을 원하는
++       곳에서는 값이 생성으로 전달되며, 이는 정의가 선언하는 생성자에 대해
++       검사됩니다. 매개변수가 그 대신 피연산자와 같은 것을 원하는 곳에서는 값이 그
++       피연산자로 전달됩니다.
+
+% 2 1 0 0d5c0090fc4ddcc2170bdddbf2c78603
+
+% 3 1 0 0455d4ee55da2a42039218cf6ce00a86
+
+% 0 1 0 0f44b125dfff97020c4167d04503d532
+
+% 0 1 0 1417a84c7be727b81f5c231702651f1d
+
+% 0 1 0 1ad86e331aef86aa0dd83c9c8ba7bfbd
+
+% 0 1 0 0c1730e50ab68331032b05b6cde6e4cd
+
+% 1 1 0 037f37c3254cc70a16f206419ca76e07
+
+@ 0 2 0 10796aef47301e2707f69a598dfdc13d
++       매개변수에 맞는 `Interoperable` 인스턴스가 있는 값은 직접 전달되며, 그것이 맞지 않는
++       곳에서만 생성됩니다.
+
+% 1 1 0 0635dedf619958031418842487bbcb2d
+
+@ 0 3 0 1612f5455cfb526503d6fff8c540ae8e
++   entry .apply   `Constructible(_.name)`: 값의 피연산자를 주는 함수로 만든 인스턴스
++   entry #Self   인스턴스가 다루는 Scala 타입
++   entry #operand   외부 값이 무엇으로부터 생성되는지
+
+@ 0 18 0 05c5dbdc84b3fdf11598678b39ea3598
++   entry .update   `Foreign#updateDynamic` 뒤에 있는 매크로
++   entry .narrowed   `Foreign#narrow` 뒤에 있는 매크로
++   entry .presence   `Foreign#present`와 `Foreign#absent` 뒤에 있는 매크로
++   entry .otherwise   `Foreign#or` 뒤에 있는 매크로
++   entry .bound   `Foreign#let` 뒤에 있는 매크로
++   entry .laid   `Foreign#lay` 뒤에 있는 매크로
++   entry .await   `Foreign#await` 뒤에 있는 매크로
++   entry .chained   `Foreign#map`과 `Foreign#recover` 뒤에 있는 매크로
++   entry .held   `Foreign.hold` 뒤에 있는 매크로
++   entry .recalled   `Foreign.recall` 뒤에 있는 매크로
++   entry .constructed   `Browser.Event(…)` 같은 새 외부 값 뒤에 있는 매크로
++   entry .statics   `Browser.URL` 같은 외부 타입 이름의 객체 뒤에 있는 매크로
++   entry .async   `promise` 블록 뒤에 있는 매크로
++   entry .ancestors   각 외부 타입이 상속하는 타입들, 이름으로
++   entry .callbacks   정의가 선언하는 각 콜백 타입의 시그니처
++   entry .constructors   생성자를 선언하는 각 외부 타입의 생성자
++   entry .records   각 딕셔너리 타입의 필수 멤버
++   entry .exposure   각 외부 타입이 노출되는 전역 스코프들
+
+@ 0 31 0 12c3a4959d70f0431e711df9a6b19b79
++   entry .apply   캐리어 값을 `Js`로 감쌈
++   entry .as   감싼 값을 그 캐리어 타입으로: `js.as[String]`
++       `Js`에 대한 확장 메서드입니다. 검사하지 않는 캐스트이므로, 캐리어는 코덱이 지정한 것이어야 합니다.
++   entry .s8Encodable   `S8`은 `Byte`로 건넘
++   entry .s8Decodable   `Byte`에서 읽은 `S8`
++   entry .s16Encodable   `S16`은 `Short`로 건넘
++   entry .s16Decodable   `Short`에서 읽은 `S16`
++   entry .s32Encodable   `S32`는 `Int`로 건넘
++   entry .s32Decodable   `Int`에서 읽은 `S32`
++   entry .u8Encodable   `U8`은 비트 그대로 `Byte`로 건넘
++   entry .u8Decodable   `Byte`의 비트에서 읽은 `U8`
++   entry .u16Encodable   `U16`은 비트 그대로 `Short`로 건넘
++   entry .u16Decodable   `Short`의 비트에서 읽은 `U16`
++   entry .u32Encodable   `U32`는 비트 그대로 `Int`로 건넘
++   entry .u32Decodable   `Int`의 비트에서 읽은 `U32`
++   entry .intEncodable   `Int`는 그 자체로 건넘
++   entry .intDecodable   그 자체로 읽은 `Int`
++   entry .doubleEncodable   `Double`은 그 자체로 건넘
++   entry .doubleDecodable   그 자체로 읽은 `Double`
++   entry .boolEncodable   `Boolean`은 그 자체로 건넘
++   entry .boolDecodable   그 자체로 읽은 `Boolean`
++   entry .textEncodable   `Text`는 `String`으로 건넘
++   entry .textDecodable   `String`에서 읽은 `Text`
++   entry .unitDecodable   무엇에서든 읽은 `Unit`: 효과를 위해 수행한 호출의 결과
++   entry .foreignEncodable   `Foreign`은 그것이 보관한 JavaScript 값으로 건넘
++   entry .foreignDecodable   JavaScript 값 자체로 읽은 `Foreign`
++   entry .optionalEncodable   `Optional`은 그 값으로, `Unset`이면 `null`로 건넘
++   entry .optionalDecodable   `null`이나 `undefined`일 수 있는 값에서 읽은 `Optional`
++   entry .urlEncodable   주소는 그 텍스트로 건넘
++   entry .urlDecodable   `URL` 같은 JavaScript 값의 텍스트에서 읽은 주소
++   entry #value   감싼 캐리어 값, 타입 없음
