@@ -65,93 +65,46 @@ object Optimizer:
     val settings = staging.Compiler.Settings.make(None, options)
     staging.Compiler.make(runtimeClass(this).getClassLoader.nn)(using settings)
 
-  // The same map, read through a perfect hash of its keys; or the map as it was, if it has
-  // too few entries to gain, or no perfect hash of its keys was found, or its keys are of no
-  // kind that has one. Those kinds are two. A map which keeps its keys by an exact
-  // `Discernible` of its own (an enumeration's, or a record's of one small field) is hashed by
-  // the word that instance gives each key. Any other map must have keys that are all texts,
-  // all `Int`s, all `Long`s or all `Char`s.
-  def optimize[key, value](map: Map[key, value]): Map[key, value] =
-    val words = if Map.size(map) > 4 then Map.words(map) else null
-    if words == null then universal(map) else discerned(map, words)
 
-  // A map whose keys its own exact instance tells apart, by the words of those keys: a read
-  // asks the instance for its key's word, computes the slot, and compares two `Long`s.
-  private def discerned[key, value](map: Map[key, value], words: scala.Array[Long])
+  // The same map, read through a perfect hash of its keys; or the map as it was, if it has too
+  // few entries to gain, or its keys are kept by no instance that can be found (see
+  // `Map.discernible`), or no perfect hash of them was found. Keys kept by an exact instance
+  // (an enumeration's, a number's, or a record's of one small field) are hashed by the words it
+  // gives them, and a read compares two `Long`s; keys kept by any other (a text's, or a record's
+  // of more than one word) by their digests, or their hashes under a seed found to separate
+  // them, and a read which matches one is confirmed by the instance.
+  def optimize[key, value](map: Map[key, value]): Map[key, value] =
+    val instance = if Map.size(map) > 4 then Map.discernible(map) else null
+    if instance == null then map else laid(map, instance)
+
+  private def laid[key, value](map: Map[key, value], instance: key is Discernible)
   :   Map[key, value] =
 
-    val count = Map.size(map)
-    val hash = PerfectHash.search(words, 1)
+    val discernible = scala.Universal.cast[Any is Discernible](instance)
+    val keys = scala.collection.immutable.List.from(Set.iterator(Map.keys(map)))
 
-    if hash == null then map else
-      type Exact = Discernible.Exact[Any]
+    PerfectMap.search(keys, discernible) match
+      case None =>
+        map
 
-      type Maker =
-        (scala.Array[Any], scala.Array[Long], Int, scala.Array[Int], Exact)
-        =>  PerfectMap.Worded[Any, Any]
+      case Some((seed, _, hash)) =>
+        val count = Map.size(map)
 
-      val compilation: java.util.concurrent.Callable[Maker] = () =>
-        given staging.Compiler = compiler
+        type Maker = (PerfectMap.Layout, Any is Discernible) => PerfectMap[Any, Any]
 
-        staging.run:
-          ' {
-              ( slots:  scala.Array[Any],
-                words:  scala.Array[Long],
-                count:  Int,
-                table:  scala.Array[Int],
-                policy: Exact ) =>
-                new PerfectMap.Worded[Any, Any](slots, words, count, table, policy):
-                  def locate(word: Long, table: scala.Array[Int]): Int =
-                    ${PerfectMap.discerning(hash, 'word)('table)}
-            }
+        val compilation: java.util.concurrent.Callable[Maker] = () =>
+          given staging.Compiler = compiler
 
-      val make: Maker = worker.submit(compilation).nn.get().nn
-      val table: scala.Array[Int] = scala.Universal.cast[scala.Array[Int]](hash.table)
+          staging.run:
+            ' {
+                (layout: PerfectMap.Layout, kept: Any is Discernible) =>
+                  ${PerfectMap.generate[Any, Any](discernible, seed, hash, 'layout, 'kept)}
+              }
 
-      Map.discerned(map, hash.capacity): (slots, words, policy) =>
-        scala.Universal.cast[PerfectMap.Worded[key, value]]:
-          make(slots, words, count, table, scala.Universal.cast[Exact](policy))
+        val make: Maker = worker.submit(compilation).nn.get().nn
 
-  private def universal[key, value](map: Map[key, value]): Map[key, value] =
-    val count = Map.size(map)
-    val iterator = Set.iterator(Map.keys(map))
-    val words = new scala.Array[Long](count)
-    var kinds: PerfectMap.Kind | Null = null
-    var uniform = count > 4
-    var position = 0
+        Map.discerned(map, hash.capacity, instance): (slots, words, kept) =>
+          val layout = PerfectMap.Layout(slots, words, count, hash.table)
 
-    // Bounded by the map's keys.
-    while uniform && iterator.hasNext do
-      val key: Any = iterator.next()
-      val found = PerfectMap.kind(key)
-      if position == 0 then kinds = found
-
-      if found == null || found != kinds then uniform = false
-      else words(position) = PerfectMap.word(key)
-
-      position += 1
-
-    val keyed = kinds
-    val hash = if uniform && keyed != null then PerfectHash.search(words, 1) else null
-
-    if hash == null || keyed == null then map else
-      // The displacement table is handed to the generated class, not written into it: as a
-      // literal, a table for a large map would overflow the JVM's limit on a method's size.
-      type Maker = (scala.Array[Any], Int, scala.Array[Int]) => PerfectMap.Universal[Any, Any]
-
-      val compilation: java.util.concurrent.Callable[Maker] = () =>
-        given staging.Compiler = compiler
-
-        staging.run:
-          ' {
-              (slots: scala.Array[Any], count: Int, table: scala.Array[Int]) =>
-                new PerfectMap.Universal[Any, Any](slots, count, table):
-                  def locate(key: Any, table: scala.Array[Int]): Int =
-                    ${PerfectMap.indexing(keyed, hash, 'key)('table)}
-            }
-
-      val make: Maker = worker.submit(compilation).nn.get().nn
-      val table: scala.Array[Int] = Universal.cast[scala.Array[Int]](hash.table)
-
-      Map.perfect(map, hash.capacity): slots =>
-        Universal.cast[PerfectMap.Universal[key, value]](make(slots, count, table))
+          scala.Universal.cast[PerfectMap[key, value]]:
+            make(layout, scala.Universal.cast[Any is Discernible](kept))

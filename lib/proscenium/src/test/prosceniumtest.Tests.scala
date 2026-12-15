@@ -99,39 +99,11 @@ def tableOf(collection: Any): AnyRef = scala.Universal.cast[Matchable](collectio
 
 def layout(collection: Any): Text = runtimeClass(tableOf(collection)).getSimpleName.nn.tt
 
-// A perfect hash for texts which are numbers written out, as many as its table has slots:
-// each is its own slot. Any other text is sent to the first slot, where it is not found.
-final class Numbered[+value]
-  ( slots: scala.Array[Any]^{}, count: Int, table: scala.Array[Int]^{} )
-extends proscenium.PerfectMap.Universal[Text, value](slots, count, table):
-  def locate(key: Any, table: scala.Array[Int]): Int =
-    scala.Universal.cast[Matchable](key) match
-      case text: String =>
-        var index = 0
-        var number = 0
-        var sound = text.length > 0 && text.length < 9
-
-        while sound && index < text.length do
-          val digit = text.charAt(index) - '0'
-          if digit < 0 || digit > 9 then sound = false else number = number*10 + digit
-          index += 1
-
-        if sound && number < table.length then number else 0
-
-      case _ =>
-        -1
-
 // A perfect map whose hash is interpreted rather than generated, which is enough to test how it
 // is read: the hash was found over the digests of its keys, and is run over one word at a time.
 final class Interpreted[key, +value]
-  ( slots:       scala.Array[Any]^{},
-    words:       scala.Array[Long]^{},
-    count:       Int,
-    hash:        PerfectHash,
-    discernible: key is Discernible )
-extends proscenium.PerfectMap.Digested[key, value]
-  ( slots, words, count, proscenium.PerfectMap.tabled(), discernible, 0L ):
-
+  ( layout: proscenium.PerfectMap.Layout, hash: PerfectHash, discernible: key is Discernible )
+extends proscenium.PerfectMap.Digested[key, value](layout, discernible, 0L):
   def locate(word: Long, table: scala.Array[Int]): Int = hash.slot(scala.Array(word), 0)
 
 object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"):
@@ -1732,23 +1704,25 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           map(index*7919 - 3) = index*3
           index += 1
 
-      def perfect(from: Int, until: Int): Map[Text, Int] =
-        val plain = filled(from, until)(numeral)
+      // A map read through a perfect hash of its keys' digests, by the instance it keeps them by.
+      def interpreted[key: Discernible as instance](from: Int, until: Int)(key: Int => key)
+      :   Map[key, Int] =
 
-        if until == 0 then plain else
-          val table: scala.Array[Int]^{} = proscenium.PerfectMap.tabled(scala.Seq.fill(until)(0)*)
-          Map.perfect(plain, until) { slots => new Numbered[Int](slots, until - from, table) }
-
-      // Roles, which their derived instance keeps, read through a perfect hash of their digests.
-      def digested(from: Int, until: Int): Map[Role, Int] =
-        val plain = filled(from, until) { index => Role("Lear", index) }
-        val instance = summon[Role is Discernible]
-        val digests = scala.Array.tabulate(until - from) { index => instance.digest(Role("Lear", from + index)) }
+        val plain = filled(from, until)(key)
+        val digests = scala.Array.tabulate(until - from) { index => instance.digest(key(from + index)) }
         val hash = if until == from then null else PerfectHash.search(digests, 1)
 
         if hash == null then plain else
-          Map.discerned(plain, hash.capacity): (slots, words, discernible) =>
-            new Interpreted[Role, Int](slots, words, until - from, hash, discernible)
+          Map.discerned(plain, hash.capacity, instance): (slots, words, discernible) =>
+            val layout =
+              proscenium.PerfectMap.Layout(slots, words, until - from, proscenium.PerfectMap.tabled())
+
+            new Interpreted[key, Int](layout, hash, discernible)
+
+      def perfect(from: Int, until: Int): Map[Text, Int] = interpreted(from, until)(numeral)
+
+      def digested(from: Int, until: Int): Map[Role, Int] =
+        interpreted(from, until) { index => Role("Lear", index) }
 
       def checked[key]
         ( name: Text, key: Int -> key )
@@ -1843,7 +1817,7 @@ object Tests extends Suite("prelude-consumer", m"Proscenium consumer-view tests"
           layout(filled(0, 64) { index => Role("Lear", index) }), layout(perfect(0, 64)),
           layout(digested(0, 64)), layout(Ledger(1 -> 2)) )
       . assert:
-          _ == ( t"IntInt", t"FlatMap", t"FlatMap", t"DiscernedMap", t"Numbered", t"Interpreted",
+          _ == ( t"IntInt", t"FlatMap", t"FlatMap", t"DiscernedMap", t"Interpreted", t"Interpreted",
                  t"OrderedTable" )
 
       def ordered(from: Int, until: Int): Ledger[Text, Int] = Ledger.build[Text, Int]: ledger =>

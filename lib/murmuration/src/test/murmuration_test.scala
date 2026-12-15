@@ -61,6 +61,9 @@ case class Verse(number: Int) derives Discernible
 // An element which only its derived instance finds again, when its weight is not a number.
 case class Burden(pounds: Double) derives Discernible
 
+// Keys kept by a derived instance of more than one word, which a perfect map reads by digest.
+case class Speech(speaker: Text, line: Int) derives Discernible
+
 object Miscounted:
   given traversable: Miscounted is Traversable by Int =
     elements => Iterator.from(List.iterator(elements.elements))
@@ -1097,7 +1100,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       // Whether a map is read through a perfect hash: the one thing here that only its
       // runtime class can say.
       def perfect[key, value](map: Map[key, value]): Boolean =
-        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap.Universal[?, ?]]
+        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap[?, ?]]
 
       test(m"an optimized map of texts is read through a perfect hash"):
         perfect(optimized)
@@ -1151,6 +1154,45 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
         (perfect(ages), ages.at(3L), ages.at(7L))
       . assert(_ == (true, 30, Unset))
+
+      test(m"an optimized map of texts is read by their digests"):
+        scala.Universal.cast[Matchable](optimized).isInstanceOf[proscenium.PerfectMap.Digested[?, ?]]
+      . assert(_ == true)
+
+      test(m"an optimized map of integers is read by their words"):
+        val ranks = Map(1 -> t"one", 2 -> t"two", 3 -> t"three", 4 -> t"four", 5 -> t"five").optimize
+        (scala.Universal.cast[Matchable](ranks).isInstanceOf[proscenium.PerfectMap.Worded[?, ?]], ranks.at(2))
+      . assert(_ == (true, t"two"))
+
+      // "Aa" and "BB" have the same hash code, as do "AaAa", "AaBB", "BBAa" and "BBBB".
+      test(m"texts with the same hash code are optimized by a seeded hash"):
+        val same =
+          Map(t"Aa" -> 1, t"BB" -> 2, t"AaAa" -> 3, t"AaBB" -> 4, t"BBAa" -> 5, t"BBBB" -> 6)
+
+        val fast = same.optimize
+
+        ( perfect(fast),
+          scala.Universal.cast[proscenium.PerfectMap.Digested[Text, Int]](fast).seed != 0L,
+          same.all { entry => fast.at(entry(0)) == entry(1) },
+          fast.at(t"AaAb"),
+          fast == same )
+      . assert(_ == (true, true, true, Unset, true))
+
+      test(m"a map of records of more than one word is optimized by their digests"):
+        val speeches: Map[Speech, Int] = Map.build[Speech, Int]: map =>
+          var line = 0
+
+          while line < 200 do
+            map(Speech(if line%2 == 0 then t"Lear" else t"Fool", line)) = line*3
+            line += 1
+
+        val fast = speeches.optimize
+
+        ( scala.Universal.cast[Matchable](fast).isInstanceOf[proscenium.PerfectMap.Digested[?, ?]],
+          speeches.all { entry => fast.at(entry(0)) == entry(1) },
+          fast.at(Speech(t"Lear", 1)),
+          fast == speeches )
+      . assert(_ == (true, true, Unset, true))
 
       test(m"a map of four entries is left as it was"):
         perfect(Map(t"Lear" -> 80, t"Kent" -> 48, t"Edgar" -> 28, t"Oswald" -> 33).optimize)
