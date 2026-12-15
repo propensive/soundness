@@ -1,5 +1,0 @@
-jiku 2 language
-
-!       val list = Syntax.Simple(Designator(t"scala.collection.immutable.List"))
-@ 0 1 0 08a210f427f5da1c0dcfd79551228b1f
-+       val list = Syntax.Simple(Designator(t"scala.collection.immutable.List"))

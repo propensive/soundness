@@ -1,5 +1,0 @@
-jiku 2 language
-
-!       `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`, `Deliverable`, `Edge`, `Toolchain.Tool`,
-@ 0 1 0 04fc15a50727f4081ee9a9e96db333ee
-+       `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`, `Deliverable`, `Edge`, `Toolchain.Tool`,

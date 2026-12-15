@@ -3,7 +3,7 @@ jiku 2 language
 !       The grid-backed members it shares with the roots — `width`, `height`, `move`, `put`
 !       (for `Text` or `Teletype`, so color survives), `clear`, `clearLine`, `invalidate`
 !       and `render`, which reads the grid back as plain text with rows joined by newlines —
-!       are inherited from the common surface. A `FlowExtent` over a `Board.Terminal` is the
+!       are inherited from the common surface. A `FlowExtent` over a `TerminalBoard` is the
 !       root the tests paint into and read back with `render`.
 !   refer ultimatum.Extent
 !   refer ultimatum.paint

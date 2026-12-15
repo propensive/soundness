@@ -15,9 +15,7 @@ jiku 2 release
 @ 0 1 0 1fbc0d4cc0a8a8fd1fdd70268abe5efb
 +       A `Date.Endianness`, one of the four parts `Timestamp.dateShowable`, `Anniversary.showable`
 
-@ 0 7 0 0196244dfd1cef721c8fb134587f027d
-
-@ 0 7 0 00728fb9ab4681a31815a649409a18b6
+@ 0 14 0 0604403200cd3d090a4b3cc3fabab99f
 
 @ 0 1 0 09fba0ac4ddbca1700ba0d8caa810fc7
 +     entry .showable   `14 March` or `March 14`, from the `Date.Endianness`, `Months` and `Date.Separation` in scope

@@ -53,10 +53,8 @@ jiku 2 release
 @ 0 1 0 139b47218ede64c9120c81e623c284b9
 +         the `Pcm.Flag.Chunk` size; the line is stopped and closed when the block ends.
 
-@ 0 1 0 01be2b1e25040d540731e03f7db5e812
+@ 0 2 0 0da166f66f6628671c86443e74ebac5d
 +         `Self = Audio.Feed`, `Form = Pcm across layout`, `Operand = Pcm.Flag`, `Result =
-
-@ 0 1 0 0b968aa54d8071af0f481313de8207b9
 +         PcmInput[layout]`. Made by `.feedOpenable` from the `Audio.ChannelLayout` and the
 
 @ 0 1 0 1dd26143d91586db121c176f16ba6267

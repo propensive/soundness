@@ -40,10 +40,8 @@ jiku 2 release
 @ 0 1 0 0ec307c76063478205e15fe3e99099a0
 +       the `Syntax.Imports` a rendering abbreviates against. In `delicious.scala`.
 
-@ 0 1 0 10481c013d965c211e512b4f0987d478
+@ 0 2 0 079ecce4701029a9093ec258f4b9db17
 +       val placeholder = Placeholder(0, Placeholder.Kind.LocalType, t"Local", 0, Unset, t"Bad.Local")
-
-@ 0 1 0 12b3513a81ea8f6d1f36f999290ec088
 +       val list = Syntax.Simple(Syntax.Designator(t"scala.collection.immutable.List"))
 
 @ 0 3 0 105293a2e94a3f7b0d51eae1597a9685
