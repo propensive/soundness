@@ -47,8 +47,7 @@ import symbolism.*
 import turbulence.*
 import vacuous.*
 import zephyrine.*
-import Pty.Error.Reason, Reason.*
-import Pty.Style
+import yossarian.internal.Style
 
 object Pty:
   // The packed style of one cell: colours, defaults and attribute bits in a `Long`. Opaque in
@@ -123,6 +122,8 @@ object Pty:
       pending:            Text    = t"" )
 
 case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
+  import Pty.Error.Reason.*
+
   // The lazy view of the reply relay: the chain pulls records as it is forced.
   def stream: Chain[Text] = output.chain
 
