@@ -35,15 +35,18 @@ package exoskeleton
 import ambience.*
 import anticipation.*
 import aperture.*
+import aviation.*
 import contingency.*
 import fulminate.*
 import galilei.*
 import gossamer.*
 import nomenclature.*
 import prepositional.*
+import revolution.*
 import serpentine.*
 import spectacular.*
 import turbulence.*
+import urticose.*
 import vacuous.*
 import virility.*
 
@@ -54,6 +57,49 @@ import filesystemBackends.javaBaseFilesystem
 // man-db, so no `MANPATH` mutation is needed. The target directory and filename come from the
 // page itself: `man<section>/<title>.<section>`.
 object Manpages:
+  // The static metadata a manpage needs beyond what the `Help` tree discovers at runtime.
+  // Declared once as a `given Manual` in the application object; every field is optional, so an
+  // application without one still renders a complete, if spartan, page. Per-command and
+  // per-flag descriptions do NOT belong here: they stay on `Subcommand`, `Flag` and
+  // `CommandGroup` declarations, which the `Help` tree already carries.
+  object Manual:
+    enum Section:
+      case UserCommands, SystemCalls, LibraryFunctions, Devices, FileFormats, Games,
+        Miscellanea, SystemAdministration
+
+      def number: Int = ordinal + 1
+
+      def title: Text = this match
+        case UserCommands         => t"User Commands"
+        case SystemCalls          => t"System Calls"
+        case LibraryFunctions     => t"Library Functions"
+        case Devices              => t"Devices"
+        case FileFormats          => t"File Formats"
+        case Games                => t"Games"
+        case Miscellanea          => t"Miscellanea"
+        case SystemAdministration => t"System Administration"
+
+    case class Reference(name: Text, section: Int = 1)
+    case class ExitStatus(code: Int, description: Text)
+    case class EnvironmentVariable(name: Text, description: Text)
+    case class ManFile(path: Text, description: Text)
+    case class Example(caption: Optional[Text], command: Text)
+
+  case class Manual
+    ( synopsisName: Optional[Text]                   = Unset,
+      section:      Manual.Section                   = Manual.Section.UserCommands,
+      version:      Optional[Semver]                 = Unset,
+      date:         Optional[Date]                   = Unset,
+      prose:        Optional[Text]                   = Unset,
+      authors:      List[Text]                       = Nil,
+      examples:     List[Manual.Example]             = Nil,
+      exitStatuses: List[Manual.ExitStatus]          = Nil,
+      environment:  List[Manual.EnvironmentVariable] = Nil,
+      files:        List[Manual.ManFile]             = Nil,
+      seeAlso:      List[Manual.Reference]           = Nil,
+      bugs:         Optional[Text]                   = Unset,
+      homepage:     Optional[HttpUrl]                = Unset )
+
   object InstallResult:
     given communicable: InstallResult is Communicable =
       case Installed(path)        => m"The manpage was installed to $path."

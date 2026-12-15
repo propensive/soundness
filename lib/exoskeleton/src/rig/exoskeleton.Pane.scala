@@ -41,6 +41,16 @@ import soundness.*
 import errorDiagnostics.stackTracesDiagnostics
 
 object Pane:
+  case class Screenshot(screen: Array[Text]^{}, size: (Int, Int), cursor: (Ordinal, Ordinal)):
+    def apply(): Text = screen.join(t"\n")
+
+    def currentLine(decorate: Char => Text): Text =
+      val line0 = screen.at(cursor(1)).or(t"")
+      val line = line0+t" "*(size(0) - line0.length)
+
+      t"${line.before(cursor(0))}${line(cursor(0)).let(decorate).or(t"?")}${line.from(cursor(0))}"
+      . trim
+
   // The keys a test may name, as tmux names them, and the bytes a terminal sends for each. A
   // pane given any other text types it literally.
   val keys: Map[Text, Text] =
@@ -66,7 +76,7 @@ object Pane:
   def resize(width: Int, height: Int)(using pane: Pane)(using Tactic[Pane.Error]): Unit =
     pane.resize(width, height)
 
-  def screenshot()(using pane: Pane)(using Tactic[Pane.Error]): Screenshot = pane.screenshot()
+  def screenshot()(using pane: Pane)(using Tactic[Pane.Error]): Pane.Screenshot = pane.screenshot()
 
   // Whether some line of the screen satisfies `predicate` within `timeout` milliseconds.
   def waitFor(predicate: Text => Boolean, timeout: Long = 20000L)
@@ -220,7 +230,7 @@ object Pane:
       size() = (width, height)
       terminal() = yossarian.Pty(width, height)
 
-    def screenshot()(using Tactic[Pane.Error]): Screenshot =
+    def screenshot()(using Tactic[Pane.Error]): Pane.Screenshot =
       problem().let: problem =>
         abort(Pane.Error(Pane.Error.Reason.Unrendered(problem)))
 
@@ -230,7 +240,7 @@ object Pane:
         Text(line.s.replaceAll(" +$", "").nn)
 
       val cursor = pty.cursor.n0
-      Screenshot(lines.to[Array], (width, height), ((cursor%width).z, (cursor/width).z))
+      Pane.Screenshot(lines.to[Array], (width, height), ((cursor%width).z, (cursor/width).z))
 
     // Renders a chunk of the terminal's output. The longest prefix of the bytes which ends on a
     // character boundary is decoded; the rest waits for the next chunk.
@@ -258,7 +268,7 @@ object Pane:
   extends Pane:
     def width: Int = display.width
     def height: Int = display.height
-    def screenshot()(using Tactic[Pane.Error]): Screenshot = display.screenshot()
+    def screenshot()(using Tactic[Pane.Error]): Pane.Screenshot = display.screenshot()
 
     def press(keys: Text)(using Tactic[Pane.Error]): Unit =
       display.send(job, Pane.keys.at(keys).or(keys).sysData)
@@ -315,15 +325,5 @@ trait Pane extends caps.ExclusiveCapability:
 
   // Types `keys` literally or, if it names a key in `Pane.keys`, presses that key.
   def press(keys: Text)(using Tactic[Pane.Error]): Unit
-  def screenshot()(using Tactic[Pane.Error]): Screenshot
+  def screenshot()(using Tactic[Pane.Error]): Pane.Screenshot
   def resize(width: Int, height: Int)(using Tactic[Pane.Error]): Unit
-
-case class Screenshot(screen: Array[Text]^{}, size: (Int, Int), cursor: (Ordinal, Ordinal)):
-  def apply(): Text = screen.join(t"\n")
-
-  def currentLine(decorate: Char => Text): Text =
-    val line0 = screen.at(cursor(1)).or(t"")
-    val line = line0+t" "*(size(0) - line0.length)
-
-    t"${line.before(cursor(0))}${line(cursor(0)).let(decorate).or(t"?")}${line.from(cursor(0))}"
-    . trim

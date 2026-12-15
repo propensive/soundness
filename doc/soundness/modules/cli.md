@@ -524,12 +524,12 @@ in the style of a manpage. The same tree is written as a
 Everything which is discovered is documented. A `Status` which is returned from an `execute`
 block appears under *Exit status*, and an environment variable which is read in the prelude
 appears under *Environment*. Descriptions which discovery cannot supply, such as what an
-environment variable means, or an example invocation, are added through a `Manual`:
+environment variable means, or an example invocation, are added through a `Manpages.Manual`:
 
 ```scala
-val manual = Manual
-  ( environment  = List(Manual.EnvironmentVariable(t"MYAPP_HOME", t"the home directory")),
-    examples     = List(Manual.Example(t"build with four jobs", t"mytool build --jobs 4")) )
+val manual = Manpages.Manual
+  ( environment  = List(Manpages.Manual.EnvironmentVariable(t"MYAPP_HOME", t"the home directory")),
+    examples     = List(Manpages.Manual.Example(t"build with four jobs", t"mytool build --jobs 4")) )
 ```
 
 Within a command, `explain` attaches a paragraph of local help to the section for the

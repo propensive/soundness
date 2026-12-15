@@ -70,7 +70,7 @@ extends Pane, Findable:
 
     . protect(sh"tmux resize-window -t $id -x $width -y $height".exec[Unit]())
 
-  def screenshot()(using Tactic[Pane.Error]): Screenshot =
+  def screenshot()(using Tactic[Pane.Error]): Pane.Screenshot =
     given WorkingDirectory = workingDirectory
     given Environment = environment
     import logging.silentLogging
@@ -84,4 +84,4 @@ extends Pane, Findable:
         val x = sh"tmux display-message -pt $id '#{cursor_x}'".exec[Text]().trim.as[Int].z
         val y = sh"tmux display-message -pt $id '#{cursor_y}'".exec[Text]().trim.as[Int].z
 
-        Screenshot(content, (width, height), (x, y))
+        Pane.Screenshot(content, (width, height), (x, y))

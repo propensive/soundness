@@ -32,4 +32,4 @@
                                                                                                   */
 package soundness
 
-export exoskeleton.{Manpages, Manual, roff}
+export exoskeleton.{Manpages, roff}
