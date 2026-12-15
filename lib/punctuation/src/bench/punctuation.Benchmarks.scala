@@ -73,8 +73,14 @@ object Benchmarks extends Suite("markdown-bench", m"Punctuation benchmarks"):
 
   // Parsed once, outside the timed region, so the serialization rows measure
   // `.show` alone rather than a parse-and-show round trip.
-  lazy val mediumDoc:    Markdown of Layout = Parser.parse(medium)
-  lazy val stressMixDoc: Markdown of Layout = Parser.parse(stressMix)
+  lazy val mediumDoc:         Markdown of Layout = Parser.parse(medium)
+  lazy val stressMixDoc:      Markdown of Layout = Parser.parse(stressMix)
+  lazy val emphasisStressDoc: Markdown of Layout = Parser.parse(emphasisStress)
+
+  // The same serialization with a width to wrap at, which the default never does.
+  def wrapped(document: Markdown of Layout): Text =
+    given Markdown.Formatting = Markdown.Formatting.bounded(80)
+    document.show
 
   // ─── benchmarks ───────────────────────────────────────────────────────────
 
@@ -98,6 +104,14 @@ object Benchmarks extends Suite("markdown-bench", m"Punctuation benchmarks"):
       bench(m"serialize stress-mix (~38 KB, every feature)")
         ( target = 1*Second, operationSize = stressMixSize ):
         '{ punctuation.Benchmarks.stressMixDoc.show.s.length }
+
+      bench(m"serialize emphasis-stress (~4 KB, inline-dense)")
+        ( target = 1*Second, operationSize = emphasisStressSize ):
+        '{ punctuation.Benchmarks.emphasisStressDoc.show.s.length }
+
+      bench(m"serialize medium, wrapped at 80 columns")
+        ( target = 1*Second, operationSize = mediumSize ):
+        '{ punctuation.Benchmarks.wrapped(punctuation.Benchmarks.mediumDoc).s.length }
 
     // Each parse row returns the number of top-level children, so the JIT cannot dead-code the
     // parse: cheap to compute, and anything elided would zero it.
