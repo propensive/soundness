@@ -213,6 +213,35 @@ object Tests extends Suite("markdown", m"Punctuation tests"):
               Parser.parse(document.show).html.show
             . assert(_ == document.html.show)
 
+    // A block in a quote or a list item is written a line at a time, each line behind the
+    // prefixes of the levels around it. These are the texts themselves, since two which read
+    // back the same may still differ in where a prefix or a blank line falls.
+    suite(m"Serializer nesting"):
+      test(m"a quote of two paragraphs keeps its marker on the line between"):
+        Parser.parse(t"> To be\n>\n> or not to be\n").show
+      . assert(_ == t"> To be\n>\n> or not to be\n")
+
+      test(m"a quote in a quote"):
+        Parser.parse(t"> > Lear\n> >\n> > Fool\n").show
+      . assert(_ == t"> > Lear\n> >\n> > Fool\n")
+
+      test(m"a list item holds a quote and a code block behind its indent"):
+        Parser.parse(t"- Exit\n\n  > pursued by\n\n  ```\n  a bear\n  ```\n- Enter\n").show
+      . assert(_ == t"- Exit\n  \n  > pursued by\n  \n  ```\n  a bear\n  ```\n\n- Enter\n")
+
+      test(m"a list which opens an item shares the line with its marker"):
+        Parser.parse(t"1. - Rosencrantz\n   - Guildenstern\n2. Hamlet\n").show
+      . assert(_ == t"1. - Rosencrantz\n   - Guildenstern\n2. Hamlet\n")
+
+      test(m"a list in a quote"):
+        Parser.parse(t"> - Goneril\n> - Regan\n>\n> Cordelia\n").show
+      . assert(_ == t"> - Goneril\n> - Regan\n>\n> Cordelia\n")
+
+      test(m"a paragraph in a quote wraps behind the marker"):
+        given Markdown.Formatting = Markdown.Formatting.bounded(20)
+        Parser.parse(t"> alpha beta gamma delta epsilon zeta\n").show
+      . assert(_ == t"> alpha beta gamma\n> delta epsilon zeta\n")
+
     suite(m"Serializer wrapping"):
       def squash(text: Text): Text = text.cut(t"\n").join(t"").cut(t" ").join(t"")
       val src = t"alpha beta gamma delta epsilon zeta eta theta iota kappa"
