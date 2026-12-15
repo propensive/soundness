@@ -47,6 +47,13 @@ object Convertible:
   =>  self is Convertible in List to List[traversable.Operand] =
     self => List.build[traversable.Operand]: list => traversable.traverse(self).each(list.add(_))
 
+  // A chain which retains capabilities, converted while they are live: the instance above is for
+  // a `self` which is a type parameter, and a chain of such a type would be boxed. The list
+  // made retains nothing, since every cell has been evaluated to fill it.
+  given chainList: [element, retained^]
+  =>  (Chain[element]^{retained}) is Convertible in List to List[element] =
+    chain => List.build[element]: list => Iterator.over(chain).each(list.add(_))
+
   // Filled in place through `Set.build`, by the `Discernible` found for the elements, and in
   // the table their `Map.Shape` chooses: an unboxed one for a set of `Int`s, say.
   //
@@ -90,7 +97,9 @@ object Convertible:
 
   given chain: [self] => (traversable: self is Traversable)
   =>  self is Convertible in Chain to Chain[traversable.Operand] =
-    self => traversable.traverse(self).chain
+    // [construction-fresh] the iterator is made here and held by this chain alone, which reads
+    // each element from it once and remembers it, so nothing else can observe it advance
+    self => scala.caps.unsafe.unsafeAssumePure(traversable.traverse(self).chain)
 
   // Filled in place through `Map.build`, so five entries or more become a flat hash table
   // rather than a persistent tree; a later pair with the same key replaces an earlier one.

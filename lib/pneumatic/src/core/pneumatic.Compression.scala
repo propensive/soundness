@@ -80,10 +80,13 @@ private[pneumatic] object Corruption:
 
   // A chain which a decoder produces lazily, each of whose cells is evaluated under the guard:
   // the decoder runs when a cell is forced, which is long after the chain was made.
-  def guarded(chain: => Chain[Data])(using tactic: Tactic[Compression.Error]): Chain[Data] =
+  // The result retains the tactic, since a cell may raise through it whenever it is evaluated.
+  def guarded(chain: => Chain[Data]^)(using tactic: Tactic[Compression.Error])
+  :   Chain[Data]^{chain, tactic} =
+
     Chain.defer:
       // The decoder runs when the chain is taken apart, so that is what the guard encloses.
-      val cell: Optional[(Data, Chain[Data])] = guard(tactic):
+      val cell: Optional[(Data, Chain[Data]^{chain})] = guard(tactic):
         chain match
           case head #:: tail => (head, tail)
           case _             => Unset
@@ -112,7 +115,9 @@ trait Compression:
   def compress(stream: Chain[Data]): Chain[Data] =
     Stream(stream).viaDuct(compressor()).chain
 
-  def decompress(stream: Chain[Data])(using Tactic[Compression.Error]): Chain[Data] =
+  def decompress(stream: Chain[Data])(using tactic: Tactic[Compression.Error])
+    :   Chain[Data]^{tactic} =
+
     Stream(stream).viaDuct(decompressor()).chain
 
   // Streaming stages for the same transformations, applied with

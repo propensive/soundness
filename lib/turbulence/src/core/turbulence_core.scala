@@ -321,10 +321,6 @@ extension [element](stream: Chain[element])
       case _             => termination
 
 
-  def strict: Chain[element] =
-    import proscenium.dysasymptotics.unboundedSize
-    stream.size yet stream
-
 extension (stream: Chain[Data])
   def drop(bytes: Memory): Chain[Data] =
     def recur(stream: Chain[Data], count: Memory): Chain[Data] = stream.flow(Chain()):
@@ -341,7 +337,7 @@ extension (stream: Chain[Data])
 
   // Re-chunk the stream into buffers whose sizes are drawn from `chunkSize`, evaluated afresh for
   // each buffer (so a caller may sample a distribution, or hand in a constant).
-  def shred(chunkSize: => Int): Chain[Data] =
+  def shred(chunkSize: => Int): Chain[Data]^{chunkSize} =
     // The size is drawn separately so that each fresh buffer can go straight into `recur`'s
     // `consume` parameter: binding it to a `val` first would alias the exclusive reference.
     def newSize(): Int = chunkSize.max(1)
@@ -355,7 +351,7 @@ extension (stream: Chain[Data])
         consume dest: Array[Byte]^,
         destSize:  Int,
         destPos:   Int )
-    :   Chain[Data] =
+    :   Chain[Data]^{chunkSize} =
 
       stream match
         case source #:: more =>
@@ -390,8 +386,11 @@ extension (stream: Chain[Data])
     def recur(stream: Chain[Data], count: Memory): Chain[Data] =
       stream.flow(Chain()):
         if next.bytes < count then
+          // hoisted, as in `drop`: the by-name tail would otherwise retain the flow's context
           val head: Data = next
-          head #:: recur(more, count - next.bytes)
+          val rest: Chain[Data] = more
+          val remaining: Memory = count - next.bytes
+          head #:: recur(rest, remaining)
         else
           Chain(Universal.cast[Data](next.segment((0).z till (count.long.toInt).z)))
 

@@ -75,16 +75,8 @@ object Mappable extends Mappable.Fallback:
       def map[element2](self: container, lambda: element => element2): Sequence[element2] =
         Sequence.map(self, lambda)
 
-  given chain: [element, container <: Chain[element]]
-  =>  ( container is Mappable
-         { type Operand = element; type Result[element2] = Chain[element2] } ) =
-    new Mappable:
-      type Self = container
-      type Operand = element
-      type Result[element2] = Chain[element2]
-
-      def map[element2](self: container, lambda: element => element2): Chain[element2] =
-        Chain.map(self, lambda)
+  // A `Chain` is not `Mappable` either: mapping one is lazy, so the result retains the lambda,
+  // which a `Result[element2]` has no place to say. `chain.map` is a member of `Chain`.
 
   // A `Map` maps its *values*, preserving keys: `Operand` is the value type; `Result` re-
   // parameterizes the value, with `key` fixed by the receiver.

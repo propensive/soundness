@@ -44,11 +44,11 @@ exactly the features that defeat by-eye reasoning about lifetimes, because they 
 capability's scope travels in the type, so an escape is impossible to write rather than
 inadvisable to attempt.
 
-The guarantee covers what the type records, and one type records nothing. A `Chain` is a lazy
-list whose type is pure, so a chain which is built inside a block by `map` or `filter`, with a
-function which uses the block's capability, leaves the block unchecked, and fails when it is
-forced outside. Force such a chain within the block, with `to[List]`, or use an `Iterator`,
-whose type does carry what its functions capture.
+The guarantee covers what the type records, so a lazy type has to record what it is waiting to
+run. A `Chain` is a lazy list, and a chain which is built inside a block by `map` or `filter`,
+with a function which uses the block's capability, has a type which says so: it is a
+`Chain[element]^{…}`, and it cannot leave the block. Evaluate such a chain within the block,
+with `to[List]` or `strict`, and what comes out retains nothing.
 
 ## Separation checking
 

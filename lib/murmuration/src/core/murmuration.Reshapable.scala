@@ -93,11 +93,9 @@ object Reshapable extends Reshapable.Fallback:
   =>  IndexedSeq[element] is Reshapable.Stable by element2 to IndexedSeq[element2] =
     elements => Sequence.build[element2] { sequence => elements.each(sequence.add(_)) }.stdlib
 
-  // The lazy exception: the chain pulls from the iterator as it is forced, so the iterator
-  // escapes into it — which `Chain.from`'s pure result does not record, as it never did.
-  given chain: [element, element2]
-  =>  Chain[element] is Reshapable.Stable by element2 to Chain[element2] =
-    elements => elements.chain
+  // A `Chain` is not `Reshapable`: a chain rebuilt lazily retains the iterator it is rebuilt
+  // from, and whatever lambda that holds, which a fixed `Result` cannot say. The transforming
+  // operations of a chain are members of `Chain`, whose results do say it.
 
   // The frozen array reshapes to a frozen array: the rebuilt array is fresh, so freezing
   // it is discharged by construction.

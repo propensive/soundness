@@ -3279,8 +3279,8 @@ object Xml extends Tag.Container
     private[xylophone] def utf8(text: BaseText): Data =
       Array.unsafeFrozen(text.s.getBytes(Utf8Charset).nn)
 
-    private[xylophone] def utf8(chain: Chain[BaseText]): Chain[Data] =
-      def encode(todo: Chain[BaseText], carry: String): Chain[Data] =
+    private[xylophone] def utf8(chain: Chain[BaseText]^): Chain[Data]^{chain} =
+      def encode(todo: Chain[BaseText]^{chain}, carry: String): Chain[Data]^{chain} =
         todo match
           case head #:: tail =>
             val chunk = carry + head.s
@@ -3334,12 +3334,15 @@ object Xml extends Tag.Container
     def fromText(text: BaseText)(using XmlSchema, Scope, Namespacing): XmlParser^ =
       new XmlParser(Cursor[Data](utf8(text)), tracking = false, charOffsets = true)
 
-    def fromChain(input: Chain[BaseText])(using XmlSchema, Scope, Namespacing): XmlParser^ =
+    def fromChain(consume input: Chain[BaseText]^)(using XmlSchema, Scope, Namespacing)
+    :   XmlParser^ =
+
       new XmlParser(Cursor[Data](utf8(input)), tracking = false, charOffsets = true)
 
     // The legacy interoperation shape: a stdlib `Iterator` of chunks.
     def fromIterator(input: Iterator[BaseText]^)(using XmlSchema, Scope, Namespacing): XmlParser^ =
-      fromChain(input.chain)
+      // [chain-bridge] the chain retains the iterator, as the cursor's own loader would
+      fromChain(scala.caps.unsafe.unsafeAssumePure(input.chain))
 
     // Tracking-mode constructors build the cursor with a `\n`-aware
     // `Lineation` so `cursor.line` / `cursor.column` reflect real source
@@ -3366,7 +3369,9 @@ object Xml extends Tag.Container
       import zephyrine.lineation.linefeedByte
       new XmlParser(Cursor[Data](utf8(text)), tracking = true, charOffsets = true)
 
-    def fromChainTracked(input: Chain[BaseText])(using XmlSchema, Scope, Namespacing): XmlParser^ =
+    def fromChainTracked(consume input: Chain[BaseText]^)(using XmlSchema, Scope, Namespacing)
+    :   XmlParser^ =
+
       import zephyrine.lineation.linefeedByte
       new XmlParser(Cursor[Data](utf8(input)), tracking = true, charOffsets = true)
 
@@ -3374,7 +3379,8 @@ object Xml extends Tag.Container
     def fromIteratorTracked(input: Iterator[BaseText]^)(using XmlSchema, Scope, Namespacing)
     :   XmlParser^ =
 
-      fromChainTracked(input.chain)
+      // [chain-bridge] the chain retains the iterator, as the cursor's own loader would
+      fromChainTracked(scala.caps.unsafe.unsafeAssumePure(input.chain))
 
   private[xylophone] final class XmlParser
     ( cursor1:                           Cursor[Data, ?]^,
@@ -5341,7 +5347,10 @@ object Xml extends Tag.Container
     // Lenient: a literal may use a prefix bound only by a `Namespace` given at its call site,
     // which the interpolator checks after parsing
     new XmlParser
-      ( Cursor[Data](XmlParser.utf8(input.chain)), tracking = false, callback,
+      // [chain-bridge] the chain retains the iterator, as the cursor's own loader would
+      ( Cursor[Data](XmlParser.utf8(scala.caps.unsafe.unsafeAssumePure(input.chain))),
+        tracking = false,
+        callback,
         charOffsets = true )
       ( using schema, Scope.xml, Namespacing.Lenient )
 

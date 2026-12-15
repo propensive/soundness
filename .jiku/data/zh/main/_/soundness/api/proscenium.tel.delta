@@ -1,0 +1,224 @@
+jiku 2 language
+
+@ 0 13 0 0bc343617f00a4b71d2aa94b38dd63f9
++     **集合。** `List`、`Sequence`、`Set`、`Map`、`Ledger` 和 `Array` 是标准库结构的*不透明*别名，分别对应链表、`Vector`、哈希集合、哈希映射、按插入顺序排列的 `VectorMap` 和 JVM 数组；包装它们没有任何开销，也不暴露标准库的任何成员。
++     `Chain` 是 Proscenium 自己的惰性序列，其类型说明它尚未求值的部分保留了什么。
++     它们的伴生对象负责构造（`apply`、`empty`、`from`、`fill`、`tabulate`、`range`）、模式支持、宏提升，以及便于 grep 的 `stdlib` 桥接；其他所有操作，如 `map`、`filter`、`fold`、`head`、`at`、`size`、`sort`，都是由类型类驱动的扩展，定义在更上层的库中（`murmuration`、`denominative`、`concordance`、`rudiments`），通过 `import soundness.*` 获得。
++     一套全函数的词汇取代了偏函数的词汇：除非接收者被证明为 `Populated`，`head` 返回 `Optional`；而那些代价与名称不符的操作（`List` 的 `size`、`Chain` 的 `size`）则需要从 `dysasymptotics` 中按名称导入才能使用。
+
+@ 0 60 0 034ebc3e3e72bfe60c1a10c88b532e2a
++   entry .thaw   任意可读数组的独占副本，是 `freeze` 的逆操作
++       `Array.thaw(array)` 分配一个新的独占数组并把源数组拷贝进去，从而调用者可以写入多个位置（`copy(i) = value`）后再次 `freeze`。
++       它总是副本，从不是源数组本身：源数组可能是冻结的或共享的，因此其他读者看到的它保持不变。
++       修改一个位置用 rudiments 的 `define`；拼接用 `.concat`。
++       需要 `ClassTag`。
++   entry .grow   一个更大的独占数组，容纳某个独占缓冲区的内容，并消耗该缓冲区
++       `Array.grow(buffer, size)` 是线性累积式构建器的一步：它消耗 `buffer`，把能容纳的部分拷贝到大小为 `size` 的新数组中（更小的大小会截断），然后以独占形式返回该数组。
++       由于旧缓冲区被消耗，惯用写法是通过递归在 `consume` 参数之间传递缓冲区，因为 `var` 无法持有独占缓冲区。
++   entry .place   把一个可读数组拷贝到一个独占数组中的某个偏移处
++       `Array[element]^` 上的扩展：`buffer.place(source)` 把 `source` 拷贝到开头，`buffer.place(source, at)` 拷贝到偏移 `at` 处，而 `buffer.place(source, sourceStart, targetStart, count)` 拷贝一个窗口。
++       冻结和共享的源都可以。
++       其底层是 `System.arraycopy`，每个冻结构造器都用它来填充结果。
++   entry .length   位置的数量，适用于任何引用
++   entry .readUnchecked   读取共享或冻结数组的一个位置，不做边界检查
++       内联的、边界上是偏函数的读取：在任何可读引用上调用 `array.readUnchecked(index)`。
++       通过共享引用读取是可靠的，因为只要读者之间存在别名，分离检查就排除了活跃的写者。
++       它是 concordance 全函数 `at` 之下的原语；在普通调用点应优先使用后者或受限序数，裸调用要附带一条注释，指明索引在范围内的证明。
++   entry .raw   独占引用底层的 JVM 数组，用于互操作
++       `buffer.raw` 是独占数组背后的 `scala.Array[element]^`，供填充它的 Java API 使用（`random.nextBytes`、`stream.read`）。
++       结果与该数组互为别名，并共享其独占性，而不是让它逃逸。
++   entry .stdlib   任意可读数组的零拷贝、只读 `ArraySeq` 视图
++       通往需要 `Seq` 的标准库和 Java API 的、便于 grep 的桥接，正如 `List.stdlib` 之于列表。
++       不用于元素访问：它的泛型 `apply` 会装箱，而且是集合词汇所不提供的偏函数读取。
++   entry .map   从任意可读数组得到的、由函数结果组成的冻结数组
++       在任何可读引用上，`array.map(lambda)` 给出一个新的冻结数组；它需要结果元素的 `ClassTag`，这就是它是伴生对象扩展而不是 `Mappable` 实例的原因（没有任何类型类槽位能够承载这一义务）。
++       lambda 的结果类型是一个显式的类型参数，这样嵌套冻结数组的捕获就不会在调用处被重新铸造。
++   entry .scratch   一个裸 JVM 数组，用于独占性规则之下的内部临时存储
++       `Array.scratch[element](size)` 就是 `new scala.Array[element](size)`，经由伴生对象提供，以便 `caps.Mutable` 状态机的字段以及其他处于 `Array` 能力范围之下的代码共用这套词汇，而无需写出 `new`。
++       它不是 `Array`；独占的互操作视图参见 `.raw`。
++   entry .unsafeFrozen   断言一个 JVM 数组没有写者，并将其以冻结形式返回
++       供无法传递 `consume` 的互操作边缘使用的受信任边界转换：调用者断言自己对所传入的 `scala.Array` 不保留任何写者。
++       之所以命名为 `unsafe…`，是因为该断言未经检查。
++   entry .unsafeJvm   可读引用背后的 JVM 数组，供只读的 Java API 使用
++       `Array.unsafeJvm(array)` 把一个 `scala.Array[element]` 交给 JDK 的字节数组接口（`OutputStream.write`、`MessageDigest.update`、`SecretKeySpec`），这些接口只读取而从不写入其参数。
++       这一侧不做任何断言；全部主张都关于被调用者，而 Java 签名无法表达这一点，因此它是一个便于 grep、可以对照一份 Javadoc 检查的调用，而不是一个环境中的 `Unsafe`。
++   entry .unapplySeq   `case Array(a, b, c)`：任意可读数组的模式支持
++       模式只读不写，因此冻结、共享和独占的接收者都能匹配；元数不对的模式匹配失败。
++   entry .arrayIsSpreadable   让冻结数组可以拼接到可变参数中：`f(array*)`
++       一个 `Spreadable` given（来自 proscala 编译器的 `scala.Spreadable`），让 `f(array*)` 无需经过 `stdlib` 即可作用于 `Array[element]^{}`。
+
+@ 0 21 0 161cf7f3dda1de5210497258e315c2a1
++   entry .size   通过遍历得到的长度：`Countable` 的原语
++       伴生对象的原语操作是普通方法而不是扩展，供上层库中的类型类实例使用；调用点代码应改用受门控的 `size` 扩展。
++   entry .nil   列表是否为空：供类型类实例使用的原语
++   entry .head   第一个元素，偏函数：受 `Populated` 门控的 `head` 的原语
++   entry .tail   第一个元素之后的所有元素，偏函数：原语
++   entry .last   最后一个元素，偏函数：原语
++   entry .lead   最后一个元素之前的所有元素，偏函数：原语
++   entry .at   位于某个 `Int` 索引处的元素，偏函数：`Indexable` 的原语
++   entry .define   替换了某个索引处元素的列表：`Definable` 的原语
++   entry .has   某个元素是否存在：`Inclusive` 的原语
++   entry .drop   去掉前 `n` 个元素的列表：原语
++   entry .append   在末尾添加一个元素的列表，带有 `Populated` 品牌
++       追加使列表非空，因此构造本身就是证明。
++   entry .prepend   在开头添加一个元素的列表，带有 `Populated` 品牌
++   entry .concat   连接起来的两个列表：`concat` 的原语
++   entry .invert   反转的列表：`Reversible` 的原语
++   entry .map   对每个元素应用一个函数后的列表：`Mappable` 的原语
++   entry .slice   两个 `Int` 索引之间的元素：`excerpt` 的原语
++   entry .iterator   列表上的标准库迭代器：`Traversable` 的原语
+
+@ 0 21 0 11643d6c832d089e1dd141da287ac904
++   entry .sequenceIsSpreadable   让序列可以拼接到可变参数中：`f(sequence*)`
++       对子类型是参数化的，因此带品牌的 `Sequence[a] & Populated` 也可以拼接。
++   entry .size   长度，常数时间：`Countable` 的原语
++       伴生对象的原语操作是普通方法，供上层的类型类实例使用；调用点代码使用扩展词汇。
++   entry .nil   序列是否为空：原语
++   entry .head   第一个元素，偏函数：受 `Populated` 门控的 `head` 的原语
++   entry .tail   第一个元素之后的所有元素，偏函数：原语
++   entry .last   最后一个元素，偏函数：原语
++   entry .lead   最后一个元素之前的所有元素，偏函数：原语
++   entry .at   位于某个 `Int` 索引处的元素，偏函数：`Indexable` 的原语
++   entry .define   替换了某个索引处元素的序列：原语
++   entry .has   某个元素是否存在：原语
++   entry .drop   去掉前 `n` 个元素的序列：原语
++   entry .append   在末尾添加一个元素的序列：原语
++   entry .prepend   在开头添加一个元素的序列：原语
++   entry .concat   连接起来的两个序列：原语
++   entry .invert   反转的序列：`Reversible` 的原语
++   entry .map   对每个元素应用一个函数后的序列：原语
++   entry .slice   两个 `Int` 索引之间的元素：原语
++   entry .iterator   序列上的标准库迭代器：`Traversable` 的原语
+
+@ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
++   entry .size   元素的数量，常数时间：`Countable` 的原语
++       伴生对象的原语操作是普通方法，供上层的类型类实例使用；调用点代码使用扩展词汇。
++   entry .nil   集合是否为空：原语
++   entry .has   某个元素是否存在：`Inclusive` 的原语
++   entry .insert   添加了一个元素的集合：`:+` 的原语
++   entry .concat   两个集合的并集：原语
++   entry .intersect   同时属于两个集合的元素：原语
++   entry .except   属于左侧集合而不属于右侧集合的元素：原语
++   entry .map   函数作用于各元素所得结果的集合：`Mappable` 的原语
++   entry .iterator   元素上的标准库迭代器：`Traversable` 的原语
+
+@ 0 21 0 186416012685183a0e46fc1636103da2
++   entry .apply   `Map(k1 -> v1, k2 -> v2)`：由其键值对组成的映射；同一个键以后出现的键值对为准
++   entry .empty   有类型的空映射：`Map.empty[Text, Int]`
++   entry .from   从任意由键值对组成的 `IterableOnce` 构建的映射
++   entry .stdlib   底层的 `scala.collection.immutable.Map`，不经拷贝
++   entry .factory   在由键值对组成的标准库集合上用 `.to(Map)` 构建 `Map`
++   entry .size   条目的数量，常数时间：`Countable` 的原语
++       伴生对象的原语操作是普通方法，供上层的类型类实例使用；调用点代码使用扩展词汇。
++       `.read` 对应标准库中返回 `Option` 的 `get`；返回 `Optional` 的 `at` 位于更上层，在了解 `vacuous` 的库中。
++   entry .nil   映射是否为空：原语
++   entry .defines   某个键是否存在：`Applicable` 的原语
++   entry .at   某个键对应的值，偏函数：原语
++   entry .read   某个键对应的值，作为 `Option`：原语，对应标准库的 `get`
++   entry .define   把某个键设为某个值的映射：`Definable` 的原语
++   entry .omit   去掉某个键的映射：`Omissible` 的原语
++   entry .keys   键，作为 `Set`：原语
++   entry .values   值，作为 `List`：原语
++   entry .concat   合并的两个映射，右侧的条目优先：原语
++   entry .map   对每个值应用一个函数、键保持不变的映射：`Mappable` 的原语
++   entry .iterator   以键值对形式遍历条目的标准库迭代器：`Traversable` 的原语
+
+@ 0 19 0 153306036945896819a46549168cd84e
++   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`：由其键值对按顺序组成的账簿
++   entry .empty   有类型的空账簿：`Ledger.empty[Text, Int]`
++   entry .from   从任意由键值对组成的 `IterableOnce` 按其顺序构建的账簿
++   entry .stdlib   底层的 `scala.collection.immutable.VectorMap`，不经拷贝
++   entry .factory   在由键值对组成的标准库集合上用 `.to(Ledger)` 构建 `Ledger`
++   entry .size   条目的数量：`Countable` 的原语
++       伴生对象的原语操作是普通方法，供上层的类型类实例使用；调用点代码使用扩展词汇。
++   entry .nil   账簿是否为空：原语
++   entry .defines   某个键是否存在：原语
++   entry .at   某个键对应的值，偏函数：原语
++   entry .read   某个键对应的值，作为 `Option`：原语，对应标准库的 `get`
++   entry .define   把某个键设为某个值的账簿，若该键已存在则保持其位置：原语
++   entry .omit   去掉某个键的账簿：原语
++   entry .keys   键，作为按插入顺序排列的 `List`：原语
++   entry .values   值，作为按插入顺序排列的 `List`：原语
++   entry .concat   合并的两个账簿，右侧的条目被追加或覆盖原有条目：原语
++   entry .map   对每个值应用一个函数、保持顺序的账簿：原语
++   entry .iterator   按插入顺序遍历条目的标准库迭代器：原语
+
+@ 0 1 0 19efb76a467686da0a938ea7dfe327d1
++ entry .Chain   一个惰性的、可能无限的序列，其类型说明它尚未运行的内容
+
+@ 0 27 0 0f95de4c3cdfb9290ec6d319ee9419d8
++       `Chain` 是 Proscenium 自己的类，而不是标准库集合：它是一个单元，持有的要么是尚未运行的计算，要么是该计算产生的头部以及其后的链。
++       一个单元只求值一次，并在运行之后丢弃其计算。
++       每个推迟工作的操作都会在其结果中记录它所持有的内容，因此 `chain.map(lambda)` 是 `Chain[element2]^{chain, lambda}`：用一个使用某种能力的函数构建的链，不能比该能力存活得更久。
++       由纯的部分构成的链就是普通的 `Chain[element]`。
++       `strict` 对链完全求值，并把它作为不保留任何内容的链返回；持有某种能力的链，正是这样在该能力仍然有效时被用尽的。
++
++       ```scala
++       import soundness.*
++
++       var count = 0
++       val counted = Chain(1, 2, 3).map { number => count += 1; number }   // retains `count`
++       val kept: Chain[Int] = counted.strict   // evaluated in full, and retains nothing
++       ```
++
++       除此之外，它的设计与 `List` 相同，即没有标准库的成员、`stdlib` 桥接位于伴生对象中、没有隐式转换，只有一处不同：`Chain` 字面量从不带 `Populated` 品牌，因为流式的形状不能让透明展开进入经过捕获检查的调用点；应通过 `occupied` 或 `#::` 匹配来证明非空性。
++       它是 `Quotable` 但不是 `Spliceable`，因为及早地读取它会歪曲惰性的形状。
++       `Chain` 刻意没有 `Segmentable` 实例：它所拥有的是 `chainSegments` 中惰性的 `keep`/`skip`，而严格的实例会强制求值无界的链。
+
+@ 0 28 0 115bdb320019895d1f1cbaa0cd8d0aad
++   entry .apply   `Chain(a, b, c)`：由其参数组成的有限链，不带品牌
++   entry .empty   有类型的空链：`Chain.empty[Int]`
++   entry .from   基于任意 `IterableOnce` 的链，在源允许时惰性求值
++   entry .continually   重复一个传名值的无限链：`Chain.continually(7)`
++   entry .iterate   由种子和步进函数得到的无限链：`Chain.iterate(0)(_ + 1)`
++       种子是传名的；在被强制求值之前什么都不会求值。
++   entry .unfold   由一个函数从状态生成的链，该函数产生 `Option[(element, state)]`
++       `Chain.unfold(init)(state => …)` 在函数返回下一个元素和状态的 `Some` 时继续，在 `None` 时结束。
++   entry .range   `Chain.range(start, end)`：从 `start` 到 `end` 的整数值
++   entry .cons   原语的惰性 cons：`Chain.cons(head, tail)`，其中 `tail` 是传名的
++       `#::` 的方法形式。
++   entry .defer   求值被推迟到强制求值时的链
++       `Chain.defer(chain)` 让传名的 `chain` 保持未求值，直到结果被需要，用于方法体不得及早运行的递归定义。
++   entry .lazily   一个链，其第一个单元是某个 thunk 在被请求时所产生的内容
++       `Chain.lazily(thunk)` 是每个惰性操作赖以构成的原语；其结果保留该 thunk。
++   entry .cell   一个已求值的单元：`Chain.cell(head, tail)`，它保留 `tail`
++   entry .unapplySeq   `case Chain(a, b)`：模式支持，模式指名多少个单元就求值多少个
++   entry .Elements   `Chain(a, b)` 模式读取链时所经由的类型
++   entry .Spliceable   一种严格集合，`bind` 和 `flat` 可以把它的元素接入链中
++       为 `List`、`Sequence`、冻结的 `Array` 和标准库的 `Iterable` 提供了实例。
++       返回链的 lambda 由接受链的那个 `bind` 接受。
++   entry .stdlib   由链的元素组成的 `scala.collection.immutable.LazyList`，惰性地生成
++       `LazyList` 被声明为纯的，因此链所保留的内容到这里就不再被记录。
++   entry .factory   在标准库集合上用 `.to(Chain)` 构建 `Chain`
+
+@ 0 15 0 0ddb238f121ee54419683aa2fcc25151
++   entry .chainIsSpreadable   让链可以拼接到可变参数中：`f(chain*)`，会强制求值
++   entry .size   长度，会强制求值整个链：受 `unboundedSize` 门控的 `size` 的原语
++       伴生对象的原语操作是普通方法，供上层的类型类实例使用；`size`、`last` 和 `lead` 会强制求值整个链，在无限链上会发散，这就是它们的扩展受门控的原因。
++   entry .nil   链是否为空，只强制求值第一个节点：原语
++   entry .head   第一个元素，偏函数：受 `Populated` 门控的 `head` 的原语
++   entry .tail   第一个元素之后的链，不强制求值尾部的内容：原语
++   entry .last   最后一个元素，会强制求值整个链：原语
++   entry .lead   最后一个元素之前的所有元素，会强制求值整个链：原语
++   entry .append   惰性追加了一个元素的链：原语
++   entry .prepend   惰性地在开头添加了一个元素的链：原语
++   entry .concat   惰性连接的两个链：原语
++   entry .map   惰性地对每个元素应用一个函数后的链：原语
++   entry .iterator   链上的标准库迭代器：`Traversable` 的原语
+
+@ 0 11 0 19b9e6e68a0ca756090bb834517f9659
++   entry #map   惰性地变换每个元素：结果保留该链和 lambda
++   entry #filter   惰性地得到满足某个谓词的元素
++   entry #withFilter   `filter`，采用 `for` 推导式的守卫所对应的名称
++   entry #bind   惰性地把每个元素各自的链或严格集合依次相接
++   entry #flatMap   `bind`，采用 `for` 推导式所对应的名称
++   entry #flat   惰性地得到由集合组成的链中的元素，一个集合接着一个集合
++   entry #span   元素都满足某个谓词的最长前缀，以及其后的部分
++   entry #strict   求值之后的整个链：一个不保留任何内容的链
++       在无限链上它不会结束。
++   entry #nil   链是否为空，只求值它的第一个单元
++   entry #computed   第一个单元是否已被求值，而不对它求值
+
+@ 0 4 0 0cc4b47c8af830c10263f784ccc93302
++       一个基于名称的提取器：它的 `isEmpty` 和 `_1` 只强制求值第一个节点，`_2` 则是尾部，其中没有任何部分被求值，它保留的恰是该链所保留的内容，不多不少——因此匹配一个链来读取其头部，恰好只计算一个元素。
++       构造器 `head #:: tail` 是 `lazyCons` 中的扩展方法。

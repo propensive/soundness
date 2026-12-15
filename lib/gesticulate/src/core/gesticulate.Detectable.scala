@@ -126,12 +126,14 @@ object Detectable:
       case detectable: Sequential[?, ?, ?] =>
         val size = expanse.size
 
-        def blocks(offset: Long): Chain[Data] =
+        def blocks(offset: Long): Chain[Data]^{expanse} =
           if offset >= size then Chain() else
             val block = expanse.read(offset, (size - offset).min(4096L).toInt)
             if block.length == 0 then Chain() else block #:: blocks(offset + block.length)
 
-        Probe.attempt(Cursor[Data](Chain.defer(blocks(0L))))(detectable.detect(_))
+        // [chain-bridge] the chain reads `expanse`, and the cursor over it is used up in this call
+        val chain: Chain[Data] = scala.caps.unsafe.unsafeAssumePure(Chain.defer(blocks(0L)))
+        Probe.attempt(Cursor[Data](chain))(detectable.detect(_))
 
   // The contextual detector for `label` which establishes the most, among those which read
   // forwards and establish at least `floor`, applied to `cursor`.

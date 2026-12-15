@@ -176,9 +176,10 @@ object Tests extends Suite("diff", m"Dissonance tests"):
         changes.patch(Sequence(t"Lear", t"Fool")).to[List]
       . assert(_ == List(t"Lear", t"Kent"))
 
+      // The first element is one the patch already had in hand; nothing after it is evaluated.
       test(m"A patched sequence is not evaluated by inspecting it"):
         changes.patch(Sequence(t"Lear", t"Fool")).inspect
-      . assert(_ == t"∿∿∿")
+      . assert(_ == t"t\"Lear\" ⋰ ∿∿∿")
 
       test(m"An evaluated patched sequence inspects as its elements"):
         val patched = changes.patch(Sequence(t"Lear", t"Fool"))

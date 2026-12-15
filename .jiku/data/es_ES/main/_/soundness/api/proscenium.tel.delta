@@ -1,0 +1,294 @@
+jiku 2 language
+
+@ 0 13 0 0bc343617f00a4b71d2aa94b38dd63f9
++     **Las colecciones.** `List`, `Sequence`, `Set`, `Map`, `Ledger` y `Array` son
++     alias *opacos* de las estructuras de la biblioteca estándar —una lista enlazada, un
++     `Vector`, un conjunto hash, un mapa hash, un `VectorMap` ordenado por inserción y un
++     array de la JVM— que no cuestan nada de envolver y no exponen ninguno de los miembros de
++     la stdlib. `Chain` es una secuencia perezosa propia de Proscenium, cuyo tipo dice lo que
++     retiene su parte sin evaluar. Sus objetos compañeros contienen la construcción (`apply`,
++     `empty`, `from`, `fill`, `tabulate`, `range`), el soporte de patrones, la elevación en
++     macros y el puente `stdlib`, fácil de buscar con grep; cualquier otra operación —`map`,
++     `filter`, `fold`, `head`, `at`, `size`, `sort`— es una extensión guiada por clases de
++     tipos definida en las bibliotecas superiores (`murmuration`, `denominative`,
++     `concordance`, `rudiments`), que se alcanza con `import soundness.*`. Un vocabulario
++     total sustituye al parcial: `head` devuelve un `Optional` salvo que se demuestre que el
++     receptor es `Populated`, y las operaciones cuyo coste desmiente su nombre (el `size` de
++     una `List`, el de una `Chain`) están tras una compuerta, una importación con nombre de
++     `dysasymptotics`.
+
+@ 0 60 0 034ebc3e3e72bfe60c1a10c88b532e2a
++   entry .thaw   una copia exclusiva de cualquier array legible, la inversa de `freeze`
++       `Array.thaw(array)` reserva un array exclusivo nuevo y copia en él el origen, para que
++       quien llama pueda escribir varias posiciones (`copy(i) = value`) y volver a congelarlo
++       con `freeze`. Siempre es una copia, nunca el propio origen: el origen puede estar
++       congelado o compartido, así que los demás lectores lo siguen viendo sin cambios. Para
++       editar una sola posición usa el `define` de rudiments; para un splice, `.concat`.
++       Necesita un `ClassTag`.
++   entry .grow   un array exclusivo mayor que contiene el contenido de un búfer exclusivo, al que consume
++       `Array.grow(buffer, size)` es el paso de un constructor acumulativo lineal: consume
++       `buffer`, copia todo lo que quepa de él en un array nuevo de tamaño `size` (un tamaño
++       menor lo trunca) y lo devuelve, exclusivo. Como el búfer antiguo se consume, el modismo
++       es la recursión que pasa el búfer por parámetros `consume`: un `var` no puede contener
++       un búfer exclusivo.
++   entry .place   copia un array legible en uno exclusivo, en un desplazamiento
++       Extensiones sobre `Array[element]^`: `buffer.place(source)` copia `source` al
++       principio, `buffer.place(source, at)` al desplazamiento `at`, y
++       `buffer.place(source, sourceStart, targetStart, count)` copia una ventana. Sirven
++       orígenes tanto congelados como compartidos. Por debajo es `System.arraycopy`, y es lo
++       que usa cada constructor congelado para rellenar su resultado.
++   entry .length   el número de posiciones, en cualquier referencia
++   entry .readUnchecked   lee una posición de un array compartido o congelado, sin comprobación de límites
++       La lectura parcial respecto a los límites, inline: `array.readUnchecked(index)` en
++       cualquier referencia legible. Leer a través de una referencia compartida es correcto
++       porque la separación excluye un escritor vivo allí donde los lectores son alias. Es la
++       primitiva que hay bajo el `at` total de concordance; en un punto de llamada corriente
++       es preferible ese o un ordinal confinado, y una llamada a secas lleva un comentario que
++       nombra la prueba de que el índice está en rango.
++   entry .raw   el array de la JVM subyacente de una referencia exclusiva, para interoperabilidad
++       `buffer.raw` es el `scala.Array[element]^` que hay detrás de un array exclusivo, para
++       una API de Java que lo rellena (`random.nextBytes`, `stream.read`). El resultado es
++       alias del array y comparte su exclusividad en lugar de escapar de ella.
++   entry .stdlib   una vista `ArraySeq` de solo lectura y sin copia de cualquier array legible
++       El puente, fácil de buscar con grep, hacia las API de la stdlib y de Java que quieren
++       un `Seq`, como `List.stdlib` lo es para las listas. No sirve para acceder a elementos:
++       su `apply` genérico hace boxing y es una lectura parcial que el vocabulario de
++       colecciones no ofrece.
++   entry .map   un array congelado con los resultados de una función, a partir de cualquier array legible
++       `array.map(lambda)` en cualquier referencia legible da un array congelado nuevo;
++       necesita un `ClassTag` para el elemento del resultado, y por eso es una extensión del
++       objeto compañero y no una instancia de `Mappable` (ninguna posición de clase de tipos
++       puede llevar esa obligación). El tipo del resultado de la lambda es un parámetro de
++       tipo explícito para que la captura de un array congelado anidado no se vuelva a acuñar
++       en la llamada.
++   entry .scratch   un array de la JVM en bruto, para espacio temporal interior por debajo de la disciplina de exclusividad
++       `Array.scratch[element](size)` es `new scala.Array[element](size)`, a través del
++       objeto compañero para que los campos de las máquinas de estados `caps.Mutable` y otro
++       código fuera del alcance de `Array` compartan este vocabulario sin escribir `new`. No
++       es un `Array`; véase `.raw` para la vista de interoperabilidad exclusiva.
++   entry .unsafeFrozen   afirma que un array de la JVM no tiene escritor y lo devuelve congelado
++       El cast de frontera de confianza para los bordes de interoperabilidad que no pueden
++       pasar `consume`: quien llama afirma que no conserva ningún escritor del `scala.Array`
++       que pasa. Se llama `unsafe…` porque la afirmación no se comprueba.
++   entry .unsafeJvm   el array de la JVM tras una referencia legible, para las API de Java que solo leen
++       `Array.unsafeJvm(array)` entrega un `scala.Array[element]` a la superficie de arrays de
++       bytes del JDK —`OutputStream.write`, `MessageDigest.update`, `SecretKeySpec`—, que lee
++       su argumento pero nunca escribe en él. No se afirma nada sobre este lado; toda la
++       afirmación se refiere al llamado, algo que una signatura de Java no puede expresar, así
++       que es una única llamada fácil de buscar con grep que se puede comprobar contra un
++       único Javadoc, en lugar de un `Unsafe` ambiental.
++   entry .unapplySeq   `case Array(a, b, c)`: soporte de patrones para cualquier array legible
++       Un patrón lee pero nunca escribe, así que los receptores congelados, compartidos y
++       exclusivos coinciden todos; un patrón de aridad incorrecta no coincide.
++   entry .arrayIsSpreadable   permite insertar un array congelado en varargs: `f(array*)`
++       El given `Spreadable` (un `scala.Spreadable`, del compilador proscala) que hace que
++       `f(array*)` funcione sobre un `Array[element]^{}` sin pasar por `stdlib`.
+
+@ 0 21 0 161cf7f3dda1de5210497258e315c2a1
++   entry .size   la longitud, por recorrido: una primitiva para `Countable`
++       Las operaciones primitivas del objeto compañero son métodos simples, no extensiones,
++       para las instancias de clases de tipos de las bibliotecas superiores; el código de los
++       puntos de llamada usa en su lugar la extensión `size` protegida por una compuerta.
++   entry .nil   si la lista está vacía: una primitiva para las instancias de clases de tipos
++   entry .head   el primer elemento, parcial: una primitiva para el `head` protegido por `Populated`
++   entry .tail   todo lo que hay tras el primer elemento, parcial: una primitiva
++   entry .last   el último elemento, parcial: una primitiva
++   entry .lead   todo lo que hay antes del último elemento, parcial: una primitiva
++   entry .at   el elemento en un índice `Int`, parcial: una primitiva para `Indexable`
++   entry .define   una lista con el elemento de un índice sustituido: una primitiva para `Definable`
++   entry .has   si un elemento está presente: una primitiva para `Inclusive`
++   entry .drop   la lista sin sus primeros `n` elementos: una primitiva
++   entry .append   la lista con un elemento añadido al final, con la marca `Populated`
++       Añadir hace que la lista no esté vacía, así que la construcción es la prueba.
++   entry .prepend   la lista con un elemento añadido al principio, con la marca `Populated`
++   entry .concat   dos listas unidas: una primitiva para `concat`
++   entry .invert   la lista invertida: una primitiva para `Reversible`
++   entry .map   la lista con una función aplicada a cada elemento: una primitiva para `Mappable`
++   entry .slice   los elementos entre dos índices `Int`: una primitiva para `excerpt`
++   entry .iterator   un iterador de la stdlib sobre la lista: una primitiva para `Traversable`
+
+@ 0 21 0 11643d6c832d089e1dd141da287ac904
++   entry .sequenceIsSpreadable   permite insertar una secuencia en varargs: `f(sequence*)`
++       Paramétrico en subtipos, así que una `Sequence[a] & Populated` con marca también se
++       inserta.
++   entry .size   la longitud, en tiempo constante: una primitiva para `Countable`
++       Las operaciones primitivas del objeto compañero son métodos simples para las
++       instancias de clases de tipos superiores; el código de los puntos de llamada usa el
++       vocabulario de extensiones.
++   entry .nil   si la secuencia está vacía: una primitiva
++   entry .head   el primer elemento, parcial: una primitiva para el `head` protegido por `Populated`
++   entry .tail   todo lo que hay tras el primer elemento, parcial: una primitiva
++   entry .last   el último elemento, parcial: una primitiva
++   entry .lead   todo lo que hay antes del último elemento, parcial: una primitiva
++   entry .at   el elemento en un índice `Int`, parcial: una primitiva para `Indexable`
++   entry .define   una secuencia con el elemento de un índice sustituido: una primitiva
++   entry .has   si un elemento está presente: una primitiva
++   entry .drop   la secuencia sin sus primeros `n` elementos: una primitiva
++   entry .append   la secuencia con un elemento al final: una primitiva
++   entry .prepend   la secuencia con un elemento al principio: una primitiva
++   entry .concat   dos secuencias unidas: una primitiva
++   entry .invert   la secuencia invertida: una primitiva para `Reversible`
++   entry .map   la secuencia con una función aplicada a cada elemento: una primitiva
++   entry .slice   los elementos entre dos índices `Int`: una primitiva
++   entry .iterator   un iterador de la stdlib sobre la secuencia: una primitiva para `Traversable`
+
+@ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
++   entry .size   el número de elementos, en tiempo constante: una primitiva para `Countable`
++       Las operaciones primitivas del objeto compañero son métodos simples para las
++       instancias de clases de tipos superiores; el código de los puntos de llamada usa el
++       vocabulario de extensiones.
++   entry .nil   si el conjunto está vacío: una primitiva
++   entry .has   si un elemento está presente: una primitiva para `Inclusive`
++   entry .insert   el conjunto con un elemento añadido: una primitiva para `:+`
++   entry .concat   la unión de dos conjuntos: una primitiva
++   entry .intersect   los elementos presentes en ambos conjuntos: una primitiva
++   entry .except   los elementos del conjunto izquierdo que no están en el derecho: una primitiva
++   entry .map   el conjunto de los resultados de una función sobre los elementos: una primitiva para `Mappable`
++   entry .iterator   un iterador de la stdlib sobre los elementos: una primitiva para `Traversable`
+
+@ 0 21 0 186416012685183a0e46fc1636103da2
++   entry .apply   `Map(k1 -> v1, k2 -> v2)`: un mapa de sus pares; para una misma clave, gana el par posterior
++   entry .empty   el mapa vacío, con tipo: `Map.empty[Text, Int]`
++   entry .from   un mapa construido a partir de cualquier `IterableOnce` de pares
++   entry .stdlib   el `scala.collection.immutable.Map` subyacente, sin copia
++   entry .factory   `.to(Map)` sobre una colección de pares de la stdlib construye un `Map`
++   entry .size   el número de entradas, en tiempo constante: una primitiva para `Countable`
++       Las operaciones primitivas del objeto compañero son métodos simples para las
++       instancias de clases de tipos superiores; el código de los puntos de llamada usa el
++       vocabulario de extensiones. `.read` refleja el `get` de la stdlib, que devuelve
++       `Option`; el `at` que devuelve `Optional` se construye encima, en las bibliotecas que
++       conocen `vacuous`.
++   entry .nil   si el mapa está vacío: una primitiva
++   entry .defines   si una clave está presente: una primitiva para `Applicable`
++   entry .at   el valor de una clave, parcial: una primitiva
++   entry .read   el valor de una clave como `Option`: una primitiva, que refleja el `get` de la stdlib
++   entry .define   un mapa con una clave fijada a un valor: una primitiva para `Definable`
++   entry .omit   un mapa sin una clave: una primitiva para `Omissible`
++   entry .keys   las claves, como `Set`: una primitiva
++   entry .values   los valores, como `List`: una primitiva
++   entry .concat   dos mapas fusionados, donde ganan las entradas del derecho: una primitiva
++   entry .map   el mapa con una función aplicada a cada valor, sin cambiar las claves: una primitiva para `Mappable`
++   entry .iterator   un iterador de la stdlib sobre las entradas como pares: una primitiva para `Traversable`
+
+@ 0 19 0 153306036945896819a46549168cd84e
++   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`: un ledger de sus pares, en orden
++   entry .empty   el ledger vacío, con tipo: `Ledger.empty[Text, Int]`
++   entry .from   un ledger construido a partir de cualquier `IterableOnce` de pares, en su orden
++   entry .stdlib   el `scala.collection.immutable.VectorMap` subyacente, sin copia
++   entry .factory   `.to(Ledger)` sobre una colección de pares de la stdlib construye un `Ledger`
++   entry .size   el número de entradas: una primitiva para `Countable`
++       Las operaciones primitivas del objeto compañero son métodos simples para las
++       instancias de clases de tipos superiores; el código de los puntos de llamada usa el
++       vocabulario de extensiones.
++   entry .nil   si el ledger está vacío: una primitiva
++   entry .defines   si una clave está presente: una primitiva
++   entry .at   el valor de una clave, parcial: una primitiva
++   entry .read   el valor de una clave como `Option`: una primitiva, que refleja el `get` de la stdlib
++   entry .define   un ledger con una clave fijada a un valor, que conserva su posición si ya estaba: una primitiva
++   entry .omit   un ledger sin una clave: una primitiva
++   entry .keys   las claves como `List`, en orden de inserción: una primitiva
++   entry .values   los valores como `List`, en orden de inserción: una primitiva
++   entry .concat   dos ledgers fusionados, con las entradas del derecho añadidas al final o sobrescribiendo: una primitiva
++   entry .map   el ledger con una función aplicada a cada valor, conservando el orden: una primitiva
++   entry .iterator   un iterador de la stdlib sobre las entradas, en orden de inserción: una primitiva
+
+@ 0 1 0 19efb76a467686da0a938ea7dfe327d1
++ entry .Chain   una secuencia perezosa, posiblemente infinita, cuyo tipo dice lo que le queda por ejecutar
+
+@ 0 27 0 0f95de4c3cdfb9290ec6d319ee9419d8
++       Una `Chain` es una clase de Proscenium, y no una colección de la biblioteca estándar: una
++       celda que contiene o bien un cómputo aún no ejecutado, o bien la cabeza que este produjo y
++       la cadena que sigue. Una celda se evalúa una sola vez, y suelta su cómputo cuando se ha
++       ejecutado. Toda operación que aplaza trabajo registra en su resultado lo que retiene, de
++       modo que `chain.map(lambda)` es una `Chain[element2]^{chain, lambda}`: una cadena
++       construida con una función que usa una capacidad no puede sobrevivir a esa capacidad. Una
++       cadena hecha de partes puras es una simple `Chain[element]`. `strict` evalúa una cadena
++       por completo y la devuelve como una que no retiene nada, que es como se agota una cadena
++       que retiene una capacidad mientras la capacidad está viva.
++
++       ```scala
++       import soundness.*
++
++       var count = 0
++       val counted = Chain(1, 2, 3).map { number => count += 1; number }   // retains `count`
++       val kept: Chain[Int] = counted.strict   // evaluated in full, and retains nothing
++       ```
++
++       Por lo demás, su diseño es el de `List` —los miembros de la biblioteca estándar no están,
++       el puente `stdlib` está en el objeto compañero y no hay ninguna conversión
++       implícita— con una diferencia: un literal de `Chain` nunca lleva la marca `Populated`,
++       puesto que la forma de flujo no debe dejar pasar una expansión transparente a un punto
++       de llamada con comprobación de capturas; la no vacuidad se demuestra con `occupied` o
++       con una coincidencia `#::`. Es `Quotable` pero no `Spliceable`, puesto que leer una de
++       forma impaciente falsearía la forma perezosa. Una `Chain` no tiene deliberadamente
++       ninguna instancia de `Segmentable`: lo que tiene son los `keep`/`skip` perezosos de
++       `chainSegments`, y una instancia estricta forzaría una cadena no acotada.
+
+@ 0 28 0 115bdb320019895d1f1cbaa0cd8d0aad
++   entry .apply   `Chain(a, b, c)`: una cadena finita de sus argumentos, sin marca
++   entry .empty   la cadena vacía, con tipo: `Chain.empty[Int]`
++   entry .from   una cadena sobre cualquier `IterableOnce`, evaluada de forma perezosa donde el origen lo permite
++   entry .continually   una cadena infinita que repite un valor por nombre: `Chain.continually(7)`
++   entry .iterate   una cadena infinita a partir de una semilla y un paso: `Chain.iterate(0)(_ + 1)`
++       La semilla es por nombre; no se evalúa nada hasta que se fuerza.
++   entry .unfold   una cadena generada a partir de un estado por una función que produce `Option[(element, state)]`
++       `Chain.unfold(init)(state => …)` continúa mientras la función devuelve `Some` del
++       siguiente elemento y estado, y termina en `None`.
++   entry .range   `Chain.range(start, end)`: los valores enteros desde `start` hasta `end`
++   entry .cons   el cons perezoso primitivo: `Chain.cons(head, tail)`, con `tail` por nombre
++       La forma de método de `#::`.
++   entry .defer   una cadena cuya evaluación se aplaza hasta que se fuerza
++       `Chain.defer(chain)` mantiene sin evaluar la `chain` por nombre hasta que se pide el
++       resultado, para una definición recursiva cuyo cuerpo no debe ejecutarse de forma
++       impaciente.
++   entry .lazily   una cadena cuya primera celda es lo que produzca un thunk, una vez que se le pide
++       `Chain.lazily(thunk)` es la primitiva de la que está hecha toda operación perezosa; su
++       resultado retiene el thunk.
++   entry .cell   una celda evaluada: `Chain.cell(head, tail)`, que retiene `tail`
++   entry .unapplySeq   `case Chain(a, b)`: soporte de patrones, que evalúa tantas celdas como nombra
++   entry .Elements   aquello a través de lo cual el patrón `Chain(a, b)` lee una cadena
++   entry .Spliceable   una colección estricta cuyos elementos `bind` y `flat` pueden verter en una cadena
++       Se dan instancias para `List`, `Sequence`, un `Array` congelado y un `Iterable` de la
++       biblioteca estándar. Una lambda que devuelve una cadena la toma el `bind` que acepta
++       una.
++   entry .stdlib   una `scala.collection.immutable.LazyList` de los elementos de la cadena, hecha de forma perezosa
++       Una `LazyList` está declarada pura, así que aquí es donde deja de registrarse lo que
++       retiene una cadena.
++   entry .factory   `.to(Chain)` sobre una colección de la stdlib construye una `Chain`
+
+@ 0 15 0 0ddb238f121ee54419683aa2fcc25151
++   entry .chainIsSpreadable   permite insertar una cadena en varargs: `f(chain*)`, forzándola
++   entry .size   la longitud, forzando la cadena entera: una primitiva para el `size` protegido por `unboundedSize`
++       Las operaciones primitivas del objeto compañero son métodos simples para las
++       instancias de clases de tipos superiores; `size`, `last` y `lead` fuerzan la cadena
++       entera y divergen sobre una infinita, y por eso sus extensiones están tras una
++       compuerta.
++   entry .nil   si la cadena está vacía, forzando solo el primer nodo: una primitiva
++   entry .head   el primer elemento, parcial: una primitiva para el `head` protegido por `Populated`
++   entry .tail   la cadena tras su primer elemento, sin forzar el contenido de la cola: una primitiva
++   entry .last   el último elemento, forzando la cadena entera: una primitiva
++   entry .lead   todo lo que hay antes del último elemento, forzando la cadena entera: una primitiva
++   entry .append   la cadena con un elemento añadido al final de forma perezosa: una primitiva
++   entry .prepend   la cadena con un elemento antepuesto, de forma perezosa: una primitiva
++   entry .concat   dos cadenas unidas de forma perezosa: una primitiva
++   entry .map   la cadena con una función aplicada de forma perezosa a cada elemento: una primitiva
++   entry .iterator   un iterador de la stdlib sobre la cadena: una primitiva para `Traversable`
+
+@ 0 11 0 19b9e6e68a0ca756090bb834517f9659
++   entry #map   cada elemento transformado, de forma perezosa: el resultado retiene la cadena y la lambda
++   entry #filter   los elementos que satisfacen un predicado, de forma perezosa
++   entry #withFilter   `filter`, con el nombre con el que se escribe la guarda de una comprensión `for`
++   entry #bind   la cadena o colección estricta propia de cada elemento, una tras otra, de forma perezosa
++   entry #flatMap   `bind`, con el nombre con el que se escribe una comprensión `for`
++   entry #flat   los elementos de una cadena de colecciones, una colección tras otra, de forma perezosa
++   entry #span   el prefijo más largo cuyos elementos satisfacen un predicado, y lo que le sigue
++   entry #strict   la cadena entera, evaluada: una cadena que no retiene nada
++       No termina sobre una cadena infinita.
++   entry #nil   si la cadena está vacía, lo que evalúa su primera celda y nada más
++   entry #computed   si la primera celda se ha evaluado, sin evaluarla
+
+@ 0 4 0 0cc4b47c8af830c10263f784ccc93302
++       Un extractor basado en nombres cuyos `isEmpty` y `_1` fuerzan solo el primer nodo, y
++       cuyo `_2` es la cola, de la que no se evalúa nada y que retiene lo que retiene la cadena y
++       nada más; así, hacer coincidir una cadena para leer su cabeza calcula exactamente un
++       elemento. El constructor `head #:: tail` es la extensión de `lazyCons`.

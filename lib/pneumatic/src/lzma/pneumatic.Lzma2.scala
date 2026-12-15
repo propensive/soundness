@@ -76,7 +76,9 @@ object Lzma2:
     override def compress(stream: Chain[Data]): Chain[Data] =
       Xz.drive(compressorEngine(DefaultPreset), stream)
 
-    override def decompress(stream: Chain[Data])(using Tactic[Compression.Error]): Chain[Data] =
+    override def decompress(stream: Chain[Data])(using tactic: Tactic[Compression.Error])
+    :   Chain[Data]^{tactic} =
+
       Corruption.guarded(Xz.drive(decompressorEngine(defaultDictSize), stream))
 
   // Compress raw LZMA2 with an explicit preset (0..9).
@@ -96,8 +98,8 @@ object Lzma2:
 
     new XzStage(decompressorEngine(dictSize)) with Guarded
 
-  def decompress(stream: Chain[Data], dictSize: Int)(using Tactic[Compression.Error])
-  :   Chain[Data] =
+  def decompress(stream: Chain[Data], dictSize: Int)(using tactic: Tactic[Compression.Error])
+  :   Chain[Data]^{tactic} =
 
     Corruption.guarded(Xz.drive(decompressorEngine(dictSize), stream))
 

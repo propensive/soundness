@@ -527,8 +527,11 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
       test(m"chain is lazy and memoizes"):
         var pulled = 0
-        val chain = Iterator.range(0, 100).map { n => pulled += 1; n }.chain
+        val iterator = Iterator.range(0, 100).map { n => pulled += 1; n }
+        // [test-harness] the chain retains the iterator, which is exclusive: read here as if it did not
+        val chain: Chain[Int] = scala.caps.unsafe.unsafeAssumePure(iterator.chain)
         val first = chain.head
+
         (first, pulled <= 1)
       . assert(_ == (0, true))
 
@@ -554,6 +557,30 @@ object Tests extends Suite("collections", m"Murmuration tests"):
           iterator.size + mapped.size
         . nil
       . assert(_ == false)
+
+      // A lazy chain records what it has yet to run, so it cannot carry the tactic of a
+      // `safely` block out of the block (#2678).
+      test(m"a chain cannot carry a tactic out of its block"):
+        demilitarize:
+          val escaped: Chain[Int] = safely(Chain(t"1", t"x").map(_.as[Int])).or(Chain())
+        . nil
+      . assert(_ == false)
+
+      test(m"a chain evaluated within its block leaves it"):
+        safely:
+          val numbers = Chain(t"1", t"2").map(_.as[Int])
+          numbers.strict
+        . or(Chain()).to[List]
+      . assert(_ == List(1, 2))
+
+      test(m"a chain which retains a tactic converts to a list within its block"):
+        safely(Chain(t"1", t"2").map(_.as[Int]).to[List]).or(Nil)
+      . assert(_ == List(1, 2))
+
+      test(m"a chain made with a pure function retains nothing"):
+        val doubled: Chain[Int] = Chain(1, 2, 3).map(_*2)
+        doubled.to[List]
+      . assert(_ == List(2, 4, 6))
 
 
     suite(m"Sorting algorithms"):

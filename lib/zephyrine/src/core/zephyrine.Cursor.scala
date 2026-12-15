@@ -512,12 +512,12 @@ object Cursor:
   // Adapts a lazy `Chain` of chunks to the loader API: the native sibling of the
   // Iterator factory below. Each load forces at most one cell; the mutable cursor
   // over the chain is confined to the sealed loader.
-  def apply[data](chain: Chain[data])
+  def apply[data](consume chain: Chain[data]^)
     ( using addressable0: data is Addressable,
             lineation0:   Lineation by addressable0.Operand )
   :   Cursor[data, {}]^ =
 
-    var remaining: Chain[data] = chain
+    var remaining: Chain[data]^{chain} = chain
 
     val load: () => Optional[data] = () => remaining match
       case chunk #:: tail =>
@@ -1018,7 +1018,7 @@ extends caps.Mutable:
   // the buffered tail first (one chunk materialised from `pos` to `writeEnd`),
   // then drains the loader, returning chunks as it goes. Caller-driven, so a
   // streaming consumer pays nothing until it pulls.
-  update def remainder: Chain[data] =
+  update def remainder: Chain[data]^{this} =
     val tailLen = writeEnd - pos
 
     val tail: data =
@@ -1036,7 +1036,7 @@ extends caps.Mutable:
     // empty branch must defer the call explicitly.
     if tailLen > 0 then tail #:: loaderStream else Chain.defer(loaderStream)
 
-  private update def loaderStream: Chain[data] =
+  private update def loaderStream: Chain[data]^{this} =
     if ended then Chain.empty else load() match
       case chunk: data @unchecked =>
         if addressable.length(chunk) > 0 then chunk #:: loaderStream else loaderStream

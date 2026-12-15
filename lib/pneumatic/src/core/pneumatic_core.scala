@@ -77,7 +77,8 @@ extension (stream: Chain[Data])
   def compress[compression <: Compressor: Compression]: Chain[Data] =
     compression.compress(stream)
 
-  def decompress[compression <: Compressor: Compression](using Tactic[Compression.Error])
-  :   Chain[Data] =
+  def decompress[compression <: Compressor: Compression]
+    ( using tactic: Tactic[Compression.Error] )
+  :   Chain[Data]^{tactic} =
 
     compression.decompress(stream)

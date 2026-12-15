@@ -384,7 +384,9 @@ object Xz:
     override def compress(stream: Chain[Data]): Chain[Data] =
       drive(encoderEngine(DefaultPreset), stream)
 
-    override def decompress(stream: Chain[Data])(using Tactic[Compression.Error]): Chain[Data] =
+    override def decompress(stream: Chain[Data])(using tactic: Tactic[Compression.Error])
+    :   Chain[Data]^{tactic} =
+
       Corruption.guarded(drive(decoderEngine(), stream))
 
   // Compress with an explicit preset level (0..9); presets 0..3 favour speed, 4..9 favour ratio.
@@ -397,7 +399,9 @@ object Xz:
   def compress(stream: Chain[Data], preset: Int): Chain[Data] =
     drive(encoderEngine(preset), stream)
 
-  def decompress(stream: Chain[Data])(using Tactic[Compression.Error]): Chain[Data] =
+  def decompress(stream: Chain[Data])(using tactic: Tactic[Compression.Error])
+    :   Chain[Data]^{tactic} =
+
     Corruption.guarded(drive(decoderEngine(), stream))
 
   // Drives an engine over a lazy stream chunk by chunk, then collects its finished tail. The
@@ -416,6 +420,8 @@ object Xz:
         val data = engine.gather()
         if data.length > 0 then Chain(data) else Chain.empty
 
-    Chain.defer(recur(engine0, stream))
+    // [construction-fresh] the engine is made when the chain is first evaluated, and nothing else
+    // ever holds it: what the chain retains is its own.
+    scala.caps.unsafe.unsafeAssumePure(Chain.defer(recur(engine0, stream)))
 
 sealed trait Xz extends Compressor

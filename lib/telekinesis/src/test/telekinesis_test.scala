@@ -462,7 +462,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
             Http.Request.fixedBody(cursor, 5).memoize
           // [pump-overlap] cursor read again after body consumed it
           scala.caps.unsafe.unsafeAssumeSeparate:
-            cursor.remainder.read[Data].utf8
+            cursor.remainder.strict.read[Data].utf8
 
         . assert(_ == t" world")
 
@@ -483,7 +483,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
             Http.Request.chunkedBody(cursor).memoize
           // [pump-overlap] cursor read again after body consumed it
           scala.caps.unsafe.unsafeAssumeSeparate:
-            cursor.remainder.read[Data].utf8
+            cursor.remainder.strict.read[Data].utf8
 
         . assert(_ == t"NEXT")
 

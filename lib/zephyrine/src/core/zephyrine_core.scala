@@ -311,17 +311,17 @@ extension [medium](consume stream: (Stream[medium] over Credit)^)
   // The legacy view: a lazy `Chain` of one materialized chunk per refill,
   // strictly demand-driven — construction pulls nothing, and each forced cell
   // pulls at most one refill (the deferral `Cursor.remainder` documents). This
-  // is the audited bridge for consumers not yet converted to the kernel:
-  // `Chain` is pure, so it cannot carry the endpoint capability its cells
-  // close over, and the ownership discipline is suspended beyond this point —
-  // implicit memoization retains every forced chunk. Prefer the kernel
-  // terminals above; never introduce new bridges elsewhere.
+  // is the audited bridge for consumers not yet converted to the kernel: the
+  // chain's cells close over the endpoint, and its type is made not to say so,
+  // which is the hatch below. The ownership discipline is suspended beyond this
+  // point, and implicit memoization retains every forced chunk. Prefer the
+  // kernel terminals above; never introduce new bridges elsewhere.
   def chain(using buffering: Buffering): Chain[medium] =
     val block = buffering.transfer(stream.addressable.substrate)
 
     given stream.addressable.type = stream.addressable
 
-    def recur(): Chain[medium] = stream.refill(Credit(block)) match
+    def recur(): Chain[medium]^{stream} = stream.refill(Credit(block)) match
       case count: Int =>
         val chunk = stream.lend: region => range => region.materialize(range)
         stream.skip(count)
@@ -331,7 +331,8 @@ extension [medium](consume stream: (Stream[medium] over Credit)^)
         stream.close()
         Chain.empty
 
-    Chain.defer(recur())
+    // [chain-bridge] the chain retains the endpoint; see the comment above
+    caps.unsafe.unsafeAssumePure(Chain.defer(recur()))
 
 extension [record](consume stream: (Stream[Array[record]^{}] over Credit)^)
   // Element-wise access to a stream of records: a single-consumer iterator over

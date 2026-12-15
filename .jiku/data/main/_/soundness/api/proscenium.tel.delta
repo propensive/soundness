@@ -1,5 +1,13 @@
 jiku 2 release
 
+@ 0 1 0 135eb507fe4c99461c906052ce727446
++     **The collections.** `List`, `Sequence`, `Set`, `Map`, `Ledger` and `Array`
+
+@ 0 2 0 1c663a9f8294ca750aef1e152c93fce3
++     a hash set, a hash map, an insertion-ordered `VectorMap` and a JVM array
++     — which cost nothing to wrap and expose none of the stdlib's members. `Chain` is a lazy
++     sequence of Proscenium's own, whose type says what its unevaluated part retains. Their companions
+
 @ 0 6 0 09947e255445841214d4a3b066e75881
 
 @ 0 9 0 081eff683e95ec860600e3e8b017ca71
@@ -12,8 +20,66 @@ jiku 2 release
 
 @ 0 2 0 04553664f417d855145f32461ad80f4c
 
+@ 0 1 0 0f384386c617344e0f2c54a36e46fa3e
++ entry .Chain   a lazy, possibly infinite sequence, whose type says what it has yet to run
+
+@ 0 2 0 1c782cf7bd437e501cbfde417b33c1c0
++       A `Chain` is a class of Proscenium's, and not a standard-library collection: a cell
++       which holds either a computation not yet run, or the head it yielded and the chain
++       which follows. A cell is evaluated once, and drops its computation when it has run.
++       Every operation which defers work records what it holds in its result, so
++       `chain.map(lambda)` is a `Chain[element2]^{chain, lambda}`: a chain built with a
++       function which uses a capability cannot outlive that capability. A chain made of pure
++       parts is a plain `Chain[element]`. `strict` evaluates a chain in full and returns it
++       as one which retains nothing, which is how a chain that holds a capability is used
++       up while the capability is live.
++
++       ```scala
++       import soundness.*
++
++       var count = 0
++       val counted = Chain(1, 2, 3).map { number => count += 1; number }   // retains `count`
++       val kept: Chain[Int] = counted.strict   // evaluated in full, and retains nothing
++       ```
++
++       Its design is otherwise `List`'s — the standard library's members are not there,
++       the `stdlib` bridge is in the companion, and there is no implicit conversion
+
 @ 0 2 0 150b300a9d87cb7518df405ae31f238c
 +       site; prove non-emptiness with `occupied` or a `#::` match. It is `Quotable` but
 +       not `Spliceable`, since reading one eagerly would misrepresent the lazy shape. A `Chain`
 
+@ 0 2 0 1697aa2f5a06b8a30bb019f8ebbfd3e0
++   entry .lazily   a chain whose first cell is whatever a thunk yields, once it is asked for
++       `Chain.lazily(thunk)` is the primitive every lazy operation is made from; its result
++       retains the thunk.
++   entry .cell   an evaluated cell: `Chain.cell(head, tail)`, which retains `tail`
++   entry .unapplySeq   `case Chain(a, b)`: pattern support, evaluating as many cells as it names
++   entry .Elements   what the `Chain(a, b)` pattern reads a chain through
++   entry .Spliceable   a strict collection whose elements `bind` and `flat` can run into a chain
++       Instances are given for `List`, `Sequence`, a frozen `Array` and a standard-library
++       `Iterable`. A lambda which returns a chain is taken by the `bind` which takes one.
++   entry .stdlib   a `scala.collection.immutable.LazyList` of the chain's elements, made lazily
++       A `LazyList` is declared pure, so this is where what a chain retains stops being
++       recorded.
+
+@ 0 2 0 04f2f35aadf9aaeb14273f03fe65aeaf
+
 @ 0 3 0 13648e3edd4915431bef715a43b6c8fc
+
+@ 1 0 0 1adfd35f05eabb33145dfe25020816f3
++   entry #map   each element transformed, lazily: the result retains the chain and the lambda
++   entry #filter   the elements which satisfy a predicate, lazily
++   entry #withFilter   `filter`, under the name a `for` comprehension's guard is written as
++   entry #bind   each element's own chain or strict collection, one after another, lazily
++   entry #flatMap   `bind`, under the name a `for` comprehension is written as
++   entry #flat   the elements of a chain of collections, one collection after another, lazily
++   entry #span   the longest prefix whose elements satisfy a predicate, and what follows it
++   entry #strict   the whole chain, evaluated: a chain which retains nothing
++       It does not finish on an infinite chain.
++   entry #nil   whether the chain is empty, which evaluates its first cell and no more
++   entry #computed   whether the first cell has been evaluated, without evaluating it
+
+@ 0 2 0 1b01e4bae721f4b90bb4d464f4e62da0
++       whose `_2` is the tail, none of which is evaluated, and which retains what the chain
++       does and no more — so matching a chain to read its head computes exactly one element. The
