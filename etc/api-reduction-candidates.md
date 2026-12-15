@@ -4,9 +4,9 @@ Regenerated from the `soundness_*` re-export files after eight nesting passes (#
 #1770, #1775, #1779, #1790, and the current branch). This is the working list for the
 remainder.
 
-- exported multi-word type-level names still under review: **271**;
+- exported multi-word type-level names still under review: **269**;
   113 sit in a prefix family of two or more, across 36 families, and
-  158 are singletons. Names under "Reviewed items which should not be moved"
+  156 are singletons. Names under "Reviewed items which should not be moved"
   are excluded from both counts
 - passes three to six removed 63, 8, 31 and 33 names respectively, and added six that had to
   become reachable: `YamlPath` (so `YamlPath.Error` stays exported), `Css.Syntax` (previously
@@ -312,7 +312,7 @@ terminal layout tree, the less general of the two meanings. It heads the R8 tabl
 | `Arc*` | geodesy | 2 | `ArcMinute`, `ArcSecond` |
 | `Content*` | embarcadero, obligatory | 2 | `ContentDescriptor`, `ContentLength` |
 | `Coptic*` | aviation | 2 | `CopticCalendar`, `CopticMonth` |
-| `Create*` | embarcadero, galilei | 8 | `CreateContainerRequest`, `CreateContainerResponse`, `CreateFlag`, `CreateNamespaceRequest`, `CreateNamespaceResponse`, `CreateNonexistentParents`, `CreateTaskRequest`, `CreateTaskResponse` |
+| `Create*` | embarcadero, galilei | 8 | `CreateContainerRequest`, `CreateContainerResponse`, `CreateFlag`, `CreateNamespaceRequest`, `CreateNamespaceResponse`, `CreateParents`, `CreateTaskRequest`, `CreateTaskResponse` |
 | `Delete*` | embarcadero, galilei | 6 | `DeleteContainerRequest`, `DeleteImageRequest`, `DeleteNamespaceRequest`, `DeleteRecursively`, `DeleteTaskRequest`, `DeleteTaskResponse` |
 | `East*` | geodesy | 2 | `EastNortheast`, `EastSoutheast` |
 | `Ethiopian*` | aviation | 2 | `EthiopianCalendar`, `EthiopianMonth` |
@@ -344,19 +344,19 @@ terminal layout tree, the less general of the two meanings. It heads the R8 tabl
 | variants, not satellites | tasseomancy | 1 | `StackedBars` |
 | capability and category markers (R3) | anticipation, galilei | 3 | `CreationTimed`, `EmailAddresses`, `IpAddresses` |
 
-### Singletons (158)
+### Singletons (156)
 
 `AddOp`, `AlexandrianCalendar`, `AmalgamateTactic`, `AmountOfSubstance`, `ArOpenable`,
 `ArrowAssoc`, `AsyncTactic`, `AttemptTactic`, `BaseLayout`, `BenchmarkDevice`,
 `BeneficencePlugin`, `BloomFilter`, `BytecodePalette`, `CanonicalCbor`, `CanvasHandle`,
 `CardinalWind`, `CarriageReturn`, `CaseSensitivity`, `ChartPalette`, `CheckOverflow`,
 `ClasspathIndex`, `CliEvent`, `CollectionConverters`, `ColorDepth`, `CommandGroup`,
-`CommonFormattable`, `CompileFlag`, `CopyAttributes`, `CreateParents`, `CrLf`, `CtrlChar`,
-`DagDiagram`, `DecimalConverter`, `DereferenceSymlinks`, `DivisionByZero`, `DivOp`, `DnsLabel`,
-`EitherTactic`, `EmailAddress`, `EntryPoint`, `EnumerationHasAsScala`, `EucalyptusGcp`,
-`FieldIndex`, `FileOpenable`, `FluidOunce`, `FoldableRectoPanel`, `FontMetric`, `GapPolicy`,
-`GarbageCollection`, `GaugePalette`, `GivensPhase`, `GraphemeBreak`, `HalfWind`, `HaltTactic`,
-`HmacCipher`, `Html4Transitional`, `ImageOpenable`, `InitializationVector`, `IntercardinalWind`,
+`CommonFormattable`, `CompileFlag`, `CopyAttributes`, `CrLf`, `CtrlChar`, `DagDiagram`,
+`DecimalConverter`, `DereferenceSymlinks`, `DivisionByZero`, `DivOp`, `DnsLabel`, `EitherTactic`,
+`EmailAddress`, `EntryPoint`, `EnumerationHasAsScala`, `EucalyptusGcp`, `FieldIndex`,
+`FileOpenable`, `FluidOunce`, `FoldableRectoPanel`, `FontMetric`, `GapPolicy`,
+`GarbageCollection`, `GivensPhase`, `GraphemeBreak`, `HalfWind`, `HaltTactic`, `HmacCipher`,
+`Html4Transitional`, `ImageOpenable`, `InitializationVector`, `IntercardinalWind`,
 `InterfaceAddress`, `IpAddress`, `IteratorHasAsScala`, `JuxtapositionPalette`, `LaneDagDiagram`,
 `LanguageFeature`, `LayeredDagDiagram`, `LazyEnvironment`, `LengthPrefix`, `ListHasAsScala`,
 `LocalhostDevice`, `LongNameFormat`, `LruCache`, `MarkdownPalette`, `MediaType`, `MlDsa`,

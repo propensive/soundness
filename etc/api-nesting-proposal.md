@@ -40,7 +40,7 @@ does not split at all — it becomes a namespace for its own satellites.
   specification.
 - **R3 KEEP, NO NAMESPACE**: established compounds and sentence-like names with no
   satellites: `LineSeparation`, the filesystemOptions markers
-  (`CreateNonexistentParents`, `DeleteRecursively`, …), `InitializationVector`,
+  (`CreateParents`, `DeleteRecursively`, …), `InitializationVector`,
   `BloomFilter`, `LruCache`, `SshUrl`, `SourceCode`, `ProgrammingLanguage`, compass
   points, nomenclature's `Must*` constraint sentences.
 - **R4 SEMANTIC JOINT**: the joint may sit below the first word, producing two-level
