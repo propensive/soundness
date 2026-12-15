@@ -73,6 +73,23 @@ private[corpuscular] object Kernel:
 
     Array.freeze(result)
 
+  // `Crc64.table`'s slices, extended as `Slicing` is.
+  @scala.annotation.static
+  private val Slicing64: Array[Long]^{} =
+    val result = Array.allocate[Long](Depth*256)
+    var n = 0
+
+    while n < 8*256 do
+      result(n) = Crc64.table.readUnchecked(n)
+      n += 1
+
+    while n < Depth*256 do
+      val previous = result(n - 256)
+      result(n) = (previous >>> 8) ^ result((previous & 0xff).toInt)
+      n += 1
+
+    Array.freeze(result)
+
   // How many the loop here has: the eight a word is resolved through, and, last, the eight
   // that carry a word `Braids` words further.
   private inline val Depth = 32
@@ -153,6 +170,66 @@ private[corpuscular] object Kernel:
       index += 1
 
     ~c
+
+  // As `carry`, for CRC-64, whose register is a whole word.
+  private inline def carry64(first: Int, word: Long): Long =
+    Slicing64.readUnchecked(first + 7*256 + (word & 0xff).toInt)
+    ^ Slicing64.readUnchecked(first + 6*256 + ((word >>> 8) & 0xff).toInt)
+    ^ Slicing64.readUnchecked(first + 5*256 + ((word >>> 16) & 0xff).toInt)
+    ^ Slicing64.readUnchecked(first + 4*256 + ((word >>> 24) & 0xff).toInt)
+    ^ Slicing64.readUnchecked(first + 3*256 + ((word >>> 32) & 0xff).toInt)
+    ^ Slicing64.readUnchecked(first + 2*256 + ((word >>> 40) & 0xff).toInt)
+    ^ Slicing64.readUnchecked(first + 256 + ((word >>> 48) & 0xff).toInt)
+    ^ Slicing64.readUnchecked(first + (word >>> 56).toInt)
+
+  // CRC-64 of `length` bytes from `index`, continuing from the register `value`, which is
+  // not complemented here. Braided as `crc32` is: a register covers the whole of the word it
+  // is folded into, so nothing is masked.
+  def crc64(buffer: scala.Array[Byte]^{caps.any.rd}, index0: Int, length0: Int, value: Long)
+  :   Long =
+
+    var index = index0
+    var length = length0
+    var c = value
+
+    if length >= 16*Braids then
+      var c0 = c
+      var c1 = 0L
+      var c2 = 0L
+      var c3 = 0L
+
+      // Each step reads 32 bytes from `index`, and leaves 32 or more for the joining below.
+      while length >= 16*Braids do
+        val w0 = word(buffer, index) ^ c0
+        val w1 = word(buffer, index + 8) ^ c1
+        val w2 = word(buffer, index + 16) ^ c2
+        val w3 = word(buffer, index + 24) ^ c3
+        c0 = carry64(8*(Braids - 1)*256, w0)
+        c1 = carry64(8*(Braids - 1)*256, w1)
+        c2 = carry64(8*(Braids - 1)*256, w2)
+        c3 = carry64(8*(Braids - 1)*256, w3)
+        index += 8*Braids
+        length -= 8*Braids
+
+      c = carry64(0, word(buffer, index) ^ c0)
+      c = carry64(0, word(buffer, index + 8) ^ c ^ c1)
+      c = carry64(0, word(buffer, index + 16) ^ c ^ c2)
+      c = carry64(0, word(buffer, index + 24) ^ c ^ c3)
+      index += 8*Braids
+      length -= 8*Braids
+
+    // Eight bytes remain at each step, read from `index`.
+    while length >= 8 do
+      c = carry64(0, word(buffer, index) ^ c)
+      index += 8
+      length -= 8
+
+    while length > 0 do
+      length -= 1
+      c = Slicing64.readUnchecked(((c ^ buffer(index)) & 0xff).toInt) ^ (c >>> 8)
+      index += 1
+
+    c
 
   private inline val Lanes = 0x00ff00ff00ff00ffL
   private inline val Ones  = 0x0001000100010001L

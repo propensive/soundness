@@ -183,43 +183,7 @@ object Crc64:
 
     // The form pneumatic's `FlateChecksum` drives, kept as the primitive.
     update def update(buffer: scala.Array[Byte]^{caps.any.rd}, index0: Int, length0: Int): Unit =
-
-      var index = index0
-      var length = length0
-      var c = v
-
-      // Eight bytes at a time: fold the next little-endian word into the register, then
-      // resolve every byte of it through its own slice in one step.
-      while length >= 8 do
-        val low =
-          (buffer(index) & 0xff) | ((buffer(index + 1) & 0xff) << 8) |
-            ((buffer(index + 2) & 0xff) << 16) | ((buffer(index + 3) & 0xff) << 24)
-
-        val high =
-          (buffer(index + 4) & 0xff) | ((buffer(index + 5) & 0xff) << 8) |
-            ((buffer(index + 6) & 0xff) << 16) | ((buffer(index + 7) & 0xff) << 24)
-
-        c ^= (low.toLong & 0xffffffffL) | (high.toLong << 32)
-
-        c =
-          table.readUnchecked(7*256 + (c & 0xff).toInt) ^
-            table.readUnchecked(6*256 + ((c >>> 8) & 0xff).toInt) ^
-            table.readUnchecked(5*256 + ((c >>> 16) & 0xff).toInt) ^
-            table.readUnchecked(4*256 + ((c >>> 24) & 0xff).toInt) ^
-            table.readUnchecked(3*256 + ((c >>> 32) & 0xff).toInt) ^
-            table.readUnchecked(2*256 + ((c >>> 40) & 0xff).toInt) ^
-            table.readUnchecked(256 + ((c >>> 48) & 0xff).toInt) ^
-            table.readUnchecked((c >>> 56).toInt)
-
-        index += 8
-        length -= 8
-
-      while length > 0 do
-        length -= 1
-        c = table.readUnchecked(((c ^ buffer(index)) & 0xff).toInt) ^ (c >>> 8)
-        index += 1
-
-      v = c
+      v = Kernel.crc64(buffer, index0, length0, v)
 
     update def reset(): Unit = v = -1L
     def value: Long = ~v

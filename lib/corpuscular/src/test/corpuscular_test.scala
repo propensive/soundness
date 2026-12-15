@@ -91,6 +91,27 @@ object Tests extends Suite("checksum", m"Corpuscular tests"):
         adler.value == expected.getValue
       . assert(_ == true)
 
+      // The JDK has no CRC-64, so the loop is checked against the definition: a byte at a time,
+      // through the first of the tables.
+      test(m"CRC-64 of every length and offset"):
+        sizes.count: size =>
+          (0 to 9).exists: offset =>
+            val input = bytes(size + offset)
+            var register = -1L
+
+            (offset until offset + size).foreach: index =>
+              register =
+                Crc64.table.readUnchecked(((register ^ input(index)) & 0xff).toInt)
+                ^ (register >>> 8)
+
+            val whole = Crc64()
+            whole.update(input, offset, size)
+            val parts = Crc64()
+            parts.update(input, offset, size/3)
+            parts.update(input, offset + size/3, size - size/3)
+            whole.value != ~register || parts.value != ~register
+      . assert(_ == 0)
+
     suite(m"CRC-32"):
       test(m"The empty input checksums to zero"):
         Crc32.checksum()

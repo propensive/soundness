@@ -128,3 +128,19 @@ object Benchmarks extends Suite("checksum-bench", m"Checksums: Soundness vs java
             adler.update(corpuscular.Benchmarks.megabyte, 0, 1 << 20)
             adler.getValue
         }
+
+    // The JDK has no CRC-64 to set beside this one.
+    suite(m"CRC-64"):
+      bench(m"Soundness  Crc64, 8 KiB")(target = 1*Second, operationSize = chunkSize):
+        '{
+            val crc = corpuscular.Crc64()
+            crc.update(corpuscular.Benchmarks.chunk, 0, 8192)
+            crc.value
+        }
+
+      bench(m"Soundness  Crc64, 1 MiB")(target = 1*Second, operationSize = megabyteSize):
+        '{
+            val crc = corpuscular.Crc64()
+            crc.update(corpuscular.Benchmarks.megabyte, 0, 1 << 20)
+            crc.value
+        }
