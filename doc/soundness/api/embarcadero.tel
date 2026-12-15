@@ -346,7 +346,7 @@ entry .Oci   the namespace for OCI document types with generic names: `Oci.Manif
         ```
 
         The interfaces are usually not typed by hand but read from the WIT world the component
-        was linked against: xenophile's `WitDialect.worlds(wit)(name)` gives a world whose
+        was linked against: xenophile's `Wit.Dialect.worlds(wit)(name)` gives a world whose
         `exports` and `imports` pass straight through, which is how anthology's OCI edge and
         the repository's own Wasm end-to-end packager (`tests/wasm/packager`) build the
         artifacts they run under wasmtime and `wasmtime serve`. The bytes are never parsed: an

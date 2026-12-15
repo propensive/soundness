@@ -42,8 +42,8 @@ import prepositional.*
 // definitions — are shared, and live in `Xenophile.navigation`.
 //
 // There is one implementation per backend: `PanamaInvoke` (a JVM Panama downcall), `NativeInvoke`
-// (a Scala Native `dlsym`/`CFuncPtr` call), `WasmInvoke` (a Wasm Component Model import),
-// `JsInvoke` (a Scala.js dynamic call) and `KotlinInvoke` (a direct JVM call). Each ecosystem
+// (a Scala Native `dlsym`/`CFuncPtr` call), `Wasm.Invoke` (a Wasm Component Model import),
+// `Js.Invoke` (a Scala.js dynamic call) and `Kotlin.Invoke` (a direct JVM call). Each ecosystem
 // names the ones that serve it in its `Emission` member, and `core` loads whichever the build put
 // on the classpath reflectively — so it depends on none of them, and the single `call`
 // extension can live here rather than being duplicated once per backend.

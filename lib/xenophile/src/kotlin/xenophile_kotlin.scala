@@ -34,17 +34,17 @@ package xenophile
 
 // Constructs a Kotlin class through its facade: `make[Pair[Text, Text]](t"a", t"b")`.
 transparent inline def make[kotlinType](inline arguments: Any*): Any =
-  ${KotlinFacade.construct[kotlinType]('arguments)}
+  ${Kotlin.Facade.construct[kotlinType]('arguments)}
 
 // The facade of a Kotlin class's companion object, through which its members are reachable:
 // `companion[Regex].escape(t"a.b")`.
-transparent inline def companion[kotlinType]: Any = ${KotlinFacade.companion[kotlinType]}
+transparent inline def companion[kotlinType]: Any = ${Kotlin.Facade.companion[kotlinType]}
 
 // The facade of a Kotlin `object` singleton: `singleton[Typography].quote`.
-transparent inline def singleton[kotlinType]: Any = ${KotlinFacade.singleton[kotlinType]}
+transparent inline def singleton[kotlinType]: Any = ${Kotlin.Facade.singleton[kotlinType]}
 
 // The facade of an `enum class` entry: `enumEntry[RegexOption](t"IGNORE_CASE")`. Not `entry`:
 // that name is already exported into the `soundness` package by galilei, and a wildcard
 // `import soundness.*` would resolve the collision by classpath order.
 transparent inline def enumEntry[kotlinType](inline name: String): Any =
-  ${KotlinFacade.enumEntry[kotlinType]('name)}
+  ${Kotlin.Facade.enumEntry[kotlinType]('name)}

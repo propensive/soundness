@@ -68,7 +68,9 @@ object internal extends protointernal:
     // By the bits of its kelvins, as a `Quantity` is compared.
     given discernible: Temperature is Discernible = summon[Double is Discernible]
 
-    given showable: (scale: Temperature.Scale, decimalizer: Decimalizer) => Temperature is Showable =
+    given showable: (scale: Temperature.Scale, decimalizer: Decimalizer)
+    =>  Temperature is Showable =
+
       temperature => t"${scale.reading(temperature)} ${scale.suffix}"
 
     given zeroic: Temperature is Zeroic:

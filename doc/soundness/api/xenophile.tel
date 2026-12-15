@@ -49,9 +49,9 @@ detail
     the single `call` extension is the terminal: `library.abs(-5).call[Int]()` hands a
     fully-applied navigation to the `Materializer` the build put on the classpath — a Panama
     downcall on the JVM (`PanamaInvoke`), a `dlsym`/`CFuncPtr` call on Scala Native
-    (`NativeInvoke`), a Component Model import in a Wasm component (`WasmInvoke`), a
-    `js.Dynamic` call under Scala.js (`JsInvoke`), or a direct JVM call to Kotlin
-    (`KotlinInvoke`). Which one is read from the ecosystem's `Emission` member, so `call` is
+    (`NativeInvoke`), a Component Model import in a Wasm component (`Wasm.Invoke`), a
+    `js.Dynamic` call under Scala.js (`Js.Invoke`), or a direct JVM call to Kotlin
+    (`Kotlin.Invoke`). Which one is read from the ecosystem's `Emission` member, so `call` is
     one method for every language and every platform, and a C binding written once compiles
     unchanged for the JVM and for Scala Native.
 
@@ -72,14 +72,14 @@ detail
       `dlopen`/`dlsym` and `malloc`. A build depends on `xenophile.native` *or*
       `xenophile.scalanative`, never both; the C ecosystem names both and `call` uses whichever
       it finds.
-    - `xenophile.wit` and `xenophile.wasm` — the `Wit` ecosystem and `WitDialect`, and the Wasm
-      backend: `WasmInvoke`, the `Wasm` marshaling form with its codecs, and `Wasm.Handle`,
+    - `xenophile.wit` and `xenophile.wasm` — the `Wit` ecosystem and `Wit.Dialect`, and the Wasm
+      backend: `Wasm.Invoke`, the `Wasm` marshaling form with its codecs, and `Wasm.Handle`,
       `Wasm.Case`, `Wasm.Variant` and `Wasm.Error` for WIT resources, variants and results.
     - `xenophile.typescript`, `xenophile.webidl` and `xenophile.js` — the `Typescript` and
-      `WebIdl` ecosystems with their dialects, and `JsInvoke` with the `Js` form, the Scala.js
+      `WebIdl` ecosystems with their dialects, and `Js.Invoke` with the `Js` form, the Scala.js
       backend shared by both.
-    - `xenophile.kotlin` — the `Kotlin` ecosystem, whose `KotlinDialect` reads declarations from
-      classfiles on the compile classpath rather than from a file, `KotlinInvoke`, and the
+    - `xenophile.kotlin` — the `Kotlin` ecosystem, whose `Kotlin.Dialect` reads declarations from
+      classfiles on the compile classpath rather than from a file, `Kotlin.Invoke`, and the
       `Facade` which wraps a live Kotlin or Java value so that `make[kotlin.text.Regex](t"[0-9]+")`
       navigates with direct, statically-typed JVM calls: `companion`, `singleton` and
       `enumEntry` reach the other kinds of Kotlin declaration.
@@ -291,7 +291,7 @@ entry .Interface   binds an ecosystem to a definitions file on the compiler's cl
 
       One `Interface` per ecosystem is summoned, so two definitions files for the same grammar
       need two ecosystems: a second `trait Dom extends Ecosystem { type Grammar =
-      WebIdlDialect.type }` lets a real DOM IDL and a synthetic sample coexist. A
+      WebIdl.Dialect.type }` lets a real DOM IDL and a synthetic sample coexist. A
       self-resolving ecosystem such as `Kotlin`, whose dialect reads classfiles, needs no
       `Interface` at all.
 
@@ -325,7 +325,7 @@ entry .Ecosystem   a foreign source language: which `Dialect` parses it and whic
       import soundness.*
 
       trait Dom extends Ecosystem:
-        type Grammar = WebIdlDialect.type
+        type Grammar = WebIdl.Dialect.type
       ```
 
       An ecosystem with no `Emission` can be navigated but not `call`ed: _xenophile: the
@@ -350,8 +350,8 @@ entry .Dialect   a grammar for a foreign type system: parses definitions into ea
       A `Dialect` turns a definitions source into a `Map` from foreign type name to its
       members, each a `Prototype`. The navigation macros call `#parse` on the text of the
       `Interface`'s file, or, for a self-resolving dialect, `#resolve` per type name. The
-      provided dialects are `CHeader.Dialect` (C headers), `WitDialect`, `TypescriptDialect`,
-      `WebIdlDialect` and `KotlinDialect`; each is an object, since an `Ecosystem` names it by
+      provided dialects are `CHeader.Dialect` (C headers), `Wit.Dialect`, `Typescript.Dialect`,
+      `WebIdl.Dialect` and `Kotlin.Dialect`; each is an object, since an `Ecosystem` names it by
       singleton type.
 
       ```scala
@@ -371,7 +371,7 @@ entry .Dialect   a grammar for a foreign type system: parses definitions into ea
   entry #parse   the definitions in a source, as a map from type name to member prototypes
   entry #resolves   whether this dialect answers `resolve` per type, instead of parsing a file
       `false` by default. A dialect whose definitions live in compiled artefacts on the
-      classpath — `KotlinDialect`, reading `@Metadata` from classfiles — returns `true`, needs
+      classpath — `Kotlin.Dialect`, reading `@Metadata` from classfiles — returns `true`, needs
       no `Interface` (there is no `Locus`), and records no `Locus` on the types it produces.
   entry #resolve   the members of one named type, for a self-resolving dialect; `Unset` if unknown
       `Unset` by default, and for a self-resolving dialect when the type is not on the compile
@@ -398,10 +398,10 @@ entry .Prototype   the signature of one member of a foreign type: its parameters
   entry #result   the foreign type the member produces
   entry #module   the module the member is addressed through, where the ecosystem needs one
       `Unset` for grammars with no module qualifier. For WIT it is the fully-qualified
-      interface id, which `WasmInvoke` passes to the Component Model import, and a WIT member
+      interface id, which `Wasm.Invoke` passes to the Component Model import, and a WIT member
       without one is _xenophile: api.f is not addressable as a WIT import (it has no module id)_.
   entry #resource   the stateful foreign type (a WIT `resource`) the member is a method of, if any
-      When set, `WasmInvoke` imports the member as `[method]resource.name` and passes the
+      When set, `Wasm.Invoke` imports the member as `[method]resource.name` and passes the
       receiver's `Wasm.Handle` as its first parameter.
   entry #static   whether a resource member takes no receiver: a WIT `static` function or `constructor`
       A `constructor` is imported as `[constructor]resource`, another static as
@@ -467,8 +467,8 @@ entry .Materializer   a backend which turns a fully-applied foreign navigation i
       ecosystem's definitions — are shared; a `Materializer` receives the navigation as a
       `Term of Foreign` and the requested result type, and emits the call. There is one per
       backend: `PanamaInvoke` (a JVM Panama downcall), `NativeInvoke` (a Scala Native
-      `dlsym`/`CFuncPtr` call), `WasmInvoke` (a Component Model import), `JsInvoke` (a Scala.js
-      dynamic call) and `KotlinInvoke` (a direct JVM call). An `Ecosystem` names the ones which
+      `dlsym`/`CFuncPtr` call), `Wasm.Invoke` (a Component Model import), `Js.Invoke` (a Scala.js
+      dynamic call) and `Kotlin.Invoke` (a direct JVM call). An `Ecosystem` names the ones which
       serve it in its `Emission`, and `call` loads whichever the build put on the classpath.
 
       A new backend is an `object` extending `Materializer`, named by an ecosystem's `Emission`.
@@ -965,7 +965,7 @@ entry .Js   the uniform form a value takes crossing a JavaScript boundary, with 
   detail
       A `Js` wraps a value marshaled to the carrier type it crosses a JavaScript call as — a
       `String` for `Text`, a `Boolean`, or a `Byte`/`Short`/`Int` for the sized integers, all
-      of which Scala.js represents as JavaScript values. A single form lets `JsInvoke` summon
+      of which Scala.js represents as JavaScript values. A single form lets `Js.Invoke` summon
       a codec for any Scala type without knowing its JavaScript carrier in advance: the
       companion holds `Encodable in Js` and `Decodable in Js` givens whose `Carrier` type
       member names it, and a value with no codec cannot cross, reported when the code
@@ -985,7 +985,7 @@ entry .Js   the uniform form a value takes crossing a JavaScript boundary, with 
       ```
 
       The givens are in the companion and resolve with no import.
-  refer xenophile.JsInvoke
+  refer xenophile.Js.Invoke
   refer xenophile.Wasm
   entry .apply   wraps a carrier value as a `Js`
   entry .as   the wrapped value at its carrier type: `js.as[String]`
@@ -1019,32 +1019,32 @@ entry .Js   the uniform form a value takes crossing a JavaScript boundary, with 
   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`
   entry #value   the wrapped carrier value, untyped
 
-entry .JsInvoke   the JavaScript backend: a navigated WebIDL or TypeScript call becomes a Scala.js dynamic call
-  detail
-      The `Materializer` for the JavaScript ecosystems, in `xenophile.js`. A fully-applied
-      navigation `Foreign["Math", WebIdl].random()` with `call[…]()` becomes
-      `js.Dynamic.global.Math.random()`: the owner recorded on the navigation's `Select` is
-      the global property to read, and the member is applied on it. The result is decoded
-      through the requested type's `Decodable in Js` codec, which reads the `js.Dynamic` value
-      at its `Carrier` type.
+  entry .Invoke   the JavaScript backend: a navigated WebIDL or TypeScript call becomes a Scala.js dynamic call
+    detail
+        The `Materializer` for the JavaScript ecosystems, in `xenophile.js`. A fully-applied
+        navigation `Foreign["Math", WebIdl].random()` with `call[…]()` becomes
+        `js.Dynamic.global.Math.random()`: the owner recorded on the navigation's `Select` is
+        the global property to read, and the member is applied on it. The result is decoded
+        through the requested type's `Decodable in Js` codec, which reads the `js.Dynamic` value
+        at its `Carrier` type.
 
-      The `js.Dynamic` entry points are looked up in the downstream classpath by name, so the
-      module needs no dependency on the Scala.js library and the macro runs on the JVM; the
-      call is lowered by Scala.js at link time, so `call` on a JavaScript navigation only
-      materializes in a `.js` compilation.
+        The `js.Dynamic` entry points are looked up in the downstream classpath by name, so the
+        module needs no dependency on the Scala.js library and the macro runs on the JVM; the
+        call is lowered by Scala.js at link time, so `call` on a JavaScript navigation only
+        materializes in a `.js` compilation.
 
-      This backend materializes nullary calls, `receiver.method()`; marshaling arguments
-      through `Encodable in Js` is not yet provided. Not for direct use: `call` reaches it by
-      name.
-  refer xenophile.Js
-  refer xenophile.call
-  entry .materialize   emits the `js.Dynamic` call for a navigated JavaScript method
+        This backend materializes nullary calls, `receiver.method()`; marshaling arguments
+        through `Encodable in Js` is not yet provided. Not for direct use: `call` reaches it by
+        name.
+    refer xenophile.Js
+    refer xenophile.call
+    entry .materialize   emits the `js.Dynamic` call for a navigated JavaScript method
 
 entry .Wasm   the uniform form a value takes crossing a WIT boundary, with the codecs and the handle, case, variant and error types
   detail
       A `Wasm` wraps a value marshaled to the carrier type it crosses a WIT function as: a
       `String` for `Text`, a `Long` for `U64`, an `Array[Byte]` for `Data`, and so on. A
-      single form lets `WasmInvoke` summon a codec for any Scala type without knowing its
+      single form lets `Wasm.Invoke` summon a codec for any Scala type without knowing its
       carrier in advance: the companion holds `Encodable in Wasm` and `Decodable in Wasm`
       givens whose `Carrier` type member names the type the scala-wasm compiler accepts in a
       WIT signature, and a value with no codec cannot cross, reported when the code compiles:
@@ -1053,7 +1053,7 @@ entry .Wasm   the uniform form a value takes crossing a WIT boundary, with the c
 
       The leaf codecs cover `Text`, `Boolean`, `Char`, `Data` and the eight `hypotenuse`
       integers `S8`…`S64` and `U8`…`U64`. Structured WIT shapes are derived from them by
-      `WasmInvoke`, driven by the WIT declaration: a `tuple<…>` or a record as a Scala tuple, a
+      `Wasm.Invoke`, driven by the WIT declaration: a `tuple<…>` or a record as a Scala tuple, a
       `list<T>` as a `List`, an `option<T>` as an `Optional`, a `result<ok, err>` unwrapped
       with its `err` raised as `.Error`, and a `resource` as a `.Handle`. The companion also
       holds the Scala-side values for WIT's stateful and sum types: `.Handle` for a resource,
@@ -1081,7 +1081,7 @@ entry .Wasm   the uniform form a value takes crossing a WIT boundary, with the c
 
       `F32` and `F64` codecs are not yet provided. The givens are in the companion and resolve
       with no import.
-  refer xenophile.WasmInvoke
+  refer xenophile.Wasm.Invoke
   refer xenophile.call
   entry .apply   wraps a carrier value as a `Wasm`
   entry .as   the wrapped value at its carrier type: `wasm.as[String]`
@@ -1118,7 +1118,7 @@ entry .Wasm   the uniform form a value takes crossing a WIT boundary, with the c
         _the WIT import returned the error `name`_, where the name is the failing case's
         lower-kebab-case name (`not-permitted`, `dns-timeout`), as a `Wasm.Case` would spell
         it. Thrown — not raised through a tactic, since it comes from generated code — by the
-        decoder `WasmInvoke` emits for a `result<ok, err>` result when the import returns the
+        decoder `Wasm.Invoke` emits for a `result<ok, err>` result when the import returns the
         `err` arm. The error value (a case of `wasi:filesystem`'s `error-code`, say) is held
         untyped in `#value`; `#name` recovers which case it is, so a WASI backend translates
         failures into its own vocabulary:
@@ -1190,10 +1190,10 @@ entry .Wasm   the uniform form a value takes crossing a WIT boundary, with the c
         ```
 
         A resource is owned: `handle.dispose()` — an inline extension exported by the
-        `soundness` umbrella from `xenophile.wasm`, backed by `WasmInvoke.dispose` — emits the
+        `soundness` umbrella from `xenophile.wasm`, backed by `Wasm.Invoke.dispose` — emits the
         resource's `[resource-drop]` import. Every handle a program obtains should be disposed
         when it is done with it, typically in a `finally`.
-    refer xenophile.WasmInvoke
+    refer xenophile.Wasm.Invoke
     entry .interoperable   a `Wasm.Handle of topic` passes where the WIT resource `topic` is expected
     entry #value   the resource's facade instance, untyped; only meaningful in Wasm-compiled code
   entry .Variant   a payload-carrying case of a WIT `variant`, for passing as an argument
@@ -1229,44 +1229,44 @@ entry .Wasm   the uniform form a value takes crossing a WIT boundary, with the c
     entry #payload   the payload, at its Scala type
   entry #value   the wrapped carrier value, untyped
 
-entry .WasmInvoke   the Wasm backend: a navigated WIT call becomes a Component Model import
-  detail
-      The `Materializer` for the `Wit` ecosystem, in `xenophile.wasm`. A fully-applied
-      navigation — `Foreign["random", Wit]` selecting `get-random-u64` — with `call[U64]()` becomes a
-      `witImportCall` of the function's module id (`wasi:random/random@0.2.0`, the
-      prototype's `module`) and its Component Model name — `name`, `[method]resource.name`,
-      `[static]resource.name` or `[constructor]resource` — which the scala-wasm compiler
-      lowers to an import. The import's signature is described structurally from the `.wit`
-      declaration, so nested shapes such as `list<tuple<string, string>>` keep their exact
-      types.
+  entry .Invoke   the Wasm backend: a navigated WIT call becomes a Component Model import
+    detail
+        The `Materializer` for the `Wit` ecosystem, in `xenophile.wasm`. A fully-applied
+        navigation — `Foreign["random", Wit]` selecting `get-random-u64` — with `call[U64]()` becomes a
+        `witImportCall` of the function's module id (`wasi:random/random@0.2.0`, the
+        prototype's `module`) and its Component Model name — `name`, `[method]resource.name`,
+        `[static]resource.name` or `[constructor]resource` — which the scala-wasm compiler
+        lowers to an import. The import's signature is described structurally from the `.wit`
+        declaration, so nested shapes such as `list<tuple<string, string>>` keep their exact
+        types.
 
-      The requested result type drives decoding, recursively by the WIT result: a
-      `result<…>` is checked and its `err` thrown as `Wasm.Error`; an `option<T>` becomes an
-      `Optional`; a resource requested as `Wasm.Handle of "name"` is wrapped; a `tuple<…>` or
-      record requested as a Scala tuple is decoded element-wise; a `list<T>` requested as a
-      `List[T]` likewise; a variant requested as `Wasm.Case of "name"` gives the case's name;
-      a `unit` function requested as `Unit` decodes nothing; and a leaf uses the type's
-      `Decodable in Wasm`. Requesting `Unit` of anything but a `result` or void function is
-      _xenophile: `call[Unit]` requires a WIT `result<…>` or void function_.
+        The requested result type drives decoding, recursively by the WIT result: a
+        `result<…>` is checked and its `err` thrown as `Wasm.Error`; an `option<T>` becomes an
+        `Optional`; a resource requested as `Wasm.Handle of "name"` is wrapped; a `tuple<…>` or
+        record requested as a Scala tuple is decoded element-wise; a `list<T>` requested as a
+        `List[T]` likewise; a variant requested as `Wasm.Case of "name"` gives the case's name;
+        a `unit` function requested as `Unit` decodes nothing; and a leaf uses the type's
+        `Decodable in Wasm`. Requesting `Unit` of anything but a `result` or void function is
+        _xenophile: `call[Unit]` requires a WIT `result<…>` or void function_.
 
-      Each argument crosses through its `Encodable in Wasm` codec: an `Optional[T]` (or a bare
-      `Unset`) against an `option<T>` as a `java.util.Optional`; a `Wasm.Handle` as its raw
-      handle; a `Wasm.Case` as the facade case object selected by name; a `Wasm.Variant` as
-      the named facade case built around its payload; a Scala tuple against a `tuple<…>` or
-      record element-wise; a plain value against an `option<T>` as a present optional, and
-      against a `result<…>` as its `Ok`.
+        Each argument crosses through its `Encodable in Wasm` codec: an `Optional[T]` (or a bare
+        `Unset`) against an `option<T>` as a `java.util.Optional`; a `Wasm.Handle` as its raw
+        handle; a `Wasm.Case` as the facade case object selected by name; a `Wasm.Variant` as
+        the named facade case built around its payload; a Scala tuple against a `tuple<…>` or
+        record element-wise; a plain value against an `option<T>` as a present optional, and
+        against a `result<…>` as its `Ok`.
 
-      Every scala-wasm symbol is looked up in the downstream classpath by name, so the module
-      compiles on the JVM, where the macro runs, and the call materializes only at a
-      Wasm-linked call site. Not for direct use: `call` reaches it by name.
-  refer xenophile.Wasm
-  refer xenophile.call
-  entry .materialize   emits the Component Model import call for a navigated WIT function
-  entry .dispose   the macro behind `handle.dispose()`: emits a resource's `[resource-drop]` import
-      Reads the resource type from the `Wasm.Handle`'s `Topic`, finds its module in the WIT
-      definitions the `Interface in Wit` in scope names, and emits `[resource-drop]name` with
-      the handle as its only parameter. The `dispose()` extension on `Wasm.Handle` which calls
-      it is declared in the `soundness` package, so it is available after `import soundness.*`.
+        Every scala-wasm symbol is looked up in the downstream classpath by name, so the module
+        compiles on the JVM, where the macro runs, and the call materializes only at a
+        Wasm-linked call site. Not for direct use: `call` reaches it by name.
+    refer xenophile.Wasm
+    refer xenophile.call
+    entry .materialize   emits the Component Model import call for a navigated WIT function
+    entry .dispose   the macro behind `handle.dispose()`: emits a resource's `[resource-drop]` import
+        Reads the resource type from the `Wasm.Handle`'s `Topic`, finds its module in the WIT
+        definitions the `Interface in Wit` in scope names, and emits `[resource-drop]name` with
+        the handle as its only parameter. The `dispose()` extension on `Wasm.Handle` which calls
+        it is declared in the `soundness` package, so it is available after `import soundness.*`.
 
 entry .Facade   a zero-cost, statically-typed view of a live Kotlin or Java value, navigated as though it were Scala
   detail
@@ -1274,7 +1274,7 @@ entry .Facade   a zero-cost, statically-typed view of a live Kotlin or Java valu
       `Facade over kotlin.Pair[Text, Text]` knows both of its components are `Text` — and lets its
       members be reached as though the Kotlin declarations were Scala's. Every member access is
       resolved as the code compiles against the `@Metadata` the Kotlin compiler wrote into the
-      classfile (through `KotlinDialect`), and materializes immediately as a direct, statically
+      classfile (through `Kotlin.Dialect`), and materializes immediately as a direct, statically
       typed JVM call: no reflection, no wrapper object, and the value itself travels verbatim.
       This is the difference from a `Foreign` value, which is a deferred expression for another
       runtime to execute; a facade is eager, because the Kotlin world is the same JVM.
@@ -1360,7 +1360,7 @@ entry .Facade   a zero-cost, statically-typed view of a live Kotlin or Java valu
   refer xenophile.companion
   refer xenophile.singleton
   refer xenophile.enumEntry
-  refer xenophile.KotlinDialect
+  refer xenophile.Kotlin.Dialect
   entry .apply   wraps a JVM value as a `Facade over T`
       `Facade[T](value)` is the sole constructor: it records `T` as the facade's `Transport`
       and keeps the value as it is. User code rarely needs it, since `make`, `companion`,
@@ -1468,10 +1468,10 @@ entry .Kotlin   the Kotlin/JVM ecosystem: Scala types mapped to Kotlin's, resolv
   detail
       `Kotlin` is the `Ecosystem` whose definitions are not a text file but the `@Metadata`
       annotation the Kotlin compiler writes into every classfile. Its `#Grammar` is
-      `KotlinDialect`, which resolves a type by name from the compile classpath on demand, so
+      `Kotlin.Dialect`, which resolves a type by name from the compile classpath on demand, so
       no `Interface` is needed: a `Foreign` value names the Kotlin class directly,
       `Foreign["kotlin.internal.ProgressionUtilKt", Kotlin]`, and `invoke` materializes the
-      navigation through `KotlinInvoke` as a direct JVM call. The eager `Facade` is the more
+      navigation through `Kotlin.Invoke` as a direct JVM call. The eager `Facade` is the more
       usual way into Kotlin code; the `Foreign` path exists so that the Kotlin world is
       addressable like every other ecosystem.
 
@@ -1491,8 +1491,8 @@ entry .Kotlin   the Kotlin/JVM ecosystem: Scala types mapped to Kotlin's, resolv
       in implicit scope with no import. A class absent from the classpath, an unknown member,
       a wrong arity or a wrongly-typed argument is a compile error.
   refer xenophile.Facade
-  refer xenophile.KotlinDialect
-  refer xenophile.KotlinInvoke
+  refer xenophile.Kotlin.Dialect
+  refer xenophile.Kotlin.Invoke
   entry .int   `Int` stands for `kotlin.Int`
   entry .long   `Long` stands for `kotlin.Long`
   entry .short   `Short` stands for `kotlin.Short`
@@ -1528,92 +1528,92 @@ entry .Kotlin   the Kotlin/JVM ecosystem: Scala types mapped to Kotlin's, resolv
         Takes the owner class, the bridge's name and the full argument array (receiver, every
         declared parameter with absent ones zero-filled, the bitmask of absent positions and a
         null marker). Throws `IllegalStateException` if the class has no such bridge.
-  entry #Grammar   `KotlinDialect`, the self-resolving grammar over classfile metadata
-  entry #Emission   the materializer's name, `xenophile.KotlinInvoke`
+  entry #Grammar   `Kotlin.Dialect`, the self-resolving grammar over classfile metadata
+  entry #Emission   the materializer's name, `xenophile.Kotlin.Invoke`
 
-entry .KotlinDialect   the Kotlin grammar: a type's members, read on demand from `@Metadata` on the compile classpath
-  detail
-      `KotlinDialect` is the `Dialect` which gives the `Kotlin` ecosystem its definitions. It
-      is self-resolving (`#resolves` is true): rather than parsing a text resource, `#resolve`
-      loads the named class through the macro classloader — without running its static
-      initializers — reads its `kotlin.Metadata` annotation with kotlin-metadata-jvm, and
-      returns the members as ecosystem-neutral `Prototype`s: functions, `val` and `var`
-      properties (through their getters, or as bare fields for `const` and `@JvmField`) and
-      constructors (under the name `<init>`). A multi-file facade's members are gathered from
-      its part classes; a nested class may be named with dots (`Regex.Companion`), and the
-      `$`-separated binary name is derived. Suspending functions are omitted, since their JVM
-      shape takes a hidden continuation parameter, so the diagnostic for one is `no member`.
-      Resolutions are cached per type name for the lifetime of a compilation.
-
-      Types are mapped to the foreign model as Kotlin names them: a class by its
-      fully-qualified name, a generic application through `Applied`, a nullable `T?` as the
-      union with `"null"`, and a type-parameter reference as `#<id>`, which `Facade` resolves
-      against the receiver's type arguments. A class with no Kotlin metadata — the JDK,
-      `android.jar`, any plain Java library — falls back to the same model built by reflection
-      over its public methods, fields and constructors, with Java's primitives and `String`
-      read under their Kotlin names; Java declares no nullability, so every reference type
-      reads as definite.
-
-      Beside the neutral prototypes, the dialect keeps a side-table of each member's JVM
-      identity (`JvmMember`) for the materializers `KotlinInvoke` and `KotlinFacade` to emit
-      direct calls from; those lookups are internal to the library.
-  refer xenophile.Kotlin
-  refer xenophile.Facade
-  entry .parse   always empty: this dialect never parses a text resource
-      The `Dialect` contract requires it; a Kotlin definition lives in classfiles, so `parse`
-      returns an empty `Map` and `#resolve` does the work.
-  entry .resolves   `true`: the dialect answers `resolve` on demand, per type name
-  entry .resolve   the members of a Kotlin or Java class by its fully-qualified name, or `Unset` if none is loadable
-      `KotlinDialect.resolve(t"kotlin.text.Regex")` is a `Map` from member name to
-      `Prototype` (the first declaration wins where a name is overloaded), or `Unset` when no
-      class of that name is on the compile classpath.
-  entry .JvmMember   a member's JVM-level identity: owner, name, descriptor, kind and defaults
+  entry .Dialect   the Kotlin grammar: a type's members, read on demand from `@Metadata` on the compile classpath
     detail
-        The side-table entry the materializers emit from. It records the declaring class
-        (`#owner`, which for a multi-file facade is the part class), the JVM `#jvmName` and
-        `#descriptor`, whether the member is `#static`, a `#property`, reached directly as a
-        `#field`, its `#arity`, which parameters declare `#defaults`, the parameter names
-        (`#parameters`, for named arguments) and whether it is `#vararg`. A value class's
-        members carry mangled names containing `-`, which is how the facade recognizes and
-        rejects them.
-    entry #owner   the declaring class's name
-    entry #jvmName   the member's name in the classfile
-    entry #descriptor   the member's JVM descriptor, `(Ljava/lang/String;)Z`
-    entry #static   whether the member is static (a top-level or `@JvmStatic` function)
-    entry #property   whether the member is a property rather than a function
-    entry #field   whether the property is read directly as a field (`const`, `@JvmField`)
-    entry #arity   the number of declared parameters
-    entry #defaults   for each parameter, whether it declares a default value
-    entry #parameters   the declared parameter names, in order
-    entry #vararg   whether the last parameter is a `vararg`
+        `Kotlin.Dialect` is the `Dialect` which gives the `Kotlin` ecosystem its definitions. It
+        is self-resolving (`#resolves` is true): rather than parsing a text resource, `#resolve`
+        loads the named class through the macro classloader — without running its static
+        initializers — reads its `kotlin.Metadata` annotation with kotlin-metadata-jvm, and
+        returns the members as ecosystem-neutral `Prototype`s: functions, `val` and `var`
+        properties (through their getters, or as bare fields for `const` and `@JvmField`) and
+        constructors (under the name `<init>`). A multi-file facade's members are gathered from
+        its part classes; a nested class may be named with dots (`Regex.Companion`), and the
+        `$`-separated binary name is derived. Suspending functions are omitted, since their JVM
+        shape takes a hidden continuation parameter, so the diagnostic for one is `no member`.
+        Resolutions are cached per type name for the lifetime of a compilation.
 
-entry .KotlinInvoke   the materializer which turns a Kotlin `Foreign` navigation into a direct JVM call
-  detail
-      The terminal `Materializer` for the `Kotlin` ecosystem, named by `Kotlin`'s `Emission`:
-      `invoke` (or `call[T]()`) on a fully-applied `Foreign … from Kotlin` navigation resolves
-      the JVM owner, method and descriptor through `KotlinDialect`, selects the overload whose
-      descriptor the arguments' Scala types satisfy (primitives must match exactly, so `Int`
-      arguments pick `(III)I` over `(JJJ)J`), and emits the static call with no runtime
-      reflection. It materializes calls to top-level (static) functions; an instance member, or
-      an overloaded name, is a compile error — _xenophile: kotlin.text.StringsKt.trim is an
-      instance member, which is not yet supported_ — and the eager `Facade` is the path for
-      those. A multi-file facade's part classes are package-private in kotlin-stdlib, so a
-      call resolved to one may be inaccessible even though the JVM would reach it through the
-      public facade.
-  refer xenophile.Kotlin
-  refer xenophile.Facade
-  entry .materialize   emits a static JVM call for a navigation, cast to the requested result type
+        Types are mapped to the foreign model as Kotlin names them: a class by its
+        fully-qualified name, a generic application through `Applied`, a nullable `T?` as the
+        union with `"null"`, and a type-parameter reference as `#<id>`, which `Facade` resolves
+        against the receiver's type arguments. A class with no Kotlin metadata — the JDK,
+        `android.jar`, any plain Java library — falls back to the same model built by reflection
+        over its public methods, fields and constructors, with Java's primitives and `String`
+        read under their Kotlin names; Java declares no nullability, so every reference type
+        reads as definite.
 
-entry .KotlinFacade   the macro engine behind `Facade`
-  hidden
-  detail
-      Not for direct use: the implementations of `Facade`'s `selectDynamic`, `applyDynamic`,
-      `applyDynamicNamed`, `updateDynamic`, `tuple`, `scala`, `apply`, `update` and `k`, and
-      of the top-level `make`, `companion`, `singleton` and `enumEntry`, which resolve each
-      access against `KotlinDialect`'s metadata and materialize it as a direct JVM call. The
-      public members `select`, `applied`, `appliedNamed`, `update`, `discarded`, `construct`,
-      `companion`, `singleton`, `enumEntry`, `tuple`, `scalaCollection` and `unwrapped` are the
-      macro entry points those inline methods splice.
+        Beside the neutral prototypes, the dialect keeps a side-table of each member's JVM
+        identity (`JvmMember`) for the materializers `Kotlin.Invoke` and `Kotlin.Facade` to emit
+        direct calls from; those lookups are internal to the library.
+    refer xenophile.Kotlin
+    refer xenophile.Facade
+    entry .parse   always empty: this dialect never parses a text resource
+        The `Dialect` contract requires it; a Kotlin definition lives in classfiles, so `parse`
+        returns an empty `Map` and `#resolve` does the work.
+    entry .resolves   `true`: the dialect answers `resolve` on demand, per type name
+    entry .resolve   the members of a Kotlin or Java class by its fully-qualified name, or `Unset` if none is loadable
+        `Kotlin.Dialect.resolve(t"kotlin.text.Regex")` is a `Map` from member name to
+        `Prototype` (the first declaration wins where a name is overloaded), or `Unset` when no
+        class of that name is on the compile classpath.
+    entry .JvmMember   a member's JVM-level identity: owner, name, descriptor, kind and defaults
+      detail
+          The side-table entry the materializers emit from. It records the declaring class
+          (`#owner`, which for a multi-file facade is the part class), the JVM `#jvmName` and
+          `#descriptor`, whether the member is `#static`, a `#property`, reached directly as a
+          `#field`, its `#arity`, which parameters declare `#defaults`, the parameter names
+          (`#parameters`, for named arguments) and whether it is `#vararg`. A value class's
+          members carry mangled names containing `-`, which is how the facade recognizes and
+          rejects them.
+      entry #owner   the declaring class's name
+      entry #jvmName   the member's name in the classfile
+      entry #descriptor   the member's JVM descriptor, `(Ljava/lang/String;)Z`
+      entry #static   whether the member is static (a top-level or `@JvmStatic` function)
+      entry #property   whether the member is a property rather than a function
+      entry #field   whether the property is read directly as a field (`const`, `@JvmField`)
+      entry #arity   the number of declared parameters
+      entry #defaults   for each parameter, whether it declares a default value
+      entry #parameters   the declared parameter names, in order
+      entry #vararg   whether the last parameter is a `vararg`
+
+  entry .Invoke   the materializer which turns a Kotlin `Foreign` navigation into a direct JVM call
+    detail
+        The terminal `Materializer` for the `Kotlin` ecosystem, named by `Kotlin`'s `Emission`:
+        `invoke` (or `call[T]()`) on a fully-applied `Foreign … from Kotlin` navigation resolves
+        the JVM owner, method and descriptor through `Kotlin.Dialect`, selects the overload whose
+        descriptor the arguments' Scala types satisfy (primitives must match exactly, so `Int`
+        arguments pick `(III)I` over `(JJJ)J`), and emits the static call with no runtime
+        reflection. It materializes calls to top-level (static) functions; an instance member, or
+        an overloaded name, is a compile error — _xenophile: kotlin.text.StringsKt.trim is an
+        instance member, which is not yet supported_ — and the eager `Facade` is the path for
+        those. A multi-file facade's part classes are package-private in kotlin-stdlib, so a
+        call resolved to one may be inaccessible even though the JVM would reach it through the
+        public facade.
+    refer xenophile.Kotlin
+    refer xenophile.Facade
+    entry .materialize   emits a static JVM call for a navigation, cast to the requested result type
+
+  entry .Facade   the macro engine behind `Facade`
+    hidden
+    detail
+        Not for direct use: the implementations of `Facade`'s `selectDynamic`, `applyDynamic`,
+        `applyDynamicNamed`, `updateDynamic`, `tuple`, `scala`, `apply`, `update` and `k`, and
+        of the top-level `make`, `companion`, `singleton` and `enumEntry`, which resolve each
+        access against `Kotlin.Dialect`'s metadata and materialize it as a direct JVM call. The
+        public members `select`, `applied`, `appliedNamed`, `update`, `discarded`, `construct`,
+        `companion`, `singleton`, `enumEntry`, `tuple`, `scalaCollection` and `unwrapped` are the
+        macro entry points those inline methods splice.
 
 entry .Typescript   the TypeScript ecosystem: a `.d.ts` file read as the code compiles, and Scala types mapped to its types
   detail
@@ -1621,8 +1621,8 @@ entry .Typescript   the TypeScript ecosystem: a `.d.ts` file read as the code co
       `Interface in Typescript at "/path.d.ts"` given loads one from the classpath, and a
       `Foreign["Name", Typescript]` value then navigates the declared types: each member
       selection, application and index is checked against the declarations by
-      `TypescriptDialect`, the `#Grammar`, and a navigation materializes through the JS backend
-      named by `#Emission` (`xenophile.JsInvoke`, in the `xenophile.js` component).
+      `Typescript.Dialect`, the `#Grammar`, and a navigation materializes through the JS backend
+      named by `#Emission` (`xenophile.Js.Invoke`, in the `xenophile.js` component).
 
       ```scala
       import soundness.*
@@ -1663,7 +1663,7 @@ entry .Typescript   the TypeScript ecosystem: a `.d.ts` file read as the code co
       2_; a wrongly-typed argument, _xenophile: greet expects an argument of foreign type
       string_. The members of a type are also offered as tab completions by a completion
       engine which understands `Completable`.
-  refer xenophile.TypescriptDialect
+  refer xenophile.Typescript.Dialect
   refer xenophile.Foreign
   refer xenophile.Interface
   entry .text   `Text` stands for `string`
@@ -1849,44 +1849,44 @@ entry .Typescript   the TypeScript ecosystem: a `.d.ts` file read as the code co
         is settled by one scan of the whole token stream before parsing, because an `export`
         at the end of a file retroactively decides the status of a declaration at the top.
         A repeated class, alias or enum name in one scope is a `Duplicate` error.
-  entry #Grammar   `TypescriptDialect`, the grammar which projects declarations onto the foreign model
-  entry #Emission   the materializer's name, `xenophile.JsInvoke`
+  entry #Grammar   `Typescript.Dialect`, the grammar which projects declarations onto the foreign model
+  entry #Emission   the materializer's name, `xenophile.Js.Invoke`
 
-entry .TypescriptDialect   the TypeScript grammar for foreign navigation: declarations projected onto the foreign model
-  detail
-      The `Dialect` adapter over `Typescript.Parser`, and the `Grammar` of the `Typescript`
-      ecosystem. `#parse` reads a `.d.ts` source and projects its interfaces and classes onto
-      the flat form a `Foreign` navigation reads: a `Map` from each type's scope-qualified
-      name to its members' `Prototype`s. The projection is lossy by design — a prototype
-      describes only what a call site needs to marshal — but the parse beneath it is not:
-      generic interfaces are read, and a member inherited through `extends` (or a class's
-      `extends` and `implements`) is resolved against the declarations of the same file, so
-      `B extends A` offers `A`'s members too. A base the file does not declare contributes
-      nothing but removes nothing.
+  entry .Dialect   the TypeScript grammar for foreign navigation: declarations projected onto the foreign model
+    detail
+        The `Dialect` adapter over `Typescript.Parser`, and the `Grammar` of the `Typescript`
+        ecosystem. `#parse` reads a `.d.ts` source and projects its interfaces and classes onto
+        the flat form a `Foreign` navigation reads: a `Map` from each type's scope-qualified
+        name to its members' `Prototype`s. The projection is lossy by design — a prototype
+        describes only what a call site needs to marshal — but the parse beneath it is not:
+        generic interfaces are read, and a member inherited through `extends` (or a class's
+        `extends` and `implements`) is resolved against the declarations of the same file, so
+        `B extends A` offers `A`'s members too. A base the file does not declare contributes
+        nothing but removes nothing.
 
-      Index, call and construct signatures have no name a selection could use, and a
-      `private` member is not the consumer's to call, so neither is projected. A property or
-      getter projects as a field; a method or setter as a function, taking the *first*
-      declared signature where it is overloaded (a prototype records one arity, and
-      TypeScript resolves against the signatures in order); an optional member or parameter
-      becomes the union with `undefined`; `T[]` becomes `Array` applied to `T`; a literal type
-      becomes a named type of its value; and `null` reads as `undefined`.
+        Index, call and construct signatures have no name a selection could use, and a
+        `private` member is not the consumer's to call, so neither is projected. A property or
+        getter projects as a field; a method or setter as a function, taking the *first*
+        declared signature where it is overloaded (a prototype records one arity, and
+        TypeScript resolves against the signatures in order); an optional member or parameter
+        becomes the union with `undefined`; `T[]` becomes `Array` applied to `T`; a literal type
+        becomes a named type of its value; and `null` reads as `undefined`.
 
-      ```scala
-      import soundness.*
+        ```scala
+        import soundness.*
 
-      val members = TypescriptDialect.parse(t"interface A { x: number; }\ninterface B extends A { y: number; }")
-      members.at(t"B").let(_.keys)   // x and y
-      ```
+        val members = Typescript.Dialect.parse(t"interface A { x: number; }\ninterface B extends A { y: number; }")
+        members.at(t"B").let(_.keys)   // x and y
+        ```
 
-      `parse` is total: a source that does not parse defines nothing (an empty `Map`) rather
-      than raising, and the navigation macro then reports _the foreign type is not defined_.
-      Code computing a compatibility claim must not take that path, and calls
-      `Typescript.Parser.parse` directly, where an unreadable declaration is an error.
-  refer xenophile.Typescript
-  refer xenophile.Dialect
-  entry .parse   every interface and class of a `.d.ts` source, by qualified name, with its members' prototypes
-      Total: an unreadable source gives an empty `Map`.
+        `parse` is total: a source that does not parse defines nothing (an empty `Map`) rather
+        than raising, and the navigation macro then reports _the foreign type is not defined_.
+        Code computing a compatibility claim must not take that path, and calls
+        `Typescript.Parser.parse` directly, where an unreadable declaration is an error.
+    refer xenophile.Typescript
+    refer xenophile.Dialect
+    entry .parse   every interface and class of a `.d.ts` source, by qualified name, with its members' prototypes
+        Total: an unreadable source gives an empty `Map`.
 
 entry .WebIdl   the WebIDL ecosystem: `.idl` interfaces read as the code compiles, and Scala types mapped to WebIDL's
   detail
@@ -1895,8 +1895,8 @@ entry .WebIdl   the WebIDL ecosystem: `.idl` interfaces read as the code compile
       `Interface in WebIdl at "/path.idl"` given loads one from the classpath, and a
       `Foreign["Node", WebIdl]` value navigates the declared interfaces: attributes read as
       fields, operations apply with their arguments checked, and inheritance, mixins and
-      partials are resolved by `WebIdlDialect`, the `#Grammar`. A navigation materializes
-      through the JS backend named by `#Emission` (`xenophile.JsInvoke`).
+      partials are resolved by `WebIdl.Dialect`, the `#Grammar`. A navigation materializes
+      through the JS backend named by `#Emission` (`xenophile.Js.Invoke`).
 
       ```scala
       import soundness.*
@@ -1924,7 +1924,7 @@ entry .WebIdl   the WebIDL ecosystem: `.idl` interfaces read as the code compile
       — what a compatibility discipline needs and foreign navigation does not — and raises
       `WebIdl.Error` for anything outside its grammar. A wrongly-typed argument is a compile
       error, _xenophile: appendChild expects an argument of foreign type Node_.
-  refer xenophile.WebIdlDialect
+  refer xenophile.WebIdl.Dialect
   refer xenophile.Foreign
   refer xenophile.Interface
   entry .s8   `S8` stands for `s8`, WebIDL's `byte`
@@ -1998,7 +1998,7 @@ entry .WebIdl   the WebIDL ecosystem: `.idl` interfaces read as the code compile
         values), `Alias` (a `typedef`), `CallbackFunction` and `Includes` (`Target includes
         Mixin;`). Partials, mixins and typedefs are deliberately *not* resolved here —
         resolution is the first step of whoever consumes the model, and folding it into
-        parsing would erase the structure a deterministic merge needs; `WebIdlDialect` is the
+        parsing would erase the structure a deterministic merge needs; `WebIdl.Dialect` is the
         consumer which flattens them for navigation.
     entry #named   the definition's own name; for an `includes` statement, the including target
   entry .Error   raised when a WebIDL fragment cannot be read
@@ -2030,7 +2030,7 @@ entry .WebIdl   the WebIDL ecosystem: `.idl` interfaces read as the code compile
         attributes, constants, operations (including special `getter`/`setter`/`deleter`
         operations and `static` members), constructors, intrinsic declarations and `[Exposed]`
         scopes. Every other extended attribute is recognized structure and dropped. Types are
-        canonicalized exactly as `WebIdlDialect` canonicalizes them — numerics to
+        canonicalized exactly as `WebIdl.Dialect` canonicalizes them — numerics to
         width-explicit names, the string types to `string`, `T?` to a union with `null`,
         `void` to `undefined` — so the two readers of one file agree about what a type is
         called. A construct outside the vocabulary raises `WebIdl.Error` rather than being
@@ -2047,41 +2047,41 @@ entry .WebIdl   the WebIDL ecosystem: `.idl` interfaces read as the code compile
         The parser needs a `Tactic[WebIdl.Error]` in scope: `strategies.throwUnsafely`, or
         `safely` to read an unreadable fragment as `Unset`.
     entry .parse   the definitions of a WebIDL fragment, in order, raising `WebIdl.Error` if it cannot be read
-  entry #Grammar   `WebIdlDialect`, the grammar which flattens the declarations for navigation
-  entry #Emission   the materializer's name, `xenophile.JsInvoke`
+  entry #Grammar   `WebIdl.Dialect`, the grammar which flattens the declarations for navigation
+  entry #Emission   the materializer's name, `xenophile.Js.Invoke`
 
-entry .WebIdlDialect   the WebIDL grammar for foreign navigation: interfaces flattened, aliases resolved
-  detail
-      The `Dialect` over `WebIdl.Parser`, and the `Grammar` of the `WebIdl` ecosystem.
-      `#parse` reads a fragment and projects it onto the flat form a `Foreign` navigation
-      reads: a `Map` from each type's name to its members' `Prototype`s. An `interface` (or a
-      `namespace`) becomes a navigable type whose members are its attributes, constants and
-      named operations; a `dictionary` a type whose members are its fields; an `enum` resolves
-      to `string`. Constructors, anonymous special operations and intrinsic declarations are
-      not navigable.
+  entry .Dialect   the WebIDL grammar for foreign navigation: interfaces flattened, aliases resolved
+    detail
+        The `Dialect` over `WebIdl.Parser`, and the `Grammar` of the `WebIdl` ecosystem.
+        `#parse` reads a fragment and projects it onto the flat form a `Foreign` navigation
+        reads: a `Map` from each type's name to its members' `Prototype`s. An `interface` (or a
+        `namespace`) becomes a navigable type whose members are its attributes, constants and
+        named operations; a `dictionary` a type whose members are its fields; an `enum` resolves
+        to `string`. Constructors, anonymous special operations and intrinsic declarations are
+        not navigable.
 
-      What the parser kept apart, the dialect merges, which is what makes the real DOM
-      navigable: inheritance is flattened, so each type's members include its whole base
-      chain's (`HTMLElement` offers `Node`'s `nodeName`) and those of every mixin applied with
-      `includes`, with the type's own members overriding inherited ones of the same name; a
-      `partial interface` body merges into the type it extends; and `typedef` and `enum`
-      aliases resolve transitively, so an attribute of a `typedef (DOMString or long)
-      Identifier` reads as the union `string | s32`.
+        What the parser kept apart, the dialect merges, which is what makes the real DOM
+        navigable: inheritance is flattened, so each type's members include its whole base
+        chain's (`HTMLElement` offers `Node`'s `nodeName`) and those of every mixin applied with
+        `includes`, with the type's own members overriding inherited ones of the same name; a
+        `partial interface` body merges into the type it extends; and `typedef` and `enum`
+        aliases resolve transitively, so an attribute of a `typedef (DOMString or long)
+        Identifier` reads as the union `string | s32`.
 
-      ```scala
-      import soundness.*
+        ```scala
+        import soundness.*
 
-      val source = t"interface Shape { readonly attribute octet sides; };\ninterface Circle : Shape { readonly attribute double radius; };"
-      WebIdlDialect.parse(source).at(t"Circle").let(_.keys)   // sides and radius
-      ```
+        val source = t"interface Shape { readonly attribute octet sides; };\ninterface Circle : Shape { readonly attribute double radius; };"
+        WebIdl.Dialect.parse(source).at(t"Circle").let(_.keys)   // sides and radius
+        ```
 
-      `parse` is total: a fragment that does not parse defines nothing (an empty `Map`)
-      rather than raising, and a navigation into it reports _the foreign type is not
-      defined_; `WebIdl.Parser.parse` is the call which reports why.
-  refer xenophile.WebIdl
-  refer xenophile.Dialect
-  entry .parse   every interface, namespace and dictionary of a fragment, by name, with inherited and mixed-in members
-      Total: an unreadable fragment gives an empty `Map`.
+        `parse` is total: a fragment that does not parse defines nothing (an empty `Map`)
+        rather than raising, and a navigation into it reports _the foreign type is not
+        defined_; `WebIdl.Parser.parse` is the call which reports why.
+    refer xenophile.WebIdl
+    refer xenophile.Dialect
+    entry .parse   every interface, namespace and dictionary of a fragment, by name, with inherited and mixed-in members
+        Total: an unreadable fragment gives an empty `Map`.
 
 entry .Wit   the WIT ecosystem: WebAssembly component interfaces read as the code compiles, and Scala types mapped to WIT's
   detail
@@ -2091,8 +2091,8 @@ entry .Wit   the WIT ecosystem: WebAssembly component interfaces read as the cod
       interface's functions are members of a type named after the interface, a `record`'s
       fields are members of a type named after the record, and a `resource`'s methods are
       members of the resource. Each application is checked against the declaration by
-      `WitDialect`, the `#Grammar`, and `invoke` materializes it through the Wasm backend
-      named by `#Emission` (`xenophile.WasmInvoke`, in the `xenophile.wasm` component) as a
+      `Wit.Dialect`, the `#Grammar`, and `invoke` materializes it through the Wasm backend
+      named by `#Emission` (`xenophile.Wasm.Invoke`, in the `xenophile.wasm` component) as a
       call to the component's import, addressed by the interface's Component Model module id
       (`wasi:random/random@0.2.0`). This is how the WASI backends of the filesystem, clock,
       random, environment, stdio and HTTP libraries reach the host.
@@ -2172,10 +2172,10 @@ entry .Wit   the WIT ecosystem: WebAssembly component interfaces read as the cod
       reads a source into one `Wit.Document` per `package` section, each with its
       `Wit.Interface`s (records, variants, enums, flags, resources, aliases, functions and
       `use` clauses, as `Wit.Item`s) and `Wit.WorldModel`s, and raises `Wit.Error` for
-      anything outside its grammar. `WitDialect.worlds` reads a world's imports and exports
+      anything outside its grammar. `Wit.Dialect.worlds` reads a world's imports and exports
       as Component Model ids, which is what a packager needs to describe a component from the
       world it was linked against.
-  refer xenophile.WitDialect
+  refer xenophile.Wit.Dialect
   refer xenophile.Foreign
   refer xenophile.Interface
   entry .s8   `S8` stands for `s8`
@@ -2189,7 +2189,7 @@ entry .Wit   the WIT ecosystem: WebAssembly component interfaces read as the cod
   entry .f32   `F32` stands for `f32`
   entry .f64   `F64` stands for `f64`
   entry .b8   `B8` stands for `b8`: a `flags` type of up to 8 members
-      `WitDialect` resolves a `flags` type to the Hypotenuse bit-vector sized to hold its
+      `Wit.Dialect` resolves a `flags` type to the Hypotenuse bit-vector sized to hold its
       members: `b8` for up to 8, `b16` for up to 16, `b32` for up to 32, and `b64` beyond.
   entry .b16   `B16` stands for `b16`: a `flags` type of 9 to 16 members
   entry .b32   `B32` stands for `b32`: a `flags` type of 17 to 32 members
@@ -2233,7 +2233,7 @@ entry .Wit   the WIT ecosystem: WebAssembly component interfaces read as the cod
         `wasi:io/streams@0.2.0` or a bare same-package name); its inline items — `import
         name: func(…)`, `export name: interface { … }` — define rather than reference, and are
         carried separately as `#inlineImports` and `#inlineExports`, each a name paired with
-        its function, absent for an inline interface. `WitDialect.worlds` gives the qualified
+        its function, absent for an inline interface. `Wit.Dialect.worlds` gives the qualified
         form.
     entry #name   the world's name
     entry #imports   the referenced imported interfaces, in order, as written
@@ -2253,7 +2253,7 @@ entry .Wit   the WIT ecosystem: WebAssembly component interfaces read as the cod
   entry .Error   raised when a WIT source cannot be read
     detail
         Error `↯/s.59.3`: _the WIT could not be read because `reason`_, raised by `Wit.Parser.parse`
-        and `WitDialect.worlds`. The `#reason` is a `Wit.Error.Reason`: a `Syntax` error with
+        and `Wit.Dialect.worlds`. The `#reason` is a `Wit.Error.Reason`: a `Syntax` error with
         its detail and the tokens it was near; an `Unsupported` construct — an `@unstable`
         item, an `async` function, a `stream` or `future` type, a world `include`, or any
         keyword outside the vocabulary — which is deliberately an error and not a skip, since
@@ -2297,71 +2297,71 @@ entry .Wit   the WIT ecosystem: WebAssembly component interfaces read as the cod
         The parser needs a `Tactic[Wit.Error]` in scope: `strategies.throwUnsafely`, or
         `safely` to read an unreadable source as `Unset`.
     entry .parse   the documents of a WIT source, one per `package` section, raising `Wit.Error` if it cannot be read
-  entry #Grammar   `WitDialect`, the grammar which projects declarations onto the marshaling vocabulary
-  entry #Emission   the materializer's name, `xenophile.WasmInvoke`
+  entry #Grammar   `Wit.Dialect`, the grammar which projects declarations onto the marshaling vocabulary
+  entry #Emission   the materializer's name, `xenophile.Wasm.Invoke`
 
-entry .WitDialect   the WIT grammar for foreign navigation: declarations projected onto the marshaling vocabulary, and worlds
-  detail
-      The `Dialect` over `Wit.Parser`, and the `Grammar` of the `Wit` ecosystem. `#parse`
-      reads a source and projects it onto the flat form the Wasm backend marshals against: a
-      `Map` from each type's name to its members' `Prototype`s. An interface's functions
-      become members of a type named after the interface, each qualified with the interface's
-      Component Model module id — package `wasi:random@0.2.0` and interface `random` give
-      `wasi:random/random@0.2.0` — which is how the backend addresses the component's import;
-      a `record`'s fields become the members of a type named after the record; a
-      `resource`'s methods become its members, recording the resource and whether each is
-      `static` or a constructor, so an invocation can thread the receiver's handle. An `enum`
-      collapses to the unsigned discriminant that holds its cases (`u8` up to 256, `u16` up
-      to 65536, `u32` beyond), `flags` to the bit-vector that holds its members (`b8`, `b16`,
-      `b32` or `b64`), `option<T>` to the union `T | none`, a `result` always carries exactly
-      two arms (missing ones padded with `_`), and `type` aliases resolve transitively. A
-      variant or bodyless resource has no navigable members but still records the module
-      which defines it, so a function elsewhere which mentions it resolves.
-
-      ```scala
-      import soundness.*
-
-      val wit = t"package wasi:random@0.2.0; interface random { get-random-u64: func() -> u64; }"
-      WitDialect.parse(wit).at(t"random").let(_.at(t"get-random-u64")).let(_.module)
-      // t"wasi:random/random@0.2.0"
-      ```
-
-      `parse` is total: a source that does not parse defines nothing (an empty `Map`) rather
-      than raising; `Wit.Parser.parse` is the call which reports why. `#worlds` is the other
-      reader: every `world` of a source, with its imports and exports as fully-qualified
-      Component Model ids, which is what a Wasm OCI Artifact's config records about a
-      component.
-  refer xenophile.Wit
-  refer xenophile.Dialect
-  entry .parse   every interface, record, resource and variant of a source, by name, with its members' prototypes
-      Total: an unreadable source gives an empty `Map`.
-  entry .worlds   every `world` of a source, by name, with its imports and exports as Component Model ids
-      A bare interface name (`import monotonic-clock;`, naming an interface of the same
-      package) is qualified with the package id, so every id in the result is a full
-      `namespace:package/interface@version`; an inline `import name: func(…)` or `export
-      name: interface { … }` references no interface and does not appear. Raises `Wit.Error`
-      if the source cannot be read, so a caller which tolerates an unparsable file writes
-      `safely(WitDialect.worlds(source))`.
-
-      ```scala
-      import soundness.*
-      import strategies.throwUnsafely
-
-      val source = t"""package test:demo@1.0.0;
-        world service {
-          import wasi:io/streams@0.2.0;
-          import helper;
-          export wasi:http/incoming-handler@0.2.0;
-        }"""
-
-      WitDialect.worlds(source).at(t"service").let(_.imports)
-      // List(t"wasi:io/streams@0.2.0", t"test:demo/helper@1.0.0")
-      ```
-  entry .World   a world's name, imports and exports, as Component Model interface ids
+  entry .Dialect   the WIT grammar for foreign navigation: declarations projected onto the marshaling vocabulary, and worlds
     detail
-        What a world states: which host capabilities a component needs (`#imports`) and which
-        interfaces it offers (`#exports`), every id qualified. A packager can describe a
-        component from the world it was linked against without disassembling the component.
-    entry #name   the world's name
-    entry #imports   the imported interface ids, in declaration order
-    entry #exports   the exported interface ids, in declaration order
+        The `Dialect` over `Wit.Parser`, and the `Grammar` of the `Wit` ecosystem. `#parse`
+        reads a source and projects it onto the flat form the Wasm backend marshals against: a
+        `Map` from each type's name to its members' `Prototype`s. An interface's functions
+        become members of a type named after the interface, each qualified with the interface's
+        Component Model module id — package `wasi:random@0.2.0` and interface `random` give
+        `wasi:random/random@0.2.0` — which is how the backend addresses the component's import;
+        a `record`'s fields become the members of a type named after the record; a
+        `resource`'s methods become its members, recording the resource and whether each is
+        `static` or a constructor, so an invocation can thread the receiver's handle. An `enum`
+        collapses to the unsigned discriminant that holds its cases (`u8` up to 256, `u16` up
+        to 65536, `u32` beyond), `flags` to the bit-vector that holds its members (`b8`, `b16`,
+        `b32` or `b64`), `option<T>` to the union `T | none`, a `result` always carries exactly
+        two arms (missing ones padded with `_`), and `type` aliases resolve transitively. A
+        variant or bodyless resource has no navigable members but still records the module
+        which defines it, so a function elsewhere which mentions it resolves.
+
+        ```scala
+        import soundness.*
+
+        val wit = t"package wasi:random@0.2.0; interface random { get-random-u64: func() -> u64; }"
+        Wit.Dialect.parse(wit).at(t"random").let(_.at(t"get-random-u64")).let(_.module)
+        // t"wasi:random/random@0.2.0"
+        ```
+
+        `parse` is total: a source that does not parse defines nothing (an empty `Map`) rather
+        than raising; `Wit.Parser.parse` is the call which reports why. `#worlds` is the other
+        reader: every `world` of a source, with its imports and exports as fully-qualified
+        Component Model ids, which is what a Wasm OCI Artifact's config records about a
+        component.
+    refer xenophile.Wit
+    refer xenophile.Dialect
+    entry .parse   every interface, record, resource and variant of a source, by name, with its members' prototypes
+        Total: an unreadable source gives an empty `Map`.
+    entry .worlds   every `world` of a source, by name, with its imports and exports as Component Model ids
+        A bare interface name (`import monotonic-clock;`, naming an interface of the same
+        package) is qualified with the package id, so every id in the result is a full
+        `namespace:package/interface@version`; an inline `import name: func(…)` or `export
+        name: interface { … }` references no interface and does not appear. Raises `Wit.Error`
+        if the source cannot be read, so a caller which tolerates an unparsable file writes
+        `safely(Wit.Dialect.worlds(source))`.
+
+        ```scala
+        import soundness.*
+        import strategies.throwUnsafely
+
+        val source = t"""package test:demo@1.0.0;
+          world service {
+            import wasi:io/streams@0.2.0;
+            import helper;
+            export wasi:http/incoming-handler@0.2.0;
+          }"""
+
+        Wit.Dialect.worlds(source).at(t"service").let(_.imports)
+        // List(t"wasi:io/streams@0.2.0", t"test:demo/helper@1.0.0")
+        ```
+    entry .World   a world's name, imports and exports, as Component Model interface ids
+      detail
+          What a world states: which host capabilities a component needs (`#imports`) and which
+          interfaces it offers (`#exports`), every id qualified. A packager can describe a
+          component from the world it was linked against without disassembling the component.
+      entry #name   the world's name
+      entry #imports   the imported interface ids, in declaration order
+      entry #exports   the exported interface ids, in declaration order

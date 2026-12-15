@@ -32,4 +32,4 @@
                                                                                                   */
 package soundness
 
-export xenophile.{Wit, WitDialect}
+export xenophile.Wit

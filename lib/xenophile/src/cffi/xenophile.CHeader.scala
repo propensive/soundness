@@ -90,7 +90,7 @@ object CHeader:
   // CHeaderDialect → CHeader.Dialect
   // The C grammar for foreign navigation: a *projection* of `Parser`'s declaration model
   // onto the flat form the FFI backends marshal against — one reader per language, two views,
-  // exactly as `TypescriptDialect` projects from `Typescript.Parser`.
+  // exactly as `Typescript.Dialect` projects from `Typescript.Parser`.
   //
   // The parser retains the declared surface faithfully — exact arithmetic spellings, pointer
   // structure, enumerators — and this projection deliberately erases what a downcall cannot use:

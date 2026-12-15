@@ -163,7 +163,7 @@ world http {
   export wasi:http/incoming-handler@0.2.0;
 }"""
 
-WitDialect.worlds(wit)(t"http").let: world =>
+Wit.Dialect.worlds(wit)(t"http").let: world =>
   Oci.Image.wasm(component, exports = world.exports, imports = world.imports)
 ```
 

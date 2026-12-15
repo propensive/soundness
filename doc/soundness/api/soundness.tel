@@ -425,7 +425,7 @@ entry .accepting   `intake.accepting(stage)`: an intake pushing through a stage 
 
 entry .dispose   `handle.dispose()`: releases a WIT resource handle, in Wasm-compiled code
     An inline extension on `xenophile.Wasm.Handle`, in xenophile's `wasm` component only. It
-    expands to `WasmInvoke.dispose`, which emits the resource's `[resource-drop]` Component
+    expands to `Wasm.Invoke.dispose`, which emits the resource's `[resource-drop]` Component
     Model import; like `invoke`, it is plain `inline` so the import materializes at the
     Wasm-linked call site downstream. A program should dispose every handle it obtains when
     it is done with it, typically in a `finally`.

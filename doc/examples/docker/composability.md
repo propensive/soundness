@@ -18,7 +18,7 @@ frame
         export wasi:http/incoming-handler@0.2.0;
       }"""
 
-      val world = WitDialect.worlds(wit)(t"herald")
+      val world = Wit.Dialect.worlds(wit)(t"herald")
 frame
   label An image which exports what the world exports
   highlight world.exports
@@ -33,7 +33,7 @@ frame
         export wasi:http/incoming-handler@0.2.0;
       }"""
 
-      val image = WitDialect.worlds(wit)(t"herald").let: world =>
+      val image = Wit.Dialect.worlds(wit)(t"herald").let: world =>
         Oci.Image.wasm(hex"0061736d01000000", world.exports, world.imports)
 ##
 ```

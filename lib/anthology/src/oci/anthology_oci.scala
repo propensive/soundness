@@ -147,7 +147,7 @@ object ociEdges:
   private def interfaces(world: Wasi.World): (List[Text], List[Text]) =
     val files = jnf.Paths.get(world.directory.encode.s).nn.toFile.nn.listFiles.nn
 
-    def search(index: Int): Optional[WitDialect.World] =
+    def search(index: Int): Optional[Wit.Dialect.World] =
       if index >= files.length then Unset else
         val file = files(index).nn
 
@@ -155,6 +155,6 @@ object ociEdges:
           val text = String(jnf.Files.readAllBytes(file.toPath.nn).nn, "UTF-8").tt
 
           // A file that does not parse, like one without the world, contributes nothing.
-          safely(WitDialect.worlds(text).at(world.world)).or(search(index + 1))
+          safely(Wit.Dialect.worlds(text).at(world.world)).or(search(index + 1))
 
     search(0).lay((Nil, Nil)): found => (found.imports, found.exports)
