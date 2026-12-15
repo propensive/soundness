@@ -119,13 +119,17 @@ object Map extends scala.caps.Pure:
   // A map whose keys are written out where it is made, read through a perfect hash of them
   // which is found as the code is compiled —
   //     val ages = Map.fixed(t"Lear" -> 80, t"Kent" -> 48, …)
-  // The keys must be literals: texts, `Int`s, `Long`s or `Char`s, all of one kind, each given
-  // once. A map that cannot be fixed is a compile error, never an ordinary map in its place.
+  // The keys must be literals — texts, numbers or characters — each given once, and the map
+  // keeps them by their `Discernible` instance, as any other map does: the instance is read as
+  // the code is compiled, so it must be a library's, and the keys are hashed by its own rule —
+  // an exact instance's words, or any other's digests, or hashes of them under a seed found to
+  // separate them. A map that cannot be fixed is a compile error, never an ordinary map in its
+  // place.
   inline def fixed[key, value](inline entries: (key, value)*): Map[key, value] =
     ${PerfectMap.fixed[key, value]('entries)}
 
   // A perfect-hash table as a map: what the code `fixed` generates calls.
-  def perfected[key, value](table: PerfectMap.Universal[key, value]): Map[key, value] = of(table)
+  def perfected[key, value](table: PerfectMap[key, value]): Map[key, value] = of(table)
 
   // Allocate → mutate → freeze, for a map: the block is lent an exclusive `Registry` to fill in
   // place, and what it has filled comes back as an ordinary immutable `Map` without being

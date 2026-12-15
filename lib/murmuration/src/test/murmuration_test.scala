@@ -1404,7 +1404,13 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
     suite(m"Maps fixed by a perfect hash of literal keys"):
       def perfect[key, value](map: Map[key, value]): Boolean =
-        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap.Universal[?, ?]]
+        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap[?, ?]]
+
+      def worded[key, value](map: Map[key, value]): Boolean =
+        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap.Worded[?, ?]]
+
+      def digested[key, value](map: Map[key, value]): Boolean =
+        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap.Digested[?, ?]]
 
       val court: Map[Text, Int] =
         Map.fixed
@@ -1470,3 +1476,22 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       test(m"defining a key on a fixed map gives a map with them all"):
         court.define(t"Fool", 30) == plain.define(t"Fool", 30)
       . assert(_ == true)
+
+      test(m"a fixed map of texts is read by their digests"):
+        (digested(court), worded(court))
+      . assert(_ == (true, false))
+
+      test(m"a fixed map of integers is read by their words"):
+        val acts = Map.fixed(1 -> t"one", 2 -> t"two", 3 -> t"three", 4 -> t"four", 5 -> t"five")
+        (worded(acts), acts.at(3), acts.at(6))
+      . assert(_ == (true, t"three", Unset))
+
+      // "Aa" and "BB" have the same hash code, as do "AaAa", "AaBB", "BBAa" and "BBBB".
+      test(m"texts with the same hash code are separated by a seeded hash"):
+        val same = Map.fixed(t"Aa" -> 1, t"BB" -> 2, t"AaAa" -> 3, t"AaBB" -> 4, t"BBAa" -> 5, t"BBBB" -> 6)
+        val seeded = scala.Universal.cast[proscenium.PerfectMap.Digested[Text, Int]](same).seed
+
+        ( perfect(same), seeded != 0L, same.at(t"Aa"), same.at(t"BB"), same.at(t"BBBB"),
+          same.at(t"AaAb"), same == Map(t"Aa" -> 1, t"BB" -> 2, t"AaAa" -> 3, t"AaBB" -> 4,
+              t"BBAa" -> 5, t"BBBB" -> 6) )
+      . assert(_ == (true, true, 1, 2, 6, Unset, true))

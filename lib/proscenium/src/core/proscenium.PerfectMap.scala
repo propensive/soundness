@@ -190,9 +190,8 @@ object PerfectMap extends caps.Pure:
 
     entries match
       case Varargs(pairs) =>
-        val keys = pairs.map(keyOf(_)).toList
+        val keys: sci.List[Any] = sci.List.from(pairs.map(keyOf(_)))
         val count = keys.length
-        val kinds = keys.map(kind(_)).distinct
 
         if count == 0 then report.errorAndAbort("a fixed map must have at least one entry")
 
@@ -200,47 +199,148 @@ object PerfectMap extends caps.Pure:
           val advice = "build it with `Map.build` instead"
           report.errorAndAbort(s"a fixed map can have at most $Limit entries, not $count; $advice")
 
-        if kinds.contains(null) || kinds.length != 1 then
-          val kinds = "all be texts, all be `Int`s, all be `Long`s or all be `Char`s"
-          report.errorAndAbort(s"the keys of a fixed map must $kinds")
+        val instance: Expr[key is Discernible] =
+          Expr.summon[key is Discernible].getOrElse:
+            report.errorAndAbort("the keys of a fixed map must have a `Discernible` instance")
 
-        keys.diff(keys.distinct).headOption.foreach: key =>
-          report.errorAndAbort(s"the key $key is given more than once in a fixed map")
+        // The instance the map will be read by, as the program will have it: the words of the
+        // literal keys are worked out here by its own rule, and so agree with it when it runs.
+        val discernible: Any is Discernible = Universal.cast[Any is Discernible](evaluate(instance))
+        val exact = discernible.isInstanceOf[Discernible.Exact[?]]
 
-        val keyed: Kind = kinds.head.nn
-        val words: scala.Array[Long]^ = new scala.Array[Long](count)
-        var rest = keys
-        var position = 0
+        def words(seed: Long): sci.List[Long] =
+          try
+            keys.map: key =>
+              if exact then Universal.cast[Discernible.Exact[Any]](discernible).word(key)
+              else if seed == 0L then discernible.digest(key)
+              else discernible.hash(key, seed)
 
-        // Bounded by the keys.
-        while !rest.isEmpty do
-          words(position) = word(rest.head)
-          position += 1
-          rest = rest.tail
+          catch case _: ClassCastException =>
+            report.errorAndAbort("the keys of a fixed map are not of the type its instance keeps")
 
-        val hash = PerfectHash.search(words, 1)
+        // Bounded by the keys: each is compared with those after it, by the instance.
+        keys.zipWithIndex.foreach: (key, index) =>
+          if keys.drop(index + 1).exists(discernible.equal(key, _))
+          then report.errorAndAbort(s"the key $key is given more than once in a fixed map")
 
-        if hash == null then
-          val reason = "two texts with the same hash code cannot be separated"
-          report.errorAndAbort(s"no perfect hash was found for this fixed map's keys; $reason")
-        else
-          val positions = sci.List.tabulate(count): index => Expr(hash.slot(words, index))
-          val capacity = Expr(hash.capacity)
-          val table = sci.List.tabulate(hash.table.length): index => Expr(hash.table(index))
+        // A seed of zero is the digest; others are tried only when digests are the same for two
+        // keys, and an exact instance's words never are.
+        val seeds = if exact then sci.List(0L) else sci.List.tabulate(Seeds)(_.toLong)
 
-          ' {
-              Map.perfected[key, value]:
-                new PerfectMap.Universal[key, value]
-                  ( slots($capacity, scala.Array[Int](${Varargs(positions)}*), $entries),
-                    ${Expr(count)},
-                    tabled(${Varargs(table)}*) ):
+        val found: Option[(Long, sci.List[Long], PerfectHash)] =
+          seeds.iterator.map: seed =>
+            val keyed = words(seed)
+            PerfectHash.search(scala.Array.from(keyed), 1) match
+              case null              => None
+              case hash: PerfectHash => Some((seed, keyed, hash))
+          . collectFirst { case Some(found) => found }
 
-                  def locate(key: Any, table: scala.Array[Int]): Int =
-                    ${indexing(keyed, hash, 'key)('table)}
-            }
+        found match
+          case None =>
+            val reason = s"none of $Seeds hashes of the keys separated them"
+            report.errorAndAbort(s"no perfect hash was found for this fixed map's keys; $reason")
+
+          case Some((seed, keyed, hash)) =>
+            val capacity = hash.capacity
+            val array = scala.Array.from(keyed)
+            val slotted = sci.List.tabulate(count)(hash.slot(array, _))
+            val positions = slotted.map(Expr(_))
+            val table = sci.List.tabulate(hash.table.length): index => Expr(hash.table(index))
+            val byPosition = slotted.zip(keyed).toMap
+            val laid = sci.List.tabulate(capacity) { at => Expr(byPosition.getOrElse(at, 0L)) }
+
+            val made: Expr[PerfectMap[key, value]] =
+              if exact then
+                ' {
+                    new PerfectMap.Worded[key, value]
+                      ( slots(${Expr(capacity)}, scala.Array[Int](${Varargs(positions)}*), $entries),
+                        worded(${Varargs(laid)}*),
+                        ${Expr(count)},
+                        tabled(${Varargs(table)}*),
+                        Universal.cast[Discernible.Exact[key]]($instance) ):
+
+                      def locate(word: Long, table: scala.Array[Int]): Int =
+                        ${discerning(hash, 'word)('table)}
+                  }
+              else
+                ' {
+                    new PerfectMap.Digested[key, value]
+                      ( slots(${Expr(capacity)}, scala.Array[Int](${Varargs(positions)}*), $entries),
+                        worded(${Varargs(laid)}*),
+                        ${Expr(count)},
+                        tabled(${Varargs(table)}*),
+                        $instance,
+                        ${Expr(seed)} ):
+
+                      def locate(word: Long, table: scala.Array[Int]): Int =
+                        ${discerning(hash, 'word)('table)}
+                  }
+
+            '{Map.perfected[key, value]($made)}
 
       case _ =>
         report.errorAndAbort("the entries of a fixed map must be written out where it is made")
+
+  // The most seeds tried for a fixed map whose keys' digests are not all different.
+  inline val Seeds = 64
+
+  // The value of a given, read where the code that summons it is being compiled: the object it
+  // is a member of is loaded, by the classloader this macro was, and the given is read from it.
+  // Only a given which is a member of an object, or of one nested in an object, and has no
+  // parameters but types, can be read this way, which every library's instances are; one
+  // defined in the code being compiled cannot be, since that code is not yet compiled.
+  private def evaluate(instance: Expr[Any])(using Quotes): Any =
+    import quotes.reflect.*
+
+    def unreadable(term: Tree): Nothing =
+      val reason =
+        "its instance must be a given of a library, so that the map's keys can be hashed by it "+
+        "as it is compiled"
+
+      report.errorAndAbort(s"this map cannot be fixed: $reason", term.pos)
+
+    def binary(symbol: Symbol): String =
+      if symbol.owner.isPackageDef
+      then
+        val prefix = symbol.owner.fullName
+        if prefix == "<empty>" then symbol.name else s"$prefix.${symbol.name}"
+      else s"${binary(symbol.owner)}${symbol.name}"
+
+    def module(symbol: Symbol, term: Tree): Any =
+      val loader = Option(Thread.currentThread.nn.getContextClassLoader)
+        . getOrElse(runtimeClass(this).getClassLoader)
+
+      try Class.forName(binary(symbol.moduleClass), true, loader).nn.getField("MODULE$").nn.get(null)
+      catch case _: ReflectiveOperationException | _: LinkageError => unreadable(term)
+
+    def read(term: Term): Any = term match
+      case Inlined(_, sci.Nil, body)  => read(body)
+      case Typed(body, _)            => read(body)
+      case Block(sci.Nil, body)      => read(body)
+      case TypeApply(function, _)    => read(function)
+      case _ if term.symbol.flags.is(Flags.Module) => module(term.symbol, term)
+
+      case Select(qualifier, name) =>
+        val owner = read(qualifier)
+
+        try runtimeClass(owner).getMethod(name).nn.invoke(owner)
+        catch case _: ReflectiveOperationException | _: LinkageError => unreadable(term)
+
+      case Ident(name) if term.symbol.owner.flags.is(Flags.Module) =>
+        val owner = module(term.symbol.owner.companionModule, term)
+
+        try runtimeClass(owner).getMethod(name).nn.invoke(owner)
+        catch case _: ReflectiveOperationException | _: LinkageError => unreadable(term)
+
+      case other =>
+        unreadable(other)
+
+    read(instance.asTerm)
+
+  // The word kept beside each slot of a fixed map, frozen, for the code `fixed` generates.
+  def worded(words: Long*): scala.Array[Long]^{} =
+    // [construction-fresh] a fresh array no writer can alias
+    caps.unsafe.unsafeAssumePure(words.toArray)
 
   // A perfect map whose keys are kept by an exact `Discernible`: the instance gives each key one
   // word that no unequal key shares, so the word is what is hashed, and a read is confirmed by
