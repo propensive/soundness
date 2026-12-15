@@ -277,18 +277,18 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     val current = cursor
     current.hold(act(summon[Cursor.Held]))
 
-  private update def begin()(using Cursor.Held): Cursor.Mark =
+  private update def begin()(using held: Cursor.Held): Cursor.Mark in held.type =
     syncTo()
     val current = cursor
     current.mark
 
-  private update def rewind(mark: Cursor.Mark): Unit =
+  private update def rewind(using held: Cursor.Held)(mark: Cursor.Mark in held.type): Unit =
     syncTo()
 
     // Block-scoped like `begin`; the parser snapshot is refreshed afterwards.
     locally:
       val current = cursor
-      current.cue(mark)(using Cursor.unsafeHeld(using Unsafe))
+      current.cue(mark)
 
     syncFrom()
 

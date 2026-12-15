@@ -200,7 +200,7 @@ object Benchmarks extends Suite("parsing-bench", m"Zephyrine benchmarks"):
                 val mk = c.mark
                 var k = 0
                 while k < 16 do { c.next(); k += 1 }
-                acc ^= c.grab(mk, c.mark).s.length
+                acc = acc ^ c.grab(mk, c.mark).s.length
 
               i += 1
 

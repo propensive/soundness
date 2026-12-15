@@ -4360,11 +4360,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // The bytes from `start` to the cursor, without the spaces they end with, appended to
     // the source atom.
-    private update def appendSourceLine(start: Cursor.Mark): Unit =
-      syncTo()
-      val end = cursor.mark(using Cursor.unsafeHeld(using Unsafe))
+    private update def appendSourceLine(using held: Cursor.Held)
+      ( start: Cursor.Mark in held.type )
+    :   Unit =
 
-      cursor.slice(start, end)(using Cursor.unsafeHeld(using Unsafe)): (storage, offset, length) =>
+      syncTo()
+      val end = cursor.mark
+
+      cursor.slice(start, end): (storage, offset, length) =>
         val bytes = Universal.cast[scala.Array[Byte]](storage)
         var kept = length
         while kept > 0 && bytes(offset + kept - 1) == SP do kept -= 1
@@ -4629,14 +4632,19 @@ object Tel extends Tel2, TelMutation, TelRevision:
       if pos + n <= bufEnd then ()
       else
         syncTo()
-        val mk = cursor.mark(using Cursor.unsafeHeld(using Unsafe))
-        var steps = 0
 
-        while steps < n && cursor.more do
-          cursor.advance()
-          steps += 1
+        // In a hold of its own: with none, a refill keeps nothing behind the position, and the
+        // bytes the mark is at would be gone when the cursor is returned to it.
+        cursor.hold:
+          val mk = cursor.mark
+          var steps = 0
 
-        cursor.cue(mk)(using Cursor.unsafeHeld(using Unsafe))
+          while steps < n && cursor.more do
+            cursor.advance()
+            steps += 1
+
+          cursor.cue(mk)
+
         syncFrom()
 
     // Peek the byte one past the current position, refilling if necessary.
@@ -4828,14 +4836,11 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // never byte offsets into a particular buffer.
     //
     // `inHold` nests safely: an inner `inHold` does not change `holdStart`,
-    // it just executes inside the outer hold's protection. `Cursor.Held` is
-    // a witness type and `Cursor.unsafeHeld(using Unsafe)` is a singleton we always pass to
-    // `cursor.mark` — there's no run-time tracking of "are we in a hold"
-    // inside the parser because no run-time decision depends on it; the
-    // compile-time `using Cursor.Held` requirement at every mark call site
-    // is the static guarantee that the code path is reachable only from
-    // inside a hold.
-    private update inline def inHold[T](inline body: => T): T =
+    // it just executes inside the outer hold's protection. `inHold` gives its
+    // body the hold's token, which the mark helpers below take: a mark is
+    // branded with the token it was made under (`Cursor.Mark in held.type`),
+    // so it can be read only where that same hold is in scope (#2679).
+    private update inline def inHold[T](inline body: Cursor.Held ?=> T): T =
       syncTo()
 
       cursor.hold:
@@ -4844,27 +4849,29 @@ object Tel extends Tel2, TelMutation, TelRevision:
           body
         finally syncTo()
 
-    private update def beginMark(): Cursor.Mark =
+    private update def beginMark()(using held: Cursor.Held): Cursor.Mark in held.type =
       syncTo()
-      cursor.mark(using Cursor.unsafeHeld(using Unsafe))
+      cursor.mark
 
     // Materialise the byte range between `start` and the current position as
     // a UTF-8 `String`. The only allocation point in the keyword / atom path.
     // Non-inline: the cursor.slice lambda's path-dependent `addressable.Storage`
     // resolves once here against `this.cursor`.
-    private update def sliceText(start: Cursor.Mark): String =
-      syncTo()
-      val endMk = cursor.mark(using Cursor.unsafeHeld(using Unsafe))
+    private update def sliceText(using held: Cursor.Held)(start: Cursor.Mark in held.type)
+    :   String =
 
-      cursor.slice(start, endMk)(using Cursor.unsafeHeld(using Unsafe)): (storage, off, len) =>
+      syncTo()
+      val endMk = cursor.mark
+
+      cursor.slice(start, endMk): (storage, off, len) =>
         val arr = Universal.cast[scala.Array[Byte]](storage)
         if len <= 0 then "" else new String(arr, off, len, StandardCharsets.UTF_8)
 
     // Rewind to a held mark — the bail of a speculative fast scan (the
     // `directEntrySubstance` idiom).
-    private update def rewindTo(mark: Cursor.Mark): Unit =
+    private update def rewindTo(using held: Cursor.Held)(mark: Cursor.Mark in held.type): Unit =
       syncTo()
-      cursor.cue(mark)(using Cursor.unsafeHeld(using Unsafe))
+      cursor.cue(mark)
       syncFrom()
 
     // ── Reset (per-thread reuse) ──────────────────────────────────────────────
@@ -5375,7 +5382,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         else
           // Not a pragma — cue back to before any blanks were consumed.
           syncTo()
-          cursor.cue(mk)(using Cursor.unsafeHeld(using Unsafe))
+          cursor.cue(mk)
           syncFrom()
           prevLineWasBoundary = savedBoundary
           lineNo = savedLineNo
@@ -5695,12 +5702,13 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // it without advancing past the line). Uses mark + cue to restore the
     // cursor's byte position, lineation, and the parser's local snapshot.
     private update def peekKeyword(): (Tactic[Tel.Error]^) ?->{this} Text =
-      val outerMark = beginMark()
-      val kw = readKeyword()
-      syncTo()
-      cursor.cue(outerMark)(using Cursor.unsafeHeld(using Unsafe))
-      syncFrom()
-      kw
+      cursor.hold:
+        val outerMark = beginMark()
+        val kw = readKeyword()
+        syncTo()
+        cursor.cue(outerMark)
+        syncFrom()
+        kw
 
     // Resolve `t` to a Struct, optionally following one Reference indirection.
     // Returns Unset for Scalars, Flag, Select etc.
@@ -6120,7 +6128,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         if !keep then
           // Rewind.
           syncTo()
-          cursor.cue(mk)(using Cursor.unsafeHeld(using Unsafe))
+          cursor.cue(mk)
           syncFrom()
           head.leadingSpaces = savedHeadSnapshot._1
           head.indentLevels  = savedHeadSnapshot._2
@@ -6141,15 +6149,15 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // Rewind to the first of a run of blank lines which has been scanned past: the cursor to
     // `mark`, and the head to the `snapshot` of that first blank line (its leading spaces,
     // indent levels, blankness, end-of-input and start line).
-    private update def rewindToBlank
-      ( mark:     Cursor.Mark,
+    private update def rewindToBlank(using held: Cursor.Held)
+      ( mark:     Cursor.Mark in held.type,
         snapshot: (Int, Int, Boolean, Boolean, Int),
         boundary: Boolean,
         line:     Int )
     :   Unit =
 
       syncTo()
-      cursor.cue(mark)(using Cursor.unsafeHeld(using Unsafe))
+      cursor.cue(mark)
       syncFrom()
       head.leadingSpaces = snapshot._1
       head.indentLevels  = snapshot._2
@@ -6237,7 +6245,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         else
           // Rewind to the first blank.
           syncTo()
-          cursor.cue(mk)(using Cursor.unsafeHeld(using Unsafe))
+          cursor.cue(mk)
           syncFrom()
           head.leadingSpaces = firstBlankSnapshot._1
           head.indentLevels  = firstBlankSnapshot._2
@@ -6303,7 +6311,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       // Rewind.
       syncTo()
-      cursor.cue(mk)(using Cursor.unsafeHeld(using Unsafe))
+      cursor.cue(mk)
       syncFrom()
       found
 
@@ -6532,7 +6540,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
         // Cue back so parseCompoundLine reads the row from the start.
         syncTo()
-        cursor.cue(mk)(using Cursor.unsafeHeld(using Unsafe))
+        cursor.cue(mk)
         syncFrom()
 
     // ── Source / literal atom dispatch ───────────────────────────────────────
@@ -7028,7 +7036,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // runs has `holdStart > 0`, so a refill inside the loop can compact the
     // buffer and shift live content toward index 0 — the absolute-position
     // mark survives that, a buffer-offset would not.
-    private update def readKeyword()(using Tactic[Tel.Error]): Text =
+    private update def readKeyword()(using Tactic[Tel.Error], Cursor.Held): Text =
       val startMark = beginMark()
       var low:  Long = 0L
       var high: Long = 0L
@@ -7129,39 +7137,40 @@ object Tel extends Tel2, TelMutation, TelRevision:
       if slow then readKeywordSlow()
 
     private update def readKeywordSlow()(using Tactic[Tel.Error]): Unit =
-      val startMark = beginMark()
-      var low:  Long = 0L
-      var high: Long = 0L
-      var len = 0
+      cursor.hold:
+        val startMark = beginMark()
+        var low:  Long = 0L
+        var high: Long = 0L
+        var len = 0
 
-      while
-        while pos < bufEnd && cells(pos) != SP && cells(pos) != LF && cells(pos) != CR do
-          val b = cells(pos)
+        while
+          while pos < bufEnd && cells(pos) != SP && cells(pos) != LF && cells(pos) != CR do
+            val b = cells(pos)
 
-          if len < 4 then
-            low |= (b & 0xff).toLong << (len * 8)
-          else if len < 8 then
-            high |= (b & 0xff).toLong << ((len - 4) * 8)
+            if len < 4 then
+              low |= (b & 0xff).toLong << (len * 8)
+            else if len < 8 then
+              high |= (b & 0xff).toLong << ((len - 4) * 8)
 
-          len += 1
-          pos += 1
+            len += 1
+            pos += 1
 
-        pos == bufEnd && more
-      do ()
+          pos == bufEnd && more
+        do ()
 
-      directKeywordLow = low
-      directKeywordHigh = high
-      directKeywordLen = len
+        directKeywordLow = low
+        directKeywordHigh = high
+        directKeywordLen = len
 
-      val packed = (low & 0xFFFFFFFFL) | (high << 32)
+        val packed = (low & 0xFFFFFFFFL) | (high << 32)
 
-      if len >= 1 && len <= 8 && Parser.printableWord(packed, len) then
-        directKeywordPacked = packed
-        directEntryKeywordLazy = true
-      else
-        directKeywordPacked = TelReader.KeywordOpaque
-        directEntryKeywordLazy = false
-        directEntryKeyword = if len == 0 then t"" else sliceText(startMark).tt
+        if len >= 1 && len <= 8 && Parser.printableWord(packed, len) then
+          directKeywordPacked = packed
+          directEntryKeywordLazy = true
+        else
+          directKeywordPacked = TelReader.KeywordOpaque
+          directEntryKeywordLazy = false
+          directEntryKeyword = if len == 0 then t"" else sliceText(startMark).tt
 
     // The lazily-materialized text of a fast-stepped keyword: rebuilt from
     // the fingerprint (byte-exact — the packed bytes are printable ASCII)
@@ -7894,7 +7903,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           compound.atoms.length > 0 || compound.children.exists(_.compounds.length > 0)
 
         syncTo()
-        cursor.cue(mk)(using Cursor.unsafeHeld(using Unsafe))
+        cursor.cue(mk)
         syncFrom()
         head.leadingSpaces = savedHead._1
         head.indentLevels  = savedHead._2

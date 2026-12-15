@@ -2164,8 +2164,6 @@ object Yaml extends Yaml1, Dynamic:
     import Yaml.Ast.Byte.*
     import Yaml.Ast.Issue
 
-    private var heldToken: Cursor.Held | Null = null
-
     // When true, the cursor is built with a line-feed-tracking `Lineation`
     // so `cursor.line` / `cursor.column` reflect real source coordinates,
     // and the parser emits a parallel `PositionIndex` alongside the AST.
@@ -2285,7 +2283,6 @@ object Yaml extends Yaml1, Dynamic:
       indexBufferId = -1
       rootIndex = null
       lineationPos = 0
-      heldToken = null
       blockParentIndent = -1
       flowParentIndent = -1
       sawMappingColon = false
@@ -2358,24 +2355,25 @@ object Yaml extends Yaml1, Dynamic:
 
     // ── Position / mark plumbing ────────────────────────────────────────────
 
-    private update inline def begin(): Cursor.Mark =
-      syncTo()
-      cursor.mark(using heldToken.nn)
-
-    private update inline def slice(start: Cursor.Mark): String =
-      syncTo()
-      val end = cursor.mark(using heldToken.nn)
-
-      cursor.slice(start, end)(using heldToken.nn): (storage, off, len) =>
-        val arr = Universal.cast[scala.Array[Byte]](storage)
-        new String(arr, off, len, java.nio.charset.StandardCharsets.UTF_8)
-
-    private update inline def holding[result](inline action: => result): result =
+    // The bytes which `action` passes over, as a string. The two marks are made and read in a
+    // hold of their own, which costs nothing inside the hold a parse keeps open, and whose
+    // token brands them: neither can be read in any other hold.
+    private update inline def spanned(inline action: => Unit): String =
       syncTo()
 
       cursor.hold:
-        heldToken = summon[Cursor.Held]
-        try action finally heldToken = null
+        val start = cursor.mark
+        action
+        syncTo()
+        val end = cursor.mark
+
+        cursor.slice(start, end): (storage, off, len) =>
+          val arr = Universal.cast[scala.Array[Byte]](storage)
+          new String(arr, off, len, java.nio.charset.StandardCharsets.UTF_8)
+
+    private update inline def holding[result](inline action: => result): result =
+      syncTo()
+      cursor.hold(action)
 
     // ── String buffer (per-instance, reused) ────────────────────────────────
 
@@ -2967,28 +2965,28 @@ object Yaml extends Yaml1, Dynamic:
 
           case Bang =>
             if !tagText.nil then errorAt(Issue.DuplicateTagOnNode)
-            val mk = begin()
-            advance()
-            if more && peek == OpenAngle then
-              // Verbatim URI tag: !<...>. The URI may legally contain
-              // commas and other bytes that we exclude from short-form
-              // tag handles, so read everything up to the closing `>`.
+            tagText = spanned:
               advance()
-              while more && peek != CloseAngle && peek != Newline do advance()
+              if more && peek == OpenAngle then
+                // Verbatim URI tag: !<...>. The URI may legally contain
+                // commas and other bytes that we exclude from short-form
+                // tag handles, so read everything up to the closing `>`.
+                advance()
+                while more && peek != CloseAngle && peek != Newline do advance()
 
-              if more && peek == CloseAngle then advance()
-              else errorAt(Issue.UnterminatedVerbatimTag)
-            else
-              if more && peek == Bang then advance()
+                if more && peek == CloseAngle then advance()
+                else errorAt(Issue.UnterminatedVerbatimTag)
+              else
+                if more && peek == Bang then advance()
 
-              while
-                more && !isWhitespaceOrEnd(peek) &&
-                  peek != Comma && peek != OpenBracket &&
-                  peek != CloseBracket && peek != OpenBrace &&
-                  peek != CloseBrace
-              do advance()
+                while
+                  more && !isWhitespaceOrEnd(peek) &&
+                    peek != Comma && peek != OpenBracket &&
+                    peek != CloseBracket && peek != OpenBrace &&
+                    peek != CloseBrace
+                do advance()
+            . tt
 
-            tagText = slice(mk).tt
             validateTagHandle(tagText)
             skipSpaces()
 
@@ -3012,16 +3010,14 @@ object Yaml extends Yaml1, Dynamic:
 
     // Read an identifier-like word (anchor or alias name).
     private update def readWord(): Text =
-      val mk = begin()
-
-      while
-        more && !isWhitespaceOrEnd(peek) &&
-          peek != OpenBracket && peek != CloseBracket &&
-          peek != OpenBrace && peek != CloseBrace &&
-          peek != Comma
-      do advance()
-
-      slice(mk).tt
+      spanned:
+        while
+          more && !isWhitespaceOrEnd(peek) &&
+            peek != OpenBracket && peek != CloseBracket &&
+            peek != OpenBrace && peek != CloseBrace &&
+            peek != Comma
+        do advance()
+      . tt
 
     private update def parseAlias()(using Tactic[Parse.Error]): Yaml.Ast =
       val name = readWord()

@@ -1228,9 +1228,15 @@ object Html extends Tag.Container
   extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[BaseText, Char]:
     // The parser-local snapshot (`Cursor.Snapshot`) takes the consumed cursor.
     cursor0 = Universal.cast[AnyRef](cursor1)
-    private var heldToken: Cursor.Held | Null = null
 
-    type Anchor = Cursor.Mark
+    // The token of the hold which `parseHtml` keeps open for the whole parse, kept where
+    // every method can reach it without its being passed to each. It is a stable value, so
+    // that a mark can be branded with it (`Cursor.Mark in held.type`): a mark of this parser
+    // is read only by this parser. Whoever calls a method which marks vouches that the hold
+    // is open.
+    protected given held: Cursor.Held = Cursor.unsafeHeld(using Unsafe)
+
+    type Anchor = Cursor.Mark in held.type
 
     // A tracked parse catches the cursor's lineation up before each refill, while the
     // consumed chars can still be walked; columns count code points, so low surrogates add
@@ -1246,13 +1252,13 @@ object Html extends Tag.Container
     // keeping `read` / `tag` / `tagname` small enough for the JIT to
     // pick up. The body is still simple enough for the JIT to inline at
     // hot call sites via its own inlining heuristics.
-    protected update def begin(): Cursor.Mark =
+    protected update def begin(): Anchor =
       syncTo()
       if tracking then reconcileUtf16()
-      cursor.mark(using heldToken.nn)
+      cursor.mark
 
-    protected def slice(start: Cursor.Mark, end: Cursor.Mark): BaseText =
-      Universal.cast[BaseText](cursor.grab(start, end)(using Cursor.unsafeHeld(using Unsafe)))
+    protected def slice(start: Anchor, end: Anchor): BaseText =
+      Universal.cast[BaseText](cursor.grab(start, end))
 
     // ASCII-range character predicates and case fold. Lower the per-character
     // overhead from `Character.isLetter`/`Character.isDigit`/`Character.toLowerCase`
@@ -1268,13 +1274,13 @@ object Html extends Tag.Container
     protected inline def asciiLower(char: Char): Char =
       if char >= 'A' && char <= 'Z' then (char + 32).toChar else char
 
-    update protected def reset(start: Cursor.Mark): Unit =
+    update protected def reset(start: Anchor): Unit =
       syncTo()
-      cursor.cue(start)(using Cursor.unsafeHeld(using Unsafe))
+      cursor.cue(start)
       syncFrom()
 
     protected def cloneTo
-      ( start: Cursor.Mark, end: Cursor.Mark )
+      ( start: Anchor, end: Anchor )
       ( target: jl.StringBuilder )
     :   Unit =
 
@@ -1282,7 +1288,6 @@ object Html extends Tag.Container
       // the path-dependent `addressable.Target`.
       val cursor1: Cursor[BaseText, ?]^ = cursor
       cursor1.clone(start, end)(Universal.cast[cursor1.addressable.Target](target))
-        ( using heldToken.nn )
 
     protected update def computePosition
       ( start: Optional[Cursor.Mark] = Unset,
@@ -1354,9 +1359,7 @@ object Html extends Tag.Container
       // values from its parameters under the provenance rule); sync them here.
       syncFrom()
 
-      cursor.hold:
-        heldToken = summon[Cursor.Held]
-        try parseHtml0(root, doctypes, HtmlParseState()) finally heldToken = null
+      cursor.hold(parseHtml0(root, doctypes, HtmlParseState()))
 
     // The scratch state arrives as a parameter rather than a local binding: a local
     // `HtmlParseState^` would be hidden (by the statement rule) from the nested defs

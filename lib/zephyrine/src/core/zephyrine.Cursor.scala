@@ -330,6 +330,9 @@ object Cursor:
 
     private[zephyrine] inline def apply(absolute: Long): Mark = absolute
 
+    private[zephyrine] inline def branded[held <: Held](absolute: Long): Mark in held =
+      Universal.cast[Mark in held](absolute)
+
     // A mark which no `mark` call gave: a position derived from one by arithmetic, which is
     // within the held region only on its caller's word (#2679).
     inline def unsafeAt(absolute: Long)(using erased unsafe: Unsafe): Mark = absolute
@@ -1252,9 +1255,13 @@ extends caps.Mutable:
 
   // `mark` requires `using Cursor.Held` so callers can only mark inside a
   // hold block, where compaction cannot drop the marked region.
-  inline update def mark(using held: Cursor.Held): Cursor.Mark =
-    Cursor.Mark(basePos + pos).tap: mark =>
-      if lineationActive then recordMark(mark.absolute, Cursor.Offset(lineNo, columnNo).toLong)
+  // The mark is branded with the hold it was made in (`Cursor.Mark in held.type`), and the
+  // operations which read between marks take only a mark of the hold they are given, so a mark
+  // kept from one hold is a type error in another (#2679).
+  inline update def mark(using held: Cursor.Held): Cursor.Mark in held.type =
+    val absolute: Long = basePos + pos
+    if lineationActive then recordMark(absolute, Cursor.Offset(lineNo, columnNo).toLong)
+    Cursor.Mark.branded[held.type](absolute)
 
   // Append `(mark, offset)` to the parallel `Long` buffers, growing geometrically
   // when full. Off the hot path's inline budget so `mark()` itself stays small.
@@ -1282,14 +1289,16 @@ extends caps.Mutable:
     while i >= 0 && marks(i) != mark do i -= 1
     offsets(i)
 
-  inline def offset(mark: Cursor.Mark)(using held: Cursor.Held): Cursor.Offset =
-    Cursor.offsetFromLong(offsetForMark(mark.absolute))
+  inline def offset(using held: Cursor.Held)(mark: Cursor.Mark in held.type): Cursor.Offset =
+    val plain: Cursor.Mark = mark
+    Cursor.offsetFromLong(offsetForMark(plain.absolute))
 
-  inline update def cue(mark: Cursor.Mark)(using held: Cursor.Held): Unit =
-    pos = (mark.absolute - basePos).toInt
+  inline update def cue(using held: Cursor.Held)(mark: Cursor.Mark in held.type): Unit =
+    val plain: Cursor.Mark = mark
+    pos = (plain.absolute - basePos).toInt
 
     if lineationActive then
-      val o = offset(mark)
+      val o = Cursor.offsetFromLong(offsetForMark(plain.absolute))
       lineNo = o.line
       columnNo = o.column
 
@@ -1302,30 +1311,41 @@ extends caps.Mutable:
         holdStart = -1
         marksSize = 0
 
-  inline def grab(start: Cursor.Mark, end: Cursor.Mark)(using held: Cursor.Held): data =
-    val len = (end.absolute - start.absolute).toInt
+  inline def grab(using held: Cursor.Held)
+    ( start: Cursor.Mark in held.type, end: Cursor.Mark in held.type )
+  :   data =
+
+    val from: Cursor.Mark = start
+    val to: Cursor.Mark = end
+    val len = (to.absolute - from.absolute).toInt
 
     if len <= 0 then addressable.empty
-    else addressable.materialize(buffer, (start.absolute - basePos).toInt, len)
+    else addressable.materialize(buffer, (from.absolute - basePos).toInt, len)
 
   // Zero-copy access to the live region between two marks. The lambda
   // receives the buffer, offset, and length; it must not retain the storage
   // reference, since compaction may invalidate it after the call returns.
-  inline def slice[result](start: Cursor.Mark, end: Cursor.Mark)(using held: Cursor.Held)
+  inline def slice[result](using held: Cursor.Held)
+    ( start: Cursor.Mark in held.type, end: Cursor.Mark in held.type )
     ( inline lambda: (addressable.Storage, Int, Int) => result )
   :   result =
 
-    val off = (start.absolute - basePos).toInt
-    val len = (end.absolute - start.absolute).toInt
+    val from: Cursor.Mark = start
+    val to: Cursor.Mark = end
+    val off = (from.absolute - basePos).toInt
+    val len = (to.absolute - from.absolute).toInt
     lambda(buffer, off, len)
 
-  inline def clone(start: Cursor.Mark, end: Cursor.Mark)(target: addressable.Target)
-    ( using held: Cursor.Held )
+  inline def clone(using held: Cursor.Held)
+    ( start: Cursor.Mark in held.type, end: Cursor.Mark in held.type )
+    ( target: addressable.Target )
   :   Unit =
 
-    val len = (end.absolute - start.absolute).toInt
+    val from: Cursor.Mark = start
+    val to: Cursor.Mark = end
+    val len = (to.absolute - from.absolute).toInt
 
-    if len > 0 then addressable.cloneStorage(buffer, (start.absolute - basePos).toInt, len)(target)
+    if len > 0 then addressable.cloneStorage(buffer, (from.absolute - basePos).toInt, len)(target)
 
   inline update def take(inline otherwise: => data)(length: Int): data =
     hold:

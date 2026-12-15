@@ -103,3 +103,102 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
           cursor.next()
           cursor.slice(start, cursor.mark)((storage, offset, length) => length)
     . assert(_ == Nil)
+
+    // A mark is branded with the hold which made it, so a later hold cannot read it (#2679).
+    suite(m"Marks are branded with their hold"):
+      test(m"a mark kept from one hold cannot be grabbed in a later one"):
+        demilitarize:
+          val cursor = Cursor(Iterator(t"hello", t"world"))
+          val stale = cursor.hold(cursor.mark)
+          cursor.hold(cursor.grab(stale, cursor.mark))
+        . map(_.message)
+      . assert(_.exists(_.contains("Found")))
+
+      test(m"a mark kept from one hold cannot be returned to in a later one"):
+        demilitarize:
+          val cursor = Cursor(Iterator(t"hello", t"world"))
+          val stale = cursor.hold(cursor.mark)
+          cursor.hold(cursor.cue(stale))
+        . map(_.message)
+      . assert(_.exists(_.contains("Found")))
+
+      test(m"a mark kept from one hold cannot be sliced from in a later one"):
+        demilitarize:
+          val cursor = Cursor(Iterator(t"hello", t"world"))
+          val stale = cursor.hold(cursor.mark)
+          cursor.hold(cursor.slice(stale, cursor.mark)((storage, offset, length) => length))
+        . map(_.message)
+      . assert(_.exists(_.contains("Found")))
+
+      test(m"a mark kept in a variable cannot be read in a later hold"):
+        demilitarize:
+          val cursor = Cursor(Iterator(t"hello", t"world"))
+          var kept: Cursor.Mark = Cursor.Mark.Initial
+          cursor.hold { kept = cursor.mark }
+          cursor.hold(cursor.cue(kept))
+        . map(_.message)
+      . assert(_.exists(_.contains("Found")))
+
+      test(m"the first mark of a cursor is not a mark of any hold"):
+        demilitarize:
+          val cursor = Cursor(Iterator(t"hello", t"world"))
+          cursor.hold(cursor.cue(Cursor.Mark.Initial))
+        . map(_.message)
+      . assert(_.exists(_.contains("Found")))
+
+      test(m"a mark of an outer hold is not a mark of a hold inside it"):
+        demilitarize:
+          val cursor = Cursor(Iterator(t"hello", t"world"))
+
+          cursor.hold:
+            val outer = cursor.mark
+            cursor.hold(cursor.cue(outer))
+        . map(_.message)
+      . assert(_.exists(_.contains("Found")))
+
+      test(m"a method may take a hold and a mark of it"):
+        demilitarize:
+          def rewind(cursor: Cursor[Text, {}]^)(using held: Cursor.Held)
+            ( mark: Cursor.Mark in held.type )
+          :   Unit =
+            cursor.cue(mark)
+
+          val cursor = Cursor(Iterator(t"hello", t"world"))
+
+          cursor.hold:
+            val start = cursor.mark
+            cursor.next()
+            rewind(cursor)(start)
+      . assert(_ == Nil)
+
+      test(m"a mark may be kept in a variable of its hold"):
+        demilitarize:
+          val cursor = Cursor(Iterator(t"hello", t"world"))
+
+          val word: Text = cursor.hold:
+            var start = cursor.mark
+            cursor.next()
+            start = cursor.mark
+            cursor.next()
+            cursor.grab(start, cursor.mark)
+      . assert(_ == Nil)
+
+      // Known gaps, recorded as they stand. The token is one value for every cursor, so it
+      // does not say which cursor is held, and a brand does not tell two cursors' marks apart.
+      test(m"GAP: a mark of one cursor is accepted by another in the same hold"):
+        demilitarize:
+          val first = Cursor(Iterator(t"hello", t"world"))
+          val second = Cursor(Iterator(t"other"))
+          first.hold(second.cue(first.mark))
+      . assert(_ == Nil)
+
+      // The token is not a capability, and `hold` is inline, so a closure which reads a mark
+      // may leave the hold.
+      test(m"GAP: a closure which reads a mark may leave its hold"):
+        demilitarize:
+          val cursor = Cursor(Iterator(t"hello", t"world"))
+
+          val later: () => Text = cursor.hold:
+            val start = cursor.mark
+            () => cursor.grab(start, start)
+      . assert(_ == Nil)
