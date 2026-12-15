@@ -121,38 +121,7 @@ object Crc32:
 
     // The form pneumatic's `FlateChecksum` drives, kept as the primitive.
     update def update(buffer: scala.Array[Byte]^{caps.any.rd}, index0: Int, length0: Int): Unit =
-
-      var index = index0
-      var length = length0
-      var c = ~v
-
-      // Eight bytes at a time: the first four folded into the register, then all eight
-      // resolved through their own slices in one step. Every lookup is a slice's base, `k*256`
-      // for `k` below eight, plus a value masked to a byte: below the table's 2048 entries.
-      while length >= 8 do
-        val low =
-          c ^ ((buffer(index) & 0xff) | ((buffer(index + 1) & 0xff) << 8)
-            | ((buffer(index + 2) & 0xff) << 16) | ((buffer(index + 3) & 0xff) << 24))
-
-        c =
-          table.readUnchecked(7*256 + (low & 0xff))
-          ^ table.readUnchecked(6*256 + ((low >>> 8) & 0xff))
-          ^ table.readUnchecked(5*256 + ((low >>> 16) & 0xff))
-          ^ table.readUnchecked(4*256 + (low >>> 24))
-          ^ table.readUnchecked(3*256 + (buffer(index + 4) & 0xff))
-          ^ table.readUnchecked(2*256 + (buffer(index + 5) & 0xff))
-          ^ table.readUnchecked(256 + (buffer(index + 6) & 0xff))
-          ^ table.readUnchecked(buffer(index + 7) & 0xff)
-
-        index += 8
-        length -= 8
-
-      while length > 0 do
-        length -= 1
-        c = table.readUnchecked((c ^ buffer(index)) & 0xff) ^ (c >>> 8)
-        index += 1
-
-      v = ~c
+      v = Kernel.crc32(buffer, index0, length0, v)
 
     update def reset(): Unit = v = 0
     def value: Long = v.toLong & 0xffffffffL
@@ -282,23 +251,9 @@ object Adler32:
 
     // The form pneumatic's `FlateChecksum` drives, kept as the primitive.
     update def update(buffer: scala.Array[Byte]^{caps.any.rd}, index0: Int, length0: Int): Unit =
-
-      var index = index0
-      var length = length0
-
-      // The sums are reduced once per `Run` bytes rather than twice per byte: `Run` is zlib's
-      // NMAX, the most bytes after which `s2` cannot overflow 32 bits from below `Base`.
-      while length > 0 do
-        val end = index + (if length < Run then length else Run)
-        length -= end - index
-
-        while index < end do
-          s1 += buffer(index) & 0xff
-          s2 += s1
-          index += 1
-
-        s1 %= Base
-        s2 %= Base
+      val sums = Kernel.adler32(buffer, index0, length0, (s2 << 32) | s1)
+      s1 = sums & 0xffffffffL
+      s2 = sums >>> 32
 
     update def reset(): Unit =
       s1 = 1L
