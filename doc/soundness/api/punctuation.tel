@@ -710,3 +710,191 @@ entry .formattables   syntax highlighting for `scala` and `java` code blocks in 
       Accepts a block whose info string begins `scala` and declines any other.
   entry .javaFormattable   highlights a `java` code block as classed `code` elements
       Accepts a block whose info string begins `java` and declines any other.
+
+entry .LeafBuilder   a parser-internal builder for a block which holds text: paragraph or code block
+  hidden
+  detail
+      Not for direct use: part of the block parser's working state, which accumulates a
+      leaf block's lines and finishes to a `Layout`. Its `finish` resolves the block against
+      the link references seen so far. `ParagraphBuilder`, `FencedCodeBlockBuilder` and
+      `IndentedCodeBlockBuilder` are its cases.
+
+entry .ContainerBuilder   a parser-internal builder for a block which holds other blocks
+  hidden
+  detail
+      Not for direct use: the block parser's working state for the document, a block quote,
+      a list and a list item. It holds a buffer of finished `children`, `tryContinue` decides
+      whether a line continues the container and strips its prefix, `finish` produces the
+      `Layout`, and `closesOnBlank` says whether a blank line ends it.
+
+entry .DocumentBuilder   the parser-internal root container, open until the end of the input
+  hidden
+  detail
+      Not for direct use. Continues on every line and finishes to nothing: its children are
+      the document.
+
+entry .BlockQuoteBuilder   the parser-internal builder of a `Layout.BlockQuote`
+  hidden
+  detail
+      Not for direct use. Continues on a line beginning with up to three spaces and `>`,
+      stripping the marker and one following space, and finishes to a `Layout.BlockQuote`
+      of its children.
+
+entry .ListItemBuilder   the parser-internal builder of one item of a list
+  hidden
+  detail
+      Not for direct use. Continues on a line indented at least to the item's content
+      column (`indent`), or on a blank line; `hadBlank` records a blank line after which an
+      empty item closes. Its `finish` is a placeholder: the enclosing list builder collects
+      an item's children itself.
+
+entry .BulletListBuilder   the parser-internal builder of a `Layout.BulletList`
+  hidden
+  detail
+      Not for direct use. Collects `items`, each a list of blocks, for a list of one
+      `marker` character (`-`, `*` or `+`); `loose` is set when a blank line separates items
+      and `pendingBlank` while one is being decided. Finishes to a `Layout.BulletList`
+      which is tight unless loose.
+
+entry .OrderedListBuilder   the parser-internal builder of a `Layout.OrderedList`
+  hidden
+  detail
+      Not for direct use. As `BulletListBuilder`, for a numbered list with a `start` number
+      and a `.` or `)` `delimiter`. Finishes to a `Layout.OrderedList`.
+
+entry .ParagraphBuilder   the parser-internal builder of a `Layout.Paragraph` or setext heading
+  hidden
+  detail
+      Not for direct use. Accumulates lines with `addLine`, stripping leading whitespace;
+      `isEmpty` is whether it has none. On `finish` it first extracts any link-reference
+      definitions from the start of its text, adding them to the document's references, and
+      produces a `Layout.Paragraph` of the remaining text — or nothing, if the paragraph was
+      definitions alone. `toHeading(level, refs)` does the same for a setext underline,
+      producing a `Layout.Heading`. The paragraph's text is parsed for inline content later,
+      once the references are complete.
+
+entry .FencedCodeBlockBuilder   the parser-internal builder of a fenced `Layout.CodeBlock`
+  hidden
+  detail
+      Not for direct use. Remembers the fence's character, length and indent, and the info
+      string cut at whitespace, collects lines with `addLine`, and finishes to a
+      `Layout.CodeBlock` whose content is the lines joined with a newline after each.
+
+entry .IndentedCodeBlockBuilder   the parser-internal builder of an indented `Layout.CodeBlock`
+  hidden
+  detail
+      Not for direct use. Collects lines with `addLine`, drops trailing blank lines on
+      `finish`, and produces a `Layout.CodeBlock` with an empty info string.
+
+entry .InlineData   the parser-internal payload of a node in the inline parser's working list
+  hidden
+  detail
+      Not for direct use: a sealed trait of the inline parser's intermediate forms. The
+      inline parser tokenizes a paragraph into a doubly-linked list of `InlineNode`s, each
+      holding an `InlineData` — text, a code span, inline HTML, a break, a link or image, a
+      bracket marker or a delimiter run — then resolves emphasis by the CommonMark
+      delimiter algorithm and converts the list to `Prose`. `TextData`, `CodeData`,
+      `HtmlInlineData`, `SoftbreakData`, `LinebreakData`, `LinkData`, `ImageData`,
+      `EmphasisData`, `StrongData`, `BracketData` and `DelimData` are its cases.
+
+entry .TextData   parser-internal: a run of literal text in the inline list
+  hidden
+  detail
+      Not for direct use; becomes `Prose.Textual`.
+
+entry .CodeData   parser-internal: a code span in the inline list
+  hidden
+  detail
+      Not for direct use; becomes `Prose.Code`.
+
+entry .HtmlInlineData   parser-internal: a raw inline HTML tag in the inline list
+  hidden
+  detail
+      Not for direct use; becomes `Prose.HtmlInline`.
+
+entry .SoftbreakData   parser-internal: a soft line break in the inline list
+  hidden
+  detail
+      Not for direct use; becomes `Prose.Softbreak`.
+
+entry .LinebreakData   parser-internal: a hard line break in the inline list
+  hidden
+  detail
+      Not for direct use; becomes `Prose.Linebreak`.
+
+entry .LinkData   parser-internal: a resolved link, with its destination, title and content nodes
+  hidden
+  detail
+      Not for direct use; becomes `Prose.Link`.
+
+entry .ImageData   parser-internal: a resolved image, with its destination, title and content nodes
+  hidden
+  detail
+      Not for direct use; becomes `Prose.Image`.
+
+entry .EmphasisData   parser-internal: emphasis wrapped around a list of inline nodes
+  hidden
+  detail
+      Not for direct use; inserted by the emphasis algorithm in place of a matched pair of
+      delimiter runs, and becomes `Prose.Emphasis`.
+
+entry .StrongData   parser-internal: strong emphasis wrapped around a list of inline nodes
+  hidden
+  detail
+      Not for direct use; becomes `Prose.Strong`.
+
+entry .BracketData   parser-internal: a `[` or `![` marker awaiting its closing bracket
+  hidden
+  detail
+      Not for direct use. `isImage` is whether the bracket opened an image; once the closing
+      bracket is seen, the marker is replaced by a link or image, left as literal text, or
+      skipped if a containing link deactivated it.
+
+entry .DelimData   parser-internal: a run of `*` or `_` delimiters, with its flanking
+  hidden
+  detail
+      Not for direct use. Holds the delimiter `char`, the run's remaining `length` (reduced
+      as the emphasis algorithm consumes it), and whether the run `canOpen` or `canClose`
+      emphasis by the left- and right-flanking rules.
+
+entry .InlineNode   parser-internal: a node of the inline parser's doubly-linked list
+  hidden
+  detail
+      Not for direct use. Holds mutable `data`, `prev` and `next`, which the emphasis
+      algorithm rewrites in place.
+
+entry .InlineList   parser-internal: the inline parser's doubly-linked list of nodes
+  hidden
+  detail
+      Not for direct use. `first` and `last` are its ends; `append` adds a node holding some
+      `InlineData`, `insertAfter` and `remove` splice the list, and `iterator` walks it
+      from the first node.
+
+entry .BulletMarker   parser-internal: a recognized bullet-list marker on a line
+  hidden
+  detail
+      Not for direct use. The marker `char`, the column at which the item's content begins
+      (`contentIndent`) and the `rest` of the line after the marker.
+
+entry .OrderedMarker   parser-internal: a recognized ordered-list marker on a line
+  hidden
+  detail
+      Not for direct use. The `start` number, the `.` or `)` `delimiter`, the column at
+      which the item's content begins (`contentIndent`) and the `rest` of the line.
+
+entry .EntityMatch   parser-internal: a decoded HTML entity or numeric character reference
+  hidden
+  detail
+      Not for direct use. The `decoded` text and the `end` offset after the reference.
+
+entry .CodeSpanMatch   parser-internal: a recognized backtick code span
+  hidden
+  detail
+      Not for direct use. The span's `content`, with the specification's stripping of one
+      surrounding space applied, and the `end` offset after the closing backticks.
+
+entry .AutolinkMatch   parser-internal: a recognized `<…>` autolink
+  hidden
+  detail
+      Not for direct use. The `Prose.Link` for the URL or email address, and the `end`
+      offset after the closing `>`.
