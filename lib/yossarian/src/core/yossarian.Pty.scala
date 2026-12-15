@@ -48,8 +48,13 @@ import turbulence.*
 import vacuous.*
 import zephyrine.*
 import Pty.Error.Reason, Reason.*
+import Pty.Style
 
 object Pty:
+  // The packed style of one cell: colours, defaults and attribute bits in a `Long`. Opaque in
+  // `internal`, forwarded here so that it is named as the terminal's own.
+  export yossarian.internal.Style
+
   def apply(width: Int, height: Int): Pty =
     Pty(Screen(width, height), Pty.State(scrollBottom = (height - 1).z), Relay())
 

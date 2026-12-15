@@ -32,4 +32,4 @@
                                                                                                   */
 package yossarian
 
-export internal.{Style, Screen}
+export internal.Screen
