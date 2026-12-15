@@ -193,7 +193,7 @@ private[punctuation] object Serializer:
     val s = code.s
 
     if s.isEmpty then false
-    else if s.charAt(0) == '`' || s.charAt(s.length - 1) == '`' then true
+    else if s.startsWith("`") || s.endsWith("`") then true
     else
       var blank = true
       var i = 0
@@ -221,11 +221,11 @@ private[punctuation] object Serializer:
     case Prose.Code(code) =>
       val fence = backticks(code) + 1
       val padded = codeSpanNeedsPadding(code)
-      writer.repeat('`', fence)
+      writer.fill('`', fence)
       if padded then writer.emit(' ')
       writer.emit(code)
       if padded then writer.emit(' ')
-      writer.repeat('`', fence)
+      writer.fill('`', fence)
 
     case Prose.Emphasis(children*) =>
       writer.emit('*')
@@ -306,12 +306,12 @@ private[punctuation] object Serializer:
 
     case Layout.CodeBlock(_, info, code) =>
       val fence = backticks(code).max(2) + 1
-      writer.repeat('`', fence)
+      writer.fill('`', fence)
       if !info.nil then writer.emit(info.join(t" "))
       writer.newline()
       writer.emit(code)
       if !code.ends(t"\n") then writer.newline()
-      writer.repeat('`', fence)
+      writer.fill('`', fence)
       writer.newline()
 
     case Layout.BlockQuote(_, children*) =>
@@ -476,12 +476,7 @@ private[punctuation] object Serializer:
     update def span(text: Text, from: Int, to: Int): Unit =
       if buffered then seg.append(text, from, to) else direct(text, from, to)
 
-    update def repeat(char: Char, count: Int): Unit =
-      var i = 0
-
-      while i < count do
-        emit(char)
-        i += 1
+    update def fill(char: Char, count: Int): Unit = repeat(count)(emit(char))
 
     // The part of `text` from `from` to `to`, with a backslash before each `special`
     // character. The runs between them are written whole.
@@ -510,25 +505,80 @@ private[punctuation] object Serializer:
 
     update def protectNext(): Unit = protect = true
 
+    // Escapes the character which opens a paragraph's text, if it could begin a block.
+    private update def guard(char: Char): Unit =
+      if protect then
+        protect = false
+        if guarded(char) then direct('\\')
+
     // The text of a paragraph, which breaks at its spaces if the paragraph is wrapped. Spaces
     // are held back until something follows them on the line, so that none ends a line.
     update def text(content: Text): Unit =
       val s = content.s
 
       if wraps then
+        // A word which this text both begins and ends is measured where it lies and never
+        // copied apart: the words which fit on a line are one run of the text, written whole
+        // when the line breaks. A word which may run on into the next node, or which began in
+        // the last, or which has a newline in it, is gathered in `seg` as an inline construct
+        // is. `ahead` is the width of the run not yet written.
+        val size = s.length
+        val plain = s.indexOf('\n') < 0
         var i = 0
+        var from = -1
+        var to = 0
+        var ahead = 0
 
-        while i < s.length do
-          val c = s.charAt(i)
+        while i < size do
+          var char = s.charAt(i)
 
-          if c == ' ' then
+          if char == ' ' then
+            // A space ends whatever word an earlier node left unfinished.
             flushSeg()
             pendingSpaces += 1
+            i += 1
           else
-            if inlineSpecial(c) then seg.append('\\')
-            seg.append(c)
+            val start = i
+            val first = char
+            var escapes = 0
 
-          i += 1
+            while i < size && char != ' ' do
+              if inlineSpecial(char) then escapes += 1
+              i += 1
+              if i < size then char = s.charAt(i)
+
+            if i == size || seg.length > 0 || !plain then
+              if from >= 0 then
+                escaped(content, from, to)(inlineSpecial(_))
+                from = -1
+                ahead = 0
+
+              buffered = true
+              escaped(content, start, i)(inlineSpecial(_))
+              buffered = false
+              if i < size then flushSeg()
+            else
+              val width = i - start + escapes
+              val column = col + ahead
+
+              if pendingSpaces > 0 && column > 0 && column + pendingSpaces + width > this.width
+              then
+                if from >= 0 then escaped(content, from, to)(inlineSpecial(_))
+                newline()
+                guard(first)
+                from = start
+                ahead = width
+              else if from >= 0 then ahead += pendingSpaces + width
+              else
+                fill(' ', pendingSpaces)
+                guard(first)
+                from = start
+                ahead = width
+
+              to = i
+              pendingSpaces = 0
+
+        if from >= 0 then escaped(content, from, to)(inlineSpecial(_))
       else
         var end = s.length
         while end > 0 && s.charAt(end - 1) == ' ' do end -= 1
@@ -536,12 +586,9 @@ private[punctuation] object Serializer:
         if end == 0 then pendingSpaces += s.length else
           var start = 0
           while s.charAt(start) == ' ' do start += 1
-          repeat(' ', pendingSpaces + start)
+          fill(' ', pendingSpaces + start)
 
-          if protect then
-            protect = false
-            if guarded(s.charAt(start)) then direct('\\')
-
+          guard(s.charAt(start))
           escaped(content, start, end)(inlineSpecial(_))
           pendingSpaces = s.length - end
 
@@ -552,7 +599,7 @@ private[punctuation] object Serializer:
         if seg.length == 0 then protect = false
         buffered = true
       else
-        repeat(' ', pendingSpaces)
+        fill(' ', pendingSpaces)
         pendingSpaces = 0
         protect = false
 
@@ -581,7 +628,7 @@ private[punctuation] object Serializer:
 
         if pendingSpaces > 0 then
           if col > 0 && col + pendingSpaces + word.length > width then newline()
-          else repeat(' ', pendingSpaces)
+          else fill(' ', pendingSpaces)
 
           pendingSpaces = 0
 

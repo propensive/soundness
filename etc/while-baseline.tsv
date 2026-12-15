@@ -194,7 +194,7 @@ lib/punctuation/src/core/punctuation.InlineParser.scala	10	1	17
 lib/punctuation/src/core/punctuation.InlineSupport.scala	37	0	99
 lib/punctuation/src/core/punctuation.LinkRefs.scala	1	0	1
 lib/punctuation/src/core/punctuation.ParserSupport.scala	12	0	21
-lib/punctuation/src/core/punctuation.Serializer.scala	10	0	13
+lib/punctuation/src/core/punctuation.Serializer.scala	10	0	12
 lib/rudiments/src/core/rudiments.Atomic.scala	1	0	0
 lib/rudiments/src/core/rudiments.Loop.scala	1	0	0
 lib/rudiments/src/core/rudiments.Mutex.scala	1	0	0
