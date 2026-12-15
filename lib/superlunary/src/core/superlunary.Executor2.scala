@@ -36,7 +36,7 @@ import vacuous.*
 
 object Executor2:
   def main(input: scala.Array[String]): Unit =
-    val cls = Class.forName("Generated$Code$From$Quoted").nn
+    val cls = Rig.generated(runtimeClass(this).getClassLoader.nn)
     val instance = cls.getDeclaredConstructor().nn.newInstance().nn
     val method = cls.getMethod("apply").nn
     val function = method.invoke(instance)

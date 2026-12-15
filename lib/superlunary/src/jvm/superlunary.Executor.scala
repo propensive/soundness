@@ -36,7 +36,7 @@ import scala.Console
 
 object Executor:
   def run(input: String): String =
-    val cls = Class.forName("Generated$Code$From$Quoted").nn
+    val cls = Rig.generated(runtimeClass(this).getClassLoader.nn)
     val instance = cls.getDeclaredConstructor().nn.newInstance().nn
     val method = cls.getMethod("apply").nn
     val function = method.invoke(instance).nn
