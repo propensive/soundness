@@ -200,7 +200,7 @@ object internal:
   :   Expr[Javascript] =
 
     import ast.tpd
-    import ast.tpd.{appliedTo, appliedToType, changeOwner, select}
+    import ast.tpd.{appliedTo, appliedToNone, appliedToType, changeOwner, select}
     import core.Contexts.Context
     import core.Symbols.Symbol
     import config.Settings.Setting.value
@@ -400,7 +400,162 @@ object internal:
           case _ =>
             super.transform(tree)
 
-      val quote: tpd.Tree = embedder.transform(written)
+      // In a script, a navigation is made where it is written. Elsewhere it is made when it is
+      // called, since it may instead be written out as an attribute of a page; a script has no
+      // other use for one. So a navigation which is a statement is made for its effect, and
+      // one which a value is bound to is made once, and the value holds what it yielded.
+      //
+      // A value bound here has the type the compiler gave it before any navigation had a
+      // foreign type, which is no more than `Foreign`. Each use of one is therefore given the
+      // navigation it was bound to again, for its type alone: see `Foreign.recall`.
+      val foreign: Symbol = core.Symbols.requiredClass("xenophile.Foreign")
+      val companion: Symbol = core.Symbols.requiredModule("xenophile.Foreign")
+      val perform: Symbol = companion.requiredMethod("perform")
+      val hold: Symbol = companion.requiredMethod("hold")
+      val recall: Symbol = companion.requiredMethod("recall")
+      // The values bound in the quote, each with the navigation it is bound to: few, and
+      // looked for as the objects they are.
+      var shapes: List[(Symbol, tpd.Tree)] = Nil
+
+      def shape(symbol: Symbol): Option[tpd.Tree] =
+        shapes.find { (bound, _) => same(bound, symbol) }.map(_(1))
+
+      val call: Symbol = core.Symbols.requiredPackage("xenophile").requiredMethod("call")
+
+      // The terminal `call`, or what `soundness` exports it as.
+      def called(symbol: Symbol): Boolean =
+        same(symbol, call) || symbol.is(core.Flags.Exported) && same(symbol.name, call.name)
+
+      // A `call` with no type written is one the compiler read as a `Nothing`: it takes the
+      // type which is wanted of a method's result only as a bound, and settles on the least
+      // type within it. The type which is wanted is known here where the call is the whole of
+      // what a value is bound to or of an argument, and is written in.
+      def untyped(tree: tpd.Tree): Boolean = tree match
+        case tpd.Apply(tpd.TypeApply(method, List(argument)), Nil) =>
+          called(method.symbol) && argument.tpe.stripAnnots.isExactlyNothing
+
+        case _ =>
+          false
+
+      def retyped(tree: tpd.Tree, wanted: core.Types.Type): tpd.Tree = tree match
+        case tpd.Apply(tpd.TypeApply(method, List(_)), Nil) if untyped(tree) =>
+          method.appliedToType(wanted.widen).appliedToNone.withSpan(tree.span)
+
+        case tpd.Block(statements, result) =>
+          tpd.cpy.Block(tree)(statements, retyped(result, wanted))
+
+        case tpd.Typed(expression, _) =>
+          retyped(expression, wanted)
+
+        case inlined @ tpd.Inlined(call, bindings, expansion) if bindings.isEmpty =>
+          tpd.cpy.Inlined(inlined)(call, bindings, retyped(expansion, wanted))
+
+        case tpd.If(condition, yes, no) =>
+          tpd.cpy.If(tree)(condition, retyped(yes, wanted), retyped(no, wanted))
+
+        case _ =>
+          tree
+
+      val typing = new tpd.TreeMap:
+        override def transform(tree: tpd.Tree)(using Context): tpd.Tree = tree match
+          case definition: tpd.ValDef if !definition.rhs.isEmpty =>
+            val value: tpd.Tree = retyped(definition.rhs, definition.tpt.tpe)
+            tpd.cpy.ValDef(definition)(rhs = transform(value))
+
+          // A call which is a statement is made for its effect. So is one which a block ends
+          // with, if nothing which the block is the value of has said what is wanted of it.
+          case tpd.Block(statements, result) =>
+            val unit: core.Types.Type = core.Symbols.defn.UnitType
+
+            val made: List[tpd.Tree] = statements.map: statement =>
+              if statement.isTerm then transform(retyped(statement, unit)) else transform(statement)
+
+            tpd.cpy.Block(tree)(made, transform(retyped(result, unit)))
+
+          case tpd.Apply(method, arguments) if !untyped(tree) =>
+            val wanted: List[core.Types.Type] = method.tpe.widen match
+              case method: core.Types.MethodType => method.paramInfos
+              case _                             => Nil
+
+            val values: List[tpd.Tree] =
+              if wanted.length != arguments.length then arguments
+              else arguments.zip(wanted).map: (argument, info) =>
+                if info.isRepeatedParam then argument else retyped(argument, info)
+
+            tpd.cpy.Apply(tree)(transform(method), values.map(transform(_)))
+
+          case _ =>
+            if untyped(tree) then
+              halt
+                ( m"""
+                    the type this is read as is not known from where it is written, and must
+                    be given, as in `call[Text]()`
+                  """,
+                  position(tree) )
+
+            super.transform(tree)
+
+      def navigates(tree: tpd.Tree): Boolean =
+        tree.isTerm && tree.tpe.widen.derivesFrom(foreign)
+
+      // Whether a type says which foreign type a foreign value is of.
+      def refined(tpe: core.Types.Type): Boolean = tpe.widen.dealias match
+        case _: core.Types.RefinedType => true
+        case _                         => false
+
+      def performed(tree: tpd.Tree): tpd.Tree = tree match
+        case tpd.If(condition, yes, no) =>
+          tpd.If(condition, performed(yes), performed(no)).withSpan(tree.span)
+
+        case tpd.Block(statements, result) =>
+          tpd.Block(statements, performed(result)).withSpan(tree.span)
+
+        case _: tpd.Ident =>
+          tree
+
+        case _ =>
+          if navigates(tree) then tpd.ref(perform).appliedTo(tree).withSpan(tree.span) else tree
+
+      // Whether a definition binds a value to a navigation once: not a parameter, nor a
+      // value which is made later, or again.
+      def bindable(definition: tpd.ValDef): Boolean =
+        val excluded = core.Flags.Lazy | core.Flags.Mutable | core.Flags.Param
+
+        !definition.rhs.isEmpty && navigates(definition.rhs) && !definition.symbol.isOneOf(excluded)
+
+      val eager = new tpd.TreeMap:
+        override def transform(tree: tpd.Tree)(using Context): tpd.Tree = tree match
+          case tpd.Block(statements, result) =>
+            val made: List[tpd.Tree] = statements.map(transform(_)).map: statement =>
+              if statement.isTerm then performed(statement) else statement
+
+            tpd.cpy.Block(tree)(made, transform(result))
+
+          case definition: tpd.ValDef if bindable(definition) =>
+            // A `call` which is read as a foreign value says no more of it than `Foreign`,
+            // and it is the navigation which was called that has the foreign type: that is
+            // what is held.
+            val navigation: tpd.Tree =
+              val (symbol, arguments) = application(definition.rhs)
+
+              if called(symbol) && arguments.nonEmpty then transform(arguments.head)
+              else transform(definition.rhs)
+
+            if !refined(definition.tpt.tpe) then shapes = (definition.symbol, navigation) :: shapes
+
+            tpd.cpy.ValDef(definition)
+              ( rhs = tpd.ref(hold).appliedTo(navigation).withSpan(definition.rhs.span) )
+
+          case identifier: tpd.Ident if shape(identifier.symbol).isDefined =>
+            // The navigation is written again at each use, with its own copies of whatever is
+            // defined in it.
+            val copy: tpd.Tree = new ast.TreeTypeMap().apply(shape(identifier.symbol).get)
+            tpd.ref(recall).appliedTo(identifier).appliedTo(copy).withSpan(identifier.span)
+
+          case _ =>
+            super.transform(tree)
+
+      val quote: tpd.Tree = eager.transform(typing.transform(embedder.transform(written)))
 
       val manifest: Manifest =
         val settings: List[String] = value(context.settings.XmacroSettings)

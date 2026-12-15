@@ -324,64 +324,168 @@ object JsInvoke extends Materializer:
           '{$encodable.encoded($typed).value}.term
 
     // The JavaScript value of a term which is a `Foreign`.
-    def foreign(term: Term): Term = strip(term) match
+    //
+    // A navigation which is written here is emitted step by step, and a name which inlining
+    // bound one to is read as that navigation. Anything else holds a value already: a value
+    // bound earlier, or code which an earlier step was turned into, such as a promise which
+    // was waited for. That is used as it is, and never emitted again, so that it is
+    // evaluated once.
+    //
+    // Such a value may lie within the navigation a name is bound to, where it cannot be
+    // referred to from here. It is then reached through the name when the script runs: the
+    // navigation the name holds is the tree which was read here, and the value is the
+    // literal at the same place in it. `via` is that name, and the place.
+    def foreign(term: Term, via: Optional[(Term of Foreign, List[Int])] = Unset): Term =
+      // A name which was written, and not one which inlining bound, can be referred to
+      // wherever the navigation it is in is read from.
+      val written: Boolean = peel(term) match
+        case Term.Ident(name) => !(name.ends(t"_this") || name.contains(t"$$proxy"))
+        case _                => false
+
+      def held: Term = via.lay(unbound(peel(term))): (root, place) => reached(root, place)
+
+      if !navigation(term) then
+        if written then unbound(peel(term)) else held
+      else if via.present then
+        navigated0(term, via)
+      else
+        peel(term) match
+          case Term.Block(statements, body) =>
+            Term.Block(statements, foreign(body, Unset))
+
+          case Term.Apply(_, _*) =>
+            navigated0(term, Unset)
+
+          case Term.Ident(_) =>
+            navigated0(term, (peel(term).narrow[Foreign], Nil))
+
+          case other =>
+            // The navigation is within a term which binds names of its own. It is bound to a
+            // name here, so that a value which is held within it is evaluated once, however
+            // many times it is reached.
+            val bound: Term of Foreign = other.narrow[Foreign]
+
+            ' {
+                val root: Foreign = $bound
+                ${navigated0(term, ('{root}, Nil)).narrow[Any]}
+              }
+
+            . term
+
+    // A value which is held, and can be referred to here: within a block, the block is kept.
+    def unbound(term: Term): Term = term match
       case Term.Block(statements, body) =>
         Term.Block(statements, foreign(body))
-
-      case Term.Apply(Term.Select(_, t"make"), construction) =>
-        expression(strip(construction))
-
-      case Term.Apply(Term.Select(qualifier, t"apply"), value)
-      if qualifier.tpe <:< Type[Conversion[Nothing, Foreign]] =>
-        cast(encoded(value), jsAny)
 
       case other =>
         val held: Term of Foreign = other.narrow[Foreign]
         cast('{Js.held($held)}.term, dynamic.tpe)
 
+    def reached(root: Term of Foreign, place: List[Int]): Term =
+      // The place is kept with its last step first.
+      val steps = Term.variadic[Int](place.reverse.map(Term(_)))
+      cast('{Js.reach($root, $steps*)}.term, dynamic.tpe)
+
+    // A term without the wrappers around it, but with its names left as they are.
+    //
+    // An inlined call which binds names is left whole: what it expands to refers to them.
+    def peel(term: Term): Term = term match
+      case inlined @ Term.Inlined(_, body) if inlined.bindings.nil => peel(body)
+      case Term.Typed(body, _)                                     => peel(body)
+      case Term.TypeApply(Term.Select(body, t"asInstanceOf"), _*)  => peel(body)
+      case other                                                   => other
+
+    // Whether a term constructs a navigation where it is written.
+    def navigation(term: Term): Boolean = strip(term) match
+      case Term.Apply(Term.Select(_, t"make"), _) =>
+        true
+
+      case Term.Apply(Term.Select(qualifier, t"apply"), _) =>
+        qualifier.tpe <:< Type[Conversion[Nothing, Foreign]]
+
+      case _ =>
+        false
+
+    def navigated0(term: Term, via: Optional[(Term of Foreign, List[Int])]): Term =
+      strip(term) match
+        case Term.Apply(Term.Select(_, t"make"), construction) =>
+          expression(strip(construction), via)
+
+        case Term.Apply(Term.Select(qualifier, t"apply"), value)
+        if qualifier.tpe <:< Type[Conversion[Nothing, Foreign]] =>
+          cast(encoded(value), jsAny)
+
+        case _ =>
+          halt(m"the navigation is not one which was written here")
+
     // The JavaScript value of a term which is a `Foreign.Expression`: the `expr` of a `Foreign`,
-    // or one constructed where it is written.
-    def expression(term: Term): Term = strip(term) match
-      case Term.Select(inner, t"expr") =>
-        foreign(inner)
+    // or one constructed where it is written. A part of it is at a further place in the tree.
+    def expression(term: Term, via: Optional[(Term of Foreign, List[Int])] = Unset): Term =
+      def at(step: Int): Optional[(Term of Foreign, List[Int])] =
+        via.let: (root, place) => (root, step :: place)
 
-      case Term.Apply(Term.Select(companion, t"apply"), only) =>
-        if companion.show.ends(t"Reference")
-        then Term.Apply(global.ref.select(globalSelect), literal(text(only)))
-        else function(only).or(only)
+      def within(step: Int): Optional[(Term of Foreign, List[Int])] =
+        via.let: (root, place) => (root, 0 :: step :: place)
 
-      case Term.Apply(Term.Select(companion, t"apply"), target, second) =>
-        if companion.show.ends(t"Index") then
-          val index: Term of Int = expression(second).narrow[Int]
-          property(cast(expression(target), dynamic.tpe), '{Integer.toString($index).nn}.term)
-        else
-          strip(target) match
-            case Term.Apply(Term.Select(_, t"apply"), receiver, member, _) =>
-              val operands: List[Term] = strip(second) match
-                case Term.Apply(_, varargs) => strip(varargs) match
-                  case Term.Repeated(elements*) =>
-                    elements.map: element => cast(expression(element), jsAny)
+      def operands(elements: List[Term], number: Int): List[Term] = elements match
+        case element :: rest =>
+          cast(expression(element, at(number)), jsAny) :: operands(rest, number + 1)
+
+        case _ =>
+          Nil
+
+      strip(term) match
+        case Term.Select(inner, t"expr") =>
+          foreign(inner, via)
+
+        case Term.Apply(Term.Select(companion, t"apply"), only) =>
+          if companion.show.ends(t"Reference")
+          then Term.Apply(global.ref.select(globalSelect), literal(text(only)))
+          else function(only).or:
+            // A literal which is not a constant is code which has run where the navigation
+            // was bound: it is read from there, and not run again.
+            val constant: Boolean = strip(only) match
+              case Term.Literal(_) => true
+              case _               => false
+
+            def read: Term = via.lay(only): (root, place) => reached(root, place)
+            if constant then only else read
+
+        case Term.Apply(Term.Select(companion, t"apply"), target, second) =>
+          if companion.show.ends(t"Index") then
+            val index: Term of Int = expression(second, at(1)).narrow[Int]
+
+            property
+              ( cast(expression(target, at(0)), dynamic.tpe),
+                '{Integer.toString($index).nn}.term )
+          else
+            strip(target) match
+              case Term.Apply(Term.Select(_, t"apply"), receiver, member, _) =>
+                val elements: List[Term] = strip(second) match
+                  case Term.Apply(_, varargs) => strip(varargs) match
+                    case Term.Repeated(elements*) => elements
+                    case _                        => Nil
 
                   case _ =>
                     Nil
 
-                case _ =>
-                  Nil
+                invocation
+                  ( cast(expression(receiver, within(0)), dynamic.tpe),
+                    text(member),
+                    operands(elements, 1) )
 
-              invocation(cast(expression(receiver), dynamic.tpe), text(member), operands)
+              case _ =>
+                halt(m"only a member of a foreign value can be called")
 
-            case _ =>
-              halt(m"only a member of a foreign value can be called")
+        case Term.Apply(Term.Select(_, t"apply"), target, member, owner) =>
+          val receiver = cast(expression(target, at(0)), dynamic.tpe)
+          val name = text(member)
 
-      case Term.Apply(Term.Select(_, t"apply"), target, member, owner) =>
-        val receiver = cast(expression(target), dynamic.tpe)
-        val name = text(member)
+          if method(text(owner), name) then invocation(receiver, name, Nil)
+          else property(receiver, literal(name))
 
-        if method(text(owner), name) then invocation(receiver, name, Nil)
-        else property(receiver, literal(name))
-
-      case _ =>
-        halt(m"the navigation is not one which was written here")
+        case _ =>
+          halt(m"the navigation is not one which was written here")
 
     assigned.lay(foreign(navigated)): (member, value) =>
       assignment(foreign(navigated), member, expression(value))

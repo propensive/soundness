@@ -54,3 +54,10 @@ object JavascriptErrors:
 
   def unconfigured: List[Subcompiler.Diagnostic] = demilitarize:
     Javascript.script('{java.lang.System.out.nn.println("Stand, and unfold yourself")})
+
+  def untyped: List[Subcompiler.Diagnostic] = demilitarize:
+    Javascript.script:
+      ' {
+          val title = document.title.call()
+          ()
+        }

@@ -110,6 +110,26 @@ object Foreign extends prophesy.Completable:
             case _ =>
               Nil
 
+  // The three which follow are written by a compiler of whole scripts, such as Querencia's,
+  // in which a navigation is made where it is written, and not when it is called.
+  //
+  // A navigation is not an inline parameter of these, though it is read as a tree: the
+  // compiler copies the tree of an inline argument, and the names bound in a copy cannot be
+  // traced to what they stand for.
+  //
+  // A navigation made for its effect.
+  inline def perform(foreign: Foreign): Unit = ${Xenophile.invoke[Unit]('foreign)}
+
+  // A navigation made once, as a foreign value which holds what it yielded.
+  transparent inline def hold(foreign: Foreign): Foreign = ${Xenophile.held('foreign)}
+
+  // A foreign value which was held, as the foreign type of the navigation which made it. A
+  // value bound in a quote has a type which was settled before the navigation had a foreign
+  // type, and so says nothing of it. The navigation is given again here, for its type alone:
+  // it is not made.
+  transparent inline def recall(held: Foreign)(inline shape: Foreign): Foreign =
+    ${Xenophile.recalled('held, 'shape)}
+
   // A Scala value with an `Interoperable` instance converts into a `Foreign` literal carrying the
   // value verbatim; the foreign type is the instance's `Topic`.
   given converter: [value, ecosystem <: Ecosystem]
@@ -151,10 +171,10 @@ trait Foreign extends Dynamic, Topical, Original:
   // names to bring into every scope. A foreign member of one of these names is reached with
   // `applyDynamic`.
 
-  // What a foreign promise settles as, read as `call` reads what a navigation yields. It may
-  // be written only where the platform can wait, which in JavaScript is in an `async` block,
-  // and not in a function within one.
-  inline def await[result](): result = ${Xenophile.await[result]('this)}
+  // What a foreign promise settles as, held as a foreign value of the type the definitions
+  // say that is; `call` reads it as a Scala value. It may be written only where the platform
+  // can wait, which in JavaScript is in a `promise` block, and not in a function within one.
+  transparent inline def await(): Foreign = ${Xenophile.await('this)}
 
   // A promise of what a function makes of the value this promise settles as: the function is
   // called with it when it does. Where the function yields a promise itself, the promise is of

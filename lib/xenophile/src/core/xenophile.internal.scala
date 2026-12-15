@@ -706,15 +706,36 @@ object Xenophile:
     if result =:= Type[Unit] then Type.Constant("undefined")
     else topicOf(result, origin, t"a promise", position)
 
-  def await[result: Lucid](self: Term of Foreign): Macro[result] =
+  // A promise waited for: what it settles as is held as a foreign value of the type the
+  // definitions say it is.
+  def await(self: Term of Foreign): Macro[Foreign] =
     val (topic, origin) = receiver(self)
-    settled(topic).or(halt(m"only a promise can be waited for, and this is a ${named(topic)}"))
-    materializerFor(origin).await[result](self)
+    val locus = receiverLocus(self).or(summonedLocus(origin))
+
+    val inner = settled(topic).or:
+      halt(m"only a promise can be waited for, and this is a ${named(topic)}")
+
+    located(Type[Foreign], inner, origin, locus).absolve match
+      case '[type held <: Foreign; held] => materializerFor(origin).await[held](self)
+
+  // A navigation, made, as a foreign value of its own type which holds what it yielded.
+  def held(self: Term of Foreign): Macro[Foreign] =
+    val (_, origin) = receiver(self)
+
+    self.tpe.widen.absolve match
+      case '[type result <: Foreign; result] => materializerFor(origin).materialize[result](self)
+
+  def recalled(held: Term of Foreign, shape: Term of Foreign): Macro[Foreign] =
+    shape.tpe.widen.absolve match
+      case '[type result <: Foreign; result] => '{Universal.cast[result]($held)}
 
   // A block as a foreign promise of its value, in the ecosystem `origin`.
   def async[origin: Lucid, result: Lucid](body: Term of result): Macro[Foreign] =
     val origin: Type = Type[origin]
-    val topic = promised(yielded(Type[result], origin, body.position))
+    // The block's own type is read, where it is a foreign value's: the type it was given
+    // in a quote was settled before its navigations had foreign types.
+    val made: Type = if body.tpe.widen <:< Type[Foreign] then body.tpe.widen else Type[result]
+    val topic = promised(yielded(made, origin, body.position))
     val promise: Term of Any = materializerFor(origin).async[result](body).narrow[Any]
 
     typed

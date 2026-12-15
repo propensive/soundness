@@ -116,7 +116,10 @@ object Browser:
   // A promise of the value of a block, which is run at once, as far as the first promise it
   // waits for. Within the block, and not within a function written in it, a promise may be
   // waited for with `await`.
-  transparent inline def async[result](inline body: result): Foreign =
+  //
+  // It is not named `async`, as the block which Parasite runs concurrently is, because both
+  // are names of the `soundness` package, which has room for one.
+  transparent inline def promise[result](inline body: result): Foreign =
     ${Xenophile.async[Browser, result]('body)}
 
 trait Browser extends Ecosystem:

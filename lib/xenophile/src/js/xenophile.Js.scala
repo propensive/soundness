@@ -56,6 +56,35 @@ object Js:
     case _ =>
       panic(m"the foreign value is a navigation which was never made")
 
+  // The live JavaScript value at a place within the navigation a `Foreign` holds: each step
+  // of the place is the target of the node it is at, for zero, or the argument of that
+  // number, counted from one; an index is argument one.
+  def reach(foreign: Foreign, place: Int*): Any =
+    def recur(expression: Foreign.Expression, steps: List[Int]): Any = steps match
+      case step :: rest =>
+        expression match
+          case Foreign.Expression.Select(target, _, _) =>
+            recur(target, rest)
+
+          case Foreign.Expression.Apply(target, arguments) =>
+            recur(if step == 0 then target else arguments(step - 1), rest)
+
+          case Foreign.Expression.Index(target, index) =>
+            recur(if step == 0 then target else index, rest)
+
+          case _ =>
+            panic(m"the foreign value is not the navigation it was read as")
+
+      case _ =>
+        expression match
+          case Foreign.Expression.Literal(value) =>
+            value
+
+          case _ =>
+            panic(m"the foreign value is a navigation which was never made")
+
+    recur(foreign.expr, place)
+
   // Builds an `Encodable in Js` that also exposes the `Carrier` type the value is passed as.
   private def enc[self, carrier0](lambda: self => carrier0)
   :   (self is Encodable in Js) { type Carrier = carrier0 } =

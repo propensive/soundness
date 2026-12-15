@@ -74,7 +74,7 @@ object BrowserErrors:
     window.dispatchEvent(document)
 
   def unawaited: List[Subcompiler.Diagnostic] = demilitarize:
-    document.title.await[Text]()
+    document.title.await()
 
   def unchained: List[Subcompiler.Diagnostic] = demilitarize:
     document.title.map((title: Text) => ())

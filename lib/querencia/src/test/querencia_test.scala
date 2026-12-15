@@ -202,7 +202,8 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
           globalThis.document = {
             title: "Elsinore", nodeName: "#document",
-            getElementById: element, querySelector: element, createElement: element,
+            getElementById: element, querySelector: element,
+            createElement(name) { console.log("create " + name); return element(name); },
             createNodeIterator(root, show, filter) {
               const nodes = ["rose", "thorn", "lily"].map(element).filter((n) => filter(n) === 1);
               return { nextNode() { return nodes.shift(); } };
@@ -390,27 +391,72 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
       val awaited: Javascript = Javascript.script:
         ' {
-            async:
-              val response: Foreign of "Response" from Browser =
-                window.fetch(t"/macbeth").await[Foreign of "Response" from Browser]()
-
-              val status: U16 = response.status.call[U16]()
-              val body: Text = response.text().await[Text]()
-              java.lang.System.out.nn.println(body.s)
+            promise:
+              val response = window.fetch(t"/macbeth").await()
+              val ok: Boolean = response.ok.call()
+              val body: Text = response.text().await().call()
+              java.lang.System.out.nn.println(body.s+" "+java.lang.String.valueOf(ok))
 
             java.lang.System.out.nn.println("first")
           }
 
       val promised: Javascript = Javascript.script:
         ' {
-            async:
-              val response: Foreign of "Response" from Browser =
-                window.fetch(t"/othello").await[Foreign of "Response" from Browser]()
-
-              response.text().await[Text]()
-
+            promise(window.fetch(t"/othello").await().text().await())
             . map((body: Text) => java.lang.System.out.nn.println(body.s))
-            . call[Unit]()
+          }
+
+      // The scripts which follow are written without `call`: a navigation is made where it is
+      // written.
+      val stated: Javascript = Javascript.script:
+        ' {
+            window.alert(t"Who's there?")
+            document.getElementById(t"lear").click()
+            document.getElementById(t"fool").click().call()
+          }
+
+      val bound: Javascript = Javascript.script:
+        ' {
+            val ghost = document.getElementById(t"ghost")
+            val words: Text = ghost.textContent.call()
+            java.lang.System.out.nn.println(words.s)
+            ghost.setAttribute(t"lang", t"da")
+            ghost.title = words
+          }
+
+      val once: Javascript = Javascript.script:
+        ' {
+            val made = document.createElement(t"em")
+            val stage = document.querySelector(t"p")
+            stage.appendChild(made)
+            stage.appendChild(made)
+          }
+
+      val derived: Javascript = Javascript.script:
+        ' {
+            val paragraphs = document.querySelectorAll(t"p")
+            val second = paragraphs(1)
+            val name: Text = second.id.call()
+            val known: Boolean = second.hasAttribute(t"lang").call()
+            java.lang.System.out.nn.println(name.s+" "+java.lang.String.valueOf(known))
+          }
+
+      val chosen: Javascript = Javascript.script:
+        ' {
+            val door = document.getElementById(t"door")
+            val open: Boolean = door.hasAttribute(t"lang").call()
+            if open then window.alert(t"Enter") else window.alert(t"Knock")
+            if !open then window.alert(t"Enter") else window.alert(t"Knock")
+          }
+
+      val heard: Javascript = Javascript.script:
+        ' {
+            document.getElementById(t"bell").addEventListener
+              ( t"toll",
+                (event: Foreign of "Event" from Browser) =>
+                  val kind: Text = event.`type`.call()
+                  java.lang.System.out.nn.println(kind.s)
+                  event.preventDefault() )
           }
 
       if safely(sh"node --version".exec[Exit]()) == Exit.Ok then
@@ -465,7 +511,7 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
           test(m"a navigation is passed as an argument"):
             staged(composed)
-          . assert(_ == t"append em\nEM")
+          . assert(_ == t"create em\nappend em\nEM")
 
           test(m"a spliced value is passed to the browser"):
             staged(spoken)
@@ -494,7 +540,6 @@ object Tests extends Suite("dom", m"Querencia tests"):
           test(m"what a function yields is given to the browser"):
             staged(filtered)
           . assert(_ == t"ROSE\nLILY")
-
           test(m"functions are chained to a promise"):
             staged(mapped)
           . assert(_ == t"first\nwords of /hamlet")
@@ -503,13 +548,38 @@ object Tests extends Suite("dom", m"Querencia tests"):
             staged(recovered)
           . assert(_ == t"the rest is silence")
 
-          test(m"promises are waited for in an async block"):
+          test(m"promises are waited for in a promise block"):
             staged(awaited)
-          . assert(_ == t"first\nwords of /macbeth")
+          . assert(_ == t"first\nwords of /macbeth true")
 
-          test(m"an async block is a promise of its value"):
+          test(m"a promise block is a promise of its value"):
             staged(promised)
           . assert(_ == t"words of /othello")
+
+        suite(m"Navigations made where they are written"):
+          test(m"a navigation which is a statement is made"):
+            staged(stated)
+          . assert(_ == t"alert: Who's there?\nclick lear\nclick fool")
+
+          test(m"a bound navigation is read as the type wanted of it"):
+            staged(bound)
+          . assert(_ == t"words of ghost\nghost.lang=da\nghost.title:=words of ghost")
+
+          test(m"a bound navigation is made once"):
+            staged(once)
+          . assert(_ == t"create em\nappend em\nappend em")
+
+          test(m"a value is bound to a navigation from another"):
+            staged(derived)
+          . assert(_ == t"p1 true")
+
+          test(m"each branch of a conditional statement is made"):
+            staged(chosen)
+          . assert(_ == t"alert: Enter\nalert: Knock")
+
+          test(m"the statements of a function are made"):
+            staged(heard)
+          . assert(_ == t"listening for toll\ntoll\nprevented toll")
 
       suite(m"Calls to the browser which the definitions reject"):
         test(m"an attribute which can only be read is not assigned to"):
@@ -579,6 +649,10 @@ object Tests extends Suite("dom", m"Querencia tests"):
       test(m"a value from outside the quote is rejected"):
         JavascriptErrors.outside.map(_.message)
       . assert(_ == List("the quote refers to count, which is outside the quote"))
+
+      test(m"a call which no type is wanted of must say its type"):
+        JavascriptErrors.untyped.map(_.message.contains("the type this is read as is not known"))
+      . assert(_ == List(true))
 
       test(m"a quote is rejected when the build passes no JavaScript classpath"):
         JavascriptErrors.unconfigured.map(_.message.contains("-Xmacro-settings:querencia.manifest"))
