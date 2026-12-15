@@ -173,5 +173,15 @@ object Js:
   given textEncodable: ((Text is Encodable in Js) { type Carrier = String }) = enc(_.s)
   given textDecodable: ((Text is Decodable in Js) { type Carrier = String }) = dec(_.tt)
 
+  // An address crosses as its text. It is read from the text JavaScript makes of a value,
+  // which for a `URL` is the address it is of.
+  given urlEncodable: [url: Abstractable across Urls to Text]
+  =>  ( (url is Encodable in Js) { type Carrier = String } ) =
+    enc(_.generic.s)
+
+  given urlDecodable: [url] => (instantiable: url is Instantiable across Urls from Text)
+  =>  ( url is Decodable in Js ) =
+    dec[url, Any](value => instantiable(Universal.toString(value).tt))
+
 // A value marshalled to the carrier type it crosses a JavaScript call boundary as.
 final class Js(val value: Any)

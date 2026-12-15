@@ -3908,8 +3908,8 @@ object xenophile extends Library:
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // The JavaScript materializer: emits Scala.js dynamic calls for WebIDL/TypeScript navigations.
-  object js extends Component(core, hypotenuse.core, anticipation.codec, distillate.core,
-    prepositional.core):
+  object js extends Component(core, hypotenuse.core, anticipation.codec, anticipation.url,
+    distillate.core, prepositional.core):
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
   // Every backend at once — which only typechecks because they now share the single `invoke` in
@@ -3932,7 +3932,7 @@ object querencia extends Library:
     )
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object test extends Tests(core, guillotine.core, eucalyptus.core), Scripted
+  object test extends Tests(core, guillotine.core, eucalyptus.core, urticose.url), Scripted
 
 object xylophone extends Library:
   object core extends Component(zephyrine.core, adversaria.core, typonym.core, wisteria.core,

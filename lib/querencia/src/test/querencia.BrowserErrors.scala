@@ -126,3 +126,17 @@ object BrowserErrors:
 
   def irrecoverable: List[Subcompiler.Diagnostic] = demilitarize:
     window.fetch(t"/hamlet").recover((error: Foreign of "any" from Browser) => t"silence")
+
+  def unmade: List[Subcompiler.Diagnostic] = demilitarize:
+    case class Knell(name: Text)
+
+    given knell: (Knell is Constructible in Browser of "Event" by Text) = Constructible(_.name)
+
+    document.createElement(t"p").appendChild(Knell(t"toll"))
+
+  def misbuilt: List[Subcompiler.Diagnostic] = demilitarize:
+    case class Knell(count: Int)
+
+    given knell: (Knell is Constructible in Browser of "Event" by Int) = Constructible(_.count)
+
+    window.dispatchEvent(Knell(3))

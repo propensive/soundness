@@ -107,6 +107,13 @@ object Browser extends Dynamic:
   =>  ( value is Interoperable in Browser of Optional[topic] ) =
     Interoperable[value, Browser, Optional[topic]]()
 
+  // An address is a `URL` to the browser, made of its text, and is passed as that text
+  // where text is wanted, which is how the platform takes one: so the address of any
+  // library which says what its text is may be given.
+  given url: [url: Abstractable across Urls to Text]
+  =>  ( url is Constructible in Browser of "URL" by Text ) =
+    Constructible(_.generic)
+
   // The DOM definitions: the bundled WebIDL on the classpath. Summoned by the navigation macro.
   given interface: (Interface in Browser at "/querencia/web.idl") =
     Interface[Browser](cp"/querencia/web.idl")

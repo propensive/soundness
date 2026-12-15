@@ -48,6 +48,12 @@ import html4Transitional.*
 // renders it to JavaScript, and lets such a value be used as a Honeycomb event handler. These tests
 // assert the rendered JavaScript and the expression AST, and that a foreign DOM value is accepted
 // as an `onclick` attribute (where plain text now is not).
+// A cue is given to the browser as an event of its name.
+object Cue:
+  given event: (Cue is Constructible in Browser of "Event" by Text) = Constructible(_.name)
+
+case class Cue(name: Text)
+
 object Tests extends Suite("dom", m"Querencia tests"):
   type Element = Foreign of "HTMLElement" from Browser
 
@@ -599,7 +605,53 @@ object Tests extends Suite("dom", m"Querencia tests"):
             java.lang.System.out.nn.println(java.lang.String.valueOf(nobody.absent).nn+" "+name.s)
           }
 
+      val address: HttpUrl = url"https://globe.example/macbeth"
+
+      // Java's addresses stand in for Soundness's own in the scripts which follow: a `Url`
+      // cannot yet be linked as JavaScript, because the code which shows an IPv6 address
+      // makes a pair of integers, of a class the Scala.js standard library does not have.
+      val fetched: Javascript = Javascript.script:
+        ' {
+            given abstractable: (java.net.URI is Abstractable across Urls to Text) =
+              _.toASCIIString.nn.tt
+
+            promise:
+              val play: java.net.URI = java.net.URI("https://globe.example/macbeth")
+              val body: Text = window.fetch(play).await().text().await().call()
+              java.lang.System.out.nn.println(body.s)
+          }
+
+      val returned: Javascript = Javascript.script:
+        ' {
+            given instantiable: (java.net.URI is Instantiable across Urls from Text) =
+              text => java.net.URI(text.s)
+
+            val play: java.net.URI = Browser.URL(t"/lear", t"https://globe.example").call()
+            java.lang.System.out.nn.println(play.getPath)
+          }
+
+      val entered: Javascript = Javascript.script:
+        ' {
+            given entrance: (Message is Constructible in Browser of "Event" by Text) =
+              Constructible(_.text)
+
+            document.createElement(t"p").dispatchEvent(m"enter")
+          }
+
       if safely(sh"node --version".exec[Exit]()) == Exit.Ok then
+        suite(m"Values of Scala types given to the browser"):
+          test(m"an address is passed as its text"):
+            staged(fetched)
+          . assert(_ == t"words of https://globe.example/macbeth")
+
+          test(m"an address is read from a foreign value"):
+            staged(returned)
+          . assert(_ == t"/lear")
+
+          test(m"a foreign value is made of a value given where one is wanted"):
+            staged(entered)
+          . assert(_ == t"create p\nenter to p")
+
         suite(m"Calling the browser from a compiled script"):
           test(m"a property of a global is read"):
             staged(title)
@@ -883,6 +935,34 @@ object Tests extends Suite("dom", m"Querencia tests"):
       test(m"a new value and a record are rendered as JavaScript writes them"):
         Javascript.serialize(window.dispatchEvent(Browser.Event(t"toll", (bubbles = true))).expr)
       . assert(_ == t"window.dispatchEvent(new Event('toll', {'bubbles': true}))")
+
+      test(m"an address is rendered as its text"):
+        Javascript.serialize(window.fetch(address).expr)
+      . assert(_ == t"window.fetch('https://globe.example/macbeth')")
+
+      test(m"an address crosses into JavaScript as its text"):
+        Universal.cast[String](summon[HttpUrl is Encodable in Js].encoded(address).value).tt
+      . assert(_ == t"https://globe.example/macbeth")
+
+      test(m"an address is read from the text of a JavaScript value"):
+        summon[HttpUrl is Decodable in Js].decoded(Js("https://globe.example/lear")).show
+      . assert(_ == t"https://globe.example/lear")
+
+      test(m"a value a foreign value is made of is rendered as a new one"):
+        Javascript.serialize(window.dispatchEvent(Cue(t"exit")).expr)
+      . assert(_ == t"window.dispatchEvent(new Event('exit'))")
+
+      test(m"a value is made only into what a parameter wants"):
+        BrowserErrors.unmade.map(_.message)
+      . assert(_ == List("appendChild expects an argument of foreign type Node"))
+
+      test(m"a value is passed as what makes a foreign value where that is wanted"):
+        Javascript.serialize(window.alert(Cue(t"exit")).expr)
+      . assert(_ == t"window.alert('exit')")
+
+      test(m"what a foreign value is made of is checked against its constructor"):
+        BrowserErrors.misbuilt.map(_.message)
+      . assert(_ == List("Event expects an argument of foreign type string"))
 
       test(m"a spliced string cannot close a script element"):
         sighting.source.contains(t"</script>")

@@ -452,15 +452,75 @@ object Xenophile:
     else
       (arg.tpe.widen, origin).absolve match
         case ('[type value; value], '[type ecosystem <: Ecosystem; ecosystem]) =>
-          val interoperable = interoperableFor(arg.tpe, origin, method, arg.position)
+          // A type which is a foreign type is passed as it is, before one is made of it.
+          def direct: (Term of Foreign.Expression, Type) =
+            val interoperable = interoperableFor(arg.tpe, origin, method, arg.position)
 
-          val instance: Term of (value is Interoperable in ecosystem) =
-            interoperable.narrow[value is Interoperable in ecosystem]
+            val instance: Term of (value is Interoperable in ecosystem) =
+              interoperable.narrow[value is Interoperable in ecosystem]
+
+            val typed: Term of value = arg.narrow[value]
+
+            ( '{Foreign.converter[value, ecosystem](using $instance).apply($typed).expr},
+              topicOf(arg.tpe, origin, method, arg.position) )
+
+          if Term.summon[value is Interoperable in ecosystem].present then direct
+          else built(arg, origin).or(direct)
+
+  // The `Constructible` instance of a Scala type which a foreign value is made of.
+  private def constructible(tpe: Type, origin: Type)(using Quotes): Optional[Term] =
+    (tpe.widen, origin).absolve match
+      case ('[type value; value], '[type ecosystem <: Ecosystem; ecosystem]) =>
+        Term.summon[value is Constructible in ecosystem]
+
+  // The foreign type a `Constructible` instance makes.
+  private def made(instance: Term)(using Quotes): Type =
+    val members = (refinements(instance.tpe) ++ refinements(instance.tpe.widen)).to(Map)
+    members(t"Topic").or(halt(m"a `Constructible` instance does not say what it makes"))
+
+  // What a `Constructible` instance says a foreign value is made of.
+  private def carrier(instance: Term)(using Quotes): Type =
+    val members = (refinements(instance.tpe) ++ refinements(instance.tpe.widen)).to(Map)
+    members(t"Operand").or(halt(m"a `Constructible` instance does not say what it makes one of"))
+
+  // What a foreign value is made of, of a Scala value which has a `Constructible` instance:
+  // the instance's `operand` of it.
+  private def kernel(arg: Term, origin: Type)(using Quotes): Optional[Term of Any] =
+    constructible(arg.tpe, origin).let: found =>
+      (arg.tpe.widen, origin, carrier(found)).absolve match
+        case ('[type value; value], '[type ecosystem <: Ecosystem; ecosystem], '[carrier]) =>
+          val instance: Term of (value is Constructible in ecosystem by carrier) =
+            found.narrow[value is Constructible in ecosystem by carrier]
 
           val typed: Term of value = arg.narrow[value]
+          '{($instance.operand($typed): carrier)}.term.narrow[Any]
 
-          ( '{Foreign.converter[value, ecosystem](using $instance).apply($typed).expr},
-            topicOf(arg.tpe, origin, method, arg.position) )
+  // A Scala value which a foreign value is made of, as the construction of that value: its
+  // `Constructible` instance says which foreign type it is, and what that type's constructor
+  // is given, which is checked as an argument written out would be.
+  private def built(arg: Term, origin: Type)(using Quotes)
+  :   Optional[(Term of Foreign.Expression, Type)] =
+
+    constructible(arg.tpe, origin).let: found =>
+      val topic: Type = made(found)
+
+      val name: Text = topic match
+        case Type.Constant(name: String) => name.tt
+        case _                           => halt(m"a `Constructible` instance makes a named type")
+
+      val locus = summonedLocus(origin).or:
+        halt(m"no `Interface` with a definitions path is in scope")
+
+      val prototype: Prototype = constructors(origin, locusText(locus)).at(name).or:
+        halt(m"the foreign type $name has no constructor", arg.position)
+
+      available(name, origin, locus)
+
+      val inner: Term of Any = kernel(arg, origin).or(halt(m"the value makes nothing"))
+      val arguments: Term of Variadic[Any] = Term.variadic[Any](List(inner))
+      val (operands, _) = passed(arguments, prototype, name, origin, lexicon(origin, locus))
+
+      ('{Foreign.Expression.Construct(${Term(name.s)}.tt, scala.List($operands*))}, topic)
 
   // The `Interoperable` instance which says which foreign type a Scala type is in an ecosystem.
   private def interoperableFor(tpe: Type, origin: Type, method: Text, position: Position)
@@ -482,9 +542,15 @@ object Xenophile:
   private def topicOf(tpe: Type, origin: Type, method: Text, position: Position)(using Quotes)
   :   Type =
 
-    val refined: Type =
-      if tpe <:< Type[Foreign] then tpe.widen
-      else interoperableFor(tpe, origin, method, position).tpe.widen
+    def instance: Type =
+      val direct: Optional[Term] = (tpe.widen, origin).absolve match
+        case ('[type value; value], '[type ecosystem <: Ecosystem; ecosystem]) =>
+          Term.summon[value is Interoperable in ecosystem]
+
+      direct.or(constructible(tpe, origin)).or(interoperableFor(tpe, origin, method, position))
+      . tpe.widen
+
+    val refined: Type = if tpe <:< Type[Foreign] then tpe.widen else instance
 
     refinements(refined).to(Map)(t"Topic").or:
       halt(m"the foreign type of a value passed to or from $method is not known", position)
@@ -588,7 +654,8 @@ object Xenophile:
       else
         (tpe.widen, origin).absolve match
           case ('[type value; value], '[type ecosystem <: Ecosystem; ecosystem]) =>
-            Term.summon[value is Interoperable in ecosystem].let(_.tpe.widen)
+            Term.summon[value is Interoperable in ecosystem].or(constructible(tpe, origin))
+            . let(_.tpe.widen)
 
     refined.let(refinements(_).to(Map)(t"Topic"))
 
@@ -602,7 +669,18 @@ object Xenophile:
 
     if shape(arg).present then !names.filter(lexicon.records.at(_).present).nil
     else if function(arg.tpe).present then !names.filter(lexicon.functions.at(_).present).nil
-    else topical(arg.tpe, origin).lay(false)(fits(_, wanted, lexicon.ancestry))
+    else
+      def direct: Boolean = topical(arg.tpe, origin).lay(false)(fits(_, wanted, lexicon.ancestry))
+
+      def formed: Boolean =
+        if arg.tpe <:< Type[Foreign] then false
+        else constructible(arg.tpe, origin).lay(false): found =>
+          def within: Boolean =
+            topical(carrier(found), origin).lay(false)(fits(_, wanted, lexicon.ancestry))
+
+          fits(made(found), wanted, lexicon.ancestry) || within
+
+      direct || formed
 
   // A function passed where the definitions want one of their function types, as a literal
   // operand: the backend makes a foreign function of it. Each parameter the function declares
@@ -873,7 +951,25 @@ object Xenophile:
   :   Term of Foreign.Expression =
 
     val paramTopic = reprOf(paramType)
-    val (expression, argTopic) = operand(arg, origin, method)
+
+    // A value which is not of the type the parameter wants, but which that type is made
+    // of, is passed as the construction of one. Where the parameter wants instead what
+    // that construction would be given, it is passed that: an address is a `URL` where one
+    // is wanted, and its text where that is.
+    def fitting(topic: Type): Boolean = fits(topic, paramType, ancestry)
+
+    def formed: Optional[(Term of Foreign.Expression, Type)] =
+      if arg.tpe <:< Type[Foreign] then Unset
+      else constructible(arg.tpe, origin).let: found =>
+        if fitting(made(found)) then built(arg, origin)
+        else kernel(arg, origin).let: inner =>
+          if topical(inner.tpe, origin).lay(false)(fitting(_)) then operand(inner, origin, method)
+          else Unset
+
+    val anew: Optional[(Term of Foreign.Expression, Type)] =
+      if topical(arg.tpe, origin).lay(false)(fitting(_)) then Unset else formed
+
+    val (expression, argTopic) = anew.or(operand(arg, origin, method))
 
     // The `ok` arm topic of a `result<ok, err>` parameter, if it is one — so a value of that arm's
     // foreign type satisfies the parameter (the terminal materializer wraps it as an `Ok`), used

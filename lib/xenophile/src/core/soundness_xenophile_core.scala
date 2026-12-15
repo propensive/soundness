@@ -32,5 +32,5 @@
                                                                                                   */
 package soundness
 
-export xenophile.{call, Dialect, Ecosystem, Foreign, Interface, Interoperable, Materializer,
-    Prototype}
+export xenophile.{call, Constructible, Dialect, Ecosystem, Foreign, Interface, Interoperable,
+    Materializer, Prototype}
