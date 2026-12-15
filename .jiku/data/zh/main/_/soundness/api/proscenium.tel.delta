@@ -1,10 +1,23 @@
 jiku 2 language
 
-@ 0 13 0 0bc343617f00a4b71d2aa94b38dd63f9
-+     **集合。** `List`、`Sequence`、`Set`、`Map`、`Ledger` 和 `Array` 是标准库结构的*不透明*别名，分别对应链表、`Vector`、哈希集合、哈希映射、按插入顺序排列的 `VectorMap` 和 JVM 数组；包装它们没有任何开销，也不暴露标准库的任何成员。
+@ 0 14 0 174808779811ba6b01f006c531c1b920
++     **集合。** `List`、`Sequence`、`Set`、`Map`、`Ledger` 和 `Array` 是*不透明*类型，不暴露标准库的任何成员。
++     `Sequence` 的底层是标准库的 `Vector`，`Array` 的底层是 JVM 数组，包装它们没有任何开销；`List` 是由 Proscenium 自己的单元组成的链表，而 `Set`、`Map` 和 `Ledger` 是它自己的表。
 +     `Chain` 是 Proscenium 自己的惰性序列，其类型说明它尚未求值的部分保留了什么。
 +     它们的伴生对象负责构造（`apply`、`empty`、`from`、`fill`、`tabulate`、`range`）、模式支持、宏提升，以及便于 grep 的 `stdlib` 桥接；其他所有操作，如 `map`、`filter`、`fold`、`head`、`at`、`size`、`sort`，都是由类型类驱动的扩展，定义在更上层的库中（`murmuration`、`denominative`、`concordance`、`rudiments`），通过 `import soundness.*` 获得。
 +     一套全函数的词汇取代了偏函数的词汇：除非接收者被证明为 `Populated`，`head` 返回 `Optional`；而那些代价与名称不符的操作（`List` 的 `size`、`Chain` 的 `size`）则需要从 `dysasymptotics` 中按名称导入才能使用。
+
+% 0 1 0 10c4cb6b8ca60b7d1fcba4dfd903500b
+
+@ 0 10 0 09e57e5d24c7d72c105c4a047aee1398
++     不透明集合与其标准库形式之间刻意没有任何方向的隐式转换：转换在成员选择时也会生效，从而悄无声息地恢复整个偏函数 API。
++     跨到标准库或 Java API 时写作 `xs.stdlib`，这是每个接缝处便于 grep 的标记，它会拷贝 `List`，而对 `Set`、`Map` 或 `Ledger` 则是一个视图；返回时使用伴生对象的 `from` 或 `.to(List)`。
++     可变参数拼接 `f(xs*)` 通过每个集合旁边的 `Spreadable` given，直接作用于不透明集合。
++     不要用 `stdlib` 来规避代价门控：`xs.stdlib.length` 隐藏的正是 `dysasymptotics.linearSize` 所要确认的代价；应当打开门控并附上注释说明为何该代价可以接受，或者重新组织代码。
+
+@ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
++     该库只有一个源代码集 `proscenium.core`，没有依赖，为 JVM、Scala.js 和 Scala Native 编译。
++     在每个平台上，集合底层都是相同的结构；`Array` 是该平台的原生数组。
 
 @ 0 60 0 034ebc3e3e72bfe60c1a10c88b532e2a
 +   entry .thaw   任意可读数组的独占副本，是 `freeze` 的逆操作
@@ -46,6 +59,45 @@ jiku 2 language
 +       模式只读不写，因此冻结、共享和独占的接收者都能匹配；元数不对的模式匹配失败。
 +   entry .arrayIsSpreadable   让冻结数组可以拼接到可变参数中：`f(array*)`
 +       一个 `Spreadable` given（来自 proscala 编译器的 `scala.Spreadable`），让 `f(array*)` 无需经过 `stdlib` 即可作用于 `Array[element]^{}`。
+
+@ 0 1 0 09382cf4fac5d5a60b180d798c26a7ed
++ entry .List   一个不可变链表，由 Proscenium 自己的单元组成
+
+@ 0 7 0 14df35eb01c456290ebf3bdc8bd0d687
++       `List[element]` 是最常用的集合：在头部添加元素和遍历的代价低，索引和计数的代价是线性的。
++       它是由 Proscenium 自己的单元组成的链表，而不是标准库的集合：标准库的成员在它上面都不可见，标准库的模式不能匹配它，两者之间的类型转换也会失败。
++       它的 API 是更上层的库中由类型类驱动的词汇（`map`、`filter`、`bind`、`fold`、`each`、`head`、`at`、`sort`，等等），这套词汇是全函数的。
++       伴生对象负责构造、模式支持、`stdlib` 桥接和宏提升。
+
+@ 0 6 0 1424972b5660966d136e08c474023ddc
++       跨到标准库写作 `list.stdlib`，它会拷贝列表，或者写作 `list.view`，它不拷贝；返回时，在任意标准库集合上使用 `List.from` 或 `.to(List)`（通过 `.factory`）；两个方向都没有隐式转换。
++       可变参数拼接 `f(list*)` 可以直接使用。
++       伴生对象的原语操作（`.size`、`.head`、`.at`、`.map`，等等）是普通方法，供上层的类型类实例调用；在普通调用点应使用扩展词汇。
+
+@ 0 33 0 0e34f0e4c2eca198012e923e596402a1
++   entry .apply   `List(a, b, c)`：由其参数组成的列表，至多十二个时带有 `Populated` 品牌
++       从一到十二的每种元数各有一个固定元数的重载，返回 `List[element] & Populated`；可变参数形式由 `Seq` 拼接或超过十二个元素时使用，返回普通的 `List[element]`。
++       之所以存在固定元数的重载，是因为 `(head, tail*)` 重载与 `(elements*)` 有歧义，而宏则意味着在活跃的类型变量下进行隐式搜索。
++   entry .empty   有类型的空列表：`List.empty[Int]`
++   entry .from   从任意 `IterableOnce` 拷贝得到的列表
++       `List.from(elements)` 是从标准库返回的途径：它把标准库集合或迭代器拷贝为 `List`。
++       列表的 `view` 会交还它所对应的那个列表，不经拷贝。
++   entry .fill   `List.fill(n)(element)`：对 `element` 求值 `n` 次
++   entry .tabulate   `List.tabulate(n)(index => …)`：按索引计算的 `n` 个元素
++   entry .range   `List.range(start, end)`：从 `start` 到 `end`（不含）的整数
++   entry .unapplySeq   `case List(a, b)`：模式支持
++   entry .stdlib   以 `scala.collection.immutable.List` 形式给出的元素，是一份拷贝
++       通往接受 `List` 的标准库或 Java API 的、便于 grep 的桥接。
++       它是到达偏函数式标准库接口的唯一途径，每次使用都是一个可见的接缝；不应用它绕过代价门控（例如用 `xs.stdlib.length` 代替受门控的 `size`）。
++   entry .view   以 `scala.collection.immutable.LinearSeq` 形式给出的列表，不经拷贝
++       一个在常数时间内创建的只读视图，供只遍历序列的代码使用：编解码器通过它对列表进行编码，`f(list*)` 也通过它拼接列表。
++   entry .gathering   一个构建 `List` 的标准库 `Factory`
++       通过 `scala.collection.Factory` 构建集合的代码所召唤的实例，编解码器的生成代码对类型为 `List` 的字段就是这样做的。
++   entry .factory   在标准库集合上用 `.to(List)` 构建 `List`
++       一个从伴生对象类型 `List.type` 到标准库 `Factory` 的 `Conversion`，使 `scalaSeq.to(List)` 可以工作。
++       它只定义在伴生对象的类型上，因此不会暴露 `List` 值的成员。
++   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`：带品牌的列表可与普通列表比较
++       `CanEqual` 在被比较类型的伴生对象中查找，而 `Populated` 品牌不提供任何实例，因此该相等性定义在这里；`.populatedEqualityReversed` 是另一种顺序。
 
 @ 0 21 0 161cf7f3dda1de5210497258e315c2a1
 +   entry .size   通过遍历得到的长度：`Countable` 的原语

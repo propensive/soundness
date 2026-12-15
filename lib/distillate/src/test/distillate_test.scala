@@ -164,17 +164,17 @@ object Tests extends Suite("decode", m"Distillate Tests"):
       test(m"Ints agree with the JDK over short strings and the bounds"):
         (strings("019-+a ", 4) ++ bounds).filter: string =>
           Numerals.int(string.tt)(Unset) != jdkInt(string, 10)
-      . assert(_ == Nil)
+      . assert(_ == scala.Nil)
 
       test(m"Longs agree with the JDK over short strings and the bounds"):
         (strings("019-+", 4) ++ bounds).filter: string =>
           Numerals.long(string.tt)(Unset) != jdkLong(string)
-      . assert(_ == Nil)
+      . assert(_ == scala.Nil)
 
       test(m"Hexadecimal ints agree with the JDK"):
         (strings("0fF-g", 4) ++ scala.List("7fffffff", "80000000", "-80000000", "-80000001")).filter:
           string => Numerals.int(string.tt, 16)(Unset) != jdkInt(string, 16)
-      . assert(_ == Nil)
+      . assert(_ == scala.Nil)
 
       test(m"A short out of range falls back"):
         ( Numerals.short(t"32767")(0.toShort), Numerals.short(t"32768")(0.toShort),
@@ -197,7 +197,7 @@ object Tests extends Suite("decode", m"Distillate Tests"):
       test(m"Doubles agree with the JDK over short strings"):
         strings("01.eE-+xpaNfd ", 4).filter: string =>
           rendered(Numerals.double(string.tt)(Unset)) != rendered(jdkDouble(string))
-      . assert(_ == Nil)
+      . assert(_ == scala.Nil)
 
       test(m"Doubles agree with the JDK on special forms"):
         List

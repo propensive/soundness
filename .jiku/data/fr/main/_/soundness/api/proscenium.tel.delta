@@ -1,11 +1,12 @@
 jiku 2 language
 
-@ 0 13 0 0bc343617f00a4b71d2aa94b38dd63f9
+@ 0 14 0 174808779811ba6b01f006c531c1b920
 +     **Les collections.** `List`, `Sequence`, `Set`, `Map`, `Ledger` et `Array`
-+     sont des alias *opaques* des structures de la bibliothèque standard — une liste chaînée,
-+     un `Vector`, un ensemble haché, une map hachée, une `VectorMap` ordonnée par insertion
-+     et un tableau de la JVM — qui ne coûtent rien à envelopper et n'exposent
-+     aucun des membres de la stdlib. `Chain` est une séquence paresseuse propre à Proscenium,
++     sont des types *opaques* qui n'exposent aucun des membres de la stdlib. Une `Sequence`
++     repose sur le `Vector` de la bibliothèque standard et un `Array` sur un tableau de la JVM,
++     qui ne coûtent rien à envelopper ; une `List` est une liste chaînée de cellules propres à
++     Proscenium, et un `Set`, une `Map` et un `Ledger` sont des tables qui lui sont propres.
++     `Chain` est une séquence paresseuse propre à Proscenium,
 +     dont le type dit ce que sa partie non évaluée retient. Leurs compagnons contiennent la
 +     construction (`apply`, `empty`, `from`, `fill`, `tabulate`, `range`), la prise en charge du
 +     filtrage par motif, le lifting pour les macros et le pont `stdlib`, facile à rechercher avec
@@ -16,6 +17,85 @@ jiku 2 language
 +     renvoie un `Optional` à moins que le receveur ne soit prouvé `Populated`, et les
 +     opérations dont le coût dément le nom (le `size` d'une `List`, celui d'une `Chain`) sont
 +     soumises à un import nommé depuis `dysasymptotics`.
+
+% 0 1 0 10c4cb6b8ca60b7d1fcba4dfd903500b
+
+@ 0 10 0 09e57e5d24c7d72c105c4a047aee1398
++     Il n'existe délibérément aucune conversion implicite entre une collection opaque et sa
++     forme stdlib, dans un sens comme dans l'autre : une conversion s'applique aussi lors de la
++     sélection de membres et rétablirait silencieusement toute l'API partielle. Le passage
++     vers une API stdlib ou Java s'écrit `xs.stdlib` — un marqueur repérable par grep de chaque
++     jonction, qui copie une `List` et qui est une vue d'un `Set`, d'une `Map` ou d'un
++     `Ledger` — et le retour s'écrit avec le `from` du compagnon
++     ou `.to(List)`. Un splice de varargs, `f(xs*)`, fonctionne directement sur une collection
++     opaque, grâce aux givens `Spreadable` placés à côté de chaque collection. N'utilisez pas
++     `stdlib` pour contourner une barrière de coût : `xs.stdlib.length` masque précisément le
++     coût que `dysasymptotics.linearSize` existe pour reconnaître ; ouvrez la barrière avec un
++     commentaire expliquant pourquoi le coût est acceptable, ou restructurez le code.
+
+@ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
++     La bibliothèque est un ensemble de sources unique, `proscenium.core`, sans dépendances,
++     compilé pour la JVM, Scala.js et Scala Native. Sur toutes les plateformes, les
++     collections reposent sur les mêmes structures ; `Array` est le tableau natif
++     de la plateforme.
+
+@ 0 1 0 09382cf4fac5d5a60b180d798c26a7ed
++ entry .List
++   info
++       une liste chaînée immuable, faite de cellules propres à Proscenium
+
+@ 0 8 0 195f874824faea911f3e102423c04a70
++   detail
++       `List[element]` est la collection à tout faire : peu coûteuse pour l'ajout en tête et le
++       parcours, linéaire pour l'indexation et le comptage. C'est une liste chaînée de cellules
++       propres à Proscenium, et non une collection de la bibliothèque standard : aucun des
++       membres de la stdlib n'y est visible, un motif de la stdlib ne la reconnaît pas, et un
++       transtypage entre les deux échoue. Son API est le vocabulaire piloté par des classes de types des
++       bibliothèques de niveau supérieur (`map`, `filter`, `bind`, `fold`, `each`, `head`,
++       `at`, `sort`, …), qui est total. Le compagnon contient la construction, la prise en
++       charge du filtrage par motif, le pont `stdlib` et le lifting pour les macros.
+
+@ 0 6 0 1424972b5660966d136e08c474023ddc
++       Le passage vers la stdlib s'écrit `list.stdlib`, qui copie la liste, ou `list.view`, qui
++       ne la copie pas ; et le retour
++       s'écrit `List.from` ou `.to(List)` sur toute collection de la stdlib (via `.factory`) ;
++       il n'y a de conversion implicite dans aucun sens. Un splice de varargs `f(list*)`
++       fonctionne directement. Les opérations primitives du compagnon (`.size`, `.head`, `.at`,
++       `.map`, …) sont de simples méthodes destinées à être appelées par les instances de
++       classes de types de niveau supérieur ; sur un site d'appel ordinaire, c'est le
++       vocabulaire d'extensions qu'il faut utiliser.
+
+@ 0 3 0 1e38da0e2d327ce21d5b6bed8f4cdfbc
++     detail
++         `List.from(elements)` est le chemin de retour depuis la stdlib : il copie une collection
++         ou un itérateur de la stdlib dans une `List`. Une `view` d'une liste redonne la liste
++         dont elle est la vue, sans copie.
+
+@ 0 4 0 0a68a803b2bb4e270be9a0e2e2d81648
++   entry .stdlib
++     info
++         les éléments sous forme de `scala.collection.immutable.List`, qui est une copie
++     detail
++         Le pont repérable par grep vers une API de la stdlib ou de Java qui prend une
++         `List`. C'est l'unique moyen d'atteindre la surface partielle de la stdlib,
++         et chaque usage est une jonction visible ; il ne doit pas servir à contourner une
++         barrière de coût (`xs.stdlib.length` pour un `size` soumis à barrière).
+
+@ 0 6 0 1b1519ce3a1db530090cd6dfa927d415
++   entry .view
++     info
++         la liste sous forme de `scala.collection.immutable.LinearSeq`, sans copie
++     detail
++         Une vue en lecture seule, créée en temps constant, pour le code qui ne fait que
++         parcourir une séquence : un codec encode une liste à travers elle, et `f(list*)` en
++         étale une.
++   entry .gathering
++     info
++         une `Factory` de la stdlib qui construit une `List`
++     detail
++         Ce qu'invoque le code qui construit une collection via une
++         `scala.collection.Factory`, comme le fait le code généré d'un codec pour un champ qui
++         est une `List`.
 
 @ 0 1 0 19efb76a467686da0a938ea7dfe327d1
 + entry .Chain

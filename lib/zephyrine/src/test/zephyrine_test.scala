@@ -609,7 +609,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
 
         val cursor = Cursor[Data](Iterator.from(blocks.iterator))
         val space = Universal.cast[cursor.addressable.Operand](32.toByte)
-        var positions: scala.List[Ordinal] = Nil
+        var positions: scala.List[Ordinal] = scala.Nil
 
         while (if scanning then cursor.scan(space) else cursor.seek(space)) do
           positions = cursor.position :: positions

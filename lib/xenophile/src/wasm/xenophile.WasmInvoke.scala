@@ -164,8 +164,8 @@ object WasmInvoke extends Materializer:
 
     val listClass = required(t"scala.collection.immutable.List")
 
-    // The opaque `proscenium.List` erases to `sci.List` and is representationally identical, but
-    // its type does not dealias to `sci.List` outside its defining module, so match its symbol too.
+    // The opaque `proscenium.List` is not a standard-library list, and its type does not dealias
+    // outside its defining module, so match its symbol too.
     val opaqueList: Optional[Symbol] = Type[proscenium.List[Any]] match
       case Type.Applied(list, _*) => list.symbol
       case tpe                    => tpe.symbol
@@ -277,10 +277,25 @@ object WasmInvoke extends Materializer:
             val wrapped: Term =
               '{_root_.scala.collection.immutable.ArraySeq.unsafeWrapArray($elements)}
 
-            // `.toList` yields an `sci.List`; cast to the target type so an opaque
-            // `proscenium.List` result (representationally identical) is accepted by the checked
-            // `narrow[result]`.
-            cast(wrapped.call(t"map", elementType)(mapper).select(t"toList"), scala)
+            val mapped: Term = wrapped.call(t"map", elementType)(mapper)
+
+            // A `proscenium.List` is made of its own cells, so it is built from the elements; a
+            // standard-library list is what `toList` gives. Either is then cast to the target
+            // type, which the checked `narrow[result]` expects.
+            val proscenic: Boolean = scala.dealias match
+              case Type.Applied(list, _) => opaqueList.lay(false)(defined(list, _))
+              case _                     => false
+
+            val list: Term =
+              if proscenic then
+                val sequence: Term =
+                  '{Universal.cast[_root_.scala.collection.immutable.Seq[Any]]($mapped)}
+
+                val typed = sequence.narrow[_root_.scala.collection.immutable.Seq[Any]]
+                '{proscenium.List.from[Any]($typed)}
+              else mapped.select(t"toList")
+
+            cast(list, scala)
 
           (arrayCarrier, decode)
 

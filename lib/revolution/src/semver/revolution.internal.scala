@@ -151,10 +151,11 @@ object internal:
   def semver(context0: Term of StringContext): Macro[Semver] =
     import unsafeExceptions.canThrowAny
 
-    val versionText = context0.value.or(halt(m"the version is not a literal")) match
-      case StringContext(text*) => text match
-        case Seq(text: String)  => text
-        case _                  => panic(m"did not expect more than one part in StringContext")
+    val parts = context0.value.or(halt(m"the version is not a literal")).parts
+
+    val versionText =
+      if parts.length == 1 then parts.head
+      else panic(m"did not expect more than one part in StringContext")
 
     // The version is read once, as the code compiles, and the code which is made constructs
     // it: nothing is read when it runs. A version which is not valid is reported for the
