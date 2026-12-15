@@ -789,7 +789,7 @@ entry .Pid   a process identifier, as its own type: renders as `↯1234`, parses
       `t"42".as[Pid]` is `Pid(42L)`; the text is parsed as a `Long`, and a malformed value
       raises `Number.Error(text, Long, Unparseable)` through a `Tactic[Number.Error]`.
   entry .sshAgentPid   the `SSH_AGENT_PID` environment variable, read as a `Pid`
-      An ambience `Variable["sshAgentPid", Pid]`, so `Environment.sshAgentPid` (with an
+      An ambience `Environment.Variable["sshAgentPid", Pid]`, so `Environment.sshAgentPid` (with an
       `Environment` in scope) is the pid of the running SSH agent; raises `Number.Error` if
       the variable is not a number. Needs a `Tactic[Number.Error]`.
   entry .Error   raised when no process with a given pid is running

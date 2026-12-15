@@ -120,7 +120,7 @@ def cli[bus <: Matchable](using executive: Executive)
 
   val name: Text =
     recover:
-      case Property.Error(_) =>
+      case System.Property.Error(_) =>
         val jarFile: Path on Local = System.properties.java.`class`.path[Text]().pipe: jarFile =>
           safely(jarFile.as[Path on Local]).or:
             val work: Path on Local = workingDirectory

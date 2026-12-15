@@ -98,7 +98,7 @@ entry .BaseLayout   a directory in a standard layout, resolved to any path type 
       `layout[Path on Linux]()` makes a value of any type which is `Instantiable across
       Paths from Text` from `#absolutePath`. Needs an `Environment` and a `System`, and
       raises `Environment.Error` (for a `Home` layout whose `HOME` is unset) and
-      `Property.Error`.
+      `System.Property.Error`.
 
 entry .Home   the user's home directory, `$HOME`, and the standard directories beneath it
   detail

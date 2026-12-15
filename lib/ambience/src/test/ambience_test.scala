@@ -172,20 +172,20 @@ object Tests extends Suite("environment", m"Ambience Tests"):
         unsafely(Environment.columns[Int])
       . assert(_ == 80)
 
-    suite(m"Variable naming tests"):
+    suite(m"Environment.Variable naming tests"):
       test(m"A single-word variable name is upper-cased"):
-        summon[Variable["term", Text]].defaultName
+        summon[Environment.Variable["term", Text]].defaultName
       . assert(_ == t"TERM")
 
       test(m"A multi-word variable name is snake-cased"):
-        summon[Variable["xdgDataHome", Text]].defaultName
+        summon[Environment.Variable["xdgDataHome", Text]].defaultName
       . assert(_ == t"XDG_DATA_HOME")
 
       test(m"A variable's default name is unset until derived"):
-        summon[Variable["term", Text]].name
+        summon[Environment.Variable["term", Text]].name
       . assert(_ == Unset)
 
-    suite(m"Variable override tests"):
+    suite(m"Environment.Variable override tests"):
       test(m"An overridden variable takes precedence"):
         given environment: Environment = fixedEnvironment(t"HOME" -> t"/home/hamlet")
 
@@ -222,7 +222,7 @@ object Tests extends Suite("environment", m"Ambience Tests"):
 
       test(m"An undefined system property raises an error"):
         given system: System = fixedSystem()
-        unsafely(capture[Property.Error](System.properties.user.home[Text]())).property
+        unsafely(capture[System.Property.Error](System.properties.user.home[Text]())).property
       . assert(_ == t"user.home")
 
       test(m"The empty system defines no properties"):
@@ -352,7 +352,7 @@ object Tests extends Suite("environment", m"Ambience Tests"):
       . assert(_ == m"the environment variable HOME was not defined".text)
 
       test(m"A property error names the missing property"):
-        val error = unsafely(Property.Error(t"user.home"))
+        val error = unsafely(System.Property.Error(t"user.home"))
         error.message.text
       . assert(_ == m"the system property user.home was not defined".text)
 

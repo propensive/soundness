@@ -17,8 +17,8 @@ lib/acyclicity/src/core/acyclicity_core.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	
 lib/acyclicity/src/test/acyclicity_test.scala	0	0	0	0	0	0	0	0	0	0	5	0	0	0	0	0	0	0
 lib/adversaria/src/core/adversaria.Annotated.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
 lib/adversaria/src/core/adversaria.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1
+lib/ambience/src/core/ambience.Environment.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/ambience/src/core/ambience.Searchpath.scala	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0
-lib/ambience/src/core/ambience.Variable.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/anamnesis/src/core/anamnesis.Database.scala	0	0	3	0	0	0	0	2	0	0	0	0	0	0	0	0	0	0
 lib/anthology/src/apk/anthology.Apk.scala	0	0	0	0	4	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/anthology/src/apk/anthology.Axml.scala	0	0	0	0	1	0	0	0	0	0	0	0	0	0	1	0	0	0

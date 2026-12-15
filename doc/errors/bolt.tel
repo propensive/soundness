@@ -412,9 +412,9 @@ project s soundness
 
   subdivision 62 ambience
     error 1 property
-      symbol Property.Error
+      symbol System.Property.Error
       summary  System property not defined
-      source lib/ambience/src/core/ambience.Property.scala
+      source lib/ambience/src/core/ambience.System.scala
     error 2 environment
       symbol Environment.Error
       summary  Environment variable not defined

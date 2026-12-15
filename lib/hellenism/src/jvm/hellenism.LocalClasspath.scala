@@ -64,7 +64,7 @@ object LocalClasspath:
 
     . join(t"classpath⟨", t":", t"⟩")
 
-  given decodable: (System, Tactic[Property.Error])
+  given decodable: (System, Tactic[System.Property.Error])
   =>  LocalClasspath is Decodable in Text =
 
     classpath =>

@@ -34,8 +34,8 @@ package soundness
 
 export
   ambience
-  . { Architecture, Configurator, Directories, Environment, Os, Property, Protovariable, System,
-      Searchpath, TemporaryDirectory, temporaryDirectory, Variable, variables, Vm,
+  . { Architecture, Configurator, Directories, Environment, Os, System,
+      Searchpath, TemporaryDirectory, temporaryDirectory, variables, Vm,
       WorkingDirectory, workingDirectory, Xdg }
 
 package systems:

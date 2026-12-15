@@ -19,7 +19,7 @@ detail
     as a member of `Environment` (`Environment.editor[Text]`, where the camel-case name becomes
     `EDITOR`), a property as a dotted member path of `System.properties`
     (`System.properties.user.home[Text]()`), and each decodes to the type asked for, raising
-    `Environment.Error` or `Property.Error` when the value is not set.
+    `Environment.Error` or `System.Property.Error` when the value is not set.
 
     ```scala
     import soundness.*
@@ -63,7 +63,7 @@ detail
 
 refer ambience.Environment
 refer ambience.System
-refer ambience.Property
+refer ambience.System.Property
 refer ambience.WorkingDirectory
 refer ambience.Xdg
 refer ambience.environments
@@ -81,7 +81,7 @@ entry .Environment   the environment variables, as a contextual value read by ty
       The companion is the way to read a variable. `Environment.editor[Text]` reads `EDITOR`:
       a member name in camel case becomes the conventional upper-snake-case variable name
       (`xdgConfigHome` is `XDG_CONFIG_HOME`), and the type argument says what the value
-      should decode to, through a `Variable` instance for that name and type. `Variable`'s
+      should decode to, through a `Environment.Variable` instance for that name and type. `Environment.Variable`'s
       companion has instances for the well-known variables (`home`, `path`, `shell`, the XDG
       ones) typed as paths, `columns` as an `Int`, and a generic fallback for any name as
       `Text` or as any type `Decodable in Text`. A name which is not a valid identifier, or
@@ -135,24 +135,24 @@ entry .Environment   the environment variables, as a contextual value read by ty
 
       An `Environment` is `Findable`, so a `Path` can be resolved relative to it where a
       filesystem library offers that.
-  refer ambience.Variable
+  refer ambience.Environment.Variable
   refer ambience.variables
   refer ambience.environments
   refer ambience.System
   entry .apply   reads a variable by its runtime name, decoded to the type asked for
       `Environment[Text](t"HOME")` reads the variable named by the text, through the
-      `Variable[Label, T]` instance for the type (`Text`, or any type `Decodable in Text`), and
+      `Environment.Variable[Label, T]` instance for the type (`Text`, or any type `Decodable in Text`), and
       raises `Environment.Error` if it is not defined. It needs an `Environment` in scope. This
       is the form for a name which is not known until runtime or which is not an identifier;
       a well-known variable is more simply a member access, `Environment.home[Text]`.
   entry .selectDynamic   the member-access form: `Environment.xdgConfigHome[Text]` reads `XDG_CONFIG_HOME`
       Any identifier is a member of `Environment`: the camel-case name is translated to
       upper-snake-case (`xdgConfigHome` to `XDG_CONFIG_HOME`, `term` to `TERM`) by the
-      `Variable` instance's `defaultName`, the variable is read from the `Environment` in
+      `Environment.Variable` instance's `defaultName`, the variable is read from the `Environment` in
       scope, and its text is decoded by the instance for the name and the type argument.
       `Environment.Error` is raised, through the `Tactic` in scope, when the variable is not
       defined. The type argument is usually needed: `Environment.home[Text]`, or
-      `Environment.home[Path on Linux]` where the `Variable.home` instance reads a path of
+      `Environment.home[Path on Linux]` where the `Environment.Variable.home` instance reads a path of
       any type `Instantiable across Paths from Text`.
   entry .provided   an `Environment` from any `Environment.Provider` in scope
       A given in the companion, so it needs no import: wherever a `Provider` — such as a CLI
@@ -179,75 +179,75 @@ entry .Environment   the environment variables, as a contextual value read by ty
       can be enumerated is given exactly these variables, which is why `variables(…)` adds its
       overrides to the entries as well as to lookups.
 
-entry .Variable   how one environment variable is named and decoded, by its camel-case label
-  detail
-      `Variable[alias, T]` is the typeclass behind `Environment.alias[T]`: for a label such as
-      `"xdgConfigHome"` it knows the variable's real name (`#defaultName`, which is `#name` if
-      the instance overrides it and otherwise the label in upper-snake-case) and how to
-      `#read` its text as a `T`.
+  entry .Variable   how one environment variable is named and decoded, by its camel-case label
+    detail
+        `Environment.Variable[alias, T]` is the typeclass behind `Environment.alias[T]`: for a label such as
+        `"xdgConfigHome"` it knows the variable's real name (`#defaultName`, which is `#name` if
+        the instance overrides it and otherwise the label in upper-snake-case) and how to
+        `#read` its text as a `T`.
 
-      The companion has instances for the well-known variables, each keyed by its label:
-      `home`, `mail`, `shell`, `oldpwd`, `windowid`, `editor`, `pager`, `manpager`,
-      `sshAuthSock`, `xdgDataHome`, `xdgConfigHome`, `xdgBinHome`, `xdgStateHome`,
-      `xdgCacheHome` and `xdgRuntimeDir` read a single path of any type `Instantiable across
-      Paths from Text`; `path`, `xdgDataDirs` and `xdgConfigDirs` read a list of paths, split
-      on the `path.separator` property of the `System` in scope (or `:` where it has none);
-      `columns` reads an `Int`; and `lang`, `display` and `term` read `Text`. From the
-      `Protovariable` parent come the two fallbacks for any label: `generic` reads the text as
-      it is, and `decoder` reads it as any type `Decodable in Text`.
+        The companion has instances for the well-known variables, each keyed by its label:
+        `home`, `mail`, `shell`, `oldpwd`, `windowid`, `editor`, `pager`, `manpager`,
+        `sshAuthSock`, `xdgDataHome`, `xdgConfigHome`, `xdgBinHome`, `xdgStateHome`,
+        `xdgCacheHome` and `xdgRuntimeDir` read a single path of any type `Instantiable across
+        Paths from Text`; `path`, `xdgDataDirs` and `xdgConfigDirs` read a list of paths, split
+        on the `path.separator` property of the `System` in scope (or `:` where it has none);
+        `columns` reads an `Int`; and `lang`, `display` and `term` read `Text`. From the
+        `Environment.Protovariable` parent come the two fallbacks for any label: `generic` reads the text as
+        it is, and `decoder` reads it as any type `Decodable in Text`.
 
-      ```scala
-      import soundness.*
-      import environments.javaBaseEnvironment
-      import pathInterfaces.pathOnLinux
-      import strategies.throwUnsafely
+        ```scala
+        import soundness.*
+        import environments.javaBaseEnvironment
+        import pathInterfaces.pathOnLinux
+        import strategies.throwUnsafely
 
-      val home: Path on Linux = Environment.home[Path on Linux]
-      val searchpath: List[Path on Linux] = Environment.path[List[Path on Linux]]
-      summon[Variable["xdgDataHome", Text]].defaultName   // t"XDG_DATA_HOME"
-      ```
+        val home: Path on Linux = Environment.home[Path on Linux]
+        val searchpath: List[Path on Linux] = Environment.path[List[Path on Linux]]
+        summon[Environment.Variable["xdgDataHome", Text]].defaultName   // t"XDG_DATA_HOME"
+        ```
 
-      A program may declare its own instance for a variable, as a given `Variable["myVar",
-      MyType]`, and `Environment.myVar[MyType]` reads it.
-  refer ambience.Environment
-  refer ambience.Protovariable
-  entry .path   `PATH`, as a list of paths split on the platform's path separator
-      Needs a `System` for the `path.separator` property, falling back to `:`.
-  entry .xdgDataDirs   `XDG_DATA_DIRS`, as a list of paths
-  entry .xdgConfigDirs   `XDG_CONFIG_DIRS`, as a list of paths
-  entry .xdgDataHome   `XDG_DATA_HOME`, as a path
-  entry .xdgConfigHome   `XDG_CONFIG_HOME`, as a path
-  entry .xdgBinHome   `XDG_BIN_HOME`, as a path
-  entry .xdgStateHome   `XDG_STATE_HOME`, as a path
-  entry .xdgCacheHome   `XDG_CACHE_HOME`, as a path
-  entry .xdgRuntimeDir   `XDG_RUNTIME_DIR`, as a path
-  entry .home   `HOME`, as a path
-  entry .mail   `MAIL`, as a path
-  entry .shell   `SHELL`, as a path
-  entry .oldpwd   `OLDPWD`, as a path
-  entry .windowid   `WINDOWID`, as a path
-  entry .editor   `EDITOR`, as a path
-  entry .pager   `PAGER`, as a path
-  entry .manpager   `MANPAGER`, as a path
-  entry .sshAuthSock   `SSH_AUTH_SOCK`, as a path
-  entry .columns   `COLUMNS`, as an `Int`
-  entry .lang   `LANG`, as text
-  entry .display   `DISPLAY`, as text
-  entry .term   `TERM`, as text
-  entry #defaultName   the variable's real name: `#name` if set, otherwise the label in upper-snake-case
-      `"xdgDataHome"` becomes `XDG_DATA_HOME` and `"term"` becomes `TERM`.
-  entry #name   an explicit variable name, overriding the derived one; `Unset` by default
-  entry #read   decodes the variable's text to the instance's type
+        A program may declare its own instance for a variable, as a given `Environment.Variable["myVar",
+        MyType]`, and `Environment.myVar[MyType]` reads it.
+    refer ambience.Environment
+    refer ambience.Environment.Protovariable
+    entry .path   `PATH`, as a list of paths split on the platform's path separator
+        Needs a `System` for the `path.separator` property, falling back to `:`.
+    entry .xdgDataDirs   `XDG_DATA_DIRS`, as a list of paths
+    entry .xdgConfigDirs   `XDG_CONFIG_DIRS`, as a list of paths
+    entry .xdgDataHome   `XDG_DATA_HOME`, as a path
+    entry .xdgConfigHome   `XDG_CONFIG_HOME`, as a path
+    entry .xdgBinHome   `XDG_BIN_HOME`, as a path
+    entry .xdgStateHome   `XDG_STATE_HOME`, as a path
+    entry .xdgCacheHome   `XDG_CACHE_HOME`, as a path
+    entry .xdgRuntimeDir   `XDG_RUNTIME_DIR`, as a path
+    entry .home   `HOME`, as a path
+    entry .mail   `MAIL`, as a path
+    entry .shell   `SHELL`, as a path
+    entry .oldpwd   `OLDPWD`, as a path
+    entry .windowid   `WINDOWID`, as a path
+    entry .editor   `EDITOR`, as a path
+    entry .pager   `PAGER`, as a path
+    entry .manpager   `MANPAGER`, as a path
+    entry .sshAuthSock   `SSH_AUTH_SOCK`, as a path
+    entry .columns   `COLUMNS`, as an `Int`
+    entry .lang   `LANG`, as text
+    entry .display   `DISPLAY`, as text
+    entry .term   `TERM`, as text
+    entry #defaultName   the variable's real name: `#name` if set, otherwise the label in upper-snake-case
+        `"xdgDataHome"` becomes `XDG_DATA_HOME` and `"term"` becomes `TERM`.
+    entry #name   an explicit variable name, overriding the derived one; `Unset` by default
+    entry #read   decodes the variable's text to the instance's type
 
-entry .Protovariable   the fallback `Variable` instances for any label: as text, or as any decodable type
-  detail
-      The parent of the `Variable` companion, holding the two instances which apply to every
-      label, at lower priority than the named ones in `Variable` itself: so
-      `Environment.anything[Text]` reads any variable as text, and `Environment.anything[Int]`
-      decodes it with the `Int is Decodable in Text` instance. Not normally referred to
-      directly.
-  entry #generic   any variable, as its raw text
-  entry #decoder   any variable, decoded to a type which is `Decodable in Text`
+  entry .Protovariable   the fallback `Environment.Variable` instances for any label: as text, or as any decodable type
+    detail
+        The parent of the `Environment.Variable` companion, holding the two instances which apply to every
+        label, at lower priority than the named ones in `Environment.Variable` itself: so
+        `Environment.anything[Text]` reads any variable as text, and `Environment.anything[Int]`
+        decodes it with the `Int is Decodable in Text` instance. Not normally referred to
+        directly.
+    entry #generic   any variable, as its raw text
+    entry #decoder   any variable, decoded to a type which is `Decodable in Text`
 
 entry .variables   runs a block with named variables laid over the environment in scope
   detail
@@ -282,10 +282,10 @@ entry .System   the system properties, as a contextual value, and the platform r
       Properties are read through `.properties`, with the dotted name written as a path of
       members ending in an application whose type argument says what the value decodes to:
       `System.properties.user.home[Text]()`, `System.properties.file.separator[Char]()`. The
-      companion's `Property` instances know the types of the standard properties (`java.home`
+      companion's `System.Property` instances know the types of the standard properties (`java.home`
       and `user.home` as paths, `os.arch` as an `Architecture`, `java.class.version` as an
       `Int`), and any other property reads as `Text` or as any type `Decodable in Text`. A
-      property which is not defined raises `Property.Error`.
+      property which is not defined raises `System.Property.Error`.
 
       ```scala
       import soundness.*
@@ -305,7 +305,7 @@ entry .System   the system properties, as a contextual value, and the platform r
 
       In a file which imports `soundness.*`, this `System` shadows `java.lang.System`: write
       `java.lang.System.nanoTime` for the Java one.
-  refer ambience.Property
+  refer ambience.System.Property
   refer ambience.systems
   refer ambience.Os
   refer ambience.Architecture
@@ -320,8 +320,8 @@ entry .System   the system properties, as a contextual value, and the platform r
   entry .properties   the root of the dotted-name path for reading a property
     detail
         `System.properties.a.b.c[T]()` reads the property `a.b.c`: each member access extends
-        a `Property.Access` with one more segment, and the final application reads the
-        property from the `System` in scope through the `Property` instance for that name and
+        a `System.Property.Access` with one more segment, and the final application reads the
+        property from the `System` in scope through the `System.Property` instance for that name and
         type. `System.properties[T](t"a.b.c")` reads a property by its runtime name.
 
         ```scala
@@ -334,85 +334,85 @@ entry .System   the system properties, as a contextual value, and the platform r
         System.properties[Text](t"java.vendor")
         ```
     entry .apply   reads a property by its runtime name, decoded to the type asked for
-        Needs a `System`, and a `Property` instance for the type: `Text`, or any type
-        `Decodable in Text`. Raises `Property.Error` if the property is not defined.
-    entry .selectDynamic   begins a dotted property name: `System.properties.user` is a `Property.Access["user"]`
+        Needs a `System`, and a `System.Property` instance for the type: `Text`, or any type
+        `Decodable in Text`. Raises `System.Property.Error` if the property is not defined.
+    entry .selectDynamic   begins a dotted property name: `System.properties.user` is a `System.Property.Access["user"]`
   entry #apply   the value of a property by name, or `Unset` if it is not defined
       The one abstract method, the raw text. The typed reads call this and decode the result.
 
-entry .Property   how one system property, by its dotted name, is decoded to a type
-  detail
-      `name is Property of T` is the typeclass behind `System.properties.<name>[T]()`: for the
-      literal property name it knows how to `#read` the optional text as a `T`, and what to do
-      when the property is missing. The companion has instances for the standard JVM
-      properties, so each reads as its natural type: `java.home`, `user.home` and `user.dir`
-      as a path of any type `Instantiable across Paths from Text`; `file.separator` and
-      `path.separator` as a `Char`; `os.arch` as an `Architecture`; `java.class.version` as an
-      `Int` (`65` for Java 21); and `java.version`, `java.vendor`, `java.vendor.url`,
-      `java.runtime.version`, `line.separator`, `user.name`, `os.name` and `os.version` as
-      `Text`. Any other property reads as `Text` (`.generic`) or as any type `Decodable in
-      Text` (`.decoder`), each raising `Property.Error` through the `Tactic` in scope if it is
-      not defined.
-
-      The standard instances with a fixed type panic rather than raise on a missing property,
-      since a JVM always defines them; the generic ones, and `javaRuntimeVersion` and
-      `javaClassVersion`, need a `Tactic[Property.Error]`.
-
-      ```scala
-      import soundness.*
-      import pathInterfaces.pathOnLinux
-      import strategies.throwUnsafely
-      import systems.javaBaseSystem
-
-      val home: Path on Linux = System.properties.user.home[Path on Linux]()
-      val classVersion: Int = System.properties.java.`class`.version[Int]()
-      val custom: Int = System.properties.myapp.port[Int]()
-      ```
-
-      A property name which is a Scala keyword, such as `class` in `java.class.path`, is
-      written in backticks.
-  refer ambience.System
-  entry .apply   makes a `Property` instance from a function on the property's text
-      `Property[name, T](text => …)` is the instance which decodes a defined property with the
-      function and panics if it is undefined; it is how the companion's fixed-type instances
-      are written, and how a program declares the type of a property of its own.
-  entry .generic   any property, as its raw text; raises `Property.Error` if undefined
-  entry .decoder   any property, decoded to a type which is `Decodable in Text`; raises `Property.Error` if undefined
-  entry .javaHome   `java.home`, as a path of any type
-  entry .javaVersion   `java.version`, as text
-  entry .javaVendor   `java.vendor`, as text
-  entry .javaVendorUrl   `java.vendor.url`, as text
-  entry .javaRuntimeVersion   `java.runtime.version`, as text (`21.0.2+13-LTS`); raises `Property.Error` if undefined
-  entry .javaClassVersion   `java.class.version`, as the major class-file version (`65` for Java 21)
-      The property is a decimal such as `65.0`; its integer part is what is wanted. Raises
-      `Property.Error` if the property is undefined or does not parse.
-  entry .fileSeparator   `file.separator`, as a `Char`
-  entry .pathSeparator   `path.separator`, as a `Char`
-  entry .lineSeparator   `line.separator`, as text
-  entry .userName   `user.name`, as text
-  entry .userHome   `user.home`, as a path of any type
-  entry .userDir   `user.dir`, as a path of any type
-  entry .osName   `os.name`, as text; `System.os` decodes it as an `Os`
-  entry .osVersion   `os.version`, as text
-  entry .osArch   `os.arch`, as an `Architecture`
-  entry .Access   a partly-written dotted property name, extended by member access and read by application
+  entry .Property   how one system property, by its dotted name, is decoded to a type
     detail
-        `System.properties.user` is a `Property.Access["user"]`; `.home` extends it to
-        `Property.Access["user.home"]`, and `[Text]()` reads it. The name is carried in the
-        type, so the `Property` instance is chosen by the full dotted name at compile time.
-    entry #selectDynamic   extends the name by one dotted segment
-    entry #applyDynamic   extends the name by one segment and reads the property in a single step
-    entry #property   the dotted property name written so far, as a string
-    entry #apply   reads the named property from the `System` in scope, decoded to the type argument
-  entry .Error   raised when a property which was read is not defined
-    detail
-        Error `↯/s.62.1`: _the system property `property` was not defined_. Raised by the `generic`
-        and `decoder` instances, and by `javaRuntimeVersion` and `javaClassVersion`, through
-        the `Tactic[Property.Error]` in scope; also by other libraries which read a property
-        they need, such as `LocalClasspath` reading `path.separator`.
-    entry #property   the dotted name of the property which was not defined
-  entry #read   decodes a property's optional text, given its name, to the instance's type
-  entry #Self   the property's name, as a literal string type
+        `name is System.Property of T` is the typeclass behind `System.properties.<name>[T]()`: for the
+        literal property name it knows how to `#read` the optional text as a `T`, and what to do
+        when the property is missing. The companion has instances for the standard JVM
+        properties, so each reads as its natural type: `java.home`, `user.home` and `user.dir`
+        as a path of any type `Instantiable across Paths from Text`; `file.separator` and
+        `path.separator` as a `Char`; `os.arch` as an `Architecture`; `java.class.version` as an
+        `Int` (`65` for Java 21); and `java.version`, `java.vendor`, `java.vendor.url`,
+        `java.runtime.version`, `line.separator`, `user.name`, `os.name` and `os.version` as
+        `Text`. Any other property reads as `Text` (`.generic`) or as any type `Decodable in
+        Text` (`.decoder`), each raising `System.Property.Error` through the `Tactic` in scope if it is
+        not defined.
+
+        The standard instances with a fixed type panic rather than raise on a missing property,
+        since a JVM always defines them; the generic ones, and `javaRuntimeVersion` and
+        `javaClassVersion`, need a `Tactic[System.Property.Error]`.
+
+        ```scala
+        import soundness.*
+        import pathInterfaces.pathOnLinux
+        import strategies.throwUnsafely
+        import systems.javaBaseSystem
+
+        val home: Path on Linux = System.properties.user.home[Path on Linux]()
+        val classVersion: Int = System.properties.java.`class`.version[Int]()
+        val custom: Int = System.properties.myapp.port[Int]()
+        ```
+
+        A property name which is a Scala keyword, such as `class` in `java.class.path`, is
+        written in backticks.
+    refer ambience.System
+    entry .apply   makes a `System.Property` instance from a function on the property's text
+        `System.Property[name, T](text => …)` is the instance which decodes a defined property with the
+        function and panics if it is undefined; it is how the companion's fixed-type instances
+        are written, and how a program declares the type of a property of its own.
+    entry .generic   any property, as its raw text; raises `System.Property.Error` if undefined
+    entry .decoder   any property, decoded to a type which is `Decodable in Text`; raises `System.Property.Error` if undefined
+    entry .javaHome   `java.home`, as a path of any type
+    entry .javaVersion   `java.version`, as text
+    entry .javaVendor   `java.vendor`, as text
+    entry .javaVendorUrl   `java.vendor.url`, as text
+    entry .javaRuntimeVersion   `java.runtime.version`, as text (`21.0.2+13-LTS`); raises `System.Property.Error` if undefined
+    entry .javaClassVersion   `java.class.version`, as the major class-file version (`65` for Java 21)
+        The property is a decimal such as `65.0`; its integer part is what is wanted. Raises
+        `System.Property.Error` if the property is undefined or does not parse.
+    entry .fileSeparator   `file.separator`, as a `Char`
+    entry .pathSeparator   `path.separator`, as a `Char`
+    entry .lineSeparator   `line.separator`, as text
+    entry .userName   `user.name`, as text
+    entry .userHome   `user.home`, as a path of any type
+    entry .userDir   `user.dir`, as a path of any type
+    entry .osName   `os.name`, as text; `System.os` decodes it as an `Os`
+    entry .osVersion   `os.version`, as text
+    entry .osArch   `os.arch`, as an `Architecture`
+    entry .Access   a partly-written dotted property name, extended by member access and read by application
+      detail
+          `System.properties.user` is a `System.Property.Access["user"]`; `.home` extends it to
+          `System.Property.Access["user.home"]`, and `[Text]()` reads it. The name is carried in the
+          type, so the `System.Property` instance is chosen by the full dotted name at compile time.
+      entry #selectDynamic   extends the name by one dotted segment
+      entry #applyDynamic   extends the name by one segment and reads the property in a single step
+      entry #property   the dotted property name written so far, as a string
+      entry #apply   reads the named property from the `System` in scope, decoded to the type argument
+    entry .Error   raised when a property which was read is not defined
+      detail
+          Error `↯/s.62.1`: _the system property `property` was not defined_. Raised by the `generic`
+          and `decoder` instances, and by `javaRuntimeVersion` and `javaClassVersion`, through
+          the `Tactic[System.Property.Error]` in scope; also by other libraries which read a property
+          they need, such as `LocalClasspath` reading `path.separator`.
+      entry #property   the dotted name of the property which was not defined
+    entry #read   decodes a property's optional text, given its name, to the instance's type
+    entry #Self   the property's name, as a literal string type
 
 entry .Os   the operating system a program runs on, as a value decoded from `os.name`
   detail
@@ -801,7 +801,7 @@ entry .systems   the system-property sources to import by name: the JVM's, or an
   entry .javaBaseSystem   the JVM's properties, from `java.lang.System.getProperty`
   entry .emptySystem   a system which defines no properties
       For a test which must not depend on the JVM it runs under: every read is `Unset`, so
-      every typed read raises `Property.Error` or, for the fixed-type standard properties,
+      every typed read raises `System.Property.Error` or, for the fixed-type standard properties,
       panics.
 
 entry .workingDirectories   the working directories to import by name: the JVM's, the `System`'s, a daemon client's, a Wasm component's

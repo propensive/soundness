@@ -183,7 +183,7 @@ entry .Resultant   declares the `Result` member, which `to` refines
 entry .Topical   declares the `Topic` member, which `of` refines
   detail
       The *topic* is what a value is *about* or *of*: the tag of an HTML element (`Html of
-      "br"`), the property an `ambience.Property` instance reads, the event a `Recurrent`
+      "br"`), the property an `ambience.System.Property` instance reads, the event a `Recurrent`
       describes, the field an `Annotated` instance was found on. It is the member for a
       literal or a phantom type that classifies a value without being contained in it.
   entry #Topic   what a value is about: a tag, a name, a classification

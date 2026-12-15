@@ -74,7 +74,7 @@ extends caps.Pure:
   type Topic = topic
 
   inline def absolutePath(using environment: Environment, system: System)
-  :   Text raises Environment.Error raises Property.Error =
+  :   Text raises Environment.Error raises System.Property.Error =
 
     relocation.or:
       val dir = part.let(baseDir/_).or(baseDir)
@@ -102,7 +102,7 @@ extends caps.Pure:
   // capability, which cannot flow into the `raises` existential under capture checking.
   inline def apply[instantiable: Instantiable across Paths from Text]()
     ( using System, Environment )
-  :   instantiable raises Property.Error raises Environment.Error =
+  :   instantiable raises System.Property.Error raises Environment.Error =
 
     val path: Text = absolutePath
     instantiable(path)
