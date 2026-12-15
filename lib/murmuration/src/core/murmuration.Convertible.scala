@@ -97,7 +97,9 @@ object Convertible:
 
   given chain: [self] => (traversable: self is Traversable)
   =>  self is Convertible in Chain to Chain[traversable.Operand] =
-    self => traversable.traverse(self).chain
+    // [construction-fresh] the iterator is made here and held by this chain alone, which reads
+    // each element from it once and remembers it, so nothing else can observe it advance
+    self => scala.caps.unsafe.unsafeAssumePure(traversable.traverse(self).chain)
 
   // Filled in place through `Map.build`, so five entries or more become a flat hash table
   // rather than a persistent tree; a later pair with the same key replaces an earlier one.

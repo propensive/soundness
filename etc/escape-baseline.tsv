@@ -378,7 +378,7 @@ lib/mosquito/src/core/mosquito.Matrix.scala	0	0	0	0	1	4	0	0	0	1	0	0	0	0	0	0	0	0
 lib/mosquito/src/core/mosquito.internal.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0
 lib/mosquito/src/test/mosquito_test.scala	0	0	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0
 lib/murmuration/src/bench/murmuration.Benchmarks.scala	0	0	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0	0
-lib/murmuration/src/core/murmuration.Convertible.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0
+lib/murmuration/src/core/murmuration.Convertible.scala	1	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0
 lib/murmuration/src/core/murmuration.Iterator.scala	1	0	1	0	0	0	0	0	1	1	0	0	0	0	2	0	0	0
 lib/murmuration/src/core/murmuration.Reshapable.scala	0	0	0	0	0	0	0	0	0	0	1	0	0	0	1	0	0	0
 lib/murmuration/src/test/murmuration_test.scala	1	0	0	0	0	0	0	0	0	0	3	0	2	1	0	0	0	0

@@ -96,12 +96,20 @@ object Traversable extends Traversable2:
   given chain: [element, retained^]
   =>  (Chain[element]^{retained}) is Traversable by element =
 
-    chain => Iterator.over(chain)
+    // The iterator retains what the chain retains, which the instance's type names, and so not
+    // the parameter itself, which a result may not hide.
+    chain =>
+      val source: Chain[element]^{retained} = chain
+      Iterator.over(source)
 
   given populatedChain: [element, retained^]
   =>  ((Chain[element]^{retained}) & Populated) is Traversable by element =
 
-    chain => Iterator.over(chain)
+    // The iterator retains what the chain retains, which the instance's type names, and so not
+    // the parameter itself, which a result may not hide.
+    chain =>
+      val source: Chain[element]^{retained} = chain
+      Iterator.over(source)
 
   // Opaque `Sequence` likewise; subtype-parametric for `Sequence[e] & Populated` receivers.
   given sequence: [element, sequence <: Sequence[element]] => sequence is Traversable by element =
