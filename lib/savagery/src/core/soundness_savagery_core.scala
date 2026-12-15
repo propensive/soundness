@@ -34,7 +34,7 @@ package soundness
 
 export
   savagery
-  . { Delta, Orientation, Point, Segment, Stroke, Svg, Sweep, Transform, Transformable, unary_+,
+  . { Delta, Orientation, Point, Segment, Stroke, Svg, Transform, Transformable, unary_+,
       transform, translate, scale, rotate, skew }
 
 package construables:

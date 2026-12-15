@@ -523,7 +523,7 @@ entry .Stroke   one operation of a path's data: a move, a line, a curve, an arc 
       val wedge: List[Stroke] =
         List
           ( Stroke.Close,
-            Stroke.ArcTo(10, 10, Angle(0.0), false, Sweep.Clockwise, Point(10, 0)),
+            Stroke.ArcTo(10, 10, Angle(0.0), false, Stroke.Sweep.Clockwise, Point(10, 0)),
             Stroke.DrawTo(Point(0, -10)),
             Stroke.MoveTo(Point(0, 0)) )
 
@@ -531,7 +531,7 @@ entry .Stroke   one operation of a path's data: a move, a line, a curve, an arc 
       // <path d="M 0.0 0.0 L 0.0 -10.0 A 10.0 10.0 0.0 0 1 10.0 0.0 Z"/>
       ```
   refer savagery.Svg.Outline
-  refer savagery.Sweep
+  refer savagery.Stroke.Sweep
   entry .inspectable   renders a stroke by its case name with its fields, `MoveTo(Point(x:0.0F ╱ y:0.0F))`
       Spelt out rather than derived, since the path-data form (`A 3.0 4.0 0.0 1 0 …`) drops
       the case names a reader is matching against the source.
@@ -541,8 +541,8 @@ entry .Stroke   one operation of a path's data: a move, a line, a curve, an arc 
       `A rx ry angle large sweep p` with the flags as `1` or `0`, and `Z`. The relative arc
       is written with `A` and its shift's components, as the source has it.
 
-entry .Sweep   an arc's direction: `Clockwise` or `Counterclockwise`
-    The sweep flag of `Stroke.ArcTo` and `Stroke.Arc`: `Clockwise` is SVG's sweep flag `1`.
+  entry .Sweep   an arc's direction: `Clockwise` or `Counterclockwise`
+      The sweep flag of `Stroke.ArcTo` and `Stroke.Arc`: `Clockwise` is SVG's sweep flag `1`.
 
 entry .Orientation   the axis a skew acts along: `Horizontal` (`skewX`) or `Vertical` (`skewY`)
     The second argument of `Transform.Skew` and of the `skew` extension, defaulting to

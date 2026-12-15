@@ -203,7 +203,7 @@ object Annulus:
         def rim(angle: Double, distance: Double): Point =
           point(cx + distance*sin(angle).double, cy - distance*cos(angle).double)
 
-        def arc(distance: Double, large: Boolean, sweep: Sweep, angle: Double): Stroke =
+        def arc(distance: Double, large: Boolean, sweep: Stroke.Sweep, angle: Double): Stroke =
           val size = distance.toFloat
           Stroke.ArcTo(size, size, Angle(0.0), large, sweep, rim(angle, distance))
 
@@ -248,7 +248,7 @@ object Annulus:
             corner(end, offset2, outer, -1.0).lay(Nil): b =>
               if a >= b then Nil else
                 val outside: List[Stroke] =
-                  List(arc(outer, b - a > π, Sweep.Clockwise, b), Stroke.MoveTo(rim(a, outer)))
+                  List(arc(outer, b - a > π, Stroke.Sweep.Clockwise, b), Stroke.MoveTo(rim(a, outer)))
 
                 val (distance, angle) = crossing(start, end, offset1, offset2)
 
@@ -262,7 +262,7 @@ object Annulus:
                       else
                         List
                           ( Stroke.Close,
-                            arc(inner, c - d > π, Sweep.Counterclockwise, d),
+                            arc(inner, c - d > π, Stroke.Sweep.Counterclockwise, d),
                             Stroke.DrawTo(rim(c, inner)) ) +
                           outside
 
@@ -272,16 +272,16 @@ object Annulus:
           val outside =
             List
               ( Stroke.Close,
-                arc(outer, true, Sweep.Clockwise, 0.0),
-                arc(outer, true, Sweep.Clockwise, π),
+                arc(outer, true, Stroke.Sweep.Clockwise, 0.0),
+                arc(outer, true, Stroke.Sweep.Clockwise, π),
                 Stroke.MoveTo(rim(0.0, outer)) )
 
           if inner <= 0.0 then outside else
             val inside =
               List
                 ( Stroke.Close,
-                  arc(inner, true, Sweep.Counterclockwise, π),
-                  arc(inner, true, Sweep.Counterclockwise, 0.0),
+                  arc(inner, true, Stroke.Sweep.Counterclockwise, π),
+                  arc(inner, true, Stroke.Sweep.Counterclockwise, 0.0),
                   Stroke.MoveTo(rim(π, inner)) )
 
             inside + outside

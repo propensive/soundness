@@ -42,6 +42,10 @@ import vacuous.*
 import decimalConverters.javaDecimalConverter
 
 object Stroke:
+  // The direction an arc turns, the `sweep-flag` of SVG's arc commands.
+  enum Sweep derives Discernible:
+    case Clockwise, Counterclockwise
+
   private def form(name: Text, parts: Text*): Text =
     parts.join(t"$name(", t" ╱ ", t")")
 
@@ -123,7 +127,7 @@ enum Stroke derives Discernible:
   case Quadratic(ctrl1: Optional[Delta], shift: Delta)
 
   case ArcTo
-    ( rx: Float, ry: Float, angle: Angle, largeArc: Boolean, sweep: Sweep, point: Point )
+    ( rx: Float, ry: Float, angle: Angle, largeArc: Boolean, sweep: Stroke.Sweep, point: Point )
 
   case Arc
-    ( rx: Float, ry: Float, angle: Angle, largeArc: Boolean, sweep: Sweep, shift: Delta )
+    ( rx: Float, ry: Float, angle: Angle, largeArc: Boolean, sweep: Stroke.Sweep, shift: Delta )

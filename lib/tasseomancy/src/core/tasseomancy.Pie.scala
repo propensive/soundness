@@ -107,7 +107,7 @@ object Pie:
         def rim(angle: Double, distance: Double): Point =
           point(cx + distance*sin(angle).double, cy - distance*cos(angle).double)
 
-        def arc(distance: Double, large: Boolean, sweep: Sweep, angle: Double): Stroke =
+        def arc(distance: Double, large: Boolean, sweep: Stroke.Sweep, angle: Double): Stroke =
           val size = distance.toFloat
           Stroke.ArcTo(size, size, Angle(0.0), large, sweep, rim(angle, distance))
 
@@ -116,15 +116,15 @@ object Pie:
           if hole <= 0.0 then
             List
               ( Stroke.Close,
-                arc(radius, large, Sweep.Clockwise, end),
+                arc(radius, large, Stroke.Sweep.Clockwise, end),
                 Stroke.DrawTo(rim(start, radius)),
                 Stroke.MoveTo(point(cx, cy)) )
           else
             List
               ( Stroke.Close,
-                arc(hole, large, Sweep.Counterclockwise, start),
+                arc(hole, large, Stroke.Sweep.Counterclockwise, start),
                 Stroke.DrawTo(rim(end, hole)),
-                arc(radius, large, Sweep.Clockwise, end),
+                arc(radius, large, Stroke.Sweep.Clockwise, end),
                 Stroke.MoveTo(rim(start, radius)) )
 
         // A whole circle cannot be one arc, whose ends would coincide: it is two half-turns,
@@ -133,16 +133,16 @@ object Pie:
           val outer =
             List
               ( Stroke.Close,
-                arc(radius, true, Sweep.Clockwise, 0.0),
-                arc(radius, true, Sweep.Clockwise, π),
+                arc(radius, true, Stroke.Sweep.Clockwise, 0.0),
+                arc(radius, true, Stroke.Sweep.Clockwise, π),
                 Stroke.MoveTo(rim(0.0, radius)) )
 
           if hole <= 0.0 then outer else
             val inner =
               List
                 ( Stroke.Close,
-                  arc(hole, true, Sweep.Counterclockwise, π),
-                  arc(hole, true, Sweep.Counterclockwise, 0.0),
+                  arc(hole, true, Stroke.Sweep.Counterclockwise, π),
+                  arc(hole, true, Stroke.Sweep.Counterclockwise, 0.0),
                   Stroke.MoveTo(rim(π, hole)) )
 
             inner + outer
