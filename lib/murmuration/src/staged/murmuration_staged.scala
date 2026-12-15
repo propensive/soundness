@@ -37,3 +37,8 @@ package murmuration
 // See `Optimizer` for what it costs and when it leaves the map as it was.
 extension [key, value](map: Map[key, value])
   def optimize: Map[key, value] = Optimizer.optimize(map)
+
+// A set made once and asked very often whether it has an element, rebuilt around a perfect
+// hash of its elements in the same way.
+extension [element](set: Set[element])
+  def optimize: Set[element] = Optimizer.optimize(set)

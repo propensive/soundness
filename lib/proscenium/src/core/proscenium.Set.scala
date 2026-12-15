@@ -85,6 +85,28 @@ object Set extends scala.caps.Pure:
     then of(Universal.cast[SetView[element]](elements).table)
     else of(KeyedSet.from[element](elements, policy))
 
+  // A set whose elements are written out where it is made, read through a perfect hash of them
+  // which is found as the code is compiled, under the same rules as `Map.fixed`'s keys —
+  //     val vowels = Set.fixed('a', 'e', 'i', 'o', 'u')
+  inline def fixed[element](inline elements: element*): Set[element] =
+    ${PerfectMap.fixedSet[element]('elements)}
+
+  // A perfect table as a set, whose elements are its keys: what the code `fixed` generates
+  // calls, and murmuration's `optimize`.
+  def perfected[element](table: PerfectMap[element, Any]): Set[element] =
+    of(new KeyedSet[element](table, table.kept))
+
+  // The elements of `set` as the keys of a map kept by the same instance, each with no value:
+  // the keys a perfect table of the set is made from. Not copied, for a set which is already
+  // the keys of a table.
+  def keyed[element](set: Set[element]): Map[element, Any] = set match
+    case keyed: KeyedSet[element] @unchecked => Map.of(keyed.entries)
+
+    case _ =>
+      val registry: Registry[element, Any]^ = new Registry[element, Any](set.kept)
+      set.foreach { element => registry(element) = () }
+      Map.of(registry.result())
+
   // Allocate → mutate → freeze, for a set, as `Map.build` is for a map: the block is lent an
   // exclusive `Pool` to fill in place, and what it has filled comes back as an ordinary
   // immutable `Set` without being copied —

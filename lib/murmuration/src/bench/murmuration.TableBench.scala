@@ -76,6 +76,11 @@ object TableBench:
   enum Operation:
     case From, Build, Hit, Miss, Iterate, Edit, Several, Equal
 
+  // The contenders for a read of a map made all at once: the map `Map.build` gives, the same
+  // map rebuilt by `optimize` around a perfect hash of its keys, and the JDK's table.
+  enum Read:
+    case Built, Optimized, Java
+
   val probeCount: Int = 1024
 
   final class Fixture[key]
@@ -109,6 +114,9 @@ object TableBench:
 
     val vector: sci.VectorMap[key, Int] = sci.VectorMap.from(pairs)
     val linked: scm.LinkedHashMap[key, Int] = scm.LinkedHashMap.from(pairs)
+
+    // Lazy, so that only the rows which read it pay for the compiler.
+    lazy val optimized: Map[key, Int] = map.optimize
 
     val concurrent: juc.ConcurrentHashMap[key, Int] = new juc.ConcurrentHashMap[key, Int](java)
     val trie: scc.TrieMap[key, Int] = scc.TrieMap.from(pairs)
@@ -377,6 +385,45 @@ object TableBench:
     case 0 => mapOf[Int](intFixture(size), operation, rival)
     case 1 => mapOf[Text](textFixture(size), operation, rival)
     case _ => mapOf[Station](stationFixture(size), operation, rival)
+
+  // `probeCount` reads of a map made all at once, by `read`, an ordinal of `Read`, counting those
+  // found.
+  def readOf[key](data: Fixture[key], hit: Boolean, read: Int): Int =
+    val probes = if hit then data.hits else data.misses
+    var found = 0
+    var index = 0
+
+    if read == 2 then
+      val map = data.java
+
+      while index < probes.length do
+        if map.containsKey(probes(index)) then found += 1
+        index += 1
+
+    else
+      val map = if read == 0 then data.map else data.optimized
+
+      while index < probes.length do
+        if map.at(probes(index)).present then found += 1
+        index += 1
+
+    found
+
+  def read(kind: Int, hit: Boolean, read: Int, size: Int): Int = kind match
+    case 0 => readOf[Int](intFixture(size), hit, read)
+    case 1 => readOf[Text](textFixture(size), hit, read)
+    case _ => readOf[Station](stationFixture(size), hit, read)
+
+  // Whether `optimize` found a perfect hash for the map of each kind of key, which a row of
+  // `Read.Optimized` must have for its figures to mean what they say.
+  def perfect(size: Int): scala.List[Boolean] =
+    def perfected[key](map: Map[key, Int]): Boolean =
+      scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap[?, ?]]
+
+    scala.List
+      ( perfected(intFixture(size).optimized),
+        perfected(textFixture(size).optimized),
+        perfected(stationFixture(size).optimized) )
 
   // ─── sets ─────────────────────────────────────────────────────────────────────────────────
 

@@ -571,6 +571,9 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
     val tablesAgree = scala.Seq(4, 32, 1000).forall(TableBench.agree(_))
     turbulence.Out.println(s"tables agree with their rivals: $tablesAgree".tt)
 
+    val optimizable = tableSizes.filter(_ > 4).forall(TableBench.perfect(_).forall(identity))
+    turbulence.Out.println(s"optimized tables are perfect for every kind: $optimizable".tt)
+
     // The benchmarks are made where each suite is, and not in a method which the suites
     // share: one made in a method has no name of its own to be selected by.
     val operations = scala.List
@@ -596,6 +599,14 @@ object Benchmarks extends Suite("collections-bench", m"Murmuration benchmarks"):
                 case _     => 3
 
               '{ murmuration.TableBench.map($kind, $operation, $rival, $size) }
+
+        scala.List((true, t"found"), (false, t"absent")).foreach: (hit, outcome) =>
+          bench(m"Map lookup in an optimized map, $outcome: $label keys")
+            ( target = 250*Milli(Second), baseline = TableBench.Read.Built )
+          . over(Axis(TableBench.Read), Axis(t"size")(tableSizes*)):
+              case (read, size) =>
+                val ordinal: Int = read.ordinal
+                '{ murmuration.TableBench.read($kind, $hit, $ordinal, $size) }
 
         operations.foreach: (operation, verb, sizes) =>
           bench(m"Map $verb: $label keys")

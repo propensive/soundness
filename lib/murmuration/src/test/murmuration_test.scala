@@ -1239,6 +1239,43 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         (quick.at(Play.Lear), quick.at(Play.Pericles), quick.defines(Play.Lear))
       . assert(_ == (Unset, Unset, false))
 
+      def dense[key, value](map: Map[key, value]): Boolean =
+        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap.Dense[?, ?]]
+
+      test(m"enumeration keys of consecutive ordinals need no hash"):
+        dense(quick)
+      . assert(_ == true)
+
+      test(m"integer keys which fill a range are read by their distance"):
+        val ranks = Map(3 -> t"three", 4 -> t"four", 5 -> t"five", 6 -> t"six", 7 -> t"seven")
+        val fast = ranks.optimize
+
+        ( dense(fast),
+          ranks.all { entry => fast.at(entry(0)) == entry(1) },
+          fast.at(2),
+          fast.at(8),
+          fast.at(-3),
+          fast.defines(Int.MaxValue) )
+      . assert(_ == (true, true, Unset, Unset, Unset, false))
+
+      test(m"integer keys with a gap are hashed, not read by distance"):
+        val ranks = Map(3 -> t"three", 4 -> t"four", 5 -> t"five", 6 -> t"six", 9 -> t"nine")
+        val fast = ranks.optimize
+        (discerned(fast), dense(fast), fast.at(9), fast.at(7))
+      . assert(_ == (true, false, t"nine", Unset))
+
+      test(m"a fixed map of consecutive integers is read by their distance"):
+        val scenes = Map.fixed(1 -> t"Elsinore", 2 -> t"a room", 3 -> t"Polonius's house",
+            4 -> t"the platform", 5 -> t"the ramparts")
+
+        (dense(scenes), scenes.at(1), scenes.at(5), scenes.at(0), scenes.at(6), scenes.size)
+      . assert(_ == (true, t"Elsinore", t"the ramparts", Unset, Unset, 5))
+
+      test(m"a fixed map of consecutive integers is traversed in full"):
+        val scenes = Map.fixed(1 -> 10, 2 -> 20, 3 -> 30, 4 -> 40, 5 -> 50)
+        scenes == Map(1 -> 10, 2 -> 20, 3 -> 30, 4 -> 40, 5 -> 50)
+      . assert(_ == true)
+
       test(m"an optimized map of enumeration keys equals its source"):
         quick == acts && acts == quick && quick.size == 5
       . assert(_ == true)
@@ -1443,6 +1480,44 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       test(m"a set of texts is still the generic table"):
         table(parts.to[Set]) == t"IntRoster"
       . assert(_ == false)
+
+    suite(m"Sets read through a perfect hash"):
+      // Whether a set's elements are the keys of a perfect table, which `Set.keyed` hands back
+      // as it is.
+      def perfect[element](set: Set[element]): Boolean =
+        scala.Universal.cast[Matchable](Set.keyed(set)).isInstanceOf[proscenium.PerfectMap[?, ?]]
+
+      val household: Set[Text] =
+        Set(t"Lear", t"Cordelia", t"Goneril", t"Regan", t"Kent", t"Gloucester", t"Edgar", t"Fool")
+
+      test(m"a fixed set of texts is read through a perfect hash"):
+        val fixed =
+          Set.fixed(t"Lear", t"Cordelia", t"Goneril", t"Regan", t"Kent", t"Gloucester", t"Edgar", t"Fool")
+
+        ( perfect(fixed), fixed.has(t"Kent"), fixed.has(t"Oswald"), fixed.size, fixed == household,
+          household == fixed )
+      . assert(_ == (true, true, false, 8, true, true))
+
+      test(m"a fixed set of characters is read through a perfect hash"):
+        val vowels = Set.fixed('a', 'e', 'i', 'o', 'u', 'y')
+        (perfect(vowels), vowels.has('o'), vowels.has('b'))
+      . assert(_ == (true, true, false))
+
+      test(m"an optimized set of texts is read through a perfect hash"):
+        val fast = household.optimize
+        (perfect(fast), household.all(fast.has(_)), fast.has(t"Oswald"), fast == household)
+      . assert(_ == (true, true, false, true))
+
+      test(m"an optimized set of integers is read through a perfect hash"):
+        val primes = Set(2, 3, 5, 7, 11, 13, 17, 19, 23, 29)
+        val fast = primes.optimize
+        (perfect(fast), fast.has(13), fast.has(15), fast == primes)
+      . assert(_ == (true, true, false, true))
+
+      test(m"adding an element to an optimized set gives a set with them all"):
+        val more = household.optimize :+ t"Oswald"
+        (more.has(t"Oswald"), more.has(t"Lear"), more.size)
+      . assert(_ == (true, true, 9))
 
     suite(m"Maps fixed by a perfect hash of literal keys"):
       def perfect[key, value](map: Map[key, value]): Boolean =

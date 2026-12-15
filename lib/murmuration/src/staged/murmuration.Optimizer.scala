@@ -77,6 +77,19 @@ object Optimizer:
     val instance = if Map.size(map) > 4 then Map.discernible(map) else null
     if instance == null then map else laid(map, instance)
 
+  // The same set, read through a perfect hash of its elements, which are the keys of a perfect
+  // map with no values; or the set as it was, in the same cases as a map is left as it was.
+  def optimize[element](set: Set[element]): Set[element] =
+    val keyed = Set.keyed(set)
+    val optimized = optimize(keyed)
+
+    scala.Universal.cast[Matchable](optimized) match
+      case table: PerfectMap[?, ?] =>
+        Set.perfected(scala.Universal.cast[PerfectMap[element, Any]](table))
+
+      case _ =>
+        set
+
   private def laid[key, value](map: Map[key, value], instance: key is Discernible)
   :   Map[key, value] =
 
@@ -87,7 +100,7 @@ object Optimizer:
       case None =>
         map
 
-      case Some((seed, _, hash)) =>
+      case Some(found) =>
         val count = Map.size(map)
 
         type Maker = (PerfectMap.Layout, Any is Discernible) => PerfectMap[Any, Any]
@@ -98,13 +111,17 @@ object Optimizer:
           staging.run:
             ' {
                 (layout: PerfectMap.Layout, kept: Any is Discernible) =>
-                  ${PerfectMap.generate[Any, Any](discernible, seed, hash, 'layout, 'kept)}
+                  ${PerfectMap.generate[Any, Any](discernible, found, 'layout, 'kept)}
               }
 
         val make: Maker = worker.submit(compilation).nn.get().nn
 
-        Map.discerned(map, hash.capacity, instance): (slots, words, kept) =>
-          val layout = PerfectMap.Layout(slots, words, count, hash.table)
+        val table = found.hash match
+          case null              => PerfectMap.tabled()
+          case hash: PerfectHash => hash.table
+
+        Map.discerned(map, found.capacity, instance): (slots, words, kept) =>
+          val layout = PerfectMap.Layout(slots, words, count, table)
 
           scala.Universal.cast[PerfectMap[key, value]]:
             make(layout, scala.Universal.cast[Any is Discernible](kept))

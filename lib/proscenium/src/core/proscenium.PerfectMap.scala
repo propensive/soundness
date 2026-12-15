@@ -78,23 +78,52 @@ object PerfectMap extends caps.Pure:
   // The most seeds tried for keys whose digests are not all different.
   inline val Seeds = 64
 
-  // A perfect hash of `keys` by `discernible`, with the seed it was found under and the word of
-  // each key: an exact instance's words are tried once, and any other's digests, and then hashes
-  // under one seed after another, until some separate the keys.
-  def search(keys: sci.Seq[Any], discernible: Any is Discernible)
-  :   Option[(Long, sci.List[Long], PerfectHash)] =
+  // What `search` finds for some keys: the seed, the word of each key under it, and either a
+  // perfect hash of those words or, when they are every value of a range, `base`, the first of
+  // the range, from which a key's slot is its word's distance. Such keys need no hash at all.
+  final class Found
+    ( val seed: Long, val words: sci.List[Long], val hash: PerfectHash | Null, val base: Long )
+  extends caps.Pure:
 
+    def dense: Boolean = hash == null
+    def capacity: Int = hash match
+      case null              => words.length
+      case hash: PerfectHash => hash.capacity
+
+    // The slot of each key, in order.
+    def slots: sci.List[Int] = hash match
+      case null =>
+        words.map { word => (word - base).toInt }
+
+      case hash: PerfectHash =>
+        val array = scala.Array.from(words)
+        sci.List.tabulate(words.length)(hash.slot(array, _))
+
+    // The displacement table the hash reads, if it reads one.
+    def table: sci.List[Int] = hash match
+      case null              => sci.Nil
+      case hash: PerfectHash => sci.List.tabulate(hash.table.length)(hash.table(_))
+
+  // A perfect hash of `keys` by `discernible`. An exact instance's words are tried once, and
+  // need no hash if they are every value of a range; any other instance's digests are tried,
+  // and then hashes under one seed after another, until some separate the keys.
+  def search(keys: sci.Seq[Any], discernible: Any is Discernible): Option[Found] =
     val exact = discernible.isInstanceOf[Discernible.Exact[?]]
 
-    def attempt(seed: Long): Option[(Long, sci.List[Long], PerfectHash)] =
+    def attempt(seed: Long): Option[Found] =
       if seed >= Seeds then None else
         val words = sci.List.from(keys.map(word(discernible, seed, _)))
 
         PerfectHash.search(scala.Array.from(words), 1) match
           case null              => if exact then None else attempt(seed + 1)
-          case hash: PerfectHash => Some((seed, words, hash))
+          case hash: PerfectHash => Some(Found(seed, words, hash, 0L))
 
-    attempt(0L)
+    if exact && !keys.isEmpty then
+      val words = sci.List.from(keys.map(word(discernible, 0L, _)))
+      val base = words.min
+      if words.max - base == words.length - 1 then Some(Found(0L, words, null, base))
+      else attempt(0L)
+    else attempt(0L)
 
   // A perfect map's class, for code which a macro or the staging compiler generates: a subclass
   // of `PerfectMap.Worded` for an exact instance, and of `PerfectMap.Digested` for any other,
@@ -102,12 +131,13 @@ object PerfectMap extends caps.Pure:
   // the standard library's types, so that a read makes no call to the instance at all.
   def generate[key: Type, value: Type]
     ( instance: Any is Discernible,
-      seed:     Long,
-      hash:     PerfectHash,
+      found:    Found,
       layout:   Expr[Layout],
       kept:     Expr[key is Discernible] )
     ( using Quotes )
   :   Expr[PerfectMap[key, value]] =
+
+    val seed = found.seed
 
     def rule(key: Expr[key]): Expr[Long] = instance match
       case Discernible.Strings if seed == 0L =>
@@ -125,13 +155,20 @@ object PerfectMap extends caps.Pure:
       case _ =>
         if seed == 0L then '{$kept.digest($key)} else '{$kept.hash($key, ${Expr(seed)})}
 
-    if instance.isInstanceOf[Discernible.Exact[?]] then
+    if found.dense then
+      ' {
+          new PerfectMap.Dense[key, value]
+            ( $layout, Universal.cast[Discernible.Exact[key]]($kept), ${Expr(found.base)} ):
+
+            override def word(key: key): Long = ${rule('key)}
+        }
+    else if instance.isInstanceOf[Discernible.Exact[?]] then
       ' {
           new PerfectMap.Worded[key, value]
             ( $layout, Universal.cast[Discernible.Exact[key]]($kept) ):
 
             def locate(word: Long, table: scala.Array[Int]): Int =
-              ${discerning(hash, 'word)('table)}
+              ${discerning(found.hash.nn, 'word)('table)}
 
             override def word(key: key): Long = ${rule('key)}
         }
@@ -140,7 +177,7 @@ object PerfectMap extends caps.Pure:
           new PerfectMap.Digested[key, value]($layout, $kept, ${Expr(seed)}):
 
             def locate(word: Long, table: scala.Array[Int]): Int =
-              ${discerning(hash, 'word)('table)}
+              ${discerning(found.hash.nn, 'word)('table)}
 
             override def word(key: key): Long = ${rule('key)}
         }
@@ -183,6 +220,29 @@ object PerfectMap extends caps.Pure:
   def fixed[key: Type, value: Type](entries: Expr[sci.Seq[(key, value)]])(using Quotes)
   :   Expr[Map[key, value]] =
 
+    val table = laid[key, value](entries, "map")
+    '{Map.perfected[key, value]($table)}
+
+  // `Set.fixed`: the same, for a set, whose elements are a perfect map's keys, each with no
+  // value.
+  def fixedSet[element: Type](elements: Expr[sci.Seq[element]])(using Quotes)
+  :   Expr[Set[element]] =
+
+    elements match
+      case Varargs(items) =>
+        val entries = Varargs(items.map { item => '{($item, ())} })
+        val table = laid[element, Unit](entries, "set")
+        '{Set.perfected[element]($table)}
+
+      case _ =>
+        quotes.reflect.report.errorAndAbort
+          ( "the elements of a fixed set must be written out where it is made" )
+
+  // The perfect table of a fixed map or set, of which `noun` is the name in any error.
+  private def laid[key: Type, value: Type](entries: Expr[sci.Seq[(key, value)]], noun: String)
+    ( using Quotes )
+  :   Expr[PerfectMap[key, value]] =
+
     import quotes.reflect.*
 
     // An inline `->` binds its operands to values before it pairs them, so a key is sought
@@ -214,7 +274,7 @@ object PerfectMap extends caps.Pure:
         case (Apply(Apply(_, sci.List(argument)), _), bound2) => constant(argument, bound2)
 
         case (other, _) =>
-          report.errorAndAbort("a key of a fixed map must be a literal", other.pos)
+          report.errorAndAbort(s"a key of a fixed $noun must be a literal", other.pos)
 
     def keyOf(pair: Expr[(key, value)]): Any =
       resolve(pair.asTerm, sci.Map()) match
@@ -229,15 +289,15 @@ object PerfectMap extends caps.Pure:
         val keys: sci.List[Any] = sci.List.from(pairs.map(keyOf(_)))
         val count = keys.length
 
-        if count == 0 then report.errorAndAbort("a fixed map must have at least one entry")
+        if count == 0 then report.errorAndAbort(s"a fixed $noun must have at least one entry")
 
         if count > Limit then
-          val advice = "build it with `Map.build` instead"
-          report.errorAndAbort(s"a fixed map can have at most $Limit entries, not $count; $advice")
+          val advice = if noun == "map" then "build it with `Map.build` instead" else "build it with `Set.build` instead"
+          report.errorAndAbort(s"a fixed $noun can have at most $Limit entries, not $count; $advice")
 
         val instance: Expr[key is Discernible] =
           Expr.summon[key is Discernible].getOrElse:
-            report.errorAndAbort("the keys of a fixed map must have a `Discernible` instance")
+            report.errorAndAbort(s"the keys of a fixed $noun must have a `Discernible` instance")
 
         // The instance the map will be read by, as the program will have it: the words of the
         // literal keys are worked out here by its own rule, and so agree with it when it runs.
@@ -247,27 +307,29 @@ object PerfectMap extends caps.Pure:
           // Bounded by the keys: each is compared with those after it, by the instance.
           keys.zipWithIndex.foreach: (key, index) =>
             if keys.drop(index + 1).exists(discernible.equal(key, _))
-            then report.errorAndAbort(s"the key $key is given more than once in a fixed map")
+            then report.errorAndAbort(s"the key $key is given more than once in a fixed $noun")
 
           search(keys, discernible) match
             case None =>
               val reason = s"none of $Seeds hashes of the keys separated them"
-              report.errorAndAbort(s"no perfect hash was found for this fixed map's keys; $reason")
+              report.errorAndAbort(s"no perfect hash was found for this fixed $noun's keys; $reason")
 
-            case Some((seed, keyed, hash)) =>
-              val capacity = hash.capacity
-              val array = scala.Array.from(keyed)
-              val slotted = sci.List.tabulate(count)(hash.slot(array, _))
+            case Some(found) =>
+              val capacity = found.capacity
+              val slotted = found.slots
               val positions = slotted.map(Expr(_))
-              val table = sci.List.tabulate(hash.table.length): index => Expr(hash.table(index))
-              val byPosition = slotted.zip(keyed).toMap
-              val laid = sci.List.tabulate(capacity) { at => Expr(byPosition.getOrElse(at, 0L)) }
+              val table = found.table.map(Expr(_))
+              val byPosition = slotted.zip(found.words).toMap
+
+              // A dense table reads no words, so it is given none.
+              val laid =
+                if found.dense then sci.Nil
+                else sci.List.tabulate(capacity) { at => Expr(byPosition.getOrElse(at, 0L)) }
 
               val made =
                 generate[key, value]
                   ( discernible,
-                    seed,
-                    hash,
+                    found,
                     ' {
                         Layout
                           ( slots(${Expr(capacity)}, scala.Array[Int](${Varargs(positions)}*), $entries),
@@ -277,13 +339,13 @@ object PerfectMap extends caps.Pure:
                       },
                     instance )
 
-              '{Map.perfected[key, value]($made)}
+              made
 
         catch case _: ClassCastException =>
-          report.errorAndAbort("the keys of a fixed map are not of the type its instance keeps")
+          report.errorAndAbort(s"the keys of a fixed $noun are not of the type its instance keeps")
 
       case _ =>
-        report.errorAndAbort("the entries of a fixed map must be written out where it is made")
+        report.errorAndAbort(s"the entries of a fixed $noun must be written out where it is made")
 
   // The value of a given, read where the code that summons it is being compiled: the object it
   // is a member of is loaded, by the classloader this macro was, and the given is read from it.
@@ -298,7 +360,7 @@ object PerfectMap extends caps.Pure:
         "its instance must be a given of a library, so that the map's keys can be hashed by it "+
         "as it is compiled"
 
-      report.errorAndAbort(s"this map cannot be fixed: $reason", term.pos)
+      report.errorAndAbort(s"this cannot be fixed: $reason", term.pos)
 
     def binary(symbol: Symbol): String =
       if symbol.owner.isPackageDef
@@ -378,6 +440,22 @@ object PerfectMap extends caps.Pure:
     protected def confirm(key: key, at: Int): Boolean =
       discernible.residual(key, Universal.cast[key](layout.slots(at << 1)))
 
+  // A perfect map whose keys are kept by an exact instance and whose words are every value of
+  // a range, from `base`, as an enumeration's are: a key's slot is its word's distance from
+  // `base`, and every slot is full, so a read is a subtraction and a comparison, and no word is
+  // kept or compared. The keys are kept, for the map to be traversed, but never read.
+  abstract class Dense[key, +value](layout: Layout, exact: Discernible.Exact[key], val base: Long)
+  extends Worded[key, value](layout, exact):
+    private val count: Int = layout.count
+
+    final def locate(word: Long, table: scala.Array[Int]): Int =
+      val at = word - base
+      if at >= 0L && at < count then at.toInt else 0
+
+    override protected def slot(key: key): Int =
+      val at = this.word(key) - base
+      if at >= 0L && at < count then at.toInt else -1
+
 
 // A map whose keys were all known when it was made, read through a perfect hash of them: the
 // slot a key would occupy is computed, not searched for, so a read is that computation and one
@@ -422,7 +500,7 @@ extends MapTable[key, value]:
   // Whether `key`, whose word is the one kept at slot `at`, is the key there.
   protected def confirm(key: key, at: Int): Boolean
 
-  private def slot(key: key): Int =
+  protected def slot(key: key): Int =
     val word = this.word(key)
     val at = index(word)
     if words(at) == word && slots(at << 1) != null && confirm(key, at) then at else -1
