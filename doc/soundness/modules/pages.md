@@ -158,20 +158,20 @@ slot of another.
 ### Metadata
 
 A feature which contributes to the `<head>` takes its value as a trait parameter, and adds
-nothing to the body. `StandardMetadata` supplies what nearly every page wants, and the others
-each add one more element:
+nothing to the body. These features are nested in `Archetype`: `Archetype.StandardMetadata`
+supplies what nearly every page wants, and the others each add one more element:
 
 ```tabular
 column  Feature
 column  Adds to the head
-row  `StandardMetadata(description)`  a description and a responsive viewport
-row  `Description(text)`  `<meta name="description">`
-row  `Viewport`  `<meta name="viewport">`, from `viewport`
-row  `Author(name)`  `<meta name="author">`
-row  `Keywords(keywords*)`  `<meta name="keywords">`, the keywords separated by commas
-row  `Favicon(href)`  `<link rel="icon">`
-row  `Canonical(href)`  `<link rel="canonical">`
-row  `ThemeColor(color)`  `<meta name="theme-color">`
+row  `Archetype.StandardMetadata(description)`  a description and a responsive viewport
+row  `Archetype.Description(text)`  `<meta name="description">`
+row  `Archetype.Viewport`  `<meta name="viewport">`, from `viewport`
+row  `Archetype.Author(name)`  `<meta name="author">`
+row  `Archetype.Keywords(keywords*)`  `<meta name="keywords">`, the keywords separated by commas
+row  `Archetype.Favicon(href)`  `<link rel="icon">`
+row  `Archetype.Canonical(href)`  `<link rel="canonical">`
+row  `Archetype.ThemeColor(color)`  `<meta name="theme-color">`
 ```
 
 `Hero` prepends a banner headed by its parameter, with any further material in the `hero` slot,
@@ -179,9 +179,10 @@ and the title of the document is `pageTitle`:
 
 ```scala
 class Landing extends Archetype, Hero(t"Build pages from parts"),
-    StandardMetadata(t"Pages composed from archetypes"), Author(t"Shakespeare"),
-    Keywords(t"scala", t"html"), Favicon(t"/icon.png"),
-    Canonical(t"https://example.com/"), ThemeColor(t"#336699"):
+    Archetype.StandardMetadata(t"Pages composed from archetypes"),
+    Archetype.Author(t"Shakespeare"), Archetype.Keywords(t"scala", t"html"),
+    Archetype.Favicon(t"/icon.png"), Archetype.Canonical(t"https://example.com/"),
+    Archetype.ThemeColor(t"#336699"):
   override def pageTitle: Text = t"Example"
   override def stylesheetUrl: Optional[Text] = t"/site.css"
   def content: Html of (? <: Flow) = P("Welcome aboard")

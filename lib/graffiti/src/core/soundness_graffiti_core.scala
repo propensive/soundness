@@ -33,6 +33,4 @@
 package soundness
 
 export graffiti.{Archetype, Headline, TopMenu, urlText, VersoPanel, RectoPanel,
-    FoldableRectoPanel,
-    Breadcrumbs, Logo, Masthead, Colophon, Mainstay, Hero, Description, Viewport, Keywords, Author,
-    ThemeColor, Favicon, Canonical, StandardMetadata, Dashboard}
+    FoldableRectoPanel, Breadcrumbs, Logo, Masthead, Colophon, Mainstay, Hero, Dashboard}

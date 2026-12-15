@@ -49,6 +49,54 @@ import vacuous.*
 import zephyrine.Credit
 
 object Archetype:
+  // Adds a `<meta name="author">`, from the trait parameter.
+  trait Author(name: Text) extends Archetype:
+    protected override def head: Html of (? <: Metadata) =
+      Html.Fragment[Metadata](Meta.Author(content = name), super.head)
+
+  // Adds a `<meta name="description">` to the document head, from the trait parameter.
+  trait Description(text: Text) extends Archetype:
+    protected override def head: Html of (? <: Metadata) =
+      Html.Fragment[Metadata](Meta.Description(content = text), super.head)
+
+  // Adds a `<meta name="keywords">`, from the comma-joined trait parameters.
+  trait Keywords(keywords: Text*) extends Archetype:
+    protected override def head: Html of (? <: Metadata) =
+      Html.Fragment[Metadata](Meta.Keywords(content = keywords.join(t", ")), super.head)
+
+  // Adds a `<link rel="canonical">` to the head, from the trait parameter (the canonical URL).
+  trait Canonical(href: Text) extends Archetype:
+    protected override def head: Html of (? <: Metadata) =
+      Html.Fragment[Metadata](Link.Canonical(href = href), super.head)
+
+  // Adds a responsive `<meta name="viewport">`. Override `viewport` to change the directive.
+  trait Viewport extends Archetype:
+    def viewport: Text = t"width=device-width, initial-scale=1"
+
+    protected override def head: Html of (? <: Metadata) =
+      Html.Fragment[Metadata](Meta.Viewport(content = viewport), super.head)
+
+  // Adds a `<meta name="theme-color">`, from the trait parameter (a CSS colour string).
+  trait ThemeColor(color: Text) extends Archetype:
+    protected override def head: Html of (? <: Metadata) =
+      Html.Fragment[Metadata](Meta.ThemeColor(content = color), super.head)
+
+  // Adds a `<link rel="icon">` favicon to the head, from the trait parameter (a URL or path).
+  trait Favicon(href: Text) extends Archetype:
+    protected override def head: Html of (? <: Metadata) =
+      Html.Fragment[Metadata](Link.Icon(href = href), super.head)
+
+  // Aggregates the metadata most pages want: a responsive viewport and a description (from the
+  // trait parameter). Mix in `StandardMetadata(t"…")` instead of wiring each `<meta>` separately;
+  // add `Keywords`, `Author`, `Favicon`, `Canonical`, … alongside it as needed.
+  //
+  // A trait can't pass a constructor argument to a parameterized parent trait (only a class can),
+  // so rather than extending `Description(description)` this reuses the param-less `Viewport` by
+  // inheritance and contributes the description `<meta>` directly.
+  trait StandardMetadata(description: Text) extends Viewport:
+    protected override def head: Html of (? <: Metadata) =
+      Html.Fragment[Metadata](Meta.Description(content = description), super.head)
+
   // Serve an archetype as an HTTP `text/html` response — exactly as `Document[Html]` is served — by
   // pairing the media type with a text stream of the rendered page. `Servable` is then synthesised
   // (in telekinesis) wherever a handler returns one, so graffiti needs no scintillate dependency.

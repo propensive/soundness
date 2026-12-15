@@ -7,8 +7,8 @@ info   web pages composed from archetype traits: each adds a feature, its CSS an
 detail
     _Graffiti_ assembles a web page from reusable parts. A page is a class extending
     `Archetype` which mixes in the features it wants — a `Masthead`, a `Hero` banner,
-    `Breadcrumbs`, a `VersoPanel` beside the content, a `Colophon` at the foot, `Keywords` and
-    a `Favicon` in the head — and supplies its one obligation, `content`, the central matter.
+    `Breadcrumbs`, a `VersoPanel` beside the content, a `Colophon` at the foot, `Archetype.Keywords` and
+    a `Archetype.Favicon` in the head — and supplies its one obligation, `content`, the central matter.
     Each feature trait contributes its own markup, its own CSS rules and its own `<head>`
     metadata by wrapping what the traits listed before it produced, so mixing them nests them
     in the order they are listed, and independent features never collide. The result is a
@@ -117,7 +117,7 @@ entry .Archetype   the base of every page: its content, title, direction, styles
             import soundness.*
             import htmlDoms.whatwg.*
 
-            class Guide extends Archetype, Headline(t"Guide"), Mainstay, Masthead, StandardMetadata(t"A guide"):
+            class Guide extends Archetype, Headline(t"Guide"), Mainstay, Masthead, Archetype.StandardMetadata(t"A guide"):
               def content: Html of (? <: Flow) = P("The guide")
               override def masthead: Html of (? <: Flow) = Strong("Example Site")
               override def stylesheetUrl: Optional[Text] = t"/site.css"
@@ -202,6 +202,51 @@ entry .Archetype   the base of every page: its content, title, direction, styles
   entry #document   the page as a `Document[Html]` with a leading doctype; final
       The form served over HTTP and streamed by `.streamable`: the doctype, then the
       `<html>` element `html` renders.
+
+  entry .StandardMetadata   the metadata nearly every page wants: a description and a responsive viewport
+      `Archetype.StandardMetadata(description)` extends `Archetype.Viewport` and adds a `<meta name="description">`
+      from its parameter, so a page mixes in one trait instead of wiring each element. Add
+      `Archetype.Keywords`, `Archetype.Author`, `Archetype.Favicon`, `Archetype.Canonical` and `Archetype.ThemeColor` alongside it as needed.
+
+      ```scala
+      import soundness.*
+      import htmlDoms.whatwg.*
+
+      class Landing extends Archetype, Hero(t"Build pages from parts"),
+          Archetype.StandardMetadata(t"Pages composed from archetypes"), Archetype.Author(t"William Shakespeare"),
+          Archetype.Keywords(t"scala", t"html"), Archetype.Favicon(t"/icon.png"),
+          Archetype.Canonical(t"https://example.com/"), Archetype.ThemeColor(t"#336699"):
+        override def pageTitle: Text = t"Example"
+        def content: Html of (? <: Flow) = P("Welcome aboard")
+
+      Landing().html
+      ```
+
+  entry .Favicon   adds a `<link rel="icon">` to the head
+      `Archetype.Favicon(href)` takes the icon's address as `Text` — a path such as `t"/icon.png"` as
+      readily as a URL — through the `urlText` given.
+
+  entry .ThemeColor   adds a `<meta name="theme-color">` to the head
+      `Archetype.ThemeColor(color)` takes the color as CSS color text, such as `t"#336699"`.
+
+  entry .Viewport   adds a responsive `<meta name="viewport">` to the head
+    detail
+        The directive is `#viewport`, `width=device-width, initial-scale=1` unless overridden.
+        `Archetype.StandardMetadata` extends this trait.
+    entry #viewport   the viewport directive, `width=device-width, initial-scale=1` by default
+
+  entry .Canonical   adds a `<link rel="canonical">` to the head
+      `Archetype.Canonical(href)` takes the canonical address as `Text`, through the `urlText` given.
+
+  entry .Keywords   adds a `<meta name="keywords">` to the head, from the trait parameters
+      `Archetype.Keywords(words*)` joins the words with `, ` as the element's content.
+
+  entry .Description   adds a `<meta name="description">` to the head
+      `Archetype.Description(text)` contributes the description element and nothing to the body.
+      `Archetype.StandardMetadata` supplies the same together with a viewport.
+
+  entry .Author   adds a `<meta name="author">` to the head
+      `Archetype.Author(name)` contributes the author element and nothing to the body.
 
 entry .Headline   sets the document title and prepends a top-level heading
   detail
@@ -426,51 +471,6 @@ entry .Hero   a prominent banner introducing the page, headed by the trait param
   entry #heroBanner   the rendered banner, a `<section>`; protected, override to restructure it
   entry #heroStyles   this feature's rules, padding and centered text; protected, override to restyle it
 
-entry .Description   adds a `<meta name="description">` to the head
-    `Description(text)` contributes the description element and nothing to the body.
-    `StandardMetadata` supplies the same together with a viewport.
-
-entry .Viewport   adds a responsive `<meta name="viewport">` to the head
-  detail
-      The directive is `#viewport`, `width=device-width, initial-scale=1` unless overridden.
-      `StandardMetadata` extends this trait.
-  entry #viewport   the viewport directive, `width=device-width, initial-scale=1` by default
-
-entry .Keywords   adds a `<meta name="keywords">` to the head, from the trait parameters
-    `Keywords(words*)` joins the words with `, ` as the element's content.
-
-entry .Author   adds a `<meta name="author">` to the head
-    `Author(name)` contributes the author element and nothing to the body.
-
-entry .ThemeColor   adds a `<meta name="theme-color">` to the head
-    `ThemeColor(color)` takes the color as CSS color text, such as `t"#336699"`.
-
-entry .Favicon   adds a `<link rel="icon">` to the head
-    `Favicon(href)` takes the icon's address as `Text` — a path such as `t"/icon.png"` as
-    readily as a URL — through the `urlText` given.
-
-entry .Canonical   adds a `<link rel="canonical">` to the head
-    `Canonical(href)` takes the canonical address as `Text`, through the `urlText` given.
-
-entry .StandardMetadata   the metadata nearly every page wants: a description and a responsive viewport
-    `StandardMetadata(description)` extends `Viewport` and adds a `<meta name="description">`
-    from its parameter, so a page mixes in one trait instead of wiring each element. Add
-    `Keywords`, `Author`, `Favicon`, `Canonical` and `ThemeColor` alongside it as needed.
-
-    ```scala
-    import soundness.*
-    import htmlDoms.whatwg.*
-
-    class Landing extends Archetype, Hero(t"Build pages from parts"),
-        StandardMetadata(t"Pages composed from archetypes"), Author(t"William Shakespeare"),
-        Keywords(t"scala", t"html"), Favicon(t"/icon.png"),
-        Canonical(t"https://example.com/"), ThemeColor(t"#336699"):
-      override def pageTitle: Text = t"Example"
-      def content: Html of (? <: Flow) = P("Welcome aboard")
-
-    Landing().html
-    ```
-
 entry .Dashboard   a dashboard view: a brand in the masthead and cards in a responsive grid
   detail
       An archetype composed from `Mainstay` and `Masthead`. It titles the document after
@@ -506,6 +506,6 @@ entry .urlText   lets a `Text` be given where honeycomb wants a URL attribute, s
     The `Text is Attributive to Whatwg.Url` given, at the package's top level and exported
     to the `soundness` umbrella. honeycomb types `href` as a URL attribute and accepts an
     `HttpUrl` or anything abstractable to one, but a favicon or canonical address is
-    naturally an arbitrary path such as `/icon.png`, so `Favicon` and `Canonical` take
+    naturally an arbitrary path such as `/icon.png`, so `Archetype.Favicon` and `Archetype.Canonical` take
     `Text` and this given passes it through unchanged. It is in scope with
     `import soundness.*`; outside the umbrella, import it by name.
