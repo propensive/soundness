@@ -1,0 +1,185 @@
+jiku 2 language
+
+@ 0 8 0 13ad106bd61f186d09c6708d00f3e519
++     Z tekstu do wartości prowadzą dwie drogi. **Dekoder wierszy** buduje `Dsv` dla każdego
++     wiersza i dekoduje go przez `Decodable in Dsv`, które derywuje każdy typ produktu; przy
++     strategii kumulującej zgłasza każdą złą komórkę, każdą z fokusem na `Sheet.Cell`. **Parser
++     bezpośredni** odczytuje typ, który ma `Dsv.Parsable`, wprost z wielokrotnie używanego bufora
++     wiersza parsera, nie budując żadnego `Dsv`; to szybka ścieżka dla dużych plików. Tryby
++     `codecs` (`codecs.direct`, `codecs.derived`, `codecs.strict`) wybierają między nimi tak samo
++     jak dla każdego innego formatu. Plik zbyt duży, by trzymać go w pamięci, odczytuje się przez
++     `rows` albo `rowsOf` na strumieniu znaków, który daje po jednym wierszu.
+
+@ 0 4 0 19d65b86ad7b5f9e1c1ec03417937b2c
++       Prymitywne dekodery komórek nie przerywają przy złej komórce: zgłaszają `Dsv.Error` i
++       kontynuują z wartością zastępczą, więc gdy wiersz dekoduje się do produktu przy
++       strategii kumulującej (`Validate[…, Sheet.Cell]`), zgłaszana jest każda niepoprawna lub
++       brakująca komórka, każda z fokusem na `Sheet.Cell` swojej kolumny, a nie tylko pierwsza.
+
+% 0 1 0 15d95f305756d2db055618a7d945de9b
+
+@ 0 34 0 0c8f7988eb6e51660724f5f3c513267f
++   entry .apply   tworzy wiersz z jego komórek, podanych jako argumenty albo jako `Iterable[Text]`
++       `Dsv(t"a", t"b")` i `Dsv(cells)` tworzą wiersz bez nazw kolumn. Wiersz z nazwami kolumn
++       powstaje z parsowania w formacie z nagłówkiem albo z konstruktora klasy case,
++       `Dsv(data, columns)`.
++   entry .optionalDecodable   dekoduje pole `Optional`: brakująca komórka to `Unset`, obecną dekoduje typ wewnętrzny
++       Wiersz bez komórek – zbyt krótki wiersz pozycyjny albo kolumna nagłówka, której wiersz
++       nie ma – dekoduje się do `Unset`; obecną komórkę, nawet pustą, dekoduje `Decodable in
++       Dsv` typu wewnętrznego. Obie odpowiedzi są politykami wybieranymi w `optionalityOptions`:
++       ścisłe `Decodable.Absence in Dsv` zgłasza `Dsv.Error.Reason.Absent` dla brakującej
++       komórki, a tolerancyjne `Decodable.Fault in Dsv` odczytuje komórkę odrzuconą przez
++       dekoder wewnętrzny jako `Unset`. Domyślnie brak jest tolerancyjny, a usterki ścisłe.
++       Wymaga `Dsv.Format` i `Tactic[Dsv.Error]`.
++   entry .encoder   zapisuje dowolny typ, który jest `Encodable in Text`, jako wiersz z jedną komórką
++   entry .int   dekoduje pierwszą komórkę wiersza jako `Int`, zgłaszając `Dsv.Error` i kontynuując, jeśli się nie da
++       Jak każdy prymitywny dekoder komórek: brakująca komórka zgłasza
++       `Dsv.Error.Reason.Absent`, a nieparsowalna `Dsv.Error.Reason.Unparseable(cell, t"Int")`,
++       każda przez `raise`, więc strategia kumulująca zbiera błąd, a dekodowanie trwa dalej z
++       `0`. Wymaga `Dsv.Format` i `Tactic[Dsv.Error]`.
++   entry .long   dekoduje pierwszą komórkę wiersza jako `Long`, zgłaszając `Dsv.Error` i kontynuując, jeśli się nie da
++   entry .double   dekoduje pierwszą komórkę wiersza jako `Double`, zgłaszając `Dsv.Error` i kontynuując, jeśli się nie da
++   entry .float   dekoduje pierwszą komórkę wiersza jako `Float`, zgłaszając `Dsv.Error` i kontynuując, jeśli się nie da
++   entry .boolean   dekoduje pierwszą komórkę wiersza jako `Boolean`: akceptowane są tylko `true` i `false`
++       Każdy inny tekst, w tym `TRUE` czy `1`, zgłasza `Dsv.Error.Reason.Unparseable`, a
++       dekodowanie trwa dalej z `false`.
++   entry .text   dekoduje pierwszą komórkę wiersza jako `Text`; zgłasza `Dsv.Error` tylko wtedy, gdy komórki brakuje
++   entry .string   dekoduje pierwszą komórkę wiersza jako `String`; zgłasza `Dsv.Error` tylko wtedy, gdy komórki brakuje
++   entry .decodableDerivation   derywuje dekoder wierszy dla dowolnego typu produktu, przydzielając kolejno komórki jego polom
++       Każde pole zajmuje tyle komórek, ile wynosi jego span (`Spannable`): jedną dla
++       pola, które jest `Decodable in Text`, a sumę spanów własnych pól dla zagnieżdżonej
++       klasy case. W formacie z nagłówkiem każde pole jest natomiast odnajdywane po kolumnie o
++       własnej nazwie, pisanej dokładnie tak jak pole, a pole, którego kolumny brakuje,
++       otrzymuje pusty wiersz, więc pole `Optional` jest `Unset`. Przy strategii kumulującej
++       każde pole dekoduje się wewnątrz `focus(Sheet.Cell(…))`, a rekord jest konstruowany dopiero
++       wtedy, gdy każde pole zdekodowało się bez błędów.
+
+@ 0 10 0 0ef31d76ff560dc81e099b71864074f0
++         Nie do bezpośredniego użytku: wywołuje ją given `Dsv.decodableDerivation`. Przechodzi
++         przez pola raz, dekodując każde z jego spanu (albo, przy nagłówku, z jego nazwanej
++         kolumny), a przy strategii kumulującej nadaje każdemu fokus na `Sheet.Cell` i buduje rekord
++         dopiero wtedy, gdy każde pole się powiodło.
++     entry .DsvProductDecoder   `Decodable in Dsv` wytwarzane przez derywację, opakowujące jej funkcję dekodującą
++       entry #Self   dekodowany typ produktu
++       entry #Form   postać, z której się dekoduje: `Dsv`
++       entry #decoded   dekoduje wiersz do produktu
++     entry .conjunction   makro, które derywuje dekoder wierszy dla produktu
++   entry .EncodableDerivation   derywacja produktu dla `Encodable in Dsv`, stojąca za `Dsv.encodableDerivation`
+
+@ 0 8 0 07f2d9f8404b5bff1311db48991406d1
++         Błąd `↯/s.83.1`, z podkodem wynikającym z `#reason`. Niepowodzenie **parsowania**, czyli
++         cudzysłów znaleziony po początku komórki bez cudzysłowu, brzmi _could not parse row data
++         at row `row`, column `column` because a quote was found after the start of a cell_ i
++         niesie wiersz i kolumnę numerowane od 1 oraz przesunięcie znakowe w danych wejściowych.
++         Niepowodzenie **dekodowania** brzmi _could not decode the cell because the cell was
++         absent_ albo _because the value `value` could not be parsed as `expected`_; jego
++         pozycja nie znajduje się w samym błędzie (`#row` i `#column` to `Prim`, `#offset` to
++         `0`), lecz w fokusie `Sheet.Cell`, który zapisuje razem z nim strategia kumulująca.
+
+@ 0 16 0 186e6081f1fe9f8f087105129b83330d
++           `MisplacedQuote` (podkod 1) to niepowodzenie parsowania: znak cudzysłowu znaleziony
++           po początku komórki bez cudzysłowu. `Absent` (2) to niepowodzenie dekodowania komórki,
++           której wiersz nie ma. `Unparseable(value, expected)` (3) to niepowodzenie dekodowania
++           komórki, której tekstu, `value`, nie dało się odczytać jako typu nazwanego przez
++           `expected`.
++       entry #number   podkod przyczyny, który następuje po numerze błędu 364
++     entry .apply   tworzy błąd fazy dekodowania z formatu i przyczyny, bez pozycji
++         Pozycję wypełniają wartości zastępcze (`Prim`, `Prim`, `0`), ponieważ pozycję dekodera
++         niesie `Sheet.Cell`, na który ma on fokus.
++     entry #format   `Dsv.Format`, w którym odczytano dane
++     entry #reason   `Dsv.Error.Reason` niepowodzenia
++     entry #row   wiersz niepowodzenia parsowania, numerowany od 1; `Prim` dla niepowodzenia dekodowania
++     entry #column   kolumna niepowodzenia parsowania, numerowana od 1; `Prim` dla niepowodzenia dekodowania
++     entry #offset   przesunięcie znakowe (w jednostkach kodu UTF-16) niepowodzenia parsowania w zdekodowanym tekście; `0` dla niepowodzenia dekodowania
++         Przesunięcie bajtowe nie jest dostępne: parser odczytuje tekst, który został już
++         zdekodowany z bajtów.
++   entry .Format   konwencje formatu z ogranicznikami: wiersz nagłówka, ogranicznik, znaki cudzysłowu i escapowania
+
+@ 0 6 0 056c5e0f30a00e90189fd832ed8956f9
++     entry #transform   odwzorowuje nazwę składowej na tekst nagłówka, do którego ma pasować
++   entry #data   komórki wiersza, po kolei
++   entry #columns   indeks każdej kolumny według jej nazwy, gdy dane miały nagłówek; w przeciwnym razie `Unset`
++   entry #as   dekoduje wiersz jako typ, który jest `Decodable in Dsv`, na przykład dowolną klasę case
++       Wymaga `Tactic[Dsv.Error]` i kumuluje przez `Foci[Sheet.Cell]` w zasięgu, który jest
++       domyślny, chyba że dostarcza go strategia kumulująca, taka jak `Validate[…, Sheet.Cell]`.
+
+@ 0 31 0 00ce1fd10ae5d00d05726f8e16003fc3
++   entry .aggregable   odczytuje tekst jako `Sheet` w `Dsv.Format` w zasięgu
++       Given stojący za `read[Sheet]`. Komórki w cudzysłowie mogą zawierać ogranicznik,
++       podziały wiersza i podwojone cudzysłowy, a także rozciągać się na kilka porcji
++       strumienia. W formacie z nagłówkiem pierwszy wiersz jest brany jako nazwy kolumn: nie
++       należy do `#rows`, `Dsv#columns` każdego wiersza odwzorowuje nazwy na indeksy, a
++       `#columns` arkusza je wymienia. Wymaga `Tactic[Dsv.Error]`, przez który cudzysłów
++       znaleziony po początku komórki bez cudzysłowu jest zgłaszany jako
++       `Dsv.Error.Reason.MisplacedQuote`.
++   entry .showable   przedstawia arkusz jako tekst z ogranicznikami w `Dsv.Format` w zasięgu, jedna linia na wiersz
++       Wiersze łączy się znakiem nowego wiersza, bez końcowego; każdy wiersz jest przedstawiany
++       tak, jak przedstawia go `Dsv.showable`, z cudzysłowem tylko w komórkach, które go
++       potrzebują. Nagłówek nie jest zapisywany: `#columns` arkusza nie są przedstawiane.
++   entry .streamable   przedstawia arkusz jako strumień tekstu, jeden wiersz i znak nowego wiersza na porcję
++       Wymaga `Dsv.Format`. Dzięki temu arkusz można zapisać do dowolnego ujścia, które przyjmuje
++       strumień `Text`.
++   entry .inspectable   diagnostyczne przedstawianie formatu, nazw kolumn i komórek arkusza, niewymagające formatu
++       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: każda komórka
++       inspekcjonowana jako `Text`, więc komórki zawierającej ogranicznik nie można wziąć za dwie,
++       jak w przedstawianiu przez `show`.
++   entry .tabular   renderuje arkusz jako tabelę `escritoire`, z kolumną na każdą nazwę nagłówka albo pozycję
++       Kolumny to `#columns` arkusza, jeśli je ma, a w przeciwnym razie liczby `1`, `2`, … aż do
++       szerokości pierwszego wiersza; każdą kolumnę można zwinąć, a komórka, której wiersz nie
++       ma, jest pusta.
++   entry .abstractable   wysyła arkusz jako treść HTTP, jako `text/csv` albo `text/tab-separated-values` dla ogranicznika będącego tabulatorem
++       Wymaga `Codepage` do zakodowania tekstu i `Dsv.Format`; typ mediów jest wybierany na
++       podstawie ogranicznika własnego `#format` arkusza.
++   entry #rows   wiersze, po kolei, każdy jako `Dsv`; nie ma wśród nich wiersza nagłówka
++   entry #format   `Dsv.Format`, w którym sparsowano arkusz, albo `Unset` dla arkusza zbudowanego ręcznie
++   entry #columns   nazwy kolumn z wiersza nagłówka, po kolei; `Unset`, jeśli dane nie miały nagłówka
++   entry #as   dekoduje każdy wiersz jako typ, który jest `Decodable in Dsv`, do `List`
++       Wymaga `Tactic[Dsv.Error]` i `Foci[Sheet.Cell]`, który jest domyślny, chyba że dostarcza go
++       strategia kumulująca.
+
+@ 0 1 0 0d240d56d5c2a52407bb75ea66fced44
++   entry .Cell   pozycja dekodowanej komórki: fokus, z którym zapisywany jest każdy skumulowany `Dsv.Error`
+
+% 1 1 0 0b9f8145d77074b3143d489c891d30e4
+
+@ 0 4 0 0d8982116af0ea120d9705ee924b1b89
++         Gdy wiersz dekoduje się do produktu przy strategii kumulującej, każde pole dekoduje się
++         wewnątrz `focus(Sheet.Cell(…))`, więc każdy błąd zebrany przez strategię przychodzi z
++         `Sheet.Cell` kolumny, w której go znaleziono. `Validate[…, Sheet.Cell]` nazywa go typem fokusu,
++         a jego handler odczytuje go jako `prior`.
+
+% 2 2 0 021ab547517179341d5316adc95c4461
+
+% 0 1 0 1d74aa1ef1d7a0400e9646bad29a9d5a
+
+% 0 1 0 17534543806f1be102a0a2171760f90b
+
+% 0 1 0 0043b54b07bc81c105559a4a6c10e9c6
+
+% 0 1 0 1f5648813b7ce4f816bd10bb31c20a5d
+
+% 0 1 0 0267e0cc8b4d15151a0137a0d35ebbee
+
+% 0 1 0 000665182073856f00ecb0c76ce41cdd
+
+% 0 1 0 00d68fa3bcb33a690475f9bffd022167
+
+% 0 1 0 02b8abfa9e57deff155676a6870181e6
+
+% 0 1 0 18d0c33675ba446d063d4a40f8b2bd9b
+
+% 0 1 0 1fc38eb58fce8d740c7009363e0e47d3
+
+% 0 1 0 0818110c1e4ccb0c1ecc99ae667d9d07
+
+% 0 1 0 06a136e7bb2463ed1439901a3260dd69
+
+% 0 1 0 0247f4ea798fc2e91d119dddd206085a
+
+% 1 1 0 03b93ea5e71b8de214913db94990fceb
+
+% 0 1 0 06408fb7ea9a644f0bc18c82b50523f4
+
+@ 0 2 0 1b68765e319dad4d09127798bd151b5d
++     entry #ordinal   wiersz komórki; derywowany dekoder, który widzi jeden wiersz, zawsze zapisuje `Prim`
++     entry #column   nazwa dekodowanego pola, która przy nagłówku jest nazwą kolumny

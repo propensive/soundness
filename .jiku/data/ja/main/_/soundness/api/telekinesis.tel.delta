@@ -1,0 +1,102 @@
+jiku 2 language
+
+@ 0 21 0 12398481777c779f13b895d4aa7de9f1
++     - `telekinesis.core` — モデル（`Http` とその中のすべて）、型クラス `Postable`、`Receivable`、`Servable`、`Fetchable`、`Directive`、拡張メソッド `fetch` と `submit`、`Auth`、`Cookie`、`Session`、`Context`、`Parameter`、`Submission`、`Connect.Error`、そして選択パッケージ `httpRedirections`、`queryParameters`、`construables`。プラットフォームに依存しない。クライアントのロジック（リダイレクト、ログ）はここにあり、ワイヤ上の処理は `Http.Backend` に委ねる。
++     - `telekinesis.forms` — `Orchestrate`/`orchestrate` と `Submission#form`。honeycomb の HTML と legerdemain のウィジェットで描画されるフォームの往復。
++     - `telekinesis.sockets` — `httpBackends.soundnessHttp`。coaxial のソケットの上で HTTP/1.1 のワイヤコーデックを直接話すバックエンドであり（JVM と Scala Native）、keep-alive の接続をプールする。JVM ではその `https` の経路が ALPN によって HTTP/2 をネゴシエートする。
++     - `telekinesis.jvm` — `java.net.http` の上の `httpBackends.javaNetHttp` と、Unix ドメインソケットのクライアント（`udsFetchable`、`udsHttpClient`、`requestTransmissible`）。
++     - `telekinesis.http2` — HTTP/2 の層（JVM のみ）。`Connection`、`Stream`、`Frame`、`Event`、`Error` を持つ `Http2`、`Hpack` と `Hpack.Huffman` のコーデック、`Http2.FrameReader` と `PseudoHeaders`、`Http.Session` の実装、そして URL の上でセッションを開く `httpUrlSessional` given（`url.session: session ?=> …`）。それぞれに専用のページがある。
++     - `telekinesis.wasi` — `httpBackends.wasiHttp`（Wasm コンポーネントのための `wasi:http` の上のバックエンド）、そこから配信するための `WasiHttpServer`、そして `wasiApis.wasiHttpApi`。
+
+@ 0 3 0 0b96cc78725a1947041db3a231c9d743
++       `Connection#fetch` は `Http.Request` に対してこれをすべて行い、`Http2.FrameReader` と `Hpack#decode` は受信側でその逆を行う。
++       サーバープッシュはサポートされておらず（クライアントの `SETTINGS` がそれを無効にする）、相手からの `PUSH_PROMISE` は無視される。
+
+% 0 1 0 0bf6445870655bc9022ad6be00a1268b
+
+@ 0 3 0 010e6706becc74630c916ea348bd0574
++         プロトコルを手で話すプログラムは、`Duplex` 上で `frame.serialize` を送り、`Http2.FrameReader` で読む。`Http2.FrameReader` は、ソケットの任意のチャンクからフレームを組み立て直す。
++     refer telekinesis.Http2.FrameReader
+
+@ 0 6 0 18c4044cdefe9adb165d67fb0338f816
++         _the HTTP/2 operation failed because `reason`_。
++         `Frame.decode`、`Http2.FrameReader`、`Hpack#decode`、`Hpack.Huffman.decode`、`PseudoHeaders` によって `Tactic[Http2.Error]` を通じて発生し、`Connection#fetch` によってそれが駆動するやり取りについて発生する。
++         接続のリーダーデーモンの中では、このエラーは外に出るのではなく、その一つの接続を破棄する。`https` のセッションはこれを `Connect.Error` として報告する。
++     entry .Reason   HTTP/2 の操作が失敗した理由
+
+@ 0 1 0 11a6b036de3b81b209fa87cbf7ae8608
++   entry .FrameReader   任意のチャンクで届くバイトストリームから、完全な HTTP/2 フレームを組み立て直す
+
+% 1 1 0 0b4d532ed3d1414d1413ff68b09cd659
+
+@ 0 6 0 02144de27d18ad9f012572d78bc15d42
++         ソケットはネットワークが作るどんなチャンクでもバイト列を届け、一つのフレームがいくつかのチャンクにまたがることも、一つのチャンクを共有することもある。
++         `Http2.FrameReader(source)` は `Stream[Data] over Credit`（`Duplex` の `source`）の所有権を受け取り、読んだものをバッファーに入れ、フレームの 9 バイトのヘッダーとその宣言されたペイロードの両方が揃うまで補充する。したがって `#next` は一度に一つのデコード済みの `Frame` を返し、ストリームが正常に終わると `Unset` を返す。
++         これは接続の唯一のリーダーであり、パーサーと同じく、与えられたエンドポイントを消費する、状態を持つ排他的なケイパビリティである。
+
+% 2 5 0 13dcfa7f6a5687a31dcb824b9d179af4
+
+% 0 1 0 1af377cf427d04a01bf539b3a1d5240d
+
+% 0 1 0 0292c6a24cb5b4791c166199934b71ba
+
+% 0 1 0 00c5c1b28c6eb62517d4c9fc52c923d3
+
+% 0 1 0 07dd5f9f0580c3350c898747079b734c
+
+% 0 1 0 090d55d0796e0e8906802d8324516041
+
+% 0 1 0 1f252264b56b93b614cef38cfdbd3ce4
+
+% 0 1 0 06458c105182e47b14eadb104267ed4b
+
+% 0 1 0 15b6057fd5925005132ffe8f9debfe0d
+
+% 1 1 0 067815a0f753711417dfe433d921bcd8
+
+@ 0 2 0 0b109665791f4ebe03f5840038b38ec5
++         サーバーは、最初の `#next` の前に `#expectPreface` でクライアントの 24 バイトの接続プリフェイスを読む。
++         スコープに `Buffering` がなければならず、それが読み込みの大きさを決める。
+
+% 0 1 0 0d325f06f672279e04294c56eb832569
+
+% 1 1 0 18b699073af7832707a24e648a960123
+
+@ 0 14 0 050adbc9209f707b03ba2bae341f6a95
++     entry .apply   プルのエンドポイントの上のリーダー。そのエンドポイントを消費する：`Http2.FrameReader(duplex.source)`
++         エンドポイントを `consume` で受け取るので、呼び出し側は自分でそれを使うことを諦める。リーダーがその唯一の読み手になる。
++         スコープに `Buffering` を必要とする。
++         結果は `Http2.FrameReader^`、新しい排他的なケイパビリティである。
++     entry #expectPreface   最初のフレームの前に接続プリフェイスを消費して検査する
++         `reader.expectPreface(preface)` は、ちょうど `preface.length` バイトを読んで比較する。一致しないか、その途中でストリームが終わると、`Protocol` の理由 _bad connection preface_ を持つ `Http2.Error` を発生させる。
++         サーバーの役割での新しい接続の最初の読み込みであり、クライアントのプリフェイスは `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n` である。
++         更新メソッドである。
++     entry #next   次の完全なフレーム。ストリームが正常に終われば `Unset`
++         フレームヘッダーとその宣言されたペイロードがバッファーに揃うまで、エンドポイントを補充しながらブロックし、それから `Http2.Frame.decode` でデコードする。
++         ヘッダーの後、ペイロードが揃う前にストリームが終わると、理由 `Truncated` を持つ `Http2.Error` を発生させる。フレームの間でストリームが終われば `Unset` である。
++         `Tactic[Http2.Error]` を必要とする。
++         更新メソッドである。
+
+% 0 1 0 0e6ce9683d37dd500542c0ac7cd5a9b0
+
+@ 0 5 0 18ccf04cae4cd38a1d948728e4b25260
++   entry .Huffman   HPACK のハフマン符号：ヘッダーブロックの文字列を圧縮・展開する
++     detail
++         RFC 7541 Appendix B の標準符号であり、256 個のバイト値と文字列終端の記号を対象とする。
++         `Hpack` は、生のバイト列より短くなるすべての名前と値にこれを使う。
++         プログラムがこれを直接必要とするのは、HPACK を手で話すときだけである。
+
+% 0 4 0 193ad241936ab69c163ca7ec52f37442
+
+@ 0 12 0 1338317684faca050c9600b188f76504
++         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                        // t"www.example.com"
++         ```
++     refer telekinesis.Hpack
++     entry .encode   バイト列をハフマン符号化し、最後のバイトを 1 のビットでパディングする
++         最上位ビットが先であり、RFC が求めるとおり、最後の不完全なバイトは文字列終端の記号の先頭のビットでパディングされる。
++         失敗することはない。
++     entry .decode   ハフマン符号化された文字列をバイト列に戻す
++         ビットを符号表と照らし合わせながらたどり、末尾のパディングを受け入れて捨てる。
++         `Tactic[Http2.Error]` を必要とし、どの記号にもマッチしない 30 ビットを超える連続や、8 ビット以上であるかすべてが 1 ではないパディングに対しては、理由 `BadHuffman` で発生する。
++         デコーダーはビットごとに表を線形に走査するので、正しいが速くはない。

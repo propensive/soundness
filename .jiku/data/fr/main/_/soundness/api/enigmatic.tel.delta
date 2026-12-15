@@ -31,3 +31,47 @@ jiku 2 language
 +   detail
 +       `cleartext.length` plutôt que `summon[Cleartext].length`, à la manière du `monitor` de
 +       parasite. N'a de sens qu'à l'intérieur d'un bloc `Password#uncloak`.
+
+@ 0 3 0 0bb535be29cf03d10739cd5968e76ce2
++       `encrypt` et `sign` exigent un `Permit[Weakness[cipher]]` ; `decrypt` et `verify` le
++       `Permit.Processing`, plus faible, si bien que `cryptoPermits.permitLegacyCrypto`
++       permet de lire d'anciennes données sans en écrire davantage.
+
+@ 0 1 0 0ed6d2a03a1369411d056cadf73e9a6b
++     detail
++         `key.public.verify(value, signature)` ; exige un
++         `Permit.Processing[Weakness[cipher]]`.
+
+@ 0 4 0 11c09720df1d8c5d02a4c5c0c5cff02c
++     detail
++         Exige le given de l'algorithme et un `Permit.Processing[Weakness[cipher]]`. `false`
++         pour une signature d'un contenu différent, issue d'une clé différente, sous un
++         `Signature.Digest` différent de celui dans la portée, ou trop corrompue pour être
++         décodée. La valeur est encodée avec son `Encodable in Data`, comme `PrivateKey#sign`
++         l'a encodée.
+
+@ 0 10 0 19a1d055fe3015e50c0e31adcc8300a0
++   detail
++       Deux extensions partageant un même nom. Sur une `Data`, `data.decrypt[T]` déchiffre
++       la valeur entière (en lisant l'IV initial lorsque le mode en utilise un) et décode
++       le texte clair en n'importe quel type `Decodable in Data` — `decrypt.as[Text]`, avec
++       un décodeur de `Text` dans la portée — pour tout algorithme `Encryption`. Sur un
++       `(Stream[Data] over Credit)^`, c'est un déchiffrement paresseux du cadrage IV puis
++       texte chiffré pour un `BlockCipher`, qui produit le texte clair au fur et à mesure
++       qu'il devient disponible ; elle exige un `Buffering`. Chacune prend le
++       `Decryptor[cipher]` du `uncloak` englobant, le given de l'algorithme, et un
++       `Permit.Processing` pour la `Weakness` et l'`Authentication` de l'algorithme, si bien
++       que lire d'anciennes données n'exige que `cryptoPermits.permitLegacyCrypto` pour
++       l'algorithme et le permis pour le non-authentifié pour le mode.
+
+@ 0 8 0 09dc7d7bd27dba7a1c5caf72ec57c249
++     detail
++         `certificate.verify(issuer)` réencode le `TBSCertificate` et vérifie la chaîne de
++         bits de la signature par rapport à `issuer` avec le `verify` de l'algorithme ; pour
++         un certificat autosigné, l'émetteur est sa propre clé. Elle exige le given `cipher &
++         Signing` et un `Permit.Processing[Weakness[cipher]]`. Pour un schéma qui prend un
++         condensé (RSA, ECDSA), le condensé utilisé est le `Signature.Digest` dans la portée,
++         et non celui que nomme l'identifiant d'algorithme du certificat ; les deux doivent
++         donc concorder ; ML-DSA et Ed25519 n'ont pas de condensé sur lequel concorder. Un
++         certificat qui n'a pas la structure à trois éléments d'un certificat signé, un
++         certificat altéré, ou un certificat signé par une autre clé, donne `false`.

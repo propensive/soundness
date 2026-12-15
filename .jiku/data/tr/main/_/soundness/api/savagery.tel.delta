@@ -1,0 +1,72 @@
+jiku 2 language
+
+% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
+
+@ 0 7 0 19348d214a9ab58b183e0739500bd495
++     Şekiller `Svg.Rectangle`, `Svg.Ellipse` (ve bir tane oluşturan `Svg.Circle`), `Svg.Outline`,
++     `Svg.Polyline`, `Svg.Lettering` ve `Svg.Group`'tur; hepsi birer `Svg.Figure`'dır; her biri bir `id`
++     (bir `Svg.Id`), türlendirilmiş bir CSS `style` ve bir `transforms` listesi taşıyabilir. Bir `Svg.Lettering`'in `font`'u bir
++     `Font in Web`'dir; bu yalnızca kapsamda tedariki bulunan bir yazı tipi için vardır; böylece metni
++     taşıyan `Svg`, yazı tipini kullanılabilir kılan `@font-face`'i de taşır.
++     Tanımlar `Svg.Def`'lerdir — `Svg.Stop`'lardan oluşan bir `Svg.LinearGradient` — ve bir `Svg`, tanımları
++     ve şekilleri bir boyut, bir `unit` ve bir `viewBox` ile bir araya getirir.
+
+% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+
+@ 0 2 0 129ff604f4126afd0f54ad29d9174b4c
++         `Svg.LinearGradient(id, stops*)`; burada her `Svg.Stop`, `[0, 1]` aralığında bir konum ve
++         herhangi bir `Chromatic` türünde bir renktir. Ayrıştırılan gradyanların durakları `Color in Srgb`'dir.
+
+% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+
+% 0 1 0 19e587a7f1c6d8910b3282c007398da0
+
+@ 0 3 0 0fd063b6c5c69a490d0631b040725757
++         `angle` değer üzerinde tutulur ama henüz öğeye yazılmaz: bir elips
++         `cx`, `cy`, `rx` ve `ry` ile (ya da `#circle` doğru olduğunda bir `<circle>` olarak `r` ile) işlenir. `Svg.Circle`
++         eşit yarıçaplı ve sıfır açılı bir tane oluşturur; ayrıştırılan bir `<circle>` da bir `Ellipse`'tir.
+
+% 0 1 0 1e2e637ec21b47330c1f2af10273408f
+
+@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
++   entry .Circle   yarıçapları eşit bir `Ellipse` oluşturur: bir `<circle>`
++     detail
++         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)`, her iki yarıçapı da
++         verilen yarıçap olan ve açısı sıfır olan bir `Svg.Ellipse`'tir. `Svg.Circle` türü yoktur: şekiller üzerindeki
++         bir eşleme, `circle` değeri doğru olan bir `Svg.Ellipse` görür.
+
+% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
+
+@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
++         Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
++         Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
++         ```
++     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`: o yarıçaptaki elips
+
+@ 0 1 0 041f6ee14b254fcc09baa47bc1128793
++   entry .Stop   bir gradyanın renk durağı: `[0, 1]` aralığında bir konum ve herhangi bir `Chromatic` türünde bir renk
+
+% 1 1 0 028a353d0849c6ce0501623f21fa9d39
+
+@ 0 4 0 0770b2438995153c10af3c584ed87204
++         `Svg.Stop(offset, color)`; burada konum bir cardinality `0.0 ~ 1.0`'dır — sınırlı bir sayı,
++         bu yüzden aralık dışındaki bir konum derlenmez — ve renk, `WebColors` değeri ya da bir `Srgb` gibi
++         `Chromatic` örneği olan herhangi bir türdür. `stop.in[Xml]` olarak işlendiğinde
++         renk altı onaltılık basamaktır.
+
+% 2 2 0 105e74a827aac3ff16bb78bdff518868
+
+@ 0 1 0 00e4d92fb138a71e17484b0c773c2f01
++         Stop(0.25, WebColors.White).in[Xml].show   // <stop offset="0.25" stop-color="#ffffff"/>
+
+% 1 1 0 17d5b2409cb8aac913d51140650f3ef1
+
+% 0 1 0 06e140bf460ac1bb139f3ae05a9657cf
+
+@ 0 6 0 1e69b519f5b7e88e0a88430b57586c02
++     entry .encodable   rengi `#rrggbb` olan bir `<stop>` öğesi, `stop.in[Xml]` olarak
++         Çıplak bir parametre üzerinden değil `stop <: Stop[color]` olarak sınırlandırılmıştır, bu yüzden
++         xylophone'un her şeyi yakalayan XML kodlayıcısından daha özgüldür.
++     entry #offset   durağın gradyan boyunca bulunduğu yer, `0.0`'dan `1.0`'a
++     entry #color   renk
++     entry #chromatic   oluşturma sırasında yakalanan, renk türünün `Chromatic` örneği

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 2 0 100a258910a5a7f21ae25d6a74be12aa
++ `log` liefert die Commits als Liste, die neuesten zuerst. Jeder ist ein `Git.Commit` mit Hash, Autor,
++ Eltern und Nachricht. Die Liste ist `Stale`, da sich der Branch, dem sie folgt, bewegen kann:
+
+% 0 1 0 121393594c97df22190214b83e6ef500

@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 69 0 18a2db147257c00b08925b2ede0ba451
++   entry .prepare   `{admin} await` 메일박스를 재설정함: 기록된 메시지를 지우고 새 트리거를 준비함
++       자동 완성 실행부가 대기하기 전에 호출합니다. 메일박스는 프로세스 전역이므로
++       `await`는 한 번에 하나씩 처리됩니다.
++   entry .log   `{admin} await` 메일박스에 메시지를 덧붙임
++       데몬으로 실행되는 애플리케이션은 여기에 진단 줄을 기록할 수 있습니다. 다음
++       `{admin} await` 호출이 `done`이 발생할 때 이를 출력합니다.
++   entry .done   대기 중인 `{admin} await`를 해제함
++   entry .await   `done`을 최대 10초 동안 기다린 뒤 기록된 메시지를 순서대로 반환함
++       스코프에 `Monitor`가 필요합니다. 시간 초과는 오류가 아니며, 그때까지 기록된 것을 반환합니다.
++   entry #arguments   이 호출의 인자, 각각 위치를 지닌 `Argument`
++       `Completion`의 경우 셸이 토큰으로 나눈 대로의 명령 이름 뒤 인자입니다.
++       `Completion#fullArguments`는 원래의 `{completions}` 요청을 그대로 보존합니다.
++   entry #environment   호출의 환경 변수
++       데몬 아래에서는 상주 JVM의 환경이 아니라 *클라이언트*의 환경입니다. 그래서
++       `Completions.install`과 `Manpages.install`은 `environments.javaBaseEnvironment`가
++       아니라 `Cli`에서 `Environment`를 가져옵니다.
++   entry #workingDirectory   명령을 실행한 디렉터리
++   entry #proceed   애플리케이션 자신의 본문을 실행할지 여부
++       실행부가 이미 호출을 직접 처리한 경우(자동 완성 실행부의 `{admin}` 하위 명령)에는
++       `false`이고, 일반 실행에서는 `true`입니다.
++   entry #login   명령을 실행한 사용자: 사용자 이름과, 알려진 경우 `UserId`를 담은 `Login`
++   entry #register   코드가 플래그를 조회했음을 기록함, 피연산자의 `Discoverable`과 자리표시자와 함께
++       `Flag`나 `Setting`을 읽을 때마다 이 메서드가 호출되므로, 프로그램이 확인하는 플래그는
++       곧 `Completion`이 제안하는 플래그입니다. `secret = true`로 선언된 플래그는 조회되지만
++       기록되지는 않습니다. `Invocation`에서는 아무 일도 하지 않습니다.
++   entry #record   `execute` 블록이 반환할 수 있는 종료 상태를 기록함
++       `execute`가 블록의 결과 타입에서 실체화한 `Status.Admissible` 리스트로 호출하므로,
++       `Completion`과 `Help` 프로브는 블록을 실행하지 않고도 상태를 알 수 있습니다.
++   entry #present   플래그가 명령줄에 지정되었음을 기록함
++       `Completion`은 이를 이용해 이미 있는 반복 불가 플래그를 더 이상 제안하지 않습니다.
++   entry #demand   플래그가 필수임과, 주어졌는지 여부를 기록함
++       요구 사항은 즉시 실패하지 않고 누적됩니다. `Invocation`은 누락된 플래그를 모아
++       `execute`가 한꺼번에 보고하게 하고, `Completion`은 도움말을 위해 필수 여부를 기록하면서
++       계속 제안을 내놓습니다. 필수 플래그가 아직 모두 입력되지 않은 명령을 완성하는 것이
++       흔한 경우이기 때문입니다.
++   entry #fault   플래그가 주어졌지만 피연산자를 디코딩할 수 없었음을 사유와 함께 기록함
++       `#demand`와 마찬가지로 결함은 `execute`가 한꺼번에 보고하도록 누적되며, 자동 완성을
++       막지 않습니다. 이를 호출하는 것은 `Flag#validate`입니다.
++   entry #locate   플래그의 원래 피연산자 인자, 플래그가 아예 주어지지 않았다면 `Unset`
++       피연산자가 잘못된 채로 있는 플래그와 누락된 플래그를 구별하며, `Flag#validate`가
++       이를 필요로 합니다. 트레이트에서는 기본값이 `Unset`이고, 두 구현 모두
++       `Interpreter`에 위임합니다.
++   entry #explain   현재 하위 명령 섹션에 도움말 단락을 붙임
++       `update` 함수는 이전 설명을 이름 있는 컨텍스트 값(`prior`)으로 받아 새 설명을
++       반환합니다. 보통은 최상위 `explain`으로 호출합니다. zsh의 자동 완성 머리말과 도움말을
++       위해 `Completion`만 이를 기록합니다.
++   entry #matched   디스패치 중에 `Subcommand`가 인자와 일치했음을 기록함
++   entry #matches   지금까지 일치한 하위 명령 이름, 첫 인자부터 연속된 열
++       `Invocation`에서는 기록된 일치를 중복 제거하고 첫 공백에서 잘라내므로, 뒤쪽 인자 하나와의
++       일치만으로 거짓 접두사를 만들어 낼 수 없습니다. 결과는 `Help#local`이 현재 하위 명령의
++       섹션을 찾을 때 사용하는 경로입니다.
++   entry #trap   호출의 나머지 동안 신호 핸들러를 설치함
++       `PartialFunction[Signal, Signal.Response]`를 받습니다. `#dispatchSignal`은 핸들러를
++       가장 최근 것부터 조회하며, `Signal.Response.Defer`로 응답하는 핸들러는 신호를 다음
++       핸들러로 넘깁니다. 핸들러는 `Signal`에 매칭하므로 케이스는
++       `case Signal(Interrupt.Int, _, _, _) => …`처럼 씁니다. 최상위 `trap`은 스코프에 있는
++       `Cli`에 대한 같은 호출입니다.
++   entry #dispatchSignal   설치된 핸들러를 가장 최근 것부터 거쳐 신호를 전달함
++       처음으로 결정된 `Signal.Response`를 반환하며, 신호를 맡는 핸들러가 없으면
++       `Signal.Response.Reject`를 반환합니다. `application`은 요청된 각 `UnixSignal`을 여기에
++       연결합니다.
++   entry #parameter   `Interpreter`를 통해 플래그의 피연산자를 피연산자 타입의 `Optional`로 읽음
++       추상 메서드입니다. `Invocation`과 `Completion` 모두 인터프리터의 `read`로 이를
++       해석하며, 이 과정에서 플래그를 등록합니다. `Flag#apply`와 관련 메서드가 이에
++       대한 타입 있는 앞단입니다.
++   entry #suggest   커서 위치의 인자에 대한 제안을 내놓음
++       다른 곳에서는 아무 일도 하지 않고, `Completion`에서만 인자가 완성 중인 인자일 때
++       후보를 기록합니다. `Argument#suggest`는 인자의 형식에 맞는 접두사와 접미사를
++       계산하여 이를 호출합니다.
+
+@ 0 4 0 0bf19a50dfa4b78f1e5479789e23c9bc
++ entry .trap   스코프에 있는 `Cli`에 신호 핸들러를 설치함
++     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }`는
++     `summon[Cli].trap(handler)`입니다. `Cli#trap`을 참고하십시오. `application`의
++     `signals` 리스트에 지정된 신호만 전달됩니다.

@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 69 0 18a2db147257c00b08925b2ede0ba451
++   entry .prepare   reinicia a caixa de correio `{admin} await`: limpa as mensagens registradas e arma um novo gatilho
++       Chamado pelo executivo de conclusões antes de esperar; a caixa de correio é global ao
++       processo, de modo que um `await` é atendido por vez.
++   entry .log   acrescenta uma mensagem à caixa de correio `{admin} await`
++       Uma aplicação em execução como daemon pode registrar aqui linhas de diagnóstico; a próxima
++       invocação de `{admin} await` as imprime quando `done` dispara.
++   entry .done   libera um `{admin} await` pendente
++   entry .await   espera até dez segundos por `done`, e então retorna as mensagens registradas, em ordem
++       Precisa de um `Monitor` no escopo. Um timeout não é um erro: o que foi registrado é
++       retornado.
++   entry #arguments   os argumentos desta invocação, cada um um `Argument` com sua posição
++       Para uma `Completion`, são os argumentos depois do nome do comando, tal como o shell os
++       tokenizou; `Completion#fullArguments` mantém a requisição `{completions}` bruta.
++   entry #environment   as variáveis de ambiente da invocação
++       Sob um daemon, é o ambiente do *cliente*, não o da JVM residente, e é por isso que
++       `Completions.install` e `Manpages.install` obtêm seu `Environment` do `Cli`, e não de
++       `environments.javaBaseEnvironment`.
++   entry #workingDirectory   o diretório a partir do qual o comando foi executado
++   entry #proceed   se o próprio corpo da aplicação deve ser executado
++       `false` quando o executivo já tratou ele mesmo a invocação — os subcomandos `{admin}` do
++       executivo de conclusões — e `true` para uma execução comum.
++   entry #login   o usuário que executou o comando: um `Login` com o nome de usuário e, se conhecido, o `UserId`
++   entry #register   registra que o código consultou uma flag, com o `Discoverable` e o marcador de posição de seu operando
++       Toda leitura de uma `Flag` ou de um `Setting` chama isto, de modo que uma flag que o
++       programa verifica é uma flag que uma `Completion` oferece. Uma flag declarada com
++       `secret = true` é consultada, mas nunca registrada. Não faz nada em uma `Invocation`.
++   entry #record   registra os status de saída que um bloco `execute` pode retornar
++       Chamado por `execute` com a lista `Status.Admissible` reificada a partir do tipo de
++       resultado do bloco, de modo que uma `Completion` e uma sondagem de `Help` descobrem os
++       status sem executar o bloco.
++   entry #present   registra que uma flag foi especificada na linha de comando
++       Uma `Completion` usa isto para deixar de oferecer uma flag não repetível que já está
++       presente.
++   entry #demand   registra que uma flag é obrigatória, e se ela foi dada
++       Os requisitos são acumulados, nunca falham imediatamente: uma `Invocation` reúne as flags
++       ausentes para que `execute` as relate todas juntas, e uma `Completion` anota a
++       obrigatoriedade para a ajuda enquanto continua a oferecer sugestões, já que concluir um
++       comando cujas flags obrigatórias ainda não estão todas presentes é o caso comum.
++   entry #fault   registra que uma flag foi dada mas seu operando não pôde ser decodificado, com o motivo
++       Como em `#demand`, as falhas são acumuladas para que `execute` as relate todas juntas, e
++       nunca impedem as conclusões. É `Flag#validate` que chama isto.
++   entry #locate   os argumentos brutos de operando de uma flag, ou `Unset` se a flag não foi dada
++       Distingue uma flag presente com um operando malformado de uma que está ausente, o que
++       `Flag#validate` precisa; o padrão no trait é `Unset`, e as duas implementações delegam ao
++       `Interpreter`.
++   entry #explain   anexa um parágrafo de ajuda à seção do subcomando atual
++       A função `update` recebe a explicação anterior como um valor contextual nomeado (`prior`)
++       e retorna a nova; o `explain` de nível superior é a forma habitual de chamá-lo. Registrado
++       apenas por uma `Completion`, para o cabeçalho de conclusão do zsh e para a ajuda.
++   entry #matched   registra que um `Subcommand` casou com um argumento durante o despacho
++   entry #matches   os nomes de subcomandos casados até agora, como uma sequência contígua a partir do primeiro argumento
++       Em uma `Invocation`, as correspondências registradas são deduplicadas e cortadas na
++       primeira lacuna, de modo que uma correspondência com um argumento posterior não pode, por
++       si só, fabricar um prefixo falso; o resultado é o caminho que `Help#local` segue para
++       encontrar a seção do subcomando atual.
++   entry #trap   instala um handler de sinal para o resto da invocação
++       Recebe uma `PartialFunction[Signal, Signal.Response]`; os handlers são consultados do mais
++       recente para o mais antigo por `#dispatchSignal`, e um que responde
++       `Signal.Response.Defer` passa o sinal para o seguinte. Um handler casa com um `Signal`, de
++       modo que um caso é escrito `case Signal(Interrupt.Int, _, _, _) => …`. O `trap` de nível
++       superior é a mesma chamada sobre o `Cli` no escopo.
++   entry #dispatchSignal   encaminha um sinal pelos handlers instalados, do mais recente para o mais antigo
++       Retorna a primeira `Signal.Response` decidida, ou `Signal.Response.Reject` quando nenhum
++       handler reivindica o sinal. `application` liga cada `UnixSignal` pedido a isto.
++   entry #parameter   lê o operando de uma flag por meio do `Interpreter`, como um `Optional` do tipo do operando
++       Abstrato: `Invocation` e `Completion` o resolvem por meio do `read` do interpretador, que
++       registra a flag ao longo do caminho. `Flag#apply` e afins são a fachada tipada para isto.
++   entry #suggest   oferece sugestões para um argumento no cursor
++       Não faz nada, exceto em uma `Completion`, onde registra os candidatos se o argumento for o
++       que está sendo concluído. `Argument#suggest` calcula o prefixo e o sufixo para o formato
++       do argumento e chama isto.
+
+@ 0 4 0 0bf19a50dfa4b78f1e5479789e23c9bc
++ entry .trap   instala um handler de sinal no `Cli` no escopo
++     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` é
++     `summon[Cli].trap(handler)`: veja `Cli#trap`. Apenas os sinais nomeados na lista `signals`
++     de `application` são entregues.

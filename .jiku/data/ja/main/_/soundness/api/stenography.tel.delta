@@ -1,0 +1,212 @@
+jiku 2 language
+
+@ 0 9 0 193a582d9384ded4041c70dddc0d9bfa
++     描画は二段階で行われるので、二段階目を異なるスコープに対して繰り返せる。
++     まず、`Syntax(repr)` がコンパイラの `TypeRepr` を `Syntax` の木に変換する。この木は型だけに依存する：その中の名前付きの実体はそれぞれ `Syntax.Designator` であり、`scala.collection.immutable.List` のような、項と型の選択からなるパスである。
++     次に、`Syntax#text` が木を `Syntax.Imports` に対してテキストとして書く。`Syntax.Imports` は、どのスコープがインポートされているか（そのメンバーは修飾なしで書かれる）、どの型が `export` を通じて末端の名前で到達できるか、どの中置型エイリアスを使ってよいか、そして純粋関数が有効かどうか（つまり注釈のない関数型を `->` と `=>` のどちらの矢印で書くか）を示す。
++     同じ木を `Syntax.Imports.empty` のもとで書くと完全修飾になる。`Syntax#qualified` はその略記である。
+
+@ 0 7 0 019cecb4831630cb014da01bd1897394
++     このライブラリは Scala 3 の型の文法全体を扱う：最小限の括弧で書かれるユニオンと交差、適用型、射影型、細分化型、構造的型、名前付きと名前なしのタプル、関数型、コンテキスト関数型、依存関数型、多相関数型、型ラムダ、マッチ型、名前渡しの型、シングルトン型と定数型、境界付きのワイルドカード、`into` 型、再帰型（その束縛子には `Syntax.Bindings` が名前を与える）、スコーレム、そしてケイパビリティのあらゆる細分化（`*`、`.rd`、`.only[…]`、`.except[…]`）を伴うキャプチャ集合である。
+
+@ 0 6 0 0ceeea5a803d84ed13457f7a65e19cc2
++     `Syntax` の木はマクロの中で構築される。`TypeRepr` は `Quotes` がある場所にしか存在しないからである。その後、木はマクロの外へ持ち出したり、複数のスコープで書いたり、普通の enum として調べたりできる。
++     型を用いてエラーを説明するライブラリ（frontier の given 不足の診断、spectacular の `Showable` の代替、hyperbole のツリービューアー）は、自身のマクロから `stenography.internal.name` を呼び出す。また、マクロの外で型を描画する REPL は、`Syntax.Imports.resolve` で `Syntax.Imports` を構築する。
+
+@ 0 4 0 16a38f14c9c9c5ee1ab60f9d0ec4dc10
++     このライブラリのソースセットは `stenography.core` 一つであり、Scala コンパイラそのもの（`dotty.tools.dotc`）に依存するため、マクロと、コンパイラと並んで動くツールでのみ使える。
++     `Syntax.Bindings`、`Syntax.Designator`、`Syntax.Imports`、`Syntax` は `soundness` アンブレラにエクスポートされる。
+
+% 0 3 0 1a07bf317b0f9bc305255f1584b4742f
+
+@ 0 1 0 17a14e183ae68acd0d77523d7d66f313
++ entry .Syntax   ソースの形をした木としての Scala の型で、`Syntax.Imports` に対してテキストとして書かれる
+
+@ 0 6 0 05f32a2c3b20bff81b05fcc2a152cb5d
++       `Syntax` は型のソースの形であり、Scala の型の文法の形をケースとする enum である。
++       マクロの中で `Syntax(repr)` によってコンパイラの `TypeRepr` から構築され、型だけに依存する。`#text` はそれを `Syntax.Imports` に対して書き、`Syntax.Imports` が各名前をどこまで修飾するか、どの中置エイリアスを使うか、どの関数の矢印を書くかを決める。
++       マクロ `Syntax.name[T]` は、呼び出された位置のインポートに対して、両方の段階を一度に行う。
+
+% 0 2 0 11285cf189e8f36118513c4a46994bff
+
+% 0 1 0 05b2afea8086af4b1a9acffb53b41082
+
+% 0 2 0 019c477982d4ce931accdbc9ff9797a7
+
+% 0 3 0 156fd67c1bdd3fa41f573f52815f13bb
+
+% 3 2 0 105d73dd684d5aec01ad1a1015868f90
+
+% 0 3 0 1181552d51aea03d06714e846012f539
+
+% 0 3 0 0ca1523183b7fbe91821dbcefeabc67d
+
+@ 0 12 0 08ed389c7df040d906e3d88560fe6b23
++       結果はリテラルの `Text` であり、コードのコンパイル中に計算される。
++       一回のコンパイル実行の中では、すでに描画された型の木と、検索されたスコープの要約がキャッシュされるので、大きなスコープに対して多くの型を描画するコストは一度しか払わない。
++   entry .apply   `Syntax(repr)`：マクロの中で、コンパイラの型を `Syntax` の木に変換したもの
++       `Quotes` と `Syntax.Bindings` をスコープ内に置いて（既定は新しい `Syntax.Bindings()`）、`quotes.reflect.TypeRepr` を受け取り、その木を返す。
++       木は型だけに依存し、どこで書かれるかには依存しない：`#text` まで、名前は短縮されず、中置エイリアスは置き換えられず、矢印も選ばれない。
++       結果は型をキーとして `Syntax.Bindings` にキャッシュされるので、一つの `Syntax.Bindings` で二度変換された木は一度しか構築されない。
++       このメソッドが認識しない形の型は、その型シンボルの参照として再試行され、それでも駄目なら `Primitive("<unknown>")` になるので、変換が失敗することはない。
+
+@ 0 53 0 0cfc4d3260230b6905e3d223305f7c76
++       スコーレム、すなわち依存メソッドの不安定な引数に対するコンパイラの `?1` は、それが表す型として書かれる。スコーレムから選択された型メンバーは、その型がメンバーをエイリアスしていればメンバーのエイリアスとして、境界付けるだけなら型の上の射影として書かれる。
++   entry .term   マクロの中で、項参照の `Syntax.Designator`
++       `quotes.reflect.TermRef` を `Syntax(…)` で変換し、それがなる `Value` の designator を返す。たとえば、インポートで名指されたパッケージやオブジェクトの designator である。
++       参照が `Value` に変換されない場合はパニックする。
++   entry .signature   メンバーのシグネチャを書くための、`Syntax.Declaration` としてのメンバーの宣言された型
++       `Quotes` と `Syntax.Bindings` をスコープ内に置いて、メンバーの名前とその info を `TypeRepr` として受け取る。
++       メソッド型はそのパラメーターリストと結果 `(x: Int): String` になり、パラメーターのないメンバーや名前渡しのメンバーは結果だけの `: Int` に、境界付きの型メンバーはその境界 `? <: Int` に、型ラムダはその型パラメーターと本体になる。
++       結果の `method` フラグは、それが項メンバー（`def`）か型メンバー（`type`）かを示す。
++   entry .clause   ソーステキストとしてのパラメーター節：`(x: Int, y: Text)`、`(using Play)`、`[T <: U: Bound]`
++       一つの `quotes.reflect.ParamClause` を描画する。
++       項の節では、各パラメーターをその名前と型で書き、そう宣言されていれば `inline` を付け、`showUsing` が設定されていればコンテキストパラメーターの前に `using` を付ける。名前のないコンテキストパラメーターは型だけで書かれ、名前のないものが一つだけなら括弧なしで書かれる。
++       コンテキスト境界の脱糖である `evidence$…` という名前のパラメーターは省かれる。それらは代わりに型パラメーターの境界として書かれるからである。
++       型の節では、各パラメーターをその境界とともに、また `context`（`.contextBounds` が作るマップ）でその名前に与えられたコンテキスト境界とともに書く。
++   entry .contextBounds   `evidence$` パラメーターから復元した、メソッドのコンテキスト境界
++       メソッドのパラメーター節を受け取り、各型パラメーターの名前から、それが宣言されたときの境界へのマップを返す：`T is Showable` や `Showable[T]` は `T` 上の境界 `Showable` になり、一つのパラメーター上の複数の境界は `{A, B}` の並びになる。
++       `.clause` が `evidence$1` パラメーターではなく `[T: Showable]` と書くために必要なものである。
++   entry .typeBounds   自明なものを省いた、境界付きの型 `T <: U`、`T >: L`、またはその両方
++       境界付けられた名前の `Syntax` と、その下限と上限を受け取る。
++       `Nothing` の下限と `Any` の上限は省かれ、等しい境界はそれが固定する型として書かれる。コンパイラが境界 `>: CapSet <: CapSet^` としてエンコードするキャプチャ集合パラメーターは、宣言されたとおり `cap^` として、自明でない境界だけを付けて書かれる：`cap^ >: {alpha}`。
++   entry .symbolic   コンパイラが合成した名前の `_$` 接頭辞を除いた、`Syntax.Symbolic` としての名前
++       コンパイラから読み取った型パラメーターなどの裸の名前のためのもので、`_$1` のような合成された形をそのまま利用者に見せるべきではない。
++   entry .Space   空白一つを表す `Syntax.Symbolic`。トークンの並びを組み立てるためのもの
++   entry .Colon   `: ` を表す `Syntax.Symbolic`。名前とその型の間に置く
++   entry .Comma   `, ` を表す `Syntax.Symbolic`。並びの要素の間に置く
++   entry .Open   `(` を表す `Syntax.Symbolic`。パラメーターリストやタプルを開く
++   entry .Close   `)` を表す `Syntax.Symbolic`。パラメーターリストやタプルを閉じる
++   entry .OpenType   `[` を表す `Syntax.Symbolic`。型パラメーターや型引数のリストを開く
++   entry .CloseType   `]` を表す `Syntax.Symbolic`。型パラメーターや型引数のリストを閉じる
++   entry .Plus   `+` を表す `Syntax.Symbolic`。共変のマーカー
++   entry .Minus   `-` を表す `Syntax.Symbolic`。反変のマーカー
++   entry #text   `Syntax.Imports` の指示に従って修飾・短縮された、ソーステキストとして書かれた木
++       スコープ内に `Syntax.Imports` が必要である。
++       各 `Syntax.Designator` は `Syntax.Designator#text` が書くとおりに書かれ、それ自身かその所有者がインポートされていれば修飾なしになる。中置の型コンストラクターは、その名前が修飾なしで到達できれば `A op B` と書かれる。`Syntax.Imports#aliases` の中置エイリアスが細分化する細分化メンバーは、そのエイリアスで書かれる。キャプチャ集合のない関数型は、`Syntax.Imports#pureFuns` が設定されていれば `->` で、そうでなければ `=>` で書かれ、純粋な名前渡しの型も同様である。
+
+% 0 2 0 04ff6752bf7fff720c30e8c708dd7f9e
+
+% 0 2 0 11aaa651f38f0cd30c6cbf4c1482c09b
+
+% 0 2 0 14cb5f27f6353f270b061f7d54dd2ea6
+
+@ 0 10 0 1ba8ba33abae485d03d4ac0f71a1d5a0
++   entry #qualified   完全修飾で書かれた木：`Syntax.Imports.empty` に対する `#text`
++       すべての名前を完全なパスで書き、中置エイリアスは使わず、純粋関数を前提とするので、`->` と `=>` は区別されたままである。
++       読み手のインポートが分からない、ログ、キャッシュキー、比較のための形である。
++   entry #precedence   ノードがどれだけ強く結合するか。0（最も弱い）から 10 までで、`#text` が括弧を置く場所を決める
++       名前付きの型、適用、並び、その他のアトムは 10、射影型やキャプチャ付きの型は 9 である。中置演算子の型は、Scala の演算子と同じく演算子の最初の文字で値が決まる（`|` は 1、`^` は 2、`&` は 3、`=` と `!` は 4、`<` と `>` は 5、`:` は 6、`+` と `-` は 7、`*`、`/`、`%` は 8、英字は 0）。関数型は 4 である。細分化、前置、後置、名前付きのノードは 0 なので、囲まれる場所ではどこでも括弧で囲まれる。
+
+@ 0 7 0 1ad82d55c38f36c4027955684b718d67
++   entry .Designator   `scala.collection.immutable.List` のような、名前付きの型や項へのパスを、選択の木として表したもの
++     detail
++         `Syntax.Designator` は、トップレベルの名前から型や項に到達する選択のパスによって、その型や項を名指す：最初のセグメントには `Top(name)`、親から選択された項には `Term(parent, name)`、親から選択された型には `Type(parent, name)` を使う。
++         `Syntax.Simple` や `Syntax.Value` が一つ保持し、`#text` はそれを `Syntax.Imports` に対して書き、インポートによって不要になる分だけパスを省く。
+
+% 2 2 0 0125de01150022da1fc2d7d29487049b
+
+@ 0 4 0 0b1e0de83a91fc0c14980adacc46fa0a
++         val list = Syntax.Designator.member(Designator(t"scala.collection.immutable"), t"List")
++         list.qualified                     // t"scala.collection.immutable.List"
++         list.parent                        // the designator of `scala.collection.immutable`
++         list.companionObject.qualified     // t"scala.collection.immutable.List", as a term
+
+% 0 3 0 0393d56a30e63a6c01be900e1a4a42ea
+
+@ 0 4 0 1fc94a6e21cca3f502ebec5e1a7a11be
++         `Syntax.Designator(text)` が読むテキスト形式では、`.` が続くセグメントは項、`#` が続くセグメントは型である。これは Scala が射影 `List#Value` を書くのと同じである。最後のセグメントは常に項なので、型はその親から `.member` で作る。
++         `#text` も同じ区切り文字を書く。
+
+@ 0 36 0 130ad164913e61800a8de9c5562ed5b2
++         `.top`、`.term`、`.member`、`.apply`、`#child`、`#companionObject`、`#companionType` を通じて作られた designator はすべてインターン化されるので、そうして作られた等しい designator は同じインスタンスであり、まず参照で比較される。
++         それでも等価性は構造的であり、ケースのコンストラクターで構築された designator はインターン化されたものと等しい。ハッシュは一度だけ計算される。
++         インターン表はエントリーを弱参照で保持するので、どの designator も生かしておかない。
++     refer stenography.Syntax
++     refer stenography.Syntax.Imports
++     entry .apply   `Syntax.Designator(text)`：ドットと `#` で区切られたテキスト形式からパースした designator
++         最初のセグメントは `Top` に、`.` が続く各セグメントは `Term` に、`#` が続く各セグメントは `Type` になる。最後のセグメントは `Term` である。
++         `Syntax.Designator(t"scala")` は `scala` パッケージの designator であり、`Syntax.Imports` はこのようにしてインポートされたスコープを名指す。
++     entry .top   インターン化された、トップレベルの designator `Top(name)`
++     entry .term   インターン化された、親の designator から選択された項 `Term(parent, name)`
++     entry .member   インターン化された、親の designator から選択された型 `Type(parent, name)`
++         `Syntax.Designator(text)` は最後のセグメントを項にするので、パッケージ `scala.collection.immutable` の中の `List` のような型の designator はこの方法で作る。
++     entry #name   パスの最後のセグメント：`scala.collection.immutable.List` に対しては `List`
++     entry #parent   この designator の選択元となる designator。`Top` に対しては `Unset`
++     entry #child   この designator から選択された designator：`isType` なら型、そうでなければ項
++     entry #companionObject   型の designator と同じ名前の項。型でなければ designator そのもの
++     entry #companionType   項の designator と同じ名前の型。項でなければ designator そのもの
++     entry #qualified   テキストとしての完全なパス `scala.collection.immutable.List`：`Syntax.Imports.empty` に対する `#text`
++     entry #text   `Syntax.Imports` が許す、パスの最も短い形
++         スコープ内に `Syntax.Imports` が必要である。
++         designator は、`Syntax.Imports#direct` がそれを保持している（`export` を通じて到達できる）か、その親がインポートされていれば、名前だけで書かれる。そうでなければ、親を再帰的に書き、親が型なら `#`、項なら `.` を続け、その後に名前を書く。
++         したがって、`scala` がインポートされていれば、`scala.collection.immutable.List` は `collection.immutable.List` と書かれる。
++     entry #symbol   この designator の親と名前の間の区切り文字
++         親が型なら `typeSymbol`（既定は `#`）、項か `Top` なら `termSymbol`（既定は `.`）であり、親を持たない `Top` に対しては空のテキストである。
++     entry #render   型の後に `⌗` を付けた完全なパス。`#` が読み違えられる表示のためのもの
++         `#qualified` と同じだが、型からのメンバーの選択を `#` ではなく `⌗` で書く。Scala の射影や URL のフラグメントと混同されてはならない描画のためのものである。
+
+@ 0 4 0 10917762fefd91e8116a6ed14c3acba1
++   entry .Imports   型が書かれる場所でスコープ内にある名前：インポートされたスコープ、エクスポート、中置エイリアス、矢印
++     detail
++         `Syntax.Imports` は、ソースコードの特定の位置で型をどう書くかを決めるために `Syntax#text` と `Syntax.Designator#text` が参照するものである。
++         四つのフィールドを持つケースクラスである：
+
+@ 0 11 0 1b63ed28795ba2a607851f75294f65c8
++         - `#designators` は、メンバーが修飾なしで到達できるスコープである：ワイルドカードでインポートされたパッケージとオブジェクト、および囲んでいるパッケージの designator。
++         - `#direct` は、所有者がインポートされていなくても末端の名前で到達できる designator であり、`export` エイリアスのターゲットがそれにあたる：`soundness` が `jacinta.Json` をエクスポートしているので、`import soundness.*` のもとでは `Json` と書かれる。
++         - `#aliases` は、細分化された型メンバーの名前から、それを細分化するスコープ内の中置型エイリアスへのマップ `"Form" -> t"in"` であり、これにより `Play { type Form = Json }` を `Play in Json` と書ける。
++         - `#pureFuns` は、書き込み先のコードで純粋関数が有効かどうかであり、キャプチャ検査はこれを含意する。注釈のない関数型を `->` と `=>` のどちらで書くかを決める。
+
+% 2 2 0 17874023f8357e2a1e1538b9c10fed25
+
+% 0 4 0 01556acd89cd29280560f46352e5066d
+
+% 0 1 0 132b9e2714204afe0ce39f30c19d22e6
+
+% 0 3 0 1ef2f19d1a272c5f15b348a9ed82c2b8
+
+@ 0 46 0 02b85ce3c420bd4b07f29411c594b94f
++         マクロの中では、`Syntax.name` と `stenography.internal.name` が呼び出し位置の `Syntax.Imports` を自分で構築する。
++         マクロの外で型を描画するコード（セッションのインポートに対して診断を短縮する REPL や、ドキュメントツール）は、それを手で構築しなければならない。その際はコンストラクターではなく `.resolve` を使うべきである。そうして初めて、インポートされた各スコープのエクスポートと中置エイリアスが含まれるからである。
++         フィールドは標準ライブラリの `Set` と `Map` であり、コンパイラのコードと共有されるので `scala.collection.immutable.Set` と書かれる。
++     refer stenography.Syntax
++     refer stenography.Syntax.Designator
++     entry .empty   スコープも、エクスポートも、エイリアスもなく、純粋関数を前提とする：すべてが完全修飾される
++         `Syntax#qualified` と `Syntax.Designator#qualified` が対象として書く `Syntax.Imports` である。
++     entry .resolve   インポートされたスコープの `Syntax.Imports` を、各スコープのエクスポートと中置エイリアスで拡張したもの
++         `Syntax.Imports.resolve(designators, direct)` は `Syntax.Imports(designators, direct)` に、`designators` のそれぞれの `.exports` で `direct` を拡張し、それぞれの `.infixAliases` で `aliases` を埋めたものであり、これにより `soundness` のようなワイルドカードでインポートされたプレリュードを通じて到達する型が、利用者が書くとおりに描画される。
++         コンパイラの `dotty.tools.dotc.core.Contexts.Context` が必要であり、そのコンテキストにはクォートのキャッシュがインストールされていなければならない。マクロのコンテキストにはインストールされており、`delicious.Reifier` は単独のコンテキストにそれをインストールする。
++         二つのスコープが同じメンバーに対する中置エイリアスを提供する場合は、名前順で最初のエイリアスが選ばれるので、結果はスコープの順序に依存しない。
++     entry .exports   スコープの `export` エイリアスを通じて、末端の名前で到達できる designator
++         `Syntax.Designator(t"soundness")` のようなパッケージやオブジェクトの designator と、コンパイラの `Context` を受け取り、その中で宣言されたすべてのエクスポートされた型エイリアスのターゲットを、そのターゲットのコンパニオンとともに返す：`import soundness.*` のもとでは、`Textual` と `Textual.text` はどちらも修飾なしで書かれる。
++         ターゲットの名前を変えるだけか、ターゲットをちょうどそれ自身の型パラメーターに順に適用するエイリアスだけが数えられる。パラメーターの形を変えるエイリアス（タプル型、`Some`、`<:<`）は、そのターゲットを名前で到達可能にしない。
++         解決されないスコープや、宣言を読めないスコープは何も寄与しない。描画は決して例外を投げてはならないからである。
++     entry .infixAliases   スコープ内で宣言された、それぞれ単一の型メンバーを細分化する中置型エイリアス
++         スコープの designator とコンパイラの `Context` を受け取り、細分化されたメンバーの名前からエイリアスへのマップを返す：`infix type in[refined, form] = refined { type Form = form }` に対しては、ペア `"Form" -> t"in"` である。
++         エイリアスはちょうど二つの型パラメーターを取り、一つ目を細分化の親、二つ目をメンバーのエイリアスとしなければならない。それ以外の中置エイリアスには二項の形がないので飛ばされる。
++         スコープ内の二つのエイリアスが同じメンバーを細分化する場合は、名前順で最初のものが勝つ。
++         決して例外を投げない。
++     entry #designators   メンバーが修飾なしで書かれるスコープ
++     entry #direct   `export` エイリアスのターゲットのように、末端の名前で書かれる designator
++     entry #aliases   細分化された各メンバー名に対して書く中置型エイリアス。`"Form" -> t"in"` のように
++     entry #pureFuns   型が書かれる場所で純粋関数が有効か、すなわち `->` が `=>` と区別されるかどうか
++         これが設定されていると（既定であり、キャプチャ検査が有効な場所ではどこでもそうである）、キャプチャ集合のない関数型は `A -> B`、非純粋なものは `A => B` と書かれる。
++         設定されていなければ、すべての関数の矢印は `=>` と書かれる。その場合 `A => B` は注釈のない `FunctionN` を意味するからである。
++     entry #has   designator が `#designators` のインポートされたスコープの一つかどうか
++     entry #hasDirect   designator が `#direct` にあり、末端の名前で到達できるかどうか
+
+@ 0 9 0 1e2fc7c75646b9cd0a8feb6d43fa073b
++   entry .Bindings   型の変換中に共有される、再帰型の束縛子に与えた名前と、木のキャッシュ
++     detail
++         `Syntax(repr)` はコンテキストパラメーターとして `Syntax.Bindings` を取る。
++         これは、変換される型だけに依存する二つのものを保持する：細分化の中の自己参照が一貫して書かれるように各再帰型の束縛子に与えた名前と、すでに構築された木のキャッシュである。
++         その中のどれも木がどこで書かれるかには依存しないので、一つの `Syntax.Bindings` をコンパイル実行のすべての変換で共有してよい。`stenography.internal.name` は一つを共有している。`Syntax.Bindings()` は新しいものを作り、何も与えられなかったときの既定である。
+
+@ 0 8 0 040e3c01760dc21808c23d949cbe8d47
++         名前は共有されるので、同じ `Syntax.Bindings` で先に変換された型が同じ候補名を使っていた場合、再帰型の束縛子には `self2` のように番号が付くことがある。
++     refer stenography.Syntax
++     entry #nameFor   束縛子の名前。候補か、番号付きの変種であり、尋ねるたびに同じである
++         参照で比較される束縛子と、名前渡しの候補を受け取る。候補は再帰型の基底の型から、最初の文字を小文字にして導かれる。
++         ある候補を最初に求めた束縛子にはそのまま与えられ、後のものには候補の後に `2`、`3`、… を付けたものが与えられる。
++         同じ束縛子についてもう一度尋ねると、最初に与えられた名前が返る。

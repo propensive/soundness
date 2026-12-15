@@ -1,0 +1,63 @@
+jiku 2 language
+
+@ 0 8 0 06df1ac10a1ff9001204cb1e54e3e00d
++     除摘要之外，该库还持有共享的**密码学许可词汇**：`Concession`、`Permit`、`Permit.Processing` 和 `cryptoPermits` 包，enigmatic（密码算法、HMAC、签名）和 telekinesis（TLS）也以它们设限，因此像 `cryptoPermits.permitDisallowedCrypto` 这样的一次导入同时涵盖弱哈希和弱密码算法；enigmatic 的签名密码算法所实现的 `Signing` 接口；`Hash#hmacName`，即 enigmatic 的 `hmac[Sha2[256]](key)` 所用的 JCE 名称；`Feistel`，一个作用于 64 位值的 Feistel 网络；以及在其 `multihash` 组件中，multiformats 规范的自描述 `Multihash` 封装，由 `Multicodec` 将每种算法映射到其注册代码。
+
+@ 0 6 0 0480b49332d729a70895b63b291546a6
++       `Permit[concession]` 是 `digest`、`checksum`、enigmatic 的 `hmac`、`encrypt` 和 `sign`，以及 telekinesis 的 TLS 配置在使用 NIST SP 800-131A 列为已弃用或已禁止的东西之前所要求的能力：`digest[Md5]` 需要 `Permit[Concession.Md5]`，`digest[Crc32]` 需要 `Permit[Concession.NonCryptographic]`。
++       它是被擦除的，因此在运行时没有任何开销；它是一道编译时的门槛。
++       `Permit` 也是一个 `Permit.Processing`，因此它也涵盖验证和解密。
+
+% 0 1 0 018590edee33b75406df6b5390ad9fc1
+
+@ 0 8 0 16b4ca942ad8d3270e29d230f402e46e
++   entry .Processing   被擦除的证据，表明可以用弱算法*处理*已受保护的数据
++     detail
++         NIST SP 800-131A 区分*应用*保护（加密、签名、哈希）与*处理*已受保护的数据（解密、验证），并允许后者使用更长时间，即“遗留使用”。
++         `Permit.Processing[concession]` 只授予处理；`Permit` 扩展了它，两者都授予。
++         `cryptoPermits.permitLegacyCrypto` 是唯一纯粹用于处理的许可，针对 Triple-DES 和 DSA，供 enigmatic 的 `decrypt` 和 `verify` 使用；gastronomy 自己的操作都是应用保护，需要完整的 `Permit`。
+
+@ 0 6 0 13e6f9fc1b19077b1b855a0a6b44e0d0
++         没有许可时，编译错误为 _this operation uses an algorithm whose status is "legacy use" or worse; import a permit (e.g. `cryptoPermits.permitLegacyCrypto` to process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it_。
++     refer gastronomy.Permit
++     refer gastronomy.cryptoPermits
++     entry .acceptable   `Permit.Processing[Concession.Acceptable]`，始终位于作用域中
+
+@ 0 6 0 07cc46e3af292f84074db29eed6044cd
++       一个让步指明程序通过导入许可而接受的一件具体的事：一种已被攻破的哈希、一种弱密码算法、一个过短的密钥、一种未经认证的模式，或一项宽松的 TLS 设置。
++       这些标记是没有成员的 sealed trait，仅用作 `Permit` 和 `Permit.Processing` 的类型参数；它们全都位于此处，即最底层的密码学库中，因此 gastronomy 的哈希、enigmatic 的密码算法和 telekinesis 的 TLS 共用一套词汇和一组 `cryptoPermits` 导入。
++       `HashWeakness` 将每种哈希算法映射到其让步。
+
+@ 0 7 0 0c9824880dfc588916b7452104ef43f7
++       每个 given 都是细粒度 `Permit`（或 `Permit.Processing`）的被擦除交集，以 NIST SP 800-131A 的算法状态（*已弃用*、*遗留使用*、*已禁止*）或某个年份命名，同样涵盖此处的哈希以及 enigmatic 和 telekinesis 中的密码算法和 TLS 设置。
++       各级别按包含关系嵌套：`permitDisallowedCrypto` 包含每个算法许可，而每个 `permitCryptoThrough<year>` 都包含更早年份的许可。
++       请导入能接纳程序所需之物的最窄许可，使让步保持可见：
+
+@ 0 34 0 1c07e8cad0f4c6481a0aea5cf1c43329
++   entry .permitNonCryptographicHashes   用 CRC-32、CRC-64、Adler-32 或 MurmurHash3 求摘要
++       `Permit[Concession.NonCryptographic]`：声明威胁模型中没有对手（损坏检测、哈希表、布隆过滤器），这与已被攻破的哈希是不同的让步，因此它不包含在 `permitDisallowedCrypto` 中。
++   entry .permitDeprecatedCrypto   SHA-1 和 Triple-DES：可用但属过渡性质
++       `Permit[Concession.TripleDes] & Permit[Concession.Sha1]`：NIST 的“已弃用”状态。
++       供仍须计算 SHA-1 的程序导入，例如为了 Git 对象名称。
++   entry .permitDisallowedCrypto   每种已被攻破或未获批准的算法、密钥长度和模式，包括 MD5 和 SHA-1
++       针对 `Des`、`Rc2`、`Blowfish`、`TripleDes`、`Dsa`、`SmallRsa`、`Ecb`、`Unauthenticated`、`Md5` 和 `Sha1` 的 `Permit`：NIST 的“已禁止”状态，它涵盖每个更弱的算法许可。
++       它不包括 `NonCryptographic` 或 TLS 许可。
++   entry .permitLegacyCrypto   处理已用 Triple-DES 或 DSA 保护的数据：仅限解密和验证
++       `Permit.Processing[Concession.TripleDes] & Permit.Processing[Concession.Dsa]`：NIST 的“遗留使用”。
++       它不是 `Permit`，因此不允许新的加密或签名，也不允许任何 gastronomy 摘要。
++   entry .permitUnauthenticatedCrypto   任何未经认证的（非 AEAD）分组密码模式，供 enigmatic 使用
++       `Permit[Concession.Unauthenticated]`：除 AEAD 模式外的每种分组密码模式，由 enigmatic 设限。
++   entry .permitLegacyTls   TLS 1.0 和 1.1、较小的临时 DH 以及 CBC 套件，供 telekinesis 使用
++       针对 `Tls10`、`Tls11`、`SmallDh` 和 `CbcCipher` 的 `Permit`。
++       在 JDK 中重新启用它们会影响整个进程。
++   entry .permitUntrustedCertificates   已过期或自签名的对端证书以及主机名不匹配，供 telekinesis 使用
++       针对 `ExpiredCertificate`、`SelfSignedCertificate` 和 `UnverifiedHostname` 的 `Permit`。
++   entry .permitUncheckedRevocation   在不检查证书吊销的情况下连接，供 telekinesis 使用
++       `Permit[Concession.UncheckedRevocation]`。
++   entry .permitCryptoThrough2014   NIST 到 2014 年已禁止的每种算法：DES、MD5、RC2、Blowfish、较小的 RSA
++       针对 `Des`、`Md5`、`Rc2`、`Blowfish` 和 `SmallRsa` 的 `Permit`：具名级别之外的按年份选择。
++       它接纳 MD5，但不接纳 SHA-1 或 Triple-DES。
++   entry .permitCryptoThrough2024   同 2014，外加 Triple-DES 和 DSA
++       添加 `Permit[Concession.TripleDes]` 和 `Permit[Concession.Dsa]`，它们在 2023 年之后被禁止，并已从 FIPS 186-5 中移除。
++   entry .permitCryptoThrough2030   同 2024，外加 SHA-1：NIST 计划的逐步淘汰
++       添加 `Permit[Concession.Sha1]`，因此它接纳除非密码学哈希之外的每种哈希算法。

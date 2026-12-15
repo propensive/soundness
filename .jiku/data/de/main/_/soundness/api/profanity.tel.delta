@@ -1,0 +1,99 @@
+jiku 2 language
+
+@ 0 5 0 020a1efa17fb6eae00cace5b4eedf35a
++     Auf dem Ereignis-Stream sitzen zwei Widgets, jedes ein reiner Zustandsautomat (ein Ereignis
++     hinein, ein neuer Zustand heraus), angetrieben von einer `Interaction`, die es darstellt:
++     `LineEditor` für eine Zeile Text oder mehrere und `SelectMenu` für eine Auswahl unter
++     Optionen. Beide zeichnen über ein `Board`, sodass dasselbe Widget inline am Cursor
++     (`Board.Inline`), über das ganze Terminal (`Board.Terminal`) oder in einem Panel eines größeren
++     Layouts dargestellt wird.
+
+@ 0 6 0 1fe36ff5e6462db50270b2fed547d63b
++   entry .apply   eine Konsole über den gegebenen Standard-Streams, die keine Signale empfängt
++   entry #stdio   die Standard-Streams der Konsole
++   entry #trap   registriert einen Handler für die Signale, die die Konsole empfängt
++       Eine `PartialFunction[Signal, Signal.Response]`. Ein `Terminal` registriert eine für `WINCH`
++       und `CONT`, um Größenänderungen zu verfolgen, und wandelt jedes andere Signal in ein
++       Ereignis. Die von `Console(stdio)` erzeugte Konsole verwirft den Handler.
+
+@ 0 5 0 0cd6b41acf6b72f216fe5035951c7b7b
++       Jeder Renderer zeichnet über ein `Board` und positioniert nur mit `#move`, nie durch
++       Ausgeben von Escape-Codes, sodass derselbe Widget-Code inline am Cursor (`Board.Inline`),
++       über das ganze Terminal (`Board.Terminal`) oder in einen beschnittenen Bereich eines
++       größeren Layouts zeichnet. Die Koordinaten sind lokal zur Fläche, nullbasierte
++       `Ordinal`s, die Spalte vor der Zeile.
+
+@ 0 3 0 1c6c50531654e1db0cc38a800ceece53
++       Mit einem `Terminal` im Kontext liefert `.inlineBoard` im Begleitobjekt ein `Board.Inline`
++       darüber; ein Panel liefert sein eigenes Board in einem näheren Geltungsbereich, das Vorrang
++       hat, und so zeichnet ein `LineEditor`, der innerhalb eines Panels angefordert wird,
++       innerhalb davon.
+
+% 0 2 0 1fd5b96090916d12150998aa0323f9b9
+
+@ 0 14 0 000906e46bb331631cedb80750f5bd93
++   entry .inlineBoard   mit einem `Terminal` im Kontext, ein `Board.Inline` an dessen Cursor
++       Im impliziten Geltungsbereich, sodass ein in einem `interactive`-Block angefordertes
++       Widget ohne jeden Import an Ort und Stelle beim Prompt zeichnet.
++   entry #width   die Breite der Fläche in Zellen
++   entry #height   die Höhe der Fläche in Zellen
++   entry #move   bewegt den Cursor zu einer Zelle, nach Spalte und dann Zeile
++   entry #put   schreibt Text oder gestalteten `Teletype`-Text am Cursor und rückt ihn vor
++   entry #clear   löscht die ganze Fläche
++   entry #clearLine   löscht die aktuelle Zeile ab dem Cursor
++   entry #cursor   zeigt oder verbirgt den Hardware-Cursor
++   entry #showCaret   lässt den sichtbaren Cursor an einer Zelle stehen, sobald ein Frame gezeichnet ist
++       Eine gepufferte Fläche kann den Cursor bewegen, während sie einen Frame ausgibt, daher
++       platziert ein Widget, das eine Einfügemarke zeigt, diese nach `#flush`.
++   entry #flush   schließt einen Frame ab; auf einer ungepufferten Fläche nichts
+
+@ 0 8 0 0f6c9ea6b935e08a0da994e76119f356
++   entry .Inline   ein `Board` am Cursor des Terminals, mit relativer Bewegung gezeichnet, sodass es beim Prompt bleibt
++     detail
++         Ein `Board.Inline` zeichnet ein Widget an Ort und Stelle, dort, wo der Cursor zu Beginn
++         stand: Zeile 0 ist diese Zeile und Spalte 0 ihr linker Rand, und jedes `#move` wird zu
++         relativer vertikaler Bewegung und einer absoluten Spalte, sodass das Widget sich selbst
++         überzeichnet statt oben auf dem Bildschirm, und der Scrollback darüber bleibt unberührt. Es
++         verfolgt seinen eigenen Cursor und zählt einen Zeilenumbruch oder einen Umbruch bei
++         `#width` als Bewegung in die nächste Zeile. `put` eines `Teletype` schreibt dessen reinen
++         Text.
+
+@ 0 6 0 116cef7515aa531a1266a98e67bb8c77
++         Mit einem `Terminal` im Kontext liefert `Board.inlineBoard` eines darüber, daher ist dies
++         das Board, das `LineEditor` und `SelectMenu` in einem `interactive`-Block verwenden.
++     refer profanity.Board
++     entry .apply   ein Inline-Board über einem Terminal, in dessen bekannter Breite und Höhe
++     entry #width   die Breite, bei der Text umbricht
++     entry #height   die Höhe, mit der das Board erzeugt wurde
+
+@ 0 6 0 0f41f264c7b1c50e1e259fdc6453711d
++   entry .Terminal   ein `Board` über das ganze Terminal, mit absoluter Positionierung und der aktuellen Größe
++     detail
++         Jedes `#move` ist eine absolute Cursorposition, sodass das Board der ganze Bildschirm ist,
++         wie es eine Vollbild-Oberfläche auf dem alternativen Bildschirm will. Es führt keinen
++         eigenen Cursor, sondern lässt das Terminal ihn beim Schreiben von Text vorrücken, und liest
++         seine Größe, wenn es danach gefragt wird, sodass es einer Größenänderung folgt.
+
+% 0 4 0 196581284c3bedb81465f6d8b031b50b
+
+% 0 6 0 1d3f4841a4e0f3b7085a15a4450bf5d9
+
+@ 0 8 0 1d6f68b65e59f7f5019fb6e300ec8bd5
++         Das Board erfasst sein Terminal nur, um dessen Größe zu lesen, daher ist seine Capture-Menge
++         `{terminal.rd, caps.any}`: Die dem Konstruktor übergebenen Größen-Thunks dürfen nur lesen.
++     refer profanity.Board
++     entry .apply   ein Board über einem Terminal mit aktueller Größe, oder eines fester Größe über dem `Stdio` im Geltungsbereich
++         `Board.Terminal(terminal)` liest `Terminal#knownColumns` und `Terminal#knownRows` jedes
++         Mal, wenn es nach seiner Größe gefragt wird, und schreibt über das `Stdio` des Terminals.
++         `Board.Terminal(width, height)` hat eine feste Größe und schreibt über das `Stdio` im
++         Kontext.
+
+% 0 3 0 0f4f15a0d794e40a07e1775eb2024a07
+
+% 0 1 0 0df4cad254e8a0bb1db2e546b846f583
+
+@ 0 4 0 0d042296ce27d8ac0cf56e6fdb6d1180
++   entry .Response   wie ein Signal-Handler antwortet: `Accept`, `Reject` oder `Defer`
++       `Accept` besagt, dass der Handler das Signal behandelt hat; `Reject`, dass er es nicht hat,
++       sodass die Standardaktion des Signals greift (ein Launcher, der an keinen Handler
++       weiterleitet, antwortet `Reject`); `Defer`, dass es später behandelt wird.

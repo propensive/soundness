@@ -8,3 +8,12 @@ jiku 2 language
 % 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
 
 % 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
+
+@ 0 12 0 061d35b78f9675da1c2f059cdce20f2b
++         这些接口通常不是手写的，而是从组件链接时所针对的 WIT world 中读取：xenophile 的 `Wit.Dialect.worlds(wit)(name)` 给出一个 world，其 `exports` 和 `imports` 可直接传入；anthology 的 OCI 边缘和仓库自身的 Wasm 端到端打包器（`tests/wasm/packager`）正是这样构建它们在 wasmtime 和 `wasmtime serve` 下运行的制品。
++         字节从不被解析：任意载荷的打包方式与真实组件完全相同。
++     entry .dataOpenable   `data.open[Image]()` 背后的 given：把内存中的字节作为 OCI 归档打开
++         伴生对象中的一个 given，因此无需导入即可解析。
++         它提供一个 `Image.DataOpenable`，需要作用域中有 `Tactic[Oci.Error]`、`Tactic[Tar.Error]` 和 `Tactic[Truncation.Error]`，并捕获它们。
++         打开文件系统*路径*则用 JVM 源码集中的 `imagePathOpenable`。
++     entry .Config   OCI 镜像配置文档：平台、rootfs 的 diff_id 链、运行配置和历史

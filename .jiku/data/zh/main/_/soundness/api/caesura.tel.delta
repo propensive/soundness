@@ -1,0 +1,144 @@
+jiku 2 language
+
+@ 0 8 0 13ad106bd61f186d09c6708d00f3e519
++     从文本到值有两条途径。
++     **行解码器**为每一行构建一个 `Dsv`，并用 `Decodable in Dsv` 对其解码，每个积类型都会派生它；在累积式策略下，它会报告每一个有问题的单元格，每个都以一个 `Sheet.Cell` 为焦点。
++     **直接解析器**直接从解析器可复用的行缓冲区中读取具有 `Dsv.Parsable` 的类型，完全不构建 `Dsv`，这是处理大文件的快速路径。
++     `codecs` 模式（`codecs.direct`、`codecs.derived`、`codecs.strict`）在两者之间进行选择，就像它们对其他所有格式所做的那样。
++     大到无法整体保存的文件，用字符流上的 `rows` 或 `rowsOf` 读取，它们一次产出一行。
+
+@ 0 4 0 19d65b86ad7b5f9e1c1ec03417937b2c
++       基本类型的单元格解码器不会因为一个有问题的单元格而中止：它们抛出 `Dsv.Error` 并以占位值继续，这样当一行在累积式策略（`Validate[…, Sheet.Cell]`）下解码为积类型时，每一个格式错误或缺失的单元格都会被报告，每个都以其所在列的 `Sheet.Cell` 为焦点，而不是只报告第一个。
+
+% 0 1 0 15d95f305756d2db055618a7d945de9b
+
+@ 0 34 0 0c8f7988eb6e51660724f5f3c513267f
++   entry .apply   由单元格构造一行，单元格以参数或 `Iterable[Text]` 的形式给出
++       `Dsv(t"a", t"b")` 和 `Dsv(cells)` 构造没有列名的行。
++       带列名的行来自在带表头的格式下的解析，或来自 case class 构造器 `Dsv(data, columns)`。
++   entry .optionalDecodable   解码 `Optional` 字段：缺失的单元格为 `Unset`，存在的单元格由内部类型解码
++       没有单元格的行——过短的按位置行，或缺少某个表头列的行——解码为 `Unset`；存在的单元格，即使为空，也由内部类型的 `Decodable in Dsv` 解码。
++       这两种结果都是在 `optionalityOptions` 中选定的方针：严格的 `Decodable.Absence in Dsv` 对缺失的单元格抛出 `Dsv.Error.Reason.Absent`，宽松的 `Decodable.Fault in Dsv` 将内部解码器拒绝的单元格读取为 `Unset`。
++       默认是宽松的缺失处理和严格的错误处理。
++       需要一个 `Dsv.Format` 和一个 `Tactic[Dsv.Error]`。
++   entry .encoder   将任何 `Encodable in Text` 的类型写成单单元格行
++   entry .int   将行的第一个单元格解码为 `Int`，无法解码时抛出 `Dsv.Error` 并继续
++       与每个基本类型的单元格解码器一样：缺失的单元格抛出 `Dsv.Error.Reason.Absent`，无法解析的单元格抛出 `Dsv.Error.Reason.Unparseable(cell, t"Int")`，都通过 `raise` 进行，这样累积式策略会收集错误，解码则以 `0` 继续。
++       需要一个 `Dsv.Format` 和一个 `Tactic[Dsv.Error]`。
++   entry .long   将行的第一个单元格解码为 `Long`，无法解码时抛出 `Dsv.Error` 并继续
++   entry .double   将行的第一个单元格解码为 `Double`，无法解码时抛出 `Dsv.Error` 并继续
++   entry .float   将行的第一个单元格解码为 `Float`，无法解码时抛出 `Dsv.Error` 并继续
++   entry .boolean   将行的第一个单元格解码为 `Boolean`：只接受 `true` 和 `false`
++       其他任何文本，包括 `TRUE` 或 `1`，都会抛出 `Dsv.Error.Reason.Unparseable`，解码则以 `false` 继续。
++   entry .text   将行的第一个单元格解码为 `Text`；仅在单元格缺失时抛出 `Dsv.Error`
++   entry .string   将行的第一个单元格解码为 `String`；仅在单元格缺失时抛出 `Dsv.Error`
++   entry .decodableDerivation   为任意积类型派生行解码器，依次取其各字段的单元格
++       每个字段占用与其跨度（`Spannable`）一样多的单元格：`Decodable in Text` 的字段占一个，嵌套的 case class 则占其自身各字段跨度之和。
++       在带表头的格式下，每个字段改为按与字段拼写完全相同的列名查找，列缺失的字段得到一个空行，因此 `Optional` 字段为 `Unset`。
++       在累积式策略下，每个字段都在 `focus(Sheet.Cell(…))` 中解码，只有当每个字段都顺利解码时才构造记录。
+
+@ 0 10 0 0ef31d76ff560dc81e099b71864074f0
++         不供直接使用：由 given `Dsv.decodableDerivation` 调用。
++         它遍历字段一次，从每个字段的跨度（或在有表头时从其具名列）解码该字段，并在累积式策略下以 `Sheet.Cell` 为每个字段设置焦点，只有当每个字段都成功时才构建记录。
++     entry .DsvProductDecoder   派生产生的 `Decodable in Dsv`，包装其解码函数
++       entry #Self   被解码的积类型
++       entry #Form   解码的来源形式：`Dsv`
++       entry #decoded   将一行解码为积类型
++     entry .conjunction   为积类型派生行解码器的宏
++   entry .EncodableDerivation   `Encodable in Dsv` 的积类型派生，位于 `Dsv.encodableDerivation` 背后
+
+@ 0 8 0 07f2d9f8404b5bff1311db48991406d1
++         错误 `↯/s.83.1`，其子代码来自 `#reason`。
++         **解析**失败，即在未加引号的单元格开始之后发现引号，其消息为 _could not parse row data at row `row`, column `column` because a quote was found after the start of a cell_，并携带从 1 开始的行号和列号，以及在输入中的字符偏移。
++         **解码**失败的消息为 _could not decode the cell because the cell was absent_，或 _because the value `value` could not be parsed as `expected`_；其位置不在错误本身中（`#row` 和 `#column` 为 `Prim`，`#offset` 为 `0`），而在累积式策略随错误一起记录的 `Sheet.Cell` 焦点中。
+
+@ 0 16 0 186e6081f1fe9f8f087105129b83330d
++           `MisplacedQuote`（子代码 1）是解析失败：在未加引号的单元格开始之后发现了引号字符。
++           `Absent`（2）是解码失败：行中没有该单元格。
++           `Unparseable(value, expected)`（3）是解码失败：单元格的文本 `value` 无法读取为 `expected` 所指明的类型。
++       entry #number   原因的子代码，跟在错误编号 364 之后
++     entry .apply   由格式和原因构造一个解码阶段的错误，不带位置
++         位置以占位值（`Prim`、`Prim`、`0`）填充，因为解码器的位置由其焦点所在的 `Sheet.Cell` 携带。
++     entry #format   读取数据时所用的 `Dsv.Format`
++     entry #reason   失败的 `Dsv.Error.Reason`
++     entry #row   解析失败时从 1 开始的行号；解码失败时为 `Prim`
++     entry #column   解析失败时从 1 开始的列号；解码失败时为 `Prim`
++     entry #offset   解析失败在已解码文本中的字符（UTF-16 码元）偏移；解码失败时为 `0`
++         字节偏移不可用：解析器读取的是已从字节解码的文本。
++   entry .Format   分隔格式的约定：表头行、分隔符、引号字符和转义字符
+
+@ 0 6 0 056c5e0f30a00e90189fd832ed8956f9
++     entry #transform   将成员名映射为它应匹配的表头文本
++   entry #data   行的单元格，按顺序排列
++   entry #columns   数据带有表头时，按名称给出的每列索引；否则为 `Unset`
++   entry #as   将行解码为 `Decodable in Dsv` 的类型，例如任意 case class
++       需要一个 `Tactic[Dsv.Error]`，并通过作用域中的 `Foci[Sheet.Cell]` 进行累积；除非 `Validate[…, Sheet.Cell]` 这样的累积式策略提供了一个，否则使用默认值。
+
+@ 0 31 0 00ce1fd10ae5d00d05726f8e16003fc3
++   entry .aggregable   以作用域中的 `Dsv.Format` 将文本读取为 `Sheet`
++       `read[Sheet]` 背后的 given。
++       加引号的单元格可以包含分隔符、换行和双写的引号，并且可以跨越流的多个数据块。
++       在带表头的格式下，第一行被作为列名：它不在 `#rows` 之中，每一行的 `Dsv#columns` 将名称映射到索引，表格的 `#columns` 列出这些名称。
++       需要一个 `Tactic[Dsv.Error]`，在未加引号的单元格开始之后发现的引号会通过它以 `Dsv.Error.Reason.MisplacedQuote` 抛出。
++   entry .showable   以作用域中的 `Dsv.Format` 将表格渲染为分隔文本，每行一行
++       各行以换行符连接，末尾没有换行符；每一行都像 `Dsv.showable` 那样渲染，只为需要的单元格加引号。
++       不写出表头：表格的 `#columns` 不会被渲染。
++   entry .streamable   将表格渲染为文本流，每个数据块是一行加一个换行符
++       需要一个 `Dsv.Format`。
++       正是它使表格可以写入任何接收 `Text` 流的数据汇。
++   entry .inspectable   表格的格式、列名和单元格的调试渲染，不需要格式
++       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`：每个单元格都作为 `Text` 检视，因此包含分隔符的单元格不会像在 `show` 渲染中那样被误认为两个。
++   entry .tabular   将表格渲染为 `escritoire` 表，每个表头名或每个位置一列
++       在表格有 `#columns` 时，列就是它们，否则是数字 `1`、`2`……直到第一行的宽度；每一列都可折叠，行中缺少的单元格为空。
++   entry .abstractable   将表格作为 HTTP 正文发送，类型为 `text/csv`，分隔符为制表符时为 `text/tab-separated-values`
++       需要一个用于编码文本的 `Codepage` 和一个 `Dsv.Format`；媒体类型根据表格自身 `#format` 的分隔符选择。
++   entry #rows   各行，按顺序排列，每一行都是 `Dsv`；表头行不在其中
++   entry #format   解析表格时所用的 `Dsv.Format`，手工构建的表格为 `Unset`
++   entry #columns   来自表头行的列名，按顺序排列；数据没有表头时为 `Unset`
++   entry #as   将每一行解码为 `Decodable in Dsv` 的类型，放入 `List`
++       需要一个 `Tactic[Dsv.Error]` 和一个 `Foci[Sheet.Cell]`；除非累积式策略提供了一个，否则后者使用默认值。
+
+@ 0 1 0 0d240d56d5c2a52407bb75ea66fced44
++   entry .Cell   正在解码的单元格的位置：每个被累积的 `Dsv.Error` 随之记录的焦点
+
+% 1 1 0 0b9f8145d77074b3143d489c891d30e4
+
+@ 0 4 0 0d8982116af0ea120d9705ee924b1b89
++         当一行在累积式策略下解码为积类型时，每个字段都在 `focus(Sheet.Cell(…))` 中解码，因此策略收集的每个错误都附带发现它的那一列的 `Sheet.Cell`。
++         `Validate[…, Sheet.Cell]` 将它指定为焦点类型，其处理函数以 `prior` 读取它。
+
+% 2 2 0 021ab547517179341d5316adc95c4461
+
+% 0 1 0 1d74aa1ef1d7a0400e9646bad29a9d5a
+
+% 0 1 0 17534543806f1be102a0a2171760f90b
+
+% 0 1 0 0043b54b07bc81c105559a4a6c10e9c6
+
+% 0 1 0 1f5648813b7ce4f816bd10bb31c20a5d
+
+% 0 1 0 0267e0cc8b4d15151a0137a0d35ebbee
+
+% 0 1 0 000665182073856f00ecb0c76ce41cdd
+
+% 0 1 0 00d68fa3bcb33a690475f9bffd022167
+
+% 0 1 0 02b8abfa9e57deff155676a6870181e6
+
+% 0 1 0 18d0c33675ba446d063d4a40f8b2bd9b
+
+% 0 1 0 1fc38eb58fce8d740c7009363e0e47d3
+
+% 0 1 0 0818110c1e4ccb0c1ecc99ae667d9d07
+
+% 0 1 0 06a136e7bb2463ed1439901a3260dd69
+
+% 0 1 0 0247f4ea798fc2e91d119dddd206085a
+
+% 1 1 0 03b93ea5e71b8de214913db94990fceb
+
+% 0 1 0 06408fb7ea9a644f0bc18c82b50523f4
+
+@ 0 2 0 1b68765e319dad4d09127798bd151b5d
++     entry #ordinal   单元格所在的行；派生的解码器只看到一行，因此总是记录 `Prim`
++     entry #column   正在解码的字段的名称，在有表头时即为列名

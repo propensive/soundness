@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 002754d532ea4ac1131e143ac7187346
++ Zbiór węzłów jest otwarty. `Artifact`, `Toolchain.Tool` i `Toolchain.Edge` to zwykłe typy publiczne, więc krawędź
++ zarejestrowana dla formatu, o którym te biblioteki nigdy nie słyszały, rozszerza graf. Format
++ można zadeklarować jako dane, przez jego rodzaj i nazwę – w ten sposób deklaruje go rejestr
++ odczytywany w czasie wykonania:

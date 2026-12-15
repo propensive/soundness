@@ -1,0 +1,86 @@
+jiku 2 language
+
+@ 0 69 0 18a2db147257c00b08925b2ede0ba451
++   entry .prepare   mengatur ulang kotak surat `{admin} await`: menghapus pesan yang tercatat dan menyiapkan pemicu baru
++       Dipanggil oleh eksekutif pelengkapan sebelum ia menunggu; kotak surat itu bersifat global
++       bagi proses, sehingga hanya satu `await` yang dilayani pada satu waktu.
++   entry .log   menambahkan sebuah pesan ke kotak surat `{admin} await`
++       Aplikasi yang berjalan sebagai daemon dapat mencatat baris diagnostik di sini; invokasi
++       `{admin} await` berikutnya mencetaknya ketika `done` dipicu.
++   entry .done   melepaskan `{admin} await` yang tertunda
++   entry .await   menunggu hingga sepuluh detik untuk `done`, lalu mengembalikan pesan-pesan yang tercatat secara berurutan
++       Memerlukan `Monitor` dalam cakupan. Habisnya waktu tunggu bukan galat: apa pun yang sudah
++       tercatat dikembalikan.
++   entry #arguments   argumen invokasi ini, masing-masing sebuah `Argument` beserta posisinya
++       Untuk sebuah `Completion`, ini adalah argumen setelah nama perintah, sebagaimana
++       ditokenisasi oleh shell; `Completion#fullArguments` menyimpan permintaan `{completions}`
++       mentah.
++   entry #environment   variabel lingkungan invokasi
++       Di bawah daemon, ini adalah lingkungan milik *klien*, bukan milik JVM yang menetap, itulah
++       sebabnya `Completions.install` dan `Manpages.install` mengambil `Environment`-nya dari
++       `Cli` alih-alih dari `environments.javaBaseEnvironment`.
++   entry #workingDirectory   direktori tempat perintah dijalankan
++   entry #proceed   apakah body aplikasi itu sendiri perlu dijalankan sama sekali
++       `false` ketika eksekutif sudah menangani invokasi itu sendiri — subperintah `{admin}`
++       dari eksekutif pelengkapan — dan `true` untuk eksekusi biasa.
++   entry #login   pengguna yang menjalankan perintah: sebuah `Login` berisi nama pengguna dan, jika diketahui, `UserId`
++   entry #register   mencatat bahwa kode memeriksa sebuah flag, beserta `Discoverable` dan placeholder operand-nya
++       Setiap pembacaan `Flag` atau `Setting` memanggil ini, sehingga flag yang diperiksa program
++       adalah flag yang ditawarkan sebuah `Completion`. Flag yang dideklarasikan
++       `secret = true` diperiksa tetapi tidak pernah dicatat. Tidak melakukan apa pun pada
++       `Invocation`.
++   entry #record   mencatat status keluar yang dapat dikembalikan blok `execute`
++       Dipanggil oleh `execute` dengan list `Status.Admissible` yang direifikasi dari tipe hasil
++       blok, sehingga `Completion` dan probe `Help` mengetahui status-status itu tanpa
++       menjalankan blok.
++   entry #present   mencatat bahwa sebuah flag dinyatakan pada baris perintah
++       Sebuah `Completion` menggunakan ini untuk berhenti menawarkan flag yang tidak dapat diulang
++       dan sudah ada.
++   entry #demand   mencatat bahwa sebuah flag wajib, dan apakah flag itu diberikan
++       Persyaratan diakumulasi, tidak pernah gagal seketika: sebuah `Invocation` mengumpulkan
++       flag-flag yang hilang agar `execute` melaporkannya sekaligus, dan sebuah `Completion`
++       mencatat kewajibannya untuk bantuan sambil tetap menawarkan saran, karena melengkapi
++       perintah yang flag wajibnya belum semuanya ada adalah kasus yang umum.
++   entry #fault   mencatat bahwa sebuah flag diberikan tetapi operand-nya tidak dapat didekode, beserta alasannya
++       Seperti `#demand`, kesalahan-kesalahan ini diakumulasi agar `execute` melaporkannya
++       sekaligus, dan tidak pernah menghalangi pelengkapan. `Flag#validate` adalah yang
++       memanggilnya.
++   entry #locate   argumen operand mentah sebuah flag, atau `Unset` jika flag itu sama sekali tidak diberikan
++       Membedakan flag yang ada dengan operand cacat dari flag yang hilang, yang dibutuhkan
++       `Flag#validate`; bawaannya `Unset` pada trait, dan kedua implementasinya mendelegasikan
++       kepada `Interpreter`.
++   entry #explain   melampirkan satu paragraf bantuan pada bagian subperintah saat ini
++       Fungsi `update` menerima penjelasan sebelumnya sebagai nilai kontekstual bernama
++       (`prior`) dan mengembalikan yang baru; `explain` tingkat atas adalah cara yang lazim untuk
++       memanggilnya. Hanya dicatat oleh `Completion`, untuk header pelengkapan zsh dan untuk
++       bantuan.
++   entry #matched   mencatat bahwa sebuah `Subcommand` cocok dengan sebuah argumen selama dispatch
++   entry #matches   nama-nama subperintah yang cocok sejauh ini, sebagai deretan bersambung dari argumen pertama
++       Pada `Invocation`, kecocokan yang tercatat dideduplikasi dan dipotong pada celah pertama,
++       sehingga kecocokan dengan argumen yang lebih belakang saja tidak dapat memalsukan
++       awalan; hasilnya adalah path yang diambil `Help#local` untuk menemukan bagian
++       subperintah saat ini.
++   entry #trap   memasang handler sinyal untuk sisa invokasi
++       Menerima `PartialFunction[Signal, Signal.Response]`; handler-handler diperiksa mulai dari
++       yang terbaru oleh `#dispatchSignal`, dan handler yang menjawab `Signal.Response.Defer`
++       meneruskan sinyal ke handler berikutnya. Sebuah handler mencocokkan `Signal`, sehingga
++       sebuah case berbunyi `case Signal(Interrupt.Int, _, _, _) => …`. `trap` tingkat atas
++       adalah panggilan yang sama pada `Cli` dalam cakupan.
++   entry #dispatchSignal   meneruskan sinyal melalui handler-handler yang terpasang, mulai dari yang terbaru
++       Mengembalikan `Signal.Response` pertama yang sudah diputuskan, atau
++       `Signal.Response.Reject` ketika tidak ada handler yang mengklaim sinyal itu. `application`
++       menghubungkan setiap `UnixSignal` yang diminta ke sini.
++   entry #parameter   membaca operand sebuah flag melalui `Interpreter`, sebagai `Optional` dari tipe operand
++       Abstrak: `Invocation` dan `Completion` sama-sama me-resolve-nya melalui `read` milik
++       interpreter, yang mendaftarkan flag sambil berjalan. `Flag#apply` dan kawan-kawannya
++       adalah muka bertipe untuk ini.
++   entry #suggest   menawarkan saran untuk sebuah argumen pada kursor
++       Tidak melakukan apa pun kecuali pada `Completion`, tempat ia mencatat kandidat jika
++       argumen itu adalah yang sedang dilengkapi. `Argument#suggest` menghitung awalan dan
++       akhiran untuk format argumen itu lalu memanggil ini.
+
+@ 0 4 0 0bf19a50dfa4b78f1e5479789e23c9bc
++ entry .trap   memasang handler sinyal pada `Cli` dalam cakupan
++     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` adalah
++     `summon[Cli].trap(handler)`: lihat `Cli#trap`. Hanya sinyal yang dinamai dalam list
++     `signals` milik `application` yang dikirimkan.

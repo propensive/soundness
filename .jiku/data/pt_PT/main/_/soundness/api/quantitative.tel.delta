@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 1871f1d83ba541c4056ea67298dade11
++     entry .showable   renderiza uma temperatura na `Temperature.Scale` em âmbito: `30.0 °C`
++         Precisa de um given `Temperature.Scale` — um dos `temperatureScales` — e de um

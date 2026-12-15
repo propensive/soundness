@@ -1,0 +1,126 @@
+jiku 2 language
+
+@ 0 7 0 084abd69a0e99f850c31206832f463d7
++     除转换之外，这个库还提供：`JsonPointer`（RFC 6901 路径，用 `jp"…"` 书写）；当 `parsing.trackPositions` 在作用域内时，每个值的源码位置（`locate` 和 `locateKey`）；由 `dynamicAccess.dynamicJson` 或 `dynamically[Json]` 块许可的动态字段访问（`json.name`）；作用于文档的透镜和光学器件（`json.lens(_.a.b = …)`，以及 `optics` 包中的 `Each` 和 `Filter`）；决定超出 `Long` 或 `Double` 长度的数字如何处理的 `Json.NumberMode`；以及 `Json.Provider`，它在代码编译时读取 JSON Schema 文档，并从匹配的 JSON 产生有类型的记录。
+
+@ 0 14 0 18ae128b9efe969b15649a859c2527bd
++     - `jacinta.core`：`Json` 及上述一切；`JsonPointer`、`Json.NumberMode`、`Inlinable`、`j"…"` 和 `jp"…"` 插值器，以及选择包 `formatting`、`numberModes`、`optionalityOptions`、`discriminables`、`dynamicAccess` 和 `conversions`。可编译到 JVM、Scala.js 和 Scala Native。
++     - `jacinta.schema`：`JsonSchema`，即从 Scala 类型派生或从 JSON 读取的 JSON Schema 文档；`verify`，它根据某个类型的 schema 检查一个 `Json`，并返回有类型的结果，使其字段的导航经过编译时检查；以及 `@memo` 注解。
++     - `jacinta.http`：仅限 JVM，包括 `postables`、`servables` 和 `construables` 包，它们把 `Json` 作为 `application/json` 请求体发送、作为响应提供，以及把 API 的 JSON 主体读取为 `Json`。
++     - `jacinta.time`：`encodables`、`decodables` 和 `parsables` 包，它们把 aviation 的 `Instant` 和 `Duration` 表示为整数毫秒。
++     - `jacinta.staged`：`InlinableStager`，即编译时机制，它让用户编写的 `Inlinable` 在生成的解析器被拼接时求值；其中没有任何内容需要手动调用。
+
+% 0 1 0 1c174a06f50eb4071ac26f5283fbc0a3
+
+@ 0 26 0 1257e4ec217f5de413a83b3f6931338d
++     entry .apply   具有给定缩进单位和末尾换行选择的格式设置
++     entry #indent   每层嵌套的空白单位，或为 `Unset` 表示单行输出
++     entry #trailingNewline   结束字符之后是否跟一个换行
++   entry .JsonString   JSON 字符串在树中的表示：`String`
++   entry .JsonNumber   JSON 数字在树中的表示：`Long`、`Double`、`Bcd` 或打包的 `Int`
++       约十五位以内的数字解析为 `Long` 或 `Double`；在默认的 `Json.NumberMode` 下，更长的数字成为 `Bcd`（保留每一位数字）。
++       `Int` 形式是最多七个半字节的*打包*小型二进制编码十进制数，而不是整数，这就是 `Json(int)` 把 `Int` 拓宽为 `Long` 而不是原样存储的原因。
++   entry .JsonBoolean   JSON 布尔值在树中的表示：`Boolean`
++   entry .JsonNull   在树中表示 JSON `null` 的哨兵值，及其类型
++       它是一个独立的对象，而不是 JVM 的 `null`，从而使文档中显式的 `null` 与*缺失*值（`Unset`，即缺失的键所产生的值）互不相交；`Json.Ast.isNull` 用来检测它。
++   entry .JsonObject   对象在树中的表示：键和值交替排列的冻结 `Array[Any]`
++   entry .JsonArray   数组在树中的表示：冻结的 `Array[Any]`、`Array[Long]` 或 `Array[Int]`
++       异构数组是一个 `Array[Any]`，填充到奇数长度，以便与对象（总是偶数长度）区分；仅含数字的数组以打包 BCD 的 `Long` 或 `Int` 形式未装箱存储。
++   entry .aggregable   从 `Data` 流读取 `Json`：`source.read[Json]` 背后的 given
++       这个 `Aggregable by Data` 实例把任何流式来源（`Text`、`Data`、文件、响应主体）解析为 `Json`。
++       它需要一个 `Tactic[Parse.Error]`，在输入格式错误时抛出，并附带故障所在的行和列；还需要一个 `PositionTracking`：当 `parsing.trackPositions` 在作用域内时，会记录每个值的位置供 `locate` 使用；默认情况下什么都不记录，也没有任何开销。
++       单个内存数据块就地解析；流则在到达时逐步解析。
+
+@ 0 24 0 0e20afccdb1e5606069605c813290281
++     entry .name   格式的名称，`JSON`
++     entry .apply   把已经是树的表示形式的原始值包装为 `Ast`
++     entry .obj   由并行的键数组和值数组构成的对象节点，或对象节点的键和值
++         有两个重载。
++         `Json.Ast.obj(keys, values)` 从并行数组构建对象节点；扩展方法 `node.obj` 以两个并行数组返回对象的键和值，对其他任何种类抛出 `Json.Error`。
++         该扩展方法会具体化两个新数组；只需少数几个条目时，应优先使用 `.objectKey` 和 `.objectValue`。
++     entry .arr   由其元素构成的数组节点
++     entry .bcdArr   打包 `Long` BCD 形式的数字数组
++     entry .smallBcdArr   打包 `Int` BCD 形式的数字数组
++     entry .arrayPad   填充偶数长度数组、使其能与对象区分的哨兵值
++         它从不属于数组的可见内容；`.arrayLength` 不计入它。
++     entry .parse   从 `Data` 或 `Data` 数据块的迭代器解析出一棵树
++         有四个重载，每个都采用作用域内的 `Json.NumberMode` 并抛出 `Parse.Error`：作用于单个 `Data` 或被消费的 `Iterator[Data]`，各自带或不带 `holes`，后者接受 `j"…"` 插值器的空位标记。
++         它是 `read[Json]` 的底层引擎；公开的读取经由 `Aggregable` 实例。
++     entry .parserAggregable   从 `Data` 流读取裸 `Json.Ast`，抛出 `Parse.Error`
++     entry .showable   按作用域内的 `Json.Formatting` 把节点渲染为 JSON 文本
++         这是唯一的序列化器：`Json.showable` 和 `Json.emit` 都经由它。
++         数字直接从其 BCD 半字节写出，因此解析器所见的每一位数字都得以保留。
++     entry .inspectable   节点的调试渲染：其紧凑文本，标记为 `ᵃˢᵗ`
++         用于把裸节点与包装它的 `Json` 文档区分开。
++     entry .Out   `Json.Printable` 或序列化器写入的写入器：文本或 UTF-8 字节
+
+@ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
++   entry .NumberMode   对解析器快速路径而言过长的 JSON 数字如何处理
+
+% 1 1 0 02111145f2e99420098cb7c19b903ee9
+
+@ 0 3 0 0f74032edbd90c0808775e1563a65e87
++         最多约十五位数字的数字，无论采用哪种模式，都以相同方式解码为 `Long` 或 `Double`。
++         其余情况由模式决定，模式是一个 given，通过按名称导入 `numberModes` 包中的某一个来选择；`.default` 是 `Full`。
+
+@ 0 8 0 01d4484cc45c1c8f140a40265a07ccb1
++         `Full` 保留每一位数字，把它们累积为二进制编码的十进制数（`Bcd`），代价是为该数字分配一次内存：这是默认模式，因为默默丢失数字不应是默认行为。
++         `Double` 丢弃溢出部分，用开头的数字计算 IEEE-754 `Double`——这是 Jawn、Circe、Jsoniter 和 Jackson 的做法——适用于同等条件的吞吐量比较，或已知处于双精度范围内的数据。
++         `Bcd` 同样丢弃溢出部分，但把原始的打包累加器作为 `Long` 输出，完全不分配内存：这个 `Long` 携带的是 BCD 半字节而不是数字的值，因此这些数字必须被视为不透明的。
+
+% 2 1 0 16e8c5c2a1b92bc404b826d1fe854f21
+
+% 0 1 0 166c95347bd0f3d8079509cd45388f09
+
+% 1 1 0 13a6c69482bdef6a1d8bf0fef2701859
+
+% 2 1 0 1aaee78f93ae6fa819653605d0b46ffe
+
+% 3 1 0 081668b0128d1baf10a7412fdf384973
+
+% 0 1 0 0a32be13613840691d08a5ee7b964498
+
+% 0 1 0 1a0da4f761dee53c1fe0e5956e73d826
+
+% 0 1 0 1c99ab9dcc35ceba0c61b5850a509c32
+
+% 1 1 0 1adc26903dc6dbb50cefa80616f85771
+
+% 2 1 0 022534e495fa41d311675933b9d6c759
+
+% 3 1 0 12a31e8e1465a841198dad6b2f6f1957
+
+% 0 1 0 02a5e58184c3bafe057b54177d2e3158
+
+% 0 1 0 0bcb411ebb24ae7b18050cc9352efeb8
+
+% 1 1 0 120626eed5635ef50992cf10e2405349
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+% 0 1 0 1401315ff328290e1f0a0a2e020afa3e
+
+@ 0 1 0 1a1267a8587df6070d33be878a4d7a2e
++     entry .default   未导入任何模式时作用域内的模式：`Full`
+
+@ 0 4 0 05c6fed98180afc7038aa2eb433ed3f5
++ entry .Bcd   hypotenuse 的二进制编码十进制数，在此导出：长 JSON 数字的精确形式
++     `export hypotenuse.Bcd`。
++     在默认的 `Json.NumberMode` 下，位数超出 `Long` 或 `Double` 所能容纳的数字解析为 `Bcd`，`Json.Ast.bcd` 则把任何数字读作 `Bcd`。
++     它自己的页面在 `hypotenuse` 包中。
+
+@ 0 1 0 1765879ee665c91f14ec2d98769f6625
++ entry .numberModes   三种 `Json.NumberMode`，每一种都是按名称导入的 given
+
+@ 0 5 0 16a9482e1f6cf6a807d7574fcc70f5ea
++       对 `Long` 或 `Double` 而言过长的数字如何解析：参见 `Json.NumberMode`。
++       不导入时，默认为 `fullNumberMode`。
++   entry .fullNumberMode   每一位数字都作为 `Bcd` 保留；默认模式
++   entry .doubleNumberMode   开头的数字作为 `Double`，与 Jackson 和 Circe 的做法相同
++   entry .bcdNumberMode   原始的打包累加器作为不透明的 `Long`，不分配内存
+
+@ 0 7 0 09cee1f4520e46681bc769fdcdea1850
++       它产生的是 `Json.Ast`：`String`、`Long`、`Double`、`Bcd`（用于超过十五位的数字，按作用域内的 `Json.NumberMode`）、`true`/`false`、`Json.JsonNull`、用于对象或混合数组的 `Array[Any]`，以及用于全是小数字的数组的打包 `Array[Int]` 或 `Array[Long]`，后者解码得到的值与装箱形式相同，但只需一次分配。
++       最多十六个 ASCII 字节的对象键通过每线程缓存驻留，因此在多个文档中重复的记录形状会复用其键字符串。
+
+% 0 1 0 1efa772a329f60af05dcc3c855f4b29f

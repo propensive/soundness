@@ -1,0 +1,206 @@
+jiku 2 language
+
+@ 0 12 0 13cde2651fdc6eb717e7afd8f050bda6
++     - `urticose.core` – `Hostname`, `DnsLabel`, `Ipv4`, `Ipv6`, `Ipv4.Subnet`, `Ipv6.Subnet`,
++       `MacAddress`, `EmailAddress`, `Port` z `Tcp`, `Udp` i `Quic`, `Endpoint` i rozszerzenie
++       `on`, `NetworkInterface`, `Internet`/`Online` i pakiet `internetAccess` oraz interpolatory
++       `ip"…"`, `subnet"…"`, `mac"…"`, `tcp"…"` i `udp"…"`.
++     - `urticose.url` – `Url` z `HttpUrl`, `Scheme`, `Authority`, `Origin`, płaszczyzna `Www`, na
++       której leży ścieżka URL-a, oraz interpolatory `url"…"`, `host"…"` i `email"…"`.
++     - `urticose.ansi` – given `teletypeables.urlTeletype`, który przedstawia URL podkreślony
++       i pokolorowany w terminalu, z `UrlPalette` dla jego koloru; wydzielony, aby parsowanie URL-i
++       nie wciągało stosu ANSI.
++     - `urticose.dns` – `Dns`: słownictwo RFC 1035 nazw, pytań, rekordów i komunikatów, ich kodek
++       przesyłowy, `Dns.resolve` przez resolver platformy, interpolator `dns"…"` oraz rozszerzenia
++       `dnsName` i `reverseName`.
+
+@ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
++       Rozszerzenia `byte0`, `byte1`, `byte2` i `byte3` odczytują oktety, `int` upakowaną liczbę
++       całkowitą, `subnet(size)` tworzy `Ipv4.Subnet` o danej długości prefiksu (maskując bity
++       hosta), a `bytes` daje cztery oktety w kolejności sieciowej jako `Data`; są zadeklarowane
++       w `urticose.internal`, siedzibie typu nieprzezroczystego. Adres koduje się także do i z `Data`
++       (`in[Data]`, `data.as[Ipv4]`), tak jak niesie go resolver lub rekord DNS `A`. Interpolator
++       `ip"…"` obsługuje obie rodziny i bierze typ wyniku z literału.
+
+% 0 1 0 01071c547210bb570898e4c622e6e620
+
+@ 0 1 0 0f2b9c716620aacd0b3a445fc38b9ab6
++   entry .Subnet   sieć IPv4: adres i długość prefiksu, jako `192.168.0.0/24`
+
+% 1 1 0 1bb2d5cfae80131910c228cab4522782
+
+@ 0 4 0 01dfe34d757c597c0ca910410c1996de
++         Tworzona przez `address.subnet(size)` na `Ipv4`, zapisywana jako `subnet"192.168.0.0/24"`
++         lub dekodowana z tekstu przez `as[Ipv4.Subnet]`. Bity hosta poniżej prefiksu są przy
++         konstrukcji maskowane, więc niedbale zapisana podsieć jest poprawiana, a nie błędnie
++         interpretowana: `subnet"255.123.143.0/12"` wyświetla się jako `255.112.0.0/12`.
+
+% 2 3 0 1cde45923767c6530b40a9bf1e01ac24
+
+% 0 1 0 09725e3a826bbd251ece7586c7275c6c
+
+% 0 1 0 0e6ff756719e4cfc1dc552a7bfef90e9
+
+% 0 1 0 0b71ed4d0fa660250ab6f8ed8030bd24
+
+% 1 1 0 074ca999db84a1191d5306efc3a38f25
+
+@ 0 2 0 10343f0e4be7c23d0304ad23901ce9b5
++         Jej pola i składowe jej obiektu towarzyszącego są zadeklarowane w `internal.Ipv4.Subnet`,
++         skąd jest eksportowana, i tam udokumentowane.
+
+% 0 1 0 08988b4c6e84b1b513e5f54fbdb9223b
+
+% 1 1 0 167152fe2f0c941011e1a2d5b9adf721
+
+@ 0 5 0 09b94c2b935147ab10c53ae4e6e8716e
++       Rozszerzenie `subnet(size)` tworzy `Ipv6.Subnet` o danej długości prefiksu, a `bytes` daje
++       szesnaście oktetów w kolejności sieciowej; oba są zadeklarowane w `urticose.internal`. Adres
++       koduje się do i z `Data` (`in[Data]`, `data.as[Ipv6]`), tak jak niesie go rekord DNS `AAAA`.
++       Obiekt towarzyszący zawiera też givens dla unii `Host`, `hostShowable` i `hostDecodable`,
++       ponieważ unia nie ma własnego obiektu towarzyszącego.
+
+% 0 1 0 0881ff252cc820bd02313ae3219b0af5
+
+@ 0 1 0 16e6b0762142085901b6df27f1407e75
++   entry .Subnet   sieć IPv6: adres i długość prefiksu, jako `2001:db8::/32`
+
+% 1 1 0 053b3c737f0c61a909910efd80704a98
+
+@ 0 3 0 0e83cbc6c30c659f1b1823d0cad0147a
++         Tworzona przez `address.subnet(size)` na `Ipv6`, zapisywana jako `subnet"2001:db8::/32"`
++         lub dekodowana z tekstu przez `as[Ipv6.Subnet]`. Bity hosta poniżej prefiksu są przy
++         konstrukcji maskowane.
+
+% 2 3 0 0110d027514665dd04f4e4ace4cb33e7
+
+% 0 1 0 01d272081fc032941a7ef053ef8b3a6a
+
+% 0 1 0 1503d07de63339f71257c98adc24119c
+
+% 1 1 0 07f546d294ac22c8139622430840647b
+
+@ 0 2 0 121e35d016ca9a3d1087bb0755ba1eee
++         Jej pola i składowe jej obiektu towarzyszącego są zadeklarowane w `internal.Ipv6.Subnet`,
++         skąd jest eksportowana, i tam udokumentowane.
+
+% 0 1 0 08988b4c6e84b1b713e5f54fbdb9223d
+
+% 1 1 0 1e83c342824af7b0023f9807924ad034
+
+@ 0 5 0 14d23d5127f588701421abcc5ca1a58b
++         Błąd `↯/s.100.2`: _the IP address is not valid because `reason`_. Zgłaszany przez
++         `as[Ipv4]`, `as[Ipv6]`, `as[Ipv4.Subnet]` i `as[Ipv6.Subnet]`, przez dekodery `Data` oraz,
++         jako błąd kompilacji, przez `ip"…"` i `subnet"…"`; jest też opakowywany jako przyczyna
++         `EmailAddress.Error` lub `Url.Error`, gdy niepoprawna jest ich część adresowa.
++     entry .Reason   dlaczego adres lub podsieć zostały odrzucone
+
+@ 0 6 0 013e71ca74ddc8c80cae1df56dc53977
++ entry .subnet   interpolator `subnet"…"`: podsieć IPv4 lub IPv6 sprawdzana podczas kompilacji kodu
++     `subnet"192.168.0.0/24"` jest `Ipv4.Subnet`, a `subnet"2001:db8::/32"` – `Ipv6.Subnet`:
++     interpolator jest przezroczysty i bierze rodzinę z tego, czy adres zawiera kropkę. Prefiks
++     jest sprawdzany względem zakresu rodziny (0–32 lub 0–128), więc niemożliwa maska jest błędem
++     kompilacji (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`), a bity hosta
++     poniżej prefiksu są maskowane. Nie przyjmuje podstawień.
+
+@ 0 7 0 1a21996494667289143f8d03b05230c3
++       Nie do bezpośredniego użytku: obiekt istnieje po to, by typy nieprzezroczyste `Ipv4`,
++       `MacAddress`, `DnsLabel` i `Port` (w `Opaques`), klasy case `Ipv6`, `Ipv4.Subnet` i
++       `Ipv6.Subnet` oraz ich metody rozszerzające miały stałą siedzibę, w której reprezentacje
++       typów nieprzezroczystych są widoczne, i by makra miały swoją. Typy są eksportowane do
++       pakietu `urticose`, gdzie znajdują się ich strony; zadeklarowane tu metody rozszerzające
++       rozwiązują się na tych typach przez zasięg niejawny ich prefiksu.
++   entry .Opaques   typy nieprzezroczyste `Ipv4`, `MacAddress`, `DnsLabel` i `Port` wraz z ich rozszerzeniami
+
+@ 0 18 0 1f355c63575997061f0d4eb08623e347
++             Zapieczętowany trait z dwiema składowymi typu, które `Port over Tcp of 25` ustawia
++             przez rafinacje `over` i `of` z `prepositional`.
++         entry #Transport   protokół: `Tcp`, `Udp`, `Quic`, …
++         entry #Topic   literałowy numer portu, dla portu, którego numer jest znany w czasie kompilacji
++     entry .number   numer `Port`
++     entry .privileged   czy `Port` jest poniżej 1024
++     entry .byte0   pierwszy bajt `MacAddress` lub pierwszy oktet `Ipv4`
++     entry .byte1   drugi bajt `MacAddress` lub drugi oktet `Ipv4`
++     entry .byte2   trzeci bajt `MacAddress` lub trzeci oktet `Ipv4`
++     entry .byte3   czwarty bajt `MacAddress` lub czwarty oktet `Ipv4`
++     entry .byte4   piąty bajt `MacAddress`
++     entry .byte5   szósty bajt `MacAddress`
++     entry .text   tekst `DnsLabel` lub `MacAddress` jako sześć szesnastkowych par z myślnikami
++     entry .long   `MacAddress` jako jego spakowany `Long`
++     entry .subnet   `ipv4.subnet(size)`: `Ipv4.Subnet` dla długości prefiksu, z zamaskowanymi bitami hosta
++     entry .int   `Ipv4` jako jego spakowany `Int`
++   entry .subnetPrefix   odczytuje prefiks podsieci z tekstu i sprawdza jego zakres, dla parserów podsieci
++   entry .Ipv4.Subnet   podsieć IPv4; zob. `urticose.Ipv4.Subnet`
+
+@ 0 13 0 1b02d2fd64b8ec22142fef0ab7ff258a
++         Klasa case `Ipv4.Subnet` i jej obiekt towarzyszący, eksportowane do pakietu `urticose`.
++     entry .showable   przedstawia podsieć jako `address/prefix`
++     entry .inspectable   przedstawienie diagnostyczne, takie samo jak postać wyświetlana
++     entry .encodable   koduje podsieć jako tekst `address/prefix`
++     entry .decodable   odczytuje podsieć z tekstu `address/prefix`, zgłaszając `IpAddress.Error`
++         Wymaga `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, gdy nie ma dokładnie jednego `/`,
++         `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` powyżej 32 oraz własne przyczyny
++         adresu.
++     entry .parse   odczytuje podsieć z tekstu, tak jak `.decodable`
++     entry #ipv4   adres sieci, z bitami hosta wyzerowanymi maską
++     entry #size   długość prefiksu, 0–32
++     entry #has   czy adres należy do podsieci, jak `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
++   entry .Ipv6   adres IPv6; zob. `urticose.Ipv6`
+
+@ 0 33 0 11bc2c51f15b0f2f0d0a8962fc533b13
++         Klasa case `Ipv6` i jej obiekt towarzyszący, eksportowane do pakietu `urticose`.
++     entry .Localhost   adres pętli zwrotnej `::1`
++     entry .dataEncodable   koduje adres jako jego szesnaście oktetów w sieciowej kolejności bajtów
++         Osiem najstarszych oktetów to `#highBits`, tak jak `Ipv6.apply` pakuje pierwsze cztery grupy.
++     entry .dataDecodable   odczytuje adres z szesnastu oktetów, w przeciwnym razie zgłaszając `IpAddress.Error`
++         `Ipv6WrongNumberOfBytes` dla każdego `Data` o długości różnej od 16.
++     entry .hostShowable   przedstawia `Host`: nazwę hosta lub adres IPv4 zwyczajnie, adres IPv6 w nawiasach kwadratowych
++         `Showable` dla unii `Hostname | Ipv4 | Ipv6`, umieszczony tutaj, ponieważ unia nie ma
++         obiektu towarzyszącego. Adres IPv6 jest przedstawiany jako `[2001:db8::1]`, w postaci,
++         jaką przyjmuje część autorytetu URL-a.
++     entry .hostDecodable   odczytuje `Host` z tekstu: adres IPv6, w przeciwnym razie IPv4, w przeciwnym razie nazwę hosta
++         Próbuje każdej z nich po kolei i zgłasza `Hostname.Error`, gdy tekst nie jest żadną z
++         nich; wymaga `Tactic[Hostname.Error]`.
++     entry .decodable   odczytuje adres z tekstu szesnastkowego rozdzielanego dwukropkami, zgłaszając `IpAddress.Error`
++         Wymaga `Tactic[IpAddress.Error]`. Przyczyny: `Ipv6WrongNumberOfGroups` dla pełnego
++         adresu bez ośmiu grup, `Ipv6TooManyNonzeroGroups` dla adresu z `::` z więcej niż
++         siedmioma, `Ipv6MultipleDoubleColons`, `Ipv6GroupWrongLength` dla grupy mającej więcej
++         niż cztery cyfry oraz `Ipv6GroupNotHex`.
++     entry .showable   przedstawia adres w najkrótszej postaci, z `::` w miejscu najdłuższego ciągu zer
++         Każda grupa to małe cyfry szesnastkowe bez zer wiodących; najdłuższy ciąg dwóch lub
++         więcej grup zerowych zwija się do `::`, więc `::1`, `8::` i `::` to pętla zwrotna, adres
++         z ustawioną tylko pierwszą grupą i adres nieokreślony.
++     entry .inspectable   przedstawienie diagnostyczne, w tej samej najkrótszej postaci
++     entry .apply   adres z ośmiu 16-bitowych grup
++         `Ipv6(g0, g1, g2, g3, g4, g5, g6, g7)`, każda grupa zamaskowana do 16 bitów;
++         konstruktor klasy case `Ipv6(highBits, lowBits)` przyjmuje dwie spakowane połowy.
++     entry .parseGroup   odczytuje jedną grupę od jednej do czterech cyfr szesnastkowych, zgłaszając `IpAddress.Error`
++     entry .pack   pakuje listę 16-bitowych grup do `Long`, najstarszą grupę najpierw
++     entry .parse   odczytuje adres z tekstu, tak jak `.decodable`
++     entry #highBits   pierwsze cztery grupy, spakowane do `Long`
++     entry #lowBits   ostatnie cztery grupy, spakowane do `Long`
++   entry .Ipv6.Subnet   podsieć IPv6; zob. `urticose.Ipv6.Subnet`
+
+@ 0 22 0 1471101b4ab536f41846ca88b6d0872d
++         Klasa case `Ipv6.Subnet` i jej obiekt towarzyszący, eksportowane do pakietu `urticose`.
++     entry .showable   przedstawia podsieć jako `address/prefix`, z adresem w najkrótszej postaci
++     entry .inspectable   przedstawienie diagnostyczne, takie samo jak postać wyświetlana
++     entry .encodable   koduje podsieć jako tekst `address/prefix`
++     entry .decodable   odczytuje podsieć z tekstu `address/prefix`, zgłaszając `IpAddress.Error`
++         Wymaga `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
++         `Ipv6SubnetPrefixOutOfRange` powyżej 128 oraz własne przyczyny adresu.
++     entry .parse   odczytuje podsieć z tekstu, tak jak `.decodable`
++     entry #ipv6   adres sieci, z bitami hosta wyzerowanymi maską
++     entry #size   długość prefiksu, 0–128
++     entry #has   czy adres należy do podsieci, jak `subnet"2001:db8::/32".has(ip"2001:db8::1")`
++   entry .bytes   oktety `Ipv4 | Ipv6` w sieciowej kolejności bajtów, cztery lub szesnaście, jako `Data`
++       Jedno rozszerzenie nad unią, ponieważ given nie może celować w unię, więc rozwiązuje się
++       ono dla każdego z adresów osobno i dla unii podobnej do `Host`.
++   entry .subnet   `ipv6.subnet(size)`: `Ipv6.Subnet` dla długości prefiksu; oraz makro stojące za `subnet"…"`
++   entry .emailAddress   makro stojące za `email"…"`
++   entry .hostname   makro stojące za `host"…"`
++   entry .portService   makro stojące za `tcp"…"` i `udp"…"`: liczba lub nazwa usługi IANA na port
++       Wyszukuje nazwę w tabeli nazw usług dołączonej jako zasób ścieżki klas (lub pobranej z
++       IANA, jeśli zasobu brakuje), dla żądanego transportu.
++   entry .ip   makro stojące za `ip"…"`
++   entry .mac   makro stojące za `mac"…"`

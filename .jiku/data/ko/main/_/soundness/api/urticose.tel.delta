@@ -1,0 +1,206 @@
+jiku 2 language
+
+@ 0 12 0 13cde2651fdc6eb717e7afd8f050bda6
++     - `urticose.core`: `Hostname`, `DnsLabel`, `Ipv4`, `Ipv6`, `Ipv4.Subnet`, `Ipv6.Subnet`,
++       `MacAddress`, `EmailAddress`, `Tcp`, `Udp`, `Quic`과 함께하는 `Port`, `Endpoint`와 `on`
++       확장 메서드, `NetworkInterface`, `Internet`/`Online`과 `internetAccess` 패키지, 그리고
++       `ip"…"`, `subnet"…"`, `mac"…"`, `tcp"…"`, `udp"…"` 보간자.
++     - `urticose.url`: `HttpUrl`과 함께하는 `Url`, `Scheme`, `Authority`, `Origin`, URL의 경로가
++       놓이는 `Www` 플레인, 그리고 `url"…"`, `host"…"`, `email"…"` 보간자.
++     - `urticose.ansi`: 터미널에서 URL을 밑줄과 색으로 렌더링하는 `teletypeables.urlTeletype`
++       given과, 그 색을 위한 `UrlPalette`. URL 파싱이 ANSI 스택을 끌어들이지 않도록 따로
++       둡니다.
++     - `urticose.dns`: `Dns`. 이름, 질의, 레코드, 메시지로 이루어진 RFC 1035 어휘, 그 전송
++       코덱, 플랫폼 리졸버를 통한 `Dns.resolve`, `dns"…"` 보간자, `dnsName`과 `reverseName`
++       확장 메서드.
+
+@ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
++       확장 `byte0`, `byte1`, `byte2`, `byte3`은 옥텟들을 읽고, `int`는 패킹된 정수를,
++       `subnet(size)`는 접두사 길이로 `Ipv4.Subnet`을 만들며(호스트 비트를 마스킹함), `bytes`는
++       네 옥텟을 네트워크 순서의 `Data`로 줍니다. 이것들은 불투명 타입의 거처인
++       `urticose.internal`에 선언되어 있습니다. 주소는 리졸버나 DNS `A` 레코드가 담는 것처럼
++       `Data`와도 서로 인코딩됩니다(`in[Data]`, `data.as[Ipv4]`). `ip"…"` 보간자는 두
++       주소 체계를 모두 다루며 결과 타입을 리터럴에서 얻습니다.
+
+% 0 1 0 01071c547210bb570898e4c622e6e620
+
+@ 0 1 0 0f2b9c716620aacd0b3a445fc38b9ab6
++   entry .Subnet   IPv4 네트워크: `192.168.0.0/24`처럼 주소와 접두사 길이
+
+% 1 1 0 1bb2d5cfae80131910c228cab4522782
+
+@ 0 4 0 01dfe34d757c597c0ca910410c1996de
++         `Ipv4`에 대해 `address.subnet(size)`로 만들거나, `subnet"192.168.0.0/24"`로 작성하거나,
++         `as[Ipv4.Subnet]`으로 텍스트에서 디코딩합니다. 접두사 아래의 호스트 비트는 생성 시
++         마스킹되어 지워지므로, 부주의하게 작성한 서브넷은 잘못 해석되지 않고 바로잡힙니다.
++         `subnet"255.123.143.0/12"`는 `255.112.0.0/12`로 표시됩니다.
+
+% 2 3 0 1cde45923767c6530b40a9bf1e01ac24
+
+% 0 1 0 09725e3a826bbd251ece7586c7275c6c
+
+% 0 1 0 0e6ff756719e4cfc1dc552a7bfef90e9
+
+% 0 1 0 0b71ed4d0fa660250ab6f8ed8030bd24
+
+% 1 1 0 074ca999db84a1191d5306efc3a38f25
+
+@ 0 2 0 10343f0e4be7c23d0304ad23901ce9b5
++         필드와 컴패니언의 멤버들은 이것을 익스포트하는 `internal.Ipv4.Subnet`에 선언되어
++         있으며, 그곳에 문서화되어 있습니다.
+
+% 0 1 0 08988b4c6e84b1b513e5f54fbdb9223b
+
+% 1 1 0 167152fe2f0c941011e1a2d5b9adf721
+
+@ 0 5 0 09b94c2b935147ab10c53ae4e6e8716e
++       `subnet(size)` 확장은 접두사 길이로 `Ipv6.Subnet`을 만들고, `bytes`는 열여섯 옥텟을
++       네트워크 순서로 줍니다. 둘 다 `urticose.internal`에 선언되어 있습니다. 주소는 DNS
++       `AAAA` 레코드가 담는 것처럼 `Data`와 서로 인코딩됩니다(`in[Data]`, `data.as[Ipv6]`).
++       유니언에는 자신의 컴패니언이 없으므로, 컴패니언은 `Host` 유니언을 위한 given인
++       `hostShowable`과 `hostDecodable`도 담습니다.
+
+% 0 1 0 0881ff252cc820bd02313ae3219b0af5
+
+@ 0 1 0 16e6b0762142085901b6df27f1407e75
++   entry .Subnet   IPv6 네트워크: `2001:db8::/32`처럼 주소와 접두사 길이
+
+% 1 1 0 053b3c737f0c61a909910efd80704a98
+
+@ 0 3 0 0e83cbc6c30c659f1b1823d0cad0147a
++         `Ipv6`에 대해 `address.subnet(size)`로 만들거나, `subnet"2001:db8::/32"`로 작성하거나,
++         `as[Ipv6.Subnet]`으로 텍스트에서 디코딩합니다. 접두사 아래의 호스트 비트는 생성 시
++         마스킹되어 지워집니다.
+
+% 2 3 0 0110d027514665dd04f4e4ace4cb33e7
+
+% 0 1 0 01d272081fc032941a7ef053ef8b3a6a
+
+% 0 1 0 1503d07de63339f71257c98adc24119c
+
+% 1 1 0 07f546d294ac22c8139622430840647b
+
+@ 0 2 0 121e35d016ca9a3d1087bb0755ba1eee
++         필드와 컴패니언의 멤버들은 이것을 익스포트하는 `internal.Ipv6.Subnet`에 선언되어
++         있으며, 그곳에 문서화되어 있습니다.
+
+% 0 1 0 08988b4c6e84b1b713e5f54fbdb9223d
+
+% 1 1 0 1e83c342824af7b0023f9807924ad034
+
+@ 0 5 0 14d23d5127f588701421abcc5ca1a58b
++         오류 `↯/s.100.2`: _the IP address is not valid because `reason`_. `as[Ipv4]`,
++         `as[Ipv6]`, `as[Ipv4.Subnet]`, `as[Ipv6.Subnet]`과 `Data` 디코더가 발생시키며,
++         `ip"…"`과 `subnet"…"`은 컴파일 오류로 발생시킵니다. 주소 부분이 잘못된
++         `EmailAddress.Error`나 `Url.Error`의 사유로 감싸지기도 합니다.
++     entry .Reason   주소나 서브넷이 거부된 이유
+
+@ 0 6 0 013e71ca74ddc8c80cae1df56dc53977
++ entry .subnet   `subnet"…"` 보간자: 코드가 컴파일될 때 검사되는 IPv4 또는 IPv6 서브넷
++     `subnet"192.168.0.0/24"`는 `Ipv4.Subnet`이고 `subnet"2001:db8::/32"`는 `Ipv6.Subnet`입니다.
++     보간자는 transparent이며, 주소에 점이 있는지로 주소 체계를 정합니다. 접두사는 주소
++     체계의 범위(0–32 또는 0–128)에 대해 검사되므로 불가능한 마스크는 컴파일 오류이며
++     (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`), 접두사 아래의 호스트
++     비트는 마스킹되어 지워집니다. 치환을 받지 않습니다.
+
+@ 0 7 0 1a21996494667289143f8d03b05230c3
++       직접 쓰기 위한 것이 아닙니다. 이 객체가 존재하는 이유는, 불투명 타입 `Ipv4`,
++       `MacAddress`, `DnsLabel`, `Port`(`Opaques` 안에 있음), case 클래스 `Ipv6`, `Ipv4.Subnet`,
++       `Ipv6.Subnet`, 그리고 이들의 확장 메서드가 불투명 타입의 표현이 보이는 안정된 거처를
++       갖게 하고, 매크로도 거처를 갖게 하기 위해서입니다. 타입들은 `urticose` 패키지로
++       내보내지며 그 페이지도 거기에 있습니다. 여기에 선언된 확장 메서드는 접두사의 암시적
++       스코프를 통해 그 타입들에서 해석됩니다.
++   entry .Opaques   불투명 타입 `Ipv4`, `MacAddress`, `DnsLabel`, `Port`와 그 확장 메서드
+
+@ 0 18 0 1f355c63575997061f0d4eb08623e347
++             타입 멤버가 두 개인 봉인된 트레이트로, `Port over Tcp of 25`는 `prepositional`의
++             `over`와 `of` 세분화를 통해 이 멤버들을 설정합니다.
++         entry #Transport   프로토콜: `Tcp`, `Udp`, `Quic`, …
++         entry #Topic   번호가 컴파일 타임에 알려진 포트의 리터럴 포트 번호
++     entry .number   `Port`의 번호
++     entry .privileged   `Port`가 1024 미만인지 여부
++     entry .byte0   `MacAddress`의 첫 번째 바이트, 또는 `Ipv4`의 첫 번째 옥텟
++     entry .byte1   `MacAddress`의 두 번째 바이트, 또는 `Ipv4`의 두 번째 옥텟
++     entry .byte2   `MacAddress`의 세 번째 바이트, 또는 `Ipv4`의 세 번째 옥텟
++     entry .byte3   `MacAddress`의 네 번째 바이트, 또는 `Ipv4`의 네 번째 옥텟
++     entry .byte4   `MacAddress`의 다섯 번째 바이트
++     entry .byte5   `MacAddress`의 여섯 번째 바이트
++     entry .text   `DnsLabel`의 텍스트, 또는 대시로 구분한 16진수 쌍 여섯 개로 나타낸 `MacAddress`
++     entry .long   묶인 `Long`으로 나타낸 `MacAddress`
++     entry .subnet   `ipv4.subnet(size)`: 접두사 길이의 `Ipv4.Subnet`, 호스트 비트는 마스킹됨
++     entry .int   묶인 `Int`로 나타낸 `Ipv4`
++   entry .subnetPrefix   서브넷 파서를 위해, 텍스트에서 서브넷 접두사를 읽고 범위를 검사
++   entry .Ipv4.Subnet   IPv4 서브넷, `urticose.Ipv4.Subnet` 참고
+
+@ 0 13 0 1b02d2fd64b8ec22142fef0ab7ff258a
++         case 클래스 `Ipv4.Subnet`과 그 컴패니언으로, `urticose` 패키지로 내보내집니다.
++     entry .showable   서브넷을 `address/prefix`로 렌더링
++     entry .inspectable   디버그 표현, 보여 준 형태와 같음
++     entry .encodable   서브넷을 `address/prefix` 텍스트로 인코딩
++     entry .decodable   `address/prefix` 텍스트에서 서브넷을 읽음, `IpAddress.Error`를 발생시킴
++         `Tactic[IpAddress.Error]`가 필요합니다. `/`가 정확히 하나가 아니면
++         `SubnetWrongFormat`, `SubnetPrefixNotNumeric`, 32를 넘으면
++         `Ipv4SubnetPrefixOutOfRange`, 그리고 주소 자체의 사유들이 있습니다.
++     entry .parse   `.decodable`처럼 텍스트에서 서브넷을 읽음
++     entry #ipv4   호스트 비트를 0으로 마스킹한 네트워크 주소
++     entry #size   접두사 길이, 0–32
++     entry #has   주소가 서브넷에 속하는지 여부, `subnet"10.0.16.0/20".has(ip"10.0.31.255")`처럼 씀
++   entry .Ipv6   IPv6 주소, `urticose.Ipv6` 참고
+
+@ 0 33 0 11bc2c51f15b0f2f0d0a8962fc533b13
++         case 클래스 `Ipv6`과 그 컴패니언으로, `urticose` 패키지로 내보내집니다.
++     entry .Localhost   루프백 주소 `::1`
++     entry .dataEncodable   주소를 네트워크 순서의 열여섯 옥텟으로 인코딩
++         상위 여덟 옥텟은 `Ipv6.apply`가 처음 네 그룹을 묶은 것과 같은 `#highBits`입니다.
++     entry .dataDecodable   열여섯 옥텟에서 주소를 읽음, 그렇지 않으면 `IpAddress.Error`를 발생시킴
++         길이가 16이 아닌 모든 `Data`에 대해 `Ipv6WrongNumberOfBytes`입니다.
++     entry .hostShowable   `Host`를 렌더링: 호스트 이름이나 IPv4 주소는 그대로, IPv6 주소는 대괄호 안에
++         유니언 `Hostname | Ipv4 | Ipv6`을 위한 `Showable`로, 유니언에는 컴패니언이 없으므로
++         여기에 둡니다. IPv6 주소는 URL의 권한 부분이 취하는 형태인 `[2001:db8::1]`로
++         렌더링됩니다.
++     entry .hostDecodable   텍스트에서 `Host`를 읽음: IPv6 주소, 아니면 IPv4, 아니면 호스트 이름
++         각각을 차례로 시도하고, 텍스트가 그 어느 것도 아니면 `Hostname.Error`를 발생시킵니다.
++         `Tactic[Hostname.Error]`가 필요합니다.
++     entry .decodable   콜론으로 구분된 16진수 텍스트에서 주소를 읽음, `IpAddress.Error`를 발생시킴
++         `Tactic[IpAddress.Error]`가 필요합니다. 사유는 다음과 같습니다: 전체 주소인데 그룹이
++         여덟 개가 아니면 `Ipv6WrongNumberOfGroups`, `::` 주소인데 그룹이 일곱 개를 넘으면
++         `Ipv6TooManyNonzeroGroups`, `Ipv6MultipleDoubleColons`, 그룹이 네 자리를 넘으면
++         `Ipv6GroupWrongLength`, 그리고 `Ipv6GroupNotHex`.
++     entry .showable   주소를 가장 짧은 형태로 렌더링, 가장 긴 0의 연속은 `::`로 나타냄
++         각 그룹은 앞자리 0이 없는 소문자 16진수입니다. 두 개 이상의 0 그룹으로 된 가장 긴
++         연속은 `::`로 축약되므로, `::1`, `8::`, `::`는 각각 루프백, 첫 그룹만 설정된 주소,
++         지정되지 않은 주소입니다.
++     entry .inspectable   디버그 표현, 같은 가장 짧은 형태
++     entry .apply   16비트 그룹 여덟 개로 만든 주소
++         `Ipv6(g0, g1, g2, g3, g4, g5, g6, g7)`이며 각 그룹은 16비트로 마스킹됩니다. case 클래스
++         생성자 `Ipv6(highBits, lowBits)`는 묶인 두 절반을 받습니다.
++     entry .parseGroup   한 자리부터 네 자리까지의 16진수로 된 그룹 하나를 읽음, `IpAddress.Error`를 발생시킴
++     entry .pack   16비트 그룹들의 리스트를 상위 그룹부터 `Long` 하나로 묶음
++     entry .parse   `.decodable`처럼 텍스트에서 주소를 읽음
++     entry #highBits   처음 네 그룹, `Long` 하나로 묶은 것
++     entry #lowBits   마지막 네 그룹, `Long` 하나로 묶은 것
++   entry .Ipv6.Subnet   IPv6 서브넷, `urticose.Ipv6.Subnet` 참고
+
+@ 0 22 0 1471101b4ab536f41846ca88b6d0872d
++         case 클래스 `Ipv6.Subnet`과 그 컴패니언으로, `urticose` 패키지로 내보내집니다.
++     entry .showable   서브넷을 `address/prefix`로 렌더링, 주소는 가장 짧은 형태로
++     entry .inspectable   디버그 표현, 보여 준 형태와 같음
++     entry .encodable   서브넷을 `address/prefix` 텍스트로 인코딩
++     entry .decodable   `address/prefix` 텍스트에서 서브넷을 읽음, `IpAddress.Error`를 발생시킴
++         `Tactic[IpAddress.Error]`가 필요합니다. `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
++         128을 넘으면 `Ipv6SubnetPrefixOutOfRange`, 그리고 주소 자체의 사유들이 있습니다.
++     entry .parse   `.decodable`처럼 텍스트에서 서브넷을 읽음
++     entry #ipv6   호스트 비트를 0으로 마스킹한 네트워크 주소
++     entry #size   접두사 길이, 0–128
++     entry #has   주소가 서브넷에 속하는지 여부, `subnet"2001:db8::/32".has(ip"2001:db8::1")`처럼 씀
++   entry .bytes   `Ipv4 | Ipv6`의 옥텟을 네트워크 순서로, 넷 또는 열여섯 개, `Data`로 나타냄
++       given은 유니언을 대상으로 할 수 없으므로 유니언 위의 확장 메서드 하나로 두며, 그래서
++       어느 주소 하나에 대해서든, `Host` 같은 유니언에 대해서든 해석됩니다.
++   entry .subnet   `ipv6.subnet(size)`: 접두사 길이의 `Ipv6.Subnet`, 그리고 `subnet"…"` 뒤의 매크로
++   entry .emailAddress   `email"…"` 뒤의 매크로
++   entry .hostname   `host"…"` 뒤의 매크로
++   entry .portService   `tcp"…"`와 `udp"…"` 뒤의 매크로: 번호나 IANA 서비스 이름을 포트로 바꿈
++       요청된 전송 계층에 대해, 클래스패스 리소스로 포함된 서비스 이름 표에서(리소스가 없으면
++       IANA에서 가져와) 이름을 조회합니다.
++   entry .ip   `ip"…"` 뒤의 매크로
++   entry .mac   `mac"…"` 뒤의 매크로

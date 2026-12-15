@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 2 0 09088dac9c3fd45f00c99dd046a28cc0
+
+@ 0 5 0 07c7ae87ac93c56316387c61761da28d
++ `record` e `play` si prestano a un uso aperto, in cui il dispositivo viene tenuto per tutto il
++ tempo che il programma desidera. Dove il dispositivo deve essere tenuto per esattamente un blocco,
++ si *apre* invece una linea, come [si fa con un file](filesystem.md). La linea dura esattamente
++ quanto l'ambito. La disposizione e la configurazione si danno come la forma e le sue flag, che sono
++ `Pcm.Flag.Rate`, `Pcm.Flag.Bits` e `Pcm.Flag.Chunk`:
+
+% 0 1 0 08163bb1439476fd0af9b01ba7d81097

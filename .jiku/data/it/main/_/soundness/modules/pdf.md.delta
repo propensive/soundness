@@ -1,3 +1,24 @@
 jiku 2 language
 
 % 0 1 0 0c131bf97a341dec09efa36c41b87b4f
+
+% 0 1 0 1842f150f5cece85089477ddb7710845
+
+@ 0 4 0 1affb7ca1cb61a60103cdfbb2b4eb6f7
++ Il dizionario delle informazioni del documento si legge come un `Pdf.Info`, con le date analizzate
++ dal formato `D:` del PDF, compreso il loro scostamento dove è indicato. Una data malformata viene
++ segnalata come assente, non come un errore. Le destinazioni con nome si risolvono attraverso
++ l'albero dei nomi moderno o il vecchio dizionario `/Dests`, e i segnalibri formano un albero di
++ valori `Pdf.Bookmark`:
+
+@ 0 6 0 02b6077c50ea5f3f03720f41fe1734c4
++ column  Dà
++ row  `info`  le informazioni del documento, come un `Pdf.Info`
++ row  `destinations`  le destinazioni con nome, come una `Map[Text, Pdf.Destination]`
++ row  `bookmarks`  il sommario, come un albero di `Pdf.Bookmark`
++ row  `attachments`  i file incorporati
++ row  `annotations`, su una pagina  le annotazioni della pagina, come una `List[Pdf.Annotation]`
+
+@ 0 2 0 0a2e300d15d92a921c0facf1344e609b
++ Un'annotazione è un caso tipizzato, come `Pdf.Annotation.Link` con il suo rettangolo e il suo URI, o
++ `Pdf.Annotation.Note` con il suo contenuto, e non un dizionario da ispezionare per chiave.

@@ -1,0 +1,77 @@
+jiku 2 language
+
+@ 0 69 0 18a2db147257c00b08925b2ede0ba451
++   entry .prepare   resetuje skrzynkę `{admin} await`: czyści zapisane komunikaty i uzbraja świeży wyzwalacz
++       Wywoływane przez wykonawcę uzupełnień, zanim zacznie czekać; skrzynka jest globalna dla
++       procesu, więc obsługiwane jest jedno `await` naraz.
++   entry .log   dopisuje komunikat do skrzynki `{admin} await`
++       Aplikacja działająca jako demon może zapisywać tu wiersze diagnostyczne; następne
++       wywołanie `{admin} await` wypisuje je, gdy zadziała `done`.
++   entry .done   zwalnia oczekujące `{admin} await`
++   entry .await   czeka do dziesięciu sekund na `done`, a następnie zwraca zapisane komunikaty po kolei
++       Wymaga `Monitor` w zasięgu. Przekroczenie czasu nie jest błędem: zwracane jest to, co
++       zapisano.
++   entry #arguments   argumenty tego wywołania, każdy jako `Argument` ze swoją pozycją
++       Dla `Completion` są to argumenty po nazwie polecenia, w postaci tokenizowanej przez
++       powłokę; `Completion#fullArguments` zachowuje surowe żądanie `{completions}`.
++   entry #environment   zmienne środowiskowe wywołania
++       Pod demonem jest to środowisko *klienta*, a nie rezydentnej JVM, dlatego
++       `Completions.install` i `Manpages.install` pobierają swoje `Environment` z `Cli`, a nie z
++       `environments.javaBaseEnvironment`.
++   entry #workingDirectory   katalog, z którego uruchomiono polecenie
++   entry #proceed   czy własne ciało aplikacji w ogóle powinno się wykonać
++       `false`, gdy wykonawca sam już obsłużył wywołanie – podpolecenia `{admin}` wykonawcy
++       uzupełnień – i `true` dla zwykłego uruchomienia.
++   entry #login   użytkownik, który uruchomił polecenie: `Login` z nazwą użytkownika i, jeśli znany, `UserId`
++   entry #register   zapisuje, że kod sprawdził flagę, wraz z `Discoverable` jej operandu i symbolem zastępczym
++       Każdy odczyt `Flag` lub `Setting` wywołuje tę metodę, więc flaga, którą program
++       sprawdza, jest flagą, którą oferuje `Completion`. Flaga zadeklarowana z `secret = true`
++       jest sprawdzana, ale nigdy nie zapisywana. Na `Invocation` nic nie robi.
++   entry #record   zapisuje statusy wyjścia, które może zwrócić blok `execute`
++       Wywoływane przez `execute` z listą `Status.Admissible` urzeczywistnioną z typu wyniku
++       bloku, więc sondy `Completion` i `Help` poznają statusy bez uruchamiania bloku.
++   entry #present   zapisuje, że flagę podano w wierszu poleceń
++       `Completion` używa tego, by przestać oferować niepowtarzalną flagę, która już jest.
++   entry #demand   zapisuje, że flaga jest wymagana i czy ją podano
++       Wymagania się kumuluje, nigdy nie zawodzą natychmiast: `Invocation` zbiera brakujące
++       flagi, by `execute` zgłosiło je razem, a `Completion` odnotowuje wymagalność na potrzeby
++       pomocy, nadal oferując sugestie, ponieważ uzupełnianie polecenia, którego wymagane flagi
++       nie są jeszcze wszystkie obecne, to typowy przypadek.
++   entry #fault   zapisuje, że flagę podano, ale jej operandu nie dało się zdekodować, wraz z przyczyną
++       Podobnie jak przy `#demand`, usterki się kumuluje, by `execute` zgłosiło je razem, i
++       nigdy nie wykluczają uzupełnień. Wywołuje to `Flag#validate`.
++   entry #locate   surowe argumenty operandu flagi albo `Unset`, jeśli flagi w ogóle nie podano
++       Odróżnia flagę obecną z niepoprawnym operandem od brakującej, czego potrzebuje
++       `Flag#validate`; w traicie domyślnie `Unset`, a obie implementacje delegują do
++       `Interpreter`.
++   entry #explain   dołącza akapit pomocy do sekcji bieżącego podpolecenia
++       Funkcja `update` otrzymuje poprzednie objaśnienie jako nazwaną wartość kontekstową
++       (`prior`) i zwraca nowe; zwykle wywołuje się ją przez `explain` najwyższego poziomu.
++       Zapisywane tylko przez `Completion`, dla nagłówka uzupełnień zsh i dla pomocy.
++   entry #matched   zapisuje, że `Subcommand` dopasowało argument podczas rozdzielania
++   entry #matches   dotychczas dopasowane nazwy podpoleceń, jako ciągły przebieg od pierwszego argumentu
++       W `Invocation` zapisane dopasowania są deduplikowane i ucinane na pierwszej luce, więc
++       dopasowanie samego późniejszego argumentu nie może sfabrykować fałszywego prefiksu;
++       wynik to ścieżka, którą `Help#local` wybiera, by znaleźć sekcję bieżącego podpolecenia.
++   entry #trap   instaluje handler sygnału na resztę wywołania
++       Przyjmuje `PartialFunction[Signal, Signal.Response]`; `#dispatchSignal` konsultuje
++       handlery od najnowszego, a taki, który odpowiada `Signal.Response.Defer`, przekazuje
++       sygnał dalej. Handler dopasowuje `Signal`, więc przypadek ma postać
++       `case Signal(Interrupt.Int, _, _, _) => …`. `trap` najwyższego poziomu to to samo
++       wywołanie na `Cli` w zasięgu.
++   entry #dispatchSignal   kieruje sygnał przez zainstalowane handlery, od najnowszego
++       Zwraca pierwszą rozstrzygniętą `Signal.Response` albo `Signal.Response.Reject`, gdy żaden
++       handler nie przyjmie sygnału. `application` podłącza do tego każdy żądany `UnixSignal`.
++   entry #parameter   odczytuje operand flagi przez `Interpreter`, jako `Optional` typu operandu
++       Abstrakcyjne: `Invocation` i `Completion` rozwiązują je przez `read` interpretera, które
++       po drodze rejestruje flagę. `Flag#apply` i pokrewne to typowany front tej metody.
++   entry #suggest   oferuje sugestie dla argumentu pod kursorem
++       Nic nie robi, z wyjątkiem `Completion`, gdzie zapisuje kandydatów, jeśli argument jest
++       tym uzupełnianym. `Argument#suggest` oblicza prefiks i sufiks dla formatu argumentu i
++       wywołuje tę metodę.
+
+@ 0 4 0 0bf19a50dfa4b78f1e5479789e23c9bc
++ entry .trap   instaluje handler sygnału na `Cli` w zasięgu
++     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` to
++     `summon[Cli].trap(handler)`: zob. `Cli#trap`. Dostarczane są tylko sygnały wymienione na
++     liście `signals` w `application`.

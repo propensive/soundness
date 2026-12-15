@@ -1,0 +1,140 @@
+jiku 2 language
+
+@ 0 7 0 084abd69a0e99f850c31206832f463d7
++     変換以外にも、このライブラリは次のものを提供する。
++     `JsonPointer`（RFC 6901 のパス、`jp"…"` で記述する）、`parsing.trackPositions` がスコープにあるときのすべての値のソース位置（`locate` と `locateKey`）、`dynamicAccess.dynamicJson` または `dynamically[Json]` ブロックで許可される動的なフィールドアクセス（`json.name`）、ドキュメントに対するレンズとオプティクス（`json.lens(_.a.b = …)`、`optics` パッケージの `Each` と `Filter` を使う）、`Long` や `Double` に収まらないほど長い数値をどう扱うかを決める `Json.NumberMode`、そして `Json.Provider` である。
++     `Json.Provider` はコンパイル時に JSON Schema ドキュメントを読み、それに合う JSON から型付きのレコードを得る。
+
+@ 0 14 0 18ae128b9efe969b15649a859c2527bd
++     - `jacinta.core` — `Json` と上記のすべて。`JsonPointer`、`Json.NumberMode`、`Inlinable`、`j"…"` と `jp"…"` の補間子、そして選択パッケージ `formatting`、`numberModes`、`optionalityOptions`、`discriminables`、`dynamicAccess`、`conversions`。JVM、Scala.js、Scala Native 向けにコンパイルできる。
++     - `jacinta.schema` — `JsonSchema`（Scala の型から導出されるか JSON から読み取られる JSON Schema ドキュメント）、`verify`（ある型のスキーマに照らして `Json` を検査し、フィールドをコンパイル時の検査つきでナビゲートできるよう型付きで返す）、そして `@memo` アノテーション。
++     - `jacinta.http` — JVM のみ。`postables`、`servables`、`construables` パッケージ。`Json` を `application/json` のリクエスト本文として送り、レスポンスとして返し、API の JSON 本文を `Json` として読み取る。
++     - `jacinta.time` — `encodables`、`decodables`、`parsables` パッケージ。aviation の `Instant` と `Duration` をミリ秒単位の整数として扱う。
++     - `jacinta.staged` — `InlinableStager`。ユーザーが書いた `Inlinable` を、生成されたパーサーが埋め込まれる際に評価できるようにするコンパイル時の仕組みであり、その中のものを手で呼び出すことはない。
+
+% 0 1 0 1c174a06f50eb4071ac26f5283fbc0a3
+
+@ 0 26 0 1257e4ec217f5de413a83b3f6931338d
++     entry .apply   与えられたインデントの単位と末尾改行の選択による書式
++     entry #indent   入れ子の一段ごとの空白の単位。一行の出力なら `Unset`
++     entry #trailingNewline   閉じる文字の後に改行を続けるかどうか
++   entry .JsonString   ツリーにおける JSON 文字列の表現：`String`
++   entry .JsonNumber   ツリーにおける JSON 数値の表現：`Long`、`Double`、`Bcd`、またはパックされた `Int`
++       およそ十五桁までの数値は `Long` または `Double` にパースされる。
++       それより長いものは、デフォルトの `Json.NumberMode` のもとでは `Bcd`（すべての桁を保持する）になる。
++       `Int` の形式は整数ではなく、最大七ニブルの*パックされた*小さな二進化十進数である。
++       `Json(int)` が `Int` をそのまま格納せずに `Long` へ拡大するのはこのためである。
++   entry .JsonBoolean   ツリーにおける JSON 真偽値の表現：`Boolean`
++   entry .JsonNull   ツリーにおいて JSON の `null` を表す番兵と、その型
++       JVM の `null` ではなく別のオブジェクトである。
++       そのため、ドキュメント中の明示的な `null` は、存在しないキーが返す*存在しない*値（`Unset`）と区別される。
++       `Json.Ast.isNull` がこれを判定する。
++   entry .JsonObject   ツリーにおけるオブジェクトの表現：キーと値が交互に並ぶ凍結済みの `Array[Any]`
++   entry .JsonArray   ツリーにおける配列の表現：凍結済みの `Array[Any]`、`Array[Long]`、または `Array[Int]`
++       異種の要素を持つ配列は `Array[Any]` であり、オブジェクト（常に偶数長）と区別できるよう奇数長にパディングされる。
++       数値だけの配列は、パックされた BCD の `Long` または `Int` としてボックス化せずに格納される。
++   entry .aggregable   `Data` のストリームから `Json` を読み取る：`source.read[Json]` の背後にある given
++       ストリームされる任意のソース — `Text`、`Data`、ファイル、レスポンス本文 — を `Json` にパースする `Aggregable by Data` インスタンスである。
++       これは `Tactic[Parse.Error]` と `PositionTracking` を必要とする。
++       `Parse.Error` は不正な入力に対して、誤りのある行と列とともに発生する。
++       `parsing.trackPositions` がスコープにあれば、すべての値の位置が `locate` のために記録される。
++       デフォルトでは何も記録せず、何のコストもかからない。
++       メモリ上の単一のブロックはその場でパースされ、ストリームは届くにつれてパースされる。
+
+@ 0 24 0 0e20afccdb1e5606069605c813290281
++     entry .name   形式の名前、`JSON`
++     entry .apply   すでにツリーの表現になっている生の値を `Ast` としてラップする
++     entry .obj   キーと値の並行する配列から作るオブジェクトノード、またはオブジェクトノードのキーと値
++         オーバーロードは二つある。
++         `Json.Ast.obj(keys, values)` は並行する配列からオブジェクトノードを構築する。
++         拡張メソッドの `node.obj` はオブジェクトのキーと値を二つの並行する配列として返し、それ以外の種類に対しては `Json.Error` を発生させる。
++         この拡張メソッドは新しい配列を二つ実体化するので、少数の項目には `.objectKey` と `.objectValue` を使うほうがよい。
++     entry .arr   要素から作る配列ノード
++     entry .bcdArr   パックされた `Long` の BCD 形式による数値の配列
++     entry .smallBcdArr   パックされた `Int` の BCD 形式による数値の配列
++     entry .arrayPad   偶数長の配列をオブジェクトと区別できるようにパディングする番兵
++         配列の見える内容には決して含まれず、`.arrayLength` はこれを除外する。
++     entry .parse   `Data` から、または `Data` のブロックのイテレーターからツリーをパースする
++         オーバーロードは四つあり、どれもスコープ内の `Json.NumberMode` を受け取り、`Parse.Error` を発生させる。
++         単一の `Data` または消費される `Iterator[Data]` に対するもので、それぞれ `holes` の有無がある。`holes` は `j"…"` 補間子の穴のマーカーを受け付ける。
++         `read[Json]` の基盤となるエンジンであり、公開された読み取りは `Aggregable` インスタンスを通じて行う。
++     entry .parserAggregable   `Data` のストリームから素の `Json.Ast` を読み取り、`Parse.Error` を発生させる
++     entry .showable   スコープ内の `Json.Formatting` でノードを JSON テキストとして描画する
++         唯一のシリアライザーであり、`Json.showable` と `Json.emit` はどちらもこれを通る。
++         数値は BCD のニブルから直接書き出されるので、パーサーが読んだすべての桁が保たれる。
++     entry .inspectable   ノードのデバッグ用の描画：`ᵃˢᵗ` の印をつけた簡潔なテキスト
++         素のノードを、それをラップする `Json` ドキュメントと区別する。
++     entry .Out   `Json.Printable` やシリアライザーが書き込むライター：テキストまたは UTF-8 のバイト
+
+@ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
++   entry .NumberMode   パーサーの高速経路には長すぎる JSON の数値がどうなるか
+
+% 1 1 0 02111145f2e99420098cb7c19b903ee9
+
+@ 0 3 0 0f74032edbd90c0808775e1563a65e87
++         約 15 桁までの数値は、モードにかかわらず同じように `Long` または `Double` としてデコードされる。
++         それ以外はモードが決める。モードは given であり、`numberModes` パッケージのものを一つ名前でインポートして選ぶ。`.default` は `Full` である。
+
+@ 0 8 0 01d4484cc45c1c8f140a40265a07ccb1
++         `Full` はすべての桁を保持し、その数値について一回のアロケーションと引き換えに、桁を二進化十進数（`Bcd`）として蓄える。
++         黙って桁を失うのは既定の動作として誤っているので、これが既定である。
++         `Double` はあふれた桁を捨て、先頭の桁から IEEE-754 の `Double` を計算する。これは Jawn、Circe、Jsoniter、Jackson が行うことであり、同じ条件でのスループットの比較や、double の範囲に収まると分かっているデータのためのものである。
++         `Bcd` もあふれた桁を捨てるが、パックされた生のアキュムレーターを、アロケーションを一切行わずに `Long` として出力する。
++         この `Long` は数値の値ではなく BCD のニブルを持つので、そうした数値は不透明なものとして扱わなければならない。
+
+% 2 1 0 16e8c5c2a1b92bc404b826d1fe854f21
+
+% 0 1 0 166c95347bd0f3d8079509cd45388f09
+
+% 1 1 0 13a6c69482bdef6a1d8bf0fef2701859
+
+% 2 1 0 1aaee78f93ae6fa819653605d0b46ffe
+
+% 3 1 0 081668b0128d1baf10a7412fdf384973
+
+% 0 1 0 0a32be13613840691d08a5ee7b964498
+
+% 0 1 0 1a0da4f761dee53c1fe0e5956e73d826
+
+% 0 1 0 1c99ab9dcc35ceba0c61b5850a509c32
+
+% 1 1 0 1adc26903dc6dbb50cefa80616f85771
+
+% 2 1 0 022534e495fa41d311675933b9d6c759
+
+% 3 1 0 12a31e8e1465a841198dad6b2f6f1957
+
+% 0 1 0 02a5e58184c3bafe057b54177d2e3158
+
+% 0 1 0 0bcb411ebb24ae7b18050cc9352efeb8
+
+% 1 1 0 120626eed5635ef50992cf10e2405349
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+% 0 1 0 1401315ff328290e1f0a0a2e020afa3e
+
+@ 0 1 0 1a1267a8587df6070d33be878a4d7a2e
++     entry .default   何もインポートしないときにスコープにあるモード：`Full`
+
+@ 0 4 0 05c6fed98180afc7038aa2eb433ed3f5
++ entry .Bcd   ここでエクスポートされる hypotenuse の二進化十進数：長い JSON の数値の正確な形
++     `export hypotenuse.Bcd` である。
++     `Long` や `Double` が保持できるより多くの桁を持つ数値は、既定の `Json.NumberMode` のもとで `Bcd` にパースされ、`Json.Ast.bcd` は任意の数値をこれとして読む。
++     これ自体のページは `hypotenuse` パッケージにある。
+
+@ 0 1 0 1765879ee665c91f14ec2d98769f6625
++ entry .numberModes   三つの `Json.NumberMode`。それぞれ名前でインポートする given である
+
+@ 0 5 0 16a9482e1f6cf6a807d7574fcc70f5ea
++       `Long` や `Double` には長すぎる数値をどうパースするか：`Json.NumberMode` を参照。
++       インポートしない場合の既定は `fullNumberMode` である。
++   entry .fullNumberMode   すべての桁を `Bcd` として保持する。既定
++   entry .doubleNumberMode   Jackson や Circe と同じく、先頭の桁を `Double` として
++   entry .bcdNumberMode   アロケーションなしで、パックされた生のアキュムレーターを不透明な `Long` として
+
+@ 0 7 0 09cee1f4520e46681bc769fdcdea1850
++       生成されるのは `Json.Ast` である。`String`、`Long`、`Double`、`Bcd`（スコープにある `Json.NumberMode` に従い、15 桁を超える数に対して）、`true`/`false`、`Json.JsonNull`、オブジェクトや混在した配列に対する `Array[Any]`、そして小さな数だけからなる配列に対するパックされた `Array[Int]` または `Array[Long]` である。後者はボックス化された形と同じ値にデコードされるが、アロケーションは一回で済む。
++       16 ASCII バイトまでのオブジェクトのキーはスレッドごとのキャッシュを通してインターン化されるので、文書をまたいで繰り返されるレコードの形はキーの文字列を再利用する。
+
+% 0 1 0 1efa772a329f60af05dcc3c855f4b29f

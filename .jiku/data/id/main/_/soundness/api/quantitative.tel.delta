@@ -1,0 +1,81 @@
+jiku 2 language
+
+@ 0 3 0 175beaaf7d90bd4f10e67db034085ced
++     Suhu adalah satu-satunya kuantitas yang diukur dari titik nol sembarang, sehingga ia
++     memiliki tipe opaque sendiri, `Temperature`, yang dibuat pada sebuah skala (`Celsius(30)`,
++     `Fahrenheit(86)`, `Kelvin(303.15)`) dan ditampilkan pada given `Temperature.Scale` mana pun
++     yang diimpor dari `temperatureScales`.
+
+@ 0 7 0 053747106aa556a9113765f69ba1eab1
++       Suhu diukur dari titik nol sembarang, sehingga tiga puluh derajat ditambah tiga puluh
++       derajat bukanlah enam puluh derajat apa pun: ia adalah kuantitas *offset*, dan
++       `Temperature` — tipe opaque `quantitative.internal.Temperature`, sebuah `Double` dalam
++       kelvin — memisahkannya dari `Quantity[Kelvins[1]]` yang mengukur *selisih* suhu. Suhu
++       dibuat pada sebuah skala, `Celsius(30)`, `Fahrenheit(86)`, `Kelvin(303.15)` (yang
++       terakhir memerlukan `import quantitative.*`, karena `apply`-nya tidak berada di payung)
++       atau `Temperature(303.15)`, dan ditampilkan pada `Temperature.Scale` mana pun yang
++       diimpor dari `temperatureScales`:
+
+% 0 1 0 1386f4062c54a3f81eefa906ccc18d73
+
+@ 0 1 0 05c7c83bb64334be053095daa1c8e5cf
++   entry .Scale   skala tempat `Temperature` dibaca: sufiks dan pembacaannya
+
+% 1 1 0 07824c018deb17870cf18938c6976b7a
+
+@ 0 6 0 10723240ad5d6fd11121b2086dc62355
++         Trait yang diimplementasikan keempat skala — `Celsius`, `Fahrenheit`, `Rankine`, dan skala
++         kelvin yang diberikan di `temperatureScales` — dan given yang dibutuhkan
++         `Temperature.showable` dalam cakupan: `suffix` ditulis setelah pembacaan (`°C`),
++         `reading(temperature)` adalah pembacaan suatu suhu *pada skala ini*
++         (`Celsius.reading(Celsius(30))` bernilai 30.0), dan `unapply` memungkinkan skala digunakan
++         sebagai extractor, `case Celsius(reading) =>`. Setiap objek skala juga memiliki `apply`
++         yang membuat `Temperature` dari pembacaan pada skala tersebut.
+
+% 0 1 0 0736f6e964903a081bacff06e9528bfe
+
+@ 0 3 0 17e4079a3c4f49d610dfb1bd4a176cd5
++     entry #suffix   teks yang ditulis setelah pembacaan: `K`, `°C`, `°F`, `°R`
++     entry #reading   pembacaan suatu suhu pada skala ini, sebagai `Double`
++     entry #unapply   mengekstrak pembacaan pada skala ini: `case Celsius(degrees) =>`
+
+@ 0 6 0 018a20cee47043801730090664b42ea3
++       Simbol `°R`; satu kelvin adalah 1.8 derajat Rankine (`.ratio`). Seperti kelvin, satuan ini
++       diukur dari nol mutlak, sehingga `Quantity[Rankines[1]]` adalah selisih suhu sekaligus
++       kuantitas yang ditambahkan dan dikurangkan oleh `Temperature`; `Rankine` adalah
++       `Temperature.Scale` yang sepadan.
++   entry .designation   simbol `°R`
++   entry .ratio   `Ratio[Rankines[1] & Kelvins[-1], 1.8]`: satu kelvin adalah 1.8 derajat Rankine
+
+@ 0 4 0 17463164a9de7397116c738db9155252
++       `Temperature.showable` menampilkan suhu pada `Temperature.Scale` dalam cakupan, dan
++       pilihannya tidak pernah implisit: `import soundness.*` tidak membawa satu pun dari ini,
++       dan satu skala diimpor menurut nama. Suhu yang sama terbaca berbeda di bawah
++       masing-masing skala, tanpa konversi yang ditulis dengan tangan:
+
+@ 0 25 0 0a1caa300aa402ff161849874e17fafa
++         Objek pendamping tipe opaque `Temperature`, yang diekspor bersamanya ke paket
++         `quantitative`.
++     entry .apply   `Temperature(kelvins)`: suhu dari pembacaannya dalam kelvin
++     entry .showable   menampilkan suhu pada `Temperature.Scale` dalam cakupan: `30.0 °C`
++         Membutuhkan given `Temperature.Scale` — salah satu dari `temperatureScales` — dan
++         `Decimalizer`; menulis pembacaan pada skala tersebut diikuti sufiksnya.
++     entry .zeroic   `zero[Temperature]`: nol mutlak
++     entry .addable   `temperature + kelvins`: menaikkan suhu sebesar `Quantity[Kelvins[1]]`
++     entry .addable2   `temperature + rankines`: menaikkan suhu sebesar `Quantity[Rankines[1]]`
++     entry .subtractable   `temperature - kelvins`: menurunkan suhu sebesar `Quantity[Kelvins[1]]`
++     entry .subtractable2   `temperature - rankines`: menurunkan suhu sebesar `Quantity[Rankines[1]]`
++     entry .subtractable3   `temperature - temperature`: selisihnya, sebuah `Quantity[Kelvins[1]]`
++   entry .kelvin   pembacaan suhu dalam kelvin
++       `Celsius(30).kelvin` adalah 303.15: nilai yang tersimpan.
++   entry .celsius   pembacaan suhu dalam derajat Celsius: kelvin dikurangi 273.15
++   entry .fahrenheit   pembacaan suhu dalam derajat Fahrenheit
++   entry .rankine   pembacaan suhu dalam derajat Rankine: kelvin dikali sembilan per lima
++   entry .underlying   `Double` yang dibungkus kuantitas, sebagai metode
++       `quantity.underlying` adalah bilangan biasa dengan satuan yang dilupakan, yang digunakan
++       makro untuk membangun aritmetika; `value` adalah bentuk inline-nya.
++   entry .value   `Double` yang dibungkus kuantitas, secara inline
++       `(5*Metre).value` adalah 5.0, tanpa satuan; satu-satunya cara mengeluarkan bilangannya.
++       Inline, sehingga tidak menimbulkan biaya.
++   entry .amount   `quantity.amount[name]`: nama fisis ukuran sebuah kuantitas, sebagai makro
++       Seperti `Amount[units]`: nama dari given `Amount`, atau galat kompilasi, _the name of

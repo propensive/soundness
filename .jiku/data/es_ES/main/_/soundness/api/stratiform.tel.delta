@@ -1,5 +1,9 @@
 jiku 2 language
 
+% 0 1 0 193d9759e6e16f4f072ab574d53d1a40
+
+% 1 1 0 07c12c0c7d3ffc3f15de0161a148061e
+
 @ 0 8 0 068fbeab8bd73313031bb1caeb61e9f5
 +   entry #modify   sustituye in situ el compuesto de un campo, o lo añade al final si no existe
 +       `tel.modify(t"name", Tel.scalar(t"Hal"))` asigna al compuesto del valor la palabra clave en
@@ -10,6 +14,249 @@ jiku 2 language
 +       necesita un `Tel is Dynamical`: solo lo necesita leer un campo de vuelta por su nombre.
 +       Las ediciones más finas —un átomo de una línea, una observación, un
 +       indicador— son `Mutation.Op` aplicadas a un `Tel.Pointer`.
+
+@ 0 12 0 0df4237754e31eee184525c5e9819b45
++     entry .apply   construye un decodificador a partir de una forma, una naturaleza y una opcionalidad opcionales, y un `Decodable in Tel`
++         `Tel.Decodable(() => Morphology.Str, Tel.Nature.Scalar)(tel => …)`, con el
++         `Decodable in Tel` escrito normalmente como una lambda sobre el `Tel`.
++     entry #shape   la `Morphology` de lo que lee este decodificador
++     entry #repeatable   si decodifica un campo repetido, reuniendo a todos los hermanos con la misma palabra clave
++     entry #nature   la `Tel.Nature` del tipo, que guía la asignación posicional de átomos: `Struct` salvo que se sobrescriba
++     entry #optional   si un campo de este tipo puede faltar sin error; `false` salvo que se sobrescriba
++     entry #absent   el valor de un campo cuya palabra clave no apareció nunca: por defecto, la decodificación de un `Tel` vacío
++         Los primitivos lanzan `Tel.Error(Absent)` desde el nodo vacío; `Optional` produce `Unset`
++         salvo que `optionalityOptions.strictTelAbsence` esté en el ámbito; una colección queda
++         vacía.
++     entry #Form   la forma que lee este decodificador: `Tel`
++   entry .Parsing   lo que comparten un analizador directo y un analizador de campos: leer una entrada desde un `Tel.Reader`
+
+@ 0 25 0 1fdc5d61fab122740d5a73fa649fd84d
++         La sustancia de `Tel.Parsable` y `Tel.Field`, que no le añaden nada y existen solo para
++         que ninguno sea subtipo del otro. Donde un lector JSON se sitúa en un token que se describe
++         a sí mismo, un valor TEL es una *entrada* —una línea con palabra clave y el subárbol que
++         hay debajo, cuya extensión depende de la sangría de la entrada—, así que el método
++         operativo es `#parse(reader, indent)`, al que se llama con el lector justo después de la
++         palabra clave; la instancia consume el resto de la línea y el subárbol. El `#parse(reader)`
++         sin sangría lee un documento entero. Un analizador lleva los mismos metadatos `#shape`,
++         `#nature`, `#repeatable` y `#optional` que un `Tel.Decodable`, y `#parseAtom` y
++         `#parseFlag` leen un valor que llegó como átomo posicional en la línea del padre.
++     entry #shape   la `Morphology` de lo que lee este analizador
++     entry #repeatable   si es un analizador de colecciones, que reúne aparición por aparición
++     entry #nature   la `Tel.Nature` del tipo: `Struct` salvo que se sobrescriba
++     entry #optional   si un campo de este tipo puede faltar sin error
++     entry #parseAtom   el valor de un átomo asignado por posición; solo una naturaleza `Scalar` lo acepta
++         Por defecto lanza `Tel.Error(AtomAtNonAssignablePos)` (303).
++     entry #parseFlag   el valor de un campo de naturaleza `Flag` que se hace presente con un átomo suelto igual a su palabra clave
++     entry #parse   lee este valor desde el lector: una entrada con una sangría, o el documento entero
++         `parse(reader, indent)` consume la entrada cuya palabra clave se acaba de leer;
++         `parse(reader)` lee un documento sin línea de entrada y, por defecto, produce `#absent`.
++     entry #absent   el valor de un campo cuya palabra clave no llegó nunca: un error salvo que se sobrescriba
++         Lanza `Tel.Error(Absent)` (401); el puente con el AST delega en el propio `absent()` de su
++         decodificador, y `Optional` produce `Unset`.
++     entry #Transport   el transporte que lee el lector: `Tel`
++     entry #Reader   el tipo del lector: `Tel.Reader`
++   entry .Parsable   análisis directo a partir de bytes sin árbol de documento: la superficie opcional de `read[T in Tel]`
+
+@ 0 8 0 0adb7e5f61a8418c114dc8605f1f0cc5
++         Un `value is Tel.Parsable` lee su valor directamente de los bytes del analizador mediante
++         un `Tel.Reader`, así que `source.read[T in Tel]` nunca materializa un `Tel`. Es opcional a
++         propósito: no hay ningún given genérico, de modo que ninguna lectura cambia de
++         comportamiento hasta que un tipo declara uno, a mano con `.apply`, derivado con
++         `.derived`, generado como analizador monomórfico con `.staged`, o tendido como puente desde
++         un decodificador existente con `.fromDecodable`. Los primitivos, el propio `Tel` y las
++         colecciones de elementos analizables tienen instancias en el compañero. Cuando un tipo
++         tiene uno, `.aggregableParsed` y `.readableParsed` se imponen a la ruta que construye el
++         árbol; si no, `Tel.aggregableIn` analiza el árbol y lo decodifica, exactamente como antes.
+
+@ 0 40 0 07bcf7c04154387b112323fcfa9dafdc
++         Un campo de un analizador derivado se resuelve mediante `Tel.Field`: su propio `Parsable`
++         si lo tiene, un códec de texto, la derivación estructural o el puente sobre cualquier
++         `Tel.Decodable`. Una case class que tiene a la vez una `Reflection` y un `Tel.Decodable`
++         escrito a mano se deriva estructuralmente en esta ruta y, por tanto, se aparta de su
++         decodificador; el remedio es una línea, `given MyType is Tel.Parsable =
++         Tel.Parsable.fromDecodable(myDecodable)`. Las tres rutas de decodificación —el árbol, el
++         analizador directo derivado y el analizador por etapas— coinciden en las palabras clave, los
++         átomos posicionales, los valores por defecto y los focos de error. Los demás miembros del
++         compañero (`wireKeywords`, `positionalTable`, `focusing`, `atomInt`, …) son los puntos de
++         apoyo a los que llama el código generado de un analizador por etapas; son públicos solo
++         porque ese código se expande en los módulos del usuario, y no están pensados para usarse
++         directamente.
++     entry .apply   un analizador a partir de una forma y una función sobre el lector
++         `Tel.Parsable(Morphology.Str)(reader => …)`; la función recibe el `Tel.Reader` situado justo
++         después de la palabra clave de la entrada y debe consumir la entrada.
++     entry .derived   la adhesión en una línea: `given MyType is Tel.Parsable = Tel.Parsable.derived`
++         Un analizador directo derivado con Wisteria para un producto o una suma (una suma pasa
++         siempre por el puente del árbol, ya que su palabra clave de variante no se puede conocer
++         antes de leer la entrada), envuelto como un `Parsable` nominal para que el disparador de
++         lectura lo encuentre. Es un método y no un given, para que un tipo solo se analice
++         directamente una vez que lo ha declarado.
++     entry .staged   un analizador monomórfico generado por macro para una case class, sin boxing por campo
++         `given MyType is Tel.Parsable = Tel.Parsable.staged` genera un analizador cuyos valores de
++         campo viven en variables locales tipadas, cuyas palabras clave se despachan comparando
++         `Long` empaquetados y cuyo registro se construye con una llamada directa al constructor. Su
++         semántica coincide exactamente con la de `.derived`; su `shape()` es `Morphology.Any`.
++         Requiere una case class de nivel superior o anidada en un objeto, con una sola lista de
++         parámetros; las sumas y las clases locales a un método usan `.derived`. El generador vive
++         en `stratiform.staged`.
++     entry .fromDecodable   tiende un puente desde un `Tel.Decodable` al análisis directo materializando cada entrada como un `Tel`
++         El puente universal: una entrada (o, en el nivel superior, el documento entero) se
++         construye como un `Tel` y se decodifica. Conserva la reunión de un decodificador
++         repetible, decodificando todas las apariciones juntas como un documento sintético, y es la
++         vía de escape cuando un decodificador personalizado debe imponerse a un analizador directo
++         derivado.
++     entry .fromField   un `Parsable` nominal que delega en cualquier instancia de `Tel.Parsing`
++     entry .iterable   el analizador de colecciones compartido, para cualquier `Iterable` con una `Factory`
++         Repetible: el analizador de productos derivado reúne todas las apariciones con la misma
++         palabra clave, y un átomo posicional en la línea del padre también se convierte en un
++         elemento (§19.2). Una sola entrada decodificada como colección es un elemento; un documento
++         entero es cada una de las entradas de nivel superior.
++     entry .optionality   el analizador de `Optional` compartido: `Unset` para una palabra clave ausente o una entrada vacía
++         Respeta `optionalityOptions`: la ausencia estricta lanza `Tel.Error(Absent)`. En la ruta
++         directa solo se vigila la ausencia; un defecto aflora a mitad del flujo, cuando la entrada
++         ya se ha consumido en parte, así que se lanza tal como lo hace el analizador interno.
++     entry .Direct   la clase base de un analizador generado: el lector llega como un portador neutro
+
+@ 0 27 0 0d2b346660749f9c06caccc2f6fdd114
++     entry .parseField   llama al analizador de un campo con el lector como portador neutro (código generado)
++     entry .absentField   llama al `absent()` de un campo mediante un portador neutro (código generado)
++     entry .assemble   construye un producto a partir de un búfer de valores rellenado, mediante su `ProductReflection`
++     entry .wireKeywords   las palabras clave de transmisión de los campos de un producto: los renombrados con `@name`, y si no, de camel a kebab
++     entry .missing   lanza `Absent` para un primitivo obligatorio cuya palabra clave no llegó nunca, y continúa con un centinela
++     entry .scalarFault   lanza `Absent` o `NotScalar` para una entrada presente sin ningún átomo utilizable
++     entry .focusing   envuelve la lectura de un campo en un `Tel.Focus`, que desaparece al compilar con los `Foci` inertes por defecto
++     entry .focusingUnlocated   como `focusing`, para un campo sin entrada propia en la fuente
++     entry .keywordIndex   despacho lineal por palabra clave sobre las palabras clave de transmisión de un producto
++     entry .repeats   si el analizador de un campo reúne apariciones (es un analizador de colecciones repetible)
++     entry .parseElement   un elemento de un campo repetible, desde el lector
++     entry .parseAtomElement   un elemento de un campo repetible, desde un átomo posicional
++     entry .gathered   la colección construida a partir de los elementos reunidos de un campo repetible
++     entry .positionalTable   los perfiles por campo que usa la fase de átomos de un analizador por etapas, construidos una sola vez
++     entry .positionalAssign   ejecuta la fase de átomos del §20.2 para una línea de entrada sobre una tabla de perfiles
++     entry .positionalCount   cuántos átomos recibió una posición
++     entry .positionalText   el texto de un átomo en una posición
++     entry .duplicateFill   lanza `NonRepeatableTooMany` (308): un campo rellenado por un átomo y de nuevo por un hijo
++     entry .atomInt   un `Int` a partir de un átomo posicional, o `NotScalar` con el texto culpable
++     entry .atomLong   un `Long` a partir de un átomo posicional, o `NotScalar`
++     entry .atomBoolean   `true` o `false` a partir de un átomo posicional, o `NotScalar`
++     entry .product   el motor del analizador de productos derivado: bucle de palabras clave, pasada posicional previa, valores por defecto, focos
++         Recibe un thunk con las palabras clave de transmisión, los analizadores y los valores por
++         defecto de los campos, y un constructor sobre el búfer rellenado. Cada campo obligatorio
++         ausente se acumula dentro de un límite `validate[Tel.Focus]`, ya que las claves ausentes
++         solo se conocen una vez consumida la región de la entrada.
++   entry .Field   la clase de tipos que la derivación de productos resuelve por campo: cómo se lee un campo desde un `Tel.Reader`
+
+@ 0 35 0 0fff8edc0a1f7c560a5f9e2039d021bb
++   entry .aggregableParsed   `source.read[T in Tel]` para un tipo con un `Tel.Parsable`: análisis directo, sin árbol
++       En el ámbito implícito, y se elige antes que `Tel.aggregableIn` siempre que el tipo tenga un
++       `Tel.Parsable`. El valor se analiza directamente a partir de los bytes mediante un
++       `Tel.Reader`. Sin un índice de posiciones contra el que resolver, `parsing.trackPositions`
++       hace en cambio que cada foco y cada error tomen su tramo del analizador sobre la marcha.
++   entry .readableParsed   `data.read[T in Tel]` de bytes que ya se tienen, mediante un `Tel.Parsable`
++       Concreto en `Data`, así que se impone a la canalización de flujos compuesta cuando todo el
++       contenido está presente: los bytes se analizan in situ en lugar de envolverse en un flujo
++       de un solo elemento.
++   entry .textParsable   análisis directo de un escalar `Text`: el átomo de la entrada
++       Un átomo ausente lanza `Absent` (401); el valor del campo es el texto del átomo.
++   entry .stringParsable   análisis directo de un escalar `String`
++   entry .intParsable   análisis directo de un `Int`, leído a partir de los bytes del átomo sin construir su texto
++       Un átomo ausente lanza `Absent` y uno que no se puede analizar `NotScalar(text, t"Int")`
++       (402), de modo que la ruta directa y la del árbol informan de los mismos errores.
++   entry .longParsable   análisis directo de un `Long`, leído a partir de los bytes del átomo
++   entry .doubleParsable   análisis directo de un `Double`, mediante el texto del átomo
++   entry .booleanParsable   análisis directo de un `Boolean` a partir de un átomo explícito `true` o `false`
++   entry .telParsable   `Tel` leído directamente, mediante el puente del árbol sobre `Tel.telDecodable`
++   entry .iterableParsable   una colección de elementos analizables directamente, para cualquier `Iterable` con una `Factory`
++       Nominal: el propio tipo de los elementos debe tener un `Tel.Parsable`, de modo que el
++       disparador de lectura sigue siendo opcional. Se reúnen todas las apariciones con la misma
++       palabra clave.
++   entry .listParsable   una `List` de elementos analizables directamente
++   entry .setParsable   un `Set` de elementos analizables directamente
++   entry .seriesParsable   una `Sequence` de elementos analizables directamente
++   entry .listAggregable   `source.read[List[Tel]]`: todos los documentos de una fuente de varios documentos, analizados de forma ansiosa
++       TEL §6.1: los documentos se separan con líneas `##`. Toda la fuente se analiza antes de
++       devolver la lista; `read[Chain[Tel]]` y la extensión `documents` analizan de forma
++       perezosa.
++   entry .streamAggregable   `source.read[Chain[Tel]]`: los documentos de una fuente de varios documentos, analizados bajo demanda
++       Más específico que el aggregable genérico de `Chain` de turbulence, que de otro modo
++       envolvería toda la fuente como un único elemento.
++   entry .loadable   `text.load[Tel]`: un documento con sus `Tel.Metadata`, analizado a partir de texto a medida que llega
++       El texto se transcodifica a UTF-8, la entrada propia del analizador, y se analiza a medida
++       que llega; el resultado es un `Document[Tel]` que empareja el valor con su directiva de
++       intérprete, su pragma, sus finales de línea y su continuación. Con `parsing.trackPositions`,
++       el documento cargado conserva su índice de posiciones.
+
+@ 0 1 0 04c6c7d5853dbaba070926f2daf9ae0c
++   entry .Reader   el borde restringido del analizador de TEL que se entrega a una instancia de `Tel.Parsable`
+
+@ 0 9 0 1d5ba987f13efebc17cc33c0d4370825
++         Una instancia de `Tel.Parsable` consume entradas compuestas directamente de la entrada,
++         sin un árbol de documento intermedio, mediante un `Tel.Reader`. Una entrada es una línea de
++         palabra clave más su subárbol: `#keyword(indent)` avanza a la siguiente entrada con la
++         sangría dada (consumiendo de forma transparente líneas en blanco, comentarios y cabeceras
++         de tabulación), y exactamente uno de los consumidores —`#atom`, `#int`, `#long`,
++         `#boolean`, `#finishLine`, `#lineAtoms`, `#skipEntry` o `#value`— debe tomar entonces esa
++         entrada entera, dejando el lector en el siguiente hermano. El lector lleva su propia
++         `Tactic[Tel.Error]`, así que el cuerpo `parse` de una instancia no necesita vocabulario de
++         errores: una entrada mal formada aborta mediante la táctica ambiental de la llamada de
++         lectura, y `#fault` y `#absentFault` rechazan del mismo modo el contenido de una entrada
++         bien formada.
+
+@ 0 51 0 1eff3824b3ff230903682422c00b70b2
++         Es una capacidad exclusiva y con estado, como el analizador al que envuelve: pertenece a
++         una llamada `parse` mientras dura esa llamada, y nada de ella puede conservarse después.
++         Solo la ruta de lectura de la biblioteca construye uno. Los métodos de palabra clave
++         empaquetada (`#keywordWord`, `#keywordText`) y `.reveal` son públicos porque los
++         analizadores por etapas se generan en los módulos del usuario, no porque una instancia
++         deba llamarlos a mano.
++     refer stratiform.Tel
++     entry .KeywordEnd   `-1`: el centinela de `keywordWord` para el final de la región de entradas
++     entry .KeywordOpaque   `-2`: el centinela de `keywordWord` para una palabra clave que no cabe empaquetada en ocho bytes
++     entry .reveal   el analizador envuelto, para los reenviadores inline de los analizadores generados
++         No es para usarlo a mano: existe para que un lector con capturas borradas insertado en
++         un analizador por etapas pueda reafirmar el tipo del analizador en el borde.
++     entry #keyword   la palabra clave de la siguiente entrada con sangría exactamente `indent`, o `Unset` cuando termina la región
++         El lector queda situado justo después de la palabra clave. La región termina en una
++         línea menos sangrada, en un separador de documentos o al final de la entrada.
++     entry #keywordWord   la siguiente palabra clave empaquetada en un `Long`, para compararla con constantes literales
++         Los bytes de la palabra clave empaquetados empezando por el menos significativo (como
++         mucho ocho bytes ASCII imprimibles); `KeywordEnd` cuando termina la región, o
++         `KeywordOpaque` para una palabra clave que no se puede empaquetar, que aun así se consume
++         y se identifica mediante `#keywordText`.
++     entry #keywordText   la palabra clave a la que se avanzó más recientemente, como texto
++     entry #hasSubstance   si la entrada actual tiene un átomo en línea o un hijo, sin consumirla
++         La prueba que usa un envoltorio opcional para convertir una palabra clave sola en un
++         valor ausente.
++     entry #atom   consume la entrada y da el texto de su átomo primario, o `Unset` si la línea no lleva ninguno
++         Es el reflejo de `Tel#primaryAtom`; los analizadores primitivos se construyen sobre él.
++     entry #int   consume la entrada y analiza su átomo primario como `Int`, o `Unset`
++         Se analiza directamente a partir de los bytes de la arena, sin materializar el texto.
++         Tras un `Unset`, `#primaryPresent` dice si había un átomo y `#primaryText` da su texto
++         para el error, de modo que un fallo en la ruta directa informa exactamente de lo mismo
++         que informaría la ruta del árbol.
++     entry #long   consume la entrada y analiza su átomo primario como `Long`, o `Unset`
++     entry #boolean   consume la entrada y analiza su átomo primario como `Boolean`, o `Unset`
++     entry #primaryPresent   si la última lectura numérica o booleana encontró algún átomo
++     entry #primaryText   el texto del átomo que la última lectura numérica o booleana no pudo analizar
++     entry #finishLine   consume la línea propia de la entrada, dejando sus hijos para quien llama
++         Incluida cualquier continuación de fuente o literal: el paso previo al bucle de campos
++         de un registro anidado un nivel más profundo.
++     entry #lineAtoms   como `#finishLine`, pero devuelve los átomos de la línea en todas las formas de presentación
++         Para la pasada posicional previa de un analizador de registros derivado (§19.2).
++     entry #skipEntry   se salta la entrada por completo: una palabra clave desconocida, o un campo no repetible repetido
++     entry #value   materializa una entrada con sangría `indent` como `Tel`, para un tipo de campo que solo tiene un `Tel.Decodable`
++     entry #entryOrdinal   el ordinal de la entrada actual, para distinguir tramos
++         Un análisis directo no construye ningún árbol, así que un foco toma su tramo del lector
++         mientras el analizador sigue en la entrada; el ordinal dice si la extensión registrada
++         sigue perteneciendo a la entrada de interés.
++     entry #keywordSpan   el tramo de la palabra clave de la entrada actual
++     entry #valueSpan   la serie de átomos en línea de la entrada con el ordinal dado, o vacía
++     entry #fault   lanza un `Tel.Error` para el contenido de la entrada actual, situado en su valor
++         Para una instancia hoja que rechaza una entrada bien formada: continúa con un centinela
++         dentro de un límite acumulativo, exactamente como las primitivas del árbol, situado en el
++         valor de la entrada o en su palabra clave cuando no lo tiene.
++     entry #absentFault   lanza un `Tel.Error` para un campo cuya palabra clave nunca llegó
++         No hay ninguna entrada a la que señalar, así que el error no lleva tramo, como ocurre con
++         un puntero irresoluble en la ruta del árbol.
 
 @ 0 72 0 1114d90cfe4ad48907931e57797846a9
 +       Una imagen lleva siempre su esquema compuesto, con su signatura, y una sellada lleva el
@@ -84,3 +331,13 @@ jiku 2 language
 +     entry #garbage   el número de bytes por debajo de la longitud asignada que nada usa, y que un reempaquetado recupera
 +     entry #reserve   amplía una imagen que se abrió para escritura de modo que tenga esa cantidad de bytes de reserva
 +   entry .Row   un registro, leído en su sitio: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
+
+@ 0 5 0 07b67c1f19a302ea10c02cd463a8e8b1
++       `Inlinable.parsable[T]` genera, en tiempo de compilación, un `T is Tel.Parsable`
++       monomórfico para una case class o una suma sellada, como `Tel.Parsable.staged`, pero
++       compuesto mediante instancias de `Inlinable`: los registros anidados, la recogida de
++       colecciones y los analizadores de hojas personalizados se integran en un único analizador
++       plano sobre el `Tel.Reader`, sin despacho en tiempo de ejecución, sin arrays de instancias y
++       sin saltos de adaptador entre analizadores compuestos.
+
+% 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43

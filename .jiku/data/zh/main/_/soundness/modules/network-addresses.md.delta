@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 19d9473d19dd163900f7c550ed353b37
++ column  标识符
++ column  字面量
++ column  类型
++ column  错误
++ row  URL  `url"…"`  `Url`，HTTP 则为 `HttpUrl`  `Url.Error`
++ row  主机名  `host"…"`  `Hostname`  `Hostname.Error`
++ row  IP 地址  `ip"…"`  `Ipv4` 或 `Ipv6`  `IpAddress.Error`
++ row  子网  `subnet"…"`  `Ipv4.Subnet` 或 `Ipv6.Subnet`  `IpAddress.Error`
++ row  电子邮件地址  `email"…"`  `EmailAddress`  `EmailAddress.Error`
++ row  端口  `tcp"…"`、`udp"…"`  `Port`  `Port.Error`
++ row  MAC 地址  `mac"…"`  `MacAddress`  `MacAddress.Error`
++ row  DNS 名称  `dns"…"`  `Dns.Name`  `Dns.Error`

@@ -35,3 +35,71 @@ jiku 2 language
 + entry .cleartext   el `Cleartext` que presta el `Password#uncloak` que lo contiene, al que se llega de forma contextual
 +     `cleartext.length` en lugar de `summon[Cleartext].length`, a la manera del `monitor` de
 +     parasite. Solo tiene sentido dentro de un bloque `Password#uncloak`.
+
+@ 0 3 0 0bb535be29cf03d10739cd5968e76ce2
++     `encrypt` y `sign` exigen un
++     `Permit[Weakness[cipher]]`; `decrypt` y `verify`, el `Permit.Processing`, más débil, de modo
++     que `cryptoPermits.permitLegacyCrypto` permite leer datos antiguos sin escribir más.
+
+@ 0 14 0 01315374b34da3670ba80757901ac51f
++   entry .generate   una clave aleatoria nueva para un cifrado `Symmetric`, del proveedor en el ámbito
++       Necesita el given del cifrado (y, por tanto, un `Crypto` y, para un cifrado por bloques,
++       un modo y un relleno) y un `Cloak^`. El resultado captura el cloak.
++   entry .apply   adopta material de clave existente — una clave derivada, un vector de prueba — como clave simétrica
++       Toma `Data`, o un `scala.Array[Byte]` mutable que se pone a cero al guardarse en el
++       cloak, de modo que la copia del cloak queda como el único material de clave; es
++       preferible la sobrecarga del array cuando el material es mutable. Los bytes deben tener
++       una longitud de clave válida para el cifrado — una longitud no válida se manifiesta al
++       usar la clave, como un `Crypto.Error` con el motivo `InvalidKey` — y el tipo es una
++       afirmación de quien llama: `SymmetricKey[AesGcm[128]](bytes)`.
++   entry #verify   comprueba una firma hecha con esta clave, para un cifrado simétrico `Signing` como `HmacCipher`
++       `key.public.verify(value, signature)`; necesita un `Permit.Processing[Weakness[cipher]]`.
++   entry #data   los bytes en bruto de la clave, previa presentación del token `Divulgence`
++       Los `Data` inmutables sobreviven a la puesta a cero del cloak, y por eso obtenerlos exige
++       el argumento explícito `Divulgence`.
+
+@ 0 10 0 084612e252e5a37111c6cbaa49f88267
++     entry #reason   por qué se rechazó el documento
++   entry #bytes   el `SubjectPublicKeyInfo` de X.509, codificado en DER
++   entry #verify   si una firma es válida sobre un valor, para un cifrado `Signing`
++       Necesita el given del cifrado y un `Permit.Processing[Weakness[cipher]]`. Es `false` para
++       una firma sobre un contenido distinto, de otra clave, bajo un `Signature.Digest` distinto del
++       que está en el ámbito, o tan corrupta que no puede decodificarse. El valor se codifica con su
++       `Encodable in Data`, tal como lo codificó `PrivateKey#sign`.
++   entry #pem   la clave como un bloque PEM `PUBLIC KEY`
++   entry #raw   la clave en bruto, el contenido de la cadena de bits, o `Unset` si los bytes no son un `SubjectPublicKeyInfo`
++       32 bytes para X25519 o Ed25519, un punto sin comprimir para una clave EC; es la inversa de
+
+@ 0 9 0 1164862db13996a41d5cc1d8e638ed2a
++       Dos extensiones que comparten nombre. Sobre `Data`, `data.decrypt[T]` descifra el valor
++       completo (leyendo el IV inicial cuando el modo usa uno) y decodifica el texto en claro como
++       cualquier tipo `Decodable in Data` —`decrypt.as[Text]`, con un decodificador de `Text` en el
++       ámbito— para cualquier cifrado `Encryption`. Sobre un `(Stream[Data] over Credit)^` es un
++       descifrado perezoso del entramado de IV seguido de texto cifrado para un `BlockCipher`, que
++       produce el texto en claro a medida que está disponible; necesita un `Buffering`. Cada una
++       toma el `Decryptor[cipher]` del `uncloak` que la rodea, el given del cifrado y un
++       `Permit.Processing` para la `Weakness` y la `Authentication` del cifrado, de modo que leer
++       datos antiguos solo necesita `cryptoPermits.permitLegacyCrypto` para el algoritmo y el
++       permiso de cifrado no autenticado para el modo.
+
+@ 0 18 0 017c7b89c6aeb33c1f757d1844ef8a5c
++     entry .communicable   representa cada motivo como un mensaje
++     entry .Reason   `UnknownAlgorithm(digest)`, `BadPublicKey`, `BadSerialNumber` o `BadValidity`, numerados del 1 al 4
++     entry #reason   el `Certificate.Error.Reason` del fallo
++   entry #asn1   el certificado como valor `Asn1`: `Sequence(List(tbsCertificate, algorithm, BitString(signature, 0)))`
++       A cada campo se llega haciendo coincidir esta estructura; el primer elemento es el
++       `TBSCertificate` que cubre la firma, y se vuelve a codificar exactamente en los bytes
++       firmados.
++   entry #pem   el certificado con armadura PEM, bajo el rótulo `CERTIFICATE`
++       `Pem(Pem.Label.Certificate, asn1.in[Der])`; `pem.serialize` es el texto que muestra la
++       configuración de un servidor o un `cat` de un fichero `.crt`.
++   entry #verify   si la firma la hizo sobre este certificado la mitad privada de una clave pública
++       `certificate.verify(issuer)` vuelve a codificar el `TBSCertificate` y comprueba la cadena
++       de bits de la firma contra `issuer` con el `verify` del cifrado; para un certificado
++       autofirmado, el emisor es su propia clave. Necesita el given `cipher & Signing` y un
++       `Permit.Processing[Weakness[cipher]]`. Para un esquema que toma un resumen (RSA, ECDSA), el
++       resumen usado es el `Signature.Digest` del ámbito, no el que nombra el identificador de
++       algoritmo del certificado, así que ambos deben coincidir; ML-DSA y Ed25519 no tienen
++       ningún resumen en el que coincidir. Un certificado que no tiene la estructura de tres
++       elementos de un certificado firmado, uno manipulado, o uno firmado por otra clave, es
++       `false`.

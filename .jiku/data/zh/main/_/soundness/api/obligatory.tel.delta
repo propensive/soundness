@@ -1,0 +1,39 @@
+jiku 2 language
+
+@ 0 8 0 02ef0bc855e58cb70920dc9d099b467d
++     - `obligatory.core`：分帧类型类 `Framable`、`frames` 扩展、分帧器 `CarriageReturn`、`Linefeed`、`CrLf`、`ContentLength` 和 `LengthPrefix`、`Framing.Error`、`@rpc` 和 `@bare` 注解，以及 `Rpc.Error`。
++       它可为 JVM、Scala.js 和 Scala Native 编译。
++     - `obligatory.json`：`JsonRpc`、`remote` 和 `Sse`。
++       仅限 JVM，因为它通过 `telekinesis` 和 `jacinta.http` 使用 HTTP。
++     - `obligatory.grpc`：`Grpc` 和 `Grpc.Sessional`，基于 `telekinesis` 的 HTTP/2 客户端和 `locomotion` 的 Protocol Buffers。
++       仅限 JVM。
+
+% 0 1 0 13467cdd4a9c9ec918280179aea964cb
+
+@ 0 16 0 1cde21e94b74f20c158b7bb500bc29b7
++         通道是代码块的一个新鲜能力：从代码块中返回它或任何捕获它的东西，都会被捕获检查器拒绝。
++     entry .sessional   使 `Grpc.Endpoint` 成为作用域限定通道会话主体的 given
++         一个位于隐式作用域中的 `Grpc.Sessional[endpoint]`，适用于任何 `Connectable`、`Showable` 的端点类型。
++         它需要作用域中有 `Monitor`、`Probate`、`Tactic[Async.Error]`、`Tactic[Socket.Error]` 和 `Socket.Event is Loggable`，并捕获它们，因为连接的读取和写入守护进程在它们之下运行。
++     entry #endpoint   要连接的 HTTP/2 端点
++     entry #defaults   通道上每次调用都发送的元数据
++   entry .remote   `Grpc.remote[Interface](channel, service)`：通道上的类型化客户端桩
++       一个宏，它根据 `Interface` 的 `@rpc` 方法构建一个实现该接口的对象，每个方法必须恰好接受一条请求消息。
++       返回一个值的方法发起 `Channel#unary` 调用；返回 `Chain[Response]` 的方法发起 `Channel#serverStreaming` 调用。
++       每个方法的 `:path` 是 `/service/method`，由给定的完全限定 proto 服务名和方法自身的名称组成，因此 `Grpc.remote[Echo](channel, t"echo.Echo")` 把 `call` 发送到 `/echo.Echo/call`。
+
+@ 0 10 0 10f801213ed66f4d10941525bc4f2100
++   entry .Sessional   为 `Grpc.Endpoint` 借出作用域限定的 `Grpc.Channel` 的 `Sessional` 实例
++     detail
++         `Grpc.Sessional[endpoint]` 是 `Grpc.Endpoint.sessional` 背后的类：它的 `Self` 是 `Grpc.Endpoint[endpoint]`，`Result` 是一个新鲜的 `Grpc.Channel^`。
++         `session(target)` 通过 `Http2.EndpointSessional` 打开端点的 HTTP/2 连接，完成握手，在该连接上借出一个通道给代码块，并在代码块结束时拆除连接及其读取和写入守护进程——这与 `Grpc.Channel.apply` 不同，后者的连接由一个停驻的守护进程保持打开，直到外围的 `supervise` 作用域结束。
++         它是一个具名类而不是匿名 given，因为匿名实例会把其推断出的 `Result` 中的能力类型新鲜化。
+
+@ 0 12 0 17b475e48352266502ebbb5e018b080b
++         构造它需要一个 `Monitor`、一个 `Probate`、一个 `Tactic[Async.Error]`、一个 `Tactic[Socket.Error]` 和一个 `Socket.Event is Loggable`，`Grpc.Endpoint.sessional` 从作用域中取得所有这些；用户写的是 `Grpc.Endpoint(endpoint).session: channel ?=> …`，从不需要提到这个类。
++     refer obligatory.Grpc
++     entry #Self   主体类型，`Grpc.Endpoint[endpoint]`
++     entry #Result   借出的值，一个不得逃出代码块的新鲜 `Grpc.Channel^`
++     entry #session   打开连接，把通道借出给代码块，之后关闭它
++         `session(target)(lambda)`：代码块以上下文值的形式接收 `Grpc.Channel^`，因此其中的调用是 `channel.unary[…](…)`，其中 `channel` 是代码块所命名的上下文参数。
++         无法建立的连接会通过实例捕获的战术抛出 `Socket.Error` 或 `Async.Error`。

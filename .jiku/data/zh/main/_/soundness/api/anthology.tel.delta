@@ -1,0 +1,130 @@
+jiku 2 language
+
+@ 0 26 0 1e6fcf8195b509de1b766afdbdb736cb
++     - `anthology.core`——词汇：`Compiler`、`Compiler.Process`、`Compiler.Notice`、`Importance`、`Compiler.Result`、`Compiler.Event`、`Artifact`、`Toolchain.Universe`、`Deliverable`、`Toolchain.Edge`、`Toolchain.Tool`、`Toolchain`、`EntryPoint`、`Link`、`Link.Event`、`Toolchain.Triple`、`NirPlugin`，以及两个没有边的节点 `Component` 和 `WasmObject`。仅限 JVM（它需要 hellenism 的类路径）。
++     - `anthology.scala`——`Scalac`、它的 `scalacOptions`、预热的 `Scalac.Session`，以及 `scalacEdges` 编译边。Scala 编译器（`scala3-compiler`）是*仅编译期*依赖：驱动它的程序将其所需的编译器放在自己的运行时类路径上，`Scalac.version` 会报告是哪一个。
++     - `anthology.java`——`Javac` 和 `javacEdges`，基于正在运行的 JDK 自带的编译器。
++     - `anthology.kotlin`——`Kotlinc`、`kotlincOptions` 和 `kotlincEdges`，基于 `kotlin-compiler-embeddable`，同样是仅编译期依赖：由调用者提供编译器。
++     - `anthology.linker`——`jarEdges`、`jarOptions`、`Library` 和 `Bundler`：JAR 打包，不需要外部工具。
++     - `anthology.link`——`sjsEdges`、`linkerOptions`、`Wasi`、`WasiToolchain`（以及未导出的 `anthology.Js` 和 `anthology.Wasm` 节点），驱动 Scala.js 链接器，这是一个随组件捆绑的 JVM 库。WASI 组件的链接还要调用外部的 `wasm-tools` 和 scala-wasm 分支版的 `wit-bindgen`，`WasiToolchain()` 会探测它们。
++     - `anthology.nir`——`nativeEdges` 和 `nativeOptions`，通过 `clang` 和 `clang++` 驱动 Scala Native 构建（`tools_3`，已捆绑），`nativeEdges()` 会在 `PATH` 上探测它们。编译*到* `Toolchain.Universe.Nir` 需要 Scala Native 编译器插件，由一个 `NirPlugin` given 指明。
++     - `anthology.dex`——`Dex`、`dexEdges` 和 `dexOptions`，驱动 R8 的 D8 dex 工具（已捆绑）。
++     - `anthology.apk`——`Apk`、`apkEdges`、`apkOptions` 和 `Axml`：完整的、已签名的、经 zip 对齐的 Android 包，完全不需要任何 Android SDK 构建工具，只需要一个密钥库。
++     - `anthology.oci`——`OciImage`、`ociEdges`、`ociOptions` 和 `OciConfiguration`：包装为 Wasm OCI 制品的 WASI 组件。
+
+@ 0 7 0 07aff7a933059c890ec2b6652c3c1909
++     一次编译所需的上下文值是 `System`（`systems.javaBaseSystem`）、`Monitor`（在 `supervise` 内部，并有一个 `threads` given）和 `Probate`（`probates.cancelProbate`）、`Compiler.Event is Loggable`（用 `logging.silentLogging` 丢弃事件）以及 `Tactic[Compiler.Error]`；`Toolchain#produce` 需要 `Monitor`、`System`、`WorkingDirectory`、`Tactic[Link.Error]` 和 `Link.Event is Loggable`。
++     探测工具的构造方法 `WasiToolchain()` 和 `nativeEdges()` 还需要 `WorkingDirectory` 和 `Environment`。
+
+@ 0 17 0 093b56e46bb285ca13c3611d1787a38c
++         每个 `Compiler.Event` 都带有 `Log.Compiler` 标签。
++         `Running(arguments)` 在编译器启动前以 `info` 级别记录，附带编译器的完整参数列表；`Notice(diagnostic)` 在每条诊断信息被报告时以 `fine` 级别记录；`CompilerCrash` 在编译器抛出异常时以 `fail` 级别记录；`Start` 由 `Javac` 和 `Kotlinc` 在运行前以 `info` 级别记录。
++         每次编译时作用域中都必须有一个 `Compiler.Event is Loggable`；`logging.silentLogging` 丢弃它们，`Event.relay` 将它们转发到 `Link.Event` 通道上。
++     entry .communicable   将每个事件渲染为消息
++         _starting compilation_、_the compiler crashed_、_the compiler emitted a diagnostic: `diagnostic`_ 以及 _running the compiler with arguments `arguments`_。
++     entry .relay   一个将每个事件作为 `Link.Event.Message` 转发的 `Event is Loggable`
++         `Toolchain` 的编译边被赋予工具链的 `Link.Event is Loggable`，而它们所驱动的编译器使用的是 `Event`；`Event.relay(using linkEvents)` 在一次编译期间将两者桥接起来，因此观察某条路径事件的构建能同样看到编译和链接。
++         每个事件都通过 `Event.communicable` 渲染，并以与 `Link.Event.Message` 相同的级别记录。
++         它捕获链接通道所捕获的一切。
++   entry .Progress   一个进度刻度：已完成的比例以及编译器当前所处的阶段
+
+@ 0 5 0 1f38506655cc355e0845ee82be7ba0b5
++       `Toolchain` 的每个节点都是一个 `Artifact`，属于三个层级之一：`.Source`，如 `anthology.Language.Scala`，由编译器消费；`.Ir`，如 `Toolchain.Universe`，保存开放世界的、链接前的内容，库在其中组合；或 `.Application`，如 `Artifact.Jar` 或 `Apk`，是宿主运行的封闭格式。
++       工具可以消费任何格式，但只会产生 `Ir` 或 `Application`——`Toolchain.Edge` 在其类型中说明了这一点。
+
+% 1 1 0 0930caf87b839c0c0ef56e65d1f129dc
+
+% 1 1 0 115b2c26ba48460918ae5c8571c73b94
+
+@ 0 14 0 18057cd613fdda880066a5c4f50e34aa
++     entry .apply   `Toolchain.Setting[settings](appliesTo)(edit)`：作用于一种设置类型的设置
++         第一个参数说明该设置配置哪些格式；第二个参数编辑以其中某个格式为目标的每条边的设置，其类型为 `settings`。
++         抛出异常的 `edit` 会使产生过程以原因为 `Failed` 的 `Link.Error` 失败。
++     entry #appliesTo   该设置是否配置某种格式的产生过程
++     entry #edit   应用于某条边设置的设置，给定该边产生的格式
++   entry #edges   工具链的边
++   entry #path   两种格式之间唯一的最短路径，以按顺序运行的边表示
++       `toolchain.path(Toolchain.Universe.Classfile, Apk)` 是从前者到后者的 `Toolchain.Edge` 列表；格式到自身是一条长度为零的路径。
++       不存在路线时——逆着边的方向，或通往其边从未注册的节点——抛出原因为 `NoPath(source, target)` 的 `Link.Error`；两条或更多路线同样短时，抛出 `AmbiguousPath(source, target)`。
++       声明的格式（`Artifact.ir(t"classfile")`）的路由与其相等的内置格式完全相同。
+
+@ 0 4 0 163c33720951b85c15e376f9adab754a
++       它需要 `Monitor`、`System` 和 `WorkingDirectory`，抛出 `Link.Error`，在第一个工具之前记录 `Link.Event.Start`，在最后一个工具之后记录带有输出路径的 `Link.Event.Linked`；路径上的编译边会将其 `Compiler.Event` 中继到同一通道上。
+
+% 0 1 0 10587fe4d9e3e4b30f72f944925b2b95
+
+@ 0 3 0 01b85cc1510c028b0683703766c2f357
++         内置工具对其边提供者是私有的；用户持有的是 `Toolchain.Edge`，其 `tool.name` 就是路径所报告的内容。
++     refer anthology.Toolchain.Edge
+
+@ 0 14 0 02b40ee970776d0a16829c620ef560ad
++     entry #Settings   驱动该工具的配置类型
++         编译边为 `Unit`（编译器携带自己的选项），JAR 边为 `Text`（文件名），`sjsEdges` 为 Scala.js 的 `StandardConfig`，`nativeEdges` 为 Scala Native 的 `NativeConfig`，`apkEdges` 为 `Apk.Configuration`，`ociEdges` 为 `OciConfiguration`。
++     entry #name   工具的名称，即路径所报告的名称：`scalac`、`jar`、`dex`、`apk`、`oci` 等
++     entry #initial   默认设置，应用任何 `Toolchain.Setting` 之前的设置
++     entry #run   在交付物上运行工具，写入目录，并返回其产生的东西
++         `run(settings, input, entryPoints, out)`：`input` 是位于边的源节点上的 `Deliverable`，`entryPoints` 在整条路径上都是环境性的（每个工具按其格式的要求应用或忽略它们），`out` 是要写入的目录。
++         它需要 `Monitor`、`System` 和 `WorkingDirectory`，抛出 `Link.Error`，并记录 `Link.Event` 日志。
++   entry .Triple   原生链接的目标平台，渲染为 LLVM 目标三元组
+
+@ 0 1 0 0dbffb67177dd3121636d7c86f25ba8b
++   entry .Edge   工具链的一条边：由 `source` 格式产生 `target` 格式的工具
+
+% 1 1 0 1bdbacf73c006b8111e1c0f16ffddbe4
+
+@ 0 6 0 0de5145c0a7c557b105fa7930676408d
++         `Toolchain.Edge(source, target, tool)`。
++         目标的类型为 `Artifact.Ir | Artifact.Application`，因为源从不被产生。
++         边提供者——`jarEdges()`、`dexEdges()`、`apkEdges()`、`sjsEdges()`、`nativeEdges()`、`ociEdges()`、`scalacEdges.classfile(…)`、`javacEdges(…)`、`kotlincEdges(…)`——各自返回其工具的边，`Toolchain(…)` 可组装任意数量这样的列表；新格式的边直接编写，并配以它自己的 `Toolchain.Tool`。
+
+% 2 1 0 16adc5fe4340f8a11bc8cc2a16df393f
+
+% 0 1 0 09d9c2651e22755b1b7115974390d062
+
+% 1 1 0 1bf6741eb30ed7e404658bbafddf274c
+
+% 2 1 0 0a905a16a5c17ee802283a23e1dd3372
+
+% 0 1 0 03b8f1c8e120a952063e95c038ecb122
+
+% 0 1 0 04148ff683b3cc3b0a734b7917efdd79
+
+% 0 1 0 018d2cd9449b2e7f0309229bca1157c5
+
+@ 0 1 0 17cdd69271c2ab5f160498ff7c424333
++         val edge = Edge(proto, descriptor, protoc)
+
+% 1 1 0 0f3eabc451a97fcc1c287adac9c062a8
+
+@ 0 3 0 14de5c5343b2dcdc0b4c2c6875c2e1b5
++     entry #source   工具消费的格式
++     entry #target   工具产生的格式：中间表示或应用程序
++     entry #tool   运行该边的工具
+
+@ 0 11 0 01ffb5d6ab2eab1d11f9da712aa48b22
++   entry .Event   工具链在链接时记录的日志：开始、每条消息，以及输出的路径
++     detail
++         每个 `Link.Event` 都携带 `Log.Compiler` 标签。
++         `Toolchain#produce` 在第一个工具之前以 `info` 级别记录 `Start`，在最后一个工具之后以 `info` 级别记录 `Linked(path)`；每个工具都将其链接器自身的输出转发为 `Message(message)`——Scala.js 链接器的错误和警告为 `warn`，信息为 `info`，其余为 `fine`；D8 的错误和警告为 `warn`；而编译边的 `Compiler.Event` 通过 `Compiler.Event.relay` 以各自的级别记录。
++         每次 `produce` 都需要作用域中有一个 `Link.Event is Loggable`。
++     entry .communicable   将每个事件渲染为消息
++         _starting linking_、_the linker reported: `message`_ 和 _linked output written to `path`_。
+
+@ 0 6 0 193b37724b2475ee106a1fe8311cc17f
++       这个名为 `scalac` 的工具会创建输出目录，将编译器的 `Compiler.Event` 转发到工具链的 `Link.Event` 通道上，并映射结果：失败会抛出原因为 `CompilationFailed(notices)` 的 `Link.Error`，携带每一条诊断信息；崩溃为 `CompilerCrash`；无法配置或等待的编译器为 `CompilerUnusable(t"scalac")`。
++       `Scalac` given 会被重新定向到边的 universe，无论它原本是为哪个 universe 声明的。
+
+@ 0 5 0 160e4a58fc22969b0fb14d5fe25b3cb9
++       `javacEdges(javac)` 是一个只有一条边的列表，携带它所驱动的 `Javac`。
++       这个名为 `javac` 的工具会创建输出目录，将编译器的事件转发到工具链的 `Link.Event` 通道上，并将失败映射为原因为 `CompilationFailed(notices)` 的 `Link.Error`，将崩溃映射为 `CompilerCrash`，将无法配置的编译器映射为 `CompilerUnusable(t"javac")`。
+
+@ 0 8 0 071af27435c3d840093088c31ab3117a
++       `sjsEdges()` 从 `Toolchain.Universe.Sjsir` 注册四条边：在 ES、CommonJS 和 script 三种模块系统下各一条通往 `anthology.Js`，以及一条通往 `anthology.Wasm`；`.wasi()` 添加第五条，通往 `Wasi(Wasi.Version.Wasip2)`，并且只在给定 `WasiToolchain` 和 `Wasi.World` 时存在。
++       它们都驱动 Scala.js 链接器——一个随 `anthology.link` 打包的 JVM 库——处理编译输出目录及其类路径中的目录和 JAR，把每个 `EntryPoint` 作为调用其 `main` 的模块初始化器，并把 `main.js` 或 `main.wasm` 写入输出目录。
++       链接器的消息以 `Link.Event.Message` 的形式记录到日志，而抛出异常的链接器会抛出原因为 `Failed` 的 `Link.Error`。
+
+@ 0 7 0 11cf8982769bd7c90003dcb09f84c7bf
++       `dexEdges()` 是只有一条边的列表。
++       名为 `dex` 的工具把编译输出目录中的类文件和整个类路径交给 D8（一个随 `anthology.dex` 打包的 JVM 库）——归档整体交付，目录则展开为其中的 `.class` 文件，并排除 `module-info.class`——然后把 `main.dex.jar` 写入输出目录。
++       D8 的错误和警告以 `warn` 级别的 `Link.Event.Message` 记录到日志；抛出异常的运行会抛出原因为 `Failed` 的 `Link.Error`。
++   entry .apply   dex 转换边

@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 12 0 19d9473d19dd163900f7c550ed353b37
++ column  Идентификатор
++ column  Литерал
++ column  Тип
++ column  Ошибка
++ row  URL  `url"…"`  `Url` или `HttpUrl` для HTTP  `Url.Error`
++ row  имя хоста  `host"…"`  `Hostname`  `Hostname.Error`
++ row  IP-адрес  `ip"…"`  `Ipv4` или `Ipv6`  `IpAddress.Error`
++ row  подсеть  `subnet"…"`  `Ipv4.Subnet` или `Ipv6.Subnet`  `IpAddress.Error`
++ row  адрес электронной почты  `email"…"`  `EmailAddress`  `EmailAddress.Error`
++ row  порт  `tcp"…"`, `udp"…"`  `Port`  `Port.Error`
++ row  MAC-адрес  `mac"…"`  `MacAddress`  `MacAddress.Error`
++ row  имя DNS  `dns"…"`  `Dns.Name`  `Dns.Error`

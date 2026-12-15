@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 5 0 0a9391da68251fa60a9f47bcc356f45f
++     detail
++         Prend une `PartialFunction[Signal, Signal.Response]` ; les gestionnaires sont consultés du
++         plus récent au plus ancien par `#dispatchSignal`, et un gestionnaire qui répond
++         `Signal.Response.Defer` transmet le signal au suivant. Un gestionnaire filtre un `Signal`,
++         si bien qu'un cas s'écrit `case Signal(Interrupt.Int, _, _, _) => …`. La fonction de
++         premier niveau `trap` est le même appel sur le `Cli` dans la portée.
+
+@ 0 2 0 00983dca7bbea5541444aa8c3ac16120
++     detail
++         Renvoie la première `Signal.Response` décidée, ou `Signal.Response.Reject` lorsqu'aucun
++         gestionnaire ne revendique le signal. `application` relie chaque `UnixSignal` demandé à
++         cette méthode.
+
+@ 0 3 0 0450b02da3c655c81936eefd9dcf62c5
++   detail
++       `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` équivaut à
++       `summon[Cli].trap(handler)` : voir `Cli#trap`. Seuls les signaux nommés dans la liste
++       `signals` d'`application` sont délivrés.

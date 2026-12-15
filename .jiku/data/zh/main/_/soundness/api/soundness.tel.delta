@@ -4,3 +4,18 @@ jiku 2 language
 + entry .Chain   不透明惰性序列 `proscenium.Chain`，其伴生对象作为稳定值
 +     `type Chain[+element] = proscenium.Chain[element]` 和 `val Chain = proscenium.Chain`：Proscenium 自己的惰性序列，出于与 `List` 相同的原因，以别名和稳定的 `val` 转发。
 +     它的惰性 `keep` 和 `skip` 位于其伴生对象中，而总括包自己的 `keep` 和 `skip` 经过特别设计，使 `Chain` 接收者仍能触及它们。
+
+@ 0 6 0 18d85e4c9a2701d01bbadc158cc24813
++ entry .dispose   `handle.dispose()`：在编译为 Wasm 的代码中释放 WIT 资源句柄
++     `xenophile.Wasm.Handle` 上的内联扩展方法，仅存在于 xenophile 的 `wasm` 组件中。
++     它展开为 `Wasm.Invoke.dispose`，后者生成该资源的 `[resource-drop]` Component Model 导入；与 `invoke` 一样，它是普通的 `inline`，因此该导入在下游与 Wasm 链接的调用处物化。
++     程序用完它获得的每个句柄时都应将其释放，通常在 `finally` 中进行。
+
+@ 0 4 0 0a3ae6cc5638d11c08f5173574663657
++ entry .supervisors   parasite 的全局监管器，作为按名称导入的 given
++     一个转发 `parasite.supervisors.globalSupervisor` 的对象，即作为 `Supervisor` given 的 `Supervisor.Platform`，供直接需要监管器而非 `Threading` 的代码使用。
+
+@ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
++       总括包的 `httpServers` 选择包：哪个服务器响应 `tcp"8080".serve[Http]`，通过按名称导入其中之一来选择。
++       四个都在此声明为 `scintillate.httpServers` 的手写转发器，因为合成的导出转发器会丢失这些 given 带捕获注解的细化类型。
++       每个的类型都是 `scintillate.httpServers.HttpdFor[port]`，端口为 80、443、8080 或 8000，捕获传给它的 `Tactic[Httpd.Error]` 和 `Monitor`，并需要作用域中有一个 `Probate`、一个 `Httpd.Event is Loggable` 和一个 `Httpd.ErrorPage`。

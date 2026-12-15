@@ -28,3 +28,56 @@ jiku 2 language
 + entry .cleartext   囲んでいる `Password#uncloak` が貸し出す `Cleartext`。コンテキストから到達する
 +     parasite の `monitor` と同じやり方で、`summon[Cleartext].length` ではなく `cleartext.length` と書く。
 +     `Password#uncloak` ブロックの中でのみ意味を持つ。
+
+@ 0 3 0 0bb535be29cf03d10739cd5968e76ce2
++     `encrypt` と `sign` は `Permit[Weakness[cipher]]` を要求し、`decrypt` と `verify` はより弱い `Permit.Processing` を要求するので、`cryptoPermits.permitLegacyCrypto` は古いデータの読み込みを許しつつ、そうしたデータをさらに書くことは許さない。
+
+@ 0 14 0 01315374b34da3670ba80757901ac51f
++   entry .generate   スコープ内のプロバイダーから得る、`Symmetric` な暗号方式の新しいランダムな鍵
++       暗号方式の given（したがって `Crypto`、そしてブロック暗号ではモードとパディング）と `Cloak^` が必要である。
++       結果はクロークをキャプチャする。
++   entry .apply   既存の鍵の素材（導出した鍵、テストベクトル）を共通鍵として取り込む
++       `Data`、またはクロークされるときにゼロで埋められる可変の `scala.Array[Byte]` を取る。後者ではクロークされたコピーが唯一の鍵の素材として残るので、素材が可変であれば配列のオーバーロードを使うべきである。
++       バイトは暗号方式にとって正当な鍵長でなければならない（不正な長さは、鍵を使うときに理由 `InvalidKey` の `Crypto.Error` として表面化する）。型は呼び出し側の主張である。`SymmetricKey[AesGcm[128]](bytes)`。
++   entry #verify   この鍵で作られた署名を検査する。`HmacCipher` のような `Signing` な共通鍵暗号方式のため
++       `key.public.verify(value, signature)`。`Permit.Processing[Weakness[cipher]]` が必要である。
++   entry #data   `Divulgence` トークンの提示と引き換えに得る生の鍵のバイト
++       不変の `Data` はクロークがゼロで埋めた後も生き延びる。それを得るのに明示的な `Divulgence` 引数が必要なのはそのためである。
+
+@ 0 11 0 1b421a9ce95b95cf19d5ff7e703fd673
++     entry #reason   文書が拒否された理由
++   entry #bytes   DER でエンコードされた X.509 の `SubjectPublicKeyInfo`
++   entry #verify   `Signing` の暗号方式について、署名が値に対して有効かどうか
++       その暗号方式の given と `Permit.Processing[Weakness[cipher]]` が必要である。
++       異なる内容に対する署名、異なる鍵による署名、スコープにあるものと異なる `Signature.Digest` のもとでの署名、またはデコードできないほど壊れた署名では `false` になる。
++       値は `PrivateKey#sign` がエンコードしたのと同じく、その `Encodable in Data` でエンコードされる。
++   entry #pem   `PUBLIC KEY` の PEM ブロックとしての鍵
++   entry #raw   生の鍵、すなわちビット列の中身。バイト列が `SubjectPublicKeyInfo` でなければ `Unset`
++       X25519 や Ed25519 では 32 バイト、EC 鍵では非圧縮の点である。
++       `.raw` の逆である。
+
+@ 0 9 0 1164862db13996a41d5cc1d8e638ed2a
++       名前を共有する二つの拡張である。
++       `Data` に対しては、`data.decrypt[T]` は値全体を復号し（モードが IV を使う場合は先頭の IV を読み）、平文を `Decodable in Data` である任意の型としてデコードする。たとえばスコープに `Text` のデコーダーがあれば `decrypt.as[Text]` であり、任意の `Encryption` の暗号方式について使える。
++       `(Stream[Data] over Credit)^` に対しては、`BlockCipher` について IV に暗号文が続くフレーミングを遅延して復号し、平文を得られた順に生成する。
++       `Buffering` が必要である。
++       それぞれ、外側の `uncloak` からの `Decryptor[cipher]`、暗号方式の given、暗号方式の `Weakness` と `Authentication` に対する `Permit.Processing` をとる。
++       そのため古いデータを読むには、アルゴリズムについては `cryptoPermits.permitLegacyCrypto`、モードについては認証なしの許可だけがあればよい。
+
+@ 0 18 0 017c7b89c6aeb33c1f757d1844ef8a5c
++     entry .communicable   各理由をメッセージとして描画する
++     entry .Reason   `UnknownAlgorithm(digest)`、`BadPublicKey`、`BadSerialNumber`、`BadValidity`。1 から 4 の番号が付く
++     entry #reason   失敗の `Certificate.Error.Reason`
++   entry #asn1   `Asn1` の値としての証明書：`Sequence(List(tbsCertificate, algorithm, BitString(signature, 0)))`
++       すべてのフィールドにはこの構造に合致させることで到達できる。
++       最初の要素は署名が覆う `TBSCertificate` であり、署名されたバイトとちょうど同じに再エンコードされる。
++   entry #pem   ラベル `CERTIFICATE` のもとで PEM のアーマー形式にした証明書
++       `Pem(Pem.Label.Certificate, asn1.in[Der])` である。
++       `pem.serialize` は、サーバーの設定や `.crt` ファイルの `cat` が示すテキストである。
++   entry #verify   署名が公開鍵の秘密の半分によってこの証明書に対して行われたかどうか
++       `certificate.verify(issuer)` は `TBSCertificate` を再エンコードし、暗号方式の `verify` で署名のビット列を `issuer` と照合する。
++       自己署名の証明書では、発行者は自身の鍵である。
++       `cipher & Signing` の given と `Permit.Processing[Weakness[cipher]]` が必要である。
++       ダイジェストを取る方式（RSA、ECDSA）では、使われるダイジェストは証明書のアルゴリズム識別子が名指すものではなくスコープにある `Signature.Digest` なので、両者は一致しなければならない。
++       ML-DSA と Ed25519 には一致させるべきダイジェストがない。
++       署名された証明書の形である三要素の構造でない証明書、改竄された証明書、別の鍵で署名された証明書は `false` である。

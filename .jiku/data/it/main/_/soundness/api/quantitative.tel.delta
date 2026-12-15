@@ -1,0 +1,82 @@
+jiku 2 language
+
+@ 0 3 0 175beaaf7d90bd4f10e67db034085ced
++     La temperatura è l'unica grandezza misurata a partire da uno zero arbitrario, quindi ha un
++     proprio tipo opaco, `Temperature`, creato su una scala (`Celsius(30)`, `Fahrenheit(86)`,
++     `Kelvin(303.15)`) e mostrato sulla `Temperature.Scale` il cui given viene importato da
++     `temperatureScales`.
+
+@ 0 7 0 053747106aa556a9113765f69ba1eab1
++       La temperatura si misura a partire da uno zero arbitrario, quindi trenta gradi più trenta
++       gradi non fanno sessanta gradi di alcunché: è una grandezza *di scostamento*, e
++       `Temperature` — il tipo opaco `quantitative.internal.Temperature`, un `Double` di kelvin —
++       la tiene separata dalla `Quantity[Kelvins[1]]` che misura una *differenza* di temperatura.
++       Una temperatura si crea su una scala, `Celsius(30)`, `Fahrenheit(86)`, `Kelvin(303.15)`
++       (l'ultimo richiede `import quantitative.*`, poiché il suo `apply` non è nell'ombrello) o
++       `Temperature(303.15)`, e si mostra sulla `Temperature.Scale` importata da
++       `temperatureScales`:
+
+% 0 1 0 1386f4062c54a3f81eefa906ccc18d73
+
+@ 0 1 0 05c7c83bb64334be053095daa1c8e5cf
++   entry .Scale   una scala su cui si legge una `Temperature`: il suo suffisso e la sua lettura
+
+% 1 1 0 07824c018deb17870cf18938c6976b7a
+
+@ 0 6 0 10723240ad5d6fd11121b2086dc62355
++         Il trait che implementano le quattro scale — `Celsius`, `Fahrenheit`, `Rankine`, e la
++         scala kelvin fornita in `temperatureScales` — e il given di cui `Temperature.showable` ha
++         bisogno nell'ambito: `suffix` si scrive dopo la lettura (`°C`), `reading(temperature)` è la
++         lettura di una temperatura *su questa scala*
++         (`Celsius.reading(Celsius(30))` è 30.0), e `unapply` permette di usare una scala come
++         estrattore, `case Celsius(reading) =>`. Ogni oggetto scala ha anche un `apply` che crea
++         una `Temperature` da una lettura su di essa.
+
+% 0 1 0 0736f6e964903a081bacff06e9528bfe
+
+@ 0 3 0 17e4079a3c4f49d610dfb1bd4a176cd5
++     entry #suffix   il testo scritto dopo una lettura: `K`, `°C`, `°F`, `°R`
++     entry #reading   la lettura di una temperatura su questa scala, come `Double`
++     entry #unapply   estrae la lettura su questa scala: `case Celsius(degrees) =>`
+
+@ 0 6 0 018a20cee47043801730090664b42ea3
++       Simbolo `°R`; un kelvin vale 1,8 gradi Rankine (`.ratio`). Come il kelvin, si misura dallo
++       zero assoluto, quindi `Quantity[Rankines[1]]` è sia una differenza di temperatura sia una
++       grandezza che una `Temperature` somma e sottrae; `Rankine` è la `Temperature.Scale`
++       corrispondente.
++   entry .designation   il simbolo `°R`
++   entry .ratio   `Ratio[Rankines[1] & Kelvins[-1], 1.8]`: un kelvin vale 1,8 gradi Rankine
+
+@ 0 4 0 17463164a9de7397116c738db9155252
++       `Temperature.showable` rende una temperatura sulla `Temperature.Scale` nell'ambito, e la
++       scelta non è mai implicita: `import soundness.*` non ne porta alcuna, e se ne importa una
++       per nome. La stessa temperatura si legge in modo diverso con ciascuna, senza alcuna
++       conversione scritta a mano:
+
+@ 0 26 0 17bcee71dd05fc170b251743f8cc47aa
++         L'oggetto compagno del tipo opaco `Temperature`, esportato insieme a esso nel package
++         `quantitative`.
++     entry .apply   `Temperature(kelvins)`: una temperatura a partire dalla sua lettura in kelvin
++     entry .showable   rende una temperatura sulla `Temperature.Scale` nell'ambito: `30.0 °C`
++         Richiede un given `Temperature.Scale` — una delle `temperatureScales` — e un
++         `Decimalizer`; scrive la lettura su quella scala seguita dal suo suffisso.
++     entry .zeroic   `zero[Temperature]`: lo zero assoluto
++     entry .addable   `temperature + kelvins`: alza una temperatura di una `Quantity[Kelvins[1]]`
++     entry .addable2   `temperature + rankines`: alza una temperatura di una `Quantity[Rankines[1]]`
++     entry .subtractable   `temperature - kelvins`: abbassa una temperatura di una `Quantity[Kelvins[1]]`
++     entry .subtractable2   `temperature - rankines`: abbassa una temperatura di una `Quantity[Rankines[1]]`
++     entry .subtractable3   `temperature - temperature`: la differenza, una `Quantity[Kelvins[1]]`
++   entry .kelvin   la lettura di una temperatura in kelvin
++       `Celsius(30).kelvin` è 303.15: il valore memorizzato.
++   entry .celsius   la lettura di una temperatura in gradi Celsius: i kelvin meno 273.15
++   entry .fahrenheit   la lettura di una temperatura in gradi Fahrenheit
++   entry .rankine   la lettura di una temperatura in gradi Rankine: i kelvin per nove quinti
++   entry .underlying   il `Double` avvolto da una grandezza, come metodo
++       `quantity.underlying` è il numero nudo, con le unità dimenticate, che le macro usano per
++       costruire l'aritmetica; `value` è la forma inline.
++   entry .value   il `Double` avvolto da una grandezza, inline
++       `(5*Metre).value` è 5.0, senza unità; l'unico modo di estrarne il numero. Inline, per cui
++       non costa nulla.
++   entry .amount   `quantity.amount[name]`: il nome fisico della misura di una grandezza, come macro
++       Come `Amount[units]`: il nome tratto dai given `Amount`, oppure un errore di compilazione,
++       _the name of this amount is not known_.

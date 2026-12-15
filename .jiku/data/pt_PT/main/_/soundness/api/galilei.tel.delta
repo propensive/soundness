@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 3 0 1f0b718a50f262b81450ad49f2f9478b
++       `Drive('C') / "Windows"` é um caminho Windows, e é o que `Windows.eradicable` descodifica do
++       início de `C:\…`. Duas unidades são iguais quando as suas letras são. O objeto companheiro define `Drive.C` e
++       `Drive.D` como as duas unidades mais comuns.
+
+@ 0 2 0 1998d68d869114a40801ec7ddb35eb90
++       `path.create[Ram](Ram.Flag.Size(n))` cria um novo ficheiro exatamente desse tamanho,
++       mapeado para leitura e escrita durante o âmbito e removido se o âmbito falhar; o tamanho
+
+@ 0 5 0 1dff903f0493b8681413a9d13222ab84
++     detail
++         Criar um ficheiro mapeado exige saber o seu tamanho de antemão, então `Ram.Flag.Size(n)`
++         precisa de estar entre as flags, ao lado de qualquer `CreateFlag`. Em `galilei.jvm`.
++     entry .Size   `Ram.Flag.Size(bytes)`: o tamanho do ficheiro a criar e mapear
++       entry #bytes   o tamanho em bytes

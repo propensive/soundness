@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 2 0 09088dac9c3fd45f00c99dd046a28cc0
+
+@ 0 5 0 07c7ae87ac93c56316387c61761da28d
++ `record` i `play` nadają się do użycia bez określonego końca, gdy urządzenie jest zajęte tak
++ długo, jak program tego chce. Gdy urządzenie ma być zajęte przez dokładnie jeden blok, linię
++ się *otwiera*, tak jak [otwiera się plik](filesystem.md). Linia trwa dokładnie tak długo jak
++ zasięg. Układ i konfigurację podaje się jako formę i jej flagi, czyli `Pcm.Flag.Rate`,
++ `Pcm.Flag.Bits` i `Pcm.Flag.Chunk`:
+
+% 0 1 0 08163bb1439476fd0af9b01ba7d81097

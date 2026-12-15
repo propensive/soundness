@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 12be8d80ee4c6eb81cddfab5dd828e49
++ row  `attachments`  os ficheiros incorporados
++ row  `annotations`, numa página  as anotações da página, como uma `List[Pdf.Annotation]`
+
+@ 0 2 0 1c5bd7b73853c1ba029f5b80711e3fe6
++ Uma anotação é um caso tipado, como `Pdf.Annotation.Link` com o seu retângulo e a sua URI, ou
++ `Pdf.Annotation.Note` com o seu conteúdo, e não um dicionário a ser inspecionado por chave.

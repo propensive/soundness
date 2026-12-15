@@ -1,5 +1,82 @@
 jiku 2 language
 
-!     refer cataclysm.PropertyDef
-@ 0 1 0 022edfa23b4753fd072e842b1ebb2f1b
-+     refer cataclysm.PropertyDef
+@ 0 13 0 0fd545003e0002400e4fd751921d8070
++     - `cataclysm.core`: `Css`와 그 노드, 오류, 키워드, `Css.Convertible`. 선택자
++       모델(`SelectorList`, `Selector`, `Selector.Compound`, `Selector.Simple`, …). 속성
++       데이터셋(`Css.Property`, `Css.Syntax.Matcher`, `Css.Syntax`, `ValueToken`, `Css.Outcome`).
++       단위(`Px`, `Rem`, `Vw`, `Pct`, `Deg`, `Fr`, …). `css"…"` 보간자. `classes`와 `ids` 확장.
++       그리고 `formatting`과 `construables` 패키지. JVM, Scala.js, Scala Native용으로
++       컴파일됩니다.
++     - `cataclysm.fonts`: `Web` 매체와 그 서체 프로비전(`Web.linked`, `Web.imported`,
++       `Web.local`, 일반 글꼴 계열), `FontFace`, `Css.fontFace`와 `Css.fontFaces`, 그리고
++       phoenicia `Face`나 `Font`를 그것을 선택하는 `Css.Style`로 바꾸는 `style` 확장.
++     - `cataclysm.html`: honeycomb 바인딩. `inlineStyle`은 `Css.Style`을 `style` 속성으로 쓸 수
++       있게 하고, `cssBindings.checkedBinding`과 함께 쓰는 `Styles`는 코드가 컴파일될 때
++       템플릿의 모든 클래스 이름과 id 이름을 클래스패스에 있는 스타일시트와 대조해 검사합니다.
+
+% 0 1 0 1fbf8f5ed1c9f70c03c8d7bf7e1749cd
+
+% 0 1 0 0107cd16a484ffd314ed180941184e54
+
+@ 0 4 0 150b511839fd85171d3cb4541b793ef4
++         `<line-width> || <line-style> || <color>` 같은 값 정의 구문 문자열(MDN 데이터셋에서
++         모든 속성의 허용 값을 기술하는 표기법)을 파싱한 형태로, `Css.Syntax.Matcher`가
++         구체적인 값을 이에 대조합니다. `Css.Property#grammar`가 속성의 `Css.Syntax`입니다.
+
+% 0 1 0 022edfa23b4753fd072e842b1ebb2f1b
+
+% 0 1 0 0950430f7dc0174f0b2f31da7ba65daa
+
+@ 0 1 0 010e4b67b3454724186ba3133f2ac203
++   entry .Property   MDN 데이터셋에서 가져온 CSS 속성의 정의: 이름과 값 문법
+
+% 1 1 0 1f09f9e506cc2bda12de2f65b73aa42b
+
+@ 0 5 0 19ae2a21034a1f2608c702d95b9946a4
++         알려진 모든 CSS 속성(빌드 시점에 MDN `css/properties.json` 데이터셋(CC0)에서 라이브러리로
++         컴파일된 육백 개 이상)은 `#name`과 `#syntax`(원시 값 정의 구문 문자열)로 된
++         `Css.Property`이며, `#grammar`는 이를 필요할 때 `Css.Syntax`로 파싱합니다.
++         `Css.Property.of(name)`은 속성 하나를 조회하고, `.all`은 표 전체이며 `.list`는 같은 것을
++         데이터셋 순서로 담습니다.
+
+% 2 3 0 1144fe1054fc025f0f3803a6529ff561
+
+% 5 1 0 043619cdac8bda66049f204f79740c94
+
+% 0 1 0 19479d1992bdcb9e12e8cbc4505a344f
+
+% 0 1 0 110e0fecdba3fd8e0ee860005c015582
+
+% 0 1 0 1b4527a106e523bc1fbe4cacee8942a9
+
+% 0 1 0 08280d25c9df47ca0413e0eb101ca753
+
+% 0 1 0 13d9b825cb283f581dca63ca5fbfb335
+
+% 1 1 0 02066a0f9d0651140e4dddf60d7ea51c
+
+@ 0 2 0 0a6632087e600df80b02483b1d6e3d5e
++         사용자 정의 속성(`--name`)은 정의 없이도 유효하며 호출자의 책임입니다. `of`는 이에 대해
++         `Unset`을 반환합니다.
+
+% 1 1 0 01bc3dec217e711c1947cf30c10d9dc0
+
+% 0 1 0 0a596e9700bf72c81f5bcb708de5a92c
+
+@ 0 9 0 1c0d9116a0d6748b1b88b9bc1ecec2ba
++     entry .list   알려진 모든 속성, 데이터셋 순서대로
++     entry .all   알려진 모든 속성, `Dictionary`에서 이름을 키로 함
++     entry .descriptors   at-규칙의 알려진 모든 서술자, `Dictionary`에서 `rule/descriptor`를 키로 함
++     entry .descriptor   `font-face`의 `src` 같은 at-규칙 서술자의 정의, 또는 `Unset`
++     entry .descriptive   at-규칙이 데이터셋이 정의하는 서술자를 블록에 담는 규칙인지 여부
++     entry .of   이름 붙은 속성의 정의, 인식되는 속성이 아니면 `Unset`
++     entry #name   케밥 케이스로 쓴 속성의 이름
++     entry #syntax   데이터셋이 쓰는 그대로의 값 문법, `<length> | auto`
++     entry #grammar   `Css.Syntax`로 파싱한 값 문법, 처음 쓸 때 계산됨
+
+@ 0 5 0 16d37f7abcb025d71e17d6f704e35492
++   entry #check   값을 속성의 문법에, 또는 `Css.Syntax`에 직접 대조함
++       오버로드가 둘 있습니다. `check(property: Css.Property, value)`는 속성의 파싱된 문법을
++       쓰고, `check(grammar: Css.Syntax, value)`는 임의의 문법을 씁니다. 둘 다
++       `Tactic[Css.Error]`가 필요하며, 이는 값의 텍스트를 토큰화할 수 없을 때(종료되지 않은
++       문자열)에만 발생합니다.

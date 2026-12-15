@@ -1,0 +1,73 @@
+jiku 2 language
+
+@ 0 69 0 18a2db147257c00b08925b2ede0ba451
++   entry .prepare   `{admin} await` のメールボックスをリセットする：記録されたメッセージを消去し、新しいトリガーを用意する
++       補完エグゼクティブが待機の前に呼ぶ。
++       メールボックスはプロセス全体で共有されるので、一度に応じられる `await` は一つである。
++   entry .log   `{admin} await` のメールボックスにメッセージを追加する
++       デーモンとして動くアプリケーションは、ここに診断用の行を記録できる。
++       次の `{admin} await` の呼び出しは、`done` が発火したときにそれらを出力する。
++   entry .done   保留中の `{admin} await` を解放する
++   entry .await   最大十秒間 `done` を待ち、記録されたメッセージを順に返す
++       スコープ内に `Monitor` が必要である。
++       タイムアウトはエラーではなく、記録されたものがそのまま返される。
++   entry #arguments   この呼び出しの引数。それぞれ位置を持つ `Argument` である
++       `Completion` の場合は、シェルがトークン化したとおりの、コマンド名より後の引数である。
++       `Completion#fullArguments` は生の `{completions}` リクエストを保持する。
++   entry #environment   呼び出しの環境変数
++       デーモンのもとでは、これは常駐する JVM の環境ではなく*クライアントの*環境である。
++       `Completions.install` と `Manpages.install` が `Environment` を `environments.javaBaseEnvironment` からではなく `Cli` から取るのはそのためである。
++   entry #workingDirectory   コマンドが実行されたディレクトリ
++   entry #proceed   アプリケーション自身の本体を実行すべきかどうか
++       エグゼクティブがすでに呼び出しを自ら処理した場合（補完エグゼクティブの `{admin}` サブコマンド）は `false`、通常の実行では `true` である。
++   entry #login   コマンドを実行したユーザー：ユーザー名と、分かれば `UserId` を持つ `Login`
++   entry #register   コードがフラグを参照したことを、そのオペランドの `Discoverable` とプレースホルダーとともに記録する
++       `Flag` や `Setting` を読むたびにこれが呼ばれるので、プログラムが調べるフラグは `Completion` が提示するフラグになる。
++       `secret = true` と宣言されたフラグは参照されるが、記録されることはない。
++       `Invocation` では何もしない。
++   entry #record   `execute` ブロックが返しうる終了ステータスを記録する
++       `execute` が、ブロックの結果型から実体化した `Status.Admissible` のリストを渡して呼ぶ。
++       そのため `Completion` と `Help` の探査は、ブロックを実行せずにステータスを知る。
++   entry #present   フラグがコマンドラインで指定されたことを記録する
++       `Completion` はこれを使い、すでにある繰り返し不可のフラグを提示しないようにする。
++   entry #demand   フラグが必須であることと、それが与えられたかどうかを記録する
++       必須条件は蓄積され、即座に失敗することはない。
++       `Invocation` は欠けているフラグを集めて `execute` がまとめて報告できるようにし、`Completion` は必須であることをヘルプのために記録しつつ候補の提示を続ける。
++       必須のフラグがまだすべては揃っていないコマンドを補完するのが、ふつうの場合だからである。
++   entry #fault   フラグが与えられたがそのオペランドをデコードできなかったことを、理由とともに記録する
++       `#demand` と同じく、誤りは `execute` がまとめて報告するために蓄積され、補完を妨げることはない。
++       これを呼ぶのは `Flag#validate` である。
++   entry #locate   フラグの生のオペランド引数。フラグがまったく与えられなかった場合は `Unset`
++       オペランドの形式が不正なまま存在するフラグと、欠けているフラグとを区別する。
++       `Flag#validate` はこの区別を必要とする。
++       トレイト上の既定は `Unset` であり、両方の実装は `Interpreter` に委譲する。
++   entry #explain   現在のサブコマンドの節にヘルプの段落を付ける
++       `update` 関数は、以前の説明を名前付きのコンテキスト値（`prior`）として受け取り、新しい説明を返す。
++       ふつうはトップレベルの `explain` を通して呼ぶ。
++       記録するのは `Completion` だけであり、zsh の補完ヘッダーとヘルプに使われる。
++   entry #matched   ディスパッチ中に `Subcommand` が引数に照合したことを記録する
++   entry #matches   これまでに照合したサブコマンド名。最初の引数から連続する並びとして返す
++       `Invocation` では、記録された照合は重複を除かれ、最初の欠落で切られる。
++       そのため、後の引数だけに対する照合が偽の接頭辞を作り出すことはない。
++       結果は、`Help#local` が現在のサブコマンドの節を見つけるためにたどる経路である。
++   entry #trap   呼び出しの残りの間、シグナルハンドラをインストールする
++       `PartialFunction[Signal, Signal.Response]` を受け取る。
++       ハンドラは `#dispatchSignal` によって新しいものから順に参照され、`Signal.Response.Defer` で応答したハンドラはシグナルを次へ渡す。
++       ハンドラは `Signal` に照合するので、case は `case Signal(Interrupt.Int, _, _, _) => …` のように書く。
++       トップレベルの `trap` は、スコープ内の `Cli` に対する同じ呼び出しである。
++   entry #dispatchSignal   シグナルを、インストールされたハンドラに新しいものから順に回す
++       最初に決定した `Signal.Response` を返し、どのハンドラもシグナルを引き受けなければ `Signal.Response.Reject` を返す。
++       `application` は要求された `UnixSignal` のそれぞれをこれにつなぐ。
++   entry #parameter   フラグのオペランドを `Interpreter` を通して、オペランドの型の `Optional` として読む
++       抽象メソッドである。
++       `Invocation` と `Completion` はどちらも、インタープリターの `read` を通してこれを解決し、`read` は進みながらフラグを登録する。
++       `Flag#apply` とその仲間が、これに対する型付きの窓口である。
++   entry #suggest   カーソル位置の引数に候補を提示する
++       `Completion` 以外では何もしない。
++       `Completion` では、その引数が補完中のものであれば候補を記録する。
++       `Argument#suggest` は引数の形式に応じた接頭辞と接尾辞を計算し、これを呼ぶ。
+
+@ 0 4 0 0bf19a50dfa4b78f1e5479789e23c9bc
++ entry .trap   スコープ内の `Cli` にシグナルハンドラをインストールする
++     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` は `summon[Cli].trap(handler)` と同じである（`Cli#trap` を参照）。
++     届けられるのは、`application` の `signals` のリストに挙げたシグナルだけである。

@@ -18,3 +18,17 @@ jiku 2 language
 
 @ 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
 +         row  `MalformedDigest(text)`  10  _`text` nie jest skrótem, czyli algorytmem i zakodowaną wartością, jak sha256:<hex>_
+
+@ 0 12 0 061d35b78f9675da1c2f059cdce20f2b
++         Interfejsów zwykle nie wpisuje się ręcznie, lecz odczytuje je ze świata WIT, z którym
++         komponent został skonsolidowany: `Wit.Dialect.worlds(wit)(name)` z xenophile daje świat,
++         którego `exports` i `imports` przechodzą bezpośrednio – w ten sposób krawędź OCI w
++         anthology i własny pakujący test end-to-end Wasm repozytorium (`tests/wasm/packager`)
++         budują artefakty, które uruchamiają pod wasmtime i `wasmtime serve`. Bajty nigdy nie
++         są parsowane: dowolny ładunek jest pakowany tak samo jak prawdziwy komponent.
++     entry .dataOpenable   given stojący za `data.open[Image]()`: otwiera bajty w pamięci jako archiwum OCI
++         Given w obiekcie towarzyszącym, więc jest rozwiązywany bez importu. Udostępnia
++         `Image.DataOpenable` i potrzebuje w zasięgu `Tactic[Oci.Error]`, `Tactic[Tar.Error]`
++         i `Tactic[Truncation.Error]`, które przechwytuje. Otwieranie *ścieżki* systemu plików
++         to `imagePathOpenable`, w zbiorze źródeł JVM.
++     entry .Config   dokument konfiguracji obrazu OCI: platforma, łańcuch diff_id rootfs, konfiguracja uruchomieniowa i historia

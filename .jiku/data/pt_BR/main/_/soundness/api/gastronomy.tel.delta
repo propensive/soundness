@@ -1,0 +1,88 @@
+jiku 2 language
+
+@ 0 8 0 06df1ac10a1ff9001204cb1e54e3e00d
++     Além dos digests, a biblioteca contém o **vocabulário compartilhado de autorizações
++     criptográficas** — `Concession`, `Permit`, `Permit.Processing` e o pacote `cryptoPermits` —,
++     com o qual enigmatic (cifras, HMAC, assinaturas) e telekinesis (TLS) também controlam o
++     acesso, de modo que um único import, como `cryptoPermits.permitDisallowedCrypto`, cobre
++     tanto hashes fracos quanto cifras fracas; a interface `Signing` que as cifras de assinatura
++     de enigmatic implementam; `Hash#hmacName`, o nome JCE que o `hmac[Sha2[256]](key)` de
++     enigmatic usa; `Feistel`, uma rede de Feistel sobre valores de 64 bits; e, no seu componente
++     `multihash`, o envelope autodescritivo `Multihash` da especificação multiformats, com
++     `Multicodec` associando cada algoritmo ao seu código registrado.
+
+@ 0 6 0 0480b49332d729a70895b63b291546a6
++       Uma `Permit[concession]` é a capability que `digest`, `checksum`, o `hmac`, o `encrypt` e o
++       `sign` de enigmatic e a configuração TLS de telekinesis exigem antes de usar algo que a
++       NIST SP 800-131A lista como obsoleto ou proibido: `digest[Md5]` precisa de uma
++       `Permit[Concession.Md5]`, `digest[Crc32]` de uma `Permit[Concession.NonCryptographic]`. É
++       apagada, por isso não custa nada em tempo de execução; é um controle em tempo de
++       compilação. Uma `Permit` é também uma `Permit.Processing`, por isso também cobre a
++       verificação e a decifração.
+
+% 0 1 0 018590edee33b75406df6b5390ad9fc1
+
+@ 0 8 0 16b4ca942ad8d3270e29d230f402e46e
++   entry .Processing   evidência apagada de que dados já protegidos podem ser *processados* com um algoritmo fraco
++     detail
++         A NIST SP 800-131A distingue *aplicar* proteção (cifrar, assinar, calcular hash) de
++         *processar* dados já protegidos (decifrar, verificar), e permite o segundo por mais tempo:
++         “uso legado”. Uma `Permit.Processing[concession]` libera apenas o processamento; `Permit` a
++         estende e libera ambos. `cryptoPermits.permitLegacyCrypto` é a única autorização
++         puramente de processamento, para Triple-DES e DSA, usada pelo `decrypt` e pelo `verify` de
++         enigmatic; as operações do próprio gastronomy aplicam todas proteção e precisam de uma
++         `Permit` completa.
+
+@ 0 6 0 13e6f9fc1b19077b1b855a0a6b44e0d0
++         Sem uma, o erro de compilação diz _this operation uses an algorithm whose status is
++         "legacy use" or worse; import a permit (e.g. `cryptoPermits.permitLegacyCrypto` to
++         process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it_.
++     refer gastronomy.Permit
++     refer gastronomy.cryptoPermits
++     entry .acceptable   `Permit.Processing[Concession.Acceptable]`, sempre em escopo
+
+@ 0 6 0 07cc46e3af292f84074db29eed6044cd
++       Uma ressalva nomeia uma coisa específica que um programa aceita ao importar uma
++       autorização: um hash quebrado, uma cifra fraca, uma chave curta, um modo não autenticado ou
++       uma configuração TLS tolerante. Os marcadores são sealed traits sem membros, usados apenas
++       como argumento de tipo de `Permit` e `Permit.Processing`; todos eles ficam aqui, na
++       biblioteca criptográfica de nível mais baixo, de modo que os hashes de gastronomy, as cifras
++       de enigmatic e o TLS de telekinesis compartilham um único vocabulário e um único conjunto de
++       imports de `cryptoPermits`. `HashWeakness` associa cada algoritmo de hash à sua ressalva.
+
+@ 0 7 0 0c9824880dfc588916b7452104ef43f7
++       Cada given é uma interseção apagada de `Permit`s específicas (ou de `Permit.Processing`s),
++       com o nome tirado dos status de algoritmo da NIST SP 800-131A — *deprecated*, *legacy use*,
++       *disallowed* — ou de um ano, e cobre tanto os hashes daqui quanto as cifras e as
++       configurações TLS de enigmatic e telekinesis. Os níveis se aninham por inclusão:
++       `permitDisallowedCrypto` contém todas as autorizações de algoritmos, e cada
++       `permitCryptoThrough<year>` contém as dos anos anteriores. Importe a mais restrita que
++       admita aquilo de que o programa precisa, para que a ressalva continue visível:
+
+@ 0 24 0 0062864eae2105f90ac335b644aa4752
++   entry .permitNonCryptographicHashes   calcular digests com CRC-32, CRC-64, Adler-32 ou MurmurHash3
++       `Permit[Concession.NonCryptographic]`: declara que nenhum adversário faz parte do modelo de
++       ameaças — detecção de corrupção, tabelas hash, filtros de Bloom —, o que é uma ressalva
++       diferente da de um hash quebrado, por isso não está contida em `permitDisallowedCrypto`.
++   entry .permitDeprecatedCrypto   SHA-1 e Triple-DES: utilizáveis, mas transitórios
++       `Permit[Concession.TripleDes] & Permit[Concession.Sha1]`: o status “deprecated” da NIST. O
++       import para um programa que ainda precisa calcular SHA-1, como para os nomes de objetos do
++       Git.
++   entry .permitDisallowedCrypto   todos os algoritmos, comprimentos de chave e modos quebrados ou não aprovados, inclusive MD5 e SHA-1
++       `Permit` para `Des`, `Rc2`, `Blowfish`, `TripleDes`, `Dsa`, `SmallRsa`, `Ecb`,
++       `Unauthenticated`, `Md5` e `Sha1`: o status “disallowed” da NIST, que abrange todas as
++       autorizações de algoritmos mais fracas. Não inclui `NonCryptographic` nem as autorizações
++       de TLS.
++   entry .permitLegacyCrypto   processar dados já protegidos com Triple-DES ou DSA: apenas decifrar e verificar
++       `Permit.Processing[Concession.TripleDes] & Permit.Processing[Concession.Dsa]`: o “legacy
++       use” da NIST. Não é uma `Permit`, por isso não permite nenhuma nova cifração ou
++       assinatura, nem nenhum digest de gastronomy.
++   entry .permitUnauthenticatedCrypto   qualquer modo de cifra de bloco não autenticado (não AEAD), para enigmatic
++       `Permit[Concession.Unauthenticated]`: todo modo de cifra de bloco exceto os AEAD, que
++       enigmatic controla.
++   entry .permitLegacyTls   TLS 1.0 e 1.1, DH efêmero pequeno e suítes CBC, para telekinesis
++       `Permit` para `Tls10`, `Tls11`, `SmallDh` e `CbcCipher`. Reabilitá-los no JDK vale para o
++       processo inteiro.
++   entry .permitUntrustedCertificates   certificados do par expirados ou autoassinados e divergências de nome de host, para telekinesis
++       `Permit` para `ExpiredCertificate`, `SelfSignedCertificate` e `UnverifiedHostname`.
++   entry .permitUncheckedRevocation   conectar sem verificar a revogação de certificados, para telekinesis

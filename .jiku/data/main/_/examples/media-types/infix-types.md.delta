@@ -1,7 +1,0 @@
-jiku 2 release
-
-@ 2 1 0 12ecb12714373a161585ab919f694ae4
-+       given sqlite: ("application/vnd.sqlite3" is Detectable under Detection.Likely over Probe to Data) =
-
-@ 2 1 0 1d849bcc9f0f0c9a1311062ccbd68604
-+       given sqlite: ("application/vnd.sqlite3" is Detectable under Detection.Likely over Probe to Data) =

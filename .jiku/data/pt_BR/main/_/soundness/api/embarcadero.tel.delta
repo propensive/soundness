@@ -16,3 +16,17 @@ jiku 2 language
 % 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
 
 % 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
+
+@ 0 12 0 061d35b78f9675da1c2f059cdce20f2b
++         As interfaces normalmente não são digitadas à mão, e sim lidas do mundo WIT contra o qual
++         o componente foi ligado: o `Wit.Dialect.worlds(wit)(name)` do xenophile dá um mundo cujos
++         `exports` e `imports` passam direto, e é assim que a borda OCI do anthology e o próprio
++         empacotador Wasm de ponta a ponta do repositório (`tests/wasm/packager`) constroem os
++         artefatos que executam sob o wasmtime e o `wasmtime serve`. Os bytes nunca são analisados:
++         um payload arbitrário é empacotado exatamente como um componente real.
++     entry .dataOpenable   o given por trás de `data.open[Image]()`: abre bytes em memória como um arquivo OCI
++         Um given no companheiro, então se resolve sem import. Ele fornece um `Image.DataOpenable`
++         e precisa de um `Tactic[Oci.Error]`, de um `Tactic[Tar.Error]` e de um
++         `Tactic[Truncation.Error]` no escopo, que ele captura. Abrir um *caminho* do sistema de
++         arquivos é papel de `imagePathOpenable`, no source set da JVM.
++     entry .Config   um documento de configuração de imagem OCI: plataforma, cadeia de diff_id do rootfs, configuração de execução e histórico

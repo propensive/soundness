@@ -1,5 +1,9 @@
 jiku 2 language
 
+% 0 1 0 193d9759e6e16f4f072ab574d53d1a40
+
+% 1 1 0 07c12c0c7d3ffc3f15de0161a148061e
+
 @ 0 8 0 068fbeab8bd73313031bb1caeb61e9f5
 +   entry #modify   bir alanın bileşiğini yerinde değiştirir, yoksa sona ekler
 +       `tel.modify(t"name", Tel.scalar(t"Hal"))` değerin bileşiğini alanın kebab-case anahtar sözcüğüyle
@@ -9,6 +13,232 @@ jiku 2 language
 +       bir `Text` ile adlandırılır ve `Tel is Dynamical` gerektirmez: gerektiren yalnızca bir alanı
 +       adıyla geri okumaktır. Daha ince düzenlemeler — bir satırın tek bir atomu, bir
 +       açıklama, bir bayrak — bir `Tel.Pointer`'a uygulanan `Mutation.Op` işlemleridir.
+
+@ 0 12 0 0df4237754e31eee184525c5e9819b45
++     entry .apply   bir biçimden, isteğe bağlı bir doğa ve isteğe bağlılıktan ve bir `Decodable in Tel`'den bir çözücü kurar
++         `Tel.Decodable(() => Morphology.Str, Tel.Nature.Scalar)(tel => …)`;
++         `Decodable in Tel` genellikle `Tel` üzerinde bir lambda olarak yazılır.
++     entry #shape   bu çözücünün okuduğu şeyin `Morphology` değeri
++     entry #repeatable   bunun, aynı anahtar sözcüklü her kardeşi toplayarak tekrarlanan bir alanı çözüp çözmediği
++     entry #nature   konumsal atom atamasını yönlendiren, türün `Tel.Nature` değeri: geçersiz kılınmadıkça `Struct`
++     entry #optional   bu türden bir alanın hatasız eksik olup olamayacağı; geçersiz kılınmadıkça `false`
++     entry #absent   anahtar sözcüğü hiç görünmeyen bir alanın değeri: varsayılan olarak boş bir `Tel`'in çözülmesi
++         İlkel türler boş düğümden `Tel.Error(Absent)` bildirir; `Optional`, kapsamda
++         `optionalityOptions.strictTelAbsence` yoksa `Unset` verir; bir koleksiyon boştur.
++     entry #Form   bu çözücünün okuduğu biçim: `Tel`
++   entry .Parsing   doğrudan bir ayrıştırıcı ile bir alan ayrıştırıcısının paylaştığı şey: bir `Tel.Reader`'dan tek bir girdi okumak
+
+@ 0 25 0 1fdc5d61fab122740d5a73fa649fd84d
++         `Tel.Parsable` ve `Tel.Field`'ın özü; bu ikisi ona hiçbir şey eklemez ve yalnızca
++         hiçbiri diğerinin alt türü olmasın diye vardır. Bir JSON okuyucusu kendini
++         tanımlayan bir belirteçte dururken, bir TEL değeri bir *girdidir* — bir anahtar sözcük satırı ve altındaki
++         alt ağaç; kapsamı girdinin girintisine bağlıdır — bu yüzden işleyen metot
++         `#parse(reader, indent)`'tir ve okuyucu anahtar sözcüğün hemen ardındayken çağrılır; örnek
++         satırın kalanını ve alt ağacı tüketir. Girintisiz `#parse(reader)` bütün bir
++         belgeyi okur. Bir ayrıştırıcı, bir `Tel.Decodable` ile aynı `#shape`, `#nature`, `#repeatable` ve
++         `#optional` meta verisini taşır; `#parseAtom` ve `#parseFlag` ise üst öğenin satırında
++         konumsal bir atom olarak gelen bir değeri okur.
++     entry #shape   bu ayrıştırıcının okuduğu şeyin `Morphology` değeri
++     entry #repeatable   bunun, geçişleri tek tek toplayan bir koleksiyon ayrıştırıcısı olup olmadığı
++     entry #nature   türün `Tel.Nature` değeri: geçersiz kılınmadıkça `Struct`
++     entry #optional   bu türden bir alanın hatasız eksik olup olamayacağı
++     entry #parseAtom   konumsal olarak atanmış tek bir atomun değeri; yalnızca `Scalar` doğası bunu kabul eder
++         Varsayılan, `Tel.Error(AtomAtNonAssignablePos)` (303) bildirir.
++     entry #parseFlag   anahtar sözcüğüyle eşleşen yalın bir atomla var kılınan, `Flag` doğalı bir alanın değeri
++     entry #parse   bu değeri okuyucudan okur: bir girintideki tek bir girdi ya da bütün belge
++         `parse(reader, indent)` anahtar sözcüğü az önce okunmuş girdiyi tüketir;
++         `parse(reader)` girdi satırı olmayan bir belgeyi okur ve varsayılan olarak `#absent` verir.
++     entry #absent   anahtar sözcüğü hiç gelmeyen bir alanın değeri: geçersiz kılınmadıkça bir hata
++         `Tel.Error(Absent)` (401) bildirir; AST köprüsü çözücüsünün kendi
++         `absent()` metoduna devreder ve `Optional` `Unset` verir.
++     entry #Transport   okuyucunun okuduğu aktarım: `Tel`
++     entry #Reader   okuyucu türü: `Tel.Reader`
++   entry .Parsable   belge ağacı olmadan baytlardan doğrudan ayrıştırma: `read[T in Tel]`'in isteğe bağlı olarak seçilen yüzeyi
+
+@ 0 8 0 0adb7e5f61a8418c114dc8605f1f0cc5
++         Bir `value is Tel.Parsable`, değerini bir `Tel.Reader` aracılığıyla doğrudan ayrıştırıcının baytlarından
++         okur; bu yüzden `source.read[T in Tel]` hiçbir zaman bir `Tel` somutlaştırmaz. Bilerek isteğe bağlıdır: genel bir given yoktur, dolayısıyla
++         bir tür bir tane bildirene dek hiçbir okumanın davranışı değişmez; bildirim `.apply` ile elle, `.derived` ile
++         türetilerek, `.staged` ile monomorfik bir ayrıştırıcı olarak üretilerek ya da mevcut bir çözücüden
++         `.fromDecodable` ile köprülenerek yapılır. İlkel türler, `Tel`'in kendisi ve
++         ayrıştırılabilir öğelerin koleksiyonları örneklerini companion nesnesinde bulur. Bir türün
++         örneği varsa `.aggregableParsed` ve `.readableParsed` ağaç kuran yola üstün gelir;
++         yoksa `Tel.aggregableIn` ağacı ayrıştırır ve çözer, tıpkı eskisi gibi.
+
+@ 0 40 0 07bcf7c04154387b112323fcfa9dafdc
++         Türetilmiş bir ayrıştırıcının bir alanı `Tel.Field` aracılığıyla çözümlenir: varsa kendi `Parsable`
++         örneği, bir metin kodeği, yapısal türetme ya da herhangi bir `Tel.Decodable` üzerindeki köprü. Hem
++         bir `Reflection` hem de elle yazılmış bir `Tel.Decodable` örneği olan bir case class bu yolda
++         yapısal olarak türetilir ve bu yüzden çözücüsünden ayrışır; çözüm tek satırdır:
++         `given MyType is Tel.Parsable = Tel.Parsable.fromDecodable(myDecodable)`. Üç
++         çözme yolu — ağaç, türetilmiş doğrudan ayrıştırıcı ve aşamalı olanı —
++         anahtar sözcüklerde, konumsal atomlarda, varsayılanlarda ve hata odaklarında uzlaşır. Companion nesnesinin kalan
++         üyeleri (`wireKeywords`, `positionalTable`, `focusing`, `atomInt`, …) aşamalı bir ayrıştırıcının
++         üretilmiş kodunun çağırdığı destek noktalarıdır; yalnızca o kod kullanıcı modüllerine
++         açıldığı için herkese açıktır ve doğrudan kullanım için değildir.
++     entry .apply   bir biçimden ve okuyucu üzerinde bir fonksiyondan bir ayrıştırıcı
++         `Tel.Parsable(Morphology.Str)(reader => …)`; fonksiyon, girdinin anahtar sözcüğünün hemen ardına
++         konumlanmış `Tel.Reader`'ı alır ve girdiyi tüketmelidir.
++     entry .derived   tek satırlık katılım: `given MyType is Tel.Parsable = Tel.Parsable.derived`
++         Bir çarpım ya da toplam için Wisteria ile türetilmiş doğrudan bir ayrıştırıcı (toplam, varyant anahtar sözcüğü
++         girdi okunmadan bilinemeyeceği için her zaman ağaç köprüsünden geçer);
++         okuma tetikleyicisi bulabilsin diye nominal bir `Parsable` olarak sarılmıştır. Bir given değil,
++         bir metottur; böylece bir tür ancak bunu söyledikten sonra doğrudan ayrıştırılır.
++     entry .staged   bir case class için makroyla üretilmiş, alan başına kutulama yapmayan monomorfik bir ayrıştırıcı
++         `given MyType is Tel.Parsable = Tel.Parsable.staged`, alan değerleri türlendirilmiş
++         yerel değişkenlerde yaşayan, anahtar sözcükleri paketlenmiş `Long` karşılaştırmasıyla dağıtan ve
++         kaydı doğrudan bir kurucu çağrısıyla kuran bir ayrıştırıcı üretir. Anlamı `.derived` ile
++         tam olarak örtüşür; `shape()` değeri `Morphology.Any`'dir. Üst düzeyde ya da bir nesne içinde iç içe tanımlanmış,
++         tek parametre listeli bir case class gerektirir; toplamlar ve metot yerel sınıflar
++         `.derived` kullanır. Üreteç `stratiform.staged` içinde yaşar.
++     entry .fromDecodable   her girdiyi bir `Tel` olarak somutlaştırarak bir `Tel.Decodable`'ı doğrudan ayrıştırmaya köprüler
++         Evrensel köprü: tek bir girdi (ya da üst düzeyde bütün belge)
++         bir `Tel` olarak kurulur ve çözülür. Tekrarlanabilir bir çözücünün toplamasını korur, her
++         geçişi sentetik bir belge olarak birlikte çözer ve özel bir
++         çözücünün türetilmiş doğrudan bir ayrıştırıcıya üstün gelmesi gerektiğinde kaçış kapısıdır.
++     entry .fromField   herhangi bir `Tel.Parsing` örneğine devreden nominal bir `Parsable`
++     entry .iterable   `Factory` sahibi her `Iterable` için paylaşılan koleksiyon ayrıştırıcısı
++         Tekrarlanabilir: türetilmiş çarpım ayrıştırıcısı aynı anahtar sözcüklü her geçişi toplar ve
++         üst öğenin satırındaki konumsal bir atom da bir öğe olur (§19.2). Koleksiyon olarak çözülen
++         tek bir girdi tek bir öğedir; bütün bir belge her üst düzey girdidir.
++     entry .optionality   paylaşılan `Optional` ayrıştırıcısı: eksik anahtar sözcük ya da boş girdi için `Unset`
++         `optionalityOptions`'a uyar: katı yokluk `Tel.Error(Absent)` bildirir. Doğrudan yolda yalnızca yokluk
++         denetlenir; bir hata, girdinin kısmen tüketildiği akışın ortasında
++         ortaya çıkar, bu yüzden iç ayrıştırıcının yaptığı gibi bildirilir.
++     entry .Direct   üretilmiş bir ayrıştırıcının temel sınıfı: okuyucu nötr bir taşıyıcı olarak gelir
+
+@ 0 27 0 0d2b346660749f9c06caccc2f6fdd114
++     entry .parseField   bir alanın ayrıştırıcısını, okuyucuyu nötr bir taşıyıcı olarak vererek çağırır (üretilmiş kod)
++     entry .absentField   bir alanın `absent()` metodunu nötr bir taşıyıcı üzerinden çağırır (üretilmiş kod)
++     entry .assemble   doldurulmuş bir değer arabelleğinden `ProductReflection` aracılığıyla bir çarpım kurar
++     entry .wireKeywords   bir çarpımın alanlarının aktarım anahtar sözcükleri: `@name` yeniden adlandırmaları, yoksa camel'dan kebab'a
++     entry .missing   anahtar sözcüğü hiç gelmeyen zorunlu bir ilkel için `Absent` bildirir ve bir nöbetçi değerle devam eder
++     entry .scalarFault   kullanılabilir atomu olmayan mevcut bir girdi için `Absent` ya da `NotScalar` bildirir
++     entry .focusing   bir alanın okunmasını bir `Tel.Focus` içine sarar; etkisiz varsayılan `Foci` altında derlemede ortadan kalkar
++     entry .focusingUnlocated   `focusing` gibi, kaynakta kendi girdisi olmayan bir alan için
++     entry .keywordIndex   bir çarpımın aktarım anahtar sözcükleri üzerinde doğrusal anahtar sözcük dağıtımı
++     entry .repeats   bir alan ayrıştırıcısının geçişleri toplayıp toplamadığı (tekrarlanabilir bir koleksiyon ayrıştırıcısı olup olmadığı)
++     entry .parseElement   tekrarlanabilir bir alanın bir öğesi, okuyucudan
++     entry .parseAtomElement   tekrarlanabilir bir alanın bir öğesi, konumsal bir atomdan
++     entry .gathered   tekrarlanabilir bir alanın toplanan öğelerinden kurulan koleksiyon
++     entry .positionalTable   aşamalı bir ayrıştırıcının atom evresinin kullandığı, bir kez kurulan alan başına profiller
++     entry .positionalAssign   bir profil tablosu üzerinde tek bir girdi satırı için §20.2 atom evresini çalıştırır
++     entry .positionalCount   konumsal bir yuvanın kaç atom aldığı
++     entry .positionalText   konumsal bir yuvadaki bir atomun metni
++     entry .duplicateFill   `NonRepeatableTooMany` (308) bildirir: hem bir atomla hem de bir çocukla doldurulmuş bir alan
++     entry .atomInt   konumsal bir atomdan bir `Int`, ya da sorunlu metinle birlikte `NotScalar`
++     entry .atomLong   konumsal bir atomdan bir `Long`, ya da `NotScalar`
++     entry .atomBoolean   konumsal bir atomdan `true` ya da `false`, ya da `NotScalar`
++     entry .product   türetilmiş çarpım ayrıştırıcısının motoru: anahtar sözcük döngüsü, konumsal ön geçiş, varsayılanlar, odaklar
++         Alanların aktarım anahtar sözcüklerinin, ayrıştırıcılarının ve varsayılanlarının bir thunk'ını ve
++         doldurulmuş arabellek üzerinde bir kurucu alır. Eksik her zorunlu alan bir
++         `validate[Tel.Focus]` sınırı altında birikir, çünkü eksik anahtarlar ancak girdi
++         bölgesi tüketildiğinde bilinir.
++   entry .Field   çarpım türetmesinin alan başına çözümlediği tür sınıfı: bir alanın bir `Tel.Reader`'dan nasıl okunduğu
+
+@ 0 35 0 0fff8edc0a1f7c560a5f9e2039d021bb
++   entry .aggregableParsed   `Tel.Parsable` örneği olan bir tür için `source.read[T in Tel]`: doğrudan ayrıştırma, ağaç yok
++       Örtük kapsamdadır ve türün bir `Tel.Parsable` örneği olduğunda `Tel.aggregableIn` yerine
++       seçilir. Değer bir `Tel.Reader` aracılığıyla doğrudan baytlardan ayrıştırılır.
++       Çözümlenecek bir konum dizini olmadığından, `parsing.trackPositions` bunun yerine
++       her odağın ve hatanın aralığını ayrıştırıcı ilerledikçe ondan almasını sağlar.
++   entry .readableParsed   elde hâlihazırda bulunan baytların `data.read[T in Tel]` ile okunması, bir `Tel.Parsable` aracılığıyla
++       `Data` için somuttur; bu yüzden tüm içerik mevcutken birleştirilmiş akış hattına üstün gelir:
++       baytlar tek öğeli bir akışa sarılmak yerine yerinde ayrıştırılır.
++   entry .textParsable   bir `Text` skalerinin doğrudan ayrıştırılması: girdinin atomu
++       Eksik bir atom `Absent` (401) bildirir; alanın değeri atom metnidir.
++   entry .stringParsable   bir `String` skalerinin doğrudan ayrıştırılması
++   entry .intParsable   bir `Int`'in doğrudan ayrıştırılması; metni kurulmadan atomun baytlarından okunur
++       Eksik bir atom `Absent`, ayrıştırılamayan bir atom ise `NotScalar(text, t"Int")` (402) bildirir;
++       böylece doğrudan yol ve ağaç yolu aynı hataları bildirir.
++   entry .longParsable   bir `Long`'un doğrudan ayrıştırılması, atomun baytlarından okunur
++   entry .doubleParsable   bir `Double`'ın doğrudan ayrıştırılması, atomun metni aracılığıyla
++   entry .booleanParsable   açık bir `true` ya da `false` atomundan bir `Boolean`'ın doğrudan ayrıştırılması
++   entry .telParsable   `Tel.telDecodable` üzerindeki ağaç köprüsü aracılığıyla doğrudan okunan `Tel`
++   entry .iterableParsable   `Factory` sahibi her `Iterable` için doğrudan ayrıştırılabilir öğelerden oluşan bir koleksiyon
++       Nominaldir: öğe türünün kendisinin bir `Tel.Parsable` örneği olmalıdır; böylece okuma tetikleyicisi isteğe bağlı
++       seçim olarak kalır. Aynı anahtar sözcüklü her geçiş toplanır.
++   entry .listParsable   doğrudan ayrıştırılabilir öğelerden oluşan bir `List`
++   entry .setParsable   doğrudan ayrıştırılabilir öğelerden oluşan bir `Set`
++   entry .seriesParsable   doğrudan ayrıştırılabilir öğelerden oluşan bir `Sequence`
++   entry .listAggregable   `source.read[List[Tel]]`: çok belgeli bir kaynağın her belgesi, hevesli biçimde ayrıştırılır
++       TEL §6.1: belgeler `##` satırlarıyla ayrılır. Liste döndürülmeden önce tüm kaynak
++       ayrıştırılır; `read[Chain[Tel]]` ve `documents` genişletmesi tembel biçimde ayrıştırır.
++   entry .streamAggregable   `source.read[Chain[Tel]]`: çok belgeli bir kaynağın belgeleri, istendikçe ayrıştırılır
++       turbulence'ın genel `Chain` aggregable örneğinden daha özgüldür; o örnek aksi hâlde
++       tüm kaynağı tek bir öğe olarak sarardı.
++   entry .loadable   `text.load[Tel]`: `Tel.Metadata` değeriyle bir belge, metinden geldikçe ayrıştırılır
++       Metin, ayrıştırıcının kendi girdisi olan UTF-8'e dönüştürülür ve geldikçe ayrıştırılır;
++       sonuç, değeri yorumlayıcı yönergesi, pragması, satır sonları ve devamıyla eşleyen bir
++       `Document[Tel]` değeridir. `parsing.trackPositions` altında yüklenen belge
++       konum dizinini korur.
+
+@ 0 1 0 04c6c7d5853dbaba070926f2daf9ae0c
++   entry .Reader   TEL ayrıştırıcısının bir `Tel.Parsable` örneğine verilen kısıtlı kenarı
+
+@ 0 9 0 1d5ba987f13efebc17cc33c0d4370825
++         Bir `Tel.Parsable` örneği, ara bir belge ağacı olmadan, bileşik girdileri doğrudan girdiden bir
++         `Tel.Reader` aracılığıyla tüketir. Bir girdi, bir anahtar sözcük satırı ve onun
++         alt ağacıdır: `#keyword(indent)` verilen girintideki bir sonraki girdiye ilerler
++         (boş satırları, yorumları ve tablolama başlıklarını şeffaf biçimde tüketerek) ve ardından tüketicilerden
++         tam olarak biri — `#atom`, `#int`, `#long`, `#boolean`, `#finishLine`, `#lineAtoms`,
++         `#skipEntry` ya da `#value` — o girdiyi bütünüyle almalı ve okuyucuyu bir sonraki
++         kardeşte bırakmalıdır. Okuyucu kendi `Tactic[Tel.Error]`'ını taşır; böylece bir örneğin `parse`
++         gövdesi hiçbir hata sözcük dağarcığına ihtiyaç duymaz: hatalı biçimli girdi okuma çağrısının ortam
++         taktiği aracılığıyla iptal edilir; `#fault` ve `#absentFault` de iyi biçimli bir girdinin içeriğini aynı biçimde reddeder.
+
+@ 0 51 0 1eff3824b3ff230903682422c00b70b2
++         Sarmaladığı ayrıştırıcı gibi dışlayıcı, durum tutan bir yetenektir: tek bir `parse`
++         çağrısına, o çağrı süresince aittir ve sonrasında hiçbir parçası tutulamaz.
++         Bir tanesini yalnızca kütüphanenin okuma yolu oluşturur. Paketlenmiş anahtar sözcük metotları
++         (`#keywordWord`, `#keywordText`) ve `.reveal`, aşamalı ayrıştırıcılar kullanıcı modüllerine
++         üretildiği için herkese açıktır; bir örneğin bunları elle çağırması gerektiği için değil.
++     refer stratiform.Tel
++     entry .KeywordEnd   `-1`: girdi bölgesinin sonu için `keywordWord` nöbetçi değeri
++     entry .KeywordOpaque   `-2`: sekiz bayta paketlenemeyen bir anahtar sözcük için `keywordWord` nöbetçi değeri
++     entry .reveal   üretilmiş ayrıştırıcıların inline yönlendiricileri için sarmalanan ayrıştırıcı
++         Elle kullanım için değildir: aşamalı bir ayrıştırıcıya eklenen, yakalamaları silinmiş bir
++         okuyucunun ayrıştırıcının türünü kenarda yeniden öne sürebilmesi için vardır.
++     entry #keyword   sonraki girdinin tam olarak `indent` girintisindeki anahtar sözcüğü ya da bölge bittiğinde `Unset`
++         Okuyucu, anahtar sözcüğün hemen ardında konumlanmış olarak bırakılır. Bölge daha sığ bir
++         satırda, bir belge ayırıcısında ya da girdinin sonunda biter.
++     entry #keywordWord   değişmez sabitlerle karşılaştırma için bir `Long` içine paketlenmiş sonraki anahtar sözcük
++         Anahtar sözcüğün baytları en anlamsız bayt önce olacak şekilde paketlenir (en fazla sekiz
++         yazdırılabilir ASCII baytı); bölge bittiğinde `KeywordEnd`, paketlenemeyen bir anahtar sözcük
++         için ise `KeywordOpaque` döner; bu anahtar sözcük yine de tüketilir ve `#keywordText` ile belirlenir.
++     entry #keywordText   en son adım atılan anahtar sözcük, metin olarak
++     entry #hasSubstance   geçerli girdinin satır içi bir atomu ya da bir çocuğu olup olmadığı, onu tüketmeden
++         İsteğe bağlı bir sarmalayıcının çıplak bir anahtar sözcüğü yok bir değere eşlemek için kullandığı sınamadır.
++     entry #atom   girdiyi tüketir ve birincil atomunun metnini verir ya da satır hiç atom taşımıyorsa `Unset`
++         `Tel#primaryAtom` ile aynı işi görür; ilkel ayrıştırıcılar bunun üzerine kuruludur.
++     entry #int   girdiyi tüketir ve birincil atomunu bir `Int` olarak ayrıştırır ya da `Unset`
++         Metni oluşturmadan doğrudan arena baytlarından ayrıştırılır. Bir `Unset` sonrasında
++         `#primaryPresent` orada bir atom olup olmadığını söyler, `#primaryText` de hata için onun
++         metnini verir; böylece doğrudan yoldaki bir başarısızlık, ağaç yolunun bildireceğinin aynısını bildirir.
++     entry #long   girdiyi tüketir ve birincil atomunu bir `Long` olarak ayrıştırır ya da `Unset`
++     entry #boolean   girdiyi tüketir ve birincil atomunu bir `Boolean` olarak ayrıştırır ya da `Unset`
++     entry #primaryPresent   son sayısal ya da mantıksal okumanın bir atom bulup bulmadığı
++     entry #primaryText   son sayısal ya da mantıksal okumanın ayrıştıramadığı atomun metni
++     entry #finishLine   girdinin kendi satırını tüketir, çocuklarını çağırana bırakır
++         Her türlü kaynak ya da değişmez devam satırı dahil: iç içe bir kaydın bir düzey daha derindeki
++         alan döngüsünden önceki adımdır.
++     entry #lineAtoms   `#finishLine` gibi, ama satırın atomlarını her sunum biçiminde döndürür
++         Türetilmiş bir kayıt ayrıştırıcısının konumsal ön geçişi için (§19.2).
++     entry #skipEntry   girdiyi tamamen atlar: bilinmeyen bir anahtar sözcük ya da yinelenemeyen bir alanın tekrarı
++     entry #value   yalnızca bir `Tel.Decodable` örneği olan bir alan türü için `indent` girintisindeki bir girdiyi `Tel` olarak oluşturur
++     entry #entryOrdinal   aralıkları birbirinden ayırmak için geçerli girdinin sıra numarası
++         Doğrudan ayrıştırma hiç ağaç kurmaz; bu yüzden bir odak, ayrıştırıcı hâlâ girdinin üzerindeyken
++         aralığını okuyucudan alır; sıra numarası, kayıttaki kapsamın hâlâ ilgilenilen girdiye
++         ait olup olmadığını söyler.
++     entry #keywordSpan   geçerli girdinin anahtar sözcüğünün aralığı
++     entry #valueSpan   verilen sıra numarasına sahip girdinin satır içi atom dizisi ya da boş
++     entry #fault   geçerli girdinin içeriği için, değerinde konumlanan bir `Tel.Error` bildirir
++         İyi biçimlendirilmiş bir girdiyi reddeden bir yaprak örneği için: biriktiren bir sınır altında,
++         tıpkı ağaç ilkelleri gibi bir nöbetçi değerle devam eder; girdinin değerinde, değeri yoksa
++         anahtar sözcüğünde konumlanır.
++     entry #absentFault   anahtar sözcüğü hiç gelmeyen bir alan için bir `Tel.Error` bildirir
++         Gösterilecek bir girdi yoktur; bu yüzden hata, ağaç yolundaki çözümlenemeyen bir işaretçi gibi
++         hiçbir aralık taşımaz.
 
 @ 0 72 0 1114d90cfe4ad48907931e57797846a9
 +       Bir görüntü her zaman birleştirilmiş şemasını imzasıyla birlikte taşır; mühürlü bir görüntü
@@ -83,3 +313,12 @@ jiku 2 language
 +     entry #garbage   işlenmiş uzunluğun altında hiçbir şeyin kullanmadığı ve bir yeniden paketlemenin geri kazandığı bayt sayısı
 +     entry #reserve   yazmak için açılmış bir görüntüyü o kadar baytlık yedeği olacak biçimde genişletir
 +   entry .Row   yerinde okunan tek bir kayıt: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
+
+@ 0 5 0 07b67c1f19a302ea10c02cd463a8e8b1
++       `Inlinable.parsable[T]`, bir case class ya da mühürlü bir toplam türü için derleme zamanında monomorfik bir `T is Tel.Parsable`
++       üretir; `Tel.Parsable.staged` gibidir, ama
++       `Inlinable` örnekleri üzerinden birleştirilir: iç içe kayıtlar, koleksiyon toplama ve özel yaprak ayrıştırıcıları hepsi
++       `Tel.Reader` üzerinde tek bir düz ayrıştırıcıya satır içine alınır; çalışma zamanı yönlendirmesi, örnek
++       dizileri ve birleştirilmiş ayrıştırıcılar arasında bağdaştırıcı atlamaları olmadan.
+
+% 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43

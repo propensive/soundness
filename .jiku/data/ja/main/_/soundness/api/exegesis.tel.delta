@@ -1,0 +1,122 @@
+jiku 2 language
+
+@ 0 6 0 04ad430f0a7014f8084a3f992afc4040
++     - `exegesis.core` — 上記のすべて：`Lsp`、七つのワイヤトレイト、`Lsp.Sessional`、`rewrite`、`upstream`。JVM 専用である（Scala.js ビルドを持たない `obligatory.json` に依存するため）。
++     - `exegesis.demo` — `DemoLspServer` と `DemoLspProxy`。常駐デーモンのイディオム（ethereal の `cli`/`execute`）で書かれた二つの完全なプログラムであり、一つは最小限の言語サーバー、もう一つは引数で指定されたサーバーを起動するプロキシである。
+
+@ 0 5 0 03e4a360db4f13a20e0a72dfa3b93e77
++     `Lsp`、`rewrite`、`upstream` は `soundness` アンブレラにエクスポートされる。
++     ワイヤトレイトとデモはエクスポートされず、`import exegesis.*` で到達する。
++     セッションが必要とする given（`Lsp.Listener.quiet`、`Lsp.Observer.silent`、`Lsp.Server.sessional`）はそれぞれの対象のコンパニオンにあるので、どれも名前でインポートしない。
++     独自のリスナーやオブザーバーはローカルの `given` として束縛すれば、それらより優先される。
+
+% 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
+
+@ 0 7 0 19161085497950a9168c58ec73603692
++         サーバーの標準出力はワイヤそのものなので、やりとりのログを出力することはできない。
++         代わりにオブザーバーが、運ばれたときの JSON 本体として各メッセージを見る。
++         受信側は解析の前に見るので、デコードに失敗したメッセージも観測される。送信側はフレーミングの前に見るので、両方向が同じように読める。
++         `listen`、`proxy`、`Lsp.Sessional` はオブザーバーを一つ取る。
++         どちらのメソッドも抽象であり、オブザーバーは書き込みタスクと読み取りタスクから同時に呼ばれるので、実装は二つのスレッドから呼んでも安全でなければならない。
+
+@ 0 7 0 175ed90b003d164707c91c3bb3a7676d
++         `Observer.Silent` が既定であり、`Observer.silent` がそれをセッションにコンテキストとして提供する。
++     entry .Silent   何もしないオブザーバー。純粋な値
++     entry .silent   `Lsp.Sessional` に `Silent` を提供する given。暗黙のスコープにある
++     entry #received   ワイヤから読んだ各メッセージを、パースする前に受け取る
++     entry #sent   書き出す各メッセージを、エンコードされた本文として、フレーミングする前に受け取る
++   entry .Listener   サーバーが求められずに送ってくるメッセージを、クライアントがどう扱うか
+
+% 0 1 0 1d166e8a1e505c9c040bb44f1217ba6a
+
+@ 0 12 0 1e7543d04ba595e50150d02b6105926f
++     entry .apply   サブプロセスとして起動されるサーバー。`Lsp.Server(command)`
++     entry .streams   入力ストリームと出力ストリームの向こうですでに実行中のサーバー
++         どちらのストリームがどちらかは、このプロセスの視点による。`input` はサーバーが書くもの、`output` はサーバーが読むものである。
++     entry .sessional   `Server` とのセッションを開く given。暗黙のスコープにある
++         コンテキストから作られる `Lsp.Sessional` である。
++         `Monitor`、`Probate`、`Diagnostics`、`WorkingDirectory` と `Environment`（サブプロセスを起動するため）、`Tactic[Lsp.Error]`、そして `Listener^` と `Observer^`（独自の given がスコープ内になければ、何もしないもの）が必要である。
++         リスナーやオブザーバーは、渡すのではなく given として束縛して提供する。セッションのモニターを捕捉するインスタンスは、使用箇所で名前に束縛できないからである。
++   entry .proxy   上流のサーバーにすべてを転送しながら、stdio でエディターにサービスを提供する
+
+@ 0 6 0 1e5b1865a9f9f76d0a424715531a3d50
++         ワイヤ上のメソッド（`` `textDocument/publishDiagnostics` ``、`` `window/showMessage` ``、`` `window/logMessage` ``、`` `telemetry/event` ``、`` `$/logTrace` ``、`` `$/progress` ``、`` `$/cancelRequest` ``）は、生成されたプロキシが実装する `@rpc` の表面である。名前付きのメソッドは、それらを通常の既定値（バージョンなし、`Info` と `Log` のレベル、詳細なトレースなし）で包む。
++         これらのメッセージを*受け取る*クライアント（`Lsp.Sessional` の読み取り側）は、同じトレイトを `Lsp.Listener` にディスパッチする。
+
+@ 0 15 0 12867fe52ac0190f1f1a07ac959cf159
++         クライアント側では、`Connection` のリクエストはエラー応答に対してこれを発生させ、その理由は `.reason` がワイヤ上のコードから復元する。また、サーバーのコマンドをフォークできないとき、`Lsp.Sessional` は `Unstarted` を発生させる。
++         これを構築するには、すべての fulminate のエラーと同じく、スコープ内に `Diagnostics` が必要である。
++     entry .Reason   操作が失敗した理由。それぞれが JSON-RPC のワイヤ上の `code` と `number` を持つ
++         上記の十一の理由である。
++         `code` はワイヤ上のコード、`number` はエラー 147 の副番号である。
++     entry .reason   ワイヤ上のコードが名指す理由。標準の集合にないコードでは `Unset`
++         `Reason#code` の逆で、エラー応答を読むクライアントのためのものである。サーバーは実装定義のコードで応答することがあり、`Connection` はそれを `Internal` として報告する。
++     entry .communicable   理由を、_the request failed_ などのメッセージとして描画する
++     entry #reason   操作が失敗した理由
++     entry #details   エラーが発生させられたときに与えられたメッセージ。あれば
++     entry #response   エラー応答で送られるメッセージ。詳細、または理由の説明
++   entry .Registry   サーバーのハンドラが記録される場所。`listen` に渡すブロックに貸し出される
+
+@ 0 1 0 0c1b9229957bf3d702a69cc0971110d4
++   entry .Sessional   `Lsp.Server` とのセッションを開く `Sessional` のインスタンス
+
+% 1 1 0 04bec5146390acf6134fb5e28f8aba2b
+
+@ 0 6 0 10b890da876e697801601ae250ba787e
++         `session` が `Lsp.Server` に対して実行するものである。
++         サーバーへのチャンネル（`Server.Process` ではフォークしたサブプロセスのパイプ、`Server.Streams` では与えられたストリーム）を作り、接続の送信メッセージをそこへ排出する書き込みタスクと、返ってくるものをルーティングする読み取りタスクを起動し、`Lsp.Connection^` をブロックに貸し出し、その後両方のタスクをキャンセルする。サブプロセスは待つのではなく中断する。
++         その `Self` は `Lsp.Server` で、`Result` は `Lsp.Connection^` である。
+
+@ 0 5 0 00a05656e8733cfc196d9a509d7f23d4
++         読み取り側は、サーバーが送るものを、インスタンスの構築時に与えた `Lsp.Listener` にディスパッチする。
++         `Lsp.Client` トレイトがモデル化する通知はリスナーの名前付きのメソッドに届く。その他のメソッドはサーバーがクライアントに対して行うリクエストで、`Listener#request` が応答する。応答は、それを待つリクエストと照合される。
++         オブザーバーは両方向のすべてのメッセージを見る。
+
+@ 0 3 0 133be69f765669f5011e56bbdc853bfd
++         アンビエントなインスタンスは given の `Lsp.Server.sessional` で、スコープ内のリスナーとオブザーバーの given から作られる。
++         明示的に構築するのは、リスナーやオブザーバーを値として渡すときだけにし、それをローカルな given として束縛すること。
+
+% 2 3 0 09c1a470351cf73305dd7bccccc89df3
+
+% 5 1 0 0e778e39443e4e6b126c573f9de390ee
+
+% 6 1 0 08fc84a1fc84287c01d7eb8fdacffc1c
+
+% 7 1 0 04c622a38d19515f12017ab52950e55f
+
+% 8 1 0 1cd8514b739d55c417e5cfa15752b724
+
+% 9 1 0 0aa9fa6808fe813a17b5220291ae4cdf
+
+% 0 1 0 1846b41d3c9f8e3f1ffd93905c59e6dc
+
+% 1 1 0 1f6ae1e9bc9a8f4a0f7ac3c352a7ae11
+
+% 2 1 0 0340efecbbb05a430eee8afac70b570e
+
+% 2 1 0 0a528b5acf948f2f16b60c3ed81da5f5
+
+% 0 1 0 0bb3403af6e346521ac43b912fba4312
+
+% 1 1 0 17bf0692ac64e7960f8c44c9a1a346ae
+
+% 0 1 0 1bea75dc5146f12212587f337099ddc0
+
+% 1 1 0 03deecf850d48d820098d806666dd630
+
+@ 0 5 0 001e63d1097e0bfa1ddec28021a5fe89
++         `Monitor`、`Probate`、`Diagnostics`、`WorkingDirectory`、`Environment`、`Tactic[Lsp.Error]` が必要である。起動できないサブプロセスは、戦術を通して `Lsp.Error(Reason.Unstarted, details)` として報告される。
++         不正なフレームや途中で切れたストリームは読み取り側または書き込み側の誤りであり、検認に報告される。
+
+% 1 1 0 00ae30e181e644e81e3aae87cac52c08
+
+% 1 1 0 1ae8a2ec744110d6009d0b5f39d5c0a4
+
+% 1 1 0 19425692e9d6351f042c604e964a3c8e
+
+% 0 1 0 10d0620d67f2936f0d0026d7673e1cb8
+
+@ 0 3 0 0a436eaebf4e4b71186ab3834cc382ca
++     entry #Self   対象。`Lsp.Server`
++     entry #Result   セッションが貸し出すもの。`Lsp.Connection^`
++     entry #session   サーバーへのチャンネルを開き、接続をブロックに貸し出し、その後それを閉じる

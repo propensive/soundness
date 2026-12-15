@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 00954e75ee048d2c060f0cee53ebaafe
++ column  Définitions
++ column  Écosystème
++ column  Dialecte
++ row  déclarations TypeScript  `Typescript`  `Typescript.Dialect`
++ row  en-têtes C  `Native`  `CHeader.Dialect`
++ row  WebIDL  `WebIdl`  `WebIdl.Dialect`
++ row  WIT  `Wit`  `Wit.Dialect`
++ row  `@Metadata` Kotlin dans les fichiers de classe  `Kotlin`  `Kotlin.Dialect`

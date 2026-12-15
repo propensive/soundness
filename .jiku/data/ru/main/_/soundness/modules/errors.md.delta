@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 0b35aa2497a476cf01de29b79bb5fc62
++ column  Формат
++ column  Фокус
++ column  Указывает место через
++ row  [JSON](json.md)  `Json.Focus`  `JsonPointer`
++ row  [XML](xml.md)  `Xml.Focus`  `XPath`
++ row  [YAML](yaml.md)  `Yaml.Focus`  `YamlPath`
++ row  [TEL](tel.md)  `Tel.Focus`  `Telp`
++ row  [CSV](csv.md)  `Sheet.Cell`  строку и имя столбца

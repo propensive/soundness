@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 02e116ef9bbd83db1e32c2988562cc51
++       `Encoding.Sanitizer` no âmbito onde o codepage é convocado decide. Codificar um stream é
+
+@ 0 2 0 1b51f2b0f74a1de50cb162d26e448782
++   entry #sanitizer   o `Encoding.Sanitizer` consultado a cada carácter que não pode ser codificado
++   entry #sanitized   o mesmo codepage sob outro `Encoding.Sanitizer`
+
+@ 0 3 0 14080bffd2f3c47718bcd2ad6f09fcbd
++       Um `Codepage` consulta o `Encoding.Sanitizer` no âmbito onde ele é convocado para cada
++       carácter que a sua codificação não consegue representar. Diferentemente de um
++       `TextSanitizer`, sempre há um disponível: o predefinido, no objeto companheiro de

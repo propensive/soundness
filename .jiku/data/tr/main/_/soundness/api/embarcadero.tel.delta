@@ -16,3 +16,17 @@ jiku 2 language
 % 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
 
 % 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
+
+@ 0 12 0 061d35b78f9675da1c2f059cdce20f2b
++         Arayüzler genellikle elle yazılmaz, bileşenin bağlandığı WIT dünyasından
++         okunur: xenophile'ın `Wit.Dialect.worlds(wit)(name)`'i, `exports` ve `imports`'u
++         doğrudan aktarılan bir dünya verir; anthology'nin OCI ucu ve deponun kendi
++         Wasm uçtan uca paketleyicisi (`tests/wasm/packager`), wasmtime ve `wasmtime serve` altında çalıştırdıkları
++         yapıtları bu şekilde kurar. Baytlar asla ayrıştırılmaz: gerçek bir bileşen nasıl paketleniyorsa
++         rastgele bir yük de öyle paketlenir.
++     entry .dataOpenable   `data.open[Image]()`'in arkasındaki given: bellek içi baytları bir OCI arşivi olarak açar
++         Companion nesnesindeki bir given; bu yüzden içe aktarma gerekmeden çözülür. Bir
++         `Image.DataOpenable` sağlar ve kapsamda bir `Tactic[Oci.Error]`, bir `Tactic[Tar.Error]` ve bir
++         `Tactic[Truncation.Error]` gerektirir; bunları yakalar. Bir dosya sistemi *yolunu* açmak
++         JVM kaynak kümesindeki `imagePathOpenable`'ın işidir.
++     entry .Config   bir OCI imaj yapılandırma belgesi: platform, rootfs diff_id zinciri, çalıştırma yapılandırması ve geçmiş

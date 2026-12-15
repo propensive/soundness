@@ -1,5 +1,25 @@
 jiku 2 language
 
+@ 0 16 0 1f5a7f41e1b1db5803c2e8f8cb7a1677
++     - `stratiform.core` — tutto quanto sopra: `Tel`, `Tels`, `Telp`, `Tel.Provider`,
++       `Tel.Mutation`, `Tel.Revision`, `Patterns`, `Positional`, `Tel.Reader`, `Bintel`,
++       `SchemaSignature`, `SchemaResolver`, `Varint`, le annotazioni di strato `@assign` e
++       `@retract`, e i package di scelta `dynamicAccess`, `optionalityOptions` e `conversions`.
++     - `stratiform.base256` — `Base256`, l'alfabeto da binario a testo in cui le firme e le
++       accettazioni BinTEL viaggiano come una singola parola.
++     - `stratiform.staged` e `stratiform.binaryStaged` — `Inlinable` e `BintelInlinable`, i
++       generatori di codice a tempo di macro dietro `Tel.Parsable.staged` e i parser BinTEL in
++       staging, che compilano un parser monomorfico per una case class.
++     - `stratiform.optics` — `telLens`, `telOrdinalOptical` e `telEachOptical`, lenti panopticon
++       su un `Tel`, nel package `optics`.
++     - `stratiform.time` — codec per `Instant` e `Duration`, nei package `encodables` e
++       `decodables`.
++     - `stratiform.http` — `telPostable`, `telServable` e `telConstruable`, per inviare e servire
++       TEL come `application/vnd.tel`.
++     - `stratiform.duplex` — `Framed`, messaggi BinTEL con prefisso di lunghezza su un `Duplex`.
+
+% 1 1 0 07c12c0c7d3ffc3f15de0161a148061e
+
 @ 0 8 0 068fbeab8bd73313031bb1caeb61e9f5
 +   entry #modify   sostituisce sul posto il composto di un campo, o lo accoda se manca
 +       `tel.modify(t"name", Tel.scalar(t"Hal"))` riassegna al composto del valore la parola
@@ -10,6 +30,251 @@ jiku 2 language
 +       nominato da un `Text` e non richiede alcun `Tel is Dynamical`: lo richiede solo rileggere
 +       un campo per nome. Le modifiche più fini — un atomo di una riga, un'osservazione, un
 +       flag — sono `Mutation.Op` applicate a un `Tel.Pointer`.
+
+@ 0 12 0 0df4237754e31eee184525c5e9819b45
++     entry .apply   costruisce un decodificatore da una forma, una natura e un'opzionalità facoltative, e un `Decodable in Tel`
++         `Tel.Decodable(() => Morphology.Str, Tel.Nature.Scalar)(tel => …)`, con il
++         `Decodable in Tel` scritto di solito come una lambda sul `Tel`.
++     entry #shape   la `Morphology` di ciò che questo decodificatore legge
++     entry #repeatable   se questo decodifica un campo ripetuto, raccogliendo ogni fratello con la stessa parola chiave
++     entry #nature   la `Tel.Nature` del tipo, che guida l'assegnazione posizionale degli atomi: `Struct` se non ridefinita
++     entry #optional   se un campo di questo tipo può essere assente senza errore; `false` se non ridefinito
++     entry #absent   il valore di un campo la cui parola chiave non è mai comparsa: per impostazione predefinita, la decodifica di un `Tel` vuoto
++         I primitivi sollevano `Tel.Error(Absent)` dal nodo vuoto; `Optional` produce `Unset` a
++         meno che `optionalityOptions.strictTelAbsence` sia nell'ambito; una collezione è vuota.
++     entry #Form   la forma che questo decodificatore legge: `Tel`
++   entry .Parsing   ciò che un parser diretto e un parser di campo condividono: leggere una voce da un `Tel.Reader`
+
+@ 0 25 0 1fdc5d61fab122740d5a73fa649fd84d
++         La sostanza di `Tel.Parsable` e `Tel.Field`, che non vi aggiungono nulla ed esistono solo
++         perché nessuno dei due sia sottotipo dell'altro. Dove un lettore JSON si trova su un
++         token autodescrittivo, un valore TEL è una *voce* — una riga con parola chiave e il
++         sottoalbero sotto di essa, la cui estensione dipende dall'indentazione della voce — così
++         il metodo operativo è `#parse(reader, indent)`, chiamato con il lettore appena dopo la
++         parola chiave; l'istanza consuma il resto della riga e il sottoalbero. Il
++         `#parse(reader)` senza indentazione legge un documento intero. Un parser porta gli stessi
++         metadati `#shape`, `#nature`, `#repeatable` e `#optional` di un `Tel.Decodable`, e
++         `#parseAtom` e `#parseFlag` leggono un valore arrivato come atomo posizionale sulla riga
++         del genitore.
++     entry #shape   la `Morphology` di ciò che questo parser legge
++     entry #repeatable   se questo è un parser di collezione, che raccoglie occorrenza per occorrenza
++     entry #nature   la `Tel.Nature` del tipo: `Struct` se non ridefinita
++     entry #optional   se un campo di questo tipo può essere assente senza errore
++     entry #parseAtom   il valore di un atomo assegnato posizionalmente; solo una natura `Scalar` ne accetta uno
++         L'implementazione predefinita solleva `Tel.Error(AtomAtNonAssignablePos)` (303).
++     entry #parseFlag   il valore di un campo di natura `Flag` reso presente da un atomo semplice uguale alla sua parola chiave
++     entry #parse   legge questo valore dal lettore: una voce a un'indentazione, o il documento intero
++         `parse(reader, indent)` consuma la voce la cui parola chiave è appena stata letta;
++         `parse(reader)` legge un documento senza riga di voce, e per impostazione predefinita
++         produce `#absent`.
++     entry #absent   il valore di un campo la cui parola chiave non è mai arrivata: un errore se non ridefinito
++         Solleva `Tel.Error(Absent)` (401); il ponte con l'AST delega all'`absent()` del proprio
++         decodificatore, e `Optional` produce `Unset`.
++     entry #Transport   il trasporto che il lettore legge: `Tel`
++     entry #Reader   il tipo del lettore: `Tel.Reader`
++   entry .Parsable   parsing diretto dai byte senza albero del documento: la superficie ad adesione volontaria di `read[T in Tel]`
+
+@ 0 8 0 0adb7e5f61a8418c114dc8605f1f0cc5
++         Un `value is Tel.Parsable` legge il suo valore direttamente dai byte del parser
++         attraverso un `Tel.Reader`, così `source.read[T in Tel]` non materializza mai un `Tel`. È
++         deliberatamente ad adesione volontaria: non esiste un given generale, quindi nessuna
++         lettura cambia comportamento finché un tipo non ne dichiara uno, a mano con `.apply`,
++         derivato con `.derived`, generato come parser monomorfico con `.staged`, o collegato a
++         un decodificatore esistente con `.fromDecodable`. I primitivi, `Tel` stesso e le
++         collezioni di elementi analizzabili hanno istanze nell'oggetto compagno. Quando un tipo
++         ne ha una, `.aggregableParsed` e `.readableParsed` prevalgono sul percorso che costruisce
++         l'albero; altrimenti `Tel.aggregableIn` analizza l'albero e lo decodifica, esattamente
++         come prima.
+
+@ 0 40 0 07bcf7c04154387b112323fcfa9dafdc
++         Un campo di un parser derivato si risolve attraverso `Tel.Field`: il suo `Parsable` se
++         ne ha uno, un codec di testo, la derivazione strutturale, o il ponte su un qualsiasi
++         `Tel.Decodable`. Una case class con sia una `Reflection` sia un `Tel.Decodable` scritto
++         a mano viene derivata strutturalmente su questo percorso e quindi diverge dal suo
++         decodificatore; il rimedio è una riga, `given MyType is Tel.Parsable =
++         Tel.Parsable.fromDecodable(myDecodable)`. I tre percorsi di decodifica — l'albero, il
++         parser diretto derivato e quello in staging — concordano su parole chiave, atomi
++         posizionali, valori predefiniti e focus degli errori. I membri rimanenti dell'oggetto
++         compagno (`wireKeywords`, `positionalTable`, `focusing`, `atomInt`, …) sono i punti di
++         supporto che il codice generato di un parser in staging chiama; sono pubblici solo
++         perché quel codice viene espanso nei moduli dell'utente, e non sono destinati all'uso
++         diretto.
++     entry .apply   un parser da una forma e una funzione sul lettore
++         `Tel.Parsable(Morphology.Str)(reader => …)`; la funzione riceve il `Tel.Reader`
++         posizionato appena dopo la parola chiave della voce e deve consumare la voce.
++     entry .derived   l'adesione in una riga: `given MyType is Tel.Parsable = Tel.Parsable.derived`
++         Un parser diretto derivato con Wisteria per un prodotto o una somma (una somma passa
++         sempre per il ponte con l'albero, poiché la parola chiave della sua variante non può
++         essere nota prima che la voce sia letta), incapsulato come `Parsable` nominale così che
++         l'innesco della lettura lo trovi. È un metodo anziché un given, così che un tipo venga
++         analizzato direttamente solo dopo averlo dichiarato.
++     entry .staged   un parser monomorfico generato da una macro per una case class, senza boxing per campo
++         `given MyType is Tel.Parsable = Tel.Parsable.staged` genera un parser i cui valori di
++         campo vivono in variabili locali tipizzate, le cui parole chiave vengono smistate per
++         confronto di `Long` impacchettati e il cui record è costruito con una chiamata diretta al
++         costruttore. La sua semantica corrisponde esattamente a quella di `.derived`; la sua
++         `shape()` è `Morphology.Any`. Richiede una case class di livello superiore o annidata in
++         un oggetto, con una sola lista di parametri; le somme e le classi locali a un metodo
++         usano `.derived`. Il generatore si trova in `stratiform.staged`.
++     entry .fromDecodable   collega un `Tel.Decodable` al parsing diretto materializzando ogni voce come `Tel`
++         Il ponte universale: una voce (o, al livello superiore, l'intero documento) viene
++         costruita come `Tel` e decodificata. Mantiene la raccolta di un decodificatore
++         ripetibile, decodificando insieme ogni occorrenza come documento sintetico, ed è la via
++         d'uscita quando un decodificatore personalizzato deve prevalere su un parser diretto
++         derivato.
++     entry .fromField   un `Parsable` nominale che delega a una qualsiasi istanza di `Tel.Parsing`
++     entry .iterable   il parser di collezione condiviso, per qualsiasi `Iterable` con una `Factory`
++         Ripetibile: il parser di prodotto derivato raccoglie ogni occorrenza con la stessa parola
++         chiave, e anche un atomo posizionale sulla riga del genitore diventa un elemento
++         (§19.2). Una singola voce decodificata come collezione è un elemento; un documento
++         intero è ogni voce di livello superiore.
++     entry .optionality   il parser `Optional` condiviso: `Unset` per una parola chiave mancante o una voce vuota
++         Rispetta `optionalityOptions`: l'assenza rigorosa solleva `Tel.Error(Absent)`. Sul
++         percorso diretto si sorveglia solo l'assenza; un difetto emerge a metà stream, quando la
++         voce è stata parzialmente consumata, quindi viene sollevato come fa il parser interno.
++     entry .Direct   la classe base di un parser generato: il lettore arriva come portatore neutro
+
+@ 0 27 0 0d2b346660749f9c06caccc2f6fdd114
++     entry .parseField   chiama il parser di un campo con il lettore come portatore neutro (codice generato)
++     entry .absentField   chiama l'`absent()` di un campo attraverso un portatore neutro (codice generato)
++     entry .assemble   costruisce un prodotto da un buffer di valori riempito, attraverso la sua `ProductReflection`
++     entry .wireKeywords   le parole chiave di trasmissione dei campi di un prodotto: le ridenominazioni `@name`, altrimenti da camel a kebab
++     entry .missing   solleva `Absent` per un primitivo obbligatorio la cui parola chiave non è mai arrivata, proseguendo con un valore sentinella
++     entry .scalarFault   solleva `Absent` o `NotScalar` per una voce presente senza un atomo utilizzabile
++     entry .focusing   incapsula la lettura di un campo in un `Tel.Focus`, eliminata in compilazione sotto il `Foci` inerte predefinito
++     entry .focusingUnlocated   come `focusing`, per un campo che non ha una voce propria nel sorgente
++     entry .keywordIndex   smistamento lineare per parola chiave sulle parole chiave di trasmissione di un prodotto
++     entry .repeats   se il parser di un campo raccoglie occorrenze (è un parser di collezione ripetibile)
++     entry .parseElement   un elemento di un campo ripetibile, dal lettore
++     entry .parseAtomElement   un elemento di un campo ripetibile, da un atomo posizionale
++     entry .gathered   la collezione costruita dagli elementi raccolti di un campo ripetibile
++     entry .positionalTable   i profili per campo usati dalla fase degli atomi di un parser in staging, costruiti una volta
++     entry .positionalAssign   esegue la fase degli atomi §20.2 per una riga di voce su una tabella di profili
++     entry .positionalCount   quanti atomi ha ricevuto uno slot posizionale
++     entry .positionalText   il testo di un atomo in uno slot posizionale
++     entry .duplicateFill   solleva `NonRepeatableTooMany` (308): un campo riempito da un atomo e di nuovo da un figlio
++     entry .atomInt   un `Int` da un atomo posizionale, o `NotScalar` con il testo responsabile
++     entry .atomLong   un `Long` da un atomo posizionale, o `NotScalar`
++     entry .atomBoolean   `true` o `false` da un atomo posizionale, o `NotScalar`
++     entry .product   il motore del parser di prodotto derivato: ciclo sulle parole chiave, passata posizionale preliminare, valori predefiniti, focus
++         Prende un thunk delle parole chiave di trasmissione, dei parser e dei valori predefiniti
++         dei campi, e un costruttore sul buffer riempito. Ogni campo obbligatorio mancante si
++         accumula dentro un confine `validate[Tel.Focus]`, poiché le chiavi assenti si conoscono
++         solo dopo che la regione della voce è stata consumata.
++   entry .Field   la typeclass che la derivazione di prodotto risolve per ogni campo: come un campo si legge da un `Tel.Reader`
+
+@ 0 35 0 0fff8edc0a1f7c560a5f9e2039d021bb
++   entry .aggregableParsed   `source.read[T in Tel]` per un tipo con un `Tel.Parsable`: parsing diretto, senza albero
++       Nell'ambito implicito, e scelto al posto di `Tel.aggregableIn` ogni volta che il tipo ha
++       un `Tel.Parsable`. Il valore viene analizzato direttamente dai byte attraverso un
++       `Tel.Reader`. Senza un indice delle posizioni rispetto a cui risolvere,
++       `parsing.trackPositions` fa invece sì che ogni focus ed errore prenda il suo tratto dal
++       parser man mano che procede.
++   entry .readableParsed   `data.read[T in Tel]` di byte già disponibili, attraverso un `Tel.Parsable`
++       Concreto in `Data`, così prevale sulla pipeline di stream composta quando l'intero
++       contenuto è presente: i byte vengono analizzati sul posto anziché essere incapsulati in
++       uno stream di un elemento.
++   entry .textParsable   parsing diretto di uno scalare `Text`: l'atomo della voce
++       Un atomo mancante solleva `Absent` (401); il valore del campo è il testo dell'atomo.
++   entry .stringParsable   parsing diretto di uno scalare `String`
++   entry .intParsable   parsing diretto di un `Int`, letto dai byte dell'atomo senza costruirne il testo
++       Un atomo mancante solleva `Absent` e uno non analizzabile `NotScalar(text, t"Int")`
++       (402), così il percorso diretto e quello ad albero segnalano gli stessi errori.
++   entry .longParsable   parsing diretto di un `Long`, letto dai byte dell'atomo
++   entry .doubleParsable   parsing diretto di un `Double`, attraverso il testo dell'atomo
++   entry .booleanParsable   parsing diretto di un `Boolean` da un atomo esplicito `true` o `false`
++   entry .telParsable   `Tel` letto direttamente, attraverso il ponte con l'albero su `Tel.telDecodable`
++   entry .iterableParsable   una collezione di elementi analizzabili direttamente, per qualsiasi `Iterable` con una `Factory`
++       Nominale: il tipo degli elementi deve avere a sua volta un `Tel.Parsable`, così l'innesco
++       della lettura resta ad adesione volontaria. Ogni occorrenza con la stessa parola chiave
++       viene raccolta.
++   entry .listParsable   una `List` di elementi analizzabili direttamente
++   entry .setParsable   un `Set` di elementi analizzabili direttamente
++   entry .seriesParsable   una `Sequence` di elementi analizzabili direttamente
++   entry .listAggregable   `source.read[List[Tel]]`: ogni documento di una sorgente con più documenti, analizzato subito
++       TEL §6.1: i documenti sono separati da righe `##`. L'intera sorgente viene analizzata
++       prima che la lista sia restituita; `read[Chain[Tel]]` e l'estensione `documents`
++       analizzano in modo pigro.
++   entry .streamAggregable   `source.read[Chain[Tel]]`: i documenti di una sorgente con più documenti, analizzati su richiesta
++       Più specifico dell'aggregabile generico per `Chain` di turbulence, che altrimenti
++       incapsulerebbe l'intera sorgente come un singolo elemento.
++   entry .loadable   `text.load[Tel]`: un documento con i suoi `Tel.Metadata`, analizzato dal testo man mano che arriva
++       Il testo viene transcodificato in UTF-8, l'input proprio del parser, e analizzato man
++       mano che arriva; il risultato è un `Document[Tel]` che abbina il valore alla sua
++       direttiva dell'interprete, al pragma, ai fine riga e alla continuazione. Sotto
++       `parsing.trackPositions` il documento caricato conserva il suo indice delle posizioni.
+
+@ 0 1 0 04c6c7d5853dbaba070926f2daf9ae0c
++   entry .Reader   il bordo ristretto del parser TEL consegnato a un'istanza di `Tel.Parsable`
+
+@ 0 9 0 1d5ba987f13efebc17cc33c0d4370825
++         Un'istanza di `Tel.Parsable` consuma voci composte direttamente dall'input, senza un albero
++         di documento intermedio, tramite un `Tel.Reader`. Una voce è una riga con parola chiave più il
++         suo sottoalbero: `#keyword(indent)` avanza alla voce successiva all'indentazione data
++         (consumando in modo trasparente righe vuote, commenti e intestazioni di tabulazione), ed
++         esattamente uno dei consumatori — `#atom`, `#int`, `#long`, `#boolean`, `#finishLine`,
++         `#lineAtoms`, `#skipEntry` o `#value` — deve poi prendere quella voce per intero, lasciando
++         il reader al fratello successivo. Il reader porta con sé la propria `Tactic[Tel.Error]`,
++         quindi il corpo `parse` di un'istanza non ha bisogno di alcun vocabolario di errori: un
++         input malformato interrompe tramite la tattica dell'ambiente della chiamata di lettura, e
++         `#fault` e `#absentFault` rifiutano allo stesso modo il contenuto di una voce ben formata.
+
+@ 0 51 0 1eff3824b3ff230903682422c00b70b2
++         È una capability esclusiva e con stato, come il parser che avvolge: posseduta da una
++         chiamata a `parse` per la durata di quella chiamata, e non se ne può conservare nulla in
++         seguito. Solo il percorso di lettura della libreria ne costruisce uno. I metodi a parola
++         chiave impacchettata (`#keywordWord`, `#keywordText`) e `.reveal` sono pubblici perché i
++         parser in staging vengono generati nei moduli dell'utente, non perché un'istanza debba
++         chiamarli a mano.
++     refer stratiform.Tel
++     entry .KeywordEnd   `-1`: la sentinella di `keywordWord` per la fine della regione delle voci
++     entry .KeywordOpaque   `-2`: la sentinella di `keywordWord` per una parola chiave che non si può impacchettare in otto byte
++     entry .reveal   il parser avvolto, per i forwarder inline dei parser generati
++         Non per uso manuale: esiste affinché un reader con le catture cancellate, inserito in un
++         parser in staging, possa riasserire il tipo del parser sul bordo.
++     entry #keyword   la parola chiave della voce successiva esattamente a `indent`, o `Unset` quando la regione finisce
++         Il reader resta posizionato subito dopo la parola chiave. La regione finisce a una riga
++         meno indentata, a un separatore di documento o alla fine dell'input.
++     entry #keywordWord   la parola chiave successiva impacchettata in un `Long`, per il confronto con costanti letterali
++         I byte della parola chiave impacchettati dal meno significativo (al massimo otto byte ASCII
++         stampabili); `KeywordEnd` una volta finita la regione, o `KeywordOpaque` per una parola
++         chiave che non si può impacchettare, che viene comunque consumata e identificata da
++         `#keywordText`.
++     entry #keywordText   la parola chiave a cui si è avanzati più di recente, come testo
++     entry #hasSubstance   se la voce corrente ha un atomo inline o un figlio, senza consumarla
++         Il test che un wrapper opzionale usa per far corrispondere una parola chiave nuda a un
++         valore assente.
++     entry #atom   consuma la voce e dà il testo del suo atomo primario, o `Unset` se la riga non ne porta
++         Rispecchia `Tel#primaryAtom`; i parser dei primitivi sono costruiti su di esso.
++     entry #int   consuma la voce e analizza il suo atomo primario come `Int`, o `Unset`
++         Analizzato direttamente dai byte dell'arena, senza materializzare il testo. Dopo un
++         `Unset`, `#primaryPresent` dice se c'era un atomo e `#primaryText` ne dà il testo per
++         l'errore, così che un fallimento nel percorso diretto segnali esattamente ciò che
++         segnalerebbe il percorso dell'albero.
++     entry #long   consuma la voce e analizza il suo atomo primario come `Long`, o `Unset`
++     entry #boolean   consuma la voce e analizza il suo atomo primario come `Boolean`, o `Unset`
++     entry #primaryPresent   se l'ultima lettura numerica o booleana ha trovato un atomo
++     entry #primaryText   il testo dell'atomo che l'ultima lettura numerica o booleana non ha potuto analizzare
++     entry #finishLine   consuma la riga propria della voce, lasciando i suoi figli al chiamante
++         Inclusa ogni continuazione di sorgente o letterale: il passo che precede il ciclo sui campi
++         di un record annidato un livello più in profondità.
++     entry #lineAtoms   come `#finishLine`, ma restituendo gli atomi della riga in ogni forma di presentazione
++         Per il pre-passaggio posizionale di un parser di record derivato (§19.2).
++     entry #skipEntry   salta interamente la voce: una parola chiave sconosciuta, o un campo non ripetibile ripetuto
++     entry #value   materializza una voce a `indent` come `Tel`, per un tipo di campo che ha solo un `Tel.Decodable`
++     entry #entryOrdinal   l'ordinale della voce corrente, per distinguere i tratti
++         Un parsing diretto non costruisce alcun albero, quindi un focus prende il suo tratto dal
++         reader mentre il parser è ancora sulla voce; l'ordinale dice se l'estensione registrata
++         appartiene ancora alla voce di interesse.
++     entry #keywordSpan   il tratto della parola chiave della voce corrente
++     entry #valueSpan   la sequenza di atomi inline della voce con l'ordinale dato, o vuota
++     entry #fault   solleva un `Tel.Error` per il contenuto della voce corrente, collocato al suo valore
++         Per un'istanza foglia che rifiuta una voce ben formata: prosegue con una sentinella entro un
++         confine cumulativo, esattamente come i primitivi dell'albero, collocato al valore della voce
++         o alla sua parola chiave quando non ne ha.
++     entry #absentFault   solleva un `Tel.Error` per un campo la cui parola chiave non è mai arrivata
++         Non c'è alcuna voce a cui puntare, quindi l'errore non porta alcun tratto, come accade per
++         un puntatore non risolvibile nel percorso dell'albero.
 
 @ 0 72 0 1114d90cfe4ad48907931e57797846a9
 +       Un'immagine porta sempre il suo schema composto, con la sua firma, e una sigillata porta
@@ -86,3 +351,13 @@ jiku 2 language
 +     entry #garbage   il numero di byte sotto la lunghezza allocata che nulla usa, e che una ricompattazione recupera
 +     entry #reserve   estende un'immagine aperta in scrittura in modo che abbia quel numero di byte di riserva
 +   entry .Row   un record, letto sul posto: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
+
+@ 0 5 0 07b67c1f19a302ea10c02cd463a8e8b1
++       `Inlinable.parsable[T]` genera, a tempo di compilazione, un `T is Tel.Parsable`
++       monomorfo per una case class o una somma sealed, come `Tel.Parsable.staged` ma composto
++       attraverso istanze di `Inlinable`: record annidati, raccolta delle collezioni e parser
++       personalizzati delle foglie vengono tutti resi inline in un unico parser piatto sul
++       `Tel.Reader`, senza smistamento a runtime, senza array di istanze e senza passaggi
++       intermedi tra i parser composti.
+
+% 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43

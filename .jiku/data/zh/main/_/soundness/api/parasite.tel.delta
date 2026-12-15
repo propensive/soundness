@@ -1,5 +1,15 @@
 jiku 2 language
 
+@ 0 13 0 141fe535de418745069afee1b3a0a40d
++     - `parasite.core`：一切平台中立的内容：`supervise`、`async`、`task`、`daemon`、`Task`、`Promise`、`Monitor`、`Worker`、`Probate`、`Timeout`、`Tenacity`、`retry`，`threads`、`probates`、`retryTenacities`、`supervisors` 和 `unsupervised` 这些 given，`Supervisor.Platform`、`Supervisor.Javascript` 和抽象的 `Supervisor.Pooling`，以及 `Vm` 拦截 `Shutdown` 和 `Fault`（它们需要 JVM 才会触发）。
++     - JVM 上的 `parasite.core` 增加了 `Supervisor.Virtual`（Loom 虚拟线程）、`Supervisor.Adaptive`（JVM 支持时使用虚拟线程，否则使用平台线程）和 `Supervisor.Pooled`（虚拟线程载体池）。
++     - Scala Native 上的 `parasite.core` 在平台线程之上声明同样的三个名称，因为 Native 没有 Loom：`Supervisor.Virtual` 和 `Supervisor.Adaptive` 派生平台线程，`Supervisor.Pooled` 将它们池化，这正是池化节省最多的地方。
++     - `parasite.jvm`：基于 JVM 管理 bean 的 `GarbageCollection`（`Vm.intercept[GarbageCollection]`）和 `Heap`。
+
+@ 0 3 0 1e196af956eaf6af0e2f16394a83bfbd
++     在 `Supervisor.Javascript` 下，snooze 会立即完成，因为不阻塞事件循环就无法延迟。
++     *snooze* 是闹钟上的贪睡按钮，第二次闹铃可以提前打断它；而 `sleep` 则会一觉睡到底。
+
 @ 0 40 0 058a8a72e9f976bf084f3e388606cf4c
 +   entry #promise   工作者结束时以主体结果了结的 promise
 +   entry #chain   本工作者的派生位置，后接其祖先的代码点
@@ -34,6 +44,94 @@ jiku 2 language
 +       `deliver[error]()` 和 `deliver[error](duration)` 等待工作者，然后返回其结果；或者以主体抛出的错误（重建为 `error`，对于通过主体的 `AsyncTactic` 抛出的任何错误而言这是可靠的）通过作用域中的 `Tactic[error | Async.Error]` 中止；或者抛出 `Async.Error(Cancelled)` 或 `Async.Error(Timeout)`；或者重新抛出一个真正未受检的 throwable。
 +       `Task#await` 就是以任务自己的 `Error` 类型调用它。
 
+@ 0 6 0 08d14d2d3d41859e01a1f4ef4709fbae
++       线股可以*挂起*的每一种方式都经由其监管器，因此监管器就是全部的平台接缝：针对不同执行模型的后端（例如基于 WASI 可等待集合的事件循环）就是一个由 `Threading` given 选出的 `Supervisor` 实现，parasite 中的其他任何部分都不接触平台。
++       提供的实现有 `Supervisor.Platform`、`Supervisor.Virtual`、`Supervisor.Adaptive`、`Supervisor.Pooled` 和 `Supervisor.Javascript`，每一个都是某个 `threads` given 分发的值。
+
+@ 0 11 0 03dd46c52e5775bc0efa1a7787addbe8
++   entry #name   监管器的名称，即其下每个 `Monitor#stack` 的第一段：`virtual`、`platform`，等等
++   entry #fork   在新线股上启动一个代码块，并附带一个在需要时计算线股名称的 thunk
++       名称是一个 thunk，因为计算工作者的 `stack` 要遍历整条父链，而 `Supervisor.Virtual` 从不对它求值；`Supervisor.Platform` 把它设为线程的名称。
++   entry #strand   调用方线股的身份，作为一个等待者，之后的 `Strand#unpark` 可以释放它
++   entry #park   挂起调用方线股，直到它被取消停驻，或者直到某个期限
++       `park(blocker)` 等待 `unpark`；`park(blocker, deadline)` 还会在期限（以 `System.nanoTime` 为基准）过去时返回。
++       两者都可能虚假地返回。
++   entry #sleep   让调用方线股挂起若干纳秒，没有唤醒通道
++   entry #interrupted   检查并清除调用方线股的取消中断状态
+
+@ 0 5 0 19a5ca837d97ca9d0545c30da7f4627e
++   entry .Platform   在新的平台线程上运行每个任务
++       `Supervisor.Platform.fork` 为每个任务启动一个 `java.lang.Thread`，以工作者的栈命名。
++       名为 `platform`；由 `threads.platformThreads` 选择，也是 `supervisors.globalSupervisor` 和 `unsupervised.orphanMonitor` 背后的监管器。
++       在 Scala Native 上，`Supervisor.Virtual` 和 `Supervisor.Adaptive` 也是通过它派生线程的。
+
+@ 0 7 0 1e7f93f42f4c42e90fe8c74c62a252d2
++   entry .Virtual   在虚拟线程（JVM）或平台线程（Native）上运行每个任务
++       在 JVM 上，`fork` 就是 `Thread.ofVirtual().start(…)`：一个 Loom 虚拟线程，代价低到可以大量派生，它需要 Java 21，在较旧的 JVM 上会在运行时以 `UnsupportedOperationException` 失败。
++       在没有 Loom 的 Scala Native 上，该对象以相同的名称存在，并派生平台线程，因此为 `threads.virtualThreads` 编写的代码在源代码层面是兼容的：请求的是廉价的并发，于是以可用的最廉价方式予以满足。
++       名为 `virtual`。
+
+@ 0 7 0 1bcb19a382c9eefc1f085b30bb6ec8ac
++   entry .Adaptive   JVM 支持时使用虚拟线程，否则使用平台线程
++       在 JVM 上，它用一个空操作的虚拟线程探测一次，此后若探测成功，则通过 `Supervisor.Virtual` 派生，若探测抛出 `UnsupportedOperationException`，则通过 `Supervisor.Platform` 派生；只有这种确定性的结果会被缓存，因此暂时性的失败无法把进程固定在平台线程上。
++       无法决定自己运行于哪个 JVM 的应用程序应通过 `threads.adaptiveThreads` 使用它。
++       在 Scala Native 上，它派生平台线程，与 Loom 之前的 JVM 完全一样。
++       名为 `adaptive`。
+
+@ 0 7 0 0f244a587c6cde6719b95dca97af8838
++   entry .Pooled   在可复用的载体线程池上运行任务
++       `Supervisor.Pooling` 的实例，由 `threads.pooledThreads` 选择。
++       在 JVM 上，它的载体是虚拟线程，因此阻塞其载体的任务的代价不过是一个停驻的虚拟线程；在 Scala Native 上，载体是平台线程，在那里跨任务复用线程是任务代价能够低于一次线程启动的唯一途径，因此节省得更多，而阻塞的任务会占住一个平台线程直到它继续运行。
++       名为 `pooled`。
+
+@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
++   entry .Pooling   把任务交给空闲载体线程，而不是为每个任务启动一个线程的监管器
++     detail
++         有空闲载体在等待时，`fork` 把任务交给它，只有在没有空闲载体时才启动一个新的载体；完成任务的载体会把自己停驻在空闲列表上，等待下一个任务。
++         交接的代价是几百纳秒，而线程的启动和汇合要花费几微秒，因此细粒度的扇出（每个元素一个任务，循环中的派生加汇合）不再被线程创建所主导。
+
+@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
++         该池永远不会饥饿：通过 `park` 或其他任何方式（JDK I/O、`Thread.sleep`、`synchronized` 代码块）阻塞的任务会保留其载体，下一次 `fork` 会启动另一个载体，因此最坏情况恰好是每个任务一个线程，没有固定大小，没有任务需要在其中等待的队列，也没有补偿逻辑。
++         超过 `idleLimit`（默认为 256）的空闲载体会退役，这限制了突发之后池的内存占用。
+
+@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
++         取消是一次握手：每个任务条目运行一个小型状态机，因此针对某个任务的中断会在任务已挂载时投递，或推迟到它挂载时投递，从不泄漏给在同一载体上接着运行的任务。
++         代价在于任务没有自己的线程（线程局部变量在一个载体所运行的各任务之间持续存在，线程转储显示的是载体，而 `Monitor#stack` 显示的是任务），以及在一个任务上设置的线程上下文类加载器可能被下一个任务看到，因此加载类或资源的代码应从一个已知的类加载器开始，而不是从线程的类加载器开始。
++         任务的 `Thread.currentThread` 在其整个运行期间保持稳定。
+
+@ 0 11 0 1f945e3ab80281c314b8ad5cd1e7ae0b
++         子类提供 `spawn`（如何启动载体线程），并可以覆盖 `idleLimit`；`Supervisor.Pooled` 是每个平台上的实例。
++     refer parasite.Supervisor.Pooled
++     refer parasite.threads
++     entry #active   当前正在运行任务的载体的数量
++         静止的池中没有这样的载体；不回到这一状态的池中有一个从未结束的任务。
++     entry #idling   停驻着等待任务的载体的数量
++     entry #fork   把代码块交给一个空闲载体，或者启动一个新的载体
++     entry #strand   若调用者是载体，则为调用方载体的线股，否则为当前线程的线股
++     entry #park   短暂自旋，然后停驻调用方载体，并遵从先前的 unpark 留下的许可
+
+@ 0 9 0 0e9bf27219c7575c12668850bc28e033
++   entry .Javascript   面向 JavaScript 事件循环的单线程及早模型
++       每个派生的任务都在 `fork` 时于调用方线股上运行到完成，因此这样的任务所了结的每个 promise 在任何人等待它之前就已完成，永远不需要停驻。
++       这是事件循环的模型，事件循环没有阻塞并恢复的原语，不过它在任何平台上的运行方式都完全相同。
++       它的上限是单线程的结构化并发：没有并行，也没有交错，因此等待一个尚无已完成任务了结的 promise（一个永远不会结束的等待）会引发 panic 而不是死锁，`sleep` 和 `snooze` 立即完成，`interrupted()` 总是 `false`。
++       名为 `javascript`；由 `threads.javascriptThreads` 选择。
+
+% 0 5 0 17a771a226aab7a202c2eb765d82b8a9
+
+% 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
+
+@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
++ entry .ThreadSupervisor   每个 JVM 和 Native 监管器共用的、以线程为基础的挂起原语
++     一个 `Supervisor`，其 `strand()` 是包装为 `Strand.Threaded` 的当前 `Thread`，其 `park` 是 `LockSupport.park` 和 `parkNanos`，其 `interrupted()` 是 `Thread.interrupted()`，其 `sleep` 反复停驻直到期限（因为 `parkNanos` 可能提前返回，可能是虚假唤醒，也可能是由于先前的 `unpark` 留下的许可），只有在线程被中断时才会提前停止。
++     只有 `name` 和 `fork` 留给子类实现。
++     它不导出到 `soundness` 总括包：自定义的基于线程的监管器应扩展 `parasite.ThreadSupervisor`。
+
+@ 0 4 0 098497949e6ecc8a14f0794f99bd12d5
++   entry .Eager   在 `Supervisor.Javascript` 下于派生时运行到完成的任务的线股
++       中断、汇合和取消停驻它都什么也不做：按其构造，没有正在运行的东西可以取消、等待或唤醒。
++   entry .Threaded   基于 `java.lang.Thread` 的线股
+
 @ 0 5 0 1dc17da76005e2130e67395d49b65b6a
 +       任务可以组合：`map` 和 `bind` 从一个任务派生出另一个，`List[Task[result]]` 的 `sequence` 是一个按顺序给出其全部结果的任务，集合的 `race()` 给出第一个结果并取消其余任务。
 +       任务句柄是一种捕获其监视器的共享能力，因此它不能离开派生它的那个 `supervise` 代码块。
@@ -53,3 +151,25 @@ jiku 2 language
 +       `List[Task[result]]` 上的扩展方法：`tasks.sequence` 是一个依次汇合每个任务并产生顺序相同的 `List[result]` 的任务，因此结果的顺序不说明完成的顺序；这些任务本来就在并行运行。
 +       被取消或失败的成员会在该序列的 `await` 处抛出错误。
 +       需要 `Monitor` 和 `Probate.Shared`。
+
+@ 0 11 0 126f6430a51718fb1f7969f991c22792
++   entry .platformThreads   每个任务都在一个新的平台线程上：`Supervisor.Platform`
++   entry .virtualThreads   每个任务都在一个虚拟线程上：`Supervisor.Virtual`
++       需要 Java 21，在更旧的 JVM 上会在运行时失败；在没有 Loom 的 Scala Native 上派生平台线程。
++   entry .adaptiveThreads   JVM 支持时使用虚拟线程，否则使用平台线程：`Supervisor.Adaptive`
++   entry .pooledThreads   任务运行在可复用的载体线程上：`Supervisor.Pooled`
++       用于细粒度的扇出，此时每个任务启动一个线程的开销会占主导；任务没有自己的线程，因此线程局部变量会在同一载体运行的各个任务之间保留。
++   entry .javascriptThreads   任务在派生时及早运行，在单一线股上：`Supervisor.Javascript`
++       Scala.js 的模型，带有单一线股的局限：没有交错执行，睡眠瞬间完成，而在任何已完成任务都无法结束的等待上会引发 panic。
+
+@ 0 4 0 1e61f6cdca4f9d4701614c4bc81fce76
++       一个包含 `globalSupervisor` 的对象，这是一个 `Supervisor` given，供直接需要监管器值而不是 `Threading` 的代码使用。
++       它的 given 是能力，因此访问其中之一的公共定义要声明 `uses parasite.supervisors`。
++   entry .globalSupervisor   `Supervisor.Platform`，作为 `Supervisor` given
+
+@ 0 4 0 12be2c833083eec21fd24db173821dfc
++       一个刻意设计、需显式导入的逃生舱口，用于不可能存在监管作用域的调用处——守护进程的生命周期、进程生命周期内的等待：`orphanMonitor` 是基于 `Supervisor.Platform` 的 `Root`，它停驻调用方平台线程，不监管任何东西。
++       只要阻塞区域已经有作用域，就应优先使用 `supervise`。
+
+@ 0 1 0 10fb16dbd6ac12af164be22c901d3f9f
++   entry .orphanMonitor   基于 `Supervisor.Platform` 的、没有作用域的根 `Monitor`

@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 1597be2f3d1959d113ff50fa1037c1b4
++         Sem uma, o erro de compilação diz _this operation uses an algorithm whose status is
++         "legacy use" or worse; import a permit (e.g. `cryptoPermits.permitLegacyCrypto` to
++         process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it_.
++     refer gastronomy.Permit
++     refer gastronomy.cryptoPermits
++     entry .acceptable   `Permit.Processing[Concession.Acceptable]`, sempre em âmbito

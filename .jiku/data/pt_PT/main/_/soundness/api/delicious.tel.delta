@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 3 0 1ca8c074a558880e1b03e4feefb27701
++   entry .Kind   a categoria do que um placeholder substituiu
++     detail
++         `Placeholder.Kind(text)` lê uma categoria a partir do seu nome de transmissão:
+
+@ 0 12 0 082d2d0d1bb42fcc055377366d18664d
++         ```tabular
++         column  Caso
++         column  Nome de transmissão
++         column  Substituído
++         row  `LocalType`  `local-type`  uma definição de tipo local à compilação
++         row  `LocalTerm`  `local-term`  uma definição de termo local à compilação
++         row  `Error`  `error`  um tipo de erro
++         row  `Typevar`  `typevar`  uma variável de tipo não instanciada
++         row  `Skolem`  `skolem`  um skolem
++         row  `Other(kind)`  qualquer outro  uma categoria que esta biblioteca não conhece, mantendo o texto do compilador
++         ```
++     entry .apply   uma categoria a partir do seu nome de transmissão, com um nome desconhecido mantido como `Other`
+
+@ 0 3 0 0b9c93cc575fb7010bcc17c668e5831b
++   entry #imports   um `Syntax.Imports` para renderizar em relação a este classpath, com os `export`s resolvidos
++       `reifier.imports(designators, direct)` é `Syntax.Imports.resolve` sob o contexto do reifier: um
++       `Syntax.Imports` cujos âmbitos curinga são `designators` e cujos nomes importados diretamente são
+
+@ 0 2 0 0c4203adf20da2e20ab395a383a2b4bd
++       pelo seu nome-folha, `Json`, como o utilizador o escreveria, ao passo que um `Syntax.Imports`
++       construído à mão renderiza-o qualificado. Um âmbito que não declara exports, ou que não
+
+@ 0 2 0 09e5b8df06f6b34c03bfe358e71ee5ca
++     `Syntax.Imports` em âmbito, de modo que `List[Int]` aparece como `List[Int]` sob um import de
++     `scala.*` e como `scala.collection.immutable.List[scala.Int]` sob `Syntax.Imports.empty` — e cada

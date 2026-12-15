@@ -4,3 +4,18 @@ jiku 2 language
 + entry .Chain   不透明な遅延シーケンス `proscenium.Chain`。コンパニオンは安定した値として
 +     `type Chain[+element] = proscenium.Chain[element]` と `val Chain = proscenium.Chain`：Proscenium 独自の遅延シーケンスであり、`List` と同じ理由で別名と安定した `val` として転送される。
 +     その遅延的な `keep` と `skip` はコンパニオンにあり、アンブレラ自身の `keep` と `skip` は、`Chain` のレシーバがそれでもそちらに届くような形になっている。
+
+@ 0 6 0 18d85e4c9a2701d01bbadc158cc24813
++ entry .dispose   `handle.dispose()`：Wasm にコンパイルされたコードで WIT のリソースハンドルを解放する
++     `xenophile.Wasm.Handle` へのインラインの拡張であり、xenophile の `wasm` コンポーネントにのみある。
++     `Wasm.Invoke.dispose` に展開され、これはリソースの `[resource-drop]` の Component Model のインポートを出力する。`invoke` と同様に普通の `inline` なので、インポートは下流の Wasm にリンクされる呼び出し位置で実体化する。
++     プログラムは、得たハンドルを使い終えたらすべて破棄すべきであり、典型的には `finally` の中で行う。
+
+@ 0 4 0 0a3ae6cc5638d11c08f5173574663657
++ entry .supervisors   parasite のグローバルなスーパーバイザー。名前でインポートする given として
++     `parasite.supervisors.globalSupervisor` を転送するオブジェクトであり、`Supervisor.Platform` を `Supervisor` の given として与える。`Threading` ではなくスーパーバイザーを直接必要とするコードのためのものである。
+
+@ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
++       アンブレラの `httpServers` 選択パッケージである。`tcp"8080".serve[Http]` にどのサーバーが応えるかは、これらの一つを名前でインポートすることで選ぶ。
++       合成されたエクスポートのフォワーダーは given のキャプチャアノテーション付きの細分化された型を失うので、四つすべてが `scintillate.httpServers` への手書きのフォワーダーとしてここで宣言されている。
++       それぞれ 80、443、8080、8000 のいずれかのポートに対する `scintillate.httpServers.HttpdFor[port]` と型付けされ、与えられた `Tactic[Httpd.Error]` と `Monitor` をキャプチャし、スコープに `Probate`、`Httpd.Event is Loggable`、`Httpd.ErrorPage` を必要とする。

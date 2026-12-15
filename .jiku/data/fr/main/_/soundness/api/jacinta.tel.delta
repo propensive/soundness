@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 7 0 084abd69a0e99f850c31206832f463d7
++     Au-delà de la conversion, la bibliothèque offre `JsonPointer` (les chemins de la RFC 6901,
++     écrits avec `jp"…"`), la position dans le code source de chaque valeur lorsque
++     `parsing.trackPositions` est dans la portée (`locate` et `locateKey`), l'accès dynamique
++     aux champs (`json.name`), autorisé par `dynamicAccess.dynamicJson` ou un bloc
++     `dynamically[Json]`, des lentilles et des optiques sur les documents
++     (`json.lens(_.a.b = …)`, avec `Each` et `Filter` du package `optics`), un `Json.NumberMode` qui
++     décide du sort d'un nombre trop long pour un `Long` ou un `Double`, et `Json.Provider`, qui
++     lit un document JSON Schema pendant la compilation du code et produit des enregistrements
++     typés à partir du JSON qui lui correspond.
+
+@ 0 14 0 18ae128b9efe969b15649a859c2527bd
++     - `jacinta.core` — `Json` et tout ce qui précède ; `JsonPointer`, `Json.NumberMode`,
++       `Inlinable`, les interpolateurs `j"…"` et `jp"…"`, et les packages de choix
++       `formatting`, `numberModes`, `optionalityOptions`, `discriminables`, `dynamicAccess` et
++       `conversions`. Se compile pour la JVM, Scala.js et Scala Native.
++     - `jacinta.schema` — `JsonSchema`, un document JSON Schema dérivé d'un type Scala ou lu
++       depuis du JSON ; `verify`, qui vérifie un `Json` par rapport au schéma d'un type et le
++       renvoie typé, de sorte que ses champs se parcourent avec vérification à la compilation ;
++       et l'annotation `@memo`.
++     - `jacinta.http` — JVM uniquement : les packages `postables`, `servables` et
++       `construables`, qui envoient un `Json` comme corps de requête `application/json`, en
++       servent un comme réponse, et lisent le corps JSON d'une API comme un `Json`.
++     - `jacinta.time` — les packages `encodables`, `decodables` et `parsables`, qui
++       représentent les `Instant` et `Duration` d'aviation en nombres entiers de millisecondes.
++     - `jacinta.staged` — `InlinableStager`, la machinerie de compilation qui permet d'évaluer
++       un `Inlinable` écrit par l'utilisateur pendant qu'un analyseur généré est inséré par
++       splice ; rien n'y est appelé à la main.
+
+% 0 1 0 1c174a06f50eb4071ac26f5283fbc0a3
+
+@ 0 4 0 06c6636bdbbe1992048c6ccc560e7bb1
++     detail
++         Un nombre d'environ quinze chiffres au plus s'analyse en `Long` ou en `Double` ; un nombre
++         plus long devient un `Bcd` (tous les chiffres conservés) sous le `Json.NumberMode` par défaut.
++         La forme `Int` est un petit décimal codé en binaire *compacté*, d'au plus sept quartets,
++         et non un entier ; c'est pourquoi `Json(int)` élargit un `Int` en `Long` au lieu de le
++         stocker brut.
+
+@ 0 4 0 19899fef3e2ce71a1cf8b513a63324ff
++       detail
++           Quatre surcharges, chacune prenant le `Json.NumberMode` dans la portée et levant
++           `Parse.Error` : sur une seule `Data` ou un `Iterator[Data]` consommé, chacune avec ou
++           sans `holes`, qui admet les marqueurs de trous de l'interpolateur `j"…"`. Le moteur
++           sous-jacent de `read[Json]` ; la lecture publique passe par les instances `Aggregable`.
+
+@ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
++   entry .NumberMode
++     info
++         ce que devient un nombre JSON trop long pour le chemin rapide de l'analyseur
+
+% 1 1 0 02111145f2e99420098cb7c19b903ee9
+
+@ 0 3 0 0f74032edbd90c0808775e1563a65e87
++         Un nombre d'environ quinze chiffres au plus est décodé de la même façon quel que soit le
++         mode, en `Long` ou en `Double`. Le mode décide du reste, et c'est un given choisi en
++         important par son nom l'un de ceux du package `numberModes` ; `.default` est `Full`.
+
+@ 0 8 0 01d4484cc45c1c8f140a40265a07ccb1
++         `Full` conserve chaque chiffre, en les accumulant sous forme de décimal codé en binaire
++         (`Bcd`) au prix d'une allocation pour ce nombre : c'est le défaut, car perdre des chiffres
++         silencieusement n'est pas le bon comportement par défaut. `Double` abandonne le
++         dépassement et calcule un `Double` IEEE-754 à partir des premiers chiffres — ce que font
++         Jawn, Circe, Jsoniter et Jackson — pour une comparaison de débit à armes égales, ou pour
++         des données dont on sait qu'elles restent dans la plage d'un double. `Bcd` abandonne lui
++         aussi le dépassement mais émet l'accumulateur compacté brut comme `Long`, sans aucune
++         allocation : le `Long` porte des quartets BCD plutôt que la valeur du nombre, et ces
++         nombres doivent donc être traités comme opaques.
+
+% 2 1 0 16e8c5c2a1b92bc404b826d1fe854f21
+
+% 0 1 0 166c95347bd0f3d8079509cd45388f09
+
+% 1 1 0 13a6c69482bdef6a1d8bf0fef2701859
+
+% 2 1 0 1aaee78f93ae6fa819653605d0b46ffe
+
+% 3 1 0 081668b0128d1baf10a7412fdf384973
+
+% 0 1 0 0a32be13613840691d08a5ee7b964498
+
+% 0 1 0 1a0da4f761dee53c1fe0e5956e73d826
+
+% 0 1 0 1c99ab9dcc35ceba0c61b5850a509c32
+
+% 1 1 0 1adc26903dc6dbb50cefa80616f85771
+
+% 2 1 0 022534e495fa41d311675933b9d6c759
+
+% 3 1 0 12a31e8e1465a841198dad6b2f6f1957
+
+% 0 1 0 02a5e58184c3bafe057b54177d2e3158
+
+% 0 1 0 0bcb411ebb24ae7b18050cc9352efeb8
+
+% 1 1 0 120626eed5635ef50992cf10e2405349
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+% 0 1 0 1401315ff328290e1f0a0a2e020afa3e
+
+@ 0 1 0 1a1267a8587df6070d33be878a4d7a2e
++     entry .default
++       info
++           le mode dans la portée quand aucun n'est importé : `Full`
+
+@ 0 3 0 119a24f2f47f21921b29da5d569d92db
++   detail
++       `export hypotenuse.Bcd`. Un nombre ayant plus de chiffres que ne peut en contenir un
++       `Long` ou un `Double` s'analyse en `Bcd` sous le `Json.NumberMode` par défaut, et
++       `Json.Ast.bcd` lit tout nombre sous cette forme. Sa propre page se trouve dans le package
++       `hypotenuse`.
+
+@ 0 1 0 1765879ee665c91f14ec2d98769f6625
++ entry .numberModes
++   info
++       les trois `Json.NumberMode`, chacun un given à importer par son nom
+
+@ 0 3 0 195fc6b83900e3411e0deb37fa645673
++   detail
++       Comment s'analyse un nombre trop long pour un `Long` ou un `Double` : voir `Json.NumberMode`.
++       Sans import, le défaut est `fullNumberMode`.
+
+@ 0 7 0 09cee1f4520e46681bc769fdcdea1850
++       Ce qu'il produit est un `Json.Ast` : une `String`, un `Long`, un `Double`, un `Bcd` (pour
++       les nombres de plus de quinze chiffres, selon ce que dit le `Json.NumberMode` dans la portée),
++       `true`/`false`, `Json.JsonNull`, un `Array[Any]` pour un objet ou un tableau mixte, et un
++       `Array[Int]` ou `Array[Long]` compacté pour un tableau composé uniquement de petits
++       nombres, qui se décode vers les mêmes valeurs que la forme boxée mais ne coûte qu'une
++       allocation. Les clés d'objet d'au plus seize octets ASCII sont internées via un cache par
++       thread, de sorte qu'une forme d'enregistrement répétée d'un document à l'autre réutilise
++       ses chaînes de clés.
+
+% 0 1 0 1efa772a329f60af05dcc3c855f4b29f

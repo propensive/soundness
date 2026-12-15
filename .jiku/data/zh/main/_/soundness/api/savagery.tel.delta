@@ -1,0 +1,64 @@
+jiku 2 language
+
+% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
+
+@ 0 7 0 19348d214a9ab58b183e0739500bd495
++     图形有 `Svg.Rectangle`、`Svg.Ellipse`（以及创建椭圆的 `Svg.Circle`）、`Svg.Outline`、`Svg.Polyline`、`Svg.Lettering` 和 `Svg.Group`，它们都是 `Svg.Figure`；每个图形都可以携带一个 `id`（一个 `Svg.Id`）、一个带类型的 CSS `style` 和一个 `transforms` 列表。
++     `Svg.Lettering` 的 `font` 是 `Font in Web`，只有当某个字体族在作用域中有供给时它才存在，因此携带文本的 `Svg` 也携带使该字体族可用的 `@font-face`。
++     定义是 `Svg.Def`——由 `Svg.Stop` 组成的 `Svg.LinearGradient`——而 `Svg` 把定义和图形与尺寸、`unit` 和 `viewBox` 组装在一起。
+
+% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+
+@ 0 2 0 129ff604f4126afd0f54ad29d9174b4c
++         `Svg.LinearGradient(id, stops*)`，其中每个 `Svg.Stop` 是 `[0, 1]` 中的一个偏移量和任意 `Chromatic` 类型的一种颜色。
++         解析得到的渐变具有 `Color in Srgb` 色标。
+
+% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+
+% 0 1 0 19e587a7f1c6d8910b3282c007398da0
+
+@ 0 4 0 05d4032272422569038d770a94deb22e
++         `Ellipse(center, xRadius, yRadius, angle, transforms = Nil, style = Unset, id = Unset)`。
++         `angle` 保存在值上，但尚未写入元素：椭圆以 `cx`、`cy`、`rx` 和 `ry` 渲染（当 `#circle` 为真时，以 `r` 渲染为 `<circle>`）。
++         `Svg.Circle` 创建半径相等、角度为零的椭圆，解析得到的 `<circle>` 也是 `Ellipse`。
+
+% 0 1 0 1e2e637ec21b47330c1f2af10273408f
+
+@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
++   entry .Circle   创建半径相等的 `Ellipse`：一个 `<circle>`
++     detail
++         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` 是两个半径都等于该半径、角度为零的 `Svg.Ellipse`。
++         不存在 `Svg.Circle` 类型：对图形的匹配看到的是 `circle` 为真的 `Svg.Ellipse`。
+
+% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
+
+@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
++         Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
++         Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
++         ```
++     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`：该半径的椭圆
+
+@ 0 1 0 041f6ee14b254fcc09baa47bc1128793
++   entry .Stop   渐变的色标：`[0, 1]` 中的偏移量和任意 `Chromatic` 类型的颜色
+
+% 1 1 0 028a353d0849c6ce0501623f21fa9d39
+
+@ 0 4 0 0770b2438995153c10af3c584ed87204
++         `Svg.Stop(offset, color)`，其中偏移量是 cardinality 的 `0.0 ~ 1.0`——一个有界数，因此超出范围的偏移量无法编译——颜色可以是任何具有 `Chromatic` 实例的类型，例如 `WebColors` 值或 `Srgb`。
++         以 `stop.in[Xml]` 渲染时，颜色为六位十六进制数字。
+
+% 2 2 0 105e74a827aac3ff16bb78bdff518868
+
+@ 0 1 0 00e4d92fb138a71e17484b0c773c2f01
++         Stop(0.25, WebColors.White).in[Xml].show   // <stop offset="0.25" stop-color="#ffffff"/>
+
+% 1 1 0 17d5b2409cb8aac913d51140650f3ef1
+
+% 0 1 0 06e140bf460ac1bb139f3ae05a9657cf
+
+@ 0 6 0 1e69b519f5b7e88e0a88430b57586c02
++     entry .encodable   颜色为 `#rrggbb` 的 `<stop>` 元素，形如 `stop.in[Xml]`
++         以 `stop <: Stop[color]` 为界，而不是作用于一个裸类型参数，因此它比 xylophone 的兜底 XML 编码器更具体。
++     entry #offset   色标在渐变上的位置，从 `0.0` 到 `1.0`
++     entry #color   颜色
++     entry #chromatic   颜色类型的 `Chromatic` 实例，在构造时捕获

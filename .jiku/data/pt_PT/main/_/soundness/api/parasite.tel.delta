@@ -1,7 +1,70 @@
 jiku 2 language
 
+@ 0 2 0 064f4d1891009e4b000fda7b461d903c
++       plataforma, já que o Native não tem Loom: `Supervisor.Virtual` e `Supervisor.Adaptive`
++       fazem fork de threads de plataforma, e `Supervisor.Pooled` reúne-as num pool, que é onde o
+
 @ 0 1 0 0adf63b1bc29a8dc00605bc7849f8a41
 +   entry #relent   um ponto de cancelamento: regressa imediatamente, ou lança `InterruptedException` se o worker for cancelado
+
+@ 0 1 0 19fad06d13a4adbd0f474e41a3bd4069
++       e o `Supervisor.Virtual` nunca o avalia; o `Supervisor.Platform` define-o como o nome da
+
+% 0 6 0 1ff99987f7c47189036d7e2080676e70
+
+@ 0 7 0 1ab44001d64900ac157e015adf513a4d
++   entry .Pooled   executa tarefas num pool de threads portadoras reutilizáveis
++       A instância de `Supervisor.Pooling`, selecionada por `threads.pooledThreads`. Na JVM, as suas
++       portadoras são threads virtuais, então uma tarefa que bloqueia a sua portadora não custa mais
++       do que uma thread virtual estacionada; no Scala Native, são threads de plataforma, onde
++       reutilizar uma thread entre tarefas é a única maneira de uma tarefa custar menos do que o
++       início de uma thread, então a economia é ainda maior, e uma tarefa que bloqueia retém uma
++       thread de plataforma até continuar. Chama-se `pooled`.
+
+@ 0 8 0 057b21228c0f6f231b7709a9bba05f05
++   entry .Pooling   um supervisor que entrega tarefas a threads portadoras ociosas, em vez de iniciar uma por tarefa
++     detail
++         `fork` entrega a tarefa a uma portadora ociosa quando há uma esperando, e só inicia uma
++         portadora nova quando não há nenhuma; uma portadora que termina uma tarefa estaciona-se
++         na lista de ociosas à espera da próxima. A entrega custa algumas centenas de
++         nanossegundos, onde o início e o join de uma thread custam alguns microssegundos, então o
++         fan-out de granularidade fina — uma tarefa por elemento, um criar-e-fazer-join num laço —
++         deixa de ser dominado pela criação de threads.
+
+@ 0 6 0 0649f63191e0a3760784d38616c3febf
++         O pool nunca passa fome: uma tarefa que bloqueia, por `park` ou de qualquer outra forma
++         (E/S do JDK, `Thread.sleep`, um bloco `synchronized`), fica com a sua portadora e o
++         próximo `fork` inicia outra, então o pior caso é exatamente uma thread por tarefa, sem
++         tamanho fixo, sem fila na qual as tarefas esperam e sem lógica de compensação.
++         Portadoras ociosas acima de `idleLimit` (256 por omissão) aposentam-se, o que limita a
++         memória do pool depois de um pico.
+
+@ 0 9 0 0f8bd2c9662c57a217bbadf1f1c3e627
++         O cancelamento é um aperto de mão: cada entrada de tarefa executa uma pequena máquina de
++         estados, então uma interrupção dirigida a uma tarefa é entregue enquanto ela está montada
++         ou adiada até à sua montagem, e nunca vaza para a tarefa que executa em seguida na mesma
++         portadora. Os custos são que uma tarefa não tem thread própria — as thread-locals
++         persistem entre as tarefas que uma portadora executa, e um dump de threads mostra
++         portadoras onde `Monitor#stack` mostra tarefas — e que um classloader de contexto de
++         thread definido numa tarefa pode ser visto pela seguinte, então código que carrega
++         classes ou recursos deve partir de um classloader conhecido, e não do da thread. O
++         `Thread.currentThread` de uma tarefa é estável durante toda a sua duração.
+
+@ 0 11 0 01a0db657c0283fc0640cc0a30010edb
++     refer parasite.Supervisor.Pooled
++     refer parasite.threads
++     entry #active   o número de portadoras executando uma tarefa no momento
++         Um pool em repouso não tem nenhuma; um que não volta a esse estado tem uma tarefa que
++         nunca terminou.
++     entry #idling   o número de portadoras estacionadas à espera de uma tarefa
++     entry #fork   entrega o bloco a uma portadora ociosa, ou inicia uma nova
++     entry #strand   o fio da portadora que chama, se quem chama é uma portadora, ou senão o da thread atual
++     entry #park   gira brevemente e então estaciona a portadora que chama, respeitando uma autorização deixada por um unpark anterior
+
+% 0 5 0 17a771a226aab7a202c2eb765d82b8a9
+
+@ 0 1 0 0637ba8529d3d23d18c9d2faf4640da3
++   entry .Eager   o fio de uma tarefa que executou até ao fim no seu fork, sob o `Supervisor.Javascript`
 
 @ 0 4 0 1290dbdaf505b22c13fc5601a66493d4
 +       `race()` de uma coleção é o primeiro resultado, com as demais canceladas. O handle de uma
@@ -14,3 +77,6 @@ jiku 2 language
 +       Uma `mercator.Monad` não poderia registar o que uma tarefa captura, e uma tarefa composta
 +       por meio de uma poderia sair do seu supervisor. Com isto no âmbito, `tasks.sequence` é o
 +       `.sequence` abaixo, e não o do mercator.
+
+@ 0 1 0 07d19a1a5b4928ff0f07e99c41ed9e8a
++   entry .orphanMonitor   um `Monitor` raiz sem âmbito, sobre `Supervisor.Platform`

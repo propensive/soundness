@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 5 0 1faf08e37da6708b0db0222b40e2cbf8
++   detail
++       `Drive('C')` est la racine `C:\`. C'est une `Root` serpentine dont le plan est `Windows`, si
++       bien que `Drive('C') / "Windows"` est un chemin Windows, et c'est ce que
++       `Windows.eradicable` décode au début de `C:\…`. Deux lecteurs sont égaux lorsque leurs
++       lettres le sont. Le compagnon définit `Drive.C` et `Drive.D` comme les deux lecteurs les
++       plus courants.
+
+% 0 1 0 18c51b9aaf7727501529846b3ae6f6e0
+
+@ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
++   entry .apply   `Drive(letter)` : le lecteur portant cette lettre
++   entry .unapply   filtre un lecteur, en extrayant sa lettre
++   entry .D   le lecteur `D:\`, sous la forme `Drive('D')`
++   entry .submissible   permet à un `Drive` d'être la racine d'un `Path on Windows` construit avec `/`
++   entry #letter   la lettre du lecteur
++   entry #Plane   le plan dont un lecteur est la racine : `Windows`
+
+% 0 1 0 0a08aca33d82473b0d306aecadd3786d
+
+@ 0 3 0 01343dfbe92c82c91b72379a1f67a9ce
++       `path.create[Ram](Ram.Flag.Size(n))` crée un nouveau fichier d'exactement cette taille,
++       projeté en lecture-écriture pour la portée et supprimé si la portée échoue ; la taille est
++       obligatoire, puisqu'une projection vide est inutile.
+
+% 0 1 0 1c876974c2af61841657bde06dcd5443
+
+@ 0 3 0 17a24e27c5ad5c4e03484a433b4f1fef
++     entry #open   projette le fichier pour la portée et exécute le bloc avec un `RamHandle`
++   entry .openable   `path.open[Ram](…)` pour tout chemin de plateforme, qui requiert une `Tactic[Io.Error]`
++   entry .RamCreatable   l'instance `Creatable` derrière `path.create[Ram](Ram.Flag.Size(n), flags*)`
+
+@ 0 6 0 0bb9632ae7ffbca01bddb3141bc0530e
++     detail
++         Créer un fichier projeté requiert sa taille d'emblée, si bien que `Ram.Flag.Size(n)` doit
++         figurer parmi les indicateurs à côté d'éventuels `CreateFlag`. Dans `galilei.jvm`.
++     entry .Size   `Ram.Flag.Size(bytes)` : la taille du fichier à créer et à projeter
++       entry #bytes   la taille en octets

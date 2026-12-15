@@ -16,3 +16,17 @@ jiku 2 language
 % 0 1 0 04c9d2b4b690ea8100d3dcf64c26124b
 
 % 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
+
+@ 0 12 0 061d35b78f9675da1c2f059cdce20f2b
++         인터페이스는 보통 손으로 입력하지 않고, 컴포넌트가 링크된 WIT 월드에서 읽습니다.
++         xenophile의 `Wit.Dialect.worlds(wit)(name)`은 `exports`와 `imports`를 그대로 넘길 수
++         있는 월드를 주며, anthology의 OCI 경계와 저장소 자체의 Wasm 종단 간 패키저
++         (`tests/wasm/packager`)는 이렇게 해서 wasmtime과 `wasmtime serve`에서 실행하는
++         아티팩트를 만듭니다. 바이트는 결코 파싱되지 않습니다. 임의의 페이로드도 실제
++         컴포넌트와 똑같이 패키징됩니다.
++     entry .dataOpenable   `data.open[Image]()` 뒤의 given: 메모리 내 바이트를 OCI 아카이브로 엶
++         컴패니언에 있는 given이므로 임포트 없이 해석됩니다. `Image.DataOpenable`을 제공하며,
++         스코프에 `Tactic[Oci.Error]`, `Tactic[Tar.Error]`, `Tactic[Truncation.Error]`가
++         필요하고 이를 캡처합니다. 파일 시스템 *경로*를 여는 것은 JVM 소스 세트의
++         `imagePathOpenable`입니다.
++     entry .Config   OCI 이미지 구성 문서: 플랫폼, rootfs diff_id 체인, 실행 구성, 이력

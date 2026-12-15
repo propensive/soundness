@@ -1,0 +1,141 @@
+jiku 2 language
+
+@ 0 6 0 04ad430f0a7014f8084a3f992afc4040
++     - `exegesis.core` — semua yang di atas: `Lsp`, ketujuh trait transmisi, `Lsp.Sessional`,
++       `rewrite`, dan `upstream`. Hanya JVM (bergantung pada `obligatory.json`, yang tidak memiliki
++       build Scala.js).
++     - `exegesis.demo` — `DemoLspServer` dan `DemoLspProxy`, dua program lengkap dalam idiom
++       daemon residen (`cli`/`execute` milik ethereal), yang satu sebuah language server minimal
++       dan yang lain sebuah proksi yang meluncurkan server yang dinamai oleh argumennya.
+
+@ 0 5 0 03e4a360db4f13a20e0a72dfa3b93e77
++     `Lsp`, `rewrite`, dan `upstream` diekspor ke payung `soundness`. Trait
++     transmisi dan demo tidak, dan dicapai dengan `import exegesis.*`. Given yang dibutuhkan
++     sebuah sesi — `Lsp.Listener.quiet`, `Lsp.Observer.silent`, dan `Lsp.Server.sessional` —
++     berada di objek pendamping subjeknya, sehingga tidak ada yang diimpor berdasarkan nama;
++     listener atau observer buatan sendiri diikat sebagai `given` lokal dan mengungguli mereka.
+
+% 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
+
+@ 0 7 0 19161085497950a9168c58ec73603692
++         Output standar sebuah server adalah transmisinya, sehingga server tidak dapat mencetak
++         log dari apa yang dipertukarkannya; sebagai gantinya, sebuah observer melihat setiap
++         pesan, sebagai body JSON yang membawanya — pesan masuk sebelum diurai, sehingga pesan
++         yang gagal didekode juga teramati, dan pesan keluar sebelum di-frame, sehingga kedua arah
++         terbaca serupa. `listen`, `proxy`, dan `Lsp.Sessional` menerima sebuah observer. Kedua
++         metodenya abstrak, dan observer dipanggil dari tugas penulis dan tugas pembaca
++         sekaligus, sehingga implementasinya harus aman dipanggil dari dua thread.
+
+@ 0 7 0 175ed90b003d164707c91c3bb3a7676d
++         `Observer.Silent` adalah bawaannya, dan `Observer.silent` menyediakannya secara
++         kontekstual kepada sebuah sesi.
++     entry .Silent   observer yang tidak melakukan apa-apa, sebagai nilai murni
++     entry .silent   given yang menyediakan `Silent` kepada sebuah `Lsp.Sessional`; dalam cakupan implisit
++     entry #received   dipanggil dengan setiap pesan yang dibaca dari transmisi, sebelum diurai
++     entry #sent   dipanggil dengan setiap pesan yang ditulis, sebagai body terkodekannya, sebelum di-frame
++   entry .Listener   apa yang dilakukan klien dengan pesan yang dikirim server tanpa diminta
+
+% 0 1 0 1d166e8a1e505c9c040bb44f1217ba6a
+
+@ 0 12 0 1e7543d04ba595e50150d02b6105926f
++     entry .apply   server yang diluncurkan sebagai subproses: `Lsp.Server(command)`
++     entry .streams   server yang sudah berjalan di balik sebuah stream input dan sebuah stream output
++         Stream mana yang mana dilihat dari sudut pandang proses ini: `input` adalah apa yang
++         ditulis server, `output` apa yang dibacanya.
++     entry .sessional   given yang membuka sesi dengan sebuah `Server`; dalam cakupan implisit
++         Sebuah `Lsp.Sessional`, yang dibangun dari konteks: ia membutuhkan `Monitor`, `Probate`,
++         `Diagnostics`, `WorkingDirectory`, dan `Environment` (untuk meluncurkan subproses),
++         sebuah `Tactic[Lsp.Error]`, serta `Listener^` dan `Observer^` — yang quiet dan silent
++         kecuali ada given buatan sendiri dalam cakupan. Listener atau observer disediakan dengan
++         mengikatnya sebagai given, tidak pernah dengan meneruskannya: instans yang meng-capture
++         monitor sesi tidak dapat diikat ke sebuah nama di lokasi penggunaan.
++   entry .proxy   melayani editor melalui stdio sambil meneruskan segalanya ke server upstream
+
+@ 0 6 0 1e5b1865a9f9f76d0a424715531a3d50
++         Metode-metode transmisi — `` `textDocument/publishDiagnostics` ``,
++         `` `window/showMessage` ``, `` `window/logMessage` ``, `` `telemetry/event` ``,
++         `` `$/logTrace` ``, `` `$/progress` ``, dan `` `$/cancelRequest` `` — adalah permukaan
++         `@rpc` yang diimplementasikan oleh proksi hasil generasi; metode-metode bernama
++         membungkusnya dengan bawaan yang lazim (tanpa versi, tingkat `Info` dan `Log`, tanpa trace
++         verbose). Klien yang *menerima* pesan-pesan ini — pembaca milik `Lsp.Sessional` —
++         men-dispatch trait yang sama ke sebuah `Lsp.Listener`.
+
+@ 0 6 0 16c4ff9eb6b389a9033f49762879a794
++         Di sisi klien, permintaan-permintaan `Connection` memunculkannya untuk respons galat,
++         dengan alasan yang dipulihkan `.reason` dari kode transmisinya, dan `Lsp.Sessional`
++         memunculkan `Unstarted` bila perintah server tidak dapat di-fork. Membuatnya membutuhkan
++         `Diagnostics` dalam cakupan, seperti setiap galat fulminate.
++     entry .Reason   mengapa operasi itu gagal, masing-masing dengan `code` transmisi JSON-RPC-nya dan `number`-nya
++         Sebelas alasan di atas. `code` adalah kode transmisi, `number` adalah sub-nomor dari galat
+
+@ 0 1 0 0c1b9229957bf3d702a69cc0971110d4
++   entry .Sessional   instans `Sessional` yang membuka sesi dengan sebuah `Lsp.Server`
+
+% 1 1 0 04bec5146390acf6134fb5e28f8aba2b
+
+@ 0 6 0 10b890da876e697801601ae250ba787e
++         Yang dijalankan `session` pada sebuah `Lsp.Server`: ia mencetak kanal ke server — pipa
++         subproses yang di-fork untuk `Server.Process`, stream yang diberikan untuk
++         `Server.Streams` — memulai tugas penulis yang menguras pesan-pesan keluar koneksi ke kanal
++         itu dan tugas pembaca yang mengarahkan apa yang kembali, meminjamkan `Lsp.Connection^`
++         kepada blok, lalu membatalkan kedua tugas itu sesudahnya, menggugurkan subproses alih-alih
++         menunggunya. `Self`-nya adalah `Lsp.Server` dan `Result`-nya adalah `Lsp.Connection^`.
+
+@ 0 5 0 00a05656e8733cfc196d9a509d7f23d4
++         Pembaca men-dispatch apa yang dikirim server ke `Lsp.Listener` yang dipakai untuk membangun
++         instans itu: notifikasi yang dimodelkan trait `Lsp.Client` mencapai metode bernama milik
++         listener; metode lain apa pun adalah permintaan server kepada kliennya, yang dijawab oleh
++         `Listener#request`; respons dicocokkan dengan permintaan yang menunggunya. Observer melihat
++         setiap pesan di kedua arah.
+
+@ 0 3 0 133be69f765669f5011e56bbdc853bfd
++         Instans ambiennya adalah given `Lsp.Server.sessional`, yang dibangun dari given listener
++         dan observer dalam cakupan; buatlah satu secara eksplisit hanya untuk meneruskan listener
++         atau observer sebagai nilai, dan ikat sebagai given lokal:
+
+% 2 3 0 09c1a470351cf73305dd7bccccc89df3
+
+% 5 1 0 0e778e39443e4e6b126c573f9de390ee
+
+% 6 1 0 08fc84a1fc84287c01d7eb8fdacffc1c
+
+% 7 1 0 04c622a38d19515f12017ab52950e55f
+
+% 8 1 0 1cd8514b739d55c417e5cfa15752b724
+
+% 9 1 0 0aa9fa6808fe813a17b5220291ae4cdf
+
+% 0 1 0 1846b41d3c9f8e3f1ffd93905c59e6dc
+
+% 1 1 0 1f6ae1e9bc9a8f4a0f7ac3c352a7ae11
+
+% 2 1 0 0340efecbbb05a430eee8afac70b570e
+
+% 2 1 0 0a528b5acf948f2f16b60c3ed81da5f5
+
+% 0 1 0 0bb3403af6e346521ac43b912fba4312
+
+% 1 1 0 17bf0692ac64e7960f8c44c9a1a346ae
+
+% 0 1 0 1bea75dc5146f12212587f337099ddc0
+
+% 1 1 0 03deecf850d48d820098d806666dd630
+
+@ 0 5 0 001e63d1097e0bfa1ddec28021a5fe89
++         Ia membutuhkan `Monitor`, `Probate`, `Diagnostics`, `WorkingDirectory`, `Environment` dan
++         `Tactic[Lsp.Error]`: subproses yang tidak dapat diluncurkan dilaporkan sebagai
++         `Lsp.Error(Reason.Unstarted, details)` melalui taktik itu. Frame yang cacat atau stream yang
++         terpotong adalah kesalahan pembaca atau penulis, yang dilaporkan ke probate.
+
+% 1 1 0 00ae30e181e644e81e3aae87cac52c08
+
+% 1 1 0 1ae8a2ec744110d6009d0b5f39d5c0a4
+
+% 1 1 0 19425692e9d6351f042c604e964a3c8e
+
+% 0 1 0 10d0620d67f2936f0d0026d7673e1cb8
+
+@ 0 3 0 0a436eaebf4e4b71186ab3834cc382ca
++     entry #Self   subjeknya: `Lsp.Server`
++     entry #Result   apa yang dipinjamkan sesi: `Lsp.Connection^`
++     entry #session   membuka kanal ke sebuah server, meminjamkan koneksi kepada blok, dan menutupnya sesudahnya

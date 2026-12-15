@@ -1,5 +1,28 @@
 jiku 2 language
 
+@ 0 16 0 1f5a7f41e1b1db5803c2e8f8cb7a1677
++     - `stratiform.core` — tout ce qui précède : `Tel`, `Tels`, `Telp`, `Tel.Provider`,
++       `Tel.Mutation`, `Tel.Revision`, `Patterns`, `Positional`, `Tel.Reader`, `Bintel`,
++       `SchemaSignature`, `SchemaResolver`, `Varint`, les annotations de couche `@assign` et
++       `@retract`, et les packages de choix `dynamicAccess`, `optionalityOptions` et
++       `conversions`.
++     - `stratiform.base256` — `Base256`, l'alphabet binaire-vers-texte dans lequel les
++       signatures et acceptations BinTEL voyagent sous la forme d'un seul mot.
++     - `stratiform.staged` et `stratiform.binaryStaged` — `Inlinable` et `BintelInlinable`,
++       les générateurs de code exécutés au moment des macros derrière `Tel.Parsable.staged` et
++       les analyseurs BinTEL mis en étapes, qui compilent un analyseur monomorphe pour une case
++       class.
++     - `stratiform.optics` — `telLens`, `telOrdinalOptical` et `telEachOptical`, des lentilles
++       panopticon sur un `Tel`, dans le package `optics`.
++     - `stratiform.time` — des codecs pour `Instant` et `Duration`, dans les packages
++       `encodables` et `decodables`.
++     - `stratiform.http` — `telPostable`, `telServable` et `telConstruable`, pour envoyer et
++       servir du TEL en `application/vnd.tel`.
++     - `stratiform.duplex` — `Framed`, des messages BinTEL préfixés par leur longueur sur un
++       `Duplex`.
+
+% 1 1 0 07c12c0c7d3ffc3f15de0161a148061e
+
 @ 0 7 0 1d974d171a7530180fdc7dcf338937be
 +     detail
 +         `tel.modify(t"name", Tel.scalar(t"Hal"))` attribue au composé de la valeur le mot-clé en
@@ -10,6 +33,186 @@ jiku 2 language
 +         `Tel is Dynamical` : seule la relecture d'un champ par son nom l'exige. Les éditions
 +         plus fines — un atome d'une ligne, une remarque, un
 +         indicateur — sont des `Mutation.Op` appliquées à un `Tel.Pointer`.
+
+@ 0 1 0 182f2fd650ec5cdb037cd798a05bcf1a
++   entry .Parsing
++     info
++         ce que partagent un analyseur direct et un analyseur de champ : la lecture d'une entrée
++         depuis un `Tel.Reader`
+
+@ 0 1 0 0ad778880c022405109d24cb93be9516
++     entry #Reader
++       info
++           le type du lecteur : `Tel.Reader`
+
+@ 0 9 0 1bb490b5363aed9812a9a549adbb7527
++     detail
++         Un `value is Tel.Parsable` lit sa valeur directement depuis les octets de l'analyseur au
++         moyen d'un `Tel.Reader`, si bien que `source.read[T in Tel]` ne matérialise jamais de
++         `Tel`. Il est délibérément optionnel : il n'existe pas de given générique, si bien
++         qu'aucune lecture ne change de comportement tant qu'un type n'en déclare pas un, écrit à
++         la main avec `.apply`, dérivé avec `.derived`, généré comme analyseur monomorphe avec
++         `.staged`, ou adapté d'un décodeur existant avec `.fromDecodable`. Les types primitifs,
++         `Tel` lui-même et les collections d'éléments analysables ont des instances dans le
++         compagnon. Lorsqu'un type en possède un, `.aggregableParsed` et `.readableParsed`
++         l'emportent sur le chemin qui construit l'arbre ; sinon, `Tel.aggregableIn` analyse
++         l'arbre et le décode, exactement comme auparavant.
+
+@ 0 2 0 17bb86a8928d1fdb1316a601a1f04377
++       detail
++           `Tel.Parsable(Morphology.Str)(reader => …)` ; la fonction reçoit le `Tel.Reader`
++           positionné juste après le mot-clé de l'entrée et doit consommer l'entrée.
+
+@ 0 1 0 0c3609301e5883b000f686b0fd1ed93c
++   entry .Field
++     info
++         la classe de types que la dérivation de produit résout pour chaque champ : comment un
++         champ se lit depuis un `Tel.Reader`
+
+@ 0 4 0 19afbc0a2b0ffd5b18eb67fb80ffda71
++     detail
++         Dans la portée implicite, et choisi de préférence à `Tel.aggregableIn` chaque fois que
++         le type possède un `Tel.Parsable`. La valeur est analysée directement depuis les octets
++         au moyen d'un `Tel.Reader`. Faute d'index de positions par rapport auquel résoudre,
++         `parsing.trackPositions` fait plutôt prendre à chaque focus et à chaque erreur son
++         étendue auprès de l'analyseur au fil de l'analyse.
+
+@ 0 1 0 04c6c7d5853dbaba070926f2daf9ae0c
++   entry .Reader
++     info
++         la bordure restreinte de l'analyseur TEL remise à une instance de `Tel.Parsable`
+
+@ 0 10 0 0c40f8194226d2bc1378a1c4171933a0
++     detail
++         Une instance de `Tel.Parsable` consomme les entrées de composés directement depuis
++         l'entrée, sans arbre de document intermédiaire, au moyen d'un `Tel.Reader`. Une entrée
++         est une ligne de mot-clé plus son sous-arbre : `#keyword(indent)` avance jusqu'à
++         l'entrée suivante à l'indentation donnée (en consommant de manière transparente les
++         lignes vides, les commentaires et les en-têtes de tabulation), et exactement un des
++         consommateurs — `#atom`, `#int`, `#long`, `#boolean`, `#finishLine`, `#lineAtoms`,
++         `#skipEntry` ou `#value` — doit alors prendre cette entrée en entier, en laissant le
++         lecteur sur le frère suivant. Le lecteur porte sa propre `Tactic[Tel.Error]`, si bien
++         que le corps `parse` d'une instance n'a besoin d'aucun vocabulaire d'erreur : une entrée
++         mal formée interrompt par la tactique ambiante de l'appel de lecture, et `#fault` et
++         `#absentFault` rejettent de la même façon le contenu d'une entrée bien formée.
+
+@ 0 51 0 1eff3824b3ff230903682422c00b70b2
++         C'est une capacité exclusive et à état, comme l'analyseur qu'elle enveloppe : possédée
++         par un appel `parse` pendant la durée de cet appel, et rien d'elle ne peut être retenu
++         ensuite. Seul le chemin de lecture de la bibliothèque en construit une. Les méthodes à
++         mots-clés compactés (`#keywordWord`, `#keywordText`) et `.reveal` sont publiques parce
++         que les analyseurs mis en étapes sont générés dans les modules de l'utilisateur, non parce
++         qu'une instance devrait les appeler à la main.
++     refer stratiform.Tel
++     entry .KeywordEnd
++       info
++           `-1` : la sentinelle `keywordWord` pour la fin de la région de l'entrée
++     entry .KeywordOpaque
++       info
++           `-2` : la sentinelle `keywordWord` pour un mot-clé qui ne peut pas tenir dans huit octets
++     entry .reveal
++       info
++           l'analyseur enveloppé, pour les transmetteurs inline des analyseurs générés
++       detail
++           Non destiné à un usage manuel : il existe pour qu'un lecteur aux captures effacées, inséré
++           par splice dans un analyseur mis en étapes, puisse réaffirmer le type de l'analyseur à la
++           bordure.
++     entry #keyword
++       info
++           le mot-clé de l'entrée suivante exactement à `indent`, ou `Unset` lorsque la région se
++           termine
++       detail
++           Le lecteur est laissé positionné juste après le mot-clé. La région se termine sur une
++           ligne moins indentée, un séparateur de documents ou la fin de l'entrée.
++     entry #keywordWord
++       info
++           le mot-clé suivant compacté dans un `Long`, pour une comparaison avec des constantes
++           littérales
++       detail
++           Les octets du mot-clé compactés en commençant par le poids faible (au plus huit octets
++           ASCII imprimables) ; `KeywordEnd` une fois la région terminée, ou `KeywordOpaque` pour un
++           mot-clé qui ne peut pas être compacté, lequel est tout de même consommé et identifié par
++           `#keywordText`.
++     entry #keywordText
++       info
++           le mot-clé atteint le plus récemment, sous forme de texte
++     entry #hasSubstance
++       info
++           si l'entrée courante a un atome en ligne ou un enfant, sans la consommer
++       detail
++           Le test qu'utilise une enveloppe optionnelle pour faire correspondre un mot-clé nu à une
++           valeur absente.
++     entry #atom
++       info
++           consomme l'entrée et donne le texte de son atome principal, ou `Unset` si la ligne n'en
++           porte pas
++       detail
++           Reproduit `Tel#primaryAtom` ; les analyseurs primitifs sont construits dessus.
++     entry #int
++       info
++           consomme l'entrée et analyse son atome principal comme un `Int`, ou `Unset`
++       detail
++           Analysé directement depuis les octets de l'arène, sans matérialiser le texte. Après un
++           `Unset`, `#primaryPresent` indique si un atome était présent et `#primaryText` donne son
++           texte pour l'erreur, si bien qu'un échec sur le chemin direct signale exactement ce que
++           signalerait le chemin par l'arbre.
++     entry #long
++       info
++           consomme l'entrée et analyse son atome principal comme un `Long`, ou `Unset`
++     entry #boolean
++       info
++           consomme l'entrée et analyse son atome principal comme un `Boolean`, ou `Unset`
++     entry #primaryPresent
++       info
++           si la dernière lecture numérique ou booléenne a trouvé un atome
++     entry #primaryText
++       info
++           le texte de l'atome que la dernière lecture numérique ou booléenne n'a pas pu analyser
++     entry #finishLine
++       info
++           consomme la ligne propre de l'entrée, en laissant ses enfants à l'appelant
++       detail
++           Y compris toute continuation source ou littérale : l'étape qui précède la boucle sur
++           les champs d'un enregistrement imbriqué, un niveau plus profond.
++     entry #lineAtoms
++       info
++           comme `#finishLine`, mais en renvoyant les atomes de la ligne sous toutes leurs formes de
++           présentation
++       detail
++           Pour la passe positionnelle préalable d'un analyseur d'enregistrement dérivé (§19.2).
++     entry #skipEntry
++       info
++           saute entièrement l'entrée : un mot-clé inconnu, ou un champ non répétable répété
++     entry #value
++       info
++           matérialise une entrée à `indent` sous forme de `Tel`, pour un type de champ qui n'a qu'un
++           `Tel.Decodable`
++     entry #entryOrdinal
++       info
++           le numéro d'ordre de l'entrée courante, pour distinguer les étendues
++       detail
++           Une analyse directe ne construit aucun arbre ; un focus prend donc son étendue auprès du
++           lecteur tant que l'analyseur est encore sur l'entrée ; le numéro d'ordre indique si
++           l'étendue enregistrée appartient toujours à l'entrée concernée.
++     entry #keywordSpan
++       info
++           l'étendue du mot-clé de l'entrée courante
++     entry #valueSpan
++       info
++           la suite d'atomes en ligne de l'entrée ayant le numéro d'ordre donné, ou une étendue vide
++     entry #fault
++       info
++           lève une `Tel.Error` pour le contenu de l'entrée courante, localisée à sa valeur
++       detail
++           Pour une instance feuille qui rejette une entrée bien formée : continue avec une
++           sentinelle dans une frontière cumulative, exactement comme les primitives de l'arbre,
++           localisée à la valeur de l'entrée, ou à son mot-clé lorsqu'elle n'en a pas.
++     entry #absentFault
++       info
++           lève une `Tel.Error` pour un champ dont le mot-clé n'est jamais arrivé
++       detail
++           Il n'y a pas d'entrée sur laquelle pointer ; l'erreur ne porte donc aucune étendue, comme
++           le fait un pointeur impossible à résoudre sur le chemin par l'arbre.
 
 @ 0 8 0 1277d1ef533bdbdd1396f7624ff5b887
 +   entry .openable
@@ -24,3 +227,14 @@ jiku 2 language
 +         donne au bloc un `Ratel.Reader`, que nomme l'accesseur `ratel`. Il ne lit rien d'autre
 +         tant qu'on ne le lui demande pas. Le lecteur capture la vue, et ne peut pas survivre au
 +         bloc. Les indicateurs sont des `Ratel.Flag`.
+
+@ 0 6 0 12240cabd046a7971cea82e8142f81da
++   detail
++       `Inlinable.parsable[T]` génère, à la compilation, un `T is Tel.Parsable` monomorphe pour
++       une case class ou une somme scellée, comme `Tel.Parsable.staged` mais composé au moyen
++       d'instances `Inlinable` : les enregistrements imbriqués, le rassemblement des
++       collections et les analyseurs de feuilles personnalisés sont tous intégrés en ligne dans
++       un seul analyseur plat sur le `Tel.Reader`, sans répartition à l'exécution, sans
++       tableaux d'instances et sans sauts d'adaptateur entre les analyseurs composés.
+
+% 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43

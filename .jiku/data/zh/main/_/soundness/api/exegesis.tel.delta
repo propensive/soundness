@@ -1,0 +1,115 @@
+jiku 2 language
+
+@ 0 6 0 04ad430f0a7014f8084a3f992afc4040
++     - `exegesis.core`：上述全部内容，即 `Lsp`、七个传输 trait、`Lsp.Sessional`、`rewrite` 和 `upstream`。仅限 JVM（它依赖 `obligatory.json`，后者没有 Scala.js 构建）。
++     - `exegesis.demo`：`DemoLspServer` 和 `DemoLspProxy`，两个采用常驻守护进程惯用法（ethereal 的 `cli`/`execute`）的完整程序，一个是最小的语言服务器，另一个是启动其参数所指定服务器的代理。
+
+@ 0 5 0 03e4a360db4f13a20e0a72dfa3b93e77
++     `Lsp`、`rewrite` 和 `upstream` 被导出到 `soundness` 总括包。
++     传输 trait 和演示程序则没有，需通过 `import exegesis.*` 访问。
++     会话所需的 given，即 `Lsp.Listener.quiet`、`Lsp.Observer.silent` 和 `Lsp.Server.sessional`，位于其主题类型的伴生对象中，因此无需按名称导入；自己的监听器或观察者可绑定为局部 `given`，其优先级高于它们。
+
+% 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
+
+@ 0 7 0 19161085497950a9168c58ec73603692
++         服务器的标准输出就是传输线路，因此它无法打印所交换内容的日志；观察者则看到每条消息，即承载它的 JSON 正文：入站消息在解析之前，因此解码失败的消息也会被观察到；出站消息在分帧之前，因此两个方向读起来一样。
++         `listen`、`proxy` 和 `Lsp.Sessional` 都接收一个观察者。
++         两个方法都是抽象的，并且观察者会同时被写入任务和读取任务调用，因此实现必须能安全地从两个线程调用。
+
+@ 0 7 0 175ed90b003d164707c91c3bb3a7676d
++         `Observer.Silent` 是默认值，`Observer.silent` 以上下文方式把它提供给会话。
++     entry .Silent   什么也不做的观察者，作为纯值
++     entry .silent   把 `Silent` 提供给 `Lsp.Sessional` 的 given；位于隐式作用域中
++     entry #received   以从传输线路读取的每条消息为参数调用，在解析之前
++     entry #sent   以写出的每条消息（即其编码后的正文）为参数调用，在分帧之前
++   entry .Listener   客户端如何处理服务器主动发来的消息
+
+% 0 1 0 1d166e8a1e505c9c040bb44f1217ba6a
+
+@ 0 12 0 1e7543d04ba595e50150d02b6105926f
++     entry .apply   作为子进程启动的服务器：`Lsp.Server(command)`
++     entry .streams   已经在一个输入流和一个输出流之后运行的服务器
++         哪个流是哪个，是从本进程的角度来说的：`input` 是服务器写出的内容，`output` 是它读取的内容。
++     entry .sessional   打开与 `Server` 的会话的 given；位于隐式作用域中
++         一个由上下文构建的 `Lsp.Sessional`：它需要一个 `Monitor`、一个 `Probate`、`Diagnostics`、一个 `WorkingDirectory` 和一个 `Environment`（用于启动子进程）、一个 `Tactic[Lsp.Error]`，以及一个 `Listener^` 和一个 `Observer^`——除非作用域中有自己的 given，否则就是安静的监听器和静默的观察者。
++         监听器或观察者通过绑定为 given 来提供，而从不通过传参提供：捕获了会话监视器的实例无法在使用处绑定到一个名称。
++   entry .proxy   通过 stdio 为编辑器提供服务，同时把一切转发给上游服务器
+
+@ 0 6 0 1e5b1865a9f9f76d0a424715531a3d50
++         线上方法——`` `textDocument/publishDiagnostics` ``、`` `window/showMessage` ``、`` `window/logMessage` ``、`` `telemetry/event` ``、`` `$/logTrace` ``、`` `$/progress` `` 和 `` `$/cancelRequest` ``——是生成的代理所实现的 `@rpc` 接口；具名方法以常用的默认值包装它们（无版本、`Info` 和 `Log` 级别、无详细跟踪）。
++         *接收*这些消息的客户端——`Lsp.Sessional` 的读取者——把同一个特质分派给一个 `Lsp.Listener`。
+
+@ 0 15 0 12867fe52ac0190f1f1a07ac959cf159
++         在客户端，`Connection` 的请求在遇到错误响应时抛出这种错误，其原因由 `.reason` 从线上代码恢复；当服务器的命令无法派生子进程时，`Lsp.Sessional` 抛出 `Unstarted`。
++         与每个 fulminate 错误一样，构造它需要作用域中有 `Diagnostics`。
++     entry .Reason   操作失败的原因，各自带有其 JSON-RPC 线上 `code` 和 `number`
++         上述十一个原因。
++         `code` 是线上代码，`number` 是错误 147 的子编号。
++     entry .reason   线上代码所指明的原因，标准集合之外的代码为 `Unset`
++         `Reason#code` 的逆运算，供读取错误响应的客户端使用；服务器可能以实现定义的代码作答，`Connection` 将其报告为 `Internal`。
++     entry .communicable   把原因渲染为其消息，例如 _the request failed_
++     entry #reason   操作失败的原因
++     entry #details   抛出错误时给出的消息（如果有）
++     entry #response   错误响应中发送的消息：详情，或原因的描述
++   entry .Registry   记录服务器处理函数之处，借给传入 `listen` 的代码块
+
+@ 0 1 0 0c1b9229957bf3d702a69cc0971110d4
++   entry .Sessional   打开与 `Lsp.Server` 的会话的 `Sessional` 实例
+
+% 1 1 0 04bec5146390acf6134fb5e28f8aba2b
+
+@ 0 6 0 10b890da876e697801601ae250ba787e
++         `session` 在 `Lsp.Server` 上运行的东西：它创建通往服务器的通道——对 `Server.Process` 是所派生子进程的管道，对 `Server.Streams` 是给定的流——启动一个把连接的出站消息写入通道的写入任务，以及一个路由返回内容的读取任务，把一个 `Lsp.Connection^` 借给代码块，之后取消两个任务，并中止子进程，而不是等待它结束。
++         它的 `Self` 是 `Lsp.Server`，`Result` 是 `Lsp.Connection^`。
+
+@ 0 5 0 00a05656e8733cfc196d9a509d7f23d4
++         读取者把服务器发送的内容分派给构建该实例时所用的 `Lsp.Listener`：`Lsp.Client` 特质所建模的通知到达监听器的具名方法；任何其他方法都是服务器向其客户端发出的请求，由 `Listener#request` 作答；响应与正在等待它的请求相匹配。
++         观察者会看到两个方向上的每条消息。
+
+@ 0 3 0 133be69f765669f5011e56bbdc853bfd
++         周遭实例是 given `Lsp.Server.sessional`，它由作用域中的监听器和观察者 given 构建；只有在需要以值的形式传入监听器或观察者时，才显式构造一个，并将其绑定为局部 given：
+
+% 2 3 0 09c1a470351cf73305dd7bccccc89df3
+
+% 5 1 0 0e778e39443e4e6b126c573f9de390ee
+
+% 6 1 0 08fc84a1fc84287c01d7eb8fdacffc1c
+
+% 7 1 0 04c622a38d19515f12017ab52950e55f
+
+% 8 1 0 1cd8514b739d55c417e5cfa15752b724
+
+% 9 1 0 0aa9fa6808fe813a17b5220291ae4cdf
+
+% 0 1 0 1846b41d3c9f8e3f1ffd93905c59e6dc
+
+% 1 1 0 1f6ae1e9bc9a8f4a0f7ac3c352a7ae11
+
+% 2 1 0 0340efecbbb05a430eee8afac70b570e
+
+% 2 1 0 0a528b5acf948f2f16b60c3ed81da5f5
+
+% 0 1 0 0bb3403af6e346521ac43b912fba4312
+
+% 1 1 0 17bf0692ac64e7960f8c44c9a1a346ae
+
+% 0 1 0 1bea75dc5146f12212587f337099ddc0
+
+% 1 1 0 03deecf850d48d820098d806666dd630
+
+@ 0 5 0 001e63d1097e0bfa1ddec28021a5fe89
++         它需要一个 `Monitor`、一个 `Probate`、`Diagnostics`、一个 `WorkingDirectory`、一个 `Environment` 和一个 `Tactic[Lsp.Error]`：无法启动的子进程会通过该战术报告为 `Lsp.Error(Reason.Unstarted, details)`。
++         格式错误的帧或被截断的流是读取者或写入者的故障，会报告给遗嘱认证。
+
+% 1 1 0 00ae30e181e644e81e3aae87cac52c08
+
+% 1 1 0 1ae8a2ec744110d6009d0b5f39d5c0a4
+
+% 1 1 0 19425692e9d6351f042c604e964a3c8e
+
+% 0 1 0 10d0620d67f2936f0d0026d7673e1cb8
+
+@ 0 3 0 0a436eaebf4e4b71186ab3834cc382ca
++     entry #Self   主体：`Lsp.Server`
++     entry #Result   会话所借出的东西：`Lsp.Connection^`
++     entry #session   打开通往服务器的通道，把连接借给代码块，之后将其关闭

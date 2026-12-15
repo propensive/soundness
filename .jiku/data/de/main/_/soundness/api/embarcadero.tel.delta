@@ -18,3 +18,18 @@ jiku 2 language
 
 @ 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
 +         row  `MalformedDigest(text)`  10  _`text` ist kein Hashwert, also kein Algorithmus mit kodiertem Wert, wie sha256:<hex>_
+
+@ 0 12 0 061d35b78f9675da1c2f059cdce20f2b
++         Die Schnittstellen werden meist nicht von Hand eingetippt, sondern aus der WIT-Welt
++         gelesen, gegen die die Komponente gelinkt wurde: `Wit.Dialect.worlds(wit)(name)` von
++         Xenophile liefert eine Welt, deren `exports` und `imports` direkt durchgereicht werden;
++         so bauen der OCI-Rand von Anthology und der eigene Wasm-End-to-End-Packager des
++         Repositorys (`tests/wasm/packager`) die Artefakte, die sie unter wasmtime und
++         `wasmtime serve` ausführen. Die Bytes werden nie geparst: Beliebige Nutzdaten werden
++         genauso verpackt wie eine echte Komponente.
++     entry .dataOpenable   das given hinter `data.open[Image]()`: öffnet Bytes im Speicher als OCI-Archiv
++         Ein given im Begleitobjekt, das daher ohne Import aufgelöst wird. Es stellt ein
++         `Image.DataOpenable` bereit und braucht ein `Tactic[Oci.Error]`, ein `Tactic[Tar.Error]`
++         und ein `Tactic[Truncation.Error]` im Geltungsbereich, die es einfängt. Einen *Pfad* im
++         Dateisystem öffnet `imagePathOpenable`, im JVM-Source-Set.
++     entry .Config   ein OCI-Image-Konfigurationsdokument: Plattform, diff_id-Kette des rootfs, Ausführungskonfiguration und Historie

@@ -1,0 +1,233 @@
+jiku 2 language
+
+@ 0 4 0 0a8ad07ccf87d581173adde3a9d73246
++     El resultado de `Scala.highlight` es un `SourceCode`: una cuadrícula de líneas, cada una
++     una `List` de `SourceCode.Token`s, donde un token tiene su texto, un `SourceCode.Accent` (la categoría
++     de color que una paleta asigna a un color), un `Token.Role` opcional (ligadura o uso), su
++     posición como un `Span` y, en los niveles más profundos, un `SourceCode.Token.Meta` que
++     contiene su tipo.
+
+@ 0 13 0 188b3a9ce85f256717b25aa55b34c9e0
++     - `harlequin.core`: `SourceCode`, `SourceCode.Token`, `SourceCode.Accent`, `Token.Role`,
++       `ProgrammingLanguage` con `Scala` y `Java`, `Highlight` y `Highlight.Depth`, `Diagnostic`,
++       `Fragment`, `Lexis`, `Completion`/`Completions` (reexportados desde prophesy) y
++       `highlighting.tokenizedScala`. Incorpora el compilador de Scala, así que solo funciona
++       en la JVM.
++     - `harlequin.typed`: `highlighting.typecheckedScala`, `highlighting.compiledScala` y
++       `highlighting.sessionScala`, que ejecutan un `Scalac` de anthology contra un
++       `LocalClasspath` de hellenism.
++     - `harlequin.ansi`: `ScalaSyntaxPalette` y los givens de `syntaxHighlighting`, que
++       representan un `SourceCode` como `Teletype` de escapade, con o sin números de línea.
++     - `harlequin.md`: `CommonFormattable`, la representación HTML de los bloques de código
++       delimitados, detrás de `formattables.scalaFormattable` y `formattables.javaFormattable`
++       de punctuation.
++     - `harlequin.compiler`: el `Shim` sobre la API interna del compilador, que difiere entre
++       las ramas Scala 3.9 y 3.10; no está pensado para uso directo.
+
+@ 0 3 0 1edb8efd763cb12f177f0e99f604fd04
++       Los tokens de cada línea cubren exactamente el texto de la línea, en orden, con los
++       espacios en blanco y los comentarios como tokens `SourceCode.Accent.Unparsed`, de modo que al unir
++       los textos de los tokens de una línea se recupera la línea. Los saltos de línea finales
++       no son tokens. Los tabuladores se representan como dos espacios.
+
+@ 0 5 0 135d8fa5fe34e1b61978842900f700f7
++       Qué profundidad de resaltado lo produjo lo decide el `Highlight` given en la llamada: en
++       `Highlight.Depth.Tokenized` ningún token tiene un `Token.Meta` y `#diagnostics` está vacío; en
++       `Highlight.Depth.Typechecked` y `Highlight.Depth.Compiled` cada identificador que resolvió el typer lleva su
++       tipo, y los diagnósticos son los del compilador. Un error de compilación nunca hace
++       fallar el resaltado: el código fuente se resalta *con* sus errores.
+
+@ 0 8 0 15cf352e4f5f1771083cc36e5c499a78
++   entry .apply   resalta texto en un lenguaje, a la profundidad del `Highlight` en el ámbito
++       `SourceCode(language, text, caret)(using Highlight)` es el motor que hay detrás de
++       `ProgrammingLanguage#highlight`, que es la forma habitual de invocarlo. Tokeniza el
++       texto con el escáner del compilador (el escáner de Java para `Java`), superpone el árbol
++       sintáctico para decidir qué identificadores son términos y cuáles tipos, y cuáles de
++       cada uno son ligaduras; en `Highlight.Depth.Typechecked` o `Highlight.Depth.Compiled` ejecuta también el
++       frontend de la `Highlight.Compilation` para recoger tipos, elaboraciones y diagnósticos
++       y, cuando se da un `caret`, compleciones.
+
+@ 0 38 0 051d0ba701cfc8d80c8ed2e3691fe50f
++       La canalización tokenizada se ejecuta con el `-source future` del compilador y sin
++       classpath, así que no necesita más que el texto; un `Highlight` es un parámetro
++       contextual, y se usa `Highlight.default` (tokenizado) cuando no se importa ninguno.
++   entry #language   el lenguaje en el que se resaltó el código fuente: `Scala` o `Java`
++   entry #offset   el número de la primera línea: `1` para un texto completo, o la primera línea de un fragmento
++       Los números de línea son lo que imprime el representador de terminal numerado y lo que
++       reciben `#apply`, `#extract` y `#fragment`.
++   entry #lines   las líneas, cada una una `List[Token]` que cubre exactamente el texto de la línea
++       Un `Array[List[Token]]`, indexado desde cero; `#apply`, en cambio, lo indexa por número
++       de línea. Los saltos de línea no son tokens, así que los textos de los tokens de una
++       línea, unidos, son la línea.
++   entry #focus   un tramo de interés, si lo hay, que el representador numerado marca
++       `Unset` salvo que lo fijen `#extract` o `#fragment`. `syntaxHighlighting.numberedTeletypeable`
++       dibuja un circunflejo (`╱╲`) o un subrayado (`‾‾‾`) bajo un foco de una sola línea y una
++       `║` en el margen de las líneas que cubre uno de varias líneas.
++   entry #diagnostics   los diagnósticos del compilador, vacíos en `Highlight.Depth.Tokenized`
++       Cada `Diagnostic` tiene un `Span` en modo desplazamiento dentro del texto, su mensaje y
++       su `Diagnostic.Importance`. En `Highlight.Depth.Typechecked` son los del frontend; en
++       `Highlight.Depth.Compiled`, también los de las fases posteriores.
++   entry #completions   las compleciones en el cursor de inserción, o `Unset` si no se dio ninguno
++       Un `Completions` es el tramo de texto que sustituye la compleción elegida y sus elementos
++       `Completion`. Con un cursor de inserción, siempre se ofrecen compleciones de palabras
++       clave, a cualquier profundidad, a partir del árbol de patrones de prophesy sobre los
++       tokens anteriores al cursor; con un compilador en el ámbito se fusionan las propias
++       compleciones del compilador: miembros, nombres en el ámbito, tipos en una posición de
++       tipo y los miembros de un receptor `Dynamic` según su objeto compañero `Completable`.
++       Véase `Scala` para ejemplos.
++   entry #lastLine   el número de la última línea: `offset + lines.length - 1`
++   entry #apply   los tokens de una línea, por su número
++       `code(n)` es la línea con el número `n` contando desde `#offset`, así que
++       `code(code.offset)` es la primera línea y `code(code.lastLine)` la última. Un número
++       fuera de ese rango es un error.
++   entry #extract   las líneas en torno a un tramo, como un fragmento enfocado en él
++       Recibe un `Span` en modo línea (como un `Token#span`) y da el `#fragment` desde su
++       primera línea hasta una más allá de la última (dos más allá, para un tramo de varias
++       líneas), con el tramo como `#focus`, de modo que un diagnóstico o un token pueda
++       mostrarse en contexto.
++   entry #fragment   las líneas de un número a otro, como un `SourceCode` propio
++       `code.fragment(startLine, endLine, focus)` conserva las líneas numeradas de `startLine` a
++       `endLine`, ambas incluidas, con `#offset` fijado a `startLine` para que se conserven sus
++       números, y `focus` como nuevo `#focus`. Los diagnósticos y las compleciones no se
++       trasladan.
+
+% 0 1 0 1bb6444ec2be5c131aaf6bbb2393d776
+
+% 0 1 0 0e2eb97bded54d5a148d2b568ed7f17b
+
+@ 0 9 0 0ae80093b972cdc70db32b6189cf92d4
++     entry .Newline   el token que separa las líneas mientras se ensambla un código fuente
++         `Token("\n", SourceCode.Accent.Unparsed)`. Nunca aparece en las líneas de un `SourceCode`
++         terminado, que se dividen por él.
++     entry .showable   un token se muestra como su texto
++     entry .inspectable   un token se inspecciona con todos sus campos, en forma de producto
++         `Token(text:t"val" ╱ accent:Keyword ╱ meta:○ ╱ span:⟪∅⟫ ╱ role:○)`. Un `#meta` presente
++         se muestra como `｢Meta｣` sin su tipo, ya que representar un `Syntax` necesita un
++         contexto `Syntax.Imports` que la inspección no puede proporcionar; un papel presente, como
++         `｢Binding｣` o `｢Usage｣`.
++     entry .Meta   lo que el typer sabe de un token: su tipo y cualquier elaboración de su llamada
+
+@ 0 5 0 169be928e3c171e20d7eb029d545ffe2
++           Se adjunta a un token solo en `Highlight.Depth.Typechecked` o `Highlight.Depth.Compiled`, y solo a los
++           identificadores a los que el typer dio un tipo: el nombre de un `val`/`def` lleva su
++           tipo declarado o inferido, una selección o un identificador su tipo, un árbol de tipo
++           su tipo. Los tokens que el compilador no pudo tipar (por un error cercano, o por un
++           tipo que stenography no puede representar) simplemente no tienen `Meta`; el resaltado
++           nunca falla por uno de ellos.
+
+@ 0 24 0 032e4065feaddfde0aa65a4841d3d850
++       entry #tpe   el tipo del token, como `Syntax` de stenography
++           Se representa con `Syntax#text` (abreviado respecto a un `Syntax.Imports` en el ámbito) o
++           con `Syntax#qualified`.
++       entry #elaboration   lo que el typer añadió en este punto de llamada, si es que añadió algo
++           Presente en el token del destinatario de una llamada que el typer elaboró más allá de
++           su texto fuente: una `prophesy.Elaboration` que enumera los argumentos de tipo
++           inferidos y los argumentos `using` sintetizados, cada uno con el nombre del given
++           resuelto. Los argumentos escritos explícitamente nunca se registran.
++     entry #text   el texto del token, que nunca contiene un salto de línea
++     entry #accent   la categoría de color: palabra clave, término, tipo, número, cadena, símbolo, …
++     entry #meta   lo que el typer sabe del token, o `Unset` a profundidad tokenizada
++     entry #span   dónde está el token: un `Span` en modo línea con línea, columna y longitud contadas desde 0
++         `Span.empty` para un token hecho a mano; un token de un `SourceCode` tiene su línea y
++         su columna, que se leen como `span.startLine`, `span.startColumn` y `span.endColumn`,
++         cada una un `Ordinal`.
++     entry #role   `Role.Binding` o `Role.Usage` para un identificador de término o de tipo; si no, `Unset`
++         Se decide a partir del árbol sintáctico, así que está presente a cualquier
++         profundidad: el nombre de un `val`, `def`, parámetro, patrón o definición de tipo es
++         una ligadura, y un identificador que se refiere a uno de ellos es un uso. Las palabras
++         clave, los literales y la puntuación no tienen papel.
++     entry #length   la longitud del texto del token
++     entry #snip   el token partido en dos en un desplazamiento de carácter
++         `token.snip(point)` es el par de tokens con el texto anterior a `point` y el que
++         empieza en él, cada uno con el acento, el meta, el tramo y el papel del original.
++     entry .Role   si un token de término o de tipo liga un nombre o se refiere a uno
+
+@ 0 10 0 0a111553cb8ab93e02ac8280742bdc13
++   entry .Accent   la categoría de color de un token, que una paleta asigna a un único color
++     detail
++         Un acento es una categoría de color y nada más. `Error` es un token que el escáner no
++         pudo leer (un literal sin terminar, por ejemplo); `Number`, un literal numérico;
++         `String`, un literal de cadena, de carácter o de cadena interpolada; `Term`, un
++         identificador de término, incluidos los operadores simbólicos como `+` y `::`, que Scala
++         trata como identificadores; `Typal`, un identificador de tipo; `Keyword`, una palabra
++         clave dura; `Modifier`, una palabra clave modificadora (`private`, `lazy`, `override`, y
++         un modificador blando como `inline` donde lo es); `Symbol`, un token de puntuación como
++         `=`, `=>`, `:` o `,`; `Parens`, un paréntesis o corchete; y `Unparsed`, los espacios en
++         blanco, los comentarios y cualquier otra cosa que el escáner haya saltado.
+
+@ 0 5 0 1e64aaded23269150bcfba36f87caa4e
++         Si un token `Term` o `Typal` define un nombre o lo usa es una anotación aparte,
++         `Token.Role`, de modo que el nombre de un `val` y un uso suyo comparten un mismo acento y
++         una política de estilo puede añadir cursiva o negrita a las ligaduras además del color.
++         En el terminal, `ScalaSyntaxPalette` da a cada acento su color; en HTML,
++         `CommonFormattable` convierte cada acento en una clase CSS con el mismo nombre en
++         minúsculas.
+
+@ 0 2 0 07630521a596eaed126d816a6720a320
++         Un acento se muestra como su nombre en minúsculas: `SourceCode.Accent.Keyword.show == t"keyword"`.
++     entry .showable   un acento se muestra como su nombre en minúsculas
+
+@ 0 4 0 07ca0a956b10421e089fd251cc677b11
++       `Highlight.default` es el tokenizado y vive en el objeto compañero, así que se encuentra
++       sin ninguna importación; una importación por nombre de `typecheckedScala`,
++       `compiledScala` o `sessionScala` tiene prioridad sobre él. Un `Highlight` a medida es un
++       valor con un `Highlight.Depth` y una `Highlight.Compilation`, ligado como given local.
+
+% 1 1 0 1a23664a906f5e5b1c17a039072b4523
+
+@ 0 8 0 15c885aae0d8ed790941bbc47897d5e1
++   entry .Depth   las tres profundidades de resaltado: tokenizada, con comprobación de tipos, compilada
++       `Tokenized` clasifica los tokens solo con el escáner y el analizador y no necesita
++       classpath. `Typechecked` ejecuta el frontend del compilador hasta el typer, de modo que
++       los identificadores llevan sus tipos (`SourceCode.Token.Meta`), se recogen los
++       diagnósticos y un cursor de inserción produce las compleciones del compilador. `Compiled`
++       ejecuta además las fases posteriores al typer (deteniéndose antes de la generación de
++       bytecode, así que no se escribe nada) únicamente para sacar a la luz los diagnósticos que
++       solo ellas pueden producir; los tipos se siguen leyendo de la ejecución detenida en el
++       typer, así que siguen siendo los del nivel del código fuente. El `Highlight` given en el
++       ámbito lleva la profundidad.
+
+% 1 1 0 039e84cafc446fa91bb1f16eecc6bb47
+
+@ 0 19 0 15df7f1545f98e6f0a267e7d350dfb0d
++   entry .tokenizedScala   resaltado tokenizado: acentos y papeles, sin classpath ni ejecución del compilador
++       `Highlight.Depth.Tokenized` sin `Highlight.Compilation`. Está en `harlequin.core`, y es también el
++       `Highlight.default` del objeto compañero.
++   entry .typecheckedScala   resaltado con comprobación de tipos mediante un `Scalac` y un `LocalClasspath`
++       `Highlight.Depth.Typechecked`: ejecuta el frontend del `Scalac` de anthology given, con sus
++       argumentos de línea de comandos, sobre el `LocalClasspath` given (sus entradas de
++       directorio y de JAR, unidas con el separador de la plataforma). Necesita ambos como
++       givens en el ámbito. Cada llamada crea un contexto de compilador nuevo y carga la tabla
++       de símbolos del classpath, así que resaltar muchos fragmentos de código contra un mismo
++       classpath es más rápido mediante una sesión y `sessionScala`. Está en `harlequin.typed`.
++   entry .compiledScala   resaltado compilado mediante un `Scalac` y un `LocalClasspath`
++       Como `typecheckedScala`, a `Highlight.Depth.Compiled`: se ejecutan también las fases posteriores
++       al typer, por los diagnósticos que solo ellas producen. Está en `harlequin.typed`.
++   entry .sessionScala   resaltado con comprobación de tipos dentro de una sesión de compilador caliente
++       `Highlight.Depth.Typechecked`, ejecutado con el propio compilador de la sesión y en un hijo de su
++       contexto base, a partir del `Scalac.Session.Frontend` given en el ámbito: el valor que
++       da `compilation.frontend` dentro de `scalac.on(classpath).session:`. Un fragmento de
++       código se tipa contra todo lo que ha compilado la sesión, sin volver a cargar la tabla
++       de símbolos del classpath, de modo que un REPL puede resaltar cada línea contra sus
++       definiciones anteriores.
+
+@ 0 6 0 157e06a4dd2bb9001a7910707d36671e
++       Lo que contiene `SourceCode#diagnostics`, en `Highlight.Depth.Typechecked` o `Highlight.Depth.Compiled`. El
++       `#span` es un `Span` en modo desplazamiento (un desplazamiento de carácter dentro del
++       texto y una longitud), que se mantiene separado del flujo de tokens porque un
++       diagnóstico puede cubrir parte de un token o varios tokens; un representador lo vuelve a
++       aplicar a los tokens con los que se solapa. Los diagnósticos sin posición se descartan,
++       y se aplica la propia eliminación de duplicados que hace el compilador con los mensajes
++       repetidos en una misma posición.
+
+@ 0 8 0 0fc7b8237c300311024732bbba9e1e0b
++ entry .ScalaSyntaxPalette   una paleta con un color por acento, para representar código fuente en el terminal
++     El tipo que los representadores de `syntaxHighlighting` reciben como given: una
++     `Palette` de iridescence con `Form = Srgb`, refinada con un color para cada `SourceCode.Accent`
++     —`scalaError`, `scalaNumber`, `scalaString`, `scalaTerm`, `scalaType`, `scalaKeyword`,
++     `scalaSymbol`, `scalaParenthesis`, `scalaModifier` y `scalaComment` (para los tokens
++     `Unparsed`, representados en cursiva)— y tres para el margen del representador numerado:
++     `margin` como su fondo, `accented` para los números de línea y `subdued` para el divisor
++     y el marcador de error. La propia `Palette` exige `background` y `foreground`.
+
+% 0 1 0 1eac935063a4ffe111196ad333d1ae20

@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 1 0 17f6861a84e7b98f11bbf41bcc4e13fa
++       se torna um `Bcd` (com todos os dígitos preservados) sob o `Json.NumberMode` predefinido. A forma `Int`
+
+@ 0 1 0 19de8acc818fade21093242242524e87
++         Quatro sobrecargas, cada uma recebendo o `Json.NumberMode` do âmbito e lançando `Parse.Error`:
+
+@ 0 1 0 1f18245a65a4f149088d19726ae6a4a7
++     consegue conter é analisado como um `Bcd` sob o `Json.NumberMode` predefinido, e `Json.Ast.bcd` lê
+
+@ 0 3 0 16c01d526239f10211fae61cd3e9d99a
++       Como é analisado um número longo demais para um `Long` ou um `Double`: ver
++       `Json.NumberMode`. Sem import, o predefinido é `fullNumberMode`.
++   entry .fullNumberMode   todos os dígitos mantidos como um `Bcd`; o predefinido
+
+@ 0 1 0 0a938144408674630eb31c80bf267eff
++       números com mais de quinze dígitos, conforme o `Json.NumberMode` no âmbito), `true`/`false`,

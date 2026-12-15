@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 24 0 1337f0311bd119cb18ac913c5e2ad86b
++   entry #randomize   losuje wartość z `Random`
++   entry #apply   losuje wartość z kontekstowego `Random`: `summon[Int is Randomizable]()`
++   entry #map   instancja dla innego typu, przekształcająca każdą wylosowaną wartość
++       `randomizable.map(lambda)` losuje przez tę instancję i stosuje lambdę; wynik przechwytuje
++       obie.
++   entry .long   losuje jednostajnie losowy `Long`
++   entry .byte   losuje `Byte`, osiem młodszych bitów losowego `Long`
++   entry .short   losuje `Short`, szesnaście młodszych bitów losowego `Long`
++   entry .int   losuje `Int`, trzydzieści dwa młodsze bity losowego `Long`
++   entry .char   losuje `Char`, szesnaście młodszych bitów losowego `Long`
++       Dowolną jednostkę kodu UTF-16, w tym niesparowane surogaty i znaki sterujące.
++   entry .seed   losuje `Seed` o sześćdziesięciu czterech bitach, z losowego `Long`
++   entry .boolean   losuje `Boolean`: `true`, gdy losowy `Long` jest ujemny
++   entry .list   losuje `List`, której rozmiar pochodzi z `Random.Size` w zasięgu
++   entry .set   losuje `Set` o rozmiarze do `Random.Size` w zasięgu, przy czym duplikaty się scalają
++   entry .frozenArray   losuje zamrożoną `Array[element]^{}` o rozmiarze z `Random.Size` w zasięgu
++       Wymaga `ClassTag` dla typu elementów, a także `Random.Size`.
++   entry .double   losuje `Double` przez `Distribution` w zasięgu
++       Nie ma rozkładu domyślnego: `Double` nie da się wylosować, dopóki kod nie powie, jaki
++       rodzaj `Double` ma na myśli, co zapobiega traktowaniu losowania jednostajnego tak, jakby
++       było normalne. Należy zaimportować jeden z `randomDistributions` albo zadeklarować jako
++       given `Gaussian`, `Gaussian.Polar`, `Distribution.Uniform` lub `Gamma`.
++   entry .conjunction   instancja derywowana dla produktu: każde pole losowane po kolei z tego samego `Random`
++   entry .disjunction   instancja derywowana dla sumy: wariant wybrany jednostajnie, a potem wylosowany z tego samego `Random`
+
+@ 0 4 0 160e2b9d68dcc6f800c9d374aa8b050e
++       Trait z jedną metodą: `#transform` losuje `Double` z `Random`. Losowy `Double` wymaga go w
++       zasięgu (`Randomizable.double`). `Gaussian`, `Gaussian.Polar`, `Distribution.Uniform` i
++       `Gamma` to wbudowane kształty, a `randomDistributions` ma cztery gotowe giveny.
+
+% 0 1 0 1c8f2c5fc15a45a900a6bb992789f3f0
+
+@ 0 1 0 12fd35e9ab484ad20550174378aa9b84
++   entry .Uniform   rozkład płaski między początkiem a końcem
+
+% 1 1 0 18127e80b72388240c7445562d2fbf95
+
+@ 0 5 0 06e4db6a8c11606e14bf9b47232682f7
++         Klasa case z `start` i `end`: każda wartość w zakresie jest jednakowo prawdopodobna.
++         `randomDistributions.uniformUnitIntervalDistribution` to zakres od 0 do 1, a
++         `uniformSymmetricUnitIntervalDistribution` – zakres od −1 do 1.
++     entry #start   dolny koniec zakresu
++     entry #end   górny koniec zakresu
+
+@ 0 3 0 16d625f5c7be4bff021e76a59d2f5afd
++       Klasa case z `mean` (domyślnie 0) i `std` (domyślnie 1), losująca dla każdej próbki dwie
++       wartości jednostajne z przedziału jednostkowego. `Gaussian.Polar` to ten sam rozkład
++       uzyskany metodą biegunową.
+
+@ 0 7 0 161058db5929c22605592953cca296ae
++   entry .Polar   rozkład normalny o danej średniej i odchyleniu standardowym, metodą biegunową
++     detail
++         Klasa case z `mean` (domyślnie 0) i `std` (domyślnie 1). Metoda biegunowa Marsaglii
++         losuje pary wartości z symetrycznego przedziału jednostkowego, odrzucając te spoza koła
++         jednostkowego, i w ten sposób unika trygonometrii z transformacji Boxa–Mullera w
++         `Gaussian`.
++     entry #mean   średnia rozkładu
++     entry #std   odchylenie standardowe rozkładu
+
+@ 0 3 0 0986fbb0e39f7d8100bdf1450291bc7d
++       Losowy `Double` wymaga `Distribution` w zasięgu. Te obejmują typowe przypadki; zamiast nich
++       można zadeklarować jako given dowolny `Gaussian`, `Gaussian.Polar`, `Distribution.Uniform`
++       lub `Gamma`. `import soundness.*` nie importuje givenów, więc każdy importuje się po
++       nazwie.

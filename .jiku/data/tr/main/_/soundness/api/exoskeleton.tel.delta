@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 69 0 18a2db147257c00b08925b2ede0ba451
++   entry .prepare   `{admin} await` posta kutusunu sıfırlar: günlüğe yazılmış iletileri temizler ve yeni bir tetikleyici kurar
++       Tamamlama executive'i beklemeden önce çağırır; posta kutusu sürecin geneline
++       aittir, dolayısıyla aynı anda tek bir `await`'e hizmet edilir.
++   entry .log   `{admin} await` posta kutusuna bir ileti ekler
++       Daemon olarak çalışan bir uygulama buraya tanılama satırları yazabilir; bir sonraki
++       `{admin} await` çağrısı `done` tetiklendiğinde bunları yazdırır.
++   entry .done   bekleyen bir `{admin} await`'i serbest bırakır
++   entry .await   `done` için en çok on saniye bekler, ardından günlüğe yazılan iletileri sırayla döndürür
++       Kapsamda bir `Monitor` gerektirir. Zaman aşımı bir hata değildir: günlüğe ne yazıldıysa o döndürülür.
++   entry #arguments   bu çağrının argümanları; her biri konumuyla birlikte bir `Argument`
++       Bir `Completion` için bunlar, kabuğun belirteçlere ayırdığı biçimiyle komut adından sonraki argümanlardır;
++       `Completion#fullArguments` ham `{completions}` isteğini saklar.
++   entry #environment   çağrının ortam değişkenleri
++       Bir daemon altında bu, yerleşik JVM'in değil *istemcinin* ortamıdır; bu yüzden
++       `Completions.install` ve `Manpages.install`, `Environment`'larını
++       `environments.javaBaseEnvironment`'tan değil `Cli`'dan alır.
++   entry #workingDirectory   komutun çalıştırıldığı dizin
++   entry #proceed   uygulamanın kendi gövdesinin çalışıp çalışmayacağı
++       Executive çağrıyı zaten kendisi ele aldığında — tamamlama executive'inin
++       `{admin}` alt komutları — `false`, olağan bir çalıştırmada `true`'dur.
++   entry #login   komutu çalıştıran kullanıcı: kullanıcı adını ve biliniyorsa `UserId`'yi içeren bir `Login`
++   entry #register   kodun bir bayrağa başvurduğunu, işleneninin `Discoverable`'ı ve yer tutucusuyla birlikte kaydeder
++       Bir `Flag` ya da `Setting`'in her okunuşu bunu çağırır; dolayısıyla programın denetlediği bir bayrak,
++       bir `Completion`'ın sunduğu bir bayraktır. `secret = true` olarak bildirilen bir bayrağa başvurulur ama hiç kaydedilmez.
++       Bir `Invocation` üzerinde işlem yapmaz.
++   entry #record   bir `execute` bloğunun döndürebileceği çıkış durumlarını kaydeder
++       Bloğun sonuç türünden somutlaştırılan `Status.Admissible` listesiyle `execute` tarafından
++       çağrılır; böylece bir `Completion` ve bir `Help` yoklaması durumları bloğu
++       çalıştırmadan öğrenir.
++   entry #present   bir bayrağın komut satırında belirtildiğini kaydeder
++       Bir `Completion` bunu, zaten mevcut olan tekrarlanamaz bir bayrağı sunmayı bırakmak için kullanır.
++   entry #demand   bir bayrağın zorunlu olduğunu ve verilip verilmediğini kaydeder
++       Gereksinimler biriktirilir, hiçbir zaman hemen başarısız olunmaz: bir `Invocation` eksik bayrakları
++       `execute`'un topluca bildirmesi için toplar; bir `Completion` ise zorunluluğu yardım için not eder
++       ve öneri sunmayı sürdürür, çünkü zorunlu bayraklarının henüz hepsi mevcut olmayan bir komutu
++       tamamlamak olağan durumdur.
++   entry #fault   bir bayrağın verildiğini ama işleneninin çözülemediğini, nedeniyle birlikte kaydeder
++       `#demand`'de olduğu gibi hatalar `execute`'un topluca bildirmesi için biriktirilir ve tamamlamaları
++       hiçbir zaman engellemez. Bunu çağıran `Flag#validate`'dir.
++   entry #locate   bir bayrağın ham işlenen argümanları; bayrak hiç verilmediyse `Unset`
++       Bozuk bir işlenenle mevcut olan bir bayrağı eksik olandan ayırt eder; bu,
++       `Flag#validate`'in ihtiyaç duyduğu şeydir; trait üzerinde varsayılan olarak `Unset`'tir ve her iki gerçekleştirim de
++       `Interpreter`'a devreder.
++   entry #explain   geçerli alt komut bölümüne bir yardım paragrafı ekler
++       `update` fonksiyonu önceki açıklamayı adlandırılmış bir bağlam değeri olarak (`prior`)
++       alır ve yenisini döndürür; onu çağırmanın olağan yolu üst düzey `explain`'dir.
++       Yalnızca bir `Completion` tarafından, zsh'nin tamamlama başlığı ve yardım için kaydedilir.
++   entry #matched   bir `Subcommand`'ın yönlendirme sırasında bir argümanla eşleştiğini kaydeder
++   entry #matches   şimdiye dek eşleşen alt komut adları; ilk argümandan başlayan kesintisiz bir dizi olarak
++       Bir `Invocation` üzerinde kaydedilen eşleşmelerin yinelenenleri ayıklanır ve ilk boşlukta kesilir; böylece
++       yalnızca daha sonraki bir argümanla bir eşleşme sahte bir önek uyduramaz; sonuç,
++       `Help#local`'ın geçerli alt komutun bölümünü bulmak için izlediği yoldur.
++   entry #trap   çağrının geri kalanı için bir sinyal işleyicisi kurar
++       Bir `PartialFunction[Signal, Signal.Response]` alır; işleyicilere `#dispatchSignal` tarafından en
++       yenisinden başlayarak başvurulur ve `Signal.Response.Defer` yanıtını veren bir işleyici sinyali
++       bir sonrakine aktarır. Bir işleyici bir `Signal` ile eşleşir; dolayısıyla bir case
++       `case Signal(Interrupt.Int, _, _, _) => …` biçimindedir. Üst düzey `trap`, kapsamdaki
++       `Cli` üzerinde aynı çağrıdır.
++   entry #dispatchSignal   bir sinyali kurulu işleyiciler arasında, en yenisinden başlayarak yönlendirir
++       Karar verilmiş ilk `Signal.Response`'u ya da hiçbir işleyici sinyali sahiplenmezse
++       `Signal.Response.Reject`'i döndürür. `application`, istenen her `UnixSignal`'i buna bağlar.
++   entry #parameter   bir bayrağın işlenenini `Interpreter` aracılığıyla, işlenen türünün bir `Optional`'ı olarak okur
++       Soyuttur: `Invocation` ve `Completion` ikisi de onu, bayrağı ilerlerken kaydeden yorumlayıcının
++       `read`'i aracılığıyla çözer. `Flag#apply` ve benzerleri bunun türlü
++       ön yüzüdür.
++   entry #suggest   imleçteki bir argüman için öneriler sunar
++       Bir `Completion` dışında işlem yapmaz; orada, argüman tamamlanmakta olansa
++       adayları kaydeder. `Argument#suggest`, argümanın biçimi için öneki ve soneki hesaplar
++       ve bunu çağırır.
+
+@ 0 4 0 0bf19a50dfa4b78f1e5479789e23c9bc
++ entry .trap   kapsamdaki `Cli` üzerine bir sinyal işleyicisi kurar
++     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }`,
++     `summon[Cli].trap(handler)` demektir: bkz. `Cli#trap`. Yalnızca `application`'ın
++     `signals` listesinde adı geçen sinyaller iletilir.

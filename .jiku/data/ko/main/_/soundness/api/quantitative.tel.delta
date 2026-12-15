@@ -1,0 +1,79 @@
+jiku 2 language
+
+@ 0 3 0 175beaaf7d90bd4f10e67db034085ced
++     온도는 임의의 영점에서 재는 유일한 물리량이므로, 자체 불투명 타입인 `Temperature`를
++     가집니다. 온도는 한 척도 위에서 만들어지며(`Celsius(30)`, `Fahrenheit(86)`,
++     `Kelvin(303.15)`), `temperatureScales`에서 임포트한 `Temperature.Scale` given의 척도로
++     표시됩니다.
+
+@ 0 7 0 053747106aa556a9113765f69ba1eab1
++       온도는 임의의 영점에서 재므로, 30도에 30도를 더한 것은 무엇의 60도도 아닙니다. 온도는
++       *오프셋* 물리량이며, 불투명 타입 `quantitative.internal.Temperature`(켈빈 단위의
++       `Double`)인 `Temperature`는 온도의 *차이*를 재는 `Quantity[Kelvins[1]]`과 이를 구별합니다.
++       온도는 한 척도 위에서 `Celsius(30)`, `Fahrenheit(86)`, `Kelvin(303.15)`(마지막 것은
++       `apply`가 우산 패키지에 없으므로 `import quantitative.*`가 필요함) 또는
++       `Temperature(303.15)`로 만들며, `temperatureScales`에서 임포트한 `Temperature.Scale`의
++       척도로 표시됩니다.
+
+% 0 1 0 1386f4062c54a3f81eefa906ccc18d73
+
+@ 0 1 0 05c7c83bb64334be053095daa1c8e5cf
++   entry .Scale   `Temperature`를 읽는 눈금: 접미사와 읽은 값
+
+% 1 1 0 07824c018deb17870cf18938c6976b7a
+
+@ 0 6 0 10723240ad5d6fd11121b2086dc62355
++         네 눈금, 곧 `Celsius`, `Fahrenheit`, `Rankine`, 그리고 `temperatureScales`에서
++         given으로 주어지는 켈빈 눈금이 구현하는 트레이트이며, `Temperature.showable`이 스코프에
++         필요로 하는 given입니다. `suffix`는 읽은 값 뒤에 쓰이고(`°C`), `reading(temperature)`는
++         온도를 *이 눈금으로* 읽은 값이며(`Celsius.reading(Celsius(30))`는 30.0),
++         `unapply`는 눈금을 추출자로 쓸 수 있게 합니다: `case Celsius(reading) =>`. 각 눈금 객체에는
++         그 눈금으로 읽은 값에서 `Temperature`를 만드는 `apply`도 있습니다.
+
+% 0 1 0 0736f6e964903a081bacff06e9528bfe
+
+@ 0 3 0 17e4079a3c4f49d610dfb1bd4a176cd5
++     entry #suffix   읽은 값 뒤에 쓰는 텍스트: `K`, `°C`, `°F`, `°R`
++     entry #reading   이 눈금으로 읽은 온도 값, `Double`로
++     entry #unapply   이 눈금으로 읽은 값을 추출함: `case Celsius(degrees) =>`
+
+@ 0 6 0 018a20cee47043801730090664b42ea3
++       기호는 `°R`이며, 1켈빈은 1.8랭킨도입니다(`.ratio`). 켈빈처럼 절대 영도에서부터 재므로,
++       `Quantity[Rankines[1]]`은 온도 차이이면서 `Temperature`가 더하고 빼는 물리량이기도
++       합니다. `Rankine`은 이에 대응하는 `Temperature.Scale`입니다.
++   entry .designation   기호 `°R`
++   entry .ratio   `Ratio[Rankines[1] & Kelvins[-1], 1.8]`: 1켈빈은 1.8랭킨도
+
+@ 0 4 0 17463164a9de7397116c738db9155252
++       `Temperature.showable`은 스코프에 있는 `Temperature.Scale`로 온도를 렌더링하며, 이 선택은
++       결코 암시적이지 않습니다. `import soundness.*`는 이 가운데 어느 것도 가져오지 않으므로,
++       하나를 이름으로 임포트합니다. 같은 온도라도 척도마다 다르게 읽히며, 손으로 쓰는 변환은
++       없습니다.
+
+@ 0 26 0 17bcee71dd05fc170b251743f8cc47aa
++         불투명 타입 `Temperature`의 컴패니언이며, 그 타입과 함께 `quantitative` 패키지로
++         익스포트됩니다.
++     entry .apply   `Temperature(kelvins)`: 켈빈으로 읽은 값에서 만든 온도
++     entry .showable   스코프에 있는 `Temperature.Scale`로 온도를 렌더링함: `30.0 °C`
++         `Temperature.Scale` given(`temperatureScales` 중 하나)과 `Decimalizer`가 필요하며,
++         그 눈금으로 읽은 값 뒤에 접미사를 붙여 씁니다.
++     entry .zeroic   `zero[Temperature]`: 절대 영도
++     entry .addable   `temperature + kelvins`: 온도를 `Quantity[Kelvins[1]]`만큼 올림
++     entry .addable2   `temperature + rankines`: 온도를 `Quantity[Rankines[1]]`만큼 올림
++     entry .subtractable   `temperature - kelvins`: 온도를 `Quantity[Kelvins[1]]`만큼 내림
++     entry .subtractable2   `temperature - rankines`: 온도를 `Quantity[Rankines[1]]`만큼 내림
++     entry .subtractable3   `temperature - temperature`: 그 차이, `Quantity[Kelvins[1]]`
++   entry .kelvin   온도를 켈빈으로 읽은 값
++       `Celsius(30).kelvin`은 303.15로, 저장된 값입니다.
++   entry .celsius   온도를 섭씨도로 읽은 값: 켈빈 값에서 273.15를 뺀 값
++   entry .fahrenheit   온도를 화씨도로 읽은 값
++   entry .rankine   온도를 랭킨도로 읽은 값: 켈빈 값에 5분의 9를 곱한 값
++   entry .underlying   물리량이 감싸는 `Double`, 메서드로
++       `quantity.underlying`는 단위를 잊은 맨 숫자로, 매크로가 산술을 만들 때 씁니다. `value`는
++       그 인라인 형태입니다.
++   entry .value   물리량이 감싸는 `Double`, 인라인
++       `(5*Metre).value`는 단위 없는 5.0이며, 숫자를 꺼내는 유일한 방법입니다. 인라인이므로
++       비용이 들지 않습니다.
++   entry .amount   `quantity.amount[name]`: 물리량의 측정 단위의 물리적 이름, 매크로로
++       `Amount[units]`와 같습니다. `Amount` given들에서 얻은 이름이거나, 컴파일 오류 _the name of
++       this amount is not known_입니다.

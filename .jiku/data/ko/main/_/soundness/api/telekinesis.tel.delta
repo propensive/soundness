@@ -1,0 +1,125 @@
+jiku 2 language
+
+@ 0 21 0 12398481777c779f13b895d4aa7de9f1
++     - `telekinesis.core`: 모델(`Http`와 그 안의 모든 것), 타입클래스 `Postable`, `Receivable`,
++       `Servable`, `Fetchable`, `Directive`, 확장 `fetch`와 `submit`, `Auth`, `Cookie`,
++       `Session`, `Context`, `Parameter`, `Submission`, `Connect.Error`, 그리고 선택 패키지
++       `httpRedirections`, `queryParameters`, `construables`. 플랫폼 중립적입니다. 클라이언트
++       로직(리다이렉트, 로깅)이 여기에 있으며, 전송은 `Http.Backend`에 위임합니다.
++     - `telekinesis.forms`: `Orchestrate`/`orchestrate`와 `Submission#form`. honeycomb의 HTML과
++       legerdemain의 위젯으로 렌더링하는 폼 왕복입니다.
++     - `telekinesis.sockets`: `httpBackends.soundnessHttp`. coaxial의 소켓 위에서 HTTP/1.1 전송
++       코덱을 직접 구사하는 백엔드이며(JVM과 Scala Native), keep-alive 연결을 풀로 관리합니다.
++       JVM에서는 그 `https` 경로가 ALPN으로 HTTP/2를 협상합니다.
++     - `telekinesis.jvm`: `java.net.http` 위의 `httpBackends.javaNetHttp`와 유닉스 도메인 소켓
++       클라이언트(`udsFetchable`, `udsHttpClient`, `requestTransmissible`).
++     - `telekinesis.http2`: HTTP/2 계층(JVM 전용). `Connection`, `Stream`, `Frame`, `Event`,
++       `Error`를 가진 `Http2`, `Hpack`과 `Hpack.Huffman` 코덱, `Http2.FrameReader`와 `PseudoHeaders`,
++       `Http.Session` 구현들, 그리고 URL에 세션을 여는 `httpUrlSessional` given
++       (`url.session: session ?=> …`). 각각 자기 페이지가 있습니다.
++     - `telekinesis.wasi`: Wasm 컴포넌트를 위해 `wasi:http` 위에서 동작하는 백엔드
++       `httpBackends.wasiHttp`, Wasm 컴포넌트에서 서비스하기 위한 `WasiHttpServer`, 그리고
++       `wasiApis.wasiHttpApi`.
+
+@ 0 3 0 0b96cc78725a1947041db3a231c9d743
++       `Connection#fetch`는 `Http.Request`에 대해 이 모든 일을 하며, `Http2.FrameReader`와
++       `Hpack#decode`는 받는 쪽의 역연산입니다. 서버 푸시는 지원하지 않으며(클라이언트의
++       `SETTINGS`가 이를 끔), 피어의 `PUSH_PROMISE`는 무시됩니다.
+
+% 0 1 0 0bf6445870655bc9022ad6be00a1268b
+
+@ 0 3 0 010e6706becc74630c916ea348bd0574
++         프로토콜을 손으로 말하는 프로그램은 `Duplex`에 `frame.serialize`를 보내고, 소켓의 임의
++         청크에서 프레임을 재조립하는 `Http2.FrameReader`로 읽습니다.
++     refer telekinesis.Http2.FrameReader
+
+@ 0 6 0 18c4044cdefe9adb165d67fb0338f816
++         _the HTTP/2 operation failed because `reason`_. `Frame.decode`, `Http2.FrameReader`,
++         `Hpack#decode`, `Hpack.Huffman.decode`, `PseudoHeaders`가 `Tactic[Http2.Error]`를 통해
++         일으키며, `Connection#fetch`가 자신이 구동하는 교환에 대해 일으킵니다. 연결의 읽기
++         데몬 안에서는 이 오류가 빠져나가지 않고 그 연결 하나를 무너뜨립니다. `https` 세션은
++         이를 `Connect.Error`로 보고합니다.
++     entry .Reason   HTTP/2 연산이 실패한 이유
+
+@ 0 1 0 11a6b036de3b81b209fa87cbf7ae8608
++   entry .FrameReader   임의의 청크로 도착하는 바이트 스트림에서 완전한 HTTP/2 프레임을 재조립함
+
+% 1 1 0 0b4d532ed3d1414d1413ff68b09cd659
+
+@ 0 6 0 02144de27d18ad9f012572d78bc15d42
++         소켓은 네트워크가 만드는 대로의 청크로 바이트를 전달하며, 프레임 하나가 여러 청크에
++         걸치거나 한 청크를 다른 프레임과 나눠 쓸 수 있습니다. `Http2.FrameReader(source)`는
++         `Stream[Data] over Credit`(`Duplex`의 `source`)의 소유권을 가져가, 읽은 것을
++         버퍼링하고 프레임의 9바이트 헤더와 선언된 페이로드가 모두 있을 때까지 다시 채우므로,
++         `#next`는 디코딩된 `Frame`을 한 번에 하나씩, 스트림이 깔끔하게 끝나면 `Unset`을
++         반환합니다. 이것은 연결의 유일한 읽기 주체입니다. 파서처럼 주어진 엔드포인트를 소비하는,
++         상태를 가진 배타적 케이퍼빌리티입니다.
+
+% 2 5 0 13dcfa7f6a5687a31dcb824b9d179af4
+
+% 0 1 0 1af377cf427d04a01bf539b3a1d5240d
+
+% 0 1 0 0292c6a24cb5b4791c166199934b71ba
+
+% 0 1 0 00c5c1b28c6eb62517d4c9fc52c923d3
+
+% 0 1 0 07dd5f9f0580c3350c898747079b734c
+
+% 0 1 0 090d55d0796e0e8906802d8324516041
+
+% 0 1 0 1f252264b56b93b614cef38cfdbd3ce4
+
+% 0 1 0 06458c105182e47b14eadb104267ed4b
+
+% 0 1 0 15b6057fd5925005132ffe8f9debfe0d
+
+% 1 1 0 067815a0f753711417dfe433d921bcd8
+
+@ 0 2 0 0b109665791f4ebe03f5840038b38ec5
++         서버는 첫 `#next` 전에 `#expectPreface`로 클라이언트의 24바이트 연결 서문을 읽습니다.
++         읽기 크기를 정하는 `Buffering`이 스코프에 있어야 합니다.
+
+% 0 1 0 0d325f06f672279e04294c56eb832569
+
+% 1 1 0 18b699073af7832707a24e648a960123
+
+@ 0 14 0 050adbc9209f707b03ba2bae341f6a95
++     entry .apply   풀 엔드포인트 위의 읽기 주체로, 엔드포인트를 소비함: `Http2.FrameReader(duplex.source)`
++         엔드포인트를 `consume`으로 받으므로 호출자는 자신의 사용을 포기합니다. 이제 이 읽기
++         주체가 유일한 읽기 주체입니다. 스코프에 `Buffering`이 필요합니다. 결과는
++         `Http2.FrameReader^`, 즉 새로운 배타적 케이퍼빌리티입니다.
++     entry #expectPreface   첫 프레임 앞의 연결 서문을 소비하고 검사함
++         `reader.expectPreface(preface)`는 정확히 `preface.length`바이트를 읽어 비교합니다.
++         불일치하거나 그 안에서 스트림이 끝나면 `Protocol` 사유 _bad connection preface_로
++         `Http2.Error`가 일어납니다. 새 연결에서 서버 역할이 처음 읽는 것이며, 클라이언트 서문은
++         `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`입니다. 갱신 메서드입니다.
++     entry #next   다음 완전한 프레임, 스트림이 깔끔하게 끝나면 `Unset`
++         프레임 헤더와 선언된 페이로드가 버퍼에 찰 때까지 엔드포인트를 다시 채우며 블록한 뒤,
++         `Http2.Frame.decode`로 디코딩합니다. 헤더 뒤, 페이로드가 완결되기 전에 스트림이 끝나면
++         사유 `Truncated`로 `Http2.Error`가 일어나고, 프레임 사이에서 스트림이 끝나면
++         `Unset`입니다. `Tactic[Http2.Error]`가 필요합니다. 갱신 메서드입니다.
+
+% 0 1 0 0e6ce9683d37dd500542c0ac7cd5a9b0
+
+@ 0 5 0 18ccf04cae4cd38a1d948728e4b25260
++   entry .Huffman   HPACK 허프만 코드: 헤더 블록의 문자열을 압축하고 압축 해제함
++     detail
++         256개의 바이트 값과 문자열 끝 기호에 대한, RFC 7541 부록 B의 정규 코드입니다.
++         `Hpack`은 원시 바이트보다 짧아지는 모든 이름과 값에 이를 씁니다. 프로그램은 HPACK을
++         손으로 말할 때만 이것이 직접 필요합니다.
+
+% 0 4 0 193ad241936ab69c163ca7ec52f37442
+
+@ 0 12 0 1338317684faca050c9600b188f76504
++         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                        // t"www.example.com"
++         ```
++     refer telekinesis.Hpack
++     entry .encode   바이트를 허프만 코딩하며, 마지막 바이트를 1비트로 패딩함
++         최상위 비트부터이며, RFC가 요구하는 대로 마지막의 불완전한 바이트는 문자열 끝 기호의
++         앞쪽 비트로 패딩됩니다. 절대 실패하지 않습니다.
++     entry .decode   허프만 코딩된 문자열을 바이트로 다시 디코딩함
++         코드 테이블에 맞춰 비트를 따라가며, 뒤따르는 패딩을 받아들이고 버립니다.
++         `Tactic[Http2.Error]`가 필요하며, 어떤 기호와도 일치하지 않는 30비트 넘는 비트열, 또는
++         8비트 이상이거나 모두 1이 아닌 패딩에 대해 사유 `BadHuffman`으로 오류가 일어납니다.
++         디코더는 비트마다 테이블을 선형 탐색하므로, 빠르기보다는 올바릅니다.

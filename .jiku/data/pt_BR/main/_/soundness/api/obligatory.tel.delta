@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 8 0 02ef0bc855e58cb70920dc9d099b467d
++     - `obligatory.core` — a classe de tipos de enquadramento `Framable`, a extensão `frames`,
++       os enquadradores `CarriageReturn`, `Linefeed`, `CrLf`, `ContentLength` e `LengthPrefix`,
++       `Framing.Error`, as anotações `@rpc` e `@bare` e `Rpc.Error`. Ele compila para a JVM,
++       Scala.js e Scala Native.
++     - `obligatory.json` — `JsonRpc`, `remote` e `Sse`. Apenas JVM, pois alcança HTTP por meio
++       de `telekinesis` e `jacinta.http`.
++     - `obligatory.grpc` — `Grpc` e `Grpc.Sessional`, sobre o cliente HTTP/2 de `telekinesis` e
++       os Protocol Buffers de `locomotion`. Apenas JVM.
+
+% 0 1 0 13467cdd4a9c9ec918280179aea964cb
+
+@ 0 16 0 1cde21e94b74f20c158b7bb500bc29b7
++         O canal é uma capability nova do bloco: devolvê-lo do bloco, ou devolver qualquer coisa
++         que o capture, é rejeitado pelo verificador de capturas.
++     entry .sessional   o given que torna um `Grpc.Endpoint` o sujeito de uma sessão de canal com escopo
++         Um `Grpc.Sessional[endpoint]`, no escopo implícito, para qualquer tipo de endpoint
++         `Connectable` e `Showable`. Precisa de um `Monitor`, de uma `Probate`, de um
++         `Tactic[Async.Error]`, de um `Tactic[Socket.Error]` e de um `Socket.Event is Loggable`
++         em escopo, e os captura, já que os daemons leitor e escritor da conexão rodam sob eles.
++     entry #endpoint   o endpoint HTTP/2 ao qual conectar
++     entry #defaults   os metadados enviados com toda chamada no canal
++   entry .remote   `Grpc.remote[Interface](channel, service)`: um stub de cliente tipado sobre um canal
++       Uma macro que constrói um objeto que implementa `Interface` a partir de seus métodos
++       `@rpc`, cada um dos quais deve receber exatamente uma mensagem de requisição. Um método
++       que devolve um valor faz uma chamada `Channel#unary`; um que devolve um `Chain[Response]`
++       faz uma chamada `Channel#serverStreaming`. O `:path` de cada um é `/service/method`, a
++       partir do nome totalmente qualificado do serviço proto dado e do próprio nome do método, de
++       modo que `Grpc.remote[Echo](channel, t"echo.Echo")` envia `call` para `/echo.Echo/call`.
+
+@ 0 10 0 10f801213ed66f4d10941525bc4f2100
++   entry .Sessional   a instância de `Sessional` que empresta um `Grpc.Channel` com escopo para um `Grpc.Endpoint`
++     detail
++         `Grpc.Sessional[endpoint]` é a classe por trás de `Grpc.Endpoint.sessional`: seu `Self` é
++         `Grpc.Endpoint[endpoint]` e seu `Result` é um `Grpc.Channel^` novo. `session(target)` abre
++         a conexão HTTP/2 do endpoint por meio de `Http2.EndpointSessional`, conclui o handshake,
++         empresta ao bloco um canal sobre ela e derruba a conexão e seus daemons leitor e escritor
++         quando o bloco termina — ao contrário de `Grpc.Channel.apply`, cuja conexão um daemon
++         estacionado mantém aberta até o fim do escopo `supervise` que o contém. É uma classe
++         nomeada, e não um given anônimo, porque uma instância anônima renovaria os tipos de
++         capability em seu `Result` inferido.
+
+@ 0 12 0 17b475e48352266502ebbb5e018b080b
++         É construída com um `Monitor`, uma `Probate`, um `Tactic[Async.Error]`, um
++         `Tactic[Socket.Error]` e um `Socket.Event is Loggable`, todos os quais
++         `Grpc.Endpoint.sessional` toma do escopo; um usuário escreve
++         `Grpc.Endpoint(endpoint).session: channel ?=> …` e nunca nomeia a classe.
++     refer obligatory.Grpc
++     entry #Self   o tipo sujeito, `Grpc.Endpoint[endpoint]`
++     entry #Result   o valor emprestado, um `Grpc.Channel^` novo que não pode escapar do bloco
++     entry #session   abre a conexão, empresta um canal ao bloco e a fecha depois
++         `session(target)(lambda)`: o bloco recebe o `Grpc.Channel^` como valor contextual, de modo
++         que uma chamada dentro dele é `channel.unary[…](…)`, com `channel` sendo o parâmetro de
++         contexto que o bloco nomeia. Uma conexão que não pode ser feita lança `Socket.Error` ou
++         `Async.Error` por meio das táticas que a instância capturou.

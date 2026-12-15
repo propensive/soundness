@@ -33,3 +33,68 @@ jiku 2 language
 + entry .cleartext   çevreleyen `Password#uncloak`'un ödünç verdiği, bağlamsal olarak erişilen `Cleartext`
 +     parasite'ın `monitor`'ü tarzında, `summon[Cleartext].length` yerine `cleartext.length`.
 +     Yalnızca bir `Password#uncloak` bloğu içinde anlamlıdır.
+
+@ 0 3 0 0bb535be29cf03d10739cd5968e76ce2
++     `encrypt` ve `sign` bir
++     `Permit[Weakness[cipher]]` ister; `decrypt` ve `verify` ise daha zayıf `Permit.Processing`'i; bu yüzden
++     `cryptoPermits.permitLegacyCrypto`, eski verinin okunmasına izin verir ama yenisinin yazılmasına izin vermez.
+
+@ 0 14 0 01315374b34da3670ba80757901ac51f
++   entry .generate   kapsamdaki sağlayıcıdan, `Symmetric` bir şifre için taze, rastgele bir anahtar
++       Şifrenin given'ını (dolayısıyla bir `Crypto`'yu, bir blok şifre için de bir kip ve dolguyu)
++       ve bir `Cloak^` gerektirir. Sonuç örtüyü yakalar.
++   entry .apply   var olan anahtar malzemesini — türetilmiş bir anahtar, bir test vektörü — simetrik anahtar olarak benimser
++       `Data` ya da örtülürken sıfırlanan değişebilir bir `scala.Array[Byte]` alır; böylece
++       geriye tek anahtar malzemesi olarak örtülü kopya kalır; malzeme değişebilir olduğunda
++       dizi aşırı yüklemesini tercih edin. Baytlar şifre için geçerli bir anahtar uzunluğunda olmalıdır — geçersiz bir uzunluk
++       anahtar kullanıldığında `InvalidKey` nedenli bir `Crypto.Error` olarak ortaya çıkar — ve
++       tür çağıranın iddiasıdır: `SymmetricKey[AesGcm[128]](bytes)`.
++   entry #verify   `HmacCipher` gibi `Signing` simetrik bir şifre için, bu anahtarla yapılmış bir imzayı denetler
++       `key.public.verify(value, signature)`; bir `Permit.Processing[Weakness[cipher]]` gerektirir.
++   entry #data   `Divulgence` belirteci sunulduğunda ham anahtar baytları
++       Değişmez `Data`, örtünün sıfırlamasından uzun yaşar; onu elde etmenin
++       açık `Divulgence` argümanını gerektirmesinin nedeni budur.
+
+@ 0 11 0 1b421a9ce95b95cf19d5ff7e703fd673
++     entry #reason   belgenin neden reddedildiği
++   entry #bytes   DER ile kodlanmış X.509 `SubjectPublicKeyInfo`
++   entry #verify   `Signing` bir şifre için bir imzanın bir değer üzerinde geçerli olup olmadığı
++       Şifrenin given'ını ve bir `Permit.Processing[Weakness[cipher]]` gerektirir. Farklı içerik üzerindeki,
++       farklı bir anahtardan gelen, kapsamdakinden farklı bir
++       `Signature.Digest` altındaki ya da çözülemeyecek kadar bozuk bir imza için `false`. Değer,
++       `PrivateKey#sign`'ın kodladığı gibi kendi `Encodable in Data`'sıyla kodlanır.
++   entry #pem   bir `PUBLIC KEY` PEM bloğu olarak anahtar
++   entry #raw   ham anahtar, yani bit dizesinin içeriği; baytlar bir `SubjectPublicKeyInfo` değilse `Unset`
++       X25519 ya da Ed25519 için 32 bayt, bir EC anahtarı için sıkıştırılmamış bir nokta;
++       `.raw`'ın tersi.
+
+@ 0 9 0 1164862db13996a41d5cc1d8e638ed2a
++       Aynı adı paylaşan iki genişletme. `Data` üzerinde `data.decrypt[T]`, bütün değerin şifresini çözer
++       (kip bir IV kullanıyorsa baştaki IV'yi okuyarak) ve açık metni `Decodable in Data` olan herhangi bir tür olarak
++       çözer — kapsamda bir `Text` çözücüsüyle `decrypt.as[Text]` — herhangi bir
++       `Encryption` şifresi için. Bir `(Stream[Data] over Credit)^` üzerinde ise bir `BlockCipher` için
++       önce IV sonra şifreli metin çerçevelemesinin tembel şifre çözümüdür; açık metni kullanılabilir oldukça
++       verir; bir `Buffering` gerektirir. Her biri çevreleyen `uncloak`'tan `Decryptor[cipher]`'ı,
++       şifrenin given'ını ve şifrenin `Weakness` ile `Authentication`'ı için bir `Permit.Processing` alır;
++       bu yüzden eski veriyi okumak algoritma için yalnızca `cryptoPermits.permitLegacyCrypto`'yu,
++       kip için de doğrulamasız izni gerektirir.
+
+@ 0 18 0 017c7b89c6aeb33c1f757d1844ef8a5c
++     entry .communicable   her nedeni bir ileti olarak işler
++     entry .Reason   1'den 4'e numaralandırılmış `UnknownAlgorithm(digest)`, `BadPublicKey`, `BadSerialNumber` ya da `BadValidity`
++     entry #reason   başarısızlığın `Certificate.Error.Reason` değeri
++   entry #asn1   bir `Asn1` değeri olarak sertifika: `Sequence(List(tbsCertificate, algorithm, BitString(signature, 0)))`
++       Her alana bu yapı eşlenerek erişilebilir; ilk öğe imzanın kapsadığı
++       `TBSCertificate`'tir ve tam olarak imzalanan baytlara yeniden kodlanır.
++   entry #pem   `CERTIFICATE` etiketi altında PEM olarak zırhlanmış sertifika
++       `Pem(Pem.Label.Certificate, asn1.in[Der])`; `pem.serialize`, bir sunucu
++       yapılandırmasının ya da bir `.crt` dosyasının `cat` çıktısının gösterdiği metindir.
++   entry #verify   imzanın bu sertifika üzerinde bir açık anahtarın özel yarısı tarafından yapılıp yapılmadığı
++       `certificate.verify(issuer)`, `TBSCertificate`'i yeniden kodlar ve imza bit dizesini
++       şifrenin `verify`'ı ile `issuer`'a göre denetler; kendinden imzalı bir sertifika için
++       yayıncı kendi anahtarıdır. `cipher & Signing` given'ını ve bir
++       `Permit.Processing[Weakness[cipher]]` gerektirir. Özet alan bir şema (RSA, ECDSA) için
++       kullanılan özet, sertifikanın algoritma tanımlayıcısının adlandırdığı değil, kapsamdaki
++       `Signature.Digest`'tir; bu yüzden ikisi uyuşmalıdır; ML-DSA ve Ed25519'un uyuşacak bir özeti
++       yoktur. İmzalı bir sertifikanın sahip olduğu üç öğeli yapıda olmayan bir sertifika,
++       kurcalanmış bir sertifika ya da başka bir anahtarla imzalanmış bir sertifika `false` olur.

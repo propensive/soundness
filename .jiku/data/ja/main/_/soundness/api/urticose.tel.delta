@@ -1,0 +1,173 @@
+jiku 2 language
+
+@ 0 12 0 13cde2651fdc6eb717e7afd8f050bda6
++     - `urticose.core`：`Hostname`、`DnsLabel`、`Ipv4`、`Ipv6`、`Ipv4.Subnet`、`Ipv6.Subnet`、`MacAddress`、`EmailAddress`、`Tcp`・`Udp`・`Quic` を伴う `Port`、`Endpoint` と `on` 拡張、`NetworkInterface`、`Internet`/`Online` と `internetAccess` パッケージ、そして `ip"…"`、`subnet"…"`、`mac"…"`、`tcp"…"`、`udp"…"` の補間子。
++     - `urticose.url`：`HttpUrl` を伴う `Url`、`Scheme`、`Authority`、`Origin`、URL のパスが置かれる `Www` プレーン、そして `url"…"`、`host"…"`、`email"…"` の補間子。
++     - `urticose.ansi`：URL を端末に下線付きで色を付けて描画する `teletypeables.urlTeletype` given と、その色を決める `UrlPalette`。URL のパースが ANSI のスタックを引き込まないよう、分けてある。
++     - `urticose.dns`：`Dns`。RFC 1035 の名前、質問、レコード、メッセージの語彙、そのワイヤ上のコーデック、プラットフォームのリゾルバーを通じた `Dns.resolve`、`dns"…"` 補間子、`dnsName` と `reverseName` の拡張。
+
+@ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
++       拡張 `byte0`、`byte1`、`byte2`、`byte3` はオクテットを読み、`int` はパックされた整数を、`subnet(size)` はプレフィックス長に対する `Ipv4.Subnet` を作り（ホスト部のビットをマスクする）、`bytes` は四つのオクテットをネットワークバイト順の `Data` として返す。
++       これらは不透明型の本拠である `urticose.internal` で宣言されている。
++       アドレスは `Data` との間でもエンコード、デコードできる（`in[Data]`、`data.as[Ipv4]`）。リゾルバーや DNS の `A` レコードはこの形でアドレスを運ぶ。
++       `ip"…"` 補間子は両方のファミリーを扱い、結果の型をリテラルから決める。
+
+% 0 1 0 01071c547210bb570898e4c622e6e620
+
+@ 0 1 0 0f2b9c716620aacd0b3a445fc38b9ab6
++   entry .Subnet   IPv4 ネットワーク：アドレスとプレフィックス長の組で、`192.168.0.0/24` のように書く
+
+% 1 1 0 1bb2d5cfae80131910c228cab4522782
+
+@ 0 4 0 01dfe34d757c597c0ca910410c1996de
++         `Ipv4` に対する `address.subnet(size)` で作るか、`subnet"192.168.0.0/24"` と書くか、`as[Ipv4.Subnet]` でテキストからデコードする。
++         プレフィックスより下のホスト部のビットは構築時にマスクされるので、不注意に書かれたサブネットは誤って解釈されるのではなく訂正される。
++         `subnet"255.123.143.0/12"` は `255.112.0.0/12` と表示される。
+
+% 2 3 0 1cde45923767c6530b40a9bf1e01ac24
+
+% 0 1 0 09725e3a826bbd251ece7586c7275c6c
+
+% 0 1 0 0e6ff756719e4cfc1dc552a7bfef90e9
+
+% 0 1 0 0b71ed4d0fa660250ab6f8ed8030bd24
+
+% 1 1 0 074ca999db84a1191d5306efc3a38f25
+
+@ 0 2 0 10343f0e4be7c23d0304ad23901ce9b5
++         そのフィールドとコンパニオンのメンバーは `internal.Ipv4.Subnet` で宣言されており、型はそこからエクスポートされ、そこで文書化されている。
+
+% 0 1 0 08988b4c6e84b1b513e5f54fbdb9223b
+
+% 1 1 0 167152fe2f0c941011e1a2d5b9adf721
+
+@ 0 5 0 09b94c2b935147ab10c53ae4e6e8716e
++       `subnet(size)` 拡張はプレフィックス長に対する `Ipv6.Subnet` を作り、`bytes` は十六個のオクテットをネットワークバイト順で返す。どちらも `urticose.internal` で宣言されている。
++       アドレスは `Data` との間でエンコード、デコードでき（`in[Data]`、`data.as[Ipv6]`）、DNS の `AAAA` レコードはこの形でアドレスを運ぶ。
++       コンパニオンには `Host` ユニオンのための given である `hostShowable` と `hostDecodable` も置かれている。ユニオンは自身のコンパニオンを持たないからである。
+
+% 0 1 0 0881ff252cc820bd02313ae3219b0af5
+
+@ 0 1 0 16e6b0762142085901b6df27f1407e75
++   entry .Subnet   IPv6 ネットワーク：アドレスとプレフィックス長の組で、`2001:db8::/32` のように書く
+
+% 1 1 0 053b3c737f0c61a909910efd80704a98
+
+@ 0 3 0 0e83cbc6c30c659f1b1823d0cad0147a
++         `Ipv6` に対する `address.subnet(size)` で作るか、`subnet"2001:db8::/32"` と書くか、`as[Ipv6.Subnet]` でテキストからデコードする。
++         プレフィックスより下のホスト部のビットは構築時にマスクされる。
+
+% 2 3 0 0110d027514665dd04f4e4ace4cb33e7
+
+% 0 1 0 01d272081fc032941a7ef053ef8b3a6a
+
+% 0 1 0 1503d07de63339f71257c98adc24119c
+
+% 1 1 0 07f546d294ac22c8139622430840647b
+
+@ 0 2 0 121e35d016ca9a3d1087bb0755ba1eee
++         そのフィールドとコンパニオンのメンバーは `internal.Ipv6.Subnet` で宣言されており、型はそこからエクスポートされ、そこで文書化されている。
+
+% 0 1 0 08988b4c6e84b1b713e5f54fbdb9223d
+
+% 1 1 0 1e83c342824af7b0023f9807924ad034
+
+@ 0 5 0 14d23d5127f588701421abcc5ca1a58b
++         エラー `↯/s.100.2`：_the IP address is not valid because `reason`_。
++         `as[Ipv4]`、`as[Ipv6]`、`as[Ipv4.Subnet]`、`as[Ipv6.Subnet]`、`Data` のデコーダーによって、またコンパイルエラーとして `ip"…"` と `subnet"…"` によって発生する。
++         アドレス部分が不正な `EmailAddress.Error` や `Url.Error` の理由として包まれることもある。
++     entry .Reason   アドレスやサブネットが拒否された理由
+
+@ 0 6 0 013e71ca74ddc8c80cae1df56dc53977
++ entry .subnet   `subnet"…"` 補間子：コンパイル時に検査される IPv4 または IPv6 のサブネット
++     `subnet"192.168.0.0/24"` は `Ipv4.Subnet` であり、`subnet"2001:db8::/32"` は `Ipv6.Subnet` である。
++     この補間子は transparent であり、アドレスがドットを含むかどうかでファミリーを決める。
++     プレフィックスはファミリーの範囲（0–32 または 0–128）に照らして検査されるので、ありえないマスクはコンパイルエラーになり（`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`）、プレフィックスより下のホスト部のビットはマスクされる。
++     置換は受け付けない。
+
+@ 0 7 0 1a21996494667289143f8d03b05230c3
++       直接使うためのものではない。
++       このオブジェクトが存在するのは、不透明型 `Ipv4`、`MacAddress`、`DnsLabel`、`Port`（`Opaques` 内）、ケースクラス `Ipv6`、`Ipv4.Subnet`、`Ipv6.Subnet`、およびそれらの拡張メソッドに、不透明型の表現が見える安定した本拠を与え、マクロにも本拠を与えるためである。
++       型は `urticose` パッケージにエクスポートされ、そのページはそこにある。ここで宣言された拡張メソッドは、接頭辞の暗黙のスコープを通じてそれらの型の上で解決される。
++   entry .Opaques   不透明型 `Ipv4`、`MacAddress`、`DnsLabel`、`Port` とその拡張メソッド
+
+@ 0 18 0 1f355c63575997061f0d4eb08623e347
++             二つの型メンバーを持つシールされたトレイトであり、`Port over Tcp of 25` は `prepositional` の `over` と `of` による細分化を通じてそれらを設定する。
++         entry #Transport   プロトコル：`Tcp`、`Udp`、`Quic`、…
++         entry #Topic   コンパイル時に番号がわかっているポートの、リテラルのポート番号
++     entry .number   `Port` の番号
++     entry .privileged   `Port` が 1024 未満かどうか
++     entry .byte0   `MacAddress` の最初のバイト、または `Ipv4` の最初のオクテット
++     entry .byte1   `MacAddress` の二番目のバイト、または `Ipv4` の二番目のオクテット
++     entry .byte2   `MacAddress` の三番目のバイト、または `Ipv4` の三番目のオクテット
++     entry .byte3   `MacAddress` の四番目のバイト、または `Ipv4` の四番目のオクテット
++     entry .byte4   `MacAddress` の五番目のバイト
++     entry .byte5   `MacAddress` の六番目のバイト
++     entry .text   `DnsLabel` のテキスト、または六つのダッシュ区切りの十六進数の組としての `MacAddress`
++     entry .long   パックされた `Long` としての `MacAddress`
++     entry .subnet   `ipv4.subnet(size)`：プレフィックス長の `Ipv4.Subnet`。ホストビットはマスクされる
++     entry .int   パックされた `Int` としての `Ipv4`
++   entry .subnetPrefix   サブネットのパーサーのために、テキストからサブネットのプレフィックスを読み取り、範囲を検査する
++   entry .Ipv4.Subnet   IPv4 サブネット。`urticose.Ipv4.Subnet` を参照
+
+@ 0 13 0 1b02d2fd64b8ec22142fef0ab7ff258a
++         ケースクラス `Ipv4.Subnet` とそのコンパニオンであり、`urticose` パッケージにエクスポートされる。
++     entry .showable   サブネットを `address/prefix` として描画する
++     entry .inspectable   デバッグ用の描画。表示形式と同じ
++     entry .encodable   サブネットを `address/prefix` のテキストとしてエンコードする
++     entry .decodable   `address/prefix` のテキストからサブネットを読み取り、`IpAddress.Error` を発生させる
++         `Tactic[IpAddress.Error]` を必要とする。`/` がちょうど一つでなければ `SubnetWrongFormat`、`SubnetPrefixNotNumeric`、32 を超えれば `Ipv4SubnetPrefixOutOfRange`、およびアドレス自身の理由がある。
++     entry .parse   `.decodable` と同じように、テキストからサブネットを読み取る
++     entry #ipv4   ネットワークアドレス。ホストビットはゼロにマスクされる
++     entry #size   プレフィックス長、0–32
++     entry #has   アドレスがサブネットに含まれるかどうか。`subnet"10.0.16.0/20".has(ip"10.0.31.255")` のように使う
++   entry .Ipv6   IPv6 アドレス。`urticose.Ipv6` を参照
+
+@ 0 33 0 11bc2c51f15b0f2f0d0a8962fc533b13
++         ケースクラス `Ipv6` とそのコンパニオンであり、`urticose` パッケージにエクスポートされる。
++     entry .Localhost   ループバックアドレス `::1`
++     entry .dataEncodable   アドレスをネットワークバイト順の十六個のオクテットとしてエンコードする
++         上位の八つのオクテットは `#highBits` であり、`Ipv6.apply` が最初の四つのグループをパックするとおりである。
++     entry .dataDecodable   十六個のオクテットからアドレスを読み取り、そうでなければ `IpAddress.Error` を発生させる
++         長さが 16 でない任意の `Data` に対しては `Ipv6WrongNumberOfBytes`。
++     entry .hostShowable   `Host` を描画する：ホスト名と IPv4 アドレスはそのまま、IPv6 アドレスは角括弧で囲む
++         ユニオン `Hostname | Ipv4 | Ipv6` のための `Showable` であり、ユニオンにはコンパニオンがないのでここに置かれている。
++         IPv6 アドレスは `[2001:db8::1]` として描画される。これは URL のオーソリティでの形である。
++     entry .hostDecodable   テキストから `Host` を読み取る：IPv6 アドレス、次に IPv4、次にホスト名
++         それぞれを順に試し、テキストがどれでもなければ `Hostname.Error` を発生させる。`Tactic[Hostname.Error]` を必要とする。
++     entry .decodable   コロン区切りの十六進数のテキストからアドレスを読み取り、`IpAddress.Error` を発生させる
++         `Tactic[IpAddress.Error]` を必要とする。
++         理由は次のとおりである。八つのグループを持たない完全なアドレスには `Ipv6WrongNumberOfGroups`、七つを超えるグループを持つ `::` アドレスには `Ipv6TooManyNonzeroGroups`、`Ipv6MultipleDoubleColons`、四桁を超えるグループには `Ipv6GroupWrongLength`、そして `Ipv6GroupNotHex`。
++     entry .showable   アドレスを最短の形式で描画し、最長のゼロの連続を `::` にする
++         各グループは先頭のゼロを除いた小文字の十六進数である。二つ以上のゼロのグループの最長の連続は `::` に縮められるので、`::1`、`8::`、`::` はそれぞれループバック、最初のグループだけが設定されたアドレス、未指定のアドレスである。
++     entry .inspectable   デバッグ用の描画。同じ最短の形式
++     entry .apply   八つの 16 ビットのグループからのアドレス
++         `Ipv6(g0, g1, g2, g3, g4, g5, g6, g7)`。各グループは 16 ビットにマスクされる。
++         ケースクラスのコンストラクター `Ipv6(highBits, lowBits)` は、パックされた二つの半分を受け取る。
++     entry .parseGroup   一桁から四桁の十六進数からなる一つのグループを読み取り、`IpAddress.Error` を発生させる
++     entry .pack   16 ビットのグループのリストを、上位のグループを先にして `Long` にパックする
++     entry .parse   `.decodable` と同じく、テキストからアドレスを読む
++     entry #highBits   最初の四つのグループを `Long` にパックしたもの
++     entry #lowBits   最後の四つのグループを `Long` にパックしたもの
++   entry .Ipv6.Subnet   IPv6 サブネット。`urticose.Ipv6.Subnet` を参照
+
+@ 0 22 0 1471101b4ab536f41846ca88b6d0872d
++         ケースクラス `Ipv6.Subnet` とそのコンパニオンであり、`urticose` パッケージにエクスポートされる。
++     entry .showable   サブネットを `address/prefix` として描画する。アドレスは最短の形式
++     entry .inspectable   デバッグ用の描画。表示形式と同じ
++     entry .encodable   サブネットを `address/prefix` のテキストとしてエンコードする
++     entry .decodable   `address/prefix` のテキストからサブネットを読み取り、`IpAddress.Error` を発生させる
++         `Tactic[IpAddress.Error]` を必要とする。`SubnetWrongFormat`、`SubnetPrefixNotNumeric`、128 を超えれば `Ipv6SubnetPrefixOutOfRange`、およびアドレス自身の理由がある。
++     entry .parse   `.decodable` と同じように、テキストからサブネットを読み取る
++     entry #ipv6   ネットワークアドレス。ホストビットはゼロにマスクされる
++     entry #size   プレフィックス長、0–128
++     entry #has   アドレスがサブネットに含まれるかどうか。`subnet"2001:db8::/32".has(ip"2001:db8::1")` のように使う
++   entry .bytes   `Ipv4 | Ipv6` のオクテットをネットワークバイト順で、四つまたは十六個、`Data` として
++       given はユニオンを対象にできないので、ユニオンの上の一つの拡張メソッドである。したがって、どちらのアドレス単独でも、`Host` のようなユニオンでも解決される。
++   entry .subnet   `ipv6.subnet(size)`：プレフィックス長の `Ipv6.Subnet`。および `subnet"…"` を支えるマクロ
++   entry .emailAddress   `email"…"` を支えるマクロ
++   entry .hostname   `host"…"` を支えるマクロ
++   entry .portService   `tcp"…"` と `udp"…"` を支えるマクロ：番号または IANA のサービス名からポートへ
++       求められたトランスポートについて、クラスパスのリソースとして同梱されたサービス名の表（リソースがなければ IANA から取得する）で名前を引く。
++   entry .ip   `ip"…"` を支えるマクロ
++   entry .mac   `mac"…"` を支えるマクロ

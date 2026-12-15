@@ -1,11 +1,194 @@
 jiku 2 language
 
+@ 0 16 0 1f5a7f41e1b1db5803c2e8f8cb7a1677
++     - `stratiform.core`：以上全部内容，包括 `Tel`、`Tels`、`Telp`、`Tel.Provider`、`Tel.Mutation`、`Tel.Revision`、`Patterns`、`Positional`、`Tel.Reader`、`Bintel`、`SchemaSignature`、`SchemaResolver`、`Varint`，`@assign` 和 `@retract` 层注解，以及 `dynamicAccess`、`optionalityOptions` 和 `conversions` 选择包。
++     - `stratiform.base256`：`Base256`，一种二进制到文本的字母表，BinTEL 签名和接受声明以单个单词的形式借助它传输。
++     - `stratiform.staged` 和 `stratiform.binaryStaged`：`Inlinable` 和 `BintelInlinable`，即 `Tel.Parsable.staged` 和分阶段 BinTEL 解析器背后的宏期代码生成器，它们为 case class 编译出单态解析器。
++     - `stratiform.optics`：`telLens`、`telOrdinalOptical` 和 `telEachOptical`，作用于 `Tel` 的 panopticon 透镜，位于 `optics` 包中。
++     - `stratiform.time`：`Instant` 和 `Duration` 的编解码器，位于 `encodables` 和 `decodables` 包中。
++     - `stratiform.http`：`telPostable`、`telServable` 和 `telConstruable`，用于以 `application/vnd.tel` 发送和提供 TEL。
++     - `stratiform.duplex`：`Framed`，在 `Duplex` 上传输的带长度前缀的 BinTEL 消息。
+
+% 1 1 0 07c12c0c7d3ffc3f15de0161a148061e
+
 @ 0 8 0 068fbeab8bd73313031bb1caeb61e9f5
 +   entry #modify   就地替换字段的复合项；缺失时追加
 +       `tel.modify(t"name", Tel.scalar(t"Hal"))` 将值的复合项的关键字改为该字段的 kebab-case 关键字，并放在原有复合项所在的位置，保留周围的块、注释和空行；没有复合项的字段会追加到最后一个块。
 +       以文档为根的值会变成携带该文档子项的复合项。
 +       字段由 `Text` 命名，不需要 `Tel is Dynamical`：只有按名称读回字段才需要。
 +       更细粒度的编辑（一行中的某个原子、一条备注、一个标志）是作用于 `Tel.Pointer` 的 `Mutation.Op`。
+
+@ 0 12 0 0df4237754e31eee184525c5e9819b45
++     entry .apply   由形状、可选的性质和可选性以及一个 `Decodable in Tel` 构建解码器
++         `Tel.Decodable(() => Morphology.Str, Tel.Nature.Scalar)(tel => …)`，其中 `Decodable in Tel` 通常写成作用于 `Tel` 的 lambda。
++     entry #shape   此解码器所读内容的 `Morphology`
++     entry #repeatable   此解码器是否解码重复字段，收集每个同关键字的兄弟项
++     entry #nature   类型的 `Tel.Nature`，它驱动按位置的原子赋值：除非被覆盖，否则为 `Struct`
++     entry #optional   此类型的字段能否无错误地缺失；除非被覆盖，否则为 `false`
++     entry #absent   关键字从未出现的字段的值：默认是解码一个空 `Tel`
++         基本类型从空节点抛出 `Tel.Error(Absent)`；`Optional` 产生 `Unset`，除非作用域中有 `optionalityOptions.strictTelAbsence`；集合为空。
++     entry #Form   此解码器读取的形式：`Tel`
++   entry .Parsing   直接解析器与字段解析器的共同部分：从 `Tel.Reader` 读取一个条目
+
+@ 0 25 0 1fdc5d61fab122740d5a73fa649fd84d
++         `Tel.Parsable` 和 `Tel.Field` 的实质内容；两者都没有在其上增加任何东西，之所以存在，只是为了让二者互不为子类型。
++         JSON 读取器位于一个自描述的词法单元上，而 TEL 值是一个*条目*：一个关键字行及其下方的子树，其范围取决于条目的缩进；因此起作用的方法是 `#parse(reader, indent)`，调用时读取器刚越过关键字，实例消费该行的剩余部分和子树。
++         无缩进的 `#parse(reader)` 读取整个文档。
++         解析器携带与 `Tel.Decodable` 相同的 `#shape`、`#nature`、`#repeatable` 和 `#optional` 元数据，`#parseAtom` 和 `#parseFlag` 读取作为父行上位置原子到达的值。
++     entry #shape   此解析器所读内容的 `Morphology`
++     entry #repeatable   这是否是逐次收集出现的集合解析器
++     entry #nature   类型的 `Tel.Nature`：除非被覆盖，否则为 `Struct`
++     entry #optional   此类型的字段能否无错误地缺失
++     entry #parseAtom   一个按位置赋值的原子的值；只有 `Scalar` 性质接受它
++         默认抛出 `Tel.Error(AtomAtNonAssignablePos)`（303）。
++     entry #parseFlag   因裸原子与其关键字匹配而出现的 `Flag` 性质字段的值
++     entry #parse   从读取器读取此值：某一缩进处的一个条目，或整个文档
++         `parse(reader, indent)` 消费关键字刚被读取的条目；`parse(reader)` 读取没有条目行的文档，默认产生 `#absent`。
++     entry #absent   关键字从未到达的字段的值：除非被覆盖，否则是错误
++         抛出 `Tel.Error(Absent)`（401）；AST 桥接委托给其解码器自身的 `absent()`，`Optional` 产生 `Unset`。
++     entry #Transport   读取器所读的传输格式：`Tel`
++     entry #Reader   读取器类型：`Tel.Reader`
++   entry .Parsable   不构建文档树、直接从字节解析：`read[T in Tel]` 的选择启用接口
+
+@ 0 8 0 0adb7e5f61a8418c114dc8605f1f0cc5
++         `value is Tel.Parsable` 通过 `Tel.Reader` 直接从解析器的字节读取值，因此 `source.read[T in Tel]` 从不实体化 `Tel`。
++         它刻意设计为选择启用：没有通用的 given，因此在类型声明一个实例之前，任何读取的行为都不会改变；实例可以用 `.apply` 手写，用 `.derived` 派生，用 `.staged` 生成单态解析器，或用 `.fromDecodable` 从现有解码器桥接。
++         基本类型、`Tel` 本身以及可解析元素的集合在伴生对象中都有实例。
++         类型有实例时，`.aggregableParsed` 和 `.readableParsed` 胜过构建树的路径；否则 `Tel.aggregableIn` 解析树并解码，与以前完全相同。
+
+@ 0 40 0 07bcf7c04154387b112323fcfa9dafdc
++         派生解析器的字段通过 `Tel.Field` 解析：如果字段有自己的 `Parsable` 就用它，否则依次是文本编解码器、结构派生，或基于任意 `Tel.Decodable` 的桥接。
++         同时具有 `Reflection` 和手写 `Tel.Decodable` 的 case class 在这条路径上按结构派生，因此会与其解码器不一致；补救只需一行：`given MyType is Tel.Parsable = Tel.Parsable.fromDecodable(myDecodable)`。
++         三条解码路径（树、派生的直接解析器和分阶段解析器）在关键字、位置原子、默认值和错误焦点上一致。
++         伴生对象的其余成员（`wireKeywords`、`positionalTable`、`focusing`、`atomInt`、…）是分阶段解析器生成的代码所调用的支撑点；它们之所以公开，只是因为这些代码会展开到用户模块中，不应直接使用。
++     entry .apply   由形状和作用于读取器的函数构成的解析器
++         `Tel.Parsable(Morphology.Str)(reader => …)`；函数接收位于条目关键字之后的 `Tel.Reader`，并且必须消费该条目。
++     entry .derived   一行代码的选择启用：`given MyType is Tel.Parsable = Tel.Parsable.derived`
++         为积类型或和类型通过 Wisteria 派生的直接解析器（和类型总是经过树桥接，因为在读取条目之前无法知道其变体关键字），包装为名义上的 `Parsable`，以便读取触发器能找到它。
++         它是方法而不是 given，因此类型只有在明确声明之后才会直接解析。
++     entry .staged   为 case class 宏生成的单态解析器，没有逐字段的装箱
++         `given MyType is Tel.Parsable = Tel.Parsable.staged` 生成的解析器把字段值保存在带类型的局部变量中，按打包的 `Long` 比较分派关键字，并通过直接调用构造器构建记录。
++         其语义与 `.derived` 完全一致；其 `shape()` 为 `Morphology.Any`。
++         它要求 case class 位于顶层或嵌套在对象中，且只有一个参数列表；和类型和方法内的局部类使用 `.derived`。
++         生成器位于 `stratiform.staged`。
++     entry .fromDecodable   将 `Tel.Decodable` 桥接到直接解析，把每个条目实体化为 `Tel`
++         通用桥接：一个条目（在顶层则是整个文档）被构建为 `Tel` 并解码。
++         它保留可重复解码器的收集行为，将每次出现作为一个合成文档一起解码；当自定义解码器必须胜过派生的直接解析器时，它就是逃生舱口。
++     entry .fromField   委托给任意 `Tel.Parsing` 实例的名义 `Parsable`
++     entry .iterable   共享的集合解析器，适用于任何带 `Factory` 的 `Iterable`
++         可重复：派生的积类型解析器收集每次同关键字的出现，父行上的位置原子也会成为一个元素（§19.2）。
++         作为集合解码的单个条目是一个元素；整个文档则是每个顶层条目。
++     entry .optionality   共享的 `Optional` 解析器：关键字缺失或条目为空时为 `Unset`
++         遵循 `optionalityOptions`：严格缺失会抛出 `Tel.Error(Absent)`。
++         直接路径上只管控缺失；故障出现在流的中途，此时条目已被部分消费，因此它像内部解析器一样抛出。
++     entry .Direct   生成的解析器的基类：读取器作为中性载体到达
+
+@ 0 27 0 0d2b346660749f9c06caccc2f6fdd114
++     entry .parseField   以读取器作为中性载体调用字段的解析器（生成的代码）
++     entry .absentField   通过中性载体调用字段的 `absent()`（生成的代码）
++     entry .assemble   通过其 `ProductReflection` 由已填充的值缓冲区构造积类型
++     entry .wireKeywords   积类型字段的传输关键字：`@name` 重命名，否则由驼峰转为 kebab
++     entry .missing   为关键字从未到达的必需基本类型字段抛出 `Absent`，并以哨兵值继续
++     entry .scalarFault   为存在但没有可用原子的条目抛出 `Absent` 或 `NotScalar`
++     entry .focusing   将一个字段的读取包装在 `Tel.Focus` 中；在惰性的默认 `Foci` 下会被编译消除
++     entry .focusingUnlocated   与 `focusing` 相同，用于源中没有自己条目的字段
++     entry .keywordIndex   基于积类型传输关键字的线性关键字分派
++     entry .repeats   字段解析器是否收集出现（是否为可重复的集合解析器）
++     entry .parseElement   可重复字段的一个元素，来自读取器
++     entry .parseAtomElement   可重复字段的一个元素，来自位置原子
++     entry .gathered   由可重复字段已收集元素构建的集合
++     entry .positionalTable   分阶段解析器原子阶段使用的逐字段概况，只构建一次
++     entry .positionalAssign   依据概况表为一个条目行运行 §20.2 原子阶段
++     entry .positionalCount   一个位置槽接收了多少个原子
++     entry .positionalText   位置槽中一个原子的文本
++     entry .duplicateFill   抛出 `NonRepeatableTooMany`（308）：字段既被原子填充又被子项再次填充
++     entry .atomInt   来自位置原子的 `Int`，或带有出错文本的 `NotScalar`
++     entry .atomLong   来自位置原子的 `Long`，或 `NotScalar`
++     entry .atomBoolean   来自位置原子的 `true` 或 `false`，或 `NotScalar`
++     entry .product   派生积类型解析器的引擎：关键字循环、位置预处理、默认值、焦点
++         接受一个提供字段传输关键字、解析器和默认值的 thunk，以及一个作用于已填充缓冲区的构造器。
++         每个缺失的必需字段都在 `validate[Tel.Focus]` 边界下累积，因为缺失的键只有在条目区域被消费之后才能知道。
++   entry .Field   积类型派生为每个字段解析的类型类：字段如何从 `Tel.Reader` 读取
+
+@ 0 35 0 0fff8edc0a1f7c560a5f9e2039d021bb
++   entry .aggregableParsed   对具有 `Tel.Parsable` 的类型执行 `source.read[T in Tel]`：直接解析，不构建树
++       处于隐式作用域中；只要类型具有 `Tel.Parsable`，就优先于 `Tel.aggregableIn` 被选中。
++       值通过 `Tel.Reader` 直接从字节解析。
++       由于没有可供解析的位置索引，`parsing.trackPositions` 会改为让每个焦点和错误在解析过程中从解析器获取跨度。
++   entry .readableParsed   通过 `Tel.Parsable` 对已在手中的字节执行 `data.read[T in Tel]`
++       它在 `Data` 上是具体的，因此在全部内容都已存在时胜过组合的流管道：字节被就地解析，而不是包装成只有一个元素的流。
++   entry .textParsable   `Text` 标量的直接解析：条目的原子
++       原子缺失时抛出 `Absent`（401）；字段的值是原子文本。
++   entry .stringParsable   `String` 标量的直接解析
++   entry .intParsable   `Int` 的直接解析，从原子的字节读取而不构建其文本
++       原子缺失时抛出 `Absent`，无法解析时抛出 `NotScalar(text, t"Int")`（402），因此直接路径和树路径报告相同的错误。
++   entry .longParsable   `Long` 的直接解析，从原子的字节读取
++   entry .doubleParsable   `Double` 的直接解析，经由原子的文本
++   entry .booleanParsable   从显式的 `true` 或 `false` 原子直接解析 `Boolean`
++   entry .telParsable   直接读取的 `Tel`，经由基于 `Tel.telDecodable` 的树桥接
++   entry .iterableParsable   可直接解析元素的集合，适用于任何带 `Factory` 的 `Iterable`
++       名义性的：元素类型本身必须具有 `Tel.Parsable`，因此读取触发器仍是选择启用的。
++       每次同关键字的出现都会被收集。
++   entry .listParsable   可直接解析元素的 `List`
++   entry .setParsable   可直接解析元素的 `Set`
++   entry .seriesParsable   可直接解析元素的 `Sequence`
++   entry .listAggregable   `source.read[List[Tel]]`：多文档源中的每个文档，立即解析
++       TEL §6.1：文档以 `##` 行分隔。
++       在返回列表之前解析整个源；`read[Chain[Tel]]` 和 `documents` 扩展方法则惰性解析。
++   entry .streamAggregable   `source.read[Chain[Tel]]`：多文档源中的文档，按需解析
++       比 turbulence 的通用 `Chain` aggregable 更具体，否则后者会把整个源包装为单个元素。
++   entry .loadable   `text.load[Tel]`：带有其 `Tel.Metadata` 的文档，在文本到达时解析
++       文本被转码为解析器自身的输入 UTF-8，并在到达时解析；结果是一个 `Document[Tel]`，将值与其解释器指令、pragma、行尾和续接配对。
++       在 `parsing.trackPositions` 下，加载的文档保留其位置索引。
+
+@ 0 1 0 04c6c7d5853dbaba070926f2daf9ae0c
++   entry .Reader   交给 `Tel.Parsable` 实例的、TEL 解析器的受限边界
+
+@ 0 9 0 1d5ba987f13efebc17cc33c0d4370825
++         `Tel.Parsable` 实例通过 `Tel.Reader` 直接从输入中消耗复合项条目，而不构建中间文档树。
++         一个条目是一行关键字加上它的子树：`#keyword(indent)` 前进到给定缩进处的下一个条目（透明地消耗空行、注释和表格化表头），然后必须由恰好一个消耗器，即 `#atom`、`#int`、`#long`、`#boolean`、`#finishLine`、`#lineAtoms`、`#skipEntry` 或 `#value`，完整地取走该条目，使读取器停在下一个兄弟项处。
++         读取器携带自己的 `Tactic[Tel.Error]`，因此实例的 `parse` 方法体不需要任何错误词汇：格式错误的输入通过读取调用所在环境的战术中止，`#fault` 和 `#absentFault` 也以同样的方式拒绝格式良好的条目的内容。
+
+@ 0 51 0 1eff3824b3ff230903682422c00b70b2
++         它是一个独占的、有状态的能力，与它所包装的解析器一样：在一次 `parse` 调用期间由该调用拥有，之后不得保留它的任何部分。
++         只有本库的读取路径会构造它。
++         打包关键字的方法（`#keywordWord`、`#keywordText`）和 `.reveal` 之所以是公开的，是因为分阶段的解析器会被生成到用户模块中，而不是因为实例应当手动调用它们。
++     refer stratiform.Tel
++     entry .KeywordEnd   `-1`：表示条目区域结束的 `keywordWord` 哨兵值
++     entry .KeywordOpaque   `-2`：表示无法打包进八个字节的关键字的 `keywordWord` 哨兵值
++     entry .reveal   被包装的解析器，供生成的解析器的内联转发器使用
++         不供手动使用：它的存在是为了让拼接到分阶段解析器中的、擦除了捕获的读取器能在边界处重新确立解析器的类型。
++     entry #keyword   恰好位于 `indent` 处的下一个条目的关键字，区域结束时为 `Unset`
++         读取器停在紧接关键字之后的位置。
++         区域在一个缩进更浅的行、一个文档分隔符或输入末尾处结束。
++     entry #keywordWord   打包进一个 `Long` 的下一个关键字，用于与字面常量比较
++         关键字的字节按最低有效位优先的顺序打包（最多八个可打印 ASCII 字节）；区域结束后为 `KeywordEnd`，无法打包的关键字则为 `KeywordOpaque`，这样的关键字仍会被消耗，并由 `#keywordText` 标识。
++     entry #keywordText   最近前进到的关键字，以文本表示
++     entry #hasSubstance   当前条目是否有内联原子或子项，不消耗它
++         可选包装器用它来把单独的关键字映射为缺失值。
++     entry #atom   消耗该条目并给出其主原子的文本；该行没有原子时为 `Unset`
++         对应于 `Tel#primaryAtom`；各原始类型的解析器都建立在它之上。
++     entry #int   消耗该条目并把其主原子解析为 `Int`，或为 `Unset`
++         直接从 arena 字节解析，不具体化文本。
++         得到 `Unset` 之后，`#primaryPresent` 说明那里是否有原子，`#primaryText` 给出其文本以用于报错，因此直接路径的失败所报告的内容与树路径完全相同。
++     entry #long   消耗该条目并把其主原子解析为 `Long`，或为 `Unset`
++     entry #boolean   消耗该条目并把其主原子解析为 `Boolean`，或为 `Unset`
++     entry #primaryPresent   上一次数值或布尔读取是否找到了原子
++     entry #primaryText   上一次数值或布尔读取未能解析的原子的文本
++     entry #finishLine   消耗该条目自身所在的行，把它的子项留给调用者
++         包括任何源续行或字面续行：这是进入下一层嵌套记录的字段循环之前的一步。
++     entry #lineAtoms   与 `#finishLine` 相同，但以每种呈现形式返回该行的原子
++         用于派生的记录解析器的位置预处理（§19.2）。
++     entry #skipEntry   完全跳过该条目：未知关键字，或重复出现的不可重复字段
++     entry #value   把 `indent` 处的一个条目具体化为 `Tel`，用于只有 `Tel.Decodable` 的字段类型
++     entry #entryOrdinal   当前条目的序数，用于区分各跨度
++         直接解析不构建树，因此焦点要在解析器仍处于该条目时从读取器获取其跨度；序数说明记录中的范围是否仍属于所关注的条目。
++     entry #keywordSpan   当前条目关键字的跨度
++     entry #valueSpan   具有给定序数的条目的内联原子序列，或为空
++     entry #fault   针对当前条目的内容抛出 `Tel.Error`，定位在其值处
++         用于拒绝格式良好条目的叶子实例：在累积式边界下以哨兵值继续，与树的原语完全一样，定位在条目的值处，没有值时定位在其关键字处。
++     entry #absentFault   针对关键字从未出现的字段抛出 `Tel.Error`
++         没有可指向的条目，因此错误不带跨度，与树路径上无法解析的指针一样。
 
 @ 0 72 0 1114d90cfe4ad48907931e57797846a9
 +       镜像总是携带其组合后的 schema 及其签名；已封存的镜像还携带文档的值哈希，并且可以携带其正文和头部的摘要。
@@ -59,3 +242,8 @@ jiku 2 language
 +     entry #garbage   已提交长度以下没有被任何东西使用的字节数，重新打包会回收它们
 +     entry #reserve   扩展一个为写入而打开的镜像，使其拥有那么多字节的预留空间
 +   entry .Row   一条就地读取的记录：`text`、`data`、`texts`、`flag`、`count`、`record`、`/`、`has`、`holds`、`as`
+
+@ 0 5 0 07b67c1f19a302ea10c02cd463a8e8b1
++       `Inlinable.parsable[T]` 在编译时为一个 case class 或密封和类型生成单态的 `T is Tel.Parsable`，类似 `Tel.Parsable.staged`，但通过 `Inlinable` 实例组合：嵌套记录、集合收集和自定义叶子解析器全部内联成一个基于 `Tel.Reader` 的扁平解析器，没有运行时分派，没有实例数组，组合起来的解析器之间也没有适配器跳转。
+
+% 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43

@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 8 0 02ef0bc855e58cb70920dc9d099b467d
++     - `obligatory.core` — `Framable` çerçeveleme tür sınıfı, `frames` genişletmesi,
++       `CarriageReturn`, `Linefeed`, `CrLf`, `ContentLength` ve `LengthPrefix` çerçeveleyicileri,
++       `Framing.Error`, `@rpc` ve `@bare` ek açıklamaları ve `Rpc.Error`.
++       JVM, Scala.js ve Scala Native için derlenir.
++     - `obligatory.json` — `JsonRpc`, `remote` ve `Sse`. Yalnızca JVM; HTTP'ye
++       `telekinesis` ve `jacinta.http` aracılığıyla ulaşır.
++     - `obligatory.grpc` — `telekinesis`'in HTTP/2 istemcisi ve `locomotion`'ın Protocol Buffers'ı
++       üzerinde `Grpc` ve `Grpc.Sessional`. Yalnızca JVM.
+
+% 0 1 0 13467cdd4a9c9ec918280179aea964cb
+
+@ 0 16 0 1cde21e94b74f20c158b7bb500bc29b7
++         Kanal bloğun yeni bir yeteneğidir: onu ya da onu yakalayan herhangi bir şeyi
++         bloktan döndürmek yakalama denetleyicisi tarafından reddedilir.
++     entry .sessional   bir `Grpc.Endpoint`'i kapsamlı bir kanal oturumunun konusu yapan given
++         `Connectable`, `Showable` herhangi bir uç nokta türü için örtük kapsamdaki bir
++         `Grpc.Sessional[endpoint]`. Kapsamda bir `Monitor`, bir `Probate`, bir `Tactic[Async.Error]`, bir
++         `Tactic[Socket.Error]` ve bir `Socket.Event is Loggable` gerektirir ve bunları yakalar,
++         çünkü bağlantının okuyucu ve yazıcı daemon'ları bunların altında çalışır.
++     entry #endpoint   bağlanılacak HTTP/2 uç noktası
++     entry #defaults   kanaldaki her çağrıyla gönderilen üst veri
++   entry .remote   `Grpc.remote[Interface](channel, service)`: bir kanal üzerinden türlendirilmiş bir istemci koçanı
++       `@rpc` metotlarından `Interface`'i gerçekleştiren bir nesne oluşturan bir makro; metotların her biri
++       tam olarak bir istek iletisi almalıdır. Bir değer döndüren metot bir
++       `Channel#unary` çağrısı, bir `Chain[Response]` döndüren ise bir `Channel#serverStreaming`
++       çağrısı yapar. Her birinin `:path`'i, verilen tam nitelikli proto hizmet adından ve metodun
++       kendi adından oluşan `/service/method`'dur; bu yüzden `Grpc.remote[Echo](channel, t"echo.Echo")`
++       `call`'u `/echo.Echo/call`'a gönderir.
+
+@ 0 10 0 10f801213ed66f4d10941525bc4f2100
++   entry .Sessional   bir `Grpc.Endpoint` için kapsamlı bir `Grpc.Channel` ödünç veren `Sessional` örneği
++     detail
++         `Grpc.Sessional[endpoint]`, `Grpc.Endpoint.sessional` ardındaki sınıftır: `Self`'i
++         `Grpc.Endpoint[endpoint]`, `Result`'ı ise yeni bir `Grpc.Channel^`'dir. `session(target)`
++         uç noktanın HTTP/2 bağlantısını `Http2.EndpointSessional` aracılığıyla açar,
++         el sıkışmayı tamamlar, onun üzerinden bloğa bir kanal ödünç verir ve blok bittiğinde bağlantıyı,
++         okuyucu ve yazıcı daemon'larıyla birlikte kapatır — bağlantısını park edilmiş bir daemon'un
++         çevreleyen `supervise` kapsamı bitene kadar açık tuttuğu `Grpc.Channel.apply`'ın aksine.
++         Anonim bir given yerine adlandırılmış bir sınıftır, çünkü anonim bir örnek çıkarılan
++         `Result`'ındaki yetenek türlerini tazelerdi.
+
+@ 0 12 0 17b475e48352266502ebbb5e018b080b
++         Bir `Monitor`, bir `Probate`, bir `Tactic[Async.Error]`, bir
++         `Tactic[Socket.Error]` ve bir `Socket.Event is Loggable` ile oluşturulur; bunların tümünü
++         `Grpc.Endpoint.sessional` kapsamdan alır; kullanıcı
++         `Grpc.Endpoint(endpoint).session: channel ?=> …` yazar ve sınıfı asla adlandırmaz.
++     refer obligatory.Grpc
++     entry #Self   konu türü, `Grpc.Endpoint[endpoint]`
++     entry #Result   ödünç verilen değer; bloktan kaçamayan yeni bir `Grpc.Channel^`
++     entry #session   bağlantıyı açar, bloğa bir kanal ödünç verir ve sonrasında kapatır
++         `session(target)(lambda)`: blok `Grpc.Channel^`'yi bağlamsal bir
++         değer olarak alır; bu yüzden içindeki bir çağrı `channel.unary[…](…)` biçimindedir; burada `channel` bloğun adlandırdığı
++         bağlam parametresidir. Kurulamayan bir bağlantı, örnek tarafından yakalanan taktikler aracılığıyla
++         `Socket.Error` ya da `Async.Error` bildirir.

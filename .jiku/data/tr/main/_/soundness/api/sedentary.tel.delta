@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 9 0 1e12953f7030709b1b5dc1da8b0515d5
++     - bir `Bench` **hızı** ölçer: tek bir işlem seri olarak tekrarlandığında ne kadar sürdüğünü,
++       saçılımı, güven aralığı, işlem başına bellek ayırımı ve bir `OperationSize` verildiğinde
++       saniyede bayt ya da karakter cinsinden işlem hacmiyle birlikte;
++     - bir `Stress` **yük altındaki davranışı** ölçer: işlem, gerçek zamanlı bir pencere boyunca
++       birçok işçide eşzamanlı çalıştırılır; bellek ayırımı, en yüksek heap, tutulan canlı küme,
++       çöp toplama ve gecikme yüzdelikleri bir `Strain` olarak raporlanır ve isteğe bağlı olarak
++       en iyi sürdürülebilir işlem hacmi için işçi sayısı taranır ya da aranır (`Stress.Search`);
++     - bir `Profile` **zamanın nereye gittiğini** ölçer: işlem süreç içi bir JFR kaydı altında
++       çalıştırılır ve en sıcak metotları `Hotspots` olarak raporlanır.
+
+@ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
++       Tek bir pencere tek bir ölçümdür. `#apply` metodunun üç ayarı bunu işçi sayısı üzerinde
++       bir aramaya dönüştürür; her pencerenin sayısı, önceki pencerelerin sonucundan bir `Stress.Search`
++       tarafından seçilir ve her pencere testin `N` ekseninde bir hücre olarak raporlanır; böylece bir
++       arama birçok test olarak değil, tek bir testte `N` değerine karşı bir eğri olarak okunur:
+
+% 0 1 0 03ed2964ac19971f17b6081ff64ccf8d
+
+@ 0 5 0 106d19ce5fd0fdac0662c864f4271cb9
++   entry .Search   bir `Stress` aramasının her penceresinin işçi sayısını, önceki pencerelerden seçer
++     detail
++         `sweep`, `threshold` ve `compliance` ya da `refine` verilmiş bir `Stress` nesnesinin yaptığı arama. Ölçüm
++         JVM'i içinde, aşamalanmış döngüden çağrılarak çalışır, ancak sıradan bir sınıftır;
++         böylece bir arama, hiçbir şey aşamalanmadan benzetimli bir iş yüküne karşı test edilebilir:
+
+% 0 2 0 11621829530a7bef0191b6af5796467c
+
+% 0 2 0 0465f1702c90e4fd0bc8b7098740260a
+
+% 0 3 0 1482c9887ef6a5180630ff1dd61effa7
+
+% 0 2 0 0e8a02b4f9b7cb691df8b2d96276c699
+
+@ 0 3 0 04409a9f472994d60df621d8dba74026
++         Oluşturucu ilk işçi sayısını, en büyüğünü, bir gecikme hedefi (bir SLO) olup olmadığını
++         ve iyileştirme yapılıp yapılmayacağını alır. Her arama, sayıyı ikiye katlayan bir **yükselişle**
++         başlar; sınır ikinin bir kuvveti olmasa bile tam olarak sınıra ulaşır:
+
+@ 0 36 0 161544dc3cb36a0d09333103d6955485
++         - SLO olmadan, yükseliş düz bir taramanın tamamıdır; sınırda ya da belleği tüketen veya
++           aşırı çöp toplamaya giren bir pencerede durur. Düz bir taramanın kazananı yoktur.
++         - Bir SLO ile, yükseliş hedefi kaçıran ilk pencerede durur ve en büyük uyumlu sayı ile
++           en küçük uyumsuz sayı arasındaki sınır, yaklaşık %12'ye dek ikili aramayla bulunur. En büyük
++           uyumlu sayı uzatılmış bir pencere boyunca doğrulanır; doğrulama başarısız olursa her seferinde
++           yaklaşık %12 aşağı inilerek en çok üç kez yinelenir.
++           İlk pencere bile hedefi kaçırırsa arama orada, kazanansız durur.
++         - `refine` ile, yükselişten (ve varsa sınır aramasından) sonra, en hızlı uygulanabilir sayının
++           çevresindeki boşlukları aralarında yaklaşık %6 kalana dek yarıdan yoklar — önce
++           **tepeyi**, sonra **dirseği**, yani en hızlının `.Plateau` içindeki en küçük sayıyı —
++           ve dirseği, onun altındaki sayıyı ve tepeyi uzatılmış pencereler boyunca yeniden ölçer.
++           Bunlardan en hızlı yeniden ölçümün %5'i içindeki en küçüğü kazanır. Tepenin yeniden ölçümü
++           %5'ten fazla geride kalırsa, tepe şanslı bir pencereydi: yeniden ölçümler ilk ölçümlerin
++           yerini alır ve arama en çok `.Restarts` kez yeniden başlar. Başarısız olan ya da SLO'yu
++           kaçıran bir pencere yoklamayı sınırlar ancak hiçbir zaman bir
++           aday değildir.
++     refer sedentary.Stress
++     entry .MaxProbes   tepe çevresinde ve ayrıca dirsek çevresinde yoklamaya harcanan en çok pencere sayısı: 12
++     entry .Plateau   bir sayının en iyi kadar iyi sayıldığı, en iyi işlem hacminin kesri: 0.05
++     entry .Restarts   iyileştirilmiş bir aramanın şanslı bir tepe bulduktan sonra kaç kez yeniden başladığı: 2
++     entry .Phase   bir aramanın yükselişinden bitişine dek içinde bulunduğu evre
++         `Ascent` sayıyı ikiye katlar; `Boundary` SLO sınırını ikili aramayla bulur; `Peak` ve
++         `Knee` iyileştirilmiş bir aramada en uygun değeri yoklar; `Confirmation` adayları uzatılmış
++         pencereler boyunca yeniden ölçer; `StepDown` başarısız bir doğrulamadan her seferinde yaklaşık
++         %12 geri çekilir; `Done` ise aramayı bitirir.
++     entry #done   aramanın bitip bitmediği, yani başka pencere çalışmaması gerekip gerekmediği
++     entry #current   bir sonraki pencerenin çalışacağı işçi sayısı
++     entry #extended   bir sonraki pencerenin, hedeften üç kat uzun çalışan bir doğrulama olup olmadığı
++     entry #winner   kazanan pencerenin sıra numarası, kaydedilen her pencere sıfırdan sayılarak, ya da -1
++         Düz bir taramanın ve hiçbir doğrulamanın tutmadığı bir aramanın kazananı yoktur. Bir `Stress`
++         kazanan pencerenin satırını `sustained` olarak işaretler.
++     entry #record   `#current` kadar işçiyle az önce çalıştırılan pencerenin sonucunu kaydeder
++         `record(throughput, ok, exhausted)`: pencerenin nanosaniye başına işlem cinsinden işlem
++         hacmi; uygulanabilir olup olmadığı — hata yok, bellek tükenmesi yok, aşırı çöp toplama yok
++         ve varsa SLO içinde; ve belleğin tükenip tükenmediği ya da aşırı çöp toplamaya girilip girilmediği;
++         bu, düz bir taramanın yükselişini bitirir. Arama ardından bir sonraki `#current` değerini seçer ya da biter.

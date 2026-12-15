@@ -1,0 +1,243 @@
+jiku 2 language
+
+@ 0 7 0 182143473a8960b605d996043fbfdfde
++     _Facsimile_ 读写 [PDF](https://en.wikipedia.org/wiki/PDF) 文档，而不委托给外部的 PDF 库。
++     文档的对象语法（COS）、交叉引用表、流过滤器和加密全都在这里实现，而程序看到的是有类型的：页面及其几何形状是以点为单位的框所构成的 `Pdf.Page` 值，排布在页面上的文本是 `Text` 或带位置的 `TextRun`，字体是 `Pdf.Font`，信息字典是 `Pdf.Info`，书签是由 `Pdf.Bookmark` 组成的树，链接和注释是 `Pdf.Annotation`，嵌入文件是 `Pdf.Attachment`。
+
+@ 0 7 0 15c2f04ba364421c12fcd45728eff43b
++     文档在一个作用域内被**打开**。
++     打开时映射文件并读取其头部和交叉引用链（对于加密文件，还会检查密码），代码块在有一个上下文 `Pdf` 的情况下运行，通过包级的 `pdf` 访问器获得。
++     `Pdf` 是一种通过捕获检查限制在代码块内的能力，任何仍要通过它解析的东西（`Pdf.Page`、`Attachment`、基于流载荷的 `Spring`）也是如此，而所有已解码的东西，即 `Data`、`Cos` 值、`Text`、`Pdf.Info`、`Pdf.Font`、`Pdf.Bookmark`，都是纯的，可以自由逃逸：
+
+@ 0 8 0 1276c5413045528b068222821a964576
++     - `facsimile.core`：关于内存中文档的一切：`Pdf`、`Pdf.Page`、`Cos`、`Pdf.Operator`、`Pdf.Font`、`Print` 和标准十四种字体、编辑扩展以及 `winAnsi`。它为 JVM 和 Scala Native 编译（不支持 Scala.js，因为加密层使用 JCE）。
++     - `facsimile.file`：通往文件系统和字节的桥接：`PdfFile`，即打开文档所用的定位器，以及让路径或 `Data` 可以作为 `Pdf` 打开、让路径可以作为 `Pdf` 创建的 given：`pdfPathOpenable`、`pdfDataOpenable` 和 `pdfCreatable`。仅限 JVM，因为磁盘上的文档是通过内存映射的 `Ram` 读取的。
+
+% 0 1 0 02e7eec258039f251aee9a83687af563
+
+% 1 1 0 03dfb102d5a9959d136cce8a19771678
+
+@ 0 7 0 0079c10478fab1ca086224a26e7bb6f9
++         `Pdf.Font` 是一个纯的、完全物化的值，其生命周期超出作用域；它由 `Pdf.Page#fonts` 从页面的 `/Font` 资源中读取，以 `SetFont` 操作符（`Tf`）所引用的资源名称为键。
++         它是 ISO 32000-2 §9 中字体子类型的枚举：`Type1`、`MmType1`、`TrueType`、`Type3`（它还携带 `matrix`，即从字形空间到文本空间的变换）和 `Type0`（复合字体，其代码为两个字节）。
++         五者都具有 `#baseFont`、`#standard`、`#embedded`、`#descriptor`、`#width`、`#codes` 和 `#decode`。
+
+% 1 1 0 199f4bf8c60b6ad0140a79c9b9c32865
+
+@ 0 27 0 122b2182edd19d3b07e6e9a68d305a66
++           `Helvetica`、`HelveticaBold`、`HelveticaOblique`、`HelveticaBoldOblique`、`TimesRoman`、`TimesBold`、`TimesItalic`、`TimesBoldItalic`、`Courier`、`CourierBold`、`CourierOblique`、`CourierBoldOblique`、`Symbol` 和 `ZapfDingbats`（ISO 32000-2 §9.6.2.2）。
++           `/BaseFont` 为这些名称之一，或者为度量兼容的别名之一（Helvetica 对应 `ArialMT`，Times 对应 `TimesNewRomanPSMT`，Courier 对应 `CourierNewPSMT`，以及它们的粗体和斜体变体）的字体，无论是否带有 `ABCDEF+` 这样的子集标签，都会被识别为 `#standard`，当字典未声明宽度时使用其内置宽度。
++           `Print.standard` 把 `Font in Print` 映射为其中之一。
++       entry #baseFont   `/BaseFont` 条目为该字体给出的 PostScript 名称，例如 `Helvetica-Bold`
++     entry #baseFont   字体的 `/BaseFont` 名称
++     entry #standard   这是标准十四种字体中的哪一种，对于其他任何字体则为 `Unset`
++     entry #embedded   嵌入的字体程序，作为 `Sfnt`（如果有）
++         字体描述符的 `/FontFile2`（或子类型为 `OpenType` 的 `/FontFile3`），解析为 phoenicia 的 `Sfnt`：二次曲线轮廓为 `Truetype`，CFF 为 `Opentype`。
++         对于复合字体，是其后代字体的程序。
++     entry #descriptor   原始的 `/FontDescriptor` 字典，或者一个空映射
++     entry #width   某个代码的步进宽度，以千分之一 em 为单位
++         对于简单字体，来自 `/Widths` 数组，按 `/FirstChar` 偏移；对于复合字体，来自 `/W`（或 `/DW`，默认为 1000）；当字典中没有该代码的宽度时，来自标准字体的内置度量；否则为 `/MissingWidth`，若它也不存在则为 500。
++     entry #codes   show-text 操作数的字符代码：字节，对于复合字体则为大端序的字节对
++     entry #decode   在字体所允许的范围内，把 show-text 操作数解码为 Unicode 文本
++         依次通过 `/ToUnicode`、`/Differences`、基础编码，最后是可打印 ASCII 来映射每个代码，对于任何一项都不涵盖的代码写出 U+FFFD。
++         这正是 `Pdf.Page#text` 和 `Pdf.Page#runs` 所使用的解码。
+
+@ 0 6 0 1a419311d96a70c2056b74deb9e55c4f
++         页面的内容流是一个操作符序列（ISO 32000-2 §8–9、§14.6），`Pdf.Page#operators` 将其读取为 `List[Pdf.Operator]`，`setContents` 和 `appendPage` 则由它写回。
++         坐标保持为 `Double`：它们是用户空间中的值，只有在当前变换矩阵下才有意义。
++         show-text 操作数保持为编码后的 `Data`，因为把它们映射为文本需要字体（`winAnsi` 为简单的 WinAnsi 字体编码文本）。
++         该枚举足够对称，可以精确地序列化回去。
+
+% 1 1 0 0a19777646be8a2d104e939bdbc286c7
+
+@ 0 13 0 0b8ef294033277660a7314e80a004f34
++     entry .LineCap   描边线条端点的形状：`Butt`、`Round` 或 `Square`
++         `SetLineCap`（`J`）的操作数，按序数：0、1 和 2，与格式的编号一致。
++     entry .LineJoin   描边路径拐角的形状：`Miter`、`Round` 或 `Bevel`
++         `SetLineJoin`（`j`）的操作数，按序数。
++     entry .FillRule   路径所围住的区域：`NonZero` 环绕或 `EvenOdd`
++         由 `Fill`、`FillStroke`、`CloseFillStroke` 和 `Clip` 携带，格式中为这两种规则各设了一个操作符（`f` 和 `f*`，`W` 和 `W*`）。
++     entry .TextRenderMode   字形的绘制方式：填充、描边、两者皆有、不可见，每种都可带或不带裁剪
++         `Fill`、`Stroke`、`FillStroke`、`Invisible`、`FillClip`、`StrokeClip`、`FillStrokeClip` 和 `Clip`，即 `SetRenderMode`（`Tr`）的操作数，按序数从 0 到 7。
++         `Invisible` 模式下的文本（这是在扫描页面之上放置 OCR 层的常用方式）仍会被 `Pdf.Page#text` 提取。
++   entry .Rect   默认用户空间中的矩形，由四个以点为单位的类型安全长度表示
+
+@ 0 20 0 073471e8999d538e08623842866a754a
++   entry #version   来自 `%PDF-` 头部的版本
++   entry #trailer   尾部字典，即最新的交叉引用段所留下的样子
++       最新尾部的条目，较旧段的条目位于其下：`/Root`、`/Info`、`/ID`、`/Encrypt`、`/Size`。
++       交叉引用表通过扫描重建的文档，其尾部从幸存的 `trailer` 字典中恢复，或者根据扫描找到的目录构建。
++   entry #encrypted   尾部是否具有 `/Encrypt` 条目
++       到作用域的代码块运行时，加密的文档已经被解锁：未给出密码时会尝试空密码，这涵盖了仅为限制权限而加密的文件；因此它说明的是文件是什么，而不是是否还有东西被锁定。
++   entry #catalog   文档目录，即 `/Root` 字典
++       如果尾部没有 `/Root`，或者它不是字典，则抛出带有 `MissingEntry(Root)` 的 `Pdf.Error`。
++   entry #page   展平的页面树中位于某个序数位置的页面
++       `pdf.page(Prim)` 是第一页。
++       页面树以深度优先的方式遍历为阅读顺序，并累积可继承的属性 `/Resources`、`/MediaBox`、`/CropBox` 和 `/Rotate`，因此无论这些属性设置在叶节点上还是祖先节点上，`Pdf.Page` 都能给出它们。
++       存在循环的树会抛出带有 `CircularPageTree` 的 `Pdf.Error`，越过最后一页的序数会抛出带有其从一开始的页码的 `MissingPage`。
+
+@ 0 2 0 19e92c98cb19d9d51d00db7b94e3c640
++       `Pdf.Page` 捕获了文档，不能离开作用域；它的框、文本、字体和注释则可以。
+
+@ 0 30 0 1d08f859e796c43a1212f12a9c0aeaac
++   entry #bookmarks   以 `Pdf.Bookmark` 树表示的文档大纲
++       经由 `/First` 和 `/Next` 遍历 `/Outlines` 树，物化每一项的标题、目标（来自 `/Dest`，或 `/GoTo` 动作的 `/D`，命名目标会被查找）及其子项。
++       兄弟链或子链中的循环会使遍历停止，而不是无限循环。
++       结果是纯的，可以逃逸出作用域；`setBookmarks` 把一棵树写回。
++   entry #attachments   嵌入文档中的文件，来自 `/EmbeddedFiles` 名称树
++       每一个都是 `Pdf.Attachment`，其元数据现在就读取，而其 `data` 仍要通过文档读取，因此该列表被限制在作用域内。
++   entry #pageLabel   阅读器为某个页面显示的标注，来自 `/PageLabels`
++       该页面在目录的 `/PageLabels` 数字树（ISO 32000-2 §12.4.2）下的标注：前缀 `/P`，然后是按 `/S` 设定样式的数字（`D` 为十进制，`R` 和 `r` 为大写和小写罗马数字，`A` 和 `a` 为大写和小写字母），在范围开头从 `/St`（默认为 1）开始计数。
++       没有 `/PageLabels` 树时，或者对于第一个范围之前的页面，则为从一开始的普通页码。
++   entry #xmp   XMP 元数据流的字节（如果目录中有）
++       目录中 `/Metadata` 流的解码载荷，即 XML；若没有则为 `Unset`。
++   entry #info   作为 `Pdf.Info` 的信息字典
++       读取尾部的 `/Info`，每个文本条目从 PDFDocEncoding 或 UTF-16 解码，每个日期从 `D:` 形式解析。
++       没有 `/Info` 的文档给出一个每个字段都为 `Unset` 的 `Info`。
++   entry #apply   按引用，或按编号和代数获取一个对象
++       `pdf(ref)` 和 `pdf(number, generation = 0)` 解析一个间接对象：首先查找写入覆盖层（这样进行中的编辑是可见的），然后是缓存，然后是它在文件中记录的偏移，或者它被压缩进的对象流。
++       已释放、缺失或无效的条目，或者代数不匹配的情况，都是 `Cos.Nil`，正如 ISO 32000-2 §7.3.10 所规定的，而不是错误。
++       若记录的偏移处是别的东西，则改为通过扫描文件来找到该对象。
++       在加载时引用自身的对象会抛出带有 `CircularReference` 的 `Pdf.Error`。
+
+@ 0 6 0 14721f0ded66d86f001ec1294c9d09e1
++         目标从显式数组、在 `/D` 处包装数组的字典，或者在文档的命名目标中查找的名称或字符串中读取（只查询一次，因此自引用的名称不会无限循环）。
++         `Pdf#destinations` 给出命名的目标；`Pdf.Annotation.Link` 和 `Pdf.Bookmark` 携带它们自己的目标；`addLink` 和 `setBookmarks` 写出它们。
++     refer facsimile.Pdf.Bookmark
++     refer facsimile.Pdf.Annotation
+
+@ 0 6 0 0bfb356afe1381240636bacdaf6fc90c
++   entry .Annotation   页面注释：链接、便笺、表单部件，或带有其字典的任何其他子类型
++     detail
++         一个枚举，表示页面的 `/Annots` 数组所包含的内容（ISO 32000-2 §12.5），由 `Pdf.Page#annotations` 读取。
++         其中三种子类型有类型，其余二十多种保留为 `Other`；每个分支都带有以点为单位的矩形，以及作为逃生舱口的原始字典。
+
+% 0 9 0 020b338598bac3840e832f7deca64d4f
+
+% 2 3 0 02ff43e45101e4191eb1e57b7d17f385
+
+% 0 6 0 1a63c02dda70c1b206b44636fc11f515
+
+@ 0 9 0 086733e5be223240173b6e16531ed8cd
++         `addLink` 写入一个链接注释；`setAnnotations` 用原始字典替换页面的注释。
++     refer facsimile.Pdf.Page
++     refer facsimile.Pdf.Destination
++     refer facsimile.addLink
++     entry .rect   注释以点为单位的矩形，无论它是哪个分支
++         `Pdf.Annotation` 上的扩展方法，因为每个分支都有自己的 `rect` 字段。
++     entry .dictionary   注释的原始字典，无论它是哪个分支
++         `Pdf.Annotation` 上的扩展方法。
+
+@ 0 6 0 0e5c90011f7d0cc00677194f293fe29b
++   entry .Bookmark   文档大纲中的一个条目，带有其目标和子项
++     detail
++         PDF 的“大纲”就是每个阅读器都以书签形式呈现的东西。
++         `Pdf#bookmarks` 将这棵树读取为 `List[Pdf.Bookmark]`，完全物化，因此它是一个可以逃逸出作用域的纯值；`setBookmarks` 将其写回，重建整个 `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` 链接结构。
+
+% 2 2 0 1eceea091dfd794c1dc976c2f6f9f886
+
+% 0 11 0 19769f90ec6d7bc41ce157bbeb3ca258
+
+@ 0 8 0 1462de265f0d29ed0c8d1db3804f0173
++   entry .Page   文档中的一个页面，已应用其继承的属性
++     detail
++         `Pdf.Page` 是页面树的一个叶节点，通过 `Pdf#page` 在某个序数位置获得，格式允许页面从其祖先继承的属性 `/Resources`、`/MediaBox`、`/CropBox`、`/Rotate` 都已解析，子节点自己的条目优先于祖先的条目。
++         它通过文档惰性解析，因此它捕获了 `Pdf`，不能比作用域活得更久；从它提取出的一切，即框、旋转、字体、文本、注释，都是纯的、可移植的。
+
+% 2 3 0 03b713bcf0c6c4aa1c6f20750d7297e2
+
+% 0 5 0 110cbc05d162703e182b3cc2cc9f8780
+
+@ 0 6 0 1af65ba206cd116302e78b1ed7ed3eda
++         各个框遵循格式的默认值：`/MediaBox` 是必需的（在页面或某个祖先上）；裁剪框默认为媒体框；出血框、裁切框和艺术框不可继承，默认为裁剪框。
++         每个框都按页面的 `/UserUnit` 缩放，因此读出的值以点为单位。
++         `#width` 和 `#height` 是显示尺寸：即裁剪框，当页面向任一方向旋转四分之一圈时交换其坐标轴。
+
+@ 0 3 0 057680506fce1062167d1a1e7835e44d
++         编辑扩展接收一个 `Pdf.Page`，以指明要修改哪一页：`setContents`、`setRotation`、`setBox`、`setPageEntry`、`addResource`、`useFont`、`setAnnotations`、`addLink` 和 `removePage`。
+
+% 0 1 0 1577d908c442cedb1eeec324ffea1732
+
+% 1 1 0 0977226ee7a285ca141999277f003126
+
+% 1 1 0 1a0e54b811b9d45904dda1b090f917d5
+
+@ 0 23 0 095c5375627631210d9f498f74a5b767
++     entry .Rotation   页面显示时如何旋转：`None`、`Quarter`、`Half` 或 `ThreeQuarters`
++         页面的 `/Rotate`，格式中以顺时针的度数给出，为 90 的倍数，经规范化后：`Quarter` 为 90，`Half` 为 180，`ThreeQuarters` 为 270，任何不属于这些的值（或没有该条目）为 `None`。
++         `setRotation` 把它写回。
++     entry #index   页面在展平的页面序列中的序数位置
++     entry #dictionary   页面自己的字典，不含继承的条目
++     entry #userUnit   用户空间单位的大小，以 1/72 英寸的倍数表示：`/UserUnit`，默认为 1
++         不可继承。
++         页面上的每个框都乘以它，因此在 300 点的媒体框上声明 `/UserUnit 2` 的页面读出的宽度为 600 点。
++     entry #mediaBox   媒体框，以点为单位：页面自己的或继承的
++         当页面和任何祖先都没有声明时，抛出带有 `MissingEntry(MediaBox)` 的 `Pdf.Error`。
++     entry #cropBox   裁剪框，默认为媒体框
++     entry #bleedBox   出血框，默认为裁剪框
++     entry #trimBox   裁切框，默认为裁剪框
++     entry #artBox   艺术框，默认为裁剪框
++     entry #rotation   页面的旋转，其自身的或继承的
++     entry #width   显示宽度：裁剪框的宽度，若页面旋转了四分之一圈则为其高度
++     entry #height   显示高度：裁剪框的高度，若页面旋转了四分之一圈则为其宽度
++     entry #fonts   页面的字体，以 `Tf` 操作符所引用的资源名称为键
++         把页面资源（自身的或继承的）中的 `/Font` 字典读取为 `Pdf.Font`。
++         无法解释的字体字典会被略去而不是导致失败，因为在文本提取过程中只是在需要时才查询字体。
+
+% 2 3 0 09a2ef04b6fe475604bfde6bb38a3e2a
+
+% 0 1 0 0c671da1c8b995e010e5f7eee292d5bc
+
+% 1 1 0 18cbaba260348411049d0fd64a366a94
+
+% 0 1 0 0ee67ec98e4fcccc1ca6a3c6da7fbe02
+
+% 1 1 0 030b07d6977da9ef025f0fbb64935abc
+
+@ 0 19 0 167d1b4356360f150cefbf229e12c91a
++     entry #content   页面的内容流，已解码
++         页面的 `/Contents`，即一个流，或者格式要求视为一个整体的流数组；每个流经由其过滤器解码，并以换行符相隔连接起来，作为字节返回。
++     entry #operators   作为有类型 `Pdf.Operator` 的内容流
++         对 `#content` 进行词法分析并解释每条指令，对于库不认识的操作符给出 `Unrecognized`，对于库认识但操作数有误的操作符抛出带有 `MalformedOperator` 的 `Pdf.Error`。
++     entry #runs   每一个 show-text 操作，已解码并定位，作为 `TextRun`
++         通过 `#operators` 运行内容流的文本状态（字体、字号、矩阵、间距、上升、行距），并把每个 `ShowText`、`ShowTexts`、`NextLineShow` 和 `NextLineShowSpaced` 给出为一个 `TextRun`，带有其 Unicode 文本、字体、有效字号、基线原点和步进宽度，以点为单位。
++         适用于需要坐标而不是段落的读取者。
++     entry #text   页面的纯文本，按内容顺序
++         根据字形的位置重建阅读顺序：相邻的显示操作连在一起，沿基线的间隙成为空格，基线的变化成为换行，其保真度与 `pdftotext -raw` 相同。
++         不可见渲染模式下的文本（OCR 层）也包括在内。
+
+% 2 3 0 026dd0015188370a1c59bce483dbdbca
+
+% 0 1 0 02459248ff653ba71502cc0089730302
+
+% 1 1 0 0b4256ecad2f521c19abfdf3a1cc0666
+
+% 0 1 0 167440e0aa2df78617dcbf4ab89c4d80
+
+% 1 1 0 1e884cdcb3c97500156029f5887bf247
+
+@ 0 5 0 11e8a2f3af2e38a50b4ff88b2135fb06
++     entry #annotations   作为有类型 `Pdf.Annotation` 的页面注释
++         读取页面的 `/Annots` 数组：带有目标（显式的、通过 `/GoTo` 动作的，或者命名的）和 URI 的 `/Link`，带有内容的 `/Text` 注释，带有字段名的 `/Widget`，以及其他任何东西，作为带有其子类型的 `Pdf.Annotation.Other`。
++         每一个都携带以点为单位的矩形和原始字典。
+
+@ 0 5 0 1185326d18f5b36b076f9082994ed250
++       `Pdf.Page#runs` 为每个 `ShowText`、`ShowTexts`、`NextLineShow` 或 `NextLineShowSpaced` 操作符给出一个 `TextRun`：其 Unicode `#text`、渲染所用的 `#font`、有效的 `#size`（经文本矩阵和变换矩阵缩放后的字号）、在未旋转页面空间中的基线原点 `#x` 和 `#y`，以及其步进 `#width`，全都是 `Quantity[Points[1]]`。
++       `TextRun` 是纯值，可以逃逸出作用域。
+
+% 1 1 0 03c8b2a03228a32e1afb4599e1b5b921
+
+@ 0 3 0 10583a0dce539c5709c4a6275431b918
++ entry .setRotation   设置页面的旋转
++     写授权句柄上的扩展方法。
++     对于 `Pdf.Page.Rotation.None`、`Quarter`、`Half` 和 `ThreeQuarters`，分别把页面的 `/Rotate` 写为 0、90、180 或 270。
+
+@ 0 5 0 1808097d435c6e880b8bf83b3d404bc0
++ entry .setBookmarks   用一棵由 `Pdf.Bookmark` 组成的树替换文档大纲
++     写授权句柄上的扩展方法。
++     这棵树被重建为全新的对象，带有完整的 `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` 链接结构，每个目标都写为显式数组，目录的 `/Outlines` 指向新的根。
++     之前的大纲对象不再被引用。
+
+% 0 1 0 1591e6c7a11285b41c469cfce5d696f2
+
+% 0 1 0 11c4c51217211f910500f3c85dcfdc21

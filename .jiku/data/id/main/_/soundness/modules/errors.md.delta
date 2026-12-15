@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 1b48352b2509201f0bd4492a34e3e022
++ column  Fokus
++ column  Menunjuk lokasi dengan
++ row  [JSON](json.md)  `Json.Focus`  sebuah `JsonPointer`
++ row  [XML](xml.md)  `Xml.Focus`  sebuah `XPath`
++ row  [YAML](yaml.md)  `Yaml.Focus`  sebuah `YamlPath`
++ row  [TEL](tel.md)  `Tel.Focus`  sebuah `Telp`
++ row  [CSV](csv.md)  `Sheet.Cell`  nama baris dan kolom

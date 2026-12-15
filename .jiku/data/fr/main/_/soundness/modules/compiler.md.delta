@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 002754d532ea4ac1131e143ac7187346
++ L'ensemble des nœuds est ouvert. `Artifact`, `Toolchain.Tool` et `Toolchain.Edge` sont des types publics
++ ordinaires, si bien qu'une arête enregistrée pour un format dont ces bibliothèques n'ont jamais
++ entendu parler étend le graphe. Un format peut être déclaré sous forme de données, par son
++ genre et son nom, et c'est ainsi qu'un registre lu à l'exécution en déclare un :

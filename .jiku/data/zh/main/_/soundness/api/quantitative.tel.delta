@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 3 0 175beaaf7d90bd4f10e67db034085ced
++     温度是唯一从任意零点开始测量的量，因此它有自己的不透明类型 `Temperature`，在某个温标上创建（`Celsius(30)`、`Fahrenheit(86)`、`Kelvin(303.15)`），并按照从 `temperatureScales` 导入的那个 `Temperature.Scale` given 显示。
+
+@ 0 7 0 053747106aa556a9113765f69ba1eab1
++       温度从任意零点开始测量，因此三十度加三十度并不是任何意义上的六十度：它是一种*偏移*量。`Temperature`（不透明类型 `quantitative.internal.Temperature`，一个以开尔文计的 `Double`）把它与度量温度*差*的 `Quantity[Kelvins[1]]` 区分开。
++       温度在某个温标上创建：`Celsius(30)`、`Fahrenheit(86)`、`Kelvin(303.15)`（最后一个需要 `import quantitative.*`，因为它的 `apply` 不在总括包上）或 `Temperature(303.15)`，并按从 `temperatureScales` 导入的那个 `Temperature.Scale` 显示：
+
+% 0 1 0 1386f4062c54a3f81eefa906ccc18d73
+
+@ 0 1 0 05c7c83bb64334be053095daa1c8e5cf
++   entry .Scale   读取 `Temperature` 所用的温标：它的后缀和读数
+
+% 1 1 0 07824c018deb17870cf18938c6976b7a
+
+@ 0 6 0 10723240ad5d6fd11121b2086dc62355
++         四种温标（`Celsius`、`Fahrenheit`、`Rankine`，以及 `temperatureScales` 中的开尔文温标 given）所实现的特质，也是 `Temperature.showable` 需要在作用域中找到的 given：`suffix` 写在读数之后（`°C`），`reading(temperature)` 是温度*在此温标上*的读数（`Celsius.reading(Celsius(30))` 是 30.0），而 `unapply` 让温标可以用作提取器，`case Celsius(reading) =>`。
++         每个温标对象还有一个 `apply`，从该温标上的读数创建 `Temperature`。
+
+% 0 1 0 0736f6e964903a081bacff06e9528bfe
+
+@ 0 3 0 17e4079a3c4f49d610dfb1bd4a176cd5
++     entry #suffix   写在读数之后的文本：`K`、`°C`、`°F`、`°R`
++     entry #reading   温度在此温标上的读数，以 `Double` 表示
++     entry #unapply   提取此温标上的读数：`case Celsius(degrees) =>`
+
+@ 0 6 0 018a20cee47043801730090664b42ea3
++       符号 `°R`；一开尔文等于 1.8 兰氏度（`.ratio`）。
++       它与开尔文一样从绝对零度开始测量，因此 `Quantity[Rankines[1]]` 既是温度差，也是 `Temperature` 可以加减的量；`Rankine` 是对应的 `Temperature.Scale`。
++   entry .designation   符号 `°R`
++   entry .ratio   `Ratio[Rankines[1] & Kelvins[-1], 1.8]`：一开尔文等于 1.8 兰氏度
+
+@ 0 4 0 17463164a9de7397116c738db9155252
++       `Temperature.showable` 按作用域中的 `Temperature.Scale` 渲染温度，而这一选择从不隐式发生：`import soundness.*` 不会引入其中任何一个，需要按名称导入一个。
++       同一个温度在每种温标下读数不同，无需手写任何转换：
+
+@ 0 26 0 17bcee71dd05fc170b251743f8cc47aa
++         不透明类型 `Temperature` 的伴生对象，与它一起导出到 `quantitative` 包。
++     entry .apply   `Temperature(kelvins)`：由以开尔文计的读数构造温度
++     entry .showable   在作用域中的 `Temperature.Scale` 上渲染温度：`30.0 °C`
++         需要一个 `Temperature.Scale` given（`temperatureScales` 之一）和一个 `Decimalizer`；写出该温标上的读数，后跟其后缀。
++     entry .zeroic   `zero[Temperature]`：绝对零度
++     entry .addable   `temperature + kelvins`：把温度升高一个 `Quantity[Kelvins[1]]`
++     entry .addable2   `temperature + rankines`：把温度升高一个 `Quantity[Rankines[1]]`
++     entry .subtractable   `temperature - kelvins`：把温度降低一个 `Quantity[Kelvins[1]]`
++     entry .subtractable2   `temperature - rankines`：把温度降低一个 `Quantity[Rankines[1]]`
++     entry .subtractable3   `temperature - temperature`：两者之差，一个 `Quantity[Kelvins[1]]`
++   entry .kelvin   温度以开尔文计的读数
++       `Celsius(30).kelvin` 为 303.15：即存储的值。
++   entry .celsius   温度以摄氏度计的读数：开尔文值减去 273.15
++   entry .fahrenheit   温度以华氏度计的读数
++   entry .rankine   温度以兰氏度计的读数：开尔文值乘以五分之九
++   entry .underlying   量所包装的 `Double`，作为方法
++       `quantity.underlying` 是去掉单位的裸数字，宏用它来构建算术运算；`value` 是其内联形式。
++   entry .value   量所包装的 `Double`，内联
++       `(5*Metre).value` 为 5.0，不带单位；这是取出数字的唯一途径。
++       它是内联的，因此没有开销。
++   entry .amount   `quantity.amount[name]`：量的度量的物理名称，作为宏
++       与 `Amount[units]` 相同：来自 `Amount` given 的名称，或者编译错误 _the name of this amount is not known_。

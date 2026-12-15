@@ -1,0 +1,63 @@
+jiku 2 language
+
+@ 0 8 0 196f9e83dc71131d144cb9776894eb44
++     该库是一个组件 `perihelion.core`（JVM），构建在 scintillate 的服务器和 coaxial 的套接字之上。
++     `Websocket.Masking`、`over`、`overIngressive`、`overTransmissible`、`Websocket`、`webSocket` 和 `Websocket.Sessional` 导出到 `soundness` 总括包。
++     有三个名称没有导出：`Message`，因为 fulminate 的 `Message` 已经在总括包中占用了这个名称（`import perihelion.Websocket.Message`）；以及客户端 given `wsClient` 和 `wsSessional`，因为合成的导出转发器会丢失它们带捕获注解的细化类型（`import perihelion.wsClient`、`import perihelion.wsSessional`）。
++     `Channel` 和 `Reader` 在包中是公开的，但没有导出。
+
+@ 0 1 0 14ca69cba5e2d346150d5569062af815
++   entry .Sessional   把已连接的 `Websocket.Connection` 借给一个作用域：`url.session { connection ?=> … }`
+
+% 1 1 0 12e5f7ad1ae8de730986cc7f541ec5b1
+
+@ 0 7 0 10d96f16172b8959104e972b0477cf12
++         `Websocket.Url` 的 `Sessional` 实例，位于 given `wsSessional` 之后。
++         `#session` 通过 `wsClient` 建立连接，把 `Websocket.Connection`——握手已完成，泵送程序正在运行——借给 lambda，并在 lambda 结束时（无论是返回还是抛出异常）以 `1000` 关闭帧关闭它。
++         该连接是一种新鲜的能力，因此它以及从它借来的流都不能离开该代码块。
++         对于状态机式的消费，`url.react` 和 `url.exchange` 是自然的形式；会话则用于不适合逐条消息处理函数的交互。
+
+% 2 1 0 055747e411835ca91f229da73effdd06
+
+% 3 1 0 0d6be87fc1b6317e0ca2406ddc8f7de4
+
+% 4 1 0 1f33b5bdf563ff841e6fed479a92cb81
+
+% 5 1 0 1e71d7c8191fa497155f2f515870e049
+
+% 6 1 0 0407395c8214cbbe1ad7e2f286085ef1
+
+% 7 1 0 18d6444c3630b6f21fd2ef78b8ee1563
+
+% 8 1 0 021267410e5fcf1c08f27f53e710be6a
+
+% 9 1 0 1830ac21097182d01aaf22d211132523
+
+% 10 1 0 1217fdc4cda5c3ac0bdc93e0da82aa82
+
+% 11 1 0 167ea8671d31c07e09dbac779b1d595c
+
+% 13 1 0 0bdd85b4e0032f980beb8c3584ddfea9
+
+% 14 1 0 141d52c00fbffcda01ac0b82b0e85498
+
+% 15 1 0 165e51f12c2f869d109bf39438d82278
+
+% 1 1 0 0dcc460c638b2b8b1e52ee053aeeed6f
+
+@ 0 2 0 0642a24cf0fa5f640eee009a5bdd1f98
++         它需要 `wsClient` given（作为捕获参数）、一个 `Monitor`，以及用于连接失败的 `Tactic[Socket.Error]`。
+
+% 0 1 0 032c319838c5ac661bf0a0eb9606278a
+
+% 0 1 0 1eb6377a49268cd01ef321094511db01
+
+@ 0 3 0 1331886739e12a9c12a9c0dc4deff7c6
++     entry #session   连接到该 URL，把连接借给 lambda，之后关闭它
++     entry #Result   借出的句柄：一个新鲜的 `Websocket.Connection^`
++     entry #Self   主体：`Websocket.Url`
+
+@ 0 4 0 11c046050d1faf22076ade5c03d02978
++ entry .wsSessional   `Websocket.Sessional` given：按名称导入，`import perihelion.wsSessional`
++     由 `wsClient` given、一个 `Monitor` 和一个 `Tactic[Socket.Error]` 构建，并保留它们。
++     没有导出到 `soundness`，因为合成的转发器会丢失它带捕获注解的类型。

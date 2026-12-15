@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 1 1 0 107e0e39468d8f2308e4d421b1254157
++     Um tipo selado cujo companheiro contém a sua instância de `Audio.ChannelLayout`, `channelLayout`, com
+
+@ 1 1 0 0402bc8e0e398d431bd04cd8221aa806
++     Um tipo selado cujo companheiro contém a sua instância de `Audio.ChannelLayout`, `channelLayout`, com
+
+@ 0 2 0 02ce5a8ca7c9c872177de819f8ec334d
++       A configuração é dada como `Pcm.Flag`s: `Pcm.Flag.Rate(hertz)` (44100 por omissão),
++       `Pcm.Flag.Bits(bits)` (16) e `Pcm.Flag.Chunk(bytes)` (65536); um outlet lê apenas `Chunk`, já
+
+@ 0 2 0 05805738c41fc8b8079cc6575071a8f4
++         de até ao tamanho de `Pcm.Flag.Chunk`; a linha é parada e fechada quando o bloco termina.
++     entry #stream   os chunks capturados, como uma chain preguiçosa, enquanto o âmbito durar
+
+@ 0 1 0 033beed89a7d00dd1a21e9d826c421c1
++         PCM little-endian com sinal em `Pcm.Flag.Rate` (44100 por omissão) e `Pcm.Flag.Bits` (16); a
+
+@ 0 5 0 10ea187dbfbad8350883abc4575fb06a
++   entry .Flag   as opções de uma linha com âmbito: `Rate(hertz)`, `Bits(bits)` e `Chunk(bytes)`
++       Passadas a `open[Pcm …]` depois do modo. `Rate(hertz)` é a taxa de amostragem em hertz
++       (44100 se ausente), `Bits(bits)` a profundidade de bits (16), e `Chunk(bytes)` o tamanho de
++       cada chunk lido de um feed ou escrito num outlet (65536). Um feed lê as três; um outlet lê
++       apenas `Chunk`, já que as suas linhas assumem o formato do áudio reproduzido.

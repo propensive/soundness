@@ -1,0 +1,214 @@
+jiku 2 language
+
+@ 0 26 0 1e6fcf8195b509de1b766afdbdb736cb
++     - `anthology.core` – słownictwo: `Compiler`, `Compiler.Process`, `Compiler.Notice`,
++       `Importance`, `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`,
++       `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`, `Toolchain`, `EntryPoint`, `Link`, `Link.Event`,
++       `Toolchain.Triple`, `NirPlugin` oraz dwa węzły bez krawędzi, `Component` i `WasmObject`.
++       Tylko JVM (potrzebuje ścieżki klas z hellenism).
++     - `anthology.scala` – `Scalac`, jego `scalacOptions`, rozgrzane `Scalac.Session` oraz
++       krawędzie kompilacji `scalacEdges`. Kompilator Scali (`scala3-compiler`) jest zależnością
++       *tylko czasu kompilacji*: program, który nim steruje, umieszcza wybrany kompilator na
++       własnej ścieżce klas czasu wykonania, a `Scalac.version` podaje, który to był.
++     - `anthology.java` – `Javac` i `javacEdges`, nad własnym kompilatorem działającego JDK.
++     - `anthology.kotlin` – `Kotlinc`, `kotlincOptions` i `kotlincEdges`, nad
++       `kotlin-compiler-embeddable`, również tylko czasu kompilacji: kompilator dostarcza
++       wywołujący.
++     - `anthology.linker` – `jarEdges`, `jarOptions`, `Library` i `Bundler`: pakowanie do JAR,
++       które nie wymaga żadnego zewnętrznego narzędzia.
++     - `anthology.link` – `sjsEdges`, `linkerOptions`, `Wasi`, `WasiToolchain` (oraz
++       nieeksportowane węzły `anthology.Js` i `anthology.Wasm`), sterujące konsolidatorem
++       Scala.js, biblioteką JVM dołączoną do komponentu. Konsolidacja komponentu WASI dodatkowo
++       uruchamia w powłoce `wasm-tools` oraz fork `wit-bindgen` od scala-wasm, których obecność
++       sprawdza `WasiToolchain()`.
++     - `anthology.nir` – `nativeEdges` i `nativeOptions`, sterujące kompilacją Scala Native
++       (`tools_3`, dołączone) przez `clang` i `clang++`, których obecność na `PATH` sprawdza
++       `nativeEdges()`. Kompilacja *do* `Toolchain.Universe.Nir` wymaga wtyczki kompilatora Scala
++       Native, wskazanej przez given `NirPlugin`.
++     - `anthology.dex` – `Dex`, `dexEdges` i `dexOptions`, sterujące dekserem D8 z R8
++       (dołączonym).
++     - `anthology.apk` – `Apk`, `apkEdges`, `apkOptions` i `Axml`: kompletny, podpisany,
++       wyrównany pakiet Androida bez żadnego narzędzia kompilacji z Android SDK; wystarczy
++       magazyn kluczy.
++     - `anthology.oci` – `OciImage`, `ociEdges`, `ociOptions` i `OciConfiguration`: komponent
++       WASI opakowany jako artefakt Wasm OCI.
+
+@ 0 7 0 07aff7a933059c890ec2b6652c3c1909
++     Wartości kontekstowe, których potrzebuje kompilacja, to `System`
++     (`systems.javaBaseSystem`), `Monitor` (wewnątrz `supervise`, z givenem `threads`) i
++     `Probate` (`probates.cancelProbate`), `Compiler.Event is Loggable`
++     (`logging.silentLogging`, aby odrzucić zdarzenia) oraz `Tactic[Compiler.Error]`;
++     `Toolchain#produce` potrzebuje `Monitor`, `System`, `WorkingDirectory`, `Tactic[Link.Error]`
++     i `Link.Event is Loggable`. Konstruktory sprawdzające narzędzia, `WasiToolchain()` i
++     `nativeEdges()`, potrzebują też `WorkingDirectory` i `Environment`.
+
+@ 0 7 0 0a52477c749580370921b3c86e34a9c3
++         Każde `Compiler.Event` niesie tag `Log.Compiler`. `Running(arguments)` jest logowane
++         na poziomie `info` z pełną listą argumentów kompilatora przed jego startem;
++         `Notice(diagnostic)` na poziomie `fine` dla każdego komunikatu diagnostycznego w chwili
++         zgłoszenia; `CompilerCrash` na poziomie `fail`, gdy kompilator rzuci wyjątek; a `Start`
++         na poziomie `info` przez `Javac` i `Kotlinc` przed ich uruchomieniem. Dla każdej
++         kompilacji w zasięgu musi być `Compiler.Event is Loggable`; `logging.silentLogging` je
++         odrzuca, a `Event.relay` przekazuje je do kanału `Link.Event`.
++     entry .communicable   przedstawia każde zdarzenie jako komunikat
+
+@ 0 9 0 03697d8548b6cc800c7ef1e7f31e42f7
++         `diagnostic`_ oraz _running the compiler with arguments `arguments`_.
++     entry .relay   `Event is Loggable`, które przekazuje każde zdarzenie jako `Link.Event.Message`
++         Krawędzie kompilacji `Toolchain` otrzymują `Link.Event is Loggable` toolchainu,
++         podczas gdy sterowane przez nie kompilatory posługują się `Event`;
++         `Event.relay(using linkEvents)` łączy jedno z drugim na czas kompilacji, więc
++         kompilacja projektu obserwująca zdarzenia jednej ścieżki widzi zarówno kompilację, jak
++         i konsolidację. Każde zdarzenie jest przedstawiane przez `Event.communicable` i
++         logowane na tym samym poziomie jako `Link.Event.Message`. Przechwytuje to, co
++         przechwytuje kanał konsolidacji.
++   entry .Progress   takt postępu: ukończona część i bieżący etap kompilatora
+
+@ 0 5 0 1f38506655cc355e0845ee82be7ba0b5
++       Każdy węzeł `Toolchain` jest `Artifact`, na jednym z trzech poziomów: `.Source`, taki
++       jak `anthology.Language.Scala`, który konsumują kompilatory; `.Ir`, taki jak
++       `Toolchain.Universe`, zawierający otwartą, przedkonsolidacyjną zawartość, w której
++       składają się biblioteki; lub `.Application`, taki jak `Artifact.Jar` czy `Apk`,
++       zamknięty format uruchamiany przez hosta. Narzędzia konsumują dowolny format, ale
++       wytwarzają zawsze tylko `Ir` lub `Application` – mówi to `Toolchain.Edge` w swoich typach.
+
+% 1 1 0 0930caf87b839c0c0ef56e65d1f129dc
+
+% 1 1 0 115b2c26ba48460918ae5c8571c73b94
+
+@ 0 14 0 18057cd613fdda880066a5c4f50e34aa
++     entry .apply   `Toolchain.Setting[settings](appliesTo)(edit)`: ustawienie nad jednym typem ustawień
++         Pierwszy argument mówi, które formaty ustawienie konfiguruje; drugi edytuje ustawienia
++         każdej krawędzi, której celem jest jeden z nich, typowane jako `settings`. `edit`,
++         który rzuca wyjątek, kończy wytwarzanie niepowodzeniem z `Link.Error` z przyczyną
++         `Failed`.
++     entry #appliesTo   czy ustawienie konfiguruje wytwarzanie danego formatu
++     entry #edit   ustawienie zastosowane do ustawień krawędzi, przy danym formacie, który ta krawędź wytwarza
++   entry #edges   krawędzie toolchainu
++   entry #path   jedyna najkrótsza ścieżka między dwoma formatami, jako krawędzie do wykonania po kolei
++       `toolchain.path(Toolchain.Universe.Classfile, Apk)` to lista krawędzi `Toolchain.Edge` od
++       pierwszego do drugiego; format jest ścieżką zerowej długości od samego siebie. Zgłasza
++       `Link.Error` z przyczyną `NoPath(source, target)`, gdy nie istnieje żadna trasa – pod
++       prąd krawędzi albo do węzła, którego krawędź nigdy nie została zarejestrowana – i
++       `AmbiguousPath(source, target)`, gdy dwie lub więcej tras są równie krótkie.
++       Zadeklarowany format (`Artifact.ir(t"classfile")`) jest trasowany dokładnie tak jak
++       wbudowany, któremu jest równy.
+
+@ 0 4 0 163c33720951b85c15e376f9adab754a
++       Potrzebuje `Monitor`, `System` i `WorkingDirectory`, zgłasza `Link.Error` oraz loguje
++       `Link.Event.Start` przed pierwszym narzędziem i `Link.Event.Linked` ze ścieżką wyjścia po
++       ostatnim; krawędź kompilacji na ścieżce przekazuje swoje zdarzenia `Compiler.Event` do
++       tego samego kanału.
+
+% 0 1 0 10587fe4d9e3e4b30f72f944925b2b95
+
+@ 0 3 0 01b85cc1510c028b0683703766c2f357
++         Wbudowane narzędzia są prywatne dla swoich dostawców krawędzi; użytkownik trzyma
++         `Toolchain.Edge`, którego `tool.name` jest tym, co podaje ścieżka.
++     refer anthology.Toolchain.Edge
+
+@ 0 14 0 02b40ee970776d0a16829c620ef560ad
++     entry #Settings   typ konfiguracji, którym sterowane jest to narzędzie
++         `Unit` dla krawędzi kompilacji (kompilator niesie własne opcje), `Text` dla krawędzi
++         JAR (nazwa pliku), `StandardConfig` ze Scala.js dla `sjsEdges`, `NativeConfig` ze
++         Scala Native dla `nativeEdges`, `Apk.Configuration` dla `apkEdges` i
++         `OciConfiguration` dla `ociEdges`.
++     entry #name   nazwa narzędzia, tak jak podaje ją ścieżka: `scalac`, `jar`, `dex`, `apk`, `oci`, …
++     entry #initial   ustawienia domyślne, zanim zastosowane zostanie jakiekolwiek `Toolchain.Setting`
++     entry #run   uruchamia narzędzie na produkcie, zapisując do katalogu, i zwraca to, co wytworzyło
++         `run(settings, input, entryPoints, out)`: `input` to `Deliverable` w węźle źródłowym
++         krawędzi, `entryPoints` są dostępne wzdłuż całej ścieżki (każde narzędzie stosuje je
++         lub ignoruje, zależnie od wymogów swojego formatu), a `out` to katalog, do którego
++         należy pisać. Potrzebuje `Monitor`, `System` i `WorkingDirectory`, zgłasza
++         `Link.Error` i loguje zdarzenia `Link.Event`.
++   entry .Triple   platforma docelowa natywnej konsolidacji, przedstawiana jako trójka docelowa LLVM
+
+@ 0 1 0 0dbffb67177dd3121636d7c86f25ba8b
++   entry .Edge   jedna krawędź toolchainu: narzędzie wytwarzające format `target` z formatu `source`
+
+% 1 1 0 1bdbacf73c006b8111e1c0f16ffddbe4
+
+@ 0 2 0 1f68f8c2fb3f6d3f1488bc86e0f4f232
++         `Toolchain.Edge(source, target, tool)`. Cel ma typ `Artifact.Ir | Artifact.Application`, ponieważ
++         źródła nigdy nie są wytwarzane. Dostawcy krawędzi – `jarEdges()`, `dexEdges()`,
+
+% 0 1 0 011f9d6fa4c157d61753be0189bbf065
+
+@ 0 3 0 0cf5a368c8046c271208e187cc183993
++         `javacEdges(…)`, `kotlincEdges(…)` – zwracają krawędzie swojego narzędzia, a
++         `Toolchain(…)` składa dowolną liczbę takich list; krawędź dla nowego formatu zapisuje
++         się bezpośrednio, z własnym `Toolchain.Tool`.
+
+% 2 1 0 16adc5fe4340f8a11bc8cc2a16df393f
+
+% 0 1 0 09d9c2651e22755b1b7115974390d062
+
+% 1 1 0 1bf6741eb30ed7e404658bbafddf274c
+
+% 2 1 0 0a905a16a5c17ee802283a23e1dd3372
+
+% 0 1 0 03b8f1c8e120a952063e95c038ecb122
+
+% 0 1 0 04148ff683b3cc3b0a734b7917efdd79
+
+% 0 1 0 018d2cd9449b2e7f0309229bca1157c5
+
+@ 0 1 0 17cdd69271c2ab5f160498ff7c424333
++         val edge = Edge(proto, descriptor, protoc)
+
+% 1 1 0 0f3eabc451a97fcc1c287adac9c062a8
+
+@ 0 3 0 14de5c5343b2dcdc0b4c2c6875c2e1b5
++     entry #source   format, który konsumuje narzędzie
++     entry #target   format, który wytwarza narzędzie: reprezentacja pośrednia lub aplikacja
++     entry #tool   narzędzie, które wykonuje krawędź
+
+@ 0 11 0 01ffb5d6ab2eab1d11f9da712aa48b22
++   entry .Event   co toolchain zapisuje w logu podczas konsolidacji: start, każdy komunikat i ścieżkę wyniku
++     detail
++         Każdy `Link.Event` niesie tag `Log.Compiler`. `Toolchain#produce` loguje `Start` na
++         poziomie `info` przed pierwszym narzędziem i `Linked(path)` na poziomie `info` po
++         ostatnim; każde narzędzie przekazuje własne wyjście swojego konsolidatora jako
++         `Message(message)` – błędy i ostrzeżenia konsolidatora Scala.js na poziomie `warn`, jego
++         informacje na poziomie `info`, a resztę na poziomie `fine`; błędy i ostrzeżenia D8 na
++         poziomie `warn`; a przez `Compiler.Event.relay` zdarzenia `Compiler.Event` krawędzi
++         kompilacji na ich własnych poziomach. Dla każdego `produce` w zasięgu musi być
++         `Link.Event is Loggable`.
++     entry .communicable   przedstawia każde zdarzenie jako komunikat
++         _starting linking_, _the linker reported: `message`_ oraz _linked output written to
++         `path`_.
+
+@ 0 6 0 193b37724b2475ee106a1fe8311cc17f
++       Narzędzie o nazwie `scalac` tworzy katalog wyjściowy, przekazuje zdarzenia
++       `Compiler.Event` kompilatora na kanał `Link.Event` toolchainu i odwzorowuje wynik:
++       niepowodzenie zgłasza `Link.Error` z przyczyną `CompilationFailed(notices)` niosącą
++       każdą diagnostykę, awaria – `CompilerCrash`, a kompilator, którego nie da się
++       skonfigurować ani na niego poczekać – `CompilerUnusable(t"scalac")`. Given `Scalac` jest
++       przekierowywany na uniwersum krawędzi, niezależnie od tego, dla jakiego go
++       zadeklarowano.
+
+@ 0 5 0 160e4a58fc22969b0fb14d5fe25b3cb9
++       `javacEdges(javac)` to jednoelementowa lista krawędzi niosąca `Javac`, którym steruje.
++       Narzędzie o nazwie `javac` tworzy katalog wyjściowy, przekazuje zdarzenia kompilatora
++       na kanał `Link.Event` toolchainu i odwzorowuje niepowodzenie na `Link.Error` z przyczyną
++       `CompilationFailed(notices)`, awarię na `CompilerCrash`, a kompilator, którego nie da
++       się skonfigurować, na `CompilerUnusable(t"javac")`.
+
+@ 0 8 0 071af27435c3d840093088c31ab3117a
++       `sjsEdges()` rejestruje cztery krawędzie od `Toolchain.Universe.Sjsir`: do `anthology.Js` w
++       systemach modułów ES, CommonJS i skryptowym oraz do `anthology.Wasm`; `.wasi()` dodaje
++       piątą, do `Wasi(Wasi.Version.Wasip2)`, i istnieje tylko przy dostępnych `WasiToolchain` i
++       `Wasi.World`. Wszystkie sterują konsolidatorem Scala.js – biblioteką JVM dołączoną do
++       `anthology.link` – nad katalogiem emisji oraz katalogami i plikami JAR jego ścieżki klas,
++       z każdym `EntryPoint` jako inicjalizatorem modułu wywołującym jego `main`, i zapisują
++       `main.js` lub `main.wasm` do katalogu wyjściowego. Komunikaty konsolidatora są logowane jako
++       `Link.Event.Message`, a konsolidator, który rzuci wyjątek, zgłasza `Link.Error` z przyczyną `Failed`.
+
+@ 0 7 0 11cf8982769bd7c90003dcb09f84c7bf
++       `dexEdges()` to lista z jedną krawędzią. Narzędzie o nazwie `dex` przekazuje D8 (bibliotece JVM dołączonej
++       do `anthology.dex`) pliki klas z katalogu emisji i całą ścieżkę klas –
++       archiwa w całości, katalogi jako wyliczone pliki `.class`, z wyłączeniem
++       `module-info.class` – i zapisuje `main.dex.jar` do katalogu wyjściowego.
++       Błędy i ostrzeżenia D8 są logowane jako `Link.Event.Message` na poziomie `warn`; uruchomienie, które
++       rzuci wyjątek, zgłasza `Link.Error` z przyczyną `Failed`.
++   entry .apply   krawędź dexowania

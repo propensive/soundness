@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 11f20ba09dd48b221905179629659cc2
++       val world = Wit.Dialect.worlds(wit)(t"herald")
+
+@ 0 1 0 06c7e05f012672e71fb5fbf2d2d136a0
++       val image = Wit.Dialect.worlds(wit)(t"herald").let: world =>

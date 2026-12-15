@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 1 0 071e4a82030ddc44049226ad9fe76bc3
++   entry .Builder   `Writing` 的 `Builder`
+
+% 1 1 0 1c2283477ddfb841066dea9d9aeb4bbd
+
+@ 0 4 0 02a2680277501d5915a2abc08142e4bf
++         累积每个追加的 `Writing` 的文本，并在读取结果时重新计算整体的字素边界，因此构建期间 `#length` 计数的是字符，而非字素。
++     entry #length   迄今追加的字符数量
+
+@ 0 1 0 1fa3ead4612e5fc700333449cfa88c79
++   entry .Builder   `Ascii` 的 `Builder`，累积字节
+
+% 1 1 0 0c6919834431df0e072baf1856096c05
+
+@ 0 4 0 0576a8a18203bd2608539431a126f4d4
++         每个追加的 `Char` 被截断为其低字节；追加的 `Ascii` 贡献其字节。
++         `Ascii` 的 `Textual` 实例在每个构建操作中都使用它。
++     entry #put   以一个字节追加一个字符
++     entry #length   迄今追加的字节数量
+
+@ 0 10 0 00c58f8d1bd18f0a18060bf8b36d0d10
++           不透明类型 `Ascii` 的伴生对象，与该类型一起导出到 `gossamer` 包。
++       entry .apply   将 `Data` 包装为 `Ascii`，不检查其字节
++       entry .showable   将 `Ascii` 显示为其字节所编码的文本
++       entry .inspectable   将 `Ascii` 检视为 `ascii"…"`，字符按文本字面量的方式转义
++       entry .concatenable   `Ascii` 值上的 `left + right`
++       entry .bytes   底层字节，作为 `Data`
++       entry .textual   `Ascii` 的 `Textual` 实例，元素为 `Byte`
++           `apply(text)` 以系统代码页编码文本，`segment` 和 `concat` 复制字节，构建器是 `Ascii.Builder`。
++     entry .Grapheme   一个字素簇；参见 `gossamer.Grapheme`

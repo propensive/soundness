@@ -1,18 +1,72 @@
 jiku 2 language
 
-! entry .PolarGaussian   the normal distribution of a mean and a standard deviation, by the polar method
-!   detail
-!       A case class of `mean` (default 0) and `std` (default 1). The Marsaglia polar method draws
-!       pairs of values from the symmetric unit interval, rejecting those outside the unit circle,
-!       and so avoids the trigonometry of `Gaussian`'s Box–Muller transform.
-!   entry #mean   the distribution's mean
-!   entry #std   the distribution's standard deviation
-@ 0 7 0 161058db5929c22605592953cca296ae
-+ entry .PolarGaussian   la loi normale d'une moyenne et d'un écart type, par la méthode polaire
+@ 0 24 0 1337f0311bd119cb18ac913c5e2ad86b
++   entry #randomize   tire une valeur depuis un `Random`
++   entry #apply   tire une valeur depuis le `Random` contextuel : `summon[Int is Randomizable]()`
++   entry #map   une instance pour un autre type, qui transforme chaque valeur tirée
++       `randomizable.map(lambda)` tire via cette instance et applique la lambda ; le résultat capture
++       les deux.
++   entry .long   tire un `Long` uniformément aléatoire
++   entry .byte   tire un `Byte`, les huit bits de poids faible d'un `Long` aléatoire
++   entry .short   tire un `Short`, les seize bits de poids faible d'un `Long` aléatoire
++   entry .int   tire un `Int`, les trente-deux bits de poids faible d'un `Long` aléatoire
++   entry .char   tire un `Char`, les seize bits de poids faible d'un `Long` aléatoire
++       N'importe quelle unité de code UTF-16, y compris les surrogates non appariés et les caractères
++       de contrôle.
++   entry .seed   tire une `Seed` de soixante-quatre bits, à partir d'un `Long` aléatoire
++   entry .boolean   tire un `Boolean` : `true` lorsqu'un `Long` aléatoire est négatif
++   entry .list   tire une `List` dont la taille provient du `Random.Size` dans la portée
++   entry .set   tire un `Set` d'au plus le `Random.Size` dans la portée, les doublons fusionnant
++   entry .frozenArray   tire un `Array[element]^{}` gelé dimensionné par le `Random.Size` dans la portée
++       Requiert un `ClassTag` pour le type des éléments en plus d'un `Random.Size`.
++   entry .double   tire un `Double` via la `Distribution` dans la portée
++       Il n'y a pas de distribution par défaut : un `Double` ne peut être tiré tant que le code n'a
++       pas dit de quel genre de `Double` il s'agit, ce qui évite de traiter un tirage uniforme comme
++       s'il suivait une loi normale. Importez-en une depuis `randomDistributions` ou déclarez un
++       `Gaussian`, un `Gaussian.Polar`, une `Distribution.Uniform` ou un `Gamma` comme given.
++   entry .conjunction   l'instance dérivée d'un produit : chaque champ tiré à tour de rôle depuis le même `Random`
++   entry .disjunction   l'instance dérivée d'une somme : une variante choisie uniformément, puis tirée depuis le même `Random`
+
+@ 0 5 0 19cc2b9a6dca99a21e7d51decdd41192
 +   detail
-+       Une case class de `mean` (0 par défaut) et `std` (1 par défaut). La méthode polaire de
-+       Marsaglia tire des paires de valeurs de l'intervalle unité symétrique, en rejetant celles
-+       qui sont hors du cercle unité, et évite ainsi la trigonométrie de la transformation de
-+       Box–Muller de `Gaussian`.
-+   entry #mean   la moyenne de la distribution
-+   entry #std   l'écart type de la distribution
++       Un trait à méthode unique : `#transform` tire un `Double` depuis un `Random`. Un `Double`
++       aléatoire en requiert un dans la portée (`Randomizable.double`). `Gaussian`,
++       `Gaussian.Polar`, `Distribution.Uniform` et `Gamma` sont les formes intégrées, et
++       `randomDistributions` contient quatre givens prêts à l'emploi.
+
+% 0 1 0 1c8f2c5fc15a45a900a6bb992789f3f0
+
+@ 0 1 0 12fd35e9ab484ad20550174378aa9b84
++   entry .Uniform   la distribution uniforme entre un début et une fin
+
+% 1 1 0 18127e80b72388240c7445562d2fbf95
+
+@ 0 5 0 06e4db6a8c11606e14bf9b47232682f7
++         Une case class de `start` et `end` : toutes les valeurs de l'intervalle sont équiprobables.
++         `randomDistributions.uniformUnitIntervalDistribution` est l'intervalle de 0 à 1 et
++         `uniformSymmetricUnitIntervalDistribution` l'intervalle de −1 à 1.
++     entry #start   la borne inférieure de l'intervalle
++     entry #end   la borne supérieure de l'intervalle
+
+@ 0 4 0 0e11c343ad8006d505724c802f6ff36d
++   detail
++       Une case class de `mean` (0 par défaut) et `std` (1 par défaut), qui tire deux valeurs
++       uniformes de l'intervalle unité pour chaque échantillon. `Gaussian.Polar` est la même
++       distribution par la méthode polaire.
+
+@ 0 7 0 161058db5929c22605592953cca296ae
++   entry .Polar   la loi normale d'une moyenne et d'un écart type, par la méthode polaire
++     detail
++         Une case class de `mean` (0 par défaut) et `std` (1 par défaut). La méthode polaire de
++         Marsaglia tire des paires de valeurs de l'intervalle unité symétrique, en rejetant celles
++         qui sont hors du cercle unité, et évite ainsi la trigonométrie de la transformation de
++         Box–Muller de `Gaussian`.
++     entry #mean   la moyenne de la distribution
++     entry #std   l'écart type de la distribution
+
+@ 0 4 0 00c298fec96138570411c71f94d254ed
++   detail
++       Un `Double` aléatoire requiert une `Distribution` dans la portée. Celles-ci couvrent les cas
++       courants ; on peut à la place déclarer comme given tout `Gaussian`, `Gaussian.Polar`,
++       `Distribution.Uniform` ou `Gamma`. `import soundness.*` n'importe pas les givens, si bien que
++       chacun s'importe par son nom.

@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 17 0 17bf6cd0daeafb500049806fed62313a
++ column  字段
++ column  类型
++ column  默认值
++ column  给出
++ row  `start`  点的类型  无  第一个点，各次出现默认取它的字段
++ row  `frequency`  `Rrule.Frequency`  无  `Secondly`、`Minutely`、`Hourly`、`Daily`、`Weekly`、`Monthly` 或 `Yearly`
++ row  `interval`  `Int`  `1`  每一步跨越该频率的几个周期
++ row  `count`  `Optional[Int]`  `Unset`  出现的次数
++ row  `until`  `Optional` 点  `Unset`  各次出现截止的点
++ row  `byMonth`  `List[Month]`  `Nil`  选定的月份
++ row  `byMonthDay`  `List[Int]`  `Nil`  选定的月中日
++ row  `byDay`  `List[WeekdayOrdinal]`  `Nil`  选定的星期几，可按序数选定
++ row  `byYearDay`  `List[Int]`  `Nil`  选定的年中日
++ row  `byWeekNo`  `List[Int]`  `Nil`  选定的年中周
++ row  `byHour`, `byMinute`, `bySecond`  `List[Int]`  `Nil`  选定的时、分、秒
++ row  `bySetPos`  `List[Int]`  `Nil`  每个周期展开结果中的位置
++ row  `weekStart`  `Weekday`  `Mon`  一周的第一天
+
+% 0 1 0 11602445c6d9f26d13e85bfb67d5d822
+
+% 0 2 0 048f64f1a553fd011789ec5987177d2c
+
+% 0 1 0 0ac1e04f073776b60f027ce89eb43e53
+
+% 0 1 0 1c04ba4b729a15981a22f6c4a879b6f2
+
+% 0 1 0 18430c9fa82740740522d43d155554d9
+
+% 0 1 0 04b0f130cfc6ee620b0db1a4d45b5b15
+
+% 0 1 0 152e5e5dab655d310dcbca56c2423ad4
+
+% 0 1 0 0e5613b28ee3877b150dfd080de781d7
+
+% 0 1 0 165b8aae43bea5c11381a1aaf2de0aad
+
+% 0 1 0 144d251fd7e65bc702143bb8961baa9c
+
+% 0 1 0 073c06c79e0fd6710215864f99656440

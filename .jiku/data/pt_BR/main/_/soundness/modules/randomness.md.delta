@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 11d6892e02710a2a1eb102ad4ab6ae77
++ column  Distribuição
++ column  Parâmetros
++ column  Sorteia de
++ row  `Gaussian`  `mean`, com padrão `0.0`, e `std`, com padrão `1.0`  uma [distribuição normal](https://en.wikipedia.org/wiki/Normal_distribution)
++ row  `Distribution.Uniform`  `start` e `end`  um intervalo plano
++ row  `Gamma`  `shape` e `scale`  uma [distribuição gama](https://en.wikipedia.org/wiki/Gamma_distribution)

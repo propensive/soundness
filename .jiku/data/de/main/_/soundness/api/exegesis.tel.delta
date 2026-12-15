@@ -1,0 +1,159 @@
+jiku 2 language
+
+@ 0 6 0 04ad430f0a7014f8084a3f992afc4040
++     - `exegesis.core` – alles oben Genannte: `Lsp`, die sieben Übertragungs-Traits,
++       `Lsp.Sessional`, `rewrite` und `upstream`. Nur JVM (sie hängt von `obligatory.json` ab, das
++       keinen Scala.js-Build hat).
++     - `exegesis.demo` – `DemoLspServer` und `DemoLspProxy`, zwei vollständige Programme im
++       Idiom des residenten Daemons (`cli`/`execute` von ethereal), das eine ein minimaler
++       Language Server, das andere ein Proxy, der den durch seine Argumente benannten Server
++       startet.
+
+@ 0 5 0 03e4a360db4f13a20e0a72dfa3b93e77
++     `Lsp`, `rewrite` und `upstream` werden in das `soundness`-Umbrella
++     exportiert. Die Übertragungs-Traits und die Demos nicht; sie werden mit `import exegesis.*`
++     erreicht. Die givens, die eine Sitzung braucht – `Lsp.Listener.quiet`, `Lsp.Observer.silent`
++     und `Lsp.Server.sessional` –, liegen in den Begleitobjekten ihrer Subjekte, sodass keines davon
++     namentlich importiert wird; ein eigener Listener oder Observer wird als lokales `given`
++     gebunden und hat Vorrang vor ihnen.
+
+% 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
+
+@ 0 7 0 19161085497950a9168c58ec73603692
++         Die Standardausgabe eines Servers ist die Leitung, daher kann er kein Protokoll dessen
++         ausgeben, was er austauscht; ein Observer sieht stattdessen jede Nachricht, als den
++         JSON-Rumpf, in dem sie transportiert wurde – eingehend vor dem Parsen, sodass auch eine
++         Nachricht beobachtet wird, deren Dekodierung scheitert, und ausgehend vor dem Framing,
++         sodass sich beide Richtungen gleich lesen. `listen`, `proxy` und `Lsp.Sessional` nehmen
++         einen entgegen. Beide Methoden sind abstrakt, und der Observer wird gleichzeitig aus
++         der Schreib- und der Leseaufgabe aufgerufen, daher muss eine Implementierung aus zwei
++         Threads sicher aufrufbar sein.
+
+@ 0 7 0 175ed90b003d164707c91c3bb3a7676d
++         `Observer.Silent` ist die Vorgabe, und `Observer.silent` stellt ihn einer Sitzung als
++         Kontextwert bereit.
++     entry .Silent   der Observer, der nichts tut, als reiner Wert
++     entry .silent   das Given, das `Silent` einem `Lsp.Sessional` bereitstellt; im impliziten Geltungsbereich
++     entry #received   wird mit jeder von der Leitung gelesenen Nachricht aufgerufen, vor dem Parsen
++     entry #sent   wird mit jeder geschriebenen Nachricht als ihrem kodierten Rumpf aufgerufen, vor dem Framing
++   entry .Listener   was ein Client mit den Nachrichten tut, die ein Server unaufgefordert sendet
+
+% 0 1 0 1d166e8a1e505c9c040bb44f1217ba6a
+
+@ 0 12 0 1e7543d04ba595e50150d02b6105926f
++     entry .apply   ein als Unterprozess gestarteter Server: `Lsp.Server(command)`
++     entry .streams   ein Server, der bereits hinter einem Eingabe- und einem Ausgabe-Stream läuft
++         Welcher Stream welcher ist, gilt aus Sicht dieses Prozesses: `input` ist, was der
++         Server schreibt, `output`, was er liest.
++     entry .sessional   das Given, das eine Sitzung mit einem `Server` öffnet; im impliziten Geltungsbereich
++         Ein `Lsp.Sessional`, aus dem Kontext gebaut: Es braucht einen `Monitor`, eine `Probate`,
++         `Diagnostics`, ein `WorkingDirectory` und ein `Environment` (zum Starten eines
++         Unterprozesses), eine `Tactic[Lsp.Error]` sowie einen `Listener^` und einen
++         `Observer^` – den stillen und den schweigsamen, sofern kein eigenes Given im Geltungsbereich ist.
++         Ein Listener oder Observer wird bereitgestellt, indem man ihn als Given bindet, nie
++         indem man ihn übergibt: Eine Instanz, die den Monitor der Sitzung erfasst, ließe sich an
++         der Verwendungsstelle nicht an einen Namen binden.
++   entry .proxy   bedient einen Editor über stdio und leitet dabei alles an einen Upstream-Server weiter
+
+@ 0 6 0 1e5b1865a9f9f76d0a424715531a3d50
++         Die Übertragungsmethoden – `` `textDocument/publishDiagnostics` ``,
++         `` `window/showMessage` ``, `` `window/logMessage` ``, `` `telemetry/event` ``,
++         `` `$/logTrace` ``, `` `$/progress` `` und `` `$/cancelRequest` `` – sind die
++         `@rpc`-Schnittstelle, die der generierte Proxy implementiert; die benannten Methoden
++         umhüllen sie mit den üblichen Vorgaben (keine Version, Stufen `Info` und `Log`, kein
++         ausführlicher Trace). Ein Client, der diese Nachrichten *empfängt* – der Leser von
++         `Lsp.Sessional` –, verteilt denselben Trait an einen `Lsp.Listener`.
+
+@ 0 15 0 12867fe52ac0190f1f1a07ac959cf159
++         Auf der Client-Seite lösen die Anfragen von `Connection` bei einer Fehlerantwort einen
++         aus, mit dem Grund, den `.reason` aus dem Übertragungscode gewinnt, und `Lsp.Sessional`
++         löst `Unstarted` aus, wenn der Befehl des Servers nicht geforkt werden kann. Um einen zu
++         konstruieren, braucht man `Diagnostics` im Geltungsbereich, wie bei jedem
++         fulminate-Fehler.
++     entry .Reason   warum die Operation fehlschlug, jeweils mit seinem JSON-RPC-Übertragungs-`code` und seiner `number`
++         Die elf obigen Gründe. `code` ist der Übertragungscode, `number` die Unternummer von
++         Fehler 147.
++     entry .reason   der Grund, den ein Übertragungscode benennt, oder `Unset` für einen Code außerhalb der Standardmenge
++         Die Umkehrung von `Reason#code`, für einen Client, der eine Fehlerantwort liest; ein
++         Server darf mit einem implementierungsdefinierten Code antworten, den `Connection` als
++         `Internal` meldet.
++     entry .communicable   stellt einen Grund als seine Meldung dar, _the request failed_ und dergleichen
++     entry #reason   warum die Operation fehlschlug
++     entry #details   die beim Auslösen des Fehlers angegebene Meldung, falls vorhanden
++     entry #response   die in der Fehlerantwort gesendete Meldung: die Details oder die Beschreibung des Grundes
++   entry .Registry   wo die Handler eines Servers verzeichnet werden, dem an `listen` übergebenen Block geliehen
+
+@ 0 1 0 0c1b9229957bf3d702a69cc0971110d4
++   entry .Sessional   die `Sessional`-Instanz, die eine Sitzung mit einem `Lsp.Server` öffnet
+
+% 1 1 0 04bec5146390acf6134fb5e28f8aba2b
+
+@ 0 6 0 10b890da876e697801601ae250ba787e
++         Was `session` auf einem `Lsp.Server` ausführt: Sie erzeugt den Kanal zum Server – die
++         Pipes eines geforkten Unterprozesses bei `Server.Process`, die gegebenen Streams bei
++         `Server.Streams` –, startet eine Schreibaufgabe, die die ausgehenden Nachrichten der
++         Verbindung darauf leert, und eine Leseaufgabe, die das Zurückkommende verteilt, leiht
++         dem Block eine `Lsp.Connection^` und bricht danach beide Aufgaben ab, wobei sie einen
++         Unterprozess abbricht, statt auf ihn zu warten. Ihr `Self` ist `Lsp.Server` und ihr
++         `Result` ist `Lsp.Connection^`.
+
+@ 0 5 0 00a05656e8733cfc196d9a509d7f23d4
++         Die Leseaufgabe verteilt, was der Server sendet, an den `Lsp.Listener`, mit dem die
++         Instanz gebaut wurde: Eine Benachrichtigung, die der Trait `Lsp.Client` modelliert,
++         erreicht die benannte Methode des Listeners; jede andere Methode ist eine Anfrage, die
++         der Server an seinen Client richtet, beantwortet von `Listener#request`; eine Antwort
++         wird der Anfrage zugeordnet, die auf sie wartet. Der Observer sieht jede Nachricht in
++         beiden Richtungen.
+
+@ 0 3 0 133be69f765669f5011e56bbdc853bfd
++         Die ambiente Instanz ist das Given `Lsp.Server.sessional`, gebaut aus den Listener- und
++         Observer-Givens im Geltungsbereich; konstruieren Sie eine explizit nur, um einen
++         Listener oder Observer als Wert zu übergeben, und binden Sie sie als lokales Given:
+
+% 2 3 0 09c1a470351cf73305dd7bccccc89df3
+
+% 5 1 0 0e778e39443e4e6b126c573f9de390ee
+
+% 6 1 0 08fc84a1fc84287c01d7eb8fdacffc1c
+
+% 7 1 0 04c622a38d19515f12017ab52950e55f
+
+% 8 1 0 1cd8514b739d55c417e5cfa15752b724
+
+% 9 1 0 0aa9fa6808fe813a17b5220291ae4cdf
+
+% 0 1 0 1846b41d3c9f8e3f1ffd93905c59e6dc
+
+% 1 1 0 1f6ae1e9bc9a8f4a0f7ac3c352a7ae11
+
+% 2 1 0 0340efecbbb05a430eee8afac70b570e
+
+% 2 1 0 0a528b5acf948f2f16b60c3ed81da5f5
+
+% 0 1 0 0bb3403af6e346521ac43b912fba4312
+
+% 1 1 0 17bf0692ac64e7960f8c44c9a1a346ae
+
+% 0 1 0 1bea75dc5146f12212587f337099ddc0
+
+% 1 1 0 03deecf850d48d820098d806666dd630
+
+@ 0 5 0 001e63d1097e0bfa1ddec28021a5fe89
++         Sie braucht einen `Monitor`, eine `Probate`, `Diagnostics`, ein `WorkingDirectory`, ein
++         `Environment` und eine `Tactic[Lsp.Error]`: Ein Unterprozess, der sich nicht starten
++         lässt, wird als `Lsp.Error(Reason.Unstarted, details)` über die Taktik gemeldet. Ein
++         fehlerhafter Frame oder ein abgeschnittener Stream ist ein Fehler des Lesers oder des
++         Schreibers und wird der Probate gemeldet.
+
+% 1 1 0 00ae30e181e644e81e3aae87cac52c08
+
+% 1 1 0 1ae8a2ec744110d6009d0b5f39d5c0a4
+
+% 1 1 0 19425692e9d6351f042c604e964a3c8e
+
+% 0 1 0 10d0620d67f2936f0d0026d7673e1cb8
+
+@ 0 3 0 0a436eaebf4e4b71186ab3834cc382ca
++     entry #Self   das Subjekt: `Lsp.Server`
++     entry #Result   was die Sitzung leiht: `Lsp.Connection^`
++     entry #session   öffnet den Kanal zu einem Server, leiht dem Block eine Verbindung und schließt sie danach

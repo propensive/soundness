@@ -1,0 +1,107 @@
+jiku 2 language
+
+@ 0 1 0 1c78d83154b4463519beb06929267d52
++     entrega um cursor e um ecrã; entrega a cada painel um `Tui.Extent` confinado ao seu
+
+@ 0 1 0 12235872b127b28815269a4c2b9bcc4a
++     board), e o conteúdo ou a fixture de cada folha é renderizado num `Tui.FlowExtent` sobre o
+
+@ 0 2 0 090bd54ef20410a21fc08a8194402edc
++     Um `Tui.FlowExtent` usado como raiz é ele próprio um `Board`, e o seu `render` lê de volta a
++     grelha composta como texto simples, uma linha de texto por linha da grelha. Um `Tui.Fixture`
+
+@ 0 3 0 1dbf4126f93af77f11e4b848781ce390
++     `Tui.Pane.Widget` que aloja um `Tui.EditorField` sobre um `LineEditor` de profanity. O
++     campo é desenhado pela `Interaction[Text, LineEditor]` partilhada, mostra o cursor de
++     hardware enquanto tem foco e esconde-o caso contrário, e informa como altura intrínseca o
+
+@ 0 1 0 127e423702e5770e090fe5cb9fa2c585
++     `Tui.Pane.Widget` que aloja um `Tui.MenuField` sobre um `SelectMenu` de profanity:
+
+@ 0 2 0 14cd0ddc0739cd6911f2dfdf981ff511
++ entry .scrolling   um painel viewport sobre um `Tui.ScrollFixture`, deslocado com Up e Down quando em foco
++     `scrolling(fixture)` é um `Tui.Pane.Widget` com um `Tui.Sizing` predefinido sobre um
+
+@ 0 1 0 15463e55390334330c67efafff91b910
++     um `Tui.BorderStyle` (`Tui.BorderStyle.light` por omissão): cada lado pedido é um painel de uma
+
+@ 0 3 0 12f848aba86e50e91c3955eb36c7e60e
++   entry .Occupancy   quanto do terminal um layout interativo ocupa: inline ou ecrã inteiro
++       O modo em que `conduct` e `Tui.Form` são executados. `Fullscreen` toma o terminal por meio do buffer
++       de ecrã alternativo (restaurado na saída), preenche a sua altura fixa e repinta só as
+
+@ 0 1 0 0bd01924c7d6a0a21e4caa767eda4f03
++         apresentação, usada ou não. `Tui.Form` faz esse canalização sozinho.
+
+@ 0 24 0 153bd9013f1a13831b4544894952b7fe
++         Tui.BorderStyle.light.topLeft     // t"┌"
++         Tui.BorderStyle.rounded.topLeft   // t"╭"
++         Tui.BorderStyle.heavy.horizontal  // t"━"
++         Tui.BorderStyle.double.vertical   // t"║"
++         Tui.BorderStyle.ascii.topLeft     // t"+"
++         ```
++     refer ultimatum.border
++     entry .apply   um estilo obtido de um `LineCharset` do tessellate e de uma espessura `BoxLine`
++         `Tui.BorderStyle(charset, line)` lê cada glifo do charset pelas espessuras das arestas que
++         se encontram nele — uma linha horizontal é `line` à esquerda e à direita, um canto
++         superior esquerdo é `line` à direita e em baixo, e assim por diante —, de modo que os
++         cantos sempre combinam com as linhas. `Tui.BorderStyle(LineCharset.Default, BoxLine.Thin)`
++         é `.light`.
++     entry .light   linhas simples finas com cantos retos; a predefinição
++     entry .rounded   linhas simples finas com cantos arredondados
++     entry .heavy   linhas simples grossas com cantos retos
++     entry .double   linhas duplas
++     entry .ascii   `-`, `|` e `+`, para um terminal sem glifos de desenho de caixas
++     entry #horizontal   o glifo que uma linha divisória horizontal repete
++     entry #vertical   o glifo que uma linha divisória vertical repete
++     entry #topLeft   o canto superior esquerdo
++     entry #topRight   o canto superior direito
++     entry #bottomLeft   o canto inferior esquerdo
++     entry #bottomRight   o canto inferior direito
+
+@ 0 9 0 001cf951d480afb01b7728fba8ca6917
++   entry .Extent   um terminal virtual confinado a um retângulo: o `Board` e o `Stdio` em que um painel desenha
++     detail
++         Um `Tui.Extent` é o que o corpo de um `panel` recebe no contexto. Ele é um `Board`, então um
++         widget posiciona-se com `move` e escreve com `put`, e é um `Stdio`, então um simples
++         `Out.println` no corpo flui para dentro do retângulo; por ser um `Stdio`, o extent no
++         corpo de um painel encobre qualquer `Stdio` de terminal inteiro em âmbito, e é isso que
++         mantém a saída de um painel dentro do painel em vez de no ecrã inteiro. `#region` é o
++         retângulo que ele cobre dentro da sua superfície pai. `Tui.FlowExtent` é a implementação
++         predefinida.
+
+@ 0 11 0 0f0747ab4813809d1b1d4cd77db35a58
++   entry .FlowExtent   um `Board` confinado a um retângulo de uma superfície pai, sustentado por uma grelha de caracteres
++     detail
++         `Tui.FlowExtent(parent, rect)` é o `Tui.Extent` que os drivers entregam a cada folha: as
++         escritas fluem e quebram dentro do retângulo (contando colunas de exibição, de modo que
++         um glifo CJK largo ocupa duas células e quebra inteiro em vez de ficar sobre a borda),
++         uma quebra de linha vai para o início da linha seguinte, a grelha desloca-se para cima quando
++         a última linha se enche, e `#flush` compõe a grelha sobre o pai uma linha de cada vez por
++         meio dos próprios `move` e `put` do pai, de modo que o posicionamento é sempre expresso
++         pela interface `Board` e nunca como escapes inline. O pai não recebe flush do extent: o
++         driver apresenta a raiz uma vez depois de cada painel ter sido composto, de modo que um
++         quadro é emitido inteiro.
+
+@ 0 17 0 033249fbeda50f2c1ad90d50854e8566
++         Os membros sustentados pela grelha que ele partilha com as raízes — `width`,
++         `height`, `move`, `put` (para `Text` ou `Teletype`, de modo que a cor sobrevive),
++         `clear`, `clearLine`, `invalidate` e `render`, que lê a grelha de volta como texto
++         simples com as linhas unidas por quebras de linha — são herdados da superfície comum.
++         Um `Tui.FlowExtent` sobre um `Board.Terminal` é a raiz em que os testes pintam e que leem de
++         volta com `render`.
++     refer ultimatum.Tui.Extent
++     refer ultimatum.paint
++     entry #region   o retângulo que este extent cobre dentro do seu pai
++     entry #cursor   mostra ou esconde o cursor de hardware, por meio do pai
++     entry #showCaret   deixa o cursor numa célula local do extent, traduzida para as coordenadas do pai
++     entry #flush   compõe a grelha sobre o pai, uma linha de cada vez, no deslocamento do retângulo
++     entry #termcap   o `Termcap` que o extent informa como `Stdio`: ANSI, true color, a largura do retângulo
++     entry #out   o stream de saída padrão do extent como `Stdio`: silenciado, já que a renderização passa por `flush`
++     entry #err   o stream de erro padrão do extent como `Stdio`: silenciado
++     entry #in   o stream de entrada padrão do extent como `Stdio`: silenciado
++     entry #print   a escrita do `Stdio`: dispõe o texto pelo mesmo modelo de cursor que `put`
+
+@ 0 2 0 01329561b5f9d4dd031beebaeaff9278
++         independentes. Uma fixture não é um `Tui.Focus`, de modo que Tab a salta.
++     entry #measure   as colunas preferidas do design e o seu número de linhas numa largura

@@ -1,0 +1,629 @@
+jiku 2 language
+
+@ 0 7 0 12458e891ff356011912d13edeb3df23
++     _Ultimatum_, bir terminal kullanıcı arayüzünü, bir yerleşim motorunun pencere çizdiği gibi çizer:
++     **bölmelerden** oluşan bir ağaç terminalin boyutuna göre dikdörtgenlere çözülür, her bölme
++     kendi dikdörtgenine boyanır ve bir olay döngüsü — **form** — kullanıcı yazdıkça, terminal
++     yeniden boyutlandırıldıkça ya da bir arka plan görevi bir bölmenin gösterdiğini değiştirdikçe
++     yerleşimi yeniden çözüp yeniden boyar. Bir imleç ve bir ekran dağıtmaz; her bölmeye kendi
++     dikdörtgeniyle sınırlı bir `Tui.Extent` verir; bu hem üzerine çizilecek bir `Board` hem de bir `Stdio`'dur,
++     dolayısıyla bir bölme gövdesindeki yalın bir `Out.println` o bölmenin içine düşer, başka hiçbir yere değil.
+
+@ 0 6 0 047240f2c608ff8418bb80f8cc3f3764
++     Tab odağı alanlar arasında dolaştırır, Escape ya da Ctrl-C formu sonlandırır ve diğer her
++     olay odaktaki alana gider. Yerleşim _reaktiftir_: bir `Tui.Fixture`, mevcut içeriğinin gerektirdiği
++     boyutu her çözümde bildirir; böylece ikinci bir satıra kayan bir editor kardeşlerini
++     aşağı iter, verisi değişen bir tablo sütunlarını yeniden pazarlık eder
++     ve form çalışırken sonuna eleman eklenen bir `Tui.Panes` kabı onu yeniden döşer. Bir arka plan görevinden
++     atanan bir `Tui.Reading` hücresi, onu gösteren göstergeyi yeniden boyar.
+
+@ 0 9 0 005c59d437b865ea11541223f821c70e
++     - `ultimatum.core` — yerleşim modeli (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
++       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), DSL (`panel`, `editor`, `menu`, `scrolling`,
++       `stack`, `strip`, `grid`, `border`), sürücüler (`conduct`, `layout`, `paint`,
++       `Tui.Form`), yüzeyler (`Tui.Extent`, `Tui.FlowExtent`, `Tui.Block`, `Tui.Screen`),
++       fikstürler (`Tui.Fixture`, `Tui.Focus`, `Tui.EditorField`, `Tui.MenuField`, `Tui.ScrollFixture`),
++       animasyon saati `Tui.Tick` ve seçim paketleriyle birlikte satır içi çizim politikaları `Tui.Block.Anchoring`,
++       `Tui.Block.Growth` ve `Tui.Block.Shrink`.
++     - ve yine `ultimatum.core` içinde göstergeler — döner simgeler, ilerleme çubukları, ölçerler, kıvılcım çizgileri, sayaçlar, zamanlayıcılar
++       ve adım göstergeleri; gösterdikleri durumun _türüne_ göre seçilirler (`Tui.Fraction`,
+
+@ 0 7 0 0458560b04ba69fc1d4198b4566f2915
++     Her şey `soundness` şemsiye modülüne dışa aktarılır ve seçim paketleri şemsiye modülün
++     kendi paketleriyle birleşir; `border`, şemsiye modülün şu anda yönlendirmediği tek DSL
++     kurucusudur, bu yüzden ona `ultimatum.border` olarak erişilir. Etkileşimli sürücüler
++     profanity'nin `interactive` oturumu içinde çalışır ve bu nedenle bir `Monitor` (`supervise`'dan) ve bir
++     `Probate` gerektirir; bellek içi yüzeyler (`Tui.Screen(width, height)`,
++     `Tui.Block(width, height)`, `Tui.FlowExtent`) yalnızca bir `Stdio` gerektirir; yerleşim
++     terminal olmadan bu şekilde test edilir.
+
+% 0 2 0 02c3e2eae7c9c7f508b65ec60edbb44e
+
+@ 0 8 0 0af373342d66e3781c22a63a421266d8
++       `conduct(mode)(pane)`, çevreleyen `interactive` oturumunun terminali üzerinde bir `Tui.Form`
++       sürer: yerleşimi çözer, her bölmeyi boyar, ardından Escape ya da Ctrl-C (veya Ctrl-D)
++       onu sonlandırana dek terminalin olayları üzerinde döner. Tab odağı
++       odaklanabilir fikstürler (`editor`, `menu`, `scrolling`) arasında dolaştırır; odak kimlikle izlenir, böylece
++       önüne eklenen bir bölmeden etkilenmez; diğer her tuş basımı odaktaki fikstüre gider; bir
++       `Terminal.Info.WindowSize` yerleşimi yeni boyuta göre yeniden döşer; ve bir
++       `Terminal.Info.Redraw` — bir `Tui.Panes` değişikliğinin, bir `Tui.Reading` güncellemesinin, bir
++       `TableFixture#refresh` çağrısının ya da bir animasyon çentiğinin olay kuyruğuna koyduğu — yeniden boyar.
+
+@ 0 6 0 078e68b0910b79690ef0870c3f2f7b15
++       Bir `Terminal` (`interactive`'den), bir `Monitor` (`supervise`'dan) ve ertelenmiş
++       yeniden boyama görevi için bir `Probate` ile bir `Tui.Block.Anchoring`, `Tui.Block.Growth` ve
++       `Tui.Block.Shrink` politikası gerektirir; her biri kendi companion nesnesinde varsayılan olarak tanımlıdır ve
++       `inlineAnchoring`, `inlineGrowth` ya da `inlineShrink`'ten bir given içe aktarılarak geçersiz kılınır. Animasyonlu
++       bir gösterge içeren yerleşim, fikstürlerinden herhangi birinin istediği en kısa periyotta tek bir zamanlayıcı kurar;
++       durağan bölmelerden oluşan bir yerleşim hiç kurmaz ve tamamen olay güdümlüdür.
+
+@ 0 4 0 1f0b3ed991b53e4b1faec3d92227d80b
++       Giriş noktasının adı `form` yerine `conduct`'tır, çünkü `soundness` şemsiye modülünde `form` adı
++       telekinesis'in HTML form çizicisine aittir; sürdüğü sınıf ise `Tui.Form` adını
++       korur.
++   refer ultimatum.Tui.Form
+
+@ 0 7 0 1b26fd8286a3dbe100b9e309510588a0
++ entry .layout   bir bölme yerleşimini imleçte durağan bir blok olarak bir kez yazdırır
++     `layout(pane)`, bölme ağacını oturumun terminali üzerindeki bir `Tui.Block` içine çözer ve boyar,
++     onu içeriğinin gerektirdiği yükseklikte bir blok olarak sunar ve imleci bloğun altında
++     yeni bir satırda bırakır — olay döngüsü olmayan tek seferlik bir çizim; diğer her çıktı gibi
++     çizilip ardından kaydırılıp geçilen bir rapor ya da özet içindir. Bir
++     `Terminal` ve üç satır içi politikayı (`Tui.Block.Anchoring`, `Tui.Block.Growth`,
++     `Tui.Block.Shrink`) gerektirir; bunların varsayılanları companion nesnelerinden gelir.
+
+@ 0 8 0 02525efa431dc28c184b9fd117ad9526
++ entry .paint   bir bölme ağacını bir `Board`'a karşı bir kez çözer ve her yaprağı kendi dikdörtgenine boyar
++     `paint(root, pane)`, terminal oturumu ve olay döngüsü olmadan, tek başına çizim
++     adımıdır: bölme bir `Tui.Frame`'e izdüşürülür, kökün genişliğine (ve bir `Tui.Block` için
++     içeriğin ölçtüğü yüksekliğe; başka herhangi bir pano için panonun
++     yüksekliğine) karşı çözülür ve her yaprağın içeriği ya da fikstürü kendi dikdörtgeni üzerindeki bir `Tui.FlowExtent`
++     içine çizilir; bu daha sonra kök üzerine birleştirilir ve kök boşaltılır. Bir
++     yerleşim, test için bellek içi bir yüzeye ya da hiç arabellek kullanmadan bir `Board.Terminal`
++     üzerine bu şekilde çizilir.
+
+% 0 1 0 13bb4fb06c001f29111d20de4f60293e
+
+@ 0 3 0 17e2972cff76b3d10987d4a99d560460
++     Kök olarak kullanılan bir `Tui.FlowExtent` kendisi bir `Board`'dur ve `render` metodu birleştirilmiş
++     ızgarayı düz metin olarak, satır başına bir sıra olacak şekilde geri okur. Bu şekilde boyanan bir `Tui.Fixture`'a
++     `focused = false` verilir.
+
+@ 0 7 0 18868f3e58d4d0cb0387ee74a23a2857
++ entry .panel   içeriği çözülmüş dikdörtgenine çizilen bir yaprak bölme
++     `panel(fraction, minWidth, maxWidth, minHeight, maxHeight)(content)` temel
++     yapı taşıdır: `content`'i, yerleşim çözülüp bölmenin dikdörtgeni bilindiğinde, o dikdörtgenin
++     `Tui.Extent`'i bağlamdayken bir kez çalışan bir `Tui.Pane.Leaf`. `Tui.Extent`
++     bir `Board` — `move`, `put`, `clear` — ve bir `Stdio`'dur, dolayısıyla gövde içindeki `Out.print`
++     panele yazar; metin panelin genişliğinde kaydırılır ve yüksekliği aştığında
++     küçük bir terminal gibi kayar, asla bir komşuya taşmaz.
+
+% 0 1 0 055d1f3b8a2effa400332e2f9c439497
+
+@ 0 9 0 1526f6fe090fb49d15f9379342b7986a
++ entry .editor   metni kaydırıldıkça yüksekliği artan, odaklanabilir bir satır düzenleyici bölmesi
++     `editor(initial, fraction, minWidth, maxWidth, minHeight, maxHeight)`, bir profanity
++     `LineEditor`'ı üzerinde bir `Tui.EditorField` barındıran bir `Tui.Pane.Widget`'tır. Alan,
++     paylaşılan `Interaction[Text, LineEditor]` tarafından çizilir, odaktayken donanım imlecini
++     gösterir, değilken gizler ve kendine özgü yüksekliği olarak, değerinin kendisine en son verilen
++     genişlikte kaydığı satır sayısını bildirir; böylece bir satırı aşan bir editor
++     altındaki bölmeleri aşağı iter. Değeri
++     `Tui.EditorField`'dan geri okunur; metne sonradan ihtiyaç duyan bir formun alanı
++     kendisi kurup `Tui.Pane.Widget` içine sarmasının nedeni budur.
+
+% 0 1 0 18556ae75d01dfd21536c7a4bea3235e
+
+@ 0 7 0 13e8a9091d9fbd6b1d8c74c57e43a737
++ entry .menu   seçenek başına bir satır içeren, odaklanabilir bir seçim menüsü bölmesi
++     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)`, bir profanity
++     `SelectMenu`'sü üzerinde bir `Tui.MenuField` barındıran bir `Tui.Pane.Widget`'tır: `options` herhangi bir
++     `Showable` değerlerdir, `current` ise başlangıçta seçili olandır. Up ve Down seçimi
++     taşır; seçili seçenek, menü odaktayken `>`, değilken `·` ile
++     işaretlenir; böylece seçim her zaman görünür ve odaktaki menü ayırt edilir.
++     Donanım imleci bir menüde gizli kalır. Kendine özgü yüksekliği seçenek sayısıdır.
+
+@ 0 6 0 04109617c43e4f9b0782f182bd07a272
++ entry .scrolling   bir `Tui.ScrollFixture` üzerinde, odaktayken Up ve Down ile kaydırılan bir görüntü alanı bölmesi
++     `scrolling(fixture)`, çağıranın önceden kurduğu bir `Tui.ScrollFixture` üzerinde varsayılan bir `Tui.Sizing`
++     taşıyan bir `Tui.Pane.Widget`'tır: parametre içerik değil fikstürün
++     kendisidir, böylece çağıran tanıtıcıyı elinde tutar ve form çalışırken onun üzerinde `scroll`, `toBottom` ve
++     `refresh` çağırabilir. Yerleşimin atadığı dikdörtgen ne olursa
++     görüntü alanı olur ve içerik daha uzunsa en sağ sütununda bir kaydırma çubuğu belirir.
+
+% 0 1 0 15dd3fc32c6bfcf20c8d997b7580f39e
+
+@ 0 9 0 0a5dd6375ad6fc4c0666b0e8b9d4b4c5
++ entry .border   bir bölmeyi, istenen kenarlarında kutu çizim karakterlerinden bir kenarlıkla sarar
++     `border(style, top, right, bottom, left)(child)`, `child`'ı bir `Tui.BorderStyle` ile
++     (varsayılan olarak `Tui.BorderStyle.light`) çizilen çizgilerle çevreler: istenen her kenar, çizgisi çözülmüş boyutundan
++     yeniden üretilen tek hücrelik bir paneldir; böylece bir kenar her zaman kenarlıklı bölgeyi
++     tam olarak kaplar ve yerleşim yeniden boyutlandığında kendini yeniden çizer; bir köşe ise
++     yalnızca istenen iki kenarın buluştuğu yerde çizilir. Kısmi bir kenarlık bu nedenle düz bir çizgidir:
++     `border(top = false, left = false, right = false)` bir başlığın altını köşesiz tek bir
++     çizgiyle çizer. Kenarlık, çizdiği her kenarda bir satır ya da sütun ayırır;
++     çözücü bunu çocuğun minimum boyutuna ekler.
+
+% 0 1 0 083aebe82e1a0c6b05090a89b3b0ecfd
+
+@ 0 7 0 14a6d347085c275b182cef99a2776666
++         Bir `Pane`, DSL'in kurduğu ve sürücülerin tükettiği şeydir. Üç biçimli bir
++         enum'dur. `Leaf(sizing, content)` bir paneldir (`panel`): bir `Sizing` ve çözülmüş
++         `Tui.Extent^`'ten `Unit`'e, dikdörtgen bilindiğinde bir kez çalışan bir fonksiyon. `Widget(sizing,
++         fixture)`, kendi durumunu tutan, kendine özgü boyutunu bildiren ve odak alabilen canlı bir `Fixture`
++         (`editor`, `menu`, `scrolling`, `gauge`, `tabular`) barındırır.
++         `Branch(sizing, arrangement, panes)` alanını bir `Panes` kabının çocukları arasında
++         bir `Arrangement` (`stack`, `strip`, `grid`) boyunca böler.
+
+@ 0 5 0 0ec8beac37dbcae51adf940d723390cf
++         Bir bölme ağacı saftır: bir yaprağın içeriği, kendisi de içine çizdiği `Board` ve `Stdio` olan
++         `Tui.Extent`'inin saf bir fonksiyonudur; bu yüzden bölmeler serbestçe toplanabilir ve
++         dolaşılabilir. Ağaç, çözüm için `#frame` ile bir `Frame`'e izdüşürülür ve
++         yaprakları için `#leaves` ile aynı sırada dolaşılır; böylece çözülmüş bir `Placement`'ın hücreleri
++         yapraklarla bire bir eşleşir.
+
+% 1 1 0 025aca27bdb4b7a503c6f5cce4a0316f
+
+@ 0 13 0 1fb04a648ea302e607dd6892c22e99a8
++     entry #sizing   bu bölmenin ebeveyni içinde nasıl boyutlandığı: ağırlığı ve sınırları
++     entry #frame   içeriği atılmış, çözücü için saf yerleşim yapısı
++         Bir `Leaf` ya da `Widget`, yalnızca bildirilmiş `Sizing`'inden oluşan bir `Frame.Cell` olur; bir
++         `Branch`, kabının _mevcut_ içeriği üzerinde bir `Frame.Split` olur, böylece
++         değiştirilmiş bir `Panes` yeniden çözülür. Çalışan bir `Tui.Form` bu izdüşümü doğrudan kullanmaz:
++         her widget'ın minimumunu, içeriğinin en son kapladığı genişlikte ölçtüğü boyuta
++         yükseltir; büyüyen içerik yerleşimin geri kalanını bu şekilde iter.
++     entry #leaves   çerçeve sırasındaki yaprak bölmeler: bir şeritte soldan sağa, bir yığında yukarıdan aşağıya
++         Bir `Leaf` ya da `Widget` kendi tek yaprağıdır; bir `Branch` çocuklarının yapraklarını
++         birleştirerek verir. Sıra, `#frame`'in çözüldüğü `Placement`'ın hücreleriyle örtüşür.
++     entry #weight   bu bölmenin, bir bölmenin çocuğu olarak kullanılmak üzere yeni bir `fraction` ile yeniden ağırlıklandırılmış kopyası
++         İçerik, fikstür ya da çocuklar orijinalle paylaşılır; yalnızca `Sizing`'in
++         oranı değişir.
+
+@ 0 8 0 13e6ea79cca9d7b104511d3115c842b7
++   entry .Occupancy   etkileşimli bir yerleşimin terminalin ne kadarını kapladığı: satır içi ya da tam ekran
++       `conduct` ve `Tui.Form`'un çalıştığı kip. `Fullscreen`, terminali
++       alternatif ekran arabelleği aracılığıyla devralır (çıkışta geri yüklenir), sabit yüksekliğini doldurur ve yalnızca
++       değişen hücreleri yeniden boyar. `Inline`, imleçte içeriğine göre boyutlanan, değişken yükseklikte
++       bir blok çizer; alternatif arabelleği kullanmaz, böylece terminalin kaydırma geçmişi bozulmaz
++       ve blok form bittikten sonra ekranda kalır, imleç de bloğun altında yeni bir
++       satırda durur. Bu enum'un adı bir zamanlar `Mode` idi; `soundness` şemsiye modülünde
++       aperture'ün `Mode`'u ile çakışmasın diye yeniden adlandırıldı.
+
+@ 0 35 0 1cd990d19eb3cd3a0d772df7ea00ddd2
++     entry .apply   canlı okunan bir terminal üzerinde bir kök ya da bir `Stdio` üzerinde sabit boyutlu bir kök
++         `Block(terminal)` üç satır içi politikayı bağlamdan, terminalin
++         `Stdio`, `knownColumns` ve `knownRows` değerlerini ise her çerçevede yeniden okuyarak alır; sonucu
++         terminali yakalar. `Block(width, height)` bağlamdan bir `Stdio` ve politikaları
++         alır ve sabit boyutlu yeni bir köktür.
++     entry #anchor   terminalin yeniden boyutlandırma imleç sorgusuna verdiği yanıtı, yeniden boyutlanmış bir sonraki sunum için saklar
++         `anchor(row, column)`, bir yeniden boyutlandırmada ekranı yeniden akıttıktan sonra terminalin
++         park edilmiş imleci nerede bıraktığını kaydeder (bir tabanlı ekran koordinatları). `invalidate`'ten sonraki
++         sunum, eski bloğun kalıntısının şimdi nerede başladığını hesaplamak için bunu kullanır —
++         hem her satırı yeniden kaydıran, yeniden akıtan bir terminali hem de yerinde kırpan
++         kesen bir terminali modelleyip yanıtın sütununu hangi model öngörüyorsa ona güvenerek —
++         oradan itibaren temizler ve yeniden yaslanır; böylece bloğun üstündeki kaydırma geçmişi korunur. Hiçbir
++         modelle eşleşmeyen bir yanıt ya da yanıtın olmaması, politikanın tam temizliğine geri döner.
++         Çapa, kullanılsın ya da kullanılmasın o sunum tarafından tüketilir. `Tui.Form` bu tesisatı kendisi yapar.
++     entry #width   terminalden her çerçevede yeniden okunan canlı genişlik
++     entry #reframe   ızgarayı, terminalin satırlarına kırpılmış ölçülen blok yüksekliğine yeniden boyutlandırır
++         `reframe(width, height)`, her çerçeve birleştirilmeden önce ızgarayı yeniden ayırır ve
++         boşaltır; sürücü onu içeriğin ölçtüğü yükseklikle çağırır.
++     entry #cursor   donanım imlecinin görünür olup olmayacağını kaydeder; `flush` tarafından uygulanır
++     entry #reset   ekranda olanlar hakkında kaydedilen her şeyi unutur, böylece bir sonraki çerçeve ilk çerçeve olur
++         Çağıran ekranı kendisi temizledikten sonra bu, bir sonraki sunumun, hiçbir şey çizilmemiş gibi
++         mevcut imleçte çizilmesini sağlar; önceki bir bloğa göre ya da ona yaslanarak
++         değil.
++     entry #showCaret   düzeltme imlecinin blok içi hücresini kaydeder; `flush` donanım imlecini oraya koyar
++     entry #flush   ızgarayı tek bir yazma olarak sunar: geometri değişmemişse bir fark, değilse tam bir yeniden çizim
++         `Anchoring.Flow` altında blok imlece göre çizilir; diğer her
++         çapalamada mutlak olarak adreslenir. Tam yeniden çizim, politikaların söylediği gibi yaslanır, büyür, küçülür ve
++         temizler; her satırı içeriğine kırpar (terminalin silmesi geri kalanını
++         temizlemiştir), böylece bir yeniden boyutlandırmanın yeniden akışı öngörülebilir olur; renk yayan her satırdan
++         sonra stili sıfırlar, böylece hiçbir şey taşmaz; ve imleci düzeltme imleci hücresine park eder —
++         gizli olsun ya da olmasın — böylece sonraki bir yeniden boyutlandırma bloğun nereye gittiğini sorabilir.
++     entry #finish   imleci bloğun altında yeni bir satıra bırakır ve yeniden gösterir
++         Form bittiğinde çağrılır, böylece sonraki çıktı, gönderilmiş bir istem gibi çizilmiş
++         bloğun ardından devam eder. `Anchoring.Fullscreen` altında ayrıca
++         alternatif ekran arabelleğinden çıkar ve önceden orada olanı geri yükler.
+
+@ 0 8 0 0e27e30c3d341c560b018f42fbe186fa
++   entry .BorderStyle   bir `border`'ın çizdiği altı glif: iki çizgi ve dört köşe
++     detail
++         Bir `Tui.BorderStyle`, her biri `Text` olarak bir yatay çizgi, bir dikey çizgi ve sol üst, sağ üst,
++         sol alt ve sağ alt köşeleri adlandırır. Bir kenar dikdörtgenini çizgisini
++         tekrarlayarak doldurur, böylece tek bir stil her boyuta hizmet eder; bir köşe ise yalnızca
++         istenen iki kenarın buluştuğu yerde çizilir. Beş stil companion değerleri olarak sağlanır ve `.apply`,
++         herhangi bir çizgi kalınlığının tutarlı köşeleri olsun diye tessellate'in kutu çizim tablosundan
++         bir tane kurar.
+
+% 2 2 0 13319f7405e047f61bb038b56492392d
+
+@ 0 23 0 06b659b43e6fd5a7197c767f49a4373a
++         Tui.BorderStyle.light.topLeft     // t"┌"
++         Tui.BorderStyle.rounded.topLeft   // t"╭"
++         Tui.BorderStyle.heavy.horizontal  // t"━"
++         Tui.BorderStyle.double.vertical   // t"║"
++         Tui.BorderStyle.ascii.topLeft     // t"+"
++         ```
++     refer ultimatum.border
++     entry .apply   bir tessellate `LineCharset`'inden ve `BoxLine` kalınlığından aranarak bulunan bir stil
++         `Tui.BorderStyle(charset, line)` her glifi karakter kümesinden, o noktada buluşan kenarların
++         kalınlıklarına göre okur — yatay bir çizgi solda ve sağda `line`'dır, sol üst
++         köşe sağda ve altta `line`'dır, vb. — böylece köşeler her zaman çizgilerle
++         uyuşur. `Tui.BorderStyle(LineCharset.Default, BoxLine.Thin)`, `.light`'tır.
++     entry .light   kare köşeli ince tek çizgiler; varsayılan
++     entry .rounded   yuvarlak köşeli ince tek çizgiler
++     entry .heavy   kare köşeli kalın tek çizgiler
++     entry .double   çift çizgiler
++     entry .ascii   kutu çizim glifleri olmayan bir terminal için `-`, `|` ve `+`
++     entry #horizontal   yatay bir çizginin tekrarladığı glif
++     entry #vertical   dikey bir çizginin tekrarladığı glif
++     entry #topLeft   sol üst köşe
++     entry #topRight   sağ üst köşe
++     entry #bottomLeft   sol alt köşe
++     entry #bottomRight   sağ alt köşe
+
+@ 0 9 0 12dd3f1ccea924d217cee5d3b5fc1331
++   entry .Extent   bir dikdörtgenle sınırlı sanal bir terminal: bir panelin içine çizdiği `Board` ve `Stdio`
++     detail
++         Bir `Tui.Extent`, bir `panel` gövdesinin bağlamda aldığı şeydir. Bir `Board`'dur, dolayısıyla bir widget
++         `move` ile konumlanır ve `put` ile yazar; ve bir `Stdio`'dur, dolayısıyla gövdedeki yalın bir
++         `Out.println` dikdörtgene akar; bir `Stdio` olduğu için, bir panel gövdesindeki
++         extent kapsamdaki terminal genelindeki her `Stdio`'yu gölgeler; bir panelin çıktısını tüm ekran
++         yerine panelin içinde tutan budur. `#region`, onun üst yüzeyi içinde kapladığı
++         dikdörtgendir. `Tui.FlowExtent` standart
++         gerçekleştirimdir.
+
+% 2 2 0 149afc1934b2d112116a370ba0ed76bb
+
+@ 0 8 0 0daeb1490434b8c511a67cd0024e31b9
++         val ruler: Tui.Pane = panel(minHeight = 1, maxHeight = 1):
++           val extent = summon[Extent]
++           extent.move(Prim, Prim)
++           extent.put(t"·"*extent.width)
++         ```
++     refer ultimatum.Tui.FlowExtent
++     refer ultimatum.panel
++     entry #region   bu extent'in üst yüzeyi içinde kapladığı dikdörtgen
+
+@ 0 11 0 013372522a40c43d067dcc959ef9726f
++   entry .FlowExtent   bir üst yüzeyin bir dikdörtgeniyle sınırlı, bir karakter ızgarasıyla desteklenen bir `Board`
++     detail
++         `Tui.FlowExtent(parent, rect)`, sürücülerin her yaprağa verdiği `Tui.Extent`'tir: yazılanlar
++         dikdörtgen içinde akar ve kaydırılır (görüntü sütunları sayılır, böylece geniş bir CJK glifi
++         iki hücre kaplar ve kenarı aşmak yerine bütün olarak alt satıra geçer), bir yeni satır karakteri
++         sonraki satırın başına geçer, son satır dolduğunda ızgara yukarı kayar ve
++         `#flush` ızgarayı üst yüzeyin kendi `move` ve `put` metotları aracılığıyla satır satır
++         üst yüzeye birleştirir, böylece konumlandırma her zaman `Board`
++         arayüzü aracılığıyla ifade edilir, asla satır içi kaçış dizileriyle değil. Üst yüzey extent tarafından boşaltılmaz:
++         sürücü, her panel birleştirildikten sonra kökü bir kez sunar, böylece bir çerçeve
++         bütün olarak yayılır.
+
+% 2 2 0 0aeb0ec567132eef0d22e70b356f380d
+
+% 0 4 0 0cd2526eb1c970151873d0589b013a88
+
+% 0 3 0 10dee6d432f678e90e5a53b2a00793c9
+
+@ 0 16 0 1b931bf99ff4a69e16140f61c62128bf
++         Köklerle paylaştığı ızgara destekli üyeler — `width`, `height`, `move`, `put`
++         (`Text` ya da `Teletype` için, böylece renk korunur), `clear`, `clearLine`, `invalidate`
++         ve ızgarayı satırları yeni satır karakterleriyle birleştirilmiş düz metin olarak geri okuyan `render` —
++         ortak yüzeyden devralınır. Bir `Board.Terminal` üzerindeki bir `Tui.FlowExtent`, testlerin
++         içine boyadığı ve `render` ile geri okuduğu köktür.
++     refer ultimatum.Tui.Extent
++     refer ultimatum.paint
++     entry #region   bu extent'in üst yüzeyi içinde kapladığı dikdörtgen
++     entry #cursor   donanım imlecini üst yüzey aracılığıyla gösterir ya da gizler
++     entry #showCaret   düzeltme imlecini extent'e yerel bir hücrede bırakır; üst yüzeyin koordinatlarına çevrilir
++     entry #flush   ızgarayı dikdörtgenin konumunda, satır satır üst yüzeye birleştirir
++     entry #termcap   extent'in bir `Stdio` olarak bildirdiği `Termcap`: ANSI, gerçek renk, dikdörtgenin genişliği
++     entry #out   extent'in bir `Stdio` olarak standart çıktı akışı: susturulmuştur, çünkü çizim `flush` üzerinden yapılır
++     entry #err   extent'in bir `Stdio` olarak standart hata akışı: susturulmuştur
++     entry #in   extent'in bir `Stdio` olarak standart girdi akışı: susturulmuştur
++     entry #print   `Stdio` yazması: metni `put` ile aynı imleç modeli üzerinden yerleştirir
+
+@ 0 1 0 17169b56cc0e04da1b61e4a61b93defa
++   entry .Fixture   yerleşimin barındırabileceği canlı bir öğe: durum tutar, kendini çizer ve boyutunu bildirir
+
+% 1 1 0 07e6a01dfff7d1541c179cf18d0eb024
+
+@ 0 9 0 14d0287c6114c6e90f9ee7fbcf80f326
++         Bir `Tui.Fixture`, bir `Tui.Pane.Widget`'ın taşıdığı şeydir. Kendi değişebilir durumuna sahiptir, kendini
++         sürücünün ona verdiği `Board` hangisiyse onun üzerine çizer — böylece sürücü yeniden yerleşimde onu
++         yeni bir dikdörtgene taşıyabilir — ve `#measure` aracılığıyla mevcut içeriğinin gerektirdiği
++         kendine özgü boyutu bildirir; reaktif yerleşimin bir bölmeyi büyütmek ya da küçültmek için kullandığı
++         kanca budur: çalışan bir `Tui.Form`, her widget'ın en küçük genişliğini ve yüksekliğini, en son kapladığı
++         genişlikte ölçtüğü değere yükseltir. `#period` animasyon sözleşmesidir: bir saate göre
++         yeniden çizilmek isteyen bir fikstür ne sıklıkla olduğunu söyler, form canlı fikstürler arasındaki
++         en kısa periyotta tek bir zamanlayıcı kurar ve her fikstür durağansa hiç
++         kurmaz.
+
+@ 0 4 0 066336cfeba0c1841ba32f8b95ee352a
++         Bir fikstürün girdi kabul etmesi gerekmez: bir gösterge etmez ve bu yüzden Tab döngüsünün dışında kalır.
++         `Tui.Focus` üstüne girdi işlemeyi ekler; `Tui.EditorField`, `Tui.MenuField` ve
++         `Tui.ScrollFixture` çekirdekteki odaklanabilir fikstürlerdir; `TableFixture` ve gösterge
++         fikstürü yalnızca görüntüleme içindir.
+
+% 2 2 0 0d849012645f009c071fd845ee237a0c
+
+@ 0 1 0 136f954006762a0c081a6befaf0946af
++         class Clock extends Fixture:
+
+% 0 1 0 048d6f534650a0ce1b76801ad6d7b0ac
+
+% 0 1 0 0ea086c469569a920bc99bcbd4749ea1
+
+% 0 1 0 1a79843c11841b1900520c9243cc7e4a
+
+% 0 1 0 1460caedeb0be27d061cea6909b4b5d5
+
+% 0 1 0 0f3df0843afd7a8714b7d0f8c072b8c8
+
+% 0 1 0 0c18811268310e6701bff1c16262ea39
+
+% 1 1 0 149e4b29938c1c290c7b1bf7fd6bb6f4
+
+% 0 1 0 0d2b84d05f11ed8615757c1aa7a75917
+
+% 1 1 0 1d7efc923afab1460c6c7fb37c85d5ca
+
+% 0 1 0 1cf17864146e35b001614af9c3405ce5
+
+@ 0 12 0 07c8e28e1c3b35d21419b2be5cc6ea0b
++     entry #render   fikstürü, şu anda odakta olup olmadığı söylenerek bir pano üzerine çizer
++         `render(canvas, focused)`: tuval, fikstürün çözülmüş dikdörtgeni üzerindeki `Tui.FlowExtent`'tir,
++         dolayısıyla çizim onun sol üst köşesine görelidir ve boyutuna kırpılır.
++         `paint` ile sürülen bir barındırıcı `focused = false` geçirir.
++     entry #measure   fikstürün mevcut içeriğinin belirli bir genişlikte gerektirdiği en küçük genişlik ve yükseklik
++         `measure(width)`, `(minWidth, minHeight)` döndürür; form her birinin ve bölmenin bildirilmiş
++         `Tui.Sizing` sınırının büyüğünü alır. Kendine özgü bir boyut iddia etmeyen bir fikstür
++         `(0, 1)` döndürür ve boyutlandırmanın ona verdiği dikdörtgen ne ise onu alır.
++     entry #period   fikstür yeniden çizilmek isteyene dek kaç milisaniye olduğu ya da yalnızca değişiklikte ise `Unset`
++         Bir döner simge çerçeve aralığını döndürür; bir çubuk, bir editor ya da bir tablo `Unset` döndürür.
++         Periyodu olan bir fikstür, onunla ilgili başka bir şey değişsin ya da değişmesin her çerçevede
++         yeniden boyanır, çünkü görünümü saate bağlıdır.
+
+@ 0 1 0 038cb18eed7e811a1d92aaf17dd0a213
++   entry .Focus   girdi kabul eden bir fikstür: Tab ile dolaşılan odaklanabilir tür
+
+% 1 1 0 1438d71a2dcc6b73070924c8a973f6ef
+
+@ 0 6 0 00967e1bd99d096d136ba568885c6144
++         `Tui.Focus`, `Tui.Fixture`'ı, bir terminal olayını fikstürün durumuna katlayan `#handle` ile
++         genişletir. Bir `Tui.Form` odaklanabilir fikstürleri yaprak sırasında tutar, odağı Tab ile
++         aralarında taşır (kimlikle izlenir, böylece araya eklenen bir bölmeden etkilenmez), Tab, Escape ve Ctrl-C
++         dışındaki her tuş basımını odaktakine gönderir ve hem odağı kaybeden hem de
++         odağı kazanan bölmeyi yeniden boyar. `Tui.EditorField`, `Tui.MenuField` ve
++         `Tui.ScrollFixture` onu gerçekler.
+
+% 1 1 0 0ac17c6eb27a92b50bdbbe2f55b53cdb
+
+% 0 1 0 0768f095bfa5c26104f682b24712f0ef
+
+% 0 1 0 0ba272863c0b804c003392a738a5c38b
+
+@ 0 1 0 19c1f1ddad9210d216e120a678145f6a
++     entry #handle   bir terminal olayını fikstürün durumuna katlar
+
+@ 0 1 0 139dc0bc1e7d812b17168da278ed6c64
++   entry .EditorField   bir `LineEditor`'ı saran, kaydırılmış metni kadar uzun, odaklanabilir bir fikstür
+
+% 1 1 0 006894b97bf960f8033bda48fcacca0c
+
+@ 0 5 0 1c6dfe373602ed7d0094c8e8a8f6ed92
++         `editor`'ın kurduğu fikstür. Bir profanity `LineEditor`'ı tutar, onu düzeltme imlecini de
++         konumlandıran paylaşılan `Interaction[Text, LineEditor]` aracılığıyla çizer,
++         donanım imlecini yalnızca odaktayken gösterir ve yüksekliği olarak, değerinin kendisine en son verilen
++         genişlikte kaydığı satırları bildirir; böylece bir satırı aşacak kadar büyüyen bir editor
++         yerleşimin geri kalanını aşağı iter. `#value` mevcut metindir.
+
+% 2 2 0 113792847601220713e0495ab00482f8
+
+% 0 1 0 0cd0fb091d6d1d6c02549d3c3fa92d54
+
+% 0 1 0 130c2b5df45c8fb80ed24b8936e98654
+
+% 0 1 0 0f6b69f7a5c3b7ea159f2b67a80ecc7d
+
+% 0 1 0 0c6fc8308f78d64c16000b10be6a7f09
+
+% 0 1 0 009941fb61fb03b70634582f7c2bc08b
+
+% 1 1 0 1bb4f9c5c877ae4e03b8590ad80c59cc
+
+% 0 1 0 0e40995b051323150c14481fb24e9e03
+
+@ 0 4 0 1e2466383c2e6b7d0f491569fca117cc
++     entry #value   editor'ün mevcut metni
++     entry #render   editor'ü ve düzeltme imlecini çizer; donanım imleci yalnızca odaktayken gösterilir
++     entry #handle   bir tuş basımını ya da başka bir olayı satır düzenleyiciye uygular
++     entry #measure   `(0, rows)`: en küçük genişlik yok ve değerin kaydırılmış her satırı için bir satır
+
+@ 0 1 0 0926c897c72ec3ab12feecf67ebe86e0
++   entry .MenuField   bir `SelectMenu`'yü saran, seçenek başına bir satır içeren odaklanabilir bir fikstür
+
+% 1 1 0 0cf71e6593d3c6620505c2469711ddbd
+
+@ 0 4 0 1b66d8bc24242c6d07cff0dc0ff21f14
++         `menu`'nün `Showable` öğelerden oluşan bir profanity `SelectMenu`'sü üzerinde kurduğu fikstür. Up ve
++         Down seçimi taşır; seçili seçenek menü odaktayken ` > `, aksi halde ` · ` ile
++         işaretlenir, diğer her seçenek üç hücre içeriden başlar ve bir menünün düzeltme imleci olmadığı için
++         donanım imleci gizli tutulur. `#value` seçili öğedir.
+
+% 2 2 0 14bb1fa276ac550600bab94e0ebfc4e4
+
+% 0 1 0 151fa3fd852db35b1e6ae30a39a4d8a9
+
+% 0 1 0 16315ec91531c26b00e1f1f8a3594826
+
+% 0 1 0 13966c5886f737920f1638d8b4c8fd49
+
+% 1 1 0 0f387f5f41f8821a0a384aa082cb805e
+
+% 0 1 0 150665f0bf734d431dd459df184e2245
+
+@ 0 4 0 1a97c987619aff5b167d86f92175db47
++     entry #value   şu anda seçili öğe
++     entry #render   seçenekleri, seçim işaretlenmiş olarak çizer: odaktayken işaretçi, değilken nokta
++     entry #handle   bir tuş basımını seçim menüsüne uygular
++     entry #measure   `(0, options)`: en küçük genişlik yok ve seçenek başına bir satır
+
+@ 0 1 0 0bf119f3cc8346cc0122a2d2e3539785
++   entry .ScrollFixture   alanından uzun içerik üzerinde, kaydırma çubuğu ve konumu olan bir görüntü alanı
+
+% 1 1 0 025969063b9b474f0892d950a49e7cd6
+
+@ 0 8 0 01459ef3f695f039003f29afb101bb24
++         `Tui.ScrollFixture(track, thumb)(content)`, `content`'in kaydırma konumunun seçtiği penceresini gösterir
++         — her çizimde yeniden okunan, by-name bir `Teletype` satırları listesi; böylece büyüyen bir günlük
++         büyüdükçe görülür — ve içerik görüntü alanından uzun olduğunda en sağ sütununa bir kaydırma çubuğu
++         çizer: `track` gliflerinden oluşan bir iz
++         (varsayılan olarak ince dikey çizgi) ve yüksekliği görünür oranla, konumu kaydırma
++         uzaklığıyla orantılı bir `thumb` (kalın olanı). İçerik
++         sığdığında çubuk çizilmez ve tüm genişlik kullanılır; içerik kalan genişliğe kırpılır,
++         böylece uzun bir satır asla çubuğun içine kaymaz.
+
+@ 0 5 0 05aa87110388a2f01351d7017fd96c09
++         Konum ya _alta yaslıdır_ — başlangıç durumu; bu durumda
++         görüntü alanı içerik büyüdükçe onun sonunu izler, canlı bir günlük kuyruğunu izler —
++         ya da içerik eklenirken yerinde duran açık bir uzaklıktır. En alta kadar aşağı
++         kaydırmak yeniden yaslar. Bir form altında, fikstür odaktayken Up ve Down tuşları
++         kaydırır; `paint` ile sürülen bir barındırıcı doğrudan `#scroll` çağırır.
+
+% 2 2 0 07e26408ad759636199b19c6809a1002
+
+% 0 1 0 0f0e5ffdcb32ddda16c8e2b80d3fb08a
+
+% 0 1 0 1781d0a323f890d0083c30120310019b
+
+% 0 1 0 1c042582c0dde43b08ef21d48980277a
+
+% 0 1 0 115075b4e1a4ebc31cd011ae0fc3f3da
+
+% 0 1 0 0d827198dffcb0d10759509c167a31d7
+
+% 0 1 0 076e0423860f42b712e7686f3eb40adf
+
+% 1 1 0 16c6fe0c587daa340d036e1273804d45
+
+@ 0 2 0 1876bdb812c65fc0082203e905eafd38
++         Fikstür içerik sağlayıcısını yaşam süresi boyunca tutar, bu yüzden sağlayıcı
++         barındıran form çalıştığı sürece geçerli kalmalıdır.
+
+% 0 1 0 0db63272a76a9c3812d74f09e93f4f57
+
+@ 0 1 0 19ad0f8c6b5e04e910ec80f3bc6ba960
++     entry .apply   kaydırma çubuğunun iz ve tutamak glifleriyle, by-name içerik üzerinde bir görüntü alanı
+
+% 0 1 0 0f04a0e4a1b4f559125f7a75342ab35d
+
+@ 0 9 0 07051226f9bc19c215f578eab510bd8d
++     entry #refresh   içerik değiştikten sonra çalışan formu yeniden çizim için uyandırır
++     entry #atBottom   görüntü alanının büyümeyi izleyerek alta yaslı olup olmadığı
++     entry #toBottom   görüntü alanını yeniden alta yaslar ve formu uyandırır
++     entry #scroll   görüntü alanını bir satır sayısı kadar taşır, yukarı için negatif; en alta ulaşmak yeniden yaslar
++         Yaslı durumdan yukarı kaydırmak önce mevcut alt uzaklığı somutlaştırır;
++         istek, en son çizilen içerik uzunluğuna ve görüntü alanı yüksekliğine kırpılır.
++     entry #handle   `Keypress.Up` bir satır yukarı, `Keypress.Down` bir satır aşağı kaydırır; diğer olaylar yok sayılır
++     entry #measure   `(0, 1)`: kendine özgü boyut yok; boyutlandırmanın verdiği dikdörtgen ne ise görüntü alanı olur
++     entry #render   satırların görünür penceresini ve taştıklarında son sütundaki kaydırma çubuğunu çizer
+
+@ 0 1 0 1305337e7bf57dcb1337c0f9e2bb887e
++   entry .Form   etkileşimli sürücü: bir bölme ağacı üzerinde yeniden çözer, yeniden boyar ve olayları yönlendirir
+
+% 1 1 0 03dc9b29e482327e02562518a2169387
+
+@ 0 10 0 00b10e37d7e30f00009bec54ae82abf7
++         Bir `Tui.Form`, `conduct` metodunun kurup çalıştırdığı şeydir; bir yerleşimi, kişinin kendi seçtiği
++         bir kök üzerinde sürmek için doğrudan kullanılır: bir test için bellek içi bir `Tui.FlowExtent` ya da `Tui.Screen`
++         ve elle hazırlanmış bir olay yineleyicisiyle. `Form(root, mode, pane, wake, throttle,
++         debounce, scheduleWake)`; üzerine çizilecek `Board` değerini, `Occupancy` değerini, bölme
++         ağacını, olay kuyruğuna bir `Terminal.Info.Redraw` koyan bir `wake` geri çağrısını (arka plandaki
++         bir değişiklik yeniden boyama yapsın diye her `Tui.Panes` ve `Tui.Fixture` içine bağlanır), milisaniye cinsinden
++         yeniden boyutlandırma `throttle` ve `debounce` değerlerini ve bir gecikmeden sonra ertelenmiş bir
++         uyandırma ayarlayan `scheduleWake` değerini alır; geciktirilmiş yeniden boyutlandırma boyaması ve animasyon çentiği
++         ikisi de onu kullanır. Ardından `#run`, bir olay yineleyicisi üzerinde, yineleyici tükenene ya da
++         kullanıcı çıkana dek döngüye girer.
+
+% 2 2 0 05477a9115c7d29c172b332421c22a93
+
+% 5 1 0 083983f3a1321ab50f5c3f34217af1b5
+
+% 0 1 0 05aac145ee9980d30959aa9db138e7b1
+
+% 0 1 0 1b0fc54a1c3d00b21686ed7dda669004
+
+% 0 1 0 0218f78ed154f51c15b274987a19a90c
+
+% 0 1 0 140c4537f38d4bcc0b2e90bcb699b785
+
+% 0 1 0 0bf3cd5176d0da4f1b95ba940e1490f2
+
+% 0 1 0 0ca5e130e3decf2f0e4a0459f90bb416
+
+@ 0 1 0 05cea2878006c3f519887cd503cc4fe3
++         Form(root, Tui.Occupancy.Fullscreen, stack(editor(), editor())).run(events.iterator)
+
+% 0 1 0 02c354c660c15add043aeefe70df44dd
+
+% 1 1 0 1c62dfa4903f17e5098bce1c02825529
+
+@ 0 12 0 1773e021afd2dc3d0d224bfe70686a60
++         Bölme ağacı her çerçevede canlı kapsayıcılarından yeniden türetilir; böylece form çalışırken
++         sona eklenen ya da araya yerleştirilen bölmeler fark edilir ve yerleşim yeniden döşenir;
++         her widget'ın minimumu, içeriğinin ölçtüğü boyuta yükseltilir. Tam ekranda bir
++         çerçeve yalnızca `dirtyCells` metodunun adlandırdığı yaprakları (ve her animasyonlu fixture'ı) yeniden boyar;
++         yaprak sayısı değiştiğinde ya da geometri bayatladığında önce ekranı temizler;
++         satır içi kipte ise bloğun yüksekliği yeniden ölçülür ve blok bütün olarak yeniden sunulur. Bir
++         `WindowSize` olayı geometriyi bayat olarak işaretler ve, debounce ile, sürükleme duraklayana dek
++         olayları birleştirir; bu sırada bir tuş basımı kendi widget'ını günceller ama sunum yapmaz;
++         satır içi köke ayrıca imleç yanıtı verilir, böylece bloğun konumunu
++         yeniden bulabilir. Bir form durum taşıyan, dışlayıcı bir yetenektir: onu çalıştıran tek çağrıya
++         aittir, bir yerel değişkende tutulur ya da `Tui.Form^` olarak geçirilir, ve onu yakalayan bir closure
++         `run` metodunu çağıramaz.
+
+% 1 1 0 1906070e885754280115501df36f46f1
+
+% 1 1 0 1220d1a035df13f11f0a2efcaf2dc956
+
+% 0 1 0 15fe0cc8f2d45b7100ee7c67c69d7253
+
+% 0 1 0 042afc4e614bcc96123835e9086a54c7
+
+@ 0 1 0 115b926e5c2fffcc1d73edb5ab808e21
++     entry .apply   bir pano, kip ve bölme ağacı üzerinde, isteğe bağlı uyandırma ve zamanlama parametreleriyle yeni bir form
+
+% 0 1 0 1bbd7ae535baf2db0ad25b25b9dcbb49
+
+@ 0 13 0 0730f7102b7eda3217082728e2f3dad7
++         döndürdüğü `Tui.Form^`, kökünü ve uyandırma geri çağrılarını tutar. `conduct`, `wake` olarak
++         terminalin kuyruğunu, `scheduleWake` olarak bir `snooze`-ardından-yeniden-çizim görevini ve
++         satır içi throttle ve debounce olarak `100`/`50` değerlerini geçirir.
++     entry #run   formu, tükenene ya da kullanıcı çıkana dek bir terminal olayları yineleyicisi üzerinde sürer
++         `run(events)` ilk çerçeveyi boyar, ardından her olay için: Tab odağı bir sonraki
++         odaklanabilir fixture'a taşır ve ikisini de yeniden boyar; Escape, Ctrl-C ya da Ctrl-D döngüyü bitirir;
++         `Interrupt.Winch` ve `Terminal.Info.WindowSize` birleştirilmiş bir yeniden boyutlandırma boyaması başlatır;
++         `Terminal.Info.CursorPosition` yeniden boyutlandırma çapası olarak saklanır;
++         `Terminal.Info.Redraw` yeniden boyar (ya da bir yeniden boyutlandırma hâlâ beklerken uyandırmasını
++         yeniden zamanlar); diğer her `Interrupt` yok sayılır; diğer her olay da odaktaki
++         fixture'ın `handle` metoduna gider ve ardından onun bölmesi yeniden boyanır. Bir `Tui.Block`, döngü
++         bittiğinde `finish` edilir. Olaylar bir murmuration `Iterator` değeridir; dolayısıyla elle yazılmış bir kaynak
++         `advance()` ve `current` içeren bir `new Iterator[Terminal.Event]` ya da `list.iterator` olur.
+
+% 0 1 0 122710a8b4c687a10394208dce6b5108
+
+@ 0 14 0 03a6db1440168c6f05e8b50982779125
++         Bir göstergenin, yerleşimin barındırabileceği bir bölmeye dönüştüğü bağdaştırıcı; `gauge`
++         tarafından kurulur ve nadiren doğrudan adlandırılır: `Gaugeable.Fixture(reading)`, durumun
++         tasarımını çağrıldığı yerde celbeder; böylece çizimde kullandığı palet, glifler ve ölçü
++         çağıranınkilerdir. Kendine ait monoton bir saat tutar; böylece sistem saati kaydırıldığında
++         bir döner simge sıçramaz ve farklı anlarda başlatılan iki döner simge birbirinden
++         bağımsız fazda kalır. Bir fixture bir `Tui.Focus` değildir, bu yüzden Tab onu atlar.
++     entry #measure   tasarımın bir genişlikteki tercih ettiği sütunlar ve satır sayısı
++         Bildirilen genişlik, tasarımın geçerli durum için `columns` değeridir; çözücü bunu
++         bir minimum olarak ele alır; elastik bir tasarıma, yerleşimde yer varsa daha fazlası verilir.
++     entry #render   geçerli durumun satırlarını kendisine verilen tuvale boyar
++         Tuval, tasarımın `minWidth` değerinden darsa bozuk bir şey yerine hiçbir şey
++         çizmez; tuvalin yüksekliğini aşan satırlar kırpılır.
++     entry #period   tasarımın animasyon periyodu; böylece form tüm göstergeleri için tek bir zamanlayıcı kurabilir
++   entry .Row   tam olarak bir satır kaplayan bir tasarım için temel sınıf

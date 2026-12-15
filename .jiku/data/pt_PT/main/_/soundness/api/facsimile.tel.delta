@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 3 0 03ea2fb7ca33677b0cd4aaf30d9b88ba
++     uma biblioteca de PDF externa. A sintaxe de objetos de um documento (COS), as suas tabelas de
++     referências cruzadas, os seus filtros de stream e a sua criptografia são todos implementados
++     aqui, e o que um programa enxerga é tipado: as páginas e a sua geometria como valores `Pdf.Page`
+
+@ 0 1 0 1273c00224eb9bac014fa368f98d522b
++     uma árvore de `Pdf.Bookmark`s, links e notas como `Pdf.Annotation`s, e ficheiros incorporados como
+
+@ 0 1 0 0f1718567284adc9120571fdfa08b954
++         cobre. Esta é a descodificação que `Pdf.Page#text` e `Pdf.Page#runs` usam.
+
+@ 0 2 0 065d76ade489adab1373ba01b9ee5c4b
++       A `Pdf.Page` captura o documento e não pode sair do âmbito; as suas caixas, o seu texto, as suas
++       fontes e as suas anotações podem.
+
+@ 0 6 0 13c25266d878e4541f7c6d4c08f86e05
++   entry .Annotation   uma anotação de página: um link, uma nota, um widget de formulário ou qualquer outro subtipo com o seu dicionário
++     detail
++         `Other`; cada caso carrega o seu retângulo em pontos e o seu dicionário bruto como válvula de
++         escape.
+
+% 0 6 0 1a63c02dda70c1b206b44636fc11f515
+
+@ 0 9 0 025e08b7e917144906a4e9c27accff82
++     refer facsimile.Pdf.Page
++     refer facsimile.Pdf.Destination
++     refer facsimile.addLink
++         Uma extensão em `Pdf.Annotation`, já que cada caso tem o seu próprio campo `rect`.
++     entry .dictionary   o dicionário bruto da anotação, qualquer que seja o caso
++         Uma extensão em `Pdf.Annotation`.
+
+% 2 2 0 196c24db35ad02f1000691b31a9ec1dd
+
+@ 0 8 0 13b4543726b7785804bb3e6d286bbab2
++   entry .Page   uma página do documento, com os seus atributos herdados aplicados
++     detail
++         Uma `Pdf.Page` é uma folha da árvore de páginas, alcançada por `Pdf#page` numa posição
++         ordinal, com os atributos que o formato permite que uma página herde dos seus ancestrais
++         — `/Resources`, `/MediaBox`, `/CropBox`, `/Rotate` — já resolvidos, a entrada própria de
++         um filho prevalecendo sobre a de um ancestral. Ela é resolvida de forma preguiçosa
++         através do documento, então captura o `Pdf` e não pode sobreviver ao âmbito; tudo o que
++         é extraído dela — caixas, rotação, fontes, texto, anotações — é puro e portável.

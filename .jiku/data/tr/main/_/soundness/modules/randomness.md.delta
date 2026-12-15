@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 11d6892e02710a2a1eb102ad4ab6ae77
++ column  Dağılım
++ column  Parametreler
++ column  Çekildiği yer
++ row  `Gaussian`  varsayılanı `0.0` olan `mean` ve varsayılanı `1.0` olan `std`  bir [normal dağılım](https://en.wikipedia.org/wiki/Normal_distribution)
++ row  `Distribution.Uniform`  `start` ve `end`  düz bir aralık
++ row  `Gamma`  `shape` ve `scale`  bir [gama dağılımı](https://en.wikipedia.org/wiki/Gamma_distribution)

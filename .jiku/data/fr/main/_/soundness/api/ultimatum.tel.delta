@@ -1,56 +1,777 @@
 jiku 2 language
 
-!       The grid-backed members it shares with the roots — `width`, `height`, `move`, `put`
-!       (for `Text` or `Teletype`, so color survives), `clear`, `clearLine`, `invalidate`
-!       and `render`, which reads the grid back as plain text with rows joined by newlines —
-!       are inherited from the common surface. A `FlowExtent` over a `TerminalBoard` is the
-!       root the tests paint into and read back with `render`.
-!   refer ultimatum.Extent
-!   refer ultimatum.paint
-!   entry #region   the rectangle this extent covers within its parent
-!   entry #cursor   shows or hides the hardware cursor, through the parent
-!   entry #showCaret   leaves the caret at an extent-local cell, translated to the parent's coordinates
-!   entry #flush   composites the grid onto the parent, one row at a time, at the rectangle's offset
-!   entry #termcap   the `Termcap` the extent reports as a `Stdio`: ANSI, true color, the rectangle's width
-!   entry #out   the standard output stream of the extent as a `Stdio`: muted, since rendering goes through `flush`
-!   entry #err   the standard error stream of the extent as a `Stdio`: muted
-!   entry #in   the standard input stream of the extent as a `Stdio`: muted
-!   entry #print   the `Stdio` write: lays text out through the same cursor model as `put`
-@ 0 16 0 1b931bf99ff4a69e16140f61c62128bf
-+       Les membres adossés à la grille qu'il partage avec les racines — `width`, `height`, `move`,
-+       `put` (pour `Text` ou `Teletype`, si bien que la couleur survit), `clear`, `clearLine`,
-+       `invalidate` et `render`, qui relit la grille sous forme de texte brut avec les lignes
-+       jointes par des sauts de ligne — sont hérités de la surface commune. Un `FlowExtent` sur un
-+       `TerminalBoard` est la racine dans laquelle les tests dessinent et qu'ils relisent avec
-+       `render`.
-+   refer ultimatum.Extent
-+   refer ultimatum.paint
-+   entry #region
+@ 0 8 0 07410823a7294d1305e4016775ad747f
++ detail
++     _Ultimatum_ dessine une interface utilisateur en terminal comme un moteur de disposition
++     dessine une fenêtre : un arbre de **volets** est résolu en rectangles d'après la taille du
++     terminal, chaque volet se dessine dans son propre rectangle, et une boucle d'événements — le
++     **formulaire** — résout et redessine à nouveau à mesure que l'utilisateur tape, que le
++     terminal change de taille ou qu'une tâche d'arrière-plan modifie ce qu'affiche un volet. Elle
++     ne distribue pas un curseur et un écran ; elle remet à chaque volet un `Tui.Extent` confiné à son
++     rectangle, qui est à la fois un `Board` sur lequel dessiner et un `Stdio`, si bien qu'un
++     simple `Out.println` dans le corps d'un volet aboutit dans ce volet et nulle part ailleurs.
+
+@ 0 6 0 047240f2c608ff8418bb80f8cc3f3764
++     Tab fait passer le focus d'un champ à l'autre, Échap ou Ctrl-C termine le formulaire, et tout
++     autre événement va au champ qui a le focus. La disposition est _réactive_ : une `Tui.Fixture`
++     indique à chaque résolution la taille dont son contenu actuel a besoin, de sorte qu'un éditeur
++     dont le texte passe sur une deuxième ligne repousse ses voisins vers le bas, qu'une table dont
++     les données ont changé renégocie ses colonnes, et qu'un conteneur `Tui.Panes` auquel on ajoute
++     des volets pendant l'exécution du formulaire est réagencé. Une cellule `Tui.Reading` affectée
++     depuis une tâche d'arrière-plan redessine la jauge qui l'affiche.
+
+@ 0 20 0 10296126a38f045611b5ee4af5d2ea42
++     - `ultimatum.core` — le modèle de disposition (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`,
++       `Tui.Arrangement`, `Tui.Frame`, `Tui.Placement`, `Tui.Region`), le DSL (`panel`, `editor`,
++       `menu`, `scrolling`, `stack`, `strip`, `grid`, `border`), les pilotes (`conduct`, `layout`,
++       `paint`, `Tui.Form`), les surfaces (`Tui.Extent`, `Tui.FlowExtent`, `Tui.Block`, `Tui.Screen`), les
++       fixtures (`Tui.Fixture`, `Tui.Focus`, `Tui.EditorField`, `Tui.MenuField`, `Tui.ScrollFixture`), l'horloge
++       d'animation `Tui.Tick`, et les politiques de rendu en ligne `Tui.Block.Anchoring`,
++       `Tui.Block.Growth` et `Tui.Block.Shrink` avec leurs packages de choix.
++     - et, également dans `ultimatum.core`, les jauges — indicateurs rotatifs, barres de
++       progression, compteurs à aiguille, sparklines, compteurs, chronomètres et indicateurs
++       d'étapes, choisis selon le _type_ de l'état qu'ils affichent (`Tui.Fraction`,
++       `Tui.Reckoning`, `Tui.Standing`, `Duration`, `Tui.Countdown`, `Tui.Transfer`, `Tui.Meter`,
++       `Sequence[Double]`, `Sequence[Tui.Step]`, chacun éventuellement `Tui.Captioned` ou
++       `Optional`), conservés dans une cellule `Tui.Reading` et affichés avec `gauge` dans une
++       disposition, `whilst` au curseur pendant la durée d'un bloc, ou `gaugeLine`/`gaugeRows`
++       comme une seule image de texte. Le design est choisi par le given `Gaugeable` dans la
++       portée, les couleurs par une `GaugePalette` et le répertoire de caractères par `Gauging`,
++       chacun par un import indépendant ; il dépend de `aviation` et `quantitative` pour les durées
++       et les quantités d'octets, ce qui explique qu'il s'agisse d'un composant distinct.
++     - `ultimatum.tables` — `TableFixture` et `tabular`, une `Tabulation` d'escritoire sous forme
++       de volet en direct qui recalcule la disposition de ses colonnes à chaque largeur ; distinct
++       afin de ne pas imposer `escritoire` à chaque utilisateur du cœur.
+
+@ 0 7 0 0458560b04ba69fc1d4198b4566f2915
++     Tout est exporté vers le package parapluie `soundness`, et les packages de choix fusionnent
++     avec ceux du package parapluie ; `border` est le seul constructeur du DSL que le package
++     parapluie ne transmet pas actuellement, si bien qu'on y accède par `ultimatum.border`. Les
++     pilotes interactifs s'exécutent dans la session `interactive` de profanity, et ont donc besoin
++     d'un `Monitor` (venant de `supervise`) et d'un `Probate` ; les surfaces en mémoire
++     (`Tui.Screen(width, height)`, `Tui.Block(width, height)`, `Tui.FlowExtent`) n'ont besoin que d'un
++     `Stdio`, ce qui permet de tester la disposition sans terminal.
+
+% 0 2 0 02c3e2eae7c9c7f508b65ec60edbb44e
+
+@ 0 9 0 0c34cb40f3ec57490ce5c75c6eb17173
++   detail
++       `conduct(mode)(pane)` pilote un `Tui.Form` sur le terminal de la session `interactive`
++       englobante : il résout la disposition, dessine chaque volet, puis boucle sur les événements
++       du terminal jusqu'à ce qu'Échap ou Ctrl-C (ou Ctrl-D) y mette fin. Tab fait circuler le
++       focus entre les fixtures focalisables (`editor`, `menu`, `scrolling`), suivies par identité
++       afin que le focus survive à un volet inséré avant elles ; toute autre touche va à la fixture
++       qui a le focus ; un `Terminal.Info.WindowSize` réagence la disposition à la nouvelle
++       taille ; et un `Terminal.Info.Redraw` — qu'une mutation de `Tui.Panes`, une mise à jour de
++       `Tui.Reading`, un `TableFixture#refresh` ou un tic d'animation place dans la file
++       d'événements — redessine.
+
+@ 0 6 0 078e68b0910b79690ef0870c3f2f7b15
++       Il a besoin d'un `Terminal` (venant de `interactive`), d'un `Monitor` (venant de
++       `supervise`) et d'un `Probate` pour la tâche de redessin différé, ainsi que d'une politique
++       `Tui.Block.Anchoring`, `Tui.Block.Growth` et `Tui.Block.Shrink`, chacune ayant une valeur
++       par défaut dans son compagnon et remplaçable en important un given de `inlineAnchoring`,
++       `inlineGrowth` ou `inlineShrink`. Une disposition comportant une jauge animée arme un unique
++       minuteur à la période la plus courte que demande l'une de ses fixtures ; une disposition de
++       volets statiques n'en arme aucun et est entièrement pilotée par les événements.
+
+@ 0 4 0 1f0b3ed991b53e4b1faec3d92227d80b
++       Le point d'entrée s'appelle `conduct` plutôt que `form` parce que le moteur de rendu de
++       formulaires HTML de telekinesis possède `form` dans le package parapluie `soundness` ; la
++       classe qu'il pilote conserve le nom `Tui.Form`.
++   refer ultimatum.Tui.Form
+
+@ 0 6 0 0eec2017d7ec861a19760c1f8c936a36
++   detail
++       `layout(pane)` résout l'arbre de volets et le dessine dans un `Tui.Block` sur le terminal de
++       la session, le présente comme un bloc de la hauteur dont son contenu a besoin, et laisse le
++       curseur sur une nouvelle ligne en dessous — un rendu unique sans boucle d'événements, pour
++       un rapport ou un résumé que l'on dessine puis que l'on fait défiler comme toute autre
++       sortie. Il a besoin d'un `Terminal` et des trois politiques de rendu en ligne
++       (`Tui.Block.Anchoring`, `Tui.Block.Growth`, `Tui.Block.Shrink`), qui ont des valeurs par
++       défaut dans leurs compagnons.
+
+@ 0 7 0 16e7bd3f28942222026ac32e01bb3e89
++   detail
++       `paint(root, pane)` est l'étape de dessin seule, sans session de terminal ni boucle
++       d'événements : le volet est projeté en un `Tui.Frame`, résolu selon la largeur de la racine
++       (et, pour un `Tui.Block`, la hauteur que mesure le contenu ; pour tout autre board, la
++       hauteur du board), et le contenu ou la fixture de chaque feuille est rendu dans un
++       `Tui.FlowExtent` sur son rectangle, qui est ensuite composé sur la racine, puis la racine est
++       vidée. C'est ainsi qu'une disposition est rendue dans une surface en mémoire pour les tests,
++       ou sur un `Board.Terminal` sans aucune mise en tampon.
+
+% 0 1 0 13bb4fb06c001f29111d20de4f60293e
+
+@ 0 3 0 17e2972cff76b3d10987d4a99d560460
++       Un `Tui.FlowExtent` utilisé comme racine est lui-même un `Board`, et sa méthode `render` relit
++       la grille composée sous forme de texte brut, une ligne de grille par ligne de texte. Une
++       `Tui.Fixture` dessinée de cette façon reçoit `focused = false`.
+
+@ 0 6 0 0042fff14b8c2fc008a94d5aec438a53
++   detail
++       `panel(fraction, minWidth, maxWidth, minHeight, maxHeight)(content)` est la brique de base :
++       un `Tui.Pane.Leaf` dont le `content` s'exécute une fois la disposition résolue et le
++       rectangle du volet connu, avec l'`Tui.Extent` de ce rectangle dans le contexte. L'`Tui.Extent` est
++       un `Board` — `move`, `put`, `clear` — et un `Stdio`, si bien que `Out.print` dans le corps
++       écrit dans le panneau ; le texte revient à la ligne à la largeur du panneau et défile
++       lorsqu'il dépasse la hauteur, comme un petit terminal, sans jamais déborder sur un voisin.
+
+% 0 1 0 055d1f3b8a2effa400332e2f9c439497
+
+@ 0 8 0 1b469b8abef77c780d2152979ae3f818
++   detail
++       `editor(initial, fraction, minWidth, maxWidth, minHeight, maxHeight)` est un
++       `Tui.Pane.Widget` hébergeant un `Tui.EditorField` sur un `LineEditor` de profanity. Le champ est
++       dessiné par l'`Interaction[Text, LineEditor]` partagée, affiche le curseur matériel
++       lorsqu'il a le focus et le masque sinon, et indique comme hauteur intrinsèque le nombre de
++       lignes sur lesquelles sa valeur se répartit à la dernière largeur qui lui a été donnée, de
++       sorte qu'un éditeur qui déborde d'une ligne repousse vers le bas les volets situés en
++       dessous. Sa valeur se relit depuis l'`Tui.EditorField`, c'est pourquoi un formulaire qui a
++       besoin du texte ensuite construit lui-même le champ et l'enveloppe dans un
++       `Tui.Pane.Widget`.
+
+% 0 1 0 18556ae75d01dfd21536c7a4bea3235e
+
+@ 0 6 0 10b5d7dad1e3640a008432d8230d247d
++   detail
++       `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)` est un
++       `Tui.Pane.Widget` hébergeant un `Tui.MenuField` sur un `SelectMenu` de profanity : `options`
++       sont des valeurs `Showable` quelconques et `current` celle qui est initialement
++       sélectionnée. Haut et Bas déplacent la sélection ; l'option sélectionnée est marquée `>`
++       tant que le menu a le focus et `·` lorsqu'il ne l'a pas, si bien que la sélection est
++       toujours visible et que le menu qui a le focus se distingue. Le curseur matériel reste
++       masqué dans un menu. Sa hauteur intrinsèque est le nombre d'options.
+
+@ 0 1 0 111db4def985f4191035407f27261660
++ entry .scrolling
++   info
++       un volet de zone d'affichage sur une `Tui.ScrollFixture`, que l'on fait défiler avec Haut et Bas
++       lorsqu'il a le focus
+
+@ 0 5 0 0bad74dc864a8ec30b906ad59c1666b9
++   detail
++       `scrolling(fixture)` est un `Tui.Pane.Widget` avec un `Tui.Sizing` par défaut sur une
++       `Tui.ScrollFixture` que l'appelant a déjà construite : c'est la fixture, et non son contenu, qui
++       est le paramètre, si bien que l'appelant en conserve la référence et peut appeler `scroll`,
++       `toBottom` et `refresh` dessus pendant l'exécution du formulaire. Le rectangle, quel qu'il
++       soit, que la disposition attribue devient la zone d'affichage, et une barre de défilement
++       apparaît dans sa colonne la plus à droite lorsque le contenu est plus haut.
+
+% 0 1 0 15dd3fc32c6bfcf20c8d997b7580f39e
+
+@ 0 8 0 00569ced2376b748022c5e4dc58cd8c2
++   detail
++       `border(style, top, right, bottom, left)(child)` entoure `child` de traits dessinés dans un
++       `Tui.BorderStyle` (`Tui.BorderStyle.light` par défaut) : chaque côté demandé est un panneau d'une
++       cellule dont le trait est régénéré à partir de sa taille résolue, de sorte qu'un bord couvre
++       toujours exactement la région encadrée et se redessine lorsque la disposition change de
++       taille, et qu'un coin n'est dessiné que là où deux côtés demandés se rejoignent. Une bordure
++       partielle est donc un simple trait : `border(top = false, left = false, right = false)`
++       souligne un titre d'une seule ligne, sans coins. La bordure réserve une ligne ou une colonne
++       de chaque côté qu'elle dessine, que le solveur ajoute à la taille minimale de l'enfant.
+
+% 0 1 0 083aebe82e1a0c6b05090a89b3b0ecfd
+
+@ 0 8 0 03eda536472b6bcf040db0c80eb63347
++     detail
++         Un `Pane` est ce que construit le DSL et ce que consomment les pilotes. C'est une
++         énumération de trois formes. `Leaf(sizing, content)` est un panneau (`panel`) : un
++         `Sizing` et une fonction de l'`Tui.Extent^` résolu vers `Unit`, exécutée une fois le rectangle
++         connu. `Widget(sizing, fixture)` héberge une `Tui.Fixture` en direct (`editor`, `menu`,
++         `scrolling`, `gauge`, `tabular`) qui conserve son propre état, indique sa taille
++         intrinsèque et peut prendre le focus. `Branch(sizing, arrangement, panes)` répartit son
++         espace entre les enfants d'un conteneur `Panes` selon un `Arrangement` (`stack`, `strip`,
++         `grid`).
+
+@ 0 5 0 0ec8beac37dbcae51adf940d723390cf
++         Un arbre de volets est pur : le contenu d'une feuille est une fonction pure de son
++         `Tui.Extent`, qui est lui-même le `Board` et le `Stdio` dans lequel elle dessine, si bien que
++         les volets peuvent être collectés et parcourus librement. L'arbre est projeté en un
++         `Frame` pour la résolution avec `#frame` et parcouru pour ses feuilles avec `#leaves`,
++         dans le même ordre, de sorte que les cellules d'un `Placement` résolu correspondent une à
++         une aux feuilles.
+
+% 1 1 0 025aca27bdb4b7a503c6f5cce4a0316f
+
+@ 0 5 0 0abc01ad8459b55a008a475627ddae4a
++       detail
++           Un `Leaf` ou un `Widget` devient un `Frame.Cell` ne comportant que son `Sizing`
++           déclaré ; un `Branch` devient un `Frame.Split` sur le contenu _actuel_ de son conteneur,
++           si bien qu'un `Panes` modifié est résolu à nouveau. Un `Tui.Form` en cours d'exécution
++           n'utilise pas cette projection directement : il relève le minimum de chaque widget à la
++           taille que mesure son contenu à la dernière largeur qu'il a occupée, et c'est ainsi
++           qu'un contenu qui grandit déplace le reste de la disposition.
+
+@ 0 7 0 0325a02cb4009712088053bbd6686fe8
++     detail
++         Le mode dans lequel s'exécutent `conduct` et `Tui.Form`. `Fullscreen` prend possession du
++         terminal par le tampon d'écran alternatif (restauré à la sortie), occupe sa hauteur fixe
++         et ne redessine que les cellules qui ont changé. `Inline` dessine au curseur un bloc de
++         hauteur variable, dimensionné selon son contenu, sans le tampon alternatif, si bien que
++         l'historique de défilement du terminal reste intact et que le bloc demeure à l'écran après
++         la fin du formulaire, avec le curseur sur une nouvelle ligne en dessous. L'énumération
++         s'appelait autrefois `Mode` ; elle a été renommée pour ne pas entrer en conflit avec le
++         `Mode` d'aperture dans le package parapluie `soundness`.
+
+@ 0 8 0 0334d4b2e36b3dc70d0ee46d570c32e3
++       detail
++           `anchor(row, column)` enregistre l'endroit où le terminal a laissé le curseur garé après
++           avoir réagencé l'écran lors d'un redimensionnement (coordonnées d'écran à partir de un).
++           La présentation suivante après `invalidate` s'en sert pour calculer où commence
++           désormais le résidu de l'ancien bloc — en modélisant à la fois un terminal qui réagence,
++           en recoupant chaque ligne, et un terminal qui tronque sur place, et en se fiant au
++           modèle qui prédit la colonne de la réponse —, efface à partir de là et se réamarre, de
++           sorte que l'historique de défilement au-dessus du bloc survit. Une réponse qui ne
++           correspond à aucun des deux modèles, ou l'absence de réponse, se replie sur l'effacement
++           complet prévu par la politique. L'ancre est consommée par cette présentation, qu'elle
++           serve ou non. `Tui.Form` effectue lui-même cette tuyauterie.
+
+@ 0 8 0 0e27e30c3d341c560b018f42fbe186fa
++   entry .BorderStyle
 +     info
-+         le rectangle que couvre cet extent dans son parent
-+   entry #cursor
++         les six glyphes avec lesquels dessine une `border` : deux traits et quatre coins
++     detail
++         Un `Tui.BorderStyle` nomme un trait horizontal, un trait vertical et les coins supérieur gauche,
++         supérieur droit, inférieur gauche et inférieur droit, chacun sous forme de `Text`. Un bord
++         remplit son rectangle en répétant son trait, si bien qu'un même style sert à toutes les
++         tailles, et un coin n'est dessiné que là où deux côtés demandés se rejoignent. Cinq styles
++         sont fournis comme valeurs du compagnon, et `.apply` en construit un à partir de la table de
++         dessin de boîtes de tessellate afin que toute épaisseur de trait ait des coins cohérents.
+
+% 2 2 0 13319f7405e047f61bb038b56492392d
+
+@ 0 23 0 06b659b43e6fd5a7197c767f49a4373a
++         Tui.BorderStyle.light.topLeft     // t"┌"
++         Tui.BorderStyle.rounded.topLeft   // t"╭"
++         Tui.BorderStyle.heavy.horizontal  // t"━"
++         Tui.BorderStyle.double.vertical   // t"║"
++         Tui.BorderStyle.ascii.topLeft     // t"+"
++         ```
++     refer ultimatum.border
++     entry .apply
++       info
++           un style obtenu à partir d'un `LineCharset` et d'une épaisseur `BoxLine` de tessellate
++       detail
++           `Tui.BorderStyle(charset, line)` lit chaque glyphe dans le jeu de caractères d'après les
++           épaisseurs des bords qui s'y rejoignent — un trait horizontal est `line` à gauche et à
++           droite, un coin supérieur gauche `line` à droite et en bas, et ainsi de suite — si bien
++           que les coins s'accordent toujours avec les traits.
++           `Tui.BorderStyle(LineCharset.Default, BoxLine.Thin)` vaut `.light`.
++     entry .light
++       info
++           traits simples fins avec coins carrés ; la valeur par défaut
++     entry .rounded
++       info
++           traits simples fins avec coins arrondis
++     entry .heavy
++       info
++           traits simples épais avec coins carrés
++     entry .double
++       info
++           traits doubles
++     entry .ascii
++       info
++           `-`, `|` et `+`, pour un terminal sans glyphes de dessin de boîtes
++     entry #horizontal
++       info
++           le glyphe que répète un trait horizontal
++     entry #vertical
++       info
++           le glyphe que répète un trait vertical
++     entry #topLeft
++       info
++           le coin supérieur gauche
++     entry #topRight
++       info
++           le coin supérieur droit
++     entry #bottomLeft
++       info
++           le coin inférieur gauche
++     entry #bottomRight
++       info
++           le coin inférieur droit
++
++   entry .Extent
 +     info
-+         affiche ou masque le curseur matériel, par l'intermédiaire du parent
-+   entry #showCaret
++         un terminal virtuel confiné à un rectangle : le `Board` et le `Stdio` dans lesquels dessine
++         un panneau
++     detail
++         Un `Tui.Extent` est ce que reçoit le corps d'un `panel` dans son contexte. C'est un `Board`, si
++         bien qu'un widget se positionne avec `move` et écrit avec `put`, et c'est un `Stdio`, si
++         bien qu'un simple `Out.println` dans le corps s'écoule dans le rectangle ; parce que c'est
++         un `Stdio`, l'extent du corps d'un panneau masque tout `Stdio` couvrant tout le terminal
++         dans la portée, et c'est ce qui garde la sortie d'un panneau à l'intérieur du panneau plutôt
++         que sur tout l'écran. `#region` est le rectangle qu'il couvre dans sa surface parente.
++         `Tui.FlowExtent` en est l'implémentation standard.
+
+@ 0 9 0 12dd3f1ccea924d217cee5d3b5fc1331
++         ```scala
++         import soundness.*
+
+@ 2 2 0 149afc1934b2d112116a370ba0ed76bb
++         val ruler: Tui.Pane = panel(minHeight = 1, maxHeight = 1):
++           val extent = summon[Extent]
++           extent.move(Prim, Prim)
++           extent.put(t"·"*extent.width)
++         ```
++     refer ultimatum.Tui.FlowExtent
++     refer ultimatum.panel
++     entry #region
++       info
++           le rectangle que couvre cet extent dans sa surface parente
+
+@ 0 8 0 0daeb1490434b8c511a67cd0024e31b9
++   entry .FlowExtent
 +     info
-+         laisse le caret sur une cellule locale à l'extent, traduite dans les coordonnées du parent
-+   entry #flush
++         un `Board` confiné à un rectangle d'une surface parente, adossé à une grille de caractères
++     detail
++         `Tui.FlowExtent(parent, rect)` est l'`Tui.Extent` que les pilotes remettent à chaque feuille : les
++         écritures s'écoulent et reviennent à la ligne dans le rectangle (en comptant les colonnes
++         d'affichage, si bien qu'un glyphe CJK large occupe deux cellules et passe à la ligne en
++         entier plutôt que de chevaucher le bord), un saut de ligne passe au début de la ligne
++         suivante, la grille défile vers le haut une fois la dernière ligne remplie, et `#flush`
++         compose la grille sur le parent une ligne à la fois par les propres `move` et `put` du
++         parent, si bien que le positionnement s'exprime toujours par l'interface `Board` et jamais
++         par des séquences d'échappement en ligne. Le parent n'est pas vidé par l'extent : le pilote
++         présente la racine une fois que chaque panneau a été composé, si bien qu'une image est émise
++         en entier.
+
+@ 0 11 0 013372522a40c43d067dcc959ef9726f
++         ```scala
++         import soundness.*
+
+@ 2 2 0 0aeb0ec567132eef0d22e70b356f380d
++         given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
++         val flow = Tui.FlowExtent(Board.Terminal(3, 2), Tui.Region(0, 0, 3, 2))
++         flow.put(t"abcdefghi")
++         flow.render   // t"def\nghi": the grid scrolled
+
+@ 0 4 0 0cd2526eb1c970151873d0589b013a88
++         given (Stdio^{flow}) = flow
++         Out.print(t"hi")
++         ```
+
+@ 0 3 0 10dee6d432f678e90e5a53b2a00793c9
++         Les membres adossés à la grille qu'il partage avec les racines — `width`, `height`, `move`,
++         `put` (pour `Text` ou `Teletype`, si bien que la couleur survit), `clear`, `clearLine`,
++         `invalidate` et `render`, qui relit la grille sous forme de texte brut avec les lignes
++         jointes par des sauts de ligne — sont hérités de la surface commune. Un `Tui.FlowExtent` sur un
++         `Board.Terminal` est la racine dans laquelle les tests dessinent et qu'ils relisent avec
++         `render`.
++     refer ultimatum.Tui.Extent
++     refer ultimatum.paint
++     entry #region
++       info
++           le rectangle que couvre cet extent dans son parent
++     entry #cursor
++       info
++           affiche ou masque le curseur matériel, par l'intermédiaire du parent
++     entry #showCaret
++       info
++           laisse le caret sur une cellule locale à l'extent, traduite dans les coordonnées du parent
++     entry #flush
++       info
++           compose la grille sur le parent, une ligne à la fois, au décalage du rectangle
++     entry #termcap
++       info
++           le `Termcap` qu'indique l'extent en tant que `Stdio` : ANSI, couleurs vraies, la largeur
++           du rectangle
++     entry #out
++       info
++           le flux de sortie standard de l'extent en tant que `Stdio` : rendu muet, puisque le rendu
++           passe par `flush`
++     entry #err
++       info
++           le flux d'erreur standard de l'extent en tant que `Stdio` : rendu muet
++     entry #in
++       info
++           le flux d'entrée standard de l'extent en tant que `Stdio` : rendu muet
++     entry #print
++       info
++           l'écriture du `Stdio` : dispose le texte selon le même modèle de curseur que `put`
+
+@ 0 18 0 03547f258b990219084c77d5b1ba4db6
++   entry .Fixture
 +     info
-+         compose la grille sur le parent, une ligne à la fois, au décalage du rectangle
-+   entry #termcap
++         un élément en direct que la disposition peut héberger : il conserve un état, se rend
++         lui-même et indique sa taille
+
+% 1 1 0 07e6a01dfff7d1541c179cf18d0eb024
+
+@ 0 9 0 14d0287c6114c6e90f9ee7fbcf80f326
++         Une `Tui.Fixture` est ce que porte un `Tui.Pane.Widget`. Elle possède son propre état mutable,
++         se rend elle-même sur le `Board`, quel qu'il soit, que lui donne le pilote — si bien que le
++         pilote peut la déplacer vers un nouveau rectangle lors d'un réagencement — et indique par
++         `#measure` la taille intrinsèque dont son contenu actuel a besoin, ce qui est le point
++         d'accroche dont se sert la disposition réactive pour agrandir ou réduire un volet : un
++         `Tui.Form` en cours d'exécution relève la largeur et la hauteur minimales de chaque widget à ce
++         qu'il mesure à la dernière largeur qu'il a occupée. `#period` est le contrat d'animation :
++         une fixture qui veut être redessinée selon une horloge indique à quelle fréquence, le
++         formulaire arme un unique minuteur à la période la plus courte parmi les fixtures en direct,
++         et n'en arme aucun lorsque toutes les fixtures sont statiques.
+
+@ 0 4 0 066336cfeba0c1841ba32f8b95ee352a
++         Une fixture n'a pas besoin d'accepter de saisie : une jauge n'en accepte pas, et reste donc
++         hors du cycle de Tab. `Tui.Focus` ajoute par-dessus la gestion des saisies, et `Tui.EditorField`,
++         `Tui.MenuField` et `Tui.ScrollFixture` sont les fixtures focalisables du cœur ; `TableFixture` et la
++         fixture de jauge sont en affichage seul.
+
+% 2 2 0 0d849012645f009c071fd845ee237a0c
+
+@ 0 1 0 136f954006762a0c081a6befaf0946af
++         class Clock extends Fixture:
+
+% 0 1 0 048d6f534650a0ce1b76801ad6d7b0ac
+
+% 0 1 0 0ea086c469569a920bc99bcbd4749ea1
+
+% 0 1 0 1a79843c11841b1900520c9243cc7e4a
+
+% 0 1 0 1460caedeb0be27d061cea6909b4b5d5
+
+% 0 1 0 0f3df0843afd7a8714b7d0f8c072b8c8
+
+% 0 1 0 0c18811268310e6701bff1c16262ea39
+
+% 1 1 0 149e4b29938c1c290c7b1bf7fd6bb6f4
+
+% 0 1 0 0d2b84d05f11ed8615757c1aa7a75917
+
+% 1 1 0 1d7efc923afab1460c6c7fb37c85d5ca
+
+% 0 1 0 1cf17864146e35b001614af9c3405ce5
+
+@ 0 12 0 07c8e28e1c3b35d21419b2be5cc6ea0b
++     entry #render
++       info
++           dessine la fixture sur un board, en lui indiquant si elle a actuellement le focus
++       detail
++           `render(canvas, focused)` : le canevas est le `Tui.FlowExtent` sur le rectangle résolu de la
++           fixture, si bien que le dessin est relatif à son coin supérieur gauche et rogné à sa
++           taille. Un hôte piloté par `paint` passe `focused = false`.
++     entry #measure
++       info
++           la largeur et la hauteur minimales dont le contenu actuel de la fixture a besoin à une
++           largeur donnée
++       detail
++           `measure(width)` renvoie `(minWidth, minHeight)` ; le formulaire prend la plus grande de
++           chaque valeur et de la borne déclarée par le `Tui.Sizing` du volet. Une fixture qui ne
++           revendique aucune taille intrinsèque renvoie `(0, 1)` et prend le rectangle, quel qu'il
++           soit, que lui donne le dimensionnement.
++     entry #period
++       info
++           le nombre de millisecondes avant que la fixture veuille être redessinée, ou `Unset` si
++           seulement en cas de changement
++       detail
++           Un indicateur rotatif renvoie l'intervalle entre ses images ; une barre, un éditeur ou une
++           table renvoie `Unset`. Une fixture dotée d'une période est redessinée à chaque image, que
++           quelque chose d'autre ait changé ou non à son sujet, puisque son apparence dépend de
++           l'horloge.
+
+@ 0 1 0 038cb18eed7e811a1d92aaf17dd0a213
++   entry .Focus
 +     info
-+         le `Termcap` qu'indique l'extent en tant que `Stdio` : ANSI, couleurs vraies, la largeur
-+         du rectangle
-+   entry #out
++         une fixture qui accepte une saisie : le type focalisable, parcouru avec Tab
+
+% 1 1 0 1438d71a2dcc6b73070924c8a973f6ef
+
+@ 0 6 0 00967e1bd99d096d136ba568885c6144
++         `Tui.Focus` étend `Tui.Fixture` avec `#handle`, qui intègre un événement de terminal à l'état de la
++         fixture. Un `Tui.Form` conserve les fixtures focalisables dans l'ordre des feuilles, déplace le
++         focus de l'une à l'autre avec Tab (suivi par identité, si bien qu'il survit à un volet
++         inséré), envoie à celle qui a le focus chaque touche autre que Tab, Échap et Ctrl-C, et
++         redessine à la fois le volet qui perd le focus et celui qui le gagne. `Tui.EditorField`,
++         `Tui.MenuField` et `Tui.ScrollFixture` l'implémentent.
+
+% 1 1 0 0ac17c6eb27a92b50bdbbe2f55b53cdb
+
+% 0 1 0 0768f095bfa5c26104f682b24712f0ef
+
+% 0 1 0 0ba272863c0b804c003392a738a5c38b
+
+@ 0 1 0 19c1f1ddad9210d216e120a678145f6a
++     entry #handle
++       info
++           intègre un événement de terminal à l'état de la fixture
+
+@ 0 1 0 139dc0bc1e7d812b17168da278ed6c64
++   entry .EditorField
 +     info
-+         le flux de sortie standard de l'extent en tant que `Stdio` : rendu muet, puisque le rendu
-+         passe par `flush`
-+   entry #err
++         une fixture focalisable enveloppant un `LineEditor`, aussi haute que son texte une fois
++         réparti en lignes
+
+% 1 1 0 006894b97bf960f8033bda48fcacca0c
+
+@ 0 5 0 1c6dfe373602ed7d0094c8e8a8f6ed92
++         La fixture que construit `editor`. Elle contient un `LineEditor` de profanity, le dessine
++         par l'`Interaction[Text, LineEditor]` partagée qui positionne aussi le caret, n'affiche le
++         curseur matériel que lorsqu'elle a le focus, et indique comme hauteur le nombre de lignes
++         sur lesquelles sa valeur se répartit à la dernière largeur qui lui a été donnée, si bien
++         qu'un éditeur qui dépasse une ligne repousse vers le bas le reste de la disposition.
++         `#value` est le texte actuel.
+
+% 2 2 0 113792847601220713e0495ab00482f8
+
+% 0 1 0 0cd0fb091d6d1d6c02549d3c3fa92d54
+
+% 0 1 0 130c2b5df45c8fb80ed24b8936e98654
+
+% 0 1 0 0f6b69f7a5c3b7ea159f2b67a80ecc7d
+
+% 0 1 0 0c6fc8308f78d64c16000b10be6a7f09
+
+% 0 1 0 009941fb61fb03b70634582f7c2bc08b
+
+% 1 1 0 1bb4f9c5c877ae4e03b8590ad80c59cc
+
+% 0 1 0 0e40995b051323150c14481fb24e9e03
+
+@ 0 4 0 1e2466383c2e6b7d0f491569fca117cc
++     entry #value
++       info
++           le texte actuel de l'éditeur
++     entry #render
++       info
++           dessine l'éditeur et son caret ; le curseur matériel n'est affiché qu'en cas de focus
++     entry #handle
++       info
++           applique une touche ou un autre événement à l'éditeur de ligne
++     entry #measure
++       info
++           `(0, rows)` : aucune largeur minimale, et une ligne par ligne de la valeur une fois
++           répartie
+
+@ 0 1 0 0926c897c72ec3ab12feecf67ebe86e0
++   entry .MenuField
 +     info
-+         le flux d'erreur standard de l'extent en tant que `Stdio` : rendu muet
-+   entry #in
++         une fixture focalisable enveloppant un `SelectMenu`, une ligne par option
+
+% 1 1 0 0cf71e6593d3c6620505c2469711ddbd
+
+@ 0 4 0 1b66d8bc24242c6d07cff0dc0ff21f14
++         La fixture que construit `menu`, sur un `SelectMenu` de profanity d'éléments `Showable`.
++         Haut et Bas déplacent la sélection ; l'option sélectionnée est marquée ` > ` tant que le
++         menu a le focus et ` · ` sinon, toutes les autres options sont indentées de trois cellules,
++         et le curseur matériel reste masqué puisqu'un menu n'a pas de caret. `#value` est l'élément
++         sélectionné.
+
+% 2 2 0 14bb1fa276ac550600bab94e0ebfc4e4
+
+% 0 1 0 151fa3fd852db35b1e6ae30a39a4d8a9
+
+% 0 1 0 16315ec91531c26b00e1f1f8a3594826
+
+% 0 1 0 13966c5886f737920f1638d8b4c8fd49
+
+% 1 1 0 0f387f5f41f8821a0a384aa082cb805e
+
+% 0 1 0 150665f0bf734d431dd459df184e2245
+
+@ 0 4 0 1a97c987619aff5b167d86f92175db47
++     entry #value
++       info
++           l'élément actuellement sélectionné
++     entry #render
++       info
++           dessine les options avec la sélection marquée, par un pointeur en cas de focus et par un
++           point sinon
++     entry #handle
++       info
++           applique une touche au menu de sélection
++     entry #measure
++       info
++           `(0, options)` : aucune largeur minimale, et une ligne par option
+
+@ 0 1 0 0bf119f3cc8346cc0122a2d2e3539785
++   entry .ScrollFixture
 +     info
-+         le flux d'entrée standard de l'extent en tant que `Stdio` : rendu muet
-+   entry #print
++         une zone d'affichage sur un contenu plus haut que son espace, avec une barre de défilement
++         et une position
+
+% 1 1 0 025969063b9b474f0892d950a49e7cd6
+
+@ 0 8 0 01459ef3f695f039003f29afb101bb24
++         `Tui.ScrollFixture(track, thumb)(content)` montre la fenêtre de `content` — une liste de lignes
++         `Teletype` passée par nom, relue à chaque rendu, si bien qu'un journal qui grandit se voit
++         grandir — que sélectionne sa position de défilement, et dessine une barre de défilement dans
++         sa colonne la plus à droite chaque fois que le contenu est plus haut que la zone
++         d'affichage : une piste de glyphes `track` (le trait vertical fin par défaut) avec un
++         curseur `thumb` (le trait épais) dont la hauteur est proportionnelle à la fraction visible
++         et la position au décalage de défilement. Lorsque le contenu tient, aucune barre n'est
++         dessinée et toute la largeur est utilisée ; le contenu est rogné à la largeur restante afin
++         qu'une longue ligne ne revienne jamais à la ligne dans la barre.
+
+@ 0 5 0 05aa87110388a2f01351d7017fd96c09
++         La position est soit _amarrée en bas_, l'état initial, dans lequel la zone d'affichage suit
++         la fin du contenu à mesure qu'il grandit — un journal en direct suit sa fin —, soit un
++         décalage explicite, qui reste immobile pendant qu'on ajoute du contenu. Défiler jusqu'en bas
++         réamarre. Dans un formulaire, les touches Haut et Bas font défiler lorsque la fixture a le
++         focus ; un hôte piloté par `paint` appelle directement `#scroll`.
+
+% 2 2 0 07e26408ad759636199b19c6809a1002
+
+% 0 1 0 0f0e5ffdcb32ddda16c8e2b80d3fb08a
+
+% 0 1 0 1781d0a323f890d0083c30120310019b
+
+% 0 1 0 1c042582c0dde43b08ef21d48980277a
+
+% 0 1 0 115075b4e1a4ebc31cd011ae0fc3f3da
+
+% 0 1 0 0d827198dffcb0d10759509c167a31d7
+
+% 0 1 0 076e0423860f42b712e7686f3eb40adf
+
+% 1 1 0 16c6fe0c587daa340d036e1273804d45
+
+@ 0 2 0 1876bdb812c65fc0082203e905eafd38
++         La fixture conserve le fournisseur de contenu pendant toute sa durée de vie ; le fournisseur
++         doit donc rester valide tant que le formulaire hôte s'exécute.
+
+% 0 1 0 0db63272a76a9c3812d74f09e93f4f57
+
+@ 0 11 0 1e4ef3b90cbf41fd1bca5dde68dbc7a2
++     entry .apply
++       info
++           une zone d'affichage sur un contenu passé par nom, avec les glyphes de piste et de curseur
++           de la barre de défilement
++       detail
++           `Tui.ScrollFixture(track = Tui.BorderStyle.light.vertical, thumb =
++           Tui.BorderStyle.heavy.vertical)(content)`.
++     entry #refresh
++       info
++           réveille le formulaire en cours d'exécution pour qu'il refasse le rendu, après un
++           changement du contenu
++     entry #atBottom
++       info
++           si la zone d'affichage est amarrée en bas, suivant la croissance
++     entry #toBottom
++       info
++           réamarre la zone d'affichage en bas et réveille le formulaire
++     entry #scroll
++       info
++           déplace la zone d'affichage d'un nombre de lignes, négatif vers le haut ; atteindre le bas
++           réamarre
++       detail
++           Défiler vers le haut depuis l'état amarré matérialise d'abord le décalage du bas actuel ;
++           la demande est ramenée dans les limites de la longueur du contenu et de la hauteur de la
++           zone d'affichage du dernier rendu.
++     entry #handle
++       info
++           `Keypress.Up` fait défiler d'une ligne vers le haut et `Keypress.Down` d'une ligne vers le
++           bas ; les autres événements sont ignorés
++     entry #measure
++       info
++           `(0, 1)` : aucune taille intrinsèque ; le rectangle, quel qu'il soit, que donne le
++           dimensionnement devient la zone d'affichage
++     entry #render
++       info
++           dessine la fenêtre visible des lignes et, lorsqu'elles débordent, la barre de défilement
++           dans la dernière colonne
+
+@ 0 1 0 1305337e7bf57dcb1337c0f9e2bb887e
++   entry .Form
 +     info
-+         l'écriture du `Stdio` : dispose le texte selon le même modèle de curseur que `put`
++         le pilote interactif : résout à nouveau, redessine et achemine les événements sur un arbre
++         de volets
+
+% 1 1 0 03dc9b29e482327e02562518a2169387
+
+@ 0 10 0 00b10e37d7e30f00009bec54ae82abf7
++         Un `Tui.Form` est ce que `conduct` construit et exécute ; on l'utilise directement pour piloter
++         une disposition sur une racine de son choix — un `Tui.FlowExtent` ou un `Tui.Screen` en mémoire
++         pour un test, avec un itérateur d'événements fait main.
++         `Tui.Form(root, mode, pane, wake, throttle, debounce, scheduleWake)` prend le `Board` sur lequel
++         dessiner, l'`Occupancy`, l'arbre de volets, un callback `wake` qui place un
++         `Terminal.Info.Redraw` dans la file d'événements (lié à chaque `Tui.Panes` et à chaque
++         `Tui.Fixture` afin qu'un changement en arrière-plan redessine), le `throttle` et le `debounce`
++         de redimensionnement en millisecondes, et `scheduleWake`, qui organise un réveil différé
++         après un délai — le redessin de redimensionnement retardé et le tic d'animation l'utilisent
++         tous les deux. `#run` boucle ensuite sur un itérateur d'événements jusqu'à ce qu'il soit
++         épuisé ou que l'utilisateur quitte.
+
+% 2 2 0 05477a9115c7d29c172b332421c22a93
+
+@ 5 1 0 083983f3a1321ab50f5c3f34217af1b5
++           given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
+
+% 0 1 0 05aac145ee9980d30959aa9db138e7b1
+
+% 0 1 0 1b0fc54a1c3d00b21686ed7dda669004
+
+% 0 1 0 0218f78ed154f51c15b274987a19a90c
+
+% 0 1 0 140c4537f38d4bcc0b2e90bcb699b785
+
+% 0 1 0 0bf3cd5176d0da4f1b95ba940e1490f2
+
+% 0 1 0 0ca5e130e3decf2f0e4a0459f90bb416
+
+@ 0 1 0 05cea2878006c3f519887cd503cc4fe3
++         Form(root, Tui.Occupancy.Fullscreen, stack(editor(), editor())).run(events.iterator)
+
+% 0 1 0 02c354c660c15add043aeefe70df44dd
+
+% 1 1 0 1c62dfa4903f17e5098bce1c02825529
+
+@ 0 12 0 1773e021afd2dc3d0d224bfe70686a60
++         L'arbre de volets est redérivé de ses conteneurs en direct à chaque image, si bien que les
++         volets ajoutés ou insérés pendant l'exécution du formulaire sont pris en compte et que la
++         disposition est réagencée ; le minimum de chaque widget est relevé à la taille que mesure
++         son contenu. En plein écran, une image ne redessine que les feuilles que nomme `dirtyCells`
++         (plus chaque fixture animée), en effaçant d'abord l'écran lorsque le nombre de feuilles a
++         changé ou que la géométrie est périmée ; en ligne, la hauteur du bloc est mesurée à nouveau
++         et le bloc représenté en entier. Un événement `WindowSize` marque la géométrie comme périmée
++         et, avec un retardement, s'agrège jusqu'à ce que le déplacement marque une pause, pendant
++         laquelle une touche met à jour son widget mais ne présente rien ; la racine en ligne reçoit
++         aussi la réponse de curseur afin de pouvoir retrouver la position du bloc. Un formulaire est
++         une capacité à état et exclusive : il appartient à l'unique appel qui l'exécute, est
++         conservé dans une variable locale ou passé en tant que `Tui.Form^`, et une fermeture qui le
++         capture ne peut pas appeler `run`.
+
+% 1 1 0 1906070e885754280115501df36f46f1
+
+% 1 1 0 1220d1a035df13f11f0a2efcaf2dc956
+
+% 0 1 0 15fe0cc8f2d45b7100ee7c67c69d7253
+
+% 0 1 0 042afc4e614bcc96123835e9086a54c7
+
+@ 0 15 0 0a3292745bc054f31a2cc303157e3336
++     entry .apply
++       info
++           un nouveau formulaire sur un board, un mode et un arbre de volets, avec des paramètres
++           facultatifs de réveil et de cadencement
++       detail
++           `Form(root, mode, pane, wake = () => (), throttle = 0, debounce = 0, scheduleWake = _ =>
++           ())` renvoie un `Form^` qui conserve sa racine et ses callbacks de réveil. `conduct` passe
++           la file du terminal comme `wake`, une tâche qui exécute `snooze` puis redessine comme
++           `scheduleWake`, et `100`/`50` comme limitation et retardement en ligne.
++     entry #run
++       info
++           pilote le formulaire sur un itérateur d'événements de terminal jusqu'à ce qu'il soit
++           épuisé ou que l'utilisateur quitte
++       detail
++           `run(events)` dessine la première image, puis pour chaque événement : Tab déplace le focus
++           vers la fixture focalisable suivante et redessine les deux ; Échap, Ctrl-C ou Ctrl-D
++           termine la boucle ; `Interrupt.Winch` et `Terminal.Info.WindowSize` lancent un redessin de
++           redimensionnement agrégé ; `Terminal.Info.CursorPosition` est mis de côté comme ancre de
++           redimensionnement ; `Terminal.Info.Redraw` redessine (ou reprogramme son réveil tant qu'un
++           redimensionnement est encore en attente) ; tout autre `Interrupt` est ignoré ; et tout
++           autre événement va au `handle` de la fixture qui a le focus, dont le volet est ensuite
++           redessiné. Un `Tui.Block` reçoit `finish` à la fin de la boucle. Les événements forment un
++           `Iterator` de murmuration, si bien qu'une source faite main est un
++           `new Iterator[Terminal.Event]` avec `advance()` et `current`, ou un `list.iterator`.
+
+% 0 1 0 122710a8b4c687a10394208dce6b5108
+
+@ 0 7 0 1a84cd47098c77d3171624112f92b19c
++     detail
++         L'adaptateur par lequel une jauge devient un volet que la disposition peut héberger,
++         construit par `gauge` et rarement nommé directement : `Gaugeable.Fixture(reading)` invoque
++         le design de l'état là où il est appelé, si bien que la palette, les glyphes et la
++         métrique avec lesquels il dessine sont ceux de l'appelant. Il tient sa propre horloge
++         monotone, si bien qu'un indicateur rotatif ne saute pas lorsque l'horloge système est
++         ajustée et que deux indicateurs démarrés à des moments différents restent déphasés
++         indépendamment. Une fixture n'est pas un `Tui.Focus` ; Tab la saute donc.

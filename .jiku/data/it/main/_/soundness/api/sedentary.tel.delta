@@ -1,0 +1,82 @@
+jiku 2 language
+
+@ 0 9 0 1e12953f7030709b1b5dc1da8b0515d5
++     - un `Bench` misura la **velocità**: quanto dura un'operazione ripetuta in serie, con la sua
++       dispersione, il suo intervallo di confidenza, la sua allocazione per operazione e, dato un
++       `OperationSize`, il suo throughput in byte o caratteri al secondo;
++     - uno `Stress` misura il **comportamento sotto carico**: l'operazione eseguita in modo
++       concorrente su molti worker per una finestra di tempo reale, riportando allocazione, picco
++       dello heap, insieme vivo trattenuto, garbage collection e percentili di latenza come uno
++       `Strain`, e facoltativamente scorrendo o cercando il numero di worker che dà il miglior
++       throughput sostenuto (`Stress.Search`);
++     - un `Profile` misura **dove va il tempo**: l'operazione eseguita sotto una registrazione JFR
++       interna al processo, con i metodi più caldi riportati come `Hotspots`.
+
+@ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
++       Una singola finestra è una misurazione. Tre impostazioni di `#apply` la trasformano in una
++       ricerca sul numero di worker, in cui il numero di ogni finestra è scelto da uno
++       `Stress.Search` in base all'esito delle finestre precedenti, e ogni finestra è riportata
++       come una cella sull'asse `N` del test, così una ricerca si legge come una curva rispetto a
++       `N` in un solo test anziché come tanti test:
+
+% 0 1 0 03ed2964ac19971f17b6081ff64ccf8d
+
+@ 0 5 0 106d19ce5fd0fdac0662c864f4271cb9
++   entry .Search   sceglie il numero di worker di ogni finestra di una ricerca `Stress`, in base alle finestre precedenti
++     detail
++         La ricerca che esegue uno `Stress` con `sweep`, `threshold` e `compliance`, oppure con
++         `refine`. Gira dentro la JVM di misurazione, chiamata dal ciclo in staging, ma è una
++         classe ordinaria, quindi una ricerca si può testare su un carico simulato senza portare
++         nulla in staging:
+
+% 0 2 0 11621829530a7bef0191b6af5796467c
+
+% 0 2 0 0465f1702c90e4fd0bc8b7098740260a
+
+% 0 3 0 1482c9887ef6a5180630ff1dd61effa7
+
+% 0 2 0 0e8a02b4f9b7cb691df8b2d96276c699
+
+@ 0 3 0 04409a9f472994d60df621d8dba74026
++         Il costruttore prende il primo numero di worker, il massimo, se c'è un obiettivo di
++         latenza (uno SLO), e se affinare. Ogni ricerca inizia con una **salita**, che raddoppia il
++         numero, atterrando esattamente sul tetto anche quando non è una potenza di due:
+
+@ 0 36 0 161544dc3cb36a0d09333103d6955485
++         - Senza SLO, la salita è l'intero sweep semplice, che si ferma al tetto o a una finestra
++           che ha esaurito la memoria o è andata in thrashing. Uno sweep semplice non ha vincitore.
++         - Con uno SLO, la salita si ferma alla prima finestra che manca l'obiettivo, e il confine
++           tra il massimo numero conforme e il minimo non conforme viene cercato per bisezione fino
++           a circa il 12%. Il massimo numero conforme viene confermato su una finestra estesa,
++           scendendo di circa il 12% alla volta, fino a tre volte, se la conferma fallisce. Se
++           persino la prima finestra manca l'obiettivo, la ricerca si ferma lì, senza vincitore.
++         - Con `refine`, dopo la salita (e l'eventuale ricerca del confine) sonda a metà degli
++           intervalli attorno al numero ammissibile più veloce finché non rientrano in circa il 6%
++           — prima il **picco**, poi il **ginocchio**, il numero più piccolo entro `.Plateau` dal
++           più veloce — e rimisura il ginocchio, il numero sotto di esso e il picco su finestre
++           estese. Vince il più piccolo di essi entro il 5% dalla rimisurazione più veloce. Se la
++           rimisurazione del picco resta indietro di più del 5%, il picco era una finestra
++           fortunata: le rimisurazioni sostituiscono le prime e la ricerca ricomincia, fino a
++           `.Restarts` volte. Una finestra che è fallita o ha mancato lo SLO delimita il
++           sondaggio ma non è mai una candidata.
++     refer sedentary.Stress
++     entry .MaxProbes   il massimo di finestre spese a sondare attorno al picco, e di nuovo attorno al ginocchio: 12
++     entry .Plateau   la frazione del throughput migliore entro cui un numero vale quanto il migliore: 0.05
++     entry .Restarts   quante volte una ricerca affinata ricomincia dopo aver trovato un picco fortunato: 2
++     entry .Phase   la fase in cui si trova una ricerca, dalla salita alla conclusione
++         `Ascent` raddoppia il numero; `Boundary` cerca per bisezione il confine dello SLO; `Peak`
++         e `Knee` sondano l'ottimo in una ricerca affinata; `Confirmation` rimisura i candidati su
++         finestre estese; `StepDown` arretra di circa il 12% alla volta da una conferma fallita; e
++         `Done` conclude la ricerca.
++     entry #done   se la ricerca è finita, così che non vada eseguita nessun'altra finestra
++     entry #current   il numero di worker con cui dovrebbe girare la prossima finestra
++     entry #extended   se la prossima finestra è una conferma, eseguita per un tempo tre volte più lungo dell'obiettivo
++     entry #winner   l'ordinale della finestra vincente, contando da zero ogni finestra registrata, o -1
++         Uno sweep semplice, e una ricerca in cui nessuna conferma ha tenuto, non hanno vincitore.
++         Uno `Stress` contrassegna la riga della finestra vincente come `sustained`.
++     entry #record   registra l'esito della finestra appena eseguita con `#current` worker
++         `record(throughput, ok, exhausted)`: il throughput della finestra in operazioni per
++         nanosecondo; se era ammissibile — nessun fallimento, nessun esaurimento della memoria,
++         nessun thrashing, ed entro lo SLO se ce n'è uno; e se ha esaurito la memoria o è andata
++         in thrashing, il che conclude la salita di uno sweep semplice. La ricerca sceglie poi il
++         prossimo `#current`, oppure finisce.

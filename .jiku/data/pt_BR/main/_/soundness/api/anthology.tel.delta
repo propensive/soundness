@@ -1,0 +1,211 @@
+jiku 2 language
+
+@ 0 26 0 1e6fcf8195b509de1b766afdbdb736cb
++     - `anthology.core` — o vocabulário: `Compiler`, `Compiler.Process`, `Compiler.Notice`,
++       `Importance`, `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`,
++       `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`, `Toolchain`, `EntryPoint`, `Link`, `Link.Event`,
++       `Toolchain.Triple`, `NirPlugin` e os dois nós sem arestas `Component` e `WasmObject`.
++       Só JVM (ele precisa do classpath do hellenism).
++     - `anthology.scala` — `Scalac`, suas `scalacOptions`, as `Scalac.Session`s aquecidas e as
++       arestas de compilação `scalacEdges`. O compilador Scala (`scala3-compiler`) é uma
++       dependência *apenas de compilação*: o programa que o controla põe o compilador que
++       quiser no seu próprio classpath de tempo de execução, e `Scalac.version` informa qual foi.
++     - `anthology.java` — `Javac` e `javacEdges`, sobre o próprio compilador do JDK em execução.
++     - `anthology.kotlin` — `Kotlinc`, `kotlincOptions` e `kotlincEdges`, sobre
++       `kotlin-compiler-embeddable`, novamente apenas de compilação: quem chama fornece o
++       compilador.
++     - `anthology.linker` — `jarEdges`, `jarOptions`, `Library` e `Bundler`: empacotamento de
++       JARs, que não precisa de nenhuma ferramenta externa.
++     - `anthology.link` — `sjsEdges`, `linkerOptions`, `Wasi`, `WasiToolchain` (e os nós não
++       exportados `anthology.Js` e `anthology.Wasm`), que controlam o linker do Scala.js, uma
++       biblioteca JVM empacotada com o componente. Uma linkagem de componente WASI recorre,
++       além disso, ao shell para chamar `wasm-tools` e o fork scala-wasm do `wit-bindgen`, cuja
++       presença `WasiToolchain()` sonda.
++     - `anthology.nir` — `nativeEdges` e `nativeOptions`, que controlam o build do Scala Native
++       (`tools_3`, empacotado) por meio de `clang` e `clang++`, que `nativeEdges()` procura no
++       `PATH`. Compilar *para* `Toolchain.Universe.Nir` precisa do plugin de compilador do Scala
++       Native, nomeado por um given `NirPlugin`.
++     - `anthology.dex` — `Dex`, `dexEdges` e `dexOptions`, que controlam o dexer D8 do R8
++       (empacotado).
++     - `anthology.apk` — `Apk`, `apkEdges`, `apkOptions` e `Axml`: um pacote Android completo,
++       assinado e alinhado para zip, sem nenhuma ferramenta de build do Android SDK; apenas uma
++       keystore.
++     - `anthology.oci` — `OciImage`, `ociEdges`, `ociOptions` e `OciConfiguration`: um
++       componente WASI embrulhado como artefato OCI Wasm.
+
+@ 0 7 0 07aff7a933059c890ec2b6652c3c1909
++     Os valores contextuais de que uma compilação precisa são um `System`
++     (`systems.javaBaseSystem`), um `Monitor` (dentro de `supervise`, com um given de
++     `threads`) e um `Probate` (`probates.cancelProbate`), um `Compiler.Event is Loggable`
++     (`logging.silentLogging` para descartar os eventos) e uma `Tactic[Compiler.Error]`; um
++     `Toolchain#produce` precisa de um `Monitor`, de um `System`, de um `WorkingDirectory`, de
++     uma `Tactic[Link.Error]` e de um `Link.Event is Loggable`. Os construtores que sondam
++     ferramentas, `WasiToolchain()` e `nativeEdges()`, também precisam de um
++     `WorkingDirectory` e de um `Environment`.
+
+@ 0 7 0 0a52477c749580370921b3c86e34a9c3
++         Todo `Compiler.Event` carrega a tag `Log.Compiler`. `Running(arguments)` é registrado
++         em `info` com a lista completa de argumentos do compilador antes de ele começar;
++         `Notice(diagnostic)` em `fine` para cada diagnóstico, à medida que é informado;
++         `CompilerCrash` em `fail` quando o compilador lança uma exceção; e `Start` em `info`
++         por `Javac` e `Kotlinc` antes de rodarem. Um `Compiler.Event is Loggable` precisa
++         estar no escopo para toda compilação; `logging.silentLogging` os descarta, e
++         `Event.relay` os repassa para um canal de `Link.Event`.
++     entry .communicable   renderiza cada evento como uma mensagem
+
+@ 0 9 0 03697d8548b6cc800c7ef1e7f31e42f7
++         `diagnostic`_ e _running the compiler with arguments `arguments`_.
++     entry .relay   um `Event is Loggable` que repassa cada evento como um `Link.Event.Message`
++         As arestas de compilação de um `Toolchain` recebem o `Link.Event is Loggable` do
++         toolchain, enquanto os compiladores que elas controlam falam `Event`;
++         `Event.relay(using linkEvents)` faz a ponte entre os dois durante uma compilação, de
++         modo que um build que observa os eventos de um caminho vê tanto a compilação quanto a
++         linkagem. Cada evento é renderizado por meio de `Event.communicable` e registrado no
++         mesmo nível que um `Link.Event.Message`. Ele captura o que quer que o canal de linkagem
++         capture.
++   entry .Progress   um sinal de progresso: a fração concluída e o estágio atual do compilador
+
+@ 0 5 0 1f38506655cc355e0845ee82be7ba0b5
++       Todo nó de um `Toolchain` é um `Artifact`, em um de três níveis: um `.Source` como
++       `anthology.Language.Scala`, que os compiladores consomem; um `.Ir` como um
++       `Toolchain.Universe`, que contém conteúdo de mundo aberto, anterior à linkagem, no qual as
++       bibliotecas se compõem; ou uma `.Application` como `Artifact.Jar` ou `Apk`, um formato
++       fechado que um host executa. As ferramentas consomem qualquer formato, mas só produzem um
++       `Ir` ou uma `Application` — `Toolchain.Edge` diz isso em seus tipos.
+
+% 1 1 0 0930caf87b839c0c0ef56e65d1f129dc
+
+% 1 1 0 115b2c26ba48460918ae5c8571c73b94
+
+@ 0 14 0 18057cd613fdda880066a5c4f50e34aa
++     entry .apply   `Toolchain.Setting[settings](appliesTo)(edit)`: uma configuração sobre um tipo de configurações
++         O primeiro argumento diz que formatos a configuração configura; o segundo edita as
++         configurações de toda aresta cujo destino é um deles, tipadas como `settings`. Um
++         `edit` que lança uma exceção faz a produção falhar com `Link.Error` de motivo `Failed`.
++     entry #appliesTo   se a configuração configura a produção de um formato
++     entry #edit   a configuração aplicada às configurações de uma aresta, dado o formato que essa aresta produz
++   entry #edges   as arestas do toolchain
++   entry #path   o único caminho mais curto entre dois formatos, como as arestas a executar em ordem
++       `toolchain.path(Toolchain.Universe.Classfile, Apk)` é a lista de `Toolchain.Edge`s do primeiro ao
++       segundo; um formato é um caminho de comprimento zero a partir de si mesmo. Lança
++       `Link.Error` com motivo `NoPath(source, target)` quando não existe rota — contra a
++       direção das arestas, ou para um nó cuja aresta nunca foi registrada — e
++       `AmbiguousPath(source, target)` quando duas ou mais rotas são igualmente curtas. Um
++       formato declarado (`Artifact.ir(t"classfile")`) é roteado exatamente como o embutido a
++       que é igual.
+
+@ 0 4 0 163c33720951b85c15e376f9adab754a
++       Precisa de um `Monitor`, de um `System` e de um `WorkingDirectory`, lança `Link.Error` e
++       registra no log `Link.Event.Start` antes da primeira ferramenta e `Link.Event.Linked` com o
++       caminho da saída depois da última; uma aresta de compilação no caminho repassa os seus
++       `Compiler.Event`s para o mesmo canal.
+
+% 0 1 0 10587fe4d9e3e4b30f72f944925b2b95
+
+@ 0 3 0 01b85cc1510c028b0683703766c2f357
++         As ferramentas embutidas são privadas aos seus provedores de arestas; o que um usuário
++         tem em mãos é a `Toolchain.Edge`, cujo `tool.name` é o que um caminho informa.
++     refer anthology.Toolchain.Edge
+
+@ 0 14 0 02b40ee970776d0a16829c620ef560ad
++     entry #Settings   o tipo de configuração que controla esta ferramenta
++         `Unit` para as arestas de compilação (o compilador carrega as suas próprias opções),
++         `Text` para as arestas de JAR (o nome do arquivo), o `StandardConfig` do Scala.js para
++         `sjsEdges`, o `NativeConfig` do Scala Native para `nativeEdges`,
++         `Apk.Configuration` para `apkEdges` e `OciConfiguration` para `ociEdges`.
++     entry #name   o nome da ferramenta, tal como um caminho o informa: `scalac`, `jar`, `dex`, `apk`, `oci`, …
++     entry #initial   as configurações padrão, antes que qualquer `Toolchain.Setting` seja aplicado
++     entry #run   executa a ferramenta sobre um entregável, escrevendo em um diretório, e devolve o que produziu
++         `run(settings, input, entryPoints, out)`: `input` é o `Deliverable` no nó de origem da
++         aresta, `entryPoints` valem ao longo de todo o caminho (cada ferramenta os aplica ou
++         ignora conforme o seu formato exige), e `out` é o diretório em que escrever. Precisa de
++         um `Monitor`, de um `System` e de um `WorkingDirectory`, lança `Link.Error` e registra
++         `Link.Event`s no log.
++   entry .Triple   uma plataforma de destino para uma linkagem nativa, renderizada como uma target triple do LLVM
+
+@ 0 1 0 0dbffb67177dd3121636d7c86f25ba8b
++   entry .Edge   uma aresta de um toolchain: uma ferramenta que produz o formato `target` a partir do formato `source`
+
+% 1 1 0 1bdbacf73c006b8111e1c0f16ffddbe4
+
+@ 0 6 0 0de5145c0a7c557b105fa7930676408d
++         `Toolchain.Edge(source, target, tool)`. O destino é tipado como
++         `Artifact.Ir | Artifact.Application`, já que as fontes nunca são produzidas. Os
++         provedores de arestas — `jarEdges()`, `dexEdges()`, `apkEdges()`, `sjsEdges()`,
++         `nativeEdges()`, `ociEdges()`, `scalacEdges.classfile(…)`, `javacEdges(…)`,
++         `kotlincEdges(…)` — devolvem, cada um, as arestas da sua ferramenta, e `Toolchain(…)`
++         monta qualquer número dessas listas; uma aresta para um formato novo é escrita
++         diretamente, com um `Toolchain.Tool` próprio.
+
+% 2 1 0 16adc5fe4340f8a11bc8cc2a16df393f
+
+% 0 1 0 09d9c2651e22755b1b7115974390d062
+
+% 1 1 0 1bf6741eb30ed7e404658bbafddf274c
+
+% 2 1 0 0a905a16a5c17ee802283a23e1dd3372
+
+% 0 1 0 03b8f1c8e120a952063e95c038ecb122
+
+% 0 1 0 04148ff683b3cc3b0a734b7917efdd79
+
+% 0 1 0 018d2cd9449b2e7f0309229bca1157c5
+
+@ 0 1 0 17cdd69271c2ab5f160498ff7c424333
++         val edge = Edge(proto, descriptor, protoc)
+
+% 1 1 0 0f3eabc451a97fcc1c287adac9c062a8
+
+@ 0 3 0 14de5c5343b2dcdc0b4c2c6875c2e1b5
++     entry #source   o formato que a ferramenta consome
++     entry #target   o formato que a ferramenta produz: uma representação intermediária ou uma aplicação
++     entry #tool   a ferramenta que executa a aresta
+
+@ 0 11 0 01ffb5d6ab2eab1d11f9da712aa48b22
++   entry .Event   o que um toolchain registra no log enquanto linka: o início, cada mensagem e o caminho da saída
++     detail
++         Todo `Link.Event` carrega a tag `Log.Compiler`. `Toolchain#produce` registra `Start` em
++         `info` antes da primeira ferramenta e `Linked(path)` em `info` depois da última; cada
++         ferramenta repassa a saída de seu próprio linker como `Message(message)` — os erros e
++         avisos do linker do Scala.js em `warn`, suas informações em `info` e o resto em `fine`;
++         os erros e avisos do D8 em `warn`; e, por meio de `Compiler.Event.relay`, os
++         `Compiler.Event`s de uma aresta de compilação em seus próprios níveis. Um
++         `Link.Event is Loggable` precisa estar no escopo em todo `produce`.
++     entry .communicable   renderiza cada evento como uma mensagem
++         _starting linking_, _the linker reported: `message`_ e _linked output written to
++         `path`_.
+
+@ 0 6 0 193b37724b2475ee106a1fe8311cc17f
++       A ferramenta, chamada `scalac`, cria o diretório de saída, repassa os
++       `Compiler.Event`s do compilador para o canal `Link.Event` do toolchain e mapeia o
++       resultado: uma falha lança `Link.Error` com motivo `CompilationFailed(notices)`, que
++       carrega todos os diagnósticos; um crash, `CompilerCrash`; e um compilador que não pode
++       ser configurado ou aguardado, `CompilerUnusable(t"scalac")`. O given `Scalac` recebe como
++       destino o universo da aresta, seja qual for aquele para o qual foi declarado.
+
+@ 0 5 0 160e4a58fc22969b0fb14d5fe25b3cb9
++       `javacEdges(javac)` é uma lista de uma única aresta que carrega o `Javac` que conduz. A
++       ferramenta, chamada `javac`, cria o diretório de saída, repassa os eventos do compilador
++       para o canal `Link.Event` do toolchain e mapeia uma falha para `Link.Error` com motivo
++       `CompilationFailed(notices)`, um crash para `CompilerCrash` e um compilador que não pode
++       ser configurado para `CompilerUnusable(t"javac")`.
+
+@ 0 8 0 071af27435c3d840093088c31ab3117a
++       `sjsEdges()` registra quatro arestas a partir de `Toolchain.Universe.Sjsir`: para `anthology.Js`
++       sob os sistemas de módulos ES, CommonJS e script, e para `anthology.Wasm`; `.wasi()` acrescenta
++       a quinta, para `Wasi(Wasi.Version.Wasip2)`, e só existe dados um `WasiToolchain` e um
++       `Wasi.World`. Todas acionam o linker do Scala.js — uma biblioteca JVM empacotada com
++       `anthology.link` — sobre o diretório da emissão e os diretórios e JARs do seu classpath, com
++       cada `EntryPoint` como um inicializador de módulo que chama o seu `main`, e escrevem `main.js`
++       ou `main.wasm` no diretório de saída. As mensagens do linker são registradas no log como
++       `Link.Event.Message`s, e um linker que lança uma exceção lança `Link.Error` com o motivo
++       `Failed`.
+
+@ 0 7 0 11cf8982769bd7c90003dcb09f84c7bf
++       `dexEdges()` é uma lista de uma aresta. A ferramenta, chamada `dex`, alimenta o D8 (uma
++       biblioteca JVM empacotada com `anthology.dex`) com os classfiles do diretório da emissão e o
++       classpath inteiro — arquivos por inteiro, diretórios como os seus arquivos `.class`
++       enumerados, com `module-info.class` excluído — e escreve `main.dex.jar` no diretório de saída.
++       Os erros e avisos do D8 são registrados no log como `Link.Event.Message`s em `warn`; uma
++       execução que lança uma exceção lança `Link.Error` com o motivo `Failed`.
++   entry .apply   a aresta de dex

@@ -1,0 +1,246 @@
+jiku 2 language
+
+@ 0 6 0 06f82d47a67ac365148ef4a6f339d9d0
++     Teks: `t"2011-12-13".as[Date]` mendekode `year-month-day` berupa digit (satu atau dua digit
++     untuk bulan dan hari), dan memunculkan `Moment.Error` untuk hal lain; `date.encode` adalah
++     bentuk ISO `2024-01-15`, yang memerlukan `RomanCalendar`; `date.show` memerlukan
++     `Date.Endianness`, `Date.Numerics`, `Date.Separation`, dan `Years`, atau salah satu given
++     `dateFormats` yang menggabungkan keempatnya; dan tanggal diinspeksi sebagai bentuk ISO
++     Gregoriannya, `2024-01-15T00:00:00`, tanpa konteks apa pun.
+
+@ 0 3 0 14f2a2cbbd3663b607602b03f26255a7
++     Peringatan ditampilkan dengan `Date.Endianness`, `Months`, dan `Date.Separation` dalam cakupan
++     (`14 March` atau `March 14`), dan diinspeksi sebagai bentuk tanpa tahun ISO 8601, `--03-14`.
++     `date.anniversary` adalah peringatan dari tanggal apa pun. Objek pendampingnya didaftar di
++     bawah `internal` yang tersembunyi.
+
+% 0 1 0 1b52eaa2b97a11f61aa12ad1cf62c800
+
+@ 0 6 0 1970f2c05bca3ac301f7f82f5c6f028a
++       `date.show` memerlukan `Date is Showable`, dan setiap given di sini adalah salah satunya,
++       yang menggabungkan `Date.Endianness`, `Date.Numerics`, `Date.Separation`, dan `Years` menjadi
++       satu konvensi. Untuk konvensi yang tidak tercantum, impor satu given dari masing-masing
++       `dateEndianness`, `dateNumerics`, `dateSeparators`, dan `yearFormats` sebagai gantinya,
++       dan `Timestamp.dateShowable` menyusun formatnya dari given-given itu. Tahun, bulan, dan
++       hari dibaca dalam kalender Gregorian, apa pun kalender yang ada dalam cakupan.
+
+@ 0 6 0 123a5ecfdaddf4a01747ca5eeb988b6d
++       Sebuah `Date.Endianness`, salah satu dari empat bagian yang disusun oleh
++       `Timestamp.dateShowable`, `Anniversary.showable`, dan `Timestamp.monthShowable` menjadi
++       sebuah tampilan. Diimpor berdasarkan nama, atau digabungkan oleh given `dateFormats`.
++   entry .bigEndian   tahun, bulan, hari
++   entry .littleEndian   hari, bulan, tahun
++   entry .middleEndian   bulan, hari, tahun
+
+@ 0 40 0 11b46222a1df4bc71c48db7fabfee185
++           Kebijakan dengan satu metode, `#round(year)`, yaitu tanggal yang digunakan ketika
++           `(Feb - 29)(year)` tidak ada. Tiga kebijakan standar ada di `nonexistentLeapDays`, dan
++           tidak ada bawaan.
++       entry #round   tanggal yang menggantikan 29 Februari pada tahun yang tidak memilikinya
++     entry .apply   `Anniversary(month, day)`: anniversary dari bagian-bagiannya
++     entry .inspectable   tanggal tanpa tahun ISO 8601, `--03-14`, tanpa membutuhkan konteks
++     entry .showable   `14 March` atau `March 14`, dari `Date.Endianness`, `Months` dan `Date.Separation` dalam cakupan
++   entry .day   hari dari sebuah `Anniversary`
++   entry .month   bulan dari sebuah `Anniversary`
++   entry .apply   `year()`, `day()` dan `days()` membaca angkanya; `anniversary(year)` adalah tanggalnya pada tahun itu
++       Empat ekstensi dengan nama yang sama: pada `Year` dan `Day` (dengan nama target
++       `yearValue` dan `dayValue`), `Int` yang mendasarinya; pada `WorkingDays`, jumlahnya; dan
++       pada `Anniversary`, tanggal pada tahun yang diberikan, melalui `RomanCalendar` dan
++       `Anniversary.NonexistentLeapDay` dalam cakupan.
++   entry .tzInterpolator   makro di balik `tz"…"`: `Timezone` yang namanya dikenal oleh `java.time`
++       Menolak literal dengan substitusi, dan nama yang ditolak oleh `ZoneId.of`, sebagai
++       _`name` is not a valid timezone identifier_.
++   entry .tsInterpolator   makro di balik `ts"…"`: tahun, bulan, tanggal, timestamp atau moment sesuai presisi literal
++       Mengurai ISO 8601 kanonis (tahun empat digit, lalu bulan, hari, waktu, pecahan dan zona
++       yang opsional) atau RFC 1123, memvalidasi tanggal terhadap kalender Gregorian dan waktu
++       terhadap jam, lalu men-splice nilai yang tipenya sesuai dengan presisi; detik kabisat
++       `:60` di-splice sebagai `Moment` pada `:59` dengan `leap = Leap.Inserted`.
++   entry .durInterpolator   makro di balik `dur"…"`: durasi ISO 8601 sebagai `Timespan`
++   entry .recInterpolator   makro di balik `rec"…"`: interval berulang ISO 8601 sebagai `Recurrence`
++       Memecah literal pada `/` menjadi jumlah pengulangan, awal (diurai seperti `ts"…"`) dan
++       periode (diurai seperti `dur"…"`), menggarisbawahi segmen yang gagal, lalu men-splice
++       sebuah `Recurrence` yang tipe awalnya mengikuti presisi literal.
++   entry .parseDuration   parser durasi ISO 8601 yang dipakai bersama oleh `dur"…"` dan dekoder `Timespan`
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]`, dengan setidaknya satu komponen, sebagai tuple berisi
++       tahun, bulan, pekan, hari, jam, menit dan detik (pecahan), atau sebuah pesan.
++   entry .monthstampMinus   makro di balik `2024-Jan-15`: tanggal yang divalidasi saat kode dikompilasi
++       Mengikuti operan yang di-inline sampai ke literalnya, mengidentifikasi `RomanCalendar`
++       dalam cakupan sebagai salah satu kalender standar (melalui alias lokal jika perlu),
++       memvalidasi tanggal, lalu men-splice `Date.julianDay(n)`. Tahun, bulan atau hari yang
++       bukan literal, atau kalender yang tidak dikenali, menghentikan proses dengan pesan yang
++       menyatakannya dan menunjuk ke `jdn` milik kalender tersebut.
++   entry .validTime   makro di balik `7.25.am` dan `7.25.pm`: `Clockface` dari sebuah literal
++       Mensyaratkan tepat dua digit menit, menit di bawah 60 dan jam paling banyak 12, masing-masing
++       dengan galatnya sendiri, dan menambahkan dua belas jam untuk `pm` (dan untuk `12.xx.am`,
++       tidak ada untuk `12.xx.pm`, agar tengah hari dan tengah malam keluar dengan benar).
++   entry .englishOrdinal   `1st`, `2nd`, `3rd`, `4th`, `11th`, `21st`: sufiks yang digunakan `Vernacular` bahasa Inggris
+
+@ 0 49 0 0de3080c49ff2e4110f7240104fbc09f
++         Tipe opaque `Timestamp = Long`, dikemas sebagai nomor hari Julian dikali jumlah milidetik
++         dalam sehari, ditambah milidetik dalam hari itu; `Form` adalah presisi fantomnya.
++         `Timestamp(date, time)` membuatnya.
++     entry .apply   `Timestamp(date, time)`: timestamp dari sebuah tanggal dan clockface
++     entry .inspectable   `2023-05-28T14:30:59`: ISO 8601 dalam kalender Gregorian, tanpa membutuhkan konteks
++         Juga mencakup `Date` dan `Monthstamp`, yang menampilkan waktu dalam hari yang dinolkan;
++         milidetik hanya muncul jika tidak nol.
++     entry .timestampShowable   `time, date`, dari `Clockface is Showable` dan `Date is Showable` dalam cakupan
++     entry .timestampSubtractable   `timestamp - timestamp`: `Timespan` berisi hari, jam, menit dan detik
++         Selisih sipil, dengan pembagian terpotong, tanpa kalender; tipenya adalah `.Difference`.
++     entry .timestampDecodable   `t"2024-01-15T14:30:59".as[Timestamp]`, memunculkan `Timestamp.Error`
++         Membaca `yyyy-MM-dd` lalu spasi atau `T` lalu `HH:mm:ss`, dalam kalender Gregorian,
++         dengan alasan `BadFormat` untuk bentuk lain, `BadNumber` untuk field yang bukan bilangan
++         bulat dan `BadTime` untuk tanggal atau waktu di luar rentang.
++     entry .dateUnderlying   mendeklarasikan representasi `Date` setelah erasure, `Long`
++     entry .dateSubtractable   `date - date`: jumlah hari utuh di antaranya, sebagai `Quanta[Days[1]]`
++     entry .dateSubtractable2   `date - days`: tanggal yang sejumlah `Quanta[Days[1]]` lebih awal
++     entry .dateAddable   `date + days`: tanggal yang sejumlah `Quanta[Days[1]]` lebih akhir
++     entry .dateAddable2   `days + date`: sama, dengan operan dibalik
++     entry .dateShowable   `date.show` dari `Date.Endianness`, `Date.Numerics`, `Date.Separation` dan `Years` dalam cakupan
++         Membaca field dalam kalender Gregorian kalender apa pun yang ada dalam cakupan,
++         mengurutkannya menurut endianness, memberi padding pada bulan dan hari di bawah
++         `FixedWidth` dan memotong tahun menjadi dua digit di bawah `TwoDigitYear`, lalu
++         menggabungkannya dengan pemisah. Given `dateFormats` membundel keempatnya.
++     entry .dateDecoder   `t"2011-12-13".as[Date]`: `year-month-day` berupa digit, memunculkan `Moment.Error`
++         Dipotong pada `-` menjadi tiga bilangan bulat dan dibangun dalam kalender Gregorian;
++         bulan dan hari boleh satu atau dua digit. Teks dengan bentuk lain memunculkan
++         `Moment.Error(_.Format(…))`, dan bulan atau hari di luar rentang memunculkan
++         `Moment.Error(_.Unknown(…))` atau `_.Invalid(…)`.
++     entry .dateEncodable   `date.encode`: `2024-01-15`, dalam `RomanCalendar` dalam cakupan
++     entry .dateOrderable   `<`, `<=`, `>`, `>=` di antara tanggal
++     entry .dateComparable   mengurutkan tanggal berdasarkan nomor hari Julian-nya
++     entry .timestampOrderable   `<`, `<=`, `>`, `>=` di antara timestamp
++         `Self` milik `Orderable` bersifat invarian, sehingga `Date` dan `Timestamp` masing-masing
++         membutuhkan instans meskipun perbandingannya sama.
++     entry .timestampComparable   mengurutkan timestamp pada kisi milidetik
++     entry .dateWorkingDays   `date + WorkingDays(n)`: hari kerja yang berjarak `n` hari kerja ke depan
++         Membutuhkan `Holidays` dan `Hebdomad`. Bergerak maju melewati hari akhir pekan dan hari
++         libur, mendarat pada hari kerja bahkan untuk `WorkingDays(0)`.
++     entry .dateWorkingDaysSubtractable   `date - WorkingDays(n)`: hari kerja yang berjarak `n` hari kerja ke belakang
++     entry .monthShowable   `monthstamp.show`: bulan dan tahun dari `Months`, `Date.Separation`, `Date.Endianness` dan `Years` dalam cakupan
++         `2024/Jan` di bawah `LittleEndian`, selain itu `Jan/2024`, dengan pemisah di antaranya.
++     entry .monthstampSubtractable   saksi tipe hasil untuk `monthstamp - day`: sebuah `Date`
++         Ekspansi operator selalu mengambil jalur inline `.monthstampSubtraction`, yang memeriksa
++         tanggal saat kode dikompilasi; `subtract` ini hanya dicapai melalui panggilan langsung,
++         dan hari yang tidak dimiliki bulan itu merupakan cacat di sana.
++     entry .monthstampSubtraction   operator inline di balik `2024-Jan-15`: `Monthstamp.MonthstampSubtraction`
++     entry .monthstampAddable   `monthstamp + span`: bulan dan tahun utuh dari sebuah `Timespan` ditambahkan, tetap berpresisi bulan
++     entry .monthstampTimespanSubtractable   `monthstamp - span`: bulan dan tahun utuh dari sebuah `Timespan` dikurangkan
++     entry .Error   dimunculkan oleh `t"…".as[Timestamp]` untuk teks yang bukan timestamp
+
+@ 0 13 0 174a4c9b27dc900a1d610b84fa1277b4
++           `Iso8601` dan `Rfc1123` meng-extend-nya, masing-masing dengan tipe `#Issue`-nya sendiri
++           yang menyatakan apa yang diharapkan parser; `Moment.Error(_.Format(text, format,
++           offset)(issue))` melaporkan kesalahan terhadapnya.
++       entry #name   nama format: `ISO 8601`, `RFC 1123`
++       entry #Issue   tipe keberatan format, yang harus `Communicable`
++     entry .Endianness   urutan field sebuah tanggal: `BigEndian`, `LittleEndian` atau `MiddleEndian`
++         `BigEndian` adalah tahun, bulan, hari (ISO 8601); `LittleEndian` hari, bulan, tahun (Eropa);
++         `MiddleEndian` bulan, hari, tahun (Amerika Serikat). Salah satu dari empat given yang
++         dibutuhkan oleh perenderan tanggal tersusun, diimpor dari `dateEndianness` atau dibundel oleh
++         `dateFormats`; `Anniversary` dan `Monthstamp` juga membacanya, dengan memperlakukan apa pun
++         selain `LittleEndian` sebagai bulan terlebih dahulu.
++     entry .Numerics   apakah bulan dan hari pada tanggal yang ditampilkan diberi padding: `FixedWidth` atau `VariableWidth`
++     entry .Separation   teks di antara field-field tanggal yang ditampilkan
+
+@ 0 6 0 0b8ec340aca80e251408157ab60a2830
++       Aritmetika dalam bulan dan tahun utuh menjaga hasilnya tetap berpresisi bulan:
++       `(2024 - Nov) + 3*Month` adalah `2025 - Feb`, `(2024 - Jun) + 1*Year` adalah `2025 - Jun`,
++       dan mengurangkan sebuah `Timespan` mundur dengan cara yang sama; hari, jam dan komponen
++       yang lebih halus dari rentang itu diabaikan. Sebuah monthstamp ditampilkan (dengan
++       `Months`, `Date.Separation`, `Date.Endianness` dan `Years` dalam cakupan) sebagai `Mar.2024`
++       atau `2024.Mar`, menurut endianness. Given-given ini berada bersama given milik
++       `Timestamp`, dalam cakupan implisit tipe yang mendasarinya.
+
+% 0 1 0 0c5e847ecca1159001399859f442dacd
+
+% 0 1 0 0b4c4fdc0bd8ce641dee12c961389f80
+
+@ 0 6 0 0f67baed2b58340d0dd2af86ab18c3c0
++       `WeekdayOrdinal(weekday, ordinal = Unset)` adalah satu elemen dari `Rrule#byDay`. Hari tanpa
++       ordinal (`WeekdayOrdinal(Tue)`, `TU` dalam RFC 5545) memilih setiap hari Selasa dalam
++       periode; dengan ordinal ia memilih satu — `WeekdayOrdinal(Mon, 3)` adalah Senin ketiga
++       (`3MO`) dan `WeekdayOrdinal(Fri, -1)` adalah Jumat terakhir (`-1FR`), dihitung mundur dari
++       akhir. Ordinal hanya bermakna di bawah `Rrule.Frequency.Monthly` dan `Rrule.Frequency.Yearly`; di bawah
++       `Weekly` dan `Daily` hari berfungsi sebagai filter dan ordinalnya diabaikan.
+
+% 0 1 0 0ce1cd16dc26eb6a0d0f10de5e540211
+
+@ 0 8 0 05324c190241f72c0b78c7cfba3cdc0c
++       Sebuah `Rrule[point]` adalah aturan recurrence dan `DTSTART`-nya sebagai satu nilai: `start`,
++       `Rrule.Frequency` (`Secondly` hingga `Yearly`), `interval`, sebuah batas (`count` atau `until`), dan
++       field `by*` yang memilih di dalam setiap periode — `byMonth`, `byWeekNo`, `byYearDay`,
++       `byMonthDay`, `byDay`, `byHour`, `byMinute`, `bySecond` dan `bySetPos` — ditambah
++       `weekStart` yang menjadi acuan penyelarasan periode `Weekly`. Setiap periode
++       `frequency`×`interval` diekspansi, field `by*` memilih kandidatnya, dan `bySetPos` memilih di
++       antaranya berdasarkan posisi. Pola-pola yang tidak dapat diungkapkan oleh `Recurrence`
++       berinterval tetap — Jumat terakhir, Kamis keempat bulan November, setiap hari kerja — adalah
++       aturan.
+
+% 0 1 0 156e57acc9df288f10cda077c17e4094
+
+% 0 1 0 13c13d2a373edfe11b1510b4882680de
+
+% 0 1 0 1e9ba39909b9ea0b1779040b83c4fef3
+
+% 0 1 0 1bc390ed2e2d1a0b137816536f3157da
+
+% 0 1 0 1447a3a4945dd9d41a9d4d52d2727943
+
+% 0 1 0 0ed09de7f83994201166b89b0d3e7362
+
+% 0 1 0 181d977ae2085f00069b9c11f915779b
+
+% 0 1 0 11a1a744f8710327170dbacada1e5c90
+
+@ 0 6 0 05a7be437e89e58c1e84ca82ba572293
++   entry .Frequency   irama sebuah `Rrule`: `Secondly` hingga `Yearly`
++       `FREQ` dari RFC 5545: `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` atau
++       `Yearly`, yang dikalikan oleh `interval` aturan itu, sehingga `Rrule.Frequency.Weekly` dengan
++       `interval = 2` berarti setiap dua minggu sekali. Aturan atas `Date` menggunakan `Daily` ke atas;
++       frekuensi sub-hari berlaku untuk aturan atas `Timestamp`, tempat `byHour` dan `byMinute`
++       berekspansi di dalam satu hari.
+
+@ 0 5 0 1cc012279fecc0df1e8154ed5ec4da3e
++ entry .TimeUnit   tujuh satuan untuk menghitung durasi atau frekuensi, dari yang paling kasar
++     Sebuah enum: `Years`, `Months`, `Weeks`, `Days`, `Hours`, `Minutes`, `Seconds`. Sebuah
++     `Vernacular` menamainya dalam bahasanya — `Vernacular.components(span)` adalah rentang waktu
++     sebagai pasangan `(count, unit)`, dan `Vernacular.unitOf(frequency)` adalah satuan
++     pengulangan `Rrule.Frequency` dari sebuah `Rrule`.
+
+% 0 1 0 1cd3a5ecc6314fd312b60c54907e37f9
+
+@ 0 25 0 1a4078f9f05870b91b7550129085d908
++   entry .components   komponen tak-nol sebuah rentang waktu sebagai pasangan `(count, TimeUnit)`, dari yang paling kasar
++   entry .unitOf   `TimeUnit` tempat sebuah `Rrule.Frequency` berulang: `Monthly` adalah `Months`
++   entry .english   vernakular bahasa Inggris: _every year on the 4th Thursday of November_
++   entry .french   vernakular bahasa Prancis: _tous les mois le 3e lundi_
++   entry .german   vernakular bahasa Jerman: _jeden Monat am 3. Montag_
++   entry .spanish   vernakular bahasa Spanyol: _cada mes el tercer lunes_
++   entry #units   bilangan beserta nama tunggal atau jamak satuannya, _1 month_, _3 months_
++   entry #conjunction   kata yang menggabungkan dua butir terakhir sebuah daftar: _and_
++   entry #position   posisi ordinal, dengan nilai negatif dihitung dari akhir: _3rd_, _last_, _2nd-to-last_
++   entry #justNow   deskripsi rentang waktu kosong: _just now_
++   entry #future   membungkus rentang positif sebagai waktu yang akan datang: _in 18 minutes_
++   entry #past   membungkus rentang negatif sebagai waktu yang telah lalu: _8 minutes ago_
++   entry #everyDuration   irama sebuah `Recurrence`: _every 2 weeks_
++   entry #everyUnit   irama sebuah `Rrule`: _every month_, _every 3 days_
++   entry #times   jumlah pengulangan: _, 5 times_
++   entry #from   awal sebuah pengulangan: _from 2024-01-01_
++   entry #onDays   klausa `byDay` dari pasangan `(ordinal, weekday name)`: _on the 3rd Monday_
++   entry #onMonthDays   klausa `byMonthDay`: _on the 1st and last day_
++   entry #inMonths   klausa `byMonth`: _in November_, atau _of November_ setelah klausa hari
++   entry #takingPositions   klausa `bySetPos`: _taking the last_
++   entry #relativeTimespan   rentang waktu relatif terhadap sekarang, maju atau mundur menurut tandanya; rakitan bersama
++       _in 18 minutes_ untuk rentang positif, _8 minutes ago_ untuk rentang negatif, `#justNow`
++       untuk rentang kosong; inilah yang dipanggil oleh
++       `timespanFormats.englishRelativeTimespan`.
++   entry #recurrence   deskripsi pengulangan ISO 8601: irama, jumlah, dan awal
++       `recurrence(period, repetitions, start)`, dengan awal yang sudah ditampilkan sebagai teks:
+
+@ 0 5 0 1d6f37fe5789fa7e10c6c2b457939bb1
++ entry .Years   cara tahun ditulis dalam tanggal: dua digit atau empat
++     Enum dari `TwoDigitYear` dan `FullYear`, pilihan yang diambil dari cakupan oleh `Showable`
++     milik `Date` dan `Monthstamp`. `yearFormats.fullYears` dan `yearFormats.twoDigitsYears`
++     adalah given-nya, diimpor berdasarkan nama; `2024 - Mar` ditampilkan sebagai `Mar.2024` di
++     bawah yang satu dan `Mar.24` di bawah yang lain (dengan `Months`, `Date.Separation` dan
++     `Date.Endianness` juga dalam cakupan).

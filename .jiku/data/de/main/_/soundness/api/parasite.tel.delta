@@ -1,5 +1,27 @@
 jiku 2 language
 
+@ 0 13 0 141fe535de418745069afee1b3a0a40d
++     - `parasite.core` — alles Plattformneutrale: `supervise`, `async`, `task`, `daemon`,
++       `Task`, `Promise`, `Monitor`, `Worker`, `Probate`, `Timeout`, `Tenacity`, `retry`, die
++       Givens `threads`, `probates`, `retryTenacities`, `supervisors` und `unsupervised`, der
++       `Supervisor.Platform`, der `Supervisor.Javascript` und der abstrakte `Supervisor.Pooling`
++       sowie die `Vm`-Abfangpunkte `Shutdown` und `Fault` (die eine JVM brauchen, um
++       auszulösen).
++     - `parasite.core` auf der JVM fügt `Supervisor.Virtual` (virtuelle Threads von Loom),
++       `Supervisor.Adaptive` (virtuell, wo die JVM sie hat, sonst Plattform) und
++       `Supervisor.Pooled` (ein Pool von Trägern auf virtuellen Threads) hinzu.
++     - `parasite.core` unter Scala Native deklariert dieselben drei Namen über
++       Plattform-Threads, da Native kein Loom hat: `Supervisor.Virtual` und
++       `Supervisor.Adaptive` forken Plattform-Threads, und `Supervisor.Pooled` hält sie in einem
++       Pool, wo Pooling am meisten spart.
++     - `parasite.jvm` — `GarbageCollection` (`Vm.intercept[GarbageCollection]`) und `Heap`,
++       über den Management-Beans der JVM.
+
+@ 0 3 0 1e196af956eaf6af0e2f16394a83bfbd
++     Unter `Supervisor.Javascript` endet ein Snooze sofort, da Verzögern, ohne die Event-Loop zu
++     blockieren, unmöglich ist. Ein *Snooze* ist die Schlummertaste des Weckers, die ein
++     zweiter Alarm abkürzen kann; einen `sleep` schläft man durch.
+
 @ 0 28 0 0a8c27b674676fc01ec1668747a8cf2f
 +   entry #promise   das Promise, das mit dem Ergebnis des Rumpfs erfüllt wird, wenn der Worker endet
 +   entry #chain   die Startstelle dieses Workers, gefolgt von den Codepoints seiner Vorfahren
@@ -38,6 +60,142 @@ jiku 2 language
 +       sie war, daher ist der statische Fehler nur `Async.Error`; das typisierte Warten ist
 +       `Task#await`, das über `#deliver` geht. Braucht einen `Monitor` und eine
 
+@ 0 6 0 08d14d2d3d41859e01a1f4ef4709fbae
++       Jede Art, auf die ein Strang *anhalten* kann, läuft über seinen Supervisor, daher ist ein
++       Supervisor die ganze Nahtstelle zur Plattform: Ein Backend für ein anderes
++       Ausführungsmodell — etwa eine Event-Loop über WASI-Waitable-Sets — ist eine
++       `Supervisor`-Implementierung, die durch ein `Threading`-Given gewählt wird, und nichts
++       sonst in parasite berührt die Plattform. Die bereitgestellten Implementierungen sind
++       `Supervisor.Platform`, `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled` und
++       `Supervisor.Javascript`, jede der Wert, den ein `threads`-Given herausgibt.
+
+@ 0 11 0 03dd46c52e5775bc0efa1a7787addbe8
++   entry #name   der Name des Supervisors, das erste Segment jedes `Monitor#stack` darunter: `virtual`, `platform`, …
++   entry #fork   startet einen Block auf einem neuen Strang, mit einem Thunk, der bei Bedarf den Namen des Strangs berechnet
++       Der Name ist ein Thunk, weil die Berechnung des `stack` eines Workers die ganze
++       Elternkette durchläuft, und `Supervisor.Virtual` wertet ihn nie aus;
++       `Supervisor.Platform` setzt ihn als Namen des Threads.
++   entry #strand   die Identität des aufrufenden Strangs, als Wartender, den ein späteres `Strand#unpark` freigeben kann
++   entry #park   hält den aufrufenden Strang an, bis er freigegeben wird oder eine Frist abläuft
++       `park(blocker)` wartet auf ein `unpark`; `park(blocker, deadline)` kehrt auch zurück,
++       wenn die Frist (auf Basis von `System.nanoTime`) abläuft. Beide können unecht
++       zurückkehren.
++   entry #sleep   hält den aufrufenden Strang für eine Anzahl von Nanosekunden an, ohne Weckkanal
++   entry #interrupted   prüft und löscht den Abbruch-Unterbrechungsstatus des aufrufenden Strangs
+
+@ 0 5 0 19a5ca837d97ca9d0545c30da7f4627e
++   entry .Platform   führt jede Aufgabe auf einem neuen Plattform-Thread aus
++       `Supervisor.Platform.fork` startet einen `java.lang.Thread` pro Aufgabe, benannt nach dem
++       Stack des Workers. Heißt `platform`; gewählt durch `threads.platformThreads`, und der
++       Supervisor hinter `supervisors.globalSupervisor` und `unsupervised.orphanMonitor`. Unter
++       Scala Native forken auch `Supervisor.Virtual` und `Supervisor.Adaptive` über ihn.
+
+@ 0 7 0 1e7f93f42f4c42e90fe8c74c62a252d2
++   entry .Virtual   führt jede Aufgabe auf einem virtuellen Thread (JVM) oder einem Plattform-Thread (Native) aus
++       Auf der JVM ist `fork` `Thread.ofVirtual().start(…)`: ein virtueller Thread von Loom,
++       billig genug, um in großer Zahl gestartet zu werden, der Java 21 braucht und auf einer
++       älteren JVM zur Laufzeit mit `UnsupportedOperationException` scheitert. Unter Scala
++       Native, wo es kein Loom gibt, existiert das Objekt unter demselben Namen und forkt einen
++       Plattform-Thread, sodass für `threads.virtualThreads` geschriebener Code
++       quelltextkompatibel ist: Die Anforderung lautet auf billige Nebenläufigkeit und wird mit
++       der billigsten verfügbaren erfüllt. Heißt `virtual`.
+
+@ 0 7 0 1bcb19a382c9eefc1f085b30bb6ec8ac
++   entry .Adaptive   virtuelle Threads, wo die JVM sie hat, sonst Plattform-Threads
++       Prüft auf der JVM einmal mit einem virtuellen Thread, der nichts tut, und forkt danach über
++       `Supervisor.Virtual`, wenn das gelang, und über `Supervisor.Platform`, wenn es
++       `UnsupportedOperationException` warf; nur dieses deterministische Ergebnis wird
++       zwischengespeichert, sodass ein vorübergehendes Scheitern den Prozess nicht auf
++       Plattform-Threads festlegen kann. Das, was eine Anwendung, die ihre JVM nicht vorgeben
++       kann, über `threads.adaptiveThreads` verwenden sollte. Unter Scala Native forkt er
++       Plattform-Threads, genau wie es eine JVM vor Loom täte. Heißt `adaptive`.
+
+@ 0 7 0 0f244a587c6cde6719b95dca97af8838
++   entry .Pooled   führt Aufgaben auf einem Pool wiederverwendbarer Trägerthreads aus
++       Die `Supervisor.Pooling`-Instanz, gewählt durch `threads.pooledThreads`. Auf der JVM sind
++       seine Träger virtuelle Threads, sodass eine Aufgabe, die ihren Träger blockiert, nicht mehr
++       kostet als ein geparkter virtueller Thread; unter Scala Native sind es Plattform-Threads,
++       wo die Wiederverwendung eines Threads über Aufgaben hinweg der einzige Weg ist, wie eine
++       Aufgabe weniger kosten kann als ein Threadstart, sodass die Ersparnis noch größer ist, und
++       eine Aufgabe, die blockiert, hält einen Plattform-Thread, bis sie fortfährt. Heißt
++       `pooled`.
+
+@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
++   entry .Pooling   ein Supervisor, der Aufgaben an untätige Trägerthreads übergibt, statt pro Aufgabe einen zu starten
++     detail
++         `fork` übergibt die Aufgabe an einen untätigen Träger, wenn einer wartet, und startet nur
++         dann einen frischen Träger, wenn keiner wartet; ein Träger, der eine Aufgabe beendet,
++         parkt sich für die nächste auf der Liste der Untätigen. Die Übergabe kostet einige hundert
++         Nanosekunden, wo ein Threadstart und das Warten darauf einige Mikrosekunden kosten, sodass
++         feingranulare Auffächerung — eine Aufgabe pro Element, ein Starten und Warten in einer
++         Schleife — nicht länger von der Threaderzeugung beherrscht wird.
+
+@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
++         Der Pool verhungert nie: Eine Aufgabe, die blockiert, durch `park` oder auf jede andere
++         Weise (JDK-I/O, `Thread.sleep`, ein `synchronized`-Block), behält ihren Träger, und das
++         nächste `fork` startet einen weiteren, sodass der schlimmste Fall genau ein Thread pro
++         Aufgabe ist, ohne feste Größe, ohne Warteschlange, in der Aufgaben warten, und ohne
++         Ausgleichslogik. Untätige Träger über `idleLimit` (standardmäßig 256) treten in den
++         Ruhestand, was den Speicher des Pools nach einem Schub begrenzt.
+
+@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
++         Abbruch ist ein Handshake: Jeder Aufgabeneintrag führt eine kleine Zustandsmaschine aus,
++         sodass eine auf eine Aufgabe gerichtete Unterbrechung zugestellt wird, während sie
++         eingehängt ist, oder bis zu ihrem Einhängen aufgeschoben wird, und nie an die Aufgabe
++         durchsickert, die als nächste auf demselben Träger läuft. Die Kosten sind, dass eine
++         Aufgabe keinen eigenen Thread hat — Thread-Locals bleiben über die Aufgaben bestehen, die
++         ein Träger ausführt, und ein Thread-Dump zeigt Träger, wo `Monitor#stack` Aufgaben zeigt —
++         und dass ein auf einer Aufgabe gesetzter Thread-Kontext-Classloader von der nächsten
++         gesehen werden kann, daher sollte Code, der Klassen oder Ressourcen lädt, von einem
++         bekannten Classloader statt von dem des Threads ausgehen. `Thread.currentThread` einer
++         Aufgabe ist für ihre Dauer stabil.
+
+@ 0 11 0 1f945e3ab80281c314b8ad5cd1e7ae0b
++         Unterklassen liefern `spawn` (wie ein Trägerthread gestartet wird) und können
++         `idleLimit` überschreiben; `Supervisor.Pooled` ist die Instanz für jede Plattform.
++     refer parasite.Supervisor.Pooled
++     refer parasite.threads
++     entry #active   die Anzahl der Träger, die gerade eine Aufgabe ausführen
++         Ein ruhender Pool hat keinen; einer, der nicht in diesen Zustand zurückkehrt, hat eine
++         Aufgabe, die nie geendet hat.
++     entry #idling   die Anzahl der Träger, die geparkt auf eine Aufgabe warten
++     entry #fork   übergibt den Block an einen untätigen Träger oder startet einen neuen
++     entry #strand   der Strang des aufrufenden Trägers, wenn der Aufrufer ein Träger ist, sonst der des aktuellen Threads
++     entry #park   wartet kurz aktiv und parkt dann den aufrufenden Träger, unter Beachtung einer Erlaubnis, die ein früheres Unpark hinterlassen hat
+
+@ 0 9 0 0e9bf27219c7575c12668850bc28e033
++   entry .Javascript   das einthreadige, eager Modell für die Event-Loop von JavaScript
++       Jede geforkte Aufgabe läuft zur `fork`-Zeit bis zum Ende, auf dem aufrufenden Strang,
++       sodass jedes Promise, das eine solche Aufgabe erfüllt, bereits vollständig ist, bevor
++       jemand darauf warten kann, und Parken nie nötig ist. Das ist das Modell für eine
++       Event-Loop, die kein Primitiv zum Blockieren und Fortsetzen hat, obwohl es auf jeder
++       Plattform gleich läuft. Seine Grenze ist einthreadige strukturierte Nebenläufigkeit: keine
++       Parallelität und keine Verschränkung, daher löst das Warten auf ein Promise, das keine
++       beendete Aufgabe erfüllt hat — ein Warten, das nie enden könnte —, eine Panic aus, statt zu
++       verklemmen, `sleep` und `snooze` enden sofort, und `interrupted()` ist immer `false`.
++       Heißt `javascript`; gewählt durch `threads.javascriptThreads`.
+
+% 0 5 0 17a771a226aab7a202c2eb765d82b8a9
+
+% 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
+
+@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
++ entry .ThreadSupervisor   die threadbasierten Anhalte-Primitive, die jeder JVM- und Native-Supervisor teilt
++     Ein `Supervisor`, dessen `strand()` der aktuelle `Thread`, als `Strand.Threaded` umhüllt,
++     ist, dessen `park` `LockSupport.park` und `parkNanos` ist, dessen `interrupted()`
++     `Thread.interrupted()` ist und dessen `sleep` wiederholt bis zu seiner Frist parkt — da
++     `parkNanos` früh zurückkehren kann, unecht oder wegen einer Erlaubnis, die ein früheres
++     `unpark` hinterlassen hat — und nur dann früher aufhört, wenn der Thread unterbrochen
++     wird. Nur `name` und `fork` bleiben einer Unterklasse überlassen. Nicht in das
++     `soundness`-Umbrella exportiert: Ein eigener threadbasierter Supervisor erweitert
++     `parasite.ThreadSupervisor`.
+
+@ 0 4 0 098497949e6ecc8a14f0794f99bd12d5
++   entry .Eager   der Strang einer Aufgabe, die bei ihrem Fork bis zum Ende lief, unter `Supervisor.Javascript`
++       Unterbrechen, Warten und Freigeben tun nichts: Durch Konstruktion läuft nichts, das
++       abgebrochen, erwartet oder geweckt werden könnte.
++   entry .Threaded   ein Strang über einem `java.lang.Thread`
+
 @ 0 5 0 1dc17da76005e2130e67395d49b65b6a
 +       Aufgaben lassen sich zusammensetzen: `map` und `bind` leiten eine Aufgabe aus einer anderen
 +       ab, `sequence` einer `List[Task[result]]` ist eine Aufgabe mit allen ihren Ergebnissen in
@@ -65,3 +223,35 @@ jiku 2 language
 +       Reihenfolge der Ergebnisse sagt also nichts über die Reihenfolge des Abschlusses aus, denn
 +       die Aufgaben laufen bereits parallel. Ein abgebrochenes oder gescheitertes Element löst beim
 +       `await` der Sequenz aus. Braucht einen `Monitor` und eine `Probate.Shared`.
+
+@ 0 11 0 126f6430a51718fb1f7969f991c22792
++   entry .platformThreads   jede Aufgabe auf einem neuen Plattform-Thread: `Supervisor.Platform`
++   entry .virtualThreads   jede Aufgabe auf einem virtuellen Thread: `Supervisor.Virtual`
++       Braucht Java 21 und scheitert auf einer älteren JVM zur Laufzeit; forkt auf Scala Native,
++       wo es kein Loom gibt, Plattform-Threads.
++   entry .adaptiveThreads   virtuelle Threads, wo die JVM sie hat, sonst Plattform-Threads: `Supervisor.Adaptive`
++   entry .pooledThreads   Aufgaben auf wiederverwendbaren Trägerthreads: `Supervisor.Pooled`
++       Für feingranulare Auffächerung, bei der ein Thread-Start pro Aufgabe dominieren würde; eine
++       Aufgabe hat keinen eigenen Thread, daher bleiben Thread-Locals über die Aufgaben hinweg
++       bestehen, die ein Träger ausführt.
++   entry .javascriptThreads   Aufgaben laufen eager bei ihrem Fork, auf einem Strang: `Supervisor.Javascript`
++       Das Modell für Scala.js, mit den Grenzen eines einzigen Strangs: keine Verschränkung,
++       sofortiges Schlafen und eine Panic bei einem Warten, das keine abgeschlossene Aufgabe je
++       beenden könnte.
+
+@ 0 4 0 1e61f6cdca4f9d4701614c4bc81fce76
++       Ein Objekt, das `globalSupervisor` enthält, ein `Supervisor`-Given für Code, der direkt
++       einen Supervisor-Wert statt eines `Threading` braucht. Seine Givens sind Capabilities,
++       daher deklariert eine öffentliche Definition, die eines erreicht, `uses
++       parasite.supervisors`.
++   entry .globalSupervisor   `Supervisor.Platform`, als `Supervisor`-Given
+
+@ 0 4 0 12be2c833083eec21fd24db173821dfc
++       Ein bewusster, explizit importierter Notausgang für Aufrufstellen (Daemon-Lebenszyklen,
++       Wartevorgänge über die Lebensdauer des Prozesses), an denen kein
++       Überwachungs-Geltungsbereich existieren kann: `orphanMonitor` ist ein `Root` über
++       `Supervisor.Platform`, der den aufrufenden Plattform-Thread parkt und nichts überwacht.
++       Bevorzugen Sie `supervise` überall, wo der blockierende Bereich bereits abgegrenzt ist.
+
+@ 0 1 0 10fb16dbd6ac12af164be22c901d3f9f
++   entry .orphanMonitor   ein Wurzel-`Monitor` ohne Geltungsbereich, über `Supervisor.Platform`

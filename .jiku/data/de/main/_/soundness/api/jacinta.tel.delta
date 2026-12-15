@@ -1,0 +1,175 @@
+jiku 2 language
+
+@ 0 7 0 084abd69a0e99f850c31206832f463d7
++     Über die Konvertierung hinaus bietet die Bibliothek `JsonPointer` (Pfade nach RFC 6901,
++     geschrieben mit `jp"…"`), Quellpositionen für jeden Wert, wenn `parsing.trackPositions` im
++     Geltungsbereich ist (`locate` und `locateKey`), dynamischen Feldzugriff (`json.name`),
++     freigeschaltet durch `dynamicAccess.dynamicJson` oder einen `dynamically[Json]`-Block, Lenses
++     und Optiken über Dokumente (`json.lens(_.a.b = …)`, mit `Each` und `Filter` aus dem Paket
++     `optics`), einen `Json.NumberMode`, der entscheidet, was aus einer Zahl wird, die für einen `Long`
++     oder `Double` zu lang ist, und `Json.Provider`, das ein JSON-Schema-Dokument beim Kompilieren
++     liest und aus passendem JSON typisierte Records liefert.
+
+@ 0 14 0 18ae128b9efe969b15649a859c2527bd
++     - `jacinta.core` — `Json` und alles oben Genannte; `JsonPointer`, `Json.NumberMode`, `Inlinable`,
++       die Interpolatoren `j"…"` und `jp"…"` sowie die Auswahlpakete `formatting`,
++       `numberModes`, `optionalityOptions`, `discriminables`, `dynamicAccess` und `conversions`.
++       Kompiliert für die JVM, Scala.js und Scala Native.
++     - `jacinta.schema` — `JsonSchema`, ein JSON-Schema-Dokument, das aus einem Scala-Typ
++       abgeleitet oder aus JSON gelesen wird, `verify`, das einen `Json` gegen das Schema eines
++       Typs prüft und ihn typisiert zurückgibt, sodass seine Felder mit Prüfung zur Kompilierzeit
++       navigiert werden, und die Annotation `@memo`.
++     - `jacinta.http` — nur JVM: die Pakete `postables`, `servables` und `construables`, die einen
++       `Json` als Request-Body vom Typ `application/json` senden, einen als Response ausliefern und
++       den JSON-Body einer API als `Json` lesen.
++     - `jacinta.time` — die Pakete `encodables`, `decodables` und `parsables`, die `Instant` und
++       `Duration` aus Aviation als ganze Zahlen von Millisekunden übertragen.
++     - `jacinta.staged` — `InlinableStager`, die Maschinerie zur Kompilierzeit, mit der ein vom
++       Benutzer geschriebenes `Inlinable` ausgewertet werden kann, während ein generierter Parser
++       eingesetzt wird; nichts darin wird von Hand aufgerufen.
+
+% 0 1 0 1c174a06f50eb4071ac26f5283fbc0a3
+
+@ 0 26 0 1257e4ec217f5de413a83b3f6931338d
++     entry .apply   eine Formatierung mit der gegebenen Einrückungseinheit und Wahl des abschließenden Zeilenumbruchs
++     entry #indent   die Leerraumeinheit je Verschachtelungsebene oder `Unset` für einzeilige Ausgabe
++     entry #trailingNewline   ob nach dem schließenden Zeichen ein Zeilenumbruch folgt
++   entry .JsonString   die Darstellung eines JSON-Strings im Baum: ein `String`
++   entry .JsonNumber   die Darstellungen einer JSON-Zahl im Baum: `Long`, `Double`, `Bcd` oder ein gepackter `Int`
++       Eine Zahl mit bis zu etwa fünfzehn Ziffern wird zu einem `Long` oder einem `Double` geparst;
++       eine längere wird unter dem Standard-`Json.NumberMode` zu einem `Bcd` (jede Ziffer bleibt
++       erhalten). Die `Int`-Form ist eine *gepackte* kleine BCD-Zahl aus bis zu sieben Nibbles,
++       keine ganze Zahl; deshalb erweitert `Json(int)` einen `Int` zu einem `Long`, statt ihn roh
++       zu speichern.
++   entry .JsonBoolean   die Darstellung eines JSON-Booleans im Baum: ein `Boolean`
++   entry .JsonNull   der Sentinel, der im Baum ein JSON-`null` darstellt, und sein Typ
++       Ein eigenes Objekt statt des JVM-`null`, damit ein explizites `null` in einem Dokument
++       von einem *abwesenden* Wert (`Unset`) getrennt bleibt, den ein fehlender Schlüssel liefert;
++       `Json.Ast.isNull` prüft darauf.
++   entry .JsonObject   die Darstellung eines Objekts im Baum: ein eingefrorenes `Array[Any]` aus abwechselnden Schlüsseln und Werten
++   entry .JsonArray   die Darstellungen eines Arrays im Baum: ein eingefrorenes `Array[Any]`, `Array[Long]` oder `Array[Int]`
++       Ein heterogenes Array ist ein `Array[Any]`, auf ungerade Länge aufgefüllt, damit es von
++       einem Objekt (stets gerade) unterscheidbar ist; ein Array nur aus Zahlen wird ungeboxt als
++       gepackte BCD-`Long`s oder -`Int`s gespeichert.
++   entry .aggregable   liest einen `Json` aus einem Stream von `Data`: das given hinter `source.read[Json]`
++       Die Instanz `Aggregable by Data`, die jede gestreamte Quelle — `Text`, `Data`, eine Datei,
++       einen Response-Body — zu einem `Json` parst. Sie braucht eine `Tactic[Parse.Error]`, die
++       bei fehlerhafter Eingabe mit Zeile und Spalte des Fehlers ausgelöst wird, und ein
++       `PositionTracking`: Mit `parsing.trackPositions` im Geltungsbereich werden die Positionen
++       jedes Werts für `locate` aufgezeichnet; der Standard zeichnet nichts auf und kostet nichts.
++       Ein einzelner Block im Speicher wird an Ort und Stelle geparst; ein Stream wird geparst,
++       während er eintrifft.
+
+@ 0 24 0 0e20afccdb1e5606069605c813290281
++     entry .name   der Name des Formats, `JSON`
++     entry .apply   umhüllt einen rohen Wert, der bereits in der Darstellung des Baums vorliegt, als `Ast`
++     entry .obj   ein Objektknoten aus parallelen Arrays von Schlüsseln und Werten, oder die Schlüssel und Werte eines Objektknotens
++         Zwei Überladungen. `Json.Ast.obj(keys, values)` baut einen Objektknoten aus parallelen
++         Arrays; die Erweiterung `node.obj` gibt die Schlüssel und Werte eines Objekts als zwei
++         parallele Arrays zurück und löst für jede andere Art `Json.Error` aus. Die Erweiterung
++         materialisiert zwei neue Arrays; für wenige Einträge sind `.objectKey` und
++         `.objectValue` vorzuziehen.
++     entry .arr   ein Array-Knoten aus seinen Elementen
++     entry .bcdArr   ein Array von Zahlen in der BCD-Form mit gepackten `Long`s
++     entry .smallBcdArr   ein Array von Zahlen in der BCD-Form mit gepackten `Int`s
++     entry .arrayPad   der Sentinel, der ein Array gerader Länge auffüllt, damit es von einem Objekt unterscheidbar ist
++         Nie Teil des sichtbaren Inhalts eines Arrays; `.arrayLength` schließt ihn aus.
++     entry .parse   parst einen Baum aus `Data` oder aus einem Iterator von `Data`-Blöcken
++         Vier Überladungen, jede nimmt den `Json.NumberMode` im Geltungsbereich und löst `Parse.Error`
++         aus: über einem einzelnen `Data` oder einem konsumierten `Iterator[Data]`, jeweils mit
++         oder ohne `holes`, das die Lückenmarkierungen des Interpolators `j"…"` zulässt. Der
++         zugrunde liegende Motor von `read[Json]`; öffentliches Lesen geht über die
++         `Aggregable`-Instanzen.
++     entry .parserAggregable   liest einen bloßen `Json.Ast` aus einem Stream von `Data` und löst `Parse.Error` aus
++     entry .showable   gibt einen Knoten als JSON-Text in der `Json.Formatting` im Geltungsbereich aus
++         Der einzige Serialisierer: `Json.showable` und `Json.emit` gehen beide über ihn. Zahlen
++         werden direkt aus ihren BCD-Nibbles geschrieben, sodass jede Ziffer erhalten bleibt, die
++         der Parser gesehen hat.
++     entry .inspectable   eine Debug-Ausgabe eines Knotens: sein kompakter Text, markiert mit `ᵃˢᵗ`
++         Unterscheidet einen bloßen Knoten von dem `Json`-Dokument, das ihn umhüllt.
++     entry .Out   der Writer, in den ein `Json.Printable` oder der Serialisierer schreibt: Text oder UTF-8-Bytes
+
+@ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
++   entry .NumberMode   was aus einer JSON-Zahl wird, die für den schnellen Pfad des Parsers zu lang ist
+
+% 1 1 0 02111145f2e99420098cb7c19b903ee9
+
+@ 0 3 0 0f74032edbd90c0808775e1563a65e87
++         Eine Zahl mit bis zu etwa fünfzehn Ziffern wird in jedem Modus gleich dekodiert, als
++         `Long` oder `Double`. Der Modus entscheidet über den Rest und ist ein Given, das durch den
++         namentlichen Import eines Members des Pakets `numberModes` gewählt wird; `.default` ist
++         `Full`.
+
+@ 0 8 0 01d4484cc45c1c8f140a40265a07ccb1
++         `Full` behält jede Ziffer und sammelt sie als binär kodierte Dezimalzahl (`Bcd`), zum
++         Preis einer Allokation für diese Zahl: der Standard, weil stillschweigend Ziffern zu
++         verlieren standardmäßig das Falsche ist. `Double` verwirft den Überlauf und berechnet aus
++         den führenden Ziffern ein IEEE-754-`Double` — was Jawn, Circe, Jsoniter und Jackson tun —,
++         für einen Durchsatzvergleich unter gleichen Bedingungen oder für Daten, von denen bekannt
++         ist, dass sie im Bereich eines Double liegen. `Bcd` verwirft ebenfalls den Überlauf, gibt
++         aber den rohen gepackten Akkumulator als `Long` ganz ohne Allokation aus: Der `Long`
++         trägt BCD-Nibbles statt des Wertes der Zahl, daher müssen diese Zahlen als opak behandelt
++         werden.
+
+% 2 1 0 16e8c5c2a1b92bc404b826d1fe854f21
+
+% 0 1 0 166c95347bd0f3d8079509cd45388f09
+
+% 1 1 0 13a6c69482bdef6a1d8bf0fef2701859
+
+% 2 1 0 1aaee78f93ae6fa819653605d0b46ffe
+
+% 3 1 0 081668b0128d1baf10a7412fdf384973
+
+% 0 1 0 0a32be13613840691d08a5ee7b964498
+
+% 0 1 0 1a0da4f761dee53c1fe0e5956e73d826
+
+% 0 1 0 1c99ab9dcc35ceba0c61b5850a509c32
+
+% 1 1 0 1adc26903dc6dbb50cefa80616f85771
+
+% 2 1 0 022534e495fa41d311675933b9d6c759
+
+% 3 1 0 12a31e8e1465a841198dad6b2f6f1957
+
+% 0 1 0 02a5e58184c3bafe057b54177d2e3158
+
+% 0 1 0 0bcb411ebb24ae7b18050cc9352efeb8
+
+% 1 1 0 120626eed5635ef50992cf10e2405349
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+% 0 1 0 1401315ff328290e1f0a0a2e020afa3e
+
+@ 0 1 0 1a1267a8587df6070d33be878a4d7a2e
++     entry .default   der Modus im Geltungsbereich, wenn keiner importiert ist: `Full`
+
+@ 0 4 0 05c6fed98180afc7038aa2eb433ed3f5
++ entry .Bcd   die binär kodierte Dezimalzahl aus Hypotenuse, hier exportiert: die exakte Form einer langen JSON-Zahl
++     `export hypotenuse.Bcd`. Eine Zahl mit mehr Ziffern, als ein `Long` oder `Double` fassen
++     kann, wird unter dem Standard-`Json.NumberMode` zu einem `Bcd` geparst, und `Json.Ast.bcd` liest
++     jede Zahl als eines. Seine eigene Seite befindet sich im Paket `hypotenuse`.
+
+@ 0 1 0 1765879ee665c91f14ec2d98769f6625
++ entry .numberModes   die drei `Json.NumberMode`s, jeder ein namentlich zu importierendes Given
+
+@ 0 5 0 16a9482e1f6cf6a807d7574fcc70f5ea
++       Wie eine Zahl geparst wird, die für einen `Long` oder `Double` zu lang ist: siehe
++       `Json.NumberMode`. Ohne Import ist der Standard `fullNumberMode`.
++   entry .fullNumberMode   jede Ziffer als `Bcd` behalten; der Standard
++   entry .doubleNumberMode   die führenden Ziffern als `Double`, wie Jackson und Circe es tun
++   entry .bcdNumberMode   der rohe gepackte Akkumulator als opaker `Long`, ohne Allokation
+
+@ 0 7 0 09cee1f4520e46681bc769fdcdea1850
++       Was er erzeugt, ist `Json.Ast`: ein `String`, ein `Long`, ein `Double`, ein `Bcd` (für
++       Zahlen mit mehr als fünfzehn Stellen, wie es der `Json.NumberMode` im Geltungsbereich sagt),
++       `true`/`false`, `Json.JsonNull`, ein `Array[Any]` für ein Objekt oder ein gemischtes
++       Array und ein gepacktes `Array[Int]` oder `Array[Long]` für ein Array aus nichts als
++       kleinen Zahlen, das zu denselben Werten dekodiert wie die geboxte Form, aber nur eine
++       Allokation kostet. Objektschlüssel von bis zu sechzehn ASCII-Bytes werden über einen Cache
++       pro Thread interniert, sodass eine Datensatzgestalt, die sich über Dokumente hinweg
++       wiederholt, ihre Schlüsselstrings wiederverwendet.
+
+% 0 1 0 1efa772a329f60af05dcc3c855f4b29f

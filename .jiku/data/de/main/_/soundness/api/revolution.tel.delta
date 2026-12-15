@@ -1,0 +1,76 @@
+jiku 2 language
+
+@ 0 3 0 144b552fe0e7981b02f7449a8b4705ff
++     - `revolution.core` — `Manifest`, seine Typklassen `Manifest.Encodable` und
++       `Manifest.Decodable` sowie das Paket `manifestAttributes`;
++     - `revolution.semver` — `Semver`, `Compatibility` und der Interpolator `v"…"`.
+
+% 0 2 0 1041ce2196b935d01673f5acd19743f7
+
+% 0 2 0 08ac1bd720753a770e2d69ee31655aeb
+
+@ 0 10 0 053a3f876309f7ea01595812e910913c
++     entry #key   der Name des Attributs, wie er im Manifest erscheint
++     entry #parse   dekodiert Text als Wert dieses Attributs, über seinen `Manifest.Decodable`
++         `MainClass.parse(t"com.example.Main")` ist ein `Fqcn`. Benötigt die
++         `Manifest.Decodable`-Instanz für den Typ des Werts und alles, was diese benötigt (eine
++         `Tactic[Fqcn.Error]` für ein `Fqcn`).
++     entry #apply   erzeugt den Manifest-Eintrag für einen Wert vom Typ dieses Attributs
++         `MainClass(fqcn"com.example.Main")` ist ein `Manifest.Entry`; der Typ des Werts ist der
++         zweite Typparameter des Attributs. Ein Attribut, dessen Wert `Unit` ist, wie bei
++         `ManifestVersion`, wird auf nichts angewendet: `ManifestVersion()`.
++   entry .Entry   ein Attribut eines Manifests, als sein Schlüssel und sein kodierter Text
+
+@ 0 9 0 1d7444a4ea0f27bd00b205e86f66b62f
++         Erzeugt von `Manifest.Attribute#apply`, etwa `MainClass(fqcn"com.example.Main")`, und
++         gesammelt von `Manifest(entries*)` oder mit `+` hinzugefügt.
++     entry #key     der Name des Attributs
++     entry #value   der Wert des Attributs, als Text kodiert
++   entry #entries   Name und Text jedes Attributs, als Map
++   entry #apply   der Wert eines Attributs, zu seinem Typ dekodiert, oder `Unset`, wenn es im Manifest fehlt
++       `manifest(MainClass)` ist ein `Optional[Fqcn]`. Benötigt die
++       `Manifest.Decodable`-Instanz für den Typ des Werts.
++   entry #serialize   das Manifest als die Bytes einer `MANIFEST.MF`-Datei, umbrochen, wie das Format es verlangt
+
+@ 0 4 0 0efffa75817a9c0a120373c98b372266
++   entry .Encodable   eine Typklasse zum Schreiben des Werts eines Manifest-Attributs als Text, nach dem Namen des Attributs geschlüsselt
++     detail
++         Eine Instanz wird `"Main-Class" is Manifest.Encodable of Fqcn` geschrieben: `Self` ist der
++         Name des Attributs als Literaltyp, und `Topic` ist der Typ seines Werts.
+
+@ 0 12 0 0d6a324634f17ef1113e912cc78de703
++         Das Begleitobjekt hat eine Instanz für jeden Attributnamen, für jeden der Typen `Text`,
++         `Fqcn`, `Semver`, `Boolean` und `List[Text]`, und eine allein für `Manifest-Version`
++         (`Unit`, immer als `1.0` geschrieben). Sie decken jedes Attribut von `manifestAttributes`
++         ab.
++     refer revolution.Manifest.Attribute
++     refer revolution.Manifest.Decodable
++     entry .manifestVersion   schreibt `Manifest-Version`, immer als `1.0`
++     entry .text   schreibt ein Attribut, dessen Wert Text ist
++     entry .fqcn   schreibt ein Attribut, dessen Wert ein `Fqcn` ist
++     entry .texts   schreibt ein Attribut, dessen Wert eine Liste von Text ist, mit einem Leerzeichen zwischen ihren Elementen
++     entry .semver   schreibt ein Attribut, dessen Wert ein `Semver` ist, als dessen SemVer-Text
++     entry .boolean   schreibt ein Attribut, dessen Wert ein `Boolean` ist, als `true` oder `false`
++     entry #encode   schreibt einen Wert als Text des Attributs
+
+@ 0 4 0 0dc4e445e51015df1a9435cedfaa6e5e
++   entry .Decodable   eine Typklasse zum Lesen des Texts eines Manifest-Attributs als typisierten Wert, nach dem Namen des Attributs geschlüsselt
++     detail
++         Eine Instanz wird `"Main-Class" is Manifest.Decodable of Fqcn` geschrieben: `Self` ist der
++         Name des Attributs als Literaltyp, und `Topic` ist der Typ, zu dem sein Text dekodiert
++         wird.
+
+@ 0 12 0 01316baed792374e0aab94449d772210
++         Das Begleitobjekt hat eine Instanz für jeden Attributnamen, für jeden der Typen `Text`,
++         `Fqcn` (das eine `Tactic[Fqcn.Error]` benötigt), `Semver` (das eine
++         `Tactic[Semver.Error]` benötigt), `Boolean` und `List[Text]`. `Manifest-Version` hat
++         keine, sodass sein Lesen über `Manifest#apply` nicht kompiliert; `Manifest#entries` hält
++         seinen Text trotzdem.
++     refer revolution.Manifest.Attribute
++     refer revolution.Manifest.Encodable
++     entry .text   liest ein Attribut, dessen Wert Text ist
++     entry .fqcn   liest ein Attribut als `Fqcn` und löst `Fqcn.Error` aus, wenn es kein gültiger Klassenname ist
++     entry .semver   liest ein Attribut als `Semver` und löst `Semver.Error` aus, wenn es keine semantische Version ist
++     entry .boolean   liest ein Attribut als `Boolean`: `true`, in beliebiger Groß-/Kleinschreibung, und sonst `false`
++     entry .texts   liest ein Attribut als Liste von Text, an seinen Leerzeichen getrennt
++     entry #decoded   dekodiert den Text des Attributs zu seinem Wert

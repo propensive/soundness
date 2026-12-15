@@ -1,3 +1,22 @@
 jiku 2 language
 
 % 0 1 0 0c131bf97a341dec09efa36c41b87b4f
+
+% 0 1 0 1842f150f5cece85089477ddb7710845
+
+@ 0 4 0 1affb7ca1cb61a60103cdfbb2b4eb6f7
++ 文档信息字典读取为一个 `Pdf.Info`，其日期从 PDF 的 `D:` 格式解析，如果给出了偏移量，也会包含在内。
++ 格式错误的日期报告为不存在，而不是报错。
++ 命名目标通过现代的名称树或旧式的 `/Dests` 字典解析，书签构成一棵由 `Pdf.Bookmark` 值组成的树：
+
+@ 0 7 0 006921e8395f77e10b2ae31521a4f0a6
++ column  访问器
++ column  给出
++ row  `info`  文档信息，作为 `Pdf.Info`
++ row  `destinations`  命名目标，作为 `Map[Text, Pdf.Destination]`
++ row  `bookmarks`  大纲，作为由 `Pdf.Bookmark` 组成的树
++ row  `attachments`  嵌入的文件
++ row  `annotations`（在页面上）  页面的注释，作为 `List[Pdf.Annotation]`
+
+@ 0 2 0 0a2e300d15d92a921c0facf1344e609b
++ 注释是一个有类型的分支，例如带有矩形和 URI 的 `Pdf.Annotation.Link`，或带有内容的 `Pdf.Annotation.Note`，而不是一个需要按键查看的字典。

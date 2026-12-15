@@ -1,0 +1,134 @@
+jiku 2 language
+
+@ 0 21 0 12398481777c779f13b895d4aa7de9f1
++     - `telekinesis.core` — modelnya (`Http` dan segala isinya), typeclass `Postable`,
++       `Receivable`, `Servable`, `Fetchable`, dan `Directive`, ekstensi `fetch` dan `submit`,
++       `Auth`, `Cookie`, `Session`, `Context`, `Parameter`, `Submission`, `Connect.Error`, serta
++       paket-paket pilihan `httpRedirections`, `queryParameters`, dan `construables`. Netral
++       platform; logika klien (pengalihan, logging) berada di sini dan menyerahkan urusan
++       transmisi kepada sebuah `Http.Backend`.
++     - `telekinesis.forms` — `Orchestrate`/`orchestrate` dan `Submission#form`: round trip
++       formulir yang ditampilkan dengan HTML milik honeycomb dan widget milik legerdemain.
++     - `telekinesis.sockets` — `httpBackends.soundnessHttp`, backend yang berbicara dengan codec
++       transmisi HTTP/1.1 secara langsung di atas socket milik coaxial (JVM dan Scala Native),
++       dengan koneksi keep-alive yang di-pool; di JVM, jalur `https`-nya menegosiasikan HTTP/2
++       melalui ALPN.
++     - `telekinesis.jvm` — `httpBackends.javaNetHttp` di atas `java.net.http`, dan klien Unix
++       domain socket (`udsFetchable`, `udsHttpClient`, `requestTransmissible`).
++     - `telekinesis.http2` — lapisan HTTP/2 (khusus JVM): `Http2` dengan `Connection`, `Stream`,
++       `Frame`, `Event`, dan `Error`-nya, codec `Hpack` dan `Hpack.Huffman`, `Http2.FrameReader` dan
++       `PseudoHeaders`, implementasi-implementasi `Http.Session`, dan given `httpUrlSessional`
++       yang membuka sesi pada sebuah URL (`url.session: session ?=> …`). Masing-masing memiliki
++       halamannya sendiri.
++     - `telekinesis.wasi` — `httpBackends.wasiHttp`, backend di atas `wasi:http` untuk komponen
++       Wasm, `WasiHttpServer` untuk melayani dari komponen semacam itu, dan
++       `wasiApis.wasiHttpApi`.
+
+@ 0 3 0 0b96cc78725a1947041db3a231c9d743
++       `Connection#fetch` melakukan semua ini untuk sebuah `Http.Request`, dan `Http2.FrameReader`
++       serta `Hpack#decode` adalah kebalikannya di sisi penerima. Server push tidak didukung
++       (`SETTINGS` milik klien menonaktifkannya), dan `PUSH_PROMISE` dari pihak lawan diabaikan.
+
+% 0 1 0 0bf6445870655bc9022ad6be00a1268b
+
+@ 0 3 0 010e6706becc74630c916ea348bd0574
++         Program yang berbicara protokol secara manual mengirim `frame.serialize` pada sebuah
++         `Duplex` dan membaca dengan `Http2.FrameReader`, yang merakit ulang frame dari chunk sembarang
++         yang dikirim socket.
++     refer telekinesis.Http2.FrameReader
+
+@ 0 6 0 18c4044cdefe9adb165d67fb0338f816
++         _the HTTP/2 operation failed because `reason`_. Dimunculkan oleh `Frame.decode`,
++         `Http2.FrameReader`, `Hpack#decode`, `Hpack.Huffman.decode` dan `PseudoHeaders` melalui
++         `Tactic[Http2.Error]`, dan oleh `Connection#fetch` untuk pertukaran yang dijalankannya.
++         Di dalam daemon pembaca sebuah koneksi, galat ini membongkar koneksi itu saja alih-alih
++         lolos; sesi `https` melaporkannya sebagai `Connect.Error`.
++     entry .Reason   mengapa sebuah operasi HTTP/2 gagal
+
+@ 0 1 0 11a6b036de3b81b209fa87cbf7ae8608
++   entry .FrameReader   merakit ulang frame HTTP/2 utuh dari stream byte yang tiba dalam chunk sembarang
+
+% 1 1 0 0b4d532ed3d1414d1413ff68b09cd659
+
+@ 0 6 0 02144de27d18ad9f012572d78bc15d42
++         Socket mengirim byte dalam chunk apa pun yang dihasilkan jaringan, dan sebuah frame dapat
++         merentang beberapa chunk atau berbagi satu chunk. `Http2.FrameReader(source)` mengambil alih
++         kepemilikan sebuah `Stream[Data] over Credit` — `source` milik `Duplex` — mem-buffer apa
++         yang telah dibacanya, dan mengisi ulang sampai header sembilan byte sebuah frame dan
++         payload yang dideklarasikannya sama-sama ada, sehingga `#next` mengembalikan satu `Frame`
++         yang telah didekode setiap kali dan `Unset` pada akhir stream yang bersih. Ia adalah
++         satu-satunya pembaca koneksi: kapabilitas eksklusif yang memiliki keadaan, yang
++         mengonsumsi endpoint yang diberikan kepadanya, seperti sebuah parser.
+
+% 2 5 0 13dcfa7f6a5687a31dcb824b9d179af4
+
+% 0 1 0 1af377cf427d04a01bf539b3a1d5240d
+
+% 0 1 0 0292c6a24cb5b4791c166199934b71ba
+
+% 0 1 0 00c5c1b28c6eb62517d4c9fc52c923d3
+
+% 0 1 0 07dd5f9f0580c3350c898747079b734c
+
+% 0 1 0 090d55d0796e0e8906802d8324516041
+
+% 0 1 0 1f252264b56b93b614cef38cfdbd3ce4
+
+% 0 1 0 06458c105182e47b14eadb104267ed4b
+
+% 0 1 0 15b6057fd5925005132ffe8f9debfe0d
+
+% 1 1 0 067815a0f753711417dfe433d921bcd8
+
+@ 0 2 0 0b109665791f4ebe03f5840038b38ec5
++         Server membaca preface koneksi klien sepanjang 24 byte dengan `#expectPreface` sebelum
++         `#next` pertamanya. `Buffering` harus ada dalam cakupan, yang menentukan ukuran
++         pembacaan.
+
+% 0 1 0 0d325f06f672279e04294c56eb832569
+
+% 1 1 0 18b699073af7832707a24e648a960123
+
+@ 0 14 0 050adbc9209f707b03ba2bae341f6a95
++     entry .apply   pembaca atas sebuah endpoint pull, yang dikonsumsinya: `Http2.FrameReader(duplex.source)`
++         Menerima endpoint melalui `consume`, sehingga pemanggil melepaskan penggunaannya sendiri
++         atas endpoint itu: pembaca kini menjadi satu-satunya pembacanya. Membutuhkan `Buffering`
++         dalam cakupan. Hasilnya `Http2.FrameReader^`, kapabilitas eksklusif yang baru.
++     entry #expectPreface   mengonsumsi dan memeriksa preface koneksi sebelum frame pertama
++         `reader.expectPreface(preface)` membaca tepat `preface.length` byte dan
++         membandingkannya: ketidakcocokan, atau stream yang berakhir di tengah byte itu,
++         memunculkan `Http2.Error` dengan alasan `Protocol` _bad connection preface_. Ini adalah
++         pembacaan pertama peran server pada koneksi baru, dengan preface klien
++         `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`. Sebuah metode pembaruan.
++     entry #next   frame utuh berikutnya, atau `Unset` pada akhir stream yang bersih
++         Memblokir, sambil mengisi ulang dari endpoint, sampai header frame dan payload yang
++         dideklarasikannya ter-buffer, lalu mendekodenya dengan `Http2.Frame.decode`. Stream yang
++         berakhir setelah header tetapi sebelum payload-nya lengkap memunculkan `Http2.Error`
++         dengan alasan `Truncated`; stream yang berakhir di antara frame menghasilkan `Unset`.
++         Membutuhkan `Tactic[Http2.Error]`. Sebuah metode pembaruan.
+
+% 0 1 0 0e6ce9683d37dd500542c0ac7cd5a9b0
+
+@ 0 5 0 18ccf04cae4cd38a1d948728e4b25260
++   entry .Huffman   kode Huffman HPACK: memampatkan dan mengembalikan string-string dalam blok header
++     detail
++         Kode kanonis RFC 7541 Lampiran B, atas 256 nilai byte dan satu simbol akhir string.
++         `Hpack` menggunakannya untuk setiap nama dan nilai bila hasilnya lebih pendek dari byte
++         mentah; program hanya membutuhkannya secara langsung untuk berbicara HPACK secara manual.
+
+% 0 4 0 193ad241936ab69c163ca7ec52f37442
+
+@ 0 12 0 1338317684faca050c9600b188f76504
++         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                        // t"www.example.com"
++         ```
++     refer telekinesis.Hpack
++     entry .encode   mengodekan byte dengan Huffman, mengisi byte terakhir dengan bit satu
++         Bit paling signifikan lebih dulu, dengan byte parsial terakhir diisi bit-bit awal simbol
++         akhir string, sebagaimana diwajibkan RFC. Tidak pernah gagal.
++     entry .decode   mendekode string berkode Huffman kembali menjadi byte-nya
++         Menelusuri bit-bit terhadap tabel kode, menerima dan membuang padding penutup.
++         Membutuhkan `Tactic[Http2.Error]`, yang dimunculkan dengan alasan `BadHuffman` untuk
++         deretan lebih dari 30 bit yang tidak cocok dengan simbol apa pun, atau untuk padding
++         sepanjang delapan bit atau lebih atau yang tidak seluruhnya bit satu. Dekodernya
++         memindai tabel secara linear per bit, sehingga ia benar alih-alih cepat.

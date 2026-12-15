@@ -1,0 +1,91 @@
+jiku 2 language
+
+@ 0 8 0 0f5bdfdff041791a11b7d9771af320ca
++     `handle` wiąże port i zwraca `Service`, którego `cancel()` zatrzymuje serwer, a którego
++     `port` jest portem związanym (wybranym przez system, gdy zażądano `0`). Serwer działa na
++     zadaniach otaczającego `supervise`, więc blok trwa tak długo jak serwer i potrzebuje
++     `Monitor`, `Probate`, `Httpd.Event is Loggable` (takiego jak `logging.silentLogging`),
++     `Tactic[Httpd.Error]` dla portu, którego nie da się związać, oraz `Httpd.ErrorPage` dla
++     handlera, który rzuca wyjątek. Wewnątrz handlera `request` to obsługiwane `Http.Connection` –
++     jego metoda, cel, nagłówki, ciasteczka i treść – a `cookie`, `basicAuth` i `as[Multipart]`
++     odczytują z niego dane.
+
+@ 0 7 0 0185af9d9d9d4246178be6e15b1721da
++     - `scintillate.server` (JVM) – `SocketServer`, `Httpd`, `Reactor`, `RequestServable`,
++       `Http2Session`, opakowania odpowiedzi `Redirect`, `NotFound`, `NoCache` i
++       `Unfulfilled`, `Acceptable`, `Httpd.ErrorPage`, pomocnicze funkcje handlera `request`,
++       `cookie`, `basicAuth` i `as` oraz pakiety wyboru `frontends`, `httpServers` i
++       `webserverErrorPages`.
++     - `scintillate.servlet` (JVM) – `JavaServlet` i adnotacja `@servlet`, dla kontenera
++       serwletów.
+
+% 0 1 0 104a37fecb2f33f5040d68578e8fdd1c
+
+@ 0 7 0 000c1917201d1e300b738d1dc6a88fc5
++       `SocketServer(port, local, tls)` to serwer HTTP nad `java.net.ServerSocket`, niezależny od
++       `httpserver` z JDK. `port` to port do związania albo `0` dla wolnego portu wybranego przez
++       system; `local` (domyślnie `true`) wiąże tylko `localhost`, a `false` wiąże każdy
++       interfejs; `tls` to `Optional[Tls]`, który, gdy jest obecny, obsługuje
++       TLS i oferuje przez ALPN najpierw `h2`, potem `http/1.1`, więc klient mówiący HTTP/2
++       negocjuje go podczas uzgadniania. Wymaga givena `Httpd.ErrorPage`, który zamienia
++       handler rzucający wyjątek w odpowiedź.
+
+% 0 1 0 192caaf4be7a4c8811c6c6bc6d1ac158
+
+@ 0 1 0 171ee6ce21b5953109d907947ae5942a
++   entry .ErrorPage   jak wyjątek handlera staje się odpowiedzią
+
+% 1 1 0 17d01109f0f796d40eaebbd340a63712
+
+@ 0 5 0 094c3253d8d64c25199992bb2421c1e2
++         `Httpd.ErrorPage` to funkcja z `Throwable` rzuconego przez handler i `Http.Request`,
++         które obsługiwał, do `Http.Response`, którą otrzymuje klient. Każdy backend potrzebuje jej
++         jako givena przy konstrukcji (`SocketServer`, `Httpd`, `Reactor`), a trzy strony z
++         `webserverErrorPages` – minimalną, ostylowaną i ze śladem stosu – importuje się po nazwie;
++         własna strona programu to lambda:
+
+% 0 2 0 11621829530a7bef0191b6af5796467c
+
+% 0 1 0 178cf4d445907c1819a0a7c7fac78ac8
+
+% 0 1 0 1971a131a7a8c44113e0b73440baaf6b
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 3 0 1017711af2f6bc561f6d75c4a7ea03b6
++         Wyjątek handlera trafia na stronę błędu tylko wtedy, gdy wydostaje się z handlera jako
++         rzucony wyjątek; błąd zgłoszony przez `Tactic` dostarczoną przez handler jest sprawą samego
++         handlera.
+
+% 0 1 0 089d494aa61f0d1605cc6a88963121cb
+
+% 0 1 0 072cc7d931cb36d41644b9c1711a167e
+
+@ 0 1 0 07f17f23fc28703717e31d8cdc9e7549
++     entry #handle   odpowiedź dla wyjątku i przerwanego przez niego żądania
+
+@ 0 4 0 08e4e96f02d7f3400d15da5d3a53a82d
++       `SocketServer.handle` konstruuje go, gdy w zasięgu jest `frontends.reactiveFrontend`;
++       można go też używać bezpośrednio, jako wartości z `#port` i `#stop()`, i w ten sposób test
++       sprawdza go bez `Monitor`. Wymaga `Httpd.ErrorPage` i `Httpd.Event is Loggable`.
+
+@ 0 6 0 066ea86a6863b12517c30e57c83cd7f4
++       Każdy serwer wymaga `Httpd.ErrorPage`; żadna nie jest wybierana domyślnie.
++       `minimalErrorPage` to jednowierszowa odpowiedź tekstowa, bez zależności.
++       `styledErrorPage` i `stackTracesErrorPage` to strony HTML budowane z szablonów
++       dołączonych do jara scintillate, odczytywanych przez `Classloader` dostępny w zasięgu
++       (taki jak `classloaders.threadContextClassloader`), a druga z nich zawiera ślad stosu
++       wyjątku, co nadaje się do rozwoju, a nie do produkcji.
+
+% 0 1 0 00213aaa070f8f080cc52bc4cfb423d4
+
+@ 0 9 0 1c96810512698900190cf0cc84769acf
++       `port.serve[protocol](handler)` z urticose obsługuje protokół na porcie przez given
++       `protocol is Protocolic over port`, a te cztery givens czynią `Http` takim protokołem nad
++       `Tcp.Port` `80`, `443`, `8080` i `8000`: `jdkHttpserver` i `jdkHttpserverPublic` obsługują
++       przez `Httpd`, a `soundnessHttpd` i `soundnessHttpdPublic` przez `SocketServer`, przy
++       czym warianty `Public` wiążą każdy interfejs, a nie tylko `localhost`. Jeden z nich
++       importuje się po nazwie, a handler to ta sama funkcja kontekstowa, którą przyjmuje
++       `handle`. Każdy given zatrzymuje `Tactic[Httpd.Error]`, `Monitor`, `Probate`,
++       `Httpd.Event is Loggable` i `Httpd.ErrorPage`, z których jest zbudowany, więc potrzebne
++       są te same wartości kontekstowe co dla `SocketServer#handle`.

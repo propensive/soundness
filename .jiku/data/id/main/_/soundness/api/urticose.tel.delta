@@ -1,0 +1,197 @@
+jiku 2 language
+
+% 0 1 0 00acea5360d884181e22d79f8394abae
+
+@ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
++       Ekstensi `byte0`, `byte1`, `byte2`, dan `byte3` membaca oktet-oktetnya, `int` integer
++       ter-pack, `subnet(size)` membuat `Ipv4.Subnet` dari sebuah panjang prefiks (dengan
++       me-mask bit host), dan `bytes` keempat oktet dalam urutan jaringan sebagai `Data`;
++       ekstensi-ekstensi itu dideklarasikan di `urticose.internal`, rumah tipe opaque itu. Sebuah
++       alamat juga dikodekan ke dan dari `Data` (`in[Data]`, `data.as[Ipv4]`), sebagaimana
++       sebuah resolver atau rekaman DNS `A` membawanya. Interpolator `ip"…"` melayani kedua
++       keluarga dan mengambil tipe hasilnya dari literal.
+
+% 0 1 0 01071c547210bb570898e4c622e6e620
+
+@ 0 1 0 0f2b9c716620aacd0b3a445fc38b9ab6
++   entry .Subnet   jaringan IPv4: sebuah alamat dan panjang prefiks, seperti `192.168.0.0/24`
+
+% 1 1 0 1bb2d5cfae80131910c228cab4522782
+
+@ 0 4 0 01dfe34d757c597c0ca910410c1996de
++         Dibuat dengan `address.subnet(size)` pada sebuah `Ipv4`, ditulis `subnet"192.168.0.0/24"`,
++         atau didekode dari teks dengan `as[Ipv4.Subnet]`. Bit host di bawah prefiks di-mask saat
++         konstruksi, sehingga subnet yang ditulis secara ceroboh dikoreksi alih-alih disalahartikan:
++         `subnet"255.123.143.0/12"` ditampilkan sebagai `255.112.0.0/12`.
+
+% 2 3 0 1cde45923767c6530b40a9bf1e01ac24
+
+% 0 1 0 09725e3a826bbd251ece7586c7275c6c
+
+% 0 1 0 0e6ff756719e4cfc1dc552a7bfef90e9
+
+% 0 1 0 0b71ed4d0fa660250ab6f8ed8030bd24
+
+% 1 1 0 074ca999db84a1191d5306efc3a38f25
+
+@ 0 2 0 10343f0e4be7c23d0304ad23901ce9b5
++         Field-fieldnya dan anggota-anggota objek pendampingnya dideklarasikan di
++         `internal.Ipv4.Subnet`, tempat tipe itu diekspor, dan didokumentasikan di sana.
+
+% 0 1 0 08988b4c6e84b1b513e5f54fbdb9223b
+
+% 1 1 0 167152fe2f0c941011e1a2d5b9adf721
+
+@ 0 5 0 09b94c2b935147ab10c53ae4e6e8716e
++       Ekstensi `subnet(size)` membuat `Ipv6.Subnet` dari sebuah panjang prefiks, dan `bytes`
++       keenam belas oktet dalam urutan jaringan; keduanya dideklarasikan di `urticose.internal`.
++       Sebuah alamat dikodekan ke dan dari `Data` (`in[Data]`, `data.as[Ipv6]`), sebagaimana
++       rekaman DNS `AAAA` membawanya. Objek pendamping juga memuat given untuk union `Host`,
++       `hostShowable` dan `hostDecodable`, karena sebuah union tidak memiliki objek pendamping
++       sendiri.
+
+% 0 1 0 0881ff252cc820bd02313ae3219b0af5
+
+@ 0 1 0 16e6b0762142085901b6df27f1407e75
++   entry .Subnet   jaringan IPv6: sebuah alamat dan panjang prefiks, seperti `2001:db8::/32`
+
+% 1 1 0 053b3c737f0c61a909910efd80704a98
+
+@ 0 3 0 0e83cbc6c30c659f1b1823d0cad0147a
++         Dibuat dengan `address.subnet(size)` pada sebuah `Ipv6`, ditulis `subnet"2001:db8::/32"`,
++         atau didekode dari teks dengan `as[Ipv6.Subnet]`. Bit host di bawah prefiks di-mask saat
++         konstruksi.
+
+% 2 3 0 0110d027514665dd04f4e4ace4cb33e7
+
+% 0 1 0 01d272081fc032941a7ef053ef8b3a6a
+
+% 0 1 0 1503d07de63339f71257c98adc24119c
+
+% 1 1 0 07f546d294ac22c8139622430840647b
+
+@ 0 2 0 121e35d016ca9a3d1087bb0755ba1eee
++         Field-fieldnya dan anggota-anggota objek pendampingnya dideklarasikan di
++         `internal.Ipv6.Subnet`, tempat tipe itu diekspor, dan didokumentasikan di sana.
+
+% 0 1 0 08988b4c6e84b1b713e5f54fbdb9223d
+
+% 1 1 0 1e83c342824af7b0023f9807924ad034
+
+@ 0 5 0 14d23d5127f588701421abcc5ca1a58b
++         Galat `↯/s.100.2`: _the IP address is not valid because `reason`_. Dimunculkan oleh
++         `as[Ipv4]`, `as[Ipv6]`, `as[Ipv4.Subnet]`, dan `as[Ipv6.Subnet]`, oleh decoder `Data`,
++         dan sebagai galat kompilasi oleh `ip"…"` dan `subnet"…"`; galat ini juga dibungkus
++         sebagai alasan dari `EmailAddress.Error` atau `Url.Error` yang bagian alamatnya salah.
++     entry .Reason   alasan sebuah alamat atau subnet ditolak
+
+@ 0 6 0 013e71ca74ddc8c80cae1df56dc53977
++ entry .subnet   interpolator `subnet"…"`: subnet IPv4 atau IPv6, diperiksa saat kode dikompilasi
++     `subnet"192.168.0.0/24"` adalah `Ipv4.Subnet` dan `subnet"2001:db8::/32"` adalah
++     `Ipv6.Subnet`: interpolator ini transparan dan mengambil keluarganya dari apakah alamat
++     memuat titik. Prefiks diperiksa terhadap rentang keluarganya (0–32 atau 0–128), sehingga
++     mask yang mustahil adalah galat kompilasi (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`),
++     dan bit host di bawah prefiks di-mask. Interpolator ini tidak menerima substitusi.
+
+@ 0 7 0 1a21996494667289143f8d03b05230c3
++       Bukan untuk penggunaan langsung: objek ini ada agar tipe-tipe opaque `Ipv4`, `MacAddress`,
++       `DnsLabel`, dan `Port` (dalam `Opaques`), case class `Ipv6`, `Ipv4.Subnet`, dan
++       `Ipv6.Subnet`, beserta metode-metode ekstensinya memiliki rumah yang stabil tempat
++       representasi tipe-tipe opaque itu terlihat, dan agar makro-makro memiliki rumah. Tipe-tipe
++       itu diekspor ke paket `urticose`, tempat halaman-halamannya berada; metode ekstensi yang
++       dideklarasikan di sini di-resolve pada tipe-tipe itu melalui cakupan implisit prefiksnya.
++   entry .Opaques   tipe-tipe opaque `Ipv4`, `MacAddress`, `DnsLabel`, dan `Port`, beserta ekstensinya
+
+@ 0 18 0 1f355c63575997061f0d4eb08623e347
++             Trait sealed dengan dua anggota tipe, yang ditetapkan `Port over Tcp of 25` melalui
++             penghalusan `over` dan `of` dari `prepositional`.
++         entry #Transport   protokolnya: `Tcp`, `Udp`, `Quic`, …
++         entry #Topic   nomor port literal, untuk port yang nomornya diketahui pada waktu kompilasi
++     entry .number   nomor sebuah `Port`
++     entry .privileged   apakah sebuah `Port` berada di bawah 1024
++     entry .byte0   byte pertama sebuah `MacAddress`, atau oktet pertama sebuah `Ipv4`
++     entry .byte1   byte kedua sebuah `MacAddress`, atau oktet kedua sebuah `Ipv4`
++     entry .byte2   byte ketiga sebuah `MacAddress`, atau oktet ketiga sebuah `Ipv4`
++     entry .byte3   byte keempat sebuah `MacAddress`, atau oktet keempat sebuah `Ipv4`
++     entry .byte4   byte kelima sebuah `MacAddress`
++     entry .byte5   byte keenam sebuah `MacAddress`
++     entry .text   teks sebuah `DnsLabel`, atau sebuah `MacAddress` sebagai enam pasang heksadesimal bertanda hubung
++     entry .long   sebuah `MacAddress` sebagai `Long` terkemasnya
++     entry .subnet   `ipv4.subnet(size)`: `Ipv4.Subnet` dari sebuah panjang prefiks, dengan bit host di-mask
++     entry .int   sebuah `Ipv4` sebagai `Int` terkemasnya
++   entry .subnetPrefix   membaca prefiks subnet dari teks dan memeriksa rentangnya, untuk parser subnet
++   entry .Ipv4.Subnet   subnet IPv4; lihat `urticose.Ipv4.Subnet`
+
+@ 0 13 0 1b02d2fd64b8ec22142fef0ab7ff258a
++         Case class `Ipv4.Subnet` dan objek pendampingnya, diekspor ke paket `urticose`.
++     entry .showable   menampilkan subnet sebagai `address/prefix`
++     entry .inspectable   tampilan debug, sama dengan bentuk tampilan
++     entry .encodable   mengodekan subnet sebagai teks `address/prefix`
++     entry .decodable   membaca subnet dari teks `address/prefix`, dengan memunculkan `IpAddress.Error`
++         Memerlukan `Tactic[IpAddress.Error]`: `SubnetWrongFormat` tanpa tepat satu `/`,
++         `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` di atas 32, dan alasan-alasan
++         milik alamat itu sendiri.
++     entry .parse   membaca subnet dari teks, seperti yang dilakukan `.decodable`
++     entry #ipv4   alamat jaringan, dengan bit host di-mask menjadi nol
++     entry #size   panjang prefiks, 0–32
++     entry #has   apakah sebuah alamat berada di dalam subnet, seperti `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
++   entry .Ipv6   alamat IPv6; lihat `urticose.Ipv6`
+
+@ 0 33 0 11bc2c51f15b0f2f0d0a8962fc533b13
++         Case class `Ipv6` dan objek pendampingnya, diekspor ke paket `urticose`.
++     entry .Localhost   alamat loopback `::1`
++     entry .dataEncodable   mengodekan alamat sebagai enam belas oktetnya dalam urutan jaringan
++         Delapan oktet teratas adalah `#highBits`, sebagaimana `Ipv6.apply` mengemas empat grup
++         pertama.
++     entry .dataDecodable   membaca alamat dari enam belas oktet, dan memunculkan `IpAddress.Error` jika tidak
++         `Ipv6WrongNumberOfBytes` untuk `Data` apa pun yang panjangnya bukan 16.
++     entry .hostShowable   menampilkan sebuah `Host`: hostname atau alamat IPv4 apa adanya, alamat IPv6 dalam kurung siku
++         `Showable` untuk union `Hostname | Ipv4 | Ipv6`, ditempatkan di sini karena union tidak
++         memiliki objek pendamping. Alamat IPv6 ditampilkan sebagai `[2001:db8::1]`, bentuk
++         yang diambil authority sebuah URL.
++     entry .hostDecodable   membaca sebuah `Host` dari teks: alamat IPv6, jika bukan maka IPv4, jika bukan maka hostname
++         Mencoba masing-masing secara bergiliran dan memunculkan `Hostname.Error` ketika teks
++         bukan salah satunya; memerlukan `Tactic[Hostname.Error]`.
++     entry .decodable   membaca alamat dari teks heksadesimal yang dipisahkan titik dua, dengan memunculkan `IpAddress.Error`
++         Memerlukan `Tactic[IpAddress.Error]`. Alasan-alasannya: `Ipv6WrongNumberOfGroups`
++         untuk alamat lengkap tanpa delapan grup, `Ipv6TooManyNonzeroGroups` untuk alamat `::`
++         dengan lebih dari tujuh, `Ipv6MultipleDoubleColons`, `Ipv6GroupWrongLength` untuk grup
++         lebih dari empat digit, dan `Ipv6GroupNotHex`.
++     entry .showable   menampilkan alamat dalam bentuk terpendeknya, dengan `::` untuk deretan nol terpanjang
++         Setiap grup berupa heksadesimal huruf kecil tanpa nol di depan; deretan terpanjang dari
++         dua atau lebih grup nol diringkas menjadi `::`, sehingga `::1`, `8::`, dan `::` adalah
++         loopback, alamat yang hanya grup pertamanya diset, dan alamat tak tertentu.
++     entry .inspectable   tampilan debug, bentuk terpendek yang sama
++     entry .apply   alamat dari delapan grup 16-bit
++         `Ipv6(g0, g1, g2, g3, g4, g5, g6, g7)`, masing-masing grup di-mask ke 16 bit;
++         konstruktor case class `Ipv6(highBits, lowBits)` menerima kedua paruh terkemas.
++     entry .parseGroup   membaca satu grup berisi satu sampai empat digit heksadesimal, dengan memunculkan `IpAddress.Error`
++     entry .pack   mengemas list grup 16-bit menjadi sebuah `Long`, grup teratas lebih dulu
++     entry .parse   membaca alamat dari teks, seperti yang dilakukan `.decodable`
++     entry #highBits   empat grup pertama, dikemas menjadi sebuah `Long`
++     entry #lowBits   empat grup terakhir, dikemas menjadi sebuah `Long`
++   entry .Ipv6.Subnet   subnet IPv6; lihat `urticose.Ipv6.Subnet`
+
+@ 0 22 0 1471101b4ab536f41846ca88b6d0872d
++         Case class `Ipv6.Subnet` dan objek pendampingnya, diekspor ke paket `urticose`.
++     entry .showable   menampilkan subnet sebagai `address/prefix`, dengan alamat dalam bentuk terpendeknya
++     entry .inspectable   tampilan debug, sama dengan bentuk tampilan
++     entry .encodable   mengodekan subnet sebagai teks `address/prefix`
++     entry .decodable   membaca subnet dari teks `address/prefix`, dengan memunculkan `IpAddress.Error`
++         Memerlukan `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
++         `Ipv6SubnetPrefixOutOfRange` di atas 128, dan alasan-alasan milik alamat itu sendiri.
++     entry .parse   membaca subnet dari teks, seperti yang dilakukan `.decodable`
++     entry #ipv6   alamat jaringan, dengan bit host di-mask menjadi nol
++     entry #size   panjang prefiks, 0–128
++     entry #has   apakah sebuah alamat berada di dalam subnet, seperti `subnet"2001:db8::/32".has(ip"2001:db8::1")`
++   entry .bytes   oktet-oktet sebuah `Ipv4 | Ipv6` dalam urutan jaringan, empat atau enam belas, sebagai `Data`
++       Satu ekstensi atas union, karena given tidak dapat menyasar union, sehingga ekstensi ini
++       di-resolve untuk masing-masing alamat saja maupun untuk union yang serupa `Host`.
++   entry .subnet   `ipv6.subnet(size)`: `Ipv6.Subnet` dari sebuah panjang prefiks; dan makro di balik `subnet"…"`
++   entry .emailAddress   makro di balik `email"…"`
++   entry .hostname   makro di balik `host"…"`
++   entry .portService   makro di balik `tcp"…"` dan `udp"…"`: nomor atau nama layanan IANA menjadi port
++       Mencari nama dalam tabel nama layanan yang dibundel sebagai sumber daya classpath (atau
++       diambil dari IANA jika sumber daya itu tidak ada), untuk transport yang diminta.
++   entry .ip   makro di balik `ip"…"`
++   entry .mac   makro di balik `mac"…"`
