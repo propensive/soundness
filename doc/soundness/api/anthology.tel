@@ -88,10 +88,10 @@ detail
       component wrapped as a Wasm OCI artifact.
 
     Every component is JVM-only, and everything is exported to the `soundness` umbrella except
-    three names which would collide there: `anthology.Js` and `anthology.Wasm` (the umbrella's
-    `Js` and `Wasm` are xenophile's, the JavaScript and Wasm foreign-function interfaces) and
-    `anthology.Language` (the umbrella's is cosmopolite's). Under `import soundness.*` these
-    three are written fully qualified, `anthology.Js(anthology.Js.Module.Es)`. The option
+    two names which would collide there: `anthology.Js` and `anthology.Wasm` (the umbrella's
+    `Js` and `Wasm` are xenophile's, the JavaScript and Wasm foreign-function interfaces).
+    Under `import soundness.*` these two are written fully qualified,
+    `anthology.Js(anthology.Js.Module.Es)`. The option
     objects `scalacOptions` and `kotlincOptions` are mirrored as packages of the umbrella, so
     `scalacOptions.experimental` reads the same way from either.
 
@@ -370,20 +370,18 @@ entry .Importance   the level of a diagnostic: `Info`, `Warning` or `Error`
     .CompilationFailed` counts its errors the same way:
     `notices.filter(_.importance == Importance.Error).length`.
 
-entry .Language   the source languages, as the source nodes of a toolchain: `Scala`, `Java`, `Kotlin`
+entry .ProgrammingLanguage   the source languages, as the source nodes of a toolchain: `Scala`, `Java`, `Kotlin`
     An `Artifact.Source` per language the library has a compiler for, with ids `scala`,
     `java` and `kotlin`: the node a `Deliverable.Sources` sits at, from which `scalacEdges`,
-    `javacEdges` and `kotlincEdges` lead to the universes each compiler can emit. It is
-    **not exported** to the `soundness` umbrella, whose `Language` is cosmopolite's, so under
-    `import soundness.*` it is written `anthology.Language.Scala`. `Artifact.source(t"scala")`
-    is the same node.
+    `javacEdges` and `kotlincEdges` lead to the universes each compiler can emit.
+    `Artifact.source(t"scala")` is the same node as `ProgrammingLanguage.Scala`.
 
     ```scala
     import soundness.*
     import strategies.throwUnsafely
 
     val toolchain = Toolchain(List(scalacEdges.classfile(Scalac[3.8](Nil))), jarEdges())
-    toolchain.path(anthology.Language.Scala, Artifact.Jar).map(_.tool.name)   // List(t"scalac", t"jar")
+    toolchain.path(ProgrammingLanguage.Scala, Artifact.Jar).map(_.tool.name)   // List(t"scalac", t"jar")
     ```
 
 entry .NirPlugin   the location of the Scala Native compiler plugin, as evidence that NIR can be emitted
@@ -412,7 +410,7 @@ entry .NirPlugin   the location of the Scala Native compiler plugin, as evidence
 entry .Artifact   a node of a toolchain: a source language, an intermediate representation or an application format
   detail
       Every node of a `Toolchain` is an `Artifact`, in one of three tiers: a `.Source` such as
-      `anthology.Language.Scala`, which compilers consume; an `.Ir` such as a `Toolchain.Universe`,
+      `ProgrammingLanguage.Scala`, which compilers consume; an `.Ir` such as a `Toolchain.Universe`,
       holding open-world, pre-link content in which libraries compose; or an `.Application`
       such as `Artifact.Jar` or `Apk`, a closed format a host runs. Tools consume any format
       but only ever produce an `Ir` or an `Application` — `Toolchain.Edge` says so in its types.
@@ -452,7 +450,7 @@ entry .Artifact   a node of a toolchain: a source language, an intermediate repr
       kinds are, so a source and an application may share a name.
   entry .Source   the tier of formats compilers consume: a source language
       `kind` is fixed to `Kind.Source`. The built-in sources are the cases of
-      `anthology.Language`; `Artifact.source(id)` declares another.
+      `ProgrammingLanguage`; `Artifact.source(id)` declares another.
   entry .Ir   the tier of intermediate representations: classfiles, `.sjsir`, `.nir`, components
       `kind` is fixed to `Kind.Ir`. The built-in intermediate representations are the
       `Toolchain.Universe`s a Scala compilation emits, plus the edgeless `Component` and `WasmObject`;
@@ -1275,7 +1273,7 @@ entry .scalacOptions   the Scala compiler's options as typed values, each valid 
       entry .quotedPatternsWithPolymorphicFunctions   `-language:experimental.quotedPatternsWithPolymorphicFunctions`, at 3.6
       entry .betterFors   `-language:experimental.betterFors`, at 3.6
 
-entry .scalacEdges   the Scala compile edges of a toolchain: `Language.Scala` to each universe
+entry .scalacEdges   the Scala compile edges of a toolchain: `ProgrammingLanguage.Scala` to each universe
   detail
       Each edge carries the `Scalac` it drives, options and all, so the compiler's own
       configuration stays where the caller wrote it and the edge's settings are empty
@@ -1303,7 +1301,7 @@ entry .scalacEdges   the Scala compile edges of a toolchain: `Language.Scala` to
 
         toolchain.produce
           ( Deliverable.Sources(Map(t"hello.scala" -> source), classpath),
-            anthology.Language.Scala,
+            ProgrammingLanguage.Scala,
             Artifact.Jar,
             staged,
             List(jarOptions.name(t"whole.jar")),
@@ -1318,9 +1316,9 @@ entry .scalacEdges   the Scala compile edges of a toolchain: `Language.Scala` to
       universe, whatever it was declared for.
   refer anthology.Scalac
   refer anthology.Toolchain
-  entry .classfile   the edge from `Language.Scala` to `Toolchain.Universe.Classfile`, driving the given `Scalac`
-  entry .sjsir   the edge from `Language.Scala` to `Toolchain.Universe.Sjsir`, adding `-scalajs`
-  entry .nir   the edge from `Language.Scala` to `Toolchain.Universe.Nir`; needs a `NirPlugin` given
+  entry .classfile   the edge from `ProgrammingLanguage.Scala` to `Toolchain.Universe.Classfile`, driving the given `Scalac`
+  entry .sjsir   the edge from `ProgrammingLanguage.Scala` to `Toolchain.Universe.Sjsir`, adding `-scalajs`
+  entry .nir   the edge from `ProgrammingLanguage.Scala` to `Toolchain.Universe.Nir`; needs a `NirPlugin` given
       NIR is emitted by the Scala Native compiler plugin, so this edge exists only given
       evidence of the plugin's location, which supplies its `-Xplugin:` flag.
 
@@ -1451,7 +1449,7 @@ entry .Javac   the Java compiler as a value, over the running JDK's own compiler
       `CompilerCrash` on a throw) and is declared to raise `Compiler.Error`. A crash becomes
       `Compiler.Result.Crash` and replaces the shared compiler.
 
-entry .javacEdges   the Java compile edge of a toolchain: `Language.Java` to `Toolchain.Universe.Classfile`
+entry .javacEdges   the Java compile edge of a toolchain: `ProgrammingLanguage.Java` to `Toolchain.Universe.Classfile`
   detail
       `javacEdges(javac)` is a one-edge list carrying the `Javac` it drives. The tool, named
       `javac`, creates the output directory, relays the compiler's events onto the
@@ -1464,7 +1462,7 @@ entry .javacEdges   the Java compile edge of a toolchain: `Language.Java` to `To
       import strategies.throwUnsafely
 
       val toolchain = Toolchain(javacEdges(Javac(Nil)), jarEdges())
-      toolchain.path(anthology.Language.Java, Artifact.Jar).map(_.tool.name)   // List(t"javac", t"jar")
+      toolchain.path(ProgrammingLanguage.Java, Artifact.Jar).map(_.tool.name)   // List(t"javac", t"jar")
       ```
   entry .apply   the edge list for a `Javac`
 
@@ -1580,7 +1578,7 @@ entry .kotlincOptions   the Kotlin compiler's options as typed values
     entry .noCallAssertions   `-Xno-call-assertions`
     entry .noParameterAssertions   `-Xno-param-assertions`
 
-entry .kotlincEdges   the Kotlin compile edge of a toolchain: `Language.Kotlin` to `Toolchain.Universe.Classfile`
+entry .kotlincEdges   the Kotlin compile edge of a toolchain: `ProgrammingLanguage.Kotlin` to `Toolchain.Universe.Classfile`
   detail
       `kotlincEdges(kotlinc)` is a one-edge list carrying the `Kotlinc` it drives. Only the
       JVM backend is modeled: Kotlin's other backends emit klib rather than a universe

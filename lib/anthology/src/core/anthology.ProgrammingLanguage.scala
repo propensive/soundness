@@ -36,12 +36,10 @@ import anticipation.*
 import gossamer.*
 
 // The source languages: the roots of a toolchain. Each language's compile edges into the
-// universes its compiler can emit are provided by that compiler's component. Unexported:
-// `soundness` already exports cosmopolite's `Language`.
-@unexported
+// universes its compiler can emit are provided by that compiler's component.
 // The `id` is a parameter rather than a match on the case: matching a case compares formats with
 // `equals`, which compares their `id`s.
-enum Language(val id: Text) extends Artifact.Source:
-  case Scala extends Language(t"scala")
-  case Java extends Language(t"java")
-  case Kotlin extends Language(t"kotlin")
+enum ProgrammingLanguage(val id: Text) extends Artifact.Source:
+  case Scala extends ProgrammingLanguage(t"scala")
+  case Java extends ProgrammingLanguage(t"java")
+  case Kotlin extends ProgrammingLanguage(t"kotlin")

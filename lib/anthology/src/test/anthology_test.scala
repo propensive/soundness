@@ -185,7 +185,7 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
     // Formats declared as data, as a registry declares them, alongside the built-in ones.
     test(m"A declared format is the built-in format of its kind and name"):
       ( Artifact.ir(t"classfile") == Universe.Classfile,
-        Artifact.source(t"scala") == Language.Scala,
+        Artifact.source(t"scala") == ProgrammingLanguage.Scala,
         Artifact(Artifact.Kind.Application, t"apk") == Apk,
         Artifact.application(t"js-es") == Js(Js.Module.Es) )
     . assert(_ == (true, true, true, true))
@@ -535,7 +535,7 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
 
                 toolchain.produce
                   ( Deliverable.Sources(Map(t"hello.scala" -> source), classpath),
-                    Language.Scala,
+                    ProgrammingLanguage.Scala,
                     Artifact.Jar,
                     staged,
                     List(jarOptions.name(t"whole.jar")),
@@ -554,7 +554,7 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
                 capture[Link.Error]
                   ( toolchain.produce
                       ( Deliverable.Sources(bad, classpath),
-                        Language.Scala,
+                        ProgrammingLanguage.Scala,
                         Universe.Classfile,
                         staged ) )
 

@@ -48,11 +48,12 @@ import anthology.Toolchain.{Edge, Tool, Universe}
 import errorDiagnostics.emptyDiagnostics
 import probates.cancelProbate
 
-// The Kotlin compile edge of a toolchain: `Language.Kotlin` to the classfile universe. Kotlin's
-// other backends emit klib rather than a universe anthology models, so only the JVM one is here.
+// The Kotlin compile edge of a toolchain: `ProgrammingLanguage.Kotlin` to the classfile universe.
+// Kotlin's other backends emit klib rather than a universe anthology models, so only the JVM one is
+// here.
 object kotlincEdges:
   def apply[version <: Kotlinc.Versions](kotlinc: Kotlinc[version]): List[Edge] =
-    List(Edge(Language.Kotlin, Universe.Classfile, KotlincTool(kotlinc)))
+    List(Edge(ProgrammingLanguage.Kotlin, Universe.Classfile, KotlincTool(kotlinc)))
 
   private case class KotlincTool[version <: Kotlinc.Versions](kotlinc: Kotlinc[version])
   extends Tool:

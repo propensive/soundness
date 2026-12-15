@@ -48,11 +48,11 @@ import anthology.Toolchain.{Edge, Tool, Universe}
 import errorDiagnostics.emptyDiagnostics
 import probates.cancelProbate
 
-// The Java compile edge of a toolchain: `Language.Java` to the classfile universe. Java has one
-// backend, so unlike Scala there is nothing to choose.
+// The Java compile edge of a toolchain: `ProgrammingLanguage.Java` to the classfile universe. Java
+// has one backend, so unlike Scala there is nothing to choose.
 object javacEdges:
   def apply(javac: Javac): List[Edge] =
-    List(Edge(Language.Java, Universe.Classfile, JavacTool(javac)))
+    List(Edge(ProgrammingLanguage.Java, Universe.Classfile, JavacTool(javac)))
 
   private case class JavacTool(javac: Javac) extends Tool:
     type Settings = Unit
