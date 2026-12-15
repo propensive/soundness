@@ -1904,19 +1904,26 @@ object Lsp:
     // are this connection and the Lsp object, both already reachable through the member that
     // holds it, so the pure interface type loses nothing that is not confined here anyway.
     // [quote-wall]
-    val lifecycle:  LspLifecycle  = caps.unsafe.unsafeAssumePure(channel.proxy[LspLifecycle])
+    val lifecycle: Protocol.Lifecycle =
+      caps.unsafe.unsafeAssumePure(channel.proxy[Protocol.Lifecycle])
     // [quote-wall]
-    val language:   LspLanguage   = caps.unsafe.unsafeAssumePure(channel.proxy[LspLanguage])
+    val language: Protocol.Language =
+      caps.unsafe.unsafeAssumePure(channel.proxy[Protocol.Language])
     // [quote-wall]
-    val navigation: LspNavigation = caps.unsafe.unsafeAssumePure(channel.proxy[LspNavigation])
+    val navigation: Protocol.Navigation =
+      caps.unsafe.unsafeAssumePure(channel.proxy[Protocol.Navigation])
     // [quote-wall]
-    val editing:    LspEditing    = caps.unsafe.unsafeAssumePure(channel.proxy[LspEditing])
+    val editing: Protocol.Editing =
+      caps.unsafe.unsafeAssumePure(channel.proxy[Protocol.Editing])
     // [quote-wall]
-    val advanced:   LspAdvanced   = caps.unsafe.unsafeAssumePure(channel.proxy[LspAdvanced])
+    val advanced: Protocol.Advanced =
+      caps.unsafe.unsafeAssumePure(channel.proxy[Protocol.Advanced])
     // [quote-wall]
-    val workspace:  LspWorkspace  = caps.unsafe.unsafeAssumePure(channel.proxy[LspWorkspace])
+    val workspace: Protocol.Workspace =
+      caps.unsafe.unsafeAssumePure(channel.proxy[Protocol.Workspace])
     // [quote-wall]
-    val resolve:    LspResolve    = caps.unsafe.unsafeAssumePure(channel.proxy[LspResolve])
+    val resolve: Protocol.Resolve =
+      caps.unsafe.unsafeAssumePure(channel.proxy[Protocol.Resolve])
 
     // A fault the server reports as an error response arrives as a `JsonRpc.Error` carrying the
     // wire code, which is exactly the vocabulary of `Lsp.Error.Reason`; a code outside the standard
@@ -2087,7 +2094,7 @@ object Lsp:
   object Dispatch:
     private object lifecycleRoute:
       def apply(server: Lsp): Json => Optional[Json] =
-        JsonRpc.serve[LspLifecycle](server)
+        JsonRpc.serve[Protocol.Lifecycle](server)
 
     // Materialized here because the `JsonRpc.serve` macro's `Expr.summon` cannot
     // expand jacinta's inline `encodable` given for the opaque `List` alias.
@@ -2099,27 +2106,27 @@ object Lsp:
 
     private object languageRoute:
       def apply(server: Lsp): Json => Optional[Json] =
-        JsonRpc.serve[LspLanguage](server)
+        JsonRpc.serve[Protocol.Language](server)
 
     private object navigationRoute:
       def apply(server: Lsp): Json => Optional[Json] =
-        JsonRpc.serve[LspNavigation](server)
+        JsonRpc.serve[Protocol.Navigation](server)
 
     private object editingRoute:
       def apply(server: Lsp): Json => Optional[Json] =
-        JsonRpc.serve[LspEditing](server)
+        JsonRpc.serve[Protocol.Editing](server)
 
     private object advancedRoute:
       def apply(server: Lsp): Json => Optional[Json] =
-        JsonRpc.serve[LspAdvanced](server)
+        JsonRpc.serve[Protocol.Advanced](server)
 
     private object workspaceRoute:
       def apply(server: Lsp): Json => Optional[Json] =
-        JsonRpc.serve[LspWorkspace](server)
+        JsonRpc.serve[Protocol.Workspace](server)
 
     private object resolveRoute:
       def apply(server: Lsp): Json => Optional[Json] =
-        JsonRpc.serve[LspResolve](server)
+        JsonRpc.serve[Protocol.Resolve](server)
 
     def apply(server: Lsp): Json => Optional[Json] =
       import dynamicAccess.dynamicJson
@@ -2128,13 +2135,13 @@ object Lsp:
       // rather than a list of tuples: an expected type at the expansion site freshens the opaque
       // `Text` inside the result, and function values in an invariant container hit boxed-capture
       // mismatches under capture checking.
-      val lifecycleMethods = JsonRpc.methods[LspLifecycle]
-      val languageMethods = JsonRpc.methods[LspLanguage]
-      val navigationMethods = JsonRpc.methods[LspNavigation]
-      val editingMethods = JsonRpc.methods[LspEditing]
-      val advancedMethods = JsonRpc.methods[LspAdvanced]
-      val workspaceMethods = JsonRpc.methods[LspWorkspace]
-      val resolveMethods = JsonRpc.methods[LspResolve]
+      val lifecycleMethods = JsonRpc.methods[Protocol.Lifecycle]
+      val languageMethods = JsonRpc.methods[Protocol.Language]
+      val navigationMethods = JsonRpc.methods[Protocol.Navigation]
+      val editingMethods = JsonRpc.methods[Protocol.Editing]
+      val advancedMethods = JsonRpc.methods[Protocol.Advanced]
+      val workspaceMethods = JsonRpc.methods[Protocol.Workspace]
+      val resolveMethods = JsonRpc.methods[Protocol.Resolve]
 
       val lifecycle = lifecycleRoute(server)
       val language = languageRoute(server)
@@ -2823,304 +2830,308 @@ object Lsp:
     @scala.caps.unsafe.untrackedCaptures
     var connected0: AnyRef | Null = null
 
-// The Language Server Protocol request/notification surface. It is split into several sub-traits
-// purely so that each can be compiled into its own JSON-RPC dispatcher class: `JsonRpc.serve`
-// inlines a schema-carrying codec for every method it covers, so a single dispatcher for the whole
-// protocol would overflow the JVM per-class constant-pool limit. `LspServer.dispatcher` routes each
-// request to the sub-dispatcher whose interface declares its method (see `JsonRpc.methods`).
-
-trait LspLifecycle:
-
-  @rpc
-  def initialize
-    ( processId:        Optional[Int],
-      clientInfo:       Optional[Lsp.ClientInfo],
-      locale:           Optional[Text],
-      rootUri:          Optional[Text],
-      capabilities:     Json,
-      workspaceFolders: Optional[List[Lsp.Folder]] )
-  :   Lsp.InitializeResult
-
-  @rpc
-  def initialized(): Unit
-
-  @rpc
-  def shutdown(): Json
-
-  @rpc
-  def exit(): Unit
-
-  @rpc
-  def `textDocument/didOpen`(textDocument: Lsp.TextDocumentItem): Unit
-
-  @rpc
-  def `textDocument/didChange`
-    ( textDocument:   Lsp.VersionedTextDocumentIdentifier,
-      contentChanges: List[Lsp.TextDocumentContentChangeEvent] )
-  :   Unit
-
-  @rpc
-  def `textDocument/didSave`
-    ( textDocument: Lsp.TextDocumentIdentifier, text: Optional[Text] )
-  :   Unit
-
-  @rpc
-  def `textDocument/didClose`(textDocument: Lsp.TextDocumentIdentifier): Unit
-
-trait LspLanguage:
-
-  @rpc
-  def `textDocument/completion`
-    ( textDocument: Lsp.TextDocumentIdentifier,
-      position:     Lsp.Position,
-      context:      Optional[Lsp.CompletionContext] )
-  :   Lsp.CompletionList
-
-  @rpc
-  def `textDocument/hover`(textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position)
-  :   Optional[Lsp.Hover]
-
-  @rpc
-  def `textDocument/definition`(textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position)
-  :   List[Lsp.Location]
-
-  @rpc
-  def `textDocument/references`
-    ( textDocument: Lsp.TextDocumentIdentifier,
-      position:     Lsp.Position,
-      context:      Lsp.ReferenceContext )
-  :   List[Lsp.Location]
-
-  @rpc
-  def `textDocument/documentSymbol`(textDocument: Lsp.TextDocumentIdentifier)
-  :   List[Lsp.DocumentSymbol]
-
-  @rpc
-  def `textDocument/formatting`
-    ( textDocument: Lsp.TextDocumentIdentifier, options: Lsp.FormattingOptions )
-  :   List[Lsp.TextEdit]
-
-  @rpc
-  def `textDocument/rename`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position, newName: Text )
-  :   Lsp.WorkspaceEdit
-
-  @rpc
-  def `textDocument/codeAction`
-    ( textDocument: Lsp.TextDocumentIdentifier,
-      range:        Lsp.Range,
-      context:      Lsp.CodeActionContext )
-  :   List[Lsp.CodeAction]
-
-  @rpc
-  def `textDocument/signatureHelp`(textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position)
-  :   Optional[Lsp.SignatureHelp]
-
-trait LspNavigation:
-
-  @rpc
-  def `textDocument/declaration`(textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position)
-  :   List[Lsp.Location]
-
-  @rpc
-  def `textDocument/typeDefinition`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-  :   List[Lsp.Location]
-
-  @rpc
-  def `textDocument/implementation`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-  :   List[Lsp.Location]
-
-  @rpc
-  def `textDocument/documentHighlight`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-  :   List[Lsp.DocumentHighlight]
-
-  @rpc
-  def `textDocument/foldingRange`(textDocument: Lsp.TextDocumentIdentifier)
-  :   List[Lsp.FoldingRange]
-
-  @rpc
-  def `textDocument/selectionRange`
-    ( textDocument: Lsp.TextDocumentIdentifier, positions: List[Lsp.Position] )
-  :   List[Lsp.SelectionRange]
-
-  @rpc
-  def `textDocument/documentLink`(textDocument: Lsp.TextDocumentIdentifier)
-  :   List[Lsp.DocumentLink]
-
-  @rpc
-  def `textDocument/codeLens`(textDocument: Lsp.TextDocumentIdentifier): List[Lsp.CodeLens]
-
-  @rpc
-  def `textDocument/documentColor`(textDocument: Lsp.TextDocumentIdentifier)
-  :   List[Lsp.ColorInformation]
-
-  @rpc
-  def `textDocument/colorPresentation`
-    ( textDocument: Lsp.TextDocumentIdentifier, color: Lsp.Color, range: Lsp.Range )
-  :   List[Lsp.ColorPresentation]
-
-trait LspEditing:
-
-  @rpc
-  def `textDocument/rangeFormatting`
-    ( textDocument: Lsp.TextDocumentIdentifier,
-      range:        Lsp.Range,
-      options:      Lsp.FormattingOptions )
-  :   List[Lsp.TextEdit]
-
-  @rpc
-  def `textDocument/onTypeFormatting`
-    ( textDocument: Lsp.TextDocumentIdentifier,
-      position:     Lsp.Position,
-      ch:           Text,
-      options:      Lsp.FormattingOptions )
-  :   List[Lsp.TextEdit]
-
-  @rpc
-  def `textDocument/prepareRename`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-  :   Optional[Lsp.Range]
-
-  @rpc
-  def `textDocument/willSave`
-    ( textDocument: Lsp.TextDocumentIdentifier, reason: Lsp.TextDocumentSaveReason )
-  :   Unit
-
-  @rpc
-  def `textDocument/willSaveWaitUntil`
-    ( textDocument: Lsp.TextDocumentIdentifier, reason: Lsp.TextDocumentSaveReason )
-  :   List[Lsp.TextEdit]
-
-  @rpc
-  def `textDocument/prepareCallHierarchy`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-  :   List[Lsp.CallHierarchyItem]
-
-  @rpc
-  def `callHierarchy/incomingCalls`(item: Lsp.CallHierarchyItem)
-  :   List[Lsp.CallHierarchyIncomingCall]
-
-  @rpc
-  def `callHierarchy/outgoingCalls`(item: Lsp.CallHierarchyItem)
-  :   List[Lsp.CallHierarchyOutgoingCall]
-
-  @rpc
-  def `textDocument/prepareTypeHierarchy`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-  :   List[Lsp.TypeHierarchyItem]
-
-  @rpc
-  def `typeHierarchy/supertypes`(item: Lsp.TypeHierarchyItem): List[Lsp.TypeHierarchyItem]
-
-  @rpc
-  def `typeHierarchy/subtypes`(item: Lsp.TypeHierarchyItem): List[Lsp.TypeHierarchyItem]
-
-trait LspAdvanced:
+  // The Language Server Protocol request/notification surface. It is split into several
+  // sub-traits purely so that each can be compiled into its own JSON-RPC dispatcher class:
+  // `JsonRpc.serve` inlines a schema-carrying codec for every method it covers, so a single
+  // dispatcher for the whole protocol would overflow the JVM per-class constant-pool limit.
+  // `LspServer.dispatcher` routes each request to the sub-dispatcher whose interface declares its
+  // method (see `JsonRpc.methods`).
+  object Protocol:
+    trait Lifecycle:
+
+      @rpc
+      def initialize
+        ( processId:        Optional[Int],
+          clientInfo:       Optional[Lsp.ClientInfo],
+          locale:           Optional[Text],
+          rootUri:          Optional[Text],
+          capabilities:     Json,
+          workspaceFolders: Optional[List[Lsp.Folder]] )
+      :   Lsp.InitializeResult
+
+      @rpc
+      def initialized(): Unit
+
+      @rpc
+      def shutdown(): Json
+
+      @rpc
+      def exit(): Unit
+
+      @rpc
+      def `textDocument/didOpen`(textDocument: Lsp.TextDocumentItem): Unit
+
+      @rpc
+      def `textDocument/didChange`
+        ( textDocument:   Lsp.VersionedTextDocumentIdentifier,
+          contentChanges: List[Lsp.TextDocumentContentChangeEvent] )
+      :   Unit
+
+      @rpc
+      def `textDocument/didSave`
+        ( textDocument: Lsp.TextDocumentIdentifier, text: Optional[Text] )
+      :   Unit
+
+      @rpc
+      def `textDocument/didClose`(textDocument: Lsp.TextDocumentIdentifier): Unit
+
+    trait Language:
+
+      @rpc
+      def `textDocument/completion`
+        ( textDocument: Lsp.TextDocumentIdentifier,
+          position:     Lsp.Position,
+          context:      Optional[Lsp.CompletionContext] )
+      :   Lsp.CompletionList
+
+      @rpc
+      def `textDocument/hover`(textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position)
+      :   Optional[Lsp.Hover]
+
+      @rpc
+      def `textDocument/definition`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   List[Lsp.Location]
+
+      @rpc
+      def `textDocument/references`
+        ( textDocument: Lsp.TextDocumentIdentifier,
+          position:     Lsp.Position,
+          context:      Lsp.ReferenceContext )
+      :   List[Lsp.Location]
+
+      @rpc
+      def `textDocument/documentSymbol`(textDocument: Lsp.TextDocumentIdentifier)
+      :   List[Lsp.DocumentSymbol]
+
+      @rpc
+      def `textDocument/formatting`
+        ( textDocument: Lsp.TextDocumentIdentifier, options: Lsp.FormattingOptions )
+      :   List[Lsp.TextEdit]
+
+      @rpc
+      def `textDocument/rename`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position, newName: Text )
+      :   Lsp.WorkspaceEdit
+
+      @rpc
+      def `textDocument/codeAction`
+        ( textDocument: Lsp.TextDocumentIdentifier,
+          range:        Lsp.Range,
+          context:      Lsp.CodeActionContext )
+      :   List[Lsp.CodeAction]
+
+      @rpc
+      def `textDocument/signatureHelp`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   Optional[Lsp.SignatureHelp]
+
+    trait Navigation:
+
+      @rpc
+      def `textDocument/declaration`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   List[Lsp.Location]
+
+      @rpc
+      def `textDocument/typeDefinition`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   List[Lsp.Location]
+
+      @rpc
+      def `textDocument/implementation`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   List[Lsp.Location]
+
+      @rpc
+      def `textDocument/documentHighlight`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   List[Lsp.DocumentHighlight]
+
+      @rpc
+      def `textDocument/foldingRange`(textDocument: Lsp.TextDocumentIdentifier)
+      :   List[Lsp.FoldingRange]
+
+      @rpc
+      def `textDocument/selectionRange`
+        ( textDocument: Lsp.TextDocumentIdentifier, positions: List[Lsp.Position] )
+      :   List[Lsp.SelectionRange]
+
+      @rpc
+      def `textDocument/documentLink`(textDocument: Lsp.TextDocumentIdentifier)
+      :   List[Lsp.DocumentLink]
+
+      @rpc
+      def `textDocument/codeLens`(textDocument: Lsp.TextDocumentIdentifier): List[Lsp.CodeLens]
+
+      @rpc
+      def `textDocument/documentColor`(textDocument: Lsp.TextDocumentIdentifier)
+      :   List[Lsp.ColorInformation]
+
+      @rpc
+      def `textDocument/colorPresentation`
+        ( textDocument: Lsp.TextDocumentIdentifier, color: Lsp.Color, range: Lsp.Range )
+      :   List[Lsp.ColorPresentation]
+
+    trait Editing:
+
+      @rpc
+      def `textDocument/rangeFormatting`
+        ( textDocument: Lsp.TextDocumentIdentifier,
+          range:        Lsp.Range,
+          options:      Lsp.FormattingOptions )
+      :   List[Lsp.TextEdit]
+
+      @rpc
+      def `textDocument/onTypeFormatting`
+        ( textDocument: Lsp.TextDocumentIdentifier,
+          position:     Lsp.Position,
+          ch:           Text,
+          options:      Lsp.FormattingOptions )
+      :   List[Lsp.TextEdit]
+
+      @rpc
+      def `textDocument/prepareRename`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   Optional[Lsp.Range]
+
+      @rpc
+      def `textDocument/willSave`
+        ( textDocument: Lsp.TextDocumentIdentifier, reason: Lsp.TextDocumentSaveReason )
+      :   Unit
+
+      @rpc
+      def `textDocument/willSaveWaitUntil`
+        ( textDocument: Lsp.TextDocumentIdentifier, reason: Lsp.TextDocumentSaveReason )
+      :   List[Lsp.TextEdit]
+
+      @rpc
+      def `textDocument/prepareCallHierarchy`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   List[Lsp.CallHierarchyItem]
+
+      @rpc
+      def `callHierarchy/incomingCalls`(item: Lsp.CallHierarchyItem)
+      :   List[Lsp.CallHierarchyIncomingCall]
+
+      @rpc
+      def `callHierarchy/outgoingCalls`(item: Lsp.CallHierarchyItem)
+      :   List[Lsp.CallHierarchyOutgoingCall]
+
+      @rpc
+      def `textDocument/prepareTypeHierarchy`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   List[Lsp.TypeHierarchyItem]
+
+      @rpc
+      def `typeHierarchy/supertypes`(item: Lsp.TypeHierarchyItem): List[Lsp.TypeHierarchyItem]
+
+      @rpc
+      def `typeHierarchy/subtypes`(item: Lsp.TypeHierarchyItem): List[Lsp.TypeHierarchyItem]
+
+    trait Advanced:
 
-  @rpc
-  def `textDocument/semanticTokens/full`(textDocument: Lsp.TextDocumentIdentifier)
-  :   Lsp.SemanticTokens
-
-  @rpc
-  def `textDocument/semanticTokens/full/delta`
-    ( textDocument: Lsp.TextDocumentIdentifier, previousResultId: Text )
-  :   Lsp.SemanticTokensDelta
-
-  @rpc
-  def `textDocument/semanticTokens/range`
-    ( textDocument: Lsp.TextDocumentIdentifier, range: Lsp.Range )
-  :   Lsp.SemanticTokens
-
-  @rpc
-  def `textDocument/inlayHint`(textDocument: Lsp.TextDocumentIdentifier, range: Lsp.Range)
-  :   List[Lsp.InlayHint]
-
-  @rpc
-  def `textDocument/inlineValue`
-    ( textDocument: Lsp.TextDocumentIdentifier,
-      range:        Lsp.Range,
-      context:      Lsp.InlineValueContext )
-  :   List[Lsp.InlineValueText]
-
-  @rpc
-  def `textDocument/linkedEditingRange`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-  :   Optional[Lsp.LinkedEditingRanges]
-
-  @rpc
-  def `textDocument/moniker`(textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position)
-  :   List[Lsp.Moniker]
-
-  @rpc
-  def `textDocument/diagnostic`
-    ( textDocument:     Lsp.TextDocumentIdentifier,
-      identifier:       Optional[Text],
-      previousResultId: Optional[Text] )
-  :   Lsp.DocumentDiagnosticReport
-
-trait LspWorkspace:
-
-  @rpc
-  def `workspace/symbol`(query: Text): List[Lsp.WorkspaceSymbol]
-
-  @rpc
-  def `workspace/executeCommand`(command: Text, arguments: Optional[List[Json]]): Optional[Json]
-
-  @rpc
-  def `workspace/didChangeConfiguration`(settings: Json): Unit
-
-  @rpc
-  def `workspace/didChangeWatchedFiles`(changes: List[Lsp.FileEvent]): Unit
-
-  @rpc
-  def `workspace/didChangeWorkspaceFolders`(event: Lsp.WorkspaceFoldersChangeEvent): Unit
-
-  @rpc
-  def `workspace/willCreateFiles`(files: List[Lsp.FileCreate]): Optional[Lsp.WorkspaceEdit]
-
-  @rpc
-  def `workspace/didCreateFiles`(files: List[Lsp.FileCreate]): Unit
-
-  @rpc
-  def `workspace/willRenameFiles`(files: List[Lsp.FileRename]): Optional[Lsp.WorkspaceEdit]
-
-  @rpc
-  def `workspace/didRenameFiles`(files: List[Lsp.FileRename]): Unit
-
-  @rpc
-  def `workspace/willDeleteFiles`(files: List[Lsp.FileDelete]): Optional[Lsp.WorkspaceEdit]
-
-  @rpc
-  def `workspace/didDeleteFiles`(files: List[Lsp.FileDelete]): Unit
-
-  @rpc
-  def `$/setTrace`(value: Text): Unit
-
-// The `*/resolve` requests: the client sends back an item it received earlier for the server to
-// fill in lazily-computed fields. Their wire `params` is the bare item, not a `params` object with
-// named fields, so each parameter is marked `@bare` (see `obligatory.bare`).
-trait LspResolve:
-
-  @rpc
-  def `completionItem/resolve`(@bare item: Lsp.CompletionItem): Lsp.CompletionItem
-
-  @rpc
-  def `codeAction/resolve`(@bare codeAction: Lsp.CodeAction): Lsp.CodeAction
-
-  @rpc
-  def `codeLens/resolve`(@bare codeLens: Lsp.CodeLens): Lsp.CodeLens
-
-  @rpc
-  def `documentLink/resolve`(@bare documentLink: Lsp.DocumentLink): Lsp.DocumentLink
-
-  @rpc
-  def `inlayHint/resolve`(@bare inlayHint: Lsp.InlayHint): Lsp.InlayHint
-
-  @rpc
-  def `workspaceSymbol/resolve`(@bare workspaceSymbol: Lsp.WorkspaceSymbol): Lsp.WorkspaceSymbol
+      @rpc
+      def `textDocument/semanticTokens/full`(textDocument: Lsp.TextDocumentIdentifier)
+      :   Lsp.SemanticTokens
+
+      @rpc
+      def `textDocument/semanticTokens/full/delta`
+        ( textDocument: Lsp.TextDocumentIdentifier, previousResultId: Text )
+      :   Lsp.SemanticTokensDelta
+
+      @rpc
+      def `textDocument/semanticTokens/range`
+        ( textDocument: Lsp.TextDocumentIdentifier, range: Lsp.Range )
+      :   Lsp.SemanticTokens
+
+      @rpc
+      def `textDocument/inlayHint`(textDocument: Lsp.TextDocumentIdentifier, range: Lsp.Range)
+      :   List[Lsp.InlayHint]
+
+      @rpc
+      def `textDocument/inlineValue`
+        ( textDocument: Lsp.TextDocumentIdentifier,
+          range:        Lsp.Range,
+          context:      Lsp.InlineValueContext )
+      :   List[Lsp.InlineValueText]
+
+      @rpc
+      def `textDocument/linkedEditingRange`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   Optional[Lsp.LinkedEditingRanges]
+
+      @rpc
+      def `textDocument/moniker`(textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position)
+      :   List[Lsp.Moniker]
+
+      @rpc
+      def `textDocument/diagnostic`
+        ( textDocument:     Lsp.TextDocumentIdentifier,
+          identifier:       Optional[Text],
+          previousResultId: Optional[Text] )
+      :   Lsp.DocumentDiagnosticReport
+
+    trait Workspace:
+
+      @rpc
+      def `workspace/symbol`(query: Text): List[Lsp.WorkspaceSymbol]
+
+      @rpc
+      def `workspace/executeCommand`(command: Text, arguments: Optional[List[Json]]): Optional[Json]
+
+      @rpc
+      def `workspace/didChangeConfiguration`(settings: Json): Unit
+
+      @rpc
+      def `workspace/didChangeWatchedFiles`(changes: List[Lsp.FileEvent]): Unit
+
+      @rpc
+      def `workspace/didChangeWorkspaceFolders`(event: Lsp.WorkspaceFoldersChangeEvent): Unit
+
+      @rpc
+      def `workspace/willCreateFiles`(files: List[Lsp.FileCreate]): Optional[Lsp.WorkspaceEdit]
+
+      @rpc
+      def `workspace/didCreateFiles`(files: List[Lsp.FileCreate]): Unit
+
+      @rpc
+      def `workspace/willRenameFiles`(files: List[Lsp.FileRename]): Optional[Lsp.WorkspaceEdit]
+
+      @rpc
+      def `workspace/didRenameFiles`(files: List[Lsp.FileRename]): Unit
+
+      @rpc
+      def `workspace/willDeleteFiles`(files: List[Lsp.FileDelete]): Optional[Lsp.WorkspaceEdit]
+
+      @rpc
+      def `workspace/didDeleteFiles`(files: List[Lsp.FileDelete]): Unit
+
+      @rpc
+      def `$/setTrace`(value: Text): Unit
+
+    // The `*/resolve` requests: the client sends back an item it received earlier for the server to
+    // fill in lazily-computed fields. Their wire `params` is the bare item, not a `params` object
+    // with named fields, so each parameter is marked `@bare` (see `obligatory.bare`).
+    trait Resolve:
+
+      @rpc
+      def `completionItem/resolve`(@bare item: Lsp.CompletionItem): Lsp.CompletionItem
+
+      @rpc
+      def `codeAction/resolve`(@bare codeAction: Lsp.CodeAction): Lsp.CodeAction
+
+      @rpc
+      def `codeLens/resolve`(@bare codeLens: Lsp.CodeLens): Lsp.CodeLens
+
+      @rpc
+      def `documentLink/resolve`(@bare documentLink: Lsp.DocumentLink): Lsp.DocumentLink
+
+      @rpc
+      def `inlayHint/resolve`(@bare inlayHint: Lsp.InlayHint): Lsp.InlayHint
+
+      @rpc
+      def `workspaceSymbol/resolve`(@bare workspaceSymbol: Lsp.WorkspaceSymbol): Lsp.WorkspaceSymbol
 
 // The full protocol: the union of every sub-interface, fixing `Origin` to `Lsp.Client`. `LspServer`
 // implements this; `LspServer.dispatcher` serves each sub-interface separately, routing by method.
@@ -3130,12 +3141,12 @@ trait LspResolve:
 // module cannot inherit `JsonRpc`'s abstract `Origin`. Serving is unaffected — `JsonRpc.serve`
 // takes the implementation as an argument, and an `Lsp` conforms to each part.
 trait Lsp
-extends LspLifecycle,
-  LspLanguage,
-  LspNavigation,
-  LspEditing,
-  LspAdvanced,
-  LspWorkspace,
-  LspResolve,
+extends Lsp.Protocol.Lifecycle,
+  Lsp.Protocol.Language,
+  Lsp.Protocol.Navigation,
+  Lsp.Protocol.Editing,
+  Lsp.Protocol.Advanced,
+  Lsp.Protocol.Workspace,
+  Lsp.Protocol.Resolve,
   JsonRpc:
   type Origin = Lsp.Client

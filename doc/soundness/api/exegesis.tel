@@ -20,8 +20,8 @@ detail
     — `Lsp.Position`, `Lsp.Range`, `Lsp.Diagnostic`, `Lsp.Hover`, `Lsp.CompletionList`,
     `Lsp.ServerCapabilities` and the rest — each with a derived JSON codec, so a handler takes
     typed values and returns typed values and never assembles JSON by hand. The wire surface
-    itself is seven `@rpc` traits (`LspLifecycle`, `LspLanguage`, `LspNavigation`,
-    `LspEditing`, `LspAdvanced`, `LspWorkspace`, `LspResolve`), unioned in the `Lsp` trait;
+    itself is seven `@rpc` traits in `Lsp.Protocol` (`Lifecycle`, `Language`, `Navigation`,
+    `Editing`, `Advanced`, `Workspace` and `Resolve`), unioned in the `Lsp` trait;
     `Lsp.Dispatch` turns any implementation of it into a JSON-RPC dispatcher, and
     `Lsp.Connection` holds the generated client proxy for each.
 
@@ -122,8 +122,8 @@ refer exegesis.Lsp.Sessional
 entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, and the client half
   detail
       `Lsp` is two things which share a name. As a **trait**, it is the full Language Server
-      Protocol wire surface — the union of `LspLifecycle`, `LspLanguage`, `LspNavigation`,
-      `LspEditing`, `LspAdvanced`, `LspWorkspace` and `LspResolve`, mixed with obligatory's
+      Protocol wire surface — the union of the seven traits of `Lsp.Protocol` (`Lifecycle`,
+      `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace` and `Resolve`), mixed with obligatory's
       `JsonRpc` and fixing `#Origin` to `Lsp.Client` — which `Lsp.listen`'s session implements
       and `Lsp.Dispatch` serves. An implementation of one's own is possible (`dispatcher`
       routes it) but the registration API is the intended way to build a server.
@@ -1537,13 +1537,13 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     refer exegesis.Lsp.Error
     refer exegesis.Lsp.Listener
     entry #Origin   the far end of the connection: `Lsp`
-    entry #lifecycle   the generated client for `LspLifecycle`: initialize, shutdown and document sync
-    entry #language   the generated client for `LspLanguage`: completion, hover, definition and the rest
-    entry #navigation   the generated client for `LspNavigation`: declaration, folding, links, colors
-    entry #editing   the generated client for `LspEditing`: range and on-type formatting, hierarchies
-    entry #advanced   the generated client for `LspAdvanced`: semantic tokens, inlay hints, diagnostics
-    entry #workspace   the generated client for `LspWorkspace`: symbols, commands, file operations
-    entry #resolve   the generated client for `LspResolve`: the `*/resolve` requests
+    entry #lifecycle   the generated client for `Lsp.Protocol.Lifecycle`: initialize, shutdown and document sync
+    entry #language   the generated client for `Lsp.Protocol.Language`: completion, hover, definition and the rest
+    entry #navigation   the generated client for `Lsp.Protocol.Navigation`: declaration, folding, links, colors
+    entry #editing   the generated client for `Lsp.Protocol.Editing`: range and on-type formatting, hierarchies
+    entry #advanced   the generated client for `Lsp.Protocol.Advanced`: semantic tokens, inlay hints, diagnostics
+    entry #workspace   the generated client for `Lsp.Protocol.Workspace`: symbols, commands, file operations
+    entry #resolve   the generated client for `Lsp.Protocol.Resolve`: the `*/resolve` requests
     entry #send   sends a message exactly as given, minting no id and awaiting no answer
         The raw seam a proxy forwards through, so the editor's own ids and the methods this
         library does not model cross unchanged.
@@ -1844,55 +1844,50 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
     entry #Result   what the session lends: `Lsp.Connection^`
     entry #session   opens the channel to a server, lends a connection to the block, and closes it after
 
-entry .LspLifecycle   the wire trait for the lifecycle and document-sync methods
-    One of the seven `@rpc` traits which, unioned in `Lsp`, make up the wire surface; split
-    out so that obligatory's `JsonRpc.serve` and `JsonRpc.proxy` generate a class of
-    manageable size per trait. It declares `initialize`, `initialized`, `shutdown`, `exit`,
-    `textDocument/didOpen`, `textDocument/didChange`, `textDocument/didSave` and
-    `textDocument/didClose`, each taking the protocol's own parameter names and types
-    (`textDocument: Lsp.TextDocumentIdentifier`, and so on). `Lsp.Connection#lifecycle` is
-    the generated client for it, and `Lsp.listen`'s session implements it. Not exported to
-    the `soundness` umbrella: reached with `import exegesis.*`, and needed only by a server
-    written as an `Lsp` by hand or a client calling a wire method directly.
-
-entry .LspLanguage   the wire trait for the core language features
-    `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
-    `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
-    `textDocument/rename`, `textDocument/codeAction` and `textDocument/signatureHelp`. See
-    `LspLifecycle` for why the surface is split; `Lsp.Connection#language` is its client.
-
-entry .LspNavigation   the wire trait for navigation, folding, links, lenses and colors
-    `textDocument/declaration`, `textDocument/typeDefinition`,
-    `textDocument/implementation`, `textDocument/documentHighlight`,
-    `textDocument/foldingRange`, `textDocument/selectionRange`, `textDocument/documentLink`,
-    `textDocument/codeLens`, `textDocument/documentColor` and
-    `textDocument/colorPresentation`. `Lsp.Connection#navigation` is its client.
-
-entry .LspEditing   the wire trait for range and on-type formatting, rename preparation, saves and hierarchies
-    `textDocument/rangeFormatting`, `textDocument/onTypeFormatting`,
-    `textDocument/prepareRename`, `textDocument/willSave`, `textDocument/willSaveWaitUntil`,
-    `textDocument/prepareCallHierarchy`, `callHierarchy/incomingCalls`,
-    `callHierarchy/outgoingCalls`, `textDocument/prepareTypeHierarchy`,
-    `typeHierarchy/supertypes` and `typeHierarchy/subtypes`. `Lsp.Connection#editing` is its
-    client.
-
-entry .LspAdvanced   the wire trait for semantic tokens, inlay hints, inline values, monikers and pull diagnostics
-    `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta`,
-    `textDocument/semanticTokens/range`, `textDocument/inlayHint`,
-    `textDocument/inlineValue`, `textDocument/linkedEditingRange`, `textDocument/moniker`
-    and `textDocument/diagnostic`. `Lsp.Connection#advanced` is its client.
-
-entry .LspWorkspace   the wire trait for workspace symbols, commands, configuration and file operations
-    `workspace/symbol`, `workspace/executeCommand`, `workspace/didChangeConfiguration`,
-    `workspace/didChangeWatchedFiles`, `workspace/didChangeWorkspaceFolders`, the six
-    `workspace/willCreateFiles`…`workspace/didDeleteFiles` methods, and `$/setTrace`.
-    `Lsp.Connection#workspace` is its client.
-
-entry .LspResolve   the wire trait for the `*/resolve` requests
-    `completionItem/resolve`, `codeAction/resolve`, `codeLens/resolve`,
-    `documentLink/resolve`, `inlayHint/resolve` and `workspaceSymbol/resolve`. Each takes
-    the item itself as its `params`, not an object with named fields, so the parameter is
-    marked `@bare`. `Lsp.Connection#resolve` is its client.
+  entry .Protocol   the wire traits of the protocol, one per JSON-RPC dispatcher class
+    entry .Lifecycle   the wire trait for the lifecycle and document-sync methods
+        One of the seven `@rpc` traits which, unioned in `Lsp`, make up the wire surface; split
+        out so that obligatory's `JsonRpc.serve` and `JsonRpc.proxy` generate a class of
+        manageable size per trait. It declares `initialize`, `initialized`, `shutdown`, `exit`,
+        `textDocument/didOpen`, `textDocument/didChange`, `textDocument/didSave` and
+        `textDocument/didClose`, each taking the protocol's own parameter names and types
+        (`textDocument: Lsp.TextDocumentIdentifier`, and so on). `Lsp.Connection#lifecycle` is
+        the generated client for it, and `Lsp.listen`'s session implements it. Not exported to
+        the `soundness` umbrella: reached with `import exegesis.*`, and needed only by a server
+        written as an `Lsp` by hand or a client calling a wire method directly.
+    entry .Language   the wire trait for the core language features
+        `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
+        `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
+        `textDocument/rename`, `textDocument/codeAction` and `textDocument/signatureHelp`. See
+        `LspLifecycle` for why the surface is split; `Lsp.Connection#language` is its client.
+    entry .Navigation   the wire trait for navigation, folding, links, lenses and colors
+        `textDocument/declaration`, `textDocument/typeDefinition`,
+        `textDocument/implementation`, `textDocument/documentHighlight`,
+        `textDocument/foldingRange`, `textDocument/selectionRange`, `textDocument/documentLink`,
+        `textDocument/codeLens`, `textDocument/documentColor` and
+        `textDocument/colorPresentation`. `Lsp.Connection#navigation` is its client.
+    entry .Editing   the wire trait for range and on-type formatting, rename preparation, saves and hierarchies
+        `textDocument/rangeFormatting`, `textDocument/onTypeFormatting`,
+        `textDocument/prepareRename`, `textDocument/willSave`, `textDocument/willSaveWaitUntil`,
+        `textDocument/prepareCallHierarchy`, `callHierarchy/incomingCalls`,
+        `callHierarchy/outgoingCalls`, `textDocument/prepareTypeHierarchy`,
+        `typeHierarchy/supertypes` and `typeHierarchy/subtypes`. `Lsp.Connection#editing` is its
+        client.
+    entry .Advanced   the wire trait for semantic tokens, inlay hints, inline values, monikers and pull diagnostics
+        `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta`,
+        `textDocument/semanticTokens/range`, `textDocument/inlayHint`,
+        `textDocument/inlineValue`, `textDocument/linkedEditingRange`, `textDocument/moniker`
+        and `textDocument/diagnostic`. `Lsp.Connection#advanced` is its client.
+    entry .Workspace   the wire trait for workspace symbols, commands, configuration and file operations
+        `workspace/symbol`, `workspace/executeCommand`, `workspace/didChangeConfiguration`,
+        `workspace/didChangeWatchedFiles`, `workspace/didChangeWorkspaceFolders`, the six
+        `workspace/willCreateFiles`…`workspace/didDeleteFiles` methods, and `$/setTrace`.
+        `Lsp.Connection#workspace` is its client.
+    entry .Resolve   the wire trait for the `*/resolve` requests
+        `completionItem/resolve`, `codeAction/resolve`, `codeLens/resolve`,
+        `documentLink/resolve`, `inlayHint/resolve` and `workspaceSymbol/resolve`. Each takes
+        the item itself as its `params`, not an object with named fields, so the parameter is
+        marked `@bare`. `Lsp.Connection#resolve` is its client.
 
 entry .rewrite   the proxy's registration combinators: amend what a server upstream says
   detail
