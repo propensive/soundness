@@ -62,7 +62,7 @@ detail
     wherever its condition allows. Storage is reached only through zephyrine's `Region` and
     `Slate`, so no loop needs `Unsafe`.
 
-    Which of the two a loop is, is the choice of a `SimdBackend`, imported from
+    Which of the two a loop is, is the choice of a `Simd.Backend`, imported from
     `simdBackends` where the loop is written: `adaptiveSimd` generates both, and each loop
     runs its vector instructions where the Vector API is found; `jdkIncubatorVector`
     generates the vector instructions alone; and `soundnessSimd` the sequential loop alone.
@@ -75,13 +75,13 @@ detail
 
     The library has a single component, `phalanx.core`, whose vector kernels are in a source
     set for the JVM alone. `simd`, `Mask`, `Vectorizable`, `Updatable`, `Broadcastable`,
-    `SimdBackend` and `Reassociation` are exported to the `soundness` umbrella, with the
+    `Simd` (with its `Backend`) and `Reassociation` are exported to the `soundness` umbrella, with the
     choice packages `simdBackends` and `simdPermits`, and on the JVM `Offheap`. `Lane` is not, since parasite exports a `Lane` of its
     own, and a loop seldom needs to name the type.
 
 refer phalanx.Lane
 refer phalanx.Mask
-refer phalanx.SimdBackend
+refer phalanx.Simd.Backend
 refer phalanx.Updatable
 refer phalanx.Vectorizable
 
@@ -92,7 +92,7 @@ entry .simd   takes a collection into a SIMD loop, naming one of its elements as
       stores; a reduction such as `lane.total` or `(lane == 0).first`; a tuple of reductions,
       computed in one pass; or the array of `sweep`.
 
-      The loop is compiled for the `SimdBackend` which is in scope, and does not compile
+      The loop is compiled for the `Simd.Backend` which is in scope, and does not compile
       where none is.
 
       A `simd` in the body adds another collection to the same loop. The loop runs over as
@@ -134,7 +134,7 @@ entry .simd   takes a collection into a SIMD loop, naming one of its elements as
       and exclusive; every other need only be `Vectorizable`, and is only read.
   refer phalanx.Lane
   refer phalanx.Mask
-  refer phalanx.SimdBackend
+  refer phalanx.Simd.Backend
 
 entry .Lane   one element of a collection, in every position of a SIMD register at once
   detail
@@ -541,33 +541,34 @@ entry .Updatable   what a SIMD loop can store into: a collection whose lane is t
   entry .For   the instance a store asks for: one for the collection's type, or for a type which that one refines
   entry .primitives   an array of any primitive type
 
-entry .SimdBackend   how the loops of a scope are run: with the Vector API, without it, or with whichever is there
-  detail
-      A loop is compiled where it is written, and its backend decides the code which is
-      generated for it. So the backend is the one in scope at the loop, chosen by importing
-      a member of `simdBackends`, and it must be one of the three types here: a backend which
-      is known only when the loop runs, such as a `using` parameter of type `SimdBackend`,
-      is a compile error.
+entry .Simd   the SIMD vocabulary beside the `simd` extension: the choice of a backend
+  entry .Backend   how the loops of a scope are run: with the Vector API, without it, or with whichever is there
+    detail
+        A loop is compiled where it is written, and its backend decides the code which is
+        generated for it. So the backend is the one in scope at the loop, chosen by importing
+        a member of `simdBackends`, and it must be one of the three types here: a backend which
+        is known only when the loop runs, such as a `using` parameter of type `Simd.Backend`,
+        is a compile error.
 
-      ```scala
-      import soundness.*
-      import codepages.utf8Codepage
-      import simdBackends.soundnessSimd
+        ```scala
+        import soundness.*
+        import codepages.utf8Codepage
+        import simdBackends.soundnessSimd
 
-      val speech: Data = t"To be, or not to be".in[Data]
+        val speech: Data = t"To be, or not to be".in[Data]
 
-      speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
-      ```
-  refer phalanx.simdBackends
-  entry .Adaptive   the backend whose loops hold both vector instructions and a sequential loop, and choose as they run
-      A loop runs its vector instructions where `jdk.incubator.vector` was found and there
-      is at least a register's worth to do, and its sequential loop otherwise. The sweep of
-      a filtered lane always runs sequentially, as does a loop which keeps a running total.
-      On Scala.js and Scala Native every loop is the sequential one.
-  entry .JdkIncubatorVector   the backend whose loops are the vector instructions of `jdk.incubator.vector` alone
-      Its loops fail to link on a JVM started without `--add-modules jdk.incubator.vector`,
-      and it is a compile error on Scala.js and Scala Native.
-  entry .Soundness   the backend whose loops are sequential, and name nothing of the Vector API
+        speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
+        ```
+    refer phalanx.simdBackends
+    entry .Adaptive   the backend whose loops hold both vector instructions and a sequential loop, and choose as they run
+        A loop runs its vector instructions where `jdk.incubator.vector` was found and there
+        is at least a register's worth to do, and its sequential loop otherwise. The sweep of
+        a filtered lane always runs sequentially, as does a loop which keeps a running total.
+        On Scala.js and Scala Native every loop is the sequential one.
+    entry .JdkIncubatorVector   the backend whose loops are the vector instructions of `jdk.incubator.vector` alone
+        Its loops fail to link on a JVM started without `--add-modules jdk.incubator.vector`,
+        and it is a compile error on Scala.js and Scala Native.
+    entry .Soundness   the backend whose loops are sequential, and name nothing of the Vector API
 
 entry .simdBackends   the choice package of backends for SIMD loops
   entry .adaptiveSimd   runs each loop with the Vector API where the JVM has it, and sequentially where it does not
