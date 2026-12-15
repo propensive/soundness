@@ -40,14 +40,14 @@ object DetectionTests extends Suite("pdf-detection", m"Facsimile detection tests
   def run(): Unit =
     test(m"a stream which opens with a PDF header is likely a PDF"):
       Cursor(hex"255044462d312e370a") match
-        case Media["application/pdf", Detection.Likely](detection) => true
+        case Media["application/pdf", Likely](detection) => true
         case _                                          => false
 
     . assert(_ == true)
 
     test(m"a stream which opens otherwise is not a PDF"):
       Cursor(hex"89504e470d0a1a0a") match
-        case Media["application/pdf", Detection.Likely](detection) => true
+        case Media["application/pdf", Likely](detection) => true
         case _                                          => false
 
     . assert(_ == false)

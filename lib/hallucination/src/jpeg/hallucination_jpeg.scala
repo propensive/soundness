@@ -40,6 +40,5 @@ package construables:
 
 package detectables:
   // The start-of-image marker, and the first byte of the marker which follows it.
-  given jpegDetectable
-  :   ("image/jpeg" is Detectable under Detection.Likely over Probe to (Raster in Jpeg)) =
+  given jpegDetectable: ("image/jpeg" is Detectable under Likely over Probe to (Raster in Jpeg)) =
     Detectable.signature(0xff, 0xd8, 0xff)

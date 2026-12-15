@@ -8,12 +8,12 @@ demands more of the JSON detector does not compile.
 compile
 frame
   label The PNG signature is identifying
-  highlight Detection.Likely  at least the identifying structure
+  highlight Likely  at least the identifying structure
   code
       import detectables.{jsonDetectable, pngDetectable}
 
       def identify(content: Data): Text = content match
-        case Media["image/png", Detection.Likely](png) => t"a PNG"
+        case Media["image/png", Likely](png) => t"a PNG"
         case _                               => t"something else"
 frame
   label An opening brace is not
@@ -22,18 +22,18 @@ frame
       import detectables.{jsonDetectable, pngDetectable}
 
       def identify(content: Data): Text = content match
-        case Media["image/png", Detection.Likely](png)         => t"a PNG"
-        case Media["application/json", Detection.Likely](json) => t"JSON"
+        case Media["image/png", Likely](png)         => t"a PNG"
+        case Media["application/json", Likely](json) => t"JSON"
         case _                                       => t"something else"
 frame
   label It is plausible, and the pattern says so
-  highlight Detection.Plausible  all the JSON detector establishes
+  highlight Plausible  all the JSON detector establishes
   code
       import detectables.{jsonDetectable, pngDetectable}
 
       def identify(content: Data): Text = content match
-        case Media["image/png", Detection.Likely](png)            => t"a PNG"
-        case Media["application/json", Detection.Plausible](json) => t"perhaps JSON"
+        case Media["image/png", Likely](png)            => t"a PNG"
+        case Media["application/json", Plausible](json) => t"perhaps JSON"
         case _                                          => t"something else"
 ##
 ```

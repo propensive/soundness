@@ -41,7 +41,7 @@ object DetectionTests extends Suite("html-detection", m"Honeycomb detection test
   def detect(text: Text): Boolean = detect(text.in[Data])
 
   def detect(data: Data): Boolean = Cursor(data) match
-    case Media["text/html", Detection.Plausible](detection) => true
+    case Media["text/html", Plausible](detection) => true
     case _                                        => false
 
   def run(): Unit =

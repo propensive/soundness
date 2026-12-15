@@ -185,37 +185,37 @@ cursor match
 #### How certain a detection is
 
 A few opening bytes rarely prove what a stream is, and a `Detection` says in its type how much
-was established. `png` above is a `Detection of "image/png" under Detection.Likely to (Raster in Png)`:
-content detected as `image/png`, with a certainty of `Detection.Likely`, which is read as a `Raster in Png`.
+was established. `png` above is a `Detection of "image/png" under Likely to (Raster in Png)`:
+content detected as `image/png`, with a certainty of `Likely`, which is read as a `Raster in Png`.
 The certainty is one of three, fixed by what the detector examined:
 
 ```tabular
 column  Certainty
 column  What was examined
 column  Example
-row  `Detection.Plausible`  something merely consistent with the format, which reserves no identifying structure or keeps it out of reach  a leading `{` for JSON; a leading `<` for XML
-row  `Detection.Likely`  the structure which the format's specification designates as identifying, found where the specification puts it  the eight-byte PNG signature; the index at the end of a ZIP file
-row  `Detection.Certain`  the whole of the content, validated  none is provided: it means reading the entire stream
+row  `Plausible`  something merely consistent with the format, which reserves no identifying structure or keeps it out of reach  a leading `{` for JSON; a leading `<` for XML
+row  `Likely`  the structure which the format's specification designates as identifying, found where the specification puts it  the eight-byte PNG signature; the index at the end of a ZIP file
+row  `Certain`  the whole of the content, validated  none is provided: it means reading the entire stream
 ```
 
-A `Detection.Likely` match is wrong only by coincidence or forgery, and says nothing about the rest of the
-content being well-formed. A `Detection.Plausible` match can be wrong by design: other formats legitimately
-begin the same way, so the order of `Detection.Plausible` cases matters where the order of `Detection.Likely` ones
+A `Likely` match is wrong only by coincidence or forgery, and says nothing about the rest of the
+content being well-formed. A `Plausible` match can be wrong by design: other formats legitimately
+begin the same way, so the order of `Plausible` cases matters where the order of `Likely` ones
 does not.
 
-Each level is a subtype of the one before it — `Detection.Certain <: Detection.Likely <: Detection.Plausible` — so a demand for
+Each level is a subtype of the one before it — `Certain <: Likely <: Plausible` — so a demand for
 at least a certainty is a bound. A second type argument to the pattern makes that demand of the
 detector, and a method makes it of a `Detection` it is given:
 
 ```scala
-def decode(detection: Detection of "image/png" under (? <: Detection.Likely)): Text = t"decoding"
+def decode(detection: Detection of "image/png" under (? <: Likely)): Text = t"decoding"
 
 cursor match
-  case Media["image/png", Detection.Likely](png) => decode(png)
+  case Media["image/png", Likely](png) => decode(png)
   case _                               => t"something else"
 ```
 
-The JSON detector is only `Detection.Plausible`, so demanding more of it is rejected as the code compiles:
+The JSON detector is only `Plausible`, so demanding more of it is rejected as the code compiles:
 
 ```scala fuel
 compile
@@ -224,7 +224,7 @@ errors show
 import detectables.jsonDetectable
 
 cursor match
-  case Media["application/json", Detection.Likely](json) => t"JSON"
+  case Media["application/json", Likely](json) => t"JSON"
   case _                                       => t"something else"
 ```
 
@@ -243,14 +243,14 @@ and can only see whether it opens as most archives do, while `zipIndexDetectable
 import detectables.{zipDetectable, zipIndexDetectable}
 
 def identify(content: Data): Text = content match
-  case Media["application/zip", Detection.Likely](zip) => t"a ZIP archive"
+  case Media["application/zip", Likely](zip) => t"a ZIP archive"
   case _                                     => t"something else"
 ```
 
 A cursor can use only the first detector, so its `Media["application/zip"]` detection is
-`Detection.Plausible`, and `Media["application/zip", Detection.Likely]` does not compile for it. `Data` and an
+`Plausible`, and `Media["application/zip", Likely]` does not compile for it. `Data` and an
 `Expanse` can use either, and the pattern takes whichever establishes more: there the same
-detection is `Detection.Likely`, and an archive which follows a program, as a self-extracting one does, is
+detection is `Likely`, and an archive which follows a program, as a self-extracting one does, is
 still found.
 
 #### Writing a detector
@@ -258,25 +258,25 @@ still found.
 A format which reserves a signature needs only its bytes, and the offset if it is not the start:
 
 ```scala
-given sqlite: ("application/vnd.sqlite3" is Detectable under Detection.Likely over Probe to Data) =
+given sqlite: ("application/vnd.sqlite3" is Detectable under Likely over Probe to Data) =
   Detectable.signature(0x53, 0x51, 0x4c, 0x69, 0x74, 0x65)
 ```
 
 Anything else is a function of a `Probe`, for a stream, or of an `Expanse`:
 
 ```scala
-given logfile: ("text/vnd.example" is Detectable under Detection.Plausible over Probe to Text) =
+given logfile: ("text/vnd.example" is Detectable under Plausible over Probe to Text) =
   Detectable: probe =>
     probe.skipWhitespace()
     probe.next().lay(false)(_ == '['.toByte)
 
-given trailed: ("application/vnd.example" is Detectable under Detection.Likely over Expanse to Data) =
+given trailed: ("application/vnd.example" is Detectable under Likely over Expanse to Data) =
   Detectable.positional: expanse =>
     expanse.size >= 4 && expanse.read(expanse.size - 4, 4).utf8 == t"DONE"
 ```
 
-The type states the certainty, and the detector must earn it: `Detection.Likely` only for the structure the
-format's specification designates as identifying, and `Detection.Certain` only for one which reads and
+The type states the certainty, and the detector must earn it: `Likely` only for the structure the
+format's specification designates as identifying, and `Certain` only for one which reads and
 validates everything — which, on a stream, means holding all of it in memory until the detector
 returns.
 

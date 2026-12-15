@@ -37,11 +37,9 @@ import prepositional.*
 
 package detectables:
   // The sfnt version of a font with TrueType outlines.
-  given truetypeDetectable
-  :   ("font/ttf" is Detectable under Detection.Likely over Probe to Truetype) =
+  given truetypeDetectable: ("font/ttf" is Detectable under Likely over Probe to Truetype) =
     Detectable.signature(0x00, 0x01, 0x00, 0x00)
 
   // `OTTO`, the sfnt version of a font with PostScript outlines.
-  given opentypeDetectable
-  :   ("font/otf" is Detectable under Detection.Likely over Probe to Opentype) =
+  given opentypeDetectable: ("font/otf" is Detectable under Likely over Probe to Opentype) =
     Detectable.signature(0x4f, 0x54, 0x54, 0x4f)

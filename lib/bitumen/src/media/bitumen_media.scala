@@ -38,6 +38,5 @@ import prepositional.*
 package detectables:
   // The `ustar` magic in the first header block, at offset 257. An archive in the format which
   // preceded POSIX.1-1988 has none, and is not recognised.
-  given tarDetectable
-  :   ("application/x-tar" is Detectable under Detection.Likely over Probe to Tarfile) =
+  given tarDetectable: ("application/x-tar" is Detectable under Likely over Probe to Tarfile) =
     Detectable.signatureAt(257)(0x75, 0x73, 0x74, 0x61, 0x72)

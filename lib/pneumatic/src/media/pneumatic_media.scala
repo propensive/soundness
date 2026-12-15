@@ -37,10 +37,9 @@ import prepositional.*
 
 package detectables:
   // The two identification bytes of a gzip member.
-  given gzipDetectable
-  :   ("application/gzip" is Detectable under Detection.Likely over Probe to Gzip) =
+  given gzipDetectable: ("application/gzip" is Detectable under Likely over Probe to Gzip) =
     Detectable.signature(0x1f, 0x8b)
 
   // The six magic bytes which open an XZ stream header.
-  given xzDetectable: ("application/x-xz" is Detectable under Detection.Likely over Probe to Xz) =
+  given xzDetectable: ("application/x-xz" is Detectable under Likely over Probe to Xz) =
     Detectable.signature(0xfd, 0x37, 0x7a, 0x58, 0x5a, 0x00)

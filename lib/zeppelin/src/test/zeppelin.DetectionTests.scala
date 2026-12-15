@@ -48,15 +48,15 @@ object DetectionTests extends Suite("zip-detection", m"Zeppelin detection tests"
 
     def stream(data: Data): Text = Cursor(data) match
       case Media["application/zip"](zip) =>
-        val typed: Detection of "application/zip" under Detection.Plausible to Zipfile = zip
+        val typed: Detection of "application/zip" under Plausible to Zipfile = zip
         t"plausible"
 
       case _ =>
         t"unknown"
 
     def memory(data: Data): Text = data match
-      case Media["application/zip", Detection.Likely](zip) =>
-        val typed: Detection of "application/zip" under Detection.Likely to Zipfile = zip
+      case Media["application/zip", Likely](zip) =>
+        val typed: Detection of "application/zip" under Likely to Zipfile = zip
         t"likely"
 
       case _ =>
