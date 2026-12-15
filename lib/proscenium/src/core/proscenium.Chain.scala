@@ -295,7 +295,7 @@ final class Chain[+element] private[proscenium] () extends Universalized:
       var same = true
 
       while same && !left.isEmpty && !right.isEmpty do
-        same = Universal.equals(left.head, right.head)
+        same = Universal.equal(left.head, right.head)
         left = left.tail
         right = right.tail
 
@@ -306,7 +306,7 @@ final class Chain[+element] private[proscenium] () extends Universalized:
 
   protected def universalHash: scala.Int =
     var hash = 1
-    foreach { value => hash = hash*31 + Universal.hashCode(value) }
+    foreach { value => hash = hash*31 + Universal.hash(value) }
     hash
 
 // The companion is `Pure`: the umbrella forwards it as a `val`, and under capture checking a
