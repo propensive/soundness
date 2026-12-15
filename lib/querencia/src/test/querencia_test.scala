@@ -187,6 +187,7 @@ object Tests extends Suite("dom", m"Querencia tests"):
             set title(value) { console.log(id + ".title:=" + value); },
             set hidden(value) { console.log(id + ".hidden:=" + value); },
             set onclick(handler) { handler({ type: "click", target: element(id + "!") }); },
+            attachShadow(init) { console.log(init.mode + " shadow of " + id); return element("shade"); },
             addEventListener(type, listener) {
               console.log("listening for " + type);
               listener({ type, target: element(id + "!"), clientX: 12, clientY: 7,
@@ -216,7 +217,8 @@ object Tests extends Suite("dom", m"Querencia tests"):
             alert(message) { console.log("alert: " + message); },
             scrollTo(x, y) { console.log("scroll " + x + "," + y); },
             setTimeout(handler, timeout) { console.log("in " + timeout); handler(); return 4; },
-            fetch(input) {
+            fetch(input, init) {
+              if (init) console.log(init.method + " " + init.keepalive);
               if (input.endsWith("lost")) return Promise.reject(new Error("no such play"));
               const text = () => Promise.resolve("words of " + input);
               return Promise.resolve({ status: 200, ok: true, text });
@@ -459,6 +461,54 @@ object Tests extends Suite("dom", m"Querencia tests"):
                   event.preventDefault() )
           }
 
+      val built: Javascript = Javascript.script:
+        ' {
+            val play = Browser.URL(t"https://globe.example/hamlet?act=3")
+            val host: Text = play.hostname.call()
+            val path: Text = play.pathname.call()
+            java.lang.System.out.nn.println(host.s+" "+path.s)
+          }
+
+      val based: Javascript = Javascript.script:
+        ' {
+            val address: Text = Browser.URL(t"/lear", t"https://globe.example").href.call()
+            java.lang.System.out.nn.println(address.s)
+          }
+
+      val announced: Javascript = Javascript.script:
+        '{document.getElementById(t"ghost").dispatchEvent(Browser.Event(t"enter"))}
+
+      val recorded: Javascript = Javascript.script:
+        ' {
+            val exit = Browser.Event(t"exit", (bubbles = true, cancelable = false))
+            val rises: Boolean = exit.bubbles.call()
+            val entrance: Boolean = Browser.Event(t"enter").bubbles.call()
+            java.lang.System.out.nn.println(java.lang.String.valueOf(rises).nn+" "+entrance)
+          }
+
+      val posted: Javascript = Javascript.script:
+        ' {
+            promise:
+              val response = window.fetch(t"/macbeth", (method = t"POST", keepalive = true)).await()
+              val body: Text = response.text().await().call()
+              java.lang.System.out.nn.println(body.s)
+          }
+
+      val kept: Javascript = Javascript.script:
+        ' {
+            val manner = (method = t"PUT")
+            val method: Text = Browser.Request(t"https://globe.example/lear", manner).method.call()
+            java.lang.System.out.nn.println(method.s)
+          }
+
+      val shaded: Javascript = Javascript.script:
+        ' {
+            val ghost = document.getElementById(t"ghost")
+            val shade = ghost.attachShadow((mode = t"open"))
+            val name: Text = shade.nodeName.call()
+            java.lang.System.out.nn.println(name.s)
+          }
+
       if safely(sh"node --version".exec[Exit]()) == Exit.Ok then
         suite(m"Calling the browser from a compiled script"):
           test(m"a property of a global is read"):
@@ -581,6 +631,35 @@ object Tests extends Suite("dom", m"Querencia tests"):
             staged(heard)
           . assert(_ == t"listening for toll\ntoll\nprevented toll")
 
+        suite(m"New values and records made in a compiled script"):
+          test(m"a new value is made by its type's constructor"):
+            staged(built)
+          . assert(_ == t"globe.example /hamlet")
+
+          test(m"a constructor is given an argument it need not have"):
+            staged(based)
+          . assert(_ == t"https://globe.example/lear")
+
+          test(m"a new value is passed to a method"):
+            staged(announced)
+          . assert(_ == t"enter to ghost")
+
+          test(m"a named tuple is passed to a constructor as a record"):
+            staged(recorded)
+          . assert(_ == t"true false")
+
+          test(m"a named tuple is passed to a method as a record"):
+            staged(posted)
+          . assert(_ == t"POST true\nwords of /macbeth")
+
+          test(m"a record is passed by the name it is bound to"):
+            staged(kept)
+          . assert(_ == t"PUT")
+
+          test(m"a record has the member its type requires"):
+            staged(shaded)
+          . assert(_ == t"open shadow of ghost\nSHADE")
+
       suite(m"Calls to the browser which the definitions reject"):
         test(m"an attribute which can only be read is not assigned to"):
           BrowserErrors.unreadable.map(_.message)
@@ -637,6 +716,38 @@ object Tests extends Suite("dom", m"Querencia tests"):
         test(m"a recovery must yield what the promise settles as"):
           BrowserErrors.irrecoverable.map(_.message)
         . assert(_ == List("the function must yield the Response which the promise settles as"))
+
+        test(m"a type which is not defined is not made"):
+          BrowserErrors.undefined.map(_.message)
+        . assert(_ == List("the foreign type Macbeth is not defined"))
+
+        test(m"a type with no constructor is not made"):
+          BrowserErrors.unmakeable.map(_.message)
+        . assert(_ == List("the foreign type Response has no constructor"))
+
+        test(m"a constructor is not given more than it takes"):
+          BrowserErrors.overfull.map(_.message)
+        . assert(_ == List("URL expects from 1 to 2 arguments, not 3"))
+
+        test(m"a record has no value its type has no member for"):
+          BrowserErrors.stray.map(_.message)
+        . assert(_ == List("the foreign type RequestInit has no member crown"))
+
+        test(m"a value of a record is of its member's type"):
+          BrowserErrors.misfiled.map(_.message)
+        . assert(_ == List("method expects an argument of foreign type string"))
+
+        test(m"a record must have each member its type requires"):
+          BrowserErrors.lacking.map(_.message)
+        . assert(_ == List("a ShadowRootInit passed to attachShadow must have a value for mode"))
+
+        test(m"a record is not passed where a value is wanted"):
+          BrowserErrors.unrecorded.map(_.message)
+        . assert(_ == List("alert expects a value of foreign type string, and not a record"))
+
+      test(m"a new value and a record are rendered as JavaScript writes them"):
+        Javascript.serialize(window.dispatchEvent(Browser.Event(t"toll", (bubbles = true))).expr)
+      . assert(_ == t"window.dispatchEvent(new Event('toll', {'bubbles': true}))")
 
       test(m"a spliced string cannot close a script element"):
         sighting.source.contains(t"</script>")

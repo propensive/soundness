@@ -32,6 +32,8 @@
                                                                                                   */
 package querencia
 
+import scala.language.dynamics
+
 import anticipation.*
 import hellenism.*
 import honeycomb.*
@@ -48,7 +50,13 @@ import xenophile.*
 // Everything that must be summonable lives here in `object Browser`: because `Browser` appears in
 // each summoned type (`… in Browser`, `Foreign … from Browser`), this companion is in implicit
 // scope at every use site, so no imports are needed to navigate the DOM or to render a handler.
-object Browser:
+//
+// It is also where a new value of one of the platform's types is made, by that type's name:
+// `Browser.Request(t"/macbeth")` is JavaScript's `new Request("/macbeth")`.
+object Browser extends Dynamic:
+  transparent inline def applyDynamic(name: String)(inline arguments: Any*): Foreign =
+    ${Xenophile.constructed[Browser]('name, 'arguments)}
+
   // `Interoperable` markers (mirroring `xenophile.WebIdl`, scoped to `Browser`) for the WebIDL
   // primitives, so Scala literal arguments convert to `Foreign` values of the right foreign type.
   given s8: (S8 is Interoperable in Browser of "s8") = Interoperable[S8, Browser, "s8"]()

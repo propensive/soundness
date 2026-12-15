@@ -43,14 +43,16 @@ import vacuous.*
 // foreign type (a WIT `resource`) the member is a method of, so an invocation can address it (e.g.
 // `[method]output-stream.blocking-write-and-flush`) and thread the receiver's handle. A `static`
 // member of a resource (a WIT `static` function or `constructor`) is addressed through the
-// resource but takes no receiver.
+// resource but takes no receiver. `optional` is how many of a method's parameters, counted from
+// the last, need not be given.
 case class Prototype
   ( parameters: Optional[List[Foreign.Type]],
     result:     Foreign.Type,
     module:     Optional[Text] = Unset,
     resource:   Optional[Text] = Unset,
     static:     Boolean = false,
-    writable:   Boolean = false )
+    writable:   Boolean = false,
+    optional:   Int = 0 )
 
 // A grammar for a particular foreign type system: parses a definitions source into a map from each
 // foreign type name to its members' prototypes. Keyed on an ecosystem so the macro stays agnostic.
@@ -71,5 +73,14 @@ trait Dialect:
   // is given when it is passed where one of them is wanted, and the type of what it is to
   // yield. A grammar with no function types has none.
   def callbacks(source: Text): Map[Text, Prototype] = Map()
+
+  // The foreign types a new value can be made of, by name, with the parameters each is made
+  // from. A grammar with no constructors has none.
+  def constructors(source: Text): Map[Text, Prototype] = Map()
+
+  // The foreign types which are records, whose values are written out as named values, each
+  // with the names of the members a value must have. The members themselves, and their
+  // types, are among the definitions. A grammar with no records has none.
+  def records(source: Text): Map[Text, List[Text]] = Map()
   def resolves: Boolean = false
   def resolve(typeName: Text): Optional[Map[Text, Prototype]] = Unset

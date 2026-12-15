@@ -47,13 +47,19 @@ object Foreign extends prophesy.Completable:
   // A foreign expression: a reference to a named foreign value, a member selection (recording the
   // `owner` foreign type it is selected from, which backends needing that type's layout — e.g. the
   // native evaluator — use, while self-describing backends like JSON ignore it), a function
-  // application, an indexed access into an array-typed value, or a literal operand.
+  // application, an indexed access into an array-typed value, a literal operand, a new value
+  // of a foreign type made by its constructor, or a record of named values.
   enum Expression:
     case Reference(name: Text)
     case Select(target: Expression, member: Text, owner: Text)
     case Apply(target: Expression, arguments: scala.collection.immutable.List[Expression])
     case Index(target: Expression, index: Expression)
     case Literal(value: Any)
+    case Construct(name: Text, arguments: scala.collection.immutable.List[Expression])
+
+    case Record
+      ( names:  scala.collection.immutable.List[Text],
+        values: scala.collection.immutable.List[Expression] )
 
   // A foreign type: a named type, a union of alternatives, or a generic application such as a
   // TypeScript `Map<number, string>` or a C pointer `T*`.

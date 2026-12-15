@@ -82,5 +82,26 @@ object BrowserErrors:
   def mismatched: List[Subcompiler.Diagnostic] = demilitarize:
     window.fetch(t"/hamlet").map((body: Text) => ())
 
+  def undefined: List[Subcompiler.Diagnostic] = demilitarize:
+    Browser.Macbeth(t"Thane of Cawdor")
+
+  def unmakeable: List[Subcompiler.Diagnostic] = demilitarize:
+    Browser.Response()
+
+  def overfull: List[Subcompiler.Diagnostic] = demilitarize:
+    Browser.URL(t"/lear", t"https://globe.example", t"/hamlet")
+
+  def stray: List[Subcompiler.Diagnostic] = demilitarize:
+    Browser.Request(t"/lear", (crown = t"gold"))
+
+  def misfiled: List[Subcompiler.Diagnostic] = demilitarize:
+    Browser.Request(t"/lear", (method = true))
+
+  def lacking: List[Subcompiler.Diagnostic] = demilitarize:
+    document.getElementById(t"ghost").attachShadow((delegatesFocus = true))
+
+  def unrecorded: List[Subcompiler.Diagnostic] = demilitarize:
+    window.alert((method = t"POST"))
+
   def irrecoverable: List[Subcompiler.Diagnostic] = demilitarize:
     window.fetch(t"/hamlet").recover((error: Foreign of "any" from Browser) => t"silence")

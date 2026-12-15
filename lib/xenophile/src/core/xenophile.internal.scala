@@ -239,6 +239,52 @@ object Xenophile:
 
       result
 
+  private def source(path: Text)(using Quotes): Text =
+    val stream = Optional(runtimeClass(this).getResourceAsStream(path.s)).or:
+      halt(m"could not read foreign definitions at $path on the classpath")
+
+    scala.io.Source.fromInputStream(stream).mkString.tt
+
+  // The types of the definitions resource at `path` which a new value can be made of, cached
+  // as the definitions are.
+  private val makers: Registry.Shared[Text, Map[Text, Prototype]] = Registry.Shared()
+
+  def constructors(origin: Type, path: Text)(using Quotes): Map[Text, Prototype] =
+    makers(_.at(path)).or:
+      val result = dialectFor(origin).constructors(source(path))
+      makers(_(path) = result)
+
+      result
+
+  // The record types of the definitions resource at `path`, cached as the definitions are.
+  private val recorded: Registry.Shared[Text, Map[Text, List[Text]]] = Registry.Shared()
+
+  def records(origin: Type, path: Text)(using Quotes): Map[Text, List[Text]] =
+    recorded(_.at(path)).or:
+      val result = dialectFor(origin).records(source(path))
+      recorded(_(path) = result)
+
+      result
+
+  // What an argument is checked against, beside the type of the parameter it is given to:
+  // the members of each type, the types each inherits from, the function types, and the
+  // record types. A language whose definitions are not read from a resource has none.
+  private case class Lexicon
+    ( members:   Map[Text, Map[Text, Prototype]] = Map(),
+      ancestry:  Map[Text, List[Text]]           = Map(),
+      functions: Map[Text, Prototype]            = Map(),
+      records:   Map[Text, List[Text]]           = Map() )
+
+  private def lexicon(origin: Type, locus: Optional[Type])(using Quotes): Lexicon =
+    locus.lay(Lexicon()): locus =>
+      val path = locusText(locus)
+
+      Lexicon
+        ( definitions(origin, path),
+          ancestors(origin, path),
+          callbacks(origin, path),
+          records(origin, path) )
+
   // Collects every `type X = …` member from a (possibly nested) refinement type into a map.
   private[xenophile] def refinements(tpe: Type)(using Quotes)
   :   scala.collection.immutable.Map[Text, Type] =
@@ -510,19 +556,179 @@ object Xenophile:
 
   // Checks an argument's foreign type against the parameter's, and gives its `Expression`.
   private def argTree
-    ( arg:       Term,
-      origin:    Type,
-      paramType: Foreign.Type,
-      method:    Text,
-      ancestry:  Map[Text, List[Text]],
-      functions: Map[Text, Prototype] )
+    ( arg: Term, origin: Type, paramType: Foreign.Type, method: Text, lexicon: Lexicon )
     ( using Quotes )
   :   Term of Foreign.Expression =
 
-    def value = valueTree(arg, origin, paramType, method, ancestry)
+    def value = valueTree(arg, origin, paramType, method, lexicon.ancestry)
 
-    function(arg.tpe).lay(value): (declared, result) =>
-      callbackTree(arg, declared, result, origin, paramType, method, ancestry, functions)
+    def other = function(arg.tpe).lay(value): (declared, result) =>
+      callbackTree
+        ( arg,
+          declared,
+          result,
+          origin,
+          paramType,
+          method,
+          lexicon.ancestry,
+          lexicon.functions )
+
+    shape(arg).lay(other): shape => recordTree(arg, shape, origin, paramType, method, lexicon)
+
+  // The tuple of names and the tuple of the types of the values of a named tuple type, if a
+  // type is one. It is read as it is written, and not matched as a type: the type a named
+  // tuple is given where it is inlined is that of a name which inlining bound.
+  private def labelled(tpe: Type)(using Quotes): Optional[(Type, Type)] = tpe match
+    case Type.Annotated(inner) =>
+      labelled(inner)
+
+    case Type.Applied(constructor, names, values) =>
+      val named: Boolean = constructor.symbol.lay(false)(_.fullName.s.endsWith(".NamedTuple"))
+      if named then (names, values) else Unset
+
+    case _ =>
+      Unset
+
+  // The names and types of a term which is a named tuple. One which is written out has that
+  // type within the wrappers which inlining leaves around it.
+  private def shape(term: Term)(using Quotes): Optional[(Type, Type)] =
+    labelled(term.tpe.widen).or:
+      term match
+        case Term.Inlined(_, body)        => shape(body)
+        case Term.Typed(body, ascription) => labelled(ascription).or(shape(body))
+        case _                            => Unset
+
+  // The types a tuple type is of.
+  private def elements(tuple: Type)(using Quotes): List[Type] = tuple.dealias match
+    case Type.Annotated(inner) =>
+      elements(inner)
+
+    case Type.Applied(constructor, arguments*) =>
+      val cons: Boolean = constructor.symbol.lay(false)(_.fullName.s == "scala.*:")
+
+      val types: List[Type] = arguments.to(List)
+
+      types match
+        case (head: Type) :: (tail: Type) :: Nil if cons => head :: elements(tail)
+        case _                                           => types
+
+    case _ =>
+      Nil
+
+  // The values of a tuple which is written out, in the terms they are written as.
+  private def tupled(term: Term)(using Quotes): Optional[List[Term]] = term match
+    case Term.Inlined(bindings, body) =>
+      val bound: List[Term] = bindings.bind:
+        case Definition.Val(_, value) => value.lay(Nil)(List(_))
+        case _                        => Nil
+
+      bound.fold(tupled(body)): (found, value) => found.or(tupled(value))
+
+    case Term.Typed(body, _) =>
+      tupled(body)
+
+    case Term.Apply(Term.TypeApply(Term.Select(Term.Ident(name), t"apply"), _*), values*) =>
+      if name.starts(t"Tuple") then values.to(List) else Unset
+
+    // Before it is inlined, a named tuple is a tuple which is passed to the method that names
+    // its values.
+    case Term.Apply(_, tuple) =>
+      tupled(tuple)
+
+    case _ =>
+      Unset
+
+  // A named tuple passed where the definitions want one of their record types, as a record
+  // of its values: each is checked against the member of its name, as an argument is against
+  // a parameter, and a member the record type requires must be among them.
+  private def recordTree
+    ( arg:       Term,
+      shape:     (Type, Type),
+      origin:    Type,
+      paramType: Foreign.Type,
+      method:    Text,
+      lexicon:   Lexicon )
+    ( using Quotes )
+  :   Term of Foreign.Expression =
+
+    val candidates: List[Text] = paramType match
+      case Foreign.Type.Named(name) =>
+        List(name)
+
+      case Foreign.Type.Union(members) =>
+        members.bind:
+          case Foreign.Type.Named(name) => List(name)
+          case _                        => Nil
+
+      case _ =>
+        Nil
+
+    val name: Text = candidates.filter(lexicon.records.at(_).present) match
+      case name :: _ =>
+        name
+
+      case _ =>
+        halt
+          ( m"$method expects a value of foreign type ${paramType.text}, and not a record",
+            arg.position )
+
+    val members: Map[Text, Prototype] = lexicon.members.at(name).or(Map())
+
+    val labels: List[Text] = elements(shape(0)).map: label =>
+      label.absolve match
+        case Type.Constant(label: String) => label.tt
+
+    val types: List[Type] = elements(shape(1))
+
+    // A record which is not written out is read from the value it is: a name, which can be
+    // read once for each of its values.
+    def read: List[Term] =
+      def bare(term: Term): Term = term match
+        case Term.Inlined(bindings, body) if bindings.nil => bare(body)
+        case Term.Typed(body, _)                          => bare(body)
+        case other                                        => other
+
+      bare(arg) match
+        case Term.Ident(_) =>
+          val product: Term of Any = arg.narrow[Any]
+
+          types.zip(List.range(0, types.size)).map: (tpe, index) =>
+            tpe.absolve match
+              case '[type value; value] =>
+                ' {
+                    Universal.cast[value]:
+                      Universal.cast[Product]($product).productElement(${Term(index)})
+                  }
+
+                . term
+
+        case _ =>
+          halt
+            ( m"a record passed to $method must be written out, or be a value with a name",
+              arg.position )
+
+    val terms: List[Term] = tupled(arg).or(read)
+
+    if terms.size != labels.size
+    then halt(m"a record passed to $method could not be read", arg.position)
+
+    lexicon.records.at(name).or(Nil).each: required =>
+      if !labels.has(required)
+      then halt(m"a $name passed to $method must have a value for $required", arg.position)
+
+    val values: List[Term of Foreign.Expression] = labels.zip(terms).map: (label, term) =>
+      val member: Prototype = members.at(label).or:
+        halt(m"the foreign type $name has no member $label", arg.position)
+
+      argTree(term, origin, member.result, label, lexicon)
+
+    val names: List[Term of Text] = labels.map: label => '{${Term(label.s)}.tt}
+
+    ' {
+        Foreign.Expression.Record
+          ( scala.List(${Term.variadic[Text](names)}*),
+            scala.List(${Term.variadic[Foreign.Expression](values)}*) )
+      }
 
   private def valueTree
     ( arg:       Term,
@@ -656,33 +862,76 @@ object Xenophile:
     val parameters = signature.parameters.or:
       halt(m"$fieldName is not a method of $topic")
 
-    val args = arguments match
-      case Term.Variadic(terms) => terms
-
-      case _ =>
-        halt(m"the arguments to $fieldName must be passed directly")
-
-    if args.size != parameters.size then
-      halt(m"$fieldName expects ${parameters.size} arguments, not ${args.size}")
-
-    val ancestry: Map[Text, List[Text]] =
-      locus.lay(Map[Text, List[Text]]()): locus => ancestors(origin, locusText(locus))
-
-    val functions: Map[Text, Prototype] =
-      locus.lay(Map[Text, Prototype]()): locus => callbacks(origin, locusText(locus))
-
-    val argTrees: List[Term of Foreign.Expression] = args.zip(parameters).map: (arg, paramType) =>
-      argTree(arg, origin, paramType, fieldName, ancestry, functions)
-
     val target: Term of Foreign.Expression =
       '{Foreign.Expression.Select($self.expr, ${Term(fieldName.s)}.tt, ${Term(topic.s)}.tt)}
 
     // `Expression.Apply` takes a stdlib `List`, which `navigation` reads back as a tree.
-    val operands = Term.variadic[Foreign.Expression](argTrees)
+    val operands =
+      passed(arguments, parameters, signature.optional, fieldName, origin, lexicon(origin, locus))
 
     typed
       ( '{Foreign.Expression.Apply($target, scala.List($operands*))},
         located(Type[Foreign], reprOf(signature.result), origin, locus) )
+
+  // The arguments of a call, each checked against the parameter it is given to. As many of
+  // the last parameters as are `optional` may be left without one.
+  private def passed
+    ( arguments:  Term of Variadic[Any],
+      parameters: List[Foreign.Type],
+      optional:   Int,
+      method:     Text,
+      origin:     Type,
+      lexicon:    Lexicon )
+    ( using Quotes )
+  :   Term of Variadic[Foreign.Expression] =
+
+    val args = arguments match
+      case Term.Variadic(terms) => terms
+
+      case _ =>
+        halt(m"the arguments to $method must be passed directly")
+
+    val most: Int = parameters.size
+    val least: Int = most - optional
+
+    if args.size > most || args.size < least then
+      if optional == 0 then halt(m"$method expects $most arguments, not ${args.size}")
+      else halt(m"$method expects from $least to $most arguments, not ${args.size}")
+
+    val argTrees: List[Term of Foreign.Expression] = args.zip(parameters).map: (arg, paramType) =>
+      argTree(arg, origin, paramType, method, lexicon)
+
+    Term.variadic[Foreign.Expression](argTrees)
+
+  // A new value of a foreign type, made by the constructor the definitions give that type.
+  def constructed[origin: Lucid](name: Term of String, arguments: Term of Variadic[Any])
+  :   Macro[Foreign] =
+
+    val origin: Type = Type[origin]
+    val topic = name.value.or(halt(m"the name of a foreign type must be a literal")).tt
+
+    val locus = summonedLocus(origin).or:
+      halt(m"no `Interface` with a definitions path is in scope")
+
+    val path = locusText(locus)
+
+    val prototype: Prototype = constructors(origin, path).at(topic).or:
+      if definitions(origin, path).at(topic).absent
+      then halt(m"the foreign type $topic is not defined")
+      else halt(m"the foreign type $topic has no constructor")
+
+    val operands =
+      passed
+        ( arguments,
+          prototype.parameters.or(Nil),
+          prototype.optional,
+          topic,
+          origin,
+          lexicon(origin, locus) )
+
+    typed
+      ( '{Foreign.Expression.Construct(${Term(topic.s)}.tt, scala.List($operands*))},
+        located(Type[Foreign], Type.Constant(topic.s), origin, locus) )
 
   // The foreign type a promise settles as, if a foreign type is one of a promise.
   private def settled(topic: Type)(using Quotes): Optional[Type] = topic.dealias match
@@ -814,13 +1063,7 @@ object Xenophile:
 
     if !signature.writable then halt(m"$fieldName is a member of $topic which can only be read")
 
-    val ancestry: Map[Text, List[Text]] =
-      locus.lay(Map[Text, List[Text]]()): locus => ancestors(origin, locusText(locus))
-
-    val functions: Map[Text, Prototype] =
-      locus.lay(Map[Text, Prototype]()): locus => callbacks(origin, locusText(locus))
-
-    val tree = argTree(value, origin, signature.result, fieldName, ancestry, functions)
+    val tree = argTree(value, origin, signature.result, fieldName, lexicon(origin, locus))
 
     materializerFor(origin).assign(self, fieldName, tree)
 

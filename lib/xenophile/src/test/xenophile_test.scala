@@ -717,6 +717,34 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
           case Foreign.Expression.Select(_, m, _) => m == t"color"
           case _                                   => false
 
+      test(m"a constructor is read apart from the members of its type"):
+        val source = t"interface Play { constructor(DOMString title, optional long acts); };"
+        WebIdlDialect.constructors(source).at(t"Play").let: prototype =>
+          (prototype.parameters.let(_.map(_.text)), prototype.result.text, prototype.optional)
+      . assert(_ == (List(t"string", t"s32"), t"Play", 1))
+
+      test(m"a type with no constructor has none"):
+        WebIdlDialect.constructors(t"interface Play { attribute DOMString title; };").at(t"Play")
+        . absent
+      . assert(_ == true)
+
+      test(m"the last arguments of an operation which may be left out are counted"):
+        val source =
+          t"interface Play { undefined stage(optional long act, long scene, optional long line); };"
+
+        WebIdlDialect.parse(source).at(t"Play").let(_.at(t"stage")).let(_.optional)
+      . assert(_ == 1)
+
+      test(m"a dictionary requires the members those it inherits from do"):
+        val source =
+          t"""
+            dictionary Scene { required long act; long scene; };
+            dictionary Speech : Scene { required DOMString line; DOMString aside; };
+          """
+
+        WebIdlDialect.records(source).at(t"Speech")
+      . assert(_ == List(t"line", t"act"))
+
       test(m"passing a WebIDL argument of the wrong foreign type is a compile error"):
         demilitarize(shape.scale(t"large")).map(_.message.tt)
       . assert(_ == List(t"scale expects an argument of foreign type f64"))

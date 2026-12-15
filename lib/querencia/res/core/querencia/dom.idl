@@ -29,8 +29,15 @@ interface EventTarget {
   boolean dispatchEvent(Event event);
 };
 
+dictionary EventInit {
+  boolean bubbles = false;
+  boolean cancelable = false;
+};
+
 interface Event {
+  constructor(DOMString type, optional EventInit eventInitDict = {});
   readonly attribute DOMString type;
+  readonly attribute boolean bubbles;
   readonly attribute EventTarget target;
   undefined preventDefault();
   undefined stopPropagation();
@@ -59,6 +66,18 @@ interface Element : Node {
   boolean hasAttribute(DOMString name);
   boolean matches(DOMString selectors);
   HTMLElement closest(DOMString selectors);
+  ShadowRoot attachShadow(ShadowRootInit init);
+};
+
+enum ShadowRootMode { "open", "closed" };
+
+dictionary ShadowRootInit {
+  required ShadowRootMode mode;
+  boolean delegatesFocus = false;
+};
+
+interface ShadowRoot : Node {
+  readonly attribute ShadowRootMode mode;
 };
 
 interface HTMLElement : Element {
@@ -84,6 +103,25 @@ interface NodeIterator {
   Node nextNode();
 };
 
+interface URL {
+  constructor(USVString url, optional USVString base);
+  attribute USVString href;
+  readonly attribute USVString hostname;
+  readonly attribute USVString pathname;
+};
+
+dictionary RequestInit {
+  ByteString method;
+  USVString body;
+  boolean keepalive;
+};
+
+interface Request {
+  constructor(USVString input, optional RequestInit init = {});
+  readonly attribute ByteString method;
+  readonly attribute USVString url;
+};
+
 interface Response {
   readonly attribute unsigned short status;
   readonly attribute boolean ok;
@@ -95,5 +133,5 @@ interface Window : EventTarget {
   undefined alert(DOMString message);
   undefined scrollTo(long x, long y);
   long setTimeout(VoidFunction handler, long timeout);
-  Promise<Response> fetch(DOMString input);
+  Promise<Response> fetch(USVString input, optional RequestInit init = {});
 };

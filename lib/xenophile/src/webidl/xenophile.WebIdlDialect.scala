@@ -52,7 +52,8 @@ import murmuration.to
 // member (`Node`'s `nodeName` on an `HTMLElement`) resolves: each type's members include its
 // base chain's and those of every mixin applied by `includes`, with its own overriding.
 // `partial` bodies merge into the type they extend, and `typedef`/`enum` aliases resolve
-// transitively. Constructors, special operations and intrinsic declarations are not navigable.
+// transitively. Special operations and intrinsic declarations are not navigable; constructors
+// are not members, and are given apart, as `constructors`.
 object WebIdlDialect extends Dialect:
 
   // Total, as `CHeader.Dialect.parse` is.
@@ -108,7 +109,8 @@ object WebIdlDialect extends Dialect:
             if special.present || member.name.s.isEmpty then Nil
             else
               val parameters = member.arguments.map(_.typed)
-              List(member.name -> Prototype(parameters, member.typed))
+              val prototype = Prototype(parameters, member.typed, optional = spare(member))
+              List(member.name -> prototype)
 
           case WebIdl.Member.Kind.Constructor => Nil
 
@@ -142,6 +144,68 @@ object WebIdlDialect extends Dialect:
       ( flatten(Map.freeze(types), Map.freeze(parents), Map.freeze(includes)),
         Map.freeze(typedefs) )
 
+  // How many of an operation's arguments, counted from the last, may be left out.
+  private def spare(member: WebIdl.Member): Int =
+    member.arguments.reverse.fold((0, true)): (state, argument) =>
+      val (count, trailing) = state
+
+      if trailing && (argument.optional || argument.variadic) then (count + 1, true)
+      else (count, false)
+
+    . apply(0)
+
+  private def aliases(definitions: List[WebIdl.Definition]): Map[Text, Foreign.Type] =
+    definitions.bind:
+      case WebIdl.Definition.Enumeration(name, _) => List(name -> Foreign.Type.Named(t"string"))
+      case WebIdl.Definition.Alias(name, typed)   => List(name -> typed)
+      case _                                      => Nil
+
+    . to[Map]
+
+  // An interface is made by its constructor: the first, of one which declares several.
+  override def constructors(source: Text): Map[Text, Prototype] =
+    val definitions: List[WebIdl.Definition] = safely(WebIdl.Parser.parse(source)).or(Nil)
+    val typedefs: Map[Text, Foreign.Type] = aliases(definitions)
+
+    definitions.bind:
+      case WebIdl.Definition.Interface(name, _, _, members, _, _, _, _) =>
+        val made = members.bind: member =>
+          member.kind match
+            case WebIdl.Member.Kind.Constructor =>
+              val parameters = member.arguments.map: argument => expand(typedefs, argument.typed)
+              List(Prototype(parameters, Foreign.Type.Named(name), optional = spare(member)))
+
+            case _ =>
+              Nil
+
+        made match
+          case prototype :: _ => List(name -> prototype)
+          case _              => Nil
+
+      case _ =>
+        Nil
+
+    . to[Map]
+
+  // A dictionary is a record. A value of it must have each member it declares as `required`,
+  // and each which a dictionary it inherits from does.
+  override def records(source: Text): Map[Text, List[Text]] =
+    val definitions: List[WebIdl.Definition] = safely(WebIdl.Parser.parse(source)).or(Nil)
+
+    val own: List[(Text, Optional[Text], List[Text])] = definitions.bind:
+      case WebIdl.Definition.Dictionary(name, parent, fields, _) =>
+        List((name, parent, fields.filter(_.required).map(_.name)))
+
+      case _ =>
+        Nil
+
+    def required(name: Text, seen: List[Text]): List[Text] =
+      if seen.has(name) then Nil
+      else own.filter(_(0) == name).bind: (_, parent, fields) =>
+        fields + parent.lay(Nil): base => required(base, name :: seen)
+
+    own.map(_(0)).map { name => name -> required(name, Nil) }.to[Map]
+
   // A type with every `typedef`/`enum` alias in it resolved, transitively.
   private def expand(typedefs: Map[Text, Foreign.Type], foreign: Foreign.Type): Foreign.Type =
     foreign match
@@ -159,13 +223,7 @@ object WebIdlDialect extends Dialect:
   override def callbacks(source: Text): Map[Text, Prototype] =
     val definitions: List[WebIdl.Definition] = safely(WebIdl.Parser.parse(source)).or(Nil)
 
-    val typedefs: Map[Text, Foreign.Type] =
-      definitions.bind:
-        case WebIdl.Definition.Enumeration(name, _) => List(name -> Foreign.Type.Named(t"string"))
-        case WebIdl.Definition.Alias(name, typed)   => List(name -> typed)
-        case _                                      => Nil
-
-      . to[Map]
+    val typedefs: Map[Text, Foreign.Type] = aliases(definitions)
 
     def function(arguments: List[WebIdl.Argument], result: Foreign.Type): Prototype =
       val parameters = arguments.map: argument => expand(typedefs, argument.typed)

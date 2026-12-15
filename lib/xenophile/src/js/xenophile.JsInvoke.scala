@@ -60,6 +60,8 @@ import vacuous.*
 // - an `Apply` calls a method, each operand crossing by its `Encodable in Js` codec, or being
 //   a navigation of its own;
 // - an `Index` reads an element;
+// - a `Construct` makes a new value, with `new`, of the global of its name;
+// - a `Record` is an object with a property for each of its values;
 // - and a `Foreign` which is not a navigation written here — a value bound earlier, or a
 //   parameter — holds a live JavaScript value, which is used as it is.
 object JsInvoke extends Materializer:
@@ -155,6 +157,12 @@ object JsInvoke extends Materializer:
     val applyDynamic = first("applyDynamic".tt, dynamic.methods("applyDynamic".tt))
     val updateDynamic = first("updateDynamic".tt, dynamic.methods("updateDynamic".tt))
 
+    // `js.Dynamic`'s companion, whose `newInstance` is JavaScript's `new`.
+    val maker = Symbol.Module.named("scala.scalajs.js.Dynamic".tt).or:
+      absent("scala.scalajs.js.Dynamic".tt)
+
+    val newInstance = first("newInstance".tt, maker.methods("newInstance".tt))
+
     // `js.Any`'s companion, whose `fromFunction` methods make a JavaScript function of a Scala
     // one.
     val conversions = Symbol.Module.named("scala.scalajs.js.Any".tt).or:
@@ -224,6 +232,41 @@ object JsInvoke extends Materializer:
       Term.Apply
         ( Term.Apply(cast(receiver, dynamic.tpe).select(updateDynamic), literal(name)),
           cast(value, jsAny) )
+
+    def construction(name: Text, operands: List[Term]): Term =
+      val made: Term = Term.Apply(global.ref.select(globalSelect), literal(name))
+
+      Term.Apply
+        ( Term.Apply(maker.ref.select(newInstance), cast(made, dynamic.tpe)),
+          Term.Typed(Term.Repeated(jsAny, operands*), varargType) )
+
+    // An object, which is made empty, and then given each of its properties.
+    def record(names: List[Text], values: List[Term]): Term =
+      val made: Term of Any = construction("Object".tt, Nil).narrow[Any]
+
+      ' {
+          val record: Any = $made
+
+          $ {
+              val assignments = names.zip(values).map: (name, value) =>
+                assignment('{record}.term, name, value)
+
+              Term.Block(assignments, '{()}.term).narrow[Unit]
+            }
+
+          record
+        }
+
+      . term
+
+    // The terms of a list which is written out.
+    def listed(term: Term): List[Term] = strip(term) match
+      case Term.Apply(_, varargs) => strip(varargs) match
+        case Term.Repeated(elements*) => elements
+        case _                        => Nil
+
+      case _ =>
+        Nil
 
     // A Scala function, as a JavaScript function, if a term is one. What JavaScript calls it
     // with is read by the codec of each parameter's type, and what it yields is written by the
@@ -458,21 +501,17 @@ object JsInvoke extends Materializer:
             property
               ( cast(expression(target, at(0)), dynamic.tpe),
                 '{Integer.toString($index).nn}.term )
+          else if companion.show.ends(t"Construct") then
+            construction(text(target), operands(listed(second), 1))
+          else if companion.show.ends(t"Record") then
+            record(listed(target).map(text), operands(listed(second), 1))
           else
             strip(target) match
               case Term.Apply(Term.Select(_, t"apply"), receiver, member, _) =>
-                val elements: List[Term] = strip(second) match
-                  case Term.Apply(_, varargs) => strip(varargs) match
-                    case Term.Repeated(elements*) => elements
-                    case _                        => Nil
-
-                  case _ =>
-                    Nil
-
                 invocation
                   ( cast(expression(receiver, within(0)), dynamic.tpe),
                     text(member),
-                    operands(elements, 1) )
+                    operands(listed(second), 1) )
 
               case _ =>
                 halt(m"only a member of a foreign value can be called")

@@ -102,6 +102,13 @@ object Javascript:
     case Foreign.Expression.Literal(value) =>
       literal(value)
 
+    case Foreign.Expression.Construct(name, arguments) =>
+      t"new $name(${arguments.map(serialize).join(t", ")})"
+
+    case Foreign.Expression.Record(names, values) =>
+      val members = names.zip(values).map: (name, value) => t"${quote(name)}: ${serialize(value)}"
+      t"{${members.join(t", ")}}"
+
   // A `Text`/`String` literal becomes a single-quoted JavaScript string; a `Boolean` becomes
   // `true`/`false`; numbers (including the Hypotenuse fixed-width types, boxed as `Int`/`Long`/…)
   // render verbatim through their `toString`.

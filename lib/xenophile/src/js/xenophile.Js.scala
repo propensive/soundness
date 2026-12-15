@@ -58,7 +58,8 @@ object Js:
 
   // The live JavaScript value at a place within the navigation a `Foreign` holds: each step
   // of the place is the target of the node it is at, for zero, or the argument of that
-  // number, counted from one; an index is argument one.
+  // number, counted from one; an index is argument one, and the values of a record are
+  // numbered as arguments are.
   def reach(foreign: Foreign, place: Int*): Any =
     def recur(expression: Foreign.Expression, steps: List[Int]): Any = steps match
       case step :: rest =>
@@ -71,6 +72,12 @@ object Js:
 
           case Foreign.Expression.Index(target, index) =>
             recur(if step == 0 then target else index, rest)
+
+          case Foreign.Expression.Construct(_, arguments) =>
+            recur(arguments(step - 1), rest)
+
+          case Foreign.Expression.Record(_, values) =>
+            recur(values(step - 1), rest)
 
           case _ =>
             panic(m"the foreign value is not the navigation it was read as")
