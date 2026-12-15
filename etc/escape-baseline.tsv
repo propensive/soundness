@@ -410,7 +410,7 @@ lib/parasite/src/core/parasite.Daemon.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/parasite/src/core/parasite.Fault.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/parasite/src/core/parasite.Lane.scala	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/parasite/src/core/parasite.Monitor.scala	2	0	1	0	0	0	0	0	0	2	0	0	0	0	0	0	0	0
-lib/parasite/src/core/parasite.PoolingSupervisor.scala	1	0	5	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
+lib/parasite/src/core/parasite.Supervisor.scala	1	0	5	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/parasite/src/core/parasite.Task.scala	1	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	3
 lib/parasite/src/core/parasite.Timeout.scala	2	0	1	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/parasite/src/core/parasite_core.scala	5	0	0	0	0	0	0	0	2	0	1	0	0	0	0	0	0	0
@@ -638,7 +638,7 @@ lib/wisteria/src/test/wisteria_test.scala	0	0	0	0	3	0	0	0	0	0	2	2	0	0	0	0	0	0
 lib/xenophile/src/cffi/xenophile.CHeader.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	2	0	0	0
 lib/xenophile/src/core/xenophile.internal.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
 lib/xenophile/src/js/xenophile.Js.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	3
-lib/xenophile/src/kotlin/xenophile.Kotlin.scala	0	0	0	0	0	0	0	0	1	0	7	0	0	0	3	0	0	17
+lib/xenophile/src/kotlin/xenophile.Kotlin.scala	0	0	0	0	0	0	0	0	1	0	7	0	0	0	2	0	0	17
 lib/xenophile/src/native/xenophile.ForeignBuffer.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/xenophile/src/native/xenophile.ForeignLibrary.scala	0	0	0	0	0	1	0	0	0	0	0	0	0	0	0	0	0	0
 lib/xenophile/src/native/xenophile.PanamaInvoke.scala	0	0	0	0	0	0	0	0	1	0	0	0	0	0	1	0	0	0

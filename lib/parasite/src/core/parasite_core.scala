@@ -52,29 +52,26 @@ import abstractables.nanosecondsAbstractable
 
 // Objects rather than packages, since their givens are capabilities, and a field of capability type
 // must live in an object that is one; each declares the global supervisors it hands out.
-object threads
-extends anticipation.Durable
-uses PlatformSupervisor, VirtualSupervisor, AdaptiveSupervisor, PooledSupervisor,
-  JavascriptSupervisor:
+object threads extends anticipation.Durable uses Supervisor:
 
-  given platformThreads: Threading = () => PlatformSupervisor
-  given virtualThreads: Threading = () => VirtualSupervisor
-  given adaptiveThreads: Threading = () => AdaptiveSupervisor
-  // Tasks on reusable carrier threads (see `PoolingSupervisor`): for fine-grained fan-out,
+  given platformThreads: Threading = () => Supervisor.Platform
+  given virtualThreads: Threading = () => Supervisor.Virtual
+  given adaptiveThreads: Threading = () => Supervisor.Adaptive
+  // Tasks on reusable carrier threads (see `Supervisor.Pooling`): for fine-grained fan-out,
   // where a thread start per task would dominate.
-  given pooledThreads: Threading = () => PooledSupervisor
+  given pooledThreads: Threading = () => Supervisor.Pooled
 
   // Every task on a platform thread of its own with a stack of `stack` bytes, for work which
   // recurses deeply. Not a given, since it takes the size: bind it for a `supervise` block,
   // as `given Threading = threads.stackThreads(256.mib)`.
   def stackThreads(stack: rudiments.Memory): Threading =
-    val supervisor: StackSupervisor = StackSupervisor(stack)
+    val supervisor: Supervisor.Stack = Supervisor.Stack(stack)
     () => supervisor
 
   // The model for Scala.js (issue #1450): tasks run eagerly at `fork`, so structured
   // gather-style concurrency works on the event loop, with the limitations documented on
-  // `JavascriptSupervisor`.
-  given javascriptThreads: Threading = () => JavascriptSupervisor
+  // `Supervisor.Javascript`.
+  given javascriptThreads: Threading = () => Supervisor.Javascript
 
 package probates:
   // Cleanup runs on the completing scope's own strand, with no ambient `Monitor`: the scope
@@ -86,8 +83,8 @@ package probates:
   given panicProbate: Probate = _.delegate: child =>
     if !child.ready then fulminate.panic(m"asynchronous child task did not complete")
 
-object supervisors extends anticipation.Durable uses PlatformSupervisor:
-  given globalSupervisor: Supervisor = PlatformSupervisor
+object supervisors extends anticipation.Durable uses Supervisor:
+  given globalSupervisor: Supervisor = Supervisor.Platform
 
 // A process-lifetime monitor for blocking *outside* any `supervise` scope: it parks the calling
 // platform thread and supervises nothing. A deliberate, explicitly-imported escape hatch for
@@ -95,8 +92,8 @@ object supervisors extends anticipation.Durable uses PlatformSupervisor:
 // prefer `supervise` wherever the blocking region is already scoped. (An object, not a `package`,
 // because a top-level field of capability type must live in an object extending `Capability`;
 // `Durable`, like the monitor it holds, so that a durable class may start a task under it.)
-object unsupervised extends anticipation.Durable uses PlatformSupervisor:
-  given orphanMonitor: Monitor = Root(PlatformSupervisor)
+object unsupervised extends anticipation.Durable uses Supervisor:
+  given orphanMonitor: Monitor = Root(Supervisor.Platform)
 
 package retryTenacities:
   // This file reads a bare `Long` duration as nanoseconds (see the import of

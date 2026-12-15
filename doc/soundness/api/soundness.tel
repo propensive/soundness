@@ -442,7 +442,7 @@ entry .threads   the threading models of parasite, each a `Threading` given to i
     ```
 
 entry .supervisors   parasite's global supervisor, as a given to import by name
-    An object forwarding `parasite.supervisors.globalSupervisor`, the `PlatformSupervisor`
+    An object forwarding `parasite.supervisors.globalSupervisor`, the `Supervisor.Platform`
     as a `Supervisor` given, for code which needs a supervisor directly rather than a
     `Threading`.
 

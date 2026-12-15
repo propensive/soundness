@@ -151,7 +151,7 @@ lib/nomenclature/src/core/nomenclature.internal.scala	1	0	1
 lib/nomenclature/src/core/nomenclature_core.scala	3	0	8
 lib/obligatory/src/core/obligatory.ContentLength.scala	4	0	1
 lib/panopticon/src/core/panopticon.internal.scala	1	0	0
-lib/parasite/src/core/parasite.PoolingSupervisor.scala	5	0	0
+lib/parasite/src/core/parasite.Supervisor.scala	5	0	0
 lib/parasite/src/core/parasite.Timeout.scala	1	0	0
 lib/parasite/src/core/parasite_core.scala	2	0	0
 lib/perihelion/src/core/perihelion.Websocket.scala	2	9	0
