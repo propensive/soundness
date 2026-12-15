@@ -1424,6 +1424,59 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         . length
       . assert(_ == 0)
 
+      // A long ASCII run is handed to the JDK's decoder once it has gone on for a while, and
+      // taken back where the run ends: runs of lengths either side of where that happens,
+      // ended by a multi-byte character, by a malformed byte, by the end of a chunk and by
+      // the end of the window, must decode as the whole value does.
+      test(m"char decoder duct decodes long ASCII runs of every length"):
+        val utf8 = java.nio.charset.StandardCharsets.UTF_8.nn
+        val latin1 = java.nio.charset.StandardCharsets.ISO_8859_1.nn
+
+        // Each input is carried as a string with a character for each of its bytes.
+        def bytewise(text: String): String = String(text.getBytes(utf8).nn, latin1)
+
+        def decoded(input: String, chunk: Int, credit: Int): String =
+          val bytes = input.getBytes(latin1).nn
+          val chunks = bytes.grouped(chunk).map(block => Array.from(block.iterator)).to(scala.List)
+          val stream = Iterator.from(chunks.iterator).stream.via(summon[Charset])
+          val builder = StringBuilder()
+
+          def recur(stream: (Stream[Text] over Credit)^): Unit =
+            stream.refill(Credit(credit)) match
+              case count: Int =>
+                val window = Universal.cast[scala.Array[Char]](unsafely(stream.unsafeStorage))
+                builder.append(String(window, stream.start, count))
+                stream.skip(count)
+                recur(stream)
+
+              case _ => ()
+
+          recur(stream)
+          Universal.toString(builder)
+
+        val lengths = scala.List(0, 7, 120, 127, 128, 129, 135, 136, 137, 255, 256, 257, 511, 640, 5000)
+
+        val inputs: scala.List[String] = lengths.flatMap: length =>
+          val run = "a".repeat(length).nn
+
+          scala.List("é", "→", "🎉").flatMap: character =>
+            scala.List
+              ( bytewise(run+character+run+character),
+                bytewise(character+run),
+                run+"\u0080"+run )
+
+        inputs.flatMap: input =>
+          // The skipping sanitizer drops a malformed byte, as the JDK's decoder set to ignore does.
+          val expected =
+            Universal.toString:
+              utf8.newDecoder().nn.onMalformedInput(java.nio.charset.CodingErrorAction.IGNORE).nn
+              . decode(java.nio.ByteBuffer.wrap(input.getBytes(latin1).nn)).nn
+
+          scala.List((1, 8), (300, 200), (1000, 129), (4096, 4096), (65536, 65536)).filter:
+            (chunk, credit) => decoded(input, chunk, credit) != expected
+        . length
+      . assert(_ == 0)
+
       test(m"char encoder duct emits UTF-8 for supplementary characters"):
         val gathered = Gather().ingest(exotic.stream.via(summon[Codepage]))
         gathered.data.to[List]

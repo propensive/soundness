@@ -85,6 +85,13 @@ object Ductile:
           // non-negative ones) admits a much faster split.
           private val utf8: Boolean = stage.encoding.charset == jnc.StandardCharsets.UTF_8
 
+          // How long a run of ASCII must be before the rest of it is worth a call to `ascii`.
+          // It begins at `Handoff`, and is raised while the runs so given turn out short, as
+          // they do in text with an accented letter every line or two.
+          private inline val Handoff = 128
+          private var handoff: Int = Handoff
+          private val ascii: jnc.CharsetDecoder = jnc.StandardCharsets.US_ASCII.nn.newDecoder().nn
+
           private val staging: jn.ByteBuffer =
             jn.ByteBuffer.allocate(buffering.capacity(Substrate.Bytes)).nn
 
@@ -174,9 +181,19 @@ object Ductile:
             // before the sequence).
             var mode: Int = 0
 
+            // Views of the two arrays for the ASCII decoder, made when a run first needs them.
+            var in: jn.ByteBuffer | Null = null
+            var out: jn.CharBuffer | Null = null
+
             while mode == 0 && src < srcEnd && dst < dstEnd do
               // One load tests eight bytes for ASCII, where eight loads were OR-ed together.
-              while src + 8 <= srcEnd && dst + 8 <= dstEnd
+              // The loop stops after `Handoff` bytes of a run, which is then likely to go on:
+              // the rest of it is given to the JDK's ASCII decoder, which finds its end and
+              // widens it with vector intrinsics. A short run between two multi-byte
+              // characters never pays for the call.
+              val stop = if srcEnd - src > handoff then src + handoff else srcEnd
+
+              while src + 8 <= stop && dst + 8 <= dstEnd
                 && Words.nonAscii(Words.load(bytes, src)) == 0L
               do
                 chars(dst) = bytes(src).toChar
@@ -189,6 +206,27 @@ object Ductile:
                 chars(dst + 7) = bytes(src + 7).toChar
                 src += 8
                 dst += 8
+
+              if src == stop && srcEnd - src >= handoff && dstEnd - dst >= handoff then
+                // It stops at the first byte which is not ASCII, or where either runs out,
+                // and reports which by a result nobody reads: the positions say how far it
+                // got, and whatever stopped it is met again below.
+                if in == null then
+                  in = jn.ByteBuffer.wrap(bytes, sourceOffset, sourceLength)
+                  out = jn.CharBuffer.wrap(chars, targetOffset, targetSpace)
+
+                val input = in.nn
+                val output = out.nn
+                input.position(src)
+                output.position(dst)
+                ascii.decode(input, output, false)
+                val taken = input.position - src
+                dst += taken
+                src = input.position
+
+                // A call which went no further than the loop would have gone as cheaply
+                // was not worth making: the next run must be twice as long to earn one.
+                handoff = if taken >= 4*Handoff then Handoff else (handoff*2).min(32*Handoff)
 
               while src < srcEnd && dst < dstEnd && bytes(src) >= 0 do
                 chars(dst) = bytes(src).toChar
