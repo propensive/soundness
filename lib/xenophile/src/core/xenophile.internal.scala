@@ -468,16 +468,19 @@ object Xenophile:
           else built(arg, origin).or(direct)
 
   // The type a value is passed as: a list may be known to have elements, as one which is
-  // written out is, which is no part of the foreign type it is.
-  private def plain(tpe: Type)(using Quotes): Type = tpe.widen match
-    case Type.Refinement(parent, t"Occupied", _) =>
-      plain(parent)
+  // written out is, which is no part of the foreign type it is. `Unset` is passed as itself,
+  // and not as the type it is a value of, which is not the type an ecosystem has an instance
+  // for.
+  private def plain(tpe: Type)(using Quotes): Type =
+    if tpe <:< Type[Unset.type] then Type[Unset.type] else tpe.widen match
+      case Type.Refinement(parent, t"Occupied", _) =>
+        plain(parent)
 
-    case Type.Intersection(left, right) =>
-      if right.show.ends(t"Populated") then plain(left) else tpe.widen
+      case Type.Intersection(left, right) =>
+        if right.show.ends(t"Populated") then plain(left) else tpe.widen
 
-    case other =>
-      other
+      case other =>
+        other
 
   // The `Constructible` instance of a Scala type which a foreign value is made of.
   private def constructible(tpe: Type, origin: Type)(using Quotes): Optional[Term] =
