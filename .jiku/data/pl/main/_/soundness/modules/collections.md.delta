@@ -1,0 +1,59 @@
+jiku 2 language
+
+@ 0 1 0 1f1eba51bd229b101528ca808b37ae9a
+
+@ 0 6 0 143e457c5e73438c06d6a23058012ac8
++ Klucze muszą być literałami: tekstami, liczbami albo znakami, każdy podany raz. Wartości mogą
++ być dowolnymi wyrażeniami. Mapa stała przechowuje swoje klucze według ich instancji
++ `Discernible`, tak jak każda inna mapa, więc ta instancja musi być dostępna tam, gdzie mapa jest
++ zapisana; a ponieważ korzysta się z niej w czasie kompilacji kodu, musi to być instancja
++ dostarczana przez bibliotekę, a nie zdefiniowana obok mapy. Dla wszystkiego, co jej używa, mapa
++ stała jest zwykłą `Map`, a `define` i `omit` działają na niej tak jak na każdej innej.
+
+@ 0 2 0 01098a4f58cc14851072382b6a90a2e5
++ Mapa, której nie da się uczynić stałą, się nie kompiluje, więc mapa utworzona przez `fixed`
++ nigdy nie jest wolniejszą mapą w przebraniu. Jednym z takich błędów jest dwukrotne podanie
++ klucza albo podanie dwóch kluczy, które instancja uznaje za równe:
+
+@ 0 2 0 172353014eb0fabb0df9313d9b49cd4a
++ Innym jest klucz, który nie jest literałem. Mapa z ponad 1024 wpisami jest zbyt duża, by tak ją
++ wypisywać, i lepiej wypełnić ją za pomocą `Map.build`.
+
+@ 0 1 0 0170dc6b6038acc81f581d5183daa6e7
++ `Set.fixed` robi to samo dla zbioru, którego elementy są kluczami mapy stałej bez wartości:
+
+% 2 1 0 1249b6a2bda5bf5d0cf0b67e1cedef6f
+
+% 3 1 0 02688ada94fa67a20b2e50b51d8fe841
+
+% 4 1 0 0cfb3beef922a0e500a812bb4472b2cb
+
+% 0 1 0 112d559947e8cb2613eb845207afcecc
+
+% 0 1 0 071d5b824661f3330419c9dd02e23dd6
+
+% 0 1 0 08b07b1512806512056b37716ad2444c
+
+% 1 1 0 0199f4e5fa47e88102d624592daaf71b
+
+@ 0 1 0 04f36a19b21555a61efa46b32045ecf2
++ `set.optimize` robi to samo dla `Set`.
+
+@ 0 7 0 06d5a1fdc8345cee018ffb16f8f403b1
++ Mapa jest haszowana według `Discernible` jej kluczy, które musi być tym, z którym mapę
++ zbudowano, albo tym dla tekstów, liczb lub znaków. Klucze, których instancja daje każdemu z nich
++ pojedyncze słowo, takie jak instancja wyliczenia albo `Scene` powyżej, są haszowane przez te
++ słowa, a odczyt porównuje dwie liczby; gdy słowa są wszystkimi wartościami pewnego zakresu, jak
++ zwykle w przypadku wyliczenia, haszu nie ma wcale, a slotem klucza jest odległość jego słowa od
++ pierwszego. Wszystkie inne klucze, w tym teksty i rekordy o kilku polach, są haszowane przez ich
++ skróty, a odczyt, który znajduje dopasowanie, jest potwierdzany przez instancję.
+
+@ 0 7 0 18965d6ba8b81b691045918ba31ec0af
++ To, czy jest to szybsze, zależy od mapy. Zysk jest największy, gdy kluczy często brakuje,
++ ponieważ doskonały hasz odrzuca niemal każdy nieobecny klucz już przy pierwszym slocie, oraz dla
++ rekordów o kilku polach, które tabela zbudowana przez `Map.build` musi porównywać pole po polu.
++ Mapa tekstów albo liczb całkowitych, które zwykle są znajdowane, nie odczytuje się szybciej, a
++ może odczytywać się wolniej niż tabela, jaką była po zbudowaniu; a o mapie ze stu tysiącami
++ wpisów lub więcej decyduje zajmowana przez nią pamięć, nie jej hasz. Zmierz, zanim zaczniesz na
++ tym polegać. Mapa z czterema lub mniej wpisami albo taka, której klucze nie są przechowywane
++ przez żadną instancję, którą da się znaleźć, jest zwracana bez zmian.

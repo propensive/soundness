@@ -387,8 +387,10 @@ object TableBench:
     case _ => mapOf[Station](stationFixture(size), operation, rival)
 
   // `probeCount` reads of a map made all at once, by `read`, an ordinal of `Read`, counting those
-  // found.
-  def readOf[key](data: Fixture[key], hit: Boolean, read: Int): Int =
+  // found. Inlined, so that each kind of key and each way of reading has a call site of its own:
+  // a site shared by a built map and an optimized one, or by optimized maps of different keys,
+  // sees more than one class, and the JIT cannot then inline a perfect map's generated hash.
+  inline def readOf[key](data: Fixture[key], hit: Boolean, inline read: Int): Int =
     val probes = if hit then data.hits else data.misses
     var found = 0
     var index = 0
@@ -409,10 +411,16 @@ object TableBench:
 
     found
 
-  def read(kind: Int, hit: Boolean, read: Int, size: Int): Int = kind match
-    case 0 => readOf[Int](intFixture(size), hit, read)
-    case 1 => readOf[Text](textFixture(size), hit, read)
-    case _ => readOf[Station](stationFixture(size), hit, read)
+  def read(kind: Int, hit: Boolean, read: Int, size: Int): Int = (kind, read) match
+    case (0, 0) => readOf[Int](intFixture(size), hit, 0)
+    case (0, 1) => readOf[Int](intFixture(size), hit, 1)
+    case (0, _) => readOf[Int](intFixture(size), hit, 2)
+    case (1, 0) => readOf[Text](textFixture(size), hit, 0)
+    case (1, 1) => readOf[Text](textFixture(size), hit, 1)
+    case (1, _) => readOf[Text](textFixture(size), hit, 2)
+    case (_, 0) => readOf[Station](stationFixture(size), hit, 0)
+    case (_, 1) => readOf[Station](stationFixture(size), hit, 1)
+    case _      => readOf[Station](stationFixture(size), hit, 2)
 
   // Whether `optimize` found a perfect hash for the map of each kind of key, which a row of
   // `Read.Optimized` must have for its figures to mean what they say.

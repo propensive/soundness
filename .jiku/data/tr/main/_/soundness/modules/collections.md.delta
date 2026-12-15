@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 1 0 1f1eba51bd229b101528ca808b37ae9a
+
+@ 0 6 0 143e457c5e73438c06d6a23058012ac8
++ Anahtarlar sabit değer olmalıdır: metinler, sayılar ya da karakterler; her biri yalnızca bir kez
++ verilmiş. Değerler herhangi bir ifade olabilir. Sabit bir map, anahtarlarını diğer her map gibi
++ `Discernible` örnekleri aracılığıyla tutar; bu yüzden o örneğin map'in yazıldığı yerde
++ bulunabilmesi gerekir. Kod derlenirken ona başvurulduğundan, map'in yanında tanımlanmış bir
++ örnek değil, bir kütüphanenin sağladığı bir örnek olmalıdır. Sabit bir map, onu kullanan her şey
++ için sıradan bir `Map`'tir ve `define` ile `omit` onun üzerinde de diğerlerinde olduğu gibi
++ çalışır.
+
+@ 0 2 0 01098a4f58cc14851072382b6a90a2e5
++ Sabitlenemeyen bir map derlenmez; bu yüzden `fixed` ile oluşturulan bir map asla kılık
++ değiştirmiş daha yavaş bir map değildir. Bir anahtarı iki kez vermek ya da örneğin eşit saydığı
++ iki anahtar vermek böyle bir hatadır:
+
+@ 0 2 0 172353014eb0fabb0df9313d9b49cd4a
++ Sabit değer olmayan bir anahtar bir başkasıdır. 1.024'ten fazla girdisi olan bir map bu şekilde
++ yazılamayacak kadar büyüktür ve `Map.build` ile doldurulması daha iyidir.
+
+@ 0 1 0 0170dc6b6038acc81f581d5183daa6e7
++ `Set.fixed` aynısını bir küme için yapar; kümenin öğeleri, değersiz bir sabit map'in
++ anahtarlarıdır:
+
+% 2 1 0 1249b6a2bda5bf5d0cf0b67e1cedef6f
+
+% 3 1 0 02688ada94fa67a20b2e50b51d8fe841
+
+% 4 1 0 0cfb3beef922a0e500a812bb4472b2cb
+
+% 0 1 0 112d559947e8cb2613eb845207afcecc
+
+% 0 1 0 071d5b824661f3330419c9dd02e23dd6
+
+% 0 1 0 08b07b1512806512056b37716ad2444c
+
+% 1 1 0 0199f4e5fa47e88102d624592daaf71b
+
+@ 0 1 0 04f36a19b21555a61efa46b32045ecf2
++ `set.optimize` aynısını bir `Set` için yapar.
+
+@ 0 7 0 06d5a1fdc8345cee018ffb16f8f403b1
++ Map, anahtarlarının `Discernible` örneğiyle karmalanır; bu örnek ya map'in oluşturulduğu örnek
++ ya da metinlerin, sayıların veya karakterlerin örneği olmalıdır. Örneği her birine tek bir
++ sözcük veren anahtarlar (bir numaralandırmanınki ya da yukarıdaki `Scene`'inki gibi) bu
++ sözcüklerle karmalanır ve bir okuma iki sayıyı karşılaştırır; sözcükler, bir numaralandırmada
++ genellikle olduğu gibi, bir aralığın tüm değerleri olduğunda hiç karma yoktur ve bir anahtarın
++ yuvası, sözcüğünün ilk sözcüğe olan uzaklığıdır. Aralarında metinlerin ve birkaç alanlı
++ kayıtların da bulunduğu diğer tüm anahtarlar özetleriyle karmalanır ve eşleşme bulan bir okuma
++ örnek tarafından doğrulanır.
+
+@ 0 7 0 18965d6ba8b81b691045918ba31ec0af
++ Bunun daha hızlı olup olmadığı map'e bağlıdır. En büyük kazanç, anahtarlar sık sık bulunmadığında
++ elde edilir, çünkü mükemmel bir karma bulunmayan anahtarların neredeyse hepsini ilk yuvasında
++ reddeder; bir de `Map.build` ile oluşturulan bir tablonun alan alan karşılaştırması gereken
++ birkaç alanlı kayıtlar için. Genellikle bulunan metinlerden ya da tamsayılardan oluşan bir map,
++ başlangıçta olduğu tablodan daha hızlı okunmaz, hatta daha yavaş okunabilir; yüz bin ya da daha
++ fazla girdili bir map'te ise belirleyici olan karması değil, kapladığı bellektir. Ona güvenmeden
++ önce ölçün. Dört ya da daha az girdili bir map ya da anahtarları bulunabilecek hiçbir örnek
++ tarafından tutulmayan bir map olduğu gibi geri verilir.

@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 1 0 1f1eba51bd229b101528ca808b37ae9a
+
+@ 0 6 0 143e457c5e73438c06d6a23058012ac8
++ Le chiavi devono essere letterali: testi, numeri o caratteri, ciascuna data una sola volta. I
++ valori possono essere espressioni qualsiasi. Una mappa fissa distingue le sue chiavi tramite la
++ loro istanza di `Discernible`, come fa qualsiasi altra mappa, quindi quell'istanza deve essere
++ trovata dove la mappa è scritta; e poiché viene consultata durante la compilazione del codice,
++ deve essere un'istanza fornita da una libreria, non una definita accanto alla mappa. Una mappa
++ fissa è una normale `Map` per tutto ciò che la usa, e `define` e `omit` vi funzionano come su
++ qualsiasi altra.
+
+@ 0 2 0 01098a4f58cc14851072382b6a90a2e5
++ Una mappa che non si può fissare non compila, quindi una mappa creata con `fixed` non è mai una
++ mappa più lenta sotto mentite spoglie. Dare una chiave due volte, o due chiavi che l'istanza
++ considera uguali, è uno di questi errori:
+
+@ 0 2 0 172353014eb0fabb0df9313d9b49cd4a
++ Una chiave che non è un letterale è un altro errore. Una mappa di più di 1.024 voci è troppo
++ grande per essere scritta per esteso in questo modo, ed è meglio riempirla con `Map.build`.
+
+@ 0 1 0 0170dc6b6038acc81f581d5183daa6e7
++ `Set.fixed` fa lo stesso per un insieme, i cui elementi sono le chiavi di una mappa fissa senza
++ valori:
+
+% 2 1 0 1249b6a2bda5bf5d0cf0b67e1cedef6f
+
+% 3 1 0 02688ada94fa67a20b2e50b51d8fe841
+
+% 4 1 0 0cfb3beef922a0e500a812bb4472b2cb
+
+% 0 1 0 112d559947e8cb2613eb845207afcecc
+
+% 0 1 0 071d5b824661f3330419c9dd02e23dd6
+
+% 0 1 0 08b07b1512806512056b37716ad2444c
+
+% 1 1 0 0199f4e5fa47e88102d624592daaf71b
+
+@ 0 1 0 04f36a19b21555a61efa46b32045ecf2
++ `set.optimize` fa lo stesso per un `Set`.
+
+@ 0 7 0 06d5a1fdc8345cee018ffb16f8f403b1
++ L'hash della mappa si calcola con il `Discernible` delle sue chiavi, che deve essere quello con
++ cui la mappa è stata costruita, oppure quello di testi, numeri o caratteri. Le chiavi la cui
++ istanza dà a ciascuna un'unica parola, come quella di un'enumerazione o quella di `Scene` qui
++ sopra, hanno un hash calcolato su quelle parole, e una lettura confronta due numeri; quando le
++ parole sono tutti i valori di un intervallo, come di solito accade per un'enumerazione, non c'è
++ alcun hash, e lo slot di una chiave è la distanza della sua parola dalla prima. Tutte le altre
++ chiavi, tra cui i testi e i record di più campi, hanno un hash calcolato sui loro digest, e una
++ lettura che trova una corrispondenza viene confermata dall'istanza.
+
+@ 0 7 0 18965d6ba8b81b691045918ba31ec0af
++ Se questo sia più veloce dipende dalla mappa. Si guadagna di più quando le chiavi sono spesso
++ assenti, perché un hash perfetto scarta quasi ogni chiave assente al suo primo slot, e per i record
++ di più campi, che una tabella costruita con `Map.build` deve confrontare campo per campo. Una mappa
++ di testi o di interi che di solito vengono trovati non si legge più in fretta, e può leggersi più
++ lentamente, della tabella con cui è stata costruita; e per una mappa di centomila voci o più a
++ decidere è la memoria che occupa, non il suo hash. Conviene misurare prima di farci affidamento.
++ Una mappa di quattro voci o meno, o una le cui chiavi non sono distinte da nessuna istanza che si
++ possa trovare, viene restituita così com'era.
