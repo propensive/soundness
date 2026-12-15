@@ -1,11 +1,12 @@
 jiku 2 language
 
-@ 0 13 0 0bc343617f00a4b71d2aa94b38dd63f9
+@ 0 14 0 174808779811ba6b01f006c531c1b920
 +     **Die Collections.** `List`, `Sequence`, `Set`, `Map`, `Ledger` und `Array`
-+     sind *opake* Aliase der Strukturen der Standardbibliothek — einer verketteten Liste,
-+     eines `Vector`, eines Hash-Sets, einer Hash-Map, einer nach Einfügereihenfolge geordneten
-+     `VectorMap` und eines JVM-Arrays —, deren Umhüllung nichts kostet und
-+     die keines der Member der Stdlib preisgeben. `Chain` ist eine eigene lazy Folge von
++     sind *opake* Typen, die keines der Member der Stdlib preisgeben. Eine `Sequence` ist
++     darunter der `Vector` der Standardbibliothek und ein `Array` ein JVM-Array, deren
++     Umhüllung nichts kostet; eine `List` ist eine verkettete Liste aus eigenen Zellen von
++     Proscenium, und ein `Set`, eine `Map` und ein `Ledger` sind dessen eigene Tabellen.
++     `Chain` ist eine eigene lazy Folge von
 +     Proscenium, deren Typ sagt, was ihr unausgewerteter Teil zurückbehält. Ihre
 +     Begleitobjekte enthalten die
 +     Konstruktion (`apply`, `empty`, `from`, `fill`, `tabulate`, `range`), die Unterstützung
@@ -17,6 +18,27 @@ jiku 2 language
 +     Empfänger nicht als `Populated` nachgewiesen ist, und die Operationen, deren Kosten ihrem
 +     Namen widersprechen (`size` einer `List`, einer `Chain`), sind hinter einem namentlichen
 +     Import aus `dysasymptotics` gesperrt.
+
+% 0 1 0 10c4cb6b8ca60b7d1fcba4dfd903500b
+
+@ 0 10 0 09e57e5d24c7d72c105c4a047aee1398
++     Es gibt bewusst keine implizite Konversion zwischen einer opaken Collection und ihrer
++     Stdlib-Form, in keiner Richtung: Eine Konversion greift auch bei der Member-Selektion und
++     würde stillschweigend die ganze partielle API wiederherstellen. Der Übergang zu einer
++     Stdlib- oder Java-API wird als `xs.stdlib` geschrieben — eine durchsuchbare Markierung
++     jeder Nahtstelle, die eine `List` kopiert und eine Sicht auf ein `Set`, eine `Map` oder
++     ein `Ledger` ist — und zurück mit dem `from` des Begleitobjekts
++     oder `.to(List)`. Ein Varargs-Splice, `f(xs*)`, funktioniert direkt auf einer opaken
++     Collection, über die `Spreadable`-Givens neben jeder Collection. Verwenden Sie `stdlib`
++     nicht, um einer Kostensperre auszuweichen: `xs.stdlib.length` verbirgt genau die Kosten,
++     die `dysasymptotics.linearSize` bestätigen soll; öffnen Sie die Sperre mit einem
++     Kommentar, der sagt, warum die Kosten akzeptabel sind, oder strukturieren Sie um.
+
+@ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
++     Die Bibliothek ist ein einziges Source-Set, `proscenium.core`, ohne Abhängigkeiten,
++     kompiliert für die JVM, Scala.js und Scala Native. Auf jeder Plattform sind die
++     Collections darunter dieselben Strukturen; `Array` ist das native Array der
++     Plattform.
 
 @ 0 60 0 034ebc3e3e72bfe60c1a10c88b532e2a
 +   entry .thaw   eine exklusive Kopie eines beliebigen lesbaren Arrays, die Umkehrung von `freeze`
@@ -83,6 +105,65 @@ jiku 2 language
 +   entry .arrayIsSpreadable   lässt ein eingefrorenes Array in Varargs einsetzen: `f(array*)`
 +       Das `Spreadable`-Given (ein `scala.Spreadable`, vom proscala-Compiler), das `f(array*)`
 +       auf einem `Array[element]^{}` ohne `stdlib`-Übergang funktionieren lässt.
+
+@ 0 1 0 09382cf4fac5d5a60b180d798c26a7ed
++ entry .List   eine unveränderliche verkettete Liste, aus eigenen Zellen von Proscenium
+
+@ 0 7 0 14df35eb01c456290ebf3bdc8bd0d687
++       `List[element]` ist die Arbeitspferd-Collection: billig am Anfang zu erweitern und zu
++       durchlaufen, linear beim Indizieren oder Zählen. Sie ist eine verkettete Liste aus
++       eigenen Zellen von Proscenium und keine Collection der Standardbibliothek: Keines der
++       Member der Stdlib ist an ihr sichtbar, ein Stdlib-Pattern passt nicht auf sie, und ein
++       Cast zwischen den beiden schlägt fehl. Ihre API ist das von Typklassen getriebene Vokabular der
++       Bibliotheken darüber (`map`, `filter`, `bind`, `fold`, `each`, `head`, `at`, `sort`, …),
++       das total ist. Das Begleitobjekt enthält die Konstruktion, die Pattern-Unterstützung, die
++       `stdlib`-Brücke und das Heben für Makros.
+
+@ 0 6 0 1424972b5660966d136e08c474023ddc
++       Der Übergang zur Stdlib ist `list.stdlib`, das die Liste kopiert, oder `list.view`, das
++       dies nicht tut; und zurück geht es mit
++       `List.from` oder `.to(List)` auf einer beliebigen Stdlib-Collection (über `.factory`);
++       es gibt keine implizite Konversion in irgendeiner Richtung. Ein Varargs-Splice
++       `f(list*)` funktioniert direkt. Die primitiven Operationen des Begleitobjekts (`.size`,
++       `.head`, `.at`, `.map`, …) sind einfache Methoden, die die Typklassen-Instanzen darüber
++       aufrufen; an einer gewöhnlichen Aufrufstelle ist das Erweiterungsvokabular das, was zu
++       verwenden ist.
+
+@ 0 33 0 0e34f0e4c2eca198012e923e596402a1
++   entry .apply   `List(a, b, c)`: eine Liste ihrer Argumente, bis zwölf mit `Populated` markiert
++       Je eine Überladung fester Stelligkeit für jede Stelligkeit von eins bis zwölf gibt
++       `List[element] & Populated` zurück; die Varargs-Form, die ein `Seq`-Splice oder mehr als
++       zwölf Elemente erreichen, gibt eine einfache `List[element]` zurück. Die festen
++       Stelligkeiten gibt es, weil eine Überladung `(head, tail*)` mit `(elements*)` mehrdeutig
++       ist und ein Makro eine implizite Suche unter lebenden Typvariablen wäre.
++   entry .empty   die leere Liste, typisiert: `List.empty[Int]`
++   entry .from   eine aus einem beliebigen `IterableOnce` kopierte Liste
++       `List.from(elements)` ist der Weg zurück aus der Stdlib: Es kopiert eine
++       Stdlib-Collection oder einen Iterator in eine `List`. Ein `view` einer Liste gibt die
++       Liste, deren Sicht er ist, ohne Kopie zurück.
++   entry .fill   `List.fill(n)(element)`: `n` Auswertungen von `element`
++   entry .tabulate   `List.tabulate(n)(index => …)`: `n` nach Index berechnete Elemente
++   entry .range   `List.range(start, end)`: die ganzen Zahlen von `start` bis ausschließlich `end`
++   entry .unapplySeq   `case List(a, b)`: Pattern-Unterstützung
++   entry .stdlib   die Elemente als `scala.collection.immutable.List`, die eine Kopie ist
++       Die durchsuchbare Brücke zu einer Stdlib- oder Java-API, die eine `List` nimmt. Sie ist der
++       einzige Weg zur partiellen Stdlib-Oberfläche, und jede Verwendung ist eine sichtbare
++       Nahtstelle; sie sollte nicht verwendet werden, um eine Kostensperre zu umgehen
++       (`xs.stdlib.length` für ein gesperrtes `size`).
++   entry .view   die Liste als `scala.collection.immutable.LinearSeq`, ohne Kopie
++       Eine in konstanter Zeit erzeugte Nur-Lese-Sicht für Code, der eine Folge nur durchläuft:
++       Ein Codec kodiert eine Liste über sie, und `f(list*)` spreizt eine.
++   entry .gathering   eine Stdlib-`Factory`, die eine `List` baut
++       Was Code herbeiruft, der eine Collection über eine `scala.collection.Factory` baut, wie
++       es der generierte Code eines Codecs für ein Feld tut, das eine `List` ist.
++   entry .factory   `.to(List)` auf einer Stdlib-Collection baut eine `List`
++       Eine `Conversion` vom Begleitobjekt-Typ `List.type` zu einer Stdlib-`Factory`, sodass
++       `scalaSeq.to(List)` funktioniert. Sie ist nur auf dem Typ des Begleitobjekts definiert
++       und kann daher keine Member von `List`-Werten preisgeben.
++   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`: eine markierte Liste lässt sich mit einer einfachen vergleichen
++       `CanEqual` wird in den Begleitobjekten der verglichenen Typen gesucht, und die Marke
++       `Populated` steuert keines bei, daher liegt die Gleichheit hier;
++       `.populatedEqualityReversed` ist die andere Reihenfolge.
 
 @ 0 21 0 161cf7f3dda1de5210497258e315c2a1
 +   entry .size   die Länge, per Durchlauf: ein Primitiv für `Countable`

@@ -1,10 +1,11 @@
 jiku 2 language
 
-@ 0 13 0 0bc343617f00a4b71d2aa94b38dd63f9
-+     **컬렉션.** `List`, `Sequence`, `Set`, `Map`, `Ledger`, `Array`는 표준
-+     라이브러리의 자료 구조, 즉 연결 리스트, `Vector`, 해시 집합, 해시 맵, 삽입 순서를
-+     유지하는 `VectorMap`, JVM 배열의 *불투명* 별칭으로, 감싸는 데 비용이 들지
-+     않고 stdlib의 멤버를 하나도 드러내지 않습니다. `Chain`은 Proscenium 자체의 지연
+@ 0 14 0 174808779811ba6b01f006c531c1b920
++     **컬렉션.** `List`, `Sequence`, `Set`, `Map`, `Ledger`, `Array`는 stdlib의 멤버를
++     하나도 드러내지 않는 *불투명* 타입입니다. `Sequence`의 바탕은 표준 라이브러리의
++     `Vector`이고 `Array`의 바탕은 JVM 배열이어서, 감싸는 데 비용이 들지 않습니다.
++     `List`는 Proscenium 자체의 셀로 이루어진 연결 리스트이고, `Set`, `Map`, `Ledger`는
++     Proscenium 자체의 테이블입니다. `Chain`은 Proscenium 자체의 지연
 +     시퀀스로, 그 타입은 아직 평가되지 않은 부분이 무엇을 보유하는지 말해 줍니다. 그
 +     컴패니언들은 생성(`apply`, `empty`, `from`, `fill`, `tabulate`, `range`), 패턴 지원,
 +     매크로 리프팅, 그리고 grep으로 찾을 수 있는 `stdlib` 브리지를 담습니다. 그 밖의 모든
@@ -15,6 +16,25 @@ jiku 2 language
 +     `Populated`로 증명되지 않는 한 `Optional`을 반환하며, 이름과 달리 비용이 큰
 +     연산(`List`나 `Chain`의 `size`)은 `dysasymptotics`에서의 이름 있는 임포트
 +     뒤에 게이트되어 있습니다.
+
+% 0 1 0 10c4cb6b8ca60b7d1fcba4dfd903500b
+
+@ 0 10 0 09e57e5d24c7d72c105c4a047aee1398
++     불투명 컬렉션과 그 stdlib 형태 사이에는 어느 방향으로도 암시적 변환을 의도적으로
++     두지 않습니다. 변환은 멤버 선택에도 적용되므로 부분적인 API 전체를 조용히 되살려
++     놓을 것이기 때문입니다. stdlib이나 Java API로 건너갈 때는 `xs.stdlib`이라고 쓰며(모든
++     이음매를 grep으로 찾을 수 있게 하는 마커로, `List`는 복사하고 `Set`, `Map`,
++     `Ledger`에 대해서는 뷰입니다), 돌아올 때는
++     컴패니언의 `from`이나 `.to(List)`를 씁니다. 가변 인자 스플라이스 `f(xs*)`는 각
++     컬렉션 옆에 있는 `Spreadable` given을 통해 불투명 컬렉션에 직접 동작합니다. 비용
++     게이트를 피하려고 `stdlib`을 쓰지 마십시오. `xs.stdlib.length`는
++     `dysasymptotics.linearSize`가 인정하려고 존재하는 바로 그 비용을 숨깁니다. 비용을
++     받아들일 수 있는 이유를 주석으로 남기고 게이트를 여십시오. 아니면 구조를 바꾸십시오.
+
+@ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
++     이 라이브러리는 의존성이 없는 단일 소스 집합 `proscenium.core`이며, JVM, Scala.js,
++     Scala Native용으로 컴파일됩니다. 모든 플랫폼에서 컬렉션의 바탕은 같은 자료
++     구조이며, `Array`는 플랫폼의 네이티브 배열입니다.
 
 @ 0 60 0 034ebc3e3e72bfe60c1a10c88b532e2a
 +   entry .thaw   읽을 수 있는 임의의 배열의 배타적 사본, `freeze`의 역연산
@@ -74,6 +94,62 @@ jiku 2 language
 +   entry .arrayIsSpreadable   동결된 배열을 가변 인자에 펼쳐 넣을 수 있게 함: `f(array*)`
 +       `stdlib`를 건너지 않고 `Array[element]^{}`에서 `f(array*)`가 동작하게 하는 `Spreadable`
 +       given(proscala 컴파일러의 `scala.Spreadable`)입니다.
+
+@ 0 1 0 09382cf4fac5d5a60b180d798c26a7ed
++ entry .List   Proscenium 자체의 셀로 이루어진 불변 연결 리스트
+
+@ 0 7 0 14df35eb01c456290ebf3bdc8bd0d687
++       `List[element]`는 가장 많이 쓰이는 컬렉션입니다. 앞에 덧붙이기와 순회는 저렴하고,
++       인덱싱과 개수 세기는 선형입니다. Proscenium 자체의 셀로 이루어진 연결 리스트이며, 표준
++       라이브러리 컬렉션이 아닙니다. 표준 라이브러리의 멤버는 전혀 보이지 않고, 표준 라이브러리
++       패턴은 매칭되지 않으며, 둘 사이의 캐스트는 실패합니다. 그 API는 위쪽
++       라이브러리들의 타입클래스 기반 어휘(`map`, `filter`, `bind`, `fold`, `each`, `head`, `at`,
++       `sort`, …)이며, 항상 성공합니다. 컴패니언은 생성, 패턴 지원, `stdlib` 브리지, 매크로
++       리프팅을 담습니다.
+
+@ 0 6 0 1424972b5660966d136e08c474023ddc
++       표준 라이브러리로 건너가는 것은 리스트를 복사하는 `list.stdlib`이나 복사하지 않는
++       `list.view`이고, 되돌아오는 것은
++       표준 라이브러리 컬렉션에 대한 `List.from`이나 (`.factory`를 통한) `.to(List)`입니다. 어느
++       방향으로도 암묵적 변환은 없습니다. 가변 인자 스플라이스 `f(list*)`는 바로 동작합니다.
++       컴패니언의 기본 연산(`.size`, `.head`, `.at`, `.map`, …)은 위의 타입클래스 인스턴스가
++       호출하도록 둔 평범한 메서드입니다. 일반적인 호출 지점에서는 확장 어휘를 써야 합니다.
+
+@ 0 33 0 0e34f0e4c2eca198012e923e596402a1
++   entry .apply   `List(a, b, c)`: 인자들의 리스트, 열두 개까지는 `Populated` 브랜드가 붙음
++       하나부터 열둘까지 인자 수마다 고정 인자 수 오버로드가 하나씩 있어 `List[element] &
++       Populated`를 반환합니다. `Seq` 스플라이스나 열두 개를 넘는 요소가 도달하는 가변 인자
++       형태는 평범한 `List[element]`를 반환합니다. 고정 인자 수 오버로드가 있는 것은
++       `(head, tail*)` 오버로드는 `(elements*)`와 모호하고, 매크로는 살아 있는 타입 변수 아래의
++       암묵적 탐색이 되기 때문입니다.
++   entry .empty   타입이 지정된 빈 리스트: `List.empty[Int]`
++   entry .from   임의의 `IterableOnce`에서 복사한 리스트
++       `List.from(elements)`는 표준 라이브러리에서 되돌아오는 길입니다. 표준 라이브러리
++       컬렉션이나 이터레이터를 `List`로 복사합니다. 리스트의 `view`는 복사 없이, 그 뷰의 대상인
++       리스트를 그대로 돌려줍니다.
++   entry .fill   `List.fill(n)(element)`: `element`를 `n`번 평가한 것
++   entry .tabulate   `List.tabulate(n)(index => …)`: 인덱스로 계산한 `n`개의 요소
++   entry .range   `List.range(start, end)`: `start`부터 `end` 직전까지의 정수
++   entry .unapplySeq   `case List(a, b)`: 패턴 지원
++   entry .stdlib   요소들을 담은 `scala.collection.immutable.List`로, 복사본임
++       `List`를 받는 표준 라이브러리나 Java API로 가는 grep으로 찾을 수 있는 브리지입니다.
++       부분적인 표준 라이브러리 표면에 닿는 유일한 방법이며, 모든 사용이 눈에 보이는
++       이음매입니다. 비용 게이트를 우회하는 데 써서는 안 됩니다(게이트된 `size` 대신
++       `xs.stdlib.length`).
++   entry .view   복사 없이 `scala.collection.immutable.LinearSeq`로 본 리스트
++       상수 시간에 만들어지는 읽기 전용 뷰로, 시퀀스를 걷기만 하는 코드를 위한 것입니다. 코덱은
++       이를 통해 리스트를 인코딩하고, `f(list*)`는 이를 통해 리스트를 펼칩니다.
++   entry .gathering   `List`를 만드는 표준 라이브러리 `Factory`
++       `scala.collection.Factory`를 통해 컬렉션을 만드는 코드가 소환하는 것으로, 코덱의 생성된
++       코드가 `List`인 필드에 대해 그렇게 합니다.
++   entry .factory   표준 라이브러리 컬렉션에 대한 `.to(List)`로 `List`를 만듦
++       컴패니언 `List.type`에서 표준 라이브러리 `Factory`로의 `Conversion`으로,
++       `scalaSeq.to(List)`가 동작하게 합니다. 컴패니언의 타입에만 정의되므로 `List` 값의
++       멤버를 드러낼 수 없습니다.
++   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`: 브랜드가 붙은 리스트를 평범한 리스트와 비교함
++       `CanEqual`은 비교되는 타입들의 컴패니언에서 찾는데, `Populated` 브랜드는 아무것도
++       제공하지 않으므로 동등성은 여기에 있습니다. `.populatedEqualityReversed`는 반대
++       순서입니다.
 
 @ 0 21 0 161cf7f3dda1de5210497258e315c2a1
 +   entry .size   순회로 구한 길이: `Countable`을 위한 기본 연산
