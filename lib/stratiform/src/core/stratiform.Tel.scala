@@ -4356,9 +4356,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // the source atom.
     private update def appendSourceLine(start: Cursor.Mark): Unit =
       syncTo()
-      val end = cursor.mark(using Cursor.shared)
+      val end = cursor.mark(using Cursor.unsafeHeld(using Unsafe))
 
-      cursor.slice(start, end): (storage, offset, length) =>
+      cursor.slice(start, end)(using Cursor.unsafeHeld(using Unsafe)): (storage, offset, length) =>
         val bytes = Universal.cast[scala.Array[Byte]](storage)
         var kept = length
         while kept > 0 && bytes(offset + kept - 1) == SP do kept -= 1
@@ -4623,14 +4623,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
       if pos + n <= bufEnd then ()
       else
         syncTo()
-        val mk = cursor.mark(using Cursor.shared)
+        val mk = cursor.mark(using Cursor.unsafeHeld(using Unsafe))
         var steps = 0
 
         while steps < n && cursor.more do
           cursor.advance()
           steps += 1
 
-        cursor.cue(mk)(using Cursor.shared)
+        cursor.cue(mk)(using Cursor.unsafeHeld(using Unsafe))
         syncFrom()
 
     // Peek the byte one past the current position, refilling if necessary.
@@ -4823,7 +4823,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     //
     // `inHold` nests safely: an inner `inHold` does not change `holdStart`,
     // it just executes inside the outer hold's protection. `Cursor.Held` is
-    // a witness type and `Cursor.shared` is a singleton we always pass to
+    // a witness type and `Cursor.unsafeHeld(using Unsafe)` is a singleton we always pass to
     // `cursor.mark` — there's no run-time tracking of "are we in a hold"
     // inside the parser because no run-time decision depends on it; the
     // compile-time `using Cursor.Held` requirement at every mark call site
@@ -4840,7 +4840,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     private update def beginMark(): Cursor.Mark =
       syncTo()
-      cursor.mark(using Cursor.shared)
+      cursor.mark(using Cursor.unsafeHeld(using Unsafe))
 
     // Materialise the byte range between `start` and the current position as
     // a UTF-8 `String`. The only allocation point in the keyword / atom path.
@@ -4848,9 +4848,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // resolves once here against `this.cursor`.
     private update def sliceText(start: Cursor.Mark): String =
       syncTo()
-      val endMk = cursor.mark(using Cursor.shared)
+      val endMk = cursor.mark(using Cursor.unsafeHeld(using Unsafe))
 
-      cursor.slice(start, endMk): (storage, off, len) =>
+      cursor.slice(start, endMk)(using Cursor.unsafeHeld(using Unsafe)): (storage, off, len) =>
         val arr = Universal.cast[scala.Array[Byte]](storage)
         if len <= 0 then "" else new String(arr, off, len, StandardCharsets.UTF_8)
 
@@ -4858,7 +4858,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // `directEntrySubstance` idiom).
     private update def rewindTo(mark: Cursor.Mark): Unit =
       syncTo()
-      cursor.cue(mark)(using Cursor.shared)
+      cursor.cue(mark)(using Cursor.unsafeHeld(using Unsafe))
       syncFrom()
 
     // ── Reset (per-thread reuse) ──────────────────────────────────────────────
@@ -5369,7 +5369,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         else
           // Not a pragma — cue back to before any blanks were consumed.
           syncTo()
-          cursor.cue(mk)(using Cursor.shared)
+          cursor.cue(mk)(using Cursor.unsafeHeld(using Unsafe))
           syncFrom()
           prevLineWasBoundary = savedBoundary
           lineNo = savedLineNo
@@ -5692,7 +5692,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       val outerMark = beginMark()
       val kw = readKeyword()
       syncTo()
-      cursor.cue(outerMark)(using Cursor.shared)
+      cursor.cue(outerMark)(using Cursor.unsafeHeld(using Unsafe))
       syncFrom()
       kw
 
@@ -6114,7 +6114,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         if !keep then
           // Rewind.
           syncTo()
-          cursor.cue(mk)(using Cursor.shared)
+          cursor.cue(mk)(using Cursor.unsafeHeld(using Unsafe))
           syncFrom()
           head.leadingSpaces = savedHeadSnapshot._1
           head.indentLevels  = savedHeadSnapshot._2
@@ -6143,7 +6143,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     :   Unit =
 
       syncTo()
-      cursor.cue(mark)(using Cursor.shared)
+      cursor.cue(mark)(using Cursor.unsafeHeld(using Unsafe))
       syncFrom()
       head.leadingSpaces = snapshot._1
       head.indentLevels  = snapshot._2
@@ -6231,7 +6231,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         else
           // Rewind to the first blank.
           syncTo()
-          cursor.cue(mk)(using Cursor.shared)
+          cursor.cue(mk)(using Cursor.unsafeHeld(using Unsafe))
           syncFrom()
           head.leadingSpaces = firstBlankSnapshot._1
           head.indentLevels  = firstBlankSnapshot._2
@@ -6297,7 +6297,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       // Rewind.
       syncTo()
-      cursor.cue(mk)(using Cursor.shared)
+      cursor.cue(mk)(using Cursor.unsafeHeld(using Unsafe))
       syncFrom()
       found
 
@@ -6526,7 +6526,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
         // Cue back so parseCompoundLine reads the row from the start.
         syncTo()
-        cursor.cue(mk)(using Cursor.shared)
+        cursor.cue(mk)(using Cursor.unsafeHeld(using Unsafe))
         syncFrom()
 
     // ── Source / literal atom dispatch ───────────────────────────────────────
@@ -7888,7 +7888,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           compound.atoms.length > 0 || compound.children.exists(_.compounds.length > 0)
 
         syncTo()
-        cursor.cue(mk)(using Cursor.shared)
+        cursor.cue(mk)(using Cursor.unsafeHeld(using Unsafe))
         syncFrom()
         head.leadingSpaces = savedHead._1
         head.indentLevels  = savedHead._2

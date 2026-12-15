@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 12 0 1ae35d1c218942b81b5eb9c78d475e2c
++         Um `Long` opaco: o deslocamento absoluto no stream em que `Cursor#mark` foi chamado. As
++         marcas sobrevivem à compactação, já que são posições no stream e não índices no
++         buffer, mas uma marca só pode ser feita dentro de `Cursor#hold`, que mantém a sua
++         região no buffer. Duas marcas delimitam um `grab`, um `clone` ou um `slice`, e `cue`
++         volta a uma delas. `Mark.Initial` é a posição zero. As marcas são comparadas pelo
++         deslocamento. `Mark` também é exportado no nível do pacote, como `zephyrine.Mark`.
++     entry .Initial   a marca no início do stream: deslocamento zero
++     entry .unsafeAt   uma marca em um deslocamento absoluto no stream, que nenhuma chamada a `mark` forneceu
++         Recebe `using Unsafe`: que uma posição calculada a partir de uma marca esteja dentro da
++         região retida, só a palavra de quem chama garante.
++     entry .comparable   as marcas são comparadas e ordenadas pelo seu deslocamento absoluto
++   entry .Offset   uma linha e uma coluna compactadas em um único `Long`, registradas para cada marca quando o lineation está ativo
+
+@ 0 19 0 0d033b35fc7ac68409d29f11ca34d150
++         `Offset(line, column)` compacta dois ordinais em um `Long`; `Cursor#offset(mark)`
++         consulta o deslocamento registrado quando uma marca foi feita, para que `cue` restaure
++         a linha e a coluna junto com a posição. Os deslocamentos são comparados pelo seu valor
++         compactado. `Offset` também é exportado no nível do pacote, como `zephyrine.Offset`.
++     entry .apply   um deslocamento a partir de uma linha e uma coluna, ambas ordinais
++     entry .comparable   os deslocamentos são comparados pelo seu valor compactado
++   entry .absolute   o deslocamento absoluto no stream de uma `Mark`, como `Long`
++   entry .line   a linha de um `Offset`, como ordinal
++   entry .column   a coluna de um `Offset`, como ordinal
++   entry .Held   a testemunha de que um hold está aberto, exigida por `mark`
++       Um token sem estado: `Cursor#mark` recebe um `using Cursor.Held`, que só `Cursor#hold`
++       (e `.lookahead`) fornecem, de modo que uma marca só pode ser feita onde a compactação
++       não pode descartar a região marcada. Uma única instância serve a todos os holds, e ela não é
++       pública.
++   entry .unsafeHeld   o token `Cursor.Held` sem um hold, para um parser que mantém o seu próprio hold aberto
++       Recebe `using Unsafe`. Um parser que abre um único hold e, a partir dos seus próprios métodos,
++       faz marcas, volta a elas e extrai o que elas delimitam não pode passar o token a cada um como
++       parâmetro; quem chama isto atesta que há um hold aberto no cursor com o qual o token é usado.
++   entry .Loader   o tipo do thunk carregador: `() => Optional[data]`, um chunk por chamada e `Unset` no final
++   entry .Filler   uma estratégia de reabastecimento que escreve diretamente no buffer do cursor, contornando o protocolo de chunks
+
+@ 0 4 0 1372c0b88850a2ca122d116f822d1d78
+
+@ 0 19 0 04a9d9e4e73d51a51b88c7172aa99270
++   entry #consume   casa com uma string literal elemento a elemento, executando `otherwise` na primeira divergência
++       Uma macro: `cursor.consume(fail())("--")` se expande para um `next()` e uma comparação
++       por caractere do literal, que deve ser uma constante. Cada caractere é comparado *depois*
++       de um `next()`, de modo que o cursor deve estar sobre o elemento anterior ao literal
++       quando ela é chamada, e fica sobre o último caractere do literal depois. Cada passo usa
++       `next()`, de modo que ela não é segura para os bytes finais de uma mensagem em um stream
++       ativo.
++   entry #mark   a posição atual como uma `Cursor.Mark`, feita dentro de um hold
++       Precisa de um `Cursor.Held`, que só `#hold` e `.lookahead` fornecem. Quando o lineation
++       está ativo, a linha e a coluna são registradas ao lado da marca, em arrays paralelos sem
++       boxing, para que `#cue` possa restaurá-las.
++   entry #offset   a linha e a coluna registradas quando uma marca foi feita, lidas dentro de um hold
++   entry #cue   devolve o cursor a uma marca, restaurando a sua linha e a sua coluna
++       A marca deve estar dentro do hold atual, já que só uma região retida tem a garantia de
++       ainda estar no buffer.
++   entry #hold   executa uma ação com o buffer fixado a partir da posição atual, para que marcas possam ser feitas
++       Do início do hold mais externo até o seu fim, a compactação não pode descartar nada
++       depois do início do hold, de modo que toda marca feita dentro dele ainda está no buffer;
++       holds aninhados compartilham a fixação externa. Os holds são fechados, e as marcas
++       liberadas, quando o mais externo retorna. Um hold que abrange uma região muito longa
++       mantém toda ela na memória.
+
+@ 0 13 0 178dbc27712627a70781c767b66baa38
++   entry #grab   os elementos entre duas marcas, materializados como um único valor do meio
++       Um valor vazio quando as marcas coincidem ou estão invertidas. As duas marcas devem estar
++       no hold atual.
++   entry #slice   empresta o armazenamento, o deslocamento e o comprimento entre duas marcas a uma lambda, sem cópia
++       A lambda não deve reter a referência ao armazenamento, que a compactação pode invalidar
++       depois da chamada. Precisa de um `Cursor.Held`, assim como `#grab`.
++   entry #clone   copia os elementos entre duas marcas para um builder do tipo `Target` do meio
++       Para `Text`, o alvo é um `java.lang.StringBuilder`; para `Data`, um
++       `ByteArrayOutputStream`. Precisa de um `Cursor.Held`, assim como `#grab`.
++   entry #take   os próximos `length` elementos como um único valor, ou `otherwise` se a origem terminar antes
++       Torna cada elemento presente antes de consumi-lo e nunca reabastece depois do último, de
++       modo que é seguro para os bytes finais de uma mensagem em um stream ativo (a máscara e
++       depois o payload de um quadro WebSocket, chegando um byte por chunk). Se o stream
++       terminar antes, produz `otherwise`.
+
+@ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5

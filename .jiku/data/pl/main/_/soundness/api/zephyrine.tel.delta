@@ -1,0 +1,81 @@
+jiku 2 language
+
+@ 0 12 0 1ae35d1c218942b81b5eb9c78d475e2c
++         Nieprzezroczysty `Long`: bezwzględne przesunięcie w strumieniu, przy którym wywołano
++         `Cursor#mark`. Znaczniki przetrwają zagęszczanie, ponieważ są pozycjami w strumieniu, a
++         nie indeksami bufora, ale znacznik można wziąć tylko wewnątrz `Cursor#hold`, które
++         utrzymuje jego obszar w buforze. Dwa znaczniki ograniczają `grab`, `clone` albo
++         `slice`, a `cue` wraca do jednego z nich. `Mark.Initial` to pozycja zero. Znaczniki
++         porównuje się według przesunięcia. `Mark` jest też eksportowany na poziomie pakietu,
++         jako `zephyrine.Mark`.
++     entry .Initial   znacznik na początku strumienia: przesunięcie zero
++     entry .unsafeAt   znacznik pod bezwzględnym przesunięciem w strumieniu, którego nie dało żadne wywołanie `mark`
++         Przyjmuje `using Unsafe`: to, że pozycja obliczona ze znacznika leży w przytrzymanym
++         obszarze, gwarantuje jedynie słowo wywołującego.
++     entry .comparable   znaczniki porównuje się i sortuje według ich bezwzględnego przesunięcia
++   entry .Offset   wiersz i kolumna upakowane w jeden `Long`, zapisywane dla każdego znacznika, gdy aktywne jest śledzenie wierszy
+
+@ 0 19 0 0d033b35fc7ac68409d29f11ca34d150
++         `Offset(line, column)` pakuje dwie liczby porządkowe w `Long`; `Cursor#offset(mark)`
++         odczytuje przesunięcie zapisane przy braniu znacznika, aby `cue` przywracało wiersz i
++         kolumnę razem z pozycją. Przesunięcia porównuje się według upakowanej wartości.
++         `Offset` jest też eksportowany na poziomie pakietu, jako `zephyrine.Offset`.
++     entry .apply   przesunięcie z wiersza i kolumny, obu będących liczbami porządkowymi
++     entry .comparable   przesunięcia porównuje się według upakowanej wartości
++   entry .absolute   bezwzględne przesunięcie `Mark` w strumieniu, jako `Long`
++   entry .line   wiersz `Offset`, jako liczba porządkowa
++   entry .column   kolumna `Offset`, jako liczba porządkowa
++   entry .Held   świadek otwartego przytrzymania, wymagany przez `mark`
++       Bezstanowy token: `Cursor#mark` przyjmuje `using Cursor.Held`, którego dostarczają tylko
++       `Cursor#hold` (i `.lookahead`), więc znacznik można wziąć tylko tam, gdzie zagęszczanie
++       nie może porzucić oznaczonego obszaru. Jedna instancja obsługuje każde przytrzymanie i nie
++       jest ona publiczna.
++   entry .unsafeHeld   token `Cursor.Held` bez przytrzymania, dla parsera, który sam utrzymuje otwarte przytrzymanie
++       Przyjmuje `using Unsafe`. Parser, który otwiera jedno przytrzymanie, a znaczniki bierze,
++       wraca do nich i pobiera dane spomiędzy nich we własnych metodach, nie może przekazać tokenu
++       każdej z nich jako parametru; kto to wywołuje, ręczy, że na kursorze, z którym token jest
++       używany, otwarte jest przytrzymanie.
++   entry .Loader   typ funkcji ładującej: `() => Optional[data]`, porcja na wywołanie i `Unset` na końcu
++   entry .Filler   strategia napełniania pisząca wprost do bufora kursora, z pominięciem protokołu porcji
+
+@ 0 4 0 1372c0b88850a2ca122d116f822d1d78
+
+@ 0 19 0 04a9d9e4e73d51a51b88c7172aa99270
++   entry #consume   dopasowuje literał napisowy element po elemencie, wykonując `otherwise` przy pierwszej niezgodności
++       Makro: `cursor.consume(fail())("--")` rozwija się do jednego `next()` i porównania na
++       każdy znak literału, który musi być stałą. Każdy znak jest porównywany *po* `next()`,
++       więc w chwili wywołania kursor musi stać na elemencie przed literałem, a potem stoi na
++       ostatnim znaku literału. Każdy krok używa `next()`, więc nie jest to bezpieczne dla
++       końcowych bajtów komunikatu na żywym strumieniu.
++   entry #mark   bieżąca pozycja jako `Cursor.Mark`, brana wewnątrz przytrzymania
++       Wymaga `Cursor.Held`, którego dostarczają tylko `#hold` i `.lookahead`. Gdy aktywne jest
++       śledzenie wierszy, wiersz i kolumna są zapisywane obok znacznika, w nieopakowanych
++       tablicach równoległych, aby `#cue` mogło je przywrócić.
++   entry #offset   wiersz i kolumna zapisane przy braniu znacznika, odczytywane wewnątrz przytrzymania
++   entry #cue   wraca kursorem do znacznika, przywracając jego wiersz i kolumnę
++       Znacznik musi leżeć w bieżącym przytrzymaniu, ponieważ tylko przytrzymany obszar na pewno
++       jest nadal w buforze.
++   entry #hold   wykonuje akcję z buforem przypiętym od bieżącej pozycji, aby można było brać znaczniki
++       Od początku najbardziej zewnętrznego przytrzymania aż do jego końca zagęszczanie nie może
++       odrzucić niczego po początku przytrzymania, więc każdy znacznik wzięty wewnątrz jest
++       nadal w buforze; zagnieżdżone przytrzymania dzielą zewnętrzne przypięcie. Przytrzymania
++       są zamykane, a znaczniki zwalniane, gdy wraca najbardziej zewnętrzne. Przytrzymanie
++       obejmujące bardzo długi obszar trzyma go w całości w pamięci.
+
+@ 0 13 0 178dbc27712627a70781c767b66baa38
++   entry #grab   elementy między dwoma znacznikami, zmaterializowane jako jedna wartość medium
++       Pusta wartość, gdy znaczniki się pokrywają albo są odwrócone. Oba znaczniki muszą leżeć
++       w bieżącym przytrzymaniu.
++   entry #slice   pożycza lambdzie pamięć, przesunięcie i długość między dwoma znacznikami, bez kopiowania
++       Lambda nie może zachować referencji do pamięci, którą zagęszczanie może unieważnić po
++       wywołaniu. Wymaga `Cursor.Held`, tak jak `#grab`.
++   entry #clone   kopiuje elementy między dwoma znacznikami do budowniczego typu `Target` medium
++       Dla `Text` celem jest `java.lang.StringBuilder`, dla `Data` – `ByteArrayOutputStream`.
++       Wymaga `Cursor.Held`, tak jak `#grab`.
++   entry #take   następne `length` elementów jako jedna wartość albo `otherwise`, jeśli źródło skończy się wcześniej
++       Zapewnia obecność każdego elementu przed jego konsumpcją i nigdy nie napełnia bufora po
++       ostatnim, więc jest bezpieczne dla końcowych bajtów komunikatu na żywym strumieniu (maski,
++       a potem ładunku ramki WebSocket, przychodzących po bajcie na porcję). Jeśli strumień
++       skończy się wcześniej, daje `otherwise`.
+
+@ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5

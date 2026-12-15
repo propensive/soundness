@@ -3594,7 +3594,7 @@ object Xml extends Tag.Container
           cursor.advance()
           steps += 1
 
-        cursor.cue(mark)(using Cursor.shared)
+        cursor.cue(mark)(using Cursor.unsafeHeld(using Unsafe))
         syncFrom()
 
     // Skips whole words while `clear` finds no stop byte in them, leaving `pos` on the word
@@ -3626,7 +3626,7 @@ object Xml extends Tag.Container
       val end = cursor.mark(using heldToken.nn)
 
       if ascii
-      then cursor.slice(start, end): (storage, offset, length) =>
+      then cursor.slice(start, end)(using heldToken.nn): (storage, offset, length) =>
         Utf8.ascii(Universal.cast[scala.Array[Byte]](storage), offset, length)
       else slice(start, end)
 
@@ -3635,13 +3635,13 @@ object Xml extends Tag.Container
     protected update def slice(start: Cursor.Mark, end: Cursor.Mark)(using Tactic[Parse.Error])
     :   BaseText =
 
-      cursor.slice(start, end): (storage, offset, length) =>
+      cursor.slice(start, end)(using heldToken.nn): (storage, offset, length) =>
         Utf8.decode(Universal.cast[scala.Array[Byte]](storage), offset, length)
         . or(fail(Issue.BadEncoding, start))
 
     protected update def reset(start: Cursor.Mark): Unit =
       syncTo()
-      cursor.cue(start)(using Cursor.shared)
+      cursor.cue(start)(using Cursor.unsafeHeld(using Unsafe))
       syncFrom()
 
     protected update def appendSlice(start: Cursor.Mark, buf: jl.StringBuilder)
@@ -3651,7 +3651,7 @@ object Xml extends Tag.Container
       syncTo()
       val end = cursor.mark(using heldToken.nn)
 
-      cursor.slice(start, end): (storage, offset, length) =>
+      cursor.slice(start, end)(using heldToken.nn): (storage, offset, length) =>
         if !Utf8.append(Universal.cast[scala.Array[Byte]](storage), offset, length, buf)
         then fail(Issue.BadEncoding, start)
 
@@ -3967,7 +3967,7 @@ object Xml extends Tag.Container
 
       if !hasEntity && !hasHole then
         if ascii
-        then cursor.slice(start, end): (storage, offset, length) =>
+        then cursor.slice(start, end)(using heldToken.nn): (storage, offset, length) =>
           Utf8.ascii(Universal.cast[scala.Array[Byte]](storage), offset, length)
         else slice(start, end)
       else

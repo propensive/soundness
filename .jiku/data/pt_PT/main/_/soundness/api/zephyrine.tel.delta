@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 3 0 0dd43a99768ce1a902133df73d7891d0
++     entry .unsafeAt   uma marca num deslocamento absoluto no stream, que nenhuma chamada a `mark` forneceu
++         Recebe `using Unsafe`: que uma posição calculada a partir de uma marca esteja dentro da
++         região retida, só a palavra de quem chama garante.
+
+@ 0 6 0 1a56a5fb681b5172069b13642bad6174
++       não pode descartar a região marcada. Uma única instância serve a todos os holds, e não é
++       pública.
++   entry .unsafeHeld   o token `Cursor.Held` sem um hold, para um parser que mantém o seu próprio hold aberto
++       Recebe `using Unsafe`. Um parser que abre um único hold e, a partir dos seus próprios métodos,
++       faz marcas, volta a elas e extrai o que elas delimitam não pode passar o token a cada um como
++       parâmetro; quem chama isto atesta que há um hold aberto no cursor com o qual o token é usado.
+
+@ 0 1 0 171a3b2f6530646e1c7710a698c11473
++   entry #offset   a linha e a coluna registadas quando uma marca foi feita, lidas dentro de um hold

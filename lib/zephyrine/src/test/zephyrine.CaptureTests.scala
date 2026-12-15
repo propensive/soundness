@@ -86,3 +86,20 @@ object CaptureTests extends Suite("streams-capture", m"Lending confinement tests
           cursor.next()
           cursor.grab(start, cursor.mark)
     . assert(_ == Nil)
+
+    // A slice between two marks reads the buffer as a grab does, and so needs the hold (#2679).
+    test(m"a slice between marks is lent only within a hold"):
+      demilitarize:
+        val cursor = Cursor(Iterator(t"hello", t"world"))
+        val mark = cursor.hold(cursor.mark)
+        cursor.slice(mark, mark)((storage, offset, length) => length)
+    . assert(!_.nil)
+
+    test(m"a slice is lent within the hold which took its marks"):
+      demilitarize:
+        val cursor = Cursor(Iterator(t"hello", t"world"))
+        val length: Int = cursor.hold:
+          val start = cursor.mark
+          cursor.next()
+          cursor.slice(start, cursor.mark)((storage, offset, length) => length)
+    . assert(_ == Nil)

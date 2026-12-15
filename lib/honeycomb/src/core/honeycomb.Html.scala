@@ -1212,7 +1212,7 @@ object Html extends Tag.Container
       cursor.mark(using heldToken.nn)
 
     protected def slice(start: Cursor.Mark, end: Cursor.Mark): BaseText =
-      Universal.cast[BaseText](cursor.grab(start, end)(using Cursor.shared))
+      Universal.cast[BaseText](cursor.grab(start, end)(using Cursor.unsafeHeld(using Unsafe)))
 
     // ASCII-range character predicates and case fold. Lower the per-character
     // overhead from `Character.isLetter`/`Character.isDigit`/`Character.toLowerCase`
@@ -1230,7 +1230,7 @@ object Html extends Tag.Container
 
     update protected def reset(start: Cursor.Mark): Unit =
       syncTo()
-      cursor.cue(start)(using Cursor.shared)
+      cursor.cue(start)(using Cursor.unsafeHeld(using Unsafe))
       syncFrom()
 
     protected def cloneTo
@@ -1242,6 +1242,7 @@ object Html extends Tag.Container
       // the path-dependent `addressable.Target`.
       val cursor1: Cursor[BaseText, ?]^ = cursor
       cursor1.clone(start, end)(Universal.cast[cursor1.addressable.Target](target))
+        ( using heldToken.nn )
 
     protected update def computePosition
       ( start: Optional[Cursor.Mark] = Unset,

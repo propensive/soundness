@@ -63,7 +63,12 @@ object Cursor:
   // `cursor.hold` per line and would otherwise pay one tiny `Held`
   // allocation per line.
   final class Held private[zephyrine] ()
-  val shared: Held = new Held()
+  private[zephyrine] val shared: Held = new Held()
+
+  // The token without a `hold`: for a parser which keeps one hold open across its own methods,
+  // and so cannot take the token as a parameter of each. Whoever calls this vouches that a
+  // hold is open on the cursor it marks, cues or grabs (#2679).
+  inline def unsafeHeld(using erased unsafe: Unsafe): Held = shared
 
   type Loader[data] = () => Optional[data]
 
@@ -323,7 +328,11 @@ object Cursor:
   object Mark:
     final val Initial: Mark = 0L
 
-    inline def apply(absolute: Long): Mark = absolute
+    private[zephyrine] inline def apply(absolute: Long): Mark = absolute
+
+    // A mark which no `mark` call gave: a position derived from one by arithmetic, which is
+    // within the held region only on its caller's word (#2679).
+    inline def unsafeAt(absolute: Long)(using erased unsafe: Unsafe): Mark = absolute
 
     given comparable: Mark is Comparable = Comparable.long
     given discernible: Mark is Discernible = summon[Long is Discernible]
@@ -1273,7 +1282,7 @@ extends caps.Mutable:
     while i >= 0 && marks(i) != mark do i -= 1
     offsets(i)
 
-  inline def offset(mark: Cursor.Mark): Cursor.Offset =
+  inline def offset(mark: Cursor.Mark)(using held: Cursor.Held): Cursor.Offset =
     Cursor.offsetFromLong(offsetForMark(mark.absolute))
 
   inline update def cue(mark: Cursor.Mark)(using held: Cursor.Held): Unit =
@@ -1302,7 +1311,7 @@ extends caps.Mutable:
   // Zero-copy access to the live region between two marks. The lambda
   // receives the buffer, offset, and length; it must not retain the storage
   // reference, since compaction may invalidate it after the call returns.
-  inline def slice[result](start: Cursor.Mark, end: Cursor.Mark)
+  inline def slice[result](start: Cursor.Mark, end: Cursor.Mark)(using held: Cursor.Held)
     ( inline lambda: (addressable.Storage, Int, Int) => result )
   :   result =
 
@@ -1310,7 +1319,10 @@ extends caps.Mutable:
     val len = (end.absolute - start.absolute).toInt
     lambda(buffer, off, len)
 
-  inline def clone(start: Cursor.Mark, end: Cursor.Mark)(target: addressable.Target): Unit =
+  inline def clone(start: Cursor.Mark, end: Cursor.Mark)(target: addressable.Target)
+    ( using held: Cursor.Held )
+  :   Unit =
+
     val len = (end.absolute - start.absolute).toInt
 
     if len > 0 then addressable.cloneStorage(buffer, (start.absolute - basePos).toInt, len)(target)
