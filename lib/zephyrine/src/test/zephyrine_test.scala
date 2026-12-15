@@ -575,7 +575,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
       test(m"Cursor[Data] remainder from start equals full stream"):
         val blocks = Chain(Data(1, 2, 3), Data(4, 5), Data(6, 7))
         val cursor = Cursor[Data](blocks)
-        cursor.remainder.flat.to[List]
+        cursor.remainder.strict.flat.to[List]
 
       . assert(_.map(_.toInt) == List(1, 2, 3, 4, 5, 6, 7))
 
@@ -583,7 +583,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         val blocks = Chain(Data(1, 2, 3, 4, 5), Data(6, 7, 8))
         val cursor = Cursor[Data](blocks)
         for i <- 0 until 3 do cursor.next()
-        cursor.remainder.flat.to[List]
+        cursor.remainder.strict.flat.to[List]
 
       . assert(_.map(_.toInt) == List(4, 5, 6, 7, 8))
 
@@ -591,7 +591,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         val blocks = Chain(Data(1, 2, 3, 4, 5), Data(6, 7, 8))
         val cursor = Cursor[Data](blocks)
         for i <- 0 until 3 do cursor.next()
-        cursor.hold(cursor.remainder.flat.to[List])
+        cursor.hold(cursor.remainder.strict.flat.to[List])
 
       . assert(_.map(_.toInt) == List(4, 5, 6, 7, 8))
 
@@ -1653,7 +1653,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         val cursor = Cursor(Data.fill(10)(_.toByte): Data)
         // [pump-overlap] read after a consuming pump, lend or duct
         scala.caps.unsafe.unsafeAssumeSeparate(streamOf(cursor, 4).memoize)
-        val remainder: List[Data] = cursor.remainder.to[List]
+        val remainder: List[Data] = cursor.remainder.strict.to[List]
         remainder.bind(_.to[List])
       . assert(_.map(_.toInt) == List(4, 5, 6, 7, 8, 9))
 
@@ -1673,7 +1673,7 @@ object Tests extends Suite("parsing", m"Zephyrine tests"):
         val cursor = Cursor(Iterator(Array[Byte](0, 1, 2), Array[Byte](3, 4, 5), Array[Byte](6.toByte)))
         // [pump-overlap] read after a consuming pump, lend or duct
         val lent = scala.caps.unsafe.unsafeAssumeSeparate(streamOf(cursor, 5).memoize.to[List])
-        val remainder: List[Data] = cursor.remainder.to[List]
+        val remainder: List[Data] = cursor.remainder.strict.to[List]
         val rest = remainder.bind(_.to[List])
         (lent, rest)
       . assert { v => (v(0).map(_.toInt), v(1).map(_.toInt)) == (List(0, 1, 2, 3, 4), List(5, 6)) }

@@ -1,0 +1,128 @@
+jiku 2 language
+
+@ 0 13 0 0bc343617f00a4b71d2aa94b38dd63f9
++     **Les collections.** `List`, `Sequence`, `Set`, `Map`, `Ledger` et `Array`
++     sont des alias *opaques* des structures de la bibliothèque standard — une liste chaînée,
++     un `Vector`, un ensemble haché, une map hachée, une `VectorMap` ordonnée par insertion
++     et un tableau de la JVM — qui ne coûtent rien à envelopper et n'exposent
++     aucun des membres de la stdlib. `Chain` est une séquence paresseuse propre à Proscenium,
++     dont le type dit ce que sa partie non évaluée retient. Leurs compagnons contiennent la
++     construction (`apply`, `empty`, `from`, `fill`, `tabulate`, `range`), la prise en charge du
++     filtrage par motif, le lifting pour les macros et le pont `stdlib`, facile à rechercher avec
++     grep ; toute autre opération — `map`, `filter`, `fold`, `head`, `at`, `size`, `sort` — est
++     une extension pilotée par des classes de types, définie dans les bibliothèques de niveau
++     supérieur (`murmuration`, `denominative`, `concordance`, `rudiments`), et accessible avec
++     `import soundness.*`. Un vocabulaire total remplace le vocabulaire partiel : `head`
++     renvoie un `Optional` à moins que le receveur ne soit prouvé `Populated`, et les
++     opérations dont le coût dément le nom (le `size` d'une `List`, celui d'une `Chain`) sont
++     soumises à un import nommé depuis `dysasymptotics`.
+
+@ 0 1 0 19efb76a467686da0a938ea7dfe327d1
++ entry .Chain
++   info
++       une séquence paresseuse, éventuellement infinie, dont le type dit ce qu'il lui reste à
++       exécuter
+
+@ 0 27 0 0f95de4c3cdfb9290ec6d319ee9419d8
++       Une `Chain` est une classe de Proscenium, et non une collection de la bibliothèque
++       standard : une cellule qui contient soit un calcul pas encore exécuté, soit la tête qu'il a
++       produite et la chaîne qui suit. Une cellule est évaluée une seule fois, et abandonne son
++       calcul une fois celui-ci exécuté. Toute opération qui diffère du travail consigne dans son
++       résultat ce qu'elle détient, si bien que `chain.map(lambda)` est une
++       `Chain[element2]^{chain, lambda}` : une chaîne construite avec une fonction qui utilise une
++       capacité ne peut pas survivre à cette capacité. Une chaîne faite de parties pures est une
++       simple `Chain[element]`. `strict` évalue une chaîne en entier et la renvoie sous la forme
++       d'une chaîne qui ne retient rien ; c'est ainsi qu'une chaîne qui détient une capacité est
++       consommée tant que la capacité est vivante.
++
++       ```scala
++       import soundness.*
++
++       var count = 0
++       val counted = Chain(1, 2, 3).map { number => count += 1; number }   // retains `count`
++       val kept: Chain[Int] = counted.strict   // evaluated in full, and retains nothing
++       ```
++
++       Sa conception est par ailleurs celle de `List` — les membres de la bibliothèque standard
++       n'y sont pas, le pont `stdlib` est dans le compagnon, et il n'y a aucune conversion
++       implicite — à une différence près : un littéral de `Chain` n'est jamais marqué
++       `Populated`, car la forme en flux ne doit pas laisser une expansion transparente pénétrer
++       dans un site d'appel soumis au contrôle des captures ; prouvez la non-vacuité avec
++       `occupied` ou un motif `#::`. Elle est `Quotable` mais pas `Spliceable`, car en lire une de
++       manière stricte trahirait la forme paresseuse. Une `Chain` n'a délibérément aucune instance
++       de `Segmentable` : elle dispose des `keep`/`skip` paresseux de `chainSegments`, et une
++       instance stricte forcerait une chaîne non bornée.
+
+@ 0 12 0 17ad122701017d7504cfe9a91cbd86e7
++   entry .lazily
++     info
++         une chaîne dont la première cellule est ce que produit un thunk, une fois qu'on la demande
++     detail
++         `Chain.lazily(thunk)` est la primitive dont toute opération paresseuse est faite ; son
++         résultat retient le thunk.
++   entry .cell
++     info
++         une cellule évaluée : `Chain.cell(head, tail)`, qui retient `tail`
++   entry .unapplySeq
++     info
++         `case Chain(a, b)` : prise en charge du filtrage par motif, qui évalue autant de cellules
++         qu'il en nomme
++   entry .Elements
++     info
++         ce à travers quoi le motif `Chain(a, b)` lit une chaîne
++   entry .Spliceable
++     info
++         une collection stricte dont `bind` et `flat` peuvent dérouler les éléments dans une chaîne
++     detail
++         Des instances sont fournies pour `List`, `Sequence`, un `Array` gelé et un `Iterable` de la
++         bibliothèque standard. Une lambda qui renvoie une chaîne est prise par le `bind` qui en
++         accepte une.
++   entry .stdlib
++     info
++         une `scala.collection.immutable.LazyList` des éléments de la chaîne, construite
++         paresseusement
++     detail
++         Une `LazyList` est déclarée pure : c'est donc ici que ce qu'une chaîne retient cesse d'être
++         consigné.
+
+@ 0 11 0 19b9e6e68a0ca756090bb834517f9659
++   entry #map
++     info
++         chaque élément transformé, paresseusement : le résultat retient la chaîne et la lambda
++   entry #filter
++     info
++         les éléments qui satisfont un prédicat, paresseusement
++   entry #withFilter
++     info
++         `filter`, sous le nom par lequel s'écrit la garde d'une compréhension `for`
++   entry #bind
++     info
++         la chaîne ou la collection stricte propre à chaque élément, l'une après l'autre,
++         paresseusement
++   entry #flatMap
++     info
++         `bind`, sous le nom par lequel s'écrit une compréhension `for`
++   entry #flat
++     info
++         les éléments d'une chaîne de collections, une collection après l'autre, paresseusement
++   entry #span
++     info
++         le plus long préfixe dont les éléments satisfont un prédicat, et ce qui le suit
++   entry #strict
++     info
++         la chaîne entière, évaluée : une chaîne qui ne retient rien
++     detail
++         Il ne se termine pas sur une chaîne infinie.
++   entry #nil
++     info
++         indique si la chaîne est vide, ce qui évalue sa première cellule et rien de plus
++   entry #computed
++     info
++         indique si la première cellule a été évaluée, sans l'évaluer
+
+@ 0 5 0 1082b4798fe6036b001775eef0123f87
++   detail
++       Un extracteur fondé sur les noms dont `isEmpty` et `_1` ne forcent que le premier nœud,
++       et dont `_2` est la queue, dont rien n'est évalué, et qui retient ce que la chaîne retient
++       et rien de plus — si bien que filtrer une chaîne pour lire sa tête ne calcule qu'un seul
++       élément. Le constructeur `head #:: tail` est l'extension de `lazyCons`.

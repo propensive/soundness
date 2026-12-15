@@ -180,7 +180,8 @@ object Tests extends Suite("streams", m"Turbulence tests"):
       val shredded: Iterable[Chain[Data]] = stochastic:
         (0 until 100).map: index =>
           given Distribution = Gamma.approximate(20.0, 10.0)
-          stream.shred(arbitrary[Double]().toInt)
+          // evaluated here: the chunk sizes are drawn from the generator, which ends with the block
+          stream.shred(arbitrary[Double]().toInt).strict
 
       shredded.each: stream =>
         test(m"correct length after shredding"):

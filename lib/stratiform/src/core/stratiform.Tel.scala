@@ -2929,7 +2929,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
   private[stratiform] def parseAll(bytes: Data): List[Tel] raises Tel.Error =
     Tel.Parser.parseDocuments(bytes).map(Tel(_))
 
-  private[stratiform] def parseStream(bytes: Data): Chain[Tel] raises Tel.Error =
+  private[stratiform] def parseStream(bytes: Data)(using tactic: Tactic[Tel.Error])
+  :   Chain[Tel]^{tactic} =
+
     Tel.Parser.parseStream(bytes).map(Tel(_))
 
   // ── Position tracking (editor / tooling support) ──────────────────────────
@@ -3538,7 +3540,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         Tel.Parser.parseDocuments(streamed(stream)).map(Tel(_))
 
   given streamAggregable: (tactic: Tactic[Tel.Error])
-  =>  ( (Chain[Tel] is Aggregable by Data)^{tactic} ) =
+  =>  ( ((Chain[Tel]^{tactic}) is Aggregable by Data)^{tactic} ) =
     source => parseStream(concatenate(source))
 
   // `text.load[Tel]`: the text stream is transcoded to UTF-8 through the encoder duct — the
@@ -4089,13 +4091,17 @@ object Tel extends Tel2, TelMutation, TelRevision:
       parser.reset(cursor, Unset)
       parser
 
-    def parseStream(input: Data): Chain[Tel.Document] raises Tel.Error =
+    // The result retains the tactic a later document may raise through.
+    def parseStream(input: Data)(using tactic: Tactic[Tel.Error]): Chain[Tel.Document]^{tactic} =
       import zephyrine.Lineation.untrackedData
       // A dedicated parser instance, not the shared per-thread cache: the lazy
       // tail parses later document(s) on demand and must own its parser state.
       val p = new Parser()
       p.reset(Cursor[Data](input), Unset)
-      p.documentStream(first = true)
+
+      // [construction-fresh] the parser is made here and nothing else holds it: what the chain retains
+      // of it is its own, and the tactic is what the result's type keeps
+      scala.caps.unsafe.unsafeAssumePure(p.documentStream(first = true))
 
     // The shared empty-children array: `Array.empty[Tel.Block]` builds a
     // fresh zero-length array through a reflective `ClassTag` on every call,
@@ -5049,7 +5055,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // dedicated parser instance (never the shared per-thread cache) so the
     // parser state survives across element demands.
     private update def documentStream(first: Boolean)
-    :   (Tactic[Tel.Error]^) ?->{this} Chain[Tel.Document] =
+    :   (tactic: Tactic[Tel.Error]^) ?->{this} Chain[Tel.Document]^{this, tactic} =
 
       if first then
         syncFrom()

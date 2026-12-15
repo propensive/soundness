@@ -38,7 +38,7 @@ export
       delineate, Document, Documentary, drop, Eof, inputStream,
       Line, LineSeparation, load, Loadable, more, read, Relay, shred, source,
       Readable, Sink, Streamable,
-      StreamOutputStream, strict, take, Writable, writeTo, flow }
+      StreamOutputStream, take, Writable, writeTo, flow }
 
 package lineSeparation:
   export

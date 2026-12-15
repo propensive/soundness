@@ -1,0 +1,5 @@
+jiku 2 release
+
+@ 0 2 0 14a803538deb3a3b03b8ba5ec66e6210
++     `type Chain[+element] = proscenium.Chain[element]` and `val Chain = proscenium.Chain`:
++     Proscenium's own lazy sequence, forwarded as an alias and a stable `val` for the

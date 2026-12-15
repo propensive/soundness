@@ -1,0 +1,286 @@
+jiku 2 language
+
+@ 0 13 0 0bc343617f00a4b71d2aa94b38dd63f9
++     **Koleksi.** `List`, `Sequence`, `Set`, `Map`, `Ledger`, dan `Array` adalah alias
++     *opaque* dari struktur pustaka standar — linked list, `Vector`, hash set, hash map,
++     `VectorMap` yang berurutan menurut penyisipan, dan array JVM — yang tidak
++     memakan biaya untuk dibungkus dan tidak memaparkan satu pun anggota stdlib. `Chain` adalah
++     urutan malas milik Proscenium sendiri, yang tipenya menyatakan apa yang disimpan oleh bagiannya
++     yang belum dievaluasi. Objek
++     pendampingnya memuat konstruksi (`apply`, `empty`, `from`, `fill`, `tabulate`, `range`),
++     dukungan pola, pengangkatan makro, dan jembatan `stdlib` yang mudah di-grep; setiap operasi
++     lainnya — `map`, `filter`, `fold`, `head`, `at`, `size`, `sort` — adalah ekstensi berbasis
++     typeclass yang didefinisikan di pustaka-pustaka di atasnya (`murmuration`, `denominative`,
++     `concordance`, `rudiments`), yang dijangkau dengan `import soundness.*`. Kosakata total
++     menggantikan kosakata parsial: `head` mengembalikan `Optional` kecuali receiver terbukti
++     `Populated`, dan operasi yang biayanya tidak sesuai dengan namanya (`size` sebuah `List`,
++     atau sebuah `Chain`) digerbangi di balik impor bernama dari `dysasymptotics`.
+
+@ 0 60 0 034ebc3e3e72bfe60c1a10c88b532e2a
++   entry .thaw   salinan eksklusif dari array apa pun yang dapat dibaca, kebalikan dari `freeze`
++       `Array.thaw(array)` mengalokasikan array eksklusif yang baru dan menyalin sumbernya ke
++       dalamnya, sehingga pemanggil dapat menulis beberapa slot (`copy(i) = value`) lalu
++       melakukan `freeze` lagi. Selalu berupa salinan, tidak pernah sumbernya sendiri: sumber itu
++       mungkin beku atau dipakai bersama, sehingga pembaca lain tetap melihatnya tanpa perubahan.
++       Untuk menyunting satu slot, gunakan `define` dari rudiments; untuk splice, `.concat`.
++       Memerlukan `ClassTag`.
++   entry .grow   array eksklusif yang lebih besar berisi konten sebuah buffer eksklusif, yang dikonsumsinya
++       `Array.grow(buffer, size)` adalah langkah dari sebuah builder akumulatif yang linear: ia
++       mengonsumsi `buffer`, menyalin bagian yang muat ke dalam array baru berukuran `size`
++       (ukuran yang lebih kecil memotongnya), lalu mengembalikannya dalam keadaan eksklusif.
++       Karena buffer lama dikonsumsi, idiomnya adalah rekursi yang meneruskan buffer melalui
++       parameter `consume` — sebuah `var` tidak dapat menampung buffer eksklusif.
++   entry .place   menyalin array yang dapat dibaca ke dalam array eksklusif, pada suatu offset
++       Ekstensi pada `Array[element]^`: `buffer.place(source)` menyalin `source` ke awal,
++       `buffer.place(source, at)` ke offset `at`, dan `buffer.place(source, sourceStart,
++       targetStart, count)` menyalin sebuah jendela. Sumber yang beku maupun yang dipakai
++       bersama sama-sama dapat dipakai. Di baliknya adalah `System.arraycopy`, dan inilah yang
++       digunakan setiap konstruktor beku untuk mengisi hasilnya.
++   entry .length   jumlah slot, pada referensi apa pun
++   entry .readUnchecked   membaca slot dari array bersama atau beku, tanpa pemeriksaan batas
++       Pembacaan yang parsial terhadap batas, di-inline: `array.readUnchecked(index)` pada
++       referensi apa pun yang dapat dibaca. Membaca melalui referensi bersama itu aman karena
++       separasi menyingkirkan penulis yang masih hidup di mana pun para pembaca saling
++       beralias. Ini adalah primitif di bawah `at` yang total dari concordance; di lokasi
++       pemanggilan biasa, utamakan itu atau ordinal terkurung, dan pemanggilan langsung disertai
++       komentar yang menyebutkan bukti bahwa indeksnya berada dalam rentang.
++   entry .raw   array JVM yang mendasari sebuah referensi eksklusif, untuk interop
++       `buffer.raw` adalah `scala.Array[element]^` di balik array eksklusif, untuk API Java
++       yang mengisinya (`random.nextBytes`, `stream.read`). Hasilnya beralias dengan array itu
++       dan turut memiliki eksklusivitasnya alih-alih meloloskannya.
++   entry .stdlib   tampilan `ArraySeq` tanpa penyalinan dan hanya-baca atas array apa pun yang dapat dibaca
++       Jembatan yang mudah di-grep ke stdlib dan API Java yang menginginkan `Seq`, seperti
++       `List.stdlib` untuk list. Bukan untuk mengakses elemen: `apply` generiknya melakukan
++       boxing dan merupakan pembacaan parsial yang tidak ditawarkan kosakata koleksi.
++   entry .map   array beku berisi hasil sebuah fungsi, dari array apa pun yang dapat dibaca
++       `array.map(lambda)` pada referensi apa pun yang dapat dibaca menghasilkan array beku
++       yang baru; ia memerlukan `ClassTag` untuk elemen hasilnya, itulah sebabnya ia berupa
++       ekstensi pendamping dan bukan instans `Mappable` (tidak ada slot typeclass yang dapat
++       membawa kewajiban itu). Tipe hasil lambda adalah parameter tipe eksplisit agar capture
++       dari array beku bersarang tidak dicetak ulang pada pemanggilan.
++   entry .scratch   array JVM polos, untuk ruang sementara internal di bawah disiplin eksklusivitas
++       `Array.scratch[element](size)` adalah `new scala.Array[element](size)`, melalui objek
++       pendamping agar field dari mesin keadaan `caps.Mutable` dan kode lain di bawah jangkauan
++       `Array` memakai kosakata ini tanpa menuliskan `new`. Bukan sebuah `Array`; lihat `.raw`
++       untuk tampilan interop yang eksklusif.
++   entry .unsafeFrozen   menegaskan bahwa sebuah array JVM tidak memiliki penulis dan mengembalikannya dalam keadaan beku
++       Cast batas tepercaya untuk tepi interop yang tidak dapat meneruskan `consume`: pemanggil
++       menegaskan bahwa ia tidak menyimpan penulis untuk `scala.Array` yang diberikannya. Diberi
++       nama `unsafe…` karena penegasan itu tidak diperiksa.
++   entry .unsafeJvm   array JVM di balik referensi yang dapat dibaca, untuk API Java yang hanya membaca
++       `Array.unsafeJvm(array)` menyerahkan `scala.Array[element]` ke permukaan byte-array JDK
++       — `OutputStream.write`, `MessageDigest.update`, `SecretKeySpec` — yang membaca tetapi
++       tidak pernah menulis argumennya. Tidak ada yang ditegaskan di sisi ini; seluruh klaimnya
++       menyangkut pihak yang dipanggil, yang tidak dapat diungkapkan oleh signature Java,
++       sehingga ia menjadi satu pemanggilan yang mudah di-grep dan dapat diperiksa terhadap satu
++       Javadoc alih-alih `Unsafe` yang ambien.
++   entry .unapplySeq   `case Array(a, b, c)`: dukungan pola untuk array apa pun yang dapat dibaca
++       Pola membaca tetapi tidak pernah menulis, sehingga receiver beku, bersama, maupun
++       eksklusif semuanya cocok; pola dengan aritas yang salah gagal cocok.
++   entry .arrayIsSpreadable   memungkinkan array beku di-splice ke varargs: `f(array*)`
++       Given `Spreadable` (sebuah `scala.Spreadable`, dari kompiler proscala) yang membuat
++       `f(array*)` bekerja pada `Array[element]^{}` tanpa melintas lewat `stdlib`.
+
+@ 0 21 0 161cf7f3dda1de5210497258e315c2a1
++   entry .size   panjangnya, melalui penelusuran: primitif untuk `Countable`
++       Operasi primitif objek pendamping adalah metode biasa, bukan ekstensi, untuk instans
++       typeclass di pustaka-pustaka di atas; kode di lokasi pemanggilan menggunakan ekstensi
++       `size` yang digerbangi.
++   entry .nil   apakah list itu kosong: primitif untuk instans typeclass
++   entry .head   elemen pertama, parsial: primitif untuk `head` yang digerbangi `Populated`
++   entry .tail   semua setelah elemen pertama, parsial: sebuah primitif
++   entry .last   elemen terakhir, parsial: sebuah primitif
++   entry .lead   semua sebelum elemen terakhir, parsial: sebuah primitif
++   entry .at   elemen pada indeks `Int`, parsial: primitif untuk `Indexable`
++   entry .define   list dengan elemen pada suatu indeks diganti: primitif untuk `Definable`
++   entry .has   apakah suatu elemen ada: primitif untuk `Inclusive`
++   entry .drop   list tanpa `n` elemen pertamanya: sebuah primitif
++   entry .append   list dengan satu elemen ditambahkan di akhir, diberi brand `Populated`
++       Penambahan membuat list tidak kosong, sehingga konstruksinya itulah buktinya.
++   entry .prepend   list dengan satu elemen ditambahkan di depan, diberi brand `Populated`
++   entry .concat   dua list yang digabungkan: primitif untuk `concat`
++   entry .invert   list yang dibalik: primitif untuk `Reversible`
++   entry .map   list dengan sebuah fungsi diterapkan ke setiap elemen: primitif untuk `Mappable`
++   entry .slice   elemen-elemen di antara dua indeks `Int`: primitif untuk `excerpt`
++   entry .iterator   iterator stdlib atas list itu: primitif untuk `Traversable`
+
+@ 0 21 0 11643d6c832d089e1dd141da287ac904
++   entry .sequenceIsSpreadable   memungkinkan urutan di-splice ke varargs: `f(sequence*)`
++       Parametrik terhadap subtipe, sehingga `Sequence[a] & Populated` yang diberi brand juga
++       dapat di-splice.
++   entry .size   panjangnya, waktu konstan: primitif untuk `Countable`
++       Operasi primitif objek pendamping adalah metode biasa untuk instans typeclass di atas;
++       kode di lokasi pemanggilan menggunakan kosakata ekstensi.
++   entry .nil   apakah urutan itu kosong: sebuah primitif
++   entry .head   elemen pertama, parsial: primitif untuk `head` yang digerbangi `Populated`
++   entry .tail   semua setelah elemen pertama, parsial: sebuah primitif
++   entry .last   elemen terakhir, parsial: sebuah primitif
++   entry .lead   semua sebelum elemen terakhir, parsial: sebuah primitif
++   entry .at   elemen pada indeks `Int`, parsial: primitif untuk `Indexable`
++   entry .define   urutan dengan elemen pada suatu indeks diganti: sebuah primitif
++   entry .has   apakah suatu elemen ada: sebuah primitif
++   entry .drop   urutan tanpa `n` elemen pertamanya: sebuah primitif
++   entry .append   urutan dengan satu elemen di akhir: sebuah primitif
++   entry .prepend   urutan dengan satu elemen di depan: sebuah primitif
++   entry .concat   dua urutan yang digabungkan: sebuah primitif
++   entry .invert   urutan yang dibalik: primitif untuk `Reversible`
++   entry .map   urutan dengan sebuah fungsi diterapkan ke setiap elemen: sebuah primitif
++   entry .slice   elemen-elemen di antara dua indeks `Int`: sebuah primitif
++   entry .iterator   iterator stdlib atas urutan itu: primitif untuk `Traversable`
+
+@ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
++   entry .size   jumlah elemen, waktu konstan: primitif untuk `Countable`
++       Operasi primitif objek pendamping adalah metode biasa untuk instans typeclass di atas;
++       kode di lokasi pemanggilan menggunakan kosakata ekstensi.
++   entry .nil   apakah set itu kosong: sebuah primitif
++   entry .has   apakah suatu elemen ada: primitif untuk `Inclusive`
++   entry .insert   set dengan satu elemen ditambahkan: primitif untuk `:+`
++   entry .concat   gabungan dua set: sebuah primitif
++   entry .intersect   elemen-elemen yang ada di kedua set: sebuah primitif
++   entry .except   elemen-elemen set kiri yang tidak ada di set kanan: sebuah primitif
++   entry .map   set berisi hasil sebuah fungsi atas elemen-elemennya: primitif untuk `Mappable`
++   entry .iterator   iterator stdlib atas elemen-elemennya: primitif untuk `Traversable`
+
+@ 0 21 0 186416012685183a0e46fc1636103da2
++   entry .apply   `Map(k1 -> v1, k2 -> v2)`: map berisi pasangan-pasangannya; pasangan yang belakangan untuk suatu kunci menang
++   entry .empty   map kosong, bertipe: `Map.empty[Text, Int]`
++   entry .from   map yang dibangun dari `IterableOnce` apa pun berisi pasangan
++   entry .stdlib   `scala.collection.immutable.Map` yang mendasarinya, tanpa penyalinan
++   entry .factory   `.to(Map)` pada koleksi stdlib berisi pasangan membangun sebuah `Map`
++   entry .size   jumlah entri, waktu konstan: primitif untuk `Countable`
++       Operasi primitif objek pendamping adalah metode biasa untuk instans typeclass di atas;
++       kode di lokasi pemanggilan menggunakan kosakata ekstensi. `.read` mencerminkan `get`
++       milik stdlib yang mengembalikan `Option`; `at` yang mengembalikan `Optional` dilapisi di
++       atasnya, di pustaka-pustaka yang mengenal `vacuous`.
++   entry .nil   apakah map itu kosong: sebuah primitif
++   entry .defines   apakah suatu kunci ada: primitif untuk `Applicable`
++   entry .at   nilai untuk suatu kunci, parsial: sebuah primitif
++   entry .read   nilai untuk suatu kunci sebagai `Option`: sebuah primitif, mencerminkan `get` milik stdlib
++   entry .define   map dengan suatu kunci diatur ke suatu nilai: primitif untuk `Definable`
++   entry .omit   map tanpa suatu kunci: primitif untuk `Omissible`
++   entry .keys   kunci-kuncinya, sebagai `Set`: sebuah primitif
++   entry .values   nilai-nilainya, sebagai `List`: sebuah primitif
++   entry .concat   dua map yang digabungkan, dengan entri map kanan yang menang: sebuah primitif
++   entry .map   map dengan sebuah fungsi diterapkan ke setiap nilai, kunci tidak berubah: primitif untuk `Mappable`
++   entry .iterator   iterator stdlib atas entri-entrinya sebagai pasangan: primitif untuk `Traversable`
+
+@ 0 19 0 153306036945896819a46549168cd84e
++   entry .apply   `Ledger(k1 -> v1, k2 -> v2)`: ledger berisi pasangan-pasangannya, sesuai urutan
++   entry .empty   ledger kosong, bertipe: `Ledger.empty[Text, Int]`
++   entry .from   ledger yang dibangun dari `IterableOnce` apa pun berisi pasangan, sesuai urutannya
++   entry .stdlib   `scala.collection.immutable.VectorMap` yang mendasarinya, tanpa penyalinan
++   entry .factory   `.to(Ledger)` pada koleksi stdlib berisi pasangan membangun sebuah `Ledger`
++   entry .size   jumlah entri: primitif untuk `Countable`
++       Operasi primitif objek pendamping adalah metode biasa untuk instans typeclass di atas;
++       kode di lokasi pemanggilan menggunakan kosakata ekstensi.
++   entry .nil   apakah ledger itu kosong: sebuah primitif
++   entry .defines   apakah suatu kunci ada: sebuah primitif
++   entry .at   nilai untuk suatu kunci, parsial: sebuah primitif
++   entry .read   nilai untuk suatu kunci sebagai `Option`: sebuah primitif, mencerminkan `get` milik stdlib
++   entry .define   ledger dengan suatu kunci diatur ke suatu nilai, mempertahankan posisinya jika sudah ada: sebuah primitif
++   entry .omit   ledger tanpa suatu kunci: sebuah primitif
++   entry .keys   kunci-kuncinya sebagai `List`, dalam urutan penyisipan: sebuah primitif
++   entry .values   nilai-nilainya sebagai `List`, dalam urutan penyisipan: sebuah primitif
++   entry .concat   dua ledger yang digabungkan, dengan entri ledger kanan ditambahkan di akhir atau menimpa: sebuah primitif
++   entry .map   ledger dengan sebuah fungsi diterapkan ke setiap nilai, urutan dipertahankan: sebuah primitif
++   entry .iterator   iterator stdlib atas entri-entrinya, dalam urutan penyisipan: sebuah primitif
+
+@ 0 1 0 19efb76a467686da0a938ea7dfe327d1
++ entry .Chain   urutan yang malas dan mungkin tak terhingga, yang tipenya menyatakan apa yang belum dijalankannya
+
+@ 0 27 0 0f95de4c3cdfb9290ec6d319ee9419d8
++       `Chain` adalah sebuah kelas milik Proscenium, dan bukan koleksi pustaka standar: sebuah sel
++       yang memuat entah komputasi yang belum dijalankan, entah kepala yang dihasilkannya beserta
++       chain yang mengikutinya. Sebuah sel dievaluasi satu kali, dan melepaskan komputasinya setelah
++       komputasi itu dijalankan. Setiap operasi yang menunda pekerjaan mencatat apa yang dipegangnya
++       di dalam hasilnya, sehingga `chain.map(lambda)` adalah `Chain[element2]^{chain, lambda}`:
++       chain yang dibangun dengan fungsi yang memakai suatu kapabilitas tidak dapat hidup lebih lama
++       daripada kapabilitas itu. Chain yang tersusun dari bagian-bagian murni adalah
++       `Chain[element]` biasa. `strict` mengevaluasi sebuah chain sepenuhnya dan mengembalikannya
++       sebagai chain yang tidak menyimpan apa pun, dan begitulah chain yang memegang suatu
++       kapabilitas dihabiskan selagi kapabilitas itu masih hidup.
++
++       ```scala
++       import soundness.*
++
++       var count = 0
++       val counted = Chain(1, 2, 3).map { number => count += 1; number }   // retains `count`
++       val kept: Chain[Int] = counted.strict   // evaluated in full, and retains nothing
++       ```
++
++       Selebihnya, desainnya sama seperti `List` — anggota pustaka standar tidak ada di sana,
++       jembatan `stdlib` ada di objek pendamping, dan tidak ada konversi
++       implisit — dengan satu perbedaan: literal `Chain` tidak pernah diberi brand `Populated`,
++       karena bentuk streaming tidak boleh membiarkan ekspansi transparent masuk ke lokasi
++       pemanggilan yang diperiksa capture-nya; buktikan ketidakkosongan dengan `occupied` atau
++       pencocokan `#::`. Ia `Quotable` tetapi tidak `Spliceable`, karena membacanya secara eager akan
++       salah merepresentasikan bentuk yang malas. `Chain` sengaja tidak memiliki instans
++       `Segmentable`: yang dimilikinya adalah `keep`/`skip` yang malas di `chainSegments`, dan
++       instans yang ketat akan memaksa evaluasi chain yang tak terbatas.
+
+@ 0 28 0 115bdb320019895d1f1cbaa0cd8d0aad
++   entry .apply   `Chain(a, b, c)`: chain terhingga berisi argumen-argumennya, tanpa brand
++   entry .empty   chain kosong, bertipe: `Chain.empty[Int]`
++   entry .from   chain atas `IterableOnce` apa pun, dievaluasi secara malas bila sumbernya memungkinkan
++   entry .continually   chain tak terhingga yang mengulang sebuah nilai by-name: `Chain.continually(7)`
++   entry .iterate   chain tak terhingga dari sebuah seed dan sebuah langkah: `Chain.iterate(0)(_ + 1)`
++       Seed-nya by-name; tidak ada yang dievaluasi sampai dipaksa.
++   entry .unfold   chain yang dibangkitkan dari sebuah state oleh fungsi yang menghasilkan `Option[(element, state)]`
++       `Chain.unfold(init)(state => …)` berlanjut selama fungsi itu mengembalikan `Some` berisi
++       elemen dan state berikutnya, dan berakhir pada `None`.
++   entry .range   `Chain.range(start, end)`: nilai-nilai bulat dari `start` hingga `end`
++   entry .cons   cons malas yang primitif: `Chain.cons(head, tail)`, dengan `tail` by-name
++       Bentuk metode dari `#::`.
++   entry .defer   chain yang evaluasinya ditunda sampai dipaksa
++       `Chain.defer(chain)` membiarkan `chain` yang by-name tidak dievaluasi sampai hasilnya
++       diminta, untuk definisi rekursif yang body-nya tidak boleh dijalankan secara eager.
++   entry .lazily   chain yang sel pertamanya adalah apa pun yang dihasilkan sebuah thunk, begitu diminta
++       `Chain.lazily(thunk)` adalah primitif yang menjadi bahan setiap operasi malas; hasilnya
++       menyimpan thunk itu.
++   entry .cell   sel yang telah dievaluasi: `Chain.cell(head, tail)`, yang menyimpan `tail`
++   entry .unapplySeq   `case Chain(a, b)`: dukungan pola, mengevaluasi sebanyak sel yang disebutkannya
++   entry .Elements   perantara yang dilalui pola `Chain(a, b)` untuk membaca sebuah chain
++   entry .Spliceable   koleksi ketat yang elemen-elemennya dapat dialirkan `bind` dan `flat` ke dalam sebuah chain
++       Instans diberikan untuk `List`, `Sequence`, `Array` beku, dan `Iterable` pustaka standar.
++       Lambda yang mengembalikan chain diterima oleh `bind` yang menerima chain.
++   entry .stdlib   `scala.collection.immutable.LazyList` berisi elemen-elemen chain, dibuat secara malas
++       `LazyList` dideklarasikan murni, sehingga di sinilah apa yang disimpan sebuah chain berhenti
++       dicatat.
++   entry .factory   `.to(Chain)` pada koleksi stdlib membangun sebuah `Chain`
+
+@ 0 15 0 0ddb238f121ee54419683aa2fcc25151
++   entry .chainIsSpreadable   memungkinkan chain di-splice ke varargs: `f(chain*)`, dengan memaksa evaluasinya
++   entry .size   panjangnya, dengan memaksa evaluasi seluruh chain: primitif untuk `size` yang digerbangi `unboundedSize`
++       Operasi primitif objek pendamping adalah metode biasa untuk instans typeclass di atas;
++       `size`, `last`, dan `lead` memaksa evaluasi seluruh chain dan tidak pernah selesai pada
++       chain yang tak terhingga, itulah sebabnya ekstensinya digerbangi.
++   entry .nil   apakah chain itu kosong, hanya memaksa evaluasi node pertama: sebuah primitif
++   entry .head   elemen pertama, parsial: primitif untuk `head` yang digerbangi `Populated`
++   entry .tail   chain setelah elemen pertamanya, tanpa memaksa evaluasi isi ekornya: sebuah primitif
++   entry .last   elemen terakhir, dengan memaksa evaluasi seluruh chain: sebuah primitif
++   entry .lead   semua sebelum elemen terakhir, dengan memaksa evaluasi seluruh chain: sebuah primitif
++   entry .append   chain dengan satu elemen ditambahkan di akhir secara malas: sebuah primitif
++   entry .prepend   chain dengan satu elemen ditambahkan di depan, secara malas: sebuah primitif
++   entry .concat   dua chain yang digabungkan secara malas: sebuah primitif
++   entry .map   chain dengan sebuah fungsi diterapkan secara malas ke setiap elemen: sebuah primitif
++   entry .iterator   iterator stdlib atas chain itu: primitif untuk `Traversable`
+
+@ 0 11 0 19b9e6e68a0ca756090bb834517f9659
++   entry #map   setiap elemen ditransformasi, secara malas: hasilnya menyimpan chain dan lambda itu
++   entry #filter   elemen-elemen yang memenuhi sebuah predikat, secara malas
++   entry #withFilter   `filter`, dengan nama yang dipakai untuk menuliskan guard sebuah komprehensi `for`
++   entry #bind   chain atau koleksi ketat milik setiap elemen, satu demi satu, secara malas
++   entry #flatMap   `bind`, dengan nama yang dipakai untuk menuliskan sebuah komprehensi `for`
++   entry #flat   elemen-elemen dari chain berisi koleksi, satu koleksi demi satu koleksi, secara malas
++   entry #span   prefiks terpanjang yang elemen-elemennya memenuhi sebuah predikat, dan apa yang mengikutinya
++   entry #strict   seluruh chain, dievaluasi: chain yang tidak menyimpan apa pun
++       Ia tidak pernah selesai pada chain yang tak terhingga.
++   entry #nil   apakah chain itu kosong, yang mengevaluasi sel pertamanya dan tidak lebih
++   entry #computed   apakah sel pertama telah dievaluasi, tanpa mengevaluasinya
+
+@ 0 4 0 0cc4b47c8af830c10263f784ccc93302
++       Extractor berbasis nama yang `isEmpty` dan `_1`-nya hanya memaksa evaluasi node pertama,
++       dan yang `_2`-nya adalah ekor, yang tidak satu pun bagiannya dievaluasi, dan yang menyimpan
++       apa yang disimpan chain itu dan tidak lebih — sehingga mencocokkan chain untuk membaca
++       kepalanya menghitung tepat satu elemen. Konstruktor `head #:: tail` adalah ekstensi di
++       `lazyCons`.

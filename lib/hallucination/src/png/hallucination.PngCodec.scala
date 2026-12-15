@@ -138,7 +138,7 @@ private[hallucination] object PngCodec:
 
         . protect:
             Universal.cast[Array[Byte]^{}]:
-              concatenate(Zlib.compression.decompress(Chain(deflated)))
+              concatenate(Zlib.compression.decompress(Chain(deflated)).strict)
 
       val channels = colorType match
         case 0 => 1

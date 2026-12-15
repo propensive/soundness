@@ -191,8 +191,12 @@ class Channel private[susurration]
 
   // The process's standard output as a lazy sequence of chunks, ending when the process does.
   // Stderr chunks are kept in `stderr`, and the exit status is available afterwards.
-  def stdout()(using Tactic[Ssh.Error], Diagnostics): Chain[Data] =
-    def recur(): Chain[Data] = next() match
+  // Each chunk is read from the connection when it is asked for, so the result retains the
+  // channel and the tactic a read may raise through.
+  def stdout()(using tactic: Tactic[Ssh.Error], diagnostics: Diagnostics)
+  :   Chain[Data]^{this, tactic} =
+
+    def recur(): Chain[Data]^{this, tactic} = next() match
       case Event.Stdout(data) => data #:: Chain.defer(recur())
       case Event.Stderr(data) => stderr0 = data :: stderr0; recur()
       case Event.Eof          => recur()

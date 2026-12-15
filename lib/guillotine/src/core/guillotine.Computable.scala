@@ -64,13 +64,14 @@ object Computable:
   given lineStream: Buffering => (Chain[Text] is Computable) =
     // Line-oriented output as a lazy chain of lines, pulled from the process as the chain is
     // forced and memoized thereafter. An exclusive iterator cannot be the `Self` of an erased
-    // given (a trait holding it would have to be a `Capability`), so the chain -- pure, lazy --
-    // is the honest line-at-a-time type here. `lines()` needs a `Tactic[Truncation.Error]` and
+    // given (a trait holding it would have to be a `Capability`), so the chain is the
+    // line-at-a-time type here. It retains the process and the tactic, which `Self` cannot say. `lines()` needs a `Tactic[Truncation.Error]` and
     // `.records` a `Buffering`.
     Computable: (job, tactic) =>
       given Tactic[Truncation.Error] = tactic
       val records: Iterator[Text]^ = job.lines().records
-      records.chain
+      // [chain-bridge] the chain retains the process's output and the tactic
+      scala.caps.unsafe.unsafeAssumePure(records.chain)
 
   given list: List[Text] is Computable = Computable: (job, tactic) =>
     given Tactic[Truncation.Error] = tactic

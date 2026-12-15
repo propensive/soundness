@@ -1964,7 +1964,10 @@ object Tests extends Suite("threads", m"Parasite tests"):
       test(m"Concurrent stream preserves head element with delays"):
         supervise:
           val gate = Promise[Unit]()
-          val stream: Chain[Int] = 1 #:: { gate.await(); 2 } #:: { 3 } #:: Chain.empty
+          // [test-harness] a chain which waits on the gate under the monitor, evaluated by a task
+          val stream: Chain[Int] = scala.caps.unsafe.unsafeAssumePure:
+            1 #:: { gate.await(); 2 } #:: { 3 } #:: Chain.empty
+
           val task = async(stream.concurrent.head)
           gate.fulfill(())
           task.await()

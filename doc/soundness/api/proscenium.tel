@@ -15,10 +15,11 @@ detail
 
     The package has three kinds of content.
 
-    **The collections.** `List`, `Sequence`, `Set`, `Map`, `Ledger`, `Chain` and `Array`
+    **The collections.** `List`, `Sequence`, `Set`, `Map`, `Ledger` and `Array`
     are *opaque* aliases of the standard library's structures — a linked list, a `Vector`,
-    a hash set, a hash map, an insertion-ordered `VectorMap`, a `LazyList` and a JVM array
-    — which cost nothing to wrap and expose none of the stdlib's members. Their companions
+    a hash set, a hash map, an insertion-ordered `VectorMap` and a JVM array
+    — which cost nothing to wrap and expose none of the stdlib's members. `Chain` is a lazy
+    sequence of Proscenium's own, whose type says what its unevaluated part retains. Their companions
     hold construction (`apply`, `empty`, `from`, `fill`, `tabulate`, `range`), pattern
     support, macro lifting, and the greppable `stdlib` bridge; every other operation —
     `map`, `filter`, `fold`, `head`, `at`, `size`, `sort` — is a typeclass-driven
@@ -604,7 +605,7 @@ entry .Ledger   an insertion-ordered immutable map, as an opaque alias of `Vecto
   entry .map   the ledger with a function applied to each value, order preserved: a primitive
   entry .iterator   a stdlib iterator over the entries, in insertion order: a primitive
 
-entry .Chain   a lazy, possibly infinite sequence, as an opaque alias of the stdlib's `LazyList`
+entry .Chain   a lazy, possibly infinite sequence, whose type says what it has yet to run
   detail
       A `Chain[element]` computes its elements as they are demanded and remembers them,
       so it can describe every natural number or every line a process will print, as long
@@ -628,8 +629,26 @@ entry .Chain   a lazy, possibly infinite sequence, as an opaque alias of the std
         case head #:: _ => head             // 0, forcing nothing beyond it
       ```
 
-      An opaque alias of `scala.collection.immutable.LazyList` with the same design as
-      `List` — members invisible, `stdlib` bridge in the companion, no implicit conversion
+      A `Chain` is a class of Proscenium's, and not a standard-library collection: a cell
+      which holds either a computation not yet run, or the head it yielded and the chain
+      which follows. A cell is evaluated once, and drops its computation when it has run.
+      Every operation which defers work records what it holds in its result, so
+      `chain.map(lambda)` is a `Chain[element2]^{chain, lambda}`: a chain built with a
+      function which uses a capability cannot outlive that capability. A chain made of pure
+      parts is a plain `Chain[element]`. `strict` evaluates a chain in full and returns it
+      as one which retains nothing, which is how a chain that holds a capability is used
+      up while the capability is live.
+
+      ```scala
+      import soundness.*
+
+      var count = 0
+      val counted = Chain(1, 2, 3).map { number => count += 1; number }   // retains `count`
+      val kept: Chain[Int] = counted.strict   // evaluated in full, and retains nothing
+      ```
+
+      Its design is otherwise `List`'s — the standard library's members are not there,
+      the `stdlib` bridge is in the companion, and there is no implicit conversion
       — with one difference: a `Chain` literal is never branded `Populated`, since the
       streaming shape must not let a transparent expansion into a capture-checked call
       site; prove non-emptiness with `occupied` or a `#::` match. It is `Quotable` but
@@ -655,11 +674,19 @@ entry .Chain   a lazy, possibly infinite sequence, as an opaque alias of the std
   entry .defer   a chain whose evaluation is deferred until it is forced
       `Chain.defer(chain)` keeps the by-name `chain` unevaluated until the result is
       demanded, for a recursive definition whose body must not run eagerly.
-  entry .unapplySeq   `case Chain(a, b)`: pattern support, forcing the whole chain
-  entry .stdlib   the underlying `scala.collection.immutable.LazyList`, with no copy
+  entry .lazily   a chain whose first cell is whatever a thunk yields, once it is asked for
+      `Chain.lazily(thunk)` is the primitive every lazy operation is made from; its result
+      retains the thunk.
+  entry .cell   an evaluated cell: `Chain.cell(head, tail)`, which retains `tail`
+  entry .unapplySeq   `case Chain(a, b)`: pattern support, evaluating as many cells as it names
+  entry .Elements   what the `Chain(a, b)` pattern reads a chain through
+  entry .Spliceable   a strict collection whose elements `bind` and `flat` can run into a chain
+      Instances are given for `List`, `Sequence`, a frozen `Array` and a standard-library
+      `Iterable`. A lambda which returns a chain is taken by the `bind` which takes one.
+  entry .stdlib   a `scala.collection.immutable.LazyList` of the chain's elements, made lazily
+      A `LazyList` is declared pure, so this is where what a chain retains stops being
+      recorded.
   entry .factory   `.to(Chain)` on a stdlib collection builds a `Chain`
-  entry .populatedEquality   `CanEqual[Chain[a] & Populated, Chain[b]]`
-  entry .populatedEqualityReversed   `CanEqual[Chain[a], Chain[b] & Populated]`
   entry .chainIsSpreadable   lets a chain be spliced into varargs: `f(chain*)`, forcing it
   entry .size   the length, forcing the whole chain: a primitive for the `unboundedSize`-gated `size`
       The companion's primitive operations are plain methods for the typeclass instances
@@ -675,6 +702,17 @@ entry .Chain   a lazy, possibly infinite sequence, as an opaque alias of the std
   entry .concat   two chains joined lazily: a primitive
   entry .map   the chain with a function applied lazily to each element: a primitive
   entry .iterator   a stdlib iterator over the chain: a primitive for `Traversable`
+  entry #map   each element transformed, lazily: the result retains the chain and the lambda
+  entry #filter   the elements which satisfy a predicate, lazily
+  entry #withFilter   `filter`, under the name a `for` comprehension's guard is written as
+  entry #bind   each element's own chain or strict collection, one after another, lazily
+  entry #flatMap   `bind`, under the name a `for` comprehension is written as
+  entry #flat   the elements of a chain of collections, one collection after another, lazily
+  entry #span   the longest prefix whose elements satisfy a predicate, and what follows it
+  entry #strict   the whole chain, evaluated: a chain which retains nothing
+      It does not finish on an infinite chain.
+  entry #nil   whether the chain is empty, which evaluates its first cell and no more
+  entry #computed   whether the first cell has been evaluated, without evaluating it
 
 entry .lazyCons   the given which supplies `head #:: tail` on the opaque `Chain`
     The lazy cons constructor: `head #:: tail` prepends `head` to `tail` without
@@ -693,8 +731,8 @@ entry .lazyCons   the given which supplies `head #:: tail` on the opaque `Chain`
 entry .#::   the non-forcing extractor for `case head #:: tail =>` on a `Chain`
   detail
       A name-based extractor whose `isEmpty` and `_1` force only the first node, and
-      whose `_2` is the tail through `LazyList#tail`, which does not force the tail's
-      elements — so matching a chain to read its head computes exactly one element. The
+      whose `_2` is the tail, none of which is evaluated, and which retains what the chain
+      does and no more — so matching a chain to read its head computes exactly one element. The
       constructor `head #:: tail` is the extension in `lazyCons`.
 
       ```scala

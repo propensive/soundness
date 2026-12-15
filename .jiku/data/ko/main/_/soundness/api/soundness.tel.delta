@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
++ entry .Chain   불투명 지연 시퀀스 `proscenium.Chain`, 그 컴패니언은 안정적인 값으로
++     `type Chain[+element] = proscenium.Chain[element]`와 `val Chain = proscenium.Chain`:
++     Proscenium 자체의 지연 시퀀스이며, `List`와 같은 이유로 별칭과 안정적인 `val`로
++     전달됩니다. 그 지연 `keep`과 `skip`은 컴패니언에 있으며, 우산 패키지 자신의
++     `keep`과 `skip`은 `Chain` 수신자가 여전히 그것들에 닿도록 짜여 있습니다.

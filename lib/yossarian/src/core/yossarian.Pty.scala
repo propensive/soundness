@@ -53,13 +53,18 @@ object Pty:
   def apply(width: Int, height: Int): Pty =
     Pty(Screen(width, height), Pty.State(scrollBottom = (height - 1).z), Relay())
 
-  def stream(pty: Pty, in: Chain[Text]): Chain[Pty] raises Pty.Error = in match
-    case head #:: tail =>
-      val pty2 = pty.consume(head)
-      pty2 #:: stream(pty2, tail)
+  // Each terminal state is made when it is asked for, which may raise: the result retains the
+  // tactic it raises through.
+  def stream(pty: Pty, in: Chain[Text]^)(using tactic: Tactic[Pty.Error])
+  :   Chain[Pty]^{in, tactic} =
 
-    case _ =>
-      Chain()
+    in match
+      case head #:: tail =>
+        val pty2 = pty.consume(head)
+        pty2 #:: stream(pty2, tail)
+
+      case _ =>
+        Chain()
 
   // PtyEscapeError → Pty.Error
   object Error:
@@ -114,7 +119,7 @@ object Pty:
 
 case class Pty(buffer: Screen[Style], state: Pty.State, output: Relay[Text]):
   // The lazy view of the reply relay: the chain pulls records as it is forced.
-  def stream: Chain[Text] = output.stream.records.chain
+  def stream: Chain[Text] = output.chain
 
   def title: Text = state.title
   def cursor: Ordinal = state.cursor

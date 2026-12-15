@@ -113,6 +113,8 @@ TAGS = {
   'borrowing-stateful': 'a stateful instance minted by `new` cannot borrow an enclosing `this`',
   'by-name-capture':    'a by-name parameter is not a nameable capture (fork leg P4)',
   'by-name-receiver':   'a by-name argument captures the receiver of the call it is passed to',
+  'chain-bridge':       'a lazy `Chain` made from a stream, an iterator or a cursor, whose legacy type is a pure chain',
+  'chain-cell':         'the memo of a lazy `Chain` cell: what it retains is stated by the results of the factories',
   'closure-capture':    'a closure- or local-def-captured exclusive reads back read-only',
   'construction-fresh': 'the fresh capability an instance constitutes, laundered at its factory',
   'cursor-snapshot':    'a parser\'s snapshot of its cursor\'s buffer',

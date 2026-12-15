@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
++ entry .Chain   a sequência preguiçosa opaca `proscenium.Chain`, com seu objeto companheiro como um valor estável
++     `type Chain[+element] = proscenium.Chain[element]` e `val Chain = proscenium.Chain`: a
++     sequência preguiçosa do próprio Proscenium, encaminhada como um alias e um `val` estável
++     pelos mesmos motivos de `List`. Seus `keep` e `skip` preguiçosos ficam no seu objeto
++     companheiro, e os próprios `keep` e `skip` do guarda-chuva têm uma forma tal que um
++     receptor `Chain` ainda os alcança.

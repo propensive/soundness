@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1868812e84eb598416b5121d3182beb3
++ La garantía cubre lo que el tipo registra, así que un tipo perezoso tiene que registrar lo que está
++ esperando para ejecutar. Un `Chain` es una lista perezosa, y una cadena construida dentro de un
++ bloque con `map` o `filter`, con una función que usa la capacidad del bloque, tiene un tipo que lo
++ dice: es un `Chain[element]^{…}`, y no puede salir del bloque. Evalúe una cadena así dentro del
++ bloque, con `to[List]` o `strict`, y lo que sale no retiene nada.

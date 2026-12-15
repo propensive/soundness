@@ -90,6 +90,7 @@ lib/proscenium/src/bench/proscenium.Benchmarks.scala	0	0	2	0	0	6	0	0	0
 lib/proscenium/src/bench/proscenium.IntData.scala	0	0	0	0	0	2	0	0	0
 lib/proscenium/src/core/proscenium.Aggregate.scala	0	0	0	0	0	0	0	0	4
 lib/proscenium/src/core/proscenium.Array.scala	1	0	0	0	0	0	0	0	0
+lib/proscenium/src/core/proscenium.Chain.scala	1	1	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Discernible.scala	16	2	0	0	0	0	0	0	0
 lib/proscenium/src/core/proscenium.Equatable.scala	2	3	0	0	0	0	0	0	2
 lib/proscenium/src/core/proscenium.Hashtable.scala	3	2	0	0	0	0	0	0	1

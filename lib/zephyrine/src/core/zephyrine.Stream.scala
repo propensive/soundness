@@ -102,12 +102,12 @@ object Stream:
   // Adapts a lazy `Chain` of chunks into a stream: the native interoperation
   // shape. Construction forces nothing; each refill forces at most one cell,
   // so demand drives production exactly as far as the chain's own laziness
-  // allows. The chain is pure, so the stream captures only its fresh state. It is read through
-  // its iterator, which forces a cell only when the next chunk is asked for.
-  def apply[medium](chain: Chain[medium])(using addressable0: medium is Addressable)
+  // allows. The stream retains what the chain does, besides its own fresh state. It is read
+  // through its iterator, which forces a cell only when the next chunk is asked for.
+  def apply[medium](consume chain: Chain[medium]^)(using addressable0: medium is Addressable)
   :   (Stream[medium] over Credit)^{caps.any} =
 
-    apply(chain.iterator)
+    apply(Iterator.consuming(chain))
 
   // Adapts a chunk iterator (the legacy interoperation shape) into a stream.
   // Demand bounds only how much of each chunk is exposed per refill, not the

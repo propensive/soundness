@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
++ entry .Chain   opak tembel dizi `proscenium.Chain`, companion nesnesi kararlı bir değer olarak
++     `type Chain[+element] = proscenium.Chain[element]` ve `val Chain = proscenium.Chain`:
++     Proscenium'un kendi tembel dizisi; `List` ile aynı nedenlerle bir takma ad ve kararlı bir `val` olarak
++     yönlendirilir. Tembel `keep` ve `skip`'i companion nesnesinde yaşar ve şemsiye modülün
++     kendi `keep` ve `skip`'i, bir `Chain` alıcısı yine onlara ulaşacak şekilde biçimlendirilmiştir.

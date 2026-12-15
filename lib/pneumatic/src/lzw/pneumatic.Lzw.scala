@@ -56,8 +56,8 @@ object Lzw:
     drive(LzwEncoder(earlyChange), stream)
 
   def decompress(stream: Chain[Data], earlyChange: Boolean = true)
-    ( using Tactic[Compression.Error] )
-  :   Chain[Data] =
+    ( using tactic: Tactic[Compression.Error] )
+  :   Chain[Data]^{tactic} =
 
     Corruption.guarded(drive(LzwDecoder(earlyChange), stream))
 
@@ -75,14 +75,16 @@ object Lzw:
       new LzwStage(LzwDecoder(true)) with Guarded
 
     override def compress(stream: Chain[Data]): Chain[Data] = Lzw.compress(stream)
-    override def decompress(stream: Chain[Data])(using Tactic[Compression.Error]): Chain[Data] =
+    override def decompress(stream: Chain[Data])(using tactic: Tactic[Compression.Error])
+    :   Chain[Data]^{tactic} =
+
       Lzw.decompress(stream)
 
   // Drives an engine over a lazy stream chunk by chunk, emitting each chunk's output as it
   // is produced. The engine argument is by-name, so the (exclusive, mutable) engine is
   // minted inside the deferred block and threaded through the recursion.
   private def drive(engine0: => LzwEngine^, stream: Chain[Data]): Chain[Data] =
-    def recur(engine: LzwEngine^, stream: Chain[Data]): Chain[Data] = stream match
+    def recur(engine: LzwEngine^, stream: Chain[Data]): Chain[Data]^{engine} = stream match
       case head #:: tail =>
         engine.accept(head, 0, head.length)
         val data = engine.gather()
@@ -93,6 +95,8 @@ object Lzw:
         val data = engine.gather()
         if data.length > 0 then Chain(data) else Chain.empty
 
-    Chain.defer(recur(engine0, stream))
+    // [construction-fresh] the engine is made when the chain is first evaluated, and nothing else
+    // ever holds it: what the chain retains is its own.
+    scala.caps.unsafe.unsafeAssumePure(Chain.defer(recur(engine0, stream)))
 
 sealed trait Lzw extends Compressor

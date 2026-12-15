@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 5 0 05da7140a1c4c9a01d6e945a81788fb7
++ entry .Chain   不透明惰性序列 `proscenium.Chain`，其伴生对象作为稳定值
++     `type Chain[+element] = proscenium.Chain[element]` 和 `val Chain = proscenium.Chain`：Proscenium 自己的惰性序列，出于与 `List` 相同的原因，以别名和稳定的 `val` 转发。
++     它的惰性 `keep` 和 `skip` 位于其伴生对象中，而总括包自己的 `keep` 和 `skip` 经过特别设计，使 `Chain` 接收者仍能触及它们。

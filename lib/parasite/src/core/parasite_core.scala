@@ -272,9 +272,12 @@ def sleep[time: Schedulable](time: time)(using Monitor^): Unit =
     monitor.supervisor.sleep(deadline - jl.System.nanoTime)
     if monitor.supervisor.interrupted() then ()
 
+// The stream is evaluated in tasks, so it is one which retains nothing; the result retains the
+// monitor it starts them under.
 extension [result](stream: Chain[result])
   def concurrent(using monitor: Monitor^, probate: Probate.Shared)
-  :   (Tactic[Async.Error]^) ?->{monitor, probate} Chain[result] =
+  :   (tactic: Tactic[Async.Error]^)
+      ?->{monitor, probate} Chain[result]^{monitor, probate, tactic} =
 
     // The task is created and awaited under the same monitor; there is no aliased writer.
     if async(stream.nil).await() then Chain() else stream match

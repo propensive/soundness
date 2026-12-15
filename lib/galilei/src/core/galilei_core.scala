@@ -223,8 +223,11 @@ extension [plane: Filesystem](path: Path on plane)
     try lambda(reader) finally reader.close()
 
 
+  // The directories are read as the chain is evaluated, so it retains the tactic they may
+  // raise through.
   def descendants(using DereferenceSymlinks, TraversalOrder, plane is Explorable)
-  :   Chain[Path on plane] raises Io.Error =
+    ( using tactic: Tactic[Io.Error] )
+  :   Chain[Path on plane]^{tactic} =
 
     path.children.bind: child =>
       summon[TraversalOrder] match
@@ -285,7 +288,7 @@ extension [plane: Filesystem](path: Path on plane)
     import filesystemOptions.preserveSymlinks
     given TraversalOrder = TraversalOrder.PreOrder
 
-    descendants.fold(summon[FilesystemBackend on plane].stat(path, false).size.b):
+    descendants.strict.fold(summon[FilesystemBackend on plane].stat(path, false).size.b):
       (state, next) => state + next.filesize()
 
   def delete()(using deleteRecursively: DeleteRecursively on plane)
