@@ -36,7 +36,7 @@ import anticipation.*
 import turbulence.*
 import urticose.*
 
-import Envelope.many
+import Email.Envelope.many
 
 extension [sendable: Sendable as sendableTC](email: sendable)
   def send
@@ -45,10 +45,10 @@ extension [sendable: Sendable as sendableTC](email: sendable)
       cc:      EmailAddress | List[EmailAddress] = Nil,
       bcc:     EmailAddress | List[EmailAddress] = Nil,
       replyTo: EmailAddress | List[EmailAddress] = Nil )
-    ( using courier: Courier, sender: Sender )
+    ( using courier: Email.Courier, sender: Email.Sender )
   :   courier.Result =
 
     val envelope =
-      Envelope(sender.email, many(to), many(cc), many(bcc), many(replyTo), subject)
+      Email.Envelope(sender.email, many(to), many(cc), many(bcc), many(replyTo), subject)
 
     courier.send(Document[Email](sendableTC.email(email), envelope))

@@ -12,7 +12,7 @@ frame
   code
       import codepages.utf8Codepage
 
-      def invite()(using courier: Courier, sender: Sender): courier.Result =
+      def invite()(using courier: Email.Courier, sender: Email.Sender): courier.Result =
         t"Pray come to the feast.".send
           ( subject = t"A feast at the Capulets'",
             to      = email"romeo.montague.example" )
@@ -22,7 +22,7 @@ frame
   code
       import codepages.utf8Codepage
 
-      def invite()(using courier: Courier, sender: Sender): courier.Result =
+      def invite()(using courier: Email.Courier, sender: Email.Sender): courier.Result =
         t"Pray come to the feast.".send
           ( subject = t"A feast at the Capulets'",
             to      = email"romeo@montague.example" )

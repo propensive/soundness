@@ -11,7 +11,7 @@ alternative Text
   code
       import codepages.utf8Codepage
 
-      def invite(guest: EmailAddress)(using courier: Courier, sender: Sender): courier.Result =
+      def invite(guest: EmailAddress)(using courier: Email.Courier, sender: Email.Sender): courier.Result =
         t"Pray come to the feast.".send(subject = t"A feast at the Capulets'", to = guest)
 alternative An email with an attachment
   highlight attach(menu)
@@ -21,7 +21,7 @@ alternative An email with an attachment
 
       val menu = Asset(t"menu.csv", media"text/csv", Chain(t"course,dish\n1,marchpane".in[Data]))
 
-      def invite(guest: EmailAddress)(using courier: Courier, sender: Sender): courier.Result =
+      def invite(guest: EmailAddress)(using courier: Email.Courier, sender: Email.Sender): courier.Result =
         Email(t"Pray come to the feast.").attach(menu)
         . send(subject = t"A feast at the Capulets'", to = guest)
 ##

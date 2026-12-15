@@ -35,14 +35,14 @@ import soundness.*
 import codepages.utf8Codepage
 import strategies.throwUnsafely
 
-class Herald() extends Courier:
+class Herald() extends Email.Courier:
   type Result = Text
 
   def send(message: Document[Email]): Text =
     t"delivered: ${message.metadata.subject}"
 
 given courier: () => Herald = Herald()
-given sender: Sender = Sender(email"noreply@example.com")
+given sender: Email.Sender = Email.Sender(email"noreply@example.com")
 ```
 
 A courier is a [capability], so the given makes one each time it is asked for, with `() =>`,
@@ -75,7 +75,7 @@ def confirm(): Text =
 
 The result of `send` is whatever the courier returns, which here is `Text`. An HTML document is
 sent as an HTML message in the same way. A courier which fails to deliver may raise a
-`Courier.Error`, which names the sender, the recipient and the subject at fault.
+`Email.Courier.Error`, which names the sender, the recipient and the subject at fault.
 
 An address which is not valid never gets that far, since it does not compile:
 
@@ -125,9 +125,9 @@ before it goes.
 ### Couriers
 
 The courier is the mechanism of delivery, and is supplied as a [given]. None is provided: a
-delivery service is plugged in by implementing the `Courier` trait, as `Herald` does above,
+delivery service is plugged in by implementing the `Email.Courier` trait, as `Herald` does above,
 without touching any code which composes messages. The trait has one method, `send`, which
-receives the email as a document whose metadata is its `Envelope`, and one type member,
+receives the email as a document whose metadata is its `Email.Envelope`, and one type member,
 `Result`, which is what `send` returns: a receipt with the service's identifier for the
 message, perhaps, or `Unit`.
 
