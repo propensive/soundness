@@ -474,7 +474,7 @@ which the traits are mixed:
 
 ```scala
 case class HomePage(content: Html of Flow)
-extends Archetype, Masthead, Hero(t"Welcome"), StandardMetadata(t"A home page"):
+extends Archetype, Masthead, Hero(t"Welcome"), Archetype.StandardMetadata(t"A home page"):
   override def pageTitle = t"Welcome"
 
 val page = HomePage(P("Hello world")).document

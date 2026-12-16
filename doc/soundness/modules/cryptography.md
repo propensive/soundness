@@ -134,7 +134,7 @@ val password = Password(t"hunter2")
 run
 ##
 Out.println(password.show)
-Out.println(password.uncloak(cleartext.length))
+Out.println(password.uncloak(cleartext.length).show)
 ```
 
 ### Public-key encryption

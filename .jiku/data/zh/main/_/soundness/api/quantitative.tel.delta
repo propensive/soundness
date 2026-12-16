@@ -7,23 +7,9 @@ jiku 2 language
 +       温度从任意零点开始测量，因此三十度加三十度并不是任何意义上的六十度：它是一种*偏移*量。`Temperature`（不透明类型 `quantitative.internal.Temperature`，一个以开尔文计的 `Double`）把它与度量温度*差*的 `Quantity[Kelvins[1]]` 区分开。
 +       温度在某个温标上创建：`Celsius(30)`、`Fahrenheit(86)`、`Kelvin(303.15)`（最后一个需要 `import quantitative.*`，因为它的 `apply` 不在总括包上）或 `Temperature(303.15)`，并按从 `temperatureScales` 导入的那个 `Temperature.Scale` 显示：
 
-% 0 1 0 1386f4062c54a3f81eefa906ccc18d73
-
-@ 0 1 0 05c7c83bb64334be053095daa1c8e5cf
-+   entry .Scale   读取 `Temperature` 所用的温标：它的后缀和读数
-
-% 1 1 0 07824c018deb17870cf18938c6976b7a
-
-@ 0 6 0 10723240ad5d6fd11121b2086dc62355
-+         四种温标（`Celsius`、`Fahrenheit`、`Rankine`，以及 `temperatureScales` 中的开尔文温标 given）所实现的特质，也是 `Temperature.showable` 需要在作用域中找到的 given：`suffix` 写在读数之后（`°C`），`reading(temperature)` 是温度*在此温标上*的读数（`Celsius.reading(Celsius(30))` 是 30.0），而 `unapply` 让温标可以用作提取器，`case Celsius(reading) =>`。
-+         每个温标对象还有一个 `apply`，从该温标上的读数创建 `Temperature`。
-
-% 0 1 0 0736f6e964903a081bacff06e9528bfe
-
-@ 0 3 0 17e4079a3c4f49d610dfb1bd4a176cd5
-+     entry #suffix   写在读数之后的文本：`K`、`°C`、`°F`、`°R`
-+     entry #reading   温度在此温标上的读数，以 `Double` 表示
-+     entry #unapply   提取此温标上的读数：`case Celsius(degrees) =>`
+!   refer quantitative.Temperature.Scale
+@ 0 1 0 06ee670aaa26965709e3b0ebe3791684
++   refer quantitative.Temperature.Scale
 
 @ 0 6 0 018a20cee47043801730090664b42ea3
 +       符号 `°R`；一开尔文等于 1.8 兰氏度（`.ratio`）。
@@ -35,7 +21,33 @@ jiku 2 language
 +       `Temperature.showable` 按作用域中的 `Temperature.Scale` 渲染温度，而这一选择从不隐式发生：`import soundness.*` 不会引入其中任何一个，需要按名称导入一个。
 +       同一个温度在每种温标下读数不同，无需手写任何转换：
 
-@ 0 26 0 17bcee71dd05fc170b251743f8cc47aa
+!         The companion of the opaque type `Temperature`, exported with it to the `quantitative`
+!         package.
+!     entry .apply   `Temperature(kelvins)`: a temperature from its reading in kelvins
+!     entry .showable   renders a temperature on the `Temperature.Scale` in scope: `30.0 °C`
+!         Needs a `Temperature.Scale` given — one of the `temperatureScales` — and a `Decimalizer`;
+!         writes the reading on that scale followed by its suffix.
+!     entry .zeroic   `zero[Temperature]`: absolute zero
+!     entry .addable   `temperature + kelvins`: raises a temperature by a `Quantity[Kelvins[1]]`
+!     entry .addable2   `temperature + rankines`: raises a temperature by a `Quantity[Rankines[1]]`
+!     entry .subtractable   `temperature - kelvins`: lowers a temperature by a `Quantity[Kelvins[1]]`
+!     entry .subtractable2   `temperature - rankines`: lowers a temperature by a `Quantity[Rankines[1]]`
+!     entry .subtractable3   `temperature - temperature`: the difference, a `Quantity[Kelvins[1]]`
+!   entry .kelvin   a temperature's reading in kelvins
+!       `Celsius(30).kelvin` is 303.15: the stored value.
+!   entry .celsius   a temperature's reading in degrees Celsius: the kelvins less 273.15
+!   entry .fahrenheit   a temperature's reading in degrees Fahrenheit
+!   entry .rankine   a temperature's reading in degrees Rankine: the kelvins times nine fifths
+!   entry .underlying   the `Double` a quantity wraps, as a method
+!       `quantity.underlying` is the bare number with the units forgotten, which the macros use
+!       to build arithmetic; `value` is the inline form.
+!   entry .value   the `Double` a quantity wraps, inline
+!       `(5*Metre).value` is 5.0, with no unit; the only way to get the number out. Inline, so
+!       it costs nothing.
+!   entry .amount   `quantity.amount[name]`: the physical name of a quantity's measure, as a macro
+!       As `Amount[units]`: the name from the `Amount` givens, or a compile error, _the name of
+!       this amount is not known_.
+@ 0 38 0 03a839b49473def51acd693ad486b4dd
 +         不透明类型 `Temperature` 的伴生对象，与它一起导出到 `quantitative` 包。
 +     entry .apply   `Temperature(kelvins)`：由以开尔文计的读数构造温度
 +     entry .showable   在作用域中的 `Temperature.Scale` 上渲染温度：`30.0 °C`

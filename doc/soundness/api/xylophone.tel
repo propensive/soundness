@@ -2543,10 +2543,7 @@ entry .internal   the macros behind `x"…"`, `xp"…"`, the XML extractor, tag 
         The constructor keeps the pairs' order. The lookup throws `NoSuchElementException`
         for a key which is not present; `fetch` or `at` give `Unset` instead.
     entry .from   builds from a `Map[Text, Text]`, in the map's iteration order
-    entry .size   the number of attributes
-    entry .isEmpty   whether there are no attributes
-    entry .nonEmpty   whether there is at least one attribute
-    entry .nil   whether there are no attributes
+    entry .countable   the `Countable` given: `attributes.size` is the number of attributes, and `attributes.nil` whether there are none
     entry .fetch   the value for a key, or `Unset`
         The lookup the staged parsers' `@attribute` steps use: `at` without the `Applicable`
         detour.
@@ -2559,7 +2556,6 @@ entry .internal   the macros behind `x"…"`, `xp"…"`, the XML extractor, tag 
     entry .eachPair   applies an action to each `(key, value)` pair, in order
         Named `eachPair` rather than `each`: the generic one-parameter `each` would otherwise
         win resolution and reject the two-parameter lambda.
-    entry .foreachPair   `eachPair` as a plain, non-inline method
     entry .map   maps each `(key, value)` pair to a value, in order
     entry .removed   the attributes without a key; the same value if the key is absent
     entry .-   `attributes - key`, the same as `removed`
@@ -2568,8 +2564,6 @@ entry .internal   the macros behind `x"…"`, `xp"…"`, the XML extractor, tag 
     entry .++   the attributes merged with another `Attributes` or a `Map`, the right side winning
         Keys of the left keep their positions, with the right's values where both have a key,
         and the right's new keys follow in its order.
-    entry .equalsAttributes   whether two attribute sets hold the same pairs, in any order
-    entry .hashAttributes   an order-independent hash, consistent with `equalsAttributes`
   entry .Scope   the namespace bindings in force at an element; see `xylophone.Scope`
     detail
         The opaque type over a frozen interleaved array, exported to the `xylophone` package
@@ -2585,8 +2579,7 @@ entry .internal   the macros behind `x"…"`, `xp"…"`, the XML extractor, tag 
         empty text as the prefix of the default namespace. The type-level form takes a tuple
         type of prefixes and binds each through the `Namespace` given for it, over the
         reserved `xml` binding.
-    entry .isEmpty   whether the scope has no bindings
-    entry .size   the number of bindings
+    entry .countable   the `Countable` given: `scope.size` is the number of bindings, and `scope.nil` whether there are none
     entry .resolve   the URI bound to a prefix, `Unset` for the default namespace; `Unset` if unbound or undeclared
     entry .binds   whether a prefix has a binding, counting an undeclaring one
     entry .prefixOf   the most recently bound prefix for a URI, or `Unset` if none binds it
@@ -2697,10 +2690,10 @@ entry .Attributes   an element's attributes: an ordered, immutable map from name
       Xml.Element(t"a", attributes, Array())
       ```
 
-      Equality of two `Attributes` is order-insensitive (`equalsAttributes`), which is what
-      `Xml.Element`'s own equality uses; iteration (`keys`, `values`, `iterator`,
-      `eachPair`, `to[List]`) is in document order. It inspects as
-      `xml{id="x", class="y"}`, as the attributes would appear in a start tag.
+      Two `Xml.Element`s are equal whatever order their attributes were written in;
+      iteration (`keys`, `values`, `iterator`, `eachPair`, `to[List]`) is in document order.
+      An `Attributes` inspects as `xml{id="x", class="y"}`, as the attributes would appear in a
+      start tag.
   refer xylophone.Xml
   refer xylophone.Scope
 

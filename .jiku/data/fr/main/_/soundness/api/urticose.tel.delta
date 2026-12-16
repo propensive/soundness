@@ -30,38 +30,9 @@ jiku 2 language
 +       ou un enregistrement DNS `A`. L'interpolateur `ip"…"` sert les deux familles et tire le
 +       type de son résultat du littéral.
 
-% 0 1 0 01071c547210bb570898e4c622e6e620
-
-@ 0 1 0 0f2b9c716620aacd0b3a445fc38b9ab6
-+   entry .Subnet
-+     info
-+         un réseau IPv4 : une adresse et une longueur de préfixe, comme `192.168.0.0/24`
-
-% 1 1 0 1bb2d5cfae80131910c228cab4522782
-
-@ 0 4 0 01dfe34d757c597c0ca910410c1996de
-+         Se crée avec `address.subnet(size)` sur une `Ipv4`, s'écrit `subnet"192.168.0.0/24"` ou se
-+         décode depuis du texte avec `as[Ipv4.Subnet]`. Les bits d'hôte sous le préfixe sont masqués
-+         à la construction, de sorte qu'un sous-réseau écrit négligemment est corrigé plutôt que mal
-+         interprété : `subnet"255.123.143.0/12"` s'affiche `255.112.0.0/12`.
-
-% 2 3 0 1cde45923767c6530b40a9bf1e01ac24
-
-% 0 1 0 09725e3a826bbd251ece7586c7275c6c
-
-% 0 1 0 0e6ff756719e4cfc1dc552a7bfef90e9
-
-% 0 1 0 0b71ed4d0fa660250ab6f8ed8030bd24
-
-% 1 1 0 074ca999db84a1191d5306efc3a38f25
-
-@ 0 2 0 10343f0e4be7c23d0304ad23901ce9b5
-+         Ses champs et les membres de son compagnon sont déclarés dans `internal.Ipv4.Subnet`, d'où
-+         il est exporté, et y sont documentés.
-
-% 0 1 0 08988b4c6e84b1b513e5f54fbdb9223b
-
-% 1 1 0 167152fe2f0c941011e1a2d5b9adf721
+!   refer urticose.Ipv4.Subnet
+@ 0 1 0 1813ee1bc8d9311714facd10dc8dff5c
++   refer urticose.Ipv4.Subnet
 
 @ 0 5 0 09b94c2b935147ab10c53ae4e6e8716e
 +       L'extension `subnet(size)` crée l'`Ipv6.Subnet` d'une longueur de préfixe, et `bytes` donne
@@ -70,35 +41,9 @@ jiku 2 language
 +       transporte un enregistrement DNS `AAAA`. Le compagnon contient aussi les givens de l'union
 +       `Host`, `hostShowable` et `hostDecodable`, puisqu'une union n'a pas de compagnon propre.
 
-% 0 1 0 0881ff252cc820bd02313ae3219b0af5
-
-@ 0 1 0 16e6b0762142085901b6df27f1407e75
-+   entry .Subnet
-+     info
-+         un réseau IPv6 : une adresse et une longueur de préfixe, comme `2001:db8::/32`
-
-% 1 1 0 053b3c737f0c61a909910efd80704a98
-
-@ 0 3 0 0e83cbc6c30c659f1b1823d0cad0147a
-+         Se crée avec `address.subnet(size)` sur une `Ipv6`, s'écrit `subnet"2001:db8::/32"` ou se
-+         décode depuis du texte avec `as[Ipv6.Subnet]`. Les bits d'hôte sous le préfixe sont masqués
-+         à la construction.
-
-% 2 3 0 0110d027514665dd04f4e4ace4cb33e7
-
-% 0 1 0 01d272081fc032941a7ef053ef8b3a6a
-
-% 0 1 0 1503d07de63339f71257c98adc24119c
-
-% 1 1 0 07f546d294ac22c8139622430840647b
-
-@ 0 2 0 121e35d016ca9a3d1087bb0755ba1eee
-+         Ses champs et les membres de son compagnon sont déclarés dans `internal.Ipv6.Subnet`, d'où
-+         il est exporté, et y sont documentés.
-
-% 0 1 0 08988b4c6e84b1b713e5f54fbdb9223d
-
-% 1 1 0 1e83c342824af7b0023f9807924ad034
+!   refer urticose.Ipv6.Subnet
+@ 0 1 0 0913dc8c6a3a8fd605974e11acd21b04
++   refer urticose.Ipv6.Subnet
 
 @ 0 5 0 06099f9329862fc007d4db735eef7bd9
 +     detail
@@ -137,26 +82,15 @@ jiku 2 language
 +       info
 +           `ipv4.subnet(size)` : l'`Ipv4.Subnet` d'une longueur de préfixe, bits d'hôte masqués
 
-@ 0 1 0 1427362c1c3e6fad109446a0cfead462
-+   entry .Ipv4.Subnet
-+     info
-+         un sous-réseau IPv4 ; voir `urticose.Ipv4.Subnet`
-
-@ 0 2 0 18181f7ff4f06ece1d9ed679d9d35f5a
-+     detail
-+         La case class `Ipv4.Subnet` et son compagnon, exportés vers le package `urticose`.
-
-@ 0 1 0 023d14918ef1f47c0a294f865448d7b0
-+     entry .quotable
-+       info
-+           écrit une adresse sous forme de terme, pour les macros qui en construisent une
-
-@ 0 1 0 172e665784d90aa600aa2a026c9dc0f2
+!   entry .Ipv6.Subnet   an IPv6 subnet; see `urticose.Ipv6.Subnet`
+@ 0 1 0 1b899af8749e97d119481ea9559c1f13
 +   entry .Ipv6.Subnet
 +     info
 +         un sous-réseau IPv6 ; voir `urticose.Ipv6.Subnet`
 
-@ 0 2 0 03738efa99d06ce118186512e09b220f
+!     detail
+!         The case class `Ipv6.Subnet` and its companion, exported to the `urticose` package.
+@ 0 17 0 0ec37e2d76bc716001f634af3ce5e076
 +     detail
 +         La case class `Ipv6.Subnet` et son compagnon, exportés vers le package `urticose`.
 

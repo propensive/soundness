@@ -16,28 +16,9 @@ jiku 2 language
 +       зонтичном модуле) или `Temperature(303.15)`, — и отображается на той `Temperature.Scale`,
 +       которая импортирована из `temperatureScales`:
 
-% 0 1 0 1386f4062c54a3f81eefa906ccc18d73
-
-@ 0 1 0 05c7c83bb64334be053095daa1c8e5cf
-+   entry .Scale   шкала, на которой читается `Temperature`: её суффикс и её показание
-
-% 1 1 0 07824c018deb17870cf18938c6976b7a
-
-@ 0 6 0 10723240ad5d6fd11121b2086dc62355
-+         Трейт, который реализуют четыре шкалы — `Celsius`, `Fahrenheit`, `Rankine` и шкала
-+         Кельвина, given которой находится в `temperatureScales`, — и given, который нужен
-+         `Temperature.showable` в области видимости: `suffix` пишется после показания (`°C`),
-+         `reading(temperature)` — показание температуры *на этой шкале*
-+         (`Celsius.reading(Celsius(30))` равно 30.0), а `unapply` позволяет использовать шкалу как
-+         экстрактор, `case Celsius(reading) =>`. У каждого объекта шкалы есть также `apply`,
-+         создающий `Temperature` из показания на ней.
-
-% 0 1 0 0736f6e964903a081bacff06e9528bfe
-
-@ 0 3 0 17e4079a3c4f49d610dfb1bd4a176cd5
-+     entry #suffix   текст, пишущийся после показания: `K`, `°C`, `°F`, `°R`
-+     entry #reading   показание температуры на этой шкале, как `Double`
-+     entry #unapply   извлекает показание на этой шкале: `case Celsius(degrees) =>`
+!   refer quantitative.Temperature.Scale
+@ 0 1 0 06ee670aaa26965709e3b0ebe3791684
++   refer quantitative.Temperature.Scale
 
 @ 0 6 0 018a20cee47043801730090664b42ea3
 +       Символ `°R`; один кельвин равен 1,8 градуса Ранкина (`.ratio`). Как и кельвин, он
@@ -53,7 +34,33 @@ jiku 2 language
 +       импортируется по имени. Одна и та же температура читается по-разному на каждой, без
 +       преобразований, написанных вручную:
 
-@ 0 26 0 17bcee71dd05fc170b251743f8cc47aa
+!         The companion of the opaque type `Temperature`, exported with it to the `quantitative`
+!         package.
+!     entry .apply   `Temperature(kelvins)`: a temperature from its reading in kelvins
+!     entry .showable   renders a temperature on the `Temperature.Scale` in scope: `30.0 °C`
+!         Needs a `Temperature.Scale` given — one of the `temperatureScales` — and a `Decimalizer`;
+!         writes the reading on that scale followed by its suffix.
+!     entry .zeroic   `zero[Temperature]`: absolute zero
+!     entry .addable   `temperature + kelvins`: raises a temperature by a `Quantity[Kelvins[1]]`
+!     entry .addable2   `temperature + rankines`: raises a temperature by a `Quantity[Rankines[1]]`
+!     entry .subtractable   `temperature - kelvins`: lowers a temperature by a `Quantity[Kelvins[1]]`
+!     entry .subtractable2   `temperature - rankines`: lowers a temperature by a `Quantity[Rankines[1]]`
+!     entry .subtractable3   `temperature - temperature`: the difference, a `Quantity[Kelvins[1]]`
+!   entry .kelvin   a temperature's reading in kelvins
+!       `Celsius(30).kelvin` is 303.15: the stored value.
+!   entry .celsius   a temperature's reading in degrees Celsius: the kelvins less 273.15
+!   entry .fahrenheit   a temperature's reading in degrees Fahrenheit
+!   entry .rankine   a temperature's reading in degrees Rankine: the kelvins times nine fifths
+!   entry .underlying   the `Double` a quantity wraps, as a method
+!       `quantity.underlying` is the bare number with the units forgotten, which the macros use
+!       to build arithmetic; `value` is the inline form.
+!   entry .value   the `Double` a quantity wraps, inline
+!       `(5*Metre).value` is 5.0, with no unit; the only way to get the number out. Inline, so
+!       it costs nothing.
+!   entry .amount   `quantity.amount[name]`: the physical name of a quantity's measure, as a macro
+!       As `Amount[units]`: the name from the `Amount` givens, or a compile error, _the name of
+!       this amount is not known_.
+@ 0 38 0 03a839b49473def51acd693ad486b4dd
 +         Объект-компаньон непрозрачного типа `Temperature`, экспортируемый вместе с ним в пакет
 +         `quantitative`.
 +     entry .apply   `Temperature(kelvins)`: температура по её показанию в кельвинах

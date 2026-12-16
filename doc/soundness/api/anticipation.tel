@@ -741,9 +741,6 @@ entry .internal   the home of the opaque `Text` type and its companion instances
     entry .convertible   collects any traversal of `Char`s into a `Text`
     entry .reversible   reverses a `Text`, keeping surrogate pairs intact
     entry .conversion   converts a `String` to `Text` wherever a `Text` is expected
-    entry .canEqual   permits `==` between two `Text`s under strict equality
-    entry .canEqual2   permits `==` between a `String` and a `Text` under strict equality
-    entry .canEqual3   permits `==` between a `Text` and a `String` under strict equality
     entry .typeable   lets a pattern `case text: Text` match any `String`
 
 entry .Data   immutable bytes: an `Array[Byte]` which captures nothing

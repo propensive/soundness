@@ -85,35 +85,6 @@ jiku 2 language
 +       `unsupervised.orphanMonitor`. En Scala Native es también aquello a través de lo cual
 +       bifurcan `Supervisor.Virtual` y `Supervisor.Adaptive`.
 
-@ 0 7 0 1e7f93f42f4c42e90fe8c74c62a252d2
-+   entry .Virtual   ejecuta cada tarea en un hilo virtual (JVM) o en un hilo de plataforma (Native)
-+       En la JVM, `fork` es `Thread.ofVirtual().start(…)`: un hilo virtual de Loom, lo bastante
-+       barato como para generarlo en grandes cantidades, que necesita Java 21 y falla en tiempo de
-+       ejecución con `UnsupportedOperationException` en una JVM más antigua. En Scala Native,
-+       donde no hay Loom, el objeto existe con el mismo nombre y bifurca un hilo de plataforma,
-+       así que el código escrito para `threads.virtualThreads` es compatible en el código fuente:
-+       lo que se pide es concurrencia barata, y se atiende con la más barata disponible. Se llama
-+       `virtual`.
-
-@ 0 7 0 1bcb19a382c9eefc1f085b30bb6ec8ac
-+   entry .Adaptive   hilos virtuales donde la JVM los tiene, hilos de plataforma en caso contrario
-+       En la JVM, sondea una vez con un hilo virtual que no hace nada y a partir de entonces
-+       bifurca a través de `Supervisor.Virtual` si eso tuvo éxito y de `Supervisor.Platform` si
-+       lanzó `UnsupportedOperationException`; solo se guarda en caché ese resultado
-+       determinista, así que un fallo transitorio no puede fijar el proceso a los hilos de
-+       plataforma. Es lo que debería usar una aplicación que no puede imponer su JVM, a través de
-+       `threads.adaptiveThreads`. En Scala Native bifurca hilos de plataforma, exactamente como
-+       lo haría una JVM anterior a Loom. Se llama `adaptive`.
-
-@ 0 7 0 0f244a587c6cde6719b95dca97af8838
-+   entry .Pooled   ejecuta tareas en un pool de hilos portadores reutilizables
-+       La instancia de `Supervisor.Pooling`, seleccionada por `threads.pooledThreads`. En la JVM sus
-+       portadores son hilos virtuales, así que una tarea que bloquea su portador no cuesta más que
-+       un hilo virtual aparcado; en Scala Native son hilos de plataforma, donde reutilizar un hilo
-+       entre tareas es la única forma de que una tarea cueste menos que el inicio de un hilo, así
-+       que el ahorro es aún mayor, y una tarea que se bloquea retiene un hilo de plataforma hasta
-+       que continúa. Se llama `pooled`.
-
 @ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
 +   entry .Pooling   un supervisor que entrega las tareas a hilos portadores ociosos en lugar de iniciar uno por tarea
 +     detail
@@ -144,7 +115,18 @@ jiku 2 language
 +         conocido en lugar del del hilo. El `Thread.currentThread` de una tarea es estable durante
 +         toda su duración.
 
-@ 0 11 0 1f945e3ab80281c314b8ad5cd1e7ae0b
+!         Subclasses supply `spawn` (how a carrier thread is started) and may override
+!         `idleLimit`; `Supervisor.Pooled` is the instance for each platform.
+!     refer parasite.Supervisor.Pooled
+!     refer parasite.threads
+!     entry #active   the number of carriers currently running a task
+!         A pool at rest has none; one which does not return to that state has a task that never
+!         finished.
+!     entry #idling   the number of carriers parked waiting for a task
+!     entry #fork   hands the block to an idle carrier, or starts a new one
+!     entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
+!     entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
+@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         Las subclases suministran `spawn` (cómo se inicia un hilo portador) y pueden sobrescribir
 +         `idleLimit`; `Supervisor.Pooled` es la instancia para cada plataforma.
 +     refer parasite.Supervisor.Pooled

@@ -88,34 +88,6 @@ jiku 2 language
 +       za `supervisors.globalSupervisor` i `unsupervised.orphanMonitor`. W Scala Native przez
 +       niego rozwidlają także `Supervisor.Virtual` i `Supervisor.Adaptive`.
 
-@ 0 7 0 1e7f93f42f4c42e90fe8c74c62a252d2
-+   entry .Virtual   uruchamia każde zadanie na wątku wirtualnym (JVM) lub platformowym (Native)
-+       Na JVM `fork` to `Thread.ofVirtual().start(…)`: wirtualny wątek Loom, na tyle tani, że
-+       można go uruchamiać w wielkiej liczbie, który wymaga Javy 21 i na starszej JVM zawodzi w
-+       czasie wykonania z `UnsupportedOperationException`. W Scala Native, gdzie nie ma Loom,
-+       obiekt istnieje pod tą samą nazwą i rozwidla wątek platformowy, więc kod napisany dla
-+       `threads.virtualThreads` jest zgodny na poziomie źródeł: żądanie dotyczy taniej
-+       współbieżności i jest spełniane najtańszą dostępną. Nazywa się `virtual`.
-
-@ 0 7 0 1bcb19a382c9eefc1f085b30bb6ec8ac
-+   entry .Adaptive   wątki wirtualne tam, gdzie JVM je ma, w przeciwnym razie wątki platformowe
-+       Na JVM jednorazowo sprawdza możliwość, uruchamiając pusty wątek wirtualny, a następnie
-+       rozwidla przez `Supervisor.Virtual`, jeśli to się powiodło, i przez `Supervisor.Platform`,
-+       jeśli rzuciło `UnsupportedOperationException`; zapamiętywany jest tylko ten
-+       deterministyczny wynik, więc przejściowa porażka nie może przypiąć procesu do wątków
-+       platformowych. Tego powinna używać aplikacja, która nie może narzucić swojej JVM, przez
-+       `threads.adaptiveThreads`. W Scala Native rozwidla wątki platformowe, dokładnie tak jak
-+       JVM sprzed Loom. Nazywa się `adaptive`.
-
-@ 0 7 0 0f244a587c6cde6719b95dca97af8838
-+   entry .Pooled   uruchamia zadania na puli wielokrotnie używanych wątków nośnych
-+       Instancja `Supervisor.Pooling`, wybierana przez `threads.pooledThreads`. Na JVM jej nośniki
-+       są wątkami wirtualnymi, więc zadanie blokujące swój nośnik kosztuje nie więcej niż
-+       zaparkowany wątek wirtualny; w Scala Native są to wątki platformowe, a ponowne użycie
-+       wątku przez kolejne zadania jest jedynym sposobem, by zadanie kosztowało mniej niż start
-+       wątku, więc oszczędność jest jeszcze większa, a zadanie, które się blokuje, zajmuje wątek
-+       platformowy, dopóki nie podejmie pracy. Nazywa się `pooled`.
-
 @ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
 +   entry .Pooling   nadzorca, który przekazuje zadania bezczynnym wątkom nośnym zamiast uruchamiać jeden wątek na zadanie
 +     detail
@@ -146,7 +118,18 @@ jiku 2 language
 +         nie od classloadera wątku. `Thread.currentThread` zadania jest stały przez cały czas
 +         jego trwania.
 
-@ 0 11 0 1f945e3ab80281c314b8ad5cd1e7ae0b
+!         Subclasses supply `spawn` (how a carrier thread is started) and may override
+!         `idleLimit`; `Supervisor.Pooled` is the instance for each platform.
+!     refer parasite.Supervisor.Pooled
+!     refer parasite.threads
+!     entry #active   the number of carriers currently running a task
+!         A pool at rest has none; one which does not return to that state has a task that never
+!         finished.
+!     entry #idling   the number of carriers parked waiting for a task
+!     entry #fork   hands the block to an idle carrier, or starts a new one
+!     entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
+!     entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
+@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         Podklasy dostarczają `spawn` (sposób uruchamiania wątku nośnego) i mogą nadpisać
 +         `idleLimit`; `Supervisor.Pooled` to instancja dla każdej platformy.
 +     refer parasite.Supervisor.Pooled

@@ -220,9 +220,10 @@ entry .Dag   a directed acyclic graph as a persistent value, with a topological 
       collection vocabulary see the nodes with every node after its dependencies.
   entry .inclusive   `dag.has(node)`: whether the node is in the graph
   entry .countable   `dag.size` and `dag.nil`: how many nodes, and whether there are none
-  entry .mappable   `dag.map(lambda)`: renames the nodes, answering a `Digraph`
-      The `Mappable` instance, with `Result[node2] = Digraph[node2]`: two nodes may map to one,
-      which unites their edges and may close a cycle, so the result is not a `Dag` until
+  entry #map   `dag.map(lambda)`: renames the nodes, answering a `Digraph`
+      A method, and no `Mappable` instance, since the new nodes are told apart by the
+      `Discernible` instance found for them where the call is written. Two nodes may map to
+      one, which unites their edges and may close a cycle, so the result is not a `Dag` until
       `acyclic` checks it.
 
       ```scala
@@ -426,7 +427,7 @@ entry .Digraph   a directed graph which may contain a cycle, as a persistent val
   entry .traversable   a `Digraph` as a collection of its nodes, in the order they were given
   entry .inclusive   `graph.has(node)`: whether the node is in the graph
   entry .countable   `graph.size` and `graph.nil`
-  entry .mappable   `graph.map(lambda)`: renames the nodes, uniting the edges of any two which merge
+  entry #map   `graph.map(lambda)`: renames the nodes, uniting the edges of any two which merge
   entry #nodes   every node, as a set
   entry #successors   the nodes a node points at, or the empty set for an absent node
   entry #edges   every edge as a `(from, to)` pair
@@ -564,7 +565,6 @@ entry .Topology   a graph edited in place which keeps its topological order live
   entry .grownLongs   a `Long` array copied into a larger one; a helper of the implementation
   entry .grownRefs   an `AnyRef` array copied into a larger one; a helper of the implementation
   entry .grownFlags   a `Boolean` array copied into a larger one; a helper of the implementation
-  entry .hash   a key's hash with its high bits folded into the low ones; a helper of the implementation
   entry #size   how many nodes the topology currently has
   entry #edgeCount   how many edges the topology currently has
   entry #has   whether a node is in the topology, by a hash probe

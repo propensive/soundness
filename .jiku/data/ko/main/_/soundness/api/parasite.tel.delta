@@ -90,32 +90,6 @@ jiku 2 language
 +       `supervisors.globalSupervisor`와 `unsupervised.orphanMonitor` 뒤의 수퍼바이저입니다.
 +       Scala Native에서는 `Supervisor.Virtual`와 `Supervisor.Adaptive`도 이것을 통해 포크합니다.
 
-@ 0 7 0 1e7f93f42f4c42e90fe8c74c62a252d2
-+   entry .Virtual   각 작업을 가상 스레드(JVM)나 플랫폼 스레드(Native)에서 실행함
-+       JVM에서 `fork`는 `Thread.ofVirtual().start(…)`입니다. 대량으로 생성할 만큼 값싼 Loom 가상
-+       스레드로, Java 21이 필요하며 더 오래된 JVM에서는 런타임에
-+       `UnsupportedOperationException`으로 실패합니다. Loom이 없는 Scala Native에서는 같은 이름의
-+       객체가 존재하며 플랫폼 스레드를 포크하므로, `threads.virtualThreads`용으로 작성된 코드는
-+       소스 호환됩니다. 요청은 값싼 동시성에 대한 것이며, 쓸 수 있는 가장 값싼 것으로 들어줍니다.
-+       이름은 `virtual`입니다.
-
-@ 0 7 0 1bcb19a382c9eefc1f085b30bb6ec8ac
-+   entry .Adaptive   JVM에 가상 스레드가 있으면 가상 스레드를, 없으면 플랫폼 스레드를 씀
-+       JVM에서는 아무것도 하지 않는 가상 스레드로 한 번 탐지하고, 그 뒤로는 성공했다면
-+       `Supervisor.Virtual`를 통해, `UnsupportedOperationException`을 던졌다면
-+       `Supervisor.Platform`를 통해 포크합니다. 그 결정적인 결과만 캐시되므로, 일시적인 실패가
-+       프로세스를 플랫폼 스레드에 고정시킬 수 없습니다. 자신의 JVM을 지정할 수 없는
-+       애플리케이션이 `threads.adaptiveThreads`를 통해 써야 하는 것입니다. Scala Native에서는
-+       Loom 이전의 JVM과 똑같이 플랫폼 스레드를 포크합니다. 이름은 `adaptive`입니다.
-
-@ 0 7 0 0f244a587c6cde6719b95dca97af8838
-+   entry .Pooled   재사용 가능한 캐리어 스레드의 풀에서 작업을 실행함
-+       `threads.pooledThreads`로 선택되는 `Supervisor.Pooling` 인스턴스입니다. JVM에서 캐리어는
-+       가상 스레드이므로, 캐리어를 블로킹하는 작업의 비용은 파킹된 가상 스레드 하나뿐입니다.
-+       Scala Native에서 캐리어는 플랫폼 스레드이며, 거기서는 작업들 사이에 스레드를 재사용하는
-+       것이 작업의 비용을 스레드 시작보다 적게 만드는 유일한 방법이므로 절약이 더욱 크고,
-+       블로킹하는 작업은 계속될 때까지 플랫폼 스레드를 붙잡습니다. 이름은 `pooled`입니다.
-
 @ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
 +   entry .Pooling   작업마다 스레드를 시작하는 대신 유휴 캐리어 스레드에 작업을 넘기는 수퍼바이저
 +     detail
@@ -141,7 +115,18 @@ jiku 2 language
 +         스레드의 클래스로더가 아니라 알려진 클래스로더에서 시작해야 합니다. 작업의
 +         `Thread.currentThread`는 작업이 지속되는 동안 안정적입니다.
 
-@ 0 11 0 1f945e3ab80281c314b8ad5cd1e7ae0b
+!         Subclasses supply `spawn` (how a carrier thread is started) and may override
+!         `idleLimit`; `Supervisor.Pooled` is the instance for each platform.
+!     refer parasite.Supervisor.Pooled
+!     refer parasite.threads
+!     entry #active   the number of carriers currently running a task
+!         A pool at rest has none; one which does not return to that state has a task that never
+!         finished.
+!     entry #idling   the number of carriers parked waiting for a task
+!     entry #fork   hands the block to an idle carrier, or starts a new one
+!     entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
+!     entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
+@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         하위 클래스는 `spawn`(캐리어 스레드를 시작하는 방법)을 공급하며 `idleLimit`을 재정의할 수
 +         있습니다. `Supervisor.Pooled`가 각 플랫폼의 인스턴스입니다.
 +     refer parasite.Supervisor.Pooled

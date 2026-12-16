@@ -1,0 +1,5 @@
+jiku 2 language
+
+! case class Header(magic: B32, version: U16, flags: B16, length: U32)
+@ 0 1 0 0e77c5000707da5205e08df98fce74f7
++ case class Header(magic: B32, version: U16, flags: B16, length: U32)

@@ -92,35 +92,6 @@ jiku 2 language
 +       `supervisors.globalSupervisor` и `unsupervised.orphanMonitor`. В Scala Native через него
 +       также ответвляют `Supervisor.Virtual` и `Supervisor.Adaptive`.
 
-@ 0 7 0 1e7f93f42f4c42e90fe8c74c62a252d2
-+   entry .Virtual   выполняет каждую задачу на виртуальном потоке (JVM) или на платформенном потоке (Native)
-+       На JVM `fork` — это `Thread.ofVirtual().start(…)`: виртуальный поток Loom, достаточно
-+       дешёвый, чтобы порождать их в больших количествах; ему нужна Java 21, и на более старой
-+       JVM он завершается сбоем во время выполнения с `UnsupportedOperationException`. В Scala
-+       Native, где нет Loom, объект существует под тем же именем и ответвляет платформенный
-+       поток, поэтому код, написанный для `threads.virtualThreads`, совместим на уровне
-+       исходников: запрос — на дешёвую конкурентность, и он выполняется самым дешёвым доступным
-+       способом. Называется `virtual`.
-
-@ 0 7 0 1bcb19a382c9eefc1f085b30bb6ec8ac
-+   entry .Adaptive   виртуальные потоки там, где они есть у JVM, иначе платформенные
-+       На JVM один раз проверяет пустым виртуальным потоком и затем ответвляет через
-+       `Supervisor.Virtual`, если это удалось, и через `Supervisor.Platform`, если было выброшено
-+       `UnsupportedOperationException`; кешируется только этот детерминированный исход, поэтому
-+       временный сбой не может привязать процесс к платформенным потокам. Это то, чем должно
-+       пользоваться приложение, которое не может диктовать свою JVM, через
-+       `threads.adaptiveThreads`. В Scala Native ответвляет платформенные потоки, точно так же,
-+       как JVM до Loom. Называется `adaptive`.
-
-@ 0 7 0 0f244a587c6cde6719b95dca97af8838
-+   entry .Pooled   выполняет задачи на пуле многократно используемых потоков-носителей
-+       Экземпляр `Supervisor.Pooling`, выбираемый через `threads.pooledThreads`. На JVM его
-+       носители — виртуальные потоки, поэтому задача, которая блокирует свой носитель, стоит не
-+       больше, чем припаркованный виртуальный поток; в Scala Native это платформенные потоки, где
-+       повторное использование потока для разных задач — единственный способ сделать задачу
-+       дешевле запуска потока, поэтому экономия ещё больше, а задача, которая блокируется,
-+       удерживает платформенный поток, пока не продолжится. Называется `pooled`.
-
 @ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
 +   entry .Pooling   супервизор, который передаёт задачи простаивающим потокам-носителям вместо запуска потока на каждую задачу
 +     detail
@@ -151,7 +122,18 @@ jiku 2 language
 +         известного загрузчика классов, а не с загрузчика потока. `Thread.currentThread` задачи
 +         стабилен на всё время её выполнения.
 
-@ 0 11 0 1f945e3ab80281c314b8ad5cd1e7ae0b
+!         Subclasses supply `spawn` (how a carrier thread is started) and may override
+!         `idleLimit`; `Supervisor.Pooled` is the instance for each platform.
+!     refer parasite.Supervisor.Pooled
+!     refer parasite.threads
+!     entry #active   the number of carriers currently running a task
+!         A pool at rest has none; one which does not return to that state has a task that never
+!         finished.
+!     entry #idling   the number of carriers parked waiting for a task
+!     entry #fork   hands the block to an idle carrier, or starts a new one
+!     entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
+!     entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
+@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         Подклассы предоставляют `spawn` (как запускается поток-носитель) и могут переопределять
 +         `idleLimit`; `Supervisor.Pooled` — экземпляр для каждой платформы.
 +     refer parasite.Supervisor.Pooled

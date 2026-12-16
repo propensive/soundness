@@ -48,7 +48,27 @@ jiku 2 language
 +   entry #put   añade un carácter
 +   entry #length   el número de caracteres añadidos hasta el momento
 
-@ 0 20 0 1a8698e11db2d603002190f1b9dbbab6
+!         The opaque type `Text <: Matchable & caps.Pure`, a `String` at runtime. Its
+!         companion holds the instances which make it a first-class text type.
+!     entry .apply   makes `Text` from a `String`, an array of characters or an array of ASCII bytes
+!         Bytes are decoded as US-ASCII; for another charset use a decoder.
+!     entry .s   the `Text` as a `String`: `text.s`
+!     entry .zeroic   the empty text as `Text`'s zero
+!     entry .concatenable   `text+text`, concatenating two `Text`s
+!     entry .addableString   `text+string`, appending a `String` to a `Text`
+!     entry .multiplicable   `text*n`, repeating a `Text` `n` times; a negative count gives the empty text
+!     entry .fromString   lets a `@main` method take `Text` parameters from the command line
+!     entry .traversable   traverses a `Text` as its `Char`s
+!     entry .reshapable   rebuilds a `Text` from a traversal of `Char`s
+!     entry .inclusive   whether a `Text` contains a `Char`
+!     entry .convertible   collects any traversal of `Char`s into a `Text`
+!     entry .reversible   reverses a `Text`, keeping surrogate pairs intact
+!     entry .conversion   converts a `String` to `Text` wherever a `Text` is expected
+!     entry .canEqual   permits `==` between two `Text`s under strict equality
+!     entry .canEqual2   permits `==` between a `String` and a `Text` under strict equality
+!     entry .canEqual3   permits `==` between a `Text` and a `String` under strict equality
+!     entry .typeable   lets a pattern `case text: Text` match any `String`
+@ 0 17 0 027b0034a788f5710fd8dd308da0b345
 +         El tipo opaco `Text <: Matchable & caps.Pure`, un `String` en tiempo de ejecución. Su
 +         objeto compañero contiene las instancias que lo convierten en un tipo de texto de
 +         primera clase.

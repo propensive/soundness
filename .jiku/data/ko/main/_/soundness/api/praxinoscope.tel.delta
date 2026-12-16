@@ -1,12 +1,23 @@
 jiku 2 language
 
-@ 0 4 0 07b970bcf696d004123cb8b3f3674d5d
+!       Not for direct use: the `Quotable` givens which let kaleidoscope's `r"…"` macro splice a
+!       `Motif` (as a `Motif.staged` call), a `Motif.Program`, each `Motif.Program.Op` and each
+!       `Motif.Node.Anchor` into the extractor it emits, and `matcher`, which compiles a program
+!       by subset construction to the `Fsa` a captureless literal uses.
+!   entry .anchor   `Motif.Node.Anchor is Quotable`
+!   entry .op   `Program.Op is Quotable`
+!   entry .program   `Program is Quotable`: the ops as an array literal
+!   entry .motif   `Motif is Quotable`: a `Motif.staged(pattern, captures, program)` call, cached by pattern
+!   entry .maxStates   the cap on a generated automaton: 512 states, above which `.matcher` declines
+!   entry .matcher   generates an `Fsa` expression for a program, or `Unset`
+!       Subset construction to a dense table over the alphabet's equivalence classes, with a
+!       direct-indexed class map for ASCII and a binary search above; `Unset` for a program
+!       with a word or line boundary, or one whose state count exceeds `.maxStates`.
+@ 0 10 0 04c8aba91dd5abd81bf4983fd280e426
 +       직접 사용하기 위한 것이 아닙니다. kaleidoscope의 `r"…"` 매크로가 `Motif`(`Motif.staged`
 +       호출로), `Motif.Program`, 각 `Motif.Program.Op`, 각 `Motif.Node.Anchor`를 자신이
 +       내보내는 추출자에 스플라이스하게 하는 `Quotable` given들과, 캡처 없는 리터럴이 쓰는
 +       `Fsa`로 프로그램을 부분 집합 구성으로 컴파일하는 `matcher`를 담습니다.
-
-@ 0 9 0 0bbef3aec95992ac0c213666bfa7c981
 +   entry .anchor   `Motif.Node.Anchor is Quotable`
 +   entry .op   `Program.Op is Quotable`
 +   entry .program   `Program is Quotable`: 연산들을 배열 리터럴로

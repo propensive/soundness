@@ -107,7 +107,7 @@ refer murmuration.Reshapable
 refer murmuration.Mappable
 refer murmuration.Iterator
 refer murmuration.sortingAlgorithms
-refer denominative.dysasymptotics
+refer proscenium.dysasymptotics
 
 entry .Traversable   a type whose elements can be visited in order, as `Self is Traversable by Operand`
   detail
@@ -224,9 +224,11 @@ entry .Reshapable   how a source shape rebuilds itself from new elements, as `Se
       since gathering from an unordered shape is meaningful.
 
       `reshape` takes a *capturing* iterator (`Iterator[Operand]^`), because the iterators the
-      operations produce capture the caller's lambda. Every instance but `.chain` drains it
-      eagerly, so nothing escapes; the chain is the deliberate exception and keeps the source's
-      laziness. A strict instance of your own drains it into a builder, as `List.build` gives:
+      operations produce capture the caller's lambda. Every instance drains it eagerly, so
+      nothing escapes. A `Chain` has no instance: one rebuilt lazily would retain the iterator,
+      and whatever lambda it holds, which a fixed `Result` cannot say, so the transforming
+      operations of a chain are members of `Chain`. An instance of your own drains the iterator
+      into a builder, as `List.build` gives:
 
       ```scala
       import soundness.*
@@ -243,7 +245,7 @@ entry .Reshapable   how a source shape rebuilds itself from new elements, as `Se
       The iterator is exclusive and may capture the lambda that produced its elements; a strict
       instance consumes it completely inside the call.
   entry .Stable   the sub-trait of instances whose shape preserves element order
-      Extended by the `List`, `Sequence`, `IndexedSeq`, `Chain`, frozen-array, `Ledger` and
+      Extended by the `List`, `Sequence`, `IndexedSeq`, frozen-array, `Ledger` and
       (to a `Ledger` or a `List`) `Map` instances, and not by `.set` or `.map`. An operation
       which demands `self is Reshapable.Stable by e to r` is thereby unavailable on an
       unordered receiver, which is how `Set(3, 1, 2).sort` fails to compile rather than
@@ -256,9 +258,6 @@ entry .Reshapable   how a source shape rebuilds itself from new elements, as `Se
   entry .set   a `Set` rebuilds as a `Set` (unordered, not stable)
   entry .sequence   a `Sequence` rebuilds as a `Sequence` (stable)
   entry .indexedSeq   a stdlib `IndexedSeq` rebuilds as an `IndexedSeq` (stable)
-  entry .chain   a `Chain` rebuilds lazily as a `Chain`, pulling from the iterator as it is forced
-      The one non-strict instance: the iterator escapes into the chain, which memoizes what it
-      has pulled. `naturals.filter(_%2 == 0)` on an infinite chain is therefore fine.
   entry .frozenArray   a frozen `Array[e]^{}` rebuilds as a fresh frozen `Array[e2]^{}`
       Needs a `ClassTag` for the new element type. The rebuilt array is fresh, so freezing it is
       discharged by construction.
@@ -315,6 +314,10 @@ entry .Mappable   the shape-preserving `map`: a container, what its lambda sees,
       should make sure the name resolves to `proscenium.Map` (it does under `import
       soundness.*` unless a stdlib `Map` import shadows it).
 
+      A `Set` and a `Chain` have no instance. A set's `map` is an extension of its own beside
+      the generic one, since it needs a `Discernible` instance for the new elements; a chain's
+      is a member of `Chain`, whose result says what it retains.
+
       The extension `map` is a plain `def` rather than `inline`: an inline extension re-infers
       the result per call site under capture checking and leaks fresh capabilities.
   refer murmuration.map
@@ -323,9 +326,7 @@ entry .Mappable   the shape-preserving `map`: a container, what its lambda sees,
   entry #Result   the mapped container's constructor, applied to the new element type
   entry #map   maps every `Operand` through the lambda into `Result[element2]`
   entry .list   a `List` maps to a `List` of the lambda's results
-  entry .set   a `Set` maps to a `Set` (through the `Set.map` primitive, whose result is pure)
   entry .sequence   a `Sequence` maps to a `Sequence`
-  entry .chain   a `Chain` maps lazily to a `Chain`
   entry .map   a `Map` maps its values, keeping its keys: `Operand` is the value, `Result[v2] = Map[key, v2]`
   entry .ledger   a `Ledger` maps its values in insertion order, keeping its keys
   entry .Fallback   the lower-priority instance for raw standard-library collections
@@ -384,6 +385,22 @@ entry .Convertible   conversion to a requested shape, `Self is Convertible in Fo
   entry .frozenArray   any `Traversable` to a frozen `Array[element]^{}`
       Needs a `ClassTag` for the element. The built array is fresh, so no writer survives its
       construction and the result is pure.
+
+entry .to   converts a collection to a requested shape: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
+    `xs.to[Form]` goes through a `Convertible` instance from the receiver to the form, which may
+    be a proper type or an unapplied constructor; any `Traversable` has instances for the
+    collections, and a `Text` converts to a collection of `Char`. A second overload converts a
+    tuple to a case class: `(t"Hamlet", 30).to[Person]`, through `Mirror.ProductOf`. Transparent,
+    so the result is fully applied at the call site; where no expected type pins it, the bare
+    constructor may be left unapplied, and the parenthesized factory form `xs.to(List)` is the
+    fallback there.
+
+    ```scala
+    import soundness.*
+
+    t"hello".to[Set]                 // Set('h', 'e', 'l', 'o')
+    List(1 -> t"a").to[Map]          // Map(1 -> t"a")
+    ```
 
 entry .Inclusive   a type whose values can be tested for membership of a value, as `Self is Inclusive by Operand`
   detail
@@ -638,6 +655,16 @@ entry .subsumes   `xs.subsumes(ys)`: whether `ys` occurs as a contiguous run wit
     present. Both sides must have the same type; a literal receiver typed `& Populated` cannot
     be asked about `List.empty` without first being bound to a plain `List`.
 
+entry .starts   `value.starts(prefix)`: whether a value begins with a prefix, for any `Affixable`
+    `t"hello".starts(t"he")` is `true`. A `List`, a `Sequence` and a frozen array of bytes have
+    instances here, each taking a prefix of its own shape; every textual type has one in
+    gossamer, which takes a `Text` and compares the plain text, and whose `chomp` removes the
+    prefix if present.
+
+entry .ends   `value.ends(suffix)`: whether a value ends with a suffix, for any `Affixable`
+    `t"hello".ends(t"lo")` is `true`. On a textual value it is compared on the plain text, and
+    `chomp(suffix, Rtl)` removes the suffix if present.
+
 entry .bind   `xs.bind(lambda)`: the monadic bind, flattening a collection-valued lambda
     The preferred name for what the standard library calls `flatMap`. The lambda may return any
     `Traversable` — a different shape is fine, `List(1, 2).bind(n => Set(n))` is a `List` — and
@@ -835,10 +862,7 @@ entry .Iterator   a one-shot, separation-checked pull over a source of elements;
       and a case for the element type is seen to be exhaustive and needs no `@unchecked`. A
       union `element | Iterator.Exhausted` is pure whenever `element` is, and `.nn` does not
       strip it, as it is not `null`. Matched first — `case Iterator.Exhausted =>` —
-      in a `#next` loop or a `#pull` match; `CanEqual` instances let it be compared with `==`
-      against any value.
-  entry .exhaustedEquality   `CanEqual[value, Exhausted]`, so `next() == Iterator.Exhausted` typechecks
-  entry .equalityExhausted   `CanEqual[Exhausted, value]`, the same comparison the other way round
+      in a `#next` loop or a `#pull` match.
   entry .Cursor   the linear token over a present element, owning the iterator it came from
     detail
         `Cursor[element]^` is the iterator reference itself, opaque so it cannot be forged and

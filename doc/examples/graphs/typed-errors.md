@@ -10,12 +10,16 @@ frame
   label A dependency, added on trust
   errors show
   code
+      import dysasymptotics.linearEdit
+
       def follow(plot: Dag[Text], effect: Text, cause: Text): Dag[Text] =
         plot.add(effect, cause)
 frame
   label The failure, in the return type
   highlight raises..Dag.Error  the caller must answer for it
   code
+      import dysasymptotics.linearEdit
+
       def follow(plot: Dag[Text], effect: Text, cause: Text): Dag[Text] raises Dag.Error =
         plot.add(effect, cause)
 ##

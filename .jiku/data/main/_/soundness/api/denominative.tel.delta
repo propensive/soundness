@@ -1,0 +1,40 @@
+jiku 2 release
+
+@ 0 2 0 00d3968f6c52ae7c120bfbf65ad898fe
++     type in a `using` position — `Dysasymptotic.LinearSize`, `LinearEdit`, `LinearAccess`,
++     `UnboundedSize`, `LinearScan` — and a file opts in by importing the matching given from the
+
+@ 0 1 0 1937552efbee812107700684c6af4a56
++ refer proscenium.dysasymptotics
+
+@ 0 1 0 1490fd83f940de4a1467e8614162b144
+
+@ 0 81 0 1c558c10861c7aeb02a7a2afa73bbb5f
+
+@ 0 4 0 00f3d2d1aa0048b11d5446ca4a6ae304
++       Instances exist for `Sequence` and the stdlib `IndexedSeq`, ungated; for `List` behind
++       `dysasymptotics.linearAccess`, since it rebuilds the prefix; and for the frozen array,
++       `Map` and `Ledger` behind `dysasymptotics.linearEdit`, since every edit copies the whole
++       collection.
+
+@ 0 1 0 0bd1bddd922940d90640898fa79d327f
++   entry .frozenArray   a fresh frozen array with one position replaced; needs `dysasymptotics.linearEdit`
+
+@ 0 2 0 0fa7657a960474cc1bb2a7cecc93b0dc
++   entry .map   a `Map` with a key set to a value, added if absent; needs `dysasymptotics.linearEdit`
++   entry .ledger   a `Ledger` with a key set to a value, a new key last; needs `dysasymptotics.linearEdit`
+
+@ 0 1 0 1c2723a9b9e76b03179121c8edf59337
++       `dysasymptotics.linearEdit`, as the `Map` and `Ledger` instances are. An out-of-range ordinal, or an absent key, returns the value
+
+@ 0 3 0 09b6c3216c54c95400f160409eb6f739
++   entry .frozenArray   a fresh frozen array one slot shorter; needs `dysasymptotics.linearEdit` and a `ClassTag`
++   entry .map   a `Map` without a key; needs `dysasymptotics.linearEdit`
++   entry .ledger   a `Ledger` without a key, the remaining order kept; needs `dysasymptotics.linearEdit`
+
+@ 0 1 0 125bac0a10ed4a7d084c6cffbf446b38
++       `List` and the frozen array behind `dysasymptotics.linearEdit`, since each copies its
+
+@ 0 2 0 1642bc91c59c7ed70d6317ba4f107fe7
++   entry .list   a `List` without its last element, copying its spine; needs `dysasymptotics.linearEdit`
++   entry .frozenArray   a fresh frozen array one slot shorter; needs `dysasymptotics.linearEdit` and a `ClassTag`

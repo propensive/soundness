@@ -52,7 +52,8 @@ case class Play(hero: Person, villain: Person)
 
 val play = Play(Person(t"Othello", 40), Person(t"Iago", 28))
 
-val labels: Catalog[Play, Text] = catalog(play)([field] => (field: field) => field.toString.tt)
+val labels: Catalog[Play, Text] =
+  catalog(play)([field] => (field: field) => Universal.toString(field).tt)
 ```
 
 ```scala fuel

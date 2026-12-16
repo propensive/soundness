@@ -9,26 +9,9 @@ jiku 2 language
 +       温度は*オフセット*量であり、`Temperature`（ケルビン単位の `Double` である不透明型 `quantitative.internal.Temperature`）は、温度の*差*を測る `Quantity[Kelvins[1]]` とこれを区別する。
 +       温度は温度スケールの上で、`Celsius(30)`、`Fahrenheit(86)`、`Kelvin(303.15)`（最後のものは、その `apply` がアンブレラにないため `import quantitative.*` が必要である）、または `Temperature(303.15)` として作られ、`temperatureScales` からインポートされた `Temperature.Scale` の温度スケールで表示される。
 
-% 0 1 0 1386f4062c54a3f81eefa906ccc18d73
-
-@ 0 1 0 05c7c83bb64334be053095daa1c8e5cf
-+   entry .Scale   `Temperature` を読む温度スケール。その接尾辞と読み
-
-% 1 1 0 07824c018deb17870cf18938c6976b7a
-
-@ 0 6 0 10723240ad5d6fd11121b2086dc62355
-+         四つの温度スケール（`Celsius`、`Fahrenheit`、`Rankine`、そして `temperatureScales` で与えられるケルビンの温度スケール）が実装するトレイトであり、`Temperature.showable` がスコープに必要とする given である。
-+         `suffix` は読みの後に書かれる（`°C`）。
-+         `reading(temperature)` は、温度の*この温度スケールでの*読みである（`Celsius.reading(Celsius(30))` は 30.0）。
-+         `unapply` によって温度スケールを抽出子として `case Celsius(reading) =>` のように使える。
-+         各温度スケールのオブジェクトは、その温度スケールでの読みから `Temperature` を作る `apply` も持つ。
-
-% 0 1 0 0736f6e964903a081bacff06e9528bfe
-
-@ 0 3 0 17e4079a3c4f49d610dfb1bd4a176cd5
-+     entry #suffix   読みの後に書かれるテキスト。`K`、`°C`、`°F`、`°R`
-+     entry #reading   この温度スケールでの温度の読み。`Double` として返す
-+     entry #unapply   この温度スケールでの読みを取り出す。`case Celsius(degrees) =>`
+!   refer quantitative.Temperature.Scale
+@ 0 1 0 06ee670aaa26965709e3b0ebe3791684
++   refer quantitative.Temperature.Scale
 
 @ 0 6 0 018a20cee47043801730090664b42ea3
 +       記号は `°R`。1 ケルビンは 1.8 ランキン度である（`.ratio`）。
@@ -42,7 +25,33 @@ jiku 2 language
 +       `import soundness.*` はこれらのどれも持ち込まないので、一つを名前でインポートする。
 +       同じ温度でも、手で変換を書くことなく、それぞれのもとで異なる読みになる。
 
-@ 0 26 0 17bcee71dd05fc170b251743f8cc47aa
+!         The companion of the opaque type `Temperature`, exported with it to the `quantitative`
+!         package.
+!     entry .apply   `Temperature(kelvins)`: a temperature from its reading in kelvins
+!     entry .showable   renders a temperature on the `Temperature.Scale` in scope: `30.0 °C`
+!         Needs a `Temperature.Scale` given — one of the `temperatureScales` — and a `Decimalizer`;
+!         writes the reading on that scale followed by its suffix.
+!     entry .zeroic   `zero[Temperature]`: absolute zero
+!     entry .addable   `temperature + kelvins`: raises a temperature by a `Quantity[Kelvins[1]]`
+!     entry .addable2   `temperature + rankines`: raises a temperature by a `Quantity[Rankines[1]]`
+!     entry .subtractable   `temperature - kelvins`: lowers a temperature by a `Quantity[Kelvins[1]]`
+!     entry .subtractable2   `temperature - rankines`: lowers a temperature by a `Quantity[Rankines[1]]`
+!     entry .subtractable3   `temperature - temperature`: the difference, a `Quantity[Kelvins[1]]`
+!   entry .kelvin   a temperature's reading in kelvins
+!       `Celsius(30).kelvin` is 303.15: the stored value.
+!   entry .celsius   a temperature's reading in degrees Celsius: the kelvins less 273.15
+!   entry .fahrenheit   a temperature's reading in degrees Fahrenheit
+!   entry .rankine   a temperature's reading in degrees Rankine: the kelvins times nine fifths
+!   entry .underlying   the `Double` a quantity wraps, as a method
+!       `quantity.underlying` is the bare number with the units forgotten, which the macros use
+!       to build arithmetic; `value` is the inline form.
+!   entry .value   the `Double` a quantity wraps, inline
+!       `(5*Metre).value` is 5.0, with no unit; the only way to get the number out. Inline, so
+!       it costs nothing.
+!   entry .amount   `quantity.amount[name]`: the physical name of a quantity's measure, as a macro
+!       As `Amount[units]`: the name from the `Amount` givens, or a compile error, _the name of
+!       this amount is not known_.
+@ 0 38 0 03a839b49473def51acd693ad486b4dd
 +         不透明型 `Temperature` のコンパニオンであり、型とともに `quantitative` パッケージへエクスポートされる。
 +     entry .apply   `Temperature(kelvins)`。ケルビンでの読みから温度を作る
 +     entry .showable   温度をスコープ内の `Temperature.Scale` で描画する。`30.0 °C` など

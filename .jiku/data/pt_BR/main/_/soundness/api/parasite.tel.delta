@@ -85,35 +85,6 @@ jiku 2 language
 +       Scala Native, é também através dele que `Supervisor.Virtual` e `Supervisor.Adaptive` fazem
 +       fork.
 
-@ 0 7 0 1e7f93f42f4c42e90fe8c74c62a252d2
-+   entry .Virtual   executa cada tarefa numa thread virtual (JVM) ou numa thread de plataforma (Native)
-+       Na JVM, `fork` é `Thread.ofVirtual().start(…)`: uma thread virtual do Loom, barata o
-+       bastante para ser criada em grande número, que precisa do Java 21 e falha em tempo de
-+       execução com `UnsupportedOperationException` numa JVM mais antiga. No Scala Native, onde
-+       não há Loom, o objeto existe sob o mesmo nome e faz fork de uma thread de plataforma, de
-+       modo que código escrito para `threads.virtualThreads` é compatível em código-fonte: o
-+       pedido é por concorrência barata, atendido com a mais barata disponível. Chama-se
-+       `virtual`.
-
-@ 0 7 0 1bcb19a382c9eefc1f085b30bb6ec8ac
-+   entry .Adaptive   threads virtuais onde a JVM as tem, threads de plataforma caso contrário
-+       Na JVM, sonda uma vez com uma thread virtual que não faz nada e, a partir daí, faz fork
-+       através do `Supervisor.Virtual` se isso funcionou e do `Supervisor.Platform` se lançou
-+       `UnsupportedOperationException`; apenas esse resultado determinístico é guardado em cache,
-+       de modo que uma falha transitória não pode prender o processo a threads de plataforma. É o
-+       que uma aplicação que não pode ditar sua JVM deve usar, através de
-+       `threads.adaptiveThreads`. No Scala Native, faz fork de threads de plataforma, exatamente
-+       como faria uma JVM anterior ao Loom. Chama-se `adaptive`.
-
-@ 0 7 0 0f244a587c6cde6719b95dca97af8838
-+   entry .Pooled   executa tarefas num pool de threads portadoras reutilizáveis
-+       A instância de `Supervisor.Pooling`, selecionada por `threads.pooledThreads`. Na JVM, suas
-+       portadoras são threads virtuais, então uma tarefa que bloqueia sua portadora não custa mais
-+       do que uma thread virtual estacionada; no Scala Native, são threads de plataforma, onde
-+       reutilizar uma thread entre tarefas é a única maneira de uma tarefa custar menos do que o
-+       início de uma thread, então a economia é ainda maior, e uma tarefa que bloqueia retém uma
-+       thread de plataforma até continuar. Chama-se `pooled`.
-
 @ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
 +   entry .Pooling   um supervisor que entrega tarefas a threads portadoras ociosas, em vez de iniciar uma por tarefa
 +     detail
@@ -143,7 +114,18 @@ jiku 2 language
 +         classes ou recursos deve partir de um classloader conhecido, e não do da thread. O
 +         `Thread.currentThread` de uma tarefa é estável durante toda a sua duração.
 
-@ 0 11 0 1f945e3ab80281c314b8ad5cd1e7ae0b
+!         Subclasses supply `spawn` (how a carrier thread is started) and may override
+!         `idleLimit`; `Supervisor.Pooled` is the instance for each platform.
+!     refer parasite.Supervisor.Pooled
+!     refer parasite.threads
+!     entry #active   the number of carriers currently running a task
+!         A pool at rest has none; one which does not return to that state has a task that never
+!         finished.
+!     entry #idling   the number of carriers parked waiting for a task
+!     entry #fork   hands the block to an idle carrier, or starts a new one
+!     entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
+!     entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
+@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         As subclasses fornecem `spawn` (como uma thread portadora é iniciada) e podem
 +         sobrescrever `idleLimit`; `Supervisor.Pooled` é a instância para cada plataforma.
 +     refer parasite.Supervisor.Pooled

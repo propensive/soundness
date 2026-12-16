@@ -1,10 +1,14 @@
 jiku 2 release
 
-@ 0 1 0 0f2daa734e8b6f9c1fd80bea96f15b5e
-+       Not for direct use: the `Quotable` givens which let kaleidoscope's `r"…"` macro splice a
+@ 1 0 0 14a9433fab8174af018f9716a48f6a93
++   entry .quotable   `Motif is Quotable`: a `Motif.staged(pattern, captures, program)` call, cached by pattern
 
-@ 0 4 0 01a8349c7be3a3771fc8a4173b239c3d
-+   entry .anchor   `Motif.Node.Anchor is Quotable`
-+   entry .op   `Program.Op is Quotable`
-+   entry .program   `Program is Quotable`: the ops as an array literal
-+   entry .motif   `Motif is Quotable`: a `Motif.staged(pattern, captures, program)` call, cached by pattern
+@ 0 1 0 0d6d73a683c4f693102942fde59bcb8b
++ entry .internal   the static matcher generator, which compiles a program to an `Fsa` as the code compiles
+
+@ 0 8 0 04b0d2a9aa5b85e71b72e96e5346d11f
++       Not for direct use: `matcher`, which compiles a program by subset construction to the
++       `Fsa` a captureless literal uses. The `Quotable` instances which let kaleidoscope's
++       `r"…"` macro splice a `Motif` into the extractor it emits are in the companions:
++       `Motif.quotable`, and those which `Motif.Program`, `Motif.Program.Op` and
++       `Motif.Node.Anchor` derive.

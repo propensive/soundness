@@ -17,6 +17,9 @@ jiku 2 release
 +     `xs.stdlib` — a greppable marker of every seam, which copies a `List` and is a view of a
 +     `Set`, a `Map` or a `Ledger` — and back with the
 
+@ 0 1 0 06a928322ce9fc6c15b129a1932659c9
++     `&`/`|`/`<:<`/`=:=`, `Option`/`Either` and the tuple types, `Conversion`,
+
 @ 0 1 0 1b7fc9687e32d4720c41f8c86d32a60b
 +     structures underneath; `Array` is the platform's native array.
 
@@ -29,6 +32,9 @@ jiku 2 release
 +       linear to index or to count. It is a linked list of Proscenium's own cells, and not a
 +       standard-library collection: none of the stdlib's members are visible on it, a
 +       stdlib pattern does not match it, and a cast between the two fails. Its API is the typeclass-driven vocabulary of the
+
+@ 0 2 0 087d1d829c15d835136ef787f1e69006
++       `Optional`; rudiments' `occupied` recovers the proof with one check.
 
 @ 0 3 0 109ea44cfb85cbd61f27f9483fbe82a8
 +       Crossing to the stdlib is `list.stdlib`, which copies the list, or `list.view`, which
@@ -52,9 +58,24 @@ jiku 2 release
 +       What code which builds a collection through a `scala.collection.Factory` summons, as
 +       a codec's generated code does for a field which is a `List`.
 
+@ 0 5 0 162247ec8021348c0e58926a039ec9fa
+
 @ 0 9 0 081eff683e95ec860600e3e8b017ca71
 
+@ 1 0 0 1ee496ba17bc6cf51e65943d2aeac58b
++   entry .listIsSpreadable   lets a list be spliced into varargs: `f(list*)`
++       The `Spreadable` given (a `scala.Spreadable`, from the proscala compiler) which makes
++       `f(list*)` work on an opaque `List` without a `stdlib` crossing: the list is passed as a
++       view of itself, which copies nothing. It is subtype-parametric, so a branded
++       `List[a] & Populated` splices too.
+
+@ 0 8 0 1a61ec1ef5b89a4f0b64ba3501a6fcf6
+
+@ 0 2 0 0243b0fbf35a337119fa3242ae05d2cb
+
 @ 0 2 0 08dbb172dfc59b2403a9d1825ce1bb80
+
+@ 0 2 0 0cc3918d5ee437000b8fdbaa86502a76
 
 @ 0 2 0 1a2f27fb2f2026af1baf8aea4f004dbf
 
@@ -125,3 +146,99 @@ jiku 2 release
 @ 0 2 0 1b01e4bae721f4b90bb4d464f4e62da0
 +       whose `_2` is the tail, none of which is evaluated, and which retains what the chain
 +       does and no more — so matching a chain to read its head computes exactly one element. The
+
+@ 2 0 0 14a409425144dda11459ced703d8d9b9
++ entry .nan   whether a `Double` or a `Float` is a NaN
++     The one number which does not coincide with itself: `coincides` is IEEE 754's comparison,
++     under which a NaN equals nothing. Hypotenuse's `F64`, `F32` and `F16` have a `nan` of their
++     own, and a rational's undefined value is tested with `nar` instead.
++
++ entry .Dysasymptotic   the marker types which gate an operation whose cost grows with data outside its subject
++   detail
++       An operation on a data structure is *dysasymptotic* when its cost grows (more than
++       logarithmically) with data that is not its subject — the size of the containing
++       structure, or the distance of the subject from the point of access — while the subject
++       itself stays bounded. `size` on a `List` (the subject is one number, the cost is the
++       whole list), `at(n)` on a `List` (one element, a walk of `n`), `size` on a `Chain` (one
++       number, a stream forced to its end) are dysasymptotic; `fold` over a `List` is not, since
++       its cost tracks its subject, however large. It is a property of the operation on a
++       *representation*: `size` is free on a `Sequence`.
++
++       So such an operation's typeclass instance takes one of these marker types as a `using`
++       parameter, and a program opts in by importing the matching given from the
++       `dysasymptotics` package by name. They are plain markers, not capabilities: they carry
++       no authority and constrain nothing but resolution, so every acknowledgment of a hidden
++       cost is a greppable import, ideally block-scoped and commented.
++
++       ```scala
++       import soundness.*
++
++       def summary(names: List[Text]): Text =
++         import dysasymptotics.linearSize   // a short list of names
++         t"${names.size} names"
++       ```
++   refer proscenium.dysasymptotics
++   entry .LinearSize   the cost of computing the length of a strict linked structure
++       Gates `size` on a `List` and everything derived from it (`gamut`, `limit`, `ult`, `pen`,
++       `ant`, `extent`, `iterate`, `retrace`), and `last` on a `List`, which walks to its end.
++       Enabled by `dysasymptotics.linearSize`.
++   entry .LinearEdit   the cost of rebuilding a whole structure to change one of its elements
++       Gates `define` and `omit` on a `Map` or a `Ledger`, appending an element to a `Set` or a
++       `List`, `lead` on a `List`, and the copy-on-write edits of a frozen array (`define`,
++       `omit`, `lead`, and appending or prepending an element): the one element is the subject,
++       and every other is copied. A structure made by many such changes costs O(n²), so one
++       which is filled an element at a time should be filled in place and then frozen. Enabled
++       by `dysasymptotics.linearEdit`.
++   entry .LinearAccess   the cost of reaching a position in a strict linked structure by walking from its head
++       Gates positional reads of a `List` (`at`, `apply` and `confine` with an ordinal) and
++       `define` on a `List`, which rebuilds its prefix. The head is free: reading it is a
++       bounded walk. Enabled by `dysasymptotics.linearAccess`.
++   entry .UnboundedSize   the cost of forcing a lazy structure to its end, which never returns on an infinite one
++       Gates `size`, `last` and `lead` on a `Chain`. Enabled by `dysasymptotics.unboundedSize`.
++       Emptiness (`nil`) forces only the first cell and is never gated.
++   entry .LinearScan   the cost of finding a subject by scanning a structure which keeps no index for it
++       For instance the predecessors of a node in a graph which stores only successors: linear
++       in the whole graph however few predecessors there are. Enabled by
++       `dysasymptotics.linearScan`.
++
++ entry .dysasymptotics   the five acknowledgments of a hidden cost, each a given to import by name
++   detail
++       Importing one of these givens opens every operation gated on its `Dysasymptotic` marker
++       within the import's scope. They must be imported by name — `import
++       dysasymptotics.linearSize` — because a wildcard `import dysasymptotics.*` does not bring
++       givens into scope. The package merges with the umbrella's own, so `import soundness.*`
++       followed by the named import is all that is needed. Scope the import to the block that
++       accepts the cost, with a comment saying why it is acceptable; and do not dodge a gate
++       with `.stdlib.length` or the like, which hides the same cost where no one can find it.
++
++       ```scala fuel
++       frame
++         label Ungated: emptiness is O(1) on every shape
++         code
++             locally:
++               val numbers: List[Int] = List(3, 1, 2)
++               numbers.nil   // false
++       frame
++         label Gated: the size of a list is a traversal
++         code
++             locally:
++               val numbers: List[Int] = List(3, 1, 2)
++               numbers.size   // does not compile
++       frame
++         label Acknowledged in the block that pays for it
++         code
++             locally:
++               import dysasymptotics.linearSize   // three elements
++               val numbers: List[Int] = List(3, 1, 2)
++               numbers.size   // 3
++       ##
++       ```
++   refer proscenium.Dysasymptotic
++   entry .linearSize   opens `size`, `last` and the size-derived operations on a `List`
++   entry .linearEdit   opens the edits which copy a whole `Map`, `Ledger`, `Set`, `List` or frozen array to change one element
++   entry .linearAccess   opens positional access into a `List`: `at`, an ordinal `apply`, and `define`
++   entry .unboundedSize   opens `size`, `last` and `lead` on a `Chain`, which never return on an infinite one
++   entry .linearScan   opens operations which find their subject by scanning an unindexed structure
++
+
+@ 0 1 0 165a9fed9fb6bb540f14e102acd4e041

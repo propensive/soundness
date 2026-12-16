@@ -235,7 +235,37 @@ jiku 2 language
 
 % 1 1 0 1c9a5a866429d99909d3192bc43756fc
 
-@ 0 30 0 0524d7b66921546407f9600734ff660a
+!   entry .Display   how much of the browser's own interface is shown around the application
+!       `Fullscreen`, `Standalone`, `MinimalUi` or `Browser`, written in the manifest as
+!       `fullscreen`, `standalone`, `minimal-ui` and `browser`.
+!     entry .showable   shows a `Display` as the manifest writes it
+!   entry .manifestPath   where the manifest is served from: `/manifest.webmanifest`
+!   entry .workerPath   where the service worker is served from: `/worker.js`
+!       The root, because a worker controls only the pages beneath the path it is loaded from.
+!   entry .registrationPath   where the script which registers the worker is served from: `/register.js`
+!   entry .iconPath   where an icon is served from: `/icon-<width>.png`
+!   entry #name   the application's name
+!   entry #short   a shorter name, for where space is tight
+!   entry #description   what the application is for
+!   entry #start   the page the installed application opens at
+!   entry #display   how much of the browser's interface is shown; `Standalone` unless given
+!   entry #theme   the color of the browser's interface around the application
+!   entry #background   the color shown while the application loads
+!   entry #icons   the application's icons, each a PNG image, told apart by width
+!   entry #offline   the pages the worker keeps, to answer with when there is no network
+!   entry #version   the application's version: a new version has a new cache
+!   entry #manifest   the web application manifest, as the JSON the browser reads
+!   entry #registration   the script a page runs to register the service worker
+!   entry #worker   the service worker
+!       When it is installed, it stores the manifest, the icons and the `#offline` pages in a
+!       cache named for the application and its version. Afterwards it answers each request
+!       from the cache, or from the network if the cache has no answer.
+!   entry #head   what a page includes in its head to join the application
+!       A link to the manifest, and the registration script.
+!   entry #serve   answers a request for a part of the application, and leaves any other to its argument
+!       The manifest is served as `application/manifest+json`, the two scripts as
+!       `text/javascript`, and each icon as `image/png`.
+@ 0 31 0 12e9e08b630ffa540e49a75911cec83f
 +   entry .Display   cuánto de la interfaz propia del navegador se muestra alrededor de la aplicación
 +       `Fullscreen`, `Standalone`, `MinimalUi` o `Browser`, escritos en el manifiesto como
 +       `fullscreen`, `standalone`, `minimal-ui` y `browser`.

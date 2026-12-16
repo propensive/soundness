@@ -104,6 +104,7 @@ order as one session:
 column  Command
 column  Checks
 row  `make fuelcheck`  compiles each tutorial with fuel against `main`'s own test assembly (`.pyrocosm/fuel/config.tel`)
+row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  the same, for one tutorial; `FUELCHECK='--language en'` for the English alone
 row  `make doccheck`  evaluates each fence through the flame REPL (`etc/doccheck.py`) against the latest release, and checks the names used against the source (`etc/doccheck-names.py`)
 row  `make doccheck DOC=json`  the same, for one tutorial
 ```

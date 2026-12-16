@@ -860,7 +860,6 @@ entry .Jdwp   the Java Debug Wire Protocol as values: identifiers, locations, va
     entry .apply   `Ref[kind](long)`: wraps an identifier the VM sent
     entry .empty   the null object, identifier zero, at any kind
     entry .showable   renders a reference as its decimal identifier
-    entry .equality   `CanEqual` between references of the same kind
   entry .long   the identifier a reference wraps, as a `Long`; an extension on any `Ref`
   entry .empty   whether a reference is the null object (identifier zero); an extension on any `Ref`
   entry .IdSizes   the five negotiated identifier widths, in bytes, each 1 to 8

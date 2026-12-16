@@ -11,19 +11,17 @@ jiku 2 language
 +         construção, e não grafemas.
 +     entry #length   o número de caracteres acrescentados até agora
 
-@ 0 1 0 1fa3ead4612e5fc700333449cfa88c79
-+   entry .Builder   o `Builder` para `Ascii`, que acumula bytes
-
-% 1 1 0 0c6919834431df0e072baf1856096c05
-
-@ 0 4 0 0576a8a18203bd2608539431a126f4d4
-+         Cada `Char` acrescentado é truncado para o seu byte menos significativo; um `Ascii`
-+         acrescentado contribui com os seus bytes. A instância de `Textual` de `Ascii` o usa em
-+         toda operação de construção.
-+     entry #put   acrescenta um caractere como um byte
-+     entry #length   o número de bytes acrescentados até agora
-
-@ 0 10 0 00c58f8d1bd18f0a18060bf8b36d0d10
+!           The companion of the opaque type `Ascii`, exported with it to the `gossamer` package.
+!       entry .apply   wraps a `Data` as `Ascii`, without checking its bytes
+!       entry .showable   shows an `Ascii` as the text its bytes encode
+!       entry .inspectable   inspects an `Ascii` as `ascii"…"`, with the characters escaped as a text literal's
+!       entry .concatenable   `left + right` on `Ascii` values
+!       entry .bytes   the underlying bytes, as `Data`
+!       entry .textual   the `Textual` instance for `Ascii`, with `Byte` elements
+!           `apply(text)` encodes text in the system codepage, `segment` and `concat` copy bytes,
+!           and the builder is an `Ascii.Builder`.
+!     entry .Grapheme   one grapheme cluster; see `gossamer.Grapheme`
+@ 0 16 0 06b8dd34bf32bdd505496eee3b806840
 +           O companheiro do tipo opaco `Ascii`, exportado com ele para o pacote `gossamer`.
 +       entry .apply   envolve um `Data` como `Ascii`, sem verificar os seus bytes
 +       entry .showable   mostra um `Ascii` como o texto que os seus bytes codificam

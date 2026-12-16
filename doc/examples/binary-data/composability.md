@@ -12,7 +12,7 @@ frame
       import byteOrders.bigEndianByteOrder, alphabets.hexLowerCase
       import strategies.throwUnsafely
 
-      case class Size(width: Short, height: Short)
+      case class Size(width: Short, height: Short) derives Discernible
 
       object Size:
         given structural: (Size is Structural) = Structural.derived
@@ -25,7 +25,7 @@ frame
       import byteOrders.bigEndianByteOrder, alphabets.hexLowerCase
       import strategies.throwUnsafely
 
-      case class Size(width: Short, height: Short)
+      case class Size(width: Short, height: Short) derives Discernible
 
       object Size:
         given structural: (Size is Structural) = Structural.derived
@@ -39,7 +39,7 @@ frame
       import byteOrders.bigEndianByteOrder, alphabets.hexLowerCase
       import strategies.throwUnsafely
 
-      case class Size(width: Short, height: Short)
+      case class Size(width: Short, height: Short) derives Discernible
 
       object Size:
         given structural: (Size is Structural) = Structural.derived

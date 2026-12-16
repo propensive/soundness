@@ -114,7 +114,7 @@ narrower type is passed as one with no conversion:
 ```scala fuel
 typecheck
 ##
-def billed(player: Term of (? <: Matchable)): Macro[String] = '{$player.toString}
+def billed(player: Term of (? <: Matchable)): Macro[String] = '{Universal.toString($player)}
 def billedNumber(number: Term of Int): Macro[String] = billed(number)
 ```
 
@@ -141,14 +141,17 @@ def cueLength(cue: Term of String): Macro[Int] =
 
 A term whose syntactic shape is known has a subtype of `Term`, and each shape is a pattern. The
 argument of an inline method arrives wrapped in the `Term.Inlined` which inlining leaves, so
-`uninlined` is applied to a term before it is matched:
+`uninlined` is applied to a term before it is matched. The import acknowledges that counting the
+arguments walks a `List`:
 
 ```scala fuel
 typecheck
 ##
+import dysasymptotics.linearSize
+
 def anatomy(term: Term of Int): Macro[Text] =
   val description: Text = term.uninlined match
-    case Term.Apply(Term.Select(_, name), arguments*) => t"$name of ${arguments.length}"
+    case Term.Apply(Term.Select(_, name), arguments*) => t"$name of ${arguments.size}"
     case Term.Select(_, name)                         => t"the member $name"
     case Term.Ident(name)                             => t"the name $name"
     case Term.Literal(value: Int)                     => t"the number $value"

@@ -19,5 +19,5 @@ val destination: Path on Local =
   temporaryDirectory[Path on Local] / "compiler" / Uuid()(using Random.global).show
 outputPath.create[Directory](CreateFlag.Parents)
 
-def report(importance: Importance, file: Text, message: Text): Unit =
+def report(importance: Compiler.Importance, file: Text, message: Text): Unit =
   Out.println(t"$importance $file: $message")

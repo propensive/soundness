@@ -18,7 +18,7 @@ frame
       val plugin = LocalClasspath(Classpath.Entry.Jar(t"/lib/tempest.jar"))
       val loader = plugin.classloader(Classloader.Delegation.Preferential)
 
-      val inside = loader.use(Classloader.threadContext.java eq loader.java)
+      val inside = loader.use(Universal.eq(Classloader.threadContext.java, loader.java))
 frame
   label And gone after it
   highlight outside  the previous classloader is back
@@ -26,8 +26,8 @@ frame
       val plugin = LocalClasspath(Classpath.Entry.Jar(t"/lib/tempest.jar"))
       val loader = plugin.classloader(Classloader.Delegation.Preferential)
 
-      val inside = loader.use(Classloader.threadContext.java eq loader.java)
-      val outside = Classloader.threadContext.java eq loader.java
+      val inside = loader.use(Universal.eq(Classloader.threadContext.java, loader.java))
+      val outside = Universal.eq(Classloader.threadContext.java, loader.java)
 ##
 ```
 

@@ -36,6 +36,10 @@ jiku 2 release
 @ 1 0 0 093b00637ac46fa31b7bcb240c5584d3
 +       Needs a `Cursor.Held`, as `#grab` does.
 
+@ 0 2 0 19d8370bb41202c80c40a112ffa9d409
++       byte/char confusion cannot happen silently; it is a subtype of `Int`, so comparison
++       with a `Byte` or a `Char` is the integers' own, and compiles to a single `int == int`.
+
 @ 0 1 0 0bd8155810b605c71b5eeaf069865ba4
 +       the path type, `Result` the concrete `Parse.Format.Position`. The uniform `locate` and
 
@@ -98,3 +102,5 @@ jiku 2 release
 +     entry .apply   `Stream.Source(expression)`: a source whose every pull evaluates the expression for a fresh stream
 +     entry #apply   a fresh stream over the content, raising `Truncation.Error` if it is cut short
 +
+
+@ 0 5 0 1c4433a188aa503f05935421f62e329d

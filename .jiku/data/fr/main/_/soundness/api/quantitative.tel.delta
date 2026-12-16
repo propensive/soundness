@@ -17,34 +17,9 @@ jiku 2 language
 +       dans le package parapluie) ou `Temperature(303.15)`, et s'affiche sur l'échelle du
 +       `Temperature.Scale` importé de `temperatureScales` :
 
-% 0 1 0 1386f4062c54a3f81eefa906ccc18d73
-
-@ 0 1 0 05c7c83bb64334be053095daa1c8e5cf
-+   entry .Scale   une échelle sur laquelle une `Temperature` se lit : son suffixe et son relevé
-
-% 1 1 0 07824c018deb17870cf18938c6976b7a
-
-@ 0 6 0 10723240ad5d6fd11121b2086dc62355
-+         Le trait qu'implémentent les quatre échelles — `Celsius`, `Fahrenheit`, `Rankine`, et
-+         l'échelle kelvin fournie dans `temperatureScales` — et le given dont `Temperature.showable`
-+         a besoin dans la portée : `suffix` s'écrit après le relevé (`°C`), `reading(temperature)` est
-+         le relevé d'une température *sur cette échelle*
-+         (`Celsius.reading(Celsius(30))` vaut 30.0), et `unapply` permet d'utiliser une échelle comme
-+         extracteur, `case Celsius(reading) =>`. Chaque objet d'échelle possède aussi un `apply` qui
-+         crée une `Temperature` à partir d'un relevé sur cette échelle.
-
-% 0 1 0 0736f6e964903a081bacff06e9528bfe
-
-@ 0 3 0 17e4079a3c4f49d610dfb1bd4a176cd5
-+     entry #suffix
-+       info
-+           le texte écrit après un relevé : `K`, `°C`, `°F`, `°R`
-+     entry #reading
-+       info
-+           le relevé d'une température sur cette échelle, sous forme de `Double`
-+     entry #unapply
-+       info
-+           extrait le relevé sur cette échelle : `case Celsius(degrees) =>`
+!   refer quantitative.Temperature.Scale
+@ 0 1 0 06ee670aaa26965709e3b0ebe3791684
++   refer quantitative.Temperature.Scale
 
 @ 0 27 0 1b5ccbe2c6164f9414821a4fb4213e95
 +   detail

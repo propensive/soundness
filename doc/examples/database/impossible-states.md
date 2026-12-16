@@ -12,7 +12,7 @@ frame
       import strategies.throwUnsafely
 
       case class Shelf(name: Text)
-      case class Box(name: Text)
+      case class Box(name: Text) derives Discernible
 
       given db: Database of (Shelf -< Box, Box -< Text) = Database()
 
@@ -27,7 +27,7 @@ frame
       import strategies.throwUnsafely
 
       case class Shelf(name: Text)
-      case class Box(name: Text)
+      case class Box(name: Text) derives Discernible
 
       given db: Database of (Shelf -< Box, Box -< Text) = Database()
 

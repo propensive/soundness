@@ -418,22 +418,6 @@ entry .iterator   the one-shot traversal of a `Traversable`, for a consumer whic
     `Iterator.Exhausted` at the end rather than throwing. For the loop which must pull elements
     one at a time rather than being handed them by `each`.
 
-entry .to   converts a collection to a requested shape: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
-    `xs.to[Form]` goes through a `Convertible` instance from the receiver to the form, which may
-    be a proper type or an unapplied constructor; any `Traversable` has instances for the
-    collections, and a `Text` converts to a collection of `Char`. A second overload converts a
-    tuple to a case class: `(t"Hamlet", 30).to[Person]`, through `Mirror.ProductOf`. Transparent,
-    so the result is fully applied at the call site; where no expected type pins it, the bare
-    constructor may be left unapplied, and the parenthesized factory form `xs.to(List)` is the
-    fallback there.
-
-    ```scala
-    import soundness.*
-
-    t"hello".to[Set]                 // Set('h', 'e', 'l', 'o')
-    List(1 -> t"a").to[Map]          // Map(1 -> t"a")
-    ```
-
 entry .occupied   checks once that a value is non-empty, recording the proof as `& Populated`
     `xs.occupied` is `Optional[xs.type & Populated]`: `Unset` for an empty receiver, and
     otherwise the same value typed with the proof of non-emptiness, on which `head`, `last`,
@@ -457,8 +441,7 @@ entry .Populated   the proof, in a type, that a collection is non-empty
     collection companions' non-empty literal constructors (`List(1, 2, 3)` has it; `List()`
     and `List(xs*)` do not), by `occupied`, and by APIs which return something known to be
     non-empty, such as `Text#cut`. Being structural, it erases to nothing: a `Text & Populated`
-    is still a `String` at runtime, and `populatedEquality` lets the branded value compare with
-    its plain self.
+    is still a `String` at runtime.
 
 entry .head   the first element: bare on a `Populated` receiver, `Optional` otherwise
     `xs.head` adapts to what the receiver's type proves. On a `List[Int] & Populated` — a
@@ -510,18 +493,6 @@ entry .reduce   combines the elements pairwise from the left, on a `Populated` r
     `xs.reduce(_ + _)` is defined only for a receiver typed `& Populated`, which is what makes
     it total: there is no empty case. A collection of unknown size goes through `occupied`
     first, or uses `fuse` with a base value.
-
-entry .populatedEquality   lets a `value & Populated` be compared with a plain `value`
-    A `CanEqual` given, in implicit scope, without which strict equality would reject
-    `List(1, 2) == xs` when the literal's type carries the proof and `xs` does not.
-
-entry .populatedEqualityReversed   the `CanEqual` for `value == (value & Populated)`, the other way round
-
-entry .sizedEquality   lets a `value & Sized[n]` be compared with a plain `value`
-    A `CanEqual` given, in implicit scope, so a literal-length array compares with an unbranded
-    one.
-
-entry .sizedEqualityReversed   the `CanEqual` for `value == (value & Sized[n])`, the other way round
 
 entry .segment   `value.segment(interval)`: the part of a value within an interval
     `xs.segment(Sec thru Quat)` is the segment of any `Segmentable` value over an `Interval`

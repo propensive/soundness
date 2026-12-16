@@ -2,6 +2,8 @@ jiku 2 release
 
 @ 0 14 0 1d74abeab75dd3451ece224689af8af9
 
+@ 0 8 0 06b734d2aa6b8f7200f8bf055e403aae
+
 @ 2 0 0 09f820369b147e53195ddb3cc65b742c
 +   entry .Builder   the `Builder` for `Writing`
 +     detail
@@ -11,14 +13,18 @@ jiku 2 release
 +     entry #length   the number of characters appended so far
 +
 
-@ 2 0 0 0376f7fdc636812904b31ba498e92d78
-+   entry .Builder   the `Builder` for `Ascii`, accumulating bytes
-+     detail
-+         Each appended `Char` is truncated to its low byte; an appended `Ascii` contributes its
-+         bytes. `Ascii`'s `Textual` instance uses it for every building operation.
-+     entry #put   appends one character as a byte
-+     entry #length   the number of bytes appended so far
-+
+@ 0 3 0 0ad2150928e71b7918ebf759d891bac9
++       Its companion's members — `apply`, its `Builder`, the `showable`, `inspectable`,
++       `concatenable` and `textual` givens, and the `bytes` extension — are declared in
++       `internal.opaques.Ascii`, from which the type is exported, and documented there.
+
+@ 1 0 0 1c1dca75ffc518fa14673d1b8ed5c1fb
++       entry .Builder   the `Builder` for `Ascii`, accumulating bytes
++         detail
++             Each appended `Char` is truncated to its low byte; an appended `Ascii` contributes its
++             bytes. `Ascii`'s `Textual` instance uses it for every building operation.
++         entry #put   appends one character as a byte
++         entry #length   the number of bytes appended so far
 
 @ 0 1 0 17f99e348cbd73cf1c42ba2682eadee5
 +           and the builder is an `Ascii.Builder`.

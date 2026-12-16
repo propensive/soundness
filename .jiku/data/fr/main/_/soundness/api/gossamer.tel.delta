@@ -11,18 +11,6 @@ jiku 2 language
 +         construction, et non des graphèmes.
 +     entry #length   le nombre de caractères ajoutés jusqu'ici
 
-@ 0 1 0 1fa3ead4612e5fc700333449cfa88c79
-+   entry .Builder   le `Builder` pour `Ascii`, qui accumule des octets
-
-% 1 1 0 0c6919834431df0e072baf1856096c05
-
-@ 0 4 0 0576a8a18203bd2608539431a126f4d4
-+         Chaque `Char` ajouté est tronqué à son octet de poids faible ; un `Ascii` ajouté apporte
-+         ses octets. L'instance de `Textual` d'`Ascii` l'utilise pour chaque opération de
-+         construction.
-+     entry #put   ajoute un caractère sous forme d'octet
-+     entry #length   le nombre d'octets ajoutés jusqu'ici
-
 @ 0 2 0 14ba64dad7d82144143841dd2e0267e1
 +         detail
 +             `apply(text)` encode le texte dans la page de codes du système, `segment` et `concat`

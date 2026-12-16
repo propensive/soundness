@@ -118,7 +118,41 @@ jiku 2 language
 +       metotlardır; sıradan bir çağrı noktasında kullanılması gereken
 +       genişletme sözcük dağarcığıdır.
 
-@ 0 33 0 0e34f0e4c2eca198012e923e596402a1
+!   entry .apply   `List(a, b, c)`: a list of its arguments, branded `Populated` up to twelve
+!       One fixed-arity overload per arity from one to twelve returns `List[element] &
+!       Populated`; the varargs form, which a `Seq` splice or more than twelve elements
+!       reaches, returns a plain `List[element]`. The fixed arities exist because a
+!       `(head, tail*)` overload is ambiguous with `(elements*)` and a macro would be an
+!       implicit search under live type variables.
+!   entry .empty   the empty list, typed: `List.empty[Int]`
+!   entry .from   a list copied from any `IterableOnce`
+!       `List.from(elements)` is the way back from the stdlib: it copies a stdlib collection
+!       or iterator into a `List`. A `view` of a list gives back the list it is a view of,
+!       without copying.
+!   entry .fill   `List.fill(n)(element)`: `n` evaluations of `element`
+!   entry .tabulate   `List.tabulate(n)(index => …)`: `n` elements computed by index
+!   entry .range   `List.range(start, end)`: the integers from `start` up to `end`, exclusive
+!   entry .unapplySeq   `case List(a, b)`: pattern support
+!   entry .stdlib   the elements as a `scala.collection.immutable.List`, which is a copy
+!       The greppable bridge to a stdlib or Java API which takes a `List`. It is the one way
+!       to reach the partial stdlib surface, and every use is a visible seam; it should not be
+!       used to bypass a cost gate (`xs.stdlib.length` for a gated `size`).
+!   entry .view   the list as a `scala.collection.immutable.LinearSeq`, with no copy
+!       A read-only view made in constant time, for code which only walks a sequence: a codec
+!       encodes a list through it, and `f(list*)` spreads one.
+!   entry .gathering   a stdlib `Factory` which builds a `List`
+!       What code which builds a collection through a `scala.collection.Factory` summons, as
+!       a codec's generated code does for a field which is a `List`.
+!   entry .factory   `.to(List)` on a stdlib collection builds a `List`
+!       A `Conversion` from the companion `List.type` to a stdlib `Factory`, so that
+!       `scalaSeq.to(List)` works. It is defined on the companion's type only, so it cannot
+!       expose members of `List` values.
+!   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`: a branded list compares with a plain one
+!       `CanEqual` is sought in the companions of the compared types, and the `Populated`
+!       brand contributes none, so the equality lives here; `.populatedEqualityReversed`
+!       is the other order.
+!   entry .populatedEqualityReversed   `CanEqual[List[a], List[b] & Populated]`
+@ 0 29 0 04db43bdfd48455304f94eedd2653509
 +   entry .apply   `List(a, b, c)`: argümanlarından oluşan bir liste, on ikiye kadar `Populated` ile damgalı
 +       Birden on ikiye kadar her argüman sayısı için bir sabit sayılı aşırı yükleme `List[element] &
 +       Populated` döndürür; bir `Seq` aktarımının ya da on ikiden fazla öğenin ulaştığı varargs biçimi
@@ -152,6 +186,7 @@ jiku 2 language
 +       `CanEqual`, karşılaştırılan türlerin companion nesnelerinde aranır ve `Populated`
 +       damgası hiçbir katkı sağlamaz, bu yüzden eşitlik burada yer alır; `.populatedEqualityReversed`
 +       diğer sıradır.
++   entry .populatedEqualityReversed   `CanEqual[List[a], List[b] & Populated]`
 
 @ 0 21 0 161cf7f3dda1de5210497258e315c2a1
 +   entry .size   dolaşarak bulunan uzunluk: `Countable` için bir ilkel
@@ -198,6 +233,22 @@ jiku 2 language
 +   entry .map   her öğeye bir fonksiyon uygulanmış dizi: bir ilkel
 +   entry .slice   iki `Int` indeksi arasındaki öğeler: bir ilkel
 +   entry .iterator   dizi üzerinde bir stdlib yineleyicisi: `Traversable` için bir ilkel
+
+!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
+!   entry .empty   the empty set, typed: `Set.empty[Int]`
+!   entry .from   a set built from any `IterableOnce`, duplicates discarded
+!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
+!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
+!   entry .populatedEquality   `CanEqual[Set[a] & Populated, Set[b]]`: a proven-non-empty set compares with a plain one
+!   entry .populatedEqualityReversed   `CanEqual[Set[a], Set[b] & Populated]`
+@ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
++   entry .apply   `Set(a, b, c)`: argümanlarından oluşan bir küme, yinelenenler atılır
++   entry .empty   türü belirtilmiş boş küme: `Set.empty[Int]`
++   entry .from   herhangi bir `IterableOnce`'tan oluşturulan bir küme, yinelenenler atılır
++   entry .stdlib   kopyasız olarak altta yatan `scala.collection.immutable.Set`
++   entry .factory   bir stdlib koleksiyonunda `.to(Set)` bir `Set` oluşturur
++   entry .populatedEquality   `CanEqual[Set[a] & Populated, Set[b]]`: boş olmadığı kanıtlanmış bir küme düz bir kümeyle karşılaştırılabilir
++   entry .populatedEqualityReversed   `CanEqual[Set[a], Set[b] & Populated]`
 
 @ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
 +   entry .size   sabit zamanlı öğe sayısı: `Countable` için bir ilkel

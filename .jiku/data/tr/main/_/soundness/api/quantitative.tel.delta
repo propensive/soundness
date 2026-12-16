@@ -14,27 +14,9 @@ jiku 2 language
 +       şemsiye modülde olmadığından `import quantitative.*` gerektirir) ya da `Temperature(303.15)`;
 +       ve `temperatureScales`'ten hangi `Temperature.Scale` içe aktarıldıysa onda gösterilir:
 
-% 0 1 0 1386f4062c54a3f81eefa906ccc18d73
-
-@ 0 1 0 05c7c83bb64334be053095daa1c8e5cf
-+   entry .Scale   bir `Temperature`'ın okunduğu ölçek: soneki ve okuması
-
-% 1 1 0 07824c018deb17870cf18938c6976b7a
-
-@ 0 6 0 10723240ad5d6fd11121b2086dc62355
-+         Dört ölçeğin gerçeklediği trait — `Celsius`, `Fahrenheit`, `Rankine` ve
-+         `temperatureScales` içinde verilen kelvin ölçeği — ve `Temperature.showable`'ın kapsamda gerektirdiği given:
-+         `suffix` okumanın ardından yazılır (`°C`), `reading(temperature)` bir sıcaklığın
-+         *bu ölçekteki* okumasıdır (`Celsius.reading(Celsius(30))` 30.0'dır)
-+         ve `unapply` bir ölçeğin çıkarıcı olarak kullanılmasını sağlar: `case Celsius(reading) =>`. Her
-+         ölçek nesnesinin ayrıca, üzerindeki bir okumadan bir `Temperature` oluşturan bir `apply`'ı vardır.
-
-% 0 1 0 0736f6e964903a081bacff06e9528bfe
-
-@ 0 3 0 17e4079a3c4f49d610dfb1bd4a176cd5
-+     entry #suffix   bir okumanın ardından yazılan metin: `K`, `°C`, `°F`, `°R`
-+     entry #reading   bir sıcaklığın bu ölçekteki okuması, bir `Double` olarak
-+     entry #unapply   bu ölçekteki okumayı çıkarır: `case Celsius(degrees) =>`
+!   refer quantitative.Temperature.Scale
+@ 0 1 0 06ee670aaa26965709e3b0ebe3791684
++   refer quantitative.Temperature.Scale
 
 @ 0 6 0 018a20cee47043801730090664b42ea3
 +       Sembolü `°R`; bir kelvin 1,8 Rankine derecesidir (`.ratio`). Kelvin gibi mutlak sıfırdan
@@ -50,7 +32,32 @@ jiku 2 language
 +       adıyla içe aktarılır. Aynı sıcaklık her birinin altında farklı okunur ve hiçbir
 +       dönüşüm elle yazılmaz:
 
-@ 0 25 0 0a1caa300aa402ff161849874e17fafa
+!         The companion of the opaque type `Temperature`, exported with it to the `quantitative`
+!         package.
+!     entry .apply   `Temperature(kelvins)`: a temperature from its reading in kelvins
+!     entry .showable   renders a temperature on the `Temperature.Scale` in scope: `30.0 °C`
+!         Needs a `Temperature.Scale` given — one of the `temperatureScales` — and a `Decimalizer`;
+!         writes the reading on that scale followed by its suffix.
+!     entry .zeroic   `zero[Temperature]`: absolute zero
+!     entry .addable   `temperature + kelvins`: raises a temperature by a `Quantity[Kelvins[1]]`
+!     entry .addable2   `temperature + rankines`: raises a temperature by a `Quantity[Rankines[1]]`
+!     entry .subtractable   `temperature - kelvins`: lowers a temperature by a `Quantity[Kelvins[1]]`
+!     entry .subtractable2   `temperature - rankines`: lowers a temperature by a `Quantity[Rankines[1]]`
+!     entry .subtractable3   `temperature - temperature`: the difference, a `Quantity[Kelvins[1]]`
+!   entry .kelvin   a temperature's reading in kelvins
+!       `Celsius(30).kelvin` is 303.15: the stored value.
+!   entry .celsius   a temperature's reading in degrees Celsius: the kelvins less 273.15
+!   entry .fahrenheit   a temperature's reading in degrees Fahrenheit
+!   entry .rankine   a temperature's reading in degrees Rankine: the kelvins times nine fifths
+!   entry .underlying   the `Double` a quantity wraps, as a method
+!       `quantity.underlying` is the bare number with the units forgotten, which the macros use
+!       to build arithmetic; `value` is the inline form.
+!   entry .value   the `Double` a quantity wraps, inline
+!       `(5*Metre).value` is 5.0, with no unit; the only way to get the number out. Inline, so
+!       it costs nothing.
+!   entry .amount   `quantity.amount[name]`: the physical name of a quantity's measure, as a macro
+!       As `Amount[units]`: the name from the `Amount` givens, or a compile error, _the name of
+@ 0 37 0 11fdbc8606416b201ae17a4270356070
 +         Opak `Temperature` türünün companion nesnesi; türle birlikte `quantitative`
 +         paketine aktarılır.
 +     entry .apply   `Temperature(kelvins)`: kelvin cinsinden okumasından bir sıcaklık

@@ -114,8 +114,7 @@ entry .Optional   a value which may be absent, as the flat union `Unset | value`
       `presume`, `option`, `javaOptional`, `letGiven`, `layGiven` — are package-level
       extensions, each guarded by an `Optionality` proof that the receiver's type is an
       `Optional`; `Optional.check[value]` makes the same check explicitly. The object has
-      `.apply`, which turns a nullable Java result into an `Optional`, and the two
-      `CanEqual` givens which let any value be compared with `Unset` under strict equality.
+      `.apply`, which turns a nullable Java result into an `Optional`.
 
       Two capture-checking facts matter to a user. A *frozen array* inside the union — a
       method returning `Optional[Data]`, say — is freshened to a read-only capture at every
@@ -152,12 +151,12 @@ entry .Optional   a value which may be absent, as the flat union `Unset | value`
       `CanThrow[Optional.Error]` in scope (`import unsafeExceptions.canThrowAny`, or an
       enclosing `unsafely`) precisely because it is an unchecked assertion of presence.
 
-entry .Absence   the object which holds `Unset` and the givens which let it be compared
+entry .Absence   the object which holds `Unset` and the given which says it is its type's one value
   detail
       `Unset` and its type are defined here, in the `vacuous.optional` component, which sits
       beneath the rest of the library so that a library with fewer dependencies can say that a
       value may be absent. Nothing refers to `Absence` by name: `Unset` is exported at the
-      package level and from `Optional`, and the two givens are found without an import,
+      package level and from `Optional`, and the given is found without an import,
       for `Optional[Int]` and for the union written out as `Unset | Int` alike. `Absence` is
       not exported to the `soundness` umbrella.
   refer vacuous.Unset
@@ -171,16 +170,15 @@ entry .Absence   the object which holds `Unset` and the givens which let it be c
       is exported at the package level, and from `Optional` as `Optional.Unset`, so `Unset`
       is reached with `import soundness.*` alone. The compiler prints the type as
       `vacuous.Absence.Unset`.
-  entry .unsetEquality   `CanEqual[value, Unset]`: any value may be compared with `Unset`
-      Under strict equality, `optional == Unset` would otherwise be rejected for a `value`
-      with no `CanEqual` of its own; this given and `.equalityUnset` admit the comparison
-      in either order, which is what `absent` and `present` compile to.
-  entry .equalityUnset   `CanEqual[Unset, value]`: `Unset` may be compared with any value
+  entry .sole   `Unset is Discernible.Sole`: the evidence that `Unset` has the one value
+      An `Optional` is compared, and hashed, by the `Discernible` instance of its other type,
+      with `Unset` equal to itself alone; this given is what says so, for `Optional[Int]` and
+      for the union written out as `Unset | Int` alike.
 
 entry .Unset   the one absent value, exported from `Absence.Unset`
     The value every `Optional` holds when it is absent, and the type of that value. It is
     `Absence.Unset`, exported at the package level so that `Unset` reads as a keyword.
-    Compare with `== Unset` (the `CanEqual` givens in `Absence` admit it), match with
+    Test for it with `absent` and `present`, match with
     `case Unset =>`, and construct an absent `Optional[Text]` as `Unset` with no type
     argument, since `Unset` conforms to every `Optional`.
 

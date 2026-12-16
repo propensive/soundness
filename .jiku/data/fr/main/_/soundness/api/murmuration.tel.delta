@@ -1,0 +1,25 @@
+jiku 2 language
+
+!       A pure `case object`, and the type of its singleton, so that a match with a case for it
+!       and a case for the element type is seen to be exhaustive and needs no `@unchecked`. A
+!       union `element | Iterator.Exhausted` is pure whenever `element` is, and `.nn` does not
+!       strip it, as it is not `null`. Matched first — `case Iterator.Exhausted =>` —
+!       in a `#next` loop or a `#pull` match; `CanEqual` instances let it be compared with `==`
+!       against any value.
+!   entry .exhaustedEquality   `CanEqual[value, Exhausted]`, so `next() == Iterator.Exhausted` typechecks
+!   entry .equalityExhausted   `CanEqual[Exhausted, value]`, the same comparison the other way round
+@ 0 5 0 0df41241b93a518c16e1d84e9eee1ca1
++     detail
++         Un `case object` pur, et le type de son singleton, de sorte qu'un filtrage avec un cas
++         pour lui et un cas pour le type des éléments est reconnu exhaustif et n'exige aucun
++         `@unchecked`. Une union `element | Iterator.Exhausted` est pure dès que `element` l'est, et
++         `.nn` ne la retire pas, puisqu'il n'est pas `null`. Filtré en premier —
++         `case Iterator.Exhausted =>` — dans une boucle `#next` ou un filtrage `#pull` ; des
++         instances `CanEqual` permettent de le comparer avec `==` à n'importe quelle valeur.
++   entry .exhaustedEquality
++     info
++         `CanEqual[value, Exhausted]`, de sorte que `next() == Iterator.Exhausted` passe la
++         vérification de types
++   entry .equalityExhausted
++     info
++         `CanEqual[Exhausted, value]`, la même comparaison dans l'autre sens

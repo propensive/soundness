@@ -742,10 +742,10 @@ entry .Attributes   an element's attributes: an ordered, immutable map from name
       Html.Element(t"div", attributes, Array(), false)
       ```
 
-      Equality of two `Attributes` is order-insensitive (`equalsAttributes`), which is what
-      `Html.Element`'s own equality uses; iteration (`keys`, `iterator`, `each`, `to[List]`,
-      `toMap`) is in document order. It inspects as `html{class="a", hidden}`, as the
-      attributes would appear in a start tag.
+      Two `Html.Element`s are equal whatever order their attributes were written in;
+      iteration (`keys`, `iterator`, `each`, `to[List]`, `toMap`) is in document order. An
+      `Attributes` inspects as `html{class="a", hidden}`, as the attributes would appear in a
+      start tag.
   refer honeycomb.Html
 
 entry .htmlDoms   the HTML specifications a parse and a tag application use, each a given to import by name
@@ -958,15 +958,11 @@ entry .internal   the macros behind `h"…"`, tag application and `ClassList`, a
         attribute. The lookup gives `Unset` both for a key which is absent and for one present
         with no value; `contains` tells them apart.
     entry .from   builds from a `Map[Text, Optional[Text]]`, in the map's iteration order
-    entry .size   the number of attributes
-    entry .isEmpty   whether there are no attributes
-    entry .nonEmpty   whether there is at least one attribute
-    entry .nil   whether there are no attributes
+    entry .countable   the `Countable` given: `attributes.size` is the number of attributes, and `attributes.nil` whether there are none
     entry .contains   whether a key is present, with or without a value
     entry .keys   the keys, in document order, as an `Iterator`
     entry .iterator   the `(key, value)` pairs, in document order, as an `Iterator`
     entry .toMap   the attributes as a `Map[Text, Optional[Text]]` which still iterates in document order
-    entry .each   applies an action to each `(key, value)` pair, in order
     entry .removed   the attributes without a key; the same value if the key is absent
     entry .-   `attributes - key`, the same as `removed`
     entry .--   the attributes without each of several keys
@@ -975,8 +971,6 @@ entry .internal   the macros behind `h"…"`, tag application and `ClassList`, a
     entry .++   the attributes merged with another `Attributes` or a `Map`, the right side winning
         Keys of the left keep their positions, with the right's values where both have a key,
         and the right's new keys follow in its order.
-    entry .equalsAttributes   whether two attribute sets hold the same pairs, in any order
-    entry .hashAttributes   an order-independent hash, consistent with `equalsAttributes`
     entry .showAttributes   a debugging rendering, `Attributes(class -> a, hidden -> Unset)`, as a `String`
 
 entry .Whatwg   the WHATWG HTML Living Standard: its tags as a `Dom` value, and its attributes as givens

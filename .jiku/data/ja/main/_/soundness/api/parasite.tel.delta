@@ -65,25 +65,6 @@ jiku 2 language
 +       名前は `platform` である。`threads.platformThreads` で選ばれ、`supervisors.globalSupervisor` と `unsupervised.orphanMonitor` の背後にあるスーパーバイザーである。
 +       Scala Native では、`Supervisor.Virtual` と `Supervisor.Adaptive` もこれを通してフォークする。
 
-@ 0 7 0 1e7f93f42f4c42e90fe8c74c62a252d2
-+   entry .Virtual   各タスクを仮想スレッド（JVM）またはプラットフォームスレッド（Native）で実行する
-+       JVM では、`fork` は `Thread.ofVirtual().start(…)` である。これは大量に生成できるほど安価な Loom の仮想スレッドで、Java 21 が必要であり、それより古い JVM では実行時に `UnsupportedOperationException` で失敗する。
-+       Loom のない Scala Native では、このオブジェクトは同じ名前で存在してプラットフォームスレッドをフォークするので、`threads.virtualThreads` 向けに書かれたコードはソース互換である。求められているのは安価な並行性であり、利用できる最も安価なもので応えられる。
-+       名前は `virtual` である。
-
-@ 0 7 0 1bcb19a382c9eefc1f085b30bb6ec8ac
-+   entry .Adaptive   JVM が持てば仮想スレッド、そうでなければプラットフォームスレッド
-+       JVM では、何もしない仮想スレッドで一度だけ探査し、以後はそれが成功すれば `Supervisor.Virtual` を通して、`UnsupportedOperationException` を投げれば `Supervisor.Platform` を通してフォークする。キャッシュされるのはその決定的な結果だけなので、一時的な失敗がプロセスをプラットフォームスレッドに固定することはない。
-+       JVM を指定できないアプリケーションが、`threads.adaptiveThreads` を通して使うべきものである。
-+       Scala Native では、Loom 以前の JVM とまったく同じようにプラットフォームスレッドをフォークする。
-+       名前は `adaptive` である。
-
-@ 0 7 0 0f244a587c6cde6719b95dca97af8838
-+   entry .Pooled   再利用可能なキャリアスレッドのプールでタスクを実行する
-+       `threads.pooledThreads` で選ばれる `Supervisor.Pooling` のインスタンスである。
-+       JVM ではキャリアは仮想スレッドなので、キャリアをブロックするタスクのコストはパークした仮想スレッド一つ分にすぎない。Scala Native ではキャリアはプラットフォームスレッドであり、タスクがスレッドの開始より安くなるにはタスク間でスレッドを再利用するしかないので、節約はさらに大きく、ブロックするタスクは続行するまでプラットフォームスレッドを一つ占有する。
-+       名前は `pooled` である。
-
 @ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
 +   entry .Pooling   タスクごとにスレッドを開始する代わりに、アイドル状態のキャリアスレッドにタスクを渡すスーパーバイザー
 +     detail
@@ -99,7 +80,18 @@ jiku 2 language
 +         コストは、タスクが自分自身のスレッドを持たないこと（スレッドローカルはキャリアが実行するタスクをまたいで残り、スレッドダンプには、`Monitor#stack` がタスクを示すところでキャリアが表示される）と、あるタスクで設定されたスレッドのコンテキストクラスローダーが次のタスクに見えることがあることである。したがって、クラスやリソースをロードするコードは、スレッドのものではなく既知のクラスローダーから始めるべきである。
 +         タスクの `Thread.currentThread` は、その実行中は安定している。
 
-@ 0 11 0 1f945e3ab80281c314b8ad5cd1e7ae0b
+!         Subclasses supply `spawn` (how a carrier thread is started) and may override
+!         `idleLimit`; `Supervisor.Pooled` is the instance for each platform.
+!     refer parasite.Supervisor.Pooled
+!     refer parasite.threads
+!     entry #active   the number of carriers currently running a task
+!         A pool at rest has none; one which does not return to that state has a task that never
+!         finished.
+!     entry #idling   the number of carriers parked waiting for a task
+!     entry #fork   hands the block to an idle carrier, or starts a new one
+!     entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
+!     entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
+@ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         サブクラスは `spawn`（キャリアスレッドの開始方法）を与え、`idleLimit` をオーバーライドできる。`Supervisor.Pooled` は各プラットフォームのためのインスタンスである。
 +     refer parasite.Supervisor.Pooled
 +     refer parasite.threads

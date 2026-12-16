@@ -70,7 +70,7 @@ jiku 2 release
 +         unit which lies within the call site, so `#focus` is, for example, the bad splice in an
 +         interpolator rather than the whole literal.
 +     refer larceny.demilitarize
-+       refer larceny.Subcompiler.Diagnostic.Reason
++     refer larceny.Subcompiler.Diagnostic.Reason
 +     entry .apply   a `Diagnostic` from a reason ordinal, message, focus, start, offset and severity level
 +         The form the plugin generates. An ordinal newer than `Subcompiler.Diagnostic.Reason` knows becomes
 +         `NoExplanation`, and a level outside the known range an `Error`, so that a diagnostic
