@@ -162,41 +162,41 @@ object Tests extends Suite("ssh", m"Susurration tests"):
       . assert(_ == 5)
 
       test(m"A host's key is known"):
-        known.verify(t"github.com", 22, t"ssh-ed25519", githubBlob)
+        known.verify(host"github.com", Port[Tcp](22), Ssh.KeyType.Ed25519, githubBlob)
       . assert(_ == KnownHosts.Verdict.Known)
 
       test(m"Hostnames match case-insensitively and by alias"):
-        known.verify(t"GH", 22, t"ssh-ed25519", githubBlob)
+        known.verify(host"GH", Port[Tcp](22), Ssh.KeyType.Ed25519, githubBlob)
       . assert(_ == KnownHosts.Verdict.Known)
 
       test(m"A different key of the same type for a known host has changed"):
-        known.verify(t"github.com", 22, t"ssh-ed25519", ed25519Blob)
+        known.verify(host"github.com", Port[Tcp](22), Ssh.KeyType.Ed25519, ed25519Blob)
       . assert(_ == KnownHosts.Verdict.Changed)
 
       test(m"A key of another type for a known host is unknown"):
-        known.verify(t"github.com", 22, t"ssh-rsa", rsaBlob)
+        known.verify(host"github.com", Port[Tcp](22), Ssh.KeyType.Rsa, rsaBlob)
       . assert(_ == KnownHosts.Verdict.Unknown)
 
       test(m"An unknown host is unknown"):
-        known.verify(t"nowhere.example", 22, t"ssh-ed25519", ed25519Blob)
+        known.verify(host"nowhere.example", Port[Tcp](22), Ssh.KeyType.Ed25519, ed25519Blob)
       . assert(_ == KnownHosts.Verdict.Unknown)
 
       test(m"A non-default port matches its bracketed entry only"):
-        ( known.verify(t"example.com", 2222, t"ssh-ed25519", ed25519Blob),
-          known.verify(t"example.com", 22, t"ssh-ed25519", ed25519Blob) )
+        ( known.verify(host"example.com", Port[Tcp](2222), Ssh.KeyType.Ed25519, ed25519Blob),
+          known.verify(host"example.com", Port[Tcp](22), Ssh.KeyType.Ed25519, ed25519Blob) )
       . assert(_ == (KnownHosts.Verdict.Known, KnownHosts.Verdict.Unknown))
 
       test(m"Wildcards match and negations exclude"):
-        ( known.verify(t"db.internal", 22, t"ssh-rsa", rsaBlob),
-          known.verify(t"bad.internal", 22, t"ssh-rsa", rsaBlob) )
+        ( known.verify(host"db.internal", Port[Tcp](22), Ssh.KeyType.Rsa, rsaBlob),
+          known.verify(host"bad.internal", Port[Tcp](22), Ssh.KeyType.Rsa, rsaBlob) )
       . assert(_ == (KnownHosts.Verdict.Known, KnownHosts.Verdict.Unknown))
 
       test(m"A revoked key is revoked"):
-        known.verify(t"old.example.com", 22, t"ssh-ed25519", ed25519Blob)
+        known.verify(host"old.example.com", Port[Tcp](22), Ssh.KeyType.Ed25519, ed25519Blob)
       . assert(_ == KnownHosts.Verdict.Revoked)
 
       test(m"A certificate authority entry does not vouch for a plain key"):
-        known.verify(t"x.corp", 22, t"ssh-ed25519", ed25519Blob)
+        known.verify(host"x.corp", Port[Tcp](22), Ssh.KeyType.Ed25519, ed25519Blob)
       . assert(_ == KnownHosts.Verdict.Unknown)
 
       test(m"A hashed entry matches its host"):
@@ -205,20 +205,46 @@ object Tests extends Suite("ssh", m"Susurration tests"):
         val name = Array.unsafeFrozen("example.net".getBytes("UTF-8").nn)
         val hash = summon[Crypto].hmac(t"HmacSHA1").mac(salt, name)
         val line = t"|1|${salt.serialize[Base64]}|${hash.serialize[Base64]} ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS"
-        ( KnownHosts(line).verify(t"example.net", 22, t"ssh-ed25519", ed25519Blob),
-          KnownHosts(line).verify(t"example.org", 22, t"ssh-ed25519", ed25519Blob) )
+        ( KnownHosts(line).verify(host"example.net", Port[Tcp](22), Ssh.KeyType.Ed25519, ed25519Blob),
+          KnownHosts(line).verify(host"example.org", Port[Tcp](22), Ssh.KeyType.Ed25519, ed25519Blob) )
       . assert(_ == (KnownHosts.Verdict.Known, KnownHosts.Verdict.Unknown))
 
       test(m"A line is written as ssh-keyscan writes it"):
-        KnownHosts.line(t"example.com", 2222, t"ssh-ed25519", ed25519Blob)
+        KnownHosts.line(host"example.com", Port[Tcp](2222), Ssh.KeyType.Ed25519, ed25519Blob)
       . assert(_ == t"[example.com]:2222 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBGH6R8uL9Aww7+jnLISnQu3kiglJKYyOcKlvCJ7v+xS")
+
+      test(m"A key type is known by the name OpenSSH gives it"):
+        (Ssh.KeyType(t"ecdsa-sha2-nistp256"), Ssh.KeyType(t"ssh-ed448"))
+      . assert(_ == (Ssh.KeyType.EcdsaP256, Unset))
+
+      test(m"A key type is shown as the name OpenSSH gives it"):
+        Ssh.KeyType.SecurityKeyEd25519.show
+      . assert(_ == t"sk-ssh-ed25519@openssh.com")
+
+      test(m"An IPv6 host is named without brackets on the default port"):
+        KnownHosts.line(ip"2001:db8::1", Ssh.defaultPort, Ssh.KeyType.Ed25519, ed25519Blob)
+      . assert(_.starts(t"2001:db8::1 ssh-ed25519 "))
+
+      test(m"An IPv6 host matches the entry which names it"):
+        val line = KnownHosts.line(ip"2001:db8::1", Port[Tcp](2222), Ssh.KeyType.Ed25519, ed25519Blob)
+        KnownHosts(line).verify(ip"2001:db8::1", Port[Tcp](2222), Ssh.KeyType.Ed25519, ed25519Blob)
+      . assert(_ == KnownHosts.Verdict.Known)
 
     suite(m"ssh_config"):
       val resolved = SshConfig(config)
 
+      test(m"An endpoint takes its host, port and user from the configuration"):
+        val endpoint = Ssh.Endpoint(host"work", Ssh.defaultPort, t"yorick", Nil).resolved(resolved)
+        (endpoint.host, endpoint.port, endpoint.user)
+      . assert(_ == (host"git.example.com", Port[Tcp](2222), t"hamlet"))
+
+      test(m"An endpoint the configuration does not rename keeps its host"):
+        Ssh.Endpoint(ip"127.0.0.1", Ssh.defaultPort, t"yorick", Nil).resolved(SshConfig(t"")).host
+      . assert(_ == ip"127.0.0.1")
+
       test(m"A named host resolves its own block, with the first value winning"):
         resolved.resolve(t"work")
-      . assert(_ == SshConfig.Resolution(t"git.example.com", t"hamlet", 2222,
+      . assert(_ == SshConfig.Resolution(t"git.example.com", t"hamlet", Port[Tcp](2222),
           List(t"~/.ssh/id_work", t"~/.ssh/id_ed25519")))
 
       test(m"A wildcard block applies, and a negation excludes"):
@@ -227,7 +253,7 @@ object Tests extends Suite("ssh", m"Susurration tests"):
 
       test(m"Defaults expand %h and fall back to the host itself"):
         (resolved.resolve(t"other").hostName, resolved.resolve(t"other").port)
-      . assert(_ == (t"other.lan", 22))
+      . assert(_ == (t"other.lan", Ssh.defaultPort))
 
       test(m"A Match block's contents are not applied"):
         resolved.resolve(t"elsinore").user
@@ -235,7 +261,7 @@ object Tests extends Suite("ssh", m"Susurration tests"):
 
       test(m"An empty configuration resolves to the host itself"):
         SshConfig(t"").resolve(t"example.com")
-      . assert(_ == SshConfig.Resolution(t"example.com", Unset, 22, Nil))
+      . assert(_ == SshConfig.Resolution(t"example.com", Unset, Ssh.defaultPort, Nil))
 
     // The transport is exercised against a real server: the OpenSSH `sshd` every macOS and most
     // Linux systems carry, run unprivileged on a free port with throwaway host keys, and skipped,
@@ -335,7 +361,7 @@ object Tests extends Suite("ssh", m"Susurration tests"):
               val duplex = summon[(Endpoint[Tcp.Port] is Connectable)^].connect(endpoint, Unset)
 
               try
-                val transport = Transport(duplex, t"127.0.0.1", port)
+                val transport = Transport(duplex, ip"127.0.0.1", Port[Tcp](port))
                 transport.connect()
                 try block(transport) finally transport.disconnect()
               finally duplex.close()
@@ -375,7 +401,7 @@ object Tests extends Suite("ssh", m"Susurration tests"):
               given Ssh.HostKeys = Ssh.HostKeys.knownHosts(using known, summon)
               val endpoint: Endpoint[Tcp.Port] = Endpoint(t"127.0.0.1", Port[Tcp](port))
               val duplex = summon[(Endpoint[Tcp.Port] is Connectable)^].connect(endpoint, Unset)
-              val transport = Transport(duplex, t"127.0.0.1", port)
+              val transport = Transport(duplex, ip"127.0.0.1", Port[Tcp](port))
               try
                 transport.connect()
                 transport.negotiated.let(_.hostKey)
@@ -388,9 +414,9 @@ object Tests extends Suite("ssh", m"Susurration tests"):
               given Ssh.HostKeys = Ssh.HostKeys.knownHosts(using known, summon)
               val endpoint: Endpoint[Tcp.Port] = Endpoint(t"127.0.0.1", Port[Tcp](port))
               val duplex = summon[(Endpoint[Tcp.Port] is Connectable)^].connect(endpoint, Unset)
-              try capture[Ssh.Error](Transport(duplex, t"127.0.0.1", port).connect()).reason
+              try capture[Ssh.Error](Transport(duplex, ip"127.0.0.1", Port[Tcp](port)).connect()).reason
               finally duplex.close()
-          . check(_ == Ssh.Error.Reason.HostKeyRejected(t"ssh-ed25519"))
+          . check(_ == Ssh.Error.Reason.HostKeyRejected(Ssh.KeyType.Ed25519))
 
           test(m"A server offering no common cipher is reported"):
             capture[Ssh.Error](connected(Ssh.Algorithms(cipher = List(t"none")))(_ => ())).reason
@@ -453,7 +479,7 @@ object Tests extends Suite("ssh", m"Susurration tests"):
           def sessioned[result](block: Session^ => result): result =
             server: port =>
               val key = contents(t"user_ed25519").read[PrivateKey[Ed25519] in Pem]
-              val endpoint = Ssh.Endpoint(t"127.0.0.1", port, user, List(Signer(key)))
+              val endpoint = Ssh.Endpoint(ip"127.0.0.1", Port[Tcp](port), user, List(Signer(key)))
               endpoint.session: ssh ?=> block(ssh)
 
           test(m"A command runs and its output and status come back"):

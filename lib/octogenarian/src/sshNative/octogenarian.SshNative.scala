@@ -37,6 +37,7 @@ import scala.caps
 import anticipation.*
 import coaxial.*
 import contingency.*
+import distillate.*
 import fulminate.*
 import gastronomy.*
 import gigantism.*
@@ -124,14 +125,19 @@ extends octogenarian.Transport:
     given socket: Tactic[Socket.Error] = tactic.contramap: error =>
       Git.Error(Reason.Unreachable(address.host), error.message.text)(using Diagnostics.omit)
 
-    val port = address.port.or(22)
+    val number = address.port.or(22)
     val user = address.user.or(credentials.user(address.host)).or(t"git")
 
-    if port < 1 || port > 65535 then abort(Git.Error(Reason.Unsupported(t"the port $port")))
+    val port: Tcp.Port =
+      safely(Port[Tcp](number)).or(abort(Git.Error(Reason.Unsupported(t"the port $number"))))
 
-    val endpoint = Endpoint(address.host, Port.unsafe[Tcp](port))
+    val host: Host =
+      safely(address.host.as[Host]).or:
+        abort(Git.Error(Reason.Unsupported(t"the host ${address.host}")))
+
+    val endpoint = Endpoint(address.host, port)
     val duplex = backend.duplexTcp(endpoint, Unset, options.values.to(List))
-    val transport = susurration.Transport(duplex, address.host, port)
+    val transport = susurration.Transport(duplex, host, port)
     transport.connect()
     transport.authenticate(user, credentials.signers(address.host, user))
     Protocol(SshNative.Channel(address, Session(transport), duplex))

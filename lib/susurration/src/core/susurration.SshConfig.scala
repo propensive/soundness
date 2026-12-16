@@ -36,6 +36,7 @@ import anticipation.*
 import contingency.*
 import gossamer.*
 import rudiments.*
+import urticose.{Port, Tcp}
 import vacuous.*
 
 // The subset of `~/.ssh/config` (ssh_config(5)) a client needs to reach a host as the user's
@@ -49,7 +50,7 @@ import vacuous.*
 // contents are skipped, and unknown keywords are ignored.
 object SshConfig:
   case class Resolution
-    ( hostName: Text, user: Optional[Text], port: Int, identityFiles: List[Text] )
+    ( hostName: Text, user: Optional[Text], port: Tcp.Port, identityFiles: List[Text] )
   derives Discernible
 
   // A `Host` block: the patterns it applies to and its keyword settings, lower-cased, in order.
@@ -121,6 +122,8 @@ case class SshConfig(blocks: List[SshConfig.Block]):
     def expand(value: Text): Text = value.sub(t"%h", host)
     val hostName = values(host, t"hostname").head.let(expand).or(host)
     val user = values(host, t"user").head
-    val port = values(host, t"port").head.let { port => safely(port.s.toInt) }.or(22)
+    // A port which is not a number, or not a port, is as good as none.
+    val port: Tcp.Port =
+      values(host, t"port").head.let { port => safely(Port[Tcp](port.s.toInt)) }.or(Ssh.defaultPort)
 
     Resolution(hostName, user, port, values(host, t"identityfile").map(expand))
