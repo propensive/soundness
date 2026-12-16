@@ -56,6 +56,37 @@ import pathInterfaces.pathOnLocal
 import systems.javaBaseSystem
 
 object Rig:
+  // The staging compiler always names the class it generates `Generated$Code$From$Quoted`, in
+  // the empty package. A rig's staged code is therefore compiled into this subdirectory of its
+  // output, and never sits at the root of a classpath entry: there, every later staging
+  // compiler in the same JVM — `murmuration.optimize` inside a benchmark, say — would have its
+  // own generated class shadowed by the rig's, since a classloader asks its parent first.
+  inline val Staged = "staged"
+
+  // Where under `out` a rig's staged code is compiled to. A method of its own, and not written
+  // in `dispatch`, which is inlined into every caller: there, the path's encoding is checked
+  // again at each call site, and does not pass capture checking in all of them.
+  // The name is written out: `/` checks a name as the code is compiled, and reads only a
+  // literal, which `Staged` becomes only once it is inlined.
+  def staged(out: Path on Local): String = (out / "staged").on[Local].encode.s
+
+  // The rig's generated class, read from `Staged` through `parent`, which may serve its
+  // resources from a directory, a jar or a packaged executable alike.
+  def generated(parent: ClassLoader): Class[?] =
+    StagedClassloader(parent).loadClass("Generated$Code$From$Quoted").nn
+
+  // Defines the classes found under `Staged`, and only those: everything else is the
+  // parent's. A class asked for here is one the parent has already failed to find.
+  private final class StagedClassloader(parent: ClassLoader) extends ClassLoader(parent):
+    override def findClass(name: String | Null): Class[?] | Null =
+      val resource = s"$Staged/${name.nn.replace('.', '/')}.class"
+      val stream = getParent.nn.getResourceAsStream(resource)
+
+      // The parent's own `findClass`, which this overrides, fails with the exception due.
+      if stream == null then super.findClass(name).nn else
+        val bytes = try stream.readAllBytes().nn finally stream.close()
+        defineClass(name, bytes, 0, bytes.length).nn
+
   // RemoteError → Rig.Error
   // The failure of the marshalling boundary, not of the staged code: a value could not be
   // written into the rig's `Transport`, or read back out of it.
@@ -175,7 +206,7 @@ trait Rig(using classloader0: Classloader) extends Targetable, Formal, Transport
 
         val settings: staging.Compiler.Settings =
           staging.Compiler.Settings.make
-            ( Some(out.encode.s), scalac.commandLineArguments.stdlib.map(_.s) )
+            ( Some(Rig.staged(out)), scalac.commandLineArguments.stdlib.map(_.s) )
 
         given compiler: staging.Compiler =
           staging.Compiler.make(classloader.java)(using settings)

@@ -580,12 +580,15 @@ Out.println(cast.at(t"Fool").inspect)
 Out.println((cast == court.define(t"Edgar", 28)).inspect)
 ```
 
-The keys must be literals: texts, `Int`s, `Long`s or `Char`s, all of one kind, and each given
-once. The values can be any expressions. A fixed map is an ordinary `Map` to everything which
-uses it, and `define` and `omit` work on it as on any other.
+The keys must be literals: texts, numbers or characters, each given once. The values can be any
+expressions. A fixed map keeps its keys by their `Discernible` instance, as any other map does,
+so that instance must be found where the map is written; and since it is consulted while the
+code is compiled, it must be one a library provides, not one defined beside the map. A fixed
+map is an ordinary `Map` to everything which uses it, and `define` and `omit` work on it as on
+any other.
 
 A map which cannot be fixed does not compile, so a map made with `fixed` is never a slower one
-in disguise. Giving a key twice is one such error:
+in disguise. Giving a key twice, or two keys which the instance holds equal, is one such error:
 
 ```scala fuel
 compile
@@ -594,9 +597,19 @@ errors show
 Map.fixed(t"Lear" -> 80, t"Kent" -> 48, t"Lear" -> 81)
 ```
 
-A key which is not a literal is another, as are keys of different kinds, and two texts which
-happen to share a hash code. A map of more than 1,024 entries is too large to write out this
-way, and is better filled with `Map.build`.
+A key which is not a literal is another. A map of more than 1,024 entries is too large to write
+out this way, and is better filled with `Map.build`.
+
+`Set.fixed` does the same for a set, whose elements are the keys of a fixed map with no values:
+
+```scala fuel
+run
+##
+val vowels = Set.fixed('a', 'e', 'i', 'o', 'u')
+
+Out.println(vowels.has('o').inspect)
+Out.println(vowels.has('y').inspect)
+```
 
 When the keys are only known once the program is running, `optimize` gives an existing map the
 same treatment. It finds the hash then, and compiles it with the Scala compiler:
@@ -616,13 +629,23 @@ comes from a module of its own, in the `staged` bundle, and only on the JVM. Com
 about a tenth of a second for each map, and several seconds for the first, so it suits a map
 which is made once and read a great many times.
 
-It helps a map keyed by numbers most, which reads about twice as fast. A map keyed by text
-reads faster when its keys are usually found, and slower when they usually are not, since a
-text which is absent must still be compared with the one in its slot. A map whose keys have a
-`Discernible` which gives each a single word, such as an enumeration's or that of `Scene`
-above, is optimized through those words. A map of four entries or fewer, or one whose keys are
-of no such kind and are not all texts, all `Int`s, all `Long`s or all `Char`s, is given back
-as it was.
+`set.optimize` does the same for a `Set`.
+
+The map is hashed by its keys' `Discernible`, which must be one the map was built with, or that
+of texts, numbers or characters. Keys whose instance gives each a single word, such as an
+enumeration's or that of `Scene` above, are hashed by those words, and a read compares two
+numbers; when the words are every value of a range, as an enumeration's usually are, there is
+no hash at all, and a key's slot is its word's distance from the first. Any other keys, texts
+and records of several fields among them, are hashed by their digests, and a read which finds a
+match is confirmed by the instance.
+
+Whether this is faster depends on the map. It gains most when keys are often absent, since a
+perfect hash rejects almost every absent key at its first slot, and for records of several
+fields, which a table built with `Map.build` must compare field by field. A map of texts or of
+integers which are usually found reads no faster, and may read slower, than the table it was
+built as; and a map of a hundred thousand entries or more is decided by the memory it occupies,
+not by its hash. Measure before relying on it. A map of four entries or fewer, or one whose
+keys are kept by no instance which can be found, is given back as it was.
 
 ### Lazy chains
 

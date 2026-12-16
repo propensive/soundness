@@ -1,0 +1,61 @@
+jiku 2 language
+
+@ 0 1 0 1f1eba51bd229b101528ca808b37ae9a
+
+@ 0 6 0 143e457c5e73438c06d6a23058012ac8
++ Las claves deben ser literales: textos, números o caracteres, cada una dada una sola vez. Los
++ valores pueden ser expresiones cualesquiera. Un mapa fijo distingue sus claves por su instancia de
++ `Discernible`, como cualquier otro mapa, así que esa instancia debe encontrarse donde se escribe
++ el mapa; y como se consulta mientras se compila el código, debe ser una que proporcione una
++ biblioteca, no una definida junto al mapa. Un mapa fijo es un `Map` corriente para todo lo que lo
++ usa, y `define` y `omit` funcionan con él como con cualquier otro.
+
+@ 0 2 0 01098a4f58cc14851072382b6a90a2e5
++ Un mapa que no puede fijarse no compila, así que un mapa creado con `fixed` nunca es uno más
++ lento disfrazado. Dar una clave dos veces, o dos claves que la instancia considera iguales, es uno
++ de esos errores:
+
+@ 0 2 0 172353014eb0fabb0df9313d9b49cd4a
++ Una clave que no es un literal es otro. Un mapa de más de 1.024 entradas es demasiado grande para
++ escribirlo así, y es mejor llenarlo con `Map.build`.
+
+@ 0 1 0 0170dc6b6038acc81f581d5183daa6e7
++ `Set.fixed` hace lo mismo para un conjunto, cuyos elementos son las claves de un mapa fijo sin
++ valores:
+
+% 2 1 0 1249b6a2bda5bf5d0cf0b67e1cedef6f
+
+% 3 1 0 02688ada94fa67a20b2e50b51d8fe841
+
+% 4 1 0 0cfb3beef922a0e500a812bb4472b2cb
+
+% 0 1 0 112d559947e8cb2613eb845207afcecc
+
+% 0 1 0 071d5b824661f3330419c9dd02e23dd6
+
+% 0 1 0 08b07b1512806512056b37716ad2444c
+
+% 1 1 0 0199f4e5fa47e88102d624592daaf71b
+
+@ 0 1 0 04f36a19b21555a61efa46b32045ecf2
++ `set.optimize` hace lo mismo para un `Set`.
+
+@ 0 7 0 06d5a1fdc8345cee018ffb16f8f403b1
++ El hash del mapa se calcula con el `Discernible` de sus claves, que debe ser aquel con el que se
++ construyó el mapa, o el de los textos, los números o los caracteres. Las claves cuya instancia da
++ a cada una una sola palabra, como la de una enumeración o la de `Scene` más arriba, tienen su hash
++ calculado a partir de esas palabras, y una lectura compara dos números; cuando las palabras son
++ todos los valores de un rango, como suelen serlo las de una enumeración, no hay hash alguno, y la
++ posición de una clave es la distancia de su palabra a la primera. Cualquier otra clave, textos y
++ registros de varios campos entre ellas, tiene su hash calculado a partir de su resumen, y una
++ lectura que encuentra una coincidencia la confirma la instancia.
+
+@ 0 7 0 18965d6ba8b81b691045918ba31ec0af
++ Que esto sea más rápido depende del mapa. Donde más gana es cuando las claves faltan a menudo, ya
++ que un hash perfecto rechaza casi cualquier clave ausente en su primera posición, y con registros
++ de varios campos, que una tabla construida con `Map.build` debe comparar campo por campo. Un mapa
++ de textos o de enteros que suelen encontrarse no se lee más deprisa, y puede leerse más despacio,
++ que la tabla como la que se construyó; y en un mapa de cien mil entradas o más lo que decide es la
++ memoria que ocupa, no su hash. Conviene medirlo antes de confiar en ello. Un mapa de cuatro
++ entradas o menos, o uno cuyas claves no distingue ninguna instancia que pueda encontrarse, se
++ devuelve tal como estaba.

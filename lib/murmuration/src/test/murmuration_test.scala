@@ -61,6 +61,9 @@ case class Verse(number: Int) derives Discernible
 // An element which only its derived instance finds again, when its weight is not a number.
 case class Burden(pounds: Double) derives Discernible
 
+// Keys kept by a derived instance of more than one word, which a perfect map reads by digest.
+case class Speech(speaker: Text, line: Int) derives Discernible
+
 object Miscounted:
   given traversable: Miscounted is Traversable by Int =
     elements => Iterator.from(List.iterator(elements.elements))
@@ -1152,6 +1155,45 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         (perfect(ages), ages.at(3L), ages.at(7L))
       . assert(_ == (true, 30, Unset))
 
+      test(m"an optimized map of texts is read by their digests"):
+        scala.Universal.cast[Matchable](optimized).isInstanceOf[proscenium.PerfectMap.Digested[?, ?]]
+      . assert(_ == true)
+
+      test(m"an optimized map of integers is read by their words"):
+        val ranks = Map(1 -> t"one", 2 -> t"two", 3 -> t"three", 4 -> t"four", 5 -> t"five").optimize
+        (scala.Universal.cast[Matchable](ranks).isInstanceOf[proscenium.PerfectMap.Worded[?, ?]], ranks.at(2))
+      . assert(_ == (true, t"two"))
+
+      // "Aa" and "BB" have the same hash code, as do "AaAa", "AaBB", "BBAa" and "BBBB".
+      test(m"texts with the same hash code are optimized by a seeded hash"):
+        val same =
+          Map(t"Aa" -> 1, t"BB" -> 2, t"AaAa" -> 3, t"AaBB" -> 4, t"BBAa" -> 5, t"BBBB" -> 6)
+
+        val fast = same.optimize
+
+        ( perfect(fast),
+          scala.Universal.cast[proscenium.PerfectMap.Digested[Text, Int]](fast).seed != 0L,
+          same.all { entry => fast.at(entry(0)) == entry(1) },
+          fast.at(t"AaAb"),
+          fast == same )
+      . assert(_ == (true, true, true, Unset, true))
+
+      test(m"a map of records of more than one word is optimized by their digests"):
+        val speeches: Map[Speech, Int] = Map.build[Speech, Int]: map =>
+          var line = 0
+
+          while line < 200 do
+            map(Speech(if line%2 == 0 then t"Lear" else t"Fool", line)) = line*3
+            line += 1
+
+        val fast = speeches.optimize
+
+        ( scala.Universal.cast[Matchable](fast).isInstanceOf[proscenium.PerfectMap.Digested[?, ?]],
+          speeches.all { entry => fast.at(entry(0)) == entry(1) },
+          fast.at(Speech(t"Lear", 1)),
+          fast == speeches )
+      . assert(_ == (true, true, Unset, true))
+
       test(m"a map of four entries is left as it was"):
         perfect(Map(t"Lear" -> 80, t"Kent" -> 48, t"Edgar" -> 28, t"Oswald" -> 33).optimize)
       . assert(_ == false)
@@ -1166,7 +1208,7 @@ object Tests extends Suite("collections", m"Murmuration tests"):
 
     suite(m"Maps optimized by a perfect hash of their keys' words"):
       def discerned[key, value](map: Map[key, value]): Boolean =
-        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap.Discerned[?, ?]]
+        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap.Worded[?, ?]]
 
       // Every play but the first and the last, so that the key whose word is zero is absent.
       val acts: Map[Play, Int] = Map.build[Play, Int]: map =>
@@ -1196,6 +1238,43 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       test(m"an optimized map of enumeration keys finds no absent key"):
         (quick.at(Play.Lear), quick.at(Play.Pericles), quick.defines(Play.Lear))
       . assert(_ == (Unset, Unset, false))
+
+      def dense[key, value](map: Map[key, value]): Boolean =
+        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap.Dense[?, ?]]
+
+      test(m"enumeration keys of consecutive ordinals need no hash"):
+        dense(quick)
+      . assert(_ == true)
+
+      test(m"integer keys which fill a range are read by their distance"):
+        val ranks = Map(3 -> t"three", 4 -> t"four", 5 -> t"five", 6 -> t"six", 7 -> t"seven")
+        val fast = ranks.optimize
+
+        ( dense(fast),
+          ranks.all { entry => fast.at(entry(0)) == entry(1) },
+          fast.at(2),
+          fast.at(8),
+          fast.at(-3),
+          fast.defines(Int.MaxValue) )
+      . assert(_ == (true, true, Unset, Unset, Unset, false))
+
+      test(m"integer keys with a gap are hashed, not read by distance"):
+        val ranks = Map(3 -> t"three", 4 -> t"four", 5 -> t"five", 6 -> t"six", 9 -> t"nine")
+        val fast = ranks.optimize
+        (discerned(fast), dense(fast), fast.at(9), fast.at(7))
+      . assert(_ == (true, false, t"nine", Unset))
+
+      test(m"a fixed map of consecutive integers is read by their distance"):
+        val scenes = Map.fixed(1 -> t"Elsinore", 2 -> t"a room", 3 -> t"Polonius's house",
+            4 -> t"the platform", 5 -> t"the ramparts")
+
+        (dense(scenes), scenes.at(1), scenes.at(5), scenes.at(0), scenes.at(6), scenes.size)
+      . assert(_ == (true, t"Elsinore", t"the ramparts", Unset, Unset, 5))
+
+      test(m"a fixed map of consecutive integers is traversed in full"):
+        val scenes = Map.fixed(1 -> 10, 2 -> 20, 3 -> 30, 4 -> 40, 5 -> 50)
+        scenes == Map(1 -> 10, 2 -> 20, 3 -> 30, 4 -> 40, 5 -> 50)
+      . assert(_ == true)
 
       test(m"an optimized map of enumeration keys equals its source"):
         quick == acts && acts == quick && quick.size == 5
@@ -1402,9 +1481,53 @@ object Tests extends Suite("collections", m"Murmuration tests"):
         table(parts.to[Set]) == t"IntRoster"
       . assert(_ == false)
 
+    suite(m"Sets read through a perfect hash"):
+      // Whether a set's elements are the keys of a perfect table, which `Set.keyed` hands back
+      // as it is.
+      def perfect[element](set: Set[element]): Boolean =
+        scala.Universal.cast[Matchable](Set.keyed(set)).isInstanceOf[proscenium.PerfectMap[?, ?]]
+
+      val household: Set[Text] =
+        Set(t"Lear", t"Cordelia", t"Goneril", t"Regan", t"Kent", t"Gloucester", t"Edgar", t"Fool")
+
+      test(m"a fixed set of texts is read through a perfect hash"):
+        val fixed =
+          Set.fixed(t"Lear", t"Cordelia", t"Goneril", t"Regan", t"Kent", t"Gloucester", t"Edgar", t"Fool")
+
+        ( perfect(fixed), fixed.has(t"Kent"), fixed.has(t"Oswald"), fixed.size, fixed == household,
+          household == fixed )
+      . assert(_ == (true, true, false, 8, true, true))
+
+      test(m"a fixed set of characters is read through a perfect hash"):
+        val vowels = Set.fixed('a', 'e', 'i', 'o', 'u', 'y')
+        (perfect(vowels), vowels.has('o'), vowels.has('b'))
+      . assert(_ == (true, true, false))
+
+      test(m"an optimized set of texts is read through a perfect hash"):
+        val fast = household.optimize
+        (perfect(fast), household.all(fast.has(_)), fast.has(t"Oswald"), fast == household)
+      . assert(_ == (true, true, false, true))
+
+      test(m"an optimized set of integers is read through a perfect hash"):
+        val primes = Set(2, 3, 5, 7, 11, 13, 17, 19, 23, 29)
+        val fast = primes.optimize
+        (perfect(fast), fast.has(13), fast.has(15), fast == primes)
+      . assert(_ == (true, true, false, true))
+
+      test(m"adding an element to an optimized set gives a set with them all"):
+        val more = household.optimize :+ t"Oswald"
+        (more.has(t"Oswald"), more.has(t"Lear"), more.size)
+      . assert(_ == (true, true, 9))
+
     suite(m"Maps fixed by a perfect hash of literal keys"):
       def perfect[key, value](map: Map[key, value]): Boolean =
         scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap[?, ?]]
+
+      def worded[key, value](map: Map[key, value]): Boolean =
+        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap.Worded[?, ?]]
+
+      def digested[key, value](map: Map[key, value]): Boolean =
+        scala.Universal.cast[Matchable](map).isInstanceOf[proscenium.PerfectMap.Digested[?, ?]]
 
       val court: Map[Text, Int] =
         Map.fixed
@@ -1470,3 +1593,22 @@ object Tests extends Suite("collections", m"Murmuration tests"):
       test(m"defining a key on a fixed map gives a map with them all"):
         court.define(t"Fool", 30) == plain.define(t"Fool", 30)
       . assert(_ == true)
+
+      test(m"a fixed map of texts is read by their digests"):
+        (digested(court), worded(court))
+      . assert(_ == (true, false))
+
+      test(m"a fixed map of integers is read by their words"):
+        val acts = Map.fixed(1 -> t"one", 2 -> t"two", 3 -> t"three", 4 -> t"four", 5 -> t"five")
+        (worded(acts), acts.at(3), acts.at(6))
+      . assert(_ == (true, t"three", Unset))
+
+      // "Aa" and "BB" have the same hash code, as do "AaAa", "AaBB", "BBAa" and "BBBB".
+      test(m"texts with the same hash code are separated by a seeded hash"):
+        val same = Map.fixed(t"Aa" -> 1, t"BB" -> 2, t"AaAa" -> 3, t"AaBB" -> 4, t"BBAa" -> 5, t"BBBB" -> 6)
+        val seeded = scala.Universal.cast[proscenium.PerfectMap.Digested[Text, Int]](same).seed
+
+        ( perfect(same), seeded != 0L, same.at(t"Aa"), same.at(t"BB"), same.at(t"BBBB"),
+          same.at(t"AaAb"), same == Map(t"Aa" -> 1, t"BB" -> 2, t"AaAa" -> 3, t"AaBB" -> 4,
+              t"BBAa" -> 5, t"BBBB" -> 6) )
+      . assert(_ == (true, true, 1, 2, 6, Unset, true))

@@ -1,0 +1,63 @@
+jiku 2 language
+
+@ 0 1 0 1f1eba51bd229b101528ca808b37ae9a
+
+@ 0 6 0 143e457c5e73438c06d6a23058012ac8
++ Die Schlüssel müssen Literale sein: Texte, Zahlen oder Zeichen, jeder nur einmal angegeben. Die
++ Werte können beliebige Ausdrücke sein. Eine feste Map hält ihre Schlüssel über ihre
++ `Discernible`-Instanz auseinander, wie jede andere Map auch; diese Instanz muss also dort gefunden
++ werden, wo die Map geschrieben steht, und da sie beim Kompilieren des Codes befragt wird, muss es
++ eine sein, die eine Bibliothek bereitstellt, nicht eine, die neben der Map definiert ist. Für
++ alles, was sie benutzt, ist eine feste Map eine gewöhnliche `Map`, und `define` und `omit`
++ funktionieren auf ihr wie auf jeder anderen.
+
+@ 0 2 0 01098a4f58cc14851072382b6a90a2e5
++ Eine Map, die sich nicht festlegen lässt, kompiliert nicht; eine mit `fixed` erzeugte Map ist also
++ nie eine verkappte langsamere. Ein doppelt angegebener Schlüssel, oder zwei Schlüssel, die die
++ Instanz für gleich hält, ist ein solcher Fehler:
+
+@ 0 2 0 172353014eb0fabb0df9313d9b49cd4a
++ Ein Schlüssel, der kein Literal ist, ist ein weiterer. Eine Map mit mehr als 1.024 Einträgen ist
++ zu groß, um sie so auszuschreiben, und wird besser mit `Map.build` befüllt.
+
+@ 0 1 0 0170dc6b6038acc81f581d5183daa6e7
++ `Set.fixed` leistet dasselbe für eine Menge, deren Elemente die Schlüssel einer festen Map ohne
++ Werte sind:
+
+% 2 1 0 1249b6a2bda5bf5d0cf0b67e1cedef6f
+
+% 3 1 0 02688ada94fa67a20b2e50b51d8fe841
+
+% 4 1 0 0cfb3beef922a0e500a812bb4472b2cb
+
+% 0 1 0 112d559947e8cb2613eb845207afcecc
+
+% 0 1 0 071d5b824661f3330419c9dd02e23dd6
+
+% 0 1 0 08b07b1512806512056b37716ad2444c
+
+% 1 1 0 0199f4e5fa47e88102d624592daaf71b
+
+@ 0 1 0 04f36a19b21555a61efa46b32045ecf2
++ `set.optimize` leistet dasselbe für ein `Set`.
+
+@ 0 7 0 06d5a1fdc8345cee018ffb16f8f403b1
++ Die Map wird über das `Discernible` ihrer Schlüssel gehasht, das eines sein muss, mit dem die Map
++ gebaut wurde, oder das von Texten, Zahlen oder Zeichen. Schlüssel, deren Instanz jedem ein
++ einzelnes Wort gibt, etwa die einer Aufzählung oder die von `Scene` oben, werden über diese
++ Wörter gehasht, und ein Lesezugriff vergleicht zwei Zahlen; sind die Wörter sämtliche Werte eines
++ Bereichs, wie es bei einer Aufzählung meist der Fall ist, gibt es überhaupt keinen Hash, und der
++ Slot eines Schlüssels ist der Abstand seines Worts vom ersten. Alle anderen Schlüssel, darunter
++ Texte und Datensätze mit mehreren Feldern, werden über ihre Digests gehasht, und ein Lesezugriff,
++ der einen Treffer findet, wird von der Instanz bestätigt.
+
+@ 0 7 0 18965d6ba8b81b691045918ba31ec0af
++ Ob das schneller ist, hängt von der Map ab. Am meisten gewinnt sie, wenn Schlüssel oft fehlen, da
++ ein perfekter Hash fast jeden fehlenden Schlüssel schon an seinem ersten Slot abweist, und bei
++ Datensätzen mit mehreren Feldern, die eine mit `Map.build` gebaute Tabelle Feld für Feld
++ vergleichen muss. Eine Map aus Texten oder ganzen Zahlen, die meist gefunden werden, liest nicht
++ schneller und womöglich langsamer als die Tabelle, als die sie gebaut wurde; und bei einer Map mit
++ hunderttausend oder mehr Einträgen entscheidet der Speicher, den sie belegt, nicht ihr Hash.
++ Man sollte messen, bevor man sich darauf verlässt. Eine Map mit vier oder weniger Einträgen oder
++ eine, deren Schlüssel von keiner auffindbaren Instanz auseinandergehalten werden, wird
++ unverändert zurückgegeben.

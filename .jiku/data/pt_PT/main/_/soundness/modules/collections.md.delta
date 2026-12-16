@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 5 0 09f0b2b68181d039101171353d5c91d1
++ As chaves precisam de ser literais: textos, números ou caracteres, cada uma dada uma só vez. Os
++ valores podem ser quaisquer expressões. Um mapa fixo mantém as suas chaves pela instância de
++ `Discernible` delas, como qualquer outro mapa faz, de modo que essa instância precisa de ser
++ encontrada onde o mapa é escrito; e, como é consultada enquanto o código é compilado, precisa de
++ ser uma que uma biblioteca fornece, não uma definida ao lado do mapa. Um mapa fixo é um `Map`
+
+% 0 2 0 112fbca2c9f896d214869001cf349f68
+
+% 0 1 0 0f2000610e1b785b09441c7ec05499f5
+
+@ 0 1 0 0a67834f195274cd19b2359b085a88ed
++ O hash do mapa é calculado pelo `Discernible` das suas chaves, que tem de ser aquele com que o
+
+@ 0 1 0 0a401fe8edaab9350a43079a11aa2fd7
++ distância da sua palavra até à primeira. Quaisquer outras chaves, entre elas textos e registos de
+
+@ 0 8 0 043d2be50f86aae406b6bed52fbd52e6
++ Se isto é mais rápido depende do mapa. O ganho é maior quando as chaves costumam estar ausentes,
++ já que um hash perfeito rejeita quase todas as chaves ausentes no seu primeiro slot, e para
++ registos de vários campos, que uma tabela construída com `Map.build` tem de comparar campo a
++ campo. Um mapa de textos ou de inteiros que costumam ser encontrados não é lido mais rápido, e
++ pode ser lido mais devagar, do que a tabela que era originalmente; e um mapa de cem mil entradas
++ ou mais é decidido pela memória que ocupa, não pelo seu hash. Meça antes de confiar nisso. Um
++ mapa de quatro entradas ou menos, ou um cujas chaves não sejam mantidas por nenhuma instância que
++ possa ser encontrada, é devolvido como estava.
