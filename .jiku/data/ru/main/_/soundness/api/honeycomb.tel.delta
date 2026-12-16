@@ -1,0 +1,53 @@
+jiku 2 language
+
+@ 0 8 0 10bcf8ebe124a4c112184d03ab08a148
++         Прозрачный элемент — `<a>`, `<ins>`, `<del>`, `<map>`, `<object>` и подобные — берёт
++         свою модель содержимого от родителя, так что `A(Li("x"))` нельзя поместить в `<div>`,
++         куда нельзя поместить `<li>`. `Html.Transparent#apply` записывает метки дочерних
++         элементов как `Topic` результата, так что `A(Li("x"))` — это
++         `Html.Element of "li"`, допустимый ровно там, где допустим `<li>`.
++     entry #apply   элемент с заданными дочерними элементами, тема которого становится их метками
++   entry .name   имя формата, `HTML`, как его сообщает `Parse.Error`
++       `Html` — это `zephyrine.Parse.Format`, так что ошибка разбора гласит _the HTML was not valid at
+
+@ 0 10 0 1cf11db298d9496e102c9906cf2d5fb2
++         Перечисление `zephyrine.Parse.Format.Issue`, у каждого из которых есть сообщение `describe`;
++         оно передаётся в `Parse.Error(Html, position, issue)`, который порождает строгое
++         чтение, вместе с `Html.Position`. Кейсы: `BadInsertion` (_a value cannot be inserted
++         into HTML at this point_, подстановка `h"…"` в позиции, где не подходит никакое
++         значение); `ExpectedMore` (_the content ended prematurely_); `UnexpectedDoctype`;
++         `BadDocument` (_the document did not contain a single root tag_, из `load[Html]`);
++         `InvalidCdata` (_CDATA content is only permitted in foreign namespaces_);
++         `InvalidTag(name)` (_`<name>` is not a valid tag_); `InvalidTagStart(prefix)`;
++         `DuplicateAttribute(name)`; `InadmissibleTag(name, parent)` (_`<name>` cannot be a
++         child of `<parent>`_); `OnlyWhitespace(char)` (символ там, где элемент в режиме
++         пробелов допускает только пробельные символы); `Unexpected(char)`;
+
+@ 0 22 0 1fe23882d0b25f3f08c311ea030e619a
++         `zephyrine.Parse.Format.Position` разбора HTML: `line` и `column` — это `Ordinal` (так что
++         `line.n1` — номер, начиная с 1), а `offset` и `length` — присутствующие у ошибки с
++         известной протяжённостью и у каждой позиции, которую возвращает `document.locate`, —
++         считают символы от начала исходника. Строки и столбцы считают кодовые точки, так что
++         не-ASCII-символ занимает один столбец; длины считают символы. Столбец, сообщаемый с
++         ошибкой, — это столбец следующего символа, который предстоит прочитать.
++     entry #line   строка, в виде `Ordinal`
++     entry #column   столбец в строке, в виде `Ordinal`, в кодовых точках
++     entry #offset   смещение в символах от начала исходника, если известно
++     entry #length   протяжённость в символах, если известна
++     entry #describe   `line 2, column 8`, как это сообщает `Parse.Error`
++     entry #span   позиция в виде `Span` в построчном режиме
++   entry .PositionIndex   запись позиций в исходнике, которую отслеживающий `load[Html]` хранит в документе
++       Непрозрачный тип над замороженным массивом дескрипторов, по одному на элемент и атрибут,
++       построенным после разбора обходом готового дерева: построение дерева HTML переупорядочивает
++       узлы, выводя предков, перенося неуместное содержимое таблиц и восстанавливая элементы
++       форматирования, так что позиции нельзя выдавать в порядке исходника. Он создаётся только
++       при `parsing.trackPositions`, хранится в `Html.Provenance#positionIndex` и читается
++       методом `document.locate(path)` через `Html.positionable`; собственных публичных членов
++       у него нет. Элемент, выведенный парсером, начинается на токене, который побудил его
++       вывести, и не несёт позиций атрибутов.
++   entry .Provenance   метаданные `Document[Html]`: DOM, по которому он разобран, и его индекс позиций
+
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
+
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++       entry .showable   отображает значение как его имя в нижнем регистре

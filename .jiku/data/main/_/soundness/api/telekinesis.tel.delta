@@ -6,6 +6,29 @@ jiku 2 release
 +       `httpUrlSessional` given which opens a session on a URL (`url.session: session ?=> …`).
 +       Each has its own page.
 
+@ 0 2 0 0956e3bd9352c1b90b283746f1e01aaf
++       each call so that a request body `Stream.Source` which returns it can be re-materialized
++       (for a redirect, or for logging) as the `Stream.Source` contract requires.
+
+@ 0 1 0 0210d46f5f8ce55f04b0802f96d29bdd
++       val empty = new Stream.Source[Data]:
+
+@ 0 2 0 19e239cd4c3b936c1b36cf9801153b53
++         An enum of three cases. `Flowing(source: Stream.Source[Data]^)` is a body produced on demand
++         by a `Stream.Source`, which can mint a fresh stream each time it is asked (a request body
+
+@ 0 1 0 0c5d4af44966e66908b1e022a5573cf4
++         `Stream.Source[Data]` which mints a fresh stream on each call) or parsed off a connection
+
+@ 0 1 0 156c305a1c19584b1e1c624291e4eaea
++     entry #body   the body as a `Stream.Source[Data]`: call it for a fresh stream
+
+@ 1 1 0 0eb31bd45830676f0398f310a3a65e79
++         val empty = new Stream.Source[Data]:
+
+@ 1 1 0 159c32bd045c64a710533b4bde274bc1
++         val empty = new Stream.Source[Data]:
+
 @ 0 1 0 189279173e75f7ad1c3e04c467dcb6ac
 +       `Connection#fetch` does all of this for an `Http.Request`, and `Http2.FrameReader` and
 
@@ -100,3 +123,6 @@ jiku 2 release
 +         decoder is a linear scan of the table per bit, so it is correct rather than fast.
 
 @ 0 46 0 0deefa37c86c5ba3051e9ccc759e225e
+
+@ 0 1 0 1cb79f6a859ce18913f4629db132f5cc
++       headers; the version is 2.0. The body is a `Stream.Source[Data]` the request takes ownership of,

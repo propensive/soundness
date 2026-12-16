@@ -1,0 +1,60 @@
+jiku 2 language
+
+@ 0 8 0 10bcf8ebe124a4c112184d03ab08a148
++         Element przezroczysty – `<a>`, `<ins>`, `<del>`, `<map>`, `<object>` i podobne –
++         przejmuje model treści od rodzica, więc `A(Li("x"))` nie może zostać umieszczony w
++         `<div>`, gdzie nie mógłby się znaleźć `<li>`. `Html.Transparent#apply` zapisuje
++         etykiety dzieci jako `Topic` wyniku, więc `A(Li("x"))` jest `Html.Element of "li"`,
++         dopuszczanym dokładnie tam, gdzie `<li>`.
++     entry #apply   element z podanymi dziećmi, którego tematem stają się ich etykiety
++   entry .name   nazwa formatu, `HTML`, tak jak podaje ją `Parse.Error`
++       `Html` jest `zephyrine.Parse.Format`, więc błąd parsowania brzmi _the HTML was not valid at
+
+@ 0 16 0 0690d832c594f49411166b3e9ae56fe1
++         Wyliczenie przypadków `zephyrine.Parse.Format.Issue`, każdy z komunikatem `describe`, niesione w
++         `Parse.Error(Html, position, issue)`, które zgłasza ścisły odczyt, wraz z
++         `Html.Position`. Przypadki: `BadInsertion` (_a value cannot be inserted into HTML at
++         this point_, podstawienie w `h"…"` na pozycji, do której nie pasuje żadna wartość);
++         `ExpectedMore` (_the content ended prematurely_); `UnexpectedDoctype`; `BadDocument`
++         (_the document did not contain a single root tag_, z `load[Html]`); `InvalidCdata`
++         (_CDATA content is only permitted in foreign namespaces_); `InvalidTag(name)`
++         (_`<name>` is not a valid tag_); `InvalidTagStart(prefix)`;
++         `DuplicateAttribute(name)`; `InadmissibleTag(name, parent)` (_`<name>` cannot be a
++         child of `<parent>`_); `OnlyWhitespace(char)` (znak tam, gdzie element w trybie
++         białych znaków dopuszcza tylko białe znaki); `Unexpected(char)`;
++         `UnknownEntity(name)` (_the entity `&name` is not defined_);
++         `ForbiddenUnquoted(char)` (znak zabroniony w wartości atrybutu bez cudzysłowu);
++         `MismatchedTag(open, close)`; `UnopenedTag(close)`; `Incomplete(tag)` (_the content
++         ended while the tag `<tag>` was left open_); `UnknownAttribute(name)`;
++         `UnknownAttributeStart(name)`; oraz `InvalidAttributeUse(attribute, element)` (_the
++         attribute `name` cannot be used on the tag `<tag>`_).
+
+@ 0 22 0 1fe23882d0b25f3f08c311ea030e619a
++         `zephyrine.Parse.Format.Position` parsowania HTML: `line` i `column` są typu `Ordinal` (więc
++         `line.n1` to numer liczony od 1), a `offset` i `length` – obecne przy błędzie o znanej
++         rozciągłości i przy każdej pozycji zwracanej przez `document.locate` – liczą znaki
++         char od początku źródła. Wiersze i kolumny liczą punkty kodowe, więc znak spoza ASCII
++         zajmuje jedną kolumnę; długości liczą znaki char. Kolumna podawana przy błędzie to
++         kolumna następnego znaku do odczytania.
++     entry #line   wiersz, jako `Ordinal`
++     entry #column   kolumna w wierszu, jako `Ordinal`, licząca punkty kodowe
++     entry #offset   przesunięcie w znakach char od początku źródła, jeśli jest znane
++     entry #length   rozciągłość w znakach char, jeśli jest znana
++     entry #describe   `line 2, column 8`, tak jak podaje to `Parse.Error`
++     entry #span   pozycja jako `Span` w trybie wierszowym
++   entry .PositionIndex   zapis pozycji w źródle, który śledzone `load[Html]` przechowuje w dokumencie
++       Typ nieprzezroczysty nad zamrożoną tablicą deskryptorów, po jednym na element i
++       atrybut, budowaną po parsowaniu przez przejście gotowego drzewa – konstrukcja drzewa
++       HTML zmienia kolejność węzłów, wnioskując przodków, przenosząc źle umieszczoną treść
++       tabel i odtwarzając elementy formatujące, więc pozycji nie można emitować w kolejności
++       źródła. Jest wytwarzany tylko przy `parsing.trackPositions`, przechowywany w
++       `Html.Provenance#positionIndex` i odczytywany przez `document.locate(path)` za
++       pośrednictwem `Html.positionable`; nie ma własnych składowych publicznych. Element
++       wywnioskowany przez parser zaczyna się od tokenu, który go wywołał, i nie niesie pozycji
++       atrybutów.
++   entry .Provenance   metadane `Document[Html]`: DOM, względem którego go sparsowano, i jego indeks pozycji
+
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
+
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++       entry .showable   pokazuje wartość jako jej nazwę małymi literami

@@ -1,5 +1,8 @@
 jiku 2 language
 
+@ 0 1 0 1f6c4599c29f4b3f1884e556ac86a034
++     - `anthology.core` — sözcük dağarcığı: `Compiler`, `Compiler.Process`, `Compiler.Notice`, `Compiler.Importance`,
+
 @ 0 25 0 1ded958bd0388da3174600dd33f0bc3a
 +       `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`, `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`,
 +       `Toolchain`, `EntryPoint`, `Link`, `Link.Event`, `Toolchain.Triple`, `NirPlugin` ve kenarsız iki
@@ -26,6 +29,14 @@ jiku 2 language
 +       yalnızca bir anahtar deposuyla, eksiksiz, imzalı ve zip hizalı bir Android paketi.
 +     - `anthology.oci` — `OciImage`, `ociEdges`, `ociOptions` ve `OciConfiguration`: Wasm OCI yapıtı
 +       olarak sarılmış bir WASI bileşeni.
+
+@ 0 7 0 0d0af014c4f47187018f2e6472698d5d
++     Her bileşen yalnızca JVM içindir ve orada çakışacak iki ad dışında her şey `soundness`
++     şemsiye modülüne dışa aktarılır: `anthology.Js` ve `anthology.Wasm` (şemsiyenin `Js` ve
++     `Wasm`'ı xenophile'ındır; JavaScript ve Wasm yabancı fonksiyon arayüzleri). `import soundness.*`
++     altında bu ikisi tam nitelikli olarak yazılır: `anthology.Js(anthology.Js.Module.Es)`. Seçenek
++     nesneleri `scalacOptions` ve `kotlincOptions` şemsiyenin paketleri olarak yansıtılır; böylece
++     `scalacOptions.experimental` her iki yoldan da aynı biçimde okunur.
 
 @ 0 7 0 07aff7a933059c890ec2b6652c3c1909
 +     Bir derlemenin ihtiyaç duyduğu bağlamsal değerler şunlardır: bir `System` (`systems.javaBaseSystem`), bir
@@ -56,14 +67,48 @@ jiku 2 language
 +         her şeyi yakalar.
 +   entry .Progress   bir ilerleme çentiği: tamamlanan oran ve derleyicinin geçerli aşaması
 
-@ 0 5 0 1f38506655cc355e0845ee82be7ba0b5
+@ 0 4 0 1f40cf98bc84820609ffa60c1bd9af9d
++   entry .Importance   bir tanının düzeyi: `Info`, `Warning` ya da `Error`
++       Scala derleyicisinin kendi düzeyleri gibi sıralanır (sıra numarası derleyicininkidir); böylece bir bildirim,
++       önem düzeyi `Compiler.Importance.Error` olduğunda hata sayılır. `Link.Error.Reason
++       .CompilationFailed` hatalarını aynı biçimde sayar:
+
+% 0 1 0 1f0b19eea5dcfb850aca57b49dfc3444
+
+@ 2 0 0 1abafcaa45b3ef301db9a30127e134d4
++
+
+@ 0 5 0 1d651b35f76ed58e088303d37600bd6c
++ entry .ProgrammingLanguage   araç zincirinin kaynak düğümleri olarak kaynak diller: `Scala`, `Java`, `Kotlin`
++     Kütüphanenin derleyicisi bulunan her dil için bir `Artifact.Source`, kimlikleri `scala`,
++     `java` ve `kotlin`: bir `Deliverable.Sources`'un bulunduğu düğüm; `scalacEdges`,
++     `javacEdges` ve `kotlincEdges` buradan her derleyicinin üretebildiği evrenlere götürür.
++     `Artifact.source(t"scala")`, `ProgrammingLanguage.Scala` ile aynı düğümdür.
+
+% 0 1 0 11902ce2b50dcc690e96cb96c9f7c62d
+
+@ 0 5 0 0aaf491e66b3994a0ce04260cb24419c
 +       Bir `Toolchain`'in her düğümü, üç katmandan birinde yer alan bir `Artifact`'tir: derleyicilerin tükettiği,
-+       `anthology.Language.Scala` gibi bir `.Source`; kütüphanelerin birleştiği, açık dünyalı ve bağlama öncesi
++       `ProgrammingLanguage.Scala` gibi bir `.Source`; kütüphanelerin birleştiği, açık dünyalı ve bağlama öncesi
 +       içeriği tutan, bir `Toolchain.Universe` gibi bir `.Ir`; ya da bir ana makinenin çalıştırdığı kapalı bir biçim olan,
 +       `Artifact.Jar` veya `Apk` gibi bir `.Application`. Araçlar herhangi bir biçimi tüketir,
 +       ancak yalnızca bir `Ir` ya da bir `Application` üretir — `Toolchain.Edge` bunu türlerinde belirtir.
 
 % 1 1 0 0930caf87b839c0c0ef56e65d1f129dc
+
+@ 0 12 0 12c95e1aa57773c31d7a1ac6890866ad
++   entry .Kind   bir biçimin ait olduğu katman: `Source`, `Ir` ya da `Application`
++       Bir biçimin bildirildiği tür, veri olarak. İki biçim yalnızca türleri eşit olduğunda
++       eşittir; bu yüzden bir kaynak ile bir uygulama aynı adı paylaşabilir.
++   entry .Source   derleyicilerin tükettiği biçimlerin katmanı: bir kaynak dil
++       `kind`, `Kind.Source` olarak sabittir. Yerleşik kaynaklar `ProgrammingLanguage`'ın
++       durumlarıdır; `Artifact.source(id)` başka birini bildirir.
++   entry .Ir   ara temsillerin katmanı: sınıf dosyaları, `.sjsir`, `.nir`, bileşenler
++       `kind`, `Kind.Ir` olarak sabittir. Yerleşik ara temsiller, bir Scala derlemesinin ürettiği
++       `Toolchain.Universe`'ler ile kenarsız `Component` ve `WasmObject`'tir;
++       `Artifact.ir(id)` başka birini bildirir.
++   entry .Application   bir ana makinenin çalıştırdığı kapalı biçimlerin katmanı: bir JAR, bir APK, bir paket, bir ikili dosya
++       `kind`, `Kind.Application` olarak sabittir. Yerleşik uygulamalar `Artifact.Jar`,
 
 % 1 1 0 115b2c26ba48460918ae5c8571c73b94
 
@@ -165,6 +210,11 @@ jiku 2 language
 +         _bağlama başlıyor_, _bağlayıcı bildirdi: `message`_ ve _bağlanan çıktı şuraya yazıldı:
 +         `path`_.
 
+@ 0 1 0 018272c75921524406164e888703cde1
++ entry .scalacEdges   bir araç zincirinin Scala derleme kenarları: `ProgrammingLanguage.Scala`'dan her evrene
+
+% 0 1 0 07579802919c051600f29bfe91356146
+
 @ 0 6 0 193b37724b2475ee106a1fe8311cc17f
 +       `scalac` adlı araç çıktı dizinini oluşturur, derleyicinin
 +       `Compiler.Event`'lerini araç zincirinin `Link.Event` kanalına aktarır ve sonucu eşler: bir
@@ -173,12 +223,27 @@ jiku 2 language
 +       `CompilerUnusable(t"scalac")` bildirir. `Scalac` given'ı, ne için bildirilmiş olursa olsun, kenarın
 +       evrenine yeniden hedeflenir.
 
+@ 0 5 0 04f53b35888e993e16b334849917aa53
++   entry .classfile   `ProgrammingLanguage.Scala`'dan `Toolchain.Universe.Classfile`'a, verilen `Scalac`'ı yöneten kenar
++   entry .sjsir   `ProgrammingLanguage.Scala`'dan `Toolchain.Universe.Sjsir`'e, `-scalajs` ekleyen kenar
++   entry .nir   `ProgrammingLanguage.Scala`'dan `Toolchain.Universe.Nir`'e kenar; bir `NirPlugin` given'ı gerektirir
++       NIR, Scala Native derleyici eklentisi tarafından üretilir; bu yüzden bu kenar yalnızca
++       `-Xplugin:` bayrağını sağlayan, eklentinin konumuna ilişkin kanıt verildiğinde vardır.
+
+@ 0 1 0 08917b4aa90e491319691388786b7924
++ entry .javacEdges   bir araç zincirinin Java derleme kenarı: `ProgrammingLanguage.Java`'dan `Toolchain.Universe.Classfile`'a
+
 @ 0 5 0 160e4a58fc22969b0fb14d5fe25b3cb9
 +       `javacEdges(javac)`, yönettiği `Javac`'ı taşıyan tek kenarlı bir listedir. `javac` adlı
 +       araç çıktı dizinini oluşturur, derleyicinin olaylarını araç zincirinin
 +       `Link.Event` kanalına aktarır ve bir başarısızlığı `Link.Error` nedeni
 +       `CompilationFailed(notices)`'a, bir çökmeyi `CompilerCrash`'e, yapılandırılamayan bir derleyiciyi ise
 +       `CompilerUnusable(t"javac")`'a eşler.
+
+% 0 1 0 1b53222e55982cb60084d86e9f7ac4df
+
+@ 0 1 0 1fef88db8effd1e90b7f82c36cad4778
++ entry .kotlincEdges   bir araç zincirinin Kotlin derleme kenarı: `ProgrammingLanguage.Kotlin`'den `Toolchain.Universe.Classfile`'a
 
 @ 0 8 0 071af27435c3d840093088c31ab3117a
 +       `sjsEdges()`, `Toolchain.Universe.Sjsir`'den dört kenar kaydeder: ES, CommonJS ve betik modül sistemleri altında

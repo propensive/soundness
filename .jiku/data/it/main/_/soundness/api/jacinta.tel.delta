@@ -60,6 +60,15 @@ jiku 2 language
 +       costa nulla. Un singolo blocco in memoria viene analizzato sul posto; uno stream viene
 +       analizzato man mano che arriva.
 
+@ 0 7 0 11deb900111295530d229cbf1567433d
++         I predicati sono più fini dei primitivi: `.isLong` e `.isDouble` distinguono le due
++         rappresentazioni numeriche, `.isBcd` e `.isSmallBcd` le due impacchettate, e `.isNumber`
++         le copre tutte e quattro. Gli accessori sollevano `Json.Error(NotType(found, expected))`
++         per un nodo del tipo sbagliato, e `Absent` per uno assente. `Json.Ast` è anche un
++         `Parse.Format` di zephyrine, il che gli dà i tipi `Position` e `Issue` che ogni errore di parsing
++         porta con sé. I parser di basso livello in `.parse` costruiscono un albero dai byte; la
++         lettura ordinaria passa per `read[Json]`.
+
 @ 0 24 0 0e20afccdb1e5606069605c813290281
 +     entry .name   il nome del formato, `JSON`
 +     entry .apply   incapsula come `Ast` un valore grezzo già nella rappresentazione dell'albero
@@ -86,6 +95,19 @@ jiku 2 language
 +     entry .inspectable   una resa di debug di un nodo: il suo testo compatto, contrassegnato con `ᵃˢᵗ`
 +         Distingue un nodo nudo dal documento `Json` che lo incapsula.
 +     entry .Out   lo scrittore in cui scrive un `Json.Printable` o il serializzatore: testo, o byte UTF-8
+
+@ 0 11 0 198d071688edc9d713a2c537e205c3fb
++           La `Parse.Format.Position` del JSON: `#line` e `#column` partono da 1; `#span` è l'intervallo
++           a base 0. Un `Parse.Error` ne porta una per il difetto, e `json.locate(pointer)` ne
++           restituisce una per un valore di un documento con tracciamento, estesa all'intero valore.
++       entry #line   la riga, a partire da 1
++       entry #column   la colonna, a partire da 1
++       entry #offset   l'offset in caratteri dall'inizio dell'input, se noto
++       entry #length   la lunghezza del testo del valore, se nota
++       entry #describe   la posizione come testo: `line 2, column 3`
++       entry #span   il tratto a base 0 del valore
++     entry .Issue   cosa può esserci di sbagliato in un testo JSON: i motivi che porta un `Parse.Error`
++         Ogni caso ha un messaggio, tramite `#describe`: `EmptyInput` (_the input was empty_),
 
 @ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
 +   entry .NumberMode   cosa diventa un numero JSON troppo lungo per il percorso veloce del parser

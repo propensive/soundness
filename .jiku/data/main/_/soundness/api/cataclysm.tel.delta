@@ -58,3 +58,15 @@ jiku 2 release
 +       Two overloads: `check(property: Css.Property, value)` uses the property's parsed
 
 @ 0 34 0 155403d750cb1a6e1a2b5d1340661cc8
+
+@ 10 1 0 0910609b9679525c13cff87a432f4ae2
++                 Font.Coverage(weights = Face.Weight.Thin to Face.Weight.Black, italic = true),
+
+@ 10 1 0 1cb9e1b064257f0f16b50789eafee86e
++                 Font.Coverage(weights = Face.Weight.Thin to Face.Weight.Black, italic = true),
+
+@ 10 1 0 109f42a57f87821b140bc3d53c7858ea
++                 Font.Coverage(weights = Face.Weight.Thin to Face.Weight.Black, italic = true),
+
+@ 0 1 0 18a3778012bf373c0d70cf7630056eea
++     inter.face.varying(Face.Variation.Axis.OpticalSize, 14.0).disabling(Face.Feature.Ligatures).style.text

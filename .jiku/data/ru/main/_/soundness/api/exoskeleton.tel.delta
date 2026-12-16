@@ -1,5 +1,20 @@
 jiku 2 language
 
+@ 0 12 0 13cf3800980747580f7214dbe4253647
++       `Interpretable`, `Discoverable`, `Suggestible`, `Suggestion`, пакет `interpreters` и маркеры
++       `Effectful`/`Speculative`. Не зависит от платформы.
++     - `exoskeleton.core` — точки входа и модель исполнителя: `application`, `Application`,
++       `Executive`, `Invocation`, `Entrypoint`, `Backstop` и пакеты `backstops` и `executives`
++       (`directExecutive`), `Help` и `Install`.
++     - `exoskeleton.completions` — только JVM и Native: `Completion`, `Completions` (скрипты
++       оболочек и их установка), `execute`, `Execution`, `explain`, `helpTree`, `Pathname`,
++       `pathnameDiscoverable`, `CliEvent` и `executives.completionsExecutive`.
++     - `exoskeleton.manpage` — `Manpages` с его `Manual` и расширение `roff` для `Help`.
++     - `exoskeleton.rig` — тестовый стенд, не входящий в обычную поверхность зонтичного модуля:
++       `Enclave` упаковывает приложение как исполняемый файл с демоном за ним, а `Pane` управляет
++       настоящей оболочкой в псевдотерминале или сессии tmux, чтобы проверять, что показывает
++       автодополнение.
+
 @ 0 69 0 18a2db147257c00b08925b2ede0ba451
 +   entry .prepare   сбрасывает почтовый ящик `{admin} await`: очищает записанные сообщения и взводит новый триггер
 +       Вызывается исполнителем автодополнения перед ожиданием; почтовый ящик глобален для процесса,
@@ -75,3 +90,113 @@ jiku 2 language
 +     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` — это
 +     `summon[Cli].trap(handler)`: см. `Cli#trap`. Доставляются только сигналы, названные в списке
 +     `signals` у `application`.
+
+% 1 1 0 04e51facc491166c00d178688352a55f
+
+@ 0 1 0 1fb2eae36ca5804e0982370901454e4a
++ entry .roff   отображает дерево `Help` как man-страницу с метаданными `Manpages.Manual`
+
+@ 0 8 0 0d94462e36aa2e45172f3654bc4649f0
++       Расширение `Help`: `help.roff` (или `help.roff(using manual)`, по умолчанию с пустым
++       `Manpages.Manual`) — это страница `Roff` из virility, чей `serialize` даёт текст troff. Структура —
++       NAME, SYNOPSIS, DESCRIPTION, OPTIONS (GLOBAL OPTIONS и OPTIONS для инструмента с
++       подкомандами), COMMANDS с подразделом на каждую `CommandGroup`, EXAMPLES, EXIT STATUS,
++       ENVIRONMENT, FILES, AUTHORS, BUGS, SEE ALSO — берётся из дерева и руководства, и каждый
++       раздел присутствует, только если у него есть содержимое, поэтому `--help` и `man` не могут
++       расходиться. Коды завершения и переменные собираются со всех команд дерева. Стилизация в
++       описаниях удаляется.
+
+% 0 1 0 1bccb7f984e10a56042469dc5190e5e0
+
+% 1 1 0 07b141e18f87de37109719681db02091
+
+@ 0 1 0 07d2344e884b88480abe1c267e14ecde
++   entry .Manual   статические метаданные, которые нужны man-странице сверх того, что обнаруживает дерево `Help`
+
+% 1 1 0 017aaa65f3c9c36c1eaffdd5ef632133
+
+@ 0 6 0 19d65118ebc5bb6e0af01d3f3727ae87
++         Объявляется один раз как `given Manpages.Manual` или передаётся в `roff`; каждое поле
++         необязательно, поэтому приложение без него всё равно отображает полную, пусть и
++         аскетичную, страницу. Описаниям отдельных команд и флагов здесь не место — они остаются в
++         объявлениях `Subcommand`, `Flag` и `CommandGroup`, которые дерево уже несёт. `Manpages.Manual`
++         добавляет то, чего обнаружение предоставить не может: что означает переменная окружения,
++         пример вызова, авторов, файлы, ошибки, а также раздел, версию и дату страницы.
+
+% 0 2 0 11621829530a7bef0191b6af5796467c
+
+@ 0 1 0 06151668a1ab7946050303f42e13eea6
++         val manual = Manual
+
+% 0 1 0 070713c8209e263b0e1d8413dfce04d2
+
+% 0 1 0 1dab261536474586095ee8d43eed07da
+
+% 0 1 0 0a1ef452f383d1da1e606ab553df07cf
+
+% 0 1 0 1cfdc36875e16d3d1d19df2acd95ca14
+
+% 1 1 0 020d5843497ae34f11de9d52d110415b
+
+@ 0 3 0 0c23b934f467c61b117a5eef81241261
++         Код завершения, объявленный в `exitStatuses`, и код, обнаруженный из блока `execute`,
++         могут иметь один и тот же код; побеждает написанное вручную описание. Переменная,
++         описанная здесь, и обнаруженная переменная объединяются по имени.
+
+% 0 1 0 1e9375ae0c2ad7ea1ff44175bcce029c
+
+% 0 1 0 0bd5d81e21a014a508d37c838970fb6c
+
+@ 0 1 0 045885bc26bfebfc11ece869c6549400
++     entry .Section   раздел руководства, к которому относится страница: пользовательские команды, системные вызовы, …
+
+% 1 1 0 182749bcc08926b20e1864d4ab0a098b
+
+@ 0 32 0 19b5d0310bb9d0c616657fc4902da76c
++           Enum из восьми стандартных разделов, от `UserCommands` до `SystemAdministration`,
++           каждый из которых знает свой `#number` (от 1 до 8) и `#title`.
++       entry #number   номер раздела, начиная с 1 для `UserCommands`
++       entry #title   заголовок раздела, например `User Commands`
++     entry .Reference   запись `SEE ALSO`: имя страницы и её раздел, по умолчанию 1
++       entry #name   страница, на которую делается ссылка
++       entry #section   номер её раздела
++     entry .ExitStatus   написанный вручную код завершения: код и его описание
++       entry #code   код выхода
++       entry #description   что он означает
++     entry .EnvironmentVariable   описанная переменная окружения для раздела `ENVIRONMENT`
++       entry #name   имя переменной
++       entry #description   чем она управляет
++     entry .ManFile   файл, который использует программа, для раздела `FILES`
++       entry #path   путь к файлу, показываемый курсивом
++       entry #description   что в нём содержится
++     entry .Example   пример вызова с необязательной подписью
++       entry #caption   предложение, представляющее пример, если есть
++       entry #command   показываемая командная строка
++     entry #synopsisName   однострочная сводка после имени; по умолчанию описание из дерева
++     entry #section   раздел руководства; по умолчанию `UserCommands`
++     entry #version   версия программы, показываемая в нижнем колонтитуле страницы как `command version`
++     entry #date   дата страницы в формате ISO-8601
++     entry #prose   абзац для раздела `DESCRIPTION` после описания из дерева
++     entry #authors   по абзацу на каждого в `AUTHORS`
++     entry #examples   раздел `EXAMPLES`
++     entry #exitStatuses   написанные вручную коды завершения, объединяемые с обнаруженными по коду
++     entry #environment   описанные переменные, объединяемые с обнаруженными по имени
++     entry #files   раздел `FILES`
++     entry #seeAlso   ссылки `SEE ALSO`
++     entry #bugs   раздел `BUGS`
++     entry #homepage   URL, показываемый как `Homepage: …` после ссылок
+
+% 0 1 0 16902b79724bd3061c037693285aa049
+
+@ 0 11 0 1f00e596d22638b3156db7b94fc2df2a
++   entry .Screenshot   экран панели: его строки, его размер и курсор
++     detail
++         `#screen` — по одному `Text` на строку с удалёнными завершающими пробелами, `#size` — это
++         `(columns, rows)`, а `#cursor` — `(column, row)` в виде порядковых номеров. `apply()`
++         соединяет строки переводами строк.
++     entry #screen   строки
++     entry #size   столбцы и строки
++     entry #cursor   столбец и строка курсора
++     entry #apply   экран как один текст, строки соединены переводами строк
++     entry #currentLine   строка, на которой находится курсор, обрезанная, с помеченным символом под курсором
++         `screenshot.currentLine(_ => t"^")` — это то, что читает `Pane.progress`.

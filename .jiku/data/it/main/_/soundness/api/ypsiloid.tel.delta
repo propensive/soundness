@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 10 0 07719abe4f055010008b5c04db354da4
++           Il `Parse.Format.Position` di un'analisi YAML, portato da ogni `Parse.Error` e restituito da
++           `locate`. `line` e `column` partono da 1 come li mostra un editor; `span` è
++           l'intervallo a partire da 0 che una diagnostica evidenzia. `describe` rende
++           `line 2, column 10`.
++       entry #line   la riga, a partire da 1
++       entry #column   la colonna, a partire da 1
++       entry #offset   l'offset in caratteri dall'inizio del sorgente, se noto
++       entry #length   la lunghezza del testo sorgente del nodo, se nota
++       entry #describe   la posizione come testo: `line 2, column 10`
++       entry #span   la posizione come `Span` a partire da 0 di `length` caratteri
++     entry .Issue   ciò che un'analisi può trovare di sbagliato, ciascuno con il suo messaggio
+
+@ 0 18 0 1142f8dcc1205a3117486d445bd3f001
++           Lo `Parse.Format.Issue` di un'analisi YAML: lo `issue` di un `Parse.Error` è uno di questi, e
++           `describe` ne dà il messaggio. I casi coprono la struttura del documento (un `---`
++           mancante tra documenti, contenuto dopo `...`, una direttiva fuori posto o malformata,
++           `%YAML` ripetuta o senza una versione `major.minor`, `%TAG` senza handle e prefisso),
++           le proprietà dei nodi (due ancore o due tag su un nodo, un'ancora su un alias, un tag
++           verbatim non terminato, `UndefinedTagHandle(handle)`, `UnknownAlias(name)`, un
++           indicatore riservato all'inizio di un nodo), la struttura a blocchi (una tabulazione
++           nell'indentazione, un mapping che inizia sulla riga `---`, una sequenza sulla riga di
++           una chiave, una chiave senza il suo `:`, una chiave implicita su più righe, un valore
++           concatenato su una riga, una continuazione con indentazione insufficiente), gli
++           scalari tra virgolette (virgolette singole o doppie non terminate, un escape non
++           terminato, non valido o troncato, una cifra esadecimale errata, contenuto dopo la
++           virgoletta di chiusura, un marcatore di documento dentro uno scalare su più righe),
++           le collezioni in linea (`[` o `{` non terminate, una voce vuota, `,` o il carattere di
++           chiusura attesi, una chiave e il suo `:` su righe diverse, contenuto con indentazione
++           insufficiente, un marcatore di documento in contesto in linea), gli scalari a blocco
++           (un'intestazione non valida, un indicatore di indentazione fuori da 1–9 o ripetuto, un
++           indicatore di chomping ripetuto, righe vuote iniziali con indentazione eccessiva, un
++           commento d'intestazione senza spazio prima), e un commento non preceduto da spazio.

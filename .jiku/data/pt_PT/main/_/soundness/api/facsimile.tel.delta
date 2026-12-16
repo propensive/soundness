@@ -8,12 +8,19 @@ jiku 2 language
 @ 0 1 0 1273c00224eb9bac014fa368f98d522b
 +     uma árvore de `Pdf.Bookmark`s, links e notas como `Pdf.Annotation`s, e ficheiros incorporados como
 
+@ 0 1 0 10cc4108db9318f31ce0ad5aa5d5423c
++     `Stream.Source` sobre o payload de um stream), enquanto tudo o que é descodificado — `Data`,
+
 @ 0 1 0 0f1718567284adc9120571fdfa08b954
 +         cobre. Esta é a descodificação que `Pdf.Page#text` e `Pdf.Page#runs` usam.
 
 @ 0 2 0 065d76ade489adab1373ba01b9ee5c4b
 +       A `Pdf.Page` captura o documento e não pode sair do âmbito; as suas caixas, o seu texto, as suas
 +       fontes e as suas anotações podem.
+
+@ 0 2 0 002aeb864f054c8715581039f9dae92d
++   entry #spring   os bytes descodificados de um stream como um `Stream.Source` de chunks rematerializável
++       Onde `#payload` materializa um stream inteiro, `spring` devolve um `Stream.Source[Data]` cujo
 
 @ 0 6 0 13c25266d878e4541f7c6d4c08f86e05
 +   entry .Annotation   uma anotação de página: um link, uma nota, um widget de formulário ou qualquer outro subtipo com o seu dicionário

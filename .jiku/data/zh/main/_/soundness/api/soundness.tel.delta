@@ -15,6 +15,12 @@ jiku 2 language
 + entry .supervisors   parasite 的全局监管器，作为按名称导入的 given
 +     一个转发 `parasite.supervisors.globalSupervisor` 的对象，即作为 `Supervisor` given 的 `Supervisor.Platform`，供直接需要监管器而非 `Threading` 的代码使用。
 
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   将每个错误作为普通异常抛出，不需要任何能力
++       一个纯的 `Tactic.Throw[Hazard]^{}`，委托给 `contingency.strategies.throwUnsafely`，因此借助逆变，它同时满足每一个 `Tactic[error]`。
++       它是委托式 given 而非导出转发器：转发器是方法，而值 given 在总括包中的名称会出现在经由它召唤的每个 `^{tactic}` 实例的捕获集中，而方法不是合法的捕获引用。
++       适用于脚本和程序的最外层；库则应声明它抛出什么。
+
 @ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
 +       总括包的 `httpServers` 选择包：哪个服务器响应 `tcp"8080".serve[Http]`，通过按名称导入其中之一来选择。
 +       四个都在此声明为 `scintillate.httpServers` 的手写转发器，因为合成的导出转发器会丢失这些 given 带捕获注解的细化类型。

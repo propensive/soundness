@@ -193,6 +193,14 @@ jiku 2 language
 +       pokrywa. Diagnostyki bez położenia są pomijane, a obowiązuje własna deduplikacja
 +       kompilatora dla powtarzających się komunikatów w jednym położeniu.
 
+@ 0 6 0 1ce6c5487bc562f31cf61258d31c7428
++   entry .Importance   ważność diagnostyki: `Info`, `Warning` lub `Error`
++       Własne wyliczenie harlequin, nazwane tak jak `Compiler.Importance` z anthology i larceny, aby
++       `harlequin.core` nie zależał od anthology.
++   entry #span   gdzie jest diagnostyka: `Span` w trybie przesunięć w podświetlanym tekście
++   entry #message   komunikat kompilatora, jako tekst
++   entry #importance   `Info`, `Warning` lub `Error`
+
 @ 0 3 0 13acc4733d152af60c2c966c65085171
 + entry .ScalaSyntaxPalette   paleta z jednym kolorem na akcent, do renderowania kodu źródłowego w terminalu
 +     Typ, który renderery `syntaxHighlighting` przyjmują jako given: `Palette` z iridescence

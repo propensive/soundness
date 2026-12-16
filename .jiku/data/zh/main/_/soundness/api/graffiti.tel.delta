@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 9 0 120cc9606fa2919a0e0f8d929950a74e
++     _Graffiti_ 用可复用的部件组装网页。
++     页面是一个扩展 `Archetype` 的类，混入它想要的特性——一个 `Masthead`、一个 `Hero` 横幅、`Breadcrumbs`、内容旁边的一个 `VersoPanel`、页脚的一个 `Colophon`、头部中的 `Archetype.Keywords` 和一个 `Archetype.Favicon`——并履行它唯一的义务 `content`，即核心内容。
++     每个特性特质通过包装列在它之前的特质所产生的东西，贡献自己的标记、自己的 CSS 规则和自己的 `<head>` 元数据，因此混入它们就会按列出的顺序把它们嵌套起来，而相互独立的特性永远不会冲突。
++     结果是一个完整的 HTML 文档，以 honeycomb 的元素词汇来定类型，它可以用 `html` 渲染为文本、可以流式传输，也可以直接作为 HTTP 响应提供。
+
+% 0 1 0 0381a0669c1fa5cc19e74a6eb14cece3
+
+@ 0 4 0 0dafd9cb1b57b2eb0ed3d30b62d760aa
++   entry .StandardMetadata   几乎每个页面都需要的元数据：描述和响应式视口
++       `Archetype.StandardMetadata(description)` 扩展 `Archetype.Viewport`，并根据其参数添加一个 `<meta name="description">`，因此页面只需混入一个特质，而不必逐个连接每个元素。
++       根据需要在旁边加上 `Archetype.Keywords`、`Archetype.Author`、`Archetype.Favicon`、`Archetype.Canonical` 和 `Archetype.ThemeColor`。
+
+% 2 2 0 1e91190b2919e0d113101bd4f8d50313
+
+% 4 1 0 1b69aac3d1e6418205e0307272ecedbb
+
+% 0 1 0 1305a4f310dacee716b212ecdd8c816f
+
+@ 0 3 0 06eab23cbd21b32a107f9f3a7db87485
++           Archetype.StandardMetadata(t"Pages composed from archetypes"), Author(t"William Shakespeare"),
++           Keywords(t"scala", t"html"), Favicon(t"/icon.png"),
++           Canonical(t"https://example.com/"), Archetype.ThemeColor(t"#336699"):
+
+% 0 1 0 0375cb5870301b1e1072deae7fcc9c7f
+
+% 1 1 0 00e7d5c5ab6a366c07e55a3abfffbbd2
+
+% 0 1 0 00c29b4c29abbca50bbfb00c4955e600
+
+% 1 1 0 0cee1406320ecb981ca376c58f1a203e
+
+@ 0 3 0 0b5bdc23401d8baf1e731658a2464222
++   entry .Favicon   在头部添加一个 `<link rel="icon">`
++       `Archetype.Favicon(href)` 通过 `urlText` given 以 `Text` 接受图标的地址——像 `t"/icon.png"` 这样的路径和 URL 一样都可以。
+
+@ 0 2 0 0609d39b492f29bd1c9ba9cf52f32bfc
++   entry .ThemeColor   在头部添加一个 `<meta name="theme-color">`
++       `Archetype.ThemeColor(color)` 以 CSS 颜色文本接受颜色，例如 `t"#336699"`。
+
+@ 0 1 0 1bb4ef24158b7a9108f76620212a9426
++   entry .Viewport   在头部添加一个响应式的 `<meta name="viewport">`
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 3 0 0b3882040c2ae8540fdabda933af6bc1
++         指令是 `#viewport`，除非被覆盖，否则为 `width=device-width, initial-scale=1`。
++         `Archetype.StandardMetadata` 扩展了这个特质。
++     entry #viewport   视口指令，默认为 `width=device-width, initial-scale=1`
+
+@ 0 2 0 0111ed7c805ce21c1db9a61329f8efb3
++   entry .Canonical   在头部添加一个 `<link rel="canonical">`
++       `Archetype.Canonical(href)` 通过 `urlText` given 以 `Text` 接受规范地址。
+
+@ 0 2 0 1dcdda475db2e8aa01a2efcaf8f6c32f
++   entry .Keywords   根据特质参数在头部添加一个 `<meta name="keywords">`
++       `Archetype.Keywords(words*)` 用 `, ` 连接这些词，作为该元素的内容。
+
+@ 0 3 0 1e6e52cf9a4c882817a71b7ce53696e6
++   entry .Description   在头部添加一个 `<meta name="description">`
++       `Archetype.Description(text)` 贡献描述元素，不向正文添加任何内容。
++       `Archetype.StandardMetadata` 提供同样的元素，外加一个视口设置。
+
+@ 0 2 0 162064b017fc5906160e3b4383bdddac
++   entry .Author   在头部添加一个 `<meta name="author">`
++       `Archetype.Author(name)` 贡献作者元素，不向正文添加任何内容。
+
+@ 0 7 0 0ab3fd49d11a680313c27e11b04ff951
++ entry .urlText   允许在 honeycomb 需要 URL 属性（如 `href`）的地方给出 `Text`
++     `Text is Attributive to Whatwg.Url` given，位于包的顶层，并导出到 `soundness` 总括包。
++     honeycomb 把 `href` 定类型为 URL 属性，接受 `HttpUrl` 或任何可以抽象为它的东西，但网站图标或规范地址天然就是任意路径，例如 `/icon.png`，因此 `Archetype.Favicon` 和 `Archetype.Canonical` 接受 `Text`，而这个 given 把它原样传递过去。
++     通过 `import soundness.*` 它就处于作用域中；在总括包之外，请按名称导入它。

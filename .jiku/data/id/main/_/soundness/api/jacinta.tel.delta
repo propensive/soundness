@@ -59,6 +59,15 @@ jiku 2 language
 +       dicatat untuk `locate`; bawaannya tidak mencatat apa pun dan tidak membayar apa pun. Satu
 +       blok dalam memori diurai di tempat; sebuah stream diurai selagi tiba.
 
+@ 0 7 0 11deb900111295530d229cbf1567433d
++         Predikat-predikatnya lebih halus daripada primitif-primitifnya: `.isLong` dan `.isDouble`
++         membedakan dua representasi numerik, `.isBcd` dan `.isSmallBcd` dua representasi yang
++         dikemas, dan `.isNumber` mencakup keempatnya. Accessor memunculkan
++         `Json.Error(NotType(found, expected))` untuk node berjenis salah, dan `Absent` untuk node
++         yang tidak ada. `Json.Ast` juga merupakan `Parse.Format` zephyrine, yang memberinya tipe
++         `Position` dan `Issue` yang dibawa setiap galat penguraian. Parser tingkat rendah dalam
++         `.parse` membangun pohon dari byte; pembacaan biasa melalui `read[Json]`.
+
 @ 0 24 0 0e20afccdb1e5606069605c813290281
 +     entry .name   nama format itu, `JSON`
 +     entry .apply   membungkus nilai mentah yang sudah berada dalam representasi pohon sebagai `Ast`
@@ -86,6 +95,20 @@ jiku 2 language
 +     entry .inspectable   tampilan debug sebuah node: teks ringkasnya, ditandai `ᵃˢᵗ`
 +         Membedakan node polos dari dokumen `Json` yang membungkusnya.
 +     entry .Out   penulis tempat `Json.Printable` atau serializer menulis: teks, atau byte UTF-8
+
+@ 0 11 0 198d071688edc9d713a2c537e205c3fb
++           `Parse.Format.Position` milik JSON: `#line` dan `#column` berbasis 1; `#span` adalah rentang
++           berbasis 0. `Parse.Error` membawa satu posisi untuk kesalahannya, dan
++           `json.locate(pointer)` mengembalikan satu posisi untuk nilai dalam dokumen yang
++           dilacak, yang mencakup seluruh nilai.
++       entry #line   baris berbasis 1
++       entry #column   kolom berbasis 1
++       entry #offset   offset karakter dari awal input, jika diketahui
++       entry #length   panjang teks nilai itu, jika diketahui
++       entry #describe   posisi sebagai teks: `line 2, column 3`
++       entry #span   rentang berbasis 0 dari nilai itu
++     entry .Issue   apa yang dapat salah pada teks JSON: alasan-alasan yang dibawa `Parse.Error`
++         Setiap case memiliki pesan, melalui `#describe`: `EmptyInput` (_the input was empty_),
 
 @ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
 +   entry .NumberMode   apa yang terjadi pada angka JSON yang terlalu panjang untuk jalur cepat parser

@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 8 0 0e994b42f446c46f1a8068b93e9c5420
++         一个 `Parse.Format.Position`，它的 `Span` 处于偏移量模式（即表达式中的字符索引，因为 XPath 没有行），且长度为零，因为解析器是在一个点上而不是在一个范围上发现错误的。
++         `xp"…"` 插值器把它映射回源文件中的一个插入符位置。
++     entry .at   位于某个字符偏移量处的位置，作为零长度的跨度
++     entry #span   跨度，处于偏移量模式，长度为零
++     entry #describe   作为文本的位置：`character 7`，或 `an unknown position`
++   entry .Axis   XPath 1.0 的十三个轴，每个都有自己的关键字
+
+@ 0 11 0 185747d842867e6c1c3aa34f2306a0c6
++         `UnexpectedCharacter`、`UnterminatedLiteral`、`UnknownAxis`（不是十三个轴之一）、`ExpectedNodeTest`、`ExpectedExpression`、`ExpectedCloseParen`、`ExpectedCloseBracket`、`UnexpectedEnd` 和 `UnexpectedToken`。
++         每一个都是带有 `describe` 消息的 `Parse.Format.Issue`；位置是解析器发现它时所在的 `XPath.Position`。
++     entry #describe   作为消息的问题，例如 _the string literal is not terminated_
++   entry #expression   表达式树；未给出时为一个空的绝对路径 `/`
++   entry #scope   绑定路径的名称测试所用前缀的 `Xml.Scope`
++       默认为 `Xml.Scope.xml`，它只绑定保留的 `xml` 前缀。
++       带前缀的名称测试在其前缀于此绑定时按解析后的名称匹配，否则按原始标注匹配。
++   entry #in   同一个路径，其前缀被重新绑定到另一个作用域

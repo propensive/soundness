@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 11 0 018a5680e45f939d1349dd19e337c6d0
++   entry #fullClass   hata sınıfının tam nitelikli adı, bölümleri olarak
++   entry #className   hata sınıfının yalın adı
++   entry #component   sınıf adının ilk bölümü: onu tanımlayan kütüphane
++       Sınıfın tam nitelikli adının ilk bölümü; bir Soundness hatası için bu, üst düzey pakettir.
++       Bir yığın izi, hatanın nereden geldiğini söylemek için onu hatanın sınıfıyla birlikte
++       adlandırır; hiçbir iletinin önüne eklenmez.
++   entry #errorCode   metin olarak kod, `↯/s.25.1` ya da `↯/s.25.1.2`; numarasız bir hata için boş
++   entry #colourCode   ANSI renkleriyle `↯/s.25.1.2` olarak kod; numarasız bir hata için boş
++   entry #labelled   kodu önek olarak eklenmiş ileti: `↯/s.25.1.2 message`
++       Hatanın numarası yoksa yalnızca ileti. Bir hata derleme hatasına dönüştüğünde
++       `Tactic.Halt`'in bildirdiği budur.
+
+@ 0 2 0 1eeaa7f8b159517c10d45aeb22289d6c
++     `contingency`'den gelen `Tactic.Halt`, bildirilen bir `Error`'u onun `labelled` iletisinin `halt`'ına
++     dönüştürür; böylece çalışma zamanında hata bildiren bir ayrıştırıcı aynı hatayı derleme zamanında bildirir.

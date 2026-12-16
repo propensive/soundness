@@ -31,6 +31,8 @@ jiku 2 language
 
 % 0 1 0 1e2e637ec21b47330c1f2af10273408f
 
+% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
+
 @ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
 +   entry .Circle   создаёт `Ellipse` с равными радиусами: `<circle>`
 +     detail
@@ -74,3 +76,11 @@ jiku 2 language
 +     entry #offset   где на градиенте лежит точка остановки, от `0.0` до `1.0`
 +     entry #color   цвет
 +     entry #chromatic   экземпляр `Chromatic` для типа цвета, захваченный при конструировании
+
+% 0 1 0 031749472f72ae93052a180a7d46a2c3
+
+% 0 1 0 158513f4f1642e8501fc97d92efc7755
+
+@ 0 2 0 0fca1c8b7891541e1c5e252726916611
++   entry .Sweep   направление дуги: `Clockwise` или `Counterclockwise`
++       Флаг направления `Stroke.ArcTo` и `Stroke.Arc`: `Clockwise` — это флаг sweep `1` в SVG.

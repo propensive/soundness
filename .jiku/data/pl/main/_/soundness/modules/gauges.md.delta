@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0ec956feb7bc18b30dbe417a995d726b
++ Kolor to niezależny wybór. `Gaugeable.Palette` nazywa swoje kolory według *roli*, więc jeden wzór
++ rysuje się w dowolnej palecie:

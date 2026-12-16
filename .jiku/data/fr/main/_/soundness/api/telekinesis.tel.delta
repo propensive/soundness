@@ -22,6 +22,42 @@ jiku 2 language
 +     - `telekinesis.wasi` — `httpBackends.wasiHttp`, un backend sur `wasi:http` pour un composant
 +       Wasm, `WasiHttpServer` pour servir depuis un tel composant, et `wasiApis.wasiHttpApi`.
 
+@ 0 3 0 06336f856060425815536805d9230451
++     detail
++         `Http.emptyBody()` est le `Stream[Data] over Credit` qui ne contient rien, construit à
++         nouveau à chaque appel afin qu'un `Stream.Source` de corps de requête qui le renvoie puisse
++         être rematérialisé (pour une redirection, ou pour la journalisation), comme l'exige le
++         contrat de `Stream.Source`.
+
+% 0 1 0 1f06bc8de34e93ca022b90d19b5869d5
+
+@ 0 7 0 05fb0a12b766720019cb435add62ded6
++     detail
++         Une énumération à trois cas. `Flowing(source: Stream.Source[Data]^)` est un corps produit à la
++         demande par un `Stream.Source`, qui peut produire un flux neuf à chaque sollicitation (un corps
++         de requête peut être envoyé plus d'une fois, après une redirection) ou, pour une réponse
++         lue sur une connexion active, prêter à nouveau un flux unique qui reprend là où le
++         dernier lecteur s'est arrêté. `Fixed(data)` est un corps dont les octets sont déjà
++         disponibles, et `Empty` n'en a aucun. Un corps `Fixed` ou `Empty` est pur ; un corps
++         `Flowing` conserve ce que sa source capture.
+
+@ 0 6 0 182658d725538e2e00a05d6236139749
++     detail
++         Une requête telle que le client l'envoie et que le serveur la reçoit. Elle est
++         construite directement (`Http.Request(method, version, host, target, headers, body)`, le
++         corps étant un `Stream.Source[Data]` qui produit un flux neuf à chaque appel) ou analysée sur
++         une connexion avec `.parse`. Les macros `fetch` et `submit` en construisent une à partir
++         d'une URL et de ses arguments d'en-tête nommés.
+
+@ 0 1 0 17fac9028bf3220213c85204c0b9ef2a
++     entry #body
++       info
++           le corps sous forme de `Stream.Source[Data]` : appelez-le pour obtenir un flux neuf
+
+% 1 1 0 09209421ea6dc7d000fab852e410ab4f
+
+% 1 1 0 1009ab0a9699c5080db5008e1e919897
+
 @ 0 3 0 0b96cc78725a1947041db3a231c9d743
 +       `Connection#fetch` fait tout cela pour une `Http.Request`, et `Http2.FrameReader` et
 +       `Hpack#decode` en sont l'inverse du côté de la réception. Le server push n'est pas pris en
@@ -164,3 +200,14 @@ jiku 2 language
 +           décodeur parcourt linéairement la table à chaque bit ; il est donc correct plutôt que
 +           rapide.
 +
+
+@ 0 7 0 1b8019202ee4469a16fea79fd40d1cfb
++     detail
++         `PseudoHeaders.requestOf(headerBlock, body)` : `:method` et `:path` deviennent la
++         méthode et la cible, `:authority` devient l'hôte (tout port étant retiré, comme pour un
++         en-tête `Host` HTTP/1.1), les autres pseudo-en-têtes sont abandonnés, et les champs
++         restants deviennent les en-têtes de la requête ; la version est 2.0. Le corps est un
++         `Stream.Source[Data]` dont la requête prend possession, généralement une source sur les trames
++         `DATA` entrantes du flux. Nécessite une `Tactic[Http2.Error]`, levée avec une raison
++         `Protocol` pour un bloc dépourvu de `:authority`, de `:path` ou de `:method`, ou dont
++         l'`:authority` n'est pas un hôte. L'inverse de `.request` pour le rôle serveur.

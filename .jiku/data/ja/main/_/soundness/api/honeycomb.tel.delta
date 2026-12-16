@@ -1,0 +1,52 @@
+jiku 2 language
+
+@ 0 33 0 05a71eecc698268e06e2d1be3acc15a6
++         透過的な要素（`<a>`、`<ins>`、`<del>`、`<map>`、`<object>` など）はコンテンツモデルを親から受け継ぐので、`<li>` を置けない `<div>` には `A(Li("x"))` も置けない。
++         `Html.Transparent#apply` は子のラベルを結果の `Topic` として記録するので、`A(Li("x"))` は `Html.Element of "li"` であり、ちょうど `<li>` が受け入れられる場所で受け入れられる。
++     entry #apply   子を与えた要素。そのトピックは子のラベルになる
++   entry .name   `Parse.Error` が報告する形式の名前 `HTML`
++       `Html` は `zephyrine.Parse.Format` なので、パースの失敗は _the HTML was not valid at
++       line 1, column 23 because the content ended while the tag `<ul>` was left open_ と表示される。
++   entry .text   テキストの内容が受け入れられる場所で、`Text` を `Html of "#text"` に変換する
++       `P(t"Hello")` や `h"<p>$name</p>"` が、フレージングコンテンツの要素の子が期待される場所で `Text` を取れるようにする `Conversion` である。結果は `Html.Text` であり、そのトピック `"#text"` は `Phrasing` の一員である。
++       内容から `"#text"` を除く `<ul>` はそれを拒否する。
++   entry .string   テキストの内容が受け入れられる場所で、`String` を `Html of "#text"` に変換する
++       文字列リテラルのための `Html.text` である：`P("Hello world")`。
++   entry .conversion3   `content` がラベルを含むとき、`Html of label` を `Html of content` に拡大する
++       `Html of "li"` を、`Html of "li" | "#text"` や `Html of Flow` が期待される場所に置けるようにする `Conversion` である。ラベルはより広いユニオンの一員でなければならない。
++   entry .comment   `Html.Comment` を任意のコンテンツ型の HTML に変換する
++       コメントはどこにでも現れうるので、すべてのコンテンツ型について `Html of content` に変換される。
++   entry .string2   `String` を外来のテキスト `Html of "#foreign"` に変換する
++       `Html.Element.foreign` が構築するような、外来のコンテンツ（SVG、MathML）の中の文字データである：`Html.Element.foreign(t"mi", attributes, "π")`。
++   entry .renderable   任意の `Renderable in content` な値を、それが描画する HTML に変換する
++       `List[Text] is Renderable in "li"` がスコープにあれば、`List[Text]` は `Html of "li"` が受け入れられる場所（`Ul(items)`、`h"<ol>$items</ol>"`）で、それに変換される。受け入れられない場所では変換されない。
++   entry .sequences   HTML への変換を `List` の上に持ち上げる：`List[nodal]` から `List[html]` へ
++       `Conversion[nodal, html]` があれば、`List[nodal]` の各要素を変換するので、テキストや描画可能な値のリストは、HTML のリストが期待される場所で HTML のリストになる。
++   entry .Issue   パーサーが見つけた誤り：HTML から生じた `Parse.Error` の中にある理由
+
+@ 0 16 0 0690d832c594f49411166b3e9ae56fe1
++         `zephyrine.Parse.Format.Issue` の列挙型であり、各ケースは `describe` メッセージを持ち、厳格な読み取りが発生させる `Parse.Error(Html, position, issue)` の中に `Html.Position` とともに運ばれる。
++         ケースは次のとおりである。`BadInsertion`（_a value cannot be inserted into HTML at this point_。どの値も入らない位置にある `h"…"` の置換）、`ExpectedMore`（_the content ended prematurely_）、`UnexpectedDoctype`、`BadDocument`（_the document did not contain a single root tag_。`load[Html]` から）、`InvalidCdata`（_CDATA content is only permitted in foreign namespaces_）、`InvalidTag(name)`（_`<name>` is not a valid tag_）、`InvalidTagStart(prefix)`、`DuplicateAttribute(name)`、`InadmissibleTag(name,
++         parent)`（_`<name>` cannot be a child of `<parent>`_）、`OnlyWhitespace(char)`（空白モードの要素が空白だけを受け入れる位置にある文字）、`Unexpected(char)`、`UnknownEntity(name)`（_the entity `&name` is not defined_）、`ForbiddenUnquoted(char)`（引用符で囲まない属性値で禁止されている文字）、`MismatchedTag(open, close)`、`UnopenedTag(close)`、`Incomplete(tag)`（_the content ended while the tag `<tag>` was left open_）、`UnknownAttribute(name)`、`UnknownAttributeStart(name)`、そして `InvalidAttributeUse(attribute, element)`（_the attribute `name` cannot be used on the tag `<tag>`_）である。
+
+@ 0 22 0 1fe23882d0b25f3f08c311ea030e619a
++         HTML のパースにおける `zephyrine.Parse.Format.Position` である。
++         `line` と `column` は `Ordinal` であり（したがって `line.n1` は 1 始まりの番号）、`offset` と `length`（範囲がわかっているエラーと、`document.locate` が返すすべての位置に存在する）はソースの先頭から char を数える。
++         行と列はコードポイントを数えるので、非 ASCII 文字は一列である。長さは char を数える。
++         エラーとともに報告される列は、次に読まれる文字の列である。
++     entry #line   `Ordinal` としての行
++     entry #column   コードポイントを数える、`Ordinal` としての行内の列
++     entry #offset   わかっていれば、ソースの先頭からの char のオフセット
++     entry #length   わかっていれば、char 単位の範囲
++     entry #describe   `Parse.Error` が報告する形の `line 2, column 8`
++     entry #span   行モードの `Span` としての位置
++   entry .PositionIndex   追跡を有効にした `load[Html]` が文書に保持する、ソース上の位置の記録
++       要素と属性ごとに一つずつある記述子の凍結済みの配列に対する不透明型であり、パースの後に完成した木を辿って構築される。HTML の木の構築は、祖先を推論し、誤った場所にある表の内容を移し替え、書式要素を再構築することでノードを並べ替えるので、位置をソースの順序で出力することはできない。
++       これは `parsing.trackPositions` のもとでだけ生成され、`Html.Provenance#positionIndex` に保持され、`Html.positionable` を通して `document.locate(path)` が読む。それ自身の公開メンバーはない。
++       パーサーが推論した要素は、それを促したトークンの位置から始まり、属性の位置を持たない。
++   entry .Provenance   `Document[Html]` のメタデータ：パースに使った DOM と、その位置のインデックス
+
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
+
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++       entry .showable   値を小文字の名前として描画する

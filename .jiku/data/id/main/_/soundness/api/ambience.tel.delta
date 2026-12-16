@@ -1,0 +1,224 @@
+jiku 2 language
+
+@ 0 9 0 01013528350ac8441fa09b9840605676
++     Setiap sumber adalah trait kecil: sebuah `Environment` menjawab nama variabel dengan teksnya
++     yang opsional, sebuah `System` menjawab nama properti, serta `WorkingDirectory` dan
++     `TemporaryDirectory` masing-masing menyebut satu direktori. Metode yang membaca dari salah satu
++     sumber itu menerimanya sebagai parameter `using`, sehingga ketergantungannya pada lingkungan
++     sekitarnya terlihat dalam signature-nya, dan sebuah tes, sandbox, atau daemon yang melayani
++     banyak shell dapat menyediakan sumber yang berbeda. Pembacaan bersifat bertipe: variabel
++     dibaca sebagai anggota `Environment` (`Environment.editor[Text]`, di mana nama camel-case
++     menjadi `EDITOR`), properti sebagai path anggota bertitik dari `System.properties`
++     (`System.properties.user.home[Text]()`), dan masing-masing didekode ke tipe yang diminta,
++     dengan memunculkan `Environment.Error` atau `System.Property.Error` bila nilainya tidak ditetapkan.
+
+% 0 1 0 164e1479f60a83a10dbb550e509843b4
+
+@ 0 8 0 1a3d60359dc266bc0ea0bea2ecae3fd5
++       Objek pendampingnya adalah cara membaca sebuah variabel. `Environment.editor[Text]` membaca
++       `EDITOR`: nama anggota dalam camel case menjadi nama variabel konvensional dalam
++       upper-snake-case (`xdgConfigHome` adalah `XDG_CONFIG_HOME`), dan argumen tipe menyatakan
++       tipe tujuan dekode nilainya, melalui instans `Environment.Variable` untuk nama dan tipe tersebut.
++       Objek pendamping `Environment.Variable` memiliki instans untuk variabel-variabel terkenal (`home`,
++       `path`, `shell`, variabel XDG) yang bertipe path, `columns` sebagai `Int`, dan fallback
++       generik untuk nama apa pun sebagai `Text` atau sebagai tipe apa pun yang `Decodable in Text`.
++       Nama yang bukan identifier valid, atau yang hanya diketahui pada waktu eksekusi, dibaca
++       dengan `Environment[Text](t"NAME")`.
+
+% 0 1 0 140a588921c01bed09f9bfec5f17f867
+
+@ 0 20 0 073b5c58d21ae31313848e2fd32dd248
++   entry .apply   membaca variabel menurut nama waktu eksekusinya, didekode ke tipe yang diminta
++       `Environment[Text](t"HOME")` membaca variabel yang dinamai oleh teks itu, melalui instans
++       `Environment.Variable[Label, T]` untuk tipe tersebut (`Text`, atau tipe apa pun yang
++       `Decodable in Text`), dan memunculkan `Environment.Error` jika variabel itu tidak
++       didefinisikan. Bentuk ini memerlukan `Environment` dalam cakupan. Inilah bentuk untuk nama
++       yang baru diketahui pada waktu eksekusi atau yang bukan identifier; variabel yang terkenal
++       lebih sederhana dibaca melalui akses anggota, `Environment.home[Text]`.
++   entry .selectDynamic   bentuk akses anggota: `Environment.xdgConfigHome[Text]` membaca `XDG_CONFIG_HOME`
++       Identifier apa pun adalah anggota `Environment`: nama camel-case diterjemahkan menjadi
++       upper-snake-case (`xdgConfigHome` menjadi `XDG_CONFIG_HOME`, `term` menjadi `TERM`) oleh
++       `defaultName` milik instans `Environment.Variable`, variabel dibaca dari `Environment` dalam cakupan,
++       dan teksnya didekode oleh instans untuk nama dan argumen tipe tersebut. `Environment.Error`
++       dimunculkan, melalui `Tactic` dalam cakupan, bila variabel itu tidak didefinisikan. Argumen
++       tipe biasanya diperlukan: `Environment.home[Text]`, atau `Environment.home[Path on Linux]`
++       di mana instans `Environment.Variable.home` membaca path dari tipe apa pun yang
++       `Instantiable across Paths from Text`.
++   entry .provided   sebuah `Environment` dari `Environment.Provider` apa pun dalam cakupan
++       Sebuah given di objek pendamping, sehingga tidak memerlukan impor: di mana pun sebuah
++       `Provider` — seperti invokasi CLI, yang membawa environment tempat ia dipanggil — menjadi
++       given, sebuah `Environment` dapat di-summon secara langsung.
++   entry .Provider   sesuatu yang membawa environment kanonis, seperti invokasi CLI
+
+@ 0 6 0 19ac3cbb7eec910d156f48dc9dd5c104
++   entry .Variable   cara satu variabel lingkungan dinamai dan didekode, menurut label camel-case-nya
++     detail
++         `Environment.Variable[alias, T]` adalah typeclass di balik `Environment.alias[T]`: untuk label seperti
++         `"xdgConfigHome"` ia mengetahui nama asli variabel (`#defaultName`, yaitu `#name` jika
++         instans menimpanya dan selain itu label dalam upper-snake-case) dan cara `#read` teksnya
++         sebagai `T`.
+
+@ 0 9 0 0234ef1dfb87adc3028e2f190fafd7a7
++         Objek pendamping memiliki instans untuk variabel-variabel terkenal, masing-masing dengan
++         labelnya sebagai kunci: `home`, `mail`, `shell`, `oldpwd`, `windowid`, `editor`, `pager`,
++         `manpager`, `sshAuthSock`, `xdgDataHome`, `xdgConfigHome`, `xdgBinHome`, `xdgStateHome`,
++         `xdgCacheHome`, dan `xdgRuntimeDir` membaca satu path dari tipe apa pun yang
++         `Instantiable across Paths from Text`; `path`, `xdgDataDirs`, dan `xdgConfigDirs` membaca
++         list path, dipisah pada properti `path.separator` dari `System` dalam cakupan (atau `:` bila
++         properti itu tidak ada); `columns` membaca `Int`; dan `lang`, `display`, serta `term` membaca
++         `Text`. Dari induk `Environment.Protovariable` datang dua fallback untuk label apa pun: `generic`
++         membaca teks apa adanya, dan `decoder` membacanya sebagai tipe apa pun yang
++         `Decodable in Text`.
+
+% 0 5 0 18c678740a82e9820c62b2f36a004254
+
+% 0 4 0 0bb1b08e15791a6803b878ce6755885f
+
+@ 0 31 0 08863e8ecdfe5b590fc97a26c89bcca0
++         Sebuah program dapat mendeklarasikan instansnya sendiri untuk sebuah variabel, sebagai given
++         `Environment.Variable["myVar", MyType]`, dan `Environment.myVar[MyType]` membacanya.
++     refer ambience.Environment
++     refer ambience.Environment.Protovariable
++     entry .path   `PATH`, sebagai list path yang dipisah pada pemisah path platform
++         Memerlukan `System` untuk properti `path.separator`, dengan `:` sebagai fallback.
++     entry .xdgDataDirs   `XDG_DATA_DIRS`, sebagai list path
++     entry .xdgConfigDirs   `XDG_CONFIG_DIRS`, sebagai list path
++     entry .xdgDataHome   `XDG_DATA_HOME`, sebagai path
++     entry .xdgConfigHome   `XDG_CONFIG_HOME`, sebagai path
++     entry .xdgBinHome   `XDG_BIN_HOME`, sebagai path
++     entry .xdgStateHome   `XDG_STATE_HOME`, sebagai path
++     entry .xdgCacheHome   `XDG_CACHE_HOME`, sebagai path
++     entry .xdgRuntimeDir   `XDG_RUNTIME_DIR`, sebagai path
++     entry .home   `HOME`, sebagai path
++     entry .mail   `MAIL`, sebagai path
++     entry .shell   `SHELL`, sebagai path
++     entry .oldpwd   `OLDPWD`, sebagai path
++     entry .windowid   `WINDOWID`, sebagai path
++     entry .editor   `EDITOR`, sebagai path
++     entry .pager   `PAGER`, sebagai path
++     entry .manpager   `MANPAGER`, sebagai path
++     entry .sshAuthSock   `SSH_AUTH_SOCK`, sebagai path
++     entry .columns   `COLUMNS`, sebagai `Int`
++     entry .lang   `LANG`, sebagai teks
++     entry .display   `DISPLAY`, sebagai teks
++     entry .term   `TERM`, sebagai teks
++     entry #defaultName   nama asli variabel: `#name` jika ditetapkan, selain itu label dalam upper-snake-case
++         `"xdgDataHome"` menjadi `XDG_DATA_HOME` dan `"term"` menjadi `TERM`.
++     entry #name   nama variabel eksplisit, menimpa nama turunan; `Unset` secara bawaan
++     entry #read   mendekode teks variabel ke tipe milik instans
+
+@ 0 9 0 166cf7c7ba39a533010ede4c52e3e312
++   entry .Protovariable   instans `Environment.Variable` fallback untuk label apa pun: sebagai teks, atau sebagai tipe apa pun yang dapat didekode
++     detail
++         Induk dari objek pendamping `Environment.Variable`, yang memuat dua instans yang berlaku untuk setiap
++         label, dengan prioritas lebih rendah daripada instans bernama di `Environment.Variable` itu sendiri:
++         sehingga `Environment.anything[Text]` membaca variabel apa pun sebagai teks, dan
++         `Environment.anything[Int]` mendekodenya dengan instans `Int is Decodable in Text`. Biasanya
++         tidak dirujuk secara langsung.
++     entry #generic   variabel apa pun, sebagai teks mentahnya
++     entry #decoder   variabel apa pun, didekode ke tipe yang `Decodable in Text`
+
+@ 0 7 0 0a1a20614b4d5286191f5fcf7a224c06
++       Properti dibaca melalui `.properties`, dengan nama bertitik yang ditulis sebagai path anggota
++       yang diakhiri sebuah aplikasi yang argumen tipenya menyatakan tipe tujuan dekode nilainya:
++       `System.properties.user.home[Text]()`, `System.properties.file.separator[Char]()`. Instans
++       `System.Property` di objek pendamping mengetahui tipe properti-properti standar (`java.home` dan
++       `user.home` sebagai path, `os.arch` sebagai `Architecture`, `java.class.version` sebagai
++       `Int`), dan properti lain apa pun dibaca sebagai `Text` atau sebagai tipe apa pun yang
++       `Decodable in Text`. Properti yang tidak didefinisikan memunculkan `System.Property.Error`.
+
+% 0 1 0 177527058cccd7cb1ffcc1302e3b247a
+
+@ 0 4 0 0070470d4ca239110f0f1ffe9c302a1e
++         `System.properties.a.b.c[T]()` membaca properti `a.b.c`: setiap akses anggota memperluas
++         sebuah `System.Property.Access` dengan satu segmen lagi, dan aplikasi terakhir membaca properti
++         dari `System` dalam cakupan melalui instans `System.Property` untuk nama dan tipe tersebut.
++         `System.properties[T](t"a.b.c")` membaca properti menurut nama waktu eksekusinya.
+
+@ 0 6 0 1894e886231bcdd703b36f0643d8df10
++     entry .apply   membaca properti menurut nama waktu eksekusinya, didekode ke tipe yang diminta
++         Memerlukan `System`, dan instans `System.Property` untuk tipe tersebut: `Text`, atau tipe apa pun
++         yang `Decodable in Text`. Memunculkan `System.Property.Error` jika properti itu tidak
++         didefinisikan.
++     entry .selectDynamic   memulai nama properti bertitik: `System.properties.user` adalah `System.Property.Access["user"]`
++   entry #apply   nilai sebuah properti menurut nama, atau `Unset` jika tidak didefinisikan
++       Satu-satunya metode abstrak, berupa teks mentah. Pembacaan bertipe memanggil metode ini lalu
++       mendekode hasilnya.
+
+@ 0 13 0 17d15028cf7cf92713aa77270414d22d
++   entry .Property   cara satu properti sistem, menurut nama bertitiknya, didekode ke sebuah tipe
++     detail
++         `name is System.Property of T` adalah typeclass di balik `System.properties.<name>[T]()`: untuk nama
++         properti literal, ia mengetahui cara `#read` teks opsional itu sebagai `T`, dan apa yang harus
++         dilakukan bila properti itu tidak ada. Objek pendamping memiliki instans untuk properti JVM
++         standar, sehingga masing-masing dibaca sebagai tipe alaminya: `java.home`, `user.home`, dan
++         `user.dir` sebagai path dari tipe apa pun yang `Instantiable across Paths from Text`;
++         `file.separator` dan `path.separator` sebagai `Char`; `os.arch` sebagai `Architecture`;
++         `java.class.version` sebagai `Int` (`65` untuk Java 21); serta `java.version`,
++         `java.vendor`, `java.vendor.url`, `java.runtime.version`, `line.separator`, `user.name`,
++         `os.name`, dan `os.version` sebagai `Text`. Properti lain apa pun dibaca sebagai `Text`
++         (`.generic`) atau sebagai tipe apa pun yang `Decodable in Text` (`.decoder`), masing-masing
++         memunculkan `System.Property.Error` melalui `Tactic` dalam cakupan jika tidak didefinisikan.
+
+@ 0 3 0 1b5d4232256739a200f1798d8125573b
++         Instans standar bertipe tetap panik alih-alih memunculkan galat pada properti yang hilang,
++         karena JVM selalu mendefinisikannya; instans generik, serta `javaRuntimeVersion` dan
++         `javaClassVersion`, memerlukan `Tactic[System.Property.Error]`.
+
+% 0 5 0 09dde1dd796deddd1ee27c5619d60faa
+
+% 0 4 0 002d7f567c2f732b1eb5f19cb0c83f14
+
+@ 0 44 0 0cf27626a2313f7e0c7046b11d69aa3c
++         Nama properti yang merupakan kata kunci Scala, seperti `class` dalam `java.class.path`,
++         ditulis di dalam backtick.
++     refer ambience.System
++     entry .apply   membuat instans `System.Property` dari sebuah fungsi atas teks properti
++         `System.Property[name, T](text => …)` adalah instans yang mendekode properti yang terdefinisi dengan
++         fungsi itu dan panik jika properti itu tidak terdefinisi; dengan cara inilah instans bertipe
++         tetap di objek pendamping ditulis, dan dengan cara ini pula sebuah program mendeklarasikan
++         tipe propertinya sendiri.
++     entry .generic   properti apa pun, sebagai teks mentahnya; memunculkan `System.Property.Error` jika tidak terdefinisi
++     entry .decoder   properti apa pun, didekode ke tipe yang `Decodable in Text`; memunculkan `System.Property.Error` jika tidak terdefinisi
++     entry .javaHome   `java.home`, sebagai path dari tipe apa pun
++     entry .javaVersion   `java.version`, sebagai teks
++     entry .javaVendor   `java.vendor`, sebagai teks
++     entry .javaVendorUrl   `java.vendor.url`, sebagai teks
++     entry .javaRuntimeVersion   `java.runtime.version`, sebagai teks (`21.0.2+13-LTS`); memunculkan `System.Property.Error` jika tidak terdefinisi
++     entry .javaClassVersion   `java.class.version`, sebagai versi mayor berkas kelas (`65` untuk Java 21)
++         Properti ini berupa bilangan desimal seperti `65.0`; bagian bulatnya yang diinginkan.
++         Memunculkan `System.Property.Error` jika properti itu tidak terdefinisi atau tidak dapat diurai.
++     entry .fileSeparator   `file.separator`, sebagai `Char`
++     entry .pathSeparator   `path.separator`, sebagai `Char`
++     entry .lineSeparator   `line.separator`, sebagai teks
++     entry .userName   `user.name`, sebagai teks
++     entry .userHome   `user.home`, sebagai path dari tipe apa pun
++     entry .userDir   `user.dir`, sebagai path dari tipe apa pun
++     entry .osName   `os.name`, sebagai teks; `System.os` mendekodenya sebagai `Os`
++     entry .osVersion   `os.version`, sebagai teks
++     entry .osArch   `os.arch`, sebagai `Architecture`
++     entry .Access   nama properti bertitik yang baru sebagian ditulis, diperluas melalui akses anggota dan dibaca melalui aplikasi
++       detail
++           `System.properties.user` adalah `System.Property.Access["user"]`; `.home` memperluasnya menjadi
++           `System.Property.Access["user.home"]`, dan `[Text]()` membacanya. Nama itu dibawa dalam tipe,
++           sehingga instans `System.Property` dipilih menurut nama bertitik lengkap pada waktu kompilasi.
++       entry #selectDynamic   memperluas nama dengan satu segmen bertitik
++       entry #applyDynamic   memperluas nama dengan satu segmen dan membaca properti dalam satu langkah
++       entry #property   nama properti bertitik yang telah ditulis sejauh ini, sebagai string
++       entry #apply   membaca properti yang disebut namanya dari `System` dalam cakupan, didekode ke argumen tipe
++     entry .Error   dimunculkan ketika properti yang dibaca tidak didefinisikan
++       detail
++           Galat `↯/s.62.1`: _the system property `property` was not defined_. Dimunculkan oleh
++           instans `generic` dan `decoder`, serta oleh `javaRuntimeVersion` dan `javaClassVersion`,
++           melalui `Tactic[System.Property.Error]` dalam cakupan; juga oleh pustaka lain yang membaca
++           properti yang dibutuhkannya, seperti `LocalClasspath` yang membaca `path.separator`.
++       entry #property   nama bertitik dari properti yang tidak didefinisikan
++     entry #read   mendekode teks opsional sebuah properti, dengan namanya, ke tipe milik instans
++     entry #Self   nama properti, sebagai tipe string literal
+
+@ 0 5 0 17f6b139d2c8f20105a427726baf27f9
++   entry .javaBaseSystem   properti JVM, dari `java.lang.System.getProperty`
++   entry .emptySystem   sistem yang tidak mendefinisikan properti apa pun
++       Untuk tes yang tidak boleh bergantung pada JVM tempat ia berjalan: setiap pembacaan bernilai
++       `Unset`, sehingga setiap pembacaan bertipe memunculkan `System.Property.Error` atau, untuk properti
++       standar bertipe tetap, panik.

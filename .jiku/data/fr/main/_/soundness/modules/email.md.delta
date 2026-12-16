@@ -1,0 +1,18 @@
+jiku 2 language
+
+% 0 7 0 1b55b42809e8ea9204b118b90226a9ef
+
+% 0 1 0 18a91a7b5020f87c02059468056b99bb
+
+@ 0 3 0 04188ecbbcc2c1d60e7f0b101ea0b233
++ Le résultat de `send` est ce que renvoie le coursier, ici un `Text`. Un document HTML s'envoie de la
++ même façon, comme message HTML. Un coursier qui ne parvient pas à distribuer peut lever une
++ `Email.Courier.Error`, qui nomme l'expéditeur, le destinataire et l'objet en cause.
+
+@ 0 6 0 064820050f35d1531ec3816e9fce0cbf
++ Le coursier est le mécanisme de distribution, et il est fourni sous forme de [given]. Aucun n'est
++ proposé : un service de distribution se branche en implémentant le trait `Email.Courier`, comme le fait
++ `Herald` ci-dessus, sans toucher au code qui compose les messages. Le trait a une méthode, `send`,
++ qui reçoit l'e-mail sous la forme d'un document dont les métadonnées sont son `Email.Envelope`, et un
++ membre de type, `Result`, qui est ce que renvoie `send` : un accusé de réception portant
++ l'identifiant du message auprès du service, par exemple, ou `Unit`.

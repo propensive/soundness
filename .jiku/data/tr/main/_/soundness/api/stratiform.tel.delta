@@ -240,6 +240,203 @@ jiku 2 language
 +         Gösterilecek bir girdi yoktur; bu yüzden hata, ağaç yolundaki çözümlenemeyen bir işaretçi gibi
 +         hiçbir aralık taşımaz.
 
+@ 0 11 0 1285968c458c53bc12094a975bfc05d2
++ entry .bintel   bir şemanın yönlendirmesiyle BinTEL gövde baytları olarak bir belge, öğe ya da değer
++     Üç genişletme. `tel.bintel(schema)` belgeye şemaya göre tür atar
++     (`Tel.Type.assign`) ve sonucu kodlar; `element.bintel(schema)` zaten türlenmiş bir
++     `Tel.Element`'i kodlar; `value.bintel` ise `Tel.Encodable` ve `Tels.Schematic` örneği olan bir değeri,
++     türünden türetilen şema altında, bir BinTEL gövdesinin hiçbir zaman gömmediği bir iç adla
++     kodlar; böylece şemayı aynı türden türeten bir çözücü yerleşim konusunda
++     uzlaşır. Her birinin, bildirilmiş kodlaması olan bir skaleri kodeğinin baytları olarak yazan,
++     `Tel.Codec.Bindings` alan bir aşırı yüklemesi vardır. Gövde, TEL §7.1'in yalnızca belge kökünden
++     ibarettir — sihirli sayı da imza da yoktur — ve `valueHash`'in karmasını aldığı şey budur;
++     `bintelDocument` ve `Bintel.frame` bunu kendi kendini çerçeveleyen bir belgeye dönüştürür. Uymayan bir belge için
++     `Tel.Error`, bir kodlama hatası için `Bintel.Error` bildirir.
+
+@ 0 5 0 1e2a03b734915dc703a359e0477e7405
++       `Tels2` karışımı, bir türün şemasını türettiği `Tels.Schematic` given'larını —
++       `text`, `int`, `optional`, `list`, `map`, `schematic`, … — ve bunları bir şemada
++       birleştiren `tels` metodunu katar. `Tels` bunları miras alır; böylece bunlar companion'ın
++       örtük kapsamındadır ve türetilmiş bir şema `soundness.*` dışında hiçbir içe aktarma
++       gerektirmez.
+
+% 0 1 0 16752046cd6f9b15143fdc8405f0bcdd
+
+@ 0 1 0 0c99a83604d70a3e04da14b7c3a1975d
++   entry .Schematic   `Schematic`'in TEL inceltmesi: alan düzeyinde kutupluluk ve tanımlarla bir türün şeması
+
+% 1 1 0 19a6396ba4717ba8103bc49487cc92c7
+
+@ 0 11 0 04079b00e04b8f1314130969c5c14c72
++         `Schematic over Tels.Type` bir türün şemasının nasıl temsil edildiğini söyler; `Tels.Schematic`
++         ise TEL'in tür yerine alan üzerinde kaydettiğini — `#polarity` ve
++         `#repeatable`; böylece bir `Optional` alanı `Loose`, bir `List` alanı tekrarlanabilir olur —
++         ve bir türün şemanın ad alanına kattığını ekler: `#identities`'i, kendisinin ve başvurduğu türlerin bildirdiği
++         `#definitions` ve `#layers` ve kendi türündeki bir üyenin bildirildiği
++         `#fieldType` (bir çarpım için kaydına bir başvuru, çünkü bir şema tanımları adlandırır ve
++         struct'ları asla iç içe koymaz). `Tels.tels` bunları kök türün örneğinden
++         toplar; `Tels` companion'ındaki given'lar (`Tels.text`,
++         `Tels.optional`, `Tels.list`, `Tels.schematic`, …) örnekleri sağlar ve bir tür elle bir tane
++         yazarak, `() => Tels.Scalar(Array(t"identifier"))`, nasıl türetileceğini
++         kısıtlayabilir.
+
+@ 0 5 0 16285687c939232a1a16c22f1689f517
++         Tanımlar companion'ın `.Naming`'i tarafından, türün adına değil `.Identity`'sine göre
++         anahtarlanarak adlandırılır: kökten ulaşılan başka bir tür aynı adı paylaşmadıkça bir tür
++         basit adını korur; paylaşıyorsa gruptaki her biri, onları ayırt eden en sığ derinliğe kadar
++         kapsayan türleriyle nitelenir; böylece bir ad yalnızca şemanın hangi türlere ulaştığına bağlıdır,
++         onlara hangi sırayla ulaştığına asla bağlı değildir.
+
+% 0 1 0 003a0b4eefe359ac05a7b900c316ccae
+
+@ 0 4 0 1fbc09165c2e9bf40060b47c4df88b4c
++     entry .Definitions   bir türün kattığı record ve select tanımları
++       entry #records   record tanımları, önce çarpımın kendisininki
++       entry #selects   select tanımları, önce toplamın kendisininki
++     entry .Identity   türetilmiş bir tanımın kimliği: bir türün basit adı ve kapsayan adları
+
+% 1 1 0 0ee16c18cbe9c0c60bb045222eaaf046
+
+@ 0 11 0 16e3c735fa734c2803485e5aa943c89d
++           `enclosing`, türü çevreleyen paketleri, nesneleri ve sınıfları, en içteki önce olmak üzere,
++           derleyicinin ürettiği `$` sonekleri ayıklanmış olarak listeler. Ad yerine türe göre anahtarlama,
++           birkaç yoldan ulaşılan tek bir türü yine tanırken `Phrase.Code`'u `Element.Code`'dan
++           ayırt eden şeydir.
++       entry #name   türün basit adı
++       entry #enclosing   kapsayan kapsamların adları, en içteki önce
++       entry #qualified   en içteki `depth - 1` kapsayan adla nitelenmiş ad
++           Her kapsayan ad, ASCII harf ve rakamlarını büyük harfle başlatılmış olarak bir
++           `TypeName`'in parçası olarak katar: derinlik 2'de `Phrase.Code` için `PhraseCode`, derinlik 3'te `PkgPhraseCode`.
++           Anonim bir kapsam hiçbir şey katmaz.
++     entry .Naming   ulaştığı her kimlik verildiğinde bir şemanın tanımlarının nasıl adlandırıldığı
+
+% 1 1 0 13034f4b918646101ee9234320e044ac
+
+@ 0 41 0 113c8b484508433b00edd3122e4e69ae
++           `Naming(identities)` ile kurulur: basit adları çakışan türler gruplanır ve her
++           grup, adlar ayrışana ya da değişmeyi bırakana dek artan derinlikte nitelenir (`Identity#qualified`).
++           Buna rağmen çakışan adlar `#ambiguous`'tur ve `Tels.tels`, iki türü sessizce
++           tek bir tanıma indirgemek yerine şemayı (E210)
++           reddeder.
++       entry .simple   her tür basit adıyla
++       entry .apply   yalnızca çakışan grupları niteleyerek bir kimlik listesinin adlandırması
++       entry #apply   bir tanımın adı, kimliğine göre
++       entry #ambiguous   iki ayrı türün nitelemeden sonra hâlâ paylaştığı adlar
++     entry .schemaOf   bir adlandırma altında, bir `Tels.Schematic` olabilen ya da olmayan bir `Schematic`'ten bir üyenin şeması
++         Düz bir `Schematic`'in aktaracağı bir adlandırması yoktur; bu yüzden `schema()`'sı olduğu gibi kullanılır.
++     entry .fieldTypeOf   bir adlandırma altında bir üyenin bildirildiği tür
++     entry .identitiesOf   bir üyenin şematiğinin kattığı kimlikler; düz bir `Schematic` için hiçbiri
++     entry .definitionsOf   bir üyenin şematiğinin kattığı tanımlar; düz bir `Schematic` için hiçbiri
++     entry .layersOf   bir üyenin şematiğinin kattığı katmanlar; düz bir `Schematic` için hiçbiri
++     entry .merge   birkaç alanın ya da iç içe kaydın kattığı aynı adlı katmanlar, tek bir katmanda birleştirilir
++         İlk görünme sırasıyla. Bindirme üyeleri ve doğrulayıcılar, kayıtlar ve skalerler
++         art arda eklenir; aynı adlı select'ler, birkaç üye üzerinden ulaşılan bir toplamın dışlamalarını
++         her birini bir kez katacak biçimde birleştirilir.
++     entry .distinct   her adın ilk tanımı
++     entry #Transport   şema temsili: `Tels.Type`
++     entry #polarity   bu türdeki bir alanın zorunluluk ekseni kutupluluğu; geçersiz kılınmadıkça `Implicit`
++         `Optional[T]` ve koleksiyonlar için `Loose`. Varsayılan olarak `Tight` yerine `Implicit`;
++         böylece türetilmiş bir şemanın karması, yazarının yazacağı, `required` bayrağı içermeyen şemanınkiyle
++         aynı olur.
++     entry #repeatable   bu türdeki bir alanın tekrarlanabilirlik ekseni kutupluluğu; koleksiyonlar için `Loose`
++     entry #schema   tanımları bir `Naming` ile adlandırılmış olarak türün şeması
++         Bağımsız değişkensiz `schema()` her tanımı, çakışma içermeyen bir şemanın yaptığı gibi basit adıyla
++         adlandırır; `schema(naming)` ise `Tels.tels`'in çağırdığıdır.
++     entry #fieldType   bu türdeki bir üyenin bildirildiği tür
++         Bir skaler ya da bayrak için şemanın kendisi; bir çarpım için kaydedilmiş kayda giden bir `Tels.Reference`;
++         bir toplam için `<Sum>Value` sarmalayıcı kaydına bir başvuru.
++     entry #selectDefinitions   bir toplamın kattığı select tanımları; skalerler ve çarpımlar için boş
++     entry #identities   bu türün ve başvurduğu türlerin kattığı her tanım kimliği
++         `seen`, özyinelemeli bir tür üzerinden özyinelemeyi keser. `Tels.tels` hepsini
++         birlikte adlandırır; böylece basit adı aynı olan iki tür, herhangi biri kurulmadan önce ayırt edilir.
++     entry #definitions   bu türün ve başvurduğu türlerin kattığı her tanım, bir adlandırma altında
++     entry #layers   bir çarpımın `@assign` alanlarının oluşturduğu katmanlar, iç içe bir kaydın kattığı biçimde
++         Her katman kaydı, grupladığı alanlarla inceltir; bir toplam ise `@retract` durumlarının adlandırdığı
++         katmanları katar; her biri o durumları dışlayan, toplamın adını taşıyan bir select'tir.
++     entry #rootLayers   kök belgenin kattığı biçimde aynı katmanlar: kendi alanları bindirmede
+
+@ 0 1 0 09e1c168599a695c0b7c4c1f32220139
++   entry .Derivation   `Tels.schematic`'in ardındaki `Derivable`: çarpımlardan kayıtlara, toplamlardan select'lere
+
+% 1 1 0 040c4357da7b2bda1734f4dbaeb09804
+
+% 2 1 0 003f2c77ca78957e134f75b4aaae7daf
+
+@ 0 10 0 1916a67ed183d4ce0a7fac4a8c2d6a19
++         Doğrudan kullanım için değildir: `Tels.schematic`'in işi devrettiği türetme yeri. `conjunction`
++         bir çarpımı, `schema()`'sı katmansız alanlarının struct'ı, `fieldType`'ı kaydına
++         bir başvuru olan ve `@assign` ek açıklamalı alanları katmanlar oluşturan bir `Tels.Schematic` olarak
++         türetir; `disjunction` ise bir toplamı, durumlarından oluşan adlandırılmış bir select olarak türetir;
++         `@retract` ek açıklamaları durumları dışlayan katmanlar oluşturur ve bir üye konumunda kullanılmak üzere
++         bir `<Sum>Value` sarmalayıcı kaydı vardır. Alan anahtar sözcükleri kebab-case etiketlerdir ya da
++         onların `@name`'idir. Üyeler tembel kurulur; böylece özyinelemeli bir tür kendi örneğini
++         celbedebilir.
++     entry .conjunction   bir çarpım türünün `Tels.Schematic`'ini türetir
++     entry .disjunction   bir toplam türünün `Tels.Schematic`'ini türetir
+
+@ 0 46 0 0c3a3303e5ed8f5412d85c5965d0b7bd
++       Given'larının `Tels.Type`'ın örtük kapsamında olması için `Tels` companion'ına karıştırılır;
++       doğrudan kullanım için değildir. `Tels` üyelerini miras alır; bunlara `Tels.tels` vb.
++       olarak erişilir: `encoded`, `text`, `string`, `int`, `long`,
++       `double`, `boolean`, `optional`, `list`, `set`, `sequence`, `map` ve `schematic` given'ları ve
++       `tels` metodu.
++   entry #encoded   bildirilmiş bir BinTEL kodlaması olan bir türün şemasını türetir
++       `Tel.Encoded[name]` ile işaretlenmiş bir tür, `encoding`'i `name` olan bir skaler olarak türetilir; böylece
++       AST ve aşamalı BinTEL yolları, yapısı gereği aktarım biçimi konusunda uzlaşır. `Tels`
++       companion'ı aracılığıyla örtük kapsamdadır.
++   entry #text   `Text` kısıtsız bir skaler olarak türetilir
++   entry #string   `String` kısıtsız bir skaler olarak türetilir
++   entry #int   `Int` kısıtsız bir skaler olarak türetilir
++   entry #long   `Long` kısıtsız bir skaler olarak türetilir
++   entry #double   `Double` kısıtsız bir skaler olarak türetilir
++   entry #boolean   `Boolean`, `true` ya da `false` tutan kısıtsız bir skaler olarak türetilir
++       Bir `Boolean` alanı bir `Flag` değil, bir skalerdir: belge `active true` yazar ve
++       yalın bir anahtar sözcük bir değer değildir.
++   entry #optional   bir `Optional[T]` alanı, zorunluluk kutupluluğu `Loose` olan `T` şeması olarak türetilir
++       Alan `optional` olarak yazılır; tanımları, katmanları ve kimlikleri `T`'ninkilerdir.
++   entry #list   bir `List[T]` alanı, `T` şemasının tekrarlanabilir, isteğe bağlı bir alanı olarak türetilir
++       TEL bir alanı bir koleksiyona sarmak yerine tekrarlar: `item 1`, `item 2`, `item 3`,
++       `optional repeatable` olarak bildirilen tek bir `item` üyesinin üç geçişidir.
++   entry #set   bir `Set[T]` alanı, `T` şemasının tekrarlanabilir, isteğe bağlı bir alanı olarak türetilir
++   entry #sequence   bir `Sequence[T]` alanı, `T` şemasının tekrarlanabilir, isteğe bağlı bir alanı olarak türetilir
++   entry #map   bir `Map[K, V]` alanı, `key` ve `value` içeren tekrarlanabilir `entries` olarak türetilir
++       `entries` struct'ı satır içidir — başvurulacak kendi kaydı yoktur —; bu yüzden `Map` alanı olan
++       bir şema belgelere tür atar ama `Tels.Renderer` tarafından işlenemez
++       (`InlineStruct`), karması alınamaz ve imzalanamaz.
++   entry #schematic   herhangi bir çarpım ya da toplam türün şemasını `Tels.Derivation` aracılığıyla türetir
++       Bir case class alanlarından oluşan bir kayıt olarak türetilir; her anahtar sözcük alanın kebab-case
++       adıdır (ya da `@name`'i), `Optional` ve koleksiyon alanları `#optional`
++       ve `#list`'in dediği gibi gevşetilir, `@assign(layer)` alanları katmanlarda gruplanır. Bir enum ya da sealed
++       trait, durumlarından oluşan bir select olarak türetilir; `@retract(layer)` durumları adlandırılan
++       katman tarafından dışlanır; bir alan bir select'e doğrudan başvuramadığından (E217), bir üye konumundaki
++       toplama, onun tek bir `select`'ini tutan `<Sum>Value` adlı bir kayıt aracılığıyla
++       ulaşılır.
++   entry #tels   bir türün şemasını bir araya getirir: `Tels.tels[T](name)`
++       Türün ve başvurduğu türlerin kattığı her tanımın kimliklerini toplar, onları adlandırır —
++       kökten ulaşılan başka bir tür aynı adı paylaşmadıkça bir tür basit adını korur; paylaşıyorsa her biri
++       kapsayan türleriyle nitelenir (`Phrase.Code`
++       ve `Element.Code`, `PhraseCode` ve `ElementCode` olur), ayrışana dek derinleşerek —,
++       her kayıt ve select'i bir kez kaydeder, `@assign` ve `@retract` katmanlarını oluşturur ve
++       `Tels.Validation`'ın taban denetimlerini çalıştırır. `Tel.Error` bildirir: iki tür nitelemeyle
++       ayırt edilemediğinde `DuplicateDefinition` (E210) ve taban denetimlerinin bulduğu her şey.
++       Kök türün kendi kaydı yalnızca bir üye ona başvurduğunda kaydedilir;
++       bu da özyinelemeli durumdur.
+
+@ 0 13 0 1790692dbe54be271a80f7088423f486
++       `decode(data, schema, codecs, checkCanonical = false)`, kodlanmış bir skalerin baytlarını
++       `Tel.Codec.Bindings` üzerinden okur: ad çözümlenmediğinde ya da hiçbir bağlama yapılandırılmamışsa
++       `CodecUnresolved` (B13), kodek baytları reddettiğinde `CodecDecodeFailed` (B14),
++       `checkCanonical` ile de çözülmüş metni yeniden kodlamak baytları yeniden üretmediğinde
++       `CodecNoncanonical` (B15).
++   entry .read   şemayı türden türeterek BinTEL gövde baytlarından doğrudan türlü bir değere
++       `Bintel.read[Person](bytes)`, `person.bintel` işleminin tersidir: şemayı
++       `Tels.tels[Person](t"root")` ile türetir, gövdenin kodunu bu şema altında çözer, ağacı bir `Tel` olarak sunar
++       ve bunu türün `Tel.Decodable` örneğiyle çözer. Türün bir `Tels.Schematic` örneğine (her
++       case class ve mühürlü toplam türü bir tane türetir), çağrının da baytlar için bir `Tactic[Bintel.Error]` ve
++       değerler için bir `Tactic[Tel.Error]` örneğine ihtiyacı vardır; değerler alışılmış `Foci` üzerinden birikir.
++       `Tel.Codec.Bindings` ve `checkCanonical` alan aşırı yükleme, kodlanmış skalerleri
++       `.decode` gibi bağlama üzerinden okur.
+
 @ 0 72 0 1114d90cfe4ad48907931e57797846a9
 +       Bir görüntü her zaman birleştirilmiş şemasını imzasıyla birlikte taşır; mühürlü bir görüntü
 +       ayrıca belgenin değer karma değerini taşır ve gövdesinin ve başlığının özetlerini taşıyabilir. Bir
@@ -314,6 +511,27 @@ jiku 2 language
 +     entry #reserve   yazmak için açılmış bir görüntüyü o kadar baytlık yedeği olacak biçimde genişletir
 +   entry .Row   yerinde okunan tek bir kayıt: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
 
+@ 0 19 0 16e786cd823143c9073ebd78414a0496
++       Doğrudan kullanım için değildir: object, makroların kararlı bir yuvası olsun diye vardır. (`Tel` türünün
++       companion nesnesi olan `object
++       Tel` aynı kaynak dosyada bildirilir ve `Tel` altında belgelenir.)
++   entry .identityOf   `Tels.Schematic.Identity` ardındaki makro: bir türün basit adı ve onu çevreleyen kapsamlar, en içteki önce
++       Türetilmiş bir şemada aynı basit ada sahip iki türün nasıl ayırt edildiği ve iki kez ulaşılan
++       bir türün nasıl tanındığı.
++   entry .assignments   bir çarpım türünün `@assign(layer)` ek açıklamalarını `(field, layer)` çiftleri olarak okur
++       Katman, `object name extends
++       Tel.Layer("name")` olarak bildirilmiş tekil object'iyle adlandırılmalıdır; başka her şey argümanda bir derleme hatasıdır.
++   entry .retractions   bir toplam türünün `@retract(layer)` ek açıklamalarını `(case, layer)` çiftleri olarak okur
++   entry .telp   `telp"…"` ardındaki makro: değişmezi `Telp.parse` ile ayrıştırır ve imleci hatalı bileşene yöneltir
++   entry .interpolator   `tel"…"` ardındaki makro: statik parçaları derleme zamanında ayrıştırır ve boşlukları ekler
++       Yerine koyma, bir bileşiğin atom konumunda desteklenir (`tel"name $percy"`); bir
++       ayrıştırma başarısızlığının aralığı değişmezin içine geri eşlenir.
++   entry .extractor   `tel"…"` örüntüsünün ardındaki makro: boşlukları yakalama yerleri olan, derleme zamanında işlenen bir örüntü
++   entry .matchDocument   çıkarıcının eklediği çalışma zamanı eşleyicisi: girdi eşleşirse, belge sırasıyla yakalananlar
++   entry .stagedParsable   `Tel.Parsable.staged` ardındaki makro: bir case class için monomorfik bir ayrıştırıcı
++       Tek parametre listeli, üst düzey ya da bir object içinde yer alan bir case class gerektirir; hiçbir `@name`
++       ek açıklaması anahtar sözcükleri yeniden adlandıramıyorsa bunlar paketlenmiş sözcük karşılaştırmalarına derlenir.
+
 @ 0 5 0 07b67c1f19a302ea10c02cd463a8e8b1
 +       `Inlinable.parsable[T]`, bir case class ya da mühürlü bir toplam türü için derleme zamanında monomorfik bir `T is Tel.Parsable`
 +       üretir; `Tel.Parsable.staged` gibidir, ama
@@ -322,3 +540,18 @@ jiku 2 language
 +       dizileri ve birleştirilmiş ayrıştırıcılar arasında bağdaştırıcı atlamaları olmadan.
 
 % 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43
+
+@ 0 13 0 1352e733004bb1ec1cad2a2a0b7048e8
++   entry .apply   bir `Duplex` değerini `inbound` ve `outbound` ileti türleri için çerçeveler
++       `Framed[Reply, Request](duplex)` iki şemayı `Tels.tels` ile türetir; bu yüzden iki türün de
++       bir `Tels.Schematic`, `inbound` türünün bir `Tel.Decodable`, `outbound` türünün de bir `Tel.Encodable` örneğine ihtiyacı vardır.
++       Gelen iletilerin yineleyicisi bağlantı çerçevelendiğinde değil, ilk çekmede açılır; bu yüzden
++       çerçeveleme, henüz hiçbir şey göndermemiş bir eşi beklerken hiçbir zaman bloke olmaz.
++   entry #send   bir iletiyi BinTEL olarak kodlar ve uzunluk önekli tek bir çerçeve olarak gönderir
++       Yazmalar bir muteks ile sıralanır: hat üzerinde iç içe geçmiş iki iletinin çerçeveleri
++       okunamaz olurdu ve `Duplex.send` bunu çağırana bırakır.
++   entry #messages   gelen iletiler, bir kez açılan ve sonrasında geri verilen tek bir yineleyici olarak
++       `Duplex` sözleşmesi tek bir okuyucu öngörür; bu yüzden her çağrıda aynı yineleyici döndürülür;
++       onu çekmek her çerçevenin kodunu gelen ileti şeması altında çözer. Herhangi biri okunmadan önce gönderilen
++       iletiler sırayla gelir ve yineleyici eş kapandığında biter.
++   entry #close   alttaki dupleks bağlantıyı kapatır

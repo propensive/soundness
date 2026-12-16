@@ -1,8 +1,8 @@
 jiku 2 language
 
-@ 0 26 0 1e6fcf8195b509de1b766afdbdb736cb
+@ 0 26 0 15e4f78e21648aee01e3090f02a1ac6d
 +     - `anthology.core` — o vocabulário: `Compiler`, `Compiler.Process`, `Compiler.Notice`,
-+       `Importance`, `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`,
++       `Compiler.Importance`, `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`,
 +       `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`, `Toolchain`, `EntryPoint`, `Link`, `Link.Event`,
 +       `Toolchain.Triple`, `NirPlugin` e os dois nós sem arestas `Component` e `WasmObject`.
 +       Só JVM (ele precisa do classpath do hellenism).
@@ -32,6 +32,15 @@ jiku 2 language
 +       keystore.
 +     - `anthology.oci` — `OciImage`, `ociEdges`, `ociOptions` e `OciConfiguration`: um
 +       componente WASI embrulhado como artefato OCI Wasm.
+
+@ 0 7 0 0d0af014c4f47187018f2e6472698d5d
++     Todo componente é só JVM, e tudo é exportado para o guarda-chuva `soundness`, exceto dois
++     nomes que colidiriam ali: `anthology.Js` e `anthology.Wasm` (os `Js` e `Wasm` do
++     guarda-chuva são os do xenophile, as interfaces de funções estrangeiras para JavaScript e
++     Wasm). Sob `import soundness.*`, esses dois são escritos totalmente qualificados,
++     `anthology.Js(anthology.Js.Module.Es)`. Os objetos de opções `scalacOptions` e
++     `kotlincOptions` são espelhados como pacotes do guarda-chuva, de modo que
++     `scalacOptions.experimental` se lê da mesma forma a partir de qualquer um dos dois.
 
 @ 0 7 0 07aff7a933059c890ec2b6652c3c1909
 +     Os valores contextuais de que uma compilação precisa são um `System`
@@ -65,15 +74,49 @@ jiku 2 language
 +         capture.
 +   entry .Progress   um sinal de progresso: a fração concluída e o estágio atual do compilador
 
-@ 0 5 0 1f38506655cc355e0845ee82be7ba0b5
+@ 0 4 0 1f40cf98bc84820609ffa60c1bd9af9d
++   entry .Importance   o nível de um diagnóstico: `Info`, `Warning` ou `Error`
++       Ordenada como os próprios níveis do compilador Scala (seu ordinal é o do compilador), de
++       modo que um aviso conta como erro quando sua importância é `Compiler.Importance.Error`.
++       `Link.Error.Reason .CompilationFailed` conta seus erros da mesma forma:
+
+% 0 1 0 1f0b19eea5dcfb850aca57b49dfc3444
+
+@ 2 0 0 1abafcaa45b3ef301db9a30127e134d4
++
+
+@ 0 5 0 1d651b35f76ed58e088303d37600bd6c
++ entry .ProgrammingLanguage   as linguagens de origem, como os nós de origem de um toolchain: `Scala`, `Java`, `Kotlin`
++     Um `Artifact.Source` por linguagem para a qual a biblioteca tem um compilador, com ids
++     `scala`, `java` e `kotlin`: o nó em que fica um `Deliverable.Sources`, a partir do qual
++     `scalacEdges`, `javacEdges` e `kotlincEdges` levam aos universos que cada compilador pode
++     emitir. `Artifact.source(t"scala")` é o mesmo nó que `ProgrammingLanguage.Scala`.
+
+% 0 1 0 11902ce2b50dcc690e96cb96c9f7c62d
+
+@ 0 5 0 0aaf491e66b3994a0ce04260cb24419c
 +       Todo nó de um `Toolchain` é um `Artifact`, em um de três níveis: um `.Source` como
-+       `anthology.Language.Scala`, que os compiladores consomem; um `.Ir` como um
++       `ProgrammingLanguage.Scala`, que os compiladores consomem; um `.Ir` como um
 +       `Toolchain.Universe`, que contém conteúdo de mundo aberto, anterior à linkagem, no qual as
 +       bibliotecas se compõem; ou uma `.Application` como `Artifact.Jar` ou `Apk`, um formato
 +       fechado que um host executa. As ferramentas consomem qualquer formato, mas só produzem um
 +       `Ir` ou uma `Application` — `Toolchain.Edge` diz isso em seus tipos.
 
 % 1 1 0 0930caf87b839c0c0ef56e65d1f129dc
+
+@ 0 12 0 12c95e1aa57773c31d7a1ac6890866ad
++   entry .Kind   o nível a que um formato pertence: `Source`, `Ir` ou `Application`
++       O tipo com que um formato é declarado, como dados. Dois formatos só são iguais quando
++       seus tipos o são, então uma origem e uma aplicação podem compartilhar um nome.
++   entry .Source   o nível dos formatos que os compiladores consomem: uma linguagem de origem
++       `kind` é fixado em `Kind.Source`. As origens embutidas são os casos de
++       `ProgrammingLanguage`; `Artifact.source(id)` declara outra.
++   entry .Ir   o nível das representações intermediárias: classfiles, `.sjsir`, `.nir`, componentes
++       `kind` é fixado em `Kind.Ir`. As representações intermediárias embutidas são os
++       `Toolchain.Universe`s que uma compilação Scala emite, mais os `Component` e `WasmObject`
++       sem arestas; `Artifact.ir(id)` declara outra.
++   entry .Application   o nível dos formatos fechados que um host executa: um JAR, um APK, um bundle, um binário
++       `kind` é fixado em `Kind.Application`. As aplicações embutidas são `Artifact.Jar`,
 
 % 1 1 0 115b2c26ba48460918ae5c8571c73b94
 
@@ -175,6 +218,11 @@ jiku 2 language
 +         _starting linking_, _the linker reported: `message`_ e _linked output written to
 +         `path`_.
 
+@ 0 1 0 018272c75921524406164e888703cde1
++ entry .scalacEdges   as arestas de compilação Scala de um toolchain: de `ProgrammingLanguage.Scala` a cada universo
+
+% 0 1 0 07579802919c051600f29bfe91356146
+
 @ 0 6 0 193b37724b2475ee106a1fe8311cc17f
 +       A ferramenta, chamada `scalac`, cria o diretório de saída, repassa os
 +       `Compiler.Event`s do compilador para o canal `Link.Event` do toolchain e mapeia o
@@ -183,12 +231,27 @@ jiku 2 language
 +       ser configurado ou aguardado, `CompilerUnusable(t"scalac")`. O given `Scalac` recebe como
 +       destino o universo da aresta, seja qual for aquele para o qual foi declarado.
 
+@ 0 5 0 04f53b35888e993e16b334849917aa53
++   entry .classfile   a aresta de `ProgrammingLanguage.Scala` a `Toolchain.Universe.Classfile`, que conduz o `Scalac` dado
++   entry .sjsir   a aresta de `ProgrammingLanguage.Scala` a `Toolchain.Universe.Sjsir`, que acrescenta `-scalajs`
++   entry .nir   a aresta de `ProgrammingLanguage.Scala` a `Toolchain.Universe.Nir`; precisa de um given `NirPlugin`
++       O NIR é emitido pelo plugin de compilador do Scala Native, de modo que esta aresta só
++       existe mediante evidência da localização do plugin, que fornece sua flag `-Xplugin:`.
+
+@ 0 1 0 08917b4aa90e491319691388786b7924
++ entry .javacEdges   a aresta de compilação Java de um toolchain: de `ProgrammingLanguage.Java` a `Toolchain.Universe.Classfile`
+
 @ 0 5 0 160e4a58fc22969b0fb14d5fe25b3cb9
 +       `javacEdges(javac)` é uma lista de uma única aresta que carrega o `Javac` que conduz. A
 +       ferramenta, chamada `javac`, cria o diretório de saída, repassa os eventos do compilador
 +       para o canal `Link.Event` do toolchain e mapeia uma falha para `Link.Error` com motivo
 +       `CompilationFailed(notices)`, um crash para `CompilerCrash` e um compilador que não pode
 +       ser configurado para `CompilerUnusable(t"javac")`.
+
+% 0 1 0 1b53222e55982cb60084d86e9f7ac4df
+
+@ 0 1 0 1fef88db8effd1e90b7f82c36cad4778
++ entry .kotlincEdges   a aresta de compilação Kotlin de um toolchain: de `ProgrammingLanguage.Kotlin` a `Toolchain.Universe.Classfile`
 
 @ 0 8 0 071af27435c3d840093088c31ab3117a
 +       `sjsEdges()` registra quatro arestas a partir de `Toolchain.Universe.Sjsir`: para `anthology.Js`

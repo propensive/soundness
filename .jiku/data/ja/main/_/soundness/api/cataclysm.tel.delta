@@ -70,3 +70,11 @@ jiku 2 language
 +       二つのオーバーロードがある。
 +       `check(property: Css.Property, value)` はプロパティのパースされた文法を使い、`check(grammar: Css.Syntax, value)` は任意の文法を使う。
 +       どちらも `Tactic[Css.Error]` を必要とし、エラーが発生するのは値のテキストをトークン化できない場合（閉じられていない文字列）だけである。
+
+% 10 1 0 154e1d697ae909bc1fb0a53245c44e8d
+
+% 10 1 0 08f79e7e489536700295b441ed93ec1a
+
+% 10 1 0 1cdcff7363f7397b1fec708d3f0d5c95
+
+% 0 1 0 11359972151d51731cbec51fb9d81074

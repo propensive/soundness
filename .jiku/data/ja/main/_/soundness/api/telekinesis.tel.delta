@@ -8,6 +8,77 @@ jiku 2 language
 +     - `telekinesis.http2` — HTTP/2 の層（JVM のみ）。`Connection`、`Stream`、`Frame`、`Event`、`Error` を持つ `Http2`、`Hpack` と `Hpack.Huffman` のコーデック、`Http2.FrameReader` と `PseudoHeaders`、`Http.Session` の実装、そして URL の上でセッションを開く `httpUrlSessional` given（`url.session: session ?=> …`）。それぞれに専用のページがある。
 +     - `telekinesis.wasi` — `httpBackends.wasiHttp`（Wasm コンポーネントのための `wasi:http` の上のバックエンド）、そこから配信するための `WasiHttpServer`、そして `wasiApis.wasiHttpApi`。
 
+@ 0 24 0 0944da5064ef72c409a78561425516af
++         列挙型が名前を付けていないコードには `Status` がない。
++         それに対して `Http.Status.unapply` は `None` であり、そのようなコードを運ぶレスポンスは `Http.Response.Error` でパースに失敗する。
++     entry .unapply   コードに対応するステータス：`Int` に対する `case Http.Status(status) =>`
++         `Http.Status.unapply(200)` は `Some(Http.Ok)` であり、列挙型が名前を付けていないコードは `None` である。
++     entry .communicable   ステータスをメッセージとして描画する：`404 (Not Found)`
++     entry .Category   ステータスの五つの分類。情報、成功、リダイレクト、クライアントエラー、サーバーエラー
++         `Informational` (1xx)、`Successful` (2xx)、`Redirection` (3xx)、`ClientError` (4xx)、`ServerError` (5xx) である。
++         `Http.Status#category` はステータスの分類を返す。
++         これは `Receivable` が本文を読む前に検査するものであり、`Http.Client` がレスポンスを記録するレベルを決めるものである。
++     entry #code   数値のコード、`200`
++     entry #description   理由句、`OK`
++     entry #category   最初の桁から決まる、ステータスの `Http.Status.Category`
++     entry #apply   `Http.Ok(headers, body)`：このステータスを持つレスポンス
++         与えられたヘッダーと `Http.Body` を持つバージョン `1.1` のレスポンスである。
++         結果は、本文がキャプチャするものを何であれ保持する。
++   entry .Category   `Http` にエクスポートされた `Http.Status.Category`
++       `Http.Status.Category` と同じ列挙型であり、`Http.Status` のメンバーのエクスポートを通して `Http.Category` として届く。
++   entry .emptyBody   新しく作られた、最初から空のリクエスト本文のストリーム
++       `Http.emptyBody()` は何も入っていない `Stream[Data] over Credit` である。
++       呼ぶたびに新しく作られるので、これを返すリクエスト本文の `Stream.Source` は、`Stream.Source` の契約が求めるとおりに（リダイレクトやログのために）再び実体化できる。
+
+% 0 1 0 1f06bc8de34e93ca022b90d19b5869d5
+
+@ 0 6 0 1c46e51132c073421d04abbd520d85b3
++         三つのケースを持つ列挙型である。
++         `Flowing(source: Stream.Source[Data]^)` は `Stream.Source` が要求に応じて生み出す本文である。
++         `Stream.Source` は、求められるたびに新しいストリームを作ることも（リクエストの本文はリダイレクトの後に複数回送られることがある）、生きた接続から読むレスポンスの場合には、前の読み手が止めたところから再開する単一のストリームを再び貸し出すこともできる。
++         `Fixed(data)` はバイトがすでに手元にある本文であり、`Empty` は本文がない。
++         `Fixed` や `Empty` の本文は純粋であり、`Flowing` の本文はスプリングがキャプチャするものを保持する。
+
+@ 0 5 0 090531a93405f6701959afa85553efa4
++         クライアントが送り、サーバーが受け取るリクエストである。
++         直接組み立てる（`Http.Request(method, version, host, target, headers, body)`。本文は呼ぶたびに新しいストリームを作る `Stream.Source[Data]`）か、`.parse` で接続からパースする。
++         `fetch` と `submit` のマクロは、URL とその名前付きのヘッダー引数からリクエストを組み立てる。
+
+@ 0 33 0 049961386c15d7d7006ba660f0301ebb
++       entry .communicable   各理由をメッセージとして描画する
++       entry #reason   `Http.Request.Error.Reason`
++     entry #method   メソッド
++     entry #version   プロトコルバージョン
++     entry #host   `Host` ヘッダーから得た、リクエストの宛先のホスト
++     entry #target   書かれたとおりのリクエストターゲット。パスと、あればクエリ
++     entry #textHeaders   すべてのヘッダーフィールド、順序どおり、`Http.Header` として
++     entry #body   `Stream.Source[Data]` としての本文。呼ぶと新しいストリームが得られる
++         `request.body()` はストリームを作る（`Tactic[Truncation.Error]` が必要である）。
++         パースされたリクエストでは入力の残りを貸し出すので、一度だけ読むか `memoize` する。
++     entry #request   ハンドラのコンテキスト関数のレシーバのための、リクエストそのもの
++     entry #path   `%` を根とする `Path on Www` としてのターゲットのパス
++         URL のパス型である `Path on Www under %.type` としてデコードされた `location` であり、セグメントを `/` のパターンでマッチできる。
++     entry #on   オリジンを与えたときのリクエストの完全な URL：`request.on(origin)`
++         `Origin["http"]` か `Origin["https"]` に対する `Url[scheme](origin, target)` であり、クライアントが `Http.Event.Send` に記録するものである。
++     entry #query   URL とフォームエンコードされた本文を合わせたクエリパラメーター
++         ターゲットの `?…` の部分の `Query` に、`Content-Type` がそうだと言うときに `application/x-www-form-urlencoded` としてデコードした本文を加えたもの。
++         本文を読むには `Tactic[Truncation.Error]` が必要である。
++         `Parameter` はその一つのフィールドを読む。
++     entry #location   クエリを除いたターゲット：`/path?q=1` からの `/path`
++     entry #headers   名前によるヘッダーへの型付きのアクセス：`request.headers.contentType`
++         動的なセレクターである。
++         `request.headers.accept`、`request.headers.cookie`、`request.headers.contentLength` は、それぞれそのフィールドの値の `List` であり、その名前の `Directive` が宣言する型（`MediaType`、`List[Cookie.Value]`、`Memory`）に、その `Decodable in Text` を通してデコードされる。
++         camelCase の名前はケバブケースのフィールド名に変換される。
++     entry #contentType   `MediaType` としての `Content-Type` ヘッダー、または `Unset`
++     entry #textCookies   名前から値への `Map` としてのリクエストのクッキー
++         `Cookie` ヘッダーからパースされる。
++         `Cookie#apply()` はそのうちの一つをその型にデコードして読む。
++   entry .Backend   一つのリクエストを送り、そのレスポンスを返すトランスポート
+
+% 1 1 0 09209421ea6dc7d000fab852e410ab4f
+
+% 1 1 0 1009ab0a9699c5080db5008e1e919897
+
 @ 0 3 0 0b96cc78725a1947041db3a231c9d743
 +       `Connection#fetch` は `Http.Request` に対してこれをすべて行い、`Http2.FrameReader` と `Hpack#decode` は受信側でその逆を行う。
 +       サーバープッシュはサポートされておらず（クライアントの `SETTINGS` がそれを無効にする）、相手からの `PUSH_PROMISE` は無視される。
@@ -100,3 +171,21 @@ jiku 2 language
 +         ビットを符号表と照らし合わせながらたどり、末尾のパディングを受け入れて捨てる。
 +         `Tactic[Http2.Error]` を必要とし、どの記号にもマッチしない 30 ビットを超える連続や、8 ビット以上であるかすべてが 1 ではないパディングに対しては、理由 `BadHuffman` で発生する。
 +         デコーダーはビットごとに表を線形に走査するので、正しいが速くはない。
+
+@ 0 25 0 0a1e13454a8238b10af36c420f2629e8
++   entry .request   リクエストのヘッダーブロック：四つの疑似ヘッダーの後に、小文字にしたヘッダー
++       `PseudoHeaders.request(request, scheme, authority)`。
++       `Http.Request` はそのスキームも送り先のオーソリティも運ばないので、両方を与える。
++       `:method` はリクエストのメソッドから、`:scheme` は与えたとおり、`:authority` は与えたとおり（ブラウザは既定のポートを省略し、`localhost:443` ではなく `localhost` とする）、`:path` はリクエストのターゲットからとり、その後に名前を小文字にした各ヘッダーが続く。
++       `Http2.Connection#fetch` がこれを呼び出す。
++   entry .response   デコードしたレスポンスのブロックと本文のストリームからの `Http.Response`
++       `PseudoHeaders.response(headerBlock, body)`：`:status` が `Http.Status` を選び、他の疑似ヘッダーは取り除かれ、残りのフィールドがレスポンスのヘッダーになる。本文は、与えたバイトブロックのチェーンの上を流れる `Http.Body` である。
++       ブロックに `:status` がないか、既知のステータスコードでないものがあると、`Protocol` の理由 _missing :status_ を持つ `Http2.Error` を発生させる。
++   entry .requestOf   デコードしたリクエストのブロックと本文のスプリングからの `Http.Request`
++       `PseudoHeaders.requestOf(headerBlock, body)`：`:method` と `:path` はメソッドとターゲットになり、`:authority` はホストになり（HTTP/1.1 の `Host` ヘッダーと同じくポートは取り除かれる）、他の疑似ヘッダーは取り除かれ、残りのフィールドがリクエストのヘッダーになる。バージョンは 2.0 である。
++       本文は、リクエストが所有権を受け取る `Stream.Source[Data]` であり、典型的にはストリームの受信 `DATA` フレームの上のものである。
++       `Tactic[Http2.Error]` を必要とし、`:authority`、`:path`、`:method` を欠くブロックや、`:authority` がホストでないブロックに対して `Protocol` の理由で発生する。
++       サーバーの役割での `.request` の逆である。
++   entry .entries   レスポンスのヘッダーブロック：`:status` が先頭で、その後に小文字にしたヘッダー。接続固有のものは除く
++       `PseudoHeaders.entries(response)`：ステータスコードの数字としての `:status` の後に、小文字にした各ヘッダーが続く。HTTP/2 が禁じているので、`connection`、`keep-alive`、`transfer-encoding`、`upgrade`、`proxy-connection` は取り除かれる。
++       サーバーの役割での `.response` の逆であり、`ServerConnection#sendHeaders` が送るブロックである。

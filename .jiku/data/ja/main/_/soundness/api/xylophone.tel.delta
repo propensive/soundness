@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 8 0 0e994b42f446c46f1a8068b93e9c5420
++         `Span` がオフセットモードでかつ長さゼロである `Parse.Format.Position` である。XPath には行がないので式への文字の添字を用い、パーサーは範囲ではなく一点で誤りを検出するので長さはゼロである。
++         `xp"…"` 補間子は、これをソースファイル内のキャレットに対応づけ直す。
++     entry .at   文字オフセットの位置を、長さゼロのスパンとして表したもの
++     entry #span   オフセットモードで長さゼロのスパン
++     entry #describe   テキストとしての位置：`character 7`、または `an unknown position`
++   entry .Axis   XPath 1.0 の十三の軸で、それぞれキーワードを持つ
+
+@ 0 11 0 185747d842867e6c1c3aa34f2306a0c6
++         `UnexpectedCharacter`、`UnterminatedLiteral`、`UnknownAxis`（十三の軸のどれでもない）、`ExpectedNodeTest`、`ExpectedExpression`、`ExpectedCloseParen`、`ExpectedCloseBracket`、`UnexpectedEnd`、`UnexpectedToken` がある。
++         いずれも `describe` メッセージを持つ `Parse.Format.Issue` であり、位置はパーサーがそれを検出した `XPath.Position` である。
++     entry #describe   メッセージとしての問題、_the string literal is not terminated_ など
++   entry #expression   式の木。何も与えられなければ空の絶対パス `/`
++   entry #scope   パスの名前テストが使う接頭辞を束縛する `Xml.Scope`
++       デフォルトは `Xml.Scope.xml` で、予約された `xml` 接頭辞だけを束縛する。
++       接頭辞付きの名前テストは、その接頭辞がここで束縛されていれば解決された名前で、そうでなければ生のラベルで照合する。
++   entry #in   接頭辞を別のスコープに束縛し直した同じパス

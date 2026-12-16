@@ -27,6 +27,9 @@ jiku 2 release
 @ 0 1 0 14904f22ac23f3e01faa62295a70b870
 +         Svg.Group(List(Svg.Rectangle((0, 0), 1, 1), Svg.Circle((0, 0), 1)), id = Svg.Id(t"pair")).in[Xml].show
 
+@ 0 1 0 1eae9e655630c3df1fc8c5c6173f2efd
++         Svg.Lettering((0, 0), t"x", font = Font(Typeface["Menlo"].bold)).font.let(_.face.weight)   // Face.Weight.Bold
+
 @ 0 5 0 00a0aa72b766d24515dd7e31295509a3
 +   entry .Circle   makes an `Ellipse` with equal radii: a `<circle>`
 +     detail
@@ -65,5 +68,15 @@ jiku 2 release
 +     entry #color   the color
 +     entry #chromatic   the color type's `Chromatic` instance, captured at construction
 +
+
+@ 0 1 0 13dde68271081c2a03a0c080d3ce31b8
++             Stroke.ArcTo(10, 10, Angle(0.0), false, Stroke.Sweep.Clockwise, Point(10, 0)),
+
+@ 0 1 0 190997c350639c25183b5b5610166ad7
++   refer savagery.Stroke.Sweep
+
+@ 0 2 0 087dabc951cce6cb1e3d680f127905d9
++   entry .Sweep   an arc's direction: `Clockwise` or `Counterclockwise`
++       The sweep flag of `Stroke.ArcTo` and `Stroke.Arc`: `Clockwise` is SVG's sweep flag `1`.
 
 @ 0 20 0 16396947207b7d5e191235951bae2e88

@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 11 0 18ec833964d24aaf16febae730604a08
++   entry .showable   把 pid 渲染为 `↯` 后跟其数字
++   entry .encodable   把 pid 编码为文本 `↯1234`
++   entry .inspectable   调试渲染，同样是 `↯1234`
++   entry .decodable   从文本中的十进制数读取 pid，否则抛出 `Number.Error`
++       `t"42".as[Pid]` 为 `Pid(42L)`；文本被解析为 `Long`，格式错误的值会通过 `Tactic[Number.Error]` 抛出 `Number.Error(text, Long, Unparseable)`。
++   entry .sshAgentPid   `SSH_AGENT_PID` 环境变量，读取为 `Pid`
++       一个 ambience `Environment.Variable["sshAgentPid", Pid]`，因此（作用域中有 `Environment` 时）`Environment.sshAgentPid` 就是正在运行的 SSH 代理的 pid；如果该变量不是数字，则抛出 `Number.Error`。
++       需要一个 `Tactic[Number.Error]`。
++   entry .Error   当给定 pid 的进程未在运行时抛出

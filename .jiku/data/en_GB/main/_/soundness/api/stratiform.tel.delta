@@ -9,3 +9,9 @@ jiku 2 language
 
 @ 0 1 0 0056e7f45db318ed1d96c4bca33e2692
 +     entry #value   materialises one entry at `indent` as a `Tel`, for a field type which only has a `Tel.Decodable`
+
+@ 0 1 0 1723b68e93a5d46d1392e2d6b8459c12
++           is what tells `Phrase.Code` from `Element.Code` while still recognising one type
+
+@ 0 1 0 031adc896775245a011ac589357e8714
++           Each enclosing name contributes its ASCII letters and digits, capitalised, as part of

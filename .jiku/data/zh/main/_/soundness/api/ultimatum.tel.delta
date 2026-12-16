@@ -9,9 +9,9 @@ jiku 2 language
 +     布局是*响应式*的：`Tui.Fixture` 在每次求解时报告其当前内容所需的大小，因此折行到第二行的编辑器会把它的兄弟窗格往下推，数据发生变化的表格会重新协商它的列，而在表单运行期间被追加内容的 `Tui.Panes` 容器会重新铺排。
 +     从后台任务赋值的 `Tui.Reading` 单元，会使显示它的仪表重新绘制。
 
-@ 0 20 0 10296126a38f045611b5ee4af5d2ea42
+@ 0 20 0 1842c20067f323860ad272742e2d53e7
 +     - `ultimatum.core`：布局模型（`Tui.Pane`、`Tui.Panes`、`Tui.Sizing`、`Tui.Arrangement`、`Tui.Frame`、`Tui.Placement`、`Tui.Region`），DSL（`panel`、`editor`、`menu`、`scrolling`、`stack`、`strip`、`grid`、`border`），驱动器（`conduct`、`layout`、`paint`、`Tui.Form`），绘制面（`Tui.Extent`、`Tui.FlowExtent`、`Tui.Block`、`Tui.Screen`），控件（`Tui.Fixture`、`Tui.Focus`、`Tui.EditorField`、`Tui.MenuField`、`Tui.ScrollFixture`），动画时钟 `Tui.Tick`，以及内联渲染方针 `Tui.Block.Anchoring`、`Tui.Block.Growth` 和 `Tui.Block.Shrink` 及其选择包。
-+     - 同样在 `ultimatum.core` 中的还有各种仪表：旋转指示器、进度条、计量条、迷你图、计数器、计时器和步骤指示器，它们按所显示状态的*类型*选定（`Tui.Fraction`、`Tui.Reckoning`、`Tui.Standing`、`Duration`、`Tui.Countdown`、`Tui.Transfer`、`Tui.Meter`、`Sequence[Double]`、`Sequence[Tui.Step]`，以及它们中任何一个的 `Tui.Captioned` 或 `Optional` 形式），保存在一个 `Tui.Reading` 单元中，在布局中用 `gauge` 显示，在一个代码块执行期间用 `whilst` 显示在光标处，或用 `gaugeLine`/`gaugeRows` 显示为一帧文本。设计由作用域内的 `Gaugeable` given 选定，颜色由 `GaugePalette` 选定，字符集由 `Gauging` 选定，每一项都是独立的导入；它依赖 `aviation` 和 `quantitative` 来表示时长和字节数量，这就是它是一个单独组件的原因。
++     - 同样在 `ultimatum.core` 中的还有各种仪表：旋转指示器、进度条、计量条、迷你图、计数器、计时器和步骤指示器，它们按所显示状态的*类型*选定（`Tui.Fraction`、`Tui.Reckoning`、`Tui.Standing`、`Duration`、`Tui.Countdown`、`Tui.Transfer`、`Tui.Meter`、`Sequence[Double]`、`Sequence[Tui.Step]`，以及它们中任何一个的 `Tui.Captioned` 或 `Optional` 形式），保存在一个 `Tui.Reading` 单元中，在布局中用 `gauge` 显示，在一个代码块执行期间用 `whilst` 显示在光标处，或用 `gaugeLine`/`gaugeRows` 显示为一帧文本。设计由作用域内的 `Gaugeable` given 选定，颜色由 `Gaugeable.Palette` 选定，字符集由 `Gauging` 选定，每一项都是独立的导入；它依赖 `aviation` 和 `quantitative` 来表示时长和字节数量，这就是它是一个单独组件的原因。
 +     - `ultimatum.tables`：`TableFixture` 和 `tabular`，即作为实时窗格的 escritoire `Tabulation`，它在每种宽度下都重新排布自己的列；它是单独的组件，这样就不会把 `escritoire` 强加给核心组件的每个用户。
 
 @ 0 7 0 0458560b04ba69fc1d4198b4566f2915
@@ -139,6 +139,63 @@ jiku 2 language
 +     entry #finish   把光标落到块下方的新行上，并重新显示它
 +         在表单结束时调用，使随后的输出接在渲染出的块之后继续，就像一个已提交的提示符那样。
 +         在 `Anchoring.Fullscreen` 下，它还会离开备用屏幕缓冲区，恢复之前在那里的内容。
+
+@ 0 3 0 1d6a039a4c9816870f0e8740dc28d864
++         每种渲染在 `gaugeGlyphs.asciiGlyphs` 下都有 ASCII 形式（`+`、`x`、`!`、`-`、`.`，标记则为 `-\|/`），每个步骤的颜色来自 `Gaugeable.Palette#colorOf`。
+
+@ 0 9 0 16b3546e128e27f8195cd5df29b4e5b8
++         `meters` 中各 given 背后的引擎，以 `Meter` 为键。
++         计量值不是进度（它既可以上升，也可以下降），因此这些设计标出刻度尺，并通过 `Gaugeable.Palette#severity`，按读数在刻度尺上的位置为它着色。
++         `Battery` 是带有端帽的单元格，末端有一个电极凸起，随着它*耗尽*而变红；`Thermometer` 是一个从底部读起的五行柱，下方有一个液泡；`Needle` 是沿着有标记的刻度尺移动的一个刻痕，身后不留填充；`Bullet` 是位于定性轨道之上的一个量度，轨道上的阴影带表示什么算低、中和高；`Column` 是单个单元格，其方块高度就是读数；而 `Ascii` 是 `[####----]` 形式。
++         它们的高度和宽度都不同，这就是 `Meter` 没有默认设计的原因。
+
+@ 0 5 0 194dd87aaf7f8eb905fab66e7211b3f2
++         `Gradient(stop1, stop2, …)` 根据均匀分布的色标构建渐变，`gradient(0.3)` 在该位置两侧的两个色标之间，在 sRGB 中逐通道插值。
++         重复的色标会使渐变的那一部分变平，`Gaugeable.Palette#severity` 就是这样在开始上升之前，在整个下半部分保持一种颜色的。
++         只有一个色标的渐变在任何位置都返回该色标，空的渐变返回黑色。
+
+% 0 1 0 0f477d8720658f440f5554f06ff5b1d6
+
+@ 0 5 0 0b3ee1919fd7d31a064afd2472a55592
++         除非 `#scaled` 固定了下限和上限，样本按其自身的范围缩放；比其序列更窄的迷你图由 `.decimate` 进行*抽取*（每个单元格显示它所覆盖的样本中的最大值），而从不截断，因为截断后的迷你图看起来像整个序列，实际上只显示最早的样本。
++         每个单元格按其高度通过 `Gaugeable.Palette#lengthwise` 着色。
+
+@ 0 7 0 112097145e632a210b9a06dd804b982e
++         一套词汇同时服务于单单元格的状态标记、清单中的 `Step`，以及调色板中的颜色查找（`Gaugeable.Palette#colorOf`）。
++         作为一种独立的状态，`Standing` 通过一个 `Standing.Marks` 设计绘制为单个字形：伴生对象的默认值是 `standings.tickStanding`（`✓ ✗ ! ‑ ⠋ ·`），`standings` 包中有更粗的、方形的、ASCII 的和文字的形式，按名称导入。
++         每个设计都用其*字形*而不仅仅用颜色来承载结果，因此它在单色终端、重定向的流以及分不清红绿的读者面前依然有效。
+
+@ 0 22 0 02c8559d366048610b7f30ed95f6fe4f
++       entry #succeeded   `Standing.Succeeded` 的字形
++       entry #failed   `Standing.Failed` 的字形
++       entry #warned   `Standing.Warned` 的字形
++       entry #skipped   `Standing.Skipped` 的字形
++       entry #running   `Standing.Running` 的字形
++       entry #pending   `Standing.Pending` 的字形
++       entry #columns   这一组中每个字形的宽度
++       entry #repertoire   能够绘制这些标记的最保守的 `Gaugeable.Glyphs`
++       entry #narrower   这些标记放不下或不被允许时要回退到的标记
++       entry #apply   某种结果的字形
++       entry #fit   回退链中第一组放得下某个宽度且被允许的标记（如果有的话）
++       entry #leastColumns   链中最窄的宽度
++       entry #draw   一种结果，作为着色的字形，填充到某个宽度
++           颜色是该结果的 `Gaugeable.Palette#colorOf`；如果链中没有任何标记放得下该宽度，则得到空白的一行。
++       entry #gaugeable   作为 `Standing is Gaugeable` 的这些标记，非弹性，占一行
++     entry .gaugeable   默认设计 `standings.tickStanding`：几乎通用的勾和叉
++   entry .Step   多阶段过程中一个命名的阶段，带有其结果和一条可选的注释
++       `Step(name, standing, detail = Unset)`。
++       一系列步骤就是一个普通的 `Sequence[Step]`，`processions` given 把它绘制为清单、面包屑、一串珠子、编号的位置或一条色带。
++       `detail`（一个错误、一个制品、一段时长）被携带着，供有空间在步骤旁显示它的设计使用。
+
+@ 0 9 0 1c95da4d3aae3865108bc05076f8f1fc
++     entry #write   以这种样式写成文本的、以秒为单位的时长
++     entry #columns   写出的时长所占的单元格数
++     entry #elapsed   作为 `Duration is Gaugeable` 的这种样式，以调色板的 `muted` 角色绘制
++         经过的时间是参考信息，而不是警告。
++         非弹性，占一行。
++     entry #countdown   作为 `Countdown is Gaugeable` 的这种样式，可选择在时间耗尽时变红
++         `countdown(urgent)`：带 `urgent` 时，数字按在最后一分钟内反向读取的 `Gaugeable.Palette#severity` 着色，因此它会经过警告色，并在接近零时变红；不带时，它以 `caption` 角色绘制。
++   entry .Transfer   已移动的字节数与要移动的字节数之比，以及所用的时间
 
 @ 0 8 0 0e27e30c3d341c560b018f42fbe186fa
 +   entry .BorderStyle   `border` 绘制时使用的六个字形：两条线和四个角
@@ -453,6 +510,8 @@ jiku 2 language
 
 % 0 1 0 122710a8b4c687a10394208dce6b5108
 
+% 1 1 0 03c9fd16b34b043e1d5a3ed6b9a3a041
+
 @ 0 14 0 03a6db1440168c6f05e8b50982779125
 +         仪表借以成为布局可承载的窗格的适配器，由 `gauge` 构建，很少直接点名：`Gaugeable.Fixture(reading)` 在调用处召唤该状态的设计，因此它绘制时所用的调色板、字形和度量都是调用者的。
 +         它有自己的单调时钟，因此系统时钟被调整时旋转指示器不会跳变，在不同时刻启动的两个旋转指示器也保持各自独立的相位。
@@ -463,3 +522,137 @@ jiku 2 language
 +         画布比设计的 `minWidth` 窄时什么也不绘制，而不是绘制残缺的内容；超出画布高度的行会被裁剪。
 +     entry #period   设计的动画周期，以便表单为其所有仪表只设置一个计时器
 +   entry .Row   恰好占一行的设计的基类
+
+@ 0 1 0 0d364b43d166a2911009430167128755
++   entry .Palette   仪表绘制所用的颜色，按角色而非色相命名
+
+% 1 1 0 0ad889e695d6be5207f166cd611355d0
+
+@ 0 5 0 037e5adf4841f70f0d8d4a92762e61a7
++         `Gaugeable.Palette` 按各颜色所扮演的角色为其命名（`#track`、`#fill`、`#leadingEdge`、`#caption`、`#muted`、`#success`、`#warning` 和 `#danger`，以及来自 `Palette` 的 `background` 和 `foreground`），因此一个设计可在任何调色板下渲染，一个调色板也可服务于所有设计。
++         `palettes` 包中提供了十个，按名称导入；不导入时，`.adaptive` 根据终端报告的信息挑选一个。
+
+% 2 2 0 1a4770dc064b548a0b2946a1a19eec5c
+
+% 4 1 0 18ad3415970667350e5bb0b6f9540967
+
+% 0 1 0 1bad3cd5392c95a00e482d11421ad517
+
+% 0 1 0 07be90a5addcf48f04c6a27a466f6457
+
+% 1 1 0 092fc31d31473e7a010296cf26514f3c
+
+@ 0 4 0 1449a01cf8e3bc180df2c932e98d8fff
++         从这些角色派生出两个渐变：`#lengthwise` 是沿进度条长度插值的填充色，`#severity` 是作为读数值的函数的填充色，电池或负载计量条使用的就是后者。
++         自定义的调色板实现八种角色颜色（以及来自 `Palette` 的两种），并可以覆盖任一渐变。
+
+@ 0 2 0 1a8d7a8a687672b60a845fa968c56110
++         它是一个真正的特质，而不是 `Palette` 的结构细化，因为结构成员选择要经过运行时反射，而 Scala Native 没有运行时反射。
+
+% 0 1 0 074a99d48e999c640e5b5222317375d7
+
+% 0 1 0 00517f6e3c75b52605e871e4209417cd
+
+@ 0 34 0 0caedf03d16b53601f3975c1d4a85ff8
++     entry .adaptive   无需导入的调色板，根据终端的色深选定
++         伴生对象中的 given，需要作用域内有一个 `Termcap`：报告不支持颜色或只有八种索引颜色的终端得到 `palettes.monochromeGaugePalette`，十六色或 4 级色立方得到 `palettes.ansiSixteenGaugePalette`，6 级色立方或真彩色得到 `palettes.slateGaugePalette`。
++         任何 `import palettes.…` 都优先于它，因为词法作用域中的 given 胜过伴生对象中的 given；指名调色板的调用者已经表明自己了解所用终端的能力。
++     entry #Form   每种角色颜色所采用的颜色形式：`Srgb`
++     entry #track   进度条未填充的部分、空心的点、指针移动所沿的导轨
++     entry #fill   进度条已填充的部分，以及旋转指示器的字形
++     entry #leadingEdge   箭头进度条的尖端、标记的头部，以及正在运行的步骤
++         比 `#fill` 更亮，因此即使在静止的截图中，进度条看起来也在前进。
++         平滑进度条中部分填充的边界单元格用 `#fill` 绘制（在渐变设计中则用其位置处的 `#lengthwise`），以便与其左侧的完整单元格相配；只有 `Tui.Bar.Glyphs#tip` 才使用这种颜色。
++     entry #caption   标注、说明文字和数字
++     entry #muted   存在但不喧宾夺主：已完成的步骤、已用时间、单位、速率
++     entry #success   成功的步骤，以及严重程度渐变中平静的一端
++     entry #warning   带警告的步骤，以及严重程度渐变的中段
++     entry #danger   失败的步骤，以及严重程度渐变的另一端
++     entry #lengthwise   沿进度条长度插值的填充色，以 `Gradient` 表示
++         位置 0 是左边缘，1 是右边缘。
++         只有渐变设计（`bars.gradientBar`、迷你图的单元格、单个单元格的色块）才会查询它；默认是从 `#fill` 到 `#leadingEdge` 的两段渐变。
++     entry #severity   作为读数值的函数的填充色，从 `success` 经 `warning` 到 `danger`
++         在下半段保持为 `#success`，然后经 `#warning` 攀升到 `#danger`：`Tui.Gradient(success, success, warning, danger)`。
++         电池反向读取它，因为电池随着电量耗尽而变红；紧迫的倒计时在其最后一分钟读取它。
++     entry #steps   条带每一段的背景色，沿长度方向的渐变均匀分布
++         `steps(count)` 在 `count` 个等距位置上对 `#lengthwise` 取样，供 `processions.ribbonProcession` 使用。
++     entry #colorOf   绘制 `Standing` 所用的颜色
++         `Succeeded` 为 `#success`，`Failed` 为 `#danger`，`Warned` 为 `#warning`，`Skipped` 为 `#muted`，`Pending` 为 `#track`，`Running` 为 `#leadingEdge`。
+
+@ 0 5 0 05bf4a136d3030fb0e86b4ffa25f0ace
++       每个设计 given 都接受一个 `Gauging`，它由 `.assembled` 从三个可分别导入的 given（一个 `Gaugeable.Palette`、一个 `Gaugeable.Glyphs` 和一个 `Text is Measurable`）组装而成，因此调用者可以覆盖任何一个维度（颜色、字符、宽度度量），而无需指明另外两个。
++       设计在召唤其 given 的地方捕获它，因此用户在构建仪表那一行的导入决定其外观。
+
+% 1 1 0 03d22dd74d1ba66e1d46f9e093cb67e4
+
+@ 0 19 0 09302da2d615b72401e22cb0e0810fb2
++   entry .assembled   从作用域内的调色板、字形和度量构建 `Gauging` 的 given
++       无需导入即在隐式作用域中。
++       它需要一个 `Gaugeable.Palette`（除非从 `palettes` 导入了一个，否则为伴生对象中根据作用域内 `Termcap` 得出的 `adaptive` given）、一个 `Gaugeable.Glyphs`（默认为 `Unicode`）和一个 `Text is Measurable`（按名称导入，例如 `textMetrics.uniformMetric` 或 `textMetrics.eastAsianScripts`）。
++   entry #palette   用于绘制的颜色
++   entry #glyphs   设计可以使用的字符集
++   entry #metric   如何以单元格为单位测量文本的宽度
++   entry #tint   用调色板中的颜色为片段的前景着色
++       `tint(color)(text)` 把 `Teletype` 包装在 `Fg(color)` 中。
++       让每种颜色都经过这里，意味着设计自己不写任何转义序列。
++   entry #wash   为片段的背景着色
++       `wash(color)(text)` 把 `Teletype` 包装在 `Bg(color)` 中；轨道以空格绘制的进度条就是这样把轨道显示为背景的。
++   entry #permits   在作用域内的字符集下，所需的字符集是否可用
++       各字符集层层嵌套：`Ascii` 总是允许的，只要作用域不是 `Ascii` 就允许 `Unicode`，`Braille` 在 `Braille` 或 `Emoji` 下允许，`Emoji` 只在 `Emoji` 下允许。
++       设计通过它来挑选可用的最佳渲染，或沿着其回退链走下去。
++   entry #cells   在作用域内的度量下，文本以单元格计的显示宽度
+
+@ 0 36 0 0b2648c776f0b6e900a220e0a91b0797
++   entry .smoothBar   默认：完整方块加上八分之一宽度的边界单元格，`█████▌    `
++       边界单元格是 `▏▎▍▌▋▊▉` 之一，因此进度条的边缘每次前进八分之一个单元格；轨道是一个空格，以调色板的 `track` 显示为背景。
++   entry .blockBar   `░` 轨道上的完整方块，逐个单元格前进：`████░░░░`
++   entry .shadedBar   空格轨道上的完整方块，边界单元格为 `░▒▓`
++   entry .risingBar   边界单元格是升高而不是加宽：`▁▂▃▄▅▆▇`，然后是 `█`
++       对同一比例的另一种读法，进度条较短时应使用它。
++   entry .fineBar   带 `╸` 边界的粗线 `━`，轨道是同样粗细、轨道颜色的线
++   entry .dotBar   `·` 轨道上的 `●`，逐个单元格前进
++   entry .railBar   带 `╸` 边界的粗线 `━`，轨道是细线 `─`
++   entry .squareBar   `□` 轨道上的 `■`，逐个单元格前进
++   entry .brailleBar   逐点填充的盲文单元格，`⣀` 轨道上的 `⣿`
++       它的边界单元格有七级（`⡀⡄⡆⡇⣇⣧⣷`），与平滑进度条一样，但属于盲文字符集。
++   entry .capsuleBar   夹在 `▕` 和 `▏` 端帽之间的平滑进度条，轨道为 `░`
++       端帽标出范围，因此宽列中部分填充的进度条仍然读作某个整体的比例；列变窄时，它们是最先舍弃的单元格。
++   entry .asciiBar   `[####----]`：七位字符，带端帽
++       在八个单元格以下，端帽去掉，但仍然填充：六个单元格时为 `###---`。
++   entry .equalsBar   `[====    ]`：七位字符，带端帽，轨道为空格
++   entry .arrowheadBar   经典的 `[===>    ]`，尖端位于填充部分的头部
++       箭头是 `Tui.Bar.Glyphs#tip` 而不是部分填充：它在每个中间值处标出填充所到的位置，用调色板的 `leadingEdge` 绘制，只在进度条为空或为满时不出现。
++   entry .gradientBar   平滑进度条，每个单元格按其在进度条上的位置着色
++       填充色逐个单元格取自 `Gaugeable.Palette#lengthwise`，因此进度条沿其长度呈现渐变，而不是单一的平涂颜色。
++   entry .segmentedBar   二十个点，`▰` 为亮、`▱` 为空心，点之间没有间隙
++       比平滑进度条粗略，但一眼即可看清，而且可以计数。
++       在较窄的列中会绘制较少的点，而不是裁剪。
++   entry .pipBar   十个点，`●` 为亮、`○` 为空心，以空格分隔
++   entry .markerBar   沿 `─` 导轨移动的 `◆` 头部，其后不填充任何东西
++       表示一个位置而不是一个数量，用于来回拖动的东西。
++   entry .percentageBar   只有数字，右对齐：`  7%`、`100%`
++       用于没有空间容纳其他东西的列，也是其他所有进度条在四个单元格以下所退化成的设计。
++       它的首选宽度是四个单元格。
+
+@ 0 5 0 1015f70b81f962161d8e6eb4a88b8117
++       计量条是有界刻度上的读数，可降可升，因此这些设计会标出刻度，并通过 `Gaugeable.Palette#severity` 按读数在刻度上的位置为其着色。
++       `Tui.Meter` 没有默认设计：电池、温度计和子弹图不能相互替代，其中两种甚至高度都不同，因此总是要按名称导入一种。
+
+@ 0 12 0 14995d0591d7af1312af7067f6c3d372
++   entry .checklistProcession   每个步骤一行，按结果标记为 `✓ ✗ ! ‑ ·`，运行中步骤的标记会旋转
++       至少三个单元格，高度与序列相同；它 80 毫秒的周期使运行中步骤的盲文标记动起来（在 ASCII 下为 `-\|/`）。
++       成功和跳过的步骤会淡化为调色板的 `muted`。
++   entry .breadcrumbProcession   各步骤名称排在一行上，以 `›` 连接，待处理的步骤淡化为轨道颜色
++   entry .beadProcession   每个步骤一颗珠子组成的链（`○` 待处理，`◐` 运行中，`●` 完成），以 `━` 连接
++       对于 `n` 个步骤固定为 `2n - 1` 个单元格；以 80 毫秒为周期动画。
++   entry .numberedProcession   `[2/3] compile`：已开始的步骤数，以及运行中步骤的名称
++   entry .ribbonProcession   由彩色分段组成的 powerline 色带，每个步骤一段
++       背景颜色来自 `Gaugeable.Palette#steps`。
++       没有打过补丁的字体时，它会渲染为豆腐块，而没有任何 `Termcap` 能说明是否安装了这样的字体，因此它需要选择启用，从不作为默认值。
+
+@ 0 7 0 1fab4b7872790b1d052706d47dbe2de4
++       仪表用哪些颜色绘制，与它使用哪种设计是完全独立的两个维度，因此替换其中任何一个都只需一个导入，而且互不干扰。
++       没有导入时，`Gaugeable.Palette.adaptive` 根据终端报告的色深选择 `monochromeGaugePalette`、`ansiSixteenGaugePalette` 或 `slateGaugePalette`；指名其中一个，就表示断言使用者了解自己的终端会怎样做。
++       成员都以 `GaugePalette` 为后缀，因为这个代码块会与总括包中来自 `iridescence` 的 `palettes` 代码块合并，所以每个名称在整个 `soundness` 中都必须互不相同。
+
+% 1 1 0 19eb51492073551407c184c9a3211769

@@ -1,5 +1,21 @@
 jiku 2 language
 
+@ 0 12 0 13cf3800980747580f7214dbe4253647
++       `Interpretable`, `Discoverable`, `Suggestible`, `Suggestion`, das Paket `interpreters`
++       und die Markierungen `Effectful`/`Speculative`. Plattformneutral.
++     - `exoskeleton.core` — die Einstiegspunkte und das Executive-Modell: `application`,
++       `Application`, `Executive`, `Invocation`, `Entrypoint`, `Backstop` und die Pakete
++       `backstops` und `executives` (`directExecutive`), `Help` und `Install`.
++     - `exoskeleton.completions` — nur JVM und Native: `Completion`, `Completions` (die
++       Shell-Skripte und ihre Installation), `execute`, `Execution`, `explain`, `helpTree`,
++       `Pathname`, `pathnameDiscoverable`, `CliEvent` und `executives.completionsExecutive`.
++     - `exoskeleton.manpage` — `Manpages` mit seinem `Manual` und die Erweiterung `roff` auf
++       `Help`.
++     - `exoskeleton.rig` — ein Test-Rig, nicht Teil der gewöhnlichen Oberfläche des Umbrellas:
++       `Enclave` verpackt eine Anwendung als Daemon-gestütztes Executable, und `Pane` steuert
++       eine echte Shell in einem Pseudoterminal oder einer tmux-Sitzung, um zuzusichern, was
++       die Tab-Vervollständigung anzeigt.
+
 @ 0 69 0 18a2db147257c00b08925b2ede0ba451
 +   entry .prepare   setzt das Postfach von `{admin} await` zurück: löscht die protokollierten Meldungen und schärft einen neuen Auslöser
 +       Wird vom Vervollständigungs-Executive aufgerufen, bevor es wartet; das Postfach ist für
@@ -83,3 +99,114 @@ jiku 2 language
 +     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` ist
 +     `summon[Cli].trap(handler)`: siehe `Cli#trap`. Nur die in der Liste `signals` von
 +     `application` genannten Signale werden zugestellt.
+
+% 1 1 0 04e51facc491166c00d178688352a55f
+
+@ 0 1 0 1fb2eae36ca5804e0982370901454e4a
++ entry .roff   stellt einen `Help`-Baum als Manpage dar, mit den Metadaten eines `Manpages.Manual`
+
+@ 0 8 0 0d94462e36aa2e45172f3654bc4649f0
++       Eine Erweiterung auf `Help`: `help.roff` (oder `help.roff(using manual)`, mit einem
++       leeren `Manpages.Manual` als Vorgabe) ist eine virility-`Roff`-Seite, deren `serialize` der
++       troff-Text ist. Die Struktur — NAME, SYNOPSIS, DESCRIPTION, OPTIONS (GLOBAL OPTIONS und
++       OPTIONS für ein Werkzeug mit Unterbefehlen), COMMANDS mit einem Unterabschnitt je
++       `CommandGroup`, EXAMPLES, EXIT STATUS, ENVIRONMENT, FILES, AUTHORS, BUGS, SEE ALSO —
++       stammt aus dem Baum und dem Handbuch, und jeder Abschnitt erscheint nur, wenn er Inhalt
++       hat, sodass `--help` und `man` einander nicht widersprechen können. Status und Variablen
++       werden aus jedem Befehl im Baum gesammelt. Gestaltung in Beschreibungen wird entfernt.
+
+% 0 1 0 1bccb7f984e10a56042469dc5190e5e0
+
+% 1 1 0 07b141e18f87de37109719681db02091
+
+@ 0 1 0 07d2344e884b88480abe1c267e14ecde
++   entry .Manual   die statischen Metadaten, die eine Manpage über das hinaus braucht, was der `Help`-Baum ermittelt
+
+% 1 1 0 017aaa65f3c9c36c1eaffdd5ef632133
+
+@ 0 6 0 19d65118ebc5bb6e0af01d3f3727ae87
++         Einmal deklariert, als `given Manpages.Manual` oder an `roff` übergeben; jedes Feld ist optional,
++         sodass eine Anwendung ohne eines trotzdem eine vollständige, wenn auch spartanische Seite
++         darstellt. Beschreibungen pro Befehl und pro Flag gehören nicht hierher — sie bleiben bei
++         den Deklarationen von `Subcommand`, `Flag` und `CommandGroup`, die der Baum bereits
++         trägt. Ein `Manpages.Manual` fügt hinzu, was die Ermittlung nicht liefern kann: was eine
++         Umgebungsvariable bedeutet, einen Beispielaufruf, die Autoren, die Dateien, die Bugs
++         sowie Abschnitt, Version und Datum der Seite.
+
+% 0 2 0 11621829530a7bef0191b6af5796467c
+
+@ 0 1 0 06151668a1ab7946050303f42e13eea6
++         val manual = Manual
+
+% 0 1 0 070713c8209e263b0e1d8413dfce04d2
+
+% 0 1 0 1dab261536474586095ee8d43eed07da
+
+% 0 1 0 0a1ef452f383d1da1e606ab553df07cf
+
+% 0 1 0 1cfdc36875e16d3d1d19df2acd95ca14
+
+% 1 1 0 020d5843497ae34f11de9d52d110415b
+
+@ 0 3 0 0c23b934f467c61b117a5eef81241261
++         Ein in `exitStatuses` deklarierter Status und einer, der aus einem `execute`-Block
++         ermittelt wurde, können einen Code teilen; die handgeschriebene Beschreibung gewinnt.
++         Eine hier beschriebene und eine ermittelte Variable werden nach Namen zusammengeführt.
+
+% 0 1 0 1e9375ae0c2ad7ea1ff44175bcce029c
+
+% 0 1 0 0bd5d81e21a014a508d37c838970fb6c
+
+@ 0 1 0 045885bc26bfebfc11ece869c6549400
++     entry .Section   der Abschnitt des Handbuchs, zu dem die Seite gehört: Benutzerbefehle, Systemaufrufe, …
+
+% 1 1 0 182749bcc08926b20e1864d4ab0a098b
+
+@ 0 32 0 19b5d0310bb9d0c616657fc4902da76c
++           Ein Enum der acht Standardabschnitte, `UserCommands` bis `SystemAdministration`, von
++           denen jeder seine `#number` (1 bis 8) und seinen `#title` kennt.
++       entry #number   die Nummer des Abschnitts, ab 1 für `UserCommands`
++       entry #title   die Überschrift des Abschnitts, etwa `User Commands`
++     entry .Reference   ein Eintrag in `SEE ALSO`: ein Seitenname und sein Abschnitt, standardmäßig 1
++       entry #name   die Seite, auf die verwiesen wird
++       entry #section   ihre Abschnittsnummer
++     entry .ExitStatus   ein handgeschriebener Exit-Status: ein Code und seine Beschreibung
++       entry #code   der Exit-Code
++       entry #description   was er bedeutet
++     entry .EnvironmentVariable   eine beschriebene Umgebungsvariable, für den Abschnitt `ENVIRONMENT`
++       entry #name   der Name der Variablen
++       entry #description   was sie steuert
++     entry .ManFile   eine Datei, die das Programm verwendet, für den Abschnitt `FILES`
++       entry #path   der Pfad der Datei, kursiv angezeigt
++       entry #description   was sie enthält
++     entry .Example   ein Beispielaufruf, mit optionaler Bildunterschrift
++       entry #caption   ein Satz, der das Beispiel einleitet, falls vorhanden
++       entry #command   die angezeigte Kommandozeile
++     entry #synopsisName   die einzeilige Zusammenfassung nach dem Namen; standardmäßig die Beschreibung des Baums
++     entry #section   der Abschnitt des Handbuchs; standardmäßig `UserCommands`
++     entry #version   die Version des Programms, in der Fußzeile der Seite als `command version` angezeigt
++     entry #date   das Datum der Seite, im Format ISO-8601 angezeigt
++     entry #prose   ein Absatz für den Abschnitt `DESCRIPTION`, nach der Beschreibung des Baums
++     entry #authors   je ein Absatz in `AUTHORS`
++     entry #examples   der Abschnitt `EXAMPLES`
++     entry #exitStatuses   handgeschriebene Status, mit den ermittelten nach Code zusammengeführt
++     entry #environment   beschriebene Variablen, mit den ermittelten nach Namen zusammengeführt
++     entry #files   der Abschnitt `FILES`
++     entry #seeAlso   die Verweise in `SEE ALSO`
++     entry #bugs   der Abschnitt `BUGS`
++     entry #homepage   eine URL, nach den Verweisen als `Homepage: …` angezeigt
+
+% 0 1 0 16902b79724bd3061c037693285aa049
+
+@ 0 11 0 1f00e596d22638b3156db7b94fc2df2a
++   entry .Screenshot   der Bildschirm eines Teilfensters: seine Zeilen, seine Größe und der Cursor
++     detail
++         `#screen` ist ein `Text` pro Zeile mit entfernten nachgestellten Leerzeichen, `#size`
++         ist `(columns, rows)` und `#cursor` ist `(column, row)` als Ordinalzahlen. `apply()`
++         verbindet die Zeilen mit Zeilenumbrüchen.
++     entry #screen   die Zeilen
++     entry #size   die Spalten und Zeilen
++     entry #cursor   Spalte und Zeile des Cursors
++     entry #apply   der Bildschirm als ein Text, die Zeilen mit Zeilenumbrüchen verbunden
++     entry #currentLine   die Zeile, in der der Cursor steht, getrimmt, mit markiertem Zeichen unter dem Cursor
++         `screenshot.currentLine(_ => t"^")` ist das, was `Pane.progress` liest.

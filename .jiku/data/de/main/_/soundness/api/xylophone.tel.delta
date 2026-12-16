@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 8 0 0e994b42f446c46f1a8068b93e9c5420
++         Eine `Parse.Format.Position`, deren `Span` im Offset-Modus ist — ein Zeichenindex in den
++         Ausdruck, da ein XPath keine Zeilen hat — und die Länge null hat, da der Parser einen
++         Fehler an einem Punkt statt über einem Bereich erkennt. Der Interpolator `xp"…"` bildet
++         sie zurück auf ein Caret in der Quelldatei ab.
++     entry .at   die Position an einem Zeichenoffset, als Spanne der Länge null
++     entry #span   die Spanne, im Offset-Modus und mit Länge null
++     entry #describe   die Position als Text: `character 7` oder `an unknown position`
++   entry .Axis   die dreizehn Achsen von XPath 1.0, jede mit ihrem Schlüsselwort
+
+@ 0 11 0 185747d842867e6c1c3aa34f2306a0c6
++         `UnexpectedCharacter`, `UnterminatedLiteral`, `UnknownAxis` (keine der dreizehn
++         Achsen), `ExpectedNodeTest`, `ExpectedExpression`, `ExpectedCloseParen`,
++         `ExpectedCloseBracket`, `UnexpectedEnd` und `UnexpectedToken`. Jedes ist ein
++         `Parse.Format.Issue` mit einer `describe`-Meldung; die Position ist die `XPath.Position`, an
++         der der Parser es erkannt hat.
++     entry #describe   das Problem als Meldung, etwa _the string literal is not terminated_
++   entry #expression   der Ausdrucksbaum; ein leerer absoluter Pfad, `/`, wenn keiner angegeben ist
++   entry #scope   der `Xml.Scope`, der die Präfixe bindet, die die Namenstests des Pfads verwenden
++       Standardmäßig `Xml.Scope.xml`, der nur das reservierte Präfix `xml` bindet. Ein
++       Namenstest mit Präfix gleicht über den aufgelösten Namen ab, wenn sein Präfix hier
++       gebunden ist, und sonst über die rohe Bezeichnung.
++   entry #in   derselbe Pfad, mit seinen Präfixen an einen anderen Scope neu gebunden

@@ -1,0 +1,51 @@
+jiku 2 language
+
+@ 0 5 0 00f9a29a4aef4cea07427392442c06e3
++     Laquelle des deux est une boucle relève du choix d'un `Simd.Backend`, importé de
++     `simdBackends` là où la boucle est écrite : `adaptiveSimd` génère les deux, et chaque boucle
++     exécute ses instructions vectorielles là où la Vector API est présente ; `jdkIncubatorVector`
++     ne génère que les instructions vectorielles ; et `soundnessSimd` que la boucle séquentielle.
++     Il n'y a pas de défaut : une boucle ne compile donc pas tant qu'aucun n'est dans la portée.
+
+@ 0 5 0 0ee35f892b6723c11a3b6d6cea800528
++     La bibliothèque a un seul composant, `phalanx.core`, dont les noyaux vectoriels se trouvent
++     dans un ensemble de sources propre à la JVM. `simd`, `Mask`, `Vectorizable`, `Updatable`,
++     `Broadcastable`, `Simd` (avec son `Backend`) et `Reassociation` sont exportés vers le package
++     parapluie `soundness`, avec les packages de choix `simdBackends` et `simdPermits`, et, sur la
++     JVM, `Offheap`. `Lane` ne l'est pas, puisque parasite exporte sa propre `Lane`, et qu'une
++     boucle a rarement besoin de nommer le type.
+
+% 0 1 0 1f89174abfae714016ad25e9784a068d
+
+@ 0 2 0 108f8147ab22591419e2dc77b8a2d581
++       La boucle est compilée pour le `Simd.Backend` qui est dans la portée, et ne compile pas
++       là où il n'y en a aucun.
+
+% 0 1 0 0badaa6554319c9201db1f449b345e0a
+
+@ 0 8 0 1a049c44715cc1250d9feac7ebd21fc7
++   entry .Backend   la façon dont s'exécutent les boucles d'une portée : avec la Vector API, sans elle, ou avec celle qui est présente
++     detail
++         Une boucle est compilée là où elle est écrite, et son backend décide du code qui est
++         généré pour elle. Le backend est donc celui qui est dans la portée à la boucle, choisi en important
++         un membre de `simdBackends`, et il doit être l'un des trois types d'ici : un backend qui
++         n'est connu qu'à l'exécution de la boucle, comme un paramètre `using` de type `Simd.Backend`,
++         est une erreur de compilation.
+
+% 0 4 0 0f33d7ea55f8f06009b97a176fc9d996
+
+% 0 1 0 0fbc741e9b94df740aef0e8488755670
+
+@ 0 12 0 0a16b0bb6df0b29915a4bae550f7c2d6
++         speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
++         ```
++     refer phalanx.simdBackends
++     entry .Adaptive   le backend dont les boucles contiennent à la fois des instructions vectorielles et une boucle séquentielle, et choisissent à l'exécution
++         Une boucle exécute ses instructions vectorielles là où `jdk.incubator.vector` a été trouvé et où
++         il y a au moins un registre de travail à faire, et sa boucle séquentielle sinon. Le balayage
++         d'une voie filtrée s'exécute toujours séquentiellement, de même qu'une boucle qui tient un total cumulé.
++         Sur Scala.js et Scala Native, chaque boucle est la boucle séquentielle.
++     entry .JdkIncubatorVector   le backend dont les boucles ne sont que les instructions vectorielles de `jdk.incubator.vector`
++         Ses boucles échouent à l'édition de liens sur une JVM lancée sans `--add-modules jdk.incubator.vector`,
++         et il est une erreur de compilation sur Scala.js et Scala Native.
++     entry .Soundness   le backend dont les boucles sont séquentielles, et ne nomment rien de la Vector API

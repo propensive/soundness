@@ -1,0 +1,36 @@
+jiku 2 language
+
+@ 0 10 0 07719abe4f055010008b5c04db354da4
++           O `Parse.Format.Position` de uma análise de YAML, carregado por todo `Parse.Error` e
++           retornado por `locate`. `line` e `column` começam em 1, como um editor os mostra;
++           `span` é o intervalo, a partir de 0, que um diagnóstico destaca. `describe` renderiza
++           `line 2, column 10`.
++       entry #line   a linha, a partir de 1
++       entry #column   a coluna, a partir de 1
++       entry #offset   o deslocamento em caracteres desde o início do código-fonte, se conhecido
++       entry #length   o comprimento do texto-fonte do nó, se conhecido
++       entry #describe   a posição como texto: `line 2, column 10`
++       entry #span   a posição como um `Span` de `length` caracteres, a partir de 0
++     entry .Issue   o que uma análise pode encontrar de errado, cada um com a sua mensagem
+
+@ 0 18 0 1142f8dcc1205a3117486d445bd3f001
++           O `Parse.Format.Issue` de uma análise de YAML: o `issue` de um `Parse.Error` é um destes, e
++           `describe` dá a sua mensagem. Os casos cobrem a estrutura do documento (um `---`
++           faltando entre documentos, conteúdo depois de `...`, uma diretiva fora do lugar ou
++           malformada, `%YAML` repetido ou sem uma versão `major.minor`, `%TAG` sem um handle e um
++           prefixo), as propriedades dos nós (duas âncoras ou duas tags em um nó, uma âncora em um
++           alias, uma tag verbatim não terminada, `UndefinedTagHandle(handle)`,
++           `UnknownAlias(name)`, um indicador reservado no início de um nó), a estrutura de bloco
++           (uma tabulação na indentação, um mapeamento que começa na linha do `---`, uma
++           sequência na linha de uma chave, uma chave sem o seu `:`, uma chave implícita em várias
++           linhas, um valor encadeado em uma linha, uma continuação com indentação insuficiente),
++           os escalares entre aspas (aspas simples ou duplas não terminadas, um escape não
++           terminado, inválido ou truncado, um dígito hexadecimal inválido, conteúdo depois da
++           aspa de fechamento, um marcador de documento dentro de um escalar de várias linhas), as
++           coleções de fluxo (`[` ou `{` não terminado, uma entrada vazia, `,` ou o fechamento
++           esperado, uma chave e o seu `:` em linhas diferentes, conteúdo com indentação
++           insuficiente, um marcador de documento em contexto de fluxo), os escalares de bloco (um
++           cabeçalho inválido, um indicador de indentação fora de 1–9 ou repetido, um indicador
++           de chomping repetido, linhas em branco iniciais com indentação excessiva, um
++           comentário de cabeçalho sem espaço em branco antes dele), e um comentário não
++           precedido de espaço em branco.

@@ -11,6 +11,25 @@ jiku 2 language
 +     (`import perihelion.wsClient`, `import perihelion.wsSessional`). `Channel` e `Reader`
 +     sono pubblici nel package ma non esportati.
 
+@ 0 14 0 1d40f70186b5c07211e8812be6c4fdb1
++   entry .Reader   legge i frame di un peer trasformandoli in messaggi: riassemblaggio, `Ping`/`Pong`, `Close`, validazione UTF-8
++     detail
++         `Reader(body, channel)` è la metà in entrata condivisa dal server e dal client. Il suo
++         `#messages` è una `Chain[Message]` pigra sui frame analizzati da `body` (uno
++         `Stream.Source[Data]`, prestato di nuovo ogni volta che la catena viene forzata): i frame di
++         dati vengono accumulati fino a quello con FIN, un messaggio di testo viene validato come
++         UTF-8 in modo incrementale così che byte errati facciano fallire subito la connessione,
++         a un `Ping` si risponde con un `Pong` tramite il canale, un `Pong` viene scartato, e un
++         `Close` viene rimandato indietro (con `1000` in assenza di codice), il canale fermato e
++         la catena terminata. Una violazione solleva `Websocket.Error`, con `Truncated` per un
++         corpo interrotto prima del tempo. Richiede una `Tactic[Websocket.Error]` e il
++         `Websocket.Masking` del suo lato. Il cursore sul corpo viene creato solo quando il primo
++         messaggio viene forzato, così un server può inviare il suo `101` e un client il suo
++         primo frame prima che una lettura si blocchi. Pubblico nel package, non esportato in
++         `soundness`.
+
+% 0 4 0 13b3264492a729a400455702b3810774
+
 @ 0 1 0 14ca69cba5e2d346150d5569062af815
 +   entry .Sessional   presta a un ambito una `Websocket.Connection` connessa: `url.session { connection ?=> … }`
 

@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 1 0 1991fe04c81365e7077ff16da6ea04fb
++       symbol System.Property.Error
+
+@ 0 1 0 1b7845f0c4350a3819e6cfd36558faf3
++       source lib/ambience/src/core/ambience.System.scala
+
+@ 0 2 0 084e9fe101659a7b197d216f4f189cb7
++       symbol Email.Courier.Error
++       source lib/caduceus/src/core/caduceus.Email.scala

@@ -55,6 +55,15 @@ jiku 2 language
 +       Bellekteki tek bir blok yerinde ayrıştırılır;
 +       bir akış ise geldikçe ayrıştırılır.
 
+@ 0 7 0 11deb900111295530d229cbf1567433d
++         Yüklemler ilkel türlerden daha incedir: `.isLong` ve `.isDouble` iki sayısal temsili,
++         `.isBcd` ve `.isSmallBcd` iki paketlenmiş temsili ayırt eder,
++         `.isNumber` ise dördünü de kapsar. Erişimciler yanlış türden bir düğüm için
++         `Json.Error(NotType(found, expected))`, yok bir düğüm için `Absent` bildirir. `Json.Ast` aynı zamanda
++         bir zephyrine `Parse.Format`'ıdır; bu da ona her ayrıştırma hatasının taşıdığı `Position` ve `Issue`
++         türlerini verir. `.parse` içindeki alt düzey ayrıştırıcılar baytlardan bir ağaç oluşturur; olağan okuma
++         `read[Json]` üzerinden yapılır.
+
 @ 0 24 0 0e20afccdb1e5606069605c813290281
 +     entry .name   biçimin adı, `JSON`
 +     entry .apply   zaten ağacın temsilinde olan ham bir değeri `Ast` olarak sarar
@@ -80,6 +89,19 @@ jiku 2 language
 +     entry .inspectable   bir düğümün hata ayıklama gösterimi: `ᵃˢᵗ` ile işaretlenmiş sıkışık metni
 +         Çıplak bir düğümü onu sarmalayan `Json` belgesinden ayırt eder.
 +     entry .Out   bir `Json.Printable`'ın ya da serileştiricinin yazdığı yazıcı: metin ya da UTF-8 baytları
+
+@ 0 11 0 198d071688edc9d713a2c537e205c3fb
++           JSON'un `Parse.Format.Position`'ı: `#line` ve `#column` 1 tabanlıdır; `#span` 0 tabanlı
++           aralıktır. Bir `Parse.Error` hata için bir tane taşır, `json.locate(pointer)` ise
++           izlenen bir belgenin bir değeri için, değerin tamamını kapsayan bir tane döndürür.
++       entry #line   1 tabanlı satır
++       entry #column   1 tabanlı sütun
++       entry #offset   biliniyorsa, girdinin başından itibaren karakter konumu
++       entry #length   biliniyorsa, değerin metninin uzunluğu
++       entry #describe   metin olarak konum: `line 2, column 3`
++       entry #span   değerin 0 tabanlı aralığı
++     entry .Issue   JSON metninde neyin yanlış olabileceği: bir `Parse.Error`'ın taşıdığı nedenler
++         Her durumun `#describe` aracılığıyla bir iletisi vardır: `EmptyInput` (_the input was empty_),
 
 @ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
 +   entry .NumberMode   ayrıştırıcının hızlı yolu için fazla uzun bir JSON sayısına ne olacağı

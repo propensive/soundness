@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 3 0 123b7f83a4740d001fbced37cbe1e699
++ `<head>` bölümüne katkıda bulunan bir özellik değerini bir trait parametresi olarak alır ve gövdeye
++ hiçbir şey eklemez. Bu özellikler `Archetype` içinde iç içe tanımlanmıştır:
++ `Archetype.StandardMetadata` neredeyse her sayfanın istediğini sağlar; diğerlerinin her biri bir
++ öğe daha ekler:
+
+@ 0 10 0 070477ab17fd9ea21b9a5ca9e9b72806
++ column  Özellik
++ column  Başa eklediği
++ row  `Archetype.StandardMetadata(description)`  bir açıklama ve duyarlı bir görüntü alanı
++ row  `Archetype.Description(text)`  `<meta name="description">`
++ row  `Archetype.Viewport`  `viewport` değerinden `<meta name="viewport">`
++ row  `Archetype.Author(name)`  `<meta name="author">`
++ row  `Archetype.Keywords(keywords*)`  anahtar sözcükleri virgüllerle ayrılmış `<meta name="keywords">`
++ row  `Archetype.Favicon(href)`  `<link rel="icon">`
++ row  `Archetype.Canonical(href)`  `<link rel="canonical">`
++ row  `Archetype.ThemeColor(color)`  `<meta name="theme-color">`
+
+% 0 4 0 0c3bf76b2dac46bc1bf5ae92b6bb4890

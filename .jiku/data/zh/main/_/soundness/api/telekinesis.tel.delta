@@ -8,6 +8,68 @@ jiku 2 language
 +     - `telekinesis.http2`——HTTP/2 层（仅 JVM）：`Http2` 及其 `Connection`、`Stream`、`Frame`、`Event` 和 `Error`，编解码器 `Hpack` 和 `Hpack.Huffman`，`Http2.FrameReader` 和 `PseudoHeaders`，`Http.Session` 的各个实现，以及在 URL 上打开会话的 `httpUrlSessional` given（`url.session: session ?=> …`）。每个都有自己的页面。
 +     - `telekinesis.wasi`——`httpBackends.wasiHttp`，即面向 Wasm 组件、基于 `wasi:http` 的后端，用于从组件提供服务的 `WasiHttpServer`，以及 `wasiApis.wasiHttpApi`。
 
+@ 0 24 0 0944da5064ef72c409a78561425516af
++         枚举没有指名的代码没有对应的 `Status`：对它，`Http.Status.unapply` 为 `None`，而携带这种代码的响应会以 `Http.Response.Error` 解析失败。
++     entry .unapply   某个代码对应的状态：对 `Int` 使用 `case Http.Status(status) =>`
++         `Http.Status.unapply(200)` 是 `Some(Http.Ok)`；枚举没有指名的代码为 `None`。
++     entry .communicable   将状态渲染为消息：`404 (Not Found)`
++     entry .Category   五类状态：信息、成功、重定向、客户端错误、服务器错误
++         `Informational`（1xx）、`Successful`（2xx）、`Redirection`（3xx）、`ClientError`（4xx）和 `ServerError`（5xx）。
++         `Http.Status#category` 给出状态的类别，`Receivable` 在读取正文之前检查的就是它，`Http.Client` 记录响应所用的级别也由它决定。
++     entry #code   数字代码，`200`
++     entry #description   原因短语，`OK`
++     entry #category   状态的 `Http.Status.Category`，由其第一位数字决定
++     entry #apply   `Http.Ok(headers, body)`：具有此状态的响应
++         版本为 `1.1`、带有给定头部和 `Http.Body` 的响应；结果保留正文所捕获的一切。
++   entry .Category   `Http.Status.Category`，导出到 `Http` 中
++       与 `Http.Status.Category` 是同一个枚举，通过导出 `Http.Status` 的成员，以 `Http.Category` 访问。
++   entry .emptyBody   一个新的、已为空的请求正文流
++       `Http.emptyBody()` 是不含任何内容的 `Stream[Data] over Credit`，每次调用都重新构建，因此返回它的请求正文 `Stream.Source` 可以按 `Stream.Source` 契约的要求被重新物化（用于重定向或日志记录）。
+
+% 0 1 0 1f06bc8de34e93ca022b90d19b5869d5
+
+@ 0 6 0 1c46e51132c073421d04abbd520d85b3
++         包含三个分支的枚举。
++         `Flowing(source: Stream.Source[Data]^)` 是由 `Stream.Source` 按需产生的正文，它可以在每次被请求时铸造一个新的流（请求正文可能被发送不止一次，比如在重定向之后），或者，对于从活动连接上读取的响应，重新借出同一个流，从上一个读取者停下的地方继续。
++         `Fixed(data)` 是字节已经在手的正文，而 `Empty` 没有正文。
++         `Fixed` 或 `Empty` 正文是纯的；`Flowing` 正文保留其 spring 所捕获的一切。
+
+@ 0 5 0 090531a93405f6701959afa85553efa4
++         客户端发送的请求，也是服务器接收的请求。
++         它可以直接构建（`Http.Request(method, version, host, target, headers, body)`，其中正文是一个每次调用都铸造新流的 `Stream.Source[Data]`），或者用 `.parse` 从连接上解析得到。
++         `fetch` 和 `submit` 宏从 URL 及其具名头部参数构建请求。
+
+@ 0 33 0 049961386c15d7d7006ba660f0301ebb
++       entry .communicable   将每个原因渲染为消息
++       entry #reason   `Http.Request.Error.Reason`
++     entry #method   方法
++     entry #version   协议版本
++     entry #host   请求所发往的主机，来自其 `Host` 头部
++     entry #target   书写形式的请求目标：路径，以及查询（如果有）
++     entry #textHeaders   所有头部字段，按顺序，作为 `Http.Header`
++     entry #body   作为 `Stream.Source[Data]` 的正文：调用它以获得新的流
++         `request.body()` 铸造一个流（需要一个 `Tactic[Truncation.Error]`）；对于解析得到的请求，它借出输入的剩余部分，因此只读取一次，或者将其 `memoize`。
++     entry #request   请求本身，供处理函数的上下文函数接收者使用
++     entry #path   目标的路径，作为以 `%` 为根的 `Path on Www`
++         将 `location` 解码为 `Path on Www under %.type`，即 URL 路径类型，因此各段可以用 `/` 模式匹配。
++     entry #on   给定一个源时请求的完整 URL：`request.on(origin)`
++         对于 `Origin["http"]` 或 `Origin["https"]` 为 `Url[scheme](origin, target)`；客户端在 `Http.Event.Send` 中记录的就是它。
++     entry #query   查询参数，来自 URL 和表单编码的正文
++         目标的 `?…` 部分组成的 `Query`，再加上当 `Content-Type` 表明正文是 `application/x-www-form-urlencoded` 时按此解码的正文。
++         读取正文需要一个 `Tactic[Truncation.Error]`；`Parameter` 读取其中的一个字段。
++     entry #location   不含查询的目标：从 `/path?q=1` 得到 `/path`
++     entry #headers   按名称对头部进行有类型的访问：`request.headers.contentType`
++         一个动态选择器：`request.headers.accept`、`request.headers.cookie`、`request.headers.contentLength` 各自是该字段值的 `List`，通过同名 `Directive` 的 `Decodable in Text` 解码为它所声明的类型（`MediaType`、`List[Cookie.Value]`、`Memory`）。
++         camelCase 名称会被转换为 kebab-case 的字段名。
++     entry #contentType   作为 `MediaType` 的 `Content-Type` 头部，或 `Unset`
++     entry #textCookies   请求的 cookie，作为从名称到值的 `Map`
++         从 `Cookie` 头部解析；`Cookie#apply()` 读取其中一个并解码为其类型。
++   entry .Backend   发送一个请求并返回其响应的传输层
+
+% 1 1 0 09209421ea6dc7d000fab852e410ab4f
+
+% 1 1 0 1009ab0a9699c5080db5008e1e919897
+
 @ 0 3 0 0b96cc78725a1947041db3a231c9d743
 +       `Connection#fetch` 为一个 `Http.Request` 完成上述全部步骤，`Http2.FrameReader` 和 `Hpack#decode` 则是接收端的逆过程。
 +       不支持服务器推送（客户端的 `SETTINGS` 禁用了它），来自对端的 `PUSH_PROMISE` 会被忽略。
@@ -99,3 +161,20 @@ jiku 2 language
 +         依照码表遍历各个位，接受并丢弃尾随的填充。
 +         需要一个 `Tactic[Http2.Error]`；对于超过 30 位仍不匹配任何符号的位序列，或者长度达到八位或以上、或不全为 1 的填充，以原因 `BadHuffman` 抛出。
 +         解码器对每一位都线性扫描码表，因此它追求正确而不是快速。
+
+@ 0 25 0 0a1e13454a8238b10af36c420f2629e8
++   entry .request   请求的头部块：它的四个伪头部，然后是转为小写的各个头部
++       `PseudoHeaders.request(request, scheme, authority)`。
++       `Http.Request` 既不携带它的 scheme，也不携带它被发往的 authority，因此两者都要给出：`:method` 取自请求的方法，`:scheme` 按给定值，`:authority` 按给定值（浏览器会省略默认端口，写作 `localhost` 而不是 `localhost:443`），`:path` 取自请求的目标，然后是名称转为小写的每个头部。
++       `Http2.Connection#fetch` 调用它。
++   entry .response   根据解码后的响应块和一个正文流得到的 `Http.Response`
++       `PseudoHeaders.response(headerBlock, body)`：`:status` 选择 `Http.Status`，其他伪头部被丢弃，其余字段成为响应的头部；正文是基于给定字节块链的流动的 `Http.Body`。
++       当块中没有 `:status`，或其 `:status` 不是已知的状态码时，抛出原因为 `Protocol`（_missing :status_）的 `Http2.Error`。
++   entry .requestOf   根据解码后的请求块和一个正文源得到的 `Http.Request`
++       `PseudoHeaders.requestOf(headerBlock, body)`：`:method` 和 `:path` 成为方法和目标，`:authority` 成为主机（去除任何端口，与 HTTP/1.1 的 `Host` 头部一样），其他伪头部被丢弃，其余字段成为请求的头部；版本为 2.0。
++       正文是一个由请求接管所有权的 `Stream.Source[Data]`，通常基于该流的入站 `DATA` 帧。
++       需要一个 `Tactic[Http2.Error]`；对于缺少 `:authority`、`:path` 或 `:method` 的块，或 `:authority` 不是主机的块，以 `Protocol` 原因抛出。
++       这是服务器角色中 `.request` 的逆操作。
++   entry .entries   响应的头部块：`:status` 在前，然后是转为小写的各个头部，去除了特定于连接的头部
++       `PseudoHeaders.entries(response)`：`:status` 为状态码的数字，然后是转为小写的每个头部，其中 `connection`、`keep-alive`、`transfer-encoding`、`upgrade` 和 `proxy-connection` 被移除，因为 HTTP/2 禁止它们。
++       这是服务器角色中 `.response` 的逆操作；也就是 `ServerConnection#sendHeaders` 发送的块。

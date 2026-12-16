@@ -53,6 +53,14 @@ jiku 2 language
 +       기본값은 아무것도 기록하지 않고 아무 비용도 치르지 않습니다. 메모리 안의 단일 블록은
 +       제자리에서 파싱되고, 스트림은 도착하는 대로 파싱됩니다.
 
+@ 0 7 0 11deb900111295530d229cbf1567433d
++         술어는 기본 종류보다 세밀합니다. `.isLong`과 `.isDouble`은 두 숫자 표현을, `.isBcd`와
++         `.isSmallBcd`는 두 패킹 표현을 구별하며, `.isNumber`는 넷 모두를 포괄합니다. 접근자는
++         종류가 틀린 노드에 대해 `Json.Error(NotType(found, expected))`를, 부재 노드에 대해
++         `Absent`를 발생시킵니다. `Json.Ast`는 zephyrine의 `Parse.Format`이기도 하여, 모든 파싱 오류가
++         지니는 `Position`과 `Issue` 타입을 갖습니다. `.parse`의 저수준 파서들은 바이트로부터
++         트리를 만들며, 일반적인 읽기는 `read[Json]`을 거칩니다.
+
 @ 0 24 0 0e20afccdb1e5606069605c813290281
 +     entry .name   형식의 이름, `JSON`
 +     entry .apply   이미 트리의 표현으로 된 원시 값을 `Ast`로 감쌈
@@ -78,6 +86,19 @@ jiku 2 language
 +     entry .inspectable   노드의 디버그 표현: `ᵃˢᵗ` 표시가 붙은 간결한 텍스트
 +         순수한 노드를 그것을 감싸는 `Json` 문서와 구별합니다.
 +     entry .Out   `Json.Printable`이나 직렬화기가 쓰는 작성기: 텍스트 또는 UTF-8 바이트
+
+@ 0 11 0 198d071688edc9d713a2c537e205c3fb
++           JSON의 `Parse.Format.Position`입니다. `#line`과 `#column`은 1부터 세고, `#span`은 0부터 세는
++           범위입니다. `Parse.Error`는 결함에 대해 이를 하나 지니며, `json.locate(pointer)`는
++           추적된 문서의 값에 대해 값 전체에 걸친 위치를 하나 반환합니다.
++       entry #line   1부터 세는 줄
++       entry #column   1부터 세는 열
++       entry #offset   입력의 시작부터의 문자 오프셋, 알려진 경우
++       entry #length   값의 텍스트 길이, 알려진 경우
++       entry #describe   텍스트로 나타낸 위치: `line 2, column 3`
++       entry #span   0부터 세는 값의 스팬
++     entry .Issue   JSON 텍스트에서 잘못될 수 있는 것: `Parse.Error`가 지니는 사유들
++         각 케이스는 `#describe`를 통한 메시지를 가집니다. `EmptyInput`(_the input was empty_),
 
 @ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
 +   entry .NumberMode   파서의 빠른 경로에 비해 너무 긴 JSON 숫자를 어떻게 처리할지

@@ -194,6 +194,14 @@ jiku 2 language
 +       diagnostiche senza posizione vengono scartate, e si applica la deduplicazione propria del
 +       compilatore per i messaggi ripetuti in una stessa posizione.
 
+@ 0 6 0 1ce6c5487bc562f31cf61258d31c7428
++   entry .Importance   la gravità di una diagnostica: `Info`, `Warning` o `Error`
++       L'enum proprio di harlequin, con nomi uguali a quelli dell'`Compiler.Importance` di anthology e di
++       larceny, così che `harlequin.core` non dipenda da anthology.
++   entry #span   dove si trova la diagnostica: uno `Span` in modalità offset nel testo evidenziato
++   entry #message   il messaggio del compilatore, come testo
++   entry #importance   `Info`, `Warning` o `Error`
+
 @ 0 3 0 13acc4733d152af60c2c966c65085171
 + entry .ScalaSyntaxPalette   una tavolozza con un colore per accento, per rendere il sorgente nel terminale
 +     Il tipo che i renderer di `syntaxHighlighting` ricevono come given: una `Palette` di

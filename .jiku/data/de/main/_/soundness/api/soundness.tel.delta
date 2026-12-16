@@ -23,6 +23,16 @@ jiku 2 language
 +     `Supervisor.Platform` als `Supervisor`-Given, für Code, der direkt einen Supervisor braucht
 +     statt eines `Threading`.
 
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   wirft jeden Fehler als gewöhnliche Exception, ohne dass eine Capability nötig ist
++       Ein reines `Tactic.Throw[Hazard]^{}`, das an `contingency.strategies.throwUnsafely`
++       delegiert, sodass es durch Kontravarianz jede `Tactic[error]` auf einmal erfüllt. Es ist
++       ein delegierendes Given statt eines Export-Weiterleiters: Ein Weiterleiter ist eine
++       Methode, und der Umbrella-Name eines Wert-Givens landete im Capture-Set jeder über ihn
++       herbeigerufenen `^{tactic}`-Instanz, wo eine Methode keine zulässige Capture-Referenz ist.
++       Geeignet für Skripte und die äußerste Schicht eines Programms; eine Bibliothek sollte
++       stattdessen angeben, was sie auslöst.
+
 @ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
 +       Das Auswahlpaket `httpServers` des Umbrella: Welcher Server `tcp"8080".serve[Http]`
 +       beantwortet, wird gewählt, indem man einen davon namentlich importiert. Alle vier werden

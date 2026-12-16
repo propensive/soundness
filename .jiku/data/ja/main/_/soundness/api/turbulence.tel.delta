@@ -1,0 +1,45 @@
+jiku 2 language
+
+@ 0 7 0 06f0cfc8417c1a9a1d0c1767e15a6236
++       独自のインスタンスなしでストリーム可能な値は次のとおりである。`Data` と `Text`（`.bytes`、`.text`、そしてスコープ内の `Codepage` を通してテキストをバイトとしてストリームする `.textData`）、チャンクの `Chain[Data]` または `Chain[Text]`、`HttpStreams.Body`、zephyrine の `Stream.Source[Data]`、そして JDK の `InputStream`、`ReadableByteChannel`、`Reader`。
++       JDK のソースから開いたストリームは、読み込みの途中でソースが失敗すると、given が捕捉した `Tactic` を通して `Truncation.Error` を発生させ、終わるとソースを閉じる。
+
+@ 0 43 0 122b734714aa6c3c01e33ce3a78e4a25
++   entry #Transport   ストリームを引き出すときの要求の型：ここにあるすべてのインスタンスで `Credit`
++   entry #stream   値を新しいプルのエンドポイントとして開く
++       呼び出すたびに新しい `(Stream[Operand] over Transport)^` が作られる。ストリームは排他的なケイパビリティであり、一つの消費者が排出する。
++       `value.source[element]` は流れるような形の書き方である。
++   entry #contramap   `self2` のためのインスタンス。まずそれを `Self` に変換する
++       `streamable.contramap(lambda)` は `self2 is Streamable by Operand over Transport` であり、`lambda(value)` をストリームする。
++       結果は元のインスタンスとラムダの両方を捕捉する。
++   entry .bytes   `Data` はそれ自身として、一つのウィンドウでストリームされる
++       `Data is Streamable by Data over Credit`：`Stream(data)`。これは領域が安定したストリームで、その唯一のウィンドウは配列そのものであり、参照で共有され、決してコピーされない。
++   entry .sizedBytes   `Data & Sized[length]` はそのバイトとしてストリームされる
++       サイズ付きのブロックは `Data` の細分化であり、`Self` が厳密に一致する `.bytes` のインスタンスにはマッチしないので、同じ動作をする独自のインスタンスを持つ。
++   entry .transported   フォーマットのタグが付いたバイト `Data over transport` は、ただのバイトとしてストリームされる
++       `value.in[Data over Protobuf]` が書き出したものは、通常のバイトのパイプラインを通して読み戻せる。タグは幻の型であり、ストリームは `Stream(data)` である。
++   entry .text   `Text`（またはその任意の部分型）はそれ自身として、一つのウィンドウでストリームされる
++       すべての `textual <: Text` に対して `textual is Streamable by Text over Credit` なので、細分化されたテキストやブランド付きのテキストに独自のインスタンスは要らない。
++   entry .textData   `Text` は、スコープ内の `Codepage` でエンコードされたバイトとしてストリームされる
++       `Codepage` と `Buffering` を必要とする。
++       テキストはエンコーダーのダクトを通して少しずつエンコードされるので、`text.source[Data]` と `text.read[Data]` がエンコード結果全体を一度に保持することはない。
++       スコープ内に `Codepage` があれば、`load` は `read` と同じく、`Text` のソースに対してこのバイトの経路を優先する。
++   entry .chainData   チャンクの遅延 `Chain[Data]` はバイトのソースである
++       各チャンクが一つのウィンドウになる。
++       チェーンの生成はストリームの要求制御の外にある。`Chain` はそれを作った者が生成するので、クレジットが制限するのは、各チャンクのうちどれだけを一度に公開するかだけである。
++   entry .chainText   チャンクの遅延 `Chain[Text]` はテキストのソースである
++   entry .httpBody   `HttpStreams.Body`（HTTP 本文の交換プロトコル）はバイトのソースである
++       `Buffering` を必要とする。
++       リフィルのたびに本文にブロックサイズのチャンクを一つ要求するので、リクエストやレスポンスの本文は、先に実体化することなく直接 `read` できる。
++   entry .spring   zephyrine の `Stream.Source[Data]` はバイトのソースであり、プルのたびに新しいエンドポイントを作る
++       `Tactic[Truncation.Error]` を必要とし、インスタンスはそれを捕捉する。
++       スプリングの `apply()` はソースが切れたときにそれを発生させるので、リクエストの本文やマルチパートのパートを、そのまま `read` したりパーサーに渡したりできる。
++   entry .inputStream   任意の `java.io.InputStream` はバイトのソースである
++       `Tactic[Truncation.Error]` と `Buffering` を必要とする。
++       読み込みはストリーム上のチャンネルを通して、ストリーム自身のストレージへ直接、一度に最大で許可された一ブロック（`buffering.capacity(Substrate.Bytes)`）ずつ行われる。
++       入力の終わりで `InputStream` は閉じられる。読み込みの途中の `IOException` はそれを閉じ、それまでに届けたバイトを伴う `Truncation.Error` で中断する。
+
+@ 0 6 0 180e9cd71d4e72f017d0e2843dbafb8d
++       `Truncation.Error(total)` はエラー `↯/s.60.1`、_the stream was cut prematurely after `total`_ である。ここで `total` は切れる前に配送された `Memory` である。
++       `Stream.Source` のプルと JDK のソースに対する `Streamable` の given は、`Tactic` を通じてこれで中断する。JDK の出力先に対する `Writable` と `Sink` の given は、`Emit` を通じてこれを `raise` する。書き手は切断を報告するだけで、決して中断しないからである。
++       この型は zephyrine の `Stream` と `Stream.Source` の隣にある。このエクスポートにより、これを名指すモジュールでは `import turbulence.*` で十分になる。

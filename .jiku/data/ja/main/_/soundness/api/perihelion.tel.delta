@@ -8,6 +8,20 @@ jiku 2 language
 +     クライアントの given である `wsClient` と `wsSessional` は、キャプチャ注釈付きの細分化型を合成されたエクスポートフォワーダーが失ってしまうためである（`import perihelion.wsClient`、`import perihelion.wsSessional`）。
 +     `Channel` と `Reader` はパッケージ内で公開されているが、エクスポートはされない。
 
+@ 0 14 0 1d40f70186b5c07211e8812be6c4fdb1
++   entry .Reader   相手のフレームをメッセージに読み込む：再組み立て、`Ping`/`Pong`、`Close`、UTF-8 検証
++     detail
++         `Reader(body, channel)` は、サーバーとクライアントが共有する受信側の半分である。
++         その `#messages` は、`body`（チェーンが強制されるたびに貸し出し直される `Stream.Source[Data]`）からパースされたフレームの上の遅延 `Chain[Message]` である。
++         データフレームは FIN を持つものまで蓄積され、テキストメッセージは逐次的に UTF-8 として検証されるので不正なバイトは即座に接続を失敗させる。
++         `Ping` にはチャンネルを通じて `Pong` で応答し、`Pong` は捨て、`Close` は（コードがなければ `1000` で）送り返したうえでチャンネルを止め、チェーンを終わらせる。
++         違反は `Websocket.Error` を発生させ、本文が途中で切れた場合は `Truncated` である。
++         `Tactic[Websocket.Error]` と自分の側の `Websocket.Masking` が必要である。
++         本文の上のカーソルは最初のメッセージが強制されたときに初めて作られるので、読み取りがブロックする前に、サーバーは `101` を、クライアントは最初のフレームを送ることができる。
++         パッケージ内で公開されているが、`soundness` にはエクスポートされない。
+
+% 0 4 0 13b3264492a729a400455702b3810774
+
 @ 0 1 0 14ca69cba5e2d346150d5569062af815
 +   entry .Sessional   接続済みの `Websocket.Connection` をスコープに貸し出す：`url.session { connection ?=> … }`
 

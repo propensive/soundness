@@ -21,6 +21,15 @@ jiku 2 language
 +     olarak yönlendiren bir nesne; bir `Threading` yerine doğrudan bir gözetmene gereksinim duyan
 +     kod içindir.
 
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   hiçbir yetenek gerektirmeden her hatayı sıradan bir istisna olarak fırlatır
++       `contingency.strategies.throwUnsafely`'ye devreden saf bir `Tactic.Throw[Hazard]^{}`;
++       kontravaryans sayesinde her `Tactic[error]`'ı aynı anda karşılar. Bir dışa aktarma yönlendiricisi
++       değil, devreden bir given'dır: bir yönlendirici bir metottur ve bir değer given'ının şemsiye modüldeki adı,
++       onun üzerinden celbedilen her `^{tactic}` örneğinin yakalama kümesine düşerdi; oysa bir metot
++       geçerli bir yakalama başvurusu değildir. Betiklere ve bir programın en dış katmanına
++       uygundur; bir kütüphane bunun yerine neyi bildirdiğini belirtmelidir.
+
 @ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
 +       Şemsiye modülün `httpServers` seçim paketi: `tcp"8080".serve[Http]`'ye hangi sunucunun yanıt vereceği,
 +       bunlardan biri adıyla içe aktarılarak seçilir. Dördü de burada

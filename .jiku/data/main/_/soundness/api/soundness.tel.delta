@@ -10,5 +10,8 @@ jiku 2 release
 @ 0 1 0 01827be6d4aa9e5e17788110e79f5712
 +     An object forwarding `parasite.supervisors.globalSupervisor`, the `Supervisor.Platform`
 
+@ 0 1 0 02baa738d57bc4ae01dce47035e3941d
++       A pure `Tactic.Throw[Hazard]^{}` delegating to `contingency.strategies.throwUnsafely`,
+
 @ 0 1 0 085cc5d053d4673808a9f9b25385b36c
 +       `Httpd.Event is Loggable` and an `Httpd.ErrorPage` in scope.

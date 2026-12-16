@@ -1,0 +1,139 @@
+jiku 2 language
+
+@ 0 6 0 1f727263ac7a2bd30de4d28ed3c1b832
++     _Caduceus_, bir e-postayı türlendirilmiş parçalardan oluşturur — metin, HTML ya da her ikisinden oluşan bir gövde, satır içi
++     içerik ve ekler — ve onu teslimat hizmeti olan bir `Email.Courier` aracılığıyla gönderir; kurye
++     bir bağlamsal değerdir. MIME yapısı içerikten çıkar (HTML'li metin için `multipart/alternative`,
++     satır içi içerikle `multipart/related`, eklerle
++     `multipart/mixed`), adresler ise urticose'un `EmailAddress`'leridir ve `email"…"` değişmezleri olarak
++     yazıldıklarında kod derlenirken denetlenir.
+
+@ 0 3 0 186bfbe6be58ac6e0f7852b7a656b2fd
++     `Sendable` olan her şey — `Text`, HTML sayfası gibi medya türü olan bir belge ya da
++     oluşturulmuş bir `Email` — `send` ile gönderilir; bu metot konuyu ve alıcıları alır ve kapsamda
++     bir `Email.Courier` ile bir `Email.Sender` gerektirir:
+
+% 8 1 0 030073d4295c9f2806b1cd35e84011b0
+
+% 0 1 0 0a542794ff250848142365e4974178f7
+
+@ 0 4 0 0491553493881d961fecd3367ab9df8c
++     Kütüphanenin tek bir kaynak kümesi vardır, `caduceus.core`: `Email`, `Email.Envelope`, `Email.Sender`,
++     `Email.Courier`, `Sendable` ve `Attachable` tür sınıfları ve `send` genişletmesi; hepsi
++     `soundness` şemsiye modülüne dışa aktarılır. Hiçbir kurye sağlamaz: bir program, kullandığı
++     teslim hizmeti için bir kuryeyi given olarak sağlar.
+
+% 0 1 0 182be68f26ddaae91c6ae484b105b606
+
+@ 0 5 0 0f37065faf5f17ed0d5bf5198f08fe5e
++ entry .send   herhangi bir `Sendable` değeri, bir konu ve alıcılarla, kapsamdaki `Email.Courier` aracılığıyla e-posta olarak gönderir
++     `value.send(subject, to, cc, bcc, replyTo)`, değeri `Sendable`'ı ile bir `Email`'e dönüştürür,
++     kapsamdaki `Email.Sender`'dan ve argümanlardan bir `Email.Envelope` oluşturur ve ikisini de
++     kapsamdaki `Email.Courier`'a teslim eder. `to`, `cc`, `bcc` ve `replyTo` parametrelerinin her biri ya tek bir
++     `EmailAddress` ya da bunların bir `List`'ini alır; `to` dışındakilerin hepsi varsayılan olarak boştur.
+
+% 8 1 0 156787fb1ff1412b088798a606eed3ea
+
+% 0 1 0 1337494b6fe7f2a91187dfdacb518c6a
+
+@ 0 2 0 159d9c5d1f7525f119edddd9a8ee0534
++     Sonuç türü kuryenin `Result`'ıdır ve hataları bildirmek kuryenin işidir: teslim
++     edemeyen bir kurye `Email.Courier.Error` bildirebilir.
+
+@ 0 5 0 173c7a96e3d2ceb70afbcb9e52cd38e1
++       Bir `Email`, ek başlıklardan oluşan bir eşlem ile bir `Email.Message`'dır; ileti,
++       bir `Email.Content`'i (bir `Email.Body` ve varsa `Email.Inline`'lar) her biri bir `Asset` olan
++       ekler listesinin içine yerleştirir. Her katman, tuttuğu şeyden türetilen kendi MIME içerik
++       türünü bildirir. Bir e-posta, üst verisi bir `Email.Envelope` olan bir `Documentary`'dir; bu yüzden bir
++       kurye bir `Document[Email]` alır.
+
+% 0 1 0 04e5f5a4860a091c10df6e4641b7055b
+
+@ 0 18 0 119158200ee8cc2710f282c8859da959
++     entry #body   metin ya da HTML gövdesi
++     entry #inlines   gövdenin başvurduğu satır içi parçalar
++     entry #contentType   satır içi parçalar varsa `multipart/related`, yoksa gövdenin türü
++   entry .Message   bir e-postanın ekleriyle birlikte içeriği
++     entry #content   gövde ve satır içi parçaları
++     entry #attachments   ekli dosyalar, sırasıyla
++     entry #contentType   ekler varsa `multipart/mixed`, yoksa içeriğin türü
++   entry #headers   ada göre ek başlıklar
++   entry #message   gövde, satır içi içerik ve ekler
++   entry #Self   belgesel tür, `Email`'in kendisi
++   entry #Metadata   bir e-posta belgesinin üst verisi: bir `Email.Envelope`
++   entry #html   gövdenin HTML sürümü; yoksa `Unset`
++   entry #text   gövdenin metin sürümü; yoksa `Unset`
++   entry #inlines   içeriğin satır içi parçaları
++   entry #attachments   eklendikleri sırayla ekli dosyalar
++   entry #attach   sonuna bir ek eklenmiş e-posta
++       Herhangi bir `Attachable` değer alır: bir `Asset` ya da adı, medya türü ve
++       bayt akışı olan herhangi bir şey. E-posta değişmezdir; bu yüzden `attach` yeni bir e-posta döndürür.
+
+@ 0 1 0 1363c756358eb6401649ab0fe85678a0
++   entry .Courier   bir bağlamsal değer olarak seçilen bir e-posta teslimat hizmeti
+
+% 1 1 0 0592da70460a6ea40ef304542349d156
+
+@ 0 3 0 0119c23e2cf4c53c01c3d62cf5211f85
++         Bir `Email.Courier` bir `Document[Email]` gönderir — e-posta ve onun `Email.Envelope`'u — ve
++         kendi seçtiği bir `Result` döndürür. Hiçbir kurye sağlanmaz; bir teslim hizmeti
++         tek metodu uygulayarak eklenir:
+
+% 2 2 0 177ae985143eaced09c361d80643505f
+
+@ 0 1 0 1ab775028c7114f305edbd4cd41304dd
++         class DryRunCourier() extends Courier:
+
+% 0 1 0 0618dc16b05a84421b6d0431ac16a111
+
+% 0 1 0 11551d8e5bc712291ae73c1dbc04effa
+
+% 0 1 0 1bb760f431a02a36121a455e89612c32
+
+% 1 1 0 0c23a731d44f230e1c3d5a7613e2d697
+
+@ 0 3 0 18e4b375e996835814ab54e5bd400e14
++         Bir kurye bir yetenektir: başka yeteneklerden (bir HTTP istemcisi, bir
++         `Tactic`) oluşturulur ve onları tutar.
++     entry .Error   bir kurye bir e-postayı teslim edemediğinde bildirilir
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 7 0 1e3dcfe4f111f4e20a0f23eb62780f80
++           Hata `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_. Bunu
++           bildirmek bir kuryenin işidir; hizmetine bağlanamadığında ya da okuyamadığı bir yanıt
++           aldığında. Zarfın `to` alıcılarının ilki gibi tek bir alıcıyı adlandırır.
++       entry #from   gönderenin adresi
++       entry #to   ilk birincil alıcının adresi
++       entry #subject   e-postanın konusu
++     entry #send   bir e-postayı zarfıyla birlikte teslim eder ve kuryenin `Result`'ını döndürür
+
+@ 0 1 0 19f34625fb332d4f144f2205951b5731
++   entry .Envelope   bir e-postanın kimden kime gittiği ve konusu: bir kuryenin iletinin yanında ihtiyaç duyduğu şey
+
+% 1 1 0 0160ac0271d5034803f9aa0bcbc9843a
+
+@ 0 12 0 13d9bfceb6d0e657075af26c538b6401
++         Bir `Document[Email]`'in üst verisi: gönderen, `to`, `cc`, `bcc` ve `replyTo`
++         alıcıları ve konu. `send` onu argümanlarından ve kapsamdaki `Email.Sender`'dan
++         oluşturur; bir `Email.Courier` onu belgenin `metadata`'sından okur.
++     entry .many   bir değer ya da bunların bir listesi, liste olarak
++         `Email.Envelope.many(address)`, `List(address)`'tir; `Email.Envelope.many(addresses)` ise listenin
++         kendisidir. `send` her alıcı alanı için iki biçimi de bu yolla kabul eder.
++     entry #from   gönderenin adresi
++     entry #to   birincil alıcılar
++     entry #cc   bir kopyanın alıcıları
++     entry #bcc   diğerlerine gösterilmeyen gizli bir kopyanın alıcıları
++     entry #replyTo   gönderen değilse, yanıtın gitmesi gereken adresler
++     entry #subject   konu satırı
+
+@ 0 1 0 1d74a4581100490a001487f7a66b8c2e
++   entry .Sender   e-postaların gönderildiği adres, bir bağlamsal değer olarak
+
+% 1 1 0 0d70f3da7a9a07ae12febe3ad8292da4
+
+@ 0 4 0 0ebf9f23126ea0490c66bced6fbcc037
++         `given Email.Sender = Email.Sender(email"noreply@example.com")`: `send`, zarfın `from`
++         adresini kapsamdaki `Email.Sender`'dan alır; böylece adres her gönderimde yinelenmek yerine
++         bir program ya da kapsam için bir kez seçilir.
++     entry #email   gönderenin adresi

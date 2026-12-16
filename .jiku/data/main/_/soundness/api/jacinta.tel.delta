@@ -12,8 +12,14 @@ jiku 2 release
 @ 0 1 0 028ca97a7a3ccaed1eb3789f1b1d5be7
 +       a `Bcd` (every digit kept) under the default `Json.NumberMode`. The `Int` form is a *packed*
 
+@ 0 1 0 1a93b9d68439c1a81c97b5af595456f2
++         zephyrine `Parse.Format`, which gives it the `Position` and `Issue` types every parse error
+
 @ 0 1 0 092e675af69d9336122f86ff96061450
 +         Four overloads, each taking the `Json.NumberMode` in scope and raising `Parse.Error`: over a
+
+@ 0 1 0 129bdb6f7d625b9116437ae6835951e7
++           The `Parse.Format.Position` of JSON: `#line` and `#column` are 1-based; `#span` is the
 
 @ 3 0 0 1ff656d79465024c0cbfd958370b260b
 +   entry .NumberMode   what becomes of a JSON number too long for the parser's fast path

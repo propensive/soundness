@@ -194,6 +194,14 @@ jiku 2 language
 +       tanpa posisi dibuang, dan deduplikasi milik kompiler sendiri atas pesan berulang pada
 +       satu posisi tetap berlaku.
 
+@ 0 6 0 1ce6c5487bc562f31cf61258d31c7428
++   entry .Importance   tingkat keparahan diagnostik: `Info`, `Warning`, atau `Error`
++       Enum milik Harlequin sendiri, yang dinamai seperti `Compiler.Importance` milik anthology dan
++       larceny, agar `harlequin.core` tidak bergantung pada anthology.
++   entry #span   letak diagnostik: `Span` mode offset ke dalam teks yang disorot
++   entry #message   pesan kompiler, sebagai teks
++   entry #importance   `Info`, `Warning`, atau `Error`
+
 @ 0 8 0 0fc7b8237c300311024732bbba9e1e0b
 + entry .ScalaSyntaxPalette   palet dengan satu warna per aksen, untuk menampilkan kode sumber di terminal
 +     Tipe yang diterima penampil `syntaxHighlighting` sebagai given: `Palette` iridescence

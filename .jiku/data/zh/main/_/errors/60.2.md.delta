@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 1857fdd4ea1b9dd30344905f14a0ccfe
++ `Parse.Error` 是一个通用的格式解析错误。
++ 它携带正在解析的 `Parse.Format`、解析器所处的 `Position`，以及特定于格式的解析器所报告的 `Issue`。

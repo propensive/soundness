@@ -10,6 +10,24 @@ jiku 2 language
 +     perihelion.wsClient`, `import perihelion.wsSessional`). `Channel` dan `Reader` bersifat publik
 +     di dalam paket tetapi tidak diekspor.
 
+@ 0 14 0 1d40f70186b5c07211e8812be6c4fdb1
++   entry .Reader   membaca frame dari pihak lawan menjadi pesan: perakitan ulang, `Ping`/`Pong`, `Close`, validasi UTF-8
++     detail
++         `Reader(body, channel)` adalah separuh sisi masuk yang dipakai bersama oleh server dan klien.
++         `#messages`-nya adalah `Chain[Message]` malas atas frame-frame yang di-parse dari `body`
++         (sebuah `Stream.Source[Data]`, yang dipinjamkan ulang setiap kali chain itu dipaksa): frame data
++         diakumulasikan sampai frame yang membawa FIN, pesan teks divalidasi sebagai UTF-8 secara
++         inkremental sehingga byte yang buruk langsung menggagalkan koneksi, `Ping` dijawab dengan
++         `Pong` melalui channel, `Pong` dibuang, dan `Close` dipantulkan kembali (dengan `1000` untuk
++         kode yang tidak ada), channel dihentikan, dan chain diakhiri. Pelanggaran memunculkan
++         `Websocket.Error`, dengan `Truncated` untuk body yang terpotong. Reader memerlukan
++         `Tactic[Websocket.Error]` dan `Websocket.Masking` dari sisinya. Kursor atas body baru dibuat
++         ketika pesan pertama dipaksa, sehingga server dapat mengirim `101`-nya dan klien frame
++         pertamanya sebelum pembacaan apa pun memblokir. Publik di dalam paket, tidak diekspor ke
++         `soundness`.
+
+% 0 4 0 13b3264492a729a400455702b3810774
+
 @ 0 1 0 14ca69cba5e2d346150d5569062af815
 +   entry .Sessional   meminjamkan `Websocket.Connection` yang terhubung kepada sebuah cakupan: `url.session { connection ?=> … }`
 

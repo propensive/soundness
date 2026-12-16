@@ -1859,7 +1859,7 @@ entry .Lsp   the protocol: its types, the handler registry, `listen`, `proxy`, a
         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
         `textDocument/rename`, `textDocument/codeAction` and `textDocument/signatureHelp`. See
-        `LspLifecycle` for why the surface is split; `Lsp.Connection#language` is its client.
+        `Lifecycle` for why the surface is split; `Lsp.Connection#language` is its client.
     entry .Navigation   the wire trait for navigation, folding, links, lenses and colors
         `textDocument/declaration`, `textDocument/typeDefinition`,
         `textDocument/implementation`, `textDocument/documentHighlight`,

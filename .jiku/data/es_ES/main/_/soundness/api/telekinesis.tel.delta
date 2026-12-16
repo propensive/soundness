@@ -23,6 +23,86 @@ jiku 2 language
 +     - `telekinesis.wasi`: `httpBackends.wasiHttp`, un backend sobre `wasi:http` para un
 +       componente Wasm, `WasiHttpServer` para servir desde uno, y `wasiApis.wasiHttpApi`.
 
+@ 0 19 0 0672f0cf64d962ad078c20c79b121109
++     entry .communicable   representa un estado como mensaje: `404 (Not Found)`
++     entry .Category   las cinco clases de estado: informativo, éxito, redirección, error del cliente, error del servidor
++         `Informational` (1xx), `Successful` (2xx), `Redirection` (3xx), `ClientError` (4xx) y
++         `ServerError` (5xx). `Http.Status#category` da la clase de un estado, que es lo que
++         comprueba `Receivable` antes de leer un cuerpo y lo que decide el nivel con el que
++         `Http.Client` registra una respuesta.
++     entry #code   el código numérico, `200`
++     entry #description   la frase de motivo, `OK`
++     entry #category   la `Http.Status.Category` del estado, según su primer dígito
++     entry #apply   `Http.Ok(headers, body)`: una respuesta con este estado
++         Una respuesta de versión `1.1` con las cabeceras y el `Http.Body` dados; el resultado
++         retiene lo que capture el cuerpo.
++   entry .Category   `Http.Status.Category`, exportado a `Http`
++       El mismo enum que `Http.Status.Category`, accesible como `Http.Category` gracias a la
++       exportación de los miembros de `Http.Status`.
++   entry .emptyBody   un flujo de cuerpo de petición nuevo y ya vacío
++       `Http.emptyBody()` es el `Stream[Data] over Credit` sin nada dentro, construido de nuevo
++       en cada llamada para que un `Stream.Source` de cuerpo de petición que lo devuelva pueda volver a
++       materializarse (para una redirección o para el registro), como exige el contrato de
++       `Stream.Source`.
+
+% 0 1 0 1f06bc8de34e93ca022b90d19b5869d5
+
+@ 0 6 0 1c46e51132c073421d04abbd520d85b3
++         Un enum de tres casos. `Flowing(source: Stream.Source[Data]^)` es un cuerpo producido bajo
++         demanda por un `Stream.Source`, que puede acuñar un flujo nuevo cada vez que se le pide (el
++         cuerpo de una petición puede enviarse más de una vez, tras una redirección) o, para una
++         respuesta leída de una conexión viva, volver a prestar un único flujo que se reanuda
++         donde se detuvo el último lector. `Fixed(data)` es un cuerpo cuyos bytes ya se tienen a
++         mano, y `Empty` no tiene ninguno. Un cuerpo `Fixed` o `Empty` es puro; uno `Flowing`
++         retiene lo que capture su spring.
+
+@ 0 5 0 090531a93405f6701959afa85553efa4
++         Una petición tal como la envía el cliente y tal como la recibe el servidor. Se construye
++         directamente (`Http.Request(method, version, host, target, headers, body)`, siendo el
++         cuerpo un `Stream.Source[Data]` que acuña un flujo nuevo en cada llamada) o se analiza a partir
++         de una conexión con `.parse`. Las macros `fetch` y `submit` construyen una a partir de
++         una URL y sus argumentos de cabecera con nombre.
+
+@ 0 33 0 049961386c15d7d7006ba660f0301ebb
++       entry .communicable   representa cada motivo como mensaje
++       entry #reason   el `Http.Request.Error.Reason`
++     entry #method   el método
++     entry #version   la versión del protocolo
++     entry #host   el host al que va dirigida la petición, según su cabecera `Host`
++     entry #target   el destino de la petición tal como está escrito: ruta y, si la hay, consulta
++     entry #textHeaders   todos los campos de cabecera, en orden, como `Http.Header`
++     entry #body   el cuerpo como `Stream.Source[Data]`: se llama para obtener un flujo nuevo
++         `request.body()` acuña un flujo (lo que requiere una `Tactic[Truncation.Error]`); para
++         una petición analizada presta el resto de la entrada, así que debe leerse una vez o
++         aplicarle `memoize`.
++     entry #request   la propia petición, para el receptor de la función de contexto de un manejador
++     entry #path   la ruta del destino como `Path on Www`, con raíz en `%`
++         `location` decodificado como `Path on Www under %.type`, el tipo de ruta de URL, de modo
++         que los segmentos pueden casarse con patrones `/`.
++     entry #on   la URL completa de la petición, dado un origen: `request.on(origin)`
++         `Url[scheme](origin, target)` para un `Origin["http"]` o un `Origin["https"]`; lo que
++         registra el cliente en `Http.Event.Send`.
++     entry #query   los parámetros de consulta, de la URL y de un cuerpo codificado como formulario, juntos
++         Un `Query` de la parte `?…` del destino, más el cuerpo decodificado como
++         `application/x-www-form-urlencoded` cuando el `Content-Type` dice que lo es. Leer el
++         cuerpo requiere una `Tactic[Truncation.Error]`; un `Parameter` lee uno de sus campos.
++     entry #location   el destino sin su consulta: `/path` a partir de `/path?q=1`
++     entry #headers   acceso tipado a las cabeceras por nombre: `request.headers.contentType`
++         Un selector dinámico: `request.headers.accept`, `request.headers.cookie` y
++         `request.headers.contentLength` son cada uno la `List` de los valores de ese campo,
++         decodificados al tipo que declara el `Directive` de ese nombre (un `MediaType`, una
++         `List[Cookie.Value]`, un `Memory`) mediante su `Decodable in Text`. El nombre en
++         camelCase se convierte en el nombre de campo en kebab-case.
++     entry #contentType   la cabecera `Content-Type` como `MediaType`, o `Unset`
++     entry #textCookies   las cookies de la petición como `Map` de nombre a valor
++         Analizadas a partir de la cabecera `Cookie`; `Cookie#apply()` lee una de ellas
++         decodificada a su tipo.
++   entry .Backend   el transporte que envía una petición y devuelve su respuesta
+
+% 1 1 0 09209421ea6dc7d000fab852e410ab4f
+
+% 1 1 0 1009ab0a9699c5080db5008e1e919897
+
 @ 0 3 0 0b96cc78725a1947041db3a231c9d743
 +       `Connection#fetch` hace todo esto para un `Http.Request`, y `Http2.FrameReader` y `Hpack#decode`
 +       son la operación inversa en el lado receptor. El server push no está soportado (los
@@ -130,3 +210,33 @@ jiku 2 language
 +         una racha de más de 30 bits que no coincide con ningún símbolo, o para un relleno de ocho
 +         bits o más o que no es todo unos. El decodificador hace un recorrido lineal de la tabla
 +         por cada bit, así que es correcto más que rápido.
+
+@ 0 25 0 0a1e13454a8238b10af36c420f2629e8
++   entry .request   el bloque de cabeceras de una petición: sus cuatro pseudocabeceras, y después sus cabeceras en minúsculas
++       `PseudoHeaders.request(request, scheme, authority)`. Una `Http.Request` no lleva ni su
++       esquema ni la autoridad a la que se envía, así que se dan ambos: `:method` a partir del
++       método de la petición, `:scheme` tal como se da, `:authority` tal como se da (un
++       navegador omite un puerto por defecto, como `localhost` en lugar de `localhost:443`),
++       `:path` a partir del destino de la petición, y después cada cabecera con su nombre en
++       minúsculas. `Http2.Connection#fetch` la llama.
++   entry .response   una `Http.Response` a partir de un bloque de respuesta decodificado y de un flujo de cuerpo
++       `PseudoHeaders.response(headerBlock, body)`: `:status` selecciona el `Http.Status`, las
++       demás pseudocabeceras se descartan y los campos restantes pasan a ser las cabeceras de la
++       respuesta; el cuerpo es un `Http.Body` que fluye sobre la cadena de bloques de bytes
++       dada. Lanza `Http2.Error` con un motivo `Protocol`, _missing :status_, cuando el bloque no
++       tiene `:status` o tiene uno que no es un código de estado conocido.
++   entry .requestOf   una `Http.Request` a partir de un bloque de petición decodificado y de un manantial de cuerpo
++       `PseudoHeaders.requestOf(headerBlock, body)`: `:method` y `:path` pasan a ser el método y
++       el destino, `:authority` pasa a ser el host (sin ningún puerto, como con una cabecera
++       `Host` de HTTP/1.1), las demás pseudocabeceras se descartan y los campos restantes pasan
++       a ser las cabeceras de la petición; la versión es 2.0. El cuerpo es un `Stream.Source[Data]` del
++       que toma posesión la petición, normalmente uno sobre las tramas `DATA` entrantes del
++       flujo. Necesita una `Tactic[Http2.Error]`, que se lanza con un motivo `Protocol` para un
++       bloque al que le falta `:authority`, `:path` o `:method`, o cuya `:authority` no es un
++       host. Es la inversa de `.request` en el papel de servidor.
++   entry .entries   el bloque de cabeceras de una respuesta: primero `:status`, y después sus cabeceras en minúsculas, sin las específicas de la conexión
++       `PseudoHeaders.entries(response)`: `:status` como los dígitos del código de estado, y
++       después cada cabecera en minúsculas, quitando `connection`, `keep-alive`,
++       `transfer-encoding`, `upgrade` y `proxy-connection`, ya que HTTP/2 los prohíbe. Es la
++       inversa de `.response` en el papel de servidor; el bloque que envía
++       `ServerConnection#sendHeaders`.

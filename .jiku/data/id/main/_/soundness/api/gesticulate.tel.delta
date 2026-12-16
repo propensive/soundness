@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 6 0 1f29fcb158d6ec760d23f70b794f54e8
++         Sebuah `Part` adalah apa yang dihasilkan `Multipart.parse` untuk setiap bagian body:
++         `#disposition` serta parameter `#name` dan `#filename` dari header `Content-Disposition`-nya,
++         semua `#headers`-nya menurut nama, dan `#body`-nya, sebuah `Stream.Source[Data]` yang dipinjamkan
++         dari input. Sebuah bagian `is Streamable by Data over Credit` (`.streamable`), sehingga
++         body-nya dibaca dengan kata kerja biasa — `part.read[Data]`, `part.read[Text]` dengan
++         `Charset` dalam cakupan, atau `part.body()` untuk stream itu sendiri.
+
+@ 0 7 0 1473984eb0f442c6095b0f6b7b8b24ea
++     entry #name   nama field dari header `Content-Disposition`, atau `Unset`
++     entry #filename   nama berkas dari header `Content-Disposition`, atau `Unset`
++         Ada untuk field berkas dalam formulir; tidak ada untuk field teks.
++     entry #body   byte bagian itu, dipinjamkan dari input: `body()` adalah stream-nya
++         Sebuah `Stream.Source[Data]`: `body()` memberikan `Stream[Data] over Credit` dari tempat pembacaan
++         sebelumnya berhenti, dan memerlukan `Tactic[Truncation.Error]`. Ia terbaca kosong begitu
++         bagian berikutnya telah dipaksa.

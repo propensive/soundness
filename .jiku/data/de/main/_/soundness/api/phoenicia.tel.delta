@@ -1,0 +1,425 @@
+jiku 2 language
+
+@ 0 9 0 1512d4b15abb10ba002e96f592719027
++     Die obere Schicht ist die **typografische Anfrage**. Eine `Typeface` ist eine Familie
++     unter ihrem Namen, der zugleich ihr Typ ist (`Typeface["Inter"]` ist eine
++     `Typeface of "Inter"`); ein `Face` sagt, wie sie gesetzt werden soll — ein `Face.Weight`, ein
++     `Face.Slant`, ein `Face.Stretch`, Positionen auf beliebigen weiteren `Face.Variation`-Achsen und die zu
++     aktivierenden oder deaktivierenden `Face.Feature`s — und nichts darüber, woher die Schrift
++     kommt. Eine `Typesettable`-Bereitstellung sagt, wie ein `Medium` (das Web, der Druck oder
++     jedes, das ein Renderer definiert) die Schriftart erhält und welche Schriftschnitte es dann
++     setzen kann, als `Font.Coverage`. Ein `Font` paart einen Schriftschnitt mit der Bereitstellung,
++     die für seine Schriftart in einem Medium im Geltungsbereich ist, und ist die einzige Form,
++     in der ein Renderer eine Schrift annimmt, sodass ein Dokument weder eine Schriftart nennen
++     kann, die es nicht mitführt, noch von einer Bereitstellung einen Schriftschnitt verlangen
++     kann, den sie nicht setzen kann.
+
+@ 0 3 0 0643abe975dc97871979944af814fc83
++     Alles wird in den Umbrella `soundness` exportiert: `Face`, `Font` (mit `Font.Coverage`),
++     `Glyph`, `Medium`, `Opentype`, `Sfnt`, `Face.Slant`, `Face.Stretch`, `Truetype`, `Typeface`,
++     `Typesettable`, `Face.Variation` und `Face.Weight`.
+
+@ 0 6 0 08b0efbcbf01c1b1068c39ee66ea90de
++         Die `OS/2`-Tabelle, Feld für Feld an den Offsets gelesen, die ihre Version definiert.
++         Die Stärkeklasse (1–1000, die Skala, die `Face.Weight` verwendet) und die Breitenklasse
++         (1–9, die `Face.Stretch.widthClass` benennt) sind das, was `Font.Coverage.of` für eine statische
++         Schrift vermerkt; die Auswahlbits sagen, ob der Schriftschnitt kursiv ist; die
++         typografische Oberlänge, Unterlänge und der Zeilenabstand, Windows-Ascent und -Descent,
++         die x-Höhe und die Versalhöhe sind das, was ein PDF-Schriftdeskriptor braucht. Felder,
++         die älter sind als die Version einer Tabelle, sind `Unset`.
+
+@ 0 20 0 00213ee0ee72adb1174cc7b2531ccb6a
++     entry #offset   der Offset der Tabelle innerhalb der Datei
++     entry #version   die Version der Tabelle, die entscheidet, welche späteren Felder vorhanden sind
++     entry #weightClass   die Stärke auf der Skala 1–1000; `Face.Weight(weightClass)` ist das `Face.Weight`
++     entry #widthClass   die Breitenklasse, 1 bis 9; `Face.Stretch.widthClass` benennt sie
++     entry #fsType   die Bits der Einbettungsrechte
++     entry #familyClass   die IBM-Schriftklasse und -Unterklasse
++     entry #selection   die `fsSelection`-Bits: kursiv, unterstrichen, negativ, konturiert, durchgestrichen, fett, …
++     entry #typoAscender   die typografische Oberlänge
++     entry #typoDescender   die typografische Unterlänge
++     entry #typoLineGap   der typografische Zeilenabstand
++     entry #winAscent   der Windows-Ascent: die Oberkante des Clipping-Bereichs
++     entry #winDescent   der Windows-Descent: die Unterkante des Clipping-Bereichs
++     entry #xHeight   die x-Höhe, ab Version 2 der Tabelle; davor `Unset`
++     entry #capHeight   die Versalhöhe, ab Version 2 der Tabelle; davor `Unset`
++     entry #embeddable   ob die Schrift in ein Dokument eingebettet werden darf
++         Installierbare Einbettung ist 0, und von den Einschränkungsbits verbietet nur `0x0002`
++         die Einbettung ganz, daher gelten Schriften für Vorschau und Druck sowie bearbeitbare
++         Schriften als einbettbar.
++     entry #italic   ob die Auswahlbits den Schriftschnitt als kursiv oder schräg markieren
++         Bit 0 von `fsSelection` markiert einen kursiven Schriftschnitt und Bit 9 einen schrägen;
++         beide neigen sich.
++   entry #NameTable   die Namenstabelle: lokalisierte, plattformspezifische Zeichenketten wie die Familien- und PostScript-Namen
+
+% 0 1 0 069b739c53a35e9c1d7a674b8f33b589
+
+@ 0 25 0 1b5a6235ccaba1c00d77124c4f506a7c
++   entry .apply   `Typeface["Inter"]`: die Schriftart einer Familie, aus ihrem Namen als literalem Typ
++       Eine Inline-Methode, deren Typargument der Familienname als `Label` ist: Der Name wird mit
++       `constValue` aus dem Typ gelesen, daher muss er ein Literal sein. Das Ergebnis ist `Typeface of
++       family`, mit dem Namen als Wert und als Typ.
++   entry .SansSerif   die generische CSS-Familie `sans-serif`, eine `Typeface of "sans-serif"`
++   entry .Serif   die generische CSS-Familie `serif`, eine `Typeface of "serif"`
++   entry .Monospace   die generische CSS-Familie `monospace`, eine `Typeface of "monospace"`
++   entry .Cursive   die generische CSS-Familie `cursive`, eine `Typeface of "cursive"`
++   entry .Fantasy   die generische CSS-Familie `fantasy`, eine `Typeface of "fantasy"`
++   entry .SystemUi   die generische CSS-Familie `system-ui`, eine `Typeface of "system-ui"`
++   entry .showable   zeigt eine Schriftart als ihren Familiennamen an
++   entry .inspectable   inspiziert eine Schriftart als `Typeface["Inter"]`
++   entry #name   der Familienname, als Text
++   entry #Topic   der Familienname als literaler Typ: `"Inter"` für `Typeface["Inter"]`
++   entry #face   der reguläre, aufrechte Schriftschnitt der Schriftart, von dem aus die anderen gewählt werden
++       Ein `Face of Topic` bei `Face.Weight.Regular`, `Face.Slant.Upright` und `Face.Stretch.Normal`, ohne
++       Variationen und ohne Features, dessen Typ `Weights = 400`, `Slanting = "upright"` und
++       `Enabled = Nothing` vermerkt. `#regular` ist derselbe Schriftschnitt.
++   entry #regular   der reguläre aufrechte Schriftschnitt; derselbe wie `#face`
++   entry #light   der leichte (300) aufrechte Schriftschnitt
++   entry #medium   der mittlere (500) aufrechte Schriftschnitt
++   entry #semibold   der halbfette (600) aufrechte Schriftschnitt
++   entry #bold   der fette (700) aufrechte Schriftschnitt
++   entry #black   der schwarze (900) aufrechte Schriftschnitt
++   entry #italic   der reguläre kursive Schriftschnitt
+
+% 0 1 0 1e9b940ee706118511919d6cc80d7a19
+
+% 0 4 0 13b3372f7defb4910c6975cbdc53f661
+
+@ 0 14 0 175567414c66e22009bf03d8448c6368
++   entry .Runtime   der Markierungstyp für einen zur Laufzeit festgelegten Teil einer Anfrage
++       Ein Sealed Trait, der nur als Typ verwendet wird: `Weights = Face.Runtime` sagt, dass die
++       Stärke berechnet statt namentlich gewählt wurde, daher überlässt die Prüfung zur
++       Kompilierzeit es der Laufzeitprüfung.
++   entry .Shape   `Face.Shape[family, weights, slanting, enabled]`: ein Schriftschnitt mit seiner ganzen Anfrage im Typ
++       Die Verfeinerung `Face { type Topic = family; type Weights = weights; type Slanting =
++       slanting; type Enabled = enabled }`, die jede fluente Methode zurückgibt.
++   entry .apply   ein Schriftschnitt aus Laufzeitwerten: `Face(typeface, weight, slant, stretch, variations, features)`
++       Jeder Parameter nach der Schriftart hat einen Standardwert — regulär, aufrecht, normal,
++       keine, keine —, und das Ergebnis ist `Face.Shape[family, Runtime, Runtime, Runtime]`,
++       daher wird eine daraus erzeugte Schrift nur zur Laufzeit geprüft.
++   entry .showable   zeigt einen Schriftschnitt als Schriftart, Stärke und Neigung an: `Inter 700 italic`
++       Die Neigung entfällt, wenn aufrecht: `Inter 400`.
++   entry .inspectable   inspiziert einen Schriftschnitt als `Face("Inter", Face.Weight(700), Face.Slant.Italic)`
++   entry .Feature   ein OpenType-Layout-Feature nach seinem vierstelligen Tag, das zugleich sein Typ ist
+
+@ 0 58 0 095450906176dbf90b86591e6e28c316
++           Was ein Schriftschnitt in seiner `features`-Liste hält. Die meisten Features sind an
++           oder aus; Zeichenvarianten und einige andere wählen über höhere Werte zwischen
++           Varianten.
++       entry #feature   das Feature
++       entry #value   der Wert: 0 aus, 1 an, oder die Nummer einer Variante
++     entry .showable   zeigt ein Feature als sein Tag an
++     entry .inspectable   inspiziert ein Feature als `Face.Feature("onum")`
++     entry #tag   das vierstellige Tag
++     entry #enabled   das Setting, das das Feature einschaltet, Wert 1
++     entry #disabled   das Setting, das das Feature ausschaltet, Wert 0
++     entry #set   das Setting mit einem gewählten Wert, für Features, die zwischen Varianten wählen
++   entry #typeface   die Schriftart, zu der der Schriftschnitt gehört
++   entry #weight   die Stärke, auf der Skala 1–1000
++   entry #slant   aufrecht, kursiv oder schräg in einem Winkel
++   entry #stretch   die Breite als Prozentsatz der normalen
++   entry #variations   Positionen auf weiteren Achsen einer variablen Schrift
++   entry #features   die Settings der Layout-Features, in der Reihenfolge ihres Hinzufügens
++   entry #Topic   der Familienname als literaler Typ
++   entry #Weights   die angefragte Stärke als literaler Typ (`700`), oder `Face.Runtime`
++   entry #Slanting   die angefragte Neigung als `"upright"` oder `"italic"`, oder `Face.Runtime`
++   entry #Enabled   die Tags der aktivierten Features als Union-Typ, `Nothing` für keines, oder mit `Face.Runtime`
++   entry #weighing   der Schriftschnitt mit einer beliebigen, zur Laufzeit festgelegten Stärke
++       `Weights` wird zu `Face.Runtime`, daher wird die Stärke erst geprüft, wenn die Schrift
++       erzeugt wird. Die benannten Stärken (`#bold`, `#light`, …) vermerken stattdessen ihr
++       Literal.
++   entry #thin   der Schriftschnitt mit Stärke 100
++   entry #light   der Schriftschnitt mit Stärke 300
++   entry #regular   der Schriftschnitt mit Stärke 400
++   entry #medium   der Schriftschnitt mit Stärke 500
++   entry #semibold   der Schriftschnitt mit Stärke 600
++   entry #bold   der Schriftschnitt mit Stärke 700
++   entry #black   der Schriftschnitt mit Stärke 900
++   entry #slanted   der Schriftschnitt mit einer beliebigen, zur Laufzeit festgelegten Neigung
++       `Slanting` wird zu `Face.Runtime`. `#italic`, `#upright` und `#oblique` vermerken
++       stattdessen die Neigung.
++   entry #italic   der kursive Schriftschnitt; `Slanting` wird zu `"italic"`
++   entry #upright   der aufrechte Schriftschnitt; `Slanting` wird zu `"upright"`
++   entry #oblique   der Schriftschnitt, um einen Winkel in Grad geneigt, nach rechts bei positivem Wert
++       Eine schräge Variante ist eine geneigte aufrechte statt einer eigens gezeichneten
++       Kursiven, wird für die Abdeckungsprüfung aber als `"italic"` vermerkt, da eine
++       Bereitstellung, die einen kursiven Schriftschnitt anbietet, diejenige ist, die sie setzt.
++   entry #stretched   der Schriftschnitt mit einer beliebigen Laufweite
++       Die Laufweite wird nicht im Typ vermerkt, daher wird sie erst geprüft, wenn die Schrift
++       erzeugt wird.
++   entry #condensed   der Schriftschnitt mit 75 % der normalen Breite
++   entry #expanded   der Schriftschnitt mit 125 % der normalen Breite
++   entry #varying   der Schriftschnitt mit einer Position auf einer weiteren Achse einer variablen Schrift
++       `varying(Face.Variation.Axis.OpticalSize, 24.0)` fügt eine `Face.Variation` hinzu. Die registrierten
++       Achsen für Stärke, Breite, Kursive und Neigung werden stattdessen über Stärke,
++       Laufweite und Neigung gesetzt, sodass eine statische und eine variable Schrift gleich
++       angefragt werden; `varying` ist für die optische Größe und die eigenen Achsen einer
++       Schrift. Eine Achse, die der Schrift fehlt, oder ein Wert außerhalb ihres Bereichs wird
++       verweigert, wenn die Schrift erzeugt wird.
++   entry #featuring   der Schriftschnitt mit einem zur Laufzeit erzeugten Feature-Setting
++       Fügt ein `Face.Feature.Setting` hinzu. Das Setting kann alles aktivieren, daher erhält
++       `Enabled` `Face.Runtime`, und die Prüfung zur Kompilierzeit überspringt, was sie nicht
++       sehen kann.
++   entry #enabling   der Schriftschnitt mit einem aktivierten Feature, dessen Tag im Typ vermerkt wird
++       `enabling(Face.Feature.OldstyleNumerals)` fügt `Enabled` `"onum"` hinzu, daher verweigert
++       eine Bereitstellung, deren Datei das Feature fehlt, die Schrift schon beim Kompilieren des
++       Codes.
++   entry #disabling   der Schriftschnitt mit einem deaktivierten Feature
++       Ein Feature zu deaktivieren, das der Schrift fehlt, ändert nichts, daher fügt es keine
++       Anforderung hinzu, und der Typ bleibt unverändert.
+
+@ 0 8 0 05a5480e13dd3936113092f7f3743938
++   entry .Weight   eine Stärke auf der Skala 1–1000, die CSS und OpenType teilen, mit den üblichen Namen
++     detail
++         Ein opakes `Int` (`phoenicia.internal.Weight`, hier exportiert). `Face.Weight(value)` bringt
++         einen Wert außerhalb der Skala auf das nähere Ende, statt ihn zurückzuweisen. Die neun
++         benannten Stärken sind `.Thin` (100), `.ExtraLight` (200), `.Light` (300), `.Regular`
++         (400), `.Medium` (500), `.Semibold` (600), `.Bold` (700), `.ExtraBold` (800) und `.Black`
++         (900). Ein `.Range` ist eine inklusive Spanne, wie sie die `wght`-Achse einer variablen
++         Schrift oder eine `@font-face`-Deklaration bietet, gebildet mit `lower to upper` oder
++         `weight.range`.
+
+% 2 2 0 14a342133c08a1e200440271d892b70e
+
+% 0 3 0 0681e3ab8061f62513ecb51dbeb5c66c
+
+@ 0 4 0 0a3cadd0d0ceef020c9e2dca48c45012
++         Die Member seines Begleitobjekts sind in `internal.Weight` deklariert, aus dem der Typ
++         exportiert wird, und dort dokumentiert.
++     refer phoenicia.Face
++     refer phoenicia.Font.Coverage
+
+@ 0 8 0 12074c409a33b06205e119c386979227
++   entry .Slant   ob sich ein Schriftschnitt neigt: aufrecht, echte Kursive oder schräg in einem Winkel
++     detail
++         `Upright` und `Italic` sind die beiden gezeichneten Schriftschnitte; `Oblique(angle)` ist
++         ein geneigter aufrechter Schnitt in einem Winkel in Grad, der sich bei positivem Wert nach
++         rechts neigt. Für die Abdeckung zählt ein schräger Schnitt als kursiv. Eine Neigung wird als
++         `upright`, `italic` oder `oblique 11.5°` angezeigt.
++     entry .showable   zeigt eine Neigung als `upright`, `italic` oder `oblique 11.5°` an
++     entry .inspectable   inspiziert eine Neigung als `Face.Slant.Upright`, `Face.Slant.Italic` oder `Face.Slant.Oblique(11.5)`
++     entry #upright   ob die Neigung `Upright` ist
+
+@ 0 7 0 049822e5ebbe5bb4170e36dcfccbb1c9
++   entry .Stretch   die Breite eines Schriftschnitts als Prozentsatz seiner normalen Breite, von 50% bis 200%
++     detail
++         Ein opakes `Double` (`phoenicia.internal.Stretch`, hier exportiert), so gemessen wie CSS
++         `font-stretch`. `Face.Stretch(percentage)` begrenzt auf 50–200. Die neun benannten Breiten von
++         `.UltraCondensed` (50%) über `.Normal` (100%) bis `.UltraExpanded` (200%) sind die, die
++         `usWidthClass` der OS/2-Tabelle mit 1 bis 9 nummeriert und die `.widthClass` abbildet. Ein
++         `.Range` ist eine inklusive Spanne, wie sie die `wdth`-Achse einer variablen Schrift bietet.
+
+@ 0 3 0 10e749ea46aea56f15a9d42543fc5640
++         Die Member seines Begleitobjekts sind in `internal.Stretch` deklariert, aus dem der Typ
++         exportiert wird, und dort dokumentiert.
++     refer phoenicia.Face
+
+@ 0 7 0 0a6b5cd0122835100ccf43a0777d40eb
++   entry .Variation   eine Position auf einer Achse einer variablen Schrift
++     detail
++         `Face.Variation(axis, value)` ist das, was `Face#varying` einem Schriftschnitt hinzufügt. Die
++         registrierten Achsen für Stärke, Breite, Kursive und Neigung werden über `Face.Weight`,
++         `Face.Stretch` und `Face.Slant` eines Schriftschnitts gesetzt, daher ist eine `Face.Variation` für die
++         optische Größe und die eigenen Achsen einer Schrift da. Eine Bereitstellung prüft jede
++         Variation gegen die `fvar`-Bereiche der Schrift: Eine Achse, die der Schrift fehlt, wird mit
++         `Font.Error.Reason.UnknownAxis` abgelehnt, ein Wert außerhalb des Bereichs mit
++         `AxisOutOfRange`.
+
+% 2 2 0 15e0a60892a795a11e2ce42be79bba08
+
+@ 0 25 0 0909532205cac28a1abc5317cf53316a
++         val display = Typeface["Inter"].face.varying(Face.Variation.Axis.OpticalSize, 24.0)
++         ```
++     refer phoenicia.Face
++     refer phoenicia.Font.Coverage
++     entry .Axis   eine Variationsachse, bezeichnet durch ihr vierstelliges Tag
++       detail
++           Ein opaker `Text`. Die fünf registrierten Achsen haben Namen — `.Weight` (`wght`),
++           `.Width` (`wdth`), `.Italic` (`ital`), `.Slant` (`slnt`) und `.OpticalSize` (`opsz`) —,
++           und die eigenen Achsen einer Schrift werden mit `Face.Variation.Axis(tag)` aus ihren Tags
++           gebildet.
++       entry .apply   eine Achse aus ihrem Tag
++       entry .Weight   die Achse `wght`
++       entry .Width   die Achse `wdth`
++       entry .Italic   die Achse `ital`
++       entry .Slant   die Achse `slnt`
++       entry .OpticalSize   die Achse `opsz`
++       entry .showable   zeigt eine Achse als ihr Tag an
++       entry .inspectable   inspiziert eine Achse als `Face.Variation.Axis("opsz")`
++       entry .tag   das vierstellige Tag
++     entry .Range   die Werte, die eine Schrift auf einer Achse zulässt, aus ihrer `fvar`-Tabelle
++       entry #axis   die Achse
++       entry #lower   der kleinste zulässige Wert
++       entry #upper   der größte zulässige Wert
++       entry #contains   ob ein Wert innerhalb des Bereichs liegt
++     entry #axis   die Achse
++     entry #value   die Position darauf
+
+@ 0 88 0 1f5345dae34d784a09adcd27c872a4e7
++       entry #number   die Nummer des Grundes, 1 bis 10, die der Untercode des Fehlers ist
++     entry .communicable   stellt jeden Grund als seine Meldung dar
++     entry #reason   der Grund
++   entry .Coverage   welche Schriftschnitte eine Bereitstellung setzen kann: Stärken, Neigungen, Breiten, Achsen und Merkmale
++     detail
++         Eine `Font.Coverage` ist entweder `Unknown` — über die Schriftschnitte, die eine Quelle bietet,
++         ist nichts bekannt, daher wird jeder Schriftschnitt zugelassen — oder `Entries(entries)`,
++         eine Liste von `Font.Coverage.Entry`s, von denen jeder einen Schriftschnitt beschreibt, den eine
++         Bereitstellung bietet, oder den Bereich von Schriftschnitten, den eine variable Schrift
++         bietet. Ein `Font` wird nur für einen Schriftschnitt gebildet, den die Abdeckung zulässt;
++         `#complaint` liefert den `Font.Error.Reason`, warum nicht, oder `Unset`, wenn doch.
++
++         Die Abdeckung wird so abgeglichen, wie ein Browser eine `@font-face`-Deklaration abgleicht:
++         Zuerst werden die Einträge gesucht, die die Stärke umspannen, dann unter diesen die mit der
++         Neigung, dann die Laufweite, und die Variationen und Merkmale des Schriftschnitts werden
++         gegen das Verbleibende geprüft. Der erste scheiternde Schritt benennt die Ablehnung:
++         `UncoveredWeight`, `UncoveredSlant`, `UncoveredStretch`, `UnknownAxis`, `AxisOutOfRange`
++         oder `MissingFeature`.
++
++         `.of(sfnt)` liest die Abdeckung einer Schriftdatei aus ihren Tabellen — die `fvar`-Achsen
++         einer variablen Schrift, sonst die einzelne Stärke und die einzelne Breite, die die
++         `OS/2`-Tabelle verzeichnet, die Kursiv-Bits von `OS/2` und `post` und die Merkmale von
++         `GSUB` und `GPOS` —, und `.combine` vereinigt die mehrerer Dateien. `Font.Coverage(weights = …,
++         italic = …)` deklariert die Abdeckung einer Quelle, deren Datei nicht vorliegt, einer URL
++         oder einer installierten Schrift; nur das Deklarierte wird zugelassen, sodass eine
++         verlinkte Schrift, die mit einer Stärke deklariert ist, eine Anfrage nach einer anderen
++         ablehnt, statt den Browser es synthetisieren zu lassen.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val file: Sfnt = Sfnt(cp"/fonts/Inter-BoldItalic.ttf")
++         Font.Coverage.of(file).complaint(Typeface["Inter"].bold.italic)    // Unset
++         Font.Coverage.of(file).complaint(Typeface["Inter"].light)          // UncoveredWeight("Inter", 300)
++
++         val declared: Font.Coverage = Font.Coverage(weights = Face.Weight.Light to Face.Weight.Bold, italic = true)
++         ```
++     refer phoenicia.Typesettable
++     refer phoenicia.Face
++     entry .Entry   ein Schriftschnitt, den eine Bereitstellung bietet, oder der Bereich, den eine variable Schrift bietet
++       detail
++           Die umspannten Stärken und Breiten, ob der Eintrag aufrecht, kursiv oder beides ist, die
++           weiteren Achsen mit ihren Bereichen und die implementierten Layout-Merkmale — oder
++           `Unset` für die Merkmale eines ohne Datei deklarierten Schriftschnitts, der dann jedes
++           Merkmal zulässt.
++
++           ```scala
++           import soundness.*
++
++           val boldItalic = Font.Coverage.Entry(Face.Weight.Bold.range, false, true, Face.Stretch.Normal.range, Nil, Nil)
++           ```
++       entry #weights   die Spanne der Stärken
++       entry #upright   ob ein aufrechter Schriftschnitt geboten wird
++       entry #italic   ob ein kursiver Schriftschnitt geboten wird
++       entry #stretches   die Spanne der Breiten
++       entry #axes   die weiteren Variationsachsen, jede mit ihrem Bereich
++       entry #features   die implementierten Merkmale oder `Unset`, wenn unbekannt
++       entry #sets   ob Stärke, Neigung und Laufweite des Eintrags einen Schriftschnitt zulassen
++       entry #complaint   die erste Variation oder Merkmalseinstellung, die der Eintrag nicht liefern kann, oder `Unset`
++           `complaint(name, variations, settings)` prüft Achse und Wert jeder Variation gegen `axes`
++           (`UnknownAxis`, `AxisOutOfRange`) und das Merkmal jeder Einstellung gegen `features`
++           (`MissingFeature`) und nennt im Grund die Schriftart. Unbekannte Merkmale lassen alles
++           zu.
++     entry .apply   eine deklarierte Abdeckung, für eine Quelle, deren Datei nicht vorliegt
++         `Font.Coverage(weights, upright, italic, stretches, axes)`, jeweils mit einer Vorgabe — regulär,
++         nur aufrecht, normale Breite, keine Achsen —, was einen `Entry` mit unbekannten Merkmalen
++         ergibt. Für eine URL oder eine installierte Schrift, deren Schriftschnitte das sind, was die
++         Deklaration sagt, und nichts weiter.
++     entry .of   die Abdeckung einer Schriftdatei, aus ihren Tabellen gelesen
++         Aus `fvar` einer variablen Schrift: die Achse `wght` als Stärkespanne, `wdth` als
++         Breitenspanne, eine Achse `ital` oder `slnt` als Angebot beider Haltungen und jede Achse
++         als `Face.Variation.Range`. Aus einer statischen Schrift: die Stärke- und Breitenklassen von
++         `OS/2` als einzelne Stärken und Breiten. Die Kursiv-Bits von `OS/2` und ein von null
++         verschiedener Kursivwinkel in `post` machen den Eintrag kursiv. Die Merkmale sind
++         `Sfnt#features`. Eine Datei, deren Tabellen nicht lesbar sind, hat die Abdeckung `Unknown`,
++         die alles zulässt, statt Schriftschnitte abzulehnen, die sie durchaus haben könnte.
++     entry .combine   die Vereinigung mehrerer Abdeckungen; ein einziges `Unknown` macht das Ganze zu `Unknown`
++     entry #complaint   warum ein Schriftschnitt mit dieser Abdeckung nicht gesetzt werden kann, oder `Unset`, wenn doch
++         Zwei Überladungen. `complaint(face)` prüft einen ganzen Schriftschnitt. `complaint(name,
++         weight, slant, stretch, variations, features)` prüft nur das Angegebene: Ein als `Unset`
++         übergebener Teil wird nicht geprüft; diese Form verwendet die Prüfung zur Kompilierzeit,
++         wenn Stärke oder Neigung eines Schriftschnitts zur Laufzeit entschieden werden. Die
++         Abdeckung `Unknown` beanstandet nie etwas.
++   entry .apply   `Font(face)`: paart einen Schriftschnitt mit der Bereitstellung im Geltungsbereich, in dem Medium, das der erwartete Typ nennt
++       Eine Inline-Methode, deren Medium aus dem erwarteten Typ inferiert wird: `Font in Web` oder
++       `Optional[Font in Web]`, da `Form` ein Typmember ist und der erwartete Typ es festlegt.
++       Braucht ein `Typeface of family is Typesettable in (? >: medium)` und eine
++       `Tactic[Font.Error]`. Wo die Bereitstellung einen `Locus` trägt, wird die aufgezeichnete
++       Anfrage des Schriftschnitts zur Kompilierzeit geprüft; die Prüfung zur Laufzeit läuft dann
++       trotzdem. Wo es keinen erwarteten Typ gibt, verwenden Sie `.of`.
++   entry .of   `Font.of[Web](face)`: dieselbe Paarung mit benanntem Medium
++       Gibt ein `.Of[medium]` zurück, dessen `apply` den Schriftschnitt nimmt, sodass nur das
++       Medium geschrieben werden muss und die Familie aus dem Schriftschnitt inferiert wird.
++       `Web.font(face)` von cataclysm ist `Font.of[Web](face)`.
++   entry .Of   der Helfer, den `.of` zurückgibt, dessen `apply` den Schriftschnitt nimmt
+
+@ 0 14 0 1123bb0c588c77190bbec06787bc2479
++         `Font.of[medium]` ist ein `Of[medium]`; `Font.of[medium](face)` ist sein `apply`. Die
++         beiden Klauseln sind getrennt, damit das Medium ohne die Familie genannt werden kann.
++     entry #apply   paart einen Schriftschnitt mit der Bereitstellung im Geltungsbereich für seine Schriftart, im genannten Medium
++   entry .paired   die Paarung zur Laufzeit, zu der die Inline-Formen expandieren: die Abdeckungsprüfung, dann die Schrift
++       `Font.paired[family, medium](face)` prüft `provision.coverage.complaint(face)`, löst bei
++       einem Grund `Font.Error` mit diesem aus und bildet andernfalls den `Font in medium`. Die
++       Inline-Formen `.apply` und `.of` stellen ihm die Prüfung zur Kompilierzeit voran; Code, der
++       keine statische Prüfung braucht oder einen Schriftschnitt hat, dessen Anfrage nicht in
++       seinem Typ steht, kann dies direkt aufrufen.
++   entry .showable   zeigt eine Schrift als ihren Schriftschnitt an: `Inter 700 italic`
++   entry .inspectable   inspiziert eine Schrift als `Font(Face("Inter", Face.Weight(700), Face.Slant.Italic))`
++   entry #face   der Schriftschnitt
++   entry #provision   die Bereitstellung, die die Schriftart im Medium verfügbar macht
++   entry #typeface   die Schriftart des Schriftschnitts
+
+@ 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
++ entry .internal   die opaken Typen `Glyph`, `Face.Weight` und `Face.Stretch` und das Makro hinter `Font(…)`
+
+@ 0 5 0 175b707fd5ded07a18a35fcac2b68dc5
++   entry .Glyph   eine Glyphe einer Schrift; siehe `phoenicia.Glyph`
+
+@ 0 3 0 074a70e7efbf53cf0a5a05548e3cd65d
++         Das Begleitobjekt des opaken Typs `Glyph`, mit ihm in das Paket `phoenicia` exportiert.
++     entry .apply   `Glyph(font, id)`: umhüllt eine Glyphen-ID als Glyphe dieser Schrift
++   entry .Weight   eine Stärke auf der Skala 1–1000; siehe `phoenicia.Face.Weight`
+
+@ 0 21 0 165d589fb97d785d0cb6e5f1a72f3436
++     entry .apply   eine Stärke aus einer Ganzzahl, begrenzt auf 1–1000
++     entry .Thin   Stärke 100
++     entry .ExtraLight   Stärke 200
++     entry .Light   Stärke 300
++     entry .Regular   Stärke 400
++     entry .Medium   Stärke 500
++     entry .Semibold   Stärke 600
++     entry .Bold   Stärke 700
++     entry .ExtraBold   Stärke 800
++     entry .Black   Stärke 900
++     entry .Range   eine inklusive Spanne von Stärken
++       entry #lower   die niedrigste Stärke der Spanne
++       entry #upper   die höchste Stärke der Spanne
++       entry #contains   ob eine Stärke innerhalb der Spanne liegt
++     entry .showable   zeigt eine Stärke als ihre Zahl an: `700`
++     entry .inspectable   inspiziert eine Stärke als `Face.Weight(700)`
++     entry .value   die Stärke als Ganzzahl
++     entry .to   `lower to upper`: der inklusive Bereich zwischen zwei Stärken
++     entry .range   der Bereich nur dieser Stärke
++   entry .Stretch   eine Breite als Prozentsatz; siehe `phoenicia.Face.Stretch`
+
+@ 0 2 0 1f0f7a9162284d2a1fd7614543d5307a
++     entry .apply   eine Laufweite aus einem Prozentsatz, begrenzt auf 50–200
+
+@ 0 17 0 1f9b53c998ac3c2a0130b605d64fa2d4
++     entry .widthClass   die Laufweite, die eine OS/2-Breitenklasse 1 bis 9 nennt; `Normal` für 5 oder einen unbekannten Wert
++     entry .Range   eine inklusive Spanne von Laufweiten
++       entry #lower   die schmalste Laufweite der Spanne
++       entry #upper   die breiteste Laufweite der Spanne
++       entry #contains   ob eine Laufweite innerhalb der Spanne liegt
++     entry .showable   zeigt eine Laufweite als Prozentsatz an: `100.0%`
++     entry .inspectable   inspiziert eine Laufweite als `Face.Stretch(100.0)`
++     entry .percentage   die Laufweite als Prozentsatz der normalen Breite
++     entry .to   `lower to upper`: der inklusive Bereich zwischen zwei Laufweiten
++     entry .range   der Bereich nur dieser Laufweite
++   entry .id   die ID der Glyphe innerhalb ihrer Schrift; 0 ist die Ersatzglyphe für fehlende Zeichen
++   entry .font   das Makro hinter `Font(face)` und `Font.of[medium](face)`
++       Liest den `Locus` der Bereitstellung aus ihrem Typ; ist er ein String-Literal, das eine
++       Ressource auf dem Klassenpfad des Compilers nennt, liest es die Schrift (einmal pro Pfad),
++       leitet ihre `Font.Coverage` ab und prüft die Typmember `Weights`, `Slanting` und `Enabled` des
++       Schriftschnitts dagegen, wobei es bei Ablehnung mit _phoenicia: the font at `path` cannot
++       set this face: …_ anhält. Dann expandiert es zu `Font.paired`.

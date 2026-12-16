@@ -1,3 +1,19 @@
 jiku 2 language
 
+@ 0 14 0 1f69fdd5358128790f98b909be3926cb
++   entry .Reader   lê os quadros de um par como mensagens: remontagem, `Ping`/`Pong`, `Close`, validação de UTF-8
++     detail
++         `Reader(body, channel)` é a metade de entrada partilhada pelo servidor e pelo cliente.
++         O seu `#messages` é uma `Chain[Message]` preguiçosa sobre os quadros analisados de `body`
++         (uma `Stream.Source[Data]`, emprestada de novo cada vez que a cadeia é forçada): os quadros de
++         dados são acumulados até ao que tem FIN, uma mensagem de texto é validada como UTF-8 de
++         forma incremental para que bytes inválidos derrubem a ligação de imediato, um `Ping` é
++         respondido com um `Pong` pelo canal, um `Pong` é descartado, e um `Close` é ecoado (com
++         `1000` para um código ausente), o canal é parado e a cadeia termina. Uma violação lança
++         `Websocket.Error`, com `Truncated` para um corpo interrompido antes do tempo. Ele precisa
++         de uma `Tactic[Websocket.Error]` e do `Websocket.Masking` do seu lado. O cursor sobre o
++         corpo só é criado quando a primeira mensagem é forçada, de modo que um servidor pode
++         enviar o seu `101`, e um cliente o seu primeiro quadro, antes que qualquer leitura bloqueie.
++         Público no pacote, não exportado para `soundness`.
+
 % 0 1 0 1f1a44ada658c6231937b867333e3bb1

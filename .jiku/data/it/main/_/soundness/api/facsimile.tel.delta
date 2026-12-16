@@ -10,13 +10,13 @@ jiku 2 language
 +     segnalibri come albero di `Pdf.Bookmark`, link e note come `Pdf.Annotation` e i file incorporati
 +     come `Pdf.Attachment`.
 
-@ 0 7 0 15c2f04ba364421c12fcd45728eff43b
+@ 0 7 0 1ae49c3b479cec4412264a57744c990b
 +     Un documento si **apre** all'interno di un ambito. L'apertura mappa il file e ne legge
 +     l'intestazione e la catena dei riferimenti incrociati (e, per un file cifrato, verifica la
 +     password), e il blocco viene eseguito con un `Pdf` contestuale, raggiunto tramite
 +     l'accessor `pdf` a livello di package. Il `Pdf` è una capability confinata al blocco dal
 +     capture checking, come lo è tutto ciò che si risolve ancora tramite esso (una `Pdf.Page`, un
-+     `Attachment`, uno `Spring` sul payload di uno stream), mentre tutto ciò che è decodificato —
++     `Attachment`, uno `Stream.Source` sul payload di uno stream), mentre tutto ciò che è decodificato —
 +     `Data`, valori `Cos`, `Text`, `Pdf.Info`, `Pdf.Font`, `Pdf.Bookmark` — è puro ed esce
 +     liberamente:
 
@@ -150,6 +150,17 @@ jiku 2 language
 +       registrato contiene qualcos'altro viene invece trovato scandendo il file. Un oggetto che
 +       si riferisce a sé stesso durante il caricamento solleva `Pdf.Error` con
 +       `CircularReference`.
+
+@ 0 8 0 0714a445ec63d350123456cd4a0c24f6
++   entry #spring   i byte decodificati di uno stream come `Stream.Source` di chunk rimaterializzabile
++       Mentre `#payload` materializza uno stream per intero, `spring` restituisce uno
++       `Stream.Source[Data]` ogni cui `apply()` conia un nuovo endpoint di pull che legge l'intervallo
++       grezzo in chunk da 64 KiB e decodifica attraverso la stessa catena di filtri come
++       pipeline di streaming (l'inflater e il decompressore LZW di pneumatic, con i predittori
++       e i decodificatori ASCII raccolti dietro di essi), così un grande file incorporato o
++       un'immagine non viene mai tenuto per intero. L'endpoint legge tramite il documento e
++       quindi non può sopravvivere all'ambito. Uno stream cifrato viene decifrato per intero
++       prima del filtraggio, poiché il cifrario copre l'intero payload.
 
 @ 0 6 0 14721f0ded66d86f001ec1294c9d09e1
 +         Una destinazione si legge da un array esplicito, da un dizionario che ne avvolge uno in

@@ -28,6 +28,8 @@ jiku 2 language
 
 % 0 1 0 1e2e637ec21b47330c1f2af10273408f
 
+% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
+
 @ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
 +   entry .Circle   반지름이 같은 `Ellipse`를 만듦: `<circle>`
 +     detail
@@ -70,3 +72,12 @@ jiku 2 language
 +     entry #offset   그레이디언트를 따라 정지점이 놓이는 곳, `0.0`부터 `1.0`까지
 +     entry #color   색
 +     entry #chromatic   생성 시점에 캡처된, 색 타입의 `Chromatic` 인스턴스
+
+% 0 1 0 031749472f72ae93052a180a7d46a2c3
+
+% 0 1 0 158513f4f1642e8501fc97d92efc7755
+
+@ 0 2 0 0fca1c8b7891541e1c5e252726916611
++   entry .Sweep   호의 방향: `Clockwise` 또는 `Counterclockwise`
++       `Stroke.ArcTo`와 `Stroke.Arc`의 스윕 플래그입니다. `Clockwise`는 SVG의 스윕 플래그
++       `1`입니다.

@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 25 0 120cc15618f7d37c056f5fdd53a0fcc1
++         布局的 `BaseLayout.Dir` 作为上下文值传递给其嵌套布局，嵌套对象正是由此知道它所在的目录。
++         路径段按由内到外的顺序保存。
++     entry #home   路径是否相对于用户主目录
++     entry #path   路径的各段，由内到外
++     entry #/   某个子目录的目录，按其名称
++     entry #render   给定主目录的路径后，以文本形式表示的绝对路径
++         既不相对于主目录、又没有路径段的 `Dir` 呈现为 `/`。
++   entry #readOnly   该目录按约定是否不由程序写入
++       对于 `/boot`、`/efi`、`/sys`、`/usr` 及其下的一切，以及 `/proc` 的各目录，为 `true`；对于 `Home` 下的每个布局，为 `false`。
++   entry #Topic   从该节点到其根的各级目录名，以元组类型表示
++   entry #absolutePath   布局的绝对路径，以文本表示
++       需要 `Environment` 和 `System`。
++       指名了 `#variable` 的布局，在该变量的值是绝对路径时，就是该值。
++       否则，`Home` 下的布局读取 `HOME` 环境变量（不带结尾的 `/`），若未设置则抛出 `Environment.Error`。
++   entry #variable   重新定位该布局的环境变量（如果有）
++   entry #relocation   `#variable` 把布局放在何处：其值，如果它被设置为绝对路径
++   entry #dir   该布局的 `BaseLayout.Dir`，提供给嵌套在其中的布局
++   entry #apply   布局的绝对路径，以调用方选择的路径类型表示
++       `layout[Path on Linux]()` 由 `#absolutePath` 构造任何 `Instantiable across Paths from Text` 类型的值。
++       需要 `Environment` 和 `System`，并会抛出 `Environment.Error`（对于 `HOME` 未设置的 `Home` 布局）和 `System.Property.Error`。

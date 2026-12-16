@@ -84,3 +84,11 @@ jiku 2 language
 +       propriedade, e `check(grammar: Css.Syntax, value)`, qualquer gramática. Ambas
 +       precisam de uma `Tactic[Css.Error]`, lançado apenas quando o texto do valor não pode
 +       ser tokenizado (uma string não terminada).
+
+% 10 1 0 154e1d697ae909bc1fb0a53245c44e8d
+
+% 10 1 0 08f79e7e489536700295b441ed93ec1a
+
+% 10 1 0 1cdcff7363f7397b1fec708d3f0d5c95
+
+% 0 1 0 11359972151d51731cbec51fb9d81074

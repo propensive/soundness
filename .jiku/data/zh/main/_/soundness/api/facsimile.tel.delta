@@ -4,10 +4,10 @@ jiku 2 language
 +     _Facsimile_ 读写 [PDF](https://en.wikipedia.org/wiki/PDF) 文档，而不委托给外部的 PDF 库。
 +     文档的对象语法（COS）、交叉引用表、流过滤器和加密全都在这里实现，而程序看到的是有类型的：页面及其几何形状是以点为单位的框所构成的 `Pdf.Page` 值，排布在页面上的文本是 `Text` 或带位置的 `TextRun`，字体是 `Pdf.Font`，信息字典是 `Pdf.Info`，书签是由 `Pdf.Bookmark` 组成的树，链接和注释是 `Pdf.Annotation`，嵌入文件是 `Pdf.Attachment`。
 
-@ 0 7 0 15c2f04ba364421c12fcd45728eff43b
+@ 0 7 0 1ae49c3b479cec4412264a57744c990b
 +     文档在一个作用域内被**打开**。
 +     打开时映射文件并读取其头部和交叉引用链（对于加密文件，还会检查密码），代码块在有一个上下文 `Pdf` 的情况下运行，通过包级的 `pdf` 访问器获得。
-+     `Pdf` 是一种通过捕获检查限制在代码块内的能力，任何仍要通过它解析的东西（`Pdf.Page`、`Attachment`、基于流载荷的 `Spring`）也是如此，而所有已解码的东西，即 `Data`、`Cos` 值、`Text`、`Pdf.Info`、`Pdf.Font`、`Pdf.Bookmark`，都是纯的，可以自由逃逸：
++     `Pdf` 是一种通过捕获检查限制在代码块内的能力，任何仍要通过它解析的东西（`Pdf.Page`、`Attachment`、基于流载荷的 `Stream.Source`）也是如此，而所有已解码的东西，即 `Data`、`Cos` 值、`Text`、`Pdf.Info`、`Pdf.Font`、`Pdf.Bookmark`，都是纯的，可以自由逃逸：
 
 @ 0 8 0 1276c5413045528b068222821a964576
 +     - `facsimile.core`：关于内存中文档的一切：`Pdf`、`Pdf.Page`、`Cos`、`Pdf.Operator`、`Pdf.Font`、`Print` 和标准十四种字体、编辑扩展以及 `winAnsi`。它为 JVM 和 Scala Native 编译（不支持 Scala.js，因为加密层使用 JCE）。
@@ -99,6 +99,12 @@ jiku 2 language
 +       已释放、缺失或无效的条目，或者代数不匹配的情况，都是 `Cos.Nil`，正如 ISO 32000-2 §7.3.10 所规定的，而不是错误。
 +       若记录的偏移处是别的东西，则改为通过扫描文件来找到该对象。
 +       在加载时引用自身的对象会抛出带有 `CircularReference` 的 `Pdf.Error`。
+
+@ 0 8 0 0714a445ec63d350123456cd4a0c24f6
++   entry #spring   流解码后的字节，作为可重新物化的、由数据块组成的 `Stream.Source`
++       `#payload` 一次物化整个流，而 `spring` 返回一个 `Stream.Source[Data]`，它的每次 `apply()` 都会铸造一个新的拉取端点，以 64 KiB 的数据块读取原始范围，并以流式管道的方式通过同一条过滤器链解码（pneumatic 的 inflater 和 LZW 解压器，预测器和 ASCII 解码器聚集在它们之后），因此大型嵌入文件或图像从不会被整个保存在内存中。
++       该端点通过文档读取，因此不能比作用域活得更久。
++       加密的流会在过滤之前被整体解密，因为密码算法跨越整个载荷。
 
 @ 0 6 0 14721f0ded66d86f001ec1294c9d09e1
 +         目标从显式数组、在 `/D` 处包装数组的字典，或者在文档的命名目标中查找的名称或字符串中读取（只查询一次，因此自引用的名称不会无限循环）。

@@ -274,6 +274,215 @@ jiku 2 language
 +         Tidak ada entri untuk ditunjuk, sehingga galat itu tidak membawa rentang, sebagaimana
 +         pointer yang tidak dapat di-resolve pada jalur pohon.
 
+@ 0 11 0 1285968c458c53bc12094a975bfc05d2
++ entry .bintel   dokumen, elemen, atau nilai sebagai byte body BinTEL, dipandu oleh skema
++     Tiga ekstensi. `tel.bintel(schema)` menetapkan tipe dokumen terhadap skema
++     (`Tel.Type.assign`) dan mengodekan hasilnya; `element.bintel(schema)` mengodekan
++     `Tel.Element` yang sudah bertipe; dan `value.bintel`, untuk nilai yang memiliki
++     `Tel.Encodable` dan `Tels.Schematic`, mengodekannya di bawah skema yang diturunkan dari
++     tipenya, dengan nama internal yang tidak pernah disematkan dalam body BinTEL, sehingga
++     decoder yang menurunkan skema dari tipe yang sama sepakat tentang tata letaknya. Masing-masing
++     memiliki overload yang menerima `Tel.Codec.Bindings`, yang menulis skalar dengan
++     pengodean terdeklarasi sebagai byte codec-nya. Body-nya hanyalah akar dokumen TEL §7.1 —
++     tanpa magic number, tanpa signature — dan itulah yang di-hash oleh `valueHash`;
++     `bintelDocument` dan `Bintel.frame` menjadikannya dokumen yang membingkai dirinya sendiri.
++     Memunculkan `Tel.Error` untuk dokumen yang tidak sesuai dan `Bintel.Error` untuk kesalahan
++     pengodean.
+
+@ 0 5 0 1e2a03b734915dc703a359e0477e7405
++       Mixin `Tels2` menyumbangkan given `Tels.Schematic` yang digunakan suatu tipe untuk
++       menurunkan skemanya — `text`, `int`, `optional`, `list`, `map`, `schematic`, … — dan
++       metode `tels` yang merakitnya menjadi skema. `Tels` mewarisinya, sehingga given-given itu
++       berada dalam cakupan implisit objek pendamping dan skema turunan tidak memerlukan impor
++       selain `soundness.*`.
+
+% 0 1 0 16752046cd6f9b15143fdc8405f0bcdd
+
+@ 0 1 0 0c99a83604d70a3e04da14b7c3a1975d
++   entry .Schematic   penghalusan TEL dari `Schematic`: skema sebuah tipe dengan polaritas dan definisi tingkat field
+
+% 1 1 0 19a6396ba4717ba8103bc49487cc92c7
+
+@ 0 11 0 04079b00e04b8f1314130969c5c14c72
++         `Schematic over Tels.Type` menyatakan bagaimana skema sebuah tipe direpresentasikan;
++         `Tels.Schematic` menambahkan apa yang dicatat TEL pada field alih-alih pada tipe —
++         `#polarity` dan `#repeatable`, sehingga field `Optional` menjadi `Loose` dan field
++         `List` menjadi berulang — serta apa yang disumbangkan sebuah tipe ke namespace skema:
++         `#identities`-nya, `#definitions` dan `#layers` yang dideklarasikan olehnya dan oleh
++         tipe-tipe yang dirujuknya, dan `#fieldType` yang digunakan untuk mendeklarasikan anggota
++         bertipe itu (referensi ke rekamannya, untuk sebuah produk, karena skema menamai definisi
++         dan tidak pernah menyarangkan struct). `Tels.tels` mengumpulkan semua ini dari instans
++         tipe akar; given-given di objek pendamping `Tels` (`Tels.text`, `Tels.optional`,
++         `Tels.list`, `Tels.schematic`, …) menyediakan instansnya, dan sebuah tipe dapat menulis
++         instansnya sendiri dengan tangan, `() => Tels.Scalar(Array(t"identifier"))`, untuk
++         membatasi cara ia diturunkan.
+
+@ 0 5 0 16285687c939232a1a16c22f1689f517
++         Definisi dinamai oleh `.Naming` milik objek pendamping, berkunci `.Identity` sebuah tipe,
++         bukan namanya: sebuah tipe mempertahankan nama sederhananya kecuali ada tipe lain yang
++         dijangkau dari root yang berbagi nama itu, dan dalam hal ini setiap anggota kelompoknya
++         dikualifikasi oleh tipe-tipe yang melingkupinya sampai kedalaman terdangkal yang dapat
++         membedakan mereka, sehingga sebuah nama hanya bergantung pada tipe mana yang dijangkau
++         skema, tidak pernah pada urutan penjangkauannya.
+
+% 0 1 0 003a0b4eefe359ac05a7b900c316ccae
+
+@ 0 4 0 1fbc09165c2e9bf40060b47c4df88b4c
++     entry .Definitions   definisi rekaman dan select yang disumbangkan sebuah tipe
++       entry #records   definisi rekaman, milik produk itu sendiri lebih dulu
++       entry #selects   definisi select, milik sum itu sendiri lebih dulu
++     entry .Identity   identitas definisi turunan: nama sederhana sebuah tipe dan nama-nama yang melingkupinya
+
+% 1 1 0 0ee16c18cbe9c0c60bb045222eaaf046
+
+@ 0 11 0 16e3c735fa734c2803485e5aa943c89d
++           `enclosing` mendaftar paket, objek, dan kelas di sekitar tipe itu, yang terdalam lebih
++           dulu, dengan sufiks `$` hasil generasi kompiler dilucuti. Menjadikan tipe, bukan nama,
++           sebagai kunci adalah yang membedakan `Phrase.Code` dari `Element.Code` sekaligus tetap
++           mengenali satu tipe yang dijangkau melalui beberapa jalur.
++       entry #name   nama sederhana tipe
++       entry #enclosing   nama-nama cakupan yang melingkupi, yang terdalam lebih dulu
++       entry #qualified   nama yang dikualifikasi oleh `depth - 1` nama pelingkup terdalam
++           Setiap nama pelingkup menyumbangkan huruf dan angka ASCII-nya, dengan huruf awal kapital,
++           sebagai bagian dari sebuah `TypeName`: `PhraseCode` untuk `Phrase.Code` pada kedalaman 2,
++           `PkgPhraseCode` pada kedalaman 3. Cakupan anonim tidak menyumbangkan apa pun.
++     entry .Naming   cara definisi-definisi sebuah skema dinamai, berdasarkan setiap identitas yang dijangkaunya
+
+% 1 1 0 13034f4b918646101ee9234320e044ac
+
+@ 0 41 0 113c8b484508433b00edd3122e4e69ae
++           Dibangun dengan `Naming(identities)`: tipe-tipe yang nama sederhananya bertabrakan
++           dikelompokkan, dan setiap kelompok dikualifikasi (`Identity#qualified`) pada kedalaman
++           yang terus bertambah sampai nama-namanya berbeda atau berhenti berubah. Nama yang tetap
++           sama meskipun demikian adalah `#ambiguous`, dan `Tels.tels` menolak skema itu (E210)
++           alih-alih diam-diam meleburkan dua tipe menjadi satu definisi.
++       entry .simple   setiap tipe dengan nama sederhananya
++       entry .apply   penamaan untuk sebuah list identitas, yang hanya mengkualifikasi kelompok yang bertabrakan
++       entry #apply   nama sebuah definisi, berdasarkan identitasnya
++       entry #ambiguous   nama-nama yang masih dimiliki bersama oleh dua tipe berbeda setelah kualifikasi
++     entry .schemaOf   skema sebuah anggota di bawah suatu penamaan, dari `Schematic` yang mungkin merupakan `Tels.Schematic` atau bukan
++         `Schematic` biasa tidak memiliki penamaan untuk diteruskan, sehingga `schema()`-nya dipakai
++         apa adanya.
++     entry .fieldTypeOf   tipe yang dipakai untuk mendeklarasikan sebuah anggota, di bawah suatu penamaan
++     entry .identitiesOf   identitas yang disumbangkan schematic sebuah anggota; tidak ada untuk `Schematic` biasa
++     entry .definitionsOf   definisi yang disumbangkan schematic sebuah anggota; tidak ada untuk `Schematic` biasa
++     entry .layersOf   lapisan yang disumbangkan schematic sebuah anggota; tidak ada untuk `Schematic` biasa
++     entry .merge   lapisan-lapisan bernama sama, yang disumbangkan beberapa field atau rekaman bersarang, digabung menjadi satu
++         Dalam urutan kemunculan pertama. Anggota overlay dan validator, rekaman, dan skalar
++         disambung; select bernama sama digabungkan sehingga sum yang dijangkau melalui beberapa
++         anggota menyumbangkan exclude-nya masing-masing sekali.
++     entry .distinct   definisi pertama dari setiap nama
++     entry #Transport   representasi skema: `Tels.Type`
++     entry #polarity   polaritas sumbu wajib untuk field bertipe ini; `Implicit` kecuali di-override
++         `Loose` untuk `Optional[T]` dan untuk koleksi. Secara default `Implicit`, bukan `Tight`,
++         sehingga skema turunan menghasilkan hash yang sama dengan skema yang akan ditulis
++         pembuatnya, tanpa flag `required`.
++     entry #repeatable   polaritas sumbu dapat-berulang untuk field bertipe ini; `Loose` untuk koleksi
++     entry #schema   skema tipe itu, dengan definisi-definisinya dinamai oleh sebuah `Naming`
++         `schema()` tanpa argumen menamai setiap definisi dengan nama sederhananya, sebagaimana
++         skema tanpa tabrakan; `schema(naming)` adalah yang dipanggil `Tels.tels`.
++     entry #fieldType   tipe yang dipakai untuk mendeklarasikan anggota bertipe ini
++         Skema itu sendiri untuk skalar atau flag; `Tels.Reference` ke rekaman terdaftar untuk
++         produk; referensi ke rekaman pembungkus `<Sum>Value` untuk sum.
++     entry #selectDefinitions   definisi select yang disumbangkan sebuah sum; kosong untuk skalar dan produk
++     entry #identities   setiap identitas definisi yang disumbangkan tipe ini dan tipe-tipe yang dirujuknya
++         `seen` memotong rekursi melalui tipe rekursif. `Tels.tels` menamai semuanya
++         bersama-sama, sehingga dua tipe yang berbagi nama sederhana dibedakan sebelum satu pun
++         dibangun.
++     entry #definitions   setiap definisi yang disumbangkan tipe ini dan tipe-tipe yang dirujuknya, di bawah suatu penamaan
++     entry #layers   lapisan-lapisan yang dibentuk field `@assign` sebuah produk, sebagaimana rekaman bersarang menyumbangkannya
++         Setiap lapisan memperhalus rekaman dengan field-field yang dikelompokkannya; sum
++         menyumbangkan lapisan-lapisan yang disebut case `@retract`-nya, masing-masing berupa
++         select bernama sum itu yang mengecualikan case-case tersebut.
++     entry #rootLayers   lapisan-lapisan yang sama sebagaimana disumbangkan dokumen root: field-fieldnya sendiri di dalam overlay
+
+@ 0 1 0 09e1c168599a695c0b7c4c1f32220139
++   entry .Derivation   `Derivable` di balik `Tels.schematic`: produk menjadi rekaman, sum menjadi select
+
+% 1 1 0 040c4357da7b2bda1734f4dbaeb09804
+
+% 2 1 0 003f2c77ca78957e134f75b4aaae7daf
+
+@ 0 10 0 1916a67ed183d4ce0a7fac4a8c2d6a19
++         Bukan untuk digunakan secara langsung: rumah derivasi yang menjadi tujuan delegasi
++         `Tels.schematic`. `conjunction` menurunkan produk sebagai `Tels.Schematic` yang
++         `schema()`-nya adalah struct dari field-field tanpa lapisan, yang `fieldType`-nya adalah
++         referensi ke rekamannya, dan yang field-field beranotasi `@assign`-nya membentuk
++         lapisan; `disjunction` menurunkan sum sebagai select bernama dari case-case-nya, dengan
++         anotasi `@retract` membentuk lapisan yang mengecualikan case, dan rekaman pembungkus
++         `<Sum>Value` untuk digunakan pada posisi anggota. Kata kunci field adalah label dalam
++         kebab-case, atau `@name`-nya. Anggota dibangun secara malas agar tipe rekursif dapat
++         melakukan summon instansnya sendiri.
++     entry .conjunction   menurunkan `Tels.Schematic` dari tipe produk
++     entry .disjunction   menurunkan `Tels.Schematic` dari tipe sum
+
+@ 0 46 0 0c3a3303e5ed8f5412d85c5965d0b7bd
++       Dicampurkan ke objek pendamping `Tels` agar given-givennya berada dalam cakupan implisit
++       `Tels.Type`; bukan untuk digunakan secara langsung. `Tels` mewarisi anggota-anggotanya,
++       yang dicapai sebagai `Tels.tels` dan seterusnya: given `encoded`, `text`, `string`,
++       `int`, `long`, `double`, `boolean`, `optional`, `list`, `set`, `sequence`, `map`, dan
++       `schematic`, serta metode `tels`.
++   entry #encoded   menurunkan skema dari tipe yang memiliki pengodean BinTEL yang dideklarasikan
++       Tipe yang ditandai `Tel.Encoded[name]` diturunkan sebagai skalar yang `encoding`-nya
++       adalah `name`, sehingga jalur AST dan jalur BinTEL ter-staging sepakat tentang bentuk
++       transmisinya melalui konstruksi. Berada dalam cakupan implisit melalui objek pendamping
++       `Tels`.
++   entry #text   `Text` diturunkan sebagai skalar tanpa batasan
++   entry #string   `String` diturunkan sebagai skalar tanpa batasan
++   entry #int   `Int` diturunkan sebagai skalar tanpa batasan
++   entry #long   `Long` diturunkan sebagai skalar tanpa batasan
++   entry #double   `Double` diturunkan sebagai skalar tanpa batasan
++   entry #boolean   `Boolean` diturunkan sebagai skalar tanpa batasan yang memuat `true` atau `false`
++       Field `Boolean` adalah skalar, bukan `Flag`: dokumen menulis `active true`, dan kata
++       kunci polos bukanlah nilai.
++   entry #optional   field `Optional[T]` diturunkan sebagai skema `T` dengan polaritas wajib `Loose`
++       Field itu ditulis `optional`; definisi, lapisan, dan identitasnya adalah milik `T`.
++   entry #list   field `List[T]` diturunkan sebagai field berulang dan opsional dari skema `T`
++       TEL mengulang sebuah field alih-alih membungkusnya dalam koleksi: `item 1`, `item 2`,
++       `item 3` adalah tiga kemunculan dari satu anggota `item`, yang dideklarasikan
++       `optional repeatable`.
++   entry #set   field `Set[T]` diturunkan sebagai field berulang dan opsional dari skema `T`
++   entry #sequence   field `Sequence[T]` diturunkan sebagai field berulang dan opsional dari skema `T`
++   entry #map   field `Map[K, V]` diturunkan sebagai `entries` berulang berisi `key` dan `value`
++       Struct `entries` bersifat inline — ia tidak memiliki rekaman sendiri untuk dirujuk —
++       sehingga skema dengan field `Map` dapat memberi tipe pada dokumen tetapi tidak dapat
++       ditampilkan oleh `Tels.Renderer` (`InlineStruct`), di-hash, atau ditandatangani.
++   entry #schematic   menurunkan skema dari tipe produk atau sum apa pun, melalui `Tels.Derivation`
++       Case class diturunkan sebagai rekaman dari field-field-nya, dengan setiap kata kunci
++       berupa nama field dalam kebab-case (atau `@name`-nya), field `Optional` dan koleksi
++       dilonggarkan sebagaimana dinyatakan `#optional` dan `#list`, dan field `@assign(layer)`
++       dikelompokkan ke dalam lapisan. Enum atau sealed trait diturunkan sebagai select dari
++       case-case-nya, dengan case `@retract(layer)` dikecualikan oleh lapisan yang dinamai;
++       pada posisi anggota, sebuah sum dicapai melalui rekaman bernama `<Sum>Value` yang memuat
++       satu `select` darinya, karena field tidak dapat merujuk select secara langsung (E217).
++   entry #tels   merakit skema dari sebuah tipe: `Tels.tels[T](name)`
++       Mengumpulkan identitas setiap definisi yang disumbangkan oleh tipe itu dan tipe-tipe
++       yang dirujuknya, menamainya — sebuah tipe mempertahankan nama sederhananya kecuali tipe
++       lain yang dijangkau dari akar memakai nama yang sama, dalam hal itu masing-masing
++       dikualifikasi oleh tipe-tipe yang melingkupinya (`Phrase.Code` dan `Element.Code` menjadi
++       `PhraseCode` dan `ElementCode`), makin dalam sampai berbeda — mendaftarkan setiap rekaman
++       dan select satu kali, membentuk lapisan `@assign` dan `@retract`, dan menjalankan
++       pemeriksaan basis dari `Tels.Validation`. Ia memunculkan `Tel.Error`:
++       `DuplicateDefinition` (E210) ketika dua tipe tidak dapat dibedakan melalui kualifikasi,
++       dan apa pun yang ditemukan pemeriksaan basis. Rekaman milik tipe akar sendiri hanya
++       didaftarkan ketika ada anggota yang merujuknya, yaitu kasus rekursif.
+
+@ 0 13 0 1790692dbe54be271a80f7088423f486
++       `decode(data, schema, codecs, checkCanonical = false)` membaca byte skalar terkode melalui
++       `Tel.Codec.Bindings`: `CodecUnresolved` (B13) ketika nama tidak ter-resolve atau tidak
++       ada pengikatan yang dikonfigurasi, `CodecDecodeFailed` (B14) ketika codec menolak byte
++       itu, dan dengan `checkCanonical`, `CodecNoncanonical` (B15) ketika pengodean ulang teks
++       hasil dekode tidak menghasilkan kembali byte tersebut.
++   entry .read   byte body BinTEL langsung menjadi nilai bertipe, dengan menurunkan skema dari tipenya
++       `Bintel.read[Person](bytes)` adalah kebalikan dari `person.bintel`: ia menurunkan skema
++       dengan `Tels.tels[Person](t"root")`, mendekode body di bawahnya, menyajikan pohonnya
++       sebagai `Tel`, lalu mendekodenya dengan `Tel.Decodable` milik tipe itu. Tipenya
++       memerlukan `Tels.Schematic` (setiap case class dan sum sealed menurunkannya) dan
++       pemanggilannya memerlukan `Tactic[Bintel.Error]` untuk byte dan `Tactic[Tel.Error]`
++       untuk nilai, yang terakumulasi melalui `Foci` yang biasa. Overload dengan
++       `Tel.Codec.Bindings` dan `checkCanonical` membaca skalar terkode melalui pengikatan itu,
++       sebagaimana dilakukan `.decode`.
+
 @ 0 72 0 1114d90cfe4ad48907931e57797846a9
 +       Sebuah image selalu membawa skema komposisinya, beserta signature-nya, dan image yang
 +       tersegel membawa hash nilai dokumen, serta dapat membawa digest body dan header-nya. Image
@@ -349,6 +558,28 @@ jiku 2 language
 +     entry #reserve   memperluas image yang dibuka untuk ditulis sehingga memiliki cadangan sebanyak byte itu
 +   entry .Row   satu rekaman, dibaca di tempat: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
 
+@ 0 19 0 16e786cd823143c9073ebd78414a0496
++       Bukan untuk digunakan langsung: objek ini ada agar makro-makro memiliki tempat yang stabil.
++       (`object Tel`, objek pendamping `Tel`, dideklarasikan dalam berkas sumber yang sama dan
++       didokumentasikan di bawah `Tel`.)
++   entry .identityOf   makro di balik `Tels.Schematic.Identity`: nama sederhana sebuah tipe dan cakupan-cakupan yang melingkupinya, dari yang terdalam
++       Cara dua tipe dengan nama sederhana yang sama dibedakan dalam skema turunan, dan cara tipe
++       yang dicapai dua kali dikenali.
++   entry .assignments   membaca anotasi `@assign(layer)` sebuah produk sebagai pasangan `(field, layer)`
++       Lapisan harus dinamai dengan objek singleton-nya, yang dideklarasikan sebagai `object name
++       extends Tel.Layer("name")`; apa pun selain itu adalah galat kompilasi pada argumennya.
++   entry .retractions   membaca anotasi `@retract(layer)` sebuah sum sebagai pasangan `(case, layer)`
++   entry .telp   makro di balik `telp"…"`: mengurai literal dengan `Telp.parse` dan mengarahkan caret ke komponen yang salah
++   entry .interpolator   makro di balik `tel"…"`: mengurai bagian statis pada waktu kompilasi dan men-splice lubang-lubangnya
++       Substitusi didukung pada posisi atom sebuah compound (`tel"name $percy"`); rentang
++       kegagalan penguraian dipetakan kembali ke dalam literal.
++   entry .extractor   makro di balik pola `tel"…"`: pola waktu kompilasi dengan lubang sebagai tempat capture
++   entry .matchDocument   pencocok waktu eksekusi yang di-splice extractor: capture-capture, menurut urutan dokumen, jika input cocok
++   entry .stagedParsable   makro di balik `Tel.Parsable.staged`: parser monomorfik untuk sebuah case class
++       Membutuhkan case class tingkat atas atau bersarang dalam objek dengan satu list
++       parameter; kata kunci dikompilasi menjadi perbandingan packed-word ketika tidak ada
++       anotasi `@name` yang dapat mengganti namanya.
+
 @ 0 5 0 07b67c1f19a302ea10c02cd463a8e8b1
 +       `Inlinable.parsable[T]` membangkitkan, pada waktu kompilasi, sebuah `T is Tel.Parsable`
 +       monomorfik untuk case class atau sum sealed, seperti `Tel.Parsable.staged` tetapi disusun
@@ -358,3 +589,20 @@ jiku 2 language
 +       disusun.
 
 % 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43
+
+@ 0 13 0 1352e733004bb1ec1cad2a2a0b7048e8
++   entry .apply   mem-frame sebuah `Duplex` untuk tipe pesan `inbound` dan `outbound`
++       `Framed[Reply, Request](duplex)` menurunkan kedua skema dengan `Tels.tels`, sehingga kedua
++       tipe membutuhkan `Tels.Schematic`, `inbound` membutuhkan `Tel.Decodable`, dan `outbound`
++       membutuhkan `Tel.Encodable`. Iterator masuk dibuka pada tarikan pertama, bukan ketika
++       koneksi di-frame, sehingga framing tidak pernah memblokir karena pihak lawan yang belum
++       mengirim apa pun.
++   entry #send   mengodekan pesan ke BinTEL dan mengirimnya sebagai satu frame berprefiks panjang
++       Penulisan diserialkan oleh sebuah mutex: frame dari dua pesan yang saling menyela dalam
++       transmisi tidak akan terbaca, dan `Duplex.send` menyerahkan hal itu kepada pemanggilnya.
++   entry #messages   pesan-pesan masuk, sebagai satu iterator yang dibuka sekali dan diserahkan kembali sesudahnya
++       Kontrak `Duplex` adalah pembaca tunggal, sehingga iterator yang sama dikembalikan pada
++       setiap pemanggilan; menariknya akan mendekode setiap frame di bawah skema masuk. Pesan
++       yang dikirim sebelum ada yang dibaca tiba secara berurutan, dan iterator berakhir ketika
++       pihak lawan menutup koneksi.
++   entry #close   menutup duplex yang mendasarinya

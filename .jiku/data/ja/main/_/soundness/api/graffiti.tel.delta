@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 9 0 120cc9606fa2919a0e0f8d929950a74e
++     _Graffiti_ は再利用可能な部品から Web ページを組み立てる。
++     ページは `Archetype` を継承するクラスであり、欲しい機能（`Masthead`、`Hero` バナー、`Breadcrumbs`、コンテンツの横の `VersoPanel`、末尾の `Colophon`、head の中の `Archetype.Keywords` と `Archetype.Favicon`）をミックスインし、唯一の義務である中心の内容 `content` を与える。
++     各機能のトレイトは、それより前に列挙されたトレイトが生成したものを包むことで、自身のマークアップ、自身の CSS ルール、自身の `<head>` のメタデータを寄与する。このためミックスインすると列挙した順にネストし、独立した機能どうしが衝突することはない。
++     結果は honeycomb の要素の語彙で型付けされた完全な HTML 文書であり、`html` でテキストへ描画でき、ストリームでき、HTTP のレスポンスとして直接提供できる。
+
+% 0 1 0 0381a0669c1fa5cc19e74a6eb14cece3
+
+@ 0 4 0 0dafd9cb1b57b2eb0ed3d30b62d760aa
++   entry .StandardMetadata   ほぼすべてのページが必要とするメタデータ。説明とレスポンシブなビューポート
++       `Archetype.StandardMetadata(description)` は `Archetype.Viewport` を継承し、そのパラメーターから `<meta name="description">` を加えるので、ページは各要素を配線する代わりに一つのトレイトをミックスインすればよい。
++       必要に応じて `Archetype.Keywords`、`Archetype.Author`、`Archetype.Favicon`、`Archetype.Canonical`、`Archetype.ThemeColor` を併せて加える。
+
+% 2 2 0 1e91190b2919e0d113101bd4f8d50313
+
+% 4 1 0 1b69aac3d1e6418205e0307272ecedbb
+
+% 0 1 0 1305a4f310dacee716b212ecdd8c816f
+
+@ 0 3 0 06eab23cbd21b32a107f9f3a7db87485
++           Archetype.StandardMetadata(t"Pages composed from archetypes"), Author(t"William Shakespeare"),
++           Keywords(t"scala", t"html"), Favicon(t"/icon.png"),
++           Canonical(t"https://example.com/"), Archetype.ThemeColor(t"#336699"):
+
+% 0 1 0 0375cb5870301b1e1072deae7fcc9c7f
+
+% 1 1 0 00e7d5c5ab6a366c07e55a3abfffbbd2
+
+% 0 1 0 00c29b4c29abbca50bbfb00c4955e600
+
+% 1 1 0 0cee1406320ecb981ca376c58f1a203e
+
+@ 0 3 0 0b5bdc23401d8baf1e731658a2464222
++   entry .Favicon   head に `<link rel="icon">` を加える
++       `Archetype.Favicon(href)` はアイコンのアドレスを `Text` として、`urlText` の given を通じて受け取る。URL と同じように、`t"/icon.png"` のようなパスも受け付ける。
+
+@ 0 2 0 0609d39b492f29bd1c9ba9cf52f32bfc
++   entry .ThemeColor   head に `<meta name="theme-color">` を加える
++       `Archetype.ThemeColor(color)` は色を、`t"#336699"` のような CSS の色のテキストとして受け取る。
+
+@ 0 1 0 1bb4ef24158b7a9108f76620212a9426
++   entry .Viewport   head にレスポンシブな `<meta name="viewport">` を加える
+
+% 0 1 0 0eb601d2d8703d0a0cbc3f0c257d69cf
+
+@ 0 3 0 0b3882040c2ae8540fdabda933af6bc1
++         指示は `#viewport` で、オーバーライドしない限り `width=device-width, initial-scale=1` である。
++         `Archetype.StandardMetadata` はこのトレイトを継承する。
++     entry #viewport   ビューポートの指示。既定では `width=device-width, initial-scale=1`
+
+@ 0 2 0 0111ed7c805ce21c1db9a61329f8efb3
++   entry .Canonical   head に `<link rel="canonical">` を加える
++       `Archetype.Canonical(href)` は正規のアドレスを `Text` として、`urlText` の given を通じて受け取る。
+
+@ 0 2 0 1dcdda475db2e8aa01a2efcaf8f6c32f
++   entry .Keywords   トレイトのパラメーターから、head に `<meta name="keywords">` を加える
++       `Archetype.Keywords(words*)` は単語を `, ` で連結して要素の内容にする。
+
+@ 0 3 0 1e6e52cf9a4c882817a71b7ce53696e6
++   entry .Description   head に `<meta name="description">` を加える
++       `Archetype.Description(text)` は description の要素を寄与し、本文には何も寄与しない。
++       `Archetype.StandardMetadata` は、これと同じものをビューポートとともに与える。
+
+@ 0 2 0 162064b017fc5906160e3b4383bdddac
++   entry .Author   head に `<meta name="author">` を加える
++       `Archetype.Author(name)` は author の要素を寄与し、本文には何も寄与しない。
+
+@ 0 7 0 0ab3fd49d11a680313c27e11b04ff951
++ entry .urlText   honeycomb が `href` のような URL 属性を求めるところに `Text` を与えられるようにする
++     `Text is Attributive to Whatwg.Url` の given で、パッケージの最上位にあり、`soundness` アンブレラにエクスポートされる。
++     honeycomb は `href` を URL 属性として型付けし、`HttpUrl` かそれへ抽象化できるものを受け付けるが、ファビコンや正規のアドレスは本来 `/icon.png` のような任意のパスである。そこで `Archetype.Favicon` と `Archetype.Canonical` は `Text` を受け取り、この given がそれをそのまま通す。
++     `import soundness.*` でスコープに入る。アンブレラの外では名前でインポートする。

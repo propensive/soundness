@@ -11,6 +11,21 @@ jiku 2 language
 +     (`import perihelion.wsClient`, `import perihelion.wsSessional`). `Channel` et `Reader` sont
 +     publics dans le package mais non exportés.
 
+@ 0 14 0 1d40f70186b5c07211e8812be6c4fdb1
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
+
+@ 0 4 0 13b3264492a729a400455702b3810774
++         Reader(spring, Channel()).messages.to[List]
++         ```
++     refer perihelion.Websocket.Channel
++     refer perihelion.Websocket.Message
++     entry #messages
++       info
++           les messages réassemblés, paresseusement, jusqu'à ce que le pair ferme ou que le corps se
++           termine
+
 @ 0 1 0 14ca69cba5e2d346150d5569062af815
 +   entry .Sessional
 +     info

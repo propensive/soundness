@@ -64,3 +64,11 @@ jiku 2 language
 +   entry #check   根据属性的语法检查值，或直接根据 `Css.Syntax` 检查
 +       两个重载：`check(property: Css.Property, value)` 使用属性的已解析语法，`check(grammar: Css.Syntax, value)` 使用任意语法。
 +       两者都需要一个 `Tactic[Css.Error]`，只有当值的文本无法进行词法分析（未终止的字符串）时才会抛出。
+
+% 10 1 0 154e1d697ae909bc1fb0a53245c44e8d
+
+% 10 1 0 08f79e7e489536700295b441ed93ec1a
+
+% 10 1 0 1cdcff7363f7397b1fec708d3f0d5c95
+
+% 0 1 0 11359972151d51731cbec51fb9d81074

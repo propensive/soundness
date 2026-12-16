@@ -1,5 +1,9 @@
 jiku 2 language
 
+@ 0 2 0 1dfb8f519d8820b701632bcd324d45ae
++   entry #spring   a stream's decoded bytes as a re-materialisable `Stream.Source` of chunks
++       Where `#payload` materialises a stream whole, `spring` returns a `Stream.Source[Data]` whose
+
 % 0 9 0 086733e5be223240173b6e16531ed8cd
 
 @ 0 1 0 149a969892133739042f7f6abe79d8d2

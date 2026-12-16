@@ -20,7 +20,7 @@ jiku 2 language
 +     `Tui.Panes` yang ditambahi selama formulir berjalan akan ditata ulang. Sel `Tui.Reading`
 +     yang diisi dari tugas latar belakang melukis ulang indikator yang menampilkannya.
 
-@ 0 20 0 10296126a38f045611b5ee4af5d2ea42
+@ 0 20 0 1842c20067f323860ad272742e2d53e7
 +     - `ultimatum.core` — model tata letak (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
 +       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), DSL (`panel`, `editor`, `menu`, `scrolling`,
 +       `stack`, `strip`, `grid`, `border`), driver (`conduct`, `layout`, `paint`, `Tui.Form`),
@@ -35,7 +35,7 @@ jiku 2 language
 +       masing-masing boleh `Tui.Captioned` atau `Optional`), ditampung dalam sel `Tui.Reading` dan
 +       ditampilkan dengan `gauge` dalam tata letak, `whilst` di posisi kursor selama sebuah blok
 +       berjalan, atau `gaugeLine`/`gaugeRows` sebagai satu frame teks. Desainnya dipilih oleh given
-+       `Gaugeable` dalam cakupan, warnanya oleh sebuah `GaugePalette`, dan repertoar karakternya
++       `Gaugeable` dalam cakupan, warnanya oleh sebuah `Gaugeable.Palette`, dan repertoar karakternya
 +       oleh `Gauging`, masing-masing impor yang independen; bagian ini bergantung pada `aviation`
 +       dan `quantitative` untuk durasi dan kuantitas byte, itulah sebabnya ia menjadi komponen
 +       tersendiri.
@@ -256,6 +256,83 @@ jiku 2 language
 +         Dipanggil ketika formulir berakhir, sehingga output berikutnya berlanjut setelah blok yang
 +         telah digambar, seperti prompt yang telah dikirimkan. Di bawah `Anchoring.Fullscreen` ia
 +         juga meninggalkan buffer layar alternatif, memulihkan apa yang ada sebelumnya.
+
+% 0 1 0 0af6caa2f7c1f7f2191434f88444f7dc
+
+@ 0 9 0 16b3546e128e27f8195cd5df29b4e5b8
++         Mesin di balik given-given `meters`, yang dikunci pada `Meter`. Meter bukanlah kemajuan —
++         nilainya dapat turun maupun naik — sehingga desain-desain ini menandai skalanya dan
++         mewarnai pembacaan sesuai letaknya pada skala itu, melalui `Gaugeable.Palette#severity`.
++         `Battery` adalah sel bertutup dengan tonjolan terminal, yang memerah saat *mengosong*;
++         `Thermometer` kolom lima baris yang dibaca dari bawah dengan bola di bawahnya; `Needle`
++         sebuah tanda yang bergerak di sepanjang skala bertanda, tanpa isian di belakangnya;
++         `Bullet` sebuah ukuran di atas lintasan kualitatif yang pita-pita berbayangnya menyatakan
++         apa yang terhitung rendah, sedang, dan tinggi; `Column` satu sel yang tinggi bloknya adalah
++         pembacaannya; dan `Ascii` bentuk `[####----]`. Desain-desain itu berbeda dalam tinggi
++         maupun lebar, itulah sebabnya `Meter` tidak memiliki desain bawaan.
+
+@ 0 5 0 194dd87aaf7f8eb905fab66e7211b3f2
++         `Gradient(stop1, stop2, …)` membangun gradasi dari titik-titik henti yang berjarak sama,
++         dan `gradient(0.3)` menginterpolasi di antara dua titik henti di kedua sisi posisi itu,
++         kanal demi kanal dalam sRGB. Titik henti yang berulang mendatarkan bagian gradasi itu, dan
++         begitulah `Gaugeable.Palette#severity` mempertahankan satu warna di seluruh paruh bawah sebelum
++         mulai naik. Gradien satu titik henti mengembalikan titik hentinya di mana-mana, dan gradien
++         kosong mengembalikan hitam.
+
+% 0 1 0 0f477d8720658f440f5554f06ff5b1d6
+
+@ 0 5 0 0b3ee1919fd7d31a064afd2472a55592
++         Sampel diskalakan ke rentangnya sendiri kecuali `#scaled` menetapkan batas bawah dan batas
++         atas, dan sparkline yang lebih sempit daripada serinya *didesimasi* oleh `.decimate` —
++         setiap sel menampilkan maksimum dari sampel yang dicakupnya — tidak pernah dipotong, karena
++         sparkline yang dipotong hanya akan menampilkan sampel tertua sambil tampak seperti seluruh
++         seri.
++         Setiap sel diwarnai menurut tingginya melalui `Gaugeable.Palette#lengthwise`.
+
+@ 0 7 0 112097145e632a210b9a06dd804b982e
++         Satu kosakata melayani penanda status satu sel, sebuah `Step` dalam daftar periksa, dan
++         pencarian warna dalam palet (`Gaugeable.Palette#colorOf`). Sebagai status tersendiri, sebuah
++         `Standing` digambar sebagai satu glif melalui desain `Standing.Marks`: bawaan objek
++         pendampingnya adalah `standings.tickStanding` (`✓ ✗ ! ‑ ⠋ ·`), dan paket `standings`
++         memiliki bentuk yang lebih tebal, persegi, ASCII, dan kata, yang diimpor menurut nama.
++         Setiap desain membawa status langkah dalam *glifnya* dan tidak hanya dalam warnanya,
++         sehingga tetap terbaca pada terminal monokrom, stream yang dialihkan, dan oleh pembaca
++         yang tidak dapat membedakan merah dari hijau.
+
+@ 0 22 0 02c8559d366048610b7f30ed95f6fe4f
++       entry #succeeded   glif untuk `Standing.Succeeded`
++       entry #failed   glif untuk `Standing.Failed`
++       entry #warned   glif untuk `Standing.Warned`
++       entry #skipped   glif untuk `Standing.Skipped`
++       entry #running   glif untuk `Standing.Running`
++       entry #pending   glif untuk `Standing.Pending`
++       entry #columns   lebar setiap glif dalam set ini
++       entry #repertoire   `Gaugeable.Glyphs` paling sederhana yang dapat menggambar penanda-penanda ini
++       entry #narrower   penanda cadangan ketika penanda ini tidak muat atau tidak diizinkan
++       entry #apply   glif untuk sebuah status langkah
++       entry #fit   penanda pertama dalam rantai cadangan yang muat pada sebuah lebar dan diizinkan, jika ada
++       entry #leastColumns   lebar tersempit dalam rantai
++       entry #draw   satu status langkah sebagai glif berwarna, diberi padding hingga sebuah lebar
++           Warnanya adalah `Gaugeable.Palette#colorOf` untuk status langkah itu; lebar yang tidak
++           dimuati penanda mana pun dalam rantai menghasilkan baris kosong.
++       entry #gaugeable   penanda-penanda ini sebagai `Standing is Gaugeable`, tidak elastis dan satu baris
++     entry .gaugeable   desain bawaan, `standings.tickStanding`: centang dan silang yang hampir universal
++   entry .Step   satu tahap bernama dari proses bertahap, dengan status langkahnya dan catatan opsional
++       `Step(name, standing, detail = Unset)`. Serangkaian langkah adalah `Sequence[Step]` biasa,
++       yang digambar given-given `processions` sebagai daftar periksa, breadcrumb, rantai manik,
++       posisi bernomor, atau pita. `detail` (sebuah galat, artefak, atau durasi) dibawa untuk desain
++       yang memiliki ruang untuk menampilkannya di samping langkah.
+
+@ 0 9 0 1c95da4d3aae3865108bc05076f8f1fc
++     entry #write   durasi dalam detik sebagai teks, dengan gaya ini
++     entry #columns   sel yang dipakai durasi yang dituliskan
++     entry #elapsed   gaya ini sebagai `Duration is Gaugeable`, digambar dalam peran `muted` palet
++         Waktu berlalu adalah bahan rujukan, bukan peringatan. Tidak elastis dan satu baris.
++     entry #countdown   gaya ini sebagai `Countdown is Gaugeable`, secara opsional memerah saat waktu hampir habis
++         `countdown(urgent)`: dengan `urgent` angkanya diwarnai oleh `Gaugeable.Palette#severity` yang
++         dibaca terbalik selama menit terakhir, sehingga melewati warna peringatan dan memerah saat
++         mendekati nol; tanpanya, angka digambar dalam peran `caption`.
++   entry .Transfer   byte yang telah dipindahkan dibandingkan byte yang akan dipindahkan, beserta waktu yang telah dihabiskan
 
 @ 0 8 0 0e27e30c3d341c560b018f42fbe186fa
 +   entry .BorderStyle   enam glif yang digunakan sebuah `border` untuk menggambar: dua garis dan empat sudut
@@ -657,6 +734,8 @@ jiku 2 language
 
 % 0 1 0 122710a8b4c687a10394208dce6b5108
 
+% 1 1 0 03c9fd16b34b043e1d5a3ed6b9a3a041
+
 @ 0 14 0 03a6db1440168c6f05e8b50982779125
 +         Adaptor yang menjadikan sebuah indikator panel yang dapat ditampung tata letak, dibangun oleh
 +         `gauge` dan jarang disebut secara langsung: `Gaugeable.Fixture(reading)` men-summon
@@ -674,3 +753,188 @@ jiku 2 language
 +         alih-alih menggambar sesuatu yang rusak; baris-baris di luar tinggi kanvas dipangkas.
 +     entry #period   periode animasi desain, sehingga formulir dapat memasang satu timer untuk semua indikatornya
 +   entry .Row   kelas dasar untuk desain yang menempati tepat satu baris
+
+@ 0 1 0 0d364b43d166a2911009430167128755
++   entry .Palette   warna-warna yang digunakan indikator untuk menggambar, dinamai menurut peran, bukan menurut rona
+
+% 1 1 0 0ad889e695d6be5207f166cd611355d0
+
+@ 0 5 0 037e5adf4841f70f0d8d4a92762e61a7
++         Sebuah `Gaugeable.Palette` menamai warnanya menurut bagian yang dimainkan masing-masing —
++         `#track`, `#fill`, `#leadingEdge`, `#caption`, `#muted`, `#success`, `#warning`, dan
++         `#danger`, dengan `background` dan `foreground` dari `Palette` — sehingga satu desain dapat
++         ditampilkan di bawah palet apa pun dan satu palet melayani setiap desain. Sepuluh palet
++         disertakan dalam paket `palettes`, diimpor menurut nama; tanpa impor, `.adaptive` memilih
++         satu berdasarkan apa yang dilaporkan terminal.
+
+% 2 2 0 1a4770dc064b548a0b2946a1a19eec5c
+
+% 4 1 0 18ad3415970667350e5bb0b6f9540967
+
+% 0 1 0 1bad3cd5392c95a00e482d11421ad517
+
+% 0 1 0 07be90a5addcf48f04c6a27a466f6457
+
+% 1 1 0 092fc31d31473e7a010296cf26514f3c
+
+@ 0 4 0 1449a01cf8e3bc180df2c932e98d8fff
++         Dua gradasi diturunkan dari peran-peran itu: `#lengthwise`, isian yang diinterpolasi di
++         sepanjang bilah, dan `#severity`, isian sebagai fungsi dari nilai pembacaan, yang digunakan
++         baterai atau meter beban. Palet milik Anda sendiri mengimplementasikan delapan warna peran
++         (dan dua dari `Palette`) dan boleh menimpa salah satu gradasi.
+
+@ 0 2 0 1a8d7a8a687672b60a845fa968c56110
++         Ia adalah trait sungguhan, bukan penghalusan struktural dari `Palette`, karena pemilihan
++         anggota struktural melalui refleksi saat waktu eksekusi, yang tidak dimiliki Scala Native.
+
+% 0 1 0 074a99d48e999c640e5b5222317375d7
+
+% 0 1 0 00517f6e3c75b52605e871e4209417cd
+
+@ 0 30 0 0bba0770a6870ac415eda2f4513b519f
++     entry .adaptive   palet tanpa impor, dipilih berdasarkan kedalaman warna terminal
++         Given objek pendamping yang memerlukan `Termcap` dalam cakupan: terminal yang melaporkan
++         tanpa warna atau delapan warna terindeks mendapat `palettes.monochromeGaugePalette`, enam
++         belas warna atau kubus 4 tingkat mendapat `palettes.ansiSixteenGaugePalette`, dan kubus 6
++         tingkat atau true color mendapat `palettes.slateGaugePalette`. `import palettes.…` apa pun
++         mengunggulinya, karena given dengan cakupan leksikal mengalahkan given objek pendamping;
++         pemanggil yang menyebut sebuah palet telah menegaskan bahwa ia tahu apa yang dilakukan
++         terminalnya.
++     entry #Form   bentuk warna tempat setiap peran diberikan: `Srgb`
++     entry #track   bagian bilah yang tidak terisi, titik-titik kosong, rel yang dilalui jarum
++     entry #fill   bagian bilah yang terisi, dan glif spinner
++     entry #leadingEdge   ujung bilah berkepala panah, kepala penanda, dan langkah yang berjalan
++         Lebih terang daripada `#fill`, sehingga bilah terbaca sebagai bergerak bahkan dalam
++         tangkapan layar diam. Sel batas parsial pada bilah halus digambar dalam `#fill` (atau
++         `#lengthwise` pada posisinya dalam desain gradien), sehingga cocok dengan sel-sel penuh di
++         sebelah kirinya; hanya `Tui.Bar.Glyphs#tip` yang mengambil warna ini.
++     entry #caption   label, keterangan, dan angka
++     entry #muted   hadir tetapi tidak bersaing: langkah yang selesai, waktu berlalu, satuan, laju
++     entry #success   langkah yang berhasil, dan ujung tenang gradasi tingkat keparahan
++     entry #warning   langkah yang berperingatan, dan bagian tengah gradasi tingkat keparahan
++     entry #danger   langkah yang gagal, dan ujung jauh gradasi tingkat keparahan
++     entry #lengthwise   isian yang diinterpolasi di sepanjang bilah, sebagai `Gradient`
++         Posisi 0 adalah tepi kiri dan 1 tepi kanan. Hanya desain gradien (`bars.gradientBar`, sel
++         sparkline, bayangan satu sel) yang merujuknya; bawaannya adalah gradasi dua titik henti
++         dari `#fill` ke `#leadingEdge`.
++     entry #severity   isian sebagai fungsi dari nilai pembacaan, dari `success` melalui `warning` hingga `danger`
++         Bertahan pada `#success` di sepanjang paruh bawah, kemudian naik melalui `#warning` ke
++         `#danger`: `Tui.Gradient(success, success, warning, danger)`. Baterai membacanya terbalik,
++         karena baterai memerah saat mengosong, dan hitung mundur yang mendesak membacanya selama
++         menit terakhirnya.
++     entry #steps   satu latar belakang per langkah sebuah pita, tersebar di sepanjang gradasi memanjang
++         `steps(count)` menyampel `#lengthwise` pada `count` posisi yang berjarak sama, untuk
+
+% 0 1 0 1ac467d36895e41002786ad633416c99
+
+@ 0 3 0 1084c0a5c7ce0e8b194fcff0d4cce8e3
++     entry #colorOf   warna yang digunakan untuk menggambar sebuah `Standing`
++         `Succeeded` adalah `#success`, `Failed` `#danger`, `Warned` `#warning`, `Skipped` `#muted`,
++         `Pending` `#track`, dan `Running` `#leadingEdge`.
+
+@ 0 5 0 05bf4a136d3030fb0e86b4ffa25f0ace
++       Setiap given desain menerima sebuah `Gauging`, yang dirakit oleh `.assembled` dari tiga
++       given yang dapat diimpor secara terpisah — sebuah `Gaugeable.Palette`, sebuah `Gaugeable.Glyphs`,
++       dan sebuah `Text is Measurable` — sehingga pemanggil dapat menimpa salah satu sumbu (warna,
++       karakter, metrik lebar) tanpa menyebut dua lainnya. Desain meng-capture-nya di tempat
++       given-nya di-summon, sehingga impor pengguna pada baris yang membangun indikator menentukan
++       tampilannya.
+
+% 1 1 0 03d22dd74d1ba66e1d46f9e093cb67e4
+
+@ 0 19 0 09302da2d615b72401e22cb0e0810fb2
++   entry .assembled   given yang membangun sebuah `Gauging` dari palet, glif, dan metrik dalam cakupan
++       Dalam cakupan implisit tanpa impor. Ia memerlukan sebuah `Gaugeable.Palette` (given `adaptive`
++       milik objek pendamping, dari `Termcap` dalam cakupan, kecuali satu palet diimpor dari
++       `palettes`), sebuah `Gaugeable.Glyphs` (`Unicode` secara bawaan), dan sebuah
++       `Text is Measurable` (diimpor menurut nama, seperti `textMetrics.uniformMetric` atau
++       `textMetrics.eastAsianScripts`).
++   entry #palette   warna-warna untuk menggambar
++   entry #glyphs   repertoar yang boleh digunakan desain
++   entry #metric   cara lebar sebuah teks dalam sel diukur
++   entry #tint   mewarnai latar depan sebuah fragmen dari palet
++       `tint(color)(text)` membungkus `Teletype` dalam `Fg(color)`. Menyalurkan setiap warna
++       melalui sini berarti sebuah desain tidak menulis escape sendiri.
++   entry #wash   mewarnai latar belakang sebuah fragmen
++       `wash(color)(text)` membungkus `Teletype` dalam `Bg(color)`; bilah yang lintasannya
++       digambar sebagai spasi menampilkan lintasan sebagai latar belakang dengan cara ini.
++   entry #permits   apakah repertoar yang dibutuhkan tersedia di bawah repertoar dalam cakupan
++       Repertoar-repertoar itu bersarang: `Ascii` selalu diizinkan, `Unicode` kapan pun cakupannya
++       bukan `Ascii`, `Braille` di bawah `Braille` atau `Emoji`, dan `Emoji` hanya di bawah
++       `Emoji`. Sebuah desain menanyakan ini untuk memilih tampilan terbaik yang tersedia, atau
++       untuk mengikuti rantai cadangannya.
++   entry #cells   lebar tampilan sebuah teks dalam sel, di bawah metrik dalam cakupan
+
+@ 0 36 0 0b2648c776f0b6e900a220e0a91b0797
++   entry .smoothBar   bawaan: blok penuh dengan sel batas selebar seperdelapan, `█████▌    `
++       Sel batasnya salah satu dari `▏▎▍▌▋▊▉`, sehingga tepi bilah maju seperdelapan sel setiap
++       kali; lintasannya berupa spasi, ditampilkan sebagai latar belakang dalam warna `track` palet.
++   entry .blockBar   blok penuh di atas lintasan `░`, melangkah sel demi sel: `████░░░░`
++   entry .shadedBar   blok penuh dengan sel batas `░▒▓` di atas lintasan spasi
++   entry .risingBar   sel batasnya meninggi alih-alih melebar: `▁▂▃▄▅▆▇` lalu `█`
++       Pembacaan yang berbeda atas pecahan yang sama, dan yang sebaiknya digunakan ketika bilahnya
++       pendek.
++   entry .fineBar   garis tebal `━` dengan batas `╸`, di atas garis berketebalan sama dalam warna lintasan
++   entry .dotBar   `●` di atas lintasan `·`, melangkah sel demi sel
++   entry .railBar   garis tebal `━` dengan batas `╸`, di atas garis tipis `─`
++   entry .squareBar   `■` di atas lintasan `□`, melangkah sel demi sel
++   entry .brailleBar   sel braille yang terisi titik demi titik, `⣿` di atas lintasan `⣀`
++       Sel batasnya memiliki tujuh langkah (`⡀⡄⡆⡇⣇⣧⣷`), seperti milik bilah halus, dalam repertoar
++       braille.
++   entry .capsuleBar   bilah halus di antara tutup `▕` dan `▏`, di atas lintasan `░`
++       Tutup-tutup itu menandai bentangan, sehingga bilah yang terisi sebagian dalam kolom lebar
++       tetap terbaca sebagai proporsi dari sesuatu; tutup-tutup itulah sel pertama yang dilepas
++       ketika kolom menyempit.
++   entry .asciiBar   `[####----]`: tujuh bit, dengan tutup
++       Di bawah delapan sel tutupnya hilang dan bilah tetap terisi: `###---` pada enam sel.
++   entry .equalsBar   `[====    ]`: tujuh bit, dengan tutup dan lintasan spasi
++   entry .arrowheadBar   bentuk klasik `[===>    ]`, dengan ujung di kepala isian
++       Kepala panah adalah sebuah `Tui.Bar.Glyphs#tip`, bukan parsial: ia menandai sampai mana
++       isian telah mencapai pada setiap nilai antara, digambar dalam `leadingEdge` palet, dan
++       hanya absen ketika bilah kosong atau penuh.
++   entry .gradientBar   bilah halus dengan setiap sel diwarnai menurut posisinya di sepanjang bilah
++       Warna isian diambil per sel dari `Gaugeable.Palette#lengthwise`, sehingga bilah membawa gradien
++       di sepanjang panjangnya alih-alih satu warna datar.
++   entry .segmentedBar   dua puluh titik, `▰` menyala dan `▱` kosong, tanpa celah di antaranya
++       Lebih kasar daripada bilah halus, tetapi terbaca sekilas dan dapat dihitung. Dalam kolom
++       yang lebih sempit, lebih sedikit titik yang digambar alih-alih dipotong.
++   entry .pipBar   sepuluh titik, `●` menyala dan `○` kosong, dipisahkan oleh spasi
++   entry .markerBar   kepala `◆` yang bergerak di sepanjang rel `─`, tanpa isian di belakangnya
++       Sebuah posisi alih-alih jumlah, untuk sesuatu yang bergeser bolak-balik.
++   entry .percentageBar   angkanya saja, rata kanan: `  7%`, `100%`
++       Untuk kolom yang tidak punya ruang untuk hal lain, dan desain yang menjadi tujuan degradasi
++       setiap bilah lain di bawah empat sel. Empat sel adalah lebar yang diinginkannya.
+
+@ 0 5 0 1015f70b81f962161d8e6eb4a88b8117
++       Meter adalah pembacaan pada skala berbatas yang dapat turun maupun naik, sehingga
++       desain-desain ini menandai skalanya dan mewarnai pembacaan sesuai letaknya pada skala itu,
++       melalui `Gaugeable.Palette#severity`. `Tui.Meter` tidak memiliki desain bawaan: baterai,
++       termometer, dan bullet chart tidak dapat saling menggantikan, dan dua di antaranya bahkan
++       tidak sama tingginya, sehingga salah satunya selalu diimpor menurut nama.
+
+@ 0 12 0 14995d0591d7af1312af7067f6c3d372
++   entry .checklistProcession   satu baris per langkah, ditandai `✓ ✗ ! ‑ ·` menurut status langkah, dengan penanda langkah yang berjalan berputar
++       Minimal tiga sel, setinggi urutannya; periode 80 ms-nya menganimasikan penanda braille
++       langkah yang berjalan (`-\|/` di bawah ASCII). Langkah yang berhasil dan yang dilewati
++       dipudarkan ke warna `muted` palet.
++   entry .breadcrumbProcession   nama-nama langkah dalam satu baris, dihubungkan oleh `›`, langkah yang menunggu dipudarkan ke warna lintasan
++   entry .beadProcession   rantai berisi satu manik per langkah (`○` menunggu, `◐` berjalan, `●` selesai) yang dihubungkan oleh `━`
++       Tetap `2n - 1` sel untuk `n` langkah; beranimasi pada 80 ms.
++   entry .numberedProcession   `[2/3] compile`: berapa banyak langkah yang telah dimulai, dan nama langkah yang berjalan
++   entry .ribbonProcession   pita powerline berisi segmen berwarna, satu per langkah
++       Warna latar belakangnya berasal dari `Gaugeable.Palette#steps`. Tanpa fon yang di-patch, pita
++       ini tampil sebagai kotak kosong (tofu), dan tidak ada `Termcap` yang dapat memberi tahu
++       apakah fon semacam itu terpasang, sehingga pita ini harus dipilih secara eksplisit dan tidak
++       pernah menjadi bawaan.
+
+@ 0 7 0 1fab4b7872790b1d052706d47dbe2de4
++       Warna apa yang digunakan sebuah indikator adalah sumbu yang sepenuhnya terpisah dari desain
++       mana yang digunakannya, sehingga mengganti salah satunya cukup dengan satu impor dan tidak
++       mengganggu yang lain. Tanpa impor, `Gaugeable.Palette.adaptive` memilih
++       `monochromeGaugePalette`, `ansiSixteenGaugePalette`, atau `slateGaugePalette` berdasarkan
++       kedalaman warna yang dilaporkan terminal; menyebut salah satunya berarti menegaskan bahwa
++       Anda tahu apa yang dilakukan terminal Anda. Anggota-anggotanya bersufiks `GaugePalette`
++       karena blok ini bergabung dengan blok `palettes` di payung yang berasal dari `iridescence`,
++       sehingga setiap nama harus berbeda di seluruh `soundness`.
+
+% 1 1 0 19eb51492073551407c184c9a3211769

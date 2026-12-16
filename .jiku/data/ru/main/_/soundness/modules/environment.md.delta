@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 7 0 0a6397e0c094538506cc4bd6d0c3e999
++ column  Источник
++ column  Откуда берётся
++ column  Именование
++ column  Например
++ column  Если нет
++ row  переменные окружения  оболочка, запустившая процесс  верхний регистр  `PATH`, `XDG_CONFIG_HOME`  `Environment.Error`
++ row  системные свойства  аргументы `-D` самой команды `java`  нижний регистр или camel case через точку  `default.log.directory`  `System.Property.Error`
+
+@ 0 2 0 051d0b01162810e60fc45de46ff610dd
++ Неопределённое свойство порождает `System.Property.Error`, которая обрабатывается как любая другая
++ ошибка.

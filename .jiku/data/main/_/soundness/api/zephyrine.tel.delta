@@ -35,3 +35,66 @@ jiku 2 release
 
 @ 1 0 0 093b00637ac46fa31b7bcb240c5584d3
 +       Needs a `Cursor.Held`, as `#grab` does.
+
+@ 0 1 0 0bd8155810b605c71b5eeaf069865ba4
++       the path type, `Result` the concrete `Parse.Format.Position`. The uniform `locate` and
+
+@ 0 1 0 1f30b1b3c1235bc00f3390a6cf1642e4
++   entry #Result   the position type the format resolves to, a `Parse.Format.Position`
+
+@ 0 21 0 16a1c98f124b2061084ab25945f3d744
+
+@ 2 0 0 0f67618a6edca4c518cf33b289a6eb21
++   entry .Format   a parsed format's name and the position and issue types its parse errors carry
++     detail
++         Each format object (jacinta's `Json`, stratiform's `Tel`, …) is a `Parse.Format`, naming its
++         `Position` (where in the source) and `Issue` (what was wrong) types so that `Parse.Error`
++         can report `the JSON was not valid at line 3, column 7 because …` uniformly.
++     refer zephyrine.Parse
++     entry .Position   where in the source an error was found
++       detail
++           `describe` renders the position; `offset` and `length`, both `Unset` by default, give a
++           character range; and `span` is the uniform `Span` the public error API exposes, built
++           from the offset and length unless a line-tracking implementor overrides it.
++       entry #describe   the position, rendered as text
++       entry #offset   the character offset, if known
++       entry #length   the length of the affected range, if known
++       entry #span   the position as a `Span`
++     entry .Issue   what was wrong with the input
++       entry #describe   the issue, as a message
++     entry #name   the format's name, as it reads in an error message
++     entry #Position   the format's position type
++     entry #Issue   the format's issue type
++
+
+@ 0 1 0 0d145d5173a1e6621c31f2b7096ceb6c
++       Named for the state of the data rather than for a raiser: a `Stream.Source`'s pull and
+
+@ 0 1 0 04d8025692ab79b8088a4164fd880116
++       `Stream` and `Stream.Source`. turbulence re-exports it, so `Truncation` resolves through
+
+@ 0 22 0 105250a98dbb82f0190ca4ace048fd9c
+
+@ 2 0 0 0ea7ac9ad9ff2edf0b9c67fee2385c07
++   entry .Source   a re-materializable source of streams: each pull mints a fresh, exclusive endpoint over the same content
++     detail
++         A `Stream` is read once; a `Stream.Source[medium]` can be pulled any number of times, each
++         `apply()` giving a new stream over the same content. It is a trait rather than a
++         function type because a lambda may not mint a fresh scoped capability as its result,
++         where a method's result is re-leveled at each call site; and since `apply` takes a
++         `Tactic[Truncation.Error]` (the pull is where a source cut short is reported), a lambda
++         does not convert to one. `Stream.Source(expression)` makes a source which evaluates the
++         expression anew at each `apply()`; give the type argument, as `Stream.Source[Data](…)`, where
++         the expected type alone does not fix it. An anonymous class also works.
++
++         ```scala
++         import soundness.*
++         import codepages.utf8Codepage
++
++         val payload: Data = t"body".in[Data]
++
++         val source: Stream.Source[Data] = Stream.Source[Data](payload.stream)
++         ```
++     entry .apply   `Stream.Source(expression)`: a source whose every pull evaluates the expression for a fresh stream
++     entry #apply   a fresh stream over the content, raising `Truncation.Error` if it is cut short
++

@@ -9,12 +9,12 @@ jiku 2 language
 +     `Pdf.Font` olarak, bilgi sözlüğü `Pdf.Info` olarak, yer imleri bir `Pdf.Bookmark` ağacı olarak,
 +     bağlantılar ve notlar `Pdf.Annotation`'lar olarak ve gömülü dosyalar `Pdf.Attachment`'lar olarak.
 
-@ 0 7 0 15c2f04ba364421c12fcd45728eff43b
+@ 0 7 0 1ae49c3b479cec4412264a57744c990b
 +     Bir belge bir kapsam içinde **açılır**. Açmak, dosyayı eşler ve başlığını ve
 +     çapraz başvuru zincirini okur (şifreli bir dosya için de parolayı denetler) ve blok,
 +     paket düzeyindeki `pdf` erişimcisi üzerinden ulaşılan bağlamsal bir `Pdf` ile çalışır. `Pdf`,
 +     yakalama denetimiyle bloğa hapsedilen bir yetenektir; hâlâ onun üzerinden çözümlenen her şey
-+     (bir `Pdf.Page`, bir `Attachment`, bir akışın yükü üzerindeki bir `Spring`) de öyledir; buna karşın
++     (bir `Pdf.Page`, bir `Attachment`, bir akışın yükü üzerindeki bir `Stream.Source`) de öyledir; buna karşın
 +     çözülen her şey — `Data`, `Cos` değerleri, `Text`, `Pdf.Info`, `Pdf.Font`, `Pdf.Bookmark`'lar —
 +     saftır ve serbestçe dışarı kaçar:
 
@@ -143,6 +143,16 @@ jiku 2 language
 +       32000-2 §7.3.10'un belirttiği gibi bir hata değil, `Cos.Nil`'dir. Kayıtlı konumunda başka bir şey
 +       bulunan bir nesne bunun yerine dosya taranarak bulunur. Yüklenirken kendine başvuran bir nesne
 +       `CircularReference` ile `Pdf.Error` bildirir.
+
+@ 0 8 0 0714a445ec63d350123456cd4a0c24f6
++   entry #spring   yeniden somutlaştırılabilir bir öbek `Stream.Source`'i olarak bir akışın çözülmüş baytları
++       `#payload` bir akışı bütün olarak somutlaştırırken `spring`, her `apply()` çağrısı ham aralığı
++       64 KiB'lık öbekler hâlinde okuyan ve aynı filtre zinciri üzerinden akış hattı olarak çözen yeni bir çekme uç noktası
++       üreten bir `Stream.Source[Data]` döndürür (pneumatic'in inflater'ı
++       ve LZW açıcısı, öngörücüler ve ASCII çözücüler arkalarında toplanmış olarak);
++       böylece büyük bir gömülü dosya ya da görüntü hiçbir zaman bütün olarak tutulmaz. Uç nokta belge
++       üzerinden okur ve bu yüzden kapsamdan daha uzun yaşayamaz. Şifreli bir akışın şifresi, şifre yükün tamamına
++       yayıldığından, filtrelemeden önce bütün olarak çözülür.
 
 @ 0 6 0 14721f0ded66d86f001ec1294c9d09e1
 +         Bir hedef açık bir diziden, `/D`'de bir diziyi saran bir sözlükten ya da belgenin

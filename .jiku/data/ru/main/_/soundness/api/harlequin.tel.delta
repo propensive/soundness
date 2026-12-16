@@ -202,6 +202,14 @@ jiku 2 language
 +       позиции отбрасываются, и действует собственная дедупликация компилятором повторяющихся
 +       сообщений в одной позиции.
 
+@ 0 6 0 1ce6c5487bc562f31cf61258d31c7428
++   entry .Importance   серьёзность диагностики: `Info`, `Warning` или `Error`
++       Собственное перечисление Harlequin, названное так же, как `Compiler.Importance` в anthology и в
++       larceny, чтобы `harlequin.core` не зависел от anthology.
++   entry #span   где находится диагностика: `Span` в режиме смещений в подсвеченном тексте
++   entry #message   сообщение компилятора как текст
++   entry #importance   `Info`, `Warning` или `Error`
+
 @ 0 8 0 0fc7b8237c300311024732bbba9e1e0b
 + entry .ScalaSyntaxPalette   палитра с одним цветом на акцент для отображения исходного кода в терминале
 +     Тип, который рендереры `syntaxHighlighting` принимают как given: `Palette` из iridescence

@@ -1,0 +1,11 @@
+jiku 2 release
+
+@ 0 2 0 15a38a3eb371206016343c1b332a4928
++ `send` does not reach for a mail server of its own. It takes a `Email.Courier`, which delivers the
++ message, and a `Email.Sender`, which is who it is from, out of its context. A method which sends
+
+@ 0 1 0 094ff5cec9eaf03c1ecf4e3c8b1c9db0
++   highlight (using..Email.Sender)
+
+@ 0 1 0 17f2181144a67c70144cef0fd0c77feb
++       def invite(guest: EmailAddress)(using courier: Email.Courier, sender: Email.Sender): courier.Result =

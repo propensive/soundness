@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 11 0 018a5680e45f939d1349dd19e337c6d0
++   entry #fullClass   der vollqualifizierte Name der Fehlerklasse, als seine Segmente
++   entry #className   der einfache Name der Fehlerklasse
++   entry #component   das erste Segment des Klassennamens: die Bibliothek, die ihn definiert
++       Das erste Segment des vollqualifizierten Klassennamens, das bei einem Soundness-Fehler
++       das Paket auf oberster Ebene ist. Ein Stacktrace nennt es zusammen mit der Klasse des Fehlers und sagt so, woher der Fehler kam; keiner Meldung wird es vorangestellt.
++   entry #errorCode   der Code als Text, `↯/s.25.1` oder `↯/s.25.1.2`; leer bei einem Fehler ohne Nummer
++   entry #colourCode   der Code als `↯/s.25.1.2`, mit ANSI-Farben; leer bei einem Fehler ohne Nummer
++   entry #labelled   die Meldung mit vorangestelltem Code: `↯/s.25.1.2 message`
++       Allein die Meldung, wenn der Fehler keine Nummer hat. Das meldet `Tactic.Halt`, wenn ein
++       Fehler zu einem Kompilierfehler wird.
+
+@ 0 2 0 1eeaa7f8b159517c10d45aeb22289d6c
++     `Tactic.Halt` aus `contingency` verwandelt einen ausgelösten `Error` in ein `halt` seiner
++     `labelled`-Meldung, sodass ein Parser, der zur Laufzeit auslöst, denselben Fehler zur
++     Kompilierzeit meldet.

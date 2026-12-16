@@ -155,6 +155,13 @@ jiku 2 language
 +       診断はトークンの一部や複数のトークンを覆うことがあるので、トークンのストリームとは別に保持され、レンダラーがそれと重なるトークンに改めて適用する。
 +       位置のない診断は捨てられ、一つの位置で繰り返されるメッセージについてはコンパイラ自身の重複除去が適用される。
 
+@ 0 6 0 1ce6c5487bc562f31cf61258d31c7428
++   entry .Importance   診断の深刻度：`Info`、`Warning`、`Error` のいずれか
++       Harlequin 独自の列挙型であり、`harlequin.core` が anthology に依存しないよう、anthology の `Compiler.Importance` や larceny のものと同じ名前が付けられている。
++   entry #span   診断の位置：強調表示されたテキストへのオフセットモードの `Span`
++   entry #message   コンパイラのメッセージを表すテキスト
++   entry #importance   `Info`、`Warning`、`Error` のいずれか
+
 @ 0 8 0 0fc7b8237c300311024732bbba9e1e0b
 + entry .ScalaSyntaxPalette   アクセントごとに一つの色を持つパレット。端末でソースを描画するためのもの
 +     `syntaxHighlighting` のレンダラーが given として受け取る型である。

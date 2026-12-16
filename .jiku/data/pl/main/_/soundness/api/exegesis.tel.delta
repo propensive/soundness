@@ -1,5 +1,15 @@
 jiku 2 language
 
+@ 0 8 0 062f4e0bcaa65c6208cd34d65369f575
++     Słownictwo protokołu jest modelowane jako zwykłe klasy case i wyliczenia wewnątrz
++     `object Lsp` – `Lsp.Position`, `Lsp.Range`, `Lsp.Diagnostic`, `Lsp.Hover`,
++     `Lsp.CompletionList`, `Lsp.ServerCapabilities` i pozostałe – każda z derywowanym kodekiem
++     JSON, więc handler przyjmuje i zwraca typowane wartości i nigdy nie składa JSON-a ręcznie.
++     Sama powierzchnia przesyłowa to siedem traitów `@rpc` w `Lsp.Protocol` (`Lifecycle`,
++     `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace` i `Resolve`), połączonych
++     w traicie `Lsp`; `Lsp.Dispatch` zamienia dowolną jego implementację w dyspozytor JSON-RPC,
++     a `Lsp.Connection` przechowuje wygenerowane proxy klienta dla każdego z nich.
+
 @ 0 6 0 04ad430f0a7014f8084a3f992afc4040
 +     - `exegesis.core` – wszystko powyższe: `Lsp`, siedem traitów przesyłowych,
 +       `Lsp.Sessional`, `rewrite` i `upstream`. Tylko JVM (zależy od `obligatory.json`, który
@@ -17,6 +27,15 @@ jiku 2 language
 +     `given`, który ma przed nimi pierwszeństwo.
 
 % 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
+
+@ 0 6 0 16610e24070048b71ea9da68ba52b6c3
++       `Lsp` to dwie rzeczy o wspólnej nazwie. Jako **trait** jest pełną powierzchnią
++       przesyłową Language Server Protocol – sumą siedmiu traitów `Lsp.Protocol` (`Lifecycle`,
++       `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace` i `Resolve`), połączoną
++       z `JsonRpc` z obligatory i ustalającą `#Origin` na `Lsp.Client` – którą implementuje
++       sesja `Lsp.listen` i którą obsługuje `Lsp.Dispatch`. Własna implementacja jest możliwa
++       (kieruje do niej `dispatcher`), ale zamierzonym sposobem budowania serwera jest API
++       rejestracji.
 
 @ 0 7 0 19161085497950a9168c58ec73603692
 +         Standardowe wyjście serwera jest łączem, więc serwer nie może drukować dziennika
@@ -59,6 +78,28 @@ jiku 2 language
 +         domyślnymi (bez wersji, poziomy `Info` i `Log`, bez szczegółowego śladu). Klient,
 +         który *odbiera* te komunikaty – czytnik `Lsp.Sessional` – kieruje ten sam trait do
 +         `Lsp.Listener`.
+
+@ 0 20 0 082983f3e1fb9bc40805c2d9b820d337
++     entry #Origin   drugi koniec połączenia: `Lsp`
++     entry #lifecycle   wygenerowany klient dla `Lsp.Protocol.Lifecycle`: initialize, shutdown i synchronizacja dokumentów
++     entry #language   wygenerowany klient dla `Lsp.Protocol.Language`: uzupełnianie, hover, definicje i reszta
++     entry #navigation   wygenerowany klient dla `Lsp.Protocol.Navigation`: deklaracje, zwijanie, odnośniki, kolory
++     entry #editing   wygenerowany klient dla `Lsp.Protocol.Editing`: formatowanie zakresu i przy pisaniu, hierarchie
++     entry #advanced   wygenerowany klient dla `Lsp.Protocol.Advanced`: tokeny semantyczne, podpowiedzi inlay, diagnostyki
++     entry #workspace   wygenerowany klient dla `Lsp.Protocol.Workspace`: symbole, polecenia, operacje na plikach
++     entry #resolve   wygenerowany klient dla `Lsp.Protocol.Resolve`: żądania `*/resolve`
++     entry #send   wysyła komunikat dokładnie w podanej postaci, nie tworząc identyfikatora i nie czekając na odpowiedź
++         Surowa spoina, przez którą przekazuje proxy, dzięki czemu własne identyfikatory
++         edytora i metody, których ta biblioteka nie modeluje, przechodzą bez zmian.
++     entry #initialize   uzgadnianie: wysyła `initialize` i zwraca możliwości serwera
++         `initialize(root, name, version, folders, capabilities)`: wszystkie opcjonalne;
++         klient przedstawia się jako `soundness` bez wersji i bez możliwości, o ile nie
++         wskazano inaczej, a odpowiedzią serwera jest `InitializeResult`. Następnie należy
++         wywołać `#initialized`.
++     entry #initialized   informuje serwer, że uzgadnianie się zakończyło
++     entry #shutdown   prosi serwer o zamknięcie i czeka na potwierdzenie
++     entry #exit   każe serwerowi zakończyć działanie; powiadomienie, które kończy poprawnie zachowujący się serwer
++     entry #open   informuje serwer, że dokument jest otwarty, podając jego język, tekst i wersję
 
 @ 0 15 0 12867fe52ac0190f1f1a07ac959cf159
 +         Po stronie klienta żądania `Connection` zgłaszają go dla odpowiedzi z błędem, z
@@ -150,3 +191,49 @@ jiku 2 language
 +     entry #Self   podmiot: `Lsp.Server`
 +     entry #Result   to, co pożycza sesja: `Lsp.Connection^`
 +     entry #session   otwiera kanał do serwera, pożycza blokowi połączenie, a potem je zamyka
+
+@ 0 44 0 1cd277d2484528701b7410d99573a1ba
++     entry .Lifecycle   trait przesyłowy dla metod cyklu życia i synchronizacji dokumentów
++         Jeden z siedmiu traitów `@rpc`, które, połączone w `Lsp`, tworzą powierzchnię
++         przesyłową; wydzielony po to, by `JsonRpc.serve` i `JsonRpc.proxy` z obligatory
++         generowały dla każdego traitu klasę rozsądnej wielkości. Deklaruje `initialize`,
++         `initialized`, `shutdown`, `exit`, `textDocument/didOpen`, `textDocument/didChange`,
++         `textDocument/didSave` i `textDocument/didClose`, każda z nazwami i typami parametrów
++         samego protokołu (`textDocument: Lsp.TextDocumentIdentifier` i tak dalej).
++         `Lsp.Connection#lifecycle` jest dla niego wygenerowanym klientem, a sesja `Lsp.listen`
++         go implementuje. Nieeksportowany do modułu zbiorczego `soundness`: dostępny przez
++         `import exegesis.*` i potrzebny tylko serwerowi napisanemu ręcznie jako `Lsp` lub
++         klientowi wywołującemu metodę przesyłową bezpośrednio.
++         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
++         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
++         `textDocument/rename`, `textDocument/codeAction` i `textDocument/signatureHelp`. Zob.
++         `Lifecycle`, dlaczego powierzchnia jest podzielona; `Lsp.Connection#language` jest
++         jego klientem.
++     entry .Navigation   trait przesyłowy dla nawigacji, zwijania, odnośników, soczewek kodu i kolorów
++         `textDocument/declaration`, `textDocument/typeDefinition`,
++         `textDocument/implementation`, `textDocument/documentHighlight`,
++         `textDocument/foldingRange`, `textDocument/selectionRange`, `textDocument/documentLink`,
++         `textDocument/codeLens`, `textDocument/documentColor` i
++         `textDocument/colorPresentation`. `Lsp.Connection#navigation` jest jego klientem.
++     entry .Editing   trait przesyłowy dla formatowania zakresu i przy pisaniu, przygotowania zmiany nazwy, zapisów i hierarchii
++         `textDocument/rangeFormatting`, `textDocument/onTypeFormatting`,
++         `textDocument/prepareRename`, `textDocument/willSave`, `textDocument/willSaveWaitUntil`,
++         `textDocument/prepareCallHierarchy`, `callHierarchy/incomingCalls`,
++         `callHierarchy/outgoingCalls`, `textDocument/prepareTypeHierarchy`,
++         `typeHierarchy/supertypes` i `typeHierarchy/subtypes`. `Lsp.Connection#editing` jest
++         jego klientem.
++     entry .Advanced   trait przesyłowy dla tokenów semantycznych, podpowiedzi inlay, wartości inline, monikerów i diagnostyk w trybie pull
++         `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta`,
++         `textDocument/semanticTokens/range`, `textDocument/inlayHint`,
++         `textDocument/inlineValue`, `textDocument/linkedEditingRange`, `textDocument/moniker`
++         i `textDocument/diagnostic`. `Lsp.Connection#advanced` jest jego klientem.
++     entry .Workspace   trait przesyłowy dla symboli przestrzeni roboczej, poleceń, konfiguracji i operacji na plikach
++         `workspace/symbol`, `workspace/executeCommand`, `workspace/didChangeConfiguration`,
++         `workspace/didChangeWatchedFiles`, `workspace/didChangeWorkspaceFolders`, sześć metod
++         od `workspace/willCreateFiles` do `workspace/didDeleteFiles` oraz `$/setTrace`.
++         `Lsp.Connection#workspace` jest jego klientem.
++     entry .Resolve   trait przesyłowy dla żądań `*/resolve`
++         `completionItem/resolve`, `codeAction/resolve`, `codeLens/resolve`,
++         `documentLink/resolve`, `inlayHint/resolve` i `workspaceSymbol/resolve`. Każda
++         przyjmuje sam element jako `params`, a nie obiekt z nazwanymi polami, więc parametr
++         jest oznaczony `@bare`. `Lsp.Connection#resolve` jest jego klientem.

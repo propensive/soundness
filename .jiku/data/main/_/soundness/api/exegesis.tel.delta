@@ -1,5 +1,9 @@
 jiku 2 release
 
+@ 0 2 0 1189591dc255742b1242cdb30a873c8e
++     itself is seven `@rpc` traits in `Lsp.Protocol` (`Lifecycle`, `Language`, `Navigation`,
++     `Editing`, `Advanced`, `Workspace` and `Resolve`), unioned in the `Lsp` trait;
+
 @ 0 1 0 12e22821bfc5dd791ea2b94b193ca9e8
 +     - `exegesis.core` — everything above: `Lsp`, the seven wire traits, `Lsp.Sessional`,
 
@@ -8,6 +12,10 @@ jiku 2 release
 
 @ 0 1 0 1586f40001c12b700f776b33c37b88ec
 + refer exegesis.Lsp.Sessional
+
+@ 0 2 0 0798721af0d28e400fad774dfaedae20
++       Protocol wire surface — the union of the seven traits of `Lsp.Protocol` (`Lifecycle`,
++       `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace` and `Resolve`), mixed with obligatory's
 
 @ 0 1 0 173ebb8903678f33052b771de85a63e5
 +         before framing, so both directions read alike. `listen`, `proxy` and `Lsp.Sessional`
@@ -23,6 +31,15 @@ jiku 2 release
 
 @ 0 1 0 0d8c799b9c97f7400683efc684f28051
 +         `Lsp.Sessional`'s reader — dispatches the same trait to an `Lsp.Listener`.
+
+@ 0 7 0 035000f227be66ea118a39ef67667cb9
++     entry #lifecycle   the generated client for `Lsp.Protocol.Lifecycle`: initialize, shutdown and document sync
++     entry #language   the generated client for `Lsp.Protocol.Language`: completion, hover, definition and the rest
++     entry #navigation   the generated client for `Lsp.Protocol.Navigation`: declaration, folding, links, colors
++     entry #editing   the generated client for `Lsp.Protocol.Editing`: range and on-type formatting, hierarchies
++     entry #advanced   the generated client for `Lsp.Protocol.Advanced`: semantic tokens, inlay hints, diagnostics
++     entry #workspace   the generated client for `Lsp.Protocol.Workspace`: symbols, commands, file operations
++     entry #resolve   the generated client for `Lsp.Protocol.Resolve`: the `*/resolve` requests
 
 @ 0 1 0 15434ca0bd623dec1dd85d0962a53f9e
 +         reason `.reason` recovers from the wire code, and `Lsp.Sessional` raises `Unstarted`
@@ -79,5 +96,53 @@ jiku 2 release
 +     entry #Result   what the session lends: `Lsp.Connection^`
 +     entry #session   opens the channel to a server, lends a connection to the block, and closes it after
 +
+
+@ 0 10 0 0201fc521e3235c80c47ee5deb063068
++   entry .Protocol   the wire traits of the protocol, one per JSON-RPC dispatcher class
++     entry .Lifecycle   the wire trait for the lifecycle and document-sync methods
++         One of the seven `@rpc` traits which, unioned in `Lsp`, make up the wire surface; split
++         out so that obligatory's `JsonRpc.serve` and `JsonRpc.proxy` generate a class of
++         manageable size per trait. It declares `initialize`, `initialized`, `shutdown`, `exit`,
++         `textDocument/didOpen`, `textDocument/didChange`, `textDocument/didSave` and
++         `textDocument/didClose`, each taking the protocol's own parameter names and types
++         (`textDocument: Lsp.TextDocumentIdentifier`, and so on). `Lsp.Connection#lifecycle` is
++         the generated client for it, and `Lsp.listen`'s session implements it. Not exported to
++         the `soundness` umbrella: reached with `import exegesis.*`, and needed only by a server
++         written as an `Lsp` by hand or a client calling a wire method directly.
++     entry .Language   the wire trait for the core language features
++         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
++         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
++         `textDocument/rename`, `textDocument/codeAction` and `textDocument/signatureHelp`. See
++         `Lifecycle` for why the surface is split; `Lsp.Connection#language` is its client.
++     entry .Navigation   the wire trait for navigation, folding, links, lenses and colors
++         `textDocument/declaration`, `textDocument/typeDefinition`,
++         `textDocument/implementation`, `textDocument/documentHighlight`,
++         `textDocument/foldingRange`, `textDocument/selectionRange`, `textDocument/documentLink`,
++         `textDocument/codeLens`, `textDocument/documentColor` and
++         `textDocument/colorPresentation`. `Lsp.Connection#navigation` is its client.
++     entry .Editing   the wire trait for range and on-type formatting, rename preparation, saves and hierarchies
++         `textDocument/rangeFormatting`, `textDocument/onTypeFormatting`,
++         `textDocument/prepareRename`, `textDocument/willSave`, `textDocument/willSaveWaitUntil`,
++         `textDocument/prepareCallHierarchy`, `callHierarchy/incomingCalls`,
++         `callHierarchy/outgoingCalls`, `textDocument/prepareTypeHierarchy`,
++         `typeHierarchy/supertypes` and `typeHierarchy/subtypes`. `Lsp.Connection#editing` is its
++         client.
++     entry .Advanced   the wire trait for semantic tokens, inlay hints, inline values, monikers and pull diagnostics
++         `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta`,
++         `textDocument/semanticTokens/range`, `textDocument/inlayHint`,
++         `textDocument/inlineValue`, `textDocument/linkedEditingRange`, `textDocument/moniker`
++         and `textDocument/diagnostic`. `Lsp.Connection#advanced` is its client.
++     entry .Workspace   the wire trait for workspace symbols, commands, configuration and file operations
++         `workspace/symbol`, `workspace/executeCommand`, `workspace/didChangeConfiguration`,
++         `workspace/didChangeWatchedFiles`, `workspace/didChangeWorkspaceFolders`, the six
++         `workspace/willCreateFiles`…`workspace/didDeleteFiles` methods, and `$/setTrace`.
++         `Lsp.Connection#workspace` is its client.
++     entry .Resolve   the wire trait for the `*/resolve` requests
++         `completionItem/resolve`, `codeAction/resolve`, `codeLens/resolve`,
++         `documentLink/resolve`, `inlayHint/resolve` and `workspaceSymbol/resolve`. Each takes
++         the item itself as its `params`, not an object with named fields, so the parameter is
++         marked `@bare`. `Lsp.Connection#resolve` is its client.
+
+@ 0 39 0 13c5961cb990c6a90381005fa4706062
 
 @ 0 51 0 14cd8a34145415541ab29fb95774df2f

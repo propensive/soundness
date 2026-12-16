@@ -1,0 +1,418 @@
+jiku 2 language
+
+@ 0 9 0 1512d4b15abb10ba002e96f592719027
++     Lapisan atasnya adalah **permintaan tipografis**. `Typeface` adalah sebuah family menurut
++     namanya, yang juga merupakan tipenya (`Typeface["Inter"]` adalah `Typeface of "Inter"`);
++     `Face` menyatakan bagaimana typeface itu diatur — sebuah `Face.Weight`, sebuah `Face.Slant`, sebuah
++     `Face.Stretch`, posisi pada sumbu `Face.Variation` lain mana pun, dan `Face.Feature` yang akan
++     diaktifkan atau dinonaktifkan — dan tidak menyatakan apa pun tentang asal fonnya. Penyediaan
++     `Typesettable` menyatakan bagaimana sebuah `Medium` (web, cetak, atau medium apa pun yang
++     didefinisikan sebuah renderer) memperoleh typeface itu dan face mana yang kemudian dapat
++     diaturnya, sebagai `Font.Coverage`. `Font` memasangkan sebuah face dengan penyediaan dalam
++     cakupan untuk typeface-nya dalam suatu medium, dan merupakan satu-satunya bentuk fon yang
++     diterima renderer, sehingga sebuah dokumen tidak dapat menyebut typeface yang tidak
++     dibawanya, ataupun meminta dari sebuah penyediaan face yang tidak dapat diaturnya.
+
+@ 0 3 0 0643abe975dc97871979944af814fc83
++     Semuanya diekspor ke payung `soundness`: `Face`, `Font` (dengan `Font.Coverage`), `Glyph`,
++     `Medium`, `Opentype`, `Sfnt`, `Face.Slant`, `Face.Stretch`, `Truetype`, `Typeface`, `Typesettable`,
++     `Face.Variation` dan `Face.Weight`.
+
+@ 0 6 0 08b0efbcbf01c1b1068c39ee66ea90de
++         Tabel `OS/2`, dibaca field demi field pada offset yang didefinisikan versinya. Kelas
++         ketebalan (1–1000, skala yang dipakai `Face.Weight`) dan kelas lebar (1–9, yang disebut
++         `Face.Stretch.widthClass`) adalah apa yang dicatat `Font.Coverage.of` untuk fon statis; bit
++         seleksi menyatakan apakah face itu italic; ascender, descender, dan jarak antarbaris
++         tipografis, ascent dan descent Windows, x-height, dan cap height adalah apa yang
++         dibutuhkan deskriptor fon PDF. Field yang belum ada pada versi sebuah tabel bernilai
++         `Unset`.
+
+@ 0 20 0 00213ee0ee72adb1174cc7b2531ccb6a
++     entry #offset   offset tabel di dalam berkas
++     entry #version   versi tabel, yang menentukan field-field belakangan mana yang ada
++     entry #weightClass   ketebalan pada skala 1–1000; `Face.Weight(weightClass)` adalah `Face.Weight`-nya
++     entry #widthClass   kelas lebar, 1 sampai 9; `Face.Stretch.widthClass` menamainya
++     entry #fsType   bit-bit hak penyematan
++     entry #familyClass   kelas dan subkelas fon IBM
++     entry #selection   bit-bit `fsSelection`: italic, garis bawah, negatif, outline, coret, tebal, …
++     entry #typoAscender   ascender tipografis
++     entry #typoDescender   descender tipografis
++     entry #typoLineGap   jarak antarbaris tipografis
++     entry #winAscent   ascent Windows: bagian atas wilayah clipping
++     entry #winDescent   descent Windows: bagian bawah wilayah clipping
++     entry #xHeight   x-height, sejak versi 2 tabel; `Unset` sebelumnya
++     entry #capHeight   cap height, sejak versi 2 tabel; `Unset` sebelumnya
++     entry #embeddable   apakah fon itu boleh disematkan dalam dokumen
++         Penyematan yang dapat dipasang bernilai 0, dan di antara bit-bit pembatasan hanya
++         `0x0002` yang melarang penyematan sepenuhnya, sehingga fon preview-and-print dan fon yang
++         dapat disunting terhitung dapat disematkan.
++     entry #italic   apakah bit-bit seleksi menandai face itu sebagai italic atau oblique
++         Bit 0 dari `fsSelection` menandai face italic dan bit 9 face oblique; keduanya condong.
++   entry #NameTable   tabel penamaan: string per platform yang dilokalkan, seperti nama family dan nama PostScript
+
+% 0 1 0 069b739c53a35e9c1d7a674b8f33b589
+
+@ 0 25 0 1b5a6235ccaba1c00d77124c4f506a7c
++   entry .apply   `Typeface["Inter"]`: typeface dari sebuah keluarga, dari namanya sebagai tipe literal
++       Metode inline yang argumen tipenya adalah nama keluarga, sebagai `Label`: nama itu dibaca dari
++       tipe dengan `constValue`, sehingga harus berupa literal. Hasilnya adalah `Typeface of
++       family`, dengan nama itu sebagai nilai sekaligus tipe.
++   entry .SansSerif   keluarga generik CSS `sans-serif`, sebuah `Typeface of "sans-serif"`
++   entry .Serif   keluarga generik CSS `serif`, sebuah `Typeface of "serif"`
++   entry .Monospace   keluarga generik CSS `monospace`, sebuah `Typeface of "monospace"`
++   entry .Cursive   keluarga generik CSS `cursive`, sebuah `Typeface of "cursive"`
++   entry .Fantasy   keluarga generik CSS `fantasy`, sebuah `Typeface of "fantasy"`
++   entry .SystemUi   keluarga generik CSS `system-ui`, sebuah `Typeface of "system-ui"`
++   entry .showable   menampilkan typeface sebagai nama keluarganya
++   entry .inspectable   menginspeksi typeface sebagai `Typeface["Inter"]`
++   entry #name   nama keluarga, sebagai teks
++   entry #Topic   nama keluarga sebagai tipe literal: `"Inter"` untuk `Typeface["Inter"]`
++   entry #face   face regular yang tegak dari typeface itu, yang menjadi titik pemilihan face lainnya
++       Sebuah `Face of Topic` pada `Face.Weight.Regular`, `Face.Slant.Upright`, dan `Face.Stretch.Normal`, tanpa
++       variasi dan tanpa fitur, yang tipenya mencatat `Weights = 400`, `Slanting = "upright"`, dan
++       `Enabled = Nothing`. `#regular` adalah face yang sama.
++   entry #regular   face regular yang tegak; sama dengan `#face`
++   entry #light   face light (300) yang tegak
++   entry #medium   face medium (500) yang tegak
++   entry #semibold   face semibold (600) yang tegak
++   entry #bold   face bold (700) yang tegak
++   entry #black   face black (900) yang tegak
++   entry #italic   face italic regular
+
+% 0 1 0 1e9b940ee706118511919d6cc80d7a19
+
+% 0 4 0 13b3372f7defb4910c6975cbdc53f661
+
+@ 0 14 0 175567414c66e22009bf03d8448c6368
++   entry .Runtime   tipe penanda untuk bagian permintaan yang ditentukan pada waktu eksekusi
++       Trait tersegel yang hanya dipakai sebagai tipe: `Weights = Face.Runtime` menyatakan bahwa
++       ketebalan itu dihitung alih-alih dipilih berdasarkan nama, sehingga pemeriksaan waktu
++       kompilasi menyerahkannya kepada pemeriksaan waktu eksekusi.
++   entry .Shape   `Face.Shape[family, weights, slanting, enabled]`: face dengan seluruh permintaannya dalam tipenya
++       Refinement `Face { type Topic = family; type Weights = weights; type Slanting =
++       slanting; type Enabled = enabled }`, yang dikembalikan oleh setiap metode fluent.
++   entry .apply   face dari nilai-nilai waktu eksekusi: `Face(typeface, weight, slant, stretch, variations, features)`
++       Setiap parameter setelah typeface memiliki nilai bawaan — regular, tegak, normal, tidak ada,
++       tidak ada — dan hasilnya adalah `Face.Shape[family, Runtime, Runtime, Runtime]`, sehingga
++       fon yang dibuat darinya hanya diperiksa pada waktu eksekusi.
++   entry .showable   menampilkan face sebagai typeface, ketebalan, dan kemiringannya: `Inter 700 italic`
++       Kemiringan dihilangkan bila tegak: `Inter 400`.
++   entry .inspectable   menginspeksi face sebagai `Face("Inter", Face.Weight(700), Face.Slant.Italic)`
++   entry .Feature   fitur tata letak OpenType menurut tag empat karakternya, yang juga merupakan tipenya
+
+@ 0 58 0 095450906176dbf90b86591e6e28c316
++           Apa yang dimuat sebuah face dalam list `features`-nya. Sebagian besar fitur hanya hidup
++           atau mati; varian karakter dan beberapa fitur lain memilih di antara alternatif dengan
++           nilai yang lebih tinggi.
++       entry #feature   fiturnya
++       entry #value   nilainya: 0 mati, 1 hidup, atau nomor sebuah alternatif
++     entry .showable   menampilkan fitur sebagai tag-nya
++     entry .inspectable   menginspeksi fitur sebagai `Face.Feature("onum")`
++     entry #tag   tag empat karakter
++     entry #enabled   setting yang menghidupkan fitur, nilai 1
++     entry #disabled   setting yang mematikan fitur, nilai 0
++     entry #set   setting dengan nilai pilihan, untuk fitur yang memilih di antara alternatif
++   entry #typeface   typeface yang menjadi asal face itu
++   entry #weight   ketebalan, pada skala 1–1000
++   entry #slant   tegak, italic, atau oblique pada suatu sudut
++   entry #stretch   lebar sebagai persentase dari normal
++   entry #variations   posisi pada sumbu lain dari fon variabel
++   entry #features   setting fitur tata letak, dalam urutan penambahannya
++   entry #Topic   nama keluarga sebagai tipe literal
++   entry #Weights   ketebalan yang diminta sebagai tipe literal (`700`), atau `Face.Runtime`
++   entry #Slanting   kemiringan yang diminta sebagai `"upright"` atau `"italic"`, atau `Face.Runtime`
++   entry #Enabled   tag fitur-fitur yang diaktifkan sebagai tipe union, `Nothing` bila tidak ada, atau disertai `Face.Runtime`
++   entry #weighing   face pada ketebalan apa pun, yang ditentukan pada waktu eksekusi
++       `Weights` menjadi `Face.Runtime`, sehingga ketebalan hanya diperiksa ketika fon dibuat.
++       Ketebalan bernama (`#bold`, `#light`, …) justru mencatat literalnya.
++   entry #thin   face pada ketebalan 100
++   entry #light   face pada ketebalan 300
++   entry #regular   face pada ketebalan 400
++   entry #medium   face pada ketebalan 500
++   entry #semibold   face pada ketebalan 600
++   entry #bold   face pada ketebalan 700
++   entry #black   face pada ketebalan 900
++   entry #slanted   face pada kemiringan apa pun, yang ditentukan pada waktu eksekusi
++       `Slanting` menjadi `Face.Runtime`. `#italic`, `#upright`, dan `#oblique` justru mencatat
++       kemiringannya.
++   entry #italic   face italic; `Slanting` menjadi `"italic"`
++   entry #upright   face tegak; `Slanting` menjadi `"upright"`
++   entry #oblique   face yang dimiringkan pada sudut dalam derajat, condong ke kanan bila positif
++       Oblique adalah face tegak yang dimiringkan, bukan italic yang digambar tersendiri, tetapi
++       dicatat sebagai `"italic"` untuk pemeriksaan jangkauan, karena penyediaan yang menawarkan
++       face italic-lah yang menatanya.
++   entry #stretched   face pada lebar apa pun
++       Lebar tidak dicatat dalam tipe, sehingga hanya diperiksa ketika fon dibuat.
++   entry #condensed   face pada 75% lebar normal
++   entry #expanded   face pada 125% lebar normal
++   entry #varying   face dengan posisi pada sumbu lain dari fon variabel
++       `varying(Face.Variation.Axis.OpticalSize, 24.0)` menambahkan sebuah `Face.Variation`. Sumbu ketebalan,
++       lebar, italic, dan kemiringan yang terdaftar diatur melalui ketebalan, lebar, dan kemiringan
++       face, sehingga fon statis dan fon variabel diminta dengan cara yang sama; `varying` ditujukan
++       untuk ukuran optis dan sumbu milik fon itu sendiri. Sumbu yang tidak dimiliki fon, atau nilai
++       di luar rentangnya, ditolak ketika fon dibuat.
++   entry #featuring   face dengan setting fitur yang dibuat pada waktu eksekusi
++       Menambahkan sebuah `Face.Feature.Setting`. Setting itu dapat mengaktifkan apa saja, sehingga
++       `Enabled` mendapat tambahan `Face.Runtime`, dan pemeriksaan waktu kompilasi melewati apa yang
++       tidak dapat dilihatnya.
++   entry #enabling   face dengan sebuah fitur diaktifkan, tag-nya dicatat dalam tipe
++       `enabling(Face.Feature.OldstyleNumerals)` menambahkan `"onum"` ke `Enabled`, sehingga
++       penyediaan yang berkasnya tidak memiliki fitur itu menolak fon tersebut selagi kode
++       dikompilasi.
++   entry #disabling   face dengan sebuah fitur dinonaktifkan
++       Menonaktifkan fitur yang tidak dimiliki fon tidak mengubah apa pun, sehingga tidak menambah
++       persyaratan dan tipenya tidak berubah.
+
+@ 0 8 0 05a5480e13dd3936113092f7f3743938
++   entry .Weight   ketebalan pada skala 1–1000 yang dipakai bersama oleh CSS dan OpenType, dengan nama-nama yang lazim
++     detail
++         Sebuah `Int` opaque (`phoenicia.internal.Weight`, diekspor di sini). `Face.Weight(value)` membawa
++         nilai di luar skala ke ujung yang lebih dekat alih-alih menolaknya. Sembilan ketebalan bernama
++         adalah `.Thin` (100), `.ExtraLight` (200), `.Light` (300), `.Regular` (400), `.Medium` (500),
++         `.Semibold` (600), `.Bold` (700), `.ExtraBold` (800), dan `.Black` (900). Sebuah `.Range`
++         adalah rentang inklusif, seperti yang ditawarkan sumbu `wght` fon variabel atau deklarasi
++         `@font-face`, yang dibuat dengan `lower to upper` atau `weight.range`.
+
+% 2 2 0 14a342133c08a1e200440271d892b70e
+
+% 0 3 0 0681e3ab8061f62513ecb51dbeb5c66c
+
+@ 0 4 0 0a3cadd0d0ceef020c9e2dca48c45012
++         Anggota objek pendampingnya dideklarasikan di `internal.Weight`, tempat tipe itu
++         diekspor, dan didokumentasikan di sana.
++     refer phoenicia.Face
++     refer phoenicia.Font.Coverage
+
+@ 0 8 0 12074c409a33b06205e119c386979227
++   entry .Slant   apakah sebuah face condong: tegak, italic sejati, atau oblique pada suatu sudut
++     detail
++         `Upright` dan `Italic` adalah dua face yang digambar; `Oblique(angle)` adalah face tegak yang
++         dimiringkan pada sudut dalam derajat, condong ke kanan bila positif. Untuk jangkauan, oblique
++         dihitung sebagai italic. Kemiringan ditampilkan sebagai `upright`, `italic`, atau
++         `oblique 11.5°`.
++     entry .showable   menampilkan kemiringan sebagai `upright`, `italic`, atau `oblique 11.5°`
++     entry .inspectable   menginspeksi kemiringan sebagai `Face.Slant.Upright`, `Face.Slant.Italic`, atau `Face.Slant.Oblique(11.5)`
++     entry #upright   apakah kemiringannya `Upright`
+
+@ 0 7 0 049822e5ebbe5bb4170e36dcfccbb1c9
++   entry .Stretch   lebar sebuah face sebagai persentase dari lebar normalnya, dari 50% hingga 200%
++     detail
++         Sebuah `Double` opaque (`phoenicia.internal.Stretch`, diekspor di sini), sebagaimana diukur
++         oleh `font-stretch` CSS. `Face.Stretch(percentage)` membatasi nilainya pada 50–200. Sembilan lebar
++         bernama dari `.UltraCondensed` (50%) melalui `.Normal` (100%) hingga `.UltraExpanded` (200%)
++         adalah lebar yang dinomori 1 hingga 9 oleh `usWidthClass` tabel OS/2, yang dipetakan oleh
++         `.widthClass`. Sebuah `.Range` adalah rentang inklusif, seperti yang ditawarkan sumbu `wdth`
++         fon variabel.
+
+@ 0 3 0 10e749ea46aea56f15a9d42543fc5640
++         Anggota-anggota objek pendampingnya dideklarasikan di `internal.Stretch`, tempat tipe itu
++         diekspor, dan didokumentasikan di sana.
++     refer phoenicia.Face
+
+@ 0 7 0 0a6b5cd0122835100ccf43a0777d40eb
++   entry .Variation   posisi pada satu sumbu fon variabel
++     detail
++         `Face.Variation(axis, value)` adalah apa yang ditambahkan `Face#varying` ke sebuah face. Sumbu
++         ketebalan, lebar, italic, dan kemiringan yang terdaftar diatur melalui `Face.Weight`, `Face.Stretch`,
++         dan `Face.Slant` milik face, sehingga `Face.Variation` ditujukan untuk ukuran optis dan sumbu milik fon
++         itu sendiri. Sebuah penyediaan memeriksa setiap variasi terhadap rentang `fvar` milik fon:
++         sumbu yang tidak dimiliki fon ditolak dengan `Font.Error.Reason.UnknownAxis`, nilai di luar
++         rentang dengan `AxisOutOfRange`.
+
+% 2 2 0 15e0a60892a795a11e2ce42be79bba08
+
+@ 0 25 0 0909532205cac28a1abc5317cf53316a
++         val display = Typeface["Inter"].face.varying(Face.Variation.Axis.OpticalSize, 24.0)
++         ```
++     refer phoenicia.Face
++     refer phoenicia.Font.Coverage
++     entry .Axis   sumbu variasi menurut tag empat karakternya
++       detail
++           `Text` yang opaque. Kelima sumbu terdaftar memiliki nama — `.Weight` (`wght`), `.Width`
++           (`wdth`), `.Italic` (`ital`), `.Slant` (`slnt`) dan `.OpticalSize` (`opsz`) — dan
++           sumbu milik sebuah fon sendiri dibuat dari tag-nya dengan `Face.Variation.Axis(tag)`.
++       entry .apply   sumbu dari tag-nya
++       entry .Weight   sumbu `wght`
++       entry .Width   sumbu `wdth`
++       entry .Italic   sumbu `ital`
++       entry .Slant   sumbu `slnt`
++       entry .OpticalSize   sumbu `opsz`
++       entry .showable   menampilkan sumbu sebagai tag-nya
++       entry .inspectable   menginspeksi sumbu sebagai `Face.Variation.Axis("opsz")`
++       entry .tag   tag empat karakter
++     entry .Range   nilai-nilai yang diterima fon pada satu sumbu, dari tabel `fvar`-nya
++       entry #axis   sumbunya
++       entry #lower   nilai terkecil yang diterima
++       entry #upper   nilai terbesar yang diterima
++       entry #contains   apakah sebuah nilai terletak dalam jangkauan itu
++     entry #axis   sumbunya
++     entry #value   posisi pada sumbu itu
+
+@ 0 88 0 1f5345dae34d784a09adcd27c872a4e7
++       entry #number   nomor alasan itu, 1 sampai 10, yang merupakan subkode galat
++     entry .communicable   menampilkan setiap alasan sebagai pesannya
++     entry #reason   alasannya
++   entry .Coverage   face mana yang dapat diatur sebuah penyediaan: ketebalan, kemiringan, lebar, sumbu, dan fitur
++     detail
++         `Font.Coverage` adalah `Unknown` — tidak ada yang diketahui tentang face yang ditawarkan
++         sebuah sumber, sehingga setiap face diterima — atau `Entries(entries)`, sebuah list
++         `Font.Coverage.Entry`, yang masing-masing adalah satu face yang ditawarkan penyediaan
++         atau jangkauan face yang ditawarkan fon variabel. `Font` hanya dibuat untuk face yang
++         diterima jangkauan itu; `#complaint` memberikan `Font.Error.Reason` yang menjadi alasan
++         face itu tidak diterima, atau `Unset` jika diterima.
++
++         Jangkauan dicocokkan sebagaimana peramban mencocokkan deklarasi `@font-face`: entri yang
++         mencakup ketebalan itu dicari lebih dulu, lalu di antaranya entri yang memiliki
++         kemiringan itu, lalu lebarnya, dan variasi serta fitur face itu diperiksa terhadap entri
++         yang tersisa. Langkah pertama yang gagal menyebut penolakannya: `UncoveredWeight`,
++         `UncoveredSlant`, `UncoveredStretch`, `UnknownAxis`, `AxisOutOfRange` atau
++         `MissingFeature`.
++
++         `.of(sfnt)` membaca jangkauan sebuah berkas fon dari tabel-tabelnya — sumbu `fvar` dari
++         fon variabel, atau jika tidak, ketebalan dan lebar tunggal yang dicatat tabel `OS/2`, bit
++         italic dari `OS/2` dan `post`, serta fitur dari `GSUB` dan `GPOS` — dan `.combine`
++         menggabungkan jangkauan beberapa berkas. `Font.Coverage(weights = …, italic = …)`
++         mendeklarasikan jangkauan sebuah sumber yang berkasnya tidak tersedia, sebuah URL atau
++         fon yang terpasang; hanya apa yang dideklarasikan yang diterima, sehingga fon tertaut yang
++         dideklarasikan pada satu ketebalan menolak permintaan untuk ketebalan lain alih-alih
++         membiarkan peramban menyintesisnya.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val file: Sfnt = Sfnt(cp"/fonts/Inter-BoldItalic.ttf")
++         Font.Coverage.of(file).complaint(Typeface["Inter"].bold.italic)    // Unset
++         Font.Coverage.of(file).complaint(Typeface["Inter"].light)          // UncoveredWeight("Inter", 300)
++
++         val declared: Font.Coverage = Font.Coverage(weights = Face.Weight.Light to Face.Weight.Bold, italic = true)
++         ```
++     refer phoenicia.Typesettable
++     refer phoenicia.Face
++     entry .Entry   satu face yang ditawarkan sebuah penyediaan, atau jangkauan yang ditawarkan fon variabel
++       detail
++           Rentang ketebalan dan lebar yang dicakup, apakah entri itu tegak, italic, atau keduanya,
++           sumbu-sumbu lain beserta jangkauannya, dan fitur tata letak yang diimplementasikan —
++           atau `Unset` untuk fitur sebuah face yang dideklarasikan tanpa berkas, yang dengan
++           demikian menerima fitur apa pun.
++
++           ```scala
++           import soundness.*
++
++           val boldItalic = Font.Coverage.Entry(Face.Weight.Bold.range, false, true, Face.Stretch.Normal.range, Nil, Nil)
++           ```
++       entry #weights   rentang ketebalan
++       entry #upright   apakah face tegak ditawarkan
++       entry #italic   apakah face italic ditawarkan
++       entry #stretches   rentang lebar
++       entry #axes   sumbu-sumbu variasi lainnya, masing-masing dengan jangkauannya
++       entry #features   fitur yang diimplementasikan, atau `Unset` jika tidak diketahui
++       entry #sets   apakah ketebalan, kemiringan, dan lebar entri itu menerima sebuah face
++       entry #complaint   pengaturan variasi atau fitur pertama yang tidak dapat diberikan entri itu, atau `Unset`
++           `complaint(name, variations, settings)` memeriksa sumbu dan nilai setiap variasi
++           terhadap `axes` (`UnknownAxis`, `AxisOutOfRange`) dan fitur setiap pengaturan terhadap
++           `features` (`MissingFeature`), dengan menyebut typeface-nya dalam alasan. Fitur yang
++           tidak diketahui menerima apa saja.
++     entry .apply   jangkauan yang dideklarasikan, untuk sumber yang berkasnya tidak tersedia
++         `Font.Coverage(weights, upright, italic, stretches, axes)`, masing-masing dengan nilai bawaan —
++         reguler, hanya tegak, lebar normal, tanpa sumbu — yang membentuk satu `Entry` dengan fitur
++         yang tidak diketahui. Untuk URL atau fon yang terpasang, yang face-nya adalah apa yang
++         dinyatakan deklarasi dan tidak lebih.
++     entry .of   jangkauan sebuah berkas fon, dibaca dari tabel-tabelnya
++         Dari `fvar` sebuah fon variabel: sumbu `wght` sebagai rentang ketebalan, `wdth` sebagai
++         rentang lebar, sumbu `ital` atau `slnt` sebagai penawaran kedua postur, dan setiap sumbu
++         sebagai `Face.Variation.Range`. Dari fon statis: kelas ketebalan dan lebar `OS/2` sebagai
++         ketebalan dan lebar tunggal. Bit italic `OS/2` dan sudut italic `post` yang bukan nol
++         menjadikan entri itu italic. Fiturnya adalah `Sfnt#features`. Berkas yang tabelnya tidak
++         dapat dibaca memiliki jangkauan `Unknown`, yang menerima segalanya, alih-alih menolak face
++         yang mungkin saja dimilikinya.
++     entry .combine   gabungan beberapa jangkauan; satu `Unknown` saja menjadikan keseluruhannya `Unknown`
++     entry #complaint   mengapa sebuah face tidak dapat diatur dari jangkauan ini, atau `Unset` jika dapat
++         Dua overload. `complaint(face)` memeriksa seluruh face. `complaint(name, weight, slant,
++         stretch, variations, features)` hanya memeriksa apa yang diberikan: bagian yang
++         diteruskan sebagai `Unset` tidak diperiksa, dan bentuk inilah yang dipakai pemeriksaan
++         waktu kompilasi bila ketebalan atau kemiringan sebuah face ditentukan pada waktu eksekusi.
++         Jangkauan `Unknown` tidak pernah mengajukan keberatan.
++   entry .apply   `Font(face)`: memasangkan face dengan penyediaan dalam cakupan, dalam medium yang disebut tipe yang diharapkan
++       Metode inline yang mediumnya disimpulkan dari tipe yang diharapkan: `Font in Web`, atau
++       `Optional[Font in Web]`, karena `Form` adalah anggota tipe dan tipe yang diharapkan
++       menetapkannya. Memerlukan `Typeface of family is Typesettable in (? >: medium)` dan
++       `Tactic[Font.Error]`. Bila penyediaan membawa `Locus`, permintaan face yang tercatat
++       diperiksa pada waktu kompilasi; pemeriksaan waktu eksekusi tetap dijalankan sesudahnya.
++       Bila tidak ada tipe yang diharapkan, gunakan `.of`.
++   entry .of   `Font.of[Web](face)`: pemasangan yang sama dengan mediumnya disebut
++       Mengembalikan `.Of[medium]` yang `apply`-nya menerima face, sehingga hanya mediumnya yang
++       perlu ditulis dan family-nya disimpulkan dari face. `Web.font(face)` milik Cataclysm
++       adalah `Font.of[Web](face)`.
++   entry .Of   helper yang dikembalikan `.of`, yang `apply`-nya menerima face
+
+@ 0 14 0 1123bb0c588c77190bbec06787bc2479
++         `Font.of[medium]` adalah sebuah `Of[medium]`; `Font.of[medium](face)` adalah
++         `apply`-nya. Kedua klausa itu terpisah agar medium dapat disebut tanpa family-nya.
++     entry #apply   memasangkan face dengan penyediaan dalam cakupan untuk typeface-nya, dalam medium yang disebut
++   entry .paired   pemasangan waktu eksekusi yang menjadi hasil ekspansi bentuk inline: pemeriksaan jangkauan, lalu fonnya
++       `Font.paired[family, medium](face)` memeriksa `provision.coverage.complaint(face)`,
++       memunculkan `Font.Error` dengan alasannya jika ada, dan jika tidak, membuat
++       `Font in medium`. `.apply` dan `.of` yang inline menambahkan pemeriksaan waktu kompilasi
++       di depannya; kode yang tidak memerlukan pemeriksaan statis, atau memiliki face yang
++       permintaannya tidak ada dalam tipenya, dapat memanggil ini secara langsung.
++   entry .showable   menampilkan fon sebagai face-nya: `Inter 700 italic`
++   entry .inspectable   menginspeksi fon sebagai `Font(Face("Inter", Face.Weight(700), Face.Slant.Italic))`
++   entry #face   face-nya
++   entry #provision   penyediaan yang membuat typeface tersedia dalam medium itu
++   entry #typeface   typeface dari face itu
+
+@ 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
++ entry .internal   tipe opaque `Glyph`, `Face.Weight` dan `Face.Stretch`, serta makro di balik `Font(…)`
+
+@ 0 5 0 175b707fd5ded07a18a35fcac2b68dc5
++   entry .Glyph   glif dari satu fon; lihat `phoenicia.Glyph`
+
+@ 0 3 0 074a70e7efbf53cf0a5a05548e3cd65d
++         Objek pendamping tipe opaque `Glyph`, diekspor bersamanya ke paket `phoenicia`.
++     entry .apply   `Glyph(font, id)`: membungkus id glif sebagai glif dari fon itu
++   entry .Weight   ketebalan pada skala 1–1000; lihat `phoenicia.Face.Weight`
+
+@ 0 21 0 165d589fb97d785d0cb6e5f1a72f3436
++     entry .apply   ketebalan dari sebuah bilangan bulat, dibatasi pada 1–1000
++     entry .Thin   ketebalan 100
++     entry .ExtraLight   ketebalan 200
++     entry .Light   ketebalan 300
++     entry .Regular   ketebalan 400
++     entry .Medium   ketebalan 500
++     entry .Semibold   ketebalan 600
++     entry .Bold   ketebalan 700
++     entry .ExtraBold   ketebalan 800
++     entry .Black   ketebalan 900
++     entry .Range   rentang ketebalan yang inklusif
++       entry #lower   ketebalan paling ringan dalam rentang itu
++       entry #upper   ketebalan paling berat dalam rentang itu
++       entry #contains   apakah sebuah ketebalan terletak dalam rentang itu
++     entry .showable   menampilkan ketebalan sebagai angkanya: `700`
++     entry .inspectable   menginspeksi ketebalan sebagai `Face.Weight(700)`
++     entry .value   ketebalan itu sebagai bilangan bulat
++     entry .to   `lower to upper`: rentang inklusif di antara dua ketebalan
++     entry .range   rentang yang hanya berisi ketebalan ini
++   entry .Stretch   lebar sebagai persentase; lihat `phoenicia.Face.Stretch`
+
+@ 0 2 0 1f0f7a9162284d2a1fd7614543d5307a
++     entry .apply   lebar dari sebuah persentase, dibatasi pada 50–200
+
+@ 0 17 0 1f9b53c998ac3c2a0130b605d64fa2d4
++     entry .widthClass   lebar yang disebut kelas lebar OS/2 1 sampai 9; `Normal` untuk 5 atau nilai yang tidak dikenal
++     entry .Range   rentang lebar yang inklusif
++       entry #lower   lebar tersempit dalam rentang itu
++       entry #upper   lebar terlebar dalam rentang itu
++       entry #contains   apakah sebuah lebar terletak dalam rentang itu
++     entry .showable   menampilkan lebar sebagai persentase: `100.0%`
++     entry .inspectable   menginspeksi lebar sebagai `Face.Stretch(100.0)`
++     entry .percentage   lebar itu sebagai persentase dari lebar normal
++     entry .to   `lower to upper`: rentang inklusif di antara dua lebar
++     entry .range   rentang yang hanya berisi lebar ini
++   entry .id   id glif dalam fonnya; 0 adalah glif-hilang (missing glyph)
++   entry .font   makro di balik `Font(face)` dan `Font.of[medium](face)`
++       Membaca `Locus` penyediaan dari tipenya; jika itu literal string yang menyebut sumber
++       daya di classpath kompiler, makro ini membaca fon itu (sekali per path), menurunkan
++       `Font.Coverage`-nya dan memeriksa anggota tipe `Weights`, `Slanting` dan `Enabled` milik face
++       terhadapnya, lalu berhenti dengan _phoenicia: the font at `path` cannot set this face: …_
++       bila ditolak. Setelah itu makro ini diekspansi menjadi `Font.paired`.

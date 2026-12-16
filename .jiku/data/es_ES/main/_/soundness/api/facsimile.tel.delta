@@ -10,13 +10,13 @@ jiku 2 language
 +     árbol de `Pdf.Bookmark`s, los enlaces y las notas como `Pdf.Annotation`s, y los ficheros incrustados
 +     como `Pdf.Attachment`s.
 
-@ 0 7 0 15c2f04ba364421c12fcd45728eff43b
+@ 0 7 0 1ae49c3b479cec4412264a57744c990b
 +     Un documento se **abre** dentro de un ámbito. Al abrirlo se mapea el fichero y se leen su
 +     cabecera y su cadena de referencias cruzadas (y, en un fichero cifrado, se comprueba la
 +     contraseña), y el bloque se ejecuta con un `Pdf` contextual, al que se accede mediante el
 +     accesor `pdf` del paquete. El `Pdf` es una capacidad que la comprobación de capturas
 +     confina al bloque, igual que todo lo que todavía se resuelve a través de él (una `Pdf.Page`, un
-+     `Attachment`, un `Spring` sobre la carga útil de un flujo), mientras que todo lo
++     `Attachment`, un `Stream.Source` sobre la carga útil de un flujo), mientras que todo lo
 +     decodificado —`Data`, valores `Cos`, `Text`, `Pdf.Info`, `Pdf.Font`, `Pdf.Bookmark`s— es puro y
 +     escapa libremente:
 
@@ -151,6 +151,18 @@ jiku 2 language
 +       error. Un objeto cuyo desplazamiento registrado contiene otra cosa se busca recorriendo
 +       el fichero. Un objeto que se refiere a sí mismo durante la carga lanza `Pdf.Error` con
 +       `CircularReference`.
+
+@ 0 8 0 0714a445ec63d350123456cd4a0c24f6
++   entry #spring   los bytes decodificados de un flujo como un `Stream.Source` de fragmentos rematerializable
++       Mientras que `#payload` materializa un flujo entero, `spring` devuelve un
++       `Stream.Source[Data]` cada uno de cuyos `apply()` acuña un nuevo extremo de extracción que lee
++       el rango en bruto en fragmentos de 64 KiB y decodifica a través de la misma cadena de
++       filtros como una canalización de flujo (el descompresor inflate y el descompresor LZW de
++       pneumatic, con los predictores y los decodificadores ASCII reunidos tras ellos), de modo
++       que un fichero incrustado o una imagen de gran tamaño nunca se mantiene entero. El
++       extremo lee a través del documento y, por tanto, no puede sobrevivir al ámbito. Un flujo
++       cifrado se descifra entero antes de filtrarse, porque el cifrado abarca toda la carga
++       útil.
 
 @ 0 6 0 14721f0ded66d86f001ec1294c9d09e1
 +         Un destino se lee de un array explícito, de un diccionario que envuelve uno en `/D`, o

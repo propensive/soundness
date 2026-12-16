@@ -1,0 +1,20 @@
+jiku 2 language
+
+% 0 1 0 1fdde057707a701f1a69c696223938bc
+
+@ 0 8 0 12c7e42c1fee7f6d022bf1e97641d036
++ column  Atribut
++ column  Nilai
++ column  Disetel dengan
++ row  ketebalan  1–1000, skala yang dipakai bersama oleh CSS dan OpenType, `Face.Weight.Thin` hingga `Face.Weight.Black`  `thin` … `black`, `weighing(weight)`
++ row  kemiringan  `Upright`, `Italic`, atau `Oblique` pada suatu sudut  `upright`, `italic`, `oblique(angle)`, `slanted(slant)`
++ row  lebar  persentase dari lebar normal  `condensed`, `expanded`, `stretched(stretch)`
++ row  variasi  posisi pada sumbu fon variabel  `varying(axis, value)`
++ row  fitur  fitur tata letak OpenType, nyala atau mati  `enabling`, `disabling`, `featuring`
+
+@ 0 5 0 03ff42507a1edf1915b167a158367fb0
++ Sumbu ketebalan, lebar, dan italic terdaftar dari fon variabel disetel melalui tiga atribut
++ pertama, sehingga fon statis dan fon variabel diminta dengan cara yang sama. Sebuah `Face.Variation`
++ diperuntukkan bagi ukuran optik dan sumbu-sumbu milik fon itu sendiri. Fitur dinamai menurut tag
++ OpenType-nya. Stylistic set, `Face.Feature.stylisticSet(n)`, dan character variant,
++ `Face.Feature.characterVariant(n)`, diberi nomor:

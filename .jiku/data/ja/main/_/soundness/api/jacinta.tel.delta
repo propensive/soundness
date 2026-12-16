@@ -41,6 +41,14 @@ jiku 2 language
 +       デフォルトでは何も記録せず、何のコストもかからない。
 +       メモリ上の単一のブロックはその場でパースされ、ストリームは届くにつれてパースされる。
 
+@ 0 7 0 11deb900111295530d229cbf1567433d
++         述語はプリミティブよりも細かい。
++         `.isLong` と `.isDouble` は二つの数値表現を、`.isBcd` と `.isSmallBcd` は二つのパックされた表現を区別し、`.isNumber` はその四つすべてを含む。
++         アクセサーは、種類の違うノードに対しては `Json.Error(NotType(found, expected))` を、存在しないノードに対しては `Absent` を発生させる。
++         `Json.Ast` は zephyrine の `Parse.Format` でもあり、それによってすべてのパースエラーが持つ `Position` 型と `Issue` 型を得る。
++         `.parse` の低レベルのパーサーはバイトからツリーを構築する。
++         通常の読み取りは `read[Json]` を通じて行う。
+
 @ 0 24 0 0e20afccdb1e5606069605c813290281
 +     entry .name   形式の名前、`JSON`
 +     entry .apply   すでにツリーの表現になっている生の値を `Ast` としてラップする
@@ -65,6 +73,23 @@ jiku 2 language
 +     entry .inspectable   ノードのデバッグ用の描画：`ᵃˢᵗ` の印をつけた簡潔なテキスト
 +         素のノードを、それをラップする `Json` ドキュメントと区別する。
 +     entry .Out   `Json.Printable` やシリアライザーが書き込むライター：テキストまたは UTF-8 のバイト
+
+@ 0 19 0 0dec0475578d5c3b1aabd0d10af78d49
++           JSON の `Parse.Format.Position` である。
++           `#line` と `#column` は 1 始まりで、`#span` は 0 始まりの範囲である。
++           `Parse.Error` は誤りの位置としてこれを一つ持ち、`json.locate(pointer)` は追跡されたドキュメントの値に対して、値全体にわたるこれを一つ返す。
++       entry #line   1 始まりの行
++       entry #column   1 始まりの列
++       entry #offset   入力の先頭からの文字オフセット（わかっていれば）
++       entry #length   値のテキストの長さ（わかっていれば）
++       entry #describe   テキストとしての位置：`line 2, column 3`
++       entry #span   値の 0 始まりのスパン
++     entry .Issue   JSON テキストの何が誤りうるか：`Parse.Error` が持つ理由
++         各 case は `#describe` を通じてメッセージを持つ。
++         `EmptyInput`（_the input was empty_）、`UnexpectedChar`、`ExpectedTrue`、`ExpectedFalse`、`ExpectedNull`、`ExpectedSomeValue`、`ExpectedColon`、`InvalidWhitespace`、`ExpectedString`、`ExpectedHexDigit`、`PrematureEnd`（_the content ended prematurely_）、`NumberHasLeadingZero`、`SpuriousContent`（値全体の後に何かがある）、`LeadingDecimalPoint`、`NotEscaped`、`IncorrectEscape`、`MultipleDecimalPoints`、`ExpectedDigit` である。
++         四つは、型付きのリーダーが何を期待しているかを知っている直接パースの経路でのみ生じる。
++         `ExpectedNumber`、`ExpectedBoolean`、`ExpectedObject`、`ExpectedArray` である。
++     entry .AsciiByte   トークナイザが照合するバイト定数
 
 @ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
 +   entry .NumberMode   パーサーの高速経路には長すぎる JSON の数値がどうなるか

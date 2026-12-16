@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 6 0 14fe3c53e6db712b02b06bd205d08597
++     `Lsp.ServerCapabilities` ve diğerleri —; her birinin türetilmiş bir JSON kodeki vardır,
++     böylece bir işleyici türlendirilmiş değerler alır, türlendirilmiş değerler döndürür ve hiçbir
++     zaman JSON'u elle kurmaz. Aktarım yüzeyinin kendisi, `Lsp` trait'inde birleştirilen ve
++     `Lsp.Protocol` içinde bulunan yedi `@rpc` trait'idir (`Lifecycle`, `Language`, `Navigation`,
++     `Editing`, `Advanced`, `Workspace` ve `Resolve`); `Lsp.Dispatch` bunun herhangi bir
++     gerçeklemesini bir JSON-RPC dağıtıcısına dönüştürür ve `Lsp.Connection` her biri için
++     üretilmiş istemci vekilini tutar.
+
 @ 0 6 0 04ad430f0a7014f8084a3f992afc4040
 +     - `exegesis.core` — yukarıdaki her şey: `Lsp`, yedi aktarım trait'i, `Lsp.Sessional`,
 +       `rewrite` ve `upstream`. Yalnızca JVM (Scala.js derlemesi olmayan `obligatory.json`
@@ -16,6 +25,15 @@ jiku 2 language
 +     kişinin kendi dinleyicisi ya da gözlemcisi yerel bir `given` olarak bağlanır ve onlardan önce gelir.
 
 % 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
+
+@ 0 6 0 16610e24070048b71ea9da68ba52b6c3
++       `Lsp` aynı adı paylaşan iki şeydir. Bir **trait** olarak, Language Server
++       Protocol'ün tam aktarım yüzeyidir — `Lsp.Protocol`'ün yedi trait'inin (`Lifecycle`,
++       `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace` ve `Resolve`) birleşimi;
++       obligatory'nin `JsonRpc` trait'iyle karıştırılmış ve `#Origin` değerini `Lsp.Client` olarak
++       sabitler —; `Lsp.listen` oturumu bunu gerçekler, `Lsp.Dispatch` de sunar. Kişinin kendi
++       gerçeklemesini yazması mümkündür (`dispatcher` onu yönlendirir), ancak sunucu kurmanın
++       amaçlanan yolu kayıt API'sidir.
 
 @ 0 7 0 19161085497950a9168c58ec73603692
 +         Bir sunucunun standart çıktısı aktarım hattının kendisidir, bu yüzden alışverişinin günlüğünü yazdıramaz;
@@ -56,6 +74,28 @@ jiku 2 language
 +         yüzeyidir; adlandırılmış metotlar onları olağan varsayılanlarla sarar (sürüm yok,
 +         `Info` ve `Log` düzeyleri, ayrıntılı izleme yok). Bu iletileri *alan* bir istemci —
 +         `Lsp.Sessional` okuyucusu — aynı trait'i bir `Lsp.Listener`'a dağıtır.
+
+@ 0 20 0 082983f3e1fb9bc40805c2d9b820d337
++     entry #Origin   bağlantının öbür ucu: `Lsp`
++     entry #lifecycle   `Lsp.Protocol.Lifecycle` için üretilmiş istemci: başlatma, kapatma ve belge eşzamanlama
++     entry #language   `Lsp.Protocol.Language` için üretilmiş istemci: tamamlama, hover, tanım ve diğerleri
++     entry #navigation   `Lsp.Protocol.Navigation` için üretilmiş istemci: bildirim, katlama, bağlantılar, renkler
++     entry #editing   `Lsp.Protocol.Editing` için üretilmiş istemci: aralık ve yazarken biçimlendirme, hiyerarşiler
++     entry #advanced   `Lsp.Protocol.Advanced` için üretilmiş istemci: anlamsal belirteçler, satır içi ipuçları, tanılamalar
++     entry #workspace   `Lsp.Protocol.Workspace` için üretilmiş istemci: semboller, komutlar, dosya işlemleri
++     entry #resolve   `Lsp.Protocol.Resolve` için üretilmiş istemci: `*/resolve` istekleri
++     entry #send   bir iletiyi tam olarak verildiği gibi gönderir; kimlik üretmez ve yanıt beklemez
++         Bir vekilin iletim yaptığı ham dikiş yeri; böylece editörün kendi kimlikleri ve bu
++         kütüphanenin modellemediği metotlar değişmeden geçer.
++     entry #initialize   el sıkışma: `initialize` gönderir ve sunucunun yeteneklerini döndürür
++         `initialize(root, name, version, folders, capabilities)`: hepsi isteğe bağlıdır; aksi söylenmedikçe istemci
++         kendisini sürümsüz ve yeteneksiz `soundness` olarak bildirir ve sunucunun
++         yanıtı bir `InitializeResult` olur. Ardından
++         `#initialized` çağrılmalıdır.
++     entry #initialized   sunucuya el sıkışmanın tamamlandığını söyler
++     entry #shutdown   sunucudan kapanmasını ister ve onayını bekler
++     entry #exit   sunucuya çıkmasını söyler; iyi davranan bir sunucuyu sonlandıran bildirim
++     entry #open   sunucuya bir belgenin açık olduğunu, diliyle, metniyle ve sürümüyle birlikte söyler
 
 @ 0 15 0 12867fe52ac0190f1f1a07ac959cf159
 +         İstemci tarafında `Connection`'ın istekleri bir hata yanıtı için bir tane bildirir; nedeni
@@ -146,3 +186,47 @@ jiku 2 language
 +     entry #Self   konu: `Lsp.Server`
 +     entry #Result   oturumun ödünç verdiği: `Lsp.Connection^`
 +     entry #session   bir sunucuya kanal açar, bloğa bir bağlantı ödünç verir ve ardından kapatır
+
+@ 0 44 0 1cd277d2484528701b7410d99573a1ba
++     entry .Lifecycle   yaşam döngüsü ve belge eşitleme metotları için aktarım trait'i
++         `Lsp` içinde birleşime alınarak aktarım yüzeyini oluşturan yedi `@rpc` trait'inden biri;
++         obligatory'nin `JsonRpc.serve` ve `JsonRpc.proxy` metotları trait başına yönetilebilir boyutta
++         bir sınıf üretsin diye ayrılmıştır. `initialize`, `initialized`, `shutdown`, `exit`,
++         `textDocument/didOpen`, `textDocument/didChange`, `textDocument/didSave` ve
++         `textDocument/didClose` metotlarını bildirir; her biri protokolün kendi parametre adlarını ve türlerini alır
++         (`textDocument: Lsp.TextDocumentIdentifier` gibi). `Lsp.Connection#lifecycle` bunun için
++         üretilmiş istemcidir ve `Lsp.listen` oturumu onu gerçekler.
++         `soundness` şemsiyesine dışa aktarılmaz: `import exegesis.*` ile erişilir ve yalnızca elle
++         bir `Lsp` olarak yazılmış bir sunucu ya da bir aktarım metodunu doğrudan çağıran bir istemci için gereklidir.
++         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
++         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
++         `textDocument/rename`, `textDocument/codeAction` ve `textDocument/signatureHelp`. Yüzeyin
++         neden bölündüğü için `Lifecycle` girdisine bakınız; `Lsp.Connection#language` bunun istemcisidir.
++     entry .Navigation   gezinme, katlama, bağlantılar, kod mercekleri ve renkler için aktarım trait'i
++         `textDocument/declaration`, `textDocument/typeDefinition`,
++         `textDocument/implementation`, `textDocument/documentHighlight`,
++         `textDocument/foldingRange`, `textDocument/selectionRange`, `textDocument/documentLink`,
++         `textDocument/codeLens`, `textDocument/documentColor` ve
++         `textDocument/colorPresentation`. `Lsp.Connection#navigation` bunun istemcisidir.
++     entry .Editing   aralık ve yazarken biçimlendirme, yeniden adlandırma hazırlığı, kaydetmeler ve hiyerarşiler için aktarım trait'i
++         `textDocument/rangeFormatting`, `textDocument/onTypeFormatting`,
++         `textDocument/prepareRename`, `textDocument/willSave`, `textDocument/willSaveWaitUntil`,
++         `textDocument/prepareCallHierarchy`, `callHierarchy/incomingCalls`,
++         `callHierarchy/outgoingCalls`, `textDocument/prepareTypeHierarchy`,
++         `typeHierarchy/supertypes` ve `typeHierarchy/subtypes`. `Lsp.Connection#editing` bunun
++         istemcisidir.
++     entry .Advanced   semantik belirteçler, gömülü ipuçları, satır içi değerler, monikerlar ve çekme tanılamaları için aktarım trait'i
++         `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta`,
++         `textDocument/semanticTokens/range`, `textDocument/inlayHint`,
++         `textDocument/inlineValue`, `textDocument/linkedEditingRange`, `textDocument/moniker`
++         ve `textDocument/diagnostic`. `Lsp.Connection#advanced` bunun istemcisidir.
++     entry .Workspace   çalışma alanı sembolleri, komutlar, yapılandırma ve dosya işlemleri için aktarım trait'i
++         `workspace/symbol`, `workspace/executeCommand`, `workspace/didChangeConfiguration`,
++         `workspace/didChangeWatchedFiles`, `workspace/didChangeWorkspaceFolders`, altı
++         `workspace/willCreateFiles`…`workspace/didDeleteFiles` metodu ve `$/setTrace`.
++         `Lsp.Connection#workspace` bunun istemcisidir.
++     entry .Resolve   `*/resolve` istekleri için aktarım trait'i
++         `completionItem/resolve`, `codeAction/resolve`, `codeLens/resolve`,
++         `documentLink/resolve`, `inlayHint/resolve` ve `workspaceSymbol/resolve`. Her biri
++         `params` olarak adlandırılmış alanlara sahip bir nesneyi değil, öğenin kendisini alır; bu yüzden
++         parametre `@bare` ile işaretlenir. `Lsp.Connection#resolve` bunun istemcisidir.

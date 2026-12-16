@@ -60,6 +60,15 @@ jiku 2 language
 +       Ein einzelner Block im Speicher wird an Ort und Stelle geparst; ein Stream wird geparst,
 +       während er eintrifft.
 
+@ 0 7 0 11deb900111295530d229cbf1567433d
++         Die Prädikate sind feiner als die primitiven Arten: `.isLong` und `.isDouble`
++         unterscheiden die beiden numerischen Darstellungen, `.isBcd` und `.isSmallBcd` die beiden
++         gepackten, und `.isNumber` umfasst alle vier. Die Accessoren lösen für einen Knoten der
++         falschen Art `Json.Error(NotType(found, expected))` aus und für einen abwesenden `Absent`.
++         `Json.Ast` ist außerdem ein `Parse.Format` von Zephyrine, das ihm die Typen `Position` und
++         `Issue` gibt, die jeder Parse-Fehler trägt. Die Low-Level-Parser in `.parse` bauen einen
++         Baum aus Bytes; gewöhnliches Lesen geht über `read[Json]`.
+
 @ 0 24 0 0e20afccdb1e5606069605c813290281
 +     entry .name   der Name des Formats, `JSON`
 +     entry .apply   umhüllt einen rohen Wert, der bereits in der Darstellung des Baums vorliegt, als `Ast`
@@ -88,6 +97,20 @@ jiku 2 language
 +     entry .inspectable   eine Debug-Ausgabe eines Knotens: sein kompakter Text, markiert mit `ᵃˢᵗ`
 +         Unterscheidet einen bloßen Knoten von dem `Json`-Dokument, das ihn umhüllt.
 +     entry .Out   der Writer, in den ein `Json.Printable` oder der Serialisierer schreibt: Text oder UTF-8-Bytes
+
+@ 0 11 0 198d071688edc9d713a2c537e205c3fb
++           Die `Parse.Format.Position` von JSON: `#line` und `#column` sind 1-basiert; `#span` ist der
++           0-basierte Bereich. Ein `Parse.Error` trägt eine für den Fehler, und
++           `json.locate(pointer)` gibt eine für einen Wert eines verfolgten Dokuments zurück, die
++           den ganzen Wert umspannt.
++       entry #line   die 1-basierte Zeile
++       entry #column   die 1-basierte Spalte
++       entry #offset   der Zeichen-Offset vom Anfang der Eingabe, falls bekannt
++       entry #length   die Länge des Texts des Werts, falls bekannt
++       entry #describe   die Position als Text: `line 2, column 3`
++       entry #span   die 0-basierte Spanne des Werts
++     entry .Issue   was an JSON-Text falsch sein kann: die Gründe, die ein `Parse.Error` trägt
++         Jeder Fall hat eine Meldung, über `#describe`: `EmptyInput` (_the input was empty_),
 
 @ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
 +   entry .NumberMode   was aus einer JSON-Zahl wird, die für den schnellen Pfad des Parsers zu lang ist

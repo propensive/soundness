@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
++ Backend musi być znany tam, gdzie napisano jego pętlę, ponieważ to on decyduje o kodzie, który jest
++ generowany. Metoda, która przyjmuje `Simd.Backend` jako parametr `using`, nie może przekazać tego wyboru
++ dalej pętli w swoim ciele.
+
 @ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
 + Są dwie pętle, które `adaptiveSimd` zwykle wykonuje jako zwykłą pętlę. Jedną jest `sweep`
 + przefiltrowanego pasa. Zebranie zachowanych elementów rejestru to pojedyncza

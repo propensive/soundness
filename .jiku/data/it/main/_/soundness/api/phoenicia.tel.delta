@@ -1,0 +1,419 @@
+jiku 2 language
+
+@ 0 9 0 1512d4b15abb10ba002e96f592719027
++     Lo strato superiore è la **richiesta tipografica**. Un `Typeface` è una famiglia identificata
++     dal suo nome, che è anche il suo tipo (`Typeface["Inter"]` è un `Typeface of "Inter"`); un
++     `Face` dice come va composto — un `Face.Weight`, uno `Face.Slant`, uno `Face.Stretch`, posizioni su eventuali
++     ulteriori assi `Face.Variation`, e le `Face.Feature` da abilitare o disabilitare — e nulla su da dove
++     provenga il font. Una fornitura `Typesettable` dice come un `Medium` (il web, la stampa, o
++     qualsiasi mezzo definito da un renderer) ottiene il carattere tipografico e quali stili
++     tipografici può poi comporre, come `Font.Coverage`. Un `Font` associa uno stile tipografico alla
++     fornitura nell'ambito per il suo carattere tipografico in un mezzo, ed è l'unica forma in cui
++     un renderer accetta un font, quindi un documento non può nominare un carattere tipografico che
++     non porta con sé, né chiedere a una fornitura uno stile tipografico che non sa comporre.
+
+@ 0 3 0 0643abe975dc97871979944af814fc83
++     Tutto è esportato nel modulo ombrello `soundness`: `Face`, `Font` (con `Font.Coverage`),
++     `Glyph`, `Medium`, `Opentype`, `Sfnt`, `Face.Slant`, `Face.Stretch`, `Truetype`, `Typeface`,
++     `Typesettable`, `Face.Variation` e `Face.Weight`.
+
+@ 0 6 0 08b0efbcbf01c1b1068c39ee66ea90de
++         La tabella `OS/2`, letta campo per campo agli offset definiti dalla sua versione. La classe di
++         peso (1–1000, la scala che usa `Face.Weight`) e la classe di larghezza (1–9, a cui
++         `Face.Stretch.widthClass` dà un nome) sono ciò che `Font.Coverage.of` registra per un font statico; i
++         bit di selezione dicono se lo stile tipografico è corsivo; l'ascendente, la discendente e
++         l'interlinea tipografiche, l'ascent e il descent di Windows, l'altezza della x e l'altezza
++         delle maiuscole sono ciò che serve al descrittore di font di un PDF. I campi precedenti alla
++         versione di una tabella sono `Unset`.
+
+@ 0 20 0 00213ee0ee72adb1174cc7b2531ccb6a
++     entry #offset   l'offset della tabella nel file
++     entry #version   la versione della tabella, che decide quali campi successivi sono presenti
++     entry #weightClass   il peso sulla scala 1–1000; `Face.Weight(weightClass)` è il `Face.Weight`
++     entry #widthClass   la classe di larghezza, da 1 a 9; `Face.Stretch.widthClass` le dà un nome
++     entry #fsType   i bit dei diritti di incorporamento
++     entry #familyClass   la classe e sottoclasse di font IBM
++     entry #selection   i bit `fsSelection`: corsivo, sottolineato, negativo, contornato, barrato, grassetto, …
++     entry #typoAscender   l'ascendente tipografica
++     entry #typoDescender   la discendente tipografica
++     entry #typoLineGap   l'interlinea tipografica
++     entry #winAscent   l'ascent di Windows: il limite superiore della regione di ritaglio
++     entry #winDescent   il descent di Windows: il limite inferiore della regione di ritaglio
++     entry #xHeight   l'altezza della x, dalla versione 2 della tabella; `Unset` prima
++     entry #capHeight   l'altezza delle maiuscole, dalla versione 2 della tabella; `Unset` prima
++     entry #embeddable   se il font può essere incorporato in un documento
++         L'incorporamento installabile è 0, e tra i bit di restrizione solo `0x0002` vieta
++         l'incorporamento del tutto, quindi i font di anteprima e stampa e quelli modificabili contano
++         come incorporabili.
++     entry #italic   se i bit di selezione marcano lo stile tipografico come corsivo od obliquo
++         Il bit 0 di `fsSelection` marca uno stile corsivo e il bit 9 uno obliquo; entrambi sono
++         inclinati.
++   entry #NameTable   la tabella dei nomi: stringhe localizzate per piattaforma come i nomi della famiglia e PostScript
+
+% 0 1 0 069b739c53a35e9c1d7a674b8f33b589
+
+@ 0 25 0 1b5a6235ccaba1c00d77124c4f506a7c
++   entry .apply   `Typeface["Inter"]`: il carattere tipografico di una famiglia, dal suo nome come tipo letterale
++       Un metodo inline il cui argomento di tipo è il nome della famiglia, come `Label`: il nome viene
++       letto dal tipo con `constValue`, quindi deve essere un letterale. Il risultato è `Typeface of
++       family`, con il nome sia come valore sia come tipo.
++   entry .SansSerif   la famiglia generica CSS `sans-serif`, un `Typeface of "sans-serif"`
++   entry .Serif   la famiglia generica CSS `serif`, un `Typeface of "serif"`
++   entry .Monospace   la famiglia generica CSS `monospace`, un `Typeface of "monospace"`
++   entry .Cursive   la famiglia generica CSS `cursive`, un `Typeface of "cursive"`
++   entry .Fantasy   la famiglia generica CSS `fantasy`, un `Typeface of "fantasy"`
++   entry .SystemUi   la famiglia generica CSS `system-ui`, un `Typeface of "system-ui"`
++   entry .showable   mostra un carattere tipografico come il nome della sua famiglia
++   entry .inspectable   ispeziona un carattere tipografico come `Typeface["Inter"]`
++   entry #name   il nome della famiglia, come testo
++   entry #Topic   il nome della famiglia come tipo letterale: `"Inter"` per `Typeface["Inter"]`
++   entry #face   lo stile tipografico regolare e tondo del carattere tipografico, da cui si scelgono gli altri
++       Un `Face of Topic` con `Face.Weight.Regular`, `Face.Slant.Upright` e `Face.Stretch.Normal`, senza variazioni
++       né funzionalità, il cui tipo registra `Weights = 400`, `Slanting = "upright"` e
++       `Enabled = Nothing`. `#regular` è lo stesso stile tipografico.
++   entry #regular   lo stile tipografico regolare tondo; lo stesso di `#face`
++   entry #light   lo stile tipografico tondo light (300)
++   entry #medium   lo stile tipografico tondo medium (500)
++   entry #semibold   lo stile tipografico tondo semibold (600)
++   entry #bold   lo stile tipografico tondo bold (700)
++   entry #black   lo stile tipografico tondo black (900)
++   entry #italic   lo stile tipografico corsivo regolare
+
+% 0 1 0 1e9b940ee706118511919d6cc80d7a19
+
+% 0 4 0 13b3372f7defb4910c6975cbdc53f661
+
+@ 0 14 0 175567414c66e22009bf03d8448c6368
++   entry .Runtime   il tipo marcatore per una parte di una richiesta decisa a runtime
++       Un trait sealed usato solo come tipo: `Weights = Face.Runtime` dice che il peso è stato
++       calcolato anziché scelto per nome, quindi la verifica in fase di compilazione lo lascia alla
++       verifica a runtime.
++   entry .Shape   `Face.Shape[family, weights, slanting, enabled]`: uno stile tipografico con l'intera richiesta nel suo tipo
++       Il raffinamento `Face { type Topic = family; type Weights = weights; type Slanting =
++       slanting; type Enabled = enabled }`, che ogni metodo fluente restituisce.
++   entry .apply   uno stile tipografico da valori a runtime: `Face(typeface, weight, slant, stretch, variations, features)`
++       Ogni parametro dopo il carattere tipografico ha un valore predefinito — regolare, tondo,
++       normale, nessuna, nessuna — e il risultato è `Face.Shape[family, Runtime, Runtime, Runtime]`,
++       quindi un font creato da esso viene verificato solo a runtime.
++   entry .showable   mostra uno stile tipografico come il suo carattere tipografico, peso e inclinazione: `Inter 700 italic`
++       L'inclinazione è omessa quando è tondo: `Inter 400`.
++   entry .inspectable   ispeziona uno stile tipografico come `Face("Inter", Face.Weight(700), Face.Slant.Italic)`
++   entry .Feature   una funzionalità di layout OpenType identificata dal suo tag di quattro caratteri, che è anche il suo tipo
+
+@ 0 58 0 095450906176dbf90b86591e6e28c316
++           Ciò che uno stile tipografico contiene nella sua lista `features`. La maggior parte delle
++           funzionalità è attiva o disattiva; le varianti di carattere e alcune altre scelgono tra
++           alternative con valori maggiori.
++       entry #feature   la funzionalità
++       entry #value   il valore: 0 disattiva, 1 attiva, o il numero di un'alternativa
++     entry .showable   mostra una funzionalità come il suo tag
++     entry .inspectable   ispeziona una funzionalità come `Face.Feature("onum")`
++     entry #tag   il tag di quattro caratteri
++     entry #enabled   l'impostazione che attiva la funzionalità, valore 1
++     entry #disabled   l'impostazione che disattiva la funzionalità, valore 0
++     entry #set   l'impostazione con un valore scelto, per le funzionalità che scelgono tra alternative
++   entry #typeface   il carattere tipografico di cui è lo stile tipografico
++   entry #weight   il peso, sulla scala 1–1000
++   entry #slant   tondo, corsivo, o obliquo con un angolo
++   entry #stretch   la larghezza come percentuale di quella normale
++   entry #variations   posizioni su ulteriori assi di un font variabile
++   entry #features   le impostazioni delle funzionalità di layout, nell'ordine in cui sono state aggiunte
++   entry #Topic   il nome della famiglia come tipo letterale
++   entry #Weights   il peso richiesto come tipo letterale (`700`), o `Face.Runtime`
++   entry #Slanting   l'inclinazione richiesta come `"upright"` o `"italic"`, o `Face.Runtime`
++   entry #Enabled   i tag delle funzionalità abilitate come tipo unione, `Nothing` se non ce ne sono, o con `Face.Runtime`
++   entry #weighing   lo stile tipografico con un peso qualsiasi, deciso a runtime
++       `Weights` diventa `Face.Runtime`, quindi il peso viene verificato solo quando il font viene
++       creato. I pesi con nome (`#bold`, `#light`, …) registrano invece il loro letterale.
++   entry #thin   lo stile tipografico con peso 100
++   entry #light   lo stile tipografico con peso 300
++   entry #regular   lo stile tipografico con peso 400
++   entry #medium   lo stile tipografico con peso 500
++   entry #semibold   lo stile tipografico con peso 600
++   entry #bold   lo stile tipografico con peso 700
++   entry #black   lo stile tipografico con peso 900
++   entry #slanted   lo stile tipografico con un'inclinazione qualsiasi, decisa a runtime
++       `Slanting` diventa `Face.Runtime`. `#italic`, `#upright` e `#oblique` registrano invece
++       l'inclinazione.
++   entry #italic   lo stile tipografico corsivo; `Slanting` diventa `"italic"`
++   entry #upright   lo stile tipografico tondo; `Slanting` diventa `"upright"`
++   entry #oblique   lo stile tipografico inclinato di un angolo in gradi, verso destra quando è positivo
++       Un obliquo è un tondo inclinato anziché un corsivo disegnato a parte, ma viene registrato come
++       `"italic"` per la verifica di copertura, poiché è una fornitura che offre uno stile tipografico
++       corsivo a comporlo.
++   entry #stretched   lo stile tipografico con una larghezza qualsiasi
++       La larghezza non viene registrata nel tipo, quindi viene verificata solo quando il font viene
++       creato.
++   entry #condensed   lo stile tipografico al 75% della larghezza normale
++   entry #expanded   lo stile tipografico al 125% della larghezza normale
++   entry #varying   lo stile tipografico con una posizione su un ulteriore asse di un font variabile
++       `varying(Face.Variation.Axis.OpticalSize, 24.0)` aggiunge una `Face.Variation`. Gli assi registrati di
++       peso, larghezza, corsivo e inclinazione si impostano invece tramite il peso, la larghezza e
++       l'inclinazione, così un font statico e uno variabile si richiedono allo stesso modo; `varying`
++       serve per la dimensione ottica e per gli assi propri di un font. Un asse che manca al font, o
++       un valore fuori dal suo intervallo, viene rifiutato quando il font viene creato.
++   entry #featuring   lo stile tipografico con un'impostazione di funzionalità creata a runtime
++       Aggiunge un `Face.Feature.Setting`. L'impostazione può abilitare qualsiasi cosa, quindi
++       `Enabled` acquisisce `Face.Runtime`, e la verifica in fase di compilazione salta ciò che non
++       può vedere.
++   entry #enabling   lo stile tipografico con una funzionalità abilitata, il cui tag viene registrato nel tipo
++       `enabling(Face.Feature.OldstyleNumerals)` aggiunge `"onum"` a `Enabled`, quindi una fornitura
++       il cui file non ha la funzionalità rifiuta il font mentre il codice compila.
++   entry #disabling   lo stile tipografico con una funzionalità disabilitata
++       Disabilitare una funzionalità che manca al font non cambia nulla, quindi non aggiunge alcun
++       requisito e il tipo resta invariato.
+
+@ 0 8 0 05a5480e13dd3936113092f7f3743938
++   entry .Weight   un peso sulla scala 1–1000 condivisa da CSS e OpenType, con i nomi consueti
++     detail
++         Un `Int` opaco (`phoenicia.internal.Weight`, esportato qui). `Face.Weight(value)` porta un
++         valore fuori scala all'estremo più vicino invece di rifiutarlo. I nove pesi con nome
++         sono `.Thin` (100), `.ExtraLight` (200), `.Light` (300), `.Regular` (400),
++         `.Medium` (500), `.Semibold` (600), `.Bold` (700), `.ExtraBold` (800) e `.Black`
++         (900). Un `.Range` è un intervallo inclusivo, come quello offerto dall'asse `wght` di un
++         font variabile o da una dichiarazione `@font-face`, creato con `lower to upper` o
++         `weight.range`.
+
+% 2 2 0 14a342133c08a1e200440271d892b70e
+
+% 0 3 0 0681e3ab8061f62513ecb51dbeb5c66c
+
+@ 0 4 0 0a3cadd0d0ceef020c9e2dca48c45012
++         I membri del suo oggetto compagno sono dichiarati in `internal.Weight`, da cui il tipo
++         viene esportato, e lì sono documentati.
++     refer phoenicia.Face
++     refer phoenicia.Font.Coverage
+
+@ 0 8 0 12074c409a33b06205e119c386979227
++   entry .Slant   se uno stile tipografico è inclinato: diritto, un vero corsivo, o un obliquo di un certo angolo
++     detail
++         `Upright` e `Italic` sono i due stili disegnati; `Oblique(angle)` è un diritto inclinato
++         di un angolo in gradi, verso destra se positivo. Ai fini della copertura, un obliquo
++         conta come corsivo. Un'inclinazione si mostra come `upright`, `italic` o `oblique 11.5°`.
++     entry .showable   mostra un'inclinazione come `upright`, `italic` o `oblique 11.5°`
++     entry .inspectable   ispeziona un'inclinazione come `Face.Slant.Upright`, `Face.Slant.Italic` o `Face.Slant.Oblique(11.5)`
++     entry #upright   se l'inclinazione è `Upright`
+
+@ 0 7 0 049822e5ebbe5bb4170e36dcfccbb1c9
++   entry .Stretch   la larghezza di uno stile tipografico come percentuale della sua larghezza normale, dal 50% al 200%
++     detail
++         Un `Double` opaco (`phoenicia.internal.Stretch`, esportato qui), come lo misura il
++         `font-stretch` di CSS. `Face.Stretch(percentage)` limita il valore a 50–200. Le nove larghezze
++         con nome da `.UltraCondensed` (50%) attraverso `.Normal` (100%) fino a `.UltraExpanded`
++         (200%) sono quelle che l'`usWidthClass` della tabella OS/2 numera da 1 a 9, e che
++         `.widthClass` mappa. Un `.Range` è un intervallo inclusivo, come quello offerto dall'asse
++         `wdth` di un font variabile.
+
+@ 0 3 0 10e749ea46aea56f15a9d42543fc5640
++         I membri del suo oggetto compagno sono dichiarati in `internal.Stretch`, da cui il tipo
++         viene esportato, e lì sono documentati.
++     refer phoenicia.Face
+
+@ 0 7 0 0a6b5cd0122835100ccf43a0777d40eb
++   entry .Variation   una posizione su un asse di un font variabile
++     detail
++         `Face.Variation(axis, value)` è ciò che `Face#varying` aggiunge a uno stile tipografico. Gli
++         assi registrati di peso, larghezza, corsivo e inclinazione si impostano tramite `Face.Weight`,
++         `Face.Stretch` e `Face.Slant` di uno stile tipografico, quindi una `Face.Variation` serve per la
++         dimensione ottica e per gli assi propri di un font. Una fornitura verifica ogni
++         variazione rispetto agli intervalli `fvar` del font: un asse che il font non ha viene
++         rifiutato con `Font.Error.Reason.UnknownAxis`, un valore fuori intervallo con
++         `AxisOutOfRange`.
+
+% 2 2 0 15e0a60892a795a11e2ce42be79bba08
+
+@ 0 25 0 0909532205cac28a1abc5317cf53316a
++         val display = Typeface["Inter"].face.varying(Face.Variation.Axis.OpticalSize, 24.0)
++         ```
++     refer phoenicia.Face
++     refer phoenicia.Font.Coverage
++     entry .Axis   un asse di variazione indicato dal suo tag di quattro caratteri
++       detail
++           Un `Text` opaco. I cinque assi registrati hanno un nome — `.Weight` (`wght`), `.Width`
++           (`wdth`), `.Italic` (`ital`), `.Slant` (`slnt`) e `.OpticalSize` (`opsz`) — e gli assi
++           propri di un font si creano dai loro tag con `Face.Variation.Axis(tag)`.
++       entry .apply   un asse dal suo tag
++       entry .Weight   l'asse `wght`
++       entry .Width   l'asse `wdth`
++       entry .Italic   l'asse `ital`
++       entry .Slant   l'asse `slnt`
++       entry .OpticalSize   l'asse `opsz`
++       entry .showable   mostra un asse come il suo tag
++       entry .inspectable   ispeziona un asse come `Face.Variation.Axis("opsz")`
++       entry .tag   il tag di quattro caratteri
++     entry .Range   i valori che un font ammette su un asse, dalla sua tabella `fvar`
++       entry #axis   l'asse
++       entry #lower   il valore ammesso più piccolo
++       entry #upper   il valore ammesso più grande
++       entry #contains   se un valore cade nell'intervallo
++     entry #axis   l'asse
++     entry #value   la posizione su di esso
+
+@ 0 88 0 1f5345dae34d784a09adcd27c872a4e7
++       entry #number   il numero del motivo, da 1 a 10, che è il sottocodice dell'errore
++     entry .communicable   rende ogni motivo come il suo messaggio
++     entry #reason   il motivo
++   entry .Coverage   quali stili tipografici una fornitura sa comporre: pesi, inclinazioni, larghezze, assi e funzionalità
+
+@ 0 14 0 1123bb0c588c77190bbec06787bc2479
++         Una `Font.Coverage` è o `Unknown` — non si sa nulla degli stili che una sorgente offre,
++         quindi ogni stile è ammesso — o `Entries(entries)`, una lista di `Font.Coverage.Entry`,
++         ciascuna uno stile tipografico che una fornitura offre o l'intervallo di stili che offre
++         un font variabile. Un `Font` si crea solo per uno stile tipografico che la copertura
++         ammette; `#complaint` dà il `Font.Error.Reason` per cui non lo ammette, o `Unset` se lo
++         ammette.
+
+@ 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
++         La copertura si confronta come un browser confronta una dichiarazione `@font-face`: si
++         trovano prima le voci che coprono il peso, poi tra queste quelle con l'inclinazione, poi
++         la larghezza, e le variazioni e le funzionalità dello stile si verificano rispetto a ciò
++         che rimane. Il primo passaggio che fallisce dà il nome al rifiuto: `UncoveredWeight`,
++         `UncoveredSlant`, `UncoveredStretch`, `UnknownAxis`, `AxisOutOfRange` o
++         `MissingFeature`.
++
++         `.of(sfnt)` legge la copertura di un file di font dalle sue tabelle — gli assi `fvar` di
++         un font variabile, altrimenti il singolo peso e la singola larghezza registrati nella
++         tabella `OS/2`, i bit di corsivo di `OS/2` e di `post`, e le funzionalità di `GSUB` e
++         `GPOS` — e `.combine` unisce quelle di più file. `Font.Coverage(weights = …, italic = …)`
++         dichiara la copertura di una sorgente il cui file non è disponibile, un URL o un font
++         installato; si ammette solo ciò che è dichiarato, quindi un font collegato dichiarato a
++         un solo peso rifiuta una richiesta per un altro invece di lasciare che il browser lo
++         sintetizzi.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         val file: Sfnt = Sfnt(cp"/fonts/Inter-BoldItalic.ttf")
++         Font.Coverage.of(file).complaint(Typeface["Inter"].bold.italic)    // Unset
++         Font.Coverage.of(file).complaint(Typeface["Inter"].light)          // UncoveredWeight("Inter", 300)
++
++         val declared: Font.Coverage = Font.Coverage(weights = Weight.Light to Weight.Bold, italic = true)
++         ```
++     refer phoenicia.Typesettable
++     refer phoenicia.Face
++ entry .internal   uno stile tipografico offerto da una fornitura, o l'intervallo offerto da un font variabile
++       detail
++           I pesi e le larghezze coperti, se la voce è diritta, corsiva o entrambe, gli ulteriori
++           assi con i loro intervalli, e le funzionalità di layout implementate — o `Unset` per
++           le funzionalità di uno stile dichiarato senza file, che allora ammette qualsiasi
++           funzionalità.
++
++           ```scala
++           import soundness.*
++
++           val boldItalic = Font.Coverage.Entry(Weight.Bold.range, false, true, Stretch.Normal.range, Nil, Nil)
++           ```
++       entry #weights   l'intervallo di pesi
++       entry #upright   se è offerto uno stile diritto
++       entry #italic   se è offerto uno stile corsivo
++       entry #stretches   l'intervallo di larghezze
++       entry #axes   gli ulteriori assi di variazione, ciascuno con il suo intervallo
++       entry #features   le funzionalità implementate, o `Unset` se sconosciute
++       entry #sets   se il peso, l'inclinazione e la larghezza della voce ammettono uno stile tipografico
++       entry #complaint   la prima variazione o impostazione di funzionalità che la voce non sa dare, o `Unset`
++           `complaint(name, variations, settings)` verifica l'asse e il valore di ogni variazione
++           rispetto ad `axes` (`UnknownAxis`, `AxisOutOfRange`) e la funzionalità di ogni
++           impostazione rispetto a `features` (`MissingFeature`), nominando il carattere
++           tipografico nel motivo. Funzionalità sconosciute ammettono qualsiasi cosa.
++     entry .apply   una copertura dichiarata, per una sorgente il cui file non è disponibile
++         `Font.Coverage(weights, upright, italic, stretches, axes)`, ciascuno con un valore
++         predefinito — regular, solo diritto, larghezza normale, nessun asse — che forma un'unica
++         `Entry` con funzionalità sconosciute. Per un URL o un font installato, i cui stili sono
++         ciò che dice la dichiarazione e niente di più.
++     entry .of   la copertura di un file di font, letta dalle sue tabelle
++         Dall'`fvar` di un font variabile: l'asse `wght` come intervallo di pesi, `wdth` come
++         intervallo di larghezze, un asse `ital` o `slnt` come offerta di entrambe le posture, e
++         ogni asse come `Variation.Range`. Da un font statico: le classi di peso e di larghezza
++         di `OS/2` come pesi e larghezze singoli. I bit di corsivo di `OS/2` e un angolo di
++         corsivo `post` diverso da zero rendono corsiva la voce. Le funzionalità sono
++         `Sfnt#features`. Un file le cui tabelle non si possono leggere ha copertura `Unknown`,
++         che ammette tutto, invece di rifiutare stili che potrebbe benissimo avere.
++     entry .combine   l'unione di più coperture; un qualsiasi `Unknown` rende `Unknown` l'intera unione
++     entry #complaint   perché uno stile tipografico non si può comporre da questa copertura, o `Unset` se si può
++         Due overload. `complaint(face)` verifica uno stile tipografico intero.
++         `complaint(name, weight, slant, stretch, variations, features)` verifica solo ciò che è
++         dato: una parte passata come `Unset` non viene verificata, che è la forma usata dalla
++         verifica a tempo di compilazione quando il peso o l'inclinazione di uno stile sono
++         decisi a runtime. Una copertura `Unknown` non si lamenta mai.
++   entry .apply   `Font(face)`: abbina uno stile tipografico alla fornitura nell'ambito, nel mezzo nominato dal tipo atteso
++       Un metodo inline il cui mezzo è inferito dal tipo atteso: `Font in Web`, o
++       `Optional[Font in Web]`, poiché `Form` è un membro di tipo e il tipo atteso lo fissa.
++       Richiede un `Typeface of family is Typesettable in (? >: medium)` e una
++       `Tactic[Font.Error]`. Dove la fornitura porta un `Locus`, la richiesta registrata dello
++       stile viene verificata a tempo di compilazione; la verifica a runtime viene poi eseguita
++       comunque. Dove non c'è un tipo atteso, si usa `.of`.
++   entry .of   `Font.of[Web](face)`: lo stesso abbinamento con il mezzo nominato
++       Restituisce un `.Of[medium]` il cui `apply` prende lo stile tipografico, così va scritto
++       solo il mezzo e la famiglia viene inferita dallo stile. Il `Web.font(face)` di cataclysm
++       è `Font.of[Web](face)`.
++   entry .Of   l'helper restituito da `.of`, il cui `apply` prende lo stile tipografico
++     detail
++         `Font.of[medium]` è un `Of[medium]`; `Font.of[medium](face)` è il suo `apply`. Le due
++         clausole sono separate perché il mezzo si possa nominare senza la famiglia.
++     entry #apply   abbina uno stile tipografico alla fornitura nell'ambito per il suo carattere tipografico, nel mezzo nominato
++   entry .paired   l'abbinamento a runtime in cui si espandono le forme inline: la verifica di copertura, poi il font
++       `Font.paired[family, medium](face)` verifica `provision.coverage.complaint(face)`,
++       solleva `Font.Error` con il motivo se ce n'è uno, e altrimenti crea il
++       `Font in medium`. Le forme inline `.apply` e `.of` vi antepongono la verifica a tempo di
++       compilazione; il codice che non ha bisogno di una verifica statica, o che ha uno stile la
++       cui richiesta non è nel suo tipo, può chiamarlo direttamente.
++   entry .showable   mostra un font come il suo stile tipografico: `Inter 700 italic`
++   entry .inspectable   ispeziona un font come `Font(Face("Inter", Face.Weight(700), Slant.Italic))`
++   entry #face   lo stile tipografico
++   entry #provision   la fornitura che rende disponibile il carattere tipografico nel mezzo
++   entry #typeface   il carattere tipografico dello stile
++
++ entry .internal   i tipi opachi `Glyph`, `Face.Weight` e `Face.Stretch`, e la macro dietro `Font(…)`
+
+@ 0 5 0 175b707fd5ded07a18a35fcac2b68dc5
++   entry .Glyph   un glifo di un font; vedi `phoenicia.Glyph`
+
+@ 0 3 0 074a70e7efbf53cf0a5a05548e3cd65d
++         L'oggetto compagno del tipo opaco `Glyph`, esportato con esso nel package `phoenicia`.
++     entry .apply   `Glyph(font, id)`: avvolge un id di glifo come glifo di quel font
++   entry .Weight   un peso sulla scala 1–1000; vedi `phoenicia.Face.Weight`
+
+@ 0 21 0 165d589fb97d785d0cb6e5f1a72f3436
++     entry .apply   un peso da un intero, limitato a 1–1000
++     entry .Thin   peso 100
++     entry .ExtraLight   peso 200
++     entry .Light   peso 300
++     entry .Regular   peso 400
++     entry .Medium   peso 500
++     entry .Semibold   peso 600
++     entry .Bold   peso 700
++     entry .ExtraBold   peso 800
++     entry .Black   peso 900
++     entry .Range   un intervallo inclusivo di pesi
++       entry #lower   il peso più leggero dell'intervallo
++       entry #upper   il peso più pesante dell'intervallo
++       entry #contains   se un peso cade nell'intervallo
++     entry .showable   mostra un peso come il suo numero: `700`
++     entry .inspectable   ispeziona un peso come `Face.Weight(700)`
++     entry .value   il peso come intero
++     entry .to   `lower to upper`: l'intervallo inclusivo tra due pesi
++     entry .range   l'intervallo di questo solo peso
++   entry .Stretch   una larghezza come percentuale; vedi `phoenicia.Face.Stretch`
+
+@ 0 2 0 1f0f7a9162284d2a1fd7614543d5307a
++     entry .apply   una larghezza da una percentuale, limitata a 50–200
+
+@ 0 17 0 1f9b53c998ac3c2a0130b605d64fa2d4
++     entry .widthClass   la larghezza indicata da una classe di larghezza OS/2 da 1 a 9; `Normal` per 5 o per un valore sconosciuto
++     entry .Range   un intervallo inclusivo di larghezze
++       entry #lower   la larghezza più stretta dell'intervallo
++       entry #upper   la larghezza più ampia dell'intervallo
++       entry #contains   se una larghezza cade nell'intervallo
++     entry .showable   mostra una larghezza come percentuale: `100.0%`
++     entry .inspectable   ispeziona una larghezza come `Face.Stretch(100.0)`
++     entry .percentage   la larghezza come percentuale della larghezza normale
++     entry .to   `lower to upper`: l'intervallo inclusivo tra due larghezze
++     entry .range   l'intervallo di questa sola larghezza
++   entry .id   l'id del glifo all'interno del suo font; 0 è il glifo mancante
++   entry .font   la macro dietro `Font(face)` e `Font.of[medium](face)`
++       Legge il `Locus` della fornitura dal suo tipo; se è un letterale stringa che nomina una
++       risorsa sul classpath del compilatore, legge il font (una volta per percorso), ne ricava
++       la `Font.Coverage` e verifica rispetto a essa i membri di tipo `Weights`, `Slanting` ed
++       `Enabled` dello stile tipografico, fermandosi con _phoenicia: the font at `path` cannot
++       set this face: …_ in caso di rifiuto. Poi si espande in `Font.paired`.

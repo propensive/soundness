@@ -1,7 +1,7 @@
 jiku 2 language
 
-@ 0 26 0 1e6fcf8195b509de1b766afdbdb736cb
-+     - `anthology.core`——词汇：`Compiler`、`Compiler.Process`、`Compiler.Notice`、`Importance`、`Compiler.Result`、`Compiler.Event`、`Artifact`、`Toolchain.Universe`、`Deliverable`、`Toolchain.Edge`、`Toolchain.Tool`、`Toolchain`、`EntryPoint`、`Link`、`Link.Event`、`Toolchain.Triple`、`NirPlugin`，以及两个没有边的节点 `Component` 和 `WasmObject`。仅限 JVM（它需要 hellenism 的类路径）。
+@ 0 26 0 15e4f78e21648aee01e3090f02a1ac6d
++     - `anthology.core`——词汇：`Compiler`、`Compiler.Process`、`Compiler.Notice`、`Compiler.Importance`、`Compiler.Result`、`Compiler.Event`、`Artifact`、`Toolchain.Universe`、`Deliverable`、`Toolchain.Edge`、`Toolchain.Tool`、`Toolchain`、`EntryPoint`、`Link`、`Link.Event`、`Toolchain.Triple`、`NirPlugin`，以及两个没有边的节点 `Component` 和 `WasmObject`。仅限 JVM（它需要 hellenism 的类路径）。
 +     - `anthology.scala`——`Scalac`、它的 `scalacOptions`、预热的 `Scalac.Session`，以及 `scalacEdges` 编译边。Scala 编译器（`scala3-compiler`）是*仅编译期*依赖：驱动它的程序将其所需的编译器放在自己的运行时类路径上，`Scalac.version` 会报告是哪一个。
 +     - `anthology.java`——`Javac` 和 `javacEdges`，基于正在运行的 JDK 自带的编译器。
 +     - `anthology.kotlin`——`Kotlinc`、`kotlincOptions` 和 `kotlincEdges`，基于 `kotlin-compiler-embeddable`，同样是仅编译期依赖：由调用者提供编译器。
@@ -11,6 +11,13 @@ jiku 2 language
 +     - `anthology.dex`——`Dex`、`dexEdges` 和 `dexOptions`，驱动 R8 的 D8 dex 工具（已捆绑）。
 +     - `anthology.apk`——`Apk`、`apkEdges`、`apkOptions` 和 `Axml`：完整的、已签名的、经 zip 对齐的 Android 包，完全不需要任何 Android SDK 构建工具，只需要一个密钥库。
 +     - `anthology.oci`——`OciImage`、`ociEdges`、`ociOptions` 和 `OciConfiguration`：包装为 Wasm OCI 制品的 WASI 组件。
+
+@ 0 7 0 0d0af014c4f47187018f2e6472698d5d
++     每个组件都仅限 JVM，所有内容都导出到 `soundness` 总括包，只有两个会在那里冲突的名称例外：
++     `anthology.Js` 和 `anthology.Wasm`（总括包的 `Js` 和 `Wasm` 属于 xenophile，
++     即 JavaScript 和 Wasm 外部函数接口）。在 `import soundness.*` 下，这两个名称要写成
++     完全限定形式，如 `anthology.Js(anthology.Js.Module.Es)`。选项对象 `scalacOptions` 和
++     `kotlincOptions` 在总括包中镜像为包，因此 `scalacOptions.experimental` 从两边读起来都一样。
 
 @ 0 7 0 07aff7a933059c890ec2b6652c3c1909
 +     一次编译所需的上下文值是 `System`（`systems.javaBaseSystem`）、`Monitor`（在 `supervise` 内部，并有一个 `threads` given）和 `Probate`（`probates.cancelProbate`）、`Compiler.Event is Loggable`（用 `logging.silentLogging` 丢弃事件）以及 `Tactic[Compiler.Error]`；`Toolchain#produce` 需要 `Monitor`、`System`、`WorkingDirectory`、`Tactic[Link.Error]` 和 `Link.Event is Loggable`。
@@ -28,11 +35,44 @@ jiku 2 language
 +         它捕获链接通道所捕获的一切。
 +   entry .Progress   一个进度刻度：已完成的比例以及编译器当前所处的阶段
 
-@ 0 5 0 1f38506655cc355e0845ee82be7ba0b5
-+       `Toolchain` 的每个节点都是一个 `Artifact`，属于三个层级之一：`.Source`，如 `anthology.Language.Scala`，由编译器消费；`.Ir`，如 `Toolchain.Universe`，保存开放世界的、链接前的内容，库在其中组合；或 `.Application`，如 `Artifact.Jar` 或 `Apk`，是宿主运行的封闭格式。
+@ 0 5 0 05b001092977bcc51788a8ae5b2f1cdd
++   entry .Importance   诊断信息的级别：`Info`、`Warning` 或 `Error`
++       按 Scala 编译器自身的级别排序（其序数即编译器的序数），因此当通知的重要程度为 `Compiler.Importance.Error` 时，它被计为错误。
++       `Link.Error.Reason .CompilationFailed` 以同样的方式统计其错误：`notices.filter(_.importance == Compiler.Importance.Error).length`。
+
+@ 0 6 0 00a366825982449603f214de55c20dfe
++ entry .ProgrammingLanguage   源语言，作为工具链的源节点：`Scala`、`Java`、`Kotlin`
++     该库为其提供了编译器的每种语言各有一个 `Artifact.Source`，id 分别为 `scala`、`java` 和
++     `kotlin`：这是 `Deliverable.Sources` 所在的节点，从这里 `scalacEdges`、`javacEdges` 和
++     `kotlincEdges` 通往各编译器能够产生的 universe。`Artifact.source(t"scala")` 与
++     `ProgrammingLanguage.Scala` 是同一个节点。
++
+
+% 0 1 0 11902ce2b50dcc690e96cb96c9f7c62d
+
+@ 0 5 0 0aaf491e66b3994a0ce04260cb24419c
++       `Toolchain` 的每个节点都是一个 `Artifact`，属于三个层级之一：`.Source`，如 `ProgrammingLanguage.Scala`，由编译器消费；`.Ir`，如 `Toolchain.Universe`，保存开放世界的、链接前的内容，库在其中组合；或 `.Application`，如 `Artifact.Jar` 或 `Apk`，是宿主运行的封闭格式。
 +       工具可以消费任何格式，但只会产生 `Ir` 或 `Application`——`Toolchain.Edge` 在其类型中说明了这一点。
 
 % 1 1 0 0930caf87b839c0c0ef56e65d1f129dc
+
+@ 0 19 0 062bafa51bd46673137eba29f1d2ebdb
++   entry .Kind   格式所属的层级：`Source`、`Ir` 或 `Application`
++       格式声明时所用的种类，以数据表示。
++       两个格式只有在种类相同时才相等，因此源和应用程序可以同名。
++   entry .Source   编译器所消费的格式层级：源语言
++       `kind` 固定为 `Kind.Source`。
++       内置的源是 `ProgrammingLanguage` 的各个分支；`Artifact.source(id)` 声明另一个。
++   entry .Ir   中间表示的层级：类文件、`.sjsir`、`.nir`、组件
++       `kind` 固定为 `Kind.Ir`。
++       内置的中间表示是 Scala 编译产生的 `Toolchain.Universe`，外加没有边的 `Component` 和 `WasmObject`；`Artifact.ir(id)` 声明另一个。
++   entry .Application   宿主运行的封闭格式的层级：JAR、APK、包、二进制文件
++       `kind` 固定为 `Kind.Application`。
++       内置的应用程序是 `Artifact.Jar`、`Artifact.Binary`、`Library`、`anthology.Js`、`anthology.Wasm`、`Wasi`、`OciImage`、`Dex` 和 `Apk`；`Artifact.application(id)` 声明另一个。
++   entry .Jar   绑定到 JDK 的可执行 JAR：`jarEdges` 从 `Classfile` 到达的节点
++       id 为 `jar` 的应用程序节点：将编译输出连同其整个类路径打包而成的可执行 JAR，以唯一的 `EntryPoint` 作为其 `Main-Class`。
++       它嵌套在这里作为 `Artifact.Jar`，是因为 `soundness` 总括包的 `Jar` 属于 zeppelin。
++   entry .Binary   针对一个目标 `Triple` 的机器码可执行文件：每个三元组一个节点
 
 % 1 1 0 115b2c26ba48460918ae5c8571c73b94
 
@@ -110,13 +150,32 @@ jiku 2 language
 +     entry .communicable   将每个事件渲染为消息
 +         _starting linking_、_the linker reported: `message`_ 和 _linked output written to `path`_。
 
+@ 0 1 0 018272c75921524406164e888703cde1
++ entry .scalacEdges   工具链的 Scala 编译边：从 `ProgrammingLanguage.Scala` 到各个 universe
+
+% 0 1 0 07579802919c051600f29bfe91356146
+
 @ 0 6 0 193b37724b2475ee106a1fe8311cc17f
 +       这个名为 `scalac` 的工具会创建输出目录，将编译器的 `Compiler.Event` 转发到工具链的 `Link.Event` 通道上，并映射结果：失败会抛出原因为 `CompilationFailed(notices)` 的 `Link.Error`，携带每一条诊断信息；崩溃为 `CompilerCrash`；无法配置或等待的编译器为 `CompilerUnusable(t"scalac")`。
 +       `Scalac` given 会被重新定向到边的 universe，无论它原本是为哪个 universe 声明的。
 
+@ 0 5 0 04f53b35888e993e16b334849917aa53
++   entry .classfile   从 `ProgrammingLanguage.Scala` 到 `Toolchain.Universe.Classfile` 的边，驱动给定的 `Scalac`
++   entry .sjsir   从 `ProgrammingLanguage.Scala` 到 `Toolchain.Universe.Sjsir` 的边，添加 `-scalajs`
++   entry .nir   从 `ProgrammingLanguage.Scala` 到 `Toolchain.Universe.Nir` 的边；需要一个 `NirPlugin` given
++       NIR 由 Scala Native 编译器插件产出，因此这条边只有在给出插件位置的证据时才存在，该证据提供了插件的 `-Xplugin:` 标志。
+
+@ 0 1 0 08917b4aa90e491319691388786b7924
++ entry .javacEdges   工具链的 Java 编译边：从 `ProgrammingLanguage.Java` 到 `Toolchain.Universe.Classfile`
+
 @ 0 5 0 160e4a58fc22969b0fb14d5fe25b3cb9
 +       `javacEdges(javac)` 是一个只有一条边的列表，携带它所驱动的 `Javac`。
 +       这个名为 `javac` 的工具会创建输出目录，将编译器的事件转发到工具链的 `Link.Event` 通道上，并将失败映射为原因为 `CompilationFailed(notices)` 的 `Link.Error`，将崩溃映射为 `CompilerCrash`，将无法配置的编译器映射为 `CompilerUnusable(t"javac")`。
+
+% 0 1 0 1b53222e55982cb60084d86e9f7ac4df
+
+@ 0 1 0 1fef88db8effd1e90b7f82c36cad4778
++ entry .kotlincEdges   工具链的 Kotlin 编译边：从 `ProgrammingLanguage.Kotlin` 到 `Toolchain.Universe.Classfile`
 
 @ 0 8 0 071af27435c3d840093088c31ab3117a
 +       `sjsEdges()` 从 `Toolchain.Universe.Sjsir` 注册四条边：在 ES、CommonJS 和 script 三种模块系统下各一条通往 `anthology.Js`，以及一条通往 `anthology.Wasm`；`.wasi()` 添加第五条，通往 `Wasi(Wasi.Version.Wasip2)`，并且只在给定 `WasiToolchain` 和 `Wasi.World` 时存在。

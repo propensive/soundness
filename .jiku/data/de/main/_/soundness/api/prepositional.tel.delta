@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 08145b27715a2bdb0649bde023f147ae
++       Das *Topic* ist das, *wovon* ein Wert handelt oder *wessen* er ist: der Tag eines
++       HTML-Elements (`Html of "br"`), die Eigenschaft, die eine `ambience.System.Property`-Instanz
++       liest, das Ereignis, das ein `Recurrent` beschreibt, das Feld, an dem eine
++       `Annotated`-Instanz gefunden wurde. Es ist der Member für einen Literaltyp oder einen
++       Phantomtyp, der einen Wert klassifiziert, ohne in ihm enthalten zu sein.
++   entry #Topic   wovon ein Wert handelt: ein Tag, ein Name, eine Klassifikation

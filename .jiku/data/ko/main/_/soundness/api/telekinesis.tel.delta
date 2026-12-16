@@ -21,6 +21,88 @@ jiku 2 language
 +       `httpBackends.wasiHttp`, Wasm 컴포넌트에서 서비스하기 위한 `WasiHttpServer`, 그리고
 +       `wasiApis.wasiHttpApi`.
 
+@ 0 24 0 0944da5064ef72c409a78561425516af
++         열거형이 이름 짓지 않은 코드에는 `Status`가 없습니다. 그런 코드에 대해
++         `Http.Status.unapply`는 `None`이며, 그런 코드를 담은 응답은 `Http.Response.Error`와
++         함께 파싱에 실패합니다.
++     entry .unapply   코드에 해당하는 상태: `Int`에 대한 `case Http.Status(status) =>`
++         `Http.Status.unapply(200)`은 `Some(Http.Ok)`이고, 열거형이 이름 짓지 않은 코드는
++         `None`입니다.
++     entry .communicable   상태를 메시지로 렌더링함: `404 (Not Found)`
++     entry .Category   상태의 다섯 부류: 정보, 성공, 리다이렉트, 클라이언트 오류, 서버 오류
++         `Informational`(1xx), `Successful`(2xx), `Redirection`(3xx), `ClientError`(4xx),
++         `ServerError`(5xx)입니다. `Http.Status#category`는 상태의 부류를 주며, 이는
++         `Receivable`이 본문을 읽기 전에 검사하는 것이고, `Http.Client`가 응답을 기록하는
++         수준을 정하는 것입니다.
++     entry #code   숫자 코드, `200`
++     entry #description   사유 문구, `OK`
++     entry #category   첫 숫자에서 얻은 상태의 `Http.Status.Category`
++     entry #apply   `Http.Ok(headers, body)`: 이 상태를 가진 응답
++         주어진 헤더와 `Http.Body`를 가진 버전 `1.1`의 응답이며, 결과는 본문이 캡처하는 것을
++         유지합니다.
++   entry .Category   `Http`로 내보낸 `Http.Status.Category`
++       `Http.Status.Category`와 같은 열거형으로, `Http.Status`의 멤버를 내보낸 덕분에
++       `Http.Category`로 접근합니다.
++   entry .emptyBody   새로 만든, 이미 비어 있는 요청 본문 스트림
++       `Http.emptyBody()`는 아무것도 없는 `Stream[Data] over Credit`이며, 호출할 때마다
++       새로 만들어지므로 이를 반환하는 요청 본문 `Stream.Source`은 `Stream.Source` 계약이 요구하는 대로
++       (리다이렉트이나 로깅을 위해) 다시 구체화될 수 있습니다.
+
+% 0 1 0 1f06bc8de34e93ca022b90d19b5869d5
+
+@ 0 6 0 1c46e51132c073421d04abbd520d85b3
++         세 케이스의 열거형입니다. `Flowing(source: Stream.Source[Data]^)`는 `Stream.Source`이 요청에 따라
++         만들어 내는 본문으로, 스프링은 요청받을 때마다 새 스트림을 발행할 수도 있고(요청 본문은
++         리다이렉트 뒤에 두 번 이상 보내질 수 있습니다), 살아 있는 연결에서 읽는 응답의 경우 마지막
++         독자가 멈춘 곳에서 이어지는 단일 스트림을 다시 빌려줄 수도 있습니다. `Fixed(data)`는
++         바이트가 이미 손에 있는 본문이고, `Empty`에는 아무것도 없습니다. `Fixed` 본문이나
++         `Empty` 본문은 순수하며, `Flowing` 본문은 그 스프링이 캡처하는 것을 유지합니다.
+
+@ 0 5 0 090531a93405f6701959afa85553efa4
++         클라이언트가 보내고 서버가 받는 그대로의 요청입니다. 직접 만들거나
++         (`Http.Request(method, version, host, target, headers, body)`, 본문은 호출할 때마다 새
++         스트림을 발행하는 `Stream.Source[Data]`) 연결에서 `.parse`로 파싱해 냅니다. `fetch`와 `submit`
++         매크로는 URL과 그 이름 있는 헤더 인자들로부터 요청을 만듭니다.
+
+@ 0 33 0 049961386c15d7d7006ba660f0301ebb
++       entry .communicable   각 사유를 메시지로 렌더링함
++       entry #reason   `Http.Request.Error.Reason`
++     entry #method   메서드
++     entry #version   프로토콜 버전
++     entry #host   `Host` 헤더에서 얻은, 요청이 향하는 호스트
++     entry #target   쓰인 그대로의 요청 대상: 경로와, 있으면 쿼리
++     entry #textHeaders   순서대로의 모든 헤더 필드, `Http.Header`로
++     entry #body   `Stream.Source[Data]`로 나타낸 본문: 호출하면 새 스트림을 얻음
++         `request.body()`는 스트림을 발행합니다(`Tactic[Truncation.Error]`가 필요함). 파싱된
++         요청에서는 입력의 나머지를 빌려주므로, 한 번만 읽거나 `memoize`하십시오.
++     entry #request   핸들러의 컨텍스트 함수 수신자를 위한, 요청 그 자체
++     entry #path   `%`를 루트로 하는 `Path on Www`로 나타낸 대상의 경로
++         URL 경로 타입인 `Path on Www under %.type`으로 디코딩한 `location`이므로, 세그먼트를
++         `/` 패턴으로 매칭할 수 있습니다.
++     entry #on   출처가 주어졌을 때 요청의 전체 URL: `request.on(origin)`
++         `Origin["http"]`나 `Origin["https"]`에 대한 `Url[scheme](origin, target)`이며,
++         클라이언트가 `Http.Event.Send`에 기록하는 것입니다.
++     entry #query   URL과 폼으로 인코딩된 본문을 합친 쿼리 매개변수
++         대상의 `?…` 부분으로 된 `Query`에, `Content-Type`이 그렇다고 말하면
++         `application/x-www-form-urlencoded`로 디코딩한 본문을 더한 것입니다. 본문을 읽으려면
++         `Tactic[Truncation.Error]`가 필요하며, `Parameter`는 그 필드 하나를 읽습니다.
++     entry #location   쿼리를 뺀 대상: `/path?q=1`에서 `/path`
++     entry #headers   이름으로 헤더에 타입 있게 접근함: `request.headers.contentType`
++         동적 선택자입니다. `request.headers.accept`, `request.headers.cookie`,
++         `request.headers.contentLength`는 각각 그 필드 값들의 `List`이며, 그 이름의
++         `Directive`가 선언하는 타입(`MediaType`, `List[Cookie.Value]`, `Memory`)으로 그
++         `Decodable in Text`를 통해 디코딩됩니다. camelCase 이름은 kebab-case 필드 이름으로
++         바뀝니다.
++     entry #contentType   `MediaType`으로 나타낸 `Content-Type` 헤더, 또는 `Unset`
++     entry #textCookies   이름에서 값으로 가는 `Map`으로 나타낸 요청의 쿠키
++         `Cookie` 헤더에서 파싱됩니다. `Cookie#apply()`는 그중 하나를 그 타입으로 디코딩해
++         읽습니다.
++   entry .Backend   요청 하나를 보내고 그 응답을 반환하는 전송 계층
+
+% 1 1 0 09209421ea6dc7d000fab852e410ab4f
+
+% 1 1 0 1009ab0a9699c5080db5008e1e919897
+
 @ 0 3 0 0b96cc78725a1947041db3a231c9d743
 +       `Connection#fetch`는 `Http.Request`에 대해 이 모든 일을 하며, `Http2.FrameReader`와
 +       `Hpack#decode`는 받는 쪽의 역연산입니다. 서버 푸시는 지원하지 않으며(클라이언트의
@@ -123,3 +205,29 @@ jiku 2 language
 +         `Tactic[Http2.Error]`가 필요하며, 어떤 기호와도 일치하지 않는 30비트 넘는 비트열, 또는
 +         8비트 이상이거나 모두 1이 아닌 패딩에 대해 사유 `BadHuffman`으로 오류가 일어납니다.
 +         디코더는 비트마다 테이블을 선형 탐색하므로, 빠르기보다는 올바릅니다.
+
+@ 0 25 0 0a1e13454a8238b10af36c420f2629e8
++   entry .request   요청의 헤더 블록: 네 개의 의사 헤더, 그다음 소문자로 바꾼 헤더들
++       `PseudoHeaders.request(request, scheme, authority)`. `Http.Request`는 스킴도, 보내지는
++       authority도 담지 않으므로 둘 다 주어집니다. `:method`는 요청의 메서드에서,
++       `:scheme`은 주어진 대로, `:authority`는 주어진 대로(브라우저처럼 기본 포트를 생략해
++       `localhost:443`이 아니라 `localhost`), `:path`는 요청의 대상에서 오며, 그다음 각
++       헤더가 이름을 소문자로 바꿔 옵니다. `Http2.Connection#fetch`가 이를 호출합니다.
++   entry .response   디코딩된 응답 블록과 본문 스트림으로 만든 `Http.Response`
++       `PseudoHeaders.response(headerBlock, body)`: `:status`가 `Http.Status`를 고르고, 다른
++       의사 헤더는 버려지며, 나머지 필드는 응답의 헤더가 됩니다. 본문은 주어진 바이트 블록
++       연쇄 위의 흐르는 `Http.Body`입니다. 블록에 `:status`가 없거나 그것이 알려진 상태 코드가
++       아니면 `Protocol` 사유 _missing :status_로 `Http2.Error`를 일으킵니다.
++   entry .requestOf   디코딩된 요청 블록과 본문 스프링으로 만든 `Http.Request`
++       `PseudoHeaders.requestOf(headerBlock, body)`: `:method`와 `:path`는 메서드와 대상이
++       되고, `:authority`는 (HTTP/1.1 `Host` 헤더처럼 포트를 떼어 낸) 호스트가 되며, 다른 의사
++       헤더는 버려지고, 나머지 필드는 요청의 헤더가 됩니다. 버전은 2.0입니다. 본문은 요청이
++       소유권을 가져가는 `Stream.Source[Data]`로, 보통 스트림에 들어오는 `DATA` 프레임 위의
++       것입니다. `Tactic[Http2.Error]`가 필요하며, `:authority`, `:path`, `:method`가 빠진
++       블록이나 `:authority`가 호스트가 아닌 블록에 대해 `Protocol` 사유로 오류가 일어납니다.
++       `.request`에 대한 서버 역할의 역연산입니다.
++   entry .entries   응답의 헤더 블록: `:status`가 먼저, 그다음 소문자로 바꾼 헤더들, 연결 전용 헤더는 제외
++       `PseudoHeaders.entries(response)`: 상태 코드의 숫자로 된 `:status`, 그다음 소문자로
++       바꾼 각 헤더이며, HTTP/2가 금지하므로 `connection`, `keep-alive`,
++       `transfer-encoding`, `upgrade`, `proxy-connection`은 제거됩니다. `.response`에 대한
++       서버 역할의 역연산이며, `ServerConnection#sendHeaders`가 보내는 블록입니다.

@@ -10,13 +10,13 @@ jiku 2 language
 +     uma árvore de `Pdf.Bookmark`s, links e notas como `Pdf.Annotation`s, e arquivos incorporados como
 +     `Pdf.Attachment`s.
 
-@ 0 7 0 15c2f04ba364421c12fcd45728eff43b
+@ 0 7 0 1ae49c3b479cec4412264a57744c990b
 +     Um documento é **aberto** dentro de um escopo. A abertura mapeia o arquivo e lê seu
 +     cabeçalho e sua cadeia de referências cruzadas (e, para um arquivo criptografado, verifica
 +     a senha), e o bloco executa com um `Pdf` contextual, alcançado através do acessor `pdf` do
 +     nível do pacote. O `Pdf` é uma capability confinada ao bloco pela verificação de capturas,
 +     assim como tudo o que ainda é resolvido através dele (uma `Pdf.Page`, um `Attachment`, um
-+     `Spring` sobre o payload de um stream), enquanto tudo o que é decodificado — `Data`,
++     `Stream.Source` sobre o payload de um stream), enquanto tudo o que é decodificado — `Data`,
 +     valores `Cos`, `Text`, `Pdf.Info`, `Pdf.Font`, `Pdf.Bookmark`s — é puro e escapa livremente:
 
 @ 0 8 0 1276c5413045528b068222821a964576
@@ -148,6 +148,17 @@ jiku 2 language
 +       deslocamento registrado contém outra coisa é encontrado varrendo o arquivo. Um objeto
 +       que se refere a si mesmo durante o carregamento lança `Pdf.Error` com
 +       `CircularReference`.
+
+@ 0 8 0 0714a445ec63d350123456cd4a0c24f6
++   entry #spring   os bytes decodificados de um stream como um `Stream.Source` de chunks rematerializável
++       Onde `#payload` materializa um stream inteiro, `spring` retorna um `Stream.Source[Data]` cujo
++       cada `apply()` cunha um novo endpoint de pull que lê o intervalo cru em chunks de 64 KiB
++       e decodifica através da mesma cadeia de filtros como um pipeline de streaming (o
++       inflater e o descompressor LZW de pneumatic, com os preditores e os decodificadores
++       ASCII reunidos atrás deles), de modo que um arquivo incorporado ou uma imagem grande
++       nunca é mantido inteiro. O endpoint lê através do documento e, portanto, não pode
++       sobreviver ao escopo. Um stream criptografado é descriptografado inteiro antes da
++       filtragem, já que a cifra abrange o payload.
 
 @ 0 6 0 14721f0ded66d86f001ec1294c9d09e1
 +         Um destino é lido de um array explícito, de um dicionário que envolve um em `/D`, ou de

@@ -1,0 +1,66 @@
+jiku 2 language
+
+@ 0 7 0 06f0cfc8417c1a9a1d0c1767e15a6236
++       Nilai yang dapat di-stream tanpa instans miliknya sendiri: `Data` dan `Text` (`.bytes`,
++       `.text`, dan `.textData` untuk men-stream teks sebagai byte melalui `Codepage` dalam
++       cakupan), `Chain[Data]` atau `Chain[Text]` berisi chunk, sebuah `HttpStreams.Body`,
++       `Stream.Source[Data]` milik zephyrine, serta `InputStream`, `ReadableByteChannel`, dan `Reader`
++       milik JDK. Stream yang dibuka dari sumber JDK memunculkan `Truncation.Error` melalui
++       `Tactic` yang di-capture given jika sumbernya gagal di tengah pembacaan, dan menutup
++       sumber itu ketika berakhir.
+
+@ 0 43 0 122b734714aa6c3c01e33ce3a78e4a25
++   entry #Transport   tipe permintaan yang dipakai untuk menarik stream: `Credit` untuk setiap instans di sini
++   entry #stream   membuka nilai sebagai endpoint pull yang baru (fresh)
++       Setiap panggilan mencetak `(Stream[Operand] over Transport)^` baru; stream-nya adalah
++       kapabilitas eksklusif, yang dikuras oleh satu konsumen. `value.source[element]` adalah
++       bentuk fasihnya.
++   entry #contramap   instans untuk `self2`, dengan terlebih dahulu mengubahnya menjadi `Self`
++       `streamable.contramap(lambda)` adalah `self2 is Streamable by Operand over Transport`,
++       yang men-stream `lambda(value)`. Hasilnya meng-capture instans asli dan lambda itu.
++   entry .bytes   sebuah `Data` di-stream sebagai dirinya sendiri, dalam satu jendela
++       `Data is Streamable by Data over Credit`: `Stream(data)`, stream yang stabil-region
++       yang satu-satunya jendelanya adalah array itu sendiri, dibagikan melalui referensi dan
++       tidak pernah disalin.
++   entry .sizedBytes   sebuah `Data & Sized[length]` di-stream sebagai byte-nya
++       Blok berukuran adalah penghalusan `Data` yang tidak cocok dengan instans `.bytes` ber-`Self`
++       eksak, sehingga ia memiliki instansnya sendiri dengan perilaku yang sama.
++   entry .transported   byte yang ditandai dengan sebuah format, `Data over transport`, di-stream sebagai byte biasa
++       Apa yang ditulis `value.in[Data over Protobuf]` dibaca kembali melalui pipeline byte
++       biasa: tag-nya adalah phantom dan stream-nya adalah `Stream(data)`.
++   entry .text   sebuah `Text` (atau subtipe apa pun) di-stream sebagai dirinya sendiri, dalam satu jendela
++       `textual is Streamable by Text over Credit` untuk setiap `textual <: Text`, sehingga teks
++       yang diperhalus atau ber-brand tidak memerlukan instansnya sendiri.
++   entry .textData   sebuah `Text` di-stream sebagai byte, dikodekan melalui `Codepage` dalam cakupan
++       Memerlukan `Codepage` dan `Buffering`. Teks dikodekan secara inkremental melalui duct
++       encoder, sehingga `text.source[Data]` dan `text.read[Data]` tidak pernah memegang seluruh
++       hasil pengodean sekaligus. Dengan `Codepage` dalam cakupan, `load` lebih memilih rute
++       byte ini untuk sumber `Text`, sebagaimana `read`.
++   entry .chainData   sebuah `Chain[Data]` malas berisi chunk adalah sumber byte
++       Setiap chunk menjadi satu jendela. Produksi chain berada di luar kendali permintaan
++       stream — sebuah `Chain` diproduksi oleh siapa pun yang membangunnya — sehingga kredit
++       hanya membatasi seberapa banyak dari setiap chunk yang terekspos pada satu waktu.
++   entry .chainText   sebuah `Chain[Text]` malas berisi chunk adalah sumber teks
++   entry .httpBody   sebuah `HttpStreams.Body` (protokol pertukaran body HTTP) adalah sumber byte
++       Memerlukan `Buffering`. Setiap pengisian ulang meminta satu chunk seukuran blok dari body,
++       sehingga body permintaan atau respons di-`read` secara langsung, tanpa terlebih dahulu
++       diwujudkan.
++   entry .spring   sebuah `Stream.Source[Data]` zephyrine adalah sumber byte, yang mencetak endpoint baru per pull
++       Memerlukan `Tactic[Truncation.Error]`, yang di-capture oleh instans: `apply()` milik
++       sebuah spring memunculkannya ketika sumbernya terpotong, sehingga body permintaan atau
++       bagian multipart dapat di-`read` atau diserahkan ke parser apa adanya.
++   entry .inputStream   `java.io.InputStream` apa pun adalah sumber byte
++       Memerlukan `Tactic[Truncation.Error]` dan `Buffering`. Pembacaan melalui sebuah channel di
++       atas stream, langsung ke penyimpanan milik stream itu sendiri, paling banyak satu blok
++       yang diberikan (`buffering.capacity(Substrate.Bytes)`) pada satu waktu. Akhir input
++       menutup `InputStream`; `IOException` di tengah pembacaan menutupnya dan membatalkan
++       dengan `Truncation.Error` yang membawa byte yang telah dikirimkan sejauh itu.
+
+@ 0 6 0 180e9cd71d4e72f017d0e2843dbafb8d
++       `Truncation.Error(total)` adalah galat `↯/s.60.1`, _the stream was cut prematurely after `total`_,
++       dengan `total` adalah `Memory` yang telah dikirimkan sebelum pemotongan. Pull sebuah
++       `Stream.Source` dan given `Streamable` untuk sumber JDK dibatalkan dengannya melalui sebuah
++       `Tactic`; given `Writable` dan `Sink` untuk target JDK memunculkannya (`raise`) melalui
++       sebuah `Emit`, karena penulis hanya melaporkan pemotongan dan tidak pernah membatalkan.
++       Tipe ini berada di zephyrine, di samping `Stream` dan `Stream.Source`; ekspor ini membuat
++       `import turbulence.*` tetap memadai bagi modul yang menyebut namanya.

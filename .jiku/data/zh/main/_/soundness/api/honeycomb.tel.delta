@@ -1,0 +1,49 @@
+jiku 2 language
+
+@ 0 33 0 05a71eecc698268e06e2d1be3acc15a6
++         透明元素——`<a>`、`<ins>`、`<del>`、`<map>`、`<object>` 等——从其父元素获取内容模型，因此 `A(Li("x"))` 不能放在不能放 `<li>` 的 `<div>` 中。
++         `Html.Transparent#apply` 将子项的标注记录为结果的 `Topic`，因此 `A(Li("x"))` 是一个 `Html.Element of "li"`，恰好在接受 `<li>` 的地方被接受。
++     entry #apply   带有给定子项的元素，其主题变为子项的标注
++   entry .name   格式的名称 `HTML`，即 `Parse.Error` 所报告的名称
++       `Html` 是一个 `zephyrine.Parse.Format`，因此解析失败的信息是 _the HTML was not valid at line 1, column 23 because the content ended while the tag `<ul>` was left open_。
++   entry .text   在接受文本内容的任何地方，将 `Text` 转换为 `Html of "#text"`
++       这个 `Conversion` 让 `P(t"Hello")` 和 `h"<p>$name</p>"` 在需要短语内容元素的子项的地方接受 `Text`：结果是一个 `Html.Text`，其主题 `"#text"` 是 `Phrasing` 的成员。
++       内容不包括 `"#text"` 的 `<ul>` 会拒绝它。
++   entry .string   在接受文本内容的任何地方，将 `String` 转换为 `Html of "#text"`
++       与 `Html.text` 相同，用于字符串字面量：`P("Hello world")`。
++   entry .conversion3   当 `content` 包含标注时，将 `Html of label` 拓宽为 `Html of content`
++       这个 `Conversion` 让 `Html of "li"` 能出现在需要 `Html of "li" | "#text"` 或 `Html of Flow` 的地方：标注必须是更宽并集的成员。
++   entry .comment   将 `Html.Comment` 转换为任何内容类型的 HTML
++       注释可以出现在任何地方，因此它对每种内容类型都能转换为 `Html of content`。
++   entry .string2   将 `String` 转换为外来文本 `Html of "#foreign"`
++       外来内容（SVG、MathML）中的字符数据，由 `Html.Element.foreign` 构建：`Html.Element.foreign(t"mi", attributes, "π")`。
++   entry .renderable   将任何 `Renderable in content` 的值转换为它所渲染的 HTML
++       当作用域中有 `List[Text] is Renderable in "li"` 时，`List[Text]` 在任何接受 `Html of "li"` 的地方都会转换为它——`Ul(items)`、`h"<ol>$items</ol>"`——在不接受的地方则不会。
++   entry .sequences   将到 HTML 的转换提升到 `List` 上：`List[nodal]` 转为 `List[html]`
++       给定一个 `Conversion[nodal, html]`，它转换 `List[nodal]` 的每个元素，因此在需要 HTML 列表的地方，文本列表或可渲染值的列表就是 HTML 列表。
++   entry .Issue   解析器发现了什么错误：来自 HTML 的 `Parse.Error` 中的原因
+
+@ 0 16 0 0690d832c594f49411166b3e9ae56fe1
++         由 `zephyrine.Parse.Format.Issue` 组成的枚举，每个都有一条 `describe` 消息，与一个 `Html.Position` 一起携带在严格读取所抛出的 `Parse.Error(Html, position, issue)` 中。
++         各分支为：`BadInsertion`（_a value cannot be inserted into HTML at this point_，`h"…"` 的替换处于没有任何值适合的位置）；`ExpectedMore`（_the content ended prematurely_）；`UnexpectedDoctype`；`BadDocument`（_the document did not contain a single root tag_，来自 `load[Html]`）；`InvalidCdata`（_CDATA content is only permitted in foreign namespaces_）；`InvalidTag(name)`（_`<name>` is not a valid tag_）；`InvalidTagStart(prefix)`；`DuplicateAttribute(name)`；`InadmissibleTag(name, parent)`（_`<name>` cannot be a child of `<parent>`_）；`OnlyWhitespace(char)`（空白模式元素只接受空白的地方出现了字符）；`Unexpected(char)`；`UnknownEntity(name)`（_the entity `&name` is not defined_）；`ForbiddenUnquoted(char)`（未加引号的属性值中禁止出现的字符）；`MismatchedTag(open, close)`；`UnopenedTag(close)`；`Incomplete(tag)`（_the content ended while the tag `<tag>` was left open_）；`UnknownAttribute(name)`；`UnknownAttributeStart(name)`；以及 `InvalidAttributeUse(attribute, element)`（_the attribute `name` cannot be used on the tag `<tag>`_）。
+
+@ 0 22 0 1fe23882d0b25f3f08c311ea030e619a
++         HTML 解析的 `zephyrine.Parse.Format.Position`：`line` 和 `column` 是 `Ordinal`（因此 `line.n1` 是从 1 开始的编号），而 `offset` 和 `length`——在范围已知的错误上存在，在 `document.locate` 返回的每个位置上也存在——从源文本开头计算 char 数。
++         行和列按码点计数，因此一个非 ASCII 字符占一列；长度按 char 计数。
++         错误所报告的列是下一个待读取字符的列。
++     entry #line   行，作为 `Ordinal`
++     entry #column   行内的列，作为 `Ordinal`，按码点计数
++     entry #offset   从源文本开头起的 char 偏移量（如果已知）
++     entry #length   以 char 计的范围（如果已知）
++     entry #describe   `line 2, column 8`，即 `Parse.Error` 报告它的方式
++     entry #span   作为行模式 `Span` 的位置
++   entry .PositionIndex   跟踪式 `load[Html]` 保存在文档上的源位置记录
++       基于描述符冻结数组的不透明类型，每个元素和属性一个描述符，在解析之后通过遍历完成的树来构建——HTML 树构建会通过推断祖先、寄养放错位置的表格内容以及重建格式化元素来重新排列节点，因此位置无法按源文本顺序产出。
++       它只在 `parsing.trackPositions` 下产生，保存在 `Html.Provenance#positionIndex` 中，并由 `document.locate(path)` 通过 `Html.positionable` 读取；它本身没有公开成员。
++       解析器推断出的元素从促成它的词法单元处开始，且不携带属性位置。
++   entry .Provenance   `Document[Html]` 的元数据：解析它所依照的 DOM，以及它的位置索引
+
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
+
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++       entry .showable   把值渲染为它的小写名称

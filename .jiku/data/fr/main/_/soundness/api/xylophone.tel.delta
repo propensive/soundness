@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 5 0 055e276350731b9e1d0e36a21e24da39
++     detail
++         Une `Parse.Format.Position` dont le `Span` est en mode décalage — un indice de caractère dans
++         l'expression, puisqu'un XPath n'a pas de lignes — et de longueur nulle, puisque
++         l'analyseur détecte une faute en un point plutôt que sur un intervalle. L'interpolateur
++         `xp"…"` la reporte sur un curseur dans le fichier source.
+
+@ 0 6 0 165622c5ce5ba26411f4f394981691c5
++     detail
++         `UnexpectedCharacter`, `UnterminatedLiteral`, `UnknownAxis` (pas l'un des treize axes),
++         `ExpectedNodeTest`, `ExpectedExpression`, `ExpectedCloseParen`, `ExpectedCloseBracket`,
++         `UnexpectedEnd` et `UnexpectedToken`. Chacun est un `Parse.Format.Issue` avec un message
++         `describe` ; la position est la `XPath.Position` à laquelle l'analyseur l'a détecté.

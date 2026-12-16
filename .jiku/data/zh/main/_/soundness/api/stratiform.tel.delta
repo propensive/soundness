@@ -190,6 +190,140 @@ jiku 2 language
 +     entry #absentFault   针对关键字从未出现的字段抛出 `Tel.Error`
 +         没有可指向的条目，因此错误不带跨度，与树路径上无法解析的指针一样。
 
+@ 0 11 0 1285968c458c53bc12094a975bfc05d2
++ entry .bintel   在 schema 指导下，以 BinTEL 正文字节表示的文档、元素或值
++     三个扩展。
++     `tel.bintel(schema)` 按 schema 为文档分配类型（`Tel.Type.assign`）并编码结果；`element.bintel(schema)` 编码已分配类型的 `Tel.Element`；`value.bintel` 针对具有 `Tel.Encodable` 和 `Tels.Schematic` 的值，按从其类型派生的 schema 编码，所用的内部名称不会嵌入 BinTEL 正文，因此从同一类型派生 schema 的解码器会得到一致的布局。
++     每个扩展都有一个接收 `Tel.Codec.Bindings` 的重载，它把声明了编码的标量写为其编解码器的字节。
++     正文只是 TEL §7.1 的文档根——没有魔数，也没有签名——这正是 `valueHash` 所哈希的内容；`bintelDocument` 和 `Bintel.frame` 把它变成自分帧的文档。
++     对不符合 schema 的文档抛出 `Tel.Error`，对编码故障抛出 `Bintel.Error`。
+
+@ 0 5 0 1e2a03b734915dc703a359e0477e7405
++       `Tels2` 混入贡献了类型据以派生其 schema 的 `Tels.Schematic` given——`text`、`int`、`optional`、`list`、`map`、`schematic`……——以及将它们组装成 schema 的 `tels` 方法。
++       `Tels` 继承了它们，因此它们位于伴生对象的隐式作用域中，派生 schema 除 `soundness.*` 外无需其他导入。
+
+% 0 1 0 16752046cd6f9b15143fdc8405f0bcdd
+
+@ 0 1 0 0c99a83604d70a3e04da14b7c3a1975d
++   entry .Schematic   `Schematic` 的 TEL 细化：带有字段级极性和定义的类型 schema
+
+% 1 1 0 19a6396ba4717ba8103bc49487cc92c7
+
+@ 0 11 0 04079b00e04b8f1314130969c5c14c72
++         `Schematic over Tels.Type` 说明类型的 schema 如何表示；`Tels.Schematic` 加上 TEL 记录在字段上而非类型上的内容，即 `#polarity` 和 `#repeatable`，使 `Optional` 字段为 `Loose`、`List` 字段可重复；还加上类型对 schema 命名空间的贡献：它的 `#identities`，它及其引用的类型所声明的 `#definitions` 和 `#layers`，以及该类型的成员声明时所用的 `#fieldType`（对积类型而言是对其记录的引用，因为 schema 为定义命名，从不嵌套结构体）。
++         `Tels.tels` 从根类型的实例收集这些内容；`Tels` 伴生对象中的 given（`Tels.text`、`Tels.optional`、`Tels.list`、`Tels.schematic` 等）提供实例，类型也可以手写一个，如 `() => Tels.Scalar(Array(t"identifier"))`，以约束它的派生方式。
+
+@ 0 5 0 16285687c939232a1a16c22f1689f517
++         定义由伴生对象的 `.Naming` 命名，以类型的 `.Identity` 而非其名称作键：一个类型保留其简单名称，除非从根可达的另一个类型与它同名，此时该组中的每个类型都以其外围类型加以限定，深度取能区分它们的最浅深度；因此名称只取决于 schema 能到达哪些类型，而从不取决于到达它们的顺序。
+
+% 0 1 0 003a0b4eefe359ac05a7b900c316ccae
+
+@ 0 4 0 1fbc09165c2e9bf40060b47c4df88b4c
++     entry .Definitions   一个类型所贡献的记录定义和 select 定义
++       entry #records   记录定义，积类型自己的在前
++       entry #selects   select 定义，和类型自己的在前
++     entry .Identity   派生定义的身份：类型的简单名称及其外围名称
+
+% 1 1 0 0ee16c18cbe9c0c60bb045222eaaf046
+
+@ 0 11 0 16e3c735fa734c2803485e5aa943c89d
++           `enclosing` 列出类型外围的包、对象和类，最内层在前，并去掉编译器生成的 `$` 后缀。
++           以类型而非名称作键，正是能区分 `Phrase.Code` 与 `Element.Code`、同时仍能识别经由多条路径到达的同一个类型的原因。
++       entry #name   类型的简单名称
++       entry #enclosing   外围作用域的名称，最内层在前
++       entry #qualified   以最内层的 `depth - 1` 个外围名称限定的名称
++           每个外围名称贡献其首字母大写的 ASCII 字母和数字，作为 `TypeName` 的一部分：深度 2 时 `Phrase.Code` 为 `PhraseCode`，深度 3 时为 `PkgPhraseCode`。
++           匿名作用域不贡献任何内容。
++     entry .Naming   给定 schema 能到达的每个身份时，其定义如何命名
+
+% 1 1 0 13034f4b918646101ee9234320e044ac
+
+@ 0 41 0 113c8b484508433b00edd3122e4e69ae
++           用 `Naming(identities)` 构建：简单名称冲突的类型被分组，每组以递增的深度加以限定（`Identity#qualified`），直到名称不同或不再变化为止。
++           即便如此仍然重合的名称属于 `#ambiguous`，`Tels.tels` 会拒绝该 schema（E210），而不是悄悄地把两个类型合并为一个定义。
++       entry .simple   按简单名称命名每个类型
++       entry .apply   一组身份的命名，只限定发生冲突的组
++       entry #apply   按身份给出定义的名称
++       entry #ambiguous   两个不同类型在限定之后仍然共用的名称
++     entry .schemaOf   成员在某个命名下的 schema，取自一个可能是也可能不是 `Tels.Schematic` 的 `Schematic`
++         单纯的 `Schematic` 没有可传递的命名，因此直接使用它的 `schema()`。
++     entry .fieldTypeOf   成员在某个命名下声明时所用的类型
++     entry .identitiesOf   成员的 schematic 所贡献的身份；单纯的 `Schematic` 则没有
++     entry .definitionsOf   成员的 schematic 所贡献的定义；单纯的 `Schematic` 则没有
++     entry .layersOf   成员的 schematic 所贡献的层；单纯的 `Schematic` 则没有
++     entry .merge   由多个字段或嵌套记录贡献的同名层，合并为一个
++         按首次出现的顺序。
++         覆盖层成员和校验器、记录和标量被拼接起来；同名的 select 被合并，使经由多个成员到达的和类型对其每个排除项只贡献一次。
++     entry .distinct   每个名称的第一个定义
++     entry #Transport   schema 的表示：`Tels.Type`
++     entry #polarity   该类型字段在 required 轴上的极性；除非被覆盖，否则为 `Implicit`
++         对 `Optional[T]` 和集合为 `Loose`。
++         默认为 `Implicit` 而不是 `Tight`，这样派生的 schema 计算出的哈希与其作者会写的 schema 相同，不带 `required` 标志。
++     entry #repeatable   该类型字段在 repeatable 轴上的极性；对集合为 `Loose`
++     entry #schema   类型的 schema，其定义由一个 `Naming` 命名
++         无参数的 `schema()` 以简单名称命名每个定义，正如没有冲突的 schema 那样；`schema(naming)` 是 `Tels.tels` 调用的形式。
++     entry #fieldType   该类型的成员声明时所用的类型
++         对标量或标志而言是 schema 本身；对积类型而言是对已注册记录的 `Tels.Reference`；对和类型而言是对 `<Sum>Value` 包装记录的引用。
++     entry #selectDefinitions   和类型所贡献的 select 定义；对标量和积类型为空
++     entry #identities   该类型及其引用的类型所贡献的每个定义身份
++         `seen` 截断经由递归类型的递归。
++         `Tels.tels` 一起为所有身份命名，因此共用一个简单名称的两个类型在构建任何定义之前就已区分开。
++     entry #definitions   该类型及其引用的类型在某个命名下所贡献的每个定义
++     entry #layers   积类型的 `@assign` 字段所形成的层，以嵌套记录贡献它们的形式
++         每个层用它所归组的字段细化该记录；和类型贡献其 `@retract` 分支所指名的层，每个层都是一个与和类型同名、排除这些分支的 select。
++     entry #rootLayers   与上面相同的层，以根文档贡献它们的形式：其自身字段位于覆盖层中
+
+@ 0 1 0 09e1c168599a695c0b7c4c1f32220139
++   entry .Derivation   `Tels.schematic` 背后的 `Derivable`：积类型对应记录，和类型对应 select
+
+% 1 1 0 040c4357da7b2bda1734f4dbaeb09804
+
+% 2 1 0 003f2c77ca78957e134f75b4aaae7daf
+
+@ 0 10 0 1916a67ed183d4ce0a7fac4a8c2d6a19
++         不供直接使用：`Tels.schematic` 委托给的派生所在。
++         `conjunction` 把积类型派生为一个 `Tels.Schematic`，其 `schema()` 是其未分层字段组成的结构体，其 `fieldType` 是对其记录的引用，其带 `@assign` 注解的字段形成各层；`disjunction` 把和类型派生为由其各分支组成的具名 select，带 `@retract` 注解的分支形成排除这些分支的层，并提供一个供成员位置使用的 `<Sum>Value` 包装记录。
++         字段关键字是 kebab-case 形式的字段标注，或其 `@name`。
++         成员是惰性构建的，这样递归类型就能召唤它自己的实例。
++     entry .conjunction   派生积类型的 `Tels.Schematic`
++     entry .disjunction   派生和类型的 `Tels.Schematic`
+
+@ 0 46 0 0c3a3303e5ed8f5412d85c5965d0b7bd
++       混入 `Tels` 伴生对象，使其中的 given 位于 `Tels.Type` 的隐式作用域中；不供直接使用。
++       `Tels` 继承它的成员，通过 `Tels.tels` 等形式访问：given `encoded`、`text`、`string`、`int`、`long`、`double`、`boolean`、`optional`、`list`、`set`、`sequence`、`map` 和 `schematic`，以及方法 `tels`。
++   entry #encoded   派生具有已声明 BinTEL 编码的类型的 schema
++       标记为 `Tel.Encoded[name]` 的类型派生为一个 `encoding` 为 `name` 的标量，因此 AST 路径和分阶段的 BinTEL 路径在构造上就对它的传输形式达成一致。
++       通过 `Tels` 伴生对象位于隐式作用域中。
++   entry #text   `Text` 派生为不受约束的标量
++   entry #string   `String` 派生为不受约束的标量
++   entry #int   `Int` 派生为不受约束的标量
++   entry #long   `Long` 派生为不受约束的标量
++   entry #double   `Double` 派生为不受约束的标量
++   entry #boolean   `Boolean` 派生为不受约束的标量，持有 `true` 或 `false`
++       `Boolean` 字段是标量，而不是 `Flag`：文档写作 `active true`，而单独的关键字不是值。
++   entry #optional   `Optional[T]` 字段派生为 `T` 的 schema，其 required 极性为 `Loose`
++       该字段写作 `optional`；它的定义、层和身份都是 `T` 的。
++   entry #list   `List[T]` 字段派生为 `T` 的 schema 的一个可重复、可选的字段
++       TEL 重复字段，而不是把它包装在集合中：`item 1`、`item 2`、`item 3` 是同一个 `item` 成员的三次出现，该成员声明为 `optional repeatable`。
++   entry #set   `Set[T]` 字段派生为 `T` 的 schema 的一个可重复、可选的字段
++   entry #sequence   `Sequence[T]` 字段派生为 `T` 的 schema 的一个可重复、可选的字段
++   entry #map   `Map[K, V]` 字段派生为由 `key` 和 `value` 组成的可重复 `entries`
++       `entries` 结构体是内联的，没有可供引用的自己的记录，因此带有 `Map` 字段的 schema 可以为文档定型，但不能由 `Tels.Renderer` 渲染（`InlineStruct`），也不能计算哈希或签名。
++   entry #schematic   通过 `Tels.Derivation` 派生任意积类型或和类型的 schema
++       case class 派生为由其字段组成的记录，每个关键字是字段名的 kebab-case 形式（或其 `@name`），`Optional` 字段和集合字段按 `#optional` 和 `#list` 所述放宽，`@assign(layer)` 字段则归入各层。
++       enum 或 sealed trait 派生为由其各分支组成的 select，带 `@retract(layer)` 的分支被所指名的层排除；在成员位置上，和类型通过一个名为 `<Sum>Value`、持有它的一个 `select` 的记录来访问，因为字段不能直接引用 select（E217）。
++   entry #tels   汇集一个类型的 schema：`Tels.tels[T](name)`
++       收集该类型及其引用的类型所贡献的每个定义的身份并为其命名：一个类型保留其简单名称，除非从根可达的另一个类型与它同名，此时每个类型都以其外围类型加以限定（`Phrase.Code` 和 `Element.Code` 变为 `PhraseCode` 和 `ElementCode`），并逐步加深，直到名称不同为止；然后把每个记录和 select 注册一次，形成 `@assign` 和 `@retract` 层，并运行 `Tels.Validation` 的基本检查。
++       它抛出 `Tel.Error`：两个类型无法通过限定加以区分时为 `DuplicateDefinition`（E210），以及基本检查发现的任何错误。
++       根类型自己的记录只有在某个成员引用它时才会注册，这就是递归的情形。
+
+@ 0 13 0 1790692dbe54be271a80f7088423f486
++       `decode(data, schema, codecs, checkCanonical = false)` 通过 `Tel.Codec.Bindings` 读取已编码标量的字节：名称无法解析或没有配置绑定时为 `CodecUnresolved`（B13），编解码器拒绝这些字节时为 `CodecDecodeFailed`（B14），启用 `checkCanonical` 时，若对解码文本重新编码不能重现这些字节，则为 `CodecNoncanonical`（B15）。
++   entry .read   把 BinTEL 正文字节直接读取为带类型的值，从类型派生 schema
++       `Bintel.read[Person](bytes)` 是 `person.bintel` 的逆操作：它用 `Tels.tels[Person](t"root")` 派生 schema，在其下解码正文，把树呈现为 `Tel`，再用该类型的 `Tel.Decodable` 解码。
++       该类型需要一个 `Tels.Schematic`（每个 case class 和 sealed 和类型都会派生一个），调用则需要一个针对字节的 `Tactic[Bintel.Error]` 和一个针对值的 `Tactic[Tel.Error]`，后者通过通常的 `Foci` 累积。
++       带有 `Tel.Codec.Bindings` 和 `checkCanonical` 的重载通过绑定读取已编码标量，与 `.decode` 相同。
+
 @ 0 72 0 1114d90cfe4ad48907931e57797846a9
 +       镜像总是携带其组合后的 schema 及其签名；已封存的镜像还携带文档的值哈希，并且可以携带其正文和头部的摘要。
 +       工作镜像不是字节确定的，而已封存的镜像是：它的字节只取决于文档本身。
@@ -243,7 +377,34 @@ jiku 2 language
 +     entry #reserve   扩展一个为写入而打开的镜像，使其拥有那么多字节的预留空间
 +   entry .Row   一条就地读取的记录：`text`、`data`、`texts`、`flag`、`count`、`record`、`/`、`has`、`holds`、`as`
 
+@ 0 19 0 16e786cd823143c9073ebd78414a0496
++       不供直接使用：该对象的存在是为了让宏有一个稳定的归属。
++       （`object Tel`，即 `Tel` 的伴生对象，声明在同一个源文件中，其文档位于 `Tel` 之下。）
++   entry .identityOf   `Tels.Schematic.Identity` 背后的宏：一个类型的简单名称及其外围作用域，由内向外
++       派生 schema 中正是借此区分两个简单名称相同的类型，并识别出被到达两次的同一类型。
++   entry .assignments   将积类型的 `@assign(layer)` 注解读取为 `(field, layer)` 对
++       层必须由其单例对象指名，声明为 `object name extends Tel.Layer("name")`；其他任何形式都是在该参数处的编译错误。
++   entry .retractions   将和类型的 `@retract(layer)` 注解读取为 `(case, layer)` 对
++   entry .telp   `telp"…"` 背后的宏：用 `Telp.parse` 解析字面量，并将插入符指向有问题的组件
++   entry .interpolator   `tel"…"` 背后的宏：在编译时解析静态部分，并拼接各个空洞
++       支持在复合项的原子位置进行替换（`tel"name $percy"`）；解析失败的跨度会被映射回字面量中。
++   entry .extractor   `tel"…"` 模式背后的宏：一个编译时模式，以空洞作为捕获位置
++   entry .matchDocument   提取器所拼接的运行时匹配器：若输入匹配，则按文档顺序给出捕获的内容
++   entry .stagedParsable   `Tel.Parsable.staged` 背后的宏：为 case class 生成的单态解析器
++       要求是顶层或嵌套在对象中、只有一个参数列表的 case class；当没有 `@name` 注解能重命名关键字时，关键字会编译为打包字的比较。
+
 @ 0 5 0 07b67c1f19a302ea10c02cd463a8e8b1
 +       `Inlinable.parsable[T]` 在编译时为一个 case class 或密封和类型生成单态的 `T is Tel.Parsable`，类似 `Tel.Parsable.staged`，但通过 `Inlinable` 实例组合：嵌套记录、集合收集和自定义叶子解析器全部内联成一个基于 `Tel.Reader` 的扁平解析器，没有运行时分派，没有实例数组，组合起来的解析器之间也没有适配器跳转。
 
 % 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43
+
+@ 0 13 0 1352e733004bb1ec1cad2a2a0b7048e8
++   entry .apply   为 `inbound` 和 `outbound` 消息类型对 `Duplex` 进行分帧
++       `Framed[Reply, Request](duplex)` 用 `Tels.tels` 派生两个 schema，因此两个类型都需要 `Tels.Schematic`，`inbound` 需要 `Tel.Decodable`，`outbound` 需要 `Tel.Encodable`。
++       入站迭代器在第一次拉取时打开，而不是在连接分帧时打开，因此分帧从不会因尚未发送任何内容的对等方而阻塞。
++   entry #send   将消息编码为 BinTEL，并作为一个带长度前缀的帧发送
++       写入由互斥锁串行化：线上交错的两条消息的帧将无法读取，而 `Duplex.send` 把这一点留给调用者。
++   entry #messages   入站消息，作为一个只打开一次、此后每次都交回的迭代器
++       `Duplex` 的约定是单一读取者，因此每次调用都返回同一个迭代器；拉取它会按入站 schema 解码每个帧。
++       在任何消息被读取之前发送的消息按顺序到达，迭代器在对等方关闭时结束。
++   entry #close   关闭底层的双工通道

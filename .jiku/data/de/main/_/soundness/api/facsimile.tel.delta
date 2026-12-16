@@ -10,13 +10,13 @@ jiku 2 language
 +     Lesezeichen als Baum von `Pdf.Bookmark`s, Links und Notizen als `Pdf.Annotation`s und eingebettete
 +     Dateien als `Pdf.Attachment`s.
 
-@ 0 7 0 15c2f04ba364421c12fcd45728eff43b
+@ 0 7 0 1ae49c3b479cec4412264a57744c990b
 +     Ein Dokument wird innerhalb eines Geltungsbereichs **geöffnet**. Das Öffnen mappt die
 +     Datei und liest ihren Header und ihre Querverweiskette (und prüft bei einer
 +     verschlüsselten Datei das Passwort), und der Block läuft mit einem `Pdf` als Kontextwert,
 +     erreicht über den Accessor `pdf` auf Paketebene. Das `Pdf` ist eine Capability, die durch
 +     Capture-Checking auf den Block beschränkt ist, ebenso wie alles, was noch über sie
-+     aufgelöst wird (eine `Pdf.Page`, ein `Attachment`, eine `Spring` über den Nutzdaten eines
++     aufgelöst wird (eine `Pdf.Page`, ein `Attachment`, eine `Stream.Source` über den Nutzdaten eines
 +     Streams), während alles Dekodierte — `Data`, `Cos`-Werte, `Text`, `Pdf.Info`, `Pdf.Font`,
 +     `Pdf.Bookmark`s — rein ist und frei entweicht:
 
@@ -153,6 +153,17 @@ jiku 2 language
 +       Objekt, dessen aufgezeichneter Offset etwas anderes enthält, wird stattdessen durch
 +       Scannen der Datei gefunden. Ein Objekt, das beim Laden auf sich selbst verweist, löst
 +       `Pdf.Error` mit `CircularReference` aus.
+
+@ 0 8 0 0714a445ec63d350123456cd4a0c24f6
++   entry #spring   die dekodierten Bytes eines Streams als erneut materialisierbare `Stream.Source` von Chunks
++       Wo `#payload` einen Stream vollständig materialisiert, gibt `spring` eine `Stream.Source[Data]`
++       zurück, deren jedes `apply()` einen neuen Pull-Endpunkt erzeugt, der den Rohbereich in
++       Chunks von 64 KiB liest und durch dieselbe Filterkette als Streaming-Pipeline dekodiert
++       (der Inflater und LZW-Dekompressor aus pneumatic, mit den Prädiktoren und
++       ASCII-Dekodierern dahinter gesammelt), sodass eine große eingebettete Datei oder ein
++       großes Bild nie vollständig gehalten wird. Der Endpunkt liest über das Dokument und kann
++       daher den Geltungsbereich nicht überdauern. Ein verschlüsselter Stream wird vor dem
++       Filtern vollständig entschlüsselt, da die Chiffre die Nutzdaten überspannt.
 
 @ 0 6 0 14721f0ded66d86f001ec1294c9d09e1
 +         Ein Ziel wird aus einem expliziten Array gelesen, aus einem Dictionary, das eines unter

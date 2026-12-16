@@ -58,6 +58,14 @@ jiku 2 language
 +       `locate`; вариант по умолчанию ничего не записывает и ничего не стоит. Один блок в памяти
 +       разбирается на месте; поток данных разбирается по мере поступления.
 
+@ 0 7 0 11deb900111295530d229cbf1567433d
++         Предикаты тоньше примитивов: `.isLong` и `.isDouble` различают два числовых представления,
++         `.isBcd` и `.isSmallBcd` — два упакованных, а `.isNumber` охватывает все четыре. Аксессоры
++         порождают `Json.Error(NotType(found, expected))` для узла не того вида и `Absent` для
++         отсутствующего. `Json.Ast` — также `Parse.Format` из zephyrine, что даёт ему типы `Position` и
++         `Issue`, которые несёт каждая ошибка разбора. Низкоуровневые парсеры в `.parse` строят
++         дерево из байтов; обычное чтение идёт через `read[Json]`.
+
 @ 0 24 0 0e20afccdb1e5606069605c813290281
 +     entry .name   имя формата, `JSON`
 +     entry .apply   оборачивает в `Ast` сырое значение, уже находящееся в представлении дерева
@@ -84,6 +92,28 @@ jiku 2 language
 +     entry .inspectable   отладочное представление узла: его компактный текст с пометкой `ᵃˢᵗ`
 +         Отличает голый узел от оборачивающего его документа `Json`.
 +     entry .Out   записывающий, в который пишут `Json.Printable` или сериализатор: текст или байты UTF-8
+
+@ 0 19 0 0dec0475578d5c3b1aabd0d10af78d49
++           `Parse.Format.Position` для JSON: `#line` и `#column` отсчитываются от 1; `#span` — диапазон с
++           отсчётом от 0. `Parse.Error` несёт такую позицию для ошибки, а `json.locate(pointer)`
++           возвращает её для значения отслеживаемого документа, охватывая всё значение.
++       entry #line   строка, с отсчётом от 1
++       entry #column   столбец, с отсчётом от 1
++       entry #offset   смещение в символах от начала входных данных, если известно
++       entry #length   длина текста значения, если известна
++       entry #describe   позиция в виде текста: `line 2, column 3`
++       entry #span   отрезок значения с отсчётом от 0
++     entry .Issue   что может быть не так с текстом JSON: причины, которые несёт `Parse.Error`
++         У каждого кейса есть сообщение, получаемое через `#describe`: `EmptyInput` (_the input was
++         empty_), `UnexpectedChar`, `ExpectedTrue`, `ExpectedFalse`, `ExpectedNull`,
++         `ExpectedSomeValue`, `ExpectedColon`, `InvalidWhitespace`, `ExpectedString`,
++         `ExpectedHexDigit`, `PrematureEnd` (_the content ended prematurely_),
++         `NumberHasLeadingZero`, `SpuriousContent` (что-то после полного значения),
++         `LeadingDecimalPoint`, `NotEscaped`, `IncorrectEscape`, `MultipleDecimalPoints` и
++         `ExpectedDigit`. Четыре возникают только на пути прямого разбора, где типизированный
++         читающий знает, чего ожидает: `ExpectedNumber`, `ExpectedBoolean`, `ExpectedObject` и
++         `ExpectedArray`.
++     entry .AsciiByte   байтовые константы, с которыми сопоставляет токенизатор
 
 @ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
 +   entry .NumberMode   что становится с числом JSON, слишком длинным для быстрого пути парсера

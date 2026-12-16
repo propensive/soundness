@@ -9,12 +9,12 @@ jiku 2 language
 +     słownik informacyjny jako `Pdf.Info`, zakładki jako drzewo wartości `Pdf.Bookmark`, odnośniki
 +     i notatki jako `Pdf.Annotation`, a osadzone pliki jako `Pdf.Attachment`.
 
-@ 0 7 0 15c2f04ba364421c12fcd45728eff43b
+@ 0 7 0 1ae49c3b479cec4412264a57744c990b
 +     Dokument **otwiera się** w zasięgu. Otwarcie mapuje plik oraz odczytuje jego nagłówek
 +     i łańcuch odsyłaczy (a dla pliku zaszyfrowanego sprawdza hasło), po czym blok wykonuje się
 +     z kontekstowym `Pdf`, dostępnym przez akcesor `pdf` na poziomie pakietu. `Pdf` jest
 +     zdolnością ograniczoną do bloku przez sprawdzanie przechwytywania, podobnie jak wszystko, co
-+     nadal rozwiązuje się przez nią (`Pdf.Page`, `Attachment`, `Spring` nad ładunkiem strumienia),
++     nadal rozwiązuje się przez nią (`Pdf.Page`, `Attachment`, `Stream.Source` nad ładunkiem strumienia),
 +     natomiast wszystko, co zostało zdekodowane – `Data`, wartości `Cos`, `Text`, `Pdf.Info`,
 +     `Pdf.Font`, `Pdf.Bookmark` – jest czyste i swobodnie opuszcza zasięg:
 
@@ -145,6 +145,16 @@ jiku 2 language
 +       przesunięciem znajduje się coś innego, jest zamiast tego odnajdywany przez przeszukanie
 +       pliku. Obiekt, który podczas wczytywania odwołuje się do samego siebie, zgłasza
 +       `Pdf.Error` z `CircularReference`.
+
+@ 0 8 0 0714a445ec63d350123456cd4a0c24f6
++   entry #spring   zdekodowane bajty strumienia jako możliwy do ponownej materializacji `Stream.Source` porcji
++       Tam, gdzie `#payload` materializuje strumień w całości, `spring` zwraca `Stream.Source[Data]`,
++       którego każde `apply()` tworzy nowy endpoint pobierania, czytający surowy zakres
++       porcjami po 64 KiB i dekodujący przez ten sam łańcuch filtrów jako potok strumieniowy
++       (inflater i dekompresor LZW z pneumatic, z predyktorami i dekoderami ASCII zebranymi za
++       nimi), dzięki czemu duży osadzony plik lub obraz nigdy nie jest przechowywany w całości.
++       Endpoint czyta przez dokument, więc nie może przeżyć zasięgu. Zaszyfrowany strumień jest
++       odszyfrowywany w całości przed filtrowaniem, ponieważ szyfr obejmuje cały ładunek.
 
 @ 0 6 0 14721f0ded66d86f001ec1294c9d09e1
 +         Miejsce docelowe odczytuje się z jawnej tablicy, ze słownika opakowującego ją pod `/D`

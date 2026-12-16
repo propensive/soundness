@@ -39,12 +39,29 @@ jiku 2 language
 +         et non un entier ; c'est pourquoi `Json(int)` élargit un `Int` en `Long` au lieu de le
 +         stocker brut.
 
+@ 0 7 0 11deb900111295530d229cbf1567433d
++         Les prédicats sont plus fins que les primitives : `.isLong` et `.isDouble` distinguent les
++         deux représentations numériques, `.isBcd` et `.isSmallBcd` les deux représentations
++         compactées, et `.isNumber` couvre les quatre. Les accesseurs lèvent
++         `Json.Error(NotType(found, expected))` pour un nœud du mauvais genre, et `Absent` pour un
++         nœud absent. `Json.Ast` est aussi un `Parse.Format` de zephyrine, ce qui lui donne les types
++         `Position` et `Issue` que porte toute erreur d'analyse. Les analyseurs de bas niveau de
++         `.parse` construisent un arbre à partir d'octets ; la lecture ordinaire passe par
++         `read[Json]`.
+
 @ 0 4 0 19899fef3e2ce71a1cf8b513a63324ff
 +       detail
 +           Quatre surcharges, chacune prenant le `Json.NumberMode` dans la portée et levant
 +           `Parse.Error` : sur une seule `Data` ou un `Iterator[Data]` consommé, chacune avec ou
 +           sans `holes`, qui admet les marqueurs de trous de l'interpolateur `j"…"`. Le moteur
 +           sous-jacent de `read[Json]` ; la lecture publique passe par les instances `Aggregable`.
+
+@ 0 4 0 034ccd38aa6d8b9a1f38f21eaecd43b8
++       detail
++           La `Parse.Format.Position` du JSON : `#line` et `#column` commencent à 1 ; `#span` est
++           l'intervalle commençant à 0. Une `Parse.Error` en porte une pour la faute, et
++           `json.locate(pointer)` en renvoie une pour une valeur d'un document suivi, couvrant
++           toute la valeur.
 
 @ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
 +   entry .NumberMode

@@ -11,6 +11,22 @@ jiku 2 language
 +     `import perihelion.wsSessional`). `Channel`과 `Reader`는 패키지 안에서 공개되어 있지만
 +     익스포트되지 않습니다.
 
+@ 0 14 0 1d40f70186b5c07211e8812be6c4fdb1
++   entry .Reader   상대의 프레임을 메시지로 읽음: 재조립, `Ping`/`Pong`, `Close`, UTF-8 검증
++     detail
++         `Reader(body, channel)`은 서버와 클라이언트가 공유하는 들어오는 쪽 절반입니다. 그
++         `#messages`는 `body`(체인이 강제될 때마다 다시 대여되는 `Stream.Source[Data]`)에서 파싱한 프레임에
++         대한 지연 `Chain[Message]`입니다. 데이터 프레임은 FIN이 있는 프레임까지 누적되고, 텍스트
++         메시지는 잘못된 바이트가 즉시 연결을 실패시키도록 점진적으로 UTF-8 검증되며, `Ping`에는
++         채널을 통해 `Pong`으로 응답하고, `Pong`은 버리며, `Close`는 (코드가 없으면 `1000`으로)
++         되돌려 보내고 채널을 멈추고 체인을 끝냅니다. 위반은 `Websocket.Error`를 발생시키며, 본문이
++         중간에 잘리면 `Truncated`입니다. `Tactic[Websocket.Error]`와 자기 쪽의 `Websocket.Masking`이
++         필요합니다. 본문에 대한 커서는 첫 메시지가 강제될 때에야 만들어지므로, 서버는 `101`을,
++         클라이언트는 첫 프레임을 어떤 읽기가 블록되기 전에 보낼 수 있습니다. 패키지 안에서
++         공개되어 있으며 `soundness`로는 내보내지지 않습니다.
+
+% 0 4 0 13b3264492a729a400455702b3810774
+
 @ 0 1 0 14ca69cba5e2d346150d5569062af815
 +   entry .Sessional   연결된 `Websocket.Connection`을 스코프에 대여함: `url.session { connection ?=> … }`
 

@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 10 0 07719abe4f055010008b5c04db354da4
++           La `Parse.Format.Position` de un análisis YAML, que lleva todo `Parse.Error` y que devuelve
++           `locate`. `line` y `column` empiezan en 1, como las muestra un editor; `span` es el
++           rango desde 0 que resalta un diagnóstico. `describe` representa `line 2, column 10`.
++       entry #line   la línea, desde 1
++       entry #column   la columna, desde 1
++       entry #offset   el desplazamiento en caracteres desde el principio del código fuente, si se conoce
++       entry #length   la longitud del texto fuente del nodo, si se conoce
++       entry #describe   la posición como texto: `line 2, column 10`
++       entry #span   la posición como un `Span` desde 0 de `length` caracteres
++     entry .Issue   lo que un análisis puede encontrar mal, cada cosa con su mensaje
+
+@ 0 18 0 1142f8dcc1205a3117486d445bd3f001
++           El `Parse.Format.Issue` de un análisis YAML: el `issue` de un `Parse.Error` es uno de
++           estos, y `describe` da su mensaje. Los casos cubren la estructura del documento (un
++           `---` que falta entre documentos, contenido después de `...`, una directiva fuera de
++           lugar o mal formada, `%YAML` repetida o sin versión `major.minor`, `%TAG` sin
++           descriptor y prefijo), las propiedades de los nodos (dos anclajes o dos etiquetas en
++           un nodo, un anclaje en un alias, una etiqueta literal sin terminar,
++           `UndefinedTagHandle(handle)`, `UnknownAlias(name)`, un indicador reservado al
++           principio de un nodo), la estructura de bloque (un tabulador en la sangría, un mapeo
++           que empieza en la línea `---`, una secuencia en la línea de una clave, una clave sin
++           su `:`, una clave implícita de varias líneas, un valor encadenado en una sola línea,
++           una continuación con sangría insuficiente), los escalares entre comillas (comillas
++           simples o dobles sin cerrar, un escape sin terminar, no válido o truncado, un dígito
++           hexadecimal incorrecto, contenido detrás de la comilla de cierre, un marcador de
++           documento dentro de un escalar de varias líneas), las colecciones de flujo (`[` o
++           `{` sin cerrar, una entrada vacía, se esperaba `,` o el cierre, una clave y su `:` en
++           líneas distintas, contenido con sangría insuficiente, un marcador de documento en
++           contexto de flujo), los escalares de bloque (una cabecera no válida, un indicador de
++           sangría fuera de 1–9 o repetido, un indicador de recorte repetido, líneas en blanco
++           iniciales con exceso de sangría, un comentario de cabecera sin espacio en blanco
++           delante), y un comentario sin espacio en blanco delante.

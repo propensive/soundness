@@ -8,7 +8,7 @@ jiku 2 release
 +     links and notes as `Pdf.Annotation`s, and embedded files as `Pdf.Attachment`s.
 
 @ 0 2 0 019c98e211ab3ec215da7cb2c8a0e4f5
-+     resolves through it (a `Pdf.Page`, an `Attachment`, a `Spring` over a stream's payload), while
++     resolves through it (a `Pdf.Page`, an `Attachment`, a `Stream.Source` over a stream's payload), while
 +     everything decoded — `Data`, `Cos` values, `Text`, `Pdf.Info`, `Pdf.Font`, `Pdf.Bookmark`s —
 
 @ 0 1 0 0974ee56f2477b1709d0cd20b1ee1ae7
@@ -46,6 +46,10 @@ jiku 2 release
 
 @ 0 1 0 120140322f2d96901d75690dd5d30b9f
 +   entry #bookmarks   the document outline as a tree of `Pdf.Bookmark`s
+
+@ 0 2 0 13fadde310200eaf11b9a6222b9923a4
++   entry #spring   a stream's decoded bytes as a re-materializable `Stream.Source` of chunks
++       Where `#payload` materializes a stream whole, `spring` returns a `Stream.Source[Data]` whose
 
 @ 0 3 0 08672c1f4e96e30c0e2bac5ebcdfb663
 +         `Pdf.Annotation.Link` and `Pdf.Bookmark` carry theirs; `addLink` and `setBookmarks` write them.

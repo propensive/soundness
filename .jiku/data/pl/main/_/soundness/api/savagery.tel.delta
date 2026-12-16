@@ -29,6 +29,8 @@ jiku 2 language
 
 % 0 1 0 1e2e637ec21b47330c1f2af10273408f
 
+% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
+
 @ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
 +   entry .Circle   tworzy `Ellipse` o równych promieniach: `<circle>`
 +     detail
@@ -71,3 +73,11 @@ jiku 2 language
 +     entry #offset   miejsce na gradiencie, w którym leży punkt, od `0.0` do `1.0`
 +     entry #color   kolor
 +     entry #chromatic   instancja `Chromatic` typu koloru, przechwycona przy konstrukcji
+
+% 0 1 0 031749472f72ae93052a180a7d46a2c3
+
+% 0 1 0 158513f4f1642e8501fc97d92efc7755
+
+@ 0 2 0 0fca1c8b7891541e1c5e252726916611
++   entry .Sweep   kierunek łuku: `Clockwise` lub `Counterclockwise`
++       Flaga kierunku w `Stroke.ArcTo` i `Stroke.Arc`: `Clockwise` to flaga sweep `1` w SVG.

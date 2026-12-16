@@ -10,13 +10,13 @@ jiku 2 language
 +     `Pdf.Info`, bookmark sebagai pohon `Pdf.Bookmark`, tautan dan catatan sebagai `Pdf.Annotation`,
 +     dan berkas tersemat sebagai `Pdf.Attachment`.
 
-@ 0 7 0 15c2f04ba364421c12fcd45728eff43b
+@ 0 7 0 1ae49c3b479cec4412264a57744c990b
 +     Sebuah dokumen **dibuka** di dalam sebuah cakupan. Pembukaan memetakan berkas dan membaca
 +     header serta rantai referensi silangnya (dan, untuk berkas terenkripsi, memeriksa kata
 +     sandi), lalu blok dijalankan dengan `Pdf` kontekstual, yang dicapai melalui accessor
 +     tingkat paket `pdf`. `Pdf` adalah kapabilitas yang dikurung dalam blok oleh pemeriksaan
 +     capture, demikian pula apa pun yang masih di-resolve melaluinya (sebuah `Pdf.Page`, sebuah
-+     `Attachment`, sebuah `Spring` atas payload stream), sedangkan semua yang telah didekode —
++     `Attachment`, sebuah `Stream.Source` atas payload stream), sedangkan semua yang telah didekode —
 +     `Data`, nilai `Cos`, `Text`, `Pdf.Info`, `Pdf.Font`, `Pdf.Bookmark` — bersifat murni dan lolos
 +     dengan bebas:
 
@@ -148,6 +148,17 @@ jiku 2 language
 +       sebagaimana ditetapkan ISO 32000-2 §7.3.10, bukan galat. Objek yang offset tercatatnya
 +       memuat hal lain ditemukan dengan memindai berkas sebagai gantinya. Objek yang merujuk
 +       dirinya sendiri saat dimuat memunculkan `Pdf.Error` dengan `CircularReference`.
+
+@ 0 8 0 0714a445ec63d350123456cd4a0c24f6
++   entry #spring   byte-byte terdekode sebuah stream sebagai `Stream.Source` chunk yang dapat dimaterialisasi ulang
++       Bila `#payload` mematerialisasi stream secara utuh, `spring` mengembalikan `Stream.Source[Data]`
++       yang setiap `apply()`-nya mencetak endpoint pull baru yang membaca rentang mentah dalam
++       chunk 64 KiB dan mendekode melalui rantai filter yang sama sebagai pipeline streaming
++       (inflater dan dekompresor LZW milik pneumatic, dengan prediktor dan dekoder ASCII
++       dikumpulkan di belakangnya), sehingga berkas tersemat atau gambar yang besar tidak pernah
++       ditahan secara utuh. Endpoint itu membaca melalui dokumen sehingga tidak dapat hidup lebih
++       lama dari cakupan. Stream terenkripsi didekripsi secara utuh sebelum difilter, karena
++       cipher-nya membentang di seluruh payload.
 
 @ 0 6 0 14721f0ded66d86f001ec1294c9d09e1
 +         Sebuah destinasi dibaca dari larik eksplisit, kamus yang membungkusnya pada `/D`, atau

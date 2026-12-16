@@ -1,0 +1,33 @@
+jiku 2 language
+
+@ 0 10 0 07719abe4f055010008b5c04db354da4
++           Bir YAML ayrıştırmasının `Parse.Format.Position`'ı; her `Parse.Error` tarafından taşınır ve
++           `locate` tarafından döndürülür. `line` ve `column` bir düzenleyicinin gösterdiği gibi 1'den başlar; `span`
++           bir tanılamanın vurguladığı 0'dan başlayan aralıktır. `describe`, `line 2, column 10` biçiminde işler.
++       entry #line   1'den başlayan satır
++       entry #column   1'den başlayan sütun
++       entry #offset   biliniyorsa, kaynağın başından itibaren karakter ofseti
++       entry #length   biliniyorsa, düğümün kaynak metninin uzunluğu
++       entry #describe   metin olarak konum: `line 2, column 10`
++       entry #span   `length` karakterlik, 0'dan başlayan bir `Span` olarak konum
++     entry .Issue   bir ayrıştırmanın bulabileceği hatalar, her biri iletisiyle
+
+@ 0 18 0 1142f8dcc1205a3117486d445bd3f001
++           Bir YAML ayrıştırmasının `Parse.Format.Issue`'su: bir `Parse.Error`'ın `issue`'su bunlardan biridir ve
++           `describe` iletisini verir. Durumlar şunları kapsar: belge yapısı (belgeler arasında eksik bir `---`,
++           `...` sonrasında içerik, yersiz ya da bozuk bir yönerge,
++           yinelenen ya da `major.minor` sürümü olmayan `%YAML`, tanıtıcısı ve öneki olmayan
++           `%TAG`), düğüm özellikleri (bir düğümde iki çapa ya da iki etiket, bir takma ad üzerinde
++           çapa, sonlandırılmamış bir verbatim etiketi, `UndefinedTagHandle(handle)`,
++           `UnknownAlias(name)`, bir düğümün başında ayrılmış bir gösterge), blok yapısı (girintide
++           sekme, `---` satırında başlayan bir eşleme, bir anahtarın satırında bir dizi,
++           `:` olmayan bir anahtar, çok satırlı örtük bir anahtar, tek satırda zincirlenmiş bir değer,
++           yetersiz girintili devam), tırnaklı skalerler (sonlandırılmamış tek ya da çift
++           tırnak, sonlandırılmamış, geçersiz ya da kesik bir kaçış, hatalı bir onaltılık basamak, kapanış tırnağından sonra
++           içerik, çok satırlı bir skalerin içinde bir belge işareti),
++           flow koleksiyonları (sonlandırılmamış `[` ya da `{`, boş bir girdi, beklenen `,` ya da kapatıcı,
++           farklı satırlarda bir anahtar ve onun `:`'i, yetersiz girintili içerik, flow bağlamında bir belge
++           işareti), blok skalerler (geçersiz bir başlık, 1–9 dışında ya da yinelenen bir girinti
++           göstergesi, yinelenen bir kırpma göstergesi, fazla girintili baştaki boş
++           satırlar, önünde boşluk olmayan bir başlık yorumu) ve önünde boşluk
++           olmayan bir yorum.

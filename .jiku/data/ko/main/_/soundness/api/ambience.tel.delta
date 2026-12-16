@@ -1,0 +1,217 @@
+jiku 2 language
+
+@ 0 9 0 01013528350ac8441fa09b9840605676
++     각 소스는 작은 트레이트입니다. `Environment`는 변수 이름에 대해 선택적 텍스트로 답하고,
++     `System`은 속성 이름에 대해 답하며, `WorkingDirectory`와 `TemporaryDirectory`는 각각
++     디렉터리 하나를 지정합니다. 이 중 하나에서 읽는 메서드는 그것을 `using` 매개변수로 받으므로,
++     주변 환경에 대한 의존이 시그니처에 드러나며, 테스트, 샌드박스, 또는 여러 셸을 섬기는
++     데몬이 다른 것을 제공할 수 있습니다. 읽기에는 타입이 있습니다. 변수는 `Environment`의
++     멤버로 읽고(`Environment.editor[Text]`, 여기서 카멜 케이스 이름은 `EDITOR`가 됨), 속성은
++     `System.properties`의 점으로 구분된 멤버 경로로 읽으며(`System.properties.user.home[Text]()`),
++     각각은 요청한 타입으로 디코딩되고, 값이 설정되지 않았으면 `Environment.Error`나
++     `System.Property.Error`를 발생시킵니다.
+
+% 0 1 0 164e1479f60a83a10dbb550e509843b4
+
+@ 0 8 0 1a3d60359dc266bc0ea0bea2ecae3fd5
++       변수를 읽는 방법은 컴패니언입니다. `Environment.editor[Text]`는 `EDITOR`를 읽습니다.
++       카멜 케이스의 멤버 이름은 관례적인 대문자 스네이크 케이스 변수 이름이 되며
++       (`xdgConfigHome`은 `XDG_CONFIG_HOME`), 타입 인자는 그 이름과 타입에 대한 `Environment.Variable`
++       인스턴스를 통해 값이 무엇으로 디코딩되어야 하는지 말합니다. `Environment.Variable`의 컴패니언에는
++       잘 알려진 변수들(`home`, `path`, `shell`, XDG 변수들)을 경로 타입으로, `columns`를
++       `Int`로 읽는 인스턴스와, 어떤 이름이든 `Text`나 `Decodable in Text`인 어떤 타입으로든
++       읽는 범용 대체 인스턴스가 있습니다. 유효한 식별자가 아니거나 런타임에만 알 수 있는
++       이름은 `Environment[Text](t"NAME")`으로 읽습니다.
+
+% 0 1 0 140a588921c01bed09f9bfec5f17f867
+
+@ 0 20 0 073b5c58d21ae31313848e2fd32dd248
++   entry .apply   런타임 이름으로 변수를 읽어 요청한 타입으로 디코딩함
++       `Environment[Text](t"HOME")`은 텍스트가 지정하는 변수를 그 타입(`Text`, 또는
++       `Decodable in Text`인 어떤 타입)에 대한 `Environment.Variable[Label, T]` 인스턴스를 통해 읽으며,
++       정의되지 않았으면 `Environment.Error`를 발생시킵니다. 스코프 안에 `Environment`가
++       필요합니다. 이것은 런타임 전까지 알 수 없거나 식별자가 아닌 이름을 위한 형태입니다.
++       잘 알려진 변수는 멤버 접근 `Environment.home[Text]`로 읽는 편이 더 간단합니다.
++   entry .selectDynamic   멤버 접근 형태: `Environment.xdgConfigHome[Text]`는 `XDG_CONFIG_HOME`을 읽음
++       어떤 식별자든 `Environment`의 멤버입니다. 카멜 케이스 이름은 `Environment.Variable` 인스턴스의
++       `defaultName`에 의해 대문자 스네이크 케이스로 바뀌고(`xdgConfigHome`은
++       `XDG_CONFIG_HOME`으로, `term`은 `TERM`으로), 변수는 스코프 안의 `Environment`에서
++       읽히며, 그 텍스트는 이름과 타입 인자에 대한 인스턴스가 디코딩합니다. 변수가 정의되지
++       않았으면 스코프 안의 `Tactic`을 통해 `Environment.Error`가 발생합니다. 타입 인자는
++       대개 필요합니다. `Environment.home[Text]`, 또는 `Environment.home[Path on Linux]`처럼
++       쓰며, 후자에서 `Environment.Variable.home` 인스턴스는 `Instantiable across Paths from Text`인 어떤
++       타입의 경로든 읽습니다.
++   entry .provided   스코프 안의 아무 `Environment.Provider`에서 얻은 `Environment`
++       컴패니언 안의 given이므로 임포트가 필요 없습니다. 자신이 호출된 환경을 실어 나르는
++       CLI 호출 같은 `Provider`가 given인 곳이면 어디서든 `Environment`를 곧바로 소환할 수
++       있습니다.
++   entry .Provider   CLI 호출처럼 정규 환경을 실어 나르는 것
+
+@ 0 6 0 19ac3cbb7eec910d156f48dc9dd5c104
++   entry .Variable   환경 변수 하나를 카멜 케이스 레이블로 이름 짓고 디코딩하는 방법
++     detail
++         `Environment.Variable[alias, T]`는 `Environment.alias[T]` 뒤에 있는 타입클래스입니다.
++         `"xdgConfigHome"` 같은 레이블에 대해 변수의 실제 이름(`#defaultName`: 인스턴스가
++         `#name`을 재정의하면 그것이고, 그렇지 않으면 대문자 스네이크 케이스로 바꾼 레이블)과
++         그 텍스트를 `T`로 `#read`하는 방법을 압니다.
+
+@ 0 9 0 0234ef1dfb87adc3028e2f190fafd7a7
++         컴패니언에는 잘 알려진 변수들에 대한 인스턴스가 있으며, 각각은 레이블을 키로 합니다.
++         `home`, `mail`, `shell`, `oldpwd`, `windowid`, `editor`, `pager`, `manpager`,
++         `sshAuthSock`, `xdgDataHome`, `xdgConfigHome`, `xdgBinHome`, `xdgStateHome`,
++         `xdgCacheHome`, `xdgRuntimeDir`은 `Instantiable across Paths from Text`인 어떤 타입의
++         경로 하나를 읽습니다. `path`, `xdgDataDirs`, `xdgConfigDirs`는 스코프 안의 `System`의
++         `path.separator` 속성(그것이 없으면 `:`)으로 나눈 경로 목록을 읽습니다. `columns`는
++         `Int`를 읽고, `lang`, `display`, `term`은 `Text`를 읽습니다. 부모인 `Environment.Protovariable`에서
++         어떤 레이블에든 쓰이는 두 대체 인스턴스가 옵니다. `generic`은 텍스트를 그대로 읽고,
++         `decoder`는 `Decodable in Text`인 어떤 타입으로든 읽습니다.
+
+% 0 5 0 18c678740a82e9820c62b2f36a004254
+
+% 0 4 0 0bb1b08e15791a6803b878ce6755885f
+
+@ 0 31 0 08863e8ecdfe5b590fc97a26c89bcca0
++         프로그램은 변수에 대한 자신만의 인스턴스를 given `Environment.Variable["myVar", MyType]`으로 선언할
++         수 있으며, `Environment.myVar[MyType]`이 그것을 읽습니다.
++     refer ambience.Environment
++     refer ambience.Environment.Protovariable
++     entry .path   플랫폼의 경로 구분자로 나눈 경로 목록으로서의 `PATH`
++         `path.separator` 속성을 위해 `System`이 필요하며, 없으면 `:`를 씁니다.
++     entry .xdgDataDirs   경로 목록으로서의 `XDG_DATA_DIRS`
++     entry .xdgConfigDirs   경로 목록으로서의 `XDG_CONFIG_DIRS`
++     entry .xdgDataHome   경로로서의 `XDG_DATA_HOME`
++     entry .xdgConfigHome   경로로서의 `XDG_CONFIG_HOME`
++     entry .xdgBinHome   경로로서의 `XDG_BIN_HOME`
++     entry .xdgStateHome   경로로서의 `XDG_STATE_HOME`
++     entry .xdgCacheHome   경로로서의 `XDG_CACHE_HOME`
++     entry .xdgRuntimeDir   경로로서의 `XDG_RUNTIME_DIR`
++     entry .home   경로로서의 `HOME`
++     entry .mail   경로로서의 `MAIL`
++     entry .shell   경로로서의 `SHELL`
++     entry .oldpwd   경로로서의 `OLDPWD`
++     entry .windowid   경로로서의 `WINDOWID`
++     entry .editor   경로로서의 `EDITOR`
++     entry .pager   경로로서의 `PAGER`
++     entry .manpager   경로로서의 `MANPAGER`
++     entry .sshAuthSock   경로로서의 `SSH_AUTH_SOCK`
++     entry .columns   `Int`로서의 `COLUMNS`
++     entry .lang   텍스트로서의 `LANG`
++     entry .display   텍스트로서의 `DISPLAY`
++     entry .term   텍스트로서의 `TERM`
++     entry #defaultName   변수의 실제 이름: 설정되어 있으면 `#name`, 그렇지 않으면 대문자 스네이크 케이스로 바꾼 레이블
++         `"xdgDataHome"`은 `XDG_DATA_HOME`이 되고 `"term"`은 `TERM`이 됩니다.
++     entry #name   파생된 이름을 재정의하는 명시적 변수 이름, 기본값은 `Unset`
++     entry #read   변수의 텍스트를 인스턴스의 타입으로 디코딩함
+
+@ 0 9 0 166cf7c7ba39a533010ede4c52e3e312
++   entry .Protovariable   어떤 레이블에든 쓰이는 대체 `Environment.Variable` 인스턴스: 텍스트로, 또는 디코딩할 수 있는 어떤 타입으로든
++     detail
++         `Environment.Variable` 컴패니언의 부모로, 모든 레이블에 적용되는 두 인스턴스를 `Environment.Variable` 자체에
++         있는 이름 붙은 인스턴스들보다 낮은 우선순위로 담습니다. 그래서
++         `Environment.anything[Text]`는 어떤 변수든 텍스트로 읽고, `Environment.anything[Int]`는
++         `Int is Decodable in Text` 인스턴스로 디코딩합니다. 보통 직접 참조하지 않습니다.
++     entry #generic   원시 텍스트로서의 아무 변수
++     entry #decoder   `Decodable in Text`인 타입으로 디코딩한 아무 변수
+
+@ 0 7 0 0a1a20614b4d5286191f5fcf7a224c06
++       속성은 `.properties`를 통해 읽으며, 점으로 구분된 이름을 멤버 경로로 쓰고 끝에 적용을
++       붙이는데, 그 타입 인자가 값이 무엇으로 디코딩되는지 말합니다.
++       `System.properties.user.home[Text]()`, `System.properties.file.separator[Char]()`.
++       컴패니언의 `System.Property` 인스턴스들은 표준 속성들의 타입을 압니다(`java.home`과
++       `user.home`은 경로, `os.arch`는 `Architecture`, `java.class.version`은 `Int`). 그 밖의
++       속성은 `Text`나 `Decodable in Text`인 어떤 타입으로든 읽힙니다. 정의되지 않은 속성은
++       `System.Property.Error`를 발생시킵니다.
+
+% 0 1 0 177527058cccd7cb1ffcc1302e3b247a
+
+@ 0 4 0 0070470d4ca239110f0f1ffe9c302a1e
++         `System.properties.a.b.c[T]()`는 속성 `a.b.c`를 읽습니다. 각 멤버 접근은
++         `System.Property.Access`에 세그먼트를 하나 더하며, 마지막 적용은 그 이름과 타입에 대한
++         `System.Property` 인스턴스를 통해 스코프 안의 `System`에서 속성을 읽습니다.
++         `System.properties[T](t"a.b.c")`는 런타임 이름으로 속성을 읽습니다.
+
+@ 0 6 0 1894e886231bcdd703b36f0643d8df10
++     entry .apply   런타임 이름으로 속성을 읽어 요청한 타입으로 디코딩함
++         `System`과, 그 타입(`Text`, 또는 `Decodable in Text`인 어떤 타입)에 대한 `System.Property`
++         인스턴스가 필요합니다. 속성이 정의되지 않았으면 `System.Property.Error`를 발생시킵니다.
++     entry .selectDynamic   점으로 구분된 속성 이름을 시작함: `System.properties.user`는 `System.Property.Access["user"]`
++   entry #apply   이름으로 지정한 속성의 값, 정의되지 않았으면 `Unset`
++       유일한 추상 메서드로, 원시 텍스트입니다. 타입이 있는 읽기는 이것을 호출해 결과를
++       디코딩합니다.
+
+@ 0 13 0 17d15028cf7cf92713aa77270414d22d
++   entry .Property   점으로 구분된 이름의 시스템 속성 하나를 타입으로 디코딩하는 방법
++     detail
++         `name is System.Property of T`는 `System.properties.<name>[T]()` 뒤에 있는 타입클래스입니다.
++         리터럴 속성 이름에 대해, 선택적 텍스트를 `T`로 `#read`하는 방법과 속성이 없을 때 할
++         일을 압니다. 컴패니언에는 표준 JVM 속성들에 대한 인스턴스가 있으므로, 각 속성은 자연스러운
++         타입으로 읽힙니다. `java.home`, `user.home`, `user.dir`은 `Instantiable across Paths
++         from Text`인 어떤 타입의 경로로, `file.separator`와 `path.separator`는 `Char`로,
++         `os.arch`는 `Architecture`로, `java.class.version`은 `Int`로(Java 21이면 `65`),
++         `java.version`, `java.vendor`, `java.vendor.url`, `java.runtime.version`,
++         `line.separator`, `user.name`, `os.name`, `os.version`은 `Text`로 읽힙니다. 그 밖의
++         속성은 `Text`(`.generic`)나 `Decodable in Text`인 어떤 타입(`.decoder`)으로 읽히며,
++         각각은 속성이 정의되지 않았으면 스코프 안의 `Tactic`을 통해 `System.Property.Error`를
++         발생시킵니다.
+
+@ 0 3 0 1b5d4232256739a200f1798d8125573b
++         고정된 타입을 가진 표준 인스턴스들은 속성이 없으면 오류를 발생시키는 대신 패닉합니다.
++         JVM은 이 속성들을 항상 정의하기 때문입니다. 범용 인스턴스들과 `javaRuntimeVersion`,
++         `javaClassVersion`에는 `Tactic[System.Property.Error]`가 필요합니다.
+
+% 0 5 0 09dde1dd796deddd1ee27c5619d60faa
+
+% 0 4 0 002d7f567c2f732b1eb5f19cb0c83f14
+
+@ 0 44 0 0cf27626a2313f7e0c7046b11d69aa3c
++         `java.class.path`의 `class`처럼 Scala 키워드인 속성 이름은 백틱으로 감싸 씁니다.
++     refer ambience.System
++     entry .apply   속성의 텍스트에 대한 함수로 `System.Property` 인스턴스를 만듦
++         `System.Property[name, T](text => …)`는 정의된 속성을 그 함수로 디코딩하고, 정의되지 않았으면
++         패닉하는 인스턴스입니다. 컴패니언의 고정 타입 인스턴스들이 이렇게 작성되며, 프로그램이
++         자신만의 속성의 타입을 선언하는 방법이기도 합니다.
++     entry .generic   원시 텍스트로서의 아무 속성; 정의되지 않았으면 `System.Property.Error`를 발생시킴
++     entry .decoder   `Decodable in Text`인 타입으로 디코딩한 아무 속성; 정의되지 않았으면 `System.Property.Error`를 발생시킴
++     entry .javaHome   어떤 타입이든 경로로서의 `java.home`
++     entry .javaVersion   텍스트로서의 `java.version`
++     entry .javaVendor   텍스트로서의 `java.vendor`
++     entry .javaVendorUrl   텍스트로서의 `java.vendor.url`
++     entry .javaRuntimeVersion   텍스트로서의 `java.runtime.version`(`21.0.2+13-LTS`); 정의되지 않았으면 `System.Property.Error`를 발생시킴
++     entry .javaClassVersion   클래스 파일 주 버전으로서의 `java.class.version`(Java 21이면 `65`)
++         속성은 `65.0` 같은 십진수이며, 원하는 것은 그 정수 부분입니다. 속성이 정의되지 않았거나
++         파싱되지 않으면 `System.Property.Error`를 발생시킵니다.
++     entry .fileSeparator   `Char`로서의 `file.separator`
++     entry .pathSeparator   `Char`로서의 `path.separator`
++     entry .lineSeparator   텍스트로서의 `line.separator`
++     entry .userName   텍스트로서의 `user.name`
++     entry .userHome   어떤 타입이든 경로로서의 `user.home`
++     entry .userDir   어떤 타입이든 경로로서의 `user.dir`
++     entry .osName   텍스트로서의 `os.name`; `System.os`는 이것을 `Os`로 디코딩함
++     entry .osVersion   텍스트로서의 `os.version`
++     entry .osArch   `Architecture`로서의 `os.arch`
++     entry .Access   일부만 쓴 점으로 구분된 속성 이름으로, 멤버 접근으로 확장하고 적용으로 읽음
++       detail
++           `System.properties.user`는 `System.Property.Access["user"]`이고, `.home`은 이것을
++           `System.Property.Access["user.home"]`으로 확장하며, `[Text]()`가 그것을 읽습니다. 이름은
++           타입에 담겨 있으므로, `System.Property` 인스턴스는 컴파일 타임에 점으로 구분된 전체 이름으로
++           선택됩니다.
++       entry #selectDynamic   이름을 점으로 구분된 세그먼트 하나만큼 확장함
++       entry #applyDynamic   이름을 세그먼트 하나만큼 확장하고 한 번에 속성을 읽음
++       entry #property   지금까지 쓴 점으로 구분된 속성 이름, 문자열로
++       entry #apply   이름으로 지정한 속성을 스코프 안의 `System`에서 읽어 타입 인자로 디코딩함
++     entry .Error   읽은 속성이 정의되지 않았을 때 발생함
++       detail
++           오류 `↯/s.62.1`: _the system property `property` was not defined_. `generic`과
++           `decoder` 인스턴스, 그리고 `javaRuntimeVersion`과 `javaClassVersion`이 스코프 안의
++           `Tactic[System.Property.Error]`를 통해 발생시킵니다. `path.separator`를 읽는
++           `LocalClasspath`처럼, 필요한 속성을 읽는 다른 라이브러리들도 발생시킵니다.
++       entry #property   정의되지 않은 속성의 점으로 구분된 이름
++     entry #read   이름이 주어진 속성의 선택적 텍스트를 인스턴스의 타입으로 디코딩함
++     entry #Self   리터럴 문자열 타입으로서의 속성 이름
+
+@ 0 5 0 17f6b139d2c8f20105a427726baf27f9
++   entry .javaBaseSystem   `java.lang.System.getProperty`에서 얻은 JVM의 속성
++   entry .emptySystem   속성을 하나도 정의하지 않는 시스템
++       실행되는 JVM에 의존해서는 안 되는 테스트를 위한 것입니다. 모든 읽기가 `Unset`이므로,
++       모든 타입 있는 읽기는 `System.Property.Error`를 발생시키거나, 고정 타입 표준 속성의 경우
++       패닉합니다.

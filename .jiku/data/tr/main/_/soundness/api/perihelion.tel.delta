@@ -10,6 +10,24 @@ jiku 2 language
 +     kaybederdi (`import perihelion.wsClient`, `import perihelion.wsSessional`). `Channel`
 +     ve `Reader` pakette herkese açıktır ancak dışa aktarılmaz.
 
+@ 0 14 0 1d40f70186b5c07211e8812be6c4fdb1
++   entry .Reader   karşı tarafın çerçevelerini iletilere okur: yeniden birleştirme, `Ping`/`Pong`, `Close`, UTF-8 doğrulaması
++     detail
++         `Reader(body, channel)`, sunucu ve istemcinin paylaştığı gelen yarıdır.
++         `#messages` metodu, `body` gövdesinden ayrıştırılan çerçeveler üzerinde tembel bir `Chain[Message]` değeridir (bir
++         `Stream.Source[Data]`, zincir her zorlandığında yeniden ödünç verilir): veri çerçeveleri FIN taşıyana
++         kadar biriktirilir, bir metin iletisi UTF-8 olarak artımlı biçimde doğrulanır, böylece hatalı
++         baytlar bağlantıyı hemen başarısız kılar; bir `Ping` kanal üzerinden bir `Pong` ile
++         yanıtlanır, bir `Pong` atılır ve bir `Close` geri yansıtılır (kod yoksa `1000` ile),
++         kanal durdurulur ve zincir sona erer. Bir ihlal, erken kesilen bir gövde için `Truncated` ile
++         `Websocket.Error` bildirir. Bir `Tactic[Websocket.Error]` ve kendi tarafının
++         `Websocket.Masking` değeri gerekir. Gövde üzerindeki imleç
++         yalnızca ilk ileti zorlandığında oluşturulur; böylece bir sunucu `101` yanıtını, bir istemci de
++         ilk çerçevesini herhangi bir okuma bloklanmadan önce gönderebilir. Pakette herkese açıktır,
++         `soundness` modülüne dışa aktarılmaz.
+
+% 0 4 0 13b3264492a729a400455702b3810774
+
 @ 0 1 0 14ca69cba5e2d346150d5569062af815
 +   entry .Sessional   bağlı bir `Websocket.Connection` değerini bir kapsama ödünç verir: `url.session { connection ?=> … }`
 

@@ -1,0 +1,81 @@
+jiku 2 language
+
+@ 0 33 0 05a71eecc698268e06e2d1be3acc15a6
++         투명 요소(`<a>`, `<ins>`, `<del>`, `<map>`, `<object>` 등)는 부모로부터 콘텐츠
++         모델을 가져오므로, `<li>`를 둘 수 없는 `<div>`에는 `A(Li("x"))`도 둘 수 없습니다.
++         `Html.Transparent#apply`는 자식들의 레이블을 결과의 `Topic`으로 기록하므로,
++         `A(Li("x"))`는 `Html.Element of "li"`이며 정확히 `<li>`가 허용되는 곳에서
++         허용됩니다.
++     entry #apply   주어진 자식들을 가진 요소, 그 토픽은 자식들의 레이블이 됨
++   entry .name   `Parse.Error`가 보고하는 형식의 이름, `HTML`
++       `Html`은 `zephyrine.Parse.Format`이므로 파싱 실패는 _the HTML was not valid at
++       line 1, column 23 because the content ended while the tag `<ul>` was left open_으로
++       읽힙니다.
++   entry .text   텍스트 콘텐츠가 허용되는 곳 어디서나 `Text`를 `Html of "#text"`로 변환함
++       `P(t"Hello")`와 `h"<p>$name</p>"`가 구문 콘텐츠 요소의 자식이 기대되는 곳에서
++       `Text`를 받을 수 있게 하는 `Conversion`입니다. 결과는 토픽 `"#text"`가 `Phrasing`의
++       멤버인 `Html.Text`입니다. 콘텐츠에서 `"#text"`를 제외하는 `<ul>`은 이를 거부합니다.
++   entry .string   텍스트 콘텐츠가 허용되는 곳 어디서나 `String`을 `Html of "#text"`로 변환함
++       문자열 리터럴을 위한 `Html.text`로, `P("Hello world")`처럼 씁니다.
++   entry .conversion3   `content`가 레이블을 포함할 때 `Html of label`을 `Html of content`로 넓힘
++       `Html of "li"`가 `Html of "li" | "#text"`나 `Html of Flow`가 기대되는 곳에 설 수
++       있게 하는 `Conversion`입니다. 레이블은 더 넓은 유니언의 멤버여야 합니다.
++   entry .comment   `Html.Comment`를 어떤 콘텐츠 타입의 HTML로든 변환함
++       주석은 어디에나 나타날 수 있으므로, 모든 콘텐츠 타입에 대해 `Html of content`로
++       변환됩니다.
++   entry .string2   `String`을 외부 텍스트 `Html of "#foreign"`으로 변환함
++       `Html.Element.foreign`이 만드는 외부 콘텐츠(SVG, MathML) 안의 문자 데이터로,
++       `Html.Element.foreign(t"mi", attributes, "π")`처럼 씁니다.
++   entry .renderable   `Renderable in content`인 어떤 값이든 그것이 렌더링하는 HTML로 변환함
++       스코프 안에 `List[Text] is Renderable in "li"`가 있으면, `List[Text]`는 `Html of "li"`가
++       허용되는 곳(`Ul(items)`, `h"<ol>$items</ol>"`)에서는 그것으로 변환되고, 허용되지 않는
++       곳에서는 변환되지 않습니다.
++   entry .sequences   HTML로의 변환을 `List`에 대해 들어 올림: `List[nodal]`을 `List[html]`로
++       `Conversion[nodal, html]`이 주어지면 `List[nodal]`의 각 요소를 변환하므로, 텍스트나
++       렌더링 가능한 값의 리스트가 HTML의 리스트가 기대되는 곳에서 HTML의 리스트가 됩니다.
++   entry .Issue   파서가 발견한 문제: HTML에서 온 `Parse.Error` 안의 사유
+
+@ 0 16 0 0690d832c594f49411166b3e9ae56fe1
++         `zephyrine.Parse.Format.Issue`들로 된 열거형으로, 각각 `describe` 메시지를 가지며, 엄격한
++         읽기가 발생시키는 `Parse.Error(Html, position, issue)` 안에 `Html.Position`과 함께
++         담깁니다. 케이스는 다음과 같습니다. `BadInsertion`(_a value cannot be inserted into
++         HTML at this point_, 어떤 값도 들어갈 수 없는 위치의 `h"…"` 치환), `ExpectedMore`
++         (_the content ended prematurely_), `UnexpectedDoctype`, `BadDocument`(_the document
++         did not contain a single root tag_, `load[Html]`에서 발생), `InvalidCdata`(_CDATA
++         content is only permitted in foreign namespaces_), `InvalidTag(name)`(_`<name>` is
++         not a valid tag_), `InvalidTagStart(prefix)`, `DuplicateAttribute(name)`,
++         `InadmissibleTag(name, parent)`(_`<name>` cannot be a child of `<parent>`_),
++         `OnlyWhitespace(char)`(공백 모드 요소가 공백만 허용하는 곳의 문자), `Unexpected(char)`,
++         `UnknownEntity(name)`(_the entity `&name` is not defined_), `ForbiddenUnquoted(char)`
++         (따옴표 없는 속성 값에서 금지된 문자), `MismatchedTag(open, close)`,
++         `UnopenedTag(close)`, `Incomplete(tag)`(_the content ended while the tag `<tag>` was
++         left open_), `UnknownAttribute(name)`, `UnknownAttributeStart(name)`, 그리고
++         `InvalidAttributeUse(attribute, element)`(_the attribute `name` cannot be used on the
++         tag `<tag>`_)입니다.
+
+@ 0 22 0 1fe23882d0b25f3f08c311ea030e619a
++         HTML 파싱의 `zephyrine.Parse.Format.Position`입니다. `line`과 `column`은 `Ordinal`이며
++         (따라서 `line.n1`이 1부터 시작하는 번호), `offset`과 `length`는 범위가 알려진 오류와
++         `document.locate`가 반환하는 모든 위치에 있으며 소스 시작부터 char 단위로 셉니다.
++         줄과 열은 코드 포인트로 세므로 비ASCII 문자는 한 열이고, 길이는 char로 셉니다.
++         오류와 함께 보고되는 열은 다음에 읽을 문자의 열입니다.
++     entry #line   `Ordinal`로 나타낸 줄
++     entry #column   `Ordinal`로 나타낸 줄 안의 열, 코드 포인트로 셈
++     entry #offset   소스 시작부터의 char 오프셋(알려진 경우)
++     entry #length   char 단위의 범위(알려진 경우)
++     entry #describe   `Parse.Error`가 보고하는 형태인 `line 2, column 8`
++     entry #span   줄 모드 `Span`으로 나타낸 위치
++   entry .PositionIndex   추적하는 `load[Html]`이 문서에 보관하는 소스 위치 기록
++       요소와 속성마다 하나씩인 서술자의 동결된 배열 위의 불투명 타입으로, 파싱 후 완성된
++       트리를 순회하며 만듭니다. HTML 트리 구성은 조상을 추론하고, 잘못 놓인 표 콘텐츠를
++       옮기고, 서식 요소를 재구성하면서 노드의 순서를 바꾸므로, 위치를 소스 순서대로 낼 수
++       없기 때문입니다. `parsing.trackPositions` 아래에서만 만들어지고,
++       `Html.Provenance#positionIndex`에 보관되며, `Html.positionable`을 통해
++       `document.locate(path)`가 읽습니다. 자체 공개 멤버는 없습니다. 파서가 추론한 요소는
++       그것을 촉발한 토큰에서 시작하며 속성 위치를 지니지 않습니다.
++   entry .Provenance   `Document[Html]`의 메타데이터: 파싱에 쓴 DOM과 위치 색인
+
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
+
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++       entry .showable   값을 소문자 이름으로 렌더링함

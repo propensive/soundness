@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 08145b27715a2bdb0649bde023f147ae
++       O *tópico* é aquilo *sobre* o que ou *de* que um valor é: a tag de um elemento HTML
++       (`Html of "br"`), a propriedade que uma instância de `ambience.System.Property` lê, o evento que
++       um `Recurrent` descreve, o campo em que uma instância de `Annotated` foi encontrada. É o
++       membro para um tipo literal ou um tipo fantasma que classifica um valor sem estar contido
++       nele.
++   entry #Topic   aquilo de que um valor trata: uma tag, um nome, uma classificação

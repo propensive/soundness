@@ -80,3 +80,11 @@ jiku 2 language
 +       쓰고, `check(grammar: Css.Syntax, value)`는 임의의 문법을 씁니다. 둘 다
 +       `Tactic[Css.Error]`가 필요하며, 이는 값의 텍스트를 토큰화할 수 없을 때(종료되지 않은
 +       문자열)에만 발생합니다.
+
+% 10 1 0 154e1d697ae909bc1fb0a53245c44e8d
+
+% 10 1 0 08f79e7e489536700295b441ed93ec1a
+
+% 10 1 0 1cdcff7363f7397b1fec708d3f0d5c95
+
+% 0 1 0 11359972151d51731cbec51fb9d81074

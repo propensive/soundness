@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 17f2181144a67c70144cef0fd0c77feb
++       def invite(guest: EmailAddress)(using courier: Email.Courier, sender: Email.Sender): courier.Result =
+
+@ 4 1 0 07995497d26fa9491befb437d21a7949
++       def invite(guests: List[EmailAddress])(using courier: Email.Courier, sender: Email.Sender)
+
+@ 4 1 0 18d28e8c1b2218d514698c0c7703d34a
++       def invite(guests: List[EmailAddress])(using courier: Email.Courier, sender: Email.Sender)

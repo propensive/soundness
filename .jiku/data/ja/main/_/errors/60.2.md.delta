@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 1857fdd4ea1b9dd30344905f14a0ccfe
++ `Parse.Error` は、形式のパースに関する汎用的なエラーである。
++ これは、パースしていた `Parse.Format`、パーサーがいた `Position`、そして形式に固有のパーサーが報告した `Issue` を運ぶ。

@@ -1,0 +1,19 @@
+jiku 2 language
+
+@ 0 6 0 1f29fcb158d6ec760d23f70b794f54e8
++         `Part` 是 `Multipart.parse` 为正文的每一节产出的东西：来自其 `Content-Disposition` 头部的 `#disposition` 以及 `#name` 和 `#filename` 参数，按名称组织的全部 `#headers`，以及它的 `#body`，即从输入中借出的 `Stream.Source[Data]`。
++         部分 `is Streamable by Data over Credit`（`.streamable`），因此它的正文用常用的动词读取——`part.read[Data]`，在作用域中有 `Charset` 时用 `part.read[Text]`，或用 `part.body()` 取得流本身。
+
+@ 0 14 0 05db1547903b180d1925b70d48e80fb8
++     entry .streamable   `Part is Streamable by Data over Credit`：部分的正文，供 `read[Data]` 及其他流动词使用
++         位于隐式作用域中。
++         它需要一个 `Tactic[Truncation.Error]`，实例会保留它，用于输入在结束边界之前就结束的正文。
++     entry #disposition   `Inline`、`Attachment` 或 `FormData`；如果该部分没有 `Content-Disposition`，则为 `Unset`
++     entry #headers   该部分的每个头部，按书写时的名称
++         头部名称完全按照它们在正文中出现的样子匹配：是 `Content-Type`，而不是 `content-type`。
++     entry #name   来自 `Content-Disposition` 头部的字段名，或 `Unset`
++     entry #filename   来自 `Content-Disposition` 头部的文件名，或 `Unset`
++         表单的文件字段有它；文本字段没有。
++     entry #body   该部分的字节，从输入中借出：`body()` 就是流
++         一个 `Stream.Source[Data]`：`body()` 给出从上一次读取停下之处开始的 `Stream[Data] over Credit`，需要一个 `Tactic[Truncation.Error]`。
++         下一个部分被强制求值后，它读出来就是空的。

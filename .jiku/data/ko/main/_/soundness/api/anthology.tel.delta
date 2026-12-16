@@ -1,5 +1,8 @@
 jiku 2 language
 
+@ 0 1 0 1f6c4599c29f4b3f1884e556ac86a034
++     - `anthology.core`: 어휘. `Compiler`, `Compiler.Process`, `Compiler.Notice`, `Compiler.Importance`,
+
 @ 0 25 0 1ded958bd0388da3174600dd33f0bc3a
 +       `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`, `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`,
 +       `Toolchain`, `EntryPoint`, `Link`, `Link.Event`, `Toolchain.Triple`, `NirPlugin`, 그리고
@@ -28,6 +31,15 @@ jiku 2 language
 +       키스토어만으로 만드는, 서명되고 zip 정렬된 완전한 Android 패키지입니다.
 +     - `anthology.oci`: `OciImage`, `ociEdges`, `ociOptions`, `OciConfiguration`. Wasm OCI
 +       아티팩트로 감싼 WASI 컴포넌트입니다.
+
+@ 0 7 0 0d0af014c4f47187018f2e6472698d5d
++     모든 컴포넌트는 JVM 전용이며, 모든 것이 `soundness` 우산 패키지로
++     익스포트되지만, 거기서 충돌할 두 이름은 예외입니다. `anthology.Js`와
++     `anthology.Wasm`입니다(우산 패키지의 `Js`와 `Wasm`은 JavaScript와 Wasm 외부
++     함수 인터페이스인 xenophile의 것). `import soundness.*` 아래에서 이 둘은
++     `anthology.Js(anthology.Js.Module.Es)`처럼 완전한 이름으로 씁니다. 옵션 객체
++     `scalacOptions`와 `kotlincOptions`는 우산 패키지의 패키지로 반영되어 있으므로,
++     `scalacOptions.experimental`은 어느 쪽에서든 똑같이 읽힙니다.
 
 @ 0 7 0 07aff7a933059c890ec2b6652c3c1909
 +     컴파일에 필요한 컨텍스트 값은 `System`(`systems.javaBaseSystem`), `Monitor`(`threads`
@@ -58,15 +70,51 @@ jiku 2 language
 +         수준으로 로깅됩니다. 링크 채널이 캡처하는 것은 무엇이든 캡처합니다.
 +   entry .Progress   진행 틱: 완료된 비율과 컴파일러의 현재 단계
 
-@ 0 5 0 1f38506655cc355e0845ee82be7ba0b5
+@ 0 4 0 1f40cf98bc84820609ffa60c1bd9af9d
++   entry .Importance   진단의 수준: `Info`, `Warning`, `Error`
++       Scala 컴파일러 자체의 수준과 같은 순서이므로(그 서수는 컴파일러의 것), 알림은 중요도가
++       `Compiler.Importance.Error`일 때 오류로 셉니다. `Link.Error.Reason
++       .CompilationFailed`도 같은 방식으로 오류를 셉니다.
+
+% 0 1 0 1f0b19eea5dcfb850aca57b49dfc3444
+
+@ 2 0 0 1abafcaa45b3ef301db9a30127e134d4
++
+
+@ 0 6 0 00a366825982449603f214de55c20dfe
++ entry .ProgrammingLanguage   툴체인의 소스 노드로서의 소스 언어: `Scala`, `Java`, `Kotlin`
++     라이브러리에 컴파일러가 있는 언어마다 하나씩 있는 `Artifact.Source`로, ID는
++     `scala`, `java`, `kotlin`입니다. `Deliverable.Sources`가 놓이는 노드이며, 거기서
++     `scalacEdges`, `javacEdges`, `kotlincEdges`가 각 컴파일러가 내보낼 수 있는
++     유니버스로 이어집니다. `Artifact.source(t"scala")`는
++     `ProgrammingLanguage.Scala`와 같은 노드입니다.
++
+
+% 0 1 0 11902ce2b50dcc690e96cb96c9f7c62d
+
+@ 0 5 0 0aaf491e66b3994a0ce04260cb24419c
 +       `Toolchain`의 모든 노드는 `Artifact`이며, 세 계층 중 하나에 속합니다. 컴파일러가
-+       소비하는 `anthology.Language.Scala` 같은 `.Source`, 라이브러리들이 조합되는 개방형의
++       소비하는 `ProgrammingLanguage.Scala` 같은 `.Source`, 라이브러리들이 조합되는 개방형의
 +       링크 전 내용을 담는 `Toolchain.Universe` 같은 `.Ir`, 그리고 호스트가 실행하는 폐쇄형
 +       형식인 `Artifact.Jar`나 `Apk` 같은 `.Application`입니다. 도구는 어떤 형식이든
 +       소비하지만 생산하는 것은 언제나 `Ir`이나 `Application`뿐이며, `Toolchain.Edge`가 이를 타입으로
 +       나타냅니다.
 
 % 1 1 0 0930caf87b839c0c0ef56e65d1f129dc
+
+@ 0 12 0 12c95e1aa57773c31d7a1ac6890866ad
++   entry .Kind   형식이 속한 계층: `Source`, `Ir` 또는 `Application`
++       형식을 선언할 때 쓴 종류를 데이터로 나타낸 것입니다. 두 형식은 종류가 같을 때만 같으므로,
++       소스와 애플리케이션이 같은 이름을 가질 수 있습니다.
++   entry .Source   컴파일러가 소비하는 형식의 계층: 소스 언어
++       `kind`는 `Kind.Source`로 고정됩니다. 내장 소스는 `ProgrammingLanguage`의 케이스들이며,
++       `Artifact.source(id)`로 다른 것을 선언합니다.
++   entry .Ir   중간 표현의 계층: 클래스 파일, `.sjsir`, `.nir`, 컴포넌트
++       `kind`는 `Kind.Ir`로 고정됩니다. 내장 중간 표현은 Scala 컴파일이 방출하는
++       `Toolchain.Universe`들과 엣지가 없는 `Component`, `WasmObject`이며,
++       `Artifact.ir(id)`로 다른 것을 선언합니다.
++   entry .Application   호스트가 실행하는 폐쇄형 형식의 계층: JAR, APK, 번들, 바이너리
++       `kind`는 `Kind.Application`으로 고정됩니다. 내장 애플리케이션은 `Artifact.Jar`,
 
 % 1 1 0 115b2c26ba48460918ae5c8571c73b94
 
@@ -168,6 +216,11 @@ jiku 2 language
 +         _starting linking_, _the linker reported: `message`_, _linked output written to
 +         `path`_.
 
+@ 0 1 0 018272c75921524406164e888703cde1
++ entry .scalacEdges   툴체인의 Scala 컴파일 엣지: `ProgrammingLanguage.Scala`에서 각 유니버스로
+
+% 0 1 0 07579802919c051600f29bfe91356146
+
 @ 0 6 0 193b37724b2475ee106a1fe8311cc17f
 +       `scalac`라는 이름의 도구는 출력 디렉터리를 만들고, 컴파일러의 `Compiler.Event`들을
 +       툴체인의 `Link.Event` 채널로 전달하며, 결과를 대응시킵니다. 실패는 모든 진단을 담은
@@ -175,12 +228,27 @@ jiku 2 language
 +       기다릴 수 없는 컴파일러는 `CompilerUnusable(t"scalac")`를 일으킵니다. 주어진 `Scalac`는
 +       무엇용으로 선언되었든 엣지의 유니버스로 타깃이 바뀝니다.
 
+@ 0 5 0 04f53b35888e993e16b334849917aa53
++   entry .classfile   `ProgrammingLanguage.Scala`에서 `Toolchain.Universe.Classfile`로 가는 엣지, 주어진 `Scalac`를 구동함
++   entry .sjsir   `ProgrammingLanguage.Scala`에서 `Toolchain.Universe.Sjsir`로 가는 엣지, `-scalajs`를 추가함
++   entry .nir   `ProgrammingLanguage.Scala`에서 `Toolchain.Universe.Nir`로 가는 엣지, `NirPlugin` given이 필요함
++       NIR은 Scala Native 컴파일러 플러그인이 방출하므로, 이 엣지는 플러그인 위치의 증거가
++       주어질 때만 존재하며 그 증거가 `-Xplugin:` 플래그를 제공합니다.
+
+@ 0 1 0 08917b4aa90e491319691388786b7924
++ entry .javacEdges   툴체인의 Java 컴파일 엣지: `ProgrammingLanguage.Java`에서 `Toolchain.Universe.Classfile`로
+
 @ 0 5 0 160e4a58fc22969b0fb14d5fe25b3cb9
 +       `javacEdges(javac)`는 자신이 구동하는 `Javac`를 가진 엣지 하나짜리 목록입니다.
 +       `javac`라는 이름의 도구는 출력 디렉터리를 만들고, 컴파일러의 이벤트를 툴체인의
 +       `Link.Event` 채널로 전달하며, 실패를 사유 `CompilationFailed(notices)`의 `Link.Error`로,
 +       크래시를 `CompilerCrash`로, 구성할 수 없는 컴파일러를 `CompilerUnusable(t"javac")`로
 +       대응시킵니다.
+
+% 0 1 0 1b53222e55982cb60084d86e9f7ac4df
+
+@ 0 1 0 1fef88db8effd1e90b7f82c36cad4778
++ entry .kotlincEdges   툴체인의 Kotlin 컴파일 엣지: `ProgrammingLanguage.Kotlin`에서 `Toolchain.Universe.Classfile`로
 
 @ 0 8 0 071af27435c3d840093088c31ab3117a
 +       `sjsEdges()`는 `Toolchain.Universe.Sjsir`에서 나가는 엣지 네 개를 등록합니다. ES,

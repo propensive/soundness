@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 11 0 018a5680e45f939d1349dd19e337c6d0
++   entry #fullClass   el nombre completamente cualificado de la clase del error, como sus segmentos
++   entry #className   el nombre simple de la clase del error
++   entry #component   el primer segmento del nombre de la clase: la biblioteca que la define
++       El primer segmento del nombre completamente cualificado de la clase, que es el paquete
++       de nivel superior para un error de Soundness. Una traza de pila lo nombra junto con la clase del error, para decir de dónde procede el error; ningún mensaje lo lleva como prefijo.
++   entry #errorCode   el código como texto, `↯/s.25.1` o `↯/s.25.1.2`; vacío para un error sin número
++   entry #colourCode   el código como `↯/s.25.1.2`, con colores ANSI; vacío para un error sin número
++   entry #labelled   el mensaje con su código como prefijo: `↯/s.25.1.2 message`
++       Solo el mensaje cuando el error no tiene número. Es lo que informa `Tactic.Halt` cuando
++       un error se convierte en un error de compilación.
+
+@ 0 2 0 1eeaa7f8b159517c10d45aeb22289d6c
++     `Tactic.Halt`, de `contingency`, convierte un `Error` lanzado en un `halt` de su mensaje
++     `labelled`, de modo que un analizador que lanza en tiempo de ejecución informa del mismo
++     error en tiempo de compilación.

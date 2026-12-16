@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 26 0 0e453a08e22e62cf1bfbb9f2b55ec42e
++   entry .apply   任意の `Throwable` を `Error` として：それが `Error` ならそのまま、そうでなければ `Error.Unchecked` として包む
++       `Error(throwable)` は `Error` をそのまま通し、それ以外の `Throwable` を `Error.Unchecked` に包む。これはメッセージとスタックトレースを保つ。
++       こうして JDK の例外は、発生させることのできる `Hazard` になる。
++   entry #module   エラーのライブラリの番号：`↯/s.25.1.2` の `25`、番号のないエラーでは 0
++   entry #number   ライブラリの中でのエラーの番号：`↯/s.25.1.2` の `1`
++   entry #variant   エラーの中での理由の番号：`↯/s.25.1.2` の `2`、または 0
++   entry #bolt   エラーのボルトコード。番号のないエラーでは `Bolt.Uncoded`
++       別のプロジェクトのエラーが理由で報告されるエラーは、これをオーバーライドしてそのエラーのコードを持つ。
++       TEL Specification が番号を付けた理由に対する Stratiform の `Tel.Error` は `↯/s.118.1/t.1.7` である。
++   entry #message   エラーのメッセージ。構造化された `Message` として
++   entry #diagnostics   エラーを組み立てたときの `Diagnostics`
++       これがあるので、翻訳されたエラーを元のエラーと同じ選択で組み立てられる：`InputError(text)(using error.diagnostics)`。
++   entry #fullClass   エラークラスの完全修飾名を、その区切りごとに
++   entry #className   エラークラスの単純名
++   entry #component   クラス名の最初の区切り：それを定義するライブラリ
++       クラスの完全修飾名の最初の区切りであり、Soundness のエラーではトップレベルのパッケージである。
++       スタックトレースはエラーのクラスとともにこれを示し、エラーがどこから来たかを伝える。これを接頭辞とするメッセージはない。
++   entry #errorCode   テキストとしてのコード、`↯/s.25.1` または `↯/s.25.1.2`。番号のないエラーでは空
++   entry #colourCode   ANSI カラー付きの `↯/s.25.1.2` としてのコード。番号のないエラーでは空
++   entry #labelled   コードを接頭辞としたメッセージ：`↯/s.25.1.2 message`
++       エラーに番号がなければメッセージだけである。
++       エラーがコンパイルエラーになるときに `Tactic.Halt` が報告するのはこれである。
+
+@ 0 2 0 1eeaa7f8b159517c10d45aeb22289d6c
++     `contingency` の `Tactic.Halt` は、発生させられた `Error` を、その `labelled` メッセージの `halt` に変えるので、実行時に発生させるパーサーは、同じエラーをコンパイル時に報告する。

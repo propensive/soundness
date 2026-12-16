@@ -1,8 +1,17 @@
 jiku 2 release
 
+@ 0 1 0 1a2f3a13d68373801dccd9716c5ca5e3
++     - `anthology.core` — the vocabulary: `Compiler`, `Compiler.Process`, `Compiler.Notice`, `Compiler.Importance`,
+
 @ 0 2 0 0575d059a325e6c312ab3e6d8aac0945
 +       `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`, `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`,
 +       `Toolchain`, `EntryPoint`, `Link`, `Link.Event`, `Toolchain.Triple`, `NirPlugin` and the two
+
+@ 0 4 0 09969b1c464bbf46101c6a945d3cb7ed
++     two names which would collide there: `anthology.Js` and `anthology.Wasm` (the umbrella's
++     `Js` and `Wasm` are xenophile's, the JavaScript and Wasm foreign-function interfaces).
++     Under `import soundness.*` these two are written fully qualified,
++     `anthology.Js(anthology.Js.Module.Es)`. The option
 
 @ 0 1 0 10a82c6324222ac90478a54b32f066f7
 +     `Monitor`, a `System`, a `WorkingDirectory`, a `Tactic[Link.Error]` and a `Link.Event is
@@ -17,11 +26,35 @@ jiku 2 release
 @ 0 1 0 038fb2537052d2621ae47a4ecd2512ba
 +         logged at the same level as a `Link.Event.Message`. It captures whatever the link
 
+@ 2 0 0 167b1430b9306b0e00adf66f13c695cd
++   entry .Importance   the level of a diagnostic: `Info`, `Warning` or `Error`
++       Ordered as the Scala compiler's own levels (its ordinal is the compiler's), so a notice
++       counts as an error when its importance is `Compiler.Importance.Error`. `Link.Error.Reason
++       .CompilationFailed` counts its errors the same way:
++       `notices.filter(_.importance == Compiler.Importance.Error).length`.
++
+
+@ 0 7 0 062dcd40d5571eab089c5c828eed57ab
++ entry .ProgrammingLanguage   the source languages, as the source nodes of a toolchain: `Scala`, `Java`, `Kotlin`
+
+@ 0 4 0 1bfd349dd791fa931ab3f89c79c4d3d1
++     `javacEdges` and `kotlincEdges` lead to the universes each compiler can emit.
++     `Artifact.source(t"scala")` is the same node as `ProgrammingLanguage.Scala`.
+
+@ 0 1 0 0173b2ad47146740019a1868ff52a795
++     toolchain.path(ProgrammingLanguage.Scala, Artifact.Jar).map(_.tool.name)   // List(t"scalac", t"jar")
+
+@ 0 1 0 0153ecb1370ce2970f912c3cbd322646
++       `ProgrammingLanguage.Scala`, which compilers consume; an `.Ir` such as a `Toolchain.Universe`,
+
 @ 0 1 0 1686219825df7df91885823944af79d4
 +       but only ever produce an `Ir` or an `Application` — `Toolchain.Edge` says so in its types.
 
 @ 1 1 0 1f43fe9da9580bf51b1a90b5a686fa66
 +   refer anthology.Toolchain.Edge
+
+@ 0 1 0 0a892ec3899e2bb406b121ee0ee3d3ea
++       `ProgrammingLanguage`; `Artifact.source(id)` declares another.
 
 @ 0 24 0 1c24ab72ce84e75b1c7fe746687a371e
 
@@ -83,11 +116,31 @@ jiku 2 release
 +         _starting linking_, _the linker reported: `message`_ and _linked output written to
 +         `path`_.
 
+@ 0 1 0 031208798f1af983079e653f89a4e5e1
++ entry .scalacEdges   the Scala compile edges of a toolchain: `ProgrammingLanguage.Scala` to each universe
+
+@ 0 1 0 198c434feb4e116302d17cce3bcd83d1
++             ProgrammingLanguage.Scala,
+
 @ 0 1 0 180db221368bebc31f25104156401b74
 +       `Compiler.Event`s onto the toolchain's `Link.Event` channel, and maps the result: a
 
+@ 0 3 0 1b960521a98677f01000ba9c7f06e84a
++   entry .classfile   the edge from `ProgrammingLanguage.Scala` to `Toolchain.Universe.Classfile`, driving the given `Scalac`
++   entry .sjsir   the edge from `ProgrammingLanguage.Scala` to `Toolchain.Universe.Sjsir`, adding `-scalajs`
++   entry .nir   the edge from `ProgrammingLanguage.Scala` to `Toolchain.Universe.Nir`; needs a `NirPlugin` given
+
+@ 0 1 0 15a94b907f1d275b1f3b8153caaccc67
++ entry .javacEdges   the Java compile edge of a toolchain: `ProgrammingLanguage.Java` to `Toolchain.Universe.Classfile`
+
 @ 0 1 0 000c61b8cf5679191b580b52e8f6aa8a
 +       toolchain's `Link.Event` channel, and maps a failure to `Link.Error` reason
+
+@ 0 1 0 0dd897b4371f88fc17902a224efc5103
++       toolchain.path(ProgrammingLanguage.Java, Artifact.Jar).map(_.tool.name)   // List(t"javac", t"jar")
+
+@ 0 1 0 0fd7226cca69355513b826d3924127eb
++ entry .kotlincEdges   the Kotlin compile edge of a toolchain: `ProgrammingLanguage.Kotlin` to `Toolchain.Universe.Classfile`
 
 @ 0 1 0 1bc03865f36e97dd0784c57ddf0b1d05
 +       `Link.Event.Message`s, and a linker which throws raises `Link.Error` reason `Failed`.

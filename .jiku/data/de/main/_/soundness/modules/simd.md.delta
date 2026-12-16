@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
++ Ein Backend muss dort bekannt sein, wo seine Schleife steht, da es über den Code entscheidet, der
++ erzeugt wird. Eine Methode, die ein `Simd.Backend` als `using`-Parameter nimmt, kann die Wahl
++ nicht an eine Schleife in ihrem Rumpf weitergeben.
+
 @ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
 + Zwei Schleifen führt `adaptiveSimd` meist als gewöhnliche Schleife aus. Die eine ist das Sweepen
 + einer gefilterten Lane. Die behaltenen Elemente eines Registers zusammenzuführen ist auf manchen Prozessoren eine einzige

@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 11 0 018a5680e45f939d1349dd19e337c6d0
++   entry #fullClass   w pełni kwalifikowana nazwa klasy błędu, jako jej segmenty
++   entry #className   prosta nazwa klasy błędu
++   entry #component   pierwszy segment nazwy klasy: biblioteka, która ją definiuje
++       Pierwszy segment w pełni kwalifikowanej nazwy klasy, czyli pakiet najwyższego poziomu w
++       przypadku błędu Soundness. Ślad stosu podaje go wraz z klasą błędu, aby powiedzieć, skąd pochodzi błąd; żaden komunikat nie jest nim poprzedzany.
++   entry #errorCode   kod jako tekst, `↯/s.25.1` lub `↯/s.25.1.2`; pusty dla błędu bez numeru
++   entry #colourCode   kod jako `↯/s.25.1.2`, z kolorami ANSI; pusty dla błędu bez numeru
++   entry #labelled   komunikat poprzedzony kodem: `↯/s.25.1.2 message`
++       Sam komunikat, gdy błąd nie ma numeru. To właśnie zgłasza `Tactic.Halt`, gdy błąd staje się
++       błędem kompilacji.
+
+@ 0 2 0 1eeaa7f8b159517c10d45aeb22289d6c
++     `Tactic.Halt` z `contingency` zamienia zgłoszony `Error` w `halt` jego komunikatu
++     `labelled`, więc parser, który zgłasza błąd w czasie wykonania, zgłasza ten sam błąd w
++     czasie kompilacji.

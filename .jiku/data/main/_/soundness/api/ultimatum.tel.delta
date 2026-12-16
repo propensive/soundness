@@ -10,6 +10,9 @@ jiku 2 release
 +       `Tui.Form`), the surfaces (`Tui.Extent`, `Tui.FlowExtent`, `Tui.Block`, `Tui.Screen`), the
 +       fixtures (`Tui.Fixture`, `Tui.Focus`, `Tui.EditorField`, `Tui.MenuField`, `Tui.ScrollFixture`), the
 
+@ 0 1 0 140d5c09b42ad9ea1b716c25fca28f09
++       selected by the `Gaugeable` given in scope, the colors by a `Gaugeable.Palette` and the
+
 @ 0 1 0 0cfae9947aca7e9a1f9d822d9bc5f1b7
 +     `Tui.Block(width, height)`, `Tui.FlowExtent`) need only a `Stdio`, which is how the layout
 
@@ -95,6 +98,30 @@ jiku 2 release
 
 @ 0 1 0 1008fc289578269618c17123ced3a049
 +         anchor is consumed by that present, used or not. `Tui.Form` does this plumbing itself.
+
+@ 0 1 0 1798658aa49453ad1cc38f92fd912a9d
++         `Gaugeable.Palette#colorOf`.
+
+@ 0 1 0 18924ca14d8da01302e6d49326fce763
++         where it sits on it, through `Gaugeable.Palette#severity`. `Battery` is capped cells with a
+
+@ 0 1 0 0e80ffab0f40477b1e8868ff8c2b0dc9
++         sRGB. A repeated stop flattens that part of the ramp, which is how `Gaugeable.Palette#severity`
+
+@ 0 1 0 15df57cdb1ab326b1b95a25f9efb6e30
++     refer ultimatum.Gaugeable.Palette
+
+@ 0 1 0 1b71f9b2f8eaa80d1ed85a9e18cd8e8b
++         Each cell is colored by its height through `Gaugeable.Palette#lengthwise`.
+
+@ 0 1 0 0c72dddf0880cfce10370ad52fa008dd
++         lookup in a palette (`Gaugeable.Palette#colorOf`). As a status in its own right, a
+
+@ 0 1 0 0cedf5aadecfeddc17bee5300599b1f7
++           The color is `Gaugeable.Palette#colorOf` for the standing; a width no marks in the chain
+
+@ 0 1 0 181ef6d5d5d43df81b7c17343e8873c0
++         `countdown(urgent)`: with `urgent` the figure is colored by `Gaugeable.Palette#severity`
 
 @ 0 8 0 1464a1f653bc3768145c8c0076243074
 +   entry .BorderStyle   the six glyphs a `border` draws with: two rules and four corners
@@ -420,5 +447,96 @@ jiku 2 release
 @ 1 1 0 01d40f3c2ac95ef505b0fe2cc91c0442
 +   refer ultimatum.Tui.Fixture
 
+@ 1 1 0 18bceafd28fea0b31acce0a7660cbf30
++   refer ultimatum.Gaugeable.Palette
+
 @ 0 1 0 0d599d431849f5ea197bb65bbbfbe9f5
 +         independently phased. A fixture is not a `Tui.Focus`, so Tab skips over it.
+
+@ 2 0 0 0653ef37c0f46e3a0470720707d24583
++   entry .Palette   the colors a gauge draws with, named by role rather than by hue
++     detail
++         A `Gaugeable.Palette` names its colors by the part each plays — `#track`, `#fill`,
++         `#leadingEdge`, `#caption`, `#muted`, `#success`, `#warning` and `#danger`, with
++         `background` and `foreground` from `Palette` — so one design renders under any palette
++         and one palette serves every design. Ten ship in the `palettes` package, imported by
++         name; with no import, `.adaptive` picks one from what the terminal reports.
++
++         ```scala
++         import soundness.*
++         import textMetrics.uniformMetric
++         import palettes.oceanicGaugePalette
++
++         gaugeLine(Tui.Fraction(0.7), 20)
++         ```
++
++         Two ramps derive from the roles: `#lengthwise`, the fill interpolated along a bar's
++         length, and `#severity`, the fill as a function of a reading's value, which is what a
++         battery or a load meter uses. A palette of your own implements the eight role colors
++         (and the two from `Palette`) and may override either ramp.
++
++         It is a real trait rather than a structural refinement of `Palette`, since structural
++         member selection goes through runtime reflection, which Scala Native does not have.
++     refer ultimatum.palettes
++     refer ultimatum.Tui.Gradient
++     entry .adaptive   the no-import palette, chosen from the terminal's color depth
++         A companion given which needs a `Termcap` in scope: a terminal reporting no color or
++         eight indexed colors gets `palettes.monochromeGaugePalette`, sixteen colors or the
++         4-level cube `palettes.ansiSixteenGaugePalette`, and the 6-level cube or true color
++         `palettes.slateGaugePalette`. Any `import palettes.…` outranks it, because a
++         lexically-scoped given beats a companion one; a caller who names a palette has
++         asserted they know what their terminal does.
++     entry #Form   the color form every role is given in: `Srgb`
++     entry #track   the unfilled part of a bar, the hollow pips, the rail a needle travels
++     entry #fill   the filled part of a bar, and a spinner's glyph
++     entry #leadingEdge   the tip of an arrowhead bar, the head of a marker, and the running step
++         Brighter than `#fill`, so a bar reads as moving even in a still screenshot. A smooth
++         bar's partial boundary cell is drawn in `#fill` (or `#lengthwise` at its position on a
++         gradient design), so it matches the full cells to its left; only a `Tui.Bar.Glyphs#tip`
++         takes this color.
++     entry #caption   labels, captions and figures
++     entry #muted   present but not competing: completed steps, elapsed times, units, a rate
++     entry #success   a succeeded step, and the calm end of the severity ramp
++     entry #warning   a warned step, and the middle of the severity ramp
++     entry #danger   a failed step, and the far end of the severity ramp
++     entry #lengthwise   the fill interpolated along a bar's length, as a `Gradient`
++         Position 0 is the left edge and 1 the right. Only a gradient design (`bars.gradientBar`,
++         a sparkline's cells, a one-cell shade) consults it; the default is the two-stop ramp
++         from `#fill` to `#leadingEdge`.
++     entry #severity   the fill as a function of a reading's value, from `success` through `warning` to `danger`
++         Held at `#success` across the lower half, then climbing through `#warning` to `#danger`:
++         `Tui.Gradient(success, success, warning, danger)`. A battery reads it backwards, since a
++         battery reddens as it empties, and an urgent countdown reads it over its last minute.
++     entry #steps   one background per step of a ribbon, spread along the lengthwise ramp
++         `steps(count)` samples `#lengthwise` at `count` evenly spaced positions, for
++         `processions.ribbonProcession`.
++     entry #colorOf   the color a `Standing` is drawn in
++         `Succeeded` is `#success`, `Failed` `#danger`, `Warned` `#warning`, `Skipped` `#muted`,
++         `Pending` `#track` and `Running` `#leadingEdge`.
++
+
+@ 0 1 0 1b906b3074d4f3eb1dbc9265b13b5a12
++       importable givens — a `Gaugeable.Palette`, a `Gaugeable.Glyphs` and a `Text is Measurable` —
+
+@ 1 1 0 18c51bbdc2cf42e31ab99bb1403486d3
++   refer ultimatum.Gaugeable.Palette
+
+@ 0 1 0 0c61e8bf2eda832503bbd0b567ce5fd2
++       In implicit scope with no import. It needs a `Gaugeable.Palette` (the companion's `adaptive`
+
+@ 0 60 0 13fa2a7f8a5f4300138852bcbd4b24b8
+
+@ 0 1 0 02c8a6a0f8f201ea188eb7fbffb18eab
++       The fill color is taken per cell from `Gaugeable.Palette#lengthwise`, so the bar carries a
+
+@ 0 1 0 17be9071a0f8994e03720355e5553204
++       `Gaugeable.Palette#severity`. `Tui.Meter` has no default design: a battery, a thermometer and
+
+@ 0 1 0 04fa1111dbb58b1b1280d0db51e41d57
++       The backgrounds come from `Gaugeable.Palette#steps`. It renders as tofu without a patched
+
+@ 0 1 0 0256b5e0abb2229d12bb1c6cd24df692
++       `Gaugeable.Palette.adaptive` picks `monochromeGaugePalette`, `ansiSixteenGaugePalette` or
+
+@ 1 1 0 0ede3f2f9626f18a0534269a4f8a3658
++   refer ultimatum.Gaugeable.Palette

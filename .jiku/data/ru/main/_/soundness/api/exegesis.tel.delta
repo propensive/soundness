@@ -1,5 +1,13 @@
 jiku 2 language
 
+@ 0 6 0 14fe3c53e6db712b02b06bd205d08597
++     `Lsp.ServerCapabilities` и прочими, — каждый с выведенным JSON-кодеком, поэтому обработчик
++     принимает и возвращает типизированные значения и никогда не собирает JSON вручную. Сама
++     поверхность передачи — это семь трейтов `@rpc` в `Lsp.Protocol` (`Lifecycle`, `Language`,
++     `Navigation`, `Editing`, `Advanced`, `Workspace` и `Resolve`), объединённых в трейте `Lsp`;
++     `Lsp.Dispatch` превращает любую его реализацию в диспетчер JSON-RPC, а `Lsp.Connection`
++     хранит сгенерированный клиентский прокси для каждого из них.
+
 @ 0 6 0 04ad430f0a7014f8084a3f992afc4040
 +     - `exegesis.core` — всё вышеперечисленное: `Lsp`, семь трейтов передачи, `Lsp.Sessional`,
 +       `rewrite` и `upstream`. Только JVM (зависит от `obligatory.json`, у которого нет сборки
@@ -17,6 +25,14 @@ jiku 2 language
 +     наблюдатель привязывается как локальный `given` и имеет над ними приоритет.
 
 % 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
+
+@ 0 6 0 16610e24070048b71ea9da68ba52b6c3
++       `Lsp` — это две сущности с общим именем. Как **трейт** это полная поверхность передачи
++       Language Server Protocol — объединение семи трейтов `Lsp.Protocol` (`Lifecycle`,
++       `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace` и `Resolve`), смешанное с
++       `JsonRpc` из obligatory и фиксирующее `#Origin` как `Lsp.Client`, — которую реализует
++       сессия `Lsp.listen` и обслуживает `Lsp.Dispatch`. Собственная реализация возможна (её
++       маршрутизирует `dispatcher`), но предполагаемый способ построить сервер — API регистрации.
 
 @ 0 7 0 19161085497950a9168c58ec73603692
 +         Стандартный вывод сервера — это канал передачи, поэтому он не может печатать журнал
@@ -59,6 +75,27 @@ jiku 2 language
 +         умолчанию (без версии, уровни `Info` и `Log`, без подробной трассировки). Клиент,
 +         который *получает* эти сообщения, — читатель `Lsp.Sessional` — направляет тот же трейт
 +         в `Lsp.Listener`.
+
+@ 0 20 0 082983f3e1fb9bc40805c2d9b820d337
++     entry #Origin   дальний конец соединения: `Lsp`
++     entry #lifecycle   сгенерированный клиент для `Lsp.Protocol.Lifecycle`: инициализация, завершение и синхронизация документов
++     entry #language   сгенерированный клиент для `Lsp.Protocol.Language`: автодополнение, hover, определение и остальное
++     entry #navigation   сгенерированный клиент для `Lsp.Protocol.Navigation`: объявление, сворачивание, ссылки, цвета
++     entry #editing   сгенерированный клиент для `Lsp.Protocol.Editing`: форматирование диапазона и при вводе, иерархии
++     entry #advanced   сгенерированный клиент для `Lsp.Protocol.Advanced`: семантические токены, inlay-подсказки, диагностики
++     entry #workspace   сгенерированный клиент для `Lsp.Protocol.Workspace`: символы, команды, файловые операции
++     entry #resolve   сгенерированный клиент для `Lsp.Protocol.Resolve`: запросы `*/resolve`
++     entry #send   посылает сообщение ровно в данном виде, не создавая идентификатора и не ожидая ответа
++         Сырой шов, через который пересылает прокси, так что собственные идентификаторы
++         редактора и методы, которые эта библиотека не моделирует, проходят без изменений.
++     entry #initialize   рукопожатие: посылает `initialize` и возвращает функции сервера
++         `initialize(root, name, version, folders, capabilities)`: всё необязательно; клиент
++         представляется как `soundness` без версии и без функций, если не указано иное, а
++         ответ сервера — `InitializeResult`. После него вызывается `#initialized`.
++     entry #initialized   сообщает серверу, что рукопожатие завершено
++     entry #shutdown   просит сервер завершить работу и ожидает подтверждения
++     entry #exit   велит серверу выйти; уведомление, которое завершает корректно ведущий себя сервер
++     entry #open   сообщает серверу, что документ открыт, с его языком, текстом и версией
 
 @ 0 15 0 12867fe52ac0190f1f1a07ac959cf159
 +         На стороне клиента запросы `Connection` порождают её для ответа с ошибкой, с причиной,
@@ -148,3 +185,48 @@ jiku 2 language
 +     entry #Self   субъект: `Lsp.Server`
 +     entry #Result   то, что одалживает сессия: `Lsp.Connection^`
 +     entry #session   открывает канал к серверу, одалживает блоку соединение, а затем закрывает его
+
+@ 0 44 0 1cd277d2484528701b7410d99573a1ba
++     entry .Lifecycle   трейт передачи для методов жизненного цикла и синхронизации документов
++         Один из семи трейтов `@rpc`, которые, объединённые в `Lsp`, составляют поверхность
++         передачи; выделен отдельно, чтобы `JsonRpc.serve` и `JsonRpc.proxy` из obligatory
++         генерировали для каждого трейта класс посильного размера. Он объявляет `initialize`,
++         `initialized`, `shutdown`, `exit`, `textDocument/didOpen`, `textDocument/didChange`,
++         `textDocument/didSave` и `textDocument/didClose`, каждый из которых принимает
++         собственные имена и типы параметров протокола (`textDocument: Lsp.TextDocumentIdentifier`
++         и так далее). `Lsp.Connection#lifecycle` — сгенерированный клиент для него, а сессия
++         `Lsp.listen` его реализует. Не экспортируется в зонтичный модуль `soundness`: доступен
++         через `import exegesis.*` и нужен только серверу, написанному как `Lsp` вручную, или
++         клиенту, вызывающему метод передачи напрямую.
++         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
++         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
++         `textDocument/rename`, `textDocument/codeAction` и `textDocument/signatureHelp`. Почему
++         поверхность разделена, см. в `Lifecycle`; `Lsp.Connection#language` — его клиент.
++     entry .Navigation   трейт передачи для навигации, сворачивания, ссылок, code lens и цветов
++         `textDocument/declaration`, `textDocument/typeDefinition`,
++         `textDocument/implementation`, `textDocument/documentHighlight`,
++         `textDocument/foldingRange`, `textDocument/selectionRange`, `textDocument/documentLink`,
++         `textDocument/codeLens`, `textDocument/documentColor` и
++         `textDocument/colorPresentation`. `Lsp.Connection#navigation` — его клиент.
++     entry .Editing   трейт передачи для форматирования диапазона и при вводе, подготовки переименования, сохранений и иерархий
++         `textDocument/rangeFormatting`, `textDocument/onTypeFormatting`,
++         `textDocument/prepareRename`, `textDocument/willSave`, `textDocument/willSaveWaitUntil`,
++         `textDocument/prepareCallHierarchy`, `callHierarchy/incomingCalls`,
++         `callHierarchy/outgoingCalls`, `textDocument/prepareTypeHierarchy`,
++         `typeHierarchy/supertypes` и `typeHierarchy/subtypes`. `Lsp.Connection#editing` — его
++         клиент.
++     entry .Advanced   трейт передачи для семантических токенов, inlay-подсказок, встроенных значений, моникеров и pull-диагностик
++         `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta`,
++         `textDocument/semanticTokens/range`, `textDocument/inlayHint`,
++         `textDocument/inlineValue`, `textDocument/linkedEditingRange`, `textDocument/moniker`
++         и `textDocument/diagnostic`. `Lsp.Connection#advanced` — его клиент.
++     entry .Workspace   трейт передачи для символов рабочего пространства, команд, конфигурации и файловых операций
++         `workspace/symbol`, `workspace/executeCommand`, `workspace/didChangeConfiguration`,
++         `workspace/didChangeWatchedFiles`, `workspace/didChangeWorkspaceFolders`, шесть методов
++         от `workspace/willCreateFiles` до `workspace/didDeleteFiles` и `$/setTrace`.
++         `Lsp.Connection#workspace` — его клиент.
++     entry .Resolve   трейт передачи для запросов `*/resolve`
++         `completionItem/resolve`, `codeAction/resolve`, `codeLens/resolve`,
++         `documentLink/resolve`, `inlayHint/resolve` и `workspaceSymbol/resolve`. Каждый принимает
++         в качестве `params` сам элемент, а не объект с именованными полями, поэтому параметр
++         помечен `@bare`. `Lsp.Connection#resolve` — его клиент.

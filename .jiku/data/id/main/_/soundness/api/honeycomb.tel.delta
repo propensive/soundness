@@ -1,0 +1,87 @@
+jiku 2 language
+
+@ 0 33 0 05a71eecc698268e06e2d1be3acc15a6
++         Elemen transparan — `<a>`, `<ins>`, `<del>`, `<map>`, `<object>` dan sejenisnya —
++         mengambil model kontennya dari induknya, sehingga `A(Li("x"))` tidak dapat ditempatkan
++         dalam `<div>` di mana `<li>` tidak dapat ditempatkan. `Html.Transparent#apply` mencatat
++         label anak-anaknya sebagai `Topic` hasilnya, sehingga `A(Li("x"))` adalah
++         `Html.Element of "li"`, yang diterima tepat di tempat `<li>` diterima.
++     entry #apply   elemen dengan anak yang diberikan, topiknya menjadi label anak-anak tersebut
++   entry .name   nama format, `HTML`, sebagaimana dilaporkan `Parse.Error`
++       `Html` adalah sebuah `zephyrine.Parse.Format`, sehingga kegagalan penguraian berbunyi _the HTML
++       was not valid at line 1, column 23 because the content ended while the tag `<ul>` was
++       left open_.
++   entry .text   mengonversi `Text` menjadi `Html of "#text"`, di mana pun konten teks diterima
++       `Conversion` yang memungkinkan `P(t"Hello")` dan `h"<p>$name</p>"` menerima `Text` di tempat
++       yang mengharapkan anak dari elemen berkonten phrasing: hasilnya adalah `Html.Text` yang
++       topiknya, `"#text"`, merupakan anggota `Phrasing`. `<ul>`, yang kontennya tidak mencakup
++       `"#text"`, menolaknya.
++   entry .string   mengonversi `String` menjadi `Html of "#text"`, di mana pun konten teks diterima
++       Seperti `Html.text`, untuk literal string: `P("Hello world")`.
++   entry .conversion3   memperlebar `Html of label` menjadi `Html of content` ketika `content` mencakup label tersebut
++       `Conversion` yang memungkinkan `Html of "li"` ditempatkan di tempat yang mengharapkan
++       `Html of "li" | "#text"` atau `Html of Flow`: label tersebut harus merupakan anggota dari
++       gabungan yang lebih lebar.
++   entry .comment   mengonversi `Html.Comment` menjadi HTML dengan tipe konten apa pun
++       Komentar dapat muncul di mana saja, sehingga dikonversi menjadi `Html of content` untuk
++       setiap tipe konten.
++   entry .string2   mengonversi `String` menjadi teks asing, `Html of "#foreign"`
++       Data karakter di dalam konten asing (SVG, MathML), seperti yang dibangun
++       `Html.Element.foreign`: `Html.Element.foreign(t"mi", attributes, "π")`.
++   entry .renderable   mengonversi nilai apa pun yang `Renderable in content` menjadi HTML yang ditampilkannya
++       Dengan `List[Text] is Renderable in "li"` dalam cakupan, sebuah `List[Text]` dikonversi
++       menjadi `Html of "li"` di mana pun itu diterima — `Ul(items)`, `h"<ol>$items</ol>"` — dan
++       tidak di tempat yang tidak menerimanya.
++   entry .sequences   mengangkat konversi ke HTML atas sebuah `List`: `List[nodal]` menjadi `List[html]`
++       Dengan `Conversion[nodal, html]`, mengonversi setiap elemen `List[nodal]`, sehingga list
++       berisi teks atau nilai yang dapat ditampilkan menjadi list HTML di tempat yang
++       mengharapkannya.
++   entry .Issue   apa yang dianggap salah oleh parser: alasan di dalam `Parse.Error` dari HTML
+
+@ 0 16 0 0690d832c594f49411166b3e9ae56fe1
++         Enum berisi `zephyrine.Parse.Format.Issue`, masing-masing dengan pesan `describe`, yang dibawa
++         dalam `Parse.Error(Html, position, issue)` yang dimunculkan oleh pembacaan ketat, beserta
++         sebuah `Html.Position`. Case-nya: `BadInsertion` (_a value cannot be inserted into HTML
++         at this point_, substitusi `h"…"` pada posisi yang tidak cocok untuk nilai apa pun);
++         `ExpectedMore` (_the content ended prematurely_); `UnexpectedDoctype`; `BadDocument`
++         (_the document did not contain a single root tag_, dari `load[Html]`); `InvalidCdata`
++         (_CDATA content is only permitted in foreign namespaces_); `InvalidTag(name)`
++         (_`<name>` is not a valid tag_); `InvalidTagStart(prefix)`; `DuplicateAttribute(name)`;
++         `InadmissibleTag(name, parent)` (_`<name>` cannot be a child of `<parent>`_);
++         `OnlyWhitespace(char)` (karakter di tempat elemen bermode spasi putih hanya menerima
++         spasi putih); `Unexpected(char)`; `UnknownEntity(name)` (_the entity `&name` is not
++         defined_); `ForbiddenUnquoted(char)` (karakter yang terlarang dalam nilai atribut tanpa
++         kutip); `MismatchedTag(open, close)`; `UnopenedTag(close)`; `Incomplete(tag)` (_the
++         content ended while the tag `<tag>` was left open_); `UnknownAttribute(name)`;
++         `UnknownAttributeStart(name)`; dan `InvalidAttributeUse(attribute, element)` (_the
++         attribute `name` cannot be used on the tag `<tag>`_).
+
+@ 0 22 0 1fe23882d0b25f3f08c311ea030e619a
++         `zephyrine.Parse.Format.Position` dari penguraian HTML: `line` dan `column` adalah `Ordinal`
++         (sehingga `line.n1` adalah nomor berbasis 1), sedangkan `offset` dan `length` — tersedia
++         pada galat yang luasnya diketahui, dan pada setiap posisi yang dikembalikan
++         `document.locate` — menghitung char dari awal sumber. Baris dan kolom menghitung code
++         point, sehingga karakter non-ASCII adalah satu kolom; panjang menghitung char. Kolom yang
++         dilaporkan bersama galat adalah kolom karakter berikutnya yang akan dibaca.
++     entry #line   baris, sebagai `Ordinal`
++     entry #column   kolom pada baris tersebut, sebagai `Ordinal`, yang menghitung code point
++     entry #offset   offset char dari awal sumber, jika diketahui
++     entry #length   luasnya dalam char, jika diketahui
++     entry #describe   `line 2, column 8`, sebagaimana dilaporkan `Parse.Error`
++     entry #span   posisi tersebut sebagai `Span` bermode baris
++   entry .PositionIndex   catatan posisi sumber yang disimpan pada dokumen oleh `load[Html]` yang dilacak
++       Tipe opaque atas larik deskriptor yang beku, satu per elemen dan atribut, yang dibangun
++       setelah penguraian dengan menelusuri pohon yang sudah jadi — konstruksi pohon HTML
++       mengurutkan ulang node dengan menginferensikan leluhur, memindahkan (foster) konten tabel
++       yang salah tempat, dan merekonstruksi elemen pemformatan, sehingga posisi tidak dapat
++       dikeluarkan dalam urutan sumber. Tipe ini hanya dihasilkan di bawah
++       `parsing.trackPositions`, disimpan dalam `Html.Provenance#positionIndex`, dan dibaca oleh
++       `document.locate(path)` melalui `Html.positionable`; tipe ini tidak memiliki anggota publik
++       sendiri. Elemen yang diinferensikan parser bermula pada token yang memicunya dan tidak
++       membawa posisi atribut.
++   entry .Provenance   metadata sebuah `Document[Html]`: DOM yang digunakan untuk menguraikannya, dan indeks posisinya
+
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
+
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++       entry .showable   merender sebuah nilai sebagai namanya dalam huruf kecil

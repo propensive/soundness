@@ -1,5 +1,20 @@
 jiku 2 language
 
+@ 0 12 0 13cf3800980747580f7214dbe4253647
++       `Interpretable`, `Discoverable`, `Suggestible`, `Suggestion`, o pacote `interpreters`,
++       e os marcadores `Effectful`/`Speculative`. Neutro em relação à plataforma.
++     - `exoskeleton.core` — os pontos de entrada e o modelo de executivos: `application`,
++       `Application`, `Executive`, `Invocation`, `Entrypoint`, `Backstop` e os pacotes
++       `backstops` e `executives` (`directExecutive`), `Help` e `Install`.
++     - `exoskeleton.completions` — apenas JVM e Native: `Completion`, `Completions` (os scripts
++       de shell e sua instalação), `execute`, `Execution`, `explain`, `helpTree`, `Pathname`,
++       `pathnameDiscoverable`, `CliEvent` e `executives.completionsExecutive`.
++     - `exoskeleton.manpage` — `Manpages`, com o seu `Manual`, e a extensão `roff` sobre `Help`.
++     - `exoskeleton.rig` — um rig de teste, que não faz parte da superfície comum do
++       módulo guarda-chuva: `Enclave` empacota uma aplicação como um executável apoiado por um
++       daemon, e `Pane` controla um shell real em um pseudoterminal ou em uma sessão tmux para
++       fazer asserções sobre o que a conclusão com tab mostra.
+
 @ 0 69 0 18a2db147257c00b08925b2ede0ba451
 +   entry .prepare   reinicia a caixa de correio `{admin} await`: limpa as mensagens registradas e arma um novo gatilho
 +       Chamado pelo executivo de conclusões antes de esperar; a caixa de correio é global ao
@@ -78,3 +93,114 @@ jiku 2 language
 +     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` é
 +     `summon[Cli].trap(handler)`: veja `Cli#trap`. Apenas os sinais nomeados na lista `signals`
 +     de `application` são entregues.
+
+% 1 1 0 04e51facc491166c00d178688352a55f
+
+@ 0 1 0 1fb2eae36ca5804e0982370901454e4a
++ entry .roff   renderiza uma árvore `Help` como uma manpage, com os metadados de um `Manpages.Manual`
+
+@ 0 8 0 0d94462e36aa2e45172f3654bc4649f0
++       Uma extensão sobre `Help`: `help.roff` (ou `help.roff(using manual)`, com um `Manpages.Manual` vazio
++       como padrão) é uma página `Roff` do virility, cujo `serialize` é o texto troff. A estrutura —
++       NAME, SYNOPSIS, DESCRIPTION, OPTIONS (GLOBAL OPTIONS e OPTIONS para uma ferramenta com
++       subcomandos), COMMANDS com uma subseção por `CommandGroup`, EXAMPLES, EXIT STATUS,
++       ENVIRONMENT, FILES, AUTHORS, BUGS, SEE ALSO — vem da árvore e do manual, com cada seção
++       presente apenas quando tem conteúdo, de modo que `--help` e `man` não podem discordar. Os
++       status e as variáveis são reunidos de todos os comandos da árvore. O estilo nas descrições é
++       removido.
+
+% 0 1 0 1bccb7f984e10a56042469dc5190e5e0
+
+% 1 1 0 07b141e18f87de37109719681db02091
+
+@ 0 1 0 07d2344e884b88480abe1c267e14ecde
++   entry .Manual   os metadados estáticos de que uma manpage precisa além do que a árvore `Help` descobre
+
+% 1 1 0 017aaa65f3c9c36c1eaffdd5ef632133
+
+@ 0 6 0 19d65118ebc5bb6e0af01d3f3727ae87
++         Declarado uma vez, como um `given Manpages.Manual` ou passado para `roff`; todos os campos são
++         opcionais, então uma aplicação sem ele ainda renderiza uma página completa, ainda que
++         espartana. As descrições por comando e por flag não pertencem a ele — ficam nas
++         declarações de `Subcommand`, `Flag` e `CommandGroup` que a árvore já carrega. Um `Manpages.Manual`
++         acrescenta o que a descoberta não pode fornecer: o que uma variável de ambiente significa,
++         um exemplo de invocação, os autores, os arquivos, os bugs, e a seção, a versão e a data da
++         página.
+
+% 0 2 0 11621829530a7bef0191b6af5796467c
+
+@ 0 1 0 06151668a1ab7946050303f42e13eea6
++         val manual = Manual
+
+% 0 1 0 070713c8209e263b0e1d8413dfce04d2
+
+% 0 1 0 1dab261536474586095ee8d43eed07da
+
+% 0 1 0 0a1ef452f383d1da1e606ab553df07cf
+
+% 0 1 0 1cfdc36875e16d3d1d19df2acd95ca14
+
+% 1 1 0 020d5843497ae34f11de9d52d110415b
+
+@ 0 3 0 0c23b934f467c61b117a5eef81241261
++         Um status declarado em `exitStatuses` e um descoberto a partir de um bloco `execute` podem
++         compartilhar um código; vence a descrição escrita à mão. Uma variável descrita aqui e uma
++         descoberta são mescladas pelo nome.
+
+% 0 1 0 1e9375ae0c2ad7ea1ff44175bcce029c
+
+% 0 1 0 0bd5d81e21a014a508d37c838970fb6c
+
+@ 0 1 0 045885bc26bfebfc11ece869c6549400
++     entry .Section   a seção do manual à qual a página pertence: comandos de usuário, chamadas de sistema, …
+
+% 1 1 0 182749bcc08926b20e1864d4ab0a098b
+
+@ 0 32 0 19b5d0310bb9d0c616657fc4902da76c
++           Um enum das oito seções padrão, de `UserCommands` a `SystemAdministration`, cada uma
++           conhecendo seu `#number` (de 1 a 8) e seu `#title`.
++       entry #number   o número da seção, a partir de 1 para `UserCommands`
++       entry #title   o título da seção, como `User Commands`
++     entry .Reference   uma entrada de `SEE ALSO`: um nome de página e sua seção, 1 por padrão
++       entry #name   a página referida
++       entry #section   o número da sua seção
++     entry .ExitStatus   um status de saída escrito à mão: um código e sua descrição
++       entry #code   o código de saída
++       entry #description   o que ele significa
++     entry .EnvironmentVariable   uma variável de ambiente descrita, para a seção `ENVIRONMENT`
++       entry #name   o nome da variável
++       entry #description   o que ela controla
++     entry .ManFile   um arquivo que o programa usa, para a seção `FILES`
++       entry #path   o caminho do arquivo, mostrado em itálico
++       entry #description   o que ele contém
++     entry .Example   um exemplo de invocação, com uma legenda opcional
++       entry #caption   uma frase que introduz o exemplo, se houver
++       entry #command   a linha de comando mostrada
++     entry #synopsisName   o resumo de uma linha depois do nome; por padrão, a descrição da árvore
++     entry #section   a seção do manual; `UserCommands` por padrão
++     entry #version   a versão do programa, mostrada no rodapé da página como `command version`
++     entry #date   a data da página, mostrada em ISO-8601
++     entry #prose   um parágrafo para a seção `DESCRIPTION`, depois da descrição da árvore
++     entry #authors   um parágrafo cada em `AUTHORS`
++     entry #examples   a seção `EXAMPLES`
++     entry #exitStatuses   status escritos à mão, mesclados com os descobertos pelo código
++     entry #environment   variáveis descritas, mescladas com as descobertas pelo nome
++     entry #files   a seção `FILES`
++     entry #seeAlso   as referências de `SEE ALSO`
++     entry #bugs   a seção `BUGS`
++     entry #homepage   uma URL, mostrada como `Homepage: …` depois das referências
+
+% 0 1 0 16902b79724bd3061c037693285aa049
+
+@ 0 11 0 1f00e596d22638b3156db7b94fc2df2a
++   entry .Screenshot   a tela de um painel: as suas linhas, o seu tamanho e o cursor
++     detail
++         `#screen` é um `Text` por linha, com os espaços finais removidos, `#size` é `(columns,
++         rows)` e `#cursor` é `(column, row)` como ordinais. `apply()` une as linhas com quebras de
++         linha.
++     entry #screen   as linhas
++     entry #size   as colunas e as linhas
++     entry #cursor   a coluna e a linha do cursor
++     entry #apply   a tela como um único texto, com as linhas unidas por quebras de linha
++     entry #currentLine   a linha em que o cursor está, aparada, com o caractere sob o cursor decorado
++         `screenshot.currentLine(_ => t"^")` é o que `Pane.progress` lê.

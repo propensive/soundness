@@ -17,7 +17,7 @@ jiku 2 language
 +     컨테이너는 다시 타일링됩니다. 백그라운드 작업에서 값을 할당한 `Tui.Reading` 셀은 그것을
 +     보여 주는 게이지를 다시 그립니다.
 
-@ 0 20 0 10296126a38f045611b5ee4af5d2ea42
+@ 0 20 0 1842c20067f323860ad272742e2d53e7
 +     - `ultimatum.core`: 레이아웃 모델(`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
 +       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), DSL(`panel`, `editor`, `menu`, `scrolling`,
 +       `stack`, `strip`, `grid`, `border`), 드라이버(`conduct`, `layout`, `paint`, `Tui.Form`),
@@ -32,7 +32,7 @@ jiku 2 language
 +       `Optional`)에 따라 선택됩니다. 게이지는 `Tui.Reading` 셀에 담기며, 레이아웃 안에서는
 +       `gauge`로, 블록이 실행되는 동안 커서 위치에서는 `whilst`로, 텍스트 한 프레임으로는
 +       `gaugeLine`/`gaugeRows`로 보여 줍니다. 디자인은 스코프에 있는 `Gaugeable` given이, 색은
-+       `GaugePalette`가, 문자 레퍼토리는 `Gauging`이 고르며, 각각 독립적인 임포트입니다. 지속
++       `Gaugeable.Palette`가, 문자 레퍼토리는 `Gauging`이 고르며, 각각 독립적인 임포트입니다. 지속
 +       시간과 바이트 양을 위해 `aviation`과 `quantitative`에 의존하며, 그래서 별도의
 +       컴포넌트로 되어 있습니다.
 +     - `ultimatum.tables`: `TableFixture`와 `tabular`, 즉 escritoire의 `Tabulation`을 폭이
@@ -228,6 +228,81 @@ jiku 2 language
 +         폼이 끝날 때 호출되므로, 제출된 프롬프트처럼 이어지는 출력이 렌더링된 블록 다음에
 +         계속됩니다. `Anchoring.Fullscreen`에서는 대체 화면 버퍼에서도 나와 그 전에 있던
 +         내용을 복원합니다.
+
+@ 0 3 0 1d6a039a4c9816870f0e8740dc28d864
++         모든 렌더링에는 `gaugeGlyphs.asciiGlyphs` 아래의 ASCII 형태(`+`, `x`, `!`, `-`, `.`,
++         그리고 표시용 `-\|/`)가 있으며, 각 단계의 색은 `Gaugeable.Palette#colorOf`에서 옵니다.
+
+@ 0 9 0 16b3546e128e27f8195cd5df29b4e5b8
++         `Meter`를 키로 하는 `meters` given들 뒤에 있는 엔진입니다. 미터는 진행이 아닙니다.
++         올라갈 수도 있고 내려갈 수도 있으므로, 이 디자인들은 눈금을 표시하고
++         `Gaugeable.Palette#severity`를 통해 측정값이 눈금의 어디에 있는지에 따라 색을 입힙니다.
++         `Battery`는 단자 돌기가 달린 캡 씌운 칸들로, *비어 갈수록* 붉어집니다. `Thermometer`는
++         아래에서부터 읽는 다섯 행짜리 기둥이며 아래에 구가 있습니다. `Needle`은 표시된 눈금을
++         따라 이동하는 눈금 표시로, 뒤에 아무것도 채우지 않습니다. `Bullet`은 정성적 트랙 위의
++         측정값으로, 음영 띠가 무엇이 낮음, 보통, 높음인지를 알려 줍니다. `Column`은 블록
++         높이가 곧 측정값인 한 칸이고, `Ascii`는 `[####----]` 형태입니다. 이들은 폭뿐 아니라
++         높이도 다르므로 `Meter`에는 기본 디자인이 없습니다.
+
+@ 0 5 0 194dd87aaf7f8eb905fab66e7211b3f2
++         `Gradient(stop1, stop2, …)`는 고르게 배치된 정지점들로 램프를 만들고, `gradient(0.3)`은
++         그 위치 양쪽의 두 정지점 사이를 sRGB에서 채널별로 보간합니다. 정지점을 반복하면 램프의
++         그 부분이 평평해지며, `Gaugeable.Palette#severity`가 올라가기 시작하기 전에 아래쪽 절반
++         전체에서 한 색을 유지하는 방법이 바로 이것입니다. 정지점이 하나인 그레이디언트는 어디서나
++         그 정지점을, 빈 그레이디언트는 검은색을 돌려줍니다.
+
+% 0 1 0 0f477d8720658f440f5554f06ff5b1d6
+
+@ 0 5 0 0b3ee1919fd7d31a064afd2472a55592
++         `#scaled`가 바닥과 천장을 고정하지 않는 한 표본은 자기 범위에 맞춰 축척됩니다.
++         계열보다 좁은 스파크라인은 `.decimate`로 *솎아 내며*(각 칸은 자신이 덮는 표본들의
++         최댓값을 보여 줌) 결코 잘라 내지 않습니다. 잘라 낸 스파크라인은 계열 전체처럼 보이면서
++         가장 오래된 표본만 보여 주기 때문입니다. 각 칸은 `Gaugeable.Palette#lengthwise`를 통해
++         높이에 따라 색이 입혀집니다.
+
+@ 0 7 0 112097145e632a210b9a06dd804b982e
++         하나의 어휘가 한 칸짜리 상태 표시, 체크리스트의 `Step`, 팔레트의 색 조회
++         (`Gaugeable.Palette#colorOf`)에 두루 쓰입니다. 그 자체로 상태일 때 `Standing`은
++         `Standing.Marks` 디자인을 통해 글리프 하나로 그려집니다. 컴패니언의 기본값은
++         `standings.tickStanding`(`✓ ✗ ! ‑ ⠋ ·`)이며, `standings` 패키지에는 굵은 형태, 사각형
++         형태, ASCII 형태, 단어 형태가 있고 이름으로 임포트합니다. 모든 디자인은 진행 상태를
++         색깔만이 아니라 *글리프*로도 나타내므로, 흑백 터미널에서도, 리디렉션된 스트림에서도,
++         빨강과 초록을 구별하지 못하는 독자에게도 그대로 전달됩니다.
+
+@ 0 22 0 02c8559d366048610b7f30ed95f6fe4f
++       entry #succeeded   `Standing.Succeeded`의 글리프
++       entry #failed   `Standing.Failed`의 글리프
++       entry #warned   `Standing.Warned`의 글리프
++       entry #skipped   `Standing.Skipped`의 글리프
++       entry #running   `Standing.Running`의 글리프
++       entry #pending   `Standing.Pending`의 글리프
++       entry #columns   이 집합에 있는 모든 글리프의 폭
++       entry #repertoire   이 표시들을 그릴 수 있는 가장 보수적인 `Gaugeable.Glyphs`
++       entry #narrower   이 표시들이 들어가지 않거나 허용되지 않을 때 대체할 표시들
++       entry #apply   진행 상태에 해당하는 글리프
++       entry #fit   대체 사슬에서 폭에 들어가고 허용되는 첫 표시들(있는 경우)
++       entry #leastColumns   사슬에서 가장 좁은 폭
++       entry #draw   진행 상태 하나를 색을 입힌 글리프로, 폭에 맞춰 채워 그림
++           색은 해당 진행 상태에 대한 `Gaugeable.Palette#colorOf`입니다. 사슬의 어떤 표시도 들어가지
++           않는 폭이면 빈 행이 됩니다.
++       entry #gaugeable   이 표시들을 `Standing is Gaugeable`로 나타냄, 비탄력적이고 한 행
++     entry .gaugeable   기본 디자인 `standings.tickStanding`: 거의 어디서나 통하는 체크와 가위표
++   entry .Step   여러 단계로 된 과정의 이름 붙은 한 단계, 진행 상태와 선택적 메모를 가짐
++       `Step(name, standing, detail = Unset)`. 단계들의 연속은 평범한 `Sequence[Step]`이며,
++       `processions` given들이 이를 체크리스트, 이동 경로, 구슬 사슬, 번호 붙은 위치, 리본으로
++       그립니다. `detail`(오류, 산출물, 지속 시간)은 단계 옆에 이를 보여 줄 공간이 있는
++       디자인을 위해 함께 실립니다.
+
+@ 0 9 0 1c95da4d3aae3865108bc05076f8f1fc
++     entry #write   초 단위 지속 시간을 이 스타일의 텍스트로 나타냄
++     entry #columns   작성된 지속 시간이 차지하는 칸 수
++     entry #elapsed   이 스타일을 `Duration is Gaugeable`로 나타냄, 팔레트의 `muted` 역할로 그려짐
++         경과 시간은 경고가 아니라 참고 자료입니다. 비탄력적이고 한 행입니다.
++     entry #countdown   이 스타일을 `Countdown is Gaugeable`로 나타냄, 선택적으로 시간이 다해 갈수록 붉어짐
++         `countdown(urgent)`: `urgent`이면 수치가 마지막 1분 동안 거꾸로 읽은
++         `Gaugeable.Palette#severity`로 색이 입혀지므로, 경고 색을 지나 0에 가까워질수록 붉어집니다.
++         그렇지 않으면 `caption` 역할로 그려집니다.
++   entry .Transfer   옮겨야 할 바이트 대비 옮긴 바이트, 그리고 걸린 시간
 
 @ 0 8 0 0e27e30c3d341c560b018f42fbe186fa
 +   entry .BorderStyle   `border`가 그릴 때 쓰는 여섯 글리프: 괘선 둘과 모서리 넷
@@ -601,6 +676,8 @@ jiku 2 language
 
 % 0 1 0 122710a8b4c687a10394208dce6b5108
 
+% 1 1 0 03c9fd16b34b043e1d5a3ed6b9a3a041
+
 @ 0 14 0 03a6db1440168c6f05e8b50982779125
 +         게이지가 레이아웃이 담을 수 있는 창이 되는 어댑터로, `gauge`가 만들며 직접 이름을
 +         부르는 일은 드뭅니다. `Gaugeable.Fixture(reading)`은 호출된 곳에서 상태의 디자인을
@@ -616,3 +693,173 @@ jiku 2 language
 +         않습니다. 캔버스의 높이를 넘는 행은 잘립니다.
 +     entry #period   디자인의 애니메이션 주기로, 폼이 모든 게이지를 위해 타이머 하나를 설정할 수 있게 함
 +   entry .Row   정확히 한 행을 차지하는 디자인을 위한 기반 클래스
+
+@ 0 1 0 0d364b43d166a2911009430167128755
++   entry .Palette   게이지가 그릴 때 쓰는 색들, 색상이 아니라 역할로 이름 붙임
+
+% 1 1 0 0ad889e695d6be5207f166cd611355d0
+
+@ 0 5 0 037e5adf4841f70f0d8d4a92762e61a7
++         `Gaugeable.Palette`는 각 색이 맡는 역할로 이름을 붙입니다. `#track`, `#fill`, `#leadingEdge`,
++         `#caption`, `#muted`, `#success`, `#warning`, `#danger`이 있고, `background`와
++         `foreground`는 `Palette`에서 옵니다. 따라서 하나의 디자인이 어떤 팔레트로도 렌더링되고,
++         하나의 팔레트가 모든 디자인에 쓰입니다. `palettes` 패키지에 열 가지가 들어 있으며
++         이름으로 임포트합니다. 임포트하지 않으면 `.adaptive`가 터미널이 보고하는 내용에 따라
++         하나를 고릅니다.
+
+% 2 2 0 1a4770dc064b548a0b2946a1a19eec5c
+
+% 4 1 0 18ad3415970667350e5bb0b6f9540967
+
+% 0 1 0 1bad3cd5392c95a00e482d11421ad517
+
+% 0 1 0 07be90a5addcf48f04c6a27a466f6457
+
+% 1 1 0 092fc31d31473e7a010296cf26514f3c
+
+@ 0 4 0 1449a01cf8e3bc180df2c932e98d8fff
++         역할에서 두 램프가 유도됩니다. `#lengthwise`는 막대 길이를 따라 보간한 채움이고,
++         `#severity`는 측정값의 함수로 나타낸 채움으로, 배터리나 부하 미터가 쓰는 것입니다. 직접
++         만든 팔레트는 여덟 가지 역할 색(과 `Palette`의 두 색)을 구현하며, 어느 램프든 재정의할 수
++         있습니다.
+
+@ 0 2 0 1a8d7a8a687672b60a845fa968c56110
++         `Palette`의 구조적 정제가 아니라 실제 트레이트입니다. 구조적 멤버 선택은 런타임
++         리플렉션을 거치는데, Scala Native에는 이것이 없기 때문입니다.
+
+% 0 1 0 074a99d48e999c640e5b5222317375d7
+
+% 0 1 0 00517f6e3c75b52605e871e4209417cd
+
+@ 0 34 0 0caedf03d16b53601f3975c1d4a85ff8
++     entry .adaptive   임포트하지 않을 때의 팔레트, 터미널의 색 깊이에 따라 고름
++         스코프에 `Termcap`이 필요한 컴패니언 given입니다. 색이 없거나 여덟 가지 인덱스 색이라고
++         보고하는 터미널은 `palettes.monochromeGaugePalette`를, 16색이나 4단계 큐브는
++         `palettes.ansiSixteenGaugePalette`를, 6단계 큐브나 트루 컬러는
++         `palettes.slateGaugePalette`를 받습니다. 어휘적 스코프의 given이 컴패니언의 given보다
++         우선하므로 어떤 `import palettes.…`든 이보다 우선합니다. 팔레트 이름을 직접 쓰는 호출자는
++         터미널이 무엇을 하는지 안다고 단언한 것입니다.
++     entry #Form   모든 역할 색이 주어지는 색 형식: `Srgb`
++     entry #track   막대의 채워지지 않은 부분, 속이 빈 핍, 바늘이 이동하는 레일
++     entry #fill   막대의 채워진 부분, 그리고 스피너의 글리프
++     entry #leadingEdge   화살촉 막대의 끝, 표시의 머리, 실행 중인 단계
++         `#fill`보다 밝으므로, 정지된 스크린숏에서도 막대가 움직이는 것처럼 읽힙니다. 부드러운
++         막대의 부분 경계 칸은 `#fill`(그레이디언트 디자인에서는 그 위치의 `#lengthwise`)로
++         그려지므로 왼쪽의 꽉 찬 칸들과 어울립니다. 이 색을 쓰는 것은 `Tui.Bar.Glyphs#tip`뿐입니다.
++     entry #caption   레이블, 캡션, 수치
++     entry #muted   있되 눈길을 다투지 않는 것: 완료된 단계, 경과 시간, 단위, 속도
++     entry #success   성공한 단계, 그리고 심각도 램프의 차분한 끝
++     entry #warning   경고가 난 단계, 그리고 심각도 램프의 중간
++     entry #danger   실패한 단계, 그리고 심각도 램프의 먼 끝
++     entry #lengthwise   막대 길이를 따라 보간한 채움, `Gradient`로 나타냄
++         위치 0은 왼쪽 가장자리, 1은 오른쪽 가장자리입니다. 그레이디언트 디자인(`bars.gradientBar`,
++         스파크라인의 칸, 한 칸짜리 음영)만 이를 참조합니다. 기본값은 `#fill`에서
++         `#leadingEdge`로 가는 정지점 두 개짜리 램프입니다.
++     entry #severity   측정값의 함수로 나타낸 채움, `success`에서 `warning`을 거쳐 `danger`까지
++         아래쪽 절반에서는 `#success`로 유지되다가 `#warning`을 거쳐 `#danger`로 올라갑니다.
++         `Tui.Gradient(success, success, warning, danger)`입니다. 배터리는 비어 갈수록 붉어지므로
++         이를 거꾸로 읽고, 긴박한 카운트다운은 마지막 1분 동안 이를 읽습니다.
++     entry #steps   리본의 단계마다 하나씩, 길이 방향 램프를 따라 펼친 배경색
++         `steps(count)`는 `processions.ribbonProcession`을 위해 `#lengthwise`에서 고르게 배치한
++         `count`개의 위치마다 표본을 얻습니다.
++     entry #colorOf   `Standing`을 그리는 색
++         `Succeeded`는 `#success`, `Failed`는 `#danger`, `Warned`는 `#warning`, `Skipped`는
++         `#muted`, `Pending`은 `#track`, `Running`은 `#leadingEdge`입니다.
+
+@ 0 5 0 05bf4a136d3030fb0e86b4ffa25f0ace
++       모든 디자인 given은 `Gauging`을 받으며, 이는 `.assembled`가 따로 임포트할 수 있는 세
++       given, 즉 `Gaugeable.Palette`, `Gaugeable.Glyphs`, `Text is Measurable`로부터 조립합니다.
++       따라서 호출하는 쪽은 나머지 둘을 지정하지 않고도 어느 한 축(색, 문자, 폭 측정 방식)을
++       재정의할 수 있습니다. 디자인은 자신의 given이 소환되는 곳에서 이를 캡처하므로, 게이지를
++       만드는 줄에서 사용자가 한 임포트가 그 모양을 결정합니다.
+
+% 1 1 0 03d22dd74d1ba66e1d46f9e093cb67e4
+
+@ 0 19 0 09302da2d615b72401e22cb0e0810fb2
++   entry .assembled   스코프에 있는 팔레트, 글리프, 측정 방식으로 `Gauging`을 만드는 given
++       임포트 없이 암시적 스코프에 있습니다. `Gaugeable.Palette`(`palettes`에서 하나를 임포트하지
++       않는 한 스코프의 `Termcap`에서 얻는 컴패니언의 `adaptive` given), `Gaugeable.Glyphs`
++       (기본값은 `Unicode`), `Text is Measurable`(`textMetrics.uniformMetric`이나
++       `textMetrics.eastAsianScripts`처럼 이름으로 임포트함)이 필요합니다.
++   entry #palette   그릴 때 쓰는 색들
++   entry #glyphs   디자인이 쓸 수 있는 레퍼토리
++   entry #metric   텍스트의 폭을 칸 단위로 측정하는 방식
++   entry #tint   팔레트에서 얻은 색으로 조각의 전경을 칠함
++       `tint(color)(text)`는 `Teletype`을 `Fg(color)`로 감쌉니다. 모든 색을 여기로 거치게 하므로
++       디자인은 이스케이프를 스스로 쓰지 않습니다.
++   entry #wash   조각의 배경을 칠함
++       `wash(color)(text)`는 `Teletype`을 `Bg(color)`로 감쌉니다. 트랙을 공백으로 그리는 막대는
++       이 방법으로 트랙을 배경으로 보여 줍니다.
++   entry #permits   필요한 레퍼토리를 스코프에 있는 레퍼토리 아래에서 쓸 수 있는지 여부
++       레퍼토리는 포개집니다. `Ascii`는 언제나 허용되고, `Unicode`는 스코프가 `Ascii`가 아니면,
++       `Braille`은 `Braille`이나 `Emoji` 아래에서, `Emoji`는 `Emoji` 아래에서만 허용됩니다.
++       디자인은 이를 물어 쓸 수 있는 가장 좋은 렌더링을 고르거나 대체 사슬을 따라갑니다.
++   entry #cells   스코프에 있는 측정 방식 아래에서 텍스트의 표시 폭(칸 수)
+
+@ 0 36 0 0b2648c776f0b6e900a220e0a91b0797
++   entry .smoothBar   기본값: 꽉 찬 블록과 8분의 1 폭 경계 칸, `█████▌    `
++       경계 칸은 `▏▎▍▌▋▊▉` 중 하나이므로 막대의 가장자리가 한 번에 칸의 8분의 1씩 나아갑니다.
++       트랙은 공백이며, 팔레트의 `track` 색 배경으로 보입니다.
++   entry .blockBar   `░` 트랙 위의 꽉 찬 블록, 한 칸씩 나아감: `████░░░░`
++   entry .shadedBar   공백 트랙 위의 꽉 찬 블록과 `░▒▓` 경계 칸
++   entry .risingBar   경계 칸이 넓어지는 대신 높아짐: `▁▂▃▄▅▆▇` 다음 `█`
++       같은 비율을 달리 읽는 방식이며, 막대가 짧을 때 쓸 디자인입니다.
++   entry .fineBar   `╸` 경계가 있는 굵은 선 `━`, 트랙 색으로 그린 같은 굵기의 선 위에 놓임
++   entry .dotBar   `·` 트랙 위의 `●`, 한 칸씩 나아감
++   entry .railBar   `╸` 경계가 있는 굵은 선 `━`, 가는 선 `─` 위에 놓임
++   entry .squareBar   `□` 트랙 위의 `■`, 한 칸씩 나아감
++   entry .brailleBar   점 하나씩 채워지는 점자 칸, `⣀` 트랙 위의 `⣿`
++       경계 칸에는 부드러운 막대처럼 일곱 단계(`⡀⡄⡆⡇⣇⣧⣷`)가 있으며, 점자 레퍼토리에 속합니다.
++   entry .capsuleBar   `▕`와 `▏` 캡 사이의 부드러운 막대, `░` 트랙 위에 놓임
++       캡이 범위를 표시하므로, 넓은 열에서 일부만 채워진 막대도 무언가의 비율로 읽힙니다. 열이
++       좁아지면 가장 먼저 포기하는 칸입니다.
++   entry .asciiBar   `[####----]`: 7비트, 캡이 있음
++       여덟 칸 미만에서는 캡이 빠지지만 여전히 채워집니다. 여섯 칸에서는 `###---`입니다.
++   entry .equalsBar   `[====    ]`: 7비트, 캡과 공백 트랙이 있음
++   entry .arrowheadBar   고전적인 `[===>    ]`, 채움의 머리에 끝이 있음
++       화살촉은 부분 칸이 아니라 `Tui.Bar.Glyphs#tip`입니다. 모든 중간 값에서 채움이 도달한
++       곳을 표시하고, 팔레트의 `leadingEdge`로 그려지며, 막대가 비었거나 가득 찼을 때만 없습니다.
++   entry .gradientBar   각 칸이 막대를 따라 놓인 위치에 따라 색이 입혀지는 부드러운 막대
++       채움 색을 칸마다 `Gaugeable.Palette#lengthwise`에서 가져오므로, 막대는 한 가지 단색이 아니라
++       길이를 따라 그레이디언트를 띱니다.
++   entry .segmentedBar   핍 스무 개, 켜진 `▰`와 속이 빈 `▱`, 사이에 간격 없음
++       부드러운 막대보다 거칠지만 한눈에 읽을 수 있고 셀 수 있습니다. 더 좁은 열에서는 핍을
++       잘라 내지 않고 더 적게 그립니다.
++   entry .pipBar   핍 열 개, 켜진 `●`와 속이 빈 `○`, 공백으로 구분됨
++   entry .markerBar   `─` 레일을 따라 이동하는 `◆` 머리, 뒤에 아무것도 채우지 않음
++       양이 아니라 위치를 나타내며, 앞뒤로 오가는 것을 위한 디자인입니다.
++   entry .percentageBar   오른쪽 정렬된 수치만: `  7%`, `100%`
++       다른 것을 넣을 공간이 없는 열을 위한 것이며, 다른 모든 막대가 네 칸 미만에서 저하되어
++       도달하는 디자인입니다. 선호 폭은 네 칸입니다.
+
+@ 0 5 0 1015f70b81f962161d8e6eb4a88b8117
++       미터는 올라갈 수도 내려갈 수도 있는, 한계가 있는 눈금 위의 측정값이므로, 이 디자인들은
++       눈금을 표시하고 `Gaugeable.Palette#severity`를 통해 측정값이 눈금의 어디에 있는지에 따라 색을
++       입힙니다. `Tui.Meter`에는 기본 디자인이 없습니다. 배터리, 온도계, 불릿 차트는 서로 대신할
++       수 없고, 그중 둘은 높이조차 같지 않으므로 언제나 하나를 이름으로 임포트합니다.
+
+@ 0 12 0 14995d0591d7af1312af7067f6c3d372
++   entry .checklistProcession   단계마다 한 행, 진행 상태에 따라 `✓ ✗ ! ‑ ·`로 표시하고 실행 중인 단계의 표시는 회전함
++       최소 세 칸이며 높이는 연속의 길이와 같습니다. 80 ms 주기로 실행 중인 단계의 점자
++       표시를 애니메이션합니다(ASCII에서는 `-\|/`). 성공한 단계와 건너뛴 단계는 팔레트의
++       `muted` 색으로 흐리게 그려집니다.
++   entry .breadcrumbProcession   단계 이름들을 `›`로 이어 한 행에 표시하고, 대기 중인 단계는 트랙 색으로 흐리게 그림
++   entry .beadProcession   단계마다 구슬 하나(`○` 대기, `◐` 실행 중, `●` 완료)를 `━`로 이은 사슬
++       `n`개의 단계에 대해 `2n - 1`칸으로 고정되며, 80 ms 주기로 애니메이션됩니다.
++   entry .numberedProcession   `[2/3] compile`: 시작된 단계의 수와 실행 중인 단계의 이름
++   entry .ribbonProcession   단계마다 하나씩 색칠된 구간으로 이루어진 파워라인 리본
++       배경색은 `Gaugeable.Palette#steps`에서 옵니다. 패치된 글꼴이 없으면 두부 문자(tofu)로
++       그려지며, 그런 글꼴이 설치되어 있는지 알려 줄 수 있는 `Termcap`은 없으므로 명시적으로
++       선택해야 하고 결코 기본값이 되지 않습니다.
+
+@ 0 7 0 1fab4b7872790b1d052706d47dbe2de4
++       게이지가 어떤 색으로 그려지는지는 어떤 디자인을 쓰는지와 완전히 별개의 축이므로, 둘 중
++       어느 것을 바꾸든 임포트 하나로 충분하고 어느 쪽도 다른 쪽을 건드리지 않습니다.
++       임포트하지 않으면 `Gaugeable.Palette.adaptive`가 터미널이 보고한 색 깊이에 따라
++       `monochromeGaugePalette`, `ansiSixteenGaugePalette`, `slateGaugePalette` 중 하나를
++       고릅니다. 팔레트 이름을 직접 쓰는 것은 터미널이 무엇을 하는지 알고 있다고 단언하는
++       것입니다. 이 블록은 우산 패키지에서 `iridescence`의 `palettes` 블록과 합쳐지므로
++       `soundness` 전체에서 모든 이름이 달라야 하며, 그래서 멤버 이름에 `GaugePalette`라는
++       접미어가 붙습니다.
+
+% 1 1 0 19eb51492073551407c184c9a3211769

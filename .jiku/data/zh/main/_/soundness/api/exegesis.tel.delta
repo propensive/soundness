@@ -1,5 +1,14 @@
 jiku 2 language
 
+@ 0 8 0 062f4e0bcaa65c6208cd34d65369f575
++     协议的词汇被建模为 `object Lsp` 中的普通 case class 和枚举：`Lsp.Position`、`Lsp.Range`、
++     `Lsp.Diagnostic`、`Lsp.Hover`、`Lsp.CompletionList`、`Lsp.ServerCapabilities` 等，
++     每个都带有派生的 JSON 编解码器，因此处理函数接收类型化值、返回类型化值，从不手工拼装 JSON。
++     传输层接口本身是 `Lsp.Protocol` 中的七个 `@rpc` trait（`Lifecycle`、`Language`、
++     `Navigation`、`Editing`、`Advanced`、`Workspace` 和 `Resolve`），在 `Lsp` trait 中合并；
++     `Lsp.Dispatch` 将它的任意实现变成 JSON-RPC 分发器，`Lsp.Connection` 则为每个 trait
++     持有生成的客户端代理。
+
 @ 0 6 0 04ad430f0a7014f8084a3f992afc4040
 +     - `exegesis.core`：上述全部内容，即 `Lsp`、七个传输 trait、`Lsp.Sessional`、`rewrite` 和 `upstream`。仅限 JVM（它依赖 `obligatory.json`，后者没有 Scala.js 构建）。
 +     - `exegesis.demo`：`DemoLspServer` 和 `DemoLspProxy`，两个采用常驻守护进程惯用法（ethereal 的 `cli`/`execute`）的完整程序，一个是最小的语言服务器，另一个是启动其参数所指定服务器的代理。
@@ -10,6 +19,13 @@ jiku 2 language
 +     会话所需的 given，即 `Lsp.Listener.quiet`、`Lsp.Observer.silent` 和 `Lsp.Server.sessional`，位于其主题类型的伴生对象中，因此无需按名称导入；自己的监听器或观察者可绑定为局部 `given`，其优先级高于它们。
 
 % 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
+
+@ 0 6 0 16610e24070048b71ea9da68ba52b6c3
++       `Lsp` 是同名的两样东西。作为 **trait**，它是完整的语言服务器协议传输层接口：
++       `Lsp.Protocol` 的七个 trait（`Lifecycle`、`Language`、`Navigation`、`Editing`、
++       `Advanced`、`Workspace` 和 `Resolve`）的合并，混入 obligatory 的 `JsonRpc` 并将
++       `#Origin` 固定为 `Lsp.Client`，由 `Lsp.listen` 的会话实现、由 `Lsp.Dispatch` 提供服务。
++       也可以自行实现它（由 `dispatcher` 路由），但注册 API 才是构建服务器的预期方式。
 
 @ 0 7 0 19161085497950a9168c58ec73603692
 +         服务器的标准输出就是传输线路，因此它无法打印所交换内容的日志；观察者则看到每条消息，即承载它的 JSON 正文：入站消息在解析之前，因此解码失败的消息也会被观察到；出站消息在分帧之前，因此两个方向读起来一样。
@@ -38,6 +54,53 @@ jiku 2 language
 @ 0 6 0 1e5b1865a9f9f76d0a424715531a3d50
 +         线上方法——`` `textDocument/publishDiagnostics` ``、`` `window/showMessage` ``、`` `window/logMessage` ``、`` `telemetry/event` ``、`` `$/logTrace` ``、`` `$/progress` `` 和 `` `$/cancelRequest` ``——是生成的代理所实现的 `@rpc` 接口；具名方法以常用的默认值包装它们（无版本、`Info` 和 `Log` 级别、无详细跟踪）。
 +         *接收*这些消息的客户端——`Lsp.Sessional` 的读取者——把同一个特质分派给一个 `Lsp.Listener`。
+
+@ 0 48 0 0dea096571bf71ed133dd5b422eb81c0
++     entry #Origin   连接的另一端：`Lsp`
++     entry #lifecycle   为 `Lsp.Protocol.Lifecycle` 生成的客户端：初始化、关闭和文档同步
++     entry #language   为 `Lsp.Protocol.Language` 生成的客户端：补全、悬停、定义以及其余功能
++     entry #navigation   为 `Lsp.Protocol.Navigation` 生成的客户端：声明、折叠、链接、颜色
++     entry #editing   为 `Lsp.Protocol.Editing` 生成的客户端：范围格式化和键入时格式化、层次结构
++     entry #advanced   为 `Lsp.Protocol.Advanced` 生成的客户端：语义词法单元、内嵌提示、诊断信息
++     entry #workspace   为 `Lsp.Protocol.Workspace` 生成的客户端：符号、命令、文件操作
++     entry #resolve   为 `Lsp.Protocol.Resolve` 生成的客户端：`*/resolve` 请求
++     entry #send   原样发送一条消息，不创建 id，也不等待答复
++         代理转发所经由的原始接缝，使编辑器自己的 id 和本库未建模的方法都能原样通过。
++     entry #initialize   握手：发送 `initialize` 并返回服务器的能力
++         `initialize(root, name, version, folders, capabilities)`：全部可选；除非另行指定，客户端报告自己为 `soundness`，无版本、无能力，而服务器的答复是一个 `InitializeResult`。
++         之后接着调用 `#initialized`。
++     entry #initialized   告诉服务器握手已完成
++     entry #shutdown   请求服务器关闭，并等待其确认
++     entry #exit   告诉服务器退出；即结束一个行为良好的服务器的通知
++     entry #open   告诉服务器某个文档已打开，附带其语言、文本和版本
++         `open(uri, language, text, version = 1)`。
++     entry #edit   向一个已打开的文档发送一批更改，附带其新版本
++     entry #replace   `#edit` 的整文档形式：以新版本替换文本
++     entry #save   告诉服务器某个文档已保存，如果服务器需要则附带其文本
++     entry #close   告诉服务器某个文档已关闭
++     entry #hover   某个位置上的悬停信息，或 `Unset`
++     entry #complete   某个位置上的补全，附带一个可选的 `CompletionContext`
++     entry #definition   某个位置上符号的定义位置
++     entry #references   某个位置上符号的引用，默认包括其声明
++     entry #symbols   文档的符号
++     entry #format   在给定选项下格式化文档的编辑
++     entry #rename   重命名某个位置上符号的工作区编辑
++     entry #codeActions   某个范围上的代码操作，给定其上下文
++     entry #signatureHelp   某个位置上的签名帮助，或 `Unset`
++     entry #declaration   某个位置上符号的声明位置
++     entry #typeDefinition   某个位置上符号的类型定义位置
++     entry #implementation   某个位置上符号的实现位置
++     entry #highlights   某个位置上符号的文档高亮
++     entry #foldingRanges   文档的折叠范围
++     entry #documentLinks   文档的链接
++     entry #codeLenses   文档的代码透镜
++     entry #semanticTokens   文档的完整语义词法单元
++     entry #inlayHints   某个范围内的内嵌提示
++     entry #diagnostics   文档的拉取式诊断信息，作为完整报告
++     entry #search   与查询匹配的工作区符号
++     entry #execute   按名称以原始 JSON 实参运行一条命令，返回其原始结果
++     entry #configure   告诉服务器配置已更改，并以原始 JSON 附带设置
++   entry .Dispatch   为 `Lsp` 实现构建 JSON-RPC 分发器
 
 @ 0 15 0 12867fe52ac0190f1f1a07ac959cf159
 +         在客户端，`Connection` 的请求在遇到错误响应时抛出这种错误，其原因由 `.reason` 从线上代码恢复；当服务器的命令无法派生子进程时，`Lsp.Sessional` 抛出 `Unstarted`。
@@ -113,3 +176,26 @@ jiku 2 language
 +     entry #Self   主体：`Lsp.Server`
 +     entry #Result   会话所借出的东西：`Lsp.Connection^`
 +     entry #session   打开通往服务器的通道，把连接借给代码块，之后将其关闭
+
+@ 0 44 0 1cd277d2484528701b7410d99573a1ba
++     entry .Lifecycle   生命周期和文档同步方法的线上特质
++         七个 `@rpc` 特质之一，它们在 `Lsp` 中联合起来构成线上接口；之所以拆分出来，是为了让 obligatory 的 `JsonRpc.serve` 和 `JsonRpc.proxy` 为每个特质生成大小可控的类。
++         它声明了 `initialize`、`initialized`、`shutdown`、`exit`、`textDocument/didOpen`、`textDocument/didChange`、`textDocument/didSave` 和 `textDocument/didClose`，每个都使用协议自身的参数名和类型（`textDocument: Lsp.TextDocumentIdentifier` 等）。
++         `Lsp.Connection#lifecycle` 是为它生成的客户端，而 `Lsp.listen` 的会话实现了它。
++         不导出到 `soundness` 总括包：通过 `import exegesis.*` 访问，只有手工写成 `Lsp` 的服务器，或直接调用线上方法的客户端才需要它。
++     entry .Navigation   导航、折叠、链接、代码透镜和颜色的线上特质
++         `textDocument/declaration`、`textDocument/typeDefinition`、`textDocument/implementation`、`textDocument/documentHighlight`、`textDocument/foldingRange`、`textDocument/selectionRange`、`textDocument/documentLink`、`textDocument/codeLens`、`textDocument/documentColor` 和 `textDocument/colorPresentation`。
++         `Lsp.Connection#navigation` 是它的客户端。
++     entry .Editing   范围格式化和键入时格式化、重命名准备、保存以及层次结构的线上特质
++         `textDocument/rangeFormatting`、`textDocument/onTypeFormatting`、`textDocument/prepareRename`、`textDocument/willSave`、`textDocument/willSaveWaitUntil`、`textDocument/prepareCallHierarchy`、`callHierarchy/incomingCalls`、`callHierarchy/outgoingCalls`、`textDocument/prepareTypeHierarchy`、`typeHierarchy/supertypes` 和 `typeHierarchy/subtypes`。
++         `Lsp.Connection#editing` 是它的客户端。
++     entry .Advanced   语义词法单元、内嵌提示、内联值、moniker 和拉取式诊断信息的线上特质
++         `textDocument/semanticTokens/full`、`textDocument/semanticTokens/full/delta`、`textDocument/semanticTokens/range`、`textDocument/inlayHint`、`textDocument/inlineValue`、`textDocument/linkedEditingRange`、`textDocument/moniker` 和 `textDocument/diagnostic`。
++         `Lsp.Connection#advanced` 是它的客户端。
++     entry .Workspace   工作区符号、命令、配置和文件操作的线上特质
++         `workspace/symbol`、`workspace/executeCommand`、`workspace/didChangeConfiguration`、`workspace/didChangeWatchedFiles`、`workspace/didChangeWorkspaceFolders`、六个 `workspace/willCreateFiles`…`workspace/didDeleteFiles` 方法，以及 `$/setTrace`。
++         `Lsp.Connection#workspace` 是它的客户端。
++     entry .Resolve   `*/resolve` 请求的线上特质
++         `completionItem/resolve`、`codeAction/resolve`、`codeLens/resolve`、`documentLink/resolve`、`inlayHint/resolve` 和 `workspaceSymbol/resolve`。
++         每个都以条目本身作为其 `params`，而不是一个带具名字段的对象，因此该参数被标记为 `@bare`。
++         `Lsp.Connection#resolve` 是它的客户端。

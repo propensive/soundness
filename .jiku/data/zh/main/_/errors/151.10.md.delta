@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 2 0 10717f1e18327d330180ee9b9a164568
++ 当作用域中的 `Simd.Backend` 不是能够决定循环代码的后端时，
++ 由 Phalanx 的 `simd` 宏在编译时抛出。
+
+@ 0 5 0 0a2d679557e1d8931beb3f0f6c3ca41d
++ 循环在编写它的地方、针对那里作用域中的后端进行编译，因此
++ 后端必须按其类型是 `simdBackends` 中的三者之一：类型为
++ `Simd.Backend` 的 `using` 参数只有在循环运行时才能知道。而 `simdBackends.jdkIncubatorVector`
++ 只生成 JVM 的向量指令，因此它不能作为
++ 为 Scala.js 或 Scala Native 编译的循环的后端。

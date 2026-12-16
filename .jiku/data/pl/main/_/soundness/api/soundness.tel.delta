@@ -21,6 +21,16 @@ jiku 2 language
 +     Obiekt przekazujący `parasite.supervisors.globalSupervisor`, czyli `Supervisor.Platform`
 +     jako given `Supervisor`, dla kodu, który potrzebuje bezpośrednio nadzorcy, a nie
 
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   rzuca każdy błąd jako zwykły wyjątek, bez wymaganej zdolności
++       Czysty `Tactic.Throw[Hazard]^{}` delegujący do `contingency.strategies.throwUnsafely`,
++       więc dzięki kontrawariancji spełnia naraz każdy `Tactic[error]`. Jest delegującym
++       givenem, a nie eksportowaną metodą przekazującą: metoda przekazująca jest metodą, a nazwa
++       givena-wartości w module zbiorczym trafiłaby do zbioru przechwytywania każdej instancji
++       `^{tactic}` przywołanej przez nią, gdzie metoda nie jest dozwoloną referencją
++       przechwytywania. Pasuje do skryptów i najbardziej zewnętrznej warstwy programu;
++       biblioteka powinna zamiast tego deklarować, co zgłasza.
+
 @ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
 +       Pakiet wyboru `httpServers` modułu zbiorczego: to, który serwer odpowiada na
 +       `tcp"8080".serve[Http]`, wybiera się, importując po nazwie jeden z nich. Wszystkie cztery

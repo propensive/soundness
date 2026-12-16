@@ -11,13 +11,13 @@ jiku 2 language
 +     `Pdf.Info`, les signets comme un arbre de `Pdf.Bookmark`s, les liens et les notes comme des
 +     `Pdf.Annotation`s, et les fichiers incorporés comme des `Pdf.Attachment`s.
 
-@ 0 7 0 15c2f04ba364421c12fcd45728eff43b
+@ 0 7 0 1ae49c3b479cec4412264a57744c990b
 +     Un document est **ouvert** dans une portée. L'ouverture projette le fichier en mémoire et
 +     lit son en-tête et sa chaîne de références croisées (et, pour un fichier chiffré, vérifie
 +     le mot de passe), puis le bloc s'exécute avec un `Pdf` contextuel, accessible par
 +     l'accesseur `pdf` de niveau package. Le `Pdf` est une capacité confinée au bloc par le
 +     contrôle des captures, comme tout ce qui se résout encore à travers lui (une `Pdf.Page`, un
-+     `Attachment`, un `Spring` sur la charge utile d'un flux), tandis que tout ce qui est
++     `Attachment`, un `Stream.Source` sur la charge utile d'un flux), tandis que tout ce qui est
 +     décodé — `Data`, les valeurs `Cos`, `Text`, `Pdf.Info`, `Pdf.Font`, les `Pdf.Bookmark`s — est
 +     pur et s'échappe librement :
 
@@ -90,6 +90,20 @@ jiku 2 language
 +   entry #bookmarks
 +     info
 +         le plan du document sous forme d'arbre de `Pdf.Bookmark`s
+
+@ 0 8 0 0714a445ec63d350123456cd4a0c24f6
++   entry #spring
++     info
++         les octets décodés d'un flux sous forme de `Stream.Source` de morceaux rematérialisable
++     detail
++         Là où `#payload` matérialise un flux en entier, `spring` renvoie un `Stream.Source[Data]` dont
++         chaque `apply()` crée un nouvel endpoint de lecture qui lit la plage brute par morceaux de
++         64 Kio et décode par la même chaîne de filtres sous forme de pipeline en flux
++         (l'inflateur et le décompresseur LZW de pneumatic, avec les prédicteurs et les décodeurs
++         ASCII rassemblés derrière eux), de sorte qu'un gros fichier incorporé ou une grande image
++         n'est jamais conservé en entier. L'endpoint lit à travers le document et ne peut donc pas
++         survivre à la portée. Un flux chiffré est déchiffré en entier avant le filtrage, puisque
++         le chiffrement couvre toute la charge utile.
 
 @ 0 6 0 14721f0ded66d86f001ec1294c9d09e1
 +         Une destination est lue depuis un tableau explicite, un dictionnaire qui en enveloppe un

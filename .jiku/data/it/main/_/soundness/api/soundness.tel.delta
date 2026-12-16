@@ -23,6 +23,16 @@ jiku 2 language
 +     come given `Supervisor`, per il codice che ha bisogno direttamente di un supervisore
 +     anziché di un `Threading`.
 
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   lancia ogni errore come un'eccezione ordinaria, senza richiedere alcuna capability
++       Un `Tactic.Throw[Hazard]^{}` puro che delega a `contingency.strategies.throwUnsafely`,
++       così per controvarianza soddisfa ogni `Tactic[error]` in una volta. È un given delegante
++       anziché un forwarder `export`: un forwarder è un metodo, e il nome nell'ombrello di un
++       given valore finirebbe nell'insieme di cattura di ogni istanza `^{tactic}` evocata
++       attraverso di esso, dove un metodo non è un riferimento di cattura lecito. Adatto agli
++       script e allo strato più esterno di un programma; una libreria dovrebbe invece dichiarare
++       che cosa solleva.
+
 @ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
 +       Il package di scelta `httpServers` dell'ombrello: quale server risponde a
 +       `tcp"8080".serve[Http]` si sceglie importandone uno per nome. Tutti e quattro sono

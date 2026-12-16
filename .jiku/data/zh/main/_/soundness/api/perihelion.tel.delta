@@ -6,6 +6,18 @@ jiku 2 language
 +     有三个名称没有导出：`Message`，因为 fulminate 的 `Message` 已经在总括包中占用了这个名称（`import perihelion.Websocket.Message`）；以及客户端 given `wsClient` 和 `wsSessional`，因为合成的导出转发器会丢失它们带捕获注解的细化类型（`import perihelion.wsClient`、`import perihelion.wsSessional`）。
 +     `Channel` 和 `Reader` 在包中是公开的，但没有导出。
 
+@ 0 14 0 1d40f70186b5c07211e8812be6c4fdb1
++   entry .Reader   把对端的帧读成消息：重组、`Ping`/`Pong`、`Close`、UTF-8 校验
++     detail
++         `Reader(body, channel)` 是服务器和客户端共享的入站一半。
++         它的 `#messages` 是一个惰性的 `Chain[Message]`，建立在从 `body`（一个 `Stream.Source[Data]`，每次强制求值该链时重新借出）解析出的帧之上：数据帧会一直累积到带 FIN 的那个帧为止；文本消息以增量方式校验 UTF-8，因此错误的字节会立即使连接失败；`Ping` 通过通道以 `Pong` 应答；`Pong` 被丢弃；`Close` 被回显（代码缺失时使用 `1000`），通道停止，链随之结束。
++         违反协议时抛出 `Websocket.Error`，正文被提前切断时原因为 `Truncated`。
++         它需要一个 `Tactic[Websocket.Error]` 以及所在一端的 `Websocket.Masking`。
++         正文上的游标只在第一条消息被强制求值时才创建，因此服务器可以发送它的 `101`，客户端可以发送它的第一个帧，而不会有任何读取阻塞。
++         在包中公开，但没有导出到 `soundness`。
+
+% 0 4 0 13b3264492a729a400455702b3810774
+
 @ 0 1 0 14ca69cba5e2d346150d5569062af815
 +   entry .Sessional   把已连接的 `Websocket.Connection` 借给一个作用域：`url.session { connection ?=> … }`
 

@@ -139,6 +139,13 @@ jiku 2 language
 +       `#span` 是一个偏移模式的 `Span`（指向文本的字符偏移和长度），与词法单元流分开保存，因为一条诊断信息可能覆盖一个词法单元的一部分或多个词法单元；渲染器会把它重新应用到与之重叠的词法单元上。
 +       没有位置的诊断信息会被丢弃，并且编译器自身对同一位置重复消息的去重同样适用。
 
+@ 0 6 0 1ce6c5487bc562f31cf61258d31c7428
++   entry .Importance   诊断信息的严重程度：`Info`、`Warning` 或 `Error`
++       Harlequin 自己的枚举，与 anthology 的 `Compiler.Importance` 和 larceny 的同名，从而使 `harlequin.core` 不依赖 anthology。
++   entry #span   诊断信息所在的位置：指向被高亮文本的偏移模式 `Span`
++   entry #message   编译器的消息，以文本表示
++   entry #importance   `Info`、`Warning` 或 `Error`
+
 @ 0 8 0 0fc7b8237c300311024732bbba9e1e0b
 + entry .ScalaSyntaxPalette   每个着色类别对应一种颜色的调色板，用于在终端中渲染源代码
 +     `syntaxHighlighting` 渲染器作为 given 接受的类型：一个 `Form = Srgb` 的 iridescence `Palette`，经过细化，为每个 `SourceCode.Accent` 提供一种颜色——`scalaError`、`scalaNumber`、`scalaString`、`scalaTerm`、`scalaType`、`scalaKeyword`、`scalaSymbol`、`scalaParenthesis`、`scalaModifier` 和 `scalaComment`（用于 `Unparsed` 词法单元，以斜体渲染）——另外还有三种用于带行号渲染器的边栏：`margin` 作为其背景，`accented` 用于行号，`subdued` 用于分隔线和错误标记。

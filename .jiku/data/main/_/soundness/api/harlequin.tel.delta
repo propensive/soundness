@@ -100,6 +100,9 @@ jiku 2 release
 @ 0 1 0 086f5c3b76ed82f21efd21b3112b331c
 +       What `SourceCode#diagnostics` holds, at `Highlight.Depth.Typechecked` or `Highlight.Depth.Compiled`. The
 
+@ 0 1 0 0f61eabc48882e9d1faf732c5b3340d4
++       Harlequin's own enum, named as anthology's `Compiler.Importance` and larceny's are, so that
+
 @ 0 1 0 0c09f071c085eb0916fd818d19ef0810
 +     with `Form = Srgb`, refined with a color for each `SourceCode.Accent` — `scalaError`,
 

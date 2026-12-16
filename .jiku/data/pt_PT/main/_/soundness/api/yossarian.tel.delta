@@ -1,0 +1,27 @@
+jiku 2 language
+
+@ 0 5 0 0e331ff650b5f1ba15dc66803ea58098
++     A biblioteca é um único source set independente de plataforma, `yossarian.core`. `Pty` e
++     `Screen` são exportados para o módulo guarda-chuva `soundness`, e o estilo de uma célula é
++     `Pty.Style`. `Screen` e o estilo são declarados em `yossarian.internal`, onde o estilo é um
++     tipo opaco sobre um `Long`. O mesmo buffer `Screen`, com outro estilo de célula, sustenta as
++     interfaces de utilizador em texto do ultimatum.
+
+@ 0 1 0 01fd402561803d5e1bdfa5815df50bbc
++         O estado de um terminal novo tem o cursor em `Prim`, o `Pty.Style` predefinido, o foco ativo e todos
+
+@ 0 2 0 18bcaae284c510f70a89482ee4f69a4f
++         que o ecrã é o mesmo, qualquer que seja a divisão da saída.
++   entry #buffer   o ecrã: um `Screen[Pty.Style]` de grafemas, estilos e hyperlinks, célula por célula
+
+@ 0 1 0 0909ccb225a3a81306196435408a4c12
++     entry .apply   o estilo predefinido: branco sobre preto, com as duas cores marcadas como predefinições
+
+@ 0 7 0 049fb28abb30a0020b4bb113fe7c8e99
++         A classe `Screen[styling]`, genérica no estilo que cada célula guarda. A sua página no pacote
++         `yossarian` traz a descrição completa; os seus membros estão aqui.
++     entry .apply   um ecrã em branco com uma largura e uma altura, num estilo de branco dado, ou no `Pty.Style` predefinido
++         `Screen(width, height, blank)` preenche cada célula com um espaço no estilo `blank`, que
++         também é o estilo que uma célula esvaziada pelo deslocamento assume; ele precisa de um
++         `ClassTag` para o tipo do estilo. `Screen(width, height)` é o ecrã do emulador de
++         terminal, um `Screen[Pty.Style]` preenchido com o `Pty.Style` predefinido.

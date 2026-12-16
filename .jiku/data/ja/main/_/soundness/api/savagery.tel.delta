@@ -24,6 +24,8 @@ jiku 2 language
 
 % 0 1 0 1e2e637ec21b47330c1f2af10273408f
 
+% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
+
 @ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
 +   entry .Circle   半径の等しい `Ellipse`、すなわち `<circle>` を作る
 +     detail
@@ -62,3 +64,11 @@ jiku 2 language
 +     entry #offset   停止点がグラデーションのどこにあるか。`0.0` から `1.0` まで
 +     entry #color   色
 +     entry #chromatic   構築時にキャプチャした、色の型の `Chromatic` インスタンス
+
+% 0 1 0 031749472f72ae93052a180a7d46a2c3
+
+% 0 1 0 158513f4f1642e8501fc97d92efc7755
+
+@ 0 2 0 0fca1c8b7891541e1c5e252726916611
++   entry .Sweep   円弧の向き：`Clockwise` または `Counterclockwise`
++       `Stroke.ArcTo` と `Stroke.Arc` の sweep フラグ。`Clockwise` は SVG の sweep フラグ `1` である。

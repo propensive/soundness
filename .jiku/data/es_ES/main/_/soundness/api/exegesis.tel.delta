@@ -1,5 +1,16 @@
 jiku 2 language
 
+@ 0 8 0 062f4e0bcaa65c6208cd34d65369f575
++     El vocabulario del protocolo se modela con case classes y enums corrientes dentro de
++     `object Lsp` —`Lsp.Position`, `Lsp.Range`, `Lsp.Diagnostic`, `Lsp.Hover`,
++     `Lsp.CompletionList`, `Lsp.ServerCapabilities` y los demás—, cada uno con un códec JSON
++     derivado, de modo que un manejador recibe valores tipados y devuelve valores tipados y nunca
++     monta JSON a mano. La superficie de transmisión en sí son siete traits `@rpc` de
++     `Lsp.Protocol` (`Lifecycle`, `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace`
++     y `Resolve`), unidos en el trait `Lsp`; `Lsp.Dispatch` convierte cualquier implementación
++     suya en un despachador JSON-RPC, y `Lsp.Connection` contiene el proxy de cliente generado
++     para cada uno.
+
 @ 0 6 0 04ad430f0a7014f8084a3f992afc4040
 +     - `exegesis.core` — todo lo anterior: `Lsp`, los siete traits de transmisión, `Lsp.Sessional`,
 +       `rewrite` y `upstream`. Solo JVM (depende de `obligatory.json`, que no tiene compilación
@@ -16,6 +27,15 @@ jiku 2 language
 +     observador propio se liga como un `given` local y tiene prioridad sobre ellos.
 
 % 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
+
+@ 0 6 0 16610e24070048b71ea9da68ba52b6c3
++       `Lsp` son dos cosas que comparten nombre. Como **trait**, es la superficie de transmisión
++       completa del Language Server Protocol —la unión de los siete traits de `Lsp.Protocol`
++       (`Lifecycle`, `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace` y `Resolve`),
++       combinada con el `JsonRpc` de obligatory y fijando `#Origin` en `Lsp.Client`— que
++       implementa la sesión de `Lsp.listen` y sirve `Lsp.Dispatch`. Es posible una
++       implementación propia (`dispatcher` la enruta), pero la API de registro es la forma
++       prevista de construir un servidor.
 
 @ 0 7 0 19161085497950a9168c58ec73603692
 +         La salida estándar de un servidor es el canal de transmisión, así que no puede imprimir un
@@ -59,6 +79,23 @@ jiku 2 language
 +         por defecto habituales (sin versión, niveles `Info` y `Log`, sin traza detallada). Un
 +         cliente que *recibe* estos mensajes —el lector de `Lsp.Sessional`— despacha el mismo trait
 +         a un `Lsp.Listener`.
+
+@ 0 15 0 182c4384814885e402efc8dc492825f2
++     entry #Origin   el otro extremo de la conexión: `Lsp`
++     entry #lifecycle   el cliente generado para `Lsp.Protocol.Lifecycle`: inicialización, cierre y sincronización de documentos
++     entry #language   el cliente generado para `Lsp.Protocol.Language`: compleción, hover, definición y el resto
++     entry #navigation   el cliente generado para `Lsp.Protocol.Navigation`: declaración, plegado, enlaces, colores
++     entry #editing   el cliente generado para `Lsp.Protocol.Editing`: formateo por rango y al escribir, jerarquías
++     entry #advanced   el cliente generado para `Lsp.Protocol.Advanced`: tokens semánticos, inlay hints, diagnósticos
++     entry #workspace   el cliente generado para `Lsp.Protocol.Workspace`: símbolos, órdenes, operaciones con ficheros
++     entry #resolve   el cliente generado para `Lsp.Protocol.Resolve`: las peticiones `*/resolve`
++     entry #send   envía un mensaje exactamente como se da, sin acuñar ningún identificador ni esperar respuesta
++         La costura en bruto a través de la cual reenvía un proxy, de modo que los propios
++         identificadores del editor y los métodos que esta biblioteca no modela cruzan sin cambios.
++     entry #initialize   el handshake: envía `initialize` y devuelve las prestaciones del servidor
++         `initialize(root, name, version, folders, capabilities)`: todos opcionales; el cliente se
++         presenta como `soundness`, sin versión y sin prestaciones salvo que se le indique otra
++         cosa, y la respuesta del servidor es un `InitializeResult`. Se continúa con
 
 @ 0 15 0 12867fe52ac0190f1f1a07ac959cf159
 +         En el lado del cliente, las peticiones de `Connection` lanzan uno ante una respuesta de
@@ -150,3 +187,49 @@ jiku 2 language
 +     entry #Self   el sujeto: `Lsp.Server`
 +     entry #Result   lo que presta la sesión: `Lsp.Connection^`
 +     entry #session   abre el canal hacia un servidor, presta una conexión al bloque y la cierra después
+
+@ 0 44 0 1cd277d2484528701b7410d99573a1ba
++     entry .Lifecycle   el trait de transmisión de los métodos del ciclo de vida y de sincronización de documentos
++         Uno de los siete traits `@rpc` que, unidos en `Lsp`, forman la superficie de transmisión;
++         se separa para que `JsonRpc.serve` y `JsonRpc.proxy` de obligatory generen una clase de
++         tamaño manejable por cada trait. Declara `initialize`, `initialized`, `shutdown`, `exit`,
++         `textDocument/didOpen`, `textDocument/didChange`, `textDocument/didSave` y
++         `textDocument/didClose`, cada uno con los nombres y los tipos de parámetros propios del
++         protocolo (`textDocument: Lsp.TextDocumentIdentifier`, etc.). `Lsp.Connection#lifecycle` es
++         el cliente generado para él, y la sesión de `Lsp.listen` lo implementa. No se exporta al
++         paraguas `soundness`: se llega a él con `import exegesis.*`, y solo lo necesita un servidor
++         escrito a mano como un `Lsp` o un cliente que llama directamente a un método de
++         transmisión.
++         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
++         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
++         `textDocument/rename`, `textDocument/codeAction` y `textDocument/signatureHelp`. Véase
++         `Lifecycle` para saber por qué se divide la superficie; `Lsp.Connection#language` es su
++         cliente.
++     entry .Navigation   el trait de transmisión de la navegación, el plegado, los enlaces, las lenses y los colores
++         `textDocument/declaration`, `textDocument/typeDefinition`,
++         `textDocument/implementation`, `textDocument/documentHighlight`,
++         `textDocument/foldingRange`, `textDocument/selectionRange`, `textDocument/documentLink`,
++         `textDocument/codeLens`, `textDocument/documentColor` y
++         `textDocument/colorPresentation`. `Lsp.Connection#navigation` es su cliente.
++     entry .Editing   el trait de transmisión del formateo por rango y al escribir, la preparación del renombrado, los guardados y las jerarquías
++         `textDocument/rangeFormatting`, `textDocument/onTypeFormatting`,
++         `textDocument/prepareRename`, `textDocument/willSave`, `textDocument/willSaveWaitUntil`,
++         `textDocument/prepareCallHierarchy`, `callHierarchy/incomingCalls`,
++         `callHierarchy/outgoingCalls`, `textDocument/prepareTypeHierarchy`,
++         `typeHierarchy/supertypes` y `typeHierarchy/subtypes`. `Lsp.Connection#editing` es su
++         cliente.
++     entry .Advanced   el trait de transmisión de los tokens semánticos, los inlay hints, los valores en línea, los monikers y los diagnósticos bajo demanda
++         `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta`,
++         `textDocument/semanticTokens/range`, `textDocument/inlayHint`,
++         `textDocument/inlineValue`, `textDocument/linkedEditingRange`, `textDocument/moniker`
++         y `textDocument/diagnostic`. `Lsp.Connection#advanced` es su cliente.
++     entry .Workspace   el trait de transmisión de los símbolos del espacio de trabajo, las órdenes, la configuración y las operaciones con ficheros
++         `workspace/symbol`, `workspace/executeCommand`, `workspace/didChangeConfiguration`,
++         `workspace/didChangeWatchedFiles`, `workspace/didChangeWorkspaceFolders`, los seis métodos
++         `workspace/willCreateFiles`…`workspace/didDeleteFiles`, y `$/setTrace`.
++         `Lsp.Connection#workspace` es su cliente.
++     entry .Resolve   el trait de transmisión de las peticiones `*/resolve`
++         `completionItem/resolve`, `codeAction/resolve`, `codeLens/resolve`,
++         `documentLink/resolve`, `inlayHint/resolve` y `workspaceSymbol/resolve`. Cada uno toma el
++         propio elemento como sus `params`, no un objeto con campos con nombre, así que el parámetro
++         se marca con `@bare`. `Lsp.Connection#resolve` es su cliente.

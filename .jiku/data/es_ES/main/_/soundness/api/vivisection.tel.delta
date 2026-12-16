@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 1c611cda3ae473f20ac78e4b23644e6e
++     Un nombre *no* se exporta deliberadamente: `Variable`, una palabra demasiado general para
++     `soundness`. A una variable del depurador se llega como `vivisection.Variable`.
+
+@ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
++       `Variable` no se exporta a `soundness`, por ser una palabra demasiado general para él:
++       escribe `vivisection.Variable`.

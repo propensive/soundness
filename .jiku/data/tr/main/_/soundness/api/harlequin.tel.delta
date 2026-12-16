@@ -203,6 +203,14 @@ jiku 2 language
 +       tanılamalar atılır ve derleyicinin bir konumdaki yinelenen iletileri tekilleştirmesi
 +       geçerlidir.
 
+@ 0 6 0 1ce6c5487bc562f31cf61258d31c7428
++   entry .Importance   bir tanılamanın önem derecesi: `Info`, `Warning` ya da `Error`
++       Harlequin'in kendi enum'ı; anthology'nin ve larceny'nin `Compiler.Importance` türleri gibi adlandırılmıştır, böylece
++       `harlequin.core` anthology'ye bağımlı olmaz.
++   entry #span   tanılamanın konumu: vurgulanan metin içine ofset kipinde bir `Span`
++   entry #message   derleyicinin iletisi, metin olarak
++   entry #importance   `Info`, `Warning` ya da `Error`
+
 @ 0 3 0 13acc4733d152af60c2c966c65085171
 + entry .ScalaSyntaxPalette   kaynağı terminalde işlemek için vurgu başına bir renk içeren bir palet
 +     `syntaxHighlighting` işleyicilerinin given olarak aldığı tür: her `SourceCode.Accent` için bir renkle

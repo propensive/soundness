@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 08145b27715a2bdb0649bde023f147ae
++       *Temat* to to, *czego* wartość dotyczy: tag elementu HTML (`Html of "br"`), właściwość
++       odczytywana przez instancję `ambience.System.Property`, zdarzenie opisywane przez `Recurrent`,
++       pole, na którym znaleziono instancję `Annotated`. To składowa dla literału lub typu
++       fantomowego, który klasyfikuje wartość, nie będąc w niej zawartym.
++   entry #Topic   czego dotyczy wartość: tag, nazwa, klasyfikacja

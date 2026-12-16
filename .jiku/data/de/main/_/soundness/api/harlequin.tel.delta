@@ -217,6 +217,14 @@ jiku 2 language
 +       überlappt. Diagnosen ohne Position werden verworfen, und die eigene Deduplizierung des
 +       Compilers für wiederholte Meldungen an einer Position gilt.
 
+@ 0 6 0 1ce6c5487bc562f31cf61258d31c7428
++   entry .Importance   der Schweregrad einer Diagnose: `Info`, `Warning` oder `Error`
++       Harlequins eigene Aufzählung, so benannt wie die `Compiler.Importance` von anthology und die von
++       larceny, sodass `harlequin.core` nicht von anthology abhängt.
++   entry #span   wo die Diagnose ist: eine `Span` im Offset-Modus in den hervorgehobenen Text
++   entry #message   die Meldung des Compilers, als Text
++   entry #importance   `Info`, `Warning` oder `Error`
+
 @ 0 8 0 0fc7b8237c300311024732bbba9e1e0b
 + entry .ScalaSyntaxPalette   eine Palette mit einer Farbe pro Akzent, zum Rendern von Quelltext im Terminal
 +     Der Typ, den die `syntaxHighlighting`-Renderer als Given entgegennehmen: eine

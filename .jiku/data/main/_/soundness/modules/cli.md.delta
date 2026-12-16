@@ -1,0 +1,9 @@
+jiku 2 release
+
+@ 0 1 0 014939bd92b87a48045f70794394263b
++ environment variable means, or an example invocation, are added through a `Manpages.Manual`:
+
+@ 0 3 0 04089cdbc65d404b09755471e6309584
++ val manual = Manpages.Manual
++   ( environment  = List(Manpages.Manual.EnvironmentVariable(t"MYAPP_HOME", t"the home directory")),
++     examples     = List(Manpages.Manual.Example(t"build with four jobs", t"mytool build --jobs 4")) )

@@ -31,6 +31,12 @@ jiku 2 language
 +       它需要一个 `Tactic[Parse.Error]`，在输入格式错误时抛出，并附带故障所在的行和列；还需要一个 `PositionTracking`：当 `parsing.trackPositions` 在作用域内时，会记录每个值的位置供 `locate` 使用；默认情况下什么都不记录，也没有任何开销。
 +       单个内存数据块就地解析；流则在到达时逐步解析。
 
+@ 0 7 0 11deb900111295530d229cbf1567433d
++         谓词比原始种类更细：`.isLong` 和 `.isDouble` 区分两种数值表示，`.isBcd` 和 `.isSmallBcd` 区分两种打包表示，`.isNumber` 涵盖全部四种。
++         对种类错误的节点，访问器抛出 `Json.Error(NotType(found, expected))`，对缺失的节点抛出 `Absent`。
++         `Json.Ast` 也是 zephyrine 的一个 `Parse.Format`，这为它提供了每个解析错误都携带的 `Position` 和 `Issue` 类型。
++         `.parse` 中的底层解析器从字节构建树；普通的读取则经由 `read[Json]`。
+
 @ 0 24 0 0e20afccdb1e5606069605c813290281
 +     entry .name   格式的名称，`JSON`
 +     entry .apply   把已经是树的表示形式的原始值包装为 `Ast`
@@ -53,6 +59,20 @@ jiku 2 language
 +     entry .inspectable   节点的调试渲染：其紧凑文本，标记为 `ᵃˢᵗ`
 +         用于把裸节点与包装它的 `Json` 文档区分开。
 +     entry .Out   `Json.Printable` 或序列化器写入的写入器：文本或 UTF-8 字节
+
+@ 0 19 0 0dec0475578d5c3b1aabd0d10af78d49
++           JSON 的 `Parse.Format.Position`：`#line` 和 `#column` 从 1 开始；`#span` 是从 0 开始的范围。
++           `Parse.Error` 携带一个表示故障位置的 `Position`，`json.locate(pointer)` 为跟踪位置的文档中的值返回一个，覆盖整个值。
++       entry #line   从 1 开始的行号
++       entry #column   从 1 开始的列号
++       entry #offset   从输入开头算起的字符偏移量（如果已知）
++       entry #length   值的文本长度（如果已知）
++       entry #describe   位置的文本形式：`line 2, column 3`
++       entry #span   值的从 0 开始的跨度
++     entry .Issue   JSON 文本可能出现的问题：`Parse.Error` 携带的原因
++         每个分支都通过 `#describe` 给出一条消息：`EmptyInput`（_the input was empty_）、`UnexpectedChar`、`ExpectedTrue`、`ExpectedFalse`、`ExpectedNull`、`ExpectedSomeValue`、`ExpectedColon`、`InvalidWhitespace`、`ExpectedString`、`ExpectedHexDigit`、`PrematureEnd`（_the content ended prematurely_）、`NumberHasLeadingZero`、`SpuriousContent`（完整的值之后还有内容）、`LeadingDecimalPoint`、`NotEscaped`、`IncorrectEscape`、`MultipleDecimalPoints` 和 `ExpectedDigit`。
++         有四个只出现在直接解析路径上，因为在那里有类型的读取器知道自己期望什么：`ExpectedNumber`、`ExpectedBoolean`、`ExpectedObject` 和 `ExpectedArray`。
++     entry .AsciiByte   词法分析器匹配的字节常量
 
 @ 0 1 0 133ecde0714c2a81109e0ff0282ff1b5
 +   entry .NumberMode   对解析器快速路径而言过长的 JSON 数字如何处理

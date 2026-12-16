@@ -21,7 +21,7 @@ jiku 2 language
 +     kachelt. Eine `Tui.Reading`-Zelle, der aus einer Hintergrundaufgabe zugewiesen wird,
 +     zeichnet die Anzeige neu, die sie darstellt.
 
-@ 0 20 0 10296126a38f045611b5ee4af5d2ea42
+@ 0 20 0 1842c20067f323860ad272742e2d53e7
 +     - `ultimatum.core` — das Layoutmodell (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`,
 +       `Tui.Arrangement`, `Tui.Frame`, `Tui.Placement`, `Tui.Region`), die DSL (`panel`,
 +       `editor`, `menu`, `scrolling`, `stack`, `strip`, `grid`, `border`), die Treiber
@@ -38,7 +38,7 @@ jiku 2 language
 +       `Tui.Reading`-Zelle und gezeigt mit `gauge` in einem Layout, mit `whilst` am Cursor für
 +       die Dauer eines Blocks oder mit `gaugeLine`/`gaugeRows` als ein Frame aus Text. Das
 +       Design wird durch das `Gaugeable`-given im Geltungsbereich gewählt, die Farben durch
-+       eine `GaugePalette` und das Zeichenrepertoire durch `Gauging`, jeweils ein
++       eine `Gaugeable.Palette` und das Zeichenrepertoire durch `Gauging`, jeweils ein
 +       unabhängiger Import; es hängt für Dauern und Bytemengen von `aviation` und
 +       `quantitative` ab, weshalb es eine eigene Komponente ist.
 +     - `ultimatum.tables` — `TableFixture` und `tabular`, eine escritoire-`Tabulation` als
@@ -265,6 +265,85 @@ jiku 2 language
 +         gerenderten Block fortfährt, wie nach einem abgeschickten Prompt. Unter
 +         `Anchoring.Fullscreen` verlässt es außerdem den alternativen Bildschirmpuffer und
 +         stellt wieder her, was vorher dort stand.
+
+% 0 1 0 0af6caa2f7c1f7f2191434f88444f7dc
+
+@ 0 9 0 16b3546e128e27f8195cd5df29b4e5b8
++         Die Engine hinter den `meters`-givens, nach `Meter` geschlüsselt. Ein Messwert ist kein
++         Fortschritt — er kann fallen wie steigen —, daher markieren diese Designs die Skala
++         und färben den Messwert danach, wo er auf ihr liegt, über `Gaugeable.Palette#severity`.
++         `Battery` sind gekappte Zellen mit einem Polknopf, die sich röten, wenn sie sich
++         *leeren*; `Thermometer` eine fünfzeilige Säule, von unten gelesen, mit einer Kugel
++         darunter; `Needle` ein Strich, der entlang einer markierten Skala wandert, ohne dass
++         dahinter etwas gefüllt wird; `Bullet` ein Messwert über einer qualitativen Spur, deren
++         schattierte Bänder sagen, was als niedrig, mittel und hoch gilt; `Column` eine
++         einzelne Zelle, deren Blockhöhe der Messwert ist; und `Ascii` die Form `[####----]`.
++         Sie unterscheiden sich in der Höhe wie in der Breite, weshalb `Meter` kein
++         Standarddesign hat.
+
+@ 0 5 0 194dd87aaf7f8eb905fab66e7211b3f2
++         `Gradient(stop1, stop2, …)` baut einen Verlauf aus gleichmäßig verteilten Stufen, und
++         `gradient(0.3)` interpoliert zwischen den beiden Stufen zu beiden Seiten dieser
++         Position, Kanal für Kanal in sRGB. Eine wiederholte Stufe macht diesen Teil des
++         Verlaufs flach, und so hält `Gaugeable.Palette#severity` eine Farbe über die ganze untere
++         Hälfte, bevor sie zu steigen beginnt. Ein Verlauf mit einer Stufe liefert überall diese
++         Stufe, ein leerer Schwarz.
+
+% 0 1 0 0f477d8720658f440f5554f06ff5b1d6
+
+@ 0 5 0 0b3ee1919fd7d31a064afd2472a55592
++         Messpunkte werden auf ihren eigenen Bereich skaliert, sofern `#scaled` Boden und Decke
++         nicht festlegt, und eine Sparkline, die schmaler als ihre Reihe ist, wird durch
++         `.decimate` *dezimiert* — jede Zelle zeigt das Maximum der Messpunkte, die sie abdeckt
++         —, nie abgeschnitten, da eine abgeschnittene Sparkline nur die ältesten Messpunkte
++         zeigen würde und dabei wie die ganze Reihe aussähe. Jede Zelle wird über
++         `Gaugeable.Palette#lengthwise` nach ihrer Höhe eingefärbt.
+
+@ 0 7 0 112097145e632a210b9a06dd804b982e
++         Ein Vokabular dient für eine einzellige Statusmarkierung, einen `Step` in einer
++         Checkliste und eine Farbabfrage in einer Palette (`Gaugeable.Palette#colorOf`). Als
++         eigenständiger Status wird ein `Standing` als einzelne Glyphe über ein
++         `Standing.Marks`-Design gezeichnet: Der Standard des Begleitobjekts ist
++         `standings.tickStanding` (`✓ ✗ ! ‑ ⠋ ·`), und das Paket `standings` hat kräftigere,
++         eckige, ASCII- und Wortformen, per Name importiert. Jedes Design trägt den Ausgang in
++         seiner *Glyphe* und nicht nur in seiner Farbe, sodass er ein monochromes Terminal,
++         einen umgeleiteten Stream und einen Leser übersteht, der Rot nicht von Grün
++         unterscheiden kann.
+
+@ 0 22 0 02c8559d366048610b7f30ed95f6fe4f
++       entry #succeeded   die Glyphe für `Standing.Succeeded`
++       entry #failed   die Glyphe für `Standing.Failed`
++       entry #warned   die Glyphe für `Standing.Warned`
++       entry #skipped   die Glyphe für `Standing.Skipped`
++       entry #running   die Glyphe für `Standing.Running`
++       entry #pending   die Glyphe für `Standing.Pending`
++       entry #columns   die Breite jeder Glyphe dieses Satzes
++       entry #repertoire   die am wenigsten gewagten `Gaugeable.Glyphs`, die diese Markierungen zeichnen können
++       entry #narrower   die Markierungen, auf die zurückgefallen wird, wenn diese nicht passen oder nicht zulässig sind
++       entry #apply   die Glyphe für einen Ausgang
++       entry #fit   die ersten Markierungen der Rückfallkette, die in eine Breite passen und zulässig sind, falls es welche gibt
++       entry #leastColumns   die schmalste Breite der Kette
++       entry #draw   ein Ausgang als eingefärbte Glyphe, auf eine Breite aufgefüllt
++           Die Farbe ist `Gaugeable.Palette#colorOf` für den Ausgang; eine Breite, in die keine
++           Markierungen der Kette passen, ergibt eine leere Zeile.
++       entry #gaugeable   diese Markierungen als `Standing is Gaugeable`, unelastisch und einzeilig
++     entry .gaugeable   das Standarddesign, `standings.tickStanding`: das nahezu universelle Häkchen und Kreuz
++   entry .Step   eine benannte Stufe eines mehrstufigen Prozesses, mit ihrem Ausgang und einer optionalen Notiz
++       `Step(name, standing, detail = Unset)`. Eine Folge von Schritten ist eine schlichte
++       `Sequence[Step]`, die die `processions`-givens als Checkliste, Breadcrumb, Perlenkette,
++       nummerierte Position oder Band zeichnen. Das `detail` (ein Fehler, ein Artefakt, eine
++       Dauer) wird für ein Design mitgeführt, das Platz hat, es neben dem Schritt zu zeigen.
+
+@ 0 9 0 1c95da4d3aae3865108bc05076f8f1fc
++     entry #write   eine Dauer in Sekunden als Text, in diesem Stil
++     entry #columns   die Zellen, die die geschriebene Dauer einnimmt
++     entry #elapsed   dieser Stil als `Duration is Gaugeable`, in der Rolle `muted` der Palette gezeichnet
++         Verstrichene Zeit ist Referenzmaterial, keine Warnung. Unelastisch und einzeilig.
++     entry #countdown   dieser Stil als `Countdown is Gaugeable`, optional rot werdend, während die Zeit abläuft
++         `countdown(urgent)`: Mit `urgent` wird die Zahl über die letzte Minute rückwärts nach
++         `Gaugeable.Palette#severity` eingefärbt, sodass sie die Warnfarbe durchläuft und sich rot
++         färbt, wenn sie sich null nähert; ohne wird sie in der Rolle `caption` gezeichnet.
++   entry .Transfer   übertragene Bytes gegenüber zu übertragenden Bytes, mit der dafür benötigten Zeit
 
 @ 0 8 0 0e27e30c3d341c560b018f42fbe186fa
 +   entry .BorderStyle   die sechs Glyphen, mit denen ein `border` zeichnet: zwei Linien und vier Ecken
@@ -673,6 +752,8 @@ jiku 2 language
 
 % 0 1 0 122710a8b4c687a10394208dce6b5108
 
+% 1 1 0 03c9fd16b34b043e1d5a3ed6b9a3a041
+
 @ 0 14 0 03a6db1440168c6f05e8b50982779125
 +         Der Adapter, durch den eine Anzeige zu einem Teilfenster wird, das das Layout
 +         beherbergen kann, gebaut von `gauge` und selten direkt genannt:
@@ -690,3 +771,189 @@ jiku 2 language
 +         statt etwas Kaputtes; Zeilen jenseits der Höhe der Zeichenfläche werden abgeschnitten.
 +     entry #period   die Animationsperiode des Designs, sodass das Formular einen Timer für alle seine Anzeigen stellen kann
 +   entry .Row   eine Basisklasse für ein Design, das genau eine Zeile belegt
+
+@ 0 1 0 0d364b43d166a2911009430167128755
++   entry .Palette   die Farben, mit denen eine Anzeige zeichnet, nach Rolle statt nach Farbton benannt
+
+% 1 1 0 0ad889e695d6be5207f166cd611355d0
+
+@ 0 5 0 037e5adf4841f70f0d8d4a92762e61a7
++         Eine `Gaugeable.Palette` benennt ihre Farben nach der Rolle, die jede spielt — `#track`,
++         `#fill`, `#leadingEdge`, `#caption`, `#muted`, `#success`, `#warning` und `#danger`, mit
++         `background` und `foreground` aus `Palette` —, sodass ein Design unter jeder Palette
++         dargestellt wird und eine Palette jedem Design dient. Zehn werden im Paket `palettes`
++         mitgeliefert und per Name importiert; ohne Import wählt `.adaptive` eine anhand dessen,
++         was das Terminal meldet.
+
+% 2 2 0 1a4770dc064b548a0b2946a1a19eec5c
+
+% 4 1 0 18ad3415970667350e5bb0b6f9540967
+
+% 0 1 0 1bad3cd5392c95a00e482d11421ad517
+
+% 0 1 0 07be90a5addcf48f04c6a27a466f6457
+
+% 1 1 0 092fc31d31473e7a010296cf26514f3c
+
+@ 0 4 0 1449a01cf8e3bc180df2c932e98d8fff
++         Aus den Rollen leiten sich zwei Verläufe ab: `#lengthwise`, die Füllung, entlang der Länge
++         eines Balkens interpoliert, und `#severity`, die Füllung als Funktion des Werts einer
++         Messung, wie sie eine Batterie- oder Lastanzeige verwendet. Eine eigene Palette
++         implementiert die acht Rollenfarben (und die beiden aus `Palette`) und darf jeden der
++         beiden Verläufe überschreiben.
+
+@ 0 2 0 1a8d7a8a687672b60a845fa968c56110
++         Sie ist ein echter Trait statt einer strukturellen Verfeinerung von `Palette`, da die
++         Auswahl struktureller Member über Reflexion zur Laufzeit läuft, die Scala Native nicht
++         hat.
+
+% 0 1 0 074a99d48e999c640e5b5222317375d7
+
+% 0 1 0 00517f6e3c75b52605e871e4209417cd
+
+@ 0 30 0 0bba0770a6870ac415eda2f4513b519f
++     entry .adaptive   die Palette ohne Import, gewählt nach der Farbtiefe des Terminals
++         Ein given im Begleitobjekt, das eine `Termcap` im Geltungsbereich braucht: Ein Terminal,
++         das keine Farbe oder acht indizierte Farben meldet, erhält
++         `palettes.monochromeGaugePalette`, sechzehn Farben oder der 4-stufige Würfel
++         `palettes.ansiSixteenGaugePalette` und der 6-stufige Würfel oder True Color
++         `palettes.slateGaugePalette`. Jedes `import palettes.…` hat Vorrang davor, weil ein
++         lexikalisch gültiges given eines im Begleitobjekt schlägt; wer eine Palette nennt, hat
++         erklärt, dass er weiß, was sein Terminal kann.
++     entry #Form   die Farbform, in der jede Rolle angegeben wird: `Srgb`
++     entry #track   der ungefüllte Teil eines Balkens, die hohlen Punkte, die Schiene, auf der eine Nadel läuft
++     entry #fill   der gefüllte Teil eines Balkens und die Glyphe eines Spinners
++     entry #leadingEdge   die Spitze eines Pfeilbalkens, der Kopf einer Markierung und der laufende Schritt
++         Heller als `#fill`, sodass ein Balken selbst in einem stillen Screenshot bewegt wirkt.
++         Die teilweise gefüllte Grenzzelle eines glatten Balkens wird in `#fill` gezeichnet (oder
++         bei einem Verlaufsdesign in `#lengthwise` an ihrer Position), sodass sie zu den vollen
++         Zellen links von ihr passt; nur ein `Tui.Bar.Glyphs#tip` nimmt diese Farbe an.
++     entry #caption   Beschriftungen, Bildunterschriften und Zahlen
++     entry #muted   vorhanden, aber nicht konkurrierend: abgeschlossene Schritte, verstrichene Zeiten, Einheiten, eine Rate
++     entry #success   ein erfolgreicher Schritt und das ruhige Ende des Schweregrad-Verlaufs
++     entry #warning   ein Schritt mit Warnung und die Mitte des Schweregrad-Verlaufs
++     entry #danger   ein fehlgeschlagener Schritt und das ferne Ende des Schweregrad-Verlaufs
++     entry #lengthwise   die Füllung, entlang der Länge eines Balkens interpoliert, als `Gradient`
++         Position 0 ist der linke Rand und 1 der rechte. Nur ein Verlaufsdesign
++         (`bars.gradientBar`, die Zellen einer Sparkline, eine einzellige Schattierung) fragt ihn
++         ab; der Standard ist der Verlauf mit zwei Stufen von `#fill` nach `#leadingEdge`.
++     entry #severity   die Füllung als Funktion des Werts einer Messung, von `success` über `warning` bis `danger`
++         Über die untere Hälfte bei `#success` gehalten, dann über `#warning` zu `#danger`
++         ansteigend: `Tui.Gradient(success, success, warning, danger)`. Eine Batterie liest ihn
++         rückwärts, da eine Batterie beim Entleeren rot wird, und ein dringender Countdown liest
++         ihn über seine letzte Minute.
++     entry #steps   ein Hintergrund pro Schritt eines Bands, entlang des Längsverlaufs verteilt
++         `steps(count)` tastet `#lengthwise` an `count` gleichmäßig verteilten Positionen ab, für
+
+% 0 1 0 1ac467d36895e41002786ad633416c99
+
+@ 0 3 0 1084c0a5c7ce0e8b194fcff0d4cce8e3
++     entry #colorOf   die Farbe, in der ein `Standing` gezeichnet wird
++         `Succeeded` ist `#success`, `Failed` `#danger`, `Warned` `#warning`, `Skipped` `#muted`,
++         `Pending` `#track` und `Running` `#leadingEdge`.
+
+@ 0 5 0 05bf4a136d3030fb0e86b4ffa25f0ace
++       Jedes Design-given nimmt ein `Gauging`, von `.assembled` aus drei getrennt importierbaren
++       givens zusammengesetzt — einer `Gaugeable.Palette`, einem `Gaugeable.Glyphs` und einem
++       `Text is Measurable` —, sodass ein Aufrufer jede einzelne Achse (die Farben, die Zeichen,
++       die Breitenmetrik) überschreiben kann, ohne die anderen beiden zu nennen. Das Design
++       erfasst es dort, wo sein given herbeigerufen wird, sodass die Importe des Benutzers an der
++       Zeile, die die Anzeige baut, über ihr Aussehen entscheiden.
+
+% 1 1 0 03d22dd74d1ba66e1d46f9e093cb67e4
+
+@ 0 19 0 09302da2d615b72401e22cb0e0810fb2
++   entry .assembled   das given, das ein `Gauging` aus Palette, Glyphen und Metrik im Geltungsbereich baut
++       Ohne Import im impliziten Geltungsbereich. Es braucht eine `Gaugeable.Palette` (das given
++       `adaptive` des Begleitobjekts, aus der `Termcap` im Geltungsbereich, sofern keine aus
++       `palettes` importiert ist), ein `Gaugeable.Glyphs` (standardmäßig `Unicode`) und ein
++       `Text is Measurable` (per Name importiert, etwa `textMetrics.uniformMetric` oder
++       `textMetrics.eastAsianScripts`).
++   entry #palette   die Farben, in denen gezeichnet wird
++   entry #glyphs   das Repertoire, das die Designs verwenden dürfen
++   entry #metric   wie die Breite eines Texts in Zellen gemessen wird
++   entry #tint   färbt den Vordergrund eines Fragments aus der Palette
++       `tint(color)(text)` verpackt das `Teletype` in `Fg(color)`. Dass jede Farbe hier
++       hindurchläuft, bedeutet, dass ein Design selbst keine Escape-Sequenz schreibt.
++   entry #wash   färbt den Hintergrund eines Fragments
++       `wash(color)(text)` verpackt das `Teletype` in `Bg(color)`; ein Balken, dessen Spur als
++       Leerzeichen gezeichnet wird, zeigt die Spur auf diese Weise als Hintergrund.
++   entry #permits   ob ein verlangtes Repertoire unter dem im Geltungsbereich verfügbar ist
++       Die Repertoires sind verschachtelt: `Ascii` ist immer erlaubt, `Unicode`, wann immer der
++       Geltungsbereich nicht `Ascii` ist, `Braille` unter `Braille` oder `Emoji` und `Emoji` nur
++       unter `Emoji`. Ein Design fragt dies ab, um seine beste verfügbare Darstellung zu wählen
++       oder seiner Rückfallkette zu folgen.
++   entry #cells   die Anzeigebreite eines Texts in Zellen, unter der Metrik im Geltungsbereich
+
+@ 0 36 0 0b2648c776f0b6e900a220e0a91b0797
++   entry .smoothBar   der Standard: volle Blöcke mit einer Grenzzelle in Achtelbreite, `█████▌    `
++       Die Grenzzelle ist eine von `▏▎▍▌▋▊▉`, sodass der Rand des Balkens jeweils um ein Achtel
++       einer Zelle vorrückt; die Spur ist ein Leerzeichen, als Hintergrund in der Farbe `track`
++       der Palette gezeigt.
++   entry .blockBar   volle Blöcke über einer `░`-Spur, Zelle für Zelle fortschreitend: `████░░░░`
++   entry .shadedBar   volle Blöcke mit einer `░▒▓`-Grenzzelle über einer Spur aus Leerzeichen
++   entry .risingBar   die Grenzzelle steigt, statt breiter zu werden: `▁▂▃▄▅▆▇`, dann `█`
++       Eine andere Lesart desselben Anteils, und die richtige, wenn der Balken kurz ist.
++   entry .fineBar   eine fette Linie `━` mit einer `╸`-Grenze, über einer Linie gleicher Stärke in der Spurfarbe
++   entry .dotBar   `●` über einer `·`-Spur, Zelle für Zelle fortschreitend
++   entry .railBar   eine fette Linie `━` mit einer `╸`-Grenze, über einer dünnen Linie `─`
++   entry .squareBar   `■` über einer `□`-Spur, Zelle für Zelle fortschreitend
++   entry .brailleBar   Braille-Zellen, die sich Punkt für Punkt füllen, `⣿` über einer `⣀`-Spur
++       Ihre Grenzzelle hat sieben Stufen (`⡀⡄⡆⡇⣇⣧⣷`), wie die des glatten Balkens, im
++       Braille-Repertoire.
++   entry .capsuleBar   der glatte Balken zwischen den Kappen `▕` und `▏`, über einer `░`-Spur
++       Die Kappen markieren die Ausdehnung, sodass ein teilweise gefüllter Balken in einer
++       breiten Spalte immer noch als Anteil von etwas lesbar ist; sie sind die ersten Zellen,
++       die aufgegeben werden, wenn die Spalte schmaler wird.
++   entry .asciiBar   `[####----]`: Sieben-Bit, mit Kappen
++       Unter acht Zellen fallen die Kappen weg, und er füllt sich trotzdem: `###---` bei sechs.
++   entry .equalsBar   `[====    ]`: Sieben-Bit, mit Kappen und einer Spur aus Leerzeichen
++   entry .arrowheadBar   das klassische `[===>    ]`, mit der Spitze am Kopf der Füllung
++       Die Pfeilspitze ist ein `Tui.Bar.Glyphs#tip` statt einer Teilzelle: Sie markiert bei
++       jedem Zwischenwert, wie weit die Füllung reicht, gezeichnet in der Farbe `leadingEdge`
++       der Palette, und fehlt nur, wenn der Balken leer oder voll ist.
++   entry .gradientBar   der glatte Balken, jede Zelle nach ihrer Position entlang des Balkens gefärbt
++       Die Füllfarbe wird pro Zelle aus `Gaugeable.Palette#lengthwise` genommen, sodass der Balken
++       einen Verlauf entlang seiner Länge trägt statt einer einzigen flachen Farbe.
++   entry .segmentedBar   zwanzig Punkte, `▰` leuchtend und `▱` hohl, ohne Lücke dazwischen
++       Gröber als ein glatter Balken, aber auf einen Blick lesbar und abzählbar. In einer
++       schmaleren Spalte werden weniger Punkte gezeichnet statt abgeschnitten.
++   entry .pipBar   zehn Punkte, `●` leuchtend und `○` hohl, durch Leerzeichen getrennt
++   entry .markerBar   ein `◆`-Kopf, der entlang einer `─`-Schiene läuft, ohne Füllung dahinter
++       Eine Position statt einer Menge, für etwas, das vor- und zurückspult.
++   entry .percentageBar   die Zahl allein, rechtsbündig: `  7%`, `100%`
++       Für eine Spalte ohne Platz für etwas anderes und das Design, zu dem jeder andere Balken
++       unter vier Zellen herabgestuft wird. Vier Zellen sind seine bevorzugte Breite.
+
+@ 0 5 0 1015f70b81f962161d8e6eb4a88b8117
++       Eine Messanzeige ist ein Messwert auf einer begrenzten Skala, der fallen wie steigen kann,
++       daher markieren diese Designs die Skala und färben den Messwert danach, wo er auf ihr
++       liegt, über `Gaugeable.Palette#severity`. `Tui.Meter` hat kein Standarddesign: Eine Batterie,
++       ein Thermometer und ein Bullet-Chart sind nicht austauschbar, und zwei davon sind nicht
++       einmal gleich hoch, daher wird immer eines per Name importiert.
+
+@ 0 12 0 14995d0591d7af1312af7067f6c3d372
++   entry .checklistProcession   eine Zeile pro Schritt, je nach Stand mit `✓ ✗ ! ‑ ·` markiert, wobei sich der Marker des laufenden Schritts dreht
++       Mindestens drei Zellen, so hoch wie die Folge; ihre Periode von 80 ms animiert den
++       Braille-Marker des laufenden Schritts (`-\|/` unter ASCII). Erfolgreiche und übersprungene
++       Schritte werden zur Farbe `muted` der Palette abgeblendet.
++   entry .breadcrumbProcession   die Schrittnamen in einer Zeile, durch `›` verbunden, ausstehende Schritte zur Spurfarbe abgeblendet
++   entry .beadProcession   eine Kette mit einer Perle pro Schritt (`○` ausstehend, `◐` laufend, `●` fertig), durch `━` verbunden
++       Fest auf `2n - 1` Zellen für `n` Schritte; animiert mit 80 ms.
++   entry .numberedProcession   `[2/3] compile`: wie viele Schritte begonnen haben, und der Name des laufenden Schritts
++   entry .ribbonProcession   ein Powerline-Band aus farbigen Segmenten, eines pro Schritt
++       Die Hintergründe stammen aus `Gaugeable.Palette#steps`. Ohne gepatchte Schrift erscheint es als
++       Tofu, und kein `Termcap` kann sagen, ob eine installiert ist, daher muss es ausdrücklich
++       gewählt werden und ist nie ein Standard.
+
+@ 0 7 0 1fab4b7872790b1d052706d47dbe2de4
++       In welchen Farben eine Anzeige zeichnet, ist eine Achse, die völlig unabhängig davon ist,
++       welches Design sie verwendet, sodass der Wechsel von beidem ein Import ist und keiner den
++       anderen stört. Ohne Import wählt `Gaugeable.Palette.adaptive` `monochromeGaugePalette`,
++       `ansiSixteenGaugePalette` oder `slateGaugePalette` nach der vom Terminal gemeldeten
++       Farbtiefe; wer eine benennt, sichert zu, dass er weiß, was sein Terminal tut. Die Member
++       tragen das Suffix `GaugePalette`, weil dieser Block mit dem `palettes`-Block des Umbrellas
++       aus `iridescence` verschmilzt, sodass jeder Name im gesamten `soundness` eindeutig sein
++       muss.
+
+% 1 1 0 19eb51492073551407c184c9a3211769

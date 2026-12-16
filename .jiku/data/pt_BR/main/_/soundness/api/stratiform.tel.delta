@@ -278,6 +278,209 @@ jiku 2 language
 +         Não há entrada para a qual apontar, então o erro não carrega trecho, como acontece com
 +         um ponteiro não resolvível no caminho da árvore.
 
+@ 0 11 0 1285968c458c53bc12094a975bfc05d2
++ entry .bintel   um documento, elemento ou valor como bytes de corpo BinTEL, guiado por um schema
++     Três extensões. `tel.bintel(schema)` atribui tipos ao documento em relação ao schema
++     (`Tel.Type.assign`) e codifica o resultado; `element.bintel(schema)` codifica um
++     `Tel.Element` já tipado; e `value.bintel`, para um valor com um `Tel.Encodable` e um
++     `Tels.Schematic`, o codifica sob o schema derivado do seu tipo, com um nome interno que um
++     corpo BinTEL nunca incorpora, de modo que um decodificador que deriva o schema do mesmo tipo
++     concorda com o layout. Cada uma tem uma sobrecarga que recebe `Tel.Codec.Bindings`, que
++     escreve um escalar com uma codificação declarada como os bytes do seu codec. O corpo é
++     apenas a raiz do documento do TEL §7.1 — sem número mágico, sem assinatura —, e é isso que
++     `valueHash` usa para o hash; `bintelDocument` e `Bintel.frame` o tornam um documento que se
++     enquadra sozinho. Lança `Tel.Error` para um documento que não está conforme e `Bintel.Error`
++     para uma falha de codificação.
+
+@ 0 4 0 04968c3fa30854d8159e82c7bd88690e
++       O mixin `Tels2` contribui com os givens `Tels.Schematic` pelos quais um tipo deriva seu
++       schema — `text`, `int`, `optional`, `list`, `map`, `schematic`, … — e com o método
++       `tels`, que os monta em um schema. `Tels` os herda, de modo que estão no escopo
++       implícito do companheiro e um schema derivado não precisa de nenhum import além de
+
+% 0 1 0 16752046cd6f9b15143fdc8405f0bcdd
+
+@ 0 1 0 0c99a83604d70a3e04da14b7c3a1975d
++   entry .Schematic   o refinamento TEL de `Schematic`: o schema de um tipo com polaridade e definições no nível do campo
+
+% 1 1 0 19a6396ba4717ba8103bc49487cc92c7
+
+@ 0 11 0 04079b00e04b8f1314130969c5c14c72
++         `Schematic over Tels.Type` diz como o schema de um tipo é representado; `Tels.Schematic`
++         acrescenta o que o TEL registra no campo e não no tipo — `#polarity` e `#repeatable`,
++         de modo que um campo `Optional` seja `Loose` e um campo `List` seja repetível — e aquilo
++         com que um tipo contribui para o espaço de nomes do schema: suas `#identities`, as
++         `#definitions` e `#layers` que ele e os tipos que ele referencia declaram, e o
++         `#fieldType` com que um membro do seu tipo é declarado (uma referência ao seu registro,
++         no caso de um produto, já que um schema dá nome a definições e nunca aninha structs).
++         `Tels.tels` coleta isso a partir da instância do tipo raiz; os givens no companheiro
++         `Tels` (`Tels.text`, `Tels.optional`, `Tels.list`, `Tels.schematic`, …) fornecem as
++         instâncias, e um tipo pode escrever uma à mão, `() => Tels.Scalar(Array(t"identifier"))`,
++         para restringir como é derivado.
+
+@ 0 5 0 16285687c939232a1a16c22f1689f517
++         As definições recebem nomes pela `.Naming` do companheiro, com chave na `.Identity` de
++         um tipo e não no seu nome: um tipo mantém seu nome simples, a menos que outro tipo
++         alcançado a partir da raiz o compartilhe, caso em que cada um do grupo é qualificado
++         pelos seus tipos envolventes até a menor profundidade que os distinga, de modo que um
++         nome depende apenas de quais tipos o schema alcança, nunca da ordem em que os alcança.
+
+% 0 1 0 003a0b4eefe359ac05a7b900c316ccae
+
+@ 0 4 0 1fbc09165c2e9bf40060b47c4df88b4c
++     entry .Definitions   as definições de registro e de select com que um tipo contribui
++       entry #records   definições de registro, a do próprio produto primeiro
++       entry #selects   definições de select, a da própria soma primeiro
++     entry .Identity   a identidade de uma definição derivada: o nome simples de um tipo e seus nomes envolventes
+
+% 1 1 0 0ee16c18cbe9c0c60bb045222eaaf046
+
+@ 0 11 0 16e3c735fa734c2803485e5aa943c89d
++           `enclosing` lista os pacotes, objetos e classes em torno do tipo, do mais interno para
++           fora, com os sufixos `$` gerados pelo compilador removidos. Usar o tipo como chave, e
++           não o nome, é o que distingue `Phrase.Code` de `Element.Code` e ainda assim reconhece
++           um único tipo alcançado por vários caminhos.
++       entry #name   o nome simples do tipo
++       entry #enclosing   os nomes dos escopos envolventes, do mais interno para fora
++       entry #qualified   o nome qualificado pelos `depth - 1` nomes envolventes mais internos
++           Cada nome envolvente contribui com suas letras e dígitos ASCII, em maiúscula inicial,
++           como parte de um `TypeName`: `PhraseCode` para `Phrase.Code` na profundidade 2,
++           `PkgPhraseCode` na profundidade 3. Um escopo anônimo não contribui com nada.
++     entry .Naming   como as definições de um schema recebem nomes, dada cada identidade que ele alcança
+
+% 1 1 0 13034f4b918646101ee9234320e044ac
+
+@ 0 41 0 113c8b484508433b00edd3122e4e69ae
++           Construída com `Naming(identities)`: os tipos cujos nomes simples colidem são
++           agrupados, e cada grupo é qualificado (`Identity#qualified`) em profundidade crescente
++           até que os nomes difiram ou parem de mudar. Os nomes que ainda assim coincidem são
++           `#ambiguous`, e `Tels.tels` rejeita o schema (E210) em vez de fundir silenciosamente
++           dois tipos em uma única definição.
++       entry .simple   cada tipo pelo seu nome simples
++       entry .apply   a nomeação de uma lista de identidades, qualificando apenas os grupos que colidem
++       entry #apply   o nome de uma definição, pela sua identidade
++       entry #ambiguous   os nomes que dois tipos distintos ainda compartilham após a qualificação
++     entry .schemaOf   o schema de um membro sob uma nomeação, a partir de um `Schematic` que pode ou não ser um `Tels.Schematic`
++         Um `Schematic` simples não tem nomeação a repassar, então o seu `schema()` é usado como
++         está.
++     entry .fieldTypeOf   o tipo com que um membro é declarado, sob uma nomeação
++     entry .identitiesOf   as identidades com que o schematic de um membro contribui; nenhuma para um `Schematic` simples
++     entry .definitionsOf   as definições com que o schematic de um membro contribui; nenhuma para um `Schematic` simples
++     entry .layersOf   as camadas com que o schematic de um membro contribui; nenhuma para um `Schematic` simples
++     entry .merge   camadas de mesmo nome, contribuídas por vários campos ou registros aninhados, fundidas em uma
++         Na ordem da primeira aparição. Os membros e validadores da sobreposição, os registros e
++         os escalares são concatenados; os selects de mesmo nome são combinados para que uma
++         soma alcançada por meio de vários membros contribua com suas exclusões uma vez cada.
++     entry .distinct   a primeira definição de cada nome
++     entry #Transport   a representação do schema: `Tels.Type`
++     entry #polarity   a polaridade do eixo de obrigatoriedade de um campo deste tipo; `Implicit`, a menos que sobrescrita
++         `Loose` para `Optional[T]` e para coleções. `Implicit` em vez de `Tight` por padrão, de
++         modo que um schema derivado tenha o mesmo hash que o schema que seu autor escreveria,
++         sem flag `required`.
++     entry #repeatable   a polaridade do eixo de repetibilidade de um campo deste tipo; `Loose` para coleções
++     entry #schema   o schema do tipo, com suas definições nomeadas por uma `Naming`
++         O `schema()` sem argumentos nomeia cada definição pelo seu nome simples, como faz um
++         schema sem colisões; `schema(naming)` é o que `Tels.tels` chama.
++     entry #fieldType   o tipo com que um membro deste tipo é declarado
++         O próprio schema, para um escalar ou flag; uma `Tels.Reference` ao registro registrado,
++         para um produto; uma referência ao registro envolvente `<Sum>Value`, para uma soma.
++     entry #selectDefinitions   as definições de select com que uma soma contribui; vazio para escalares e produtos
++     entry #identities   cada identidade de definição com que este tipo e os tipos que ele referencia contribuem
++         `seen` interrompe a recursão através de um tipo recursivo. `Tels.tels` nomeia todas
++         juntas, de modo que dois tipos que compartilham um nome simples são distinguidos antes
++         que qualquer um seja construído.
++     entry #definitions   cada definição com que este tipo e os tipos que ele referencia contribuem, sob uma nomeação
++     entry #layers   as camadas que os campos `@assign` de um produto formam, tal como um registro aninhado contribui com elas
++         Cada camada refina o registro pelos campos que agrupa; uma soma contribui com as
++         camadas que seus casos `@retract` nomeiam, cada uma um select com o nome da soma que
++         exclui esses casos.
++     entry #rootLayers   as mesmas camadas, tal como o documento raiz contribui com elas: seus próprios campos na sobreposição
+
+@ 0 1 0 09e1c168599a695c0b7c4c1f32220139
++   entry .Derivation   o `Derivable` por trás de `Tels.schematic`: produtos em registros, somas em selects
+
+% 1 1 0 040c4357da7b2bda1734f4dbaeb09804
+
+% 2 1 0 003f2c77ca78957e134f75b4aaae7daf
+
+@ 0 10 0 1916a67ed183d4ce0a7fac4a8c2d6a19
++         Não se destina a uso direto: é a origem da derivação à qual `Tels.schematic` delega.
++         `conjunction` deriva um produto como um `Tels.Schematic` cujo `schema()` é a struct de
++         seus campos sem camada, cujo `fieldType` é uma referência ao seu registro, e cujos
++         campos anotados com `@assign` formam camadas; `disjunction` deriva uma soma como um
++         select nomeado de seus casos, com anotações `@retract` formando camadas que excluem
++         casos, e um registro envolvente `<Sum>Value` para uso em uma posição de membro. As
++         palavras-chave dos campos são os rótulos em kebab-case, ou o seu `@name`. Os membros
++         são construídos de forma preguiçosa, para que um tipo recursivo possa convocar a sua
++         própria instância.
++     entry .conjunction   deriva o `Tels.Schematic` de um tipo produto
++     entry .disjunction   deriva o `Tels.Schematic` de um tipo soma
+
+@ 0 46 0 0c3a3303e5ed8f5412d85c5965d0b7bd
++       Incorporado ao companheiro `Tels` para que seus givens estejam no escopo implícito de
++       `Tels.Type`; não se destina a uso direto. `Tels` herda seus membros, que são acessados
++       como `Tels.tels` e assim por diante: os givens `encoded`, `text`, `string`, `int`,
++       `long`, `double`, `boolean`, `optional`, `list`, `set`, `sequence`, `map` e
++       `schematic`, e o método `tels`.
++   entry #encoded   deriva o schema de um tipo com uma codificação BinTEL declarada
++       Um tipo marcado com `Tel.Encoded[name]` é derivado como um escalar cujo `encoding` é
++       `name`, de modo que os caminhos da AST e do BinTEL em estágios concordam, por
++       construção, sobre a sua forma de transmissão. Está no escopo implícito por meio do
++       companheiro `Tels`.
++   entry #text   `Text` é derivado como um escalar sem restrições
++   entry #string   `String` é derivado como um escalar sem restrições
++   entry #int   `Int` é derivado como um escalar sem restrições
++   entry #long   `Long` é derivado como um escalar sem restrições
++   entry #double   `Double` é derivado como um escalar sem restrições
++   entry #boolean   `Boolean` é derivado como um escalar sem restrições que contém `true` ou `false`
++       Um campo `Boolean` é um escalar, não um `Flag`: o documento escreve `active true`, e
++       uma palavra-chave sozinha não é um valor.
++   entry #optional   um campo `Optional[T]` é derivado como o schema de `T` com polaridade de obrigatoriedade `Loose`
++       O campo é escrito `optional`; suas definições, camadas e identidades são as de `T`.
++   entry #list   um campo `List[T]` é derivado como um campo repetível e opcional do schema de `T`
++       TEL repete um campo em vez de envolvê-lo em uma coleção: `item 1`, `item 2`, `item 3`
++       são três ocorrências de um único membro `item`, declarado `optional repeatable`.
++   entry #set   um campo `Set[T]` é derivado como um campo repetível e opcional do schema de `T`
++   entry #sequence   um campo `Sequence[T]` é derivado como um campo repetível e opcional do schema de `T`
++   entry #map   um campo `Map[K, V]` é derivado como `entries` repetíveis de `key` e `value`
++       A struct `entries` é inline — não tem registro próprio a ser referenciado — então um
++       schema com um campo `Map` tipa documentos, mas não pode ser renderizado por
++       `Tels.Renderer` (`InlineStruct`), nem ter hash calculado, nem ser assinado.
++   entry #schematic   deriva o schema de qualquer tipo produto ou soma, por meio de `Tels.Derivation`
++       Uma case class é derivada como um registro de seus campos, cada palavra-chave sendo o
++       nome do campo em kebab-case (ou o seu `@name`), com os campos `Optional` e de coleção
++       afrouxados como dizem `#optional` e `#list`, e os campos `@assign(layer)` agrupados em
++       camadas. Um enum ou sealed trait é derivado como um select de seus casos, com os casos
++       `@retract(layer)` excluídos pela camada nomeada; em uma posição de membro, uma soma é
++       acessada por meio de um registro chamado `<Sum>Value` que contém um `select` dela, já
++       que um campo não pode referenciar um select diretamente (E217).
++   entry #tels   monta o schema de um tipo: `Tels.tels[T](name)`
++       Reúne as identidades de cada definição com que o tipo e os tipos que ele referencia
++       contribuem, dá nome a elas — um tipo mantém seu nome simples, a menos que outro tipo
++       alcançado a partir da raiz o compartilhe, caso em que cada um é qualificado pelos seus
++       tipos envolventes (`Phrase.Code` e `Element.Code` tornam-se `PhraseCode` e
++       `ElementCode`), aprofundando até que difiram —, registra cada registro e select uma
++       única vez, forma as camadas `@assign` e `@retract` e executa as verificações básicas de
++       `Tels.Validation`. Lança `Tel.Error`: `DuplicateDefinition` (E210) quando dois tipos não
++       podem ser distinguidos pela qualificação, e o que mais as verificações básicas
++       encontrarem. O registro do próprio tipo raiz só é registrado quando algum membro o
++       referencia, que é o caso recursivo.
+
+@ 0 13 0 1790692dbe54be271a80f7088423f486
++       `decode(data, schema, codecs, checkCanonical = false)` lê os bytes de um escalar
++       codificado por meio do `Tel.Codec.Bindings`: `CodecUnresolved` (B13) quando o nome não
++       se resolve ou nenhum vínculo está configurado, `CodecDecodeFailed` (B14) quando o codec
++       rejeita os bytes e, com `checkCanonical`, `CodecNoncanonical` (B15) quando recodificar
++       o texto decodificado não reproduz os bytes.
++   entry .read   bytes de corpo BinTEL diretamente em um valor tipado, derivando o schema do tipo
++       `Bintel.read[Person](bytes)` é o inverso de `person.bintel`: deriva o schema com
++       `Tels.tels[Person](t"root")`, decodifica o corpo sob ele, apresenta a árvore como um
++       `Tel` e a decodifica com o `Tel.Decodable` do tipo. O tipo precisa de um `Tels.Schematic`
++       (toda case class e soma selada deriva um) e a chamada precisa de uma
++       `Tactic[Bintel.Error]` para os bytes e de uma `Tactic[Tel.Error]` para os valores, que
++       se acumulam pelos `Foci` habituais. A sobrecarga com um `Tel.Codec.Bindings` e
++       `checkCanonical` lê escalares codificados por meio do vínculo, como faz `.decode`.
+
 @ 0 72 0 1114d90cfe4ad48907931e57797846a9
 +       Uma imagem sempre traz o seu schema composto, com a sua assinatura, e uma imagem selada
 +       traz o hash de valor do documento, e pode trazer digests do seu corpo e do seu cabeçalho.
@@ -352,6 +555,28 @@ jiku 2 language
 +     entry #reserve   estende uma imagem que foi aberta para escrita para que ela tenha essa quantidade de bytes de reserva
 +   entry .Row   um registro, lido no próprio lugar: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
 
+@ 0 19 0 16e786cd823143c9073ebd78414a0496
++       Não se destina a uso direto: o objeto existe para que as macros tenham um lugar estável.
++       (`object Tel`, o objeto companheiro de `Tel`, é declarado no mesmo arquivo-fonte e é
++       documentado sob `Tel`.)
++   entry .identityOf   a macro por trás de `Tels.Schematic.Identity`: o nome simples de um tipo e os escopos que o envolvem, do mais interno para fora
++       Como dois tipos com o mesmo nome simples são distinguidos em um schema derivado, e um
++       tipo alcançado duas vezes é reconhecido.
++   entry .assignments   lê as anotações `@assign(layer)` de um tipo produto como pares `(field, layer)`
++       A camada deve ser nomeada pelo seu objeto singleton, declarado como `object name extends
++       Tel.Layer("name")`; qualquer outra coisa é um erro de compilação no argumento.
++   entry .retractions   lê as anotações `@retract(layer)` de um tipo soma como pares `(case, layer)`
++   entry .telp   a macro por trás de `telp"…"`: analisa o literal com `Telp.parse` e aponta o cursor para um componente inválido
++   entry .interpolator   a macro por trás de `tel"…"`: analisa as partes estáticas em tempo de compilação e insere as lacunas
++       A substituição é suportada na posição do átomo de um composto (`tel"name $percy"`); o
++       trecho de uma falha de análise é mapeado de volta para dentro do literal.
++   entry .extractor   a macro por trás do padrão `tel"…"`: um padrão de tempo de compilação com lacunas como pontos de captura
++   entry .matchDocument   o casador de tempo de execução que o extrator insere: as capturas, na ordem do documento, se a entrada corresponder
++   entry .stagedParsable   a macro por trás de `Tel.Parsable.staged`: um parser monomórfico para uma case class
++       Requer uma case class de nível superior ou aninhada em um objeto, com uma única lista de
++       parâmetros; as palavras-chave são compiladas em comparações de palavras compactadas
++       quando nenhuma anotação `@name` pode renomeá-las.
+
 @ 0 5 0 07b67c1f19a302ea10c02cd463a8e8b1
 +       `Inlinable.parsable[T]` gera, em tempo de compilação, um `T is Tel.Parsable` monomórfico
 +       para uma case class ou uma soma selada, como `Tel.Parsable.staged`, mas composto por meio
@@ -361,3 +586,19 @@ jiku 2 language
 +       entre parsers compostos.
 
 % 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43
+
+@ 0 13 0 1352e733004bb1ec1cad2a2a0b7048e8
++   entry .apply   enquadra um `Duplex` para os tipos de mensagem `inbound` e `outbound`
++       `Framed[Reply, Request](duplex)` deriva os dois schemas com `Tels.tels`, então ambos os
++       tipos precisam de um `Tels.Schematic`, `inbound` de um `Tel.Decodable` e `outbound` de um
++       `Tel.Encodable`. O iterador de entrada é aberto no primeiro pull, não quando a conexão é
++       enquadrada, de modo que o enquadramento nunca bloqueia à espera de um par que ainda não
++       enviou nada.
++   entry #send   codifica uma mensagem em BinTEL e a envia como um único quadro prefixado pelo comprimento
++       As escritas são serializadas por um mutex: os quadros de duas mensagens intercalados na
++       transmissão seriam ilegíveis, e `Duplex.send` deixa isso para quem chama.
++   entry #messages   as mensagens de entrada, como um único iterador aberto uma vez e devolvido daí em diante
++       O contrato de `Duplex` é de um único leitor, então o mesmo iterador é devolvido em toda
++       chamada; puxá-lo decodifica cada quadro sob o schema de entrada. As mensagens enviadas
++       antes de qualquer uma ser lida chegam em ordem, e o iterador termina quando o par fecha.
++   entry #close   fecha o duplex subjacente

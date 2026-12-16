@@ -23,6 +23,16 @@ jiku 2 language
 +     `Supervisor.Platform` sebagai given `Supervisor`, untuk kode yang membutuhkan supervisor
 +     secara langsung alih-alih sebuah `Threading`.
 
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   melempar setiap galat sebagai eksepsi biasa, tanpa membutuhkan kapabilitas
++       `Tactic.Throw[Hazard]^{}` murni yang mendelegasikan ke
++       `contingency.strategies.throwUnsafely`, sehingga melalui kontravariansi ia memenuhi setiap
++       `Tactic[error]` sekaligus. Ia adalah given yang mendelegasikan alih-alih penerus ekspor:
++       penerus adalah sebuah metode, dan nama payung dari given berupa nilai akan masuk ke set
++       capture setiap instans `^{tactic}` yang di-summon melaluinya, sedangkan metode bukan
++       referensi capture yang sah. Cocok untuk skrip dan lapisan terluar sebuah program; sebuah
++       pustaka sebaiknya menyatakan apa yang dimunculkannya.
+
 @ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
 +       Paket pilihan `httpServers` milik payung: server mana yang menjawab
 +       `tcp"8080".serve[Http]` dipilih dengan mengimpor salah satunya berdasarkan nama. Keempatnya

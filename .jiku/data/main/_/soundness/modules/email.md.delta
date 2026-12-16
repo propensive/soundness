@@ -1,0 +1,16 @@
+jiku 2 release
+
+@ 0 1 0 02d06dba79e994aa188b6d222a9ccf55
++ class Herald() extends Email.Courier:
+
+@ 0 1 0 1d751342b8760f371c23175323805004
++ given sender: Email.Sender = Email.Sender(email"noreply@example.com")
+
+@ 0 1 0 1d8acb813ff33e5811e69a5433e6a21c
++ `Email.Courier.Error`, which names the sender, the recipient and the subject at fault.
+
+@ 0 1 0 0ba61f72933f3939095a94de32d468dd
++ delivery service is plugged in by implementing the `Email.Courier` trait, as `Herald` does above,
+
+@ 0 1 0 1293844be2833f041e0eed6f8d879a4b
++ receives the email as a document whose metadata is its `Email.Envelope`, and one type member,

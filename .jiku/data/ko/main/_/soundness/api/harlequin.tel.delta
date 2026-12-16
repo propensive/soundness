@@ -199,6 +199,14 @@ jiku 2 language
 +       토큰들에 이를 다시 적용합니다. 위치가 없는 진단은 버려지며, 한 위치에서 반복된
 +       메시지에 대한 컴파일러 자신의 중복 제거가 적용됩니다.
 
+@ 0 6 0 1ce6c5487bc562f31cf61258d31c7428
++   entry .Importance   진단의 심각도: `Info`, `Warning` 또는 `Error`
++       anthology의 `Compiler.Importance`와 larceny의 것처럼 이름 지은 Harlequin 고유의 열거형으로,
++       `harlequin.core`가 anthology에 의존하지 않도록 합니다.
++   entry #span   진단이 있는 곳: 강조된 텍스트에 대한 오프셋 모드 `Span`
++   entry #message   텍스트로 된 컴파일러의 메시지
++   entry #importance   `Info`, `Warning` 또는 `Error`
+
 @ 0 8 0 0fc7b8237c300311024732bbba9e1e0b
 + entry .ScalaSyntaxPalette   터미널에서 소스를 렌더링하기 위한, 액센트마다 색상 하나를 가진 팔레트
 +     `syntaxHighlighting` 렌더러가 given으로 받는 타입입니다. `Form = Srgb`인 iridescence

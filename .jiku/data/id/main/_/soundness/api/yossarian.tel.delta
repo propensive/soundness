@@ -1,0 +1,200 @@
+jiku 2 language
+
+@ 0 5 0 0e72aaf95a006e8918f776033b395431
++     Pustaka ini adalah satu set sumber yang netral platform, `yossarian.core`. `Pty` dan `Screen`
++     diekspor ke payung `soundness`, dan gaya sebuah sel adalah `Pty.Style`. `Screen` dan gaya itu
++     dideklarasikan di `yossarian.internal`, tempat gaya itu menjadi tipe opaque atas `Long`. Buffer
++     `Screen` yang sama, dengan gaya sel yang berbeda, mendasari antarmuka pengguna teks milik
++     ultimatum.
+
+% 0 1 0 04474c441581b05f08972c6324419cf0
+
+% 1 1 0 0c55e34a5657e04b164febde0d306f84
+
+@ 0 42 0 1aeae1491fa5a58518eea5446f7e02f4
++         Keadaan terminal yang baru memiliki kursor di `Prim`, `Pty.Style` bawaan, fokus aktif, dan
++         setiap mode nonaktif; `Pty.apply` mengatur `scrollBottom` ke baris terakhir.
++     entry #cursor               posisi kursor, sebagai indeks sel ke dalam layar yang dibaca baris demi baris
++     entry #savedCursor          posisi yang disimpan oleh `CSI s` atau `ESC 7`, dipulihkan oleh `CSI u` atau `ESC 8`
++     entry #savedStyle           gaya yang disimpan bersama kursor oleh `ESC 7` (`DECSC`), dipulihkan oleh `ESC 8`
++     entry #savedLink            hyperlink yang disimpan bersama kursor oleh `ESC 7` (`DECSC`), dipulihkan oleh `ESC 8`
++     entry #style                gaya yang akan dipakai karakter berikutnya yang ditulis, sebagaimana ditinggalkan sequence `SGR`
++     entry #focusDetectionMode   apakah program meminta diberi tahu tentang perubahan fokus, dengan `CSI ? 1004 h`
++     entry #focus                apakah terminal memiliki fokus, sebagaimana terakhir diatur oleh `CSI I` dan `CSI O`
++     entry #bracketedPasteMode   apakah bracketed paste aktif, dengan `CSI ? 2004 h`
++     entry #hideCursor           apakah program menyembunyikan kursor, dengan `CSI ? 25 l` (`DECTCEM`)
++     entry #title                judul jendela, sebagaimana terakhir diatur oleh `OSC 0` atau `OSC 2`
++     entry #link                 hyperlink yang akan dibawa karakter berikutnya yang ditulis, sebagaimana diatur oleh `OSC 8`
++         Kosong bila tidak ada tautan yang terbuka: `OSC 8 ; ; url` membukanya, dan `OSC 8` tanpa
++         URL menutupnya. Setiap sel yang ditulis selama tautan terbuka membawa URL itu, yang
++         dibaca dengan `Screen#link`.
++     entry #scrollTop            baris pertama region gulir, sebagaimana diatur oleh `CSI r` (`DECSTBM`)
++     entry #scrollBottom         baris terakhir region gulir, sebagaimana diatur oleh `CSI r` (`DECSTBM`)
++     entry #pendingWrap          apakah kursor menunggu di kolom terakhir, untuk dibungkus pada karakter berikutnya
++     entry #mainScreen           layar utama, disimpan di samping selama layar alternatif ditampilkan, atau `Unset`
++         Masuk ke layar alternatif (`CSI ? 1049 h`, `? 1047 h` atau `? 47 h`) menyimpan layar
++         utama di sini dan mengosongkan tampilan; keluar darinya memulihkan layar utama seperti
++         semula. Mode 1049 juga menyimpan dan memulihkan kursor, di `#mainCursor`.
++     entry #mainCursor           kursor layar utama, disimpan saat masuk ke layar alternatif oleh mode 1049
++     entry #pending              escape sequence yang belum lengkap di akhir input terakhir, dilanjutkan pada kali berikutnya
++         Output yang dibaca dari terminal datang dalam chunk yang dapat berakhir di tengah-tengah
++         sebuah escape sequence; `Pty#consume` menyimpan bagian yang belum selesai di sini dan
++         menjadikannya prefiks input berikutnya, sehingga layarnya sama bagaimanapun output itu
++         dibagi.
++   entry #buffer   layar: `Screen[Pty.Style]` berisi grafem, gaya, dan hyperlink, sel demi sel
++       Baca sebuah sel dengan `char`, `grapheme`, `style` dan `link`, masing-masing menerima
++       kolom lalu baris sebagai `Ordinal`, atau seluruh layar dengan `render`. Buffer itu adalah
++       `Screen` mutabel yang dibagi dengan `Pty` ini: bacalah, tetapi jangan melakukan `set` atau
++       `scroll` padanya, atau `Pty` yang memuatnya ikut berubah.
++   entry #state    pengaturan terminal di luar layar: sebuah `Pty.State`
++   entry #output   relay tempat terminal meletakkan balasannya atas kueri perangkat
++       Laporan posisi kursor (`CSI 6 n`) meletakkan `ESC [ row ; column R`, kueri atribut
++       perangkat primer (`CSI c`) meletakkan `ESC [ ? 1 ; 2 c`, dan yang sekunder (`CSI > c`)
++       meletakkan `ESC [ > 0 ; 0 ; 0 c`. Relay itu dibagi oleh setiap keadaan yang diturunkan
++       dari satu `Pty.apply`, sehingga memuat semua balasan yang dibuat sejauh ini. Bacalah
++       sebagai `#stream`, setelah memanggil `stop()` padanya bila seluruh isinya diinginkan
++       sekaligus.
++   entry #stream   balasan terminal atas kueri perangkat, sebagai stream teks yang malas
++       Tampilan `#output` sebagai `Chain[Text]`, yang menarik balasan saat evaluasinya dipaksa.
++       Untuk membaca setiap balasan sejauh ini, hentikan relay terlebih dahulu, atau chain itu
++       menunggu lebih banyak:
+
+@ 0 1 0 0b26d281a37a145d0e7467ac45411fe7
++   entry .Style   tampilan sebuah sel: delapan flag atribut, dua warna, dan apakah setiap warna adalah bawaan
+
+% 1 1 0 05970eacd55292471a20644ff1befeb5
+
+@ 0 5 0 17608a72627581441e098c39918b2149
++         `Pty.Style` adalah tipe opaque atas `Long`, dideklarasikan di `yossarian.internal` dan
++         diekspor di sini, dibaca dengan metode ekstensi: `bold`, `faint`, `italic`, `underline`,
++         `blink`, `reverse`, `conceal` dan `strike` adalah flag-nya, `foreground` dan `background`
++         adalah warnanya sebagai `Chroma`, dan `defaultForeground` serta `defaultBackground`
++         menyatakan apakah setiap warna adalah bawaan terminal itu sendiri alih-alih warna yang
++         dipilih output.
+
+@ 0 5 0 0e43926e3689c80001759c9303ab583a
++         Perbedaan ini penting bagi perender. Sel yang baru, dan sel yang ditulis setelah `SGR 0`,
++         `SGR 39` atau `SGR 49`, memiliki warna bawaan: `Chroma` hanyalah apa yang ditampilkan
++         emulator ini untuknya (putih di atas hitam), dan perender yang menggambar layar dengan
++         temanya sendiri boleh memakai warnanya sendiri. Warna apa pun yang diatur output secara
++         eksplisit menghapus flag itu, bahkan warna yang sama dengan chroma bawaan.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 1 1 0 158e85274d8cd94c0c04d4c98d8066a7
+
+@ 0 1 0 1c8a34843bbb28f107afb627f7b723eb
++           label Sel yang baru: kedua warna adalah bawaan
+
+% 1 1 0 0ada2c5f655e52a515e77116e4d59242
+
+% 2 1 0 1934dcdf08536c600a5fd873bb60674e
+
+% 3 1 0 0663efb4a1e31156074a2829613399a9
+
+% 5 1 0 1aa7975f5f8687b5101ceda5b8fb40dd
+
+% 0 1 0 0296336ea26d6d680c57aa144c2e1fc2
+
+% 1 1 0 0d61ebeac3ce20ce17c0393e44d568c8
+
+% 1 1 0 05f948b2a31434d90733e800132ab284
+
+@ 0 1 0 0e00e177794b175f191d8ca95c8b030c
++           label SGR 31 mengatur warna latar depan merah: hanya latar belakang yang masih bawaan
+
+% 1 1 0 139eea79e139931d0ea39eb9bde05e6d
+
+% 2 1 0 00475d0354650b4601b2a63a067988a9
+
+% 3 1 0 16b79d30adab280406b09ded0a21166a
+
+% 5 1 0 1ed13cd5533647d417853be111a6a0b3
+
+% 0 1 0 0425df5607a5eed31139c29f3dc68783
+
+% 0 1 0 085f2516c41d376c04eb823c13998365
+
+% 0 1 0 1e1318d5116f016a11c07b5c18e809c0
+
+% 1 1 0 13b3d6de673f832007473deea91f993f
+
+@ 0 1 0 023bd3df3427eb5c067e702c4de354ef
++           label SGR 39 memulihkan warna latar depan bawaan
+
+% 1 1 0 1d60a076e46c74a8164ac1201c8f8eba
+
+% 2 1 0 185f2dba3bc906ff1c1c7d5da80b4ecc
+
+% 3 1 0 008fc01fc13ee17018fc74c9e9932bf6
+
+% 5 1 0 1901f2fab0b4d3131eae15bce5f8747a
+
+% 0 1 0 0a579e0d1420064f0aa0c35ce0f193ee
+
+% 1 1 0 00d358d6d79ad5df13c29697ad75e424
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 5 0 043eecc6b79bc8b316945e6150903da7
++         `SGR 30`–`37` dan `40`–`47` memilih dari palet enam belas warna, `90`–`97` dan
++         `100`–`107` dari separuh terangnya, `38;5;n` dan `48;5;n` dari palet 256 warna (enam belas
++         warna itu, kubus 6×6×6, dan gradasi abu-abu 24 langkah), dan `38;2;r;g;b` serta
++         `48;2;r;g;b` warna 24-bit apa pun. Perubahan gaya memengaruhi sel yang ditulis sesudahnya,
++         bukan sel yang sudah ada di layar, seperti pada terminal.
+
+@ 0 2 0 144055e05c0a3bfe00a47dba9c408787
++         Sebuah gaya diperiksa secara ringkas sebagai flag-nya (setiap nama diawali `!` bila
++         nonaktif) dan kedua warnanya, sebagai `[Bo !F !I … DF DB … …]`.
+
+% 0 1 0 16ddf2bfa6943b2209f053fab7172e72
+
+% 0 1 0 012c0307cd0946391a1292d53bcaf491
+
+@ 0 6 0 1c18fe2fadd4c23f0c1b8c88e11389fe
++       `Screen[styling]` adalah buffer di balik `Pty` (sebagai `Screen[Pty.Style]`) dan di balik
++       antarmuka pengguna teks milik ultimatum (dengan kata gaya milik escapade). `Screen`
++       dideklarasikan di `yossarian.internal` dan diekspor di sini. Setiap sel memuat satu
++       kluster grafem: karakter ASCII, sequence kombinasi, emoji, atau separuh depan karakter
++       lebar, yang sel belakangnya memuat grafem kosong (`isWideTrailing`). Sel dialamatkan
++       dengan kolom lalu baris, keduanya `Ordinal`.
+
+% 1 1 0 12237f4000f133ee01b1199cd4f87f4d
+
+@ 0 4 0 0f98014be0876d3919feca4ecfc7ed64
++   entry .Style   tampilan sebuah sel, sebagai `Long` opaque; lihat `yossarian.Pty.Style`
+
+@ 0 3 0 008f6b950b7a7bdd02c262af0362158c
++     entry .apply   gaya bawaan: putih di atas hitam, dengan kedua warna ditandai sebagai bawaan
++     entry .Bits   membaca dan menulis satu field warna 24-bit dari sebuah gaya
+
+@ 0 26 0 04c34a8de14909da0c8a56024ff90162
++         Kelas `Screen[styling]`, generik atas gaya yang dimuat setiap sel. Halamannya di bawah
++         paket `yossarian` memuat penjelasan lengkapnya; anggota-anggotanya ada di sini.
++     entry .apply   layar kosong dengan lebar dan tinggi tertentu, dengan gaya kosong yang diberikan, atau `Pty.Style` bawaan
++         `Screen(width, height, blank)` mengisi setiap sel dengan spasi dalam gaya `blank`, yang
++         juga menjadi gaya sel yang dikosongkan oleh pengguliran; memerlukan `ClassTag` untuk
++         tipe gaya. `Screen(width, height)` adalah layar emulator terminal, sebuah
++         `Screen[Pty.Style]` yang dikosongkan ke `Pty.Style` bawaan.
++     entry #width     jumlah kolom
++     entry #capacity  jumlah sel, lebar dikali tinggi
++     entry #height    jumlah baris
++     entry #offset    indeks sebuah sel, berdasarkan kolom dan baris, ke dalam layar yang dibaca baris demi baris
++     entry #style     gaya sel pada sebuah kolom dan baris
++     entry #link      hyperlink sel pada sebuah kolom dan baris, atau teks kosong bila tidak ada
++     entry #grapheme  grafem dalam sel pada sebuah kolom dan baris, kosong untuk separuh belakang grafem lebar
++     entry #char      karakter pertama sel pada sebuah kolom dan baris, atau spasi untuk separuh belakang grafem lebar
++         Kemudahan untuk membuat asersi atas teks sempit: sel yang memuat sequence kombinasi atau
++         emoji hanya memberikan `Char` pertamanya, jadi gunakan `#grapheme` untuk keduanya.
++     entry #isWideTrailing   apakah sel itu separuh belakang grafem lebar yang dimuat sel di sebelah kirinya
++     entry #line      seluruh layar sebagai satu baris, berbagi sel dengan layar ini
++     entry #render    teks layar, baris-barisnya digabung dengan baris baru, dengan grafem lebar muncul sekali
++         Setiap baris ditampilkan secara penuh, termasuk spasi di akhir, sehingga baris sepuluh
++         kolom yang memuat `hi` ditampilkan sebagai `hi` diikuti delapan spasi.
++     entry #find      sel-sel tempat sebuah teks pertama kali muncul di layar, sebagai layar satu baris, atau `Unset`
++         Mencari di layar yang dibaca sebagai satu baris, sehingga kecocokan dapat berlanjut dari
++         akhir satu baris ke baris berikutnya. Hasilnya memuat salinan gaya dan tautan sel-sel
++         yang cocok, sehingga tes dapat menemukan sebuah kata dan memeriksa bagaimana kata itu
++         digambar:

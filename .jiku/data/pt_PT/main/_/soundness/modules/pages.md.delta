@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 11cceea99702a9150bade807e8f4c9da
++ acrescenta nada ao body. Estes recursos estão aninhados em `Archetype`:
++ `Archetype.StandardMetadata` fornece o que quase todas as páginas querem, e cada um dos outros
++ acrescenta mais um elemento:

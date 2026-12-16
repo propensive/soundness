@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 10 0 07719abe4f055010008b5c04db354da4
++           `Parse.Format.Position` parsowania YAML, niesiona przez każdy `Parse.Error` i zwracana
++           przez `locate`. `line` i `column` są liczone od 1, tak jak pokazuje je edytor;
++           `span` to zakres liczony od 0, który podświetla diagnostyka. `describe` wyświetla
++           `line 2, column 10`.
++       entry #line   wiersz, liczony od 1
++       entry #column   kolumna, liczona od 1
++       entry #offset   przesunięcie znakowe od początku źródła, jeśli jest znane
++       entry #length   długość tekstu źródłowego węzła, jeśli jest znana
++       entry #describe   pozycja jako tekst: `line 2, column 10`
++       entry #span   pozycja jako `Span` liczony od 0, o długości `length` znaków
++     entry .Issue   co parsowanie może uznać za błędne, każde z komunikatem
+
+@ 0 18 0 1142f8dcc1205a3117486d445bd3f001
++           `Parse.Format.Issue` parsowania YAML: `issue` błędu `Parse.Error` to jeden z nich, a
++           `describe` podaje jego komunikat. Przypadki obejmują strukturę dokumentu (brak `---`
++           między dokumentami, treść po `...`, dyrektywę w złym miejscu lub niepoprawną,
++           powtórzone `%YAML` lub bez wersji `major.minor`, `%TAG` bez uchwytu i prefiksu),
++           właściwości węzła (dwie kotwice lub dwa tagi na węźle, kotwicę na aliasie,
++           niezakończony tag dosłowny, `UndefinedTagHandle(handle)`, `UnknownAlias(name)`,
++           zarezerwowany wskaźnik na początku węzła), strukturę blokową (tabulację we wcięciu,
++           mapowanie zaczynające się w wierszu `---`, sekwencję w wierszu klucza, klucz bez
++           jego `:`, wielowierszowy klucz niejawny, łańcuchową wartość w jednym wierszu, zbyt
++           małe wcięcie kontynuacji), skalary w cudzysłowie (niezakończony pojedynczy lub
++           podwójny cudzysłów, niezakończoną, niepoprawną lub uciętą sekwencję ucieczki, złą
++           cyfrę szesnastkową, treść po cudzysłowie zamykającym, znacznik dokumentu wewnątrz
++           wielowierszowego skalara), kolekcje przepływowe (niezakończone `[` lub `{`, pusty
++           wpis, oczekiwany `,` lub znak zamykający, klucz i jego `:` w różnych wierszach, zbyt
++           małe wcięcie treści, znacznik dokumentu w kontekście przepływowym), skalary blokowe
++           (niepoprawny nagłówek, wskaźnik wcięcia spoza 1–9 lub powtórzony, powtórzony
++           wskaźnik obcinania, wiodące puste wiersze ze zbyt dużym wcięciem, komentarz w
++           nagłówku bez poprzedzającego białego znaku) oraz komentarz niepoprzedzony białym
++           znakiem.

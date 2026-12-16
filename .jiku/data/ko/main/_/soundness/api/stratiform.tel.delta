@@ -233,6 +233,195 @@ jiku 2 language
 +         가리킬 항목이 없으므로, 트리 경로에서 해석할 수 없는 포인터가 그렇듯 오류는 스팬을
 +         지니지 않습니다.
 
+@ 0 11 0 1285968c458c53bc12094a975bfc05d2
++ entry .bintel   스키마의 안내에 따라, 문서, 요소, 값을 BinTEL 본문 바이트로 나타냄
++     세 가지 확장이 있습니다. `tel.bintel(schema)`는 문서를 스키마에 대해 타입 할당하고
++     (`Tel.Type.assign`) 그 결과를 인코딩합니다. `element.bintel(schema)`는 이미 타입이 정해진
++     `Tel.Element`를 인코딩합니다. 그리고 `Tel.Encodable`과 `Tels.Schematic`이 있는 값에 대한
++     `value.bintel`은 그 타입에서 파생된 스키마 아래에서 값을 인코딩하는데, BinTEL 본문에는
++     결코 포함되지 않는 내부 이름을 쓰므로, 같은 타입에서 스키마를 파생하는 디코더는 배치에
++     동의합니다. 각각 `Tel.Codec.Bindings`를 받는 오버로드가 있으며, 이는 인코딩이 선언된
++     스칼라를 그 코덱의 바이트로 씁니다. 본문은 TEL §7.1의 문서 루트뿐이며(매직 넘버도
++     시그니처도 없음), `valueHash`가 해시하는 것이 이것입니다. `bintelDocument`와
++     `Bintel.frame`은 이를 스스로 프레이밍하는 문서로 만듭니다. 적합하지 않은 문서에 대해서는
++     `Tel.Error`를, 인코딩 결함에 대해서는 `Bintel.Error`를 발생시킵니다.
+
+@ 0 5 0 1e2a03b734915dc703a359e0477e7405
++       `Tels2` 믹스인은 타입이 스키마를 파생할 때 쓰는 `Tels.Schematic` given(`text`, `int`,
++       `optional`, `list`, `map`, `schematic`, …)과 이들을 스키마로 조립하는 `tels` 메서드를
++       기여합니다. `Tels`가 이들을 상속하므로 컴패니언의 암시적 스코프에 있으며, 파생된
++       스키마에는 `soundness.*` 외의 임포트가 필요 없습니다.
+
+% 0 1 0 16752046cd6f9b15143fdc8405f0bcdd
+
+@ 0 1 0 0c99a83604d70a3e04da14b7c3a1975d
++   entry .Schematic   `Schematic`의 TEL 세분화: 필드 수준 극성과 정의를 갖춘 타입의 스키마
+
+% 1 1 0 19a6396ba4717ba8103bc49487cc92c7
+
+@ 0 11 0 04079b00e04b8f1314130969c5c14c72
++         `Schematic over Tels.Type`은 타입의 스키마를 어떻게 나타낼지를 말합니다. `Tels.Schematic`은
++         TEL이 타입이 아니라 필드에 기록하는 것, 즉 `Optional` 필드가 `Loose`이고 `List` 필드가
++         반복 가능하도록 하는 `#polarity`와 `#repeatable`을 더하고, 타입이 스키마 네임스페이스에
++         기여하는 것, 즉 그 `#identities`, 그것과 그것이 참조하는 타입들이 선언하는 `#definitions`와
++         `#layers`, 그리고 그 타입의 멤버가 선언될 때 쓰는 `#fieldType`(곱 타입이면 그 레코드에 대한
++         참조인데, 스키마는 정의에 이름을 붙이고 구조체를 결코 중첩하지 않기 때문임)을 더합니다.
++         `Tels.tels`는 루트 타입의 인스턴스에서 이것들을 모읍니다. `Tels` 컴패니언의 given들
++         (`Tels.text`, `Tels.optional`, `Tels.list`, `Tels.schematic`, …)이 인스턴스를 제공하며,
++         타입은 파생 방식을 제약하기 위해 `() => Tels.Scalar(Array(t"identifier"))`처럼 인스턴스를
++         손으로 쓸 수도 있습니다.
+
+@ 0 5 0 16285687c939232a1a16c22f1689f517
++         정의의 이름은 컴패니언의 `.Naming`이 붙이며, 타입의 이름이 아니라 `.Identity`를 키로
++         합니다. 타입은 루트에서 닿는 다른 타입이 같은 단순 이름을 공유하지 않는 한 자신의 단순
++         이름을 유지하며, 공유한다면 그 그룹의 각 타입이 서로 구별되는 가장 얕은 깊이까지 바깥
++         타입들로 한정됩니다. 따라서 이름은 스키마가 어떤 타입들에 닿는지에만 의존하며, 닿는
++         순서에는 결코 의존하지 않습니다.
+
+% 0 1 0 003a0b4eefe359ac05a7b900c316ccae
+
+@ 0 4 0 1fbc09165c2e9bf40060b47c4df88b4c
++     entry .Definitions   타입이 기여하는 레코드 정의와 선택형 정의
++       entry #records   레코드 정의들, 곱 자신의 것이 먼저
++       entry #selects   선택형 정의들, 합 자신의 것이 먼저
++     entry .Identity   파생된 정의의 정체성: 타입의 단순 이름과 그 바깥 이름들
+
+% 1 1 0 0ee16c18cbe9c0c60bb045222eaaf046
+
+@ 0 11 0 16e3c735fa734c2803485e5aa943c89d
++           `enclosing`은 타입을 둘러싼 패키지, 객체, 클래스를 가장 안쪽 것부터 나열하며,
++           컴파일러가 생성한 `$` 접미사는 제거됩니다. 이름이 아니라 타입을 키로 삼기 때문에
++           `Phrase.Code`와 `Element.Code`를 구별하면서도, 여러 경로로 닿은 하나의 타입을 같은
++           것으로 알아볼 수 있습니다.
++       entry #name   타입의 단순 이름
++       entry #enclosing   바깥 스코프들의 이름, 가장 안쪽 것이 먼저
++       entry #qualified   가장 안쪽의 `depth - 1`개 바깥 이름으로 한정한 이름
++           각 바깥 이름은 그 ASCII 문자와 숫자를 첫 글자를 대문자로 바꿔 `TypeName`의 일부로
++           보탭니다. 깊이 2에서 `Phrase.Code`는 `PhraseCode`, 깊이 3에서는 `PkgPhraseCode`입니다.
++           익명 스코프는 아무것도 보태지 않습니다.
++     entry .Naming   스키마가 닿는 모든 정체성이 주어졌을 때, 그 정의들의 이름을 붙이는 방식
+
+% 1 1 0 13034f4b918646101ee9234320e044ac
+
+@ 0 41 0 113c8b484508433b00edd3122e4e69ae
++           `Naming(identities)`로 만듭니다. 단순 이름이 충돌하는 타입들을 묶고, 각 그룹을 이름이
++           달라지거나 더 이상 바뀌지 않을 때까지 깊이를 늘려 가며 한정합니다
++           (`Identity#qualified`). 그래도 겹치는 이름은 `#ambiguous`이며, `Tels.tels`는 두 타입을
++           조용히 하나의 정의로 합치는 대신 그 스키마를 거부합니다(E210).
++       entry .simple   모든 타입을 단순 이름으로
++       entry .apply   정체성 목록의 이름 붙이기, 충돌하는 그룹만 한정함
++       entry #apply   정체성으로 찾은 정의의 이름
++       entry #ambiguous   한정한 뒤에도 서로 다른 두 타입이 여전히 공유하는 이름들
++     entry .schemaOf   이름 붙이기 아래에서 멤버의 스키마. `Tels.Schematic`일 수도 아닐 수도 있는 `Schematic`에서
++         일반 `Schematic`에는 넘겨줄 이름 붙이기가 없으므로 그 `schema()`를 그대로 씁니다.
++     entry .fieldTypeOf   이름 붙이기 아래에서 멤버가 선언되는 타입
++     entry .identitiesOf   멤버의 스키매틱이 기여하는 정체성들. 일반 `Schematic`이면 없음
++     entry .definitionsOf   멤버의 스키매틱이 기여하는 정의들. 일반 `Schematic`이면 없음
++     entry .layersOf   멤버의 스키매틱이 기여하는 계층들. 일반 `Schematic`이면 없음
++     entry .merge   여러 필드나 중첩된 레코드가 기여한 같은 이름의 계층들을 하나로 합침
++         처음 나타난 순서대로입니다. 오버레이 멤버와 검증기, 레코드와 스칼라는 이어 붙이며, 같은
++         이름의 선택형은 여러 멤버를 거쳐 닿은 합이 그 제외 항목을 각각 한 번씩만 기여하도록
++         결합합니다.
++     entry .distinct   각 이름의 첫 번째 정의
++     entry #Transport   스키마 표현: `Tels.Type`
++     entry #polarity   이 타입 필드의 필수 축 극성. 재정의하지 않으면 `Implicit`
++         `Optional[T]`와 컬렉션에서는 `Loose`입니다. 기본값이 `Tight`가 아니라 `Implicit`이므로,
++         파생된 스키마는 `required` 플래그 없이 작성자가 썼을 스키마와 같은 해시를 갖습니다.
++     entry #repeatable   이 타입 필드의 반복 가능 축 극성. 컬렉션이면 `Loose`
++     entry #schema   `Naming`이 정의에 이름을 붙인, 타입의 스키마
++         인자 없는 `schema()`는 충돌이 없는 스키마가 하듯이 각 정의를 단순 이름으로 부르며,
++         `schema(naming)`은 `Tels.tels`가 호출하는 것입니다.
++     entry #fieldType   이 타입의 멤버가 선언되는 타입
++         스칼라나 플래그에서는 스키마 자체, 곱에서는 등록된 레코드에 대한 `Tels.Reference`, 합에서는
++         `<Sum>Value` 래퍼 레코드에 대한 참조입니다.
++     entry #selectDefinitions   합이 기여하는 선택형 정의들. 스칼라와 곱에서는 비어 있음
++     entry #identities   이 타입과 그것이 참조하는 타입들이 기여하는 모든 정의 정체성
++         `seen`은 재귀 타입을 거치는 재귀를 끊습니다. `Tels.tels`가 이것들 모두의 이름을 함께
++         붙이므로, 단순 이름을 공유하는 두 타입은 어느 것이든 만들어지기 전에 구별됩니다.
++     entry #definitions   이름 붙이기 아래에서, 이 타입과 그것이 참조하는 타입들이 기여하는 모든 정의
++     entry #layers   곱의 `@assign` 필드들이 이루는 계층들, 중첩된 레코드가 기여하는 방식으로
++         각 계층은 자신이 묶는 필드들로 레코드를 세분화합니다. 합은 그 `@retract` 케이스들이
++         명시하는 계층들을 기여하며, 각각은 그 케이스들을 제외한, 합의 이름을 가진 선택형입니다.
++     entry #rootLayers   루트 문서가 기여하는 방식의 같은 계층들: 오버레이 안의 자기 필드들
+
+@ 0 1 0 09e1c168599a695c0b7c4c1f32220139
++   entry .Derivation   `Tels.schematic` 뒤의 `Derivable`: 곱 타입은 레코드로, 합 타입은 선택형으로
+
+% 1 1 0 040c4357da7b2bda1734f4dbaeb09804
+
+% 2 1 0 003f2c77ca78957e134f75b4aaae7daf
+
+@ 0 10 0 1916a67ed183d4ce0a7fac4a8c2d6a19
++         직접 사용하지 않습니다. `Tels.schematic`이 위임하는 파생의 본거지입니다. `conjunction`은 곱
++         타입을 `Tels.Schematic`으로 파생하는데, 그 `schema()`는 계층에 속하지 않은 필드들의 구조체이고,
++         `fieldType`은 그 레코드에 대한 참조이며, `@assign` 애너테이션이 붙은 필드들은 계층을
++         이룹니다. `disjunction`은 합 타입을 그 케이스들의 이름 붙은 선택형으로 파생하며,
++         `@retract` 애너테이션은 케이스를 제외하는 계층을 이루고, 멤버 위치에서 쓰기 위한
++         `<Sum>Value` 래퍼 레코드가 만들어집니다. 필드 키워드는 레이블의 케밥 케이스이거나 그
++         `@name`입니다. 멤버는 지연되어 만들어지므로, 재귀 타입이 자기 인스턴스를 소환할 수 있습니다.
++     entry .conjunction   곱 타입의 `Tels.Schematic`을 파생함
++     entry .disjunction   합 타입의 `Tels.Schematic`을 파생함
+
+@ 0 46 0 0c3a3303e5ed8f5412d85c5965d0b7bd
++       given들이 `Tels.Type`의 암시적 스코프에 있도록 `Tels` 컴패니언에 섞여 들어가며, 직접
++       사용하지 않습니다. `Tels`가 그 멤버들을 상속하며, 이는 `Tels.tels` 등으로 접근합니다.
++       given `encoded`, `text`, `string`, `int`, `long`, `double`, `boolean`, `optional`,
++       `list`, `set`, `sequence`, `map`, `schematic`과 메서드 `tels`입니다.
++   entry #encoded   BinTEL 인코딩이 선언된 타입의 스키마를 파생함
++       `Tel.Encoded[name]`으로 표시된 타입은 `encoding`이 `name`인 스칼라로 파생되므로, AST
++       경로와 스테이징된 BinTEL 경로는 구성상 그 전송 형식에 대해 합의합니다. `Tels` 컴패니언을
++       통해 암시적 스코프에 있습니다.
++   entry #text   `Text`는 제약 없는 스칼라로 파생됨
++   entry #string   `String`은 제약 없는 스칼라로 파생됨
++   entry #int   `Int`는 제약 없는 스칼라로 파생됨
++   entry #long   `Long`은 제약 없는 스칼라로 파생됨
++   entry #double   `Double`은 제약 없는 스칼라로 파생됨
++   entry #boolean   `Boolean`은 `true`나 `false`를 담는 제약 없는 스칼라로 파생됨
++       `Boolean` 필드는 `Flag`가 아니라 스칼라입니다. 문서에는 `active true`라고 쓰며, 맨
++       키워드는 값이 아닙니다.
++   entry #optional   `Optional[T]` 필드는 필수 극성이 `Loose`인 `T`의 스키마로 파생됨
++       필드는 `optional`로 쓰이며, 그 정의, 계층, 정체성은 `T`의 것입니다.
++   entry #list   `List[T]` 필드는 `T`의 스키마로 된 반복 가능한 선택적 필드로 파생됨
++       TEL은 필드를 컬렉션으로 감싸지 않고 반복합니다. `item 1`, `item 2`, `item 3`은
++       `optional repeatable`로 선언된 `item` 멤버 하나의 세 출현입니다.
++   entry #set   `Set[T]` 필드는 `T`의 스키마로 된 반복 가능한 선택적 필드로 파생됨
++   entry #sequence   `Sequence[T]` 필드는 `T`의 스키마로 된 반복 가능한 선택적 필드로 파생됨
++   entry #map   `Map[K, V]` 필드는 `key`와 `value`로 된 반복 가능한 `entries`로 파생됨
++       `entries` 구조체는 인라인이므로(참조할 자체 레코드가 없음), `Map` 필드가 있는 스키마는
++       문서에 타입을 할당할 수는 있지만 `Tels.Renderer`로 렌더링하거나(`InlineStruct`) 해시하거나
++       시그니처를 만들 수 없습니다.
++   entry #schematic   `Tels.Derivation`을 통해 임의의 곱 타입이나 합 타입의 스키마를 파생함
++       case 클래스는 필드들의 레코드로 파생되며, 각 키워드는 필드 이름의 케밥 케이스(또는 그
++       `@name`)이고, `Optional`과 컬렉션 필드는 `#optional`과 `#list`가 말하는 대로 느슨해지며,
++       `@assign(layer)` 필드는 계층으로 묶입니다. enum이나 봉인된 트레이트는 그 케이스들의
++       선택형으로 파생되며, `@retract(layer)` 케이스는 이름 붙은 계층에서 제외됩니다. 필드는
++       선택형을 직접 참조할 수 없으므로(E217), 멤버 위치에서 합 타입에는 그 `select` 하나를 담은
++       `<Sum>Value`라는 이름의 레코드를 통해 닿습니다.
++   entry #tels   타입의 스키마를 조립함: `Tels.tels[T](name)`
++       타입과 그것이 참조하는 타입들이 기여하는 모든 정의의 정체성을 모으고, 이름을 붙이며(루트에서
++       닿는 다른 타입이 같은 단순 이름을 공유하지 않는 한 타입은 단순 이름을 유지하고, 공유하면 각각
++       바깥 타입들로 한정되어 `Phrase.Code`와 `Element.Code`가 `PhraseCode`와 `ElementCode`가
++       되며, 서로 달라질 때까지 깊어짐), 각 레코드와 선택형을 한 번씩 등록하고, `@assign`과
++       `@retract` 계층을 이루며, `Tels.Validation`의 기반 검사를 실행합니다. `Tel.Error`를
++       일으킵니다. 두 타입을 한정으로 구별할 수 없을 때는 `DuplicateDefinition`(E210)이고, 그 밖에는
++       기반 검사가 찾아낸 것입니다. 루트 타입 자신의 레코드는 어떤 멤버가 그것을 참조할 때만
++       등록되며, 이는 재귀적인 경우입니다.
+
+@ 0 13 0 1790692dbe54be271a80f7088423f486
++       `decode(data, schema, codecs, checkCanonical = false)`는 인코딩된 스칼라의 바이트를
++       `Tel.Codec.Bindings`를 통해 읽습니다. 이름이 해석되지 않거나 바인딩이 설정되지 않았으면
++       `CodecUnresolved`(B13), 코덱이 바이트를 거부하면 `CodecDecodeFailed`(B14), 그리고
++       `checkCanonical`이 있을 때 디코딩된 텍스트를 다시 인코딩해도 그 바이트가 재현되지 않으면
++       `CodecNoncanonical`(B15)입니다.
++   entry .read   BinTEL 본문 바이트를 곧바로 타입 있는 값으로, 타입에서 스키마를 파생함
++       `Bintel.read[Person](bytes)`는 `person.bintel`의 역입니다. `Tels.tels[Person](t"root")`로
++       스키마를 파생하고, 그 아래에서 본문을 디코딩하고, 트리를 `Tel`로 제시한 뒤, 타입의
++       `Tel.Decodable`로 디코딩합니다. 타입에는 `Tels.Schematic`이 필요하고(모든 case 클래스와 봉인된
++       합 타입이 이를 파생함), 호출에는 바이트를 위한 `Tactic[Bintel.Error]`와 값을 위한
++       `Tactic[Tel.Error]`가 필요하며, 값의 오류는 평소의 `Foci`를 통해 누적됩니다.
++       `Tel.Codec.Bindings`와 `checkCanonical`을 받는 오버로드는 `.decode`처럼 인코딩된 스칼라를
++       바인딩을 통해 읽습니다.
+
 @ 0 72 0 1114d90cfe4ad48907931e57797846a9
 +       이미지는 항상 합성된 스키마를 그 시그니처와 함께 지니며, 봉인된 이미지는 문서의 값 해시를
 +       지니고 본문과 헤더의 다이제스트를 지닐 수 있습니다. 작업 이미지는 바이트 결정적이지
@@ -303,6 +492,27 @@ jiku 2 language
 +     entry #reserve   쓰기용으로 열린 이미지를 그만큼의 예비 바이트를 갖도록 확장함
 +   entry .Row   제자리에서 읽는 레코드 하나: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
 
+@ 0 19 0 16e786cd823143c9073ebd78414a0496
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 매크로들이 안정적인 거처를 갖도록 존재합니다.
++       (`Tel`의 컴패니언인 `object Tel`은 같은 소스 파일에 선언되며 `Tel` 아래에 문서화되어
++       있습니다.)
++   entry .identityOf   `Tels.Schematic.Identity` 뒤의 매크로: 타입의 단순 이름과 그 바깥 스코프들, 가장 안쪽 것이 먼저
++       파생된 스키마에서 단순 이름이 같은 두 타입을 구별하고, 두 번 닿은 타입을 같은 것으로
++       알아보는 방법입니다.
++   entry .assignments   곱의 `@assign(layer)` 애너테이션을 `(field, layer)` 쌍으로 읽음
++       계층은 `object name extends Tel.Layer("name")`으로 선언된 싱글턴 객체로 명시해야 하며,
++       그 밖의 것은 인자 위치에서 컴파일 오류가 됩니다.
++   entry .retractions   합의 `@retract(layer)` 애너테이션을 `(case, layer)` 쌍으로 읽음
++   entry .telp   `telp"…"` 뒤의 매크로: 리터럴을 `Telp.parse`로 파싱하고 잘못된 구성 요소를 캐럿으로 가리킴
++   entry .interpolator   `tel"…"` 뒤의 매크로: 정적 부분을 컴파일 타임에 파싱하고 구멍을 스플라이스함
++       치환은 컴파운드의 아톰 위치에서 지원됩니다(`tel"name $percy"`). 파싱 실패의 스팬은
++       리터럴 안으로 다시 매핑됩니다.
++   entry .extractor   `tel"…"` 패턴 뒤의 매크로: 구멍을 캡처 위치로 삼는 컴파일 타임 패턴
++   entry .matchDocument   추출자가 스플라이스하는 런타임 매처: 입력이 일치하면 문서 순서대로의 캡처들
++   entry .stagedParsable   `Tel.Parsable.staged` 뒤의 매크로: case 클래스를 위한 단형 파서
++       매개변수 목록이 하나뿐인 최상위 또는 객체 안에 중첩된 case 클래스가 필요합니다. `@name`
++       애너테이션이 이름을 바꿀 수 없을 때 키워드는 패킹된 워드 비교로 컴파일됩니다.
+
 @ 0 5 0 07b67c1f19a302ea10c02cd463a8e8b1
 +       `Inlinable.parsable[T]`는 case 클래스나 봉인된 합 타입에 대한 단형 `T is Tel.Parsable`을
 +       컴파일 타임에 생성합니다. `Tel.Parsable.staged`와 비슷하지만 `Inlinable` 인스턴스를 통해
@@ -311,3 +521,18 @@ jiku 2 language
 +       도약도 없습니다.
 
 % 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43
+
+@ 0 13 0 1352e733004bb1ec1cad2a2a0b7048e8
++   entry .apply   `inbound`와 `outbound` 메시지 타입을 위해 `Duplex`를 프레이밍함
++       `Framed[Reply, Request](duplex)`는 `Tels.tels`로 두 스키마를 파생하므로, 두 타입 모두
++       `Tels.Schematic`이 필요하고, `inbound`는 `Tel.Decodable`이, `outbound`는 `Tel.Encodable`이
++       필요합니다. 들어오는 이터레이터는 연결이 프레이밍될 때가 아니라 처음 당길 때 열리므로,
++       프레이밍은 아직 아무것도 보내지 않은 피어 때문에 블록되지 않습니다.
++   entry #send   메시지를 BinTEL로 인코딩해 길이 접두 프레임 하나로 보냄
++       쓰기는 뮤텍스로 직렬화됩니다. 두 메시지의 프레임이 전송 중에 뒤섞이면 읽을 수 없게
++       되며, `Duplex.send`는 그것을 호출자에게 맡기기 때문입니다.
++   entry #messages   들어오는 메시지들, 한 번 열고 그 뒤로는 그것을 돌려주는 이터레이터 하나로
++       `Duplex` 계약은 단일 리더이므로, 매 호출마다 같은 이터레이터가 반환됩니다. 그것을
++       당기면 각 프레임을 들어오는 스키마로 디코딩합니다. 아무것도 읽기 전에 보낸 메시지는
++       순서대로 도착하며, 피어가 닫으면 이터레이터가 끝납니다.
++   entry #close   내부 듀플렉스를 닫음

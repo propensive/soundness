@@ -82,3 +82,11 @@ jiku 2 language
 +       dilbilgisini, `check(grammar: Css.Syntax, value)` ise herhangi bir dilbilgisini kullanır. İkisi de bir
 +       `Tactic[Css.Error]` gerektirir; bu hata yalnızca değerin metni belirteçlere ayrılamadığında
 +       (sonlandırılmamış bir dize) bildirilir.
+
+% 10 1 0 154e1d697ae909bc1fb0a53245c44e8d
+
+% 10 1 0 08f79e7e489536700295b441ed93ec1a
+
+% 10 1 0 1cdcff7363f7397b1fec708d3f0d5c95
+
+% 0 1 0 11359972151d51731cbec51fb9d81074

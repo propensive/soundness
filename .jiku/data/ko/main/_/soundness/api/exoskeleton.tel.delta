@@ -1,5 +1,21 @@
 jiku 2 language
 
+@ 0 14 0 15d4139beb83357d1353c7762bf1fb33
++     - `exoskeleton.args`: 인자 모델과 그 타입클래스. `Cli`, `Argument`, `Commandline`,
++       `Flag`, `Switch`, `Setting`, `Subcommand`, `CommandGroup`, `Status`,
++       `Interpretable`, `Discoverable`, `Suggestible`, `Suggestion`, `interpreters` 패키지,
++       그리고 `Effectful`/`Speculative` 표지. 플랫폼 중립적입니다.
++     - `exoskeleton.core`: 진입점과 실행부 모델. `application`, `Application`, `Executive`,
++       `Invocation`, `Entrypoint`, `Backstop`, `backstops`와 `executives`
++       (`directExecutive`) 패키지, `Help`, `Install`.
++     - `exoskeleton.completions`: JVM과 Native 전용. `Completion`, `Completions`(셸
++       스크립트와 그 설치), `execute`, `Execution`, `explain`, `helpTree`, `Pathname`,
++       `pathnameDiscoverable`, `CliEvent`, `executives.completionsExecutive`.
++     - `exoskeleton.manpage`: `Manual`을 포함한 `Manpages`, `Help`에 대한 `roff` 확장.
++     - `exoskeleton.rig`: 우산 패키지의 일반 표면에 속하지 않는 테스트 장치. `Enclave`는
++       애플리케이션을 데몬 기반 실행 파일로 패키징하고, `Pane`은 의사 터미널이나 tmux
++       세션에서 실제 셸을 구동하여 탭 완성이 보여 주는 것에 대해 단언합니다.
+
 @ 0 69 0 18a2db147257c00b08925b2ede0ba451
 +   entry .prepare   `{admin} await` 메일박스를 재설정함: 기록된 메시지를 지우고 새 트리거를 준비함
 +       자동 완성 실행부가 대기하기 전에 호출합니다. 메일박스는 프로세스 전역이므로
@@ -76,3 +92,111 @@ jiku 2 language
 +     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }`는
 +     `summon[Cli].trap(handler)`입니다. `Cli#trap`을 참고하십시오. `application`의
 +     `signals` 리스트에 지정된 신호만 전달됩니다.
+
+% 1 1 0 04e51facc491166c00d178688352a55f
+
+@ 0 1 0 1fb2eae36ca5804e0982370901454e4a
++ entry .roff   `Manpages.Manual`의 메타데이터를 써서 `Help` 트리를 매뉴얼 페이지로 렌더링함
+
+@ 0 8 0 0d94462e36aa2e45172f3654bc4649f0
++       `Help`에 대한 확장 메서드입니다. `help.roff`(또는 `help.roff(using manual)`, 기본값은
++       빈 `Manpages.Manual`)는 virility `Roff` 페이지이며, 그 `serialize`가 troff 텍스트입니다. 구조
++       (NAME, SYNOPSIS, DESCRIPTION, OPTIONS(하위 명령이 있는 도구라면 GLOBAL OPTIONS와
++       OPTIONS), `CommandGroup`마다 하위 섹션을 둔 COMMANDS, EXAMPLES, EXIT
++       STATUS, ENVIRONMENT, FILES, AUTHORS, BUGS, SEE ALSO)는 트리와 매뉴얼에서 오며, 각
++       섹션은 내용이 있을 때만 나타나므로 `--help`와 `man`이 서로 어긋날 수 없습니다. 상태와
++       변수는 트리의 모든 명령에서 모읍니다. 설명의 스타일은 제거됩니다.
+
+% 0 1 0 1bccb7f984e10a56042469dc5190e5e0
+
+% 1 1 0 07b141e18f87de37109719681db02091
+
+@ 0 1 0 07d2344e884b88480abe1c267e14ecde
++   entry .Manual   `Help` 트리가 발견하는 것 외에 매뉴얼 페이지에 필요한 정적 메타데이터
+
+% 1 1 0 017aaa65f3c9c36c1eaffdd5ef632133
+
+@ 0 6 0 19d65118ebc5bb6e0af01d3f3727ae87
++         `given Manpages.Manual`로 한 번 선언하거나 `roff`에 넘깁니다. 모든 필드가 선택적이므로, 이것이
++         없는 애플리케이션도 간소하나마 완전한 페이지를 렌더링합니다. 명령별, 플래그별 설명은
++         여기에 두지 않습니다. 그것들은 트리가 이미 담고 있는 `Subcommand`, `Flag`,
++         `CommandGroup` 선언에 남습니다. `Manpages.Manual`은 발견으로는 제공할 수 없는 것을 더합니다.
++         환경 변수의 의미, 호출 예시, 저자, 파일, 버그, 그리고 페이지의 섹션, 버전, 날짜입니다.
+
+% 0 2 0 11621829530a7bef0191b6af5796467c
+
+@ 0 1 0 06151668a1ab7946050303f42e13eea6
++         val manual = Manual
+
+% 0 1 0 070713c8209e263b0e1d8413dfce04d2
+
+% 0 1 0 1dab261536474586095ee8d43eed07da
+
+% 0 1 0 0a1ef452f383d1da1e606ab553df07cf
+
+% 0 1 0 1cfdc36875e16d3d1d19df2acd95ca14
+
+% 1 1 0 020d5843497ae34f11de9d52d110415b
+
+@ 0 3 0 0c23b934f467c61b117a5eef81241261
++         `exitStatuses`에 선언된 상태와 `execute` 블록에서 발견된 상태는 코드가 같을 수
++         있으며, 이때는 직접 쓴 설명이 이깁니다. 여기서 설명한 변수와 발견된 변수는 이름으로
++         병합됩니다.
+
+% 0 1 0 1e9375ae0c2ad7ea1ff44175bcce029c
+
+% 0 1 0 0bd5d81e21a014a508d37c838970fb6c
+
+@ 0 1 0 045885bc26bfebfc11ece869c6549400
++     entry .Section   페이지가 속한 매뉴얼 섹션: 사용자 명령, 시스템 호출, …
+
+% 1 1 0 182749bcc08926b20e1864d4ab0a098b
+
+@ 0 32 0 19b5d0310bb9d0c616657fc4902da76c
++           표준 섹션 여덟 개, `UserCommands`부터 `SystemAdministration`까지의 열거형이며,
++           각각 자신의 `#number`(1부터 8)와 `#title`을 압니다.
++       entry #number   섹션의 번호, `UserCommands`의 1부터
++       entry #title   섹션의 제목, 예를 들어 `User Commands`
++     entry .Reference   `SEE ALSO` 항목: 페이지 이름과 그 섹션, 기본값은 1
++       entry #name   참조하는 페이지
++       entry #section   그 섹션 번호
++     entry .ExitStatus   직접 쓴 종료 상태: 코드와 그 설명
++       entry #code   종료 코드
++       entry #description   그 의미
++     entry .EnvironmentVariable   `ENVIRONMENT` 섹션을 위한, 설명이 붙은 환경 변수
++       entry #name   변수의 이름
++       entry #description   변수가 제어하는 것
++     entry .ManFile   `FILES` 섹션을 위한, 프로그램이 사용하는 파일
++       entry #path   파일의 경로, 기울임꼴로 표시됨
++       entry #description   파일에 담긴 것
++     entry .Example   호출 예시, 선택적 캡션과 함께
++       entry #caption   예시를 소개하는 문장, 있는 경우
++       entry #command   표시되는 명령줄
++     entry #synopsisName   이름 뒤의 한 줄 요약, 기본값은 트리의 설명
++     entry #section   매뉴얼 섹션, 기본값은 `UserCommands`
++     entry #version   프로그램의 버전, 페이지 바닥글에 `command version`으로 표시됨
++     entry #date   페이지의 날짜, ISO-8601로 표시됨
++     entry #prose   `DESCRIPTION` 섹션의 트리 설명 뒤에 오는 단락
++     entry #authors   `AUTHORS`에 하나씩 들어가는 단락
++     entry #examples   `EXAMPLES` 섹션
++     entry #exitStatuses   직접 쓴 상태, 발견된 상태와 코드로 병합됨
++     entry #environment   설명이 붙은 변수, 발견된 변수와 이름으로 병합됨
++     entry #files   `FILES` 섹션
++     entry #seeAlso   `SEE ALSO` 참조
++     entry #bugs   `BUGS` 섹션
++     entry #homepage   URL, 참조 뒤에 `Homepage: …`로 표시됨
+
+% 0 1 0 16902b79724bd3061c037693285aa049
+
+@ 0 11 0 1f00e596d22638b3156db7b94fc2df2a
++   entry .Screenshot   창의 화면: 줄, 크기, 커서
++     detail
++         `#screen`은 뒤쪽 공백을 잘라 낸 행마다 하나씩의 `Text`이고, `#size`는 `(columns,
++         rows)`, `#cursor`는 서수로 나타낸 `(column, row)`입니다. `apply()`는 행들을 줄
++         바꿈으로 이어 붙입니다.
++     entry #screen   행들
++     entry #size   열 수와 행 수
++     entry #cursor   커서의 열과 행
++     entry #apply   행들을 줄 바꿈으로 이어 붙인 하나의 텍스트로서의 화면
++     entry #currentLine   커서가 있는 행을 잘라 내고, 커서 아래의 문자를 표시한 것
++         `Pane.progress`가 읽는 것은 `screenshot.currentLine(_ => t"^")`입니다.

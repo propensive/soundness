@@ -21,6 +21,16 @@ jiku 2 language
 +     Un objeto que reenvía `parasite.supervisors.globalSupervisor`, el `Supervisor.Platform` como
 +     given `Supervisor`, para el código que necesita directamente un supervisor en lugar de un
 
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   lanza todo error como una excepción corriente, sin requerir ninguna capacidad
++       Un `Tactic.Throw[Hazard]^{}` puro que delega en `contingency.strategies.throwUnsafely`, de
++       modo que por contravarianza satisface a la vez toda `Tactic[error]`. Es un given que delega
++       y no un reenviador de exportación: un reenviador es un método, y el nombre en el paraguas de
++       un given de valor acabaría en el conjunto de captura de toda instancia `^{tactic}` convocada
++       a través de él, donde un método no es una referencia de captura válida. Conviene a los
++       scripts y a la capa más externa de un programa; una biblioteca debe indicar en cambio qué
++       lanza.
+
 @ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
 +       El paquete de elección `httpServers` del paraguas: qué servidor responde a
 +       `tcp"8080".serve[Http]` se elige importando uno de estos por nombre. Los cuatro se declaran

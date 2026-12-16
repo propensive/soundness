@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 6 0 1f29fcb158d6ec760d23f70b794f54e8
++         `Part` to to, co `Multipart.parse` daje dla każdej sekcji treści: `#disposition` oraz
++         parametry `#name` i `#filename` z jej nagłówka `Content-Disposition`, wszystkie jej
++         `#headers` według nazwy oraz jej `#body`, `Stream.Source[Data]` pożyczony z wejścia. Część
++         `is Streamable by Data over Credit` (`.streamable`), więc jej treść odczytuje się
++         zwykłymi czasownikami – `part.read[Data]`, `part.read[Text]` z `Charset` w zasięgu albo
++         `part.body()` dla samego strumienia.
+
+@ 0 14 0 05db1547903b180d1925b70d48e80fb8
++     entry .streamable   `Part is Streamable by Data over Credit`: treść części, dla `read[Data]` i innych czasowników strumieniowych
++         W zasięgu niejawnym. Wymaga `Tactic[Truncation.Error]`, którą instancja zatrzymuje, dla
++         treści, której wejście kończy się przed granicą zamykającą.
++     entry #disposition   `Inline`, `Attachment` lub `FormData` albo `Unset`, jeśli część nie miała `Content-Disposition`
++     entry #headers   każdy nagłówek części, według nazwy w zapisanej postaci
++         Nazwy nagłówków dopasowuje się dokładnie tak, jak występują w treści: `Content-Type`, a
++         nie `content-type`.
++     entry #name   nazwa pola z nagłówka `Content-Disposition` albo `Unset`
++     entry #filename   nazwa pliku z nagłówka `Content-Disposition` albo `Unset`
++         Obecna dla pola plikowego formularza; nieobecna dla pola tekstowego.
++     entry #body   bajty części, pożyczone z wejścia: `body()` to strumień
++         `Stream.Source[Data]`: `body()` daje `Stream[Data] over Credit` od miejsca, w którym
++         zatrzymał się poprzedni odczyt, i wymaga `Tactic[Truncation.Error]`. Po wymuszeniu
++         następnej części odczytuje się jako pusta.

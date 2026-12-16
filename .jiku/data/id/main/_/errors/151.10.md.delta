@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 2 0 10717f1e18327d330180ee9b9a164568
++ Dimunculkan pada waktu kompilasi oleh makro `simd` milik Phalanx ketika `Simd.Backend` dalam cakupan bukan
++ backend yang dapat menentukan kode loop tersebut.
+
+@ 0 5 0 0a2d679557e1d8931beb3f0f6c3ca41d
++ Loop dikompilasi di tempat ia ditulis, untuk backend yang ada dalam cakupan di sana, sehingga
++ backend itu harus salah satu dari tiga backend di `simdBackends`, menurut tipenya: parameter `using` bertipe
++ `Simd.Backend` baru diketahui saat loop berjalan. Lagi pula, `simdBackends.jdkIncubatorVector`
++ hanya menghasilkan instruksi vektor JVM, sehingga tidak dapat menjadi backend loop yang
++ dikompilasi untuk Scala.js atau Scala Native.

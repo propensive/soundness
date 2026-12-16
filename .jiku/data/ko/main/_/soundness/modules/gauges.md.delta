@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 0ec956feb7bc18b30dbe417a995d726b
++ 색은 독립적인 선택입니다. `Gaugeable.Palette`는 색을 *역할*로 지정하므로, 하나의 디자인을 어떤 팔레트로든
++ 그릴 수 있습니다:

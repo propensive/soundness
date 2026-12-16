@@ -3,6 +3,9 @@ jiku 2 language
 @ 0 1 0 1c78d83154b4463519beb06929267d52
 +     entrega um cursor e um ecrã; entrega a cada painel um `Tui.Extent` confinado ao seu
 
+@ 0 1 0 0361ce05b181b26c13225621f3579e4d
++       selecionado pelo given `Gaugeable` em âmbito, as cores por um `Gaugeable.Palette` e o
+
 @ 0 1 0 12235872b127b28815269a4c2b9bcc4a
 +     board), e o conteúdo ou a fixture de cada folha é renderizado num `Tui.FlowExtent` sobre o
 
@@ -32,6 +35,10 @@ jiku 2 language
 
 @ 0 1 0 0bd01924c7d6a0a21e4caa767eda4f03
 +         apresentação, usada ou não. `Tui.Form` faz esse canalização sozinho.
+
+@ 0 2 0 069442a225f07779136642a61a1fa67f
++         Um só vocabulário serve a um marcador de situação de uma célula, a um `Step` numa
++         checklist e a uma busca de cor numa paleta (`Gaugeable.Palette#colorOf`). Como status por
 
 @ 0 24 0 153bd9013f1a13831b4544894952b7fe
 +         Tui.BorderStyle.light.topLeft     // t"┌"
@@ -105,3 +112,13 @@ jiku 2 language
 @ 0 2 0 01329561b5f9d4dd031beebaeaff9278
 +         independentes. Uma fixture não é um `Tui.Focus`, de modo que Tab a salta.
 +     entry #measure   as colunas preferidas do design e o seu número de linhas numa largura
+
+@ 0 4 0 02425beccf2d933913db4b25217928fd
++   entry .assembled   o given que constrói um `Gauging` a partir da paleta, dos glifos e da métrica no âmbito
++       No âmbito implícito sem import. Precisa de uma `Gaugeable.Palette` (o given `adaptive` do
++       objeto companheiro, a partir do `Termcap` no âmbito, a menos que uma seja importada de
++       `palettes`), de um `Gaugeable.Glyphs` (`Unicode` por omissão) e de um
+
+@ 0 2 0 17c2aa8a62b8e02c0f65cbd69ce26d86
++       por meio de `Gaugeable.Palette#severity`. `Tui.Meter` não tem design predefinido: uma bateria, um
++       termómetro e um gráfico de bala não são substituíveis entre si, e dois deles nem sequer

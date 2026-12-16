@@ -22,6 +22,16 @@ jiku 2 language
 +     como um given `Supervisor`, para código que precisa de um supervisor diretamente em vez de
 +     um `Threading`.
 
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   lança todo erro como uma exceção comum, sem exigir capability
++       Um `Tactic.Throw[Hazard]^{}` puro que delega a `contingency.strategies.throwUnsafely`, de
++       modo que, por contravariância, satisfaz todas as `Tactic[error]` de uma vez. É um given
++       que delega, e não um encaminhador de export: um encaminhador é um método, e o nome no
++       guarda-chuva de um given de valor iria parar no conjunto de captura de toda instância
++       `^{tactic}` convocada por meio dele, onde um método não é uma referência de captura
++       legal. Serve para scripts e para a camada mais externa de um programa; uma biblioteca deve,
++       em vez disso, declarar o que lança.
+
 @ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
 +       O pacote de escolhas `httpServers` do guarda-chuva: qual servidor responde a
 +       `tcp"8080".serve[Http]` é escolhido importando um destes pelo nome. Os quatro são

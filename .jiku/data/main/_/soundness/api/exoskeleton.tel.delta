@@ -1,5 +1,8 @@
 jiku 2 release
 
+@ 0 1 0 0b3a829d961b392803c388190ec5933d
++     - `exoskeleton.manpage` — `Manpages`, with its `Manual`, and the `roff` extension on `Help`.
+
 @ 0 2 0 1367ac29c0a030bb08999bccd8609391
 +       Takes a `PartialFunction[Signal, Signal.Response]`; handlers are consulted most recent
 +       first by `#dispatchSignal`, and one answering `Signal.Response.Defer` passes the signal
@@ -9,3 +12,97 @@ jiku 2 release
 
 @ 0 1 0 05a6f3e6aef72fbc0e03f0611b34ec75
 +     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` is
+
+@ 1 1 0 0f08ae55877ccdf514c7e8d341e2d80f
++   refer exoskeleton.Manpages.Manual
+
+@ 0 1 0 1a36a1737df5e0a30a0ba716c5037100
++ entry .roff   renders a `Help` tree as a manpage, with a `Manpages.Manual`'s metadata
+
+@ 0 59 0 0ecf37964a1eeae515509bbc67b4a164
+
+@ 0 1 0 14e030a26356f4f70eec498ff94fee7c
++       empty `Manpages.Manual`) is a virility `Roff` page, whose `serialize` is the troff text. The
+
+@ 0 1 0 01b11df638a160d60bdb5d7b6ad63c9a
++       help.roff(using Manpages.Manual(authors = List(t"William Shakespeare"))).serialize
+
+@ 1 1 0 11d4d08a527395c0048d89d2dc405342
++   refer exoskeleton.Manpages.Manual
+
+@ 2 0 0 1ec4cd418604a38b1912935dbcb156a1
++   entry .Manual   the static metadata a manpage needs beyond what the `Help` tree discovers
++     detail
++         Declared once, as a `given Manpages.Manual` or passed to `roff`; every field is optional, so
++         an application without one still renders a complete, if spartan, page. Per-command
++         and per-flag descriptions do not belong here — they stay on the `Subcommand`, `Flag`
++         and `CommandGroup` declarations the tree already carries. A `Manpages.Manual` adds what
++         discovery cannot supply: what an environment variable means, an example invocation,
++         the authors, the files, the bugs, and the page's section, version and date.
++
++         ```scala
++         import soundness.*
++
++         val manual = Manpages.Manual
++           ( prose       = t"mytool builds the project.",
++             examples    = List(Manpages.Manual.Example(t"build with four jobs", t"mytool build --jobs 4")),
++             environment = List(Manpages.Manual.EnvironmentVariable(t"MYTOOL_HOME", t"the home directory")),
++             seeAlso     = List(Manpages.Manual.Reference(t"make")) )
++         ```
++
++         A status declared in `exitStatuses` and one discovered from an `execute` block may
++         share a code; the hand-written description wins. A variable described here and one
++         discovered are merged by name.
++     refer exoskeleton.roff
++     refer exoskeleton.Help
++     entry .Section   the manual section the page belongs to: user commands, system calls, …
++       detail
++           An enum of the eight standard sections, `UserCommands` through
++           `SystemAdministration`, each knowing its `#number` (1 to 8) and `#title`.
++       entry #number   the section's number, from 1 for `UserCommands`
++       entry #title   the section's heading, such as `User Commands`
++     entry .Reference   a `SEE ALSO` entry: a page name and its section, 1 by default
++       entry #name   the page referred to
++       entry #section   its section number
++     entry .ExitStatus   a hand-written exit status: a code and its description
++       entry #code   the exit code
++       entry #description   what it means
++     entry .EnvironmentVariable   a described environment variable, for the `ENVIRONMENT` section
++       entry #name   the variable's name
++       entry #description   what it controls
++     entry .ManFile   a file the program uses, for the `FILES` section
++       entry #path   the file's path, shown in italics
++       entry #description   what it holds
++     entry .Example   an example invocation, with an optional caption
++       entry #caption   a sentence introducing the example, if any
++       entry #command   the command line shown
++     entry #synopsisName   the one-line summary after the name; the tree's description by default
++     entry #section   the manual section; `UserCommands` by default
++     entry #version   the program's version, shown in the page footer as `command version`
++     entry #date   the page's date, shown ISO-8601
++     entry #prose   a paragraph for the `DESCRIPTION` section, after the tree's description
++     entry #authors   one paragraph each in `AUTHORS`
++     entry #examples   the `EXAMPLES` section
++     entry #exitStatuses   hand-written statuses, merged with the discovered ones by code
++     entry #environment   described variables, merged with the discovered ones by name
++     entry #files   the `FILES` section
++     entry #seeAlso   the `SEE ALSO` references
++     entry #bugs   the `BUGS` section
++     entry #homepage   a URL, shown as `Homepage: …` after the references
++
+
+@ 0 1 0 13c167f2c233391713e997f16783dd5f
++   refer exoskeleton.Pane.Screenshot
+
+@ 0 11 0 0fe8518e6c2b03bf02bcb7e0e207f9d6
++   entry .Screenshot   the screen of a pane: its lines, its size and the cursor
++     detail
++         `#screen` is one `Text` per row with trailing spaces trimmed, `#size` is `(columns,
++         rows)` and `#cursor` is `(column, row)` as ordinals. `apply()` joins the rows with
++         newlines.
++     entry #screen   the rows
++     entry #size   the columns and rows
++     entry #cursor   the cursor's column and row
++     entry #apply   the screen as one text, rows joined by newlines
++     entry #currentLine   the row the cursor is on, trimmed, with the character under the cursor decorated
++         `screenshot.currentLine(_ => t"^")` is what `Pane.progress` reads.

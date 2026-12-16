@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 0891b31c5dd640ca0c1e454358f8e3c6
++         A `Parse.Format.Position` whose `Span` is in offset mode — a character index into the
+
+@ 0 1 0 0c00d0a36a55ec9b0e105c7090ff4364
++         `Parse.Format.Issue` with a `describe` message; the position is the `XPath.Position` at

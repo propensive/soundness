@@ -196,6 +196,155 @@ jiku 2 language
 +     entry #absentFault   キーワードが一度も現れなかったフィールドについて `Tel.Error` を発生させる
 +         指し示すエントリーがないので、ツリー経路で解決できないポインターがそうであるように、エラーはスパンを持たない。
 
+@ 0 11 0 1285968c458c53bc12094a975bfc05d2
++ entry .bintel   ドキュメント、要素、値を、スキーマに導かれた BinTEL の本文のバイト列として表したもの
++     三つの拡張がある。
++     `tel.bintel(schema)` はドキュメントをスキーマに照らして型を割り当て（`Tel.Type.assign`）、結果をエンコードする。`element.bintel(schema)` は既に型付けされた `Tel.Element` をエンコードする。`value.bintel` は、`Tel.Encodable` と `Tels.Schematic` を持つ値を、その型から導出したスキーマのもとでエンコードする。その内部名は BinTEL の本文には決して埋め込まれないので、同じ型からスキーマを導出するデコーダーとレイアウトが一致する。
++     それぞれに `Tel.Codec.Bindings` を取るオーバーロードがあり、エンコーディングが宣言されたスカラーをそのコーデックのバイト列として書く。
++     本文は TEL §7.1 のドキュメントのルートだけであり、マジックナンバーもシグネチャも含まない。これが `valueHash` がハッシュするものである。`bintelDocument` と `Bintel.frame` は、これを自身でフレーミングするドキュメントにする。
++     適合しないドキュメントには `Tel.Error` を、エンコードの誤りには `Bintel.Error` を発生させる。
+
+@ 0 5 0 1e2a03b734915dc703a359e0477e7405
++       `Tels2` ミックスインは、型がそのスキーマを導出するための `Tels.Schematic` の given（`text`、`int`、`optional`、`list`、`map`、`schematic`、…）と、それらを組み立ててスキーマにする `tels` メソッドを寄与する。
++       `Tels` はそれらを継承するので、それらはコンパニオンの暗黙のスコープにあり、導出されたスキーマには `soundness.*` 以外のインポートは要らない。
+
+% 0 1 0 16752046cd6f9b15143fdc8405f0bcdd
+
+@ 0 1 0 0c99a83604d70a3e04da14b7c3a1975d
++   entry .Schematic   `Schematic` の TEL における細分化：フィールド単位の極性と定義を備えた型のスキーマ
+
+% 1 1 0 19a6396ba4717ba8103bc49487cc92c7
+
+@ 0 11 0 04079b00e04b8f1314130969c5c14c72
++         `Schematic over Tels.Type` は型のスキーマがどう表現されるかを述べる。
++         `Tels.Schematic` はそれに、TEL が型ではなくフィールドに記録するもの、すなわち `#polarity` と `#repeatable`（`Optional` のフィールドが `Loose` になり、`List` のフィールドが繰り返し可能になるように）を加え、さらに型がスキーマの名前空間に寄与するもの、すなわちその `#identities`、その型と参照する型が宣言する `#definitions` と `#layers`、そしてその型のメンバーが宣言される `#fieldType`（直積型ではそのレコードへの参照である。スキーマは定義に名前を付け、構造体を入れ子にしないからである）を加える。
++         `Tels.tels` はこれらをルート型のインスタンスから集める。
++         `Tels` のコンパニオンにある given（`Tels.text`、`Tels.optional`、`Tels.list`、`Tels.schematic`、…）がインスタンスを提供し、型は導出のされ方を制約するために `() => Tels.Scalar(Array(t"identifier"))` のようなインスタンスを手書きしてもよい。
+
+@ 0 5 0 16285687c939232a1a16c22f1689f517
++         定義はコンパニオンの `.Naming` によって名前が付けられ、その鍵は型の名前ではなく `.Identity` である。
++         型は単純名を保つが、ルートから到達する別の型がその名前を共有する場合は、そのグループの各型を、区別できる最も浅い深さまで外側の型で修飾する。そのため名前は、スキーマがどの型に到達するかだけに依存し、到達する順序には依存しない。
+
+% 0 1 0 003a0b4eefe359ac05a7b900c316ccae
+
+@ 0 4 0 1fbc09165c2e9bf40060b47c4df88b4c
++     entry .Definitions   型が寄与するレコードとセレクトの定義
++       entry #records   レコードの定義。直積型自身のものが先頭
++       entry #selects   セレクトの定義。直和型自身のものが先頭
++     entry .Identity   導出された定義のアイデンティティ：型の単純名と外側の名前
+
+% 1 1 0 0ee16c18cbe9c0c60bb045222eaaf046
+
+@ 0 11 0 16e3c735fa734c2803485e5aa943c89d
++           `enclosing` は型を囲むパッケージ、オブジェクト、クラスを内側から順に並べ、コンパイラが生成する `$` 接尾辞は取り除く。
++           名前ではなく型を鍵にすることで、`Phrase.Code` と `Element.Code` を区別しつつ、複数の経路で到達する一つの型をそれと認識できる。
++       entry #name   型の単純名
++       entry #enclosing   外側のスコープの名前。内側から順に並ぶ
++       entry #qualified   内側から `depth - 1` 個の外側の名前で修飾した名前
++           外側の名前はそれぞれ、ASCII の英字と数字を先頭大文字にして `TypeName` の一部として寄与する。
++           深さ 2 の `Phrase.Code` は `PhraseCode`、深さ 3 では `PkgPhraseCode` になる。
++           無名のスコープは何も寄与しない。
++     entry .Naming   到達するすべてのアイデンティティを踏まえて、スキーマの定義にどう名前を付けるか
+
+% 1 1 0 13034f4b918646101ee9234320e044ac
+
+@ 0 41 0 113c8b484508433b00edd3122e4e69ae
++           `Naming(identities)` で作る。単純名が衝突する型はグループにまとめられ、各グループは名前が異なるか変化しなくなるまで、深さを増しながら修飾される（`Identity#qualified`）。
++           それでも一致する名前は `#ambiguous` であり、`Tels.tels` は二つの型を黙って一つの定義にまとめず、スキーマを拒否する（E210）。
++       entry .simple   すべての型を単純名で呼ぶ命名
++       entry .apply   アイデンティティのリストの命名。衝突するグループだけを修飾する
++       entry #apply   アイデンティティによる定義の名前
++       entry #ambiguous   修飾の後も二つの異なる型が共有している名前
++     entry .schemaOf   `Tels.Schematic` であるかもしれない `Schematic` から得る、ある命名のもとでのメンバーのスキーマ
++         普通の `Schematic` には受け渡す命名がないので、その `schema()` をそのまま使う。
++     entry .fieldTypeOf   ある命名のもとで、メンバーが宣言される型
++     entry .identitiesOf   メンバーのスキーマティックが寄与するアイデンティティ。普通の `Schematic` では何もない
++     entry .definitionsOf   メンバーのスキーマティックが寄与する定義。普通の `Schematic` では何もない
++     entry .layersOf   メンバーのスキーマティックが寄与するレイヤー。普通の `Schematic` では何もない
++     entry .merge   複数のフィールドや入れ子のレコードが寄与する同名のレイヤーを一つにまとめる
++         最初に現れた順に並ぶ。
++         オーバーレイのメンバーとバリデーター、レコードとスカラーは連結される。同名のセレクトは結合され、複数のメンバーを通じて到達する直和型は、その除外を一つずつ一度だけ寄与する。
++     entry .distinct   各名前の最初の定義
++     entry #Transport   スキーマの表現：`Tels.Type`
++     entry #polarity   この型のフィールドの required 軸の極性。上書きされなければ `Implicit`
++         `Optional[T]` とコレクションでは `Loose` である。
++         既定が `Tight` でなく `Implicit` なのは、導出されたスキーマが、作者が書くであろうスキーマと同じハッシュになり、`required` フラグを持たないようにするためである。
++     entry #repeatable   この型のフィールドの repeatable 軸の極性。コレクションでは `Loose`
++     entry #schema   `Naming` で定義に名前を付けた、型のスキーマ
++         引数のない `schema()` は、衝突のないスキーマと同じく、各定義を単純名で呼ぶ。
++         `schema(naming)` は `Tels.tels` が呼ぶものである。
++     entry #fieldType   この型のメンバーが宣言される型
++         スカラーやフラグではスキーマそのもの、直積型では登録されたレコードへの `Tels.Reference`、直和型では `<Sum>Value` というラッパーレコードへの参照である。
++     entry #selectDefinitions   直和型が寄与するセレクトの定義。スカラーと直積型では空
++     entry #identities   この型とそれが参照する型が寄与する、すべての定義のアイデンティティ
++         `seen` は再帰的な型を通る再帰を断ち切る。
++         `Tels.tels` はそれらすべてにまとめて名前を付けるので、単純名を共有する二つの型は、どちらかが作られる前に区別される。
++     entry #definitions   ある命名のもとで、この型とそれが参照する型が寄与するすべての定義
++     entry #layers   直積型の `@assign` フィールドが形成するレイヤー。入れ子のレコードが寄与する形で
++         各レイヤーは、それがまとめるフィールドによってレコードを細分化する。
++         直和型は、その `@retract` ケースが指定するレイヤーを寄与し、それぞれはそれらのケースを除外した、直和型の名前のセレクトである。
++     entry #rootLayers   同じレイヤーを、ルートドキュメントが寄与する形で：自身のフィールドをオーバーレイに置く
+
+@ 0 1 0 09e1c168599a695c0b7c4c1f32220139
++   entry .Derivation   `Tels.schematic` の背後にある `Derivable`：直積型をレコードに、直和型をセレクトに
+
+% 1 1 0 040c4357da7b2bda1734f4dbaeb09804
+
+% 2 1 0 003f2c77ca78957e134f75b4aaae7daf
+
+@ 0 10 0 1916a67ed183d4ce0a7fac4a8c2d6a19
++         直接使うものではない。導出の拠点として `Tels.schematic` が委譲する先である。
++         `conjunction` は直積型を `Tels.Schematic` として導出する。その `schema()` はレイヤーに属さないフィールドの構造体であり、`fieldType` はそのレコードへの参照であり、`@assign` アノテーションの付いたフィールドがレイヤーを形成する。
++         `disjunction` は直和型を、そのケースの名前付きセレクトとして導出する。`@retract` アノテーションがケースを除外するレイヤーを形成し、メンバーの位置で使う `<Sum>Value` というラッパーレコードを持つ。
++         フィールドのキーワードはラベルをケバブケースにしたもの、または `@name` である。
++         再帰的な型が自身のインスタンスを召喚できるように、メンバーは遅延して作られる。
++     entry .conjunction   直積型の `Tels.Schematic` を導出する
++     entry .disjunction   直和型の `Tels.Schematic` を導出する
+
+@ 0 46 0 0c3a3303e5ed8f5412d85c5965d0b7bd
++       `Tels` のコンパニオンに混ぜ込まれ、その given を `Tels.Type` の暗黙のスコープに置く。直接使うものではない。
++       `Tels` はそのメンバーを継承し、メンバーには `Tels.tels` などとして到達する。
++       given は `encoded`、`text`、`string`、`int`、`long`、`double`、`boolean`、`optional`、`list`、`set`、`sequence`、`map`、`schematic` であり、メソッドは `tels` である。
++   entry #encoded   BinTEL エンコーディングが宣言された型のスキーマを導出する
++       `Tel.Encoded[name]` が付いた型は、`encoding` が `name` であるスカラーとして導出されるので、AST と段階化された BinTEL の経路は、構成上そのワイヤ形式で一致する。
++       `Tels` のコンパニオンを通じて暗黙のスコープにある。
++   entry #text   `Text` は制約のないスカラーとして導出される
++   entry #string   `String` は制約のないスカラーとして導出される
++   entry #int   `Int` は制約のないスカラーとして導出される
++   entry #long   `Long` は制約のないスカラーとして導出される
++   entry #double   `Double` は制約のないスカラーとして導出される
++   entry #boolean   `Boolean` は `true` か `false` を保持する制約のないスカラーとして導出される
++       `Boolean` のフィールドはスカラーであり、`Flag` ではない。
++       ドキュメントには `active true` と書き、裸のキーワードは値ではない。
++   entry #optional   `Optional[T]` のフィールドは、required の極性を `Loose` とした `T` のスキーマとして導出される
++       フィールドは `optional` と書かれる。その定義、レイヤー、アイデンティティは `T` のものである。
++   entry #list   `List[T]` のフィールドは、`T` のスキーマの繰り返し可能でオプショナルなフィールドとして導出される
++       TEL はフィールドをコレクションで包まず、繰り返す。
++       `item 1`、`item 2`、`item 3` は、`optional repeatable` と宣言された一つの `item` メンバーの三回の出現である。
++   entry #set   `Set[T]` のフィールドは、`T` のスキーマの繰り返し可能でオプショナルなフィールドとして導出される
++   entry #sequence   `Sequence[T]` のフィールドは、`T` のスキーマの繰り返し可能でオプショナルなフィールドとして導出される
++   entry #map   `Map[K, V]` のフィールドは、`key` と `value` からなる繰り返し可能な `entries` として導出される
++       `entries` の構造体はインラインであり、参照すべき自身のレコードを持たない。
++       そのため `Map` のフィールドを持つスキーマはドキュメントに型を付けられるが、`Tels.Renderer` で描画すること（`InlineStruct`）も、ハッシュ化することも署名することもできない。
++   entry #schematic   `Tels.Derivation` を通じて、任意の直積型または直和型のスキーマを導出する
++       ケースクラスはそのフィールドのレコードとして導出される。各キーワードはフィールド名をケバブケースにしたもの（または `@name`）であり、`Optional` とコレクションのフィールドは `#optional` と `#list` が述べるとおりに緩められ、`@assign(layer)` のフィールドはレイヤーにまとめられる。
++       enum やシールされたトレイトは、そのケースのセレクトとして導出され、`@retract(layer)` のケースは指定されたレイヤーによって除外される。
++       フィールドはセレクトを直接参照できないので（E217）、メンバーの位置では、直和型にはその `select` を一つ保持する `<Sum>Value` という名前のレコードを通じて到達する。
++   entry #tels   型のスキーマを組み立てる：`Tels.tels[T](name)`
++       型とそれが参照する型が寄与するすべての定義のアイデンティティを集め、それらに名前を付ける。型は単純名を保つが、ルートから到達する別の型がその名前を共有する場合は、それぞれを外側の型で修飾し（`Phrase.Code` と `Element.Code` は `PhraseCode` と `ElementCode` になる）、違いが出るまで深くしていく。
++       さらに、各レコードとセレクトを一度だけ登録し、`@assign` と `@retract` のレイヤーを形成し、`Tels.Validation` の基本検査を実行する。
++       `Tel.Error` を発生させる。二つの型を修飾によって区別できない場合は `DuplicateDefinition`（E210）を、それ以外は基本検査が見つけたものを発生させる。
++       ルート型自身のレコードは、あるメンバーがそれを参照する場合、すなわち再帰の場合にのみ登録される。
+
+@ 0 13 0 1790692dbe54be271a80f7088423f486
++       `decode(data, schema, codecs, checkCanonical = false)` は、エンコードされたスカラーのバイトを `Tel.Codec.Bindings` を通じて読む。
++       名前が解決されないかバインディングが構成されていなければ `CodecUnresolved`（B13）、コーデックがバイトを拒否すれば `CodecDecodeFailed`（B14）であり、`checkCanonical` を指定した場合、デコードしたテキストを再エンコードしてもバイトが再現されなければ `CodecNoncanonical`（B15）である。
++   entry .read   型からスキーマを導出して、BinTEL の本文のバイトを直接型付きの値にする
++       `Bintel.read[Person](bytes)` は `person.bintel` の逆である。
++       `Tels.tels[Person](t"root")` でスキーマを導出し、そのもとで本文をデコードし、ツリーを `Tel` として示し、それを型の `Tel.Decodable` でデコードする。
++       型には `Tels.Schematic` が必要であり（すべてのケースクラスとシールされた直和型はそれを導出する）、呼び出しには、バイトのための `Tactic[Bintel.Error]` と、値のための `Tactic[Tel.Error]` が必要である。値のエラーは通常の `Foci` を通じて蓄積される。
++       `Tel.Codec.Bindings` と `checkCanonical` を取るオーバーロードは、`.decode` と同じく、エンコードされたスカラーをバインディングを通じて読む。
+
 @ 0 72 0 1114d90cfe4ad48907931e57797846a9
 +       イメージは常に、合成されたスキーマをそのシグネチャとともに持ち、封印されたイメージはドキュメントの値ハッシュを持ち、本文とヘッダーのダイジェストを持つこともある。
 +       作業用イメージはバイト単位で決定的ではないが、封印されたイメージは決定的であり、そのバイト列はドキュメントだけで決まる。
@@ -255,7 +404,38 @@ jiku 2 language
 +     entry #reserve   書き込み用に開かれたイメージを、その数のバイトの予備を持つように拡張する
 +   entry .Row   その場で読まれる一つのレコード：`text`、`data`、`texts`、`flag`、`count`、`record`、`/`、`has`、`holds`、`as`
 
+@ 0 19 0 16e786cd823143c9073ebd78414a0496
++       直接使うためのものではない。
++       このオブジェクトは、マクロに安定した置き場所を与えるために存在する。
++       （`Tel` のコンパニオンである `object Tel` は同じソースファイルで宣言され、`Tel` のもとで文書化されている。）
++   entry .identityOf   `Tels.Schematic.Identity` の背後にあるマクロ：型の単純名と、それを囲むスコープ（内側から順に）
++       導出されたスキーマで、単純名が同じ二つの型をどう区別し、二度到達した型をどう認識するかを決める。
++   entry .assignments   直積型の `@assign(layer)` アノテーションを `(field, layer)` の組として読む
++       レイヤーは、`object name extends Tel.Layer("name")` として宣言されたシングルトンオブジェクトによって指定されなければならない。
++       それ以外のものは、その引数の位置でコンパイルエラーになる。
++   entry .retractions   直和型の `@retract(layer)` アノテーションを `(case, layer)` の組として読む
++   entry .telp   `telp"…"` の背後にあるマクロ：リテラルを `Telp.parse` でパースし、不正な構成要素をキャレットで指す
++   entry .interpolator   `tel"…"` の背後にあるマクロ：静的な部分をコンパイル時にパースし、穴をスプライスする
++       置換はコンパウンドのアトムの位置でサポートされる（`tel"name $percy"`）。
++       パースの失敗のスパンは、リテラルの中へ対応付けて戻される。
++   entry .extractor   `tel"…"` パターンの背後にあるマクロ：穴を捕捉位置とする、コンパイル時のパターン
++   entry .matchDocument   抽出子がスプライスする実行時のマッチャー：入力が一致すれば、ドキュメントの順序での捕捉
++   entry .stagedParsable   `Tel.Parsable.staged` の背後にあるマクロ：ケースクラスに対する単相のパーサー
++       パラメーターリストを一つだけ持つ、トップレベルまたはオブジェクトの中に入れ子になったケースクラスを必要とする。
++       `@name` アノテーションでキーワードの名前が変えられない場合、キーワードはパックされたワードの比較にコンパイルされる。
+
 @ 0 5 0 07b67c1f19a302ea10c02cd463a8e8b1
 +       `Inlinable.parsable[T]` は、ケースクラスやシールされた直和型に対して、単相の `T is Tel.Parsable` をコンパイル時に生成する。`Tel.Parsable.staged` に似ているが、`Inlinable` のインスタンスを通して組み立てられる。入れ子のレコード、コレクションの収集、独自の葉のパーサーはすべて、`Tel.Reader` の上の 1 つの平らなパーサーにインライン化され、実行時のディスパッチも、インスタンスの配列も、組み立てたパーサー間のアダプターの経由もない。
 
 % 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43
+
+@ 0 13 0 1352e733004bb1ec1cad2a2a0b7048e8
++   entry .apply   `inbound` と `outbound` のメッセージ型に対して `Duplex` をフレーム化する
++       `Framed[Reply, Request](duplex)` は `Tels.tels` で 2 つのスキーマを導出するので、両方の型に `Tels.Schematic` が、`inbound` に `Tel.Decodable` が、`outbound` に `Tel.Encodable` が必要である。
++       受信側のイテレーターは、接続がフレーム化されたときではなく最初に引き出されたときに開かれるので、フレーム化が、まだ何も送っていない相手を待ってブロックすることはない。
++   entry #send   メッセージを BinTEL にエンコードし、長さを前置した 1 つのフレームとして送る
++       書き込みはミューテックスで直列化される。2 つのメッセージのフレームがワイヤ上で交互に混ざると読めなくなり、`Duplex.send` はそれを呼び出し側に任せているからである。
++   entry #messages   受信したメッセージ。一度だけ開かれ、その後は同じものが返される 1 つのイテレーターとして
++       `Duplex` の契約は単一の読み手なので、どの呼び出しでも同じイテレーターが返される。それを引き出すと、各フレームが受信側のスキーマのもとでデコードされる。
++       何かが読まれる前に送られたメッセージは順に届き、イテレーターは相手が閉じたときに終わる。
++   entry #close   下にある duplex を閉じる

@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 7 0 0a6397e0c094538506cc4bd6d0c3e999
++ column  Kaynak
++ column  Geldiği yer
++ column  Adlandırılışı
++ column  Örneğin
++ column  Eksik olduğunda
++ row  ortam değişkenleri  süreci başlatan kabuk  büyük harf  `PATH`, `XDG_CONFIG_HOME`  `Environment.Error`
++ row  sistem özellikleri  `java`'nın kendisine verilen `-D` argümanları  noktalı küçük harf ya da camel case  `default.log.directory`  `System.Property.Error`
+
+@ 0 2 0 051d0b01162810e60fc45de46ff610dd
++ Tanımlanmamış bir özellik bir `System.Property.Error` bildirir; bu da diğer her hata gibi
++ ele alınır.

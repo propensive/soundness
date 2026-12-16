@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 8 0 0e994b42f446c46f1a8068b93e9c5420
++         `Parse.Format.Position`, którego `Span` jest w trybie przesunięcia – indeksu znaku w
++         wyrażeniu, ponieważ XPath nie ma wierszy – i ma zerową długość, ponieważ parser
++         wykrywa usterkę w punkcie, a nie w zakresie. Interpolator `xp"…"` odwzorowuje go z
++         powrotem na daszek w pliku źródłowym.
++     entry .at   pozycja przy przesunięciu znakowym, jako span o zerowej długości
++     entry #span   span, w trybie przesunięcia i o zerowej długości
++     entry #describe   pozycja jako tekst: `character 7` lub `an unknown position`
++   entry .Axis   trzynaście osi XPath 1.0, każda ze swoim słowem kluczowym
+
+@ 0 11 0 185747d842867e6c1c3aa34f2306a0c6
++         `UnexpectedCharacter`, `UnterminatedLiteral`, `UnknownAxis` (nie jedna z trzynastu
++         osi), `ExpectedNodeTest`, `ExpectedExpression`, `ExpectedCloseParen`,
++         `ExpectedCloseBracket`, `UnexpectedEnd` i `UnexpectedToken`. Każdy jest `Parse.Format.Issue`
++         z komunikatem `describe`; pozycją jest `XPath.Position`, w której parser go wykrył.
++     entry #describe   problem jako komunikat, na przykład _the string literal is not terminated_
++   entry #expression   drzewo wyrażenia; pusta ścieżka bezwzględna, `/`, gdy żadnego nie podano
++   entry #scope   `Xml.Scope` wiążący prefiksy używane przez testy nazw ścieżki
++       Domyślnie `Xml.Scope.xml`, który wiąże tylko zarezerwowany prefiks `xml`. Test nazwy z
++       prefiksem dopasowuje według rozwiązanej nazwy, gdy jego prefiks jest tu powiązany, a w
++       przeciwnym razie według surowej etykiety.
++   entry #in   ta sama ścieżka z prefiksami powiązanymi ponownie z innym zasięgiem

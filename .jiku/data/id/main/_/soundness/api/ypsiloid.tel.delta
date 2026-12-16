@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 10 0 07719abe4f055010008b5c04db354da4
++           `Parse.Format.Position` dari penguraian YAML, dibawa oleh setiap `Parse.Error` dan
++           dikembalikan oleh `locate`. `line` dan `column` berbasis 1 seperti yang ditampilkan
++           editor; `span` adalah rentang berbasis 0 yang disorot diagnostik. `describe`
++           menampilkan `line 2, column 10`.
++       entry #line   baris berbasis 1
++       entry #column   kolom berbasis 1
++       entry #offset   offset karakter dari awal sumber, bila diketahui
++       entry #length   panjang teks sumber node, bila diketahui
++       entry #describe   posisi sebagai teks: `line 2, column 10`
++       entry #span   posisi sebagai `Span` berbasis 0 sepanjang `length` karakter
++     entry .Issue   hal-hal yang dapat ditemukan salah oleh penguraian, masing-masing dengan pesannya
+
+@ 0 18 0 1142f8dcc1205a3117486d445bd3f001
++           `Parse.Format.Issue` dari penguraian YAML: `issue` milik sebuah `Parse.Error` adalah salah
++           satunya, dan `describe` memberikan pesannya. Case-case ini mencakup struktur dokumen
++           (`---` yang hilang di antara dokumen, konten setelah `...`, direktif yang salah tempat
++           atau cacat, `%YAML` yang berulang atau tanpa versi `major.minor`, `%TAG` tanpa handle
++           dan prefiks), properti node (dua anchor atau dua tag pada satu node, anchor pada
++           alias, tag verbatim yang tidak ditutup, `UndefinedTagHandle(handle)`,
++           `UnknownAlias(name)`, indikator yang dicadangkan di awal node), struktur blok (tab
++           dalam indentasi, mapping yang dimulai pada baris `---`, urutan pada baris sebuah kunci,
++           kunci tanpa `:`-nya, kunci implisit multibaris, nilai berantai dalam satu baris,
++           lanjutan yang indentasinya kurang), skalar berkutip (kutip tunggal atau ganda yang
++           tidak ditutup, escape yang tidak ditutup, tidak valid atau terpotong, digit heksadesimal
++           yang salah, konten tersisa setelah kutip penutup, penanda dokumen di dalam skalar
++           multibaris), koleksi flow (`[` atau `{` yang tidak ditutup, entri kosong, `,` atau
++           penutup yang diharapkan, kunci dan `:`-nya pada baris yang berbeda, konten yang
++           indentasinya kurang, penanda dokumen dalam konteks flow), skalar blok (header yang
++           tidak valid, indikator indentasi di luar 1–9 atau berulang, indikator chomping yang
++           berulang, baris kosong di awal yang indentasinya berlebih, komentar header tanpa spasi
++           putih sebelumnya), dan komentar yang tidak didahului spasi putih.

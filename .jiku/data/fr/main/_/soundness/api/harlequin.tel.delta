@@ -180,6 +180,11 @@ jiku 2 language
 +       chevauche. Les diagnostics sans position sont écartés, et la propre déduplication par le
 +       compilateur des messages répétés à une même position s'applique.
 
+@ 0 2 0 154fc1677586f55a04a8d19e1ad504f3
++     detail
++         La propre énumération d'Harlequin, nommée comme le sont les `Compiler.Importance` d'anthology et de
++         larceny, pour que `harlequin.core` ne dépende pas d'anthology.
+
 @ 0 7 0 1375111a3f6800dc010f517c0c1cab27
 +   detail
 +       Le type que les moteurs de rendu `syntaxHighlighting` prennent comme given : une `Palette`

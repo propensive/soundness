@@ -1,9 +1,14 @@
 jiku 2 language
 
+@ 0 1 0 17f530c2fcece6f216c02717ad182eb6
++     Cada componente é só JVM, e tudo é exportado para o guarda-chuva `soundness`, exceto dois
+
 @ 0 3 0 16f2b8a62b239e770101d75e7b3a2f40
 +         por `Javac` e `Kotlinc` antes de serem executados. Um `Compiler.Event is Loggable` precisa de
 +         estar no âmbito para cada compilação; `logging.silentLogging` descarta-os, e
 +         `Event.relay` repassa-os para um canal de `Link.Event`.
+
+% 0 1 0 1f7ebc079d34c2ee188010f10ffbd0ba
 
 @ 0 1 0 10b240eab043e8f110f7ee59af714edf
 +       `Ir` ou uma `Application` — `Toolchain.Edge` diz isso nos seus tipos.

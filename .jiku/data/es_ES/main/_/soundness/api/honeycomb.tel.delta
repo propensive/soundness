@@ -1,0 +1,82 @@
+jiku 2 language
+
+@ 0 33 0 05a71eecc698268e06e2d1be3acc15a6
++         Un elemento transparente —`<a>`, `<ins>`, `<del>`, `<map>`, `<object>` y similares—
++         toma su modelo de contenido de su padre, así que `A(Li("x"))` no se puede colocar en
++         un `<div>` donde no podría ir un `<li>`. `Html.Transparent#apply` registra los
++         rótulos de los hijos como `Topic` del resultado, de modo que `A(Li("x"))` es un
++         `Html.Element of "li"`, admitido exactamente donde lo es un `<li>`.
++     entry #apply   el elemento con los hijos dados, cuyo tema pasa a ser sus rótulos
++   entry .name   el nombre del formato, `HTML`, tal como lo indica `Parse.Error`
++       `Html` es un `zephyrine.Parse.Format`, así que un fallo de análisis dice _the HTML was not
++       valid at line 1, column 23 because the content ended while the tag `<ul>` was left
++       open_.
++   entry .text   convierte un `Text` en un `Html of "#text"`, dondequiera que se admita contenido de texto
++       La `Conversion` que permite que `P(t"Hello")` y `h"<p>$name</p>"` reciban un `Text`
++       donde se espera un hijo de un elemento de contenido de frase: el resultado es un
++       `Html.Text` cuyo tema `"#text"` es miembro de `Phrasing`. Un `<ul>`, cuyo contenido
++       excluye `"#text"`, lo rechaza.
++   entry .string   convierte un `String` en un `Html of "#text"`, dondequiera que se admita contenido de texto
++       Como `Html.text`, para literales de cadena: `P("Hello world")`.
++   entry .conversion3   ensancha un `Html of label` a un `Html of content` cuando `content` incluye el rótulo
++       La `Conversion` que permite que un `Html of "li"` ocupe el lugar donde se espera un
++       `Html of "li" | "#text"` o un `Html of Flow`: el rótulo debe ser miembro de la unión
++       más amplia.
++   entry .comment   convierte un `Html.Comment` en HTML de cualquier tipo de contenido
++       Un comentario puede aparecer en cualquier parte, así que se convierte en
++       `Html of content` para cualquier tipo de contenido.
++   entry .string2   convierte un `String` en texto foráneo, `Html of "#foreign"`
++       Datos de caracteres dentro de contenido foráneo (SVG, MathML), tal como los construye
++       `Html.Element.foreign`: `Html.Element.foreign(t"mi", attributes, "π")`.
++   entry .renderable   convierte cualquier valor `Renderable in content` en el HTML que representa
++       Con un `List[Text] is Renderable in "li"` en el ámbito, una `List[Text]` se convierte
++       en un `Html of "li"` dondequiera que se admita uno —`Ul(items)`, `h"<ol>$items</ol>"`—
++       y no donde no se admite.
++   entry .sequences   eleva una conversión a HTML sobre una `List`: de `List[nodal]` a `List[html]`
++       Dada una `Conversion[nodal, html]`, convierte cada elemento de una `List[nodal]`, de
++       modo que una lista de texto o de valores representables es una lista de HTML donde se
++       espera una.
++   entry .Issue   lo que el analizador encontró mal: el motivo dentro de un `Parse.Error` de HTML
+
+@ 0 10 0 1cf11db298d9496e102c9906cf2d5fb2
++         Un enum de `zephyrine.Parse.Format.Issue`s, cada uno con un mensaje `describe`, que viaja en
++         el `Parse.Error(Html, position, issue)` que lanza una lectura estricta, junto con un
++         `Html.Position`. Los casos: `BadInsertion` (_a value cannot be inserted into HTML at
++         this point_, una sustitución de `h"…"` en una posición en la que no cabe ningún valor);
++         `ExpectedMore` (_the content ended prematurely_); `UnexpectedDoctype`; `BadDocument`
++         (_the document did not contain a single root tag_, desde `load[Html]`); `InvalidCdata`
++         (_CDATA content is only permitted in foreign namespaces_); `InvalidTag(name)`
++         (_`<name>` is not a valid tag_); `InvalidTagStart(prefix)`;
++         `DuplicateAttribute(name)`; `InadmissibleTag(name, parent)` (_`<name>` cannot be a
++         child of `<parent>`_); `OnlyWhitespace(char)` (un carácter donde un elemento en modo
++         de espacios en blanco solo admite espacios en blanco); `Unexpected(char)`;
+
+@ 0 22 0 1fe23882d0b25f3f08c311ea030e619a
++         La `zephyrine.Parse.Format.Position` de un análisis de HTML: `line` y `column` son
++         `Ordinal`s (así que `line.n1` es el número contado desde 1), y `offset` y `length`
++         —presentes en un error de extensión conocida, y en toda posición que devuelve
++         `document.locate`— cuentan chars desde el principio del código fuente. Las líneas y
++         las columnas cuentan puntos de código, así que un carácter no ASCII ocupa una columna;
++         las longitudes cuentan chars. La columna que se indica con un error es la del
++         siguiente carácter por leer.
++     entry #line   la línea, como `Ordinal`
++     entry #column   la columna dentro de la línea, como `Ordinal`, contando puntos de código
++     entry #offset   el desplazamiento en chars desde el principio del código fuente, si se conoce
++     entry #length   la extensión en chars, si se conoce
++     entry #describe   `line 2, column 8`, tal como lo indica `Parse.Error`
++     entry #span   la posición como un `Span` en modo línea
++   entry .PositionIndex   el registro de posiciones en el código fuente que un `load[Html]` con seguimiento guarda en el documento
++       Un tipo opaco sobre un array congelado de descriptores, uno por elemento y atributo,
++       construido tras el análisis recorriendo el árbol terminado: la construcción del árbol
++       HTML reordena los nodos al inferir ancestros, acoger contenido de tabla mal colocado y
++       reconstruir elementos de formato, así que las posiciones no se pueden emitir en el
++       orden del código fuente. Solo se produce bajo `parsing.trackPositions`, se guarda en
++       `Html.Provenance#positionIndex` y lo lee `document.locate(path)` mediante
++       `Html.positionable`; no tiene miembros públicos propios. Un elemento que infirió el
++       analizador empieza en el token que lo provocó y no lleva posiciones de atributos.
++   entry .Provenance   los metadatos de un `Document[Html]`: el DOM contra el que se analizó y su índice de posiciones
+
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
+
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++       entry .showable   representa un valor con su nombre en minúsculas
