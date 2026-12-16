@@ -36,8 +36,6 @@ import java.lang as jl
 
 import scala.caps
 
-// `ambience` is imported selectively: its wildcard would publish `ambience.Variable` (an
-// environment variable) over this package's `vivisection.Variable`.
 import ambience.{Environment, System, WorkingDirectory}
 import anthology.*
 import anticipation.*
