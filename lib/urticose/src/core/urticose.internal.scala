@@ -113,7 +113,10 @@ object internal:
 
     object Ipv4:
       object Subnet:
-        given showable: Ipv4.Subnet is Showable = subnet => t"${subnet.ipv4}/${subnet.size}"
+        // The prefix is shown as a number by name: here, inside `Ipv4`'s companion, an `Int` is
+        // an `Ipv4`, and `Ipv4.showable` would show it as an address.
+        given showable: Ipv4.Subnet is Showable = subnet =>
+          t"${subnet.ipv4}/${java.lang.Integer.toString(subnet.size).nn.tt}"
         given inspectable: [subnet <: Ipv4.Subnet] => subnet is Inspectable = showable.text(_)
         given encodable: Ipv4.Subnet is Encodable in Text = _.show
         given decodable: (tactic: Tactic[IpAddress.Error])
