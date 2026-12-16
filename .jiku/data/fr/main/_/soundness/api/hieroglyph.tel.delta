@@ -60,3 +60,35 @@ jiku 2 language
 +   entry .utf16BeCodepage   UTF-16 gros-boutiste, sans marque d'ordre des octets
 +   entry .asciiCodepage   US-ASCII ; un caractère au-dessus de `0x7f` s'écrit `?`
 +   entry .iso88591Codepage   ISO-8859-1 (Latin-1) ; un caractère au-dessus de `0xff` s'écrit `?`
+
+@ 0 1 0 0f4b3c8fe332f2750e6d85394810fdd5
++
++ entry .encodingSanitizers   les politiques pour les caractères non encodables, chacune un given `Encoding.Sanitizer` à importer par son nom
+
+@ 0 6 0 03b17857fd7970fd1ce98ab9847ee81a
++   detail
++       Une `Codepage` consulte, pour chaque caractère que son encodage ne peut représenter,
++       l'`Encoding.Sanitizer` dans la portée là où elle est invoquée. Contrairement à un
++       `TextSanitizer`, il y en a toujours un de disponible : celui par défaut, dans le compagnon
++       d'`Encoding.Sanitizer`, substitue sans rien dire ; on n'importe donc d'ici que pour être
++       strict.
++
++       ```scala
++       import soundness.*
++       import strategies.throwUnsafely
++       import encodingSanitizers.strictEncodingSanitizer
++
++       codepages.asciiCodepage.encoded(t"café")   // raises Codepage.Error('é', ASCII)
++       ```
++   refer hieroglyph.Encoding.Sanitizer
++   refer hieroglyph.Codepage
++   entry .strictEncodingSanitizer   un caractère non encodable lève `Codepage.Error` ; nécessite une `Tactic[Codepage.Error]`
++   entry .substituteEncodingSanitizer   un caractère non encodable s'écrit comme le caractère de substitution de l'encodage : le défaut, par son nom
++
++ entry .textSanitizers   les politiques pour les octets indécodables, chacune un given `TextSanitizer` à importer par son nom
++   detail
++       Un `Charset` consulte le `TextSanitizer` dans la portée à chaque séquence d'octets que son
++       encodage ne peut décoder, et `import soundness.*` n'en amène aucun : le code qui décode dit
++       lequel il veut, à son import. La rigueur convient à une entrée à laquelle on doit pouvoir se
++       fier absolument ; la tolérance convient à un texte récupéré d'une source avec pertes ;
++       l'accumulation donne à la fois le texte et la liste des endroits où il était fautif.

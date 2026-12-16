@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 09459bea050a67880e45d003b9d2f664
++ valores `Subcompiler.Diagnostic` correspondentes. A verificação de tipos então vê apenas essas
++ construções, e nunca o código erróneo, então o build tem sucesso, desde que nada fora de um bloco
++ `demilitarize` esteja errado.

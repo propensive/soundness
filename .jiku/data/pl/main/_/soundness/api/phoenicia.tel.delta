@@ -358,6 +358,12 @@ jiku 2 language
 @ 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
 + entry .internal   typy nieprzezroczyste `Glyph`, `Face.Weight` i `Face.Stretch` oraz makro stojące za `Font(…)`
 
+@ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
++       Nie do bezpośredniego użytku. `Glyph`, `Weight` i `Stretch` są tu zadeklarowane jako typy
++       nieprzezroczyste, wraz z obiektami towarzyszącymi; `Glyph` jest eksportowany do pakietu
++       `phoenicia`, a `Weight` i `Stretch` do `Face`, gdzie są ich strony. Obiekt istnieje po to, aby
++       typy nieprzezroczyste i makro `Font` miały stałe miejsce.
+
 @ 0 5 0 175b707fd5ded07a18a35fcac2b68dc5
 +   entry .Glyph   glif jednego fontu; zob. `phoenicia.Glyph`
 
@@ -366,6 +372,9 @@ jiku 2 language
 +         pakietu `phoenicia`.
 +     entry .apply   `Glyph(font, id)`: opakowuje identyfikator glifu jako glif tego fontu
 +   entry .Weight   grubość w skali 1–1000; zob. `phoenicia.Face.Weight`
+
+@ 2 0 0 1c05809df1d8469e176592e907692c8b
++         Obiekt towarzyszący typu nieprzezroczystego `Weight`, eksportowany wraz z nim do `Face`.
 
 @ 0 21 0 165d589fb97d785d0cb6e5f1a72f3436
 +     entry .apply   grubość z liczby całkowitej, przycięta do 1–1000
@@ -388,6 +397,9 @@ jiku 2 language
 +     entry .to   `lower to upper`: domknięty przedział między dwiema grubościami
 +     entry .range   przedział zawierający tylko tę grubość
 +   entry .Stretch   szerokość jako procent; zob. `phoenicia.Face.Stretch`
+
+@ 2 0 0 1d548706fc494f8c04027b956ff7bc7b
++         Obiekt towarzyszący typu nieprzezroczystego `Stretch`, eksportowany wraz z nim do `Face`.
 
 @ 0 2 0 1f0f7a9162284d2a1fd7614543d5307a
 +     entry .apply   szerokość z procentu, przycięta do 50–200

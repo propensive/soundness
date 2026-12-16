@@ -293,6 +293,9 @@ jiku 2 language
 @ 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
 + entry .internal   不透明类型 `Glyph`、`Face.Weight` 和 `Face.Stretch`，以及 `Font(…)` 背后的宏
 
+@ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
++       不供直接使用。`Glyph`、`Weight` 和 `Stretch` 在此连同其伴生对象一起声明为不透明类型；`Glyph` 导出到 `phoenicia` 包，`Weight` 和 `Stretch` 导出到 `Face`，它们的页面就在那里。这个对象的存在，是为了让这些不透明类型和 `Font` 宏有一个稳定的归属。
+
 @ 0 5 0 175b707fd5ded07a18a35fcac2b68dc5
 +   entry .Glyph   某个字体的一个字形；参见 `phoenicia.Glyph`
 
@@ -300,6 +303,9 @@ jiku 2 language
 +         不透明类型 `Glyph` 的伴生对象，与之一起导出到 `phoenicia` 包。
 +     entry .apply   `Glyph(font, id)`：把字形 id 包装为该字体的一个字形
 +   entry .Weight   位于 1–1000 刻度上的字重；参见 `phoenicia.Face.Weight`
+
+@ 2 0 0 1c05809df1d8469e176592e907692c8b
++         不透明类型 `Weight` 的伴生对象，与之一起导出到 `Face`。
 
 @ 0 21 0 165d589fb97d785d0cb6e5f1a72f3436
 +     entry .apply   由整数得到的字重，钳制到 1–1000
@@ -322,6 +328,9 @@ jiku 2 language
 +     entry .to   `lower to upper`：两个字重之间的闭区间
 +     entry .range   仅包含此字重的区间
 +   entry .Stretch   以百分比表示的宽度；参见 `phoenicia.Face.Stretch`
+
+@ 2 0 0 1d548706fc494f8c04027b956ff7bc7b
++         不透明类型 `Stretch` 的伴生对象，与之一起导出到 `Face`。
 
 @ 0 2 0 1f0f7a9162284d2a1fd7614543d5307a
 +     entry .apply   由百分比得到的宽度，钳制到 50–200

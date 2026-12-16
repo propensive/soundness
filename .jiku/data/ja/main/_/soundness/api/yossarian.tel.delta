@@ -140,8 +140,14 @@ jiku 2 language
 
 % 1 1 0 12237f4000f133ee01b1199cd4f87f4d
 
+@ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
++       接頭辞として直接使うためのものではない。`Screen` はここから `yossarian` パッケージに、`Style` は `Pty` のコンパニオンにエクスポートされ、スタイルの拡張（`bold`、`foreground`、…）はインポートなしにあらゆる `Pty.Style` に適用される。
+
 @ 0 4 0 0f98014be0876d3919feca4ecfc7ed64
 +   entry .Style   セルの外観。不透明な `Long` である。`yossarian.Pty.Style` を参照
+
+@ 2 0 0 150d0bf3d72a1b7d09e8df0718b33706
++         不透明型 `Style = Long`。`Pty` の下にあるそのページに完全な説明があり、ビットをエンコード・デコードするそのメンバーはここにある。
 
 @ 0 3 0 008f6b950b7a7bdd02c262af0362158c
 +     entry .apply   既定のスタイル：黒地に白で、両方の色が既定として印が付いている

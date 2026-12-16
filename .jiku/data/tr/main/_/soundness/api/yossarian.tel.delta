@@ -158,8 +158,16 @@ jiku 2 language
 
 % 1 1 0 12237f4000f133ee01b1199cd4f87f4d
 
+@ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
++       Önek olarak doğrudan kullanım için değildir: `Screen` buradan `yossarian` paketine, `Style` ise
++       `Pty`'nin companion nesnesine dışa aktarılır ve biçem genişletmeleri (`bold`, `foreground`, …)
++       içe aktarma olmadan her `Pty.Style`'a uygulanır.
+
 @ 0 4 0 0f98014be0876d3919feca4ecfc7ed64
 +   entry .Style   opak bir `Long` olarak bir hücrenin görünüşü; bkz. `yossarian.Pty.Style`
+
+@ 2 0 0 150d0bf3d72a1b7d09e8df0718b33706
++         `Style = Long` opak türü. `Pty` altındaki sayfasında tam açıklaması vardır; bitleri kodlayan ve çözen üyeleri buradadır.
 
 @ 0 3 0 008f6b950b7a7bdd02c262af0362158c
 +     entry .apply   varsayılan biçem: siyah üzerine beyaz, iki renk de varsayılan olarak işaretli

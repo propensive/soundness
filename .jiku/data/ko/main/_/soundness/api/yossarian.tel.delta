@@ -154,8 +154,16 @@ jiku 2 language
 
 % 1 1 0 12237f4000f133ee01b1199cd4f87f4d
 
+@ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
++       접두사로 직접 사용하기 위한 것이 아닙니다. `Screen`은 여기에서 `yossarian` 패키지로,
++       `Style`은 `Pty`의 컴패니언으로 익스포트되며, 스타일 확장(`bold`, `foreground`, …)은 임포트
++       없이 모든 `Pty.Style`에 적용됩니다.
+
 @ 0 4 0 0f98014be0876d3919feca4ecfc7ed64
 +   entry .Style   불투명한 `Long`으로 나타낸 셀의 외모: `yossarian.Pty.Style` 참고
+
+@ 2 0 0 150d0bf3d72a1b7d09e8df0718b33706
++         불투명 타입 `Style = Long`. `Pty` 아래의 페이지에 전체 설명이 있으며, 비트를 인코딩하고 디코딩하는 멤버들은 여기에 있습니다.
 
 @ 0 3 0 008f6b950b7a7bdd02c262af0362158c
 +     entry .apply   기본 스타일: 검정 바탕에 흰 글자이며, 두 색 모두 기본값으로 표시됨

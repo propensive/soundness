@@ -45,11 +45,7 @@ jiku 2 language
 +         à la construction, de sorte qu'un sous-réseau écrit négligemment est corrigé plutôt que mal
 +         interprété : `subnet"255.123.143.0/12"` s'affiche `255.112.0.0/12`.
 
-@ 2 3 0 1cde45923767c6530b40a9bf1e01ac24
-+         given Websocket.Masking = Websocket.Masking.Server
-+         val frames = Chain(Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, t"hi".in[Data]).encode))
-+         val spring: Spring[Data] = new Spring[Data]:
-+           def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit = Stream(frames)
+% 2 3 0 1cde45923767c6530b40a9bf1e01ac24
 
 % 0 1 0 09725e3a826bbd251ece7586c7275c6c
 
@@ -88,11 +84,7 @@ jiku 2 language
 +         décode depuis du texte avec `as[Ipv6.Subnet]`. Les bits d'hôte sous le préfixe sont masqués
 +         à la construction.
 
-@ 2 3 0 0110d027514665dd04f4e4ace4cb33e7
-+         given Websocket.Masking = Websocket.Masking.Server
-+         val frames = Chain(Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, t"hi".in[Data]).encode))
-+         val spring: Spring[Data] = new Spring[Data]:
-+           def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit = Stream(frames)
+% 2 3 0 0110d027514665dd04f4e4ace4cb33e7
 
 % 0 1 0 01d272081fc032941a7ef053ef8b3a6a
 

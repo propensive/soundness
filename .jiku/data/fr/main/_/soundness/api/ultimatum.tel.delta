@@ -371,7 +371,7 @@ jiku 2 language
 
 @ 2 2 0 149afc1934b2d112116a370ba0ed76bb
 +         val ruler: Tui.Pane = panel(minHeight = 1, maxHeight = 1):
-+           val extent = summon[Extent]
++           val extent = summon[Tui.Extent]
 +           extent.move(Prim, Prim)
 +           extent.put(t"·"*extent.width)
 +         ```

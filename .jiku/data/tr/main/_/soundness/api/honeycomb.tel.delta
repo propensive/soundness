@@ -70,5 +70,9 @@ jiku 2 language
 
 @ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
 
+@ 2 0 0 0c5d121255950b4001839fe2d7e85bd1
++           Küçük harflerle gösterilir. WHATWG söz dağarcığında hiçbir `capture` öznitelik given'ı
++           bildirilmez; bu yüzden enum şimdilik yalnızca bir adlar söz dağarcığıdır.
+
 @ 0 3 0 00add16fb13d90b909b70665dc4b190a
 +       entry .showable   bir değeri küçük harfli adı olarak çizer

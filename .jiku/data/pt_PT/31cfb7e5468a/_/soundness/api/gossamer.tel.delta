@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 1 0 07b924d4f9c11ac70f31d3c62de6b632
++     `Text.build` ou `builder.build` está a escrever, para as operações que `append` não cobre,
+
+@ 0 2 0 1a62b842293a5c5717a2eddf044be222
++ entry .build   `Text.build` restringe um `TextBuilder` ao âmbito de um bloco; `Array.build` preenche um array novo
++     Três extensões partilham o nome. `Text.build { … }` executa o bloco com um novo
+
+@ 0 3 0 199a25f1ed7c5c210a7e028bdcc562dc
++     referem-se a esse builder — e devolve o texto construído, como `builder.build { … }` faz
++     com um `Builder` em mãos, de modo que um texto montado a partir de muitos pedaços é escrito
++     sem um valor mutável visível:

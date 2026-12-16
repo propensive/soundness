@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 2 0 09aca92f41db4f4106e2c15416f86344
++       e mantém a preguiça da origem. Uma instância estrita própria esgota-o num builder, como o
++       que `List.build` fornece:

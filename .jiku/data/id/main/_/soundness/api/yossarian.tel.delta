@@ -163,8 +163,16 @@ jiku 2 language
 
 % 1 1 0 12237f4000f133ee01b1199cd4f87f4d
 
+@ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
++       Bukan untuk digunakan langsung sebagai prefiks: `Screen` diekspor dari sini ke paket `yossarian`
++       dan `Style` ke objek pendamping `Pty`, dan ekstensi gaya (`bold`, `foreground`, …) berlaku pada
++       setiap `Pty.Style` tanpa impor.
+
 @ 0 4 0 0f98014be0876d3919feca4ecfc7ed64
 +   entry .Style   tampilan sebuah sel, sebagai `Long` opaque; lihat `yossarian.Pty.Style`
+
+@ 2 0 0 150d0bf3d72a1b7d09e8df0718b33706
++         Tipe opaque `Style = Long`. Halamannya di bawah `Pty` memuat penjelasan lengkapnya; anggota-anggotanya, yang mengodekan dan mendekodekan bit-bitnya, ada di sini.
 
 @ 0 3 0 008f6b950b7a7bdd02c262af0362158c
 +     entry .apply   gaya bawaan: putih di atas hitam, dengan kedua warna ditandai sebagai bawaan

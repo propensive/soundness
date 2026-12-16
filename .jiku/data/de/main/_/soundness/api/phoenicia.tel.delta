@@ -372,6 +372,12 @@ jiku 2 language
 @ 0 1 0 1ce833d8cc1060490ccbe2b4af9b01be
 + entry .internal   die opaken Typen `Glyph`, `Face.Weight` und `Face.Stretch` und das Makro hinter `Font(…)`
 
+@ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
++       Nicht zur direkten Verwendung. `Glyph`, `Weight` und `Stretch` sind hier als opake Typen
++       deklariert, mit ihren Begleitobjekten; `Glyph` wird in das Paket `phoenicia` exportiert,
++       `Weight` und `Stretch` nach `Face`, wo ihre Seiten sind. Das Objekt existiert, damit die
++       opaken Typen und das `Font`-Makro ein stabiles Zuhause haben.
+
 @ 0 5 0 175b707fd5ded07a18a35fcac2b68dc5
 +   entry .Glyph   eine Glyphe einer Schrift; siehe `phoenicia.Glyph`
 
@@ -379,6 +385,9 @@ jiku 2 language
 +         Das Begleitobjekt des opaken Typs `Glyph`, mit ihm in das Paket `phoenicia` exportiert.
 +     entry .apply   `Glyph(font, id)`: umhüllt eine Glyphen-ID als Glyphe dieser Schrift
 +   entry .Weight   eine Stärke auf der Skala 1–1000; siehe `phoenicia.Face.Weight`
+
+@ 2 0 0 1c05809df1d8469e176592e907692c8b
++         Das Begleitobjekt des opaken Typs `Weight`, mit ihm nach `Face` exportiert.
 
 @ 0 21 0 165d589fb97d785d0cb6e5f1a72f3436
 +     entry .apply   eine Stärke aus einer Ganzzahl, begrenzt auf 1–1000
@@ -401,6 +410,9 @@ jiku 2 language
 +     entry .to   `lower to upper`: der inklusive Bereich zwischen zwei Stärken
 +     entry .range   der Bereich nur dieser Stärke
 +   entry .Stretch   eine Breite als Prozentsatz; siehe `phoenicia.Face.Stretch`
+
+@ 2 0 0 1d548706fc494f8c04027b956ff7bc7b
++         Das Begleitobjekt des opaken Typs `Stretch`, mit ihm nach `Face` exportiert.
 
 @ 0 2 0 1f0f7a9162284d2a1fd7614543d5307a
 +     entry .apply   eine Laufweite aus einem Prozentsatz, begrenzt auf 50–200

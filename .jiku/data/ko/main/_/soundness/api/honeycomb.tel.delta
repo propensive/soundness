@@ -80,5 +80,9 @@ jiku 2 language
 
 @ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
 
+@ 2 0 0 0c5d121255950b4001839fe2d7e85bd1
++           소문자로 표시됩니다. WHATWG 어휘에는 `capture` 속성 given이 선언되어 있지 않으므로,
++           이 열거형은 현재 이름의 어휘일 뿐입니다.
+
 @ 0 3 0 00add16fb13d90b909b70665dc4b190a
 +       entry .showable   값을 소문자 이름으로 렌더링함

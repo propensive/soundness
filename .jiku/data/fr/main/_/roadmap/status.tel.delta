@@ -77,3 +77,19 @@ jiku 2 language
 +   criterion  chaque collection de proscenium a un benchmark de chaque opération dont dépendent ses utilisateurs, face à la collection de la bibliothèque standard ou de Java qu'elle remplace, consigné à chaque commit, et aucune n'est plus lente au-delà du bruit de l'exécution
 
 % 2 1 0 00ff16ca3d37a1450c0f912817ac9e89
+
+@ 0 2 0 0c040f229b992e561d771bfd59e1cad5
++   status done
++   done  #2568 (2026-11-28), qui a fait passer la construction sur la ligne principale de Scala ; l'évaluation a été rendue caduque par ce changement, et rep/STATUS.md n'a pas reçu de colonne 3.10
+
+@ 3 0 0 1f330f57e0fb9ef41cbb4aec75489c4e
++   id doc-9
++   track documentation
++   horizon near
++   status open
+
+@ 3 0 0 0096b85ec0f498b40ddba1fb3cb399de
++   id tool-13
++   track tooling
++   horizon mid
++   status open

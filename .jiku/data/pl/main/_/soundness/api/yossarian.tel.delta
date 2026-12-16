@@ -163,8 +163,16 @@ jiku 2 language
 
 % 1 1 0 12237f4000f133ee01b1199cd4f87f4d
 
+@ 2 0 0 0f71597c1b0bc6cb112bae74ffdfb433
++       Nie do bezpośredniego użytku jako prefiks: `Screen` jest stąd eksportowany do pakietu
++       `yossarian`, a `Style` do obiektu towarzyszącego `Pty`, a rozszerzenia stylu (`bold`,
++       `foreground`, …) działają na dowolnym `Pty.Style` bez importu.
+
 @ 0 4 0 0f98014be0876d3919feca4ecfc7ed64
 +   entry .Style   wygląd komórki jako nieprzezroczysty `Long`; zob. `yossarian.Pty.Style`
+
+@ 2 0 0 150d0bf3d72a1b7d09e8df0718b33706
++         Typ nieprzezroczysty `Style = Long`. Jego strona pod `Pty` zawiera pełny opis; jego składowe, które kodują i dekodują bity, znajdują się tutaj.
 
 @ 0 3 0 008f6b950b7a7bdd02c262af0362158c
 +     entry .apply   styl domyślny: biały na czarnym, z obydwoma kolorami oznaczonymi jako domyślne
