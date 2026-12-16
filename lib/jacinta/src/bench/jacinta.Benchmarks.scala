@@ -664,6 +664,39 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
           val text: String = jacinta.Benchmarks.textFor(document)
           '{ jacinta.Benchmarks.simdjsonTape($text) }
 
+    // Sixteen keys of an object, evenly spread through it, each found by name: what
+    // `json.name` or `json(name)` costs by the size of the object it is asked of.
+    suite(m"Find keys in an object"):
+      bench(m"Find sixteen keys in an object of 8")(target = 1*Second):
+        '{ jacinta.Benchmarks.find(jacinta.Benchmarks.wide8, jacinta.Benchmarks.sought8) }
+
+      bench(m"Find sixteen keys in an object of 32")(target = 1*Second):
+        '{ jacinta.Benchmarks.find(jacinta.Benchmarks.wide32, jacinta.Benchmarks.sought32) }
+
+      bench(m"Find sixteen keys in an object of 64")(target = 1*Second):
+        '{ jacinta.Benchmarks.find(jacinta.Benchmarks.wide64, jacinta.Benchmarks.sought64) }
+
+      bench(m"Find sixteen keys in an object of 128")(target = 1*Second):
+        '{ jacinta.Benchmarks.find(jacinta.Benchmarks.wide128, jacinta.Benchmarks.sought128) }
+
+      bench(m"Find sixteen keys in an object of 256")(target = 1*Second):
+        '{ jacinta.Benchmarks.find(jacinta.Benchmarks.wide256, jacinta.Benchmarks.sought256) }
+
+    // About two thousand keys in all, in objects of one size: what a table of an object's
+    // keys costs to make as it is read.
+    suite(m"Parse objects by their size"):
+      bench(m"Parse objects of 40 keys")
+        ( target = 1*Second, operationSize = jacinta.Benchmarks.records40.length*Byte ):
+        '{ jacinta.Benchmarks.records40.read[Json] }
+
+      bench(m"Parse objects of 64 keys")
+        ( target = 1*Second, operationSize = jacinta.Benchmarks.records64.length*Byte ):
+        '{ jacinta.Benchmarks.records64.read[Json] }
+
+      bench(m"Parse objects of 100 keys")
+        ( target = 1*Second, operationSize = jacinta.Benchmarks.records100.length*Byte ):
+        '{ jacinta.Benchmarks.records100.read[Json] }
+
     suite(m"Decode wide records (200 records of 20 fields)"):
       bench(m"Decode wide records with a staged Parsable")
         ( target = 1*Second, operationSize = jacinta.Benchmarks.playsBytes.length*Byte ):
@@ -938,6 +971,46 @@ object Benchmarks extends Suite("json-bench", m"Jacinta JSON parser benchmarks")
     Universal.toString(sb).nn
 
   lazy val jsonBytes4: Data = Array.unsafeFrozen(jsonText4.getBytes("UTF-8").nn)
+
+  // One object of `count` keys, and sixteen of its keys as strings of their own, as the names
+  // in a program are.
+  def wide(count: Int): Json =
+    val members = (0 until count).map { index => "\"part"+index+"\": "+index }.mkString(", ")
+    Array.unsafeFrozen(("{"+members+"}").getBytes("UTF-8").nn).read[Json]
+
+  def sought(count: Int): scala.Array[String] =
+    scala.Array.tabulate(16)(index => new String("part"+(index*count/16 + count/32)))
+
+  lazy val wide8: Json = wide(8)
+  lazy val wide32: Json = wide(32)
+  lazy val wide64: Json = wide(64)
+  lazy val wide128: Json = wide(128)
+  lazy val wide256: Json = wide(256)
+  lazy val sought8: scala.Array[String] = sought(8)
+  lazy val sought32: scala.Array[String] = sought(32)
+  lazy val sought64: scala.Array[String] = sought(64)
+  lazy val sought128: scala.Array[String] = sought(128)
+  lazy val sought256: scala.Array[String] = sought(256)
+
+  // As many objects of `count` keys as have two thousand keys between them, in an array.
+  def records(count: Int): Data =
+    val members = (0 until count).map { index => "\"part"+index+"\": "+index }.mkString(", ")
+    val objects = (0 until 2000/count).map { index => "{"+members+"}" }.mkString(",")
+    Array.unsafeFrozen(("["+objects+"]").getBytes("UTF-8").nn)
+
+  lazy val records40: Data = records(40)
+  lazy val records64: Data = records(64)
+  lazy val records100: Data = records(100)
+
+  def find(json: Json, keys: scala.Array[String]): Int =
+    var total = 0
+    var index = 0
+
+    while index < keys.length do
+      total += json.root.objectIndexOf(keys(index))
+      index += 1
+
+    total
 
   // Two hundred wide records, every field present, in the order the fields are declared.
   lazy val playsText: String =
