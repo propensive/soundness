@@ -68,7 +68,22 @@ jiku 2 language
 
 % 1 1 0 09209421ea6dc7d000fab852e410ab4f
 
-% 1 1 0 1009ab0a9699c5080db5008e1e919897
+% 0 2 0 19b0062fb94d48071391f41d965a0cf7
+
+@ 0 12 0 00f5cc5620a56594145b7111f8226068
++     entry #fetch   通过会话的连接发送请求并返回其响应
++         需要一个 `Tactic[Connect.Error]`。
++         结果保留会话，也保留请求，而请求可能捕获其正文。
++         `fetch(endpoint, method, headers)` 是简写形式，适用于任何 `Fetchable` 端点，例如 URL：
++         它构造 `endpoint.fetch()` 所构造的请求，即一个 `GET`，除非另行给出，否则不带头部，
++         并通过此会话发送。
++         端点只为请求提供主机和目标；连接始终是会话的连接，无论端点指明的是哪个源。
++     entry #submit   通过会话的连接向端点发送负载
++         `submit(endpoint, payload, method, headers)` 构造 `endpoint.submit()(payload)`
++         所构造的请求：除非给出其他方法，否则为 `POST`，
++         其正文和 `Content-Type` 来自负载的 `Postable`。
++         需要一个 `Tactic[Connect.Error]`。
++   entry .Connection   一次活动的请求/响应交换，即服务器处理函数所看到的样子
 
 @ 0 3 0 0b96cc78725a1947041db3a231c9d743
 +       `Connection#fetch` 为一个 `Http.Request` 完成上述全部步骤，`Http2.FrameReader` 和 `Hpack#decode` 则是接收端的逆过程。

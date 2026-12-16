@@ -1,3 +1,10 @@
 jiku 2 language
 
-% 0 1 0 0b5fe14d0d4fffc71aa5fb5e72c7e814
+% 0 3 0 07703b3febad64fa0797cb8f4e77562d
+
+@ 0 5 0 0ede738cfa429f1903301a45b7e70549
++ `fetch` は URL と、`GET` でない場合にはメソッドを受け取る。`submit` はさらに本文も受け取り、
++ 別のメソッドが与えられなければ `POST` として送る。
++ どちらもヘッダーを `headers = List(…)` として受け取る。
++ URL はリクエストにホストとパスを与え、接続は常にセッション自身のものである。
++ `Http.Request` として手で組み立てたリクエストは、`session.fetch(request)` で送る。

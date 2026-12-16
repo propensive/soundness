@@ -175,13 +175,17 @@ typecheck
 import soundness.httpUrlSessional
 import socketBackends.javaBaseSockets
 
-val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil,
-    Stream.Source[Data](Http.emptyBody()))
-
 url"https://example.com".session: session ?=>
-  session.fetch(request).status
-  session.fetch(request).status
+  session.fetch(url"https://example.com/").status
+  session.fetch(url"https://example.com/dagger", Http.Head).status
+  session.submit(url"https://example.com/dagger", t"Is this a dagger?").status
 ```
+
+`fetch` takes a URL, and a method where it is not `GET`; `submit` takes a body as well, and
+sends it as `POST` unless it is given another method. Each takes its headers as
+`headers = List(…)`. The URL gives the request its host and its path, and the connection is
+always the session's own. A request which is built by hand, as an `Http.Request`, is fetched
+with `session.fetch(request)`.
 
 The protocol is fixed for as long as the session lasts. For `https`, the server and client agree
 on it during the TLS handshake, by
