@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 29 0 0cdafe98d90bd4891815728287b592fe
++     entry .Reason   操作が失敗した理由：`Cyclic` または `NodeMissing(node)`
++         `number`（`NodeMissing` は 1、`Cyclic` は 2）を持つ列挙型で、
++         各ケースはエラーのメッセージが引用する `Clarification` である。
++     entry .communicable   理由をそのメッセージとして描画する
++     entry #reason   `Dag.Error.Reason`：`Cyclic` または `NodeMissing(node)`
++   entry .nodal   `Nodal` インスタンス：`Dag` のノードと各ノードの後続
++       コンパニオンを通して暗黙のスコープにある。`nodes` は与えられた順のノード、
++       `successors(n)` は `n` が指すノード（グラフにないノードでは空）であり、
++       `has` はマップの検索であって、走査ではない。
++   entry .bidirectional   `Bidirectional` インスタンス。`Dysasymptotic.LinearScan` で制限されている
++       `Dag` は前向きの方向しか保存しないので、その前任は、
++       すべての辺を走査して値ごとに一度だけ計算される転置から得られる。したがってこのインスタンスは
++       `Dysasymptotic.LinearScan` を取り、それは `import dysasymptotics.linearScan`
++       で承認する。これが、`Dag` に対する汎用の `predecessors`
++       拡張が必要とするものである。凍結された `Topology` は、制限なしに同じ問いに答える。
++   entry .topological   `Dag` が循環を持たないことを保証する目印
++       暗黙のスコープにある `Topological` インスタンスである。
++       これにより、`Dag` は汎用の拡張を通して `linearized`、`reduction`、
++       `traversal`、`layered` に、そして `dendrology` の図に受け入れられる。
++   entry .traversable   トポロジカル順序に並んだノードのコレクションとしての `Dag`
++       `Traversable` インスタンスなので、`dag.each`、`dag.fold`、`dag.to[List]`
++       をはじめとするコレクションの語彙は、すべてのノードがその依存先の後に来る順でノードを見る。
++   entry .inclusive   `dag.has(node)`：ノードがグラフにあるかどうか
++   entry .countable   `dag.size` と `dag.nil`：ノードがいくつあるか、そして一つもないかどうか
++   entry #map   `dag.map(lambda)`：ノードの名前を変え、`Digraph` を返す
++       `Mappable` インスタンスではなくメソッドである。新しいノードは、
++       呼び出しが書かれた場所でそれらに対して見つかる `Discernible` インスタンスによって区別されるからである。
++       二つのノードが一つに対応付けられることがあり、
++       それはそれらの辺を合わせて循環を閉じうるので、結果は `acyclic` が検査するまで `Dag` ではない。
+
+@ 0 52 0 10e7b0389e257dd806cf7794c19c3f69
++   entry .apply   辺から、後続を伴うノードから、ノードの集合と関数から、または `Map` から作る `Digraph`
++       `Dag.apply` と同じ四つの形で、循環の検査もエラーもない。辺から作る
++       `Digraph(a -> b, …)`（両端が最初に現れた順にノードになる）、各ノードとその後続から作る
++       `Digraph(a -> Set(b, c), …)`（エントリーのない後続はノードになる）、
++       ノードの集合と関数から作る `Digraph(nodes)(node => successors)`、そしてすべての終点について閉じた、
++       `Map[node, Set[node]]` から作る `Digraph(adjacency)` がある。
++   entry .nodal   `Nodal` インスタンス：`Digraph` のノードと各ノードの後続
++       コンパニオンを通して暗黙のスコープにある。`has` はマップの検索である。
++   entry .bidirectional   `Bidirectional` インスタンス。`Dysasymptotic.LinearScan` で制限されている
++       前任はすべての辺を走査して値ごとに一度だけ計算される転置から得られるので、
++       このインスタンスの解決には `import dysasymptotics.linearScan` が必要である。
++   entry .traversable   与えられた順に並んだノードのコレクションとしての `Digraph`
++   entry .inclusive   `graph.has(node)`：ノードがグラフにあるかどうか
++   entry .countable   `graph.size` と `graph.nil`
++   entry #map   `graph.map(lambda)`：ノードの名前を変え、一つにまとまる二つのノードの辺を合わせる
++   entry #nodes   すべてのノードを集合として表したもの
++   entry #successors   ノードが指すノード。存在しないノードでは空集合
++   entry #edges   すべての辺を `(from, to)` の対として表したもの
++   entry #sources   後続のないノード：何にも依存しないもの
++   entry #sinks   前任のないノード：何からも依存されないもの
++       辺を一回たどるだけである。問いはグラフ全体についてのものなので、承認は必要ない。
++   entry #invert   すべての辺を逆にした同じグラフ
++   entry #digraph   このグラフ自身
++       `Dag`/`Digraph` の面に対して書かれたコードが、どちらに対してもその `Digraph` を求められるようにするためである。
++   entry #including   ノードがなければ、辺なしでそれを加えたグラフ
++   entry #add   辺 `from -> to` を検査なしに加えたグラフ
++       新しい終点はノードになる。`+` は辺を対として取る。
++   entry #+   `graph + (from -> to)`：辺を加えたもの
++   entry #++   `graph ++ other`：二つのグラフのノードと辺の和
++   entry #remove   辺 `from -> to` を取り除いたグラフ。両方のノードは残る
++   entry #-   `graph - node`：ノードと、その両端のすべての辺を取り除いたもの
++       `Dysasymptotic.LinearScan` が必要である。
++   entry #bypass   ノードを取り除き、その各前任をその各後続へ付け替えたもの
++       ノードを通るすべての経路が残る。`Dysasymptotic.LinearScan` が必要である。
++   entry #bypassAll   複数のノードを順に迂回したもの
++       述語ではなくノードの `Set` を取る。取り除いたノードの連なりを通る接続は保たれる。
++       `Dysasymptotic.LinearScan` が必要である。
++   entry #subgraph   ノードの集合が誘導する部分グラフ：それらのノードと、その間の辺
++       `Dysasymptotic.LinearSize` が必要である。
++   entry #reachable   ノードが到達するすべて。それ自身を含む。存在しないノードには `Dag.Error` を発生させる
++       巡回グラフでも全域的である。`Digraph(1 -> 2, 2 -> 1).reachable(1)` は `Set(1, 2)` である。
++   entry #descendants   ノードが到達する部分グラフ。それ自身を含む。存在しないノードには `Dag.Error` を発生させる
++   entry #ancestors   ノードに到達する部分グラフ。それ自身を含む。存在しないノードには `Dag.Error` を発生させる
++       `Dysasymptotic.LinearScan` が必要である。
++   entry #lineage   ノードが到達するすべてとノードに到達するすべての部分グラフ
++       `Dysasymptotic.LinearScan` が必要で、存在しないノードには `Dag.Error` を発生させる。
++   entry #cycle   グラフに循環があれば、その一つ：各ノードが次のノードを指し、始まった場所で終わる
++       非巡回グラフでは `Unset` である。そうでなければ、最初と最後のノードが同じで、
++       連続するすべての対が辺である `List` である。深さ優先探索で見つけ、
++       この探索は、先の枝がすでに終えたノードを通して閉じる循環も捉える。
++   entry #acyclic   一回の検査の後の、`Dag` としてのグラフ。循環があれば `Dag.Error` を発生させる
++       O(n + e) で一度だけ行う。これが返す `Dag` が再び検査することはない。
+
+@ 0 48 0 17e4593843e884310e7c30eb8e74e332
++   entry .countable   `frozen.size` と `frozen.nil`
++   entry .grown   `Int` の配列をより大きなものにコピーしたもの。実装の補助関数
++       直接使うためのものではない。成長の補助関数は、
++       分離検査器がその引数だけを見るように、クラスではなくコンパニオンに置かれている。
++   entry .grownLongs   `Long` の配列をより大きなものにコピーしたもの。実装の補助関数
++   entry .grownRefs   `AnyRef` の配列をより大きなものにコピーしたもの。実装の補助関数
++   entry .grownFlags   `Boolean` の配列をより大きなものにコピーしたもの。実装の補助関数
++   entry #size   トポロジーが現在持つノードの数
++   entry #edgeCount   トポロジーが現在持つ辺の数
++   entry #has   ノードがトポロジーにあるかどうか。ハッシュの探査で調べる
++   entry #add   ノード、または辺 `from -> to` を加える。循環を閉じるなら `Dag.Error` を発生させる
++       編集可能なハンドルでのみ使える。`add(node)` は、ノードがなければ順序の末尾に加え、
++       その内部 ID を返す。`add(from, to)` は辺（`from` は `to` に依存する）を加え、
++       どちらかのノードがなければそれも加える。`to` がすでに `from` より下に位置していれば何も動かない。
++       そうでなければ、二つの間にある `from` の依存元と `to` の依存先が並べ替えられる。
++       その探索が `from` の依存元の中で `to` に出会えば、辺は循環を閉じることになる。
++       そのときはスコープ内の `Tactic[Dag.Error]` を通して
++       `Dag.Error`（`Reason.Cyclic`）が発生し、グラフはまったく元のまま残される。重複する辺は無視される。
++   entry #remove   ノードと、その両端のすべての辺を取り除く
++       編集可能なハンドルでのみ使える。未知のノードは無視される。
++   entry #bypass   ノードを取り除き、その各依存元をその各依存先へ付け替える
++       編集可能なハンドルでのみ使える。
++       すべての依存元はすでにすべての依存先より上に位置しているので、並べ替えが必要になることはない。
++   entry #reachable   ノードが到達するすべて。それ自身を含む。存在しないノードでは空集合
++       出力リストの深さ優先のたどりである。`Dag#reachable`
++       と違い、存在しないノードは例外を発生させずに空集合を返す。
++   entry #reaches   あるノードが別のノードに到達するかどうか。到達可能性の行列があれば O(1)
++       `frozen.reaches(from, to)`：行列の一ビットであり、行列は最初の使用時に組み立てられ、
++       凍結したハンドルでは保持される。どちらかのノードがなければ `false` である。
++   entry #edges   すべての辺を `(from, to)` の対として表したもの
++   entry #successors   ノードが指すノード。存在しないノードでは空集合
++   entry #predecessors   ノードを指すノード。そのために保持された入力リストから得る
++       承認は必要ない。トポロジーは両方向を保存している。
++   entry #sources   後続のないノード。グラフの変化に応じて維持される
++   entry #sinks   前任のないノード。グラフの変化に応じて維持される
++   entry #linearized   維持されているトポロジカル順序。依存先が先に来る。O(n) で読むだけである
++   entry #nodes   すべてのノードを集合として表したもの
++   entry #closure   暗黙の辺をすべて明示したもの。到達可能性の行列から `Dag` として求める
++       凍結したハンドルのためのものである。行列の各ノードの行が、その後続の集合になる。
++   entry #reduction   同じ到達可能性を持つ最小のグラフ。到達可能性の行列から `Dag` として求める
++       凍結したハンドルのためのものである。Aho、Garey、Ullman の方法である。
++       ノードの後続を順位の降順に訪れながらそれらの行の和を累積していくと、
++       すべての辺が O(degree·n/64) で決まるので、
++       千個のノードのグラフの推移簡約は 1 ミリ秒の何分の一かで済む。
++   entry #invert   すべての辺を逆にしたもの。別の凍結したトポロジーとして返す
++       逆にした順序は逆にした辺に対して有効な順序なので、コピーに並べ替えは必要ない。
++       `frozen.invert.linearized` は `frozen.linearized.reverse` である。
++   entry #snapshot   ハンドルを手放さずに得る、現在のグラフの永続的な `Dag`

@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 6 0 16db9ced46cde6120bc1ae594f59f5d0
++ Zachowanie dołączone do strony, takie jak `onclick` czy `onchange`, zapisuje się jako typowane
++ wyrażenie DOM, a nie jako napis z JavaScriptem. Wartości `document` i `window` nawigują po
++ rzeczywistych interfejsach DOM, sprawdzanych względem WebIDL, i są przedstawiane jako JavaScript
++ tam, gdzie atrybut [HTML](html.md) oczekuje skryptu. `getElementById` według deklaracji zwraca `Element`,
++ którego [może nie być](dom.md#values-which-may-be-absent), więc skrypt mówi, że jest to
++ `HTMLElement`, który może przyjąć fokus, i ustawia na nim fokus tylko wtedy, gdy element istnieje:
+
+% 0 6 0 1198e355d77cddd0096bc6f2354250b7

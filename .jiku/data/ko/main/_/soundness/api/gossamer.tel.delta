@@ -10,18 +10,19 @@ jiku 2 language
 +         계산하므로, 빌드하는 동안 `#length`는 자소가 아니라 문자를 셉니다.
 +     entry #length   지금까지 추가한 문자의 수
 
-!           The companion of the opaque type `Ascii`, exported with it to the `gossamer` package.
-!       entry .apply   wraps a `Data` as `Ascii`, without checking its bytes
-!       entry .showable   shows an `Ascii` as the text its bytes encode
-!       entry .inspectable   inspects an `Ascii` as `ascii"…"`, with the characters escaped as a text literal's
-!       entry .concatenable   `left + right` on `Ascii` values
-!       entry .bytes   the underlying bytes, as `Data`
-!       entry .textual   the `Textual` instance for `Ascii`, with `Byte` elements
-!           `apply(text)` encodes text in the system codepage, `segment` and `concat` copy bytes,
-!           and the builder is an `Ascii.Builder`.
-!     entry .Grapheme   one grapheme cluster; see `gossamer.Grapheme`
+@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
++       컴패니언의 멤버들, 즉 `apply`, 그 `Builder`, `showable`, `inspectable`, `concatenable`,
++       `textual` given, 그리고 `bytes` 확장은 타입을 내보내는 `internal.opaques.Ascii`에
++       선언되어 있으며, 그곳에 문서화되어 있습니다.
+
 @ 0 16 0 06b8dd34bf32bdd505496eee3b806840
 +           불투명 타입 `Ascii`의 컴패니언으로, 타입과 함께 `gossamer` 패키지로 내보내집니다.
++       entry .Builder   바이트를 누적하는 `Ascii`용 `Builder`
++         detail
++             추가한 각 `Char`는 하위 바이트로 잘리고, 추가한 `Ascii`는 자신의 바이트를 보탭니다.
++             `Ascii`의 `Textual` 인스턴스는 모든 빌드 연산에 이것을 씁니다.
++         entry #put   문자 하나를 바이트로 추가함
++         entry #length   지금까지 추가한 바이트의 수
 +       entry .apply   `Data`를 바이트 검사 없이 `Ascii`로 감쌈
 +       entry .showable   `Ascii`를 그 바이트가 인코딩하는 텍스트로 보여 줌
 +       entry .inspectable   `Ascii`를 `ascii"…"`로 나타낸 디버그 표현이며, 문자는 텍스트 리터럴처럼 이스케이프됨

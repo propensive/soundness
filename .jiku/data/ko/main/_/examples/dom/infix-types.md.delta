@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 2 0 05a3204c0a0683831e3959565e6ffbb2
++   label 그 안에서 찾을 수도 있는 요소
++   highlight Optional["Element"]  `getElementById`의 선언된 반환 타입
+
+% 0 1 0 04125ca98cbb0486170ec3d14ffd7702

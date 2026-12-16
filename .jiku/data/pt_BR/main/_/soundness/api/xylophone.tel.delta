@@ -23,3 +23,68 @@ jiku 2 language
 +       nome com prefixo casa pelo nome resolvido quando o seu prefixo está vinculado aqui, e
 +       pelo rótulo bruto caso contrário.
 +   entry #in   o mesmo caminho com os seus prefixos revinculados a outro escopo
+
+@ 0 32 0 1f358677f7efaaf30f335e4bbb4b91db
++         O tipo opaco sobre um array congelado intercalado, exportado para o pacote
++         `xylophone`, cuja página tem a descrição completa.
++     entry .empty   nenhum atributo
++     entry .traversable   os pares na ordem do documento, de modo que `attributes.to[List]` não precisa de conversão
++     entry .inspectable   renderiza os atributos como `xml{id="x", class="y"}`
++     entry .indexable   o given `Applicable`: `attributes.at(key)` como um `Optional`, e `contains`
++     entry .apply   `Attributes(pairs*)` constrói a partir de pares; `attributes(key)` é um valor, lançando exceção se ausente
++         O construtor mantém a ordem dos pares. A consulta lança `NoSuchElementException`
++         para uma chave que não está presente; `fetch` ou `at` dão `Unset` em vez disso.
++     entry .from   constrói a partir de um `Map[Text, Text]`, na ordem de iteração do mapa
++     entry .countable   o given `Countable`: `attributes.size` é o número de atributos, e `attributes.nil` se não há nenhum
++     entry .fetch   o valor para uma chave, ou `Unset`
++         A consulta que os passos `@attribute` dos parsers em estágios usam: `at` sem o desvio
++         por `Applicable`.
++     entry .declaresNamespace   se algum atributo é uma declaração `xmlns` ou `xmlns:prefix`
++     entry .contains   se uma chave está presente
++     entry .keys   as chaves, na ordem do documento
++     entry .values   os valores, na ordem do documento
++     entry .iterator   os pares `(key, value)`, na ordem do documento
++     entry .toMap   os atributos como um `Map[Text, Text]` que ainda itera na ordem do documento
++     entry .eachPair   aplica uma ação a cada par `(key, value)`, em ordem
++         Chama-se `eachPair` em vez de `each`: o `each` genérico de um parâmetro, caso
++         contrário, venceria a resolução e rejeitaria a lambda de dois parâmetros.
++     entry .map   mapeia cada par `(key, value)` para um valor, em ordem
++     entry .removed   os atributos sem uma chave; o mesmo valor se a chave estiver ausente
++     entry .-   `attributes - key`, o mesmo que `removed`
++     entry .--   os atributos sem cada uma de várias chaves
++     entry .updated   os atributos com uma chave definida para um valor, no lugar se presente, acrescentada ao final se não
++     entry .++   os atributos mesclados com outro `Attributes` ou um `Map`, prevalecendo o lado direito
++         As chaves da esquerda mantêm suas posições, com os valores da direita onde ambos têm uma
++         chave, e as novas chaves da direita vêm em seguida, na ordem dela.
++   entry .Scope   os vínculos de namespace em vigor em um elemento; veja `xylophone.Scope`
+
+@ 0 23 0 05a0dac6f5c8be981249903ae6398dbd
++         O tipo opaco sobre um array congelado intercalado, exportado para o pacote
++         `xylophone` e reexportado como `Xml.Scope`, cuja página tem a descrição completa.
++     entry .xmlNamespace   `http://www.w3.org/XML/1998/namespace`, a URI do prefixo reservado `xml`
++     entry .xmlnsNamespace   `http://www.w3.org/2000/xmlns/`, a URI do prefixo `xmlns`
++     entry .empty   nenhum vínculo, nem mesmo `xml`
++     entry .xml   apenas o prefixo reservado `xml`: o escopo em que um documento é analisado, a menos que outro seja informado
++     entry .default   o escopo given, `xml`, no escopo implícito por meio do objeto companheiro
++     entry .inspectable   renderiza um escopo como `xmlns{"" ="urn:d", p="urn:p"}`
++     entry .apply   `Scope(pairs*)` a partir de pares prefixo–URI; `Scope[prefixes]` a partir de givens `Namespace`
++         `Xml.Scope(t"svg" -> t"http://www.w3.org/2000/svg")` vincula os pares em ordem, com o
++         texto vazio como prefixo do namespace padrão. A forma em nível de tipo recebe um tipo
++         tupla de prefixos e vincula cada um por meio do given `Namespace` correspondente, sobre o
++         vínculo reservado `xml`.
++     entry .countable   o given `Countable`: `scope.size` é o número de vínculos, e `scope.nil` se não há nenhum
++     entry .resolve   a URI vinculada a um prefixo, `Unset` para o namespace padrão; `Unset` se não vinculado ou desdeclarado
++     entry .binds   se um prefixo tem um vínculo, contando um que o desdeclara
++     entry .prefixOf   o prefixo vinculado mais recentemente a uma URI, ou `Unset` se nenhum a vincula
++         O resultado é duplamente opcional: `Optional(Unset)` significa que a URI é o namespace
++         padrão, e `Unset` que nenhum prefixo está vinculado a ela. O serializador o usa para
++         escrever um nome em um namespace.
++     entry .bind   o escopo com mais um vínculo acrescentado, que sombreia qualquer vínculo anterior do prefixo
++     entry .++   este escopo com os vínculos de outro acrescentados, de modo que os do outro sombreiam os deste
++     entry .bindings   os vínculos em ordem, como pares `(prefix, uri)`, `Unset` para o namespace padrão
+
+@ 0 4 0 0400eac90bba528517f0210667e4bb3e
++       Dois `Xml.Element`s são iguais qualquer que seja a ordem em que os seus atributos foram
++       escritos; a iteração (`keys`, `values`, `iterator`, `eachPair`, `to[List]`) segue a ordem do
++       documento. Um `Attributes` é inspecionado como `xml{id="x", class="y"}`, como os atributos
++       apareceriam em uma tag de abertura.

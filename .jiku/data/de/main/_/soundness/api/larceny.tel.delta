@@ -114,9 +114,7 @@ jiku 2 language
 
 % 0 1 0 0eaeb4ac1b9c72b6134a6a2f95fac138
 
-!       refer larceny.Subcompiler.Diagnostic.Reason
-@ 0 1 0 07e5434244715d8f00953fd4df7e681e
-+       refer larceny.Subcompiler.Diagnostic.Reason
+% 0 1 0 07e5434244715d8f00953fd4df7e681e
 
 @ 0 5 0 00bf6d95de0322c60d6cd60d115356f7
 +     entry .apply   ein `Diagnostic` aus Ordinalzahl des Grundes, Meldung, Fokus, Start, Offset und Schweregrad

@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0300e008576abd1e0a44a3da0e657c6e
++ column  Perintah
++ column  Memeriksa
++ row  `make fuelcheck`  mengompilasi setiap tutorial dengan fuel terhadap test assembly milik `main` sendiri (`.pyrocosm/fuel/config.tel`)
++ row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  sama, untuk satu tutorial; `FUELCHECK='--language en'` untuk bahasa Inggris saja
++ row  `make doccheck`  mengevaluasi setiap fence melalui REPL flame (`etc/doccheck.py`) terhadap rilis terbaru, dan memeriksa nama-nama yang digunakan terhadap kode sumber (`etc/doccheck-names.py`)
++ row  `make doccheck DOC=json`  sama, untuk satu tutorial

@@ -90,6 +90,13 @@ jiku 2 language
 +       maschera e poi il payload di un frame WebSocket, che arrivano un byte per chunk). Se lo
 +       stream termina in anticipo, produce `otherwise`.
 
+@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
++       Un `Int` opaco, esportato da `internal`: un byte senza segno (`0..255`), il codice di un
++       carattere, o il segnaposto `Datum.End` (`-1`) per un cursore esaurito, l'unico datum non
++       derivabile da un byte o da un carattere. È distinto da un `Int` grezzo così che l'aritmetica o la
++       confusione tra byte e caratteri non possano avvenire in silenzio; è un sottotipo di `Int`, quindi
++       il confronto con un `Byte` o un `Char` è quello degli interi, e compila in un solo `int == int`.
+
 @ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
 +       Per esempio `Json is Positionable by JsonPointer to Json.Ast.Position`: `Operand` è il
 +       tipo di percorso, `Result` la `Parse.Format.Position` concreta. Le estensioni uniformi `locate`
@@ -141,8 +148,6 @@ jiku 2 language
 +   entry .Error   errore `↯/s.60.1`: _the stream was cut prematurely after `total`_
 +     entry #total   quanto era stato consegnato quando lo stream è stato interrotto
 
-% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
-
 @ 0 1 0 1e41e63f1f5da1b2110f380520d96945
 +   entry .Source   una sorgente di stream rimaterializzabile: ogni pull conia un endpoint nuovo ed esclusivo sullo stesso contenuto
 
@@ -174,3 +179,16 @@ jiku 2 language
 
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   un nuovo stream sul contenuto, che solleva `Truncation.Error` se viene interrotto
+
+@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
++       Non destinato all'uso diretto: `Credit` e `Datum` vengono esportati da qui nel package
++       `zephyrine`, e `consume` è la macro dietro `Cursor#consume`.
++   entry .Credit   il tipo della domanda; vedi `zephyrine.Credit`
++     entry .apply   un credito di `count` elementi
++     entry .count   il numero di elementi che il credito concede, come `Long`
++   entry .Datum   il tipo dell'elemento osservato in anticipo; vedi `zephyrine.Datum`
++     entry .End   il segnaposto per un cursore esaurito
++     entry .apply   solleva un byte senza segno, o un char, in un `Datum`
++     entry .asInt   l'`Int` sottostante; ovunque trapeli, la distinzione va persa
++     entry .isEnd   se il cursore che ha prodotto questo datum era esaurito
++   entry .consume   la macro dietro `Cursor#consume`: un `next()` e un confronto per ogni carattere del letterale

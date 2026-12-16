@@ -15,6 +15,20 @@ jiku 2 language
 +     可变参数拼接 `f(xs*)` 通过每个集合旁边的 `Spreadable` given，直接作用于不透明集合。
 +     不要用 `stdlib` 来规避代价门控：`xs.stdlib.length` 隐藏的正是 `dysasymptotics.linearSize` 所要确认的代价；应当打开门控并附上注释说明为何该代价可以接受，或者重新组织代码。
 
+@ 0 12 0 08f200657801e82002a9fdc092aabc20
++     **钦定名称。** `proscenium.prelude.scala` 只从 `scala`
++     中重新导出 Soundness 代码无需导入就需要的内容：
++     基础类型和原始类型、中缀的 `&`/`|`/`<:<`/`=:=`、`Option`/`Either`
++     以及元组类型、`Conversion`、`PartialFunction`、`StringContext`、数值抽象、
++     注解、`Iterable`，以及（目前的）`StringBuilder`。`proscenium_core.scala` 加入值得保留的
++     Predef 成员（`nn`、`summon`、`identity`、`locally`、`valueOf`、`is`、`ArrowAssoc`、
++     原始类型包装器和数组操
++     作、`assert`、`???`），`ClassTag`、`Typeable`、`TreeMap`、`TreeSet`、`TrieMap`、`NonFatal`、`boundary`/`break`、`…HasAsScala`/`…HasAsJava`
++     转换器、`tailrec`/`targetName`/`switch`/`missingContext`、`unchecked…` 注解，
++     以及一些它自己的定义：`classOf`（一个经由导出仍然正确的内联版本）、`absolve`（即 Predef 的
++     `runtimeChecked`）、`Void`、`Nat`、`Label`、`Zero`、`Mono`、`~>`、`prohibits`、`infer`、`provide`、`->`
++     和 `unexported` 注解。
+
 @ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
 +     该库只有一个源代码集 `proscenium.core`，没有依赖，为 JVM、Scala.js 和 Scala Native 编译。
 +     在每个平台上，集合底层都是相同的结构；`Array` 是该平台的原生数组。
@@ -69,52 +83,29 @@ jiku 2 language
 +       它的 API 是更上层的库中由类型类驱动的词汇（`map`、`filter`、`bind`、`fold`、`each`、`head`、`at`、`sort`，等等），这套词汇是全函数的。
 +       伴生对象负责构造、模式支持、`stdlib` 桥接和宏提升。
 
+@ 0 5 0 1a4431c35ba3b22b13fc77e82297d85d
++       一到十二个元素的字面量带有 `& Populated` 品牌，因为调用的元数*就是*非空性的证明，
++       所以 `head`、`last`、`tail` 和 `reduce` 在其上是全函数。
++       十三个元素的字面量、来自 `Seq` 的 `List(elements*)`，以及任何变换的结果，
++       都是普通的 `List[element]`，其上的 `head` 是 `Optional`；
++       rudiments 的 `occupied` 只需一次检查即可恢复该证明。
+
 @ 0 6 0 1424972b5660966d136e08c474023ddc
 +       跨到标准库写作 `list.stdlib`，它会拷贝列表，或者写作 `list.view`，它不拷贝；返回时，在任意标准库集合上使用 `List.from` 或 `.to(List)`（通过 `.factory`）；两个方向都没有隐式转换。
 +       可变参数拼接 `f(list*)` 可以直接使用。
 +       伴生对象的原语操作（`.size`、`.head`、`.at`、`.map`，等等）是普通方法，供上层的类型类实例调用；在普通调用点应使用扩展词汇。
 
-!   entry .apply   `List(a, b, c)`: a list of its arguments, branded `Populated` up to twelve
-!       One fixed-arity overload per arity from one to twelve returns `List[element] &
-!       Populated`; the varargs form, which a `Seq` splice or more than twelve elements
-!       reaches, returns a plain `List[element]`. The fixed arities exist because a
-!       `(head, tail*)` overload is ambiguous with `(elements*)` and a macro would be an
-!       implicit search under live type variables.
-!   entry .empty   the empty list, typed: `List.empty[Int]`
-!   entry .from   a list copied from any `IterableOnce`
-!       `List.from(elements)` is the way back from the stdlib: it copies a stdlib collection
-!       or iterator into a `List`. A `view` of a list gives back the list it is a view of,
-!       without copying.
-!   entry .fill   `List.fill(n)(element)`: `n` evaluations of `element`
-!   entry .tabulate   `List.tabulate(n)(index => …)`: `n` elements computed by index
-!   entry .range   `List.range(start, end)`: the integers from `start` up to `end`, exclusive
-!   entry .unapplySeq   `case List(a, b)`: pattern support
-!   entry .stdlib   the elements as a `scala.collection.immutable.List`, which is a copy
-!       The greppable bridge to a stdlib or Java API which takes a `List`. It is the one way
-!       to reach the partial stdlib surface, and every use is a visible seam; it should not be
-!       used to bypass a cost gate (`xs.stdlib.length` for a gated `size`).
-!   entry .view   the list as a `scala.collection.immutable.LinearSeq`, with no copy
-!       A read-only view made in constant time, for code which only walks a sequence: a codec
-!       encodes a list through it, and `f(list*)` spreads one.
-!   entry .gathering   a stdlib `Factory` which builds a `List`
-!       What code which builds a collection through a `scala.collection.Factory` summons, as
-!       a codec's generated code does for a field which is a `List`.
-!   entry .factory   `.to(List)` on a stdlib collection builds a `List`
-!       A `Conversion` from the companion `List.type` to a stdlib `Factory`, so that
-!       `scalaSeq.to(List)` works. It is defined on the companion's type only, so it cannot
-!       expose members of `List` values.
-!   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`: a branded list compares with a plain one
-!       `CanEqual` is sought in the companions of the compared types, and the `Populated`
-!       brand contributes none, so the equality lives here; `.populatedEqualityReversed`
-!       is the other order.
-!   entry .populatedEqualityReversed   `CanEqual[List[a], List[b] & Populated]`
 @ 0 29 0 04db43bdfd48455304f94eedd2653509
 +   entry .apply   `List(a, b, c)`：由其参数组成的列表，至多十二个时带有 `Populated` 品牌
-+       从一到十二的每种元数各有一个固定元数的重载，返回 `List[element] & Populated`；可变参数形式由 `Seq` 拼接或超过十二个元素时使用，返回普通的 `List[element]`。
-+       之所以存在固定元数的重载，是因为 `(head, tail*)` 重载与 `(elements*)` 有歧义，而宏则意味着在活跃的类型变量下进行隐式搜索。
++       从一到十二的每种元数各有一个固定元数的重载，
++       返回 `List[element] & Populated`；可变参数形式由 `Seq`
++       拼接或超过十二个元素时使用，返回普通的 `List[element]`。
++       之所以存在固定元数的重载，是因为 `(head, tail*)` 重载与
++       `(elements*)` 有歧义，而宏则意味着在活跃的类型变量下进行隐式搜索。
 +   entry .empty   有类型的空列表：`List.empty[Int]`
 +   entry .from   从任意 `IterableOnce` 拷贝得到的列表
-+       `List.from(elements)` 是从标准库返回的途径：它把标准库集合或迭代器拷贝为 `List`。
++       `List.from(elements)` 是从标准库返回的途径：
++       它把标准库集合或迭代器拷贝为 `List`。
 +       列表的 `view` 会交还它所对应的那个列表，不经拷贝。
 +   entry .fill   `List.fill(n)(element)`：对 `element` 求值 `n` 次
 +   entry .tabulate   `List.tabulate(n)(index => …)`：按索引计算的 `n` 个元素
@@ -122,17 +113,18 @@ jiku 2 language
 +   entry .unapplySeq   `case List(a, b)`：模式支持
 +   entry .stdlib   以 `scala.collection.immutable.List` 形式给出的元素，是一份拷贝
 +       通往接受 `List` 的标准库或 Java API 的、便于 grep 的桥接。
-+       它是到达偏函数式标准库接口的唯一途径，每次使用都是一个可见的接缝；不应用它绕过代价门控（例如用 `xs.stdlib.length` 代替受门控的 `size`）。
++       它是到达偏函数式标准库接口的唯一途径，每次使用都是一个可见的接缝；
++       不应用它绕过代价门控（例如用 `xs.stdlib.length` 代替受门控的 `size`）。
 +   entry .view   以 `scala.collection.immutable.LinearSeq` 形式给出的列表，不经拷贝
-+       一个在常数时间内创建的只读视图，供只遍历序列的代码使用：编解码器通过它对列表进行编码，`f(list*)` 也通过它拼接列表。
++       一个在常数时间内创建的只读视图，供只遍历序列的代码使用：
++       编解码器通过它对列表进行编码，`f(list*)` 也通过它拼接列表。
 +   entry .gathering   一个构建 `List` 的标准库 `Factory`
-+       通过 `scala.collection.Factory` 构建集合的代码所召唤的实例，编解码器的生成代码对类型为 `List` 的字段就是这样做的。
++       通过 `scala.collection.Factory` 构建集合的代码所召唤的实例，
++       编解码器的生成代码对类型为 `List` 的字段就是这样做的。
 +   entry .factory   在标准库集合上用 `.to(List)` 构建 `List`
-+       一个从伴生对象类型 `List.type` 到标准库 `Factory` 的 `Conversion`，使 `scalaSeq.to(List)` 可以工作。
++       一个从伴生对象类型 `List.type` 到标准库 `Factory`
++       的 `Conversion`，使 `scalaSeq.to(List)` 可以工作。
 +       它只定义在伴生对象的类型上，因此不会暴露 `List` 值的成员。
-+   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`：带品牌的列表可与普通列表比较
-+       `CanEqual` 在被比较类型的伴生对象中查找，而 `Populated` 品牌不提供任何实例，因此该相等性定义在这里；`.populatedEqualityReversed` 是另一种顺序。
-+   entry .populatedEqualityReversed   `CanEqual[List[a], List[b] & Populated]`
 
 @ 0 21 0 161cf7f3dda1de5210497258e315c2a1
 +   entry .size   通过遍历得到的长度：`Countable` 的原语
@@ -154,6 +146,13 @@ jiku 2 language
 +   entry .map   对每个元素应用一个函数后的列表：`Mappable` 的原语
 +   entry .slice   两个 `Int` 索引之间的元素：`excerpt` 的原语
 +   entry .iterator   列表上的标准库迭代器：`Traversable` 的原语
+
+@ 0 5 0 118d7ea68c63cc2b0193af43615433d4
++   entry .listIsSpreadable   让列表可以拼接到可变参数中：`f(list*)`
++       一个 `Spreadable` given（来自 proscala 编译器的 `scala.Spreadable`），
++       让 `f(list*)` 无需经过 `stdlib` 即可作用于不透明的 `List`：
++       列表以其自身的视图传递，不复制任何东西。它对子类型是参数化的，
++       因此带品牌的 `List[a] & Populated` 也可以拼接。
 
 @ 0 21 0 11643d6c832d089e1dd141da287ac904
 +   entry .sequenceIsSpreadable   让序列可以拼接到可变参数中：`f(sequence*)`
@@ -177,21 +176,12 @@ jiku 2 language
 +   entry .slice   两个 `Int` 索引之间的元素：原语
 +   entry .iterator   序列上的标准库迭代器：`Traversable` 的原语
 
-!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
-!   entry .empty   the empty set, typed: `Set.empty[Int]`
-!   entry .from   a set built from any `IterableOnce`, duplicates discarded
-!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
-!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
-!   entry .populatedEquality   `CanEqual[Set[a] & Populated, Set[b]]`: a proven-non-empty set compares with a plain one
-!   entry .populatedEqualityReversed   `CanEqual[Set[a], Set[b] & Populated]`
 @ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
 +   entry .apply   `Set(a, b, c)`：由其参数组成的集合，重复项被丢弃
 +   entry .empty   有类型的空集合：`Set.empty[Int]`
 +   entry .from   从任意 `IterableOnce` 构建的集合，重复项被丢弃
 +   entry .stdlib   底层的 `scala.collection.immutable.Set`，不经拷贝
 +   entry .factory   在标准库集合上用 `.to(Set)` 构建 `Set`
-+   entry .populatedEquality   `CanEqual[Set[a] & Populated, Set[b]]`：已证明非空的集合可与普通集合比较
-+   entry .populatedEqualityReversed   `CanEqual[Set[a], Set[b] & Populated]`
 
 @ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
 +   entry .size   元素的数量，常数时间：`Countable` 的原语
@@ -325,3 +315,216 @@ jiku 2 language
 @ 0 4 0 0cc4b47c8af830c10263f784ccc93302
 +       一个基于名称的提取器：它的 `isEmpty` 和 `_1` 只强制求值第一个节点，`_2` 则是尾部，其中没有任何部分被求值，它保留的恰是该链所保留的内容，不多不少——因此匹配一个链来读取其头部，恰好只计算一个元素。
 +       构造器 `head #:: tail` 是 `lazyCons` 中的扩展方法。
+
+@ 0 4 0 0ab5589f27a652bf11fe759dabacb5cb
++ entry .nan   `Double` 或 `Float` 是否为 NaN
++     唯一一个与自身不重合的数：`coincides` 是 IEEE 754 的比较，
++     在这种比较下 NaN 不等于任何值。Hypotenuse 的 `F64`、`F32` 和
++     `F16` 有它们自己的 `nan`；有理数的未定义值则改用 `nar` 检测。
+
+@ 0 1 0 17f72b7e237e0307196fd7727ac47376
++ entry .Dysasymptotic   为代价随主体之外数据增长的操作设置门控的标记类型
+
+% 1 1 0 0e3f5f6a02e20cd21202d967bd1026e0
+
+@ 0 8 0 00e3e1cc072358060bba77be2f5bb168
++       当数据结构上的一个操作的代价随非其主体的数据（所在结构的大小，
++       或主体距访问点的距离）增长（超过对数级），而主体本身保持有界时，
++       这个操作就是 *dysasymptotic* 的。`List` 上的 `size`（主体是一个数字，
++       代价是整个列表）、`List` 上的 `at(n)`（一个元素，
++       走 `n` 步）、`Chain` 上的 `size`（一个数字，
++       流被强制求值到末尾）都是 dysasymptotic 的；`List` 上的
++       `fold` 则不是，因为无论多大，它的代价都与其主体同步。
++       这是操作在某种*表示*上的性质：`size` 在 `Sequence` 上不花代价。
+
+@ 0 5 0 12330ddf64c832621990640dbea2a90b
++       因此，这类操作的类型类实例以这些标记类型之一作为 `using` 参数，
++       程序通过从 `dysasymptotics` 包按名称导入相应的 given 来选择启用。
++       它们是普通的标记，而不是能力：它们不携带任何权限，
++       除了解析之外不约束任何东西，因此对隐藏代价的每一次确认都是一个可以用
++       grep 找到的导入，最好限定在代码块作用域内并附上注释。
+
+% 2 1 0 0b4433b324515b8302bd99bc7b80dfbf
+
+% 3 1 0 0a1ecd78eae7fb3607ac63eb283adda6
+
+% 0 1 0 0dda7cf4052c4d9b0a8306bf742a9dcb
+
+% 0 1 0 03bd7cd25f1d86291b40d00fdbf26901
+
+% 0 1 0 1b08bc52fcaa9e0119e6f4a198a6359f
+
+% 1 1 0 13f57a8309334e5c1ad380d80e6c7211
+
+% 0 1 0 1fbe98ba288444ba07917571eff28fd0
+
+@ 0 22 0 1914b9ec13d67c3a105820f983c63441
++   entry .LinearSize   严格链式结构求长度的代价
++       为 `List` 上的 `size`
++       及由它派生的一切（`gamut`、`limit`、`ult`、`pen`、`ant`、`extent`、`iterate`、`retrace`）
++       以及 `List` 上要走到末尾的 `last` 设置门控。由 `dysasymptotics.linearSize` 启用。
++   entry .LinearEdit   为改动一个元素而重建整个结构的代价
++       为 `Map` 或 `Ledger` 上的 `define` 和 `omit`、
++       向 `Set` 或 `List` 追加元素、`List` 上的 `lead`，
++       以及冻结数组的写时复制编辑（`define`、`omit`、`lead`，
++       以及追加或前置一个元素）设置门控：那一个元素是主体，其余每个元素都被复制。
++       由许多这样的改动构成的结构代价为 O(n²)，因此逐个元素填充的结构应当就地填充，
++       然后再冻结。由 `dysasymptotics.linearEdit` 启用。
++   entry .LinearAccess   从头部走到严格链式结构中某个位置的代价
++       为 `List` 的按位置读取（带序数的 `at`、`apply` 和 `confine`）以及 `List` 上会重建其前缀的 `define` 设置门控。
++       头部不花代价：读取它是有界的遍历。
++       由 `dysasymptotics.linearAccess` 启用。
++   entry .UnboundedSize   把惰性结构强制求值到末尾的代价，对于无限结构则永不返回
++       为 `Chain` 上的 `size`、`last` 和 `lead` 设置门控。由 `dysasymptotics.unboundedSize` 启用。
++       判断是否为空（`nil`）只强制求值第一个单元，从不受门控。
++   entry .LinearScan   在没有为主体保存索引的结构中通过扫描查找主体的代价
++       例如在只存储后继的图中查找某个节点的前驱：
++       无论前驱有多少，代价都与整个图成线性关系。
++       由 `dysasymptotics.linearScan` 启用。
+
+@ 0 1 0 080edf30d10065ec0591bdc2262371c1
++ entry .dysasymptotics   对隐藏代价的五种确认，每种都是按名称导入的 given
+
+% 1 1 0 01a8d54269e32da604b408f60803b032
+
+@ 0 7 0 03d814a8f52568c918114c1af043f4c0
++       导入其中一个 given，会在该导入的作用域内打开以其 `Dysasymptotic` 标记设置门控的所有操作。
++       它们必须按名称导入（`import dysasymptotics.linearSize`），
++       因为通配符 `import dysasymptotics.*` 不会把 given 带入作用域。
++       这个包与总括包自身的同名包合并，因此只需 `import soundness.*`
++       再加上按名称的导入即可。把导入限定在接受这一代价的代码块中，
++       并附上注释说明为何可以接受；不要用 `.stdlib.length`
++       之类的方式绕过门控，那样会把同样的代价藏在谁也找不到的地方。
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 18820354cd6bd0b217ed8692da71eb0d
++         label 不受门控：判断是否为空对任何形状都是 O(1)
+
+% 1 1 0 047da9c8193b0465164bc9394aef80b4
+
+% 2 1 0 18c891f5180a72231aca9824859532e6
+
+% 3 1 0 133057d4e3e2514f1db30d95d0960665
+
+% 0 1 0 1d5b3e32dba17a731bbc5af3cb53a329
+
+% 1 1 0 0170f0ad25e89cde09d3a221a8a35ead
+
+@ 0 1 0 076dbd4fc515f9f21f2767e4ff01d526
++         label 受门控：列表的大小需要一次遍历
+
+% 1 1 0 05dfe879bb6290711a76523b1a2974a3
+
+% 2 1 0 166375cd8f8f4fa8019439ff22e8c5e2
+
+% 3 1 0 02b69917f4d96c651386a36872bf074f
+
+% 0 1 0 078b7a0b4f5f43b40e29ca31bc676861
+
+% 1 1 0 11d2f838eef484200f5d31e738752a21
+
+@ 0 1 0 1d2f9fee97401b7f01e9a02ebbbfa0eb
++         label 在付出代价的代码块中确认
+
+% 1 1 0 05b885091770902d0c37063bd34386fd
+
+% 2 1 0 1686a4bed667b65e066f573618be1891
+
+% 0 1 0 15c8012edc25dc9f1dd358885bb6076e
+
+% 1 1 0 15384b54c774c2ab1a9f4877c752f51a
+
+% 0 1 0 13a5a08c5a3427f61b2f8289e8dbde15
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+% 0 1 0 0530e79f19856dcd0f31183542e24eee
+
+@ 0 5 0 03dbd5966f9af0d217f7a3f3fc911924
++   entry .linearSize   打开 `List` 上的 `size`、`last` 及由大小派生的操作
++   entry .linearEdit   打开为改动一个元素而复制整个 `Map`、`Ledger`、`Set`、`List` 或冻结数组的编辑
++   entry .linearAccess   打开对 `List` 的按位置访问：`at`、带序数的 `apply` 以及 `define`
++   entry .unboundedSize   打开 `Chain` 上的 `size`、`last` 和 `lead`，它们在无限结构上永不返回
++   entry .linearScan   打开通过扫描无索引结构来查找主体的操作
+
+@ 0 75 0 0d62c33fdfc617d90149a71945fccbbf
++ entry .Any   `scala.Any`，重新导出
++ entry .AnyKind   `scala.AnyKind`，重新导出：容许任意种类类型的上界
++ entry .AnyRef   `scala.AnyRef`，重新导出
++ entry .AnyVal   `scala.AnyVal`，重新导出
++ entry .Matchable   `scala.Matchable`，重新导出
++ entry .Nothing   `scala.Nothing`，重新导出
++     永不产出值的表达式的类型——`panic`、`abort`
++     以及战术的 `raise` 都返回它——因此它符合每一种类型。
++ entry .Null   `scala.Null`，重新导出
++     显式空值下 `null` 的类型；Java API 的可空 `T | Null`
++     用 `Optional(value)` 转成 `Optional`，或用 `nn` 断言。
++ entry .Singleton   `scala.Singleton`，重新导出：字面量类型参数的上界
++ entry .&   中缀交集类型 `A & B`，重新导出
++ entry .|   中缀联合类型 `A | B`，重新导出
++ entry .<:<   子类型证据 `A <:< B`，重新导出
++ entry .=:=   类型相等证据 `A =:= B`，重新导出
++ entry .Boolean   `scala.Boolean`，重新导出
++ entry .Byte   `scala.Byte`，重新导出
++ entry .Char   `scala.Char`，重新导出
++ entry .Double   `scala.Double`，重新导出
++ entry .Float   `scala.Float`，重新导出
++ entry .Int   `scala.Int`，重新导出
++ entry .Long   `scala.Long`，重新导出
++ entry .Short   `scala.Short`，重新导出
++ entry .Either   `scala.Either`，重新导出
++ entry .Left   `scala.Left`，重新导出
++ entry .Right   `scala.Right`，重新导出
++ entry .Option   `scala.Option`，重新导出，用于与使用它的代码之间的边界
++     Soundness 代码用 `Optional` 表示缺失；保留 `Option`
++     是为了标准库和第三方 API，在接缝处用 `optional` 和 `option` 转换。
++ entry .Some   `scala.Some`，重新导出
++ entry .None   `scala.None`，重新导出
++ entry .Tuple   `scala.Tuple`，重新导出
++ entry .EmptyTuple   `scala.EmptyTuple`，重新导出；也可写作 `Zero`
++ entry .NonEmptyTuple   `scala.NonEmptyTuple`，重新导出
++ entry .Tuple1   `scala.Tuple1`，重新导出
++ entry .Tuple2   `scala.Tuple2`，重新导出
++ entry .*:   元组 cons 类型和提取器 `head *: tail`，重新导出
++ entry .Conversion   `scala.Conversion`，重新导出：隐式转换的类
++ entry .Dynamic   `scala.Dynamic`，重新导出：`selectDynamic` 成员的标记
++ entry .Function   `scala.Function`，重新导出
++ entry .PartialFunction   `scala.PartialFunction`，重新导出；也可中缀写作 `~>`
++ entry .Product   `scala.Product`，重新导出
++ entry .Selectable   `scala.Selectable`，重新导出：结构化选择
++ entry .StringContext   `scala.StringContext`，重新导出：插值器所扩展的类
++ entry .BigDecimal   `scala.BigDecimal`，重新导出
++ entry .BigInt   `scala.BigInt`，重新导出
++ entry .Fractional   `scala.Fractional`，重新导出
++ entry .Integral   `scala.Integral`，重新导出
++ entry .Numeric   `scala.Numeric`，重新导出
++     保留这些数值抽象是为了接受它们的标准库接缝；`Ordering` 和 `Ordered`
++     则刻意不保留，因为 Soundness 中的比较由 `Comparable` 负责。
++ entry .deprecated   `scala.deprecated`，重新导出
++ entry .unchecked   `scala.unchecked`，重新导出
++ entry .volatile   `scala.volatile`，重新导出
++ entry .transient   `scala.transient`，重新导出
++ entry .native   `scala.native`，重新导出
++ entry .main   `scala.main`，重新导出：程序入口方法的注解
++ entry .unsafeExceptions   `scala.unsafeExceptions`，重新导出：`import unsafeExceptions.canThrowAny`
++     该对象的 `canThrowAny` given 允许在没有 `CanThrow`
++     的情况下抛出任何异常，适用于已决定不追踪异常的代码。
++ entry .CanThrow   `scala.CanThrow`，重新导出：抛出某个异常类型的能力
++ entry .DummyImplicit   `scala.DummyImplicit`，重新导出；也可写作 `Void`
++ entry .MatchError   `scala.MatchError`，重新导出
++ entry .NamedTuple   `scala.NamedTuple`，重新导出
++ entry .Specializable   `scala.Specializable`，重新导出
++ entry .ValueOf   `scala.ValueOf`，重新导出：单例类型的值，作为证据
++ entry .NoSuchElementException   `scala.NoSuchElementException`，重新导出
++ entry .Iterable   `scala.Iterable`，重新导出：唯一保留的标准库集合接口
++     这个抽象接口是集合类型类内部使用的通货（`compact`、`entire`
++     以及 rudiments 中以 `Iterable` 为接收者的操作都接受它）；
++     具体的标准库集合不会被重新导出。`Iterator` *不*在这里：
++     在 `import soundness.*` 下，它属于 murmuration。
++ entry .StringBuilder   `scala.StringBuilder`，重新导出，暂时作为可变的文本累加器
++     在前导部分中被标为临时，有待对可变文本累积进行审查。

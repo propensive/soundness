@@ -78,6 +78,39 @@ jiku 2 language
 +       inizia al token che lo ha provocato e non porta posizioni di attributi.
 +   entry .Provenance   i metadati di un `Document[Html]`: il DOM secondo cui è stato analizzato, e il suo indice delle posizioni
 
+@ 0 4 0 144bbd462f0981590ef35b3e5ee77c0a
++       Due `Html.Element` sono uguali in qualunque ordine siano stati scritti i loro attributi;
++       l'iterazione (`keys`, `iterator`, `each`, `to[List]`, `toMap`) avviene nell'ordine del
++       documento. Un `Attributes` si ispeziona come `html{class="a", hidden}`, così come gli
++       attributi apparirebbero in un tag di apertura.
+
+@ 0 25 0 121832ae317a10f21d0fc9aa5b7432af
++         Il tipo opaco su un array congelato di chiavi e valori opzionali alternati, con i suoi
++         costruttori, given ed estensioni. La sua pagina nel package `honeycomb` ne dà la
++         descrizione completa.
++     entry .empty   nessun attributo
++     entry .inspectable   rende gli attributi come `html{class="a", hidden}`
++     entry .traversable   le coppie in ordine di documento, così `attributes.to[List]` non richiede conversioni
++     entry .apply   `Attributes(pairs*)` costruisce da coppie; `attributes(key)` è il valore, o `Unset`
++         Il costruttore mantiene l'ordine delle coppie; il valore di una coppia è `Unset` per un
++         attributo di presenza. La ricerca dà `Unset` sia per una chiave assente sia per una
++         presente senza valore; `contains` le distingue.
++     entry .from   costruisce da una `Map[Text, Optional[Text]]`, nell'ordine di iterazione della mappa
++     entry .countable   il given `Countable`: `attributes.size` è il numero di attributi, e `attributes.nil` dice se non ce n'è nessuno
++     entry .contains   se una chiave è presente, con o senza valore
++     entry .keys   le chiavi, in ordine di documento, come `Iterator`
++     entry .iterator   le coppie `(key, value)`, in ordine di documento, come `Iterator`
++     entry .toMap   gli attributi come una `Map[Text, Optional[Text]]` che itera ancora in ordine di documento
++     entry .removed   gli attributi senza una chiave; lo stesso valore se la chiave è assente
++     entry .-   `attributes - key`, lo stesso di `removed`
++     entry .--   gli attributi senza ciascuna di più chiavi
++     entry .updated   gli attributi con una chiave impostata a un valore, sul posto se presente, in coda se no
++         Il valore è `Optional`: `updated(t"disabled", Unset)` imposta un attributo di presenza.
++     entry .++   gli attributi fusi con altri `Attributes` o con una `Map`, con prevalenza del lato destro
++         Le chiavi della sinistra mantengono le loro posizioni, con i valori della destra dove
++         entrambe hanno una chiave, e le nuove chiavi della destra seguono nel loro ordine.
++     entry .showAttributes   una resa di debug, `Attributes(class -> a, hidden -> Unset)`, come `String`
+
 @ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
 +     entry .Capture   i valori del `capture` di un `<input type="file">`: `Environment` o `User`
 

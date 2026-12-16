@@ -11,18 +11,19 @@ jiku 2 language
 +         символы, а не графемы.
 +     entry #length   число символов, добавленных до сих пор
 
-!           The companion of the opaque type `Ascii`, exported with it to the `gossamer` package.
-!       entry .apply   wraps a `Data` as `Ascii`, without checking its bytes
-!       entry .showable   shows an `Ascii` as the text its bytes encode
-!       entry .inspectable   inspects an `Ascii` as `ascii"…"`, with the characters escaped as a text literal's
-!       entry .concatenable   `left + right` on `Ascii` values
-!       entry .bytes   the underlying bytes, as `Data`
-!       entry .textual   the `Textual` instance for `Ascii`, with `Byte` elements
-!           `apply(text)` encodes text in the system codepage, `segment` and `concat` copy bytes,
-!           and the builder is an `Ascii.Builder`.
-!     entry .Grapheme   one grapheme cluster; see `gossamer.Grapheme`
+@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
++       Члены его компаньона — `apply`, его `Builder`, given `showable`, `inspectable`,
++       `concatenable` и `textual`, а также расширение `bytes` — объявлены в
++       `internal.opaques.Ascii`, откуда экспортируется тип, и там же документированы.
+
 @ 0 16 0 06b8dd34bf32bdd505496eee3b806840
 +           Компаньон непрозрачного типа `Ascii`, экспортируемый вместе с ним в пакет `gossamer`.
++       entry .Builder   `Builder` для `Ascii`, накапливающий байты
++         detail
++             Каждый добавленный `Char` усекается до младшего байта; добавленный `Ascii` вносит свои
++             байты. Экземпляр `Textual` для `Ascii` использует его для каждой операции построения.
++         entry #put   добавляет один символ как байт
++         entry #length   число байтов, добавленных до сих пор
 +       entry .apply   оборачивает `Data` как `Ascii` без проверки байтов
 +       entry .showable   показывает `Ascii` как текст, который кодируют его байты
 +       entry .inspectable   инспектирует `Ascii` как `ascii"…"` с символами, экранированными как в текстовом литерале

@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 10 0 0001dca0cdd11c6f1b7b0b01d61d9b39
++     Ese reconocimiento es la tercera idea. Una operación es *disasintótica* cuando su coste crece con
++     datos ajenos a su sujeto: `size` es gratis en una `Sequence` pero es un recorrido en una `List`,
++     `last` en una `List` camina hasta su final, `at` en una `List` camina desde su cabeza, y `size` en una
++     `Chain` fuerza todo el flujo y puede no volver nunca. Esas instancias reciben un simple tipo marcador
++     en posición `using` (`Dysasymptotic.LinearSize`, `LinearEdit`, `LinearAccess`, `UnboundedSize`,
++     `LinearScan`) y un fichero lo acepta importando *por nombre* el given correspondiente del paquete
++     `dysasymptotics` (`import dysasymptotics.linearSize`; una importación con comodín no trae givens al
++     ámbito), idealmente en el bloque que acepta el coste, con un comentario que diga por qué es aceptable.
++     Todo reconocimiento puede buscarse con grep, y `nil` nunca está protegido por una compuerta. Un
++     `.stdlib.length` que esquiva la compuerta oculta el coste; en su lugar, hay que abrir la compuerta.
+
+% 0 1 0 132eba1d1d0303f105891c4544b44726
+
+@ 0 15 0 0726ad8c53eab7a717e73f1747f58379
++         El tipo que exporta `denominative.Span`, con su objeto compañero de constructores. Cada
++         constructor enmascara sus campos a sus anchuras, así que una línea o una columna fuera de
++         rango se trunca en lugar de rechazarse.
++     entry .Mode   qué campos lleva un `Span`: `Empty`, `Offset`, `Line`, `Lines` o `Area`
++         Una enumeración, comparable con `==`. `Empty` es la ausencia; `Offset` es un desplazamiento de
++         caracteres y una longitud; `Line` una línea, una columna y una longitud; `Lines` una línea de inicio
++         y un número de líneas; `Area` una línea y una columna de inicio y una línea y una columna de fin.
++     entry .empty   el tramo que no registra ninguna posición, con todos los bits a cero
++     entry .offset   `Span.offset(start, length)`: `length` caracteres desde el desplazamiento `start`, para un código fuente sin líneas
++     entry .line   `Span.line(line, column, length)`: `length` caracteres dentro de una línea
++     entry .lines   `Span.lines(startLine, lineCount)`: una serie de líneas enteras
++     entry .area   `Span.area(startLine, startColumn, endLine, endColumn)`: una región que abarca varias líneas
++         La línea final se almacena como una diferencia respecto a la inicial, así que una línea
++         final anterior a la inicial se trata como la línea inicial.
++   entry .Coextent   el testigo opaco de igual tamaño, representado por el tamaño compartido
+
+@ 0 4 0 0ce1675cf7007df6108e1f10013b9a84
++       Existen instancias para `Sequence` y el `IndexedSeq` de la biblioteca estándar, sin
++       compuerta; para `List` tras `dysasymptotics.linearAccess`, porque reconstruye el prefijo; y
++       para el array congelado, `Map` y `Ledger` tras `dysasymptotics.linearEdit`, porque cada
++       edición copia la colección entera.
+
+@ 0 8 0 10295d0542f8762d15f06f247eaefc78
++   entry #define   el valor con `result` en `index`
++   entry .sequence   una `Sequence` con una posición sustituida; sin cambios si el ordinal está fuera de rango
++   entry .frozenArray   un array congelado nuevo con una posición sustituida; necesita `dysasymptotics.linearEdit`
++       Necesita un `ClassTag` para el elemento. La copia es nueva, así que congelarla no necesita ninguna prueba.
++   entry .list   una `List` con una posición sustituida, que reconstruye su prefijo; necesita `dysasymptotics.linearAccess`
++   entry .indexedSeq   un `IndexedSeq` de la biblioteca estándar con una posición sustituida
++   entry .map   un `Map` con una clave asignada a un valor, que se añade si no está; necesita `dysasymptotics.linearEdit`
++   entry .ledger   un `Ledger` con una clave asignada a un valor; una clave nueva al final; necesita `dysasymptotics.linearEdit`
+
+@ 0 7 0 16f3393d4360e6d0006cac41bebf6e6b
++       La inversa de `define`, detrás de `xs.omit(index)` de rudiments. Es una clase de tipos propia
++       porque las formas enlazadas y secuenciales no pueden ofrecerla honestamente: quitar una posición
++       desplaza todos los índices posteriores, así que `List` y `Sequence` no tienen instancia, y `omit`
++       no compila sobre ellas. El array congelado es la excepción, porque cada edición suya copia de
++       todos modos el array entero, así que quitar una casilla cuesta lo mismo que `define`; está
++       protegido por la misma compuerta `dysasymptotics.linearEdit`, como lo están las instancias de
++       `Map` y `Ledger`. Un ordinal fuera de rango, o una clave ausente, devuelve el valor sin cambios.
+
+@ 0 4 0 18f3c9b6a3c1ae5a0b1907904386f8a9
++   entry #omit   el valor sin el elemento en `index`
++   entry .frozenArray   un array congelado nuevo con una casilla menos; necesita `dysasymptotics.linearEdit` y un `ClassTag`
++   entry .map   un `Map` sin una clave; necesita `dysasymptotics.linearEdit`
++   entry .ledger   un `Ledger` sin una clave, conservando el orden restante; necesita `dysasymptotics.linearEdit`
+
+@ 0 3 0 0b6c107c7afb450210658f5f1e098024
++       Instancias: `Sequence` (O(1) amortizado), `Text` y el `IndexedSeq` de la biblioteca
++       estándar, sin compuerta; `List` y el array congelado tras `dysasymptotics.linearEdit`,
++       porque cada uno copia su estructura entera; y `Chain` tras `dysasymptotics.unboundedSize`.
+
+@ 0 8 0 10a735976da352f310efc5645b660277
++   entry #lead   el valor sin su último elemento
++   entry .sequence   una `Sequence` sin su último elemento, en O(1) amortizado
++   entry .text   un `Text` sin su último `Char`
++   entry .indexedSeq   un `IndexedSeq` de la biblioteca estándar sin su último elemento
++   entry .list   una `List` sin su último elemento, copiando su espina; necesita `dysasymptotics.linearEdit`
++   entry .frozenArray   un array congelado nuevo con una casilla menos; necesita `dysasymptotics.linearEdit` y un `ClassTag`
++       Un array vacío se trunca a un array vacío.
++   entry .chain   una `Chain` sin su último elemento; necesita `dysasymptotics.unboundedSize`

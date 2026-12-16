@@ -89,41 +89,18 @@ jiku 2 language
 +         plutôt que de celui du thread. Le `Thread.currentThread` d'une tâche est stable pendant
 +         toute sa durée.
 
-!         Subclasses supply `spawn` (how a carrier thread is started) and may override
-!         `idleLimit`; `Supervisor.Pooled` is the instance for each platform.
-!     refer parasite.Supervisor.Pooled
-!     refer parasite.threads
-!     entry #active   the number of carriers currently running a task
-!         A pool at rest has none; one which does not return to that state has a task that never
-!         finished.
-!     entry #idling   the number of carriers parked waiting for a task
-!     entry #fork   hands the block to an idle carrier, or starts a new one
-!     entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
-!     entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
 @ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         Les sous-classes fournissent `spawn` (la façon dont un thread porteur est démarré) et
 +         peuvent redéfinir `idleLimit` ; `Supervisor.Pooled` est l'instance pour chaque plateforme.
-+     refer parasite.Supervisor.Pooled
++     refer parasite.PlatformSupervisors#Pooled
 +     refer parasite.threads
-+     entry #active
-+       info
-+           le nombre de porteurs en train d'exécuter une tâche
-+       detail
-+           Un pool au repos n'en a aucun ; un pool qui ne revient pas à cet état a une tâche qui ne
-+           s'est jamais terminée.
-+     entry #idling
-+       info
-+           le nombre de porteurs en attente d'une tâche
-+     entry #fork
-+       info
-+           confie le bloc à un porteur inactif, ou en démarre un nouveau
-+     entry #strand
-+       info
-+           le brin du porteur appelant si l'appelant est un porteur, sinon celui du thread courant
-+     entry #park
-+       info
-+           tourne brièvement puis met en attente le porteur appelant, en respectant un permis laissé
-+           par un unpark antérieur
++     entry #active   le nombre de porteurs en train d'exécuter une tâche
++         Un pool au repos n'en a aucun ; un pool qui ne revient pas à cet état a une tâche qui ne
++         s'est jamais terminée.
++     entry #idling   le nombre de porteurs en attente d'une tâche
++     entry #fork   confie le bloc à un porteur inactif, ou en démarre un nouveau
++     entry #strand   le brin du porteur appelant si l'appelant est un porteur, sinon celui du thread courant
++     entry #park   tourne brièvement puis met en attente le porteur appelant, en respectant un permis laissé par un unpark antérieur
 
 @ 0 9 0 0e9bf27219c7575c12668850bc28e033
 +   entry .Javascript
@@ -151,11 +128,11 @@ jiku 2 language
 @ 0 6 0 00e0357b3e650e321ee851d9b415aa08
 
 @ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
-+       supervise:
-+         val a = async(1)
-+         val b = async(2)
-+         a.await() + b.await()   // 3, each task having run at its fork
-+       ```
++         supervise:
++           val a = async(1)
++           val b = async(2)
++           a.await() + b.await()   // 3, each task having run at its fork
++         ```
 
 @ 2 0 0 0b915118c836891904742a10e0b75056
 + entry .ThreadSupervisor   the thread-backed suspension primitives shared by every JVM and Native supervisor
@@ -167,6 +144,39 @@ jiku 2 language
 +     subclass. Not exported to the `soundness` umbrella: a custom thread-based supervisor
 +     extends `parasite.ThreadSupervisor`.
 +
+
+@ 0 8 0 1263db59033c59d002ebe4d12ee42a93
++ entry .PlatformSupervisors   les superviseurs qui diffèrent selon la plateforme, intégrés au compagnon de `Supervisor`
++   hidden
++   detail
++       Il n'est pas désigné par son nom : `object Supervisor` étend ce trait, si bien que ses trois objets
++       sont `Supervisor.Virtual`, `Supervisor.Adaptive` et `Supervisor.Pooled` sur toutes les plateformes.
++       Celui de la JVM les déclare sur les threads virtuels de Loom ; Scala Native compile un jumeau dont
++       les objets portent les mêmes noms et créent des threads de plateforme, puisque Loom n'y existe pas.
++   refer parasite.Supervisor
+
+@ 0 21 0 1a3329b3fce666c70e0f970f1f6dfe03
++   entry #Virtual   exécute chaque tâche sur un thread virtuel (JVM) ou un thread de plateforme (Native)
++       Sur la JVM, `fork` est `Thread.ofVirtual().start(…)` : un thread virtuel Loom, assez peu coûteux pour
++       être lancé en très grand nombre, qui nécessite Java 21 et échoue à l'exécution avec
++       `UnsupportedOperationException` sur une JVM plus ancienne. Sur Scala Native, où Loom n'existe pas,
++       l'objet existe sous le même nom et crée un thread de plateforme, si bien que le code écrit pour
++       `threads.virtualThreads` est compatible au niveau du code source : la demande porte sur une concurrence
++       peu coûteuse, et elle est satisfaite avec ce qui est disponible de moins coûteux. Nommé `virtual`.
++   entry #Adaptive   des threads virtuels là où la JVM en dispose, des threads de plateforme sinon
++       Sur la JVM, effectue un test unique avec un thread virtuel qui ne fait rien, puis crée ses threads par
++       `Supervisor.Virtual` si ce test a réussi et par `Supervisor.Platform` s'il a levé
++       `UnsupportedOperationException` ; seule cette issue déterministe est mise en cache, si bien qu'un échec
++       transitoire ne peut pas cantonner le processus aux threads de plateforme. C'est ce que devrait utiliser
++       une application qui ne peut pas imposer sa JVM, par `threads.adaptiveThreads`. Sur Scala Native, il
++       crée des threads de plateforme, exactement comme le ferait une JVM antérieure à Loom. Nommé `adaptive`.
++   entry #Pooled   exécute les tâches sur un pool de threads porteurs réutilisables
++       L'instance de `Supervisor.Pooling`, sélectionnée par `threads.pooledThreads`. Sur la JVM, ses
++       porteurs sont des threads virtuels, si bien qu'une tâche qui bloque son porteur ne coûte rien
++       de plus qu'un thread virtuel en attente ; sur Scala Native, ce sont des threads de
++       plateforme, où réutiliser un thread d'une tâche à l'autre est le seul moyen pour qu'une tâche
++       coûte moins qu'un démarrage de thread, si bien que l'économie est encore plus grande, et une
++       tâche qui bloque occupe un thread de plateforme jusqu'à ce qu'elle reprenne. Nommé `pooled`.
 
 @ 0 1 0 0509d6915e535ddf0f892ac42ce0d52a
 +   entry .Eager

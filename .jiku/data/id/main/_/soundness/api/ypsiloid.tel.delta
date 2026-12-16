@@ -1,5 +1,80 @@
 jiku 2 language
 
+@ 0 73 0 0e71067a851e0fe5165a141077bff691
++     entry .name   nama format, `YAML`, sebagaimana dilaporkan pesan `Parse.Error`
++     entry .showable   menampilkan node sebagai teks YAML bergaya blok, dengan sebuah `Yaml.Formatting`
++         Emitter yang sama dengan `showable` milik `Yaml`, pada node polos.
++     entry .inspectable   tampilan debug sebuah node dalam satu baris, berakhiran `ᵃˢᵗ`
++         Seperti cara dokumen diperiksa, dengan pemisah barisnya di-escape, ditambah superskrip
++         `ᵃˢᵗ` agar node polos dapat dibedakan dari `Yaml` yang akan membungkusnya.
++     entry .apply   membungkus nilai representasi apa pun sebagai node
++         `Yaml.Ast(value)` untuk `Long`, `Double`, `Bcd`, `Boolean`, `String`, `Array[Any]` beku,
++         `YamlNull` atau `Unset`; konstruktor bertipe `.Str`, `.Integer`, … lebih jelas bila
++         jenisnya diketahui.
++     entry .Null   node `null`
++     entry .Bool   `Yaml.Ast.Bool(true)` membuat node boolean; `case Yaml.Ast.Bool(b)` mencocokkannya
++     entry .Integer   `Yaml.Ast.Integer(42L)` membuat node bilangan bulat; `case Yaml.Ast.Integer(n)` mencocokkannya
++         Extractor ini hanya mencocokkan bilangan bulat dalam jangkauan `Long`; bilangan bulat
++         yang disimpan sebagai `Bcd` cocok dengan `.BcdValue`.
++     entry .Decimal   `Yaml.Ast.Decimal(3.14)` membuat node desimal; `case Yaml.Ast.Decimal(d)` mencocokkannya
++     entry .BcdValue   node angka berpresisi tinggi, disimpan sebagai `Bcd`; mencocokkannya dalam pola
++         Bilangan bulat di luar jangkauan `Long`, atau desimal dengan lebih dari 17 digit signifikan,
++         diurai menjadi `Bcd` alih-alih dibulatkan; ini membangun atau mengekstrak node semacam itu.
++     entry .Str   `Yaml.Ast.Str(t"x")` membuat node string; `case Yaml.Ast.Str(text)` mencocokkannya
++     entry .Sequence   `Yaml.Ast.Sequence(items)` membuat urutan dari array node yang beku; mencocokkannya
++         Extractor ini menghasilkan butir-butirnya sebagai `Array[Yaml.Ast]` beku, tanpa sentinel
++         padding yang mungkin dibawa representasinya; baik konstruktor maupun extractor menyalin
++         bila jumlahnya genap.
++     entry .Mapping   `Yaml.Ast.Mapping(entries)` membuat mapping dari pasangan kunci-nilai; mencocokkannya
++         Konstruktor ini menerima `Array[(Yaml.Ast, Yaml.Ast)]` beku dan meratakannya; extractor
++         menghasilkan pasangan-pasangannya, dalam urutan dokumen.
++     entry .sequenceLength   jumlah butir sebuah array urutan, tidak termasuk sentinel padding
++         Accessor tingkat rendah pada representasi (`Array[Any]`); `arrayLength` adalah hal yang
++         sama pada sebuah node.
++     entry .mappingSize   jumlah entri sebuah array mapping: setengah dari panjangnya
++     entry .foreachItem   menerapkan body inline pada setiap butir sebuah array urutan
++         Loop jalur panas untuk dekoder koleksi, tanpa iterator dan tanpa boxing indeks.
++     entry .foreachEntry   menerapkan body inline pada setiap kunci dan nilai sebuah array mapping
++     entry .deepEquals   kesetaraan struktural dua node, dengan menelusuri urutan dan mapping
++         Dua penguraian atas teks yang sama adalah instans array yang berbeda; ini membandingkannya
++         menurut isi, dan inilah yang digunakan `Yaml#equals`. Angka dibandingkan menurut jenis dan
++         nilainya, sehingga `Integer(1)` dan `Decimal(1.0)` tidak setara.
++     entry .isAbsent   apakah node adalah sentinel absen: field yang hilang, atau `Yaml#apply` pada kunci yang hilang
++     entry .isNull   apakah node adalah `null` YAML
++     entry .isLong   apakah node adalah bilangan bulat dalam jangkauan `Long`
++     entry .isDouble   apakah node adalah desimal yang disimpan sebagai `Double`
++     entry .isBcd   apakah node adalah angka berpresisi tinggi yang disimpan sebagai `Bcd`
++     entry .isNumber   apakah node adalah bilangan bulat atau desimal dengan presisi apa pun
++     entry .isString   apakah node adalah skalar string
++     entry .isBoolean   apakah node adalah skalar boolean
++     entry .isObject   apakah node adalah mapping
++     entry .isArray   apakah node adalah urutan
++     entry .arrayLength   jumlah butir sebuah node urutan; tidak terdefinisi pada node lain
++         Accessor `arrayLength`, `arrayElement`, `objectSize`, `objectKey` dan `objectValue`
++         tidak diperiksa demi kecepatan: uji `isArray` atau `isObject` terlebih dahulu, atau
++         gunakan `array`, `string`, `long`, … yang diperiksa, yang mencatat `Yaml.Error`.
++     entry .arrayElement   butir pada suatu indeks dari node urutan, tanpa pemeriksaan
++     entry .objectSize   jumlah entri sebuah node mapping, tanpa pemeriksaan
++     entry .objectKey   kunci pada indeks pasangan dari node mapping, sebagai `String`, tanpa pemeriksaan
++         `String` milik kunci; kunci non-string menggagalkan cast, jadi gunakan `objectIndexOf` atau
++         cocokkan dengan `.Mapping` untuk mapping yang mungkin memiliki kunci skalar dari jenis lain.
++     entry .objectValue   nilai pada indeks pasangan dari node mapping, tanpa pemeriksaan
++     entry .objectIndexOf   indeks pasangan dari kunci string dalam mapping, atau `-1`
++         Pemindaian linear yang hanya mencocokkan kunci string; `-1` untuk kunci yang hilang dan untuk
++         node yang bukan mapping. Indeks ini menjadi masukan bagi `objectKey` dan `objectValue`.
++     entry .array   butir-butir sebuah node urutan, atau `Yaml.Error` yang tercatat dan array kosong
++         Membutuhkan `Tactic[Yaml.Error]`: node yang bukan urutan mencatat
++         `Reason.NotType(found, Sequence)` (atau `Reason.Absent`) dan berlanjut tanpa butir.
++     entry .double   node sebagai `Double`, dari desimal, bilangan bulat atau `Bcd`; selain itu `Yaml.Error` yang tercatat
++     entry .long   node sebagai `Long`, dari bilangan bulat, desimal atau `Bcd`; selain itu `Yaml.Error` yang tercatat
++     entry .bcd   node sebagai `Bcd`, dengan presisi penuh, dari angka apa pun; selain itu `Yaml.Error` yang tercatat
++         Cara membaca angka yang terlalu besar untuk `Long` atau terlalu presisi untuk `Double`
++         tanpa kehilangan: `Yaml.unseal(doc).bcd.toBigDecimal`.
++     entry .string   node sebagai `Text`, dari skalar string; selain itu `Yaml.Error` yang tercatat
++     entry .boolean   node sebagai `Boolean`; selain itu `Yaml.Error` yang tercatat
++     entry .primitive   jenis `Yaml.Primitive` dari node
++     entry .Position   posisi sumber: baris dan kolom (berbasis 1), beserta offset dan panjang node
+
 @ 0 10 0 07719abe4f055010008b5c04db354da4
 +           `Parse.Format.Position` dari penguraian YAML, dibawa oleh setiap `Parse.Error` dan
 +           dikembalikan oleh `locate`. `line` dan `column` berbasis 1 seperti yang ditampilkan

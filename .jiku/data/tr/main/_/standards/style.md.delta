@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0300e008576abd1e0a44a3da0e657c6e
++ column  Komut
++ column  Denetledikleri
++ row  `make fuelcheck`  her eğitimi fuel ile `main`'in kendi test derlemesine karşı derler (`.pyrocosm/fuel/config.tel`)
++ row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  aynısı, tek bir eğitim için; yalnızca İngilizce için `FUELCHECK='--language en'`
++ row  `make doccheck`  her çiti flame REPL (`etc/doccheck.py`) üzerinden son sürüme karşı değerlendirir ve kullanılan adları kaynağa karşı denetler (`etc/doccheck-names.py`)
++ row  `make doccheck DOC=json`  aynısı, tek bir eğitim için

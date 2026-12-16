@@ -7,3 +7,27 @@ jiku 2 language
 @ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
 +       `Variable` wird nicht nach `soundness` exportiert, da das Wort dafür zu allgemein ist:
 +       Schreiben Sie `vivisection.Variable`.
+
+@ 0 22 0 1980f02bc479fe5100104eb8d8cc75f6
++         `Ref[kind]` ist zur Laufzeit ein `Long` und zur Kompilierzeit ein eigener Typ pro `Ref.Kind`,
++         sodass eine `ThreadId` nie übergeben werden kann, wo eine `FieldId` verlangt ist, während
++         die Kovarianz in der Art eine `ThreadId` zu einer `ObjectId` erweitern lässt. `Ref(long)`
++         erzeugt eine, und `Ref.empty` ist das Null-Objekt (Bezeichner null); die Erweiterungen
++         `long` und `empty` lesen eine zurück. Die Leitungsbreite jeder Art wird pro Verbindung
++         ausgehandelt (`IdSizes`), weshalb `Reader` und `Writer` mit den Größen gebaut werden.
++     entry .Kind   die Wurzel der Phantomarten, die eine Referenz tragen kann
++     entry .Object   die Art jeder Objektreferenz; `Thread`, `Group`, `Str` und `Loader` erweitern sie
++     entry .Thread   die Art einer Thread-Referenz
++     entry .Group   die Art einer Thread-Gruppen-Referenz
++     entry .Str   die Art einer String-Referenz
++     entry .Loader   die Art einer Classloader-Referenz
++     entry .Type   die Art eines Bezeichners eines Referenztyps (Klasse, Interface oder Array-Typ)
++     entry .Method   die Art eines Methodenbezeichners
++     entry .Field   die Art eines Feldbezeichners
++     entry .Frame   die Art eines Frame-Bezeichners
++     entry .apply   `Ref[kind](long)`: umhüllt einen Bezeichner, den die VM gesendet hat
++     entry .empty   das Null-Objekt, Bezeichner null, in jeder Art
++     entry .showable   stellt eine Referenz als ihren dezimalen Bezeichner dar
++   entry .long   der Bezeichner, den eine Referenz umhüllt, als `Long`; eine Erweiterung auf jedem `Ref`
++   entry .empty   ob eine Referenz das Null-Objekt ist (Bezeichner null); eine Erweiterung auf jedem `Ref`
++   entry .IdSizes   die fünf ausgehandelten Bezeichnerbreiten in Bytes, jeweils 1 bis 8

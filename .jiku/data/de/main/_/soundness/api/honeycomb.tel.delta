@@ -80,6 +80,39 @@ jiku 2 language
 +       Attributpositionen.
 +   entry .Provenance   die Metadaten eines `Document[Html]`: das DOM, gegen das es geparst wurde, und sein Positionsindex
 
+@ 0 4 0 144bbd462f0981590ef35b3e5ee77c0a
++       Zwei `Html.Element`s sind gleich, in welcher Reihenfolge ihre Attribute auch
++       geschrieben wurden; die Iteration (`keys`, `iterator`, `each`, `to[List]`, `toMap`)
++       erfolgt in Dokumentreihenfolge. Ein `Attributes` wird als `html{class="a", hidden}`
++       inspiziert, so wie die Attribute in einem Start-Tag erscheinen würden.
+
+@ 0 25 0 121832ae317a10f21d0fc9aa5b7432af
++         Der opake Typ über einem eingefrorenen Array aus abwechselnden Schlüsseln und
++         optionalen Werten, mit seinen Konstruktoren, givens und Erweiterungen. Seine Seite
++         unter dem Paket `honeycomb` enthält die vollständige Darstellung.
++     entry .empty   keine Attribute
++     entry .inspectable   gibt die Attribute als `html{class="a", hidden}` aus
++     entry .traversable   die Paare in Dokumentreihenfolge, sodass `attributes.to[List]` keine Konvertierung braucht
++     entry .apply   `Attributes(pairs*)` baut aus Paaren; `attributes(key)` ist der Wert oder `Unset`
++         Der Konstruktor behält die Reihenfolge der Paare bei; der Wert eines Paars ist `Unset` für
++         ein Anwesenheitsattribut. Die Abfrage liefert `Unset` sowohl für einen fehlenden Schlüssel
++         als auch für einen, der ohne Wert vorhanden ist; `contains` unterscheidet die beiden.
++     entry .from   baut aus einer `Map[Text, Optional[Text]]`, in der Iterationsreihenfolge der Map
++     entry .countable   das `Countable`-Given: `attributes.size` ist die Anzahl der Attribute und `attributes.nil`, ob es keine gibt
++     entry .contains   ob ein Schlüssel vorhanden ist, mit oder ohne Wert
++     entry .keys   die Schlüssel in Dokumentreihenfolge, als `Iterator`
++     entry .iterator   die Paare `(key, value)` in Dokumentreihenfolge, als `Iterator`
++     entry .toMap   die Attribute als `Map[Text, Optional[Text]]`, die weiterhin in Dokumentreihenfolge iteriert
++     entry .removed   die Attribute ohne einen Schlüssel; derselbe Wert, wenn der Schlüssel fehlt
++     entry .-   `attributes - key`, dasselbe wie `removed`
++     entry .--   die Attribute ohne jeden von mehreren Schlüsseln
++     entry .updated   die Attribute mit einem auf einen Wert gesetzten Schlüssel, an Ort und Stelle, falls vorhanden, sonst angehängt
++         Der Wert ist `Optional`: `updated(t"disabled", Unset)` setzt ein Anwesenheitsattribut.
++     entry .++   die Attribute, zusammengeführt mit anderen `Attributes` oder einer `Map`, wobei die rechte Seite gewinnt
++         Die Schlüssel der linken Seite behalten ihre Positionen, mit den Werten der rechten, wo
++         beide einen Schlüssel haben, und die neuen Schlüssel der rechten folgen in deren Reihenfolge.
++     entry .showAttributes   eine Ausgabe zur Fehlersuche, `Attributes(class -> a, hidden -> Unset)`, als `String`
+
 @ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
 +     entry .Capture   die Werte von `capture` eines `<input type="file">`: `Environment` oder `User`
 

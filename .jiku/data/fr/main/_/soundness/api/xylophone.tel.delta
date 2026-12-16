@@ -13,3 +13,15 @@ jiku 2 language
 +         `ExpectedNodeTest`, `ExpectedExpression`, `ExpectedCloseParen`, `ExpectedCloseBracket`,
 +         `UnexpectedEnd` et `UnexpectedToken`. Chacun est un `Parse.Format.Issue` avec un message
 +         `describe` ; la position est la `XPath.Position` à laquelle l'analyseur l'a détecté.
+
+@ 0 1 0 1cc5eadfe152001f1bc3463137995ec1
++     entry .countable   le given `Countable` : `attributes.size` est le nombre d'attributs, et `attributes.nil` indique s'il n'y en a aucun
+
+@ 0 1 0 1b67353132c5ec2e1ddcf30f1fe22e6f
++     entry .countable   le given `Countable` : `scope.size` est le nombre de liaisons, et `scope.nil` indique s'il n'y en a aucune
+
+@ 0 4 0 0400eac90bba528517f0210667e4bb3e
++       Deux `Xml.Element` sont égaux quel que soit l'ordre dans lequel leurs attributs ont
++       été écrits ; l'itération (`keys`, `values`, `iterator`, `eachPair`, `to[List]`)
++       suit l'ordre du document. Un `Attributes` s'inspecte sous la forme `xml{id="x",
++       class="y"}`, tels que les attributs apparaîtraient dans une balise ouvrante.

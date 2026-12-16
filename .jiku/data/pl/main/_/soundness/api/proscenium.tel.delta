@@ -31,6 +31,20 @@ jiku 2 language
 +     `dysasymptotics.linearSize`; należy otworzyć bramkę z komentarzem wyjaśniającym,
 +     dlaczego koszt jest akceptowalny, albo zmienić strukturę kodu.
 
+@ 0 12 0 08f200657801e82002a9fdc092aabc20
++     **Nazwy uprzywilejowane.** `proscenium.prelude.scala` reeksportuje ze `scala` tylko to,
++     czego kod Soundness potrzebuje bez importu: typy podstawowe i prymitywne, infiksowe
++     `&`/`|`/`<:<`/`=:=`, `Option`/`Either` i typy krotek, `Conversion`, `PartialFunction`,
++     `StringContext`, abstrakcje liczbowe, adnotacje, `Iterable` oraz (na razie)
++     `StringBuilder`. `proscenium_core.scala` dodaje składowe Predef warte zachowania (`nn`,
++     `summon`, `identity`, `locally`, `valueOf`, `is`, `ArrowAssoc`, opakowania prymitywów i
++     operacje na tablicach, `assert`, `???`), `ClassTag`, `Typeable`, `TreeMap`, `TreeSet`,
++     `TrieMap`, `NonFatal`, `boundary`/`break`, konwertery `…HasAsScala`/`…HasAsJava`,
++     `tailrec`/`targetName`/`switch`/`missingContext`, adnotacje `unchecked…` oraz kilka
++     własnych: `classOf` (wersję inline, która działa poprawnie przez eksport), `absolve`
++     (`runtimeChecked` z Predef), `Void`, `Nat`, `Label`, `Zero`, `Mono`, `~>`, `prohibits`,
++     `infer`, `provide`, `->` i adnotację `unexported`.
+
 @ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
 +     Biblioteka to pojedynczy zbiór źródeł, `proscenium.core`, bez zależności, kompilowany
 +     dla JVM, Scala.js i Scala Native. Na każdej platformie pod spodem kolekcje są tymi samymi
@@ -114,6 +128,13 @@ jiku 2 language
 +       które jest całkowite. Obiekt towarzyszący zawiera konstrukcję, obsługę wzorców, most
 +       `stdlib` i podnoszenie w makrach.
 
+@ 0 5 0 1a4431c35ba3b22b13fc77e82297d85d
++       Literał od jednego do dwunastu elementów jest opatrzony marką `& Populated` – liczba
++       argumentów wywołania *jest* dowodem niepustości – więc `head`, `last`, `tail` i
++       `reduce` są na nim całkowite. Literał trzynastoelementowy, `List(elements*)` z `Seq`
++       oraz wynik dowolnej transformacji to zwykła `List[element]`, na której `head` jest
++       `Optional`; `occupied` z rudiments odzyskuje dowód jednym sprawdzeniem.
+
 @ 0 6 0 1424972b5660966d136e08c474023ddc
 +       Przejście do stdlib to `list.stdlib`, które kopiuje listę, albo `list.view`, które
 +       jej nie kopiuje; a z powrotem – `List.from` lub `.to(List)` na dowolnej kolekcji stdlib
@@ -123,61 +144,26 @@ jiku 2 language
 +       `.map`, …) są zwykłymi metodami, które wywołują instancje klas typów wyżej; w zwykłym
 +       miejscu wywołania należy używać słownictwa rozszerzeń.
 
-!   entry .apply   `List(a, b, c)`: a list of its arguments, branded `Populated` up to twelve
-!       One fixed-arity overload per arity from one to twelve returns `List[element] &
-!       Populated`; the varargs form, which a `Seq` splice or more than twelve elements
-!       reaches, returns a plain `List[element]`. The fixed arities exist because a
-!       `(head, tail*)` overload is ambiguous with `(elements*)` and a macro would be an
-!       implicit search under live type variables.
-!   entry .empty   the empty list, typed: `List.empty[Int]`
-!   entry .from   a list copied from any `IterableOnce`
-!       `List.from(elements)` is the way back from the stdlib: it copies a stdlib collection
-!       or iterator into a `List`. A `view` of a list gives back the list it is a view of,
-!       without copying.
-!   entry .fill   `List.fill(n)(element)`: `n` evaluations of `element`
-!   entry .tabulate   `List.tabulate(n)(index => …)`: `n` elements computed by index
-!   entry .range   `List.range(start, end)`: the integers from `start` up to `end`, exclusive
-!   entry .unapplySeq   `case List(a, b)`: pattern support
-!   entry .stdlib   the elements as a `scala.collection.immutable.List`, which is a copy
-!       The greppable bridge to a stdlib or Java API which takes a `List`. It is the one way
-!       to reach the partial stdlib surface, and every use is a visible seam; it should not be
-!       used to bypass a cost gate (`xs.stdlib.length` for a gated `size`).
-!   entry .view   the list as a `scala.collection.immutable.LinearSeq`, with no copy
-!       A read-only view made in constant time, for code which only walks a sequence: a codec
-!       encodes a list through it, and `f(list*)` spreads one.
-!   entry .gathering   a stdlib `Factory` which builds a `List`
-!       What code which builds a collection through a `scala.collection.Factory` summons, as
-!       a codec's generated code does for a field which is a `List`.
-!   entry .factory   `.to(List)` on a stdlib collection builds a `List`
-!       A `Conversion` from the companion `List.type` to a stdlib `Factory`, so that
-!       `scalaSeq.to(List)` works. It is defined on the companion's type only, so it cannot
-!       expose members of `List` values.
-!   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`: a branded list compares with a plain one
-!       `CanEqual` is sought in the companions of the compared types, and the `Populated`
-!       brand contributes none, so the equality lives here; `.populatedEqualityReversed`
-!       is the other order.
-!   entry .populatedEqualityReversed   `CanEqual[List[a], List[b] & Populated]`
 @ 0 29 0 04db43bdfd48455304f94eedd2653509
 +   entry .apply   `List(a, b, c)`: lista argumentów, opatrzona marką `Populated` do dwunastu
 +       Po jednym przeciążeniu o stałej liczbie argumentów dla każdej liczby od jednego do
-+       dwunastu zwraca `List[element] & Populated`; postać varargs, do której trafia
-+       rozwinięcie `Seq` lub więcej niż dwanaście elementów, zwraca zwykłą `List[element]`.
-+       Stałe liczby argumentów istnieją, ponieważ przeciążenie `(head, tail*)` jest
-+       niejednoznaczne z `(elements*)`, a makro byłoby wyszukiwaniem niejawnym przy żywych
-+       zmiennych typu.
++       dwunastu zwraca `List[element] & Populated`; postać varargs, do której trafia rozwinięcie
++       `Seq` lub więcej niż dwanaście elementów, zwraca zwykłą `List[element]`. Stałe liczby
++       argumentów istnieją, ponieważ przeciążenie `(head, tail*)` jest niejednoznaczne z
++       `(elements*)`, a makro byłoby wyszukiwaniem niejawnym przy żywych zmiennych typu.
 +   entry .empty   pusta lista, z typem: `List.empty[Int]`
 +   entry .from   lista skopiowana z dowolnego `IterableOnce`
-+       `List.from(elements)` to droga powrotna ze stdlib: kopiuje kolekcję lub iterator stdlib
-+       do `List`. `view` listy oddaje listę, której jest widokiem, bez kopiowania.
++       `List.from(elements)` to droga powrotna ze stdlib:
++       kopiuje kolekcję lub iterator stdlib do `List`. `view`
++       listy oddaje listę, której jest widokiem, bez kopiowania.
 +   entry .fill   `List.fill(n)(element)`: `n` obliczeń `element`
 +   entry .tabulate   `List.tabulate(n)(index => …)`: `n` elementów obliczanych według indeksu
 +   entry .range   `List.range(start, end)`: liczby całkowite od `start` do `end`, bez `end`
 +   entry .unapplySeq   `case List(a, b)`: obsługa wzorców
 +   entry .stdlib   elementy jako `scala.collection.immutable.List`, będąca kopią
-+       Dający się wyszukać grepem most do API stdlib lub Javy, które przyjmuje `List`. To
-+       jedyny sposób sięgnięcia do częściowej powierzchni stdlib, a każde użycie jest widoczną
-+       spoiną; nie należy go używać do omijania bramki kosztu (`xs.stdlib.length` zamiast
-+       bramkowanego `size`).
++       Dający się wyszukać grepem most do API stdlib lub Javy, które przyjmuje `List`. To jedyny
++       sposób sięgnięcia do częściowej powierzchni stdlib, a każde użycie jest widoczną spoiną; nie
++       należy go używać do omijania bramki kosztu (`xs.stdlib.length` zamiast bramkowanego `size`).
 +   entry .view   lista jako `scala.collection.immutable.LinearSeq`, bez kopiowania
 +       Widok tylko do odczytu tworzony w stałym czasie, dla kodu, który jedynie przechodzi po
 +       sekwencji: kodek koduje przez niego listę, a `f(list*)` ją rozwija.
@@ -188,11 +174,6 @@ jiku 2 language
 +       `Conversion` z typu obiektu towarzyszącego `List.type` na `Factory` ze stdlib, by
 +       działało `scalaSeq.to(List)`. Jest zdefiniowana tylko na typie obiektu
 +       towarzyszącego, więc nie może ujawnić składowych wartości `List`.
-+   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`: lista z marką porównuje się ze zwykłą
-+       `CanEqual` jest szukane w obiektach towarzyszących porównywanych typów, a marka
-+       `Populated` nie wnosi żadnego, więc równość mieszka tutaj;
-+       `.populatedEqualityReversed` to odwrotna kolejność.
-+   entry .populatedEqualityReversed   `CanEqual[List[a], List[b] & Populated]`
 
 @ 0 21 0 161cf7f3dda1de5210497258e315c2a1
 +   entry .size   długość, przez przejście: prymityw dla `Countable`
@@ -216,6 +197,13 @@ jiku 2 language
 +   entry .map   lista z funkcją zastosowaną do każdego elementu: prymityw dla `Mappable`
 +   entry .slice   elementy między dwoma indeksami `Int`: prymityw dla `excerpt`
 +   entry .iterator   iterator stdlib po liście: prymityw dla `Traversable`
+
+@ 0 5 0 118d7ea68c63cc2b0193af43615433d4
++   entry .listIsSpreadable   pozwala rozwinąć listę w varargs: `f(list*)`
++       Given `Spreadable` (`scala.Spreadable`, z kompilatora proscala), dzięki któremu `f(list*)`
++       działa na nieprzezroczystej `List` bez przechodzenia przez `stdlib`: lista jest przekazywana
++       jako widok samej siebie, co niczego nie kopiuje. Jest parametryczny względem podtypów, więc
++       lista z marką `List[a] & Populated` też się rozwija.
 
 @ 0 21 0 11643d6c832d089e1dd141da287ac904
 +   entry .sequenceIsSpreadable   pozwala rozwinąć sekwencję w varargs: `f(sequence*)`
@@ -241,21 +229,12 @@ jiku 2 language
 +   entry .slice   elementy między dwoma indeksami `Int`: prymityw
 +   entry .iterator   iterator stdlib po sekwencji: prymityw dla `Traversable`
 
-!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
-!   entry .empty   the empty set, typed: `Set.empty[Int]`
-!   entry .from   a set built from any `IterableOnce`, duplicates discarded
-!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
-!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
-!   entry .populatedEquality   `CanEqual[Set[a] & Populated, Set[b]]`: a proven-non-empty set compares with a plain one
-!   entry .populatedEqualityReversed   `CanEqual[Set[a], Set[b] & Populated]`
 @ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
 +   entry .apply   `Set(a, b, c)`: zbiór argumentów, z odrzuconymi duplikatami
 +   entry .empty   pusty zbiór, z typem: `Set.empty[Int]`
 +   entry .from   zbiór zbudowany z dowolnego `IterableOnce`, z odrzuconymi duplikatami
 +   entry .stdlib   bazowy `scala.collection.immutable.Set`, bez kopiowania
 +   entry .factory   `.to(Set)` na kolekcji stdlib buduje `Set`
-+   entry .populatedEquality   `CanEqual[Set[a] & Populated, Set[b]]`: zbiór o udowodnionej niepustości porównuje się ze zwykłym
-+   entry .populatedEqualityReversed   `CanEqual[Set[a], Set[b] & Populated]`
 
 @ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
 +   entry .size   liczba elementów, w czasie stałym: prymityw dla `Countable`
@@ -411,3 +390,217 @@ jiku 2 language
 +       a którego `_2` to ogon, z którego nic nie jest obliczane i który zachowuje to, co łańcuch,
 +       i nic więcej – więc dopasowanie łańcucha w celu odczytania jego głowy oblicza dokładnie
 +       jeden element. Konstruktor `head #:: tail` to rozszerzenie w `lazyCons`.
+
+@ 0 4 0 0ab5589f27a652bf11fe759dabacb5cb
++ entry .nan   czy `Double` lub `Float` to NaN
++     Jedyna liczba, która nie pokrywa się sama ze sobą: `coincides` to porównanie IEEE 754, przy
++     którym NaN nie jest równe niczemu. `F64`, `F32` i `F16` z hypotenuse mają własne `nan`, a
++     nieokreśloną wartość liczby wymiernej sprawdza się zamiast tego przez `nar`.
+
+@ 0 1 0 17f72b7e237e0307196fd7727ac47376
++ entry .Dysasymptotic   typy znacznikowe, które bramkują operację, której koszt rośnie z danymi spoza jej podmiotu
+
+% 1 1 0 0e3f5f6a02e20cd21202d967bd1026e0
+
+@ 0 8 0 00e3e1cc072358060bba77be2f5bb168
++       Operacja na strukturze danych jest *dysasymptotyczna*, gdy jej koszt rośnie (szybciej
++       niż logarytmicznie) z danymi, które nie są jej podmiotem – rozmiarem zawierającej
++       struktury lub odległością podmiotu od punktu dostępu – podczas gdy sam podmiot pozostaje
++       ograniczony. `size` na `List` (podmiot to jedna liczba, koszt to cała lista), `at(n)`
++       na `List` (jeden element, przejście `n` kroków), `size` na `Chain` (jedna liczba,
++       strumień wymuszony do końca) są dysasymptotyczne; `fold` na `List` nie jest, ponieważ
++       jego koszt odpowiada podmiotowi, jakkolwiek dużemu. To własność operacji na
++       *reprezentacji*: `size` jest darmowe na `Sequence`.
+
+@ 0 5 0 12330ddf64c832621990640dbea2a90b
++       Dlatego instancja klasy typów takiej operacji przyjmuje jeden z tych typów znacznikowych
++       jako parametr `using`, a program wyraża zgodę, importując odpowiedni given z pakietu
++       `dysasymptotics` po nazwie. Są to zwykłe znaczniki, a nie zdolności: nie niosą żadnych
++       uprawnień i nie ograniczają niczego poza rozwiązywaniem, więc każde potwierdzenie ukrytego
++       kosztu to import, który da się znaleźć grepem, najlepiej o zasięgu bloku i z komentarzem.
+
+% 2 1 0 0b4433b324515b8302bd99bc7b80dfbf
+
+% 3 1 0 0a1ecd78eae7fb3607ac63eb283adda6
+
+% 0 1 0 0dda7cf4052c4d9b0a8306bf742a9dcb
+
+% 0 1 0 03bd7cd25f1d86291b40d00fdbf26901
+
+% 0 1 0 1b08bc52fcaa9e0119e6f4a198a6359f
+
+% 1 1 0 13f57a8309334e5c1ad380d80e6c7211
+
+% 0 1 0 1fbe98ba288444ba07917571eff28fd0
+
+@ 0 21 0 09fa7fef561e851d1d808fcf5ee25703
++   entry .LinearSize   koszt obliczenia długości ścisłej struktury łączonej
++       Bramkuje `size` na `List` i wszystko, co z niego wyprowadzone (`gamut`, `limit`, `ult`, `pen`,
++       `ant`, `extent`, `iterate`, `retrace`), oraz `last` na `List`, które przechodzi do jej końca.
++       Włączane przez `dysasymptotics.linearSize`.
++   entry .LinearEdit   koszt przebudowy całej struktury w celu zmiany jednego z jej elementów
++       Bramkuje `define` i `omit` na `Map` lub `Ledger`, dołączanie elementu do `Set` lub
++       `List`, `lead` na `List` oraz kopiujące przy zapisie edycje zamrożonej tablicy
++       (`define`, `omit`, `lead` oraz dołączanie elementu na końcu lub na początku): podmiotem
++       jest ten jeden element, a każdy inny jest kopiowany. Struktura powstała przez wiele
++       takich zmian kosztuje O(n²), więc taką, którą wypełnia się element po elemencie, należy
++       wypełnić w miejscu, a następnie zamrozić. Włączane przez `dysasymptotics.linearEdit`.
++   entry .LinearAccess   koszt dotarcia do pozycji w ścisłej strukturze łączonej przez przejście od jej początku
++       Bramkuje odczyty pozycyjne `List` (`at`, `apply` i `confine` z liczbą porządkową) oraz
++       `define` na `List`, które przebudowuje jej prefiks. Głowa jest darmowa: jej odczyt to
++       ograniczone przejście. Włączane przez `dysasymptotics.linearAccess`.
++   entry .UnboundedSize   koszt wymuszenia leniwej struktury do końca, który na nieskończonej nigdy nie wraca
++       Bramkuje `size`, `last` i `lead` na `Chain`. Włączane przez `dysasymptotics.unboundedSize`.
++       Pustość (`nil`) wymusza tylko pierwszą komórkę i nigdy nie jest bramkowana.
++   entry .LinearScan   koszt znalezienia podmiotu przez skanowanie struktury, która nie utrzymuje dla niego indeksu
++       Na przykład poprzedniki węzła w grafie przechowującym tylko następniki: liniowy
++       względem całego grafu, niezależnie od tego, jak mało jest poprzedników. Włączane przez
+
+% 0 1 0 002b61e7047361520bc612370729c435
+
+@ 0 1 0 080edf30d10065ec0591bdc2262371c1
++ entry .dysasymptotics   pięć potwierdzeń ukrytego kosztu, każde jako given do zaimportowania po nazwie
+
+% 1 1 0 01a8d54269e32da604b408f60803b032
+
+@ 0 7 0 03d814a8f52568c918114c1af043f4c0
++       Zaimportowanie jednego z tych givenów otwiera w zasięgu importu każdą operację bramkowaną jego
++       znacznikiem `Dysasymptotic`. Trzeba je importować po nazwie – `import dysasymptotics.linearSize`
++       – ponieważ import wieloznaczny `import dysasymptotics.*` nie wprowadza givenów do zasięgu.
++       Pakiet łączy się z własnym pakietem pakietu zbiorczego, więc wystarczy `import soundness.*`, a
++       po nim import po nazwie. Import należy ograniczyć do bloku, który akceptuje koszt, z komentarzem
++       mówiącym, dlaczego jest on dopuszczalny; i nie należy omijać bramki przez `.stdlib.length` itp.,
++       co ukrywa ten sam koszt tam, gdzie nikt go nie znajdzie.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 18820354cd6bd0b217ed8692da71eb0d
++         label Bez bramki: pustość to O(1) dla każdego kształtu
+
+% 1 1 0 047da9c8193b0465164bc9394aef80b4
+
+% 2 1 0 18c891f5180a72231aca9824859532e6
+
+% 3 1 0 133057d4e3e2514f1db30d95d0960665
+
+% 0 1 0 1d5b3e32dba17a731bbc5af3cb53a329
+
+% 1 1 0 0170f0ad25e89cde09d3a221a8a35ead
+
+@ 0 1 0 076dbd4fc515f9f21f2767e4ff01d526
++         label Z bramką: rozmiar listy to przejście
+
+% 1 1 0 05dfe879bb6290711a76523b1a2974a3
+
+% 2 1 0 166375cd8f8f4fa8019439ff22e8c5e2
+
+% 3 1 0 02b69917f4d96c651386a36872bf074f
+
+% 0 1 0 078b7a0b4f5f43b40e29ca31bc676861
+
+% 1 1 0 11d2f838eef484200f5d31e738752a21
+
+@ 0 1 0 1d2f9fee97401b7f01e9a02ebbbfa0eb
++         label Potwierdzone w bloku, który za to płaci
+
+% 1 1 0 05b885091770902d0c37063bd34386fd
+
+% 2 1 0 1686a4bed667b65e066f573618be1891
+
+% 0 1 0 15c8012edc25dc9f1dd358885bb6076e
+
+% 1 1 0 15384b54c774c2ab1a9f4877c752f51a
+
+% 0 1 0 13a5a08c5a3427f61b2f8289e8dbde15
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+% 0 1 0 0530e79f19856dcd0f31183542e24eee
+
+@ 0 5 0 03dbd5966f9af0d217f7a3f3fc911924
++   entry .linearSize   otwiera `size`, `last` i operacje wyprowadzone z rozmiaru na `List`
++   entry .linearEdit   otwiera edycje, które kopiują całą `Map`, `Ledger`, `Set`, `List` lub zamrożoną tablicę, by zmienić jeden element
++   entry .linearAccess   otwiera dostęp pozycyjny do `List`: `at`, `apply` z liczbą porządkową i `define`
++   entry .unboundedSize   otwiera `size`, `last` i `lead` na `Chain`, które na nieskończonym nigdy nie wracają
++   entry .linearScan   otwiera operacje, które znajdują swój podmiot przez skanowanie nieindeksowanej struktury
+
+@ 0 75 0 0d62c33fdfc617d90149a71945fccbbf
++ entry .Any   `scala.Any`, reeksportowany
++ entry .AnyKind   `scala.AnyKind`, reeksportowany: ograniczenie dopuszczające typ dowolnego rodzaju
++ entry .AnyRef   `scala.AnyRef`, reeksportowany
++ entry .AnyVal   `scala.AnyVal`, reeksportowany
++ entry .Matchable   `scala.Matchable`, reeksportowany
++ entry .Nothing   `scala.Nothing`, reeksportowany
++     Typ wyrażenia, które nigdy nie daje wartości – zwracają go `panic`, `abort` i `raise`
++     taktyki – więc jest zgodny z każdym typem.
++ entry .Null   `scala.Null`, reeksportowany
++     Typ `null` przy jawnych nullach; dopuszczające null `T | Null` z API Javy zamienia się
++     w `Optional` przez `Optional(value)` albo zapewnia przez `nn`.
++ entry .Singleton   `scala.Singleton`, reeksportowany: ograniczenie dla parametru typu literałowego
++ entry .&   infiksowy typ przecięcia, `A & B`, reeksportowany
++ entry .|   infiksowy typ unii, `A | B`, reeksportowany
++ entry .<:<   dowód podtypowania `A <:< B`, reeksportowany
++ entry .=:=   dowód równości typów `A =:= B`, reeksportowany
++ entry .Boolean   `scala.Boolean`, reeksportowany
++ entry .Byte   `scala.Byte`, reeksportowany
++ entry .Char   `scala.Char`, reeksportowany
++ entry .Double   `scala.Double`, reeksportowany
++ entry .Float   `scala.Float`, reeksportowany
++ entry .Int   `scala.Int`, reeksportowany
++ entry .Long   `scala.Long`, reeksportowany
++ entry .Short   `scala.Short`, reeksportowany
++ entry .Either   `scala.Either`, reeksportowany
++ entry .Left   `scala.Left`, reeksportowany
++ entry .Right   `scala.Right`, reeksportowany
++ entry .Option   `scala.Option`, reeksportowany, dla granicy z kodem, który go używa
++     Kod Soundness reprezentuje brak jako `Optional`; `Option` jest zachowany dla API stdlib
++     i zewnętrznych, przekształcany na spoinie przez `optional` i `option`.
++ entry .Some   `scala.Some`, reeksportowany
++ entry .None   `scala.None`, reeksportowany
++ entry .Tuple   `scala.Tuple`, reeksportowany
++ entry .EmptyTuple   `scala.EmptyTuple`, reeksportowany; dostępny także jako `Zero`
++ entry .NonEmptyTuple   `scala.NonEmptyTuple`, reeksportowany
++ entry .Tuple1   `scala.Tuple1`, reeksportowany
++ entry .Tuple2   `scala.Tuple2`, reeksportowany
++ entry .*:   typ cons krotki i ekstraktor `head *: tail`, reeksportowane
++ entry .Conversion   `scala.Conversion`, reeksportowana: klasa konwersji niejawnej
++ entry .Dynamic   `scala.Dynamic`, reeksportowany: znacznik składowych `selectDynamic`
++ entry .Function   `scala.Function`, reeksportowany
++ entry .PartialFunction   `scala.PartialFunction`, reeksportowana; zapisywana także infiksowo jako `~>`
++ entry .Product   `scala.Product`, reeksportowany
++ entry .Selectable   `scala.Selectable`, reeksportowany: wybór strukturalny
++ entry .StringContext   `scala.StringContext`, reeksportowany: to, co rozszerza interpolator
++ entry .BigDecimal   `scala.BigDecimal`, reeksportowany
++ entry .BigInt   `scala.BigInt`, reeksportowany
++ entry .Fractional   `scala.Fractional`, reeksportowany
++ entry .Integral   `scala.Integral`, reeksportowany
++ entry .Numeric   `scala.Numeric`, reeksportowany
++     Abstrakcje liczbowe są zachowane dla spoin ze stdlib, które je przyjmują; `Ordering`
++     i `Ordered` celowo nie, ponieważ porównanie w Soundness to `Comparable`.
++ entry .deprecated   `scala.deprecated`, reeksportowana
++ entry .unchecked   `scala.unchecked`, reeksportowana
++ entry .volatile   `scala.volatile`, reeksportowana
++ entry .transient   `scala.transient`, reeksportowana
++ entry .native   `scala.native`, reeksportowana
++ entry .main   `scala.main`, reeksportowana: adnotacja metody wejściowej programu
++ entry .unsafeExceptions   `scala.unsafeExceptions`, reeksportowany: `import unsafeExceptions.canThrowAny`
++     Obiekt, którego given `canThrowAny` pozwala rzucić dowolny wyjątek bez `CanThrow`, dla
++     kodu, który zdecydował się ich nie śledzić.
++ entry .CanThrow   `scala.CanThrow`, reeksportowany: zdolność do rzucania wyjątku danego typu
++ entry .DummyImplicit   `scala.DummyImplicit`, reeksportowany; dostępny także jako `Void`
++ entry .MatchError   `scala.MatchError`, reeksportowany
++ entry .NamedTuple   `scala.NamedTuple`, reeksportowany
++ entry .Specializable   `scala.Specializable`, reeksportowany
++ entry .ValueOf   `scala.ValueOf`, reeksportowany: wartość typu singletonowego, jako dowód
++ entry .NoSuchElementException   `scala.NoSuchElementException`, reeksportowany
++ entry .Iterable   `scala.Iterable`, reeksportowany: jedyny zachowany interfejs kolekcji ze stdlib
++     Abstrakcyjny interfejs jest wewnętrzną walutą klas typów kolekcji (przyjmują go `compact`,
++     `entire` i odbiorcy `Iterable` w rudiments); konkretne kolekcje ze stdlib nie są
++     reeksportowane. `Iterator` _nie_ jest tutaj: przy `import soundness.*` jest to iterator
++     z murmuration.
++ entry .StringBuilder   `scala.StringBuilder`, reeksportowany, na razie, jako mutowalny akumulator tekstu
++     Oznaczony w prologu jako tymczasowy, do czasu przeglądu mutowalnej akumulacji tekstu.

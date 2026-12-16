@@ -1,0 +1,294 @@
+jiku 2 language
+
+@ 0 20 0 11285cbb37751773151361e486900f1c
++     entry .underlying   `Q64` 底层是 `Long` 的证据
++     entry .classTag   使 `Array[Q64]` 成为原始 `long[]` 的 `ClassTag`
++     entry .apply   由 `Int` 或 `Long`、由分子和分母，或由 `Double` 构成的 `Q64`
++         `Q64(numerator, denominator)` 约分为最简形式，并把负号移到分子上；
++         分母为零时得到 `Nar`，超出容量的值舍入为其最佳逼近。`Q64(double)`
++         是有限 `Double` 的最佳可表示逼近（`Q64(0.375)`
++         恰好是 `3/8`），对 `NaN` 或无穷大则为 `Nar`。
++     entry .parse   由 `7`、`-5/3` 或 `NaR` 得到的 `Q64`，或 `Rational.Error`
++     entry .comparison   有符号的三路比较，`NaR` 排在一切之下
++         关系运算符本身把 `NaR` 视为无序；
++         这是排序所需要的全序。
++     entry .orderable   有理数上的 `<`、`<=`、`>`、`>=`、`min` 和 `max`；与 `NaR` 的任何比较都为 false
++     entry .fromDigits   在 `genericNumberLiterals` 下，由整数或小数字面量得到的 `Q64`
++         `val ratio: Q64 = 0.35` 恰好是 `7/20`；
++         只要分数能放进载荷，小数字面量就能精确转换。
++     entry .textualizable   把有理数渲染为 `7`、`-5/3` 或 `NaR`
++     entry .addable   `Q64 + Q64`，精确计算，或得到能够容纳的最佳逼近
++         它是 inline 的，带有 inline 的 `add`，因此在该类型本身上使用时，
++         执行的是 `Long` 算术，没有实例调用，也没有装箱；其类型为 `[self <: Q64]`，
++         因此像统计归约所产生的那种斯科伦化的元素类型仍能找到它。
+
+@ 0 9 0 1601d5a61a8b960e182d2cdc2fd25168
++     entry .underlying   `Q32` 底层是 `Int` 的证据
++     entry .classTag   使 `Array[Q32]` 成为原始 `int[]` 的 `ClassTag`
++     entry .apply   由 `Int` 或 `Long`、由分子和分母，或由 `Double` 构成的 `Q32`
++     entry .parse   由 `7`、`-5/3` 或 `NaR` 得到的 `Q32`，或 `Rational.Error`
++     entry .comparison   有符号的三路比较，`NaR` 排在一切之下
++     entry .orderable   `Q32` 上的 `<`、`<=`、`>`、`>=`、`min` 和 `max`；与 `NaR` 的任何比较都为 false
++     entry .fromDigits   在 `genericNumberLiterals` 下，由整数或小数字面量得到的 `Q32`
++     entry .textualizable   把 `Q32` 渲染为 `7`、`-5/3` 或 `NaR`
++     entry .addable   `Q32 + Q32`，inline 且不分配内存
+
+@ 0 28 0 18069c75983dc8b31db65906347b7c72
++         不透明类型 `U64` 的伴生对象，与该类型一起导出到 `hypotenuse` 包。
++     entry .Min   零
++     entry .Max   `18446744073709551615`，所有位都置位
++     entry .underlying   `U64` 底层是 `Long` 的证据，供不透明类型机制使用
++     entry .addable   `U64 + U64`，由作用域内的 `CheckOverflow` 方针定义
++         该实例是作用域内 `CheckOverflow` given 的 `overflow.addU64`，
++         以其单例类型为类型，因此在 `arithmeticOptions.uncheckedOverflow` 下，
++         加法内联为单条 `ladd`。在 `checkedOverflow` 下，
++         结果为 `U64 raises Arithmetic.Error`，当和小于任一操作数时抛出。
++     entry .subtractable   `U64 - U64`，由作用域内的 `CheckOverflow` 方针定义
++         即 `overflow.subtractU64`：在 `uncheckedOverflow` 下回绕；
++         在 `checkedOverflow` 下，当减数较大时抛出 `Arithmetic.Error`。
++     entry .multiplicable   `U64 * U64`，由作用域内的 `CheckOverflow` 方针定义
++         即 `overflow.multiplyU64`：在 `checkedOverflow` 下，
++         当乘积的高位字非零（`Math.unsignedMultiplyHigh`）时抛出 `Arithmetic.Error`。
++     entry .divisible   `U64 / U64`，无符号，由作用域内的 `DivisionByZero` 方针定义
++         即 `division.divideU64`，用 `Long.divideUnsigned` 做除法。
++         在 `arithmeticOptions.uncheckedDivision` 下，除数为零时抛出 JVM 的
++         `ArithmeticException`；在 `checkedDivision` 下抛出 `Arithmetic.Error`。
++     entry .fromDigits   在 `genericNumberLiterals` 下，由整数字面量得到的 `U64`
++         按无符号解析；不是有效无符号
++         64 位整数的字面量在编译时失败。
++     entry .textualizable   把无符号十进制值渲染为 `Text`
++     entry .apply   `U64(bits: B64)`：把位模式读作无符号整数
++         没有开销：位模式就是值。`U64(Long.MinValue.bits)` 是 `9223372036854775808`。
++     entry .orderable   用于 `<`、`<=`、`>`、`>=`、`min` 和 `max` 的无符号比较
++         通过伴生对象处于隐式作用域中；用 `Long.compareUnsigned` 比较。
++   entry .U32   无符号 32 位整数，从 `0` 到 `4294967295`；参见 `hypotenuse.U32`
+
+@ 0 21 0 097d0efb8c974acd12a0ca24be07ffc3
++         不透明类型 `U32` 的伴生对象，与该类型一起导出到 `hypotenuse` 包。
++     entry .Min   零
++     entry .Max   `4294967295`，所有位都置位
++     entry .underlying   `U32` 底层是 `Int` 的证据
++     entry .addable   `U32 + U32`，来自作用域内的 `CheckOverflow` 方针
++         即 `overflow.addU32`；在 `checkedOverflow` 下，
++         当和超过 `4294967295` 时抛出 `Arithmetic.Error`。
++     entry .subtractable   `U32 - U32`，来自作用域内的 `CheckOverflow` 方针
++         即 `overflow.subtractU32`；在 `checkedOverflow` 下，
++         当结果为负时抛出 `Arithmetic.Error`。
++     entry .multiplicable   `U32 * U32`，来自作用域内的 `CheckOverflow` 方针
++         即 `overflow.multiplyU32`；乘积在 `Long` 中计算，
++         在 `checkedOverflow` 下按 32 位范围检查。
++     entry .divisible   `U32 / U32`，无符号，来自作用域内的 `DivisionByZero` 方针
++         即 `division.divideU32`，使用 `Integer.divideUnsigned`；除数为零时，
++         在 `checkedDivision` 下抛出 `Arithmetic.Error`，在 `uncheckedDivision` 下抛出异常。
++     entry .fromDigits   在 `genericNumberLiterals` 下，由整数字面量得到的 `U32`
++     entry .textualizable   把无符号十进制值渲染为 `Text`
++     entry .apply   `U32(bits: B32)`：把位模式读作无符号整数
++     entry .orderable   用于 `<`、`<=`、`>`、`>=`、`min` 和 `max` 的无符号比较
++   entry .U16   无符号 16 位整数，从 `0` 到 `65535`；参见 `hypotenuse.U16`
+
+@ 0 20 0 19e8efa0c665181a1c5f61eb07d6927c
++         不透明类型 `U16` 的伴生对象，与该类型一起导出到 `hypotenuse` 包。
++     entry .Min   零
++     entry .Max   `65535`，所有位都置位
++     entry .underlying   `U16` 底层是 `Short` 的证据
++     entry .addable   `U16 + U16`，来自作用域内的 `CheckOverflow` 方针
++         即 `overflow.addU16`；在 `Int` 中计算，
++         在 `checkedOverflow` 下与 `65535` 比较检查。
++     entry .subtractable   `U16 - U16`，来自作用域内的 `CheckOverflow` 方针
++         即 `overflow.subtractU16`；在 `checkedOverflow`
++         下，负的结果抛出 `Arithmetic.Error`。
++     entry .multiplicable   `U16 * U16`，来自作用域内的 `CheckOverflow` 方针
++         即 `overflow.multiplyU16`；在 `checkedOverflow` 下，`U16(256) * U16(256)` 会溢出。
++     entry .divisible   `U16 / U16`，来自作用域内的 `DivisionByZero` 方针
++     entry .fromDigits   在 `genericNumberLiterals` 下，由整数字面量得到的 `U16`
++         对超出范围的字面量，在编译时报告错误 `↯/s.27.12`（_a U16 may not be less
++         than 0_）和错误 `↯/s.27.14`（_a U16 may not be greater than 65535_）。
++     entry .textualizable   把无符号十进制值渲染为 `Text`
++     entry .apply   `U16(bits: B16)`：把位模式读作无符号整数
++     entry .orderable   用于 `<`、`<=`、`>`、`>=`、`min` 和 `max` 的无符号比较
++   entry .U8   无符号 8 位整数，从 `0` 到 `255`；参见 `hypotenuse.U8`
+
+@ 0 17 0 10a7ce648b5b15e104a86beccbdc26d5
++         不透明类型 `U8` 的伴生对象，与该类型一起导出到 `hypotenuse` 包。
++     entry .Min   零
++     entry .Max   `255`，所有位都置位
++     entry .underlying   `U8` 底层是 `Byte` 的证据
++     entry .addable   `U8 + U8`，来自作用域内的 `CheckOverflow` 方针
++         即 `overflow.addU8`；在 `checkedOverflow` 下，
++         大于 `255` 的和抛出 `Arithmetic.Error`。
++     entry .subtractable   `U8 - U8`，来自作用域内的 `CheckOverflow` 方针
++     entry .multiplicable   `U8 * U8`，来自作用域内的 `CheckOverflow` 方针
++     entry .divisible   `U8 / U8`，来自作用域内的 `DivisionByZero` 方针
++     entry .fromDigits   在 `genericNumberLiterals` 下，由整数字面量得到的 `U8`
++         错误 `↯/s.27.8`（_a U8 may not be less than 0_）
++         以及针对超过上界的字面量的错误 `↯/s.27.9` 在编译时报告。
++     entry .textualizable   把无符号十进制值渲染为 `Text`
++     entry .apply   `U8(bits: B8)`：把位模式读作无符号整数
++     entry .orderable   用于 `<`、`<=`、`>`、`>=`、`min` 和 `max` 的无符号比较
++   entry .S64   有符号 64 位整数，二进制补码，从 `S64.Min` 到 `S64.Max`；参见 `hypotenuse.S64`
+
+@ 0 18 0 1f8de6b0e4ba61460f562c90247bf6ef
++     entry .underlying   `S64` 底层是 `Long` 的证据
++     entry .addable   `S64 + S64`，来自作用域内的 `CheckOverflow` 方针
++         即 `overflow.addS64`：在 `uncheckedOverflow` 下是单条 `ladd`；
++         在 `checkedOverflow` 下，结果为 `S64 raises Arithmetic.Error`，
++         当两个操作数的符号都与和的符号不同时抛出。
++     entry .subtractable   `S64 - S64`，来自作用域内的 `CheckOverflow` 方针
++     entry .multiplicable   `S64 * S64`，来自作用域内的 `CheckOverflow` 方针
++         在 `checkedOverflow` 下，`S64.Min*S64(-1)` 抛出
++         `Arithmetic.Error`，高位字（`Math.multiplyHigh`）
++         不是低位字符号扩展的任何乘积也是如此。
++     entry .divisible   `S64 / S64`，截断，来自作用域内的 `DivisionByZero` 方针
++         `S64((-7L).bits)/S64(2L.bits)` 是 `-3`，
++         因为 `Long` 除法向零截断；`/-` 是向下取整除法。
++     entry .fromDigits   在 `genericNumberLiterals` 下，由整数字面量得到的 `S64`
++     entry .textualizable   把有符号十进制值渲染为 `Text`
++     entry .apply   `S64(bits: B64)`：把位模式读作有符号整数
++     entry .orderable   用于 `<`、`<=`、`>`、`>=`、`min` 和 `max` 的有符号比较
++   entry .S32   有符号 32 位整数，二进制补码，从 `S32.Min` 到 `S32.Max`；参见 `hypotenuse.S32`
+
+@ 0 14 0 039cdc0de986e5dc059d592af771f719
++     entry .underlying   `S32` 底层是 `Int` 的证据
++     entry .addable   `S32 + S32`，来自作用域内的 `CheckOverflow` 方针
++         即 `overflow.addS32`；在 `checkedOverflow` 下，`S32.Max + S32(1)`
++         和 `S32.Min + S32(-1)` 抛出 `Arithmetic.Error`。
++     entry .subtractable   `S32 - S32`，来自作用域内的 `CheckOverflow` 方针
++     entry .multiplicable   `S32 * S32`，来自作用域内的 `CheckOverflow` 方针
++         乘积在 `Long` 中计算，在
++         `checkedOverflow` 下检查它能否放进 `Int`。
++     entry .divisible   `S32 / S32`，截断，来自作用域内的 `DivisionByZero` 方针
++     entry .fromDigits   在 `genericNumberLiterals` 下，由整数字面量得到的 `S32`
++     entry .textualizable   把有符号十进制值渲染为 `Text`
++     entry .apply   `S32(bits: B32)`：把位模式读作有符号整数
++     entry .orderable   用于 `<`、`<=`、`>`、`>=`、`min` 和 `max` 的有符号比较
++   entry .S16   有符号 16 位整数，二进制补码，从 `-32768` 到 `32767`；参见 `hypotenuse.S16`
+
+@ 0 12 0 101626815565f4800389608c1af8f03f
++     entry .underlying   `S16` 底层是 `Short` 的证据
++     entry .addable   `S16 + S16`，来自作用域内的 `CheckOverflow` 方针
++     entry .subtractable   `S16 - S16`，来自作用域内的 `CheckOverflow` 方针
++     entry .multiplicable   `S16 * S16`，来自作用域内的 `CheckOverflow` 方针
++     entry .divisible   `S16 / S16`，截断，来自作用域内的 `DivisionByZero` 方针
++     entry .fromDigits   在 `genericNumberLiterals` 下，由整数字面量得到的 `S16`
++         错误 `↯/s.27.1`（_an S16 may not be less than -32768_）和错误
++         `↯/s.27.7`（_an S16 may not be greater than 32767_）在编译时报告。
++     entry .textualizable   把有符号十进制值渲染为 `Text`
++     entry .apply   `S16(bits: B16)`：把位模式读作有符号整数
++     entry .orderable   用于 `<`、`<=`、`>`、`>=`、`min` 和 `max` 的有符号比较
++   entry .S8   有符号 8 位整数，二进制补码，从 `-128` 到 `127`；参见 `hypotenuse.S8`
+
+@ 0 15 0 1e4ccc56e0debddc1c02b3ef3732375d
++     entry .underlying   `S8` 底层是 `Byte` 的证据
++     entry .addable   `S8 + S8`，来自作用域内的 `CheckOverflow` 方针
++     entry .subtractable   `S8 - S8`，来自作用域内的 `CheckOverflow` 方针
++     entry .multiplicable   `S8 * S8`，来自作用域内的 `CheckOverflow` 方针
++     entry .divisible   `S8 / S8`，截断，来自作用域内的 `DivisionByZero` 方针
++     entry .fromDigits   在 `genericNumberLiterals` 下，由整数字面量得到的 `S8`
++         错误 `↯/s.27.6`（_an S8 may not be less than -128_）和错误
++         `↯/s.27.13`（_an S8 may not be greater than 127_）在编译时报告。
++     entry .textualizable   把有符号十进制值渲染为 `Text`
++     entry .apply   `S8(bits: B8)`：把位模式读作有符号整数
++     entry .inquality   用于 `<`、`<=`、`>`、`>=`、`min` 和 `max` 的有符号比较
++         即 `S8 is Orderable` given，
++         通过伴生对象处于隐式作用域中；它是其他每个数值类型的
++         `orderable` given 的对应物，只是名称不同。
++   entry .F64   64 位 IEEE 浮点数，可与任何能拓宽为它的类型进行混合运算；参见 `hypotenuse.F64`
+
+@ 0 37 0 1be1912348b25f971745ac7eec02d4e0
++     entry .addableWidening   对具有 `Widening` 的任何 `right` 提供 `F64 + right`，作为 `F64 is Addable by right to F64`
++         它是 transparent 的，带有普通的细化类型而不是依赖类型，
++         因此搜索在查找 `Widening` 之前，先根据期望的操作数确定 `right`；
++         召唤得到的实例仍具有该对象的单例类型，`add` 通过它内联。
++     entry .subtractableWidening   对具有 `Widening` 的任何 `right` 提供 `F64 - right`
++     entry .multiplicableWidening   对具有 `Widening` 的任何 `right` 提供 `F64 * right`
++     entry .divisibleWidening   对具有 `Widening` 的任何 `right` 提供 `F64 / right`
++     entry .apply   `F64(double)`、`F64(bits: B64)` 或 `F64(sign, exponent: B16, mantissa: B64)`
++         `F64(bits)` 即 `Double.longBitsToDouble`；
++         三参数形式由符号位、带偏置的指数和 52 位尾数组装出 IEEE 位模式。
++     entry .orderable   用于 `<`、`<=`、`>`、`>=`、`min` 和 `max` 的两个 `F64` 之间的比较
++         采用 IEEE 比较，因此与 `NaN` 的任何比较都为 false。
++     entry .commensurableInt   `f64 < 2`：`F64` 与 `Int` 的比较
++     entry .commensurable   `f64 < 2.5`：`F64` 与 `Double` 的比较
++     entry .DoubleConversion   `Widening[Double]`：`Double` 本身已经是 `F64`
++     entry .doubleConversion   让 `Double` 可以出现在需要 `F64` 的地方并作为其操作数的 given
++     entry .FloatConversion   `Widening[Float]`
++     entry .floatConversion   把 `Float` 转换为 `F64` 的 given
++     entry .IntConversion   `Widening[Int]`
++     entry .intConversion   把 `Int` 精确转换为 `F64` 的 given
++     entry .ShortConversion   `Widening[Short]`
++     entry .shortConversion   把 `Short` 转换为 `F64` 的 given
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   把 `Byte` 转换为 `F64` 的 given
++     entry .U32Conversion   `Widening[U32]`，按无符号值
++     entry .u32Conversion   把 `U32` 精确转换为 `F64` 的 given
++     entry .S32Conversion   `Widening[S32]`
++     entry .s32Conversion   把 `S32` 精确转换为 `F64` 的 given
++     entry .U16Conversion   `Widening[U16]`，按无符号值
++     entry .u16Conversion   把 `U16` 转换为 `F64` 的 given
++     entry .U8Conversion   `Widening[U8]`，按无符号值，因此 `U8(200)` 是 `200.0`
++     entry .u8Conversion   把 `U8` 转换为 `F64` 的 given
++     entry .S16Conversion   `Widening[S16]`
++     entry .s16Conversion   把 `S16` 转换为 `F64` 的 given
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   把 `S8` 转换为 `F64` 的 given
++   entry .F32   32 位 IEEE 浮点数，可与任何能拓宽为它的类型进行混合运算；参见 `hypotenuse.F32`
+
+@ 0 58 0 18f32bbc78220b9f04489bf2918973df
++     entry .addableWidening   对具有 `Widening` 的任何 `right` 提供 `F32 + right`
++     entry .subtractableWidening   对具有 `Widening` 的任何 `right` 提供 `F32 - right`
++     entry .multiplicableWidening   对具有 `Widening` 的任何 `right` 提供 `F32 * right`
++     entry .divisibleWidening   对具有 `Widening` 的任何 `right` 提供 `F32 / right`
++     entry .orderable   用于 `<`、`<=`、`>`、`>=`、`min` 和 `max` 的两个 `F32` 之间的 IEEE 比较
++     entry .apply   `F32(float)`、`F32(bits: B32)` 或 `F32(sign, exponent: B16, mantissa: B32)`
++     entry .FloatConversion   `Widening[Float]`：`Float` 本身已经是 `F32`
++     entry .floatConversion   让 `Float` 可以出现在需要 `F32` 的地方并作为其操作数的 given
++     entry .ShortConversion   `Widening[Short]`
++     entry .shortConversion   把 `Short` 精确转换为 `F32` 的 given
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   把 `Byte` 转换为 `F32` 的 given
++     entry .U16Conversion   `Widening[U16]`，按无符号值
++     entry .u16Conversion   把 `U16` 转换为 `F32` 的 given
++     entry .U8Conversion   `Widening[U8]`，按无符号值
++     entry .u8Conversion   把 `U8` 转换为 `F32` 的 given
++     entry .S16Conversion   `Widening[S16]`
++     entry .s16Conversion   把 `S16` 转换为 `F32` 的 given
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   把 `S8` 转换为 `F32` 的 given
++   entry .F16   16 位 IEEE 浮点数，以其位模式保存；参见 `hypotenuse.F16`
++     detail
++         不透明类型 `F16` 的伴生对象，与该类型一起导出到 `hypotenuse` 包。
++     entry .Min   -65504，最小的有限负值
++     entry .Max   65504，最大的有限值
++     entry .widen   `F16` 所精确对应的 float
++     entry .narrow   最接近某个 float 或 double 的 `F16`，同样接近的两个值中取偶数的那一个
++     entry .after   某个 `F16` 之上的下一个 `F16`
++     entry .before   某个 `F16` 之下的下一个 `F16`
++     entry .unit   从某个 `F16` 到下一个绝对值更大的值的距离
++     entry .Addition   `F16 + F16` 实例，一个单例对象
++     entry .Subtraction   `F16 - F16` 实例，一个单例对象
++     entry .Multiplication   `F16 * F16` 实例，一个单例对象
++     entry .Division   `F16 / F16` 实例，一个单例对象
++     entry .Negation   `F16` 的前缀 `-` 实例，它翻转符号位
++     entry .addable   `F16 + F16`，以其单例类型给出的 `Addition` 对象
++     entry .subtractable   `F16 - F16`，以其单例类型给出的 `Subtraction` 对象
++     entry .multiplicable   `F16 * F16`，以其单例类型给出的 `Multiplication` 对象
++     entry .divisible   `F16 / F16`，以其单例类型给出的 `Division` 对象
++     entry .negatable   `F16` 上的前缀 `-`，以其单例类型给出的 `Negation` 对象
++     entry .Widening   到 `F16` 的转换，同时携带 `F16` 与该操作数之间的算术运算
++       entry #Addition   `F16 + right`，先转换右操作数
++       entry #Subtraction   `F16 - right`
++       entry #Multiplication   `F16 * right`
++       entry #Division   `F16 / right`
++     entry .addableWidening   对具有 `Widening` 的任何 `right` 提供 `F16 + right`
++     entry .subtractableWidening   对具有 `Widening` 的任何 `right` 提供 `F16 - right`
++     entry .multiplicableWidening   对具有 `Widening` 的任何 `right` 提供 `F16 * right`
++     entry .divisibleWidening   对具有 `Widening` 的任何 `right` 提供 `F16 / right`
++     entry .orderable   用于 `<`、`<=`、`>`、`>=`、`min` 和 `max` 的两个 `F16` 之间的 IEEE 比较
++     entry .apply   `F16(float)`、`F16(double)`、`F16(bits: B16)` 或 `F16(sign, exponent: B8, mantissa: B16)`
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   把 `Byte` 精确转换为 `F16` 的 given
++     entry .U8Conversion   `Widening[U8]`，按无符号值
++     entry .u8Conversion   把 `U8` 转换为 `F16` 的 given
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   把 `S8` 转换为 `F16` 的 given
++   entry .B64   64 位的位模式：移位、旋转、掩码和按位寻址，但没有算术运算；参见 `hypotenuse.B64`

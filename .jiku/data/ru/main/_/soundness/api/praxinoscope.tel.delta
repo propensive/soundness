@@ -1,31 +1,38 @@
 jiku 2 language
 
-!       Not for direct use: the `Quotable` givens which let kaleidoscope's `r"…"` macro splice a
-!       `Motif` (as a `Motif.staged` call), a `Motif.Program`, each `Motif.Program.Op` and each
-!       `Motif.Node.Anchor` into the extractor it emits, and `matcher`, which compiles a program
-!       by subset construction to the `Fsa` a captureless literal uses.
-!   entry .anchor   `Motif.Node.Anchor is Quotable`
-!   entry .op   `Program.Op is Quotable`
-!   entry .program   `Program is Quotable`: the ops as an array literal
-!   entry .motif   `Motif is Quotable`: a `Motif.staged(pattern, captures, program)` call, cached by pattern
-!   entry .maxStates   the cap on a generated automaton: 512 states, above which `.matcher` declines
-!   entry .matcher   generates an `Fsa` expression for a program, or `Unset`
-!       Subset construction to a dense table over the alphabet's equivalence classes, with a
-!       direct-indexed class map for ASCII and a binary search above; `Unset` for a program
-!       with a word or line boundary, or one whose state count exceeds `.maxStates`.
+@ 0 20 0 1a257ab969ee65d11bdc6c4c7adb203b
++       Что отвергается и почему: обратная ссылка `\1` или `\k<name>` (`Backreference`),
++       просмотр вперёд и назад `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), сверхжадный
++       `*+` (`PossessiveQuantifier`), атомарная группа `(?>…)` (`AtomicGroup`), буква флага,
++       отличная от `i`, `m`, `s`, `U` (`Flag`), число повторений больше 1000
++       (`RepetitionTooLarge`), экранирование буквы без значения (`InvalidEscape`), а также
++       структурные ошибки: незакрытая группа, класс или повторение, лишняя `)`, пустой `[]` или
++       перевёрнутый `[z-a]`. `{`, за которой не следует цифра, — литерал, как его читает RE2,
++       поэтому `a{x}` сопоставляется с этими четырьмя символами.
++   entry .apply   `Motif(text)`: то же, что `.parse`
++   entry .staged   восстанавливает мотив, скомпилированный во время компиляции, не более одного раза на шаблон
++       `Motif.staged(pattern, captures, program)` — то, во что раскрывается стадированный мотив:
++       программа передаётся по имени и материализуется только при первом вызове для шаблона, а
++       затем выдаётся из кэша с ключом по тексту шаблона. `case r"…" =>` под `regexBackends.re2`
++       создаёт свой экстрактор при каждом сопоставлении, так что без кэша стадированные таблицы
++       перестраивались бы каждый раз. `node` стадированного мотива — это `Node.Empty`.
++   entry .quotable   `Motif is Quotable`: вызов `Motif.staged(pattern, captures, program)`, кэшируемый по шаблону
++   entry .maxRepetition   наибольшее число, которое может указать квантификатор `{n,m}`: 1000, как в RE2
++       Ограниченные повторения компилируются развёртыванием, так что этот предел ограничивает
++       размер программы; его превышение — это `Motif.Error.Reason.RepetitionTooLarge`.
++   entry .Node   структурная форма разобранного шаблона
+
+@ 0 1 0 05508330437cf8b71ad04456e445ab86
++ entry .internal   генератор статического сопоставителя, который компилирует программу в `Fsa` во время компиляции кода
+
 @ 0 10 0 04c8aba91dd5abd81bf4983fd280e426
-+       Не для прямого использования: given-экземпляры `Quotable`, которые позволяют макросу `r"…"`
-+       из kaleidoscope вставлять `Motif` (как вызов `Motif.staged`), `Motif.Program`, каждую
-+       `Motif.Program.Op` и каждый `Motif.Node.Anchor` в создаваемый им экстрактор, и
-+       `matcher`, который компилирует программу построением подмножеств в `Fsa`, используемый
-+       литералом без захватов.
-+   entry .anchor   `Motif.Node.Anchor is Quotable`
-+   entry .op   `Program.Op is Quotable`
-+   entry .program   `Program is Quotable`: операции в виде литерала массива
-+   entry .motif   `Motif is Quotable`: вызов `Motif.staged(pattern, captures, program)`, кэшируемый по шаблону
++       Не для прямого использования: `matcher`, который компилирует программу построением
++       подмножеств в `Fsa`, используемый литералом без захватов. Экземпляры `Quotable`, которые
++       позволяют макросу `r"…"` из kaleidoscope вставлять `Motif` в создаваемый им экстрактор,
++       находятся в компаньонах: `Motif.quotable` и те, которые выводят `Motif.Program`,
++       `Motif.Program.Op` и `Motif.Node.Anchor`.
 +   entry .maxStates   предел для сгенерированного автомата: 512 состояний, сверх которых `.matcher` отказывается
 +   entry .matcher   генерирует выражение `Fsa` для программы или `Unset`
-+       Построение подмножеств в плотную таблицу над классами эквивалентности алфавита, с
-+       прямо индексируемым отображением классов для ASCII и двоичным поиском выше; `Unset` для
-+       программы с границей слова или строки или для программы, число состояний которой
-+       превышает `.maxStates`.
++       Построение подмножеств в плотную таблицу над классами эквивалентности алфавита, с прямо
++       индексируемым отображением классов для ASCII и двоичным поиском выше; `Unset` для программы с
++       границей слова или строки или для программы, число состояний которой превышает `.maxStates`.

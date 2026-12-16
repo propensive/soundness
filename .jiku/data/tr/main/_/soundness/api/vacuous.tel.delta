@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 5 0 102a4d55a5a36e9c0d32f0c2e0acc0bc
++       Birleştiriciler — `or`, `let`, `lay`, `present`, `absent`, `mask`, `assume`,
++       `presume`, `option`, `javaOptional`, `letGiven`, `layGiven` — paket düzeyindeki
++       genişletmelerdir; her biri, alıcının türünün bir `Optional` olduğuna dair bir `Optionality`
++       kanıtıyla korunur; `Optional.check[value]` aynı denetimi açıkça yapar. Nesnede,
++       boş olabilen bir Java sonucunu bir `Optional`'a çeviren `.apply` bulunur.
+
+@ 0 30 0 1ef274ea5be82ad01607a10752f9d98c
++ entry .Absence   `Unset`'i ve onun, türünün tek değeri olduğunu söyleyen given'ı tutan nesne
++   detail
++       `Unset` ve türü burada, `vacuous.optional` bileşeninde tanımlanır; bu bileşen kütüphanenin
++       geri kalanının altında yer alır, böylece daha az bağımlılığı olan bir kütüphane bir değerin
++       bulunmayabileceğini söyleyebilir. Hiçbir şey `Absence`'a adıyla başvurmaz: `Unset` paket
++       düzeyinde ve `Optional`'dan dışa aktarılır ve given, hem `Optional[Int]` için hem de
++       açıkça `Unset | Int` olarak yazılmış birleşim için içe aktarma olmadan bulunur. `Absence`
++       `soundness` şemsiye modülüne aktarılmaz.
++   refer vacuous.Unset
++   refer vacuous.Optional
++   entry .Unset   tek yok değer; türü opak `Unset`'tir
++       `Unset` hem opak tür `Unset <: Matchable & caps.Pure` hem de onun tek değeridir.
++       Altta yatan temsil `null`'dır; böylece mevcut bir değer asla kutulanmaz ve
++       bir yokluğun maliyeti yoktur, ancak tür opaktır: `Unset`, `Null`'ın bir alt türü değildir,
++       bu yüzden `nn` onu ayıklamaz ve `Unset | value` given çözümlemesinde öngörülebilir
++       biçimde normalleşir. Saftır; dolayısıyla `value` saf olduğunda `Optional[value]` da saftır. Ad
++       paket düzeyinde ve `Optional`'dan `Optional.Unset` olarak dışa aktarılır, böylece `Unset`'e
++       yalnızca `import soundness.*` ile ulaşılır. Derleyici türü `vacuous.Absence.Unset` olarak
++       yazdırır.
++   entry .sole   `Unset is Discernible.Sole`: `Unset`'in tek bir değeri olduğunun kanıtı
++       Bir `Optional`, diğer türünün `Discernible` örneğiyle karşılaştırılır ve karması alınır;
++       `Unset` yalnızca kendisine eşittir; bunu söyleyen bu given'dır, hem `Optional[Int]` için hem de
++       açıkça `Unset | Int` olarak yazılmış birleşim için.
++
++ entry .Unset   tek yok değer, `Absence.Unset`'ten dışa aktarılır
++     Her `Optional`'ın bulunmadığında tuttuğu değer ve o değerin türü. Bu,
++     `Unset`'in bir anahtar sözcük gibi okunması için paket düzeyinde dışa aktarılan `Absence.Unset`'tir.
++     `absent` ve `present` ile sınayın,
++     `case Unset =>` ile eşleyin ve bulunmayan bir `Optional[Text]`'i tür argümanı olmadan `Unset`
++     olarak oluşturun, çünkü `Unset` her `Optional`'a uyar.

@@ -75,6 +75,39 @@ jiku 2 language
 +       그것을 촉발한 토큰에서 시작하며 속성 위치를 지니지 않습니다.
 +   entry .Provenance   `Document[Html]`의 메타데이터: 파싱에 쓴 DOM과 위치 색인
 
+@ 0 4 0 144bbd462f0981590ef35b3e5ee77c0a
++       두 `Html.Element`는 속성이 어떤 순서로 작성되었든 동등합니다. 반복(`keys`,
++       `iterator`, `each`, `to[List]`, `toMap`)은 문서 순서대로입니다. `Attributes`는 속성이
++       시작 태그에 나타나는 모양대로 `html{class="a", hidden}`으로
++       디버그 표현됩니다.
+
+@ 0 25 0 121832ae317a10f21d0fc9aa5b7432af
++         키와 선택적 값이 번갈아 놓인 동결된 배열 위의 불투명 타입으로,
++         생성자, given, 확장을 갖추고 있습니다. `honeycomb`
++         패키지 아래의 해당 페이지에 전체 설명이 있습니다.
++     entry .empty   속성 없음
++     entry .inspectable   속성을 `html{class="a", hidden}`으로 렌더링함
++     entry .traversable   문서 순서대로의 쌍들. 따라서 `attributes.to[List]`에는 변환이 필요 없음
++     entry .apply   `Attributes(pairs*)`는 쌍들로부터 만들고, `attributes(key)`는 값 또는 `Unset`
++         생성자는 쌍들의 순서를 유지하며, 존재 속성의 쌍은 값이 `Unset`입니다. 조회는 없는
++         키에 대해서도, 값 없이 있는 키에 대해서도 `Unset`을 주며, `contains`가 둘을
++         구별합니다.
++     entry .from   `Map[Text, Optional[Text]]`로부터 맵의 반복 순서대로 만듦
++     entry .countable   `Countable` given: `attributes.size`는 속성의 개수이고, `attributes.nil`은 속성이 없는지 여부
++     entry .contains   키가 있는지 여부, 값이 있든 없든
++     entry .keys   문서 순서대로의 키들, `Iterator`로 나타냄
++     entry .iterator   문서 순서대로의 `(key, value)` 쌍들, `Iterator`로 나타냄
++     entry .toMap   여전히 문서 순서대로 반복되는 `Map[Text, Optional[Text]]`로 나타낸 속성들
++     entry .removed   키를 뺀 속성들. 키가 없으면 같은 값
++     entry .-   `attributes - key`, `removed`와 같음
++     entry .--   여러 키 각각을 뺀 속성들
++     entry .updated   키를 값으로 설정한 속성들. 있으면 그 자리에서, 없으면 끝에 덧붙임
++         값은 `Optional`입니다. `updated(t"disabled", Unset)`은 존재 속성을 설정합니다.
++     entry .++   다른 `Attributes`나 `Map`과 병합한 속성들, 오른쪽이 이김
++         왼쪽의 키들은 위치를 유지하되 양쪽에 다 있는 키는 오른쪽의 값을 가지며, 오른쪽의
++         새 키들이 그 순서대로 뒤따릅니다.
++     entry .showAttributes   디버깅용 렌더링 `Attributes(class -> a, hidden -> Unset)`, `String`으로 나타냄
+
 @ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
 +     entry .Capture   `<input type="file">`의 `capture`의 값: `Environment` 또는 `User`
 

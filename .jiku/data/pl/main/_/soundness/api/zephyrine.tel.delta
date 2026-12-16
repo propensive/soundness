@@ -89,6 +89,13 @@ jiku 2 language
 +       a potem ładunku ramki WebSocket, przychodzących po bajcie na porcję). Jeśli strumień
 +       skończy się wcześniej, daje `otherwise`.
 
+@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
++       Nieprzezroczysty `Int`, eksportowany z `internal`: bajt bez znaku (`0..255`), kod znaku
++       albo wartownik `Datum.End` (`-1`) dla wyczerpanego kursora – jedyna dana, której nie da
++       się wyprowadzić z bajtu ani znaku. Różni się od surowego `Int`, aby arytmetyka czy
++       pomylenie bajtu ze znakiem nie mogły zajść po cichu; jest podtypem `Int`, więc porównanie
++       z `Byte` lub `Char` jest porównaniem samych liczb całkowitych i kompiluje się do `int == int`.
+
 @ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
 +       Na przykład `Json is Positionable by JsonPointer to Json.Ast.Position`: `Operand` to typ
 +       ścieżki, a `Result` to konkretna `Parse.Format.Position`. Jednolite rozszerzenia `locate` i
@@ -140,8 +147,6 @@ jiku 2 language
 +   entry .Error   błąd `↯/s.60.1`: _the stream was cut prematurely after `total`_
 +     entry #total   ile dostarczono w chwili przerwania strumienia
 
-% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
-
 @ 0 1 0 1e41e63f1f5da1b2110f380520d96945
 +   entry .Source   ponownie materializowalne źródło strumieni: każde pobranie tworzy nowy endpoint na wyłączność nad tą samą treścią
 
@@ -173,3 +178,16 @@ jiku 2 language
 
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   nowy strumień nad treścią, zgłaszający `Truncation.Error`, jeśli zostanie przerwany przedwcześnie
+
+@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
++       Nie do bezpośredniego użytku: `Credit` i `Datum` są stąd eksportowane do pakietu
++       `zephyrine`, a `consume` to makro stojące za `Cursor#consume`.
++   entry .Credit   typ zapotrzebowania; zob. `zephyrine.Credit`
++     entry .apply   kredyt na `count` elementów
++     entry .count   liczba elementów, na które opiewa kredyt, jako `Long`
++   entry .Datum   typ podglądanego elementu; zob. `zephyrine.Datum`
++     entry .End   wartownik wyczerpanego kursora
++     entry .apply   podnosi bajt bez znaku lub znak do `Datum`
++     entry .asInt   bazowy `Int`; gdziekolwiek wycieknie, rozróżnienie zostaje utracone
++     entry .isEnd   czy kursor, który wytworzył tę daną, był wyczerpany
++   entry .consume   makro stojące za `Cursor#consume`: jedno `next()` i jedno porównanie na każdy znak literału

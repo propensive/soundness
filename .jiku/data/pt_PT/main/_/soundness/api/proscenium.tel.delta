@@ -14,3 +14,5 @@ jiku 2 language
 +       Proscenium, e não uma coleção da biblioteca padrão: nenhum dos membros da stdlib é
 +       visível nela, um padrão da stdlib não corresponde a ela, e um cast entre as duas falha. A
 +       sua API é o vocabulário guiado por classes de tipos das
+
+% 0 1 0 1c970f6c935287c01c5a330bc405a99f

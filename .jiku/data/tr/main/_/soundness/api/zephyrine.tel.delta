@@ -84,6 +84,13 @@ jiku 2 language
 +       canlı bir akışta bir iletinin son baytları için güvenlidir (bir WebSocket çerçevesinin maskesi
 +       ve ardından yükü, her öbekte bir bayt gelerek). Akış erken biterse `otherwise` verir.
 
+@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
++       `internal`'dan dışa aktarılan opak bir `Int`: işaretsiz bir bayt (`0..255`), bir karakterin kodu
++       ya da tükenmiş bir imleç için gözcü değer `Datum.End` (`-1`) — bir bayttan ya da karakterden
++       türetilemeyen tek datum. Ham bir `Int`'ten ayrıdır; böylece aritmetik ya da
++       bayt/karakter karışıklığı sessizce gerçekleşemez; `Int`'in bir alt türüdür, bu yüzden bir `Byte` ya da
++       bir `Char` ile karşılaştırma tamsayıların kendi karşılaştırmasıdır ve tek bir `int == int` olarak derlenir.
+
 @ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
 +       Örneğin `Json is Positionable by JsonPointer to Json.Ast.Position`: `Operand`
 +       yol türü, `Result` ise somut `Parse.Format.Position`'dır. Tek biçimli `locate` ve
@@ -137,8 +144,6 @@ jiku 2 language
 +       JVM'de `java.lang.foreign.MemorySegment`'tir. Scala.js ve Scala Native'de böyle bir tür
 +       yoktur ve hiçbir değeri yoktur.
 
-% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
-
 @ 0 1 0 1e41e63f1f5da1b2110f380520d96945
 +   entry .Source   yeniden somutlaştırılabilir bir akış kaynağı: her çekme aynı içerik üzerinde taze, dışlayıcı bir uç nokta üretir
 
@@ -169,3 +174,16 @@ jiku 2 language
 
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   içerik üzerinde taze bir akış; erken kesilirse `Truncation.Error` bildirir
+
+@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
++       Doğrudan kullanım için değildir: `Credit` ve `Datum` buradan `zephyrine`
++       paketine dışa aktarılır ve `consume`, `Cursor#consume`'ın arkasındaki makrodur.
++   entry .Credit   talep türü; bkz. `zephyrine.Credit`
++     entry .apply   `count` öğelik bir kredi
++     entry .count   kredinin izin verdiği öğe sayısı, `Long` olarak
++   entry .Datum   göz atılan öğe türü; bkz. `zephyrine.Datum`
++     entry .End   tükenmiş bir imleç için gözcü değer
++     entry .apply   işaretsiz bir baytı ya da bir char'ı bir `Datum`'a yükseltir
++     entry .asInt   alttaki `Int`; nereye sızarsa ayrım orada kaybolur
++     entry .isEnd   bu veriyi üreten imlecin tükenmiş olup olmadığı
++   entry .consume   `Cursor#consume`'ın arkasındaki makro: literalin her karakteri için bir `next()` ve bir karşılaştırma

@@ -41,11 +41,19 @@ jiku 2 language
 +       prend soit une `EmailAddress`, soit une `List` d'adresses ; tous sauf `to` valent par défaut
 +       aucune.
 
-% 0 8 0 131ff28cd7bc7fed1b66a5f4112fac53
+@ 0 8 0 131ff28cd7bc7fed1b66a5f4112fac53
++       class Herald() extends Email.Courier:
++         type Result = Text
++
++         def send(message: Document[Email]): Text =
++           t"delivered: ${message.metadata.subject}"
++
++       given () => Herald = Herald()
++       given Email.Sender = Email.Sender(email"reports@example.com")
 
 @ 0 2 0 159d9c5d1f7525f119edddd9a8ee0534
-+       Le type du résultat est le `Result` du transporteur, et c'est à lui de signaler les échecs :
-+       celui qui ne parvient pas à distribuer peut lever une `Email.Courier.Error`.
++         Le type du résultat est le `Result` du transporteur, et c'est à lui de signaler les échecs :
++         celui qui ne parvient pas à distribuer peut lever une `Email.Courier.Error`.
 
 @ 0 6 0 01aa0b239a767365172621b20353d20a
 +   detail

@@ -1,0 +1,95 @@
+jiku 2 language
+
+% 0 1 0 132eba1d1d0303f105891c4544b44726
+
+@ 0 6 0 05814a3e42b46eae11859b5c573cb32b
++       `reshape` menerima iterator yang *meng-capture* (`Iterator[Operand]^`), karena iterator-iterator yang
++       dihasilkan operasi meng-capture lambda milik pemanggil. Setiap instans menguras iterator itu secara eager,
++       sehingga tidak ada yang lolos. Sebuah `Chain` tidak memiliki instans: chain yang dibangun ulang secara
++       malas akan menahan iterator itu, beserta lambda apa pun yang dipegangnya, yang tidak dapat dinyatakan oleh
++       `Result` yang tetap, sehingga operasi-operasi transformasi pada chain adalah anggota `Chain`. Instans
++       milik Anda sendiri menguras iterator itu ke dalam sebuah builder, seperti yang diberikan `List.build`:
+
+@ 0 27 0 1bb92eb20469e88a12e2b6b7c790be59
++   entry #reshape   membangun `Result` dari iterator berisi elemen-elemen baru
++       Iteratornya eksklusif dan boleh meng-capture lambda yang menghasilkan elemen-elemennya;
++       instans strict mengonsumsinya sepenuhnya di dalam pemanggilan.
++   entry .Stable   sub-trait untuk instans-instans yang bentuknya mempertahankan urutan elemen
++       Diperluas oleh instans `List`, `Sequence`, `IndexedSeq`, array beku, `Ledger`
++       dan `Map` (menjadi `Ledger` atau `List`), dan tidak oleh `.set` atau `.map`. Operasi yang
++       menuntut `self is Reshapable.Stable by e to r` dengan demikian tidak tersedia pada receiver
++       yang tak terurut, dan begitulah `Set(3, 1, 2).sort` gagal dikompilasi alih-alih
++       mengembalikan set tanpa urutan tertentu. Namanya menyangkut *bentuk* yang mempertahankan
++       urutan, bukan algoritma pengurutan yang stabil; lihat `SortAlgorithm` untuk yang terakhir.
++   entry .list   `List` dibangun ulang sebagai `List` dengan tipe elemen baru (stabil)
++       Parametrik subtipe pada sumbernya (`list <: List[element]`), sehingga receiver
++       `List[e] & Populated` juga dapat dibentuk ulang; hasilnya adalah `List[element2]` biasa,
++       karena sebuah transformasi dapat mengosongkannya.
++   entry .set   `Set` dibangun ulang sebagai `Set` (tak terurut, tidak stabil)
++   entry .sequence   `Sequence` dibangun ulang sebagai `Sequence` (stabil)
++   entry .indexedSeq   `IndexedSeq` stdlib dibangun ulang sebagai `IndexedSeq` (stabil)
++   entry .frozenArray   `Array[e]^{}` beku dibangun ulang sebagai `Array[e2]^{}` beku yang baru
++       Memerlukan sebuah `ClassTag` untuk tipe elemen baru. Array yang dibangun ulang masih baru,
++       sehingga pembekuannya terpenuhi melalui konstruksi.
++   entry .map   `Map` yang dibangun ulang dari pasangan `(key2, value2)` adalah `Map[key2, value2]`
++       Instans `Map` berprioritas tertinggi: `remap` dan `bind` berpasangan dengan hasil berupa pasangan tetap menjadi
++       `Map`. Tidak `Stable`; pembangunan ulang pasangan yang stabil jatuh ke `mapToLedger` milik `.Fallback`.
++   entry .ledger   `Ledger` yang dibangun ulang dari pasangan adalah `Ledger`, dan memang stabil
++       Urutan penyisipan adalah identitas sebuah `Ledger`, sehingga ia membawa seluruh permukaan
++       yang peka urutan: `ledger.order(…)`, `distinct`, `trace`, `zip`.
++   entry .Fallback   anak tangga tengah dalam tangga prioritas `Map`/`Ledger`
+
+@ 0 3 0 143047acf3f7ff610be576815907cc3b
++       `Set` dan `Chain` tidak memiliki instans. `map` milik sebuah set adalah ekstensinya sendiri di
++       samping ekstensi generik, karena ia membutuhkan instans `Discernible` untuk elemen-elemen baru;
++       `map` milik sebuah chain adalah anggota `Chain`, yang hasilnya menyatakan apa yang ditahannya.
+
+@ 0 7 0 081e407414f499a61e9be4626a49b00e
++   entry #Result   konstruktor wadah hasil pemetaan, diterapkan pada tipe elemen baru
++   entry #map   memetakan setiap `Operand` melalui lambda menjadi `Result[element2]`
++   entry .list   `List` dipetakan menjadi `List` berisi hasil-hasil lambda
++   entry .sequence   `Sequence` dipetakan menjadi `Sequence`
++   entry .map   `Map` memetakan nilai-nilainya, dengan kunci dipertahankan: `Operand` adalah nilainya, `Result[v2] = Map[key, v2]`
++   entry .ledger   `Ledger` memetakan nilai-nilainya dalam urutan penyisipan, dengan kunci dipertahankan
++   entry .Fallback   instans berprioritas lebih rendah untuk koleksi pustaka standar mentah
+
+@ 0 8 0 19803c99919dc73e18ceee5bf7734b15
++ entry .to   mengonversi koleksi ke bentuk yang diminta: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
++     `xs.to[Form]` melewati instans `Convertible` dari receiver ke bentuk itu, yang dapat berupa tipe
++     sebenarnya atau konstruktor yang belum diaplikasikan; setiap `Traversable` memiliki instans
++     untuk koleksi-koleksi, dan `Text` dikonversi menjadi koleksi `Char`. Overload kedua mengonversi
++     tuple menjadi case class: `(t"Hamlet", 30).to[Person]`, melalui `Mirror.ProductOf`. Bersifat
++     transparent, sehingga hasilnya diaplikasikan sepenuhnya di lokasi pemanggilan; bila tidak ada
++     tipe yang diharapkan yang menetapkannya, konstruktor telanjang dapat dibiarkan belum
++     diaplikasikan, dan bentuk factory berkurung `xs.to(List)` menjadi cadangannya di sana.
+
+% 2 1 0 0145e9dbad8894040e9421801346f5e3
+
+% 3 1 0 0687585246a75b9b06cceb3888284f52
+
+% 0 1 0 1e5e7764220cbd490a2d76cf00b5f449
+
+% 0 1 0 1d7f4095206501b1089cbb72ee674199
+
+% 1 1 0 087e97e7542417aa037af40f42aa3d2c
+
+@ 0 5 0 012381f31654c4361d14758994ce92e1
++ entry .starts   `value.starts(prefix)`: apakah sebuah nilai diawali sebuah prefiks, untuk `Affixable` apa pun
++     `t"hello".starts(t"he")` bernilai `true`. `List`, `Sequence`, dan array byte beku memiliki
++     instans di sini, masing-masing menerima prefiks dengan bentuknya sendiri; setiap tipe tekstual
++     memiliki satu instans di gossamer, yang menerima `Text` dan membandingkan teks biasa, dan
++     `chomp`-nya menghapus prefiks itu jika ada.
+
+@ 0 3 0 013d28c7ec71216215b6c16c4686628a
++ entry .ends   `value.ends(suffix)`: apakah sebuah nilai diakhiri sebuah sufiks, untuk `Affixable` apa pun
++     `t"hello".ends(t"lo")` bernilai `true`. Pada nilai tekstual, ia dibandingkan pada teks biasa,
++     dan `chomp(suffix, Rtl)` menghapus sufiks itu jika ada.
+
+@ 0 7 0 058beaa433f2f1d311c1fc7fa57a3add
++   entry .Exhausted   sentinel untuk "tidak ada elemen lagi", sebagai tipe sekaligus nilai
++       Sebuah `case object` murni, dan tipe dari singleton-nya, sehingga pencocokan dengan satu
++       case untuknya dan satu case untuk tipe elemen terlihat exhaustive dan tidak membutuhkan
++       `@unchecked`. Union `element | Iterator.Exhausted` murni setiap kali `element` murni, dan
++       `.nn` tidak membuangnya, karena ia bukan `null`. Dicocokkan lebih dulu —
++       `case Iterator.Exhausted =>` — dalam perulangan `#next` atau pencocokan `#pull`.
++   entry .Cursor   token linear atas elemen yang ada, yang memiliki iterator asalnya

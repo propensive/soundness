@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0300e008576abd1e0a44a3da0e657c6e
++ column  Befehl
++ column  Prüft
++ row  `make fuelcheck`  kompiliert jedes Tutorial mit Fuel gegen die eigene Test-Assembly von `main` (`.pyrocosm/fuel/config.tel`)
++ row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  dasselbe, für ein einzelnes Tutorial; `FUELCHECK='--language en'` für das Englische allein
++ row  `make doccheck`  wertet jeden Code-Block über die Flame-REPL (`etc/doccheck.py`) gegen das neueste Release aus und prüft die verwendeten Namen gegen den Quelltext (`etc/doccheck-names.py`)
++ row  `make doccheck DOC=json`  dasselbe, für ein einzelnes Tutorial

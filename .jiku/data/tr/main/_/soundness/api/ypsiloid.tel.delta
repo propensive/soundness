@@ -1,5 +1,80 @@
 jiku 2 language
 
+@ 0 73 0 0e71067a851e0fe5165a141077bff691
++     entry .name   `Parse.Error` iletilerinin bildirdiği biçimiyle biçimin adı, `YAML`
++     entry .showable   bir `Yaml.Formatting` verildiğinde bir düğümü blok stilinde YAML metni olarak işler
++         `Yaml`'ın `showable`'ıyla aynı yayıcı, çıplak bir düğüm üzerinde.
++     entry .inspectable   bir düğümün `ᵃˢᵗ` sonekli tek satırlık hata ayıklama gösterimi
++         Bir belgenin incelendiği gibi, satır sonları kaçışlanmış, artı bir üst simge `ᵃˢᵗ`; böylece
++         çıplak bir düğüm onu saracak `Yaml`'dan ayırt edilebilir.
++     entry .apply   herhangi bir gösterim değerini düğüm olarak sarar
++         Bir `Long`, `Double`, `Bcd`, `Boolean`, `String`, dondurulmuş
++         `Array[Any]`, `YamlNull` ya da `Unset` için `Yaml.Ast(value)`; türü bilinen yerde `.Str`, `.Integer`, … türlendirilmiş
++         yapıcıları daha açıktır.
++     entry .Null   `null` düğümü
++     entry .Bool   `Yaml.Ast.Bool(true)` bir boolean düğüm yapar; `case Yaml.Ast.Bool(b)` birini eşler
++     entry .Integer   `Yaml.Ast.Integer(42L)` bir tamsayı düğüm yapar; `case Yaml.Ast.Integer(n)` birini eşler
++         Çıkarıcı yalnızca `Long` aralığındaki bir tamsayıyı eşler; `Bcd` olarak tutulan bir tamsayı
++         `.BcdValue` ile eşleşir.
++     entry .Decimal   `Yaml.Ast.Decimal(3.14)` bir ondalık düğüm yapar; `case Yaml.Ast.Decimal(d)` birini eşler
++     entry .BcdValue   `Bcd` olarak tutulan yüksek hassasiyetli bir sayı düğümü; bir örüntüde birini eşler
++         Bir `Long`'un aralığını aşan bir tamsayı ya da 17'den fazla anlamlı basamağı olan bir ondalık,
++         yuvarlanmak yerine bir `Bcd`'ye ayrıştırılır; bu, birini kurar ya da çıkarır.
++     entry .Str   `Yaml.Ast.Str(t"x")` bir dize düğümü yapar; `case Yaml.Ast.Str(text)` birini eşler
++     entry .Sequence   `Yaml.Ast.Sequence(items)` dondurulmuş bir düğüm dizisinden bir dizi yapar; birini eşler
++         Çıkarıcı öğeleri, gösterimin taşıyabileceği dolgu nöbetçi değeri olmadan dondurulmuş bir
++         `Array[Yaml.Ast]` olarak verir; hem yapıcı hem çıkarıcı, sayı çift olduğunda
++         kopyalar.
++     entry .Mapping   `Yaml.Ast.Mapping(entries)` anahtar-değer çiftlerinden bir eşleme yapar; birini eşler
++         Yapıcı dondurulmuş bir `Array[(Yaml.Ast, Yaml.Ast)]` alır ve onu düzleştirir;
++         çıkarıcı çiftleri belge sırasıyla verir.
++     entry .sequenceLength   dolgu nöbetçi değeri hariç, bir dizi dizisinin öğe sayısı
++         Gösterim (`Array[Any]`) üzerinde alt düzey bir erişimci; `arrayLength` bir düğüm üzerinde
++         aynısıdır.
++     entry .mappingSize   bir eşleme dizisinin girdi sayısı: uzunluğunun yarısı
++     entry .foreachItem   bir dizi dizisinin her öğesine inline bir gövde uygular
++         Koleksiyon çözücüleri için yineleyicisiz ve indeksi kutulamayan sıcak yol döngüsü.
++     entry .foreachEntry   bir eşleme dizisinin her anahtar ve değerine inline bir gövde uygular
++     entry .deepEquals   iki düğümün dizileri ve eşlemeleri dolaşarak yapısal eşitliği
++         Aynı metnin iki ayrıştırması farklı dizi örnekleridir; bu, onları içeriğe göre
++         karşılaştırır ve `Yaml#equals`'un kullandığı da budur. Sayılar türe ve değere göre karşılaştırılır, bu yüzden
++         `Integer(1)` ile `Decimal(1.0)` eşit değildir.
++     entry .isAbsent   düğümün yokluk nöbetçi değeri olup olmadığı: eksik bir alan ya da eksik bir anahtar üzerinde `Yaml#apply`
++     entry .isNull   düğümün bir YAML `null`'u olup olmadığı
++     entry .isLong   düğümün `Long` aralığında bir tamsayı olup olmadığı
++     entry .isDouble   düğümün `Double` olarak tutulan bir ondalık olup olmadığı
++     entry .isBcd   düğümün `Bcd` olarak tutulan yüksek hassasiyetli bir sayı olup olmadığı
++     entry .isNumber   düğümün herhangi bir hassasiyette bir tamsayı ya da ondalık olup olmadığı
++     entry .isString   düğümün bir dize skaleri olup olmadığı
++     entry .isBoolean   düğümün bir boolean skaler olup olmadığı
++     entry .isObject   düğümün bir eşleme olup olmadığı
++     entry .isArray   düğümün bir dizi olup olmadığı
++     entry .arrayLength   bir dizi düğümünün öğe sayısı; başka herhangi bir düğümde tanımsız
++         `arrayLength`, `arrayElement`, `objectSize`, `objectKey` ve
++         `objectValue` erişimcileri hız için denetimsizdir: önce `isArray` ya da `isObject` sınanır ya da
++         bir `Yaml.Error` kaydeden denetimli `array`, `string`, `long`, … kullanılır.
++     entry .arrayElement   bir dizi düğümünün bir indeksteki öğesi, denetimsiz
++     entry .objectSize   bir eşleme düğümünün girdi sayısı, denetimsiz
++     entry .objectKey   bir eşleme düğümünün bir çift indeksindeki anahtar, `String` olarak, denetimsiz
++         Anahtarın `String`'i; dize olmayan bir anahtar dönüşümde başarısız olur, bu yüzden başka türlerde skaler
++         anahtarları olabilecek bir eşleme için `objectIndexOf` kullanılır ya da `.Mapping` üzerinde eşleme yapılır.
++     entry .objectValue   bir eşleme düğümünün bir çift indeksindeki değer, denetimsiz
++     entry .objectIndexOf   bir eşlemedeki bir dize anahtarının çift indeksi ya da `-1`
++         Yalnızca dize anahtarları eşleyen doğrusal bir tarama; eksik bir anahtar ve eşleme
++         olmayan bir düğüm için `-1`. İndeks `objectKey` ve `objectValue`'ya beslenir.
++     entry .array   bir dizi düğümünün öğeleri ya da kaydedilmiş bir `Yaml.Error` ve boş bir dizi
++         Bir `Tactic[Yaml.Error]` gerektirir: dizi olmayan bir düğüm
++         `Reason.NotType(found, Sequence)` (ya da `Reason.Absent`) kaydeder ve öğesiz devam eder.
++     entry .double   bir ondalık, tamsayı ya da `Bcd`'den `Double` olarak düğüm; aksi halde kaydedilmiş bir `Yaml.Error`
++     entry .long   bir tamsayı, ondalık ya da `Bcd`'den `Long` olarak düğüm; aksi halde kaydedilmiş bir `Yaml.Error`
++     entry .bcd   herhangi bir sayıdan, tam hassasiyetle `Bcd` olarak düğüm; aksi halde kaydedilmiş bir `Yaml.Error`
++         Bir `Long` için fazla büyük ya da bir `Double` için fazla hassas bir sayıyı kayıpsız
++         okumanın yolu: `Yaml.unseal(doc).bcd.toBigDecimal`.
++     entry .string   bir dize skalerinden `Text` olarak düğüm; aksi halde kaydedilmiş bir `Yaml.Error`
++     entry .boolean   `Boolean` olarak düğüm; aksi halde kaydedilmiş bir `Yaml.Error`
++     entry .primitive   düğümün `Yaml.Primitive` türü
++     entry .Position   bir kaynak konumu: satır ve sütun (1'den başlayan), düğümün ofseti ve uzunluğuyla
+
 @ 0 10 0 07719abe4f055010008b5c04db354da4
 +           Bir YAML ayrıştırmasının `Parse.Format.Position`'ı; her `Parse.Error` tarafından taşınır ve
 +           `locate` tarafından döndürülür. `line` ve `column` bir düzenleyicinin gösterdiği gibi 1'den başlar; `span`

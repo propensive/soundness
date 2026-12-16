@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 6 0 16db9ced46cde6120bc1ae594f59f5d0
++ Verhalten, das an eine Seite gebunden ist, etwa ein `onclick` oder ein `onchange`, wird als typisierter
++ DOM-Ausdruck geschrieben und nicht als JavaScript-String. Die Werte `document` und `window` navigieren
++ die echten Schnittstellen des DOM, gegen WebIDL geprüft, und werden dort zu JavaScript dargestellt,
++ wo ein [HTML](html.md)-Attribut ein Skript erwartet. `getElementById` ist so deklariert, dass es ein
++ `Element` zurückgibt, das [fehlen kann](dom.md#values-which-may-be-absent), daher sagt das Skript,
++ dass es ein `HTMLElement` ist, das den Fokus annehmen kann, und fokussiert es nur, wenn es da ist:
+
+% 0 6 0 1198e355d77cddd0096bc6f2354250b7

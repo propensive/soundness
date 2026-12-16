@@ -17,3 +17,68 @@ jiku 2 language
 +       デフォルトは `Xml.Scope.xml` で、予約された `xml` 接頭辞だけを束縛する。
 +       接頭辞付きの名前テストは、その接頭辞がここで束縛されていれば解決された名前で、そうでなければ生のラベルで照合する。
 +   entry #in   接頭辞を別のスコープに束縛し直した同じパス
+
+@ 0 32 0 1f358677f7efaaf30f335e4bbb4b91db
++         凍結済みの交互配置の配列の上の不透明型で、`xylophone`
++         パッケージにエクスポートされている。そのページに詳しい説明がある。
++     entry .empty   属性なし
++     entry .traversable   文書順の対。したがって `attributes.to[List]` は変換を必要としない
++     entry .inspectable   属性を `xml{id="x", class="y"}` として描画する
++     entry .indexable   `Applicable` given：`Optional` としての `attributes.at(key)`、および `contains`
++     entry .apply   `Attributes(pairs*)` は対から組み立てる。`attributes(key)` は値であり、存在しなければ例外を投げる
++         コンストラクターは対の順序を保つ。参照は存在しないキーに対して
++         `NoSuchElementException` を投げる。`fetch` や `at` は代わりに `Unset` を与える。
++     entry .from   `Map[Text, Text]` から、そのマップの反復順で組み立てる
++     entry .countable   `Countable` の given：`attributes.size` は属性の数、`attributes.nil` は属性がないかどうか
++     entry .fetch   キーに対する値、または `Unset`
++         ステージングされたパーサーの `@attribute`
++         の段階が使う参照で、`Applicable` を回り道しない `at` である。
++     entry .declaresNamespace   いずれかの属性が `xmlns` または `xmlns:prefix` の宣言かどうか
++     entry .contains   キーが存在するかどうか
++     entry .keys   キー（文書順）
++     entry .values   値（文書順）
++     entry .iterator   `(key, value)` の対（文書順）
++     entry .toMap   文書順で反復し続ける `Map[Text, Text]` としての属性
++     entry .eachPair   各 `(key, value)` の対に順に動作を適用する
++         `each` ではなく `eachPair` という名前である。そうしないと、
++         汎用の一引数の `each` が解決で勝ち、二引数のラムダを拒否してしまう。
++     entry .map   各 `(key, value)` の対を順に値に写す
++     entry .removed   キーを除いた属性。キーが存在しなければ同じ値
++     entry .-   `attributes - key`。`removed` と同じ
++     entry .--   複数のキーをそれぞれ除いた属性
++     entry .updated   キーを値に設定した属性。存在すればその場で、なければ末尾に追加される
++     entry .++   別の `Attributes` または `Map` と統合した属性。右側が勝つ
++         左側のキーは位置を保ち、両方にキーがあれば右側の値を取る。
++         右側の新しいキーはその順序で後に続く。
++   entry .Scope   要素で有効な名前空間の束縛。`xylophone.Scope` を参照
+
+@ 0 23 0 05a0dac6f5c8be981249903ae6398dbd
++         凍結済みの交互配置の配列の上の不透明型で、`xylophone` パッケージにエクスポートされ、
++         `Xml.Scope` として再エクスポートされている。そのページに詳しい説明がある。
++     entry .xmlNamespace   予約された `xml` 接頭辞の URI、`http://www.w3.org/XML/1998/namespace`
++     entry .xmlnsNamespace   `xmlns` 接頭辞の URI、`http://www.w3.org/2000/xmlns/`
++     entry .empty   束縛がまったくない。`xml` さえない
++     entry .xml   予約された `xml` 接頭辞だけ：他が与えられない限り文書がパースされるスコープ
++     entry .default   コンパニオンを通じて暗黙のスコープにある given のスコープ `xml`
++     entry .inspectable   スコープを `xmlns{"" ="urn:d", p="urn:p"}` として描画する
++     entry .apply   接頭辞と URI の対からの `Scope(pairs*)`。`Namespace` given からの `Scope[prefixes]`
++         `Xml.Scope(t"svg" -> t"http://www.w3.org/2000/svg")`
++         は対を順に束縛し、空のテキストを既定の名前空間の接頭辞とする。
++         型レベルの形は接頭辞のタプル型を取り、予約された `xml`
++         の束縛の上に、それぞれをその `Namespace` given を通じて束縛する。
++     entry .countable   `Countable` の given：`scope.size` は束縛の数、`scope.nil` は束縛がないかどうか
++     entry .resolve   接頭辞に束縛された URI。既定の名前空間なら `Unset`。束縛されていないか宣言が取り消されていれば `Unset`
++     entry .binds   接頭辞に束縛があるかどうか。宣言を取り消す束縛も数える
++     entry .prefixOf   URI に対して最も最近束縛された接頭辞。それを束縛するものがなければ `Unset`
++         結果は二重にオプショナルである。`Optional(Unset)` は URI
++         が既定の名前空間であることを、`Unset` はそれに束縛された接頭辞がないことを意味する。
++         シリアライザーは、名前空間の中の名前を書くためにこれを使う。
++     entry .bind   束縛を一つ末尾に追加したスコープ。その接頭辞の以前の束縛を覆い隠す
++     entry .++   このスコープの末尾に別のスコープの束縛を追加したもの。したがって別のスコープの束縛がこちらを覆い隠す
++     entry .bindings   `(prefix, uri)` の対としての束縛（順に）。既定の名前空間は `Unset`
+
+@ 0 4 0 0400eac90bba528517f0210667e4bb3e
++       二つの `Xml.Element` は、その属性がどの順序で書かれていても等しい。
++       反復（`keys`、`values`、`iterator`、`eachPair`、
++       `to[List]`）は文書順である。`Attributes` は、開始タグに現れるとおりに、
++       `xml{id="x", class="y"}` として検査用に表示される。

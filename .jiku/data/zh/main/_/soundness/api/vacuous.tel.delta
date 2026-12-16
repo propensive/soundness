@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 5 0 102a4d55a5a36e9c0d32f0c2e0acc0bc
++       组合子
++       ——`or`、`let`、`lay`、`present`、`absent`、`mask`、`assume`、`presume`、`option`、`javaOptional`、`letGiven`、`layGiven`——
++       都是包级别的扩展方法，每个都由一个 `Optionality` 证明守护，
++       证明接收者的类型是 `Optional`；`Optional.check[value]` 显式地进行同样的检查。
++       该对象有 `.apply`，它把可为 null 的 Java 结果转换为 `Optional`。
+
+@ 0 30 0 1ef274ea5be82ad01607a10752f9d98c
++ entry .Absence   持有 `Unset` 以及表明它是其类型唯一值的 given 的对象
++   detail
++       `Unset` 及其类型在这里定义，位于 `vacuous.optional` 组件中；
++       该组件处于库其余部分之下，因此依赖更少的库也能表达一个值可能缺失。
++       没有任何东西按名称引用 `Absence`：`Unset` 在包级别导出，
++       也从 `Optional` 导出，而该 given 无需导入即可找到，
++       对 `Optional[Int]` 和写成 `Unset | Int`
++       的联合同样如此。`Absence` 不导出到 `soundness` 总括包。
++   refer vacuous.Unset
++   refer vacuous.Optional
++   entry .Unset   唯一的缺失值；它的类型是不透明的 `Unset`
++       `Unset` 既是不透明类型 `Unset <: Matchable & caps.Pure`，也是该类型唯一的值。
++       其底层表示是 `null`，因此存在的值从不装箱，缺失也没有任何代价，
++       但这个类型是不透明的：`Unset` 不是 `Null` 的子类型，因此 `nn` 不会去掉它，
++       而 `Unset | value` 在 given 解析中的规范化是可预测的。
++       它是纯的，因此只要 `value` 是纯的，`Optional[value]` 就是纯的。
++       这个名称在包级别导出，也作为 `Optional.Unset` 从 `Optional` 导出，
++       因此只用 `import soundness.*` 就能访问 `Unset`。
++       编译器把这个类型打印为 `vacuous.Absence.Unset`。
++   entry .sole   `Unset is Discernible.Sole`：`Unset` 只有这一个值的证据
++       `Optional` 按其另一个类型的 `Discernible` 实例进行比较和哈希，`Unset`
++       只等于它自身；表明这一点的正是这个 given，
++       对 `Optional[Int]` 和写成 `Unset | Int` 的联合同样如此。
++
++ entry .Unset   唯一的缺失值，从 `Absence.Unset` 导出
++     每个 `Optional` 在缺失时所持有的值，以及该值的类型。
++     它就是 `Absence.Unset`，在包级别导出，使 `Unset`
++     读起来像一个关键字。用 `absent` 和 `present` 检测它，
++     用 `case Unset =>` 匹配，并且用不带类型参数的 `Unset`
++     构造缺失的 `Optional[Text]`，因为 `Unset` 符合每个 `Optional`。

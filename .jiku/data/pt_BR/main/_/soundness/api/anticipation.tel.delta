@@ -47,26 +47,6 @@ jiku 2 language
 +   entry #put   acrescenta um caractere
 +   entry #length   o número de caracteres acrescentados até agora
 
-!         The opaque type `Text <: Matchable & caps.Pure`, a `String` at runtime. Its
-!         companion holds the instances which make it a first-class text type.
-!     entry .apply   makes `Text` from a `String`, an array of characters or an array of ASCII bytes
-!         Bytes are decoded as US-ASCII; for another charset use a decoder.
-!     entry .s   the `Text` as a `String`: `text.s`
-!     entry .zeroic   the empty text as `Text`'s zero
-!     entry .concatenable   `text+text`, concatenating two `Text`s
-!     entry .addableString   `text+string`, appending a `String` to a `Text`
-!     entry .multiplicable   `text*n`, repeating a `Text` `n` times; a negative count gives the empty text
-!     entry .fromString   lets a `@main` method take `Text` parameters from the command line
-!     entry .traversable   traverses a `Text` as its `Char`s
-!     entry .reshapable   rebuilds a `Text` from a traversal of `Char`s
-!     entry .inclusive   whether a `Text` contains a `Char`
-!     entry .convertible   collects any traversal of `Char`s into a `Text`
-!     entry .reversible   reverses a `Text`, keeping surrogate pairs intact
-!     entry .conversion   converts a `String` to `Text` wherever a `Text` is expected
-!     entry .canEqual   permits `==` between two `Text`s under strict equality
-!     entry .canEqual2   permits `==` between a `String` and a `Text` under strict equality
-!     entry .canEqual3   permits `==` between a `Text` and a `String` under strict equality
-!     entry .typeable   lets a pattern `case text: Text` match any `String`
 @ 0 17 0 027b0034a788f5710fd8dd308da0b345
 +         O tipo opaco `Text <: Matchable & caps.Pure`, uma `String` em tempo de execução. O seu
 +         companheiro contém as instâncias que fazem dele um tipo de texto de primeira classe.
@@ -84,7 +64,4 @@ jiku 2 language
 +     entry .convertible   reúne qualquer travessia de `Char`s em um `Text`
 +     entry .reversible   inverte um `Text`, mantendo intactos os pares substitutos
 +     entry .conversion   converte uma `String` em `Text` onde quer que se espere um `Text`
-+     entry .canEqual   permite `==` entre dois `Text`s sob igualdade estrita
-+     entry .canEqual2   permite `==` entre uma `String` e um `Text` sob igualdade estrita
-+     entry .canEqual3   permite `==` entre um `Text` e uma `String` sob igualdade estrita
 +     entry .typeable   permite que um padrão `case text: Text` case com qualquer `String`

@@ -14,7 +14,8 @@ jiku 2 language
 +       `--03-14`. `date.anniversary` est l'anniversaire de n'importe quelle date. Le compagnon est
 +       listé sous l'`internal` caché.
 
-% 0 1 0 1b52eaa2b97a11f61aa12ad1cf62c800
+@ 0 1 0 1b52eaa2b97a11f61aa12ad1cf62c800
++       Rrule(2024-Jan-15, Rrule.Frequency.Monthly, count = 2).occurrences
 
 @ 0 7 0 08ee63342d100de613a3a1639f6a6929
 +   detail
@@ -109,9 +110,11 @@ jiku 2 language
 
 % 0 1 0 0ed09de7f83994201166b89b0d3e7362
 
-% 0 1 0 181d977ae2085f00069b9c11f915779b
+@ 0 1 0 181d977ae2085f00069b9c11f915779b
++         Rrule(Timestamp(2024-Jan-1, Clockface(0, 0, 0)), Rrule.Frequency.Daily, byHour = List(9, 17),
 
-% 0 1 0 11a1a744f8710327170dbacada1e5c90
+@ 0 1 0 11a1a744f8710327170dbacada1e5c90
++         Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov), byDay = List(WeekdayOrdinal(Thu, 4))).show
 
 @ 0 6 0 05a7be437e89e58c1e84ca82ba572293
 +   entry .Frequency

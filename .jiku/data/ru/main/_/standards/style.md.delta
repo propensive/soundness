@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0300e008576abd1e0a44a3da0e657c6e
++ column  Команда
++ column  Что проверяет
++ row  `make fuelcheck`  компилирует каждое руководство с помощью fuel против собственной тестовой сборки `main` (`.pyrocosm/fuel/config.tel`)
++ row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  то же самое для одного руководства; `FUELCHECK='--language en'` — только для английского
++ row  `make doccheck`  вычисляет каждый блок кода через REPL flame (`etc/doccheck.py`) против последнего релиза и сверяет использованные имена с исходным кодом (`etc/doccheck-names.py`)
++ row  `make doccheck DOC=json`  то же самое для одного руководства

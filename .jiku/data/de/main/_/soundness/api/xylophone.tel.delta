@@ -23,3 +23,68 @@ jiku 2 language
 +       Namenstest mit Präfix gleicht über den aufgelösten Namen ab, wenn sein Präfix hier
 +       gebunden ist, und sonst über die rohe Bezeichnung.
 +   entry #in   derselbe Pfad, mit seinen Präfixen an einen anderen Scope neu gebunden
+
+@ 0 32 0 1f358677f7efaaf30f335e4bbb4b91db
++         Der opake Typ über einem eingefrorenen, verschränkten Array, exportiert in das Paket
++         `xylophone`, dessen Seite die vollständige Beschreibung enthält.
++     entry .empty   keine Attribute
++     entry .traversable   die Paare in Dokumentreihenfolge, sodass `attributes.to[List]` keine Umwandlung braucht
++     entry .inspectable   stellt die Attribute als `xml{id="x", class="y"}` dar
++     entry .indexable   das `Applicable`-Given: `attributes.at(key)` als `Optional`, und `contains`
++     entry .apply   `Attributes(pairs*)` baut aus Paaren; `attributes(key)` ist ein Wert und wirft, wenn er fehlt
++         Der Konstruktor behält die Reihenfolge der Paare. Das Nachschlagen wirft `NoSuchElementException`
++         für einen Schlüssel, der nicht vorhanden ist; `fetch` oder `at` liefern stattdessen `Unset`.
++     entry .from   baut aus einer `Map[Text, Text]`, in der Iterationsreihenfolge der Map
++     entry .countable   das `Countable`-Given: `attributes.size` ist die Anzahl der Attribute und `attributes.nil`, ob es keine gibt
++     entry .fetch   der Wert für einen Schlüssel, oder `Unset`
++         Das Nachschlagen, das die `@attribute`-Schritte der gestagten Parser verwenden: `at`
++         ohne den Umweg über `Applicable`.
++     entry .declaresNamespace   ob ein Attribut eine `xmlns`- oder `xmlns:prefix`-Deklaration ist
++     entry .contains   ob ein Schlüssel vorhanden ist
++     entry .keys   die Schlüssel, in Dokumentreihenfolge
++     entry .values   die Werte, in Dokumentreihenfolge
++     entry .iterator   die `(key, value)`-Paare, in Dokumentreihenfolge
++     entry .toMap   die Attribute als `Map[Text, Text]`, die weiterhin in Dokumentreihenfolge iteriert
++     entry .eachPair   wendet eine Aktion auf jedes `(key, value)`-Paar an, der Reihe nach
++         `eachPair` statt `each` genannt: Das generische einparametrige `each` gewänne sonst die
++         Auflösung und wiese das zweiparametrige Lambda zurück.
++     entry .map   bildet jedes `(key, value)`-Paar auf einen Wert ab, der Reihe nach
++     entry .removed   die Attribute ohne einen Schlüssel; derselbe Wert, wenn der Schlüssel fehlt
++     entry .-   `attributes - key`, dasselbe wie `removed`
++     entry .--   die Attribute ohne jeden von mehreren Schlüsseln
++     entry .updated   die Attribute mit einem auf einen Wert gesetzten Schlüssel, an Ort und Stelle, wenn vorhanden, sonst angehängt
++     entry .++   die Attribute, verschmolzen mit anderen `Attributes` oder einer `Map`, wobei die rechte Seite gewinnt
++         Schlüssel der linken Seite behalten ihre Positionen, mit den Werten der rechten, wo beide
++         einen Schlüssel haben, und die neuen Schlüssel der rechten folgen in deren Reihenfolge.
++   entry .Scope   die an einem Element geltenden Namensraumbindungen; siehe `xylophone.Scope`
+
+@ 0 23 0 05a0dac6f5c8be981249903ae6398dbd
++         Der opake Typ über einem eingefrorenen, verschränkten Array, exportiert in das Paket `xylophone`
++         und erneut exportiert als `Xml.Scope`, dessen Seite die vollständige Beschreibung enthält.
++     entry .xmlNamespace   `http://www.w3.org/XML/1998/namespace`, die URI des reservierten Präfixes `xml`
++     entry .xmlnsNamespace   `http://www.w3.org/2000/xmlns/`, die URI des Präfixes `xmlns`
++     entry .empty   überhaupt keine Bindungen, nicht einmal `xml`
++     entry .xml   allein das reservierte Präfix `xml`: der Geltungsbereich, in dem ein Dokument geparst wird, sofern kein anderer angegeben ist
++     entry .default   der gegebene Geltungsbereich, `xml`, über das Begleitobjekt im impliziten Geltungsbereich
++     entry .inspectable   stellt einen Geltungsbereich als `xmlns{"" ="urn:d", p="urn:p"}` dar
++     entry .apply   `Scope(pairs*)` aus Präfix-URI-Paaren; `Scope[prefixes]` aus `Namespace`-Givens
++         `Xml.Scope(t"svg" -> t"http://www.w3.org/2000/svg")` bindet die Paare der Reihe nach,
++         mit dem leeren Text als Präfix des Standardnamensraums. Die Form auf Typebene nimmt
++         einen Tupeltyp von Präfixen und bindet jedes über das `Namespace`-Given dafür, über der
++         reservierten Bindung `xml`.
++     entry .countable   das `Countable`-Given: `scope.size` ist die Anzahl der Bindungen und `scope.nil`, ob es keine gibt
++     entry .resolve   die an ein Präfix gebundene URI, `Unset` für den Standardnamensraum; `Unset`, wenn ungebunden oder aufgehoben
++     entry .binds   ob ein Präfix eine Bindung hat, eine aufhebende mitgezählt
++     entry .prefixOf   das zuletzt gebundene Präfix für eine URI, oder `Unset`, wenn keines sie bindet
++         Das Ergebnis ist doppelt optional: `Optional(Unset)` bedeutet, dass die URI der
++         Standardnamensraum ist, und `Unset`, dass kein Präfix an sie gebunden ist. Der
++         Serialisierer verwendet es, um einen Namen in einem Namensraum zu schreiben.
++     entry .bind   der Geltungsbereich mit einer weiteren angehängten Bindung, die jede frühere des Präfixes verdeckt
++     entry .++   dieser Geltungsbereich mit den angehängten Bindungen eines anderen, sodass dessen die hiesigen verdecken
++     entry .bindings   die Bindungen der Reihe nach, als `(prefix, uri)`-Paare, `Unset` für den Standardnamensraum
+
+@ 0 4 0 0400eac90bba528517f0210667e4bb3e
++       Zwei `Xml.Element`s sind gleich, in welcher Reihenfolge ihre Attribute auch geschrieben
++       wurden; die Iteration (`keys`, `values`, `iterator`, `eachPair`, `to[List]`)
++       erfolgt in Dokumentreihenfolge. Ein `Attributes` wird als `xml{id="x", class="y"}`
++       inspiziert, so wie die Attribute in einem öffnenden Tag erscheinen würden.

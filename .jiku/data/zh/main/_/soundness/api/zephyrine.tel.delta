@@ -70,6 +70,13 @@ jiku 2 language
 +       它在消耗每个元素之前确保该元素已就绪，并且在最后一个元素之后从不重新填充，因此对于活动流上消息的最后几个字节是安全的（WebSocket 帧的掩码和随后的载荷，每个数据块到达一个字节）。
 +       如果流提前结束，则产出 `otherwise`。
 
+@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
++       从 `internal` 导出的不透明 `Int`：一个无符号字节（`0..255`）、
++       一个字符的编码，或者表示游标已耗尽的哨兵值 `Datum.End`（`-1`），
++       这是唯一一个不能由字节或字符得出的 datum。它与原始 `Int` 不同，
++       因此算术运算或字节与字符的混淆不会悄无声息地发生；它是 `Int` 的子类型，
++       因此与 `Byte` 或 `Char` 的比较就是整数自身的比较，并编译为一次 `int == int`。
+
 @ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
 +       例如 `Json is Positionable by JsonPointer to Json.Ast.Position`：`Operand` 是路径类型，`Result` 是具体的 `Parse.Format.Position`。
 +       统一的 `locate` 和 `locateKey` 扩展通过它分派，因此每种支持跟踪的格式都以相同的方式提供位置查找。
@@ -114,8 +121,6 @@ jiku 2 language
 @ 0 2 0 06f69d704bd490ce1aae212cede11c00
 +       在 JVM 上它是 `java.lang.foreign.MemorySegment`。在 Scala.js 和 Scala Native 上没有这样的类型，它没有值。
 
-% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
-
 @ 0 1 0 1e41e63f1f5da1b2110f380520d96945
 +   entry .Source   可重新物化的流来源：每次拉取都在相同内容之上创建一个新的、独占的端点
 
@@ -145,3 +150,16 @@ jiku 2 language
 
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   覆盖该内容的新流，如果被截断则抛出 `Truncation.Error`
+
+@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
++       不供直接使用：`Credit` 和 `Datum` 从这里导出到
++       `zephyrine` 包，`consume` 是 `Cursor#consume` 背后的宏。
++   entry .Credit   需求类型；参见 `zephyrine.Credit`
++     entry .apply   `count` 个元素的额度
++     entry .count   额度授予的元素数，作为 `Long`
++   entry .Datum   预览的元素类型；参见 `zephyrine.Datum`
++     entry .End   耗尽的游标的哨兵值
++     entry .apply   把一个无符号字节或一个字符提升为 `Datum`
++     entry .asInt   底层的 `Int`；一旦泄漏出去，区别就会丢失
++     entry .isEnd   产生此数据的游标是否已耗尽
++   entry .consume   `Cursor#consume` 背后的宏：字面量的每个字符一次 `next()` 和一次比较

@@ -7,3 +7,27 @@ jiku 2 language
 @ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
 +       `Variable` no se exporta a `soundness`, por ser una palabra demasiado general para él:
 +       escribe `vivisection.Variable`.
+
+@ 0 22 0 1980f02bc479fe5100104eb8d8cc75f6
++         `Ref[kind]` es un `Long` en tiempo de ejecución y un tipo distinto para cada `Ref.Kind` en
++         tiempo de compilación, de modo que un `ThreadId` nunca puede pasarse donde se quiere un
++         `FieldId`, mientras que la covarianza en la clase permite que un `ThreadId` se amplíe a un
++         `ObjectId`. `Ref(long)` crea uno y `Ref.empty` es el objeto nulo (identificador cero); las
++         extensiones `long` y `empty` lo leen de vuelta. La anchura en la transmisión de cada clase se
++         negocia por conexión (`IdSizes`), y por eso `Reader` y `Writer` se construyen con los tamaños.
++     entry .Kind   la raíz de las clases fantasma que puede llevar una referencia
++     entry .Object   la clase de cualquier referencia a objeto; `Thread`, `Group`, `Str` y `Loader` la extienden
++     entry .Thread   la clase de una referencia a hilo
++     entry .Group   la clase de una referencia a grupo de hilos
++     entry .Str   la clase de una referencia a cadena
++     entry .Loader   la clase de una referencia a cargador de clases
++     entry .Type   la clase de un identificador de tipo referencia (clase, interfaz o tipo array)
++     entry .Method   la clase de un identificador de método
++     entry .Field   la clase de un identificador de campo
++     entry .Frame   la clase de un identificador de marco
++     entry .apply   `Ref[kind](long)`: envuelve un identificador que envió la VM
++     entry .empty   el objeto nulo, identificador cero, de cualquier clase
++     entry .showable   representa una referencia como su identificador decimal
++   entry .long   el identificador que envuelve una referencia, como `Long`; una extensión sobre cualquier `Ref`
++   entry .empty   si una referencia es el objeto nulo (identificador cero); una extensión sobre cualquier `Ref`
++   entry .IdSizes   las cinco anchuras de identificador negociadas, en bytes, cada una de 1 a 8

@@ -47,26 +47,6 @@ jiku 2 language
 +   entry #put   tek bir karakter ekler
 +   entry #length   o ana kadar eklenen karakterlerin sayısı
 
-!         The opaque type `Text <: Matchable & caps.Pure`, a `String` at runtime. Its
-!         companion holds the instances which make it a first-class text type.
-!     entry .apply   makes `Text` from a `String`, an array of characters or an array of ASCII bytes
-!         Bytes are decoded as US-ASCII; for another charset use a decoder.
-!     entry .s   the `Text` as a `String`: `text.s`
-!     entry .zeroic   the empty text as `Text`'s zero
-!     entry .concatenable   `text+text`, concatenating two `Text`s
-!     entry .addableString   `text+string`, appending a `String` to a `Text`
-!     entry .multiplicable   `text*n`, repeating a `Text` `n` times; a negative count gives the empty text
-!     entry .fromString   lets a `@main` method take `Text` parameters from the command line
-!     entry .traversable   traverses a `Text` as its `Char`s
-!     entry .reshapable   rebuilds a `Text` from a traversal of `Char`s
-!     entry .inclusive   whether a `Text` contains a `Char`
-!     entry .convertible   collects any traversal of `Char`s into a `Text`
-!     entry .reversible   reverses a `Text`, keeping surrogate pairs intact
-!     entry .conversion   converts a `String` to `Text` wherever a `Text` is expected
-!     entry .canEqual   permits `==` between two `Text`s under strict equality
-!     entry .canEqual2   permits `==` between a `String` and a `Text` under strict equality
-!     entry .canEqual3   permits `==` between a `Text` and a `String` under strict equality
-!     entry .typeable   lets a pattern `case text: Text` match any `String`
 @ 0 17 0 027b0034a788f5710fd8dd308da0b345
 +         Opak tür `Text <: Matchable & caps.Pure`; çalışma zamanında bir `String`. Companion
 +         nesnesi, onu birinci sınıf bir metin türü yapan örnekleri tutar.
@@ -84,7 +64,4 @@ jiku 2 language
 +     entry .convertible   `Char`'ların herhangi bir dolaşımını bir `Text`'te toplar
 +     entry .reversible   bir `Text`'i vekil çiftleri bozmadan tersine çevirir
 +     entry .conversion   `Text` beklenen her yerde bir `String`'i `Text`'e dönüştürür
-+     entry .canEqual   katı eşitlik altında iki `Text` arasında `==`'ye izin verir
-+     entry .canEqual2   katı eşitlik altında bir `String` ile bir `Text` arasında `==`'ye izin verir
-+     entry .canEqual3   katı eşitlik altında bir `Text` ile bir `String` arasında `==`'ye izin verir
 +     entry .typeable   bir `case text: Text` örüntüsünün herhangi bir `String` ile eşleşmesini sağlar

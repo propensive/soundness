@@ -101,12 +101,13 @@ jiku 2 language
 +       vidée. C'est ainsi qu'une disposition est rendue dans une surface en mémoire pour les tests,
 +       ou sur un `Board.Terminal` sans aucune mise en tampon.
 
-% 0 1 0 13bb4fb06c001f29111d20de4f60293e
+@ 0 1 0 13bb4fb06c001f29111d20de4f60293e
++       val root = Tui.FlowExtent(Board.Terminal(8, 3), Tui.Region(0, 0, 8, 3))
 
 @ 0 3 0 17e2972cff76b3d10987d4a99d560460
-+       Un `Tui.FlowExtent` utilisé comme racine est lui-même un `Board`, et sa méthode `render` relit
-+       la grille composée sous forme de texte brut, une ligne de grille par ligne de texte. Une
-+       `Tui.Fixture` dessinée de cette façon reçoit `focused = false`.
++         Un `Tui.FlowExtent` utilisé comme racine est lui-même un `Board`, et sa méthode `render` relit
++         la grille composée sous forme de texte brut, une ligne de grille par ligne de texte. Une
++         `Tui.Fixture` dessinée de cette façon reçoit `focused = false`.
 
 @ 0 6 0 0042fff14b8c2fc008a94d5aec438a53
 +   detail
@@ -117,7 +118,8 @@ jiku 2 language
 +       écrit dans le panneau ; le texte revient à la ligne à la largeur du panneau et défile
 +       lorsqu'il dépasse la hauteur, comme un petit terminal, sans jamais déborder sur un voisin.
 
-% 0 1 0 055d1f3b8a2effa400332e2f9c439497
+@ 0 1 0 055d1f3b8a2effa400332e2f9c439497
++         val extent = summon[Tui.Extent]
 
 @ 0 8 0 1b469b8abef77c780d2152979ae3f818
 +   detail
@@ -131,7 +133,8 @@ jiku 2 language
 +       besoin du texte ensuite construit lui-même le champ et l'enveloppe dans un
 +       `Tui.Pane.Widget`.
 
-% 0 1 0 18556ae75d01dfd21536c7a4bea3235e
+@ 0 1 0 18556ae75d01dfd21536c7a4bea3235e
++       val field = Tui.EditorField()
 
 @ 0 6 0 10b5d7dad1e3640a008432d8230d247d
 +   detail
@@ -158,7 +161,8 @@ jiku 2 language
 +       soit, que la disposition attribue devient la zone d'affichage, et une barre de défilement
 +       apparaît dans sa colonne la plus à droite lorsque le contenu est plus haut.
 
-% 0 1 0 15dd3fc32c6bfcf20c8d997b7580f39e
+@ 0 1 0 15dd3fc32c6bfcf20c8d997b7580f39e
++       val log = Tui.ScrollFixture()(List(e"first line", e"second line"))
 
 @ 0 8 0 00569ced2376b748022c5e4dc58cd8c2
 +   detail
@@ -171,7 +175,8 @@ jiku 2 language
 +       souligne un titre d'une seule ligne, sans coins. La bordure réserve une ligne ou une colonne
 +       de chaque côté qu'elle dessine, que le solveur ajoute à la taille minimale de l'enfant.
 
-% 0 1 0 083aebe82e1a0c6b05090a89b3b0ecfd
+@ 0 1 0 083aebe82e1a0c6b05090a89b3b0ecfd
++             val boxed: Tui.Pane = ultimatum.border(Tui.BorderStyle.rounded)(panel()(Out.print(t"hi")))
 
 @ 0 8 0 03eda536472b6bcf040db0c80eb63347
 +     detail
@@ -752,8 +757,7 @@ jiku 2 language
 
 % 2 2 0 05477a9115c7d29c172b332421c22a93
 
-@ 5 1 0 083983f3a1321ab50f5c3f34217af1b5
-+           given Stdio = Stdio(null, null, null, termcapDefinitions.basicTermcap)
+% 5 1 0 083983f3a1321ab50f5c3f34217af1b5
 
 % 0 1 0 05aac145ee9980d30959aa9db138e7b1
 

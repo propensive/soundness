@@ -11,18 +11,19 @@ jiku 2 language
 +         construção, e não grafemas.
 +     entry #length   o número de caracteres acrescentados até agora
 
-!           The companion of the opaque type `Ascii`, exported with it to the `gossamer` package.
-!       entry .apply   wraps a `Data` as `Ascii`, without checking its bytes
-!       entry .showable   shows an `Ascii` as the text its bytes encode
-!       entry .inspectable   inspects an `Ascii` as `ascii"…"`, with the characters escaped as a text literal's
-!       entry .concatenable   `left + right` on `Ascii` values
-!       entry .bytes   the underlying bytes, as `Data`
-!       entry .textual   the `Textual` instance for `Ascii`, with `Byte` elements
-!           `apply(text)` encodes text in the system codepage, `segment` and `concat` copy bytes,
-!           and the builder is an `Ascii.Builder`.
-!     entry .Grapheme   one grapheme cluster; see `gossamer.Grapheme`
+@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
++       Os membros do seu companheiro — `apply`, o seu `Builder`, os givens `showable`,
++       `inspectable`, `concatenable` e `textual`, e a extensão `bytes` — são declarados em
++       `internal.opaques.Ascii`, de onde o tipo é exportado, e documentados ali.
+
 @ 0 16 0 06b8dd34bf32bdd505496eee3b806840
 +           O companheiro do tipo opaco `Ascii`, exportado com ele para o pacote `gossamer`.
++       entry .Builder   o `Builder` para `Ascii`, que acumula bytes
++         detail
++             Cada `Char` acrescentado é truncado para o seu byte baixo; um `Ascii` acrescentado contribui
++             com os seus bytes. A instância `Textual` de `Ascii` o usa para toda operação de construção.
++         entry #put   acrescenta um caractere como um byte
++         entry #length   o número de bytes acrescentados até agora
 +       entry .apply   envolve um `Data` como `Ascii`, sem verificar os seus bytes
 +       entry .showable   mostra um `Ascii` como o texto que os seus bytes codificam
 +       entry .inspectable   inspeciona um `Ascii` como `ascii"…"`, com os caracteres escapados como os de um literal de texto

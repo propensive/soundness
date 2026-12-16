@@ -1,31 +1,38 @@
 jiku 2 language
 
-!       Not for direct use: the `Quotable` givens which let kaleidoscope's `r"…"` macro splice a
-!       `Motif` (as a `Motif.staged` call), a `Motif.Program`, each `Motif.Program.Op` and each
-!       `Motif.Node.Anchor` into the extractor it emits, and `matcher`, which compiles a program
-!       by subset construction to the `Fsa` a captureless literal uses.
-!   entry .anchor   `Motif.Node.Anchor is Quotable`
-!   entry .op   `Program.Op is Quotable`
-!   entry .program   `Program is Quotable`: the ops as an array literal
-!   entry .motif   `Motif is Quotable`: a `Motif.staged(pattern, captures, program)` call, cached by pattern
-!   entry .maxStates   the cap on a generated automaton: 512 states, above which `.matcher` declines
-!   entry .matcher   generates an `Fsa` expression for a program, or `Unset`
-!       Subset construction to a dense table over the alphabet's equivalence classes, with a
-!       direct-indexed class map for ASCII and a binary search above; `Unset` for a program
-!       with a word or line boundary, or one whose state count exceeds `.maxStates`.
+@ 0 20 0 1a257ab969ee65d11bdc6c4c7adb203b
++       Co jest odrzucane i dlaczego: odwołanie wsteczne `\1` lub `\k<name>` (`Backreference`),
++       asercje otoczenia `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), zaborcze `*+`
++       (`PossessiveQuantifier`), grupa atomowa `(?>…)` (`AtomicGroup`), litera flagi inna niż
++       `i`, `m`, `s`, `U` (`Flag`), liczba powtórzeń powyżej 1000 (`RepetitionTooLarge`),
++       poprzedzenie ukośnikiem litery bez znaczenia (`InvalidEscape`) oraz błędy strukturalne:
++       niezamknięta grupa, klasa lub powtórzenie, zabłąkany `)`, puste `[]` lub odwrócone
++       `[z-a]`. `{`, po którym nie następuje cyfra, jest literałem, tak jak czyta go RE2, więc
++       `a{x}` dopasowuje te cztery znaki.
++   entry .apply   `Motif(text)`: to samo co `.parse`
++   entry .staged   odbudowuje motyw skompilowany w czasie kompilacji, co najwyżej raz na wzorzec
++       `Motif.staged(pattern, captures, program)` to to, do czego rozwija się etapowany motyw: program
++       jest przekazywany przez nazwę i materializowany dopiero przy pierwszym wywołaniu dla danego wzorca,
++       a potem podawany z pamięci podręcznej kluczowanej tekstem wzorca. `case r"…" =>` pod
++       `regexBackends.re2` konstruuje swój ekstraktor przy każdym dopasowaniu, więc bez pamięci podręcznej
++       etapowane tablice byłyby odbudowywane za każdym razem. `node` etapowanego motywu to `Node.Empty`.
++   entry .quotable   `Motif is Quotable`: wywołanie `Motif.staged(pattern, captures, program)`, buforowane według wzorca
++   entry .maxRepetition   największa liczba, jaką może podać kwantyfikator `{n,m}`: 1000, tak jak ustala RE2
++       Ograniczone powtórzenia kompilują się przez rozwinięcie, więc limit ogranicza rozmiar
++       programu; przekroczenie go to `Motif.Error.Reason.RepetitionTooLarge`.
++   entry .Node   strukturalna postać sparsowanego wzorca
+
+@ 0 1 0 05508330437cf8b71ad04456e445ab86
++ entry .internal   generator statycznych dopasowywaczy, który kompiluje program do `Fsa` podczas kompilacji kodu
+
 @ 0 10 0 04c8aba91dd5abd81bf4983fd280e426
-+       Nie do bezpośredniego użytku: givens `Quotable`, które pozwalają makru `r"…"` z
-+       kaleidoscope wkleić `Motif` (jako wywołanie `Motif.staged`), `Motif.Program`, każde
-+       `Motif.Program.Op` i każde `Motif.Node.Anchor` do emitowanego ekstraktora, oraz
-+       `matcher`, który kompiluje program przez konstrukcję podzbiorów do `Fsa` używanego przez
-+       literał bez przechwyceń.
-+   entry .anchor   `Motif.Node.Anchor is Quotable`
-+   entry .op   `Program.Op is Quotable`
-+   entry .program   `Program is Quotable`: operacje jako literał tablicowy
-+   entry .motif   `Motif is Quotable`: wywołanie `Motif.staged(pattern, captures, program)`, buforowane według wzorca
++       Nie do bezpośredniego użytku: `matcher`, który kompiluje program przez konstrukcję
++       podzbiorów do `Fsa` używanego przez literał bez przechwyceń. Instancje `Quotable`,
++       które pozwalają makru `r"…"` z kaleidoscope wkleić `Motif` do emitowanego
++       ekstraktora, znajdują się w obiektach towarzyszących: `Motif.quotable` oraz te,
++       które wyprowadzają `Motif.Program`, `Motif.Program.Op` i `Motif.Node.Anchor`.
 +   entry .maxStates   limit wygenerowanego automatu: 512 stanów, powyżej których `.matcher` rezygnuje
 +   entry .matcher   generuje wyrażenie `Fsa` dla programu lub `Unset`
-+       Konstrukcja podzbiorów do gęstej tablicy na klasach równoważności alfabetu, z
-+       bezpośrednio indeksowaną mapą klas dla ASCII i wyszukiwaniem binarnym powyżej; `Unset`
-+       dla programu z granicą słowa lub wiersza albo takiego, którego liczba stanów
-+       przekracza `.maxStates`.
++       Konstrukcja podzbiorów do gęstej tablicy na klasach równoważności alfabetu, z bezpośrednio
++       indeksowaną mapą klas dla ASCII i wyszukiwaniem binarnym powyżej; `Unset` dla programu z
++       granicą słowa lub wiersza albo takiego, którego liczba stanów przekracza `.maxStates`.

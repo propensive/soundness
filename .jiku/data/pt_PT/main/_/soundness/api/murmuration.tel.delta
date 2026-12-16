@@ -1,0 +1,22 @@
+jiku 2 language
+
+@ 0 5 0 17fa014cb96813850e114c2f4af9fd2d
++       que as operações produzem capturam a lambda de quem chama. Todas as instâncias esgotam-no
++       imediatamente, de modo que nada escapa. Uma `Chain` não tem instância: uma reconstruída de
++       forma preguiçosa reteria o iterador, e qualquer lambda que ele guarde, o que um `Result` fixo
++       não consegue exprimir, por isso as operações de transformação de uma chain são membros de
++       `Chain`. Uma instância própria esgota o iterador num builder, como o que `List.build` fornece:
+
+@ 0 6 0 123c3858328dab540eead72bcdcb6d49
++       Estendido pelas instâncias de `List`, `Sequence`, `IndexedSeq`, array congelado, `Ledger`
++       e (para um `Ledger` ou uma `List`) `Map`, e não por `.set` nem por `.map`. Uma operação
++       que exige `self is Reshapable.Stable by e to r` fica, com isso, indisponível num recetor
++       não ordenado, e é assim que `Set(3, 1, 2).sort` deixa de compilar em vez de devolver um
++       conjunto em nenhuma ordem particular. O nome diz respeito a uma *forma* que mantém a ordem,
++       e não a um algoritmo de ordenação estável; para este último, veja `SortAlgorithm`.
+
+@ 0 1 0 1d06d79f4103381712710fabbbd4933d
++       são pares continuam a ser um `Map`. Não é `Stable`; uma reconstrução estável a partir de pares recai no `mapToLedger` de `.Fallback`.
+
+@ 0 1 0 06632ef2b5b7c76a0743d41032b917db
++       um laço de `#next` ou num casamento de `#pull`.

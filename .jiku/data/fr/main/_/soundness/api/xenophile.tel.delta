@@ -416,20 +416,20 @@ jiku 2 language
 +         d'une compilation.
 
 @ 0 8 0 1e003241e8f973d1020836a02124be26
-+       Les types sont associés au modèle étranger tels que Kotlin les nomme : une classe par son
-+       nom pleinement qualifié, une application générique via `Applied`, un `T?` nullable comme
-+       l'union avec `"null"`, et une référence à un paramètre de type comme `#<id>`, que
-+       `Facade` résout par rapport aux arguments de type du receveur. Une classe sans
-+       métadonnées Kotlin — le JDK, `android.jar`, toute bibliothèque Java simple — se replie
-+       sur le même modèle construit par réflexion sur ses méthodes, champs et constructeurs
-+       publics, les primitives de Java et `String` étant lues sous leurs noms Kotlin ; Java ne
-+       déclare aucune nullabilité, si bien que tout type référence se lit comme défini.
++         Les types sont associés au modèle étranger tels que Kotlin les nomme : une classe par son
++         nom pleinement qualifié, une application générique via `Applied`, un `T?` nullable comme
++         l'union avec `"null"`, et une référence à un paramètre de type comme `#<id>`, que
++         `Facade` résout par rapport aux arguments de type du receveur. Une classe sans
++         métadonnées Kotlin — le JDK, `android.jar`, toute bibliothèque Java simple — se replie
++         sur le même modèle construit par réflexion sur ses méthodes, champs et constructeurs
++         publics, les primitives de Java et `String` étant lues sous leurs noms Kotlin ; Java ne
++         déclare aucune nullabilité, si bien que tout type référence se lit comme défini.
 
 @ 0 49 0 17e8916090365c4306e99b46dfd6123a
-+         À côté des prototypes neutres, le dialecte tient une table annexe de l'identité JVM de
-+         chaque membre (`JvmMember`) à partir de laquelle les materializers `Kotlin.Invoke` et
-+         `Kotlin.Facade` émettent des appels directs ; ces recherches sont internes à la
-+         bibliothèque.
++           À côté des prototypes neutres, le dialecte tient une table annexe de l'identité JVM de
++           chaque membre (`JvmMember`) à partir de laquelle les materializers `Kotlin.Invoke` et
++           `Kotlin.Facade` émettent des appels directs ; ces recherches sont internes à la
++           bibliothèque.
 +     refer xenophile.Kotlin
 +     refer xenophile.Facade
 +     entry .parse
@@ -803,9 +803,18 @@ jiku 2 language
 +           pas. Lève une `Wit.Error` si la source ne peut pas être lue ; un appelant qui tolère un
 +           fichier non analysable écrit donc `safely(Wit.Dialect.worlds(source))`.
 
-% 2 3 0 11c6bbb0b046a9c919dbb529ef70f122
+@ 2 3 0 11c6bbb0b046a9c919dbb529ef70f122
++           ```scala
++           import soundness.*
++           import strategies.throwUnsafely
 
-% 0 6 0 0e5b7f13b56f8a6c1932ea7e0c9435cf
+@ 0 6 0 0e5b7f13b56f8a6c1932ea7e0c9435cf
++           val source = t"""package test:demo@1.0.0;
++             world service {
++               import wasi:io/streams@0.2.0;
++               import helper;
++               export wasi:http/incoming-handler@0.2.0;
++             }"""
 
 @ 0 11 0 0b996e7e9612e1281282e4137b2cd30a
 +           Wit.Dialect.worlds(source).at(t"service").let(_.imports)

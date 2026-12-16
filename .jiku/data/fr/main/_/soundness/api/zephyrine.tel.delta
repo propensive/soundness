@@ -75,6 +75,14 @@ jiku 2 language
 @ 0 1 0 165b8c1120e025cc11a4709862b033e9
 +         Exige un `Cursor.Held`, comme `#grab`.
 
+@ 0 6 0 189400afd5586a28143f4b76caa3da94
++   detail
++       Un `Int` opaque, exporté depuis `internal` : un octet non signé (`0..255`), le code d'un caractère, ou la
++       sentinelle `Datum.End` (`-1`) pour un curseur épuisé — le seul datum qui ne puisse pas être dérivé d'un
++       octet ou d'un caractère. Il est distinct d'un `Int` brut afin que l'arithmétique ou la confusion entre
++       octet et caractère ne puissent pas se produire silencieusement ; c'est un sous-type d'`Int` : la
++       comparaison avec un `Byte` ou un `Char` est donc celle des entiers, et se compile en un seul `int == int`.
+
 @ 0 6 0 06775a759307618d173ce22d67fbf5c2
 +   detail
 +       `Json is Positionable by JsonPointer to Json.Ast.Position`, par exemple : `Operand` est le

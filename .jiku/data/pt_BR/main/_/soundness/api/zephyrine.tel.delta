@@ -86,6 +86,13 @@ jiku 2 language
 +       depois o payload de um quadro WebSocket, chegando um byte por chunk). Se o stream
 +       terminar antes, produz `otherwise`.
 
+@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
++       Um `Int` opaco, exportado de `internal`: um byte sem sinal (`0..255`), o código de um
++       char ou a sentinela `Datum.End` (`-1`) para um cursor esgotado — o único datum que não pode ser
++       derivado de um byte ou de um char. É distinto de um `Int` bruto para que aritmética ou confusão
++       entre byte e char não possam acontecer silenciosamente; é um subtipo de `Int`, de modo que a
++       comparação com um `Byte` ou um `Char` é a dos próprios inteiros, e compila para um único `int == int`.
+
 @ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
 +       `Json is Positionable by JsonPointer to Json.Ast.Position`, por exemplo: `Operand` é o
 +       tipo de caminho, e `Result`, o `Parse.Format.Position` concreto. As extensões uniformes `locate`
@@ -141,8 +148,6 @@ jiku 2 language
 +       Na JVM é `java.lang.foreign.MemorySegment`. Em Scala.js e Scala Native não existe esse tipo, e
 +       ele não tem valores.
 
-% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
-
 @ 0 1 0 1e41e63f1f5da1b2110f380520d96945
 +   entry .Source   uma origem de streams rematerializável: cada pull cria um endpoint novo e exclusivo sobre o mesmo conteúdo
 
@@ -174,3 +179,16 @@ jiku 2 language
 
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   um stream novo sobre o conteúdo, lançando `Truncation.Error` se ele for cortado antes do fim
+
+@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
++       Não é para uso direto: `Credit` e `Datum` são exportados daqui para o pacote
++       `zephyrine`, e `consume` é a macro por trás de `Cursor#consume`.
++   entry .Credit   o tipo de demanda; veja `zephyrine.Credit`
++     entry .apply   um crédito de `count` elementos
++     entry .count   o número de elementos que o crédito concede, como um `Long`
++   entry .Datum   o tipo do elemento espiado; veja `zephyrine.Datum`
++     entry .End   a sentinela de um cursor esgotado
++     entry .apply   eleva um byte sem sinal, ou um char, a um `Datum`
++     entry .asInt   o `Int` subjacente; onde quer que ele vaze, a distinção se perde
++     entry .isEnd   se o cursor que produziu este datum estava esgotado
++   entry .consume   a macro por trás de `Cursor#consume`: um `next()` e uma comparação por caractere do literal

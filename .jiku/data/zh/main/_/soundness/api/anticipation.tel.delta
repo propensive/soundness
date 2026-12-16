@@ -39,26 +39,6 @@ jiku 2 language
 +   entry #put   追加一个字符
 +   entry #length   到目前为止追加的字符数
 
-!         The opaque type `Text <: Matchable & caps.Pure`, a `String` at runtime. Its
-!         companion holds the instances which make it a first-class text type.
-!     entry .apply   makes `Text` from a `String`, an array of characters or an array of ASCII bytes
-!         Bytes are decoded as US-ASCII; for another charset use a decoder.
-!     entry .s   the `Text` as a `String`: `text.s`
-!     entry .zeroic   the empty text as `Text`'s zero
-!     entry .concatenable   `text+text`, concatenating two `Text`s
-!     entry .addableString   `text+string`, appending a `String` to a `Text`
-!     entry .multiplicable   `text*n`, repeating a `Text` `n` times; a negative count gives the empty text
-!     entry .fromString   lets a `@main` method take `Text` parameters from the command line
-!     entry .traversable   traverses a `Text` as its `Char`s
-!     entry .reshapable   rebuilds a `Text` from a traversal of `Char`s
-!     entry .inclusive   whether a `Text` contains a `Char`
-!     entry .convertible   collects any traversal of `Char`s into a `Text`
-!     entry .reversible   reverses a `Text`, keeping surrogate pairs intact
-!     entry .conversion   converts a `String` to `Text` wherever a `Text` is expected
-!     entry .canEqual   permits `==` between two `Text`s under strict equality
-!     entry .canEqual2   permits `==` between a `String` and a `Text` under strict equality
-!     entry .canEqual3   permits `==` between a `Text` and a `String` under strict equality
-!     entry .typeable   lets a pattern `case text: Text` match any `String`
 @ 0 17 0 027b0034a788f5710fd8dd308da0b345
 +         不透明类型 `Text <: Matchable & caps.Pure`，运行时是 `String`。
 +         其伴生对象包含使它成为一等文本类型的实例。
@@ -76,7 +56,4 @@ jiku 2 language
 +     entry .convertible   将任意 `Char` 的遍历收集为 `Text`
 +     entry .reversible   反转 `Text`，保持代理对完整
 +     entry .conversion   在需要 `Text` 的任何地方将 `String` 转换为 `Text`
-+     entry .canEqual   在严格相等下允许两个 `Text` 之间使用 `==`
-+     entry .canEqual2   在严格相等下允许 `String` 与 `Text` 之间使用 `==`
-+     entry .canEqual3   在严格相等下允许 `Text` 与 `String` 之间使用 `==`
 +     entry .typeable   使模式 `case text: Text` 能匹配任何 `String`

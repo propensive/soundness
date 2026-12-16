@@ -16,9 +16,7 @@ jiku 2 language
 +       zbiorczego) lub `Temperature(303.15)`, i wyświetla na tej skali `Temperature.Scale`,
 +       którą zaimportowano z `temperatureScales`:
 
-!   refer quantitative.Temperature.Scale
-@ 0 1 0 06ee670aaa26965709e3b0ebe3791684
-+   refer quantitative.Temperature.Scale
+% 0 1 0 06ee670aaa26965709e3b0ebe3791684
 
 @ 0 6 0 018a20cee47043801730090664b42ea3
 +       Symbol `°R`; jeden kelwin to 1,8 stopnia Rankine'a (`.ratio`). Tak jak kelwin jest
@@ -34,35 +32,77 @@ jiku 2 language
 +       importuje się po nazwie. Ta sama temperatura odczytuje się inaczej na każdej z nich, bez
 +       ręcznie pisanego przeliczenia:
 
-!         The companion of the opaque type `Temperature`, exported with it to the `quantitative`
-!         package.
-!     entry .apply   `Temperature(kelvins)`: a temperature from its reading in kelvins
-!     entry .showable   renders a temperature on the `Temperature.Scale` in scope: `30.0 °C`
-!         Needs a `Temperature.Scale` given — one of the `temperatureScales` — and a `Decimalizer`;
-!         writes the reading on that scale followed by its suffix.
-!     entry .zeroic   `zero[Temperature]`: absolute zero
-!     entry .addable   `temperature + kelvins`: raises a temperature by a `Quantity[Kelvins[1]]`
-!     entry .addable2   `temperature + rankines`: raises a temperature by a `Quantity[Rankines[1]]`
-!     entry .subtractable   `temperature - kelvins`: lowers a temperature by a `Quantity[Kelvins[1]]`
-!     entry .subtractable2   `temperature - rankines`: lowers a temperature by a `Quantity[Rankines[1]]`
-!     entry .subtractable3   `temperature - temperature`: the difference, a `Quantity[Kelvins[1]]`
-!   entry .kelvin   a temperature's reading in kelvins
-!       `Celsius(30).kelvin` is 303.15: the stored value.
-!   entry .celsius   a temperature's reading in degrees Celsius: the kelvins less 273.15
-!   entry .fahrenheit   a temperature's reading in degrees Fahrenheit
-!   entry .rankine   a temperature's reading in degrees Rankine: the kelvins times nine fifths
-!   entry .underlying   the `Double` a quantity wraps, as a method
-!       `quantity.underlying` is the bare number with the units forgotten, which the macros use
-!       to build arithmetic; `value` is the inline form.
-!   entry .value   the `Double` a quantity wraps, inline
-!       `(5*Metre).value` is 5.0, with no unit; the only way to get the number out. Inline, so
-!       it costs nothing.
-!   entry .amount   `quantity.amount[name]`: the physical name of a quantity's measure, as a macro
-!       As `Amount[units]`: the name from the `Amount` givens, or a compile error, _the name of
-!       this amount is not known_.
+@ 0 54 0 19f36d4151cf10e50acc03f9160e1edc
++     entry .unitsMap   odwzorowanie symboli na potęgi dla miary, `Quantity.unitsMap[units]`
++         `Map[Text, Int]` symboli jednostek miary i ich potęg, obliczana w czasie kompilacji z
++         givenów `Designation`; `expressUnits` przedstawia ją jako tekst.
++     entry .expressUnits   przedstawia odwzorowanie symboli na potęgi jako `m·s¯²`
++         Łączy symbole znakiem `·`, zapisując potęgę inną niż `1` cyframi w indeksie górnym, z
++         `¯` jako znakiem minusa.
++     entry .dimension   fizyczna nazwa miary: `velocity`, `area`, `chemical potential`
++         `Quantity.dimension[units]` to `Optional[Text]`, `Unset`, gdy żaden given `Amount` nie
++         nazywa danej kombinacji wymiarów. Makro, które wyszukuje wymiarowość miary wśród givenów
++         `Amount`, więc własny wymiar nazywa się, deklarując taki given.
++         `quantity.dimension` na instancji to rozszerzenie `internal2.Protoquantity#dimension`.
++     entry .zeroic   `zero[Quantity[units]]`: zerowa wielkość w dowolnych jednostkach
++     entry .underlying   given `Underlying`, który pozwala wielkości zastępować `Double`
++         Oznacza `Quantity[units]` jako `Double` od spodu, na potrzeby API, które przyjmują
++         wszystko o takiej reprezentacji.
++     entry .numeric   `Numeric[Quantity[units]]` z biblioteki standardowej, dla kodu napisanego pod nią
++     entry .addable   `+` między wielkościami jednego wymiaru, z przeliczeniem na jednostkę główną
++         Given transparent inline, rozwijany przez makro, które sprawdza wymiary i oblicza typ
++         wyniku: `2*Metre + 2*Foot` i `2*Foot + 2*Metre` to oba 2,61 m, a stopa jest przeliczana
++         na jednostkę SI. Dwa różne wymiary to błąd kompilacji, który nazywa oba słowami.
++         `quantityAddOp` to ta sama operacja jako `AddOp`, postać, którą `+` z symbolism rozwija
++         do jednej instrukcji `dadd`.
++     entry .subtractable   `-` między wielkościami jednego wymiaru, z przeliczeniem na jednostkę główną
++         Jak `.addable`, dla odejmowania: `2*Metre - 2*Foot` to 1,39 m. `quantitySubOp` to jego
++         postać `SubOp`.
++     entry .multiplicable   `*` między dwiema wielkościami: jednostki się mnożą albo skracają do `Double`
++         Given transparent inline: `2*Second*3*Metre` to `Quantity[Metres[1] & Seconds[1]]`, a
++         każdy wymiar, który obie strony mierzą w różnych jednostkach, jest najpierw przeliczany
++         na jednostkę główną, więc `2*Metre*3*Foot` to 1,83 m². Gdy wszystkie potęgi się skracają,
++         wynikiem jest zwykły `Double`. Od `multiplicable2` do `multiplicable5` to
++         `quantity*Double`, `Double*quantity`, `Int*quantity` i `quantity*Int`, każdy jako
++         `Quantity` w tych samych jednostkach, a `quantityMulOp` to postać `MulOp`.
++     entry .multiplicable2   `quantity*Double`, wielkość w tych samych jednostkach
++     entry .multiplicable3   `Double*quantity`, wielkość w tych samych jednostkach
++     entry .multiplicable4   `Int*quantity`, wielkość w tych samych jednostkach
++     entry .multiplicable5   `quantity*Int`, wielkość w tych samych jednostkach
++     entry .divisible   `/` między dwiema wielkościami: jednostki się dzielą albo skracają do `Double`
++         Jak `.multiplicable`, z odejmowaniem potęg: `(2*Metre*Metre)/(3*Foot)` to 2,19 m, a
++         `(20*Metre*Second)/(Metre*Second)` to `Double` 20.0. `divisible2` i `divisible3` dzielą
++         `Double` lub `Int` przez wielkość, odwracając jej jednostki; `divisibleDouble` i
++         `divisibleInt` dzielą wielkość przez zwykłą liczbę; `quantityDivOp` to postać `DivOp`.
++     entry .divisible2   `Double/quantity`, z odwróconymi jednostkami wielkości
++     entry .divisible3   `Int/quantity`, z odwróconymi jednostkami wielkości
++     entry .divisibleDouble   `quantity/Double`, wielkość w tych samych jednostkach
++     entry .divisibleInt   `quantity/Int`, wielkość w tych samych jednostkach
++     entry .negatable   jednoargumentowy `-` dla wielkości, wielkość w tych samych jednostkach
++         Rozwija się do pojedynczej instrukcji `dneg`.
++     entry .squareRoot   `Rootable[2]`: pierwiastek kwadratowy z wielkości, połowiący każdą potęgę
++         Given transparent inline stojący za `sqrt`; błąd kompilacji, _only quantities with units
++         in even powers can have square roots calculated_, gdy któraś potęga jest nieparzysta.
++     entry .cubeRoot   `Rootable[3]`: pierwiastek sześcienny z wielkości, dzielący każdą potęgę przez trzy
++     entry .commensurable   `<`, `>`, `<=`, `>=` między wielkościami jednego wymiaru, z przeliczaniem jak w arytmetyce
++         `6*Foot < 2*Metre` i `9*Foot*Foot < Metre*Metre` są oba prawdziwe. Porównanie dwóch
++         różnych wymiarów albo dwóch potęg jednego wymiaru to błąd kompilacji, który nazywa oba:
+
 @ 0 38 0 03a839b49473def51acd693ad486b4dd
 +         Obiekt towarzyszący typu nieprzezroczystego `Temperature`, eksportowany razem z nim do
 +         pakietu `quantitative`.
++     entry .Scale   skala, na której odczytuje się `Temperature`: jej sufiks i odczyt
++       detail
++           Trait, który implementują cztery skale – `Celsius`, `Fahrenheit`, `Rankine` i skala
++           Kelvina dana w `temperatureScales` – oraz given, którego `Temperature.showable`
++           potrzebuje w zasięgu: `suffix` zapisuje się po odczycie (`°C`), `reading(temperature)` to
++           odczyt temperatury *na tej skali* (`Celsius.reading(Celsius(30))` to 30.0),
++           a `unapply` pozwala użyć skali jako ekstraktora, `case Celsius(reading) =>`. Każdy obiekt
++           skali ma też `apply`, tworzące `Temperature` z odczytu na tej skali.
++       refer quantitative.temperatureScales
++       entry #suffix   tekst zapisywany po odczycie: `K`, `°C`, `°F`, `°R`
++       entry #reading   odczyt temperatury na tej skali, jako `Double`
++       entry #unapply   wyodrębnia odczyt na tej skali: `case Celsius(degrees) =>`
 +     entry .apply   `Temperature(kelvins)`: temperatura z jej odczytu w kelwinach
 +     entry .showable   przedstawia temperaturę w `Temperature.Scale` będącej w zasięgu: `30.0 °C`
 +         Wymaga givena `Temperature.Scale` – jednej z `temperatureScales` – oraz `Decimalizer`;

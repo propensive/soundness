@@ -46,6 +46,39 @@ jiku 2 language
 +       パーサーが推論した要素は、それを促したトークンの位置から始まり、属性の位置を持たない。
 +   entry .Provenance   `Document[Html]` のメタデータ：パースに使った DOM と、その位置のインデックス
 
+@ 0 4 0 144bbd462f0981590ef35b3e5ee77c0a
++       二つの `Html.Element` は、その属性がどの順序で書かれていても等しい。
++       反復（`keys`、`iterator`、`each`、`to[List]`、
++       `toMap`）は文書の順序で行われる。`Attributes` は、
++       開始タグに現れるのと同じように、`html{class="a", hidden}` として表示される。
+
+@ 0 25 0 121832ae317a10f21d0fc9aa5b7432af
++         キーとオプショナルな値を交互に並べた凍結済み配列の上の不透明型であり、
++         そのコンストラクター、given、拡張メソッドを含む。
++         詳しい説明は `honeycomb` パッケージの下のページにある。
++     entry .empty   属性がない
++     entry .inspectable   属性を `html{class="a", hidden}` として描画する
++     entry .traversable   文書の順序で並んだ組。したがって `attributes.to[List]` に変換は要らない
++     entry .apply   `Attributes(pairs*)` は組から構築し、`attributes(key)` は値または `Unset` である
++         コンストラクターは組の順序を保つ。存在の有無だけを表す属性では、
++         組の値は `Unset` である。参照は、キーがない場合にも、
++         キーがあって値がない場合にも `Unset` を返す。両者は `contains` で区別する。
++     entry .from   `Map[Text, Optional[Text]]` から、マップの反復順序で構築する
++     entry .countable   `Countable` の given：`attributes.size` は属性の数、`attributes.nil` は属性が一つもないかどうか
++     entry .contains   キーがあるかどうか。値の有無は問わない
++     entry .keys   文書の順序で並んだキーの `Iterator`
++     entry .iterator   文書の順序で並んだ `(key, value)` の組の `Iterator`
++     entry .toMap   属性を `Map[Text, Optional[Text]]` として返す。このマップは文書の順序で反復する
++     entry .removed   あるキーを除いた属性。キーがなければ同じ値である
++     entry .-   `attributes - key`。`removed` と同じである
++     entry .--   複数のキーをそれぞれ除いた属性
++     entry .updated   あるキーに値を設定した属性。キーがあればその場で置き換え、なければ末尾に追加する
++         値は `Optional` である。`updated(t"disabled", Unset)` は存在の有無だけを表す属性を設定する。
++     entry .++   属性を、別の `Attributes` または `Map` とマージしたもの。右側が優先する
++         左側のキーは位置を保ち、両方にあるキーには右側の値が入る。
++         右側の新しいキーは、右側の順序でその後に続く。
++     entry .showAttributes   デバッグ用の描画 `Attributes(class -> a, hidden -> Unset)` を `String` として返す
+
 @ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
 +     entry .Capture   `<input type="file">` の `capture` の値：`Environment` または `User`
 

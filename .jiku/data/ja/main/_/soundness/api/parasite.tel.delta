@@ -80,23 +80,14 @@ jiku 2 language
 +         コストは、タスクが自分自身のスレッドを持たないこと（スレッドローカルはキャリアが実行するタスクをまたいで残り、スレッドダンプには、`Monitor#stack` がタスクを示すところでキャリアが表示される）と、あるタスクで設定されたスレッドのコンテキストクラスローダーが次のタスクに見えることがあることである。したがって、クラスやリソースをロードするコードは、スレッドのものではなく既知のクラスローダーから始めるべきである。
 +         タスクの `Thread.currentThread` は、その実行中は安定している。
 
-!         Subclasses supply `spawn` (how a carrier thread is started) and may override
-!         `idleLimit`; `Supervisor.Pooled` is the instance for each platform.
-!     refer parasite.Supervisor.Pooled
-!     refer parasite.threads
-!     entry #active   the number of carriers currently running a task
-!         A pool at rest has none; one which does not return to that state has a task that never
-!         finished.
-!     entry #idling   the number of carriers parked waiting for a task
-!     entry #fork   hands the block to an idle carrier, or starts a new one
-!     entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
-!     entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
 @ 0 11 0 10f63996fd161bd40f46c789c7f6346c
-+         サブクラスは `spawn`（キャリアスレッドの開始方法）を与え、`idleLimit` をオーバーライドできる。`Supervisor.Pooled` は各プラットフォームのためのインスタンスである。
-+     refer parasite.Supervisor.Pooled
++         サブクラスは `spawn`（キャリアスレッドの開始方法）を与え、`idleLimit` をオーバーライドできる。
++         `Supervisor.Pooled` は各プラットフォームのためのインスタンスである。
++     refer parasite.PlatformSupervisors#Pooled
 +     refer parasite.threads
 +     entry #active   現在タスクを実行しているキャリアの数
-+         休止しているプールでは零である。その状態に戻らないプールには、終わらなかったタスクがある。
++         休止しているプールでは零である。
++         その状態に戻らないプールには、終わらなかったタスクがある。
 +     entry #idling   タスクを待ってパークしているキャリアの数
 +     entry #fork   ブロックをアイドル状態のキャリアに渡すか、新しいキャリアを開始する
 +     entry #strand   呼び出し側がキャリアならそのキャリアのストランド、そうでなければ現在のスレッドのストランド
@@ -113,11 +104,39 @@ jiku 2 language
 
 % 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
 
-@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
-+ entry .ThreadSupervisor   JVM と Native のすべてのスーパーバイザーが共有する、スレッドに基づく中断の基本操作
-+     `strand()` が現在の `Thread` を `Strand.Threaded` として包んだものであり、`park` が `LockSupport.park` と `parkNanos` であり、`interrupted()` が `Thread.interrupted()` であり、`sleep` が期限まで繰り返しパークする `Supervisor` である。繰り返すのは、`parkNanos` が早く、偽の理由で、または先の `unpark` が残した許可によって返ることがあるからで、スレッドが割り込まれたときにだけ早く止まる。
-+     サブクラスに残されるのは `name` と `fork` だけである。
-+     `soundness` アンブレラにはエクスポートされない。スレッドに基づく独自のスーパーバイザーは `parasite.ThreadSupervisor` を継承する。
+@ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
++ entry .PlatformSupervisors   プラットフォームによって異なるスーパーバイザー。`Supervisor` のコンパニオンに混ぜ込まれる
++   hidden
+
+@ 0 5 0 147f651c6e5d96cc08e7dadf1100ca2a
++       名前では参照されない。`object Supervisor` がこのトレイトを継承するので、
++       その三つのオブジェクトはどのプラットフォームでも `Supervisor.Virtual`、`Supervisor.Adaptive`、`Supervisor.Pooled`
++       である。JVM のものはそれらを Loom の仮想スレッドの上で宣言する。Scala Native には Loom がないので、
++       同じ名前のオブジェクトを持ちプラットフォームスレッドをフォークする双子をコンパイルする。
++   refer parasite.Supervisor
+
+@ 0 21 0 1a3329b3fce666c70e0f970f1f6dfe03
++   entry #Virtual   各タスクを仮想スレッド（JVM）またはプラットフォームスレッド（Native）で実行する
++       JVM では、`fork` は `Thread.ofVirtual().start(…)` である。これは大量に生成できるほど安価な
++       Loom の仮想スレッドで、Java 21 が必要であり、それより古い JVM では実行時に
++       `UnsupportedOperationException` で失敗する。Loom のない Scala Native では、
++       このオブジェクトは同じ名前で存在してプラットフォームスレッドをフォークするので、
++       `threads.virtualThreads` 向けに書かれたコードはソース互換である。
++       求められているのは安価な並行性であり、利用できる最も安価なもので応えられる。名前は `virtual` である。
++   entry #Adaptive   JVM が持てば仮想スレッド、そうでなければプラットフォームスレッド
++       JVM では、何もしない仮想スレッドで一度だけ探査し、以後はそれが成功すれば `Supervisor.Virtual`
++       を通して、`UnsupportedOperationException` を投げれば `Supervisor.Platform`
++       を通してフォークする。キャッシュされるのはその決定的な結果だけなので、
++       一時的な失敗がプロセスをプラットフォームスレッドに固定することはない。JVM を指定できないアプリケーションが、
++       `threads.adaptiveThreads` を通して使うべきものである。Scala Native では、Loom 以前の JVM
++       とまったく同じようにプラットフォームスレッドをフォークする。名前は `adaptive` である。
++   entry #Pooled   再利用可能なキャリアスレッドのプールでタスクを実行する
++       `threads.pooledThreads` で選ばれる `Supervisor.Pooling` のインスタンスである。
++       JVM ではキャリアは仮想スレッドなので、
++       キャリアをブロックするタスクのコストはパークした仮想スレッド一つ分にすぎない。Scala Native
++       ではキャリアはプラットフォームスレッドであり、タスクがスレッドの開始より安くなるにはタスク間でスレッドを再利用するしかないので、
++       節約はさらに大きく、
++       ブロックするタスクは続行するまでプラットフォームスレッドを一つ占有する。名前は `pooled` である。
 
 @ 0 4 0 098497949e6ecc8a14f0794f99bd12d5
 +   entry .Eager   `Supervisor.Javascript` のもとで、フォーク時に完了まで実行されたタスクのストランド

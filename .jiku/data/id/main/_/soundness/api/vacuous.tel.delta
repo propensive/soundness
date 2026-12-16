@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 5 0 102a4d55a5a36e9c0d32f0c2e0acc0bc
++       Kombinator-kombinatornya — `or`, `let`, `lay`, `present`, `absent`, `mask`, `assume`,
++       `presume`, `option`, `javaOptional`, `letGiven`, `layGiven` — adalah ekstensi tingkat paket,
++       masing-masing dijaga oleh bukti `Optionality` bahwa tipe receiver adalah sebuah `Optional`;
++       `Optional.check[value]` melakukan pemeriksaan yang sama secara eksplisit. Objek ini memiliki
++       `.apply`, yang mengubah hasil Java yang dapat bernilai null menjadi `Optional`.
+
+@ 0 30 0 1ef274ea5be82ad01607a10752f9d98c
++ entry .Absence   objek yang memuat `Unset` dan given yang menyatakan bahwa ia adalah satu-satunya nilai tipenya
++   detail
++       `Unset` dan tipenya didefinisikan di sini, dalam komponen `vacuous.optional`, yang berada
++       di bawah bagian lain pustaka ini agar pustaka dengan dependensi yang lebih sedikit dapat
++       menyatakan bahwa sebuah nilai boleh tidak ada. Tidak ada yang merujuk ke `Absence`
++       berdasarkan nama: `Unset` diekspor di tingkat paket dan dari `Optional`, dan given
++       itu ditemukan tanpa impor, baik untuk `Optional[Int]` maupun untuk union yang ditulis
++       lengkap sebagai `Unset | Int`. `Absence` tidak diekspor ke payung `soundness`.
++   refer vacuous.Unset
++   refer vacuous.Optional
++   entry .Unset   satu-satunya nilai yang tidak ada; tipenya adalah `Unset` yang opaque
++       `Unset` adalah tipe opaque `Unset <: Matchable & caps.Pure` sekaligus satu-satunya
++       nilainya. Representasi dasarnya adalah `null`, sehingga nilai yang ada tidak pernah
++       di-box dan ketiadaan tidak memakan biaya, tetapi tipenya opaque: `Unset` bukan subtipe
++       `Null`, sehingga `nn` tidak menghapusnya dan `Unset | value` dinormalisasi secara dapat
++       diprediksi dalam resolusi given. Tipe ini murni, sehingga `Optional[value]` murni
++       setiap kali `value` murni. Nama ini diekspor di tingkat paket, dan dari `Optional`
++       sebagai `Optional.Unset`, sehingga `Unset` dapat dicapai hanya dengan
++       `import soundness.*`. Kompiler mencetak tipe ini sebagai `vacuous.Absence.Unset`.
++   entry .sole   `Unset is Discernible.Sole`: bukti bahwa `Unset` memiliki satu-satunya nilai
++       Sebuah `Optional` dibandingkan, dan di-hash, melalui instans `Discernible` dari tipenya yang
++       lain, dengan `Unset` hanya sama dengan dirinya sendiri; given inilah yang menyatakannya, baik
++       untuk `Optional[Int]` maupun untuk union yang ditulis lengkap sebagai `Unset | Int`.
++
++ entry .Unset   satu-satunya nilai yang tidak ada, diekspor dari `Absence.Unset`
++     Nilai yang dipegang setiap `Optional` ketika tidak ada, dan tipe dari nilai itu. Nilai ini
++     adalah `Absence.Unset`, diekspor di tingkat paket agar `Unset` terbaca seperti kata kunci.
++     Uji keberadaannya dengan `absent` dan `present`,
++     cocokkan dengan `case Unset =>`, dan konstruksi `Optional[Text]` yang tidak ada sebagai
++     `Unset` tanpa argumen tipe, karena `Unset` sesuai dengan setiap `Optional`.

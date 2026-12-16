@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 10 0 0001dca0cdd11c6f1b7b0b01d61d9b39
++     Esse reconhecimento é a terceira ideia. Uma operação é *dysasymptotic* quando o seu custo
++     cresce com dados fora do seu sujeito: `size` é gratuito em uma `Sequence`, mas é uma
++     travessia em uma `List`; `last` em uma `List` caminha até o fim dela; `at` em uma `List`
++     caminha a partir da cabeça; e `size` em uma `Chain` força o stream inteiro e pode nunca retornar.
++     Essas instâncias recebem um tipo marcador simples em uma posição `using` — `Dysasymptotic.LinearSize`,
++     `LinearEdit`, `LinearAccess`, `UnboundedSize`, `LinearScan` —, e um arquivo opta por eles importando
++     o given correspondente do pacote `dysasymptotics` *por nome* (`import dysasymptotics.linearSize`; um
++     import curinga não traz givens para o escopo), idealmente no bloco que aceita o custo, com um
++     comentário dizendo por que ele é aceitável. Todo reconhecimento pode ser buscado com grep, e `nil`
++     nunca é restrito. Um `.stdlib.length` que se esquiva da restrição esconde o custo; abra a restrição em vez disso.
+
+% 0 1 0 132eba1d1d0303f105891c4544b44726
+
+@ 0 15 0 0726ad8c53eab7a717e73f1747f58379
++         O tipo que `denominative.Span` exporta, com o seu objeto companheiro de construtores.
++         Cada construtor mascara os seus campos para as suas larguras, de modo que uma linha ou
++         coluna fora da faixa é truncada, e não rejeitada.
++     entry .Mode   quais campos um `Span` carrega: `Empty`, `Offset`, `Line`, `Lines` ou `Area`
++         Um enum, comparável com `==`. `Empty` é a ausência; `Offset` é um deslocamento de caracteres
++         e um comprimento; `Line`, uma linha, uma coluna e um comprimento; `Lines`, uma linha inicial
++         e uma contagem de linhas; `Area`, uma linha e coluna iniciais e uma linha e coluna finais.
++     entry .empty   o span que não registra posição alguma, com todos os bits zero
++     entry .offset   `Span.offset(start, length)`: `length` caracteres a partir do deslocamento `start`, para um código-fonte sem linhas
++     entry .line   `Span.line(line, column, length)`: `length` caracteres dentro de uma linha
++     entry .lines   `Span.lines(startLine, lineCount)`: uma sequência de linhas inteiras
++     entry .area   `Span.area(startLine, startColumn, endLine, endColumn)`: uma região que atravessa linhas
++         A linha final é armazenada como uma diferença a partir do início, de modo que uma linha
++         final antes do início é tratada como a linha inicial.
++   entry .Coextent   o token opaco de mesmo tamanho, representado pelo tamanho compartilhado
+
+@ 0 4 0 0ce1675cf7007df6108e1f10013b9a84
++       Existem instâncias para `Sequence` e o `IndexedSeq` da stdlib, sem restrição; para `List`
++       por trás de `dysasymptotics.linearAccess`, pois ela reconstrói o prefixo; e para o array
++       congelado, `Map` e `Ledger` por trás de `dysasymptotics.linearEdit`, pois toda edição copia
++       a coleção inteira.
+
+@ 0 8 0 10295d0542f8762d15f06f247eaefc78
++   entry #define   o valor com `result` em `index`
++   entry .sequence   uma `Sequence` com uma posição substituída; inalterada se o ordinal estiver fora da faixa
++   entry .frozenArray   um novo array congelado com uma posição substituída; precisa de `dysasymptotics.linearEdit`
++       Precisa de um `ClassTag` para o elemento. A cópia é nova, de modo que congelá-la não precisa de prova.
++   entry .list   uma `List` com uma posição substituída, reconstruindo o seu prefixo; precisa de `dysasymptotics.linearAccess`
++   entry .indexedSeq   um `IndexedSeq` da stdlib com uma posição substituída
++   entry .map   um `Map` com uma chave definida para um valor, acrescentada se ausente; precisa de `dysasymptotics.linearEdit`
++   entry .ledger   um `Ledger` com uma chave definida para um valor, uma chave nova por último; precisa de `dysasymptotics.linearEdit`
+
+@ 0 7 0 16f3393d4360e6d0006cac41bebf6e6b
++       O inverso de `define`, por trás de `xs.omit(index)` de rudiments. É uma classe de tipos
++       própria porque as formas encadeadas e sequenciais não podem oferecê-la honestamente:
++       remover uma posição desloca todos os índices posteriores, de modo que `List` e `Sequence`
++       não têm instância, e `omit` não compila sobre elas. O array congelado é a exceção, pois toda
++       edição dele copia o array inteiro de qualquer forma, de modo que remover uma posição custa o
++       mesmo que `define`; é restrito pelo mesmo `dysasymptotics.linearEdit`, como as instâncias de
++       `Map` e `Ledger`. Um ordinal fora da faixa, ou uma chave ausente, retorna o valor inalterado.
+
+@ 0 4 0 18f3c9b6a3c1ae5a0b1907904386f8a9
++   entry #omit   o valor sem o elemento em `index`
++   entry .frozenArray   um novo array congelado uma posição mais curto; precisa de `dysasymptotics.linearEdit` e de um `ClassTag`
++   entry .map   um `Map` sem uma chave; precisa de `dysasymptotics.linearEdit`
++   entry .ledger   um `Ledger` sem uma chave, mantida a ordem restante; precisa de `dysasymptotics.linearEdit`
+
+@ 0 3 0 0b6c107c7afb450210658f5f1e098024
++       Instâncias: `Sequence` (O(1) amortizado), `Text` e o `IndexedSeq` da stdlib, sem
++       restrição; `List` e o array congelado por trás de `dysasymptotics.linearEdit`, pois cada
++       um copia a sua estrutura inteira; e `Chain` por trás de `dysasymptotics.unboundedSize`.
+
+@ 0 8 0 10a735976da352f310efc5645b660277
++   entry #lead   o valor sem o seu último elemento
++   entry .sequence   uma `Sequence` sem o seu último elemento, em O(1) amortizado
++   entry .text   um `Text` sem o seu último `Char`
++   entry .indexedSeq   um `IndexedSeq` da stdlib sem o seu último elemento
++   entry .list   uma `List` sem o seu último elemento, copiando a sua espinha; precisa de `dysasymptotics.linearEdit`
++   entry .frozenArray   um novo array congelado uma posição mais curto; precisa de `dysasymptotics.linearEdit` e de um `ClassTag`
++       Um array vazio é truncado para um array vazio.
++   entry .chain   uma `Chain` sem o seu último elemento; precisa de `dysasymptotics.unboundedSize`

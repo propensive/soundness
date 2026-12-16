@@ -22,3 +22,68 @@ jiku 2 language
 +       Varsayılanı, yalnızca ayrılmış `xml` önekini bağlayan `Xml.Scope.xml`'dir. Önekli bir ad
 +       testi, öneki burada bağlıysa çözümlenmiş ada göre, aksi hâlde ham etikete göre eşleşir.
 +   entry #in   öneki başka bir kapsama yeniden bağlanmış aynı yol
+
+@ 0 32 0 1f358677f7efaaf30f335e4bbb4b91db
++         Dondurulmuş, iç içe geçmiş bir dizi üzerindeki opak tür; `xylophone` paketine dışa aktarılır,
++         ayrıntılı açıklama onun sayfasındadır.
++     entry .empty   hiç öznitelik yok
++     entry .traversable   belge sırasındaki çiftler, böylece `attributes.to[List]` dönüşüm gerektirmez
++     entry .inspectable   öznitelikleri `xml{id="x", class="y"}` olarak işler
++     entry .indexable   `Applicable` given örneği: bir `Optional` olarak `attributes.at(key)` ve `contains`
++     entry .apply   `Attributes(pairs*)` çiftlerden kurar; `attributes(key)` bir değerdir, yoksa istisna fırlatır
++         Kurucu çiftlerin sırasını korur. Arama, mevcut olmayan bir anahtar için
++         `NoSuchElementException` fırlatır; `fetch` ya da `at` bunun yerine `Unset` verir.
++     entry .from   bir `Map[Text, Text]`'ten, eşlemin yineleme sırasında kurar
++     entry .countable   `Countable` given'ı: `attributes.size` özniteliklerin sayısıdır, `attributes.nil` ise hiç öznitelik olup olmadığı
++     entry .fetch   bir anahtarın değeri ya da `Unset`
++         Aşamalı ayrıştırıcıların `@attribute` adımlarının kullandığı arama: `Applicable`
++         dolambacı olmadan `at`.
++     entry .declaresNamespace   herhangi bir özniteliğin bir `xmlns` ya da `xmlns:prefix` bildirimi olup olmadığı
++     entry .contains   bir anahtarın mevcut olup olmadığı
++     entry .keys   anahtarlar, belge sırasında
++     entry .values   değerler, belge sırasında
++     entry .iterator   `(key, value)` çiftleri, belge sırasında
++     entry .toMap   hâlâ belge sırasında yinelenen bir `Map[Text, Text]` olarak öznitelikler
++     entry .eachPair   her `(key, value)` çiftine sırayla bir eylem uygular
++         `each` yerine `eachPair` adını taşır: aksi hâlde genel, tek parametreli `each`
++         çözümlemeyi kazanır ve iki parametreli lambdayı reddederdi.
++     entry .map   her `(key, value)` çiftini sırayla bir değere eşler
++     entry .removed   bir anahtar çıkarılmış öznitelikler; anahtar yoksa aynı değer
++     entry .-   `attributes - key`, `removed` ile aynı
++     entry .--   birkaç anahtarın her biri çıkarılmış öznitelikler
++     entry .updated   bir anahtarı bir değere ayarlanmış öznitelikler; varsa yerinde, yoksa sona eklenmiş
++     entry .++   başka bir `Attributes` ya da bir `Map` ile birleştirilmiş öznitelikler; sağ taraf kazanır
++         Soldaki anahtarlar konumlarını korur; ikisinde de bulunan anahtarlarda sağın değerleri geçerlidir
++         ve sağdaki yeni anahtarlar onun sırasıyla ardından gelir.
++   entry .Scope   bir öğede geçerli olan ad alanı bağlamaları; bkz. `xylophone.Scope`
+
+@ 0 23 0 05a0dac6f5c8be981249903ae6398dbd
++         Dondurulmuş, iç içe geçmiş bir dizi üzerindeki opak tür; `xylophone` paketine dışa aktarılır
++         ve `Xml.Scope` olarak yeniden dışa aktarılır; ayrıntılı açıklama onun sayfasındadır.
++     entry .xmlNamespace   `http://www.w3.org/XML/1998/namespace`, ayrılmış `xml` önekinin URI'si
++     entry .xmlnsNamespace   `http://www.w3.org/2000/xmlns/`, `xmlns` önekinin URI'si
++     entry .empty   hiç bağlama yok, `xml` bile
++     entry .xml   yalnızca ayrılmış `xml` öneki: başka biri verilmedikçe bir belgenin ayrıştırıldığı kapsam
++     entry .default   companion nesnesi aracılığıyla örtük kapsamdaki given kapsam, `xml`
++     entry .inspectable   bir kapsamı `xmlns{"" ="urn:d", p="urn:p"}` olarak işler
++     entry .apply   önek–URI çiftlerinden `Scope(pairs*)`; `Namespace` given örneklerinden `Scope[prefixes]`
++         `Xml.Scope(t"svg" -> t"http://www.w3.org/2000/svg")` çiftleri sırayla bağlar;
++         boş metin, varsayılan ad alanının önekidir. Tür düzeyindeki biçim, öneklerden oluşan bir demet
++         türü alır ve her birini kendisi için olan `Namespace` given örneğiyle, ayrılmış
++         `xml` bağlamasının üzerine bağlar.
++     entry .countable   `Countable` given'ı: `scope.size` bağlamaların sayısıdır, `scope.nil` ise kapsamın hiç bağlaması olup olmadığı
++     entry .resolve   bir öneke bağlı URI; varsayılan ad alanı için `Unset`; bağlı değilse ya da bildirimi kaldırılmışsa `Unset`
++     entry .binds   bir önekin bağlaması olup olmadığı; bildirim kaldıran bir bağlama da sayılır
++     entry .prefixOf   bir URI için en son bağlanan önek ya da hiçbiri bağlamıyorsa `Unset`
++         Sonuç iki kat isteğe bağlıdır: `Optional(Unset)`, URI'nin varsayılan ad alanı olduğu,
++         `Unset` ise ona hiçbir önekin bağlı olmadığı anlamına gelir. Serileştirici onu bir ad alanındaki
++         bir adı yazmak için kullanır.
++     entry .bind   bir bağlama daha eklenmiş kapsam; önekin daha önceki bağlamalarını gölgeler
++     entry .++   diğerinin bağlamaları eklenmiş bu kapsam; böylece diğerininkiler bunun bağlamalarını gölgeler
++     entry .bindings   sıralı bağlamalar, `(prefix, uri)` çiftleri olarak; varsayılan ad alanı için `Unset`
+
+@ 0 4 0 0400eac90bba528517f0210667e4bb3e
++       İki `Xml.Element`, öznitelikleri hangi sırayla yazılmış olursa olsun eşittir;
++       yineleme (`keys`, `values`, `iterator`, `eachPair`, `to[List]`) ise belge sırasındadır.
++       Bir `Attributes`, öznitelikler bir başlangıç etiketinde nasıl görünecekse öyle, `xml{id="x", class="y"}`
++       olarak incelenir.

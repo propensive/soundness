@@ -1,5 +1,16 @@
 jiku 2 language
 
+@ 0 9 0 044fa9e45fa31de21cb26560869a5b32
++ entry .Populated   dowód, w typie, że kolekcja jest niepusta
++     `Populated` to `proscenium.Populated` – strukturalne doprecyzowanie `Any { type Occupied
++     = true }` – ponownie zadeklarowane tutaj pod nazwą, której używał wcześniejszy kod, i
++     dostarczane w bibliotece `concordance`. O wartości typu `List[Int] & Populated` wiadomo,
++     że ma element, więc `head`, `last`, `lead`, `tail` i `reduce` są na niej całkowite.
++     Dowód wytwarzają konstruktory niepustych literałów w obiektach towarzyszących kolekcji
++     (`List(1, 2, 3)` go ma; `List()` i `List(xs*)` nie), `occupied` oraz API zwracające coś,
++     o czym wiadomo, że jest niepuste, takie jak `Text#cut`. Jako strukturalny jest
++     wymazywany do niczego: `Text & Populated` jest w czasie wykonania nadal `String`.
+
 @ 0 12 0 041d59261c2f78281c34399b80fa2c72
 + entry .sort   elementy w ich własnym porządku, według `Comparable` dla typu elementu i algorytmu w zasięgu
 +     `xs.sort` sortuje odbiorcę `Reshapable.Stable` – `List`, `Sequence`, `Chain`, zamrożoną

@@ -30,6 +30,20 @@ jiku 2 language
 +     `dysasymptotics.linearSize`'ın kabul etmek için var olduğu maliyeti gizler; kapıyı, maliyetin neden
 +     kabul edilebilir olduğunu söyleyen bir yorumla açın ya da kodu yeniden yapılandırın.
 
+@ 0 12 0 08f200657801e82002a9fdc092aabc20
++     **Onaylı adlar.** `proscenium.prelude.scala`, `scala`'dan yalnızca Soundness kodunun
++     içe aktarma olmadan ihtiyaç duyduklarını yeniden dışa aktarır: temel ve ilkel türler, araya yazılan
++     `&`/`|`/`<:<`/`=:=`, `Option`/`Either` ve demet türleri, `Conversion`,
++     `PartialFunction`, `StringContext`, sayısal soyutlamalar, ek açıklamalar, `Iterable`
++     ve (şimdilik) `StringBuilder`. `proscenium_core.scala`, korunmaya değer Predef üyelerini
++     ekler (`nn`, `summon`, `identity`, `locally`, `valueOf`, `is`, `ArrowAssoc`,
++     ilkel sarmalayıcılar ve dizi işlemleri, `assert`, `???`), `ClassTag`, `Typeable`, `TreeMap`,
++     `TreeSet`, `TrieMap`, `NonFatal`, `boundary`/`break`, `…HasAsScala`/`…HasAsJava`
++     dönüştürücüleri, `tailrec`/`targetName`/`switch`/`missingContext`, `unchecked…`
++     ek açıklamaları ve kendine ait birkaçını: `classOf` (bir dışa aktarma üzerinden de doğru çalışan
++     inline bir sürüm), `absolve` (Predef'in `runtimeChecked`'ı), `Void`, `Nat`, `Label`, `Zero`,
++     `Mono`, `~>`, `prohibits`, `infer`, `provide`, `->` ve `unexported` ek açıklaması.
+
 @ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
 +     Kütüphane, bağımlılığı olmayan tek bir kaynak kümesidir, `proscenium.core`; JVM,
 +     Scala.js ve Scala Native için derlenir. Her platformda koleksiyonların altında aynı
@@ -110,6 +124,13 @@ jiku 2 language
 +       ve bu dağarcık tamdır. Companion nesnesi oluşturmayı, örüntü desteğini, `stdlib`
 +       köprüsünü ve makro yükseltmesini barındırır.
 
+@ 0 5 0 1a4431c35ba3b22b13fc77e82297d85d
++       Bir ile on iki arasında öğeden oluşan bir değişmez değer `& Populated` ile damgalanır — çağrının
++       argüman sayısı boş olmamanın *kanıtıdır* — bu yüzden `head`, `last`, `tail` ve `reduce` onun üzerinde
++       tamdır. On üç öğeli bir değişmez değer, bir `Seq`'ten `List(elements*)` ve
++       herhangi bir dönüşümün sonucu düz `List[element]`'tir ve bunlarda `head` bir
++       `Optional`'dır; rudiments'in `occupied`'ı kanıtı tek bir denetimle geri kazanır.
+
 @ 0 6 0 1424972b5660966d136e08c474023ddc
 +       stdlib'e geçiş, listeyi kopyalayan `list.stdlib` ya da kopyalamayan `list.view`'dur; geri dönüş ise herhangi bir stdlib koleksiyonunda `List.from`
 +       ya da `.to(List)` ile yapılır (`.factory` aracılığıyla); hiçbir yönde örtük
@@ -118,40 +139,6 @@ jiku 2 language
 +       metotlardır; sıradan bir çağrı noktasında kullanılması gereken
 +       genişletme sözcük dağarcığıdır.
 
-!   entry .apply   `List(a, b, c)`: a list of its arguments, branded `Populated` up to twelve
-!       One fixed-arity overload per arity from one to twelve returns `List[element] &
-!       Populated`; the varargs form, which a `Seq` splice or more than twelve elements
-!       reaches, returns a plain `List[element]`. The fixed arities exist because a
-!       `(head, tail*)` overload is ambiguous with `(elements*)` and a macro would be an
-!       implicit search under live type variables.
-!   entry .empty   the empty list, typed: `List.empty[Int]`
-!   entry .from   a list copied from any `IterableOnce`
-!       `List.from(elements)` is the way back from the stdlib: it copies a stdlib collection
-!       or iterator into a `List`. A `view` of a list gives back the list it is a view of,
-!       without copying.
-!   entry .fill   `List.fill(n)(element)`: `n` evaluations of `element`
-!   entry .tabulate   `List.tabulate(n)(index => …)`: `n` elements computed by index
-!   entry .range   `List.range(start, end)`: the integers from `start` up to `end`, exclusive
-!   entry .unapplySeq   `case List(a, b)`: pattern support
-!   entry .stdlib   the elements as a `scala.collection.immutable.List`, which is a copy
-!       The greppable bridge to a stdlib or Java API which takes a `List`. It is the one way
-!       to reach the partial stdlib surface, and every use is a visible seam; it should not be
-!       used to bypass a cost gate (`xs.stdlib.length` for a gated `size`).
-!   entry .view   the list as a `scala.collection.immutable.LinearSeq`, with no copy
-!       A read-only view made in constant time, for code which only walks a sequence: a codec
-!       encodes a list through it, and `f(list*)` spreads one.
-!   entry .gathering   a stdlib `Factory` which builds a `List`
-!       What code which builds a collection through a `scala.collection.Factory` summons, as
-!       a codec's generated code does for a field which is a `List`.
-!   entry .factory   `.to(List)` on a stdlib collection builds a `List`
-!       A `Conversion` from the companion `List.type` to a stdlib `Factory`, so that
-!       `scalaSeq.to(List)` works. It is defined on the companion's type only, so it cannot
-!       expose members of `List` values.
-!   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`: a branded list compares with a plain one
-!       `CanEqual` is sought in the companions of the compared types, and the `Populated`
-!       brand contributes none, so the equality lives here; `.populatedEqualityReversed`
-!       is the other order.
-!   entry .populatedEqualityReversed   `CanEqual[List[a], List[b] & Populated]`
 @ 0 29 0 04db43bdfd48455304f94eedd2653509
 +   entry .apply   `List(a, b, c)`: argümanlarından oluşan bir liste, on ikiye kadar `Populated` ile damgalı
 +       Birden on ikiye kadar her argüman sayısı için bir sabit sayılı aşırı yükleme `List[element] &
@@ -182,11 +169,6 @@ jiku 2 language
 +       Companion nesnesinin türü `List.type`'tan bir stdlib `Factory`'sine bir `Conversion`; böylece
 +       `scalaSeq.to(List)` çalışır. Yalnızca companion nesnesinin türünde tanımlıdır, bu yüzden
 +       `List` değerlerinin üyelerini açığa çıkaramaz.
-+   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`: damgalı bir liste düz bir listeyle karşılaştırılabilir
-+       `CanEqual`, karşılaştırılan türlerin companion nesnelerinde aranır ve `Populated`
-+       damgası hiçbir katkı sağlamaz, bu yüzden eşitlik burada yer alır; `.populatedEqualityReversed`
-+       diğer sıradır.
-+   entry .populatedEqualityReversed   `CanEqual[List[a], List[b] & Populated]`
 
 @ 0 21 0 161cf7f3dda1de5210497258e315c2a1
 +   entry .size   dolaşarak bulunan uzunluk: `Countable` için bir ilkel
@@ -211,6 +193,13 @@ jiku 2 language
 +   entry .slice   iki `Int` indeksi arasındaki öğeler: `excerpt` için bir ilkel
 +   entry .iterator   liste üzerinde bir stdlib yineleyicisi: `Traversable` için bir ilkel
 
+@ 0 5 0 118d7ea68c63cc2b0193af43615433d4
++   entry .listIsSpreadable   bir listenin varargs içine aktarılmasını sağlar: `f(list*)`
++       `f(list*)`'ın opak bir `List` üzerinde `stdlib` geçişi olmadan çalışmasını sağlayan
++       `Spreadable` given'ı (proscala derleyicisinden gelen bir `scala.Spreadable`): liste, hiçbir şey
++       kopyalamayan, kendisinin bir görünümü olarak geçirilir. Alt tür parametriktir, bu yüzden damgalı bir
++       `List[a] & Populated` de aktarılabilir.
+
 @ 0 21 0 11643d6c832d089e1dd141da287ac904
 +   entry .sequenceIsSpreadable   bir dizinin varargs içine aktarılmasını sağlar: `f(sequence*)`
 +       Alt tür parametriktir, bu yüzden damgalı bir `Sequence[a] & Populated` de aktarılabilir.
@@ -234,21 +223,12 @@ jiku 2 language
 +   entry .slice   iki `Int` indeksi arasındaki öğeler: bir ilkel
 +   entry .iterator   dizi üzerinde bir stdlib yineleyicisi: `Traversable` için bir ilkel
 
-!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
-!   entry .empty   the empty set, typed: `Set.empty[Int]`
-!   entry .from   a set built from any `IterableOnce`, duplicates discarded
-!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
-!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
-!   entry .populatedEquality   `CanEqual[Set[a] & Populated, Set[b]]`: a proven-non-empty set compares with a plain one
-!   entry .populatedEqualityReversed   `CanEqual[Set[a], Set[b] & Populated]`
 @ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
 +   entry .apply   `Set(a, b, c)`: argümanlarından oluşan bir küme, yinelenenler atılır
 +   entry .empty   türü belirtilmiş boş küme: `Set.empty[Int]`
 +   entry .from   herhangi bir `IterableOnce`'tan oluşturulan bir küme, yinelenenler atılır
 +   entry .stdlib   kopyasız olarak altta yatan `scala.collection.immutable.Set`
 +   entry .factory   bir stdlib koleksiyonunda `.to(Set)` bir `Set` oluşturur
-+   entry .populatedEquality   `CanEqual[Set[a] & Populated, Set[b]]`: boş olmadığı kanıtlanmış bir küme düz bir kümeyle karşılaştırılabilir
-+   entry .populatedEqualityReversed   `CanEqual[Set[a], Set[b] & Populated]`
 
 @ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
 +   entry .size   sabit zamanlı öğe sayısı: `Countable` için bir ilkel
@@ -404,3 +384,217 @@ jiku 2 language
 +       ve zincirin tuttuğundan fazlasını tutmayan kuyruk olan, ada dayalı bir çıkarıcı —
 +       bu yüzden başını okumak için bir zinciri eşlemek tam olarak bir öğe hesaplar.
 +       `head #:: tail` oluşturucusu `lazyCons`'taki genişletmedir.
+
+@ 0 4 0 0ab5589f27a652bf11fe759dabacb5cb
++ entry .nan   bir `Double` ya da `Float`'ın NaN olup olmadığı
++     Kendisiyle örtüşmeyen tek sayı: `coincides`, IEEE 754'ün karşılaştırmasıdır ve bu karşılaştırmaya
++     göre bir NaN hiçbir şeye eşit değildir. Hypotenuse'un `F64`, `F32` ve `F16` türlerinin kendilerine ait
++     bir `nan`'ı vardır; bir rasyonelin tanımsız değeri ise `nar` ile sınanır.
+
+@ 0 1 0 17f72b7e237e0307196fd7727ac47376
++ entry .Dysasymptotic   maliyeti öznesinin dışındaki verilerle büyüyen bir işlemi kapıya bağlayan işaretleyici türler
+
+% 1 1 0 0e3f5f6a02e20cd21202d967bd1026e0
+
+@ 0 8 0 00e3e1cc072358060bba77be2f5bb168
++       Bir veri yapısı üzerindeki bir işlem, maliyeti öznesi olmayan verilerle (logaritmikten
++       fazla) büyüdüğünde *disasimptotik*tir — kapsayan yapının boyutu ya da öznenin erişim
++       noktasına uzaklığı — öznenin kendisi sınırlı kalırken. Bir `List` üzerinde `size` (özne tek bir sayı, maliyet
++       tüm liste), bir `List` üzerinde `at(n)` (tek bir öğe, `n` adımlık bir yürüyüş), bir `Chain` üzerinde `size` (tek bir
++       sayı, sonuna kadar zorlanan bir akış) disasimptotiktir; bir `List` üzerinde `fold` ise değildir, çünkü
++       maliyeti ne kadar büyük olursa olsun öznesini izler.
++       Bu, bir *temsil* üzerindeki işlemin bir özelliğidir:
++       `size` bir `Sequence` üzerinde bedavadır.
+
+@ 0 5 0 12330ddf64c832621990640dbea2a90b
++       Bu nedenle böyle bir işlemin tür sınıfı örneği bu işaretleyici türlerden birini bir `using`
++       parametresi olarak alır ve bir program, eşleşen given'ı `dysasymptotics` paketinden adıyla
++       içe aktararak buna katılır. Bunlar yetenek değil, düz işaretleyicilerdir: hiçbir yetki
++       taşımazlar ve çözümlemeden başka hiçbir şeyi kısıtlamazlar; böylece gizli bir maliyetin her onayı
++       grep ile bulunabilen bir içe aktarmadır, ideal olarak blok kapsamlı ve yorumlu.
+
+% 2 1 0 0b4433b324515b8302bd99bc7b80dfbf
+
+% 3 1 0 0a1ecd78eae7fb3607ac63eb283adda6
+
+% 0 1 0 0dda7cf4052c4d9b0a8306bf742a9dcb
+
+% 0 1 0 03bd7cd25f1d86291b40d00fdbf26901
+
+% 0 1 0 1b08bc52fcaa9e0119e6f4a198a6359f
+
+% 1 1 0 13f57a8309334e5c1ad380d80e6c7211
+
+% 0 1 0 1fbe98ba288444ba07917571eff28fd0
+
+@ 0 21 0 09fa7fef561e851d1d808fcf5ee25703
++   entry .LinearSize   katı bağlı bir yapının uzunluğunu hesaplamanın maliyeti
++       Bir `List` üzerinde `size`'ı ve ondan türetilen her şeyi (`gamut`, `limit`, `ult`, `pen`,
++       `ant`, `extent`, `iterate`, `retrace`) ve sonuna kadar yürüyen `List` üzerindeki `last`'ı kapıya bağlar.
++       `dysasymptotics.linearSize` ile etkinleştirilir.
++   entry .LinearEdit   bir yapının öğelerinden birini değiştirmek için bütün yapıyı yeniden kurmanın maliyeti
++       Bir `Map` ya da bir `Ledger` üzerinde `define` ve `omit`'i, bir `Set`'e ya da bir
++       `List`'e öğe eklemeyi, bir `List` üzerinde `lead`'i ve dondurulmuş bir dizinin yazınca-kopyala düzenlemelerini (`define`,
++       `omit`, `lead` ve bir öğe ekleme ya da başa ekleme) kapıya bağlar: özne o tek öğedir ve
++       diğer her öğe kopyalanır. Bu tür birçok değişiklikle oluşturulan bir yapının maliyeti O(n²)'dir; bu yüzden
++       öğe öğe doldurulan bir yapı yerinde doldurulmalı ve ardından dondurulmalıdır. Şununla etkinleştirilir:
++       `dysasymptotics.linearEdit`.
++   entry .LinearAccess   katı bağlı bir yapıda başından yürüyerek bir konuma ulaşmanın maliyeti
++       Bir `List`'in konumsal okumalarını (bir sıra sayısıyla `at`, `apply` ve `confine`) ve önekini
++       yeniden kuran `List` üzerindeki `define`'ı kapıya bağlar. Baş bedavadır: onu okumak
++       sınırlı bir yürüyüştür. `dysasymptotics.linearAccess` ile etkinleştirilir.
++   entry .UnboundedSize   tembel bir yapıyı sonuna kadar zorlamanın maliyeti; sonsuz bir yapıda asla dönmez
++       Bir `Chain` üzerinde `size`, `last` ve `lead`'i kapıya bağlar. `dysasymptotics.unboundedSize` ile etkinleştirilir.
++       Boşluk (`nil`) yalnızca ilk hücreyi zorlar ve asla kapıya bağlanmaz.
++   entry .LinearScan   bir özneyi, onun için indis tutmayan bir yapıyı tarayarak bulmanın maliyeti
++       Örneğin yalnızca ardılları saklayan bir çizgede bir düğümün öncülleri: kaç öncül olursa olsun
++       tüm çizgede doğrusaldır. Şununla etkinleştirilir:
+
+% 0 1 0 002b61e7047361520bc612370729c435
+
+@ 0 1 0 080edf30d10065ec0591bdc2262371c1
++ entry .dysasymptotics   gizli bir maliyetin beş onayı; her biri adıyla içe aktarılacak bir given
+
+% 1 1 0 01a8d54269e32da604b408f60803b032
+
+@ 0 7 0 03d814a8f52568c918114c1af043f4c0
++       Bu given'lardan birini içe aktarmak, içe aktarmanın kapsamı içinde, onun `Dysasymptotic` işaretleyicisine
++       bağlı her işlemi açar. Adıyla içe aktarılmaları gerekir — `import
++       dysasymptotics.linearSize` — çünkü joker `import dysasymptotics.*` given'ları kapsama
++       getirmez. Paket şemsiyenin kendi paketiyle birleşir, bu yüzden `import soundness.*`
++       ve ardından adlı içe aktarma yeterlidir. İçe aktarmayı maliyeti kabul eden bloğa,
++       neden kabul edilebilir olduğunu söyleyen bir yorumla sınırlayın; ve bir kapıdan
++       `.stdlib.length` ya da benzeriyle kaçmayın; bu, aynı maliyeti kimsenin bulamayacağı bir yere gizler.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 18820354cd6bd0b217ed8692da71eb0d
++         label Kapısız: boşluk her biçimde O(1)'dir
+
+% 1 1 0 047da9c8193b0465164bc9394aef80b4
+
+% 2 1 0 18c891f5180a72231aca9824859532e6
+
+% 3 1 0 133057d4e3e2514f1db30d95d0960665
+
+% 0 1 0 1d5b3e32dba17a731bbc5af3cb53a329
+
+% 1 1 0 0170f0ad25e89cde09d3a221a8a35ead
+
+@ 0 1 0 076dbd4fc515f9f21f2767e4ff01d526
++         label Kapıya bağlı: bir listenin boyutu bir dolaşmadır
+
+% 1 1 0 05dfe879bb6290711a76523b1a2974a3
+
+% 2 1 0 166375cd8f8f4fa8019439ff22e8c5e2
+
+% 3 1 0 02b69917f4d96c651386a36872bf074f
+
+% 0 1 0 078b7a0b4f5f43b40e29ca31bc676861
+
+% 1 1 0 11d2f838eef484200f5d31e738752a21
+
+@ 0 1 0 1d2f9fee97401b7f01e9a02ebbbfa0eb
++         label Bedelini ödeyen blokta onaylanır
+
+% 1 1 0 05b885091770902d0c37063bd34386fd
+
+% 2 1 0 1686a4bed667b65e066f573618be1891
+
+% 0 1 0 15c8012edc25dc9f1dd358885bb6076e
+
+% 1 1 0 15384b54c774c2ab1a9f4877c752f51a
+
+% 0 1 0 13a5a08c5a3427f61b2f8289e8dbde15
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+% 0 1 0 0530e79f19856dcd0f31183542e24eee
+
+@ 0 5 0 03dbd5966f9af0d217f7a3f3fc911924
++   entry .linearSize   bir `List` üzerinde `size`'ı, `last`'ı ve boyuttan türetilen işlemleri açar
++   entry .linearEdit   tek bir öğeyi değiştirmek için bütün bir `Map`, `Ledger`, `Set`, `List` ya da dondurulmuş diziyi kopyalayan düzenlemeleri açar
++   entry .linearAccess   bir `List`'e konumsal erişimi açar: `at`, sıra sayılı `apply` ve `define`
++   entry .unboundedSize   bir `Chain` üzerinde `size`, `last` ve `lead`'i açar; bunlar sonsuz bir zincirde asla dönmez
++   entry .linearScan   öznelerini indissiz bir yapıyı tarayarak bulan işlemleri açar
+
+@ 0 75 0 0d62c33fdfc617d90149a71945fccbbf
++ entry .Any   yeniden dışa aktarılmış `scala.Any`
++ entry .AnyKind   yeniden dışa aktarılmış `scala.AnyKind`: her tür kipinden bir türü kabul eden sınır
++ entry .AnyRef   yeniden dışa aktarılmış `scala.AnyRef`
++ entry .AnyVal   yeniden dışa aktarılmış `scala.AnyVal`
++ entry .Matchable   yeniden dışa aktarılmış `scala.Matchable`
++ entry .Nothing   yeniden dışa aktarılmış `scala.Nothing`
++     Hiçbir zaman değer üretmeyen bir ifadenin türü — `panic`, `abort` ve bir taktiğin
++     `raise`'i bunu döndürür — bu yüzden her türe uyar.
++ entry .Null   yeniden dışa aktarılmış `scala.Null`
++     Açık null'lar altında `null`'ın türü; bir Java API'sinin boş değer alabilen `T | Null`'ı
++     `Optional(value)` ile bir `Optional` yapılır ya da `nn` ile öne sürülür.
++ entry .Singleton   yeniden dışa aktarılmış `scala.Singleton`: değişmez değer tür parametresi için sınır
++ entry .&   yeniden dışa aktarılmış, araya yazılan kesişim türü `A & B`
++ entry .|   yeniden dışa aktarılmış, araya yazılan birleşim türü `A | B`
++ entry .<:<   yeniden dışa aktarılmış alt tür kanıtı `A <:< B`
++ entry .=:=   yeniden dışa aktarılmış tür eşitliği kanıtı `A =:= B`
++ entry .Boolean   yeniden dışa aktarılmış `scala.Boolean`
++ entry .Byte   yeniden dışa aktarılmış `scala.Byte`
++ entry .Char   yeniden dışa aktarılmış `scala.Char`
++ entry .Double   yeniden dışa aktarılmış `scala.Double`
++ entry .Float   yeniden dışa aktarılmış `scala.Float`
++ entry .Int   yeniden dışa aktarılmış `scala.Int`
++ entry .Long   yeniden dışa aktarılmış `scala.Long`
++ entry .Short   yeniden dışa aktarılmış `scala.Short`
++ entry .Either   yeniden dışa aktarılmış `scala.Either`
++ entry .Left   yeniden dışa aktarılmış `scala.Left`
++ entry .Right   yeniden dışa aktarılmış `scala.Right`
++ entry .Option   onu kullanan kodla sınır için yeniden dışa aktarılmış `scala.Option`
++     Soundness kodu yokluğu bir `Optional` olarak temsil eder; `Option` stdlib ve
++     üçüncü taraf API'ler için korunur ve dikiş yerinde `optional` ve `option` ile dönüştürülür.
++ entry .Some   yeniden dışa aktarılmış `scala.Some`
++ entry .None   yeniden dışa aktarılmış `scala.None`
++ entry .Tuple   yeniden dışa aktarılmış `scala.Tuple`
++ entry .EmptyTuple   yeniden dışa aktarılmış `scala.EmptyTuple`; `Zero` olarak da kullanılabilir
++ entry .NonEmptyTuple   yeniden dışa aktarılmış `scala.NonEmptyTuple`
++ entry .Tuple1   yeniden dışa aktarılmış `scala.Tuple1`
++ entry .Tuple2   yeniden dışa aktarılmış `scala.Tuple2`
++ entry .*:   yeniden dışa aktarılmış demet cons türü ve çıkarıcısı `head *: tail`
++ entry .Conversion   yeniden dışa aktarılmış `scala.Conversion`: örtük bir dönüşümün sınıfı
++ entry .Dynamic   yeniden dışa aktarılmış `scala.Dynamic`: `selectDynamic` üyeleri için işaretçi
++ entry .Function   yeniden dışa aktarılmış `scala.Function`
++ entry .PartialFunction   yeniden dışa aktarılmış `scala.PartialFunction`; araya `~>` olarak da yazılır
++ entry .Product   yeniden dışa aktarılmış `scala.Product`
++ entry .Selectable   yeniden dışa aktarılmış `scala.Selectable`: yapısal seçim
++ entry .StringContext   yeniden dışa aktarılmış `scala.StringContext`: bir interpolatörün genişlettiği şey
++ entry .BigDecimal   yeniden dışa aktarılmış `scala.BigDecimal`
++ entry .BigInt   yeniden dışa aktarılmış `scala.BigInt`
++ entry .Fractional   yeniden dışa aktarılmış `scala.Fractional`
++ entry .Integral   yeniden dışa aktarılmış `scala.Integral`
++ entry .Numeric   yeniden dışa aktarılmış `scala.Numeric`
++     Sayısal soyutlamalar, onları alan stdlib dikiş yerleri için korunur; `Ordering`
++     ve `Ordered` ise bilinçli olarak korunmaz, çünkü Soundness'ta karşılaştırma `Comparable`'dır.
++ entry .deprecated   yeniden dışa aktarılmış `scala.deprecated`
++ entry .unchecked   yeniden dışa aktarılmış `scala.unchecked`
++ entry .volatile   yeniden dışa aktarılmış `scala.volatile`
++ entry .transient   yeniden dışa aktarılmış `scala.transient`
++ entry .native   yeniden dışa aktarılmış `scala.native`
++ entry .main   yeniden dışa aktarılmış `scala.main`: bir programın giriş metodunun ek açıklaması
++ entry .unsafeExceptions   yeniden dışa aktarılmış `scala.unsafeExceptions`: `import unsafeExceptions.canThrowAny`
++     `canThrowAny` given'ı, istisnaları izlememeye karar vermiş kod için herhangi bir istisnanın
++     `CanThrow` olmadan fırlatılmasını sağlayan nesne.
++ entry .CanThrow   yeniden dışa aktarılmış `scala.CanThrow`: bir istisna türünü fırlatma yeteneği
++ entry .DummyImplicit   yeniden dışa aktarılmış `scala.DummyImplicit`; `Void` olarak da kullanılabilir
++ entry .MatchError   yeniden dışa aktarılmış `scala.MatchError`
++ entry .NamedTuple   yeniden dışa aktarılmış `scala.NamedTuple`
++ entry .Specializable   yeniden dışa aktarılmış `scala.Specializable`
++ entry .ValueOf   yeniden dışa aktarılmış `scala.ValueOf`: kanıt olarak, tekil bir türün değeri
++ entry .NoSuchElementException   yeniden dışa aktarılmış `scala.NoSuchElementException`
++ entry .Iterable   yeniden dışa aktarılmış `scala.Iterable`: korunan tek stdlib koleksiyon arayüzü
++     Soyut arayüz, koleksiyon tür sınıflarının iç para birimidir
++     (`compact`, `entire` ve rudiments'teki `Iterable` alıcıları bir tane alır); somut
++     stdlib koleksiyonları yeniden dışa aktarılmaz. `Iterator` burada *değildir*: `import
++     soundness.*` altında murmuration'ınkidir.
++ entry .StringBuilder   yeniden dışa aktarılmış `scala.StringBuilder`, şimdilik, değişebilir metin biriktirici olarak
++     Değişebilir metin biriktirmenin gözden geçirilmesine kadar ön yüklemede geçici olarak işaretlenmiştir.

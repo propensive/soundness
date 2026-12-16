@@ -77,6 +77,13 @@ jiku 2 language
 +       各要素を消費する前にそれが存在するようにし、最後の要素の後は決して補充しないので、ライブなストリーム上のメッセージの最後のバイト（チャンクごとに一バイトずつ届く、WebSocket フレームのマスクとペイロード）に対して安全である。
 +       ストリームが早く終わると `otherwise` を返す。
 
+@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
++       `internal` からエクスポートされる不透明な `Int` である。符号なしのバイト（`0..255`）、
++       文字のコード、あるいは尽きたカーソルを表す番兵 `Datum.End`（`-1`）であり、
++       最後のものはバイトや文字から導けない唯一の datum である。算術やバイトと文字の混同が黙って起きないように、
++       生の `Int` とは区別されている。`Int` の部分型なので、`Byte` や
++       `Char` との比較は整数自身の比較であり、一回の `int == int` にコンパイルされる。
+
 @ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
 +       たとえば `Json is Positionable by JsonPointer to Json.Ast.Position` である。
 +       `Operand` はパスの型で、`Result` は具体的な `Parse.Format.Position` である。
@@ -126,8 +133,6 @@ jiku 2 language
 @ 0 2 0 06f69d704bd490ce1aae212cede11c00
 +       JVM では `java.lang.foreign.MemorySegment` である。Scala.js と Scala Native にはそのような型がなく、値を持たない。
 
-% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
-
 @ 0 1 0 1e41e63f1f5da1b2110f380520d96945
 +   entry .Source   何度でも実体化できるストリームの源：引き出すたびに、同じ内容に対する新しい排他的なエンドポイントを作る
 
@@ -160,3 +165,16 @@ jiku 2 language
 
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   内容に対する新しいストリーム。途中で切れれば `Truncation.Error` を発生させる
+
+@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
++       直接使うためのものではない。`Credit` と `Datum` はここから `zephyrine`
++       パッケージにエクスポートされ、`consume` は `Cursor#consume` の背後にあるマクロである。
++   entry .Credit   需要の型。`zephyrine.Credit` を参照
++     entry .apply   `count` 個の要素のクレジット
++     entry .count   クレジットが与える要素の数。`Long` として
++   entry .Datum   覗き見た要素の型。`zephyrine.Datum` を参照
++     entry .End   使い切ったカーソルの番兵
++     entry .apply   符号なしのバイトまたは文字を `Datum` に持ち上げる
++     entry .asInt   基になる `Int`。これが漏れ出す場所では、区別が失われる
++     entry .isEnd   このデータを生成したカーソルが使い切られていたかどうか
++   entry .consume   `Cursor#consume` の背後にあるマクロ：リテラルの文字ごとに `next()` と比較を一回ずつ行う

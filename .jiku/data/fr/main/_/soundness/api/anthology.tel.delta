@@ -92,12 +92,16 @@ jiku 2 language
 +       les langages sources, en tant que nœuds sources d'une toolchain : `Scala`, `Java`, `Kotlin`
 
 @ 0 4 0 149f2cbafa68755e13b0586fc87ca84f
-+     Un `Artifact.Source` par langage pour lequel la bibliothèque a un compilateur, avec les
-+     identifiants `scala`, `java` et `kotlin` : le nœud où se trouve un `Deliverable.Sources`,
-+     d'où `scalacEdges`, `javacEdges` et `kotlincEdges` mènent aux univers que chaque compilateur
-+     peut émettre. `Artifact.source(t"scala")` est le même nœud que `ProgrammingLanguage.Scala`.
++   detail
++       Un `Artifact.Source` par langage pour lequel la bibliothèque a un compilateur, avec les
++       identifiants `scala`, `java` et `kotlin` : le nœud où se trouve un `Deliverable.Sources`,
++       d'où `scalacEdges`, `javacEdges` et `kotlincEdges` mènent aux univers que chaque compilateur
++       peut émettre. `Artifact.source(t"scala")` est le même nœud que `ProgrammingLanguage.Scala`.
 
-% 0 1 0 11902ce2b50dcc690e96cb96c9f7c62d
+@ 0 3 0 192c523fb6967f59195f452252769c78
++       val toolchain = Toolchain(List(scalacEdges.classfile(Scalac[3.8](Nil))), jarEdges())
++       toolchain.path(ProgrammingLanguage.Scala, Artifact.Jar).map(_.tool.name)   // List(t"scalac", t"jar")
++       ```
 
 @ 0 6 0 151cd9ab1d573df7190a98747baadac5
 +   detail
