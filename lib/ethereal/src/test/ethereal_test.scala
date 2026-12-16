@@ -1426,7 +1426,8 @@ object Tests extends Suite("daemon", m"Ethereal Tests"):
         def blockedRead(stream: ji.InputStream)(close: -> Unit): Int =
           val result: juc.atomic.AtomicInteger = juc.atomic.AtomicInteger(Int.MinValue)
           val reader: jl.Thread = Session.thread(t"blocked-read")(result.set(stream.read()))
-          snooze(0.2*Second)
+          // Long enough for the read to block; a `snooze` would hold the suite's monitor.
+          jl.Thread.sleep(200L)
           val closer: jl.Thread = Session.thread(t"blocked-close")(close)
           closer.join(5000L)
           reader.join(5000L)
