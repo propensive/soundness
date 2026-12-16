@@ -442,7 +442,7 @@ object internal:
           val pe = error
           val off = pe.position.offset.or(0)
           val length = pe.position.length.or(0)
-          halt(pe.unlocated, translateOffset(off, length))
+          halt(pe, pe.unlocated, translateOffset(off, length))
 
       Html.parse(Iterator(parts.map(_.tt).join(t"\u0000")), whatwg.generic, capture(_, _))
 

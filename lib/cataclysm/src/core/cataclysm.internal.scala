@@ -115,7 +115,7 @@ object internal:
             Interpolation.sourcePosition
               ( parts, Interpolation.decodeOrigins[origins], 1, offset )
 
-          halt(m"${cssError.bolt.label} invalid CSS: ${cssError.reason}", position)
+          halt(cssError, m"invalid CSS: ${cssError.reason}", position)
 
       // Literal declarations are validated as they are parsed; one with a substitution
       // is left for `hole`, which checks its property against the substitution's type.

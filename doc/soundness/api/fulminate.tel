@@ -497,8 +497,15 @@ entry .halt   reports a compile error from a macro and aborts the expansion
       if value > 0 then count else halt(m"the count must be positive", count.position)
     ```
 
-    `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of its `labelled`
-    message, so a parser which raises at run time reports the same error at compile time.
+    A macro which has an `Error` reports it through the overloads which take one, and does
+    not write the code into a message itself: `halt(error)` and `halt(error, position)` report
+    the error's code and its message, and `halt(error, message)` and `halt(error, message,
+    position)` report its code before another message, for a literal whose fault the position
+    marks. The code is written once, in color when the message is, and not at all for an error
+    which has none.
+
+    `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of it, so a parser
+    which raises at run time reports the same error at compile time.
 
 entry .warn   reports a compile warning from a macro
     For macro implementations, with `Quotes` in scope. The same overloads as `halt` —

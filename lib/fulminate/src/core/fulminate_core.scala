@@ -45,8 +45,10 @@ package errorDiagnostics:
 def panic(message: Message): Nothing = throw Panic(message)
 
 private def errorPrefix(module: Int, number: Int, variant: Int, useColor: Boolean): String =
-  val bolt = Bolt(Bolt.Soundness, module, number, variant)
-  (if useColor then bolt.colorLabel.s else bolt.label.s)+" "
+  boltPrefix(Bolt(Bolt.Soundness, module, number, variant), useColor)
+
+private def boltPrefix(bolt: Bolt, useColor: Boolean): String =
+  if !bolt.coded then "" else (if useColor then bolt.colorLabel.s else bolt.label.s)+" "
 
 private def detectColor(using quotes: Quotes): Boolean =
   import dotty.tools.dotc.config.Settings.Setting.value
@@ -68,6 +70,26 @@ def halt(message: Message, position: gigantism.Position)(using quotes: Quotes): 
   import quotes.reflect.*
   val text = if detectColor then message.colorText.s else message.text.s
   report.errorAndAbort(text, Universal.cast[Position](position))
+
+// An error is reported as a macro expands through these, which alone write its bolt code: once,
+// before the message, in colour when the compiler prints in colour. The message is the error's
+// own, or another which says the same of a literal whose fault the compiler marks.
+def halt(error: Error)(using Quotes): Nothing = halt(error, error.message)
+
+def halt(error: Error, position: gigantism.Position)(using Quotes): Nothing =
+  halt(error, error.message, position)
+
+def halt(error: Error, message: Message)(using quotes: Quotes): Nothing =
+  import quotes.reflect.*
+  val body = if detectColor then message.colorText.s else message.text.s
+  report.errorAndAbort(boltPrefix(error.bolt, detectColor)+body)
+
+def halt(error: Error, message: Message, position: gigantism.Position)(using quotes: Quotes)
+:   Nothing =
+
+  import quotes.reflect.*
+  val body = if detectColor then message.colorText.s else message.text.s
+  report.errorAndAbort(boltPrefix(error.bolt, detectColor)+body, Universal.cast[Position](position))
 
 def halt(module: Int, number: Int, message: Message)(using quotes: Quotes): Nothing =
   import quotes.reflect.*

@@ -23,5 +23,8 @@ jiku 2 language
 +       错误没有编号时只有消息本身。
 +       当错误变为编译错误时，`Tactic.Halt` 报告的就是它。
 
-@ 0 2 0 1eeaa7f8b159517c10d45aeb22289d6c
-+     来自 `contingency` 的 `Tactic.Halt` 会将抛出的 `Error` 转换为对其 `labelled` 消息的 `halt`，因此在运行时抛出错误的解析器会在编译时报告相同的错误。
+@ 0 6 0 1b7e9d05290cec9a15e94df091f2f7c9
++     持有 `Error` 的宏通过接受它的重载来报告它，而不自行把代码写入消息：`halt(error)` 和 `halt(error, position)` 报告错误的代码及其消息，`halt(error, message)` 和 `halt(error, message, position)` 则在另一条消息之前报告其代码，用于由位置标出错误之处的字面量。代码只写一次，消息着色时它也着色，而没有代码的错误则完全不写。
+
+@ 0 2 0 1dbac91cb743ba6c04f55c9fd16bb4bb
++     来自 `contingency` 的 `Tactic.Halt` 会将抛出的 `Error` 转换为对它的 `halt`，因此在运行时抛出错误的解析器会在编译时报告相同的错误。

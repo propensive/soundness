@@ -155,16 +155,16 @@ object internal:
       recover:
         case error: Isin.Error => error.reason match
           case Isin.Error.InvalidCharacter(index, char) =>
+            val fault = m"the character $char is not a digit or uppercase letter"
+
             halt
-              ( m"""
-                  ${error.bolt.label} the ISIN number is not valid because the character $char is
-                  not a digit or uppercase letter
-                """,
+              ( error,
+                m"the ISIN number is not valid because $fault",
                 contextual.Interpolation.sourcePosition
                   ( List(text), contextual.Interpolation.literalOrigins(context, 1), 0, index ) )
 
           case _ =>
-            halt(error.labelled)
+            halt(error)
 
       . protect(Isin(text.tt))
 

@@ -83,10 +83,10 @@ object internal:
             case literal :: _ =>
               val origin = literal.position
               val start = (origin.start + offset).min((origin.end - 1).max(origin.start))
-              halt(m"${error.labelled}: $reason", origin.span(start, start + 1))
+              halt(error, m"${error.message}: $reason", origin.span(start, start + 1))
 
             case _ =>
-              halt(m"${error.labelled}: $reason")
+              halt(error, m"${error.message}: $reason")
 
       . protect(Uuid.parse(text.tt))
 
