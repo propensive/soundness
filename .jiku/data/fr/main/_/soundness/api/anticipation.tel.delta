@@ -10,7 +10,7 @@ jiku 2 language
 +       Tous sont dans la portée implicite ; aucun ne nécessite d'import.
 
 @ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
-+ entry .Builder   a mutable accumulator which builds a textual value from appended pieces
++ entry .Builder   un accumulateur mutable qui construit une valeur textuelle à partir de fragments ajoutés
 
 @ 0 1 0 1b9ba37c66e5719313430a47e684ef95
 
@@ -31,14 +31,19 @@ jiku 2 language
 @ 0 4 0 0984b09bf3af63fb1038370eb986b64b
 
 @ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
-+       A builder is mutable state and is not safe to share between threads; for text, prefer
-+       `Text.build`, which scopes one to a block.
++       Un builder est un état mutable qu'il n'est pas sûr de partager entre threads ; pour du texte,
++       préférez `Text.build`, qui en limite un à un bloc.
 
 @ 0 2 0 1705c730f54a173a17c6809faa84144d
 
 @ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
-+ entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
++ entry .TextBuilder   le `Builder` de `Text`, sur un `StringBuilder`
 
 @ 0 1 0 00eef8e649f60e140618cb5a066eced1
 
-% 0 5 0 11f40bf655cd88561068909eb533ec9e
+@ 0 5 0 11f40bf655cd88561068909eb533ec9e
++       `TextBuilder(size)` réserve d'abord de la place pour `size` caractères, et `TextBuilder()`
++       pour 16. Le `Textual.text.builder` de Gossamer en renvoie un, et `Text.build` en limite un
++       à la portée d'un bloc.
++   entry #put   ajoute un caractère
++   entry #length   le nombre de caractères ajoutés jusqu'ici

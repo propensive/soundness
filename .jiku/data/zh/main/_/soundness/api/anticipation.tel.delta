@@ -6,7 +6,7 @@ jiku 2 language
 +     这些都在隐式作用域中；无需任何导入。
 
 @ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
-+ entry .Builder   a mutable accumulator which builds a textual value from appended pieces
++ entry .Builder   一个可变的累加器，由追加的片段构建出文本值
 
 @ 0 1 0 1b9ba37c66e5719313430a47e684ef95
 
@@ -24,17 +24,20 @@ jiku 2 language
 @ 0 4 0 0984b09bf3af63fb1038370eb986b64b
 
 @ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
-+       A builder is mutable state and is not safe to share between threads; for text, prefer
-+       `Text.build`, which scopes one to a block.
++       构建器是可变状态，在线程之间共享并不安全；对于文本，应优先使用 `Text.build`，它将一个构建器限定在代码块的作用域内。
 
 @ 0 2 0 1705c730f54a173a17c6809faa84144d
 
 @ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
-+ entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
++ entry .TextBuilder   用于 `Text` 的 `Builder`，基于 `StringBuilder`
 
 @ 0 1 0 00eef8e649f60e140618cb5a066eced1
 
-% 0 5 0 11f40bf655cd88561068909eb533ec9e
+@ 0 5 0 11f40bf655cd88561068909eb533ec9e
++       `TextBuilder(size)` 起初为 `size` 个字符预留空间，`TextBuilder()` 则预留 16 个。
++       Gossamer 的 `Textual.text.builder` 返回一个这样的构建器，`Text.build` 则将一个构建器限定在代码块的作用域内。
++   entry #put   追加一个字符
++   entry #length   到目前为止追加的字符数
 
 @ 0 20 0 1a8698e11db2d603002190f1b9dbbab6
 +         不透明类型 `Text <: Matchable & caps.Pure`，运行时是 `String`。

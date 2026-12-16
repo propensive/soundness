@@ -9,7 +9,7 @@ jiku 2 language
 +     estão no escopo implícito; nenhum precisa de import.
 
 @ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
-+ entry .Builder   a mutable accumulator which builds a textual value from appended pieces
++ entry .Builder   um acumulador mutável que constrói um valor textual a partir dos pedaços acrescentados
 
 @ 0 1 0 1b9ba37c66e5719313430a47e684ef95
 
@@ -30,17 +30,22 @@ jiku 2 language
 @ 0 4 0 0984b09bf3af63fb1038370eb986b64b
 
 @ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
-+       A builder is mutable state and is not safe to share between threads; for text, prefer
-+       `Text.build`, which scopes one to a block.
++       Um builder é estado mutável e não é seguro compartilhá-lo entre threads; para texto, prefira
++       `Text.build`, que delimita um ao escopo de um bloco.
 
 @ 0 2 0 1705c730f54a173a17c6809faa84144d
 
 @ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
-+ entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
++ entry .TextBuilder   o `Builder` para `Text`, sobre um `StringBuilder`
 
 @ 0 1 0 00eef8e649f60e140618cb5a066eced1
 
-% 0 5 0 11f40bf655cd88561068909eb533ec9e
+@ 0 5 0 11f40bf655cd88561068909eb533ec9e
++       `TextBuilder(size)` reserva espaço para `size` caracteres de início, e `TextBuilder()` para
++       16. O `Textual.text.builder` do gossamer devolve um, e `Text.build` delimita um ao escopo de
++       um bloco.
++   entry #put   acrescenta um caractere
++   entry #length   o número de caracteres acrescentados até agora
 
 @ 0 20 0 1a8698e11db2d603002190f1b9dbbab6
 +         O tipo opaco `Text <: Matchable & caps.Pure`, uma `String` em tempo de execução. O seu

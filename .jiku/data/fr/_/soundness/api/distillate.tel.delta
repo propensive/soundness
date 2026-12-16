@@ -1034,7 +1034,7 @@ jiku 2 language
 
 @ 0 4 0 1a94a62bb1d17b391c668ee4bafeac2e
 +     detail
-+         Error `↯/s.25.3`: _the specified variant (`inputLabel`) is not one of the valid variants
++         Erreur `↯/s.25.3` : _the specified variant (`inputLabel`) is not one of the valid variants
 +         (`validVariants`) of the enumeration `sum`_. Levée par le décodeur
 +         `Decodable.enumeration`.
 

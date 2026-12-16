@@ -1,10 +1,23 @@
 jiku 2 language
 
-% 0 6 0 011cb9d96dde30840906980f62b02235
+@ 0 6 0 011cb9d96dde30840906980f62b02235
++ # Le registre des éléments de la feuille de route. Un enregistrement `item` par élément, sur les neuf
++ # thèmes de doc/roadmap/. Les pages publiées disent à quoi sert chaque thème et ce qui vient
++ # ensuite ; ce fichier fait autorité sur le critère de chaque élément, son point de départ mesuré
++ # et son statut, et il garde les enregistrements des éléments terminés, que les pages ne listent
++ # plus. Le raisonnement et les mesures derrière les éléments, tels qu'ils étaient le 2026-10-21,
++ # sont dans etc/roadmap/ (`<theme>-notes.md` et `modularity-audit.md`). Dernière revue : 2026-12-06.
 
-% 0 3 0 0b95b05f612ee16c07a94a591942aea3
+@ 0 3 0 0b95b05f612ee16c07a94a591942aea3
++ # Champs :
++ #   id         l'identifiant permanent de l'élément (jamais réutilisé)
++ #   track      la page de thème à laquelle appartient l'élément (sans .md)
 
-% 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
+@ 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
++ #   needs      dépendance stricte, au sein d'un même thème ou entre thèmes (répété)
++ #   baseline   point de départ mesuré, avec la date de la mesure
++ #   criterion  la commande ou le fait observable qui clôt l'élément
++ #   done       la pull request de clôture et sa date ; présent seulement quand status vaut done
 
 @ 0 1 0 059f41865fc4196e08c1a9a591a1f9db
 +   baseline  32 fichiers utilisent des collections triées ou ordonnées de la bibliothèque standard (2026-12-06 ; 31 le 2026-10-21 ; 32 le 2026-09-25 ; 16 le 2026-08-01)
@@ -26,7 +39,9 @@ jiku 2 language
 +   baseline  62 occurrences du tag [by-name-capture] (2026-12-06 ; 61 échappatoires le 2026-10-21 ; ~46 scellements de thunks purs le 2026-10-07)
 +   criterion  rep/byname-capture compile sous la version épinglée et aucun tag [by-name-capture] ne subsiste
 
-% 0 2 0 0c040f229b992e561d771bfd59e1cad5
+@ 0 2 0 0c040f229b992e561d771bfd59e1cad5
++   status done
++   done  #2568 (2026-11-28), qui a fait passer le build sur la ligne principale de Scala ; l'évaluation a été dépassée par ce changement, et rep/STATUS.md n'a pas gagné de colonne 3.10
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md existe, définit chaque tag que reconnaît le recensement, et les sections de recettes de rep/DECISIONS.md y renvoient

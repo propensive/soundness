@@ -9,7 +9,7 @@ jiku 2 language
 +     필요 없습니다.
 
 @ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
-+ entry .Builder   a mutable accumulator which builds a textual value from appended pieces
++ entry .Builder   덧붙인 조각들로 텍스트 값을 만들어 내는 가변 누산기
 
 @ 0 1 0 1b9ba37c66e5719313430a47e684ef95
 
@@ -29,17 +29,22 @@ jiku 2 language
 @ 0 4 0 0984b09bf3af63fb1038370eb986b64b
 
 @ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
-+       A builder is mutable state and is not safe to share between threads; for text, prefer
-+       `Text.build`, which scopes one to a block.
++       빌더는 가변 상태이므로 스레드 사이에 공유하는 것은 안전하지 않습니다. 텍스트에는 빌더 하나를
++       블록에 한정하는 `Text.build`를 쓰는 것이 좋습니다.
 
 @ 0 2 0 1705c730f54a173a17c6809faa84144d
 
 @ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
-+ entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
++ entry .TextBuilder   `StringBuilder` 위에 구현된, `Text`를 위한 `Builder`
 
 @ 0 1 0 00eef8e649f60e140618cb5a066eced1
 
-% 0 5 0 11f40bf655cd88561068909eb533ec9e
+@ 0 5 0 11f40bf655cd88561068909eb533ec9e
++       `TextBuilder(size)`는 처음에 `size`개 문자를 위한 공간을 마련하고, `TextBuilder()`는
++       16개를 마련합니다. Gossamer의 `Textual.text.builder`가 이것을 반환하며, `Text.build`는
++       하나를 블록의 스코프 안에 둡니다.
++   entry #put   문자 하나를 추가함
++   entry #length   지금까지 추가한 문자의 수
 
 @ 0 20 0 1a8698e11db2d603002190f1b9dbbab6
 +         불투명 타입 `Text <: Matchable & caps.Pure`이며, 런타임에는 `String`입니다. 컴패니언은

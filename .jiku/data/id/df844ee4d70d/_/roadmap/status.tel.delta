@@ -26,7 +26,9 @@ jiku 2 language
 +   baseline  62 kemunculan tag [by-name-capture] (2026-12-06; 61 celah pada 2026-10-21; ~46 segel thunk murni pada 2026-10-07)
 +   criterion  rep/byname-capture dapat dikompilasi di bawah rilis yang disematkan dan tidak ada tag [by-name-capture] yang tersisa
 
-% 0 2 0 0c040f229b992e561d771bfd59e1cad5
+@ 0 2 0 0c040f229b992e561d771bfd59e1cad5
++   status done
++   done  #2568 (2026-11-28), yang memindahkan build ke lini utama Scala; evaluasinya tersusul oleh perpindahan itu, dan rep/STATUS.md tidak mendapat kolom 3.10
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md ada, mendefinisikan setiap tag yang dikenali sensus, dan bagian-bagian resep di rep/DECISIONS.md menautkannya

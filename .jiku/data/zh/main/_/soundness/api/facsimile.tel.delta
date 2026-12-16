@@ -142,7 +142,18 @@ jiku 2 language
 
 % 2 2 0 1eceea091dfd794c1dc976c2f6f9f886
 
-% 0 11 0 19769f90ec6d7bc41ce157bbeb3ca258
+@ 0 11 0 19769f90ec6d7bc41ce157bbeb3ca258
++         val outline = List
++           ( Pdf.Bookmark(t"Introduction", Pdf.Destination.Fit(Prim), Nil),
++             Pdf.Bookmark
++               ( t"Chapters", Unset,
++                 List(Pdf.Bookmark(t"One", Pdf.Destination.Fit(Sec), Nil)) ) )
++         ```
++     refer facsimile.Pdf.Destination
++     refer facsimile.setBookmarks
++     entry #title   书签的文本
++     entry #destination   书签指向的位置；对于仅用于归组其子书签的标题，则为 `Unset`
++     entry #children   嵌套在其下的书签
 
 @ 0 8 0 1462de265f0d29ed0c8d1db3804f0173
 +   entry .Page   文档中的一个页面，已应用其继承的属性

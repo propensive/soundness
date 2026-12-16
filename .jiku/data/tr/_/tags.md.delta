@@ -48,13 +48,15 @@ jiku 2 language
 + escapade: ansi-kaçış terminal-biçemleme renkler metin-biçemi köprü şerit teletype
 + escritoire: tablo tablolama ızgara kutu-çizimi terminal-tabloları sütun-hizalama
 
-% 0 1 0 056d3b700f316392101d3ebc1f225f7b
+@ 0 1 0 056d3b700f316392101d3ebc1f225f7b
++ espionage: acp agent-client-protocol kodlama-ajanı ide-entegrasyonu json-rpc
 
 @ 0 2 0 114e1d49447364ce1edeea8e8c6b3535
 + ethereal: daemon süreçler-arası-iletişim arka-plan-süreci servis-kurulumu istemci-sunucu
 + eucalyptus: günlükleme günlükler alan günlükçü yapılandırılmış-günlükleme
 
-% 0 1 0 172999ad224e6e2601374af60d755ee3
+@ 0 1 0 172999ad224e6e2601374af60d755ee3
++ exegesis: lsp language-server-protocol ide-entegrasyonu
 
 @ 0 60 0 0fc1e96dbabf989a193b52d147e23082
 + exoskeleton: cli komut-satırı uygulama-çatısı giriş-noktası kabuk-tamamlama
@@ -118,7 +120,8 @@ jiku 2 language
 + rudiments: yardımcı-araçlar çekirdek-kütüphane eşleme döngüler indekslenebilir
 + savagery: svg vektör-grafikleri 2b-grafikler yol şekiller
 
-% 0 1 0 07211b34caeae461026af2395b7f3a7c
+@ 0 1 0 07211b34caeae461026af2395b7f3a7c
++ scintillate: http-sunucusu servlet web-çatısı http-yönlendirme
 
 @ 0 34 0 0fd672f59660f5350f9fc02b836407c2
 + sedentary: kıyaslama performans-testi mikro-kıyaslama

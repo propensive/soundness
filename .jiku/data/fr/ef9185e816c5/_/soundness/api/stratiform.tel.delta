@@ -1,6 +1,12 @@
 jiku 2 language
 
-% 0 4 0 06bfb3df7c62ba2607ff2e46b4a75db1
+@ 0 4 0 06bfb3df7c62ba2607ff2e46b4a75db1
++ entry .TelRevision
++   info
++       le trait qui contient `Tel.Revision`, le journal des modifications
++   detail
++       `object Tel extends TelRevision`, si bien que `Revision` s'atteint par le compagnon, sous la
++       forme `Tel.Revision`.
 
 @ 0 1 0 1509c0b4edc0521e140773335e9e6a24
 +   entry #Revision

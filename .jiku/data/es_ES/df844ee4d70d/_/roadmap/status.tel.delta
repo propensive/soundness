@@ -1,10 +1,23 @@
 jiku 2 language
 
-% 0 6 0 011cb9d96dde30840906980f62b02235
+@ 0 6 0 011cb9d96dde30840906980f62b02235
++ # El registro de los elementos de la hoja de ruta. Un registro `item` por elemento en los nueve temas de
++ # doc/roadmap/. Las páginas publicadas dicen para qué sirve cada tema y qué viene después; este
++ # fichero es la autoridad sobre el criterio de cada elemento, su punto de partida medido y su estado,
++ # y conserva los registros de los elementos terminados, que las páginas ya no enumeran.
++ # El razonamiento y las mediciones que hay detrás de los elementos, tal como estaban el 2026-10-21, están en
++ # etc/roadmap/ (`<theme>-notes.md` y `modularity-audit.md`). Última revisión: 2026-12-06.
 
-% 0 3 0 0b95b05f612ee16c07a94a591942aea3
+@ 0 3 0 0b95b05f612ee16c07a94a591942aea3
++ # Campos:
++ #   id         el identificador permanente del elemento (nunca se reutiliza)
++ #   track      la página de tema a la que pertenece el elemento (sin .md)
 
-% 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
+@ 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
++ #   needs      dependencia estricta, dentro del mismo tema o entre temas (repetida)
++ #   baseline   punto de partida medido, con la fecha de la medición
++ #   criterion  la orden o el hecho observable que cierra el elemento
++ #   done       la pull request que lo cierra y su fecha; solo presente cuando status es done
 
 @ 0 1 0 059f41865fc4196e08c1a9a591a1f9db
 +   baseline  32 ficheros usan colecciones ordenadas de la biblioteca estándar (2026-12-06; 31 el 2026-10-21; 32 el 2026-09-25; 16 el 2026-08-01)
@@ -26,7 +39,9 @@ jiku 2 language
 +   baseline  62 apariciones de la etiqueta [by-name-capture] (2026-12-06; 61 vías de escape el 2026-10-21; ~46 sellos de thunks puros el 2026-10-07)
 +   criterion  rep/byname-capture compila con la versión fijada y no queda ninguna etiqueta [by-name-capture]
 
-% 0 2 0 0c040f229b992e561d771bfd59e1cad5
+@ 0 2 0 0c040f229b992e561d771bfd59e1cad5
++   status done
++   done  #2568 (2026-11-28), que llevó la compilación a la línea principal de Scala; el traslado dejó atrás la evaluación, y rep/STATUS.md no ganó ninguna columna 3.10
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md existe, define cada etiqueta que reconoce el censo, y las secciones de recetas de rep/DECISIONS.md enlazan con él

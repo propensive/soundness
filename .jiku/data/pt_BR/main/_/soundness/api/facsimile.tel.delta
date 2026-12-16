@@ -204,7 +204,18 @@ jiku 2 language
 
 % 2 2 0 1eceea091dfd794c1dc976c2f6f9f886
 
-% 0 11 0 19769f90ec6d7bc41ce157bbeb3ca258
+@ 0 11 0 19769f90ec6d7bc41ce157bbeb3ca258
++         val outline = List
++           ( Pdf.Bookmark(t"Introduction", Pdf.Destination.Fit(Prim), Nil),
++             Pdf.Bookmark
++               ( t"Chapters", Unset,
++                 List(Pdf.Bookmark(t"One", Pdf.Destination.Fit(Sec), Nil)) ) )
++         ```
++     refer facsimile.Pdf.Destination
++     refer facsimile.setBookmarks
++     entry #title   o texto do marcador
++     entry #destination   para onde ele leva, ou `Unset` para um título que apenas agrupa os seus filhos
++     entry #children   os marcadores aninhados abaixo dele
 
 @ 0 8 0 1462de265f0d29ed0c8d1db3804f0173
 +   entry .Page   uma página do documento, com seus atributos herdados aplicados

@@ -1,10 +1,23 @@
 jiku 2 language
 
-% 0 6 0 011cb9d96dde30840906980f62b02235
+@ 0 6 0 011cb9d96dde30840906980f62b02235
++ # Rejestr pozycji planu rozwoju. Jeden rekord `item` na pozycję we wszystkich dziewięciu tematach
++ # w doc/roadmap/. Opublikowane strony mówią, czemu służy każdy temat i co nastąpi dalej; ten
++ # plik jest rozstrzygający co do kryterium każdej pozycji, jej zmierzonego punktu wyjścia i jej
++ # statusu, i przechowuje rekordy pozycji ukończonych, których strony już nie wymieniają.
++ # Uzasadnienie i pomiary stojące za pozycjami, według stanu z 2026-10-21, są w
++ # etc/roadmap/ (`<theme>-notes.md` oraz `modularity-audit.md`). Ostatni przegląd: 2026-12-06.
 
-% 0 3 0 0b95b05f612ee16c07a94a591942aea3
+@ 0 3 0 0b95b05f612ee16c07a94a591942aea3
++ # Pola:
++ #   id         stały identyfikator pozycji (nigdy nie używany ponownie)
++ #   track      strona tematu, do której należy pozycja (bez .md)
 
-% 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
+@ 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
++ #   needs      twarda zależność, w obrębie ścieżki lub między ścieżkami (powtarzalne)
++ #   baseline   zmierzony punkt wyjścia, z datą pomiaru
++ #   criterion  polecenie lub obserwowalny fakt, który zamyka pozycję
++ #   done       zamykający pull request i data; obecne tylko, gdy status to done
 
 @ 0 1 0 059f41865fc4196e08c1a9a591a1f9db
 +   baseline  32 pliki używają posortowanych/uporządkowanych kolekcji stdlib (2026-12-06; 31 dnia 2026-10-21; 32 dnia 2026-09-25; 16 dnia 2026-08-01)
@@ -26,7 +39,9 @@ jiku 2 language
 +   baseline  62 wystąpienia tagu [by-name-capture] (2026-12-06; 61 furtek dnia 2026-10-21; ~46 pieczęci czystych thunków dnia 2026-10-07)
 +   criterion  rep/byname-capture kompiluje się w przypiętym wydaniu i nie pozostaje żaden tag [by-name-capture]
 
-% 0 2 0 0c040f229b992e561d771bfd59e1cad5
+@ 0 2 0 0c040f229b992e561d771bfd59e1cad5
++   status done
++   done  #2568 (2026-11-28), który przeniósł budowanie na główną linię Scali; ocenę uprzedziło to przeniesienie, a rep/STATUS.md nie zyskał kolumny 3.10
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md istnieje, definiuje każdy tag rozpoznawany przez spis, a sekcje z przepisami w rep/DECISIONS.md do niego odsyłają

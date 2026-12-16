@@ -9,7 +9,7 @@ jiku 2 language
 +     zasięgu niejawnym; żadne nie wymaga importu.
 
 @ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
-+ entry .Builder   a mutable accumulator which builds a textual value from appended pieces
++ entry .Builder   modyfikowalny akumulator, który buduje wartość tekstową z dołączanych fragmentów
 
 @ 0 1 0 1b9ba37c66e5719313430a47e684ef95
 
@@ -30,17 +30,22 @@ jiku 2 language
 @ 0 4 0 0984b09bf3af63fb1038370eb986b64b
 
 @ 3 0 0 1685ef40cb6c19a30346e0097cf8032b
-+       A builder is mutable state and is not safe to share between threads; for text, prefer
-+       `Text.build`, which scopes one to a block.
++       Budowniczy jest stanem modyfikowalnym i współdzielenie go między wątkami nie jest bezpieczne;
++       dla tekstu lepszy jest `Text.build`, który ogranicza go do bloku.
 
 @ 0 2 0 1705c730f54a173a17c6809faa84144d
 
 @ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
-+ entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
++ entry .TextBuilder   `Builder` dla `Text`, oparty na `StringBuilder`
 
 @ 0 1 0 00eef8e649f60e140618cb5a066eced1
 
-% 0 5 0 11f40bf655cd88561068909eb533ec9e
+@ 0 5 0 11f40bf655cd88561068909eb533ec9e
++       `TextBuilder(size)` na początku rezerwuje miejsce na `size` znaków, a `TextBuilder()` na
++       16. `Textual.text.builder` z gossamer zwraca taki budowniczy, a `Text.build` ogranicza
++       jego zasięg do bloku.
++   entry #put   dopisuje jeden znak
++   entry #length   liczba znaków dopisanych dotąd
 
 @ 0 20 0 1a8698e11db2d603002190f1b9dbbab6
 +         Typ nieprzezroczysty `Text <: Matchable & caps.Pure`, w czasie wykonania `String`. Jego

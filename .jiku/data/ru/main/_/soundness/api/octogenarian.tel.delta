@@ -360,10 +360,11 @@ jiku 2 language
 @ 0 6 0 174edc037167e9b81e1bd08b29cd8d4c
 +   entry .Commit   коммит в том виде, в каком он хранится: его хеш, дерево, родители, автор, коммиттер, подпись и сообщение
 +     detail
-+         What `log()` lists and `commitAt(hash)` reads: the commit's own hash, the tree it
-+         snapshots, its parents (none for a root commit, two for a merge), who wrote it and who
-+         committed it (each a `Git.Signature`, with a timestamp), the armored signature block if
-+         it carries a `gpgsig` header, and its message without the trailing newline git appends.
++         То, что перечисляет `log()` и читает `commitAt(hash)`: собственный хеш коммита, дерево,
++         снимок которого он фиксирует, его родители (ни одного у корневого коммита, два у слияния),
++         кто его написал и кто закоммитил (каждый — `Git.Signature` с меткой времени), блок подписи
++         в ASCII-броне, если у него есть заголовок `gpgsig`, и его сообщение без завершающего
++         перевода строки, который добавляет git.
 
 % 2 8 0 188c9bc83d15687d08540b3fc8150e7e
 

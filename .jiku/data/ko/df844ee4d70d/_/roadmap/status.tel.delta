@@ -26,7 +26,9 @@ jiku 2 language
 +   baseline  [by-name-capture] 태그 사용처 62개 (2026-12-06; 2026-10-21에 탈출구 61개; 2026-10-07에 순수 썽크 봉인 약 46개)
 +   criterion  rep/byname-capture가 고정된 릴리스에서 컴파일되고 [by-name-capture] 태그가 남지 않음
 
-% 0 2 0 0c040f229b992e561d771bfd59e1cad5
+@ 0 2 0 0c040f229b992e561d771bfd59e1cad5
++   status done
++   done  #2568 (2026-11-28), 빌드를 Scala의 main 라인으로 옮김. 평가는 그 이전으로 의미가 없어졌고, rep/STATUS.md에는 3.10 열이 추가되지 않음
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md가 존재하고, 집계가 인식하는 모든 태그를 정의하며, rep/DECISIONS.md의 비법 절들이 그 문서로 링크함

@@ -31,10 +31,9 @@ jiku 2 language
 +       三つとも、パースできないバイトに対しては `Classfile.Error` を発生させる。
 
 @ 0 13 0 04733c65a7566127086a69d8ca19ffd1
-+     entry #name   the method's name as the class file spells it
-+         The compiled name, not the source name: a constructor is `<init>`, an operator such as
-+         `+` is `$plus`, and a lambda body is `$anonfun$…`. `StackTrace.rewrite` in digression
-+         turns such a name back toward its source spelling.
++     entry #name   クラスファイルが綴るとおりのメソッド名
++         ソース上の名前ではなく、コンパイルされた名前である。コンストラクターは `<init>`、`+` のような演算子は `$plus`、ラムダの本体は `$anonfun$…` となる。
++         digression の `StackTrace.rewrite` は、そのような名前をソース上の綴りに戻す。
 +     entry #bytecode   メソッドの `Code` 属性を `Bytecode` にデコードしたもの。抽象メソッドでは `Unset`
 +         `Tactic[Classfile.Error]` を必要とし、コード属性が不正であればそれを発生させる。
 +         メソッドのすべての命令を `Bytecode.Opcode` にデコードし、分岐先をバイトオフセットに解決し、それらを通してオペランドスタックのシミュレーションを進める。

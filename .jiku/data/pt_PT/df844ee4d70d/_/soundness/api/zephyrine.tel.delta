@@ -14,12 +14,12 @@ jiku 2 language
 +   entry #u32   o inteiro de 32 bits sem sinal num deslocamento, como um `Long`
 +   entry #u64   o inteiro de 64 bits num deslocamento, como um `Long`
 +   entry #i32   os 32 bits num deslocamento como um `Int` com sinal
-+   entry #memory   a própria memória, como o tipo da própria plataforma para ela, ou `Unset` se a visão não puder dá-la
-+       Na JVM o tipo é `java.lang.foreign.MemorySegment`, que um ficheiro mapeado dá; no
-+       Scala.js e no Scala Native não existe tal tipo, e toda visão dá `Unset`. Serve para
-+       código que tem instruções da plataforma para executar sobre a memória, como tem um
-+       [ciclo SIMD](../modules/simd.md). Vale enquanto a visão valer, e é somente leitura a menos
-+       que a visão seja um `Holding`.
++   entry #memory   a própria memória, no tipo que a plataforma tem para ela, ou `Unset` se a visão não puder fornecê-la
++       Na JVM o tipo é `java.lang.foreign.MemorySegment`, que um ficheiro mapeado fornece;
++       no Scala.js e no Scala Native não existe esse tipo, e toda visão fornece `Unset`. Serve
++       para código que tem instruções próprias da plataforma a executar sobre a memória, como
++       um [ciclo SIMD](../modules/simd.md) tem. É válida enquanto a visão o for, e é só de
++       leitura, a menos que a visão seja um `Holding`.
 +   entry #slice   uma visão de parte da memória, partilhando-a e partilhando o seu tempo de vida
 +   entry #same   se os bytes num deslocamento são os de algum `Data`, comparados no lugar
 

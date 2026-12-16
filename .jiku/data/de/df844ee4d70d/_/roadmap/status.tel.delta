@@ -1,10 +1,22 @@
 jiku 2 language
 
-% 0 6 0 011cb9d96dde30840906980f62b02235
+@ 0 6 0 011cb9d96dde30840906980f62b02235
++ # Das Verzeichnis der Roadmap-Punkte. Ein `item`-Eintrag pro Punkt über die neun Themen in
++ # doc/roadmap/. Die veröffentlichten Seiten sagen, wozu jedes Thema da ist und was als Nächstes kommt; diese
++ # Datei ist maßgeblich für das Kriterium jedes Punkts, seinen gemessenen Ausgangswert und seinen Status,
++ # und sie bewahrt die Einträge abgeschlossener Punkte auf, die die Seiten nicht mehr aufführen.
++ # Die Begründungen und Messungen hinter den Punkten, Stand 2026-10-21, stehen in
++ # etc/roadmap/ (`<theme>-notes.md` und `modularity-audit.md`). Letzte Durchsicht: 2026-12-06.
 
-% 0 2 0 00013fa446737114082745bbdac40edf
+@ 0 2 0 00013fa446737114082745bbdac40edf
++ #   id         der dauerhafte Bezeichner des Punkts (nie wiederverwendet)
++ #   track      die Themenseite, zu der der Punkt gehört (ohne .md)
 
-% 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
+@ 0 4 0 0fa7c09da3f859ad1a3a9347480efca8
++ #   needs      harte Abhängigkeit, innerhalb des Themas oder themenübergreifend (wiederholt)
++ #   baseline   gemessener Ausgangswert, mit Datum der Messung
++ #   criterion  der Befehl oder die beobachtbare Tatsache, die den Punkt abschließt
++ #   done       der abschließende Pull Request und das Datum; nur vorhanden, wenn status done ist
 
 @ 0 1 0 059f41865fc4196e08c1a9a591a1f9db
 +   baseline  32 Dateien verwenden sortierte/geordnete Stdlib-Collections (2026-12-06; 31 am 2026-10-21; 32 am 2026-09-25; 16 am 2026-08-01)
@@ -26,7 +38,9 @@ jiku 2 language
 +   baseline  62 Vorkommen des Tags [by-name-capture] (2026-12-06; 61 Notausgänge am 2026-10-21; ~46 Siegel für reine Thunks am 2026-10-07)
 +   criterion  rep/byname-capture kompiliert unter dem gepinnten Release, und kein [by-name-capture]-Tag bleibt übrig
 
-% 0 2 0 0c040f229b992e561d771bfd59e1cad5
+@ 0 2 0 0c040f229b992e561d771bfd59e1cad5
++   status done
++   done  #2568 (2026-11-28), der den Build auf die Hauptlinie von Scala umstellte; die Evaluierung wurde durch die Umstellung überholt, und rep/STATUS.md erhielt keine Spalte für 3.10
 
 @ 0 1 0 06ee319e3e4aeee80d45c8b54255e182
 +   criterion  doc/standards/capabilities.md existiert, definiert jeden Tag, den der Zensus kennt, und die Rezeptabschnitte von rep/DECISIONS.md verweisen darauf

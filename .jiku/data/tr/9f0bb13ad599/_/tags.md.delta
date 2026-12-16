@@ -27,7 +27,7 @@ jiku 2 language
 + cartouche: etiket-yerleşimi açıklamalar engeller düzenleyici çakışma-önleme grafik-etiketleri
 + cataclysm: css stil-sayfası seçiciler anahtar-kareler medya-sorguları yazı-tipleri tür-güvenli-css
 + charisma: kimya periyodik-tablo kimyasal-denklem molekül kimyasal-formül
-+ chatelaine: webauthn passkey fido2 authentication passwordless security-key attestation
++ chatelaine: webauthn passkey fido2 kimlik-doğrulama parolasız güvenlik-anahtarı tasdik
 + chiaroscuro: fark karşılaştırma kontrast benzerlik test-doğrulamaları ayrıştırma
 + clavichord: klavye tuş-basımı tuşlar değiştirici-tuşlar girdi
 + coaxial: soket tcp udp çoklu-yayın dns ağ alan-soketi bağlanabilir bağlantı
@@ -114,7 +114,7 @@ jiku 2 language
 + sedentary: kıyaslama performans-testi mikro-kıyaslama
 + serpentine: yol dosya-sistemi-yolları posix windows linux göreli-yol mutlak-yol
 + sibylline: llm anthropic openai gemini sohbet-tamamlamaları araç-kullanımı yapılandırılmış-çıktı akış
-+ sigillate: jose jwt jws jwe jwk token bearer authentication signing encryption
++ sigillate: jose jwt jws jwe jwk belirteç bearer kimlik-doğrulama imzalama şifreleme
 + spectacular: show güzel-yazdırma görüntüleme inspect
 + stenography: tür-adı nitelikli-adlar içe-aktarmalar sembol-gösterimi scala-türleri
 + stratiform: tel yapılandırma-dili kayıtlar şema ikili-tel
@@ -144,5 +144,5 @@ jiku 2 language
 + xylophone: xml xml-şeması tür-güvenli-xml dinamik-xml
 + yossarian: pty terminal-öykünücüsü ansi-kaçış ekran-arabelleği vt100 imleç
 + ypsiloid: yaml ayrıştırıcı serileştirme yaml-ast çapalar
-+ zephyrine: parser parsing cursor emitter sparse-format binary-layout pack unpack
++ zephyrine: ayrıştırıcı ayrıştırma imleç yayıcı seyrek-biçim ikili-yerleşim paketleme paket-açma
 + zeppelin: zip arşiv zip-dosyası sıkıştırma

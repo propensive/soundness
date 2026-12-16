@@ -1,6 +1,9 @@
 jiku 2 language
 
-% 0 4 0 06bfb3df7c62ba2607ff2e46b4a75db1
+@ 0 4 0 06bfb3df7c62ba2607ff2e46b4a75db1
++ entry .TelRevision   `Tel.Revision`、すなわち編集の記録を保持するトレイト
++   detail
++       `object Tel extends TelRevision` なので、`Revision` はコンパニオンを通して `Tel.Revision` として到達できる。
 
 @ 0 1 0 1509c0b4edc0521e140773335e9e6a24
 +   entry #Revision   ドキュメントに一度に一つの操作ずつ適用される、合成可能な編集のログ

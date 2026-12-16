@@ -1,6 +1,10 @@
 jiku 2 language
 
-% 0 4 0 06bfb3df7c62ba2607ff2e46b4a75db1
+@ 0 4 0 1b0ac08bc55ec90e017269f450eb09c7
++ entry .TelRevision   o trait que contém `Tel.Revision`, o registo de edições
++   detail
++       `object Tel extends TelRevision`, pelo que `Revision` é alcançado através do objeto
++       companheiro, como `Tel.Revision`.
 
 @ 0 1 0 10329075b34b7eb317b8fa04e1821f7d
 +   entry #Revision   um registo componível de edições, aplicado a um documento uma operação de cada vez
