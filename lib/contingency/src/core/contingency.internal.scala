@@ -114,30 +114,36 @@ object internal:
     def exhaustive(pattern: Pattern, patternType: Type): Boolean = pattern match
       case Pattern.Wildcard() => true
 
-      case Pattern.Typed(Pattern.Extractor(function, parameters*), _) => function match
-        case Term.Select(_, _) =>
-          val types = fields(patternType)
-          val repetition = types.exists(repeated)
+      // Destructured by its accessors, not as `Pattern.Extractor(function, parameters*)`:
+      // Proscala 1.8.0 crashes capture-checking a named rest binder on a tuple-shaped extractor.
+      case Pattern.Typed(extractor: Pattern.Extractor, _) =>
+        val parameters = extractor.patterns
+        extractor.function match
+          case Term.Select(_, _) =>
+            val types = fields(patternType)
+            val repetition = types.exists(repeated)
 
-          val total = parameters.zip(types).all: (parameter, field) =>
-            if !repeated(field) then exhaustive(parameter, fieldType(field)) else parameter match
-              case Pattern.Bind(_, Pattern.Sequence()) => true
-              case Pattern.Gathered(inner)             => irrefutable(inner)
-              case _                                   => false
+            val total = parameters.zip(types).all: (parameter, field) =>
+              if !repeated(field) then exhaustive(parameter, fieldType(field)) else parameter match
+                case Pattern.Bind(_, Pattern.Sequence()) => true
+                case Pattern.Gathered(inner)             => irrefutable(inner)
+                case _                                   => false
 
-          if !total && repetition
-          then halt(24, 6, m"the pattern (which involves repeated parameters) is not exhaustive")
-          else total
+            if !total && repetition
+            then halt(24, 6, m"the pattern (which involves repeated parameters) is not exhaustive")
+            else total
 
-        case _ =>
-          halt(24, 8, m"bad pattern")
+          case _ =>
+            halt(24, 8, m"bad pattern")
 
       case Pattern.Typed(_, matchType)     => patternType <:< matchType
       case Pattern.Bind(_, inner)          => exhaustive(inner, patternType)
-      case Pattern.Alternatives(patterns*) => patterns.exists(exhaustive(_, patternType))
+      case alternatives: Pattern.Alternatives =>
+        alternatives.patterns.exists(exhaustive(_, patternType))
       case Pattern.Value(_)                => false
 
-      case Pattern.Extractor(Term.Select(_, _), parameters*) =>
+      case extractor@Pattern.Extractor(Term.Select(_, _), _*) =>
+        val parameters = extractor.patterns
         // TODO: Check that extractor is exhaustive
         val types = fields(patternType).map(fieldType)
 
@@ -160,8 +166,8 @@ object internal:
       case Pattern.Bind(_, inner)          => patternType(inner)
       case Pattern.Wildcard()              => halt(24, 13, m"wildcard")
 
-      case Pattern.Alternatives(patterns*) =>
-        patterns.fuse(List[(Type, Boolean)]())(state ++ patternType(next))
+      case alternatives: Pattern.Alternatives =>
+        alternatives.patterns.fuse(List[(Type, Boolean)]())(state ++ patternType(next))
 
       case Pattern.Extractor(function, _*) =>
         if exhaustive(pattern, error) then List(error -> true)

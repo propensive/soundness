@@ -418,8 +418,10 @@ object Unboxed:
       zeroed = false
 
     def result(): MapTable[key, value] =
-      val frozen = keys
-      val stored = values
+      // [transfer] freeze: the filler is spent, and nothing writes to its arrays after this
+      val frozen: scala.Array[key]^{} = scala.caps.unsafe.unsafeAssumePure(keys)
+      // [transfer] freeze: as for the keys
+      val stored: scala.Array[value]^{} = scala.caps.unsafe.unsafeAssumePure(values)
       table(frozen, stored, shift, count, zeroed)
 
     def held: Int = count
@@ -653,7 +655,8 @@ object Unboxed:
       zeroed = false
 
     def result(): SetTable[element] =
-      val frozen = keys
+      // [transfer] freeze: the gatherer is spent, and nothing writes to its array after this
+      val frozen: scala.Array[element]^{} = scala.caps.unsafe.unsafeAssumePure(keys)
       roster(frozen, shift, count, zeroed)
 
     def held: Int = count

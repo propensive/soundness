@@ -109,4 +109,9 @@ trait Loggable extends Typeclass, Durable:
 
       // [by-name-capture] contramap lambda laundered to pure function
       val lambda0: self2 -> Self = caps.unsafe.unsafeAssumePure(lambda)
-      (level, timestamp, event) => loggable.log(level, timestamp, lambda0(event))
+      // An instance written out, not a lambda: a lambda for it is checked against the method
+      // it implements with `Self` read as this instance's own.
+      new Loggable:
+        type Self = self2
+        def log(level: Log.Level, timestamp: Long, event: => self2): Unit =
+          loggable.log(level, timestamp, lambda0(event))

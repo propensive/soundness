@@ -60,7 +60,6 @@ object Encodable:
 // (field codecs summoned during derivation, tactic-raising encoders) retains it,
 // and a given that includes a tactic is honestly a capability (Jon, 2026-07-13).
 trait Encodable extends Typeclass, Formal:
-  private inline def encodable: this.type = this
   def encoded(value: Self): Form
 
   extension (value: Self) def encode: Form = encoded(value)
@@ -68,6 +67,6 @@ trait Encodable extends Typeclass, Formal:
   def contramap[self2](lambda: self2 => Self): (self2 is Encodable in Form)^{this, lambda} =
     new Encodable:
       type Self = self2
-      type Form = encodable.Form
+      type Form = Encodable.this.Form
 
-      def encoded(value: Self): Form = encodable.encoded(lambda(value))
+      def encoded(value: Self): Form = Encodable.this.encoded(lambda(value))

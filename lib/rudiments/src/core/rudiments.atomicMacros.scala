@@ -152,7 +152,11 @@ object atomicMacros:
           // `waiting + strand` both desugar to a call taking the value as the first argument,
           // indistinguishable in shape from `identity(x)`. Refusing them would refuse most of
           // the idiom this collection is written in.
-          case applied@Term.Apply(function, arguments*) =>
+          // Destructured by its accessors, not as `Term.Apply(function, arguments*)`: Proscala
+          // 1.8.0 crashes capture-checking a named rest binder on a tuple-shaped extractor.
+          case applied: Term.Apply =>
+            val function = applied.fun
+            val arguments = applied.args
             val opaqueFunction = applied.symbol.lay(false): method =>
               method.name == "apply".tt &&
                 method.owner.lay(false)(_.fullName.s.startsWith("scala.Function"))

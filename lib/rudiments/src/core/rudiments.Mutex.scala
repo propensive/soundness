@@ -71,7 +71,10 @@ object Mutex:
 class Mutex():
   private val lock: juclo.ReentrantLock = juclo.ReentrantLock()
 
-  inline def apply[result](inline block: => result): result =
+  // `block` is not an `inline` parameter: Proscala 1.8.0 reads an inline by-name parameter back
+  // from TASTy as pure, so a block capturing any tracked capability would be refused in every
+  // module but this one.
+  inline def apply[result](block: => result): result =
     lock.lock()
     try block finally lock.unlock()
 

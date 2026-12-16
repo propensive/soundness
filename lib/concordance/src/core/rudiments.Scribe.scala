@@ -193,7 +193,7 @@ object Scribe:
       core.buffer = Universal.cast[AnyRef](bigger)
 
   private[rudiments] inline def over[element, result](buffer: scala.Array[element]^)
-    ( inline lambda: (scribe: Scribe[element]) => (Interval in scribe.type) => result )
+    ( inline lambda: (scribe: Scribe[element]^) => (Interval in scribe.type) => result )
   :   result =
 
     val scribe = Scribe[element](buffer)
@@ -334,7 +334,7 @@ extension (companion: Array.type)
   // Allocate, lend, freeze: `lambda` receives the scribe and its branded extent, and the
   // frozen result is returned once the only writer has been retired.
   inline def scribe[element: ClassTag](size: Int)
-    ( inline lambda: (scribe: Scribe[element]) => (Interval in scribe.type) => Unit )
+    ( inline lambda: (scribe: Scribe[element]^) => (Interval in scribe.type) => Unit )
   :   Array[element]^{} =
 
     val buffer: scala.Array[element]^ = new scala.Array[element](size.max(0))

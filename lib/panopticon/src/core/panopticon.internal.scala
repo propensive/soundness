@@ -233,7 +233,12 @@ object internal:
 
       while !done do
         current match
-          case Term.Apply(inner, arguments*) => clauses.prepend(arguments); current = inner
+          // Destructured by its accessors, not as `Term.Apply(inner, arguments*)`: Proscala 1.8.0
+          // crashes capture-checking a named rest binder on a tuple-shaped extractor.
+          case apply: Term.Apply =>
+            clauses.prepend(apply.args)
+            current = apply.fun
+
           case Term.TypeApply(inner, _*)     => current = inner
           case _                             => done = true
 

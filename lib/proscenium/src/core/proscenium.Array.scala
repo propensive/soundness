@@ -309,7 +309,7 @@ object Array:
   // the word's lowest. For SWAR loops, which test or combine eight bytes in one operation. The
   // shared read is bounds-partial in the same way as `readUnchecked`, and a word reaching past
   // the end raises as an element would; the JVM reads the word in one load.
-  extension [C^](bytes: Array[Byte]^{C})
+  extension (bytes: Array[Byte]^{scala.caps.any.rd})
     inline def readWordUnchecked(index: Int): Long = ByteWords.read(bytes, index)
 
   // An exclusive reference has sole ownership, so it may also read without the `Optional`

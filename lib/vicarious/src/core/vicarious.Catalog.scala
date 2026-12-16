@@ -53,7 +53,7 @@ case class Catalog[key, value: ClassTag](values: Array[value]^{}) extends Findab
   def size: Int = values.length
 
   inline def apply(accessor: (`*`: Proxy[key, value, 0]) ?=> Proxy[key, value, ?]): value =
-    values(accessor(using Proxy(0)).id)
+    values.readUnchecked(accessor(using Proxy(0)).id)
 
   def map[value2: ClassTag](lambda: value => value2): Catalog[key, value2] =
     Catalog(values.map(lambda))

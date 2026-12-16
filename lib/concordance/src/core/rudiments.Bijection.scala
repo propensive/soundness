@@ -61,8 +61,10 @@ extends Iterable[(key, value)], sc.Map[key, value]:
   infix def - (key: key): Bijection[key, value] =
     Bijection(map - key, transposition - map(key))
 
-  infix def - (key1: key, key2: key, keys: Seq[key]): Bijection[key, value] =
-    Bijection(map - key1 - key2 -- keys, transposition - map(key1) - map(key2) -- keys.map(map(_)))
+  infix def - (key1: key, key2: key, keys: key*): Bijection[key, value] =
+    Bijection
+      ( map - key1 - key2 -- keys.stdlib,
+        transposition - map(key1) - map(key2) -- keys.stdlib.map(map(_)) )
 
   def get(key: key): Option[value] = map.get(key)
 
