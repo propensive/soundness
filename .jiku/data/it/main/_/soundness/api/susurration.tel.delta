@@ -1,0 +1,128 @@
+jiku 2 language
+
+% 0 1 0 0ab3746926c56af501fc774792d9e421
+
+% 3 1 0 0805dcbb8616129a07585224d7571733
+
+% 3 1 0 1859a9471f80f3de08cea4d95c2eedf4
+
+% 3 1 0 0bf8f7f2f8b108b2099140f71e31fc14
+
+% 0 1 0 04c2ca9d18035a7907cf98644288452c
+
+% 3 1 0 09df6707c37079280f2b83422bb36eb5
+
+@ 0 30 0 12f3d0cc5e9c76ce0600dbd45b50cde2
++         I campi: `kex`, i metodi di scambio di chiavi (`curve25519-sha256`,
++         `curve25519-sha256@libssh.org`, `ecdh-sha2-nistp256`); `hostKey`, gli algoritmi di
++         chiave host (`ssh-ed25519`, `ecdsa-sha2-nistp256`, `rsa-sha2-512`, `rsa-sha2-256`);
++         `cipher`, offerti in entrambe le direzioni (`chacha20-poly1305@openssh.com`,
++         `aes256-gcm@openssh.com`, `aes128-gcm@openssh.com`); `mac` (`hmac-sha2-256`), che i
++         cifrari AEAD non usano mai ma che il protocollo richiede di nominare; e `compression`
++         (`none`). Un nome che non figura tra questi valori predefiniti viene inviato al server
++         così come è scritto ma non è implementato dal trasporto, quindi
++         `Ssh.Algorithms(cipher = List(t"none"))` viene rifiutato da ogni server anziché
++         concordato.
++     entry .default   il given che offre le liste predefinite: prima Curve25519, Ed25519 e ChaCha20-Poly1305
++         Nell'ambito implicito tramite il compagno, quindi un `Transport` non ha bisogno di alcun
++         import per usare i valori predefiniti; un `given Ssh.Algorithms` locale ha la
++         precedenza.
++     entry #kex   i metodi di scambio di chiavi, dal preferito in giù
++     entry #hostKey   gli algoritmi di chiave host, dal preferito in giù
++     entry #cipher   i cifrari, dal preferito in giù, offerti in entrambe le direzioni
++     entry #mac   gli algoritmi MAC, nominati per amore del protocollo; un cifrario AEAD porta con sé la propria integrità
++     entry #compression   i metodi di compressione: `none`
++   entry .defaultPort   la porta 22, su cui un server SSH è in ascolto a meno che non gliene venga indicata un'altra
++   entry .KeyType   il tipo di una chiave pubblica, con il nome che gli dà OpenSSH
++     entry .apply   il tipo che ha un nome, o `Unset` se OpenSSH non ha un tipo simile
++     entry #name   il nome, con cui inizia il blob della chiave stessa e che segue l'host in una riga di `known_hosts`
++     entry .Ed25519   `ssh-ed25519`
++     entry .Rsa   `ssh-rsa`
++     entry .EcdsaP256   `ecdsa-sha2-nistp256`
++     entry .EcdsaP384   `ecdsa-sha2-nistp384`
++     entry .EcdsaP521   `ecdsa-sha2-nistp521`
++     entry .Dsa   `ssh-dss`
++     entry .SecurityKeyEd25519   `sk-ssh-ed25519@openssh.com`
++     entry .SecurityKeyEcdsaP256   `sk-ecdsa-sha2-nistp256@openssh.com`
++   entry .HostKeys   la politica sulla chiave host di un server: se continuare, data la chiave presentata
+
+% 0 1 0 1b3fe4f787e431ef01dd3b842c6d344c
+
+% 0 1 0 113e88c4b11e69aa02f616b1486f85c9
+
+% 0 2 0 0f50b5971cf4d001000a049b3b248b4b
+
+@ 0 8 0 03cdc5027eb24ab515cbb19330af2de0
++       `Transport(duplex, host, port)` avvolge un `Duplex` coassiale già connesso a un
++       server. `#connect` esegue lo scambio delle identificazioni e il primo scambio di chiavi
++       (RFC 4253 §4 e §7: `KEXINIT` in entrambe le direzioni, un'andata e ritorno ECDH, l'hash
++       dello scambio, la firma della chiave host su di esso e `NEWKEYS`), verificando la chiave
++       del server rispetto alla politica `Ssh.HostKeys` nell'ambito prima di fidarsi di
++       qualsiasi cosa; da quel momento `#send` e `#receive` spostano il payload di un pacchetto
++       alla volta, cifrato con il cifrario AEAD concordato. `#authenticate` è l'autenticazione a
++       chiave pubblica della RFC 4252 sopra di essi, e `Session` è il protocollo di connessione
++       sopra quella.
+
+% 3 1 0 1eb3a94fc5d5260f0c757fd02f1fca2c
+
+@ 0 5 0 12a4c533776d32b90e3984049f385493
++       Il costruttore riceve come valori contestuali un `Ssh.Provider`, `Ssh.Algorithms`,
++       `Ssh.HostKeys` e un `Hash in Sha2[256]`; ogni operazione riceve un `Tactic[Ssh.Error]` e
++       `Diagnostics`. `host` e `port` sono ciò su cui viene interpellata la politica delle
++       chiavi host, quindi dovrebbero essere i nomi con cui l'utente conosce il server (come in
++       `known_hosts`), non un indirizzo risolto.
+
+% 3 1 0 1a730ab33f203844092110f71f101ee1
+
+% 16 1 0 00e9dff41e15cd491361b122436a7798
+
+% 16 1 0 05724476ad7ccfb30ac53d6800620a65
+
+% 16 1 0 0ec18bdb59218e660293e81ce96a788c
+
+% 16 1 0 0c761c95eb9616a1026ca31c1f5c9984
+
+% 0 5 0 1c6de4f9efcc0cc10dd0d07ebe85bf18
+
+@ 0 23 0 183209c9f81bcd240d97e0aa9fd3521f
++         La chiave viene conservata come blob proprio di OpenSSH, così che si possa confrontare
++         con una chiave presentata di qualunque tipo e ricodificare esattamente come è stata letta.
++     entry #marker   `@revoked`, `@cert-authority`, o `Unset` per una voce semplice
++     entry #host   i pattern o l'hash che nominano l'host
++     entry #keyType   il tipo della chiave come lo nomina la riga: `ssh-ed25519`, `ecdsa-sha2-nistp256`, `ssh-rsa`
++     entry #key   il blob della chiave, decodificato da base64; comincia con il proprio tipo, che deve essere quello della riga
++     entry #comment   il resto della riga dopo la chiave, o `Unset`
++     entry #revoked   se il marcatore è `@revoked`
++     entry #authority   se il marcatore è `@cert-authority`
++   entry .apply   analizza il testo di un intero file, saltando i commenti e le righe che non sono chiavi
++       Una `Entry` per ogni riga analizzabile, nell'ordine del file. Una riga il cui base64 non si
++       decodifica, o il cui blob non comincia con il tipo che la riga nomina, non è una chiave e
++       viene saltata, come la salta OpenSSH.
++   entry .entry   analizza una riga, o `Unset` se è vuota, un commento o non è una chiave
++       I campi si dividono sugli spazi; una parola iniziale `@…` è il marcatore; seguono l'host,
++       il tipo e il base64, e qualunque cosa venga dopo è il commento. Un host con hash il cui
++       salt o hash non si decodifica è `Unset`.
++   entry .glob   un glob in stile shell con `*` e `?`, fatto corrispondere senza distinzione tra maiuscole e minuscole come OpenSSH fa con i nomi host
++       `KnownHosts.glob(t"*.example.com", t"Git.Example.COM")` è `true`. Lo stesso meccanismo di
++       corrispondenza serve i pattern `Host` di `SshConfig`.
++   entry .line   una riga di `known_hosts` per un host e la sua chiave, come la scrive `ssh-keyscan`
++       `KnownHosts.line(host, port, keyType, key)`: l'host nudo per la porta 22 e tra
++       parentesi quadre con la sua porta altrimenti, poi il tipo, poi il blob della chiave in
++       base64.
+
+% 0 1 0 184d87dabd6debcc0b9f04f6d7bc5dda
+
+@ 0 9 0 13035ea3f26d5e1613604603c8c5d147
++   entry #entries   le voci del file, nell'ordine del file
++   entry #lookup   le voci che nominano un host e una porta (22 per impostazione predefinita), revocate o no, nell'ordine del file
++       Richiede un `Crypto` per le voci con hash. Le voci di autorità sono incluse; `#verify` le
++       filtra.
++   entry #verify   il verdetto su una chiave che l'host ha presentato, come blob di OpenSSH
++       `verify(host, port, keyType, key)`: `Revoked` se una qualunque voce corrispondente
++       marcata `@revoked` porta la chiave; altrimenti `Known` se una qualunque voce non revocata e
++       non di autorità la porta; altrimenti `Changed` se l'host ha una voce del tipo della
++       chiave; altrimenti `Unknown`. Richiede un `Crypto` per le voci con hash.
+
+% 0 1 0 1148f54fc8b1fab20d7780425abf29f8
+
+% 0 1 0 0b96d937f7f4696c175f943fb3b9bb04

@@ -13,7 +13,7 @@ frame
       import strategies.throwUnsafely, providers.javaBaseProvider, codepages.utf8Codepage
       import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
 
-      val endpoint = Ssh.Endpoint(t"elsinore.example.com", 22, t"hamlet", Nil)
+      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
 frame
   label A session, and what it returns
@@ -23,7 +23,7 @@ frame
       import strategies.throwUnsafely, providers.javaBaseProvider, codepages.utf8Codepage
       import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
 
-      val endpoint = Ssh.Endpoint(t"elsinore.example.com", 22, t"hamlet", Nil)
+      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
       given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(KnownHosts(t""))
 
       def uptime(): Optional[Int] = endpoint.session: ssh ?=>

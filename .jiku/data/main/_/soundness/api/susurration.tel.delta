@@ -1,0 +1,89 @@
+jiku 2 release
+
+@ 0 1 0 1078672f4bcce65b0d8aded88e475a63
++     val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+
+@ 3 1 0 16a5a46b29277e7e1134cc69947373c9
++             val transport = Ssh.Transport(duplex, host"example.com", Ssh.defaultPort)
+
+@ 3 1 0 06f970f6c2925fc312ab1f1e194b4a8a
++             val transport = Ssh.Transport(duplex, host"example.com", Ssh.defaultPort)
+
+@ 3 1 0 1a98bfa29bc27496136dbb3bdb4e58aa
++             val transport = Ssh.Transport(duplex, host"example.com", Ssh.defaultPort)
+
+@ 0 1 0 1c886aeb788d3857187383c24f777db3
++           Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key))).session: ssh ?=>
+
+@ 3 1 0 148da0912fb7256414f3102734ae6d74
++         val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
+
+@ 1 0 0 1e6c284c2269a0fc102cf3fa9a46c26c
++   entry .defaultPort   port 22, on which an SSH server listens unless it is told another
++   entry .KeyType   the type of a public key, by the name OpenSSH gives it
++     entry .apply   the type which has a name, or `Unset` if OpenSSH has no such type
++     entry #name   the name, which begins the key's own blob and follows the host on a `known_hosts` line
++     entry .Ed25519   `ssh-ed25519`
++     entry .Rsa   `ssh-rsa`
++     entry .EcdsaP256   `ecdsa-sha2-nistp256`
++     entry .EcdsaP384   `ecdsa-sha2-nistp384`
++     entry .EcdsaP521   `ecdsa-sha2-nistp521`
++     entry .Dsa   `ssh-dss`
++     entry .SecurityKeyEd25519   `sk-ssh-ed25519@openssh.com`
++     entry .SecurityKeyEcdsaP256   `sk-ecdsa-sha2-nistp256@openssh.com`
+
+@ 0 1 0 0fb9e38a6025e33914d9df573dc04272
++         val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+
+@ 4 1 0 1f1542a2632443fc01d36750298b1347
++         import errorDiagnostics.stackTracesDiagnostics, strategies.throwUnsafely
+
+@ 0 2 0 0165a4d54c607b320e9cfe678674cc81
++         Ssh.Endpoint(host"work", Ssh.defaultPort, t"me", Nil).resolved(config)
++         // Ssh.Endpoint(host"git.example.com", Port[Tcp](2222), t"hamlet", Nil)
+
+@ 0 1 0 1a7ab33616c5f69b0afb03611f431a10
++       `Transport(duplex, host, port)` wraps a coaxial `Duplex` already connected to a
+
+@ 3 1 0 0961e2d9321bd24c123d0cb5381ac8eb
++         val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
+
+@ 0 1 0 1f9997559e2d5040036cb7509a3efbd9
++       `Diagnostics`. The `host` and `port` are what the host-key policy is asked about,
+
+@ 3 1 0 0521443cab66e4810ee89ddc280b1da0
++         val transport = Ssh.Transport(duplex, host"github.com", Ssh.defaultPort)
+
+@ 16 1 0 12949a65b8c06d7915a8e6d638c1c2c2
++       val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+
+@ 16 1 0 171cfee848276fe30d0c731bf5b9558f
++       val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+
+@ 16 1 0 006c464cf3cc2e9704db1dd0dec1c3b6
++       val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+
+@ 16 1 0 1e20d7078640b6d104b3d8d014b3e4ae
++       val endpoint = Ssh.Endpoint(host"example.com", Ssh.defaultPort, t"hamlet", List(Ssh.Signer(key)))
+
+@ 0 5 0 1c8fcfb8dc76a83e0b0dd18ea735a8c8
++       hosts.verify(host"github.com", Ssh.defaultPort, Ssh.KeyType.Ed25519, github)        // KnownHosts.Verdict.Known
++       hosts.verify(host"GH", Ssh.defaultPort, Ssh.KeyType.Ed25519, github)                // KnownHosts.Verdict.Known
++       hosts.verify(host"github.com", Ssh.defaultPort, Ssh.KeyType.Ed25519, other)         // KnownHosts.Verdict.Changed
++       hosts.verify(host"example.com", Ssh.defaultPort, Ssh.KeyType.Ed25519, other)        // KnownHosts.Verdict.Unknown: the entry is for port 2222
++       hosts.verify(host"old.example.com", Ssh.defaultPort, Ssh.KeyType.Ed25519, other)    // KnownHosts.Verdict.Revoked
+
+@ 0 1 0 05ae23973e6a991700864fd95728d071
++       `KnownHosts.line(host, port, keyType, key)`: the host bare for port 22 and
+
+@ 0 1 0 087560863082bdd213bf479d86b428a1
++       KnownHosts.line(host"example.com", Port[Tcp](2222), Ssh.KeyType.Ed25519, key)
+
+@ 0 1 0 12708e05ddd13f2e0585f598e87470bd
++       `verify(host, port, keyType, key)`: `Revoked` if any matching entry marked
+
+@ 0 1 0 00583d8d88f947201da4223d6599b9a3
++       // SshConfig.Resolution(t"git.example.com", t"hamlet", Port[Tcp](2222), List(t"~/.ssh/id_work", t"~/.ssh/id_ed25519"))
+
+@ 0 1 0 1a7c27f86ca25c3411fb2d5d9255e154
++       SshConfig(t"").resolve(t"example.com")    // SshConfig.Resolution(t"example.com", Unset, Ssh.defaultPort, Nil)

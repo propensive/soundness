@@ -13,7 +13,7 @@ alternative Only keys already known
       import strategies.throwUnsafely, providers.javaBaseProvider, codepages.utf8Codepage
       import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
 
-      val endpoint = Ssh.Endpoint(t"elsinore.example.com", 22, t"hamlet", Nil)
+      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
 
       def uptime(known: KnownHosts): Optional[Int] =
         given KnownHosts = known
@@ -27,7 +27,7 @@ alternative Trust on first use
       import strategies.throwUnsafely, providers.javaBaseProvider, codepages.utf8Codepage
       import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
 
-      val endpoint = Ssh.Endpoint(t"elsinore.example.com", 22, t"hamlet", Nil)
+      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
 
       def uptime(known: KnownHosts): Optional[Int] =
         given Ssh.HostKeys = Ssh.HostKeys.trustOnFirstUse(known)
@@ -41,7 +41,7 @@ alternative Anything, for a test
       import strategies.throwUnsafely, providers.javaBaseProvider, codepages.utf8Codepage
       import internetAccess.online, socketBackends.javaBaseSockets, logging.silentLogging
 
-      val endpoint = Ssh.Endpoint(t"elsinore.example.com", 22, t"hamlet", Nil)
+      val endpoint = Ssh.Endpoint(host"elsinore.example.com", Ssh.defaultPort, t"hamlet", Nil)
 
       def uptime(known: KnownHosts): Optional[Int] =
         given Ssh.HostKeys = Ssh.HostKeys.insecurelyAcceptAll
