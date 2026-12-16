@@ -1,5 +1,15 @@
 jiku 2 language
 
+@ 0 8 0 001c97eeca09852f088ab17e8ba82ff4
++     column  Türler
++     column  Değerler
++     row  `U8`, `U16`, `U32`, `U64`  işaretsiz tamsayılar
++     row  `S8`, `S16`, `S32`, `S64`  ikiye tümleyen gösterimli işaretli tamsayılar
++     row  `F16`, `F32`, `F64`  IEEE kayan noktalı sayılar
++     row  `B8`, `B16`, `B32`, `B64`  ham bit örüntüleri; kaydırma, döndürme ve maskeleme var, ama hiç aritmetik yok
++     row  `Decimal`  keyfi duyarlıklı bir ondalık sayı
++     row  `Q64`, `Q32`  tek bir `Long` ya da `Int` içine paketlenmiş tam rasyonel sayılar
+
 @ 0 9 0 190c58db49b8546101908211b33031ca
 +       `Long`, `S64` ve `U64` için genişletme yoktur, çünkü dönüşüm kesin olmazdı; bunlardan
 +       birinin değeri açıkça dönüştürülür. Bir `F64` üzerindeki genişletme metotları şunlardır:
@@ -10,6 +20,68 @@ jiku 2 language
 +       (IEEE örüntüsü, `NaN` kanonikleştirilmiş ve kanonikleştirilmemiş hâliyle) ve `finite`,
 +       `infinite` ve `nan` sınamaları. `sin`, `cos`, `exp`,
 +       `ln` gibi trigonometrik ve logaritmik fonksiyonlar `F64` üzerinde sıradan fonksiyonlardır.
+
+@ 0 1 0 1edbfcae6901c9e01d01f37e305e33c1
++ entry .F16   bitleri olarak tutulan, aritmetiği IEEE 754'ün dediği gibi yuvarlanan 16 bitlik bir IEEE kayan noktalı sayı
+
+% 1 1 0 0dd0530ca13860ae157b0df04e0c3191
+
+@ 0 7 0 153f6bca9dc20cc5030bde2113218efe
++       `F16`, bir IEEE 754 binary16 sayısıdır, `F32`'nin yarım duyarlıklı karşılığı: bir işaret,
++       beş bitlik üs ve on bitlik kesir; dolayısıyla yaklaşık üç ondalık basamak, en fazla
++       65504. Hiçbir ilkel tür böyle değildir; bu yüzden bitlerini tutan `Short` üzerinde opak bir
++       türdür. Aritmetiği, değerlerinin karşılık geldiği float'lar üzerinde yapılır ve sonuç
++       yeniden bir binary16 sayısına çevrilir; bu da IEEE 754'ün gerektirdiği gibi kesin sonuca
++       en yakın sayıyı verir: bir float, bir binary16 sayısının ötesinde yeterince bit taşır; bu yüzden iki kez
++       yuvarlamak bir kez yuvarlamakla aynıdır.
+
+@ 0 6 0 0894d68d2a68687005532bccf442f9bc
++       En yakın binary16 sayısına yuvarlayan `F16(1.5f)` ya da `F16(1.5)` ile,
++       bitlerinden `F16(bits: B16)` ile ya da işaretinden, üssünden ve mantisinden oluşturulur;
++       `float` ve `double` ilkel değerleri kesin olarak geri verir. `+`, `-`, `*`, `/` ve
++       önek `-` companion nesnesindeki örnekler aracılığıyla çözümlenir ve bir
++       `Widening` aracılığıyla `Byte`, `U8` ya da `S8` işlenenini kabul eder: yalnızca sekiz bitlik tam sayıların
++       hepsi kesin olarak binary16 sayısıdır.
+
+% 2 1 0 0c4ab2cbe69d425609cc778a237e3cda
+
+% 3 1 0 17578f6cc5b6d6e41fbe5500558719d8
+
+% 0 1 0 16517b79dc55bfd818c0b249b0eb4477
+
+% 0 1 0 129448cb1cf4029609859490bac57ddf
+
+% 0 1 0 0f584da8f473bd5113ea229b554ce4d1
+
+% 0 1 0 04eff1f6d9c09a6b0cdc37cc6ddafb93
+
+% 1 1 0 0157821938b9ac611b2c1d60b7d38513
+
+@ 0 4 0 1e8b05625a408c591ed7d7ec46592373
++       `<`, `<=`, `>` ve `>=`, iki `F16`'yı oldukları sayılar olarak sıralar. `==` ise
++       bitlerini karşılaştırır, çünkü bir `F16` bitleri olarak tutulur: sıfır negatif sıfıra eşit değildir ve
++       bir NaN, aynı bitlere sahip bir NaN'a eşittir. Bir dönüşümün hangi NaN'ı verdiğini
++       işlemci belirler.
+
+@ 0 2 0 14422e9545b6e40f0c6bcb18fd7fb535
++       Bir `F16` üzerindeki genişletme metotları bir `F32`'ninkilerle aynıdır: `float`, `double`, `**`,
++       `abs`, `sqrt`, `cbrt`, `ceiling`, `floor`, `exponent` (bir `Int` olarak), `increment`,
+
+% 0 1 0 0b555a4f99b711551970f6bd08088682
+
+@ 0 1 0 00434bccafd1a6d0035dcbd0bac0ac7b
++       `rawBits`, `finite`, `infinite` ve `nan`. `bits` ve `rawBits` birer `B16`'dır.
+
+@ 0 3 0 137904cdad390c8018a996149c359dbc
++       JVM'de ve Scala Native'de bir float'a ve float'tan dönüşümler
++       `java.lang.Float`'ınkilerdir; bunlar işlemcide bulunduğu yerde tek komutlardır;
++       ikisi de bulunmayan Scala.js'te ise bitler üzerinde yapılır.
+
+@ 0 2 0 188036e4a85795670dd2d145d395ab23
++       Companion nesnesinin üyeleri, türün dışa aktarıldığı `internal.F16` içinde bildirilir
++       ve orada belgelenir.
+
+% 2 1 0 134946ba6e16a5f508434b2566e00914
 
 @ 0 45 0 1b7088b3c28470470453eb47664702ed
 +         `Decimal` opak türünün companion nesnesi; onunla birlikte `hypotenuse`
@@ -131,6 +203,68 @@ jiku 2 language
 + entry .rawBits   bir `Float` ya da `Double`'ın IEEE örüntüsü; `NaN` yükleri korunmuş olarak
 +     Genişletmeler olarak `floatToRawIntBits` ve `doubleToRawLongBits`; `bits` ise her `NaN`'ı
 +     tek bir örüntüye kanonikleştirir. `F32` ve `F64` üzerinde de bulunur.
+
+@ 0 60 0 18b076fe9ade0c1e090fdee9c6f296e8
++     entry .addableWidening   `Widening`'i olan her `right` için `F32 + right`
++     entry .subtractableWidening   `Widening`'i olan her `right` için `F32 - right`
++     entry .multiplicableWidening   `Widening`'i olan her `right` için `F32 * right`
++     entry .divisibleWidening   `Widening`'i olan her `right` için `F32 / right`
++     entry .canEqual   bir `F32`, `==` ile `F32`, işaretli tamsayılar, `Float`, `Long`, `Int`, `Short` ve `Byte` ile karşılaştırılabilir
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min` ve `max` için iki `F32`'nin IEEE karşılaştırması
++     entry .apply   `F32(float)`, `F32(bits: B32)` ya da `F32(sign, exponent: B16, mantissa: B32)`
++     entry .FloatConversion   `Widening[Float]`: bir `Float` zaten bir `F32`'dir
++     entry .floatConversion   bir `Float`'un bir `F32` beklenen yerde durmasını ve onun işleneni olmasını sağlayan given
++     entry .ShortConversion   `Widening[Short]`
++     entry .shortConversion   bir `Short`'u kesin olarak `F32`'ye dönüştüren given
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   bir `Byte`'ı `F32`'ye dönüştüren given
++     entry .U16Conversion   işaretsiz değerine göre `Widening[U16]`
++     entry .u16Conversion   bir `U16`'yı `F32`'ye dönüştüren given
++     entry .U8Conversion   işaretsiz değerine göre `Widening[U8]`
++     entry .u8Conversion   bir `U8`'i `F32`'ye dönüştüren given
++     entry .S16Conversion   `Widening[S16]`
++     entry .s16Conversion   bir `S16`'yı `F32`'ye dönüştüren given
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   bir `S8`'i `F32`'ye dönüştüren given
++   entry .F16   bitleri olarak tutulan 16 bitlik bir IEEE kayan noktalı sayı; bkz. `hypotenuse.F16`
++     detail
++         `F16` opak türünün companion nesnesi; onunla birlikte `hypotenuse` paketine dışa aktarılır.
++     entry .Min   -65504, en negatif sonlu değer
++     entry .Max   65504, en büyük sonlu değer
++     entry .widen   bir `F16`'nın tam olarak karşılık geldiği float
++     entry .narrow   bir float'a ya da double'a en yakın `F16`; eşit uzaklıktaki iki değerden çift olanı
++     entry .after   bir `F16`'nın üstündeki bir sonraki `F16`
++     entry .before   bir `F16`'nın altındaki bir sonraki `F16`
++     entry .unit   bir `F16`'dan büyüklükçe bir sonrakine olan uzaklık
++     entry .Addition   `F16 + F16` örneği, tekil bir nesne
++     entry .Subtraction   `F16 - F16` örneği, tekil bir nesne
++     entry .Multiplication   `F16 * F16` örneği, tekil bir nesne
++     entry .Division   `F16 / F16` örneği, tekil bir nesne
++     entry .Negation   `F16` için işaret bitini çeviren önek `-` örneği
++     entry .addable   `F16 + F16`, tekil türüyle `Addition` nesnesi
++     entry .subtractable   `F16 - F16`, tekil türüyle `Subtraction` nesnesi
++     entry .multiplicable   `F16 * F16`, tekil türüyle `Multiplication` nesnesi
++     entry .divisible   `F16 / F16`, tekil türüyle `Division` nesnesi
++     entry .negatable   bir `F16` üzerinde önek `-`, tekil türüyle `Negation` nesnesi
++     entry .Widening   `F16`'ya, o işlenenle bir `F16`'nın aritmetiğini de taşıyan bir dönüşüm
++       entry #Addition   `F16 + right`; önce sağ işleneni dönüştürür
++       entry #Subtraction   `F16 - right`
++       entry #Multiplication   `F16 * right`
++       entry #Division   `F16 / right`
++     entry .addableWidening   `Widening`'i olan her `right` için `F16 + right`
++     entry .subtractableWidening   `Widening`'i olan her `right` için `F16 - right`
++     entry .multiplicableWidening   `Widening`'i olan her `right` için `F16 * right`
++     entry .divisibleWidening   `Widening`'i olan her `right` için `F16 / right`
++     entry .canEqual   bir `F16`, `==` ile bir `F16` ile bitlerine göre karşılaştırılabilir
++     entry .orderable   `<`, `<=`, `>`, `>=`, `min` ve `max` için iki `F16`'nın IEEE karşılaştırması
++     entry .apply   `F16(float)`, `F16(double)`, `F16(bits: B16)` ya da `F16(sign, exponent: B8, mantissa: B16)`
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   bir `Byte`'ı kesin olarak `F16`'ya dönüştüren given
++     entry .U8Conversion   işaretsiz değerine göre `Widening[U8]`
++     entry .u8Conversion   bir `U8`'i `F16`'ya dönüştüren given
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   bir `S8`'i `F16`'ya dönüştüren given
++   entry .B64   64 bitlik bir örüntü: kaydırmalar, döndürmeler, maskeler ve bit adresleme; ama aritmetik yok; bkz. `hypotenuse.B64`
 
 @ 0 3 0 02525b8080706e560d72c4aad7028423
 +   entry #base   aralığın merkezi

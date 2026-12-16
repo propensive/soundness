@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 3 0 1f5dc21dcf9db9d8047409ba28111139
++ Une image en mémoire, et une vue `Offheap` déjà en main, comme celle que prête un
++ [observateur](filesystem.md#publishing-versions), s'ouvrent de la même façon, par
++ `image.open[Ratel]()` et `view.open[Ratel]()`.
+
 @ 0 12 0 06c3b48d74737d8c1e10f7e01add72b7
 + column  Méthode
 + column  Lit

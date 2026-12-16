@@ -1,16 +1,22 @@
 jiku 2 language
 
-! `Terrain(data)` is a view of bytes which are already in memory, for reading a format which is
-! designed for a mapped file from `Data` instead. A path is `Viewable`, the typeclass of a value
-! which can lend a view of its bytes, so a format which is read in place is opened straight from
-! its file. [RaTEL](tel.md#ratel) is such a format, a TEL document laid out so that one record is
-! found without reading the rest, and `file.open[Ratel]()` maps the file for the length of its
-! block. A file which is read through `Viewable` is mapped under a shared lock, where `mapped`
-! takes none: any number of readers hold it together, and it is `Busy` while a `hold` of the
-! same file lasts, as a `hold` is while any reader does. The lock is taken on the JVM; on Scala
-! Native the file is mapped without one.
+@ 0 6 0 177ccd7b93552b090ede57ac806d21d7
++ `mapped` mappa un intero file in lettura, e presta una vista `Offheap` di esso per la durata di un
++ blocco. Un `Offheap` è un `Expanse`, con la sua `size` e il suo `read` che copia, i cui byte sono in
++ memoria. Nulla viene copiato: gli interi si caricano dalla memoria mappata sul posto, little-endian e
++ a qualsiasi offset, e una `slice` è una vista più stretta della stessa memoria. Più processi che
++ mappano uno stesso file ne condividono un'unica copia, nella page cache del sistema operativo, ed è
++ questo che fa di un file mappato un modo per condividere un grande indice tra programmi:
+
+@ 0 5 0 0950cd7bb46f56050da6672c019f4c70
++ Il file viene smappato quando il blocco termina. La vista, e ogni sua porzione, è una [capability]
++ confinata nel blocco, quindi non si può scrivere un caricamento da una memoria che non è più mappata.
++ Un metodo che riceve una vista la dichiara come `Offheap^`. Gli stessi caricamenti sono disponibili
++ su `Data`, con accanto `u16be`, `i32be`, `u32be` e `u64be` big-endian, così un parser legge un
++ formato allo stesso modo dall'uno o dall'altro.
+
 @ 0 9 0 088a5ee5e300ec201bbdd2eed5f9530e
-+ `Terrain(data)` è una vista di byte che sono già in memoria, per leggere da `Data` un formato
++ `Offheap(data)` è una vista di byte che sono già in memoria, per leggere da `Data` un formato
 + progettato per un file mappato. Un percorso è `Viewable`, la typeclass di un valore che può prestare
 + una vista dei suoi byte, così un formato che si legge sul posto si apre direttamente dal suo file.
 + [RaTEL](tel.md#ratel) è un formato di questo tipo, un documento TEL disposto in modo che si trovi un
@@ -21,3 +27,17 @@ jiku 2 language
 + non ne prende alcuno: un numero qualsiasi di lettori lo tiene insieme, ed è `Busy` finché dura un
 + `hold` dello stesso file, come lo è un `hold` finché un lettore lo tiene. Il lock viene preso sulla
 + JVM; su Scala Native il file viene mappato senza lock.
+
+@ 0 7 0 1e1eee3b2526d7d80f137e18e1a65ee7
++ `hold` mappa un intero file per modificarlo dove si trova, e presta un `Holding`: un `Offheap`
++ in cui si scrive oltre che leggere. `set8`, `set16`, `set32` e `set64` scrivono un intero a un
++ offset, `write` scrive dei `Data`, `zero` azzera un intervallo e `move` ne copia uno all'interno
++ del file, ed `expand` allunga l'holding, e con esso il file. Un file che non c'è viene creato,
++ della dimensione data a `hold`. Sul file è tenuto un lock esclusivo per la durata del blocco,
++ quindi un secondo `hold` dello stesso file, in questo programma o in un altro, viene rifiutato
++ con `Busy`:
+
+@ 0 3 0 192ae0bcf16cdd7e0ab03dde2a6231ae
++ `observe` dà un `Observer`, che legge ciò che il proprietario pubblica. Il suo `map` presta una
++ vista `Offheap` della versione che detiene, e il suo `refresh` lo sposta sulla versione a cui ora
++ porta il nome, e dice se ce n'era una:

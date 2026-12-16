@@ -1,27 +1,19 @@
 jiku 2 language
 
-@ 0 24 0 0f562654197a36910ff59a172d566028
-+ - [Netzwerkadressen](network-addresses.md) — URLs, Hostnamen, IP-Adressen und Ports
-+ - [Sockets](sockets.md) — Bereitstellen, Clients, TLS und Konversationen
-+ - [HTTP-Client](http-client.md) — Requests, Header, Bodys und Sitzungen
-+ - [HTTP-Server](http-server.md) — Server, Responses, WebSockets und HTTP/2
-+ - [Automatisches HTTPS](automatic-https.md) — Zertifikate, von einer ACME-Zertifizierungsstelle bezogen und erneuert
-+ - [RPC](rpc.md) — Schnittstellen über JSON-RPC, gRPC und Server-Sent Events
-+ - [E-Mail](email.md) — verfassen und senden
-+ - [OAuth 2](oauth.md) — Tokens und Zugangsdaten
-+ - [OpenAPI](openapi.md) — typisierte Clients aus einem Dokument
-+ - [Service-Discovery](service-discovery.md) — Dienste ankündigen und suchen
-+ - [Web-Automatisierung](web-automation.md) — einen Browser steuern
-+ - [HTML](html.md) — HTML konstruieren, prüfen, darstellen und parsen
-+ - [Webseiten](pages.md) — ganze Seiten aus Archetypen
-+ - [Das Browser-DOM](dom.md) — typisiertes Scripting der Seite
-+ - [CSS](css.md) — Stylesheets schreiben, validieren und darstellen
-+ - [Formulare](forms.md) — Formulare darstellen und verarbeiten
-+ - [SVG](svg.md) — Formen, Pfade, Transformationen und Dokumente
-+ - [Diagramme](charts.md) — Datenreihen, Diagrammarten und Darstellung
-+ - [Beschriftungsplatzierung](label-placement.md) — Beschriftungen, die ihren Hindernissen ausweichen
-+ - [Bilder](images.md) — Pixel, Leinwände und Umwandlung
-+ - [Audio](audio.md) — Lesen, Schreiben, Aufnehmen und Wiedergabe
-+ - [Schriften](fonts.md) — Laden, Vermessen und Teilmengenbildung
-+ - [PDF](pdf.md) — Dokumente erstellen, lesen und bearbeiten
-+ - [Mathematisches Markup](mathematical-markup.md) — MathML-Bäume
+@ 0 16 0 0e9a37c273ac260f05c925a7d57c2dbb
++ - [JSON](json.md) — Parsen, typisierter Zugriff, Aufbau, Schemas und Validierung
++ - [YAML](yaml.md) — Parsen, Tags, Anker und Kodierung
++ - [XML](xml.md) — Knoten, Namensräume, XPath und Schemas
++ - [CBOR](cbor.md) — binäre, JSON-ähnliche Kodierung, mit Tags und Diagnosenotation
++ - [CSV](csv.md) — Zeilen, Kopfzeilen und Formate, zu Case-Klassen dekodiert
++ - [TEL](tel.md) — die einrückungsbasierte Datensprache, ihre Schemas und ihre Bearbeitung
++ - [Protocol Buffers](protobuf.md) — Nachrichten, Felder und Kompatibilität
++ - [Markdown](markdown.md) — Parsen, Darstellen und Zurückschreiben
++ - [Base-Kodierung](base-encoding.md) — Base64, Hexadezimal und andere Alphabete
++ - [Binärdaten](binary-data.md) — ein binäres Layout beschreiben, lesen und schreiben
++ - [SIMD](simd.md) — Schleifen über viele Elemente auf einmal, zu Vektorinstruktionen kompiliert
++ - [Kompression](compression.md) — Werte und Streams komprimieren
++ - [Archive](archives.md) — ZIP, tar und ar
++ - [Hashing](hashing.md) — Hashwerte, Prüfsummen und schnelles Hashing
++ - [Kryptografie](cryptography.md) — Verschlüsselung, Signieren, Schlüssel und Zertifikate
++ - [Medientypen](media-types.md) — Medientypen und Typen, die ihren eigenen kennen

@@ -1,11 +1,18 @@
 jiku 2 language
 
+@ 0 6 0 005118516223a713083934f4e4619d25
++     Un `String` se convierte implícitamente donde se espera un `Text` (`Text.conversion`), y
++     `tt` y `s` convierten explícitamente. Su objeto compañero aporta `+` con `Text` y con
++     `String`, `*` por un `Int`, el texto vacío como `Zeroic`, las clases de tipos de
++     colecciones (`Traversable by
++     Char`, `Reshapable`, `Inclusive`, `Reversible`), la igualdad consigo mismo y con `String`,
++     y un `Typeable` para que `case text: Text` coincida con un `String`. Todos están en el
++     ámbito implícito; ninguno necesita importación.
+
 @ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
 + entry .Builder   a mutable accumulator which builds a textual value from appended pieces
 
 @ 0 1 0 1b9ba37c66e5719313430a47e684ef95
-
-% 2 2 0 1233d457701f96330d826826c55c5c83
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
@@ -21,13 +28,33 @@ jiku 2 language
 
 @ 0 2 0 1705c730f54a173a17c6809faa84144d
 
-% 0 1 0 0bcb8cc5e3ac9c4705e0b1ba694b1b1d
-
-% 0 1 0 032bbcdd97c5b6fe1973fc45e8b24f21
-
 @ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
 + entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
 
 @ 0 1 0 00eef8e649f60e140618cb5a066eced1
 
 % 0 5 0 11f40bf655cd88561068909eb533ec9e
+
+@ 0 20 0 1a8698e11db2d603002190f1b9dbbab6
++         El tipo opaco `Text <: Matchable & caps.Pure`, un `String` en tiempo de ejecución. Su
++         objeto compañero contiene las instancias que lo convierten en un tipo de texto de
++         primera clase.
++     entry .apply   crea un `Text` a partir de un `String`, un array de caracteres o un array de bytes ASCII
++         Los bytes se decodifican como US-ASCII; para otro juego de caracteres, usa un
++         decodificador.
++     entry .s   el `Text` como `String`: `text.s`
++     entry .zeroic   el texto vacío como cero de `Text`
++     entry .concatenable   `text+text`, que concatena dos `Text`s
++     entry .addableString   `text+string`, que añade un `String` a un `Text`
++     entry .multiplicable   `text*n`, que repite un `Text` `n` veces; una cuenta negativa da el texto vacío
++     entry .fromString   permite que un método `@main` tome parámetros `Text` de la línea de comandos
++     entry .traversable   recorre un `Text` como sus `Char`s
++     entry .reshapable   reconstruye un `Text` a partir de un recorrido de `Char`s
++     entry .inclusive   si un `Text` contiene un `Char`
++     entry .convertible   reúne cualquier recorrido de `Char`s en un `Text`
++     entry .reversible   invierte un `Text`, manteniendo intactos los pares sustitutos
++     entry .conversion   convierte un `String` en `Text` dondequiera que se espere un `Text`
++     entry .canEqual   permite `==` entre dos `Text`s con igualdad estricta
++     entry .canEqual2   permite `==` entre un `String` y un `Text` con igualdad estricta
++     entry .canEqual3   permite `==` entre un `Text` y un `String` con igualdad estricta
++     entry .typeable   permite que un patrón `case text: Text` coincida con cualquier `String`

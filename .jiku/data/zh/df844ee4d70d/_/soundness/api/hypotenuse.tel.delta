@@ -1,9 +1,64 @@
 jiku 2 language
 
+@ 0 8 0 001c97eeca09852f088ab17e8ba82ff4
++     column  类型
++     column  值
++     row  `U8`, `U16`, `U32`, `U64`  无符号整数
++     row  `S8`, `S16`, `S32`, `S64`  二进制补码有符号整数
++     row  `F16`, `F32`, `F64`  IEEE 浮点数
++     row  `B8`, `B16`, `B32`, `B64`  原始位模式，有移位、循环移位和掩码，但完全没有算术运算
++     row  `Decimal`  任意精度十进制数
++     row  `Q64`, `Q32`  打包进单个 `Long` 或 `Int` 的精确有理数
+
 @ 0 9 0 190c58db49b8546101908211b33031ca
 +       `Long`、`S64` 和 `U64` 没有拓宽，因为转换会不精确；这些类型的值要显式转换。
 +       `F64` 上的扩展方法有 `double`、`**`（幂，可用任何可拓宽的操作数）、`mantissa`（作为 `B64` 的低 52 位）、`exponent`（作为 `B16`）、`abs`、`sqrt`、`cbrt`、`ceiling`、`floor`、`increment` 和 `successor`（向上的下一个可表示值）、`decrement` 和 `predecessor`、`round`（得到 `Long`）、`scalb`、`signum`、`ulp`、`bits` 和 `rawBits`（IEEE 位模式，分别对 `NaN` 规范化和不规范化），以及测试 `finite`、`infinite` 和 `nan`。
 +       三角函数和对数函数 `sin`、`cos`、`exp`、`ln` 等是作用于 `F64` 的普通函数。
+
+@ 0 1 0 1edbfcae6901c9e01d01f37e305e33c1
++ entry .F16   16 位 IEEE 浮点数，以其位模式保存，其算术按 IEEE 754 的规定舍入
+
+% 1 1 0 0dd0530ca13860ae157b0df04e0c3191
+
+@ 0 7 0 153f6bca9dc20cc5030bde2113218efe
++       `F16` 是 IEEE 754 binary16 数，是 `F32` 的半精度对应物：一个符号位、五位指数和十位小数，因此大约有三位十进制有效数字，最大到 65504。
++       没有基本类型与之对应，因此它是保存其位模式的 `Short` 之上的不透明类型。
++       它的算术在其值所对应的 float 上进行，再把结果重新变为 binary16 数，从而得到最接近精确结果的数，这正是 IEEE 754 所要求的：float 比 binary16 数多出足够的位，使两次舍入等同于一次舍入。
+
+@ 0 6 0 0894d68d2a68687005532bccf442f9bc
++       它用 `F16(1.5f)` 或 `F16(1.5)` 构造，二者都舍入到最接近的 binary16 数；也可以用 `F16(bits: B16)` 由位模式构造，或者由符号、指数和尾数构造；`float` 和 `double` 把基本类型值精确地取回。
++       它的 `+`、`-`、`*`、`/` 和前缀 `-` 通过其伴生对象中的实例解析，并通过 `Widening` 接受 `Byte`、`U8` 或 `S8` 操作数：只有八位整数才全都能精确地表示为 binary16 数。
+
+% 2 1 0 0c4ab2cbe69d425609cc778a237e3cda
+
+% 3 1 0 17578f6cc5b6d6e41fbe5500558719d8
+
+% 0 1 0 16517b79dc55bfd818c0b249b0eb4477
+
+% 0 1 0 129448cb1cf4029609859490bac57ddf
+
+% 0 1 0 0f584da8f473bd5113ea229b554ce4d1
+
+% 0 1 0 04eff1f6d9c09a6b0cdc37cc6ddafb93
+
+% 1 1 0 0157821938b9ac611b2c1d60b7d38513
+
+@ 0 4 0 1e8b05625a408c591ed7d7ec46592373
++       `<`、`<=`、`>` 和 `>=` 按两个 `F16` 所表示的数对它们排序。
++       `==` 比较它们的位模式，因为 `F16` 是以其位模式保存的：零不等于负零，而一个 NaN 等于位模式相同的 NaN。
++       转换会得到哪一个 NaN，由处理器决定。
+
+@ 0 4 0 1639d8035047109f06e04febedc17045
++       `F16` 上的扩展方法与 `F32` 的相同：`float`、`double`、`**`、`abs`、`sqrt`、`cbrt`、`ceiling`、`floor`、`exponent`（作为 `Int`）、`increment`、`decrement`、`successor`、`predecessor`、`round`、`scalb`、`signum`、`ulp`、`bits`、`rawBits`、`finite`、`infinite` 和 `nan`。
++       `bits` 和 `rawBits` 是 `B16`。
+
+@ 0 3 0 137904cdad390c8018a996149c359dbc
++       在 JVM 和 Scala Native 上，与 float 之间的转换使用 `java.lang.Float` 的转换，在处理器支持的地方它们是单条指令；在两者都没有的 Scala.js 上，转换在位模式上进行。
+
+@ 0 2 0 188036e4a85795670dd2d145d395ab23
++       其伴生对象的成员声明在 `internal.F16` 中，该类型从那里导出，成员也在那里记述。
+
+% 2 1 0 134946ba6e16a5f508434b2566e00914
 
 @ 0 45 0 1b7088b3c28470470453eb47664702ed
 +         不透明类型 `Decimal` 的伴生对象，与该类型一起导出到 `hypotenuse` 包。
@@ -99,6 +154,68 @@ jiku 2 language
 + entry .rawBits   `Float` 或 `Double` 的 IEEE 位模式，保留 `NaN` 的载荷
 +     即作为扩展方法的 `floatToRawIntBits` 和 `doubleToRawLongBits`；`bits` 把每个 `NaN` 规范化为同一个位模式。
 +     `F32` 和 `F64` 上也有。
+
+@ 0 60 0 18b076fe9ade0c1e090fdee9c6f296e8
++     entry .addableWidening   对具有 `Widening` 的任何 `right` 提供 `F32 + right`
++     entry .subtractableWidening   对具有 `Widening` 的任何 `right` 提供 `F32 - right`
++     entry .multiplicableWidening   对具有 `Widening` 的任何 `right` 提供 `F32 * right`
++     entry .divisibleWidening   对具有 `Widening` 的任何 `right` 提供 `F32 / right`
++     entry .canEqual   `F32` 可以用 `==` 与 `F32`、有符号整数、`Float`、`Long`、`Int`、`Short` 和 `Byte` 比较
++     entry .orderable   用于 `<`、`<=`、`>`、`>=`、`min` 和 `max` 的两个 `F32` 之间的 IEEE 比较
++     entry .apply   `F32(float)`、`F32(bits: B32)` 或 `F32(sign, exponent: B16, mantissa: B32)`
++     entry .FloatConversion   `Widening[Float]`：`Float` 本身已经是 `F32`
++     entry .floatConversion   让 `Float` 可以出现在需要 `F32` 的地方并作为其操作数的 given
++     entry .ShortConversion   `Widening[Short]`
++     entry .shortConversion   把 `Short` 精确转换为 `F32` 的 given
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   把 `Byte` 转换为 `F32` 的 given
++     entry .U16Conversion   `Widening[U16]`，按无符号值
++     entry .u16Conversion   把 `U16` 转换为 `F32` 的 given
++     entry .U8Conversion   `Widening[U8]`，按无符号值
++     entry .u8Conversion   把 `U8` 转换为 `F32` 的 given
++     entry .S16Conversion   `Widening[S16]`
++     entry .s16Conversion   把 `S16` 转换为 `F32` 的 given
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   把 `S8` 转换为 `F32` 的 given
++   entry .F16   16 位 IEEE 浮点数，以其位模式保存；参见 `hypotenuse.F16`
++     detail
++         不透明类型 `F16` 的伴生对象，与该类型一起导出到 `hypotenuse` 包。
++     entry .Min   -65504，最小的有限负值
++     entry .Max   65504，最大的有限值
++     entry .widen   `F16` 所精确对应的 float
++     entry .narrow   最接近某个 float 或 double 的 `F16`，同样接近的两个值中取偶数的那一个
++     entry .after   某个 `F16` 之上的下一个 `F16`
++     entry .before   某个 `F16` 之下的下一个 `F16`
++     entry .unit   从某个 `F16` 到下一个绝对值更大的值的距离
++     entry .Addition   `F16 + F16` 实例，一个单例对象
++     entry .Subtraction   `F16 - F16` 实例，一个单例对象
++     entry .Multiplication   `F16 * F16` 实例，一个单例对象
++     entry .Division   `F16 / F16` 实例，一个单例对象
++     entry .Negation   `F16` 的前缀 `-` 实例，它翻转符号位
++     entry .addable   `F16 + F16`，以其单例类型给出的 `Addition` 对象
++     entry .subtractable   `F16 - F16`，以其单例类型给出的 `Subtraction` 对象
++     entry .multiplicable   `F16 * F16`，以其单例类型给出的 `Multiplication` 对象
++     entry .divisible   `F16 / F16`，以其单例类型给出的 `Division` 对象
++     entry .negatable   `F16` 上的前缀 `-`，以其单例类型给出的 `Negation` 对象
++     entry .Widening   到 `F16` 的转换，同时携带 `F16` 与该操作数之间的算术运算
++       entry #Addition   `F16 + right`，先转换右操作数
++       entry #Subtraction   `F16 - right`
++       entry #Multiplication   `F16 * right`
++       entry #Division   `F16 / right`
++     entry .addableWidening   对具有 `Widening` 的任何 `right` 提供 `F16 + right`
++     entry .subtractableWidening   对具有 `Widening` 的任何 `right` 提供 `F16 - right`
++     entry .multiplicableWidening   对具有 `Widening` 的任何 `right` 提供 `F16 * right`
++     entry .divisibleWidening   对具有 `Widening` 的任何 `right` 提供 `F16 / right`
++     entry .canEqual   `F16` 可以用 `==` 与 `F16` 按位模式比较
++     entry .orderable   用于 `<`、`<=`、`>`、`>=`、`min` 和 `max` 的两个 `F16` 之间的 IEEE 比较
++     entry .apply   `F16(float)`、`F16(double)`、`F16(bits: B16)` 或 `F16(sign, exponent: B8, mantissa: B16)`
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   把 `Byte` 精确转换为 `F16` 的 given
++     entry .U8Conversion   `Widening[U8]`，按无符号值
++     entry .u8Conversion   把 `U8` 转换为 `F16` 的 given
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   把 `S8` 转换为 `F16` 的 given
++   entry .B64   64 位的位模式：移位、旋转、掩码和按位寻址，但没有算术运算；参见 `hypotenuse.B64`
 
 @ 0 3 0 02525b8080706e560d72c4aad7028423
 +   entry #base   范围的中心

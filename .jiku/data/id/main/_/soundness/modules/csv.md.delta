@@ -5,4 +5,6 @@ jiku 2 language
 + kesalahan beserta kolom tempat ia ditemukan. `Validate` menyatakan bagaimana setiap kesalahan
 + bergabung ke dalamnya, dan difokuskan pada `Sheet.Cell` yang sedang dibaca decoder:
 
+% 0 1 0 0726c8518459dc581371d5e77a730f03
+
 % 0 1 0 0af98877738445aa1ed9c3dacbf3e32d

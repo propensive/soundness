@@ -161,3 +161,20 @@ jiku 2 language
 +     `Sock`을 받으며, 이는 블록이 끝날 때 닫힙니다. `CreateFlag.Parents`와
 +     `CreateFlag.Replace`를 따릅니다. 예외가 스코프를 빠져나가지 않았다면 소켓 파일은 그
 +     뒤에도 남습니다.
+
+@ 0 5 0 0a11fcc68e2b0a8e0775cbb524e86b12
++ entry .mapped   `path.mapped { view => … }`: 블록 동안 파일 전체를 읽기 전용으로 메모리에 매핑한 `Offheap`
++     아무것도 복사하지 않습니다. 정수는 페이지 캐시에서 제자리로 로드되며, 한 파일을
++     매핑하는 프로세스들은 그 파일의 사본 하나를 공유합니다. 블록이 끝나면 파일의 매핑이
++     해제되며, 뷰는 블록에 한정된 케이퍼빌리티입니다. JVM과 Scala Native 백엔드는 파일을
++     매핑하고, WASI는 사유 `Unsupported`와 함께 `Io.Error`를 발생시킵니다.
+
+@ 0 8 0 0fdc963c7c576ba50d826667e2ba9be7
++       공유 케이퍼빌리티입니다. 잠금을 걸지 않으며 여러 스레드에서 쓸 수 있습니다. 매핑한
++       버전을, 다음 버전으로 넘어가거나 블록이 끝날 때까지 존재하도록 유지합니다.
++   entry #edition   매핑된 버전의 에디션
++   entry #map   블록 동안 매핑된 버전의 `Offheap` 뷰를 빌려주며, 그 사이의 `refresh`는 이를 방해하지 않음
++   entry #refresh   이름이 지금 가리키는 버전이 이미 매핑된 것이 아니면 그것을 매핑하고, 매핑했는지 여부를 반환함
++   entry #open   블록 동안 매핑된 버전을 `zephyrine.Surveyable` 인스턴스를 통해 `record`로 엶
++       관찰자에게 주어진 타입이 그 버전을 읽는 형식입니다. `Ratel of Playbill`의 관찰자는
++       `Playbill`의 이미지를 열고, 그 밖의 것은 거부합니다.

@@ -1,5 +1,9 @@
 jiku 2 language
 
+@ 0 2 0 1dcb1ef694adf89b1af439d925b65e5a
++ 同样的调用也能在 `Long` 偏移处从 `Expanse`（例如由内存映射字节构成的 `Offheap`）中读取记录。
++ 从中读取的只有该记录自身的字节。
+
 % 0 1 0 1c0d01e4d461ac351b700b2e3df60d23
 
 % 0 4 0 026a229450e8d4580796b827f8caa280

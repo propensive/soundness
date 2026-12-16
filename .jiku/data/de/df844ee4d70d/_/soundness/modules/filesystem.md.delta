@@ -1,16 +1,24 @@
 jiku 2 language
 
-! `Terrain(data)` is a view of bytes which are already in memory, for reading a format which is
-! designed for a mapped file from `Data` instead. A path is `Viewable`, the typeclass of a value
-! which can lend a view of its bytes, so a format which is read in place is opened straight from
-! its file. [RaTEL](tel.md#ratel) is such a format, a TEL document laid out so that one record is
-! found without reading the rest, and `file.open[Ratel]()` maps the file for the length of its
-! block. A file which is read through `Viewable` is mapped under a shared lock, where `mapped`
-! takes none: any number of readers hold it together, and it is `Busy` while a `hold` of the
-! same file lasts, as a `hold` is while any reader does. The lock is taken on the JVM; on Scala
-! Native the file is mapped without one.
+@ 0 6 0 177ccd7b93552b090ede57ac806d21d7
++ `mapped` bildet eine ganze Datei zum Lesen ab und leiht für die Dauer eines Blocks eine
++ `Offheap`-Ansicht davon. Ein `Offheap` ist ein `Expanse` mit seiner `size` und seinem
++ kopierenden `read`, dessen Bytes im Speicher liegen. Nichts wird kopiert: Ganze Zahlen werden
++ an Ort und Stelle aus dem abgebildeten Speicher geladen, Little-Endian und an jedem Offset, und
++ ein `slice` ist eine schmalere Ansicht desselben Speichers. Mehrere Prozesse, die eine Datei
++ abbilden, teilen sich eine einzige Kopie davon im Seitencache des Betriebssystems, und das
++ macht eine abgebildete Datei zu einem Weg, einen großen Index zwischen Programmen zu teilen:
+
+@ 0 5 0 0950cd7bb46f56050da6672c019f4c70
++ Die Abbildung der Datei wird aufgehoben, wenn der Block endet. Die Ansicht und jeder `slice`
++ davon ist eine auf den Block beschränkte [Capability], sodass ein Laden aus nicht mehr
++ abgebildetem Speicher nicht geschrieben werden kann. Eine Methode, die eine Ansicht empfängt,
++ deklariert sie als `Offheap^`. Dieselben Ladeoperationen gibt es auf `Data`, daneben die
++ Big-Endian-Varianten `u16be`, `i32be`, `u32be` und `u64be`, sodass ein Parser ein Format aus
++ beiden auf dieselbe Weise liest.
+
 @ 0 9 0 088a5ee5e300ec201bbdd2eed5f9530e
-+ `Terrain(data)` ist eine Ansicht von Bytes, die bereits im Speicher liegen, um ein für eine
++ `Offheap(data)` ist eine Ansicht von Bytes, die bereits im Speicher liegen, um ein für eine
 + abgebildete Datei entworfenes Format stattdessen aus `Data` zu lesen. Ein Pfad ist
 + `Viewable`, die Typklasse eines Werts, der eine Ansicht seiner Bytes leihen kann, sodass ein
 + Format, das an Ort und Stelle gelesen wird, direkt aus seiner Datei geöffnet wird.
@@ -21,3 +29,18 @@ jiku 2 language
 + und sie ist `Busy`, solange ein `hold` derselben Datei andauert, so wie ein `hold` es ist,
 + solange irgendein Leser sie hält. Die Sperre wird auf der JVM genommen; auf Scala Native wird
 + die Datei ohne Sperre abgebildet.
+
+@ 0 7 0 1e1eee3b2526d7d80f137e18e1a65ee7
++ `hold` bildet eine ganze Datei ab, um sie dort zu ändern, wo sie liegt, und leiht ein
++ `Holding`: einen `Offheap`, in den ebenso gespeichert wie aus ihm geladen wird. `set8`, `set16`,
++ `set32` und `set64` speichern eine Ganzzahl an einem Offset, `write` speichert `Data`, `zero`
++ löscht einen Bereich und `move` kopiert einen innerhalb der Datei, und `expand` macht das
++ Holding länger und mit ihm die Datei. Eine Datei, die nicht vorhanden ist, wird angelegt, in
++ der Größe, die `hold` übergeben wird. Für die Dauer des Blocks wird eine exklusive Sperre auf
++ der Datei gehalten, sodass ein zweites `hold` derselben Datei, in diesem Programm oder einem
++ anderen, mit `Busy` abgelehnt wird:
+
+@ 0 3 0 192ae0bcf16cdd7e0ab03dde2a6231ae
++ `observe` liefert einen `Observer`, der liest, was der Besitzer veröffentlicht. Sein `map`
++ leiht eine `Offheap`-Ansicht der Version, die er hält, und sein `refresh` bewegt ihn zu der
++ Version, auf die der Name nun verweist, und sagt, ob es eine gab:

@@ -1,5 +1,15 @@
 jiku 2 language
 
+@ 0 8 0 001c97eeca09852f088ab17e8ba82ff4
++     column  Tipi
++     column  Valori
++     row  `U8`, `U16`, `U32`, `U64`  interi senza segno
++     row  `S8`, `S16`, `S32`, `S64`  interi con segno in complemento a due
++     row  `F16`, `F32`, `F64`  numeri in virgola mobile IEEE
++     row  `B8`, `B16`, `B32`, `B64`  pattern di bit grezzi, con shift, rotazioni e maschere ma senza alcuna aritmetica
++     row  `Decimal`  un decimale a precisione arbitraria
++     row  `Q64`, `Q32`  razionali esatti compressi in un singolo `Long` o `Int`
+
 @ 0 9 0 190c58db49b8546101908211b33031ca
 +       `Long`, `S64` e `U64` non hanno allargamento, poiché la conversione sarebbe inesatta; un
 +       valore di uno di questi tipi si converte esplicitamente. I metodi di estensione su un
@@ -10,6 +20,67 @@ jiku 2 language
 +       `rawBits` (il pattern IEEE, con e senza `NaN` canonicalizzato), e i test `finite`,
 +       `infinite` e `nan`. Le funzioni trigonometriche e logaritmiche `sin`, `cos`, `exp`, `ln`
 +       e le altre sono semplici funzioni su `F64`.
+
+@ 0 1 0 1edbfcae6901c9e01d01f37e305e33c1
++ entry .F16   un numero in virgola mobile IEEE a 16 bit, conservato come i suoi bit, con un'aritmetica che arrotonda come prescrive IEEE 754
+
+% 1 1 0 0dd0530ca13860ae157b0df04e0c3191
+
+@ 0 7 0 153f6bca9dc20cc5030bde2113218efe
++       `F16` è un numero IEEE 754 binary16, la controparte a mezza precisione di `F32`: un segno,
++       cinque bit di esponente e dieci di frazione, quindi circa tre cifre decimali, fino a
++       65504. Nessun primitivo lo è, perciò è un tipo opaco sullo `Short` che ne contiene i
++       bit. La sua aritmetica si svolge sui float che i suoi valori sono, e il risultato torna
++       a essere un numero binary16, il che dà il numero più vicino al risultato esatto, come
++       richiede IEEE 754: un float ha abbastanza bit oltre quelli di un numero binary16 perché
++       arrotondare due volte equivalga ad arrotondare una volta sola.
+
+@ 0 6 0 0894d68d2a68687005532bccf442f9bc
++       Si costruisce con `F16(1.5f)` o `F16(1.5)`, che arrotondano al numero binary16 più vicino,
++       dai suoi bit con `F16(bits: B16)`, o da segno, esponente e mantissa, e `float` e
++       `double` restituiscono i primitivi, esattamente. I suoi `+`, `-`, `*`, `/` e il `-`
++       prefisso si risolvono tramite le istanze nel suo oggetto compagno e accettano, tramite un
++       `Widening`, un operando `Byte`, `U8` o `S8`: solo i numeri interi a otto bit sono tutti
++       numeri binary16 esatti.
+
+% 2 1 0 0c4ab2cbe69d425609cc778a237e3cda
+
+% 3 1 0 17578f6cc5b6d6e41fbe5500558719d8
+
+% 0 1 0 16517b79dc55bfd818c0b249b0eb4477
+
+@ 0 3 0 1b02150e16dc9cc210285bab28915e4d
++       F16(2048.0f) + F16(1.0f)    // F16(2048.0f): il successivo è 2050
++       F16(1.0f)/F16(3.0f)         // 0.33325195, il più vicino a un terzo
++       F16(65520.0f).infinite      // true: oltre il massimo, 65504
+
+% 1 1 0 0157821938b9ac611b2c1d60b7d38513
+
+@ 0 4 0 1e8b05625a408c591ed7d7ec46592373
++       `<`, `<=`, `>` e `>=` ordinano due `F16` come i numeri che sono. `==` ne confronta i
++       bit, poiché un `F16` è conservato come i suoi bit: zero non è uguale a zero negativo, e
++       un NaN è uguale a un NaN con gli stessi bit. Quale NaN dia una conversione lo decide il
++       processore.
+
+@ 0 2 0 14422e9545b6e40f0c6bcb18fd7fb535
++       I metodi di estensione su un `F16` sono quelli di un `F32`: `float`, `double`, `**`,
++       `abs`, `sqrt`, `cbrt`, `ceiling`, `floor`, `exponent` (come `Int`), `increment`,
+
+% 0 1 0 0b555a4f99b711551970f6bd08088682
+
+@ 0 1 0 00434bccafd1a6d0035dcbd0bac0ac7b
++       `rawBits`, `finite`, `infinite` e `nan`. `bits` e `rawBits` sono un `B16`.
+
+@ 0 3 0 137904cdad390c8018a996149c359dbc
++       Sulla JVM e su Scala Native le conversioni da e verso un float sono quelle di
++       `java.lang.Float`, che sono singole istruzioni dove il processore le possiede; su
++       Scala.js, che non ha né le une né le altre, si svolgono sui bit.
+
+@ 0 2 0 188036e4a85795670dd2d145d395ab23
++       I membri del suo oggetto compagno sono dichiarati in `internal.F16`, da cui il tipo è
++       esportato, e lì sono documentati.
+
+% 2 1 0 134946ba6e16a5f508434b2566e00914
 
 @ 0 45 0 1b7088b3c28470470453eb47664702ed
 +         L'oggetto compagno del tipo opaco `Decimal`, esportato insieme a esso nel package
@@ -135,6 +206,68 @@ jiku 2 language
 + entry .rawBits   il pattern IEEE di un `Float` o di un `Double`, con i payload di `NaN` preservati
 +     `floatToRawIntBits` e `doubleToRawLongBits`, come estensioni; `bits` rende canonico ogni
 +     `NaN` in un solo pattern. Anche su `F32` e `F64`.
+
+@ 0 60 0 18b076fe9ade0c1e090fdee9c6f296e8
++     entry .addableWidening   `F32 + right` per qualsiasi `right` dotato di un `Widening`
++     entry .subtractableWidening   `F32 - right` per qualsiasi `right` dotato di un `Widening`
++     entry .multiplicableWidening   `F32 * right` per qualsiasi `right` dotato di un `Widening`
++     entry .divisibleWidening   `F32 / right` per qualsiasi `right` dotato di un `Widening`
++     entry .canEqual   un `F32` può essere confrontato con `==` con `F32`, gli interi con segno, `Float`, `Long`, `Int`, `Short` e `Byte`
++     entry .orderable   confronto IEEE di due `F32` per `<`, `<=`, `>`, `>=`, `min` e `max`
++     entry .apply   `F32(float)`, `F32(bits: B32)`, oppure `F32(sign, exponent: B16, mantissa: B32)`
++     entry .FloatConversion   il `Widening[Float]`: un `Float` è già un `F32`
++     entry .floatConversion   il given che permette a un `Float` di stare dove è atteso un `F32`, e di esserne un operando
++     entry .ShortConversion   il `Widening[Short]`
++     entry .shortConversion   il given che converte uno `Short` in `F32`, esattamente
++     entry .ByteConversion   il `Widening[Byte]`
++     entry .byteConversion   il given che converte un `Byte` in `F32`
++     entry .U16Conversion   il `Widening[U16]`, secondo il valore senza segno
++     entry .u16Conversion   il given che converte un `U16` in `F32`
++     entry .U8Conversion   il `Widening[U8]`, secondo il valore senza segno
++     entry .u8Conversion   il given che converte un `U8` in `F32`
++     entry .S16Conversion   il `Widening[S16]`
++     entry .s16Conversion   il given che converte un `S16` in `F32`
++     entry .S8Conversion   il `Widening[S8]`
++     entry .s8Conversion   il given che converte un `S8` in `F32`
++   entry .F16   un numero in virgola mobile IEEE a 16 bit, conservato come i suoi bit; vedi `hypotenuse.F16`
++     detail
++         L'oggetto compagno del tipo opaco `F16`, esportato insieme a esso nel package `hypotenuse`.
++     entry .Min   -65504, il valore finito più negativo
++     entry .Max   65504, il valore finito più grande
++     entry .widen   il float che un `F16` è, esattamente
++     entry .narrow   l'`F16` più vicino a un float o a un double, quello pari tra due ugualmente vicini
++     entry .after   il successivo `F16` al di sopra di uno dato
++     entry .before   il successivo `F16` al di sotto di uno dato
++     entry .unit   la distanza da un `F16` al successivo di modulo maggiore
++     entry .Addition   l'istanza `F16 + F16`, un oggetto singleton
++     entry .Subtraction   l'istanza `F16 - F16`, un oggetto singleton
++     entry .Multiplication   l'istanza `F16 * F16`, un oggetto singleton
++     entry .Division   l'istanza `F16 / F16`, un oggetto singleton
++     entry .Negation   l'istanza del `-` prefisso per `F16`, che inverte il bit di segno
++     entry .addable   `F16 + F16`, l'oggetto `Addition` con il suo tipo singleton
++     entry .subtractable   `F16 - F16`, l'oggetto `Subtraction` con il suo tipo singleton
++     entry .multiplicable   `F16 * F16`, l'oggetto `Multiplication` con il suo tipo singleton
++     entry .divisible   `F16 / F16`, l'oggetto `Division` con il suo tipo singleton
++     entry .negatable   il `-` prefisso su un `F16`, l'oggetto `Negation` con il suo tipo singleton
++     entry .Widening   una conversione in `F16` che porta anche l'aritmetica di un `F16` con quell'operando
++       entry #Addition   `F16 + right`, convertendo prima l'operando destro
++       entry #Subtraction   `F16 - right`
++       entry #Multiplication   `F16 * right`
++       entry #Division   `F16 / right`
++     entry .addableWidening   `F16 + right` per qualsiasi `right` dotato di un `Widening`
++     entry .subtractableWidening   `F16 - right` per qualsiasi `right` dotato di un `Widening`
++     entry .multiplicableWidening   `F16 * right` per qualsiasi `right` dotato di un `Widening`
++     entry .divisibleWidening   `F16 / right` per qualsiasi `right` dotato di un `Widening`
++     entry .canEqual   un `F16` può essere confrontato con `==` con un `F16`, secondo i loro bit
++     entry .orderable   confronto IEEE di due `F16` per `<`, `<=`, `>`, `>=`, `min` e `max`
++     entry .apply   `F16(float)`, `F16(double)`, `F16(bits: B16)`, oppure `F16(sign, exponent: B8, mantissa: B16)`
++     entry .ByteConversion   il `Widening[Byte]`
++     entry .byteConversion   il given che converte un `Byte` in `F16`, esattamente
++     entry .U8Conversion   il `Widening[U8]`, secondo il valore senza segno
++     entry .u8Conversion   il given che converte un `U8` in `F16`
++     entry .S8Conversion   il `Widening[S8]`
++     entry .s8Conversion   il given che converte un `S8` in `F16`
++   entry .B64   un pattern a 64 bit: shift, rotazioni, maschere e indirizzamento dei bit, ma nessuna aritmetica; vedi `hypotenuse.B64`
 
 @ 0 3 0 02525b8080706e560d72c4aad7028423
 +   entry #base   il centro dell'intervallo

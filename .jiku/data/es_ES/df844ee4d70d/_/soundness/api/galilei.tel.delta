@@ -155,3 +155,22 @@ jiku 2 language
 +     vinculado, que se cierra cuando termina el bloque; se respetan `CreateFlag.Parents` y
 +     `CreateFlag.Replace`. Después, el fichero del socket permanece, salvo que una excepción
 +     haya escapado del ámbito.
+
+@ 0 5 0 0a11fcc68e2b0a8e0775cbb524e86b12
++ entry .mapped   `path.mapped { view => … }`: el fichero entero proyectado en memoria, de solo lectura, como un `Offheap` durante un bloque
++     No se copia nada: los enteros se cargan en su sitio desde la caché de páginas, y los
++     procesos que proyectan un mismo fichero comparten una sola copia de él. El fichero deja de
++     estar proyectado cuando termina el bloque, y la vista es una capacidad confinada a él. Los
++     backends de la JVM y de Scala Native proyectan ficheros; WASI lanza `Io.Error` con el motivo
++     `Unsupported`.
+
+@ 0 8 0 0fdc963c7c576ba50d826667e2ba9be7
++       Una capacidad compartida: no toma ningún bloqueo, y se puede usar desde varios hilos.
++       Mantiene en existencia la versión que tiene proyectada hasta que pasa a otra, o hasta que
++       termina su bloque.
++   entry #edition   la edición de la versión proyectada
++   entry #map   presta una vista `Offheap` de la versión proyectada durante un bloque, que un `refresh` entretanto no altera
++   entry #refresh   proyecta la versión a la que lleva ahora el nombre, si no es la que ya está proyectada, y responde si lo hizo
++   entry #open   abre la versión proyectada como `record`, mediante su instancia de `zephyrine.Surveyable`, durante un bloque
++       El tipo que se dio al observador es la forma en que se lee su versión: un observador de un
++       `Ratel of Playbill` abre una imagen de un `Playbill`, y rechaza cualquier otra.

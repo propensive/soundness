@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 4 0 1ddf000a7c27d59d03272fc10cf22f89
++ In ein eingefrorenes Array (`Array[e]^{}`) wird nie geschrieben; eine Bearbeitung ist eine Kopie,
++ und die Gestalt der Kopie benennt die Bearbeitung. Die Bearbeitungen eines einzelnen Platzes,
++ mit `:+`, `+:` und `lead`, sind durch `dysasymptotics.linearEdit` gesperrt, das dort importiert
++ wird, wo die einzelne Kopie akzeptiert wird; in einer Schleife ist die letzte Zeile die richtige:

@@ -6,6 +6,16 @@ jiku 2 language
 +     - `urticose.ansi`——given `teletypeables.urlTeletype`，它在终端中把 URL 渲染为带下划线和颜色的形式，并用 `UrlPalette` 提供颜色；单独分开是为了让解析 URL 时不会引入 ANSI 栈。
 +     - `urticose.dns`——`Dns`：RFC 1035 中关于名称、查询、记录和消息的词汇、它们的线上编解码器、通过平台解析器进行的 `Dns.resolve`、`dns"…"` 插值器，以及 `dnsName` 和 `reverseName` 扩展方法。
 
+@ 0 8 0 100b41e76decd9250ab1c872f5b8e803
++   entry .showable   把主机名渲染为以点连接的各个标签
++   entry .inspectable   调试渲染，与显示形式相同
++       以点分隔的标签一眼就能认出是主机名，因此检视时无需修饰。
++   entry .decodable   从文本读取主机名，若无效则抛出 `Hostname.Error`
++       需要一个 `Tactic[Hostname.Error]`；该 given 会捕获它。
++   entry .encodable   把主机名编码为文本，与显示形式相同
++   entry .quotable   把主机名写成项，供构建主机名的宏使用
++   entry .Error   当文本不是有效主机名时抛出
+
 @ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
 +       扩展方法 `byte0`、`byte1`、`byte2` 和 `byte3` 读取各个八位组，`int` 读取打包的整数，`subnet(size)` 根据前缀长度构造 `Ipv4.Subnet`（屏蔽主机位），`bytes` 则以网络字节序给出四个八位组构成的 `Data`；它们声明在不透明类型的所在地 `urticose.internal` 中。
 +       地址也可以与 `Data` 相互编码（`in[Data]`、`data.as[Ipv4]`），就像解析器或 DNS `A` 记录承载它的方式那样。
@@ -80,6 +90,31 @@ jiku 2 language
 +     `subnet"192.168.0.0/24"` 是 `Ipv4.Subnet`，`subnet"2001:db8::/32"` 是 `Ipv6.Subnet`：该插值器是透明的，根据地址是否包含点来确定地址族。
 +     前缀会对照该地址族的范围（0–32 或 0–128）进行检查，因此不可能的掩码是编译错误（`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`），前缀以下的主机位则被屏蔽掉。
 +     它不接受替换值。
+
+@ 0 26 0 0f9d1121d999c70a113c873c3ea14635
++     entry .Root   根名称，不含标签，显示为 `.`
++     entry .local   名称 `local`，即 mDNS 域
++     entry .apply   由按原样接受的标签构造名称，或由 `Hostname` 构造
++         `Dns.Name(labels*)` 遇到空标签（`EmptyLabel`）、超过 63 个八位组的标签（`LongLabel`）或超过 255 个八位组的名称（`LongName`）时抛出 `Dns.Error`；`Dns.Name(hostname)` 不会失败，因为主机名的标签已经满足这些限制。
++     entry .quotable   把名称写成项，供构造名称的宏使用
++     entry .fold   把标签中的 ASCII 字母折叠为小写，与 DNS 比较标签的方式一致
++         只有 ASCII 字母会折叠（RFC 4343）；其他所有字符都按原样比较。
++         DNS-SD 对 TXT 键也采用这种比较方式。
++     entry .parse   从表示形式读取名称，抛出 `Dns.Error`
++         `.` 或空文本是根；否则是以点分隔的标签，带有转义 `\.`、`\\` 和 `\DDD`；格式错误的转义是 `BadEscape`，并且各项限制同样适用。
++     entry .showable   以表示形式渲染名称，对标签中的点和反斜杠重新转义
++         根渲染为 `.`；其他名称不带结尾的点。
++     entry .inspectable   调试渲染，与显示形式相同
++     entry .encodable   把名称编码为其表示形式
++     entry .decodable   从表示形式读取名称，抛出 `Dns.Error`
++         需要一个 `Tactic[Dns.Error]`；该 given 会捕获它。
++     entry #labels   各标签，最左边的在前，保留书写时的大小写
++     entry #+   `name + suffix`：两者的标签，若结果超过 255 个八位组则抛出 `Dns.Error`
++     entry #prefix   在前面多加一个标签的名称，过长时抛出 `Dns.Error`
++     entry #parent   去掉第一个标签后的名称，对根则为 `Unset`
++     entry #endsWith   一个名称是否以另一个名称的标签结尾，比较时折叠大小写
++     entry #octets   线上的未压缩长度：每个标签加上其长度字节，再加上终止符
++   entry .Type   按编号表示的记录类型，常见类型以值的形式提供
 
 @ 0 7 0 1a21996494667289143f8d03b05230c3
 +       不供直接使用：这个对象之所以存在，是为了让不透明类型 `Ipv4`、`MacAddress`、`DnsLabel` 和 `Port`（位于 `Opaques` 中）、case class `Ipv6`、`Ipv4.Subnet` 和 `Ipv6.Subnet` 及其扩展方法有一个稳定的所在，在那里不透明类型的表示是可见的，同时也让宏有一个所在。

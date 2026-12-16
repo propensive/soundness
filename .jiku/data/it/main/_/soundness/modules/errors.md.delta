@@ -1,5 +1,7 @@
 jiku 2 language
 
+% 0 1 0 0726c8518459dc581371d5e77a730f03
+
 @ 0 6 0 031752a5a34150ca0249e223067360e6
 + column  Localizza per
 + row  [JSON](json.md)  `Json.Focus`  un `JsonPointer`

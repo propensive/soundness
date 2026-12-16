@@ -11,6 +11,71 @@ jiku 2 language
 +     - `Profile`은 **시간이 어디에 쓰이는지**를 측정합니다. 연산을 프로세스 내부 JFR 기록
 +       아래에서 실행하고, 가장 뜨거운 메서드들을 `Hotspots`로 보고합니다.
 
+@ 0 13 0 02c2cf8234a6373f044556e3fa18656f
++           값 하나의 함수에 대해 `Plan#sized`가 반환하는 것입니다. 그 `#over`는 축의 정의된
++           모든 값을 측정하며, 각 셀의 크기를 `#size`로 정합니다. 함수가 `Unset`으로 답하는
++           셀은 계획 자체의 `operationSize`로 대체됩니다.
++       entry #plan   각 셀이 설정을 가져오는 계획
++       entry #size   축 값에 대한 셀의 크기, 또는 계획 자체의 크기를 뜻하는 `Unset`
++       entry #over   축의 정의된 값마다 하나의 측정, 각각 `#size`로 크기가 정해짐
++           축이 하나일 때의 `Bench.Plan#over`와 같습니다. 본문은 축 값에서 인용된 본문으로
++           가는 부분 함수입니다. 함수가 정의되지 않은 값은 행의 빈칸이 되며, 아무것도
++           스테이징하지 않고 탐지됩니다. 계획의 `baseline`이 축의 값 가운데 있으면, 그 셀은
++           다른 셀들을 비교하는 기준으로 보고됩니다. 그 셀은 축 값 타입의 `Discernible`
++           인스턴스로 찾으며, 그 타입이 아닌 `baseline`은 컴파일되지 않습니다.
++     entry .Biaxial   교차표의 셀마다 자체 `OperationSize`가 주어지는 계획
+
+@ 0 29 0 0f042262493a02e2162cb780c52766eb
++           값 두 개의 함수에 대해 `Plan#sized`가 반환하는 것입니다. 그 `#over`는 두 축의
++           정의된 모든 조합을 측정하며, 각 셀의 크기를 `#size`로 정하고, 함수가 `Unset`으로
++           답하는 곳에서는 계획 자체의 `operationSize`를 씁니다.
++       entry #plan   각 셀이 설정을 가져오는 계획
++       entry #size   축 값 쌍에 대한 셀의 크기, 또는 계획 자체의 크기를 뜻하는 `Unset`
++       entry #over   두 축의 정의된 조합마다 하나의 측정, 각각 `#size`로 크기가 정해짐
++           축이 둘일 때의 `Bench.Plan#over`와 같습니다. 본문은 축 값의 쌍에서 인용된 본문으로
++           가는 부분 함수이므로, 말이 되지 않는 조합은 빈칸으로 남습니다. `baseline`은 첫 번째
++           축의 값 가운데서 먼저 찾고, 그다음 두 번째 축에서 찾습니다. 단, 그 값들의 타입일
++           때에 한하며, 어느 축의 값 타입도 아닌 `baseline`은 컴파일되지 않습니다.
++     entry #bench   계획의 측정들을 스테이징하고 실행하는 `Bench`
++     entry #name   벤치마크의 이름, `Message`로 나타냄
++     entry #tags   선택과 제외를 위해 벤치마크에 붙이는 태그, 예를 들어 `slow`
++     entry #target   목표 측정 시간, 나노초 수를 나타내는 `Long`으로 표현함
++         `Bench#apply`에 주어진 `target`을 일반적인 지속 시간으로 나타낸 것입니다. 시간 측정
++         배치들에 나누어 배분되며, 쓰이기 전에 러너의 소요 시간 배수로 조정됩니다.
++     entry #operationSize   처리량 속도를 위한 연산 하나의 크기, 또는 `Unset`
++     entry #iterations   각 셀이 실행하는 시간 측정 배치의 수: 설정하지 않으면 다섯
++     entry #warmups   시간 측정 배치보다 앞서는 전체 보정 배치의 수: 설정하지 않으면 `#iterations`와 같은 수
++     entry #confidence   보고되는 신뢰 구간의 백분위수: 설정하지 않으면 95
++     entry #anchor   다른 셀들을 비교하는 기준 셀의 축 값, 또는 `Unset`
++     entry #comparison   다른 셀들을 기준과 비교하는 방식: probably `Baseline`
++         어떤 통계(`Min`, `Mean`, `Max`)를 속도로 비교할지 시간으로 비교할지, 그리고 비교가
++         기하적인지 산술적인지를 정합니다. `Baseline()`은 기하 평균 속도를 비교합니다.
++     entry #apply   인용된 본문에 대한 단일 측정
++         `plan('{ … })`는 본문을 스테이징하고, 계획의 장치에서 실행하며, 보고서에
++         `Benchmark` 하나를 포함합니다. 러너가 이를 선택하지 않았다면 아무것도 스테이징하지
++         않습니다. 본문은 임의 타입의 인용 표현식으로, superlunary의 `References`와 컨텍스트에
++         있는 스테이징용 `Quotes`로 만들어집니다.
+
+@ 0 19 0 0f054be118667cd51130bf071527c4fe
++       - `name`은 `Message`(`m"…"`)이고, `tags`는 선택을 위해 벤치마크에 레이블을 붙입니다
++         (`n"slow"`. 태그 플레인의 `Nominative`를 이름으로 임포트해야 합니다:
++         `import soundness.{nominative, taggingNominative}`).
++       - `target`은 측정 시간으로, 임의의 지속 시간입니다(`1*Second`, `50*Milli(Second)`).
++       - `operationSize`는 처리량 수치를 위한 연산 하나의 크기로, 보통 `4096*Byte` 같은
++         물리량이며 `OperationSize.conversion`으로 변환됩니다.
++       - `iterations`는 시간 측정 배치의 수(기본값 다섯)이고, `warmups`는 보정 배치의
++         수(기본값은 `iterations`와 같은 수)입니다.
++       - `confidence`는 신뢰 구간의 백분위수로 80, 85, 90, 95(기본값), 96, 97, 98, 99 중
++         하나입니다.
++       - `baseline`은 축 `over`로 펼친 계획에서 비교의 기준이 되는 셀의 축 값이고,
++         `comparison`은 비교 방식을 나타내는 probably `Baseline`입니다. 계획의 타입은 기준의
++         타입에 따라 `Bench.Plan[anchor]`가 되며, 기준이 없으면 `Bench.Plan[Nothing]`입니다.
++   entry #stage   측정 대상 코드를 JAR로 빌드하여 장치에 배포함
++       스테이징된 코드를 superlunary의 실행기를 진입점으로 삼아 묶고, JAR에 새 UUID로 이름을
++       붙인 뒤, 장치의 `deploy`를 호출합니다. 빌드나 배포의 실패는 사유 `Staging`을 가진
++       `Rig.Error`로 발생합니다. `Bench`, `Stress`, `Profile`은 모두 같은 방식으로
++       스테이징하며, 스위트가 이것을 직접 호출하는 일은 없습니다.
+
 @ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
 +       시간 창 하나가 측정 하나입니다. `#apply`의 세 가지 설정은 이를 워커 수에 대한
 +       탐색으로 바꿉니다. 각 창의 워커 수는 `Stress.Search`가 그 앞의 창들의 결과로부터

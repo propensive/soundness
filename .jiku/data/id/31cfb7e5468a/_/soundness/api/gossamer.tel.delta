@@ -1,4 +1,21 @@
 jiku 2 language
 
-!   refer gossamer.Builder
 % 0 1 0 0d85ae3e44a0d3c70868b5f3f707e2f9
+
+@ 0 4 0 01a610befe16ec2100675e33acad3309
++ entry .builder   `Builder` kontekstual di dalam blok `build`, sebagai sebuah nilai
++     `builder[TextBuilder]` (atau `builder[Builder[Text]]`) mengambil builder yang sedang
++     ditulisi oleh blok `Text.build` atau `builder.build`, untuk operasi yang tidak dicakup
++     `append`, seperti `clear()` atau membaca `length`.
+
+@ 0 5 0 18cf26e23afec21c0f50b75c8f91626d
++ entry .build   `Text.build` membatasi cakupan sebuah `TextBuilder` pada satu blok; `Array.build` mengisi array baru
++     Tiga ekstensi berbagi nama ini. `Text.build { … }` menjalankan blok dengan sebuah
++     `TextBuilder` baru sebagai builder kontekstualnya — `append`, `appendln`, dan `builder` di
++     dalamnya merujuk ke builder itu — dan mengembalikan teks yang dibangun, sebagaimana
++     `builder.build { … }` melakukannya dengan sebuah `Builder` yang sudah di tangan, sehingga
++     teks yang disusun dari banyak potongan ditulis tanpa nilai mutabel yang terlihat:
+
+@ 0 2 0 1296f67b897da56a1f185ae06b4a8b75
++ entry .text   `Array[Char]` beku sebagai `Text`
++     `chars.text` adalah kebalikan dari `chars`.

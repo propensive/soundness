@@ -152,3 +152,22 @@ jiku 2 language
 +     `ServerSocketChannel`, zamykany, gdy blok się kończy; `CreateFlag.Parents`
 +     i `CreateFlag.Replace` są uwzględniane. Plik gniazda pozostaje potem, chyba że wyjątek
 +     opuścił zasięg.
+
+@ 0 5 0 0a11fcc68e2b0a8e0775cbb524e86b12
++ entry .mapped   `path.mapped { view => … }`: cały plik odwzorowany w pamięci, tylko do odczytu, jako `Offheap` na czas trwania bloku
++     Nic nie jest kopiowane: liczby całkowite są ładowane bezpośrednio z pamięci podręcznej
++     stron, a procesy, które odwzorowują jeden plik, współdzielą jedną jego kopię. Odwzorowanie
++     pliku jest usuwane, gdy blok się kończy, a widok jest zdolnością ograniczoną do bloku.
++     Backendy JVM i Scala Native odwzorowują pliki; WASI zgłasza `Io.Error` z przyczyną
++     `Unsupported`.
+
+@ 0 8 0 0fdc963c7c576ba50d826667e2ba9be7
++       Zdolność współdzielona: nie zakłada blokady i może być używana z kilku wątków. Utrzymuje
++       odwzorowaną przez siebie wersję w istnieniu, dopóki nie przejdzie dalej lub jej blok się
++       nie skończy.
++   entry #edition   wydanie odwzorowanej wersji
++   entry #map   pożycza widok `Offheap` odwzorowanej wersji na czas trwania bloku; `refresh` w tym czasie go nie zakłóca
++   entry #refresh   odwzorowuje wersję, do której nazwa prowadzi teraz, jeśli nie jest to wersja już odwzorowana, i zwraca, czy to zrobił
++   entry #open   otwiera odwzorowaną wersję jako `record`, przez jej instancję `zephyrine.Surveyable`, na czas trwania bloku
++       Typ, który otrzymał obserwator, to postać, w jakiej odczytywana jest jego wersja:
++       obserwator `Ratel of Playbill` otwiera obraz `Playbill` i odrzuca każdy inny.

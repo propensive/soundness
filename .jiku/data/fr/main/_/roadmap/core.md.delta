@@ -1,0 +1,92 @@
+jiku 2 language
+
+@ 0 5 0 058c0e6cfdebdefd0b6803473981afd3
++ Les bibliothèques standard sont donc tenues derrière une frontière unique. Une bibliothèque
++ fournit les structures de données, avec des API totales, fait de la mutation d'un tableau une
++ chose que vérifie le compilateur, et met cette surface choisie dans la portée partout, à la place
++ des valeurs par défaut habituelles. Chaque autre bibliothèque est écrite contre elle. Le chantier
++ est terminé lorsque les bibliothèques standard sont hors de vue partout ailleurs : dans les
++ signatures, dans les traces de pile et dans les valeurs affichées.
+
+@ 0 1 0 045df122d10e74481bd1ec326d652aa2
++ ## Des collections propres à la plateforme
+
+@ 0 6 0 03eb8a22875073670c81387e39761d42
++ Soundness ne repose sur aucune collection des bibliothèques standard de Java ou de Scala, sauf à
++ une frontière. Une frontière est un endroit où une valeur est remise à du code que Soundness ne
++ possède pas, ou reçue de lui : une API du JDK ou du compilateur, une bibliothèque tierce, un rival
++ dans un benchmark. Une collection la franchit par un pont unique, que l'on peut retrouver par son
++ nom, et nulle part ailleurs une bibliothèque ne détient, ne construit ni ne renvoie une collection
++ standard, que ce soit dans ses signatures ou dans son stockage de travail.
+
+@ 0 1 0 09cd0aada03c929e1541c3a0ffa87810
++ Il en découle trois conditions, et chacune est un engagement de ce chantier.
+
+@ 0 16 0 19aaacf261e5bd9417ee25052b4b1a05
++ - **Chaque usage est couvert.** Une bibliothèque qui a besoin d'une structure absente de la
++   plateforme n'a rien d'autre à utiliser qu'une structure standard ; la plateforme fournit donc
++   toutes celles dont ses bibliothèques ont besoin : des listes chaînées et paresseuses, des
++   séquences indexées, des tampons extensibles, des maps et des ensembles hachés, ordonnés par
++   insertion ou triés, des files, et les tables spécialisées qui se trouvent en dessous.
++ - **Rien n'est perdu en vitesse.** Une collection propre à la plateforme est au moins aussi
++   rapide que la collection standard qu'elle remplace, dans chaque opération sur laquelle compte
++   une bibliothèque, et un benchmark contre cette collection le montre. Une structure plus lente
++   n'est pas terminée, et ne remplace rien tant qu'elle ne l'est pas.
++ - **Le plus haut niveau de sûreté, avant tout dans le code concurrent.** Une collection immuable
++   est une valeur pure, que n'importe quel nombre de threads peut lire. Une collection mutable est
++   détenue de façon exclusive, et le compilateur le vérifie : elle est remplie par un seul
++   propriétaire, transmise tout entière, ou gelée, sans copie, en sa forme immuable. Une
++   collection dans laquelle plusieurs threads écrivent n'est pas une collection différente. C'est
++   la même collection exclusive, dans une cellule qui la prête à un seul thread à la fois, et le
++   contrôle des captures l'empêche de quitter le bloc auquel elle a été prêtée. La plateforme n'a
++   donc besoin d'aucune variante concurrente de chaque structure, et aucune bibliothèque ne peut
++   recevoir une collection mutable dans laquelle un autre thread écrit encore.
+
+@ 0 2 0 12c4fc7e29f3518603445cd4a15607a5
++ La frontière existe, et chaque bibliothèque compile contre elle. La couche de méthodes de
++ redirection qui permettait à l'ancien code de continuer à compiler pendant la transition a été
++ vidée et supprimée.
++
++ La liste chaînée, la liste paresseuse, la map, l'ensemble et la map ordonnée par insertion sont
++ des structures propres à la plateforme, tout comme la map, l'ensemble et la map ordonnée mutables
++ à partir desquels chacune des trois dernières est gelée. Une map construite en une seule étape
++ est une table plate, avec des formes non boxées pour les clés et les valeurs primitives, et une
++ map dont les clés sont connues à l'avance se lit par un hachage parfait. Une map ou un ensemble
++ mutable peut être partagé entre threads dans une cellule qui le prête sous un verrou. La séquence
++ indexée est la dernière des collections de la plateforme à être, en dessous, une collection
++ standard.
++
++ À l'intérieur des bibliothèques, les collections standard restent courantes comme stockage de
++ travail. Environ deux cents fichiers source importent directement une collection Scala, environ
++ cent cinquante utilisent un tampon extensible des bibliothèques Scala ou Java, une cinquantaine
++ nomment une collection Java, et près de quarante une collection concurrente. Les boucles qui
++ comptent un indice entier restent courantes dans les couches les plus basses, là où la vitesse
++ compte le plus.
+
+@ 0 14 0 0b17eef5b4fde1700178bcc88db0a314
+
+@ 0 7 0 10a20a620f833e270f097001b60d0f2f
++ Les structures qui manquent viennent en premier, car chaque nouvelle bibliothèque qui a besoin de
++ l'une d'elles alourdit la dette. La séquence indexée devient un vecteur à base relâchée propre à
++ la plateforme (`core-7`). Il a une forme mutable, détenue de façon exclusive, qui ajoute et met à
++ jour sur place et se gèle en la séquence immuable en temps constant ; cette forme est le tampon
++ extensible, et elle remplace les tampons standard, qui sont les plus nombreux des usages
++ restants. La map et l'ensemble triés suivent (`core-1`), puis la file, la file à double
++ extrémité, l'ensemble de bits et les tables indexées par identité ou détenues faiblement
++ (`core-8`).
+
+@ 0 5 0 011e58c64f337a8208e9d7ba5cf83b13
++ Le code concurrent vient ensuite (`core-9`). La cellule qui prête une map ou un ensemble mutable
++ à un seul thread à la fois devient une cellule unique pour toute collection exclusive, et un
++ canal transporte des valeurs entre tâches là où le fait aujourd'hui une file bloquante. Avec
++ cela, les collections concurrentes des bibliothèques standard n'ont plus rien à faire, et une
++ table sans verrou propre à la plateforme n'est écrite que là où un benchmark montre que le
++ verrou est la limite.
+
+@ 0 5 0 147d4922b959d3130cca10d5c37eb678
++ Chaque remplacement est mesuré au moment où il est fait (`core-10`) : chaque collection a un
++ benchmark contre la collection standard qu'elle remplace, conservé à chaque commit, et aucune
++ n'est plus lente. Une fois les structures en place et mesurées, les usages restants sont
++ supprimés (`core-3`), jusqu'à ce qu'une collection standard n'apparaisse plus qu'à une
++ frontière. La réponse pour les collections mutables est une mutabilité sûre, vérifiée par le
++ compilateur, et non un repli à tout prix sur des structures immuables.

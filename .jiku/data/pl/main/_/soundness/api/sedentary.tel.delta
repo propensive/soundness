@@ -12,6 +12,71 @@ jiku 2 language
 +     - `Profile` mierzy, **na co idzie czas**: operację uruchamianą pod nagraniem JFR wewnątrz
 +       procesu, z jej najgorętszymi metodami raportowanymi jako `Hotspots`.
 
+@ 0 13 0 02c2cf8234a6373f044556e3fa18656f
++           To, co zwraca `Plan#sized` dla funkcji jednej wartości. Jego `#over` mierzy każdą
++           zdefiniowaną wartość osi, określając rozmiar każdej komórki za pomocą `#size`; komórka,
++           dla której funkcja zwraca `Unset`, wraca do własnego `operationSize` planu.
++       entry #plan   plan, którego ustawienia przyjmuje każda komórka
++       entry #size   rozmiar komórki dla wartości osi lub `Unset` dla własnego rozmiaru planu
++       entry #over   jeden pomiar na każdą zdefiniowaną wartość osi, każdy z rozmiarem z `#size`
++           Jak `Bench.Plan#over` dla jednej osi. Ciało jest funkcją częściową z wartości osi w
++           ciało w cytacie: wartość, dla której nie jest zdefiniowana, jest luką w wierszu,
++           wykrywaną bez etapowania czegokolwiek. Jeśli plan ma `baseline` wśród wartości osi,
++           ta komórka jest raportowana jako punkt odniesienia, z którym porównywane są pozostałe:
++           znajduje się ją przez instancję `Discernible` typu wartości osi, a `baseline`, który
++           nie jest tego typu, się nie kompiluje.
++     entry .Biaxial   plan, którego komórki tabeli krzyżowej otrzymują każda własny `OperationSize`
+
+@ 0 29 0 0f042262493a02e2162cb780c52766eb
++           To, co zwraca `Plan#sized` dla funkcji dwóch wartości. Jego `#over` mierzy każdą
++           zdefiniowaną kombinację dwóch osi, określając rozmiar każdej komórki za pomocą
++           `#size`, z własnym `operationSize` planu wszędzie tam, gdzie funkcja zwraca `Unset`.
++       entry #plan   plan, którego ustawienia przyjmuje każda komórka
++       entry #size   rozmiar komórki dla pary wartości osi lub `Unset` dla własnego rozmiaru planu
++       entry #over   jeden pomiar na każdą zdefiniowaną kombinację dwóch osi, każdy z rozmiarem z `#size`
++           Jak `Bench.Plan#over` dla dwóch osi. Ciało jest funkcją częściową z pary wartości osi
++           w ciało w cytacie, więc kombinacja bez sensu pozostaje luką. `baseline` jest
++           poszukiwany najpierw wśród wartości pierwszej osi, a potem drugiej, jeśli jest ich
++           typu; taki, który nie jest typem wartości żadnej z osi, się nie kompiluje.
++     entry #bench   `Bench`, który etapuje i uruchamia pomiary planu
++     entry #name   nazwa benchmarku jako `Message`
++     entry #tags   tagi oznaczające benchmark na potrzeby selekcji i wykluczania, takie jak `slow`
++     entry #target   docelowy czas pomiaru jako liczba nanosekund typu `Long`
++         `target` podany do `Bench#apply`, jako ogólny czas trwania. Jest dzielony między
++         mierzone partie i skalowany mnożnikiem czasu trwania runnera przed użyciem.
++     entry #operationSize   rozmiar jednej operacji, dla szybkości przepustowości, lub `Unset`
++     entry #iterations   ile mierzonych partii wykonuje każda komórka: pięć, jeśli nie ustawiono inaczej
++     entry #warmups   ile pełnych partii kalibracyjnych poprzedza mierzone: tyle, ile `#iterations`, jeśli nie ustawiono inaczej
++     entry #confidence   percentyl raportowanego przedziału ufności: 95, jeśli nie ustawiono inaczej
++     entry #anchor   wartość osi, z której komórką porównywane są pozostałe, lub `Unset`
++     entry #comparison   jak pozostałe komórki są porównywane z punktem odniesienia: `Baseline` z probably
++         Która statystyka jest porównywana (`Min`, `Mean` lub `Max`), jako szybkość czy czas, oraz
++         czy porównanie jest geometryczne, czy arytmetyczne; `Baseline()` porównuje średnie
++         geometryczne szybkości.
++     entry #apply   pojedynczy pomiar ciała w cytacie
++         `plan('{ … })` etapuje ciało, uruchamia je na urządzeniu planu i dołącza do raportu jeden
++         `Benchmark`, chyba że runner go nie wybrał – wtedy nic nie jest etapowane. Ciało jest
++         wyrażeniem w cytacie dowolnego typu, budowanym z `References` z superlunary i
++         etapującymi `Quotes` w kontekście.
+
+@ 0 16 0 027cdb6e5755e3941d0c2b115ff9a78e
++       - `target` to czas pomiaru, dowolny czas trwania (`1*Second`, `50*Milli(Second)`);
++       - `operationSize` to rozmiar jednej operacji, zwykle wielkość taka jak `4096*Byte`,
++         przekształcana przez `OperationSize.conversion`, dla wartości przepustowości;
++       - `iterations` to liczba mierzonych partii (domyślnie pięć), a `warmups` – liczba partii
++         kalibracyjnych (domyślnie tyle, ile `iterations`);
++       - `confidence` to percentyl przedziału ufności: 80, 85, 90, 95 (domyślnie), 96, 97, 98
++         lub 99;
++       - `baseline` to wartość osi, której komórka jest punktem odniesienia porównania, dla
++         planu rozpiętego `over` osią, a `comparison` – sposób porównania, `Baseline` z
++         probably. Plan jest typowany typem punktu odniesienia, `Bench.Plan[anchor]`, a bez
++         niego jest `Bench.Plan[Nothing]`.
++   entry #stage   buduje mierzony kod do pliku JAR i wdraża go na urządzenie
++       Pakuje etapowany kod z wykonawcą superlunary jako punktem wejścia, nazywa plik JAR
++       świeżym UUID i wywołuje `deploy` urządzenia. Niepowodzenie budowania lub wdrożenia jest
++       zgłaszane jako `Rig.Error` z przyczyną `Staging`. `Bench`, `Stress` i `Profile` etapują
++       w ten sam sposób; zestaw nigdy nie wywołuje tego sam.
+
 @ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
 +       Pojedyncze okno to jeden pomiar. Trzy ustawienia `#apply` zamieniają je w przeszukiwanie
 +       liczby workerów, w którym liczba dla każdego okna jest wybierana przez `Stress.Search` na

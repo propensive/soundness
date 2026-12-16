@@ -1,4 +1,16 @@
 jiku 2 language
 
-!   refer gossamer.Builder
 % 0 1 0 0d85ae3e44a0d3c70868b5f3f707e2f9
+
+@ 0 4 0 01a610befe16ec2100675e33acad3309
++ entry .builder   `build` ブロックの中の、値としてのコンテキストの `Builder`
++     `builder[TextBuilder]`（または `builder[Builder[Text]]`）は、`Text.build` や `builder.build` のブロックが書き込んでいるビルダーを取り出す。`clear()` や `length` を読むことのように、`append` が扱わない操作のためのものである。
+
+@ 0 5 0 18cf26e23afec21c0f50b75c8f91626d
++ entry .build   `Text.build` は `TextBuilder` をブロックに閉じ込める。`Array.build` は新しい配列を満たす
++     三つの拡張が名前を共有している。
++     `Text.build { … }` は新しい `TextBuilder` をコンテキストのビルダーとしてブロックを実行し（その中の `append`、`appendln`、`builder` はそのビルダーを指す）、組み立てたテキストを返す。手元にある `Builder` に対して `builder.build { … }` がするのと同じである。そのため、多くの断片から組み立てるテキストを、目に見える可変の値なしに書ける。
+
+@ 0 2 0 1296f67b897da56a1f185ae06b4a8b75
++ entry .text   凍結済みの `Array[Char]` を `Text` として
++     `chars.text` は `chars` の逆である。

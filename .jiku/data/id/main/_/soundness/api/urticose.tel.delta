@@ -2,6 +2,17 @@ jiku 2 language
 
 % 0 1 0 00acea5360d884181e22d79f8394abae
 
+@ 0 8 0 100b41e76decd9250ab1c872f5b8e803
++   entry .showable   menampilkan hostname sebagai label-labelnya yang digabung dengan titik
++   entry .inspectable   tampilan debug, sama dengan bentuk yang ditampilkan
++       Label-label bertitik langsung menandai sebuah hostname, sehingga inspeksi tidak memerlukan
++       hiasan.
++   entry .decodable   membaca hostname dari teks, dengan memunculkan `Hostname.Error` jika tidak valid
++       Membutuhkan `Tactic[Hostname.Error]`; given itu meng-capture-nya.
++   entry .encodable   mengodekan hostname sebagai teks, sama dengan bentuk yang ditampilkan
++   entry .quotable   menuliskan hostname sebagai term, untuk makro yang membangunnya
++   entry .Error   dimunculkan ketika teks bukan hostname yang valid
+
 @ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
 +       Ekstensi `byte0`, `byte1`, `byte2`, dan `byte3` membaca oktet-oktetnya, `int` integer
 +       ter-pack, `subnet(size)` membuat `Ipv4.Subnet` dari sebuah panjang prefiks (dengan
@@ -92,6 +103,36 @@ jiku 2 language
 +     memuat titik. Prefiks diperiksa terhadap rentang keluarganya (0–32 atau 0–128), sehingga
 +     mask yang mustahil adalah galat kompilasi (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`),
 +     dan bit host di bawah prefiks di-mask. Interpolator ini tidak menerima substitusi.
+
+@ 0 26 0 0f9d1121d999c70a113c873c3ea14635
++     entry .Root   nama root, tanpa label, ditampilkan sebagai `.`
++     entry .local   nama `local`, domain mDNS
++     entry .apply   nama dari label-label yang diambil apa adanya, atau dari sebuah `Hostname`
++         `Dns.Name(labels*)` memunculkan `Dns.Error` untuk label kosong (`EmptyLabel`), label
++         lebih dari 63 oktet (`LongLabel`), atau nama lebih dari 255 (`LongName`);
++         `Dns.Name(hostname)` tidak dapat gagal, karena label-label sebuah hostname sudah
++         memenuhi batas-batas itu.
++     entry .quotable   menuliskan nama sebagai term, untuk makro yang membangunnya
++     entry .fold   melipat huruf ASCII sebuah label menjadi huruf kecil, sebagaimana DNS membandingkannya
++         Hanya huruf ASCII yang dilipat (RFC 4343); setiap karakter lain dibandingkan persis.
++         Ini juga perbandingan yang diterapkan DNS-SD pada kunci TXT.
++     entry .parse   membaca nama dari bentuk presentasi, dengan memunculkan `Dns.Error`
++         `.` atau teks kosong adalah root; selain itu label-label yang dipisahkan titik, dengan
++         escape `\.`, `\\`, dan `\DDD`; escape yang cacat adalah `BadEscape`, dan batas-batasnya
++         berlaku.
++     entry .showable   menampilkan nama dalam bentuk presentasi, dengan meng-escape ulang titik dan garis miring terbalik dalam label
++         Root ditampilkan sebagai `.`; nama lain tanpa titik di akhir.
++     entry .inspectable   tampilan debug, sama dengan bentuk tampilan
++     entry .encodable   mengodekan nama sebagai bentuk presentasinya
++     entry .decodable   membaca nama dari bentuk presentasi, dengan memunculkan `Dns.Error`
++         Memerlukan `Tactic[Dns.Error]`; given ini meng-capture-nya.
++     entry #labels   label-label, dari yang paling kiri, dengan huruf besar-kecil sebagaimana ditulis
++     entry #+   `name + suffix`: label-label keduanya, dengan memunculkan `Dns.Error` jika hasilnya melebihi 255 oktet
++     entry #prefix   nama dengan satu label tambahan di depan, dengan memunculkan `Dns.Error` jika terlalu panjang
++     entry #parent   nama dengan label pertamanya dibuang, atau `Unset` untuk root
++     entry #endsWith   apakah sebuah nama diakhiri label-label nama lain, dengan huruf besar-kecil dilipat
++     entry #octets   panjang dalam transmisi, tanpa kompresi: setiap label ditambah byte panjangnya, ditambah terminator
++   entry .Type   tipe rekaman berdasarkan nomor, dengan tipe-tipe yang terkenal sebagai nilai
 
 @ 0 7 0 1a21996494667289143f8d03b05230c3
 +       Bukan untuk penggunaan langsung: objek ini ada agar tipe-tipe opaque `Ipv4`, `MacAddress`,

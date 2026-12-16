@@ -1,0 +1,48 @@
+jiku 2 language
+
+@ 0 26 0 172c9d5f08d92ddf1e7d1561250f7724
++ ## Apa yang dilacak
++
++ Pekerjaan yang tersisa adalah daftar butir. Masing-masing memiliki identifier permanen, yang tidak
++ pernah dipakai ulang, dan sebuah horizon. *Dekat* adalah pekerjaan yang sedang ditangani.
++ *Menengah* adalah apa yang dimungkinkan oleh pekerjaan dekat. *Jauh* mendekati keadaan akhir tema
++ itu. Horizon adalah urutan, bukan tanggal.
++
++ Setiap butir memiliki kriteria yang dapat dijalankan atau diamati, titik awal yang terukur, dan
++ status. Semua ini dicatat dalam
++ [`status.tel`](https://github.com/propensive/soundness/blob/main/doc/roadmap/status.tel), bersama
++ butir-butir yang sudah selesai. Tabel-tabel di bawah hanya mencantumkan yang masih terbuka.
++
++ Fondasi total:
++
++ ```tabular
++ column  Butir
++ column  Sasaran
++ column  Horizon
++ row  `core-7`  sekuens berindeks milik platform sendiri, dengan bentuk mutabel yang dibekukan tanpa salinan  dekat
++ row  `core-1`  koleksi terurut milik platform sendiri  dekat
++ row  `core-8`  antrean, set bit, dan tabel yang dikunci berdasarkan identitas atau dipegang secara lemah  dekat hingga menengah
++ row  `core-9`  satu sel membagikan koleksi mutabel apa pun antar-thread, dan tidak ada koleksi konkuren pustaka standar yang dipakai  dekat hingga menengah
++ row  `core-10`  tidak ada koleksi yang lebih lambat daripada koleksi standar yang digantikannya  dekat hingga menengah
++ row  `core-3`  tidak ada pustaka yang memakai koleksi Scala atau Java, kecuali di sebuah batas  dekat hingga menengah
++ row  `core-4`  indeks ke dalam sebuah koleksi tidak mungkin berada di luar rentang  menengah
++ row  `core-5`  tidak ada yang berbentuk Java yang muncul dalam trace, nilai, atau nama tipe  menengah hingga jauh
++ row  `core-6`  audit membuktikan bahwa tidak ada operasi yang diekspor yang bersifat parsial  jauh
+
+@ 0 16 0 033d26f780f83b3d0a1775bf515d6198
++ ```tabular
++ column  Kondisi
++ column  Butir
++ row  Tidak ada pustaka yang memakai koleksi pustaka standar Scala atau Java, kecuali di sebuah batas, dan tidak ada koleksi milik platform sendiri yang lebih lambat daripada koleksi yang digantikannya  `core-3`, `core-10`
++ row  Tidak ada pintu darurat dari pemeriksaan capture atau pemeriksaan separasi yang tersisa di pustaka mana pun  `safety-4`
++ row  Tabel platform ditegakkan oleh build, setiap pengecualian di dalamnya memiliki alasan, dan aplikasi Android dibangun dan ditandatangani pada setiap rilis  `plat-2`, `plat-3`
++ row  Inventaris nama yang perlu ditinjau ulang kosong  `api-5`
++ row  Setiap galat memiliki kode dan halaman  `doc-1`
++ row  Dokumentasi API dipublikasikan untuk setiap pustaka  `doc-5`
++ row  Fury membangun Soundness, dan hasilnya identik dengan build saat ini  `tool-4`
++ row  Server bahasa lolos dalam sesi penyuntingan yang diskrip  `tool-3`
++ row  Setiap perubahan yang merusak dalam sepuluh rilis berturut-turut datang bersama instruksi migrasi yang dapat diterapkan agen  `dist-2`
++ row  Setiap rilis dipublikasikan sebagai arsip Lira yang beratestasi  `dist-7`
++ row  TOML didukung  `brd-2`
++ row  Sebuah agen, hanya dengan membaca dokumentasi, membawa proyek baru dari nol menjadi aplikasi web yang sudah dites dan di-deploy untuk JVM dan peramban, hanya dengan perkakas milik ekosistem  `doc-8`
++ ```

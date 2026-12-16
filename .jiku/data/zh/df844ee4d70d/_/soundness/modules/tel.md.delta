@@ -1,5 +1,8 @@
 jiku 2 language
 
+@ 0 3 0 1f5dc21dcf9db9d8047409ba28111139
++ 内存中的镜像，以及已在手中的 `Offheap` 视图（例如[观察者](filesystem.md#publishing-versions)所借出的视图），以同样的方式打开，即 `image.open[Ratel]()` 和 `view.open[Ratel]()`。
+
 @ 0 12 0 06c3b48d74737d8c1e10f7e01add72b7
 + column  方法
 + column  读取

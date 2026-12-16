@@ -155,3 +155,20 @@ jiku 2 language
 +     vinculado, fechado quando o bloco termina; `CreateFlag.Parents` e `CreateFlag.Replace`
 +     são respeitadas. O arquivo do socket permanece depois, a menos que uma exceção tenha
 +     escapado do escopo.
+
+@ 0 5 0 0a11fcc68e2b0a8e0775cbb524e86b12
++ entry .mapped   `path.mapped { view => … }`: o arquivo inteiro mapeado na memória, somente leitura, como um `Offheap` durante um bloco
++     Nada é copiado: os inteiros são carregados do cache de páginas no lugar, e processos que
++     mapeiam um mesmo arquivo compartilham uma única cópia dele. O arquivo é desmapeado quando o
++     bloco termina, e a visão é uma capability confinada a ele. Os backends JVM e Scala Native
++     mapeiam arquivos; o WASI lança `Io.Error` com o motivo `Unsupported`.
+
+@ 0 8 0 0fdc963c7c576ba50d826667e2ba9be7
++       Uma capability compartilhada: não obtém lock, e pode ser usada a partir de várias threads.
++       Ela mantém existindo a versão que mapeou até seguir adiante, ou até seu bloco terminar.
++   entry #edition   a edição da versão que está mapeada
++   entry #map   empresta uma visão `Offheap` da versão mapeada durante um bloco, que um `refresh` nesse meio-tempo não perturba
++   entry #refresh   mapeia a versão à qual o nome leva agora, se não for a que já está mapeada, e responde se o fez
++   entry #open   abre a versão mapeada como `record`, por meio da sua instância `zephyrine.Surveyable`, durante um bloco
++       O tipo que o observador recebeu é a forma em que sua versão é lida: um observador de um
++       `Ratel of Playbill` abre uma imagem de um `Playbill`, e recusa qualquer outra.

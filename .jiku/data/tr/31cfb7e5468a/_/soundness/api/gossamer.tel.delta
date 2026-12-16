@@ -1,4 +1,20 @@
 jiku 2 language
 
-!   refer gossamer.Builder
 % 0 1 0 0d85ae3e44a0d3c70868b5f3f707e2f9
+
+@ 0 4 0 01a610befe16ec2100675e33acad3309
++ entry .builder   bir `build` bloğu içindeki bağlamsal `Builder`, bir değer olarak
++     `builder[TextBuilder]` (ya da `builder[Builder[Text]]`), bir `Text.build` ya da `builder.build`
++     bloğunun yazdığı oluşturucuyu, `append`'in kapsamadığı `clear()` ya da `length` okuma
++     gibi işlemler için getirir.
+
+@ 0 5 0 18cf26e23afec21c0f50b75c8f91626d
++ entry .build   `Text.build` bir `TextBuilder`'ı bir blokla sınırlar; `Array.build` yeni bir diziyi doldurur
++     Üç genişletme aynı adı paylaşır. `Text.build { … }` bloğu bağlamsal oluşturucusu olarak yeni
++     bir `TextBuilder` ile çalıştırır — içindeki `append`, `appendln` ve `builder` o oluşturucuya
++     başvurur — ve oluşturulan metni döndürür; eldeki bir `Builder` ile `builder.build { … }` de aynısını yapar.
++     Böylece birçok parçadan bir araya getirilen bir metin, görünür bir değişebilir değer olmadan yazılır:
+
+@ 0 2 0 1296f67b897da56a1f185ae06b4a8b75
++ entry .text   dondurulmuş bir `Array[Char]`, bir `Text` olarak
++     `chars.text`, `chars` işleminin tersidir.

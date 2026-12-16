@@ -1,5 +1,56 @@
 jiku 2 language
 
+@ 0 6 0 0f690672c90e2e350e0e72f8b5dbd793
++     _Larceny_ 让编译失败变得可测试。
++     包裹在 `demilitarize` 中的代码会被单独编译，落在其中的错误和警告以 `List[Subcompiler.Diagnostic]` 的形式交付给程序，而不会导致构建失败。
++     于是测试可以断言一个无效的字面量、一次币种错误的加法或一个未声明的关系确实无法编译：当不变量存在于类型之中时，不可能性本身就是功能，而这就是测试它的方式。
+
+% 1 1 0 069eb2e239cbafe504b32f588e0cc286
+
+@ 0 7 0 049b286f48b6301a1a2332d14a5cc8b8
++     该库是一个编译器插件，没有它，`demilitarize` 什么也不做：对于每个其源码使用了它的编译，都必须启用该插件，方法是把它的 jar 以 `-Xplugin:<path to the larceny plugin jar>` 传给编译器（该 jar 的 `plugin.properties` 指明 `larceny.LarcenyPlugin`）。
++     该插件作为独立的制品发布，而不在 Soundness 的捆绑包中，因为一个 `-Xplugin` jar 必须恰好声明一个插件；它还必须位于编译类路径上，因为 `demilitarize` 和 `Subcompiler.Diagnostic` 都是普通的符号。
++     Soundness 自己的测试模块两者都会添加。
+
+@ 0 10 0 1442b17ae31edbb006fef5640bd210f8
++     该插件在解析之后、类型检查之前运行。
++     对于每个包含 `demilitarize` 块的编译单元，它会在一个子编译中再次编译同一份源码，使用相同的类路径和相同的语言设置、前导（`-Yimports`、`-Yno-predef`）、`-Ycc-new`、`-Z` 特性、`-preview`、警告标志（`-deprecation`、`-feature`、`-unchecked`、`-Wall`、`-Wunused`、`-Wconf`）以及其他插件，但不包括它自己。
++     位置落在每个块内的诊断信息会被捕获，并在主编译中替换为构造相应 `Subcompiler.Diagnostic` 值的代码；类型检查随后只看到这些构造，因此只要 `demilitarize` 块之外没有错误，构建就会成功。
++     `-Werror` 被刻意地不传播，因此警告会作为警告被捕获。
+
+@ 0 3 0 03a3795ef7632c5a0f30462ea7047b29
++     该库是单一的、仅限 JVM 的源集 `larceny.plugin`，它依赖 Scala 编译器，不依赖 Soundness 的任何部分。
++     `Subcompiler` 和 `demilitarize` 被导出到 `soundness` 总括包。
+
+% 0 1 0 0b55163e95ae438f1a3ca4f2defdd772
+
+@ 0 5 0 17a9f7939260c2f6148a16a987551332
++ entry .demilitarize   单独编译一个代码块，并把其编译错误和警告作为值返回
++     `demilitarize(code)` 由 larceny 插件在类型检查之前改写为 `code` 内部每个诊断信息组成的 `List[Subcompiler.Diagnostic]`，顺序与编译器报告它们的顺序相同。
++     能干净编译的代码得到一个空列表。
++     该块本身在主编译中从不进行类型检查，因此它可以包含任何能被解析的内容。
+
+% 1 1 0 02e1f56fd1a86b38093ae380033b91fe
+
+@ 0 8 0 1bc49df4610e92ea11b60a03bd0693f3
++       不供直接使用。
++       一个名为 `errorcap` 的阶段，在 `parser` 之后、`typer` 之前运行，它收集一个单元中每个 `demilitarize` 块的区域，在该单元的源码上运行 `Subcompiler`，并把每个块改写为构造其所捕获的 `Subcompiler.Diagnostic` 的代码。
++   entry .isLarceny   一个 `-Xplugin` 路径（jar 或目录）是否就是 larceny 插件本身
++       从该路径的 `plugin.properties` 中读取；插件借此把自己排除在自己的子编译之外，否则会无限递归。
++   entry #phaseName   该阶段的名称，`errorcap`
+
+@ 0 1 0 0bfa71df05ad5a2310231cf67eabd928
++ entry .Subcompiler   编译一份源码的子编译，以及它所收集的诊断信息
+
+@ 0 6 0 1a80a7afc5d3669c1c8dec2ee0dfee69
++       持有 `Diagnostic`，即 `demilitarize` 为每条捕获的诊断信息所返回的值。
++       其余部分不供直接使用：`.compile` 用一个全新的编译器编译一份源码，把每个诊断信息收集为 `Diagnostic`；给定区域时，它会把每个含有错误的区域清空并重新编译，直到不再出现新的错误，从而使一个块的错误无法掩盖另一个块的诊断信息。
++   entry .Diagnostic   `demilitarize` 捕获的一条诊断信息：其原因、消息、位置和严重程度
+
+@ 0 5 0 1335c3571d860e8a16b37dead7ab1a9b
++         一个 case class，描述来自 `demilitarize` 块内部的单条编译器错误、警告或提示信息。
++         `#reason` 是编译器自己的消息标识符，类型为 `Diagnostic.Reason`，是最可靠的断言对象；`#message` 是其完整文本；`#focus` 是该诊断信息所覆盖的源码文本；`#importance` 说明它是错误、警告还是提示信息。
+
 % 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
 
 % 0 1 0 1df5341098744f941cc2cd12aa621758
@@ -26,6 +77,11 @@ jiku 2 language
 
 @ 0 5 0 1c6c4755dc7fe9aa067760b23cd61a7f
 
+@ 0 7 0 0c0beb7a519f87471011d7f9375e1e94
++           一个枚举，为 Scala 3 编译器的每个 `ErrorMessageID` 各设一个情形，顺序相同，因此可以按种类而不是按消息措辞来匹配捕获的诊断信息：`TypeMismatch`、`NotAMember`、`MissingImplicitArgument`、`AmbiguousOverload`、`PatternMatchExhaustivity`、`MatchCaseUnreachable` 等。
++           `NoExplanation` 是没有特定标识符的诊断信息的原因，其中包括宏用 `halt` 抛出的每个错误和每个 `compiletime.error`。
++           源码中标记为 _old_ 的情形是已停用的标识符，为保留其位置而留下。
+
 % 0 1 0 16e5dd92da138cdb1a8049c3ab21a689
 
 % 0 1 0 1c2fd15b30390e3506e0f272e8cd0f7d
@@ -45,3 +101,8 @@ jiku 2 language
 @ 0 1 0 108af211bab083e21f28b75f16de80cc
 
 % 1 1 0 02a2f799681a6c9808fd96975d2255e2
+
+@ 0 4 0 1f5b28c0d608cc2e1a656c6c1c415412
++         把每个诊断信息放在编译单元自身源码中、位于用户调用点之内的最窄位置。
++     entry #errors   迄今记录的诊断信息
++     entry #doReport   把一条诊断信息记录为 `Diagnostic`

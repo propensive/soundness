@@ -121,3 +121,18 @@ jiku 2 language
 +     `galilei.jvm` にある `Sock` 形式のための `Creatable` given であり、バックエンドと `Tactic[Io.Error]` を必要とする。
 +     ブロックは、バインドされた `ServerSocketChannel` を保持する `Sock` を受け取り、それはブロックが終わると閉じられる。`CreateFlag.Parents` と `CreateFlag.Replace` に従う。
 +     例外がスコープから抜け出さない限り、ソケットファイルはその後も残る。
+
+@ 0 5 0 0a11fcc68e2b0a8e0775cbb524e86b12
++ entry .mapped   `path.mapped { view => … }`：ファイル全体を読み込み専用でメモリーにマップし、ブロックの間 `Offheap` として与える
++     何もコピーされない。整数はページキャッシュからその場で読み込まれ、一つのファイルをマップするプロセスはその一つのコピーを共有する。
++     ブロックが終わるとファイルのマップは解除され、ビューはそのブロックに閉じ込められたケイパビリティである。
++     JVM と Scala Native のバックエンドはファイルをマップする。WASI は理由 `Unsupported` を伴う `Io.Error` を発生させる。
+
+@ 0 8 0 0fdc963c7c576ba50d826667e2ba9be7
++       共有のケイパビリティである。ロックを取らず、複数のスレッドから使える。
++       マップしたバージョンを、先へ移るかブロックが終わるまで存在させ続ける。
++   entry #edition   マップされているバージョンの版
++   entry #map   ブロックの間、マップされたバージョンの `Offheap` ビューを貸し出す。その間の `refresh` はこれを乱さない
++   entry #refresh   名前が今指しているバージョンが、すでにマップしたものでなければそれをマップし、マップしたかどうかを返す
++   entry #open   ブロックの間、マップされたバージョンを、その `zephyrine.Surveyable` インスタンスを通して `record` として開く
++       オブザーバーに与えた型は、そのバージョンが読まれる形式である。`Ratel of Playbill` のオブザーバーは `Playbill` のイメージを開き、ほかのものは拒否する。

@@ -1,11 +1,17 @@
 jiku 2 language
 
+@ 0 6 0 005118516223a713083934f4e4619d25
++     `Text`가 기대되는 곳에서 `String`은 암묵적으로 변환되며(`Text.conversion`), `tt`와 `s`는
++     명시적으로 변환합니다. 컴패니언은 `Text`나 `String`과의 `+`, `Int`에 의한 `*`, `Zeroic`으로서의
++     빈 텍스트, 컬렉션 타입클래스들(`Traversable by Char`, `Reshapable`, `Inclusive`,
++     `Reversible`), 자기 자신 및 `String`과의 동등성, 그리고 `case text: Text`가 `String`에
++     매칭되게 하는 `Typeable`을 제공합니다. 모두 암묵적 스코프에 있으며, 어느 것도 임포트가
++     필요 없습니다.
+
 @ 2 0 0 12a1df3a7eee71681fd3e5fc1aa661dd
 + entry .Builder   a mutable accumulator which builds a textual value from appended pieces
 
 @ 0 1 0 1b9ba37c66e5719313430a47e684ef95
-
-% 2 2 0 1233d457701f96330d826826c55c5c83
 
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
@@ -21,13 +27,31 @@ jiku 2 language
 
 @ 0 2 0 1705c730f54a173a17c6809faa84144d
 
-% 0 1 0 0bcb8cc5e3ac9c4705e0b1ba694b1b1d
-
-% 0 1 0 032bbcdd97c5b6fe1973fc45e8b24f21
-
 @ 2 0 0 1b744b3cf878ed82168ac518b4de1e50
 + entry .TextBuilder   the `Builder` for `Text`, over a `StringBuilder`
 
 @ 0 1 0 00eef8e649f60e140618cb5a066eced1
 
 % 0 5 0 11f40bf655cd88561068909eb533ec9e
+
+@ 0 20 0 1a8698e11db2d603002190f1b9dbbab6
++         불투명 타입 `Text <: Matchable & caps.Pure`이며, 런타임에는 `String`입니다. 컴패니언은
++         이 타입을 일급 텍스트 타입으로 만드는 인스턴스들을 담습니다.
++     entry .apply   `String`, 문자 배열, 또는 ASCII 바이트 배열로 `Text`를 만듦
++         바이트는 US-ASCII로 디코딩됩니다. 다른 문자 집합이라면 디코더를 쓰십시오.
++     entry .s   `String`으로 나타낸 `Text`: `text.s`
++     entry .zeroic   `Text`의 영으로서의 빈 텍스트
++     entry .concatenable   `text+text`, 두 `Text`를 이어 붙임
++     entry .addableString   `text+string`, `Text`에 `String`을 덧붙임
++     entry .multiplicable   `text*n`, `Text`를 `n`번 반복함, 음수 횟수는 빈 텍스트를 줌
++     entry .fromString   `@main` 메서드가 명령줄에서 `Text` 매개변수를 받게 함
++     entry .traversable   `Text`를 그 `Char`들로 순회함
++     entry .reshapable   `Char`들의 순회로부터 `Text`를 다시 만듦
++     entry .inclusive   `Text`가 `Char`를 포함하는지 여부
++     entry .convertible   `Char`들의 어떤 순회든 `Text`로 모음
++     entry .reversible   서로게이트 쌍을 유지하며 `Text`를 뒤집음
++     entry .conversion   `Text`가 기대되는 곳 어디서나 `String`을 `Text`로 변환함
++     entry .canEqual   엄격한 동등성 아래에서 두 `Text` 사이의 `==`를 허용함
++     entry .canEqual2   엄격한 동등성 아래에서 `String`과 `Text` 사이의 `==`를 허용함
++     entry .canEqual3   엄격한 동등성 아래에서 `Text`와 `String` 사이의 `==`를 허용함
++     entry .typeable   패턴 `case text: Text`가 어떤 `String`에든 매칭되게 함

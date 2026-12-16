@@ -6,6 +6,16 @@ jiku 2 language
 +     - `urticose.ansi`：URL を端末に下線付きで色を付けて描画する `teletypeables.urlTeletype` given と、その色を決める `UrlPalette`。URL のパースが ANSI のスタックを引き込まないよう、分けてある。
 +     - `urticose.dns`：`Dns`。RFC 1035 の名前、質問、レコード、メッセージの語彙、そのワイヤ上のコーデック、プラットフォームのリゾルバーを通じた `Dns.resolve`、`dns"…"` 補間子、`dnsName` と `reverseName` の拡張。
 
+@ 0 8 0 100b41e76decd9250ab1c872f5b8e803
++   entry .showable   ホスト名をドットで結合したラベルとして描画する
++   entry .inspectable   デバッグ用の描画で、表示形式と同じ
++       ドットで区切られたラベルは一目でホスト名とわかるので、検査用の装飾は要らない。
++   entry .decodable   テキストからホスト名を読み、有効でなければ `Hostname.Error` を発生させる
++       `Tactic[Hostname.Error]` が必要であり、given はそれをキャプチャする。
++   entry .encodable   ホスト名をテキストとしてエンコードする。表示形式と同じ
++   entry .quotable   ホスト名を項として書き出す。ホスト名を構築するマクロのためのもの
++   entry .Error   テキストが有効なホスト名でないときに発生する
+
 @ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
 +       拡張 `byte0`、`byte1`、`byte2`、`byte3` はオクテットを読み、`int` はパックされた整数を、`subnet(size)` はプレフィックス長に対する `Ipv4.Subnet` を作り（ホスト部のビットをマスクする）、`bytes` は四つのオクテットをネットワークバイト順の `Data` として返す。
 +       これらは不透明型の本拠である `urticose.internal` で宣言されている。
@@ -84,6 +94,34 @@ jiku 2 language
 +     この補間子は transparent であり、アドレスがドットを含むかどうかでファミリーを決める。
 +     プレフィックスはファミリーの範囲（0–32 または 0–128）に照らして検査されるので、ありえないマスクはコンパイルエラーになり（`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`）、プレフィックスより下のホスト部のビットはマスクされる。
 +     置換は受け付けない。
+
+@ 0 26 0 0f9d1121d999c70a113c873c3ea14635
++     entry .Root   ラベルを持たない根の名前。`.` として表示される
++     entry .local   mDNS のドメインである名前 `local`
++     entry .apply   そのまま受け取ったラベル、または `Hostname` からの名前
++         `Dns.Name(labels*)` は、空のラベル（`EmptyLabel`）、63 オクテットを超えるラベル（`LongLabel`）、255 を超える名前（`LongName`）に対して `Dns.Error` を発生させる。
++         `Dns.Name(hostname)` は失敗しない。ホスト名のラベルはすでに制限を満たしているからである。
++     entry .quotable   名前を組み立てるマクロのために、名前を項として書き出す
++     entry .fold   DNS が比較するのと同じく、ラベルの ASCII 文字を小文字に畳み込む
++         畳み込まれるのは ASCII 文字だけであり（RFC 4343）、他の文字はすべて厳密に比較される。
++         DNS-SD が TXT のキーに適用する比較でもある。
++     entry .parse   プレゼンテーション形式から名前を読み取り、`Dns.Error` を発生させる
++         `.` または空のテキストは根である。
++         それ以外はドットで区切られたラベルであり、エスケープ `\.`、`\\`、`\DDD` を持つ。
++         不正なエスケープは `BadEscape` であり、制限が適用される。
++     entry .showable   名前をプレゼンテーション形式で描画し、ラベル内のドットとバックスラッシュを再びエスケープする
++         根は `.` として描画され、それ以外の名前は末尾のドットなしで描画される。
++     entry .inspectable   デバッグ用の描画。表示形式と同じ
++     entry .encodable   名前をそのプレゼンテーション形式としてエンコードする
++     entry .decodable   プレゼンテーション形式から名前を読み取り、`Dns.Error` を発生させる
++         `Tactic[Dns.Error]` を必要とし、given はそれをキャプチャする。
++     entry #labels   ラベル。左端が先頭で、書かれたときの大文字小文字を保つ
++     entry #+   `name + suffix`：両方のラベル。結果が 255 オクテットを超えると `Dns.Error` を発生させる
++     entry #prefix   先頭にラベルを一つ加えた名前。長すぎると `Dns.Error` を発生させる
++     entry #parent   最初のラベルを除いた名前。根では `Unset`
++     entry #endsWith   名前が別の名前のラベルで終わるかどうか。大文字小文字は同一視する
++     entry #octets   圧縮しないときのワイヤ上の長さ：各ラベルとその長さのバイト、および終端
++   entry .Type   番号によるレコード型。既知のものは値として持つ
 
 @ 0 7 0 1a21996494667289143f8d03b05230c3
 +       直接使うためのものではない。

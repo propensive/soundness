@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 115f8ef010fa0fbe0168c1680e6890d2
++ column  Família
++ column  Tipos
++ column  É
++ column  Operadores
++ row  `U*`  `U8`, `U16`, `U32`, `U64`  sem sinal  aritméticos
++ row  `S*`  `S8`, `S16`, `S32`, `S64`  com sinal, em complemento de dois  aritméticos
++ row  `F*`  `F16`, `F32`, `F64`  ponto flutuante  aritméticos
++ row  `B*`  `B8`, `B16`, `B32`, `B64`  um padrão de bits cru  deslocamentos, rotações e máscaras

@@ -14,6 +14,78 @@ jiku 2 language
 +       prozessinternen JFR-Aufzeichnung, und ihre heißesten Methoden werden als `Hotspots`
 +       berichtet.
 
+@ 0 13 0 02c2cf8234a6373f044556e3fa18656f
++           Das, was `Plan#sized` für eine Funktion eines Werts zurückgibt. Sein `#over` misst
++           jeden definierten Wert einer Achse und bemisst jede Zelle mit `#size`; eine Zelle, für
++           die die Funktion `Unset` liefert, fällt auf die eigene `operationSize` des Plans
++           zurück.
++       entry #plan   der Plan, dessen Einstellungen jede Zelle übernimmt
++       entry #size   die Größe der Zelle für einen Achsenwert, oder `Unset` für die des Plans
++       entry #over   eine Messung pro definiertem Wert einer Achse, jede mit `#size` bemessen
++           Wie `Bench.Plan#over` für eine Achse. Der Rumpf ist eine partielle Funktion vom
++           Achsenwert auf einen zitierten Rumpf: Ein Wert, für den sie nicht definiert ist, ist
++           eine Lücke in der Zeile, die ermittelt wird, ohne etwas zu stagen. Hat der Plan eine
++           `baseline` unter den Werten der Achse, wird diese Zelle als Anker berichtet, mit dem
++           die anderen verglichen werden: Sie wird über die `Discernible`-Instanz des Werttyps
++           der Achse gefunden, und eine `baseline`, die nicht von diesem Typ ist, kompiliert
++           nicht.
++     entry .Biaxial   ein Plan, dessen Zellen der Kreuztabelle jeweils eine eigene `OperationSize` erhalten
+
+@ 0 29 0 0f042262493a02e2162cb780c52766eb
++           Das, was `Plan#sized` für eine Funktion zweier Werte zurückgibt. Sein `#over` misst
++           jede definierte Kombination zweier Achsen und bemisst jede Zelle mit `#size`, mit der
++           eigenen `operationSize` des Plans überall dort, wo die Funktion `Unset` liefert.
++       entry #plan   der Plan, dessen Einstellungen jede Zelle übernimmt
++       entry #size   die Größe der Zelle für ein Paar von Achsenwerten, oder `Unset` für die des Plans
++       entry #over   eine Messung pro definierter Kombination zweier Achsen, jede mit `#size` bemessen
++           Wie `Bench.Plan#over` für zwei Achsen. Der Rumpf ist eine partielle Funktion von einem
++           Paar von Achsenwerten auf einen zitierten Rumpf, sodass eine sinnlose Kombination als
++           Lücke bleibt. Eine `baseline` wird unter den Werten der ersten Achse gesucht und dann
++           unter denen der zweiten, sofern sie von deren Typ ist; eine, die vom Werttyp keiner der
++           beiden Achsen ist, kompiliert nicht.
++     entry #bench   das `Bench`, das die Messungen des Plans stagt und ausführt
++     entry #name   der Name des Benchmarks, als `Message`
++     entry #tags   die Tags, die den Benchmark für Auswahl und Ausschluss kennzeichnen, etwa `slow`
++     entry #target   die angestrebte Messzeit, als `Long`-Anzahl von Nanosekunden
++         Das an `Bench#apply` übergebene `target`, als generische Dauer. Es wird auf die
++         gemessenen Batches aufgeteilt und vor der Verwendung mit dem Dauermultiplikator des
++         Runners skaliert.
++     entry #operationSize   die Größe einer Operation, für eine Durchsatzrate, oder `Unset`
++     entry #iterations   wie viele gemessene Batches jede Zelle ausführt: fünf, sofern nicht gesetzt
++     entry #warmups   wie viele volle Kalibrierungsbatches den gemessenen vorausgehen: so viele wie `#iterations`, sofern nicht gesetzt
++     entry #confidence   das Perzentil des berichteten Konfidenzintervalls: 95, sofern nicht gesetzt
++     entry #anchor   der Achsenwert, mit dessen Zelle die anderen verglichen werden, oder `Unset`
++     entry #comparison   wie die anderen Zellen mit dem Anker verglichen werden: eine `Baseline` von probably
++         Welche Statistik verglichen wird (`Min`, `Mean` oder `Max`), als Rate oder als Zeit,
++         und ob der Vergleich geometrisch oder arithmetisch ist; `Baseline()` vergleicht
++         geometrische Mittel der Raten.
++     entry #apply   eine einzelne Messung eines zitierten Rumpfs
++         `plan('{ … })` stagt den Rumpf, führt ihn auf dem Gerät des Plans aus und nimmt einen
++         `Benchmark` in den Bericht auf, sofern der Runner ihn ausgewählt hat; andernfalls wird
++         nichts gestagt. Der Rumpf ist ein zitierter Ausdruck beliebigen Typs, gebaut mit
++         superlunarys `References` und den Staging-`Quotes` im Kontext.
+
+@ 0 19 0 0f054be118667cd51130bf071527c4fe
++       - `name` ist eine `Message`, `m"…"`, und `tags` kennzeichnen den Benchmark für die
++         Auswahl (`n"slow"`, wofür das `Nominative` der Tag-Ebene namentlich importiert sein
++         muss: `import soundness.{nominative, taggingNominative}`);
++       - `target` ist die Messzeit, eine beliebige Dauer (`1*Second`, `50*Milli(Second)`);
++       - `operationSize` die Größe einer Operation, meist eine Größe wie `4096*Byte`, umgewandelt
++         durch `OperationSize.conversion`, für eine Durchsatzangabe;
++       - `iterations` die Anzahl gemessener Batches (standardmäßig fünf) und `warmups` die
++         Anzahl der Kalibrierungsbatches (standardmäßig so viele wie `iterations`);
++       - `confidence` das Perzentil des Konfidenzintervalls: 80, 85, 90, 95 (die Vorgabe), 96,
++         97, 98 oder 99;
++       - `baseline` ein Achsenwert, dessen Zelle einen Vergleich verankert, für einen mit
++         `over` über eine Achse verteilten Plan, und `comparison`, wie der Vergleich angestellt
++         wird, eine `Baseline` von probably. Der Plan ist nach dem Typ der Baseline typisiert,
++         `Bench.Plan[anchor]`, oder ohne eine solche ein `Bench.Plan[Nothing]`.
++   entry #stage   baut den zu messenden Code in ein JAR und verteilt es auf das Gerät
++       Bündelt den gestagten Code mit superlunarys Executor als Einstiegspunkt, benennt das
++       JAR nach einer frischen UUID und ruft `deploy` des Geräts auf. Ein Fehler beim Bauen oder
++       Verteilen wird als `Rig.Error` mit dem Grund `Staging` ausgelöst. `Bench`, `Stress` und
++       `Profile` stagen alle auf dieselbe Weise; eine Suite ruft dies nie selbst auf.
+
 @ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
 +       Ein einzelnes Fenster ist eine Messung. Drei Einstellungen von `#apply` machen daraus eine
 +       Suche über die Anzahl der Worker, wobei eine `Stress.Search` die Anzahl jedes Fensters aus

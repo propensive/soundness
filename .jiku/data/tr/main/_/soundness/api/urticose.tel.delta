@@ -2,6 +2,16 @@ jiku 2 language
 
 % 0 1 0 00acea5360d884181e22d79f8394abae
 
+@ 0 8 0 100b41e76decd9250ab1c872f5b8e803
++   entry .showable   bir ana bilgisayar adını noktalarla birleştirilmiş etiketleri olarak gösterir
++   entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
++       Noktalı etiketler bir ana bilgisayar adını bir bakışta tanıtır, bu yüzden incelemenin süslemeye ihtiyacı yoktur.
++   entry .decodable   metinden bir ana bilgisayar adı okur, geçerli değilse `Hostname.Error` bildirir
++       Bir `Tactic[Hostname.Error]` gerektirir; given onu yakalar.
++   entry .encodable   bir ana bilgisayar adını gösterilen biçimle aynı olarak metne kodlar
++   entry .quotable   bir ana bilgisayar adını, onu oluşturan makrolar için bir terim olarak yazar
++   entry .Error   metin geçerli bir ana bilgisayar adı olmadığında bildirilir
+
 @ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
 +       `byte0`, `byte1`, `byte2` ve `byte3` genişletmeleri sekizlileri okur, `int` paketlenmiş
 +       tamsayıyı verir, `subnet(size)` bir önek uzunluğunun `Ipv4.Subnet`'ini oluşturur (ana bilgisayar
@@ -90,6 +100,34 @@ jiku 2 language
 +     Önek, ailenin aralığına (0–32 ya da 0–128) göre denetlenir; bu yüzden olanaksız
 +     bir maske derleme hatasıdır (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`),
 +     ve önekin altındaki ana makine bitleri maskelenerek atılır. Hiçbir yerine koyma almaz.
+
+@ 0 26 0 0f9d1121d999c70a113c873c3ea14635
++     entry .Root   etiketi olmayan, `.` olarak gösterilen kök ad
++     entry .local   mDNS alanı olan `local` adı
++     entry .apply   olduğu gibi alınan etiketlerden ya da bir `Hostname`'den bir ad
++         `Dns.Name(labels*)`, boş bir etiket (`EmptyLabel`), 63 sekizliyi aşan bir etiket
++         (`LongLabel`) ya da 255'i aşan bir ad (`LongName`) için `Dns.Error` bildirir; `Dns.Name(hostname)` başarısız
++         olamaz, çünkü bir ana bilgisayar adının etiketleri sınırları zaten karşılar.
++     entry .quotable   bir adı, onu oluşturan makrolar için bir terim olarak yazar
++     entry .fold   DNS'in karşılaştırdığı gibi, bir etiketin ASCII harflerini küçük harfe çevirir
++         Yalnızca ASCII harfleri çevrilir (RFC 4343); diğer her karakter tam olarak karşılaştırılır. DNS-SD'nin
++         TXT anahtarlarına uyguladığı karşılaştırma da budur.
++     entry .parse   sunum biçiminden bir ad okur, `Dns.Error` bildirir
++         `.` ya da boş metin köktür; aksi hâlde `\.`,
++         `\\` ve `\DDD` kaçışlarıyla noktayla ayrılmış etiketlerdir; hatalı biçimlendirilmiş bir kaçış `BadEscape`'tir ve sınırlar uygulanır.
++     entry .showable   bir adı sunum biçiminde gösterir, etiketlerdeki noktaları ve ters eğik çizgileri yeniden kaçışlar
++         Kök `.` olarak gösterilir; diğer her ad sonda nokta olmadan.
++     entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
++     entry .encodable   bir adı sunum biçimi olarak kodlar
++     entry .decodable   sunum biçiminden bir ad okur, `Dns.Error` bildirir
++         Bir `Tactic[Dns.Error]` gerektirir; given onu yakalar.
++     entry #labels   en soldaki önce olmak üzere, yazıldıkları büyük/küçük harf durumuyla etiketler
++     entry #+   `name + suffix`: ikisinin etiketleri; sonuç 255 sekizliyi aşarsa `Dns.Error` bildirir
++     entry #prefix   önünde bir etiket daha olan bir ad; çok uzunsa `Dns.Error` bildirir
++     entry #parent   ilk etiketi atılmış ad ya da kök için `Unset`
++     entry #endsWith   büyük/küçük harf farkı gözetilmeden, bir adın başka bir adın etiketleriyle bitip bitmediği
++     entry #octets   sıkıştırılmamış aktarımdaki uzunluk: her etiket artı uzunluk baytı, artı sonlandırıcı
++   entry .Type   iyi bilinenleri değer olarak bulunan, numarasıyla bir kayıt türü
 
 @ 0 7 0 1a21996494667289143f8d03b05230c3
 +       Doğrudan kullanım için değildir: bu object, opak türler `Ipv4`, `MacAddress`,

@@ -1,5 +1,15 @@
 jiku 2 language
 
+@ 0 8 0 001c97eeca09852f088ab17e8ba82ff4
++     column  Tipe
++     column  Nilai
++     row  `U8`, `U16`, `U32`, `U64`  integer tak bertanda
++     row  `S8`, `S16`, `S32`, `S64`  integer bertanda komplemen dua
++     row  `F16`, `F32`, `F64`  bilangan floating-point IEEE
++     row  `B8`, `B16`, `B32`, `B64`  pola bit mentah, dengan shift, rotasi, dan mask tetapi sama sekali tanpa aritmetika
++     row  `Decimal`  desimal berpresisi sembarang
++     row  `Q64`, `Q32`  bilangan rasional eksak yang dikemas ke dalam satu `Long` atau `Int`
+
 @ 0 9 0 190c58db49b8546101908211b33031ca
 +       `Long`, `S64`, dan `U64` tidak memiliki pelebaran, karena konversinya tidak akan eksak;
 +       nilai dari salah satu tipe tersebut dikonversi secara eksplisit. Metode ekstensi pada
@@ -10,6 +20,69 @@ jiku 2 language
 +       `signum`, `ulp`, `bits` dan `rawBits` (pola IEEE, dengan dan tanpa kanonisasi `NaN`), serta
 +       uji `finite`, `infinite`, dan `nan`. Fungsi trigonometri dan logaritma `sin`, `cos`, `exp`,
 +       `ln`, dan lainnya adalah fungsi biasa atas `F64`.
+
+@ 0 1 0 1edbfcae6901c9e01d01f37e305e33c1
++ entry .F16   bilangan floating-point IEEE 16-bit, disimpan sebagai bit-bitnya, dengan aritmetika yang membulatkan sebagaimana ditetapkan IEEE 754
+
+% 1 1 0 0dd0530ca13860ae157b0df04e0c3191
+
+@ 0 7 0 153f6bca9dc20cc5030bde2113218efe
++       `F16` adalah bilangan binary16 IEEE 754, padanan presisi setengah dari `F32`: satu bit
++       tanda, lima bit eksponen dan sepuluh bit pecahan, sehingga kira-kira tiga digit desimal,
++       hingga 65504. Tidak ada primitif yang berbentuk demikian, sehingga ia adalah tipe opaque di
++       atas `Short` yang menyimpan bit-bitnya. Aritmetikanya dikerjakan pada float yang merupakan
++       nilai-nilainya, lalu hasilnya dijadikan bilangan binary16 lagi, yang memberikan bilangan
++       terdekat dengan hasil eksaknya, sebagaimana disyaratkan IEEE 754: sebuah float memiliki
++       cukup banyak bit melebihi bit bilangan binary16 sehingga membulatkan dua kali sama dengan
++       membulatkan sekali.
+
+@ 0 6 0 0894d68d2a68687005532bccf442f9bc
++       Ia dibuat dengan `F16(1.5f)` atau `F16(1.5)`, yang membulatkan ke bilangan binary16
++       terdekat, dari bit-bitnya dengan `F16(bits: B16)`, atau dari tanda, eksponen, dan
++       mantisanya, dan `float` serta `double` mengembalikan primitifnya, secara eksak. `+`, `-`,
++       `*`, `/`, dan prefiks `-`-nya di-resolve melalui instans-instans dalam objek pendampingnya
++       dan menerima, melalui sebuah `Widening`, operand `Byte`, `U8`, atau `S8`: hanya bilangan
++       cacah delapan-bit yang semuanya merupakan bilangan binary16 secara eksak.
+
+% 2 1 0 0c4ab2cbe69d425609cc778a237e3cda
+
+% 3 1 0 17578f6cc5b6d6e41fbe5500558719d8
+
+% 0 1 0 16517b79dc55bfd818c0b249b0eb4477
+
+% 0 1 0 129448cb1cf4029609859490bac57ddf
+
+% 0 1 0 0f584da8f473bd5113ea229b554ce4d1
+
+% 0 1 0 04eff1f6d9c09a6b0cdc37cc6ddafb93
+
+% 1 1 0 0157821938b9ac611b2c1d60b7d38513
+
+@ 0 4 0 1e8b05625a408c591ed7d7ec46592373
++       `<`, `<=`, `>`, dan `>=` mengurutkan dua `F16` sebagai bilangan sebagaimana adanya. `==`
++       membandingkan bit-bitnya, karena sebuah `F16` disimpan sebagai bit-bitnya: nol tidak sama
++       dengan nol negatif, dan sebuah NaN sama dengan NaN yang bit-bitnya sama. NaN mana yang
++       diberikan oleh sebuah konversi ditentukan oleh prosesor.
+
+@ 0 2 0 14422e9545b6e40f0c6bcb18fd7fb535
++       Metode-metode ekstensi pada sebuah `F16` sama dengan milik `F32`: `float`, `double`, `**`,
++       `abs`, `sqrt`, `cbrt`, `ceiling`, `floor`, `exponent` (sebagai `Int`), `increment`,
+
+% 0 1 0 0b555a4f99b711551970f6bd08088682
+
+@ 0 1 0 00434bccafd1a6d0035dcbd0bac0ac7b
++       `rawBits`, `finite`, `infinite`, dan `nan`. `bits` dan `rawBits` berupa `B16`.
+
+@ 0 3 0 137904cdad390c8018a996149c359dbc
++       Di JVM dan di Scala Native, konversi ke dan dari float adalah milik `java.lang.Float`,
++       yang berupa instruksi tunggal bila prosesor memilikinya; di Scala.js, yang tidak memiliki
++       keduanya, konversi dikerjakan pada bit-bitnya.
+
+@ 0 2 0 188036e4a85795670dd2d145d395ab23
++       Anggota-anggota objek pendampingnya dideklarasikan di `internal.F16`, tempat tipe ini
++       diekspor, dan didokumentasikan di sana.
+
+% 2 1 0 134946ba6e16a5f508434b2566e00914
 
 @ 0 1 0 01d149ff4f2ea9f7016a2ecbc9b5e36d
 + entry .decimalInternal   cakupan opaque bagi `Decimal`
@@ -270,6 +343,68 @@ jiku 2 language
 + entry .rawBits   pola IEEE sebuah `Float` atau `Double`, dengan payload `NaN` dipertahankan
 +     `floatToRawIntBits` dan `doubleToRawLongBits`, sebagai ekstensi; `bits` mengkanonisasi setiap
 +     `NaN` menjadi satu pola. Juga tersedia pada `F32` dan `F64`.
+
+@ 0 60 0 18b076fe9ade0c1e090fdee9c6f296e8
++     entry .addableWidening   `F32 + right` untuk setiap `right` yang memiliki `Widening`
++     entry .subtractableWidening   `F32 - right` untuk setiap `right` yang memiliki `Widening`
++     entry .multiplicableWidening   `F32 * right` untuk setiap `right` yang memiliki `Widening`
++     entry .divisibleWidening   `F32 / right` untuk setiap `right` yang memiliki `Widening`
++     entry .canEqual   sebuah `F32` dapat dibandingkan dengan `==` terhadap `F32`, bilangan bulat bertanda, `Float`, `Long`, `Int`, `Short`, dan `Byte`
++     entry .orderable   perbandingan IEEE dua `F32` untuk `<`, `<=`, `>`, `>=`, `min`, dan `max`
++     entry .apply   `F32(float)`, `F32(bits: B32)`, atau `F32(sign, exponent: B16, mantissa: B32)`
++     entry .FloatConversion   `Widening[Float]`: sebuah `Float` sudah merupakan `F32`
++     entry .floatConversion   given yang membuat sebuah `Float` dapat digunakan di tempat yang menginginkan `F32`, dan menjadi operand-nya
++     entry .ShortConversion   `Widening[Short]`
++     entry .shortConversion   given yang mengonversi sebuah `Short` menjadi `F32`, secara eksak
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   given yang mengonversi sebuah `Byte` menjadi `F32`
++     entry .U16Conversion   `Widening[U16]`, menurut nilai tak bertandanya
++     entry .u16Conversion   given yang mengonversi sebuah `U16` menjadi `F32`
++     entry .U8Conversion   `Widening[U8]`, menurut nilai tak bertandanya
++     entry .u8Conversion   given yang mengonversi sebuah `U8` menjadi `F32`
++     entry .S16Conversion   `Widening[S16]`
++     entry .s16Conversion   given yang mengonversi sebuah `S16` menjadi `F32`
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   given yang mengonversi sebuah `S8` menjadi `F32`
++   entry .F16   bilangan titik mengambang IEEE 16-bit, disimpan sebagai bit-bitnya; lihat `hypotenuse.F16`
++     detail
++         Objek pendamping tipe opaque `F16`, yang diekspor bersamanya ke paket `hypotenuse`.
++     entry .Min   -65504, nilai hingga yang paling negatif
++     entry .Max   65504, nilai hingga yang terbesar
++     entry .widen   float yang merupakan sebuah `F16`, secara eksak
++     entry .narrow   `F16` yang terdekat dengan sebuah float atau double, yang genap di antara dua yang sama dekatnya
++     entry .after   `F16` berikutnya di atas sebuah `F16`
++     entry .before   `F16` berikutnya di bawah sebuah `F16`
++     entry .unit   jarak dari sebuah `F16` ke `F16` berikutnya yang magnitudonya lebih besar
++     entry .Addition   instans `F16 + F16`, sebuah objek singleton
++     entry .Subtraction   instans `F16 - F16`, sebuah objek singleton
++     entry .Multiplication   instans `F16 * F16`, sebuah objek singleton
++     entry .Division   instans `F16 / F16`, sebuah objek singleton
++     entry .Negation   instans prefiks `-` untuk `F16`, yang membalik bit tanda
++     entry .addable   `F16 + F16`, objek `Addition` menurut tipe singleton-nya
++     entry .subtractable   `F16 - F16`, objek `Subtraction` menurut tipe singleton-nya
++     entry .multiplicable   `F16 * F16`, objek `Multiplication` menurut tipe singleton-nya
++     entry .divisible   `F16 / F16`, objek `Division` menurut tipe singleton-nya
++     entry .negatable   prefiks `-` pada sebuah `F16`, objek `Negation` menurut tipe singleton-nya
++     entry .Widening   konversi ke `F16` yang juga membawa aritmetika sebuah `F16` dengan operand tersebut
++       entry #Addition   `F16 + right`, dengan mengonversi operand kanan terlebih dahulu
++       entry #Subtraction   `F16 - right`
++       entry #Multiplication   `F16 * right`
++       entry #Division   `F16 / right`
++     entry .addableWidening   `F16 + right` untuk setiap `right` yang memiliki `Widening`
++     entry .subtractableWidening   `F16 - right` untuk setiap `right` yang memiliki `Widening`
++     entry .multiplicableWidening   `F16 * right` untuk setiap `right` yang memiliki `Widening`
++     entry .divisibleWidening   `F16 / right` untuk setiap `right` yang memiliki `Widening`
++     entry .canEqual   sebuah `F16` dapat dibandingkan dengan `==` terhadap `F16`, menurut bit-bitnya
++     entry .orderable   perbandingan IEEE dua `F16` untuk `<`, `<=`, `>`, `>=`, `min`, dan `max`
++     entry .apply   `F16(float)`, `F16(double)`, `F16(bits: B16)`, atau `F16(sign, exponent: B8, mantissa: B16)`
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   given yang mengonversi sebuah `Byte` menjadi `F16`, secara eksak
++     entry .U8Conversion   `Widening[U8]`, menurut nilai tak bertandanya
++     entry .u8Conversion   given yang mengonversi sebuah `U8` menjadi `F16`
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   given yang mengonversi sebuah `S8` menjadi `F16`
++   entry .B64   pola 64-bit: pergeseran, rotasi, mask, dan pengalamatan bit, tetapi tanpa aritmetika; lihat `hypotenuse.B64`
 
 @ 0 3 0 02525b8080706e560d72c4aad7028423
 +   entry #base   pusat rentang

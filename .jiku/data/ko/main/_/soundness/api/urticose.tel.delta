@@ -14,6 +14,17 @@ jiku 2 language
 +       코덱, 플랫폼 리졸버를 통한 `Dns.resolve`, `dns"…"` 보간자, `dnsName`과 `reverseName`
 +       확장 메서드.
 
+@ 0 8 0 100b41e76decd9250ab1c872f5b8e803
++   entry .showable   호스트 이름을 점으로 이은 레이블들로 렌더링함
++   entry .inspectable   디버그 표현, 표시 형식과 같음
++       점으로 이은 레이블은 보는 즉시 호스트 이름임을 알 수 있으므로, 디버그 표현에 장식이
++       필요 없습니다.
++   entry .decodable   텍스트에서 호스트 이름을 읽고, 유효하지 않으면 `Hostname.Error`를 발생시킴
++       `Tactic[Hostname.Error]`가 필요하며, given이 이를 캡처합니다.
++   entry .encodable   호스트 이름을 표시 형식과 같은 텍스트로 인코딩함
++   entry .quotable   호스트 이름을 만드는 매크로를 위해, 호스트 이름을 항으로 써냄
++   entry .Error   텍스트가 유효한 호스트 이름이 아닐 때 발생함
+
 @ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
 +       확장 `byte0`, `byte1`, `byte2`, `byte3`은 옥텟들을 읽고, `int`는 패킹된 정수를,
 +       `subnet(size)`는 접두사 길이로 `Ipv4.Subnet`을 만들며(호스트 비트를 마스킹함), `bytes`는
@@ -102,6 +113,34 @@ jiku 2 language
 +     체계의 범위(0–32 또는 0–128)에 대해 검사되므로 불가능한 마스크는 컴파일 오류이며
 +     (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`), 접두사 아래의 호스트
 +     비트는 마스킹되어 지워집니다. 치환을 받지 않습니다.
+
+@ 0 26 0 0f9d1121d999c70a113c873c3ea14635
++     entry .Root   레이블이 없는 루트 이름, `.`으로 보여 줌
++     entry .local   mDNS 도메인인 `local`이라는 이름
++     entry .apply   그대로 받은 레이블들로, 또는 `Hostname`으로 만든 이름
++         `Dns.Name(labels*)`는 빈 레이블(`EmptyLabel`), 63옥텟을 넘는 레이블(`LongLabel`),
++         255옥텟을 넘는 이름(`LongName`)에 대해 `Dns.Error`를 발생시킵니다.
++         `Dns.Name(hostname)`은 호스트 이름의 레이블이 이미 제한을 충족하므로 실패할 수 없습니다.
++     entry .quotable   이름을 만드는 매크로를 위해, 이름을 항으로 써냄
++     entry .fold   DNS가 비교하는 방식대로, 레이블의 ASCII 문자를 소문자로 접음
++         ASCII 문자만 접히며(RFC 4343), 다른 모든 문자는 정확히 비교됩니다. DNS-SD가 TXT 키에
++         적용하는 비교이기도 합니다.
++     entry .parse   표시 형식에서 이름을 읽음, `Dns.Error`를 발생시킴
++         `.`이나 빈 텍스트는 루트입니다. 그 밖에는 점으로 구분된 레이블이며, 이스케이프 `\.`,
++         `\\`, `\DDD`를 씁니다. 잘못된 이스케이프는 `BadEscape`이고, 제한이 적용됩니다.
++     entry .showable   이름을 표시 형식으로 렌더링, 레이블 안의 점과 역슬래시를 다시 이스케이프함
++         루트는 `.`으로, 그 밖의 이름은 끝의 점 없이 렌더링됩니다.
++     entry .inspectable   디버그 표현, 보여 준 형태와 같음
++     entry .encodable   이름을 표시 형식으로 인코딩
++     entry .decodable   표시 형식에서 이름을 읽음, `Dns.Error`를 발생시킴
++         `Tactic[Dns.Error]`가 필요하며, given이 그것을 캡처합니다.
++     entry #labels   레이블들, 가장 왼쪽 것이 먼저, 쓰인 대소문자 그대로
++     entry #+   `name + suffix`: 둘의 레이블을 합친 것, 결과가 255옥텟을 넘으면 `Dns.Error`를 발생시킴
++     entry #prefix   앞에 레이블이 하나 더 붙은 이름, 너무 길면 `Dns.Error`를 발생시킴
++     entry #parent   첫 레이블을 떼어 낸 이름, 루트라면 `Unset`
++     entry #endsWith   대소문자를 접어서, 이름이 다른 이름의 레이블들로 끝나는지 여부
++     entry #octets   압축하지 않은 전송 길이: 각 레이블과 그 길이 바이트, 그리고 종결자
++   entry .Type   번호로 지정한 레코드 타입, 잘 알려진 것들은 값으로 제공됨
 
 @ 0 7 0 1a21996494667289143f8d03b05230c3
 +       직접 쓰기 위한 것이 아닙니다. 이 객체가 존재하는 이유는, 불투명 타입 `Ipv4`,

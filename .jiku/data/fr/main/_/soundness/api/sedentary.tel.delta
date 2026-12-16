@@ -13,6 +13,40 @@ jiku 2 language
 +       dans le processus, ses méthodes les plus chaudes étant rapportées sous forme de
 +       `Hotspots`.
 
+@ 0 6 0 0438658d2e9e653319e56067a6d536f8
++         detail
++             Comme `Bench.Plan#over` pour un axe. Le corps est une fonction partielle de la valeur
++             d'axe vers un corps quoté : une valeur pour laquelle elle n'est pas définie est un
++             trou dans la ligne, détecté sans rien mettre en étapes. Si le plan a une `baseline`
++             parmi les valeurs de l'axe, cette cellule est rapportée comme l'ancre à laquelle les
++             autres sont comparées : elle est trouvée par l'instance de `Discernible` du type des
++             valeurs de l'axe, et une `baseline` qui n'est pas de ce type ne compile pas.
+
+@ 0 4 0 055cc22f130491b50a0ae80f77c54eed
++         detail
++             Comme `Bench.Plan#over` pour deux axes. Le corps est une fonction partielle d'une
++             paire de valeurs d'axes vers un corps quoté, de sorte qu'une combinaison qui n'a pas
++             de sens est laissée comme un trou. Une `baseline` est cherchée parmi les valeurs du
++             premier axe, puis parmi celles du second, si elle est de leur type ; une `baseline`
++             qui n'est du type des valeurs d'aucun des deux axes ne compile pas.
+
+@ 0 14 0 0c2ff848df1eb00b09bd4c07b8635e8e
++         - `name` est un `Message`, `m"…"`, et `tags` marquent le benchmark pour la sélection
++           (`n"slow"`, qui requiert le `Nominative` du plan des tags importé par son nom :
++           `import soundness.{nominative, taggingNominative}`) ;
++         - `target` est le temps de mesure, n'importe quelle durée (`1*Second`,
++           `50*Milli(Second)`) ;
++         - `operationSize` est la taille d'une opération, généralement une quantité comme
++           `4096*Byte`, convertie par `OperationSize.conversion`, pour un chiffre de débit ;
++         - `iterations` est le nombre de lots chronométrés (cinq par défaut), et `warmups` le
++           nombre de lots de calibrage (autant que `iterations` par défaut) ;
++         - `confidence` est le percentile de l'intervalle de confiance : 80, 85, 90, 95 (la valeur
++           par défaut), 96, 97, 98 ou 99 ;
++         - `baseline` est une valeur d'axe dont la cellule sert d'ancre à une comparaison, pour un
++           plan réparti (`over`) sur un axe, et `comparison` la façon dont la comparaison est
++           faite, une `Baseline` de probably. Le plan est typé par le type de la baseline,
++           `Bench.Plan[anchor]`, ou est un `Bench.Plan[Nothing]` s'il n'en a pas.
+
 @ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
 +       Une seule fenêtre constitue une mesure. Trois réglages de `#apply` la transforment en
 +       recherche sur le nombre de workers, le nombre de chaque fenêtre étant choisi par une

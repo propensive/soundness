@@ -158,3 +158,20 @@ jiku 2 language
 +     alır; kanal blok bittiğinde kapatılır; `CreateFlag.Parents` ve `CreateFlag.Replace`
 +     dikkate alınır. Kapsamdan bir istisna kaçmadıkça soket dosyası daha sonra da
 +     kalır.
+
+@ 0 5 0 0a11fcc68e2b0a8e0775cbb524e86b12
++ entry .mapped   `path.mapped { view => … }`: bütün dosya, bir bloğun süresince, salt okunur olarak belleğe eşlenmiş bir `Offheap`
++     Hiçbir şey kopyalanmaz: tamsayılar yerinde sayfa önbelleğinden yüklenir ve aynı dosyayı
++     eşleyen süreçler onun tek bir kopyasını paylaşır. Blok bittiğinde dosyanın eşlemesi kaldırılır ve görünüm
++     bloğa hapsedilmiş bir yetenektir. JVM ve Scala Native arka uçları dosyaları eşler;
++     WASI `Unsupported` nedeniyle `Io.Error` bildirir.
+
+@ 0 8 0 0fdc963c7c576ba50d826667e2ba9be7
++       Paylaşılan bir yetenek: kilit almaz ve birden çok iş parçacığından kullanılabilir. Eşlediği
++       sürümü, kendisi ilerleyene ya da bloğu bitene kadar var tutar.
++   entry #edition   eşlenmiş sürümün baskısı
++   entry #map   eşlenmiş sürümün bir `Offheap` görünümünü bir bloğun süresince ödünç verir; bu sırada yapılan bir `refresh` onu etkilemez
++   entry #refresh   adın şimdi götürdüğü sürümü, zaten eşlenmiş olan değilse eşler ve eşleyip eşlemediğini döndürür
++   entry #open   eşlenmiş sürümü, `zephyrine.Surveyable` örneği aracılığıyla, bir bloğun süresince `record` olarak açar
++       Gözlemciye verilen tür, sürümünün okunduğu biçimdir: bir
++       `Ratel of Playbill` gözlemcisi bir `Playbill` görüntüsünü açar ve diğerlerini reddeder.

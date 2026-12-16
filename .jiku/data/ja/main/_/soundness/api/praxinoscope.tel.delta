@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 13 0 0f4a634b177cb2df084b0c90c95c12e4
++       直接使うためのものではない。kaleidoscope の `r"…"` マクロが、出力する抽出子の中に `Motif`（`Motif.staged` の呼び出しとして）、`Motif.Program`、各 `Motif.Program.Op`、各 `Motif.Node.Anchor` をスプライスできるようにする `Quotable` の given と、キャプチャのないリテラルが使う `Fsa` へプログラムを部分集合構成でコンパイルする `matcher` からなる。
++   entry .anchor   `Motif.Node.Anchor is Quotable`
++   entry .op   `Program.Op is Quotable`
++   entry .program   `Program is Quotable`：命令を配列リテラルとして表す
++   entry .motif   `Motif is Quotable`：パターンごとにキャッシュされる `Motif.staged(pattern, captures, program)` の呼び出し
++   entry .maxStates   生成されるオートマトンの上限。512 状態であり、これを超えると `.matcher` は生成を断る
++   entry .matcher   プログラムのための `Fsa` の式を生成する。または `Unset`
++       アルファベットの同値クラスの上の密な表への部分集合構成であり、ASCII には直接添字付けるクラス対応表を、それより上には二分探索を使う。
++       単語境界や行境界を含むプログラム、または状態数が `.maxStates` を超えるプログラムに対しては `Unset` である。

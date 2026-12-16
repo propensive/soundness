@@ -1,5 +1,82 @@
 jiku 2 language
 
+@ 0 7 0 18f97d35b8052a40153bc690472410f4
++ detail
++     _Larceny_ rend testable l'échec de la compilation. Le code enveloppé dans `demilitarize` est
++     compilé séparément, et les erreurs et avertissements qui s'y trouvent sont livrés au programme
++     sous forme de `List[Subcompiler.Diagnostic]` au lieu de faire échouer le build. Un test peut alors
++     affirmer qu'un littéral invalide, une addition entre devises différentes ou une relation non
++     déclarée ne compile réellement pas : là où les invariants vivent dans les types,
++     l'impossibilité est la fonctionnalité, et c'est ainsi qu'on la teste.
+
+% 1 1 0 069eb2e239cbafe504b32f588e0cc286
+
+@ 0 7 0 049b286f48b6301a1a2332d14a5cc8b8
++     La bibliothèque est un plugin de compilateur, et `demilitarize` ne fait rien sans lui : le
++     plugin doit être activé pour chaque compilation dont les sources l'utilisent, en passant son
++     jar au compilateur sous la forme `-Xplugin:<path to the larceny plugin jar>` (le
++     `plugin.properties` du jar nomme `larceny.LarcenyPlugin`). Le plugin est publié sous forme
++     d'artefact autonome plutôt que dans un bundle Soundness, car un jar `-Xplugin` doit déclarer
++     exactement un plugin ; il doit aussi figurer dans le classpath de compilation, puisque
++     `demilitarize` et `Subcompiler.Diagnostic` sont des symboles ordinaires. Les modules de tests propres à
++     Soundness ajoutent les deux.
+
+@ 0 10 0 1442b17ae31edbb006fef5640bd210f8
++     Le plugin s'exécute après l'analyse syntaxique et avant le typage. Pour chaque unité de
++     compilation contenant un bloc `demilitarize`, il compile à nouveau le même code source dans
++     une sous-compilation, sur le même classpath et avec les mêmes réglages de langage, le même
++     prélude (`-Yimports`, `-Yno-predef`), `-Ycc-new`, les fonctionnalités `-Z`, `-preview`, les
++     options d'avertissement (`-deprecation`, `-feature`, `-unchecked`, `-Wall`, `-Wunused`,
++     `-Wconf`) et les autres plugins, mais sans lui-même. Les diagnostics dont le point tombe dans
++     chaque bloc sont capturés et remplacés, dans la compilation principale, par du code
++     construisant les valeurs `Subcompiler.Diagnostic` correspondantes ; le typage ne voit alors que ces
++     constructions : le build réussit donc tant que rien n'est faux en dehors d'un bloc
++     `demilitarize`. `-Werror` n'est délibérément pas propagé : les avertissements sont donc
++     capturés en tant qu'avertissements.
+
+@ 0 3 0 03a3795ef7632c5a0f30462ea7047b29
++     La bibliothèque est l'unique ensemble de sources `larceny.plugin`, limité à la JVM, qui dépend
++     du compilateur Scala et de rien de Soundness. `Subcompiler` et `demilitarize` sont exportés
++     vers le package parapluie `soundness`.
+
+% 0 1 0 0b55163e95ae438f1a3ca4f2defdd772
+
+@ 0 4 0 07613e9177bec33c129d25fccfd1de69
++   detail
++       `demilitarize(code)` est réécrit par le plugin larceny, avant le typage, en la
++       `List[Subcompiler.Diagnostic]` de chaque diagnostic dont le point se trouve dans `code`, dans l'ordre
++       où le compilateur les a signalés. Un code qui compile proprement donne une liste vide. Le
++       bloc lui-même n'est jamais typé dans la compilation principale : il peut donc contenir tout
++       ce qui s'analyse syntaxiquement.
+
+@ 1 1 0 02e1f56fd1a86b38093ae380033b91fe
++       . assert(_ == List(Subcompiler.Diagnostic.Reason.TypeMismatch))
+
+@ 0 5 0 0517860e96a355f3009d93aa76dc71ec
++   detail
++       Pas destinée à un usage direct. Une phase nommée `errorcap`, exécutée après `parser` et
++       avant `typer`, qui collecte les régions de chaque bloc `demilitarize` d'une unité, exécute
++       le `Subcompiler` sur le code source de l'unité, et réécrit chaque bloc en la construction de
++       ses `Subcompiler.Diagnostic`s capturés.
+
+@ 0 1 0 0bfa71df05ad5a2310231cf67eabd928
++ entry .Subcompiler
++   info
++       la sous-compilation qui compile un code source, et les diagnostics qu'elle collecte
+
+@ 0 7 0 09fe1823971939bf0e39956323db5509
++   detail
++       Contient `Diagnostic`, la valeur que renvoie `demilitarize` pour chaque diagnostic
++       capturé. Le reste n'est pas destiné à un usage direct : `.compile` compile un code source
++       avec un nouveau compilateur, en collectant chaque diagnostic sous forme de `Diagnostic` ;
++       étant donné des régions, il vide chacune de celles qui contiennent une erreur et recompile
++       jusqu'à ce qu'aucune nouvelle erreur n'apparaisse, pour que l'erreur d'un bloc ne puisse
++       pas masquer les diagnostics d'un autre.
++   entry .Diagnostic
++     info
++         un diagnostic capturé par `demilitarize` : sa raison, son message, sa position et sa
++         gravité
+
 @ 0 79 0 1232bebcb3047d7311a411c7a5a5f4f8
 +     detail
 +         ```scala fuel
@@ -27,3 +104,8 @@ jiku 2 language
 +     detail
 +         Place chaque diagnostic à la position la plus étroite du code source propre à l'unité de
 +         compilation qui se trouve dans le site d'appel de l'utilisateur.
+
+@ 0 1 0 0230f69c6624d5c01467d6fdc5105d5b
++     entry #doReport
++       info
++           enregistre un diagnostic sous forme de `Diagnostic`

@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 4 0 07b970bcf696d004123cb8b3f3674d5d
++       Не для прямого использования: given-экземпляры `Quotable`, которые позволяют макросу `r"…"`
++       из kaleidoscope вставлять `Motif` (как вызов `Motif.staged`), `Motif.Program`, каждую
++       `Motif.Program.Op` и каждый `Motif.Node.Anchor` в создаваемый им экстрактор, и
++       `matcher`, который компилирует программу построением подмножеств в `Fsa`, используемый
++       литералом без захватов.
+
+@ 0 9 0 0bbef3aec95992ac0c213666bfa7c981
++   entry .anchor   `Motif.Node.Anchor is Quotable`
++   entry .op   `Program.Op is Quotable`
++   entry .program   `Program is Quotable`: операции в виде литерала массива
++   entry .motif   `Motif is Quotable`: вызов `Motif.staged(pattern, captures, program)`, кэшируемый по шаблону
++   entry .maxStates   предел для сгенерированного автомата: 512 состояний, сверх которых `.matcher` отказывается
++   entry .matcher   генерирует выражение `Fsa` для программы или `Unset`
++       Построение подмножеств в плотную таблицу над классами эквивалентности алфавита, с
++       прямо индексируемым отображением классов для ASCII и двоичным поиском выше; `Unset` для
++       программы с границей слова или строки или для программы, число состояний которой
++       превышает `.maxStates`.

@@ -1,4 +1,21 @@
 jiku 2 language
 
-!   refer gossamer.Builder
 % 0 1 0 0d85ae3e44a0d3c70868b5f3f707e2f9
+
+@ 0 4 0 01a610befe16ec2100675e33acad3309
++ entry .builder   le `Builder` contextuel dans un bloc `build`, comme valeur
++     `builder[TextBuilder]` (ou `builder[Builder[Text]]`) récupère le builder dans lequel
++     écrit un bloc `Text.build` ou `builder.build`, pour les opérations que `append` ne couvre
++     pas, comme `clear()` ou la lecture de `length`.
+
+@ 0 5 0 18cf26e23afec21c0f50b75c8f91626d
++ entry .build   `Text.build` limite un `TextBuilder` à un bloc ; `Array.build` remplit un nouveau tableau
++     Trois extensions portent ce nom. `Text.build { … }` exécute le bloc avec un nouveau
++     `TextBuilder` comme builder contextuel — `append`, `appendln` et `builder` y désignent ce
++     builder — et renvoie le texte construit, comme le fait `builder.build { … }` avec un
++     `Builder` déjà en main ; ainsi un texte assemblé à partir de nombreux morceaux s'écrit
++     sans valeur mutable visible :
+
+@ 0 2 0 1296f67b897da56a1f185ae06b4a8b75
++ entry .text   un `Array[Char]` gelé sous forme de `Text`
++     `chars.text` est l'inverse de `chars`.

@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 4 0 07b970bcf696d004123cb8b3f3674d5d
++       Nicht zur direkten Verwendung: die `Quotable`-givens, mit denen das `r"…"`-Makro von
++       kaleidoscope ein `Motif` (als Aufruf von `Motif.staged`), ein `Motif.Program`, jede
++       `Motif.Program.Op` und jeden `Motif.Node.Anchor` in den erzeugten Extraktor einfügt, und
++       `matcher`, das ein Programm durch Potenzmengenkonstruktion zu dem `Fsa` kompiliert, das ein
++       Literal ohne Captures verwendet.
+
+@ 0 9 0 0bbef3aec95992ac0c213666bfa7c981
++   entry .anchor   `Motif.Node.Anchor is Quotable`
++   entry .op   `Program.Op is Quotable`
++   entry .program   `Program is Quotable`: die Ops als Array-Literal
++   entry .motif   `Motif is Quotable`: ein Aufruf `Motif.staged(pattern, captures, program)`, nach Muster gecacht
++   entry .maxStates   die Obergrenze für einen erzeugten Automaten: 512 Zustände, oberhalb derer `.matcher` ablehnt
++   entry .matcher   erzeugt einen `Fsa`-Ausdruck für ein Programm, oder `Unset`
++       Potenzmengenkonstruktion zu einer dichten Tabelle über den Äquivalenzklassen des
++       Alphabets, mit einer direkt indizierten Klassenabbildung für ASCII und binärer Suche
++       darüber; `Unset` für ein Programm mit einer Wort- oder Zeilengrenze oder eines, dessen
++       Zustandszahl `.maxStates` überschreitet.

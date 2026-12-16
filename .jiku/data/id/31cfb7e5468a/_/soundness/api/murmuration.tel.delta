@@ -1,17 +1,15 @@
 jiku 2 language
 
-!           elements => Bag(List.from(Reshapable.build(elements, scala.collection.immutable.List.newBuilder[Text])))
+@ 0 4 0 12ff31ddc5c5824e0f7f9b1fee8460f0
++       `reshape` menerima iterator yang *meng-capture* (`Iterator[Operand]^`), karena
++       iterator-iterator yang dihasilkan operasi meng-capture lambda milik pemanggil. Setiap
++       instans kecuali `.chain` menguras iterator itu secara eager, sehingga tidak ada yang lolos;
++       chain adalah pengecualian yang disengaja dan mempertahankan kemalasan sumbernya. Instans
++       strict milik Anda sendiri menguras iterator itu ke dalam sebuah builder, seperti yang
++       diberikan `List.build`:
+
 % 0 1 0 091df203ff49052a04255ef4c4a436b9
 
-!         The parent of `.Fallback`, holding the instance that must lose to every other `Map`
-!         instance.
-!     entry #mapToList   a `Map` rebuilt from non-pair elements is a `List` (stable)
-!         `ages.remap { (name, age) => name }` is a `List[Text]` — a more precise result than the
-!         standard library's `Iterable`.
-!   entry .build   drains an iterator into a stdlib `Builder` and returns what it built
-!       The strict rebuild, for writing an instance of your own over a standard-library
-!       builder: `Reshapable.build(elements, sci.Vector.newBuilder[e])`. Public only because the
-!       instances in the companion are lambdas; it is the one place the layer meets a builder.
 @ 0 5 0 09f4af9b02320a091ad617159f6145cd
 +         Induk `.Fallback`, yang memuat instans yang harus kalah dari setiap instans `Map`
 +         lainnya.

@@ -1,17 +1,14 @@
 jiku 2 language
 
-!           elements => Bag(List.from(Reshapable.build(elements, scala.collection.immutable.List.newBuilder[Text])))
+@ 0 4 0 12ff31ddc5c5824e0f7f9b1fee8460f0
++       `reshape`는 *캡처하는* 이터레이터(`Iterator[Operand]^`)를 받습니다. 연산이 만드는
++       이터레이터가 호출자의 람다를 캡처하기 때문입니다. `.chain`을 제외한 모든 인스턴스는
++       이를 즉시 소진하므로 아무것도 빠져나가지 않습니다. 체인은 의도적인 예외이며 원본의
++       지연성을 유지합니다. 직접 만드는 엄격한 인스턴스는 `List.build`가 주는 것과 같은 빌더에
++       이터레이터를 소진합니다:
+
 % 0 1 0 091df203ff49052a04255ef4c4a436b9
 
-!         The parent of `.Fallback`, holding the instance that must lose to every other `Map`
-!         instance.
-!     entry #mapToList   a `Map` rebuilt from non-pair elements is a `List` (stable)
-!         `ages.remap { (name, age) => name }` is a `List[Text]` — a more precise result than the
-!         standard library's `Iterable`.
-!   entry .build   drains an iterator into a stdlib `Builder` and returns what it built
-!       The strict rebuild, for writing an instance of your own over a standard-library
-!       builder: `Reshapable.build(elements, sci.Vector.newBuilder[e])`. Public only because the
-!       instances in the companion are lambdas; it is the one place the layer meets a builder.
 @ 0 5 0 09f4af9b02320a091ad617159f6145cd
 +         `.Fallback`의 부모로, 다른 모든 `Map` 인스턴스에 져야 하는 인스턴스를 담습니다.
 +     entry #mapToList   쌍이 아닌 요소로 다시 만든 `Map`은 `List`임(안정)

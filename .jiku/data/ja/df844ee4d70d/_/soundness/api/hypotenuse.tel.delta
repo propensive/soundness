@@ -1,10 +1,66 @@
 jiku 2 language
 
+@ 0 8 0 001c97eeca09852f088ab17e8ba82ff4
++     column  型
++     column  値
++     row  `U8`, `U16`, `U32`, `U64`  符号なし整数
++     row  `S8`, `S16`, `S32`, `S64`  2 の補数表現の符号付き整数
++     row  `F16`, `F32`, `F64`  IEEE 浮動小数点数
++     row  `B8`, `B16`, `B32`, `B64`  生のビットパターン。シフト、回転、マスクを持つが、算術は一切持たない
++     row  `Decimal`  任意精度の十進数
++     row  `Q64`, `Q32`  一つの `Long` または `Int` に詰め込まれた正確な有理数
+
 @ 0 9 0 190c58db49b8546101908211b33031ca
 +       `Long`、`S64`、`U64` は、変換が不正確になるので拡大を持たない。
 +       これらの値は明示的に変換する。
 +       `F64` の拡張メソッドは、`double`、`**`（累乗。拡大できる任意のオペランドを取る）、`mantissa`（`B64` としての下位 52 ビット）、`exponent`（`B16` として）、`abs`、`sqrt`、`cbrt`、`ceiling`、`floor`、`increment` と `successor`（次に大きい表現可能な値）、`decrement` と `predecessor`、`round`（`Long` へ）、`scalb`、`signum`、`ulp`、`bits` と `rawBits`（IEEE のパターン。`NaN` を正規化したものとしないもの）、そして判定の `finite`、`infinite`、`nan` である。
 +       三角関数と対数関数 `sin`、`cos`、`exp`、`ln` などは `F64` 上の普通の関数である。
+
+@ 0 1 0 1edbfcae6901c9e01d01f37e305e33c1
++ entry .F16   16 ビット IEEE 浮動小数点数。ビット列として保持され、IEEE 754 の定めるとおりに丸める算術を持つ
+
+% 1 1 0 0dd0530ca13860ae157b0df04e0c3191
+
+@ 0 7 0 153f6bca9dc20cc5030bde2113218efe
++       `F16` は IEEE 754 の binary16 の数で、`F32` の半精度版である。符号、5 ビットの指数部、10 ビットの小数部からなり、十進でおよそ 3 桁、最大 65504 までを表す。
++       これに当たるプリミティブはないので、そのビット列を保持する `Short` の上の不透明型である。
++       算術はその値である float の上で行われ、結果を再び binary16 の数にする。これにより、IEEE 754 が要求するとおり、正確な結果に最も近い数が得られる。float は binary16 の数よりも十分に多くのビットを持つので、二度丸めても一度丸めたのと同じになる。
+
+@ 0 6 0 0894d68d2a68687005532bccf442f9bc
++       `F16(1.5f)` または `F16(1.5)` で作るか（いずれも最も近い binary16 の数に丸める）、`F16(bits: B16)` でビット列から、あるいは符号、指数部、仮数部から作り、`float` と `double` でプリミティブに正確に戻す。
++       その `+`、`-`、`*`、`/`、前置の `-` はそのコンパニオンにあるインスタンスを通じて解決され、`Widening` を通じて `Byte`、`U8`、`S8` のオペランドを受け付ける。すべてが正確に binary16 の数になるのは 8 ビットの整数だけだからである。
+
+% 2 1 0 0c4ab2cbe69d425609cc778a237e3cda
+
+% 3 1 0 17578f6cc5b6d6e41fbe5500558719d8
+
+% 0 1 0 16517b79dc55bfd818c0b249b0eb4477
+
+% 0 1 0 129448cb1cf4029609859490bac57ddf
+
+% 0 1 0 0f584da8f473bd5113ea229b554ce4d1
+
+% 0 1 0 04eff1f6d9c09a6b0cdc37cc6ddafb93
+
+% 1 1 0 0157821938b9ac611b2c1d60b7d38513
+
+@ 0 4 0 1e8b05625a408c591ed7d7ec46592373
++       `<`、`<=`、`>`、`>=` は二つの `F16` を、それが表す数として順序付ける。
++       `==` はそのビット列を比較する。`F16` はビット列として保持されるからである。ゼロは負のゼロと等しくなく、NaN は同じビット列の NaN と等しい。
++       変換がどの NaN を与えるかは、プロセッサーが決めることである。
+
+@ 0 4 0 1639d8035047109f06e04febedc17045
++       `F16` の拡張メソッドは `F32` のものと同じで、`float`、`double`、`**`、`abs`、`sqrt`、`cbrt`、`ceiling`、`floor`、`exponent`（`Int` として）、`increment`、`decrement`、`successor`、`predecessor`、`round`、`scalb`、`signum`、`ulp`、`bits`、`rawBits`、`finite`、`infinite`、`nan` である。
++       `bits` と `rawBits` は `B16` である。
+
+@ 0 3 0 137904cdad390c8018a996149c359dbc
++       JVM と Scala Native では、float との相互変換は `java.lang.Float` のものであり、プロセッサーがその命令を持つところでは単一の命令になる。
++       どちらも持たない Scala.js では、変換はビット列の上で行われる。
+
+@ 0 2 0 188036e4a85795670dd2d145d395ab23
++       コンパニオンのメンバーは `internal.F16` で宣言されており、型はそこからエクスポートされ、ドキュメントもそこにある。
+
+% 2 1 0 134946ba6e16a5f508434b2566e00914
 
 @ 0 45 0 1b7088b3c28470470453eb47664702ed
 +         不透明型 `Decimal` のコンパニオンであり、型とともに `hypotenuse` パッケージにエクスポートされる。
@@ -116,6 +172,68 @@ jiku 2 language
 +     拡張としての `floatToRawIntBits` と `doubleToRawLongBits` である。
 +     `bits` はすべての `NaN` を一つのパターンに正規化する。
 +     `F32` と `F64` にもある。
+
+@ 0 60 0 18b076fe9ade0c1e090fdee9c6f296e8
++     entry .addableWidening   `Widening` を持つ任意の `right` に対する `F32 + right`
++     entry .subtractableWidening   `Widening` を持つ任意の `right` に対する `F32 - right`
++     entry .multiplicableWidening   `Widening` を持つ任意の `right` に対する `F32 * right`
++     entry .divisibleWidening   `Widening` を持つ任意の `right` に対する `F32 / right`
++     entry .canEqual   `F32` は `==` で `F32`、符号付き整数、`Float`、`Long`、`Int`、`Short`、`Byte` と比較できる
++     entry .orderable   `<`、`<=`、`>`、`>=`、`min`、`max` のための二つの `F32` の IEEE 比較
++     entry .apply   `F32(float)`、`F32(bits: B32)`、または `F32(sign, exponent: B16, mantissa: B32)`
++     entry .FloatConversion   `Widening[Float]`：`Float` はすでに `F32` である
++     entry .floatConversion   `F32` が求められる場所に `Float` を置き、そのオペランドにすることを可能にする given
++     entry .ShortConversion   `Widening[Short]`
++     entry .shortConversion   `Short` を `F32` に正確に変換する given
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   `Byte` を `F32` に変換する given
++     entry .U16Conversion   `Widening[U16]`。符号なしの値による
++     entry .u16Conversion   `U16` を `F32` に変換する given
++     entry .U8Conversion   `Widening[U8]`。符号なしの値による
++     entry .u8Conversion   `U8` を `F32` に変換する given
++     entry .S16Conversion   `Widening[S16]`
++     entry .s16Conversion   `S16` を `F32` に変換する given
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   `S8` を `F32` に変換する given
++   entry .F16   16 ビットの IEEE 浮動小数点数。ビット列として保持される。`hypotenuse.F16` を参照
++     detail
++         不透明型 `F16` のコンパニオンで、型とともに `hypotenuse` パッケージにエクスポートされる。
++     entry .Min   -65504。最も小さい（負の方向に最大の）有限値
++     entry .Max   65504。最大の有限値
++     entry .widen   `F16` が表す float。正確
++     entry .narrow   float または double に最も近い `F16`。等しく近いものが二つあれば偶数のほう
++     entry .after   ある `F16` の次に大きい `F16`
++     entry .before   ある `F16` の次に小さい `F16`
++     entry .unit   ある `F16` から、絶対値がより大きい次の値までの距離
++     entry .Addition   `F16 + F16` のインスタンス。シングルトンオブジェクト
++     entry .Subtraction   `F16 - F16` のインスタンス。シングルトンオブジェクト
++     entry .Multiplication   `F16 * F16` のインスタンス。シングルトンオブジェクト
++     entry .Division   `F16 / F16` のインスタンス。シングルトンオブジェクト
++     entry .Negation   `F16` に対する前置の `-` のインスタンス。符号ビットを反転する
++     entry .addable   `F16 + F16`。そのシングルトン型による `Addition` オブジェクト
++     entry .subtractable   `F16 - F16`。そのシングルトン型による `Subtraction` オブジェクト
++     entry .multiplicable   `F16 * F16`。そのシングルトン型による `Multiplication` オブジェクト
++     entry .divisible   `F16 / F16`。そのシングルトン型による `Division` オブジェクト
++     entry .negatable   `F16` に対する前置の `-`。そのシングルトン型による `Negation` オブジェクト
++     entry .Widening   `F16` への変換で、そのオペランドとの `F16` の算術も運ぶもの
++       entry #Addition   `F16 + right`。右のオペランドをまず変換する
++       entry #Subtraction   `F16 - right`
++       entry #Multiplication   `F16 * right`
++       entry #Division   `F16 / right`
++     entry .addableWidening   `Widening` を持つ任意の `right` に対する `F16 + right`
++     entry .subtractableWidening   `Widening` を持つ任意の `right` に対する `F16 - right`
++     entry .multiplicableWidening   `Widening` を持つ任意の `right` に対する `F16 * right`
++     entry .divisibleWidening   `Widening` を持つ任意の `right` に対する `F16 / right`
++     entry .canEqual   `F16` は `==` で `F16` と、そのビット列によって比較できる
++     entry .orderable   `<`、`<=`、`>`、`>=`、`min`、`max` のための二つの `F16` の IEEE 比較
++     entry .apply   `F16(float)`、`F16(double)`、`F16(bits: B16)`、または `F16(sign, exponent: B8, mantissa: B16)`
++     entry .ByteConversion   `Widening[Byte]`
++     entry .byteConversion   `Byte` を `F16` に正確に変換する given
++     entry .U8Conversion   `Widening[U8]`。符号なしの値による
++     entry .u8Conversion   `U8` を `F16` に変換する given
++     entry .S8Conversion   `Widening[S8]`
++     entry .s8Conversion   `S8` を `F16` に変換する given
++   entry .B64   64 ビットのパターン：シフト、回転、マスク、ビット単位のアクセスを持つが、算術は持たない。`hypotenuse.B64` を参照
 
 @ 0 3 0 02525b8080706e560d72c4aad7028423
 +   entry #base   範囲の中心

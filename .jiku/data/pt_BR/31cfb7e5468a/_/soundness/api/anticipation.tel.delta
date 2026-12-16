@@ -1,0 +1,57 @@
+jiku 2 language
+
+@ 0 1 0 1b9ba37c66e5719313430a47e684ef95
++ entry .Builder   um acumulador mutável que constrói um valor textual a partir de pedaços acrescentados
+
+% 1 1 0 05dce116e571da3511551280e957ef81
+
+@ 0 6 0 1006f8d79270137a1472f5cec844721d
++       `Builder[textual]` é a classe abstrata por trás de `TextBuilder`, e por trás de
++       `AsciiBuilder`, `WritingBuilder` e dos builders de outros tipos textuais do Gossamer, cada
++       um obtido a partir do seu `Textual#builder`. Pedaços são acrescentados com `#append` (um
++       valor do tipo, ou um único `Char`), e o resultado é lido com `#apply`. O `build` do
++       Gossamer executa um bloco no qual `append` e `appendln`, do nível do pacote, escrevem no
++       builder como um valor contextual.
+
+% 2 1 0 0752fc5cd7b9e8a71177750ce7f2bf43
+
+% 3 1 0 1233d457701f96330d826826c55c5c83
+
+% 0 1 0 147d8f5b19fc1997075583f29db9f00f
+
+% 0 1 0 1fa3cf35d41f00d40cbff25891bf0b2c
+
+% 0 1 0 0b424e3649da9c8718a714afa8303543
+
+% 0 1 0 0546b71de2ac6c011374116ba8e2e581
+
+% 1 1 0 12bc111e575a4e210cc6fe31ce10b249
+
+@ 0 2 0 1705c730f54a173a17c6809faa84144d
++       Um builder é estado mutável e não é seguro compartilhá-lo entre threads; para texto,
++       prefira `Text.build`, que restringe um ao escopo de um bloco.
+
+% 0 1 0 00eb8fa8891b69001ec94a254d3aecd9
+
+% 0 1 0 0bcb8cc5e3ac9c4705e0b1ba694b1b1d
+
+% 0 1 0 032bbcdd97c5b6fe1973fc45e8b24f21
+
+@ 0 5 0 0ac8d9560b3a6c21018dac5a691019c1
++   entry #append   acrescenta um valor do tipo textual, ou um único `Char`; retorna o builder
++   entry #apply   o valor acumulado
++   entry #clear   descarta tudo o que foi acrescentado até agora; retorna o builder
++   entry #nil   se nada foi acrescentado
++   entry #length   o número de elementos acrescentados até agora
+
+@ 0 1 0 00eef8e649f60e140618cb5a066eced1
++ entry .TextBuilder   o `Builder` para `Text`, sobre um `StringBuilder`
+
+% 1 1 0 1aa9f86c0b80c4190c659dc91878ea4d
+
+@ 0 5 0 11f40bf655cd88561068909eb533ec9e
++       `TextBuilder(size)` reserva espaço para `size` caracteres de início, e `TextBuilder()`
++       para 16. O `Textual.text.builder` do Gossamer retorna um, e `Text.build` restringe um ao
++       escopo de um bloco.
++   entry #put   acrescenta um caractere
++   entry #length   o número de caracteres acrescentados até agora
