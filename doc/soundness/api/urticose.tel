@@ -1414,16 +1414,24 @@ entry .internal   the opaque types' home and the macro implementations behind th
       entry .parse   reads an address from dotted-quad text, as `.decodable` does
       entry .Subnet   an IPv4 network: an address and a prefix length, as `192.168.0.0/24`
         detail
-            Made with `address.subnet(size)` on an `Ipv4`, written `subnet"192.168.0.0/24"` or
-            decoded from text with `as[Ipv4.Subnet]`. The host bits below the prefix are masked
-            away on construction, so a subnet written carelessly is corrected rather than
-            misinterpreted: `subnet"255.123.143.0/12"` shows as `255.112.0.0/12`.
+            Made with `address.subnet(size)` on an `Ipv4` or `Ipv4.Subnet(address, size)`,
+            written `subnet"192.168.0.0/24"` or decoded from text with `as[Ipv4.Subnet]`. The host
+            bits below the prefix are masked away on construction, so a subnet written carelessly
+            is corrected rather than misinterpreted: `subnet"255.123.143.0/12"` shows as
+            `255.112.0.0/12`.
+
+            The constructor is private, so every subnet has a prefix length from 0 to 32 and no
+            host bits. A `size` which is written as a literal is checked as the code compiles:
+            within the range it needs no `Tactic`, and outside it the code does not compile. Any
+            other `size` is checked when the program runs, and needs a `Tactic[IpAddress.Error]`
+            where the subnet is made.
 
             ```scala
             import soundness.*
             import strategies.throwUnsafely
 
             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
+            ip"192.168.0.0".subnet(33)           // does not compile
             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
             ```
@@ -1440,6 +1448,11 @@ entry .internal   the opaque types' home and the macro implementations behind th
             `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` beyond 32, and the address's
             own reasons.
         entry .parse   reads a subnet from text, as `.decodable` does
+        entry .apply   `Ipv4.Subnet(address, size)`: the subnet of a prefix length, as `ipv4.subnet(size)` makes it
+        entry .checked   the subnet of a prefix length which is checked when the program runs, raising `IpAddress.Error`
+        entry .masked   the subnet of a prefix length which is known to be in range, host bits masked
+            It is private to `urticose`, and is what the macros and the parsers call once the
+            length has been checked.
         entry #ipv4   the network address, with its host bits masked to zero
         entry #size   the prefix length, 0–32
         entry #has   whether an address falls within the subnet, as `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
@@ -1518,7 +1531,6 @@ entry .internal   the opaque types' home and the macro implementations behind th
     entry .byte5   the sixth byte of a `MacAddress`
     entry .text   a `DnsLabel`'s text, or a `MacAddress` as six dashed hexadecimal pairs
     entry .long   a `MacAddress` as its packed `Long`
-    entry .subnet   `ipv4.subnet(size)`: the `Ipv4.Subnet` of a prefix length, host bits masked
     entry .int   an `Ipv4` as its packed `Int`
   entry .subnetPrefix   reads a subnet prefix from text and checks its range, for the subnet parsers
   entry .Ipv6   an IPv6 address; see `urticose.Ipv6`
@@ -1556,9 +1568,11 @@ entry .internal   the opaque types' home and the macro implementations behind th
     entry #lowBits   the last four groups, packed into a `Long`
   entry .Ipv6.Subnet   an IPv6 network: an address and a prefix length, as `2001:db8::/32`
     detail
-        Made with `address.subnet(size)` on an `Ipv6`, written `subnet"2001:db8::/32"` or
-        decoded from text with `as[Ipv6.Subnet]`. The host bits below the prefix are masked away
-        on construction.
+        Made with `address.subnet(size)` on an `Ipv6` or `Ipv6.Subnet(address, size)`, written
+        `subnet"2001:db8::/32"` or decoded from text with `as[Ipv6.Subnet]`. The host bits below
+        the prefix are masked away on construction. The constructor is private, and `size` is
+        checked against the range 0 to 128 as it is for an `Ipv4.Subnet`: a literal as the code
+        compiles, and any other when the program runs, which needs a `Tactic[IpAddress.Error]`.
 
         ```scala
         import soundness.*
@@ -1579,13 +1593,20 @@ entry .internal   the opaque types' home and the macro implementations behind th
         Needs a `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
         `Ipv6SubnetPrefixOutOfRange` beyond 128, and the address's own reasons.
     entry .parse   reads a subnet from text, as `.decodable` does
+    entry .apply   `Ipv6.Subnet(address, size)`: the subnet of a prefix length, as `ipv6.subnet(size)` makes it
+    entry .checked   the subnet of a prefix length which is checked when the program runs, raising `IpAddress.Error`
+    entry .masked   the subnet of a prefix length which is known to be in range, host bits masked
     entry #ipv6   the network address, with its host bits masked to zero
     entry #size   the prefix length, 0–128
     entry #has   whether an address falls within the subnet, as `subnet"2001:db8::/32".has(ip"2001:db8::1")`
   entry .bytes   the octets of an `Ipv4 | Ipv6` in network order, four or sixteen, as `Data`
       One extension over the union, since a given cannot target a union, so it resolves for
       either address alone and for a `Host`-like union.
-  entry .subnet   `ipv6.subnet(size)`: the `Ipv6.Subnet` of a prefix length; and the macro behind `subnet"…"`
+  entry .subnet   `address.subnet(size)`: the subnet of a prefix length; and the macro behind `subnet"…"`
+      An inline extension on an `Ipv4` and on an `Ipv6`. A literal `size` is checked as the
+      code compiles; any other needs a `Tactic[IpAddress.Error]`.
+  entry .ipv4Subnet   the macro behind `ipv4.subnet(size)` and `Ipv4.Subnet(address, size)`
+  entry .ipv6Subnet   the macro behind `ipv6.subnet(size)` and `Ipv6.Subnet(address, size)`
   entry .emailAddress   the macro behind `email"…"`
   entry .hostname   the macro behind `host"…"`
   entry .portService   the macro behind `tcp"…"` and `udp"…"`: a number or IANA service name to a port

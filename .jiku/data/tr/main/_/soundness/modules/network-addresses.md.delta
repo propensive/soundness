@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 3 0 08b44d8ab32c3958100ba4721a7f7569
++ Sabit değer olarak yazılan bir önek uzunluğu derleme zamanında denetlenir, bu yüzden
++ `ip"10.0.16.0".subnet(33)` derlenmez. Yalnızca program çalışırken bilinen bir önek uzunluğu ise o
++ zaman denetlenir ve `subnet`, bildirebileceği `IpAddress.Error` için bir `Tactic` gerektirir.
+
 @ 0 7 0 0fafbd9a8ab86f22077cd770d8a2b446
 + column  Tür
 + column  Hata

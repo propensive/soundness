@@ -1,4 +1,10 @@
 jiku 2 release
 
+@ 3 0 0 1630b9e0bc8e08d10aa6aacde9c0c769
++ A prefix length which is written as a literal is checked at compiletime, so
++ `ip"10.0.16.0".subnet(33)` does not compile. One which is only known when the program runs is
++ checked then, and `subnet` needs a `Tactic` for the `IpAddress.Error` it may raise.
++
+
 @ 0 1 0 1e07108450eb0d250d63defbce431557
 + row  subnet  `subnet"…"`  `Ipv4.Subnet` or `Ipv6.Subnet`  `IpAddress.Error`

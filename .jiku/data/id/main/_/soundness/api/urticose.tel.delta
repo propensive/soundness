@@ -88,7 +88,58 @@ jiku 2 language
 +       dideklarasikan di sini di-resolve pada tipe-tipe itu melalui cakupan implisit prefiksnya.
 +   entry .Opaques   tipe-tipe opaque `Ipv4`, `MacAddress`, `DnsLabel`, dan `Port`, beserta ekstensinya
 
-@ 0 51 0 1cf9892db4095c4c124ae3db4f46340c
+!           The companion of the opaque type `Ipv4`, exported with it to the `urticose` package.
+!       entry .underlying   declares the opaque type's representation, `Int`, for the generic machinery
+!       entry .showable   renders an address in dotted-quad form, `192.168.0.1`
+!       entry .inspectable   a debug rendering, the dotted-quad form
+!           Dotted-quad notation identifies an IPv4 address on sight; without this instance an
+!           address would inspect as the `Int` it erases to.
+!       entry .encodable   encodes an address as its dotted-quad text
+!       entry .decodable   reads an address from dotted-quad text, raising `IpAddress.Error`
+!           Needs a `Tactic[IpAddress.Error]`; the given captures it. Four dot-separated groups are
+!           required (`Ipv4WrongNumberOfGroups`), each a number (`Ipv4ByteNotNumeric`) in the range
+!           0–255 (`Ipv4ByteOutOfRange`).
+!       entry .dataEncodable   encodes an address as its four octets in network order
+!       entry .dataDecodable   reads an address from four octets, raising `IpAddress.Error` otherwise
+!           `Ipv4WrongNumberOfBytes` for any `Data` whose length is not 4.
+!       entry .Localhost   the loopback address `127.0.0.1`
+!       entry .apply   an address from four octets, or from its packed `Int`
+!           `Ipv4(192, 168, 0, 1)` packs four octets (each masked to its low eight bits);
+!           `Ipv4(int)` reinterprets a packed integer, as `Ipv4#int` produces.
+!       entry .parse   reads an address from dotted-quad text, as `.decodable` does
+!       entry .Subnet   an IPv4 network: an address and a prefix length, as `192.168.0.0/24`
+!         detail
+!             Made with `address.subnet(size)` on an `Ipv4`, written `subnet"192.168.0.0/24"` or
+!             decoded from text with `as[Ipv4.Subnet]`. The host bits below the prefix are masked
+!             away on construction, so a subnet written carelessly is corrected rather than
+!             misinterpreted: `subnet"255.123.143.0/12"` shows as `255.112.0.0/12`.
+!
+!             ```scala
+!             import soundness.*
+!             import strategies.throwUnsafely
+!
+!             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
+!             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
+!             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
+!             ```
+!
+!             The case class and its companion are declared here, within `Ipv4`'s own companion, and
+!             reached as `Ipv4.Subnet` through the export of `Ipv4` to the `urticose` package.
+!         refer urticose.Ipv4
+!         refer urticose.subnet
+!         entry .showable   renders a subnet as `address/prefix`
+!         entry .inspectable   a debug rendering, the same as the shown form
+!         entry .encodable   encodes a subnet as `address/prefix` text
+!         entry .decodable   reads a subnet from `address/prefix` text, raising `IpAddress.Error`
+!             Needs a `Tactic[IpAddress.Error]`: `SubnetWrongFormat` without exactly one `/`,
+!             `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` beyond 32, and the address's
+!             own reasons.
+!         entry .parse   reads a subnet from text, as `.decodable` does
+!         entry #ipv4   the network address, with its host bits masked to zero
+!         entry #size   the prefix length, 0–32
+!         entry #has   whether an address falls within the subnet, as `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
+!     entry .MacAddress   a MAC address over `Long`; see `urticose.MacAddress`
+@ 0 64 0 0840b808c93f0ffc0e05f8abb3337dba
 +           Objek pendamping tipe opaque `Ipv4`, diekspor bersamanya ke paket `urticose`.
 +       entry .underlying   mendeklarasikan representasi tipe opaque, `Int`, untuk mesin generik
 +       entry .showable   menampilkan alamat dalam bentuk dotted-quad, `192.168.0.1`
@@ -141,7 +192,25 @@ jiku 2 language
 +         entry #has   apakah sebuah alamat berada di dalam subnet, seperti `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
 +     entry .MacAddress   alamat MAC di atas `Long`; lihat `urticose.MacAddress`
 
-@ 0 18 0 10efb093fc7e545913e013ce6a017c56
+!             A sealed trait with two type members, which `Port over Tcp of 25` sets through the
+!             `over` and `of` refinements of `prepositional`.
+!         entry #Transport   the protocol: `Tcp`, `Udp`, `Quic`, …
+!         entry #Topic   the literal port number, for a port whose number is known at compile time
+!     entry .number   a `Port`'s number
+!     entry .privileged   whether a `Port` is below 1024
+!     entry .byte0   the first byte of a `MacAddress`, or the first octet of an `Ipv4`
+!     entry .byte1   the second byte of a `MacAddress`, or the second octet of an `Ipv4`
+!     entry .byte2   the third byte of a `MacAddress`, or the third octet of an `Ipv4`
+!     entry .byte3   the fourth byte of a `MacAddress`, or the fourth octet of an `Ipv4`
+!     entry .byte4   the fifth byte of a `MacAddress`
+!     entry .byte5   the sixth byte of a `MacAddress`
+!     entry .text   a `DnsLabel`'s text, or a `MacAddress` as six dashed hexadecimal pairs
+!     entry .long   a `MacAddress` as its packed `Long`
+!     entry .subnet   `ipv4.subnet(size)`: the `Ipv4.Subnet` of a prefix length, host bits masked
+!     entry .int   an `Ipv4` as its packed `Int`
+!   entry .subnetPrefix   reads a subnet prefix from text and checks its range, for the subnet parsers
+!   entry .Ipv6   an IPv6 address; see `urticose.Ipv6`
+@ 0 17 0 1dfbb8e0ae97405b165c97b8bb00f1ad
 +             Trait sealed dengan dua anggota tipe, yang ditetapkan `Port over Tcp of 25` melalui
 +             penghalusan `over` dan `of` dari `prepositional`.
 +         entry #Transport   protokolnya: `Tcp`, `Udp`, `Quic`, …
@@ -195,7 +264,44 @@ jiku 2 language
 +     entry #lowBits   empat grup terakhir, dikemas menjadi sebuah `Long`
 +   entry .Ipv6.Subnet   jaringan IPv6: sebuah alamat dan panjang prefiks, seperti `2001:db8::/32`
 
-@ 0 37 0 0883e4fff6d80a5c0a1892f48232947f
+!         Made with `address.subnet(size)` on an `Ipv6`, written `subnet"2001:db8::/32"` or
+!         decoded from text with `as[Ipv6.Subnet]`. The host bits below the prefix are masked away
+!         on construction.
+!
+!         ```scala
+!         import soundness.*
+!         import strategies.throwUnsafely
+!
+!         subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
+!         t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
+!         ```
+!
+!         The case class and its companion are declared here, and exported to the `urticose`
+!         package with `Ipv6`.
+!     refer urticose.Ipv6
+!     refer urticose.subnet
+!     entry .showable   renders a subnet as `address/prefix`, the address in its shortest form
+!     entry .inspectable   a debug rendering, the same as the shown form
+!     entry .encodable   encodes a subnet as `address/prefix` text
+!     entry .decodable   reads a subnet from `address/prefix` text, raising `IpAddress.Error`
+!         Needs a `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
+!         `Ipv6SubnetPrefixOutOfRange` beyond 128, and the address's own reasons.
+!     entry .parse   reads a subnet from text, as `.decodable` does
+!     entry #ipv6   the network address, with its host bits masked to zero
+!     entry #size   the prefix length, 0–128
+!     entry #has   whether an address falls within the subnet, as `subnet"2001:db8::/32".has(ip"2001:db8::1")`
+!   entry .bytes   the octets of an `Ipv4 | Ipv6` in network order, four or sixteen, as `Data`
+!       One extension over the union, since a given cannot target a union, so it resolves for
+!       either address alone and for a `Host`-like union.
+!   entry .subnet   `ipv6.subnet(size)`: the `Ipv6.Subnet` of a prefix length; and the macro behind `subnet"…"`
+!   entry .emailAddress   the macro behind `email"…"`
+!   entry .hostname   the macro behind `host"…"`
+!   entry .portService   the macro behind `tcp"…"` and `udp"…"`: a number or IANA service name to a port
+!       Looks a name up in the service-names table bundled as a classpath resource (or
+!       fetched from IANA if the resource is missing), for the transport asked.
+!   entry .ip   the macro behind `ip"…"`
+!   entry .mac   the macro behind `mac"…"`
+@ 0 46 0 04432cb939b80e8c09970fa4f89483ce
 +         Dibuat dengan `address.subnet(size)` pada sebuah `Ipv6`, ditulis `subnet"2001:db8::/32"`,
 +         atau didekode dari teks dengan `as[Ipv6.Subnet]`. Bit host di bawah prefiks di-mask saat
 +         konstruksi.
