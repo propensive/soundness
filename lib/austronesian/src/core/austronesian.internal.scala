@@ -122,7 +122,12 @@ object internal:
     // underlying stdlib type and cast (a no-op at erasure).
     given listEncodable: [list <: List, element: Encodable in Pojo]
     =>  list[element] is Encodable in Pojo =
-      Universal.cast[list[element] is Encodable in Pojo](list)
+      Universal.cast[list[element] is Encodable in Pojo](listOf[element])
+
+    // A `List` is no standard-library collection, so it is encoded through its view.
+    private def listOf[element: Encodable in Pojo]: List[element] is Encodable in Pojo =
+      val inner = list[scala.collection.immutable.LinearSeq, element]
+      list => inner.encoded(list.view)
 
     given setEncodable: [set <: Set, element: Encodable in Pojo]
     =>  set[element] is Encodable in Pojo =
@@ -223,7 +228,7 @@ object internal:
     =>  ( decodable: => element is Decodable in Pojo )
     =>  list[element] is Decodable in Pojo =
       Universal.cast[list[element] is Decodable in Pojo]:
-        collection[scala.collection.immutable.List, element]
+        collectionOf[List, element]
 
     given setDecodable: [set <: Set, element: Discernible]
     =>  ( tactic: Tactic[Pojo.Error] )

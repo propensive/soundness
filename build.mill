@@ -700,6 +700,52 @@ def stringTable(name: String, values: Seq[String]): String =
     builder.append('"').toString
   values.map(escape).mkString(s"  val $name = proscenium.Array(\n    ", ",\n    ", ")\n")
 
+// A JVM module which compiles quotes to JavaScript with `querencia.Javascript.script`. The macro
+// compiles each quote again with Scala.js, as the module is compiled, so it needs the classpath
+// the module's dependencies have when *they* are compiled for Scala.js, and the build passes it
+// as a manifest file named in `-Xmacro-settings:querencia.manifest=…`. (An interim measure, until
+// a JVM classpath can be translated to a Scala.js one.) The module's own definitions are not on
+// that classpath, since it has no Scala.js cross of its own that could be compiled first: a quote
+// may refer only to its own definitions and to those of a Scala.js-capable dependency.
+//
+// The manifest is named for a digest of its content and of every classpath entry, so a change to
+// the *implementation* of a dependency changes `scalacOptions` and the module is compiled again:
+// zinc would not otherwise see it, though the linked script embeds that implementation.
+//
+// Mix it in last (`object test extends Tests(core), Scripted`).
+trait Scripted extends BaseScalaModule:
+  def scriptModules: Seq[ScalaJSModule] = jsDeps(moduleDeps)
+
+  def scriptClasspath: T[Seq[PathRef]] = Task:
+    ( Task.traverse(scriptModules)(_.compile)().map(_.classes)
+        ++ Task.traverse(scriptModules)(_.compileClasspath)().flatten ).distinct
+
+  // Where linked scripts are kept, keyed by quote and manifest, between compilations.
+  def scriptCache: T[String] = Task(persistent = true) { Task.dest.toString }
+
+  // The options of the outer compilation which the inline expansions in a quote depend upon.
+  def scriptOptions: Seq[String] = settings.scalaOptions.filter: option =>
+    option.startsWith("-Z") || option.startsWith("-language:")
+
+  def scriptManifest: T[PathRef] = Task:
+    val entries = scriptClasspath()
+
+    val lines = entries.map { entry => s"classpath\t${entry.path}" }
+      ++ scriptOptions.map { option => s"option\t$option" }
+      :+ s"cache\t${scriptCache()}"
+
+    val digest = (entries.map(_.sig) :+ lines.mkString("\n").hashCode).foldLeft(17)(_*31 + _)
+    val file = Task.dest / f"$digest%08x.manifest"
+    os.write(file, lines.mkString("", "\n", "\n"))
+    PathRef(file)
+
+  override def compileMvnDeps = Task:
+    super.compileMvnDeps()
+      ++ Seq(mvn"io.github.scala-wasm:scalajs-linker_2.13:${settings.scalaJsVersion}")
+
+  override def scalacOptions = Task:
+    super.scalacOptions() :+ s"-Xmacro-settings:querencia.manifest=${scriptManifest().path}"
+
 // Like `Component`, but not published to Maven Central. For demos, examples, and
 // other modules that are built and tested but never released.
 trait Internal(dependencies: JavaModule*) extends BaseScalaModule:
@@ -1017,7 +1063,7 @@ object soundness extends Fork:
     sibylline.core,
     synesthesia.content,
     synesthesia.core, apoplexy.core,
-    cataclysm.html, querencia.core, telekinesis.http2, embarcadero.containerd, obligatory.grpc,
+    cataclysm.html, querencia.core, querencia.pwa, telekinesis.http2, embarcadero.containerd, obligatory.grpc,
     xenophile.core, xenophile.js, xenophile.wasm, xenophile.typescript, xenophile.webidl,
     xenophile.wit, xenophile.cffi, xenophile.scalanative, xenophile.kotlin, telekinesis.core,
     graffiti.core):
@@ -3868,8 +3914,8 @@ object xenophile extends Library:
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
   // The JavaScript materializer: emits Scala.js dynamic calls for WebIDL/TypeScript navigations.
-  object js extends Component(core, hypotenuse.core, anticipation.codec, distillate.core,
-    prepositional.core):
+  object js extends Component(core, hypotenuse.core, anticipation.codec, anticipation.url,
+    distillate.core, prepositional.core):
     override def scalacOptions = Task:
       super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium")
   // Every backend at once — which only typechecks because they now share the single `invoke` in
@@ -3881,12 +3927,25 @@ object xenophile extends Library:
     def mvnDeps = Seq(mvn"org.jetbrains.kotlin:kotlin-stdlib:2.4.10")
 
 object querencia extends Library:
-  object core extends Component(xenophile.webidl, honeycomb.core, hypotenuse.core, gossamer.core,
-    prepositional.core, vacuous.core, hellenism.core):
+  object core extends Component(xenophile.webidl, xenophile.js, honeycomb.core, hypotenuse.core,
+    gossamer.core, prepositional.core, vacuous.core, hellenism.core):
     override def scalaNative = false // browser DOM via honeycomb + hellenism (JVM/JS-only)
+    // `Javascript.script` compiles and links a quote as the code around it is compiled, so the
+    // compiler and the Scala.js linker are needed to compile it, and by nothing which runs.
+    def compileMvnDeps = Seq(
+      mvn"org.scala-lang:scala3-compiler_3:${scalaVersion()}",
+      mvn"io.github.scala-wasm:scalajs-linker_2.13:${settings.scalaJsVersion}"
+    )
     override def scalacOptions = Task:
       settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
-  object test extends Tests(core)
+  // A progressive web application: its manifest, its icons and its service worker, which is
+  // written as a quote and so compiled, as `test`'s scripts are, with `Scripted`.
+  object pwa extends Component(core, telekinesis.core, jacinta.core, hallucination.png,
+      revolution.semver), Scripted:
+    override def scalaJs = false // serves HTTP responses, and compiles quotes to JavaScript
+    override def scalacOptions = Task:
+      settings.sep(super.scalacOptions() ++ Seq("-Yno-predef", "-Yimports:java.lang,proscenium"))
+  object test extends Tests(core, pwa, guillotine.core, eucalyptus.core, urticose.url), Scripted
 
 object xylophone extends Library:
   object core extends Component(zephyrine.core, adversaria.core, typonym.core, wisteria.core,

@@ -1,0 +1,162 @@
+jiku 2 language
+
+@ 0 26 0 0f17dbca7d206099129c2a403325f611
++     - `xenophile.core`：`Foreign`、`Interface`、`Ecosystem`、`Dialect`、`Prototype`、`Interoperable`、`Constructible`、`Materializer` 和 `call`。它与平台无关：可编译到 JVM、Scala.js 和 Scala Native，并且不依赖任何生态系统和任何后端（两者都在编译时通过 `Ecosystem` 记录的名称以反射方式获得）。
++     - `xenophile.cffi`：C 前端，即 `Native` 生态系统及其 `Interoperable` 标记、`CHeader` 解析器和方言，以及不透明的原始指针 `Address`。与平台无关。
++     - `xenophile.native`：C 的 JVM 后端，即 `PanamaInvoke`，以及基于 Panama 的 `ForeignLibrary`（库加载和符号解析）和 `ForeignBuffer`（手动管理的外来内存）。
++     - `xenophile.scalanative`：C 的 Scala Native 后端 `NativeInvoke`，以及 `ForeignLibrary` 和 `ForeignBuffer` 的 Scala Native 孪生实现，它们在 `dlopen`/`dlsym` 和 `malloc` 之上提供相同的接口。构建依赖 `xenophile.native` *或* `xenophile.scalanative`，绝不同时依赖两者；C 生态系统同时指明两者，`call` 使用它找到的那一个。
++     - `xenophile.wit` 和 `xenophile.wasm`：`Wit` 生态系统和 `WitDialect`，以及 Wasm 后端，即 `WasmInvoke`、带有编解码器的 `Wasm` 编组形式，以及用于 WIT 资源、变体和结果的 `Wasm.Handle`、`Wasm.Case`、`Wasm.Variant` 和 `Wasm.Error`。
++     - `xenophile.typescript`、`xenophile.webidl` 和 `xenophile.js`：`Typescript` 和 `WebIdl` 生态系统及其方言，以及 `JsInvoke` 和 `Js` 形式，即两者共用的 Scala.js 后端。
++     - `xenophile.kotlin`：`Kotlin` 生态系统，其 `KotlinDialect` 从编译类路径上的类文件而不是从某个文件读取声明；`KotlinInvoke`；以及包装活动的 Kotlin 或 Java 值的 `Facade`，使 `make[kotlin.text.Regex](t"[0-9]+")` 可以用直接的、静态类型的 JVM 调用来导航：`companion`、`singleton` 和 `enumEntry` 可以获得其他种类的 Kotlin 声明。
+
+@ 0 30 0 0a6703a508961b671f80cacf61e9fe63
++       在另一个 `inline` 定义之内，细化可能因延迟展开而保持隐式；把根绑定到带显式类型标注的 `val`，如 `Foreign["tcp-create-socket", Wit].asInstanceOf[Foreign of "tcp-create-socket" from Wit]`，可以把它固定下来，使参数转换能够解析出其生态系统。
++   entry .make   把 `Expression` 包装为 `Foreign`，不带细化
++       `Foreign.make(expression)` 是宏所拼接的普通构造器；其结果类型是裸 `Foreign`，因此它供自行构建表达式而不是导航的代码使用。
++   entry .completions   接收者的外来类型的成员，供补全引擎使用
++       通过 `prophesy.Completable` 以反射方式调用：给定接收者的 `TypeRepr` 和目前已输入的前缀，它从细化中读取 `Topic`、`Origin` 和 `Locus`，解析位于该 locus 的定义，并把每个成员列为项或方法，附带以符号形式渲染的签名（`(string): Play`）。
++       topic 为复合的接收者，或根未记录 `Locus` 的接收者，不提供任何补全。
++   entry .converter   有 `Interoperable` 实例的 Scala 值转换为 `Foreign` 字面量
++       即 `Conversion[value, Foreign of Topic from Ecosystem]`，它使 `t"hello"` 可以在需要 topic 为 `string` 的 `Foreign from Typescript` 的地方传递，或使 `Wasm.Handle of "tcp-socket"` 可以绑定为 `Foreign of "tcp-socket" from Wit` 然后导航。
++       值原样携带在 `Foreign.Expression.Literal` 之内，外来类型是实例的 `Topic`。
++       正是 `#applyDynamic` 中把生态系统固定为接收者的 `Origin`，才使转换能够推断其类型参数，因此在接受 `Text` 的地方，裸的 `"…"` `String` 字面量不可转换：C 和 WIT 的实例是针对 `Text` 的。
++   entry .Expression   导航所构建的 AST：引用、选择、应用、索引、字面量
++       一个有七个分支的 `enum`。
++       `Reference(name)` 是根，即所指名的外来类型或值。
++       `Select(target, member, owner)` 是成员选择，记录它从中选择的外来类型 `owner`，需要该类型布局的后端（C 求值器）会使用它，而自描述的后端会忽略它。
++       `Apply(target, arguments)` 是函数应用；`Index(target, index)` 是对数组类型值的索引访问；`Literal(value)` 是原样携带的 Scala 操作数，由 `.converter` 创建。
+
+@ 0 3 0 00f4b00505f39e341d769fcdd35f97ec
++       `Construct(name, arguments)` 是所指名的外来类型的新值，
++       `Record(names, values)` 是由具名值组成的字典。
++       对可能缺失的值所做的处理是一个 owner 为 `Optional` 的 `Select`。
+
+@ 0 7 0 1ef7b40b83554cbb024d41a06c9ee1b8
++       `Apply` 分支的参数列表是标准库的 `List`，而不是 Soundness 的。
++   entry .perform   在编写之处为其效果执行一次导航
++       与 `hold` 和 `recall` 一起，由引用脚本的编译器为作为语句或绑定到名称的导航而写出；不供直接使用。
++   entry .hold   只执行一次导航，得到一个持有其产生结果的外来值
++   entry .recall   一个被持有的外来值，具有产生它的导航的外来类型
++   entry .Type   方言所报告的外来类型：具名类型、联合或泛型应用
+
+@ 0 25 0 1dc00415b1df710a177e8850fc8149c1
++   entry #updateDynamic   `foreign.member = value`：对外来值的属性赋值
++       导航在被调用时才执行，赋值则不同，它立即执行。
++       该成员必须是定义未设为只读的属性，
++       并且值像参数一样依据其类型进行检查。
++   entry #narrow   `foreign.narrow["HTMLElement"]`：把值视为它可能属于的更具体的类型
++       该类型必须是接收者类型的备选项之一，或继承自其中之一的类型。
++       程序运行时没有任何东西检查该值确实属于那个类型。
++       可能缺失的值仍然可能缺失。
++   entry #present   可能缺失的值是否存在，作为外来布尔值
++   entry #absent   可能缺失的值是否缺失，作为外来布尔值
++   entry #or   可能缺失的值，或取代它的另一个值
++       定义使其类型可空的值，其 topic 为 `Optional[…]`，内含它存在时的类型；
++       在 `or`、`let` 或 `lay` 说明它缺失时该做什么之前，它没有该类型的任何成员。
++       从不缺失的接收者是编译错误。
++   entry #let   可能缺失的值存在时，函数对它处理的结果
++       函数的参数要写明其类型，即该值存在时的外来类型。
++       结果本身也可能缺失。
++   entry #lay   函数对可能缺失的值处理的结果，或在它缺失时的另一个值
++   entry #await   外来 promise 兑现后的值，作为外来值持有
++       它只能写在平台能够等待的地方，在 JavaScript 中即 `promise` 块，
++       而不是块内的函数。
++   entry #map   一个 promise，给出函数对另一个 promise 兑现后的值处理的结果
++       即 JavaScript 的 `then`：函数本身产生 promise 时，
++       结果是那个 promise 兑现后的值的 promise。
++   entry #recover   一个 promise，给出另一个 promise 兑现后的值，或函数对其失败处理的结果
+
+@ 0 3 0 155a1fd4fc3a09bc173813f080b43306
++   entry #writable   字段是否可以赋值：不是 `readonly` 的 WebIDL 属性
++   entry #optional   末尾有多少个参数可以省略
++   entry #alternatives   重载成员的其他签名
+
+@ 0 1 0 0aacf57a4bda61ea184ddeaa2c1dbe86
++ entry .Constructible   记录外来值由 Scala 值经其类型的构造器构造而来
+
+% 1 1 0 1504c3cc0b632e04093e99086b716639
+
+@ 0 5 0 02d7e7001046ba8d0d146cd13e9bdf70
++       `Cue is Constructible in Browser of "Event" by Text` 说明，
++       `Cue` 作为一个新的 `Event` 交给浏览器，它由一个 `Text` 构造。
++       在形参需要该外来类型的地方，值以这一构造传递，
++       该构造依据定义所声明的构造器进行检查。
++       而在形参需要的是操作数本身的类型的地方，值以其操作数传递。
+
+% 2 1 0 0d5c0090fc4ddcc2170bdddbf2c78603
+
+% 3 1 0 0455d4ee55da2a42039218cf6ce00a86
+
+% 0 1 0 0f44b125dfff97020c4167d04503d532
+
+% 0 1 0 1417a84c7be727b81f5c231702651f1d
+
+% 0 1 0 1ad86e331aef86aa0dd83c9c8ba7bfbd
+
+% 0 1 0 0c1730e50ab68331032b05b6cde6e4cd
+
+% 1 1 0 037f37c3254cc70a16f206419ca76e07
+
+@ 0 2 0 10796aef47301e2707f69a598dfdc13d
++       拥有符合该形参的 `Interoperable` 实例的值会直接传递，
++       只有在不符合时才进行构造。
+
+% 1 1 0 0635dedf619958031418842487bbcb2d
+
+@ 0 3 0 1612f5455cfb526503d6fff8c540ae8e
++   entry .apply   `Constructible(_.name)`：由给出值的操作数的函数创建的实例
++   entry #Self   该实例所针对的 Scala 类型
++   entry #operand   构造外来值所用的东西
+
+@ 0 18 0 05c5dbdc84b3fdf11598678b39ea3598
++   entry .update   `Foreign#updateDynamic` 背后的宏
++   entry .narrowed   `Foreign#narrow` 背后的宏
++   entry .presence   `Foreign#present` 和 `Foreign#absent` 背后的宏
++   entry .otherwise   `Foreign#or` 背后的宏
++   entry .bound   `Foreign#let` 背后的宏
++   entry .laid   `Foreign#lay` 背后的宏
++   entry .await   `Foreign#await` 背后的宏
++   entry .chained   `Foreign#map` 和 `Foreign#recover` 背后的宏
++   entry .held   `Foreign.hold` 背后的宏
++   entry .recalled   `Foreign.recall` 背后的宏
++   entry .constructed   新外来值（例如 `Browser.Event(…)`）背后的宏
++   entry .statics   以外来类型名称命名的对象（例如 `Browser.URL`）背后的宏
++   entry .async   `promise` 块背后的宏
++   entry .ancestors   每个外来类型所继承的类型，按名称
++   entry .callbacks   定义所声明的每个回调类型的签名
++   entry .constructors   每个声明了构造器的外来类型的构造器
++   entry .records   每个字典类型的必需成员
++   entry .exposure   每个外来类型公开于其中的全局作用域
+
+@ 0 31 0 12c3a4959d70f0431e711df9a6b19b79
++   entry .apply   将载体值包装为 `Js`
++   entry .as   以其载体类型取出被包装的值：`js.as[String]`
++       `Js` 上的扩展；它是未经检查的类型转换，因此载体必须是编解码器指明的那一个。
++   entry .s8Encodable   `S8` 以 `Byte` 跨越
++   entry .s8Decodable   从 `Byte` 读取的 `S8`
++   entry .s16Encodable   `S16` 以 `Short` 跨越
++   entry .s16Decodable   从 `Short` 读取的 `S16`
++   entry .s32Encodable   `S32` 以 `Int` 跨越
++   entry .s32Decodable   从 `Int` 读取的 `S32`
++   entry .u8Encodable   `U8` 按位以 `Byte` 跨越
++   entry .u8Decodable   从 `Byte` 的位读取的 `U8`
++   entry .u16Encodable   `U16` 按位以 `Short` 跨越
++   entry .u16Decodable   从 `Short` 的位读取的 `U16`
++   entry .u32Encodable   `U32` 按位以 `Int` 跨越
++   entry .u32Decodable   从 `Int` 的位读取的 `U32`
++   entry .intEncodable   `Int` 以自身跨越
++   entry .intDecodable   按自身读取的 `Int`
++   entry .doubleEncodable   `Double` 以自身跨越
++   entry .doubleDecodable   按自身读取的 `Double`
++   entry .boolEncodable   `Boolean` 以自身跨越
++   entry .boolDecodable   按自身读取的 `Boolean`
++   entry .textEncodable   `Text` 以 `String` 跨越
++   entry .textDecodable   从 `String` 读取的 `Text`
++   entry .unitDecodable   从任何东西读取的 `Unit`：为其效果而执行的调用的结果
++   entry .foreignEncodable   `Foreign` 以它持有的 JavaScript 值跨越
++   entry .foreignDecodable   按 JavaScript 值本身读取的 `Foreign`
++   entry .optionalEncodable   `Optional` 以其值跨越，为 `Unset` 时以 `null` 跨越
++   entry .optionalDecodable   从可能为 `null` 或 `undefined` 的值读取的 `Optional`
++   entry .urlEncodable   地址以其文本跨越
++   entry .urlDecodable   从 JavaScript 值（例如 `URL`）的文本读取的地址
++   entry #value   被包装的载体值，无类型

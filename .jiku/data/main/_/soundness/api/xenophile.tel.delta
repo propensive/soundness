@@ -1,0 +1,114 @@
+jiku 2 release
+
+@ 0 1 0 02ffb7f49b5e9c14108fdb7912d5c676
++       `Interoperable`, `Constructible`, `Materializer` and `call`. Platform-neutral: it compiles for the JVM,
+
+@ 0 1 0 1b275dc3ea33c937168dd77cac339fb6
++       An `enum` of seven cases. `Reference(name)` is a root, the named foreign type or value.
+
+@ 1 0 0 0f2dd2acd3768c33084d19ff79bb6515
++       `Construct(name, arguments)` is a new value of the named foreign type, and
++       `Record(names, values)` a dictionary of named values. What is done with a value which
++       may be absent is a `Select` whose owner is `Optional`.
+
+@ 1 0 0 1d0b4723d708cc351330759ed86b1677
++   entry .perform   makes a navigation for its effect, where it is written
++       With `hold` and `recall`, written by the compiler of a quoted script for a navigation
++       which is a statement or is bound to a name; not for direct use.
++   entry .hold   makes a navigation once, as a foreign value which holds what it yielded
++   entry .recall   a held foreign value, as the foreign type of the navigation which made it
+
+@ 1 0 0 0913b1c72b1b97ac0bff9f4d3620ada6
++   entry #updateDynamic   `foreign.member = value`: assigns to an attribute of a foreign value
++       Unlike a navigation, which is made when it is called, an assignment is made at once. The
++       member must be an attribute the definitions do not make read-only, and the value is
++       checked against its type, as an argument is.
++   entry #narrow   `foreign.narrow["HTMLElement"]`: the value as a more particular type it may be
++       The type must be one of the alternatives of the receiver's type, or one which inherits
++       from one of them. Nothing checks that the value is of that type when the program runs.
++       A value which may be absent may be absent still.
++   entry #present   whether a value which may be absent is present, as a foreign boolean
++   entry #absent   whether a value which may be absent is absent, as a foreign boolean
++   entry #or   a value which may be absent, or another in its place
++       A value whose type the definitions make nullable has the topic `Optional[…]` of the
++       type it is when present, and no members of that type until `or`, `let` or `lay` says
++       what is done when it is absent. A receiver which is never absent is a compile error.
++   entry #let   what a function makes of a value which may be absent, where it is present
++       The function's parameter is written with its type, the foreign type of the value when
++       it is present. The result may be absent itself.
++   entry #lay   what a function makes of a value which may be absent, or another value where it is absent
++   entry #await   what a foreign promise settles as, held as a foreign value
++       It may be written only where the platform can wait, which in JavaScript is a `promise`
++       block, and not a function within one.
++   entry #map   a promise of what a function makes of the value a promise settles as
++       JavaScript's `then`: where the function yields a promise itself, the result is a
++       promise of what that one settles as.
++   entry #recover   a promise of the value a promise settles as, or of what a function makes of its failure
+
+@ 1 0 0 17c5dc30689b69b713affe34b87db312
++   entry #writable   whether a field may be assigned to: a WebIDL attribute which is not `readonly`
++   entry #optional   how many of the last parameters may be left out
++   entry #alternatives   the other signatures of an overloaded member
+
+@ 2 0 0 1a1f12e1f755a5440e2c12f88cfbde82
++ entry .Constructible   records that a foreign value is made of a Scala value, by its type's constructor
++   detail
++       `Cue is Constructible in Browser of "Event" by Text` says that a `Cue` is given to the
++       browser as a new `Event`, constructed from a `Text`. Where a parameter wants the foreign
++       type, the value is passed as the construction, which is checked against the
++       constructor the definitions declare. Where a parameter wants what the operand is
++       instead, the value is passed as its operand.
++
++       ```scala
++       import soundness.*
++
++       case class Cue(name: Text)
++
++       given (Cue is Constructible in Browser of "Event" by Text) = Constructible(_.name)
++
++       Javascript.serialize(window.dispatchEvent(Cue(t"exit")).expr)
++       // t"window.dispatchEvent(new Event('exit'))"
++       ```
++
++       A value which has an `Interoperable` instance that fits the parameter is passed
++       directly, and is constructed only where that does not fit.
++   refer xenophile.Interoperable
++   entry .apply   `Constructible(_.name)`: an instance from the function which gives a value's operand
++   entry #Self   the Scala type the instance is about
++   entry #operand   what the foreign value is constructed from
++
+
+@ 1 0 0 130a7e7d984860461ae78799495f515c
++   entry .update   the macro behind `Foreign#updateDynamic`
++   entry .narrowed   the macro behind `Foreign#narrow`
++   entry .presence   the macro behind `Foreign#present` and `Foreign#absent`
++   entry .otherwise   the macro behind `Foreign#or`
++   entry .bound   the macro behind `Foreign#let`
++   entry .laid   the macro behind `Foreign#lay`
++   entry .await   the macro behind `Foreign#await`
++   entry .chained   the macro behind `Foreign#map` and `Foreign#recover`
++   entry .held   the macro behind `Foreign.hold`
++   entry .recalled   the macro behind `Foreign.recall`
++   entry .constructed   the macro behind a new foreign value, such as `Browser.Event(…)`
++   entry .statics   the macro behind the object of a foreign type's name, such as `Browser.URL`
++   entry .async   the macro behind a `promise` block
++   entry .ancestors   the types each foreign type inherits from, by name
++   entry .callbacks   the signature of each callback type the definitions declare
++   entry .constructors   the constructor of each foreign type which declares one
++   entry .records   the required members of each dictionary type
++   entry .exposure   the global scopes each foreign type is exposed in
+
+@ 7 0 0 00f3f70581b6d9221396d0982e8fe669
++   entry .intEncodable   `Int` crosses as itself
++   entry .intDecodable   an `Int` read as itself
++   entry .doubleEncodable   `Double` crosses as itself
++   entry .doubleDecodable   a `Double` read as itself
+
+@ 3 0 0 0b17409504412f0f06a83c5c8b1dd13b
++   entry .unitDecodable   a `Unit` read from anything: the result of a call made for its effect
++   entry .foreignEncodable   a `Foreign` crosses as the JavaScript value it holds
++   entry .foreignDecodable   a `Foreign` read as the JavaScript value itself
++   entry .optionalEncodable   an `Optional` crosses as its value, or as `null` where it is `Unset`
++   entry .optionalDecodable   an `Optional` read from a value which may be `null` or `undefined`
++   entry .urlEncodable   an address crosses as its text
++   entry .urlDecodable   an address read from the text of a JavaScript value, such as a `URL`

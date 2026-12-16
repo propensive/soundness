@@ -1,10 +1,11 @@
 jiku 2 language
 
-@ 0 13 0 0bc343617f00a4b71d2aa94b38dd63f9
-+     **Koleksi.** `List`, `Sequence`, `Set`, `Map`, `Ledger`, dan `Array` adalah alias
-+     *opaque* dari struktur pustaka standar — linked list, `Vector`, hash set, hash map,
-+     `VectorMap` yang berurutan menurut penyisipan, dan array JVM — yang tidak
-+     memakan biaya untuk dibungkus dan tidak memaparkan satu pun anggota stdlib. `Chain` adalah
+@ 0 14 0 174808779811ba6b01f006c531c1b920
++     **Koleksi.** `List`, `Sequence`, `Set`, `Map`, `Ledger`, dan `Array` adalah tipe
++     *opaque* yang tidak memaparkan satu pun anggota stdlib. Sebuah `Sequence` adalah `Vector`
++     milik pustaka standar di baliknya dan sebuah `Array` adalah array JVM, yang tidak memakan
++     biaya untuk dibungkus; sebuah `List` adalah linked list dari sel-sel milik Proscenium
++     sendiri, dan `Set`, `Map`, serta `Ledger` adalah tabel miliknya sendiri. `Chain` adalah
 +     urutan malas milik Proscenium sendiri, yang tipenya menyatakan apa yang disimpan oleh bagiannya
 +     yang belum dievaluasi. Objek
 +     pendampingnya memuat konstruksi (`apply`, `empty`, `from`, `fill`, `tabulate`, `range`),
@@ -15,6 +16,25 @@ jiku 2 language
 +     menggantikan kosakata parsial: `head` mengembalikan `Optional` kecuali receiver terbukti
 +     `Populated`, dan operasi yang biayanya tidak sesuai dengan namanya (`size` sebuah `List`,
 +     atau sebuah `Chain`) digerbangi di balik impor bernama dari `dysasymptotics`.
+
+% 0 1 0 10c4cb6b8ca60b7d1fcba4dfd903500b
+
+@ 0 10 0 09e57e5d24c7d72c105c4a047aee1398
++     Dengan sengaja tidak ada konversi implisit antara koleksi opaque dan bentuk stdlib-nya ke
++     arah mana pun: konversi juga berlaku saat seleksi anggota dan akan diam-diam memulihkan
++     seluruh API parsial. Menyeberang ke API stdlib atau Java ditulis sebagai `xs.stdlib` —
++     penanda yang mudah di-grep untuk setiap sambungan, yang menyalin sebuah `List` dan
++     merupakan tampilan dari sebuah `Set`, `Map`, atau `Ledger` — dan kembali
++     dengan `from` milik objek pendamping atau `.to(List)`. Splice varargs, `f(xs*)`, bekerja
++     langsung pada koleksi opaque, melalui given `Spreadable` di samping setiap koleksi. Jangan
++     gunakan `stdlib` untuk menghindari gerbang biaya: `xs.stdlib.length` menyembunyikan tepat
++     biaya yang ingin diakui oleh `dysasymptotics.linearSize`; bukalah gerbang dengan komentar
++     yang menjelaskan mengapa biayanya dapat diterima, atau ubah strukturnya.
+
+@ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
++     Pustaka ini adalah satu set sumber, `proscenium.core`, tanpa dependensi, yang dikompilasi
++     untuk JVM, Scala.js, dan Scala Native. Di setiap platform, koleksinya adalah struktur
++     yang sama di baliknya; `Array` adalah array native platform.
 
 @ 0 60 0 034ebc3e3e72bfe60c1a10c88b532e2a
 +   entry .thaw   salinan eksklusif dari array apa pun yang dapat dibaca, kebalikan dari `freeze`
@@ -80,6 +100,64 @@ jiku 2 language
 +   entry .arrayIsSpreadable   memungkinkan array beku di-splice ke varargs: `f(array*)`
 +       Given `Spreadable` (sebuah `scala.Spreadable`, dari kompiler proscala) yang membuat
 +       `f(array*)` bekerja pada `Array[element]^{}` tanpa melintas lewat `stdlib`.
+
+@ 0 1 0 09382cf4fac5d5a60b180d798c26a7ed
++ entry .List   list berantai yang imutabel, tersusun dari sel-sel milik Proscenium sendiri
+
+@ 0 7 0 14df35eb01c456290ebf3bdc8bd0d687
++       `List[element]` adalah koleksi pekerja keras: murah untuk ditambah di depan dan untuk
++       ditelusuri, linear untuk diindeks atau dihitung. Ia adalah list berantai dari sel-sel
++       milik Proscenium sendiri, dan bukan koleksi pustaka standar: tidak satu pun anggota
++       stdlib terlihat padanya, pola stdlib tidak cocok dengannya, dan cast di antara keduanya
++       gagal. API-nya adalah kosakata berbasis typeclass dari
++       pustaka-pustaka di atas (`map`, `filter`, `bind`, `fold`, `each`, `head`, `at`, `sort`, …),
++       yang bersifat total. Objek pendampingnya memuat konstruksi, dukungan pola, jembatan
++       `stdlib`, dan pengangkatan makro.
+
+@ 0 6 0 1424972b5660966d136e08c474023ddc
++       Melintas ke stdlib dilakukan dengan `list.stdlib`, yang menyalin list tersebut, atau
++       `list.view`, yang tidak menyalinnya; dan
++       kembali dengan `List.from` atau `.to(List)` pada koleksi stdlib apa pun (melalui
++       `.factory`); tidak ada konversi implisit ke arah mana pun. Splice varargs `f(list*)`
++       bekerja secara langsung. Operasi primitif objek pendamping (`.size`, `.head`, `.at`,
++       `.map`, …) adalah metode biasa untuk dipanggil oleh instans typeclass di atas; di lokasi
++       pemanggilan biasa, kosakata ekstensilah yang digunakan.
+
+@ 0 33 0 0e34f0e4c2eca198012e923e596402a1
++   entry .apply   `List(a, b, c)`: list berisi argumen-argumennya, diberi brand `Populated` hingga dua belas
++       Satu overload beraritas tetap untuk setiap aritas dari satu hingga dua belas mengembalikan
++       `List[element] & Populated`; bentuk varargs, yang dicapai oleh splice `Seq` atau lebih
++       dari dua belas elemen, mengembalikan `List[element]` biasa. Aritas tetap itu ada karena
++       overload `(head, tail*)` ambigu dengan `(elements*)`, dan makro akan menjadi pencarian
++       implisit di bawah variabel tipe yang masih hidup.
++   entry .empty   list kosong, bertipe: `List.empty[Int]`
++   entry .from   list yang disalin dari `IterableOnce` apa pun
++       `List.from(elements)` adalah jalan kembali dari stdlib: ia menyalin koleksi atau iterator
++       stdlib ke dalam `List`. Sebuah `view` dari suatu list mengembalikan list yang
++       ditampilkannya, tanpa disalin.
++   entry .fill   `List.fill(n)(element)`: `n` evaluasi dari `element`
++   entry .tabulate   `List.tabulate(n)(index => …)`: `n` elemen yang dihitung berdasarkan indeks
++   entry .range   `List.range(start, end)`: bilangan bulat dari `start` hingga `end`, eksklusif
++   entry .unapplySeq   `case List(a, b)`: dukungan pola
++   entry .stdlib   elemen-elemennya sebagai `scala.collection.immutable.List`, yang merupakan salinan
++       Jembatan yang mudah di-grep ke API stdlib atau Java yang menerima `List`. Inilah
++       satu-satunya cara mencapai permukaan stdlib yang parsial, dan setiap penggunaannya
++       adalah sambungan yang terlihat; ia tidak boleh dipakai untuk melewati gerbang biaya
++       (`xs.stdlib.length` untuk `size` yang digerbangi).
++   entry .view   list tersebut sebagai `scala.collection.immutable.LinearSeq`, tanpa penyalinan
++       Tampilan hanya-baca yang dibuat dalam waktu konstan, untuk kode yang hanya menelusuri
++       sebuah urutan: codec mengodekan list melaluinya, dan `f(list*)` menyebarkannya.
++   entry .gathering   sebuah `Factory` stdlib yang membangun `List`
++       Yang di-summon oleh kode yang membangun koleksi melalui `scala.collection.Factory`,
++       seperti yang dilakukan kode hasil generasi sebuah codec untuk field berupa `List`.
++   entry .factory   `.to(List)` pada koleksi stdlib membangun sebuah `List`
++       Sebuah `Conversion` dari `List.type` milik objek pendamping ke `Factory` stdlib, agar
++       `scalaSeq.to(List)` bekerja. Ia hanya didefinisikan pada tipe objek pendamping, sehingga
++       tidak dapat mengekspos anggota dari nilai `List`.
++   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`: list yang diberi brand dapat dibandingkan dengan list biasa
++       `CanEqual` dicari di objek pendamping dari tipe-tipe yang dibandingkan, dan brand
++       `Populated` tidak menyumbangkan apa pun, sehingga kesamaan itu berada di sini;
++       `.populatedEqualityReversed` adalah urutan sebaliknya.
 
 @ 0 21 0 161cf7f3dda1de5210497258e315c2a1
 +   entry .size   panjangnya, melalui penelusuran: primitif untuk `Countable`

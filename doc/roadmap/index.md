@@ -102,8 +102,12 @@ Total foundations:
 column  Item
 column  Goal
 column  Horizon
-row  `core-1`  sorted and ordered collections of the platform's own  near
-row  `core-3`  no library imports the Scala collections directly  near to mid
+row  `core-7`  an indexed sequence of the platform's own, with a mutable form that is frozen without a copy  near
+row  `core-1`  sorted collections of the platform's own  near
+row  `core-8`  queues, bit sets, and tables keyed by identity or held weakly  near to mid
+row  `core-9`  one cell shares any mutable collection between threads, and no concurrent collection of the standard libraries is used  near to mid
+row  `core-10`  no collection is slower than the standard one it replaces  near to mid
+row  `core-3`  no library uses a Scala or Java collection, except at a boundary  near to mid
 row  `core-4`  an index into a collection cannot be out of range  mid
 row  `core-5`  nothing shaped by Java appears in a trace, a value or a type name  mid to long
 row  `core-6`  an audit proves that no exported operation is partial  long
@@ -257,7 +261,7 @@ establish it.
 ```tabular
 column  Condition
 column  Items
-row  No library imports the Scala collections directly  `core-3`
+row  No library uses a collection of the Scala or Java standard libraries, except at a boundary, and none of the platform's own is slower than the one it replaces  `core-3`, `core-10`
 row  No escape from capture or separation checking remains in any library  `safety-4`
 row  The table of platforms is enforced by the build, every exclusion in it has a reason, and an Android application is built and signed with each release  `plat-2`, `plat-3`
 row  The inventory of names to reconsider is empty  `api-5`

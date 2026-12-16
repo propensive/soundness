@@ -3,12 +3,54 @@ jiku 2 release
 @ 0 1 0 135eb507fe4c99461c906052ce727446
 +     **The collections.** `List`, `Sequence`, `Set`, `Map`, `Ledger` and `Array`
 
-@ 0 2 0 1c663a9f8294ca750aef1e152c93fce3
-+     a hash set, a hash map, an insertion-ordered `VectorMap` and a JVM array
-+     — which cost nothing to wrap and expose none of the stdlib's members. `Chain` is a lazy
+@ 0 3 0 12284f538374d6320e3aa5036394a805
++     are *opaque* types which expose none of the stdlib's members. A `Sequence` is the
++     standard library's `Vector` underneath and an `Array` a JVM array, which cost nothing to
++     wrap; a `List` is a linked list of Proscenium's own cells, and a `Set`, a `Map` and a
++     `Ledger` are tables of its own. `Chain` is a lazy
 +     sequence of Proscenium's own, whose type says what its unevaluated part retains. Their companions
 
+@ 0 1 0 0802df5c05f9f51b19c9f8c33028e8de
++     numbers.stdlib                               // a copy: scala.collection.immutable.List(3, 1, 2)
+
+@ 0 1 0 0a3db0a26bcc45d506c6d51437b31e8b
++     `xs.stdlib` — a greppable marker of every seam, which copies a `List` and is a view of a
++     `Set`, a `Map` or a `Ledger` — and back with the
+
+@ 0 1 0 1b7fc9687e32d4720c41f8c86d32a60b
++     structures underneath; `Array` is the platform's native array.
+
 @ 0 6 0 09947e255445841214d4a3b066e75881
+
+@ 0 1 0 09d18963e11a4ecf1e478817d822bb13
++ entry .List   an immutable linked list, made of cells of Proscenium's own
+
+@ 0 3 0 0d054e8d15e308131143645d497d5b07
++       linear to index or to count. It is a linked list of Proscenium's own cells, and not a
++       standard-library collection: none of the stdlib's members are visible on it, a
++       stdlib pattern does not match it, and a cast between the two fails. Its API is the typeclass-driven vocabulary of the
+
+@ 0 3 0 109ea44cfb85cbd61f27f9483fbe82a8
++       Crossing to the stdlib is `list.stdlib`, which copies the list, or `list.view`, which
++       does not; and back is `List.from` or `.to(List)` on any stdlib collection (through
++       `.factory`); there is no implicit conversion in either direction. A varargs splice `f(list*)` works directly. The
+
+@ 0 2 0 1fc58f4a1bb9083b007030ab44b68361
++       or iterator into a `List`. A `view` of a list gives back the list it is a view of,
++       without copying.
+
+@ 0 3 0 0efcbc187b28f81a0fb2505263dcfb27
++   entry .stdlib   the elements as a `scala.collection.immutable.List`, which is a copy
++       The greppable bridge to a stdlib or Java API which takes a `List`. It is the one way
++       to reach the partial stdlib surface, and every use is a visible seam; it should not be
+
+@ 1 0 0 136e9c138c0b101f171a7c368307bf1b
++   entry .view   the list as a `scala.collection.immutable.LinearSeq`, with no copy
++       A read-only view made in constant time, for code which only walks a sequence: a codec
++       encodes a list through it, and `f(list*)` spreads one.
++   entry .gathering   a stdlib `Factory` which builds a `List`
++       What code which builds a collection through a `scala.collection.Factory` summons, as
++       a codec's generated code does for a field which is a `List`.
 
 @ 0 9 0 081eff683e95ec860600e3e8b017ca71
 

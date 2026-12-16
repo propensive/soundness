@@ -1,10 +1,11 @@
 jiku 2 language
 
-@ 0 13 0 0bc343617f00a4b71d2aa94b38dd63f9
+@ 0 14 0 174808779811ba6b01f006c531c1b920
 +     **Koleksiyonlar.** `List`, `Sequence`, `Set`, `Map`, `Ledger` ve `Array`,
-+     standart kütüphanenin yapılarının *opak* takma adlarıdır — bağlı liste, `Vector`,
-+     karma küme, karma eşlem, ekleme sırasını koruyan `VectorMap` ve JVM dizisi —
-+     sarmalanmaları hiçbir maliyet getirmez ve stdlib'in hiçbir üyesini açığa çıkarmazlar. `Chain`, Proscenium'un kendi
++     stdlib'in hiçbir üyesini açığa çıkarmayan *opak* türlerdir. Bir `Sequence`'ın altında
++     standart kütüphanenin `Vector`'ü, bir `Array`'in altında ise bir JVM dizisi bulunur; bunların
++     sarmalanmaları hiçbir maliyet getirmez. Bir `List`, Proscenium'un kendi hücrelerinden oluşan bir bağlı listedir;
++     `Set`, `Map` ve `Ledger` ise onun kendi tablolarıdır. `Chain`, Proscenium'un kendi
 +     tembel dizisidir; türü, değerlendirilmemiş kısmının neyi tuttuğunu söyler. Companion nesneleri
 +     oluşturmayı (`apply`, `empty`, `from`, `fill`, `tabulate`, `range`), örüntü
 +     desteğini, makro yükseltmesini ve grep ile bulunabilen `stdlib` köprüsünü barındırır; diğer her işlem —
@@ -14,6 +15,25 @@ jiku 2 language
 +     tam bir sözcük dağarcığı alır: alıcının `Populated` olduğu kanıtlanmadıkça `head` bir `Optional`
 +     döndürür ve maliyeti adıyla çelişen işlemler (bir `List`'in `size`'ı, bir
 +     `Chain`'inki) `dysasymptotics`'ten adıyla yapılan bir içe aktarmanın arkasına kapatılmıştır.
+
+% 0 1 0 10c4cb6b8ca60b7d1fcba4dfd903500b
+
+@ 0 10 0 09e57e5d24c7d72c105c4a047aee1398
++     Opak bir koleksiyon ile stdlib biçimi arasında hiçbir yönde bilinçli olarak örtük
++     dönüşüm yoktur: bir dönüşüm üye seçiminde de uygulanır ve kısmi API'nin tamamını sessizce
++     geri getirirdi. Bir stdlib ya da Java API'sine geçiş `xs.stdlib` olarak yazılır — her dikiş
++     yerinin grep ile bulunabilen bir işaretçisidir; bir `List`'i kopyalar, bir `Set`'in, bir `Map`'in
++     ya da bir `Ledger`'ın ise bir görünümüdür — ve geri dönüş
++     companion nesnesinin `from`'u ya da `.to(List)` ile yapılır. Bir varargs aktarımı, `f(xs*)`, opak bir
++     koleksiyon üzerinde doğrudan, her koleksiyonun yanındaki `Spreadable` given'ları sayesinde çalışır. Bir maliyet
++     kapısından kaçmak için `stdlib` kullanılmamalıdır: `xs.stdlib.length`, tam da
++     `dysasymptotics.linearSize`'ın kabul etmek için var olduğu maliyeti gizler; kapıyı, maliyetin neden
++     kabul edilebilir olduğunu söyleyen bir yorumla açın ya da kodu yeniden yapılandırın.
+
+@ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
++     Kütüphane, bağımlılığı olmayan tek bir kaynak kümesidir, `proscenium.core`; JVM,
++     Scala.js ve Scala Native için derlenir. Her platformda koleksiyonların altında aynı
++     yapılar bulunur; `Array`, platformun yerel dizisidir.
 
 @ 0 60 0 034ebc3e3e72bfe60c1a10c88b532e2a
 +   entry .thaw   okunabilir herhangi bir dizinin dışlayıcı kopyası, `freeze`'in tersi
@@ -76,6 +96,62 @@ jiku 2 language
 +   entry .arrayIsSpreadable   dondurulmuş bir dizinin varargs içine aktarılmasını sağlar: `f(array*)`
 +       `f(array*)`'ın bir `Array[element]^{}` üzerinde `stdlib` geçişi olmadan çalışmasını sağlayan
 +       `Spreadable` given'ı (proscala derleyicisinden gelen bir `scala.Spreadable`).
+
+@ 0 1 0 09382cf4fac5d5a60b180d798c26a7ed
++ entry .List   Proscenium'un kendi hücrelerinden oluşan değişmez bir bağlı liste
+
+@ 0 7 0 14df35eb01c456290ebf3bdc8bd0d687
++       `List[element]`, iş gören koleksiyondur: başına eklemek ve üzerinde dolaşmak ucuz,
++       indekslemek ya da saymak ise doğrusal maliyetlidir. Bu tür, Proscenium'un kendi hücrelerinden oluşan
++       bir bağlı listedir ve bir standart kütüphane koleksiyonu değildir: stdlib'in
++       üyelerinin hiçbiri üzerinde görünmez, bir stdlib örüntüsü onunla eşleşmez ve ikisi arasındaki bir tür
++       dönüştürmesi (cast) başarısız olur. API'si yukarıdaki kütüphanelerin tür sınıfı güdümlü
++       sözcük dağarcığıdır (`map`, `filter`, `bind`, `fold`, `each`, `head`, `at`, `sort`, …)
++       ve bu dağarcık tamdır. Companion nesnesi oluşturmayı, örüntü desteğini, `stdlib`
++       köprüsünü ve makro yükseltmesini barındırır.
+
+@ 0 6 0 1424972b5660966d136e08c474023ddc
++       stdlib'e geçiş, listeyi kopyalayan `list.stdlib` ya da kopyalamayan `list.view`'dur; geri dönüş ise herhangi bir stdlib koleksiyonunda `List.from`
++       ya da `.to(List)` ile yapılır (`.factory` aracılığıyla); hiçbir yönde örtük
++       dönüşüm yoktur. Bir varargs aktarımı `f(list*)` doğrudan çalışır. Companion nesnesinin
++       ilkel işlemleri (`.size`, `.head`, `.at`, `.map`, …), yukarıdaki tür sınıfı örneklerinin çağırması için düz
++       metotlardır; sıradan bir çağrı noktasında kullanılması gereken
++       genişletme sözcük dağarcığıdır.
+
+@ 0 33 0 0e34f0e4c2eca198012e923e596402a1
++   entry .apply   `List(a, b, c)`: argümanlarından oluşan bir liste, on ikiye kadar `Populated` ile damgalı
++       Birden on ikiye kadar her argüman sayısı için bir sabit sayılı aşırı yükleme `List[element] &
++       Populated` döndürür; bir `Seq` aktarımının ya da on ikiden fazla öğenin ulaştığı varargs biçimi
++       düz bir `List[element]` döndürür. Sabit argüman sayıları vardır, çünkü bir
++       `(head, tail*)` aşırı yüklemesi `(elements*)` ile belirsizdir ve bir makro, canlı tür değişkenleri altında
++       örtük bir arama olurdu.
++   entry .empty   türü belirtilmiş boş liste: `List.empty[Int]`
++   entry .from   herhangi bir `IterableOnce`'tan kopyalanmış bir liste
++       `List.from(elements)`, stdlib'den geri dönüş yoludur: bir stdlib koleksiyonunu
++       ya da yineleyicisini bir `List`'e kopyalar. Bir listenin `view`'u, görünümü olduğu listeyi
++       kopyalamadan geri verir.
++   entry .fill   `List.fill(n)(element)`: `element`'in `n` kez değerlendirilmesi
++   entry .tabulate   `List.tabulate(n)(index => …)`: indekse göre hesaplanan `n` öğe
++   entry .range   `List.range(start, end)`: `start`'tan `end`'e kadar (hariç) tamsayılar
++   entry .unapplySeq   `case List(a, b)`: örüntü desteği
++   entry .stdlib   bir `scala.collection.immutable.List` olarak öğeler; bu bir kopyadır
++       Bir `List` alan bir stdlib ya da Java API'sine grep ile bulunabilen köprü. Kısmi
++       stdlib yüzeyine ulaşmanın tek yoludur ve her kullanımı görünür bir dikiş yeridir; bir maliyet kapısını
++       atlatmak için kullanılmamalıdır (kapılı bir `size` yerine `xs.stdlib.length`).
++   entry .view   kopyasız olarak bir `scala.collection.immutable.LinearSeq` biçiminde liste
++       Yalnızca bir dizi üzerinde dolaşan kod için sabit zamanda oluşturulan salt okunur bir görünüm: bir codec
++       bir listeyi onun aracılığıyla kodlar ve `f(list*)` bir listeyi onun aracılığıyla aktarır.
++   entry .gathering   bir `List` oluşturan bir stdlib `Factory`'si
++       Bir koleksiyonu bir `scala.collection.Factory` aracılığıyla oluşturan kodun çağırdığı (summon) şey; bir
++       codec'in üretilen kodunun `List` olan bir alan için yaptığı gibi.
++   entry .factory   bir stdlib koleksiyonunda `.to(List)` bir `List` oluşturur
++       Companion nesnesinin türü `List.type`'tan bir stdlib `Factory`'sine bir `Conversion`; böylece
++       `scalaSeq.to(List)` çalışır. Yalnızca companion nesnesinin türünde tanımlıdır, bu yüzden
++       `List` değerlerinin üyelerini açığa çıkaramaz.
++   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`: damgalı bir liste düz bir listeyle karşılaştırılabilir
++       `CanEqual`, karşılaştırılan türlerin companion nesnelerinde aranır ve `Populated`
++       damgası hiçbir katkı sağlamaz, bu yüzden eşitlik burada yer alır; `.populatedEqualityReversed`
++       diğer sıradır.
 
 @ 0 21 0 161cf7f3dda1de5210497258e315c2a1
 +   entry .size   dolaşarak bulunan uzunluk: `Countable` için bir ilkel

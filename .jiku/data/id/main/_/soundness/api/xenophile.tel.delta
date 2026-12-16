@@ -1,0 +1,195 @@
+jiku 2 language
+
+@ 0 25 0 1bf6d35afde3510c1766efb67ee52b4f
++       `Interoperable`, `Constructible`, `Materializer`, dan `call`. Netral platform: dikompilasi untuk JVM,
++       Scala.js, dan Scala Native, dan tidak bergantung pada ekosistem maupun backend apa pun
++       (keduanya dicapai secara reflektif pada waktu kompilasi, melalui nama-nama yang dicatat
++       sebuah `Ecosystem`).
++     - `xenophile.cffi` — front end C: ekosistem `Native` dengan penanda `Interoperable`-nya,
++       parser dan dialek `CHeader`, serta `Address`, pointer mentah yang opaque. Netral
++       platform.
++     - `xenophile.native` — backend JVM untuk C: `PanamaInvoke`, serta `ForeignLibrary`
++       (pemuatan pustaka dan resolusi simbol) dan `ForeignBuffer` (memori asing yang dikelola
++       secara manual) yang didukung Panama.
++     - `xenophile.scalanative` — `NativeInvoke`, backend Scala Native untuk C, dengan kembaran
++       Scala Native dari `ForeignLibrary` dan `ForeignBuffer` yang menyajikan permukaan yang sama
++       di atas `dlopen`/`dlsym` dan `malloc`. Sebuah build bergantung pada `xenophile.native`
++       *atau* `xenophile.scalanative`, tidak pernah keduanya; ekosistem C menamai keduanya dan
++       `call` memakai yang mana pun yang ditemukannya.
++     - `xenophile.wit` dan `xenophile.wasm` — ekosistem `Wit` dan `WitDialect`, serta backend
++       Wasm: `WasmInvoke`, bentuk marshalling `Wasm` dengan codec-codecnya, dan `Wasm.Handle`,
++       `Wasm.Case`, `Wasm.Variant`, dan `Wasm.Error` untuk resource, variant, dan result WIT.
++     - `xenophile.typescript`, `xenophile.webidl`, dan `xenophile.js` — ekosistem `Typescript`
++       dan `WebIdl` dengan dialek-dialeknya, serta `JsInvoke` dengan bentuk `Js`, backend
++       Scala.js yang dipakai bersama oleh keduanya.
++     - `xenophile.kotlin` — ekosistem `Kotlin`, yang `KotlinDialect`-nya membaca deklarasi dari
++       classfile di classpath kompilasi alih-alih dari berkas, `KotlinInvoke`, dan `Facade` yang
++       membungkus nilai Kotlin atau Java yang hidup sehingga `make[kotlin.text.Regex](t"[0-9]+")`
++       dinavigasi dengan pemanggilan JVM langsung yang bertipe statis: `companion`, `singleton`,
++       dan `enumEntry` menjangkau jenis-jenis deklarasi Kotlin lainnya.
+
+@ 0 27 0 0fd8b152707bd8f910830b991eacad16
++       menyematkannya sehingga konversi argumen dapat me-resolve ekosistemnya.
++   entry .make   membungkus sebuah `Expression` sebagai `Foreign`, tanpa penghalusan
++       `Foreign.make(expression)` adalah konstruktor polos yang di-splice oleh makro; tipe hasilnya
++       adalah `Foreign` tanpa penghalusan, sehingga konstruktor ini ditujukan bagi kode yang
++       membangun ekspresi sendiri alih-alih bernavigasi.
++   entry .completions   anggota-anggota tipe asing sebuah receiver, untuk mesin pelengkapan
++       Dipanggil secara reflektif melalui `prophesy.Completable`: diberi `TypeRepr` receiver dan
++       prefiks yang telah diketik sejauh ini, metode ini membaca `Topic`, `Origin` dan `Locus`
++       dari penghalusan, mengurai definisi di locus itu, dan mendaftar setiap anggota sebagai term
++       atau metode dengan signature-nya (`(string): Play`) ditampilkan secara simbolis. Receiver
++       dengan topik majemuk, atau yang akarnya tidak mencatat `Locus`, tidak menawarkan apa pun.
++   entry .converter   nilai Scala dengan instans `Interoperable` dikonversi menjadi literal `Foreign`
++       `Conversion[value, Foreign of Topic from Ecosystem]` yang memungkinkan `t"hello"` diberikan
++       di tempat yang mengharapkan `Foreign from Typescript` bertopik `string`, atau sebuah
++       `Wasm.Handle of "tcp-socket"` diikat sebagai `Foreign of "tcp-socket" from Wit` lalu
++       dinavigasi. Nilai itu dibawa apa adanya di dalam `Foreign.Expression.Literal`, dan tipe
++       asingnya adalah `Topic` milik instans. Penyematan ekosistem ke `Origin` receiver di
++       `#applyDynamic` itulah yang memungkinkan konversi ini menginferensi parameter tipenya,
++       sehingga literal `String` `"…"` polos tidak dapat dikonversi di tempat `Text` dapat: instans
++       C dan WIT ditujukan untuk `Text`.
++   entry .Expression   AST yang dibangun navigasi: referensi, pemilihan, aplikasi, indeks, literal
++       Sebuah `enum` dengan tujuh case. `Reference(name)` adalah akar, tipe atau nilai asing yang
++       dinamai. `Select(target, member, owner)` adalah pemilihan anggota, yang mencatat tipe asing
++       `owner` tempat anggota itu dipilih, yang dipakai oleh backend yang memerlukan tata letak
++       tipe tersebut (evaluator C) dan diabaikan oleh backend yang mendeskripsikan dirinya sendiri.
++       `Apply(target, arguments)` adalah aplikasi fungsi; `Index(target, index)` akses berindeks
++       ke dalam nilai bertipe array; dan `Literal(value)` operand Scala yang dibawa apa adanya,
++       sebagaimana dibuat oleh `.converter`.
+
+@ 0 3 0 00f4b00505f39e341d769fcdd35f97ec
++       `Construct(name, arguments)` adalah nilai baru dari tipe asing yang dinamai, dan
++       `Record(names, values)` sebuah dictionary berisi nilai-nilai bernama. Apa yang dilakukan
++       terhadap nilai yang mungkin tidak ada adalah sebuah `Select` yang owner-nya adalah `Optional`.
+
+@ 0 7 0 1ef7b40b83554cbb024d41a06c9ee1b8
++       Daftar argumen case `Apply` adalah `List` dari pustaka standar, bukan milik Soundness.
++   entry .perform   melakukan sebuah navigasi demi efeknya, di tempat ia ditulis
++       Bersama `hold` dan `recall`, ditulis oleh kompiler skrip yang dikutip untuk navigasi
++       yang berupa pernyataan atau diikat ke sebuah nama; bukan untuk digunakan secara langsung.
++   entry .hold   melakukan sebuah navigasi sekali, sebagai nilai asing yang memegang apa yang dihasilkannya
++   entry .recall   nilai asing yang dipegang, dengan tipe asing navigasi yang membuatnya
++   entry .Type   tipe asing sebagaimana dilaporkan dialek: bernama, union, atau aplikasi generik
+
+@ 0 25 0 1dc00415b1df710a177e8850fc8149c1
++   entry #updateDynamic   `foreign.member = value`: menugaskan ke sebuah atribut nilai asing
++       Tidak seperti navigasi, yang dilakukan ketika dipanggil, penugasan dilakukan seketika.
++       Anggota itu harus berupa atribut yang tidak dijadikan read-only oleh definisi, dan nilainya
++       diperiksa terhadap tipe atribut itu, seperti halnya argumen.
++   entry #narrow   `foreign.narrow["HTMLElement"]`: nilai itu sebagai tipe lebih khusus yang mungkin merupakan tipenya
++       Tipe itu harus salah satu alternatif dari tipe receiver, atau tipe yang mewarisi salah
++       satunya. Tidak ada yang memeriksa bahwa nilai itu bertipe demikian ketika program berjalan.
++       Nilai yang mungkin tidak ada tetap mungkin tidak ada.
++   entry #present   apakah nilai yang mungkin tidak ada itu ada, sebagai boolean asing
++   entry #absent   apakah nilai yang mungkin tidak ada itu tidak ada, sebagai boolean asing
++   entry #or   nilai yang mungkin tidak ada, atau nilai lain sebagai gantinya
++       Nilai yang tipenya dijadikan nullable oleh definisi memiliki topik `Optional[…]` dari
++       tipenya ketika ada, dan tidak memiliki anggota tipe itu sampai `or`, `let`, atau `lay`
++       menyatakan apa yang dilakukan ketika nilai itu tidak ada. Receiver yang tidak pernah tidak ada merupakan galat kompilasi.
++   entry #let   apa yang dibuat sebuah fungsi dari nilai yang mungkin tidak ada, ketika nilai itu ada
++       Parameter fungsi itu ditulis beserta tipenya, yaitu tipe asing nilai tersebut ketika
++       nilai itu ada. Hasilnya sendiri mungkin tidak ada.
++   entry #lay   apa yang dibuat sebuah fungsi dari nilai yang mungkin tidak ada, atau nilai lain ketika nilai itu tidak ada
++   entry #await   nilai penyelesaian sebuah promise asing, dipegang sebagai nilai asing
++       Hanya boleh ditulis di tempat platform dapat menunggu, yang dalam JavaScript adalah blok
++       `promise`, dan bukan fungsi di dalam blok itu.
++   entry #map   promise atas apa yang dibuat sebuah fungsi dari nilai penyelesaian sebuah promise
++       `then` milik JavaScript: bila fungsi itu sendiri menghasilkan promise, hasilnya adalah
++       promise atas nilai penyelesaian promise tersebut.
++   entry #recover   promise atas nilai penyelesaian sebuah promise, atau atas apa yang dibuat sebuah fungsi dari kegagalannya
+
+@ 0 3 0 155a1fd4fc3a09bc173813f080b43306
++   entry #writable   apakah sebuah field dapat ditugasi: atribut WebIDL yang tidak `readonly`
++   entry #optional   berapa banyak parameter terakhir yang boleh ditinggalkan
++   entry #alternatives   signature-signature lain dari anggota yang di-overload
+
+@ 0 1 0 0aacf57a4bda61ea184ddeaa2c1dbe86
++ entry .Constructible   mencatat bahwa sebuah nilai asing dibuat dari nilai Scala, oleh konstruktor tipenya
+
+% 1 1 0 1504c3cc0b632e04093e99086b716639
+
+@ 0 5 0 02d7e7001046ba8d0d146cd13e9bdf70
++       `Cue is Constructible in Browser of "Event" by Text` menyatakan bahwa sebuah `Cue` diberikan
++       kepada peramban sebagai `Event` baru, yang dikonstruksi dari sebuah `Text`. Di tempat
++       parameter menginginkan tipe asing itu, nilai tersebut diberikan sebagai konstruksinya, yang
++       diperiksa terhadap konstruktor yang dideklarasikan definisi. Di tempat parameter justru
++       menginginkan tipe operand-nya, nilai tersebut diberikan sebagai operand-nya.
+
+% 2 1 0 0d5c0090fc4ddcc2170bdddbf2c78603
+
+% 3 1 0 0455d4ee55da2a42039218cf6ce00a86
+
+% 0 1 0 0f44b125dfff97020c4167d04503d532
+
+% 0 1 0 1417a84c7be727b81f5c231702651f1d
+
+% 0 1 0 1ad86e331aef86aa0dd83c9c8ba7bfbd
+
+% 0 1 0 0c1730e50ab68331032b05b6cde6e4cd
+
+% 1 1 0 037f37c3254cc70a16f206419ca76e07
+
+@ 0 2 0 10796aef47301e2707f69a598dfdc13d
++       Nilai yang memiliki instans `Interoperable` yang cocok dengan parameter diberikan secara
++       langsung, dan hanya dikonstruksi bila instans itu tidak cocok.
+
+% 1 1 0 0635dedf619958031418842487bbcb2d
+
+@ 0 3 0 1612f5455cfb526503d6fff8c540ae8e
++   entry .apply   `Constructible(_.name)`: instans dari fungsi yang memberikan operand sebuah nilai
++   entry #Self   tipe Scala yang menjadi pokok instans ini
++   entry #operand   asal konstruksi nilai asing itu
+
+@ 0 18 0 05c5dbdc84b3fdf11598678b39ea3598
++   entry .update   makro di balik `Foreign#updateDynamic`
++   entry .narrowed   makro di balik `Foreign#narrow`
++   entry .presence   makro di balik `Foreign#present` dan `Foreign#absent`
++   entry .otherwise   makro di balik `Foreign#or`
++   entry .bound   makro di balik `Foreign#let`
++   entry .laid   makro di balik `Foreign#lay`
++   entry .await   makro di balik `Foreign#await`
++   entry .chained   makro di balik `Foreign#map` dan `Foreign#recover`
++   entry .held   makro di balik `Foreign.hold`
++   entry .recalled   makro di balik `Foreign.recall`
++   entry .constructed   makro di balik nilai asing baru, seperti `Browser.Event(…)`
++   entry .statics   makro di balik objek dari nama sebuah tipe asing, seperti `Browser.URL`
++   entry .async   makro di balik blok `promise`
++   entry .ancestors   tipe-tipe yang diwarisi setiap tipe asing, menurut nama
++   entry .callbacks   signature setiap tipe callback yang dideklarasikan definisi
++   entry .constructors   konstruktor setiap tipe asing yang mendeklarasikannya
++   entry .records   anggota-anggota wajib setiap tipe dictionary
++   entry .exposure   cakupan-cakupan global tempat setiap tipe asing diekspos
+
+@ 0 31 0 12c3a4959d70f0431e711df9a6b19b79
++   entry .apply   membungkus nilai pembawa sebagai `Js`
++   entry .as   nilai yang dibungkus pada tipe pembawanya: `js.as[String]`
++       Ekstensi pada `Js`; cast yang tidak diperiksa, sehingga pembawanya harus yang dinamai oleh codec.
++   entry .s8Encodable   `S8` melintas sebagai `Byte`
++   entry .s8Decodable   `S8` yang dibaca dari `Byte`
++   entry .s16Encodable   `S16` melintas sebagai `Short`
++   entry .s16Decodable   `S16` yang dibaca dari `Short`
++   entry .s32Encodable   `S32` melintas sebagai `Int`
++   entry .s32Decodable   `S32` yang dibaca dari `Int`
++   entry .u8Encodable   `U8` melintas sebagai `Byte`, menurut bit-bitnya
++   entry .u8Decodable   `U8` yang dibaca dari bit-bit sebuah `Byte`
++   entry .u16Encodable   `U16` melintas sebagai `Short`, menurut bit-bitnya
++   entry .u16Decodable   `U16` yang dibaca dari bit-bit sebuah `Short`
++   entry .u32Encodable   `U32` melintas sebagai `Int`, menurut bit-bitnya
++   entry .u32Decodable   `U32` yang dibaca dari bit-bit sebuah `Int`
++   entry .intEncodable   `Int` melintas sebagai dirinya sendiri
++   entry .intDecodable   `Int` yang dibaca sebagai dirinya sendiri
++   entry .doubleEncodable   `Double` melintas sebagai dirinya sendiri
++   entry .doubleDecodable   `Double` yang dibaca sebagai dirinya sendiri
++   entry .boolEncodable   `Boolean` melintas sebagai dirinya sendiri
++   entry .boolDecodable   `Boolean` yang dibaca sebagai dirinya sendiri
++   entry .textEncodable   `Text` melintas sebagai `String`
++   entry .textDecodable   `Text` yang dibaca dari `String`
++   entry .unitDecodable   `Unit` yang dibaca dari apa pun: hasil pemanggilan yang dilakukan demi efeknya
++   entry .foreignEncodable   `Foreign` melintas sebagai nilai JavaScript yang dipegangnya
++   entry .foreignDecodable   `Foreign` yang dibaca sebagai nilai JavaScript itu sendiri
++   entry .optionalEncodable   `Optional` melintas sebagai nilainya, atau sebagai `null` bila ia `Unset`
++   entry .optionalDecodable   `Optional` yang dibaca dari nilai yang mungkin `null` atau `undefined`
++   entry .urlEncodable   sebuah alamat melintas sebagai teksnya
++   entry .urlDecodable   sebuah alamat yang dibaca dari teks sebuah nilai JavaScript, seperti `URL`
++   entry #value   nilai pembawa yang dibungkus, tanpa tipe

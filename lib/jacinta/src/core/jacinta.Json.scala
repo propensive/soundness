@@ -221,7 +221,7 @@ trait Json2 extends Json3:
   =>  ( field: => (element is Json.Field)^ )
   =>  list[element] is Json.Field =
     Universal.cast[list[element] is Json.Field]:
-      Json.Field(Json.Parsable.iterable[scala.collection.immutable.List, element](field))
+      Json.Field(Json.Parsable.iterable[List, element](field))
 
   given fieldSet: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Json.Error],
@@ -3246,7 +3246,7 @@ object Json extends Json1, Dynamic:
   =>  ( parsable: => (element is Json.Parsable)^ )
   =>  list[element] is Json.Parsable =
     Universal.cast[list[element] is Json.Parsable]:
-      Json.Parsable.iterable[scala.collection.immutable.List, element](parsable)
+      Json.Parsable.iterable[List, element](parsable)
 
   given setParsable: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Json.Error],
@@ -3428,7 +3428,7 @@ object Json extends Json1, Dynamic:
   =>  ( decodable: => (element is Json.Decodable)^ )
   =>  list[element] is Json.Decodable =
     Universal.cast[list[element] is Json.Decodable]:
-      array[scala.collection.immutable.List, element]
+      arrayOf[List, element]
 
   given setDecodable: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Json.Error],

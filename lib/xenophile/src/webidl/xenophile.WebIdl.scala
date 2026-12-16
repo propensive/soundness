@@ -86,16 +86,16 @@ object WebIdl:
     Interoperable[Map[key, value], WebIdl, ("record" over (keyTopic, valueTopic))]()
 
   // WebIDL `null` (produced by reading a nullable `T?` as `T | null`) is the absent `Optional`.
-  given nullable: (Unset.type is Interoperable in WebIdl of "null") =
-    Interoperable[Unset.type, WebIdl, "null"]()
+  given nullable: (Unset.type is Interoperable in WebIdl of Unset) =
+    Interoperable[Unset.type, WebIdl, Unset]()
 
   // A WebIDL nullable `T?` (read as `T | null`) corresponds to a Scala `Optional`. The `Mandatable`
   // constraint identifies the mandatory type `inner`, so the instance applies only to genuine
   // optionals and never competes with `inner`'s instance.
   given optional: [inner <: value, value >: Unset.type: Mandatable to inner, topic]
   =>  ( inner is Interoperable in WebIdl of topic )
-  =>  ( value is Interoperable in WebIdl of (topic | "null") ) =
-    Interoperable[value, WebIdl, (topic | "null")]()
+  =>  ( value is Interoperable in WebIdl of Optional[topic] ) =
+    Interoperable[value, WebIdl, Optional[topic]]()
 
   // WebIdlDefinition → WebIdl.Definition
   // The declaration model of a WebIDL fragment, as `webidl/1` atomizes it (`webidl.md`). Unlike
@@ -389,11 +389,16 @@ object WebIdl:
 
     // A default's *value* is behaviour rather than contract; its existence is what folds. The
     // value forms are WebIDL's own: a literal, `null`, `[]`, `{}`.
+    // What follows the point of a number which has one, such as `0.0`, is passed over.
+    private def fraction(tokens: SList[String]): SList[String] = tokens match
+      case "." :: _ :: rest => rest
+      case _                => tokens
+
     private def skipDefault(tokens: SList[String]): (Boolean, SList[String]) = tokens match
       case "=" :: "[" :: "]" :: rest => (true, rest)
       case "=" :: "{" :: "}" :: rest => (true, rest)
-      case "=" :: "-" :: _ :: rest   => (true, rest)
-      case "=" :: _ :: rest          => (true, rest)
+      case "=" :: "-" :: _ :: rest   => (true, fraction(rest))
+      case "=" :: _ :: rest          => (true, fraction(rest))
       case _                         => (false, tokens)
 
     // --- members --------------------------------------------------------------------------------

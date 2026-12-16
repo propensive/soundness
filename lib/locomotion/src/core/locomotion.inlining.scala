@@ -271,7 +271,8 @@ object inlining:
       case Type.Applied(constructor, element) =>
         if isFrozenArray(tpe) then Some(Type.Applied(Type[scala.Array], element))
         else if alike(constructor, Type[proscenium.List[Any]])
-        then Some(Type.Applied(Type[scala.collection.immutable.List], element))
+        // A `List` is made of cells of its own, with a `Factory` of its own, as a `Set` is.
+        then Some(Type.Applied(constructor, element))
         // A `Set` is a table of its own, with a `Factory` of its own: it stands for itself.
         else if alike(constructor, Type[proscenium.Set[Any]])
         then Some(Type.Applied(constructor, element))

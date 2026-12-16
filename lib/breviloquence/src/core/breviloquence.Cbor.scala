@@ -1372,7 +1372,7 @@ object Cbor extends Cbor1, Dynamic:
   =>  ( decodable: => (element is Decodable in Cbor)^ )
   =>  ( (list[element] is Decodable in Cbor)^{tactic, decodable} ) =
     Universal.cast[(list[element] is Decodable in Cbor)^{tactic, decodable}]:
-      collectionDecodable[scala.collection.immutable.List, element]
+      collectionDecodableOf[List, element]
 
   given setDecodable: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Cbor.Error] )

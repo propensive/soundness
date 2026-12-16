@@ -244,7 +244,7 @@ object internal:
                       term.underlying.position )
 
               ' {
-                  Universal.cast[Iterable[t]]($value).iterator
+                  proscenium.Traversal.iterable[t]($value).iterator
                   . map: item => Yaml.unseal($encodable.encode(item))
                   . to(Iterable)
                 }

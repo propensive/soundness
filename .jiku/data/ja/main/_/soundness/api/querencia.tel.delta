@@ -1,0 +1,248 @@
+jiku 2 language
+
+% 0 1 0 10010ee03f5b42cf1595bd57243a780e
+
+% 0 2 0 0931149f36c8d8d8067e4c31cfef37d9
+
+% 0 2 0 16307cfdfe3c5c2b12f4f9f312d1bc4e
+
+@ 0 8 0 17b2f189abe885ab075c63167a583bcd
++     WebIDL のインターフェースが宣言していないメンバーや、外部の型システムに対応するもののない引数は、コンパイルエラーになる。
++     仕組みは外部インターフェースのための xenophile の汎用のものである。querencia が提供するのは、`Browser` エコシステム、ブラウザ自身の定義（DOM、HTML、Fetch、URL、Service Workers の仕様の WebIDL であり、クラスパス上の `/querencia/web.idl` として同梱されている）、Scala の値から WebIDL の型への変換、グローバル、そして JavaScript の描画器である。
++     given はすべて `Browser` のコンパニオンにあり、それは型が `Browser` に言及するところではどこでも暗黙のスコープに入るので、DOM をナビゲートするにもハンドラを使うにも、何も import する必要がない。
+
+@ 0 4 0 0b052a2244e9e60f0e33c4e6b1c40261
++     このライブラリのソースセットは JVM と Scala.js のための `querencia.core` ただ一つである（Scala Native は対象外である。これが土台とする HTML のライブラリが、実行時にクラスパスのリソースを読み込むからである）。
++     すべては `soundness` のアンブレラにエクスポートされ、そこで `document`、`window`、`worker`、`promise` はトップレベルの名前としてエクスポートされる。
+
+@ 0 6 0 14fd64b841e58f030c581f692ed5746b
++     スクリプト全体は、クォートされた Scala のブロックとして書かれ、`Javascript.script` が、
++     周囲のコードがコンパイルされる間に、それを Scala.js でコンパイルする。
++     その中では、ナビゲーションは書かれた場所で実行されるコードであり、Scala の関数はコールバックであり、
++     `promise` と `await()` はブラウザのプロミスを待ち、`Browser.Event(…)` は新しい値を作り、
++     名前付きタプルは辞書である。`Javascript.worker` は、グローバルが `worker` であるサービスワーカーに対して
++     同じことをする。
+
+@ 0 3 0 0a2aa4ccf0062f4106f18f88a754fc47
++     JVM だけを対象とするコンポーネント `querencia.pwa` には `Pwa` がある。
++     プログレッシブウェブアプリケーションのマニフェスト、アイコン、サービスワーカー、登録スクリプトであり、
++     一つの値で定義され、一つのメソッドで提供される。
+
+% 0 1 0 15f084ea97f499ee0cb6da6c1cb32ab5
+
+@ 0 6 0 098356ed38243e2e093f3e683b91faab
++       `Browser` は xenophile の `Ecosystem` であり、その文法は `WebIdlDialect`、そのインターフェースの定義は同梱の `/querencia/web.idl` から読み込まれるブラウザのものである。
++       `Foreign of "HTMLElement" from Browser` 型の値は、WebIDL のインターフェースが `HTMLElement` である DOM オブジェクトへの参照である。
++       そのメンバーを選択すると、宣言された型のさらなる外部の値が得られる。継承は平坦化されるので、`HTMLElement` は `Element` と `Node` が宣言するものも提供する。
+
+% 0 2 0 028163981d81e6821b6a4fd45281d18f
+
+@ 0 3 0 19fd2184f5ca3efc0e2b717630d6485f
++       `getElementById` の結果のように、WebIDL が null 許容と宣言する結果は、
++       トピック `Optional["Element"]` を持つ。それは、存在しないときに何をするかを `or`、`let`、`lay` が
++       述べるまで、`Element` のメンバーを持たない。
+
+@ 0 4 0 11f9accb0dcb97931af6aba409971544
++       `Browser` を型の名前に適用すると、JavaScript の `new` がするように、その型の新しい値が作られる。
++       `Browser.Event(t"exit", (bubbles = true))` は `new Event('exit', {'bubbles': true})` であり、
++       `Event` が宣言するコンストラクターに照らして検査される。名前だけを選択すると、
++       その型の静的メンバーを持つオブジェクトが得られる。`Browser.URL.canParse(t"/lear")` である。
+
+@ 0 6 0 1d9d483e6db31ec50f95e23b7ee0c1a3
++       Scala の値が引数として渡せるのは、`Interoperable in Browser` インスタンスがその外部の型を与える場合だけである。
++       サイズ付きの数値 `S8`–`S64`、`U8`–`U64`、`F32`、`F64` は同じ幅の WebIDL の型として、`Int` は `long` として、`Double` は `double` として、`Boolean`、文字列としての `Text`、`sequence` としての `List`、null 許容の型としての `Optional`（`Unset` は `null` として渡る）がそうである。
++       `Constructible in Browser` インスタンスを持つ値は、それから作られる外部の値として渡される。
+
+@ 0 50 0 1121edb08dff611d1b86f5f2225186e3
++   entry .worker   サービスワーカーのグローバル。外部の `ServiceWorkerGlobalScope` である
++       JavaScript の識別子 `self` として描画される。
++       `document` と `window` がページ向けにコンパイルされたクォートの中でだけ見つかるように、これは `Javascript.worker` でコンパイルされたクォートの中でだけ見つかる。WebIDL はそれぞれのインターフェースがどこで公開されるかを述べており、別の場所のためのスクリプトの中でのグローバルへの言及はコンパイルエラーになる。
++       `soundness` パッケージにトップレベルの名前としてエクスポートされる。
++   entry .promise   ブロックの値のプロミス。ブロックの中では他のプロミスを待つことができる
++       ただちに呼び出される JavaScript の `async` 関数である。ブロックは、`await()` で待つ最初のプロミスまで実行され、結果はその最後の値の外部の `Promise` である。
++       `await()` はブロックの中に書けるが、その中に書かれた関数の中には書けない。
++       `soundness` パッケージにトップレベルの名前としてエクスポートされる。
++
++       ```scala
++       promise:
++         val response = window.fetch(t"/hamlet").await()
++         val words: Text = response.text().await().call()
++         window.alert(words)
++       ```
++   entry .applyDynamic   `Browser.Event(t"exit")`：型のコンストラクターによって作られる、新しい外部の値
++       引数は、メソッドの引数と同じように、その型が宣言するコンストラクターに照らして検査される。
++       定義されていない型や、コンストラクターを宣言していない型は、コンパイルエラーになる。
++   entry .selectDynamic   `Browser.URL`：型の名前のオブジェクト。その型の静的メンバーを持つ
++   entry .interface   ブラウザの WebIDL の定義。クラスパス上の `/querencia/web.idl` から読み込まれる
++       ナビゲーションのマクロが、各外部の型のメンバーを見つけるために召喚する `Interface in Browser` である。
++       hellenism を通して querencia 自身の JAR から読み込まれる。
++   entry .scripting   `Foreign from Browser` を HTML のスクリプト属性の値にできるようにする
++       DOM の式を、honeycomb の HTML 要素の `onclick`、`onchange` などのイベントハンドラ属性に対する正しい値にする `Attributive to Whatwg.Scripting` インスタンスであり、ページの表示時に `Javascript.serialize` で描画される。
++       ただのテキストはスクリプトではないので、`Button(onclick = t"…")` はコンパイルされない。
++   entry .s8   `S8` を WebIDL の型 `s8`（`byte`）として渡す
++   entry .s16   `S16` を WebIDL の型 `s16`（`short`）として渡す
++   entry .s32   `S32` を WebIDL の型 `s32`（`long`）として渡す
++   entry .s64   `S64` を WebIDL の型 `s64`（`long long`）として渡す
++   entry .u8   `U8` を WebIDL の型 `u8`（`octet`）として渡す
++   entry .u16   `U16` を WebIDL の型 `u16`（`unsigned short`）として渡す
++   entry .u32   `U32` を WebIDL の型 `u32`（`unsigned long`）として渡す
++   entry .u64   `U64` を WebIDL の型 `u64`（`unsigned long long`）として渡す
++   entry .f32   `F32` を WebIDL の型 `f32`（`float`）として渡す
++   entry .f64   `F64` を WebIDL の型 `f64`（`double`）として渡す
++   entry .int   `Int` を WebIDL の型 `s32`（`long`）として渡す
++   entry .double   `Double` を WebIDL の型 `f64`（`double`）として渡す
++   entry .boolean   `Boolean` を WebIDL の型 `boolean` として渡す
++   entry .string   `Text` を WebIDL の文字列（`DOMString`、`USVString`、`ByteString`）として渡す
++   entry .sequence   相互運用可能な値の `List` を WebIDL の `sequence` として渡す
++   entry .nullable   `Unset` を WebIDL の `null` として渡す
++   entry .optional   相互運用可能な型の `Optional` を null 許容の WebIDL の型として渡す
++       `Optional[T]` は `T?` に対応し、`Unset` は `null` として渡る。
++       このインスタンスは `Mandatable` な形を持つ型にだけ適用されるので、`T` そのものに対するインスタンスと競合することはない。
+
+@ 0 5 0 15de40414591152e01868df08e7541d7
++   entry .url   アドレスを、そのテキストから作られるブラウザの `URL` として渡す
++       `HttpUrl` のような、`Abstractable across Urls to Text` であるどの型に対しても使える
++       `Constructible in Browser of "URL" by Text` インスタンスである。
++       パラメーターが `URL` を求める場所では、アドレスは `new URL('…')` として渡される。
++       ブラウザ自身のメソッドがそうであるように、文字列を求める場所では、そのテキストとして渡される。
+
+@ 0 1 0 0909829a3928256302bdc3191429d679
++ entry .Javascript   JavaScript のプログラム：DOM の式から描画されるか、クォートされた Scala からコンパイルされる
+
+@ 0 3 0 03e6dcfac4c2e2d40eace5ae3ce53ec2
++       `Javascript` の値はスクリプトであり、その `source` のテキストと、それがどう読み込まれるかを述べる `kind` からなる。
++       そのコンパニオンは、querencia のイベントハンドラの背後にある描画器であり、クォートされた Scala をスクリプト全体へコンパイルするコンパイラでもある。
+
+@ 0 4 0 18e7b20980589cb10d9805b1cd1864d5
++   entry .script   クォートされた Scala のブロックを、コンパイル時にクラシックスクリプトへコンパイルする
++       クォートは、周囲のコードがコンパイルされる間に、Scala.js でコンパイルされ、それが使うすべてのものとリンクされるので、
++       スクリプトはコンパイルされたプログラムの定数である。
++       JavaScript 向けにコンパイルまたはリンクできないクォートは、コンパイルエラーになる。
+
+% 2 1 0 194ff8760b9ddbe30b15824273c533f4
+
+% 3 1 0 19d47478e4185f121cf6f61ac2e226a9
+
+% 0 1 0 17e90351e56c0ee51636cda43145ed20
+
+% 0 1 0 1cbe2b43e9d0e7511e7b98c71b094d50
+
+% 1 1 0 026090b20b93209716330da184293168
+
+@ 0 19 0 1034040e57e76b5c118de3513cce6d61
++       クォートは、それ自身の定義と、Scala.js 向けにコンパイルされたライブラリの定義に言及できるが、
++       その外側の値にも、それが書かれているモジュールの定義にも言及できない。
++       値は `embed` でクォートにスプライスされる。コンパイラには、モジュールの依存関係の Scala.js のクラスパスを
++       `-Xmacro-settings:querencia.manifest=…` として渡さなければならない。それがなければ、
++       `script` はコンパイルエラーになる。
++   entry .module   クォートされた Scala のブロックを、コンパイル時に ECMAScript モジュールへコンパイルする
++       `script` と同じであり、モジュールとして読み込まれるスクリプトのためのものである。
++   entry .worker   クォートされた Scala のブロックを、コンパイル時にサービスワーカーのスクリプトへコンパイルする
++       `script` が作るものと同じクラシックスクリプトであり、サービスワーカーが持つものに照らして検査される。
++       グローバルは `worker` であり、`document` と `window` はコンパイルエラーになる。
++   entry .embed   周囲のコードの値を、JavaScript にコンパイルされるクォートにスプライスする
++       クォートの中では `${Javascript.embed(value)}` と書く。値はスクリプトが作られるときにエンコードされ、
++       ブラウザがパースする JSON として、コンパイルされたスクリプトの前に置かれる。
++       スクリプトはそれを、値の `Decodable in Js` インスタンスを通して読む。
++       `Encodable in Js` インスタンスも必要であり、そのようなクォートの外で呼び出されることはない。
++   entry .Kind   スクリプトがどう読み込まれるか：クラシックな `Script` として、または `Module` として
++   entry .media   `Javascript` の値にメディアタイプ `text/javascript` を与える
++       `streamable` とともに、HTTP サーバーがスクリプトを直接レスポンスとして返せるようにする。
++   entry .streamable   スクリプトのソースをテキストとしてストリームする
+
+@ 0 8 0 0d008a158983604f1d8d6be0bc07bf05
++   entry .serialize   `Foreign.Expression` を JavaScript のソーステキストとして描画する
++       `Reference` はその名前として、`Select` は `target.member` として、`Apply` は `target(arguments)` として、`Index` は `target[index]` として、`Construct` は `new Name(arguments)` として、`Record` はオブジェクトリテラルとして、`Literal` は JavaScript として描画される。
++       テキストは単一引用符で囲まれ、バックスラッシュ、引用符、改行はエスケープされるので、出力は HTML 属性の二重引用符の中に入れ子にできる。真偽値は `true` と `false` として、数値はそのまま描画される。
++       存在しないかもしれない値に対して行われることは、`null` の検査として描画される。`or` は `??` として、`present` は `!= null` としてである。
+
+% 0 2 0 1a54a1e0416a4e97019b366f53aa7348
+
+@ 0 4 0 0d55251ab5dbf9f60a22a893f9f86b52
++ entry .embeddings   値を `$name` としてスプライスできるようにする変換のパッケージ
++   entry .scriptEmbedding   値を、`Javascript.embed` がそれから作るはずのスプライスに変換する
++       `import embeddings.scriptEmbedding` があれば、JavaScript にコンパイルされるクォートの中の `$name` は
++       `${Javascript.embed(name)}` である。
+
+@ 0 1 0 10aff533caa0c1391cb74255cedc54d3
++ entry .Pwa   プログレッシブウェブアプリケーション：そのマニフェスト、アイコン、サービスワーカー、登録を一つの値に収める
+
+% 1 1 0 05a59a18a46a43c31eebe3da51924e9a
+
+@ 0 3 0 08e1bfe5b1c46f6e05957b11e7dcdf1e
++       `Pwa` は、アプリケーション自身のページのほかに、ブラウザがそれをインストールしてオフラインで動かすために
++       必要とするすべてを保持し、`#serve` がそれぞれの部分へのリクエストに答える。
++       JVM を対象とするコンポーネント `querencia.pwa` にある。
+
+% 2 1 0 1aa3bbeb38b910e4109e60fc2ac19a4c
+
+% 3 1 0 12b62d2673565f4b097bfbf6d1b402e2
+
+% 0 1 0 1e70c3c86ce90c9c1b9c1262da7a85fb
+
+% 0 1 0 141f1f0d8777b1031bc16caa4d12ac59
+
+% 0 1 0 1870b0ed28aa435411ba8c0ab4905558
+
+% 0 1 0 10851959b5e1c8411bb6d3e9d15028c2
+
+% 0 1 0 0af47444ec37738c17dc69f171b63cae
+
+% 0 1 0 1ef08064f99d0d5d1e3921a733f4046d
+
+% 0 1 0 124b3e356f9a7fa31d3240456f101dfd
+
+% 0 1 0 1092208e649e081812dc7b75ee94f976
+
+% 1 1 0 07581db88b0b019a16ddd13013a7fd36
+
+@ 0 3 0 1c1d5d055b8a429b09ce2dadd31d52a5
++       必須なのは名前だけである。ブラウザは、192 ピクセルの正方形のアイコンと
++       512 ピクセルのアイコンを持つアプリケーションのインストールを、安全なオリジンからだけ提案する。
++       HTTPS または `localhost` である。
+
+% 1 1 0 1c9a5a866429d99909d3192bc43756fc
+
+@ 0 30 0 0524d7b66921546407f9600734ff660a
++   entry .Display   アプリケーションの周りに、ブラウザ自身のインターフェースがどれだけ表示されるか
++       `Fullscreen`、`Standalone`、`MinimalUi`、`Browser` のいずれかであり、マニフェストには
++       `fullscreen`、`standalone`、`minimal-ui`、`browser` と書かれる。
++     entry .showable   `Display` をマニフェストが書くとおりに表示する
++   entry .manifestPath   マニフェストが提供される場所：`/manifest.webmanifest`
++   entry .workerPath   サービスワーカーが提供される場所：`/worker.js`
++       ルートである。ワーカーは、それが読み込まれたパスの下にあるページだけを制御するからである。
++   entry .registrationPath   ワーカーを登録するスクリプトが提供される場所：`/register.js`
++   entry .iconPath   アイコンが提供される場所：`/icon-<width>.png`
++   entry #name   アプリケーションの名前
++   entry #short   場所が狭いところのための、より短い名前
++   entry #description   アプリケーションが何のためのものか
++   entry #start   インストールされたアプリケーションが開くページ
++   entry #display   ブラウザのインターフェースがどれだけ表示されるか。指定がなければ `Standalone`
++   entry #theme   アプリケーションの周りのブラウザのインターフェースの色
++   entry #background   アプリケーションの読み込み中に表示される色
++   entry #icons   アプリケーションのアイコン。それぞれ PNG 画像であり、幅で区別される
++   entry #offline   ネットワークがないときに答えるために、ワーカーが保持するページ
++   entry #version   アプリケーションのバージョン：新しいバージョンは新しいキャッシュを持つ
++   entry #manifest   ウェブアプリケーションマニフェスト。ブラウザが読む JSON として
++   entry #registration   サービスワーカーを登録するためにページが実行するスクリプト
++   entry #worker   サービスワーカー
++       インストールされるとき、マニフェスト、アイコン、`#offline` のページを、
++       アプリケーションとそのバージョンにちなんだ名前のキャッシュに保存する。その後は、それぞれのリクエストに
++       キャッシュから答え、キャッシュに答えがなければネットワークから答える。
++   entry #head   アプリケーションに加わるために、ページがその head に含めるもの
++       マニフェストへのリンクと、登録スクリプトである。
++   entry #serve   アプリケーションの一部へのリクエストに答え、それ以外はその引数に任せる
++       マニフェストは `application/manifest+json` として、二つのスクリプトは
++       `text/javascript` として、各アイコンは `image/png` として提供される。
+
+% 2 1 0 14c3fb43a92cc9ef14387281ee579107
+
+% 0 1 0 1ecdcd0df238b7e31084458010c47df0
+
+% 0 1 0 0c4aef453432a46d1dfb372e1fe0c1fd
+
+% 0 1 0 0a07572909161af007ff0641868e21df
+
+% 0 1 0 144b1fb1bc554f5c1d0966999375f6b2
+
+% 1 1 0 06478cf4f0a0fc411d3b757d2d29aca1

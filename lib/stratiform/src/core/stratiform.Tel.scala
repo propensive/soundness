@@ -3489,7 +3489,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   =>  ( parsable: => (element is Tel.Parsable)^ )
   =>  list[element] is Tel.Parsable =
     Universal.cast[list[element] is Tel.Parsable]:
-      Tel.Parsable.iterable[scala.collection.immutable.List, element](parsable)
+      Tel.Parsable.iterable[List, element](parsable)
 
   given setParsable: [set <: Set, element: Discernible]
   =>  ( tactic: Tactic[Tel.Error] )

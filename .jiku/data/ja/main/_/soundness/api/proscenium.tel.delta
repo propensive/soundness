@@ -1,9 +1,21 @@
 jiku 2 language
 
-@ 0 13 0 0bc343617f00a4b71d2aa94b38dd63f9
-+     **コレクション。** `List`、`Sequence`、`Set`、`Map`、`Ledger`、`Array` は、標準ライブラリの構造（連結リスト、`Vector`、ハッシュセット、ハッシュマップ、挿入順の `VectorMap`、JVM の配列）の*不透明*な別名である。包むコストはなく、標準ライブラリのメンバーを一切公開しない。`Chain` は Proscenium 独自の遅延列であり、その型は未評価の部分が何を保持するかを示す。
+@ 0 14 0 174808779811ba6b01f006c531c1b920
++     **コレクション。** `List`、`Sequence`、`Set`、`Map`、`Ledger`、`Array` は*不透明*な型であり、標準ライブラリのメンバーを一切公開しない。`Sequence` の下にあるのは標準ライブラリの `Vector` であり、`Array` の下にあるのは JVM の配列であって、包むコストはない。`List` は Proscenium 独自のセルからなる連結リストであり、`Set`、`Map`、`Ledger` は Proscenium 独自のテーブルである。`Chain` は Proscenium 独自の遅延列であり、その型は未評価の部分が何を保持するかを示す。
 +     そのコンパニオンは、構築（`apply`、`empty`、`from`、`fill`、`tabulate`、`range`）、パターンのサポート、マクロでの持ち上げ、grep で探せる `stdlib` の橋渡しを保持する。それ以外のすべての操作（`map`、`filter`、`fold`、`head`、`at`、`size`、`sort`）は、上位のライブラリ（`murmuration`、`denominative`、`concordance`、`rudiments`）で定義された型クラス駆動の拡張であり、`import soundness.*` で到達する。
 +     部分的な語彙は全域的な語彙に置き換えられている。`head` はレシーバが `Populated` であると証明されていない限り `Optional` を返し、名前に反してコストのかかる操作（`List` や `Chain` の `size`）は、`dysasymptotics` からの名前付きのインポートの背後に制限されている。
+
+% 0 1 0 10c4cb6b8ca60b7d1fcba4dfd903500b
+
+@ 0 10 0 09e57e5d24c7d72c105c4a047aee1398
++     不透明なコレクションとその標準ライブラリの形との間には、どちらの方向にも、意図的に暗黙の変換がない。変換はメンバーの選択にも適用されるので、部分的な API 全体を黙って復活させてしまうからである。
++     標準ライブラリや Java の API へ渡るときは `xs.stdlib` と書く。これはすべての継ぎ目を示す grep で探せるマーカーであり、`List` はコピーし、`Set`、`Map`、`Ledger` についてはビューとなる。戻るときはコンパニオンの `from` か `.to(List)` を使う。
++     可変長引数のスプライス `f(xs*)` は、各コレクションの隣にある `Spreadable` の given を通して、不透明なコレクションに直接使える。
++     コストの制限を避けるために `stdlib` を使ってはならない。`xs.stdlib.length` は、`dysasymptotics.linearSize` が承認するために存在するコストをまさに隠してしまう。コストが許容できる理由を述べるコメントを付けて制限を開くか、構造を変えること。
+
+@ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
++     このライブラリは依存関係のない単一のソースセット `proscenium.core` であり、JVM、Scala.js、Scala Native 向けにコンパイルされる。
++     どのプラットフォームでも、コレクションの下にあるのは同じ構造であり、`Array` はそのプラットフォームのネイティブな配列である。
 
 @ 0 60 0 034ebc3e3e72bfe60c1a10c88b532e2a
 +   entry .thaw   任意の読み取り可能な配列の排他的なコピー。`freeze` の逆
@@ -44,6 +56,44 @@ jiku 2 language
 +       パターンは読むだけで決して書かないので、凍結済み、共有、排他的なレシーバのどれもマッチする。アリティの異なるパターンはマッチに失敗する。
 +   entry .arrayIsSpreadable   凍結済みの配列を可変長引数にスプライスできるようにする：`f(array*)`
 +       `Spreadable` の given（proscala コンパイラの `scala.Spreadable`）であり、`stdlib` を経由せずに `Array[element]^{}` に対して `f(array*)` が使えるようにする。
+
+@ 0 1 0 09382cf4fac5d5a60b180d798c26a7ed
++ entry .List   Proscenium 独自のセルからなる、不変の連結リスト
+
+@ 0 7 0 14df35eb01c456290ebf3bdc8bd0d687
++       `List[element]` は主力のコレクションである。先頭への追加と走査は安価で、インデックス付けと数え上げは線形である。
++       Proscenium 独自のセルからなる連結リストであり、標準ライブラリのコレクションではない。標準ライブラリのメンバーはその上には一切見えず、標準ライブラリのパターンはこれにマッチせず、両者の間のキャストは失敗する。その API は上位のライブラリの型クラス駆動の語彙（`map`、`filter`、`bind`、`fold`、`each`、`head`、`at`、`sort` など）であり、全域的である。
++       コンパニオンは、構築、パターンのサポート、`stdlib` の橋渡し、マクロでの持ち上げを保持する。
+
+@ 0 6 0 1424972b5660966d136e08c474023ddc
++       標準ライブラリへ渡るのは、リストをコピーする `list.stdlib` か、コピーしない `list.view` である。戻るのは、任意の標準ライブラリのコレクション上の `List.from` か `.to(List)`（`.factory` を通して）である。どちらの方向にも暗黙の変換はない。
++       可変長引数のスプライス `f(list*)` は直接使える。
++       コンパニオンのプリミティブな操作（`.size`、`.head`、`.at`、`.map` など）は、上位の型クラスのインスタンスが呼び出すための通常のメソッドであり、通常の呼び出し位置では拡張の語彙を使う。
+
+@ 0 33 0 0e34f0e4c2eca198012e923e596402a1
++   entry .apply   `List(a, b, c)`：引数からなるリスト。十二個までは `Populated` でブランド付けされる
++       一つから十二までの各アリティに一つずつある固定アリティのオーバーロードは `List[element] & Populated` を返す。`Seq` のスプライスや十二個を超える要素が到達する可変長引数の形は、通常の `List[element]` を返す。
++       固定アリティが存在するのは、`(head, tail*)` のオーバーロードは `(elements*)` と曖昧になり、マクロでは生きている型変数のもとでの暗黙の探索になってしまうからである。
++   entry .empty   型付きの空のリスト：`List.empty[Int]`
++   entry .from   任意の `IterableOnce` からコピーしたリスト
++       `List.from(elements)` は標準ライブラリからの戻り道であり、標準ライブラリのコレクションやイテレーターを `List` にコピーする。
++       リストの `view` からは、それがビューとなっている元のリストがコピーなしで返される。
++   entry .fill   `List.fill(n)(element)`：`element` の `n` 回の評価
++   entry .tabulate   `List.tabulate(n)(index => …)`：インデックスから計算した `n` 個の要素
++   entry .range   `List.range(start, end)`：`start` から `end` まで（`end` を含まない）の整数
++   entry .unapplySeq   `case List(a, b)`：パターンのサポート
++   entry .stdlib   要素を `scala.collection.immutable.List` としたもの。これはコピーである
++       `List` を受け取る標準ライブラリや Java の API への、grep で探せる橋渡しである。
++       部分的な標準ライブラリの API に到達する唯一の方法であり、すべての使用が目に見える継ぎ目となる。コストの制限を迂回するために使うべきではない（制限された `size` の代わりの `xs.stdlib.length`）。
++   entry .view   リストを `scala.collection.immutable.LinearSeq` としたもの。コピーはない
++       定数時間で作られる読み取り専用のビューであり、列をたどるだけのコードのためのものである。コーデックはこれを通してリストをエンコードし、`f(list*)` はこれを通してリストを展開する。
++   entry .gathering   `List` を作る標準ライブラリの `Factory`
++       `scala.collection.Factory` を通してコレクションを作るコードが召喚するものであり、コーデックの生成コードが `List` であるフィールドに対して行うのがその例である。
++   entry .factory   標準ライブラリのコレクション上の `.to(List)` が `List` を作る
++       コンパニオン `List.type` から標準ライブラリの `Factory` への `Conversion` であり、`scalaSeq.to(List)` を可能にする。
++       コンパニオンの型の上にだけ定義されているので、`List` の値のメンバーを公開することはない。
++   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`：ブランド付けされたリストは通常のリストと比較できる
++       `CanEqual` は比較される型のコンパニオンで探され、`Populated` のブランドは何も寄与しないので、この等価性はここにある。`.populatedEqualityReversed` は逆の順序である。
 
 @ 0 21 0 161cf7f3dda1de5210497258e315c2a1
 +   entry .size   走査による長さ：`Countable` のためのプリミティブ

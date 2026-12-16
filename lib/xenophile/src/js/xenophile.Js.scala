@@ -34,8 +34,10 @@ package xenophile
 
 import anticipation.*
 import distillate.*
+import fulminate.*
 import hypotenuse.*
 import prepositional.*
+import vacuous.*
 
 // The uniform form of a value marshalled across a JavaScript call boundary — the JS analogue of the
 // `Wasm` form. A single form lets a codec be summoned for any Scala type without knowing its JS
@@ -45,6 +47,58 @@ import prepositional.*
 object Js:
   def apply(value: Any): Js = new Js(value)
   extension (js: Js) def as[carrier]: carrier = Universal.cast[carrier](js.value)
+
+  // The live JavaScript value which a `Foreign` holds, when it is one which a call yielded and
+  // not a navigation.
+  def held(foreign: Foreign): Any = foreign.expr match
+    case Foreign.Expression.Literal(value) =>
+      value
+
+    case _ =>
+      panic(m"the foreign value is a navigation which was never made")
+
+  // Whether a JavaScript value is one which stands for no value: `null`, or `undefined`,
+  // which Scala.js has as the unit value.
+  def missing(value: Any): Boolean = value match
+    case null    => true
+    case _: Unit => true
+    case _       => false
+
+  // The live JavaScript value at a place within the navigation a `Foreign` holds: each step
+  // of the place is the target of the node it is at, for zero, or the argument of that
+  // number, counted from one; an index is argument one, and the values of a record are
+  // numbered as arguments are.
+  def reach(foreign: Foreign, place: Int*): Any =
+    def recur(expression: Foreign.Expression, steps: List[Int]): Any = steps match
+      case step :: rest =>
+        expression match
+          case Foreign.Expression.Select(target, _, _) =>
+            recur(target, rest)
+
+          case Foreign.Expression.Apply(target, arguments) =>
+            recur(if step == 0 then target else arguments(step - 1), rest)
+
+          case Foreign.Expression.Index(target, index) =>
+            recur(if step == 0 then target else index, rest)
+
+          case Foreign.Expression.Construct(_, arguments) =>
+            recur(arguments(step - 1), rest)
+
+          case Foreign.Expression.Record(_, values) =>
+            recur(values(step - 1), rest)
+
+          case _ =>
+            panic(m"the foreign value is not the navigation it was read as")
+
+      case _ =>
+        expression match
+          case Foreign.Expression.Literal(value) =>
+            value
+
+          case _ =>
+            panic(m"the foreign value is a navigation which was never made")
+
+    recur(foreign.expr, place)
 
   // Builds an `Encodable in Js` that also exposes the `Carrier` type the value is passed as.
   private def enc[self, carrier0](lambda: self => carrier0)
@@ -83,10 +137,52 @@ object Js:
   given u16Decodable: ((U16 is Decodable in Js) { type Carrier = Short }) = dec(_.bits.u16)
   given u32Encodable: ((U32 is Encodable in Js) { type Carrier = Int }) = enc(_.bits.s32.int)
   given u32Decodable: ((U32 is Decodable in Js) { type Carrier = Int }) = dec(_.bits.u32)
+  // A call made for its effect yields nothing which is read.
+  given unitDecodable: ((Unit is Decodable in Js) { type Carrier = Any }) = dec(_ => ())
+
+  // A JavaScript value which no Scala type stands for crosses as it is, held by a `Foreign` of
+  // the foreign type the ecosystem's definitions give it.
+  given foreignEncodable: [foreign <: Foreign] => (foreign is Encodable in Js) =
+    enc[foreign, Any](held(_))
+
+  given foreignDecodable: [foreign <: Foreign] => (foreign is Decodable in Js) =
+    dec[foreign, Any]: value =>
+      Universal.cast[foreign](Foreign.make(Foreign.Expression.Literal(value)))
+
+  // A value which may be absent is JavaScript's `null` when it is: `undefined`, which
+  // Scala.js has as the unit value, is read as absent too.
+  given optionalEncodable: [value]
+  =>  ( encodable: value is Encodable in Js )
+  =>  ( Optional[value] is Encodable in Js ) =
+    enc[Optional[value], Any](_.lay(null)(encodable.encoded(_).value))
+
+  given optionalDecodable: [value]
+  =>  ( decodable: value is Decodable in Js )
+  =>  ( Optional[value] is Decodable in Js ) =
+    dec[Optional[value], Any]:
+      case null    => Unset
+      case _: Unit => Unset
+      case value   => decodable.decoded(Js(value))
+
+  given intEncodable: ((Int is Encodable in Js) { type Carrier = Int }) = enc(identity)
+  given intDecodable: ((Int is Decodable in Js) { type Carrier = Int }) = dec(identity)
+  given doubleEncodable: ((Double is Encodable in Js) { type Carrier = Double }) = enc(identity)
+  given doubleDecodable: ((Double is Decodable in Js) { type Carrier = Double }) = dec(identity)
   given boolEncodable: ((Boolean is Encodable in Js) { type Carrier = Boolean }) = enc(identity)
   given boolDecodable: ((Boolean is Decodable in Js) { type Carrier = Boolean }) = dec(identity)
   given textEncodable: ((Text is Encodable in Js) { type Carrier = String }) = enc(_.s)
   given textDecodable: ((Text is Decodable in Js) { type Carrier = String }) = dec(_.tt)
+
+  // An address crosses as its text. It is read from the text JavaScript makes of a value,
+  // which for a `URL` is the address it is of.
+  given urlEncodable: [url: Abstractable across Urls to Text]
+  =>  ( (url is Encodable in Js) { type Carrier = String } ) =
+    enc(_.generic.s)
+
+  given urlDecodable: [url] => (instantiable: url is Instantiable across Urls from Text)
+  =>  ( url is Decodable in Js ) =
+    dec[url, Any]: value =>
+      instantiable(Universal.toString(value).tt)
 
 // A value marshalled to the carrier type it crosses a JavaScript call boundary as.
 final class Js(val value: Any)

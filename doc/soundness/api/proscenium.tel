@@ -16,9 +16,10 @@ detail
     The package has three kinds of content.
 
     **The collections.** `List`, `Sequence`, `Set`, `Map`, `Ledger` and `Array`
-    are *opaque* aliases of the standard library's structures — a linked list, a `Vector`,
-    a hash set, a hash map, an insertion-ordered `VectorMap` and a JVM array
-    — which cost nothing to wrap and expose none of the stdlib's members. `Chain` is a lazy
+    are *opaque* types which expose none of the stdlib's members. A `Sequence` is the
+    standard library's `Vector` underneath and an `Array` a JVM array, which cost nothing to
+    wrap; a `List` is a linked list of Proscenium's own cells, and a `Set`, a `Map` and a
+    `Ledger` are tables of its own. `Chain` is a lazy
     sequence of Proscenium's own, whose type says what its unevaluated part retains. Their companions
     hold construction (`apply`, `empty`, `from`, `fill`, `tabulate`, `range`), pattern
     support, macro lifting, and the greppable `stdlib` bridge; every other operation —
@@ -36,14 +37,15 @@ detail
     numbers.head                                 // 3, total on a populated list
     numbers.map(_*2)                             // List(6, 2, 4)
     Map(t"a" -> 1).at(t"b")                      // Unset
-    numbers.stdlib                               // scala.collection.immutable.List(3, 1, 2)
+    numbers.stdlib                               // a copy: scala.collection.immutable.List(3, 1, 2)
     List.from(scala.collection.immutable.List(1, 2))
     ```
 
     There is deliberately no implicit conversion between an opaque collection and its
     stdlib form in either direction: a conversion applies at member selection too and would
     silently restore the whole partial API. Crossing to a stdlib or Java API is written as
-    `xs.stdlib` — a zero-copy view, and a greppable marker of every seam — and back with the
+    `xs.stdlib` — a greppable marker of every seam, which copies a `List` and is a view of a
+    `Set`, a `Map` or a `Ledger` — and back with the
     companion's `from` or `.to(List)`. A varargs splice, `f(xs*)`, works on an opaque
     collection directly, through the `Spreadable` givens beside each collection. Do not use
     `stdlib` to dodge a cost gate: `xs.stdlib.length` hides exactly the cost
@@ -88,7 +90,7 @@ detail
 
     The library is a single source set, `proscenium.core`, with no dependencies, compiled
     for the JVM, Scala.js and Scala Native. On every platform the collections are the same
-    stdlib structures underneath; `Array` is the platform's native array.
+    structures underneath; `Array` is the platform's native array.
 
 refer proscenium.List
 refer proscenium.Array
@@ -269,12 +271,12 @@ entry .Array   a fixed-size array whose write access is tracked by separation ch
       The `Spreadable` given (a `scala.Spreadable`, from the proscala compiler) which
       makes `f(array*)` work on an `Array[element]^{}` without a `stdlib` crossing.
 
-entry .List   an immutable linked list, as an opaque alias of the stdlib's `List`
+entry .List   an immutable linked list, made of cells of Proscenium's own
   detail
       `List[element]` is the workhorse collection: cheap to prepend to and to traverse,
-      linear to index or to count. It is an opaque alias of
-      `scala.collection.immutable.List`, so it costs nothing, but none of the stdlib's
-      members are visible on it; its API is the typeclass-driven vocabulary of the
+      linear to index or to count. It is a linked list of Proscenium's own cells, and not a
+      standard-library collection: none of the stdlib's members are visible on it, a
+      stdlib pattern does not match it, and a cast between the two fails. Its API is the typeclass-driven vocabulary of the
       libraries above (`map`, `filter`, `bind`, `fold`, `each`, `head`, `at`, `sort`, …),
       which is total. The companion holds construction, pattern support, the `stdlib`
       bridge, and the macro lifting.
@@ -307,9 +309,9 @@ entry .List   an immutable linked list, as an opaque alias of the stdlib's `List
       `import dysasymptotics.linearSize` and `linearAccess` respectively — which say
       something true and should not be dodged through `stdlib`.
 
-      Crossing to the stdlib is `list.stdlib`, a cast with no copy, and back is `List.from`
-      or `.to(List)` on any stdlib collection (through `.factory`); there is no implicit
-      conversion in either direction. A varargs splice `f(list*)` works directly. The
+      Crossing to the stdlib is `list.stdlib`, which copies the list, or `list.view`, which
+      does not; and back is `List.from` or `.to(List)` on any stdlib collection (through
+      `.factory`); there is no implicit conversion in either direction. A varargs splice `f(list*)` works directly. The
       companion's primitive operations (`.size`, `.head`, `.at`, `.map`, …) are plain
       methods for the typeclass instances above to call; at an ordinary call site the
       extension vocabulary is what to use.
@@ -326,16 +328,22 @@ entry .List   an immutable linked list, as an opaque alias of the stdlib's `List
   entry .empty   the empty list, typed: `List.empty[Int]`
   entry .from   a list copied from any `IterableOnce`
       `List.from(elements)` is the way back from the stdlib: it copies a stdlib collection
-      or iterator into a `List`. A `scala.collection.immutable.List` is wrapped without
-      copying.
+      or iterator into a `List`. A `view` of a list gives back the list it is a view of,
+      without copying.
   entry .fill   `List.fill(n)(element)`: `n` evaluations of `element`
   entry .tabulate   `List.tabulate(n)(index => …)`: `n` elements computed by index
   entry .range   `List.range(start, end)`: the integers from `start` up to `end`, exclusive
   entry .unapplySeq   `case List(a, b)`: pattern support
-  entry .stdlib   the underlying `scala.collection.immutable.List`, with no copy
-      The greppable bridge to a stdlib or Java API, as an inline cast. It is the one way to
-      reach the partial stdlib surface, and every use is a visible seam; it should not be
+  entry .stdlib   the elements as a `scala.collection.immutable.List`, which is a copy
+      The greppable bridge to a stdlib or Java API which takes a `List`. It is the one way
+      to reach the partial stdlib surface, and every use is a visible seam; it should not be
       used to bypass a cost gate (`xs.stdlib.length` for a gated `size`).
+  entry .view   the list as a `scala.collection.immutable.LinearSeq`, with no copy
+      A read-only view made in constant time, for code which only walks a sequence: a codec
+      encodes a list through it, and `f(list*)` spreads one.
+  entry .gathering   a stdlib `Factory` which builds a `List`
+      What code which builds a collection through a `scala.collection.Factory` summons, as
+      a codec's generated code does for a field which is a `List`.
   entry .factory   `.to(List)` on a stdlib collection builds a `List`
       A `Conversion` from the companion `List.type` to a stdlib `Factory`, so that
       `scalaSeq.to(List)` works. It is defined on the companion's type only, so it cannot

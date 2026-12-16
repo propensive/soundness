@@ -1,9 +1,16 @@
 jiku 2 language
 
-@ 0 6 0 10f9d68ac3b4c8561c46a17814004f65
-+     **As coleções.** `List`, `Sequence`, `Set`, `Map`, `Ledger` e `Array` são aliases
-+     *opacos* das estruturas da biblioteca padrão — uma lista ligada, um `Vector`, um
-+     conjunto hash, um mapa hash, um `VectorMap` ordenado por inserção e um array da JVM —
-+     que não custam nada para envolver e não expõem nenhum dos membros da stdlib. `Chain` é
+@ 0 7 0 132d18ccbfd8c3a80e8cd6bca9fb1dcc
++     **As coleções.** `List`, `Sequence`, `Set`, `Map`, `Ledger` e `Array` são tipos
++     *opacos* que não expõem nenhum dos membros da stdlib. Uma `Sequence` é, por baixo, o
++     `Vector` da biblioteca padrão, e um `Array` é um array da JVM, que não custam nada para
++     envolver; uma `List` é uma lista ligada de células do próprio Proscenium, e um `Set`, um
++     `Map` e um `Ledger` são tabelas do próprio Proscenium. `Chain` é
 +     uma sequência preguiçosa do próprio Proscenium, cujo tipo diz o que a sua parte não
 +     avaliada retém. Os seus objetos companheiros contêm a construção (`apply`, `empty`, `from`,
+
+@ 0 4 0 00b14bc2edaad9731849761f274ed8f6
++       percorrer, linear para indexar ou contar. É uma lista ligada de células do próprio
++       Proscenium, e não uma coleção da biblioteca padrão: nenhum dos membros da stdlib é
++       visível nela, um padrão da stdlib não corresponde a ela, e um cast entre as duas falha. A
++       sua API é o vocabulário guiado por classes de tipos das
