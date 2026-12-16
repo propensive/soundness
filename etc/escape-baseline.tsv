@@ -528,7 +528,7 @@ lib/stratiform/src/core/stratiform.BintelReader.scala	0	0	0	0	0	0	0	0	2	1	0	0	0	
 lib/stratiform/src/core/stratiform.Positional.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/stratiform/src/core/stratiform.Ratel.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0
 lib/stratiform/src/core/stratiform.Stratiform.scala	0	0	0	0	0	0	0	0	0	0	0	0	0	0	1	0	0	0
-lib/stratiform/src/core/stratiform.Tel.scala	5	0	2	0	3	2	0	0	17	21	4	0	0	0	2	0	0	0
+lib/stratiform/src/core/stratiform.Tel.scala	5	0	2	0	2	2	0	0	17	21	4	0	0	0	2	0	0	0
 lib/stratiform/src/core/stratiform.Tel2.scala	2	0	0	0	0	0	0	0	0	0	2	0	2	0	2	0	0	2
 lib/stratiform/src/core/stratiform.Tel3.scala	2	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0	0
 lib/stratiform/src/core/stratiform.TelMutation.scala	0	0	0	0	0	0	0	0	0	1	0	0	0	0	0	0	0	0

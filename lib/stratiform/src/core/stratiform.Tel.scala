@@ -2275,8 +2275,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     given decodable: (tel: Tactic[Tel.Error], acceptance: Tactic[Error])
     =>  ( (Acceptance is distillate.Decodable in Text)^{tel, acceptance} ) =
       text =>
-        val bytes: Data = Array.unsafeFrozen(text.s.getBytes(StandardCharsets.UTF_8).nn)
-        val parsed: Tel = Tel.parse(bytes)
+        val parsed: Tel = Tel.parse(Tel.utf8(text))
         Acceptance(parsed)
 
     given encodable: Acceptance is anticipation.Encodable in Text = _.encode
@@ -3483,14 +3482,20 @@ object Tel extends Tel2, TelMutation, TelRevision:
         aggregable.aggregate(Chain(utf8(Aggregable.textText.aggregate(source))))
 
       override def accept(stream: (Stream[Text] over Credit)^): result =
-        // The stream crosses to the duct as a neutral reference, as in `loadable`.
-        aggregable.accept:
-          Universal.cast[(Stream[Data] over Credit)^]:
-            Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))
-            . via(hieroglyph.codepages.utf8Codepage)
+        aggregable.accept(utf8(stream))
 
   private[stratiform] def utf8(text: Text): Data =
     Array.unsafeFrozen(text.s.getBytes(StandardCharsets.UTF_8).nn)
+
+  // A stream of text as the UTF-8 which the parser reads, transcoded through the encoder duct
+  // as it arrives. A non-consuming `accept` or `load` crosses to the duct as a neutral
+  // reference.
+  private def utf8(stream: (Stream[Text] over Credit)^)(using buffering: Buffering)
+  :   (Stream[Data] over Credit)^ =
+
+    Universal.cast[(Stream[Data] over Credit)^]:
+      Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))
+      . via(hieroglyph.codepages.utf8Codepage)
 
   given aggregableText
   :   ( tactic: Tactic[Tel.Error], tracking: PositionTracking, buffering: Buffering )
@@ -3754,14 +3759,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // `Tel.Metadata` carrying the document's prologue.
   given loadable: (tactic: Tactic[Tel.Error], buffering: Buffering, tracking: PositionTracking)
   =>  ( (Tel is Loadable by Text)^{tactic} ) = stream =>
-    // The non-consume `load` crosses to the duct as a neutral reference.
-    val bytes =
-      Universal.cast[(zephyrine.Stream[Data] over zephyrine.Credit)^]:
-        Universal.cast[(zephyrine.Stream[Text] over zephyrine.Credit)^]
-          ( Universal.cast[AnyRef](stream) )
-        . via(hieroglyph.codepages.utf8Codepage)
-
-    loaded(parseTracking(streamed(bytes)))
+    loaded(parseTracking(streamed(utf8(stream))))
 
   // The byte form, the parser's own input: parsed as it arrives, with no transcoding.
   given loadableData: (tactic: Tactic[Tel.Error], buffering: Buffering, tracking: PositionTracking)
@@ -8781,10 +8779,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       // `Force` flag asks for a canonicalizing rewrite. TEL text is
       // UTF-8-encoded by specification, independent of any ambient encoder.
       if mode.atoms.has(Write) && (handle.dirty0 || flags.has(Tel.Flag.Force)) then
-        val bytes: Data =
-          Array.unsafeFrozen(handle.current0.show.s.getBytes(StandardCharsets.UTF_8).nn)
-
-        writable.write(value, Stream(bytes))
+        writable.write(value, Stream(Tel.utf8(handle.current0.show)))
 
       outcome
 
