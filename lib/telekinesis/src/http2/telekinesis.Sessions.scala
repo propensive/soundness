@@ -65,8 +65,8 @@ private[telekinesis] object Sessions:
     // framed stream is a capability, crossing the field as an `AnyRef`.
     private var pending: Optional[AnyRef] = Unset
 
-    update def fetch(request: Http.Request)(using Tactic[Connect.Error])
-    :   Http.Response^{this, caps.any} =
+    update def fetch(request: Http.Request^)(using Tactic[Connect.Error])
+    :   Http.Response^{this, request, caps.any} =
 
       import Connect.Error.Reason.*
 
@@ -138,8 +138,8 @@ private[telekinesis] object Sessions:
   // the response is pure and the borrow ends immediately.
   class Multiplexed private[telekinesis] (connection: Http2.Connection^, authority: Text)
   extends Http.Session:
-    update def fetch(request: Http.Request)(using Tactic[Connect.Error])
-    :   Http.Response^{this, caps.any} =
+    update def fetch(request: Http.Request^)(using Tactic[Connect.Error])
+    :   Http.Response^{this, request, caps.any} =
 
       import Connect.Error.Reason.*
 
