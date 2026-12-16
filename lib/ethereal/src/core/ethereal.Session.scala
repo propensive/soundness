@@ -117,6 +117,17 @@ extends ji.InputStream:
 
   def isEnded: Boolean = mutex(ended)
 
+  // The invocation has finished with the stream: whatever has arrived unread is discarded, and
+  // a read blocked on it returns the end of input, as does every read after it. This is how
+  // `interactive` ends its keyboard pump, whose read would otherwise wait for a key that
+  // nothing is left to receive. The launcher is told nothing, and carries on sending what
+  // credit it has, which `push` drops.
+  override def close(): Unit = mutex:
+    ended = true
+    chunks.clear()
+    offset = 0
+    arrived.broadcast()
+
   override def read(): Int =
     val one: scala.Array[Byte] = new scala.Array[Byte](1)
     if read(one, 0, 1) < 0 then -1 else one(0) & 0xff
