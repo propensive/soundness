@@ -703,7 +703,7 @@ object Tests extends Suite("dom", m"Querencia tests"):
 
       def asked(target: Text): Http.Request =
         Http.Request(Http.Get, 1.1, t"localhost".as[Host], target, Nil,
-            new Spring[Data]:
+            new Stream.Source[Data]:
               def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit =
                 Http.emptyBody())
 

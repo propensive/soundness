@@ -719,12 +719,12 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
 
       test(m"a constructor is read apart from the members of its type"):
         val source = t"interface Play { constructor(DOMString title, optional long acts); };"
-        WebIdlDialect.constructors(source).at(t"Play").let: prototype =>
+        WebIdl.Dialect.constructors(source).at(t"Play").let: prototype =>
           (prototype.parameters.let(_.map(_.text)), prototype.result.text, prototype.optional)
       . assert(_ == (List(t"string", t"s32"), t"Play", 1))
 
       test(m"a type with no constructor has none"):
-        WebIdlDialect.constructors(t"interface Play { attribute DOMString title; };").at(t"Play")
+        WebIdl.Dialect.constructors(t"interface Play { attribute DOMString title; };").at(t"Play")
         . absent
       . assert(_ == true)
 
@@ -732,36 +732,36 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
         val source =
           t"interface Play { undefined stage(optional long act, long scene, optional long line); };"
 
-        WebIdlDialect.parse(source).at(t"Play").let(_.at(t"stage")).let(_.optional)
+        WebIdl.Dialect.parse(source).at(t"Play").let(_.at(t"stage")).let(_.optional)
       . assert(_ == 1)
 
       test(m"a default value which is a fraction is passed over"):
         val source = t"dictionary Storm { double thunder = 0.5; long lightning = 3; };"
-        WebIdlDialect.parse(source).at(t"Storm").let(_.at(t"lightning")).let(_.result.text)
+        WebIdl.Dialect.parse(source).at(t"Storm").let(_.at(t"lightning")).let(_.result.text)
       . assert(_ == t"s32")
 
       test(m"the prototypes of an overloaded operation are kept together"):
         val source =
           t"interface Play { undefined stage(long act); undefined stage(DOMString scene); };"
 
-        WebIdlDialect.parse(source).at(t"Play").let(_.at(t"stage")).let: prototype =>
+        WebIdl.Dialect.parse(source).at(t"Play").let(_.at(t"stage")).let: prototype =>
           (prototype :: prototype.alternatives).map(_.parameters.let(_.map(_.text)))
       . assert(_ == List(List(t"s32"), List(t"string")))
 
       test(m"the static members of an interface are those of its object"):
         val source = t"interface Play { static Play revive(); attribute DOMString title; };"
-        val types = WebIdlDialect.parse(source)
+        val types = WebIdl.Dialect.parse(source)
         (types.at(t"Play").let(_.at(t"revive")).absent, types.at(t"typeof Play").absent)
       . assert(_ == (true, false))
 
       test(m"an indexed getter is how a value of an interface is indexed"):
         val source = t"interface Cast { getter Player? item(unsigned long index); };"
-        WebIdlDialect.parse(source).at(t"Cast").let(_.at(Dialect.Index)).let(_.result.text)
+        WebIdl.Dialect.parse(source).at(t"Cast").let(_.at(Dialect.Index)).let(_.result.text)
       . assert(_ == t"Player|null")
 
       test(m"an interface is found in the scopes it is exposed in"):
         val source = t"[Exposed=(Window,Worker)] interface Play {}; dictionary Scene {};"
-        val scopes = WebIdlDialect.exposure(source)
+        val scopes = WebIdl.Dialect.exposure(source)
         (scopes.at(t"Play"), scopes.at(t"Scene").absent)
       . assert(_ == (List(t"Window", t"Worker"), true))
 
@@ -772,7 +772,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
             dictionary Speech : Scene { required DOMString line; DOMString aside; };
           """
 
-        WebIdlDialect.records(source).at(t"Speech")
+        WebIdl.Dialect.records(source).at(t"Speech")
       . assert(_ == List(t"line", t"act"))
 
       test(m"passing a WebIDL argument of the wrong foreign type is a compile error"):

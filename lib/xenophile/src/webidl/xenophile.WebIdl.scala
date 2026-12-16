@@ -55,7 +55,7 @@ import WebIdl.Error.Reason
 object WebIdl:
   // The WebIDL grammar for foreign navigation: a *projection* of `WebIdl.Parser`'s declaration
   // model onto the flat form the JS backend marshals against — one reader per language, two
-  // views, exactly as `TypescriptDialect` projects from `Typescript.Parser`.
+  // views, exactly as `Typescript.Dialect` projects from `Typescript.Parser`.
   //
   // The parser retains the declared surface faithfully — partiality, mixin identity, `[Exposed]`
   // scopes, required-versus-optional dictionary members, enumeration values — and this
@@ -169,7 +169,7 @@ object WebIdl:
 
                 val getter: List[(Text, Prototype)] =
                   if !indexed then Nil
-                  else List(Dialect.Index -> Prototype(member.arguments.map(_.typed), member.typed))
+                  else List(xenophile.Dialect.Index -> Prototype(member.arguments.map(_.typed), member.typed))
 
                 if member.name.s.isEmpty || special.present && !indexed then getter
                 else

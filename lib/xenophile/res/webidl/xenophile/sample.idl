@@ -1,4 +1,4 @@
-// Sample WebIDL exercising the subset `WebIdlDialect` reads: interfaces with attributes and
+// Sample WebIDL exercising the subset `WebIdl.Dialect` reads: interfaces with attributes and
 // operations, single inheritance (`Circle : Shape`), a mixin applied with `includes`, a
 // `partial interface`, a `dictionary`, an `enum`, a `typedef`, and the numeric/string/sequence/
 // nullable/union types. The `[Exposed=Window]` extended attribute must be skipped.
