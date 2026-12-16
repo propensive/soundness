@@ -126,14 +126,32 @@ object internal:
         def parse(text: Text): Ipv4.Subnet raises IpAddress.Error =
           text.cut(t"/") match
             case List(address, prefixText) =>
-              Ipv4.parse(address).subnet(subnetPrefix(prefixText, 32)(Ipv4SubnetPrefixOutOfRange(_)))
+              val size = subnetPrefix(prefixText, 32)(Ipv4SubnetPrefixOutOfRange(_))
+              masked(Ipv4.parse(address), size)
 
             case other =>
               abort(IpAddress.Error(SubnetWrongFormat(other.size)))
 
-      case class Subnet(ipv4: Ipv4, size: Int) derives Discernible:
-        // Masked on both sides, since a subnet constructed directly may have host bits set.
-        def has(address: Ipv4): Boolean = address.subnet(size) == ipv4.subnet(size)
+        // The subnet of a prefix length which is known to be in range, with the host bits
+        // cleared; it is what every way of making a subnet comes to, once the length has been
+        // checked. A shift is taken modulo 32, so the mask of a `/0` subnet is written out.
+        private[urticose] def masked(ipv4: Ipv4, size: Int): Subnet =
+          new Subnet(if size <= 0 then 0 else ipv4 & (-1 << (32 - size)), size)
+
+        // The subnet of a prefix length which is not known until the program runs.
+        def checked(ipv4: Ipv4, size: Int): Subnet raises IpAddress.Error =
+          if !(0 <= size <= 32) then abort(IpAddress.Error(Ipv4SubnetPrefixOutOfRange(size)))
+          else masked(ipv4, size)
+
+        // A prefix length which is written as a literal is checked as the code compiles, and
+        // needs no `Tactic`; any other is checked as `checked` does, and needs one.
+        inline def apply(ipv4: Ipv4, inline size: Int): Subnet =
+          ${internal.ipv4Subnet('ipv4, 'size)}
+
+      // The constructor is private, so that a subnet's prefix length is always in range, and
+      // the bits below it are always clear.
+      case class Subnet private (ipv4: Ipv4, size: Int) derives Discernible:
+        def has(address: Ipv4): Boolean = Subnet.masked(address, size).ipv4 == ipv4
 
       inline given underlying: Underlying[Ipv4, Int] = !!
 
@@ -337,10 +355,6 @@ object internal:
       def byte2: Int = (ip >>> 8) & 255
       def byte3: Int = ip & 255
 
-      // A shift is taken modulo 32, so the mask of a `/0` subnet is written out.
-      def subnet(size: Int): Ipv4.Subnet =
-        Ipv4.Subnet(if size <= 0 then 0 else ip & (-1 << (32 - size)), size)
-
       def int: Int = ip
 
   def subnetPrefix(text: Text, max: Int)(outOfRange: Int => Reason)
@@ -393,14 +407,38 @@ object internal:
       def parse(text: Text): Ipv6.Subnet raises IpAddress.Error =
         text.cut(t"/") match
           case List(address, prefixText) =>
-            Ipv6.parse(address).subnet(subnetPrefix(prefixText, 128)(Ipv6SubnetPrefixOutOfRange(_)))
+            val size = subnetPrefix(prefixText, 128)(Ipv6SubnetPrefixOutOfRange(_))
+            masked(Ipv6.parse(address), size)
 
           case other =>
             abort(IpAddress.Error(SubnetWrongFormat(other.size)))
 
-    case class Subnet(ipv6: Ipv6, size: Int) derives Discernible:
-      // Masked on both sides, since a subnet constructed directly may have host bits set.
-      def has(address: Ipv6): Boolean = address.subnet(size) == ipv6.subnet(size)
+      // The subnet of a prefix length which is known to be in range, with the host bits
+      // cleared, as `Ipv4.Subnet.masked` is.
+      private[urticose] def masked(ipv6: Ipv6, size: Int): Subnet =
+        val high =
+          if size <= 0 then 0L
+          else if size >= 64 then ipv6.highBits
+          else ipv6.highBits & (-1L << (64 - size))
+
+        val low =
+          if size <= 64 then 0L
+          else if size >= 128 then ipv6.lowBits
+          else ipv6.lowBits & (-1L << (128 - size))
+
+        new Subnet(Ipv6(high, low), size)
+
+      // The subnet of a prefix length which is not known until the program runs.
+      def checked(ipv6: Ipv6, size: Int): Subnet raises IpAddress.Error =
+        if !(0 <= size <= 128) then abort(IpAddress.Error(Ipv6SubnetPrefixOutOfRange(size)))
+        else masked(ipv6, size)
+
+      // As `Ipv4.Subnet.apply`: a literal prefix length is checked as the code compiles.
+      inline def apply(ipv6: Ipv6, inline size: Int): Subnet =
+        ${internal.ipv6Subnet('ipv6, 'size)}
+
+    case class Subnet private (ipv6: Ipv6, size: Int) derives Discernible:
+      def has(address: Ipv6): Boolean = Subnet.masked(address, size).ipv6 == ipv6
 
     lazy val Localhost: Ipv6 = apply(0, 0, 0, 0, 0, 0, 0, 1)
 
@@ -503,19 +541,13 @@ object internal:
           scribe.append(ipv6.highBits.bits.bytes)
           scribe.append(ipv6.lowBits.bits.bytes)
 
+  // Outside `Opaques`, where an `Ipv4` is not seen to be an `Int`: were it inlined from within,
+  // the subnet it makes would be typed as one whose addresses are `Int`s.
+  extension (ip: Ipv4)
+    inline def subnet(inline size: Int): Ipv4.Subnet = ${internal.ipv4Subnet('ip, 'size)}
+
   extension (ip: Ipv6)
-    def subnet(size: Int): Ipv6.Subnet =
-      val high =
-        if size <= 0 then 0L
-        else if size >= 64 then ip.highBits
-        else ip.highBits & (-1L << (64 - size))
-
-      val low =
-        if size <= 64 then 0L
-        else if size >= 128 then ip.lowBits
-        else ip.lowBits & (-1L << (128 - size))
-
-      Ipv6.Subnet(Ipv6(high, low), size)
+    inline def subnet(inline size: Int): Ipv6.Subnet = ${internal.ipv6Subnet('ip, 'size)}
 
   // The text of a literal which has no substitutions.
   private def literal(context: Term of StringContext)(using Quotes): Text =
@@ -573,12 +605,39 @@ object internal:
 
       if dotted then
         val subnet = Ipv4.Subnet.parse(text)
-        '{Ipv4.Subnet(Ipv4(${Term(subnet.ipv4.int)}), ${Term(subnet.size)})}
+        '{Ipv4.Subnet.masked(Ipv4(${Term(subnet.ipv4.int)}), ${Term(subnet.size)})}
 
       else
         val subnet = Ipv6.Subnet.parse(text)
         val ipv6 = '{Ipv6(${Term(subnet.ipv6.highBits)}, ${Term(subnet.ipv6.lowBits)})}
-        '{Ipv6.Subnet($ipv6, ${Term(subnet.size)})}
+        '{Ipv6.Subnet.masked($ipv6, ${Term(subnet.size)})}
+
+  // A prefix length which is a constant is checked here, as the code compiles: within its
+  // range, the subnet is made with no check when the program runs, and outside it, the code
+  // does not compile. A length which is not known is checked when the program runs, which
+  // needs a `Tactic` where the subnet is made.
+  private def unchecked(max: Int): Message =
+    val fault = m"this prefix length is not known to be in the range 0-$max until the program runs"
+    val remedy = m"write it as a literal, or make the subnet where an IpAddress.Error may be raised"
+    m"$fault; $remedy"
+
+  def ipv4Subnet(address: Term of Ipv4, size: Term of Int): Macro[Ipv4.Subnet] =
+    def checked: Term of Ipv4.Subnet =
+      val tactic = Term.summon[Tactic[IpAddress.Error]].or(halt(unchecked(32), size.position))
+      '{Ipv4.Subnet.checked($address, $size)(using $tactic)}
+
+    size.value.lay(checked): constant =>
+      if 0 <= constant <= 32 then '{Ipv4.Subnet.masked($address, ${Term(constant)})}
+      else abortive(abort(IpAddress.Error(Ipv4SubnetPrefixOutOfRange(constant))))
+
+  def ipv6Subnet(address: Term of Ipv6, size: Term of Int): Macro[Ipv6.Subnet] =
+    def checked: Term of Ipv6.Subnet =
+      val tactic = Term.summon[Tactic[IpAddress.Error]].or(halt(unchecked(128), size.position))
+      '{Ipv6.Subnet.checked($address, $size)(using $tactic)}
+
+    size.value.lay(checked): constant =>
+      if 0 <= constant <= 128 then '{Ipv6.Subnet.masked($address, ${Term(constant)})}
+      else abortive(abort(IpAddress.Error(Ipv6SubnetPrefixOutOfRange(constant))))
 
   def mac(context: Term of StringContext): Macro[MacAddress] = abortive:
     val macAddress = literal(context).as[MacAddress]
