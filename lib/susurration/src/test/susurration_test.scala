@@ -479,7 +479,10 @@ object Tests extends Suite("ssh", m"Susurration tests"):
           def sessioned[result](block: Session^ => result): result =
             server: port =>
               val key = contents(t"user_ed25519").read[PrivateKey[Ed25519] in Pem]
-              val endpoint = Ssh.Endpoint(ip"127.0.0.1", Port[Tcp](port), user, List(Signer(key)))
+              // A port held as a stable value, as `Ssh.defaultPort` is: the endpoint made with
+              // it must still be the `Endpoint` which has a `Sessional`.
+              val tcpPort: Tcp.Port = Port[Tcp](port)
+              val endpoint = Ssh.Endpoint(ip"127.0.0.1", tcpPort, user, List(Signer(key)))
               endpoint.session: ssh ?=> block(ssh)
 
           test(m"A command runs and its output and status come back"):

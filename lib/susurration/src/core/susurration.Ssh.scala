@@ -226,6 +226,13 @@ object Ssh:
     =>  ( (EndpointSessional)^{online, tactic, caps.any} ) =
       EndpointSessional()
 
+    // Written out so that its result is an `Endpoint` and nothing more. A port's type has a
+    // type member, so the class takes it as a tracked parameter, and the constructor's own
+    // result for a port which is a stable value, as `Ssh.defaultPort` is, would be an
+    // `Endpoint` refined with that value's singleton type, for which no `Sessional` is found.
+    def apply(host: Host, port: Tcp.Port, user: Text, signers: List[Signer]): Endpoint =
+      new Endpoint(host, port, user, signers)
+
   case class Endpoint(host: Host, port: Tcp.Port, user: Text, signers: List[Signer]):
     // The endpoint the user's configuration makes of this one, whose host is looked up as the
     // name the user would type. A `HostName` the configuration gives must itself be a host.
