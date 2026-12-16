@@ -231,6 +231,13 @@ trait Tel2 extends Tel3:
       override def accept(stream: (zephyrine.Stream[Data] over zephyrine.Credit)^): value in Tel =
         Universal.cast[value in Tel](Tel.parseTracking(Tel.streamed(stream)).as[value])
 
+  // The same from text, which needs no codepage: see `Tel.textual`.
+  given aggregableInText: [value: distillate.Decodable in Tel]
+  =>  ( tactic: Tactic[Tel.Error], tracking: zephyrine.PositionTracking )
+  =>  ( buffering: zephyrine.Buffering )
+  =>  ( ((value in Tel) is Aggregable by Text)^{tactic} ) =
+    Tel.textual(aggregableIn[value])
+
   object ParsableDerivation extends Derivable[Tel.Field]:
     inline def conjunction[derivation <: Product: ProductReflection]
     :   derivation is Tel.Field =

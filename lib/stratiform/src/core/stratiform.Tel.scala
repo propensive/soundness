@@ -3468,6 +3468,57 @@ object Tel extends Tel2, TelMutation, TelRevision:
       override def accept(stream: (Stream[Data] over Credit)^): Tel =
         parseTracking(streamed(stream))
 
+  // TEL is UTF-8 by definition (§2), and its parser reads bytes: a source of text is encoded as
+  // the parser needs it, so reading TEL from text asks for no codepage. The text form of each
+  // instance which reads bytes is made here.
+  private[stratiform] def textual[result](aggregable: (result is Aggregable by Data)^)
+    ( using buffering: Buffering )
+  :   (result is Aggregable by Text)^{aggregable} =
+
+    new Aggregable:
+      type Self = result
+      type Operand = Text
+
+      def aggregate(source: Chain[Text]): result =
+        aggregable.aggregate(Chain(utf8(Aggregable.textText.aggregate(source))))
+
+      override def accept(stream: (Stream[Text] over Credit)^): result =
+        // The stream crosses to the duct as a neutral reference, as in `loadable`.
+        aggregable.accept:
+          Universal.cast[(Stream[Data] over Credit)^]:
+            Universal.cast[(Stream[Text] over Credit)^](Universal.cast[AnyRef](stream))
+            . via(hieroglyph.codepages.utf8Codepage)
+
+  private[stratiform] def utf8(text: Text): Data =
+    Array.unsafeFrozen(text.s.getBytes(StandardCharsets.UTF_8).nn)
+
+  given aggregableText
+  :   ( tactic: Tactic[Tel.Error], tracking: PositionTracking, buffering: Buffering )
+  =>  ( (Tel is Aggregable by Text)^{tactic} ) =
+    textual(aggregable)
+
+  given aggregableParsedText: [value]
+  =>  ( parsable: (value is Tel.Parsable)^ )
+  =>  ( tactic: Tactic[Tel.Error], tracking: PositionTracking, buffering: Buffering )
+  =>  ( ((value in Tel) is Aggregable by Text)^{parsable, tactic} ) =
+    textual(aggregableParsed[value])
+
+  // Whole-`Text` direct read, as `readableParsed` is for `Data`.
+  given readableParsedText: [value]
+  =>  ( parsable: (value is Tel.Parsable)^ )
+  =>  ( tactic: Tactic[Tel.Error], tracking: PositionTracking )
+  =>  ( (Text is Readable to (value in Tel))^{parsable, tactic} ) =
+    text => Universal.cast[value in Tel](parseDirect(utf8(text), parsable))
+
+  given listAggregableText: (tactic: Tactic[Tel.Error], buffering: Buffering)
+  =>  ( (List[Tel] is Aggregable by Text)^{tactic} ) =
+    textual(listAggregable)
+
+  // Written out, since a result which captures does not pass through `textual`'s type parameter.
+  given streamAggregableText: (tactic: Tactic[Tel.Error])
+  =>  ( ((Chain[Tel]^{tactic}) is Aggregable by Text)^{tactic} ) =
+    source => parseStream(utf8(Aggregable.textText.aggregate(source)))
+
   // Direct parsing: when the value knows how to consume compound entries
   // itself, the document's AST is never materialized. Declared here (not in
   // `Tel2`, where the `Decodable`-based `aggregableIn` lives) so it wins
@@ -3896,16 +3947,26 @@ object Tel extends Tel2, TelMutation, TelRevision:
         val offsets = tabulation.markerOffsets
         val headings = tabulation.headings
 
+        // The line's length so far in code points, which is what a marker's offset counts: a
+        // heading outside the basic plane is two chars of the builder, and one position.
+        var width = 0
+
         offsets.iterate: index =>
           val column = offsets(index)
-          while builder.length < column do builder.append(' ')
+
+          while width < column do
+            builder.append(' ')
+            width += 1
+
           builder.append(sigil.tt)
+          width += sigil.codePointCount(0, sigil.length)
           // The parser records a heading for every marker, so the two arrays have one length.
           val heading = headings(index).or(t"").s
 
           if heading.nonEmpty then
             builder.append(' ')
             builder.append(heading.tt)
+            width += 1 + heading.codePointCount(0, heading.length)
 
         line()
         out.text(builder().s)
@@ -4922,17 +4983,22 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // ── Errors ────────────────────────────────────────────────────────────────
 
+    // Whether a byte continues a UTF-8 sequence rather than starting a character. Positions on a
+    // line are code-point offsets (§16.1), so a count of them skips these bytes.
+    private inline def continues(byte: Byte): Boolean = (byte & 0xC0) == 0x80
+
     // Compute the column corresponding to the current cursor position
-    // (1-indexed; 1 = first byte of line). Walks the *current* buffer backwards
-    // looking for the most-recent LF. Because errors are always raised while a
-    // hold is active around the line being parsed, the line's starting LF (or
-    // start-of-stream) is always inside the resident region of the buffer.
+    // (1-indexed; 1 = first character of line, in code points). Walks the
+    // *current* buffer backwards looking for the most-recent LF. Because errors
+    // are always raised while a hold is active around the line being parsed, the
+    // line's starting LF (or start-of-stream) is always inside the resident
+    // region of the buffer.
     private update def columnForCurrentBytePos(): Int =
       var i = pos - 1
       var col = 1
 
       while i >= 0 && cells(i) != LF do
-        col += 1
+        if !continues(cells(i)) then col += 1
         i -= 1
 
       col
@@ -6580,7 +6646,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
                   else
                     advance(); lineCol += 1
                 else
-                  advance(); lineCol += 1
+                  // A heading's character is one position, however many bytes encode it.
+                  if !continues(peek) then lineCol += 1
+                  advance()
 
               headings += sliceText(mk).tt
               // Now we're either at LF/CR/EOF or at a hard-space run before a
@@ -6603,7 +6671,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
         Tel.Tabulation(Array.from(markers), Array.from(headings))
 
     // §16.2 column-rule validation. The cursor must be parked at the row's
-    // first content byte (past leading spaces). Walks the bytes up to LF/CR
+    // first content byte (past leading spaces). Walks the bytes up to LF/CR,
+    // counting positions in code points as §16.1 measures them, and
     // checking that every hard-space (2+) run ends exactly at one of the
     // tabulation header's marker positions (E117) and that no non-final
     // column value exceeds its declared width (E119). Uses mark + cue so the
@@ -6672,6 +6741,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
                 columnIdx = foundIdx
                 phraseStart = col
+          else if continues(b) then
+            // The rest of a character whose first byte was counted, and checked, already.
+            advance()
           else
             // §16.2 column presence: a non-space at M_k − 2 or M_k − 1 means
             // the preceding value — or, for k = 1, the keyword-and-pre-column-
