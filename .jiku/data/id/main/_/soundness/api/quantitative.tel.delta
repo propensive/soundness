@@ -16,9 +16,7 @@ jiku 2 language
 +       atau `Temperature(303.15)`, dan ditampilkan pada `Temperature.Scale` mana pun yang
 +       diimpor dari `temperatureScales`:
 
-!   refer quantitative.Temperature.Scale
-@ 0 1 0 06ee670aaa26965709e3b0ebe3791684
-+   refer quantitative.Temperature.Scale
+% 0 1 0 06ee670aaa26965709e3b0ebe3791684
 
 @ 0 6 0 018a20cee47043801730090664b42ea3
 +       Simbol `°R`; satu kelvin adalah 1.8 derajat Rankine (`.ratio`). Seperti kelvin, satuan ini
@@ -34,34 +32,125 @@ jiku 2 language
 +       dan satu skala diimpor menurut nama. Suhu yang sama terbaca berbeda di bawah
 +       masing-masing skala, tanpa konversi yang ditulis dengan tangan:
 
-!         The companion of the opaque type `Temperature`, exported with it to the `quantitative`
-!         package.
-!     entry .apply   `Temperature(kelvins)`: a temperature from its reading in kelvins
-!     entry .showable   renders a temperature on the `Temperature.Scale` in scope: `30.0 °C`
-!         Needs a `Temperature.Scale` given — one of the `temperatureScales` — and a `Decimalizer`;
-!         writes the reading on that scale followed by its suffix.
-!     entry .zeroic   `zero[Temperature]`: absolute zero
-!     entry .addable   `temperature + kelvins`: raises a temperature by a `Quantity[Kelvins[1]]`
-!     entry .addable2   `temperature + rankines`: raises a temperature by a `Quantity[Rankines[1]]`
-!     entry .subtractable   `temperature - kelvins`: lowers a temperature by a `Quantity[Kelvins[1]]`
-!     entry .subtractable2   `temperature - rankines`: lowers a temperature by a `Quantity[Rankines[1]]`
-!     entry .subtractable3   `temperature - temperature`: the difference, a `Quantity[Kelvins[1]]`
-!   entry .kelvin   a temperature's reading in kelvins
-!       `Celsius(30).kelvin` is 303.15: the stored value.
-!   entry .celsius   a temperature's reading in degrees Celsius: the kelvins less 273.15
-!   entry .fahrenheit   a temperature's reading in degrees Fahrenheit
-!   entry .rankine   a temperature's reading in degrees Rankine: the kelvins times nine fifths
-!   entry .underlying   the `Double` a quantity wraps, as a method
-!       `quantity.underlying` is the bare number with the units forgotten, which the macros use
-!       to build arithmetic; `value` is the inline form.
-!   entry .value   the `Double` a quantity wraps, inline
-!       `(5*Metre).value` is 5.0, with no unit; the only way to get the number out. Inline, so
-!       it costs nothing.
-!   entry .amount   `quantity.amount[name]`: the physical name of a quantity's measure, as a macro
-!       As `Amount[units]`: the name from the `Amount` givens, or a compile error, _the name of
+@ 0 102 0 0cb93b06cd4603271b877b7898d30f7c
++         Objek pendamping tipe opaque `Quantity`, yang diekspor bersamanya ke paket
++         `quantitative`.
++     entry .apply   `Quantity[units](value)`: kuantitas dalam satuan yang diberikan dari sebuah `Double`
++         Satu-satunya cara membuat kuantitas dari bilangan biasa, karena `Double` tidak dikonversi secara
++         implisit: `Quantity[Metres[1]](5.0)` adalah lima meter, dan `Quantity(1)/(2*Metre/Second)` membagi
++         kuantitas tanpa dimensi dengan sebuah kecepatan. Inline, sehingga tidak menimbulkan biaya.
++     entry .units   simbol satuan sebuah ukuran, sebagai teks: `Quantity.units[units]`
++         `Quantity.units[Metres[1] & Seconds[-2]]` adalah teks `m·s¯²`, simbol-simbol yang
++         ditemukan melalui given `Designation` setiap satuan (atau `Redesignation` untuk seluruh
++         ukuran, sehingga `Kilograms[1] & Metres[2] & Seconds[-2]` menjadi `J`). Sebuah makro,
++         yang di-resolve saat kode dikompilasi. `quantity.units` pada sebuah instans, yaitu map
++         simbol-ke-pangkat, adalah ekstensi `internal2.Protoquantity#units`.
++     entry .unitsMap   map simbol-ke-pangkat dari sebuah ukuran, `Quantity.unitsMap[units]`
++         `Map[Text, Int]` dari simbol-simbol satuan sebuah ukuran beserta pangkatnya, dihitung pada
++         waktu kompilasi dari given `Designation`; `expressUnits` menampilkannya sebagai teks.
++     entry .expressUnits   menampilkan map simbol-ke-pangkat sebagai `m·s¯²`
++         Menggabungkan simbol-simbol dengan `·`, menulis pangkat selain `1` sebagai digit
++         superskrip dengan `¯` sebagai tanda minus.
++     entry .dimension   nama fisis sebuah ukuran: `velocity`, `area`, `chemical potential`
++         `Quantity.dimension[units]` adalah `Optional[Text]`, `Unset` ketika tidak ada given `Amount` yang
++         menamai kombinasi dimensi tersebut. Sebuah makro yang mencari dimensionalitas ukuran di antara
++         given `Amount`, sehingga dimensi buatan Anda sendiri diberi nama dengan mendeklarasikan satu given.
++         `quantity.dimension` pada sebuah instans adalah ekstensi `internal2.Protoquantity#dimension`.
++     entry .zeroic   `zero[Quantity[units]]`: kuantitas nol dalam satuan apa pun
++     entry .underlying   given `Underlying` yang memungkinkan kuantitas menggantikan `Double`
++         Menandai `Quantity[units]` sebagai `Double` di baliknya, untuk API yang menerima apa pun
++         dengan representasi tersebut.
++     entry .numeric   `Numeric[Quantity[units]]` milik pustaka standar, untuk kode yang ditulis terhadapnya
++     entry .addable   `+` antara kuantitas dari satu dimensi, dengan konversi ke satuan utama
++         Given transparent inline, yang diekspansi oleh makro yang memeriksa dimensi dan
++         menghitung tipe hasilnya: `2*Metre + 2*Foot` dan `2*Foot + 2*Metre` keduanya 2.61 m,
++         dengan kaki dikonversi ke satuan SI. Dua dimensi yang berbeda merupakan galat kompilasi
++         yang menyebutkan keduanya dengan kata-kata. `quantityAddOp` adalah operasi yang sama
++         dalam bentuk `AddOp`, bentuk yang di-inline oleh `+` milik symbolism menjadi satu `dadd`.
++     entry .subtractable   `-` antara kuantitas dari satu dimensi, dengan konversi ke satuan utama
++         Seperti `.addable`, untuk pengurangan: `2*Metre - 2*Foot` adalah 1.39 m. `quantitySubOp`
++         adalah bentuk `SubOp`-nya.
++     entry .multiplicable   `*` antara dua kuantitas: satuannya dikalikan, atau saling meniadakan menjadi `Double`
++         Given transparent inline: `2*Second*3*Metre` adalah `Quantity[Metres[1] & Seconds[1]]`, dan
++         setiap dimensi yang diukur kedua sisi dalam satuan berbeda dikonversi lebih dahulu ke satuan
++         utama, sehingga `2*Metre*3*Foot` adalah 1.83 m². Ketika setiap pangkat saling meniadakan,
++         hasilnya adalah `Double` biasa. `multiplicable2` hingga `multiplicable5` adalah
++         `quantity*Double`, `Double*quantity`, `Int*quantity`, dan `quantity*Int`, masing-masing
++         `Quantity` dalam satuan yang sama, dan `quantityMulOp` adalah bentuk `MulOp`-nya.
++     entry .multiplicable2   `quantity*Double`, kuantitas dalam satuan yang sama
++     entry .multiplicable3   `Double*quantity`, kuantitas dalam satuan yang sama
++     entry .multiplicable4   `Int*quantity`, kuantitas dalam satuan yang sama
++     entry .multiplicable5   `quantity*Int`, kuantitas dalam satuan yang sama
++     entry .divisible   `/` antara dua kuantitas: satuannya dibagi, atau saling meniadakan menjadi `Double`
++         Seperti `.multiplicable`, dengan mengurangkan pangkat: `(2*Metre*Metre)/(3*Foot)` adalah 2.19 m,
++         dan `(20*Metre*Second)/(Metre*Second)` adalah `Double` 20.0. `divisible2` dan `divisible3` membagi
++         `Double` atau `Int` dengan sebuah kuantitas, membalik satuannya; `divisibleDouble` dan
++         `divisibleInt` membagi kuantitas dengan bilangan biasa; `quantityDivOp` adalah bentuk `DivOp`-nya.
++     entry .divisible2   `Double/quantity`, dengan satuan kuantitas dibalik
++     entry .divisible3   `Int/quantity`, dengan satuan kuantitas dibalik
++     entry .divisibleDouble   `quantity/Double`, kuantitas dalam satuan yang sama
++     entry .divisibleInt   `quantity/Int`, kuantitas dalam satuan yang sama
++     entry .negatable   `-` unari pada kuantitas, kuantitas dalam satuan yang sama
++         Di-inline menjadi satu `dneg`.
++     entry .squareRoot   `Rootable[2]`: akar kuadrat sebuah kuantitas, membagi dua setiap pangkat
++         Given transparent inline di balik `sqrt`; galat kompilasi, _only quantities with units
++         in even powers can have square roots calculated_, ketika ada pangkat yang ganjil.
++     entry .cubeRoot   `Rootable[3]`: akar pangkat tiga sebuah kuantitas, membagi setiap pangkat dengan tiga
++     entry .commensurable   `<`, `>`, `<=`, `>=` antara kuantitas dari satu dimensi, dengan konversi seperti pada aritmetika
++         `6*Foot < 2*Metre` dan `9*Foot*Foot < Metre*Metre` keduanya bernilai true. Membandingkan
++         dua dimensi yang berbeda, atau dua pangkat dari satu dimensi, merupakan galat kompilasi
++         yang menyebutkan keduanya: _the left operand represents distance, but the right operand
++         represents area; these are incompatible physical quantities_.
++     entry .checkable   `===` antara kuantitas dari satu dimensi: apakah keduanya mengukur jumlah yang sama?
++         `Mile === 1760*Yard` bernilai true dan `Mile === Inch` false; `Mile === Joule` tidak dapat
++         dikompilasi. Perbandingannya melakukan konversi dan bersifat eksak, sehingga konversi yang
++         menimbulkan selisih pembulatan membuat dua kuantitas yang sama di atas kertas menjadi tidak sama.
++     entry .quantityAddOp   bentuk `AddOp` dari `.addable`, yang di-inline oleh `+` milik symbolism menjadi `dadd`
++         Given transparent inline yang ekspansinya berupa instans `QuantityAddOp`; dimensi yang
++         tidak kompatibel membuat pencarian jatuh ke `.addable`, yang melaporkan galatnya sekali.
++     entry .quantitySubOp   bentuk `SubOp` dari `.subtractable`
++     entry .quantityMulOp   bentuk `MulOp` dari `.multiplicable`, sebuah `QuantityMulOp` atau, jika satuannya saling meniadakan, `QuantityMulOpDouble`
++     entry .quantityDivOp   bentuk `DivOp` dari `.divisible`, sebuah `QuantityDivOp` atau, jika satuannya saling meniadakan, `QuantityDivOpDouble`
++     entry .QuantityAddOp   kelas `AddOp` di balik `+`, dengan `op` inline yang berupa satu `dadd`
++         Kelas tujuan ekspansi given transparent `quantityAddOp`, yang diberi nama agar tipe statis
++         di lokasi pemanggilan membawa `op` inline; bukan sesuatu untuk dikonstruksi secara manual.
++     entry .QuantitySubOp   kelas `SubOp` di balik `-`
++     entry .QuantityMulOp   kelas `MulOp` di balik `*` ketika hasil kalinya memiliki satuan
++     entry .QuantityMulOpDouble   kelas `MulOp` di balik `*` ketika satuannya saling meniadakan menjadi `Double`
++     entry .QuantityDivOp   kelas `DivOp` di balik `/` ketika hasil baginya memiliki satuan
++     entry .QuantityDivOpDouble   kelas `DivOp` di balik `/` ketika satuannya saling meniadakan menjadi `Double`
++     entry .showable   menampilkan kuantitas sebagai `value units`, dengan membutuhkan `Decimalizer`
++         `(7.567*Metre).show` adalah `7.57 m` dengan `Decimalizer(3)`, `(1.4*Metre*Metre).show`
++         adalah `1.40 m²`, `(45*Joule).show` adalah `45.0 J`. Diskalakan ke sebuah prefiks ketika
++         given `Prefixes` ada dalam cakupan; lihat `express`.
++     entry .inspectable   tampilan debug sebuah kuantitas, sama dengan `show`
++     entry .ShowableQuantity   kelas `Showable` yang diinstansiasi oleh given `showable`
++     entry .InspectableQuantity   kelas `Inspectable` yang diinstansiasi oleh given `inspectable`
++     entry .genericDuration   kuantitas waktu sebagai durasi, dalam nanodetik, untuk API yang menerimanya
++         Setiap `Quantity` yang satuannya `Normalizable to Seconds[1]` — detik, menit, jam,
++         milidetik — adalah `Abstractable across Durations to Long`, sehingga dapat diberikan di
++         mana pun durasi generik diterima, seperti sleep atau timeout.
++     entry .specificDuration   kuantitas waktu yang dibuat dari durasi dalam nanodetik
++         Kebalikan dari `.genericDuration`: `Instantiable across Durations from Long`, yang
++         menghasilkan `Quantity` dalam satuan waktu yang diminta.
++   entry .MetricUnit   `MetricUnit[units] <: Quantity[units]` yang opaque; lihat `quantitative.MetricUnit`
++   entry .Temperature   `Temperature = Double` dalam kelvin yang opaque; lihat `quantitative.Temperature`
+
 @ 0 37 0 11fdbc8606416b201ae17a4270356070
 +         Objek pendamping tipe opaque `Temperature`, yang diekspor bersamanya ke paket
 +         `quantitative`.
++     entry .Scale   skala tempat `Temperature` dibaca: sufiks dan pembacaannya
++       detail
++           Trait yang diimplementasikan keempat skala — `Celsius`, `Fahrenheit`, `Rankine`, dan skala
++           kelvin yang diberikan di `temperatureScales` — dan given yang dibutuhkan `Temperature.showable`
++           dalam cakupan: `suffix` ditulis setelah pembacaan (`°C`), `reading(temperature)` adalah
++           pembacaan suatu suhu *pada skala ini* (`Celsius.reading(Celsius(30))` bernilai 30.0), dan
++           `unapply` memungkinkan skala digunakan sebagai extractor, `case Celsius(reading) =>`. Setiap
++           objek skala juga memiliki `apply` yang membuat `Temperature` dari pembacaan pada skala tersebut.
++       refer quantitative.temperatureScales
++       entry #suffix   teks yang ditulis setelah pembacaan: `K`, `°C`, `°F`, `°R`
++       entry #reading   pembacaan suatu suhu pada skala ini, sebagai `Double`
++       entry #unapply   mengekstrak pembacaan pada skala ini: `case Celsius(degrees) =>`
 +     entry .apply   `Temperature(kelvins)`: suhu dari pembacaannya dalam kelvin
 +     entry .showable   menampilkan suhu pada `Temperature.Scale` dalam cakupan: `30.0 °C`
 +         Membutuhkan given `Temperature.Scale` — salah satu dari `temperatureScales` — dan

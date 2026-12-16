@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 2 0 040957cb84b35ce10d5bf4e0c9b200af
++   label 这段脚本，经过检查
++   highlight stage.let..focus())  是导航得到的，而不是加引号的
+
+% 0 4 0 1efbfb951ff494a90477824a0d86982d

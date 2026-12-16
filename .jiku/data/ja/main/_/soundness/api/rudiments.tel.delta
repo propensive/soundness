@@ -1,5 +1,16 @@
 jiku 2 language
 
+@ 0 9 0 044fa9e45fa31de21cb26560869a5b32
++ entry .Populated   コレクションが空でないことの、型の中の証明
++     `Populated` は `proscenium.Populated`（構造的な細分化 `Any { type Occupied = true }`）であり、
++     以前のコードが使っていた名前でここで再宣言され、`concordance`
++     ライブラリに含まれる。`List[Int] & Populated` と型付けされた値は要素を持つことが分かっているので、
++     その上では `head`、`last`、`lead`、`tail`、`reduce` が全域的である。
++     この証明は、コレクションのコンパニオンの空でないリテラルのコンストラクター（`List(1, 2, 3)`
++     は持つが、`List()` と `List(xs*)` は持たない）、`occupied`、そして `Text#cut`
++     のように空でないと分かっているものを返す API によって作られる。構造的なので、
++     消去されると何も残らない。`Text & Populated` も実行時には `String` のままである。
+
 @ 0 12 0 041d59261c2f78281c34399b80fa2c72
 + entry .sort   要素をそれ自身の順序で並べる。要素の型の `Comparable` とスコープにあるアルゴリズムによる
 +     `xs.sort` は、`Reshapable.Stable` のレシーバ（`List`、`Sequence`、`Chain`、凍結済みの配列。`Map` はその対を `Ledger` にソートする）を、要素の型の `Comparable`（数値は持つ。`Text` には `collationComparable` を伴う `collations.codepointCollation` のような照合が必要）と、`sortingAlgorithms` から名前で選んだスコープにある `SortAlgorithm` の given によってソートする。

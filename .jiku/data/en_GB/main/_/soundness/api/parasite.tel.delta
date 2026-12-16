@@ -3,7 +3,30 @@ jiku 2 language
 @ 0 1 0 13c4291b2ec77ff21f395943ec3412a9
 +     entry #park   spins briefly and then parks the calling carrier, honouring a permit left by an earlier unpark
 
-% 0 9 0 0e9bf27219c7575c12668850bc28e033
+% 0 2 0 1a67f8494c30538804e12aee3ad50ee7
+
+@ 0 21 0 1a3329b3fce666c70e0f970f1f6dfe03
++   entry #Virtual   runs each task on a virtual thread (JVM) or a platform thread (Native)
++       On the JVM, `fork` is `Thread.ofVirtual().start(…)`: a Loom virtual thread, cheap enough
++       to spawn in great numbers, which needs Java 21 and fails at runtime with
++       `UnsupportedOperationException` on an older JVM. On Scala Native, where there is no Loom,
++       the object exists under the same name and forks a platform thread, so code written for
++       `threads.virtualThreads` is source-compatible: the request is for cheap concurrency, honoured
++       with the cheapest available. Named `virtual`.
++   entry #Adaptive   virtual threads where the JVM has them, platform threads otherwise
++       On the JVM, probes once with a no-op virtual thread and thereafter forks through
++       `Supervisor.Virtual` if that succeeded and `Supervisor.Platform` if it threw
++       `UnsupportedOperationException`; only that deterministic outcome is cached, so a transient
++       failure cannot pin the process to platform threads. What an application which cannot
++       dictate its JVM should use, through `threads.adaptiveThreads`. On Scala Native it forks
++       platform threads, exactly as a pre-Loom JVM would. Named `adaptive`.
++   entry #Pooled   runs tasks on a pool of reusable carrier threads
++       The `Supervisor.Pooling` instance, selected by `threads.pooledThreads`. On the JVM its
++       carriers are virtual threads, so a task which blocks its carrier costs nothing more than a
++       parked virtual thread; on Scala Native they are platform threads, where reusing a thread
++       across tasks is the only way a task can cost less than a thread start, so the saving is
++       larger still, and a task which blocks holds a platform thread until it continues. Named
++       `pooled`.
 
 @ 0 3 0 04b19937db982729179c42bf794fb703
 +       result with the rest cancelled. A task handle is a shared capability which captures its

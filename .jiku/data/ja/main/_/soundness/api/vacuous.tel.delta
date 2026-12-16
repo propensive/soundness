@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 5 0 102a4d55a5a36e9c0d32f0c2e0acc0bc
++       コンビネーター（`or`、`let`、`lay`、`present`、`absent`、`mask`、`assume`、
++       `presume`、`option`、`javaOptional`、`letGiven`、`layGiven`）はパッケージレベルの拡張であり、
++       それぞれレシーバの型が `Optional` であるという `Optionality`
++       の証明で守られている。`Optional.check[value]` は同じ検査を明示的に行う。
++       オブジェクトは、null 許容の Java の結果を `Optional` に変える `.apply` を持つ。
+
+@ 0 30 0 1ef274ea5be82ad01607a10752f9d98c
++ entry .Absence   `Unset` と、それがその型の唯一の値であることを述べる given を保持するオブジェクト
++   detail
++       `Unset` とその型はここ、`vacuous.optional` コンポーネントで定義される。
++       このコンポーネントはライブラリの残りの部分の下に位置するので、
++       依存の少ないライブラリでも値が存在しないかもしれないと述べられる。`Absence` を名前で参照するものはない。`Unset`
++       はパッケージレベルと `Optional` からエクスポートされており、その given は、
++       `Optional[Int]` に対しても、`Unset | Int` と書き出された合併型に対しても同じく、
++       インポートなしに見つかる。`Absence` は `soundness` のアンブレラにはエクスポートされない。
++   refer vacuous.Unset
++   refer vacuous.Optional
++   entry .Unset   唯一の存在しない値。その型は不透明な `Unset` である
++       `Unset` は、不透明型 `Unset <: Matchable & caps.Pure` でもあり、その唯一の値でもある。
++       元になる表現は `null` なので、存在する値は決してボックス化されず、
++       存在しないことにはコストがかからないが、型は不透明である。`Unset` は `Null`
++       の部分型ではないので、`nn` はそれを取り除かず、`Unset | value` は given
++       の解決において予測どおりに正規化される。これは純粋なので、`value` が純粋であれば
++       `Optional[value]` も純粋である。名前はパッケージレベルと、`Optional` から
++       `Optional.Unset` としてエクスポートされているので、`import soundness.*` だけで
++       `Unset` に到達できる。コンパイラはこの型を `vacuous.Absence.Unset` と表示する。
++   entry .sole   `Unset is Discernible.Sole`：`Unset` がただ一つの値を持つことの証拠
++       `Optional` は、そのもう一方の型の `Discernible` インスタンスによって比較され、
++       ハッシュされる。`Unset` はそれ自身とだけ等しい。それを述べるのがこの given であり、
++       `Optional[Int]` に対しても、`Unset | Int` と書き出された合併型に対しても同じである。
++
++ entry .Unset   唯一の存在しない値。`Absence.Unset` からエクスポートされている
++     すべての `Optional` が存在しないときに保持する値であり、その値の型である。
++     これは `Absence.Unset` であり、`Unset`
++     がキーワードのように読めるようにパッケージレベルにエクスポートされている。`absent` と `present` で判定し、
++     `case Unset =>` でマッチし、存在しない `Optional[Text]` を型引数なしの
++     `Unset` として構築する。`Unset` はすべての `Optional` に適合するからである。

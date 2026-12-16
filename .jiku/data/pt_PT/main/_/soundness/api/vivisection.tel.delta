@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 111a795b337321d5071b2a36f4cac439
++         `Ref[kind]` é um `Long` em tempo de execução e um tipo distinto por `Ref.Kind` em tempo de
++         compilação, então um `ThreadId` nunca pode ser passado onde se espera um `FieldId`, enquanto
++         a covariância na categoria permite que um `ThreadId` se alargue para um `ObjectId`. `Ref(long)`
++         cria um e `Ref.empty` é o objeto nulo (identificador zero); as extensões `long`
++         e `empty` leem-no de volta. A largura de transmissão de cada categoria é negociada por ligação
++         (`IdSizes`), e é por isso que `Reader` e `Writer` são construídos com os tamanhos.

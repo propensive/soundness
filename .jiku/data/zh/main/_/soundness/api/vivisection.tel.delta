@@ -6,3 +6,27 @@ jiku 2 language
 
 @ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
 +       `Variable` 没有导出到 `soundness`，因为这个词对它来说过于宽泛：请写 `vivisection.Variable`。
+
+@ 0 22 0 1980f02bc479fe5100104eb8d8cc75f6
++         `Ref[kind]` 在运行时是一个 `Long`，在编译时则对每个 `Ref.Kind`
++         都是不同的类型，因此 `ThreadId` 永远不能传到需要 `FieldId` 的地方，
++         而种类上的协变又让 `ThreadId` 可以拓宽为 `ObjectId`。`Ref(long)`
++         创建一个引用，`Ref.empty` 是空对象（标识符为零）；扩展方法 `long`
++         和 `empty` 把它读回。每个种类在线上的宽度按连接协商（`IdSizes`），
++         这就是 `Reader` 和 `Writer` 要用这些宽度来构建的原因。
++     entry .Kind   引用可携带的幻影种类的根
++     entry .Object   任何对象引用的种类；`Thread`、`Group`、`Str` 和 `Loader` 扩展它
++     entry .Thread   线程引用的种类
++     entry .Group   线程组引用的种类
++     entry .Str   字符串引用的种类
++     entry .Loader   类加载器引用的种类
++     entry .Type   引用类型（类、接口或数组类型）标识符的种类
++     entry .Method   方法标识符的种类
++     entry .Field   字段标识符的种类
++     entry .Frame   帧标识符的种类
++     entry .apply   `Ref[kind](long)`：包装虚拟机发来的标识符
++     entry .empty   任意种类下的空对象，标识符为零
++     entry .showable   把引用渲染为其十进制标识符
++   entry .long   引用所包装的标识符，以 `Long` 表示；任何 `Ref` 上的扩展方法
++   entry .empty   引用是否为空对象（标识符为零）；任何 `Ref` 上的扩展方法
++   entry .IdSizes   协商得到的五种标识符宽度，以字节计，每种为 1 到 8

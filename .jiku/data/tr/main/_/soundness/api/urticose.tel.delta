@@ -20,9 +20,7 @@ jiku 2 language
 +       (`in[Data]`, `data.as[Ipv4]`); bir çözümleyicinin ya da bir DNS `A` kaydının taşıdığı biçimde.
 +       `ip"…"` interpolatörü her iki aileye de hizmet eder ve sonuç türünü sabit değerden alır.
 
-!   refer urticose.Ipv4.Subnet
-@ 0 1 0 1813ee1bc8d9311714facd10dc8dff5c
-+   refer urticose.Ipv4.Subnet
+% 0 1 0 1813ee1bc8d9311714facd10dc8dff5c
 
 @ 0 5 0 09b94c2b935147ab10c53ae4e6e8716e
 +       `subnet(size)` genişletmesi bir önek uzunluğunun `Ipv6.Subnet`'ini, `bytes` ise
@@ -31,9 +29,7 @@ jiku 2 language
 +       biçimde. Companion nesnesi ayrıca `Host` birleşimi için `hostShowable` ve
 +       `hostDecodable` given'larını tutar, çünkü bir birleşimin kendine ait bir companion nesnesi yoktur.
 
-!   refer urticose.Ipv6.Subnet
-@ 0 1 0 0913dc8c6a3a8fd605974e11acd21b04
-+   refer urticose.Ipv6.Subnet
+% 0 1 0 0913dc8c6a3a8fd605974e11acd21b04
 
 @ 0 5 0 14d23d5127f588701421abcc5ca1a58b
 +         Hata `↯/s.100.2`: _the IP address is not valid because `reason`_. `as[Ipv4]`,
@@ -87,38 +83,59 @@ jiku 2 language
 +       bu türler üzerinde, önekin örtük kapsamı aracılığıyla çözümlenir.
 +   entry .Opaques   genişletmeleriyle birlikte `Ipv4`, `MacAddress`, `DnsLabel` ve `Port` opak türleri
 
-!             A sealed trait with two type members, which `Port over Tcp of 25` sets through the
-!             `over` and `of` refinements of `prepositional`.
-!         entry #Transport   the protocol: `Tcp`, `Udp`, `Quic`, …
-!         entry #Topic   the literal port number, for a port whose number is known at compile time
-!     entry .number   a `Port`'s number
-!     entry .privileged   whether a `Port` is below 1024
-!     entry .byte0   the first byte of a `MacAddress`, or the first octet of an `Ipv4`
-!     entry .byte1   the second byte of a `MacAddress`, or the second octet of an `Ipv4`
-!     entry .byte2   the third byte of a `MacAddress`, or the third octet of an `Ipv4`
-!     entry .byte3   the fourth byte of a `MacAddress`, or the fourth octet of an `Ipv4`
-!     entry .byte4   the fifth byte of a `MacAddress`
-!     entry .byte5   the sixth byte of a `MacAddress`
-!     entry .text   a `DnsLabel`'s text, or a `MacAddress` as six dashed hexadecimal pairs
-!     entry .long   a `MacAddress` as its packed `Long`
-!     entry .subnet   `ipv4.subnet(size)`: the `Ipv4.Subnet` of a prefix length, host bits masked
-!     entry .int   an `Ipv4` as its packed `Int`
-!   entry .subnetPrefix   reads a subnet prefix from text and checks its range, for the subnet parsers
-!   entry .Ipv4.Subnet   an IPv4 subnet; see `urticose.Ipv4.Subnet`
-!     detail
-!         The case class `Ipv4.Subnet` and its companion, exported to the `urticose` package.
-!     entry .showable   renders a subnet as `address/prefix`
-!     entry .inspectable   a debug rendering, the same as the shown form
-!     entry .encodable   encodes a subnet as `address/prefix` text
-!     entry .decodable   reads a subnet from `address/prefix` text, raising `IpAddress.Error`
-!         Needs a `Tactic[IpAddress.Error]`: `SubnetWrongFormat` without exactly one `/`,
-!         `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` beyond 32, and the address's
-!         own reasons.
-!     entry .parse   reads a subnet from text, as `.decodable` does
-!     entry #ipv4   the network address, with its host bits masked to zero
-!     entry #size   the prefix length, 0–32
-!     entry #has   whether an address falls within the subnet, as `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
-!   entry .Ipv6   an IPv6 address; see `urticose.Ipv6`
+@ 0 51 0 1cf9892db4095c4c124ae3db4f46340c
++           `urticose` paketine onunla birlikte dışa aktarılan, `Ipv4` opak türünün companion nesnesi.
++       entry .underlying   genel mekanizma için opak türün temsilini, `Int`, bildirir
++       entry .showable   bir adresi noktalı dörtlü biçiminde, `192.168.0.1` olarak gösterir
++       entry .inspectable   bir hata ayıklama gösterimi, noktalı dörtlü biçim
++           Noktalı dörtlü gösterim bir IPv4 adresini bir bakışta tanıtır; bu örnek olmasaydı bir
++           adres, silindiği `Int` olarak incelenirdi.
++       entry .encodable   bir adresi noktalı dörtlü metni olarak kodlar
++       entry .decodable   noktalı dörtlü metinden bir adres okur, `IpAddress.Error` bildirir
++           Bir `Tactic[IpAddress.Error]` gerektirir; given onu yakalar. Noktayla ayrılmış dört grup
++           gereklidir (`Ipv4WrongNumberOfGroups`), her biri 0–255 aralığında (`Ipv4ByteOutOfRange`)
++           bir sayı olmalıdır (`Ipv4ByteNotNumeric`).
++       entry .dataEncodable   bir adresi ağ sırasıyla dört sekizlisi olarak kodlar
++       entry .dataDecodable   dört sekizliden bir adres okur, aksi hâlde `IpAddress.Error` bildirir
++           Uzunluğu 4 olmayan her `Data` için `Ipv4WrongNumberOfBytes`.
++       entry .Localhost   geri döngü adresi `127.0.0.1`
++       entry .apply   dört sekizliden ya da paketlenmiş `Int` değerinden bir adres
++           `Ipv4(192, 168, 0, 1)` dört sekizliyi paketler (her biri alt sekiz bitine maskelenir);
++           `Ipv4(int)`, `Ipv4#int`'in ürettiği gibi paketlenmiş bir tamsayıyı yeniden yorumlar.
++       entry .parse   `.decodable`'ın yaptığı gibi noktalı dörtlü metinden bir adres okur
++       entry .Subnet   bir IPv4 ağı: bir adres ve bir önek uzunluğu, `192.168.0.0/24` gibi
++         detail
++             Bir `Ipv4` üzerinde `address.subnet(size)` ile oluşturulur, `subnet"192.168.0.0/24"` olarak yazılır ya da
++             metinden `as[Ipv4.Subnet]` ile çözülür. Önekin altındaki ana bilgisayar bitleri oluşturma sırasında
++             maskelenerek atılır, böylece özensizce yazılmış bir alt ağ yanlış yorumlanmak yerine
++             düzeltilir: `subnet"255.123.143.0/12"`, `255.112.0.0/12` olarak gösterilir.
++
++             ```scala
++             import soundness.*
++             import strategies.throwUnsafely
++
++             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
++             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
++             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
++             ```
++
++             Case class ve companion nesnesi burada, `Ipv4`'ün kendi companion nesnesi içinde bildirilir ve
++             `Ipv4`'ün `urticose` paketine dışa aktarılması aracılığıyla `Ipv4.Subnet` olarak ulaşılır.
++         refer urticose.Ipv4
++         refer urticose.subnet
++         entry .showable   bir alt ağı `address/prefix` olarak gösterir
++         entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
++         entry .encodable   bir alt ağı `address/prefix` metni olarak kodlar
++         entry .decodable   `address/prefix` metninden bir alt ağ okur, `IpAddress.Error` bildirir
++             Bir `Tactic[IpAddress.Error]` gerektirir: tam olarak bir `/` olmadığında `SubnetWrongFormat`,
++             `SubnetPrefixNotNumeric`, 32'nin ötesinde `Ipv4SubnetPrefixOutOfRange` ve adresin
++             kendi nedenleri.
++         entry .parse   `.decodable`'ın yaptığı gibi metinden bir alt ağ okur
++         entry #ipv4   ana bilgisayar bitleri sıfıra maskelenmiş ağ adresi
++         entry #size   önek uzunluğu, 0–32
++         entry #has   bir adresin alt ağın içine düşüp düşmediği; örneğin `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
++     entry .MacAddress   `Long` üzerinde bir MAC adresi; bkz. `urticose.MacAddress`
+
 @ 0 18 0 10efb093fc7e545913e013ce6a017c56
 +             `Port over Tcp of 25`'in `prepositional`'ın `over` ve `of` inceltmeleri aracılığıyla ayarladığı
 +             iki tür üyesine sahip sealed bir trait.
@@ -137,55 +154,8 @@ jiku 2 language
 +     entry .subnet   `ipv4.subnet(size)`: ana bilgisayar bitleri maskelenmiş, bir önek uzunluğunun `Ipv4.Subnet`'i
 +     entry .int   paketlenmiş `Int` değeri olarak bir `Ipv4`
 +   entry .subnetPrefix   alt ağ ayrıştırıcıları için metinden bir alt ağ önekini okur ve aralığını denetler
-+   entry .Ipv4.Subnet   bir IPv4 alt ağı; bkz. `urticose.Ipv4.Subnet`
-+     detail
-+         `urticose` paketine dışa aktarılan `Ipv4.Subnet` case class'ı ve companion nesnesi.
-+     entry .showable   bir alt ağı `address/prefix` olarak gösterir
-+     entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
-+     entry .encodable   bir alt ağı `address/prefix` metni olarak kodlar
-+     entry .decodable   `address/prefix` metninden bir alt ağ okur, `IpAddress.Error` bildirir
-+         Bir `Tactic[IpAddress.Error]` gerektirir: tam olarak bir `/` olmadığında `SubnetWrongFormat`,
-+         `SubnetPrefixNotNumeric`, 32'nin ötesinde `Ipv4SubnetPrefixOutOfRange` ve adresin
-+         kendi nedenleri.
-+     entry .parse   `.decodable`'ın yaptığı gibi metinden bir alt ağ okur
-+     entry #ipv4   ana bilgisayar bitleri sıfıra maskelenmiş ağ adresi
-+     entry #size   önek uzunluğu, 0–32
-+     entry #has   bir adresin alt ağın içine düşüp düşmediği; örneğin `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
 +   entry .Ipv6   bir IPv6 adresi; bkz. `urticose.Ipv6`
 
-!         The case class `Ipv6` and its companion, exported to the `urticose` package.
-!     entry .Localhost   the loopback address `::1`
-!     entry .dataEncodable   encodes an address as its sixteen octets in network order
-!         The high eight octets are `#highBits`, as `Ipv6.apply` packs the first four groups.
-!     entry .dataDecodable   reads an address from sixteen octets, raising `IpAddress.Error` otherwise
-!         `Ipv6WrongNumberOfBytes` for any `Data` whose length is not 16.
-!     entry .hostShowable   renders a `Host`: a hostname or IPv4 address plainly, an IPv6 address in brackets
-!         The `Showable` for the union `Hostname | Ipv4 | Ipv6`, housed here because a union has
-!         no companion. An IPv6 address renders as `[2001:db8::1]`, the form a URL's authority
-!         takes.
-!     entry .hostDecodable   reads a `Host` from text: an IPv6 address, else IPv4, else a hostname
-!         Tries each in turn and raises `Hostname.Error` when the text is none of them; needs a
-!         `Tactic[Hostname.Error]`.
-!     entry .decodable   reads an address from colon-separated hexadecimal text, raising `IpAddress.Error`
-!         Needs a `Tactic[IpAddress.Error]`. The reasons: `Ipv6WrongNumberOfGroups` for a full
-!         address without eight groups, `Ipv6TooManyNonzeroGroups` for a `::` address with more
-!         than seven, `Ipv6MultipleDoubleColons`, `Ipv6GroupWrongLength` for a group of more than
-!         four digits, and `Ipv6GroupNotHex`.
-!     entry .quotable   writes an address out as a term, for macros which build one
-!     entry .showable   renders an address in its shortest form, with `::` for the longest zero run
-!         Each group is lowercase hexadecimal without leading zeroes; the longest run of two or
-!         more zero groups collapses to `::`, so `::1`, `8::` and `::` are the loopback, an
-!         address with only its first group set, and the unspecified address.
-!     entry .inspectable   a debug rendering, the same shortest form
-!     entry .apply   an address from eight 16-bit groups
-!         `Ipv6(g0, g1, g2, g3, g4, g5, g6, g7)`, each group masked to 16 bits; the case-class
-!         constructor `Ipv6(highBits, lowBits)` takes the two packed halves.
-!     entry .parseGroup   reads one group of one to four hexadecimal digits, raising `IpAddress.Error`
-!     entry .pack   packs a list of 16-bit groups into a `Long`, high group first
-!     entry .parse   reads an address from text, as `.decodable` does
-!     entry #highBits   the first four groups, packed into a `Long`
-!     entry #lowBits   the last four groups, packed into a `Long`
-!   entry .Ipv6.Subnet   an IPv6 subnet; see `urticose.Ipv6.Subnet`
 @ 0 32 0 1163b518b249b7a01f8f75d4226867d4
 +         `urticose` paketine dışa aktarılan `Ipv6` case class'ı ve companion nesnesi.
 +     entry .Localhost   geri döngü adresi `::1`
@@ -205,7 +175,6 @@ jiku 2 language
 +         adres için `Ipv6WrongNumberOfGroups`, yediden fazlasına sahip bir `::` adresi için `Ipv6TooManyNonzeroGroups`,
 +         `Ipv6MultipleDoubleColons`, dörtten fazla basamaklı bir grup için `Ipv6GroupWrongLength`
 +         ve `Ipv6GroupNotHex`.
-+     entry .quotable   bir adresi, onu oluşturan makrolar için bir terim olarak yazar
 +     entry .showable   bir adresi en uzun sıfır dizisi için `::` kullanarak en kısa biçiminde gösterir
 +         Her grup baştaki sıfırlar olmadan küçük harfli onaltılıktır; iki ya da daha fazla sıfır grubundan oluşan
 +         en uzun dizi `::` olarak daralır; böylece `::1`, `8::` ve `::` sırasıyla geri döngü adresi, yalnızca ilk grubu
@@ -219,32 +188,25 @@ jiku 2 language
 +     entry .parse   `.decodable`'ın yaptığı gibi metinden bir adres okur
 +     entry #highBits   bir `Long` içine paketlenmiş ilk dört grup
 +     entry #lowBits   bir `Long` içine paketlenmiş son dört grup
-+   entry .Ipv6.Subnet   bir IPv6 alt ağı; bkz. `urticose.Ipv6.Subnet`
++   entry .Ipv6.Subnet   bir IPv6 ağı: bir adres ve bir önek uzunluğu, `2001:db8::/32` gibi
 
-!         The case class `Ipv6.Subnet` and its companion, exported to the `urticose` package.
-!     entry .showable   renders a subnet as `address/prefix`, the address in its shortest form
-!     entry .inspectable   a debug rendering, the same as the shown form
-!     entry .encodable   encodes a subnet as `address/prefix` text
-!     entry .decodable   reads a subnet from `address/prefix` text, raising `IpAddress.Error`
-!         Needs a `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
-!         `Ipv6SubnetPrefixOutOfRange` beyond 128, and the address's own reasons.
-!     entry .parse   reads a subnet from text, as `.decodable` does
-!     entry #ipv6   the network address, with its host bits masked to zero
-!     entry #size   the prefix length, 0–128
-!     entry #has   whether an address falls within the subnet, as `subnet"2001:db8::/32".has(ip"2001:db8::1")`
-!   entry .bytes   the octets of an `Ipv4 | Ipv6` in network order, four or sixteen, as `Data`
-!       One extension over the union, since a given cannot target a union, so it resolves for
-!       either address alone and for a `Host`-like union.
-!   entry .subnet   `ipv6.subnet(size)`: the `Ipv6.Subnet` of a prefix length; and the macro behind `subnet"…"`
-!   entry .emailAddress   the macro behind `email"…"`
-!   entry .hostname   the macro behind `host"…"`
-!   entry .portService   the macro behind `tcp"…"` and `udp"…"`: a number or IANA service name to a port
-!       Looks a name up in the service-names table bundled as a classpath resource (or
-!       fetched from IANA if the resource is missing), for the transport asked.
-!   entry .ip   the macro behind `ip"…"`
-!   entry .mac   the macro behind `mac"…"`
 @ 0 37 0 0883e4fff6d80a5c0a1892f48232947f
-+         `urticose` paketine dışa aktarılan `Ipv6.Subnet` case class'ı ve companion nesnesi.
++         Bir `Ipv6` üzerinde `address.subnet(size)` ile oluşturulur, `subnet"2001:db8::/32"` olarak yazılır ya da
++         metinden `as[Ipv6.Subnet]` ile çözülür. Önekin altındaki ana bilgisayar bitleri oluşturma sırasında
++         maskelenerek atılır.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
++         t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
++         ```
++
++         Case class ve companion nesnesi burada bildirilir ve `Ipv6` ile birlikte `urticose`
++         paketine dışa aktarılır.
++     refer urticose.Ipv6
++     refer urticose.subnet
 +     entry .showable   bir alt ağı, adres en kısa biçiminde olmak üzere `address/prefix` olarak gösterir
 +     entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
 +     entry .encodable   bir alt ağı `address/prefix` metni olarak kodlar

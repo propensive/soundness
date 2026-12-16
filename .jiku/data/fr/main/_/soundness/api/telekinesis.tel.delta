@@ -29,7 +29,9 @@ jiku 2 language
 +         être rematérialisé (pour une redirection, ou pour la journalisation), comme l'exige le
 +         contrat de `Stream.Source`.
 
-% 0 1 0 1f06bc8de34e93ca022b90d19b5869d5
+@ 0 2 0 079d855679f9e5db13670f41c0d8fe5a
++         val empty = new Stream.Source[Data]:
++           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ = Http.emptyBody()
 
 @ 0 7 0 05fb0a12b766720019cb435add62ded6
 +     detail
@@ -98,12 +100,7 @@ jiku 2 language
 +         flux. C'est l'unique lecteur de la connexion : une capacité exclusive et à état qui
 +         consomme le point d'extraction qu'on lui donne, comme un analyseur.
 
-@ 2 5 0 13dcfa7f6a5687a31dcb824b9d179af4
-+           ```scala fuel
-+           typecheck
-+           ##
-+           import soundness.*
-+           import strategies.throwUnsafely
+% 2 5 0 13dcfa7f6a5687a31dcb824b9d179af4
 
 % 0 1 0 1af377cf427d04a01bf539b3a1d5240d
 

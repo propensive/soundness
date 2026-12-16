@@ -1,5 +1,8 @@
 jiku 2 language
 
-! case class Header(magic: B32, version: U16, flags: B16, length: U32)
-@ 0 1 0 0e77c5000707da5205e08df98fce74f7
-+ case class Header(magic: B32, version: U16, flags: B16, length: U32)
+% 0 1 0 0e77c5000707da5205e08df98fce74f7
+
+@ 0 3 0 0e9b31ec1e3d7a5016fce4ec9ff15e73
++ `derives Discernible` kayda `==`'sini verir; sonraki bir örnek iki başlığı bununla
++ karşılaştırır. Her alanın genişliği türünden çıkar. Burada genişlikler dört, iki, iki ve dört bayttır,
++ dolayısıyla kayıt on iki bayttır. `Structural.width` bunu elde bir değer olmadan söyler:

@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 4 0 112b9272f927194908de5e90f5bb052e
++       `Digraph(a -> b, …)` a partir de arestas (as duas pontas tornam-se nós, na ordem da primeira
++       aparição), `Digraph(a -> Set(b, c), …)` a partir de cada nó com os seus sucessores (um sucessor
++       sem entrada torna-se um nó), `Digraph(nodes)(node => successors)` a partir de um conjunto de
++       nós e uma função, e `Digraph(adjacency)` a partir de um `Map[node, Set[node]]`, fechado sobre cada destino.
+
+@ 0 3 0 02dfc63eca99bacf16a9a8f984731c69
++       `Unset` para um grafo acíclico; caso contrário, uma `List` cujo primeiro e último nós são o mesmo
++       e cujos pares consecutivos são todos arestas. Encontrado por uma busca em profundidade que
++       também deteta um ciclo fechado através de um nó que um ramo anterior já tinha terminado.
+
+@ 0 7 0 01e406cc6975ef9f1d4b2d6246d81052
++       Apenas num handle editável. `add(node)` acrescenta um nó ao final da ordem, se ausente, e
++       responde o seu id interno; `add(from, to)` acrescenta a aresta (`from` depende de `to`), acrescentando
++       qualquer dos dois nós que esteja ausente. Se `to` já estiver abaixo de `from` na ordem,
++       nada se move; caso contrário, os dependentes de `from` e as dependências de `to` que estão
++       entre os dois são reordenados — e se essa busca encontrar `to` entre os dependentes de
++       `from`, a aresta fecharia um ciclo: `Dag.Error` (`Reason.Cyclic`) é lançado pelo `Tactic[Dag.Error]`
++       no âmbito e o grafo fica exatamente como estava. Uma aresta duplicada é ignorada.

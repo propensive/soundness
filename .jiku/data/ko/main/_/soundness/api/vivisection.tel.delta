@@ -7,3 +7,27 @@ jiku 2 language
 @ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
 +       `Variable`은 `soundness`에 두기에는 너무 일반적인 단어이므로 내보내지 않습니다.
 +       `vivisection.Variable`로 쓰십시오.
+
+@ 0 22 0 1980f02bc479fe5100104eb8d8cc75f6
++         `Ref[kind]`는 런타임에는 `Long`이고 컴파일 타임에는 `Ref.Kind`마다 별개의 타입이므로,
++         `ThreadId`를 `FieldId`가 필요한 곳에 결코 넘길 수 없으며, 종류의 공변성 덕분에
++         `ThreadId`는 `ObjectId`로 넓혀질 수 있습니다. `Ref(long)`이 참조를 만들고 `Ref.empty`는
++         null 객체(식별자 0)이며, 확장 `long`과 `empty`가 이를 다시 읽습니다. 각 종류의 전송
++         너비는 연결마다 협상되며(`IdSizes`), 그래서 `Reader`와 `Writer`는 그 크기들로
++         만들어집니다.
++     entry .Kind   참조가 가질 수 있는 팬텀 종류들의 루트
++     entry .Object   모든 객체 참조의 종류; `Thread`, `Group`, `Str`, `Loader`가 이를 확장함
++     entry .Thread   스레드 참조의 종류
++     entry .Group   스레드 그룹 참조의 종류
++     entry .Str   문자열 참조의 종류
++     entry .Loader   클래스 로더 참조의 종류
++     entry .Type   참조 타입(클래스, 인터페이스, 배열 타입) 식별자의 종류
++     entry .Method   메서드 식별자의 종류
++     entry .Field   필드 식별자의 종류
++     entry .Frame   프레임 식별자의 종류
++     entry .apply   `Ref[kind](long)`: VM이 보낸 식별자를 감쌈
++     entry .empty   모든 종류에서의 null 객체, 식별자 0
++     entry .showable   참조를 10진 식별자로 렌더링함
++   entry .long   참조가 감싸는 식별자, `Long`으로 나타냄; 모든 `Ref`에 대한 확장
++   entry .empty   참조가 null 객체(식별자 0)인지 여부; 모든 `Ref`에 대한 확장
++   entry .IdSizes   협상된 다섯 가지 식별자 너비, 바이트 단위, 각각 1에서 8

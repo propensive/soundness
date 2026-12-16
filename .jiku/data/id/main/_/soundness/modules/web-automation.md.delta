@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 6 0 16db9ced46cde6120bc1ae594f59f5d0
++ Perilaku yang dilekatkan pada halaman, seperti `onclick` atau `onchange`, ditulis sebagai ekspresi
++ DOM bertipe, bukan sebagai string JavaScript. Nilai `document` dan `window` menavigasi antarmuka DOM
++ yang sesungguhnya, diperiksa terhadap WebIDL, dan ditampilkan sebagai JavaScript di tempat atribut
++ [HTML](html.md) mengharapkan skrip. `getElementById` dideklarasikan mengembalikan sebuah `Element`
++ yang [mungkin tidak ada](dom.md#values-which-may-be-absent), sehingga skrip menyatakan bahwa ia adalah
++ `HTMLElement`, yang dapat menerima fokus, dan memfokuskannya hanya jika elemen itu ada:
+
+% 0 6 0 1198e355d77cddd0096bc6f2354250b7

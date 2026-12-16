@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 6 0 16db9ced46cde6120bc1ae594f59f5d0
++ `onclick` ya da `onchange` gibi bir sayfaya bağlanan davranış, bir JavaScript dizesi olarak değil,
++ türlü bir DOM ifadesi olarak yazılır. `document` ve `window` değerleri DOM'un gerçek arayüzlerinde
++ WebIDL'e karşı denetlenerek gezinir ve bir [HTML](html.md) özniteliğinin betik beklediği yerde
++ JavaScript'e dönüştürülür. `getElementById`, [bulunmayabilecek](dom.md#values-which-may-be-absent) bir
++ `Element` döndürmek üzere bildirilmiştir; bu yüzden betik, onun odağı alabilen bir `HTMLElement` olduğunu
++ söyler ve onu yalnızca oradaysa odaklar:
+
+% 0 6 0 1198e355d77cddd0096bc6f2354250b7

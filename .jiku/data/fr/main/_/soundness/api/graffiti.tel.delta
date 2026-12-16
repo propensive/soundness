@@ -27,23 +27,22 @@ jiku 2 language
 +         trait au lieu de câbler chaque élément. Ajoutez-lui `Archetype.Keywords`, `Archetype.Author`, `Archetype.Favicon`,
 +         `Archetype.Canonical` et `Archetype.ThemeColor` selon les besoins.
 
-% 2 2 0 1e91190b2919e0d113101bd4f8d50313
+@ 2 3 0 1b69aac3d1e6418205e0307272ecedbb
++         ```scala
++         import soundness.*
++         import htmlDoms.whatwg.*
 
-% 4 1 0 1b69aac3d1e6418205e0307272ecedbb
-
-@ 0 5 0 0a333c6d5fbf02bc0711cd000e0a3a93
+@ 0 6 0 04e457b5f6c3ec14019ecada4413f072
 +         class Landing extends Archetype, Hero(t"Build pages from parts"),
-+           Archetype.StandardMetadata(t"Pages composed from archetypes"), Archetype.Author(t"William Shakespeare"),
-+           Archetype.Keywords(t"scala", t"html"), Archetype.Favicon(t"/icon.png"),
-+           Archetype.Canonical(t"https://example.com/"), Archetype.ThemeColor(t"#336699"):
++             Archetype.StandardMetadata(t"Pages composed from archetypes"), Archetype.Author(t"William Shakespeare"),
++             Archetype.Keywords(t"scala", t"html"), Archetype.Favicon(t"/icon.png"),
++             Archetype.Canonical(t"https://example.com/"), Archetype.ThemeColor(t"#336699"):
 +           override def pageTitle: Text = t"Example"
++           def content: Html of (? <: Flow) = P("Welcome aboard")
 
-% 1 1 0 00e7d5c5ab6a366c07e55a3abfffbbd2
-
-@ 0 1 0 00c29b4c29abbca50bbfb00c4955e600
+@ 0 2 0 0cee1406320ecb981ca376c58f1a203e
 +         Landing().html
-
-% 1 1 0 0cee1406320ecb981ca376c58f1a203e
++         ```
 
 @ 0 3 0 0b5bdc23401d8baf1e731658a2464222
 +   entry .Favicon

@@ -11,18 +11,19 @@ jiku 2 language
 +         selama pembangunan, bukan grafem.
 +     entry #length   jumlah karakter yang ditambahkan sejauh ini
 
-!           The companion of the opaque type `Ascii`, exported with it to the `gossamer` package.
-!       entry .apply   wraps a `Data` as `Ascii`, without checking its bytes
-!       entry .showable   shows an `Ascii` as the text its bytes encode
-!       entry .inspectable   inspects an `Ascii` as `ascii"…"`, with the characters escaped as a text literal's
-!       entry .concatenable   `left + right` on `Ascii` values
-!       entry .bytes   the underlying bytes, as `Data`
-!       entry .textual   the `Textual` instance for `Ascii`, with `Byte` elements
-!           `apply(text)` encodes text in the system codepage, `segment` and `concat` copy bytes,
-!           and the builder is an `Ascii.Builder`.
-!     entry .Grapheme   one grapheme cluster; see `gossamer.Grapheme`
+@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
++       Anggota objek pendampingnya — `apply`, `Builder`-nya, given `showable`, `inspectable`,
++       `concatenable` dan `textual`, serta ekstensi `bytes` — dideklarasikan di
++       `internal.opaques.Ascii`, tempat tipe ini diekspor, dan didokumentasikan di sana.
+
 @ 0 16 0 06b8dd34bf32bdd505496eee3b806840
 +           Objek pendamping tipe opaque `Ascii`, diekspor bersamanya ke paket `gossamer`.
++       entry .Builder   `Builder` untuk `Ascii`, yang mengakumulasi byte
++         detail
++             Setiap `Char` yang ditambahkan dipotong menjadi byte rendahnya; `Ascii` yang ditambahkan menyumbangkan
++             byte-byte-nya. Instans `Textual` milik `Ascii` menggunakannya untuk setiap operasi pembangunan.
++         entry #put   menambahkan satu karakter sebagai byte
++         entry #length   jumlah byte yang ditambahkan sejauh ini
 +       entry .apply   membungkus `Data` sebagai `Ascii`, tanpa memeriksa byte-nya
 +       entry .showable   menampilkan `Ascii` sebagai teks yang dikodekan oleh byte-nya
 +       entry .inspectable   menginspeksi `Ascii` sebagai `ascii"…"`, dengan karakter di-escape seperti pada literal teks

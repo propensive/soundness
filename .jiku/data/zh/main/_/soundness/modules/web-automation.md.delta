@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 6 0 16db9ced46cde6120bc1ae594f59f5d0
++ 附加到页面上的行为，例如 `onclick` 或 `onchange`，
++ 以有类型的 DOM 表达式编写，而不是 JavaScript 字符串。`document`
++ 和 `window` 值在 DOM 的真实接口中导航，依据 WebIDL 检查，
++ 并在 [HTML](html.md) 属性需要脚本的地方渲染为 JavaScript。`getElementById`
++ 声明的返回类型是一个[可能缺失](dom.md#values-which-may-be-absent)的 `Element`，
++ 因此脚本要说明它是一个可以获得焦点的 `HTMLElement`，并且只在它存在时才让它获得焦点：
+
+% 0 6 0 1198e355d77cddd0096bc6f2354250b7

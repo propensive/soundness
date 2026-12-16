@@ -65,6 +65,39 @@ jiku 2 language
 +       hiçbir öznitelik konumu taşımaz.
 +   entry .Provenance   bir `Document[Html]`'in üst verisi: ayrıştırıldığı DOM ve konum dizini
 
+@ 0 4 0 144bbd462f0981590ef35b3e5ee77c0a
++       İki `Html.Element`, öznitelikleri hangi sırayla yazılmış olursa olsun eşittir;
++       yineleme (`keys`, `iterator`, `each`, `to[List]`, `toMap`) belge sırasıyladır. Bir
++       `Attributes`, öznitelikler bir başlangıç etiketinde görünecekleri gibi `html{class="a", hidden}`
++       olarak incelenir.
+
+@ 0 25 0 121832ae317a10f21d0fc9aa5b7432af
++         Birbirine geçmiş anahtarlardan ve isteğe bağlı değerlerden oluşan dondurulmuş bir dizi üzerindeki opak tür;
++         yapıcıları, given'ları ve genişletmeleriyle. `honeycomb` paketi altındaki sayfası
++         ayrıntılı açıklamayı içerir.
++     entry .empty   hiç öznitelik yok
++     entry .inspectable   öznitelikleri `html{class="a", hidden}` olarak işler
++     entry .traversable   çiftler belge sırasıyla; böylece `attributes.to[List]` dönüşüm gerektirmez
++     entry .apply   `Attributes(pairs*)` çiftlerden kurar; `attributes(key)` değeri ya da `Unset`'i verir
++         Yapıcı çiftlerin sırasını korur; bir mevcudiyet özniteliği için çiftin değeri `Unset`'tir.
++         Arama hem bulunmayan bir anahtar hem de değersiz olarak bulunan bir anahtar için
++         `Unset` verir; `contains` ikisini ayırt eder.
++     entry .from   bir `Map[Text, Optional[Text]]`'ten, eşlemin yineleme sırasıyla kurar
++     entry .countable   `Countable` given'ı: `attributes.size` öznitelik sayısıdır, `attributes.nil` ise hiç öznitelik olup olmadığı
++     entry .contains   bir anahtarın değerli ya da değersiz olarak bulunup bulunmadığı
++     entry .keys   anahtarlar, belge sırasıyla, bir `Iterator` olarak
++     entry .iterator   `(key, value)` çiftleri, belge sırasıyla, bir `Iterator` olarak
++     entry .toMap   öznitelikler, yine belge sırasıyla yinelenen bir `Map[Text, Optional[Text]]` olarak
++     entry .removed   bir anahtarı çıkarılmış öznitelikler; anahtar yoksa aynı değer
++     entry .-   `attributes - key`; `removed` ile aynı
++     entry .--   birkaç anahtarın her biri çıkarılmış öznitelikler
++     entry .updated   bir anahtarı bir değere ayarlanmış öznitelikler; varsa yerinde, yoksa sona eklenerek
++         Değer `Optional`'dır: `updated(t"disabled", Unset)` bir mevcudiyet özniteliğini ayarlar.
++     entry .++   başka bir `Attributes` ya da bir `Map` ile birleştirilmiş öznitelikler; sağ taraf kazanır
++         Soldaki anahtarlar konumlarını korur, iki tarafta da bulunan anahtarlarda sağın değerleriyle;
++         sağın yeni anahtarları kendi sırasıyla ardından gelir.
++     entry .showAttributes   hata ayıklama amaçlı bir işleme, `Attributes(class -> a, hidden -> Unset)`, bir `String` olarak
+
 @ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
 +     entry .Capture   bir `<input type="file">` öğesinin `capture` değerleri: `Environment` ya da `User`
 

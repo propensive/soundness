@@ -90,6 +90,13 @@ jiku 2 language
 +       la carga útil de una trama WebSocket, que llegan un byte por fragmento). Si el flujo
 +       termina antes, produce `otherwise`.
 
+@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
++       Un `Int` opaco, exportado desde `internal`: un byte sin signo (`0..255`), el código de un carácter, o
++       el centinela `Datum.End` (`-1`) para un cursor agotado, el único dato que no puede derivarse de un
++       byte o un carácter. Es distinto de un `Int` en bruto para que la aritmética o la confusión entre bytes
++       y caracteres no puedan producirse silenciosamente; es un subtipo de `Int`, así que la comparación con
++       un `Byte` o un `Char` es la propia de los enteros, y se compila a un solo `int == int`.
+
 @ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
 +       `Json is Positionable by JsonPointer to Json.Ast.Position`, por ejemplo: `Operand` es el
 +       tipo de ruta y `Result`, la `Parse.Format.Position` concreta. Las extensiones uniformes `locate`
@@ -143,8 +150,6 @@ jiku 2 language
 +       En la JVM es `java.lang.foreign.MemorySegment`. En Scala.js y Scala Native no existe tal tipo,
 +       y no tiene valores.
 
-% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
-
 @ 0 1 0 1e41e63f1f5da1b2110f380520d96945
 +   entry .Source   una fuente rematerializable de flujos: cada extracción acuña un extremo nuevo y exclusivo sobre el mismo contenido
 
@@ -176,3 +181,16 @@ jiku 2 language
 
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   un flujo nuevo sobre el contenido, que lanza `Truncation.Error` si se corta antes de tiempo
+
+@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
++       No es para uso directo: `Credit` y `Datum` se exportan desde aquí al paquete
++       `zephyrine`, y `consume` es la macro detrás de `Cursor#consume`.
++   entry .Credit   el tipo de la demanda; véase `zephyrine.Credit`
++     entry .apply   un crédito de `count` elementos
++     entry .count   el número de elementos que concede el crédito, como un `Long`
++   entry .Datum   el tipo del elemento inspeccionado; véase `zephyrine.Datum`
++     entry .End   el centinela de un cursor agotado
++     entry .apply   eleva un byte sin signo, o un carácter, a un `Datum`
++     entry .asInt   el `Int` subyacente; allí donde se filtre, la distinción se pierde
++     entry .isEnd   si el cursor que produjo este dato estaba agotado
++   entry .consume   la macro detrás de `Cursor#consume`: un `next()` y una comparación por cada carácter del literal

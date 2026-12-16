@@ -43,6 +43,39 @@ jiku 2 language
 +       解析器推断出的元素从促成它的词法单元处开始，且不携带属性位置。
 +   entry .Provenance   `Document[Html]` 的元数据：解析它所依照的 DOM，以及它的位置索引
 
+@ 0 4 0 144bbd462f0981590ef35b3e5ee77c0a
++       两个 `Html.Element` 无论其属性以什么顺序写出都相等；
++       迭代（`keys`、`iterator`、`each`、`to[List]`、`toMap`）
++       按文档顺序进行。`Attributes` 检视为 `html{class="a", hidden}`，
++       与这些属性在开始标签中的样子相同。
+
+@ 0 25 0 121832ae317a10f21d0fc9aa5b7432af
++         基于由交错的键和可选值组成的冻结数组的不透明类型，
++         及其构造器、given 和扩展方法。
++         它在 `honeycomb` 包下的页面有完整说明。
++     entry .empty   没有属性
++     entry .inspectable   将属性渲染为 `html{class="a", hidden}`
++     entry .traversable   按文档顺序排列的键值对，因此 `attributes.to[List]` 无需转换
++     entry .apply   `Attributes(pairs*)` 由键值对构建；`attributes(key)` 是值，或 `Unset`
++         构造器保持键值对的顺序；对于存在型属性，
++         键值对的值为 `Unset`。对于不存在的键和存在但没有值的键，
++         查找都给出 `Unset`；`contains` 可以区分二者。
++     entry .from   由 `Map[Text, Optional[Text]]` 构建，按映射的迭代顺序
++     entry .countable   `Countable` given：`attributes.size` 是属性的数量，`attributes.nil` 表示是否没有属性
++     entry .contains   某个键是否存在，无论有无值
++     entry .keys   各个键，按文档顺序，作为 `Iterator`
++     entry .iterator   `(key, value)` 键值对，按文档顺序，作为 `Iterator`
++     entry .toMap   属性作为仍按文档顺序迭代的 `Map[Text, Optional[Text]]`
++     entry .removed   去掉某个键后的属性；如果该键不存在，则为同一个值
++     entry .-   `attributes - key`，与 `removed` 相同
++     entry .--   去掉若干键中每一个之后的属性
++     entry .updated   将某个键设为某值后的属性：存在时就地设置，不存在时追加
++         值是 `Optional`：`updated(t"disabled", Unset)` 设置一个存在型属性。
++     entry .++   与另一个 `Attributes` 或 `Map` 合并后的属性，右侧优先
++         左侧的键保持其位置，两侧都有的键取右侧的值，
++         右侧的新键按其顺序跟在后面。
++     entry .showAttributes   调试用渲染 `Attributes(class -> a, hidden -> Unset)`，作为 `String`
+
 @ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
 +     entry .Capture   `<input type="file">` 的 `capture` 的取值：`Environment` 或 `User`
 

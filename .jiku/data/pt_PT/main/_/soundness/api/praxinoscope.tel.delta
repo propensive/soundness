@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 13f18d7565d584f112bbe1ea4ceaca42
++       `Motif.staged(pattern, captures, program)` é aquilo para o qual um motif em estágios se expande:
++       o programa é por nome e só é materializado na primeira chamada para um padrão, depois
++       servido de um cache indexado pelo texto do padrão. Um `case r"…" =>` sob `regexBackends.re2`
++       constrói o seu extrator a cada casamento, de modo que, sem o cache, as tabelas em estágios
++       seriam reconstruídas a cada vez. O `node` de um motif em estágios é `Node.Empty`.
++   entry .quotable   `Motif is Quotable`: uma chamada a `Motif.staged(pattern, captures, program)`, em cache pelo padrão

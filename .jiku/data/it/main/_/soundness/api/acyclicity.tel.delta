@@ -1,0 +1,136 @@
+jiku 2 language
+
+@ 0 29 0 0cdafe98d90bd4891815728287b592fe
++     entry .Reason   perché l'operazione è fallita: `Cyclic` o `NodeMissing(node)`
++         Un enum con `number` (1 per `NodeMissing`, 2 per `Cyclic`), in cui ogni caso è una
++         `Clarification` che il messaggio dell'errore cita.
++     entry .communicable   rende un motivo come il suo messaggio
++     entry #reason   il `Dag.Error.Reason`: `Cyclic` o `NodeMissing(node)`
++   entry .nodal   l'istanza di `Nodal`: i nodi di un `Dag` e i successori di ciascun nodo
++       Nell'ambito implicito attraverso l'oggetto compagno. `nodes` sono i nodi nell'ordine in cui
++       sono stati dati, `successors(n)` i nodi a cui `n` punta (vuoto per un nodo che il grafo non
++       ha), e `has` è una ricerca nella mappa, mai una scansione.
++   entry .bidirectional   l'istanza di `Bidirectional`, subordinata a `Dysasymptotic.LinearScan`
++       Un `Dag` memorizza solo la direzione in avanti, per cui i suoi predecessori vengono da una
++       trasposta calcolata una volta per valore scandendo tutti gli archi. L'istanza richiede quindi
++       un `Dysasymptotic.LinearScan`, riconosciuto con `import dysasymptotics.linearScan`, che è ciò
++       di cui l'estensione generica `predecessors` ha bisogno su un `Dag`. Una `Topology` congelata
++       risponde alla stessa domanda senza il cancello.
++   entry .topological   il marcatore che certifica che un `Dag` non contiene cicli
++       L'istanza di `Topological`, nell'ambito implicito. È ciò che ammette un `Dag` a
++       `linearized`, `reduction`, `traversal` e `layered` attraverso le estensioni generiche, e ai
++       diagrammi di `dendrology`.
++   entry .traversable   un `Dag` come collezione dei suoi nodi, in ordine topologico
++       L'istanza di `Traversable`, per cui `dag.each`, `dag.fold`, `dag.to[List]` e il resto del
++       vocabolario delle collezioni vedono i nodi con ogni nodo dopo le sue dipendenze.
++   entry .inclusive   `dag.has(node)`: se il nodo è nel grafo
++   entry .countable   `dag.size` e `dag.nil`: quanti nodi ci sono, e se non ce n'è nessuno
++   entry #map   `dag.map(lambda)`: rinomina i nodi, restituendo un `Digraph`
++       Un metodo, e non un'istanza di `Mappable`, poiché i nuovi nodi sono distinti dall'istanza
++       `Discernible` trovata per essi nel punto in cui la chiamata è scritta. Due nodi possono
++       essere mappati su uno solo, il che unisce i loro archi e può chiudere un ciclo, per cui il
++       risultato non è un `Dag` finché `acyclic` non lo controlla.
+
+@ 0 52 0 10e7b0389e257dd806cf7794c19c3f69
++   entry .apply   un `Digraph` da archi, da nodi con i loro successori, da un insieme di nodi e una funzione, o da una `Map`
++       Le stesse quattro forme di `Dag.apply`, senza controllo dei cicli e senza errore:
++       `Digraph(a -> b, …)` dagli archi (entrambi gli estremi diventano nodi, nell'ordine di prima
++       comparsa), `Digraph(a -> Set(b, c), …)` da ciascun nodo con i suoi successori (un successore
++       senza voce propria diventa un nodo), `Digraph(nodes)(node => successors)` da un insieme di nodi e
++       una funzione, e `Digraph(adjacency)` da una `Map[node, Set[node]]`, chiusa su ogni destinazione.
++   entry .nodal   l'istanza di `Nodal`: i nodi di un `Digraph` e i successori di ciascun nodo
++       Nell'ambito implicito attraverso l'oggetto compagno; `has` è una ricerca nella mappa.
++   entry .bidirectional   l'istanza di `Bidirectional`, subordinata a `Dysasymptotic.LinearScan`
++       I predecessori vengono da una trasposta calcolata una volta per valore scandendo tutti gli
++       archi, per cui l'istanza richiede `import dysasymptotics.linearScan` per essere risolta.
++   entry .traversable   un `Digraph` come collezione dei suoi nodi, nell'ordine in cui sono stati dati
++   entry .inclusive   `graph.has(node)`: se il nodo è nel grafo
++   entry .countable   `graph.size` e `graph.nil`
++   entry #map   `graph.map(lambda)`: rinomina i nodi, unendo gli archi di due nodi qualsiasi che si fondono
++   entry #nodes   tutti i nodi, come insieme
++   entry #successors   i nodi a cui un nodo punta, o l'insieme vuoto per un nodo assente
++   entry #edges   tutti gli archi come coppie `(from, to)`
++   entry #sources   i nodi senza successori: quelli che non dipendono da nulla
++   entry #sinks   i nodi senza predecessori: quelli da cui nulla dipende
++       Un solo passaggio sugli archi; non serve alcun riconoscimento, perché la domanda riguarda l'intero grafo.
++   entry #invert   lo stesso grafo con ogni arco invertito
++   entry #digraph   questo grafo stesso
++       Così che il codice scritto sull'interfaccia `Dag`/`Digraph` possa chiedere all'uno o all'altro il suo `Digraph`.
++   entry #including   il grafo con un nodo aggiunto, senza archi, se era assente
++   entry #add   il grafo con l'arco `from -> to` aggiunto, senza controllo
++       Una nuova destinazione diventa un nodo. `+` prende l'arco come coppia.
++   entry #+   `graph + (from -> to)`: l'arco aggiunto
++   entry #++   `graph ++ other`: l'unione dei nodi e degli archi di due grafi
++   entry #remove   il grafo con l'arco `from -> to` rimosso, mantenendo entrambi i nodi
++   entry #-   `graph - node`: il nodo e ogni arco a ciascuna delle sue estremità eliminati
++       Richiede `Dysasymptotic.LinearScan`.
++   entry #bypass   il nodo eliminato, con ciascuno dei suoi predecessori reinstradato a ciascuno dei suoi successori
++       Ogni percorso attraverso il nodo sopravvive. Richiede `Dysasymptotic.LinearScan`.
++   entry #bypassAll   più nodi aggirati uno dopo l'altro
++       Un `Set` di nodi, non un predicato; la connettività attraverso una sequenza di nodi
++       eliminati viene preservata. Richiede `Dysasymptotic.LinearScan`.
++   entry #subgraph   il sottografo indotto da un insieme di nodi: quei nodi e gli archi tra di essi
++       Richiede `Dysasymptotic.LinearSize`.
++   entry #reachable   tutto ciò che un nodo raggiunge, compreso se stesso; solleva `Dag.Error` per un nodo assente
++       Totale su un grafo ciclico: `Digraph(1 -> 2, 2 -> 1).reachable(1)` è `Set(1, 2)`.
++   entry #descendants   il sottografo che un nodo raggiunge, compreso se stesso; solleva `Dag.Error` per un nodo assente
++   entry #ancestors   il sottografo che raggiunge un nodo, compreso il nodo stesso; solleva `Dag.Error` per un nodo assente
++       Richiede `Dysasymptotic.LinearScan`.
++   entry #lineage   il sottografo di tutto ciò che un nodo raggiunge e di tutto ciò che lo raggiunge
++       Richiede `Dysasymptotic.LinearScan`; solleva `Dag.Error` per un nodo assente.
++   entry #cycle   un ciclo, se il grafo ne ha uno: nodi che puntano ciascuno al successivo, terminando dove sono partiti
++       `Unset` per un grafo aciclico; altrimenti una `List` il cui primo e ultimo nodo coincidono e
++       in cui ogni coppia consecutiva è un arco. Si trova con una ricerca in profondità che coglie
++       anche un ciclo chiuso attraverso un nodo che un ramo precedente aveva già completato.
++   entry #acyclic   il grafo come `Dag`, dopo l'unico controllo; solleva `Dag.Error` se c'è un ciclo
++       O(n + e), una volta sola: il `Dag` che restituisce non esegue mai più controlli.
+
+@ 0 48 0 17e4593843e884310e7c30eb8e74e332
++   entry .countable   `frozen.size` e `frozen.nil`
++   entry .grown   un array di `Int` copiato in uno più grande; un ausiliario dell'implementazione
++       Non è per l'uso diretto. Gli ausiliari di crescita stanno nell'oggetto compagno anziché
++       nella classe, così che il controllo di separazione veda solo i loro argomenti.
++   entry .grownLongs   un array di `Long` copiato in uno più grande; un ausiliario dell'implementazione
++   entry .grownRefs   un array di `AnyRef` copiato in uno più grande; un ausiliario dell'implementazione
++   entry .grownFlags   un array di `Boolean` copiato in uno più grande; un ausiliario dell'implementazione
++   entry #size   quanti nodi ha attualmente la topologia
++   entry #edgeCount   quanti archi ha attualmente la topologia
++   entry #has   se un nodo è nella topologia, con una sonda di hash
++   entry #add   aggiunge un nodo, o aggiunge l'arco `from -> to`, sollevando `Dag.Error` se chiuderebbe un ciclo
++       Solo su uno handle modificabile. `add(node)` aggiunge un nodo in fondo all'ordinamento, se assente, e
++       restituisce il suo id interno; `add(from, to)` aggiunge l'arco (`from` dipende da `to`), aggiungendo
++       l'uno o l'altro nodo se assente. Se `to` è già classificato sotto `from`, nulla si sposta; altrimenti
++       i nodi che dipendono da `from` e le dipendenze di `to` che stanno tra i due vengono riordinati — e se
++       quella ricerca incontra `to` tra i nodi che dipendono da `from`, l'arco chiuderebbe un ciclo:
++       `Dag.Error` (`Reason.Cyclic`) viene sollevato attraverso il `Tactic[Dag.Error]` nell'ambito e il
++       grafo resta esattamente com'era. Un arco duplicato viene ignorato.
++   entry #remove   elimina un nodo e ogni arco a ciascuna delle sue estremità
++       Solo su uno handle modificabile. I nodi sconosciuti vengono ignorati.
++   entry #bypass   elimina un nodo, reinstradando ciascuno dei nodi che ne dipendono a ciascuna delle sue dipendenze
++       Solo su uno handle modificabile. Non può servire alcun riordinamento, poiché ogni nodo
++       dipendente è già classificato sopra ogni dipendenza.
++   entry #reachable   tutto ciò che un nodo raggiunge, compreso se stesso; l'insieme vuoto per un nodo assente
++       Una visita in profondità delle liste uscenti; a differenza di `Dag#reachable`, un nodo
++       assente restituisce l'insieme vuoto anziché sollevare un errore.
++   entry #reaches   se un nodo ne raggiunge un altro, in O(1) una volta che la matrice di raggiungibilità esiste
++       `frozen.reaches(from, to)`: un singolo bit della matrice, che viene costruita al primo uso e
++       conservata su uno handle congelato. `false` se uno dei due nodi è assente.
++   entry #edges   tutti gli archi come coppie `(from, to)`
++   entry #successors   i nodi a cui un nodo punta, o l'insieme vuoto per un nodo assente
++   entry #predecessors   i nodi che puntano a un nodo, dalle liste entranti mantenute per esso
++       Non serve alcun riconoscimento: la topologia memorizza entrambe le direzioni.
++   entry #sources   i nodi senza successori, aggiornati man mano che il grafo cambia
++   entry #sinks   i nodi senza predecessori, aggiornati man mano che il grafo cambia
++   entry #linearized   l'ordinamento topologico mantenuto, dipendenze per prime: una lettura, in O(n)
++   entry #nodes   tutti i nodi, come insieme
++   entry #closure   ogni arco implicito reso esplicito, come `Dag`, dalla matrice di raggiungibilità
++       Per uno handle congelato. La riga della matrice di ciascun nodo diventa il suo insieme di successori.
++   entry #reduction   il grafo minimo con la stessa raggiungibilità, come `Dag`, dalla matrice di raggiungibilità
++       Per uno handle congelato. Il metodo di Aho, Garey e Ullman: visitare i successori di un nodo
++       per rango decrescente, con un'unione progressiva delle loro righe, decide ogni arco in
++       O(degree·n/64), per cui la riduzione di un grafo di mille nodi richiede una frazione di
++       millisecondo.
++   entry #invert   ogni arco invertito, come un'altra topologia congelata
++       L'ordinamento invertito è un ordinamento valido per gli archi invertiti, per cui la copia non
++       richiede riordinamenti; `frozen.invert.linearized` è `frozen.linearized.reverse`.
++   entry #snapshot   un `Dag` persistente del grafo attuale, senza cedere lo handle

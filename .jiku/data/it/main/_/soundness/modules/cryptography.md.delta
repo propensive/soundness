@@ -1,8 +1,6 @@
 jiku 2 language
 
-! Out.println(password.uncloak(cleartext.length))
-@ 0 1 0 0b47ddd1984662780bd5ea69e5458453
-+ Out.println(password.uncloak(cleartext.length))
+% 0 1 0 0b47ddd1984662780bd5ea69e5458453
 
 @ 0 6 0 08c803858666f7d5145444cee96e9d12
 + Cifrare con DES, RC2, RSA a 1024 bit, la modalità ECB o qualsiasi cifrario a blocchi non

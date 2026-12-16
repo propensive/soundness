@@ -1,0 +1,95 @@
+jiku 2 language
+
+% 0 1 0 132eba1d1d0303f105891c4544b44726
+
+@ 0 6 0 05814a3e42b46eae11859b5c573cb32b
++       `reshape` prende un iteratore *con cattura* (`Iterator[Operand]^`), perché gli iteratori che
++       le operazioni producono catturano la lambda del chiamante. Ogni istanza lo svuota in modo
++       eager, quindi nulla sfugge. Una `Chain` non ha alcuna istanza: una ricostruita in modo lazy
++       tratterrebbe l'iteratore, e qualunque lambda esso contenga, cosa che un `Result` fisso non
++       può esprimere, quindi le operazioni di trasformazione di una chain sono membri di `Chain`.
++       Un'istanza tutta tua svuota l'iteratore in un builder, come quello che dà `List.build`:
+
+@ 0 27 0 1bb92eb20469e88a12e2b6b7c790be59
++   entry #reshape   costruisce il `Result` da un iteratore di nuovi elementi
++       L'iteratore è esclusivo e può catturare la lambda che ne ha prodotto gli elementi;
++       un'istanza rigorosa lo consuma completamente all'interno della chiamata.
++   entry .Stable   il sotto-trait delle istanze la cui forma preserva l'ordine degli elementi
++       Esteso dalle istanze per `List`, `Sequence`, `IndexedSeq`, array congelato,
++       `Ledger` e (verso un `Ledger` o una `List`) `Map`, e non da `.set` né da `.map`.
++       Un'operazione che richiede `self is Reshapable.Stable by e to r` è quindi non disponibile
++       su un ricevente non ordinato, ed è così che `Set(3, 1, 2).sort` non compila invece di
++       restituire un set in nessun ordine particolare. Il nome riguarda una *forma* che conserva
++       l'ordine, non un algoritmo di ordinamento stabile; per quest'ultimo vedi `SortAlgorithm`.
++   entry .list   una `List` si ricostruisce come una `List` del nuovo tipo di elemento (stabile)
++       Parametrica nel sottotipo nell'origine (`list <: List[element]`), quindi anche un
++       ricevente `List[e] & Populated` si rimodella; il risultato è una semplice
++       `List[element2]`, perché una trasformazione può svuotarla.
++   entry .set   un `Set` si ricostruisce come un `Set` (non ordinato, non stabile)
++   entry .sequence   una `Sequence` si ricostruisce come una `Sequence` (stabile)
++   entry .indexedSeq   un `IndexedSeq` della stdlib si ricostruisce come un `IndexedSeq` (stabile)
++   entry .frozenArray   un `Array[e]^{}` congelato si ricostruisce come un nuovo `Array[e2]^{}` congelato
++       Richiede un `ClassTag` per il nuovo tipo di elemento. L'array ricostruito è fresco, quindi
++       il suo congelamento è garantito dalla costruzione.
++   entry .map   una `Map` ricostruita da coppie `(key2, value2)` è una `Map[key2, value2]`
++       L'istanza per `Map` con la priorità più alta: `remap` e il `bind` a coppie con risultati coppia restano
++       una `Map`. Non `Stable`; una ricostruzione stabile a coppie ricade sul `mapToLedger` di `.Fallback`.
++   entry .ledger   un `Ledger` ricostruito da coppie è un `Ledger`, e legittimamente stabile
++       L'ordine di inserimento è l'identità di un `Ledger`, quindi porta l'intera superficie
++       sensibile all'ordine: `ledger.order(…)`, `distinct`, `trace`, `zip`.
++   entry .Fallback   il gradino intermedio della scala di priorità `Map`/`Ledger`
+
+@ 0 3 0 143047acf3f7ff610be576815907cc3b
++       Un `Set` e una `Chain` non hanno alcuna istanza. Il `map` di un set è un'estensione propria
++       accanto a quella generica, poiché richiede un'istanza `Discernible` per i nuovi elementi;
++       quello di una chain è un membro di `Chain`, il cui risultato dice che cosa trattiene.
+
+@ 0 7 0 081e407414f499a61e9be4626a49b00e
++   entry #Result   il costruttore del contenitore mappato, applicato al nuovo tipo di elemento
++   entry #map   mappa ogni `Operand` attraverso la lambda in `Result[element2]`
++   entry .list   una `List` si mappa in una `List` dei risultati della lambda
++   entry .sequence   una `Sequence` si mappa in una `Sequence`
++   entry .map   una `Map` mappa i suoi valori, conservando le sue chiavi: `Operand` è il valore, `Result[v2] = Map[key, v2]`
++   entry .ledger   un `Ledger` mappa i suoi valori in ordine di inserimento, conservando le sue chiavi
++   entry .Fallback   l'istanza a priorità più bassa per le collezioni grezze della libreria standard
+
+@ 0 8 0 19803c99919dc73e18ceee5bf7734b15
++ entry .to   converte una collezione in una forma richiesta: `xs.to[List]`, `text.to[Set]`, `pairs.to[Map]`
++     `xs.to[Form]` passa per un'istanza di `Convertible` dal ricevente alla forma, che può
++     essere un tipo vero e proprio o un costruttore non applicato; qualsiasi `Traversable` ha
++     istanze per le collezioni, e un `Text` si converte in una collezione di `Char`. Un secondo
++     overload converte una tupla in una case class: `(t"Hamlet", 30).to[Person]`, tramite
++     `Mirror.ProductOf`. Transparent, quindi il risultato è completamente applicato nel punto di
++     chiamata; dove nessun tipo atteso lo fissa, il costruttore nudo può restare non applicato,
++     e la forma con factory tra parentesi `xs.to(List)` è il ripiego in quel caso.
+
+% 2 1 0 0145e9dbad8894040e9421801346f5e3
+
+% 3 1 0 0687585246a75b9b06cceb3888284f52
+
+% 0 1 0 1e5e7764220cbd490a2d76cf00b5f449
+
+% 0 1 0 1d7f4095206501b1089cbb72ee674199
+
+% 1 1 0 087e97e7542417aa037af40f42aa3d2c
+
+@ 0 5 0 012381f31654c4361d14758994ce92e1
++ entry .starts   `value.starts(prefix)`: se un valore inizia con un prefisso, per qualsiasi `Affixable`
++     `t"hello".starts(t"he")` è `true`. Una `List`, una `Sequence` e un array congelato di byte
++     hanno istanze qui, ciascuna delle quali prende un prefisso della propria forma; ogni tipo
++     testuale ne ha una in gossamer, che prende un `Text` e confronta il testo semplice, e il cui
++     `chomp` rimuove il prefisso se presente.
+
+@ 0 3 0 013d28c7ec71216215b6c16c4686628a
++ entry .ends   `value.ends(suffix)`: se un valore termina con un suffisso, per qualsiasi `Affixable`
++     `t"hello".ends(t"lo")` è `true`. Su un valore testuale il confronto avviene sul testo
++     semplice, e `chomp(suffix, Rtl)` rimuove il suffisso se presente.
+
+@ 0 7 0 058beaa433f2f1d311c1fc7fa57a3add
++   entry .Exhausted   il segnaposto per «nessun altro elemento», sia come tipo sia come valore
++       Un `case object` puro, e il tipo del suo singleton, così che un match con un caso per esso
++       e un caso per il tipo degli elementi sia riconosciuto esaustivo e non richieda `@unchecked`.
++       Un'unione `element | Iterator.Exhausted` è pura ogni volta che lo è `element`, e `.nn` non la
++       rimuove, poiché non è `null`. Va confrontato per primo —
++       `case Iterator.Exhausted =>` — in un ciclo con `#next` o in un match su `#pull`.
++   entry .Cursor   il token lineare su un elemento presente, che possiede l'iteratore da cui proviene

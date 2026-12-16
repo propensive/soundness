@@ -10,8 +10,6 @@ jiku 2 language
 @ 0 1 0 19fad06d13a4adbd0f474e41a3bd4069
 +       e o `Supervisor.Virtual` nunca o avalia; o `Supervisor.Platform` define-o como o nome da
 
-% 0 6 0 1ff99987f7c47189036d7e2080676e70
-
 @ 0 8 0 057b21228c0f6f231b7709a9bba05f05
 +   entry .Pooling   um supervisor que entrega tarefas a threads portadoras ociosas, em vez de iniciar uma por tarefa
 +     detail
@@ -41,18 +39,16 @@ jiku 2 language
 +         classes ou recursos deve partir de um classloader conhecido, e não do da thread. O
 +         `Thread.currentThread` de uma tarefa é estável durante toda a sua duração.
 
-@ 0 11 0 01a0db657c0283fc0640cc0a30010edb
-+     refer parasite.Supervisor.Pooled
-+     refer parasite.threads
-+     entry #active   o número de portadoras executando uma tarefa no momento
-+         Um pool em repouso não tem nenhuma; um que não volta a esse estado tem uma tarefa que
-+         nunca terminou.
-+     entry #idling   o número de portadoras estacionadas à espera de uma tarefa
-+     entry #fork   entrega o bloco a uma portadora ociosa, ou inicia uma nova
-+     entry #strand   o fio da portadora que chama, se quem chama é uma portadora, ou senão o da thread atual
-+     entry #park   gira brevemente e então estaciona a portadora que chama, respeitando uma autorização deixada por um unpark anterior
+@ 0 2 0 032398a5017af4811c24232163036c9b
++ entry .PlatformSupervisors   os supervisores que diferem por plataforma, incorporados no companheiro de `Supervisor`
++   hidden
 
-% 0 5 0 17a771a226aab7a202c2eb765d82b8a9
+@ 0 5 0 04a187b08877f3a00c3ddbd46478ef39
++       Não é referido pelo nome: `object Supervisor` estende este trait, de modo que os seus três
++       objetos são `Supervisor.Virtual`, `Supervisor.Adaptive` e `Supervisor.Pooled` em todas as plataformas.
++       O da JVM declara-os sobre as threads virtuais do Loom; o Scala Native compila um gémeo cujos
++       objetos têm os mesmos nomes e fazem fork de threads de plataforma, já que lá não há Loom.
++   refer parasite.Supervisor
 
 @ 0 1 0 0637ba8529d3d23d18c9d2faf4640da3
 +   entry .Eager   o fio de uma tarefa que executou até ao fim no seu fork, sob o `Supervisor.Javascript`

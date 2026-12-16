@@ -1,5 +1,16 @@
 jiku 2 language
 
+@ 0 9 0 044fa9e45fa31de21cb26560869a5b32
++ entry .Populated   bir koleksiyonun boş olmadığının türdeki kanıtı
++     `Populated`, `proscenium.Populated`'dır — `Any { type Occupied =
++     true }` yapısal inceltmesi — burada önceki kodun kullandığı adla yeniden bildirilmiş ve
++     `concordance` kütüphanesinde gelir. `List[Int] & Populated` türündeki bir değerin bir öğesi olduğu bilinir;
++     bu nedenle `head`, `last`, `lead`, `tail` ve `reduce` onun üzerinde toplamdır. Kanıtı
++     koleksiyon companion nesnelerinin boş olmayan sabit kurucuları (`List(1, 2, 3)` taşır; `List()`
++     ve `List(xs*)` taşımaz), `occupied` ve boş olmadığı bilinen bir şey döndüren API'ler,
++     örneğin `Text#cut`, üretir. Yapısal olduğundan hiçbir şeye silinir: bir `Text & Populated`
++     çalışma zamanında hâlâ bir `String`'dir.
+
 @ 0 12 0 041d59261c2f78281c34399b80fa2c72
 + entry .sort   öğeler kendi sıralarında; öğe türü için bir `Comparable` ve kapsamdaki algoritma ile
 +     `xs.sort`, bir `Reshapable.Stable` alıcıyı — bir `List`, bir `Sequence`, bir `Chain`,

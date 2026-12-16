@@ -11,18 +11,19 @@ jiku 2 language
 +         construcción, no grafemas.
 +     entry #length   el número de caracteres añadidos hasta el momento
 
-!           The companion of the opaque type `Ascii`, exported with it to the `gossamer` package.
-!       entry .apply   wraps a `Data` as `Ascii`, without checking its bytes
-!       entry .showable   shows an `Ascii` as the text its bytes encode
-!       entry .inspectable   inspects an `Ascii` as `ascii"…"`, with the characters escaped as a text literal's
-!       entry .concatenable   `left + right` on `Ascii` values
-!       entry .bytes   the underlying bytes, as `Data`
-!       entry .textual   the `Textual` instance for `Ascii`, with `Byte` elements
-!           `apply(text)` encodes text in the system codepage, `segment` and `concat` copy bytes,
-!           and the builder is an `Ascii.Builder`.
-!     entry .Grapheme   one grapheme cluster; see `gossamer.Grapheme`
+@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
++       Los miembros de su objeto compañero —`apply`, su `Builder`, los givens `showable`, `inspectable`,
++       `concatenable` y `textual`, y la extensión `bytes`— se declaran en
++       `internal.opaques.Ascii`, desde donde se exporta el tipo, y se documentan allí.
+
 @ 0 16 0 06b8dd34bf32bdd505496eee3b806840
 +           El objeto compañero del tipo opaco `Ascii`, exportado con él al paquete `gossamer`.
++       entry .Builder   el `Builder` para `Ascii`, que acumula bytes
++         detail
++             Cada `Char` añadido se trunca a su byte bajo; un `Ascii` añadido aporta sus bytes. La
++             instancia de `Textual` de `Ascii` lo usa para todas las operaciones de construcción.
++         entry #put   añade un carácter como byte
++         entry #length   el número de bytes añadidos hasta el momento
 +       entry .apply   envuelve un `Data` como `Ascii`, sin comprobar sus bytes
 +       entry .showable   muestra un `Ascii` como el texto que codifican sus bytes
 +       entry .inspectable   inspecciona un `Ascii` como `ascii"…"`, con los caracteres escapados como en un literal de texto

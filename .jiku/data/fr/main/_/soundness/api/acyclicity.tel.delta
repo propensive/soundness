@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 5 0 130195e38b89de6906e019cf31a74b2a
++   entry #map   `dag.map(lambda)` : renomme les nœuds, et renvoie un `Digraph`
++       Une méthode, et non une instance de `Mappable`, puisque les nouveaux nœuds sont distingués
++       par l'instance de `Discernible` trouvée pour eux là où l'appel est écrit. Deux nœuds peuvent
++       être transformés en un seul, ce qui réunit leurs arêtes et peut fermer un cycle, si bien que
++       le résultat n'est pas un `Dag` tant qu'`acyclic` ne l'a pas vérifié.
+
+@ 0 1 0 0b31945b9cefd28912777dc77b377995
++   entry #map   `graph.map(lambda)` : renomme les nœuds, en réunissant les arêtes de deux nœuds qui fusionnent

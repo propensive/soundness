@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 2 0 05a3204c0a0683831e3959565e6ffbb2
++   label Un elemento que puede encontrarse en él
++   highlight Optional["Element"]  lo que se declara que devuelve `getElementById`
+
+% 0 1 0 04125ca98cbb0486170ec3d14ffd7702

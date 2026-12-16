@@ -1,5 +1,10 @@
 jiku 2 language
 
-! case class Header(magic: B32, version: U16, flags: B16, length: U32)
-@ 0 1 0 0e77c5000707da5205e08df98fce74f7
-+ case class Header(magic: B32, version: U16, flags: B16, length: U32)
+% 0 1 0 0e77c5000707da5205e08df98fce74f7
+
+@ 3 0 0 1a0660df719a8b381d181739c82afa19
++ `derives Discernible`은 레코드에 `==`를 주며, 뒤의 예제에서 이것으로 두 헤더를 비교합니다.
+
+@ 0 3 0 0e9b31ec1e3d7a5016fce4ec9ff15e73
++ 각 필드의 폭은 그 타입에서 나옵니다. 여기서 폭은 4, 2, 2, 4바이트이므로 레코드는
++ 12바이트입니다. `Structural.width`는 값이 없어도 이를 알려 줍니다:

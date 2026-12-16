@@ -33,9 +33,7 @@ jiku 2 language
 +       `Data`와도 서로 인코딩됩니다(`in[Data]`, `data.as[Ipv4]`). `ip"…"` 보간자는 두
 +       주소 체계를 모두 다루며 결과 타입을 리터럴에서 얻습니다.
 
-!   refer urticose.Ipv4.Subnet
-@ 0 1 0 1813ee1bc8d9311714facd10dc8dff5c
-+   refer urticose.Ipv4.Subnet
+% 0 1 0 1813ee1bc8d9311714facd10dc8dff5c
 
 @ 0 5 0 09b94c2b935147ab10c53ae4e6e8716e
 +       `subnet(size)` 확장은 접두사 길이로 `Ipv6.Subnet`을 만들고, `bytes`는 열여섯 옥텟을
@@ -44,9 +42,7 @@ jiku 2 language
 +       유니언에는 자신의 컴패니언이 없으므로, 컴패니언은 `Host` 유니언을 위한 given인
 +       `hostShowable`과 `hostDecodable`도 담습니다.
 
-!   refer urticose.Ipv6.Subnet
-@ 0 1 0 0913dc8c6a3a8fd605974e11acd21b04
-+   refer urticose.Ipv6.Subnet
+% 0 1 0 0913dc8c6a3a8fd605974e11acd21b04
 
 @ 0 5 0 14d23d5127f588701421abcc5ca1a58b
 +         오류 `↯/s.100.2`: _the IP address is not valid because `reason`_. `as[Ipv4]`,
@@ -100,38 +96,59 @@ jiku 2 language
 +       스코프를 통해 그 타입들에서 해석됩니다.
 +   entry .Opaques   불투명 타입 `Ipv4`, `MacAddress`, `DnsLabel`, `Port`와 그 확장 메서드
 
-!             A sealed trait with two type members, which `Port over Tcp of 25` sets through the
-!             `over` and `of` refinements of `prepositional`.
-!         entry #Transport   the protocol: `Tcp`, `Udp`, `Quic`, …
-!         entry #Topic   the literal port number, for a port whose number is known at compile time
-!     entry .number   a `Port`'s number
-!     entry .privileged   whether a `Port` is below 1024
-!     entry .byte0   the first byte of a `MacAddress`, or the first octet of an `Ipv4`
-!     entry .byte1   the second byte of a `MacAddress`, or the second octet of an `Ipv4`
-!     entry .byte2   the third byte of a `MacAddress`, or the third octet of an `Ipv4`
-!     entry .byte3   the fourth byte of a `MacAddress`, or the fourth octet of an `Ipv4`
-!     entry .byte4   the fifth byte of a `MacAddress`
-!     entry .byte5   the sixth byte of a `MacAddress`
-!     entry .text   a `DnsLabel`'s text, or a `MacAddress` as six dashed hexadecimal pairs
-!     entry .long   a `MacAddress` as its packed `Long`
-!     entry .subnet   `ipv4.subnet(size)`: the `Ipv4.Subnet` of a prefix length, host bits masked
-!     entry .int   an `Ipv4` as its packed `Int`
-!   entry .subnetPrefix   reads a subnet prefix from text and checks its range, for the subnet parsers
-!   entry .Ipv4.Subnet   an IPv4 subnet; see `urticose.Ipv4.Subnet`
-!     detail
-!         The case class `Ipv4.Subnet` and its companion, exported to the `urticose` package.
-!     entry .showable   renders a subnet as `address/prefix`
-!     entry .inspectable   a debug rendering, the same as the shown form
-!     entry .encodable   encodes a subnet as `address/prefix` text
-!     entry .decodable   reads a subnet from `address/prefix` text, raising `IpAddress.Error`
-!         Needs a `Tactic[IpAddress.Error]`: `SubnetWrongFormat` without exactly one `/`,
-!         `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` beyond 32, and the address's
-!         own reasons.
-!     entry .parse   reads a subnet from text, as `.decodable` does
-!     entry #ipv4   the network address, with its host bits masked to zero
-!     entry #size   the prefix length, 0–32
-!     entry #has   whether an address falls within the subnet, as `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
-!   entry .Ipv6   an IPv6 address; see `urticose.Ipv6`
+@ 0 51 0 1cf9892db4095c4c124ae3db4f46340c
++           불투명 타입 `Ipv4`의 컴패니언으로, 그 타입과 함께 `urticose` 패키지로 내보내집니다.
++       entry .underlying   제네릭 장치를 위해 불투명 타입의 표현인 `Int`를 선언
++       entry .showable   주소를 점으로 구분한 네 숫자 형식 `192.168.0.1`로 렌더링
++       entry .inspectable   디버그 표현, 점으로 구분한 네 숫자 형식
++           점으로 구분한 네 숫자 표기는 IPv4 주소임을 한눈에 알아보게 합니다. 이 인스턴스가
++           없으면 주소의 디버그 표현은 소거된 결과인 `Int`가 됩니다.
++       entry .encodable   주소를 점으로 구분한 네 숫자 텍스트로 인코딩
++       entry .decodable   점으로 구분한 네 숫자 텍스트에서 주소를 읽음, `IpAddress.Error`를 발생시킴
++           `Tactic[IpAddress.Error]`가 필요하며, given이 그것을 캡처합니다. 점으로 구분된 그룹
++           네 개가 있어야 하며(`Ipv4WrongNumberOfGroups`), 각각은 숫자이고
++           (`Ipv4ByteNotNumeric`) 0–255 범위에 있어야 합니다(`Ipv4ByteOutOfRange`).
++       entry .dataEncodable   주소를 네트워크 순서의 네 옥텟으로 인코딩
++       entry .dataDecodable   네 옥텟에서 주소를 읽음, 그렇지 않으면 `IpAddress.Error`를 발생시킴
++           길이가 4가 아닌 모든 `Data`에 대해 `Ipv4WrongNumberOfBytes`입니다.
++       entry .Localhost   루프백 주소 `127.0.0.1`
++       entry .apply   네 옥텟으로, 또는 묶인 `Int`로 만든 주소
++           `Ipv4(192, 168, 0, 1)`은 네 옥텟(각각 하위 8비트로 마스킹됨)을 묶습니다.
++           `Ipv4(int)`는 `Ipv4#int`가 만드는 것과 같은 묶인 정수를 다시 해석합니다.
++       entry .parse   `.decodable`처럼 점으로 구분한 네 숫자 텍스트에서 주소를 읽음
++       entry .Subnet   IPv4 네트워크: `192.168.0.0/24`처럼 주소와 접두사 길이
++         detail
++             `Ipv4`에 대해 `address.subnet(size)`로 만들거나, `subnet"192.168.0.0/24"`로 작성하거나,
++             `as[Ipv4.Subnet]`으로 텍스트에서 디코딩합니다. 접두사 아래의 호스트 비트는 생성 시
++             마스킹되어 지워지므로, 부주의하게 작성한 서브넷은 잘못 해석되지 않고 바로잡힙니다.
++             `subnet"255.123.143.0/12"`는 `255.112.0.0/12`로 표시됩니다.
++
++             ```scala
++             import soundness.*
++             import strategies.throwUnsafely
++
++             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
++             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
++             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
++             ```
++
++             case 클래스와 그 컴패니언은 여기, `Ipv4` 자신의 컴패니언 안에 선언되어 있으며,
++             `Ipv4`를 `urticose` 패키지로 내보내는 익스포트를 통해 `Ipv4.Subnet`으로 접근합니다.
++         refer urticose.Ipv4
++         refer urticose.subnet
++         entry .showable   서브넷을 `address/prefix`로 렌더링
++         entry .inspectable   디버그 표현, 보여 준 형태와 같음
++         entry .encodable   서브넷을 `address/prefix` 텍스트로 인코딩
++         entry .decodable   `address/prefix` 텍스트에서 서브넷을 읽음, `IpAddress.Error`를 발생시킴
++             `Tactic[IpAddress.Error]`가 필요합니다. `/`가 정확히 하나가 아니면
++             `SubnetWrongFormat`, `SubnetPrefixNotNumeric`, 32를 넘으면
++             `Ipv4SubnetPrefixOutOfRange`, 그리고 주소 자체의 사유들이 있습니다.
++         entry .parse   `.decodable`처럼 텍스트에서 서브넷을 읽음
++         entry #ipv4   호스트 비트를 0으로 마스킹한 네트워크 주소
++         entry #size   접두사 길이, 0–32
++         entry #has   주소가 서브넷에 속하는지 여부, `subnet"10.0.16.0/20".has(ip"10.0.31.255")`처럼 씀
++     entry .MacAddress   `Long` 위의 MAC 주소, `urticose.MacAddress` 참고
+
 @ 0 18 0 10efb093fc7e545913e013ce6a017c56
 +             타입 멤버가 두 개인 봉인된 트레이트로, `Port over Tcp of 25`는 `prepositional`의
 +             `over`와 `of` 세분화를 통해 이 멤버들을 설정합니다.
@@ -150,55 +167,8 @@ jiku 2 language
 +     entry .subnet   `ipv4.subnet(size)`: 접두사 길이의 `Ipv4.Subnet`, 호스트 비트는 마스킹됨
 +     entry .int   묶인 `Int`로 나타낸 `Ipv4`
 +   entry .subnetPrefix   서브넷 파서를 위해, 텍스트에서 서브넷 접두사를 읽고 범위를 검사
-+   entry .Ipv4.Subnet   IPv4 서브넷, `urticose.Ipv4.Subnet` 참고
-+     detail
-+         case 클래스 `Ipv4.Subnet`과 그 컴패니언으로, `urticose` 패키지로 내보내집니다.
-+     entry .showable   서브넷을 `address/prefix`로 렌더링
-+     entry .inspectable   디버그 표현, 보여 준 형태와 같음
-+     entry .encodable   서브넷을 `address/prefix` 텍스트로 인코딩
-+     entry .decodable   `address/prefix` 텍스트에서 서브넷을 읽음, `IpAddress.Error`를 발생시킴
-+         `Tactic[IpAddress.Error]`가 필요합니다. `/`가 정확히 하나가 아니면
-+         `SubnetWrongFormat`, `SubnetPrefixNotNumeric`, 32를 넘으면
-+         `Ipv4SubnetPrefixOutOfRange`, 그리고 주소 자체의 사유들이 있습니다.
-+     entry .parse   `.decodable`처럼 텍스트에서 서브넷을 읽음
-+     entry #ipv4   호스트 비트를 0으로 마스킹한 네트워크 주소
-+     entry #size   접두사 길이, 0–32
-+     entry #has   주소가 서브넷에 속하는지 여부, `subnet"10.0.16.0/20".has(ip"10.0.31.255")`처럼 씀
 +   entry .Ipv6   IPv6 주소, `urticose.Ipv6` 참고
 
-!         The case class `Ipv6` and its companion, exported to the `urticose` package.
-!     entry .Localhost   the loopback address `::1`
-!     entry .dataEncodable   encodes an address as its sixteen octets in network order
-!         The high eight octets are `#highBits`, as `Ipv6.apply` packs the first four groups.
-!     entry .dataDecodable   reads an address from sixteen octets, raising `IpAddress.Error` otherwise
-!         `Ipv6WrongNumberOfBytes` for any `Data` whose length is not 16.
-!     entry .hostShowable   renders a `Host`: a hostname or IPv4 address plainly, an IPv6 address in brackets
-!         The `Showable` for the union `Hostname | Ipv4 | Ipv6`, housed here because a union has
-!         no companion. An IPv6 address renders as `[2001:db8::1]`, the form a URL's authority
-!         takes.
-!     entry .hostDecodable   reads a `Host` from text: an IPv6 address, else IPv4, else a hostname
-!         Tries each in turn and raises `Hostname.Error` when the text is none of them; needs a
-!         `Tactic[Hostname.Error]`.
-!     entry .decodable   reads an address from colon-separated hexadecimal text, raising `IpAddress.Error`
-!         Needs a `Tactic[IpAddress.Error]`. The reasons: `Ipv6WrongNumberOfGroups` for a full
-!         address without eight groups, `Ipv6TooManyNonzeroGroups` for a `::` address with more
-!         than seven, `Ipv6MultipleDoubleColons`, `Ipv6GroupWrongLength` for a group of more than
-!         four digits, and `Ipv6GroupNotHex`.
-!     entry .quotable   writes an address out as a term, for macros which build one
-!     entry .showable   renders an address in its shortest form, with `::` for the longest zero run
-!         Each group is lowercase hexadecimal without leading zeroes; the longest run of two or
-!         more zero groups collapses to `::`, so `::1`, `8::` and `::` are the loopback, an
-!         address with only its first group set, and the unspecified address.
-!     entry .inspectable   a debug rendering, the same shortest form
-!     entry .apply   an address from eight 16-bit groups
-!         `Ipv6(g0, g1, g2, g3, g4, g5, g6, g7)`, each group masked to 16 bits; the case-class
-!         constructor `Ipv6(highBits, lowBits)` takes the two packed halves.
-!     entry .parseGroup   reads one group of one to four hexadecimal digits, raising `IpAddress.Error`
-!     entry .pack   packs a list of 16-bit groups into a `Long`, high group first
-!     entry .parse   reads an address from text, as `.decodable` does
-!     entry #highBits   the first four groups, packed into a `Long`
-!     entry #lowBits   the last four groups, packed into a `Long`
-!   entry .Ipv6.Subnet   an IPv6 subnet; see `urticose.Ipv6.Subnet`
 @ 0 32 0 1163b518b249b7a01f8f75d4226867d4
 +         case 클래스 `Ipv6`과 그 컴패니언으로, `urticose` 패키지로 내보내집니다.
 +     entry .Localhost   루프백 주소 `::1`
@@ -218,7 +188,6 @@ jiku 2 language
 +         여덟 개가 아니면 `Ipv6WrongNumberOfGroups`, `::` 주소인데 그룹이 일곱 개를 넘으면
 +         `Ipv6TooManyNonzeroGroups`, `Ipv6MultipleDoubleColons`, 그룹이 네 자리를 넘으면
 +         `Ipv6GroupWrongLength`, 그리고 `Ipv6GroupNotHex`.
-+     entry .quotable   주소를 만드는 매크로를 위해, 주소를 항으로 써냄
 +     entry .showable   주소를 가장 짧은 형태로 렌더링, 가장 긴 0의 연속은 `::`로 나타냄
 +         각 그룹은 앞자리 0이 없는 소문자 16진수입니다. 두 개 이상의 0 그룹으로 된 가장 긴
 +         연속은 `::`로 축약되므로, `::1`, `8::`, `::`는 각각 루프백, 첫 그룹만 설정된 주소,
@@ -232,32 +201,25 @@ jiku 2 language
 +     entry .parse   `.decodable`처럼 텍스트에서 주소를 읽음
 +     entry #highBits   처음 네 그룹, `Long` 하나로 묶은 것
 +     entry #lowBits   마지막 네 그룹, `Long` 하나로 묶은 것
-+   entry .Ipv6.Subnet   IPv6 서브넷, `urticose.Ipv6.Subnet` 참고
++   entry .Ipv6.Subnet   IPv6 네트워크: `2001:db8::/32`처럼 주소와 접두사 길이
 
-!         The case class `Ipv6.Subnet` and its companion, exported to the `urticose` package.
-!     entry .showable   renders a subnet as `address/prefix`, the address in its shortest form
-!     entry .inspectable   a debug rendering, the same as the shown form
-!     entry .encodable   encodes a subnet as `address/prefix` text
-!     entry .decodable   reads a subnet from `address/prefix` text, raising `IpAddress.Error`
-!         Needs a `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
-!         `Ipv6SubnetPrefixOutOfRange` beyond 128, and the address's own reasons.
-!     entry .parse   reads a subnet from text, as `.decodable` does
-!     entry #ipv6   the network address, with its host bits masked to zero
-!     entry #size   the prefix length, 0–128
-!     entry #has   whether an address falls within the subnet, as `subnet"2001:db8::/32".has(ip"2001:db8::1")`
-!   entry .bytes   the octets of an `Ipv4 | Ipv6` in network order, four or sixteen, as `Data`
-!       One extension over the union, since a given cannot target a union, so it resolves for
-!       either address alone and for a `Host`-like union.
-!   entry .subnet   `ipv6.subnet(size)`: the `Ipv6.Subnet` of a prefix length; and the macro behind `subnet"…"`
-!   entry .emailAddress   the macro behind `email"…"`
-!   entry .hostname   the macro behind `host"…"`
-!   entry .portService   the macro behind `tcp"…"` and `udp"…"`: a number or IANA service name to a port
-!       Looks a name up in the service-names table bundled as a classpath resource (or
-!       fetched from IANA if the resource is missing), for the transport asked.
-!   entry .ip   the macro behind `ip"…"`
-!   entry .mac   the macro behind `mac"…"`
 @ 0 37 0 0883e4fff6d80a5c0a1892f48232947f
-+         case 클래스 `Ipv6.Subnet`과 그 컴패니언으로, `urticose` 패키지로 내보내집니다.
++         `Ipv6`에 대해 `address.subnet(size)`로 만들거나, `subnet"2001:db8::/32"`로 작성하거나,
++         `as[Ipv6.Subnet]`으로 텍스트에서 디코딩합니다. 접두사 아래의 호스트 비트는 생성 시
++         마스킹되어 지워집니다.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
++         t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
++         ```
++
++         case 클래스와 그 컴패니언은 여기에 선언되어 있으며, `Ipv6`와 함께 `urticose`
++         패키지로 내보내집니다.
++     refer urticose.Ipv6
++     refer urticose.subnet
 +     entry .showable   서브넷을 `address/prefix`로 렌더링, 주소는 가장 짧은 형태로
 +     entry .inspectable   디버그 표현, 보여 준 형태와 같음
 +     entry .encodable   서브넷을 `address/prefix` 텍스트로 인코딩

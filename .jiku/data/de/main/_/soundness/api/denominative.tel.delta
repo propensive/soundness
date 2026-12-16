@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 10 0 0001dca0cdd11c6f1b7b0b01d61d9b39
++     Diese Bestätigung ist die dritte Idee. Eine Operation ist *dysasymptotisch*, wenn ihre Kosten mit Daten
++     außerhalb ihres Gegenstands wachsen: `size` ist auf einer `Sequence` kostenlos, auf einer `List` aber eine
++     Traversierung, `last` auf einer `List` läuft bis zu ihrem Ende, `at` auf einer `List` läuft von ihrem Kopf aus,
++     und `size` auf einer `Chain` erzwingt den ganzen Stream und kehrt womöglich nie zurück. Solche Instanzen nehmen
++     einen einfachen Markertyp an einer `using`-Position — `Dysasymptotic.LinearSize`, `LinearEdit`, `LinearAccess`,
++     `UnboundedSize`, `LinearScan` —, und eine Datei entscheidet sich dafür, indem sie das passende Given aus
++     dem Paket `dysasymptotics` *namentlich* importiert (`import dysasymptotics.linearSize`; ein Wildcard-Import
++     bringt keine Givens in den Geltungsbereich), idealerweise in dem Block, der die Kosten akzeptiert, mit einem
++     Kommentar, der sagt, warum sie akzeptabel sind. Jede Bestätigung lässt sich mit grep finden, und `nil` ist nie
++     gesperrt. Ein `.stdlib.length`, das die Sperre umgeht, verbirgt die Kosten; öffnen Sie stattdessen die Sperre.
+
+% 0 1 0 132eba1d1d0303f105891c4544b44726
+
+@ 0 15 0 0726ad8c53eab7a717e73f1747f58379
++         Der Typ, den `denominative.Span` exportiert, mit seinem Companion von Konstruktoren.
++         Jeder Konstruktor maskiert seine Felder auf ihre Breiten, sodass eine Zeile oder
++         Spalte außerhalb des Bereichs abgeschnitten statt zurückgewiesen wird.
++     entry .Mode   welche Felder eine `Span` trägt: `Empty`, `Offset`, `Line`, `Lines` oder `Area`
++         Ein Enum, vergleichbar mit `==`. `Empty` ist Abwesenheit; `Offset` ist ein Zeichen-Offset
++         und eine Länge; `Line` eine Zeile, eine Spalte und eine Länge; `Lines` eine Startzeile
++         und eine Zeilenanzahl; `Area` eine Startzeile und -spalte sowie eine Endzeile und -spalte.
++     entry .empty   die Spanne, die keine Position verzeichnet, alle Bits null
++     entry .offset   `Span.offset(start, length)`: `length` Zeichen ab Offset `start`, für eine Quelle ohne Zeilen
++     entry .line   `Span.line(line, column, length)`: `length` Zeichen innerhalb einer Zeile
++     entry .lines   `Span.lines(startLine, lineCount)`: eine Folge ganzer Zeilen
++     entry .area   `Span.area(startLine, startColumn, endLine, endColumn)`: ein Bereich über Zeilen hinweg
++         Die Endzeile wird als Differenz zum Start gespeichert, daher wird eine Endzeile vor dem
++         Start als Startzeile behandelt.
++   entry .Coextent   das opake Token für gleiche Größe, dargestellt durch die gemeinsame Größe
+
+@ 0 4 0 0ce1675cf7007df6108e1f10013b9a84
++       Instanzen gibt es für `Sequence` und `IndexedSeq` der Standardbibliothek,
++       ungesperrt; für `List` hinter `dysasymptotics.linearAccess`, da sie das
++       Präfix neu aufbaut; und für das eingefrorene Array, `Map` und `Ledger` hinter
++       `dysasymptotics.linearEdit`, da jede Änderung die ganze Collection kopiert.
+
+@ 0 8 0 10295d0542f8762d15f06f247eaefc78
++   entry #define   der Wert mit `result` an `index`
++   entry .sequence   eine `Sequence` mit einer ersetzten Position; unverändert, wenn die Ordinalzahl außerhalb des Bereichs liegt
++   entry .frozenArray   ein frisches eingefrorenes Array mit einer ersetzten Position; braucht `dysasymptotics.linearEdit`
++       Braucht ein `ClassTag` für das Element. Die Kopie ist frisch, daher braucht ihr Einfrieren keinen Beweis.
++   entry .list   eine `List` mit einer ersetzten Position, deren Präfix neu aufgebaut wird; braucht `dysasymptotics.linearAccess`
++   entry .indexedSeq   ein `IndexedSeq` der Standardbibliothek mit einer ersetzten Position
++   entry .map   eine `Map` mit einem auf einen Wert gesetzten Schlüssel, der hinzugefügt wird, wenn er fehlt; braucht `dysasymptotics.linearEdit`
++   entry .ledger   ein `Ledger` mit einem auf einen Wert gesetzten Schlüssel, ein neuer Schlüssel zuletzt; braucht `dysasymptotics.linearEdit`
+
+@ 0 7 0 16f3393d4360e6d0006cac41bebf6e6b
++       Die Umkehrung von `define`, hinter `xs.omit(index)` aus rudiments. Sie ist eine eigene Typklasse,
++       weil verkettete und sequenzielle Formen sie nicht ehrlich anbieten können: Das Entfernen einer
++       Position verschiebt jeden späteren Index, daher haben `List` und `Sequence` keine Instanz, und `omit`
++       kompiliert auf ihnen nicht. Das eingefrorene Array ist die Ausnahme, da jede Änderung daran ohnehin
++       das ganze Array kopiert, sodass das Entfernen eines Platzes so viel kostet wie `define`; es ist durch
++       dasselbe `dysasymptotics.linearEdit` gesperrt, wie es auch die Instanzen für `Map` und `Ledger` sind.
++       Eine Ordinalzahl außerhalb des Bereichs oder ein fehlender Schlüssel gibt den Wert unverändert zurück.
+
+@ 0 4 0 18f3c9b6a3c1ae5a0b1907904386f8a9
++   entry #omit   der Wert ohne das Element an `index`
++   entry .frozenArray   ein frisches eingefrorenes Array mit einem Platz weniger; braucht `dysasymptotics.linearEdit` und ein `ClassTag`
++   entry .map   eine `Map` ohne einen Schlüssel; braucht `dysasymptotics.linearEdit`
++   entry .ledger   ein `Ledger` ohne einen Schlüssel, wobei die übrige Reihenfolge erhalten bleibt; braucht `dysasymptotics.linearEdit`
+
+@ 0 3 0 0b6c107c7afb450210658f5f1e098024
++       Instanzen: `Sequence` (amortisiert O(1)), `Text` und `IndexedSeq` der Standardbibliothek,
++       ungesperrt; `List` und das eingefrorene Array hinter `dysasymptotics.linearEdit`, da
++       jede ihre ganze Struktur kopiert; und `Chain` hinter `dysasymptotics.unboundedSize`.
+
+@ 0 8 0 10a735976da352f310efc5645b660277
++   entry #lead   der Wert ohne sein letztes Element
++   entry .sequence   eine `Sequence` ohne ihr letztes Element, in amortisiert O(1)
++   entry .text   ein `Text` ohne sein letztes `Char`
++   entry .indexedSeq   ein `IndexedSeq` der Standardbibliothek ohne sein letztes Element
++   entry .list   eine `List` ohne ihr letztes Element, wobei ihr Rückgrat kopiert wird; braucht `dysasymptotics.linearEdit`
++   entry .frozenArray   ein frisches eingefrorenes Array mit einem Platz weniger; braucht `dysasymptotics.linearEdit` und ein `ClassTag`
++       Ein leeres Array wird zu einem leeren Array gekürzt.
++   entry .chain   eine `Chain` ohne ihr letztes Element; braucht `dysasymptotics.unboundedSize`

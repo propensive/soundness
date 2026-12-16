@@ -81,6 +81,39 @@ jiku 2 language
 +       membawa posisi atribut.
 +   entry .Provenance   metadata sebuah `Document[Html]`: DOM yang digunakan untuk menguraikannya, dan indeks posisinya
 
+@ 0 4 0 144bbd462f0981590ef35b3e5ee77c0a
++       Dua `Html.Element` sama apa pun urutan penulisan atribut-atributnya; iterasi (`keys`,
++       `iterator`, `each`, `to[List]`, `toMap`) mengikuti urutan dokumen. Sebuah `Attributes`
++       diinspeksi sebagai `html{class="a", hidden}`, sebagaimana atribut-atribut itu akan muncul
++       dalam tag pembuka.
+
+@ 0 25 0 121832ae317a10f21d0fc9aa5b7432af
++         Tipe opaque atas larik beku berisi kunci dan nilai opsional yang berselang-seling, beserta
++         konstruktor, given, dan ekstensinya. Halamannya di bawah paket `honeycomb` memuat uraian
++         lengkapnya.
++     entry .empty   tanpa atribut
++     entry .inspectable   menampilkan atribut sebagai `html{class="a", hidden}`
++     entry .traversable   pasangan-pasangan dalam urutan dokumen, sehingga `attributes.to[List]` tidak membutuhkan konversi
++     entry .apply   `Attributes(pairs*)` membangun dari pasangan; `attributes(key)` adalah nilainya, atau `Unset`
++         Konstruktornya mempertahankan urutan pasangan; nilai sebuah pasangan adalah `Unset` untuk
++         atribut kehadiran. Pencarian menghasilkan `Unset` baik untuk kunci yang tidak ada maupun
++         untuk kunci yang ada tanpa nilai; `contains` membedakan keduanya.
++     entry .from   membangun dari `Map[Text, Optional[Text]]`, dalam urutan iterasi map tersebut
++     entry .countable   given `Countable`: `attributes.size` adalah jumlah atribut, dan `attributes.nil` apakah tidak ada atribut sama sekali
++     entry .contains   apakah sebuah kunci ada, dengan atau tanpa nilai
++     entry .keys   kunci-kuncinya, dalam urutan dokumen, sebagai `Iterator`
++     entry .iterator   pasangan `(key, value)`, dalam urutan dokumen, sebagai `Iterator`
++     entry .toMap   atribut sebagai `Map[Text, Optional[Text]]` yang tetap beriterasi dalam urutan dokumen
++     entry .removed   atribut tanpa sebuah kunci; nilai yang sama jika kunci tersebut tidak ada
++     entry .-   `attributes - key`, sama dengan `removed`
++     entry .--   atribut tanpa beberapa kunci sekaligus
++     entry .updated   atribut dengan sebuah kunci ditetapkan ke suatu nilai, di tempatnya jika ada, ditambahkan di akhir jika tidak
++         Nilainya `Optional`: `updated(t"disabled", Unset)` menetapkan atribut kehadiran.
++     entry .++   atribut yang digabungkan dengan `Attributes` lain atau sebuah `Map`, dengan sisi kanan yang menang
++         Kunci di sisi kiri mempertahankan posisinya, dengan nilai dari sisi kanan ketika keduanya
++         memiliki kunci yang sama, dan kunci baru dari sisi kanan menyusul dalam urutannya.
++     entry .showAttributes   tampilan untuk debugging, `Attributes(class -> a, hidden -> Unset)`, sebagai `String`
+
 @ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
 +     entry .Capture   nilai-nilai `capture` milik `<input type="file">`: `Environment` atau `User`
 

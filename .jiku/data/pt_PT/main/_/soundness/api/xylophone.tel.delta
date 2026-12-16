@@ -2,3 +2,11 @@ jiku 2 language
 
 @ 0 1 0 118deb97bcf46a2503b24f4664922d15
 +         Uma `Parse.Format.Position` cujo `Span` está no modo de deslocamento — um índice de carácter
+
+% 0 1 0 19374ed3e43a2597178d39269fccc094
+
+@ 0 4 0 1728e4a2a866b6fe015bd23059f216b6
++       Dois `Xml.Element`s são iguais qualquer que seja a ordem em que os seus atributos foram
++       escritos; a iteração (`keys`, `values`, `iterator`, `eachPair`, `to[List]`) segue a ordem do
++       documento. Um `Attributes` é inspecionado como `xml{id="x", class="y"}`, como os atributos
++       apareceriam numa tag de abertura.

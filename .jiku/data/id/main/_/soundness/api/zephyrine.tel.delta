@@ -90,6 +90,13 @@ jiku 2 language
 +       live (mask lalu payload sebuah frame WebSocket, yang tiba satu byte per chunk). Jika
 +       stream berakhir lebih awal, menghasilkan `otherwise`.
 
+@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
++       Sebuah `Int` opaque, diekspor dari `internal`: byte tak bertanda (`0..255`), kode sebuah char, atau sentinel
++       `Datum.End` (`-1`) untuk kursor yang sudah habis — satu-satunya datum yang tidak dapat diturunkan dari
++       sebuah byte atau char. Tipe ini berbeda dari `Int` mentah agar aritmetika atau kekeliruan antara byte dan
++       char tidak dapat terjadi diam-diam; tipe ini adalah subtipe `Int`, sehingga perbandingan dengan `Byte` atau
++       `Char` adalah perbandingan milik bilangan bulat itu sendiri, dan dikompilasi menjadi satu `int == int`.
+
 @ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
 +       `Json is Positionable by JsonPointer to Json.Ast.Position`, misalnya: `Operand` adalah
 +       tipe path, `Result` adalah `Parse.Format.Position` yang konkret. Ekstensi seragam `locate` dan
@@ -147,8 +154,6 @@ jiku 2 language
 +       Di JVM, ini adalah `java.lang.foreign.MemorySegment`. Di Scala.js dan Scala Native tidak ada
 +       tipe seperti itu, dan tipe ini tidak memiliki nilai.
 
-% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
-
 @ 0 1 0 1e41e63f1f5da1b2110f380520d96945
 +   entry .Source   sumber stream yang dapat dimaterialisasi ulang: setiap tarikan mencetak endpoint baru yang eksklusif atas konten yang sama
 
@@ -180,3 +185,16 @@ jiku 2 language
 
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   stream baru atas konten, memunculkan `Truncation.Error` jika konten itu terpotong
+
+@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
++       Bukan untuk dipakai langsung: `Credit` dan `Datum` diekspor dari sini ke paket
++       `zephyrine`, dan `consume` adalah makro di balik `Cursor#consume`.
++   entry .Credit   tipe permintaan; lihat `zephyrine.Credit`
++     entry .apply   kredit sebanyak `count` elemen
++     entry .count   jumlah elemen yang diberikan oleh kredit, sebagai `Long`
++   entry .Datum   tipe elemen yang diintip; lihat `zephyrine.Datum`
++     entry .End   sentinel untuk kursor yang sudah habis
++     entry .apply   mengangkat byte tak bertanda, atau sebuah char, menjadi `Datum`
++     entry .asInt   `Int` yang mendasarinya; di mana pun ia bocor, perbedaannya hilang
++     entry .isEnd   apakah kursor yang menghasilkan datum ini sudah habis
++   entry .consume   makro di balik `Cursor#consume`: satu `next()` dan satu perbandingan per karakter literal

@@ -1,0 +1,40 @@
+jiku 2 language
+
+@ 0 5 0 102a4d55a5a36e9c0d32f0c2e0acc0bc
++       Os combinadores — `or`, `let`, `lay`, `present`, `absent`, `mask`, `assume`, `presume`,
++       `option`, `javaOptional`, `letGiven`, `layGiven` — são extensões no nível do pacote, cada
++       uma protegida por uma prova `Optionality` de que o tipo do receptor é um `Optional`;
++       `Optional.check[value]` faz a mesma verificação explicitamente. O objeto tem `.apply`,
++       que transforma um resultado Java anulável em um `Optional`.
+
+@ 0 30 0 1ef274ea5be82ad01607a10752f9d98c
++ entry .Absence   o objeto que contém `Unset` e o given que diz que ele é o único valor do seu tipo
++   detail
++       `Unset` e o seu tipo são definidos aqui, no componente `vacuous.optional`, que fica
++       abaixo do resto da biblioteca para que uma biblioteca com menos dependências possa dizer
++       que um valor pode estar ausente. Nada se refere a `Absence` pelo nome: `Unset` é
++       exportado no nível do pacote e a partir de `Optional`, e o given é encontrado
++       sem import, tanto para `Optional[Int]` quanto para a união escrita por extenso como
++       `Unset | Int`. `Absence` não é exportado para o guarda-chuva `soundness`.
++   refer vacuous.Unset
++   refer vacuous.Optional
++   entry .Unset   o único valor ausente; o seu tipo é o opaco `Unset`
++       `Unset` é ao mesmo tempo o tipo opaco `Unset <: Matchable & caps.Pure` e o único valor
++       dele. A representação subjacente é `null`, então um valor presente nunca sofre boxing e
++       uma ausência não custa nada, mas o tipo é opaco: `Unset` não é subtipo de `Null`, então
++       `nn` não o remove e `Unset | value` se normaliza de forma previsível na resolução de
++       givens. Ele é puro, então `Optional[value]` é puro sempre que `value` for. O nome é
++       exportado no nível do pacote, e a partir de `Optional` como `Optional.Unset`, de modo que
++       `Unset` é alcançado apenas com `import soundness.*`. O compilador imprime o tipo como
++       `vacuous.Absence.Unset`.
++   entry .sole   `Unset is Discernible.Sole`: a evidência de que `Unset` tem o único valor
++       Um `Optional` é comparado, e tem o seu hash calculado, pela instância `Discernible` do seu
++       outro tipo, com `Unset` igual apenas a si mesmo; este given é o que diz isso, tanto para
++       `Optional[Int]` quanto para a união escrita por extenso como `Unset | Int`.
++
++ entry .Unset   o único valor ausente, exportado de `Absence.Unset`
++     O valor que todo `Optional` contém quando está ausente, e o tipo desse valor. É
++     `Absence.Unset`, exportado no nível do pacote para que `Unset` se leia como uma
++     palavra-chave. Teste-o com `absent` e `present`, case
++     com `case Unset =>` e construa um `Optional[Text]` ausente como `Unset`, sem argumento de
++     tipo, já que `Unset` se conforma a todo `Optional`.

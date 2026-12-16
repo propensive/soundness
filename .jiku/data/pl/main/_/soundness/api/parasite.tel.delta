@@ -118,21 +118,10 @@ jiku 2 language
 +         nie od classloadera wątku. `Thread.currentThread` zadania jest stały przez cały czas
 +         jego trwania.
 
-!         Subclasses supply `spawn` (how a carrier thread is started) and may override
-!         `idleLimit`; `Supervisor.Pooled` is the instance for each platform.
-!     refer parasite.Supervisor.Pooled
-!     refer parasite.threads
-!     entry #active   the number of carriers currently running a task
-!         A pool at rest has none; one which does not return to that state has a task that never
-!         finished.
-!     entry #idling   the number of carriers parked waiting for a task
-!     entry #fork   hands the block to an idle carrier, or starts a new one
-!     entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
-!     entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
 @ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         Podklasy dostarczają `spawn` (sposób uruchamiania wątku nośnego) i mogą nadpisać
 +         `idleLimit`; `Supervisor.Pooled` to instancja dla każdej platformy.
-+     refer parasite.Supervisor.Pooled
++     refer parasite.PlatformSupervisors#Pooled
 +     refer parasite.threads
 +     entry #active   liczba nośników, które aktualnie wykonują zadanie
 +         Pula w spoczynku nie ma żadnego; pula, która nie wraca do tego stanu, ma zadanie, które
@@ -158,16 +147,39 @@ jiku 2 language
 
 % 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
 
-@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
-+ entry .ThreadSupervisor   oparte na wątkach prymitywy zawieszania wspólne dla każdego nadzorcy JVM i Native
-+     `Supervisor`, którego `strand()` to bieżący `Thread` opakowany jako `Strand.Threaded`,
-+     którego `park` to `LockSupport.park` i `parkNanos`, którego `interrupted()` to
-+     `Thread.interrupted()`, a którego `sleep` parkuje wielokrotnie aż do terminu – ponieważ
-+     `parkNanos` może wrócić wcześniej, fałszywie lub z powodu zezwolenia pozostawionego przez
-+     wcześniejsze `unpark` – i kończy się wcześniej tylko wtedy, gdy wątek zostanie
-+     przerwany. Podklasie pozostają tylko `name` i `fork`. Nie jest eksportowany do modułu
-+     zbiorczego `soundness`: własny nadzorca oparty na wątkach rozszerza
-+     `parasite.ThreadSupervisor`.
+@ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
++ entry .PlatformSupervisors   nadzorcy, którzy różnią się w zależności od platformy, wmieszani w obiekt towarzyszący `Supervisor`
++   hidden
+
+@ 0 5 0 147f651c6e5d96cc08e7dadf1100ca2a
++       Nie przywoływany po nazwie: `object Supervisor` rozszerza ten trait, więc jego trzy obiekty
++       to `Supervisor.Virtual`, `Supervisor.Adaptive` i `Supervisor.Pooled` na każdej platformie.
++       Wersja dla JVM deklaruje je nad wirtualnymi wątkami Loom; Scala Native kompiluje bliźniaka,
++       którego obiekty mają te same nazwy i rozwidlają wątki platformowe, bo nie ma tam Loom.
++   refer parasite.Supervisor
+
+@ 0 21 0 1a3329b3fce666c70e0f970f1f6dfe03
++   entry #Virtual   uruchamia każde zadanie na wątku wirtualnym (JVM) lub platformowym (Native)
++       Na JVM `fork` to `Thread.ofVirtual().start(…)`: wirtualny wątek Loom, na tyle tani, że
++       można go uruchamiać w wielkiej liczbie, który wymaga Javy 21 i na starszej JVM zawodzi w
++       czasie wykonania z `UnsupportedOperationException`. W Scala Native, gdzie nie ma Loom,
++       obiekt istnieje pod tą samą nazwą i rozwidla wątek platformowy, więc kod napisany dla
++       `threads.virtualThreads` jest zgodny na poziomie źródeł: żądanie dotyczy taniej
++       współbieżności i jest spełniane najtańszą dostępną. Nazywa się `virtual`.
++   entry #Adaptive   wątki wirtualne tam, gdzie JVM je ma, w przeciwnym razie wątki platformowe
++       Na JVM jednorazowo sprawdza możliwość, uruchamiając pusty wątek wirtualny, a następnie rozwidla
++       przez `Supervisor.Virtual`, jeśli to się powiodło, i przez `Supervisor.Platform`, jeśli rzuciło
++       `UnsupportedOperationException`; zapamiętywany jest tylko ten deterministyczny wynik, więc
++       przejściowa porażka nie może przypiąć procesu do wątków platformowych. Tego powinna używać
++       aplikacja, która nie może narzucić swojej JVM, przez `threads.adaptiveThreads`. W Scala Native
++       rozwidla wątki platformowe, dokładnie tak jak JVM sprzed Loom. Nazywa się `adaptive`.
++   entry #Pooled   uruchamia zadania na puli wielokrotnie używanych wątków nośnych
++       Instancja `Supervisor.Pooling`, wybierana przez `threads.pooledThreads`. Na JVM jej nośniki
++       są wątkami wirtualnymi, więc zadanie blokujące swój nośnik kosztuje nie więcej niż
++       zaparkowany wątek wirtualny; w Scala Native są to wątki platformowe, a ponowne użycie
++       wątku przez kolejne zadania jest jedynym sposobem, by zadanie kosztowało mniej niż start
++       wątku, więc oszczędność jest jeszcze większa, a zadanie, które się blokuje, zajmuje wątek
++       platformowy, dopóki nie podejmie pracy. Nazywa się `pooled`.
 
 @ 0 4 0 098497949e6ecc8a14f0794f99bd12d5
 +   entry .Eager   pasmo zadania, które działało do końca w chwili rozwidlenia, pod `Supervisor.Javascript`

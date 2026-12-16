@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 0b55d20df7dc56a20aca873c55520ac4
++ Uno script per una pagina si scrive navigando `document` come se le interfacce del DOM fossero tipi
++ Scala. Vengono controllate rispetto alle definizioni proprie del browser, quindi un metodo scritto male
++ è un errore di compilazione e non un `undefined is not a function` nel browser di qualcuno. Un elemento
++ che potrebbe non essere trovato non ha membri finché lo script non dice che cosa fare senza di esso.
+
+@ 0 2 0 040a5aff95d017dd046f1e5e22afcd53
++   label E uno che dichiara il suo risultato, se un elemento viene trovato
++   highlight remove()  un membro di `Element`
+
+% 0 1 0 180289df68d288e2113d71fb700d7cdb
+
+% 0 1 0 076467a3619dff260f29331cc8368502

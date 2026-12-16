@@ -15,9 +15,7 @@ jiku 2 language
 +       `Temperature(303.15)`로 만들며, `temperatureScales`에서 임포트한 `Temperature.Scale`의
 +       척도로 표시됩니다.
 
-!   refer quantitative.Temperature.Scale
-@ 0 1 0 06ee670aaa26965709e3b0ebe3791684
-+   refer quantitative.Temperature.Scale
+% 0 1 0 06ee670aaa26965709e3b0ebe3791684
 
 @ 0 6 0 018a20cee47043801730090664b42ea3
 +       기호는 `°R`이며, 1켈빈은 1.8랭킨도입니다(`.ratio`). 켈빈처럼 절대 영도에서부터 재므로,
@@ -32,35 +30,90 @@ jiku 2 language
 +       하나를 이름으로 임포트합니다. 같은 온도라도 척도마다 다르게 읽히며, 손으로 쓰는 변환은
 +       없습니다.
 
-!         The companion of the opaque type `Temperature`, exported with it to the `quantitative`
-!         package.
-!     entry .apply   `Temperature(kelvins)`: a temperature from its reading in kelvins
-!     entry .showable   renders a temperature on the `Temperature.Scale` in scope: `30.0 °C`
-!         Needs a `Temperature.Scale` given — one of the `temperatureScales` — and a `Decimalizer`;
-!         writes the reading on that scale followed by its suffix.
-!     entry .zeroic   `zero[Temperature]`: absolute zero
-!     entry .addable   `temperature + kelvins`: raises a temperature by a `Quantity[Kelvins[1]]`
-!     entry .addable2   `temperature + rankines`: raises a temperature by a `Quantity[Rankines[1]]`
-!     entry .subtractable   `temperature - kelvins`: lowers a temperature by a `Quantity[Kelvins[1]]`
-!     entry .subtractable2   `temperature - rankines`: lowers a temperature by a `Quantity[Rankines[1]]`
-!     entry .subtractable3   `temperature - temperature`: the difference, a `Quantity[Kelvins[1]]`
-!   entry .kelvin   a temperature's reading in kelvins
-!       `Celsius(30).kelvin` is 303.15: the stored value.
-!   entry .celsius   a temperature's reading in degrees Celsius: the kelvins less 273.15
-!   entry .fahrenheit   a temperature's reading in degrees Fahrenheit
-!   entry .rankine   a temperature's reading in degrees Rankine: the kelvins times nine fifths
-!   entry .underlying   the `Double` a quantity wraps, as a method
-!       `quantity.underlying` is the bare number with the units forgotten, which the macros use
-!       to build arithmetic; `value` is the inline form.
-!   entry .value   the `Double` a quantity wraps, inline
-!       `(5*Metre).value` is 5.0, with no unit; the only way to get the number out. Inline, so
-!       it costs nothing.
-!   entry .amount   `quantity.amount[name]`: the physical name of a quantity's measure, as a macro
-!       As `Amount[units]`: the name from the `Amount` givens, or a compile error, _the name of
-!       this amount is not known_.
+@ 0 67 0 13da10822d84491501da3ea6caec59bc
++         불투명 타입 `Quantity`의 컴패니언이며, 그 타입과 함께 `quantitative` 패키지로
++         익스포트됩니다.
++     entry .apply   `Quantity[units](value)`: `Double`에서 만든, 주어진 단위의 물리량
++         `Double`은 암시적으로 변환되지 않으므로, 맨 숫자에서 물리량을 만드는 유일한 방법입니다.
++         `Quantity[Metres[1]](5.0)`은 5미터이고, `Quantity(1)/(2*Metre/Second)`는
++         무차원 물리량을 속력으로 나눕니다. 인라인이므로 비용이 들지 않습니다.
++     entry .units   텍스트로 나타낸 측정 단위의 단위 기호: `Quantity.units[units]`
++         `Quantity.units[Metres[1] & Seconds[-2]]`는 텍스트 `m·s¯²`이며, 기호는 각 단위의
++         `Designation` given(또는 측정 단위 전체에 대한 `Redesignation`이므로
++         `Kilograms[1] & Metres[2] & Seconds[-2]`는 `J`)을 통해 찾습니다. 코드가 컴파일될 때
++         결정되는 매크로입니다. 인스턴스의 `quantity.units`, 곧 기호-지수 맵은 확장
++         `internal2.Protoquantity#units`입니다.
++     entry .unitsMap   측정 단위의 기호-지수 맵, `Quantity.unitsMap[units]`
++         측정 단위의 단위 기호와 그 지수로 이루어진 `Map[Text, Int]`로, 컴파일 타임에
++         `Designation` given들로부터 계산됩니다. `expressUnits`가 이것을 텍스트로 렌더링합니다.
++     entry .expressUnits   기호-지수 맵을 `m·s¯²`로 렌더링함
++         기호들을 `·`로 잇고, `1`이 아닌 지수는 위
++         첨자 숫자로 쓰며 음의 부호는 `¯`로 씁니다.
++     entry .dimension   측정 단위의 물리적 이름: `velocity`, `area`, `chemical potential`
++         `Quantity.dimension[units]`는 `Optional[Text]`이며, 그 차원 조합에 이름을 붙이는
++         `Amount` given이 없으면 `Unset`입니다. 측정 단위의 차원 구성을 `Amount` given들
++         사이에서 찾아보는 매크로이므로, 직접 만든 차원에는 그런 given을 하나 선언해 이름을
++         붙입니다. 인스턴스의 `quantity.dimension`은 확장 `internal2.Protoquantity#dimension`입니다.
++     entry .zeroic   `zero[Quantity[units]]`: 어떤 단위로든 0인 물리량
++     entry .underlying   물리량이 `Double`을 대신할 수 있게 하는 `Underlying` given
++         그 표현을 가진 것은 무엇이든 받는 API를 위해, `Quantity[units]`의 바탕이 `Double`임을
++         표시합니다.
++     entry .numeric   표준 라이브러리의 `Numeric[Quantity[units]]`, 그것을 대상으로 작성된 코드를 위함
++     entry .addable   한 차원의 물리량 사이의 `+`, 주 단위로 변환함
++         차원을 검사하고 결과 타입을 계산하는 매크로가 전개하는 투명 인라인 given입니다.
++         `2*Metre + 2*Foot`와 `2*Foot + 2*Metre`는 피트가 SI
++         단위로 변환되어 둘 다 2.61 m입니다. 서로 다른 두 차원은 둘을 말로 밝히는
++         컴파일 오류가 됩니다. `quantityAddOp`는 같은 연산을 `AddOp`로 나타낸
++         것으로, symbolism의 `+`가 `dadd` 하나로 인라인하는 형태입니다.
++     entry .subtractable   한 차원의 물리량 사이의 `-`, 주 단위로 변환함
++         뺄셈에 대한 `.addable`과 같습니다: `2*Metre - 2*Foot`는 1.39 m입니다. `quantitySubOp`는
++         그 `SubOp` 형태입니다.
++     entry .multiplicable   두 물리량 사이의 `*`: 단위가 곱해지거나, 약분되어 `Double`이 됨
++         투명 인라인 given입니다. `2*Second*3*Metre`는 `Quantity[Metres[1] & Seconds[1]]`이며,
++         양쪽이 서로 다른 단위로 재는 차원은 먼저 주 단위로 변환되므로 `2*Metre*3*Foot`는
++         1.83 m²입니다. 모든 지수가 약분되면 결과는 평범한 `Double`입니다. `multiplicable2`부터
++         `multiplicable5`까지는 `quantity*Double`, `Double*quantity`, `Int*quantity`,
++         `quantity*Int`이며 각각 단위가 같은 `Quantity`를 내고, `quantityMulOp`는 `MulOp`
++         형태입니다.
++     entry .multiplicable2   `quantity*Double`, 단위가 같은 물리량
++     entry .multiplicable3   `Double*quantity`, 단위가 같은 물리량
++     entry .multiplicable4   `Int*quantity`, 단위가 같은 물리량
++     entry .multiplicable5   `quantity*Int`, 단위가 같은 물리량
++     entry .divisible   두 물리량 사이의 `/`: 단위가 나뉘거나, 약분되어 `Double`이 됨
++         `.multiplicable`과 같되 지수를 뺍니다. `(2*Metre*Metre)/(3*Foot)`는 2.19 m이고,
++         `(20*Metre*Second)/(Metre*Second)`는 `Double` 20.0입니다. `divisible2`와 `divisible3`은
++         `Double`이나 `Int`를 물리량으로 나누며 그 단위를 뒤집습니다. `divisibleDouble`과
++         `divisibleInt`는 물리량을 평범한 수로 나눕니다. `quantityDivOp`는 `DivOp` 형태입니다.
++     entry .divisible2   `Double/quantity`, 물리량의 단위가 뒤집힘
++     entry .divisible3   `Int/quantity`, 물리량의 단위가 뒤집힘
++     entry .divisibleDouble   `quantity/Double`, 단위가 같은 물리량
++     entry .divisibleInt   `quantity/Int`, 단위가 같은 물리량
++     entry .negatable   물리량에 대한 단항 `-`, 단위가 같은 물리량
++         `dneg` 하나로 인라인됩니다.
++     entry .squareRoot   `Rootable[2]`: 물리량의 제곱근, 모든 지수를 절반으로 줄임
++         `sqrt` 뒤에 있는 투명 인라인 given입니다. 지수가 홀수이면 컴파일 오류 _only quantities
++         with units in even powers can have square roots calculated_가 납니다.
++     entry .cubeRoot   `Rootable[3]`: 물리량의 세제곱근, 모든 지수를 3으로 나눔
++     entry .commensurable   한 차원의 물리량 사이의 `<`, `>`, `<=`, `>=`, 산술처럼 변환함
++         `6*Foot < 2*Metre`와 `9*Foot*Foot < Metre*Metre`는 둘 다 참입니다. 서로 다른 두 차원,
++         또는 한 차원의 서로 다른 두 지수를 비교하면 둘을 밝히는 컴파일 오류가 납니다:
++         _the left operand represents distance, but the right operand represents area; these are
+
 @ 0 38 0 03a839b49473def51acd693ad486b4dd
 +         불투명 타입 `Temperature`의 컴패니언이며, 그 타입과 함께 `quantitative` 패키지로
 +         익스포트됩니다.
++     entry .Scale   `Temperature`를 읽는 눈금: 접미사와 읽은 값
++       detail
++           네 눈금, 곧 `Celsius`, `Fahrenheit`, `Rankine`, 그리고 `temperatureScales`에서
++           given으로 주어지는 켈빈 눈금이 구현하는 트레이트이며, `Temperature.showable`이 스코프에
++           필요로 하는 given입니다. `suffix`는 읽은 값 뒤에 쓰이고(`°C`), `reading(temperature)`는
++           온도를 *이 눈금으로* 읽은 값이며(`Celsius.reading(Celsius(30))`는 30.0),
++           `unapply`는 눈금을 추출자로 쓸 수 있게 합니다: `case Celsius(reading) =>`. 각 눈금 객체에는
++           그 눈금으로 읽은 값에서 `Temperature`를 만드는 `apply`도 있습니다.
++       refer quantitative.temperatureScales
++       entry #suffix   읽은 값 뒤에 쓰는 텍스트: `K`, `°C`, `°F`, `°R`
++       entry #reading   이 눈금으로 읽은 온도 값, `Double`로
++       entry #unapply   이 눈금으로 읽은 값을 추출함: `case Celsius(degrees) =>`
 +     entry .apply   `Temperature(kelvins)`: 켈빈으로 읽은 값에서 만든 온도
 +     entry .showable   스코프에 있는 `Temperature.Scale`로 온도를 렌더링함: `30.0 °C`
 +         `Temperature.Scale` given(`temperatureScales` 중 하나)과 `Decimalizer`가 필요하며,

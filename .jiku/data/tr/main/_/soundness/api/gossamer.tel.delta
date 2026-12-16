@@ -11,18 +11,19 @@ jiku 2 language
 +         karakterleri sayar.
 +     entry #length   o ana kadar eklenen karakter sayısı
 
-!           The companion of the opaque type `Ascii`, exported with it to the `gossamer` package.
-!       entry .apply   wraps a `Data` as `Ascii`, without checking its bytes
-!       entry .showable   shows an `Ascii` as the text its bytes encode
-!       entry .inspectable   inspects an `Ascii` as `ascii"…"`, with the characters escaped as a text literal's
-!       entry .concatenable   `left + right` on `Ascii` values
-!       entry .bytes   the underlying bytes, as `Data`
-!       entry .textual   the `Textual` instance for `Ascii`, with `Byte` elements
-!           `apply(text)` encodes text in the system codepage, `segment` and `concat` copy bytes,
-!           and the builder is an `Ascii.Builder`.
-!     entry .Grapheme   one grapheme cluster; see `gossamer.Grapheme`
+@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
++       Companion nesnesinin üyeleri — `apply`, `Builder`'ı, `showable`, `inspectable`,
++       `concatenable` ve `textual` given'ları ile `bytes` genişletmesi — türün dışa aktarıldığı
++       `internal.opaques.Ascii` içinde bildirilir ve orada belgelenir.
+
 @ 0 16 0 06b8dd34bf32bdd505496eee3b806840
 +           Opak `Ascii` türünün companion nesnesi; türle birlikte `gossamer` paketine dışa aktarılır.
++       entry .Builder   bayt biriktiren, `Ascii` için `Builder`
++         detail
++             Eklenen her `Char` düşük baytına kırpılır; eklenen bir `Ascii` kendi baytlarını katar.
++             `Ascii`'nin `Textual` örneği her oluşturma işlemi için bunu kullanır.
++         entry #put   bir karakteri bayt olarak ekler
++         entry #length   o ana kadar eklenen bayt sayısı
 +       entry .apply   bir `Data`'yı baytlarını denetlemeden `Ascii` olarak sarar
 +       entry .showable   bir `Ascii`'yi baytlarının kodladığı metin olarak gösterir
 +       entry .inspectable   bir `Ascii`'yi, karakterleri bir metin değişmezininki gibi kaçışlanmış biçimde `ascii"…"` olarak inceler

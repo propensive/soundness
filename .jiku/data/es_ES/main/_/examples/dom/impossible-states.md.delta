@@ -1,0 +1,15 @@
+jiku 2 language
+
+@ 0 4 0 0b55d20df7dc56a20aca873c55520ac4
++ Un script para una página se escribe navegando por `document` como si las interfaces del DOM fueran
++ tipos de Scala. Se comprueban contra las propias definiciones del navegador, así que un método mal
++ escrito es un error de compilación y no un `undefined is not a function` en el navegador de alguien.
++ Un elemento que puede no encontrarse no tiene miembros hasta que el script dice qué se hace sin él.
+
+@ 0 2 0 040a5aff95d017dd046f1e5e22afcd53
++   label Y uno que declara su resultado, si se encuentra un elemento
++   highlight remove()  un miembro de `Element`
+
+% 0 1 0 180289df68d288e2113d71fb700d7cdb
+
+% 0 1 0 076467a3619dff260f29331cc8368502

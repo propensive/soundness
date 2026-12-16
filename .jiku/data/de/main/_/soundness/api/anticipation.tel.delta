@@ -48,32 +48,11 @@ jiku 2 language
 +   entry #put   hängt ein Zeichen an
 +   entry #length   die Anzahl der bisher angehängten Zeichen
 
-!         The opaque type `Text <: Matchable & caps.Pure`, a `String` at runtime. Its
-!         companion holds the instances which make it a first-class text type.
-!     entry .apply   makes `Text` from a `String`, an array of characters or an array of ASCII bytes
-!         Bytes are decoded as US-ASCII; for another charset use a decoder.
-!     entry .s   the `Text` as a `String`: `text.s`
-!     entry .zeroic   the empty text as `Text`'s zero
-!     entry .concatenable   `text+text`, concatenating two `Text`s
-!     entry .addableString   `text+string`, appending a `String` to a `Text`
-!     entry .multiplicable   `text*n`, repeating a `Text` `n` times; a negative count gives the empty text
-!     entry .fromString   lets a `@main` method take `Text` parameters from the command line
-!     entry .traversable   traverses a `Text` as its `Char`s
-!     entry .reshapable   rebuilds a `Text` from a traversal of `Char`s
-!     entry .inclusive   whether a `Text` contains a `Char`
-!     entry .convertible   collects any traversal of `Char`s into a `Text`
-!     entry .reversible   reverses a `Text`, keeping surrogate pairs intact
-!     entry .conversion   converts a `String` to `Text` wherever a `Text` is expected
-!     entry .canEqual   permits `==` between two `Text`s under strict equality
-!     entry .canEqual2   permits `==` between a `String` and a `Text` under strict equality
-!     entry .canEqual3   permits `==` between a `Text` and a `String` under strict equality
-!     entry .typeable   lets a pattern `case text: Text` match any `String`
 @ 0 17 0 027b0034a788f5710fd8dd308da0b345
 +         Der opake Typ `Text <: Matchable & caps.Pure`, zur Laufzeit ein `String`. Sein
 +         Begleitobjekt enthält die Instanzen, die ihn zu einem vollwertigen Texttyp machen.
 +     entry .apply   erzeugt `Text` aus einem `String`, einem Array von Zeichen oder einem Array von ASCII-Bytes
-+         Bytes werden als US-ASCII dekodiert; für einen anderen Zeichensatz verwenden Sie einen
-+         Dekodierer.
++         Bytes werden als US-ASCII dekodiert; für einen anderen Zeichensatz verwenden Sie einen Dekodierer.
 +     entry .s   der `Text` als `String`: `text.s`
 +     entry .zeroic   der leere Text als Null von `Text`
 +     entry .concatenable   `text+text`, verkettet zwei `Text`s
@@ -86,7 +65,4 @@ jiku 2 language
 +     entry .convertible   sammelt eine beliebige Traversierung von `Char`s in einen `Text`
 +     entry .reversible   kehrt einen `Text` um und lässt Surrogatpaare intakt
 +     entry .conversion   wandelt einen `String` überall in `Text` um, wo ein `Text` erwartet wird
-+     entry .canEqual   erlaubt `==` zwischen zwei `Text`s unter strikter Gleichheit
-+     entry .canEqual2   erlaubt `==` zwischen einem `String` und einem `Text` unter strikter Gleichheit
-+     entry .canEqual3   erlaubt `==` zwischen einem `Text` und einem `String` unter strikter Gleichheit
 +     entry .typeable   lässt ein Pattern `case text: Text` auf einen beliebigen `String` passen

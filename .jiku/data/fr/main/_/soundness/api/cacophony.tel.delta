@@ -134,6 +134,15 @@ jiku 2 language
 +         lit les trois ; une sortie ne lit que `Chunk`, puisque ses lignes prennent le format de
 +         l'audio joué.
 
-% 2 5 0 185c3b0be7fd606f1d2df62ae95fb249
+@ 2 5 0 185c3b0be7fd606f1d2df62ae95fb249
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++         import strategies.throwUnsafely
 
-% 0 4 0 01be7bd7c6925bb70919e4b209001042
+@ 0 4 0 01be7bd7c6925bb70919e4b209001042
++         Audio.Feed.list.head.let: feed =>
++           feed.open[Pcm across Monaural](Read, Pcm.Flag.Rate(8000), Pcm.Flag.Bits(16), Pcm.Flag.Chunk(1024)):
++             input ?=> input.stream.head.let(_.channels)   // 1
++         ```

@@ -123,21 +123,10 @@ jiku 2 language
 +         kelas atau sumber daya sebaiknya memulai dari classloader yang diketahui alih-alih milik
 +         thread. `Thread.currentThread` milik sebuah tugas stabil selama tugas itu berlangsung.
 
-!         Subclasses supply `spawn` (how a carrier thread is started) and may override
-!         `idleLimit`; `Supervisor.Pooled` is the instance for each platform.
-!     refer parasite.Supervisor.Pooled
-!     refer parasite.threads
-!     entry #active   the number of carriers currently running a task
-!         A pool at rest has none; one which does not return to that state has a task that never
-!         finished.
-!     entry #idling   the number of carriers parked waiting for a task
-!     entry #fork   hands the block to an idle carrier, or starts a new one
-!     entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
-!     entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
 @ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         Subkelas menyediakan `spawn` (cara thread pembawa dimulai) dan dapat menimpa `idleLimit`;
 +         `Supervisor.Pooled` adalah instans untuk setiap platform.
-+     refer parasite.Supervisor.Pooled
++     refer parasite.PlatformSupervisors#Pooled
 +     refer parasite.threads
 +     entry #active   jumlah pembawa yang saat ini menjalankan tugas
 +         Pool yang sedang diam tidak memiliki satu pun; pool yang tidak kembali ke keadaan itu memiliki
@@ -163,15 +152,39 @@ jiku 2 language
 
 % 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
 
-@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
-+ entry .ThreadSupervisor   primitif penangguhan berbasis thread yang digunakan bersama oleh setiap supervisor JVM dan Native
-+     `Supervisor` yang `strand()`-nya adalah `Thread` saat ini yang dibungkus sebagai
-+     `Strand.Threaded`, yang `park`-nya adalah `LockSupport.park` dan `parkNanos`, yang
-+     `interrupted()`-nya adalah `Thread.interrupted()`, dan yang `sleep`-nya memarkir berulang
-+     kali sampai tenggatnya — karena `parkNanos` dapat kembali lebih awal, secara palsu atau karena
-+     izin yang ditinggalkan oleh `unpark` sebelumnya — dan berhenti lebih awal hanya jika thread
-+     diinterupsi. Hanya `name` dan `fork` yang diserahkan kepada subkelas. Tidak diekspor ke
-+     payung `soundness`: supervisor kustom berbasis thread meng-extend `parasite.ThreadSupervisor`.
+@ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
++ entry .PlatformSupervisors   supervisor-supervisor yang berbeda menurut platform, dicampurkan ke dalam objek pendamping `Supervisor`
++   hidden
+
+@ 0 5 0 147f651c6e5d96cc08e7dadf1100ca2a
++       Tidak dirujuk dengan namanya: `object Supervisor` memperluas trait ini, sehingga ketiga objeknya
++       adalah `Supervisor.Virtual`, `Supervisor.Adaptive`, dan `Supervisor.Pooled` di setiap platform.
++       Versi JVM mendeklarasikannya di atas virtual thread Loom; Scala Native mengompilasi kembarannya
++       yang objek-objeknya bernama sama dan melakukan fork platform thread, karena di sana tidak ada Loom.
++   refer parasite.Supervisor
+
+@ 0 21 0 1a3329b3fce666c70e0f970f1f6dfe03
++   entry #Virtual   menjalankan setiap tugas pada virtual thread (JVM) atau platform thread (Native)
++       Di JVM, `fork` adalah `Thread.ofVirtual().start(…)`: virtual thread Loom, cukup murah untuk
++       diluncurkan dalam jumlah besar, yang membutuhkan Java 21 dan gagal pada waktu eksekusi dengan
++       `UnsupportedOperationException` di JVM yang lebih lama. Di Scala Native, yang tidak memiliki Loom,
++       objek ini ada dengan nama yang sama dan melakukan fork platform thread, sehingga kode yang ditulis
++       untuk `threads.virtualThreads` kompatibel di tingkat sumber: yang diminta adalah konkurensi murah,
++       dan permintaan itu dipenuhi dengan yang termurah yang tersedia. Bernama `virtual`.
++   entry #Adaptive   thread virtual jika JVM memilikinya, thread platform jika tidak
++       Pada JVM, supervisor ini menguji sekali dengan thread virtual yang tidak melakukan apa-apa, lalu selanjutnya
++       mem-fork melalui `Supervisor.Virtual` jika uji itu berhasil dan `Supervisor.Platform` jika uji itu melempar
++       `UnsupportedOperationException`; hanya hasil deterministik itu yang di-cache, sehingga kegagalan sementara
++       tidak dapat mengunci proses pada thread platform. Inilah yang sebaiknya digunakan aplikasi yang tidak dapat
++       menentukan JVM-nya, melalui `threads.adaptiveThreads`. Di Scala Native, supervisor ini mem-fork thread
++       platform, persis seperti yang akan dilakukan JVM pra-Loom. Bernama `adaptive`.
++   entry #Pooled   menjalankan tugas pada pool thread pembawa yang dapat dipakai ulang
++       Instans `Supervisor.Pooling`, dipilih oleh `threads.pooledThreads`. Pada JVM, pembawanya
++       adalah thread virtual, sehingga tugas yang memblokir pembawanya tidak menghabiskan biaya lebih
++       dari sebuah thread virtual yang diparkir; di Scala Native, pembawanya adalah thread platform,
++       tempat memakai ulang thread antartugas adalah satu-satunya cara agar biaya tugas lebih kecil
++       daripada memulai thread, sehingga penghematannya lebih besar lagi, dan tugas yang memblokir
++       menahan thread platform sampai tugas itu berlanjut. Bernama `pooled`.
 
 @ 0 4 0 098497949e6ecc8a14f0794f99bd12d5
 +   entry .Eager   strand milik tugas yang sudah berjalan sampai selesai saat di-fork, di bawah `Supervisor.Javascript`

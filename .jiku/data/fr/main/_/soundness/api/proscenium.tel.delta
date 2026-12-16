@@ -33,6 +33,20 @@ jiku 2 language
 +     coût que `dysasymptotics.linearSize` existe pour reconnaître ; ouvrez la barrière avec un
 +     commentaire expliquant pourquoi le coût est acceptable, ou restructurez le code.
 
+@ 0 12 0 08f200657801e82002a9fdc092aabc20
++     **Les noms consacrés.** `proscenium.prelude.scala` ne réexporte de `scala` que ce dont le code de
++     Soundness a besoin sans import : les types fondamentaux et primitifs, les opérateurs infixes
++     `&`/`|`/`<:<`/`=:=`, `Option`/`Either` et les types tuples, `Conversion`, `PartialFunction`,
++     `StringContext`, les abstractions numériques, les annotations, `Iterable` et (pour l'instant)
++     `StringBuilder`. `proscenium_core.scala` ajoute les membres de Predef qui valent d'être conservés
++     (`nn`, `summon`, `identity`, `locally`, `valueOf`, `is`, `ArrowAssoc`, les enveloppes de
++     primitifs et les opérations sur les tableaux, `assert`, `???`), `ClassTag`, `Typeable`,
++     `TreeMap`, `TreeSet`, `TrieMap`, `NonFatal`, `boundary`/`break`, les convertisseurs
++     `…HasAsScala`/`…HasAsJava`, `tailrec`/`targetName`/`switch`/`missingContext`, les annotations
++     `unchecked…`, et quelques noms qui lui sont propres : `classOf` (une version inline qui reste
++     correcte à travers un export), `absolve` (le `runtimeChecked` de Predef), `Void`, `Nat`, `Label`,
++     `Zero`, `Mono`, `~>`, `prohibits`, `infer`, `provide`, `->` et l'annotation `unexported`.
+
 @ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
 +     La bibliothèque est un ensemble de sources unique, `proscenium.core`, sans dépendances,
 +     compilé pour la JVM, Scala.js et Scala Native. Sur toutes les plateformes, les
@@ -54,6 +68,13 @@ jiku 2 language
 +       bibliothèques de niveau supérieur (`map`, `filter`, `bind`, `fold`, `each`, `head`,
 +       `at`, `sort`, …), qui est total. Le compagnon contient la construction, la prise en
 +       charge du filtrage par motif, le pont `stdlib` et le lifting pour les macros.
+
+@ 0 5 0 1a4431c35ba3b22b13fc77e82297d85d
++       Un littéral de un à douze éléments est marqué `& Populated` — l'arité de l'appel *est*
++       la preuve de non-vacuité — si bien que `head`, `last`, `tail` et `reduce` y sont totaux.
++       Un littéral de treize éléments, `List(elements*)` à partir d'un `Seq`, et le résultat de
++       toute transformation sont de simples `List[element]`, sur lesquelles `head` est un
++       `Optional` ; `occupied` de rudiments rétablit la preuve par une seule vérification.
 
 @ 0 6 0 1424972b5660966d136e08c474023ddc
 +       Le passage vers la stdlib s'écrit `list.stdlib`, qui copie la liste, ou `list.view`, qui
@@ -96,6 +117,13 @@ jiku 2 language
 +         Ce qu'invoque le code qui construit une collection via une
 +         `scala.collection.Factory`, comme le fait le code généré d'un codec pour un champ qui
 +         est une `List`.
+
+@ 0 5 0 118d7ea68c63cc2b0193af43615433d4
++   entry .listIsSpreadable   permet de passer une liste en varargs par splice : `f(list*)`
++       Le given `Spreadable` (un `scala.Spreadable`, issu du compilateur proscala) qui fait
++       fonctionner `f(list*)` sur une `List` opaque sans passer par `stdlib` : la liste est
++       passée comme une vue d'elle-même, ce qui ne copie rien. Il est paramétrique en
++       sous-type ; une `List[a] & Populated` marquée peut donc aussi être passée par splice.
 
 @ 0 1 0 19efb76a467686da0a938ea7dfe327d1
 + entry .Chain
@@ -206,3 +234,139 @@ jiku 2 language
 +       et dont `_2` est la queue, dont rien n'est évalué, et qui retient ce que la chaîne retient
 +       et rien de plus — si bien que filtrer une chaîne pour lire sa tête ne calcule qu'un seul
 +       élément. Le constructeur `head #:: tail` est l'extension de `lazyCons`.
+
+@ 0 4 0 0ab5589f27a652bf11fe759dabacb5cb
++ entry .nan   indique si un `Double` ou un `Float` est un NaN
++     Le seul nombre qui ne coïncide pas avec lui-même : `coincides` est la comparaison d'IEEE
++     754, sous laquelle un NaN n'est égal à rien. Les `F64`, `F32` et `F16` d'hypotenuse ont
++     leur propre `nan`, et la valeur indéfinie d'un rationnel se teste plutôt avec `nar`.
+
+@ 0 1 0 17f72b7e237e0307196fd7727ac47376
++ entry .Dysasymptotic   les types marqueurs qui soumettent à une barrière une opération dont le coût croît avec des données extérieures à son sujet
+
+% 1 1 0 0e3f5f6a02e20cd21202d967bd1026e0
+
+@ 0 8 0 00e3e1cc072358060bba77be2f5bb168
++       Une opération sur une structure de données est *dysasymptotique* lorsque son coût croît
++       (plus que logarithmiquement) avec des données qui ne sont pas son sujet — la taille de la
++       structure qui le contient, ou la distance du sujet au point d'accès — alors que le sujet
++       lui-même reste borné. `size` sur une `List` (le sujet est un nombre, le coût est la liste
++       entière), `at(n)` sur une `List` (un élément, un parcours de `n`), `size` sur une `Chain`
++       (un nombre, un flux forcé jusqu'à sa fin) sont dysasymptotiques ; `fold` sur une `List`
++       ne l'est pas, puisque son coût suit son sujet, aussi grand soit-il. C'est une propriété
++       de l'opération sur une *représentation* : `size` est gratuit sur une `Sequence`.
+
+@ 0 5 0 12330ddf64c832621990640dbea2a90b
++       L'instance de classe de types d'une telle opération prend donc l'un de ces types marqueurs comme
++       paramètre `using`, et un programme y consent en important par son nom le given correspondant du
++       package `dysasymptotics`. Ce sont de simples marqueurs, non des capacités : ils ne portent
++       aucune autorité et ne contraignent que la résolution ; chaque reconnaissance d'un coût caché est
++       donc un import qu'on retrouve avec grep, idéalement limité à un bloc et commenté.
+
+% 2 1 0 0b4433b324515b8302bd99bc7b80dfbf
+
+% 3 1 0 0a1ecd78eae7fb3607ac63eb283adda6
+
+% 0 1 0 0dda7cf4052c4d9b0a8306bf742a9dcb
+
+% 0 1 0 03bd7cd25f1d86291b40d00fdbf26901
+
+% 0 1 0 1b08bc52fcaa9e0119e6f4a198a6359f
+
+% 1 1 0 13f57a8309334e5c1ad380d80e6c7211
+
+% 0 1 0 1fbe98ba288444ba07917571eff28fd0
+
+@ 0 22 0 1914b9ec13d67c3a105820f983c63441
++   entry .LinearSize   le coût du calcul de la longueur d'une structure chaînée stricte
++       Soumet à la barrière `size` sur une `List` et tout ce qui en dérive (`gamut`,
++       `limit`, `ult`, `pen`, `ant`, `extent`, `iterate`, `retrace`), et `last` sur une
++       `List`, qui la parcourt jusqu'à sa fin. Activé par `dysasymptotics.linearSize`.
++   entry .LinearEdit   le coût de la reconstruction d'une structure entière pour changer l'un de ses éléments
++       Soumet à la barrière `define` et `omit` sur une `Map` ou un `Ledger`, l'ajout d'un élément à
++       un `Set` ou à une `List`, `lead` sur une `List`, et les modifications en copie sur écriture
++       d'un tableau gelé (`define`, `omit`, `lead`, et l'ajout d'un élément à la fin ou au début) :
++       l'élément unique est le sujet, et tous les autres sont copiés. Une structure construite par
++       de nombreux changements de ce genre coûte O(n²) ; une structure remplie un élément à la fois
++       devrait donc être remplie sur place, puis gelée. Activé par `dysasymptotics.linearEdit`.
++   entry .LinearAccess   le coût d'atteindre une position dans une structure chaînée stricte en la parcourant depuis sa tête
++       Soumet à la barrière les lectures positionnelles d'une `List` (`at`, `apply` et `confine`
++       avec un ordinal) et `define` sur une `List`, qui reconstruit son préfixe. La tête est
++       gratuite : la lire est un parcours borné. Activé par `dysasymptotics.linearAccess`.
++   entry .UnboundedSize   le coût de forcer une structure paresseuse jusqu'à sa fin, qui ne termine jamais sur une structure infinie
++       Soumet à la barrière `size`, `last` et `lead` sur une `Chain`. Activé par `dysasymptotics.unboundedSize`.
++       La vacuité (`nil`) ne force que la première cellule et n'est jamais soumise à la barrière.
++   entry .LinearScan   le coût de trouver un sujet en parcourant une structure qui ne tient aucun index pour lui
++       Par exemple les prédécesseurs d'un nœud dans un graphe qui ne stocke que
++       les successeurs : linéaire dans le graphe entier, aussi peu nombreux que
++       soient les prédécesseurs. Activé par `dysasymptotics.linearScan`.
+
+@ 0 1 0 080edf30d10065ec0591bdc2262371c1
++ entry .dysasymptotics   les cinq reconnaissances d'un coût caché, chacune un given à importer par son nom
+
+% 1 1 0 01a8d54269e32da604b408f60803b032
+
+@ 0 7 0 03d814a8f52568c918114c1af043f4c0
++       Importer l'un de ces givens ouvre chaque opération soumise à la barrière de son marqueur
++       `Dysasymptotic` dans la portée de l'import. Ils doivent être importés par leur nom — `import
++       dysasymptotics.linearSize` — parce qu'un import joker `import dysasymptotics.*` n'amène pas
++       les givens dans la portée. Le package fusionne avec celui du parapluie ; `import soundness.*`
++       suivi de l'import nommé suffit donc. Limitez l'import au bloc qui accepte le coût, avec un
++       commentaire disant pourquoi il est acceptable ; et ne contournez pas une barrière avec
++       `.stdlib.length` ou équivalent, ce qui cache le même coût là où personne ne peut le trouver.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 18820354cd6bd0b217ed8692da71eb0d
++         label Sans barrière : la vacuité est en O(1) sur toutes les formes
+
+% 1 1 0 047da9c8193b0465164bc9394aef80b4
+
+% 2 1 0 18c891f5180a72231aca9824859532e6
+
+% 3 1 0 133057d4e3e2514f1db30d95d0960665
+
+% 0 1 0 1d5b3e32dba17a731bbc5af3cb53a329
+
+% 1 1 0 0170f0ad25e89cde09d3a221a8a35ead
+
+@ 0 1 0 076dbd4fc515f9f21f2767e4ff01d526
++         label Avec barrière : la taille d'une liste est un parcours
+
+% 1 1 0 05dfe879bb6290711a76523b1a2974a3
+
+% 2 1 0 166375cd8f8f4fa8019439ff22e8c5e2
+
+% 3 1 0 02b69917f4d96c651386a36872bf074f
+
+% 0 1 0 078b7a0b4f5f43b40e29ca31bc676861
+
+% 1 1 0 11d2f838eef484200f5d31e738752a21
+
+@ 0 1 0 1d2f9fee97401b7f01e9a02ebbbfa0eb
++         label Reconnue dans le bloc qui en paie le prix
+
+% 1 1 0 05b885091770902d0c37063bd34386fd
+
+% 2 1 0 1686a4bed667b65e066f573618be1891
+
+% 0 1 0 15c8012edc25dc9f1dd358885bb6076e
+
+% 1 1 0 15384b54c774c2ab1a9f4877c752f51a
+
+% 0 1 0 13a5a08c5a3427f61b2f8289e8dbde15
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+% 0 1 0 0530e79f19856dcd0f31183542e24eee
+
+@ 0 5 0 03dbd5966f9af0d217f7a3f3fc911924
++   entry .linearSize   ouvre `size`, `last` et les opérations dérivées de la taille sur une `List`
++   entry .linearEdit   ouvre les modifications qui copient une `Map`, un `Ledger`, un `Set`, une `List` ou un tableau gelé entiers pour changer un élément
++   entry .linearAccess   ouvre l'accès positionnel dans une `List` : `at`, un `apply` par ordinal, et `define`
++   entry .unboundedSize   ouvre `size`, `last` et `lead` sur une `Chain`, qui ne terminent jamais sur une chaîne infinie
++   entry .linearScan   ouvre les opérations qui trouvent leur sujet en parcourant une structure non indexée

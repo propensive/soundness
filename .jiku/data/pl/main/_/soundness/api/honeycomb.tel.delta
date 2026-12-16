@@ -54,6 +54,39 @@ jiku 2 language
 +       atrybutów.
 +   entry .Provenance   metadane `Document[Html]`: DOM, względem którego go sparsowano, i jego indeks pozycji
 
+@ 0 4 0 144bbd462f0981590ef35b3e5ee77c0a
++       Dwa `Html.Element` są równe niezależnie od kolejności, w jakiej zapisano ich atrybuty;
++       iteracja (`keys`, `iterator`, `each`, `to[List]`, `toMap`) przebiega w kolejności dokumentu.
++       `Attributes` jest inspekcjonowany jako `html{class="a", hidden}`, tak jak atrybuty
++       wyglądałyby w tagu otwierającym.
+
+@ 0 25 0 121832ae317a10f21d0fc9aa5b7432af
++         Typ nieprzezroczysty nad zamrożoną tablicą przeplatanych kluczy i opcjonalnych wartości,
++         wraz z konstruktorami, givens i rozszerzeniami. Jego strona w pakiecie `honeycomb`
++         zawiera pełny opis.
++     entry .empty   brak atrybutów
++     entry .inspectable   przedstawia atrybuty jako `html{class="a", hidden}`
++     entry .traversable   pary w kolejności dokumentu, więc `attributes.to[List]` nie wymaga konwersji
++     entry .apply   `Attributes(pairs*)` buduje z par; `attributes(key)` to wartość lub `Unset`
++         Konstruktor zachowuje kolejność par; wartość pary to `Unset` dla atrybutu obecności.
++         Odczyt daje `Unset` zarówno dla klucza nieobecnego, jak i dla obecnego bez wartości;
++         rozróżnia je `contains`.
++     entry .from   buduje z `Map[Text, Optional[Text]]`, w kolejności iteracji mapy
++     entry .countable   given `Countable`: `attributes.size` to liczba atrybutów, a `attributes.nil` mówi, czy nie ma żadnego
++     entry .contains   czy klucz jest obecny, z wartością lub bez
++     entry .keys   klucze w kolejności dokumentu, jako `Iterator`
++     entry .iterator   pary `(key, value)` w kolejności dokumentu, jako `Iterator`
++     entry .toMap   atrybuty jako `Map[Text, Optional[Text]]`, która nadal iteruje w kolejności dokumentu
++     entry .removed   atrybuty bez danego klucza; ta sama wartość, jeśli klucza nie ma
++     entry .-   `attributes - key`, to samo co `removed`
++     entry .--   atrybuty bez każdego z kilku kluczy
++     entry .updated   atrybuty z kluczem ustawionym na wartość, w miejscu, jeśli jest obecny, a dopisanym, jeśli nie
++         Wartość jest `Optional`: `updated(t"disabled", Unset)` ustawia atrybut obecności.
++     entry .++   atrybuty połączone z innymi `Attributes` lub z `Map`; wygrywa strona prawa
++         Klucze lewej strony zachowują swoje pozycje, z wartościami prawej tam, gdzie obie mają
++         dany klucz, a nowe klucze prawej następują w jej kolejności.
++     entry .showAttributes   przedstawienie diagnostyczne, `Attributes(class -> a, hidden -> Unset)`, jako `String`
+
 @ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
 +     entry .Capture   wartości atrybutu `capture` elementu `<input type="file">`: `Environment` lub `User`
 

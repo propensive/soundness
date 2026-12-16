@@ -21,3 +21,68 @@ jiku 2 language
 +       테스트는 그 접두사가 여기서 바인딩되어 있으면 해석된 이름으로, 그렇지 않으면 원시
 +       레이블로 일치합니다.
 +   entry #in   접두사들을 다른 스코프로 다시 바인딩한 같은 경로
+
+@ 0 32 0 1f358677f7efaaf30f335e4bbb4b91db
++         동결된 교차 배치 배열 위의 불투명 타입으로, `xylophone` 패키지로 내보내지며, 그
++         페이지에 전체 설명이 있습니다.
++     entry .empty   속성 없음
++     entry .traversable   문서 순서의 쌍들이므로, `attributes.to[List]`에 변환이 필요 없음
++     entry .inspectable   속성들을 `xml{id="x", class="y"}`로 렌더링함
++     entry .indexable   `Applicable` given: `Optional`로서의 `attributes.at(key)`와 `contains`
++     entry .apply   `Attributes(pairs*)`는 쌍들로 만들고, `attributes(key)`는 값이며 없으면 예외를 던짐
++         생성자는 쌍들의 순서를 유지합니다. 조회는 존재하지 않는 키에 대해
++         `NoSuchElementException`을 던지며, `fetch`나 `at`은 대신 `Unset`을 줍니다.
++     entry .from   `Map[Text, Text]`로 만들며, 맵의 반복 순서를 따름
++     entry .countable   `Countable` given: `attributes.size`는 속성의 개수이고, `attributes.nil`은 속성이 없는지 여부
++     entry .fetch   키에 대한 값, 또는 `Unset`
++         스테이징된 파서의 `@attribute` 단계가 쓰는 조회로,
++         `Applicable`을 우회하지 않는 `at`입니다.
++     entry .declaresNamespace   어떤 속성이 `xmlns`나 `xmlns:prefix` 선언인지 여부
++     entry .contains   키가 있는지 여부
++     entry .keys   키들, 문서 순서대로
++     entry .values   값들, 문서 순서대로
++     entry .iterator   `(key, value)` 쌍들, 문서 순서대로
++     entry .toMap   여전히 문서 순서로 반복되는 `Map[Text, Text]`로서의 속성들
++     entry .eachPair   각 `(key, value)` 쌍에 순서대로 동작을 적용함
++         `each`가 아니라 `eachPair`라는 이름인 것은, 그렇지 않으면 제네릭한 단일 매개변수
++         `each`가 해석에서 이겨 두 매개변수 람다를 거부하기 때문입니다.
++     entry .map   각 `(key, value)` 쌍을 순서대로 값으로 매핑함
++     entry .removed   키를 뺀 속성들. 키가 없으면 같은 값
++     entry .-   `attributes - key`, `removed`와 같음
++     entry .--   여러 키 각각을 뺀 속성들
++     entry .updated   키를 값으로 설정한 속성들. 있으면 제자리에서, 없으면 끝에 덧붙임
++     entry .++   다른 `Attributes`나 `Map`과 병합한 속성들로, 오른쪽이 이김
++         왼쪽의 키는 위치를 유지하되 양쪽에 키가 있으면 오른쪽의 값을 가지며, 오른쪽의 새 키는
++         오른쪽의 순서대로 뒤따릅니다.
++   entry .Scope   요소에서 유효한 네임스페이스 바인딩들. `xylophone.Scope` 참조
+
+@ 0 23 0 05a0dac6f5c8be981249903ae6398dbd
++         동결된 교차 배치 배열 위의 불투명 타입으로, `xylophone` 패키지로 내보내지고
++         `Xml.Scope`로 다시 내보내지며, 그 페이지에 전체 설명이 있습니다.
++     entry .xmlNamespace   예약된 `xml` 접두사의 URI인 `http://www.w3.org/XML/1998/namespace`
++     entry .xmlnsNamespace   `xmlns` 접두사의 URI인 `http://www.w3.org/2000/xmlns/`
++     entry .empty   `xml`조차 없는, 바인딩이 전혀 없는 상태
++     entry .xml   예약된 `xml` 접두사 하나만: 다른 것이 주어지지 않으면 문서가 파싱되는 스코프
++     entry .default   컴패니언을 통해 암시적 스코프에 있는 given 스코프 `xml`
++     entry .inspectable   스코프를 `xmlns{"" ="urn:d", p="urn:p"}`로 렌더링함
++     entry .apply   접두사–URI 쌍들로 만드는 `Scope(pairs*)`, `Namespace` given들로 만드는 `Scope[prefixes]`
++         `Xml.Scope(t"svg" -> t"http://www.w3.org/2000/svg")`는
++         쌍들을 순서대로 바인딩하며, 빈 텍스트가 기본 네임스페이스의
++         접두사입니다. 타입 수준 형태는 접두사들의 튜플 타입을 받아 예약된 `xml` 바인딩
++         위에 각 접두사를 그에 대한 `Namespace` given을 통해 바인딩합니다.
++     entry .countable   `Countable` given: `scope.size`는 바인딩의 개수이고, `scope.nil`은 바인딩이 없는지 여부
++     entry .resolve   접두사에 바인딩된 URI, 기본 네임스페이스에는 `Unset`. 바인딩되지 않았거나 선언 해제되었으면 `Unset`
++     entry .binds   접두사에 바인딩이 있는지 여부, 선언 해제하는 바인딩도 셈
++     entry .prefixOf   URI에 가장 최근에 바인딩된 접두사, 또는 바인딩하는 것이 없으면 `Unset`
++         결과는 이중으로 선택적입니다. `Optional(Unset)`은 그 URI가 기본 네임스페이스라는
++         뜻이고, `Unset`은 그것에 바인딩된 접두사가 없다는 뜻입니다. 직렬화기는 이것을 써서
++         네임스페이스 안의 이름을 씁니다.
++     entry .bind   바인딩을 하나 덧붙인 스코프로, 그 접두사의 이전 바인딩을 가림
++     entry .++   다른 스코프의 바인딩들을 덧붙인 이 스코프로, 다른 쪽의 바인딩이 이쪽을 가림
++     entry .bindings   순서대로의 바인딩들, `(prefix, uri)` 쌍으로. 기본 네임스페이스는 `Unset`
+
+@ 0 4 0 0400eac90bba528517f0210667e4bb3e
++       두 `Xml.Element`는 속성이 어떤 순서로 작성되었든 동등합니다. 반복(`keys`, `values`,
++       `iterator`, `eachPair`, `to[List]`)은 문서 순서입니다. `Attributes`의 디버그 표현은
++       속성들이 여는 태그에 나타날 모습대로
++       `xml{id="x", class="y"}`입니다.

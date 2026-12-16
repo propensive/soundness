@@ -13,6 +13,20 @@ jiku 2 language
 +     可変長引数のスプライス `f(xs*)` は、各コレクションの隣にある `Spreadable` の given を通して、不透明なコレクションに直接使える。
 +     コストの制限を避けるために `stdlib` を使ってはならない。`xs.stdlib.length` は、`dysasymptotics.linearSize` が承認するために存在するコストをまさに隠してしまう。コストが許容できる理由を述べるコメントを付けて制限を開くか、構造を変えること。
 
+@ 0 12 0 08f200657801e82002a9fdc092aabc20
++     **許可された名前。** `proscenium.prelude.scala` は、Soundness
++     のコードがインポートなしで必要とするものだけを `scala` から再エクスポートする。基本型とプリミティブ型、
++     中置の `&`/`|`/`<:<`/`=:=`、`Option`/`Either` とタプル型、`Conversion`、`PartialFunction`、
++     `StringContext`、数値の抽象、アノテーション、`Iterable`、そして（今のところ）`StringBuilder`
++     である。`proscenium_core.scala` は、残す価値のある Predef
++     のメンバー（`nn`、`summon`、`identity`、`locally`、`valueOf`、`is`、`ArrowAssoc`、
++     プリミティブのラッパーと配列の操作、`assert`、`???`）、`ClassTag`、`Typeable`、`TreeMap`、
++     `TreeSet`、`TrieMap`、`NonFatal`、`boundary`/`break`、`…HasAsScala`/`…HasAsJava`
++     の変換子、`tailrec`/`targetName`/`switch`/`missingContext`、`unchecked…` のアノテーション、
++     そして独自のもの、すなわち `classOf`（エクスポートを通しても正しいインライン版）、
++     `absolve`（Predef の `runtimeChecked`）、`Void`、`Nat`、`Label`、`Zero`、`Mono`、
++     `~>`、`prohibits`、`infer`、`provide`、`->`、`unexported` アノテーションを加える。
+
 @ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
 +     このライブラリは依存関係のない単一のソースセット `proscenium.core` であり、JVM、Scala.js、Scala Native 向けにコンパイルされる。
 +     どのプラットフォームでも、コレクションの下にあるのは同じ構造であり、`Array` はそのプラットフォームのネイティブな配列である。
@@ -65,70 +79,48 @@ jiku 2 language
 +       Proscenium 独自のセルからなる連結リストであり、標準ライブラリのコレクションではない。標準ライブラリのメンバーはその上には一切見えず、標準ライブラリのパターンはこれにマッチせず、両者の間のキャストは失敗する。その API は上位のライブラリの型クラス駆動の語彙（`map`、`filter`、`bind`、`fold`、`each`、`head`、`at`、`sort` など）であり、全域的である。
 +       コンパニオンは、構築、パターンのサポート、`stdlib` の橋渡し、マクロでの持ち上げを保持する。
 
+@ 0 5 0 1a4431c35ba3b22b13fc77e82297d85d
++       要素が一つから十二個のリテラルは `& Populated` でブランド付けされる。
++       呼び出しのアリティ*そのもの*が空でないことの証明であり、そのため `head`、`last`、`tail`、
++       `reduce` はその上で全域的である。要素が十三個のリテラル、`Seq` からの `List(elements*)`、
++       そしてあらゆる変換の結果は通常の `List[element]` であり、その上では `head`
++       は `Optional` である。rudiments の `occupied` は一度の検査で証明を回復する。
+
 @ 0 6 0 1424972b5660966d136e08c474023ddc
 +       標準ライブラリへ渡るのは、リストをコピーする `list.stdlib` か、コピーしない `list.view` である。戻るのは、任意の標準ライブラリのコレクション上の `List.from` か `.to(List)`（`.factory` を通して）である。どちらの方向にも暗黙の変換はない。
 +       可変長引数のスプライス `f(list*)` は直接使える。
 +       コンパニオンのプリミティブな操作（`.size`、`.head`、`.at`、`.map` など）は、上位の型クラスのインスタンスが呼び出すための通常のメソッドであり、通常の呼び出し位置では拡張の語彙を使う。
 
-!   entry .apply   `List(a, b, c)`: a list of its arguments, branded `Populated` up to twelve
-!       One fixed-arity overload per arity from one to twelve returns `List[element] &
-!       Populated`; the varargs form, which a `Seq` splice or more than twelve elements
-!       reaches, returns a plain `List[element]`. The fixed arities exist because a
-!       `(head, tail*)` overload is ambiguous with `(elements*)` and a macro would be an
-!       implicit search under live type variables.
-!   entry .empty   the empty list, typed: `List.empty[Int]`
-!   entry .from   a list copied from any `IterableOnce`
-!       `List.from(elements)` is the way back from the stdlib: it copies a stdlib collection
-!       or iterator into a `List`. A `view` of a list gives back the list it is a view of,
-!       without copying.
-!   entry .fill   `List.fill(n)(element)`: `n` evaluations of `element`
-!   entry .tabulate   `List.tabulate(n)(index => …)`: `n` elements computed by index
-!   entry .range   `List.range(start, end)`: the integers from `start` up to `end`, exclusive
-!   entry .unapplySeq   `case List(a, b)`: pattern support
-!   entry .stdlib   the elements as a `scala.collection.immutable.List`, which is a copy
-!       The greppable bridge to a stdlib or Java API which takes a `List`. It is the one way
-!       to reach the partial stdlib surface, and every use is a visible seam; it should not be
-!       used to bypass a cost gate (`xs.stdlib.length` for a gated `size`).
-!   entry .view   the list as a `scala.collection.immutable.LinearSeq`, with no copy
-!       A read-only view made in constant time, for code which only walks a sequence: a codec
-!       encodes a list through it, and `f(list*)` spreads one.
-!   entry .gathering   a stdlib `Factory` which builds a `List`
-!       What code which builds a collection through a `scala.collection.Factory` summons, as
-!       a codec's generated code does for a field which is a `List`.
-!   entry .factory   `.to(List)` on a stdlib collection builds a `List`
-!       A `Conversion` from the companion `List.type` to a stdlib `Factory`, so that
-!       `scalaSeq.to(List)` works. It is defined on the companion's type only, so it cannot
-!       expose members of `List` values.
-!   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`: a branded list compares with a plain one
-!       `CanEqual` is sought in the companions of the compared types, and the `Populated`
-!       brand contributes none, so the equality lives here; `.populatedEqualityReversed`
-!       is the other order.
-!   entry .populatedEqualityReversed   `CanEqual[List[a], List[b] & Populated]`
 @ 0 29 0 04db43bdfd48455304f94eedd2653509
 +   entry .apply   `List(a, b, c)`：引数からなるリスト。十二個までは `Populated` でブランド付けされる
-+       一つから十二までの各アリティに一つずつある固定アリティのオーバーロードは `List[element] & Populated` を返す。`Seq` のスプライスや十二個を超える要素が到達する可変長引数の形は、通常の `List[element]` を返す。
-+       固定アリティが存在するのは、`(head, tail*)` のオーバーロードは `(elements*)` と曖昧になり、マクロでは生きている型変数のもとでの暗黙の探索になってしまうからである。
++       一つから十二までの各アリティに一つずつある固定アリティのオーバーロードは
++       `List[element] & Populated` を返す。`Seq` のスプライスや十二個を超える要素が到達する可変長引数の形は、
++       通常の `List[element]` を返す。
++       固定アリティが存在するのは、`(head, tail*)` のオーバーロードは `(elements*)` と曖昧になり、
++       マクロでは生きている型変数のもとでの暗黙の探索になってしまうからである。
 +   entry .empty   型付きの空のリスト：`List.empty[Int]`
 +   entry .from   任意の `IterableOnce` からコピーしたリスト
-+       `List.from(elements)` は標準ライブラリからの戻り道であり、標準ライブラリのコレクションやイテレーターを `List` にコピーする。
-+       リストの `view` からは、それがビューとなっている元のリストがコピーなしで返される。
++       `List.from(elements)` は標準ライブラリからの戻り道であり、
++       標準ライブラリのコレクションやイテレーターを `List` にコピーする。リストの `view`
++       からは、それがビューとなっている元のリストがコピーなしで返される。
 +   entry .fill   `List.fill(n)(element)`：`element` の `n` 回の評価
 +   entry .tabulate   `List.tabulate(n)(index => …)`：インデックスから計算した `n` 個の要素
 +   entry .range   `List.range(start, end)`：`start` から `end` まで（`end` を含まない）の整数
 +   entry .unapplySeq   `case List(a, b)`：パターンのサポート
 +   entry .stdlib   要素を `scala.collection.immutable.List` としたもの。これはコピーである
 +       `List` を受け取る標準ライブラリや Java の API への、grep で探せる橋渡しである。
-+       部分的な標準ライブラリの API に到達する唯一の方法であり、すべての使用が目に見える継ぎ目となる。コストの制限を迂回するために使うべきではない（制限された `size` の代わりの `xs.stdlib.length`）。
++       部分的な標準ライブラリの API に到達する唯一の方法であり、すべての使用が目に見える継ぎ目となる。
++       コストの制限を迂回するために使うべきではない（制限された `size` の代わりの `xs.stdlib.length`）。
 +   entry .view   リストを `scala.collection.immutable.LinearSeq` としたもの。コピーはない
-+       定数時間で作られる読み取り専用のビューであり、列をたどるだけのコードのためのものである。コーデックはこれを通してリストをエンコードし、`f(list*)` はこれを通してリストを展開する。
++       定数時間で作られる読み取り専用のビューであり、列をたどるだけのコードのためのものである。
++       コーデックはこれを通してリストをエンコードし、`f(list*)` はこれを通してリストを展開する。
 +   entry .gathering   `List` を作る標準ライブラリの `Factory`
-+       `scala.collection.Factory` を通してコレクションを作るコードが召喚するものであり、コーデックの生成コードが `List` であるフィールドに対して行うのがその例である。
++       `scala.collection.Factory` を通してコレクションを作るコードが召喚するものであり、
++       コーデックの生成コードが `List` であるフィールドに対して行うのがその例である。
 +   entry .factory   標準ライブラリのコレクション上の `.to(List)` が `List` を作る
-+       コンパニオン `List.type` から標準ライブラリの `Factory` への `Conversion` であり、`scalaSeq.to(List)` を可能にする。
++       コンパニオン `List.type` から標準ライブラリの `Factory` への `Conversion`
++       であり、`scalaSeq.to(List)` を可能にする。
 +       コンパニオンの型の上にだけ定義されているので、`List` の値のメンバーを公開することはない。
-+   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`：ブランド付けされたリストは通常のリストと比較できる
-+       `CanEqual` は比較される型のコンパニオンで探され、`Populated` のブランドは何も寄与しないので、この等価性はここにある。`.populatedEqualityReversed` は逆の順序である。
-+   entry .populatedEqualityReversed   `CanEqual[List[a], List[b] & Populated]`
 
 @ 0 21 0 161cf7f3dda1de5210497258e315c2a1
 +   entry .size   走査による長さ：`Countable` のためのプリミティブ
@@ -150,6 +142,13 @@ jiku 2 language
 +   entry .map   各要素に関数を適用したリスト：`Mappable` のためのプリミティブ
 +   entry .slice   二つの `Int` のインデックスの間の要素：`excerpt` のためのプリミティブ
 +   entry .iterator   リスト上の標準ライブラリのイテレーター：`Traversable` のためのプリミティブ
+
+@ 0 5 0 118d7ea68c63cc2b0193af43615433d4
++   entry .listIsSpreadable   リストを可変長引数にスプライスできるようにする：`f(list*)`
++       `Spreadable` の given（proscala コンパイラの `scala.Spreadable`）であり、`stdlib`
++       を経由せずに不透明な `List` に対して `f(list*)` が使えるようにする。
++       リストはそれ自身のビューとして渡されるので、何もコピーしない。
++       部分型についてパラメトリックなので、ブランド付けされた `List[a] & Populated` もスプライスできる。
 
 @ 0 21 0 11643d6c832d089e1dd141da287ac904
 +   entry .sequenceIsSpreadable   列を可変長引数にスプライスできるようにする：`f(sequence*)`
@@ -173,21 +172,12 @@ jiku 2 language
 +   entry .slice   二つの `Int` のインデックスの間の要素：プリミティブ
 +   entry .iterator   列上の標準ライブラリのイテレーター：`Traversable` のためのプリミティブ
 
-!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
-!   entry .empty   the empty set, typed: `Set.empty[Int]`
-!   entry .from   a set built from any `IterableOnce`, duplicates discarded
-!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
-!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
-!   entry .populatedEquality   `CanEqual[Set[a] & Populated, Set[b]]`: a proven-non-empty set compares with a plain one
-!   entry .populatedEqualityReversed   `CanEqual[Set[a], Set[b] & Populated]`
 @ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
 +   entry .apply   `Set(a, b, c)`：引数からなる集合。重複は捨てられる
 +   entry .empty   型付きの空の集合：`Set.empty[Int]`
 +   entry .from   任意の `IterableOnce` から作った集合。重複は捨てられる
 +   entry .stdlib   下にある `scala.collection.immutable.Set`。コピーはない
 +   entry .factory   標準ライブラリのコレクション上の `.to(Set)` が `Set` を作る
-+   entry .populatedEquality   `CanEqual[Set[a] & Populated, Set[b]]`：空でないと証明された集合は通常の集合と比較できる
-+   entry .populatedEqualityReversed   `CanEqual[Set[a], Set[b] & Populated]`
 
 @ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
 +   entry .size   定数時間の要素数：`Countable` のためのプリミティブ
@@ -320,3 +310,216 @@ jiku 2 language
 @ 0 4 0 0cc4b47c8af830c10263f784ccc93302
 +       名前ベースの抽出子であり、その `isEmpty` と `_1` は最初のノードだけを強制し、`_2` は末尾であり、そのどの部分も評価されず、チェーンが保持するものだけを保持する。そのため、ヘッドを読むためにチェーンをマッチさせても、計算される要素はちょうど一つである。
 +       コンストラクター `head #:: tail` は `lazyCons` にある拡張である。
+
+@ 0 4 0 0ab5589f27a652bf11fe759dabacb5cb
++ entry .nan   `Double` または `Float` が NaN かどうか
++     自身と一致しない唯一の数である。`coincides` は IEEE 754 の比較であり、
++     その下では NaN は何とも等しくない。hypotenuse の `F64`、`F32`、`F16`
++     には独自の `nan` があり、有理数の未定義値は、代わりに `nar` で判定する。
+
+@ 0 1 0 17f72b7e237e0307196fd7727ac47376
++ entry .Dysasymptotic   対象の外にあるデータに応じてコストが増える演算をゲートするマーカー型
+
+% 1 1 0 0e3f5f6a02e20cd21202d967bd1026e0
+
+@ 0 8 0 00e3e1cc072358060bba77be2f5bb168
++       データ構造に対する演算は、対象自体は有界なまま、対象ではないデータ（それを含む構造のサイズや、
++       アクセス地点から対象までの距離）に応じてコストが（対数的より速く）増えるとき、
++       *漸近外*（dysasymptotic）である。`List` の
++       `size`（対象は一つの数だが、コストはリスト全体）、`List` の
++       `at(n)`（一つの要素だが、`n` だけ辿る）、`Chain` の `size`（一つの数だが、
++       ストリームを末尾まで強制評価する）は漸近外である。`List` に対する `fold` はそうではない。
++       どれほど大きくても、そのコストは対象に比例するからである。
++       これは*表現*に対する演算の性質であり、`Sequence` では `size` は無償である。
+
+@ 0 5 0 12330ddf64c832621990640dbea2a90b
++       そのため、このような演算の型クラスインスタンスは、これらのマーカー型のいずれかを `using`
++       パラメーターとして受け取り、プログラムは対応する given を `dysasymptotics`
++       パッケージから名前でインポートすることでこれを選択する。これらは単純なマーカーであり、ケイパビリティではない。
++       何の権限も持たず、解決以外には何も制約しないので、隠れたコストの承認はすべて grep
++       で探せるインポートになる。インポートは、なるべくブロックのスコープに限定し、コメントを添える。
+
+% 2 1 0 0b4433b324515b8302bd99bc7b80dfbf
+
+% 3 1 0 0a1ecd78eae7fb3607ac63eb283adda6
+
+% 0 1 0 0dda7cf4052c4d9b0a8306bf742a9dcb
+
+% 0 1 0 03bd7cd25f1d86291b40d00fdbf26901
+
+% 0 1 0 1b08bc52fcaa9e0119e6f4a198a6359f
+
+% 1 1 0 13f57a8309334e5c1ad380d80e6c7211
+
+% 0 1 0 1fbe98ba288444ba07917571eff28fd0
+
+@ 0 22 0 1914b9ec13d67c3a105820f983c63441
++   entry .LinearSize   正格な連結構造の長さを計算するコスト
++       `List` の `size` とそこから導かれるすべて（`gamut`、`limit`、`ult`、
++       `pen`、`ant`、`extent`、`iterate`、`retrace`）、そして末尾まで辿る `List`
++       の `last` をゲートする。`dysasymptotics.linearSize` で有効になる。
++   entry .LinearEdit   構造の要素の一つを変えるために構造全体を再構築するコスト
++       `Map` または `Ledger` に対する `define` と `omit`、`Set` または `List`
++       への要素の追加、`List` の `lead`、そして凍結済み配列のコピーオンライトの編集（`define`、
++       `omit`、`lead`、要素の末尾への追加や先頭への追加）をゲートする。
++       対象はその一つの要素であり、他のすべての要素がコピーされる。
++       このような変更を多数重ねて作った構造のコストは O(n²) なので、一要素ずつ満たす構造は、
++       その場で満たしてから凍結すべきである。`dysasymptotics.linearEdit` で有効になる。
++   entry .LinearAccess   正格な連結構造のある位置に、先頭から辿って到達するコスト
++       `List` の位置による読み取り（序数による `at`、`apply`、`confine`）と、
++       プレフィックスを再構築する `List` の `define` をゲートする。先頭は無償である。
++       それを読むのは有界な辿りだからである。`dysasymptotics.linearAccess` で有効になる。
++   entry .UnboundedSize   遅延構造を末尾まで強制評価するコスト。無限の構造では決して戻らない
++       `Chain` の `size`、`last`、`lead` をゲートする。`dysasymptotics.unboundedSize` で有効になる。
++       空であるかどうか（`nil`）は最初のセルしか強制評価せず、決してゲートされない。
++   entry .LinearScan   対象のための索引を持たない構造を走査して対象を見つけるコスト
++       たとえば、後続ノードだけを保存するグラフにおけるノードの先行ノードである。
++       先行ノードがどれほど少なくても、グラフ全体に対して線形である。
++       `dysasymptotics.linearScan` で有効になる。
+
+@ 0 1 0 080edf30d10065ec0591bdc2262371c1
++ entry .dysasymptotics   隠れたコストの五つの承認。それぞれ名前でインポートする given
+
+% 1 1 0 01a8d54269e32da604b408f60803b032
+
+@ 0 7 0 03d814a8f52568c918114c1af043f4c0
++       これらの given のいずれかをインポートすると、そのインポートのスコープ内で、対応する `Dysasymptotic`
++       マーカーでゲートされたすべての演算が開かれる。名前でインポートしなければならない（`import dysasymptotics.linearSize`）。
++       ワイルドカードの `import dysasymptotics.*` は given
++       をスコープに持ち込まないからである。このパッケージはアンブレラ自身のものと統合されるので、
++       `import soundness.*` に続けて名前でインポートすれば足りる。インポートはコストを受け入れるブロックのスコープに限定し、
++       それが許容できる理由を述べるコメントを添える。また、`.stdlib.length`
++       などでゲートを回避してはならない。それは同じコストを誰にも見つけられない場所に隠すだけである。
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 18820354cd6bd0b217ed8692da71eb0d
++         label ゲートなし：空かどうかはどの形でも O(1)
+
+% 1 1 0 047da9c8193b0465164bc9394aef80b4
+
+% 2 1 0 18c891f5180a72231aca9824859532e6
+
+% 3 1 0 133057d4e3e2514f1db30d95d0960665
+
+% 0 1 0 1d5b3e32dba17a731bbc5af3cb53a329
+
+% 1 1 0 0170f0ad25e89cde09d3a221a8a35ead
+
+@ 0 1 0 076dbd4fc515f9f21f2767e4ff01d526
++         label ゲートあり：リストのサイズは走査である
+
+% 1 1 0 05dfe879bb6290711a76523b1a2974a3
+
+% 2 1 0 166375cd8f8f4fa8019439ff22e8c5e2
+
+% 3 1 0 02b69917f4d96c651386a36872bf074f
+
+% 0 1 0 078b7a0b4f5f43b40e29ca31bc676861
+
+% 1 1 0 11d2f838eef484200f5d31e738752a21
+
+@ 0 1 0 1d2f9fee97401b7f01e9a02ebbbfa0eb
++         label コストを支払うブロックで承認する
+
+% 1 1 0 05b885091770902d0c37063bd34386fd
+
+% 2 1 0 1686a4bed667b65e066f573618be1891
+
+% 0 1 0 15c8012edc25dc9f1dd358885bb6076e
+
+% 1 1 0 15384b54c774c2ab1a9f4877c752f51a
+
+% 0 1 0 13a5a08c5a3427f61b2f8289e8dbde15
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+% 0 1 0 0530e79f19856dcd0f31183542e24eee
+
+@ 0 5 0 03dbd5966f9af0d217f7a3f3fc911924
++   entry .linearSize   `List` の `size`、`last`、そしてサイズから導かれる演算を開く
++   entry .linearEdit   一つの要素を変えるために `Map`、`Ledger`、`Set`、`List`、凍結済み配列の全体をコピーする編集を開く
++   entry .linearAccess   `List` への位置によるアクセスを開く：`at`、序数による `apply`、`define`
++   entry .unboundedSize   `Chain` の `size`、`last`、`lead` を開く。無限の `Chain` では決して戻らない
++   entry .linearScan   索引のない構造を走査して対象を見つける演算を開く
+
+@ 0 75 0 0d62c33fdfc617d90149a71945fccbbf
++ entry .Any   再エクスポートされた `scala.Any`
++ entry .AnyKind   再エクスポートされた `scala.AnyKind`：あらゆるカインドの型を許す上限
++ entry .AnyRef   再エクスポートされた `scala.AnyRef`
++ entry .AnyVal   再エクスポートされた `scala.AnyVal`
++ entry .Matchable   再エクスポートされた `scala.Matchable`
++ entry .Nothing   再エクスポートされた `scala.Nothing`
++     決して値を生まない式の型であり（`panic`、`abort`、戦術の
++     `raise` がこれを返す）、そのためすべての型に適合する。
++ entry .Null   再エクスポートされた `scala.Null`
++     明示的な null の下での `null` の型である。Java API の null 許容の
++     `T | Null` は、`Optional(value)` で `Optional` にするか、`nn` で表明する。
++ entry .Singleton   再エクスポートされた `scala.Singleton`：リテラルの型パラメーターのための上限
++ entry .&   再エクスポートされた中置の交差型 `A & B`
++ entry .|   再エクスポートされた中置のユニオン型 `A | B`
++ entry .<:<   再エクスポートされた部分型の証拠 `A <:< B`
++ entry .=:=   再エクスポートされた型の等価性の証拠 `A =:= B`
++ entry .Boolean   再エクスポートされた `scala.Boolean`
++ entry .Byte   再エクスポートされた `scala.Byte`
++ entry .Char   再エクスポートされた `scala.Char`
++ entry .Double   再エクスポートされた `scala.Double`
++ entry .Float   再エクスポートされた `scala.Float`
++ entry .Int   再エクスポートされた `scala.Int`
++ entry .Long   再エクスポートされた `scala.Long`
++ entry .Short   再エクスポートされた `scala.Short`
++ entry .Either   再エクスポートされた `scala.Either`
++ entry .Left   再エクスポートされた `scala.Left`
++ entry .Right   再エクスポートされた `scala.Right`
++ entry .Option   再エクスポートされた `scala.Option`。これを使うコードとの境界のため
++     Soundness のコードは存在しないことを `Optional` で表す。`Option` は stdlib とサードパーティーの
++     API のために残してあり、継ぎ目で `optional` と `option` によって変換される。
++ entry .Some   再エクスポートされた `scala.Some`
++ entry .None   再エクスポートされた `scala.None`
++ entry .Tuple   再エクスポートされた `scala.Tuple`
++ entry .EmptyTuple   再エクスポートされた `scala.EmptyTuple`。`Zero` としても使える
++ entry .NonEmptyTuple   再エクスポートされた `scala.NonEmptyTuple`
++ entry .Tuple1   再エクスポートされた `scala.Tuple1`
++ entry .Tuple2   再エクスポートされた `scala.Tuple2`
++ entry .*:   再エクスポートされたタプルの cons 型と抽出子 `head *: tail`
++ entry .Conversion   再エクスポートされた `scala.Conversion`：暗黙の変換のクラス
++ entry .Dynamic   再エクスポートされた `scala.Dynamic`：`selectDynamic` メンバーのためのマーカー
++ entry .Function   再エクスポートされた `scala.Function`
++ entry .PartialFunction   再エクスポートされた `scala.PartialFunction`。中置で `~>` とも書く
++ entry .Product   再エクスポートされた `scala.Product`
++ entry .Selectable   再エクスポートされた `scala.Selectable`：構造的な選択
++ entry .StringContext   再エクスポートされた `scala.StringContext`：補間子が拡張するもの
++ entry .BigDecimal   再エクスポートされた `scala.BigDecimal`
++ entry .BigInt   再エクスポートされた `scala.BigInt`
++ entry .Fractional   再エクスポートされた `scala.Fractional`
++ entry .Integral   再エクスポートされた `scala.Integral`
++ entry .Numeric   再エクスポートされた `scala.Numeric`
++     数値の抽象は、それを取る stdlib の継ぎ目のために残してある。`Ordering` と
++     `Ordered` は意図的に残していない。Soundness での比較は `Comparable` だからである。
++ entry .deprecated   再エクスポートされた `scala.deprecated`
++ entry .unchecked   再エクスポートされた `scala.unchecked`
++ entry .volatile   再エクスポートされた `scala.volatile`
++ entry .transient   再エクスポートされた `scala.transient`
++ entry .native   再エクスポートされた `scala.native`
++ entry .main   再エクスポートされた `scala.main`：プログラムのエントリーメソッドのアノテーション
++ entry .unsafeExceptions   再エクスポートされた `scala.unsafeExceptions`：`import unsafeExceptions.canThrowAny`
++     その `canThrowAny` given によって、`CanThrow` なしにあらゆる例外を投げられるようになるオブジェクトであり、
++     例外を追跡しないと決めたコードのためのものである。
++ entry .CanThrow   再エクスポートされた `scala.CanThrow`：ある例外型を投げるケイパビリティ
++ entry .DummyImplicit   再エクスポートされた `scala.DummyImplicit`。`Void` としても使える
++ entry .MatchError   再エクスポートされた `scala.MatchError`
++ entry .NamedTuple   再エクスポートされた `scala.NamedTuple`
++ entry .Specializable   再エクスポートされた `scala.Specializable`
++ entry .ValueOf   再エクスポートされた `scala.ValueOf`：証拠としての、シングルトン型の値
++ entry .NoSuchElementException   再エクスポートされた `scala.NoSuchElementException`
++ entry .Iterable   再エクスポートされた `scala.Iterable`：残してある唯一の stdlib のコレクションインターフェース
++     この抽象インターフェースはコレクションの型クラスの内部の通貨であり（rudiments
++     の `compact`、`entire`、`Iterable` レシーバがこれを取る）、具体的な
++     stdlib のコレクションは再エクスポートされない。`Iterator` はここには*ない*。
++     `import soundness.*` の下では、それは murmuration のものである。
++ entry .StringBuilder   再エクスポートされた `scala.StringBuilder`。当面の、可変なテキストのアキュムレーターとして
++     可変なテキストの蓄積の見直しを待つ間、プレリュードで一時的なものと記されている。

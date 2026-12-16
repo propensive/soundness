@@ -16,9 +16,7 @@ jiku 2 language
 +       зонтичном модуле) или `Temperature(303.15)`, — и отображается на той `Temperature.Scale`,
 +       которая импортирована из `temperatureScales`:
 
-!   refer quantitative.Temperature.Scale
-@ 0 1 0 06ee670aaa26965709e3b0ebe3791684
-+   refer quantitative.Temperature.Scale
+% 0 1 0 06ee670aaa26965709e3b0ebe3791684
 
 @ 0 6 0 018a20cee47043801730090664b42ea3
 +       Символ `°R`; один кельвин равен 1,8 градуса Ранкина (`.ratio`). Как и кельвин, он
@@ -34,35 +32,89 @@ jiku 2 language
 +       импортируется по имени. Одна и та же температура читается по-разному на каждой, без
 +       преобразований, написанных вручную:
 
-!         The companion of the opaque type `Temperature`, exported with it to the `quantitative`
-!         package.
-!     entry .apply   `Temperature(kelvins)`: a temperature from its reading in kelvins
-!     entry .showable   renders a temperature on the `Temperature.Scale` in scope: `30.0 °C`
-!         Needs a `Temperature.Scale` given — one of the `temperatureScales` — and a `Decimalizer`;
-!         writes the reading on that scale followed by its suffix.
-!     entry .zeroic   `zero[Temperature]`: absolute zero
-!     entry .addable   `temperature + kelvins`: raises a temperature by a `Quantity[Kelvins[1]]`
-!     entry .addable2   `temperature + rankines`: raises a temperature by a `Quantity[Rankines[1]]`
-!     entry .subtractable   `temperature - kelvins`: lowers a temperature by a `Quantity[Kelvins[1]]`
-!     entry .subtractable2   `temperature - rankines`: lowers a temperature by a `Quantity[Rankines[1]]`
-!     entry .subtractable3   `temperature - temperature`: the difference, a `Quantity[Kelvins[1]]`
-!   entry .kelvin   a temperature's reading in kelvins
-!       `Celsius(30).kelvin` is 303.15: the stored value.
-!   entry .celsius   a temperature's reading in degrees Celsius: the kelvins less 273.15
-!   entry .fahrenheit   a temperature's reading in degrees Fahrenheit
-!   entry .rankine   a temperature's reading in degrees Rankine: the kelvins times nine fifths
-!   entry .underlying   the `Double` a quantity wraps, as a method
-!       `quantity.underlying` is the bare number with the units forgotten, which the macros use
-!       to build arithmetic; `value` is the inline form.
-!   entry .value   the `Double` a quantity wraps, inline
-!       `(5*Metre).value` is 5.0, with no unit; the only way to get the number out. Inline, so
-!       it costs nothing.
-!   entry .amount   `quantity.amount[name]`: the physical name of a quantity's measure, as a macro
-!       As `Amount[units]`: the name from the `Amount` givens, or a compile error, _the name of
-!       this amount is not known_.
+@ 0 66 0 15d1c4e7c8cd9efa105fa01a373b0af4
++         Объект-компаньон непрозрачного типа `Quantity`, экспортируемый вместе с ним в пакет
++         `quantitative`.
++     entry .apply   `Quantity[units](value)`: величина в заданных единицах из `Double`
++         Единственный способ получить величину из голого числа, поскольку `Double` не преобразуется
++         неявно: `Quantity[Metres[1]](5.0)` — это пять метров, а `Quantity(1)/(2*Metre/Second)`
++         делит безразмерную величину на скорость. Встраиваемый, поэтому ничего не стоит.
++     entry .units   обозначения единиц меры в виде текста: `Quantity.units[units]`
++         `Quantity.units[Metres[1] & Seconds[-2]]` — это текст `m·s¯²`: обозначения, найденные
++         через given `Designation` каждой единицы (или `Redesignation` для всей меры, так что
++         `Kilograms[1] & Metres[2] & Seconds[-2]` — это `J`). Макрос, вычисляемый при
++         компиляции кода. `quantity.units` у экземпляра, словарь из обозначения в степень, — это
++         расширение `internal2.Protoquantity#units`.
++     entry .unitsMap   словарь из обозначения в степень для меры, `Quantity.unitsMap[units]`
++         `Map[Text, Int]` из обозначений единиц меры и их степеней, вычисляемый во время
++         компиляции по given-экземплярам `Designation`; `expressUnits` отображает его как текст.
++     entry .expressUnits   отображает словарь из обозначения в степень как `m·s¯²`
++         Соединяет обозначения через `·`, записывая степень, отличную от `1`, надстрочными
++         цифрами с `¯` в качестве знака минус.
++     entry .dimension   физическое название меры: `velocity`, `area`, `chemical potential`
++         `Quantity.dimension[units]` — это `Optional[Text]`, равный `Unset`, когда ни один given `Amount` не
++         называет это сочетание размерностей. Макрос, который ищет размерность меры среди given-экземпляров
++         `Amount`, так что собственная размерность получает имя через объявление такого экземпляра.
++         `quantity.dimension` у экземпляра — это расширение `internal2.Protoquantity#dimension`.
++     entry .zeroic   `zero[Quantity[units]]`: нулевая величина в любых единицах
++     entry .underlying   given `Underlying`, позволяющий величине выступать вместо `Double`
++         Помечает `Quantity[units]` как `Double` внутри — для API, которые принимают всё с
++         таким представлением.
++     entry .numeric   `Numeric[Quantity[units]]` стандартной библиотеки — для кода, написанного под него
++     entry .addable   `+` между величинами одной размерности с переводом в главную единицу
++         Прозрачный встраиваемый given, раскрываемый макросом, который проверяет размерности и
++         вычисляет тип результата: и `2*Metre + 2*Foot`, и `2*Foot + 2*Metre` дают 2,61 м — фут
++         переводится в единицу СИ. Две разные размерности — ошибка компиляции, называющая обе
++         словами. `quantityAddOp` — та же операция в виде `AddOp`, форма, в которой `+` из
++         symbolism встраивается в одну инструкцию `dadd`.
++     entry .subtractable   `-` между величинами одной размерности с переводом в главную единицу
++         Как `.addable`, но для вычитания: `2*Metre - 2*Foot` — это 1,39 м. `quantitySubOp` —
++         его форма `SubOp`.
++     entry .multiplicable   `*` между двумя величинами: единицы перемножаются или сокращаются до `Double`
++         Прозрачный встраиваемый given: `2*Second*3*Metre` — это `Quantity[Metres[1] &
++         Seconds[1]]`, а любая размерность, которую две стороны измеряют в разных единицах,
++         сначала переводится в главную единицу, так что `2*Metre*3*Foot` — это 1,83 м². Когда
++         все степени сокращаются, результат — простой `Double`. `multiplicable2`–`multiplicable5`
++         — это `quantity*Double`, `Double*quantity`, `Int*quantity` и `quantity*Int`, каждый из
++         которых даёт `Quantity` в тех же единицах, а `quantityMulOp` — форма `MulOp`.
++     entry .multiplicable2   `quantity*Double`, величина в тех же единицах
++     entry .multiplicable3   `Double*quantity`, величина в тех же единицах
++     entry .multiplicable4   `Int*quantity`, величина в тех же единицах
++     entry .multiplicable5   `quantity*Int`, величина в тех же единицах
++     entry .divisible   `/` между двумя величинами: единицы делятся или сокращаются до `Double`
++         Как `.multiplicable`, но степени вычитаются: `(2*Metre*Metre)/(3*Foot)` — это 2,19 м,
++         а `(20*Metre*Second)/(Metre*Second)` — это `Double` 20.0. `divisible2` и `divisible3`
++         делят `Double` или `Int` на величину, обращая её единицы; `divisibleDouble` и
++         `divisibleInt` делят величину на простое число; `quantityDivOp` — форма `DivOp`.
++     entry .divisible2   `Double/quantity`, с обращёнными единицами величины
++     entry .divisible3   `Int/quantity`, с обращёнными единицами величины
++     entry .divisibleDouble   `quantity/Double`, величина в тех же единицах
++     entry .divisibleInt   `quantity/Int`, величина в тех же единицах
++     entry .negatable   унарный `-` у величины, величина в тех же единицах
++         Встраивается в одну инструкцию `dneg`.
++     entry .squareRoot   `Rootable[2]`: квадратный корень из величины, делящий каждую степень пополам
++         Прозрачный встраиваемый given за `sqrt`; при нечётной степени — ошибка компиляции,
++         _only quantities with units in even powers can have square roots calculated_.
++     entry .cubeRoot   `Rootable[3]`: кубический корень из величины, делящий каждую степень на три
++     entry .commensurable   `<`, `>`, `<=`, `>=` между величинами одной размерности с переводом, как в арифметике
++         И `6*Foot < 2*Metre`, и `9*Foot*Foot < Metre*Metre` истинны. Сравнение двух разных
++         размерностей или двух степеней одной размерности — ошибка компиляции, называющая обе:
+
 @ 0 38 0 03a839b49473def51acd693ad486b4dd
 +         Объект-компаньон непрозрачного типа `Temperature`, экспортируемый вместе с ним в пакет
 +         `quantitative`.
++     entry .Scale   шкала, на которой читается `Temperature`: её суффикс и её показание
++       detail
++           Трейт, который реализуют четыре шкалы — `Celsius`, `Fahrenheit`, `Rankine` и шкала Кельвина,
++           given которой находится в `temperatureScales`, — и given, который нужен `Temperature.showable`
++           в области видимости: `suffix` пишется после показания (`°C`), `reading(temperature)` —
++           показание температуры *на этой шкале* (`Celsius.reading(Celsius(30))` равно 30.0), а `unapply`
++           позволяет использовать шкалу как экстрактор, `case Celsius(reading) =>`. У каждого объекта
++           шкалы есть также `apply`, создающий `Temperature` из показания на ней.
++       refer quantitative.temperatureScales
++       entry #suffix   текст, пишущийся после показания: `K`, `°C`, `°F`, `°R`
++       entry #reading   показание температуры на этой шкале, как `Double`
++       entry #unapply   извлекает показание на этой шкале: `case Celsius(degrees) =>`
 +     entry .apply   `Temperature(kelvins)`: температура по её показанию в кельвинах
 +     entry .showable   отображает температуру по `Temperature.Scale` из области видимости: `30.0 °C`
 +         Требует given `Temperature.Scale` — одну из `temperatureScales` — и `Decimalizer`;

@@ -10,18 +10,19 @@ jiku 2 language
 +         przy odczycie wyniku, więc `#length` podczas budowania liczy znaki, a nie grafemy.
 +     entry #length   liczba znaków dopisanych do tej pory
 
-!           The companion of the opaque type `Ascii`, exported with it to the `gossamer` package.
-!       entry .apply   wraps a `Data` as `Ascii`, without checking its bytes
-!       entry .showable   shows an `Ascii` as the text its bytes encode
-!       entry .inspectable   inspects an `Ascii` as `ascii"…"`, with the characters escaped as a text literal's
-!       entry .concatenable   `left + right` on `Ascii` values
-!       entry .bytes   the underlying bytes, as `Data`
-!       entry .textual   the `Textual` instance for `Ascii`, with `Byte` elements
-!           `apply(text)` encodes text in the system codepage, `segment` and `concat` copy bytes,
-!           and the builder is an `Ascii.Builder`.
-!     entry .Grapheme   one grapheme cluster; see `gossamer.Grapheme`
+@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
++       Składowe jego obiektu towarzyszącego – `apply`, jego `Builder`, giveny `showable`,
++       `inspectable`, `concatenable` i `textual` oraz rozszerzenie `bytes` – są zadeklarowane w
++       `internal.opaques.Ascii`, skąd typ jest eksportowany, i tam są udokumentowane.
+
 @ 0 16 0 06b8dd34bf32bdd505496eee3b806840
 +           Obiekt towarzyszący typu nieprzezroczystego `Ascii`, eksportowany razem z nim do pakietu `gossamer`.
++       entry .Builder   `Builder` dla `Ascii`, gromadzący bajty
++         detail
++             Każdy dopisany `Char` jest obcinany do swojego młodszego bajtu; dopisany `Ascii` wnosi
++             swoje bajty. Instancja `Textual` dla `Ascii` używa go w każdej operacji budowania.
++         entry #put   dopisuje jeden znak jako bajt
++         entry #length   liczba bajtów dopisanych do tej pory
 +       entry .apply   opakowuje `Data` jako `Ascii`, bez sprawdzania bajtów
 +       entry .showable   pokazuje `Ascii` jako tekst, który kodują jego bajty
 +       entry .inspectable   inspekcjonuje `Ascii` jako `ascii"…"`, ze znakami escapowanymi jak w literale tekstowym

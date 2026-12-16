@@ -100,66 +100,39 @@ jiku 2 language
 +   entry #Closure   форма терма, который создаёт функциональное значение из метода
 +   entry #Lambda   форма функционального литерала: `Term.Lambda(parameters, body)`
 
-! entry .Quotable   a type whose values a macro can write out as terms: `value is Quotable`
-!     `Term(value)` asks for it. There are instances for the primitive types, `String` and
-!     `Text`, `StringContext`, `BigInt`, `BigDecimal`, a `Class`, an `Option`, a pair, and the
-!     collections `List`, `Sequence`, `Chain`, `Set`, `Map` and `Ledger` and a frozen `Array`,
-!     each of whose elements must be `Quotable`. A collection is written out as its own literal,
-!     `List(1, 2, 3)`; a `Set`, a `Map` or a `Ledger` also needs a `Discernible` instance for its
-!     elements or keys in scope where the macro is expanded. The standard library's `List` and
-!     `Seq` have instances too, for a macro whose generated code still works in them.
 @ 0 9 0 1d39d771078ab8080f42d24276647098
 + entry .Quotable   тип, значения которого макрос может записать в виде термов: `value is Quotable`
-+     Его запрашивает `Term(value)`. Есть экземпляры для примитивных типов, `String` и `Text`,
-+     `StringContext`, `BigInt`, `BigDecimal`, `Class`, `Option`, пары и коллекций `List`,
-+     `Sequence`, `Chain`, `Set`, `Map` и `Ledger`, а также замороженного `Array`; каждый их
-+     элемент должен быть `Quotable`. Коллекция записывается в виде собственного литерала,
-+     `List(1, 2, 3)`; для `Set`, `Map` или `Ledger` также нужен экземпляр `Discernible` для их
-+     элементов или ключей в области видимости там, где раскрывается макрос. У `List` и `Seq`
-+     стандартной библиотеки тоже есть экземпляры — для макроса, сгенерированный код которого
-+     всё ещё работает с ними.
++   detail
++       Его запрашивает `Term(value)`. Есть экземпляры для примитивных типов, `String` и `Text`,
++       `StringContext`, `BigInt`, `BigDecimal`, `Class`, `Option`, пары и коллекций `List`,
++       `Sequence`, `Chain`, `Set`, `Map` и `Ledger`, а также замороженного `Array`; каждый их элемент
++       должен быть `Quotable`. Коллекция записывается в виде собственного литерала, `List(1, 2, 3)`;
++       для `Set`, `Map` или `Ledger` также нужен экземпляр `Discernible` для их элементов или ключей
++       в области видимости там, где раскрывается макрос. У `List` и `Seq` стандартной библиотеки тоже
++       есть экземпляры — для макроса, сгенерированный код которого всё ещё работает с ними.
 
-!     A case class, an enumeration or a sealed type is declared `derives Quotable`, where
-!     `gigantism.derived` is imported, and is written out as its constructor applied to the term
-!     of each field, or as the reference to an object. Each field's type must have an instance
-!     of its own. A class which takes a type has its instance written out instead: `given
-!     [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
-!   entry .quote   the term which is a value, where the macro is expanded
 @ 0 6 0 14df4aca2ea067a00ea0689c7df71094
-+     Case-класс, перечисление или запечатанный тип объявляется с `derives Quotable` там, где
-+     импортирован `gigantism.derived`, и записывается как его конструктор, применённый к терму
-+     каждого поля, или как ссылка на объект. У типа каждого поля должен быть собственный
-+     экземпляр. Для класса, принимающего тип, экземпляр вместо этого записывается явно: `given
-+     [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
-+   entry .quote   терм, который является значением, там, где раскрывается макрос
++       Case-класс, перечисление или запечатанный тип объявляется с `derives Quotable` там, где
++       импортирован `gigantism.derived`, и записывается как его конструктор, применённый к терму
++       каждого поля, или как ссылка на объект. У типа каждого поля должен быть собственный
++       экземпляр. Для класса, принимающего тип, экземпляр вместо этого записывается явно: `given
++       [content: {Lucid, Quotable}] => Brace[content] is Quotable = Quotable.derived`.
++   entry #quote   терм, который является значением, там, где раскрывается макрос
 
-! entry .Spliceable   a type whose terms a macro can read as values: `value is Spliceable`
-!     `term.value` asks for it, and is `Unset` for a term which is not a constant or built only
-!     of constants. There are instances for the primitive types, `String` and `Text`,
-!     `StringContext`, an `Option`, a pair, and the collections `List`, `Sequence`, `Set`, `Map`
-!     and `Ledger`; not a `Chain`, which is lazy. A collection is read from its own literal, whether its elements
-!     were written one by one, `List(1, 2, 3)`, or as a repeated argument, and from its `empty`;
-!     a `Set`, a `Map` or a `Ledger` needs a `Discernible` instance for its elements or keys
-!     where the macro is compiled.
 @ 0 9 0 0d138551766d0d5217c6102c73f6ad13
 + entry .Spliceable   тип, термы которого макрос может прочитать как значения: `value is Spliceable`
-+     Его запрашивает `term.value`, который равен `Unset` для терма, не являющегося константой
-+     или не построенного только из констант. Есть экземпляры для примитивных типов, `String` и
-+     `Text`, `StringContext`, `Option`, пары и коллекций `List`, `Sequence`, `Set`, `Map` и
-+     `Ledger`; но не для `Chain`, которая ленива. Коллекция читается из собственного литерала,
-+     записаны ли её элементы по одному, `List(1, 2, 3)`, или как повторяющийся аргумент, а
-+     также из её `empty`; для `Set`, `Map` или `Ledger` нужен экземпляр `Discernible` для их
-+     элементов или ключей там, где компилируется макрос.
++   detail
++       Его запрашивает `term.value`, который равен `Unset` для терма, не являющегося константой
++       или не построенного только из констант. Есть экземпляры для примитивных типов, `String` и
++       `Text`, `StringContext`, `Option`, пары и коллекций `List`, `Sequence`, `Set`, `Map` и
++       `Ledger`; но не для `Chain`, которая ленива. Коллекция читается из собственного литерала,
++       записаны ли её элементы по одному, `List(1, 2, 3)`, или как повторяющийся аргумент, а
++       также из её `empty`; для `Set`, `Map` или `Ledger` нужен экземпляр `Discernible` для их
++       элементов или ключей там, где компилируется макрос.
 
-!     A case class, an enumeration or a sealed type is declared `derives Spliceable`, where
-!     `gigantism.derived` is imported: a term which applies its constructor, or the `apply` of
-!     its companion, to terms which are each a value is read as the value they make. No
-!     instance needs the type to be `Lucid`: a value is read from the tree alone.
-!   entry .splice   the value which a term is, or `Unset`
 @ 0 5 0 1c77c1e69aed07c31c00afbf35e3d3ae
-+     Case-класс, перечисление или запечатанный тип объявляется с `derives Spliceable` там, где
-+     импортирован `gigantism.derived`: терм, который применяет его конструктор или `apply` его
-+     компаньона к термам, каждый из которых является значением, читается как значение, которое
-+     они создают. Ни одному экземпляру не нужно, чтобы тип был `Lucid`: значение читается
-+     из одного лишь дерева.
-+   entry .splice   значение, которым является терм, или `Unset`
++       Case-класс, перечисление или запечатанный тип объявляется с `derives Spliceable` там, где
++       импортирован `gigantism.derived`: терм, который применяет его конструктор или `apply` его компаньона
++       к термам, каждый из которых является значением, читается как значение, которое они создают. Ни
++       одному экземпляру не нужно, чтобы тип был `Lucid`: значение читается из одного лишь дерева.
++   entry #splice   значение, которым является терм, или `Unset`

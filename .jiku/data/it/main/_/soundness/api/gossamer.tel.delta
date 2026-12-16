@@ -11,18 +11,19 @@ jiku 2 language
 +         caratteri, non i grafemi.
 +     entry #length   il numero di caratteri aggiunti finora
 
-!           The companion of the opaque type `Ascii`, exported with it to the `gossamer` package.
-!       entry .apply   wraps a `Data` as `Ascii`, without checking its bytes
-!       entry .showable   shows an `Ascii` as the text its bytes encode
-!       entry .inspectable   inspects an `Ascii` as `ascii"…"`, with the characters escaped as a text literal's
-!       entry .concatenable   `left + right` on `Ascii` values
-!       entry .bytes   the underlying bytes, as `Data`
-!       entry .textual   the `Textual` instance for `Ascii`, with `Byte` elements
-!           `apply(text)` encodes text in the system codepage, `segment` and `concat` copy bytes,
-!           and the builder is an `Ascii.Builder`.
-!     entry .Grapheme   one grapheme cluster; see `gossamer.Grapheme`
+@ 0 3 0 0464d643669cbd8d0074b9b2a2f10e33
++       I membri del suo compagno — `apply`, il suo `Builder`, i given `showable`, `inspectable`,
++       `concatenable` e `textual`, e l'estensione `bytes` — sono dichiarati in
++       `internal.opaques.Ascii`, da cui il tipo è esportato, e documentati lì.
+
 @ 0 16 0 06b8dd34bf32bdd505496eee3b806840
 +           Il compagno del tipo opaco `Ascii`, esportato con esso al package `gossamer`.
++       entry .Builder   il `Builder` per `Ascii`, che accumula byte
++         detail
++             Ogni `Char` aggiunto viene troncato al suo byte basso; un `Ascii` aggiunto contribuisce i
++             suoi byte. L'istanza di `Textual` di `Ascii` lo usa per ogni operazione di costruzione.
++         entry #put   aggiunge un carattere come byte
++         entry #length   il numero di byte aggiunti finora
 +       entry .apply   avvolge un `Data` come `Ascii`, senza verificarne i byte
 +       entry .showable   mostra un `Ascii` come il testo che i suoi byte codificano
 +       entry .inspectable   ispeziona un `Ascii` come `ascii"…"`, con i caratteri in escape come in un letterale di testo

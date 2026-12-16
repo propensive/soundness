@@ -1,31 +1,38 @@
 jiku 2 language
 
-!       Not for direct use: the `Quotable` givens which let kaleidoscope's `r"…"` macro splice a
-!       `Motif` (as a `Motif.staged` call), a `Motif.Program`, each `Motif.Program.Op` and each
-!       `Motif.Node.Anchor` into the extractor it emits, and `matcher`, which compiles a program
-!       by subset construction to the `Fsa` a captureless literal uses.
-!   entry .anchor   `Motif.Node.Anchor is Quotable`
-!   entry .op   `Program.Op is Quotable`
-!   entry .program   `Program is Quotable`: the ops as an array literal
-!   entry .motif   `Motif is Quotable`: a `Motif.staged(pattern, captures, program)` call, cached by pattern
-!   entry .maxStates   the cap on a generated automaton: 512 states, above which `.matcher` declines
-!   entry .matcher   generates an `Fsa` expression for a program, or `Unset`
-!       Subset construction to a dense table over the alphabet's equivalence classes, with a
-!       direct-indexed class map for ASCII and a binary search above; `Unset` for a program
-!       with a word or line boundary, or one whose state count exceeds `.maxStates`.
+@ 0 20 0 1a257ab969ee65d11bdc6c4c7adb203b
++       Apa yang ditolak, dan mengapa: backreference `\1` atau `\k<name>` (`Backreference`),
++       lookaround `(?=…)`, `(?!…)`, `(?<=…)`, `(?<!…)` (`Lookaround`), kuantifier posesif `*+`
++       (`PossessiveQuantifier`), grup atomik `(?>…)` (`AtomicGroup`), huruf flag selain `i`,
++       `m`, `s`, `U` (`Flag`), jumlah pengulangan di atas 1000 (`RepetitionTooLarge`), escape
++       atas huruf yang tidak bermakna (`InvalidEscape`), serta kesalahan struktural berupa grup,
++       kelas, atau pengulangan yang tidak ditutup, `)` yang tersasar, `[]` yang kosong, atau
++       `[z-a]` yang terbalik. `{` yang tidak diikuti digit adalah literal, sebagaimana RE2
++       membacanya, sehingga `a{x}` mencocokkan keempat karakter itu.
++   entry .apply   `Motif(text)`: sama dengan `.parse`
++   entry .staged   membangun ulang motif yang dikompilasi pada waktu kompilasi, paling banyak sekali per pola
++       `Motif.staged(pattern, captures, program)` adalah hasil ekspansi sebuah motif yang di-staging:
++       programnya by-name dan baru diwujudkan pada panggilan pertama untuk sebuah pola, lalu disajikan
++       dari cache yang dikunci oleh teks pola. Sebuah `case r"…" =>` di bawah `regexBackends.re2`
++       mengonstruksi extractor-nya pada setiap pencocokan, sehingga tanpa cache, tabel hasil staging
++       akan dibangun ulang setiap kali. `node` milik motif yang di-staging adalah `Node.Empty`.
++   entry .quotable   `Motif is Quotable`: panggilan `Motif.staged(pattern, captures, program)`, di-cache menurut pola
++   entry .maxRepetition   jumlah terbesar yang boleh disebut kuantifier `{n,m}`: 1000, sebagaimana ditetapkan RE2
++       Pengulangan terbatas dikompilasi melalui ekspansi, sehingga batas ini membatasi ukuran
++       program; melampauinya adalah `Motif.Error.Reason.RepetitionTooLarge`.
++   entry .Node   bentuk struktural dari pola yang telah diurai
+
+@ 0 1 0 05508330437cf8b71ad04456e445ab86
++ entry .internal   generator pencocok statis, yang mengompilasi program menjadi `Fsa` seiring kode dikompilasi
+
 @ 0 10 0 04c8aba91dd5abd81bf4983fd280e426
-+       Bukan untuk penggunaan langsung: given `Quotable` yang memungkinkan makro `r"…"` milik
-+       kaleidoscope men-splice sebuah `Motif` (sebagai panggilan `Motif.staged`), sebuah
-+       `Motif.Program`, setiap `Motif.Program.Op`, dan setiap `Motif.Node.Anchor` ke dalam
-+       extractor yang dikeluarkannya, serta `matcher`, yang mengompilasi program melalui
-+       konstruksi subset menjadi `Fsa` yang dipakai literal tanpa capture.
-+   entry .anchor   `Motif.Node.Anchor is Quotable`
-+   entry .op   `Program.Op is Quotable`
-+   entry .program   `Program is Quotable`: op-op sebagai literal array
-+   entry .motif   `Motif is Quotable`: panggilan `Motif.staged(pattern, captures, program)`, di-cache menurut pola
++       Bukan untuk penggunaan langsung: `matcher`, yang mengompilasi program melalui konstruksi subset
++       menjadi `Fsa` yang dipakai literal tanpa capture. Instans `Quotable` yang memungkinkan makro
++       `r"…"` milik kaleidoscope men-splice sebuah `Motif` ke dalam extractor yang dikeluarkannya
++       berada di objek-objek pendamping: `Motif.quotable`, serta instans yang diturunkan oleh
++       `Motif.Program`, `Motif.Program.Op`, dan `Motif.Node.Anchor`.
 +   entry .maxStates   batas automaton yang dihasilkan: 512 state, yang jika dilampaui membuat `.matcher` menolak
 +   entry .matcher   menghasilkan ekspresi `Fsa` untuk sebuah program, atau `Unset`
-+       Konstruksi subset menjadi tabel padat atas kelas-kelas ekuivalensi alfabet, dengan map
-+       kelas berindeks langsung untuk ASCII dan pencarian biner di atasnya; `Unset` untuk
-+       program dengan batas kata atau baris, atau program yang jumlah state-nya melebihi
-+       `.maxStates`.
++       Konstruksi subset menjadi tabel padat atas kelas-kelas ekuivalensi alfabet, dengan map kelas
++       berindeks langsung untuk ASCII dan pencarian biner di atasnya; `Unset` untuk program dengan
++       batas kata atau baris, atau program yang jumlah state-nya melebihi `.maxStates`.

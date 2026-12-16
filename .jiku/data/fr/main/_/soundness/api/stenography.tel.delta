@@ -107,11 +107,18 @@ jiku 2 language
 +         `Syntax.Imports#pureFuns` est positionné, et `=>` là où il ne l'est pas, de même qu'un type par
 +         nom pur.
 
-% 0 2 0 04ff6752bf7fff720c30e8c708dd7f9e
+@ 0 2 0 04ff6752bf7fff720c30e8c708dd7f9e
++           ( Syntax.Simple(Syntax.Designator(t"scala#Int")), false, false, Nil,
++             Syntax.Simple(Syntax.Designator(t"anticipation#Text")) )
 
-% 0 2 0 11aaa651f38f0cd30c6cbf4c1482c09b
+@ 0 2 0 11aaa651f38f0cd30c6cbf4c1482c09b
++         val scope = scala.collection.immutable.Set(Syntax.Designator(t"scala"), Syntax.Designator(t"anticipation"))
++         val none = scala.collection.immutable.Set[Syntax.Designator]()
 
-% 0 2 0 14cb5f27f6353f270b061f7d54dd2ea6
+@ 0 3 0 1ab8fb6cde04135d0e54cf523cf69fda
++         function.text(using Syntax.Imports(scope, none))                                         // t"Int -> Text"
++         function.text(using Syntax.Imports(scope, none, scala.collection.immutable.Map(), false))  // t"Int => Text"
++         ```
 
 @ 0 1 0 175272fae960d38f1474f9c608d443db
 +   entry #qualified

@@ -56,7 +56,12 @@ jiku 2 language
 +       un, et `#imports` construit les `Syntax.Imports` en fonction desquels un rendu abrège. Dans
 +       `delicious.scala`.
 
-% 0 2 0 01467ec9db84937c036f980621d92cfb
+@ 0 5 0 11bfc5ff9071c99e1ea22918a9ce0f49
++         val placeholder = Placeholder(0, Placeholder.Kind.LocalType, t"Local", 0, Unset, t"Bad.Local")
++         val list = Syntax.Simple(Syntax.Designator(t"scala.collection.immutable.List"))
++         val syntax = Syntax.Application(list, List(Syntax.Primitive(t"\"⟨scala-diag:0⟩\"")), false)
++         Reifier.substitute(syntax, List(placeholder))
++         // Syntax.Application(list, List(Syntax.Symbolic(t"Bad.Local")), false)
 
 @ 0 10 0 034d83c47f6019c118539171123e9940
 +   entry #imports
@@ -74,7 +79,10 @@ jiku 2 language
 +         des `scala.collection.immutable.Set[Syntax.Designator]` de la bibliothèque standard, tels que les
 +         contient `Syntax.Imports` lui-même.
 
-% 0 3 0 1333f330ad51e11c0b4aab8ce02059b4
+@ 0 3 0 1333f330ad51e11c0b4aab8ce02059b4
++         val scope = scala.collection.immutable.Set(Syntax.Designator(t"soundness"))
++         given Syntax.Imports = reifier.imports(scope, scala.collection.immutable.Set())
++         Syntax.Simple(Syntax.Designator(t"stenography#Syntax")).text   // t"Syntax"
 
 @ 0 7 0 1020f95a6803401919cd8265d170951f
 +   detail
@@ -87,9 +95,11 @@ jiku 2 language
 +       affiché par le compilateur, si bien que le résultat n'est jamais pire que
 +       `SemanticMessage#plain`.
 
-% 0 1 0 19aca85d9069c66d0e3fd18c7a0ef55e
+@ 0 1 0 19aca85d9069c66d0e3fd18c7a0ef55e
++               given Syntax.Imports = Syntax.Imports.empty
 
-% 0 1 0 0352cae5b6e968b11237b360ea570d5b
+@ 0 1 0 0352cae5b6e968b11237b360ea570d5b
++               given Syntax.Imports = reifier.imports(scala.collection.immutable.Set(Syntax.Designator(t"scala")), scala.collection.immutable.Set())
 
 @ 0 9 0 0dc34afbf0477e9e12791282de5ea82b
 +   detail
@@ -103,4 +113,5 @@ jiku 2 language
 +       partir du texte affiché par le compilateur. Tout style ANSI que le compilateur a lui-même
 +       placé dans le texte est d'abord retiré, si bien que la coloration part de zéro.
 
-% 1 1 0 0bd0d87dd714da6113726634e3a3e6b9
+@ 1 1 0 0bd0d87dd714da6113726634e3a3e6b9
++       given Syntax.Imports = Syntax.Imports.empty

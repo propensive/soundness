@@ -1,5 +1,80 @@
 jiku 2 language
 
+@ 0 73 0 0e71067a851e0fe5165a141077bff691
++     entry .name   nazwa formatu, `YAML`, tak jak podają ją komunikaty `Parse.Error`
++     entry .showable   wyświetla węzeł jako tekst YAML w stylu blokowym, przy danym `Yaml.Formatting`
++         Ten sam emiter co `showable` dla `Yaml`, na samym węźle.
++     entry .inspectable   diagnostyczna postać węzła w jednym wierszu, z przyrostkiem `ᵃˢᵗ`
++         Tak jak przy badaniu dokumentu, ze znakami końca wiersza zamienionymi na sekwencje ucieczki,
++         plus indeks górny `ᵃˢᵗ`, aby sam węzeł dało się odróżnić od `Yaml`, który by go opakowywał.
++     entry .apply   opakowuje dowolną wartość reprezentacji jako węzeł
++         `Yaml.Ast(value)` dla `Long`, `Double`, `Bcd`, `Boolean`, `String`, zamrożonej
++         `Array[Any]`, `YamlNull` lub `Unset`; typowane konstruktory `.Str`, `.Integer`, … są
++         czytelniejsze, gdy rodzaj jest znany.
++     entry .Null   węzeł `null`
++     entry .Bool   `Yaml.Ast.Bool(true)` tworzy węzeł logiczny; `case Yaml.Ast.Bool(b)` go dopasowuje
++     entry .Integer   `Yaml.Ast.Integer(42L)` tworzy węzeł całkowity; `case Yaml.Ast.Integer(n)` go dopasowuje
++         Ekstraktor dopasowuje tylko liczbę całkowitą w zakresie `Long`; liczba całkowita
++         trzymana jako `Bcd` pasuje do `.BcdValue`.
++     entry .Decimal   `Yaml.Ast.Decimal(3.14)` tworzy węzeł dziesiętny; `case Yaml.Ast.Decimal(d)` go dopasowuje
++     entry .BcdValue   węzeł liczby wysokiej precyzji, trzymanej jako `Bcd`; dopasowuje taki węzeł we wzorcu
++         Liczba całkowita poza zakresem `Long` lub dziesiętna z więcej niż 17 cyframi znaczącymi
++         parsuje się do `Bcd`, a nie jest zaokrąglana; to konstruuje lub wydobywa taki węzeł.
++     entry .Str   `Yaml.Ast.Str(t"x")` tworzy węzeł napisowy; `case Yaml.Ast.Str(text)` go dopasowuje
++     entry .Sequence   `Yaml.Ast.Sequence(items)` tworzy sekwencję z zamrożonej tablicy węzłów; dopasowuje sekwencję
++         Ekstraktor zwraca elementy jako zamrożoną `Array[Yaml.Ast]`, bez wartownika
++         dopełnienia, który może nieść reprezentacja; zarówno konstruktor, jak i ekstraktor
++         kopiują, gdy liczba elementów jest parzysta.
++     entry .Mapping   `Yaml.Ast.Mapping(entries)` tworzy mapowanie z par klucz–wartość; dopasowuje mapowanie
++         Konstruktor przyjmuje zamrożoną `Array[(Yaml.Ast, Yaml.Ast)]` i ją spłaszcza;
++         ekstraktor zwraca pary w kolejności dokumentu.
++     entry .sequenceLength   liczba elementów tablicy sekwencji, bez wartownika dopełnienia
++         Niskopoziomowy akcesor na reprezentacji (`Array[Any]`); `arrayLength` to to samo na
++         węźle.
++     entry .mappingSize   liczba wpisów tablicy mapowania: połowa jej długości
++     entry .foreachItem   stosuje ciało inline do każdego elementu tablicy sekwencji
++         Pętla na gorącej ścieżce dla dekoderów kolekcji, bez iteratora i bez boxingu indeksu.
++     entry .foreachEntry   stosuje ciało inline do każdego klucza i wartości tablicy mapowania
++     entry .deepEquals   równość strukturalna dwóch węzłów, przechodząca przez sekwencje i mapowania
++         Dwa parsowania tego samego tekstu to różne instancje tablic; ta metoda porównuje je
++         według zawartości i jej używa `Yaml#equals`. Liczby porównuje się według rodzaju i
++         wartości, więc `Integer(1)` i `Decimal(1.0)` nie są równe.
++     entry .isAbsent   czy węzeł jest wartownikiem nieobecności: brakującym polem lub wynikiem `Yaml#apply` dla brakującego klucza
++     entry .isNull   czy węzeł to `null` YAML
++     entry .isLong   czy węzeł jest liczbą całkowitą w zakresie `Long`
++     entry .isDouble   czy węzeł jest liczbą dziesiętną trzymaną jako `Double`
++     entry .isBcd   czy węzeł jest liczbą wysokiej precyzji trzymaną jako `Bcd`
++     entry .isNumber   czy węzeł jest liczbą całkowitą lub dziesiętną dowolnej precyzji
++     entry .isString   czy węzeł jest skalarem napisowym
++     entry .isBoolean   czy węzeł jest skalarem logicznym
++     entry .isObject   czy węzeł jest mapowaniem
++     entry .isArray   czy węzeł jest sekwencją
++     entry .arrayLength   liczba elementów węzła sekwencji; nieokreślona dla każdego innego węzła
++         Akcesory `arrayLength`, `arrayElement`, `objectSize`, `objectKey` i `objectValue` dla
++         szybkości nie sprawdzają typu: najpierw należy sprawdzić `isArray` lub `isObject` albo
++         użyć sprawdzanych `array`, `string`, `long`, …, które rejestrują `Yaml.Error`.
++     entry .arrayElement   element pod indeksem węzła sekwencji, bez sprawdzania
++     entry .objectSize   liczba wpisów węzła mapowania, bez sprawdzania
++     entry .objectKey   klucz pod indeksem pary węzła mapowania, jako `String`, bez sprawdzania
++         `String` klucza; klucz nienapisowy nie przejdzie rzutowania, więc dla mapowania, które może
++         mieć klucze skalarne innych rodzajów, używa się `objectIndexOf` lub dopasowania do `.Mapping`.
++     entry .objectValue   wartość pod indeksem pary węzła mapowania, bez sprawdzania
++     entry .objectIndexOf   indeks pary klucza napisowego w mapowaniu albo `-1`
++         Liniowe przeszukanie dopasowujące tylko klucze napisowe; `-1` dla brakującego klucza i
++         dla węzła, który nie jest mapowaniem. Indeks zasila `objectKey` i `objectValue`.
++     entry .array   elementy węzła sekwencji albo zarejestrowany `Yaml.Error` i pusta tablica
++         Wymaga `Tactic[Yaml.Error]`: węzeł, który nie jest sekwencją, rejestruje
++         `Reason.NotType(found, Sequence)` (lub `Reason.Absent`) i kontynuuje bez elementów.
++     entry .double   węzeł jako `Double`, z liczby dziesiętnej, całkowitej lub `Bcd`; w przeciwnym razie zarejestrowany `Yaml.Error`
++     entry .long   węzeł jako `Long`, z liczby całkowitej, dziesiętnej lub `Bcd`; w przeciwnym razie zarejestrowany `Yaml.Error`
++     entry .bcd   węzeł jako `Bcd`, z pełną precyzją, z dowolnej liczby; w przeciwnym razie zarejestrowany `Yaml.Error`
++         Sposób na odczytanie bez strat liczby zbyt dużej dla `Long` lub zbyt precyzyjnej dla
++         `Double`: `Yaml.unseal(doc).bcd.toBigDecimal`.
++     entry .string   węzeł jako `Text`, ze skalara napisowego; w przeciwnym razie zarejestrowany `Yaml.Error`
++     entry .boolean   węzeł jako `Boolean`; w przeciwnym razie zarejestrowany `Yaml.Error`
++     entry .primitive   rodzaj `Yaml.Primitive` węzła
++     entry .Position   pozycja w źródle: wiersz i kolumna (liczone od 1), z przesunięciem i długością węzła
+
 @ 0 10 0 07719abe4f055010008b5c04db354da4
 +           `Parse.Format.Position` parsowania YAML, niesiona przez każdy `Parse.Error` i zwracana
 +           przez `locate`. `line` i `column` są liczone od 1, tak jak pokazuje je edytor;

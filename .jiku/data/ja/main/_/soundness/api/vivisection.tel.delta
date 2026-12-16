@@ -6,3 +6,27 @@ jiku 2 language
 
 @ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
 +       `Variable` は `soundness` にエクスポートされない。そこには一般的すぎる語だからである。`vivisection.Variable` と書く。
+
+@ 0 22 0 1980f02bc479fe5100104eb8d8cc75f6
++         `Ref[kind]` は実行時には `Long` であり、コンパイル時には `Ref.Kind` ごとに別の型である。
++         したがって `FieldId` が求められる場所に `ThreadId` を渡すことはできず、
++         一方で種類の共変性によって `ThreadId` は `ObjectId` に拡大される。
++         `Ref(long)` で作り、`Ref.empty` は null オブジェクト（識別子ゼロ）である。
++         拡張メソッド `long` と `empty` で読み戻す。各種類のワイヤ上の幅は接続ごとに取り決められる（`IdSizes`）。
++         そのため `Reader` と `Writer` はサイズを与えて構築する。
++     entry .Kind   参照がもちうる幽霊型の種類の根
++     entry .Object   任意のオブジェクト参照の種類。`Thread`、`Group`、`Str`、`Loader` はこれを拡張する
++     entry .Thread   スレッド参照の種類
++     entry .Group   スレッドグループ参照の種類
++     entry .Str   文字列参照の種類
++     entry .Loader   クラスローダー参照の種類
++     entry .Type   参照型（クラス、インターフェース、配列型）の識別子の種類
++     entry .Method   メソッド識別子の種類
++     entry .Field   フィールド識別子の種類
++     entry .Frame   フレーム識別子の種類
++     entry .apply   `Ref[kind](long)`。VM が送った識別子を包む
++     entry .empty   任意の種類での null オブジェクト。識別子ゼロ
++     entry .showable   参照を十進の識別子として描画する
++   entry .long   参照が包む識別子を `Long` として返す。任意の `Ref` に対する拡張メソッド
++   entry .empty   参照が null オブジェクト（識別子ゼロ）かどうか。任意の `Ref` に対する拡張メソッド
++   entry .IdSizes   取り決められた五つの識別子の幅。バイト単位で、それぞれ 1 から 8

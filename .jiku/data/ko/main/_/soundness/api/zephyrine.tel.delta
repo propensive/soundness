@@ -85,6 +85,13 @@ jiku 2 language
 +       WebSocket 프레임의 마스크와 페이로드)에도 안전합니다. 스트림이 일찍 끝나면
 +       `otherwise`를 내놓습니다.
 
+@ 0 5 0 0e2670231eb4c57b0814f5631a1d416b
++       `internal`에서 내보내는 불투명한 `Int`입니다. 부호 없는 바이트(`0..255`), 문자의
++       코드, 또는 바닥난 커서를 위한 센티널 `Datum.End`(`-1`)이며, 마지막 것은 바이트나
++       문자에서 유도할 수 없는 유일한 데이텀입니다. 산술이나 바이트와 문자의 혼동이
++       조용히 일어나지 않도록 원시 `Int`와 구별됩니다. `Int`의 하위 타입이므로 `Byte`나 `Char`와의
++       비교는 정수 자체의 비교이며, `int == int` 하나로 컴파일됩니다.
+
 @ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
 +       예를 들어 `Json is Positionable by JsonPointer to Json.Ast.Position`에서 `Operand`는
 +       경로 타입이고 `Result`는 구체적인 `Parse.Format.Position`입니다. 일관된 `locate`와
@@ -139,8 +146,6 @@ jiku 2 language
 +       JVM에서는 `java.lang.foreign.MemorySegment`입니다. Scala.js와 Scala Native에는 그런 타입이
 +       없으며, 값이 없습니다.
 
-% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
-
 @ 0 1 0 1e41e63f1f5da1b2110f380520d96945
 +   entry .Source   다시 구체화할 수 있는 스트림 원천: 당길 때마다 같은 내용 위에 새롭고 배타적인 엔드포인트를 만듦
 
@@ -172,3 +177,16 @@ jiku 2 language
 
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   내용 위의 새 스트림, 도중에 끊기면 `Truncation.Error`를 발생시킴
+
+@ 0 11 0 05b3d87b1e0fea630dade7666c8510ba
++       직접 사용하기 위한 것이 아닙니다. `Credit`과 `Datum`은 여기서 `zephyrine` 패키지로
++       익스포트되며, `consume`은 `Cursor#consume` 뒤에 있는 매크로입니다.
++   entry .Credit   수요 타입; `zephyrine.Credit` 참조
++     entry .apply   `count`개 요소의 크레딧
++     entry .count   크레딧이 허락하는 요소의 수, `Long`으로
++   entry .Datum   엿본 요소의 타입; `zephyrine.Datum` 참조
++     entry .End   소진된 커서를 나타내는 센티널
++     entry .apply   부호 없는 바이트나 문자를 `Datum`으로 끌어올림
++     entry .asInt   내부의 `Int`; 이것이 새어 나가는 곳에서는 구별이 사라짐
++     entry .isEnd   이 데이텀을 만든 커서가 소진되었는지 여부
++   entry .consume   `Cursor#consume` 뒤의 매크로: 리터럴의 문자마다 `next()` 한 번과 비교 한 번

@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 0300e008576abd1e0a44a3da0e657c6e
++ column  コマンド
++ column  検査するもの
++ row  `make fuelcheck`  各チュートリアルを、fuel で `main` 自身のテストアセンブリに対してコンパイルする（`.pyrocosm/fuel/config.tel`）
++ row  `make fuelcheck FUELCHECK=doc/soundness/modules/json.md`  同じことを一つのチュートリアルに対して行う。英語だけなら `FUELCHECK='--language en'`
++ row  `make doccheck`  各フェンスを最新のリリースに対して flame の REPL で評価し（`etc/doccheck.py`）、使われている名前をソースと照合する（`etc/doccheck-names.py`）
++ row  `make doccheck DOC=json`  同じことを一つのチュートリアルに対して行う

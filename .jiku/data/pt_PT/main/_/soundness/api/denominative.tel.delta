@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 9 0 15da81664ade492b08a3e0b00c79794e
++     cresce com dados fora do seu sujeito: `size` é gratuito numa `Sequence`, mas é uma
++     travessia numa `List`; `last` numa `List` caminha até ao fim dela; `at` numa `List`
++     caminha a partir da cabeça; e `size` numa `Chain` força o stream inteiro e pode nunca retornar.
++     Essas instâncias recebem um tipo marcador simples numa posição `using` — `Dysasymptotic.LinearSize`,
++     `LinearEdit`, `LinearAccess`, `UnboundedSize`, `LinearScan` —, e um ficheiro opta por eles importando
++     o given correspondente do pacote `dysasymptotics` *por nome* (`import dysasymptotics.linearSize`; um
++     import curinga não traz givens para o âmbito), idealmente no bloco que aceita o custo, com um
++     comentário dizendo por que ele é aceitável. Cada reconhecimento pode ser buscado com grep, e `nil`
++     nunca é restrito. Um `.stdlib.length` que se esquiva da restrição esconde o custo; abra a restrição em vez disso.
+
+@ 0 4 0 14f2c0c7ad7327b1133aec2306594f9b
++       não têm instância, e `omit` não compila sobre elas. O array congelado é a exceção, pois cada
++       edição dele copia o array inteiro de qualquer forma, de modo que remover uma posição custa o
++       mesmo que `define`; é restrito pelo mesmo `dysasymptotics.linearEdit`, como as instâncias de
++       `Map` e `Ledger`. Um ordinal fora da faixa, ou uma chave ausente, devolve o valor inalterado.

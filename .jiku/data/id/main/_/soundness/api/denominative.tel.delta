@@ -1,0 +1,78 @@
+jiku 2 language
+
+@ 0 10 0 0001dca0cdd11c6f1b7b0b01d61d9b39
++     Pengakuan itu adalah gagasan ketiga. Sebuah operasi bersifat *disasimtotik* bila biayanya tumbuh
++     bersama data di luar subjeknya: `size` gratis pada `Sequence` tetapi berupa penelusuran pada `List`,
++     `last` pada `List` berjalan sampai ujungnya, `at` pada `List` berjalan dari kepalanya, dan `size` pada
++     `Chain` memaksa seluruh stream dan mungkin tidak pernah kembali. Instans-instans semacam itu menerima
++     tipe penanda polos pada posisi `using` — `Dysasymptotic.LinearSize`, `LinearEdit`, `LinearAccess`,
++     `UnboundedSize`, `LinearScan` — dan sebuah berkas memilih untuk ikut dengan mengimpor given yang sesuai
++     dari paket `dysasymptotics` *dengan namanya* (`import dysasymptotics.linearSize`; impor wildcard tidak
++     membawa given ke dalam cakupan), idealnya di dalam blok yang menerima biaya itu, dengan komentar yang
++     menjelaskan mengapa biaya itu dapat diterima. Setiap pengakuan dapat di-grep, dan `nil` tidak pernah
++     digerbangi. `.stdlib.length` yang menghindari gerbang menyembunyikan biayanya; bukalah gerbangnya.
+
+% 0 1 0 132eba1d1d0303f105891c4544b44726
+
+@ 0 15 0 0726ad8c53eab7a717e73f1747f58379
++         Tipe yang diekspor oleh `denominative.Span`, beserta objek pendamping berisi
++         konstruktor. Setiap konstruktor memasking field-fieldnya sesuai lebarnya, sehingga baris
++         atau kolom yang di luar jangkauan dipotong, bukan ditolak.
++     entry .Mode   field mana yang dibawa `Span`: `Empty`, `Offset`, `Line`, `Lines` atau `Area`
++         Sebuah enum, dapat dibandingkan dengan `==`. `Empty` adalah ketiadaan; `Offset` adalah
++         offset karakter dan panjang; `Line` baris, kolom dan panjang; `Lines` baris awal dan
++         jumlah baris; `Area` baris dan kolom awal serta baris dan kolom akhir.
++     entry .empty   span yang tidak mencatat posisi apa pun, semua bitnya nol
++     entry .offset   `Span.offset(start, length)`: `length` karakter dari offset `start`, untuk sumber tanpa baris
++     entry .line   `Span.line(line, column, length)`: `length` karakter di dalam satu baris
++     entry .lines   `Span.lines(startLine, lineCount)`: deretan baris utuh
++     entry .area   `Span.area(startLine, startColumn, endLine, endColumn)`: wilayah yang melintasi beberapa baris
++         Baris akhir disimpan sebagai selisih dari awal, sehingga baris akhir yang berada sebelum
++         awal diperlakukan sebagai baris awal.
++   entry .Coextent   token ukuran-sama yang opaque, direpresentasikan oleh ukuran bersama
+
+@ 0 4 0 0ce1675cf7007df6108e1f10013b9a84
++       Instans tersedia untuk `Sequence` dan `IndexedSeq` dari stdlib, tanpa gerbang; untuk `List`
++       di balik `dysasymptotics.linearAccess`, karena ia membangun ulang prefiksnya; dan untuk array
++       beku, `Map` dan `Ledger` di balik `dysasymptotics.linearEdit`, karena setiap suntingan
++       menyalin seluruh koleksi.
+
+@ 0 8 0 10295d0542f8762d15f06f247eaefc78
++   entry #define   nilai dengan `result` pada `index`
++   entry .sequence   `Sequence` dengan satu posisi diganti; tidak berubah bila ordinalnya di luar jangkauan
++   entry .frozenArray   array beku baru dengan satu posisi diganti; membutuhkan `dysasymptotics.linearEdit`
++       Membutuhkan `ClassTag` untuk elemennya. Salinannya baru, sehingga membekukannya tidak membutuhkan bukti.
++   entry .list   `List` dengan satu posisi diganti, membangun ulang prefiksnya; membutuhkan `dysasymptotics.linearAccess`
++   entry .indexedSeq   `IndexedSeq` stdlib dengan satu posisi diganti
++   entry .map   `Map` dengan sebuah kunci diatur ke sebuah nilai, ditambahkan bila belum ada; membutuhkan `dysasymptotics.linearEdit`
++   entry .ledger   `Ledger` dengan sebuah kunci diatur ke sebuah nilai, kunci baru di akhir; membutuhkan `dysasymptotics.linearEdit`
+
+@ 0 7 0 16f3393d4360e6d0006cac41bebf6e6b
++       Kebalikan dari `define`, di balik `xs.omit(index)` milik rudiments. Ia menjadi typeclass tersendiri
++       karena bentuk bertaut dan sekuensial tidak dapat menyediakannya dengan jujur: menghapus suatu posisi
++       menggeser setiap indeks sesudahnya, sehingga `List` dan `Sequence` tidak memiliki instans, dan
++       `omit` tidak dapat dikompilasi pada keduanya. Array beku adalah pengecualian, karena setiap
++       suntingan atasnya memang menyalin seluruh array, sehingga menghapus satu slot berbiaya sama dengan
++       `define`; ia digerbangi oleh `dysasymptotics.linearEdit` yang sama, sebagaimana instans `Map` dan
++       `Ledger`. Ordinal di luar jangkauan, atau kunci yang tidak ada, mengembalikan nilai tanpa perubahan.
+
+@ 0 4 0 18f3c9b6a3c1ae5a0b1907904386f8a9
++   entry #omit   nilai tanpa elemen pada `index`
++   entry .frozenArray   array beku baru yang satu slot lebih pendek; membutuhkan `dysasymptotics.linearEdit` dan `ClassTag`
++   entry .map   `Map` tanpa sebuah kunci; membutuhkan `dysasymptotics.linearEdit`
++   entry .ledger   `Ledger` tanpa sebuah kunci, dengan urutan yang tersisa dipertahankan; membutuhkan `dysasymptotics.linearEdit`
+
+@ 0 3 0 0b6c107c7afb450210658f5f1e098024
++       Instans: `Sequence` (O(1) teramortisasi), `Text` dan `IndexedSeq` dari stdlib, tanpa
++       gerbang; `List` dan array beku di balik `dysasymptotics.linearEdit`, karena masing-masing
++       menyalin seluruh strukturnya; dan `Chain` di balik `dysasymptotics.unboundedSize`.
+
+@ 0 8 0 10a735976da352f310efc5645b660277
++   entry #lead   nilai tanpa elemen terakhirnya
++   entry .sequence   `Sequence` tanpa elemen terakhirnya, dalam O(1) teramortisasi
++   entry .text   `Text` tanpa `Char` terakhirnya
++   entry .indexedSeq   `IndexedSeq` stdlib tanpa elemen terakhirnya
++   entry .list   `List` tanpa elemen terakhirnya, menyalin tulang punggungnya; membutuhkan `dysasymptotics.linearEdit`
++   entry .frozenArray   array beku baru yang satu slot lebih pendek; membutuhkan `dysasymptotics.linearEdit` dan `ClassTag`
++       Array kosong dipotong menjadi array kosong.
++   entry .chain   `Chain` tanpa elemen terakhirnya; membutuhkan `dysasymptotics.unboundedSize`

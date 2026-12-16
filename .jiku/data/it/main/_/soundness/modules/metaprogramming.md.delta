@@ -1,0 +1,13 @@
+jiku 2 language
+
+% 0 1 0 11d92a836b67890e1ff96e5c7804cf70
+
+@ 0 4 0 0868e222fb3305731443ea511bf58f89
++ Un termine la cui forma sintattica è nota ha un sottotipo di `Term`, e ogni forma
++ è un pattern. L'argomento di un metodo inline arriva avvolto nel `Term.Inlined`
++ che l'inlining lascia, quindi a un termine si applica `uninlined` prima di
++ confrontarlo. L'import riconosce che contare gli argomenti percorre una `List`:
+
+% 0 1 0 10b3b1ef2cf3b8da12c8bbd0493dd4c8
+
+% 0 1 0 05b2533c03b067510a09605f3b843208

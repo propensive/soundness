@@ -115,21 +115,10 @@ jiku 2 language
 +         conocido en lugar del del hilo. El `Thread.currentThread` de una tarea es estable durante
 +         toda su duración.
 
-!         Subclasses supply `spawn` (how a carrier thread is started) and may override
-!         `idleLimit`; `Supervisor.Pooled` is the instance for each platform.
-!     refer parasite.Supervisor.Pooled
-!     refer parasite.threads
-!     entry #active   the number of carriers currently running a task
-!         A pool at rest has none; one which does not return to that state has a task that never
-!         finished.
-!     entry #idling   the number of carriers parked waiting for a task
-!     entry #fork   hands the block to an idle carrier, or starts a new one
-!     entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
-!     entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
 @ 0 11 0 10f63996fd161bd40f46c789c7f6346c
 +         Las subclases suministran `spawn` (cómo se inicia un hilo portador) y pueden sobrescribir
 +         `idleLimit`; `Supervisor.Pooled` es la instancia para cada plataforma.
-+     refer parasite.Supervisor.Pooled
++     refer parasite.PlatformSupervisors#Pooled
 +     refer parasite.threads
 +     entry #active   el número de portadores que están ejecutando una tarea
 +         Un pool en reposo no tiene ninguno; uno que no vuelve a ese estado tiene una tarea que
@@ -155,15 +144,39 @@ jiku 2 language
 
 % 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
 
-@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
-+ entry .ThreadSupervisor   las primitivas de suspensión basadas en hilos que comparten todos los supervisores de la JVM y de Native
-+     Un `Supervisor` cuyo `strand()` es el `Thread` actual envuelto como `Strand.Threaded`,
-+     cuyo `park` es `LockSupport.park` y `parkNanos`, cuyo `interrupted()` es
-+     `Thread.interrupted()`, y cuyo `sleep` aparca repetidamente hasta su plazo —puesto que
-+     `parkNanos` puede devolver antes de tiempo, de forma espuria o por un permiso dejado por un
-+     `unpark` anterior— y solo se detiene antes si el hilo es interrumpido. Solo `name` y
-+     `fork` se dejan a una subclase. No se exporta al paraguas `soundness`: un supervisor
-+     personalizado basado en hilos extiende `parasite.ThreadSupervisor`.
+@ 0 2 0 1a67f8494c30538804e12aee3ad50ee7
++ entry .PlatformSupervisors   los supervisores que difieren según la plataforma, incorporados al objeto compañero de `Supervisor`
++   hidden
+
+@ 0 5 0 147f651c6e5d96cc08e7dadf1100ca2a
++       No se hace referencia a él por su nombre: `object Supervisor` extiende este trait, así que sus tres
++       objetos son `Supervisor.Virtual`, `Supervisor.Adaptive` y `Supervisor.Pooled` en todas las plataformas.
++       El de la JVM los declara sobre los hilos virtuales de Loom; Scala Native compila un gemelo cuyos
++       objetos tienen los mismos nombres y bifurcan hilos de plataforma, ya que allí no hay Loom.
++   refer parasite.Supervisor
+
+@ 0 21 0 1a3329b3fce666c70e0f970f1f6dfe03
++   entry #Virtual   ejecuta cada tarea en un hilo virtual (JVM) o en un hilo de plataforma (Native)
++       En la JVM, `fork` es `Thread.ofVirtual().start(…)`: un hilo virtual de Loom, lo bastante
++       barato como para generarlo en grandes cantidades, que necesita Java 21 y falla en tiempo de
++       ejecución con `UnsupportedOperationException` en una JVM más antigua. En Scala Native, donde
++       no hay Loom, el objeto existe con el mismo nombre y bifurca un hilo de plataforma, así que el
++       código escrito para `threads.virtualThreads` es compatible en el código fuente: lo que se pide
++       es concurrencia barata, y se atiende con la más barata disponible. Se llama `virtual`.
++   entry #Adaptive   hilos virtuales donde la JVM los tiene, hilos de plataforma en caso contrario
++       En la JVM, sondea una vez con un hilo virtual que no hace nada y a partir de entonces bifurca a
++       través de `Supervisor.Virtual` si eso tuvo éxito y de `Supervisor.Platform` si lanzó
++       `UnsupportedOperationException`; solo se guarda en caché ese resultado determinista, así que un
++       fallo transitorio no puede fijar el proceso a los hilos de plataforma. Es lo que debería usar una
++       aplicación que no puede imponer su JVM, a través de `threads.adaptiveThreads`. En Scala Native
++       bifurca hilos de plataforma, exactamente como lo haría una JVM anterior a Loom. Se llama `adaptive`.
++   entry #Pooled   ejecuta tareas en un pool de hilos portadores reutilizables
++       La instancia de `Supervisor.Pooling`, seleccionada por `threads.pooledThreads`. En la JVM sus
++       portadores son hilos virtuales, así que una tarea que bloquea su portador no cuesta más que
++       un hilo virtual aparcado; en Scala Native son hilos de plataforma, donde reutilizar un hilo
++       entre tareas es la única forma de que una tarea cueste menos que el inicio de un hilo, así
++       que el ahorro es aún mayor, y una tarea que se bloquea retiene un hilo de plataforma hasta
++       que continúa. Se llama `pooled`.
 
 @ 0 4 0 098497949e6ecc8a14f0794f99bd12d5
 +   entry .Eager   la hebra de una tarea que se ejecutó hasta terminar en su bifurcación, bajo `Supervisor.Javascript`

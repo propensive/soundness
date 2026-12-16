@@ -31,6 +31,20 @@ jiku 2 language
 +     biaya yang ingin diakui oleh `dysasymptotics.linearSize`; bukalah gerbang dengan komentar
 +     yang menjelaskan mengapa biayanya dapat diterima, atau ubah strukturnya.
 
+@ 0 12 0 08f200657801e82002a9fdc092aabc20
++     **Nama-nama yang direstui.** `proscenium.prelude.scala` hanya mengekspor ulang dari `scala`
++     apa yang dibutuhkan kode Soundness tanpa impor: tipe-tipe fundamental dan primitif,
++     `&`/`|`/`<:<`/`=:=` infiks, `Option`/`Either` dan tipe-tipe tuple, `Conversion`,
++     `PartialFunction`, `StringContext`, abstraksi numerik, anotasi, `Iterable`, dan (untuk saat
++     ini) `StringBuilder`. `proscenium_core.scala` menambahkan anggota Predef yang layak
++     dipertahankan (`nn`, `summon`, `identity`, `locally`, `valueOf`, `is`, `ArrowAssoc`,
++     pembungkus primitif dan operasi array, `assert`, `???`), `ClassTag`, `Typeable`, `TreeMap`,
++     `TreeSet`, `TrieMap`, `NonFatal`, `boundary`/`break`, konverter
++     `…HasAsScala`/`…HasAsJava`, `tailrec`/`targetName`/`switch`/`missingContext`, anotasi
++     `unchecked…`, dan beberapa miliknya sendiri: `classOf` (versi inline yang benar melalui
++     ekspor), `absolve` (`runtimeChecked` milik Predef), `Void`, `Nat`, `Label`, `Zero`, `Mono`,
++     `~>`, `prohibits`, `infer`, `provide`, `->`, dan anotasi `unexported`.
+
 @ 0 3 0 1d0dc6b72872998f098ad6ab2dd1a5db
 +     Pustaka ini adalah satu set sumber, `proscenium.core`, tanpa dependensi, yang dikompilasi
 +     untuk JVM, Scala.js, dan Scala Native. Di setiap platform, koleksinya adalah struktur
@@ -114,6 +128,13 @@ jiku 2 language
 +       yang bersifat total. Objek pendampingnya memuat konstruksi, dukungan pola, jembatan
 +       `stdlib`, dan pengangkatan makro.
 
+@ 0 5 0 1a4431c35ba3b22b13fc77e82297d85d
++       Literal berisi satu hingga dua belas elemen diberi brand `& Populated` — aritas pemanggilan
++       itu *adalah* bukti bahwa ia tidak kosong — sehingga `head`, `last`, `tail`, dan `reduce`
++       bersifat total padanya. Literal tiga belas elemen, `List(elements*)` dari sebuah `Seq`, dan
++       hasil transformasi apa pun adalah `List[element]` biasa, yang padanya `head` berupa
++       `Optional`; `occupied` dari rudiments memulihkan bukti itu dengan satu pemeriksaan.
+
 @ 0 6 0 1424972b5660966d136e08c474023ddc
 +       Melintas ke stdlib dilakukan dengan `list.stdlib`, yang menyalin list tersebut, atau
 +       `list.view`, yang tidak menyalinnya; dan
@@ -123,40 +144,6 @@ jiku 2 language
 +       `.map`, …) adalah metode biasa untuk dipanggil oleh instans typeclass di atas; di lokasi
 +       pemanggilan biasa, kosakata ekstensilah yang digunakan.
 
-!   entry .apply   `List(a, b, c)`: a list of its arguments, branded `Populated` up to twelve
-!       One fixed-arity overload per arity from one to twelve returns `List[element] &
-!       Populated`; the varargs form, which a `Seq` splice or more than twelve elements
-!       reaches, returns a plain `List[element]`. The fixed arities exist because a
-!       `(head, tail*)` overload is ambiguous with `(elements*)` and a macro would be an
-!       implicit search under live type variables.
-!   entry .empty   the empty list, typed: `List.empty[Int]`
-!   entry .from   a list copied from any `IterableOnce`
-!       `List.from(elements)` is the way back from the stdlib: it copies a stdlib collection
-!       or iterator into a `List`. A `view` of a list gives back the list it is a view of,
-!       without copying.
-!   entry .fill   `List.fill(n)(element)`: `n` evaluations of `element`
-!   entry .tabulate   `List.tabulate(n)(index => …)`: `n` elements computed by index
-!   entry .range   `List.range(start, end)`: the integers from `start` up to `end`, exclusive
-!   entry .unapplySeq   `case List(a, b)`: pattern support
-!   entry .stdlib   the elements as a `scala.collection.immutable.List`, which is a copy
-!       The greppable bridge to a stdlib or Java API which takes a `List`. It is the one way
-!       to reach the partial stdlib surface, and every use is a visible seam; it should not be
-!       used to bypass a cost gate (`xs.stdlib.length` for a gated `size`).
-!   entry .view   the list as a `scala.collection.immutable.LinearSeq`, with no copy
-!       A read-only view made in constant time, for code which only walks a sequence: a codec
-!       encodes a list through it, and `f(list*)` spreads one.
-!   entry .gathering   a stdlib `Factory` which builds a `List`
-!       What code which builds a collection through a `scala.collection.Factory` summons, as
-!       a codec's generated code does for a field which is a `List`.
-!   entry .factory   `.to(List)` on a stdlib collection builds a `List`
-!       A `Conversion` from the companion `List.type` to a stdlib `Factory`, so that
-!       `scalaSeq.to(List)` works. It is defined on the companion's type only, so it cannot
-!       expose members of `List` values.
-!   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`: a branded list compares with a plain one
-!       `CanEqual` is sought in the companions of the compared types, and the `Populated`
-!       brand contributes none, so the equality lives here; `.populatedEqualityReversed`
-!       is the other order.
-!   entry .populatedEqualityReversed   `CanEqual[List[a], List[b] & Populated]`
 @ 0 29 0 04db43bdfd48455304f94eedd2653509
 +   entry .apply   `List(a, b, c)`: list berisi argumen-argumennya, diberi brand `Populated` hingga dua belas
 +       Satu overload beraritas tetap untuk setiap aritas dari satu hingga dua belas mengembalikan
@@ -174,10 +161,9 @@ jiku 2 language
 +   entry .range   `List.range(start, end)`: bilangan bulat dari `start` hingga `end`, eksklusif
 +   entry .unapplySeq   `case List(a, b)`: dukungan pola
 +   entry .stdlib   elemen-elemennya sebagai `scala.collection.immutable.List`, yang merupakan salinan
-+       Jembatan yang mudah di-grep ke API stdlib atau Java yang menerima `List`. Inilah
-+       satu-satunya cara mencapai permukaan stdlib yang parsial, dan setiap penggunaannya
-+       adalah sambungan yang terlihat; ia tidak boleh dipakai untuk melewati gerbang biaya
-+       (`xs.stdlib.length` untuk `size` yang digerbangi).
++       Jembatan yang mudah di-grep ke API stdlib atau Java yang menerima `List`. Inilah satu-satunya cara
++       mencapai permukaan stdlib yang parsial, dan setiap penggunaannya adalah sambungan yang terlihat; ia
++       tidak boleh dipakai untuk melewati gerbang biaya (`xs.stdlib.length` untuk `size` yang digerbangi).
 +   entry .view   list tersebut sebagai `scala.collection.immutable.LinearSeq`, tanpa penyalinan
 +       Tampilan hanya-baca yang dibuat dalam waktu konstan, untuk kode yang hanya menelusuri
 +       sebuah urutan: codec mengodekan list melaluinya, dan `f(list*)` menyebarkannya.
@@ -188,11 +174,6 @@ jiku 2 language
 +       Sebuah `Conversion` dari `List.type` milik objek pendamping ke `Factory` stdlib, agar
 +       `scalaSeq.to(List)` bekerja. Ia hanya didefinisikan pada tipe objek pendamping, sehingga
 +       tidak dapat mengekspos anggota dari nilai `List`.
-+   entry .populatedEquality   `CanEqual[List[a] & Populated, List[b]]`: list yang diberi brand dapat dibandingkan dengan list biasa
-+       `CanEqual` dicari di objek pendamping dari tipe-tipe yang dibandingkan, dan brand
-+       `Populated` tidak menyumbangkan apa pun, sehingga kesamaan itu berada di sini;
-+       `.populatedEqualityReversed` adalah urutan sebaliknya.
-+   entry .populatedEqualityReversed   `CanEqual[List[a], List[b] & Populated]`
 
 @ 0 21 0 161cf7f3dda1de5210497258e315c2a1
 +   entry .size   panjangnya, melalui penelusuran: primitif untuk `Countable`
@@ -216,6 +197,13 @@ jiku 2 language
 +   entry .map   list dengan sebuah fungsi diterapkan ke setiap elemen: primitif untuk `Mappable`
 +   entry .slice   elemen-elemen di antara dua indeks `Int`: primitif untuk `excerpt`
 +   entry .iterator   iterator stdlib atas list itu: primitif untuk `Traversable`
+
+@ 0 5 0 118d7ea68c63cc2b0193af43615433d4
++   entry .listIsSpreadable   memungkinkan list di-splice ke varargs: `f(list*)`
++       Given `Spreadable` (sebuah `scala.Spreadable`, dari kompiler proscala) yang membuat
++       `f(list*)` bekerja pada `List` opaque tanpa melintas lewat `stdlib`: list itu diteruskan sebagai
++       tampilan atas dirinya sendiri, yang tidak menyalin apa pun. Ia parametrik terhadap subtipe, sehingga
++       `List[a] & Populated` yang diberi brand juga dapat di-splice.
 
 @ 0 21 0 11643d6c832d089e1dd141da287ac904
 +   entry .sequenceIsSpreadable   memungkinkan urutan di-splice ke varargs: `f(sequence*)`
@@ -241,21 +229,12 @@ jiku 2 language
 +   entry .slice   elemen-elemen di antara dua indeks `Int`: sebuah primitif
 +   entry .iterator   iterator stdlib atas urutan itu: primitif untuk `Traversable`
 
-!   entry .apply   `Set(a, b, c)`: a set of its arguments, duplicates discarded
-!   entry .empty   the empty set, typed: `Set.empty[Int]`
-!   entry .from   a set built from any `IterableOnce`, duplicates discarded
-!   entry .stdlib   the underlying `scala.collection.immutable.Set`, with no copy
-!   entry .factory   `.to(Set)` on a stdlib collection builds a `Set`
-!   entry .populatedEquality   `CanEqual[Set[a] & Populated, Set[b]]`: a proven-non-empty set compares with a plain one
-!   entry .populatedEqualityReversed   `CanEqual[Set[a], Set[b] & Populated]`
 @ 0 5 0 1e31e03e68f1d3e5154ed4c05dbf1a6a
 +   entry .apply   `Set(a, b, c)`: set berisi argumen-argumennya, dengan duplikat dibuang
 +   entry .empty   set kosong, bertipe: `Set.empty[Int]`
 +   entry .from   set yang dibangun dari `IterableOnce` apa pun, dengan duplikat dibuang
 +   entry .stdlib   `scala.collection.immutable.Set` yang mendasarinya, tanpa penyalinan
 +   entry .factory   `.to(Set)` pada koleksi stdlib membangun sebuah `Set`
-+   entry .populatedEquality   `CanEqual[Set[a] & Populated, Set[b]]`: set yang terbukti tidak kosong dapat dibandingkan dengan set biasa
-+   entry .populatedEqualityReversed   `CanEqual[Set[a], Set[b] & Populated]`
 
 @ 0 11 0 0ae8234198a0939706b99f89b9e8fe31
 +   entry .size   jumlah elemen, waktu konstan: primitif untuk `Countable`
@@ -413,3 +392,217 @@ jiku 2 language
 +       apa yang disimpan chain itu dan tidak lebih — sehingga mencocokkan chain untuk membaca
 +       kepalanya menghitung tepat satu elemen. Konstruktor `head #:: tail` adalah ekstensi di
 +       `lazyCons`.
+
+@ 0 4 0 0ab5589f27a652bf11fe759dabacb5cb
++ entry .nan   apakah sebuah `Double` atau `Float` adalah NaN
++     Satu-satunya bilangan yang tidak berimpit dengan dirinya sendiri: `coincides` adalah perbandingan
++     IEEE 754, yang di bawahnya NaN tidak sama dengan apa pun. `F64`, `F32`, dan `F16` milik Hypotenuse
++     memiliki `nan` sendiri, dan nilai tak terdefinisi sebuah bilangan rasional diuji dengan `nar`.
+
+@ 0 1 0 17f72b7e237e0307196fd7727ac47376
++ entry .Dysasymptotic   tipe-tipe penanda yang menggerbangi operasi yang biayanya tumbuh bersama data di luar subjeknya
+
+% 1 1 0 0e3f5f6a02e20cd21202d967bd1026e0
+
+@ 0 8 0 00e3e1cc072358060bba77be2f5bb168
++       Sebuah operasi pada struktur data bersifat *disasimtotik* bila biayanya tumbuh (lebih dari
++       secara logaritmik) bersama data yang bukan subjeknya — ukuran struktur yang memuatnya, atau
++       jarak subjek dari titik akses — sementara subjek itu sendiri tetap terbatas. `size` pada
++       `List` (subjeknya satu bilangan, biayanya seluruh list), `at(n)` pada `List` (satu elemen,
++       perjalanan sejauh `n`), `size` pada `Chain` (satu bilangan, stream yang dipaksa sampai
++       ujungnya) bersifat disasimtotik; `fold` atas `List` tidak, karena biayanya mengikuti
++       subjeknya, sebesar apa pun. Ini adalah sifat operasi pada suatu *representasi*: `size`
++       gratis pada `Sequence`.
+
+@ 0 5 0 12330ddf64c832621990640dbea2a90b
++       Maka instans typeclass dari operasi semacam itu menerima salah satu tipe penanda ini sebagai
++       parameter `using`, dan sebuah program memilih untuk ikut dengan mengimpor given yang sesuai dari
++       paket `dysasymptotics` dengan namanya. Semuanya penanda polos, bukan kapabilitas: tidak membawa
++       wewenang apa pun dan tidak membatasi apa pun selain resolusi, sehingga setiap pengakuan atas
++       biaya tersembunyi adalah impor yang dapat di-grep, idealnya bercakupan blok dan diberi komentar.
+
+% 2 1 0 0b4433b324515b8302bd99bc7b80dfbf
+
+% 3 1 0 0a1ecd78eae7fb3607ac63eb283adda6
+
+% 0 1 0 0dda7cf4052c4d9b0a8306bf742a9dcb
+
+% 0 1 0 03bd7cd25f1d86291b40d00fdbf26901
+
+% 0 1 0 1b08bc52fcaa9e0119e6f4a198a6359f
+
+% 1 1 0 13f57a8309334e5c1ad380d80e6c7211
+
+% 0 1 0 1fbe98ba288444ba07917571eff28fd0
+
+@ 0 21 0 09fa7fef561e851d1d808fcf5ee25703
++   entry .LinearSize   biaya menghitung panjang sebuah struktur bertaut yang strict
++       Menggerbangi `size` pada `List` dan semua yang diturunkan darinya (`gamut`, `limit`, `ult`,
++       `pen`, `ant`, `extent`, `iterate`, `retrace`), serta `last` pada `List`, yang berjalan
++       sampai ujungnya. Diaktifkan oleh `dysasymptotics.linearSize`.
++   entry .LinearEdit   biaya membangun ulang seluruh struktur untuk mengubah salah satu elemennya
++       Menggerbangi `define` dan `omit` pada `Map` atau `Ledger`, penambahan elemen pada `Set` atau
++       `List`, `lead` pada `List`, serta suntingan copy-on-write pada array beku (`define`, `omit`,
++       `lead`, dan menambahkan elemen di belakang atau di depan): satu elemen itulah subjeknya, dan
++       setiap elemen lain disalin. Struktur yang dibuat melalui banyak perubahan semacam itu berbiaya
++       O(n²), sehingga struktur yang diisi satu elemen demi satu elemen sebaiknya diisi di tempat lalu
++       dibekukan. Diaktifkan oleh `dysasymptotics.linearEdit`.
++   entry .LinearAccess   biaya mencapai suatu posisi dalam struktur bertaut yang strict dengan berjalan dari kepalanya
++       Menggerbangi pembacaan posisional pada `List` (`at`, `apply` dan `confine` dengan ordinal)
++       dan `define` pada `List`, yang membangun ulang prefiksnya. Kepalanya gratis: membacanya
++       adalah perjalanan yang terbatas. Diaktifkan oleh `dysasymptotics.linearAccess`.
++   entry .UnboundedSize   biaya memaksa struktur lazy sampai ujungnya, yang tidak pernah kembali pada struktur tak hingga
++       Menggerbangi `size`, `last` dan `lead` pada `Chain`. Diaktifkan oleh `dysasymptotics.unboundedSize`.
++       Kekosongan (`nil`) hanya memaksa sel pertama dan tidak pernah digerbangi.
++   entry .LinearScan   biaya menemukan subjek dengan memindai struktur yang tidak menyimpan indeks untuknya
++       Misalnya pendahulu sebuah node dalam graf yang hanya menyimpan suksesor: linear terhadap
++       seluruh graf, betapapun sedikitnya pendahulu yang ada. Diaktifkan oleh
+
+% 0 1 0 002b61e7047361520bc612370729c435
+
+@ 0 1 0 080edf30d10065ec0591bdc2262371c1
++ entry .dysasymptotics   kelima pengakuan atas biaya tersembunyi, masing-masing sebuah given untuk diimpor dengan namanya
+
+% 1 1 0 01a8d54269e32da604b408f60803b032
+
+@ 0 7 0 03d814a8f52568c918114c1af043f4c0
++       Mengimpor salah satu given ini membuka setiap operasi yang digerbangi oleh penanda `Dysasymptotic`-nya
++       di dalam cakupan impor itu. Semuanya harus diimpor dengan namanya — `import dysasymptotics.linearSize`
++       — karena impor wildcard `import dysasymptotics.*` tidak membawa given ke dalam cakupan. Paket ini
++       bergabung dengan milik payung sendiri, sehingga `import soundness.*` yang diikuti impor bernama itulah
++       yang dibutuhkan. Batasi cakupan impor pada blok yang menerima biayanya, dengan komentar yang
++       menjelaskan mengapa biaya itu dapat diterima; dan jangan menghindari gerbang dengan `.stdlib.length`
++       atau sejenisnya, yang menyembunyikan biaya yang sama di tempat yang tidak dapat ditemukan siapa pun.
+
+% 0 1 0 14116fcaa006993f068c95fd1ec862a2
+
+% 1 1 0 08d9458eb73012351c93056f35e51984
+
+@ 0 1 0 18820354cd6bd0b217ed8692da71eb0d
++         label Tidak digerbangi: kekosongan adalah O(1) pada setiap bentuk
+
+% 1 1 0 047da9c8193b0465164bc9394aef80b4
+
+% 2 1 0 18c891f5180a72231aca9824859532e6
+
+% 3 1 0 133057d4e3e2514f1db30d95d0960665
+
+% 0 1 0 1d5b3e32dba17a731bbc5af3cb53a329
+
+% 1 1 0 0170f0ad25e89cde09d3a221a8a35ead
+
+@ 0 1 0 076dbd4fc515f9f21f2767e4ff01d526
++         label Digerbangi: ukuran list adalah penelusuran
+
+% 1 1 0 05dfe879bb6290711a76523b1a2974a3
+
+% 2 1 0 166375cd8f8f4fa8019439ff22e8c5e2
+
+% 3 1 0 02b69917f4d96c651386a36872bf074f
+
+% 0 1 0 078b7a0b4f5f43b40e29ca31bc676861
+
+% 1 1 0 11d2f838eef484200f5d31e738752a21
+
+@ 0 1 0 1d2f9fee97401b7f01e9a02ebbbfa0eb
++         label Diakui di dalam blok yang menanggung biayanya
+
+% 1 1 0 05b885091770902d0c37063bd34386fd
+
+% 2 1 0 1686a4bed667b65e066f573618be1891
+
+% 0 1 0 15c8012edc25dc9f1dd358885bb6076e
+
+% 1 1 0 15384b54c774c2ab1a9f4877c752f51a
+
+% 0 1 0 13a5a08c5a3427f61b2f8289e8dbde15
+
+% 0 1 0 05324ab952d132031fa7821cd90c1137
+
+% 1 1 0 1a277342ea9dfdc5113023e785963c91
+
+% 0 1 0 0530e79f19856dcd0f31183542e24eee
+
+@ 0 5 0 03dbd5966f9af0d217f7a3f3fc911924
++   entry .linearSize   membuka `size`, `last` dan operasi turunan ukuran pada `List`
++   entry .linearEdit   membuka suntingan yang menyalin seluruh `Map`, `Ledger`, `Set`, `List` atau array beku untuk mengubah satu elemen
++   entry .linearAccess   membuka akses posisional ke dalam `List`: `at`, `apply` dengan ordinal, dan `define`
++   entry .unboundedSize   membuka `size`, `last` dan `lead` pada `Chain`, yang tidak pernah kembali pada chain tak hingga
++   entry .linearScan   membuka operasi yang menemukan subjeknya dengan memindai struktur tanpa indeks
+
+@ 0 75 0 0d62c33fdfc617d90149a71945fccbbf
++ entry .Any   `scala.Any`, diekspor ulang
++ entry .AnyKind   `scala.AnyKind`, diekspor ulang: batas yang menerima tipe dari kind apa pun
++ entry .AnyRef   `scala.AnyRef`, diekspor ulang
++ entry .AnyVal   `scala.AnyVal`, diekspor ulang
++ entry .Matchable   `scala.Matchable`, diekspor ulang
++ entry .Nothing   `scala.Nothing`, diekspor ulang
++     Tipe dari ekspresi yang tidak pernah menghasilkan nilai — `panic`, `abort`, dan `raise`
++     milik sebuah taktik mengembalikannya — sehingga ia sesuai dengan setiap tipe.
++ entry .Null   `scala.Null`, diekspor ulang
++     Tipe dari `null` di bawah null eksplisit; `T | Null` yang nullable dari API Java dijadikan
++     `Optional` dengan `Optional(value)` atau ditegaskan dengan `nn`.
++ entry .Singleton   `scala.Singleton`, diekspor ulang: batas untuk parameter tipe literal
++ entry .&   tipe interseksi infiks, `A & B`, diekspor ulang
++ entry .|   tipe union infiks, `A | B`, diekspor ulang
++ entry .<:<   bukti subtipe `A <:< B`, diekspor ulang
++ entry .=:=   bukti kesamaan tipe `A =:= B`, diekspor ulang
++ entry .Boolean   `scala.Boolean`, diekspor ulang
++ entry .Byte   `scala.Byte`, diekspor ulang
++ entry .Char   `scala.Char`, diekspor ulang
++ entry .Double   `scala.Double`, diekspor ulang
++ entry .Float   `scala.Float`, diekspor ulang
++ entry .Int   `scala.Int`, diekspor ulang
++ entry .Long   `scala.Long`, diekspor ulang
++ entry .Short   `scala.Short`, diekspor ulang
++ entry .Either   `scala.Either`, diekspor ulang
++ entry .Left   `scala.Left`, diekspor ulang
++ entry .Right   `scala.Right`, diekspor ulang
++ entry .Option   `scala.Option`, diekspor ulang, untuk batas dengan kode yang menggunakannya
++     Kode Soundness merepresentasikan ketiadaan sebagai `Optional`; `Option` dipertahankan
++     untuk API stdlib dan pihak ketiga, dikonversi di sambungan dengan `optional` dan `option`.
++ entry .Some   `scala.Some`, diekspor ulang
++ entry .None   `scala.None`, diekspor ulang
++ entry .Tuple   `scala.Tuple`, diekspor ulang
++ entry .EmptyTuple   `scala.EmptyTuple`, diekspor ulang; juga tersedia sebagai `Zero`
++ entry .NonEmptyTuple   `scala.NonEmptyTuple`, diekspor ulang
++ entry .Tuple1   `scala.Tuple1`, diekspor ulang
++ entry .Tuple2   `scala.Tuple2`, diekspor ulang
++ entry .*:   tipe cons tuple dan extractor `head *: tail`, diekspor ulang
++ entry .Conversion   `scala.Conversion`, diekspor ulang: kelas dari konversi implisit
++ entry .Dynamic   `scala.Dynamic`, diekspor ulang: penanda untuk anggota `selectDynamic`
++ entry .Function   `scala.Function`, diekspor ulang
++ entry .PartialFunction   `scala.PartialFunction`, diekspor ulang; juga ditulis secara infiks sebagai `~>`
++ entry .Product   `scala.Product`, diekspor ulang
++ entry .Selectable   `scala.Selectable`, diekspor ulang: seleksi struktural
++ entry .StringContext   `scala.StringContext`, diekspor ulang: yang diperluas oleh sebuah interpolator
++ entry .BigDecimal   `scala.BigDecimal`, diekspor ulang
++ entry .BigInt   `scala.BigInt`, diekspor ulang
++ entry .Fractional   `scala.Fractional`, diekspor ulang
++ entry .Integral   `scala.Integral`, diekspor ulang
++ entry .Numeric   `scala.Numeric`, diekspor ulang
++     Abstraksi numerik dipertahankan untuk sambungan stdlib yang menerimanya; `Ordering` dan
++     `Ordered` sengaja tidak, karena perbandingan di Soundness adalah `Comparable`.
++ entry .deprecated   `scala.deprecated`, diekspor ulang
++ entry .unchecked   `scala.unchecked`, diekspor ulang
++ entry .volatile   `scala.volatile`, diekspor ulang
++ entry .transient   `scala.transient`, diekspor ulang
++ entry .native   `scala.native`, diekspor ulang
++ entry .main   `scala.main`, diekspor ulang: anotasi untuk metode titik masuk sebuah program
++ entry .unsafeExceptions   `scala.unsafeExceptions`, diekspor ulang: `import unsafeExceptions.canThrowAny`
++     Objek yang given `canThrowAny`-nya memungkinkan eksepsi apa pun dilempar tanpa
++     `CanThrow`, untuk kode yang telah memutuskan untuk tidak melacaknya.
++ entry .CanThrow   `scala.CanThrow`, diekspor ulang: kapabilitas untuk melempar suatu tipe eksepsi
++ entry .DummyImplicit   `scala.DummyImplicit`, diekspor ulang; juga tersedia sebagai `Void`
++ entry .MatchError   `scala.MatchError`, diekspor ulang
++ entry .NamedTuple   `scala.NamedTuple`, diekspor ulang
++ entry .Specializable   `scala.Specializable`, diekspor ulang
++ entry .ValueOf   `scala.ValueOf`, diekspor ulang: nilai dari sebuah tipe singleton, sebagai bukti
++ entry .NoSuchElementException   `scala.NoSuchElementException`, diekspor ulang
++ entry .Iterable   `scala.Iterable`, diekspor ulang: satu-satunya antarmuka koleksi stdlib yang dipertahankan
++     Antarmuka abstrak itu adalah alat tukar internal dari typeclass koleksi (`compact`,
++     `entire`, dan receiver `Iterable` di rudiments menerimanya); koleksi stdlib yang konkret
++     tidak diekspor ulang. `Iterator` *tidak* ada di sini: di bawah `import soundness.*`,
++     yang dipakai adalah milik murmuration.
++ entry .StringBuilder   `scala.StringBuilder`, diekspor ulang, untuk sementara, sebagai akumulator teks yang mutabel
++     Ditandai sementara di prelude, menunggu tinjauan atas akumulasi teks yang mutabel.
