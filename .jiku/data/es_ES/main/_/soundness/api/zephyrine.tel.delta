@@ -39,6 +39,12 @@ jiku 2 language
 +   entry .Loader   el tipo del thunk cargador: `() => Optional[data]`, un fragmento por llamada y `Unset` al final
 +   entry .Filler   una estrategia de recarga que escribe directamente en el búfer del cursor, sin pasar por el protocolo de fragmentos
 
+@ 2 0 0 07dea33af408330a10bd8db2c835ba4b
++   entry #skip   consume un número de los elementos que `lend` acaba de mostrar, manteniendo correctas la línea y la columna
++       Nunca más de los que mostró `lend`, y nunca con una recarga, así que puede consumir el
++       último elemento de un mensaje en un flujo vivo. Es la forma segura de tomar lo que ha
++       procesado un recorrido sobre la región prestada.
+
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
 @ 0 22 0 05bdf20a198fd93e1f91b64f81029680
@@ -137,7 +143,7 @@ jiku 2 language
 +       En la JVM es `java.lang.foreign.MemorySegment`. En Scala.js y Scala Native no existe tal tipo,
 +       y no tiene valores.
 
-@ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
+% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
 
 @ 0 1 0 1e41e63f1f5da1b2110f380520d96945
 +   entry .Source   una fuente rematerializable de flujos: cada extracción acuña un extremo nuevo y exclusivo sobre el mismo contenido
@@ -164,6 +170,9 @@ jiku 2 language
 % 0 1 0 1b1d71d63ed431761c1ef04ec38c40f7
 
 % 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
+
+@ 2 0 0 0c7bb8203f27cdb71d7e34b3713428af
++     entry .apply   `Stream.Source(expression)`: una fuente en la que cada extracción evalúa la expresión para obtener un flujo nuevo
 
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   un flujo nuevo sobre el contenido, que lanza `Truncation.Error` si se corta antes de tiempo

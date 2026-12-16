@@ -192,6 +192,7 @@ jiku 2 language
 +         adres için `Ipv6WrongNumberOfGroups`, yediden fazlasına sahip bir `::` adresi için `Ipv6TooManyNonzeroGroups`,
 +         `Ipv6MultipleDoubleColons`, dörtten fazla basamaklı bir grup için `Ipv6GroupWrongLength`
 +         ve `Ipv6GroupNotHex`.
++     entry .quotable   bir adresi, onu oluşturan makrolar için bir terim olarak yazar
 +     entry .showable   bir adresi en uzun sıfır dizisi için `::` kullanarak en kısa biçiminde gösterir
 +         Her grup baştaki sıfırlar olmadan küçük harfli onaltılıktır; iki ya da daha fazla sıfır grubundan oluşan
 +         en uzun dizi `::` olarak daralır; böylece `::1`, `8::` ve `::` sırasıyla geri döngü adresi, yalnızca ilk grubu

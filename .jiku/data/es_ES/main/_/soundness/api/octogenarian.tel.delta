@@ -339,6 +339,9 @@ jiku 2 language
 +       entry #timestamp   cuándo se movió la referencia, en segundos desde la época
 +       entry #message   por qué se movió, tal como lo registró la operación
 
+@ 2 0 0 17e35377a2a720a41a7273e1ac214aab
++   entry .Reset   el espacio de nombres de los modos de `reset`
+
 @ 0 8 0 19776e5192ed2fb112be2643cbbc8f92
 +     entry .Mode   lo que mueve `reset` además de HEAD: `Soft`, `Mixed`, `Hard`, `Merge` o `Keep`
 +       detail

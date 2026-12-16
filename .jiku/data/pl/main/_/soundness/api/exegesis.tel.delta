@@ -193,6 +193,7 @@ jiku 2 language
 +     entry #session   otwiera kanał do serwera, pożycza blokowi połączenie, a potem je zamyka
 
 @ 0 44 0 1cd277d2484528701b7410d99573a1ba
++   entry .Protocol   traity przesyłowe protokołu, po jednym na klasę dyspozytora JSON-RPC
 +     entry .Lifecycle   trait przesyłowy dla metod cyklu życia i synchronizacji dokumentów
 +         Jeden z siedmiu traitów `@rpc`, które, połączone w `Lsp`, tworzą powierzchnię
 +         przesyłową; wydzielony po to, by `JsonRpc.serve` i `JsonRpc.proxy` z obligatory
@@ -204,6 +205,7 @@ jiku 2 language
 +         go implementuje. Nieeksportowany do modułu zbiorczego `soundness`: dostępny przez
 +         `import exegesis.*` i potrzebny tylko serwerowi napisanemu ręcznie jako `Lsp` lub
 +         klientowi wywołującemu metodę przesyłową bezpośrednio.
++     entry .Language   trait przesyłowy dla podstawowych funkcji języka
 +         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
 +         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
 +         `textDocument/rename`, `textDocument/codeAction` i `textDocument/signatureHelp`. Zob.

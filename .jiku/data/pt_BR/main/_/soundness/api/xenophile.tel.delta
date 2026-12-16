@@ -498,6 +498,9 @@ jiku 2 language
 +     refer xenophile.Facade
 +     entry .materialize   emite uma chamada estática na JVM para uma navegação, convertida para o tipo de resultado pedido
 
+@ 2 0 0 1ca46843c12329fd0e6a89556e24e1ff
++   entry .Facade   o motor de macros por trás de `Facade`
+
 @ 0 10 0 1822d52cd15d92fa0574b3e593bd886d
 +     hidden
 +     detail

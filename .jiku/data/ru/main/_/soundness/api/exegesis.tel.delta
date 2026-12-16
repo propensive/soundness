@@ -187,6 +187,7 @@ jiku 2 language
 +     entry #session   открывает канал к серверу, одалживает блоку соединение, а затем закрывает его
 
 @ 0 44 0 1cd277d2484528701b7410d99573a1ba
++   entry .Protocol   трейты передачи протокола, по одному на каждый класс диспетчера JSON-RPC
 +     entry .Lifecycle   трейт передачи для методов жизненного цикла и синхронизации документов
 +         Один из семи трейтов `@rpc`, которые, объединённые в `Lsp`, составляют поверхность
 +         передачи; выделен отдельно, чтобы `JsonRpc.serve` и `JsonRpc.proxy` из obligatory
@@ -198,6 +199,7 @@ jiku 2 language
 +         `Lsp.listen` его реализует. Не экспортируется в зонтичный модуль `soundness`: доступен
 +         через `import exegesis.*` и нужен только серверу, написанному как `Lsp` вручную, или
 +         клиенту, вызывающему метод передачи напрямую.
++     entry .Language   трейт передачи для основных возможностей языка
 +         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
 +         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
 +         `textDocument/rename`, `textDocument/codeAction` и `textDocument/signatureHelp`. Почему

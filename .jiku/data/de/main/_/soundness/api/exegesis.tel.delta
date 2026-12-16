@@ -201,6 +201,7 @@ jiku 2 language
 +     entry #session   öffnet den Kanal zu einem Server, leiht dem Block eine Verbindung und schließt sie danach
 
 @ 0 44 0 1cd277d2484528701b7410d99573a1ba
++   entry .Protocol   die Wire-Traits des Protokolls, einer pro JSON-RPC-Dispatcher-Klasse
 +     entry .Lifecycle   der Wire-Trait für die Methoden des Lebenszyklus und der Dokumentsynchronisation
 +         Einer der sieben `@rpc`-Traits, die, in `Lsp` vereinigt, die Übertragungsschnittstelle
 +         bilden; abgetrennt, damit `JsonRpc.serve` und `JsonRpc.proxy` von obligatory pro Trait
@@ -212,6 +213,7 @@ jiku 2 language
 +         von `Lsp.listen` implementiert ihn. Nicht in das `soundness`-Umbrella exportiert:
 +         erreichbar mit `import exegesis.*` und nur nötig für einen Server, der von Hand als `Lsp`
 +         geschrieben ist, oder für einen Client, der eine Übertragungsmethode direkt aufruft.
++     entry .Language   der Wire-Trait für die zentralen Sprachfunktionen
 +         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
 +         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
 +         `textDocument/rename`, `textDocument/codeAction` und `textDocument/signatureHelp`. Siehe

@@ -33,6 +33,16 @@ jiku 2 language
 +         paramètre ; quiconque appelle cette méthode garantit qu'un hold est ouvert sur le curseur
 +         avec lequel le jeton est utilisé.
 
+@ 2 0 0 07dea33af408330a10bd8db2c835ba4b
++   entry #skip
++     info
++         consomme un certain nombre des éléments que `lend` vient de montrer, en gardant la ligne
++         et la colonne justes
++     detail
++         Jamais plus que ce que `lend` a montré, et jamais de rechargement ; elle peut donc
++         consommer le dernier élément d'un message sur un flux vivant. C'est la façon sûre de
++         prendre ce dont un parcours de la région prêtée s'est occupé.
+
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
 @ 0 5 0 1a4906b552ba62bd12edf5706d1d88f5
@@ -143,9 +153,26 @@ jiku 2 language
 
 % 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
 
+@ 2 0 0 0c7bb8203f27cdb71d7e34b3713428af
++     entry .apply   `Stream.Source(expression)` : une source dont chaque tirage évalue l'expression pour obtenir un nouveau flux
+
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   un nouveau flux sur le contenu, levant `Truncation.Error` s'il est coupé trop tôt
 
+@ 1 0 0 159ff77368eed5f51ed30e71b7001ce0
++   entry .spanning
++     info
++         prête une région sur la totalité d'un tableau d'un type primitif qui peut être lu
++     detail
++         Pour un consommateur qui détient un tableau, et non un flux ou un curseur, comme le fait
++         une boucle SIMD sur des `Data` ou sur un tableau de nombres. Rien du tableau n'est
++         conservé une fois que la lambda a retourné.
+
 @ 0 4 0 068dacff5ca3a778158290949fde6cac
+
+@ 1 0 0 1a8a120480bc86ed15da36eb24a8dfb6
++   entry .spanning
++     info
++         prête une slate sur la totalité d'un tableau exclusif d'un type primitif
 
 @ 0 1 0 10580d6e9717ee79082fa668b7f5f999

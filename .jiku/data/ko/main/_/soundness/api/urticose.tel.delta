@@ -205,6 +205,7 @@ jiku 2 language
 +         여덟 개가 아니면 `Ipv6WrongNumberOfGroups`, `::` 주소인데 그룹이 일곱 개를 넘으면
 +         `Ipv6TooManyNonzeroGroups`, `Ipv6MultipleDoubleColons`, 그룹이 네 자리를 넘으면
 +         `Ipv6GroupWrongLength`, 그리고 `Ipv6GroupNotHex`.
++     entry .quotable   주소를 만드는 매크로를 위해, 주소를 항으로 써냄
 +     entry .showable   주소를 가장 짧은 형태로 렌더링, 가장 긴 0의 연속은 `::`로 나타냄
 +         각 그룹은 앞자리 0이 없는 소문자 16진수입니다. 두 개 이상의 0 그룹으로 된 가장 긴
 +         연속은 `::`로 축약되므로, `::1`, `8::`, `::`는 각각 루프백, 첫 그룹만 설정된 주소,

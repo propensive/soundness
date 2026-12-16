@@ -201,6 +201,7 @@ jiku 2 language
 +         vollständige Adresse ohne acht Gruppen, `Ipv6TooManyNonzeroGroups` für eine Adresse mit
 +         `::` und mehr als sieben, `Ipv6MultipleDoubleColons`, `Ipv6GroupWrongLength` für eine
 +         Gruppe mit mehr als vier Ziffern und `Ipv6GroupNotHex`.
++     entry .quotable   schreibt eine Adresse als Term aus, für Makros, die eine bauen
 +     entry .showable   stellt eine Adresse in ihrer kürzesten Form dar, mit `::` für die längste Folge von Nullen
 +         Jede Gruppe ist hexadezimal in Kleinbuchstaben ohne führende Nullen; die längste Folge
 +         von zwei oder mehr Nullgruppen wird zu `::` zusammengefasst, sodass `::1`, `8::` und `::`

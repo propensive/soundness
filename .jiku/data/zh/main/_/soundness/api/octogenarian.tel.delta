@@ -294,6 +294,9 @@ jiku 2 language
 +       entry #timestamp   ref 移动的时间，自纪元以来的秒数
 +       entry #message   移动的原因，按操作所记录的内容
 
+@ 2 0 0 17e35377a2a720a41a7273e1ac214aab
++   entry .Reset   `reset` 各模式的命名空间
+
 @ 0 8 0 19776e5192ed2fb112be2643cbbc8f92
 +     entry .Mode   `reset` 除 HEAD 外还移动什么：`Soft`、`Mixed`、`Hard`、`Merge` 或 `Keep`
 +       detail

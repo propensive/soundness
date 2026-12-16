@@ -47,6 +47,9 @@ jiku 2 language
 +       вывести, и не несёт позиций атрибутов.
 +   entry .Provenance   метаданные `Document[Html]`: DOM, по которому он разобран, и его индекс позиций
 
+@ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
++     entry .Capture   значения `capture` у `<input type="file">`: `Environment` или `User`
+
 @ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
 
 @ 0 3 0 00add16fb13d90b909b70665dc4b190a

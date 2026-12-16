@@ -163,11 +163,7 @@ jiku 2 language
 
 % 2 2 0 0125de01150022da1fc2d7d29487049b
 
-@ 0 4 0 0b1e0de83a91fc0c14980adacc46fa0a
-+         val list = Syntax.Designator.member(Designator(t"scala.collection.immutable"), t"List")
-+         list.qualified                     // t"scala.collection.immutable.List"
-+         list.parent                        // the designator of `scala.collection.immutable`
-+         list.companionObject.qualified     // t"scala.collection.immutable.List", as a term
+% 0 4 0 0b1e0de83a91fc0c14980adacc46fa0a
 
 % 0 3 0 0393d56a30e63a6c01be900e1a4a42ea
 

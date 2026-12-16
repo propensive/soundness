@@ -362,7 +362,7 @@ jiku 2 language
 
 @ 0 8 0 0daeb1490434b8c511a67cd0024e31b9
 +         val ruler: Tui.Pane = panel(minHeight = 1, maxHeight = 1):
-+           val extent = summon[Extent]
++           val extent = summon[Tui.Extent]
 +           extent.move(Prim, Prim)
 +           extent.put(t"·"*extent.width)
 +         ```
@@ -431,8 +431,7 @@ jiku 2 language
 
 % 2 2 0 0d849012645f009c071fd845ee237a0c
 
-@ 0 1 0 136f954006762a0c081a6befaf0946af
-+         class Clock extends Fixture:
+% 0 1 0 136f954006762a0c081a6befaf0946af
 
 % 0 1 0 048d6f534650a0ce1b76801ad6d7b0ac
 
@@ -646,8 +645,7 @@ jiku 2 language
 
 % 0 1 0 0ca5e130e3decf2f0e4a0459f90bb416
 
-@ 0 1 0 05cea2878006c3f519887cd503cc4fe3
-+         Form(root, Tui.Occupancy.Fullscreen, stack(editor(), editor())).run(events.iterator)
+% 0 1 0 05cea2878006c3f519887cd503cc4fe3
 
 % 0 1 0 02c354c660c15add043aeefe70df44dd
 

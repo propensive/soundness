@@ -10,6 +10,12 @@ jiku 2 language
 
 @ 0 1 0 1f1eba51bd229b101528ca808b37ae9a
 
+@ 1 1 0 1966e23d2089dc0b1ddf60de0c031430
++ row  `linearEdit`  `define` i `omit` dla `Map` oraz `:+` dla `Set` lub `List`  każde z nich kopiuje całą kolekcję, by zmienić jeden wpis
+
+@ 2 0 0 1966e23d2089dc0b1ddf60de0c031430
++ ```
+
 @ 0 4 0 1151d1856c15035118016c69783240ad
 + `linearEdit` służy do pojedynczej zmiany. Kolekcja tworzona przez wiele takich zmian kosztuje
 + kwadrat swojego rozmiaru, więc zamiast tego wypełnia się ją w miejscu i zamraża: `Map.build` i

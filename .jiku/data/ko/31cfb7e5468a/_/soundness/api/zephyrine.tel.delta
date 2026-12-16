@@ -1,8 +1,5 @@
 jiku 2 language
 
-@ 0 1 0 1ac752278bd32b61170011d7fd666351
-+ entry .Offheap   바이트가 메모리에 있고 놓인 자리에서 읽히는 `Expanse`: 매핑된 파일, 또는 힙의 바이트
-
 @ 0 19 0 11e9cadec8a5547a099cb621780b1799
 +       정수는 복사 없이 임의의 오프셋에서 리틀 엔디언으로 로드되며, `slice`는 같은 메모리에
 +       대한 더 좁은 뷰입니다. 오프힙은 스코프에 속하므로(파일은 블록이 실행되는 동안 매핑됨)
@@ -13,34 +10,17 @@ jiku 2 language
 +   entry #u32   어떤 오프셋의 부호 없는 32비트 정수, `Long`으로
 +   entry #u64   어떤 오프셋의 64비트 정수, `Long`으로
 +   entry #i32   어떤 오프셋의 32비트를 부호 있는 `Int`로
++   entry #memory   메모리 자체, 플랫폼 고유의 타입으로, 또는 뷰가 그것을 줄 수 없으면 `Unset`
++       JVM에서 그 타입은 매핑된 파일이 주는 `java.lang.foreign.MemorySegment`입니다.
++       Scala.js와 Scala Native에는 그런 타입이 없으므로 모든 뷰가 `Unset`을 줍니다. 이는
++       [SIMD 루프](../modules/simd.md)처럼 메모리 위에서 실행할 플랫폼 명령을 가진 코드를 위한
++       것입니다. 뷰가 유효한 동안만 유효하며, 뷰가 `Holding`이 아니면 읽기 전용입니다.
 +   entry #slice   메모리 일부에 대한 뷰, 그 메모리와 수명을 공유함
 +   entry #same   어떤 오프셋의 바이트가 어떤 `Data`의 바이트와 같은지 여부, 제자리에서 비교함
 +   entry #compare   어떤 `Data`에 대한 어떤 바이트들의 순서, 제자리에서 비교하며 진접두사가 먼저 정렬됨
 
-@ 0 5 0 1e11750bfe1c9bba0966577b4e4973af
-+ entry .unpack   `Data`나 `Expanse`의 어떤 오프셋에서 고정 레이아웃의 레코드를 읽음
-+     `data.unpack[T](offset)`는 레코드 전체가 있는지 한 번 검사하여 없으면 `Structural.Error`를
-+     발생시키고, 있으면 로드합니다. `data.unpack[T](offset, count)`는 `count`개 레코드가 반복되는
-+     구간을 배열로 읽습니다. 매핑된 메모리의 `Offheap` 같은 `Expanse`에서는 오프셋이 `Long`이며,
-+     레코드 자체의 바이트만 읽습니다.
-
 @ 0 1 0 167dfbbeabec2e8e013d8390bb3a5d78
 + entry .Segment   힙에 있지 않아도 되는 메모리를 위한 플랫폼 고유의 타입으로, `Offheap#memory`가 제공함
-
-@ 0 1 0 1e5a451d5db60c600b8cd71a4380af13
-+ entry .Holding   놓인 자리에서 바꿀 수 있는 `Offheap`: 오프셋에 저장하고, 확장할 수 있음
-
-@ 0 1 0 06b3ac7c0361c22316a1a93ef7fcbe54
-+ entry .Viewable   블록이 실행되는 동안 바이트를 `Offheap`으로 빌려줄 수 있는 값의 타입클래스
-
-@ 0 8 0 0eb7dce539e8365c1a298515ac9c5c86
-+       경로는 `Viewable`이며, 그 파일이 블록 동안 매핑됩니다. 이미 힙에 있는 이미지와, 이미 손에
-+       있는 오프힙도 마찬가지입니다. 제자리에서 읽는 형식은 이들 중 어느 것에서든 똑같이
-+       열립니다.
-+   entry #view   값의 바이트를 `Offheap`으로 빌려줌
-+   entry #hold   값의 바이트를 변경용 `Holding`으로 빌려주거나, 변경할 수 없으면 `otherwise`로 답함
-+       파일은 배타적 락 아래 쓰기용으로 매핑되고, 손에 있는 홀딩은 그대로 빌려줍니다. 불변인
-+       바이트는, 달리 말하지 않는 모든 것과 마찬가지로, `otherwise`로 답합니다.
 
 @ 0 25 0 1aea0562029e87760d5ec4b865c68ce6
 +   entry .over   신뢰할 수 있는 생성자: 저장소 위의 영역을 빌려주며, 그 범위를 저장소의 실제 범위로 제한함
@@ -48,6 +28,10 @@ jiku 2 language
 +       `Addressable`이 필요합니다. 영역은 안정된 이름에 바인딩되고 람다는 저장소 안으로
 +       제한된 `offset until limit`인 브랜드가 붙은 구간과 함께 영역을 받으므로, 전역성
 +       불변식이 생성 시점에 확립됩니다.
++   entry .spanning   읽을 수 있는 원시 타입 배열 전체 위의 영역을 빌려줌
++       스트림이나 커서가 아니라 배열을 가진 소비자를 위한 것으로, `Data`나 숫자 배열에
++       대한 SIMD 루프가 그렇습니다. 람다가 반환된 뒤에는 배열의 어떤 것도 보관되지
++       않습니다.
 +   entry .apply   브랜드가 붙은 서수에 있는 요소: 전역적이며 경계 검사가 없음
 +   entry .visit   범위의 브랜드가 붙은 각 서수에 순서대로 람다를 실행함
 +   entry .visit8   연속된 여덟 서수에 한 번에 람다를 실행하고, 꼬리에는 두 번째 람다를 실행함
@@ -66,6 +50,7 @@ jiku 2 language
 
 @ 0 6 0 054688019592ce8719d45e42302b7f4c
 +   entry .over   배타적 저장소 위의 슬레이트를 빌려주며, 그 범위를 저장소의 실제 범위로 제한함
++   entry .spanning   원시 타입의 배타적 배열 전체 위의 슬레이트를 빌려줌
 +   entry .update   브랜드가 붙은 서수에 요소를 씀
 +   entry .visit   범위의 브랜드가 붙은 각 서수에 순서대로 람다를 실행함
 +   entry .unsafeRaw   `Unsafe` 뒤에 있는 원시 배타적 저장소

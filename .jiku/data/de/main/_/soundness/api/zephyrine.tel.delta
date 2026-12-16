@@ -39,6 +39,12 @@ jiku 2 language
 +   entry .Loader   der Typ des Lader-Thunks: `() => Optional[data]`, ein Chunk pro Aufruf und `Unset` am Ende
 +   entry .Filler   eine Nachfüllstrategie, die direkt in den Puffer des Cursors schreibt und das Chunk-Protokoll umgeht
 
+@ 2 0 0 07dea33af408330a10bd8db2c835ba4b
++   entry #skip   konsumiert eine Anzahl der Elemente, die `lend` gerade gezeigt hat, und hält Zeile und Spalte korrekt
++       Nie mehr, als `lend` gezeigt hat, und nie mit Nachfüllen, sodass es das letzte Element
++       einer Nachricht auf einem aktiven Stream konsumieren kann. Es ist der sichere Weg, das zu
++       übernehmen, was ein Durchlauf über die verliehene Region bearbeitet hat.
+
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
 @ 0 22 0 05bdf20a198fd93e1f91b64f81029680
@@ -139,7 +145,7 @@ jiku 2 language
 +       Auf der JVM ist es `java.lang.foreign.MemorySegment`. Unter Scala.js und Scala Native gibt es
 +       keinen solchen Typ, und er hat keine Werte.
 
-@ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
+% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
 
 @ 0 1 0 1e41e63f1f5da1b2110f380520d96945
 +   entry .Source   eine wiederholt materialisierbare Quelle von Streams: Jeder Pull prägt einen frischen, exklusiven Endpunkt über demselben Inhalt
@@ -167,6 +173,9 @@ jiku 2 language
 % 0 1 0 1b1d71d63ed431761c1ef04ec38c40f7
 
 % 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
+
+@ 2 0 0 0c7bb8203f27cdb71d7e34b3713428af
++     entry .apply   `Stream.Source(expression)`: eine Quelle, bei der jeder Pull den Ausdruck für einen frischen Stream auswertet
 
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   ein frischer Stream über dem Inhalt, der `Truncation.Error` auslöst, wenn er abgeschnitten wird

@@ -65,6 +65,9 @@ jiku 2 language
 +       hiçbir öznitelik konumu taşımaz.
 +   entry .Provenance   bir `Document[Html]`'in üst verisi: ayrıştırıldığı DOM ve konum dizini
 
+@ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
++     entry .Capture   bir `<input type="file">` öğesinin `capture` değerleri: `Environment` ya da `User`
+
 @ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
 
 @ 0 3 0 00add16fb13d90b909b70665dc4b190a

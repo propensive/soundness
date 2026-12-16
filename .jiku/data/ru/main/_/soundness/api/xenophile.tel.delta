@@ -497,6 +497,9 @@ jiku 2 language
 +     refer xenophile.Facade
 +     entry .materialize   генерирует статический вызов JVM для навигации, приведённый к запрошенному типу результата
 
+@ 2 0 0 1ca46843c12329fd0e6a89556e24e1ff
++   entry .Facade   макродвижок, стоящий за `Facade`
+
 @ 0 10 0 1822d52cd15d92fa0574b3e593bd886d
 +     hidden
 +     detail

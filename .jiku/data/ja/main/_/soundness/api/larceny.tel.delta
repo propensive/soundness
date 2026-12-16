@@ -63,19 +63,42 @@ jiku 2 language
 
 % 0 1 0 0b31cb065de33655079d76ac040fa7ca
 
-@ 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+% 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+
+% 0 1 0 0a8178f38f3d06500a346c08ea923a92
 
 % 0 1 0 09cc706465767f5f1312e7322a4f54e6
 
+@ 1 0 0 09cc706465767f5f1312e7322a4f54e6
++           . map(_.message)
++         . assert(_.exists(_.contains("obsolete")))
+
 @ 0 2 0 0fcf16dfc9a65c71105cae710c8d4aa4
 
+% 0 1 0 02125690b11d560710feb200e65921bd
+
 @ 0 4 0 149c0338e57a343d006ed3ea44947ac4
++         インライン展開やマクロ展開の内側で発生した診断であっても、位置はユーザーのソースから取られる。
++         プラグインは呼び出し箇所の中にあるコンパイル単位の最も狭い位置を取るので、たとえば `#focus` はリテラル全体ではなく、補間子の中の誤ったスプライスになる。
+
+% 0 1 0 0eaeb4ac1b9c72b6134a6a2f95fac138
 
 % 0 1 0 12360c9c0148fa4705eae95e515d286a
 
 @ 0 5 0 00bf6d95de0322c60d6cd60d115356f7
++     entry .apply   理由の序数、メッセージ、フォーカス、開始位置、オフセット、重大度のレベルからの `Diagnostic`
++         プラグインが生成する形である。`Subcompiler.Diagnostic.Reason` が知るより新しい序数は `NoExplanation` に、既知の範囲外のレベルは `Error` になるので、新しいコンパイラからの診断も黙って捨てられずに捕らえられる。
++     entry .Importance   捕らえた診断の重大度：`Info`、`Warning`、または `Error`
+
+% 1 1 0 17eff7b8b3fdf2ac05c732461d528496
 
 @ 0 5 0 1c6c4755dc7fe9aa067760b23cd61a7f
++           Scala コンパイラの診断レベルを写したケースを持つ列挙型であり、ケースは `anthology.Compiler.Importance` のものと同じように名付けられている。
++           プラグインは Soundness の何にも依存しないので、ここで改めて定義されている。
++       entry .apply   コンパイラの診断レベルに対応する重大度。未知のレベルは `Error` として扱う
++     entry .Reason   診断の種類を表すコンパイラの識別子。`TypeMismatch` など
+
+% 1 1 0 1c27fbcdc2eabe4d114b01cfb4954f03
 
 @ 0 7 0 0c0beb7a519f87471011d7f9375e1e94
 +           Scala 3 コンパイラの `ErrorMessageID` のそれぞれに対して一つのケースを同じ順序で持つ列挙型であり、捕らえた診断を、メッセージの文言ではなく種類によってマッチできるようにする：`TypeMismatch`、`NotAMember`、`MissingImplicitArgument`、`AmbiguousOverload`、`PatternMatchExhaustivity`、`MatchCaseUnreachable` など。
@@ -90,15 +113,39 @@ jiku 2 language
 
 % 0 1 0 16c0b404a7d26af80d6112a507e67420
 
-@ 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
+% 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
 
-@ 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+% 0 1 0 0b831f2572662b9907064a1383282edf
 
-@ 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+% 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+
+% 0 1 0 1d3078fc3612740011c697739689b491
+
+% 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
 
 @ 0 14 0 10aef4cb595515c01e2c72abedecb228
++     entry .Id   `Diagnostic` をその `Diagnostic.Reason` によってマッチする抽出子
++         `case Subcompiler.Diagnostic.Id(reason) =>` はエラーの理由を束縛し、常にマッチする。
++         以前は `CompileError.Id` であり、その前は別個の型 `CompileErrorId` であった。
++     entry #reason   診断の種類を表すコンパイラの識別子。`Diagnostic.Reason` として
++     entry #message   コンパイラが書いたとおりの、診断の全文
++     entry #focus   診断の位置が及ぶソーステキスト
++     entry #start   診断の範囲が始まる、ソースファイル内のオフセット
++     entry #offset   診断の点の、その範囲の始まりからの距離
++     entry #importance   診断がエラー、警告、情報のいずれであるか
++     entry #point   診断の点の、ソースファイル内のオフセット：`#start` に `#offset` を足したもの
++     entry #warning   診断が警告であるかどうか
++     entry #error   診断がエラーであるかどうか
++   entry .compile   ソースをコンパイルし、その診断を `Diagnostic` として返す
+
+% 1 1 0 094352418e46a75e15b429e2ff02aa88
 
 @ 0 1 0 108af211bab083e21f28b75f16de80cc
++   entry .CustomReporter   診断を `Diagnostic` として記録するコンパイラのレポーター
+
+% 1 1 0 0bddf6abf41a77811e020f9a2f5d3901
 
 % 1 1 0 02a2f799681a6c9808fd96975d2255e2
 

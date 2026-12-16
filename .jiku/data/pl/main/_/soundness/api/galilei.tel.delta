@@ -11,6 +11,8 @@ jiku 2 language
 @ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
 +   entry .apply   `Drive(letter)`: napęd o tej literze
 +   entry .unapply   dopasowuje napęd, wydobywając jego literę
++   entry .C   napęd `C:\`, jako `Drive('C')`
++       Typowy napęd systemowy, dzięki czemu `Drive.C / "Windows"` czyta się jak ścieżkę Windows.
 +   entry .D   napęd `D:\`, jako `Drive('D')`
 +   entry .submissible   pozwala `Drive` być korzeniem `Path on Windows` budowanej przez `/`
 +   entry #letter   litera napędu
@@ -32,6 +34,9 @@ jiku 2 language
 +     entry #open   mapuje plik na czas zasięgu i wykonuje blok z `RamHandle`
 +   entry .openable   `path.open[Ram](…)` dla dowolnej ścieżki platformy, wymagające `Tactic[Io.Error]`
 +   entry .RamCreatable   instancja `Creatable` stojąca za `path.create[Ram](Ram.Flag.Size(n), flags*)`
+
+@ 2 0 0 02b218ae7b6f526e108076f3b0e98821
++   entry .Flag   flagi `create[Ram]`: `Size(bytes)`, rozmiar mapowanego pliku, który jest obowiązkowy
 
 @ 0 6 0 0bb9632ae7ffbca01bddb3141bc0530e
 +     detail

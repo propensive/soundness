@@ -89,19 +89,47 @@ jiku 2 language
 
 % 0 1 0 0b31cb065de33655079d76ac040fa7ca
 
-@ 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+% 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+
+% 0 1 0 0a8178f38f3d06500a346c08ea923a92
 
 % 0 1 0 09cc706465767f5f1312e7322a4f54e6
 
+@ 1 0 0 09cc706465767f5f1312e7322a4f54e6
++           . map(_.message)
++         . assert(_.exists(_.contains("obsolete")))
+
 @ 0 2 0 0fcf16dfc9a65c71105cae710c8d4aa4
 
+% 0 1 0 02125690b11d560710feb200e65921bd
+
 @ 0 4 0 149c0338e57a343d006ed3ea44947ac4
++         Le posizioni si prendono dal sorgente dell'utente anche per un diagnostico sollevato
++         all'interno di un'espansione inline o di una macro: il plugin prende la posizione più
++         stretta dell'unità di compilazione che sta all'interno del punto di chiamata, così che
++         `#focus` sia, per esempio, lo splice errato in un interpolatore anziché l'intero letterale.
+
+% 0 1 0 0eaeb4ac1b9c72b6134a6a2f95fac138
 
 % 0 1 0 12360c9c0148fa4705eae95e515d286a
 
 @ 0 5 0 00bf6d95de0322c60d6cd60d115356f7
++     entry .apply   un `Diagnostic` da un ordinale di motivo, un messaggio, un focus, un inizio, un offset e un livello di gravità
++         La forma che il plugin genera. Un ordinale più recente di quelli che `Subcompiler.Diagnostic.Reason` conosce diventa
++         `NoExplanation`, e un livello fuori dall'intervallo noto un `Error`, così che un diagnostico
++         proveniente da un compilatore più recente venga comunque catturato anziché scartato in silenzio.
++     entry .Importance   la gravità di un diagnostico catturato: `Info`, `Warning` o `Error`
+
+% 1 1 0 17eff7b8b3fdf2ac05c732461d528496
 
 @ 0 5 0 1c6c4755dc7fe9aa067760b23cd61a7f
++           Un enum i cui casi rispecchiano i livelli di diagnostica del compilatore Scala e hanno gli
++           stessi nomi di quelli di `anthology.Compiler.Importance`. È ridichiarato qui perché il plugin
++           non dipende da nulla di Soundness.
++       entry .apply   l'importanza per un livello di diagnostica del compilatore, trattando un livello sconosciuto come `Error`
++     entry .Reason   l'identificatore del compilatore per il tipo di un diagnostico, come `TypeMismatch`
+
+% 1 1 0 1c27fbcdc2eabe4d114b01cfb4954f03
 
 @ 0 7 0 0c0beb7a519f87471011d7f9375e1e94
 +           Un enum con un caso per ciascuno degli `ErrorMessageID` del compilatore Scala 3,
@@ -121,15 +149,42 @@ jiku 2 language
 
 % 0 1 0 16c0b404a7d26af80d6112a507e67420
 
-@ 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
+% 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
 
-@ 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+% 0 1 0 0b831f2572662b9907064a1383282edf
 
-@ 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+% 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+
+% 0 1 0 1d3078fc3612740011c697739689b491
+
+% 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 1 0 0 1325124b3afc2ca70063c3f620bd5dcc
++     entry .Id   un estrattore che riconosce un `Diagnostic` dal suo `Diagnostic.Reason`
++         `case Subcompiler.Diagnostic.Id(reason) =>` lega il motivo dell'errore; corrisponde
++         sempre. In precedenza era `CompileError.Id`, e prima ancora il tipo separato
++         `CompileErrorId`.
++     entry #reason   l'identificatore del compilatore per il tipo di diagnostico, come `Diagnostic.Reason`
++     entry #message   il testo completo del diagnostico, come lo ha scritto il compilatore
++     entry #focus   il testo sorgente coperto dalla posizione del diagnostico
++     entry #start   l'offset nel file sorgente in cui inizia l'intervallo del diagnostico
++     entry #offset   la distanza del punto del diagnostico dall'inizio del suo intervallo
++     entry #importance   se il diagnostico è un errore, un avviso o un'informazione
++     entry #point   l'offset nel file sorgente del punto del diagnostico: `#start` più `#offset`
++     entry #warning   se il diagnostico è un avviso
++     entry #error   se il diagnostico è un errore
++   entry .compile   compila un sorgente e ne restituisce i diagnostici come `Diagnostic`
 
 @ 0 14 0 10aef4cb595515c01e2c72abedecb228
 
+% 1 1 0 094352418e46a75e15b429e2ff02aa88
+
 @ 0 1 0 108af211bab083e21f28b75f16de80cc
++   entry .CustomReporter   il reporter del compilatore che registra i diagnostici come `Diagnostic`
+
+% 1 1 0 0bddf6abf41a77811e020f9a2f5d3901
 
 % 1 1 0 02a2f799681a6c9808fd96975d2255e2
 

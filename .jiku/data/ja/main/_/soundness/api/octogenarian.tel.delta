@@ -329,6 +329,9 @@ jiku 2 language
 +       entry #timestamp   ref が動いた時刻、エポックからの秒数
 +       entry #message   操作が記録した、それが動いた理由
 
+@ 2 0 0 17e35377a2a720a41a7273e1ac214aab
++   entry .Reset   `reset` のモードの名前空間
+
 @ 0 8 0 19776e5192ed2fb112be2643cbbc8f92
 +     entry .Mode   `reset` が HEAD 以外に何を動かすか：`Soft`、`Mixed`、`Hard`、`Merge`、`Keep`
 +       detail

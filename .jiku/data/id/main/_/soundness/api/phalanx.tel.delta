@@ -22,6 +22,9 @@ jiku 2 language
 
 % 0 1 0 0badaa6554319c9201db1f449b345e0a
 
+@ 2 0 0 14358f25c866a0581ecde6dffb1983bc
++ entry .Simd   kosakata SIMD di samping ekstensi `simd`: pilihan backend
+
 @ 0 8 0 1a049c44715cc1250d9feac7ebd21fc7
 +   entry .Backend   cara loop-loop dalam sebuah cakupan dijalankan: dengan Vector API, tanpanya, atau dengan mana pun yang tersedia
 +     detail

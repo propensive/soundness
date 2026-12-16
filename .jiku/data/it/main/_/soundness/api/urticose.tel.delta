@@ -196,6 +196,7 @@ jiku 2 language
 +         indirizzo completo senza otto gruppi, `Ipv6TooManyNonzeroGroups` per un indirizzo con
 +         `::` con più di sette, `Ipv6MultipleDoubleColons`, `Ipv6GroupWrongLength` per un gruppo
 +         di più di quattro cifre, e `Ipv6GroupNotHex`.
++     entry .quotable   scrive un indirizzo come termine, per le macro che ne costruiscono uno
 +     entry .showable   rende un indirizzo nella sua forma più breve, con `::` per la sequenza di zeri più lunga
 +         Ogni gruppo è esadecimale minuscolo senza zeri iniziali; la sequenza più lunga di due o
 +         più gruppi a zero si riduce a `::`, per cui `::1`, `8::` e `::` sono il loopback, un

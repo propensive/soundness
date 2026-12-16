@@ -70,8 +70,7 @@ jiku 2 language
 
 % 2 2 0 105e74a827aac3ff16bb78bdff518868
 
-@ 0 1 0 00e4d92fb138a71e17484b0c773c2f01
-+         Stop(0.25, WebColors.White).in[Xml].show   // <stop offset="0.25" stop-color="#ffffff"/>
+% 0 1 0 00e4d92fb138a71e17484b0c773c2f01
 
 % 1 1 0 17d5b2409cb8aac913d51140650f3ef1
 

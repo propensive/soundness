@@ -10,7 +10,7 @@ jiku 2 language
 +   needs core-9
 +   needs core-10
 +   baseline  193개 파일이 scala.collection을 임포트하고, 51개가 java.util 컬렉션을 언급함 (2026-12-15, Java 컬렉션이 기준에 포함되었을 때; scala.collection만 보면 2026-12-06에 232개, 그중 가변 116개; 2026-10-21에 239개와 115개; 2026-09-25에 228개와 106개; 2026-08-01에 219개와 170개)
-+   criterion  outside lib/proscenium, no file imports scala.collection or names a java.util collection except at a boundary: python3 etc/check-escape-count.py --totals reports collectionImport as the count of boundary files, each tagged with the foreign API it serves
++   criterion  lib/proscenium 밖에서는 경계를 제외하고 어떤 파일도 scala.collection을 임포트하거나 java.util 컬렉션을 언급하지 않음: python3 etc/check-escape-count.py --totals가 collectionImport를 경계 파일의 개수로 보고하며, 각 파일에는 그것이 서비스하는 외부 API가 태그로 붙음
 
 % 0 1 0 1f7bdcb7f09982a31b66edf4c6de8995
 
@@ -23,7 +23,8 @@ jiku 2 language
 @ 0 1 0 1bb7ff5607c33013153d5bbf558f3c21
 +   baseline  Sequence는 scala.collection.immutable.Vector의 불투명 별칭임; proscenium 밖의 153개 파일이 ArrayBuffer, ListBuffer, ArrayList, VectorBuilder를 사용하고, 34개가 Vector를 언급함 (2026-12-15)
 
-% 0 1 0 104fca99c5fe84ac1225b5975a99e343
+@ 0 1 0 104fca99c5fe84ac1225b5975a99e343
++   criterion  Sequence는 proscenium 자체의 완화된 기수(relaxed-radix) 벡터이며, 상수 시간에 동결되는 배타적 가변 형태를 가짐; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l이 경계 파일만 셈
 
 % 2 1 0 0066c2967632ca7d1eb3f8424d3dd912
 
@@ -38,7 +39,8 @@ jiku 2 language
 @ 0 1 0 0648c452c40616cd04e1ad73eaa0610b
 +   baseline  27개 파일이 stdlib나 Java의 큐, 양방향 큐, 우선순위 큐, 비트 집합, LongMap, 또는 약한 맵이나 정체성을 키로 하는 맵을 사용함 (2026-12-15)
 
-% 0 1 0 11e3d956b8be60520e25397d327c8ada
+@ 0 1 0 11e3d956b8be60520e25397d327c8ada
++   criterion  proscenium이 각각을 제공함; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l이 경계 파일만 셈
 
 % 2 1 0 05b5635fcf6c04881b21175dc3583417
 
@@ -55,7 +57,8 @@ jiku 2 language
 @ 0 1 0 0ddc055a89960e551773f7b658bf5cb9
 +   baseline  38개 파일이 Scala나 Java 라이브러리의 동시성 컬렉션을 사용함; Registry.Shared, Pool.Shared, Register.Shared는 한 셀의 사본 세 개임 (2026-12-15)
 
-% 0 1 0 1b9d9f1cb45f448507c13fe68febf7ef
+@ 0 1 0 1b9d9f1cb45f448507c13fe68febf7ef
++   criterion  하나의 셀이 어떤 배타적 컬렉션이든 한 번에 한 스레드에 빌려주고, 채널이 블로킹 큐를 대체함; git grep -lE 'TrieMap|ConcurrentHashMap|ConcurrentLinkedQueue|ConcurrentLinkedDeque|LinkedBlockingQueue|ArrayBlockingQueue|CopyOnWriteArray|ConcurrentSkipList' -- lib | wc -l == 0
 
 % 2 1 0 173dd3c6ab3cb0f808d59f71587c963b
 
@@ -70,6 +73,7 @@ jiku 2 language
 @ 0 1 0 092c901641949fa71199a152ff929153
 +   baseline  proscenium의 벤치마크는 Map과 Set을 stdlib의 것과 비교함; List, Chain, Sequence, Ledger와 가변 컬렉션에는 벤치마크가 없음 (2026-12-15)
 
-% 0 1 0 11273760a4cec417139c8401ae2f5693
+@ 0 1 0 11273760a4cec417139c8401ae2f5693
++   criterion  모든 proscenium 컬렉션에는 사용자가 의존하는 각 연산에 대해 그것이 대체하는 stdlib나 Java 컬렉션과 비교하는 벤치마크가 있고, 커밋마다 기록되며, 어느 것도 실행의 잡음을 넘어서 더 느리지 않음
 
 % 2 1 0 00ff16ca3d37a1450c0f912817ac9e89

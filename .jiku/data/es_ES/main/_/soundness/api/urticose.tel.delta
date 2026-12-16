@@ -196,6 +196,7 @@ jiku 2 language
 +         dirección completa sin ocho grupos, `Ipv6TooManyNonzeroGroups` para una dirección con
 +         `::` y más de siete, `Ipv6MultipleDoubleColons`, `Ipv6GroupWrongLength` para un grupo de
 +         más de cuatro dígitos, e `Ipv6GroupNotHex`.
++     entry .quotable   escribe una dirección como término, para las macros que construyen una
 +     entry .showable   representa una dirección en su forma más corta, con `::` para la racha de ceros más larga
 +         Cada grupo va en hexadecimal en minúsculas sin ceros iniciales; la racha más larga de dos
 +         o más grupos a cero se contrae en `::`, así que `::1`, `8::` y `::` son la dirección de

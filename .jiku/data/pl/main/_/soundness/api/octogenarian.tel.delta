@@ -337,6 +337,9 @@ jiku 2 language
 +       entry #timestamp   kiedy referencja się przesunęła, w sekundach od epoki
 +       entry #message   dlaczego się przesunęła, tak jak zapisała to operacja
 
+@ 2 0 0 17e35377a2a720a41a7273e1ac214aab
++   entry .Reset   przestrzeń nazw trybów `reset`
+
 @ 0 8 0 19776e5192ed2fb112be2643cbbc8f92
 +     entry .Mode   co `reset` przesuwa poza HEAD: `Soft`, `Mixed`, `Hard`, `Merge` lub `Keep`
 +       detail

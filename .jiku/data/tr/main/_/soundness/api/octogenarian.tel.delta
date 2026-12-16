@@ -335,6 +335,9 @@ jiku 2 language
 +       entry #timestamp   ref'in ne zaman taşındığı, epoch'tan bu yana saniye cinsinden
 +       entry #message   neden taşındığı, işlemin kaydettiği biçimiyle
 
+@ 2 0 0 17e35377a2a720a41a7273e1ac214aab
++   entry .Reset   `reset` kiplerinin ad alanı
+
 @ 0 8 0 19776e5192ed2fb112be2643cbbc8f92
 +     entry .Mode   `reset`'in HEAD dışında neyi taşıdığı: `Soft`, `Mixed`, `Hard`, `Merge` ya da `Keep`
 +       detail

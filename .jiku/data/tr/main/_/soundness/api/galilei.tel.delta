@@ -11,6 +11,8 @@ jiku 2 language
 @ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
 +   entry .apply   `Drive(letter)`: o harfe sahip sürücü
 +   entry .unapply   bir sürücüyü eşler ve harfini çıkarır
++   entry .C   `Drive('C')` olarak `C:\` sürücüsü
++       Olağan sistem sürücüsü; böylece `Drive.C / "Windows"` bir Windows yolu gibi okunur.
 +   entry .D   `Drive('D')` olarak `D:\` sürücüsü
 +   entry .submissible   bir `Drive`'ın `/` ile kurulan bir `Path on Windows`'un kökü olmasını sağlar
 +   entry #letter   sürücünün harfi
@@ -32,6 +34,9 @@ jiku 2 language
 +     entry #open   dosyayı kapsam için eşler ve bloğu bir `RamHandle` ile çalıştırır
 +   entry .openable   herhangi bir platform yolu için `path.open[Ram](…)`; bir `Tactic[Io.Error]` gerektirir
 +   entry .RamCreatable   `path.create[Ram](Ram.Flag.Size(n), flags*)` arkasındaki `Creatable` örneği
+
+@ 2 0 0 02b218ae7b6f526e108076f3b0e98821
++   entry .Flag   `create[Ram]` bayrakları: eşlenen dosyanın boyutu olan ve zorunlu olan `Size(bytes)`
 
 @ 0 6 0 0bb9632ae7ffbca01bddb3141bc0530e
 +     detail

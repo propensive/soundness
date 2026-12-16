@@ -14,6 +14,14 @@ jiku 2 language
 
 @ 0 1 0 1b9ba37c66e5719313430a47e684ef95
 
+@ 0 6 0 1161a3c4efaade530f1af83de383b353
++       `Builder[textual]` ist die abstrakte Klasse hinter `TextBuilder` und hinter Gossamers
++       `Ascii.Builder`, `Writing.Builder` und den Buildern anderer textueller Typen, die jeweils
++       über ihr `Textual#builder` bezogen werden. Stücke werden mit `#append` hinzugefügt (ein
++       Wert des Typs oder ein einzelnes `Char`), und das Ergebnis wird mit `#apply` gelesen.
++       Gossamers `build` führt einen Block aus, in dem die `append` und `appendln` auf
++       Paketebene als kontextueller Wert in den Builder schreiben.
+
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
 +       builder.append(t"Hello").append(',').append(t" world")

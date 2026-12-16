@@ -81,6 +81,9 @@ jiku 2 language
 +       membawa posisi atribut.
 +   entry .Provenance   metadata sebuah `Document[Html]`: DOM yang digunakan untuk menguraikannya, dan indeks posisinya
 
+@ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
++     entry .Capture   nilai-nilai `capture` milik `<input type="file">`: `Environment` atau `User`
+
 @ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
 
 @ 0 3 0 00add16fb13d90b909b70665dc4b190a

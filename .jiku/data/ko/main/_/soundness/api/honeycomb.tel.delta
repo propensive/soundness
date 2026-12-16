@@ -75,6 +75,9 @@ jiku 2 language
 +       그것을 촉발한 토큰에서 시작하며 속성 위치를 지니지 않습니다.
 +   entry .Provenance   `Document[Html]`의 메타데이터: 파싱에 쓴 DOM과 위치 색인
 
+@ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
++     entry .Capture   `<input type="file">`의 `capture`의 값: `Environment` 또는 `User`
+
 @ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
 
 @ 0 3 0 00add16fb13d90b909b70665dc4b190a

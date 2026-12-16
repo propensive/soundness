@@ -90,19 +90,48 @@ jiku 2 language
 
 % 0 1 0 0b31cb065de33655079d76ac040fa7ca
 
-@ 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+% 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+
+% 0 1 0 0a8178f38f3d06500a346c08ea923a92
 
 % 0 1 0 09cc706465767f5f1312e7322a4f54e6
 
+@ 1 0 0 09cc706465767f5f1312e7322a4f54e6
++           . map(_.message)
++         . assert(_.exists(_.contains("obsolete")))
+
 @ 0 2 0 0fcf16dfc9a65c71105cae710c8d4aa4
 
+% 0 1 0 02125690b11d560710feb200e65921bd
+
 @ 0 4 0 149c0338e57a343d006ed3ea44947ac4
++         Posisi diambil dari kode sumber pengguna bahkan untuk diagnostik yang dimunculkan di
++         dalam ekspansi inline atau makro: plugin mengambil posisi tersempit dalam unit kompilasi
++         yang terletak di dalam lokasi pemanggilan, sehingga `#focus`, misalnya, adalah splice
++         yang buruk dalam sebuah interpolator, bukan seluruh literalnya.
+
+% 0 1 0 0eaeb4ac1b9c72b6134a6a2f95fac138
 
 % 0 1 0 12360c9c0148fa4705eae95e515d286a
 
 @ 0 5 0 00bf6d95de0322c60d6cd60d115356f7
++     entry .apply   sebuah `Diagnostic` dari ordinal alasan, pesan, fokus, awal, offset, dan tingkat keparahan
++         Bentuk yang dihasilkan plugin. Ordinal yang lebih baru daripada yang dikenal
++         `Subcompiler.Diagnostic.Reason` menjadi `NoExplanation`, dan tingkat di luar rentang
++         yang dikenal menjadi `Error`, sehingga diagnostik dari kompiler yang lebih baru tetap
++         ditangkap alih-alih dibuang diam-diam.
++     entry .Importance   tingkat keparahan diagnostik yang ditangkap: `Info`, `Warning`, atau `Error`
+
+% 1 1 0 17eff7b8b3fdf2ac05c732461d528496
 
 @ 0 5 0 1c6c4755dc7fe9aa067760b23cd61a7f
++           Sebuah enum yang case-case-nya mencerminkan tingkat diagnostik kompiler Scala dan
++           dinamai seperti milik `anthology.Compiler.Importance`. Ia dinyatakan ulang di sini karena
++           plugin tidak bergantung pada apa pun milik Soundness.
++       entry .apply   tingkat kepentingan untuk sebuah tingkat diagnostik kompiler, dengan tingkat yang tidak dikenal diperlakukan sebagai `Error`
++     entry .Reason   pengenal kompiler untuk jenis sebuah diagnostik, seperti `TypeMismatch`
+
+% 1 1 0 1c27fbcdc2eabe4d114b01cfb4954f03
 
 @ 0 7 0 0c0beb7a519f87471011d7f9375e1e94
 +           Sebuah enum dengan satu case untuk setiap `ErrorMessageID` kompiler Scala 3, dalam
@@ -122,15 +151,42 @@ jiku 2 language
 
 % 0 1 0 16c0b404a7d26af80d6112a507e67420
 
-@ 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
+% 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
 
-@ 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+% 0 1 0 0b831f2572662b9907064a1383282edf
 
-@ 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+% 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+
+% 0 1 0 1d3078fc3612740011c697739689b491
+
+% 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 1 0 0 1325124b3afc2ca70063c3f620bd5dcc
++     entry .Id   extractor yang mencocokkan sebuah `Diagnostic` berdasarkan `Diagnostic.Reason`-nya
++         `case Subcompiler.Diagnostic.Id(reason) =>` mengikat alasan galat itu; ia selalu
++         cocok. Dahulu ia bernama `CompileError.Id`, dan sebelumnya lagi berupa tipe terpisah
++         `CompileErrorId`.
++     entry #reason   pengenal kompiler untuk jenis diagnostik, sebagai `Diagnostic.Reason`
++     entry #message   teks lengkap diagnostik, sebagaimana ditulis oleh kompiler
++     entry #focus   teks sumber yang dicakup oleh posisi diagnostik
++     entry #start   offset dalam berkas sumber tempat cakupan diagnostik dimulai
++     entry #offset   jarak titik diagnostik dari awal cakupannya
++     entry #importance   apakah diagnostik berupa galat, peringatan, atau informasi
++     entry #point   offset titik diagnostik dalam berkas sumber: `#start` ditambah `#offset`
++     entry #warning   apakah diagnostik berupa peringatan
++     entry #error   apakah diagnostik berupa galat
++   entry .compile   mengompilasi kode sumber dan mengembalikan diagnostiknya sebagai `Diagnostic`
 
 @ 0 14 0 10aef4cb595515c01e2c72abedecb228
 
+% 1 1 0 094352418e46a75e15b429e2ff02aa88
+
 @ 0 1 0 108af211bab083e21f28b75f16de80cc
++   entry .CustomReporter   reporter kompiler yang mencatat diagnostik sebagai `Diagnostic`
+
+% 1 1 0 0bddf6abf41a77811e020f9a2f5d3901
 
 % 1 1 0 02a2f799681a6c9808fd96975d2255e2
 

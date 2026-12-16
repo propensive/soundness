@@ -49,7 +49,51 @@ jiku 2 language
 
 % 0 11 0 1df40454098402dd09df678584fb368e
 
-@ 0 44 0 1a59081db55c78d0174e955436d07cd3
+!     entry .Lifecycle   a trait de transmissão para os métodos de ciclo de vida e de sincronização de documentos
+!         Uma das sete traits `@rpc` que, unidas em `Lsp`, compõem a superfície de transmissão;
+!         separada para que o `JsonRpc.serve` e o `JsonRpc.proxy` de obligatory gerem uma classe de
+!         tamanho administrável por trait. Ela declara `initialize`, `initialized`, `shutdown`,
+!         `exit`, `textDocument/didOpen`, `textDocument/didChange`, `textDocument/didSave` e
+!         `textDocument/didClose`, cada um com os nomes e tipos de parâmetros próprios do protocolo
+!         (`textDocument: Lsp.TextDocumentIdentifier`, e assim por diante). `Lsp.Connection#lifecycle`
+!         é o cliente gerado para ela, e a sessão de `Lsp.listen` a implementa. Não é exportada para
+!         o guarda-chuva `soundness`: é acessada com `import exegesis.*` e só é necessária para um
+!         servidor escrito à mão como um `Lsp` ou para um cliente que chama diretamente um método de
+!         transmissão.
+!         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
+!         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
+!         `textDocument/rename`, `textDocument/codeAction` e `textDocument/signatureHelp`. Veja
+!         `Lifecycle` para saber por que a superfície é dividida; `Lsp.Connection#language` é seu
+!         cliente.
+!     entry .Navigation   a trait de transmissão para navegação, dobramento, links, lenses e cores
+!         `textDocument/declaration`, `textDocument/typeDefinition`,
+!         `textDocument/implementation`, `textDocument/documentHighlight`,
+!         `textDocument/foldingRange`, `textDocument/selectionRange`, `textDocument/documentLink`,
+!         `textDocument/codeLens`, `textDocument/documentColor` e
+!         `textDocument/colorPresentation`. `Lsp.Connection#navigation` é seu cliente.
+!     entry .Editing   a trait de transmissão para formatação de intervalo e durante a digitação, preparação de renomeação, salvamentos e hierarquias
+!         `textDocument/rangeFormatting`, `textDocument/onTypeFormatting`,
+!         `textDocument/prepareRename`, `textDocument/willSave`, `textDocument/willSaveWaitUntil`,
+!         `textDocument/prepareCallHierarchy`, `callHierarchy/incomingCalls`,
+!         `callHierarchy/outgoingCalls`, `textDocument/prepareTypeHierarchy`,
+!         `typeHierarchy/supertypes` e `typeHierarchy/subtypes`. `Lsp.Connection#editing` é seu
+!         cliente.
+!     entry .Advanced   a trait de transmissão para tokens semânticos, inlay hints, valores inline, monikers e diagnósticos por pull
+!         `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta`,
+!         `textDocument/semanticTokens/range`, `textDocument/inlayHint`,
+!         `textDocument/inlineValue`, `textDocument/linkedEditingRange`, `textDocument/moniker`
+!         e `textDocument/diagnostic`. `Lsp.Connection#advanced` é seu cliente.
+!     entry .Workspace   a trait de transmissão para símbolos do workspace, comandos, configuração e operações de arquivo
+!         `workspace/symbol`, `workspace/executeCommand`, `workspace/didChangeConfiguration`,
+!         `workspace/didChangeWatchedFiles`, `workspace/didChangeWorkspaceFolders`, os seis métodos
+!         de `workspace/willCreateFiles` a `workspace/didDeleteFiles`, e `$/setTrace`.
+!         `Lsp.Connection#workspace` é seu cliente.
+!     entry .Resolve   a trait de transmissão para as requisições `*/resolve`
+!         `completionItem/resolve`, `codeAction/resolve`, `codeLens/resolve`,
+!         `documentLink/resolve`, `inlayHint/resolve` e `workspaceSymbol/resolve`. Cada um recebe o
+!         próprio item como seus `params`, não um objeto com campos nomeados, então o parâmetro é
+!         marcado com `@bare`. `Lsp.Connection#resolve` é seu cliente.
+@ 0 45 0 09c88719c95199fd08ff07caccf6190c
 +     entry .Lifecycle   a trait de transmissão para os métodos de ciclo de vida e de sincronização de documentos
 +         Uma das sete traits `@rpc` que, unidas em `Lsp`, compõem a superfície de transmissão;
 +         separada para que o `JsonRpc.serve` e o `JsonRpc.proxy` de obligatory gerem uma classe de

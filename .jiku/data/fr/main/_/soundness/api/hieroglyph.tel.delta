@@ -54,11 +54,9 @@ jiku 2 language
 @ 0 2 0 0deb70bf90a03458086dd247014176d4
 
 @ 0 26 0 077a2214471ab70b1fecdbe8fc16873f
-+   detail
-+       given Websocket.Masking = Websocket.Masking.Server
-+       val frames = Chain(Websocket.Masking.Client().outbound(Websocket.Frame.Text(true, t"hi".in[Data]).encode))
-+       val spring: Spring[Data] = new Spring[Data]:
-+         def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit = Stream(frames)
-+       ```
-+   refer hieroglyph.Encoding.Sanitizer
-+   refer hieroglyph.Codepage
++   entry .utf8Codepage   UTF-8
++   entry .utf16Codepage   UTF-16, écrit en gros-boutiste avec une marque d'ordre des octets
++   entry .utf16LeCodepage   UTF-16 petit-boutiste, sans marque d'ordre des octets
++   entry .utf16BeCodepage   UTF-16 gros-boutiste, sans marque d'ordre des octets
++   entry .asciiCodepage   US-ASCII ; un caractère au-dessus de `0x7f` s'écrit `?`
++   entry .iso88591Codepage   ISO-8859-1 (Latin-1) ; un caractère au-dessus de `0xff` s'écrit `?`

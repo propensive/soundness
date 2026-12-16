@@ -37,6 +37,12 @@ jiku 2 language
 +   entry .Loader   로더 썽크 타입: `() => Optional[data]`, 호출마다 청크 하나, 끝에서는 `Unset`
 +   entry .Filler   청크 프로토콜을 거치지 않고 커서의 버퍼에 직접 쓰는 리필 전략
 
+@ 2 0 0 07dea33af408330a10bd8db2c835ba4b
++   entry #skip   `lend`가 방금 보여 준 요소 중 몇 개를 소비하며, 줄과 열을 올바르게 유지함
++       `lend`가 보여 준 것보다 많이 소비하지 않고 리필하지도 않으므로, 라이브 스트림에서
++       메시지의 마지막 요소를 소비해도 됩니다. 빌려준 영역에 대한 스캔이 처리한 것을
++       가져가는 안전한 방법입니다.
+
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
 @ 0 22 0 05bdf20a198fd93e1f91b64f81029680
@@ -133,7 +139,7 @@ jiku 2 language
 +       JVM에서는 `java.lang.foreign.MemorySegment`입니다. Scala.js와 Scala Native에는 그런 타입이
 +       없으며, 값이 없습니다.
 
-@ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
+% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
 
 @ 0 1 0 1e41e63f1f5da1b2110f380520d96945
 +   entry .Source   다시 구체화할 수 있는 스트림 원천: 당길 때마다 같은 내용 위에 새롭고 배타적인 엔드포인트를 만듦
@@ -160,6 +166,9 @@ jiku 2 language
 % 0 1 0 1b1d71d63ed431761c1ef04ec38c40f7
 
 % 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
+
+@ 2 0 0 0c7bb8203f27cdb71d7e34b3713428af
++     entry .apply   `Stream.Source(expression)`: 당길 때마다 표현식을 평가해 새 스트림을 얻는 소스
 
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   내용 위의 새 스트림, 도중에 끊기면 `Truncation.Error`를 발생시킴

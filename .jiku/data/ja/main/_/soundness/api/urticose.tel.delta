@@ -176,6 +176,7 @@ jiku 2 language
 +     entry .decodable   コロン区切りの十六進数のテキストからアドレスを読み取り、`IpAddress.Error` を発生させる
 +         `Tactic[IpAddress.Error]` を必要とする。
 +         理由は次のとおりである。八つのグループを持たない完全なアドレスには `Ipv6WrongNumberOfGroups`、七つを超えるグループを持つ `::` アドレスには `Ipv6TooManyNonzeroGroups`、`Ipv6MultipleDoubleColons`、四桁を超えるグループには `Ipv6GroupWrongLength`、そして `Ipv6GroupNotHex`。
++     entry .quotable   アドレスを項として書き出す。アドレスを構築するマクロのためのもの
 +     entry .showable   アドレスを最短の形式で描画し、最長のゼロの連続を `::` にする
 +         各グループは先頭のゼロを除いた小文字の十六進数である。二つ以上のゼロのグループの最長の連続は `::` に縮められるので、`::1`、`8::`、`::` はそれぞれループバック、最初のグループだけが設定されたアドレス、未指定のアドレスである。
 +     entry .inspectable   デバッグ用の描画。同じ最短の形式

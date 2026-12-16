@@ -300,14 +300,14 @@ jiku 2 language
 +         `Font.of[medium]` est un `Of[medium]` ; `Font.of[medium](face)` est son `apply`. Les
 +         deux clauses sont séparées afin que le support puisse être nommé sans la famille.
 +     entry #apply   associe un style à la fourniture dans la portée pour sa famille, dans le support nommé
-+   entry .of   l'association à l'exécution vers laquelle s'expansent les formes inline : la vérification de couverture, puis la police
++   entry .paired   l'association à l'exécution vers laquelle s'expansent les formes inline : la vérification de couverture, puis la police
 +       `Font.paired[family, medium](face)` vérifie `provision.coverage.complaint(face)`, lève
 +       une `Font.Error` avec la raison s'il y en a une, et crée sinon la `Font in medium`. Les
 +       formes inline `.apply` et `.of` lui ajoutent en amont la vérification à la compilation ;
 +       du code qui n'a besoin d'aucune vérification statique, ou dont le style a une demande
 +       absente de son type, peut l'appeler directement.
-+   entry .Of   affiche une police comme son style : `Inter 700 italic`
-+   entry .paired   inspecte une police sous la forme `Font(Face("Inter", Face.Weight(700), Face.Slant.Italic))`
++   entry .showable   affiche une police comme son style : `Inter 700 italic`
++   entry .inspectable   inspecte une police sous la forme `Font(Face("Inter", Face.Weight(700), Face.Slant.Italic))`
 +   entry #face   le style
 +   entry #provision   la fourniture qui rend la famille disponible dans le support
 +   entry #typeface   la famille du style

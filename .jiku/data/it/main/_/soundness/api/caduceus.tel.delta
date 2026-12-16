@@ -84,8 +84,7 @@ jiku 2 language
 
 % 2 2 0 177ae985143eaced09c361d80643505f
 
-@ 0 1 0 1ab775028c7114f305edbd4cd41304dd
-+         class DryRunCourier() extends Courier:
+% 0 1 0 1ab775028c7114f305edbd4cd41304dd
 
 % 0 1 0 0618dc16b05a84421b6d0431ac16a111
 

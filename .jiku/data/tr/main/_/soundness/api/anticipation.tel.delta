@@ -13,6 +13,14 @@ jiku 2 language
 
 @ 0 1 0 1b9ba37c66e5719313430a47e684ef95
 
+@ 0 6 0 1161a3c4efaade530f1af83de383b353
++       `Builder[textual]`, `TextBuilder`'ın ve Gossamer'ın `Ascii.Builder`, `Writing.Builder` ile
++       diğer metinsel türlerin oluşturucularının ardındaki soyut sınıftır; her biri kendi
++       `Textual#builder`'ından elde edilir. Parçalar `#append` ile eklenir (türün bir değeri ya da
++       tek bir `Char`) ve sonuç `#apply` ile okunur. Gossamer'ın `build`'i, paket düzeyindeki
++       `append` ve `appendln`'in oluşturucuya bağlamsal bir değer olarak yazdığı bir bloğu
++       çalıştırır.
+
 @ 5 0 0 1c28ca006309df2414a8aa824f520bda
 +       val builder = TextBuilder()
 +       builder.append(t"Hello").append(',').append(t" world")

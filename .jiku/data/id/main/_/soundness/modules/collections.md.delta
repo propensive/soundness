@@ -8,6 +8,9 @@ jiku 2 language
 + row  `linearAccess`  membaca `List` pada ordinal di luar beberapa yang pertama  ia menelusuri dari head hingga posisi itu
 + row  `unboundedSize`  `size` dan `last` dari `Chain`  masing-masing memaksa evaluasi seluruh chain, yang mungkin tak terhingga
 
+@ 1 0 0 08b5daf624fa93fc1eb4896340ede1cc
++ row  `linearEdit`  `define` dan `omit` pada `Map`, dan `:+` pada `Set` atau `List`  masing-masing menyalin seluruh koleksi untuk mengubah satu entri
+
 @ 0 1 0 1f1eba51bd229b101528ca808b37ae9a
 
 @ 0 4 0 1151d1856c15035118016c69783240ad

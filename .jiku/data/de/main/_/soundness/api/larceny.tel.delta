@@ -91,19 +91,49 @@ jiku 2 language
 
 % 0 1 0 0b31cb065de33655079d76ac040fa7ca
 
-@ 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+% 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+
+% 0 1 0 0a8178f38f3d06500a346c08ea923a92
 
 % 0 1 0 09cc706465767f5f1312e7322a4f54e6
 
+@ 1 0 0 09cc706465767f5f1312e7322a4f54e6
++           . map(_.message)
++         . assert(_.exists(_.contains("obsolete")))
+
 @ 0 2 0 0fcf16dfc9a65c71105cae710c8d4aa4
 
+% 0 1 0 02125690b11d560710feb200e65921bd
+
 @ 0 4 0 149c0338e57a343d006ed3ea44947ac4
++         Positionen werden selbst für eine Diagnose, die innerhalb einer Inline- oder
++         Makro-Erweiterung ausgelöst wird, aus dem Quelltext des Benutzers genommen: Das Plugin
++         nimmt die engste Position in der Kompilierungseinheit, die innerhalb der Aufrufstelle
++         liegt, sodass `#focus` zum Beispiel der fehlerhafte Splice in einem Interpolator ist
++         und nicht das ganze Literal.
+
+% 0 1 0 0eaeb4ac1b9c72b6134a6a2f95fac138
 
 % 0 1 0 12360c9c0148fa4705eae95e515d286a
 
 @ 0 5 0 00bf6d95de0322c60d6cd60d115356f7
++     entry .apply   ein `Diagnostic` aus Ordinalzahl des Grundes, Meldung, Fokus, Start, Offset und Schweregrad
++         Die Form, die das Plugin erzeugt. Eine Ordinalzahl, die neuer ist, als
++         `Subcompiler.Diagnostic.Reason` kennt, wird zu `NoExplanation`, und ein Schweregrad
++         außerhalb des bekannten Bereichs zu `Error`, sodass eine Diagnose eines neueren
++         Compilers dennoch erfasst und nicht stillschweigend verworfen wird.
++     entry .Importance   der Schweregrad einer erfassten Diagnose: `Info`, `Warning` oder `Error`
+
+% 1 1 0 17eff7b8b3fdf2ac05c732461d528496
 
 @ 0 5 0 1c6c4755dc7fe9aa067760b23cd61a7f
++           Eine Aufzählung, deren Fälle die Diagnosestufen des Scala-Compilers widerspiegeln und
++           wie die von `anthology.Compiler.Importance` benannt sind. Sie wird hier neu
++           formuliert, weil das Plugin von nichts aus Soundness abhängt.
++       entry .apply   die Wichtigkeit für eine Diagnosestufe des Compilers, wobei eine unbekannte Stufe als `Error` gilt
++     entry .Reason   der Bezeichner des Compilers für die Art einer Diagnose, etwa `TypeMismatch`
+
+% 1 1 0 1c27fbcdc2eabe4d114b01cfb4954f03
 
 @ 0 7 0 0c0beb7a519f87471011d7f9375e1e94
 +           Eine Aufzählung mit einem Fall für jede `ErrorMessageID` des Scala-3-Compilers, in
@@ -123,15 +153,42 @@ jiku 2 language
 
 % 0 1 0 16c0b404a7d26af80d6112a507e67420
 
-@ 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
+% 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
 
-@ 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+% 0 1 0 0b831f2572662b9907064a1383282edf
 
-@ 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+% 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+
+% 0 1 0 1d3078fc3612740011c697739689b491
+
+% 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 1 0 0 1325124b3afc2ca70063c3f620bd5dcc
++     entry .Id   ein Extraktor, der ein `Diagnostic` anhand seines `Diagnostic.Reason` abgleicht
++         `case Subcompiler.Diagnostic.Id(reason) =>` bindet den Grund des Fehlers; er passt
++         immer. Früher hieß er `CompileError.Id` und davor war er der separate Typ
++         `CompileErrorId`.
++     entry #reason   der Bezeichner des Compilers für die Art der Diagnose, als `Diagnostic.Reason`
++     entry #message   der vollständige Text der Diagnose, wie der Compiler ihn geschrieben hat
++     entry #focus   der Quelltext, den die Position der Diagnose umspannt
++     entry #start   der Offset in der Quelldatei, an dem der Bereich der Diagnose beginnt
++     entry #offset   der Abstand des Punkts der Diagnose vom Beginn ihres Bereichs
++     entry #importance   ob die Diagnose ein Fehler, eine Warnung oder eine Information ist
++     entry #point   der Offset des Punkts der Diagnose in der Quelldatei: `#start` plus `#offset`
++     entry #warning   ob die Diagnose eine Warnung ist
++     entry #error   ob die Diagnose ein Fehler ist
++   entry .compile   kompiliert eine Quelle und gibt ihre Diagnosen als `Diagnostic`s zurück
 
 @ 0 14 0 10aef4cb595515c01e2c72abedecb228
 
+% 1 1 0 094352418e46a75e15b429e2ff02aa88
+
 @ 0 1 0 108af211bab083e21f28b75f16de80cc
++   entry .CustomReporter   der Compiler-Reporter, der Diagnosen als `Diagnostic`s aufzeichnet
+
+% 1 1 0 0bddf6abf41a77811e020f9a2f5d3901
 
 % 1 1 0 02a2f799681a6c9808fd96975d2255e2
 

@@ -37,6 +37,13 @@ jiku 2 language
 +   entry .Loader   tipe thunk pemuat: `() => Optional[data]`, satu chunk per panggilan dan `Unset` di akhir
 +   entry .Filler   strategi pengisian ulang yang menulis langsung ke buffer kursor, melewati protokol chunk
 
+@ 2 0 0 07dea33af408330a10bd8db2c835ba4b
++   entry #skip   mengonsumsi sejumlah elemen yang baru saja ditunjukkan `lend`, dengan menjaga baris dan kolom tetap benar
++       Tidak pernah lebih dari yang ditunjukkan `lend`, dan tidak pernah melakukan pengisian
++       ulang, sehingga ia dapat mengonsumsi elemen terakhir sebuah pesan pada stream live. Inilah
++       cara aman untuk mengambil apa yang telah ditangani oleh pemindaian atas wilayah yang
++       dipinjamkan.
+
 @ 0 4 0 1372c0b88850a2ca122d116f822d1d78
 
 @ 0 22 0 05bdf20a198fd93e1f91b64f81029680
@@ -140,7 +147,7 @@ jiku 2 language
 +       Di JVM, ini adalah `java.lang.foreign.MemorySegment`. Di Scala.js dan Scala Native tidak ada
 +       tipe seperti itu, dan tipe ini tidak memiliki nilai.
 
-@ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
+% 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
 
 @ 0 1 0 1e41e63f1f5da1b2110f380520d96945
 +   entry .Source   sumber stream yang dapat dimaterialisasi ulang: setiap tarikan mencetak endpoint baru yang eksklusif atas konten yang sama
@@ -167,6 +174,9 @@ jiku 2 language
 % 0 1 0 1b1d71d63ed431761c1ef04ec38c40f7
 
 % 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
+
+@ 2 0 0 0c7bb8203f27cdb71d7e34b3713428af
++     entry .apply   `Stream.Source(expression)`: sumber yang setiap pull-nya mengevaluasi ekspresi itu untuk stream baru
 
 @ 0 2 0 0901233f44361c160bcf551b7f99bd9e
 +     entry #apply   stream baru atas konten, memunculkan `Truncation.Error` jika konten itu terpotong

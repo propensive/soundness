@@ -344,6 +344,9 @@ jiku 2 language
 +       entry #timestamp   kapan ref berpindah, dalam detik sejak epoch
 +       entry #message   mengapa ref berpindah, sebagaimana dicatat oleh operasi
 
+@ 2 0 0 17e35377a2a720a41a7273e1ac214aab
++   entry .Reset   namespace untuk mode-mode `reset`
+
 @ 0 8 0 19776e5192ed2fb112be2643cbbc8f92
 +     entry .Mode   apa yang dipindahkan `reset` selain HEAD: `Soft`, `Mixed`, `Hard`, `Merge`, atau `Keep`
 +       detail

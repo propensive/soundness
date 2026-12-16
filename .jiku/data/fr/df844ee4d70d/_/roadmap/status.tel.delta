@@ -84,6 +84,9 @@ jiku 2 language
 +   baseline  l'anglais et douze traductions dans le dépôt Jiku : fr, de, ja, ru, es, pt, it, zh, pl, tr, id, ko (2026-12-06)
 +   criterion  make translations passe à chaque tag de version
 
+@ 2 0 0 1a9031d752c9b66f08de32fa913bcdad
++ item
+
 @ 2 1 0 1e8d3673ddcdd58519d03dd69d20218e
 
 @ 0 2 0 143c36c7683fc13307dd81e4cd9a427b
@@ -136,6 +139,9 @@ jiku 2 language
 @ 0 2 0 142f6a33e85cbd1316334a7764b27cdd
 +   baseline  make doccheck évalue les blocs de code des tutoriels avec flame (etc/doccheck.py) ; fuel met en évidence les blocs de code et les compile avec l'assemblage de test lorsqu'il est présent (2026-12-06)
 +   criterion  fuel compile compile et exécute chaque bloc de code de doc/, échoue sur un bloc qui ne fonctionne pas, et etc/doccheck.py est supprimé
+
+@ 2 0 0 182ab1280359ae620d306faf7919c260
++ item
 
 @ 2 1 0 1271875f80c3f7361e534f3187812b2b
 

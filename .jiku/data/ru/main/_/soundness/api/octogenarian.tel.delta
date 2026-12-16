@@ -345,6 +345,9 @@ jiku 2 language
 +       entry #timestamp   когда ссылка переместилась, в секундах с начала эпохи
 +       entry #message   почему она переместилась, как это записала операция
 
+@ 2 0 0 17e35377a2a720a41a7273e1ac214aab
++   entry .Reset   пространство имён режимов `reset`
+
 @ 0 8 0 19776e5192ed2fb112be2643cbbc8f92
 +     entry .Mode   что `reset` перемещает помимо HEAD: `Soft`, `Mixed`, `Hard`, `Merge` или `Keep`
 +       detail

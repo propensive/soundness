@@ -178,7 +178,7 @@ jiku 2 language
 +       dijalankan, demi diagnostik yang hanya dihasilkan fase-fase itu. Berada di
 
 @ 0 9 0 039f38192c574dd8161dd3130aeb4f3e
-+   entry .compiledScala   penyorotan pemeriksaan tipe di dalam sesi kompiler yang sudah hangat
++   entry .sessionScala   penyorotan pemeriksaan tipe di dalam sesi kompiler yang sudah hangat
 +       `Highlight.Depth.Typechecked`, dijalankan pada kompiler milik sesi itu sendiri dan di dalam turunan
 +       konteks dasarnya, dari `Scalac.Session.Frontend` given dalam cakupan — nilai yang
 +       diberikan `compilation.frontend` di dalam `scalac.on(classpath).session:`. Potongan kode

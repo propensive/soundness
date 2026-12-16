@@ -168,6 +168,7 @@ jiku 2 language
 +     entry .decodable   从以冒号分隔的十六进制文本读取地址，抛出 `IpAddress.Error`
 +         需要一个 `Tactic[IpAddress.Error]`。
 +         各种原因：完整地址不是八个组时为 `Ipv6WrongNumberOfGroups`，带 `::` 的地址超过七个组时为 `Ipv6TooManyNonzeroGroups`，还有 `Ipv6MultipleDoubleColons`，组超过四位数字时为 `Ipv6GroupWrongLength`，以及 `Ipv6GroupNotHex`。
++     entry .quotable   把地址写成项，供构建地址的宏使用
 +     entry .showable   以最短形式渲染地址，最长的零组序列用 `::` 表示
 +         每组是不带前导零的小写十六进制；两个或更多零组构成的最长序列折叠为 `::`，因此 `::1`、`8::` 和 `::` 分别是环回地址、只设置了第一组的地址，以及未指定地址。
 +     entry .inspectable   调试渲染，采用相同的最短形式

@@ -198,6 +198,7 @@ jiku 2 language
 +         untuk alamat lengkap tanpa delapan grup, `Ipv6TooManyNonzeroGroups` untuk alamat `::`
 +         dengan lebih dari tujuh, `Ipv6MultipleDoubleColons`, `Ipv6GroupWrongLength` untuk grup
 +         lebih dari empat digit, dan `Ipv6GroupNotHex`.
++     entry .quotable   menuliskan alamat sebagai term, untuk makro yang membangunnya
 +     entry .showable   menampilkan alamat dalam bentuk terpendeknya, dengan `::` untuk deretan nol terpanjang
 +         Setiap grup berupa heksadesimal huruf kecil tanpa nol di depan; deretan terpanjang dari
 +         dua atau lebih grup nol diringkas menjadi `::`, sehingga `::1`, `8::`, dan `::` adalah

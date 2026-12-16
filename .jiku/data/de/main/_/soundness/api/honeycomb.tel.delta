@@ -80,6 +80,9 @@ jiku 2 language
 +       Attributpositionen.
 +   entry .Provenance   die Metadaten eines `Document[Html]`: das DOM, gegen das es geparst wurde, und sein Positionsindex
 
+@ 3 0 0 00863b42e84cdf670ea9d9acc789ff13
++     entry .Capture   die Werte von `capture` eines `<input type="file">`: `Environment` oder `User`
+
 @ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
 
 @ 0 3 0 00add16fb13d90b909b70665dc4b190a

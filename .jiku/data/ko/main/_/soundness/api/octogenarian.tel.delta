@@ -343,6 +343,9 @@ jiku 2 language
 +       entry #timestamp   ref가 옮겨진 시각, epoch 이후 초 단위
 +       entry #message   작업이 기록한 대로의, 옮겨진 이유
 
+@ 2 0 0 17e35377a2a720a41a7273e1ac214aab
++   entry .Reset   `reset`의 모드들의 네임스페이스
+
 @ 0 8 0 19776e5192ed2fb112be2643cbbc8f92
 +     entry .Mode   `reset`이 HEAD 외에 옮기는 것: `Soft`, `Mixed`, `Hard`, `Merge` 또는 `Keep`
 +       detail

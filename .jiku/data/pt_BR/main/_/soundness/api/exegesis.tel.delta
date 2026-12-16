@@ -179,6 +179,7 @@ jiku 2 language
 +     entry #session   abre o canal para um servidor, empresta uma conexão ao bloco e o fecha depois
 
 @ 0 44 0 1cd277d2484528701b7410d99573a1ba
++   entry .Protocol   as traits de transmissão do protocolo, uma por classe de despachante JSON-RPC
 +     entry .Lifecycle   a trait de transmissão para os métodos de ciclo de vida e de sincronização de documentos
 +         Uma das sete traits `@rpc` que, unidas em `Lsp`, compõem a superfície de transmissão;
 +         separada para que o `JsonRpc.serve` e o `JsonRpc.proxy` de obligatory gerem uma classe de
@@ -190,6 +191,7 @@ jiku 2 language
 +         o guarda-chuva `soundness`: é acessada com `import exegesis.*` e só é necessária para um
 +         servidor escrito à mão como um `Lsp` ou para um cliente que chama diretamente um método de
 +         transmissão.
++     entry .Language   a trait de transmissão para os recursos centrais da linguagem
 +         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
 +         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
 +         `textDocument/rename`, `textDocument/codeAction` e `textDocument/signatureHelp`. Veja

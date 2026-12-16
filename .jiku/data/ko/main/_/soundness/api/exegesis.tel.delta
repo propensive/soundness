@@ -189,6 +189,7 @@ jiku 2 language
 +     entry #session   서버로 가는 채널을 열고, 블록에 연결을 대여하며, 그 뒤 닫음
 
 @ 0 44 0 1cd277d2484528701b7410d99573a1ba
++   entry .Protocol   프로토콜의 전송 트레이트들, JSON-RPC 디스패처 클래스마다 하나씩
 +     entry .Lifecycle   생명 주기와 문서 동기화 메서드를 위한 전송 트레이트
 +         `Lsp`에서 유니언으로 묶여 전송 표면을 이루는 일곱 개의 `@rpc` 트레이트 가운데
 +         하나입니다. obligatory의 `JsonRpc.serve`와 `JsonRpc.proxy`가 트레이트마다 다룰 만한
@@ -199,6 +200,7 @@ jiku 2 language
 +         이에 대해 생성된 클라이언트이고, `Lsp.listen`의 세션이 이를 구현합니다. `soundness` 우산
 +         패키지로 익스포트되지 않습니다. `import exegesis.*`로 접근하며, `Lsp`로 직접 작성하는
 +         서버나 전송 메서드를 직접 호출하는 클라이언트에만 필요합니다.
++     entry .Language   핵심 언어 기능을 위한 전송 트레이트
 +         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
 +         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
 +         `textDocument/rename`, `textDocument/codeAction`, `textDocument/signatureHelp`입니다.

@@ -10,7 +10,7 @@ jiku 2 language
 +   needs core-9
 +   needs core-10
 +   baseline  193 pliki importują scala.collection, a 51 wymienia kolekcję java.util (2026-12-15, gdy kolekcje Javy dołączyły do kryterium; samego scala.collection: 232 i 116 mutowalnych dnia 2026-12-06; 239 i 115 dnia 2026-10-21; 228 i 106 dnia 2026-09-25; 219 i 170 dnia 2026-08-01)
-+   criterion  outside lib/proscenium, no file imports scala.collection or names a java.util collection except at a boundary: python3 etc/check-escape-count.py --totals reports collectionImport as the count of boundary files, each tagged with the foreign API it serves
++   criterion  poza lib/proscenium żaden plik nie importuje scala.collection ani nie wymienia kolekcji java.util, chyba że na granicy: python3 etc/check-escape-count.py --totals zgłasza collectionImport jako liczbę plików granicznych, z których każdy jest oznaczony obcym API, któremu służy
 
 % 0 1 0 1f7bdcb7f09982a31b66edf4c6de8995
 
@@ -23,7 +23,8 @@ jiku 2 language
 @ 0 1 0 1bb7ff5607c33013153d5bbf558f3c21
 +   baseline  Sequence jest nieprzezroczystym aliasem scala.collection.immutable.Vector; 153 pliki poza proscenium używają ArrayBuffer, ListBuffer, ArrayList lub VectorBuilder, a 34 wymieniają Vector (2026-12-15)
 
-% 0 1 0 104fca99c5fe84ac1225b5975a99e343
+@ 0 1 0 104fca99c5fe84ac1225b5975a99e343
++   criterion  Sequence jest własnym wektorem proscenium o rozluźnionej podstawie (relaxed-radix), z wyłączną formą mutowalną zamrażaną w stałym czasie; git grep -lE 'ArrayBuffer|ListBuffer|ArrayList|VectorBuilder' -- lib | grep -v '^lib/proscenium/' | wc -l liczy tylko pliki graniczne
 
 % 2 1 0 0066c2967632ca7d1eb3f8424d3dd912
 
@@ -38,7 +39,8 @@ jiku 2 language
 @ 0 1 0 0648c452c40616cd04e1ad73eaa0610b
 +   baseline  27 plików używa kolejki, kolejki dwustronnej, kolejki priorytetowej, zbioru bitów, LongMap albo mapy słabej lub kluczowanej tożsamością ze stdlib lub Javy (2026-12-15)
 
-% 0 1 0 11e3d956b8be60520e25397d327c8ada
+@ 0 1 0 11e3d956b8be60520e25397d327c8ada
++   criterion  proscenium dostarcza każdą z nich; git grep -lE 'mutable\.Queue|scm\.Queue|ArrayDeque|PriorityQueue|BitSet|WeakHashMap|IdentityHashMap|LongMap' -- lib | grep -v '^lib/proscenium/' | wc -l liczy tylko pliki graniczne
 
 % 2 1 0 05b5635fcf6c04881b21175dc3583417
 
@@ -55,7 +57,8 @@ jiku 2 language
 @ 0 1 0 0ddc055a89960e551773f7b658bf5cb9
 +   baseline  38 plików używa współbieżnej kolekcji z bibliotek Scali lub Javy; Registry.Shared, Pool.Shared i Register.Shared to trzy kopie jednej komórki (2026-12-15)
 
-% 0 1 0 1b9d9f1cb45f448507c13fe68febf7ef
+@ 0 1 0 1b9d9f1cb45f448507c13fe68febf7ef
++   criterion  jedna komórka pożycza dowolną kolekcję na wyłączność jednemu wątkowi naraz, a kanał zastępuje kolejki blokujące; git grep -lE 'TrieMap|ConcurrentHashMap|ConcurrentLinkedQueue|ConcurrentLinkedDeque|LinkedBlockingQueue|ArrayBlockingQueue|CopyOnWriteArray|ConcurrentSkipList' -- lib | wc -l == 0
 
 % 2 1 0 173dd3c6ab3cb0f808d59f71587c963b
 
@@ -70,6 +73,7 @@ jiku 2 language
 @ 0 1 0 092c901641949fa71199a152ff929153
 +   baseline  benchmarki proscenium obejmują Map i Set względem tych ze stdlib; List, Chain, Sequence, Ledger i kolekcje mutowalne nie mają żadnych (2026-12-15)
 
-% 0 1 0 11273760a4cec417139c8401ae2f5693
+@ 0 1 0 11273760a4cec417139c8401ae2f5693
++   criterion  każda kolekcja proscenium ma benchmark każdej operacji, na której polegają jej użytkownicy, względem kolekcji ze stdlib lub Javy, którą zastępuje, zapisywany przy każdym commicie, i żadna nie jest wolniejsza ponad szum pomiaru
 
 % 2 1 0 00ff16ca3d37a1450c0f912817ac9e89

@@ -35,8 +35,8 @@ jiku 2 language
 % 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
 
 @ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
-+         Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
-+         Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
++         Svg.Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
++         Svg.Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
 +         ```
 +     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`：该半径的椭圆
 
@@ -51,8 +51,7 @@ jiku 2 language
 
 % 2 2 0 105e74a827aac3ff16bb78bdff518868
 
-@ 0 1 0 00e4d92fb138a71e17484b0c773c2f01
-+         Stop(0.25, WebColors.White).in[Xml].show   // <stop offset="0.25" stop-color="#ffffff"/>
+% 0 1 0 00e4d92fb138a71e17484b0c773c2f01
 
 % 1 1 0 17d5b2409cb8aac913d51140650f3ef1
 

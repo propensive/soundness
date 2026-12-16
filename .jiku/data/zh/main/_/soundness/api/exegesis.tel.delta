@@ -178,11 +178,15 @@ jiku 2 language
 +     entry #session   打开通往服务器的通道，把连接借给代码块，之后将其关闭
 
 @ 0 44 0 1cd277d2484528701b7410d99573a1ba
++   entry .Protocol   协议的线上特质，每个 JSON-RPC 分派器类一个
 +     entry .Lifecycle   生命周期和文档同步方法的线上特质
 +         七个 `@rpc` 特质之一，它们在 `Lsp` 中联合起来构成线上接口；之所以拆分出来，是为了让 obligatory 的 `JsonRpc.serve` 和 `JsonRpc.proxy` 为每个特质生成大小可控的类。
 +         它声明了 `initialize`、`initialized`、`shutdown`、`exit`、`textDocument/didOpen`、`textDocument/didChange`、`textDocument/didSave` 和 `textDocument/didClose`，每个都使用协议自身的参数名和类型（`textDocument: Lsp.TextDocumentIdentifier` 等）。
 +         `Lsp.Connection#lifecycle` 是为它生成的客户端，而 `Lsp.listen` 的会话实现了它。
 +         不导出到 `soundness` 总括包：通过 `import exegesis.*` 访问，只有手工写成 `Lsp` 的服务器，或直接调用线上方法的客户端才需要它。
++     entry .Language   核心语言功能的线上特质
++         `textDocument/completion`、`textDocument/hover`、`textDocument/definition`、`textDocument/references`、`textDocument/documentSymbol`、`textDocument/formatting`、`textDocument/rename`、`textDocument/codeAction` 和 `textDocument/signatureHelp`。
++         接口为何拆分，参见 `Lifecycle`；`Lsp.Connection#language` 是它的客户端。
 +     entry .Navigation   导航、折叠、链接、代码透镜和颜色的线上特质
 +         `textDocument/declaration`、`textDocument/typeDefinition`、`textDocument/implementation`、`textDocument/documentHighlight`、`textDocument/foldingRange`、`textDocument/selectionRange`、`textDocument/documentLink`、`textDocument/codeLens`、`textDocument/documentColor` 和 `textDocument/colorPresentation`。
 +         `Lsp.Connection#navigation` 是它的客户端。

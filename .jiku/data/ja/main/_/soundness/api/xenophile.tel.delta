@@ -353,6 +353,9 @@ jiku 2 language
 +     refer xenophile.Facade
 +     entry .materialize   ナビゲーションに対する静的な JVM 呼び出しを生成し、要求された結果の型にキャストする
 
+@ 2 0 0 1ca46843c12329fd0e6a89556e24e1ff
++   entry .Facade   `Facade` の背後にあるマクロエンジン
+
 @ 0 10 0 1822d52cd15d92fa0574b3e593bd886d
 +     hidden
 +     detail

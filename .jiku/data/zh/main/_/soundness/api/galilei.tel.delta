@@ -11,6 +11,8 @@ jiku 2 language
 @ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
 +   entry .apply   `Drive(letter)`：具有该盘符的驱动器
 +   entry .unapply   匹配驱动器，提取其盘符
++   entry .C   驱动器 `C:\`，即 `Drive('C')`
++       通常的系统驱动器，因此 `Drive.C / "Windows"` 读起来就是一个 Windows 路径。
 +   entry .D   驱动器 `D:\`，即 `Drive('D')`
 +   entry .submissible   让 `Drive` 成为用 `/` 构建的 `Path on Windows` 的根
 +   entry #letter   驱动器的盘符
@@ -29,6 +31,9 @@ jiku 2 language
 +     entry #open   在作用域内映射文件，并以一个 `RamHandle` 运行代码块
 +   entry .openable   用于任何平台路径的 `path.open[Ram](…)`，需要一个 `Tactic[Io.Error]`
 +   entry .RamCreatable   `path.create[Ram](Ram.Flag.Size(n), flags*)` 背后的 `Creatable` 实例
+
+@ 2 0 0 02b218ae7b6f526e108076f3b0e98821
++   entry .Flag   `create[Ram]` 的标志：`Size(bytes)`，即映射文件的大小，它是必需的
 
 @ 0 6 0 0bb9632ae7ffbca01bddb3141bc0530e
 +     detail

@@ -87,19 +87,47 @@ jiku 2 language
 
 % 0 1 0 0b31cb065de33655079d76ac040fa7ca
 
-@ 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+% 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+
+% 0 1 0 0a8178f38f3d06500a346c08ea923a92
 
 % 0 1 0 09cc706465767f5f1312e7322a4f54e6
 
+@ 1 0 0 09cc706465767f5f1312e7322a4f54e6
++           . map(_.message)
++         . assert(_.exists(_.contains("obsolete")))
+
 @ 0 2 0 0fcf16dfc9a65c71105cae710c8d4aa4
 
+% 0 1 0 02125690b11d560710feb200e65921bd
+
 @ 0 4 0 149c0338e57a343d006ed3ea44947ac4
++         Konumlar, inline ya da makro genişletmesi içinde ortaya çıkan bir tanılama için bile
++         kullanıcının kaynağından alınır: eklenti, derleme biriminde çağrı yerinin içinde kalan
++         en dar konumu alır; böylece `#focus`, örneğin literalin tamamı değil, bir
++         interpolatördeki hatalı yerleştirmedir.
+
+% 0 1 0 0eaeb4ac1b9c72b6134a6a2f95fac138
 
 % 0 1 0 12360c9c0148fa4705eae95e515d286a
 
 @ 0 5 0 00bf6d95de0322c60d6cd60d115356f7
++     entry .apply   bir neden sıra sayısından, iletiden, odaktan, başlangıçtan, konumdan ve önem düzeyinden bir `Diagnostic`
++         Eklentinin ürettiği biçim. `Subcompiler.Diagnostic.Reason`'ın bildiğinden daha yeni bir sıra sayısı
++         `NoExplanation` olur, bilinen aralığın dışındaki bir düzey ise `Error`; böylece daha yeni bir
++         derleyiciden gelen bir tanılama sessizce atılmak yerine yine de yakalanır.
++     entry .Importance   yakalanan bir tanılamanın önem düzeyi: `Info`, `Warning` ya da `Error`
+
+% 1 1 0 17eff7b8b3fdf2ac05c732461d528496
 
 @ 0 5 0 1c6c4755dc7fe9aa067760b23cd61a7f
++           Durumları Scala derleyicisinin tanılama düzeylerini yansıtan ve
++           `anthology.Compiler.Importance`'ınkiler gibi adlandırılan bir enum. Eklenti Soundness'ın
++           hiçbir şeyine bağımlı olmadığı için burada yeniden tanımlanır.
++       entry .apply   bir derleyici tanılama düzeyine karşılık gelen önem; bilinmeyen bir düzeyi `Error` sayar
++     entry .Reason   bir tanılamanın türü için derleyicinin tanımlayıcısı; örneğin `TypeMismatch`
+
+% 1 1 0 1c27fbcdc2eabe4d114b01cfb4954f03
 
 @ 0 7 0 0c0beb7a519f87471011d7f9375e1e94
 +           Scala 3 derleyicisinin her `ErrorMessageID`'si için aynı sırada birer durumu olan bir enum;
@@ -118,15 +146,40 @@ jiku 2 language
 
 % 0 1 0 16c0b404a7d26af80d6112a507e67420
 
-@ 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
+% 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
 
-@ 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+% 0 1 0 0b831f2572662b9907064a1383282edf
 
-@ 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+% 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+
+% 0 1 0 1d3078fc3612740011c697739689b491
+
+% 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
 
 @ 0 14 0 10aef4cb595515c01e2c72abedecb228
++     entry .Id   bir `Diagnostic`'i `Diagnostic.Reason`'ına göre eşleyen bir çıkarıcı
++         `case Subcompiler.Diagnostic.Id(reason) =>` hatanın nedenini bağlar; her zaman
++         eşleşir. Önceden `CompileError.Id`, ondan önce de ayrı bir tür olan
++         `CompileErrorId` idi.
++     entry #reason   tanılamanın türü için derleyicinin tanımlayıcısı, bir `Diagnostic.Reason` olarak
++     entry #message   tanılamanın, derleyicinin yazdığı biçimiyle tam metni
++     entry #focus   tanılamanın konumunun kapsadığı kaynak metin
++     entry #start   kaynak dosyada tanılamanın kapsamının başladığı konum
++     entry #offset   tanılamanın noktasının kapsamının başlangıcına uzaklığı
++     entry #importance   tanılamanın bir hata mı, bir uyarı mı, yoksa bilgi mi olduğu
++     entry #point   kaynak dosyada tanılamanın noktasının konumu: `#start` artı `#offset`
++     entry #warning   tanılamanın bir uyarı olup olmadığı
++     entry #error   tanılamanın bir hata olup olmadığı
++   entry .compile   bir kaynağı derler ve tanılamalarını `Diagnostic` değerleri olarak döndürür
+
+% 1 1 0 094352418e46a75e15b429e2ff02aa88
 
 @ 0 1 0 108af211bab083e21f28b75f16de80cc
++   entry .CustomReporter   tanılamaları `Diagnostic` olarak kaydeden derleyici raporlayıcısı
+
+% 1 1 0 0bddf6abf41a77811e020f9a2f5d3901
 
 % 1 1 0 02a2f799681a6c9808fd96975d2255e2
 

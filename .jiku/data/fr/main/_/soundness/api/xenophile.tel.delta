@@ -396,24 +396,24 @@ jiku 2 language
 +         le nom du materializer, `xenophile.Kotlin.Invoke`
 
 @ 0 13 0 1b7b8993b270629f1c755fa65a3963e1
-+ entry .Kotlin.Dialect
-+   info
-+       la grammaire Kotlin : les membres d'un type, lus à la demande depuis les `@Metadata` du
-+       classpath de compilation
-+   detail
-+       `Kotlin.Dialect` est le `Dialect` qui donne ses définitions à l'écosystème `Kotlin`. Il
-+       est autorésolu (`#resolves` vaut true) : au lieu d'analyser une ressource texte,
-+       `#resolve` charge la classe nommée via le chargeur de classes de la macro — sans
-+       exécuter ses initialiseurs statiques —, lit son annotation `kotlin.Metadata` avec
-+       kotlin-metadata-jvm, et renvoie les membres sous forme de `Prototype` indépendants de
-+       l'écosystème : fonctions, propriétés `val` et `var` (via leurs accesseurs, ou comme simples
-+       champs pour `const` et `@JvmField`) et constructeurs (sous le nom `<init>`). Les membres
-+       d'une façade multifichier sont rassemblés depuis ses classes parties ; une classe
-+       imbriquée peut être nommée avec des points (`Regex.Companion`), et le nom binaire séparé
-+       par `$` en est dérivé. Les fonctions suspendues sont omises, puisque leur forme JVM prend
-+       un paramètre de continuation caché ; le diagnostic pour l'une d'elles est donc
-+       `no member`. Les résolutions sont mises en cache par nom de type pendant toute la durée
-+       d'une compilation.
++   entry .Dialect
++     info
++         la grammaire Kotlin : les membres d'un type, lus à la demande depuis les `@Metadata` du
++         classpath de compilation
++     detail
++         `Kotlin.Dialect` est le `Dialect` qui donne ses définitions à l'écosystème `Kotlin`. Il
++         est autorésolu (`#resolves` vaut true) : au lieu d'analyser une ressource texte,
++         `#resolve` charge la classe nommée via le chargeur de classes de la macro — sans
++         exécuter ses initialiseurs statiques —, lit son annotation `kotlin.Metadata` avec
++         kotlin-metadata-jvm, et renvoie les membres sous forme de `Prototype` indépendants de
++         l'écosystème : fonctions, propriétés `val` et `var` (via leurs accesseurs, ou comme simples
++         champs pour `const` et `@JvmField`) et constructeurs (sous le nom `<init>`). Les membres
++         d'une façade multifichier sont rassemblés depuis ses classes parties ; une classe
++         imbriquée peut être nommée avec des points (`Regex.Companion`), et le nom binaire séparé
++         par `$` en est dérivé. Les fonctions suspendues sont omises, puisque leur forme JVM prend
++         un paramètre de continuation caché ; le diagnostic pour l'une d'elles est donc
++         `no member`. Les résolutions sont mises en cache par nom de type pendant toute la durée
++         d'une compilation.
 
 @ 0 8 0 1e003241e8f973d1020836a02124be26
 +       Les types sont associés au modèle étranger tels que Kotlin les nomme : une classe par son
@@ -425,74 +425,99 @@ jiku 2 language
 +       publics, les primitives de Java et `String` étant lues sous leurs noms Kotlin ; Java ne
 +       déclare aucune nullabilité, si bien que tout type référence se lit comme défini.
 
-@ 0 34 0 160c3ad715b744f10ebef46a41023b60
-+       À côté des prototypes neutres, le dialecte tient une table annexe de l'identité JVM de
-+       chaque membre (`JvmMember`) à partir de laquelle les materializers `Kotlin.Invoke` et
-+       `Kotlin.Facade` émettent des appels directs ; ces recherches sont internes à la
-+       bibliothèque.
-+   refer xenophile.Kotlin
-+   refer xenophile.Facade
-+   entry .parse
+@ 0 49 0 17e8916090365c4306e99b46dfd6123a
++         À côté des prototypes neutres, le dialecte tient une table annexe de l'identité JVM de
++         chaque membre (`JvmMember`) à partir de laquelle les materializers `Kotlin.Invoke` et
++         `Kotlin.Facade` émettent des appels directs ; ces recherches sont internes à la
++         bibliothèque.
++     refer xenophile.Kotlin
++     refer xenophile.Facade
++     entry .parse
++       info
++           toujours vide : ce dialecte n'analyse jamais de ressource texte
++       detail
++           Le contrat de `Dialect` l'exige ; une définition Kotlin réside dans des fichiers de
++           classe, si bien que `parse` renvoie une `Map` vide et que `#resolve` fait le travail.
++     entry .resolves
++       info
++           `true` : le dialecte répond à `resolve` à la demande, type par type
++     entry .resolve
++       info
++           les membres d'une classe Kotlin ou Java par son nom pleinement qualifié, ou `Unset` si
++           aucune n'est chargeable
++       detail
++           `Kotlin.Dialect.resolve(t"kotlin.text.Regex")` est une `Map` associant à chaque nom de
++           membre un `Prototype` (la première déclaration l'emporte lorsqu'un nom est surchargé), ou
++           `Unset` lorsqu'aucune classe de ce nom n'est sur le classpath de compilation.
++     entry .JvmMember
++       info
++           l'identité d'un membre au niveau JVM : propriétaire, nom, descripteur, nature et valeurs
++           par défaut
++       detail
++           L'entrée de la table annexe à partir de laquelle les materializers émettent. Elle
++           enregistre la classe déclarante (`#owner`, qui pour une façade multifichier est la classe
++           partie), le `#jvmName` et le `#descriptor` JVM, si le membre est `#static`, une
++           `#property`, atteint directement comme `#field`, son `#arity`, quels paramètres
++           déclarent des `#defaults`, les noms des paramètres (`#parameters`, pour les arguments
++           nommés) et s'il est `#vararg`. Les membres d'une value class portent des noms décorés
++           contenant `-`, ce qui permet à la façade de les reconnaître et de les rejeter.
++       entry #owner
++         info
++             le nom de la classe déclarante
++       entry #jvmName
++         info
++             le nom du membre dans le fichier de classe
++       entry #descriptor
++         info
++             le descripteur JVM du membre, `(Ljava/lang/String;)Z`
++       entry #static
++         info
++             si le membre est statique (une fonction de premier niveau ou `@JvmStatic`)
++       entry #property
++         info
++             si le membre est une propriété plutôt qu'une fonction
++       entry #field
++         info
++             si la propriété est lue directement comme champ (`const`, `@JvmField`)
++       entry #arity
++         info
++             le nombre de paramètres déclarés
++       entry #defaults
++         info
++             pour chaque paramètre, s'il déclare une valeur par défaut
++       entry #parameters
++         info
++             les noms des paramètres déclarés, dans l'ordre
++       entry #vararg
++         info
++             si le dernier paramètre est un `vararg`
++
++   entry .Invoke
 +     info
-+         toujours vide : ce dialecte n'analyse jamais de ressource texte
++         le materializer qui transforme une navigation `Foreign` Kotlin en un appel JVM direct
 +     detail
-+         Le contrat de `Dialect` l'exige ; une définition Kotlin réside dans des fichiers de
-+         classe, si bien que `parse` renvoie une `Map` vide et que `#resolve` fait le travail.
-+   entry .resolves
-+     info
-+         `true` : le dialecte répond à `resolve` à la demande, type par type
-+   entry .resolve
-+     info
-+         les membres d'une classe Kotlin ou Java par son nom pleinement qualifié, ou `Unset` si
-+         aucune n'est chargeable
-+     detail
-+         `Kotlin.Dialect.resolve(t"kotlin.text.Regex")` est une `Map` associant à chaque nom de
-+         membre un `Prototype` (la première déclaration l'emporte lorsqu'un nom est surchargé), ou
-+         `Unset` lorsqu'aucune classe de ce nom n'est sur le classpath de compilation.
-+   entry .JvmMember
-+     info
-+         l'identité d'un membre au niveau JVM : propriétaire, nom, descripteur, nature et valeurs
-+         par défaut
++         Le `Materializer` terminal de l'écosystème `Kotlin`, nommé par l'`Emission` de `Kotlin` :
++         `invoke` (ou `call[T]()`) sur une navigation `Foreign … from Kotlin` entièrement appliquée
++         résout le propriétaire, la méthode et le descripteur JVM via `Kotlin.Dialect`, choisit la
++         surcharge dont les types Scala des arguments satisfont le descripteur (les primitives
++         doivent correspondre exactement ; des arguments `Int` choisissent donc `(III)I` plutôt que
++         `(JJJ)J`), et émet l'appel statique sans aucune réflexion à l'exécution. Il matérialise
++         les appels aux fonctions de premier niveau (statiques) ; un membre d'instance, ou un nom
++         surchargé, est une erreur de compilation — _xenophile: kotlin.text.StringsKt.trim is an
++         instance member, which is not yet supported_ — et la `Facade` immédiate est la voie pour
++         ceux-là. Les classes parties d'une façade multifichier sont privées au package dans
++         kotlin-stdlib ; un appel résolu vers l'une d'elles peut donc être inaccessible, alors
++         même que la JVM l'atteindrait via la façade publique.
++     refer xenophile.Kotlin
++     refer xenophile.Facade
++     entry .materialize
++       info
++           émet un appel JVM statique pour une navigation, converti vers le type de résultat demandé
 
-@ 0 15 0 0479e9fadd2f3ea90b88fb2487aea3c3
-+     detail
-+         L'entrée de la table annexe à partir de laquelle les materializers émettent. Elle
-+         enregistre la classe déclarante (`#owner`, qui pour une façade multifichier est la classe
-+         partie), le `#jvmName` et le `#descriptor` JVM, si le membre est `#static`, une
-+         `#property`, atteint directement comme `#field`, son `#arity`, quels paramètres
-+         déclarent des `#defaults`, les noms des paramètres (`#parameters`, pour les arguments
-+         nommés) et s'il est `#vararg`. Les membres d'une value class portent des noms décorés
-+         contenant `-`, ce qui permet à la façade de les reconnaître et de les rejeter.
-+     entry #owner
-+       info
-+           le nom de la classe déclarante
-+     entry #jvmName
-+       info
-+           le nom du membre dans le fichier de classe
-+     entry #descriptor
-+       info
-+           le descripteur JVM du membre, `(Ljava/lang/String;)Z`
-+     entry #static
-+       info
-+           si le membre est statique (une fonction de premier niveau ou `@JvmStatic`)
-+     entry #property
-+       info
-+           si le membre est une propriété plutôt qu'une fonction
-+     entry #field
-+       info
-+           si la propriété est lue directement comme champ (`const`, `@JvmField`)
-+     entry #arity
-+       info
-+           le nombre de paramètres déclarés
-+     entry #defaults
-+       info
-+           pour chaque paramètre, s'il déclare une valeur par défaut
-+     entry #parameters
-+       info
-+           les noms des paramètres déclarés, dans l'ordre
-+     entry #vararg
-+       info
-+           si le dernier paramètre est un `vararg`
+@ 2 0 0 1ca46843c12329fd0e6a89556e24e1ff
++   entry .Facade
++     info
++         le moteur de macros derrière `Facade`
 
 @ 0 10 0 1822d52cd15d92fa0574b3e593bd886d
 +     hidden

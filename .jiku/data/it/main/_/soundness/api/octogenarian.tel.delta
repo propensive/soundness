@@ -347,6 +347,9 @@ jiku 2 language
 +       entry #timestamp   quando il ref si è spostato, in secondi dall'epoch
 +       entry #message   perché si è spostato, come lo ha registrato l'operazione
 
+@ 2 0 0 17e35377a2a720a41a7273e1ac214aab
++   entry .Reset   il namespace delle modalità di `reset`
+
 @ 0 8 0 19776e5192ed2fb112be2643cbbc8f92
 +     entry .Mode   ciò che `reset` sposta oltre a HEAD: `Soft`, `Mixed`, `Hard`, `Merge` o `Keep`
 +       detail

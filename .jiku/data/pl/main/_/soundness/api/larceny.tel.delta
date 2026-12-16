@@ -88,19 +88,48 @@ jiku 2 language
 
 % 0 1 0 0b31cb065de33655079d76ac040fa7ca
 
-@ 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+% 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+
+% 0 1 0 0a8178f38f3d06500a346c08ea923a92
 
 % 0 1 0 09cc706465767f5f1312e7322a4f54e6
 
+@ 1 0 0 09cc706465767f5f1312e7322a4f54e6
++           . map(_.message)
++         . assert(_.exists(_.contains("obsolete")))
+
 @ 0 2 0 0fcf16dfc9a65c71105cae710c8d4aa4
 
+% 0 1 0 02125690b11d560710feb200e65921bd
+
 @ 0 4 0 149c0338e57a343d006ed3ea44947ac4
++         Pozycje są brane ze źródła użytkownika nawet dla komunikatu diagnostycznego zgłoszonego
++         wewnątrz rozwinięcia inline lub makra: wtyczka bierze najwęższą pozycję w jednostce
++         kompilacji, która leży w obrębie miejsca wywołania, więc `#focus` to na przykład błędna
++         wstawka w interpolatorze, a nie cały literał.
+
+% 0 1 0 0eaeb4ac1b9c72b6134a6a2f95fac138
 
 % 0 1 0 12360c9c0148fa4705eae95e515d286a
 
 @ 0 5 0 00bf6d95de0322c60d6cd60d115356f7
++     entry .apply   `Diagnostic` z liczby porządkowej przyczyny, treści, fokusu, początku, przesunięcia i poziomu wagi
++         Postać, którą generuje wtyczka. Liczba porządkowa nowsza niż te, które zna
++         `Subcompiler.Diagnostic.Reason`, staje się `NoExplanation`, a poziom spoza znanego
++         zakresu staje się `Error`, tak aby komunikat diagnostyczny z nowszego kompilatora był
++         nadal przechwytywany, a nie po cichu pomijany.
++     entry .Importance   waga przechwyconego komunikatu diagnostycznego: `Info`, `Warning` lub `Error`
+
+% 1 1 0 17eff7b8b3fdf2ac05c732461d528496
 
 @ 0 5 0 1c6c4755dc7fe9aa067760b23cd61a7f
++           Wyliczenie, którego przypadki odzwierciedlają poziomy komunikatów diagnostycznych
++           kompilatora Scali i są nazwane tak jak przypadki `anthology.Compiler.Importance`.
++           Powtórzono je tutaj, ponieważ wtyczka nie zależy od niczego z Soundness.
++       entry .apply   waga dla poziomu komunikatu diagnostycznego kompilatora, przy czym nieznany poziom jest traktowany jako `Error`
++     entry .Reason   identyfikator kompilatora dla rodzaju komunikatu diagnostycznego, taki jak `TypeMismatch`
+
+% 1 1 0 1c27fbcdc2eabe4d114b01cfb4954f03
 
 @ 0 7 0 0c0beb7a519f87471011d7f9375e1e94
 +           Wyliczenie z jednym przypadkiem dla każdego `ErrorMessageID` kompilatora Scali 3, w tej
@@ -119,15 +148,42 @@ jiku 2 language
 
 % 0 1 0 16c0b404a7d26af80d6112a507e67420
 
-@ 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
+% 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
 
-@ 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+% 0 1 0 0b831f2572662b9907064a1383282edf
 
-@ 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+% 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+
+% 0 1 0 1d3078fc3612740011c697739689b491
+
+% 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
+
+@ 1 0 0 1325124b3afc2ca70063c3f620bd5dcc
++     entry .Id   ekstraktor dopasowujący `Diagnostic` po jego `Diagnostic.Reason`
++         `case Subcompiler.Diagnostic.Id(reason) =>` wiąże przyczynę błędu; dopasowuje się
++         zawsze. Wcześniej był to `CompileError.Id`, a jeszcze wcześniej osobny typ
++         `CompileErrorId`.
++     entry #reason   identyfikator kompilatora dla rodzaju komunikatu diagnostycznego, jako `Diagnostic.Reason`
++     entry #message   pełna treść komunikatu diagnostycznego, tak jak zapisał ją kompilator
++     entry #focus   tekst źródłowy obejmowany przez pozycję komunikatu diagnostycznego
++     entry #start   przesunięcie w pliku źródłowym, od którego zaczyna się zakres komunikatu diagnostycznego
++     entry #offset   odległość punktu komunikatu diagnostycznego od początku jego zakresu
++     entry #importance   czy komunikat diagnostyczny jest błędem, ostrzeżeniem czy informacją
++     entry #point   przesunięcie punktu komunikatu diagnostycznego w pliku źródłowym: `#start` plus `#offset`
++     entry #warning   czy komunikat diagnostyczny jest ostrzeżeniem
++     entry #error   czy komunikat diagnostyczny jest błędem
++   entry .compile   kompiluje źródło i zwraca jego komunikaty diagnostyczne jako wartości `Diagnostic`
 
 @ 0 14 0 10aef4cb595515c01e2c72abedecb228
 
+% 1 1 0 094352418e46a75e15b429e2ff02aa88
+
 @ 0 1 0 108af211bab083e21f28b75f16de80cc
++   entry .CustomReporter   reporter kompilatora, który zapisuje komunikaty diagnostyczne jako wartości `Diagnostic`
+
+% 1 1 0 0bddf6abf41a77811e020f9a2f5d3901
 
 % 1 1 0 02a2f799681a6c9808fd96975d2255e2
 

@@ -63,19 +63,42 @@ jiku 2 language
 
 % 0 1 0 0b31cb065de33655079d76ac040fa7ca
 
-@ 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+% 0 1 0 1d85224b68dbaa9d1b87563fc194c2e5
+
+% 0 1 0 0a8178f38f3d06500a346c08ea923a92
 
 % 0 1 0 09cc706465767f5f1312e7322a4f54e6
 
+@ 1 0 0 09cc706465767f5f1312e7322a4f54e6
++           . map(_.message)
++         . assert(_.exists(_.contains("obsolete")))
+
 @ 0 2 0 0fcf16dfc9a65c71105cae710c8d4aa4
 
+% 0 1 0 02125690b11d560710feb200e65921bd
+
 @ 0 4 0 149c0338e57a343d006ed3ea44947ac4
++         即使诊断信息是在内联或宏展开内部抛出的，位置也取自用户的源码：插件取编译单元中位于调用点之内的最窄位置，因此 `#focus` 会是（举例来说）插值器中出错的拼接，而不是整个字面量。
+
+% 0 1 0 0eaeb4ac1b9c72b6134a6a2f95fac138
 
 % 0 1 0 12360c9c0148fa4705eae95e515d286a
 
 @ 0 5 0 00bf6d95de0322c60d6cd60d115356f7
++     entry .apply   由原因序数、消息、焦点、起始位置、偏移量和严重级别构造的 `Diagnostic`
++         插件生成的形式。
++         比 `Subcompiler.Diagnostic.Reason` 所知更新的序数会变为 `NoExplanation`，超出已知范围的级别会变为 `Error`，因此来自更新编译器的诊断信息仍会被捕获，而不会被默默丢弃。
++     entry .Importance   所捕获诊断信息的严重程度：`Info`、`Warning` 或 `Error`
+
+% 1 1 0 17eff7b8b3fdf2ac05c732461d528496
 
 @ 0 5 0 1c6c4755dc7fe9aa067760b23cd61a7f
++           一个枚举，其情形与 Scala 编译器的诊断级别一一对应，命名与 `anthology.Compiler.Importance` 的情形相同。
++           之所以在这里重新声明，是因为插件不依赖 Soundness 的任何部分。
++       entry .apply   编译器诊断级别对应的重要程度，未知级别视为 `Error`
++     entry .Reason   编译器对诊断信息种类的标识符，例如 `TypeMismatch`
+
+% 1 1 0 1c27fbcdc2eabe4d114b01cfb4954f03
 
 @ 0 7 0 0c0beb7a519f87471011d7f9375e1e94
 +           一个枚举，为 Scala 3 编译器的每个 `ErrorMessageID` 各设一个情形，顺序相同，因此可以按种类而不是按消息措辞来匹配捕获的诊断信息：`TypeMismatch`、`NotAMember`、`MissingImplicitArgument`、`AmbiguousOverload`、`PatternMatchExhaustivity`、`MatchCaseUnreachable` 等。
@@ -90,15 +113,39 @@ jiku 2 language
 
 % 0 1 0 16c0b404a7d26af80d6112a507e67420
 
-@ 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
+% 0 1 0 01d017e488acbbfa02c41926c5d8e1ce
 
-@ 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+% 0 1 0 0b831f2572662b9907064a1383282edf
 
-@ 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+% 0 1 0 00f83b3ee8ab10c30d052c843663da9f
+
+% 0 1 0 1d3078fc3612740011c697739689b491
+
+% 0 1 0 0b7c49e9444af5eb02c175e8c733f49e
+
+% 0 1 0 1325124b3afc2ca70063c3f620bd5dcc
 
 @ 0 14 0 10aef4cb595515c01e2c72abedecb228
++     entry .Id   按 `Diagnostic.Reason` 匹配 `Diagnostic` 的提取器
++         `case Subcompiler.Diagnostic.Id(reason) =>` 绑定错误的原因；它总是匹配。
++         它以前是 `CompileError.Id`，再早之前是单独的类型 `CompileErrorId`。
++     entry #reason   编译器对诊断信息种类的标识符，类型为 `Diagnostic.Reason`
++     entry #message   诊断信息的完整文本，与编译器所写的一致
++     entry #focus   诊断信息的位置所覆盖的源码文本
++     entry #start   诊断信息的范围在源文件中起始处的偏移量
++     entry #offset   诊断信息的点距其范围起始处的距离
++     entry #importance   诊断信息是错误、警告还是提示信息
++     entry #point   诊断信息的点在源文件中的偏移量：`#start` 加上 `#offset`
++     entry #warning   诊断信息是否为警告
++     entry #error   诊断信息是否为错误
++   entry .compile   编译一份源码，并以 `Diagnostic` 的形式返回其诊断信息
+
+% 1 1 0 094352418e46a75e15b429e2ff02aa88
 
 @ 0 1 0 108af211bab083e21f28b75f16de80cc
++   entry .CustomReporter   把诊断信息记录为 `Diagnostic` 的编译器报告器
+
+% 1 1 0 0bddf6abf41a77811e020f9a2f5d3901
 
 % 1 1 0 02a2f799681a6c9808fd96975d2255e2
 

@@ -207,6 +207,7 @@ jiku 2 language
 +         adresu bez ośmiu grup, `Ipv6TooManyNonzeroGroups` dla adresu z `::` z więcej niż
 +         siedmioma, `Ipv6MultipleDoubleColons`, `Ipv6GroupWrongLength` dla grupy mającej więcej
 +         niż cztery cyfry oraz `Ipv6GroupNotHex`.
++     entry .quotable   zapisuje adres jako term, dla makr, które go budują
 +     entry .showable   przedstawia adres w najkrótszej postaci, z `::` w miejscu najdłuższego ciągu zer
 +         Każda grupa to małe cyfry szesnastkowe bez zer wiodących; najdłuższy ciąg dwóch lub
 +         więcej grup zerowych zwija się do `::`, więc `::1`, `8::` i `::` to pętla zwrotna, adres
