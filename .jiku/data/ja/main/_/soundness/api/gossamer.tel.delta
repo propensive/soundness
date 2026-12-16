@@ -1,0 +1,32 @@
+jiku 2 language
+
+@ 0 1 0 071e4a82030ddc44049226ad9fe76bc3
++   entry .Builder   `Writing` のための `Builder`
+
+% 1 1 0 1c2283477ddfb841066dea9d9aeb4bbd
+
+@ 0 4 0 02a2680277501d5915a2abc08142e4bf
++         追加した各 `Writing` のテキストを蓄積し、結果を読むときに全体の書記素の境界を計算し直す。そのため `#length` は、組み立てている間は書記素ではなく文字を数える。
++     entry #length   それまでに追加した文字の数
+
+@ 0 1 0 1fa3ead4612e5fc700333449cfa88c79
++   entry .Builder   バイトを蓄積する、`Ascii` のための `Builder`
+
+% 1 1 0 0c6919834431df0e072baf1856096c05
+
+@ 0 4 0 0576a8a18203bd2608539431a126f4d4
++         追加した `Char` はそれぞれ下位バイトに切り詰められ、追加した `Ascii` はそのバイトを加える。
++         `Ascii` の `Textual` のインスタンスは、組み立てるすべての操作でこれを使う。
++     entry #put   一文字をバイトとして追加する
++     entry #length   それまでに追加したバイトの数
+
+@ 0 10 0 00c58f8d1bd18f0a18060bf8b36d0d10
++           不透明型 `Ascii` のコンパニオンで、型とともに `gossamer` パッケージにエクスポートされる。
++       entry .apply   `Data` を、バイトを検査せずに `Ascii` として包む
++       entry .showable   `Ascii` を、そのバイトがエンコードするテキストとして表示する
++       entry .inspectable   `Ascii` を、テキストリテラルと同じように文字をエスケープした `ascii"…"` として検査用に表示する
++       entry .concatenable   `Ascii` の値に対する `left + right`
++       entry .bytes   基になるバイト。`Data` として
++       entry .textual   要素が `Byte` である、`Ascii` のための `Textual` インスタンス
++           `apply(text)` はテキストをシステムのコードページでエンコードし、`segment` と `concat` はバイトをコピーし、ビルダーは `Ascii.Builder` である。
++     entry .Grapheme   一つの書記素クラスタ。`gossamer.Grapheme` を参照

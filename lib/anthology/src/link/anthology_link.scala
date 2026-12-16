@@ -54,7 +54,7 @@ import parasite.*
 import prepositional.*
 import rudiments.*
 import serpentine.*
-import anthology.Toolchain.{Tool, Universe}
+import anthology.Toolchain.{Edge, Tool, Universe}
 import systems.javaBaseSystem
 
 object linkerOptions:
@@ -138,7 +138,7 @@ object sjsEdges:
         entryPoints: List[EntryPoint],
         out:         Path on Local )
       ( using Monitor, System, WorkingDirectory )
-      ( using Tactic[Link.Error], LinkEvent is Loggable )
+      ( using Tactic[Link.Error], Link.Event is Loggable )
     :   Deliverable =
 
       val (directory, classpath) = input.emission(node)
@@ -153,7 +153,7 @@ object sjsEdges:
       entryPoints: List[EntryPoint],
       out:         Path on Local,
       artifact:    (Path on Local) => (Path on Local) )
-  :   Path on Local logs LinkEvent raises Link.Error =
+  :   Path on Local logs Link.Event raises Link.Error =
 
     val entries: List[jnf.Path] =
       jnf.Paths.get(directory.encode.s).nn ::
@@ -168,11 +168,11 @@ object sjsEdges:
     object logger extends Logger:
       def log(level: Level, message: => String): Unit =
         if Universal.eq(level, Level.Error) || Universal.eq(level, Level.Warn)
-        then Log.warn(LinkEvent.Message(message.tt))
-        else if Universal.eq(level, Level.Info) then Log.info(LinkEvent.Message(message.tt))
-        else Log.fine(LinkEvent.Message(message.tt))
+        then Log.warn(Link.Event.Message(message.tt))
+        else if Universal.eq(level, Level.Info) then Log.info(Link.Event.Message(message.tt))
+        else Log.fine(Link.Event.Message(message.tt))
 
-      def trace(error: => Throwable): Unit = Log.warn(LinkEvent.Message(error.gist))
+      def trace(error: => Throwable): Unit = Log.warn(Link.Event.Message(error.gist))
 
     try
       val outPath = jnf.Paths.get(out.encode.s).nn

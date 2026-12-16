@@ -694,7 +694,7 @@ link, and the backend does not compile for Scala.js or Scala Native. `soundnessS
 opposite: no loop names the Vector API at all.
 
 A backend must be known where its loop is written, since it decides the code which is
-generated. A method which takes a `SimdBackend` as a `using` parameter cannot pass the choice
+generated. A method which takes a `Simd.Backend` as a `using` parameter cannot pass the choice
 on to a loop in its body.
 
 The backends give the same results, since both loops are compiled from the same lambda. Only

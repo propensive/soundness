@@ -8,10 +8,10 @@ detail
     _Facsimile_ reads and writes [PDF](https://en.wikipedia.org/wiki/PDF) documents without
     delegating to an external PDF library. A document's object syntax (COS), its
     cross-reference tables, its stream filters and its encryption are all implemented here,
-    and what a program sees is typed: pages and their geometry as `Page` values with boxes
+    and what a program sees is typed: pages and their geometry as `Pdf.Page` values with boxes
     in points, the text laid out on them as `Text` or positioned `TextRun`s, fonts as
-    `Pdf.Font`, the information dictionary as `Pdf.Info`, bookmarks as a tree of `Bookmark`s,
-    links and notes as `Annotation`s, and embedded files as `Pdf.Attachment`s.
+    `Pdf.Font`, the information dictionary as `Pdf.Info`, bookmarks as a tree of `Pdf.Bookmark`s,
+    links and notes as `Pdf.Annotation`s, and embedded files as `Pdf.Attachment`s.
 
     PDF has two layers. The outer layer is COS, a small object language of numbers, names,
     strings, arrays, dictionaries and streams, addressed by indirect references and indexed
@@ -26,8 +26,8 @@ detail
     cross-reference chain (and, for an encrypted file, checks the password), and the block
     runs with a contextual `Pdf`, reached through the package-level `pdf` accessor. The `Pdf`
     is a capability confined to the block by capture checking, as is anything which still
-    resolves through it (a `Page`, an `Attachment`, a `Spring` over a stream's payload), while
-    everything decoded — `Data`, `Cos` values, `Text`, `Pdf.Info`, `Pdf.Font`, `Bookmark`s —
+    resolves through it (a `Pdf.Page`, an `Attachment`, a `Stream.Source` over a stream's payload), while
+    everything decoded — `Data`, `Cos` values, `Text`, `Pdf.Info`, `Pdf.Font`, `Pdf.Bookmark`s —
     is pure and escapes freely:
 
     ```scala
@@ -72,7 +72,7 @@ detail
 
     The library has two source sets:
 
-    - `facsimile.core` — everything about a document in memory: `Pdf`, `Page`, `Cos`,
+    - `facsimile.core` — everything about a document in memory: `Pdf`, `Pdf.Page`, `Cos`,
       `Pdf.Operator`, `Pdf.Font`, `Print` and the standard fourteen fonts, the editing
       extensions and `winAnsi`. It compiles for the JVM and Scala Native (not Scala.js, since
       the encryption layer uses the JCE).
@@ -90,7 +90,7 @@ detail
     handle.
 
 refer facsimile.Pdf
-refer facsimile.Page
+refer facsimile.Pdf.Page
 refer facsimile.Cos
 refer facsimile.PdfFile
 refer facsimile.Print
@@ -140,7 +140,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
       chain to: opening it writably raises `Pdf.Error` with `WriteUnsupported`.
 
       Every method which may fail takes a `Tactic[Pdf.Error]`.
-  refer facsimile.Page
+  refer facsimile.Pdf.Page
   refer facsimile.Cos
   refer facsimile.PdfFile
   refer facsimile.pdf
@@ -246,7 +246,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
   entry .Font   a font as a page's resources declare it, with its widths and its decoding of codes
     detail
         A `Pdf.Font` is a pure, fully-materialized value — it outlives the scope — read from a
-        page's `/Font` resources by `Page#fonts`, keyed by the resource name a `SetFont`
+        page's `/Font` resources by `Pdf.Page#fonts`, keyed by the resource name a `SetFont`
         operator (`Tf`) refers to. It is an enum of the font subtypes of ISO 32000-2 §9:
         `Type1`, `MmType1`, `TrueType`, `Type3` (which also carries its `matrix`, the glyph
         space to text space transform) and `Type0` (a composite font, whose codes are two
@@ -270,7 +270,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
         a composite font), scaled through `/FontMatrix` for a Type 3 font, and fall back to
         the built-in metrics of the standard fourteen fonts when the font is one of them and
         declares none.
-    refer facsimile.Page
+    refer facsimile.Pdf.Page
     refer facsimile.TextRun
     entry .Standard   the standard fourteen fonts every PDF reader has, each with its PostScript name
       detail
@@ -300,7 +300,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
     entry #decode   a show-text operand as Unicode text, as well as the font allows
         Maps each code through `/ToUnicode`, `/Differences`, the base encoding and finally
         printable ASCII, in that order, and writes U+FFFD for a code none covers. This is
-        the decoding `Page#text` and `Page#runs` use.
+        the decoding `Pdf.Page#text` and `Pdf.Page#runs` use.
 
         ```scala
         import soundness.*
@@ -377,7 +377,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
   entry .Operator   a content-stream operator with typed operands
     detail
         A page's content stream is a sequence of operators (ISO 32000-2 §8–9, §14.6), which
-        `Page#operators` reads as a `List[Pdf.Operator]` and `setContents` and `appendPage`
+        `Pdf.Page#operators` reads as a `List[Pdf.Operator]` and `setContents` and `appendPage`
         write back from. Coordinates stay `Double`: they are user-space values, meaningful
         only under the current transformation matrix. Show-text operands stay encoded `Data`,
         since mapping them to text needs the font (`winAnsi` encodes text for a simple
@@ -479,7 +479,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
           operands rather than failing, as a `BX`/`EX` compatibility section requires. A
           *known* operator with malformed operands raises `Pdf.Error` with
           `MalformedOperator`.
-    refer facsimile.Page
+    refer facsimile.Pdf.Page
     refer facsimile.winAnsi
     entry .LineCap   the shape of a stroked line's ends: `Butt`, `Round` or `Square`
         The operand of `SetLineCap` (`J`), by ordinal: 0, 1 and 2 as the format numbers them.
@@ -492,7 +492,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
         `Fill`, `Stroke`, `FillStroke`, `Invisible`, `FillClip`, `StrokeClip`,
         `FillStrokeClip` and `Clip`, the operand of `SetRenderMode` (`Tr`) by ordinal, 0 to
         7. Text in `Invisible` mode — the usual way an OCR layer is placed over a scanned
-        page — is still extracted by `Page#text`.
+        page — is still extracted by `Pdf.Page#text`.
   entry .Rect   a rectangle in default user space, as four typesafe lengths in points
     detail
         A PDF point is exactly 1/72 inch, which is quantitative's `Points` unit, so a page
@@ -535,11 +535,11 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
   entry #page   the page at an ordinal position in the flattened page tree
       `pdf.page(Prim)` is the first page. The page tree is walked depth-first into reading
       order, accumulating the inheritable attributes — `/Resources`, `/MediaBox`, `/CropBox`
-      and `/Rotate` — so a `Page` answers for them whether they were set on the leaf or on an
+      and `/Rotate` — so a `Pdf.Page` answers for them whether they were set on the leaf or on an
       ancestor. A tree which cycles raises `Pdf.Error` with `CircularPageTree`, and an
       ordinal past the last page raises `MissingPage` with its one-based number.
 
-      The `Page` captures the document and cannot leave the scope; its boxes, text, fonts
+      The `Pdf.Page` captures the document and cannot leave the scope; its boxes, text, fonts
       and annotations can.
 
       ```scala
@@ -564,7 +564,7 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
         PdfFile(data).open():
           pdf.destinations(t"intro")
       ```
-  entry #bookmarks   the document outline as a tree of `Bookmark`s
+  entry #bookmarks   the document outline as a tree of `Pdf.Bookmark`s
       Walks the `/Outlines` tree through `/First` and `/Next`, materializing each item's
       title, its destination (from `/Dest`, or the `/D` of a `/GoTo` action, with a named
       destination looked up) and its children. A cycle in the sibling or child chain stops
@@ -631,8 +631,8 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
             case body: Cos.Body => pdf.payload(body).length
             case _              => 0
       ```
-  entry #spring   a stream's decoded bytes as a re-materializable `Spring` of chunks
-      Where `#payload` materializes a stream whole, `spring` returns a `Spring[Data]` whose
+  entry #spring   a stream's decoded bytes as a re-materializable `Stream.Source` of chunks
+      Where `#payload` materializes a stream whole, `spring` returns a `Stream.Source[Data]` whose
       every `apply()` mints a fresh pull endpoint reading the raw range in 64 KiB chunks and
       decoding through the same filter chain as a streaming pipeline (pneumatic's inflater
       and LZW decompressor, with the predictors and ASCII decoders gathered behind them),
@@ -675,109 +675,169 @@ entry .Pdf   an open PDF document: the scoped capability every read and edit res
         A destination is read from an explicit array, a dictionary wrapping one at `/D`, or a
         name or string looked up among the document's named destinations (consulted once, so a
         self-referential name cannot loop). `Pdf#destinations` gives the named ones;
-        `Annotation.Link` and `Bookmark` carry theirs; `addLink` and `setBookmarks` write them.
-    refer facsimile.Bookmark
-    refer facsimile.Annotation
+        `Pdf.Annotation.Link` and `Pdf.Bookmark` carry theirs; `addLink` and `setBookmarks` write them.
+    refer facsimile.Pdf.Bookmark
+    refer facsimile.Pdf.Annotation
     entry .page   the destination's page, as an ordinal, whichever case it is
         An extension on `Destination`, since every case declares a `page` field of its own.
 
-entry .Page   one page of the document, with its inherited attributes applied
-  detail
-      A `Page` is a leaf of the page tree, reached by `Pdf#page` at an ordinal position, with
-      the attributes the format lets a page inherit from its ancestors — `/Resources`,
-      `/MediaBox`, `/CropBox`, `/Rotate` — already resolved, a child's own entry winning over
-      an ancestor's. It resolves lazily through the document, so it captures the `Pdf` and
-      cannot outlive the scope; everything extracted from it — boxes, rotation, fonts, text,
-      annotations — is pure and portable.
+  entry .Annotation   a page annotation: a link, a note, a form widget, or any other subtype with its dictionary
+    detail
+        An enum of what a page's `/Annots` array holds (ISO 32000-2 §12.5), read by
+        `Pdf.Page#annotations`. Three subtypes are typed, and the remaining twenty-odd are kept as
+        `Other`; every case carries its rectangle in points and its raw dictionary as an
+        escape hatch.
 
-      ```scala
-      import soundness.*
-      import strategies.throwUnsafely
+        ```tabular
+        column  Case
+        column  Subtype
+        column  Carries
+        row  `Link(rect, destination, uri, dictionary)`  `/Link`  its target: a `Pdf.Destination` (from `/Dest`, or the `/D` of a `/GoTo` action, named destinations resolved), a `uri` (from a `/URI` action), or neither
+        row  `Note(rect, contents, open, dictionary)`  `/Text`, a sticky note  its `/Contents`, and whether it is shown `/Open`
+        row  `Widget(rect, fieldName, dictionary)`  `/Widget`, a form field's appearance  the field's `/T` name
+        row  `Other(subtype, rect, dictionary)`  any other `/Subtype`  the subtype, by name
+        ```
 
-      def geometry(data: Data): (Quantity[Points[1]], Quantity[Points[1]], Page.Rotation) =
-        PdfFile(data).open():
-          val page = pdf.page(Prim)
-          (page.width, page.height, page.rotation)
-      ```
+        ```scala
+        import soundness.*
+        import strategies.throwUnsafely
 
-      The boxes follow the format's defaults: a `/MediaBox` is required (on the page or an
-      ancestor); the crop box defaults to the media box; and the bleed, trim and art boxes,
-      which are not inheritable, default to the crop box. Every box is scaled by the page's
-      `/UserUnit`, so what is read is in points. `#width` and `#height` are the displayed
-      size: the crop box, with its axes exchanged when the page is turned a quarter either
-      way.
+        def links(data: Data): List[Text] =
+          PdfFile(data).open():
+            pdf.page(Prim).annotations.bind:
+              case Pdf.Annotation.Link(_, _, uri, _) => uri.lay(Nil)(List(_))
+              case _                             => Nil
+        ```
 
-      The editing extensions take a `Page` to say which page to change: `setContents`,
-      `setRotation`, `setBox`, `setPageEntry`, `addResource`, `useFont`, `setAnnotations`,
-      `addLink` and `removePage`.
-  refer facsimile.Pdf
-  refer facsimile.TextRun
-  refer facsimile.Annotation
-  entry .Rotation   how a page is turned for display: `None`, `Quarter`, `Half` or `ThreeQuarters`
-      The page's `/Rotate`, which the format gives in degrees clockwise as a multiple of 90,
-      normalized: `Quarter` is 90, `Half` 180, `ThreeQuarters` 270, and any value which is
-      not one of these (or no entry) is `None`. `setRotation` writes one back.
-  entry #index   the page's ordinal position in the flattened page sequence
-  entry #dictionary   the page's own dictionary, without inherited entries
-  entry #userUnit   the size of a user-space unit in multiples of 1/72 inch: `/UserUnit`, default 1
-      Not inheritable. Every box on the page is multiplied by it, so a page declaring
-      `/UserUnit 2` over a 300-point media box reads as 600 points wide.
-  entry #mediaBox   the media box, in points: the page's own or an inherited one
-      Raises `Pdf.Error` with `MissingEntry(MediaBox)` when neither the page nor any
-      ancestor declares one.
-  entry #cropBox   the crop box, defaulting to the media box
-  entry #bleedBox   the bleed box, defaulting to the crop box
-  entry #trimBox   the trim box, defaulting to the crop box
-  entry #artBox   the art box, defaulting to the crop box
-  entry #rotation   the page's rotation, its own or inherited
-  entry #width   the displayed width: the crop box's width, or its height when the page is quarter-turned
-  entry #height   the displayed height: the crop box's height, or its width when the page is quarter-turned
-  entry #fonts   the page's fonts, keyed by the resource name a `Tf` operator refers to
-      Reads the `/Font` dictionary of the page's resources (own or inherited) into
-      `Pdf.Font`s. A font dictionary which cannot be interpreted is left out rather than
-      failing, since fonts are consulted opportunistically during text extraction.
+        `addLink` writes a link annotation; `setAnnotations` replaces a page's annotations with
+        raw dictionaries.
+    refer facsimile.Pdf.Page
+    refer facsimile.Pdf.Destination
+    refer facsimile.addLink
+    entry .rect   the annotation's rectangle in points, whichever case it is
+        An extension on `Pdf.Annotation`, since every case has a `rect` field of its own.
+    entry .dictionary   the annotation's raw dictionary, whichever case it is
+        An extension on `Pdf.Annotation`.
 
-      ```scala
-      import soundness.*
-      import strategies.throwUnsafely
+  entry .Bookmark   one entry of the document outline, with its destination and children
+    detail
+        PDF's "outlines" are what every viewer presents as bookmarks. `Pdf#bookmarks` reads
+        the tree as a `List[Pdf.Bookmark]`, fully materialized, so it is a pure value which
+        escapes the scope; `setBookmarks` writes one back, rebuilding the whole
+        `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` linkage.
 
-      def baseFont(data: Data): Optional[Text] =
-        PdfFile(data).open():
-          pdf.page(Prim).fonts(t"F1").let(_.baseFont)
-      ```
-  entry #content   the page's content stream, decoded
-      The page's `/Contents` — one stream, or an array of streams which the format requires
-      to be treated as one — decoded through each stream's filters and concatenated with a
-      newline between, as bytes.
-  entry #operators   the content stream as typed `Pdf.Operator`s
-      Lexes `#content` and interprets each instruction, giving `Unrecognized` for an
-      operator the library does not know and raising `Pdf.Error` with `MalformedOperator`
-      for one it knows whose operands are wrong.
-  entry #runs   every show-text operation, decoded and positioned, as `TextRun`s
-      Runs the content stream's text state — fonts, sizes, matrices, spacing, rise, leading
-      — through `#operators` and gives each `ShowText`, `ShowTexts`, `NextLineShow` and
-      `NextLineShowSpaced` as a `TextRun` with its Unicode text, font, effective size,
-      baseline origin and advance, in points. For a reader which needs coordinates rather
-      than a paragraph.
-  entry #text   the page's plain text, in content order
-      Reconstructs the reading order from the positions of the glyphs: adjacent shows run
-      together, a gap along a baseline becomes a space, and a change of baseline becomes a
-      newline — the fidelity of `pdftotext -raw`. Text in an invisible render mode (an OCR
-      layer) is included.
+        ```scala
+        import soundness.*
 
-      ```scala
-      import soundness.*
-      import strategies.throwUnsafely
+        val outline = List
+          ( Pdf.Bookmark(t"Introduction", Pdf.Destination.Fit(Prim), Nil),
+            Pdf.Bookmark
+              ( t"Chapters", Unset,
+                List(Pdf.Bookmark(t"One", Pdf.Destination.Fit(Sec), Nil)) ) )
+        ```
+    refer facsimile.Pdf.Destination
+    refer facsimile.setBookmarks
+    entry #title   the bookmark's text
+    entry #destination   where it leads, or `Unset` for a heading which only groups its children
+    entry #children   the bookmarks nested beneath it
 
-      def firstPage(data: Data): Text =
-        PdfFile(data).open():
-          pdf.page(Prim).text
-      ```
-  entry #annotations   the page's annotations as typed `Annotation`s
-      Reads the page's `/Annots` array: a `/Link` with its destination (explicit, or through
-      a `/GoTo` action, or named) and URI, a `/Text` note with its contents, a `/Widget`
-      with its field name, and anything else as `Annotation.Other` with its subtype. Each
-      carries its rectangle in points and its raw dictionary.
+  entry .Page   one page of the document, with its inherited attributes applied
+    detail
+        A `Pdf.Page` is a leaf of the page tree, reached by `Pdf#page` at an ordinal position, with
+        the attributes the format lets a page inherit from its ancestors — `/Resources`,
+        `/MediaBox`, `/CropBox`, `/Rotate` — already resolved, a child's own entry winning over
+        an ancestor's. It resolves lazily through the document, so it captures the `Pdf` and
+        cannot outlive the scope; everything extracted from it — boxes, rotation, fonts, text,
+        annotations — is pure and portable.
+
+        ```scala
+        import soundness.*
+        import strategies.throwUnsafely
+
+        def geometry(data: Data): (Quantity[Points[1]], Quantity[Points[1]], Pdf.Page.Rotation) =
+          PdfFile(data).open():
+            val page = pdf.page(Prim)
+            (page.width, page.height, page.rotation)
+        ```
+
+        The boxes follow the format's defaults: a `/MediaBox` is required (on the page or an
+        ancestor); the crop box defaults to the media box; and the bleed, trim and art boxes,
+        which are not inheritable, default to the crop box. Every box is scaled by the page's
+        `/UserUnit`, so what is read is in points. `#width` and `#height` are the displayed
+        size: the crop box, with its axes exchanged when the page is turned a quarter either
+        way.
+
+        The editing extensions take a `Pdf.Page` to say which page to change: `setContents`,
+        `setRotation`, `setBox`, `setPageEntry`, `addResource`, `useFont`, `setAnnotations`,
+        `addLink` and `removePage`.
+    refer facsimile.Pdf
+    refer facsimile.TextRun
+    refer facsimile.Pdf.Annotation
+    entry .Rotation   how a page is turned for display: `None`, `Quarter`, `Half` or `ThreeQuarters`
+        The page's `/Rotate`, which the format gives in degrees clockwise as a multiple of 90,
+        normalized: `Quarter` is 90, `Half` 180, `ThreeQuarters` 270, and any value which is
+        not one of these (or no entry) is `None`. `setRotation` writes one back.
+    entry #index   the page's ordinal position in the flattened page sequence
+    entry #dictionary   the page's own dictionary, without inherited entries
+    entry #userUnit   the size of a user-space unit in multiples of 1/72 inch: `/UserUnit`, default 1
+        Not inheritable. Every box on the page is multiplied by it, so a page declaring
+        `/UserUnit 2` over a 300-point media box reads as 600 points wide.
+    entry #mediaBox   the media box, in points: the page's own or an inherited one
+        Raises `Pdf.Error` with `MissingEntry(MediaBox)` when neither the page nor any
+        ancestor declares one.
+    entry #cropBox   the crop box, defaulting to the media box
+    entry #bleedBox   the bleed box, defaulting to the crop box
+    entry #trimBox   the trim box, defaulting to the crop box
+    entry #artBox   the art box, defaulting to the crop box
+    entry #rotation   the page's rotation, its own or inherited
+    entry #width   the displayed width: the crop box's width, or its height when the page is quarter-turned
+    entry #height   the displayed height: the crop box's height, or its width when the page is quarter-turned
+    entry #fonts   the page's fonts, keyed by the resource name a `Tf` operator refers to
+        Reads the `/Font` dictionary of the page's resources (own or inherited) into
+        `Pdf.Font`s. A font dictionary which cannot be interpreted is left out rather than
+        failing, since fonts are consulted opportunistically during text extraction.
+
+        ```scala
+        import soundness.*
+        import strategies.throwUnsafely
+
+        def baseFont(data: Data): Optional[Text] =
+          PdfFile(data).open():
+            pdf.page(Prim).fonts(t"F1").let(_.baseFont)
+        ```
+    entry #content   the page's content stream, decoded
+        The page's `/Contents` — one stream, or an array of streams which the format requires
+        to be treated as one — decoded through each stream's filters and concatenated with a
+        newline between, as bytes.
+    entry #operators   the content stream as typed `Pdf.Operator`s
+        Lexes `#content` and interprets each instruction, giving `Unrecognized` for an
+        operator the library does not know and raising `Pdf.Error` with `MalformedOperator`
+        for one it knows whose operands are wrong.
+    entry #runs   every show-text operation, decoded and positioned, as `TextRun`s
+        Runs the content stream's text state — fonts, sizes, matrices, spacing, rise, leading
+        — through `#operators` and gives each `ShowText`, `ShowTexts`, `NextLineShow` and
+        `NextLineShowSpaced` as a `TextRun` with its Unicode text, font, effective size,
+        baseline origin and advance, in points. For a reader which needs coordinates rather
+        than a paragraph.
+    entry #text   the page's plain text, in content order
+        Reconstructs the reading order from the positions of the glyphs: adjacent shows run
+        together, a gap along a baseline becomes a space, and a change of baseline becomes a
+        newline — the fidelity of `pdftotext -raw`. Text in an invisible render mode (an OCR
+        layer) is included.
+
+        ```scala
+        import soundness.*
+        import strategies.throwUnsafely
+
+        def firstPage(data: Data): Text =
+          PdfFile(data).open():
+            pdf.page(Prim).text
+        ```
+    entry #annotations   the page's annotations as typed `Pdf.Annotation`s
+        Reads the page's `/Annots` array: a `/Link` with its destination (explicit, or through
+        a `/GoTo` action, or named) and URI, a `/Text` note with its contents, a `/Widget`
+        with its field name, and anything else as `Pdf.Annotation.Other` with its subtype. Each
+        carries its rectangle in points and its raw dictionary.
 
 entry .Cos   the COS object model: the values a PDF file is made of
   detail
@@ -839,69 +899,9 @@ entry .Cos   the COS object model: the values a PDF file is made of
       UTF-16BE with the mark.
   entry .elements   a `Sequence`'s elements, or `Unset`
 
-entry .Annotation   a page annotation: a link, a note, a form widget, or any other subtype with its dictionary
-  detail
-      An enum of what a page's `/Annots` array holds (ISO 32000-2 §12.5), read by
-      `Page#annotations`. Three subtypes are typed, and the remaining twenty-odd are kept as
-      `Other`; every case carries its rectangle in points and its raw dictionary as an
-      escape hatch.
-
-      ```tabular
-      column  Case
-      column  Subtype
-      column  Carries
-      row  `Link(rect, destination, uri, dictionary)`  `/Link`  its target: a `Pdf.Destination` (from `/Dest`, or the `/D` of a `/GoTo` action, named destinations resolved), a `uri` (from a `/URI` action), or neither
-      row  `Note(rect, contents, open, dictionary)`  `/Text`, a sticky note  its `/Contents`, and whether it is shown `/Open`
-      row  `Widget(rect, fieldName, dictionary)`  `/Widget`, a form field's appearance  the field's `/T` name
-      row  `Other(subtype, rect, dictionary)`  any other `/Subtype`  the subtype, by name
-      ```
-
-      ```scala
-      import soundness.*
-      import strategies.throwUnsafely
-
-      def links(data: Data): List[Text] =
-        PdfFile(data).open():
-          pdf.page(Prim).annotations.bind:
-            case Annotation.Link(_, _, uri, _) => uri.lay(Nil)(List(_))
-            case _                             => Nil
-      ```
-
-      `addLink` writes a link annotation; `setAnnotations` replaces a page's annotations with
-      raw dictionaries.
-  refer facsimile.Page
-  refer facsimile.Pdf.Destination
-  refer facsimile.addLink
-  entry .rect   the annotation's rectangle in points, whichever case it is
-      An extension on `Annotation`, since every case has a `rect` field of its own.
-  entry .dictionary   the annotation's raw dictionary, whichever case it is
-      An extension on `Annotation`.
-
-entry .Bookmark   one entry of the document outline, with its destination and children
-  detail
-      PDF's "outlines" are what every viewer presents as bookmarks. `Pdf#bookmarks` reads
-      the tree as a `List[Bookmark]`, fully materialized, so it is a pure value which
-      escapes the scope; `setBookmarks` writes one back, rebuilding the whole
-      `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` linkage.
-
-      ```scala
-      import soundness.*
-
-      val outline = List
-        ( Bookmark(t"Introduction", Pdf.Destination.Fit(Prim), Nil),
-          Bookmark
-            ( t"Chapters", Unset,
-              List(Bookmark(t"One", Pdf.Destination.Fit(Sec), Nil)) ) )
-      ```
-  refer facsimile.Pdf.Destination
-  refer facsimile.setBookmarks
-  entry #title   the bookmark's text
-  entry #destination   where it leads, or `Unset` for a heading which only groups its children
-  entry #children   the bookmarks nested beneath it
-
 entry .TextRun   one show-text operation, decoded and positioned in points
   detail
-      `Page#runs` gives one `TextRun` per `ShowText`, `ShowTexts`, `NextLineShow` or
+      `Pdf.Page#runs` gives one `TextRun` per `ShowText`, `ShowTexts`, `NextLineShow` or
       `NextLineShowSpaced` operator: its Unicode `#text`, the `#font` it renders in, the
       effective `#size` (the font size scaled by the text and transformation matrices), its
       baseline origin `#x` and `#y` in unrotated page space, and its advance `#width` — all
@@ -915,7 +915,7 @@ entry .TextRun   one show-text operation, decoded and positioned in points
         PdfFile(data).open():
           pdf.page(Prim).runs.filter(_.size > Quantity[Points[1]](18.0)).map(_.text)
       ```
-  refer facsimile.Page
+  refer facsimile.Pdf.Page
   entry #text   the run's text, decoded through its font
   entry #font   the `Pdf.Font` the run is set in
   entry #size   the effective font size, in points
@@ -1116,7 +1116,7 @@ entry .setContents   replaces a page's content with the given operators
 
 entry .setRotation   sets a page's rotation
     An extension on the write-granted handle. Writes the page's `/Rotate` as 0, 90, 180 or
-    270 for `Page.Rotation.None`, `Quarter`, `Half` and `ThreeQuarters`.
+    270 for `Pdf.Page.Rotation.None`, `Quarter`, `Half` and `ThreeQuarters`.
 
 entry .setBox   sets a page box, by name, to a rectangle in points
     An extension on the write-granted handle. `doc.setBox(page, t"CropBox", rect)` writes
@@ -1223,7 +1223,7 @@ entry .addLink   adds a link annotation over a rectangle, to a URI or an in-docu
         doc.addLink(doc.page(Prim), box, uri = t"https://soundness.dev/")
     ```
 
-entry .setBookmarks   replaces the document outline with a tree of `Bookmark`s
+entry .setBookmarks   replaces the document outline with a tree of `Pdf.Bookmark`s
     An extension on the write-granted handle. The tree is rebuilt as fresh objects with the
     full `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` linkage and each destination as
     an explicit array, and the catalog's `/Outlines` is pointed at the new root. The
@@ -1235,7 +1235,7 @@ entry .setBookmarks   replaces the document outline with a tree of `Bookmark`s
 
     def outline(path: Path on Linux): Unit =
       PdfFile(path).open(Read & Write): doc ?=>
-        doc.setBookmarks(List(Bookmark(t"Start", Pdf.Destination.Fit(Prim), Nil)))
+        doc.setBookmarks(List(Pdf.Bookmark(t"Start", Pdf.Destination.Fit(Prim), Nil)))
     ```
 
 entry .appendPage   appends a page of the given size, with optional content and resources, returning its reference
@@ -1398,7 +1398,7 @@ entry .PdfFile   an unopened PDF: a locator for a path or for bytes in memory, o
 
       def rotate(path: Path on Linux): Unit =
         PdfFile(path).open(Read & Write): doc ?=>
-          doc.setRotation(doc.page(Prim), Page.Rotation.Quarter)
+          doc.setRotation(doc.page(Prim), Pdf.Page.Rotation.Quarter)
       ```
 
       An encrypted document is opened by passing its `Password` as a flag, which needs a

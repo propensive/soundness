@@ -1,0 +1,68 @@
+jiku 2 language
+
+@ 0 24 0 1337f0311bd119cb18ac913c5e2ad86b
++   entry #randomize   sorteia um valor a partir de um `Random`
++   entry #apply   sorteia um valor a partir do `Random` contextual: `summon[Int is Randomizable]()`
++   entry #map   uma instância para outro tipo, transformando cada valor sorteado
++       `randomizable.map(lambda)` sorteia por esta instância e aplica o lambda; o resultado
++       captura ambos.
++   entry .long   sorteia um `Long` uniformemente aleatório
++   entry .byte   sorteia um `Byte`, os oito bits baixos de um `Long` aleatório
++   entry .short   sorteia um `Short`, os dezesseis bits baixos de um `Long` aleatório
++   entry .int   sorteia um `Int`, os trinta e dois bits baixos de um `Long` aleatório
++   entry .char   sorteia um `Char`, os dezesseis bits baixos de um `Long` aleatório
++       Qualquer unidade de código UTF-16, incluindo substitutos sem par e caracteres de controle.
++   entry .seed   sorteia uma `Seed` de sessenta e quatro bits, a partir de um `Long` aleatório
++   entry .boolean   sorteia um `Boolean`: `true` quando um `Long` aleatório é negativo
++   entry .list   sorteia uma `List` cujo tamanho vem do `Random.Size` no escopo
++   entry .set   sorteia um `Set` de até o `Random.Size` no escopo, com as duplicatas se fundindo
++   entry .frozenArray   sorteia um `Array[element]^{}` congelado com o tamanho dado pelo `Random.Size` no escopo
++       Precisa de uma `ClassTag` para o tipo do elemento, além de um `Random.Size`.
++   entry .double   sorteia um `Double` pela `Distribution` no escopo
++       Não há distribuição padrão: um `Double` não pode ser sorteado até que o código diga que
++       tipo de `Double` quer dizer, o que impede tratar um sorteio uniforme como se fosse normal.
++       Importe uma de `randomDistributions` ou declare uma `Gaussian`, `Gaussian.Polar`,
++       `Distribution.Uniform` ou `Gamma` como given.
++   entry .conjunction   a instância derivada de um produto: cada campo sorteado por vez do mesmo `Random`
++   entry .disjunction   a instância derivada de uma soma: uma variante escolhida uniformemente e depois sorteada do mesmo `Random`
+
+@ 0 4 0 160e2b9d68dcc6f800c9d374aa8b050e
++       Um trait de um único método: `#transform` sorteia um `Double` a partir de um `Random`.
++       Um `Double` aleatório precisa de uma no escopo (`Randomizable.double`). `Gaussian`,
++       `Gaussian.Polar`, `Distribution.Uniform` e `Gamma` são as formas embutidas, e
++       `randomDistributions` tem quatro givens prontos.
+
+% 0 1 0 1c8f2c5fc15a45a900a6bb992789f3f0
+
+@ 0 1 0 12fd35e9ab484ad20550174378aa9b84
++   entry .Uniform   a distribuição plana entre um início e um fim
+
+% 1 1 0 18127e80b72388240c7445562d2fbf95
+
+@ 0 5 0 06e4db6a8c11606e14bf9b47232682f7
++         Uma case class com `start` e `end`: todo valor do intervalo é igualmente provável.
++         `randomDistributions.uniformUnitIntervalDistribution` é o intervalo de 0 a 1, e
++         `uniformSymmetricUnitIntervalDistribution`, o intervalo de −1 a 1.
++     entry #start   a extremidade inferior do intervalo
++     entry #end   a extremidade superior do intervalo
+
+@ 0 3 0 16d625f5c7be4bff021e76a59d2f5afd
++       Uma case class com `mean` (padrão 0) e `std` (padrão 1), que sorteia dois valores
++       uniformes do intervalo unitário para cada amostra. `Gaussian.Polar` é a mesma distribuição
++       pelo método polar.
+
+@ 0 7 0 161058db5929c22605592953cca296ae
++   entry .Polar   a distribuição normal de uma média e um desvio padrão, pelo método polar
++     detail
++         Uma case class com `mean` (padrão 0) e `std` (padrão 1). O método polar de Marsaglia
++         sorteia pares de valores do intervalo unitário simétrico, rejeitando os que ficam fora
++         do círculo unitário, e assim evita a trigonometria da transformação de Box–Muller de
++         `Gaussian`.
++     entry #mean   a média da distribuição
++     entry #std   o desvio padrão da distribuição
+
+@ 0 3 0 0986fbb0e39f7d8100bdf1450291bc7d
++       Um `Double` aleatório precisa de uma `Distribution` no escopo. Estas cobrem os casos
++       comuns; qualquer `Gaussian`, `Gaussian.Polar`, `Distribution.Uniform` ou `Gamma` pode ser
++       declarada como given em vez delas. `import soundness.*` não importa givens, então cada
++       uma é importada por nome.

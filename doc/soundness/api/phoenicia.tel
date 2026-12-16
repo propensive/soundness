@@ -20,7 +20,7 @@ detail
 
     The upper layer is the **typographic request**. A `Typeface` is a family by its name, which
     is also its type (`Typeface["Inter"]` is a `Typeface of "Inter"`); a `Face` says how it is
-    to be set — a `Weight`, a `Slant`, a `Stretch`, positions on any further `Variation` axes,
+    to be set — a `Face.Weight`, a `Face.Slant`, a `Face.Stretch`, positions on any further `Face.Variation` axes,
     and the `Face.Feature`s to enable or disable — and nothing about where the font comes from.
     A `Typesettable` provision says how a `Medium` (the web, print, or any a renderer defines)
     obtains the typeface and which faces it can then set, as a `Font.Coverage`. A `Font` pairs a
@@ -63,8 +63,8 @@ detail
     declares and imports by name, since `import pkg.*` does not import givens.
 
     Everything is exported to the `soundness` umbrella: `Face`, `Font` (with `Font.Coverage`),
-    `Glyph`, `Medium`, `Opentype`, `Sfnt`, `Slant`, `Stretch`, `Truetype`, `Typeface`,
-    `Typesettable`, `Variation` and `Weight`.
+    `Glyph`, `Medium`, `Opentype`, `Sfnt`, `Face.Slant`, `Face.Stretch`, `Truetype`, `Typeface`,
+    `Typesettable`, `Face.Variation` and `Face.Weight`.
 
 refer phoenicia.Sfnt
 refer phoenicia.Truetype
@@ -392,8 +392,8 @@ entry .Sfnt   a font file as a value: the sfnt table container TrueType and Open
   entry #Os2Table   OS/2 and Windows metrics: weight and width classes, embedding rights, typographic metrics
     detail
         The `OS/2` table, read field by field at the offsets its version defines. The weight
-        class (1–1000, the scale `Weight` uses) and width class (1–9, which
-        `Stretch.widthClass` names) are what `Font.Coverage.of` records for a static font; the
+        class (1–1000, the scale `Face.Weight` uses) and width class (1–9, which
+        `Face.Stretch.widthClass` names) are what `Font.Coverage.of` records for a static font; the
         selection bits say whether the face is italic; the typographic ascender, descender and
         line gap, the Windows ascent and descent, the x-height and the cap height are what a
         PDF font descriptor needs. Fields which a table's version predates are `Unset`.
@@ -406,8 +406,8 @@ entry .Sfnt   a font file as a value: the sfnt table container TrueType and Open
         ```
     entry #offset   the table's offset within the file
     entry #version   the table's version, which decides which later fields are present
-    entry #weightClass   the weight on the 1–1000 scale; `Weight(weightClass)` is the `Weight`
-    entry #widthClass   the width class, 1 to 9; `Stretch.widthClass` names it
+    entry #weightClass   the weight on the 1–1000 scale; `Face.Weight(weightClass)` is the `Face.Weight`
+    entry #widthClass   the width class, 1 to 9; `Face.Stretch.widthClass` names it
     entry #fsType   the embedding-rights bits
     entry #familyClass   the IBM font class and subclass
     entry #selection   the `fsSelection` bits: italic, underscore, negative, outlined, strikeout, bold, …
@@ -638,7 +638,7 @@ entry .Typeface   a font family by its name, which is also its type: `Typeface["
       val inter = Typeface["Inter"]
       val heading = inter.bold.italic
       val figures = inter.face.enabling(Face.Feature.TabularNumerals)
-      val display = inter.face.varying(Variation.Axis.OpticalSize, 24.0)
+      val display = inter.face.varying(Face.Variation.Axis.OpticalSize, 24.0)
       ```
 
       The CSS generic families — `.SansSerif`, `.Serif`, `.Monospace`, `.Cursive`,
@@ -663,7 +663,7 @@ entry .Typeface   a font family by its name, which is also its type: `Typeface["
   entry #name   the family name, as text
   entry #Topic   the family name as a literal type: `"Inter"` for `Typeface["Inter"]`
   entry #face   the typeface's regular, upright face, from which the others are chosen
-      A `Face of Topic` at `Weight.Regular`, `Slant.Upright` and `Stretch.Normal`, with no
+      A `Face of Topic` at `Face.Weight.Regular`, `Face.Slant.Upright` and `Face.Stretch.Normal`, with no
       variations and no features, whose type records `Weights = 400`, `Slanting = "upright"`
       and `Enabled = Nothing`. `#regular` is the same face.
   entry #regular   the regular upright face; the same as `#face`
@@ -709,7 +709,7 @@ entry .Face   how a typeface is to be set: weight, slant, stretch, variation axe
       frame
         label A weight decided at runtime
         code
-            def weight: Weight = Weight(650)
+            def weight: Face.Weight = Face.Weight(650)
             val face = Typeface["Inter"].face.weighing(weight).italic.enabling(Face.Feature.OldstyleNumerals)
             // Face.Shape["Inter", Face.Runtime, "italic", "onum"]
       ##
@@ -729,10 +729,10 @@ entry .Face   how a typeface is to be set: weight, slant, stretch, variation axe
       member `Runtime`. A face shows as `Inter 700 italic`.
   refer phoenicia.Typeface
   refer phoenicia.Font
-  refer phoenicia.Weight
-  refer phoenicia.Slant
-  refer phoenicia.Stretch
-  refer phoenicia.Variation
+  refer phoenicia.Face.Weight
+  refer phoenicia.Face.Slant
+  refer phoenicia.Face.Stretch
+  refer phoenicia.Face.Variation
   entry .Runtime   the marker type for a part of a request decided at runtime
       A sealed trait used only as a type: `Weights = Face.Runtime` says the weight was computed
       rather than chosen by name, so the compile-time check leaves it to the runtime check.
@@ -745,7 +745,7 @@ entry .Face   how a typeface is to be set: weight, slant, stretch, variation axe
       from it is checked at runtime only.
   entry .showable   shows a face as its typeface, weight and slant: `Inter 700 italic`
       The slant is omitted when upright: `Inter 400`.
-  entry .inspectable   inspects a face as `Face("Inter", Weight(700), Slant.Italic)`
+  entry .inspectable   inspects a face as `Face("Inter", Face.Weight(700), Face.Slant.Italic)`
   entry .Feature   an OpenType layout feature by its four-character tag, which is also its type
     detail
         `Face.Feature.OldstyleNumerals` is a `Feature of "onum"`: the tag is the feature's
@@ -836,7 +836,7 @@ entry .Face   how a typeface is to be set: weight, slant, stretch, variation axe
   entry #condensed   the face at 75% of normal width
   entry #expanded   the face at 125% of normal width
   entry #varying   the face with a position on a further axis of a variable font
-      `varying(Variation.Axis.OpticalSize, 24.0)` adds a `Variation`. The registered weight,
+      `varying(Face.Variation.Axis.OpticalSize, 24.0)` adds a `Face.Variation`. The registered weight,
       width, italic and slant axes are set through the weight, stretch and slant instead, so a
       static and a variable font are asked for alike; `varying` is for optical size and a
       font's own axes. An axis the font lacks, or a value outside its range, is refused when
@@ -851,84 +851,84 @@ entry .Face   how a typeface is to be set: weight, slant, stretch, variation axe
       Disabling a feature the font lacks changes nothing, so it adds no requirement and the
       type is unchanged.
 
-entry .Weight   a weight on the 1–1000 scale CSS and OpenType share, with the usual names
-  detail
-      An opaque `Int` (`phoenicia.internal.Weight`, exported here). `Weight(value)` brings a
-      value outside the scale to its nearer end rather than rejecting it. The nine named
-      weights are `.Thin` (100), `.ExtraLight` (200), `.Light` (300), `.Regular` (400),
-      `.Medium` (500), `.Semibold` (600), `.Bold` (700), `.ExtraBold` (800) and `.Black`
-      (900). A `.Range` is an inclusive span, as a variable font's `wght` axis or a
-      `@font-face` declaration offers, made with `lower to upper` or `weight.range`.
-
-      ```scala
-      import soundness.*
-
-      val offered: Weight.Range = Weight.Light to Weight.Bold
-      offered.contains(Weight(650))
-      ```
-
-      Its companion's members are declared in `internal.Weight`, from which the type is
-      exported, and documented there.
-  refer phoenicia.Face
-  refer phoenicia.Font.Coverage
-
-entry .Slant   whether a face leans: upright, a true italic, or an oblique at an angle
-  detail
-      `Upright` and `Italic` are the two drawn faces; `Oblique(angle)` is a slanted upright at
-      an angle in degrees, leaning right when positive. For coverage, an oblique counts as
-      italic. A slant shows as `upright`, `italic` or `oblique 11.5°`.
-  entry .showable   shows a slant as `upright`, `italic` or `oblique 11.5°`
-  entry .inspectable   inspects a slant as `Slant.Upright`, `Slant.Italic` or `Slant.Oblique(11.5)`
-  entry #upright   whether the slant is `Upright`
-
-entry .Stretch   a face's width as a percentage of its normal width, from 50% to 200%
-  detail
-      An opaque `Double` (`phoenicia.internal.Stretch`, exported here), as CSS `font-stretch`
-      measures it. `Stretch(percentage)` clamps to 50–200. The nine named widths from
-      `.UltraCondensed` (50%) through `.Normal` (100%) to `.UltraExpanded` (200%) are the
-      ones the OS/2 table's `usWidthClass` numbers 1 to 9, which `.widthClass` maps. A
-      `.Range` is an inclusive span, as a variable font's `wdth` axis offers.
-
-      Its companion's members are declared in `internal.Stretch`, from which the type is
-      exported, and documented there.
-  refer phoenicia.Face
-
-entry .Variation   a position on one axis of a variable font
-  detail
-      `Variation(axis, value)` is what `Face#varying` adds to a face. The registered weight,
-      width, italic and slant axes are set through a face's `Weight`, `Stretch` and `Slant`,
-      so a `Variation` is for optical size and a font's own axes. A provision checks each
-      variation against the font's `fvar` ranges: an axis the font lacks is refused with
-      `Font.Error.Reason.UnknownAxis`, a value outside the range with `AxisOutOfRange`.
-
-      ```scala
-      import soundness.*
-
-      val display = Typeface["Inter"].face.varying(Variation.Axis.OpticalSize, 24.0)
-      ```
-  refer phoenicia.Face
-  refer phoenicia.Font.Coverage
-  entry .Axis   a variation axis by its four-character tag
+  entry .Weight   a weight on the 1–1000 scale CSS and OpenType share, with the usual names
     detail
-        An opaque `Text`. The five registered axes have names — `.Weight` (`wght`), `.Width`
-        (`wdth`), `.Italic` (`ital`), `.Slant` (`slnt`) and `.OpticalSize` (`opsz`) — and a
-        font's own axes are made from their tags with `Variation.Axis(tag)`.
-    entry .apply   an axis from its tag
-    entry .Weight   the `wght` axis
-    entry .Width   the `wdth` axis
-    entry .Italic   the `ital` axis
-    entry .Slant   the `slnt` axis
-    entry .OpticalSize   the `opsz` axis
-    entry .showable   shows an axis as its tag
-    entry .inspectable   inspects an axis as `Variation.Axis("opsz")`
-    entry .tag   the four-character tag
-  entry .Range   the values a font admits on one axis, from its `fvar` table
+        An opaque `Int` (`phoenicia.internal.Weight`, exported here). `Face.Weight(value)` brings a
+        value outside the scale to its nearer end rather than rejecting it. The nine named
+        weights are `.Thin` (100), `.ExtraLight` (200), `.Light` (300), `.Regular` (400),
+        `.Medium` (500), `.Semibold` (600), `.Bold` (700), `.ExtraBold` (800) and `.Black`
+        (900). A `.Range` is an inclusive span, as a variable font's `wght` axis or a
+        `@font-face` declaration offers, made with `lower to upper` or `weight.range`.
+
+        ```scala
+        import soundness.*
+
+        val offered: Face.Weight.Range = Face.Weight.Light to Face.Weight.Bold
+        offered.contains(Face.Weight(650))
+        ```
+
+        Its companion's members are declared in `internal.Weight`, from which the type is
+        exported, and documented there.
+    refer phoenicia.Face
+    refer phoenicia.Font.Coverage
+
+  entry .Slant   whether a face leans: upright, a true italic, or an oblique at an angle
+    detail
+        `Upright` and `Italic` are the two drawn faces; `Oblique(angle)` is a slanted upright at
+        an angle in degrees, leaning right when positive. For coverage, an oblique counts as
+        italic. A slant shows as `upright`, `italic` or `oblique 11.5°`.
+    entry .showable   shows a slant as `upright`, `italic` or `oblique 11.5°`
+    entry .inspectable   inspects a slant as `Face.Slant.Upright`, `Face.Slant.Italic` or `Face.Slant.Oblique(11.5)`
+    entry #upright   whether the slant is `Upright`
+
+  entry .Stretch   a face's width as a percentage of its normal width, from 50% to 200%
+    detail
+        An opaque `Double` (`phoenicia.internal.Stretch`, exported here), as CSS `font-stretch`
+        measures it. `Face.Stretch(percentage)` clamps to 50–200. The nine named widths from
+        `.UltraCondensed` (50%) through `.Normal` (100%) to `.UltraExpanded` (200%) are the
+        ones the OS/2 table's `usWidthClass` numbers 1 to 9, which `.widthClass` maps. A
+        `.Range` is an inclusive span, as a variable font's `wdth` axis offers.
+
+        Its companion's members are declared in `internal.Stretch`, from which the type is
+        exported, and documented there.
+    refer phoenicia.Face
+
+  entry .Variation   a position on one axis of a variable font
+    detail
+        `Face.Variation(axis, value)` is what `Face#varying` adds to a face. The registered weight,
+        width, italic and slant axes are set through a face's `Face.Weight`, `Face.Stretch` and `Face.Slant`,
+        so a `Face.Variation` is for optical size and a font's own axes. A provision checks each
+        variation against the font's `fvar` ranges: an axis the font lacks is refused with
+        `Font.Error.Reason.UnknownAxis`, a value outside the range with `AxisOutOfRange`.
+
+        ```scala
+        import soundness.*
+
+        val display = Typeface["Inter"].face.varying(Face.Variation.Axis.OpticalSize, 24.0)
+        ```
+    refer phoenicia.Face
+    refer phoenicia.Font.Coverage
+    entry .Axis   a variation axis by its four-character tag
+      detail
+          An opaque `Text`. The five registered axes have names — `.Weight` (`wght`), `.Width`
+          (`wdth`), `.Italic` (`ital`), `.Slant` (`slnt`) and `.OpticalSize` (`opsz`) — and a
+          font's own axes are made from their tags with `Face.Variation.Axis(tag)`.
+      entry .apply   an axis from its tag
+      entry .Weight   the `wght` axis
+      entry .Width   the `wdth` axis
+      entry .Italic   the `ital` axis
+      entry .Slant   the `slnt` axis
+      entry .OpticalSize   the `opsz` axis
+      entry .showable   shows an axis as its tag
+      entry .inspectable   inspects an axis as `Face.Variation.Axis("opsz")`
+      entry .tag   the four-character tag
+    entry .Range   the values a font admits on one axis, from its `fvar` table
+      entry #axis   the axis
+      entry #lower   the smallest admitted value
+      entry #upper   the largest admitted value
+      entry #contains   whether a value lies within the range
     entry #axis   the axis
-    entry #lower   the smallest admitted value
-    entry #upper   the largest admitted value
-    entry #contains   whether a value lies within the range
-  entry #axis   the axis
-  entry #value   the position on it
+    entry #value   the position on it
 
 entry .Medium   a medium in which text is set: the web, print, or any a renderer defines
   detail
@@ -1157,7 +1157,7 @@ entry .Font   a face paired with the provision for its typeface in a medium: wha
         Font.Coverage.of(file).complaint(Typeface["Inter"].bold.italic)    // Unset
         Font.Coverage.of(file).complaint(Typeface["Inter"].light)          // UncoveredWeight("Inter", 300)
 
-        val declared: Font.Coverage = Font.Coverage(weights = Weight.Light to Weight.Bold, italic = true)
+        val declared: Font.Coverage = Font.Coverage(weights = Face.Weight.Light to Face.Weight.Bold, italic = true)
         ```
     refer phoenicia.Typesettable
     refer phoenicia.Face
@@ -1170,7 +1170,7 @@ entry .Font   a face paired with the provision for its typeface in a medium: wha
           ```scala
           import soundness.*
 
-          val boldItalic = Font.Coverage.Entry(Weight.Bold.range, false, true, Stretch.Normal.range, Nil, Nil)
+          val boldItalic = Font.Coverage.Entry(Face.Weight.Bold.range, false, true, Face.Stretch.Normal.range, Nil, Nil)
           ```
       entry #weights   the span of weights
       entry #upright   whether an upright face is offered
@@ -1190,7 +1190,7 @@ entry .Font   a face paired with the provision for its typeface in a medium: wha
     entry .of   a font file's coverage, read from its tables
         From a variable font's `fvar`: the `wght` axis as the weight span, `wdth` as the width
         span, an `ital` or `slnt` axis as offering both postures, and every axis as a
-        `Variation.Range`. From a static font: the `OS/2` weight and width classes as single
+        `Face.Variation.Range`. From a static font: the `OS/2` weight and width classes as single
         weights and widths. The italic bits of `OS/2` and a nonzero `post` italic angle make the entry
         italic. The features are `Sfnt#features`. A file whose tables cannot be read has
         `Unknown` coverage, which admits everything, rather than refusing faces it may well
@@ -1223,25 +1223,25 @@ entry .Font   a face paired with the provision for its typeface in a medium: wha
       needs no static check, or has a face whose request is not in its type, may call this
       directly.
   entry .showable   shows a font as its face: `Inter 700 italic`
-  entry .inspectable   inspects a font as `Font(Face("Inter", Weight(700), Slant.Italic))`
+  entry .inspectable   inspects a font as `Font(Face("Inter", Face.Weight(700), Face.Slant.Italic))`
   entry #face   the face
   entry #provision   the provision which makes the typeface available in the medium
   entry #typeface   the face's typeface
 
-entry .internal   the opaque types `Glyph`, `Weight` and `Stretch`, and the macro behind `Font(…)`
+entry .internal   the opaque types `Glyph`, `Face.Weight` and `Face.Stretch`, and the macro behind `Font(…)`
   hidden
   detail
       Not for direct use. `Glyph`, `Weight` and `Stretch` are declared here as opaque types,
-      with their companions, and exported to the `phoenicia` package, where their pages are;
-      the object exists so that the opaque types and the `Font` macro have a stable home.
+      with their companions; `Glyph` is exported to the `phoenicia` package, and `Weight` and
+      `Stretch` to `Face`, where their pages are. The object exists so that the opaque types
+      and the `Font` macro have a stable home.
   entry .Glyph   a glyph of one font; see `phoenicia.Glyph`
     detail
         The companion of the opaque type `Glyph`, exported with it to the `phoenicia` package.
     entry .apply   `Glyph(font, id)`: wraps a glyph id as a glyph of that font
-  entry .Weight   a weight on the 1–1000 scale; see `phoenicia.Weight`
+  entry .Weight   a weight on the 1–1000 scale; see `phoenicia.Face.Weight`
     detail
-        The companion of the opaque type `Weight`, exported with it to the `phoenicia`
-        package.
+        The companion of the opaque type `Weight`, exported with it to `Face`.
     entry .apply   a weight from an integer, clamped to 1–1000
     entry .Thin   weight 100
     entry .ExtraLight   weight 200
@@ -1257,14 +1257,13 @@ entry .internal   the opaque types `Glyph`, `Weight` and `Stretch`, and the macr
       entry #upper   the heaviest weight in the span
       entry #contains   whether a weight lies within the span
     entry .showable   shows a weight as its number: `700`
-    entry .inspectable   inspects a weight as `Weight(700)`
+    entry .inspectable   inspects a weight as `Face.Weight(700)`
     entry .value   the weight as an integer
     entry .to   `lower to upper`: the inclusive range between two weights
     entry .range   the range of this weight alone
-  entry .Stretch   a width as a percentage; see `phoenicia.Stretch`
+  entry .Stretch   a width as a percentage; see `phoenicia.Face.Stretch`
     detail
-        The companion of the opaque type `Stretch`, exported with it to the `phoenicia`
-        package.
+        The companion of the opaque type `Stretch`, exported with it to `Face`.
     entry .apply   a stretch from a percentage, clamped to 50–200
     entry .UltraCondensed   50%
     entry .ExtraCondensed   62.5%
@@ -1281,7 +1280,7 @@ entry .internal   the opaque types `Glyph`, `Weight` and `Stretch`, and the macr
       entry #upper   the widest stretch in the span
       entry #contains   whether a stretch lies within the span
     entry .showable   shows a stretch as a percentage: `100.0%`
-    entry .inspectable   inspects a stretch as `Stretch(100.0)`
+    entry .inspectable   inspects a stretch as `Face.Stretch(100.0)`
     entry .percentage   the stretch as a percentage of normal width
     entry .to   `lower to upper`: the inclusive range between two stretches
     entry .range   the range of this stretch alone

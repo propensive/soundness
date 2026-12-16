@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 11d6892e02710a2a1eb102ad4ab6ae77
++ column  Distribution
++ column  Paramètres
++ column  Tire selon
++ row  `Gaussian`  `mean`, par défaut `0.0`, et `std`, par défaut `1.0`  une [loi normale](https://en.wikipedia.org/wiki/Normal_distribution)
++ row  `Distribution.Uniform`  `start` et `end`  un intervalle uniforme
++ row  `Gamma`  `shape` et `scale`  une [loi gamma](https://en.wikipedia.org/wiki/Gamma_distribution)

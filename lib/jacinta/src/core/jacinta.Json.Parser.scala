@@ -155,7 +155,7 @@ private[jacinta] object Parser:
 
   private[jacinta] def borrow(): Parser^ = Universal.cast[Parser^](pool.get.nn)
 
-  def parse(source: Data, mode: NumberMode, tuning: Json.Tuning): Raw raises Parse.Error =
+  def parse(source: Data, mode: Json.NumberMode, tuning: Json.Tuning): Raw raises Parse.Error =
     val parser = borrow()
     parser.tracking = false
     parser.resetData(source)
@@ -164,7 +164,7 @@ private[jacinta] object Parser:
     parser.simd = tuning == Json.Tuning.Simd
     parser.parse()
 
-  def parse(source: Data, holes: Boolean, mode: NumberMode, tuning: Json.Tuning)
+  def parse(source: Data, holes: Boolean, mode: Json.NumberMode, tuning: Json.Tuning)
   :   Raw raises Parse.Error =
 
     val parser = borrow()
@@ -175,7 +175,7 @@ private[jacinta] object Parser:
     parser.simd = tuning == Json.Tuning.Simd
     parser.parse()
 
-  def parse(consume input: Iterator[Data]^, mode: NumberMode, tuning: Json.Tuning)
+  def parse(consume input: Iterator[Data]^, mode: Json.NumberMode, tuning: Json.Tuning)
     ( using Tactic[Parse.Error] )
   :   Raw =
 
@@ -187,7 +187,8 @@ private[jacinta] object Parser:
     parser.simd = tuning == Json.Tuning.Simd
     parser.parse()
 
-  def parse(consume input: Iterator[Data]^, holes: Boolean, mode: NumberMode, tuning: Json.Tuning)
+  def parse
+    ( consume input: Iterator[Data]^, holes: Boolean, mode: Json.NumberMode, tuning: Json.Tuning )
     ( using Tactic[Parse.Error] )
   :   Raw =
 
@@ -199,7 +200,7 @@ private[jacinta] object Parser:
     parser.simd = tuning == Json.Tuning.Simd
     parser.parse()
 
-  def parseTracked(source: Data, mode: NumberMode, tuning: Json.Tuning)
+  def parseTracked(source: Data, mode: Json.NumberMode, tuning: Json.Tuning)
   :   (Json.Ast, Json.PositionIndex) raises Parse.Error =
 
     val parser = borrow()
@@ -211,7 +212,7 @@ private[jacinta] object Parser:
     val raw = parser.parse()
     (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
 
-  def parseTracked(consume input: Iterator[Data]^, mode: NumberMode, tuning: Json.Tuning)
+  def parseTracked(consume input: Iterator[Data]^, mode: Json.NumberMode, tuning: Json.Tuning)
   ( using Tactic[Parse.Error] )
   :   (Json.Ast, Json.PositionIndex) =
 
@@ -224,7 +225,7 @@ private[jacinta] object Parser:
     val raw = parser.parse()
     (Universal.cast[Json.Ast](raw), Json.PositionIndex(parser.rootIndex.nn))
 
-  def parse(consume input: (Stream[Data] over Credit)^, mode: NumberMode, tuning: Json.Tuning)
+  def parse(consume input: (Stream[Data] over Credit)^, mode: Json.NumberMode, tuning: Json.Tuning)
     ( using Tactic[Parse.Error] )
   :   Raw =
 
@@ -239,7 +240,7 @@ private[jacinta] object Parser:
     parser.parse()
 
   def parseTracked
-    ( consume input: (Stream[Data] over Credit)^, mode: NumberMode, tuning: Json.Tuning )
+    ( consume input: (Stream[Data] over Credit)^, mode: Json.NumberMode, tuning: Json.Tuning )
   ( using Tactic[Parse.Error] )
   :   (Json.Ast, Json.PositionIndex) =
 
@@ -279,8 +280,8 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
   protected[jacinta] var tracking: Boolean = false
 
   // Storage shape `parseNumber` uses for each parsed JSON number. See
-  // `NumberMode` for semantics. Reset before each `parse()` call.
-  protected[jacinta] var numberMode: NumberMode = NumberMode.Full
+  // `Json.NumberMode` for semantics. Reset before each `parse()` call.
+  protected[jacinta] var numberMode: Json.NumberMode = Json.NumberMode.Full
 
   // Whether a string which runs on beyond `VectorAfter` bytes is handed to a vector search:
   // `Json.Tuning.Simd`. Set before each parse.
@@ -1236,7 +1237,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
     //   - Double : same drop-on-overflow behavior as `Bcd`; the construction
     //              site then derives a `Double` from the truncated nibbles.
     inline def fallback(extraNibble: Int): Unit =
-      if bcdOnly || numberMode == NumberMode.Full then
+      if bcdOnly || numberMode == Json.NumberMode.Full then
         val b = new Bcd.Builder
         b.seedFromLong(content, nibbles)
         b.add(extraNibble)
@@ -1372,7 +1373,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
         // frozen: Bcd is opaque over a post-finish-immutable array
         Universal.cast[Bcd](bcdBuilder.finish(negative))
     else if bcdValid then
-      if numberMode == NumberMode.Bcd then
+      if numberMode == Json.NumberMode.Bcd then
         // BCD mode: skip the decode loop and hand back the raw in-Long BCD
         // accumulator. Sign and numeric value aren't recoverable from this
         // Long — consumers under this mode treat it as opaque.
@@ -1407,7 +1408,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
 
         if !floating then
           val signed: Long = if negative then -mantissa else mantissa
-          if numberMode == NumberMode.Double then signed.toDouble else signed
+          if numberMode == Json.NumberMode.Double then signed.toDouble else signed
         else
           val totalExp = expSign * explicitExp - decimalDigits
 
@@ -1423,7 +1424,7 @@ extends caps.ExclusiveCapability, caps.Stateful, Cursor.Snapshot[Data, Byte]:
           if negative then -mag else mag
     else
       // High-precision path: hand back the `Bcd` directly. Reached only in
-      // `NumberMode.Full`; `Bcd` and `Double` modes leave `bcdValid` true
+      // `Json.NumberMode.Full`; `Bcd` and `Double` modes leave `bcdValid` true
       // and truncate on overflow rather than allocating a `Bcd.Builder`.
       // frozen: Bcd is opaque over a post-finish-immutable array
       Universal.cast[Bcd](bcdBuilder.finish(negative))

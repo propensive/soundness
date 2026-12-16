@@ -294,7 +294,11 @@ private[octogenarian] object Sequencer:
   // ───────────────────────────────────────────── Merge ────────────────────────────────────────
 
   def merge
-    ( context: Context, revision: Text, ff: FastForward, message: Optional[Text], sign: Boolean )
+    ( context:  Context,
+      revision: Text,
+      ff:       Git.FastForward,
+      message:  Optional[Text],
+      sign:     Boolean )
     ( using Tactic[Git.Error], Tactic[Io.Error] )
   :   Git.Merge.Outcome =
 
@@ -314,14 +318,14 @@ private[octogenarian] object Sequencer:
       else t"commit '$revision'"
 
     if Revwalk.isAncestor(context.objects, theirs, ours) then Git.Merge.Outcome.UpToDate
-    else if ff != FastForward.Never && Revwalk.isAncestor(context.objects, ours, theirs) then
+    else if ff != Git.FastForward.Never && Revwalk.isAncestor(context.objects, ours, theirs) then
       val from = treeOf(context, ours)
       val to = treeOf(context, theirs)
       ensureUnmodified(context, from, to)
       checkoutTree(context, from, to)
       advance(context, ours, theirs, t"merge $revision: Fast-forward")
       Git.Merge.Outcome.FastForwarded(theirs)
-    else if ff == FastForward.Only then
+    else if ff == Git.FastForward.Only then
       abort(Git.Error(Reason.NotFastForward))
     else
       val base = Revwalk.mergeBase(context.objects, ours, theirs)
@@ -335,7 +339,7 @@ private[octogenarian] object Sequencer:
 
       if conflicts != Nil then
         writeState(context, t"MERGE_HEAD", t"${theirs.text}\n")
-        writeState(context, t"MERGE_MODE", if ff == FastForward.Never then t"no-ff" else t"")
+        writeState(context, t"MERGE_MODE", if ff == Git.FastForward.Never then t"no-ff" else t"")
 
         val conflictText = conflicts.map(conflictLine(_)).join
         writeState(context, t"MERGE_MSG", t"$text\n\n# Conflicts:\n$conflictText")

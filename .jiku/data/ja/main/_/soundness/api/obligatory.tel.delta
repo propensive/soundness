@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 8 0 02ef0bc855e58cb70920dc9d099b467d
++     - `obligatory.core` — フレーミングの型クラス `Framable`、`frames` 拡張メソッド、フレーマー `CarriageReturn`、`Linefeed`、`CrLf`、`ContentLength`、`LengthPrefix`、`Framing.Error`、`@rpc` と `@bare` のアノテーション、`Rpc.Error`。JVM、Scala.js、Scala Native 向けにコンパイルされる。
++     - `obligatory.json` — `JsonRpc`、`remote`、`Sse`。`telekinesis` と `jacinta.http` を通じて HTTP に到達するので、JVM のみ。
++     - `obligatory.grpc` — `telekinesis` の HTTP/2 クライアントと `locomotion` の Protocol Buffers の上にある `Grpc` と `Grpc.Sessional`。JVM のみ。
+
+% 0 1 0 13467cdd4a9c9ec918280179aea964cb
+
+@ 0 16 0 1cde21e94b74f20c158b7bb500bc29b7
++         チャンネルはブロックの新しいケイパビリティである。それ、あるいはそれをキャプチャするものをブロックから返すと、キャプチャ検査器に拒まれる。
++     entry .sessional   `Grpc.Endpoint` をスコープ付きのチャンネルのセッションの対象にする given
++         `Connectable` で `Showable` なあらゆるエンドポイントの型に対する、暗黙のスコープにある `Grpc.Sessional[endpoint]` である。
++         スコープに `Monitor`、`Probate`、`Tactic[Async.Error]`、`Tactic[Socket.Error]`、`Socket.Event is Loggable` が必要であり、接続のリーダーとライターのデーモンがそれらのもとで動くので、それらをキャプチャする。
++     entry #endpoint   接続先の HTTP/2 エンドポイント
++     entry #defaults   チャンネル上のすべての呼び出しとともに送られるメタデータ
++   entry .remote   `Grpc.remote[Interface](channel, service)`：チャンネル上の型付きのクライアントスタブ
++       `Interface` をその `@rpc` メソッドから実装するオブジェクトを作るマクロであり、各メソッドはちょうど一つのリクエストメッセージを取らなければならない。
++       値を返すメソッドは `Channel#unary` の呼び出しを行い、`Chain[Response]` を返すメソッドは `Channel#serverStreaming` の呼び出しを行う。
++       それぞれの `:path` は、与えられた完全修飾の proto サービス名とメソッド自身の名前からなる `/service/method` なので、`Grpc.remote[Echo](channel, t"echo.Echo")` は `call` を `/echo.Echo/call` に送る。
+
+@ 0 10 0 10f801213ed66f4d10941525bc4f2100
++   entry .Sessional   `Grpc.Endpoint` に対してスコープ付きの `Grpc.Channel` を貸し出す `Sessional` インスタンス
++     detail
++         `Grpc.Sessional[endpoint]` は `Grpc.Endpoint.sessional` の背後にあるクラスであり、その `Self` は `Grpc.Endpoint[endpoint]`、`Result` は新しい `Grpc.Channel^` である。
++         `session(target)` は `Http2.EndpointSessional` を通してエンドポイントの HTTP/2 接続を開き、ハンドシェイクを完了し、その上のチャンネルをブロックに貸し出し、ブロックが終わると接続とそのリーダーとライターのデーモンを破棄する。これは、パークしたデーモンが囲む `supervise` スコープの終わりまで接続を開いたままにする `Grpc.Channel.apply` とは異なる。
++         無名のインスタンスは推論された `Result` のケイパビリティの型を新しくしてしまうので、無名の given ではなく名前付きのクラスになっている。
+
+@ 0 12 0 17b475e48352266502ebbb5e018b080b
++         これは `Monitor`、`Probate`、`Tactic[Async.Error]`、`Tactic[Socket.Error]`、`Socket.Event is Loggable` とともに構築され、`Grpc.Endpoint.sessional` はそのすべてをスコープから取る。
++         ユーザーは `Grpc.Endpoint(endpoint).session: channel ?=> …` と書き、このクラスを名指すことはない。
++     refer obligatory.Grpc
++     entry #Self   対象の型 `Grpc.Endpoint[endpoint]`
++     entry #Result   貸し出される値。ブロックから逃げてはならない新しい `Grpc.Channel^`
++     entry #session   接続を開き、ブロックにチャンネルを貸し出し、その後で閉じる
++         `session(target)(lambda)`：ブロックは `Grpc.Channel^` をコンテキスト値として受け取るので、その中での呼び出しは `channel.unary[…](…)` であり、`channel` はブロックが名付けるコンテキストパラメーターである。
++         接続できない場合は、インスタンスがキャプチャした戦術を通して `Socket.Error` または `Async.Error` が発生する。

@@ -55,7 +55,7 @@ import rudiments.sortingAlgorithms.timsort
 // contributes only what the tree cannot know. Styling in descriptions is stripped with
 // `.plain` for now; a Teletype-to-roff font mapping can follow.
 extension (help: Help)
-  def roff(using manual: Manual = Manual()): Roff =
+  def roff(using manual: Manpages.Manual = Manpages.Manual()): Roff =
     def plain(value: Text | Teletype): Text = value.absolve match
       case text: Text         => text
       case teletype: Teletype => teletype.plain
@@ -213,7 +213,7 @@ extension (help: Help)
 
     val seeAlsoBlocks: List[Block] =
       // Named methods, not lambdas, for the `wildApprox` reason noted above.
-      def cite(reference: Manual.Reference, first: Boolean): List[Inline] =
+      def cite(reference: Manpages.Manual.Reference, first: Boolean): List[Inline] =
         val separator: List[Inline] = if first then Nil else List(Inline.Plain(t", "))
         separator + List(Inline.bold(reference.name), Inline.Plain(t"(${reference.section})"))
 

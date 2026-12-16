@@ -1,0 +1,179 @@
+jiku 2 language
+
+@ 0 8 0 13ad106bd61f186d09c6708d00f3e519
++     Ci sono due strade dal testo a un valore. Il **decodificatore di righe** costruisce un `Dsv`
++     per ogni riga e lo decodifica con un `Decodable in Dsv`, che ogni tipo prodotto deriva; sotto
++     una strategia cumulativa segnala ogni cella errata, ciascuna con il focus su un `Sheet.Cell`. Il
++     **parser diretto** legge un tipo che ha un `Dsv.Parsable` direttamente dal buffer di riga
++     riutilizzabile del parser, senza costruire alcun `Dsv`, ed è la via veloce per i file
++     grandi. Le modalità di `codecs` (`codecs.direct`, `codecs.derived`, `codecs.strict`)
++     scelgono tra le due come fanno per ogni altro formato. Un file troppo grande per essere
++     tenuto in memoria si legge con `rows` o `rowsOf` su uno stream di caratteri, che produce una
++     riga alla volta.
+
+@ 0 4 0 19d65b86ad7b5f9e1c1ec03417937b2c
++       I decodificatori di cella primitivi non si interrompono su una cella errata: sollevano un
++       `Dsv.Error` e proseguono con un valore segnaposto, così che quando una riga si decodifica
++       in un prodotto sotto una strategia cumulativa (`Validate[…, Sheet.Cell]`) venga segnalata ogni
++       cella malformata o mancante, ciascuna con il focus sul `Sheet.Cell` della sua colonna, anziché
++       soltanto la prima.
+
+% 0 1 0 15d95f305756d2db055618a7d945de9b
+
+@ 0 22 0 1aafbc3d47bf649a1a49c97f438be3a6
++   entry .encoder   scrive qualsiasi tipo che sia `Encodable in Text` come riga di una sola cella
++   entry .int   decodifica la prima cella di una riga come `Int`, sollevando `Dsv.Error` e proseguendo se non ci riesce
++       Come ogni decodificatore di cella primitivo: una cella mancante solleva
++       `Dsv.Error.Reason.Absent` e una non analizzabile `Dsv.Error.Reason.Unparseable(cell,
++       t"Int")`, ciascuna attraverso `raise`, così che una strategia cumulativa raccolga l'errore
++       e la decodifica prosegua con `0`. Richiede un `Dsv.Format` e un `Tactic[Dsv.Error]`.
++   entry .long   decodifica la prima cella di una riga come `Long`, sollevando `Dsv.Error` e proseguendo se non ci riesce
++   entry .double   decodifica la prima cella di una riga come `Double`, sollevando `Dsv.Error` e proseguendo se non ci riesce
++   entry .float   decodifica la prima cella di una riga come `Float`, sollevando `Dsv.Error` e proseguendo se non ci riesce
++   entry .boolean   decodifica la prima cella di una riga come `Boolean`: sono accettati solo `true` e `false`
++       Qualsiasi altro testo, compresi `TRUE` o `1`, solleva `Dsv.Error.Reason.Unparseable` e la
++       decodifica prosegue con `false`.
++   entry .text   decodifica la prima cella di una riga come `Text`; solleva `Dsv.Error` solo se la cella manca
++   entry .string   decodifica la prima cella di una riga come `String`; solleva `Dsv.Error` solo se la cella manca
++   entry .decodableDerivation   deriva un decodificatore di riga per qualsiasi tipo prodotto, prendendo a turno le celle dei suoi campi
++       Ogni campo prende tante celle quanta è la sua estensione (`Spannable`): una per un campo
++       che è `Decodable in Text`, e la somma delle estensioni dei suoi campi per una case class
++       annidata. Con un formato dotato di intestazione, ogni campo viene invece trovato attraverso
++       la colonna del suo stesso nome, scritto esattamente come il campo, e un campo la cui
++       colonna è assente riceve una riga vuota, così un campo `Optional` è `Unset`. Sotto una
++       strategia cumulativa ogni campo viene decodificato dentro un `focus(Sheet.Cell(…))`, e il
++       record viene costruito solo quando ogni campo è stato decodificato senza errori.
+
+@ 0 10 0 0ef31d76ff560dc81e099b71864074f0
++         Non va usato direttamente: lo chiama il given `Dsv.decodableDerivation`. Attraversa i
++         campi una sola volta, decodificando ciascuno dalla sua estensione (o, con
++         un'intestazione, dalla colonna che lo nomina), e sotto una strategia cumulativa mette il
++         focus di ciascuno su un `Sheet.Cell` e costruisce il record solo quando ogni campo ha
++         avuto successo.
++     entry .DsvProductDecoder   il `Decodable in Dsv` che una derivazione produce, che incapsula la sua funzione di decodifica
++       entry #Self   il tipo prodotto decodificato
++       entry #Form   la forma da cui si decodifica: `Dsv`
++       entry #decoded   decodifica una riga nel prodotto
++     entry .conjunction   la macro che deriva un decodificatore di riga per un prodotto
++   entry .EncodableDerivation   la derivazione per prodotti di `Encodable in Dsv`, dietro `Dsv.encodableDerivation`
+
+@ 0 8 0 07f2d9f8404b5bff1311db48991406d1
++         Errore `↯/s.83.1`, con un sottocodice dato dal suo `#reason`. Un fallimento di
++         **parsing**, una virgoletta trovata dopo l'inizio di una cella non quotata, si legge
++         _could not parse row data at row `row`, column `column` because a quote was found after
++         the start of a cell_, e porta la riga e la colonna, contate da 1, e l'offset del
++         carattere nell'input. Un fallimento di **decodifica** si legge _could not decode the
++         cell because the cell was absent_, oppure _because the value `value` could not be parsed
++         as `expected`_; la sua posizione non è nell'errore stesso (`#row` e `#column` sono
++         `Prim`, `#offset` è `0`) ma nel focus `Sheet.Cell` che una strategia cumulativa registra
++         insieme a esso.
+
+@ 0 16 0 186e6081f1fe9f8f087105129b83330d
++           `MisplacedQuote` (sottocodice 1) è un fallimento di parsing: un carattere di
++           quotatura trovato dopo l'inizio di una cella non quotata. `Absent` (2) è un fallimento
++           di decodifica per una cella che la riga non ha. `Unparseable(value, expected)` (3) è un
++           fallimento di decodifica per una cella il cui testo, `value`, non ha potuto essere letto
++           come il tipo nominato da `expected`.
++       entry #number   il sottocodice del motivo, che segue il numero di errore 364
++     entry .apply   costruisce un errore della fase di decodifica da un formato e un motivo, senza posizione
++         La posizione è riempita con valori segnaposto (`Prim`, `Prim`, `0`), perché la
++         posizione di un decodificatore è portata dal `Sheet.Cell` su cui ha il focus.
++     entry #format   il `Dsv.Format` con cui i dati sono stati letti
++     entry #reason   il `Dsv.Error.Reason` del fallimento
++     entry #row   la riga, contata da 1, di un fallimento di parsing; `Prim` per un fallimento di decodifica
++     entry #column   la colonna, contata da 1, di un fallimento di parsing; `Prim` per un fallimento di decodifica
++     entry #offset   l'offset in caratteri (unità di codice UTF-16) di un fallimento di parsing nel testo decodificato; `0` per un fallimento di decodifica
++         Un offset in byte non è disponibile: il parser legge testo che è già stato decodificato
++         dai byte.
++   entry .Format   le convenzioni di un formato delimitato: riga d'intestazione, delimitatore, caratteri di quotatura e di escape
+
+@ 0 6 0 056c5e0f30a00e90189fd832ed8956f9
++     entry #transform   traduce un nome di membro nel testo d'intestazione a cui dovrebbe corrispondere
++   entry #data   le celle della riga, in ordine
++   entry #columns   l'indice di ogni colonna per nome, dove i dati avevano un'intestazione; `Unset` altrimenti
++   entry #as   decodifica la riga come un tipo che è `Decodable in Dsv`, come qualsiasi case class
++       Richiede un `Tactic[Dsv.Error]`, e accumula attraverso il `Foci[Sheet.Cell]` nell'ambito,
++       che è quello predefinito a meno che una strategia cumulativa come `Validate[…, Sheet.Cell]`
++       non ne fornisca uno.
+
+@ 0 31 0 00ce1fd10ae5d00d05726f8e16003fc3
++   entry .aggregable   legge il testo come `Sheet`, nel `Dsv.Format` nell'ambito
++       Il given dietro `read[Sheet]`. Le celle quotate possono contenere il delimitatore, degli a
++       capo e virgolette raddoppiate, e possono estendersi su più chunk di uno stream. Con un
++       formato dotato di intestazione la prima riga viene presa come nomi delle colonne: non è
++       una delle `#rows`, le `Dsv#columns` di ogni riga associano i nomi agli indici, e le
++       `#columns` del foglio li elencano. Richiede un `Tactic[Dsv.Error]`, attraverso cui una
++       virgoletta trovata dopo l'inizio di una cella non quotata viene sollevata come
++       `Dsv.Error.Reason.MisplacedQuote`.
++   entry .showable   rende un foglio come testo delimitato nel `Dsv.Format` nell'ambito, una riga per ogni riga del foglio
++       Le righe sono unite con un line feed, senza uno finale; ogni riga è resa come la rende
++       `Dsv.showable`, quotando solo le celle che ne hanno bisogno. Un'intestazione non viene
++       scritta: le `#columns` del foglio non vengono rese.
++   entry .streamable   rende un foglio come stream di testo, una riga e un line feed per chunk
++       Richiede un `Dsv.Format`. È ciò che permette di scrivere un foglio su qualsiasi sink che
++       accetti uno stream di `Text`.
++   entry .inspectable   una resa di debug del formato, dei nomi di colonna e delle celle di un foglio, che non richiede un formato
++       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: ogni cella ispezionata come
++       `Text`, così una cella che contiene un delimitatore non può essere scambiata per due, come
++       potrebbe accadere nella resa di `show`.
++   entry .tabular   rende un foglio come tabella di `escritoire`, con una colonna per nome d'intestazione o per posizione
++       Le colonne sono le `#columns` del foglio dove le ha, e altrimenti i numeri `1`, `2`, …
++       fino alla larghezza della prima riga; ogni colonna è comprimibile, e una cella che manca
++       alla riga è vuota.
++   entry .abstractable   invia un foglio come corpo HTTP, come `text/csv`, oppure `text/tab-separated-values` per un delimitatore di tabulazione
++       Richiede un `Codepage` per codificare il testo e un `Dsv.Format`; il tipo di media è
++       scelto in base al delimitatore del `#format` del foglio stesso.
++   entry #rows   le righe, in ordine, ciascuna un `Dsv`; la riga d'intestazione non è tra queste
++   entry #format   il `Dsv.Format` con cui il foglio è stato analizzato, oppure `Unset` per uno costruito a mano
++   entry #columns   i nomi delle colonne dalla riga d'intestazione, in ordine; `Unset` se i dati non avevano intestazione
++   entry #as   decodifica ogni riga come un tipo che è `Decodable in Dsv`, in una `List`
++       Richiede un `Tactic[Dsv.Error]` e un `Foci[Sheet.Cell]`, che è quello predefinito a meno che
++       una strategia cumulativa non ne fornisca uno.
+
+@ 0 1 0 0d240d56d5c2a52407bb75ea66fced44
++   entry .Cell   la posizione di una cella in decodifica: il focus con cui viene registrato ogni `Dsv.Error` accumulato
+
+% 1 1 0 0b9f8145d77074b3143d489c891d30e4
+
+@ 0 4 0 0d8982116af0ea120d9705ee924b1b89
++         Quando una riga si decodifica in un prodotto sotto una strategia cumulativa, ogni campo
++         viene decodificato dentro un `focus(Sheet.Cell(…))`, così ogni errore che la strategia
++         raccoglie arriva con il `Sheet.Cell` della colonna in cui è stato trovato.
++         `Validate[…, Sheet.Cell]` lo nomina come tipo del focus, e il suo handler lo legge come
++         `prior`.
+
+% 2 2 0 021ab547517179341d5316adc95c4461
+
+% 0 1 0 1d74aa1ef1d7a0400e9646bad29a9d5a
+
+% 0 1 0 17534543806f1be102a0a2171760f90b
+
+% 0 1 0 0043b54b07bc81c105559a4a6c10e9c6
+
+% 0 1 0 1f5648813b7ce4f816bd10bb31c20a5d
+
+% 0 1 0 0267e0cc8b4d15151a0137a0d35ebbee
+
+% 0 1 0 000665182073856f00ecb0c76ce41cdd
+
+% 0 1 0 00d68fa3bcb33a690475f9bffd022167
+
+% 0 1 0 02b8abfa9e57deff155676a6870181e6
+
+% 0 1 0 18d0c33675ba446d063d4a40f8b2bd9b
+
+% 0 1 0 1fc38eb58fce8d740c7009363e0e47d3
+
+% 0 1 0 0818110c1e4ccb0c1ecc99ae667d9d07
+
+% 0 1 0 06a136e7bb2463ed1439901a3260dd69
+
+% 0 1 0 0247f4ea798fc2e91d119dddd206085a
+
+% 1 1 0 03b93ea5e71b8de214913db94990fceb
+
+% 0 1 0 06408fb7ea9a644f0bc18c82b50523f4
+
+@ 0 2 0 1b68765e319dad4d09127798bd151b5d
++     entry #ordinal   la riga della cella; il decodificatore derivato, che vede una sola riga, registra sempre `Prim`
++     entry #column   il nome del campo in decodifica, che con un'intestazione è il nome della colonna

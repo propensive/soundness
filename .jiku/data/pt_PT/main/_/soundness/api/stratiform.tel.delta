@@ -1,0 +1,28 @@
+jiku 2 language
+
+@ 0 3 0 133ace0379c11e27122ac65edfc27b29
++         a menos que `optionalityOptions.strictTelAbsence` esteja no âmbito; uma coleção é vazia.
++     entry #Form   a forma que este descodificador lê: `Tel`
++   entry .Parsing   o que um parser direto e um parser de campo partilham: a leitura de uma entrada a partir de um `Tel.Reader`
+
+% 0 11 0 0a937ad8f08a3b74052f702adacacb96
+
+@ 0 2 0 03a7e3fdaaef102717215dec1b484caf
++     `Tels.Schematic`, codifica-o sob o schema derivado do seu tipo, com um nome interno que um
++     corpo BinTEL nunca incorpora, de modo que um descodificador que deriva o schema do mesmo tipo
+
+@ 0 1 0 0fd222c857bbdadb1771751a0c9983e9
++       O mixin `Tels2` contribui com os givens `Tels.Schematic` pelos quais um tipo deriva o seu
+
+@ 0 3 0 13c3522e8ddde1b11f9befba3e8c680a
++       `Tels.tels[Person](t"root")`, descodifica o corpo sob ele, apresenta a árvore como um
++       `Tel` e descodifica-a com o `Tel.Decodable` do tipo. O tipo precisa de um `Tels.Schematic`
++       (cada case class e soma selada deriva um) e a chamada precisa de uma
+
+@ 0 2 0 0ea391f3a3458f1607d64895d3174d5f
++   entry .identityOf   a macro por trás de `Tels.Schematic.Identity`: o nome simples de um tipo e os âmbitos que o envolvem, do mais interno para fora
++       Como dois tipos com o mesmo nome simples são distinguidos num schema derivado, e um
+
+@ 0 2 0 01646149d5ba45cb08accc0c830b5536
++       de instâncias de `Inlinable`: registos aninhados, a coleta de coleções e parsers de folha
++       personalizados são todos expandidos inline num único parser plano sobre o `Tel.Reader`,

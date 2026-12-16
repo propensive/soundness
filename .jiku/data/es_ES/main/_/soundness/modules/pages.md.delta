@@ -1,0 +1,21 @@
+jiku 2 language
+
+@ 0 3 0 123b7f83a4740d001fbced37cbe1e699
++ Una característica que contribuye al `<head>` toma su valor como parámetro del trait y no añade
++ nada al cuerpo. Estas características están anidadas en `Archetype`:
++ `Archetype.StandardMetadata` proporciona lo que quiere casi cualquier página, y las demás añaden
++ cada una un elemento más:
+
+@ 0 10 0 070477ab17fd9ea21b9a5ca9e9b72806
++ column  Característica
++ column  Añade a la cabecera
++ row  `Archetype.StandardMetadata(description)`  una descripción y un viewport adaptable
++ row  `Archetype.Description(text)`  `<meta name="description">`
++ row  `Archetype.Viewport`  `<meta name="viewport">`, a partir de `viewport`
++ row  `Archetype.Author(name)`  `<meta name="author">`
++ row  `Archetype.Keywords(keywords*)`  `<meta name="keywords">`, las palabras clave separadas por comas
++ row  `Archetype.Favicon(href)`  `<link rel="icon">`
++ row  `Archetype.Canonical(href)`  `<link rel="canonical">`
++ row  `Archetype.ThemeColor(color)`  `<meta name="theme-color">`
+
+% 0 4 0 0c3bf76b2dac46bc1bf5ae92b6bb4890

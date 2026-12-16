@@ -164,7 +164,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
       . assert(_ == true)
 
       test(m"manifest JSON round-trips through jacinta"):
-        given tactic: Tactic[Hazard] = ThrowTactic()
+        given tactic: Tactic[Hazard] = Tactic.Throw()
         image.manifest.in[Json].as[Oci.Manifest]
       . assert(_ == image.manifest)
 
@@ -234,7 +234,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
       . assert(_ == layer.blob.to[List])
 
       test(m"index JSON round-trips through jacinta"):
-        given tactic: Tactic[Hazard] = ThrowTactic()
+        given tactic: Tactic[Hazard] = Tactic.Throw()
         image.index.in[Json].as[Index]
       . assert(_ == image.index)
 
@@ -394,7 +394,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
               case _ =>
                 skipped = 24
 
-            val reader = FrameReader(source)
+            val reader = Http2.FrameReader(source)
             val hpack = Hpack()
             var continue = true
 
@@ -614,7 +614,7 @@ object Tests extends Suite("containers", m"Embarcadero OCI Tests"):
               case _ =>
                 skipped = 24
 
-            val reader = FrameReader(source)
+            val reader = Http2.FrameReader(source)
             val hpack = Hpack()
             var continue = true
 

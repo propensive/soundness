@@ -46,6 +46,7 @@ import gastronomy.*, providers.soundnessProvider, cryptoPermits.permitNonCryptog
 import gossamer.*
 import hellenism.*, classloaders.threadContextClassloader
 import probably.*
+import probably.Baseline.Compare.Min
 import proscenium.*
 import quantitative.*
 import rudiments.*

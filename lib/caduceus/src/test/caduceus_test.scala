@@ -36,16 +36,16 @@ import soundness.*
 
 import errorDiagnostics.stackTracesDiagnostics
 
-class TestCourier() extends Courier:
+class TestCourier() extends Email.Courier:
   type Result = Unit
 
-  // Test-mock capture: `Courier.send` is read-only, so this recorder cannot be `Mutable`.
+  // Test-mock capture: `Email.Courier.send` is read-only, so this recorder cannot be `Mutable`.
   // [test-harness] mock courier recorder var; send is read-only
   @scala.caps.unsafe.untrackedCaptures
   var emails: List[Email] = Nil
   // [test-harness]
   @scala.caps.unsafe.untrackedCaptures
-  var envelopes: List[Envelope] = Nil
+  var envelopes: List[Email.Envelope] = Nil
 
   def send(message: Document[Email]): Unit =
     emails = message.root :: emails
@@ -164,72 +164,72 @@ object Tests extends Suite("email", m"Caduceus tests"):
         attachable.attachment(Report(t"Q3", t"all good")).name
       . assert(_ == t"Q3")
 
-    suite(m"Envelope tests"):
+    suite(m"Email.Envelope tests"):
       test(m"A single recipient becomes a one-element list"):
-        Envelope.many[EmailAddress](romeo)
+        Email.Envelope.many[EmailAddress](romeo)
       . assert(_ == List(romeo))
 
       test(m"A list of recipients is kept as it is"):
-        Envelope.many[EmailAddress](Universal.cast[soundness.List[soundness.EmailAddress]](soundness.List(romeo, juliet)))
+        Email.Envelope.many[EmailAddress](Universal.cast[soundness.List[soundness.EmailAddress]](soundness.List(romeo, juliet)))
       . assert(_ == List(romeo, juliet))
 
       test(m"An empty list of recipients stays empty"):
-        Envelope.many[EmailAddress](Nil)
+        Email.Envelope.many[EmailAddress](Nil)
       . assert(_ == Nil)
 
     suite(m"Sending tests"):
       test(m"Sending records the subject"):
         given courier: TestCourier = TestCourier()
-        given sender: Sender = Sender(romeo)
+        given sender: Email.Sender = Email.Sender(romeo)
         t"hello".send(subject = t"Greetings", to = juliet)
         courier.envelopes.head.let(_.subject)
       . assert(_ == t"Greetings")
 
       test(m"Sending records the sender"):
         given courier: TestCourier = TestCourier()
-        given sender: Sender = Sender(romeo)
+        given sender: Email.Sender = Email.Sender(romeo)
         t"hello".send(subject = t"Greetings", to = juliet)
         courier.envelopes.head.let(_.from)
       . assert(_ == romeo)
 
       test(m"Sending records a single recipient"):
         given courier: TestCourier = TestCourier()
-        given sender: Sender = Sender(romeo)
+        given sender: Email.Sender = Email.Sender(romeo)
         t"hello".send(subject = t"Greetings", to = juliet)
         courier.envelopes.head.let(_.to)
       . assert(_ == List(juliet))
 
       test(m"Sending records several recipients"):
         given courier: TestCourier = TestCourier()
-        given sender: Sender = Sender(romeo)
+        given sender: Email.Sender = Email.Sender(romeo)
         t"hello".send(subject = t"Greetings", to = Universal.cast[soundness.List[soundness.EmailAddress]](soundness.List(juliet, tybalt)))
         courier.envelopes.head.let(_.to)
       . assert(_ == List(juliet, tybalt))
 
       test(m"Copied and blind-copied recipients are recorded"):
         given courier: TestCourier = TestCourier()
-        given sender: Sender = Sender(romeo)
+        given sender: Email.Sender = Email.Sender(romeo)
         t"hello".send(subject = t"Greetings", to = juliet, cc = tybalt, bcc = romeo)
         courier.envelopes.head.lay((List[EmailAddress](), List[EmailAddress]())) { envelope => (envelope.cc, envelope.bcc) }
       . assert(_ == (List(tybalt), List(romeo)))
 
       test(m"Recipients default to empty lists"):
         given courier: TestCourier = TestCourier()
-        given sender: Sender = Sender(romeo)
+        given sender: Email.Sender = Email.Sender(romeo)
         t"hello".send(subject = t"Greetings", to = juliet)
         courier.envelopes.head.lay((List[EmailAddress](), List[EmailAddress](), List[EmailAddress]())) { envelope => (envelope.cc, envelope.bcc, envelope.replyTo) }
       . assert(_ == (List(), List(), List()))
 
       test(m"The sent email carries the body"):
         given courier: TestCourier = TestCourier()
-        given sender: Sender = Sender(romeo)
+        given sender: Email.Sender = Email.Sender(romeo)
         t"hello".send(subject = t"Greetings", to = juliet)
         courier.emails.head.let(_.text)
       . assert(_ == t"hello")
 
     suite(m"Error message tests"):
       test(m"A courier error names both parties and the subject"):
-        val error = Courier.Error(romeo, juliet, t"Greetings")
+        val error = Email.Courier.Error(romeo, juliet, t"Greetings")
         error.message.text
       . assert(_ == t"unable to send email from romeo@example.com to juliet@example.com with "+
           t"subject Greetings")

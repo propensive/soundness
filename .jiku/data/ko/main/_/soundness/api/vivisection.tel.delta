@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 1c611cda3ae473f20ac78e4b23644e6e
++     이름 하나는 일부러 내보내지 *않습니다*. `Variable`은 `soundness`에 두기에는 너무 일반적인
++     단어이기 때문입니다. 디버거 변수는 `vivisection.Variable`로 접근합니다.
+
+@ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
++       `Variable`은 `soundness`에 두기에는 너무 일반적인 단어이므로 내보내지 않습니다.
++       `vivisection.Variable`로 쓰십시오.

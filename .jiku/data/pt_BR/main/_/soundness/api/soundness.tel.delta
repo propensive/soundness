@@ -7,3 +7,37 @@ jiku 2 language
 +     pelos mesmos motivos de `List`. Seus `keep` e `skip` preguiçosos ficam no seu objeto
 +     companheiro, e os próprios `keep` e `skip` do guarda-chuva têm uma forma tal que um
 +     receptor `Chain` ainda os alcança.
+
+@ 0 6 0 18d85e4c9a2701d01bbadc158cc24813
++ entry .dispose   `handle.dispose()`: libera um handle de recurso WIT, em código compilado para Wasm
++     Uma extensão inline sobre `xenophile.Wasm.Handle`, apenas no componente `wasm` de
++     xenophile. Ela se expande em `Wasm.Invoke.dispose`, que emite o import `[resource-drop]` do
++     Component Model para o recurso; como `invoke`, é `inline` simples, para que o import se
++     materialize no local de chamada linkado ao Wasm, mais adiante. Um programa deve liberar
++     cada handle que obtém quando terminar de usá-lo, tipicamente em um `finally`.
+
+@ 0 4 0 0a3ae6cc5638d11c08f5173574663657
++ entry .supervisors   o supervisor global de parasite, como um given a importar pelo nome
++     Um objeto que encaminha `parasite.supervisors.globalSupervisor`, o `Supervisor.Platform`
++     como um given `Supervisor`, para código que precisa de um supervisor diretamente em vez de
++     um `Threading`.
+
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   lança todo erro como uma exceção comum, sem exigir capability
++       Um `Tactic.Throw[Hazard]^{}` puro que delega a `contingency.strategies.throwUnsafely`, de
++       modo que, por contravariância, satisfaz todas as `Tactic[error]` de uma vez. É um given
++       que delega, e não um encaminhador de export: um encaminhador é um método, e o nome no
++       guarda-chuva de um given de valor iria parar no conjunto de captura de toda instância
++       `^{tactic}` convocada por meio dele, onde um método não é uma referência de captura
++       legal. Serve para scripts e para a camada mais externa de um programa; uma biblioteca deve,
++       em vez disso, declarar o que lança.
+
+@ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
++       O pacote de escolhas `httpServers` do guarda-chuva: qual servidor responde a
++       `tcp"8080".serve[Http]` é escolhido importando um destes pelo nome. Os quatro são
++       declarados aqui como encaminhadores escritos à mão para `scintillate.httpServers`, porque
++       um encaminhador de export sintetizado perde os tipos de refinamento com anotações de
++       captura dos givens. Cada um é tipado como `scintillate.httpServers.HttpdFor[port]` para
++       uma porta 80, 443, 8080 ou 8000, captura a `Tactic[Httpd.Error]` e o `Monitor` que recebe,
++       e precisa de um `Probate`, de um `Httpd.Event is Loggable` e de uma `Httpd.ErrorPage` em
++       escopo.

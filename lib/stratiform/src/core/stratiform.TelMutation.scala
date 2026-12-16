@@ -48,7 +48,7 @@ import vacuous.*
 
 // Mixed into `Tel`, which makes this `Mutation`. Kept in a file of its own, so that it
 // keeps its own imports.
-trait TelMutation:
+private[stratiform] trait TelMutation:
   import Mutation.Error.Reason
 
   object Mutation:

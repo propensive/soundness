@@ -44,17 +44,17 @@ import prepositional.*
 import vacuous.*
 
 package strategies:
-  // The ambient strategies are pure values (see `ThrowTactic.ambient`): no scoped return point
+  // The ambient strategies are pure values (see `Tactic.Throw.ambient`): no scoped return point
   // is retained by throwing unchecked or terminating in place, and a tracked ambient tactic
   // would either fail the level check inside a derivation's synthesised by-name thunk (if fresh)
   // or be captured by every lambda raising through it (if static). `throwSafely` is the scoped
   // one: it retains the `CanThrow` evidence it throws under, a `caps.Control` capability.
-  given throwUnsafely: (ThrowTactic[Hazard]^{}) = ThrowTactic.ambient
+  given throwUnsafely: (Tactic.Throw[Hazard]^{}) = Tactic.Throw.ambient
 
   given throwSafely: [error <: Hazard] => (erased canThrow: CanThrow[error])
-  =>  ( ThrowTactic[error]^{canThrow} ) =
+  =>  ( Tactic.Throw[error]^{canThrow} ) =
 
-    ThrowTactic.ambient
+    Tactic.Throw.ambient
 
   given mitigation: [error <: Hazard, error2 <: Hazard: Mitigable to error]
   =>  ( tactic: Tactic[error]^ )
@@ -62,14 +62,14 @@ package strategies:
 
     tactic.contramap(error2.mitigate(_))
 
-  // [ambient-strategy] a fatal tactic terminates in place; pure like `ThrowTactic.ambient`
-  given fatalErrors: [exception <: Hazard: Fatal] => (FatalTactic[exception]^{}) =
-    caps.unsafe.unsafeAssumePure(FatalTactic())
+  // [ambient-strategy] a fatal tactic terminates in place; pure like `Tactic.Throw.ambient`
+  given fatalErrors: [exception <: Hazard: Fatal] => (Tactic.Fatal[exception]^{}) =
+    caps.unsafe.unsafeAssumePure(Tactic.Fatal())
 
   given uncheckedErrors: [error <: Hazard] => (erased unchecked: error is Unchecked)
-  =>  ( UncheckedTactic[error]^{} ) =
+  =>  ( Tactic.Unchecked[error]^{} ) =
 
-    UncheckedTactic.ambient
+    Tactic.Unchecked.ambient
 
 def certify[error <: Hazard](using tactic: Tactic[error]^)(): Unit = tactic.certify()
 
@@ -89,29 +89,29 @@ def abort[success, exception <: Hazard](error: Diagnostics ?=> exception)
   tactic.abort(error)
 
 
-// The block's `Diagnostics`, `OptionalTactic` and `CanThrow` are provided in a single context-
+// The block's `Diagnostics`, `Tactic.Optional` and `CanThrow` are provided in a single context-
 // function layer rather than two (`… ?=> CanThrow ?=> success`). Under capture checking a second
-// layer would be a `CanThrow ?=> success` arrow that closes over the scoped `OptionalTactic`, and
+// layer would be a `CanThrow ?=> success` arrow that closes over the scoped `Tactic.Optional`, and
 // that arrow's capture set cannot be reconciled with the block's expected type (the tactic is
 // created inside `safely`, after the block value). Collapsing the layers makes the block's result
 // the plain `success` value, which retains nothing.
 def safely[error <: Hazard](using erased void: Void)[success]
   ( block: ( diagnostics: Diagnostics,
-             tactic:      OptionalTactic[error, success]^,
+             tactic:      Tactic.Optional[error, success]^,
              canThrow:    CanThrow[Exception] )
            ?=> success )
 :   Optional[success] =
 
   try boundary: label ?=>
-    block(using Diagnostics.omit, OptionalTactic(label), summon[CanThrow[Exception]])
+    block(using Diagnostics.omit, Tactic.Optional(label), summon[CanThrow[Exception]])
   catch case error: Exception => Unset
 
 
 def unsafely[error <: Hazard](using erased void: Void)[success]
-  ( block: (Unsafe, ThrowTactic[error]^, CanThrow[Exception]) ?=> success )
+  ( block: (Unsafe, Tactic.Throw[error]^, CanThrow[Exception]) ?=> success )
 :   success =
 
-  // `Unsafe`, the injected `ThrowTactic` and the block's `CanThrow` are provided in a SINGLE
+  // `Unsafe`, the injected `Tactic.Throw` and the block's `CanThrow` are provided in a SINGLE
   // context-function layer (see `safely`: a separate inner arrow would close over the scoped
   // tactic bound by the outer layer, and under capture checking that arrow's capture cannot be
   // reconciled with the block's expected type — a curried `Unsafe ?=> … ?=> success` block was
@@ -120,7 +120,7 @@ def unsafely[error <: Hazard](using erased void: Void)[success]
   // `unsafely`'s type; the `catch` rethrows, preserving the original fire-and-forget propagation
   // semantics.
   boundary: label ?=>
-    try block(using Unsafe, ThrowTactic(), summon[CanThrow[Exception]])
+    try block(using Unsafe, Tactic.Throw(), summon[CanThrow[Exception]])
     catch case error: Exception =>
       import unsafeExceptions.canThrowAny
       throw error
@@ -146,13 +146,13 @@ def pacify[result](block: => result)(using tactic: Tactic[Disturbance]^): result
 // means only that the result is unavailable.
 def harmlessly[error <: Hazard](using erased void: Void)[success]
   ( block: ( diagnostics: Diagnostics,
-             tactic:      OptionalTactic[error, success]^,
+             tactic:      Tactic.Optional[error, success]^,
              canThrow:    CanThrow[Exception] )
            ?=> success )
 :   Optional[success] =
 
   try boundary: label ?=>
-    block(using Diagnostics.omit, OptionalTactic(label), summon[CanThrow[Exception]])
+    block(using Diagnostics.omit, Tactic.Optional(label), summon[CanThrow[Exception]])
   catch
     case error: boundary.Break[?] => throw error
     case _: Exception             => Unset
@@ -184,10 +184,10 @@ def insulate[result](block: => result)(handler: Throwable => result): result =
 
 
 def throwErrors[error <: Hazard](using CanThrow[error])[success]
-  ( block: ThrowTactic[error]^ ?=> success )
+  ( block: Tactic.Throw[error]^ ?=> success )
 :   success =
 
-  block(using ThrowTactic())
+  block(using Tactic.Throw())
 
 
 // Neither of its own needs has to be imported, so that looking at one error asks nothing for
@@ -208,7 +208,7 @@ inline def capture[error <: Hazard: ClassTag](using erased void: Void)[success]
     case _ =>
       captured[error, success](block)
         ( using summon[ClassTag[error]],
-                UncheckedTactic[Expectation.Error[success]](),
+                Tactic.Unchecked[Expectation.Error[success]](),
                 diagnostics )
 
 
@@ -219,7 +219,7 @@ def captured[error <: Hazard, success](block: Tactic[error]^ ?=> success)
 
   try
     val value: Either[error, success] =
-      boundary: label ?=> Right(block(using EitherTactic(label)))
+      boundary: label ?=> Right(block(using Tactic.Either(label)))
 
     value match
       case Left(error)  => error
@@ -231,26 +231,26 @@ def captured[error <: Hazard, success](block: Tactic[error]^ ?=> success)
 
 
 def attempt[error <: Hazard](using erased void: Void)[success]
-  ( block: AttemptTactic[error, success]^ ?=> success )
+  ( block: Tactic.Attempt[error, success]^ ?=> success )
   ( using Diagnostics )
 :   Attempt[success, error] =
 
-  boundary: label ?=> Attempt.Success(block(using AttemptTactic(label)))
+  boundary: label ?=> Attempt.Success(block(using Tactic.Attempt(label)))
 
 
 def amalgamate[error <: Hazard](using erased void: Void)[success]
-  ( block: AmalgamateTactic[error, success]^ ?=> success )
+  ( block: Tactic.Amalgamate[error, success]^ ?=> success )
   ( using Diagnostics )
 :   success | error =
 
-  boundary: label ?=> block(using AmalgamateTactic(label))
+  boundary: label ?=> block(using Tactic.Amalgamate(label))
 
 
 def abortive[error <: Error](using Quotes)[success]
-  ( block: Diagnostics ?=> HaltTactic[error, success]^ ?=> success )
+  ( block: Diagnostics ?=> Tactic.Halt[error, success]^ ?=> success )
 :   success =
 
-  given haltTactic: HaltTactic[error, success]()
+  given haltTactic: Tactic.Halt[error, success]()
   given diagnostics: Diagnostics = Diagnostics.omit
   block
 
@@ -318,7 +318,7 @@ transparent inline def validate[focus](using erased void: Void)[accrual](accrual
 extension [self, element](self: self)(using traversable: self is murmuration.Traversable by element)
   transparent inline def survive[result](using erased void: Void)[error <: Hazard]
     ( lambda
-    : (OptionalTactic[error, result], Diagnostics, CanThrow[Exception]) ?=> element => result )
+    : (Tactic.Optional[error, result], Diagnostics, CanThrow[Exception]) ?=> element => result )
   :   proscenium.List[result] =
 
     traversable.traverse(self).map { element => safely(lambda(element)) }.compact
@@ -332,16 +332,16 @@ extension [value](optional: Optional[value])
 
   def dare[error <: Hazard](using erased void: Void)[success]
     ( block
-    : (Diagnostics, OptionalTactic[error, success]^, CanThrow[Exception]) ?=> value => success )
+    : (Diagnostics, Tactic.Optional[error, success]^, CanThrow[Exception]) ?=> value => success )
   :   Optional[success] =
 
     try boundary: label ?=>
       optional.let
-        ( block(using Diagnostics.omit, OptionalTactic(label), summon[CanThrow[Exception]]) )
+        ( block(using Diagnostics.omit, Tactic.Optional(label), summon[CanThrow[Exception]]) )
     catch case error: Exception => Unset
 
 
-// Eagerly evaluates `block` under a `VentureTactic` interposed before the ambient tactic: every
+// Eagerly evaluates `block` under a `Tactic.Venture` interposed before the ambient tactic: every
 // error recorded in the block accrues into the ambient scope exactly as it would outside (with
 // declaration-site foci), but an `abort` — or a completed block that recorded anything — yields
 // `Venture.Failed` in place of a value, abandoning only the venture. Sibling ventures therefore
@@ -358,7 +358,7 @@ def venture[error <: Hazard](using tactic: Tactic[error]^)[value]
 :   Venture[value] =
 
   boundary: label ?=>
-    val inner = VentureTactic[error, value](tactic, label)
+    val inner = Tactic.Venture[error, value](tactic, label)
     val value = block(using inner)
 
     if inner.failed then Venture.failed else Venture(value)

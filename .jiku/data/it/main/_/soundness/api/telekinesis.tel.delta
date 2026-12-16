@@ -1,0 +1,245 @@
+jiku 2 language
+
+@ 0 21 0 12398481777c779f13b895d4aa7de9f1
++     - `telekinesis.core` — il modello (`Http` e tutto ciò che contiene), le typeclass
++       `Postable`, `Receivable`, `Servable`, `Fetchable` e `Directive`, le estensioni `fetch` e
++       `submit`, `Auth`, `Cookie`, `Session`, `Context`, `Parameter`, `Submission`,
++       `Connect.Error`, e i package di scelta `httpRedirections`, `queryParameters` e
++       `construables`. Indipendente dalla piattaforma; la logica del client (redirect, logging)
++       risiede qui e delega la trasmissione a un `Http.Backend`.
++     - `telekinesis.forms` — `Orchestrate`/`orchestrate` e `Submission#form`: un'andata e
++       ritorno di un modulo resa con l'HTML di honeycomb e i widget di legerdemain.
++     - `telekinesis.sockets` — `httpBackends.soundnessHttp`, il backend che parla il codec di
++       trasmissione HTTP/1.1 direttamente sui socket di coaxial (JVM e Scala Native), con
++       connessioni keep-alive in pool; sulla JVM il suo percorso `https` negozia HTTP/2 tramite
++       ALPN.
++     - `telekinesis.jvm` — `httpBackends.javaNetHttp` su `java.net.http`, e il client per socket
++       di dominio Unix (`udsFetchable`, `udsHttpClient`, `requestTransmissible`).
++     - `telekinesis.http2` — lo strato HTTP/2 (solo JVM): `Http2` con i suoi `Connection`,
++       `Stream`, `Frame`, `Event` ed `Error`, i codec `Hpack` e `Hpack.Huffman`, `Http2.FrameReader` e
++       `PseudoHeaders`, le implementazioni di `Http.Session` e il given `httpUrlSessional` che
++       apre una sessione su un URL (`url.session: session ?=> …`). Ciascuno ha la propria
++       pagina.
++     - `telekinesis.wasi` — `httpBackends.wasiHttp`, un backend su `wasi:http` per un componente
++       Wasm, `WasiHttpServer` per servire da uno di essi, e `wasiApis.wasiHttpApi`.
+
+@ 0 24 0 0944da5064ef72c409a78561425516af
++         Un codice che l'enum non nomina non ha uno `Status`: `Http.Status.unapply` restituisce
++         `None` per esso, e l'analisi di una risposta che ne porta uno fallisce con
++         `Http.Response.Error`.
++     entry .unapply   lo stato per un codice: `case Http.Status(status) =>` su un `Int`
++         `Http.Status.unapply(200)` è `Some(Http.Ok)`; un codice che l'enum non nomina è `None`.
++     entry .communicable   rende uno stato come messaggio: `404 (Not Found)`
++     entry .Category   le cinque classi di stato: informativo, di successo, di redirect, errore del client, errore del server
++         `Informational` (1xx), `Successful` (2xx), `Redirection` (3xx), `ClientError` (4xx) e
++         `ServerError` (5xx). `Http.Status#category` fornisce la classe di uno stato, che è ciò
++         che `Receivable` verifica prima di leggere un corpo, e ciò che decide il livello a cui
++         `Http.Client` registra nel log una risposta.
++     entry #code   il codice numerico, `200`
++     entry #description   la frase di motivo, `OK`
++     entry #category   la `Http.Status.Category` dello stato, dalla sua prima cifra
++     entry #apply   `Http.Ok(headers, body)`: una risposta con questo stato
++         Una risposta di versione `1.1` con le intestazioni e l'`Http.Body` dati; il risultato
++         conserva ciò che il corpo cattura.
++   entry .Category   `Http.Status.Category`, esportato in `Http`
++       Lo stesso enum di `Http.Status.Category`, raggiunto come `Http.Category` tramite
++       l'esportazione dei membri di `Http.Status`.
++   entry .emptyBody   uno stream di corpo della richiesta nuovo e già vuoto
++       `Http.emptyBody()` è lo `Stream[Data] over Credit` senza nulla dentro, costruito di nuovo
++       a ogni chiamata, così che uno `Stream.Source` di corpo della richiesta che lo restituisce possa
++       essere materializzato di nuovo (per un redirect, o per il logging) come richiede il
++       contratto di `Stream.Source`.
+
+% 0 1 0 1f06bc8de34e93ca022b90d19b5869d5
+
+@ 0 6 0 1c46e51132c073421d04abbd520d85b3
++         Un enum di tre casi. `Flowing(source: Stream.Source[Data]^)` è un corpo prodotto su richiesta
++         da uno `Stream.Source`, che può creare uno stream nuovo ogni volta che gli viene chiesto (il
++         corpo di una richiesta può essere inviato più di una volta, dopo un redirect) oppure,
++         per una risposta letta da una connessione attiva, prestare di nuovo un unico stream che
++         riprende da dove si è fermato l'ultimo lettore. `Fixed(data)` è un corpo i cui byte
++         sono già disponibili, ed `Empty` non ne ha. Un corpo `Fixed` o `Empty` è puro; uno
++         `Flowing` conserva ciò che il suo spring cattura.
+
+@ 0 5 0 090531a93405f6701959afa85553efa4
++         Una richiesta come la invia il client e come la riceve il server. Si costruisce
++         direttamente (`Http.Request(method, version, host, target, headers, body)`, dove il
++         corpo è uno `Stream.Source[Data]` che crea uno stream nuovo a ogni chiamata) oppure si analizza
++         da una connessione con `.parse`. Le macro `fetch` e `submit` ne costruiscono una da un
++         URL e dai suoi argomenti di intestazione con nome.
+
+@ 0 33 0 049961386c15d7d7006ba660f0301ebb
++       entry .communicable   rende ogni motivo come messaggio
++       entry #reason   l'`Http.Request.Error.Reason`
++     entry #method   il metodo
++     entry #version   la versione del protocollo
++     entry #host   l'host a cui è indirizzata la richiesta, dalla sua intestazione `Host`
++     entry #target   il target della richiesta così come è scritto: percorso, e query se presente
++     entry #textHeaders   ogni campo di intestazione, in ordine, come `Http.Header`
++     entry #body   il corpo come `Stream.Source[Data]`: lo si chiama per ottenere uno stream nuovo
++         `request.body()` crea uno stream (richiedendo un `Tactic[Truncation.Error]`); per una
++         richiesta analizzata presta il resto dell'input, quindi va letto una sola volta, oppure
++         con `memoize`.
++     entry #request   la richiesta stessa, per il ricevente della funzione contestuale di un handler
++     entry #path   il percorso del target come `Path on Www`, con radice in `%`
++         `location` decodificato come `Path on Www under %.type`, il tipo di percorso degli URL,
++         così che i segmenti possano essere confrontati con pattern `/`.
++     entry #on   l'URL completo della richiesta, data un'origine: `request.on(origin)`
++         `Url[scheme](origin, target)` per un `Origin["http"]` o un `Origin["https"]`; ciò che
++         il client registra nel log in `Http.Event.Send`.
++     entry #query   i parametri della query, dall'URL e da un corpo codificato come modulo insieme
++         Una `Query` della parte `?…` del target, più il corpo decodificato come
++         `application/x-www-form-urlencoded` quando il `Content-Type` dice che lo è. Leggere il
++         corpo richiede un `Tactic[Truncation.Error]`; un `Parameter` ne legge un campo.
++     entry #location   il target senza la sua query: `/path` da `/path?q=1`
++     entry #headers   accesso tipizzato alle intestazioni per nome: `request.headers.contentType`
++         Un selettore dinamico: `request.headers.accept`, `request.headers.cookie`,
++         `request.headers.contentLength` sono ciascuno la `List` dei valori di quel campo,
++         decodificati nel tipo che il `Directive` di quel nome dichiara (un `MediaType`, una
++         `List[Cookie.Value]`, un `Memory`), tramite il suo `Decodable in Text`. Il nome in
++         camelCase viene trasformato nel nome di campo in kebab-case.
++     entry #contentType   l'intestazione `Content-Type` come `MediaType`, oppure `Unset`
++     entry #textCookies   i cookie della richiesta come `Map` da nome a valore
++         Analizzati dall'intestazione `Cookie`; `Cookie#apply()` ne legge uno decodificato nel
++         suo tipo.
++   entry .Backend   il trasporto che invia una richiesta e ne restituisce la risposta
+
+% 1 1 0 09209421ea6dc7d000fab852e410ab4f
+
+% 1 1 0 1009ab0a9699c5080db5008e1e919897
+
+@ 0 3 0 0b96cc78725a1947041db3a231c9d743
++       `Connection#fetch` fa tutto questo per una `Http.Request`, e `Http2.FrameReader` e
++       `Hpack#decode` sono l'inverso dal lato ricevente. Il server push non è supportato (i
++       `SETTINGS` del client lo disattivano), e un `PUSH_PROMISE` da un peer viene ignorato.
+
+% 0 1 0 0bf6445870655bc9022ad6be00a1268b
+
+@ 0 3 0 010e6706becc74630c916ea348bd0574
++         Un programma che parla il protocollo a mano invia `frame.serialize` su un `Duplex` e
++         legge con un `Http2.FrameReader`, che riassembla i frame dai chunk arbitrari di un socket.
++     refer telekinesis.Http2.FrameReader
+
+@ 0 6 0 18c4044cdefe9adb165d67fb0338f816
++         _the HTTP/2 operation failed because `reason`_. Sollevato da `Frame.decode`,
++         `Http2.FrameReader`, `Hpack#decode`, `Hpack.Huffman.decode` e `PseudoHeaders` attraverso una
++         `Tactic[Http2.Error]`, e da `Connection#fetch` per lo scambio che conduce. Dentro il
++         demone reader di una connessione l'errore smantella quella sola connessione anziché
++         sfuggire; una sessione `https` lo riporta come `Connect.Error`.
++     entry .Reason   perché un'operazione HTTP/2 è fallita
+
+@ 0 1 0 11a6b036de3b81b209fa87cbf7ae8608
++   entry .FrameReader   riassembla frame HTTP/2 interi da uno stream di byte che arriva in chunk arbitrari
+
+% 1 1 0 0b4d532ed3d1414d1413ff68b09cd659
+
+@ 0 6 0 02144de27d18ad9f012572d78bc15d42
++         Un socket consegna i byte in qualunque chunk produca la rete, e un frame può estendersi su
++         più chunk o condividerne uno. `Http2.FrameReader(source)` prende possesso di uno `Stream[Data]
++         over Credit` — la `source` di un `Duplex` — mette nel buffer ciò che ha letto, e ricarica
++         finché l'intestazione di nove byte di un frame e il payload dichiarato non sono entrambi
++         presenti, così `#next` restituisce un `Frame` decodificato alla volta e `Unset` alla fine
++         pulita dello stream. È l'unico reader della connessione: una capability esclusiva e con
++         stato che consuma l'endpoint che riceve, come un parser.
+
+% 2 5 0 13dcfa7f6a5687a31dcb824b9d179af4
+
+% 0 1 0 1af377cf427d04a01bf539b3a1d5240d
+
+% 0 1 0 0292c6a24cb5b4791c166199934b71ba
+
+% 0 1 0 00c5c1b28c6eb62517d4c9fc52c923d3
+
+% 0 1 0 07dd5f9f0580c3350c898747079b734c
+
+% 0 1 0 090d55d0796e0e8906802d8324516041
+
+% 0 1 0 1f252264b56b93b614cef38cfdbd3ce4
+
+% 0 1 0 06458c105182e47b14eadb104267ed4b
+
+% 0 1 0 15b6057fd5925005132ffe8f9debfe0d
+
+% 1 1 0 067815a0f753711417dfe433d921bcd8
+
+@ 0 2 0 0b109665791f4ebe03f5840038b38ec5
++         Un server legge il preambolo di connessione di 24 byte del client con `#expectPreface`
++         prima del suo primo `#next`. Deve essere nell'ambito un `Buffering`, che dimensiona le
++         letture.
+
+% 0 1 0 0d325f06f672279e04294c56eb832569
+
+% 1 1 0 18b699073af7832707a24e648a960123
+
+@ 0 14 0 050adbc9209f707b03ba2bae341f6a95
++     entry .apply   un reader su un endpoint pull, che consuma: `Http2.FrameReader(duplex.source)`
++         Prende l'endpoint tramite `consume`, così il chiamante rinuncia al proprio uso: il reader
++         è ora il suo unico lettore. Richiede un `Buffering` nell'ambito. Il risultato è
++         `Http2.FrameReader^`, una capability nuova ed esclusiva.
++     entry #expectPreface   consuma e verifica un preambolo di connessione prima del primo frame
++         `reader.expectPreface(preface)` legge esattamente `preface.length` byte e li confronta:
++         una discrepanza, o la fine dello stream al loro interno, solleva `Http2.Error` con il
++         motivo `Protocol` _bad connection preface_. È la prima lettura del ruolo server su una
++         nuova connessione, con il preambolo del client `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`. Un
++         metodo di aggiornamento.
++     entry #next   il prossimo frame intero, o `Unset` alla fine pulita dello stream
++         Si blocca, ricaricando dall'endpoint, finché un'intestazione di frame e il payload
++         dichiarato non sono nel buffer, poi li decodifica con `Http2.Frame.decode`. Uno stream che
++         termina dopo un'intestazione ma prima che il suo payload sia completo solleva
++         `Http2.Error` con motivo `Truncated`; uno stream che termina tra un frame e l'altro dà
++         `Unset`. Richiede una `Tactic[Http2.Error]`. Un metodo di aggiornamento.
+
+% 0 1 0 0e6ce9683d37dd500542c0ac7cd5a9b0
+
+@ 0 5 0 18ccf04cae4cd38a1d948728e4b25260
++   entry .Huffman   il codice Huffman di HPACK: comprime e decomprime le stringhe di un blocco di intestazioni
++     detail
++         Il codice canonico dell'Appendice B di RFC 7541, sui 256 valori di byte e su un simbolo di
++         fine stringa. `Hpack` lo usa per ogni nome e valore dove è più corto dei byte grezzi; a un
++         programma serve direttamente solo per parlare HPACK a mano.
+
+% 0 4 0 193ad241936ab69c163ca7ec52f37442
+
+@ 0 12 0 1338317684faca050c9600b188f76504
++         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                        // t"www.example.com"
++         ```
++     refer telekinesis.Hpack
++     entry .encode   codifica dei byte con Huffman, riempiendo l'ultimo byte con bit a uno
++         Dal bit più significativo, con l'ultimo byte parziale riempito con i bit iniziali del
++         simbolo di fine stringa, come richiede la RFC. Non fallisce mai.
++     entry .decode   decodifica una stringa codificata con Huffman nei suoi byte
++         Percorre i bit confrontandoli con la tabella dei codici, accettando e scartando il
++         padding finale. Richiede una `Tactic[Http2.Error]`, sollevata con motivo `BadHuffman` per
++         una sequenza di più di 30 bit che non corrisponde ad alcun simbolo, o per un padding di
++         otto bit o più o non composto di soli uno. Il decodificatore fa una scansione lineare
++         della tabella per ogni bit, quindi è corretto più che veloce.
+
+@ 0 25 0 0a1e13454a8238b10af36c420f2629e8
++   entry .request   il blocco di intestazioni di una richiesta: i suoi quattro pseudo-header, poi le sue intestazioni in minuscolo
++       `PseudoHeaders.request(request, scheme, authority)`. Una `Http.Request` non porta né il
++       suo schema né l'authority a cui viene inviata, quindi si danno entrambi: `:method` dal
++       metodo della richiesta, `:scheme` come dato, `:authority` come dato (un browser omette
++       una porta predefinita, come `localhost` anziché `localhost:443`), `:path` dal target della
++       richiesta, poi ogni intestazione con il nome in minuscolo. La chiama
++       `Http2.Connection#fetch`.
++   entry .response   una `Http.Response` da un blocco di risposta decodificato e da uno stream di corpo
++       `PseudoHeaders.response(headerBlock, body)`: `:status` seleziona l'`Http.Status`, gli
++       altri pseudo-header vengono scartati, e i campi rimanenti diventano le intestazioni della
++       risposta; il corpo è un `Http.Body` che scorre sulla catena di blocchi di byte data.
++       Solleva `Http2.Error` con un motivo `Protocol`, _missing :status_, quando il blocco non ha
++       `:status` o ne ha uno che non è un codice di stato noto.
++   entry .requestOf   una `Http.Request` da un blocco di richiesta decodificato e da uno spring di corpo
++       `PseudoHeaders.requestOf(headerBlock, body)`: `:method` e `:path` diventano il metodo e
++       il target, `:authority` diventa l'host (rimossa l'eventuale porta, come per
++       un'intestazione `Host` di HTTP/1.1), gli altri pseudo-header vengono scartati, e i campi
++       rimanenti diventano le intestazioni della richiesta; la versione è 2.0. Il corpo è uno
++       `Stream.Source[Data]` di cui la richiesta prende possesso, tipicamente uno sui frame `DATA` in
++       ingresso dello stream. Richiede una `Tactic[Http2.Error]`, sollevata con un motivo
++       `Protocol` per un blocco privo di `:authority`, `:path` o `:method`, o il cui
++       `:authority` non è un host. L'inverso di `.request` per il ruolo server.
++   entry .entries   il blocco di intestazioni di una risposta: prima `:status`, poi le sue intestazioni in minuscolo, tolte quelle specifiche della connessione
++       `PseudoHeaders.entries(response)`: `:status` come cifre del codice di stato, poi ogni
++       intestazione in minuscolo, con `connection`, `keep-alive`, `transfer-encoding`, `upgrade`
++       e `proxy-connection` rimosse, poiché HTTP/2 le vieta. L'inverso di `.response` per il
++       ruolo server; il blocco che invia `ServerConnection#sendHeaders`.

@@ -1,0 +1,177 @@
+jiku 2 language
+
+@ 0 8 0 13ad106bd61f186d09c6708d00f3e519
++     텍스트에서 값으로 가는 길은 두 가지입니다. **행 디코더**는 각 행에 대해 `Dsv`를 만들고
++     모든 곱 타입이 파생하는 `Decodable in Dsv`로 이를 디코딩합니다. 누적형 전략 아래에서는
++     잘못된 셀을 모두 보고하며, 각각은 `Sheet.Cell`에 포커스됩니다. **직접 파서**는
++     `Dsv.Parsable`을 가진 타입을 파서의 재사용 가능한 행 버퍼에서 곧바로 읽으며 `Dsv`를 전혀
++     만들지 않으므로, 큰 파일을 위한 빠른 경로입니다. `codecs` 모드(`codecs.direct`,
++     `codecs.derived`, `codecs.strict`)는 다른 모든 형식에서와 마찬가지로 이 둘 중에서
++     고릅니다. 메모리에 담기에 너무 큰 파일은 문자 스트림에 대해 `rows`나 `rowsOf`로 읽으며,
++     이는 한 번에 한 행씩 내놓습니다.
+
+@ 0 4 0 19d65b86ad7b5f9e1c1ec03417937b2c
++       원시 셀 디코더는 잘못된 셀에서 중단하지 않습니다. `Dsv.Error`를 일으키고 자리 표시자로
++       계속하므로, 누적형 전략(`Validate[…, Sheet.Cell]`) 아래에서 행을 곱 타입으로 디코딩하면
++       첫 번째뿐 아니라 형식이 잘못되었거나 빠진 모든 셀이 각자 열의 `Sheet.Cell`에 포커스되어
++       보고됩니다.
+
+% 0 1 0 15d95f305756d2db055618a7d945de9b
+
+@ 0 34 0 0c8f7988eb6e51660724f5f3c513267f
++   entry .apply   인자로 주거나 `Iterable[Text]`로 준 셀들로 행을 만듦
++       `Dsv(t"a", t"b")`와 `Dsv(cells)`는 열 이름이 없는 행을 만듭니다. 열 이름이 있는 행은
++       헤더가 있는 형식으로 파싱하거나 case 클래스 생성자 `Dsv(data, columns)`로 얻습니다.
++   entry .optionalDecodable   `Optional` 필드를 디코딩함: 빠진 셀은 `Unset`, 있는 셀은 내부 타입으로 디코딩
++       셀이 없는 행(위치 기반의 짧은 행, 또는 행에 없는 헤더 열)은 `Unset`으로 디코딩됩니다.
++       있는 셀은 비어 있더라도 내부 타입의 `Decodable in Dsv`로 디코딩됩니다. 두 답 모두
++       `optionalityOptions`에서 고르는 정책입니다. 엄격한 `Decodable.Absence in Dsv`는 빠진
++       셀에 대해 `Dsv.Error.Reason.Absent`를 일으키고, 관대한 `Decodable.Fault in Dsv`는 내부
++       디코더가 거부한 셀을 `Unset`으로 읽습니다. 기본값은 관대한 부재 처리와 엄격한 결함
++       처리입니다. `Dsv.Format`과 `Tactic[Dsv.Error]`가 필요합니다.
++   entry .encoder   `Encodable in Text`인 어떤 타입이든 셀 하나짜리 행으로 씀
++   entry .int   행의 첫 셀을 `Int`로 디코딩하며, 할 수 없으면 `Dsv.Error`를 일으키고 계속함
++       모든 원시 셀 디코더와 같습니다. 빠진 셀은 `Dsv.Error.Reason.Absent`를, 파싱할 수 없는
++       셀은 `Dsv.Error.Reason.Unparseable(cell, t"Int")`를 각각 `raise`로 일으키므로, 누적형
++       전략은 오류를 모으고 디코딩은 `0`으로 계속됩니다. `Dsv.Format`과 `Tactic[Dsv.Error]`가
++       필요합니다.
++   entry .long   행의 첫 셀을 `Long`으로 디코딩하며, 할 수 없으면 `Dsv.Error`를 일으키고 계속함
++   entry .double   행의 첫 셀을 `Double`로 디코딩하며, 할 수 없으면 `Dsv.Error`를 일으키고 계속함
++   entry .float   행의 첫 셀을 `Float`로 디코딩하며, 할 수 없으면 `Dsv.Error`를 일으키고 계속함
++   entry .boolean   행의 첫 셀을 `Boolean`으로 디코딩함: `true`와 `false`만 받아들임
++       `TRUE`나 `1`을 포함한 그 밖의 텍스트는 `Dsv.Error.Reason.Unparseable`을 일으키며
++       디코딩은 `false`로 계속됩니다.
++   entry .text   행의 첫 셀을 `Text`로 디코딩함, 셀이 빠졌을 때만 `Dsv.Error`를 일으킴
++   entry .string   행의 첫 셀을 `String`으로 디코딩함, 셀이 빠졌을 때만 `Dsv.Error`를 일으킴
++   entry .decodableDerivation   모든 곱 타입에 대해 행 디코더를 파생하며, 필드의 셀을 차례로 가져감
++       각 필드는 자기 스팬(`Spannable`)만큼의 셀을 가져갑니다. `Decodable in Text`인 필드는
++       하나, 중첩된 case 클래스는 자기 필드들의 스팬의 합입니다. 헤더가 있는 형식에서는 각
++       필드를 대신 필드 이름과 철자가 정확히 같은 열로 찾으며, 열이 없는 필드는 빈 행을 받으므로
++       `Optional` 필드는 `Unset`입니다. 누적형 전략 아래에서는 각 필드가 `focus(Sheet.Cell(…))`
++       안에서 디코딩되며, 레코드는 모든 필드가 문제없이 디코딩되었을 때만 생성됩니다.
+
+@ 0 10 0 0ef31d76ff560dc81e099b71864074f0
++         직접 쓰기 위한 것이 아니며, given `Dsv.decodableDerivation`이 이를 호출합니다. 필드를
++         한 번 훑으며 각 필드를 자기 스팬(헤더가 있으면 이름 붙은 열)에서 디코딩하고, 누적형
++         전략 아래에서는 각 필드를 `Sheet.Cell`에 포커스하며 모든 필드가 성공했을 때만 레코드를
++         만듭니다.
++     entry .DsvProductDecoder   파생이 만들어 내는 `Decodable in Dsv`, 디코딩 함수를 감쌈
++       entry #Self   디코딩되는 곱 타입
++       entry #Form   디코딩의 원천이 되는 형태: `Dsv`
++       entry #decoded   행을 곱 타입 값으로 디코딩함
++     entry .conjunction   곱 타입에 대해 행 디코더를 파생하는 매크로
++   entry .EncodableDerivation   `Dsv.encodableDerivation` 뒤에 있는, `Encodable in Dsv`의 곱 타입 파생
+
+@ 0 8 0 07f2d9f8404b5bff1311db48991406d1
++         오류 `↯/s.83.1`이며, `#reason`에서 온 하위 코드를 가집니다. **파싱** 실패, 즉 인용되지
++         않은 셀이 시작된 뒤에 인용 문자가 발견된 경우는 _could not parse row data at row
++         `row`, column `column` because a quote was found after the start of a cell_로 읽히며,
++         1부터 세는 행과 열, 입력 안의 문자 오프셋을 가집니다. **디코딩** 실패는 _could not
++         decode the cell because the cell was absent_ 또는 _because the value `value` could
++         not be parsed as `expected`_로 읽힙니다. 그 위치는 오류 자체에 있지 않고(`#row`와
++         `#column`은 `Prim`, `#offset`은 `0`), 누적형 전략이 오류와 함께 기록하는 `Sheet.Cell`
++         포커스에 있습니다.
+
+@ 0 16 0 186e6081f1fe9f8f087105129b83330d
++           `MisplacedQuote`(하위 코드 1)는 파싱 실패로, 인용되지 않은 셀이 시작된 뒤에 인용
++           문자가 발견된 경우입니다. `Absent`(2)는 행에 없는 셀에 대한 디코딩 실패입니다.
++           `Unparseable(value, expected)`(3)는 텍스트 `value`를 `expected`가 지정하는 타입으로
++           읽을 수 없는 셀에 대한 디코딩 실패입니다.
++       entry #number   사유의 하위 코드, 오류 번호 364 뒤에 붙음
++     entry .apply   형식과 사유로 위치 없는 디코딩 단계 오류를 만듦
++         디코더의 위치는 그것이 포커스된 `Sheet.Cell`가 가지므로, 위치는 자리 표시자(`Prim`,
++         `Prim`, `0`)로 채워집니다.
++     entry #format   데이터를 읽을 때 쓴 `Dsv.Format`
++     entry #reason   실패의 `Dsv.Error.Reason`
++     entry #row   파싱 실패의 1부터 세는 행, 디코딩 실패이면 `Prim`
++     entry #column   파싱 실패의 1부터 세는 열, 디코딩 실패이면 `Prim`
++     entry #offset   디코딩된 텍스트 안에서 파싱 실패의 문자(UTF-16 코드 단위) 오프셋, 디코딩 실패이면 `0`
++         바이트 오프셋은 얻을 수 없습니다. 파서는 바이트에서 이미 디코딩된 텍스트를 읽기
++         때문입니다.
++   entry .Format   구분자 형식의 관례: 헤더 행, 구분자, 인용 문자, 이스케이프 문자
+
+@ 0 6 0 056c5e0f30a00e90189fd832ed8956f9
++     entry #transform   멤버 이름을 그것이 맞춰야 할 헤더 텍스트에 대응시킴
++   entry #data   행의 셀, 순서대로
++   entry #columns   데이터에 헤더가 있었을 때 이름별 각 열의 인덱스, 그렇지 않으면 `Unset`
++   entry #as   행을 case 클래스 같은 `Decodable in Dsv`인 타입으로 디코딩함
++       `Tactic[Dsv.Error]`가 필요하며, 스코프의 `Foci[Sheet.Cell]`를 통해 누적합니다. 이는
++       `Validate[…, Sheet.Cell]` 같은 누적형 전략이 제공하지 않는 한 기본값입니다.
+
+@ 0 31 0 00ce1fd10ae5d00d05726f8e16003fc3
++   entry .aggregable   스코프의 `Dsv.Format`으로 텍스트를 `Sheet`로 읽음
++       `read[Sheet]` 뒤에 있는 given입니다. 인용된 셀은 구분자, 줄 바꿈, 두 번 쓴 인용 문자를
++       담을 수 있으며 스트림의 청크에 걸칠 수 있습니다. 헤더가 있는 형식에서는 첫 행을 열
++       이름으로 받습니다. 그 행은 `#rows`에 들지 않고, 각 행의 `Dsv#columns`는 이름을 인덱스에
++       대응시키며, 시트의 `#columns`는 이름들을 나열합니다. `Tactic[Dsv.Error]`가 필요하며,
++       인용되지 않은 셀이 시작된 뒤에 발견된 인용 문자는 이를 통해
++       `Dsv.Error.Reason.MisplacedQuote`로 일어납니다.
++   entry .showable   스코프의 `Dsv.Format`으로 시트를 구분자 텍스트로 렌더링함, 행마다 한 줄
++       행은 줄 바꿈 문자로 이어지며 끝에는 줄 바꿈이 없습니다. 각 행은 `Dsv.showable`이
++       렌더링하는 대로, 필요한 셀만 인용하여 렌더링됩니다. 헤더는 쓰이지 않습니다. 시트의
++       `#columns`는 렌더링되지 않습니다.
++   entry .streamable   시트를 텍스트 스트림으로 렌더링함, 청크마다 한 행과 줄 바꿈
++       `Dsv.Format`이 필요합니다. 이 덕분에 시트를 `Text` 스트림을 받는 어떤 싱크에든 쓸 수
++       있습니다.
++   entry .inspectable   형식 없이 시트의 형식, 열 이름, 셀을 보여 주는 디버그 표현
++       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: 각 셀은 `Text`로
++       디버그 표현되므로, 구분자를 담은 셀을 `show` 렌더링에서처럼 두 셀로 오인할 수 없습니다.
++   entry .tabular   시트를 헤더 이름마다 또는 위치마다 열 하나를 둔 `escritoire` 표로 렌더링함
++       열은 시트에 `#columns`가 있으면 그것이고, 없으면 첫 행의 너비까지의 숫자 `1`, `2`, …
++       입니다. 각 열은 접을 수 있으며, 행에 없는 셀은 비어 있습니다.
++   entry .abstractable   시트를 HTTP 본문으로 보냄, `text/csv` 또는 탭 구분자이면 `text/tab-separated-values`
++       텍스트를 인코딩할 `Codepage`와 `Dsv.Format`이 필요합니다. 미디어 타입은 시트 자신의
++       `#format`의 구분자에 따라 고릅니다.
++   entry #rows   행들, 순서대로, 각각 `Dsv`이며 헤더 행은 포함되지 않음
++   entry #format   시트를 파싱할 때 쓴 `Dsv.Format`, 손으로 만든 시트이면 `Unset`
++   entry #columns   헤더 행에서 온 열 이름, 순서대로, 데이터에 헤더가 없었으면 `Unset`
++   entry #as   모든 행을 `Decodable in Dsv`인 타입으로 디코딩하여 `List`로
++       `Tactic[Dsv.Error]`와 `Foci[Sheet.Cell]`가 필요하며, 후자는 누적형 전략이 제공하지 않는 한
++       기본값입니다.
+
+@ 0 1 0 0d240d56d5c2a52407bb75ea66fced44
++   entry .Cell   디코딩 중인 셀의 위치: 누적된 각 `Dsv.Error`가 함께 기록되는 포커스
+
+% 1 1 0 0b9f8145d77074b3143d489c891d30e4
+
+@ 0 4 0 0d8982116af0ea120d9705ee924b1b89
++         누적형 전략 아래에서 행이 곱 타입으로 디코딩될 때 각 필드는 `focus(Sheet.Cell(…))` 안에서
++         디코딩되므로, 전략이 모으는 각 오류에는 그것이 발견된 열의 `Sheet.Cell`가 따라옵니다.
++         `Validate[…, Sheet.Cell]`는 이것을 포커스 타입으로 지정하며, 그 핸들러는 이것을 `prior`로
++         읽습니다.
+
+% 2 2 0 021ab547517179341d5316adc95c4461
+
+% 0 1 0 1d74aa1ef1d7a0400e9646bad29a9d5a
+
+% 0 1 0 17534543806f1be102a0a2171760f90b
+
+% 0 1 0 0043b54b07bc81c105559a4a6c10e9c6
+
+% 0 1 0 1f5648813b7ce4f816bd10bb31c20a5d
+
+% 0 1 0 0267e0cc8b4d15151a0137a0d35ebbee
+
+% 0 1 0 000665182073856f00ecb0c76ce41cdd
+
+% 0 1 0 00d68fa3bcb33a690475f9bffd022167
+
+% 0 1 0 02b8abfa9e57deff155676a6870181e6
+
+% 0 1 0 18d0c33675ba446d063d4a40f8b2bd9b
+
+% 0 1 0 1fc38eb58fce8d740c7009363e0e47d3
+
+% 0 1 0 0818110c1e4ccb0c1ecc99ae667d9d07
+
+% 0 1 0 06a136e7bb2463ed1439901a3260dd69
+
+% 0 1 0 0247f4ea798fc2e91d119dddd206085a
+
+% 1 1 0 03b93ea5e71b8de214913db94990fceb
+
+% 0 1 0 06408fb7ea9a644f0bc18c82b50523f4
+
+@ 0 2 0 1b68765e319dad4d09127798bd151b5d
++     entry #ordinal   셀의 행, 한 행만 보는 파생된 디코더는 언제나 `Prim`을 기록함
++     entry #column   디코딩 중인 필드의 이름, 헤더가 있으면 열의 이름이기도 함

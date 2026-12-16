@@ -1,5 +1,10 @@
 jiku 2 language
 
+@ 0 3 0 1de0abbd3492ba100c5362bbc7ca9d47
++ Un backend debe conocerse allí donde se escribe su bucle, ya que decide el código que se
++ genera. Un método que toma un `Simd.Backend` como parámetro `using` no puede transmitir la elección
++ a un bucle de su cuerpo.
+
 @ 0 9 0 1d5c6a3195192ba514d6234e1e1778c9
 + Hay dos bucles que `adaptiveSimd` ejecuta normalmente como bucle corriente. Uno es el barrido de
 + un carril filtrado. Reunir los elementos de un registro que se conservan es una sola

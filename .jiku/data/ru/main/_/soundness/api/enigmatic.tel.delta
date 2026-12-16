@@ -35,3 +35,72 @@ jiku 2 language
 + entry .cleartext   `Cleartext`, предоставленный на время объемлющим `Password#uncloak`, доступный контекстно
 +     `cleartext.length` вместо `summon[Cleartext].length`, по образцу `monitor` из parasite.
 +     Имеет смысл только внутри блока `Password#uncloak`.
+
+@ 0 3 0 0bb535be29cf03d10739cd5968e76ce2
++     `encrypt` и `sign` требуют
++     `Permit[Weakness[cipher]]`; `decrypt` и `verify` — более слабого `Permit.Processing`, так что
++     `cryptoPermits.permitLegacyCrypto` позволяет читать старые данные, не создавая новых.
+
+@ 0 14 0 01315374b34da3670ba80757901ac51f
++   entry .generate   новый случайный ключ для шифра `Symmetric` от провайдера в области видимости
++       Требует given шифра (а значит, `Crypto`, а для блочного шифра — режима и дополнения) и
++       `Cloak^`. Результат захватывает cloak.
++   entry .apply   принимает существующий ключевой материал — выведенный ключ, тестовый вектор — как симметричный ключ
++       Принимает `Data` или изменяемый `scala.Array[Byte]`, который обнуляется при помещении
++       под cloak, оставляя копию под cloak единственным ключевым материалом; предпочитайте
++       перегрузку с массивом, когда материал изменяем. Байты должны иметь допустимую для шифра
++       длину ключа — недопустимая длина проявляется при использовании ключа как `Crypto.Error`
++       с причиной `InvalidKey`, — а тип — это утверждение вызывающего:
++       `SymmetricKey[AesGcm[128]](bytes)`.
++   entry #verify   проверяет подпись, сделанную этим ключом, для симметричного шифра `Signing`, такого как `HmacCipher`
++       `key.public.verify(value, signature)`; требует `Permit.Processing[Weakness[cipher]]`.
++   entry #data   сырые байты ключа, по предъявлении токена `Divulgence`
++       Неизменяемые `Data` переживают обнуление cloak, поэтому их получение требует явного
++       аргумента `Divulgence`.
+
+@ 0 10 0 084612e252e5a37111c6cbaa49f88267
++     entry #reason   почему документ был отвергнут
++   entry #bytes   X.509 `SubjectPublicKeyInfo` в кодировке DER
++   entry #verify   действительна ли подпись над значением, для шифра `Signing`
++       Требует given шифра и `Permit.Processing[Weakness[cipher]]`. Возвращает `false` для
++       подписи над другим содержимым, сделанной другим ключом, под другим `Signature.Digest`,
++       чем тот, что в области видимости, или настолько повреждённой, что её нельзя
++       декодировать. Значение кодируется своим `Encodable in Data`, так же как его закодировал
++       `PrivateKey#sign`.
++   entry #pem   ключ как PEM-блок `PUBLIC KEY`
++   entry #raw   сырой ключ, содержимое битовой строки, или `Unset`, если байты не являются `SubjectPublicKeyInfo`
++       32 байта для X25519 или Ed25519, несжатая точка для ключа EC; обратная операция к
+
+@ 0 9 0 1164862db13996a41d5cc1d8e638ed2a
++       Два расширения с общим именем. На `Data` вызов `data.decrypt[T]` расшифровывает целое
++       значение (читая начальный IV, если режим его использует) и декодирует открытый текст как
++       любой тип `Decodable in Data` — `decrypt.as[Text]` при декодере `Text` в области
++       видимости — для любого шифра `Encryption`. На `(Stream[Data] over Credit)^` это ленивая
++       расшифровка кадрирования «IV, затем шифротекст» для `BlockCipher`, выдающая открытый
++       текст по мере его появления; ей нужен `Buffering`. Каждое берёт `Decryptor[cipher]` из
++       охватывающего `uncloak`, given шифра и `Permit.Processing` для `Weakness` и
++       `Authentication` шифра, поэтому для чтения старых данных нужны лишь
++       `cryptoPermits.permitLegacyCrypto` для алгоритма и разрешение на неаутентифицированное
++       шифрование для режима.
+
+@ 0 18 0 017c7b89c6aeb33c1f757d1844ef8a5c
++     entry .communicable   отображает каждую причину как сообщение
++     entry .Reason   `UnknownAlgorithm(digest)`, `BadPublicKey`, `BadSerialNumber` или `BadValidity`, с номерами от 1 до 4
++     entry #reason   `Certificate.Error.Reason` неудачи
++   entry #asn1   сертификат как значение `Asn1`: `Sequence(List(tbsCertificate, algorithm, BitString(signature, 0)))`
++       Каждое поле достижимо сопоставлением с этой структурой; первый элемент — это
++       `TBSCertificate`, который покрывает подпись, и он перекодируется ровно в подписанные
++       байты.
++   entry #pem   сертификат в броне PEM, под меткой `CERTIFICATE`
++       `Pem(Pem.Label.Certificate, asn1.in[Der])`; `pem.serialize` — это текст, который
++       показывает конфигурация сервера или `cat` файла `.crt`.
++   entry #verify   была ли подпись над этим сертификатом создана закрытой половиной открытого ключа
++       `certificate.verify(issuer)` перекодирует `TBSCertificate` и проверяет битовую строку
++       подписи по `issuer` методом `verify` шифра; для самоподписанного сертификата издатель —
++       его собственный ключ. Нужны given `cipher & Signing` и
++       `Permit.Processing[Weakness[cipher]]`. Для схемы, принимающей дайджест (RSA, ECDSA),
++       используется `Signature.Digest` из области видимости, а не тот, который называет
++       идентификатор алгоритма сертификата, так что они должны совпадать; у ML-DSA и Ed25519
++       дайджеста, который должен совпадать, нет. Сертификат, не имеющий трёхэлементной
++       структуры подписанного сертификата, подделанный сертификат или сертификат, подписанный
++       другим ключом, даёт `false`.

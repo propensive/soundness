@@ -157,7 +157,7 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
 
     def readMessages(frames: scala.Array[Byte]*): List[perihelion.Websocket.Message] =
       val stream = Chain(frames*).map(Array.unsafeFrozen(_))
-      val spring: Spring[Data] = new Spring[Data]:
+      val spring: Stream.Source[Data] = new Stream.Source[Data]:
         def apply()(using Tactic[Truncation.Error])
         :   zephyrine.Stream[Data] over zephyrine.Credit =
 
@@ -418,7 +418,7 @@ object Tests extends Suite("websocket", m"Perihelion tests"):
 
         def request(headers: List[Http.Header]): Http.Request =
           Http.Request(Http.Get, 1.1, t"localhost".as[Host], t"/", headers,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit =
                   Http.emptyBody())
 

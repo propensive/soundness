@@ -46,6 +46,8 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 
+import Face.Slant
+
 object internal:
   opaque type Glyph[font <: Sfnt & Singleton] = Int
 
@@ -83,7 +85,7 @@ object internal:
 
     given discernible: Weight is Discernible = summon[Int is Discernible]
     given showable: Weight is Showable = _.value.show
-    given inspectable: Weight is Inspectable = weight => t"Weight(${weight.value})"
+    given inspectable: Weight is Inspectable = weight => t"Face.Weight(${weight.value})"
 
   opaque type Weight = Int
 
@@ -125,7 +127,7 @@ object internal:
     given showable: Stretch is Showable = stretch => t"${Text(stretch.percentage)}%"
 
     given inspectable: Stretch is Inspectable =
-      stretch => t"Stretch(${Text(stretch.percentage)})"
+      stretch => t"Face.Stretch(${Text(stretch.percentage)})"
 
   opaque type Stretch = Double
 

@@ -98,20 +98,20 @@ object internal:
     def apply(month: Month, day: Day): Anniversary = ((month.ordinal << 6) + day).toShort
 
     // ISO 8601's yearless date (`--MM-DD`), which is self-identifying and, unlike the `Showable`,
-    // needs no `Endianness`, `Months` or `Separation` in scope — an inspection must always be
+    // needs no `Date.Endianness`, `Months` or `Separation` in scope — an inspection must always be
     // available. The month is its number, not its name, since a name is a `Months` decision.
     given inspectable: [anniversary <: Anniversary] => anniversary is Inspectable = anniversary =>
       val value: Anniversary = anniversary
       t"--${pad(value.month.numerical, 2)}-${pad(value.day, 2)}"
 
-    given showable: (endianness: Endianness, months: Months, separation: Date.Separation)
+    given showable: (endianness: Date.Endianness, months: Months, separation: Date.Separation)
     =>  Anniversary is Showable =
 
       anniversary =>
         val month: Text = months.name(anniversary.month)
 
         endianness.match
-          case Endianness.LittleEndian => t"${anniversary.day}${separation.separator}$month"
+          case Date.Endianness.LittleEndian => t"${anniversary.day}${separation.separator}$month"
           case _                       => t"$month${separation.separator}${anniversary.day}"
 
   extension (year: Year)

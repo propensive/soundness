@@ -1,0 +1,31 @@
+jiku 2 language
+
+@ 0 2 0 0b0ad7e6e48ab7a00dbeed9cff3b127c
++     entry .sessional   o given que torna um `Grpc.Endpoint` o sujeito de uma sessão de canal com âmbito
++         Um `Grpc.Sessional[endpoint]`, no âmbito implícito, para qualquer tipo de endpoint
+
+@ 0 10 0 14907a6948f9b4080c685b9171ec5ff4
++   entry .Sessional   a instância de `Sessional` que empresta um `Grpc.Channel` com âmbito para um `Grpc.Endpoint`
++     detail
++         `Grpc.Sessional[endpoint]` é a classe por trás de `Grpc.Endpoint.sessional`: o seu `Self` é
++         `Grpc.Endpoint[endpoint]` e o seu `Result` é um `Grpc.Channel^` novo. `session(target)` abre
++         a ligação HTTP/2 do endpoint por meio de `Http2.EndpointSessional`, conclui o handshake,
++         empresta ao bloco um canal sobre ela e derruba a ligação e os seus daemons leitor e escritor
++         quando o bloco termina — ao contrário de `Grpc.Channel.apply`, cuja ligação um daemon
++         estacionado mantém aberta até ao fim do âmbito `supervise` que o contém. É uma classe
++         nomeada, e não um given anónimo, porque uma instância anónima renovaria os tipos de
++         capability no seu `Result` inferido.
+
+@ 0 12 0 03d2334402513371041e24753900544e
++         É construída com um `Monitor`, uma `Probate`, um `Tactic[Async.Error]`, um
++         `Tactic[Socket.Error]` e um `Socket.Event is Loggable`, todos os quais
++         `Grpc.Endpoint.sessional` toma do âmbito; um utilizador escreve
++         `Grpc.Endpoint(endpoint).session: channel ?=> …` e nunca nomeia a classe.
++     refer obligatory.Grpc
++     entry #Self   o tipo sujeito, `Grpc.Endpoint[endpoint]`
++     entry #Result   o valor emprestado, um `Grpc.Channel^` novo que não pode escapar do bloco
++     entry #session   abre a ligação, empresta um canal ao bloco e fecha-a depois
++         `session(target)(lambda)`: o bloco recebe o `Grpc.Channel^` como valor contextual, de modo
++         que uma chamada dentro dele é `channel.unary[…](…)`, com `channel` sendo o parâmetro de
++         contexto que o bloco nomeia. Uma ligação que não pode ser feita lança `Socket.Error` ou
++         `Async.Error` por meio das táticas que a instância capturou.

@@ -1,0 +1,10 @@
+jiku 2 language
+
+@ 0 7 0 0fafbd9a8ab86f22077cd770d8a2b446
++ column  Tür
++ column  Hata
++ row  URL  `url"…"`  `Url`, HTTP için `HttpUrl`  `Url.Error`
++ row  ana makine adı  `host"…"`  `Hostname`  `Hostname.Error`
++ row  IP adresi  `ip"…"`  `Ipv4` ya da `Ipv6`  `IpAddress.Error`
++ row  alt ağ  `subnet"…"`  `Ipv4.Subnet` ya da `Ipv6.Subnet`  `IpAddress.Error`
++ row  e-posta adresi  `email"…"`  `EmailAddress`  `EmailAddress.Error`

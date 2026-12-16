@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 1857fdd4ea1b9dd30344905f14a0ccfe
++ `Parse.Error` to ogólny błąd parsowania formatu. Niesie parsowany `Parse.Format`, `Position`, w której
++ znajdował się parser, oraz `Issue` zgłoszone przez parser specyficzny dla formatu.

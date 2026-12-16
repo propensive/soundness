@@ -36,8 +36,8 @@ import fulminate.*
 import rudiments.*
 
 // A stream that ended before it had delivered everything. Named for the state of the
-// data rather than for a raiser: a `Spring`'s pull and turbulence's `Streamable`, `Writable`
-// and `Sink` all report it, so none of them owns it; it sits with `Stream` and `Spring`.
+// data rather than for a raiser: a `Stream.Source`'s pull and turbulence's `Streamable`, `Writable`
+// and `Sink` all report it, so none of them owns it; it sits with `Stream` and `Stream.Source`.
 object Truncation:
   // StreamError → Truncation.Error
   case class Error(total: Memory)(using Diagnostics)

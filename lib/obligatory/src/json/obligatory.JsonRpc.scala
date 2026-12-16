@@ -92,7 +92,7 @@ object JsonRpc:
     // A pure, throwing derivation anchor (as `Lsp.Envelope`'s): a decodable derived at a summon
     // site inside `safely` would capture its scoped tactic, which the summon cannot absorb.
     given decodable: Request is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class Request(jsonrpc: Text, method: Text, params: Json, id: Optional[Json])
@@ -101,7 +101,7 @@ object JsonRpc:
 
   object Failure:
     given decodable: Failure is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class Failure(code: Int, message: Text, data: Optional[Json] = Unset) derives Discernible

@@ -43,7 +43,7 @@ import vacuous.*
 // `zephyrine_core`) dispatch through this, so every tracking-aware format
 // exposes position lookup the same way.
 trait Positionable extends Typeclass, Operable, Resultant:
-  type Result <: Format.Position
+  type Result <: Parse.Format.Position
 
   def locate(value: Self, path: Operand): Optional[Result]
   def locateKey(value: Self, path: Operand): Optional[Result]

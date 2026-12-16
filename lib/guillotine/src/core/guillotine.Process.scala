@@ -53,7 +53,7 @@ object Process:
     if handle.isPresent then new Process(handle.get.nn) else abort(Pid.Error(pid))
 
   // While-loops rather than `map`: a fresh capability may not be minted inside a lambda
-  // whose result type another scope owns (the Spring rule); built in the method body, the
+  // whose result type another scope owns (the Stream.Source rule); built in the method body, the
   // handles box into the (capture-boxed) list element type.
   private def processes(handles: List[ProcessHandle]): List[Process] =
     val builder = scala.collection.immutable.List.newBuilder[Process]

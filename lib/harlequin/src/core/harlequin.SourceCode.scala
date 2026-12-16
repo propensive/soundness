@@ -54,6 +54,17 @@ import vacuous.*
 import murmuration.to
 
 object SourceCode:
+  object Accent:
+    given showable: Accent is spectacular.Showable = _.identifier.lower
+
+  // An accent is a *colour category*, and nothing more: a palette maps each accent to one
+  // colour. `Term` is a term and `Typal` is a type. Whether a term or type token is a
+  // binding or a usage is an orthogonal annotation carried by the token (see `Token.Role`), not a
+  // colour distinction — so a `val`'s name and a use of it share the same accent, and a
+  // separate styling policy may add italic/bold to bindings.
+  enum Accent derives Discernible:
+    case Error, Number, String, Term, Typal, Keyword, Symbol, Parens, Modifier, Unparsed
+
   private def accent(token: Int): Accent =
     if token <= 2 then Accent.Error
     else if token == 3 || token == 10 || token == 11 then Accent.String
@@ -84,9 +95,9 @@ object SourceCode:
           List[Diagnostic],
           Optional[Completions] ) ] =
 
-      if highlighting.depth == Depth.Tokenized then Unset else
+      if highlighting.depth == Highlight.Depth.Tokenized then Unset else
         highlighting.compilation.let: compilation =>
-          resolveTypes(text, compilation, highlighting.depth == Depth.Compiled, caret)
+          resolveTypes(text, compilation, highlighting.depth == Highlight.Depth.Compiled, caret)
 
     val metaMap: Map[(Int, Int), Syntax] = resolved.lay(Map())(_(0))
     val elaborations: Map[(Int, Int), prophesy.Elaboration] = resolved.lay(Map())(_(1))

@@ -1,0 +1,83 @@
+jiku 2 language
+
+% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
+
+@ 0 7 0 19348d214a9ab58b183e0739500bd495
++     도형은 `Svg.Rectangle`, `Svg.Ellipse`(그리고 이것을 만드는 `Svg.Circle`), `Svg.Outline`,
++     `Svg.Polyline`, `Svg.Lettering`, `Svg.Group`이며, 모두 `Svg.Figure`입니다. 각 도형은
++     `id`(`Svg.Id`), 타입이 있는 CSS `style`, `transforms` 목록을 가질 수 있습니다.
++     `Svg.Lettering`의 `font`는 `Font in Web`이며, 이것은 프로비전이 스코프에 있는 서체에
++     대해서만 존재하므로, 텍스트를 담은 `Svg`는 그 서체를 쓸 수 있게 해 주는 `@font-face`도
++     함께 담습니다. 정의는 `Svg.Def`(`Svg.Stop`들로 이루어진 `Svg.LinearGradient`)이며, `Svg`는
++     정의와 도형을 크기, `unit`, `viewBox`와 함께 조립합니다.
+
+% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+
+@ 0 2 0 129ff604f4126afd0f54ad29d9174b4c
++         `Svg.LinearGradient(id, stops*)`이며, 각 `Svg.Stop`은 `[0, 1]` 범위의 오프셋과 임의의
++         `Chromatic` 타입의 색입니다. 파싱된 그레이디언트의 정지점은 `Color in Srgb`입니다.
+
+% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+
+% 0 1 0 19e587a7f1c6d8910b3282c007398da0
+
+@ 0 3 0 0fd063b6c5c69a490d0631b040725757
++         `angle`은 값에 보관되지만 아직 요소에 쓰이지 않습니다. 타원은 `cx`, `cy`, `rx`, `ry`로
++         렌더링됩니다(`#circle`이 참이면 `<circle>`로서 `r`로). `Svg.Circle`은 반지름이 같고 각도가
++         0인 타원을 만들며, 파싱된 `<circle>`도 `Ellipse`입니다.
+
+% 0 1 0 1e2e637ec21b47330c1f2af10273408f
+
+% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
+
+@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
++   entry .Circle   반지름이 같은 `Ellipse`를 만듦: `<circle>`
++     detail
++         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)`는 두 반지름이 모두
++         그 반지름이고 각도가 0인 `Svg.Ellipse`입니다. `Svg.Circle` 타입은 없습니다. 도형에 대한
++         매치는 `circle`이 참인 `Svg.Ellipse`를 보게 됩니다.
+
+% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
+
+@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
++         Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
++         Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
++         ```
++     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`: 그 반지름의 타원
+
+@ 0 1 0 041f6ee14b254fcc09baa47bc1128793
++   entry .Stop   그레이디언트의 색 정지점: `[0, 1]` 범위의 오프셋과 임의의 `Chromatic` 타입의 색
+
+% 1 1 0 028a353d0849c6ce0501623f21fa9d39
+
+@ 0 4 0 0770b2438995153c10af3c584ed87204
++         `Svg.Stop(offset, color)`이며, 오프셋은 cardinality의 `0.0 ~ 1.0`, 즉 범위가 정해진 수이므로
++         범위 밖의 오프셋은 컴파일되지 않습니다. 색은 `WebColors` 값이나 `Srgb`처럼 `Chromatic`
++         인스턴스가 있는 임의의 타입입니다. `stop.in[Xml]`로 렌더링하면 색은 여섯 자리의
++         16진수가 됩니다.
+
+% 2 2 0 105e74a827aac3ff16bb78bdff518868
+
+@ 0 1 0 00e4d92fb138a71e17484b0c773c2f01
++         Stop(0.25, WebColors.White).in[Xml].show   // <stop offset="0.25" stop-color="#ffffff"/>
+
+% 1 1 0 17d5b2409cb8aac913d51140650f3ef1
+
+% 0 1 0 06e140bf460ac1bb139f3ae05a9657cf
+
+@ 0 6 0 1e69b519f5b7e88e0a88430b57586c02
++     entry .encodable   색을 `#rrggbb`로 갖는 `<stop>` 요소, `stop.in[Xml]`로
++         맨 매개변수가 아니라 `stop <: Stop[color]`로 상한이 정해져 있으므로, xylophone의 포괄
++         XML 인코더보다 더 구체적입니다.
++     entry #offset   그레이디언트를 따라 정지점이 놓이는 곳, `0.0`부터 `1.0`까지
++     entry #color   색
++     entry #chromatic   생성 시점에 캡처된, 색 타입의 `Chromatic` 인스턴스
+
+% 0 1 0 031749472f72ae93052a180a7d46a2c3
+
+% 0 1 0 158513f4f1642e8501fc97d92efc7755
+
+@ 0 2 0 0fca1c8b7891541e1c5e252726916611
++   entry .Sweep   호의 방향: `Clockwise` 또는 `Counterclockwise`
++       `Stroke.ArcTo`와 `Stroke.Arc`의 스윕 플래그입니다. `Clockwise`는 SVG의 스윕 플래그
++       `1`입니다.

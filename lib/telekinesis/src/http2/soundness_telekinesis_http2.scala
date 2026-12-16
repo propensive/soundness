@@ -32,8 +32,7 @@
                                                                                                   */
 package soundness
 
-export telekinesis.{ Http2, Http2Machine, Hpack, Huffman, FrameReader,
-    PseudoHeaders}
+export telekinesis.{ Http2, Hpack, PseudoHeaders }
 
 // A hand-written forwarder, in this capture-checked component, and not an `export`: a
 // synthesized export forwarder loses the given's capture set, so a session opened through it

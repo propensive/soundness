@@ -56,7 +56,7 @@ object Postable:
   // The streaming payload as a named SAM rather than the function type
   // `response => (Stream[Data] over Credit)^`: a lambda may not mint a fresh
   // scoped capability as its result, but a SAM's method may (see
-  // `zephyrine.Spring`). Lambda call sites are unchanged by SAM conversion.
+  // `zephyrine.Stream.Source`). Lambda call sites are unchanged by SAM conversion.
   // A plain trait, not a capability class: instances are tracked by what they
   // capture, so a pure lambda yields a pure streamer.
   trait Streamer[content]:

@@ -62,7 +62,7 @@ package performanceTuning:
 // algorithm statuses. Each is an (erased) intersection of fine-grained `Permit`s,
 // covering both hashes (here) and ciphers (added downstream by enigmatic). The
 // levels nest by inclusion: `permitDisallowedCrypto` contains every other permit,
-// and since `Permit <: ProcessingPermit` it also covers "legacy use".
+// and since `Permit <: Permit.Processing` it also covers "legacy use".
 package cryptoPermits:
   // Unauthenticated (non-AEAD) encryption — every block-cipher mode (enigmatic).
   erased given permitUnauthenticatedCrypto: Permit[Concession.Unauthenticated] =
@@ -107,7 +107,7 @@ package cryptoPermits:
 
   // "Legacy use": processing already-protected data only (decrypt/verify).
   erased given permitLegacyCrypto
-  :   ProcessingPermit[Concession.TripleDes] & ProcessingPermit[Concession.Dsa] =
+  :   Permit.Processing[Concession.TripleDes] & Permit.Processing[Concession.Dsa] =
 
     // [erased-evidence]
     caps.unsafe.unsafeErasedValue

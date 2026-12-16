@@ -12,7 +12,7 @@ frame
   code
       import calendars.gregorianCalendar
 
-      val feast = Rrule(2024-Jan-1, Frequency.Yearly, byMonth = List(Nov),
+      val feast = Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),
           byDay = List(WeekdayOrdinal(Thu, 4)))
 
       val described: Text = feast.show
@@ -25,7 +25,7 @@ frame
 
       given locale: Locale[en] = Locale(en)
 
-      val feast = Rrule(2024-Jan-1, Frequency.Yearly, byMonth = List(Nov),
+      val feast = Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),
           byDay = List(WeekdayOrdinal(Thu, 4)))
 
       val described: Text = feast.show
@@ -38,7 +38,7 @@ frame
 
       given locale: Locale[fr] = Locale(fr)
 
-      val feast = Rrule(2024-Jan-1, Frequency.Yearly, byMonth = List(Nov),
+      val feast = Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov),
           byDay = List(WeekdayOrdinal(Thu, 4)))
 
       val described: Text = feast.show

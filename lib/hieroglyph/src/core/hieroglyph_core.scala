@@ -121,29 +121,29 @@ package codepages:
   private val ascii: Codepage = Codepage.unapply("ASCII".tt).get
   private val iso88591: Codepage = Codepage.unapply("ISO-8859-1".tt).get
 
-  given utf8Codepage: (sanitizer: EncodingSanitizer) => Codepage = utf8.sanitized(sanitizer)
-  given utf16Codepage: (sanitizer: EncodingSanitizer) => Codepage = utf16.sanitized(sanitizer)
+  given utf8Codepage: (sanitizer: Encoding.Sanitizer) => Codepage = utf8.sanitized(sanitizer)
+  given utf16Codepage: (sanitizer: Encoding.Sanitizer) => Codepage = utf16.sanitized(sanitizer)
 
-  given utf16LeCodepage: (sanitizer: EncodingSanitizer) => Codepage =
+  given utf16LeCodepage: (sanitizer: Encoding.Sanitizer) => Codepage =
     utf16Le.sanitized(sanitizer)
 
-  given utf16BeCodepage: (sanitizer: EncodingSanitizer) => Codepage =
+  given utf16BeCodepage: (sanitizer: Encoding.Sanitizer) => Codepage =
     utf16Be.sanitized(sanitizer)
 
-  given asciiCodepage: (sanitizer: EncodingSanitizer) => Codepage = ascii.sanitized(sanitizer)
+  given asciiCodepage: (sanitizer: Encoding.Sanitizer) => Codepage = ascii.sanitized(sanitizer)
 
-  given iso88591Codepage: (sanitizer: EncodingSanitizer) => Codepage =
+  given iso88591Codepage: (sanitizer: Encoding.Sanitizer) => Codepage =
     iso88591.sanitized(sanitizer)
 
 package encodingSanitizers:
   // Sealed like `textSanitizers.strictSanitizer` below: the resolution-scoped tactic shares the
   // sanitizer's given-resolution lifetime, keeping `Codepage` untracked.
-  given strictEncodingSanitizer: (Tactic[Codepage.Error]^) => (EncodingSanitizer) =
+  given strictEncodingSanitizer: (Tactic[Codepage.Error]^) => (Encoding.Sanitizer) =
     // [field-purity] given sanitizer over resolution-scoped tactic
     caps.unsafe.unsafeAssumePure: (char, encoding) => abort(Codepage.Error(char, encoding))
 
   // The default, named so that it can be chosen again inside a scope which imports the strict one.
-  given substituteEncodingSanitizer: EncodingSanitizer = EncodingSanitizer.substitute
+  given substituteEncodingSanitizer: Encoding.Sanitizer = Encoding.Sanitizer.substitute
 
 package textSanitizers:
   // Sealed per the codec-thunk pattern (rep/DECISIONS.md): the resolution-scoped tactic

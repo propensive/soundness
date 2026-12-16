@@ -1,0 +1,18 @@
+jiku 2 language
+
+@ 0 1 0 144d3317117421270172b8695a17c44d
++     ambos, conteúdo inline e anexos — e envia-o por um `Email.Courier`, o serviço de entrega, que é um
+
+@ 0 1 0 1445e21d96d157f902ad2cd116f19fbe
++     precisa de um `Email.Courier` e de um `Email.Sender` no âmbito:
+
+@ 0 5 0 188d510aee78879008a0d006945d4fcf
++ entry .send   envia qualquer valor `Sendable` como e-mail, com um assunto e destinatários, pelo `Email.Courier` no âmbito
++     `value.send(subject, to, cc, bcc, replyTo)` transforma o valor num `Email` com o seu
++     `Sendable`, constrói um `Email.Envelope` a partir do `Email.Sender` no âmbito e dos argumentos, e
++     entrega ambos ao `Email.Courier` no âmbito. Cada um de `to`, `cc`, `bcc` e `replyTo` recebe um
++     único `EmailAddress` ou uma `List` deles; todos exceto `to` têm como predefinição nenhum.
+
+@ 0 2 0 18990b66ad14bd0219ba1a673faa2093
++       anexos, cada um deles um `Asset`. Cada camada informa o seu próprio tipo de conteúdo MIME,
++       derivado do que contém. Um e-mail é `Documentary`, com um `Email.Envelope` como os seus metadados,

@@ -141,7 +141,7 @@ entry .Date   a day on the calendar: a `Timestamp in Day`, held as a Julian day 
 
     Text: `t"2011-12-13".as[Date]` decodes a `year-month-day` of digits (one or two digits for
     the month and day), raising `Moment.Error` for anything else; `date.encode` is the ISO
-    `2024-01-15`, needing a `RomanCalendar`; `date.show` needs an `Endianness`, a
+    `2024-01-15`, needing a `RomanCalendar`; `date.show` needs a `Date.Endianness`, a
     `Date.Numerics`, a `Date.Separation` and a `Years`, or one of the `dateFormats` givens
     which bundles the four; and a date inspects as its ISO Gregorian form,
     `2024-01-15T00:00:00`, with no context at all.
@@ -278,7 +278,7 @@ entry .Anniversary   a month and a day with no year: a birthday, a holiday
     (leapDay.month, leapDay.day)   // (Feb, 29)
     ```
 
-    An anniversary shows with the `Endianness`, `Months` and `Date.Separation` in scope
+    An anniversary shows with the `Date.Endianness`, `Months` and `Date.Separation` in scope
     (`14 March` or `March 14`), and inspects as ISO 8601's yearless `--03-14`. `date.anniversary`
     is the anniversary of any date. The companion is listed under the hidden `internal`.
 
@@ -546,7 +546,7 @@ entry .occurrences   the occurrences of any `Recurrent` value, as a lazy `Chain`
     import calendars.gregorianCalendar
 
     Recurrence(2024-Jan-1, 1*Day, 3).occurrences   // Chain(2024-Jan-1, 2024-Jan-2, 2024-Jan-3)
-    Rrule(2024-Jan-15, Frequency.Monthly, count = 2).occurrences
+    Rrule(2024-Jan-15, Rrule.Frequency.Monthly, count = 2).occurrences
     ```
 
 entry .until   the occurrences of a `Recurrent` value strictly before a limit
@@ -816,7 +816,7 @@ entry .instantDecodables   how an `Instant over Unix` is read from text, a given
 entry .dateFormats   how a `Date` shows, as a whole convention, a given to import by name
   detail
       `date.show` needs a `Date is Showable`, and each given here is one, bundling an
-      `Endianness`, a `Date.Numerics`, a `Date.Separation` and a `Years` into a convention.
+      `Date.Endianness`, a `Date.Numerics`, a `Date.Separation` and a `Years` into a convention.
       For a convention not listed, import one given from each of `dateEndianness`,
       `dateNumerics`, `dateSeparators` and `yearFormats` instead, and `Timestamp.dateShowable`
       assembles the format from them. The year, month and day are read in the Gregorian
@@ -866,7 +866,7 @@ entry .dateFormats   how a `Date` shows, as a whole convention, a given to impor
 
 entry .dateEndianness   the order of a shown date's fields, a given to import by name
   detail
-      An `Endianness`, one of the four parts `Timestamp.dateShowable`, `Anniversary.showable`
+      A `Date.Endianness`, one of the four parts `Timestamp.dateShowable`, `Anniversary.showable`
       and `Timestamp.monthShowable` compose a rendering from. Imported by name, or bundled by
       a `dateFormats` given.
   entry .bigEndian   year, month, day
@@ -1558,20 +1558,6 @@ entry .Disambiguation   what a day past the end of a month becomes, when months 
       default: where no policy is in scope, its account is what the compiler reports.
   entry #resolve   a real date for a year, month and possibly overflowing day, in a calendar
 
-entry .Endianness   the order of a date's fields: `BigEndian`, `LittleEndian` or `MiddleEndian`
-    `BigEndian` is year, month, day (ISO 8601); `LittleEndian` day, month, year (Europe);
-    `MiddleEndian` month, day, year (the United States). One of the four givens a composed
-    date rendering needs, imported from `dateEndianness` or bundled by `dateFormats`; an
-    `Anniversary` and a `Monthstamp` read it too, treating anything but `LittleEndian` as
-    month first.
-
-entry .Frequency   the cadence of an `Rrule`: `Secondly` to `Yearly`
-    RFC 5545's `FREQ`: `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` or
-    `Yearly`, which the rule's `interval` multiplies, so `Frequency.Weekly` with `interval =
-    2` is every other week. A rule over a `Date` uses `Daily` and above; the sub-day
-    frequencies apply to a rule over a `Timestamp`, where `byHour` and `byMinute` expand
-    within the day.
-
 entry .Hebdomad   which weekday starts the week, and which days are the weekend
   detail
       A `Hebdomad` (a seven-day week) answers `#start` and `#weekend(day)`, and from those
@@ -1749,7 +1735,7 @@ entry .internal   the home of `Year`, `Day`, `Anniversary` and `WorkingDays`, an
       entry #round   the date which stands for the 29th of February in a year without one
     entry .apply   `Anniversary(month, day)`: an anniversary from its parts
     entry .inspectable   ISO 8601's yearless date, `--03-14`, needing no context
-    entry .showable   `14 March` or `March 14`, from the `Endianness`, `Months` and `Date.Separation` in scope
+    entry .showable   `14 March` or `March 14`, from the `Date.Endianness`, `Months` and `Date.Separation` in scope
   entry .day   the day of an `Anniversary`
   entry .month   the month of an `Anniversary`
   entry .apply   `year()`, `day()` and `days()` read the number; `anniversary(year)` is that year's date
@@ -1878,7 +1864,7 @@ entry .timestampInternal   the home of `Timestamp`, `Date` and `Monthstamp`
     entry .dateSubtractable2   `date - days`: a date some `Quanta[Days[1]]` earlier
     entry .dateAddable   `date + days`: a date some `Quanta[Days[1]]` later
     entry .dateAddable2   `days + date`: the same, with the operands reversed
-    entry .dateShowable   `date.show` from the `Endianness`, `Date.Numerics`, `Date.Separation` and `Years` in scope
+    entry .dateShowable   `date.show` from the `Date.Endianness`, `Date.Numerics`, `Date.Separation` and `Years` in scope
         Reads the fields in the Gregorian calendar whatever calendar is in scope, orders them
         by the endianness, pads the month and day under `FixedWidth` and the year to two
         digits under `TwoDigitYear`, and joins them with the separator. The `dateFormats`
@@ -1898,7 +1884,7 @@ entry .timestampInternal   the home of `Timestamp`, `Date` and `Monthstamp`
         Needs a `Holidays` and a `Hebdomad`. Moves forward over weekend days and holidays,
         landing on a working day even for `WorkingDays(0)`.
     entry .dateWorkingDaysSubtractable   `date - WorkingDays(n)`: the working day `n` working days back
-    entry .monthShowable   `monthstamp.show`: the month and year from the `Months`, `Date.Separation`, `Endianness` and `Years` in scope
+    entry .monthShowable   `monthstamp.show`: the month and year from the `Months`, `Date.Separation`, `Date.Endianness` and `Years` in scope
         `2024/Jan` under `LittleEndian`, `Jan/2024` otherwise, with the separator between.
     entry .monthstampSubtractable   the result-type witness for `monthstamp - day`: a `Date`
         The operator's expansion always takes `.monthstampSubtraction`'s inline path, which
@@ -1934,6 +1920,12 @@ entry .timestampInternal   the home of `Timestamp`, `Date` and `Monthstamp`
           fault against it.
       entry #name   the format's name: `ISO 8601`, `RFC 1123`
       entry #Issue   the format's type of objection, which must be `Communicable`
+    entry .Endianness   the order of a date's fields: `BigEndian`, `LittleEndian` or `MiddleEndian`
+        `BigEndian` is year, month, day (ISO 8601); `LittleEndian` day, month, year (Europe);
+        `MiddleEndian` month, day, year (the United States). One of the four givens a composed
+        date rendering needs, imported from `dateEndianness` or bundled by `dateFormats`; an
+        `Anniversary` and a `Monthstamp` read it too, treating anything but `LittleEndian` as
+        month first.
     entry .Numerics   whether a shown date's month and day are padded: `FixedWidth` or `VariableWidth`
     entry .Separation   the text between a shown date's fields
       detail
@@ -2289,7 +2281,7 @@ entry .Monthstamp   a year and a month, `2024 - Jan`: a month-precise timestamp
       Arithmetic in whole months and years keeps the result month-precise: `(2024 - Nov) +
       3*Month` is `2025 - Feb`, `(2024 - Jun) + 1*Year` is `2025 - Jun`, and subtracting a
       `Timespan` rolls back the same way; days, hours and finer components of the span are
-      ignored. A monthstamp shows (with a `Months`, a `Date.Separation`, an `Endianness` and a
+      ignored. A monthstamp shows (with a `Months`, a `Date.Separation`, a `Date.Endianness` and a
       `Years` in scope) as `Mar.2024` or `2024.Mar`, by the endianness. These givens live with
       `Timestamp`'s, in the implicit scope of the underlying type.
   refer aviation.Timestamp
@@ -2573,7 +2565,7 @@ entry .RecurrenceSet   an iCalendar recurrence set: merged occurrence streams, p
       import soundness.*
       import calendars.gregorianCalendar
 
-      val weekly = Rrule(2024-Jan-1, Frequency.Weekly, count = 4)
+      val weekly = Rrule(2024-Jan-1, Rrule.Frequency.Weekly, count = 4)
 
       RecurrenceSet(include = List(weekly.occurrences), rdates = List(2024-Jan-10),
           exdates = List(2024-Jan-15)).occurrences
@@ -2608,7 +2600,7 @@ entry .Recurrent   the typeclass of anything which yields an ordered, lazy strea
       def nextThree[sequence: Recurrent](sequence: sequence) = sequence.occurrences.keep(3)
 
       nextThree(Recurrence(2024-Jan-1, 1*Week))
-      nextThree(Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri, -1))))
+      nextThree(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri, -1))))
       ```
 
       Its `Topic` is the point type of the stream: `Date`, `Timestamp` or `Moment`.
@@ -2755,14 +2747,14 @@ entry .WeekdayOrdinal   one `BYDAY` entry of a recurrence rule: a weekday, optio
       (`WeekdayOrdinal(Tue)`, RFC 5545 `TU`) selects every Tuesday in the period; with an
       ordinal it selects one — `WeekdayOrdinal(Mon, 3)` is the third Monday (`3MO`) and
       `WeekdayOrdinal(Fri, -1)` the last Friday (`-1FR`), counting back from the end. The
-      ordinal is meaningful only under `Frequency.Monthly` and `Frequency.Yearly`; under
+      ordinal is meaningful only under `Rrule.Frequency.Monthly` and `Rrule.Frequency.Yearly`; under
       `Weekly` and `Daily` a weekday acts as a filter and the ordinal is ignored.
 
       ```scala
       import soundness.*
       import calendars.gregorianCalendar
 
-      Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3)), count = 2).occurrences
+      Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3)), count = 2).occurrences
       // Chain(2024-Jan-15, 2024-Feb-19)
       ```
   entry #weekday   the weekday selected
@@ -2771,7 +2763,7 @@ entry .WeekdayOrdinal   one `BYDAY` entry of a recurrence rule: a weekday, optio
 entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "the third Monday of every month"
   detail
       An `Rrule[point]` is a recurrence rule and its `DTSTART` as one value: a `start`, a
-      `Frequency` (`Secondly` to `Yearly`), an `interval`, a bound (`count` or `until`), and
+      `Rrule.Frequency` (`Secondly` to `Yearly`), an `interval`, a bound (`count` or `until`), and
       the `by*` fields which select within each period — `byMonth`, `byWeekNo`, `byYearDay`,
       `byMonthDay`, `byDay`, `byHour`, `byMinute`, `bySecond` and `bySetPos` — plus the
       `weekStart` that `Weekly` periods align to. Each `frequency`×`interval` period is
@@ -2786,7 +2778,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
             import soundness.*
             import calendars.gregorianCalendar
 
-            Rrule(2024-Jan-1, Frequency.Monthly).occurrences.keep(3)
+            Rrule(2024-Jan-1, Rrule.Frequency.Monthly).occurrences.keep(3)
             // Chain(2024-Jan-1, 2024-Feb-1, 2024-Mar-1)
       frame
         label A bare weekday selects every one in each month
@@ -2794,7 +2786,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
             import soundness.*
             import calendars.gregorianCalendar
 
-            Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri))).occurrences.keep(3)
+            Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri))).occurrences.keep(3)
             // Chain(2024-Jan-5, 2024-Jan-12, 2024-Jan-19)
       frame
         label An ordinal of -1 is the last one in each month
@@ -2802,7 +2794,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
             import soundness.*
             import calendars.gregorianCalendar
 
-            Rrule(2024-Jan-1, Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri, -1))).occurrences.keep(3)
+            Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri, -1))).occurrences.keep(3)
             // Chain(2024-Jan-26, 2024-Feb-23, 2024-Mar-29)
       frame
         label An interval widens the period to every second month
@@ -2810,7 +2802,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
             import soundness.*
             import calendars.gregorianCalendar
 
-            Rrule(2024-Jan-1, Frequency.Monthly, interval = 2, byDay = List(WeekdayOrdinal(Fri, -1)))
+            Rrule(2024-Jan-1, Rrule.Frequency.Monthly, interval = 2, byDay = List(WeekdayOrdinal(Fri, -1)))
             . occurrences.keep(3)
             // Chain(2024-Jan-26, 2024-Mar-29, 2024-May-31)
       frame
@@ -2819,7 +2811,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
             import soundness.*
             import calendars.gregorianCalendar
 
-            val rule = Rrule(2024-Jan-1, Frequency.Monthly, interval = 2, count = 2,
+            val rule = Rrule(2024-Jan-1, Rrule.Frequency.Monthly, interval = 2, count = 2,
                 byDay = List(WeekdayOrdinal(Fri, -1)))
 
             rule.occurrences   // Chain(2024-Jan-26, 2024-Mar-29)
@@ -2848,7 +2840,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
       `Weekdays`.
   refer aviation.Recurrent
   refer aviation.WeekdayOrdinal
-  refer aviation.Frequency
+  refer aviation.Rrule.Frequency
   refer aviation.Recurrence
   refer aviation.RecurrenceSet
   entry .dateRecurrent   an `Rrule[Date]` is `Recurrent`, yielding dates
@@ -2863,7 +2855,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
       import soundness.*
       import calendars.gregorianCalendar
 
-      Rrule(Timestamp(2024-Jan-1, Clockface(0, 0, 0)), Frequency.Daily, byHour = List(9, 17),
+      Rrule(Timestamp(2024-Jan-1, Clockface(0, 0, 0)), Rrule.Frequency.Daily, byHour = List(9, 17),
           count = 3).occurrences
       // 09:00 and 17:00 on 1 January, then 09:00 on 2 January
       ```
@@ -2911,7 +2903,7 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
 
       given Locale[en] = Locale(en)
 
-      Rrule(2024-Jan-1, Frequency.Yearly, byMonth = List(Nov), byDay = List(WeekdayOrdinal(Thu, 4))).show
+      Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov), byDay = List(WeekdayOrdinal(Thu, 4))).show
       // every year on the 4th Thursday of November
       ```
   entry .frenchShowable   describes the rule in French, under a `Locale[fr]`: _tous les mois le 3e lundi_
@@ -2943,6 +2935,13 @@ entry .Rrule   an iCalendar recurrence rule (RFC 5545 `RRULE`) with its start: "
       `bySetPos = List(-1)` with `byDay` naming the five weekdays is the last weekday of the
       month.
   entry #weekStart   the weekday a `Weekly` period begins on, `Mon` by default (RFC 5545 `WKST`)
+
+  entry .Frequency   the cadence of an `Rrule`: `Secondly` to `Yearly`
+      RFC 5545's `FREQ`: `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` or
+      `Yearly`, which the rule's `interval` multiplies, so `Rrule.Frequency.Weekly` with `interval =
+      2` is every other week. A rule over a `Date` uses `Daily` and above; the sub-day
+      frequencies apply to a rule over a `Timestamp`, where `byHour` and `byMinute` expand
+      within the day.
 
 entry .Timespan   a calendar quantity of time: years, months, weeks, days, hours, minutes and seconds, each kept apart
   detail
@@ -3307,7 +3306,7 @@ entry .TimeUnit   the seven units a duration or a frequency is counted in, coars
     An enum: `Years`, `Months`, `Weeks`, `Days`, `Hours`, `Minutes`, `Seconds`. A
     `Vernacular` names them in its language — `Vernacular.components(span)` is a timespan as
     `(count, unit)` pairs, and `Vernacular.unitOf(frequency)` the unit an `Rrule`'s
-    `Frequency` repeats in.
+    `Rrule.Frequency` repeats in.
 
 entry .Vernacular   one language's words and grammar for describing timespans and recurrences in prose
   detail
@@ -3328,14 +3327,14 @@ entry .Vernacular   one language's words and grammar for describing timespans an
       import weekdays.englishWeekdays
 
       Vernacular.english.relativeTimespan(Timespan(minutes = -8))   // 8 minutes ago
-      Vernacular.english.rrule(Rrule(2024-Jan-1, Frequency.Monthly, byMonthDay = List(-1)))
+      Vernacular.english.rrule(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byMonthDay = List(-1)))
       // every month on the last day
       ```
   refer aviation.Rrule
   refer aviation.Recurrence
   refer aviation.Timespan
   entry .components   a timespan's non-zero components as `(count, TimeUnit)` pairs, coarsest first
-  entry .unitOf   the `TimeUnit` a `Frequency` repeats in: `Monthly` is `Months`
+  entry .unitOf   the `TimeUnit` a `Rrule.Frequency` repeats in: `Monthly` is `Months`
   entry .english   the English vernacular: _every year on the 4th Thursday of November_
   entry .french   the French vernacular: _tous les mois le 3e lundi_
   entry .german   the German vernacular: _jeden Monat am 3. Montag_
@@ -3455,7 +3454,7 @@ entry .Years   how a year is written in a date: two digits or four
     An enum of `TwoDigitYear` and `FullYear`, the choice the `Date` and `Monthstamp`
     `Showable`s take from scope. `yearFormats.fullYears` and `yearFormats.twoDigitsYears` are
     the givens, imported by name; `2024 - Mar` shows as `Mar.2024` under one and `Mar.24`
-    under the other (with a `Months`, a `Date.Separation` and an `Endianness` also in scope).
+    under the other (with a `Months`, a `Date.Separation` and a `Date.Endianness` also in scope).
 
 entry .WasiClockApi   the type of the WASI clocks interface: `Interface in Wit at "/aviation/clocks.wit"`
     The WIT definitions the Wasm clock givens are typechecked against, and which the `call`

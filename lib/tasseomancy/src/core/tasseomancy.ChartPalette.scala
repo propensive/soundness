@@ -57,8 +57,8 @@ object ChartPalette:
 
 // The colours a chart draws with, named by the role each plays rather than by hue: the series
 // ramp, cycled when there are more series than colours; the axes and their gradations; the grid;
-// the lettering. A real trait rather than a structural refinement of `Palette`, as `GaugePalette`
-// is, so that member selection is a virtual call rather than reflection.
+// the lettering. A real trait rather than a structural refinement of `Palette`, as
+// `Gaugeable.Palette` is, so that member selection is a virtual call rather than reflection.
 trait ChartPalette extends Palette:
   type Form = Srgb
   def series: Sequence[Color in Srgb]

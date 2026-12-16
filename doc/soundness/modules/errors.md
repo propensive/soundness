@@ -474,7 +474,7 @@ row  [JSON](json.md)  `Json.Focus`  a `JsonPointer`
 row  [XML](xml.md)  `Xml.Focus`  an `XPath`
 row  [YAML](yaml.md)  `Yaml.Focus`  a `YamlPath`
 row  [TEL](tel.md)  `Tel.Focus`  a `Telp`
-row  [CSV](csv.md)  `CellRef`  a row and a column name
+row  [CSV](csv.md)  `Sheet.Cell`  a row and a column name
 ```
 
 This is the machinery beneath every report of "which field failed" in the data formats.

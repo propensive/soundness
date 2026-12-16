@@ -1,0 +1,20 @@
+jiku 2 language
+
+@ 0 3 0 123b7f83a4740d001fbced37cbe1e699
++ 向 `<head>` 贡献内容的特性以特质参数的形式接受其值，不向 body 添加任何东西。
++ 这些特性嵌套在 `Archetype` 中：`Archetype.StandardMetadata` 提供几乎每个页面都需要的内容，
++ 其他特性则各自再添加一个元素：
+
+@ 0 10 0 070477ab17fd9ea21b9a5ca9e9b72806
++ column  特性
++ column  向头部添加
++ row  `Archetype.StandardMetadata(description)`  描述和响应式视口
++ row  `Archetype.Description(text)`  `<meta name="description">`
++ row  `Archetype.Viewport`  `<meta name="viewport">`，来自 `viewport`
++ row  `Archetype.Author(name)`  `<meta name="author">`
++ row  `Archetype.Keywords(keywords*)`  `<meta name="keywords">`，关键字以逗号分隔
++ row  `Archetype.Favicon(href)`  `<link rel="icon">`
++ row  `Archetype.Canonical(href)`  `<link rel="canonical">`
++ row  `Archetype.ThemeColor(color)`  `<meta name="theme-color">`
+
+% 0 4 0 0c3bf76b2dac46bc1bf5ae92b6bb4890

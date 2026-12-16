@@ -1,0 +1,328 @@
+jiku 2 language
+
+@ 0 7 0 182143473a8960b605d996043fbfdfde
++     _Facsimile_는 외부 PDF 라이브러리에 위임하지 않고 [PDF](https://en.wikipedia.org/wiki/PDF)
++     문서를 읽고 씁니다. 문서의 객체 구문(COS), 상호 참조 테이블, 스트림 필터, 암호화가
++     모두 여기에 구현되어 있으며, 프로그램이 보는 것은 타입이 있습니다. 페이지와 그
++     기하는 포인트 단위의 상자를 가진 `Pdf.Page` 값으로, 페이지 위에 배치된 텍스트는 `Text`
++     또는 위치가 지정된 `TextRun`으로, 글꼴은 `Pdf.Font`로, 정보 사전은 `Pdf.Info`로,
++     북마크는 `Pdf.Bookmark`의 트리로, 링크와 메모는 `Pdf.Annotation`으로, 내장 파일은
++     `Pdf.Attachment`로 나타납니다.
+
+@ 0 7 0 1ae49c3b479cec4412264a57744c990b
++     문서는 스코프 안에서 **열립니다**. 열기는 파일을 매핑하고 헤더와 상호 참조 체인을
++     읽으며(암호화된 파일이면 암호를 확인하며), 블록은 패키지 수준의 `pdf` 접근자로
++     닿을 수 있는 컨텍스트 `Pdf`와 함께 실행됩니다. `Pdf`는 캡처 검사에 의해 블록 안에
++     갇히는 케이퍼빌리티이며, 여전히 그것을 통해 해석되는 모든 것(`Pdf.Page`, `Attachment`,
++     스트림 페이로드 위의 `Stream.Source`)도 마찬가지입니다. 반면 디코딩된 모든 것, 즉 `Data`,
++     `Cos` 값, `Text`, `Pdf.Info`, `Pdf.Font`, `Pdf.Bookmark`는 순수하며 자유롭게
++     빠져나갑니다.
+
+@ 0 8 0 1276c5413045528b068222821a964576
++     - `facsimile.core`: 메모리 안의 문서에 관한 모든 것입니다. `Pdf`, `Pdf.Page`, `Cos`,
++       `Pdf.Operator`, `Pdf.Font`, `Print`와 표준 14개 글꼴, 편집 확장, `winAnsi`가
++       있습니다. JVM과 Scala Native용으로 컴파일됩니다(암호화 계층이 JCE를 쓰므로
++       Scala.js용은 아닙니다).
++     - `facsimile.file`: 파일 시스템과 바이트로의 다리입니다. 문서를 여는 데 쓰는 로케이터
++       `PdfFile`, 그리고 경로나 `Data`를 `Pdf`로 열고 경로를 `Pdf`로 만들 수 있게 하는
++       given `pdfPathOpenable`, `pdfDataOpenable`, `pdfCreatable`이 있습니다. 디스크의
++       문서는 메모리 매핑된 `Ram`을 통해 읽으므로 JVM 전용입니다.
+
+% 0 1 0 02e7eec258039f251aee9a83687af563
+
+% 1 1 0 03dfb102d5a9959d136cce8a19771678
+
+@ 0 7 0 0079c10478fab1ca086224a26e7bb6f9
++         `Pdf.Font`는 순수하고 완전히 구체화된 값이며(스코프보다 오래 삽니다), `Pdf.Page#fonts`가
++         페이지의 `/Font` 리소스에서 읽어 `SetFont` 연산자(`Tf`)가 가리키는 리소스 이름을
++         키로 둡니다. ISO 32000-2 §9의 글꼴 하위 타입들로 된 열거형입니다. `Type1`,
++         `MmType1`, `TrueType`, `Type3`(글리프 공간에서 텍스트 공간으로의 변환인 `matrix`도
++         지님), `Type0`(코드가 2바이트인 복합 글꼴)이 있습니다. 다섯 가지 모두 `#baseFont`,
++         `#standard`, `#embedded`, `#descriptor`, `#width`, `#codes`, `#decode`를
++         공유합니다.
+
+% 1 1 0 199f4bf8c60b6ad0140a79c9b9c32865
+
+@ 0 25 0 06155e2373035eb80bd46db11662f542
++           `CourierBold`, `CourierOblique`, `CourierBoldOblique`, `Symbol`,
++           `ZapfDingbats`입니다(ISO 32000-2 §9.6.2.2). `/BaseFont`가 이 이름들 중 하나이거나
++           메트릭이 호환되는 별칭(Helvetica에 대한 `ArialMT`, Times에 대한
++           `TimesNewRomanPSMT`, Courier에 대한 `CourierNewPSMT`와 그 굵은꼴 및 기울임꼴
++           변형) 중 하나인 글꼴은, `ABCDEF+` 같은 부분 집합 태그가 있든 없든 `#standard`로
++           인식되며, 사전이 너비를 선언하지 않으면 내장 너비가 쓰입니다. `Print.standard`는
++           `Font in Print`를 이들 중 하나로 매핑합니다.
++       entry #baseFont   `/BaseFont` 항목이 이 글꼴에 주는 PostScript 이름, 예: `Helvetica-Bold`
++     entry #baseFont   글꼴의 `/BaseFont` 이름
++     entry #standard   표준 14개 중 어느 것인지, 다른 글꼴이면 `Unset`
++     entry #embedded   내장된 글꼴 프로그램을 `Sfnt`로(있는 경우)
++         글꼴 서술자의 `/FontFile2`(또는 하위 타입이 `OpenType`인 `/FontFile3`)를 phoenicia의
++         `Sfnt`로 파싱한 것입니다. 2차 곡선 윤곽이면 `Truetype`, CFF면 `Opentype`입니다.
++         복합 글꼴이면 자손 글꼴의 프로그램입니다.
++     entry #descriptor   가공하지 않은 `/FontDescriptor` 사전, 또는 빈 맵
++     entry #width   코드의 전진 폭, em의 1000분의 1 단위
++         단순 글꼴은 `/FirstChar`만큼 오프셋된 `/Widths` 배열에서, 복합 글꼴은 `/W`(또는
++         기본값 1000인 `/DW`)에서 가져옵니다. 사전에 그 코드의 너비가 없으면 표준 글꼴의
++         내장 메트릭에서 가져오고, 그 밖에는 `/MissingWidth`, 그것마저 없으면 500입니다.
++     entry #codes   텍스트 표시 피연산자의 문자 코드: 바이트, 복합 글꼴이면 빅 엔디언 쌍
++     entry #decode   텍스트 표시 피연산자를 글꼴이 허락하는 만큼 유니코드 텍스트로 디코딩함
++         각 코드를 `/ToUnicode`, `/Differences`, 기본 인코딩, 마지막으로 출력 가능한 ASCII
++         순서로 매핑하고, 어느 것도 다루지 않는 코드에는 U+FFFD를 씁니다. `Pdf.Page#text`와
++         `Pdf.Page#runs`가 쓰는 디코딩이 이것입니다.
+
+@ 0 6 0 1a419311d96a70c2056b74deb9e55c4f
++         페이지의 콘텐츠 스트림은 연산자의 시퀀스이며(ISO 32000-2 §8–9, §14.6),
++         `Pdf.Page#operators`는 이것을 `List[Pdf.Operator]`로 읽고 `setContents`와 `appendPage`는
++         이것으로부터 다시 씁니다. 좌표는 `Double`로 남습니다. 현재 변환 행렬 아래에서만
++         의미가 있는 사용자 공간 값이기 때문입니다. 텍스트 표시 피연산자는 인코딩된
++         `Data`로 남습니다. 텍스트로 매핑하려면 글꼴이 필요하기 때문입니다(`winAnsi`는 단순
++         WinAnsi 글꼴을 위해 텍스트를 인코딩합니다). 이 열거형은 정확히 다시 직렬화할 수
++         있을 만큼 대칭적입니다.
+
+% 1 1 0 0a19777646be8a2d104e939bdbc286c7
+
+@ 0 4 0 0537a7ca9510c62017e713e90e2725f5
++         `FillStrokeClip`, `Clip`이며, 서수로 0부터 7까지인 `SetRenderMode`(`Tr`)의
++         피연산자입니다. `Invisible` 모드의 텍스트(스캔한 페이지 위에 OCR 계층을 얹는
++         일반적인 방법)도 `Pdf.Page#text`가 추출합니다.
++   entry .Rect   기본 사용자 공간의 사각형, 포인트 단위의 타입 안전한 네 길이로 나타냄
+
+@ 0 20 0 073471e8999d538e08623842866a754a
++   entry #version   `%PDF-` 헤더의 버전
++   entry #trailer   가장 새로운 상호 참조 섹션이 남긴 트레일러 사전
++       가장 새로운 트레일러의 항목들과 그 아래에 오래된 섹션들의 항목들로, `/Root`,
++       `/Info`, `/ID`, `/Encrypt`, `/Size`입니다. 테이블을 훑어서 다시 만든 문서는
++       살아남은 `trailer` 사전에서 복구하거나 훑어서 찾은 카탈로그로부터 만든 트레일러를
++       가집니다.
++   entry #encrypted   트레일러에 `/Encrypt` 항목이 있는지 여부
++       암호화된 문서는 스코프의 블록이 실행될 때 이미 잠금이 풀려 있습니다(암호가 주어지지
++       않으면 빈 암호를 시도하며, 이것으로 권한 제한만을 위해 암호화된 파일이 열립니다).
++       따라서 이것은 아직 무언가가 잠겨 있는지가 아니라 파일이 무엇인지를 말해 줍니다.
++   entry #catalog   문서 카탈로그, 즉 `/Root` 사전
++       트레일러에 `/Root`가 없거나 그것이 사전이 아니면 `MissingEntry(Root)`와 함께
++       `Pdf.Error`를 발생시킵니다.
++   entry #page   평탄화된 페이지 트리에서 서수 위치에 있는 페이지
++       `pdf.page(Prim)`이 첫 페이지입니다. 페이지 트리는 깊이 우선으로 읽기 순서대로
++       순회하며 상속 가능한 속성(`/Resources`, `/MediaBox`, `/CropBox`, `/Rotate`)을
++       누적하므로, `Pdf.Page`는 그 속성이 잎에 설정되었든 조상에 설정되었든 답할 수 있습니다.
++       순환하는 트리는 `CircularPageTree`와 함께 `Pdf.Error`를 발생시키고, 마지막 페이지를
++       넘어선 서수는 1부터 시작하는 번호와 함께 `MissingPage`를 발생시킵니다.
+
+@ 0 2 0 19e92c98cb19d9d51d00db7b94e3c640
++       `Pdf.Page`는 문서를 캡처하므로 스코프를 벗어날 수 없지만, 그 상자, 텍스트, 글꼴,
++       주석은 벗어날 수 있습니다.
+
+@ 0 30 0 1d08f859e796c43a1212f12a9c0aeaac
++   entry #bookmarks   `Pdf.Bookmark`의 트리로 나타낸 문서 개요
++       `/First`와 `/Next`를 따라 `/Outlines` 트리를 순회하며, 각 항목의 제목, 목적지
++       (`/Dest`에서, 또는 `/GoTo` 동작의 `/D`에서 가져오며 이름 붙은 목적지는 찾아봄),
++       자식들을 구체화합니다. 형제나 자식 체인에 순환이 있으면 무한히 반복하지 않고
++       순회를 멈춥니다. 결과는 순수하며 스코프를 빠져나가고, `setBookmarks`가 트리를 다시
++       씁니다.
++   entry #attachments   `/EmbeddedFiles` 이름 트리에서 가져온, 문서에 내장된 파일들
++       각각은 메타데이터를 지금 읽고 `data`는 여전히 문서를 통해 읽는 `Pdf.Attachment`이므로,
++       목록은 스코프 안에 갇힙니다.
++   entry #pageLabel   뷰어가 페이지에 표시하는 레이블, `/PageLabels`에서 가져옴
++       카탈로그의 `/PageLabels` 숫자 트리(ISO 32000-2 §12.4.2) 아래의 페이지 레이블입니다.
++       접두사 `/P` 다음에, `/S`로 양식이 정해진 숫자(`D`는 십진수, `R`과 `r`은 대문자와
++       소문자 로마 숫자, `A`와 `a`는 대문자와 소문자 알파벳)가 오며, 범위의 시작에서
++       `/St`(기본값 1)부터 셉니다. `/PageLabels` 트리가 없거나 첫 범위 이전의 페이지이면
++       1부터 시작하는 평범한 페이지 번호입니다.
++   entry #xmp   카탈로그에 있다면 XMP 메타데이터 스트림의 바이트
++       카탈로그의 `/Metadata` 스트림의 디코딩된 페이로드로, XML입니다. 없으면 `Unset`입니다.
++   entry #info   `Pdf.Info`로 나타낸 정보 사전
++       트레일러의 `/Info`를 읽으며, 각 텍스트 항목은 PDFDocEncoding 또는 UTF-16에서
++       디코딩하고 각 날짜는 `D:` 형식에서 파싱합니다. `/Info`가 없는 문서는 모든 필드가
++       `Unset`인 `Info`를 줍니다.
++   entry #apply   참조로, 또는 번호와 세대로 가져온 객체
++       `pdf(ref)`와 `pdf(number, generation = 0)`은 간접 객체를 해석합니다. 먼저 쓰기
++       오버레이에서(그래서 진행 중인 편집이 보입니다), 다음으로 캐시에서, 그다음 파일에
++       기록된 오프셋이나 객체가 압축되어 들어 있는 객체 스트림에서 찾습니다. 해제되었거나
++       없거나 유효하지 않은 항목, 또는 세대가 맞지 않는 항목은 ISO 32000-2 §7.3.10이
++       말하는 대로 오류가 아니라 `Cos.Nil`입니다. 기록된 오프셋에 다른 것이 있는 객체는
++       대신 파일을 훑어서 찾습니다. 불러오는 동안 자기 자신을 참조하는 객체는
++       `CircularReference`와 함께 `Pdf.Error`를 발생시킵니다.
+
+@ 0 8 0 0714a445ec63d350123456cd4a0c24f6
++   entry #spring   다시 구체화할 수 있는 청크의 `Stream.Source`으로 나타낸, 스트림의 디코딩된 바이트
++       `#payload`가 스트림을 통째로 구체화하는 반면, `spring`은 `Stream.Source[Data]`를 반환하며,
++       그 `apply()`는 매번 원시 범위를 64 KiB 청크로 읽고 같은 필터 체인을 스트리밍
++       파이프라인(pneumatic의 인플레이터와 LZW 압축 해제기, 그 뒤에 모인 예측자와 ASCII
++       디코더)으로서 거쳐 디코딩하는 새 풀 엔드포인트를 발행합니다. 따라서 큰 내장 파일이나
++       이미지를 통째로 붙잡아 두는 일이 없습니다. 엔드포인트는 문서를 통해 읽으므로
++       스코프보다 오래 살 수 없습니다. 암호는 페이로드 전체에 걸치므로, 암호화된 스트림은
++       필터링 전에 통째로 복호화됩니다.
+
+@ 0 6 0 14721f0ded66d86f001ec1294c9d09e1
++         목적지는 명시적 배열, `/D`에서 배열을 감싸는 사전, 또는 문서의 이름 붙은 목적지에서
++         찾아보는 이름이나 문자열에서 읽습니다(한 번만 참조하므로 자기 자신을 참조하는
++         이름도 무한히 반복할 수 없습니다). `Pdf#destinations`는 이름 붙은 목적지를 주고,
++         `Pdf.Annotation.Link`와 `Pdf.Bookmark`는 각자의 목적지를 지니며, `addLink`와 `setBookmarks`가
++         목적지를 씁니다.
++     refer facsimile.Pdf.Bookmark
++     refer facsimile.Pdf.Annotation
+
+@ 0 6 0 0bfb356afe1381240636bacdaf6fc90c
++   entry .Annotation   페이지 주석: 링크, 메모, 양식 위젯, 또는 사전을 가진 그 밖의 하위 타입
++     detail
++         페이지의 `/Annots` 배열이 담는 것(ISO 32000-2 §12.5)의 열거형으로,
++         `Pdf.Page#annotations`가 읽습니다. 세 하위 타입은 타입이 있고, 나머지 스무 개 남짓은
++         `Other`로 보관됩니다. 모든 케이스는 포인트 단위의 사각형과, 탈출구로서 원시 사전을
++         지닙니다.
+
+% 0 9 0 020b338598bac3840e832f7deca64d4f
+
+% 2 3 0 02ff43e45101e4191eb1e57b7d17f385
+
+% 0 6 0 1a63c02dda70c1b206b44636fc11f515
+
+@ 0 9 0 086733e5be223240173b6e16531ed8cd
++         `addLink`는 링크 주석을 쓰고, `setAnnotations`는 페이지의 주석을 원시 사전들로
++         교체합니다.
++     refer facsimile.Pdf.Page
++     refer facsimile.Pdf.Destination
++     refer facsimile.addLink
++     entry .rect   어느 케이스이든, 포인트 단위로 나타낸 주석의 사각형
++         모든 케이스가 각자 `rect` 필드를 가지므로 `Pdf.Annotation`에 대한 확장입니다.
++     entry .dictionary   어느 케이스이든, 주석의 원시 사전
++         `Pdf.Annotation`에 대한 확장입니다.
+
+@ 0 6 0 0e5c90011f7d0cc00677194f293fe29b
++   entry .Bookmark   문서 개요의 한 항목, 목적지와 자식들을 포함함
++     detail
++         PDF의 "개요(outlines)"는 모든 뷰어가 북마크로 보여 주는 것입니다. `Pdf#bookmarks`는
++         트리를 완전히 구체화된 `List[Pdf.Bookmark]`로 읽으므로, 이것은 스코프를 빠져나가는 순수한
++         값입니다. `setBookmarks`는 `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count`
++         연결 전체를 다시 만들며 트리를 다시 씁니다.
+
+% 2 2 0 1eceea091dfd794c1dc976c2f6f9f886
+
+% 0 11 0 19769f90ec6d7bc41ce157bbeb3ca258
+
+@ 0 8 0 1462de265f0d29ed0c8d1db3804f0173
++   entry .Page   상속된 속성이 적용된, 문서의 한 페이지
++     detail
++         `Pdf.Page`는 페이지 트리의 잎으로, `Pdf#page`로 서수 위치에서 닿을 수 있으며, 형식이
++         페이지가 조상에게서 상속하도록 허용하는 속성(`/Resources`, `/MediaBox`, `/CropBox`,
++         `/Rotate`)이 이미 해석되어 있고, 자식 자신의 항목이 조상의 것보다 우선합니다. 문서를
++         통해 지연하여 해석하므로 `Pdf`를 캡처하며 스코프보다 오래 살 수 없습니다. 그로부터
++         추출한 모든 것(상자, 회전, 글꼴, 텍스트, 주석)은 순수하며 어디로든 옮길 수 있습니다.
+
+% 2 3 0 03b713bcf0c6c4aa1c6f20750d7297e2
+
+% 0 5 0 110cbc05d162703e182b3cc2cc9f8780
+
+@ 0 6 0 1af65ba206cd116302e78b1ed7ed3eda
++         상자들은 형식의 기본값을 따릅니다. `/MediaBox`는 (페이지나 조상에) 반드시 있어야
++         하고, 자르기 상자의 기본값은 미디어 상자이며, 상속되지 않는 블리드 상자, 재단 상자,
++         아트 상자의 기본값은 자르기 상자입니다. 모든 상자는 페이지의 `/UserUnit`으로 크기가
++         조정되므로 읽은 값은 포인트 단위입니다. `#width`와 `#height`는 표시되는 크기로,
++         자르기 상자이되 페이지가 어느 쪽으로든 4분의 1 회전되어 있으면 축이 서로 바뀝니다.
+
+@ 0 1 0 0528eb350c085c0a1f5c250fad6e119e
++         편집 확장은 어느 페이지를 바꿀지 말하기 위해 `Pdf.Page`를 받습니다. `setContents`,
+
+% 0 1 0 00f54e08a1e9a5b61771130bef558431
+
+@ 0 1 0 1d2f57c1a7dafce50f890ff2bbaaffb7
++         `addLink`, `removePage`입니다.
+
+% 0 1 0 1577d908c442cedb1eeec324ffea1732
+
+% 1 1 0 0977226ee7a285ca141999277f003126
+
+% 1 1 0 1a0e54b811b9d45904dda1b090f917d5
+
+@ 0 23 0 095c5375627631210d9f498f74a5b767
++     entry .Rotation   표시할 때 페이지를 돌리는 방식: `None`, `Quarter`, `Half` 또는 `ThreeQuarters`
++         페이지의 `/Rotate`로, 형식에서는 시계 방향 각도를 90의 배수로 주며 이를
++         정규화합니다. `Quarter`는 90, `Half`는 180, `ThreeQuarters`는 270이고, 이 중 하나가
++         아닌 값(또는 항목 없음)은 `None`입니다. `setRotation`이 다시 씁니다.
++     entry #index   평탄화된 페이지 시퀀스에서 페이지의 서수 위치
++     entry #dictionary   상속된 항목을 제외한 페이지 자신의 사전
++     entry #userUnit   사용자 공간 단위의 크기, 1/72인치의 배수: `/UserUnit`, 기본값 1
++         상속되지 않습니다. 페이지의 모든 상자에 이 값이 곱해지므로, 300포인트 미디어
++         상자에 `/UserUnit 2`를 선언한 페이지는 너비가 600포인트로 읽힙니다.
++     entry #mediaBox   포인트 단위의 미디어 상자: 페이지 자신의 것 또는 상속된 것
++         페이지와 어느 조상도 선언하지 않으면 `MissingEntry(MediaBox)`와 함께 `Pdf.Error`를
++         발생시킵니다.
++     entry #cropBox   자르기 상자, 기본값은 미디어 상자
++     entry #bleedBox   블리드 상자, 기본값은 자르기 상자
++     entry #trimBox   재단 상자, 기본값은 자르기 상자
++     entry #artBox   아트 상자, 기본값은 자르기 상자
++     entry #rotation   페이지 자신의 것 또는 상속된 회전
++     entry #width   표시되는 너비: 자르기 상자의 너비, 페이지가 4분의 1 회전되어 있으면 높이
++     entry #height   표시되는 높이: 자르기 상자의 높이, 페이지가 4분의 1 회전되어 있으면 너비
++     entry #fonts   `Tf` 연산자가 가리키는 리소스 이름을 키로 한, 페이지의 글꼴
++         페이지 리소스(자신의 것 또는 상속된 것)의 `/Font` 사전을 `Pdf.Font`로 읽습니다.
++         글꼴은 텍스트 추출 중에 기회가 있을 때 참조되므로, 해석할 수 없는 글꼴 사전은
++         실패하지 않고 빠집니다.
+
+% 2 3 0 09a2ef04b6fe475604bfde6bb38a3e2a
+
+% 0 1 0 0c671da1c8b995e010e5f7eee292d5bc
+
+% 1 1 0 18cbaba260348411049d0fd64a366a94
+
+% 0 1 0 0ee67ec98e4fcccc1ca6a3c6da7fbe02
+
+% 1 1 0 030b07d6977da9ef025f0fbb64935abc
+
+@ 0 19 0 167d1b4356360f150cefbf229e12c91a
++     entry #content   디코딩된 페이지의 콘텐츠 스트림
++         페이지의 `/Contents`(스트림 하나, 또는 형식상 하나로 취급해야 하는 스트림의 배열)를
++         각 스트림의 필터를 거쳐 디코딩하고 사이에 줄 바꿈을 넣어 이어 붙인 바이트입니다.
++     entry #operators   타입 있는 `Pdf.Operator`로 나타낸 콘텐츠 스트림
++         `#content`를 어휘 분석하고 각 명령을 해석하며, 라이브러리가 모르는 연산자에는
++         `Unrecognized`를 주고, 아는 연산자인데 피연산자가 틀리면 `MalformedOperator`와 함께
++         `Pdf.Error`를 발생시킵니다.
++     entry #runs   디코딩되고 위치가 지정된 모든 텍스트 표시 연산, `TextRun`으로 나타냄
++         콘텐츠 스트림의 텍스트 상태(글꼴, 크기, 행렬, 간격, 올림, 행간)를 `#operators`를
++         거쳐 실행하고, 각 `ShowText`, `ShowTexts`, `NextLineShow`, `NextLineShowSpaced`를
++         유니코드 텍스트, 글꼴, 유효 크기, 기준선 원점, 전진 폭을 포인트 단위로 가진
++         `TextRun`으로 줍니다. 문단이 아니라 좌표가 필요한 리더를 위한 것입니다.
++     entry #text   콘텐츠 순서대로 된 페이지의 평문 텍스트
++         글리프의 위치로부터 읽기 순서를 재구성합니다. 인접한 표시는 이어지고, 기준선을
++         따른 간격은 공백이 되며, 기준선이 바뀌면 줄 바꿈이 됩니다. `pdftotext -raw`의
++         충실도입니다. 보이지 않는 렌더링 모드의 텍스트(OCR 계층)도 포함됩니다.
+
+% 2 3 0 026dd0015188370a1c59bce483dbdbca
+
+% 0 1 0 02459248ff653ba71502cc0089730302
+
+% 1 1 0 0b4256ecad2f521c19abfdf3a1cc0666
+
+% 0 1 0 167440e0aa2df78617dcbf4ab89c4d80
+
+% 1 1 0 1e884cdcb3c97500156029f5887bf247
+
+@ 0 5 0 11e8a2f3af2e38a50b4ff88b2135fb06
++     entry #annotations   타입 있는 `Pdf.Annotation`으로 나타낸 페이지의 주석
++         페이지의 `/Annots` 배열을 읽습니다. 목적지(명시적, `/GoTo` 동작을 통한 것, 또는
++         이름 붙은 것)와 URI를 가진 `/Link`, 내용을 가진 `/Text` 메모, 필드 이름을 가진
++         `/Widget`, 그리고 그 밖의 모든 것은 하위 타입과 함께 `Pdf.Annotation.Other`로 읽습니다.
++         각각 포인트 단위의 사각형과 원시 사전을 지닙니다.
+
+@ 0 5 0 1185326d18f5b36b076f9082994ed250
++       `Pdf.Page#runs`는 `ShowText`, `ShowTexts`, `NextLineShow`, `NextLineShowSpaced` 연산자마다
++       `TextRun` 하나를 줍니다. 유니코드 `#text`, 렌더링에 쓰는 `#font`, 유효 `#size`(텍스트
++       행렬과 변환 행렬로 크기를 조정한 글꼴 크기), 회전하지 않은 페이지 공간에서의 기준선
++       원점 `#x`와 `#y`, 전진 폭 `#width`를 지니며, 모두 `Quantity[Points[1]]`입니다.
++       `TextRun`은 순수한 값이며 스코프를 빠져나갑니다.
+
+% 1 1 0 03c8b2a03228a32e1afb4599e1b5b921
+
+@ 0 3 0 10583a0dce539c5709c4a6275431b918
++ entry .setRotation   페이지의 회전을 설정함
++     쓰기 권한이 부여된 핸들에 대한 확장입니다. `Pdf.Page.Rotation.None`, `Quarter`, `Half`,
++     `ThreeQuarters`에 대해 페이지의 `/Rotate`를 0, 90, 180, 270으로 씁니다.
+
+@ 0 5 0 1808097d435c6e880b8bf83b3d404bc0
++ entry .setBookmarks   문서 개요를 `Pdf.Bookmark`의 트리로 교체함
++     쓰기 권한이 부여된 핸들에 대한 확장입니다. 트리는
++     `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` 연결 전체와 명시적 배열로 된 각
++     목적지를 갖춘 새 객체들로 다시 만들어지고, 카탈로그의 `/Outlines`가 새 루트를
++     가리키게 됩니다. 이전 개요 객체들은 참조되지 않은 채 남습니다.
+
+% 0 1 0 1591e6c7a11285b41c469cfce5d696f2
+
+% 0 1 0 11c4c51217211f910500f3c85dcfdc21

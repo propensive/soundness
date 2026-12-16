@@ -32,17 +32,20 @@
                                                                                                   */
 package stratiform
 
+import adversaria.*
 import anticipation.*
 import contingency.*
 import denominative.*
 import distillate.*
 import fulminate.*
 import gossamer.*
+import hieroglyph.*
 import praxinoscope.Motif
 import prepositional.*
 import rudiments.*
 import symbolism.*
 import vacuous.*
+import wisteria.*
 import murmuration.to
 
 import Tel.Error.Reason
@@ -2631,6 +2634,645 @@ object Tels extends Tels2:
       val builtin: Optional[Type] = if builtinName then Scalar(Array.empty) else Unset
 
       schema.scalars.seek(_.name == name).lay(builtin): definition => definition.scalar
+
+  object Schematic:
+    case class Definitions
+      ( records: List[Tels.RecordDefinition], selects: List[Tels.SelectDefinition] )
+
+    // What the layout annotations of a field declare of it: that it is the `@key` of its record,
+    // the paths of each `@index` over it, and the `@encoding`, the `@width` and the `@intern` of
+    // its scalar. None of them changes the documents the schema admits.
+    case class Storage
+      ( key:      Boolean,
+        indexes:  List[List[Text]],
+        encoding: Optional[Text],
+        width:    Optional[Int],
+        intern:   Boolean ):
+
+      // The scalar a field of this storage is declared with, given the one its type derives to.
+      def apply(scalar: Tels.Scalar): Tels.Scalar =
+        scalar.copy
+          ( encoding = encoding.or(scalar.encoding),
+            width    = width.or(scalar.width),
+            intern   = intern || scalar.intern )
+
+    // The name of the definition which declares a scalar by what it stores: `U32` for an
+    // encoding, `Base256Of4` for one of a declared width, `TextInterned` for text which is
+    // interned.
+    private def scalarName(scalar: Tels.Scalar, taken: List[Text]): Text =
+      // Each run of letters and digits, capitalised: `blake3-256` is `Blake3256`.
+      def typeName(text: Text): Text =
+        val name: TextBuilder = TextBuilder()
+
+        @scala.annotation.tailrec
+        def recur(index: Int, initial: Boolean): Unit = if index < text.s.length then
+          val char = text.s.codePointAt(index)
+
+          // Only ASCII is kept, so the codepoint is a `Char`
+          if char >= 128 || !char.toChar.alphanumeric then recur(index + 1, true) else
+            name.appendCodepoint(if initial then char.toChar.majuscule else char)
+            recur(index + 1, false)
+
+        recur(0, true)
+        name()
+
+      val stored: Text = scalar.encoding.lay(t"Text")(typeName(_))
+      val sized: Text = scalar.width.lay(stored): width => t"${stored}Of$width"
+      val name: Text = if scalar.intern then t"${sized}Interned" else sized
+      if taken.has(name) then t"${name}Scalar" else name
+
+    // Whether a schema declares anything of its layout: a scalar definition, a key or an index.
+    private[stratiform] def laidOut(schema: Tels): Boolean =
+      def declares(members: Array[Tels.Member]^{}): Boolean = members.to[List].exists:
+        case field: Tels.Field => field.key || !field.indexes.nil
+        case other             => false
+
+      val records = schema.records.to[List].exists: record => declares(record.members)
+      schema.scalars.length > 0 || declares(schema.document.members) || records
+
+    // A field names its type, and cannot constrain it (§20.6): a scalar with an encoding, a
+    // width or interning is declared by a definition alone, and has no form within a field. So
+    // each such scalar which the fields of a derived schema hold is given a definition, named by
+    // what it declares, and the fields refer to it, as the fields of a schema written by hand
+    // would. A scalar which declares none of these is the built-in `String`, and stays within
+    // its field, so the schema of a type which uses none of them is what it always was.
+    private[stratiform] def defined(schema: Tels): Tels =
+      val taken: List[Text] =
+        schema.records.to[List].map(_.name) + schema.selects.to[List].map(_.name) +
+          schema.scalars.to[List].map(_.name)
+
+      val found: java.util.LinkedHashMap[Text, Tels.ScalarDefinition] = java.util.LinkedHashMap()
+
+      def storing(scalar: Tels.Scalar): Boolean =
+        val constrained = scalar.encoding.present || scalar.width.present || scalar.intern
+        constrained && scalar.patterns.nil && scalar.validators.nil
+
+      def retype(fieldType: Tels.Type): Tels.Type = fieldType match
+        case scalar: Tels.Scalar if storing(scalar) =>
+          val name = scalarName(scalar, taken)
+
+          val definition =
+            Tels.ScalarDefinition
+              ( name, Array.empty, Unset, scalar.encoding, Array.empty, scalar.width,
+                scalar.intern )
+
+          found.put(name, definition)
+          Tels.Reference(name)
+
+        case struct: Tels.Struct =>
+          restruct(struct)
+
+        case other =>
+          other
+
+      def remember(members: Array[Tels.Member]^{}): Array[Tels.Member]^{} =
+        val retyped: List[Tels.Member] = members.to[List].map:
+          case field: Tels.Field => field.copy(fieldType = retype(field.fieldType))
+          case other             => other
+
+        retyped.to[Array]
+
+      def restruct(struct: Tels.Struct): Tels.Struct =
+        Tels.Struct(remember(struct.members), struct.validators)
+
+      def records(records: Array[Tels.RecordDefinition]^{}): Array[Tels.RecordDefinition]^{} =
+        records.to[List].map { record => record.copy(members = remember(record.members)) }.to[Array]
+
+      def selects(selects: Array[Tels.SelectDefinition]^{}): Array[Tels.SelectDefinition]^{} =
+        val retyped: List[Tels.SelectDefinition] = selects.to[List].map: select =>
+          val variants: List[Tels.Variant] = select.variants.to[List].map: variant =>
+            variant.copy(variantType = retype(variant.variantType))
+
+          select.copy(variants = variants.to[Array])
+
+        retyped.to[Array]
+
+      val document = restruct(schema.document)
+      val records0 = records(schema.records)
+      val selects0 = selects(schema.selects)
+
+      val layers: List[Tels.Layer] = schema.layers.to[List].map: layer =>
+        Tels.Layer
+          ( layer.name, restruct(layer.overlay), records(layer.records), layer.scalars,
+            selects(layer.selects) )
+
+      if found.isEmpty then schema else
+        val definitions: java.util.ArrayList[Tels.ScalarDefinition] =
+          java.util.ArrayList(found.values)
+
+        val added: List[Tels.ScalarDefinition] =
+          List.range(0, definitions.size).map(definitions.get(_).nn)
+
+        Tels
+          ( schema.name, document, layers.to[Array], schema.sigil, records0,
+            (schema.scalars.to[List] + added).to[Array], selects0 )
+
+    object Identity:
+      // A segment as part of a TypeName: its ASCII letters and digits, capitalised, so that a
+      // package qualifies as `Pkg`. Anything else (an anonymous scope) contributes nothing.
+      private def typeName(segment: Text): Text =
+        segment.s.filter { char => char < 128 && char.isLetterOrDigit }.capitalize.tt
+
+    // The identity of a derived definition — a product's record or a sum's select — as its type:
+    // the type's simple name, which the definition takes when no other type in the schema shares
+    // it, and the names of the packages, objects and classes enclosing the type, innermost first.
+    // Keying on the type rather than the name is what tells `Phrase.Code` from `Element.Code` while
+    // still recognising one type reached by several paths.
+    case class Identity(name: Text, enclosing: List[Text]) derives Discernible:
+
+      // The name qualified by the innermost `depth - 1` enclosing names, each as a TypeName
+      // (§20.7): `PhraseCode` for `Phrase.Code` at depth 2.
+      def qualified(depth: Int): Text =
+        def prefix(enclosing: List[Text], depth: Int): Text = enclosing match
+          case segment :: rest if depth > 1 => prefix(rest, depth - 1) + Identity.typeName(segment)
+          case _                            => t""
+
+        prefix(enclosing, depth) + name
+
+    object Naming:
+      // Every type by its simple name.
+      val simple: Naming = new Naming(Map(), Nil)
+
+      def apply(identities: List[Identity]): Naming =
+        val types: List[Identity] = identities.distinct
+
+        // Deepening the qualification until the names differ, or until no name changes any more.
+        def resolve(group: List[Identity], depth: Int): List[(Identity, Text)] =
+          val names: List[Text] = group.map(_.qualified(depth))
+          val deeper: List[Text] = group.map(_.qualified(depth + 1))
+
+          if names.distinct == names || deeper == names then group.zip(names)
+          else resolve(group, depth + 1)
+
+        val clashing: List[List[Identity]] = types.group(_.name).values.filter:
+          case _ :: _ :: _ => true
+          case _           => false
+
+        val renamed: Map[Identity, Text] = clashing.bind(resolve(_, 2)).to[Map]
+        val taken: List[Text] = types.map: identity => renamed(identity).or(identity.name)
+        val ambiguous: List[Text] = taken.filter { name => taken.count(_ == name) > 1 }.distinct
+
+        new Naming(renamed, ambiguous)
+
+    // How the definitions of a schema are named. A type whose simple name no other type in the
+    // schema shares keeps it, so a schema without clashes is unchanged by naming; the members of a
+    // group of distinct types sharing one name are each qualified by their enclosing types, to the
+    // shallowest depth that tells them apart, so a name depends only on which types the schema
+    // reaches, never on the order it reaches them. Names which coincide even so are `ambiguous`,
+    // and make the schema invalid (E210).
+    class Naming(names: Map[Identity, Text], val ambiguous: List[Text]):
+      def apply(identity: Identity): Text = names(identity).or(identity.name)
+
+    // The `Tels.Schematic` refinements of a member's schematic, which may be a plain
+    // `anticipation.Schematic`.
+    def schemaOf(schematic: anticipation.Schematic over Tels.Type, naming: Naming): Tels.Type =
+      schematic match
+        case schematic: Schematic => schematic.schema(naming)
+        case other                => other.schema()
+
+    def fieldTypeOf(schematic: anticipation.Schematic over Tels.Type, naming: Naming): Tels.Type =
+      schematic match
+        case schematic: Schematic => schematic.fieldType(naming)
+        case other                => other.schema()
+
+    def identitiesOf
+      ( schematic: anticipation.Schematic over Tels.Type,
+        seen:      scala.collection.immutable.Set[Identity] )
+    :   List[Identity] =
+
+      schematic match
+        case schematic: Schematic => schematic.identities(seen)
+        case _                    => Nil
+
+    def definitionsOf
+      ( schematic: anticipation.Schematic over Tels.Type,
+        seen:      scala.collection.immutable.Set[Identity],
+        naming:    Naming )
+    :   Definitions =
+
+      schematic match
+        case schematic: Schematic => schematic.definitions(seen, naming)
+        case _                    => Definitions(Nil, Nil)
+
+    def layersOf
+      ( schematic: anticipation.Schematic over Tels.Type,
+        seen:      scala.collection.immutable.Set[Identity],
+        naming:    Naming )
+    :   List[Tels.Layer] =
+
+      schematic match
+        case schematic: Schematic => schematic.layers(seen, naming)
+        case _                    => Nil
+
+    // Layers of the same name, contributed by several fields or nested records, merged into one,
+    // in order of first appearance.
+    def merge(layers: List[Tels.Layer]): List[Tels.Layer] =
+      val buffer = Register[Text, Tels.Layer]()
+
+      layers.each: layer =>
+        buffer.at(layer.name) match
+          case existing: Tels.Layer =>
+            val members =
+              existing.overlay.members + layer.overlay.members
+
+            val validators =
+              existing.overlay.validators + layer.overlay.validators
+
+            val records = existing.records + layer.records
+            val scalars = existing.scalars + layer.scalars
+            val selects = combine(existing.selects.to[List] + layer.selects.to[List])
+            val overlay = Tels.Struct(members, validators)
+            buffer(layer.name) = Tels.Layer(layer.name, overlay, records, scalars, selects)
+
+          case Unset =>
+            buffer(layer.name) = layer
+
+      buffer.values
+
+    // A layer's `select` definitions with those of the same name combined: a sum reached through
+    // several members contributes its layer's excludes once each, since the second `exclude` of a
+    // keyword would name a variant the first had already removed.
+    private def combine(selects: List[Tels.SelectDefinition])
+    :   Array[Tels.SelectDefinition]^{} =
+
+      val names: List[Text] = selects.map(_.name).distinct
+
+      val combined: List[Tels.SelectDefinition] = names.map: name =>
+        val same: List[Tels.SelectDefinition] = selects.filter(_.name == name)
+        val variants: List[Tels.Variant] = same.bind(_.variants.to[List]).deduplicate(_.keyword)
+        val validators: List[Text] = same.bind(_.validators.to[List]).distinct
+        val excludes: List[Text] = same.bind(_.excludes.to[List]).distinct
+
+        Tels.SelectDefinition
+          ( name,
+            variants.to[Array],
+            validators.to[Array],
+            same.fold(Unset: Optional[Text]) { (found, select) => found.or(select.description) },
+            excludes.to[Array] )
+
+      combined.to[Array]
+
+    // The first definition of each name.
+    def distinct[definition](definitions: List[definition], name: definition => Text)
+    :   List[definition] =
+
+      val seen = Pool[Text]()
+      definitions.filter: definition => seen.admit(name(definition))
+
+  // TEL refinement of the shared `anticipation.Schematic`: it adds field-level
+  // `polarity` (so the product derivation can mark `Optional` fields `Loose`) and
+  // `repeatable` (so `List`/`Set` fields become repeatable fields — TEL records both
+  // optionality and repeatability on the field, not on the schema node). The schema
+  // representation (`Transport`) is a `Tels.Type`. `tels` still requires only the
+  // shared `Schematic over Tels.Type`, which these givens satisfy.
+  trait Schematic extends anticipation.Schematic:
+    type Transport = Tels.Type
+
+    // Implicit, as a hand-written `field` is required by default: a derived schema then hashes as
+    // the schema its author would write.
+    def polarity: Tels.Polarity = Tels.Polarity.Implicit
+    def repeatable: Tels.Polarity = Tels.Polarity.Implicit
+
+    // The schema with the definitions it references named by `naming`; `schema()` names each type
+    // by its simple name, as a schema without clashes does.
+    def schema(naming: Schematic.Naming): Tels.Type = schema()
+
+    // The type a member of this type is declared with: the schema itself, or for a product, a
+    // reference to its registered record — TELS names definitions, never nests structs.
+    def fieldType(naming: Schematic.Naming): Tels.Type = schema(naming)
+
+    // Named `select` definitions a sum type contributes to the schema's namespace
+    // (a select is referenced by name, never inlined). Empty for scalars and
+    // products; a sum returns its own `SelectDefinition` here while `schema()`
+    // returns a `Reference` to it.
+    def selectDefinitions(naming: Schematic.Naming): List[Tels.SelectDefinition] = Nil
+
+    // The identities of every definition this type and the types it references contribute, with
+    // `seen` cutting off the recursion through a recursive type. `Tels.tels` names them all
+    // together, so that two types sharing a simple name are told apart before any is built.
+    def identities(seen: scala.collection.immutable.Set[Schematic.Identity])
+    :   List[Schematic.Identity] =
+
+      Nil
+
+    // Every definition this type and the types it references contribute — its own record (for a
+    // product) or select (for a sum), and those of its fields or variants — named by `naming`, with
+    // `seen` cutting off the recursion through a recursive type.
+    def definitions
+      ( seen: scala.collection.immutable.Set[Schematic.Identity], naming: Schematic.Naming )
+    :   Schematic.Definitions =
+
+      Schematic.Definitions(Nil, selectDefinitions(naming))
+
+    // The layers a product's `@layer`-annotated fields form, as a *nested* record contributes them:
+    // each layer refining the record by the fields it groups; `seen` cuts off the recursion through
+    // a recursive type, as for `definitions`.
+    def layers
+      ( seen: scala.collection.immutable.Set[Schematic.Identity], naming: Schematic.Naming )
+    :   List[Tels.Layer] =
+
+      Nil
+
+    // The same layers as the *root* document contributes them: its own fields in the overlay.
+    def rootLayers(naming: Schematic.Naming): List[Tels.Layer] =
+      layers(scala.collection.immutable.Set(), naming)
+
+  object Derivation extends Derivable[Schematic over Tels.Type]:
+    import Schematic.{Identity, Naming}
+
+    // One derived field: its keyword, the layer it is annotated with, and the schematic of its
+    // type, which gives the field's declaration and the definitions and layers the type
+    // contributes.
+    private case class Member
+      ( keyword:   Text,
+        layer:     Optional[Text],
+        schematic: Schematic,
+        storage:   Optional[Schematic.Storage] ):
+
+      // Plain members rather than `Optional`'s extensions, which applied inside a traversal's
+      // lambda trip the compiler's `wildApprox` assertion (scala/scala3#24824).
+      def unlayered: Boolean = layer match
+        case Unset => true
+        case _     => false
+
+      def layerName: Text = layer match
+        case name: Text => name
+        case _          => t""
+
+      // A field with no layout annotation is declared exactly as it was before there were any.
+      def field(naming: Naming): Tels.Field =
+        val declared = schematic.fieldType(naming)
+
+        storage match
+          case storage: Schematic.Storage =>
+            val fieldType: Tels.Type = declared match
+              case scalar: Tels.Scalar => storage(scalar)
+              case other               => other
+
+            Tels.Field
+              ( schematic.polarity,
+                schematic.repeatable,
+                keyword,
+                fieldType,
+                Unset,
+                Unset,
+                storage.key,
+                storage.indexes.map(Tels.Index(_)) )
+
+          case _ =>
+            Tels.Field(schematic.polarity, schematic.repeatable, keyword, declared, Unset)
+
+    // The members a layer groups, by the layer's name.
+    private case class Group(name: Text, members: List[Member])
+
+    private def structOf(members: List[Member], naming: Naming): Tels.Struct =
+      val fields: List[Tels.Member] = members.map: member => member.field(naming)
+      Tels.Struct(fields.to[Array], Array.empty)
+
+    // A group's layer as a nested record contributes it: refining the record by the grouped fields.
+    private def recordLayer(record: Text, group: Group, naming: Naming): Tels.Layer =
+      val members = structOf(group.members, naming).members
+      val definition = Tels.RecordDefinition(record, members, Array.empty)
+      val definitions: Array[Tels.RecordDefinition]^{} = Array(definition)
+      val overlay = Tels.Struct(Array.empty, Array.empty)
+      Tels.Layer(group.name, overlay, definitions, Array.empty, Array.empty)
+
+    // A group's layer as the root document contributes it: the grouped fields in the overlay.
+    private def overlayLayer(group: Group, naming: Naming): Tels.Layer =
+      Tels.Layer(group.name, structOf(group.members, naming), Array.empty, Array.empty, Array.empty)
+
+    // The schematic of a product, whose `schema()` is the struct of its unlayered fields, whose
+    // `fieldType` is a reference to its record, and whose `@assign`-annotated fields form layers.
+    // A plain `def` (not the inline body) so the anonymous class is compiled once.
+    private def productSchematic(identity: Identity, members0: () -> List[Member])
+    :   Schematic over Tels.Type =
+
+      new Schematic:
+        // Deferred until first use: a recursive type's fields summon its own schematic, which
+        // must not build its fields to be constructed.
+        private lazy val members: List[Member] = members0()
+        private lazy val base: List[Member] = members.filter(_.unlayered)
+        private lazy val layered: List[Member] = members.filter(!_.unlayered)
+
+        def schema(): Tels.Type = schema(Naming.simple)
+        override def schema(naming: Naming): Tels.Type = structOf(base, naming)
+        override def fieldType(naming: Naming): Tels.Type = Tels.Reference(naming(identity))
+
+        override def identities(seen: scala.collection.immutable.Set[Identity]): List[Identity] =
+          if seen.has(identity) then Nil
+          else identity :: members.bind(_.schematic.identities(seen + identity))
+
+        override def definitions(seen: scala.collection.immutable.Set[Identity], naming: Naming)
+        :   Schematic.Definitions =
+
+          if seen.has(identity) then Schematic.Definitions(Nil, Nil)
+          else
+            val members1 = structOf(base, naming).members
+            val record = Tels.RecordDefinition(naming(identity), members1, Array.empty)
+            val nested = members.map(_.schematic.definitions(seen + identity, naming))
+
+            Schematic.Definitions
+              ( record :: nested.bind(_.records),
+                nested.bind(_.selects) )
+
+        // Grouped by layer name in order of first appearance.
+        private def grouped: List[Group] =
+          val named: List[Text] = layered.map(_.layerName)
+          val names: List[Text] = Schematic.distinct[Text](named, name => name)
+          names.map: layerName => Group(layerName, layered.filter(_.layerName == layerName))
+
+        override def layers(seen: scala.collection.immutable.Set[Identity], naming: Naming)
+        :   List[Tels.Layer] =
+
+          if seen.has(identity) then Nil
+          else
+            val record = naming(identity)
+            val own: List[Tels.Layer] = grouped.map: group => recordLayer(record, group, naming)
+            val nested = members.bind(_.schematic.layers(seen + identity, naming))
+            Schematic.merge(own.reverse.unwind(nested))
+
+        override def rootLayers(naming: Naming): List[Tels.Layer] =
+          val own: List[Tels.Layer] = grouped.map: group => overlayLayer(group, naming)
+          val seen = scala.collection.immutable.Set(identity)
+          val nested = members.bind(_.schematic.layers(seen, naming))
+          Schematic.merge(own.reverse.unwind(nested))
+
+    // The layer a field's `@assign` annotation names, if it carries one. A plain method, so the
+    // lookups happen outside the polymorphic lambda `contexts` types the fields under.
+    private def layerOf(assignments: scala.List[(Text, Text)], label: Text): Optional[Text] =
+      assignments.find(_(0) == label) match
+        case scala.Some((_, layer)) => layer
+        case scala.None             => Unset
+
+    // The layers named by the fields' `@assign` annotations, and by the cases' `@retract`
+    // annotations, read and checked at compile time.
+    private[stratiform] inline def assignments[product]: scala.List[(Text, Text)] =
+      ${stratiform.internal.assignments[product]}
+
+    private[stratiform] inline def retractions[sum]: scala.List[(Text, Text)] =
+      ${stratiform.internal.retractions[sum]}
+
+    // The layout annotations of the fields, read and checked at compile time.
+    private[stratiform] inline def storage[product]: scala.List[(Text, Schematic.Storage)] =
+      ${stratiform.internal.storage[product]}
+
+    private def storageOf(storage: scala.List[(Text, Schematic.Storage)], label: Text)
+    :   Optional[Schematic.Storage] =
+
+      storage.find(_(0) == label) match
+        case scala.Some((_, found)) => found
+        case scala.None             => Unset
+
+    // The identity of the type a definition derives from, read at compile time.
+    private[stratiform] inline def identityOf[derivation]: Identity =
+      ${stratiform.internal.identityOf[derivation]}
+
+    // One field's `Member`, built outside the polymorphic lambda `contexts` types the fields
+    // under, where the closures it holds would be typed against live type variables.
+    private def member
+      ( schematic: Schematic,
+        keyword:   Text,
+        layerName: Optional[Text],
+        storage:   Optional[Schematic.Storage] )
+    :   Member =
+
+      Member(keyword, layerName, schematic, storage)
+
+    // The fields as a list. A plain method, since an array which is read within the expansion,
+    // in a capture-checked module, is taken afresh for one which might hold something, and an
+    // array which might cannot be listed.
+    private def listed(members: Array[Member]^{}): List[Member] = members.to[proscenium.List]
+
+    inline def conjunction[derivation <: Product: ProductReflection]
+    :   derivation is Schematic over Tels.Type =
+
+      val identity: Identity = Derivation.identityOf[derivation]
+      val renames: Map[Text, Text] = relabelling[derivation, Tel]
+      val grouping: scala.List[(Text, Text)] = Derivation.assignments[derivation]
+      val layout: scala.List[(Text, Schematic.Storage)] = Derivation.storage[derivation]
+
+      def members: List[Member] =
+        Derivation.listed:
+          contexts[derivation]():
+            [field] => schematic =>
+              val keyword: Text = renames(label).or(Tel.camelToKebab(label.s))
+
+              Derivation.member
+                ( schematic,
+                  keyword,
+                  Derivation.layerOf(grouping, label),
+                  Derivation.storageOf(layout, label) )
+
+      Universal.cast[derivation is Schematic over Tels.Type]:
+        productSchematic(identity, () => members)
+
+    // The schematic for a sum: `schema()` indirects to the named select; the select
+    // itself is surfaced through `selectDefinitions` for registration, and the
+    // definitions of its variants' types through `definitions`. A plain `def`
+    // (not the inline body) so the anonymous class is compiled once, not per call site.
+    //
+    // A sum at a member position cannot be a `Reference` to its select, which is E217 (§20.3), and
+    // a field's type can only name a definition (§20.6), so a field of a sum's type names a record
+    // holding one `SelectRef` to the sum's select: a `Figurine` field is `field shape
+    // FigurineValue`, where `record FigurineValue` holds `select Figurine`. It reads as the derived
+    // codecs write it, the field's keyword with one variant beneath. A sum at the root is a
+    // `SelectRef` to its select, with no use for the record, which is dropped, so the schema of a
+    // type whose only sum is its root is as it was (#2323).
+    private def selectSchematic
+      ( identity:    Identity,
+        variants:    List[(Text, Schematic)],
+        retractions: scala.List[(Text, Text)] )
+    :   Schematic over Tels.Type =
+
+      new Schematic:
+        private def wrapperName(naming: Naming): Text = t"${naming(identity)}Value"
+
+        private def select(naming: Naming): Tels.SelectDefinition =
+          val declared: List[Tels.Variant] = variants.map: variant =>
+            Tels.Variant(variant(0), variant(1).fieldType(naming))
+
+          Tels.SelectDefinition(naming(identity), declared.to[Array], Array.empty)
+
+        def schema(): Tels.Type = schema(Naming.simple)
+        override def schema(naming: Naming): Tels.Type = Tels.Reference(naming(identity))
+
+        // Lists, sets and optionals take their member type from here, through `fieldTypeOf`
+        override def fieldType(naming: Naming): Tels.Type = Tels.Reference(wrapperName(naming))
+
+        // The record standing for the sum at a member position
+        private def wrapper(naming: Naming): Tels.RecordDefinition =
+          val member = Tels.SelectRef(Polarity.Implicit, Polarity.Implicit, naming(identity))
+          Tels.RecordDefinition(wrapperName(naming), Array(member), Array.empty)
+
+        override def selectDefinitions(naming: Naming): List[Tels.SelectDefinition] =
+          List(select(naming))
+
+        override def identities(seen: scala.collection.immutable.Set[Identity]): List[Identity] =
+          if seen.has(identity) then Nil
+          else identity :: variants.bind(_(1).identities(seen + identity))
+
+        // The layers that retract this sum's cases, and those its variants' types contribute.
+        override def layers(seen: scala.collection.immutable.Set[Identity], naming: Naming)
+        :   List[Tels.Layer] =
+
+          if seen.has(identity) then Nil
+          else
+            val own = retractionLayers(naming(identity), retractions)
+            val below = variants.bind(_(1).layers(seen + identity, naming))
+            Schematic.merge(own.reverse.unwind(below))
+
+        override def definitions(seen: scala.collection.immutable.Set[Identity], naming: Naming)
+        :   Schematic.Definitions =
+
+          if seen.has(identity) then Schematic.Definitions(Nil, Nil)
+          else
+            val below = variants.map(_(1).definitions(seen + identity, naming))
+
+            Schematic.Definitions
+              ( wrapper(naming) :: below.bind(_.records), select(naming) :: below.bind(_.selects) )
+
+    // A sum derives to a named `SelectDefinition` (its variants) registered in the
+    // namespace, with `schema()` returning a `Reference` to it — the indirected form
+    // `Tel.Type.assign` and BinTEL resolve. Mirrors the codec's discriminator. A product
+    // variant's type is a reference to its record, registered through `definitions`.
+    // One variant's keyword and the schematic of its type, built outside the polymorphic lambda
+    // `choices` types the variants under.
+    private def variant(schematic: Schematic, keyword: Text): (Text, Schematic) =
+      (keyword, schematic)
+
+    // The layers a sum's `@retract` annotations form, in order of first appearance: each a `select`
+    // of the sum's name which excludes the variants retracted from that layer.
+    private def retractionLayers(select: Text, retractions: scala.List[(Text, Text)])
+    :   List[Tels.Layer] =
+
+      val layers: List[Text] =
+        Schematic.distinct[Text](proscenium.List.from(retractions.map(_(1))), name => name)
+
+      layers.map: layer =>
+        val excludes: scala.List[Text] =
+          retractions.filter(_(1) == layer).map: (label, _) => Tel.camelToKebab(label.s)
+
+        val definition =
+          Tels.SelectDefinition(select, Array.empty, Array.empty, excludes = Array.from(excludes))
+
+        val selects: Array[Tels.SelectDefinition]^{} = Array(definition)
+        Tels.Layer(layer, Tels.Struct(Array.empty, Array.empty), Array.empty, Array.empty, selects)
+
+    inline def disjunction[derivation: SumReflection]
+    :   derivation is Schematic over Tels.Type =
+
+      val identity: Identity = Derivation.identityOf[derivation]
+
+      val variants =
+        val array =
+          choices:
+            [variant <: derivation] => schematic =>
+              Derivation.variant(schematic, Tel.camelToKebab(label.s))
+
+        array.to[proscenium.List]
+
+      Universal.cast[derivation is Schematic over Tels.Type]:
+        selectSchematic(identity, variants, Derivation.retractions[derivation])
 
 case class Tels
   ( name:     Text,

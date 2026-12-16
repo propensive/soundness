@@ -47,7 +47,7 @@ The same test applied elsewhere:
 ```scala fuel
 parse
 ##
-worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = FastForward.Never)
+worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = Git.FastForward.Never)
 
 path.open[Directory](Read & Exclusive): dir ?=>
   (dir/"greeting.txt").overwrite(t"Hello directory")

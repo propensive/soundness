@@ -44,7 +44,7 @@ package palettes:
   // Hue-free: the terminal's own two colours and a half-tone between them. The only palette that
   // is honestly correct on a monochrome terminal, and the one to reach for when a gauge's output
   // may be read as text.
-  given monochromeGaugePalette: GaugePalette:
+  given monochromeGaugePalette: Gaugeable.Palette:
     val background  = Srgb(0.0, 0.0, 0.0)
     val foreground  = Srgb(1.0, 1.0, 1.0)
     val track       = Srgb(0.25, 0.25, 0.25)
@@ -58,7 +58,7 @@ package palettes:
 
   // Only colours a sixteen-colour terminal actually has: each is that terminal's canonical value,
   // so even the 256-cube approximation lands on a shade it can display rather than between two.
-  given ansiSixteenGaugePalette: GaugePalette:
+  given ansiSixteenGaugePalette: Gaugeable.Palette:
     val background  = Srgb(0.0, 0.0, 0.0)
     val foreground  = Srgb(0.898, 0.898, 0.898)
     val track       = Srgb(0.333, 0.333, 0.333)
@@ -73,7 +73,7 @@ package palettes:
   // Solarized's own values, spelled out rather than mixed in from `iridescence.Solarized`: that
   // trait is a `Theme`, and a theme's obligations (a luminosity, a colour list, a spectrum) have
   // nothing to do with a palette's roles.
-  given solarizedDarkGaugePalette: GaugePalette:
+  given solarizedDarkGaugePalette: Gaugeable.Palette:
     val background  = Srgb(0.000, 0.169, 0.212)
     val foreground  = Srgb(0.992, 0.965, 0.890)
     val track       = Srgb(0.027, 0.212, 0.259)
@@ -85,7 +85,7 @@ package palettes:
     val warning     = Srgb(0.710, 0.537, 0.000)
     val danger      = Srgb(0.863, 0.196, 0.184)
 
-  given solarizedLightGaugePalette: GaugePalette:
+  given solarizedLightGaugePalette: Gaugeable.Palette:
     val background  = Srgb(0.992, 0.965, 0.890)
     val foreground  = Srgb(0.000, 0.169, 0.212)
     val track       = Srgb(0.933, 0.910, 0.835)
@@ -99,7 +99,7 @@ package palettes:
 
   // The house palette: the repackager's orange on its own deep brown, which is what a Soundness
   // progress bar has always looked like.
-  given emberGaugePalette: GaugePalette:
+  given emberGaugePalette: Gaugeable.Palette:
     val background  = rgb"#1a0a00".color
     val foreground  = rgb"#ffe6d0".color
     val track       = rgb"#3b1700".color
@@ -112,7 +112,7 @@ package palettes:
     val danger      = rgb"#e5484d".color
 
   // Cool and low-contrast, for a gauge that will sit on screen for hours.
-  given oceanicGaugePalette: GaugePalette:
+  given oceanicGaugePalette: Gaugeable.Palette:
     val background  = rgb"#0b1c22".color
     val foreground  = rgb"#d6eef2".color
     val track       = rgb"#123640".color
@@ -124,7 +124,7 @@ package palettes:
     val warning     = rgb"#e8b04b".color
     val danger      = rgb"#ef5f6b".color
 
-  given verdantGaugePalette: GaugePalette:
+  given verdantGaugePalette: Gaugeable.Palette:
     val background  = rgb"#0d1a0f".color
     val foreground  = rgb"#e3f2e4".color
     val track       = rgb"#1d3520".color
@@ -136,7 +136,7 @@ package palettes:
     val warning     = rgb"#e6c344".color
     val danger      = rgb"#e05252".color
 
-  given plumGaugePalette: GaugePalette:
+  given plumGaugePalette: Gaugeable.Palette:
     val background  = rgb"#170f1f".color
     val foreground  = rgb"#efe4f7".color
     val track       = rgb"#2d1c3d".color
@@ -150,7 +150,7 @@ package palettes:
 
   // Cool greys with one blue accent: the fill is the only saturated colour on screen, so the eye
   // goes to the progress and to nothing else.
-  given slateGaugePalette: GaugePalette:
+  given slateGaugePalette: Gaugeable.Palette:
     val background  = rgb"#14171c".color
     val foreground  = rgb"#dfe3ea".color
     val track       = rgb"#242a33".color
@@ -163,7 +163,7 @@ package palettes:
     val danger      = rgb"#f0616d".color
 
   // Maximum separation between the three report colours, for CI logs read at a glance.
-  given signalGaugePalette: GaugePalette:
+  given signalGaugePalette: Gaugeable.Palette:
     val background  = rgb"#000000".color
     val foreground  = rgb"#ffffff".color
     val track       = rgb"#333333".color

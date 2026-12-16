@@ -34,8 +34,7 @@ package soundness
 
 export
   caesura
-  . { CellRef, Dsv, dsv,
-      rows, rowsOf, Sheet, Spannable }
+  . { Dsv, dsv, rows, rowsOf, Sheet, Spannable }
 
 package optionalityOptions:
   export caesura.optionalityOptions.{strictDsvAbsence, lenientDsvAbsence, strictDsvFaults,

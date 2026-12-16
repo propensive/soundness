@@ -43,6 +43,7 @@ import hieroglyph.*, textMetrics.uniformMetric
 import phalanx.*, simdBackends.adaptiveSimd
 import prepositional.*
 import probably.*
+import probably.Baseline.Compare.Min
 import proscenium.*
 import quantitative.*
 import sedentary.*

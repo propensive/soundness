@@ -1796,7 +1796,7 @@ entry .XPath   an XPath 1.0 expression as a value: parsed, built with typed cons
       strategy is `xpath` and its focus text is the rendered expression.
   entry .Position   a point in an XPath's text, as a `Parse.Error` reports it
     detail
-        A `Format.Position` whose `Span` is in offset mode — a character index into the
+        A `Parse.Format.Position` whose `Span` is in offset mode — a character index into the
         expression, since an XPath has no lines — and zero-length, since the parser detects a
         fault at a point rather than over a range. The `xp"…"` interpolator maps it back onto a
         caret in the source file.
@@ -2026,7 +2026,7 @@ entry .XPath   an XPath 1.0 expression as a value: parsed, built with typed cons
         `UnexpectedCharacter`, `UnterminatedLiteral`, `UnknownAxis` (not one of the thirteen
         axes), `ExpectedNodeTest`, `ExpectedExpression`, `ExpectedCloseParen`,
         `ExpectedCloseBracket`, `UnexpectedEnd` and `UnexpectedToken`. Each is a
-        `Format.Issue` with a `describe` message; the position is the `XPath.Position` at
+        `Parse.Format.Issue` with a `describe` message; the position is the `XPath.Position` at
         which the parser detected it.
     entry #describe   the issue as a message, such as _the string literal is not terminated_
   entry #expression   the expression tree; an empty absolute path, `/`, when none is given

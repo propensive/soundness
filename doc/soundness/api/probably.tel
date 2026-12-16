@@ -1103,12 +1103,6 @@ entry .Baseline   how cells are compared to an anchor: which statistic, which me
   entry #metric   the figure
   entry #mode   the mean
 
-entry .Min   `Baseline.Compare.Min`, exported at package level
-entry .Mean   `Baseline.Compare.Mean`, exported at package level
-entry .Max   `Baseline.Compare.Max`, exported at package level
-entry .Cadential   `Baseline.Metric.Cadential`, exported at package level
-entry .Temporal   `Baseline.Metric.Temporal`, exported at package level
-
 entry .Benchmark   the measured result of a benchmark: iterations, timings, confidence and allocation
   detail
       What the sedentary library's `Bench` produces for one cell and records through

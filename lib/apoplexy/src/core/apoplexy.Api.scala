@@ -141,9 +141,9 @@ object Api:
     val base = request.base
     val url: HttpUrl = Url(base.origin, t"${base.location}$substituted", query, base.fragment)
 
-    val empty: Spring[Data] = Spring(Iterator.empty[Data].stream)
+    val empty: Stream.Source[Data] = Stream.Source(Iterator.empty[Data].stream)
 
-    val payload: (Optional[MediaType], Spring[Data]) = request.body match
+    val payload: (Optional[MediaType], Stream.Source[Data]) = request.body match
       case Api.Body.Empty                  => (Unset, empty)
       case Api.Body.Content(media, spring) => (media, spring)
 
@@ -187,7 +187,7 @@ object Api:
     def content[carrier](mediaType: MediaType, value: carrier)(using postable: carrier is Postable)
     :   Body =
 
-      val spring: Spring[Data] = Spring(postable.stream(value))
+      val spring: Stream.Source[Data] = Stream.Source(postable.stream(value))
 
       Body.Content(mediaType, spring)
 
@@ -198,7 +198,7 @@ object Api:
 
   enum Body:
     case Empty
-    case Content(mediaType: MediaType, spring: Spring[Data])
+    case Content(mediaType: MediaType, spring: Stream.Source[Data])
 
   // The runtime description of a navigated/invoked call. `base` is the server
   // URL from the spec; `path` is the still-templated path; `substitutions`

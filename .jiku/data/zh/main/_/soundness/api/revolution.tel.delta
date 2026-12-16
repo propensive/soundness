@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 3 0 144b552fe0e7981b02f7449a8b4705ff
++     - `revolution.core`——`Manifest`、其 `Manifest.Encodable` 和 `Manifest.Decodable` 类型类，以及 `manifestAttributes` 包；
++     - `revolution.semver`——`Semver`、`Compatibility` 和 `v"…"` 插值器。
+
+% 0 2 0 1041ce2196b935d01673f5acd19743f7
+
+% 0 2 0 08ac1bd720753a770e2d69ee31655aeb
+
+@ 0 10 0 053a3f876309f7ea01595812e910913c
++     entry #key   属性的名称，即其在清单中出现的形式
++     entry #parse   通过其 `Manifest.Decodable`，将文本解码为该属性的值
++         `MainClass.parse(t"com.example.Main")` 是一个 `Fqcn`。
++         需要值类型的 `Manifest.Decodable` 实例，以及该实例所需的一切（对 `Fqcn` 而言是 `Tactic[Fqcn.Error]`）。
++     entry #apply   为该属性类型的值构造清单条目
++         `MainClass(fqcn"com.example.Main")` 是一个 `Manifest.Entry`；值的类型是该属性的第二个类型参数。
++         值为 `Unit` 的属性，如 `ManifestVersion`，不应用于任何参数：`ManifestVersion()`。
++   entry .Entry   清单的一个属性，由其键和编码后的文本组成
+
+@ 0 9 0 1d7444a4ea0f27bd00b205e86f66b62f
++         由 `Manifest.Attribute#apply` 构造，如 `MainClass(fqcn"com.example.Main")`，由 `Manifest(entries*)` 收集，或用 `+` 添加。
++     entry #key     属性的名称
++     entry #value   属性的值，编码为文本
++   entry #entries   每个属性的名称和文本，作为映射
++   entry #apply   属性的值，解码为其类型，清单中没有该属性时为 `Unset`
++       `manifest(MainClass)` 是 `Optional[Fqcn]`。
++       需要值类型的 `Manifest.Decodable` 实例。
++   entry #serialize   清单作为 `MANIFEST.MF` 文件的字节，按格式要求换行
+
+@ 0 4 0 0efffa75817a9c0a120373c98b372266
++   entry .Encodable   将清单属性的值写为文本的类型类，以属性名为键
++     detail
++         实例写作 `"Main-Class" is Manifest.Encodable of Fqcn`：`Self` 是作为字面量类型的属性名，`Topic` 是其值的类型。
+
+@ 0 12 0 0d6a324634f17ef1113e912cc78de703
++         伴生对象为每个属性名、针对 `Text`、`Fqcn`、`Semver`、`Boolean` 和 `List[Text]` 中的每种类型都提供了实例，
++         另有一个仅用于 `Manifest-Version` 的实例（`Unit`，始终写为 `1.0`）。
++         它们涵盖了 `manifestAttributes` 中的每个属性。
++     refer revolution.Manifest.Attribute
++     refer revolution.Manifest.Decodable
++     entry .manifestVersion   写出 `Manifest-Version`，始终为 `1.0`
++     entry .text   写出值为文本的属性
++     entry .fqcn   写出值为 `Fqcn` 的属性
++     entry .texts   写出值为文本列表的属性，元素之间以空格分隔
++     entry .semver   写出值为 `Semver` 的属性，作为其 SemVer 文本
++     entry .boolean   写出值为 `Boolean` 的属性，作为 `true` 或 `false`
++     entry #encode   将值写为属性的文本
+
+@ 0 4 0 0dc4e445e51015df1a9435cedfaa6e5e
++   entry .Decodable   将清单属性的文本读取为带类型值的类型类，以属性名为键
++     detail
++         实例写作 `"Main-Class" is Manifest.Decodable of Fqcn`：`Self` 是作为字面量类型的属性名，`Topic` 是其文本解码成的类型。
+
+@ 0 12 0 01316baed792374e0aab94449d772210
++         伴生对象为每个属性名、针对以下每种类型都提供了实例：`Text`、`Fqcn`（需要 `Tactic[Fqcn.Error]`）、
++         `Semver`（需要 `Tactic[Semver.Error]`）、`Boolean` 和 `List[Text]`。
++         `Manifest-Version` 没有实例，因此通过 `Manifest#apply` 读取它无法编译；
++         无论如何，`Manifest#entries` 都保存着它的文本。
++     refer revolution.Manifest.Attribute
++     refer revolution.Manifest.Encodable
++     entry .text   读取值为文本的属性
++     entry .fqcn   将属性读取为 `Fqcn`，不是有效类名时抛出 `Fqcn.Error`
++     entry .semver   将属性读取为 `Semver`，不是语义化版本时抛出 `Semver.Error`
++     entry .boolean   将属性读取为 `Boolean`：不区分大小写的 `true` 为真，否则为 `false`
++     entry .texts   将属性读取为文本列表，在空格处拆分
++     entry #decoded   将属性的文本解码为其值

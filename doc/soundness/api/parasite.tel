@@ -73,14 +73,14 @@ detail
     - `parasite.core` — everything platform-neutral: `supervise`, `async`, `task`, `daemon`,
       `Task`, `Promise`, `Monitor`, `Worker`, `Probate`, `Timeout`, `Tenacity`, `retry`, the
       `threads`, `probates`, `retryTenacities`, `supervisors` and `unsupervised` givens, the
-      `PlatformSupervisor`, `JavascriptSupervisor` and abstract `PoolingSupervisor`, and the
+      `Supervisor.Platform`, `Supervisor.Javascript` and abstract `Supervisor.Pooling`, and the
       `Vm` interceptions `Shutdown` and `Fault` (which need a JVM to fire).
-    - `parasite.core` on the JVM adds `VirtualSupervisor` (Loom virtual threads),
-      `AdaptiveSupervisor` (virtual where the JVM has them, platform otherwise) and
-      `PooledSupervisor` (a pool of virtual-thread carriers).
+    - `parasite.core` on the JVM adds `Supervisor.Virtual` (Loom virtual threads),
+      `Supervisor.Adaptive` (virtual where the JVM has them, platform otherwise) and
+      `Supervisor.Pooled` (a pool of virtual-thread carriers).
     - `parasite.core` on Scala Native declares the same three names over platform threads,
-      since Native has no Loom: `VirtualSupervisor` and `AdaptiveSupervisor` fork platform
-      threads, and `PooledSupervisor` pools them, which is where pooling saves most.
+      since Native has no Loom: `Supervisor.Virtual` and `Supervisor.Adaptive` fork platform
+      threads, and `Supervisor.Pooled` pools them, which is where pooling saves most.
     - `parasite.jvm` — `GarbageCollection` (`Vm.intercept[GarbageCollection]`) and `Heap`,
       over the JVM's management beans.
 
@@ -363,7 +363,7 @@ entry .snooze   pauses for a duration or until an instant, waking at once if can
       snooze(now() + 0.01*Second)
     ```
 
-    Under `JavascriptSupervisor` a snooze completes instantly, since delaying without blocking
+    Under `Supervisor.Javascript` a snooze completes instantly, since delaying without blocking
     the event loop is impossible. A *snooze* is the alarm clock's button, which a second alarm
     can cut short; a `sleep` is slept through.
 
@@ -721,8 +721,8 @@ entry .Supervisor   the execution strategy: how strands are forked, parked, slep
       whole platform seam: a backend for a different execution model — an event loop over
       WASI waitable sets, say — is a `Supervisor` implementation selected by a `Threading`
       given, and nothing else in parasite touches the platform. The implementations provided
-      are `PlatformSupervisor`, `VirtualSupervisor`, `AdaptiveSupervisor`, `PooledSupervisor`
-      and `JavascriptSupervisor`, each the value a `threads` given hands out.
+      are `Supervisor.Platform`, `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled`
+      and `Supervisor.Javascript`, each the value a `threads` given hands out.
 
       A supervisor is a `Durable` capability: forking and parking are effects, and a pool
       holds live threads. The global singletons are static capabilities, so a public class or
@@ -735,7 +735,7 @@ entry .Supervisor   the execution strategy: how strands are forked, parked, slep
   entry #name   the supervisor's name, the first segment of every `Monitor#stack` beneath it: `virtual`, `platform`, …
   entry #fork   starts a block on a new strand, with a thunk which computes the strand's name if wanted
       The name is a thunk because computing a worker's `stack` walks the whole parent chain,
-      and `VirtualSupervisor` never evaluates it; `PlatformSupervisor` sets it as the thread's
+      and `Supervisor.Virtual` never evaluates it; `Supervisor.Platform` sets it as the thread's
       name.
   entry #strand   the identity of the calling strand, as a waiter a later `Strand#unpark` can release
   entry #park   suspends the calling strand until it is unparked, or until a deadline
@@ -743,6 +743,93 @@ entry .Supervisor   the execution strategy: how strands are forked, parked, slep
       deadline (on the `System.nanoTime` basis) passes. Either may return spuriously.
   entry #sleep   suspends the calling strand for a number of nanoseconds, with no wakeup channel
   entry #interrupted   checks and clears the calling strand's cancellation-interrupt status
+
+  entry .Platform   runs each task on a new platform thread
+      `Supervisor.Platform.fork` starts a `java.lang.Thread` per task, named from the worker's
+      stack. Named `platform`; selected by `threads.platformThreads`, and the supervisor behind
+      `supervisors.globalSupervisor` and `unsupervised.orphanMonitor`. On Scala Native it is
+      what `Supervisor.Virtual` and `Supervisor.Adaptive` fork through too.
+
+  entry .Virtual   runs each task on a virtual thread (JVM) or a platform thread (Native)
+      On the JVM, `fork` is `Thread.ofVirtual().start(…)`: a Loom virtual thread, cheap enough
+      to spawn in great numbers, which needs Java 21 and fails at runtime with
+      `UnsupportedOperationException` on an older JVM. On Scala Native, where there is no Loom,
+      the object exists under the same name and forks a platform thread, so code written for
+      `threads.virtualThreads` is source-compatible: the request is for cheap concurrency, honored
+      with the cheapest available. Named `virtual`.
+
+  entry .Adaptive   virtual threads where the JVM has them, platform threads otherwise
+      On the JVM, probes once with a no-op virtual thread and thereafter forks through
+      `Supervisor.Virtual` if that succeeded and `Supervisor.Platform` if it threw
+      `UnsupportedOperationException`; only that deterministic outcome is cached, so a transient
+      failure cannot pin the process to platform threads. What an application which cannot
+      dictate its JVM should use, through `threads.adaptiveThreads`. On Scala Native it forks
+      platform threads, exactly as a pre-Loom JVM would. Named `adaptive`.
+
+  entry .Pooled   runs tasks on a pool of reusable carrier threads
+      The `Supervisor.Pooling` instance, selected by `threads.pooledThreads`. On the JVM its
+      carriers are virtual threads, so a task which blocks its carrier costs nothing more than a
+      parked virtual thread; on Scala Native they are platform threads, where reusing a thread
+      across tasks is the only way a task can cost less than a thread start, so the saving is
+      larger still, and a task which blocks holds a platform thread until it continues. Named
+      `pooled`.
+
+  entry .Pooling   a supervisor which hands tasks to idle carrier threads instead of starting one per task
+    detail
+        `fork` hands the task to an idle carrier when one is waiting, and starts a fresh carrier
+        only when none is; a carrier which finishes a task parks itself on the idle list for the
+        next. The hand-off costs a few hundred nanoseconds where a thread start and join cost a
+        few microseconds, so fine-grained fan-out — one task per element, a spawn-and-join in a
+        loop — stops being dominated by thread creation.
+
+        The pool never starves: a task which blocks, by `park` or any other way (JDK I/O,
+        `Thread.sleep`, a `synchronized` block), keeps its carrier and the next `fork` starts
+        another, so the worst case is exactly a thread per task, with no fixed size, no queue
+        tasks wait in and no compensation logic. Idle carriers above `idleLimit` (256 by default)
+        retire, which bounds the pool's memory after a burst.
+
+        Cancellation is a handshake: each task entry runs a small state machine, so an interrupt
+        aimed at a task is delivered while it is mounted or deferred to its mount, and never
+        leaks to the task which runs next on the same carrier. The costs are that a task has no
+        thread of its own — thread-locals persist across the tasks a carrier runs, and a thread
+        dump shows carriers where `Monitor#stack` shows tasks — and that a thread-context
+        classloader set on one task may be seen by the next, so code which loads classes or
+        resources should start from a known classloader rather than the thread's. A task's
+        `Thread.currentThread` is stable for its duration.
+
+        Subclasses supply `spawn` (how a carrier thread is started) and may override
+        `idleLimit`; `Supervisor.Pooled` is the instance for each platform.
+    refer parasite.Supervisor.Pooled
+    refer parasite.threads
+    entry #active   the number of carriers currently running a task
+        A pool at rest has none; one which does not return to that state has a task that never
+        finished.
+    entry #idling   the number of carriers parked waiting for a task
+    entry #fork   hands the block to an idle carrier, or starts a new one
+    entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
+    entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
+
+  entry .Javascript   the single-threaded, eager model for JavaScript's event loop
+      Each forked task runs to completion at `fork` time, on the calling strand, so every
+      promise such a task settles is already complete before anyone can await it, and parking
+      is never needed. This is the model for an event loop, which has no block-and-resume
+      primitive, though it runs identically on any platform. Its ceiling is single-threaded
+      structured concurrency: no parallelism and no interleaving, so awaiting a promise no
+      completed task has settled — a wait which could never end — panics rather than
+      deadlocking, `sleep` and `snooze` complete instantly, and `interrupted()` is always
+      `false`. Named `javascript`; selected by `threads.javascriptThreads`.
+
+      ```scala
+      import soundness.*
+      import threads.javascriptThreads
+      import probates.cancelProbate
+      import strategies.throwUnsafely
+
+      supervise:
+        val a = async(1)
+        val b = async(2)
+        a.await() + b.await()   // 3, each task having run at its fork
+      ```
 
 entry .ThreadSupervisor   the thread-backed suspension primitives shared by every JVM and Native supervisor
     A `Supervisor` whose `strand()` is the current `Thread` wrapped as `Strand.Threaded`,
@@ -752,93 +839,6 @@ entry .ThreadSupervisor   the thread-backed suspension primitives shared by ever
     stops early only if the thread is interrupted. Only `name` and `fork` are left to a
     subclass. Not exported to the `soundness` umbrella: a custom thread-based supervisor
     extends `parasite.ThreadSupervisor`.
-
-entry .PlatformSupervisor   runs each task on a new platform thread
-    `PlatformSupervisor.fork` starts a `java.lang.Thread` per task, named from the worker's
-    stack. Named `platform`; selected by `threads.platformThreads`, and the supervisor behind
-    `supervisors.globalSupervisor` and `unsupervised.orphanMonitor`. On Scala Native it is
-    what `VirtualSupervisor` and `AdaptiveSupervisor` fork through too.
-
-entry .VirtualSupervisor   runs each task on a virtual thread (JVM) or a platform thread (Native)
-    On the JVM, `fork` is `Thread.ofVirtual().start(…)`: a Loom virtual thread, cheap enough
-    to spawn in great numbers, which needs Java 21 and fails at runtime with
-    `UnsupportedOperationException` on an older JVM. On Scala Native, where there is no Loom,
-    the object exists under the same name and forks a platform thread, so code written for
-    `threads.virtualThreads` is source-compatible: the request is for cheap concurrency, honored
-    with the cheapest available. Named `virtual`.
-
-entry .AdaptiveSupervisor   virtual threads where the JVM has them, platform threads otherwise
-    On the JVM, probes once with a no-op virtual thread and thereafter forks through
-    `VirtualSupervisor` if that succeeded and `PlatformSupervisor` if it threw
-    `UnsupportedOperationException`; only that deterministic outcome is cached, so a transient
-    failure cannot pin the process to platform threads. What an application which cannot
-    dictate its JVM should use, through `threads.adaptiveThreads`. On Scala Native it forks
-    platform threads, exactly as a pre-Loom JVM would. Named `adaptive`.
-
-entry .PooledSupervisor   runs tasks on a pool of reusable carrier threads
-    The `PoolingSupervisor` instance, selected by `threads.pooledThreads`. On the JVM its
-    carriers are virtual threads, so a task which blocks its carrier costs nothing more than a
-    parked virtual thread; on Scala Native they are platform threads, where reusing a thread
-    across tasks is the only way a task can cost less than a thread start, so the saving is
-    larger still, and a task which blocks holds a platform thread until it continues. Named
-    `pooled`.
-
-entry .PoolingSupervisor   a supervisor which hands tasks to idle carrier threads instead of starting one per task
-  detail
-      `fork` hands the task to an idle carrier when one is waiting, and starts a fresh carrier
-      only when none is; a carrier which finishes a task parks itself on the idle list for the
-      next. The hand-off costs a few hundred nanoseconds where a thread start and join cost a
-      few microseconds, so fine-grained fan-out — one task per element, a spawn-and-join in a
-      loop — stops being dominated by thread creation.
-
-      The pool never starves: a task which blocks, by `park` or any other way (JDK I/O,
-      `Thread.sleep`, a `synchronized` block), keeps its carrier and the next `fork` starts
-      another, so the worst case is exactly a thread per task, with no fixed size, no queue
-      tasks wait in and no compensation logic. Idle carriers above `idleLimit` (256 by default)
-      retire, which bounds the pool's memory after a burst.
-
-      Cancellation is a handshake: each task entry runs a small state machine, so an interrupt
-      aimed at a task is delivered while it is mounted or deferred to its mount, and never
-      leaks to the task which runs next on the same carrier. The costs are that a task has no
-      thread of its own — thread-locals persist across the tasks a carrier runs, and a thread
-      dump shows carriers where `Monitor#stack` shows tasks — and that a thread-context
-      classloader set on one task may be seen by the next, so code which loads classes or
-      resources should start from a known classloader rather than the thread's. A task's
-      `Thread.currentThread` is stable for its duration.
-
-      Subclasses supply `spawn` (how a carrier thread is started) and may override
-      `idleLimit`; `PooledSupervisor` is the instance for each platform.
-  refer parasite.PooledSupervisor
-  refer parasite.threads
-  entry #active   the number of carriers currently running a task
-      A pool at rest has none; one which does not return to that state has a task that never
-      finished.
-  entry #idling   the number of carriers parked waiting for a task
-  entry #fork   hands the block to an idle carrier, or starts a new one
-  entry #strand   the calling carrier's strand if the caller is a carrier, else the current thread's
-  entry #park   spins briefly and then parks the calling carrier, honoring a permit left by an earlier unpark
-
-entry .JavascriptSupervisor   the single-threaded, eager model for JavaScript's event loop
-    Each forked task runs to completion at `fork` time, on the calling strand, so every
-    promise such a task settles is already complete before anyone can await it, and parking
-    is never needed. This is the model for an event loop, which has no block-and-resume
-    primitive, though it runs identically on any platform. Its ceiling is single-threaded
-    structured concurrency: no parallelism and no interleaving, so awaiting a promise no
-    completed task has settled — a wait which could never end — panics rather than
-    deadlocking, `sleep` and `snooze` complete instantly, and `interrupted()` is always
-    `false`. Named `javascript`; selected by `threads.javascriptThreads`.
-
-    ```scala
-    import soundness.*
-    import threads.javascriptThreads
-    import probates.cancelProbate
-    import strategies.throwUnsafely
-
-    supervise:
-      val a = async(1)
-      val b = async(2)
-      a.await() + b.await()   // 3, each task having run at its fork
-    ```
 
 entry .Threading   the choice of supervisor, as a capability given: `threads.virtualThreads`
   detail
@@ -857,7 +857,7 @@ entry .Strand   the handle on a unit of execution a supervisor forked: interrupt
       self-wakeable. `Promise` stores its waiters in a `Set[Strand]`, so two handles on the
       same thread are equal.
   refer parasite.Supervisor
-  entry .Eager   the strand of a task which ran to completion at its fork, under `JavascriptSupervisor`
+  entry .Eager   the strand of a task which ran to completion at its fork, under `Supervisor.Javascript`
       Interrupting, joining and unparking it do nothing: by construction there is nothing
       running to cancel, to wait for or to wake.
   entry .Threaded   a strand over a `java.lang.Thread`
@@ -1420,15 +1420,15 @@ entry .threads   the threading models, each a `Threading` given to import by nam
       code which needs a platform thread per task; and `javascriptThreads` the event loop.
   refer parasite.Threading
   refer parasite.Supervisor
-  entry .platformThreads   each task on a new platform thread: `PlatformSupervisor`
-  entry .virtualThreads   each task on a virtual thread: `VirtualSupervisor`
+  entry .platformThreads   each task on a new platform thread: `Supervisor.Platform`
+  entry .virtualThreads   each task on a virtual thread: `Supervisor.Virtual`
       Needs Java 21 and fails at runtime on an older JVM; forks platform threads on Scala
       Native, where there is no Loom.
-  entry .adaptiveThreads   virtual threads where the JVM has them, platform threads otherwise: `AdaptiveSupervisor`
-  entry .pooledThreads   tasks on reusable carrier threads: `PooledSupervisor`
+  entry .adaptiveThreads   virtual threads where the JVM has them, platform threads otherwise: `Supervisor.Adaptive`
+  entry .pooledThreads   tasks on reusable carrier threads: `Supervisor.Pooled`
       For fine-grained fan-out, where a thread start per task would dominate; a task has no
       thread of its own, so thread-locals persist across the tasks a carrier runs.
-  entry .javascriptThreads   tasks run eagerly at their fork, on one strand: `JavascriptSupervisor`
+  entry .javascriptThreads   tasks run eagerly at their fork, on one strand: `Supervisor.Javascript`
       The model for Scala.js, with the limits of a single strand: no interleaving, instant
       sleeps, and a panic on a wait which no completed task could ever end.
 
@@ -1437,13 +1437,13 @@ entry .supervisors   the global supervisor, as a given
       An object holding `globalSupervisor`, a `Supervisor` given for code which needs a
       supervisor value directly rather than a `Threading`. Its givens are capabilities, so a
       public definition which reaches one declares `uses parasite.supervisors`.
-  entry .globalSupervisor   `PlatformSupervisor`, as a `Supervisor` given
+  entry .globalSupervisor   `Supervisor.Platform`, as a `Supervisor` given
 
 entry .unsupervised   a process-lifetime monitor for blocking outside any `supervise` scope
   detail
       A deliberate, explicitly-imported escape hatch for call sites — daemon lifecycles,
       process-lifetime waits — where no supervision scope can exist: `orphanMonitor` is a
-      `Root` over `PlatformSupervisor` which parks the calling platform thread and supervises
+      `Root` over `Supervisor.Platform` which parks the calling platform thread and supervises
       nothing. Prefer `supervise` wherever the blocking region is already scoped.
 
       ```scala
@@ -1456,7 +1456,7 @@ entry .unsupervised   a process-lifetime monitor for blocking outside any `super
       promise.await()
       ```
   refer parasite.supervise
-  entry .orphanMonitor   a root `Monitor` with no scope, over `PlatformSupervisor`
+  entry .orphanMonitor   a root `Monitor` with no scope, over `Supervisor.Platform`
 
 entry .probates   the four completion policies, each a `Probate` given to import by name
   detail

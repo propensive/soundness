@@ -44,7 +44,7 @@ detail
 
     Temperature is the one quantity measured from an arbitrary zero, so it has its own opaque
     type, `Temperature`, created on a scale (`Celsius(30)`, `Fahrenheit(86)`, `Kelvin(303.15)`)
-    and shown on whichever `TemperatureScale` given is imported from `temperatureScales`.
+    and shown on whichever `Temperature.Scale` given is imported from `temperatureScales`.
 
     The library is two source sets:
 
@@ -214,7 +214,7 @@ entry .Temperature   an absolute temperature, measured from absolute zero, shown
       the `Quantity[Kelvins[1]]` which measures a *difference* of temperature. A temperature is
       created on a scale, `Celsius(30)`, `Fahrenheit(86)`, `Kelvin(303.15)` (the last needs
       `import quantitative.*`, as its `apply` is not on the umbrella) or `Temperature(303.15)`,
-      and shown on whichever `TemperatureScale` is imported from `temperatureScales`:
+      and shown on whichever `Temperature.Scale` is imported from `temperatureScales`:
 
       ```scala
       import soundness.*
@@ -243,9 +243,22 @@ entry .Temperature   an absolute temperature, measured from absolute zero, shown
 
       Its companion's members are declared in `internal.Temperature`, from which the type is
       exported, and documented there.
-  refer quantitative.TemperatureScale
+  refer quantitative.Temperature.Scale
   refer quantitative.temperatureScales
   refer quantitative.Celsius
+
+  entry .Scale   a scale a `Temperature` is read on: its suffix and its reading
+    detail
+        The trait the four scales implement — `Celsius`, `Fahrenheit`, `Rankine`, and the kelvin
+        scale given in `temperatureScales` — and the given `Temperature.showable` needs in scope:
+        `suffix` is written after the reading (`°C`), `reading(temperature)` is the reading of a
+        temperature *on this scale* (`Celsius.reading(Celsius(30))` is 30.0),
+        and `unapply` lets a scale be used as an extractor, `case Celsius(reading) =>`. Each
+        scale object also has an `apply` making a `Temperature` from a reading on it.
+    refer quantitative.temperatureScales
+    entry #suffix   the text written after a reading: `K`, `°C`, `°F`, `°R`
+    entry #reading   the reading of a temperature on this scale, as a `Double`
+    entry #unapply   extracts the reading on this scale: `case Celsius(degrees) =>`
 
 entry .Measure   the type of a quantity's units: one `Units` type or an intersection of several
     The upper bound of `Quantity`'s type argument. A single unit raised to a power is a
@@ -309,7 +322,7 @@ entry .Rankines   the degree Rankine, a unit of `Heat`: `Rankines[power]`
       Symbol `°R`; one kelvin is 1.8 degrees Rankine (`.ratio`). Like the kelvin it is measured
       from absolute zero, so `Quantity[Rankines[1]]` is both a temperature difference and a
       quantity a `Temperature` adds and subtracts; `Rankine` is the matching
-      `TemperatureScale`.
+      `Temperature.Scale`.
   entry .designation   the symbol `°R`
   entry .ratio   `Ratio[Rankines[1] & Kelvins[-1], 1.8]`: a kelvin is 1.8 degrees Rankine
 
@@ -764,19 +777,6 @@ entry .Radix   the marker a unit carries to be one rung of a mixed-radix system 
   entry .Regular   a radix with a constant ratio to the one below it
   entry .Irregular   a radix whose length depends on its position, such as a month
 
-entry .TemperatureScale   a scale a `Temperature` is read on: its suffix and its reading
-  detail
-      The trait the four scales implement — `Celsius`, `Fahrenheit`, `Rankine`, and the kelvin
-      scale given in `temperatureScales` — and the given `Temperature.showable` needs in scope:
-      `suffix` is written after the reading (`°C`), `reading(temperature)` is the reading of a
-      temperature *on this scale* (`Celsius.reading(Celsius(30))` is 30.0),
-      and `unapply` lets a scale be used as an extractor, `case Celsius(reading) =>`. Each
-      scale object also has an `apply` making a `Temperature` from a reading on it.
-  refer quantitative.temperatureScales
-  entry #suffix   the text written after a reading: `K`, `°C`, `°F`, `°R`
-  entry #reading   the reading of a temperature on this scale, as a `Double`
-  entry #unapply   extracts the reading on this scale: `case Celsius(degrees) =>`
-
 entry .Celsius   the Celsius scale: `Celsius(30)` is a `Temperature`, shown as `30.0 °C` under `celsiusScale`
     Zero at the freezing point of water, 273.15 K. `Celsius(value)` makes an absolute
     `Temperature` from a Celsius reading, so `Celsius(30)` stores 303.15 kelvins; a reading
@@ -793,7 +793,7 @@ entry .Rankine   the Rankine scale: absolute, in Fahrenheit-sized degrees, shown
 
 entry .temperatureScales   the scale a `Temperature` shows on, each a given to import by name
   detail
-      `Temperature.showable` renders a temperature on the `TemperatureScale` in scope, and the
+      `Temperature.showable` renders a temperature on the `Temperature.Scale` in scope, and the
       choice is never implicit: `import soundness.*` brings none of these in, and one is
       imported by name. The same temperature reads differently under each, with no
       conversion written by hand:
@@ -1199,8 +1199,8 @@ entry .internal   the home of the opaque `Quantity`, `MetricUnit` and `Temperatu
         The companion of the opaque type `Temperature`, exported with it to the `quantitative`
         package.
     entry .apply   `Temperature(kelvins)`: a temperature from its reading in kelvins
-    entry .showable   renders a temperature on the `TemperatureScale` in scope: `30.0 °C`
-        Needs a `TemperatureScale` given — one of the `temperatureScales` — and a `Decimalizer`;
+    entry .showable   renders a temperature on the `Temperature.Scale` in scope: `30.0 °C`
+        Needs a `Temperature.Scale` given — one of the `temperatureScales` — and a `Decimalizer`;
         writes the reading on that scale followed by its suffix.
     entry .zeroic   `zero[Temperature]`: absolute zero
     entry .addable   `temperature + kelvins`: raises a temperature by a `Quantity[Kelvins[1]]`

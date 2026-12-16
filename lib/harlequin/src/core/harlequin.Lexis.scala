@@ -39,7 +39,7 @@ import prophesy.*
 import rudiments.*
 import proscenium.dysasymptotics.linearSize
 import vacuous.*
-import harlequin.SourceCode.Token
+import harlequin.SourceCode.{Accent, Token}
 
 // Maps Harlequin's token stream onto Prophesy's `Lexeme` alphabet, and extracts the reversed
 // lexeme context at a caret — the input to `KeywordPattern` lookup. The same mapping serves

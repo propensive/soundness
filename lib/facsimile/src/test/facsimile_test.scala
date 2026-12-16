@@ -610,11 +610,11 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
         PdfFile(path).open(Read & Write): doc ?=>
           // [by-name-receiver] page argument derived from receiver doc
-          scala.caps.unsafe.unsafeAssumeSeparate(doc.setRotation(doc.page(Prim), Page.Rotation.Quarter))
+          scala.caps.unsafe.unsafeAssumeSeparate(doc.setRotation(doc.page(Prim), Pdf.Page.Rotation.Quarter))
 
         PdfFile(fileBytes(path)).open[Pdf]():
           pdf.page(Prim).rotation
-      . check(_ == Page.Rotation.Quarter)
+      . check(_ == Pdf.Page.Rotation.Quarter)
 
       test(m"setting a page box round-trips"):
         val path = tempPdf(onePage)
@@ -718,8 +718,8 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
         PdfFile(path).open(Read & Write): doc ?=>
           val marks = List
-            ( Bookmark(t"Chapter 1", Unset, List(Bookmark(t"Section 1.1", Unset, Nil))),
-              Bookmark(t"Chapter 2", Unset, Nil) )
+            ( Pdf.Bookmark(t"Chapter 1", Unset, List(Pdf.Bookmark(t"Section 1.1", Unset, Nil))),
+              Pdf.Bookmark(t"Chapter 2", Unset, Nil) )
 
           doc.setBookmarks(marks)
 
@@ -731,7 +731,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
         val path = tempPdf(editable)
 
         PdfFile(path).open(Read & Write): doc ?=>
-          doc.setBookmarks(List(Bookmark(t"Start", Pdf.Destination.Fit(Prim), Nil)))
+          doc.setBookmarks(List(Pdf.Bookmark(t"Start", Pdf.Destination.Fit(Prim), Nil)))
 
         PdfFile(fileBytes(path)).open[Pdf]():
           pdf.bookmarks.head.let(_.destination)
@@ -754,7 +754,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
         PdfFile(fileBytes(path)).open[Pdf]():
           pdf.page(Prim).annotations.head match
-            case Annotation.Link(_, _, uri, _) => uri
+            case Pdf.Annotation.Link(_, _, uri, _) => uri
             case _                             => Unset
       . check(_ == t"https://soundness.dev/")
 
@@ -1748,7 +1748,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
       test(m"rotation is read from the page"):
         PdfFile(paged()).open():
           pdf.page(Sec).rotation
-      . assert(_ == Page.Rotation.Quarter)
+      . assert(_ == Pdf.Page.Rotation.Quarter)
 
       test(m"a quarter-turned page exchanges width and height"):
         PdfFile(paged()).open():
@@ -1758,7 +1758,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
       test(m"an unrotated page keeps its axes"):
         PdfFile(paged()).open():
           pdf.page(Prim).rotation
-      . assert(_ == Page.Rotation.None)
+      . assert(_ == Pdf.Page.Rotation.None)
 
       test(m"a UserUnit scales the boxes"):
         PdfFile(paged(page3 = t"/UserUnit 2")).open():
@@ -1891,7 +1891,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
         PdfFile(doc).open():
           pdf.page(Prim).annotations.head match
-            case Annotation.Link(rect, _, uri, _) => (rect.height, uri)
+            case Pdf.Annotation.Link(rect, _, uri, _) => (rect.height, uri)
             case _                                => (Quantity[Points[1]](0.0), Unset)
       . assert(_ == (Quantity[Points[1]](20.0), t"https://x.com"))
 
@@ -1904,7 +1904,7 @@ object Tests extends Suite("pdf", m"Facsimile tests"):
 
         PdfFile(doc).open():
           pdf.page(Prim).annotations.head match
-            case Annotation.Note(_, contents, open, _) => (contents, open)
+            case Pdf.Annotation.Note(_, contents, open, _) => (contents, open)
             case _                                     => (Unset, false)
       . assert(_ == (t"Remember", true))
 

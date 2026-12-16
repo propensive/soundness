@@ -1,0 +1,183 @@
+jiku 2 language
+
+@ 0 6 0 06f82d47a67ac365148ef4a6f339d9d0
++     文本：`t"2011-12-13".as[Date]` 解码由数字组成的 `year-month-day`（月和日为一位或两位数字），其他任何内容都会抛出 `Moment.Error`；`date.encode` 是 ISO 形式的 `2024-01-15`，需要一个 `RomanCalendar`；`date.show` 需要一个 `Date.Endianness`、一个 `Date.Numerics`、一个 `Date.Separation` 和一个 `Years`，或者一个把这四者捆绑在一起的 `dateFormats` given；而日期在检视时显示为其 ISO 格里高利形式 `2024-01-15T00:00:00`，完全不需要上下文。
+
+@ 0 3 0 14f2a2cbbd3663b607602b03f26255a7
++     周年日依据作用域中的 `Date.Endianness`、`Months` 和 `Date.Separation` 显示（`14 March` 或 `March 14`），检视时显示为 ISO 8601 不带年份的形式 `--03-14`。
++     `date.anniversary` 是任意日期的周年日。
++     伴生对象列在隐藏的 `internal` 下。
+
+% 0 1 0 1b52eaa2b97a11f61aa12ad1cf62c800
+
+@ 0 6 0 1970f2c05bca3ac301f7f82f5c6f028a
++       `date.show` 需要一个 `Date is Showable`，这里的每个 given 都是一个，它把一个 `Date.Endianness`、一个 `Date.Numerics`、一个 `Date.Separation` 和一个 `Years` 打包成一套惯例。
++       对于未列出的惯例，改为从 `dateEndianness`、`dateNumerics`、`dateSeparators` 和 `yearFormats` 中各导入一个 given，`Timestamp.dateShowable` 会用它们组装出格式。
++       无论作用域内是哪种日历，年、月、日都按公历读取。
+
+@ 0 6 0 123a5ecfdaddf4a01747ca5eeb988b6d
++       一个 `Date.Endianness`，是 `Timestamp.dateShowable`、`Anniversary.showable` 和 `Timestamp.monthShowable` 组合渲染结果所用的四个部分之一。
++       按名称导入，或由 `dateFormats` 的 given 打包提供。
++   entry .bigEndian   年、月、日
++   entry .littleEndian   日、月、年
++   entry .middleEndian   月、日、年
+
+@ 0 40 0 11b46222a1df4bc71c48db7fabfee185
++           一个只有一个方法 `#round(year)` 的方针，给出 `(Feb - 29)(year)` 不存在时使用的日期。
++           三个标准方针位于 `nonexistentLeapDays` 中，没有默认值。
++       entry #round   在没有 2 月 29 日的年份中代替它的日期
++     entry .apply   `Anniversary(month, day)`：由各部分构造纪念日
++     entry .inspectable   ISO 8601 的无年份日期 `--03-14`，不需要上下文
++     entry .showable   `14 March` 或 `March 14`，取决于作用域中的 `Date.Endianness`、`Months` 和 `Date.Separation`
++   entry .day   `Anniversary` 的日
++   entry .month   `Anniversary` 的月
++   entry .apply   `year()`、`day()` 和 `days()` 读取数字；`anniversary(year)` 是该年的对应日期
++       四个同名的扩展方法：在 `Year` 和 `Day` 上（目标名称为 `yearValue` 和 `dayValue`），给出底层的 `Int`；在 `WorkingDays` 上，给出计数；在 `Anniversary` 上，通过作用域中的 `RomanCalendar` 和 `Anniversary.NonexistentLeapDay`，给出给定年份中的日期。
++   entry .tzInterpolator   `tz"…"` 背后的宏：一个名称为 `java.time` 所知的 `Timezone`
++       拒绝带替换的字面量，也拒绝 `ZoneId.of` 不接受的名称，报告 _`name` is not a valid timezone identifier_。
++   entry .tsInterpolator   `ts"…"` 背后的宏：按字面量的精度给出年份、月份、日期、时间戳或时刻
++       解析规范的 ISO 8601（四位年份，然后是可选的月、日、时间、小数部分和时区）或 RFC 1123，按公历校验日期、按时钟校验时间，并拼接出类型与精度相符的值；闰秒 `:60` 被拼接为 `:59` 处的 `Moment`，带 `leap = Leap.Inserted`。
++   entry .durInterpolator   `dur"…"` 背后的宏：把 ISO 8601 时长表示为 `Timespan`
++   entry .recInterpolator   `rec"…"` 背后的宏：把 ISO 8601 重复区间表示为 `Recurrence`
++       在 `/` 处把字面量拆分为重复次数、起点（按 `ts"…"` 解析）和周期（按 `dur"…"` 解析），在出错的片段下划线，并拼接出一个 `Recurrence`，其起点类型取决于字面量的精度。
++   entry .parseDuration   `dur"…"` 和 `Timespan` 的解码器共用的 ISO 8601 时长解析器
++       `P[nY][nM][nW][nD][T[nH][nM][nS]]`，至少有一个分量，结果为由年、月、周、日、时、分和（带小数的）秒组成的元组，或一条消息。
++   entry .monthstampMinus   `2024-Jan-15` 背后的宏：在代码编译时校验的日期
++       沿内联的操作数追溯到它们的字面量，把作用域中的 `RomanCalendar` 识别为标准日历之一（必要时经由局部别名），校验日期并拼接 `Date.julianDay(n)`。
++       非字面量的年、月或日，或者无法识别的日历，会以一条说明原因并指向该日历 `jdn` 的消息中止。
++   entry .validTime   `7.25.am` 和 `7.25.pm` 背后的宏：由字面量构造 `Clockface`
++       要求分钟恰好两位、分钟小于 60、小时至多为 12，每一项都有各自的错误；对 `pm` 加十二小时（对 `12.xx.am` 也加，对 `12.xx.pm` 不加，使正午和午夜的结果正确）。
++   entry .englishOrdinal   `1st`、`2nd`、`3rd`、`4th`、`11th`、`21st`：英语 `Vernacular` 使用的后缀
+
+@ 0 49 0 0de3080c49ff2e4110f7240104fbc09f
++         不透明类型 `Timestamp = Long`，打包为儒略日数乘以一天的毫秒数，再加上当天的毫秒数；`Form` 是幻影精度。
++         `Timestamp(date, time)` 构造一个。
++     entry .apply   `Timestamp(date, time)`：由日期和时钟读数构造时间戳
++     entry .inspectable   `2023-05-28T14:30:59`：公历下的 ISO 8601，不需要上下文
++         也涵盖 `Date` 和 `Monthstamp`，它们显示归零的时刻；毫秒只在非零时出现。
++     entry .timestampShowable   `time, date`，取决于作用域中的 `Clockface is Showable` 和 `Date is Showable`
++     entry .timestampSubtractable   `timestamp - timestamp`：由日、时、分、秒组成的 `Timespan`
++         民用意义上的差值，用截断除法计算，不依赖日历；其类型为 `.Difference`。
++     entry .timestampDecodable   `t"2024-01-15T14:30:59".as[Timestamp]`，抛出 `Timestamp.Error`
++         按公历读取 `yyyy-MM-dd`，然后是空格或 `T`，然后是 `HH:mm:ss`；其他形状的原因为 `BadFormat`，字段不是整数的原因为 `BadNumber`，日期或时间超出范围的原因为 `BadTime`。
++     entry .dateUnderlying   声明 `Date` 擦除后的表示，`Long`
++     entry .dateSubtractable   `date - date`：之间的整天数，作为 `Quanta[Days[1]]`
++     entry .dateSubtractable2   `date - days`：早若干 `Quanta[Days[1]]` 的日期
++     entry .dateAddable   `date + days`：晚若干 `Quanta[Days[1]]` 的日期
++     entry .dateAddable2   `days + date`：同上，操作数顺序相反
++     entry .dateShowable   `date.show`，取决于作用域中的 `Date.Endianness`、`Date.Numerics`、`Date.Separation` 和 `Years`
++         无论作用域中是哪种日历，都按公历读取各字段，按字节序排列它们，在 `FixedWidth` 下填充月和日，在 `TwoDigitYear` 下把年份截为两位，再用分隔符连接。
++         `dateFormats` 中的 given 把这四者打包在一起。
++     entry .dateDecoder   `t"2011-12-13".as[Date]`：由数字组成的 `year-month-day`，抛出 `Moment.Error`
++         在 `-` 处切分为三个整数，按公历构造；月和日可以是一位或两位数字。
++         其他形状的文本抛出 `Moment.Error(_.Format(…))`，月或日超出范围则抛出 `Moment.Error(_.Unknown(…))` 或 `_.Invalid(…)`。
++     entry .dateEncodable   `date.encode`：`2024-01-15`，按作用域中的 `RomanCalendar`
++     entry .dateOrderable   日期之间的 `<`、`<=`、`>`、`>=`
++     entry .dateComparable   按儒略日数为日期排序
++     entry .timestampOrderable   时间戳之间的 `<`、`<=`、`>`、`>=`
++         `Orderable` 的 `Self` 是不变的，因此尽管比较方式相同，`Date` 和 `Timestamp` 仍各需一个实例。
++     entry .timestampComparable   在毫秒网格上为时间戳排序
++     entry .dateWorkingDays   `date + WorkingDays(n)`：往后第 `n` 个工作日
++         需要一个 `Holidays` 和一个 `Hebdomad`。
++         向前越过周末和节假日，即使是 `WorkingDays(0)` 也会落在一个工作日上。
++     entry .dateWorkingDaysSubtractable   `date - WorkingDays(n)`：往前第 `n` 个工作日
++     entry .monthShowable   `monthstamp.show`：月份和年份，取决于作用域中的 `Months`、`Date.Separation`、`Date.Endianness` 和 `Years`
++         在 `LittleEndian` 下为 `2024/Jan`，否则为 `Jan/2024`，中间是分隔符。
++     entry .monthstampSubtractable   `monthstamp - day` 的结果类型见证：一个 `Date`
++         该运算符的展开总是走 `.monthstampSubtraction` 的内联路径，在代码编译时检查日期；只有直接调用才会到达这里的 `subtract`，而在那里，月份中不存在的日是一个缺陷。
++     entry .monthstampSubtraction   `2024-Jan-15` 背后的内联运算符：`Monthstamp.MonthstampSubtraction`
++     entry .monthstampAddable   `monthstamp + span`：加上 `Timespan` 中的整月和整年，保持月精度
++     entry .monthstampTimespanSubtractable   `monthstamp - span`：减去 `Timespan` 中的整月和整年
++     entry .Error   当文本不是时间戳时由 `t"…".as[Timestamp]` 抛出
+
+@ 0 13 0 174a4c9b27dc900a1d610b84fa1277b4
++           `Iso8601` 和 `Rfc1123` 扩展它，各自有自己的 `#Issue` 类型，说明解析器所期望的内容；`Moment.Error(_.Format(text, format, offset)(issue))` 针对它报告错误。
++       entry #name   格式的名称：`ISO 8601`、`RFC 1123`
++       entry #Issue   格式的异议类型，必须是 `Communicable`
++     entry .Endianness   日期各字段的顺序：`BigEndian`、`LittleEndian` 或 `MiddleEndian`
++         `BigEndian` 是年、月、日（ISO 8601）；`LittleEndian` 是日、月、年（欧洲）；`MiddleEndian` 是月、日、年（美国）。
++         组合日期渲染所需的四个 given 之一，从 `dateEndianness` 导入，或由 `dateFormats` 打包提供；`Anniversary` 和 `Monthstamp` 也读取它，除 `LittleEndian` 之外都视为月在前。
++     entry .Numerics   显示的日期中月和日是否填充：`FixedWidth` 或 `VariableWidth`
++     entry .Separation   显示的日期中各字段之间的文本
+
+@ 0 6 0 0b8ec340aca80e251408157ab60a2830
++       以整月和整年进行的算术保持结果为月精度：`(2024 - Nov) + 3*Month` 是 `2025 - Feb`，`(2024 - Jun) + 1*Year` 是 `2025 - Jun`，减去 `Timespan` 也以同样的方式回退；跨度中的日、时及更细的分量被忽略。
++       月戳（在作用域中有 `Months`、`Date.Separation`、`Date.Endianness` 和 `Years` 时）按字节序显示为 `Mar.2024` 或 `2024.Mar`。
++       这些 given 与 `Timestamp` 的 given 放在一起，位于底层类型的隐式作用域中。
+
+% 0 1 0 0c5e847ecca1159001399859f442dacd
+
+% 0 1 0 0b4c4fdc0bd8ce641dee12c961389f80
+
+@ 0 6 0 0f67baed2b58340d0dd2af86ab18c3c0
++       `WeekdayOrdinal(weekday, ordinal = Unset)` 是 `Rrule#byDay` 的一个元素。
++       单独的星期几（`WeekdayOrdinal(Tue)`，RFC 5545 的 `TU`）选出周期内的每个星期二；带序数时只选出一个：`WeekdayOrdinal(Mon, 3)` 是第三个星期一（`3MO`），`WeekdayOrdinal(Fri, -1)` 是从末尾倒数的最后一个星期五（`-1FR`）。
++       序数只在 `Rrule.Frequency.Monthly` 和 `Rrule.Frequency.Yearly` 之下有意义；在 `Weekly` 和 `Daily` 之下，星期几起筛选作用，序数被忽略。
+
+% 0 1 0 0ce1cd16dc26eb6a0d0f10de5e540211
+
+@ 0 8 0 05324c190241f72c0b78c7cfba3cdc0c
++       `Rrule[point]` 把一条重复规则及其 `DTSTART` 作为一个值：一个 `start`、一个 `Rrule.Frequency`（从 `Secondly` 到 `Yearly`）、一个 `interval`、一个界限（`count` 或 `until`），以及在每个周期内进行选择的 `by*` 字段（`byMonth`、`byWeekNo`、`byYearDay`、`byMonthDay`、`byDay`、`byHour`、`byMinute`、`bySecond` 和 `bySetPos`），再加上 `Weekly` 周期所对齐的 `weekStart`。
++       每个 `frequency`×`interval` 周期都会被展开，`by*` 字段选出其中的候选项，`bySetPos` 再按位置从中挑选。
++       固定区间的 `Recurrence` 无法表达的模式（最后一个星期五、十一月的第四个星期四、每个工作日）都是规则。
+
+% 0 1 0 156e57acc9df288f10cda077c17e4094
+
+% 0 1 0 13c13d2a373edfe11b1510b4882680de
+
+% 0 1 0 1e9ba39909b9ea0b1779040b83c4fef3
+
+% 0 1 0 1bc390ed2e2d1a0b137816536f3157da
+
+% 0 1 0 1447a3a4945dd9d41a9d4d52d2727943
+
+% 0 1 0 0ed09de7f83994201166b89b0d3e7362
+
+% 0 1 0 181d977ae2085f00069b9c11f915779b
+
+% 0 1 0 11a1a744f8710327170dbacada1e5c90
+
+@ 0 6 0 05a7be437e89e58c1e84ca82ba572293
++   entry .Frequency   `Rrule` 的节奏：`Secondly` 到 `Yearly`
++       RFC 5545 的 `FREQ`：`Secondly`、`Minutely`、`Hourly`、`Daily`、`Weekly`、`Monthly` 或 `Yearly`，规则的 `interval` 与之相乘，因此 `interval = 2` 的 `Rrule.Frequency.Weekly` 就是每隔一周。
++       基于 `Date` 的规则使用 `Daily` 及以上的频率；不足一天的频率适用于基于 `Timestamp` 的规则，在那里 `byHour` 和 `byMinute` 在一天之内展开。
+
+@ 0 5 0 1cc012279fecc0df1e8154ed5ec4da3e
++ entry .TimeUnit   计量时长或频率所用的七种单位，从粗到细排列
++     一个枚举：`Years`、`Months`、`Weeks`、`Days`、`Hours`、`Minutes`、`Seconds`。
++     `Vernacular` 用其语言为它们命名——`Vernacular.components(span)` 将时间跨度表示为 `(count, unit)` 对，`Vernacular.unitOf(frequency)` 则是 `Rrule` 的 `Rrule.Frequency` 重复时所用的单位。
+
+% 0 1 0 1cd3a5ecc6314fd312b60c54907e37f9
+
+@ 0 29 0 1ff675f9b8954d981776388c54ad93fc
++   entry .components   时间跨度中非零的分量，以 `(count, TimeUnit)` 对表示，从粗到细排列
++   entry .unitOf   `Rrule.Frequency` 重复时所用的 `TimeUnit`：`Monthly` 对应 `Months`
++   entry .english   英语用语：_every year on the 4th Thursday of November_
++   entry .french   法语用语：_tous les mois le 3e lundi_
++   entry .german   德语用语：_jeden Monat am 3. Montag_
++   entry .spanish   西班牙语用语：_cada mes el tercer lunes_
++   entry #units   带有单位单数或复数名称的计数，_1 month_、_3 months_
++   entry #conjunction   连接列表中最后两项的词：_and_
++   entry #position   序数位置，负数表示从末尾计数：_3rd_、_last_、_2nd-to-last_
++   entry #justNow   对空时间跨度的描述：_just now_
++   entry #future   将正的跨度包装为将来的时间：_in 18 minutes_
++   entry #past   将负的跨度包装为过去的时间：_8 minutes ago_
++   entry #everyDuration   `Recurrence` 的节奏：_every 2 weeks_
++   entry #everyUnit   `Rrule` 的节奏：_every month_、_every 3 days_
++   entry #times   重复次数：_, 5 times_
++   entry #from   重复的起点：_from 2024-01-01_
++   entry #onDays   由 `(ordinal, weekday name)` 对构成的 `byDay` 从句：_on the 3rd Monday_
++   entry #onMonthDays   `byMonthDay` 从句：_on the 1st and last day_
++   entry #inMonths   `byMonth` 从句：_in November_，在日期从句之后则为 _of November_
++   entry #takingPositions   `bySetPos` 从句：_taking the last_
++   entry #relativeTimespan   相对于现在的时间跨度，按其符号向前或向后；共享的组装逻辑
++       正跨度为 _in 18 minutes_，负跨度为 _8 minutes ago_，空跨度为 `#justNow`；`timespanFormats.englishRelativeTimespan` 调用的就是它。
++   entry #recurrence   ISO 8601 重复的描述：节奏、次数和起点
++       `recurrence(period, repetitions, start)`，其中起点已呈现为文本：_every 2 weeks, 5 times from 2024-01-01_。
++   entry #rrule   `Rrule` 的描述：节奏、日期从句、月份从句、位置和次数
++       需要作用域中有 `Months` 和 `Weekdays` 来为规则中的月份和星期几命名，这就是 `Rrule` 的 `Showable` 需要它们的原因。
+
+@ 0 5 0 1d6f37fe5789fa7e10c6c2b457939bb1
++ entry .Years   日期中年份的写法：两位或四位
++     由 `TwoDigitYear` 和 `FullYear` 组成的枚举，是 `Date` 和 `Monthstamp` 的 `Showable` 从作用域中获取的选择。
++     `yearFormats.fullYears` 和 `yearFormats.twoDigitsYears` 是相应的 given，按名称导入；在前者下 `2024 - Mar` 显示为 `Mar.2024`，在后者下显示为 `Mar.24`（作用域中还需有 `Months`、`Date.Separation` 和 `Date.Endianness`）。

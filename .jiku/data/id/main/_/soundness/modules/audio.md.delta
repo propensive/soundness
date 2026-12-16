@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 2 0 09088dac9c3fd45f00c99dd046a28cc0
+
+@ 0 5 0 07c7ae87ac93c56316387c61761da28d
++ `record` dan `play` cocok untuk pemakaian tanpa batas akhir, ketika perangkat dipegang selama
++ program menginginkannya. Ketika perangkat harus dipegang tepat selama satu blok, sebuah line
++ *dibuka* sebagai gantinya, [seperti halnya berkas](filesystem.md). Line itu bertahan tepat
++ selama cakupannya. Tata letak dan konfigurasi diberikan sebagai bentuk dan flag-flag-nya, yaitu
++ `Pcm.Flag.Rate`, `Pcm.Flag.Bits` dan `Pcm.Flag.Chunk`:
+
+% 0 1 0 08163bb1439476fd0af9b01ba7d81097

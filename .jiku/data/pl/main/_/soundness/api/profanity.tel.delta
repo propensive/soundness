@@ -1,0 +1,98 @@
+jiku 2 language
+
+@ 0 5 0 020a1efa17fb6eae00cace5b4eedf35a
++     Na strumieniu zdarzeń opierają się dwa widżety, każdy będący czystą maszyną stanów
++     (zdarzenie na wejściu, nowy stan na wyjściu) sterowaną przez renderującą go
++     `Interaction`: `LineEditor` dla jednego lub kilku wierszy tekstu oraz `SelectMenu` dla
++     wyboru spośród opcji. Oba rysują przez `Board`, więc ten sam widżet renderuje się
++     w wierszu przy kursorze (`Board.Inline`), na całym terminalu (`Board.Terminal`) lub wewnątrz
++     panelu większego układu.
+
+@ 0 6 0 1fe36ff5e6462db50270b2fed547d63b
++   entry .apply   konsola nad podanymi standardowymi strumieniami, która nie otrzymuje sygnałów
++   entry #stdio   standardowe strumienie konsoli
++   entry #trap   rejestruje handler dla sygnałów, które otrzymuje konsola
++       `PartialFunction[Signal, Signal.Response]`. `Terminal` rejestruje taki handler dla
++       `WINCH` i `CONT`, aby śledzić zmiany rozmiaru, a każdy inny sygnał zamienia na
++       zdarzenie. Konsola utworzona przez `Console(stdio)` odrzuca handler.
+
+@ 0 5 0 0cd6b41acf6b72f216fe5035951c7b7b
++       Każdy renderer rysuje przez `Board`, pozycjonując wyłącznie przez `#move` i nigdy przez
++       wypisywanie kodów sterujących, więc ten sam kod widżetu rysuje w wierszu przy kursorze
++       (`Board.Inline`), na całym terminalu (`Board.Terminal`) lub w przyciętym obszarze
++       większego układu. Współrzędne są lokalne dla powierzchni, są to liczone od zera
++       `Ordinal`, kolumna przed wierszem.
+
+@ 0 3 0 1c6c50531654e1db0cc38a800ceece53
++       Gdy w kontekście jest `Terminal`, `.inlineBoard` w obiekcie towarzyszącym dostarcza nad
++       nim `Board.Inline`; panel dostarcza własną planszę w bliższym zasięgu, który ma
++       pierwszeństwo, i w ten sposób `LineEditor` wywołany wewnątrz panelu rysuje w jego
++       obrębie.
+
+% 0 2 0 1fd5b96090916d12150998aa0323f9b9
+
+@ 0 14 0 000906e46bb331631cedb80750f5bd93
++   entry .inlineBoard   przy `Terminal` w kontekście – `Board.Inline` przy jego kursorze
++       W zasięgu niejawnym, więc widżet wywołany w bloku `interactive` rysuje w miejscu,
++       przy znaku zachęty, bez żadnego importu.
++   entry #width   szerokość powierzchni w komórkach
++   entry #height   wysokość powierzchni w komórkach
++   entry #move   przesuwa kursor do komórki, według kolumny, a potem wiersza
++   entry #put   zapisuje tekst lub sformatowany tekst `Teletype` przy kursorze, przesuwając go
++   entry #clear   czyści całą powierzchnię
++   entry #clearLine   czyści bieżący wiersz od kursora dalej
++   entry #cursor   pokazuje lub ukrywa kursor sprzętowy
++   entry #showCaret   pozostawia widoczny kursor w komórce, gdy ramka zostanie narysowana
++       Buforowana powierzchnia może przesuwać kursor podczas wypisywania ramki, więc widżet,
++       który pokazuje karetkę, umieszcza ją po `#flush`.
++   entry #flush   zatwierdza ramkę; nic nie robi na powierzchni, która nie jest buforowana
+
+@ 0 8 0 0f6c9ea6b935e08a0da994e76119f356
++   entry .Inline   `Board` przy kursorze terminala, rysowana ruchem względnym, aby pozostawała przy znaku zachęty
++     detail
++         `Board.Inline` rysuje widżet w miejscu, w którym był kursor, gdy zaczynała: wiersz 0 to
++         ta linia, a kolumna 0 jej lewa krawędź, a każdy `#move` staje się względnym ruchem
++         pionowym i bezwzględną kolumną, więc widżet przerysowuje się sam na sobie, a nie na górze
++         ekranu, a historia przewijania nad nim pozostaje nietknięta. Śledzi własny kursor,
++         licząc znak nowego wiersza lub zawinięcie przy `#width` jako przejście do następnego
++         wiersza. `put` dla `Teletype` zapisuje jego zwykły tekst.
+
+@ 0 6 0 116cef7515aa531a1266a98e67bb8c77
++         Gdy w kontekście jest `Terminal`, `Board.inlineBoard` dostarcza nad nim taką planszę,
++         więc to jej używają `LineEditor` i `SelectMenu` w bloku `interactive`.
++     refer profanity.Board
++     entry .apply   plansza w wierszu nad terminalem, o jego znanej szerokości i wysokości
++     entry #width   szerokość, przy której tekst się zawija
++     entry #height   wysokość, z jaką utworzono planszę
+
+@ 0 6 0 0f41f264c7b1c50e1e259fdc6453711d
++   entry .Terminal   `Board` nad całym terminalem, z pozycjonowaniem bezwzględnym i bieżącym rozmiarem
++     detail
++         Każdy `#move` jest bezwzględnym położeniem kursora, więc plansza jest całym ekranem,
++         czego potrzebuje interfejs pełnoekranowy na ekranie alternatywnym. Nie śledzi własnego
++         kursora, pozwalając terminalowi przesuwać go podczas zapisywania tekstu, i odczytuje swój
++         rozmiar, gdy ktoś o niego pyta, więc podąża za zmianą rozmiaru.
+
+% 0 4 0 196581284c3bedb81465f6d8b031b50b
+
+% 0 6 0 1d3f4841a4e0f3b7085a15a4450bf5d9
+
+@ 0 8 0 1d6f68b65e59f7f5019fb6e300ec8bd5
++         Plansza przechwytuje swój terminal tylko po to, by odczytywać jego rozmiar, więc jej
++         zbiór przechwyceń to `{terminal.rd, caps.any}`: funkcje rozmiaru przekazane do
++         konstruktora mogą tylko odczytywać.
++     refer profanity.Board
++     entry .apply   plansza nad terminalem, o bieżącym rozmiarze, lub plansza o stałym rozmiarze nad `Stdio` w zasięgu
++         `Board.Terminal(terminal)` odczytuje `Terminal#knownColumns` i `Terminal#knownRows`
++         za każdym razem, gdy pyta się ją o rozmiar, i pisze przez `Stdio` terminala.
++         `Board.Terminal(width, height)` ma stały rozmiar i pisze przez `Stdio` w kontekście.
+
+% 0 3 0 0f4f15a0d794e40a07e1775eb2024a07
+
+% 0 1 0 0df4cad254e8a0bb1db2e546b846f583
+
+@ 0 4 0 0d042296ce27d8ac0cf56e6fdb6d1180
++   entry .Response   jak odpowiada handler sygnału: `Accept`, `Reject` lub `Defer`
++       `Accept` mówi, że handler obsłużył sygnał; `Reject` – że nie, więc stosuje się domyślną
++       akcję sygnału (launcher, który nie przekazuje sygnału do żadnego handlera, odpowiada
++       `Reject`); `Defer` – że sygnał zostanie obsłużony później.

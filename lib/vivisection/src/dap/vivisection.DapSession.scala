@@ -36,8 +36,6 @@ import java.lang as jl
 
 import scala.caps
 
-// `ambience` is imported selectively: its wildcard would publish `ambience.Variable` (an
-// environment variable) over this package's `vivisection.Variable`.
 import ambience.{Environment, System, WorkingDirectory}
 import anthology.*
 import anticipation.*
@@ -267,7 +265,7 @@ private[vivisection] class DapSession(emit: Json => Unit)
       // Every error a request raises — a malformed argument, an unreachable endpoint, a
       // debugger fault — fails that request: the tactic minted here, per request, throws it,
       // and the catch below reports it.
-      given (Tactic[Hazard]^) = ThrowTactic()
+      given (Tactic[Hazard]^) = Tactic.Throw()
 
       try dispatch(request, json)
       catch case error: Exception => fail(request, error.gist)

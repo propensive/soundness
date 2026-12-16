@@ -242,20 +242,6 @@ entry .Textual   the typeclass which makes a type textual: `Text`, `Ascii`, `Wri
       rather than either failing.
   entry #zero   the empty value, as the `Zeroic` typeclass names it
 
-entry .AsciiBuilder   the `Builder` for `Ascii`, accumulating bytes
-  detail
-      Each appended `Char` is truncated to its low byte; an appended `Ascii` contributes its
-      bytes. `Ascii`'s `Textual` instance uses it for every building operation.
-  entry #put   appends one character as a byte
-  entry #length   the number of bytes appended so far
-
-entry .WritingBuilder   the `Builder` for `Writing`
-  detail
-      Accumulates the text of each appended `Writing` and recomputes the grapheme boundaries
-      of the whole when the result is read, so `#length` counts characters while building,
-      not graphemes.
-  entry #length   the number of characters appended so far
-
 entry .append   appends a value to the contextual `Builder`, inside a `build` block
     A package-level inline method for use inside `Text.build` or `Builder#build`, where a
     `Builder[textual]` is in scope as the contextual value `builder`. A `Text` is appended as
@@ -1150,6 +1136,13 @@ entry .Writing   a text segmented into grapheme clusters: the characters a reade
       A frozen array with one more element than there are graphemes; grapheme `i` is the
       characters between `boundaries(i)` and `boundaries(i + 1)`.
 
+  entry .Builder   the `Builder` for `Writing`
+    detail
+        Accumulates the text of each appended `Writing` and recomputes the grapheme boundaries
+        of the whole when the result is read, so `#length` counts characters while building,
+        not graphemes.
+    entry #length   the number of characters appended so far
+
 entry .Grapheme   one grapheme cluster: a base character with its combining marks, or a joined sequence
   detail
       The element type of `Writing`: an opaque type over `String` holding the code points of
@@ -1192,6 +1185,13 @@ entry .Ascii   a byte string of ASCII characters, made with `a"…"`
       `textual` givens, and the `bytes` extension — are declared in `internal.opaques.Ascii`,
       from which the type is exported, and documented there.
   refer gossamer.a
+
+  entry .Builder   the `Builder` for `Ascii`, accumulating bytes
+    detail
+        Each appended `Char` is truncated to its low byte; an appended `Ascii` contributes its
+        bytes. `Ascii`'s `Textual` instance uses it for every building operation.
+    entry #put   appends one character as a byte
+    entry #length   the number of bytes appended so far
 
 entry .textDecodable   decodes a `Data` to `Text` through the `Charset` in scope, for `data.as[Text]`
     The `Decodable in Data` given for `Text`, in `gossamer.codec`: `bytes.as[Text]` reads
@@ -1382,7 +1382,7 @@ entry .internal   the macro implementations behind `t"…"`, `txt"…"`, `a"…"
       entry .bytes   the underlying bytes, as `Data`
       entry .textual   the `Textual` instance for `Ascii`, with `Byte` elements
           `apply(text)` encodes text in the system codepage, `segment` and `concat` copy bytes,
-          and the builder is an `AsciiBuilder`.
+          and the builder is an `Ascii.Builder`.
     entry .Grapheme   one grapheme cluster; see `gossamer.Grapheme`
       detail
           The companion of the opaque type `Grapheme`, exported with it to the `gossamer` package.

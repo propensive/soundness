@@ -71,9 +71,8 @@ detail
       `Dap` object holds the protocol's message types. The `demo` component's `DapServer` is a
       runnable main class for pointing an editor at.
 
-    One name is deliberately *not* exported: `Variable`, since ambience already publishes a
-    `Variable` (an environment variable) into `soundness`. A debugger variable is reached as
-    `vivisection.Variable`, or by excluding the other with `import soundness.{Variable as _, *}`.
+    One name is deliberately *not* exported: `Variable`, a word too general for `soundness`. A
+    debugger variable is reached as `vivisection.Variable`.
 
     A session needs a `Monitor` (it runs its writer, reader and dispatcher as tasks, so it lives
     inside `supervise`), a `Probate`, a `Tactic[Debugger.Error]`, `Diagnostics`, and the socket
@@ -757,9 +756,8 @@ entry .Variable   a logical variable at a suspended frame, in the form the progr
             t"${variable.name}: ${variable.static.or(variable.erased)} = ${variable.value.inspect}"
       ```
 
-      `Variable` is not exported to `soundness`, which already has ambience's `Variable` (an
-      environment variable): write `vivisection.Variable`, or `import soundness.{Variable as _,
-      *}` and then `import vivisection.Variable`.
+      `Variable` is not exported to `soundness`, as a word too general for it: write
+      `vivisection.Variable`.
   refer vivisection.Halt
   refer vivisection.Evaluator
   entry #name   the name as written in the source

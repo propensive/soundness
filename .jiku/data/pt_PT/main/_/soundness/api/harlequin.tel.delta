@@ -1,0 +1,56 @@
+jiku 2 language
+
+@ 0 2 0 11c8cc21c983662117919f05bad84077
++     `List` de `SourceCode.Token`s, em que um token tem o seu texto, um `SourceCode.Accent` (a categoria de
++     cor que uma paleta mapeia para uma cor), um `Token.Role` opcional (vinculação ou uso), a sua
+
+@ 0 2 0 07d2eeaabdcbf5aa19f1a6e5f0f3f02c
++       `Highlight.Depth.Tokenized`, nenhum token tem um `Token.Meta` e `#diagnostics` é vazio; em
++       `Highlight.Depth.Typechecked` e `Highlight.Depth.Compiled`, cada identificador que o typer resolveu carrega o seu
+
+@ 0 1 0 0be9603cb759385b0b4fe5c46f16c99e
++           Renderizado com `Syntax#text` (abreviado em relação a um `Syntax.Imports` no âmbito) ou com
+
+@ 0 11 0 0d8a2313a3b0e402055070cd7c68ac65
++   entry .Accent   a categoria de cor de um token, que uma paleta mapeia para uma cor
++     detail
++         Um acento é uma categoria de cor e nada mais. `Error` é um token que o scanner não
++         conseguiu ler (um literal não terminado, por exemplo); `Number` um literal numérico;
++         `String` um literal de string, de carácter ou de string interpolada; `Term` um
++         identificador de termo, incluindo operadores simbólicos como `+` e `::`, que o Scala trata
++         como identificadores; `Typal` um identificador de tipo; `Keyword` uma palavra-chave
++         reservada; `Modifier` uma palavra-chave modificadora (`private`, `lazy`, `override`, e um
++         modificador contextual como `inline` onde ele é um); `Symbol` um token de pontuação como
++         `=`, `=>`, `:` ou `,`; `Parens` um parêntese, colchete ou chave; e `Unparsed` os espaços em
++         branco, os comentários e qualquer outra coisa que o scanner saltou.
+
+@ 0 5 0 114995c96b9cd2390733dd6aad486ae0
++         Se um token `Term` ou `Typal` define um nome ou o usa é uma anotação separada,
++         `Token.Role`, de modo que o nome de um `val` e um uso dele partilham um acento, e uma
++         política de estilo pode acrescentar itálico ou negrito às vinculações por cima da cor. No
++         terminal, `ScalaSyntaxPalette` dá a cada acento a sua cor; em HTML, `CommonFormattable` faz
++         de cada acento uma classe CSS de mesmo nome, em minúsculas.
+
+@ 0 2 0 12e88a545c93f0cc07e3bb7f44df46d4
++         Um acento é exibido como o seu nome em minúsculas: `SourceCode.Accent.Keyword.show == t"keyword"`.
++     entry .showable   um acento é exibido como o seu nome em minúsculas
+
+@ 0 9 0 033bab334136d6da074c2904a2bfff62
++   entry .Depth   as três profundidades de realce: tokenizado, verificado por tipos, compilado
++       `Tokenized` classifica os tokens apenas com o scanner e o parser, e não precisa de
++       classpath. `Typechecked` executa o frontend do compilador até ao typer, de modo que os
++       identificadores carregam os seus tipos (`SourceCode.Token.Meta`), os diagnósticos são
++       reunidos, e um cursor produz as conclusões do compilador. `Compiled` executa, além disso,
++       as fases depois do typer (parando antes da geração de bytecode, de modo que nada é escrito)
++       apenas para fazer aparecer os diagnósticos que só elas podem produzir; os tipos continuam
++       a ser lidos da execução interrompida no typer, de modo que permanecem no nível do
++       código-fonte. O given `Highlight` no âmbito carrega a profundidade.
+
+@ 0 3 0 17fa7138aa571ed91d92381bb80caf4c
++       `Highlight.Depth.Typechecked`: executa o frontend do `Scalac` do anthology dado, com os seus argumentos
++       de linha de comando, sobre o `LocalClasspath` dado (as suas entradas de diretório e de JAR,
++       unidas com o separador da plataforma). Precisa dos dois como givens no âmbito. Cada
+
+@ 0 2 0 1f124452d4286b3c0c093b97dd184158
++       `Highlight.Depth.Typechecked`, executado no próprio compilador da sessão e num filho do seu
++       contexto base, a partir do `Scalac.Session.Frontend` dado no âmbito — o valor que

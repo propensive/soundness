@@ -44,15 +44,16 @@ import parasite.*
 import prepositional.*
 import serpentine.*
 
-import anthology.Toolchain.{Tool, Universe}
+import anthology.Toolchain.{Edge, Tool, Universe}
 import errorDiagnostics.emptyDiagnostics
 import probates.cancelProbate
 
-// The Kotlin compile edge of a toolchain: `Language.Kotlin` to the classfile universe. Kotlin's
-// other backends emit klib rather than a universe anthology models, so only the JVM one is here.
+// The Kotlin compile edge of a toolchain: `ProgrammingLanguage.Kotlin` to the classfile universe.
+// Kotlin's other backends emit klib rather than a universe anthology models, so only the JVM one is
+// here.
 object kotlincEdges:
   def apply[version <: Kotlinc.Versions](kotlinc: Kotlinc[version]): List[Edge] =
-    List(Edge(Language.Kotlin, Universe.Classfile, KotlincTool(kotlinc)))
+    List(Edge(ProgrammingLanguage.Kotlin, Universe.Classfile, KotlincTool(kotlinc)))
 
   private case class KotlincTool[version <: Kotlinc.Versions](kotlinc: Kotlinc[version])
   extends Tool:
@@ -67,7 +68,7 @@ object kotlincEdges:
         entryPoints: List[EntryPoint],
         out:         Path on Local )
       ( using Monitor, System, WorkingDirectory )
-      ( using tactic: Tactic[Link.Error], linkEvents: LinkEvent is Loggable )
+      ( using tactic: Tactic[Link.Error], linkEvents: Link.Event is Loggable )
     :   Deliverable =
 
       val (sources, classpath) = input.sources(Universe.Classfile)

@@ -216,7 +216,7 @@ class Session
   ( connection:  Connection,
     in:          ji.InputStream,
     descriptors: List[Launcher.Descriptor],
-    dispatch:    Signal -> SignalResponse,
+    dispatch:    Signal -> Signal.Response,
     log:         DaemonLogEvent -> Unit,
     composition: Launcher.Composition = Launcher.base,
     guarded:     Boolean              = false ):
@@ -470,7 +470,7 @@ class Session
           // not wait on it. One signal is outstanding at a time; the launcher sees to that.
           Session.thread(t"session-signal"):
             val response = dispatch(signal)
-            send(Message.SignalAck(response == SignalResponse.Accept))
+            send(Message.SignalAck(response == Signal.Response.Accept))
 
         case Unset =>
           running = false

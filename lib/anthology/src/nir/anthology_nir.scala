@@ -59,7 +59,7 @@ import serpentine.*
 import vacuous.*
 
 import Artifact.Binary
-import anthology.Toolchain.{Tool, Triple, Universe}
+import anthology.Toolchain.{Edge, Tool, Triple, Universe}
 
 object nativeOptions:
   private def native(edit: NativeConfig => NativeConfig): Toolchain.Setting =
@@ -125,7 +125,7 @@ object nativeEdges:
         entryPoints: List[EntryPoint],
         out:         Path on Local )
       ( using Monitor, System, WorkingDirectory )
-      ( using Tactic[Link.Error], LinkEvent is Loggable )
+      ( using Tactic[Link.Error], Link.Event is Loggable )
     :   Deliverable =
 
       val main = entryPoints match

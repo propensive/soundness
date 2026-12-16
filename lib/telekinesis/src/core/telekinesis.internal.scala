@@ -159,7 +159,7 @@ object internal:
                   // sealed given to the evidence proxy, which the spring would retain.
                   // [quote-wall] staging-boundary seal of the request body's spring
                   caps.unsafe.unsafeAssumePure:
-                    new Spring[Data]:
+                    new Stream.Source[Data]:
                       def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                         postable0.stream($payload) )
 
@@ -196,7 +196,7 @@ object internal:
                   $fetch.host,
                   path,
                   $headers,
-                  new Spring[Data]:
+                  new Stream.Source[Data]:
                     def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                       Http.emptyBody() )
 

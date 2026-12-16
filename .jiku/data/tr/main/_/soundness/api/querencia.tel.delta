@@ -37,8 +37,8 @@ jiku 2 language
 
 % 0 1 0 15f084ea97f499ee0cb6da6c1cb32ab5
 
-@ 0 6 0 098356ed38243e2e093f3e683b91faab
-+       `Browser`, dilbilgisi `WebIdlDialect` olan ve arayüz tanımları tarayıcınınkiler olan,
+@ 0 6 0 1d7ad5719aea43ef0b40412fe03cf451
++       `Browser`, dilbilgisi `WebIdl.Dialect` olan ve arayüz tanımları tarayıcınınkiler olan,
 +       paketlenmiş `/querencia/web.idl`'den okunan bir xenophile `Ecosystem`'idir. `Foreign of "HTMLElement" from Browser`
 +       türünde bir değer, WebIDL arayüzü `HTMLElement` olan bir DOM nesnesine
 +       referanstır; üyelerini seçmek, kalıtım düzleştirilmiş olarak bildirilen türlerde başka yabancı
@@ -65,6 +65,12 @@ jiku 2 language
 +       `Boolean`, bir dize olarak `Text`, bir `sequence` olarak bir `List` ve boş değer alabilen bir
 +       tür olarak bir `Optional`; `Unset` ise `null` olarak geçer. `Constructible in Browser` örneği
 +       olan bir değer, ondan yapılan yabancı değer olarak geçirilir.
+
+@ 0 4 0 15fb30a2a6a3d2930bf50818fc5d73f6
++   entry #Grammar   ekosistemin dilbilgisi: xenophile'ın `WebIdl.Dialect`'i
++   entry .document   sayfanın `document` global değeri, yabancı bir `Document`
++       `Foreign of "Document" from Browser`; JavaScript tanımlayıcısı `document` olarak
++       gösterilir. `soundness` paketine üst düzey bir ad olarak dışa aktarılır.
 
 @ 0 50 0 1121edb08dff611d1b86f5f2225186e3
 +   entry .worker   bir hizmet çalışanının global değeri, yabancı bir `ServiceWorkerGlobalScope`

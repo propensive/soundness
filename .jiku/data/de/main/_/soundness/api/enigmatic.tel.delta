@@ -36,3 +36,75 @@ jiku 2 language
 + entry .cleartext   der vom umgebenden `Password#uncloak` geliehene `Cleartext`, kontextuell erreicht
 +     `cleartext.length` statt `summon[Cleartext].length`, nach Art von `monitor` aus Parasite.
 +     Nur innerhalb eines `Password#uncloak`-Blocks sinnvoll.
+
+@ 0 3 0 0bb535be29cf03d10739cd5968e76ce2
++     `encrypt` und `sign` verlangen eine
++     `Permit[Weakness[cipher]]`; `decrypt` und `verify` die schwächere `Permit.Processing`,
++     sodass `cryptoPermits.permitLegacyCrypto` das Lesen alter Daten erlaubt, ohne weitere
++     davon zu schreiben.
+
+@ 0 14 0 01315374b34da3670ba80757901ac51f
++   entry .generate   ein frischer zufälliger Schlüssel für eine `Symmetric`-Chiffre, vom Provider im Geltungsbereich
++       Braucht das given der Chiffre (und damit ein `Crypto` und für eine Blockchiffre einen
++       Modus und eine Auffüllung) sowie einen `Cloak^`. Das Ergebnis erfasst den Cloak.
++   entry .apply   übernimmt vorhandenes Schlüsselmaterial — einen abgeleiteten Schlüssel, einen Testvektor — als symmetrischen Schlüssel
++       Nimmt `Data` oder ein veränderliches `scala.Array[Byte]`, das beim Verbergen genullt wird,
++       sodass die verborgene Kopie das einzige Schlüsselmaterial bleibt; ist das Material
++       veränderlich, ist die Überladung für Arrays vorzuziehen. Die Bytes müssen eine gültige
++       Schlüssellänge für die Chiffre haben — eine ungültige Länge zeigt sich bei der Verwendung
++       des Schlüssels als `Crypto.Error` mit dem Grund `InvalidKey` —, und der Typ ist die
++       Behauptung des Aufrufers: `SymmetricKey[AesGcm[128]](bytes)`.
++   entry #verify   prüft eine mit diesem Schlüssel erstellte Signatur, für eine `Signing`-fähige symmetrische Chiffre wie `HmacCipher`
++       `key.public.verify(value, signature)`; braucht eine `Permit.Processing[Weakness[cipher]]`.
++   entry #data   die rohen Schlüsselbytes, gegen Vorlage des Tokens `Divulgence`
++       Die unveränderlichen `Data` überdauern das Nullen durch den Cloak, weshalb ihr Erhalt das
++       explizite Argument `Divulgence` verlangt.
+
+@ 0 11 0 1b421a9ce95b95cf19d5ff7e703fd673
++     entry #reason   warum das Dokument abgelehnt wurde
++   entry #bytes   die X.509-`SubjectPublicKeyInfo`, DER-kodiert
++   entry #verify   ob eine Signatur über einem Wert gültig ist, für eine `Signing`-Chiffre
++       Braucht das Given der Chiffre und eine `Permit.Processing[Weakness[cipher]]`. `false`
++       für eine Signatur über anderem Inhalt, von einem anderen Schlüssel, unter einem anderen
++       `Signature.Digest` als dem im Geltungsbereich, oder für eine, die zu beschädigt ist, um
++       dekodiert zu werden. Der Wert wird mit seinem `Encodable in Data` kodiert, so wie
++       `PrivateKey#sign` ihn kodiert hat.
++   entry #pem   der Schlüssel als `PUBLIC KEY`-PEM-Block
++   entry #raw   der rohe Schlüssel, der Inhalt des Bit-Strings, oder `Unset`, wenn die Bytes keine `SubjectPublicKeyInfo` sind
++       32 Bytes für X25519 oder Ed25519, ein unkomprimierter Punkt für einen EC-Schlüssel; die
++       Umkehrung von `.raw`.
+
+@ 0 9 0 1164862db13996a41d5cc1d8e638ed2a
++       Zwei Erweiterungen mit demselben Namen. Auf `Data` entschlüsselt `data.decrypt[T]` den
++       ganzen Wert (und liest den führenden IV, wenn der Modus einen verwendet) und dekodiert
++       den Klartext als beliebigen Typ, der `Decodable in Data` ist — `decrypt.as[Text]`, mit
++       einem `Text`-Dekodierer im Geltungsbereich —, für jede `Encryption`-Chiffre. Auf einem
++       `(Stream[Data] over Credit)^` ist es lazy Entschlüsselung der Rahmung aus IV, dann
++       Chiffretext, für eine `BlockCipher`, die Klartext liefert, sobald er verfügbar wird; sie
++       braucht ein `Buffering`. Jede nimmt den `Decryptor[cipher]` aus dem umschließenden
++       `uncloak`, das Given der Chiffre und eine `Permit.Processing` für `Weakness` und
++       `Authentication` der Chiffre, sodass das Lesen alter Daten nur
++       `cryptoPermits.permitLegacyCrypto` für den Algorithmus und die Erlaubnis für nicht
++       authentifizierte Kryptographie für den Modus braucht.
+
+@ 0 18 0 017c7b89c6aeb33c1f757d1844ef8a5c
++     entry .communicable   stellt jeden Grund als Meldung dar
++     entry .Reason   `UnknownAlgorithm(digest)`, `BadPublicKey`, `BadSerialNumber` oder `BadValidity`, nummeriert von 1 bis 4
++     entry #reason   der `Certificate.Error.Reason` für den Fehlschlag
++   entry #asn1   das Zertifikat als `Asn1`-Wert: `Sequence(List(tbsCertificate, algorithm, BitString(signature, 0)))`
++       Jedes Feld ist durch einen Abgleich auf diese Struktur erreichbar; das erste Element ist
++       das `TBSCertificate`, das die Signatur abdeckt, und wird exakt zu den signierten Bytes neu
++       kodiert.
++   entry #pem   das Zertifikat als PEM umhüllt, unter dem Label `CERTIFICATE`
++       `Pem(Pem.Label.Certificate, asn1.in[Der])`; `pem.serialize` ist der Text, den eine
++       Serverkonfiguration oder ein `cat` einer `.crt`-Datei zeigt.
++   entry #verify   ob die Signatur über diesem Zertifikat mit der privaten Hälfte eines öffentlichen Schlüssels erstellt wurde
++       `certificate.verify(issuer)` kodiert das `TBSCertificate` neu und prüft den Bitstring der
++       Signatur mit dem `verify` der Chiffre gegen `issuer`; für ein selbstsigniertes Zertifikat
++       ist der Aussteller sein eigener Schlüssel. Es braucht das `cipher & Signing`-Given und eine
++       `Permit.Processing[Weakness[cipher]]`. Für ein Schema, das einen Hashwert nimmt (RSA,
++       ECDSA), ist das verwendete Hashverfahren der `Signature.Digest` im Geltungsbereich, nicht
++       das, das der Algorithmusbezeichner des Zertifikats nennt, daher müssen beide
++       übereinstimmen; ML-DSA und Ed25519 haben kein Hashverfahren, über das Einigkeit nötig wäre.
++       Ein Zertifikat, das nicht die dreielementige Struktur eines signierten Zertifikats hat, ein
++       manipuliertes oder eines, das von einem anderen Schlüssel signiert wurde, ist `false`.

@@ -961,11 +961,11 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
             . check(_ == false)
 
       suite(m"Manpage tests"):
-        val manual = Manual
+        val manual = Manpages.Manual
           ( version  = v"1.2.3",
             authors  = List(t"Jon Pretty"),
-            examples = List(Manual.Example(t"Run the tool", t"demo --verbose")),
-            seeAlso  = List(Manual.Reference(t"bash")),
+            examples = List(Manpages.Manual.Example(t"Run the tool", t"demo --verbose")),
+            seeAlso  = List(Manpages.Manual.Reference(t"bash")),
             homepage = url"https://soundness.dev/" )
 
         val leafHelp = Help
@@ -1032,7 +1032,8 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
 
         test(m"A hand-written description overrides a discovered status's"):
           val overridden =
-            Manual(exitStatuses = List(Manual.ExitStatus(1, t"could not reach the daemon")))
+            Manpages.Manual
+              ( exitStatuses = List(Manpages.Manual.ExitStatus(1, t"could not reach the daemon")) )
 
           HelpApp.tree.roff(using overridden).serialize
         . assert: page =>
@@ -1041,7 +1042,9 @@ object Tests extends Suite("cli", m"Exoskeleton Tests"):
 
         test(m"A hand-written environment description is attached to a discovered variable"):
           val described =
-            Manual(environment = List(Manual.EnvironmentVariable(t"MYTOOL_HOME", t"the home dir")))
+            Manpages.Manual
+              ( environment =
+                  List(Manpages.Manual.EnvironmentVariable(t"MYTOOL_HOME", t"the home dir")) )
 
           HelpApp.tree.roff(using described).serialize.cut(t"\n")
         . check(_.has(t"the home dir"))

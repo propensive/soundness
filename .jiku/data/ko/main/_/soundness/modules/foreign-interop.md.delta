@@ -1,0 +1,13 @@
+jiku 2 language
+
+@ 0 5 0 05af1fe1bb6b31e90fac7d1719c0cbe2
++ column  정의
++ column  생태계
++ column  방언
++ row  TypeScript 선언  `Typescript`  `Typescript.Dialect`
++ row  C 헤더  `Native`  `CHeader.Dialect`
+
+@ 0 3 0 0fa562f02900bae70529606133a739f6
++ row  WebIDL  `WebIdl`  `WebIdl.Dialect`
++ row  WIT  `Wit`  `Wit.Dialect`
++ row  클래스 파일의 Kotlin `@Metadata`  `Kotlin`  `Kotlin.Dialect`

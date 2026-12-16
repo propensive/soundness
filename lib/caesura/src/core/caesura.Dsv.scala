@@ -201,11 +201,11 @@ object Dsv extends Dsv1:
   // Primitive cell decoders. Unlike the generic `decoder` (which bottoms out in
   // distillate's `abort`ing text decoders), these register an error and continue
   // with a sentinel value (`raise … yet sentinel`), so that when a row is decoded
-  // into a product under a `validate[CellRef]` boundary every malformed cell is
+  // into a product under a `validate[Sheet.Cell]` boundary every malformed cell is
   // accrued rather than the first failure aborting the whole record. An absent
   // cell (short row / missing column) is distinguished from a present-but-
   // unparseable one. The real cell location is carried by the enclosing
-  // `focus(CellRef(…))` in the product derivation, so `Dsv.Error` itself is built
+  // `focus(Sheet.Cell(…))` in the product derivation, so `Dsv.Error` itself is built
   // through the position-free companion `apply`.
   private def decodeCell[value]
     ( dsv: Dsv, expected: Text, sentinel: value )
@@ -493,12 +493,12 @@ object Dsv extends Dsv1:
       // decoder for a type used in more than one field (e.g. two `Person` fields) is deduplicated
       // to a single shared instance, so per-instance mutable state would leak between
       // successive decodes.
-      provide[Foci[CellRef]]:
+      provide[Foci[Sheet.Cell]]:
         // The decode lambda may capture the consumer's `Tactic` (field decoders are
         // tactic-taking givens), with the same lifetime as the instance's given resolution;
         // the fresh (`^`) result honestly admits the capture — no seal.
         DsvProductDecoder[derivation]: (row: Dsv) =>
-          val foci = infer[Foci[CellRef]]
+          val foci = infer[Foci[Sheet.Cell]]
 
           // Positional mode (`columns` Unset): read the field's span starting at `count`.
           // Header mode: locate the field by column name; an absent column hands the field
@@ -530,7 +530,7 @@ object Dsv extends Dsv1:
 
                 if !active then Venture(contextual.decoded(row2))
                 else
-                  focus(CellRef(Prim, label)):
+                  focus(Sheet.Cell(Prim, label)):
                     val before = foci.length
                     val value: field = contextual.decoded(row2)
                     if foci.length > before then Venture.failed else Venture(value)
@@ -557,7 +557,7 @@ object Dsv extends Dsv1:
 
     // `MisplacedQuote` is a parse-phase error; `Absent` and `Unparseable` are
     // decode-phase errors (a cell missing from, or unparseable in, a row being
-    // decoded into a product). The latter accrue through a `Foci[CellRef]`, which
+    // decoded into a product). The latter accrue through a `Foci[Sheet.Cell]`, which
     // carries the real cell location, so they construct via the position-free
     // companion `apply` below.
     enum Reason(val number: Int) extends Clarification derives Discernible:
@@ -566,7 +566,7 @@ object Dsv extends Dsv1:
       case Unparseable(value: Text, expected: Text) extends Reason(3)
 
     // Decode-phase constructor: the offending cell's position is carried by the
-    // accrued `CellRef` focus, not by the `Dsv.Error` itself, so `row`/`column`/
+    // accrued `Sheet.Cell` focus, not by the `Dsv.Error` itself, so `row`/`column`/
     // `offset` are filled with placeholders.
     def apply(format: Dsv.Format, reason: Reason)(using Diagnostics): Dsv.Error =
       Dsv.Error(format, reason, Prim, Prim, 0)
@@ -603,7 +603,7 @@ case class Dsv(data: Array[Text]^{}, columns: Optional[Map[Text, Int]] = Unset) 
   // Capturing evidence: a decoder built from a `Tactic` captures it, which a context bound
   // cannot say.
   def as[cell](using decodable: (cell is Decodable in Dsv)^)
-    ( using Tactic[Dsv.Error], Foci[CellRef] )
+    ( using Tactic[Dsv.Error], Foci[Sheet.Cell] )
   :   cell =
 
     decodable.decoded(this)

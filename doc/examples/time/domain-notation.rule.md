@@ -10,14 +10,14 @@ frame
   code
       import calendars.gregorianCalendar, dateFormats.iso8601DateFormat
 
-      val paydays = Rrule(2024-Jan-1, Frequency.Monthly, count = 3)
+      val paydays = Rrule(2024-Jan-1, Rrule.Frequency.Monthly, count = 3)
 frame
   label On its last Friday
   highlight WeekdayOrdinal(Fri,..-1)  counted back from the end
   code
       import calendars.gregorianCalendar, dateFormats.iso8601DateFormat
 
-      val paydays = Rrule(2024-Jan-1, Frequency.Monthly, count = 3,
+      val paydays = Rrule(2024-Jan-1, Rrule.Frequency.Monthly, count = 3,
           byDay = List(WeekdayOrdinal(Fri, -1)))
 frame
   label As dates
@@ -25,7 +25,7 @@ frame
   code
       import calendars.gregorianCalendar, dateFormats.iso8601DateFormat
 
-      val paydays = Rrule(2024-Jan-1, Frequency.Monthly, count = 3,
+      val paydays = Rrule(2024-Jan-1, Rrule.Frequency.Monthly, count = 3,
           byDay = List(WeekdayOrdinal(Fri, -1)))
 
       val dates: Text = paydays.occurrences.map(_.show).to[List].join(t", ")

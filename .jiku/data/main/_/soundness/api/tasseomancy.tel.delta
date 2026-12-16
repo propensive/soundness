@@ -1,0 +1,4 @@
+jiku 2 release
+
+@ 0 1 0 1804a805c4eacc0d0f5bfba4c7ecd029
++             List(Svg.Circle(corner, (width/2.0).toFloat))

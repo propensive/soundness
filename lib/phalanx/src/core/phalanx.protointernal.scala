@@ -1612,13 +1612,13 @@ object protointernal:
   // no vector kernel can be generated, which is everywhere but a JVM, the backend which
   // adapts has only the sequential one to choose, and the one which is the Vector API is
   // refused.
-  private def dispatch(backend: Expr[SimdBackend])(using Quotes): Dispatch =
+  private def dispatch(backend: Expr[Simd.Backend])(using Quotes): Dispatch =
     val term: Term = strip(backend.untyped)
 
-    if term.tpe <:< Type[SimdBackend.Soundness] then Dispatch.Sequential
-    else if term.tpe <:< Type[SimdBackend.Adaptive]
+    if term.tpe <:< Type[Simd.Backend.Soundness] then Dispatch.Sequential
+    else if term.tpe <:< Type[Simd.Backend.Adaptive]
     then if Vectors.generated then Dispatch.Adaptive else Dispatch.Sequential
-    else if term.tpe <:< Type[SimdBackend.JdkIncubatorVector] then
+    else if term.tpe <:< Type[Simd.Backend.JdkIncubatorVector] then
       if Vectors.generated then Dispatch.Vector else
         val message =
           m"""
@@ -1688,7 +1688,7 @@ object protointernal:
           else '{if Engine.packing && $length >= 16 then $vectors else ${kernel(false)}}
         else '{if Engine.vectorized && $length >= 16 then $vectors else ${kernel(false)}}
 
-  def loop(marker: Expr[Any], backend: Expr[SimdBackend]): Macro[Any] =
+  def loop(marker: Expr[Any], backend: Expr[Simd.Backend]): Macro[Any] =
     val found: Plan = plan(strip(marker.untyped), false, dispatch(backend))
 
     // The type of what the loop gives, if its elements are of a type.
@@ -1737,7 +1737,7 @@ object protointernal:
   // The loop is an `internal.Loop`, a class of its own, which is given the arrays of each step
   // and so holds none: the vector one where the Vector API was found, which is the only case
   // in which its class is loaded, and otherwise the sequential one.
-  def duct(lambda: Expr[Any], backend: Expr[SimdBackend]): Macro[Any] =
+  def duct(lambda: Expr[Any], backend: Expr[Simd.Backend]): Macro[Any] =
     val found: Plan = plan(strip(lambda.untyped), true, dispatch(backend))
 
     def loop(vector: Boolean): Expr[phalanx.internal.Loop] =

@@ -1,0 +1,67 @@
+jiku 2 language
+
+@ 0 3 0 144b552fe0e7981b02f7449a8b4705ff
++     - `revolution.core` — `Manifest`、その `Manifest.Encodable` と `Manifest.Decodable` 型クラス、そして `manifestAttributes` パッケージ。
++     - `revolution.semver` — `Semver`、`Compatibility`、そして `v"…"` 補間子。
+
+% 0 2 0 1041ce2196b935d01673f5acd19743f7
+
+% 0 2 0 08ac1bd720753a770e2d69ee31655aeb
+
+@ 0 10 0 053a3f876309f7ea01595812e910913c
++     entry #key   マニフェストに現れるとおりの、属性の名前
++     entry #parse   `Manifest.Decodable` を通じて、テキストをこの属性の値としてデコードする
++         `MainClass.parse(t"com.example.Main")` は `Fqcn` である。
++         値の型に対する `Manifest.Decodable` インスタンスと、それが必要とするもの（`Fqcn` なら `Tactic[Fqcn.Error]`）を必要とする。
++     entry #apply   この属性の型の値に対するマニフェストのエントリーを作る
++         `MainClass(fqcn"com.example.Main")` は `Manifest.Entry` である。値の型は属性の二つ目の型パラメーターである。
++         `ManifestVersion` のように値が `Unit` である属性は、何にも適用しない。`ManifestVersion()` と書く。
++   entry .Entry   キーとエンコードされたテキストとしての、マニフェストの一つの属性
+
+@ 0 9 0 1d7444a4ea0f27bd00b205e86f66b62f
++         `MainClass(fqcn"com.example.Main")` のように `Manifest.Attribute#apply` によって作られ、`Manifest(entries*)` で集められるか、`+` で追加される。
++     entry #key     属性の名前
++     entry #value   テキストとしてエンコードされた、属性の値
++   entry #entries   すべての属性の名前とテキストのマップ
++   entry #apply   属性の値をその型にデコードしたもの。マニフェストにその属性がなければ `Unset`
++       `manifest(MainClass)` は `Optional[Fqcn]` である。
++       値の型に対する `Manifest.Decodable` インスタンスを必要とする。
++   entry #serialize   形式が要求するとおりに折り返された、`MANIFEST.MF` ファイルのバイトとしてのマニフェスト
+
+@ 0 4 0 0efffa75817a9c0a120373c98b372266
++   entry .Encodable   マニフェストの属性の値をテキストとして書くための、属性の名前をキーとする型クラス
++     detail
++         インスタンスは `"Main-Class" is Manifest.Encodable of Fqcn` と書く。`Self` はリテラル型としての属性の名前で、`Topic` はその値の型である。
+
+@ 0 12 0 0d6a324634f17ef1113e912cc78de703
++         コンパニオンには、すべての属性の名前に対して、`Text`、`Fqcn`、`Semver`、`Boolean`、`List[Text]` の各型のインスタンスがあり、
++         `Manifest-Version` だけに対するインスタンス（`Unit`、常に `1.0` と書かれる）が一つある。
++         これらは `manifestAttributes` のすべての属性をカバーする。
++     refer revolution.Manifest.Attribute
++     refer revolution.Manifest.Decodable
++     entry .manifestVersion   `Manifest-Version` を書く。常に `1.0` となる
++     entry .text   値がテキストである属性を書く
++     entry .fqcn   値が `Fqcn` である属性を書く
++     entry .texts   値がテキストのリストである属性を、要素の間に空白を入れて書く
++     entry .semver   値が `Semver` である属性を、その SemVer のテキストとして書く
++     entry .boolean   値が `Boolean` である属性を、`true` または `false` として書く
++     entry #encode   値を属性のテキストとして書く
+
+@ 0 4 0 0dc4e445e51015df1a9435cedfaa6e5e
++   entry .Decodable   マニフェストの属性のテキストを型付きの値として読むための、属性の名前をキーとする型クラス
++     detail
++         インスタンスは `"Main-Class" is Manifest.Decodable of Fqcn` と書く。`Self` はリテラル型としての属性の名前で、`Topic` はそのテキストのデコード先の型である。
+
+@ 0 12 0 01316baed792374e0aab94449d772210
++         コンパニオンには、すべての属性の名前に対して、`Text`、`Fqcn`（`Tactic[Fqcn.Error]` を必要とする）、
++         `Semver`（`Tactic[Semver.Error]` を必要とする）、`Boolean`、`List[Text]` の各型のインスタンスがある。
++         `Manifest-Version` にはインスタンスがないので、`Manifest#apply` を通じてそれを読むコードはコンパイルされない。
++         それでも `Manifest#entries` はそのテキストを保持している。
++     refer revolution.Manifest.Attribute
++     refer revolution.Manifest.Encodable
++     entry .text   値がテキストである属性を読む
++     entry .fqcn   属性を `Fqcn` として読む。有効なクラス名でなければ `Fqcn.Error` を発生させる
++     entry .semver   属性を `Semver` として読む。セマンティックバージョンでなければ `Semver.Error` を発生させる
++     entry .boolean   属性を `Boolean` として読む。大文字小文字を問わず `true` なら真、それ以外は偽である
++     entry .texts   属性を、空白で分割したテキストのリストとして読む
++     entry #decoded   属性のテキストをその値にデコードする

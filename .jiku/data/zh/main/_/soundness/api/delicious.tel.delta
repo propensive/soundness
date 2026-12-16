@@ -1,0 +1,86 @@
+jiku 2 language
+
+% 1 1 0 1fd4e29740a6581e1cc3a4047f3c615e
+
+@ 0 9 0 1783d888d4ef82d20077da757dee58fe
++     - `delicious.core`——`Markup`、`SemanticMessage`、`Placeholder`、`Placeholder.Kind` 和 `Rendition`：纯粹的解析，只依赖文本，在每个平台上都可用。
++     - `delicious.scala`——`Reifier` 和 `render` 扩展方法，它们嵌入 Scala 编译器来反序列化 TASTy，因此仅适用于 JVM。
++     - `delicious.ansi`——`teletype` 扩展方法，用 harlequin 的语法高亮渲染消息；仅适用于 JVM。
++     - `delicious.compiler`——基于一个编译器内部构造器的 `Shim`，该构造器在 Scala 3.9 和 3.10 两个版本流之间有所不同；不供直接使用。
+
+% 0 1 0 040f3a239ea175d9021499bfdf9d68c3
+
+% 0 1 0 18594cac9c88e14b0fbe9f04fde23331
+
+@ 0 19 0 154c849d664811f513ae63a2abda3102
++   entry .Prefix   占位符哨兵值的保留前缀 `⟨scala-diag:`
++       恰好以它开头的真实字符串字面量类型会被编译器以 `esc:` 形式转义，`escaped` 可将其读回。
++   entry .text   某个占位符编号的哨兵值文本：`⟨scala-diag:N⟩`
++   entry .reference   如果文本是哨兵值引用，则为占位符编号
++       对于其他任何文本（包括转义的字面量）为 `Unset`。
++   entry .escaped   如果文本是转义的真实字符串字面量，则为原始字面量
++       `⟨scala-diag:esc:…⟩` 返回 `…`。
++   entry .decode   由六个以 `|` 分隔的字段构成的占位符，或 `Unset`
++       这些字段依次是编号、种类、名称、元数、定义位置（可以为空）和打印的文本，每个字段在原本会包含 `|` 时经过百分号编码。
++       编号不是数字，或者字段过少或过多时，得到 `Unset`；未知的种类保留为 `Placeholder.Kind.Other`。
++   entry #id   占位符的编号，即哨兵值所引用的编号
++   entry #kind   被替换的东西：局部类型或项、错误、类型变量或 skolem
++   entry #name   被替换的东西的名称
++   entry #arity   被替换的东西的类型参数个数
++   entry #definedAt   编译器所记录的定义位置，或 `Unset`
++   entry #printed   编译器为其打印的文本，渲染时用来代替它
+
+@ 0 3 0 080cb1e49d7c118a0e445511de2c583e
++   entry .Kind   占位符所替换的东西的种类
++     detail
++         `Placeholder.Kind(text)` 根据线上名称读取种类：
+
+@ 0 12 0 0631e5f58ba7336616d88439dacf0e90
++         ```tabular
++         column  分支
++         column  线上名称
++         column  所替换的内容
++         row  `LocalType`  `local-type`  编译中的局部类型定义
++         row  `LocalTerm`  `local-term`  编译中的局部项定义
++         row  `Error`  `error`  错误类型
++         row  `Typevar`  `typevar`  未实例化的类型变量
++         row  `Skolem`  `skolem`  skolem
++         row  `Other(kind)`  其他任何名称  本库不认识的种类，保留编译器的文本
++         ```
++     entry .apply   根据线上名称得到的种类，未知名称保留为 `Other`
+
+% 0 1 0 0ebb1a1174b102f219fdf694eb81b501
+
+@ 0 3 0 033ff23eb15f81fe118ad37fd409ce24
++       具体化器是一个需要保留的值，而不是每条消息新建一个：它的上下文只加载一次类路径的符号表。
++       `render` 和 `teletype` 都接受一个具体化器，`#imports` 则构建渲染时用于缩写的 `Syntax.Imports`。
++       位于 `delicious.scala` 中。
+
+% 0 2 0 01467ec9db84937c036f980621d92cfb
+
+@ 0 10 0 034d83c47f6019c118539171123e9940
++   entry #imports   用于针对此类路径进行渲染的 `Syntax.Imports`，其中的 `export` 已被解析
++       `reifier.imports(designators, direct)` 是在具体化器上下文中执行的 `Syntax.Imports.resolve`：得到一个 `Syntax.Imports`，其通配符作用域是 `designators`，直接导入的名称是 `direct`，并扩展了 `designators` 中每一个所声明的每个 `export` 别名的目标（类型和伴生对象）。
++       正因如此，通过通配符导入的前导部分访问到的类型——`import soundness.*` 下的 `jacinta.Json`——会以其叶名称 `Json` 渲染，与用户的写法一致，而手工构建的 `Syntax.Imports` 会将其渲染为限定名称。
++       没有声明任何导出或无法解析的作用域不会增加任何内容，也不会抛出异常。
++       两个集合都是标准库的 `scala.collection.immutable.Set[Syntax.Designator]`，与 `Syntax.Imports` 自身持有它们的方式相同。
+
+% 0 3 0 1333f330ad51e11c0b4aab8ce02059b4
+
+@ 0 8 0 0c53a056c52b50391ac05e74d172a0be
++ entry .render   作为文本的语义消息，其中每个类型都经 stenography 重新渲染
++     `SemanticMessage` 上的扩展方法，位于 `delicious.scala` 中：`message.render(reifier)(using Syntax.Imports)` 连接消息的各个节点，将每个 `Markup.Typed` 节点渲染为 `reifier.syntax(node)` 的 `Syntax#text`——按作用域中的 `Syntax.Imports` 缩写，因此在导入 `scala.*` 时 `List[Int]` 读作 `List[Int]`，在 `Syntax.Imports.empty` 下则读作 `scala.collection.immutable.List[scala.Int]`——并将其他每个节点渲染为其可见文本。
++     无法具体化的类型会回退到编译器打印的文本，因此结果永远不会比 `SemanticMessage#plain` 差。
+
+% 0 1 0 19aca85d9069c66d0e3fd18c7a0ef55e
+
+% 0 1 0 0352cae5b6e968b11237b360ea570d5b
+
+@ 0 10 0 0883a4a87972fac81cac8e446b89ce11
++ entry .teletype   作为带样式终端文本的语义消息，其中代码和类型都经过语法高亮
++     `SemanticMessage` 上的扩展方法，位于 `delicious.ansi` 中，以 `delicious.teletype(message)(reifier)` 调用——它没有导出到总括包，因为在那里 `teletype` 是 escapade 的 `Teletypeable` 渲染。
++     它需要作用域中有 `Syntax.Imports`、`ScalaSyntaxPalette` 和 `Highlight`（经过词法分析的 `Highlight.default` 无需导入即可找到）。
++     每个 `Markup.Code` 节点都由 harlequin 作为 Scala 项进行高亮，每个 `Markup.Typed` 节点都通过 `Reifier` 具体化、针对 `Syntax.Imports` 渲染，并在类型位置上高亮；无法具体化的类型则改为根据编译器打印的文本高亮。
++     编译器自己放入文本的任何 ANSI 样式都会先被去除，因此高亮是从头开始的。
+
+% 1 1 0 0bd0d87dd714da6113726634e3a3e6b9

@@ -1,0 +1,477 @@
+jiku 2 language
+
+@ 0 8 0 0382e54d3075c30d0accd7bd2cdb20dd
++     _Octogenarian_ menjalankan [Git](https://git-scm.com/) dari Scala sebagai operasi bertipe
++     pada sebuah handle repositori, alih-alih sebagai string perintah yang dirakit dengan tangan
++     dan output teks yang diurai sesudahnya. Branch (`Git.Branch`), tag (`Git.Tag`), dan hash
++     commit (`Git.Hash`) adalah tipe-tipe yang berbeda, sehingga operasi yang mengharapkan branch
++     tidak menerima tag; hasil dikembalikan sebagai nilai (`Git.Commit`, `Git.Delta`, `Git.Head`,
++     `Git.Merge.Outcome`), bukan sebagai teks yang harus diurai ulang; kegagalan berupa
++     `Git.Error` dengan `Git.Error.Reason` bernomor; dan API ini jujur tentang satu hal yang wajib
++     dijujuri setiap pustaka Git: repositori berada di disk, dan proses lain menulisnya.
+
+@ 0 11 0 1a44d05eb962f40c1eadce6f1c7a1dc7
++     - `octogenarian.core` — model (`Git` dan segala yang bersarang di dalamnya, +       `Git.Delta`, `Git.Hunk`, `Git.Patch`, `Git.Remote`, `Git.Reflog.Entry`, `Notes`, dan
++       `NoteRef`), handle `Git.Repo` dan `Git.Worktree`, serta typeclass `Git.Backend` yang
++       dijalankan keduanya. Tidak ada proses yang dijalankan di sini, sehingga konsumen backend
++       native tidak pernah mengompilasi guillotine. JVM dan Scala Native; di Scala Native, yang
++       javalib-nya tidak memiliki `java.time`, commit baru dibubuhi waktu dalam UTC.
++     - `octogenarian.cli` — `Commandline`, backend yang menjalankan `git`, sebagai
++       `gitBackends.commandlineGit`; `gitCommands.searchpathGitCommand`; dan `Gpg`.
++     - `octogenarian.native` — `Native`, backend yang membaca dan menulis berkas repositori
++       sendiri, sebagai `gitBackends.soundnessGit`; `Transport` dan `Peer`, kedua ujung protokol
++       transmisi; `SshAddress`.
++     - `octogenarian.http` — `SmartHttp`, repositori remote melalui smart HTTP(S), sebagai
+
+% 0 1 0 15be02d793dc8c3615df6ea10d10993f
+
+% 0 1 0 18a12ffad16d38de00f9c316df098b3b
+
+@ 0 8 0 0a668839d888db640f12a9f1f8e417cc
++         `Git.Identity` dengan `Git.Timestamp`, sebagaimana dibawa oleh `Git.Commit#author`,
++         `Git.Commit#committer`, dan `Git.Tag.Annotation#tagger`. Jangan dikacaukan dengan tanda
++         tangan kriptografis, yang merupakan urusan `Git.Signer`.
++     entry .parse   signature dari baris header, `Hamlet <hamlet@example.com> 1700000000 +0100`, atau `Unset`
++     entry #identity   siapa
++     entry #timestamp   kapan
++     entry #text   baris sebagaimana ditulis git: `name <email> seconds offset`
++   entry .Object   objek git sebagaimana dibaca dari basis data: blob, tree, commit, atau tag
+
+@ 0 13 0 0d513c20292421011de8a43ec08a0635
++         `.Outcome` adalah `FastForwarded(head)` ketika branch cukup dimajukan, `Merged(head)`
++         ketika commit merge dibuat, `UpToDate` ketika tidak ada yang perlu dilakukan, atau
++         `Stopped(operation)` saat terjadi konflik, yang bukan galat: selesaikan path-path itu,
++         tambahkan, lalu `continue()`.
++     entry .Outcome   `FastForwarded(head)`, `Merged(head)`, `UpToDate`, atau `Stopped(operation)`
++   entry .Rebase   opsi-opsi yang diterima rebase
++     entry .Option   `Autosquash`, `KeepEmpty`, `NoRenames`, `Signoff`, atau `Autostash`
++   entry .Pull   cara pull mengintegrasikan apa yang diambilnya
++     entry .Mode   `Merge`, `Rebase`, atau `FastForwardOnly`
++         `Merge` me-merge `FETCH_HEAD` seperti yang akan dilakukan `Git.FastForward.Auto`;
++         `FastForwardOnly` menolak apa pun selain fast-forward; `Rebase` me-rebase branch ke
++         atasnya, dan melaporkan rebase yang selesai sebagai `Merged`.
++   entry .Push   kebijakan force sebuah push, dan apa yang terjadi pada setiap ref
+
+@ 0 90 0 096c11d0e225774f08f6e782f7012c50
++           `Unconditional` menimpa apa pun yang dipegang ref; `Absent` mensyaratkan ref tidak ada
++           (begitulah branch atau tag dibuat); `Exactly(hash)` mensyaratkannya memegang hash
++           tersebut. `.apply` mengangkat `Optional[Git.Hash]` — nilai dari pembacaan `Stale` —
++           menjadi `Absent` atau `Exactly`, yang merupakan cara setiap compare-and-swap ditulis.
++           Ia berupa enum, bukan `Optional[Optional[Git.Hash]]`, yang akan runtuh.
++       entry .apply   `Absent` untuk `Unset`, selain itu `Exactly(hash)`
++       entry #expected   hash yang disyaratkan, atau `Unset`
++     entry .Target   isi sebuah ref: `Direct(hash)` atau `Symbolic(ref)`
++     entry .StatusLine   satu baris status dengan path-nya sebagai teks, sebelum diberi tipe sesuai plane milik handle
++       entry #index   keadaan indeks relatif terhadap HEAD, jika berubah
++       entry #worktree   keadaan berkas kerja relatif terhadap indeks, jika berubah
++       entry #path   path, relatif terhadap pohon kerja
++       entry #origin   asal path yang diganti nama atau disalin
++     entry .NoteEdit   satu suntingan pada pohon notes: `Add`, `Append`, `Remove` atau `Copy`
++         Apa yang diterapkan `#editNotes`: `Add(target, body, force)`, `Append(target, body)`,
++         `Remove(target, ignoreMissing)` atau `Copy(source, target, force)`.
++     entry .WorktreeEntry   satu worktree tertaut sebagaimana didaftar backend; `Git.Worktree.Entry` adalah bentuk milik handle
++       entry #path   akar worktree
++       entry #head   commit yang di-checkout, jika ada
++       entry #branch   branch yang di-checkout, jika terpasang
++       entry #bare   apakah entri ini adalah repositori bare itu sendiri
++       entry #locked   alasan penguncian, jika worktree terkunci
++       entry #prunable   mengapa worktree dapat di-prune, jika memang dapat
++     entry #locate   lokasi repositori yang memuat sebuah path, atau `Unset` jika tidak ada
++     entry #init   membuat repositori pada sebuah path, dengan branch awal, bare atau tidak
++     entry #clone   meng-clone sumber (path atau URL) ke sebuah path, dengan melapor melalui activity
++     entry #head   posisi HEAD dalam sebuah direktori git
++     entry #readRef   isi sebuah ref, langsung atau simbolis, atau `Unset` jika ref itu tidak ada
++     entry #listRefs   setiap ref di bawah suatu prefiks beserta hash-nya
++     entry #peel   commit yang pada akhirnya disebut oleh objek tag
++     entry #updateRef   memindahkan atau menghapus ref, dengan syarat sebuah `Expectation`, beserta pesan reflog
++         Compare-and-swap yang menjadi landasan setiap operasi pemindah ref: memunculkan `Moved`
++         bila ref tidak memegang apa yang diharapkan, dan `Locked` bila proses lain memegang
++         kuncinya.
++     entry #updateSymbolicRef   mengarahkan ref simbolis seperti `HEAD` ke ref lain
++     entry #resolve   hash yang disebut oleh ekspresi revisi, atau `Unset`
++     entry #revList   commit yang terjangkau dari sebuah revisi, terbaru lebih dulu, opsional dibatasi, dibatasi jumlahnya, atau disaring menurut path
++     entry #reflog   reflog sebuah ref, atau milik `HEAD`
++     entry #mergeBase   leluhur bersama terbaik dari dua commit, jika ada
++     entry #isAncestor   apakah satu commit terjangkau dari commit lain
++     entry #readObject   jenis dan isi mentah sebuah objek, atau `Unset`
++     entry #readObjects   hash, jenis, dan isi beberapa objek sekaligus
++     entry #writeObject   menyimpan isi mentah sebagai objek dari suatu jenis, dengan mengembalikan hash-nya
++     entry #diffTree   perbedaan berkas antara dua pohon
++     entry #status   keadaan indeks dan berkas kerja, sebagai baris status
++     entry #add   men-stage path, atau semuanya dengan `all`
++     entry #remove   menghapus path dari indeks, dan dari pohon kerja kecuali `cached`
++     entry #move   mengganti nama path di indeks dan pohon kerja
++     entry #restore   memulihkan path di indeks atau pohon kerja dari sebuah sumber
++     entry #clean   menghapus berkas yang tidak dilacak, dengan mengembalikan path yang dihapus
++     entry #writeTree   menulis indeks sebagai objek pohon, dengan mengembalikan hash-nya
++     entry #readTree   menyelaraskan indeks (dan, untuk `Hard`, berkas kerja) dengan HEAD, sebagaimana ditentukan `Git.Reset.Mode`
++     entry #diffWorktree   berkas kerja atau indeks terhadap HEAD atau sebuah revisi
++     entry #tracked   setiap path yang dilacak indeks
++     entry #conflicts   setiap path yang berkonflik
++     entry #checkout   melakukan checkout sebuah revisi, dengan melepaskan HEAD
++     entry #switch   beralih ke sebuah branch, membuatnya lebih dulu jika diminta
++     entry #merge   me-merge sebuah revisi ke HEAD di bawah kebijakan fast-forward
++     entry #cherryPick   menerapkan commit ke atas HEAD
++     entry #revert   menerapkan kebalikan dari commit ke atas HEAD
++     entry #rebase   me-rebase HEAD ke atas sebuah revisi, dengan opsi
++     entry #sequence   melanjutkan, melewati, membatalkan, atau mengakhiri operasi yang sedang berlangsung
++     entry #operation   operasi yang sedang berlangsung, jika ada
++     entry #stash   menyimpan keadaan yang belum di-commit sebagai entri stash, dengan mengembalikan commit-nya, atau `Unset` jika tidak ada apa-apa
++     entry #stashes   entri-entri stash, terbaru lebih dulu
++     entry #applyStash   menerapkan entri stash, juga memulihkan indeks jika diminta, dan membuangnya jika diminta
++     entry #dropStash   menghapus entri stash
++     entry #readNote   note pada sebuah target dalam ref notes, jika ada
++     entry #listNotes   setiap note dalam ref notes, sebagai pasangan blob note dan target
++     entry #editNotes   membuat commit notes baru dari commit dasar dan sebuah suntingan, tanpa ref
++         Handle kemudian memindahkan ref notes kepadanya melalui compare-and-swap, yang mencegah
++         dua penulis saling menimpa note satu sama lain.
++     entry #configRead   setiap kunci dan nilai dari suatu sumber konfigurasi
++     entry #configWrite   menyetel sebuah kunci, atau menambahkan nilai kepadanya
++     entry #configUnset   menghapus nilai sebuah kunci, atau semuanya
++     entry #remoteRefs   setiap ref yang diiklankan remote, beserta hash-nya
++     entry #fetch   mengambil refspec dari remote, dengan mengembalikan ref yang diperbarui
++     entry #push   melakukan push refspec ke remote di bawah kebijakan force, dengan mengembalikan hasil untuk setiap ref
++     entry #worktrees   setiap worktree tertaut
++     entry #addWorktree   menambahkan worktree tertaut pada sebuah path, di-checkout pada sebuah revisi
++     entry #removeWorktree   menghapus worktree tertaut
++     entry #lockWorktree   mengunci worktree tertaut, dengan sebuah alasan
++     entry #unlockWorktree   membuka kunci worktree tertaut
++     entry #moveWorktree   memindahkan worktree tertaut ke path lain
++     entry #pruneWorktrees   menghapus catatan worktree yang direktorinya sudah hilang, dengan mengembalikan path-nya
++   entry .OpenFlag   flag yang dapat diterima sebuah pembukaan: `Await`
++       `Await` menunggu handle eksklusif yang berbenturan dalam JVM ini ditutup, alih-alih
++       langsung gagal dengan `Busy`. Diberikan sebagai
++       `path.open[Git.Repo](Exclusive & Write, Git.OpenFlag.Await)`. Eksklusivitas hanya
++       diatur di antara handle dalam JVM ini, melalui register yang sama dengan handle
++       direktori milik galilei; proses lain tidak pernah ditunggu.
++   entry .Repo   bentuk yang digunakan sebuah path saat dibuka sebagai repositori: basis data objek dan ref-nya, dengan meminjamkan `Handle`
+
+@ 0 22 0 01546de3a4a8494f02a8240907fd782d
++           Field milik handle itu sendiri menunjukkan letak repositori: `#gitDir`, `#commonDir`,
++           `#worktree`, dan `#atoms` dari mode yang digunakan untuk membukanya.
++       entry .head   letak HEAD, sebagai `Stale[Git.Head]`
++           Pembacaan yang menjadi syarat setiap penulisan yang memindahkan HEAD pada worktree.
++       entry .ref   hash yang dimuat sebuah ref, dengan mengikuti ref simbolik, sebagai `Stale[Optional[Git.Hash]]`
++           `Unset` untuk ref yang tidak ada. Pembacaan atas `Git.Refs.defaultNotes` adalah syarat
++           bagi penulisan notes.
++       entry .refs   setiap ref di bawah sebuah prefiks (atau semuanya) beserta hash-nya, sebagai map `Stale`
++           Nama yang bukan ref yang sepenuhnya terkualifikasi (`HEAD`) dibuang.
++       entry .symbolicRef   apa yang ditunjuk oleh ref simbolik seperti `HEAD`, sebagai teks, atau `Unset` jika ref tersebut tidak simbolik
++       entry .resolve   hash yang ditunjuk oleh sebuah revisi, atau `Unset` jika git tidak dapat me-resolve-nya
++           Menerima `Git.Revision` apa pun: branch, tag, hash, `Git.Ref`, atau ekspresi seperti
++           `Git.Revision.head(2)`. Revisi yang tidak dikenal menghasilkan `Unset`, bukan galat.
++       entry .branches   setiap branch beserta ujungnya, sebagai map `Stale`
++       entry .tags   setiap tag beserta commit yang ditunjuknya, setelah dikupas (peeled), sebagai map `Stale`
++           Tag beranotasi dikupas hingga commit yang ditunjuk oleh objek tag-nya; `.tag` membaca
++           `Git.Tag.Target` yang belum dikupas.
++       entry .tag   apa yang ditunjuk sebuah tag, ringan atau beranotasi, atau `Unset` jika tag tersebut tidak ada
++       entry .log   commit-commit yang terjangkau dari sebuah revisi, terbaru terlebih dahulu, sebagai `Stale[List[Git.Commit]]`
++           Dari `HEAD` kecuali `from` diberikan; paling banyak `limit` commit; hanya commit yang
++           menyentuh `paths` jika ada yang disebutkan. Branch yang belum lahir (unborn) tidak
++           memiliki riwayat dan menghasilkan `Nil`; titik awal lain yang tidak dapat di-resolve
++           memunculkan `NoSuchRef`.
+
+@ 0 68 0 1274d8ca80f445ee00df89bde5a7042d
++       entry .revList   hash yang terjangkau dari sebuah revisi, terbaru lebih dulu, opsional berhenti di `until`, sebagai list `Stale`
++       entry .reflog   riwayat lokal tempat sebuah ref pernah menunjuk, terbaru lebih dulu, sebagai `Stale[List[Git.Reflog.Entry]]`
++           Milik `HEAD` kecuali `ref` diberikan: catatan yang membuat reset yang keliru dapat
++           dipulihkan.
++       entry .mergeBase   leluhur bersama terbaik dari dua commit, atau `Unset` jika keduanya tidak berbagi leluhur
++       entry .isAncestor   apakah satu commit terjangkau dari commit lain
++       entry .exists   apakah objek dengan suatu hash ada di basis data
++       entry .show   objek apa pun menurut hash-nya, sebagai `Git.Object`; memunculkan `NoSuchObject` jika tidak ada
++       entry .commitAt   commit dengan suatu hash, sebagai `Git.Commit`; memunculkan `NoSuchObject` untuk objek lain
++           Dinamai `commitAt`, bukan `commit`, karena `commit` adalah kata kerja tulis milik
++           worktree dan handle yang digerbangi hak akses tidak dapat di-overload.
++       entry .treeAt   entri pohon dengan suatu hash; memunculkan `NoSuchObject` untuk objek lain
++       entry .blobAt   isi blob dengan suatu hash, sebagai `Data`; memunculkan `NoSuchObject` untuk objek lain
++       entry .annotationAt   objek tag beranotasi dengan suatu hash; memunculkan `NoSuchObject` untuk objek lain
++       entry .verifyCommit   memeriksa tanda tangan sebuah commit dengan `Git.Verifier` dalam cakupan
++           `Unknown("the commit is not signed")` untuk commit yang tidak ditandatangani;
++           `Good(signer)` atau `Bad(detail)` selain itu. Memerlukan given `Git.Verifier`, seperti
++           `SshKeygen.Verifier(allowedSigners)` atau `Gpg.Verifier()`.
++       entry .verifyTag   memeriksa tanda tangan sebuah tag dengan `Git.Verifier` dalam cakupan, sebagai `Stale[Git.Verification]`
++           `Stale`, karena nama tag adalah sebuah ref. `Unknown` untuk tag lightweight atau
++           anotasi yang tidak ditandatangani.
++       entry .config   meminjamkan konfigurasi milik repositori itu sendiri ke sebuah blok, hanya-baca
++           `repo.config { config ?=> config.get[Text](key).value }`. Konfigurasi global dan
++           system dibuka pada berkasnya masing-masing: dengan `gitconfig: Path on Linux` sebagai
++           berkas milik pengguna sendiri, `gitconfig.open[Git.Config](Read) { config ?=> … }`.
++       entry .effectiveConfig   meminjamkan setiap cakupan yang akan dirujuk git untuk repositori ini, hanya-baca
++           Konfigurasi system, global, local, dan worktree bersama-sama, dengan setelan terakhir
++           yang menang, sebagaimana git membacanya. Tidak dapat ditulis.
++       entry .note   note yang dilampirkan pada sebuah commit dalam ref notes, sebagai `Stale[Optional[Text]]`
++           Dalam `Git.Refs.defaultNotes` (`refs/notes/commits`) kecuali `ref` diberikan; `Unset`
++           bila tidak ada note.
++       entry .notes   setiap note dalam ref notes, sebagai map `Stale` dari commit yang dianotasi ke blob note
++       entry .remotes   setiap remote, dibaca dari konfigurasi repositori, sebagai `Stale[List[Remote]]`
++       entry .remote   satu remote menurut namanya, sebagai `Stale[Optional[Remote]]`
++       entry .remoteRefs   setiap ref yang diiklankan remote, beserta hash-nya, sebagai map `Stale`
++           Memerlukan `Internet`. Pembacaan-pembacaan inilah yang dibawa `Git.Push.Force.Lease`.
++       entry .upstream   remote dan branch yang dilacak sebuah branch, jika dikonfigurasi, sebagai pasangan `Stale`
++       entry .worktrees   setiap worktree tertaut, sebagai `Stale[List[Git.Worktree.Entry]]`
++           Setiap entri adalah pembacaan yang diterima oleh penulisan worktree (`.removeWorktree`,
++           `.lockWorktree`, `.unlockWorktree`, `.moveWorktree`).
++       entry .operation   merge, rebase, cherry-pick, revert, atau bisection yang sedang berlangsung, jika ada, sebagai `Stale`
++       entry .updateRef   memindahkan atau menghapus ref, dengan syarat pembacaan `Stale` atasnya
++           `updateRef(ref, to, from, message)`: menyetel `ref` ke `to` (atau menghapusnya, untuk
++           `Unset`) jika ia masih memegang `from.value`, dan memunculkan `Moved` jika tidak;
++           `message` adalah baris reflog-nya. Memerlukan `Grant.Write`.
++       entry .forceRef   memindahkan atau menghapus ref tanpa syarat, menimpa apa pun yang dipegangnya
++       entry .updateSymbolicRef   mengarahkan ref simbolis seperti `HEAD` ke sebuah `Git.Ref`
++       entry .writeObject   menyimpan isi mentah sebagai objek dari suatu jenis, dengan mengembalikan hash-nya
++       entry .makeBranch   membuat branch pada sebuah commit, tanpa melakukan checkout; memunculkan `Moved` jika sudah ada
++           Pembuatan bersyarat pada ketiadaan branch tersebut, sehingga tidak ada pembacaan yang
++           diterima. Untuk membuat dan melakukan checkout dalam satu langkah, gunakan
++           `switch(branch, head, create = true)` pada worktree.
++       entry .deleteBranch   menghapus branch, dengan syarat pembacaan atas ujungnya; menolak branch yang belum di-merge kecuali dipaksa
++           Memunculkan `Unmerged(branch, tip)` jika ujungnya bukan leluhur HEAD dan `force`
++           bernilai false, dan `Moved` jika branch itu tidak lagi memegang `at.value`.
++       entry .renameBranch   mengganti nama branch, dengan syarat pembacaan atas ujungnya; HEAD ikut jika ia terpasang
++       entry .makeTag   membuat tag lightweight pada sebuah commit; memunculkan `Moved` jika sudah ada
++       entry .annotatedTag   menulis objek tag beranotasi dengan sebuah pesan, opsional ditandatangani, dan mengembalikan hash-nya
++           `annotatedTag(tag, at, message, tagger, signer)`: tagger-nya adalah identitas yang
++           terkonfigurasi kecuali diberikan, dengan cap waktu saat ini; `Git.Signer` menambahkan
++           tanda tangan armored, yang diterima oleh `git tag -v`. Ref tag dibuat dengan syarat
++           ketiadaannya.
++       entry .deleteTag   menghapus tag, dengan syarat pembacaan atas objeknya (beranotasi atau tidak, sebagaimana dilaporkan `tags()`)
++       entry .configure   meminjamkan konfigurasi milik repositori itu sendiri ke sebuah blok, untuk dibaca dan ditulis
++           `repo.configure { config ?=> config.set(key, value) }`. Memerlukan `Grant.Write`.
++       entry .addNote   melampirkan note pada sebuah commit, dengan syarat pembacaan atas ref notes; mengembalikan commit notes
++           `addNote(target, body, from, ref, force)`: `from` adalah `repo.ref(ref)`, pembacaan
++           atas ref notes (`Git.Refs.defaultNotes` kecuali `ref` diberikan). Memunculkan
++           `NoteExists` jika note sudah dilampirkan dan `force` bernilai false, dan `Moved` jika
++           ref notes telah berpindah sejak `from` dibaca — begitulah atestasi build dan metadata
++           di luar jalur lainnya ikut berpindah bersama repositori tanpa satu penulis menimpa
++           penulis lain.
+
+@ 0 67 0 001847833ee7f4f11e7f30f133370fb4
++           Konflik bukanlah galat: `merge`, `cherryPick`, `revert`, `rebase`, dan penerapan stash
++           mengembalikan hasil `Stopped(operation)` yang menyebutkan path yang berkonflik; setelah
++           path-path itu diselesaikan dan ditambahkan, `continue()` menyelesaikan operasi.
++       entry .status   keadaan setiap path yang berubah, sebagai `Stale[List[Git.PathStatus[worktree.Plane]]]`
++           Berkas yang tidak dilacak disertakan kecuali `untracked = false`; berkas yang diabaikan
++           hanya disertakan dengan `ignored = true`.
++       entry .diff   berkas kerja terhadap indeks, sebagai `Stale[List[Delta]]`
++       entry .diffStaged   indeks terhadap HEAD, sebagai `Stale[List[Delta]]`
++       entry .diffAgainst   berkas kerja terhadap sebuah revisi, sebagai `Stale[List[Delta]]`
++       entry .diffBetween   tree dari dua commit dibandingkan satu sama lain, sebagai `List[Delta]` biasa
++           Dikunci oleh hash, sehingga tidak `Stale`.
++       entry .tracked   setiap path yang dilacak indeks, pada plane milik handle, sebagai list `Stale`
++       entry .conflicts   setiap path yang berkonflik, pada plane milik handle, sebagai list `Stale`
++       entry .currentBranch   branch yang di-checkout, atau `Unset` ketika HEAD terlepas (detached), sebagai `Stale`
++       entry .stashes   entri-entri stash, terbaru terlebih dahulu, sebagai `Stale[List[Git.Stash.Entry]]`
++       entry .add   men-stage path
++           Menerima sejumlah `Path on worktree.Plane`, yang dibentuk sebagai `worktree / "name"`.
++       entry .addAll   men-stage setiap perubahan, seperti `git add --all`
++       entry .rm   menghapus path dari indeks dan, kecuali `cached`, dari working tree
++           `rm(paths*)(cached, force)`: `force` menghapus path yang memiliki perubahan lokal.
++       entry .mv   mengganti nama sebuah path di indeks dan working tree
++       entry .unstage   menghapus path dari indeks, membiarkan berkas kerja apa adanya
++       entry .restore   memulihkan path di working tree (atau, dengan `staged`, di indeks) dari sebuah revisi
++           `restore(paths*)(source, staged)`: dari indeks kecuali `source` diberikan.
++       entry .clean   menghapus berkas yang tidak dilacak, serta direktori atau berkas yang diabaikan jika diminta, dan mengembalikan path yang dihapus
++       entry .commit   meng-commit indeks, bersyarat pada pembacaan HEAD, dan mengembalikan hash commit yang baru
++           `commit(message, head, author, signer, allowEmpty)`: tree ditulis, objek commit
++           dirakit di sini — identitas yang dikonfigurasi sebagai committer (dengan memunculkan
++           `NoSuchConfig` jika `user.name` atau `user.email` tidak diatur), dan juga sebagai author
++           kecuali `author` diberikan — ditandatangani oleh `Git.Signer` jika diberikan, disimpan,
++           dan HEAD dipindahkan dengan compare-and-swap. Tree yang tidak berubah dari milik
++           induknya memunculkan `NothingToCommit` kecuali `allowEmpty`. Objeknya dirakit, bukan
++           dibuat oleh `git commit`, sehingga penandatanganan tidak pernah keluar dari proses dan
++           kode yang sama melayani kedua backend; hook tidak dijalankan dan `commit.gpgsign` tidak
++           dirujuk.
++       entry .amend   menulis ulang commit ujung dengan pesan atau tanda tangan baru, mempertahankan induk dan author-nya
++           `amend(message, head, signer)`: tree-nya adalah indeks sebagaimana adanya saat ini.
++           Memunculkan `NoSuchRef(HEAD)` pada branch yang belum lahir.
++       entry .reset   memindahkan HEAD ke sebuah revisi di bawah suatu `Git.Reset.Mode`, bersyarat pada pembacaan HEAD
++           `Soft` hanya memindahkan HEAD; `Mixed` juga me-reset indeks; `Hard` juga me-reset
++           berkas kerja; `Merge` dan `Keep` adalah varian git yang lebih aman. Mengembalikan
++           commit tujuan; memunculkan `NoSuchRef` jika revisi tidak dapat di-resolve.
++       entry .checkout   men-checkout sebuah revisi, melepas HEAD, bersyarat pada pembacaan HEAD; mengembalikan pembacaan yang baru
++       entry .switch   beralih ke sebuah branch, membuatnya pada HEAD terlebih dahulu jika `create`, bersyarat pada pembacaan HEAD
++           Mengembalikan `Stale[Git.Head]` yang baru. Memunculkan `Dirty(paths)` jika perubahan
++           lokal akan tertimpa, dan `RefExists` jika `create` menyebutkan branch yang sudah ada.
++       entry .merge   me-merge sebuah revisi ke HEAD, bersyarat pada pembacaan HEAD, di bawah suatu kebijakan fast-forward
++           `merge(revision, head, ff, message, sign)`: `Git.FastForward.Auto` melakukan fast-forward
++           bila memungkinkan, `Only` menolak selain itu (`NotFastForward`), `Never` selalu membuat
++           commit merge. Hasilnya adalah `FastForwarded`, `Merged`, `UpToDate`, atau
++           `Stopped(operation)` saat terjadi konflik.
++       entry .cherryPick   menerapkan commit-commit ke atas HEAD, bersyarat pada pembacaan HEAD; dengan `noCommit`, hanya ke indeks
++       entry .revert   menerapkan kebalikan dari commit-commit ke atas HEAD, bersyarat pada pembacaan HEAD
++       entry .rebase   me-rebase HEAD ke atas sebuah revisi, bersyarat pada pembacaan HEAD, dengan opsi
++           `rebase(onto, head, upstream, options)`: `upstream` membatasi commit yang diputar
++           ulang, sebagaimana `git rebase --onto` menerimanya. `Stopped(operation)` saat terjadi
++           konflik membawa jumlah commit yang sudah selesai dan yang tersisa.
++       entry .pull   mengambil sebuah branch dari remote dan me-merge atau me-rebase-nya, bersyarat pada pembacaan HEAD
++           `pull(remote, head, branch, mode, activity)`: branch saat ini kecuali `branch`
++           diberikan (dengan memunculkan `Detached` jika HEAD tidak berada pada branch mana pun);
++           `Git.Pull.Mode.Merge` kecuali `mode` menyatakan lain. Memerlukan `Internet`.
++       entry .continue   menyelesaikan operasi yang sedang berlangsung setelah konfliknya diselesaikan dan ditambahkan
++           Memunculkan `NoOperationInProgress` jika tidak ada operasi.
++       entry .skip   melewati commit saat ini dari operasi yang sedang berlangsung
++       entry .abandon   meninggalkan operasi yang sedang berlangsung, memulihkan HEAD, indeks, dan berkas kerja ke keadaan awalnya
++           `--abort` milik git. Mengembalikan `Stale[Git.Head]` yang dipulihkan.
++       entry .quit   meninggalkan operasi yang sedang berlangsung tanpa memulihkan apa pun, seperti `--quit` milik git
++       entry .stash   menyimpan keadaan yang belum di-commit sebagai entri stash, dan mengembalikan commit-nya, atau `Unset` jika tidak ada apa pun
+
+@ 0 7 0 0660db7e86a8c3311cc1dd13921b77b6
++     entry #oldPath   path sebelum perubahan, `Unset` untuk berkas yang ditambahkan
++     entry #newPath   path setelah perubahan, `Unset` untuk berkas yang dihapus
++     entry #status   bagaimana berkas berubah
++     entry #hunks   hunk-hunk, berurutan; kosong untuk perubahan biner atau perubahan mode saja
++     entry .Status   bagaimana sebuah berkas berubah: `Added`, `Modified`, `Deleted`, `Renamed`, `Copied` atau `TypeChanged`
++         Dibawa oleh setiap `Delta`. `Patch.parse` menyimpulkannya dari header patch: `/dev/null`
++         di salah satu sisi, `rename from`, `copy from`, `new file mode`, `deleted file mode`.
+
+@ 0 4 0 198701b168937ed21b1e8eec61ecfdd8
++   entry .FastForward   apakah sebuah merge boleh, harus, atau tidak boleh melakukan fast-forward: `Auto`, `Only`, atau `Never`
++       Kebijakan yang diterima `merge`, sehingga apakah commit merge dibuat atau tidak dinyatakan
++       secara eksplisit alih-alih diwarisi dari konfigurasi. `Auto` melakukan fast-forward bila
++       memungkinkan; `Only` menolak selain itu, dengan memunculkan `NotFastForward`; `Never`
++       selalu membuat commit merge.
+
+@ 0 11 0 0b8006b2b86f5f6901f7f9cd12a27681
++   entry .Reflog   log perpindahan sebuah ref, sebagaimana dibaca oleh `reflog()`
++     entry .Entry   satu baris reflog: ke mana sebuah ref menunjuk, kapan, dan mengapa ia berpindah
++       detail
++           Apa yang dicantumkan oleh `reflog()`, terbaru terlebih dahulu: hash yang dimuat ref
++           setelah perpindahan, selektor (`HEAD@{0}`), waktu perpindahan dalam detik sejak epoch, dan
++           pesan yang dicatat operasi (`commit: Add notes`, `branch: Created from …`, `reset: moving to
++           main`).
++       entry #hash   hash yang dimuat ref setelah perpindahan
++       entry #selector   selektor entri, `HEAD@{0}`
++       entry #timestamp   kapan ref berpindah, dalam detik sejak epoch
++       entry #message   mengapa ref berpindah, sebagaimana dicatat oleh operasi
+
+@ 0 8 0 19776e5192ed2fb112be2643cbbc8f92
++     entry .Mode   apa yang dipindahkan `reset` selain HEAD: `Soft`, `Mixed`, `Hard`, `Merge`, atau `Keep`
++       detail
++           `Soft` hanya memindahkan HEAD, membiarkan indeks dan berkas kerja apa adanya; `Mixed` juga
++           me-reset indeks; `Hard` juga me-reset berkas kerja, membuang perubahan lokal; `Merge` dan
++           `Keep` adalah varian git yang menolak membuang perubahan yang belum di-commit. `#flag`
++           adalah penulisannya di baris perintah.
++       entry #flag   flag yang digunakan git untuk mode tersebut: `--soft`, `--mixed`, `--hard`, `--merge`, `--keep`
+
+@ 0 6 0 174edc037167e9b81e1bd08b29cd8d4c
++   entry .Commit   commit sebagaimana disimpan: hash, pohon, induk, author, committer, tanda tangan, dan pesannya
++     detail
++         What `log()` lists and `commitAt(hash)` reads: the commit's own hash, the tree it
++         snapshots, its parents (none for a root commit, two for a merge), who wrote it and who
++         committed it (each a `Git.Signature`, with a timestamp), the armored signature block if
++         it carries a `gpgsig` header, and its message without the trailing newline git appends.
+
+% 2 8 0 188c9bc83d15687d08540b3fc8150e7e
+
+% 11 1 0 12725f0212241c9807159b30774a8d03
+
+% 13 1 0 1f0cead2bd0ee5110608083120e21e8c
+
+% 0 1 0 0cfe42d81aa149a91818de54072e931f
+
+% 0 1 0 012ce32b2639a4061d3526e97a044af5
+
+% 1 1 0 1ad730e3b5bff24701b8152ad73385a2
+
+% 0 1 0 115b351f12e5401b0d3561bcfd8df19e
+
+@ 0 7 0 08faf2651a07b54f0fa0bd825928f0b8
++     entry #commit   hash milik commit itu sendiri
++     entry #tree   hash pohon yang dipotretnya
++     entry #parents   induk-induknya, riwayat tertua lebih dulu: tidak ada untuk commit akar, dua untuk merge
++     entry #author   siapa yang menulisnya dan kapan
++     entry #committer   siapa yang meng-commit-nya dan kapan
++     entry #signature   tanda tangan armored dari header `gpgsig`-nya, jika ditandatangani
++     entry #message   pesannya, tanpa baris baru di akhir yang disimpan git
+
+@ 0 99 0 105e7ce180cdffb906ce2e0a9ed3379c
++   entry #locate   menemukan repositori tempat suatu path berada: direktori git-nya, direktori bersama, dan worktree-nya
++       Direktori yang memiliki direktori `.git` adalah sebuah worktree; direktori yang `.git`-nya
++       berupa berkas yang menyebut sebuah `gitdir:` adalah worktree tertaut, yang direktori git
++       miliknya sendiri menyebut direktori bersama di `commondir`; direktori yang memiliki
++       `HEAD`, `objects` dan `refs` adalah direktori git itu sendiri (repositori bare, atau
++       `.git` yang induknya adalah worktree). Selain itu, atau path yang tidak ada, menghasilkan
++       `Unset`. Inilah yang dirujuk oleh `path.open[Git.Repo]` dan `open[Git.Worktree]`.
++   entry #init   membuat repositori, dengan `HEAD` pada branch awal
++       Membuat `objects/`, `refs/heads/`, `refs/tags/`, `info/` dan sisanya, menulis `HEAD`
++       sebagai ref simbolis ke branch tersebut (`main` jika tidak ada yang disebut), sebuah
++       `config` dengan `core.repositoryformatversion`, `core.filemode`, `core.bare` dan, untuk
++       repositori non-bare, `core.logallrefupdates`, serta berkas `description`. Sebagaimana
++       git, ia menguji sistem berkas: `core.filemode` bernilai false bila bit executable tidak
++       tetap seperti saat disetel, dan `core.symlinks = false` ditambahkan bila tautan simbolis
++       tidak dapat dibuat. Repositori bare dibuat di target itu sendiri, selain itu di dalam
++       `.git`-nya. Berkas yang sudah ada
++       dipertahankan, sehingga inisialisasi ulang tidak berbahaya. `Git.init` adalah pintu
++       depannya.
++   entry #clone   mengambil repositori ke dalam repositori baru dan melakukan checkout branch bawaannya
++       Terhubung ke sumber (path lokal, atau URL yang diterima suatu transport), menanyakan
++       `HEAD` simbolisnya untuk memilih branch bila tidak ada yang disebut, menginisialisasi
++       target, menulis remote `origin` dengan refspec fetch yang lazim
++       (`+refs/heads/*:refs/remotes/origin/*`, atau `+refs/heads/*:refs/heads/*` untuk clone
++       bare), melakukan fetch, dan untuk clone non-bare membuat branch lokal dengan upstream
++       yang terkonfigurasi, melakukan checkout pohon dan menulis indeks. Sebuah `depth`
++       menghasilkan clone dangkal yang berkas `shallow`-nya dihormati git. Ia memerlukan bukti
++       `Internet`, dan meng-clone submodule secara rekursif menghasilkan
++       `Git.Error(Unsupported(cloning submodules recursively))`. `Git.Activity` yang diberikan
++       kepadanya melaporkan fase `Receiving` dan `Checkout`.
++   entry #head   apa `HEAD` itu: terpasang pada sebuah branch, mungkin belum lahir, atau terlepas pada sebuah hash
++       `HEAD` simbolis adalah `Git.Head.Attached` dengan ujung branch-nya, atau `Unset` untuk
++       branch yang belum lahir; yang langsung adalah `Git.Head.Detached`. Repositori tanpa
++       `HEAD` yang dapat dibaca menghasilkan `Git.Error(NoSuchRef(HEAD))`.
++   entry #readRef   isi sebuah ref, langsung atau simbolis, dari berkas lepas atau `packed-refs`
++   entry #listRefs   setiap ref di bawah suatu prefiks, beserta hash-nya, dalam urutan nama
++       Ref lepas membayangi ref terpaket yang bernama sama, sebagaimana di git.
++   entry #peel   mengikuti tag beranotasi hingga objek yang akhirnya mereka sebut
++   entry #updateRef   compare-and-swap sebuah ref: memindahkan atau menghapusnya jika ia memegang apa yang diharapkan
++       Mengambil `<ref>.lock` dengan pembuatan eksklusif (`Git.Error(Locked)` jika proses lain
++       memegangnya), membandingkan nilai ref saat ini dengan `Git.Backend.Expectation`
++       (`Git.Error(Moved)` jika berbeda), menulis atau menghapus, dan menambahkan satu baris
++       reflog berisi pesan bila `core.logallrefupdates` menghendakinya. Ref terpaket yang
++       diperbarui ditulis sebagai ref lepas. Inilah primitif yang menjadi landasan setiap kata
++       kerja pemindah ref pada sebuah handle.
++   entry #updateSymbolicRef   mengarahkan ref simbolis (seperti `HEAD`) ke ref lain
++   entry #resolve   ekspresi revisi menjadi hash, atau `Unset` jika tidak ada yang cocok
++       Memahami hash penuh dan hash singkatan yang tidak ambigu, `HEAD` dan `@`, nama ref yang
++       dicoba dalam urutan git (`refs/<name>`, `refs/tags/<name>`, `refs/heads/<name>`,
++       `refs/remotes/<name>`, …), entri reflog sebagai `<ref>@{n}`, serta sufiks `~n`, `^n`,
++       `^{}`, `^{commit}`, `^{tree}` dan `^{tag}`, yang mengikat dari kanan.
++   entry #revList   commit yang terjangkau dari satu revisi dan tidak dari revisi lain, terbaru lebih dulu
++       Menelusuri induk dari `from`, berhenti di `until` dan di batas `shallow`, dalam urutan
++       tanggal commit menurun; `limit` membatasi jumlahnya dan `paths` hanya menyimpan commit
++       yang mengubah salah satunya. Revisi yang tidak dapat di-resolve menghasilkan
++       `Git.Error(NoSuchRef)`.
++   entry #reflog   reflog sebuah ref (`HEAD` secara bawaan), terbaru lebih dulu
++   entry #mergeBase   leluhur bersama terdekat dari dua commit, atau `Unset` jika tidak ada
++   entry #isAncestor   apakah satu commit terjangkau dari commit lain
++   entry #readObject   jenis dan byte sebuah objek, dari penyimpanan lepas, sebuah pack, atau sebuah alternate
++       `Unset` bila tidak ada penyimpanan yang memilikinya. Pack didaftar ulang bila sebuah hash
++       tidak ditemukan, karena proses lain mungkin telah melakukan repack.
++   entry #readObjects   beberapa objek sekaligus, melewati yang tidak ada
++   entry #writeObject   menyimpan objek sebagai objek lepas dan mengembalikan hash-nya
++       Di-hash sebagaimana git melakukannya, atas header `<kind> <size>\0` dan byte-nya; objek
++       yang sudah ada tidak ditulis ulang.
++   entry #diffTree   perbedaan berkas antara dua pohon, sebagai `Delta` dengan hunk
++   entry #status   keadaan indeks dan pohon kerja untuk setiap path, sebagaimana dilaporkan `git status --porcelain`
++       Membandingkan pohon `HEAD`, indeks, dan berkas kerja, dengan menghormati `.gitignore`
++       dan `info/exclude`; `ignored` dan `untracked` menentukan apakah berkas-berkas itu
++       dicantumkan. Entri indeks yang data stat-nya masih cocok dengan berkasnya dipercaya tanpa
++       meng-hash berkas tersebut, sebagaimana diizinkan aturan racy-git milik git.
++   entry #add   men-stage path, atau dengan `all` setiap perubahan di bawah worktree
++       Menulis blob untuk berkas-berkas itu dan memperbarui indeks, dengan menghormati
++       `.gitignore` untuk berkas yang belum di-stage; path yang tidak cocok dengan berkas apa pun
++       dan tidak di-stage menghasilkan `Git.Error(Untracked(path))`.
++   entry #remove   menghapus path dari indeks dan, kecuali `cached`, dari pohon kerja
++       Path yang tidak dilacak indeks menghasilkan `Git.Error(Untracked(path))`, dan berkas yang
++       isi staged atau isi kerjanya berbeda dari `HEAD` menghasilkan `Git.Error(Dirty)` tanpa
++       `force`.
++   entry #move   mengganti nama path yang dilacak di indeks dan di disk
++   entry #restore   memulihkan path dari indeks atau dari revisi sumber, ke indeks, ke berkas kerja, atau keduanya
++   entry #clean   menghapus berkas yang tidak dilacak, dan dengan `directories` direktori yang tidak dilacak, lalu mengembalikan apa yang terhapus
++       Berkas yang diabaikan hanya ikut terhapus bila `ignored` disetel.
++   entry #writeTree   menulis indeks sebagai objek pohon dan mengembalikan hash-nya
++       Indeks dengan entri yang belum di-merge menghasilkan `Git.Error(Conflict(paths))`.
++   entry #readTree   mengatur ulang indeks, dan untuk `Git.Reset.Mode.Hard` juga berkas kerja, ke `HEAD`
++       `Soft` tidak mengubah apa pun; `Mixed` menulis ulang indeks dari `HEAD` dengan data stat
++       dibiarkan tak terverifikasi, sehingga status berikutnya meng-hash setiap berkas; `Hard`
++       juga menulis ulang berkas kerja, dengan membandingkan terhadap isi di disk alih-alih
++       indeks sehingga berkas yang dimodifikasi diganti. Mode lain menghasilkan

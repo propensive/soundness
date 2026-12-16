@@ -222,7 +222,7 @@ private[cataclysm] object CssParser:
         property.contains(placeholder) || value.contains(placeholder)
 
       if property.starts(t"--") || substituted then ()
-      else descriptive.lay(check(property, PropertyDef.of(property), value, line, column)):
+      else descriptive.lay(check(property, Css.Property.of(property), value, line, column)):
         rule => describe(rule, property, value, line, column)
 
     // Check a declaration in the block of the at-rule `rule` against that rule's
@@ -233,25 +233,25 @@ private[cataclysm] object CssParser:
     private def describe(rule: Text, name: Text, value: Text, line: Ordinal, column: Ordinal)
     :   Unit =
 
-      if PropertyDef.descriptive(rule) then PropertyDef.descriptor(rule, name.lower) match
-        case definition: PropertyDef =>
+      if Css.Property.descriptive(rule) then Css.Property.descriptor(rule, name.lower) match
+        case definition: Css.Property =>
           if Css.Syntax.Matcher.check(definition, value) == Outcome.Invalid
           then raise(Css.Error(Css.Error.Reason.BadValue(name, value), line, column))
 
         case _ =>
-          if rule == t"page" then check(name, PropertyDef.of(name), value, line, column)
+          if rule == t"page" then check(name, Css.Property.of(name), value, line, column)
           else raise(Css.Error(Css.Error.Reason.UnknownDescriptor(rule, name), line, column))
 
     private def check
       ( property:   Text,
-        definition: Optional[PropertyDef],
+        definition: Optional[Css.Property],
         value:      Text,
         line:       Ordinal,
         column:     Ordinal )
     :   Unit =
 
       definition match
-        case definition: PropertyDef =>
+        case definition: Css.Property =>
           Css.Syntax.Matcher.check(definition, value) match
             case Outcome.Valid =>
               ()

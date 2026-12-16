@@ -45,10 +45,10 @@ import rudiments.*
 import vacuous.*
 import zephyrine.*
 
-// `XPath` is a `Format`, so a malformed *expression* is a `Parse.Error` like any other
+// `XPath` is a `Parse.Format`, so a malformed *expression* is a `Parse.Error` like any other
 // parse failure, carrying the offset at which it was detected. `XPath.Error` is reserved
 // for the distinct failure of *evaluating* an expression that parsed.
-object XPath extends Format:
+object XPath extends Parse.Format:
   def name: Text = t"XPath"
 
   given focusable: XPath is Focusable:
@@ -62,8 +62,8 @@ object XPath extends Format:
   // An XPath is a line-less source, so the span is `Offset`-mode: a character index into
   // the expression text, which the `xp"…"` interpolator maps back onto a source-file caret.
   // `Location` is taken here for a node's place within a *document*, so this is `Position`,
-  // the name every other `Format` uses for the same role.
-  case class Position(override val span: Span) extends Format.Position:
+  // the name every other `Parse.Format` uses for the same role.
+  case class Position(override val span: Span) extends Parse.Format.Position:
     def describe: Text = span.offset.lay(t"an unknown position"): offset =>
       t"character ${offset.n1}"
 
@@ -512,7 +512,7 @@ object XPath extends Format:
   // Was `XPath.Error.Reason`, whose numbering was append-only within the 562 envelope;
   // as `Issue`s they need no numbers, so `ExpectedSlash` and `BadStep` — retained only
   // for numbering, and raised by the pre-AST positional parser — are gone.
-  enum Issue extends Format.Issue:
+  enum Issue extends Parse.Format.Issue:
     case UnexpectedCharacter
     case UnterminatedLiteral
     case UnknownAxis

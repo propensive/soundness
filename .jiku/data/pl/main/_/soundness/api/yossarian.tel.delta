@@ -1,0 +1,199 @@
+jiku 2 language
+
+@ 0 5 0 0e72aaf95a006e8918f776033b395431
++     Biblioteka składa się z jednego zbioru źródeł niezależnego od platformy, `yossarian.core`.
++     `Pty` i `Screen` są eksportowane do modułu zbiorczego `soundness`, a styl komórki to
++     `Pty.Style`. `Screen` i styl są zadeklarowane w `yossarian.internal`, gdzie styl jest typem
++     nieprzezroczystym nad `Long`. Ten sam bufor `Screen`, z innym stylem komórek, stoi za
++     tekstowymi interfejsami użytkownika ultimatum.
+
+% 0 1 0 04474c441581b05f08972c6324419cf0
+
+% 1 1 0 0c55e34a5657e04b164febde0d306f84
+
+@ 0 42 0 1aeae1491fa5a58518eea5446f7e02f4
++         Stan świeżego terminala ma kursor na `Prim`, domyślny `Pty.Style`, włączoną aktywność i
++         wszystkie tryby wyłączone; `Pty.apply` ustawia `scrollBottom` na ostatni wiersz.
++     entry #cursor               pozycja kursora jako indeks komórki w ekranie odczytywanym wiersz po wierszu
++     entry #savedCursor          pozycja zapisana przez `CSI s` lub `ESC 7`, przywracana przez `CSI u` lub `ESC 8`
++     entry #savedStyle           styl zapisany wraz z kursorem przez `ESC 7` (`DECSC`), przywracany przez `ESC 8`
++     entry #savedLink            hiperłącze zapisane wraz z kursorem przez `ESC 7` (`DECSC`), przywracane przez `ESC 8`
++     entry #style                styl, który przyjmie następny zapisany znak, taki, jaki pozostawiły sekwencje `SGR`
++     entry #focusDetectionMode   czy program poprosił o powiadamianie o zmianach aktywności, przez `CSI ? 1004 h`
++     entry #focus                czy terminal jest aktywny, jak ostatnio ustawiły `CSI I` i `CSI O`
++     entry #bracketedPasteMode   czy wklejanie w nawiasach jest włączone, przez `CSI ? 2004 h`
++     entry #hideCursor           czy program ukrył kursor, przez `CSI ? 25 l` (`DECTCEM`)
++     entry #title                tytuł okna, jak ostatnio ustawiły `OSC 0` lub `OSC 2`
++     entry #link                 hiperłącze, które poniesie następny zapisany znak, ustawione przez `OSC 8`
++         Puste, gdy żadne łącze nie jest otwarte: `OSC 8 ; ; url` otwiera je, a `OSC 8` bez
++         URL-a je zamyka. Każda komórka zapisana, gdy jest otwarte, niesie ten URL, odczytywany
++         przez `Screen#link`.
++     entry #scrollTop            pierwszy wiersz regionu przewijania, ustawiony przez `CSI r` (`DECSTBM`)
++     entry #scrollBottom         ostatni wiersz regionu przewijania, ustawiony przez `CSI r` (`DECSTBM`)
++     entry #pendingWrap          czy kursor czeka w ostatniej kolumnie, by zawinąć przy następnym znaku
++     entry #mainScreen           ekran główny, odłożony na bok, gdy pokazywany jest ekran alternatywny, lub `Unset`
++         Wejście na ekran alternatywny (`CSI ? 1049 h`, `? 1047 h` lub `? 47 h`) zapisuje tu
++         ekran główny i czyści wyświetlacz; wyjście z niego przywraca ekran główny w poprzednim
++         stanie. Tryb 1049 zapisuje i przywraca także kursor, w `#mainCursor`.
++     entry #mainCursor           kursor ekranu głównego, zapisywany przy wejściu na ekran alternatywny w trybie 1049
++     entry #pending              niekompletna sekwencja sterująca na końcu ostatniego wejścia, wznawiana następnym razem
++         Wyjście odczytywane z terminala przychodzi w porcjach, które mogą się kończyć w połowie
++         sekwencji sterującej; `Pty#consume` przechowuje tu niedokończoną część i dołącza ją na
++         początku następnego wejścia, więc ekran jest taki sam niezależnie od tego, jak
++         podzielono wyjście.
++   entry #buffer   ekran: `Screen[Pty.Style]` grafemów, stylów i hiperłączy, komórka po komórce
++       Komórkę odczytuje się przez `char`, `grapheme`, `style` i `link`, z których każde
++       przyjmuje kolumnę, a potem wiersz jako `Ordinal`, a cały ekran – przez `render`. Bufor
++       jest mutowalnym `Screen`, współdzielonym z tym `Pty`: można go czytać, ale nie należy
++       wywoływać na nim `set` ani `scroll`, bo inaczej zmieni się też `Pty`, który go
++       przechowuje.
++   entry #state    ustawienia terminala poza ekranem: `Pty.State`
++   entry #output   przekaźnik, na który terminal kładzie swoje odpowiedzi na zapytania o urządzenie
++       Raport pozycji kursora (`CSI 6 n`) kładzie `ESC [ row ; column R`, zapytanie o główne
++       atrybuty urządzenia (`CSI c`) kładzie `ESC [ ? 1 ; 2 c`, a o drugorzędne (`CSI > c`) –
++       `ESC [ > 0 ; 0 ; 0 c`. Przekaźnik jest współdzielony przez każdy stan wyprowadzony z
++       jednego `Pty.apply`, więc przechowuje wszystkie dotychczasowe odpowiedzi. Odczytuje się
++       go jako `#stream`, po wywołaniu na nim `stop()`, jeśli potrzebna jest od razu całość.
++   entry #stream   odpowiedzi terminala na zapytania o urządzenie, jako leniwy strumień tekstu
++       Widok `#output` jako `Chain[Text]`, który pobiera odpowiedzi w miarę wymuszania. Aby
++       odczytać wszystkie dotychczasowe odpowiedzi, należy najpierw zatrzymać przekaźnik,
++       inaczej łańcuch czeka na kolejne:
+
+@ 0 1 0 0b26d281a37a145d0e7467ac45411fe7
++   entry .Style   wygląd komórki: osiem flag atrybutów, dwa kolory i to, czy każdy kolor jest domyślny
+
+% 1 1 0 05970eacd55292471a20644ff1befeb5
+
+@ 0 5 0 17608a72627581441e098c39918b2149
++         `Pty.Style` to typ nieprzezroczysty nad `Long`, zadeklarowany w `yossarian.internal` i
++         eksportowany tutaj, odczytywany metodami rozszerzającymi: `bold`, `faint`, `italic`,
++         `underline`, `blink`, `reverse`, `conceal` i `strike` to flagi, `foreground` i
++         `background` to kolory jako `Chroma`, a `defaultForeground` i `defaultBackground` mówią,
++         czy dany kolor jest własnym kolorem domyślnym terminala, a nie kolorem wybranym przez
++         wyjście.
+
+@ 0 5 0 0e43926e3689c80001759c9303ab583a
++         To rozróżnienie ma znaczenie dla renderera. Świeża komórka, a także komórka zapisana po
++         `SGR 0`, `SGR 39` lub `SGR 49`, ma kolory domyślne: `Chroma` to jedynie to, co ten
++         emulator dla nich pokazuje (biały na czarnym), a renderer rysujący ekran we własnym
++         motywie może użyć własnych. Każdy kolor ustawiony jawnie przez wyjście czyści flagę,
++         nawet jeśli jest równy domyślnej chromie.
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 1 1 0 158e85274d8cd94c0c04d4c98d8066a7
+
+@ 0 1 0 1c8a34843bbb28f107afb627f7b723eb
++           label Świeża komórka: oba kolory są domyślne
+
+% 1 1 0 0ada2c5f655e52a515e77116e4d59242
+
+% 2 1 0 1934dcdf08536c600a5fd873bb60674e
+
+% 3 1 0 0663efb4a1e31156074a2829613399a9
+
+% 5 1 0 1aa7975f5f8687b5101ceda5b8fb40dd
+
+% 0 1 0 0296336ea26d6d680c57aa144c2e1fc2
+
+% 1 1 0 0d61ebeac3ce20ce17c0393e44d568c8
+
+% 1 1 0 05f948b2a31434d90733e800132ab284
+
+@ 0 1 0 0e00e177794b175f191d8ca95c8b030c
++           label SGR 31 ustawia czerwony pierwszy plan: tylko tło jest nadal domyślne
+
+% 1 1 0 139eea79e139931d0ea39eb9bde05e6d
+
+% 2 1 0 00475d0354650b4601b2a63a067988a9
+
+% 3 1 0 16b79d30adab280406b09ded0a21166a
+
+% 5 1 0 1ed13cd5533647d417853be111a6a0b3
+
+% 0 1 0 0425df5607a5eed31139c29f3dc68783
+
+% 0 1 0 085f2516c41d376c04eb823c13998365
+
+% 0 1 0 1e1318d5116f016a11c07b5c18e809c0
+
+% 1 1 0 13b3d6de673f832007473deea91f993f
+
+@ 0 1 0 023bd3df3427eb5c067e702c4de354ef
++           label SGR 39 przywraca domyślny pierwszy plan
+
+% 1 1 0 1d60a076e46c74a8164ac1201c8f8eba
+
+% 2 1 0 185f2dba3bc906ff1c1c7d5da80b4ecc
+
+% 3 1 0 008fc01fc13ee17018fc74c9e9932bf6
+
+% 5 1 0 1901f2fab0b4d3131eae15bce5f8747a
+
+% 0 1 0 0a579e0d1420064f0aa0c35ce0f193ee
+
+% 1 1 0 00d358d6d79ad5df13c29697ad75e424
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 5 0 043eecc6b79bc8b316945e6150903da7
++         `SGR 30`–`37` i `40`–`47` wybierają z palety szesnastu kolorów, `90`–`97` i
++         `100`–`107` z jej jasnej połowy, `38;5;n` i `48;5;n` z palety 256 kolorów (szesnaście,
++         sześcian 6×6×6 i 24-stopniowa skala szarości), a `38;2;r;g;b` i `48;2;r;g;b` – dowolny
++         kolor 24-bitowy. Zmiana stylu wpływa na komórki zapisane później, a nie na te już
++         obecne na ekranie, tak jak w terminalu.
+
+@ 0 2 0 144055e05c0a3bfe00a47dba9c408787
++         Styl jest inspekcjonowany zwięźle jako jego flagi (każda nazwa poprzedzona `!`, gdy
++         flaga jest wyłączona) i jego dwa kolory, jako `[Bo !F !I … DF DB … …]`.
+
+% 0 1 0 16ddf2bfa6943b2209f053fab7172e72
+
+% 0 1 0 012c0307cd0946391a1292d53bcaf491
+
+@ 0 6 0 1c18fe2fadd4c23f0c1b8c88e11389fe
++       `Screen[styling]` to bufor stojący za `Pty` (jako `Screen[Pty.Style]`) i za tekstowymi
++       interfejsami użytkownika ultimatum (ze słowami stylu z escapade). `Screen` jest
++       zadeklarowany w `yossarian.internal` i eksportowany tutaj. Każda komórka zawiera jeden
++       klaster grafemów: znak ASCII, sekwencję łączącą, emoji lub przednią połowę szerokiego
++       znaku, którego tylna komórka zawiera pusty grafem (`isWideTrailing`). Komórki adresuje
++       się kolumną, a potem wierszem, obydwoma jako `Ordinal`.
+
+% 1 1 0 12237f4000f133ee01b1199cd4f87f4d
+
+@ 0 4 0 0f98014be0876d3919feca4ecfc7ed64
++   entry .Style   wygląd komórki jako nieprzezroczysty `Long`; zob. `yossarian.Pty.Style`
+
+@ 0 3 0 008f6b950b7a7bdd02c262af0362158c
++     entry .apply   styl domyślny: biały na czarnym, z obydwoma kolorami oznaczonymi jako domyślne
++     entry .Bits   odczytuje i zapisuje jedno 24-bitowe pole koloru stylu
+
+@ 0 26 0 04c34a8de14909da0c8a56024ff90162
++         Klasa `Screen[styling]`, generyczna względem stylu, który przechowuje każda komórka.
++         Jej strona w pakiecie `yossarian` zawiera pełny opis; tu znajdują się jej składowe.
++     entry .apply   pusty ekran o zadanej szerokości i wysokości, z podanym pustym stylem lub domyślnym `Pty.Style`
++         `Screen(width, height, blank)` wypełnia każdą komórkę spacją w stylu `blank`, który jest
++         też stylem przyjmowanym przez komórkę zwolnioną przez przewijanie; wymaga `ClassTag`
++         dla typu stylu. `Screen(width, height)` to ekran emulatora terminala, `Screen[Pty.Style]`
++         wypełniony domyślnym `Pty.Style`.
++     entry #width     liczba kolumn
++     entry #capacity  liczba komórek, szerokość razy wysokość
++     entry #height    liczba wierszy
++     entry #offset    indeks komórki, według kolumny i wiersza, w ekranie odczytywanym wiersz po wierszu
++     entry #style     styl komórki w danej kolumnie i wierszu
++     entry #link      hiperłącze komórki w danej kolumnie i wierszu lub pusty tekst, jeśli go nie ma
++     entry #grapheme  grafem w komórce w danej kolumnie i wierszu, pusty dla tylnej połowy szerokiego grafemu
++     entry #char      pierwszy znak komórki w danej kolumnie i wierszu lub spacja dla tylnej połowy szerokiego grafemu
++         Udogodnienie do asercji na wąskim tekście: komórka zawierająca sekwencję łączącą lub
++         emoji daje tylko swój pierwszy `Char`, więc dla takich należy używać `#grapheme`.
++     entry #isWideTrailing   czy komórka jest tylną połową szerokiego grafemu przechowywanego w komórce po jej lewej stronie
++     entry #line      cały ekran jako jeden wiersz, współdzielący komórki tego ekranu
++     entry #render    tekst ekranu, wiersze połączone znakami nowego wiersza, z szerokimi grafemami występującymi raz
++         Każdy wiersz jest przedstawiany w całości, łącznie z końcowymi spacjami, więc wiersz o
++         dziesięciu kolumnach zawierający `hi` przedstawia się jako `hi`, a po nim osiem spacji.
++     entry #find      komórki, w których tekst pojawia się po raz pierwszy na ekranie, jako jednowierszowy ekran, lub `Unset`
++         Przeszukuje ekran odczytywany jako jeden wiersz, więc dopasowanie może przechodzić z
++         końca jednego wiersza na następny. Wynik zawiera kopie stylów i łączy dopasowanych
++         komórek, więc test może znaleźć słowo i sprawdzić, jak zostało narysowane:

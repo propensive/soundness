@@ -32,4 +32,4 @@
                                                                                                   */
 package soundness
 
-export xenophile.{Js, JsInvoke}
+export xenophile.Js

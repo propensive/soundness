@@ -42,7 +42,8 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 import proscenium.dysasymptotics.linearSize
-import ultimatum.Tui.{Arrangement, Occupancy, Pane, Panes, Region, Sizing}
+import ultimatum.Tui.{Arrangement, BorderStyle, EditorField, Extent, FlowExtent, Form, MenuField,
+    Occupancy, Pane, Panes, Region, ScrollFixture, Sizing}
 
 // Construct a leaf panel: a fractional weight and optional per-axis bounds,
 // plus deferred `content` that runs (with its `Extent` in context) once the

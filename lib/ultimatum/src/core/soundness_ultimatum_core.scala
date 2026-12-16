@@ -34,9 +34,8 @@ package soundness
 
 export
   ultimatum
-  . { border, BorderStyle, dirtyCells, editor, EditorField, Extent, Fixture, FlowExtent, conduct,
-      Focus, Form, grid, layout, menu,
-      MenuField, paint, panel, scrolling, ScrollFixture, stack, strip, Tui }
+  . { border, conduct, dirtyCells, editor, grid, layout, menu, paint, panel, scrolling, stack,
+      strip, Tui }
 
 package inlineAnchoring:
   export
@@ -52,7 +51,7 @@ package inlineShrink:
 
 export
   ultimatum
-  . { gauge, Gaugeable, GaugePalette, gaugeLine, gaugeRows, Gauging, whilst }
+  . { gauge, Gaugeable, gaugeLine, gaugeRows, Gauging, whilst }
 
 // Every given is exported by name: a wildcard would silently drop them, since `import p.*` does not
 // import givens.

@@ -1,0 +1,19 @@
+jiku 2 language
+
+% 0 7 0 1b55b42809e8ea9204b118b90226a9ef
+
+% 0 1 0 18a91a7b5020f87c02059468056b99bb
+
+@ 0 3 0 04188ecbbcc2c1d60e7f0b101ea0b233
++ Das Ergebnis von `send` ist das, was der Kurier zurückgibt, hier also `Text`. Ein HTML-Dokument wird
++ auf dieselbe Weise als HTML-Nachricht versendet. Ein Kurier, dem die Zustellung misslingt, kann
++ einen `Email.Courier.Error` auslösen, der den Absender, den Empfänger und den Betreff nennt, um die es
++ geht.
+
+@ 0 6 0 064820050f35d1531ec3816e9fce0cbf
++ Der Kurier ist der Mechanismus der Zustellung und wird als [Given][given] geliefert. Mitgeliefert
++ wird keiner: Ein Zustelldienst wird eingesteckt, indem man den Trait `Email.Courier` implementiert, wie es
++ `Herald` oben tut, ohne Code anzurühren, der Nachrichten zusammensetzt. Der Trait hat eine Methode,
++ `send`, die die E-Mail als Dokument erhält, dessen Metadaten ihr `Email.Envelope` sind, und einen
++ Typ-Member, `Result`, den `send` zurückgibt: etwa eine Quittung mit der Kennung des Dienstes für die
++ Nachricht, oder `Unit`.

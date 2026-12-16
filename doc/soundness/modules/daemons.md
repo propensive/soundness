@@ -147,13 +147,13 @@ def watch(): Unit = cli:
     trap:
       case Signal(Interrupt.Winch, columns, rows, _) =>
         Out.println(t"now ${columns.or(0)}×${rows.or(0)}")
-        SignalResponse.Accept
+        Signal.Response.Accept
 
       case Signal(WindowsSignal.Close, _, _, deadline) =>
-        SignalResponse.Accept
+        Signal.Response.Accept
 
       case Signal(_: UnixSignal, _, _, _) =>
-        SignalResponse.Accept
+        Signal.Response.Accept
 
     longRunningWork()
 ```

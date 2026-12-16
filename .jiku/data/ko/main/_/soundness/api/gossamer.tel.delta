@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 1 0 071e4a82030ddc44049226ad9fe76bc3
++   entry .Builder   `Writing`용 `Builder`
+
+% 1 1 0 1c2283477ddfb841066dea9d9aeb4bbd
+
+@ 0 4 0 02a2680277501d5915a2abc08142e4bf
++         추가한 각 `Writing`의 텍스트를 누적하고, 결과를 읽을 때 전체의 자소 경계를 다시
++         계산하므로, 빌드하는 동안 `#length`는 자소가 아니라 문자를 셉니다.
++     entry #length   지금까지 추가한 문자의 수
+
+@ 0 1 0 1fa3ead4612e5fc700333449cfa88c79
++   entry .Builder   바이트를 누적하는 `Ascii`용 `Builder`
+
+% 1 1 0 0c6919834431df0e072baf1856096c05
+
+@ 0 4 0 0576a8a18203bd2608539431a126f4d4
++         추가한 각 `Char`는 하위 바이트로 잘리고, 추가한 `Ascii`는 자신의 바이트를 보탭니다.
++         `Ascii`의 `Textual` 인스턴스는 모든 빌드 연산에 이것을 씁니다.
++     entry #put   문자 하나를 바이트로 추가함
++     entry #length   지금까지 추가한 바이트의 수
+
+@ 0 10 0 00c58f8d1bd18f0a18060bf8b36d0d10
++           불투명 타입 `Ascii`의 컴패니언으로, 타입과 함께 `gossamer` 패키지로 내보내집니다.
++       entry .apply   `Data`를 바이트 검사 없이 `Ascii`로 감쌈
++       entry .showable   `Ascii`를 그 바이트가 인코딩하는 텍스트로 보여 줌
++       entry .inspectable   `Ascii`를 `ascii"…"`로 나타낸 디버그 표현이며, 문자는 텍스트 리터럴처럼 이스케이프됨
++       entry .concatenable   `Ascii` 값에 대한 `left + right`
++       entry .bytes   기반 바이트, `Data`로
++       entry .textual   `Byte` 요소를 가진, `Ascii`를 위한 `Textual` 인스턴스
++           `apply(text)`는 텍스트를 시스템 코드 페이지로 인코딩하고, `segment`와 `concat`은
++           바이트를 복사하며, 빌더는 `Ascii.Builder`입니다.
++     entry .Grapheme   자소 클러스터 하나; `gossamer.Grapheme` 참조

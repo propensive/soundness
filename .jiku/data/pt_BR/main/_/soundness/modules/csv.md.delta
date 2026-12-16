@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 3 0 021a3ecf3512cc76195895b8b4991dbd
++ A acumulação é um valor escolhido por quem chama, aqui um erro que coleta cada falha com a coluna
++ em que ela foi encontrada. `Validate` diz como cada falha se junta a ele, e tem como foco o
++ `Sheet.Cell` que o decodificador estava lendo:
+
+% 0 1 0 0af98877738445aa1ed9c3dacbf3e32d

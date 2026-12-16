@@ -252,7 +252,7 @@ extension [value: Tel.Encodable](value: value)
   // Any value as a RaTEL image, under the schema derived from its type, which the image's
   // own type records: it is what `Ratel of value` is opened as, and published as.
   def ratel
-    ( using value is TelSchematic over Tels.Type )
+    ( using value is Tels.Schematic over Tels.Type )
     ( using Tactic[Tel.Error], Tactic[Ratel.Error] )
   :   Ratel of value =
 
@@ -264,7 +264,7 @@ extension [value: Tel.Encodable](value: value)
   // internal (a BinTEL body never embeds it), so a decoder that derives the schema from
   // the same type agrees on the layout regardless of the chosen name.
   def bintel
-    ( using value is TelSchematic over Tels.Type )
+    ( using value is Tels.Schematic over Tels.Type )
     ( using Tactic[Tel.Error], Tactic[Bintel.Error] )
   :   Data =
 
@@ -278,7 +278,7 @@ extension [value: Tel.Encodable](value: value)
   // alternative can be served. (`fulfil`, as `serve` is urticose's.)
   inline def fulfil
     ( acceptance: Tel.Acceptance, codecs: Tel.Codec.Bindings = Tel.Codec.Bindings.builtins )
-    ( using schematic: value is TelSchematic over Tels.Type )
+    ( using schematic: value is Tels.Schematic over Tels.Type )
     ( using Tactic[Tel.Error], Tactic[Bintel.Error], Tactic[Tels.Resolution.Error],
             Tactic[Tels.Renderer.Error] )
   :   Optional[Tel.Acceptance.Served] =

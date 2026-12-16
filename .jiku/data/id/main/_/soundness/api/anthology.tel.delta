@@ -1,0 +1,272 @@
+jiku 2 language
+
+@ 0 26 0 15e4f78e21648aee01e3090f02a1ac6d
++     - `anthology.core` — kosakatanya: `Compiler`, `Compiler.Process`, `Compiler.Notice`,
++       `Compiler.Importance`, `Compiler.Result`, `Compiler.Event`, `Artifact`, `Toolchain.Universe`,
++       `Deliverable`, `Toolchain.Edge`, `Toolchain.Tool`, `Toolchain`, `EntryPoint`, `Link`, `Link.Event`,
++       `Toolchain.Triple`, `NirPlugin`, serta dua node tanpa edge, `Component` dan `WasmObject`.
++       Hanya JVM (membutuhkan classpath milik hellenism).
++     - `anthology.scala` — `Scalac`, `scalacOptions`-nya, `Scalac.Session` yang hangat, dan edge
++       kompilasi `scalacEdges`. Kompiler Scala (`scala3-compiler`) adalah dependensi *khusus
++       kompilasi*: program yang menjalankannya menaruh kompiler yang diinginkannya di classpath
++       waktu eksekusinya sendiri, dan `Scalac.version` melaporkan kompiler mana itu.
++     - `anthology.java` — `Javac` dan `javacEdges`, atas kompiler milik JDK yang sedang berjalan.
++     - `anthology.kotlin` — `Kotlinc`, `kotlincOptions`, dan `kotlincEdges`, atas
++       `kotlin-compiler-embeddable`, juga khusus kompilasi: pemanggil menyediakan kompilernya.
++     - `anthology.linker` — `jarEdges`, `jarOptions`, `Library`, dan `Bundler`: pengemasan JAR,
++       yang tidak memerlukan alat eksternal.
++     - `anthology.link` — `sjsEdges`, `linkerOptions`, `Wasi`, `WasiToolchain` (serta node
++       `anthology.Js` dan `anthology.Wasm` yang tidak diekspor), yang menjalankan linker Scala.js,
++       sebuah pustaka JVM yang dibundel bersama komponen ini. Penautan komponen WASI juga memanggil
++       `wasm-tools` dan fork scala-wasm dari `wit-bindgen` melalui shell, yang keberadaannya
++       diperiksa oleh `WasiToolchain()`.
++     - `anthology.nir` — `nativeEdges` dan `nativeOptions`, yang menjalankan build Scala Native
++       (`tools_3`, dibundel) melalui `clang` dan `clang++`, yang keberadaannya di `PATH` diperiksa
++       oleh `nativeEdges()`. Mengompilasi *ke* `Toolchain.Universe.Nir` memerlukan plugin kompiler
++       Scala Native, yang disebut oleh given `NirPlugin`.
++     - `anthology.dex` — `Dex`, `dexEdges`, dan `dexOptions`, yang menjalankan dexer D8 milik R8
++       (dibundel).
++     - `anthology.apk` — `Apk`, `apkEdges`, `apkOptions`, dan `Axml`: paket Android lengkap yang
++       ditandatangani dan di-zip-align tanpa alat build Android SDK sama sekali; hanya sebuah
++       keystore.
++     - `anthology.oci` — `OciImage`, `ociEdges`, `ociOptions`, dan `OciConfiguration`: komponen
++       WASI yang dibungkus sebagai artefak OCI Wasm.
+
+@ 0 7 0 0d0af014c4f47187018f2e6472698d5d
++     Setiap komponen hanya untuk JVM, dan semuanya diekspor ke payung `soundness` kecuali dua nama
++     yang akan bertabrakan di sana: `anthology.Js` dan `anthology.Wasm` (`Js` dan `Wasm` milik
++     payung adalah milik xenophile, yaitu antarmuka fungsi asing JavaScript dan Wasm). Di bawah
++     `import soundness.*` keduanya ditulis dengan kualifikasi penuh,
++     `anthology.Js(anthology.Js.Module.Es)`. Objek opsi `scalacOptions` dan `kotlincOptions`
++     dicerminkan sebagai paket di payung, sehingga `scalacOptions.experimental` terbaca sama dari
++     keduanya.
+
+@ 0 7 0 07aff7a933059c890ec2b6652c3c1909
++     Nilai kontekstual yang dibutuhkan sebuah kompilasi adalah `System` (`systems.javaBaseSystem`),
++     `Monitor` (di dalam `supervise`, dengan given `threads`) dan `Probate`
++     (`probates.cancelProbate`), `Compiler.Event is Loggable` (`logging.silentLogging` untuk
++     membuang peristiwanya), dan `Tactic[Compiler.Error]`; sebuah `Toolchain#produce` memerlukan
++     `Monitor`, `System`, `WorkingDirectory`, `Tactic[Link.Error]`, dan
++     `Link.Event is Loggable`. Konstruktor pemeriksa alat `WasiToolchain()` dan `nativeEdges()`
++     juga memerlukan `WorkingDirectory` dan `Environment`.
+
+@ 0 7 0 0a52477c749580370921b3c86e34a9c3
++         Setiap `Compiler.Event` membawa tag `Log.Compiler`. `Running(arguments)` dicatat pada
++         tingkat `info` dengan daftar argumen lengkap kompiler sebelum ia dimulai;
++         `Notice(diagnostic)` pada `fine` untuk setiap diagnostik saat dilaporkan; `CompilerCrash`
++         pada `fail` ketika kompiler melempar eksepsi; dan `Start` pada `info` oleh `Javac` dan
++         `Kotlinc` sebelum keduanya berjalan. `Compiler.Event is Loggable` harus berada dalam
++         cakupan untuk setiap kompilasi; `logging.silentLogging` membuangnya, dan `Event.relay`
++         meneruskannya ke saluran `Link.Event`.
++     entry .communicable   merender setiap peristiwa sebagai pesan
+
+@ 0 9 0 03697d8548b6cc800c7ef1e7f31e42f7
++         `diagnostic`_ dan _running the compiler with arguments `arguments`_.
++     entry .relay   sebuah `Event is Loggable` yang meneruskan setiap peristiwa sebagai `Link.Event.Message`
++         Edge kompilasi sebuah `Toolchain` diberi `Link.Event is Loggable` milik toolchain,
++         sementara kompiler yang dijalankannya berbicara dalam `Event`; `Event.relay(using linkEvents)`
++         menjembatani keduanya selama sebuah kompilasi, sehingga build yang mengamati peristiwa satu
++         path melihat kompilasi dan penautan sekaligus. Setiap peristiwa dirender melalui
++         `Event.communicable` dan dicatat pada tingkat yang sama sebagai `Link.Event.Message`. Ia
++         menangkap apa pun yang ditangkap saluran penautan.
++   entry .Progress   sebuah tick kemajuan: fraksi yang sudah selesai dan tahap kompiler saat ini
+
+@ 0 4 0 1f40cf98bc84820609ffa60c1bd9af9d
++   entry .Importance   tingkat sebuah diagnostik: `Info`, `Warning`, atau `Error`
++       Diurutkan seperti tingkat milik kompiler Scala sendiri (ordinalnya sama dengan milik
++       kompiler), sehingga sebuah notice terhitung sebagai galat bila tingkat kepentingannya
++       `Compiler.Importance.Error`. `Link.Error.Reason
++       .CompilationFailed` menghitung galatnya dengan cara yang sama:
+
+% 0 1 0 1f0b19eea5dcfb850aca57b49dfc3444
+
+@ 2 0 0 1abafcaa45b3ef301db9a30127e134d4
++
+
+@ 0 5 0 1d651b35f76ed58e088303d37600bd6c
++ entry .ProgrammingLanguage   bahasa sumber, sebagai node sumber sebuah toolchain: `Scala`, `Java`, `Kotlin`
++     Sebuah `Artifact.Source` per bahasa yang memiliki kompiler di pustaka ini, dengan id `scala`,
++     `java`, dan `kotlin`: node tempat sebuah `Deliverable.Sources` berada, dari situ
++     `scalacEdges`, `javacEdges`, dan `kotlincEdges` mengarah ke universe yang dapat dikeluarkan
++     setiap kompiler. `Artifact.source(t"scala")` adalah node yang sama dengan
++     `ProgrammingLanguage.Scala`.
+
+% 0 1 0 11902ce2b50dcc690e96cb96c9f7c62d
+
+@ 0 5 0 0aaf491e66b3994a0ce04260cb24419c
++       Setiap node `Toolchain` adalah sebuah `Artifact`, dalam salah satu dari tiga tingkat:
++       `.Source` seperti `ProgrammingLanguage.Scala`, yang dikonsumsi kompiler; `.Ir` seperti
++       `Toolchain.Universe`, yang memuat konten dunia-terbuka sebelum penautan, tempat
++       pustaka-pustaka tersusun; atau `.Application` seperti `Artifact.Jar` atau `Apk`, format
++       tertutup yang dijalankan oleh sebuah host. Alat mengonsumsi format apa pun, tetapi hanya
++       pernah menghasilkan `Ir` atau `Application` — `Toolchain.Edge` menyatakannya dalam tipenya.
+
+% 1 1 0 0930caf87b839c0c0ef56e65d1f129dc
+
+@ 0 12 0 12c95e1aa57773c31d7a1ac6890866ad
++   entry .Kind   tingkat tempat sebuah format berada: `Source`, `Ir`, atau `Application`
++       Jenis yang digunakan untuk mendeklarasikan sebuah format, sebagai data. Dua format setara
++       hanya jika jenisnya setara, sehingga sumber dan aplikasi boleh berbagi nama.
++   entry .Source   tingkat format yang dikonsumsi kompiler: sebuah bahasa sumber
++       `kind` ditetapkan ke `Kind.Source`. Sumber bawaan adalah case-case dari
++       `ProgrammingLanguage`; `Artifact.source(id)` mendeklarasikan yang lain.
++   entry .Ir   tingkat representasi antara: classfile, `.sjsir`, `.nir`, komponen
++       `kind` ditetapkan ke `Kind.Ir`. Representasi antara bawaan adalah `Toolchain.Universe`
++       yang dihasilkan oleh kompilasi Scala, ditambah `Component` dan `WasmObject` yang tidak
++       memiliki edge; `Artifact.ir(id)` mendeklarasikan yang lain.
++   entry .Application   tingkat format tertutup yang dijalankan host: JAR, APK, bundel, biner
++       `kind` ditetapkan ke `Kind.Application`. Aplikasi bawaan adalah `Artifact.Jar`,
+
+% 1 1 0 115b2c26ba48460918ae5c8571c73b94
+
+@ 0 14 0 18057cd613fdda880066a5c4f50e34aa
++     entry .apply   `Toolchain.Setting[settings](appliesTo)(edit)`: pengaturan atas satu tipe pengaturan
++         Argumen pertama menyatakan format mana yang dikonfigurasi oleh pengaturan itu; argumen kedua
++         menyunting pengaturan setiap edge yang menargetkan salah satunya, dengan tipe `settings`.
++         `edit` yang melempar eksepsi menggagalkan produksi dengan `Link.Error` beralasan `Failed`.
++     entry #appliesTo   apakah pengaturan itu mengonfigurasi produksi sebuah format
++     entry #edit   pengaturan yang diterapkan pada pengaturan sebuah edge, berdasarkan format yang dihasilkan edge itu
++   entry #edges   edge-edge toolchain itu
++   entry #path   path terpendek yang unik di antara dua format, sebagai edge-edge yang dijalankan secara berurutan
++       `toolchain.path(Toolchain.Universe.Classfile, Apk)` adalah list `Toolchain.Edge` dari format pertama
++       ke format kedua; sebuah format adalah path sepanjang nol dari dirinya sendiri. Memunculkan
++       `Link.Error` dengan alasan `NoPath(source, target)` ketika tidak ada rute — berlawanan
++       dengan arah edge, atau ke node yang edge-nya tidak pernah didaftarkan — dan
++       `AmbiguousPath(source, target)` ketika dua rute atau lebih sama pendeknya. Format yang
++       dideklarasikan (`Artifact.ir(t"classfile")`) dirutekan persis seperti format bawaan yang
++       setara dengannya.
+
+@ 0 4 0 163c33720951b85c15e376f9adab754a
++       Ia memerlukan `Monitor`, `System`, dan `WorkingDirectory`, memunculkan `Link.Error`, dan
++       mencatat `Link.Event.Start` sebelum alat pertama serta `Link.Event.Linked` beserta path output
++       setelah alat terakhir; edge kompilasi di path meneruskan `Compiler.Event`-nya ke kanal yang
++       sama.
+
+% 0 1 0 10587fe4d9e3e4b30f72f944925b2b95
+
+@ 0 3 0 01b85cc1510c028b0683703766c2f357
++         Alat bawaan bersifat privat bagi penyedia edge-nya; yang dipegang pengguna adalah `Toolchain.Edge`,
++         yang `tool.name`-nya adalah apa yang dilaporkan sebuah path.
++     refer anthology.Toolchain.Edge
+
+@ 0 14 0 02b40ee970776d0a16829c620ef560ad
++     entry #Settings   tipe konfigurasi yang menggerakkan alat ini
++         `Unit` untuk edge kompilasi (kompiler membawa opsinya sendiri), `Text` untuk edge JAR (nama
++         berkas), `StandardConfig` Scala.js untuk `sjsEdges`, `NativeConfig` Scala Native untuk
++         `nativeEdges`, `Apk.Configuration` untuk `apkEdges`, dan `OciConfiguration` untuk
++         `ociEdges`.
++     entry #name   nama alat, sebagaimana dilaporkan sebuah path: `scalac`, `jar`, `dex`, `apk`, `oci`, …
++     entry #initial   pengaturan bawaan, sebelum `Toolchain.Setting` apa pun diterapkan
++     entry #run   menjalankan alat pada sebuah hasil kiriman, menulis ke sebuah direktori, dan mengembalikan apa yang dihasilkannya
++         `run(settings, input, entryPoints, out)`: `input` adalah `Deliverable` di node sumber
++         edge itu, `entryPoints` bersifat ambien di sepanjang path (setiap alat menerapkan atau
++         mengabaikannya sesuai tuntutan formatnya), dan `out` adalah direktori tujuan penulisan. Ia
++         memerlukan `Monitor`, `System`, dan `WorkingDirectory`, memunculkan `Link.Error`, dan
++         mencatat `Link.Event`.
++   entry .Triple   platform target untuk penautan native, dirender sebagai target triple LLVM
+
+@ 0 1 0 0dbffb67177dd3121636d7c86f25ba8b
++   entry .Edge   satu edge toolchain: sebuah alat yang menghasilkan format `target` dari format `source`
+
+% 1 1 0 1bdbacf73c006b8111e1c0f16ffddbe4
+
+@ 0 6 0 0de5145c0a7c557b105fa7930676408d
++         `Toolchain.Edge(source, target, tool)`. Target bertipe `Artifact.Ir | Artifact.Application`, karena
++         sumber tidak pernah dihasilkan. Penyedia edge — `jarEdges()`, `dexEdges()`, `apkEdges()`,
++         `sjsEdges()`, `nativeEdges()`, `ociEdges()`, `scalacEdges.classfile(…)`, `javacEdges(…)`,
++         `kotlincEdges(…)` — masing-masing mengembalikan edge untuk alatnya, dan `Toolchain(…)`
++         merangkai sejumlah list semacam itu; edge untuk format baru ditulis secara langsung,
++         dengan `Toolchain.Tool`-nya sendiri.
+
+% 2 1 0 16adc5fe4340f8a11bc8cc2a16df393f
+
+% 0 1 0 09d9c2651e22755b1b7115974390d062
+
+% 1 1 0 1bf6741eb30ed7e404658bbafddf274c
+
+% 2 1 0 0a905a16a5c17ee802283a23e1dd3372
+
+% 0 1 0 03b8f1c8e120a952063e95c038ecb122
+
+% 0 1 0 04148ff683b3cc3b0a734b7917efdd79
+
+% 0 1 0 018d2cd9449b2e7f0309229bca1157c5
+
+@ 0 1 0 17cdd69271c2ab5f160498ff7c424333
++         val edge = Edge(proto, descriptor, protoc)
+
+% 1 1 0 0f3eabc451a97fcc1c287adac9c062a8
+
+@ 0 3 0 14de5c5343b2dcdc0b4c2c6875c2e1b5
++     entry #source   format yang dikonsumsi alat itu
++     entry #target   format yang dihasilkan alat itu: representasi antara atau aplikasi
++     entry #tool   alat yang menjalankan edge itu
+
+@ 0 11 0 01ffb5d6ab2eab1d11f9da712aa48b22
++   entry .Event   apa yang dicatat toolchain saat menautkan: mulai, setiap pesan, dan path output
++     detail
++         Setiap `Link.Event` membawa tag `Log.Compiler`. `Toolchain#produce` mencatat `Start` pada
++         `info` sebelum alat pertama dan `Linked(path)` pada `info` setelah alat terakhir; setiap
++         alat meneruskan output linker-nya sendiri sebagai `Message(message)` — galat dan peringatan
++         linker Scala.js pada `warn`, info-nya pada `info`, dan sisanya pada `fine`; galat dan
++         peringatan D8 pada `warn`; dan, melalui `Compiler.Event.relay`, `Compiler.Event` dari edge
++         kompilasi pada levelnya masing-masing. `Link.Event is Loggable` harus berada dalam cakupan
++         untuk setiap `produce`.
++     entry .communicable   merender setiap peristiwa sebagai pesan
++         _starting linking_, _the linker reported: `message`_, dan _linked output written to
++         `path`_.
+
+@ 0 1 0 018272c75921524406164e888703cde1
++ entry .scalacEdges   edge kompilasi Scala dari sebuah toolchain: `ProgrammingLanguage.Scala` ke setiap universe
+
+% 0 1 0 07579802919c051600f29bfe91356146
+
+@ 0 6 0 193b37724b2475ee106a1fe8311cc17f
++       Alat itu, bernama `scalac`, membuat direktori output, meneruskan `Compiler.Event` kompiler
++       ke kanal `Link.Event` milik toolchain, dan memetakan hasilnya: kegagalan memunculkan
++       `Link.Error` dengan alasan `CompilationFailed(notices)` yang membawa setiap diagnostik, crash
++       memunculkan `CompilerCrash`, dan kompiler yang tidak dapat dikonfigurasi atau ditunggu
++       memunculkan `CompilerUnusable(t"scalac")`. Given `Scalac` diubah targetnya ke universe edge
++       itu, untuk apa pun ia dideklarasikan.
+
+@ 0 5 0 04f53b35888e993e16b334849917aa53
++   entry .classfile   edge dari `ProgrammingLanguage.Scala` ke `Toolchain.Universe.Classfile`, yang menggerakkan given `Scalac`
++   entry .sjsir   edge dari `ProgrammingLanguage.Scala` ke `Toolchain.Universe.Sjsir`, yang menambahkan `-scalajs`
++   entry .nir   edge dari `ProgrammingLanguage.Scala` ke `Toolchain.Universe.Nir`; memerlukan given `NirPlugin`
++       NIR dihasilkan oleh plugin kompiler Scala Native, sehingga edge ini hanya ada jika diberi
++       bukti lokasi plugin itu, yang menyediakan flag `-Xplugin:`-nya.
+
+@ 0 1 0 08917b4aa90e491319691388786b7924
++ entry .javacEdges   edge kompilasi Java dari sebuah toolchain: `ProgrammingLanguage.Java` ke `Toolchain.Universe.Classfile`
+
+@ 0 5 0 160e4a58fc22969b0fb14d5fe25b3cb9
++       `javacEdges(javac)` adalah list satu edge yang membawa `Javac` yang digerakkannya. Alat itu,
++       bernama `javac`, membuat direktori output, meneruskan peristiwa kompiler ke kanal
++       `Link.Event` milik toolchain, dan memetakan kegagalan ke `Link.Error` beralasan
++       `CompilationFailed(notices)`, crash ke `CompilerCrash`, dan kompiler yang tidak dapat
++       dikonfigurasi ke `CompilerUnusable(t"javac")`.
+
+% 0 1 0 1b53222e55982cb60084d86e9f7ac4df
+
+@ 0 1 0 1fef88db8effd1e90b7f82c36cad4778
++ entry .kotlincEdges   edge kompilasi Kotlin dari sebuah toolchain: `ProgrammingLanguage.Kotlin` ke `Toolchain.Universe.Classfile`
+
+@ 0 8 0 071af27435c3d840093088c31ab3117a
++       `sjsEdges()` mendaftarkan empat edge dari `Toolchain.Universe.Sjsir`: ke `anthology.Js` di
++       bawah sistem modul ES, CommonJS, dan skrip, serta ke `anthology.Wasm`; `.wasi()` menambahkan
++       edge kelima, ke `Wasi(Wasi.Version.Wasip2)`, dan hanya ada jika diberi `WasiToolchain` dan
++       `Wasi.World`. Semuanya menggerakkan linker Scala.js — pustaka JVM yang dibundel bersama
++       `anthology.link` — atas direktori emisi serta direktori dan JAR dari classpath-nya, dengan
++       setiap `EntryPoint` sebagai module initializer yang memanggil `main`-nya, dan menulis
++       `main.js` atau `main.wasm` ke dalam direktori output. Pesan-pesan linker dicatat sebagai
++       `Link.Event.Message`, dan linker yang melempar eksepsi memunculkan `Link.Error` beralasan
++       `Failed`.
+
+@ 0 7 0 11cf8982769bd7c90003dcb09f84c7bf
++       `dexEdges()` adalah list satu edge. Alat itu, bernama `dex`, memberi D8 (pustaka JVM yang
++       dibundel bersama `anthology.dex`) classfile dari direktori emisi dan seluruh classpath —
++       arsip secara utuh, direktori sebagai berkas `.class` yang dienumerasi, dengan
++       `module-info.class` dikecualikan — dan menulis `main.dex.jar` ke dalam direktori output.
++       Galat dan peringatan D8 dicatat sebagai `Link.Event.Message` pada `warn`; run yang melempar
++       eksepsi memunculkan `Link.Error` beralasan `Failed`.
++   entry .apply   edge dexing

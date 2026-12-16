@@ -743,7 +743,7 @@ object Jdwp:
 
     // Opens a connection over an already-connected duplex: exchanges the handshake, starts the
     // writer and reader pumps, negotiates identifier sizes, lends the connection, and tears
-    // everything down afterwards. Modelled on `exegesis.LspSessional.exchange`.
+    // everything down afterwards. Modelled on `exegesis.Lsp.Sessional.exchange`.
     private[vivisection] def exchange[result](duplex: Duplex)(lambda: Connection => result)
       ( using monitor: Monitor, probate: Probate, diagnostics: Diagnostics )
       ( using Tactic[Debugger.Error] )

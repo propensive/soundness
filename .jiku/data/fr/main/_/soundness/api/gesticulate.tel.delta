@@ -1,0 +1,17 @@
+jiku 2 language
+
+@ 0 7 0 08de21b2dd7ceb3409ea8ea904a4ae0b
++     detail
++         Une `Part` est ce que produit `Multipart.parse` pour chaque section du corps : la
++         `#disposition` et les paramètres `#name` et `#filename` de son en-tête
++         `Content-Disposition`, tous ses `#headers` par nom, et son `#body`, un `Stream.Source[Data]`
++         prêté par l'entrée. Une partie `is Streamable by Data over Credit` (`.streamable`), de
++         sorte que son corps se lit avec les verbes habituels — `part.read[Data]`,
++         `part.read[Text]` avec un `Charset` dans la portée, ou `part.body()` pour le flux
++         lui-même.
+
+@ 0 3 0 1630d1b11ec0bb5d0ca9eb6194b21cb3
++       detail
++           Un `Stream.Source[Data]` : `body()` donne le `Stream[Data] over Credit` à partir de l'endroit
++           où la lecture précédente s'est arrêtée, et nécessite une `Tactic[Truncation.Error]`. Il
++           se lit comme vide une fois la partie suivante forcée.

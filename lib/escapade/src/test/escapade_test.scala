@@ -61,7 +61,7 @@ object Tests extends Suite("ansi", m"Escapade tests"):
 
     // Locates `text` in the PTY buffer and checks that every cell satisfies `predicate`;
     // absence of the text fails the check honestly.
-    def styled(pty: Pty, text: Text)(predicate: Style => Boolean): Boolean =
+    def styled(pty: Pty, text: Text)(predicate: Pty.Style => Boolean): Boolean =
       pty.buffer.find(text).lay(false)(_.styles.all(predicate))
 
     // chroma values we'll reference repeatedly

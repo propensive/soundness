@@ -39,6 +39,8 @@ import gossamer.*
 import prepositional.*
 import spectacular.*
 
+import Face.{Slant, Stretch, Weight}
+
 object Typeface:
   given discernible: [typeface <: Typeface] => typeface is Discernible =
     Discernible.by[typeface](_.name)

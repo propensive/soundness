@@ -32,5 +32,4 @@
                                                                                                   */
 package soundness
 
-export phoenicia.{Face, Font, Glyph, Medium, Opentype, Sfnt, Slant, Stretch, Truetype,
-    Typeface, Typesettable, Variation, Weight}
+export phoenicia.{Face, Font, Glyph, Medium, Opentype, Sfnt, Truetype, Typeface, Typesettable}

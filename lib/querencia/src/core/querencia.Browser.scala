@@ -43,7 +43,7 @@ import vacuous.*
 import xenophile.*
 
 // The `Browser` ecosystem: the web platform's foreign types, read with xenophile's
-// `WebIdlDialect` from the WebIDL of its specifications (`/querencia/web.idl`, which
+// `WebIdl.Dialect` from the WebIDL of its specifications (`/querencia/web.idl`, which
 // `etc/update-web-idl.py` generates). `Browser` is a distinct ecosystem
 // from the general `WebIdl` one so it owns the DOM's `Interface` (and so its `Foreign` values may
 // render to JavaScript and serve as Honeycomb event handlers) without monopolising `WebIdl`.
@@ -157,7 +157,7 @@ object Browser extends Dynamic:
     ${Xenophile.async[Browser, result]('body)}
 
 trait Browser extends Ecosystem:
-  type Grammar = WebIdlDialect.type
+  type Grammar = WebIdl.Dialect.type
 
   // In a script compiled for the browser, a navigation is made with Scala.js's dynamic calls.
-  type Emission = "xenophile.JsInvoke"
+  type Emission = "xenophile.Js$Invoke"

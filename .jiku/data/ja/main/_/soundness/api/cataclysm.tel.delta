@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 13 0 0fd545003e0002400e4fd751921d8070
++     - `cataclysm.core`：`Css` とそのノード、エラー、キーワード、`Css.Convertible`。セレクターのモデル（`SelectorList`、`Selector`、`Selector.Compound`、`Selector.Simple`、…）。プロパティのデータセット（`Css.Property`、`Css.Syntax.Matcher`、`Css.Syntax`、`ValueToken`、`Css.Outcome`）。単位（`Px`、`Rem`、`Vw`、`Pct`、`Deg`、`Fr`、…）。`css"…"` 補間子。`classes` と `ids` の拡張。そして `formatting` と `construables` のパッケージ。JVM、Scala.js、Scala Native 向けにコンパイルされる。
++     - `cataclysm.fonts`：`Web` メディアとその書体のプロビジョン（`Web.linked`、`Web.imported`、`Web.local`、総称ファミリー）、`FontFace`、`Css.fontFace` と `Css.fontFaces`、そして phoenicia の `Face` や `Font` を、それを選択する `Css.Style` に変える `style` 拡張。
++     - `cataclysm.html`：honeycomb とのバインディング。`inlineStyle` は `Css.Style` を `style` 属性にし、`Styles` と `cssBindings.checkedBinding` は、テンプレート中のすべてのクラス名と id 名を、クラスパス上のスタイルシートに照らしてコンパイル時に検査する。
+
+% 0 1 0 1fbf8f5ed1c9f70c03c8d7bf7e1749cd
+
+% 0 1 0 0107cd16a484ffd314ed180941184e54
+
+@ 0 4 0 150b511839fd85171d3cb4541b793ef4
++         `<line-width> ||
++         <line-style> || <color>` のような値定義構文の文字列をパースした形である。
++         この記法で、MDN のデータセットは各プロパティに許される値を記述しており、`Css.Syntax.Matcher` は具体的な値をこれに照らして照合する。
++         `Css.Property#grammar` はプロパティの `Css.Syntax` である。
+
+% 0 1 0 022edfa23b4753fd072e842b1ebb2f1b
+
+% 0 1 0 0950430f7dc0174f0b2f31da7ba65daa
+
+@ 0 1 0 010e4b67b3454724186ba3133f2ac203
++   entry .Property   MDN のデータセットにある CSS プロパティの定義：名前と値の文法
+
+% 1 1 0 1f09f9e506cc2bda12de2f65b73aa42b
+
+@ 0 5 0 19ae2a21034a1f2608c702d95b9946a4
++         既知のすべての CSS プロパティ（六百を超え、MDN の `css/properties.json` データセット（CC0）から、ビルド時にライブラリに組み込まれる）は、その `#name` と `#syntax` からなる `Css.Property` である。
++         `#syntax` は値定義構文の生の文字列であり、`#grammar` が必要に応じてこれを `Css.Syntax` にパースする。
++         `Css.Property.of(name)` は一つを検索する。
++         `.all` は表全体であり、`.list` は同じものをデータセットの順に並べたものである。
+
+% 2 3 0 1144fe1054fc025f0f3803a6529ff561
+
+% 5 1 0 043619cdac8bda66049f204f79740c94
+
+% 0 1 0 19479d1992bdcb9e12e8cbc4505a344f
+
+% 0 1 0 110e0fecdba3fd8e0ee860005c015582
+
+% 0 1 0 1b4527a106e523bc1fbe4cacee8942a9
+
+% 0 1 0 08280d25c9df47ca0413e0eb101ca753
+
+% 0 1 0 13d9b825cb283f581dca63ca5fbfb335
+
+% 1 1 0 02066a0f9d0651140e4dddf60d7ea51c
+
+@ 0 2 0 0a6632087e600df80b02483b1d6e3d5e
++         カスタムプロパティ（`--name`）は定義なしで正しく、呼び出し側の責任である。
++         `of` はそれらに対して `Unset` を返す。
+
+% 1 1 0 01bc3dec217e711c1947cf30c10d9dc0
+
+% 0 1 0 0a596e9700bf72c81f5bcb708de5a92c
+
+@ 0 9 0 1c0d9116a0d6748b1b88b9bc1ecec2ba
++     entry .list   既知のすべてのプロパティ。データセットの順
++     entry .all   既知のすべてのプロパティ。`Dictionary` の中で名前をキーとする
++     entry .descriptors   アットルールの既知の記述子すべて。`Dictionary` 内で `rule/descriptor` をキーとする
++     entry .descriptor   アットルールの記述子（`font-face` の `src` など）の定義、または `Unset`
++     entry .descriptive   アットルールが、データセットの定義する記述子をブロックに持つものかどうか
++     entry .of   名前のついたプロパティの定義。認識されたプロパティでなければ `Unset`
++     entry #name   プロパティの名前。ケバブケース
++     entry #syntax   データセットが書くとおりの値の文法。`<length> | auto`
++     entry #grammar   `Css.Syntax` にパースされた値の文法。最初に使うときに計算される
+
+@ 0 5 0 16d37f7abcb025d71e17d6f704e35492
++   entry #check   値を、プロパティの文法に照らして、または `Css.Syntax` に直接照らして検査する
++       二つのオーバーロードがある。
++       `check(property: Css.Property, value)` はプロパティのパースされた文法を使い、`check(grammar: Css.Syntax, value)` は任意の文法を使う。
++       どちらも `Tactic[Css.Error]` を必要とし、エラーが発生するのは値のテキストをトークン化できない場合（閉じられていない文字列）だけである。
+
+% 10 1 0 154e1d697ae909bc1fb0a53245c44e8d
+
+% 10 1 0 08f79e7e489536700295b441ed93ec1a
+
+% 10 1 0 1cdcff7363f7397b1fec708d3f0d5c95
+
+% 0 1 0 11359972151d51731cbec51fb9d81074

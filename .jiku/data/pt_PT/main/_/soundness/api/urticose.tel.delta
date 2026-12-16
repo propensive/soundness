@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 1 0 0354b50c92f6ef151767f3f2476ad4d4
++         `as[Ipv4]`, `as[Ipv6]`, `as[Ipv4.Subnet]` e `as[Ipv6.Subnet]`, pelos descodificadores de
+
+@ 0 1 0 06ee5c8fa4efce15039750353376198c
++         A case class `Ipv4.Subnet` e o seu companheiro, exportados para o pacote `urticose`.
+
+@ 0 2 0 01f839bf78cfdcbd097b614d546db736
++         A case class `Ipv6.Subnet` e o seu companheiro, exportados para o pacote `urticose`.
++     entry .showable   renderiza uma sub-rede como `address/prefix`, com o endereço na sua forma mais curta

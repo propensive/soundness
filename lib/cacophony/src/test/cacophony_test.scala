@@ -107,15 +107,15 @@ object Tests extends Suite("audio", m"Cacophony Tests"):
     . assert(_ == 4L)
 
     test(m"Monaural channel layout reports 1 channel"):
-      summon[Monaural is ChannelLayout].channels
+      summon[Monaural is Audio.ChannelLayout].channels
     . assert(_ == 1)
 
     test(m"Stereo channel layout reports 2 channels"):
-      summon[Stereo is ChannelLayout].channels
+      summon[Stereo is Audio.ChannelLayout].channels
     . assert(_ == 2)
 
     test(m"Surround[6] channel layout reports 6 channels"):
-      summon[Surround[6] is ChannelLayout].channels
+      summon[Surround[6] is Audio.ChannelLayout].channels
     . assert(_ == 6)
 
     test(m"Audio.to preserves frame count"):
@@ -154,7 +154,7 @@ object Tests extends Suite("audio", m"Cacophony Tests"):
     test(m"A feed opened for capture with a layout compiles"):
       demilitarize:
         val feed: Feed = ???
-        feed.open[Pcm across Monaural](Read, PcmFlag.Rate(8000)): input ?=>
+        feed.open[Pcm across Monaural](Read, Pcm.Flag.Rate(8000)): input ?=>
           input.stream.head
       . map(_.message)
     . assert(_ == Nil)
@@ -162,6 +162,6 @@ object Tests extends Suite("audio", m"Cacophony Tests"):
     Feed.list.head.let: feed =>
       if feed.supports[Monaural](8000.0*Hertz, 16) then
         test(m"Scoped capture from a feed produces audio chunks"):
-          feed.open[Pcm across Monaural](Read, PcmFlag.Rate(8000), PcmFlag.Chunk(1024)):
+          feed.open[Pcm across Monaural](Read, Pcm.Flag.Rate(8000), Pcm.Flag.Chunk(1024)):
             input ?=> input.stream.head.let(_.channels)
         . assert(_ == 1)

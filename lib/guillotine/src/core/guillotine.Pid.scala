@@ -49,7 +49,9 @@ object Pid:
   // rather than by summoning `Pid is Showable`.
   given inspectable: [pid <: Pid] => pid is Inspectable = showable.text(_)
 
-  given sshAgentPid: (tactic: Tactic[Number.Error]) => ((Variable["sshAgentPid", Pid])^{tactic}) =
+  given sshAgentPid: (tactic: Tactic[Number.Error])
+  =>  ((Environment.Variable["sshAgentPid", Pid])^{tactic}) =
+
     text => Pid(text.as[Int])
 
   given decodable: (tactic: Tactic[Number.Error]) => ((Pid is Decodable in Text)^{tactic}) = text =>

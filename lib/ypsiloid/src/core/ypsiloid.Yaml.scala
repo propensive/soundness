@@ -674,7 +674,7 @@ object Yaml extends Yaml1, Dynamic:
 
     def withPosition(yaml: Yaml): Focus = copy(position = yaml.locate(pointer))
 
-  object Ast extends Format:
+  object Ast extends Parse.Format:
     // The same YAML value, whatever it was written as, as `Yaml`'s own instance compares.
     given discernible: Ast is Discernible = Discernible.by[Ast](form(_, true))
 
@@ -700,14 +700,14 @@ object Yaml extends Yaml1, Dynamic:
         column:              Int,
         override val offset: Optional[Int] = Unset,
         override val length: Optional[Int] = Unset )
-    extends Format.Position derives Discernible:
+    extends Parse.Format.Position derives Discernible:
       def describe: Text = ("line "+line+", column "+column).tt
 
       // `line`/`column` are 1-based here; the public span is 0-based.
       override def span: Span =
         Span.line((line - 1).max(0).z, (column - 1).max(0).z, length.or(0))
 
-    enum Issue extends Format.Issue:
+    enum Issue extends Parse.Format.Issue:
       case DirectiveWithoutDocumentStart
       case DirectivesOutOfPlace
       case MissingDocumentStart

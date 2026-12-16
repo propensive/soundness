@@ -32,4 +32,4 @@
                                                                                                   */
 package soundness
 
-export xenophile.{Typescript, TypescriptDialect}
+export xenophile.Typescript

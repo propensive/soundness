@@ -815,7 +815,7 @@ object Bintel:
   // Decode BinTEL body bytes to a typed value, deriving the schema from the value's type
   // — the inverse of `value.bintel`.
   def read[value: Tel.Decodable](data: Data)
-    ( using value is TelSchematic over Tels.Type )
+    ( using value is Tels.Schematic over Tels.Type )
     ( using Tactic[Bintel.Error], Tactic[Tel.Error] )
   :   value =
 
@@ -826,7 +826,7 @@ object Bintel:
   // encoding through the codec binding.
   def read[value: Tel.Decodable]
     ( data: Data, codecs: Tel.Codec.Bindings, checkCanonical: Boolean = false )
-    ( using value is TelSchematic over Tels.Type )
+    ( using value is Tels.Schematic over Tels.Type )
     ( using Tactic[Bintel.Error], Tactic[Tel.Error] )
   :   value =
 

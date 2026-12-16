@@ -9,7 +9,7 @@ detail
     repository handle, rather than as command strings assembled by hand and text output parsed
     afterwards. A branch (`Git.Branch`), a tag (`Git.Tag`) and a commit hash (`Git.Hash`) are
     distinct types, so an operation which expects a branch does not accept a tag; results come
-    back as values (`Commit`, `Git.Delta`, `Git.Head`, `Git.Merge.Outcome`) rather than as text to
+    back as values (`Git.Commit`, `Git.Delta`, `Git.Head`, `Git.Merge.Outcome`) rather than as text to
     re-parse; failures are a `Git.Error` with a numbered `Git.Error.Reason`; and the API is honest
     about the one thing every Git library must be honest about: the repository is on disk, and
     other processes write it.
@@ -121,8 +121,8 @@ detail
 
     The library is split into components, by what each needs from the platform:
 
-    - `octogenarian.core` — the model (`Git` and everything nested in it, `Commit`, `Git.Delta`,
-      `Git.Hunk`, `Git.Patch`, `Git.Remote`, `ReflogEntry`, `Notes` and `NoteRef`), the `Git.Repo` and
+    - `octogenarian.core` — the model (`Git` and everything nested in it, `Git.Delta`,
+      `Git.Hunk`, `Git.Patch`, `Git.Remote`, `Git.Reflog.Entry`, `Notes` and `NoteRef`), the `Git.Repo` and
       `Git.Worktree` handles and the `Git.Backend` typeclass they drive. No process is spawned
       here, so a consumer of the native backend never compiles guillotine. JVM and Scala Native;
       on Scala Native, whose javalib has no `java.time`, a new commit is stamped in UTC.
@@ -154,7 +154,7 @@ refer octogenarian.Git.Repo
 refer octogenarian.Git.Worktree
 refer octogenarian.Git.Backend
 refer octogenarian.gitBackends
-refer octogenarian.Commit
+refer octogenarian.Git.Commit
 refer octogenarian.Native
 refer aperture.Stale
 
@@ -194,7 +194,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
   refer octogenarian.Git.Worktree
   refer octogenarian.Git.Backend
   refer octogenarian.Git.Error
-  refer octogenarian.Commit
+  refer octogenarian.Git.Commit
   entry .Ref   a fully-qualified reference path, `refs/heads/main`, as a `Path on Git.Refs`
       `Git.Ref` is the alias `Path on Git.Refs`: a reference such as `refs/heads/main`,
       `refs/tags/v1` or `refs/notes/commits`, modeled as a path on the `Git.Refs` plane, so it
@@ -555,7 +555,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
     entry #text   the timestamp as git writes it: `1700000000 +0130`
   entry .Signature   an `author`, `committer` or `tagger` line: who, and when
     detail
-        A `Git.Identity` with a `Git.Timestamp`, as `Commit#author`, `Commit#committer` and
+        A `Git.Identity` with a `Git.Timestamp`, as `Git.Commit#author`, `Git.Commit#committer` and
         `Git.Tag.Annotation#tagger` carry it. Not to be confused with a cryptographic
         signature, which is a `Git.Signer`'s business.
     entry .parse   a signature from a header line, `Hamlet <hamlet@example.com> 1700000000 +0100`, or `Unset`
@@ -856,7 +856,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
     entry .Option   `Autosquash`, `KeepEmpty`, `NoRenames`, `Signoff` or `Autostash`
   entry .Pull   how a pull integrates what it fetched
     entry .Mode   `Merge`, `Rebase` or `FastForwardOnly`
-        `Merge` merges `FETCH_HEAD` as `FastForward.Auto` would; `FastForwardOnly` refuses
+        `Merge` merges `FETCH_HEAD` as `Git.FastForward.Auto` would; `FastForwardOnly` refuses
         anything but a fast-forward; `Rebase` rebases the branch onto it, reporting a
         completed rebase as `Merged`.
   entry .Push   the force policy of a push, and what happened to each ref
@@ -1005,7 +1005,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
     entry #restore   restores paths in the index or the working tree from a source
     entry #clean   deletes untracked files, returning the paths removed
     entry #writeTree   writes the index as a tree object, returning its hash
-    entry #readTree   brings the index (and, for `Hard`, the working files) into line with HEAD, as a `ResetMode` says
+    entry #readTree   brings the index (and, for `Hard`, the working files) into line with HEAD, as a `Git.Reset.Mode` says
     entry #diffWorktree   the working files or the index against HEAD or a revision
     entry #tracked   every path the index tracks
     entry #conflicts   every path in conflict
@@ -1152,7 +1152,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
           An annotated tag is peeled to the commit its tag object points at; `.tag` reads the
           unpeeled `Git.Tag.Target`.
       entry .tag   what a tag points at, lightweight or annotated, or `Unset` if there is no such tag
-      entry .log   the commits reachable from a revision, newest first, as a `Stale[List[Commit]]`
+      entry .log   the commits reachable from a revision, newest first, as a `Stale[List[Git.Commit]]`
           From `HEAD` unless `from` is given; at most `limit` commits; only those touching
           `paths` if any are named. An unborn branch has no history and gives `Nil`; any other
           unresolvable start raises `NoSuchRef`.
@@ -1172,13 +1172,13 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
             repo.log(limit = 10).value.map(_.message)
           ```
       entry .revList   the hashes reachable from a revision, newest first, optionally stopping at `until`, as a `Stale` list
-      entry .reflog   the local history of where a ref has pointed, newest first, as a `Stale[List[ReflogEntry]]`
+      entry .reflog   the local history of where a ref has pointed, newest first, as a `Stale[List[Git.Reflog.Entry]]`
           Of `HEAD` unless `ref` is given: the record which makes a mistaken reset recoverable.
       entry .mergeBase   the best common ancestor of two commits, or `Unset` if they share none
       entry .isAncestor   whether one commit is reachable from another
       entry .exists   whether an object with a hash is in the database
       entry .show   any object by its hash, as a `Git.Object`; raises `NoSuchObject` if absent
-      entry .commitAt   the commit with a hash, as a `Commit`; raises `NoSuchObject` for any other object
+      entry .commitAt   the commit with a hash, as a `Git.Commit`; raises `NoSuchObject` for any other object
           Named `commitAt`, not `commit`, since `commit` is the worktree's write verb and a
           grant-gated handle cannot overload.
       entry .treeAt   the entries of the tree with a hash; raises `NoSuchObject` for any other object
@@ -1401,7 +1401,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
       entry .amend   rewrites the tip commit with a new message or signature, keeping its parents and author
           `amend(message, head, signer)`: the tree is the index as it stands now. Raises
           `NoSuchRef(HEAD)` on an unborn branch.
-      entry .reset   moves HEAD to a revision under a `ResetMode`, conditional on a reading of HEAD
+      entry .reset   moves HEAD to a revision under a `Git.Reset.Mode`, conditional on a reading of HEAD
           `Soft` moves HEAD alone; `Mixed` resets the index too; `Hard` resets the working
           files as well; `Merge` and `Keep` are git's safer variants. Returns the commit moved
           to; raises `NoSuchRef` if the revision does not resolve.
@@ -1410,7 +1410,7 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
           Returns the new `Stale[Git.Head]`. Raises `Dirty(paths)` if local changes would be
           overwritten, and `RefExists` if `create` names an existing branch.
       entry .merge   merges a revision into HEAD, conditional on a reading of HEAD, under a fast-forward policy
-          `merge(revision, head, ff, message, sign)`: `FastForward.Auto` fast-forwards when it
+          `merge(revision, head, ff, message, sign)`: `Git.FastForward.Auto` fast-forwards when it
           can, `Only` refuses anything else (`NotFastForward`), `Never` always makes a merge
           commit. The outcome is `FastForwarded`, `Merged`, `UpToDate` or `Stopped(operation)`
           on a conflict.
@@ -1583,41 +1583,63 @@ entry .Git   the namespace of Git's model and of the repository and worktree han
     entry .Status   how a file changed: `Added`, `Modified`, `Deleted`, `Renamed`, `Copied` or `TypeChanged`
         Carried by each `Delta`. `Patch.parse` infers it from the patch headers: `/dev/null` on
         one side, `rename from`, `copy from`, `new file mode`, `deleted file mode`.
-entry .Commit   a commit as stored: its hash, tree, parents, author, committer, signature and message
-  detail
-      What `log()` lists and `commitAt(hash)` reads: the commit's own hash, the tree it
-      snapshots, its parents (none for a root commit, two for a merge), who wrote it and who
-      committed it (each a `Git.Signature`, with a timestamp), the armored signature block if
-      it carries a `gpgsig` header, and its message without the trailing newline git appends.
 
-      ```scala
-      import soundness.*
-      import gitBackends.commandlineGit
-      import gitCommands.searchpathGitCommand
-      import environments.javaBaseEnvironment
-      import workingDirectories.javaBaseWorkingDirectory
-      import logging.silentLogging
-      import strategies.throwUnsafely
+  entry .FastForward   whether a merge may, must or must not fast-forward: `Auto`, `Only` or `Never`
+      The policy `merge` takes, so that whether a merge commit is created is stated rather than
+      inherited from configuration. `Auto` fast-forwards when it can; `Only` refuses anything
+      else, raising `NotFastForward`; `Never` always makes a merge commit.
 
-      val directory: Path on Linux = p"/tmp/repo"
+  entry .Reflog   a ref's log of moves, as read by `reflog()`
+    entry .Entry   one line of a reflog: where a ref pointed, when, and why it moved
+      detail
+          What `reflog()` lists, newest first: the hash the ref held after the move, the selector
+          (`HEAD@{0}`), the time of the move in seconds since the epoch, and the message the
+          operation recorded (`commit: Add notes`, `branch: Created from …`, `reset: moving to
+          main`).
+      entry #hash   the hash the ref held after the move
+      entry #selector   the entry's selector, `HEAD@{0}`
+      entry #timestamp   when the ref moved, in seconds since the epoch
+      entry #message   why it moved, as the operation recorded it
 
-      directory.open[Git.Repo](): repo ?=>
-        repo.log(limit = 1).value.map: commit =>
-          t"${commit.commit} by ${commit.author.identity.name}: ${commit.message}"
-      ```
-  refer octogenarian.Git.Signature
-  entry #commit   the commit's own hash
-  entry #tree   the hash of the tree it snapshots
-  entry #parents   its parents, oldest history first: none for a root commit, two for a merge
-  entry #author   who wrote it and when
-  entry #committer   who committed it and when
-  entry #signature   the armored signature from its `gpgsig` header, if it is signed
-  entry #message   the message, without the trailing newline git stores
+  entry .Reset   the namespace of `reset`'s modes
+    entry .Mode   what `reset` moves besides HEAD: `Soft`, `Mixed`, `Hard`, `Merge` or `Keep`
+      detail
+          `Soft` moves HEAD alone, leaving the index and working files as they are; `Mixed` resets
+          the index too; `Hard` resets the working files as well, discarding local changes;
+          `Merge` and `Keep` are git's variants which refuse to discard uncommitted changes.
+          `#flag` is the command-line spelling.
+      entry #flag   the flag git knows the mode by: `--soft`, `--mixed`, `--hard`, `--merge`, `--keep`
 
-entry .FastForward   whether a merge may, must or must not fast-forward: `Auto`, `Only` or `Never`
-    The policy `merge` takes, so that whether a merge commit is created is stated rather than
-    inherited from configuration. `Auto` fast-forwards when it can; `Only` refuses anything
-    else, raising `NotFastForward`; `Never` always makes a merge commit.
+  entry .Commit   a commit as stored: its hash, tree, parents, author, committer, signature and message
+    detail
+        What `log()` lists and `commitAt(hash)` reads: the commit's own hash, the tree it
+        snapshots, its parents (none for a root commit, two for a merge), who wrote it and who
+        committed it (each a `Git.Signature`, with a timestamp), the armored signature block if
+        it carries a `gpgsig` header, and its message without the trailing newline git appends.
+
+        ```scala
+        import soundness.*
+        import gitBackends.commandlineGit
+        import gitCommands.searchpathGitCommand
+        import environments.javaBaseEnvironment
+        import workingDirectories.javaBaseWorkingDirectory
+        import logging.silentLogging
+        import strategies.throwUnsafely
+
+        val directory: Path on Linux = p"/tmp/repo"
+
+        directory.open[Git.Repo](): repo ?=>
+          repo.log(limit = 1).value.map: commit =>
+            t"${commit.commit} by ${commit.author.identity.name}: ${commit.message}"
+        ```
+    refer octogenarian.Git.Signature
+    entry #commit   the commit's own hash
+    entry #tree   the hash of the tree it snapshots
+    entry #parents   its parents, oldest history first: none for a root commit, two for a merge
+    entry #author   who wrote it and when
+    entry #committer   who committed it and when
+    entry #signature   the armored signature from its `gpgsig` header, if it is signed
+    entry #message   the message, without the trailing newline git stores
 
 entry .Notes   the plane of git notes: a path rooted at a commit hash, descending through a namespace
   detail
@@ -1691,25 +1713,6 @@ entry .content   the note a `NoteRef` addresses, decoded, read through the repos
     `Stale`, since a note is reached through a ref another process may move. It is named
     `content` rather than `read`, since a `NoteRef` is a path and paths are readable;
     import it by name (`import octogenarian.content`) so that it wins on specificity.
-
-entry .ReflogEntry   one line of a reflog: where a ref pointed, when, and why it moved
-  detail
-      What `reflog()` lists, newest first: the hash the ref held after the move, the selector
-      (`HEAD@{0}`), the time of the move in seconds since the epoch, and the message the
-      operation recorded (`commit: Add notes`, `branch: Created from …`, `reset: moving to
-      main`).
-  entry #hash   the hash the ref held after the move
-  entry #selector   the entry's selector, `HEAD@{0}`
-  entry #timestamp   when the ref moved, in seconds since the epoch
-  entry #message   why it moved, as the operation recorded it
-
-entry .ResetMode   what `reset` moves besides HEAD: `Soft`, `Mixed`, `Hard`, `Merge` or `Keep`
-  detail
-      `Soft` moves HEAD alone, leaving the index and working files as they are; `Mixed` resets
-      the index too; `Hard` resets the working files as well, discarding local changes;
-      `Merge` and `Keep` are git's variants which refuse to discard uncommitted changes.
-      `#flag` is the command-line spelling.
-  entry #flag   the flag git knows the mode by: `--soft`, `--mixed`, `--hard`, `--merge`, `--keep`
 
 entry .SshUrl   a repository's address over SSH: an optional user, a checked hostname and a path
   detail
@@ -2269,7 +2272,7 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
       Ignored files go only when `ignored` is set.
   entry #writeTree   writes the index as a tree object and returns its hash
       An index with unmerged entries is `Git.Error(Conflict(paths))`.
-  entry #readTree   resets the index, and for `ResetMode.Hard` the working files, to `HEAD`
+  entry #readTree   resets the index, and for `Git.Reset.Mode.Hard` the working files, to `HEAD`
       `Soft` changes nothing; `Mixed` rewrites the index from `HEAD` with stat data left
       unverified, so the next status hashes each file; `Hard` also rewrites the working files,
       comparing against what is on disk rather than the index so a modified file is replaced.
@@ -2286,7 +2289,7 @@ entry .Native   the `Git.Backend` which reads and writes a repository's files it
       current commit by a compare-and-swap expecting it absent, so a branch which already
       exists is `Git.Error(Moved)`, and `HEAD` is pointed at it without touching the files.
   entry #merge   merges a revision into `HEAD`: fast-forward, a merge commit, or a stop on conflicts
-      Honors the `FastForward` policy, writes conflict markers from a diff3 merge of the two
+      Honors the `Git.FastForward` policy, writes conflict markers from a diff3 merge of the two
       sides against their merge base, and on conflicts leaves `MERGE_HEAD` and `MERGE_MSG`
       for `sequence` to continue or abort. Signing a merge commit natively is
       `Git.Error(Unsupported)`.

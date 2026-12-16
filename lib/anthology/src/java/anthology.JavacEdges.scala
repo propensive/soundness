@@ -44,15 +44,15 @@ import parasite.*
 import prepositional.*
 import serpentine.*
 
-import anthology.Toolchain.{Tool, Universe}
+import anthology.Toolchain.{Edge, Tool, Universe}
 import errorDiagnostics.emptyDiagnostics
 import probates.cancelProbate
 
-// The Java compile edge of a toolchain: `Language.Java` to the classfile universe. Java has one
-// backend, so unlike Scala there is nothing to choose.
+// The Java compile edge of a toolchain: `ProgrammingLanguage.Java` to the classfile universe. Java
+// has one backend, so unlike Scala there is nothing to choose.
 object javacEdges:
   def apply(javac: Javac): List[Edge] =
-    List(Edge(Language.Java, Universe.Classfile, JavacTool(javac)))
+    List(Edge(ProgrammingLanguage.Java, Universe.Classfile, JavacTool(javac)))
 
   private case class JavacTool(javac: Javac) extends Tool:
     type Settings = Unit
@@ -66,7 +66,7 @@ object javacEdges:
         entryPoints: List[EntryPoint],
         out:         Path on Local )
       ( using Monitor, System, WorkingDirectory )
-      ( using tactic: Tactic[Link.Error], linkEvents: LinkEvent is Loggable )
+      ( using tactic: Tactic[Link.Error], linkEvents: Link.Event is Loggable )
     :   Deliverable =
 
       val (sources, classpath) = input.sources(Universe.Classfile)

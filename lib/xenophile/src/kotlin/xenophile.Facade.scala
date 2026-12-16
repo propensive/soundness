@@ -59,7 +59,7 @@ object Facade extends prophesy.Completable:
         transport.dealias.classSymbol.let(_.fullName.s.replace("$.", ".").nn.tt)
 
       className.let: className =>
-        KotlinDialect.resolve(className).lay(List[prophesy.Completion]()): members =>
+        Kotlin.Dialect.resolve(className).lay(List[prophesy.Completion]()): members =>
           members.to[List].order(_(0).s).map: (name, prototype) =>
             // The `Optional` parameter list is bound to a typed local before it is read
             // (`wildApprox`).
@@ -68,7 +68,7 @@ object Facade extends prophesy.Completable:
             val kind = declared.lay(prophesy.Completion.Kind.Term): _ =>
               prophesy.Completion.Kind.Method
 
-            val signature = KotlinFacade.rendered(name, prototype)
+            val signature = Kotlin.Facade.rendered(name, prototype)
             prophesy.Completion(name, kind, Syntax.Symbolic(signature))
 
       . or(Nil)
@@ -95,33 +95,33 @@ trait Facade extends Selectable, Dynamic, Transportive:
 
   // The underlying value (`k` for "Kotlin"), at the full Scala type the facade records: the
   // escape hatch back to plain Java-level interop, typed so no cast is needed at the boundary.
-  transparent inline def k: Any = ${KotlinFacade.unwrapped('this)}
+  transparent inline def k: Any = ${Kotlin.Facade.unwrapped('this)}
 
   transparent inline def selectDynamic(name: String): Any =
-    ${KotlinFacade.select('this, 'name)}
+    ${Kotlin.Facade.select('this, 'name)}
 
   transparent inline def applyDynamic(name: String)(inline arguments: Any*): Any =
-    ${KotlinFacade.applied('this, 'name, 'arguments)}
+    ${Kotlin.Facade.applied('this, 'name, 'arguments)}
 
   transparent inline def applyDynamicNamed(name: String)(inline arguments: (String, Any)*)
   :   Any =
 
-    ${KotlinFacade.appliedNamed('this, 'name, 'arguments)}
+    ${Kotlin.Facade.appliedNamed('this, 'name, 'arguments)}
 
   inline def updateDynamic(name: String)(inline value: Any): Unit =
-    ${KotlinFacade.update('this, 'name, 'value)}
+    ${Kotlin.Facade.update('this, 'name, 'value)}
 
   // A data class's components as a Scala tuple: `pair.tuple` is `(first, second)`.
-  transparent inline def tuple: Any = ${KotlinFacade.tuple('this)}
+  transparent inline def tuple: Any = ${Kotlin.Facade.tuple('this)}
 
   // An explicit copy of a Kotlin/Java collection into the immutable Scala equivalent, with
   // `String` elements reading as `Text`.
-  transparent inline def scala: Any = ${KotlinFacade.scalaCollection('this)}
+  transparent inline def scala: Any = ${Kotlin.Facade.scalaCollection('this)}
 
   // Kotlin's index-access operators: `facade(key)` reaches `operator fun get`, and
   // `facade(key) = value` reaches `operator fun set`.
   transparent inline def apply(inline arguments: Any*): Any =
-    ${KotlinFacade.applied('this, '{"get"}, 'arguments)}
+    ${Kotlin.Facade.applied('this, '{"get"}, 'arguments)}
 
   inline def update(inline arguments: Any*): Unit =
-    ${KotlinFacade.discarded('this, '{"set"}, 'arguments)}
+    ${Kotlin.Facade.discarded('this, '{"set"}, 'arguments)}

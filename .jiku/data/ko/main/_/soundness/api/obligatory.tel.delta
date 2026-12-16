@@ -1,0 +1,58 @@
+jiku 2 language
+
+@ 0 8 0 02ef0bc855e58cb70920dc9d099b467d
++     - `obligatory.core`: 프레이밍 타입클래스 `Framable`, `frames` 확장, 프레이머
++       `CarriageReturn`, `Linefeed`, `CrLf`, `ContentLength`, `LengthPrefix`, `Framing.Error`,
++       `@rpc`와 `@bare` 애너테이션, `Rpc.Error`. JVM, Scala.js, Scala Native용으로
++       컴파일됩니다.
++     - `obligatory.json`: `JsonRpc`, `remote`, `Sse`. `telekinesis`와 `jacinta.http`를 통해
++       HTTP에 닿으므로 JVM 전용입니다.
++     - `obligatory.grpc`: `telekinesis`의 HTTP/2 클라이언트와 `locomotion`의 Protocol
++       Buffers 위의 `Grpc`와 `Grpc.Sessional`. JVM 전용입니다.
+
+% 0 1 0 13467cdd4a9c9ec918280179aea964cb
+
+@ 0 16 0 1cde21e94b74f20c158b7bb500bc29b7
++         채널은 블록의 새로운 케이퍼빌리티입니다. 블록에서 채널이나 채널을 캡처하는 무언가를
++         반환하면 캡처 검사기가 거부합니다.
++     entry .sessional   `Grpc.Endpoint`를 스코프가 지정된 채널 세션의 대상으로 만드는 given
++         `Connectable`이고 `Showable`인 모든 엔드포인트 타입에 대한, 암시적 스코프에 있는
++         `Grpc.Sessional[endpoint]`입니다. 스코프에 `Monitor`, `Probate`,
++         `Tactic[Async.Error]`, `Tactic[Socket.Error]`, `Socket.Event is Loggable`이
++         필요하며, 연결의 리더와 라이터 데몬이 그 아래에서 실행되므로 이것들을 캡처합니다.
++     entry #endpoint   연결할 HTTP/2 엔드포인트
++     entry #defaults   채널의 모든 호출과 함께 보내는 메타데이터
++   entry .remote   `Grpc.remote[Interface](channel, service)`: 채널 위의 타입 있는 클라이언트 스텁
++       `Interface`의 `@rpc` 메서드들로부터 그것을 구현하는 객체를 만드는 매크로이며, 각
++       메서드는 정확히 하나의 요청 메시지를 받아야 합니다. 값을 반환하는 메서드는
++       `Channel#unary` 호출을 하고, `Chain[Response]`를 반환하는 메서드는
++       `Channel#serverStreaming` 호출을 합니다. 각각의 `:path`는 주어진 정규화된 proto
++       서비스 이름과 메서드 자신의 이름으로 된 `/service/method`이므로,
++       `Grpc.remote[Echo](channel, t"echo.Echo")`는 `call`을 `/echo.Echo/call`로
++       보냅니다.
+
+@ 0 10 0 10f801213ed66f4d10941525bc4f2100
++   entry .Sessional   `Grpc.Endpoint`에 대해 스코프가 지정된 `Grpc.Channel`을 빌려주는 `Sessional` 인스턴스
++     detail
++         `Grpc.Sessional[endpoint]`는 `Grpc.Endpoint.sessional` 뒤에 있는 클래스로, 그
++         `Self`는 `Grpc.Endpoint[endpoint]`이고 `Result`는 새로운 `Grpc.Channel^`입니다.
++         `session(target)`은 `Http2.EndpointSessional`을 통해 엔드포인트의 HTTP/2 연결을
++         열고, 핸드셰이크를 완료하고, 그 위의 채널을 블록에 빌려주며, 블록이 끝나면 연결과
++         그 리더 및 라이터 데몬을 해체합니다. 파킹된 데몬이 감싸는 `supervise` 스코프가 끝날
++         때까지 연결을 열어 두는 `Grpc.Channel.apply`와는 다릅니다. 익명 인스턴스는 추론된
++         `Result`의 케이퍼빌리티 타입을 새로 만들어 버리므로, 익명 given이 아니라 이름 있는
++         클래스입니다.
+
+@ 0 12 0 17b475e48352266502ebbb5e018b080b
++         `Monitor`, `Probate`, `Tactic[Async.Error]`, `Tactic[Socket.Error]`,
++         `Socket.Event is Loggable`로 생성되며, `Grpc.Endpoint.sessional`이 이것들을 모두
++         스코프에서 가져옵니다. 사용자는 `Grpc.Endpoint(endpoint).session: channel ?=> …`를
++         쓰며 클래스의 이름을 부를 일이 없습니다.
++     refer obligatory.Grpc
++     entry #Self   대상 타입, `Grpc.Endpoint[endpoint]`
++     entry #Result   빌려준 값, 블록을 벗어날 수 없는 새로운 `Grpc.Channel^`
++     entry #session   연결을 열고, 블록에 채널을 빌려준 다음, 그 뒤에 연결을 닫음
++         `session(target)(lambda)`: 블록은 `Grpc.Channel^`을 컨텍스트 값으로 받으므로, 그
++         안의 호출은 `channel.unary[…](…)`이며 `channel`은 블록이 이름 붙인 컨텍스트
++         매개변수입니다. 연결을 만들 수 없으면 인스턴스가 캡처한 전술을 통해
++         `Socket.Error`나 `Async.Error`를 발생시킵니다.

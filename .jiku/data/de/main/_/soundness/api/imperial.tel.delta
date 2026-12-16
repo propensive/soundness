@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 25 0 120cc15618f7d37c056f5fdd53a0fcc1
++         Das `BaseLayout.Dir` eines Layouts wird seinen verschachtelten Layouts als Kontextwert
++         übergeben; so weiß ein verschachteltes Objekt, in welchem Verzeichnis es liegt. Die
++         Segmente werden mit dem innersten zuerst gehalten.
++     entry #home   ob der Pfad relativ zum Home-Verzeichnis des Benutzers ist
++     entry #path   die Segmente des Pfads, das innerste zuerst
++     entry #/   das Verzeichnis eines Kindes, über seinen Namen
++     entry #render   der absolute Pfad als Text, gegeben den Pfad des Home-Verzeichnisses
++         Ein `Dir`, das nicht relativ zum Home-Verzeichnis ist und keine Segmente hat, wird als
++         `/` dargestellt.
++   entry #readOnly   ob in das Verzeichnis üblicherweise nicht von Programmen geschrieben wird
++       `true` für `/boot`, `/efi`, `/sys`, `/usr` und alles darunter sowie die Verzeichnisse von
++       `/proc`; `false` für jedes Layout unter `Home`.
++   entry #Topic   die Verzeichnisnamen von diesem Knoten bis zu seiner Wurzel, als Tupeltyp
++   entry #absolutePath   der absolute Pfad des Layouts, als Text
++       Braucht ein `Environment` und ein `System`. Ein Layout, das eine `#variable` nennt, ist
++       der Wert dieser Variablen, wenn er ein absoluter Pfad ist. Andernfalls liest ein Layout
++       unter `Home` die Umgebungsvariable `HOME`, ohne abschließenden `/`, und löst
++       `Environment.Error` aus, wenn sie nicht gesetzt ist.
++   entry #variable   die Umgebungsvariable, die das Layout verlegt, sofern es eine gibt
++   entry #relocation   wohin `#variable` das Layout legt: ihr Wert, wenn er auf einen absoluten Pfad gesetzt ist
++   entry #dir   das `BaseLayout.Dir` dieses Layouts, den in ihm verschachtelten Layouts übergeben
++   entry #apply   der absolute Pfad des Layouts, als Pfadtyp nach Wahl des Aufrufers
++       `layout[Path on Linux]()` erzeugt aus `#absolutePath` einen Wert jedes Typs, der
++       `Instantiable across Paths from Text` ist. Braucht ein `Environment` und ein `System` und
++       löst `Environment.Error` (für ein `Home`-Layout, dessen `HOME` nicht gesetzt ist) und
++       `System.Property.Error` aus.

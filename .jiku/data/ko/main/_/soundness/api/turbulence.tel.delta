@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 7 0 06f0cfc8417c1a9a1d0c1767e15a6236
++       자신만의 인스턴스 없이도 스트리밍할 수 있는 값들은 다음과 같습니다. `Data`와
++       `Text`(`.bytes`, `.text`, 그리고 스코프 안의 `Codepage`를 통해 텍스트를 바이트로
++       스트리밍하는 `.textData`), 청크들의 `Chain[Data]`나 `Chain[Text]`, `HttpStreams.Body`,
++       zephyrine의 `Stream.Source[Data]`, 그리고 JDK의 `InputStream`, `ReadableByteChannel`, `Reader`
++       입니다. JDK 소스에서 연 스트림은 읽는 도중 소스가 실패하면 given이 캡처한 `Tactic`을
++       통해 `Truncation.Error`를 발생시키며, 끝나면 소스를 닫습니다.
+
+@ 0 43 0 122b734714aa6c3c01e33ce3a78e4a25
++   entry #Transport   스트림을 끌어올 때 쓰는 요구 타입: 여기의 모든 인스턴스에서 `Credit`
++   entry #stream   값을 새 풀 엔드포인트로 엶
++       호출할 때마다 새 `(Stream[Operand] over Transport)^`를 발행합니다. 스트림은 배타적
++       케이퍼빌리티이며, 소비자 하나가 소진합니다. `value.source[element]`가 유창한 형태입니다.
++   entry #contramap   `self2`를 위한 인스턴스로, 그것을 먼저 `Self`로 바꾸어 얻음
++       `streamable.contramap(lambda)`는 `lambda(value)`를 스트리밍하는
++       `self2 is Streamable by Operand over Transport`입니다. 결과는 원래 인스턴스와 람다를
++       둘 다 캡처합니다.
++   entry .bytes   `Data`는 윈도 하나로 자기 자신을 스트리밍함
++       `Data is Streamable by Data over Credit`: `Stream(data)`이며, 하나뿐인 윈도가 배열 자체인
++       영역 안정 스트림으로, 참조로 공유되고 결코 복사되지 않습니다.
++   entry .sizedBytes   `Data & Sized[length]`는 자신의 바이트를 스트리밍함
++       크기가 정해진 블록은 정확한 `Self`를 요구하는 `.bytes` 인스턴스와 맞지 않는 `Data`의
++       세분화이므로, 같은 동작을 하는 자체 인스턴스를 갖습니다.
++   entry .transported   형식이 태그된 바이트 `Data over transport`는 평범한 바이트로 스트리밍함
++       `value.in[Data over Protobuf]`가 쓴 것은 일반적인 바이트 파이프라인을 거쳐 다시 읽힙니다.
++       태그는 팬텀이고 스트림은 `Stream(data)`입니다.
++   entry .text   `Text`(또는 그 하위 타입)는 윈도 하나로 자기 자신을 스트리밍함
++       모든 `textual <: Text`에 대해 `textual is Streamable by Text over Credit`이므로, 세분화된
++       텍스트나 브랜드가 붙은 텍스트에는 자체 인스턴스가 필요 없습니다.
++   entry .textData   `Text`는 스코프에 있는 `Codepage`로 인코딩되어 바이트로 스트리밍함
++       `Codepage`와 `Buffering`이 필요합니다. 텍스트는 인코더 덕트를 거쳐 점진적으로 인코딩되므로,
++       `text.source[Data]`와 `text.read[Data]`는 인코딩 전체를 한꺼번에 들고 있지 않습니다.
++       스코프에 `Codepage`가 있으면, `read`와 마찬가지로 `load`도 `Text` 소스에 이 바이트 경로를
++       우선합니다.
++   entry .chainData   청크들의 지연 `Chain[Data]`는 바이트 소스임
++       각 청크가 윈도 하나가 됩니다. 체인의 생산은 스트림의 요구 제어 밖에 있으므로(`Chain`은
++       그것을 만든 쪽이 생산합니다), 크레딧은 각 청크 중 한 번에 얼마만큼이 드러나는지만
++       제한합니다.
++   entry .chainText   청크들의 지연 `Chain[Text]`는 텍스트 소스임
++   entry .httpBody   `HttpStreams.Body`(HTTP 본문 교환 프로토콜)는 바이트 소스임
++       `Buffering`이 필요합니다. 리필마다 본문에 블록 크기의 청크 하나를 요청하므로, 요청이나
++       응답의 본문을 먼저 구체화하지 않고 바로 `read`합니다.
++   entry .spring   zephyrine의 `Stream.Source[Data]`는 바이트 소스이며, 풀마다 새 엔드포인트를 발행함
++       인스턴스가 캡처하는 `Tactic[Truncation.Error]`가 필요합니다. 스프링의 `apply()`는 소스가
++       끊기면 이 오류를 일으키므로, 요청 본문이나 멀티파트의 한 부분을 있는 그대로 `read`하거나
++       파서에 넘길 수 있습니다.
++   entry .inputStream   모든 `java.io.InputStream`은 바이트 소스임
++       `Tactic[Truncation.Error]`와 `Buffering`이 필요합니다. 읽기는 스트림 위의 채널을 거쳐
++       스트림 자체의 저장 공간으로 직접, 한 번에 많아야 허가된 블록 하나
++       (`buffering.capacity(Substrate.Bytes)`)씩 이루어집니다. 입력의 끝에 이르면
++       `InputStream`을 닫고, 읽는 도중의 `IOException`은 그것을 닫은 뒤 그때까지 전달된
++       바이트를 담은 `Truncation.Error`로 중단합니다.
+
+@ 0 6 0 180e9cd71d4e72f017d0e2843dbafb8d
++       `Truncation.Error(total)`은 오류 `↯/s.60.1`, _the stream was cut prematurely after `total`_이며,
++       `total`은 끊기기 전에 전달된 `Memory`입니다. `Stream.Source`의 풀과 JDK 소스를 위한
++       `Streamable` given은 `Tactic`을 통해 이 오류로 중단합니다. JDK 대상을 위한 `Writable`과
++       `Sink` given은 `Emit`을 통해 이것을 `raise`하는데, 쓰는 쪽은 끊김을 보고할 뿐 결코
++       중단하지 않기 때문입니다. 이 타입은 `Stream`, `Stream.Source`과 나란히 zephyrine에 있습니다. 이
++       내보내기 덕분에 이 타입을 지명하는 모듈에는 `import turbulence.*`로 충분합니다.

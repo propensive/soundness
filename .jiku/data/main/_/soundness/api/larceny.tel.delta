@@ -78,7 +78,7 @@ jiku 2 release
 +     entry .Importance   the severity of a captured diagnostic: `Info`, `Warning` or `Error`
 +       detail
 +           An enum whose cases mirror the Scala compiler's diagnostic levels and are named as
-+           `anthology.Importance`'s are. It is restated here because the plugin depends on
++           `anthology.Compiler.Importance`'s are. It is restated here because the plugin depends on
 +           nothing of Soundness's.
 +       entry .apply   the importance for a compiler diagnostic level, treating an unknown level as `Error`
 +     entry .Reason   the compiler's identifier for the kind of a diagnostic, such as `TypeMismatch`

@@ -43,7 +43,7 @@ trait Ecosystem:
   //
   // Names, not singleton types like `Grammar`, because an ecosystem must not depend on the module
   // that materializes it: `xenophile.wasm` already depends on `xenophile.wit`, so `Wit` naming
-  // `WasmInvoke` as a type would close a cycle. A name costs the compiler's checking, which is
+  // `Wasm.Invoke` as a type would close a cycle. A name costs the compiler's checking, which is
   // why `materializerFor` reports a missing one precisely.
   //
   // A union is how the C ecosystem carries its two backends, which differ by *target platform*

@@ -1,0 +1,83 @@
+jiku 2 language
+
+@ 0 9 0 1e12953f7030709b1b5dc1da8b0515d5
++     - un `Bench` mide la **velocidad**: cuánto tarda una operación cuando se repite en serie,
++       con su dispersión, su intervalo de confianza, su asignación de memoria por operación y,
++       dado un `OperationSize`, su rendimiento en bytes o caracteres por segundo;
++     - un `Stress` mide el **comportamiento bajo carga**: la operación se ejecuta de forma
++       concurrente en muchos trabajadores durante una ventana de tiempo real, y se informa de la
++       asignación de memoria, el heap máximo, el conjunto vivo retenido, la recolección de basura
++       y los percentiles de latencia como un `Strain`, con la opción de barrer o buscar el número
++       de trabajadores que da el mejor rendimiento sostenido (`Stress.Search`);
++     - un `Profile` mide **adónde va el tiempo**: la operación se ejecuta bajo una grabación de
++       JFR dentro del proceso, y se informa de sus métodos más activos como `Hotspots`.
+
+@ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
++       Una sola ventana es una medición. Tres ajustes de `#apply` la convierten en una búsqueda
++       sobre el número de trabajadores, en la que el número de cada ventana lo elige una
++       `Stress.Search` a partir del resultado de las ventanas anteriores, y cada ventana se
++       comunica como una celda en el eje `N` de la prueba, de modo que una búsqueda se lee como
++       una curva frente a `N` en una sola prueba y no como muchas pruebas:
+
+% 0 1 0 03ed2964ac19971f17b6081ff64ccf8d
+
+@ 0 5 0 106d19ce5fd0fdac0662c864f4271cb9
++   entry .Search   elige el número de trabajadores de cada ventana de una búsqueda de `Stress`, a partir de las ventanas anteriores
++     detail
++         La búsqueda que realiza un `Stress` con `sweep`, `threshold` y `compliance`, o con
++         `refine`. Se ejecuta dentro de la JVM de medición, llamada desde el bucle preparado, pero
++         es una clase ordinaria, así que una búsqueda se puede probar contra una carga de trabajo
++         simulada sin preparar nada:
+
+% 0 2 0 11621829530a7bef0191b6af5796467c
+
+% 0 2 0 0465f1702c90e4fd0bc8b7098740260a
+
+% 0 3 0 1482c9887ef6a5180630ff1dd61effa7
+
+% 0 2 0 0e8a02b4f9b7cb691df8b2d96276c699
+
+@ 0 3 0 04409a9f472994d60df621d8dba74026
++         El constructor recibe el primer número de trabajadores, el mayor, si hay un objetivo de
++         latencia (un SLO) y si se debe refinar. Toda búsqueda comienza con un **ascenso**, que
++         duplica el número y cae exactamente en el tope aunque no sea una potencia de dos:
+
+@ 0 36 0 161544dc3cb36a0d09333103d6955485
++         - Sin SLO, el ascenso es todo un barrido simple, que se detiene en el tope o en una
++           ventana que agotó la memoria o entró en hiperpaginación de recolección. Un barrido simple
++           no tiene ganador.
++         - Con SLO, el ascenso se detiene en la primera ventana que no cumple el objetivo, y la
++           frontera entre el mayor número que cumple y el menor que no cumple se busca por
++           bisección hasta alrededor del 12 %. El mayor número que cumple se confirma en una ventana
++           ampliada, bajando alrededor de un 12 % cada vez, hasta tres veces, si la confirmación
++           falla. Si ya la primera ventana no cumple, la búsqueda se detiene ahí, sin ganador.
++         - Con `refine`, tras el ascenso (y la búsqueda de frontera, si la hay) sondea a mitad de
++           camino en los huecos alrededor del número factible más rápido hasta que quedan a menos
++           de alrededor del 6 % (primero el **pico** y después el **codo**, el menor número dentro
++           de `.Plateau` del más rápido) y vuelve a medir el codo, el número inferior a él y el pico
++           en ventanas ampliadas. Gana el menor de ellos que está a menos del 5 % de la nueva
++           medición más rápida. Si la nueva medición del pico se queda más de un 5 % por debajo, el
++           pico fue una ventana afortunada: las nuevas mediciones sustituyen a las primeras y la
++           búsqueda vuelve a empezar, hasta `.Restarts` veces. Una ventana que falló o no cumplió
++           el SLO acota el sondeo, pero nunca es candidata.
++     refer sedentary.Stress
++     entry .MaxProbes   el máximo de ventanas dedicadas a sondear alrededor del pico, y de nuevo alrededor del codo: 12
++     entry .Plateau   la fracción del mejor rendimiento dentro de la cual un número es tan bueno como el mejor: 0.05
++     entry .Restarts   cuántas veces vuelve a empezar una búsqueda refinada tras encontrar un pico afortunado: 2
++     entry .Phase   la etapa en la que está una búsqueda, desde su ascenso hasta su final
++         `Ascent` duplica el número; `Boundary` busca por bisección la frontera del SLO; `Peak` y
++         `Knee` sondean el óptimo en una búsqueda refinada; `Confirmation` vuelve a medir los
++         candidatos en ventanas ampliadas; `StepDown` retrocede alrededor de un 12 % cada vez tras
++         una confirmación fallida; y `Done` termina la búsqueda.
++     entry #done   si la búsqueda ha terminado, de modo que no debe ejecutarse ninguna ventana más
++     entry #current   el número de trabajadores con el que debe ejecutarse la siguiente ventana
++     entry #extended   si la siguiente ventana es una confirmación, ejecutada tres veces más larga que el objetivo
++     entry #winner   el ordinal de la ventana ganadora, contando desde cero todas las ventanas registradas, o -1
++         Un barrido simple, y una búsqueda en la que no se sostuvo ninguna confirmación, no tienen
++         ganador. Un `Stress` marca la fila de la ventana ganadora como `sustained`.
++     entry #record   registra el resultado de la ventana recién ejecutada con `#current` trabajadores
++         `record(throughput, ok, exhausted)`: el rendimiento de la ventana en operaciones por
++         nanosegundo; si fue factible (sin fallos, sin agotamiento de memoria, sin hiperpaginación
++         de recolección y dentro del SLO si lo hay); y si se quedó sin memoria o entró en
++         hiperpaginación, lo que termina el ascenso de un barrido simple. La búsqueda elige
++         entonces el siguiente `#current`, o termina.

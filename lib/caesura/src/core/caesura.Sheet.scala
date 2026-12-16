@@ -55,6 +55,10 @@ import zephyrine.*
 import murmuration.to
 
 object Sheet:
+  // A cell's place in a sheet: its row, and the name of its column. A decoder that reads a
+  // product from a row accrues its errors against this focus.
+  case class Cell(ordinal: Ordinal, column: Text)
+
   private enum State:
     case Fresh, Quoted, DoubleQuoted
 
@@ -381,7 +385,7 @@ case class Sheet
 derives Discernible:
 
   def as[value](using decodable: (value is Decodable in Dsv)^)
-    ( using Tactic[Dsv.Error], Foci[CellRef] )
+    ( using Tactic[Dsv.Error], Foci[Sheet.Cell] )
   :   List[value] =
 
     rows.to[List].map(_.as[value])

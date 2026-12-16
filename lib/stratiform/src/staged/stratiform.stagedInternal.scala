@@ -54,7 +54,7 @@ import vacuous.*
 //
 // `Inlinable`'s methods take and return `Term`s. Its reader and its tactic are capabilities,
 // which are no `Term`'s exact topic, so each is a term known by a bound,
-// `Term of (? <: TelReader)`: in a quote it is a value of that bound, whose methods are called.
+// `Term of (? <: Tel.Reader)`: in a quote it is a value of that bound, whose methods are called.
 // What looks into types and symbols, and what builds trees, is written with Gigantism too; the
 // staging summon, which drives a compiler of its own, keeps the stock reflection it hands to
 // that compiler. The lists of this file's own model are the stdlib's, indexed by position; a
@@ -294,7 +294,7 @@ object stagedInternal:
   private[stratiform] final class RuntimeInlinable[value](parsing: Term) extends Inlinable:
     type Self = value
 
-    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[value])
+    def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[value])
     :   Term of value =
 
       ' {
@@ -427,7 +427,7 @@ object stagedInternal:
         !hasRenames(classSymbol)
 
   // A wire keyword's packed form (at most eight printable-ASCII bytes,
-  // LSB-first, the same packing as `TelReader.keywordWord`), or `None` when
+  // LSB-first, the same packing as `Tel.Reader.keywordWord`), or `None` when
   // it cannot pack.
   private def packedTelKeyword(name: String): Option[Long] =
     val length = name.length
@@ -463,7 +463,7 @@ object stagedInternal:
   // keyword directly (see `fieldLoop`), exactly as the derived engine
   // routes repeatable fields through `parseElement`.
   private[stratiform] def iterableBody[collection: Lucid]
-    ( reader: Term of (? <: TelReader), indent: Term of Int, element0: Inlinable )
+    ( reader: Term of (? <: Tel.Reader), indent: Term of Int, element0: Inlinable )
     ( using Quotes )
   :   Term of collection =
 
@@ -495,13 +495,13 @@ object stagedInternal:
   // its runtime `Tel.Parsing` instance once per record and keeps the
   // engine's dynamic repeatability dispatch.
   private[stratiform] def productFields[product: Lucid]
-    ( reader: Term of (? <: TelReader), indent: Term of Int )
+    ( reader: Term of (? <: Tel.Reader), indent: Term of Int )
   :   Macro[product] =
 
     productFields[product](reader, indent, Cache())
 
   private[stratiform] def productFields[product: Lucid]
-    ( reader: Term of (? <: TelReader), indent: Term of Int, cache: Cache )
+    ( reader: Term of (? <: Tel.Reader), indent: Term of Int, cache: Cache )
   :   Macro[product] =
 
     val name = Type[product].dealias.show.s
@@ -510,7 +510,7 @@ object stagedInternal:
     try productFields0[product](reader, indent, cache) finally cache.active -= name
 
   private def productFields0[product: Lucid]
-    ( reader: Term of (? <: TelReader), indent: Term of Int, cache: Cache )
+    ( reader: Term of (? <: Tel.Reader), indent: Term of Int, cache: Cache )
   :   Macro[product] =
 
     ' {
@@ -530,7 +530,7 @@ object stagedInternal:
     case Seam
 
   private def fieldLoop[product: Lucid]
-    ( reader:  Term of (? <: TelReader),
+    ( reader:  Term of (? <: Tel.Reader),
       indent:  Term of Int,
       foci:    Term of (? <: Foci[Tel.Focus]),
       tactic:  Term of (? <: Tactic[Tel.Error]),
@@ -806,14 +806,14 @@ object stagedInternal:
       if hashed == null then packedChain(0) else hashed.nn.term
 
     val resolveStep: Term =
-      Term.If('{$wordRef == TelReader.KeywordOpaque}, textStep, packedDispatch)
+      Term.If('{$wordRef == Tel.Reader.KeywordOpaque}, textStep, packedDispatch)
 
     val found = Definition.Val("found".tt, Type[Int], resolveStep)
 
     val step: Term =
       block(word):
         Term.If
-          ( '{$wordRef == TelReader.KeywordEnd},
+          ( '{$wordRef == Tel.Reader.KeywordEnd},
             Term.Assign(run.ref, Term(false)),
             block(found)(Term.Match(found.ref, (arms :+ fallthrough).to(proscenium.List))) )
 
@@ -907,14 +907,15 @@ object stagedInternal:
   // entries after the variant are skipped (the AST path reads only the
   // first child compound); an unknown keyword aborts through the splice
   // site's `Tactic[Variant.Error]`, exactly as `delegate` does.
-  private[stratiform] def sumBody[sum: Lucid](reader: Term of (? <: TelReader), indent: Term of Int)
+  private[stratiform] def sumBody[sum: Lucid]
+    ( reader: Term of (? <: Tel.Reader), indent: Term of Int )
     ( using Quotes )
   :   Term of sum =
 
     sumBody[sum](reader, indent, Cache())
 
   private def sumBody[sum: Lucid]
-    ( reader: Term of (? <: TelReader), indent: Term of Int, cache: Cache )
+    ( reader: Term of (? <: Tel.Reader), indent: Term of Int, cache: Cache )
     ( using Quotes )
   :   Term of sum =
 
@@ -924,7 +925,7 @@ object stagedInternal:
     try sumBody0[sum](reader, indent, cache) finally cache.active -= name
 
   private def sumBody0[sum: Lucid]
-    ( reader: Term of (? <: TelReader), indent: Term of Int, cache: Cache )
+    ( reader: Term of (? <: Tel.Reader), indent: Term of Int, cache: Cache )
     ( using Quotes )
   :   Term of sum =
 
@@ -960,11 +961,11 @@ object stagedInternal:
               case Some(packed) =>
                 ' {
                     $word == ${Term(packed)} ||
-                      ($word == TelReader.KeywordOpaque && $reader.keywordText.s == ${Term(name)})
+                      ($word == Tel.Reader.KeywordOpaque && $reader.keywordText.s == ${Term(name)})
                   }
 
               case None =>
-                '{$word == TelReader.KeywordOpaque && $reader.keywordText.s == ${Term(name)}}
+                '{$word == Tel.Reader.KeywordOpaque && $reader.keywordText.s == ${Term(name)}}
 
             ' {
                 if $condition then
@@ -980,13 +981,13 @@ object stagedInternal:
         val indent1 = $indent + 1
         val word = $reader.keywordWord(indent1)
 
-        if word == TelReader.KeywordEnd
+        if word == Tel.Reader.KeywordEnd
         then abort(Tel.Error(Tel.Error.Reason.Absent))(using tactic)
         else
           val result: sum = ${dispatch(0, 'word, 'indent1)}
           var next = $reader.keywordWord(indent1)
 
-          while next != TelReader.KeywordEnd do
+          while next != Tel.Reader.KeywordEnd do
             $reader.skipEntry(indent1)
             next = $reader.keywordWord(indent1)
 
@@ -1014,10 +1015,10 @@ object stagedInternal:
             protected def parseEntry(reader0: AnyRef, indent: Int): value =
               // A capability class cannot be quoted into a pure hole, so
               // every use casts from the neutral carrier afresh.
-              Universal.cast[TelReader](reader0).finishLine()
+              Universal.cast[Tel.Reader](reader0).finishLine()
               val indent1 = indent + 1
-              ${productFields[value]('{Universal.cast[TelReader](reader0)}, 'indent1, cache)}
+              ${productFields[value]('{Universal.cast[Tel.Reader](reader0)}, 'indent1, cache)}
 
             protected def parseWhole(reader0: AnyRef): value =
-              ${productFields[value]('{Universal.cast[TelReader](reader0)}, '{0}, cache)}
+              ${productFields[value]('{Universal.cast[Tel.Reader](reader0)}, '{0}, cache)}
       }

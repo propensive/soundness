@@ -32,9 +32,12 @@
                                                                                                   */
 package contingency
 
+import scala.caps
 import scala.language.experimental.pureFunctions
+import scala.quoted.*
 
 import fulminate.*
+import rudiments.*
 import vacuous.*
 
 // A `Tactic` is an `Emit` that can additionally `abort`: a value-replacing abnormal exit. `raises
@@ -72,3 +75,202 @@ trait Tactic[-error <: Hazard] extends Emit[error]:
       def certify(): Unit = tactic.certify()
       override def tainted: Boolean = tactic.tainted
       override def tolerate[result](block: => result): Optional[result] = tactic.tolerate(block)
+
+object Tactic:
+  class Either[error <: Hazard, success](label: boundary.Label[scala.util.Either[error, success]])
+    ( using Diagnostics )
+  extends Tactic[error]:
+    def diagnostics: Diagnostics = summon[Diagnostics]
+    def record(error: Diagnostics ?=> error): Unit = boundary.break(Left(error))(using label)
+    def abort(error: Diagnostics ?=> error): Nothing = boundary.break(Left(error))(using label)
+    def certify(): Unit = ()
+
+  class Optional[error <: Hazard, success](label: boundary.Label[vacuous.Optional[success]])
+  extends Tactic[error]:
+    type Result = vacuous.Optional[success]
+    type Return = vacuous.Optional[success]
+
+    def diagnostics: Diagnostics = Diagnostics.omit
+    def record(error: Diagnostics ?=> error): Unit = boundary.break(Unset)(using label)
+    def abort(error: Diagnostics ?=> error): Nothing = boundary.break(Unset)(using label)
+    def certify(): Unit = ()
+
+  class Attempt[error <: Hazard, success]
+    ( label: boundary.Label[contingency.Attempt[success, error]] )
+    ( using Diagnostics )
+  extends Tactic[error]:
+    private given boundary.Label[contingency.Attempt[success, error]] = label
+
+    type Result = contingency.Attempt[success, error]
+    type Return = contingency.Attempt[success, error]
+
+    def diagnostics: Diagnostics = summon[Diagnostics]
+    def record(error: Diagnostics ?=> error): Unit =
+      boundary.break(contingency.Attempt.Failure(error))
+
+    def abort(error: Diagnostics ?=> error): Nothing =
+      boundary.break(contingency.Attempt.Failure(error))
+
+    def certify(): Unit = ()
+
+  class Amalgamate[error <: Hazard, success]
+    ( label: boundary.Label[success | error] )
+    ( using Diagnostics )
+  extends Tactic[error]:
+    type Result = success | error
+    type Return = success | error
+
+    def diagnostics: Diagnostics = summon[Diagnostics]
+    def record(error: Diagnostics ?=> error): Unit = boundary.break(error)(using label)
+    def abort(error: Diagnostics ?=> error): Nothing = boundary.break(error)(using label)
+    def certify(): Unit = ()
+
+  // The tactic interposed by `venture(…)` between its block and the ambient tactic. `record`
+  // forwards to the ambient tactic — errors accrue exactly as they would outside the venture, and
+  // under a fail-fast ambient tactic the forwarded `record` escapes immediately, preserving
+  // fail-fast semantics verbatim. `abort`, however, is DELIMITED: it records the error to the
+  // ambient accrual but abandons only the venture, yielding `Venture.Failed` — so a leaf may abort
+  // honestly without destroying the enclosing aggregation scope. The tactic is also the venture's
+  // own `Guard`: forcing a failed venture within the block escapes here, failing this venture
+  // without recording anything further.
+  class Venture[error <: Hazard, value]
+    ( outer: Tactic[error]^, label: boundary.Label[contingency.Venture[value]] )
+  extends Tactic[error], Guard:
+    private given boundary.Label[contingency.Venture[value]] = label
+
+    // An atomic box rather than a `var`, like `AccrueTactic`'s accumulator: a `var` would classify
+    // the tactic as `Stateful`, imposing update-method discipline on the whole `Tactic` interface.
+    // `Atomic.Int` is an opaque type over `AtomicInteger` and, like the raw class, carries no
+    // capture-checking classification, so it keeps that property.
+    private val count: Atomic[Int] = Atomic(0)
+
+    def diagnostics: Diagnostics = outer.diagnostics
+
+    // Whether errors were recorded during THIS venture's evaluation — the condition under which the
+    // completed block's value is discarded as `Failed`. Distinct from `tainted`, which also
+    // reflects the ambient scope: an earlier venture's failure must not fail this one.
+    def failed: Boolean = count() > 0
+
+    override def tainted: Boolean = failed || outer.tainted
+
+    def record(error: Diagnostics ?=> error): Unit =
+      count.since(_ + 1)
+      outer.record(error)
+
+    def abort(error: Diagnostics ?=> error): Nothing =
+      count.since(_ + 1)
+      outer.record(error)
+      boundary.break(contingency.Venture.failed)
+
+    def certify(): Unit = if failed then boundary.break(contingency.Venture.failed)
+
+    // The ambient tactic rolls back what the block forwarded to it; this venture's own count, which
+    // the forwarding bumped, is restored so a tolerated fault does not fail the venture.
+    override def tolerate[result](block: => result): vacuous.Optional[result] =
+      val mark = count()
+      val result = outer.tolerate(block)
+      count() = mark
+      result
+
+    def escape(): Nothing = boundary.break(contingency.Venture.failed)
+
+  class Track[error <: Hazard, accrual, result, supplement]
+    ( label: boundary.Label[Option[result]], initial: accrual, foci: Foci[supplement] )
+    ( using Diagnostics )
+  extends Tactic[error]:
+    private given boundary.Label[Option[result]] = label
+
+    def diagnostics: Diagnostics = summon[Diagnostics]
+    def record(error: Diagnostics ?=> error): Unit = foci.register(error)
+    def finish(): Unit = ()
+    def certify(): Unit = if foci.tainted then boundary.break(None)
+    override def tainted: Boolean = foci.tainted
+
+    // Errors the block registered are dropped from the foci; its `abort` breaks, which the catch
+    // absorbs.
+    override def tolerate[result](block: => result): vacuous.Optional[result] =
+      val mark = foci.length
+      val result = try block catch case _: Exception => Unset
+
+      if foci.length > mark then
+        foci.truncate(mark)
+        Unset
+      else
+        result
+
+    def abort(error: Diagnostics ?=> error): Nothing =
+      foci.register(error)
+      boundary.break(None)
+
+  open class Halt[error <: Error, success]()(using Quotes) extends Tactic[error]:
+    given diagnostics: Diagnostics = Diagnostics.omit
+
+    def record(error: Diagnostics ?=> error): Unit = halt(error.labelled)
+    def abort(error: Diagnostics ?=> error): Nothing = halt(error.labelled)
+    def certify(): Unit = ()
+
+  object Throw:
+    // The ambient throwing tactic behind `strategies.throwUnsafely`: a pure value, as upstream's
+    // `unsafeExceptions.canThrowAny` is (`caps.unsafe.unsafeErasedValue`, sealed by design). An
+    // unscoped throw retains no return point, so nothing is lost by not tracking it, and tracking
+    // it would be worse than useless: a fresh tactic per summon cannot satisfy a `raises` resolved
+    // inside a derivation's synthesised by-name thunk, and a static tracked one would be captured
+    // by every lambda that raises through it. The scoped tactics stay tracked `caps.Control`
+    // capabilities, which is what keeps them out of a body that runs on another thread.
+    // [ambient-strategy]
+    val ambient: Tactic.Throw[Hazard]^{} = caps.unsafe.unsafeAssumePure(Tactic.Throw())
+
+  // A throwing tactic captures nothing (`CanThrow` is erased), so it is the natural ambient
+  // strategy; the scoped forms (`unsafely`, `throwErrors`) mint their own. Contravariant in `error`
+  // so that the ambient `Tactic.Throw[Hazard]` satisfies every `Tactic[error]`.
+  // The `CanThrow` evidence lives on the `strategies` givens that provide throwing tactics, not on
+  // the class: even an erased constructor parameter is a retained capture under capture checking.
+  class Throw[-error <: Hazard]() extends Tactic[error]:
+    def diagnostics: Diagnostics = Diagnostics.capture
+
+    // `canThrowAny` is imported method-locally rather than retained from the constructor: the
+    // caller's `CanThrow` evidence is erased type-level permission, and holding it as a field
+    // would make the tactic capture a scoped control capability.
+    def record(error: Diagnostics ?=> error): Unit =
+      import unsafeExceptions.canThrowAny
+      throw error(using diagnostics)
+
+    def abort(error: Diagnostics ?=> error): Nothing =
+      import unsafeExceptions.canThrowAny
+      throw error(using diagnostics)
+
+    def certify(): Unit = ()
+
+  object Unchecked:
+    // The ambient instance behind `strategies.uncheckedErrors`: pure, for the reasons
+    // `Tactic.Throw.ambient` is.
+    // [ambient-strategy]
+    val ambient: Tactic.Unchecked[Hazard]^{} = caps.unsafe.unsafeAssumePure(Tactic.Unchecked())
+
+  // A tactic that throws its error unchecked, evidenced at the summon site by `error is Unchecked`
+  // (an erased obligation carried by `strategies.uncheckedErrors`, not retained here: even an
+  // erased constructor parameter is a capture under capture checking).
+  class Unchecked[-error <: Hazard]() extends Tactic[error]:
+    given diagnostics: Diagnostics = errorDiagnostics.stackTracesDiagnostics
+
+    def record(error: Diagnostics ?=> error): Unit =
+      import unsafeExceptions.canThrowAny
+      throw error
+
+    def abort(error: Diagnostics ?=> error): Nothing =
+      import unsafeExceptions.canThrowAny
+      throw error
+
+    def certify(): Unit = ()
+
+  // A tactic that terminates the process with the error's exit status, for errors marked `Fatal`.
+  // The `Fatal` evidence is an ordinary (untracked) typeclass instance. Ambient like
+  // `Tactic.Throw`, and provided pure by `strategies.fatalErrors` for the same reasons.
+  class Fatal[exception <: Hazard]()(using fatal: exception is contingency.Fatal)
+  extends Tactic[exception]:
+    given diagnostics: Diagnostics = errorDiagnostics.stackTracesDiagnostics
+
+    def record(error: Diagnostics ?=> exception): Unit = fatal.status(error).terminate()
+    def abort(error: Diagnostics ?=> exception): Nothing = fatal.status(error).terminate()
+    def certify(): Unit = ()
+

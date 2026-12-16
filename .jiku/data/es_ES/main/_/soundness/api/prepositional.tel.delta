@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 08145b27715a2bdb0649bde023f147ae
++       El *tema* es aquello *sobre* lo que trata un valor o *de* lo que es: la etiqueta de un
++       elemento HTML (`Html of "br"`), la propiedad que lee una instancia de
++       `ambience.System.Property`, el evento que describe un `Recurrent`, el campo en el que se
++       encontró una instancia de `Annotated`. Es el miembro para un tipo literal o fantasma que
++       clasifica un valor sin estar contenido en él.
++   entry #Topic   aquello sobre lo que trata un valor: una etiqueta, un nombre, una clasificación

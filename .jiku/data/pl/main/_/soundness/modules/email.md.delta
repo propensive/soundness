@@ -1,0 +1,17 @@
+jiku 2 language
+
+% 0 7 0 1b55b42809e8ea9204b118b90226a9ef
+
+% 0 1 0 18a91a7b5020f87c02059468056b99bb
+
+@ 0 3 0 04188ecbbcc2c1d60e7f0b101ea0b233
++ Wynikiem `send` jest to, co zwraca kurier, czyli tutaj `Text`. Dokument HTML wysyła się w ten sam
++ sposób jako wiadomość HTML. Kurier, któremu nie uda się doręczenie, może zgłosić `Email.Courier.Error`,
++ który wskazuje nadawcę, odbiorcę i temat, których dotyczy.
+
+@ 0 6 0 064820050f35d1531ec3816e9fce0cbf
++ Kurier jest mechanizmem doręczania i dostarcza się go jako [given]. Żaden nie jest dostarczany:
++ usługę doręczania podłącza się, implementując trait `Email.Courier`, tak jak robi to powyżej `Herald`, bez
++ dotykania kodu składającego wiadomości. Trait ma jedną metodę, `send`, która otrzymuje e-mail jako
++ dokument, którego metadanymi jest jego `Email.Envelope`, oraz jeden typ składowy, `Result`, czyli to, co
++ zwraca `send`: na przykład potwierdzenie z identyfikatorem wiadomości w usłudze albo `Unit`.

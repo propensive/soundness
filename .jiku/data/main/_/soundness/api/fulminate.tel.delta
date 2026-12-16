@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 17096796ce9ea62411a9db4c8ad73821
++       The message alone when the error has no number. This is what `Tactic.Halt` reports when
+
+@ 0 1 0 10c2c1705276a9241bd81f541878ac9b
++     `Tactic.Halt`, from `contingency`, turns a raised `Error` into a `halt` of its `labelled`

@@ -1,0 +1,14 @@
+jiku 2 language
+
+@ 0 7 0 0a6397e0c094538506cc4bd6d0c3e999
++ column  Sorgente
++ column  Proviene da
++ column  Nominate in
++ column  Per esempio
++ column  Se mancante
++ row  variabili d'ambiente  la shell che ha avviato il processo  maiuscolo  `PATH`, `XDG_CONFIG_HOME`  `Environment.Error`
++ row  proprietà di sistema  argomenti `-D` passati a `java` stesso  minuscolo a punti o camel case  `default.log.directory`  `System.Property.Error`
+
+@ 0 2 0 051d0b01162810e60fc45de46ff610dd
++ Una proprietà non definita solleva un `System.Property.Error`, che si gestisce come qualsiasi altro
++ errore.

@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 8 0 0e994b42f446c46f1a8068b93e9c5420
++         Una `Parse.Format.Position` cuyo `Span` está en modo de desplazamiento — un índice de
++         carácter en la expresión, ya que un XPath no tiene líneas — y es de longitud cero, ya
++         que el analizador detecta un fallo en un punto y no en un rango. El interpolador
++         `xp"…"` lo traslada de vuelta a un signo de intercalación en el fichero fuente.
++     entry .at   la posición en un desplazamiento de caracteres, como un tramo de longitud cero
++     entry #span   el tramo, en modo de desplazamiento y de longitud cero
++     entry #describe   la posición como texto: `character 7`, o `an unknown position`
++   entry .Axis   los trece ejes de XPath 1.0, cada uno con su palabra clave
+
+@ 0 11 0 185747d842867e6c1c3aa34f2306a0c6
++         `UnexpectedCharacter`, `UnterminatedLiteral`, `UnknownAxis` (no es uno de los trece
++         ejes), `ExpectedNodeTest`, `ExpectedExpression`, `ExpectedCloseParen`,
++         `ExpectedCloseBracket`, `UnexpectedEnd` y `UnexpectedToken`. Cada uno es un
++         `Parse.Format.Issue` con un mensaje `describe`; la posición es la `XPath.Position` en la que
++         lo detectó el analizador.
++     entry #describe   el problema como mensaje, como _the string literal is not terminated_
++   entry #expression   el árbol de la expresión; una ruta absoluta vacía, `/`, cuando no se da ninguna
++   entry #scope   el `Xml.Scope` que vincula los prefijos que usan las pruebas de nombre de la ruta
++       Por defecto es `Xml.Scope.xml`, que solo vincula el prefijo reservado `xml`. Una prueba
++       de nombre con prefijo compara por nombre resuelto cuando su prefijo está vinculado aquí,
++       y por etiqueta en bruto en caso contrario.
++   entry #in   la misma ruta con sus prefijos vinculados de nuevo a otro ámbito

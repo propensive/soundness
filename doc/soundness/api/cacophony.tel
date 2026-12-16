@@ -37,7 +37,7 @@ detail
     formats differ in their headers more than their substance; Java's sound library exposes
     it through mutable objects and untyped formats, where a wrong channel count surfaces as
     noise. Here the format is an `Audible` typeclass instance (`Wave`, `Aiff`, `Aifc`, `Au`,
-    `Snd`), the channel layout an optional `ChannelLayout` carried in the type as `across
+    `Snd`), the channel layout an optional `Audio.ChannelLayout` carried in the type as `across
     Stereo` or `across Surround[6]`, and audio which is not already PCM is converted to
     16-bit signed PCM as it is read, so every `Audio` has the same internal form.
 
@@ -75,7 +75,7 @@ detail
     `configurations` it offers. `Audio.Feed#record` and `Audio.Outlet#play` hold a device for as long
     as the program wants it, returning a `Recording` or a `Playback`; for a device held for
     exactly one block, a line is *opened* as a file is, with the `Pcm` form —
-    `feed.open[Pcm across Stereo](Read, PcmFlag.Rate(48000))` and `outlet.open[Pcm](Write)`
+    `feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))` and `outlet.open[Pcm](Write)`
     — and released when the block ends, with playback gated on the `Write` grant so that
     the compiler, not the driver, refuses to play to a capture line.
 
@@ -123,7 +123,7 @@ entry .Audio   an immutable block of PCM samples which knows its rate, channels,
       the format's media type (`.abstractable`). `#to` re-expresses it in another format.
   refer cacophony.Audible
   refer cacophony.Wave
-  refer cacophony.ChannelLayout
+  refer cacophony.Audio.ChannelLayout
   entry .apply   reads audio from any byte source with the format detected, or builds audio from a format and samples
       `Audio(source)`, for any `Streamable by Data over Credit` source, lets
       `javax.sound.sampled` detect the file format, converting to 16-bit signed PCM if the
@@ -250,7 +250,7 @@ entry .Audio   an immutable block of PCM samples which knows its rate, channels,
         `configurations`, and `supports` to ask about a format before recording. `#record`
         opens a line and returns a `Recording` whose `stream` yields `Audio` chunks until it
         is stopped; for a line held for exactly one block, `feed.open[Pcm across Stereo](Read,
-        PcmFlag.Rate(48000))` lends a `Pcm.PcmInput` instead (see `Pcm`).
+        Pcm.Flag.Rate(48000))` lends a `Pcm.PcmInput` instead (see `Pcm`).
 
         ```scala fuel
         typecheck
@@ -344,6 +344,24 @@ entry .Audio   an immutable block of PCM samples which knows its rate, channels,
         once; `await` joins the thread. Any `Audio` plays, whatever its `Form`: the samples
         are PCM already.
 
+  entry .ChannelLayout   a channel layout carried in the type: how many channels, known statically
+    detail
+        The typeclass behind `Audio across layout`, `Recording across layout` and
+        `Pcm across layout`: `Monaural` has one channel, `Stereo` two, and `Surround[n]` the
+        literal `n`. A feed records in a layout — `feed.record[Stereo](…)` — so the channel
+        count of what it produces is in the type, not a number to be checked.
+
+        ```scala
+        import soundness.*
+
+        summon[Monaural is Audio.ChannelLayout].channels      // 1
+        summon[Stereo is Audio.ChannelLayout].channels        // 2
+        summon[Surround[6] is Audio.ChannelLayout].channels   // 6
+        ```
+    refer cacophony.Stereo
+    refer cacophony.Surround
+    entry #channels   the number of channels in the layout
+
 entry .Audible   a file format which audio can be read in and written in: its name and media type
   detail
       The typeclass behind `Audio in form`: `Wave`, `Aiff`, `Aifc`, `Au` and `Snd` each
@@ -401,30 +419,12 @@ entry .Snd   the NeXT SND format, as `Audio in Snd`
     A sealed type whose companion holds the `Audible` instance, `audibility`, with the name
     `SND` and the media type `audio/basic`; `Snd()` returns it.
 
-entry .ChannelLayout   a channel layout carried in the type: how many channels, known statically
-  detail
-      The typeclass behind `Audio across layout`, `Recording across layout` and
-      `Pcm across layout`: `Monaural` has one channel, `Stereo` two, and `Surround[n]` the
-      literal `n`. A feed records in a layout — `feed.record[Stereo](…)` — so the channel
-      count of what it produces is in the type, not a number to be checked.
-
-      ```scala
-      import soundness.*
-
-      summon[Monaural is ChannelLayout].channels      // 1
-      summon[Stereo is ChannelLayout].channels        // 2
-      summon[Surround[6] is ChannelLayout].channels   // 6
-      ```
-  refer cacophony.Stereo
-  refer cacophony.Surround
-  entry #channels   the number of channels in the layout
-
 entry .Monaural   the one-channel layout, as `Audio across Monaural`
-    A sealed type whose companion holds its `ChannelLayout` instance, `channelLayout`, with
+    A sealed type whose companion holds its `Audio.ChannelLayout` instance, `channelLayout`, with
     one channel.
 
 entry .Stereo   the two-channel layout, as `Audio across Stereo`
-    A sealed type whose companion holds its `ChannelLayout` instance, `channelLayout`, with
+    A sealed type whose companion holds its `Audio.ChannelLayout` instance, `channelLayout`, with
     two channels.
 
 entry .Surround   a surround layout of a literal number of channels, as `Audio across Surround[6]`
@@ -500,7 +500,7 @@ entry .Pcm   the form for scoped audio-line access: a feed opens as `Pcm across 
       val audio = wav.read[Audio in Wave]
 
       Audio.Feed.list.head.let: feed =>
-        feed.open[Pcm across Stereo](Read, PcmFlag.Rate(48000), PcmFlag.Chunk(1024)): input ?=>
+        feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000), Pcm.Flag.Chunk(1024)): input ?=>
           input.stream.head
 
       Audio.Outlet.list.head.let: outlet =>
@@ -508,8 +508,8 @@ entry .Pcm   the form for scoped audio-line access: a feed opens as `Pcm across 
           out.play(audio)
       ```
 
-      The configuration is given as `PcmFlag`s: `PcmFlag.Rate(hertz)` (44100 by default),
-      `PcmFlag.Bits(bits)` (16) and `PcmFlag.Chunk(bytes)` (65536); an outlet reads only
+      The configuration is given as `Pcm.Flag`s: `Pcm.Flag.Rate(hertz)` (44100 by default),
+      `Pcm.Flag.Bits(bits)` (16) and `Pcm.Flag.Chunk(bytes)` (65536); an outlet reads only
       `Chunk`, since each `play` opens a line for the audio's own format. Playing requires
       the `Write` grant: `outlet.open[Pcm]()` with no grant lends a `PcmOutput` on which
       `play` does not compile, so a line opened for capture cannot be played to, and the
@@ -527,12 +527,12 @@ entry .Pcm   the form for scoped audio-line access: a feed opens as `Pcm across 
       ```
   refer cacophony.Audio.Feed
   refer cacophony.Audio.Outlet
-  refer cacophony.PcmFlag
+  refer cacophony.Pcm.Flag
   entry .PcmInput   the handle lent by opening a `Feed` as `Pcm across layout`: a stream of audio chunks
     detail
         An exclusive capability over an open, started line, valid for the block it is lent
         to. `#stream` reads chunks as it is forced, each an `Audio across layout` of up to
-        the `PcmFlag.Chunk` size; the line is stopped and closed when the block ends.
+        the `Pcm.Flag.Chunk` size; the line is stopped and closed when the block ends.
     entry #stream   the chunks captured, as a lazy chain, for as long as the scope lasts
   entry .PcmOutput   the handle lent by opening an `Outlet` as `Pcm`: plays audio values, with the `Write` grant
     detail
@@ -551,39 +551,39 @@ entry .Pcm   the form for scoped audio-line access: a feed opens as `Pcm across 
   entry .FeedOpenable   the `Openable` which opens a `Feed` as `Pcm across layout`, lending a `PcmInput`
     detail
         A named class rather than an anonymous given, so that its type members are stable:
-        `Self = Audio.Feed`, `Form = Pcm across layout`, `Operand = PcmFlag`, `Result =
-        PcmInput[layout]`. Made by `.feedOpenable` from the `ChannelLayout` and the
+        `Self = Audio.Feed`, `Form = Pcm across layout`, `Operand = Pcm.Flag`, `Result =
+        PcmInput[layout]`. Made by `.feedOpenable` from the `Audio.ChannelLayout` and the
         `Tactic[Audio.Feed.Error]` in scope.
     entry #open   opens a line for the flags' rate, bits and chunk size in the layout's channels, for the block
-        Signed little-endian PCM at `PcmFlag.Rate` (44100 by default) and `PcmFlag.Bits`
+        Signed little-endian PCM at `Pcm.Flag.Rate` (44100 by default) and `Pcm.Flag.Bits`
         (16); the line is started before the block and stopped and closed after it. Raises
         `Audio.Feed.Error` with `UnsupportedConfiguration` or `Unavailable`.
   entry .OutletOpenable   the `Openable` which opens an `Outlet` as `Pcm`, lending a `PcmOutput`
     detail
-        `Self = Audio.Outlet`, `Form = Pcm`, `Operand = PcmFlag`, `Result = PcmOutput`. Made by
+        `Self = Audio.Outlet`, `Form = Pcm`, `Operand = Pcm.Flag`, `Result = PcmOutput`. Made by
         `.outletOpenable` from the `Tactic[Audio.Outlet.Error]` in scope. Opening itself touches
         no line: each `play` within the block opens one for its audio.
     entry #open   lends a `PcmOutput` with the flags' chunk size to the block
   entry .feedOpenable   the given which makes `feed.open[Pcm across layout](…)` available
-      Needs a `ChannelLayout` for the layout and a `Tactic[Audio.Feed.Error]`, which it captures.
+      Needs a `Audio.ChannelLayout` for the layout and a `Tactic[Audio.Feed.Error]`, which it captures.
       In implicit scope through the companion.
   entry .outletOpenable   the given which makes `outlet.open[Pcm](…)` available
       Needs a `Tactic[Audio.Outlet.Error]`, which it captures. In implicit scope through the
       companion.
 
-entry .PcmFlag   the options of a scoped line: `Rate(hertz)`, `Bits(bits)` and `Chunk(bytes)`
-    Passed to `open[Pcm …]` after the mode. `Rate(hertz)` is the sample rate in hertz
-    (44100 if absent), `Bits(bits)` the bit depth (16), and `Chunk(bytes)` the size of each
-    chunk read from a feed or written to an outlet (65536). A feed reads all three; an
-    outlet reads only `Chunk`, since its lines take the format of the audio played.
+  entry .Flag   the options of a scoped line: `Rate(hertz)`, `Bits(bits)` and `Chunk(bytes)`
+      Passed to `open[Pcm …]` after the mode. `Rate(hertz)` is the sample rate in hertz
+      (44100 if absent), `Bits(bits)` the bit depth (16), and `Chunk(bytes)` the size of each
+      chunk read from a feed or written to an outlet (65536). A feed reads all three; an
+      outlet reads only `Chunk`, since its lines take the format of the audio played.
 
-    ```scala fuel
-    typecheck
-    ##
-    import soundness.*
-    import strategies.throwUnsafely
+      ```scala fuel
+      typecheck
+      ##
+      import soundness.*
+      import strategies.throwUnsafely
 
-    Audio.Feed.list.head.let: feed =>
-      feed.open[Pcm across Monaural](Read, PcmFlag.Rate(8000), PcmFlag.Bits(16), PcmFlag.Chunk(1024)):
-        input ?=> input.stream.head.let(_.channels)   // 1
-    ```
+      Audio.Feed.list.head.let: feed =>
+        feed.open[Pcm across Monaural](Read, Pcm.Flag.Rate(8000), Pcm.Flag.Bits(16), Pcm.Flag.Chunk(1024)):
+          input ?=> input.stream.head.let(_.channels)   // 1
+      ```

@@ -55,14 +55,14 @@ object Vernacular:
 
     . filter(_(0) != 0)
 
-  def unitOf(frequency: Frequency): TimeUnit = frequency match
-    case Frequency.Secondly => TimeUnit.Seconds
-    case Frequency.Minutely => TimeUnit.Minutes
-    case Frequency.Hourly   => TimeUnit.Hours
-    case Frequency.Daily    => TimeUnit.Days
-    case Frequency.Weekly   => TimeUnit.Weeks
-    case Frequency.Monthly  => TimeUnit.Months
-    case Frequency.Yearly   => TimeUnit.Years
+  def unitOf(frequency: Rrule.Frequency): TimeUnit = frequency match
+    case Rrule.Frequency.Secondly => TimeUnit.Seconds
+    case Rrule.Frequency.Minutely => TimeUnit.Minutes
+    case Rrule.Frequency.Hourly   => TimeUnit.Hours
+    case Rrule.Frequency.Daily    => TimeUnit.Days
+    case Rrule.Frequency.Weekly   => TimeUnit.Weeks
+    case Rrule.Frequency.Monthly  => TimeUnit.Months
+    case Rrule.Frequency.Yearly   => TimeUnit.Years
 
   val english: Vernacular = English
   val french: Vernacular = French

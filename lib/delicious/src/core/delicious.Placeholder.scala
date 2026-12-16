@@ -41,6 +41,19 @@ import rudiments.*
 import vacuous.*
 
 object Placeholder:
+  object Kind:
+    def apply(text: Text): Placeholder.Kind = text.s match
+      case "local-type" => LocalType
+      case "local-term" => LocalTerm
+      case "error"      => Error
+      case "typevar"    => Typevar
+      case "skolem"     => Skolem
+      case _            => Other(text)
+
+  enum Kind derives Discernible:
+    case LocalType, LocalTerm, Error, Typevar, Skolem
+    case Other(kind: Text)
+
   // The reserved prefix of placeholder literal types. A genuine string
   // literal type starting with this prefix is escaped by the compiler with
   // the `esc:` form.
@@ -69,7 +82,7 @@ object Placeholder:
         safely:
           Placeholder
             ( field(id).as[Int],
-              PlaceholderKind(field(kind)),
+              Placeholder.Kind(field(kind)),
               field(name),
               field(arity).as[Int],
               if definedAt.nil then Unset else field(definedAt),
@@ -79,7 +92,7 @@ object Placeholder:
 
 case class Placeholder
   ( id:        Int,
-   kind:      PlaceholderKind,
+   kind:      Placeholder.Kind,
    name:      Text,
    arity:     Int,
    definedAt: Optional[Text],

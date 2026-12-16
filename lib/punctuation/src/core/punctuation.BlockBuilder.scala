@@ -47,10 +47,10 @@ import vacuous.*
 private[punctuation] sealed trait BlockBuilder:
   val line: Ordinal
 
-sealed trait LeafBuilder extends BlockBuilder:
+private[punctuation] sealed trait LeafBuilder extends BlockBuilder:
   def finish(refs: LinkRefs): Optional[Layout]
 
-sealed trait ContainerBuilder extends BlockBuilder:
+private[punctuation] sealed trait ContainerBuilder extends BlockBuilder:
   val children: ArrayBuffer[Layout] = ArrayBuffer()
   // Try to continue this container on the given line. Returns the remaining
   // (post-prefix) line content if it continues, or `Unset` if it doesn't.
@@ -60,13 +60,13 @@ sealed trait ContainerBuilder extends BlockBuilder:
   def closesOnBlank: Boolean = false
 
 // Document is the always-open root container; never closes until end-of-input.
-final class DocumentBuilder extends ContainerBuilder:
+private[punctuation] final class DocumentBuilder extends ContainerBuilder:
   val line: Ordinal = denominative.Prim
   def tryContinue(line: Text): Optional[Text] = line
   def finish(refs: LinkRefs): Optional[Layout] = Unset
 
 // `> ` blockquote container.
-final class BlockQuoteBuilder(val line: Ordinal) extends ContainerBuilder:
+private[punctuation] final class BlockQuoteBuilder(val line: Ordinal) extends ContainerBuilder:
   def tryContinue(line: Text): Optional[Text] =
     val s = line.s
     val n = s.length
@@ -103,7 +103,9 @@ final class BlockQuoteBuilder(val line: Ordinal) extends ContainerBuilder:
 
 // A list item with a known content-indent column count. The marker has
 // already been stripped by the dispatcher when the item was opened.
-final class ListItemBuilder(val line: Ordinal, val indent: Int) extends ContainerBuilder:
+private[punctuation] final class ListItemBuilder(val line: Ordinal, val indent: Int)
+extends ContainerBuilder:
+
   // Tracks blank lines for tight/loose detection at the list level.
   // [field-purity] builder flag var in non-Stateful class
   @scala.caps.unsafe.untrackedCaptures
@@ -143,7 +145,9 @@ final class ListItemBuilder(val line: Ordinal, val indent: Int) extends Containe
 
 // Bullet list container holding a sequence of `ListItemBuilder` children
 // (each finalised to a `List[Layout]` for the `Layout.BulletList` items*).
-final class BulletListBuilder(val line: Ordinal, val marker: Char) extends ContainerBuilder:
+private[punctuation] final class BulletListBuilder(val line: Ordinal, val marker: Char)
+extends ContainerBuilder:
+
   // Each entry is the children of one list item, in document order.
   val items: ArrayBuffer[List[Layout]] = ArrayBuffer()
   // True if any blank line is observed between blocks of the list (between
@@ -164,7 +168,7 @@ final class BulletListBuilder(val line: Ordinal, val marker: Char) extends Conta
 
 // Ordered list container; `delimiter` is `.` or `)`; `start` is the first
 // item's number.
-final class OrderedListBuilder
+private[punctuation] final class OrderedListBuilder
   ( val line:      Ordinal,
     val start:     Int,
     val delimiter: '.' | ')' )
@@ -183,7 +187,7 @@ extends ContainerBuilder:
     val delim: Optional['.' | ')'] = delimiter
     Layout.OrderedList(line, start, !loose, delim, items.toList*)
 
-final class ParagraphBuilder(val line: Ordinal) extends LeafBuilder:
+private[punctuation] final class ParagraphBuilder(val line: Ordinal) extends LeafBuilder:
   private val lines: ArrayBuffer[Text] = ArrayBuffer()
 
   def addLine(text: Text): Unit =
@@ -260,7 +264,7 @@ final class ParagraphBuilder(val line: Ordinal) extends LeafBuilder:
     if linkRefEnd >= joinedText.length then Unset
     else Layout.Heading(line, level, Prose.Textual(joined))
 
-final class FencedCodeBlockBuilder
+private[punctuation] final class FencedCodeBlockBuilder
   ( val line:      Ordinal,
     val fenceChar: Char,
     val fenceLen:  Int,
@@ -280,7 +284,7 @@ extends LeafBuilder:
 
     Layout.CodeBlock(line, info, builder())
 
-final class IndentedCodeBlockBuilder(val line: Ordinal) extends LeafBuilder:
+private[punctuation] final class IndentedCodeBlockBuilder(val line: Ordinal) extends LeafBuilder:
   // Holds raw content lines after stripping the 4-column indent. Trailing
   // blank lines are stripped at finish-time per the CommonMark spec.
   private val content: ArrayBuffer[Text] = ArrayBuffer()

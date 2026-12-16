@@ -1,0 +1,74 @@
+jiku 2 language
+
+@ 0 13 0 0fd545003e0002400e4fd751921d8070
++     - `cataclysm.core`——`Css` 及其节点、错误、关键字和 `Css.Convertible`；选择器模型（`SelectorList`、`Selector`、`Selector.Compound`、`Selector.Simple`……）；属性数据集（`Css.Property`、`Css.Syntax.Matcher`、`Css.Syntax`、`ValueToken`、`Css.Outcome`）；单位（`Px`、`Rem`、`Vw`、`Pct`、`Deg`、`Fr`……）；`css"…"` 插值器；`classes` 和 `ids` 扩展；以及 `formatting` 和 `construables` 包。可编译到 JVM、Scala.js 和 Scala Native。
++     - `cataclysm.fonts`——`Web` 媒介及其字体族供给（`Web.linked`、`Web.imported`、`Web.local`、通用字体族），`FontFace`、`Css.fontFace` 和 `Css.fontFaces`，以及将 phoenicia 的 `Face` 或 `Font` 转换为选择它的 `Css.Style` 的 `style` 扩展。
++     - `cataclysm.html`——honeycomb 绑定：`inlineStyle` 让 `Css.Style` 可以作为 `style` 属性，`Styles` 配合 `cssBindings.checkedBinding` 在代码编译时根据类路径上的样式表检查模板中的每个类名和 id 名。
+
+% 0 1 0 1fbf8f5ed1c9f70c03c8d7bf7e1749cd
+
+% 0 1 0 0107cd16a484ffd314ed180941184e54
+
+@ 0 4 0 150b511839fd85171d3cb4541b793ef4
++         值定义语法字符串（如 `<line-width> || <line-style> || <color>`）的解析形式——MDN 数据集中描述每个属性所允许的值时使用的就是这种记法——`Css.Syntax.Matcher` 将具体的值与之进行匹配。
++         `Css.Property#grammar` 是属性的 `Css.Syntax`。
+
+% 0 1 0 022edfa23b4753fd072e842b1ebb2f1b
+
+% 0 1 0 0950430f7dc0174f0b2f31da7ba65daa
+
+@ 0 1 0 010e4b67b3454724186ba3133f2ac203
++   entry .Property   来自 MDN 数据集的 CSS 属性定义：其名称和值语法
+
+% 1 1 0 1f09f9e506cc2bda12de2f65b73aa42b
+
+@ 0 5 0 19ae2a21034a1f2608c702d95b9946a4
++         每个已知的 CSS 属性——六百多个，来自 MDN 的 `css/properties.json` 数据集（CC0），在构建时编译进库中——都是一个 `Css.Property`，由其 `#name` 和 `#syntax`（原始的值定义语法字符串）组成，`#grammar` 按需将后者解析为 `Css.Syntax`。
++         `Css.Property.of(name)` 查找一个属性；`.all` 是整张表，`.list` 是按数据集顺序排列的同一张表。
+
+% 2 3 0 1144fe1054fc025f0f3803a6529ff561
+
+% 5 1 0 043619cdac8bda66049f204f79740c94
+
+% 0 1 0 19479d1992bdcb9e12e8cbc4505a344f
+
+% 0 1 0 110e0fecdba3fd8e0ee860005c015582
+
+% 0 1 0 1b4527a106e523bc1fbe4cacee8942a9
+
+% 0 1 0 08280d25c9df47ca0413e0eb101ca753
+
+% 0 1 0 13d9b825cb283f581dca63ca5fbfb335
+
+% 1 1 0 02066a0f9d0651140e4dddf60d7ea51c
+
+@ 0 2 0 0a6632087e600df80b02483b1d6e3d5e
++         自定义属性（`--name`）无需定义即有效，由调用者负责：`of` 对它们返回 `Unset`。
+
+% 1 1 0 01bc3dec217e711c1947cf30c10d9dc0
+
+% 0 1 0 0a596e9700bf72c81f5bcb708de5a92c
+
+@ 0 9 0 1c0d9116a0d6748b1b88b9bc1ecec2ba
++     entry .list   每个已知属性，按数据集顺序
++     entry .all   每个已知属性，在 `Dictionary` 中按名称索引
++     entry .descriptors   at 规则的每个已知描述符，在 `Dictionary` 中以 `rule/descriptor` 为键
++     entry .descriptor   at 规则的描述符（例如 `font-face` 中的 `src`）的定义，或 `Unset`
++     entry .descriptive   一条 at 规则是否属于其块中包含数据集所定义描述符的那一类
++     entry .of   具名属性的定义，若不是可识别的属性则为 `Unset`
++     entry #name   属性的名称，kebab-case 形式
++     entry #syntax   数据集所写的值语法，`<length> | auto`
++     entry #grammar   解析为 `Css.Syntax` 的值语法，首次使用时计算
+
+@ 0 5 0 16d37f7abcb025d71e17d6f704e35492
++   entry #check   根据属性的语法检查值，或直接根据 `Css.Syntax` 检查
++       两个重载：`check(property: Css.Property, value)` 使用属性的已解析语法，`check(grammar: Css.Syntax, value)` 使用任意语法。
++       两者都需要一个 `Tactic[Css.Error]`，只有当值的文本无法进行词法分析（未终止的字符串）时才会抛出。
+
+% 10 1 0 154e1d697ae909bc1fb0a53245c44e8d
+
+% 10 1 0 08f79e7e489536700295b441ed93ec1a
+
+% 10 1 0 1cdcff7363f7397b1fec708d3f0d5c95
+
+% 0 1 0 11359972151d51731cbec51fb9d81074

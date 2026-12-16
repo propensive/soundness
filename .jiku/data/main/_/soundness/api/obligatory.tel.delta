@@ -1,0 +1,36 @@
+jiku 2 release
+
+@ 0 1 0 056de50c9d5290f40b591c3bf9ca5dde
++     - `obligatory.grpc` — `Grpc` and `Grpc.Sessional`, over `telekinesis`'s HTTP/2 client and
+
+@ 0 1 0 0dcb6423fd3698930e5256943b3381b4
++   refer obligatory.Grpc.Sessional
+
+@ 0 1 0 05dfa02f751e1414194532c45785edcd
++         A `Grpc.Sessional[endpoint]`, in implicit scope, for any `Connectable`, `Showable`
+
+@ 0 10 0 145a64a8cfaa9e1809ee788f2f99e321
++   entry .Sessional   the `Sessional` instance which lends a scoped `Grpc.Channel` for a `Grpc.Endpoint`
++     detail
++         `Grpc.Sessional[endpoint]` is the class behind `Grpc.Endpoint.sessional`: its `Self` is
++         `Grpc.Endpoint[endpoint]` and its `Result` is a fresh `Grpc.Channel^`. `session(target)`
++         opens the endpoint's HTTP/2 connection through `Http2.EndpointSessional`, completes the
++         handshake, lends a channel over it to the block, and tears the connection and its
++         reader and writer daemons down when the block ends — unlike `Grpc.Channel.apply`,
++         whose connection a parked daemon holds open until the enclosing `supervise` scope ends.
++         It is a named class rather than an anonymous given because an anonymous instance would
++         freshen the capability types in its inferred `Result`.
+
+@ 0 12 0 0ebb9c369d5e192e15def19ddb203f28
++         It is constructed with a `Monitor`, a `Probate`, a `Tactic[Async.Error]`, a
++         `Tactic[Socket.Error]` and a `Socket.Event is Loggable`, all of which
++         `Grpc.Endpoint.sessional` takes from scope; a user writes
++         `Grpc.Endpoint(endpoint).session: channel ?=> …` and never names the class.
++     refer obligatory.Grpc
++     entry #Self   the subject type, `Grpc.Endpoint[endpoint]`
++     entry #Result   the lent value, a fresh `Grpc.Channel^` which may not escape the block
++     entry #session   opens the connection, lends a channel to the block, and closes it after
++         `session(target)(lambda)`: the block receives the `Grpc.Channel^` as a contextual
++         value, so a call inside it is `channel.unary[…](…)` with `channel` the context parameter
++         the block names. A connection which cannot be made raises `Socket.Error` or
++         `Async.Error` through the tactics the instance captured.

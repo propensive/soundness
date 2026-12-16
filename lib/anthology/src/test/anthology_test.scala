@@ -49,7 +49,7 @@ import filesystemBackends.javaBaseFilesystem
 import threads.platformThreads
 import workingDirectories.javaBaseWorkingDirectory
 import environments.javaBaseEnvironment
-import anthology.Toolchain.{Tool, Triple, Universe}
+import anthology.Toolchain.{Edge, Tool, Triple, Universe}
 
 private type JnfPath = java.nio.file.Path
 
@@ -75,7 +75,7 @@ def passTool(label: Text): Tool = new Tool:
       entryPoints: List[EntryPoint],
       out:         soundness.Path on Local )
     ( using Monitor, System, WorkingDirectory )
-    ( using Tactic[Link.Error], (LinkEvent is Loggable)^ )
+    ( using Tactic[Link.Error], (Link.Event is Loggable)^ )
   :   Deliverable =
 
     executionLog.entries = label :: executionLog.entries
@@ -185,7 +185,7 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
     // Formats declared as data, as a registry declares them, alongside the built-in ones.
     test(m"A declared format is the built-in format of its kind and name"):
       ( Artifact.ir(t"classfile") == Universe.Classfile,
-        Artifact.source(t"scala") == Language.Scala,
+        Artifact.source(t"scala") == ProgrammingLanguage.Scala,
         Artifact(Artifact.Kind.Application, t"apk") == Apk,
         Artifact.application(t"js-es") == Js(Js.Module.Es) )
     . assert(_ == (true, true, true, true))
@@ -535,7 +535,7 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
 
                 toolchain.produce
                   ( Deliverable.Sources(Map(t"hello.scala" -> source), classpath),
-                    Language.Scala,
+                    ProgrammingLanguage.Scala,
                     Artifact.Jar,
                     staged,
                     List(jarOptions.name(t"whole.jar")),
@@ -554,13 +554,13 @@ object Tests extends Suite("compiler", m"Anthology Tests"):
                 capture[Link.Error]
                   ( toolchain.produce
                       ( Deliverable.Sources(bad, classpath),
-                        Language.Scala,
+                        ProgrammingLanguage.Scala,
                         Universe.Classfile,
                         staged ) )
 
                 . reason match
                     case Link.Error.Reason.CompilationFailed(notices) =>
-                      notices.filter(_.importance == Importance.Error).map(_.file).to[List]
+                      notices.filter(_.importance == Compiler.Importance.Error).map(_.file).to[List]
 
                     case _ => List()
             . check(_ == List(t"bad.scala"))

@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 8 0 0e994b42f446c46f1a8068b93e9c5420
++         `Parse.Format.Position` yang `Span`-nya berada dalam mode offset — indeks karakter ke dalam
++         ekspresi, karena XPath tidak memiliki baris — dan berpanjang nol, karena parser
++         mendeteksi kesalahan pada sebuah titik, bukan pada sebuah rentang. Interpolator `xp"…"`
++         memetakannya kembali menjadi caret di berkas sumber.
++     entry .at   posisi pada sebuah offset karakter, sebagai rentang berpanjang nol
++     entry #span   rentangnya, dalam mode offset dan berpanjang nol
++     entry #describe   posisi sebagai teks: `character 7`, atau `an unknown position`
++   entry .Axis   ketiga belas sumbu XPath 1.0, masing-masing dengan kata kuncinya
+
+@ 0 11 0 185747d842867e6c1c3aa34f2306a0c6
++         `UnexpectedCharacter`, `UnterminatedLiteral`, `UnknownAxis` (bukan salah satu dari
++         ketiga belas sumbu), `ExpectedNodeTest`, `ExpectedExpression`, `ExpectedCloseParen`,
++         `ExpectedCloseBracket`, `UnexpectedEnd` dan `UnexpectedToken`. Masing-masing adalah
++         `Parse.Format.Issue` dengan pesan `describe`; posisinya adalah `XPath.Position` tempat parser
++         mendeteksinya.
++     entry #describe   masalah itu sebagai pesan, seperti _the string literal is not terminated_
++   entry #expression   pohon ekspresi; path absolut kosong, `/`, bila tidak ada yang diberikan
++   entry #scope   `Xml.Scope` yang mengikat prefiks-prefiks yang dipakai name test path itu
++       Bawaannya `Xml.Scope.xml`, yang hanya mengikat prefiks `xml` yang dicadangkan. Name test
++       berprefiks cocok menurut nama yang di-resolve bila prefiksnya diikat di sini, dan menurut
++       label mentah bila tidak.
++   entry #in   path yang sama dengan prefiks-prefiksnya diikat ulang ke scope lain

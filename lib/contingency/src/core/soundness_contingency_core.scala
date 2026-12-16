@@ -34,20 +34,20 @@ package soundness
 
 export
   contingency
-  . { abort, abortive, accrual, Accrual, accrue, amalgamate, AmalgamateTactic, Attempt, attempt,
-      AttemptTactic, capture, captured, certify, dare, deferAccrue, deferHandle, deferMitigate, deferRecover,
-      Disturbance, EitherTactic, Emit, Errors, Expectation, Fatal,
-      Foci, focus, guard, Guard, HaltTactic, handle, Handler, harmlessly, insulate, lest,
-      Mitigable, mitigate, Mitigation, mitigates, OptionalTactic, pacify, Pointer, raise, raises,
-      recover, Recovery, rescind, safely, survive, Survivable, Tactic, throwErrors, ThrowTactic,
-      track, TrackFoci, Tracking, tracks, TrackTactic, Unchecked, UncheckedTactic, unsafely,
-      Validate, validate, Validation, venture, Venture, Venturer, VentureTactic }
+  . { abort, abortive, accrual, Accrual, accrue, amalgamate, Attempt, attempt,
+      capture, captured, certify, dare, deferAccrue, deferHandle, deferMitigate, deferRecover,
+      Disturbance, Emit, Errors, Expectation, Fatal,
+      Foci, focus, guard, Guard, handle, Handler, harmlessly, insulate, lest,
+      Mitigable, mitigate, Mitigation, mitigates, pacify, Pointer, raise, raises,
+      recover, Recovery, rescind, safely, survive, Survivable, Tactic, throwErrors,
+      track, TrackFoci, Tracking, tracks, Unchecked, unsafely,
+      Validate, validate, Validation, venture, Venture, Venturer }
 
 package strategies:
   // A delegating given rather than an export forwarder: a forwarder is a method, and the
   // umbrella name of a value given lands in the capture set of every `^{tactic}` instance
   // summoned through it, where a method is not a legal capture reference. The method-form
   // givens are applied, never referenced, so they forward.
-  given throwUnsafely: (ThrowTactic[Hazard]^{}) = contingency.strategies.throwUnsafely
+  given throwUnsafely: (contingency.Tactic.Throw[Hazard]^{}) = contingency.strategies.throwUnsafely
 
   export contingency.strategies.{fatalErrors, mitigation, throwSafely, uncheckedErrors}

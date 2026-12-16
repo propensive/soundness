@@ -49,6 +49,9 @@ import vacuous.*
 import zephyrine.*
 
 object Compiler:
+  enum Importance derives Discernible:
+    case Info, Warning, Error
+
   // CompilerError → Compiler.Error
   case class Error()(using Diagnostics)
   extends fulminate.Error(137, 3, 0)(m"there was a problem with the compiler configuration")
@@ -66,14 +69,14 @@ object Compiler:
     // their own.
     // Capture-polymorphic over the link channel's own capabilities, so the relay honestly carries
     // whatever the toolchain's channel captures.
-    def relay[cap^](using linkEvents: (LinkEvent is Loggable)^{cap})
+    def relay[cap^](using linkEvents: (Link.Event is Loggable)^{cap})
     :   (Event is Loggable)^{cap, scala.caps.any} =
 
       new Loggable:
         type Self = Event
 
         def log(level: Log.Level, timestamp: Long, event: => Event): Unit =
-          linkEvents.log(level, timestamp, LinkEvent.Message(event.communicate.text))
+          linkEvents.log(level, timestamp, Link.Event.Message(event.communicate.text))
 
   enum Event:
     case Start extends Event, Log.Compiler

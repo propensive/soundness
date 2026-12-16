@@ -67,7 +67,7 @@ object Servable:
     def serve(content: Content): Http.Response =
       val headers = List(Http.Header(t"content-type", content.media.show))
 
-      val spring: Spring[Data] = new Spring[Data]:
+      val spring: Stream.Source[Data] = new Stream.Source[Data]:
         def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
           Stream(content.stream)
 
@@ -84,7 +84,7 @@ object Servable:
 
     Servable[response](mediaType): value =>
       Http.Body.Flowing:
-        new Spring[Data]:
+        new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
             response.generic(value)(1).stream
 
@@ -115,7 +115,7 @@ object Servable:
       value =>
         val headers = List(Http.Header(t"content-type", media.mediaType(value).show))
 
-        val spring: Spring[Data]^ = new Spring[Data]:
+        val spring: Stream.Source[Data]^ = new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
             streamable.stream(value)
 
@@ -129,7 +129,7 @@ object Servable:
         val headers = List(Http.Header(t"content-type", media.mediaType(value).show))
         given buffering: zephyrine.Buffering = buffering0
 
-        val spring: Spring[Data]^ = new Spring[Data]:
+        val spring: Stream.Source[Data]^ = new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
             Universal.cast[(Stream[Data] over Credit)^](streamable.stream(value).via(encoder0))
 

@@ -65,7 +65,75 @@ jiku 2 language
 +       它在消耗每个元素之前确保该元素已就绪，并且在最后一个元素之后从不重新填充，因此对于活动流上消息的最后几个字节是安全的（WebSocket 帧的掩码和随后的载荷，每个数据块到达一个字节）。
 +       如果流提前结束，则产出 `otherwise`。
 
+@ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
++       例如 `Json is Positionable by JsonPointer to Json.Ast.Position`：`Operand` 是路径类型，`Result` 是具体的 `Parse.Format.Position`。
++       统一的 `locate` 和 `locateKey` 扩展通过它分派，因此每种支持跟踪的格式都以相同的方式提供位置查找。
++       在作用域中没有 `parsing.trackPositions` 时解析得到的值不携带位置，每次查找都是 `Unset`。
++   entry #Result   该格式解析到的位置类型，一个 `Parse.Format.Position`
++   entry #locate   路径所寻址节点的位置，或 `Unset`
++   entry #locateKey   与路径最后一段匹配的键的位置，或 `Unset`
+
+@ 0 1 0 0e315ac86f4f7fe81c7d349422349973
++   entry .Format   已解析格式的名称，以及其解析错误所携带的位置类型和问题类型
+
+% 1 1 0 12fcfec835a9df48119f54c056c89ec6
+
+@ 0 3 0 1e492b79e9131cc817c41ca34a61f406
++         每个格式对象（jacinta 的 `Json`、stratiform 的 `Tel` 等）都是一个 `Parse.Format`，它指定自己的 `Position`（在源码中的何处）和 `Issue`（哪里出了错）类型，使 `Parse.Error` 能够统一地报告 `the JSON was not valid at line 3, column 7 because …`。
+
+% 0 1 0 052eb116e7e9eb700bee67bba0d6c0fa
+
+@ 0 1 0 1ecaf006a4218fc517c4095324bc80f8
++     entry .Position   在源码中发现错误的位置
+
+% 1 1 0 1a010fafe5a79f5c1b6b46211d5e93da
+
+@ 0 12 0 0cf82bf3318e96ba14d080ffd2dab285
++           `describe` 渲染该位置；`offset` 和 `length` 默认都是 `Unset`，给出一个字符范围；`span` 是公共错误 API 所暴露的统一 `Span`，由偏移量和长度构造，除非某个跟踪行的实现覆盖了它。
++       entry #describe   该位置，渲染为文本
++       entry #offset   字符偏移量（如果已知）
++       entry #length   受影响范围的长度（如果已知）
++       entry #span   该位置，作为一个 `Span`
++     entry .Issue   输入中出了什么错
++       entry #describe   该问题，作为一条消息
++     entry #name   格式的名称，即它在错误消息中的写法
++     entry #Position   格式的位置类型
++     entry #Issue   格式的问题类型
+
+@ 0 6 0 099f2f441b95c53308cacadbfb55fed9
++       它以数据的状态命名，而不是以抛出者命名：`Stream.Source` 的拉取以及 turbulence 的 `Streamable`、`Writable` 和 `Sink` 都会报告它，因此它与 `Stream` 和 `Stream.Source` 放在一起。
++       turbulence 重新导出了它，因此 `Truncation` 通过 `import soundness.*` 和 `import turbulence.*` 都能解析。
++   entry .Error   错误 `↯/s.60.1`：_the stream was cut prematurely after `total`_
++     entry #total   流被截断时已经交付了多少
+
 @ 0 2 0 06f69d704bd490ce1aae212cede11c00
 +       在 JVM 上它是 `java.lang.foreign.MemorySegment`。在 Scala.js 和 Scala Native 上没有这样的类型，它没有值。
 
 @ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
+
+@ 0 1 0 1e41e63f1f5da1b2110f380520d96945
++   entry .Source   可重新物化的流来源：每次拉取都在相同内容之上创建一个新的、独占的端点
+
+% 1 1 0 1f6f023275ff45b50e028f625cc7a3ae
+
+@ 0 8 0 0a5ecbddc485e548023b88ed438f314c
++         `Stream` 只能读取一次；`Stream.Source[medium]` 可以被拉取任意多次，每次 `apply()`
++         都给出一个覆盖相同内容的新流。它是一个特质而不是函数类型，因为 lambda
++         不能把一个新的作用域能力作为结果创建出来，而方法的结果会在每个调用点重新定级；
++         又由于 `apply` 接受一个 `Tactic[Truncation.Error]`（拉取是报告来源被截断的地方），
++         lambda 不能转换为它。`Stream.Source(expression)` 创建一个在每次 `apply()`
++         时重新求值该表达式的来源；在仅凭期望类型无法确定类型参数时，要给出类型参数，
++         如 `Stream.Source[Data](…)`。匿名类也可以。
+
+% 2 2 0 0d1655580824a46c1748ea7e9c7633f0
+
+% 4 1 0 0b08014efb2469c808296e31217f6f63
+
+% 0 1 0 05163ffe2d75ef6516d44825e935aaec
+
+% 0 1 0 1b1d71d63ed431761c1ef04ec38c40f7
+
+% 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
+
+@ 0 2 0 0901233f44361c160bcf551b7f99bd9e
++     entry #apply   覆盖该内容的新流，如果被截断则抛出 `Truncation.Error`

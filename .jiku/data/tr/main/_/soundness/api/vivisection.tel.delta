@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 2 0 1c611cda3ae473f20ac78e4b23644e6e
++     Bir ad kasıtlı olarak dışa *aktarılmaz*: `Variable`, `soundness` için fazla genel bir sözcük.
++     Bir hata ayıklayıcı değişkenine `vivisection.Variable` olarak ulaşılır.
+
+@ 0 2 0 1961f3d7d8bebe6809b69117d74b9516
++       `Variable`, `soundness` için fazla genel bir sözcük olduğundan oraya dışa aktarılmaz:
++       `vivisection.Variable` yazılmalıdır.

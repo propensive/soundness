@@ -50,7 +50,7 @@ import serpentine.*
 import turbulence.*
 import zeppelin.*
 
-import anthology.Toolchain.Tool
+import anthology.Toolchain.{Edge, Tool}
 import filesystemBackends.javaBaseFilesystem
 import systems.javaBaseSystem
 
@@ -104,7 +104,7 @@ object apkEdges:
         entryPoints: List[EntryPoint],
         out:         Path on Local )
       ( using Monitor, System, WorkingDirectory )
-      ( using Tactic[Link.Error], LinkEvent is Loggable )
+      ( using Tactic[Link.Error], Link.Event is Loggable )
     :   Deliverable =
 
       val activity: Fqcn = entryPoints match
@@ -121,7 +121,7 @@ object apkEdges:
       dexArchive: Path on Local,
       activity:   Fqcn,
       out:        Path on Local )
-  :   Path on Local logs LinkEvent raises Link.Error =
+  :   Path on Local logs Link.Event raises Link.Error =
 
     try
       jnf.Files.createDirectories(jnf.Paths.get(out.encode.s))

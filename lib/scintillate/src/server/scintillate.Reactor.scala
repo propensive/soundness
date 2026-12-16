@@ -66,7 +66,7 @@ import zephyrine.*
 // reactor for the thread-per-connection path (the fallback hand-off).
 //
 // A connection which opens with the HTTP/2 preface, or negotiates `h2` in its TLS
-// handshake, is given to a `telekinesis.Http2Machine`, which has no I/O of its own: the
+// handshake, is given to a `telekinesis.Http2.Machine`, which has no I/O of its own: the
 // lane gives it what was read, runs the handler of each request it has ready inline, and
 // writes the frames it has made of their responses, all those of one read together. A
 // stream whose body the lane cannot wait for is served on a virtual thread, which has the
@@ -302,7 +302,7 @@ object Reactor:
     // is, and re-asserted exclusive where it is used: by this connection, on its lane.
     private var machine0: AnyRef | Null = null
 
-    private def machine: Http2Machine^ = Universal.cast[Http2Machine^](machine0)
+    private def machine: Http2.Machine^ = Universal.cast[Http2.Machine^](machine0)
 
     // The bodies of the HTTP/2 requests which are being served on threads of their own, by
     // stream: the lane adds to each what arrives for it. Only the lane reaches the registry, as
@@ -494,7 +494,7 @@ object Reactor:
       handshaking = false
 
       if engine.nn.getApplicationProtocol == "h2" then
-        machine0 = Universal.cast[AnyRef](Http2Machine(bodyLimit = inlineBodyLimit))
+        machine0 = Universal.cast[AnyRef](Http2.Machine(bodyLimit = inlineBodyLimit))
         protocol = Version2
 
     // Wrap a record which carries none of the connection's own bytes — a handshake message,
@@ -629,7 +629,7 @@ object Reactor:
       while index < count && accumulator(index) == preface.readUnchecked(index) do index += 1
 
       if index < count then protocol = Version1 else if count == preface.length then
-        machine0 = Universal.cast[AnyRef](Http2Machine(bodyLimit = inlineBodyLimit))
+        machine0 = Universal.cast[AnyRef](Http2.Machine(bodyLimit = inlineBodyLimit))
         protocol = Version2
 
     // Give the HTTP/2 machine what has been read, serve the requests which that completes,
@@ -808,7 +808,7 @@ object Reactor:
             machine.host(slot),
             machine.target(slot),
             machine.headers(slot),
-            new Spring[Data]:
+            new Stream.Source[Data]:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                 Universal.cast[Stream[Data] over Credit](bodyRef) )
 
@@ -816,7 +816,7 @@ object Reactor:
 
       // [by-name-receiver] response by-name captures connection it is delivered on
       scala.caps.unsafe.unsafeAssumeSeparate:
-        given (Tactic[Truncation.Error]^) = ThrowTactic()
+        given (Tactic[Truncation.Error]^) = Tactic.Throw()
 
         connection.respond:
           try reactor.invoke(connection)
@@ -973,7 +973,7 @@ object Reactor:
             head.host,
             head.target,
             head.headers,
-            new Spring[Data]:
+            new Stream.Source[Data]:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                 Universal.cast[Stream[Data] over Credit](bodyRef) )
 
@@ -986,7 +986,7 @@ object Reactor:
       // [by-name-receiver] response by-name captures connection it is delivered on
       scala.caps.unsafe.unsafeAssumeSeparate:
         // A truncated write to the channel is thrown on the lane, whose loop handles it.
-        given (Tactic[Truncation.Error]^) = ThrowTactic()
+        given (Tactic[Truncation.Error]^) = Tactic.Throw()
 
         connection.respond:
           try reactor.invoke(connection)
@@ -996,7 +996,7 @@ object Reactor:
     private update def refuse(status: Http.Status): Unit =
       val response = Http.Response(status)() + closeHeader
       // The server's own response has no body to cut short.
-      given (Tactic[Truncation.Error]^) = ThrowTactic()
+      given (Tactic[Truncation.Error]^) = Tactic.Throw()
       enqueue(Http.Response.serialize(response).memoize)
       closing = true
 
@@ -1243,14 +1243,14 @@ object Reactor:
 final class Reactor
   ( requested: Int, local: Boolean = true, loops: Int = 0, tls: Optional[Tls] = Unset )
   ( handler: (connection: Http.Connection) ?=> Http.Response^{connection} )
-  ( using errorPage: WebserverErrorPage, loggable: (Httpd.Event is Loggable)^ ):
+  ( using errorPage: Httpd.ErrorPage, loggable: (Httpd.Event is Loggable)^ ):
 
   import Reactor.*
 
   private[Reactor] def invoke(connection: Http.Connection): Http.Response^{connection} =
     handler(using connection)
 
-  private[Reactor] def errors: WebserverErrorPage = errorPage
+  private[Reactor] def errors: Httpd.ErrorPage = errorPage
 
   // A TLS engine for a connection which has just been accepted, if this is a TLS listener:
   // configured as `SocketServer`'s listener is, to offer `h2` and then `http/1.1` by ALPN.
@@ -1342,7 +1342,7 @@ final class Reactor
               host,
               target,
               headers,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   zephyrine.Stream(body.stream.records) )
 
@@ -1379,7 +1379,7 @@ final class Reactor
 
         // [by-name-receiver] response by-name captures connection it is delivered on
         scala.caps.unsafe.unsafeAssumeSeparate:
-          given (Tactic[Truncation.Error]^) = ThrowTactic()
+          given (Tactic[Truncation.Error]^) = Tactic.Throw()
 
           connection.respond:
             try invoke(connection)

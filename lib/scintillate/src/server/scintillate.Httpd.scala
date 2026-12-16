@@ -38,6 +38,7 @@ import com.sun.net.httpserver as csnh
 
 import anticipation.*
 import anticipation.Log
+import beneficence.*
 import contingency.*
 import digression.*
 import fulminate.*
@@ -48,6 +49,9 @@ import turbulence.*
 import urticose.*
 
 object Httpd:
+  trait ErrorPage extends Findable:
+    def handle(throwable: Throwable, request: Http.Request^): Http.Response
+
   // HttpServerEvent → Httpd.Event
   object Event:
     given communicable: Event is Communicable =
@@ -68,7 +72,7 @@ object Httpd:
   case class Error(port: Int)(using Diagnostics)
   extends fulminate.Error(116, 1, 0)(m"could not start an HTTP server on port $port")
 
-case class Httpd(port: Int, local: Boolean = true)(using errorPage: WebserverErrorPage)
+case class Httpd(port: Int, local: Boolean = true)(using errorPage: Httpd.ErrorPage)
 extends RequestServable:
   // The `Frontend` given is accepted for `RequestServable` uniformity and ignored:
   // the JDK backend has one engine.

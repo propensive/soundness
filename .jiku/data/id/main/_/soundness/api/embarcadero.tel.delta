@@ -17,3 +17,18 @@ jiku 2 language
 
 @ 0 1 0 0bef3f5a8c93dd4105fda3e85f3116ef
 +         row  `MalformedDigest(text)`  10  _`text` bukan digest, yaitu sebuah algoritma dan nilai yang dikodekan, seperti sha256:<hex>_
+
+@ 0 12 0 061d35b78f9675da1c2f059cdce20f2b
++         Antarmuka-antarmukanya biasanya tidak diketik secara manual, melainkan dibaca dari world
++         WIT yang ditautkan ke komponen itu: `Wit.Dialect.worlds(wit)(name)` milik xenophile
++         memberikan world yang `exports` dan `imports`-nya diteruskan langsung, dan dengan cara
++         inilah sisi OCI milik anthology dan pengemas end-to-end Wasm milik repositori ini sendiri
++         (`tests/wasm/packager`) membangun artefak yang mereka jalankan di bawah wasmtime dan
++         `wasmtime serve`. Byte-nya tidak pernah diurai: payload sembarang dikemas sama seperti
++         komponen sungguhan.
++     entry .dataOpenable   given di balik `data.open[Image]()`: membuka byte di memori sebagai arsip OCI
++         Sebuah given di objek pendamping, sehingga ter-resolve tanpa impor. Given ini menyediakan
++         `Image.DataOpenable` dan memerlukan `Tactic[Oci.Error]`, `Tactic[Tar.Error]`, dan
++         `Tactic[Truncation.Error]` dalam cakupan, yang di-capture-nya. Membuka *path* sistem
++         berkas dilakukan oleh `imagePathOpenable`, di set sumber JVM.
++     entry .Config   dokumen konfigurasi image OCI: platform, rantai diff_id rootfs, konfigurasi eksekusi, dan riwayat

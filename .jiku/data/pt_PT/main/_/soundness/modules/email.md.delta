@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 5 0 1f4479bcd11a41c709686036b6241bb7
++ O courier é o mecanismo de entrega, e é fornecido como um [given]. Nenhum é fornecido: um serviço de
++ entrega é ligado implementando o trait `Email.Courier`, como `Herald` faz acima, sem mexer em nenhum
++ código que compõe mensagens. O trait tem um método, `send`, que recebe o e-mail como um documento
++ cujos metadados são o seu `Email.Envelope`, e um membro de tipo, `Result`, que é o que `send` devolve: um
++ recibo com o identificador que o serviço deu à mensagem, talvez, ou `Unit`.

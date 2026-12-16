@@ -1,0 +1,8 @@
+jiku 2 language
+
+@ 0 4 0 1499814d37b32bc40c4cfb0b34f9b755
++         `Api.Body` to wyliczenie z dwoma przypadkami. `Empty` to żądanie bez treści, wartość
++         domyślna `Api.Request`. `Content(mediaType, spring)` to treść o `MediaType`, który
++         deklaruje dla niej specyfikacja, i `Stream.Source[Data]`, który daje bajty od nowa przy
++         każdym wysłaniu żądania, więc ponowione żądanie nie jest wysyłane z opróżnionego
++         strumienia.

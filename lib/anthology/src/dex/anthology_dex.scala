@@ -54,7 +54,7 @@ import murmuration.to
 import symbolism.`+`
 import serpentine.*
 import vacuous.*
-import anthology.Toolchain.{Tool, Universe}
+import anthology.Toolchain.{Edge, Tool, Universe}
 import systems.javaBaseSystem
 
 // The dexing configuration `dexEdges`' tool folds settings into: the lowest Android API level
@@ -107,7 +107,7 @@ object dexEdges:
         entryPoints: List[EntryPoint],
         out:         Path on Local )
       ( using Monitor, System, WorkingDirectory )
-      ( using Tactic[Link.Error], LinkEvent is Loggable )
+      ( using Tactic[Link.Error], Link.Event is Loggable )
     :   Deliverable =
 
       val (directory, classpath) = input.emission(Dex)
@@ -121,7 +121,7 @@ object dexEdges:
       directory: Path on Local,
       classpath: LocalClasspath,
       out:       Path on Local )
-  :   Path on Local logs LinkEvent raises Link.Error =
+  :   Path on Local logs Link.Event raises Link.Error =
 
     val classpathRoots: List[jnf.Path] = classpath.entries.bind:
       case Classpath.Entry.Directory(directory) => List(jnf.Paths.get(directory.s).nn)
@@ -146,13 +146,13 @@ object dexEdges:
 
     object handler extends DiagnosticsHandler:
       override def error(diagnostic: Diagnostic | Null): Unit =
-        Log.warn(LinkEvent.Message(diagnostic.nn.getDiagnosticMessage.nn.tt))
+        Log.warn(Link.Event.Message(diagnostic.nn.getDiagnosticMessage.nn.tt))
 
       override def warning(diagnostic: Diagnostic | Null): Unit =
-        Log.warn(LinkEvent.Message(diagnostic.nn.getDiagnosticMessage.nn.tt))
+        Log.warn(Link.Event.Message(diagnostic.nn.getDiagnosticMessage.nn.tt))
 
       override def info(diagnostic: Diagnostic | Null): Unit =
-        Log.info(LinkEvent.Message(diagnostic.nn.getDiagnosticMessage.nn.tt))
+        Log.info(Link.Event.Message(diagnostic.nn.getDiagnosticMessage.nn.tt))
 
     try
       val outPath = jnf.Paths.get(out.encode.s).nn

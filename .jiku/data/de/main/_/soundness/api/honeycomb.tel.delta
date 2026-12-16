@@ -1,0 +1,86 @@
+jiku 2 language
+
+@ 0 33 0 05a71eecc698268e06e2d1be3acc15a6
++         Ein transparentes Element — `<a>`, `<ins>`, `<del>`, `<map>`, `<object>` und
++         dergleichen — übernimmt sein Inhaltsmodell von seinem Elternelement, sodass `A(Li("x"))`
++         nicht in ein `<div>` gesetzt werden kann, wo `<li>` es nicht könnte.
++         `Html.Transparent#apply` hält die Beschriftungen der Kinder als `Topic` des Ergebnisses
++         fest, sodass `A(Li("x"))` ein `Html.Element of "li"` ist, das genau dort zugelassen ist,
++         wo ein `<li>` es ist.
++     entry #apply   das Element mit den gegebenen Kindern, dessen Topic zu ihren Beschriftungen wird
++   entry .name   der Name des Formats, `HTML`, wie `Parse.Error` ihn meldet
++       `Html` ist ein `zephyrine.Parse.Format`, sodass ein Parse-Fehlschlag lautet: _the HTML was not
++       valid at line 1, column 23 because the content ended while the tag `<ul>` was left open_.
++   entry .text   konvertiert einen `Text` zu einem `Html of "#text"`, wo immer Textinhalt zugelassen ist
++       Die `Conversion`, mit der `P(t"Hello")` und `h"<p>$name</p>"` einen `Text` dort nehmen,
++       wo ein Kind eines Elements mit Phrasing-Inhalt erwartet wird: Das Ergebnis ist ein
++       `Html.Text`, dessen Topic `"#text"` zu `Phrasing` gehört. Ein `<ul>`, dessen Inhalt
++       `"#text"` ausschließt, weist es ab.
++   entry .string   konvertiert einen `String` zu einem `Html of "#text"`, wo immer Textinhalt zugelassen ist
++       Wie `Html.text`, für String-Literale: `P("Hello world")`.
++   entry .conversion3   erweitert ein `Html of label` zu einem `Html of content`, wenn `content` die Beschriftung einschließt
++       Die `Conversion`, mit der ein `Html of "li"` dort stehen kann, wo ein `Html of "li" |
++       "#text"` oder ein `Html of Flow` erwartet wird: Die Beschriftung muss zur weiteren Union
++       gehören.
++   entry .comment   konvertiert einen `Html.Comment` zu HTML eines beliebigen Inhaltstyps
++       Ein Kommentar darf überall erscheinen, daher wird er für jeden Inhaltstyp zu
++       `Html of content` konvertiert.
++   entry .string2   konvertiert einen `String` zu fremdem Text, `Html of "#foreign"`
++       Zeichendaten in fremdem Inhalt (SVG, MathML), wie `Html.Element.foreign` sie baut:
++       `Html.Element.foreign(t"mi", attributes, "π")`.
++   entry .renderable   konvertiert jeden Wert, der `Renderable in content` ist, zu dem HTML, das er rendert
++       Mit einem `List[Text] is Renderable in "li"` im Geltungsbereich wird eine `List[Text]`
++       überall dort zu einem `Html of "li"` konvertiert, wo eines zugelassen ist — `Ul(items)`,
++       `h"<ol>$items</ol>"` — und nicht dort, wo es nicht zugelassen ist.
++   entry .sequences   hebt eine Konvertierung zu HTML über eine `List`: `List[nodal]` zu `List[html]`
++       Gegeben eine `Conversion[nodal, html]`, konvertiert es jedes Element einer
++       `List[nodal]`, sodass eine Liste von Text oder von renderbaren Werten eine Liste von HTML
++       ist, wo eine erwartet wird.
++   entry .Issue   was der Parser beanstandet hat: der Grund in einem `Parse.Error` aus HTML
+
+@ 0 14 0 140f22e966017f0b0631792ee8657669
++         Ein Enum von `zephyrine.Parse.Format.Issue`s, jedes mit einer `describe`-Meldung, getragen in
++         dem `Parse.Error(Html, position, issue)`, das ein striktes Lesen auslöst, mit einer
++         `Html.Position`. Die Fälle: `BadInsertion` (_a value cannot be inserted into HTML at
++         this point_, eine `h"…"`-Ersetzung an einer Position, in die kein Wert passt);
++         `ExpectedMore` (_the content ended prematurely_); `UnexpectedDoctype`; `BadDocument`
++         (_the document did not contain a single root tag_, aus `load[Html]`); `InvalidCdata`
++         (_CDATA content is only permitted in foreign namespaces_); `InvalidTag(name)`
++         (_`<name>` is not a valid tag_); `InvalidTagStart(prefix)`;
++         `DuplicateAttribute(name)`; `InadmissibleTag(name, parent)` (_`<name>` cannot be a
++         child of `<parent>`_); `OnlyWhitespace(char)` (ein Zeichen, wo ein Element im
++         Whitespace-Modus nur Leerraum zulässt); `Unexpected(char)`; `UnknownEntity(name)` (_the
++         entity `&name` is not defined_); `ForbiddenUnquoted(char)` (ein in einem unquotierten
++         Attributwert verbotenes Zeichen); `MismatchedTag(open, close)`; `UnopenedTag(close)`;
++         `Incomplete(tag)` (_the content ended while the tag `<tag>` was left open_);
++         `UnknownAttribute(name)`; `UnknownAttributeStart(name)`; und
+
+@ 0 22 0 1fe23882d0b25f3f08c311ea030e619a
++         Die `zephyrine.Parse.Format.Position` eines HTML-Parse: `line` und `column` sind `Ordinal`s
++         (sodass `line.n1` die 1-basierte Nummer ist), und `offset` und `length` — vorhanden bei
++         einem Fehler mit bekannter Ausdehnung und bei jeder Position, die `document.locate`
++         zurückgibt — zählen Chars ab dem Anfang der Quelle. Zeilen und Spalten zählen
++         Codepoints, sodass ein Nicht-ASCII-Zeichen eine Spalte ist; Längen zählen Chars. Die bei
++         einem Fehler gemeldete Spalte ist die des nächsten zu lesenden Zeichens.
++     entry #line   die Zeile, als `Ordinal`
++     entry #column   die Spalte in der Zeile, als `Ordinal`, in Codepoints gezählt
++     entry #offset   der Char-Offset ab dem Anfang der Quelle, falls bekannt
++     entry #length   die Ausdehnung in Chars, falls bekannt
++     entry #describe   `line 2, column 8`, wie `Parse.Error` es meldet
++     entry #span   die Position als `Span` im Zeilenmodus
++   entry .PositionIndex   die Aufzeichnung der Quellpositionen, die ein verfolgtes `load[Html]` am Dokument hält
++       Ein opaker Typ über einem eingefrorenen Array von Deskriptoren, einer pro Element und
++       Attribut, nach dem Parsen durch Ablaufen des fertigen Baums gebildet — die
++       HTML-Baumkonstruktion ordnet Knoten um, indem sie Vorfahren inferiert, falsch platzierten
++       Tabelleninhalt auslagert und Formatierungselemente rekonstruiert, sodass Positionen nicht
++       in Quellreihenfolge ausgegeben werden können. Er wird nur unter `parsing.trackPositions`
++       erzeugt, in `Html.Provenance#positionIndex` gehalten und von `document.locate(path)` über
++       `Html.positionable` gelesen; eigene öffentliche Member hat er nicht. Ein Element, das der
++       Parser inferiert hat, beginnt bei dem Token, das es veranlasst hat, und trägt keine
++       Attributpositionen.
++   entry .Provenance   die Metadaten eines `Document[Html]`: das DOM, gegen das es geparst wurde, und sein Positionsindex
+
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
+
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++       entry .showable   stellt einen Wert als seinen kleingeschriebenen Namen dar

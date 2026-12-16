@@ -1,3 +1,25 @@
 jiku 2 language
 
 % 0 1 0 0c131bf97a341dec09efa36c41b87b4f
+
+% 0 1 0 1842f150f5cece85089477ddb7710845
+
+@ 0 4 0 1affb7ca1cb61a60103cdfbb2b4eb6f7
++ Das Dictionary der Dokumentinformationen wird als `Pdf.Info` gelesen, mit aus dem `D:`-Format
++ von PDF geparsten Datumsangaben, einschließlich ihres Offsets, wo einer angegeben ist. Ein
++ fehlerhaftes Datum wird als fehlend gemeldet, nicht als Fehler. Benannte Ziele werden entweder
++ über den modernen Namensbaum oder das alte `/Dests`-Dictionary aufgelöst, und Lesezeichen bilden
++ einen Baum von `Pdf.Bookmark`-Werten:
+
+@ 0 6 0 02b6077c50ea5f3f03720f41fe1734c4
++ column  Liefert
++ row  `info`  die Dokumentinformationen, als `Pdf.Info`
++ row  `destinations`  die benannten Ziele, als `Map[Text, Pdf.Destination]`
++ row  `bookmarks`  die Gliederung, als Baum von `Pdf.Bookmark`s
++ row  `attachments`  die eingebetteten Dateien
++ row  `annotations`, auf einer Seite  die Anmerkungen der Seite, als `List[Pdf.Annotation]`
+
+@ 0 2 0 0a2e300d15d92a921c0facf1344e609b
++ Eine Anmerkung ist ein typisierter Fall, etwa `Pdf.Annotation.Link` mit ihrem Rechteck und ihrer
++ URI oder `Pdf.Annotation.Note` mit ihrem Inhalt, und kein Dictionary, das nach Schlüssel untersucht
++ werden muss.

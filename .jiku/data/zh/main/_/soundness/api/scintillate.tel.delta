@@ -1,0 +1,62 @@
+jiku 2 language
+
+@ 0 8 0 0f5bdfdff041791a11b7d9771af320ca
++     `handle` 绑定端口并返回一个 `Service`，其 `cancel()` 停止服务器，其 `port` 是所绑定的端口（请求 `0` 时由系统选择）。
++     服务器运行在外围 `supervise` 的任务上，因此该代码块与服务器存续同样长的时间；它需要一个 `Monitor`、一个 `Probate`、一个 `Httpd.Event is Loggable`（例如 `logging.silentLogging`）、一个用于端口无法绑定情形的 `Tactic[Httpd.Error]`，以及一个用于处理函数抛出异常情形的 `Httpd.ErrorPage`。
++     在处理函数中，`request` 是正在服务的 `Http.Connection`——其方法、目标、头部、cookie 和正文——`cookie`、`basicAuth` 和 `as[Multipart]` 都从它读取。
+
+@ 0 7 0 0185af9d9d9d4246178be6e15b1721da
++     - `scintillate.server`（JVM）——`SocketServer`、`Httpd`、`Reactor`、`RequestServable`、`Http2Session`，响应包装器 `Redirect`、`NotFound`、`NoCache` 和 `Unfulfilled`，`Acceptable`、`Httpd.ErrorPage`，处理函数辅助工具 `request`、`cookie`、`basicAuth` 和 `as`，以及选择包 `frontends`、`httpServers` 和 `webserverErrorPages`。
++     - `scintillate.servlet`（JVM）——`JavaServlet` 和 `@servlet` 注解，用于 servlet 容器。
+
+% 0 1 0 104a37fecb2f33f5040d68578e8fdd1c
+
+@ 0 7 0 000c1917201d1e300b738d1dc6a88fc5
++       `SocketServer(port, local, tls)` 是基于 `java.net.ServerSocket` 的 HTTP 服务器，独立于 JDK 的 `httpserver`。
++       `port` 是要绑定的端口，或表示由系统选择空闲端口的 `0`；`local`（默认为 `true`）只绑定 `localhost`，`false` 则绑定所有网络接口；`tls` 是一个 `Optional[Tls]`，存在时提供 TLS 服务，并通过 ALPN 依次提供 `h2` 和 `http/1.1`，因此支持 HTTP/2 的客户端会在握手期间协商出 HTTP/2。
++       它需要一个 `Httpd.ErrorPage` given，把抛出异常的处理函数转换为响应。
+
+% 0 1 0 192caaf4be7a4c8811c6c6bc6d1ac158
+
+@ 0 1 0 171ee6ce21b5953109d907947ae5942a
++   entry .ErrorPage   处理函数的异常如何变成响应
+
+% 1 1 0 17d01109f0f796d40eaebbd340a63712
+
+@ 0 5 0 094c3253d8d64c25199992bb2421c1e2
++         `Httpd.ErrorPage` 是一个函数，把处理函数抛出的 `Throwable` 以及它正在服务的 `Http.Request` 映射为客户端收到的 `Http.Response`。
++         每个后端在构造时（`SocketServer`、`Httpd`、`Reactor`）都需要一个这样的 given，`webserverErrorPages` 中的三个——极简的、带样式的和带堆栈跟踪的——按名称导入；程序自己的错误页是一个 lambda：
+
+% 0 2 0 11621829530a7bef0191b6af5796467c
+
+% 0 1 0 178cf4d445907c1819a0a7c7fac78ac8
+
+% 0 1 0 1971a131a7a8c44113e0b73440baaf6b
+
+% 0 1 0 02125690b11d560710feb200e65921bd
+
+@ 0 3 0 1017711af2f6bc561f6d75c4a7ea03b6
++         处理函数的异常只有作为抛出的异常逃出处理函数时才会到达错误页；通过处理函数自己提供的 `Tactic` 抛出的错误由处理函数自行处理。
+
+% 0 1 0 089d494aa61f0d1605cc6a88963121cb
+
+% 0 1 0 072cc7d931cb36d41644b9c1711a167e
+
+@ 0 1 0 07f17f23fc28703717e31d8cdc9e7549
++     entry #handle   针对一个 throwable 及其所中断的请求的响应
+
+@ 0 4 0 08e4e96f02d7f3400d15da5d3a53a82d
++       当 `frontends.reactiveFrontend` 在作用域中时，`SocketServer.handle` 会构造一个反应器；它也可以直接作为具有 `#port` 和 `#stop()` 的值使用，测试正是这样在没有 `Monitor` 的情况下使用它的。
++       它需要一个 `Httpd.ErrorPage` 和一个 `Httpd.Event is Loggable`。
+
+@ 0 6 0 066ea86a6863b12517c30e57c83cd7f4
++       每个服务器都需要一个 `Httpd.ErrorPage`；默认不选择任何一个。
++       `minimalErrorPage` 是单行文本响应，没有任何依赖。
++       `styledErrorPage` 和 `stackTracesErrorPage` 是由打包在 scintillate jar 中的模板构建的 HTML 页面，通过作用域中的 `Classloader` given（例如 `classloaders.threadContextClassloader`）读取，后者包含异常的堆栈跟踪，适合开发而非生产环境。
+
+% 0 1 0 00213aaa070f8f080cc52bc4cfb423d4
+
+@ 0 9 0 1c96810512698900190cf0cc84769acf
++       urticose 的 `port.serve[protocol](handler)` 通过 `protocol is Protocolic over port` given 在端口上提供某种协议的服务，这四个 given 使 `Http` 成为 `Tcp.Port` `80`、`443`、`8080` 和 `8000` 上的这样一种协议：`jdkHttpserver` 和 `jdkHttpserverPublic` 通过 `Httpd` 提供服务，`soundnessHttpd` 和 `soundnessHttpdPublic` 通过 `SocketServer` 提供服务，`Public` 变体绑定所有网络接口而非仅 `localhost`。
++       按名称导入其中一个，处理函数与 `handle` 所接受的上下文函数相同。
++       每个 given 都保留构建它所用的 `Tactic[Httpd.Error]`、`Monitor`、`Probate`、`Httpd.Event is Loggable` 和 `Httpd.ErrorPage`，因此所需的上下文值与 `SocketServer#handle` 相同。

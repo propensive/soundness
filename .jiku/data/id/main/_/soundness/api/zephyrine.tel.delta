@@ -83,8 +83,90 @@ jiku 2 language
 +       live (mask lalu payload sebuah frame WebSocket, yang tiba satu byte per chunk). Jika
 +       stream berakhir lebih awal, menghasilkan `otherwise`.
 
+@ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
++       `Json is Positionable by JsonPointer to Json.Ast.Position`, misalnya: `Operand` adalah
++       tipe path, `Result` adalah `Parse.Format.Position` yang konkret. Ekstensi seragam `locate` dan
++       `locateKey` melakukan dispatch melaluinya, sehingga setiap format yang mendukung
++       pelacakan menyediakan pencarian posisi dengan cara yang sama. Nilai yang diurai tanpa
++       `parsing.trackPositions` dalam cakupan tidak membawa posisi, dan setiap pencarian
++       menghasilkan `Unset`.
++   entry #Result   tipe posisi yang menjadi hasil resolusi format, sebuah `Parse.Format.Position`
++   entry #locate   posisi node yang ditunjuk sebuah path, atau `Unset`
++   entry #locateKey   posisi kunci yang cocok dengan segmen terakhir path, atau `Unset`
+
+@ 0 1 0 0e315ac86f4f7fe81c7d349422349973
++   entry .Format   nama sebuah format hasil penguraian serta tipe posisi dan tipe masalah yang dibawa galat penguraiannya
+
+% 1 1 0 12fcfec835a9df48119f54c056c89ec6
+
+@ 0 3 0 1e492b79e9131cc817c41ca34a61f406
++         Setiap objek format (`Json` milik jacinta, `Tel` milik stratiform, …) adalah sebuah
++         `Parse.Format`, yang menamai tipe `Position` (di mana dalam sumber) dan `Issue` (apa yang
++         salah) miliknya sehingga `Parse.Error` dapat melaporkan
++         `the JSON was not valid at line 3, column 7 because …` secara seragam.
+
+% 0 1 0 052eb116e7e9eb700bee67bba0d6c0fa
+
+@ 0 1 0 1ecaf006a4218fc517c4095324bc80f8
++     entry .Position   di mana dalam sumber sebuah galat ditemukan
+
+% 1 1 0 1a010fafe5a79f5c1b6b46211d5e93da
+
+@ 0 12 0 0cf82bf3318e96ba14d080ffd2dab285
++           `describe` menampilkan posisi; `offset` dan `length`, keduanya `Unset` secara default,
++           memberikan rentang karakter; dan `span` adalah `Span` seragam yang diperlihatkan API
++           galat publik, dibangun dari offset dan panjang kecuali implementor yang melacak baris
++           meng-override-nya.
++       entry #describe   posisi, ditampilkan sebagai teks
++       entry #offset   offset karakter, jika diketahui
++       entry #length   panjang rentang yang terdampak, jika diketahui
++       entry #span   posisi sebagai `Span`
++     entry .Issue   apa yang salah dengan input
++       entry #describe   masalahnya, sebagai pesan
++     entry #name   nama format, sebagaimana terbaca dalam pesan galat
++     entry #Position   tipe posisi milik format
++     entry #Issue   tipe masalah milik format
+
+@ 0 6 0 099f2f441b95c53308cacadbfb55fed9
++       Dinamai menurut keadaan datanya, bukan menurut pemunculnya: pull milik sebuah `Stream.Source`
++       dan `Streamable`, `Writable` serta `Sink` milik turbulence semuanya melaporkannya,
++       sehingga ia ditempatkan bersama `Stream` dan `Stream.Source`. turbulence mengekspornya ulang,
++       sehingga `Truncation` ter-resolve melalui `import soundness.*` maupun
++       `import turbulence.*`.
++   entry .Error   galat `↯/s.60.1`: _the stream was cut prematurely after `total`_
++     entry #total   seberapa banyak yang telah dikirimkan ketika stream terpotong
+
 @ 0 2 0 06f69d704bd490ce1aae212cede11c00
 +       Di JVM, ini adalah `java.lang.foreign.MemorySegment`. Di Scala.js dan Scala Native tidak ada
 +       tipe seperti itu, dan tipe ini tidak memiliki nilai.
 
 @ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
+
+@ 0 1 0 1e41e63f1f5da1b2110f380520d96945
++   entry .Source   sumber stream yang dapat dimaterialisasi ulang: setiap tarikan mencetak endpoint baru yang eksklusif atas konten yang sama
+
+% 1 1 0 1f6f023275ff45b50e028f625cc7a3ae
+
+@ 0 8 0 0a5ecbddc485e548023b88ed438f314c
++         Sebuah `Stream` dibaca sekali; sebuah `Stream.Source[medium]` dapat ditarik berapa kali
++         pun, setiap `apply()` memberikan stream baru atas konten yang sama. Ia berupa trait, bukan
++         tipe fungsi, karena sebuah lambda tidak boleh mencetak kapabilitas bercakupan yang baru
++         sebagai hasilnya, sedangkan hasil sebuah metode disetarakan ulang di setiap lokasi
++         pemanggilan; dan karena `apply` menerima `Tactic[Truncation.Error]` (tarikan adalah tempat
++         sumber yang terpotong dilaporkan), sebuah lambda tidak terkonversi menjadi source.
++         `Stream.Source(expression)` membuat source yang mengevaluasi ekspresi itu dari awal pada
++         setiap `apply()`; berikan argumen tipenya, seperti `Stream.Source[Data](…)`, bila tipe yang
++         diharapkan saja tidak menetapkannya. Kelas anonim juga dapat dipakai.
+
+% 2 2 0 0d1655580824a46c1748ea7e9c7633f0
+
+% 4 1 0 0b08014efb2469c808296e31217f6f63
+
+% 0 1 0 05163ffe2d75ef6516d44825e935aaec
+
+% 0 1 0 1b1d71d63ed431761c1ef04ec38c40f7
+
+% 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
+
+@ 0 2 0 0901233f44361c160bcf551b7f99bd9e
++     entry #apply   stream baru atas konten, memunculkan `Truncation.Error` jika konten itu terpotong

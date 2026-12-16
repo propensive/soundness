@@ -1,0 +1,213 @@
+jiku 2 language
+
+@ 0 21 0 12398481777c779f13b895d4aa7de9f1
++     - `telekinesis.core` — le modèle (`Http` et tout ce qu'il contient), les classes de types
++       `Postable`, `Receivable`, `Servable`, `Fetchable` et `Directive`, les extensions `fetch` et
++       `submit`, `Auth`, `Cookie`, `Session`, `Context`, `Parameter`, `Submission`,
++       `Connect.Error`, et les packages de choix `httpRedirections`, `queryParameters` et
++       `construables`. Indépendant de la plateforme ; la logique du client (redirections,
++       journalisation) se trouve ici et délègue la transmission à un `Http.Backend`.
++     - `telekinesis.forms` — `Orchestrate`/`orchestrate` et `Submission#form` : un aller-retour de
++       formulaire rendu avec le HTML de honeycomb et les widgets de legerdemain.
++     - `telekinesis.sockets` — `httpBackends.soundnessHttp`, le backend qui parle directement le
++       codec de transmission HTTP/1.1 sur les sockets de coaxial (JVM et Scala Native), avec des
++       connexions keep-alive mises en pool ; sur la JVM, son chemin `https` négocie HTTP/2 par
++       ALPN.
++     - `telekinesis.jvm` — `httpBackends.javaNetHttp` sur `java.net.http`, et le client par socket
++       de domaine Unix (`udsFetchable`, `udsHttpClient`, `requestTransmissible`).
++     - `telekinesis.http2` — la couche HTTP/2 (JVM uniquement) : `Http2` avec ses `Connection`,
++       `Stream`, `Frame`, `Event` et `Error`, les codecs `Hpack` et `Hpack.Huffman`, `Http2.FrameReader` et
++       `PseudoHeaders`, les implémentations de `Http.Session` et le given `httpUrlSessional` qui
++       ouvre une session sur une URL (`url.session: session ?=> …`). Chacun a sa propre page.
++     - `telekinesis.wasi` — `httpBackends.wasiHttp`, un backend sur `wasi:http` pour un composant
++       Wasm, `WasiHttpServer` pour servir depuis un tel composant, et `wasiApis.wasiHttpApi`.
+
+@ 0 3 0 06336f856060425815536805d9230451
++     detail
++         `Http.emptyBody()` est le `Stream[Data] over Credit` qui ne contient rien, construit à
++         nouveau à chaque appel afin qu'un `Stream.Source` de corps de requête qui le renvoie puisse
++         être rematérialisé (pour une redirection, ou pour la journalisation), comme l'exige le
++         contrat de `Stream.Source`.
+
+% 0 1 0 1f06bc8de34e93ca022b90d19b5869d5
+
+@ 0 7 0 05fb0a12b766720019cb435add62ded6
++     detail
++         Une énumération à trois cas. `Flowing(source: Stream.Source[Data]^)` est un corps produit à la
++         demande par un `Stream.Source`, qui peut produire un flux neuf à chaque sollicitation (un corps
++         de requête peut être envoyé plus d'une fois, après une redirection) ou, pour une réponse
++         lue sur une connexion active, prêter à nouveau un flux unique qui reprend là où le
++         dernier lecteur s'est arrêté. `Fixed(data)` est un corps dont les octets sont déjà
++         disponibles, et `Empty` n'en a aucun. Un corps `Fixed` ou `Empty` est pur ; un corps
++         `Flowing` conserve ce que sa source capture.
+
+@ 0 6 0 182658d725538e2e00a05d6236139749
++     detail
++         Une requête telle que le client l'envoie et que le serveur la reçoit. Elle est
++         construite directement (`Http.Request(method, version, host, target, headers, body)`, le
++         corps étant un `Stream.Source[Data]` qui produit un flux neuf à chaque appel) ou analysée sur
++         une connexion avec `.parse`. Les macros `fetch` et `submit` en construisent une à partir
++         d'une URL et de ses arguments d'en-tête nommés.
+
+@ 0 1 0 17fac9028bf3220213c85204c0b9ef2a
++     entry #body
++       info
++           le corps sous forme de `Stream.Source[Data]` : appelez-le pour obtenir un flux neuf
+
+% 1 1 0 09209421ea6dc7d000fab852e410ab4f
+
+% 1 1 0 1009ab0a9699c5080db5008e1e919897
+
+@ 0 3 0 0b96cc78725a1947041db3a231c9d743
++       `Connection#fetch` fait tout cela pour une `Http.Request`, et `Http2.FrameReader` et
++       `Hpack#decode` en sont l'inverse du côté de la réception. Le server push n'est pas pris en
++       charge (les `SETTINGS` du client le désactivent), et un `PUSH_PROMISE` provenant d'un pair
++       est ignoré.
+
+% 0 1 0 0bf6445870655bc9022ad6be00a1268b
+
+@ 0 3 0 010e6706becc74630c916ea348bd0574
++         Un programme qui parle le protocole à la main envoie `frame.serialize` sur un `Duplex`
++         et lit avec un `Http2.FrameReader`, qui réassemble les trames à partir des morceaux
++         arbitraires d'une socket.
++     refer telekinesis.Http2.FrameReader
+
+@ 0 6 0 02164b59d68c127e08a821e0f2d883d4
++     detail
++         _l'opération HTTP/2 a échoué car `reason`_. Levée par `Frame.decode`, `Http2.FrameReader`,
++         `Hpack#decode`, `Hpack.Huffman.decode` et `PseudoHeaders` via une `Tactic[Http2.Error]`, et
++         par `Connection#fetch` pour l'échange qu'elle pilote. À l'intérieur du démon de lecture
++         d'une connexion, l'erreur démolit cette seule connexion au lieu de s'échapper ; une
++         session `https` la signale comme une `Connect.Error`.
+
+@ 0 1 0 11a6b036de3b81b209fa87cbf7ae8608
++   entry .FrameReader
++     info
++         réassemble des trames HTTP/2 entières à partir d'un flux d'octets qui arrive en morceaux
++         arbitraires
+
+% 1 1 0 0b4d532ed3d1414d1413ff68b09cd659
+
+@ 0 6 0 02144de27d18ad9f012572d78bc15d42
++         Une socket livre des octets dans les morceaux, quels qu'ils soient, que produit le réseau,
++         et une trame peut s'étendre sur plusieurs morceaux ou en partager un.
++         `Http2.FrameReader(source)` prend possession d'un `Stream[Data] over Credit` — la `source` d'un
++         `Duplex` — met en tampon ce qu'il a lu, et le remplit à nouveau jusqu'à ce que l'en-tête
++         de neuf octets d'une trame et la charge utile qu'il déclare soient tous deux présents, si
++         bien que `#next` renvoie une `Frame` décodée à la fois, et `Unset` à la fin propre du
++         flux. C'est l'unique lecteur de la connexion : une capacité exclusive et à état qui
++         consomme le point d'extraction qu'on lui donne, comme un analyseur.
+
+@ 2 5 0 13dcfa7f6a5687a31dcb824b9d179af4
++           ```scala fuel
++           typecheck
++           ##
++           import soundness.*
++           import strategies.throwUnsafely
+
+% 0 1 0 1af377cf427d04a01bf539b3a1d5240d
+
+% 0 1 0 0292c6a24cb5b4791c166199934b71ba
+
+% 0 1 0 00c5c1b28c6eb62517d4c9fc52c923d3
+
+% 0 1 0 07dd5f9f0580c3350c898747079b734c
+
+% 0 1 0 090d55d0796e0e8906802d8324516041
+
+% 0 1 0 1f252264b56b93b614cef38cfdbd3ce4
+
+% 0 1 0 06458c105182e47b14eadb104267ed4b
+
+% 0 1 0 15b6057fd5925005132ffe8f9debfe0d
+
+% 1 1 0 067815a0f753711417dfe433d921bcd8
+
+@ 0 2 0 0b109665791f4ebe03f5840038b38ec5
++         Un serveur lit la préface de connexion de 24 octets du client avec `#expectPreface` avant
++         son premier `#next`. Un `Buffering` doit être dans la portée ; il détermine la taille des
++         lectures.
+
+% 0 1 0 0d325f06f672279e04294c56eb832569
+
+% 1 1 0 18b699073af7832707a24e648a960123
+
+@ 0 14 0 050adbc9209f707b03ba2bae341f6a95
++     entry .apply
++       info
++           un lecteur sur un point d'extraction, qu'il consomme : `Http2.FrameReader(duplex.source)`
++       detail
++           Prend le point d'extraction par `consume`, si bien que l'appelant renonce à son propre
++           usage de celui-ci : le lecteur en est désormais l'unique lecteur. Nécessite un
++           `Buffering` dans la portée. Le résultat est `Http2.FrameReader^`, une capacité exclusive
++           neuve.
++     entry #expectPreface
++       info
++           consomme et vérifie une préface de connexion avant la première trame
++       detail
++           `reader.expectPreface(preface)` lit exactement `preface.length` octets et les compare :
++           une non-concordance, ou la fin du flux au milieu de ces octets, lève `Http2.Error` avec
++           la raison `Protocol` _bad connection preface_. C'est la première lecture du rôle serveur
++           sur une nouvelle connexion, avec la préface client `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`.
++           Une méthode de mise à jour.
++     entry #next
++       info
++           la prochaine trame entière, ou `Unset` à la fin propre du flux
++       detail
++           Bloque, en remplissant à nouveau le point d'extraction, jusqu'à ce qu'un en-tête de
++           trame et la charge utile qu'il déclare soient en tampon, puis les décode avec
++           `Http2.Frame.decode`. Un flux qui se termine après un en-tête mais avant que sa charge
++           utile soit complète lève `Http2.Error` avec la raison `Truncated` ; un flux qui se
++           termine entre deux trames donne `Unset`. Nécessite une `Tactic[Http2.Error]`. Une
++           méthode de mise à jour.
+
+% 0 1 0 0e6ce9683d37dd500542c0ac7cd5a9b0
+
+@ 0 23 0 17d33d6d8f1049520183422ab85bc178
++   entry .Huffman
++     info
++         le code de Huffman d'HPACK : compresse et décompresse les chaînes d'un bloc d'en-têtes
++     detail
++         Le code canonique de l'annexe B de la RFC 7541, sur les 256 valeurs d'octets et un symbole
++         de fin de chaîne. `Hpack` l'utilise pour chaque nom et chaque valeur lorsqu'il est plus
++         court que les octets bruts ; un programme n'en a besoin directement que pour parler HPACK
++         à la main.
+
+@ 2 0 0 19b8728ce52e306c0eb7552fa6c3627b
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++         import codepages.asciiCodepage
++
++         val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
++         Hpack.Huffman.decode(coded).utf8                                        // t"www.example.com"
++         ```
++     refer telekinesis.Hpack
++     entry .encode
++       info
++           code des octets en Huffman, en complétant le dernier octet avec des bits à un
++       detail
++           Bit de poids fort en premier, le dernier octet partiel étant complété avec les premiers
++           bits du symbole de fin de chaîne, comme l'exige la RFC. N'échoue jamais.
++     entry .decode
++       info
++           décode une chaîne codée en Huffman pour retrouver ses octets
++       detail
++           Parcourt les bits en les comparant à la table des codes, en acceptant et en écartant le
++           remplissage final. Nécessite une `Tactic[Http2.Error]`, levée avec la raison
++           `BadHuffman` pour une suite de plus de 30 bits ne correspondant à aucun symbole, ou pour
++           un remplissage de huit bits ou plus, ou qui n'est pas entièrement composé de uns. Le
++           décodeur parcourt linéairement la table à chaque bit ; il est donc correct plutôt que
++           rapide.
++
+
+@ 0 7 0 1b8019202ee4469a16fea79fd40d1cfb
++     detail
++         `PseudoHeaders.requestOf(headerBlock, body)` : `:method` et `:path` deviennent la
++         méthode et la cible, `:authority` devient l'hôte (tout port étant retiré, comme pour un
++         en-tête `Host` HTTP/1.1), les autres pseudo-en-têtes sont abandonnés, et les champs
++         restants deviennent les en-têtes de la requête ; la version est 2.0. Le corps est un
++         `Stream.Source[Data]` dont la requête prend possession, généralement une source sur les trames
++         `DATA` entrantes du flux. Nécessite une `Tactic[Http2.Error]`, levée avec une raison
++         `Protocol` pour un bloc dépourvu de `:authority`, de `:path` ou de `:method`, ou dont
++         l'`:authority` n'est pas un hôte. L'inverse de `.request` pour le rôle serveur.

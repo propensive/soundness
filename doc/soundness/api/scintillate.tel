@@ -37,7 +37,7 @@ detail
     runs on tasks of the enclosing `supervise`, so the block lasts as long as the server
     does, and it needs a `Monitor`, a `Probate`, an `Httpd.Event is Loggable` (such as
     `logging.silentLogging`), a `Tactic[Httpd.Error]` for a port which cannot be bound, and
-    a `WebserverErrorPage` for a handler which throws. Within a handler, `request` is the
+    an `Httpd.ErrorPage` for a handler which throws. Within a handler, `request` is the
     `Http.Connection` being served — its method, target, headers, cookies and body — and
     `cookie`, `basicAuth` and `as[Multipart]` read from it.
 
@@ -54,7 +54,7 @@ detail
 
     - `scintillate.server` (JVM) — `SocketServer`, `Httpd`, `Reactor`, `RequestServable`,
       `Http2Session`, the response wrappers `Redirect`, `NotFound`, `NoCache` and
-      `Unfulfilled`, `Acceptable`, `WebserverErrorPage`, the handler helpers `request`,
+      `Unfulfilled`, `Acceptable`, `Httpd.ErrorPage`, the handler helpers `request`,
       `cookie`, `basicAuth` and `as`, and the choice packages `frontends`, `httpServers`
       and `webserverErrorPages`.
     - `scintillate.servlet` (JVM) — `JavaServlet` and the `@servlet` annotation, for a
@@ -72,7 +72,7 @@ refer scintillate.SocketServer
 refer scintillate.Httpd
 refer scintillate.RequestServable
 refer scintillate.request
-refer scintillate.WebserverErrorPage
+refer scintillate.Httpd.ErrorPage
 refer telekinesis.Http
 
 entry .SocketServer   the raw-TCP backend: HTTP/1.1 keep-alive, TLS and ALPN-negotiated HTTP/2
@@ -82,7 +82,7 @@ entry .SocketServer   the raw-TCP backend: HTTP/1.1 keep-alive, TLS and ALPN-neg
       port chosen by the system; `local` (default `true`) binds `localhost` only, and `false`
       binds every interface; `tls` is an `Optional[Tls]` which, when
       present, serves TLS and offers `h2` then `http/1.1` by ALPN, so a client which speaks
-      HTTP/2 negotiates it during the handshake. It needs a `WebserverErrorPage` given, which
+      HTTP/2 negotiates it during the handshake. It needs an `Httpd.ErrorPage` given, which
       turns a throwing handler into a response.
 
       ```scala fuel
@@ -129,7 +129,7 @@ entry .SocketServer   the raw-TCP backend: HTTP/1.1 keep-alive, TLS and ALPN-neg
   refer scintillate.Httpd
   refer scintillate.Frontend
   refer scintillate.Http2Session
-  refer scintillate.WebserverErrorPage
+  refer scintillate.Httpd.ErrorPage
   entry #port   the port given at construction: the one to bind, or `0` for any free port
       The `Service` returned by `#handle` reports the port actually bound, as does every
       `Http.Connection` served, so a server built with `0` is still addressable.
@@ -282,6 +282,28 @@ entry .Httpd   the JDK backend: the same handler over `com.sun.net.httpserver`, 
       whose `port` is the one bound. Takes the same contextual values as
       `SocketServer#handle`; the `Frontend` is ignored.
 
+  entry .ErrorPage   how a handler's exception becomes a response
+    detail
+        An `Httpd.ErrorPage` is a function from the `Throwable` a handler threw and the
+        `Http.Request` it was serving to the `Http.Response` the client receives. Every
+        backend needs one as a given when it is constructed (`SocketServer`, `Httpd`,
+        `Reactor`), and the three in `webserverErrorPages` — minimal, styled and with a stack
+        trace — are imported by name; a program's own is a lambda:
+
+        ```scala
+        import soundness.*
+
+        given Httpd.ErrorPage = (throwable, request) =>
+          Http.Response(Unfulfilled(t"Something went wrong serving ${request.target}"))
+        ```
+
+        A handler's exception reaches the error page only when it escapes the handler as a
+        thrown exception; an error raised through a `Tactic` the handler supplies is the
+        handler's own business.
+    refer scintillate.webserverErrorPages
+    refer scintillate.Unfulfilled
+    entry #handle   the response for a throwable and the request it interrupted
+
 entry .RequestServable   what every HTTP server backend offers: `handle(handler)` on a port
   detail
       The trait `SocketServer` and `Httpd` implement. Its one method, `#handle`, takes the
@@ -377,7 +399,7 @@ entry .Reactor   the event-loop front-end: selector lanes serving cleartext HTTP
 
       `SocketServer.handle` constructs one when `frontends.reactiveFrontend` is in scope;
       it can also be used directly, as a value with a `#port` and a `#stop()`, which is how
-      a test exercises it without a `Monitor`. It needs a `WebserverErrorPage` and an
+      a test exercises it without a `Monitor`. It needs an `Httpd.ErrorPage` and an
       `Httpd.Event is Loggable`.
 
       ```scala fuel
@@ -407,31 +429,9 @@ entry .Reactor   the event-loop front-end: selector lanes serving cleartext HTTP
   entry #port   the port bound: the one requested, or the system's choice for a request of `0`
   entry #stop   closes the listener, wakes every lane and joins the threads
 
-entry .WebserverErrorPage   how a handler's exception becomes a response
-  detail
-      A `WebserverErrorPage` is a function from the `Throwable` a handler threw and the
-      `Http.Request` it was serving to the `Http.Response` the client receives. Every
-      backend needs one as a given when it is constructed (`SocketServer`, `Httpd`,
-      `Reactor`), and the three in `webserverErrorPages` — minimal, styled and with a stack
-      trace — are imported by name; a program's own is a lambda:
-
-      ```scala
-      import soundness.*
-
-      given WebserverErrorPage = (throwable, request) =>
-        Http.Response(Unfulfilled(t"Something went wrong serving ${request.target}"))
-      ```
-
-      A handler's exception reaches the error page only when it escapes the handler as a
-      thrown exception; an error raised through a `Tactic` the handler supplies is the
-      handler's own business.
-  refer scintillate.webserverErrorPages
-  refer scintillate.Unfulfilled
-  entry #handle   the response for a throwable and the request it interrupted
-
 entry .webserverErrorPages   the standard error pages, each a given to import by name
   detail
-      A `WebserverErrorPage` is required by every server; none is chosen by default.
+      An `Httpd.ErrorPage` is required by every server; none is chosen by default.
       `minimalErrorPage` is a one-line text response, with no dependencies.
       `styledErrorPage` and `stackTracesErrorPage` are HTML pages built from templates
       bundled in scintillate's jar, read through the `Classloader` given in scope (such as
@@ -442,7 +442,7 @@ entry .webserverErrorPages   the standard error pages, each a given to import by
       import soundness.*
       import webserverErrorPages.minimalErrorPage
 
-      summon[WebserverErrorPage]
+      summon[Httpd.ErrorPage]
       ```
   entry .minimalErrorPage   a `500` with the text _An error occurred which prevented the request from completing._
   entry .styledErrorPage   a `500` with a styled HTML page; needs a `Classloader` for the bundled template
@@ -663,7 +663,7 @@ entry .httpServers   HTTP as a `Protocolic` protocol over a port: `tcp"8080".ser
       `soundnessHttpdPublic` through `SocketServer`, the `Public` variants binding every
       interface rather than `localhost` only. One is imported by name, and the handler is
       the same context function `handle` takes. Each given retains the `Tactic[Httpd.Error]`,
-      `Monitor`, `Probate`, `Httpd.Event is Loggable` and `WebserverErrorPage` it is built
+      `Monitor`, `Probate`, `Httpd.Event is Loggable` and `Httpd.ErrorPage` it is built
       from, so the same contextual values are needed as for `SocketServer#handle`.
 
       ```scala fuel

@@ -36,8 +36,8 @@ jiku 2 language
 
 % 0 1 0 15f084ea97f499ee0cb6da6c1cb32ab5
 
-@ 0 6 0 098356ed38243e2e093f3e683b91faab
-+       `Browser`는 문법이 `WebIdlDialect`이고 인터페이스 정의가 함께 묶인 `/querencia/web.idl`에서
+@ 0 6 0 1d7ad5719aea43ef0b40412fe03cf451
++       `Browser`는 문법이 `WebIdl.Dialect`이고 인터페이스 정의가 함께 묶인 `/querencia/web.idl`에서
 +       읽은 브라우저의 정의인 xenophile `Ecosystem`입니다. `Foreign of "HTMLElement" from Browser`
 +       타입의 값은 WebIDL 인터페이스가 `HTMLElement`인 DOM 객체에 대한 참조입니다. 그 멤버를
 +       선택하면 선언된 타입의 외부 값이 더 나오며, 상속은 평탄화되므로 `HTMLElement`는
@@ -63,6 +63,12 @@ jiku 2 language
 +       문자열로, `List`는 `sequence`로, `Optional`은 nullable 타입으로 넘어가며, `Unset`은
 +       `null`로 건너갑니다. `Constructible in Browser` 인스턴스가 있는 값은 그 값으로 만든 외부
 +       값으로 넘어갑니다.
+
+@ 0 4 0 15fb30a2a6a3d2930bf50818fc5d73f6
++   entry #Grammar   생태계의 문법: xenophile의 `WebIdl.Dialect`
++   entry .document   페이지의 `document` 전역 객체, 외부 `Document`
++       `Foreign of "Document" from Browser`이며, JavaScript 식별자 `document`로 렌더링됩니다.
++       `soundness` 패키지에 최상위 이름으로 익스포트됩니다.
 
 @ 0 50 0 1121edb08dff611d1b86f5f2225186e3
 +   entry .worker   서비스 워커의 전역 객체인 외부 `ServiceWorkerGlobalScope`

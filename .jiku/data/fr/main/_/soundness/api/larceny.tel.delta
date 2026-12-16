@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 79 0 1232bebcb3047d7311a411c7a5a5f4f8
++     detail
++         ```scala fuel
++         typecheck
++         ##
++         import soundness.*
++           @deprecated("superseded by `current`", "0.1.0")
++           def obsolete(): Int = 42
++           demilitarize:
++               obsolete()
++         ```
++     refer larceny.demilitarize
++       refer larceny.Subcompiler.Diagnostic.Reason
++       detail
++       detail
++           ```scala fuel
++           typecheck
++           ##
++           import soundness.*
++             demilitarize:
++             . map(_.reason)
++           ```
++     hidden
++     hidden
++     detail
++         Place chaque diagnostic à la position la plus étroite du code source propre à l'unité de
++         compilation qui se trouve dans le site d'appel de l'utilisateur.

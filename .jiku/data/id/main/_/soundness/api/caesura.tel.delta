@@ -1,0 +1,191 @@
+jiku 2 language
+
+@ 0 8 0 13ad106bd61f186d09c6708d00f3e519
++     Ada dua jalan dari teks menuju nilai. **Decoder baris** membangun sebuah `Dsv` untuk setiap
++     baris dan mendekodenya dengan `Decodable in Dsv`, yang diturunkan oleh setiap tipe product;
++     di bawah strategi akumulatif, decoder ini melaporkan setiap sel yang buruk, masing-masing
++     difokuskan pada sebuah `Sheet.Cell`. **Parser langsung** membaca tipe yang memiliki
++     `Dsv.Parsable` langsung dari buffer baris parser yang dapat dipakai ulang, tanpa membangun
++     `Dsv` sama sekali, dan inilah jalur cepat untuk berkas besar. Mode-mode `codecs`
++     (`codecs.direct`, `codecs.derived`, `codecs.strict`) memilih di antara keduanya,
++     sebagaimana untuk setiap format lainnya. Berkas yang terlalu besar untuk ditampung dibaca
++     dengan `rows` atau `rowsOf` pada stream karakter, yang menghasilkan satu baris setiap kali.
+
+@ 0 4 0 19d65b86ad7b5f9e1c1ec03417937b2c
++       Decoder sel primitif tidak membatalkan proses pada sel yang buruk: decoder ini memunculkan
++       `Dsv.Error` dan melanjutkan dengan sebuah placeholder, sehingga ketika sebuah baris
++       didekode menjadi product di bawah strategi akumulatif (`Validate[…, Sheet.Cell]`), setiap sel
++       yang cacat atau hilang dilaporkan, masing-masing difokuskan pada `Sheet.Cell` kolomnya, bukan
++       hanya yang pertama.
+
+% 0 1 0 15d95f305756d2db055618a7d945de9b
+
+@ 0 34 0 0c8f7988eb6e51660724f5f3c513267f
++   entry .apply   membuat sebuah baris dari sel-selnya, yang diberikan sebagai argumen atau sebagai `Iterable[Text]`
++       `Dsv(t"a", t"b")` dan `Dsv(cells)` membuat baris tanpa nama kolom. Baris dengan nama
++       kolom berasal dari penguraian dengan format yang memiliki header, atau dari konstruktor
++       case class, `Dsv(data, columns)`.
++   entry .optionalDecodable   mendekode field `Optional`: sel yang hilang menjadi `Unset`, sel yang ada didekode oleh tipe di dalamnya
++       Baris tanpa sel — baris posisional yang pendek, atau kolom header yang tidak dimiliki
++       baris tersebut — didekode menjadi `Unset`; sel yang ada, bahkan yang kosong, didekode oleh
++       `Decodable in Dsv` milik tipe di dalamnya. Kedua jawaban itu adalah kebijakan yang dipilih
++       di `optionalityOptions`: `Decodable.Absence in Dsv` yang ketat memunculkan
++       `Dsv.Error.Reason.Absent` untuk sel yang hilang, dan `Decodable.Fault in Dsv` yang longgar
++       membaca sel yang ditolak oleh decoder di dalamnya sebagai `Unset`. Bawaannya adalah
++       ketiadaan yang longgar dan kesalahan yang ketat. Membutuhkan sebuah `Dsv.Format` dan
++       sebuah `Tactic[Dsv.Error]`.
++   entry .encoder   menulis tipe apa pun yang `Encodable in Text` sebagai baris satu sel
++   entry .int   mendekode sel pertama sebuah baris sebagai `Int`, dengan memunculkan `Dsv.Error` dan melanjutkan jika tidak bisa
++       Seperti setiap decoder sel primitif: sel yang hilang memunculkan
++       `Dsv.Error.Reason.Absent` dan sel yang tidak dapat diurai memunculkan
++       `Dsv.Error.Reason.Unparseable(cell, t"Int")`, masing-masing melalui `raise`, sehingga
++       strategi akumulatif mengumpulkan galatnya dan dekode berlanjut dengan `0`. Membutuhkan
++       sebuah `Dsv.Format` dan sebuah `Tactic[Dsv.Error]`.
++   entry .long   mendekode sel pertama sebuah baris sebagai `Long`, dengan memunculkan `Dsv.Error` dan melanjutkan jika tidak bisa
++   entry .double   mendekode sel pertama sebuah baris sebagai `Double`, dengan memunculkan `Dsv.Error` dan melanjutkan jika tidak bisa
++   entry .float   mendekode sel pertama sebuah baris sebagai `Float`, dengan memunculkan `Dsv.Error` dan melanjutkan jika tidak bisa
++   entry .boolean   mendekode sel pertama sebuah baris sebagai `Boolean`: hanya `true` dan `false` yang diterima
++       Teks lain apa pun, termasuk `TRUE` atau `1`, memunculkan `Dsv.Error.Reason.Unparseable`
++       dan dekode berlanjut dengan `false`.
++   entry .text   mendekode sel pertama sebuah baris sebagai `Text`; memunculkan `Dsv.Error` hanya jika selnya hilang
++   entry .string   mendekode sel pertama sebuah baris sebagai `String`; memunculkan `Dsv.Error` hanya jika selnya hilang
++   entry .decodableDerivation   menurunkan decoder baris untuk tipe product apa pun, dengan mengambil sel-sel field-nya secara bergiliran
++       Setiap field mengambil sel sebanyak rentangnya (`Spannable`): satu untuk field yang
++       `Decodable in Text`, dan jumlah rentang field-field miliknya untuk case class bersarang. Di
++       bawah format yang memiliki header, setiap field justru ditemukan melalui kolom yang bernama
++       sama dengannya, persis seperti ejaan field tersebut, dan field yang kolomnya tidak ada
++       menerima baris kosong, sehingga field `Optional` menjadi `Unset`. Di bawah strategi
++       akumulatif, setiap field didekode di dalam `focus(Sheet.Cell(…))`, dan rekamannya hanya
++       dikonstruksi jika setiap field berhasil didekode dengan bersih.
+
+@ 0 10 0 0ef31d76ff560dc81e099b71864074f0
++         Tidak untuk dipakai langsung: given `Dsv.decodableDerivation` memanggilnya. Derivasi ini
++         menelusuri field-field sekali, mendekode masing-masing dari rentangnya (atau, di bawah
++         header, dari kolom yang dinamainya), dan di bawah strategi akumulatif memfokuskan
++         masing-masing pada sebuah `Sheet.Cell` serta membangun rekaman hanya jika setiap field
++         berhasil.
++     entry .DsvProductDecoder   `Decodable in Dsv` yang dihasilkan derivasi, membungkus fungsi dekodenya
++       entry #Self   tipe product yang didekode
++       entry #Form   bentuk sumber dekode: `Dsv`
++       entry #decoded   mendekode sebuah baris menjadi product
++     entry .conjunction   makro yang menurunkan decoder baris untuk sebuah product
++   entry .EncodableDerivation   derivasi product dari `Encodable in Dsv`, di balik `Dsv.encodableDerivation`
+
+@ 0 8 0 07f2d9f8404b5bff1311db48991406d1
++         Galat `↯/s.83.1`, dengan subkode dari `#reason`-nya. Kegagalan **penguraian**, yaitu tanda
++         kutip yang ditemukan setelah awal sel yang tidak dikutip, berbunyi _could not parse row
++         data at row `row`, column `column` because a quote was found after the start of a
++         cell_, dan membawa baris dan kolom (berbasis 1) serta offset karakter di dalam masukan.
++         Kegagalan **dekode** berbunyi _could not decode the cell because the cell was absent_,
++         atau _because the value `value` could not be parsed as `expected`_; posisinya tidak
++         berada di dalam galat itu sendiri (`#row` dan `#column` bernilai `Prim`, `#offset`
++         bernilai `0`) melainkan di dalam fokus `Sheet.Cell` yang dicatat bersamanya oleh strategi
++         akumulatif.
+
+@ 0 16 0 186e6081f1fe9f8f087105129b83330d
++           `MisplacedQuote` (subkode 1) adalah kegagalan penguraian: karakter kutip yang ditemukan
++           setelah awal sel yang tidak dikutip. `Absent` (2) adalah kegagalan dekode untuk sel
++           yang tidak dimiliki baris. `Unparseable(value, expected)` (3) adalah kegagalan dekode
++           untuk sel yang teksnya, `value`, tidak dapat dibaca sebagai tipe yang disebutkan oleh
++           `expected`.
++       entry #number   subkode alasan, yang mengikuti nomor galat 364
++     entry .apply   membuat galat fase dekode dari sebuah format dan sebuah alasan, tanpa posisi
++         Posisinya diisi dengan placeholder (`Prim`, `Prim`, `0`), karena posisi sebuah decoder
++         dibawa oleh `Sheet.Cell` yang menjadi fokusnya.
++     entry #format   `Dsv.Format` yang dipakai untuk membaca data
++     entry #reason   `Dsv.Error.Reason` untuk kegagalan tersebut
++     entry #row   baris (berbasis 1) dari kegagalan penguraian; `Prim` untuk kegagalan dekode
++     entry #column   kolom (berbasis 1) dari kegagalan penguraian; `Prim` untuk kegagalan dekode
++     entry #offset   offset karakter (unit kode UTF-16) dari kegagalan penguraian di dalam teks yang didekode; `0` untuk kegagalan dekode
++         Offset byte tidak tersedia: parser membaca teks yang sudah didekode dari byte.
++   entry .Format   konvensi sebuah format berpemisah: baris header, karakter pemisah, kutip, dan escape
+
+@ 0 6 0 056c5e0f30a00e90189fd832ed8956f9
++     entry #transform   memetakan nama member ke teks header yang harus dicocokkannya
++   entry #data   sel-sel baris, secara berurutan
++   entry #columns   indeks setiap kolom berdasarkan namanya, bila datanya memiliki header; `Unset` jika tidak
++   entry #as   mendekode baris sebagai tipe yang `Decodable in Dsv`, seperti case class apa pun
++       Membutuhkan sebuah `Tactic[Dsv.Error]`, dan mengakumulasi melalui `Foci[Sheet.Cell]` dalam
++       cakupan, yang merupakan bawaan kecuali strategi akumulatif seperti
++       `Validate[…, Sheet.Cell]` memasoknya.
+
+@ 0 31 0 00ce1fd10ae5d00d05726f8e16003fc3
++   entry .aggregable   membaca teks sebagai `Sheet`, dalam `Dsv.Format` yang ada dalam cakupan
++       Given di balik `read[Sheet]`. Sel yang dikutip boleh memuat pemisah, pemisah baris, dan
++       tanda kutip ganda, serta boleh membentang melintasi chunk-chunk sebuah stream. Di bawah
++       format yang memiliki header, baris pertama diambil sebagai nama-nama kolom: baris itu
++       bukan salah satu `#rows`, `Dsv#columns` setiap baris memetakan nama ke indeks, dan
++       `#columns` milik lembar mendaftarkannya. Membutuhkan sebuah `Tactic[Dsv.Error]`, yang
++       melaluinya tanda kutip yang ditemukan setelah awal sel tak dikutip dimunculkan sebagai
++       `Dsv.Error.Reason.MisplacedQuote`.
++   entry .showable   me-render lembar sebagai teks berpemisah dalam `Dsv.Format` yang ada dalam cakupan, satu baris teks per baris data
++       Baris-baris digabung dengan line feed, tanpa line feed di akhir; setiap baris di-render
++       seperti yang dilakukan `Dsv.showable`, dengan hanya mengutip sel yang membutuhkannya. Header
++       tidak ditulis: `#columns` milik lembar tidak di-render.
++   entry .streamable   me-render lembar sebagai stream teks, satu baris dan satu line feed per chunk
++       Membutuhkan sebuah `Dsv.Format`. Inilah yang memungkinkan lembar ditulis ke sink apa pun
++       yang menerima stream `Text`.
++   entry .inspectable   rendering debug dari format, nama kolom, dan sel-sel sebuah lembar, tanpa membutuhkan format
++       `Sheet(format:○ ╱ columns:○ ╱ rows:⟦⟨ t"hello" t"world" ⟩⟧)`: setiap sel diinspeksi
++       sebagai `Text`, sehingga sel yang memuat pemisah tidak mungkin dikira dua sel, seperti
++       yang bisa terjadi pada rendering `show`.
++   entry .tabular   me-render lembar sebagai tabel `escritoire`, dengan satu kolom per nama header atau per posisi
++       Kolom-kolomnya adalah `#columns` milik lembar jika ada, dan selain itu bilangan `1`, `2`,
++       … hingga lebar baris pertama; setiap kolom dapat diciutkan, dan sel yang tidak dimiliki
++       baris dibiarkan kosong.
++   entry .abstractable   mengirim lembar sebagai body HTTP, sebagai `text/csv`, atau `text/tab-separated-values` untuk pemisah tab
++       Membutuhkan sebuah `Codepage` untuk mengodekan teks dan sebuah `Dsv.Format`; tipe media
++       dipilih dari pemisah `#format` milik lembar itu sendiri.
++   entry #rows   baris-baris secara berurutan, masing-masing sebuah `Dsv`; baris header tidak termasuk
++   entry #format   `Dsv.Format` yang dipakai saat lembar diurai, atau `Unset` untuk lembar yang dibangun dengan tangan
++   entry #columns   nama-nama kolom dari baris header, secara berurutan; `Unset` jika data tidak memiliki header
++   entry #as   mendekode setiap baris sebagai tipe yang `Decodable in Dsv`, ke dalam sebuah `List`
++       Membutuhkan sebuah `Tactic[Dsv.Error]` dan sebuah `Foci[Sheet.Cell]`, yang merupakan bawaan
++       kecuali strategi akumulatif memasoknya.
+
+@ 0 1 0 0d240d56d5c2a52407bb75ea66fced44
++   entry .Cell   posisi sel yang sedang didekode: fokus yang dicatat bersama setiap `Dsv.Error` yang diakumulasi
+
+% 1 1 0 0b9f8145d77074b3143d489c891d30e4
+
+@ 0 4 0 0d8982116af0ea120d9705ee924b1b89
++         Ketika sebuah baris didekode menjadi product di bawah strategi akumulatif, setiap field
++         didekode di dalam `focus(Sheet.Cell(…))`, sehingga setiap galat yang dikumpulkan strategi
++         disertai `Sheet.Cell` kolom tempat galat itu ditemukan. `Validate[…, Sheet.Cell]` menyebutnya
++         sebagai tipe fokus, dan handler-nya membacanya sebagai `prior`.
+
+% 2 2 0 021ab547517179341d5316adc95c4461
+
+% 0 1 0 1d74aa1ef1d7a0400e9646bad29a9d5a
+
+% 0 1 0 17534543806f1be102a0a2171760f90b
+
+% 0 1 0 0043b54b07bc81c105559a4a6c10e9c6
+
+% 0 1 0 1f5648813b7ce4f816bd10bb31c20a5d
+
+% 0 1 0 0267e0cc8b4d15151a0137a0d35ebbee
+
+% 0 1 0 000665182073856f00ecb0c76ce41cdd
+
+% 0 1 0 00d68fa3bcb33a690475f9bffd022167
+
+% 0 1 0 02b8abfa9e57deff155676a6870181e6
+
+% 0 1 0 18d0c33675ba446d063d4a40f8b2bd9b
+
+% 0 1 0 1fc38eb58fce8d740c7009363e0e47d3
+
+% 0 1 0 0818110c1e4ccb0c1ecc99ae667d9d07
+
+% 0 1 0 06a136e7bb2463ed1439901a3260dd69
+
+% 0 1 0 0247f4ea798fc2e91d119dddd206085a
+
+% 1 1 0 03b93ea5e71b8de214913db94990fceb
+
+% 0 1 0 06408fb7ea9a644f0bc18c82b50523f4
+
+@ 0 2 0 1b68765e319dad4d09127798bd151b5d
++     entry #ordinal   baris dari sel tersebut; decoder hasil derivasi, yang hanya melihat satu baris, selalu mencatat `Prim`
++     entry #column   nama field yang sedang didekode, yang merupakan nama kolom di bawah header

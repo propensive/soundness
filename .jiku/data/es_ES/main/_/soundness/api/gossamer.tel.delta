@@ -1,0 +1,35 @@
+jiku 2 language
+
+@ 0 1 0 071e4a82030ddc44049226ad9fe76bc3
++   entry .Builder   el `Builder` para `Writing`
+
+% 1 1 0 1c2283477ddfb841066dea9d9aeb4bbd
+
+@ 0 4 0 02a2680277501d5915a2abc08142e4bf
++         Acumula el texto de cada `Writing` añadido y vuelve a calcular los límites de los grafemas
++         del conjunto cuando se lee el resultado, así que `#length` cuenta caracteres durante la
++         construcción, no grafemas.
++     entry #length   el número de caracteres añadidos hasta el momento
+
+@ 0 1 0 1fa3ead4612e5fc700333449cfa88c79
++   entry .Builder   el `Builder` para `Ascii`, que acumula bytes
+
+% 1 1 0 0c6919834431df0e072baf1856096c05
+
+@ 0 4 0 0576a8a18203bd2608539431a126f4d4
++         Cada `Char` añadido se trunca a su byte bajo; un `Ascii` añadido aporta sus bytes. La
++         instancia de `Textual` de `Ascii` lo usa para todas las operaciones de construcción.
++     entry #put   añade un carácter como byte
++     entry #length   el número de bytes añadidos hasta el momento
+
+@ 0 10 0 00c58f8d1bd18f0a18060bf8b36d0d10
++           El objeto compañero del tipo opaco `Ascii`, exportado con él al paquete `gossamer`.
++       entry .apply   envuelve un `Data` como `Ascii`, sin comprobar sus bytes
++       entry .showable   muestra un `Ascii` como el texto que codifican sus bytes
++       entry .inspectable   inspecciona un `Ascii` como `ascii"…"`, con los caracteres escapados como en un literal de texto
++       entry .concatenable   `left + right` sobre valores `Ascii`
++       entry .bytes   los bytes subyacentes, como `Data`
++       entry .textual   la instancia de `Textual` para `Ascii`, con elementos `Byte`
++           `apply(text)` codifica el texto en la página de códigos del sistema, `segment` y
++           `concat` copian bytes, y el builder es un `Ascii.Builder`.
++     entry .Grapheme   un grupo de grafemas; véase `gossamer.Grapheme`

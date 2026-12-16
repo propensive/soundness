@@ -101,7 +101,7 @@ object Main extends Run:
 
     val url = environment.variable(t"URL").or(t"http://example.com/")
     val backend = summon[Http.Backend]
-    val empty: zephyrine.Spring[anticipation.Data] = new zephyrine.Spring[anticipation.Data]:
+    val empty: zephyrine.Stream.Source[anticipation.Data] = new zephyrine.Stream.Source[anticipation.Data]:
       def apply()(using contingency.Tactic[zephyrine.Truncation.Error])
       :   (Stream[anticipation.Data] over zephyrine.Credit)^ =
 

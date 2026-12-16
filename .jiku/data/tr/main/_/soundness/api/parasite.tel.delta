@@ -1,5 +1,25 @@
 jiku 2 language
 
+@ 0 13 0 141fe535de418745069afee1b3a0a40d
++     - `parasite.core` — platformdan bağımsız her şey: `supervise`, `async`, `task`, `daemon`,
++       `Task`, `Promise`, `Monitor`, `Worker`, `Probate`, `Timeout`, `Tenacity`, `retry`;
++       `threads`, `probates`, `retryTenacities`, `supervisors` ve `unsupervised` given'ları;
++       `Supervisor.Platform`, `Supervisor.Javascript` ve soyut `Supervisor.Pooling`; ve
++       `Vm` yakalamaları `Shutdown` ile `Fault` (tetiklenmeleri için bir JVM gerekir).
++     - JVM'deki `parasite.core` bunlara `Supervisor.Virtual` (Loom sanal iş parçacıkları),
++       `Supervisor.Adaptive` (JVM'de varsa sanal, yoksa platform iş parçacıkları) ve
++       `Supervisor.Pooled`'ı (sanal iş parçacığı taşıyıcılarından oluşan bir havuz) ekler.
++     - Scala Native'deki `parasite.core` aynı üç adı platform iş parçacıkları üzerinde bildirir,
++       çünkü Native'de Loom yoktur: `Supervisor.Virtual` ve `Supervisor.Adaptive` platform iş parçacıkları
++       çatallar, `Supervisor.Pooled` ise onları havuzlar; havuzlamanın en çok kazandırdığı yer burasıdır.
++     - `parasite.jvm` — JVM'in yönetim bean'leri üzerinde `GarbageCollection`
++       (`Vm.intercept[GarbageCollection]`) ve `Heap`.
+
+@ 0 3 0 1e196af956eaf6af0e2f16394a83bfbd
++     `Supervisor.Javascript` altında bir snooze anında tamamlanır, çünkü olay döngüsünü engellemeden
++     beklemek imkânsızdır. *Snooze*, çalar saatin erteleme düğmesidir ve ikinci bir alarm onu
++     yarıda kesebilir; bir `sleep` ise sonuna kadar uyunur.
+
 @ 0 28 0 0a8c27b674676fc01ec1668747a8cf2f
 +   entry #promise   işçi sona erdiğinde gövdenin sonucuyla sonuçlanan söz
 +   entry #chain   bu işçinin başlatıldığı yer, ardından atalarının kod noktaları
@@ -30,6 +50,131 @@ jiku 2 language
 +       Gövde bitmemişse `Async.Error(Incomplete)`, iptal edilmişse `Async.Error(Cancelled)`
 +       bildirir ve başarısız olmuşsa özgün istisnayı yeniden fırlatır. Şunu gerektirir:
 
+@ 0 6 0 08d14d2d3d41859e01a1f4ef4709fbae
++       Bir lifin *askıya alınabildiği* her yol denetleyicisinden geçer; bu yüzden denetleyici,
++       platform dikiş yerinin tamamıdır: farklı bir yürütme modeli için bir arka uç — örneğin WASI
++       beklenebilir kümeleri üzerinde bir olay döngüsü — bir `Threading` given'ıyla seçilen bir
++       `Supervisor` gerçeklemesidir ve parasite'te başka hiçbir şey platforma dokunmaz. Sağlanan gerçeklemeler
++       `Supervisor.Platform`, `Supervisor.Virtual`, `Supervisor.Adaptive`, `Supervisor.Pooled`
++       ve `Supervisor.Javascript`'dır; her biri bir `threads` given'ının verdiği değerdir.
+
+@ 0 11 0 03dd46c52e5775bc0efa1a7787addbe8
++   entry #name   denetleyicinin adı, altındaki her `Monitor#stack`'in ilk parçası: `virtual`, `platform`, …
++   entry #fork   bir bloğu yeni bir lifte başlatır; istenirse lifin adını hesaplayan bir thunk ile
++       Ad bir thunk'tır, çünkü bir işçinin `stack`'ini hesaplamak tüm ebeveyn zincirini dolaşır
++       ve `Supervisor.Virtual` onu hiç değerlendirmez; `Supervisor.Platform` onu iş parçacığının
++       adı olarak ayarlar.
++   entry #strand   çağıran lifin kimliği, sonraki bir `Strand#unpark`'ın serbest bırakabileceği bir bekleyen olarak
++   entry #park   çağıran lifi, park durumundan çıkarılana ya da bir süre sınırına kadar askıya alır
++       `park(blocker)` bir `unpark` bekler; `park(blocker, deadline)` ayrıca süre sınırı
++       (`System.nanoTime` tabanında) dolduğunda döner. İkisi de sahte biçimde dönebilir.
++   entry #sleep   çağıran lifi, uyandırma kanalı olmadan, belirli sayıda nanosaniye askıya alır
++   entry #interrupted   çağıran lifin iptal kesmesi durumunu denetler ve temizler
+
+@ 0 5 0 19a5ca837d97ca9d0545c30da7f4627e
++   entry .Platform   her görevi yeni bir platform iş parçacığında çalıştırır
++       `Supervisor.Platform.fork`, görev başına, adı işçinin yığınından türetilen bir `java.lang.Thread`
++       başlatır. Adı `platform`'dur; `threads.platformThreads` ile seçilir ve
++       `supervisors.globalSupervisor` ile `unsupervised.orphanMonitor`'ün arkasındaki denetleyicidir. Scala Native'de
++       `Supervisor.Virtual` ve `Supervisor.Adaptive` da onun üzerinden çatallar.
+
+@ 0 7 0 1e7f93f42f4c42e90fe8c74c62a252d2
++   entry .Virtual   her görevi bir sanal iş parçacığında (JVM) ya da bir platform iş parçacığında (Native) çalıştırır
++       JVM'de `fork`, `Thread.ofVirtual().start(…)`'tir: çok sayıda başlatılabilecek kadar ucuz bir
++       Loom sanal iş parçacığı; Java 21 gerektirir ve daha eski bir JVM'de çalışma zamanında
++       `UnsupportedOperationException` ile başarısız olur. Loom'un olmadığı Scala Native'de
++       nesne aynı adla vardır ve bir platform iş parçacığı çatallar; böylece
++       `threads.virtualThreads` için yazılmış kod kaynak düzeyinde uyumludur: istek ucuz eşzamanlılık içindir ve
++       mevcut en ucuz yolla karşılanır. Adı `virtual`'dır.
+
+@ 0 7 0 1bcb19a382c9eefc1f085b30bb6ec8ac
++   entry .Adaptive   JVM'de varsa sanal iş parçacıkları, yoksa platform iş parçacıkları
++       JVM'de bir kez işlem yapmayan bir sanal iş parçacığıyla yoklar ve sonrasında bu başarılıysa
++       `Supervisor.Virtual` üzerinden, `UnsupportedOperationException` fırlattıysa `Supervisor.Platform`
++       üzerinden çatallar; yalnızca bu deterministik sonuç önbelleğe alınır, böylece geçici bir
++       başarısızlık süreci platform iş parçacıklarına sabitleyemez. JVM'ini belirleyemeyen bir uygulamanın
++       `threads.adaptiveThreads` aracılığıyla kullanması gereken budur. Scala Native'de, tıpkı Loom öncesi bir JVM'in
++       yapacağı gibi platform iş parçacıkları çatallar. Adı `adaptive`'dir.
+
+@ 0 7 0 0f244a587c6cde6719b95dca97af8838
++   entry .Pooled   görevleri yeniden kullanılabilir taşıyıcı iş parçacıklarından oluşan bir havuzda çalıştırır
++       `threads.pooledThreads` ile seçilen `Supervisor.Pooling` örneği. JVM'de
++       taşıyıcıları sanal iş parçacıklarıdır, bu yüzden taşıyıcısını engelleyen bir görevin maliyeti park edilmiş bir
++       sanal iş parçacığından fazla değildir; Scala Native'de ise platform iş parçacıklarıdır; orada bir iş parçacığını
++       görevler arasında yeniden kullanmak, bir görevin bir iş parçacığı başlatmaktan ucuza gelmesinin tek yoludur; bu yüzden kazanç
++       daha da büyüktür ve engelleyen bir görev, devam edene kadar bir platform iş parçacığını tutar. Adı
++       `pooled`.
+
+@ 0 7 0 0f0f609b4446864c0c53e9e2b751441a
++   entry .Pooling   görev başına bir iş parçacığı başlatmak yerine görevleri boşta bekleyen taşıyıcı iş parçacıklarına veren bir denetleyici
++     detail
++         `fork`, bekleyen boşta bir taşıyıcı varsa görevi ona verir ve yalnızca hiç yoksa yeni bir taşıyıcı
++         başlatır; bir görevi bitiren taşıyıcı, bir sonrakini beklemek üzere kendini boşta listesine
++         park eder. Devir birkaç yüz nanosaniye sürer; oysa bir iş parçacığını başlatıp birleştirmek
++         birkaç mikrosaniye sürer; böylece ince taneli yayılım — öğe başına bir görev, bir döngüde
++         başlat ve birleştir — artık iş parçacığı oluşturmanın baskınlığında olmaz.
+
+@ 0 5 0 1e54ef6f06e64b93037e940aca0125bd
++         Havuz asla aç kalmaz: `park` ile ya da başka herhangi bir yolla (JDK G/Ç,
++         `Thread.sleep`, bir `synchronized` bloğu) engellenen bir görev taşıyıcısını tutar ve sonraki `fork`
++         bir başkasını başlatır; böylece en kötü durum tam olarak görev başına bir iş parçacığıdır; sabit boyut,
++         görevlerin beklediği bir kuyruk ya da telafi mantığı yoktur. `idleLimit`'in (varsayılan olarak 256) üzerindeki boşta taşıyıcılar
++         emekliye ayrılır; bu, bir patlamadan sonra havuzun belleğini sınırlar.
+
+@ 0 8 0 066f4a1f306e6c3d0e4f059a7c80fc44
++         İptal bir el sıkışmadır: her görev girdisi küçük bir durum makinesi çalıştırır; böylece bir göreve
++         yöneltilen kesme, görev bağlıyken iletilir ya da bağlanana kadar ertelenir ve aynı taşıyıcı üzerinde
++         sonraki çalışan göreve asla sızmaz. Bedelleri şunlardır: bir görevin kendine ait bir
++         iş parçacığı yoktur — iş parçacığı yerel değerleri bir taşıyıcının çalıştırdığı görevler boyunca sürer ve bir iş parçacığı
++         dökümü, `Monitor#stack`'in görevleri gösterdiği yerde taşıyıcıları gösterir — ve bir görevde
++         ayarlanan iş parçacığı bağlamı sınıf yükleyicisi bir sonrakince görülebilir; bu yüzden sınıf ya da kaynak
++         yükleyen kod, iş parçacığınınki yerine bilinen bir sınıf yükleyiciden başlamalıdır. Bir görevin
++         `Thread.currentThread`'i, görev süresince sabittir.
+
+@ 0 11 0 1f945e3ab80281c314b8ad5cd1e7ae0b
++         Alt sınıflar `spawn`'ı (bir taşıyıcı iş parçacığının nasıl başlatılacağı) sağlar ve
++         `idleLimit`'i geçersiz kılabilir; `Supervisor.Pooled` her platform için örnektir.
++     refer parasite.Supervisor.Pooled
++     refer parasite.threads
++     entry #active   şu anda bir görev çalıştıran taşıyıcıların sayısı
++         Dinlenme halindeki bir havuzda hiç yoktur; bu duruma dönmeyen bir havuzda hiç
++         bitmeyen bir görev vardır.
++     entry #idling   bir görev beklerken park edilmiş taşıyıcıların sayısı
++     entry #fork   bloğu boşta bir taşıyıcıya verir ya da yenisini başlatır
++     entry #strand   çağıran bir taşıyıcıysa çağıran taşıyıcının lifi, değilse geçerli iş parçacığınınki
++     entry #park   kısa bir süre döner, ardından çağıran taşıyıcıyı park eder; önceki bir unpark'ın bıraktığı izni dikkate alır
+
+@ 0 9 0 0e9bf27219c7575c12668850bc28e033
++   entry .Javascript   JavaScript'in olay döngüsü için tek iş parçacıklı, hevesli model
++       Çatallanan her görev, `fork` anında, çağıran lif üzerinde sonuna kadar çalışır; böylece böyle bir görevin
++       sonuçlandırdığı her söz, kimse onu bekleyemeden önce zaten tamamlanmıştır ve park etmeye
++       hiç gerek kalmaz. Bu, engelle-ve-sürdür ilkeli olmayan bir olay döngüsü için modeldir,
++       ama her platformda aynı biçimde çalışır. Tavanı tek iş parçacıklı
++       yapılandırılmış eşzamanlılıktır: paralellik ve araya girme yoktur; bu yüzden hiçbir tamamlanmış görevin
++       sonuçlandırmadığı bir sözü beklemek — hiç bitemeyecek bir bekleyiş — kilitlenmek yerine
++       panikler, `sleep` ve `snooze` anında tamamlanır ve `interrupted()` her zaman
++       `false`'tur. Adı `javascript`'tir; `threads.javascriptThreads` ile seçilir.
+
+% 0 5 0 17a771a226aab7a202c2eb765d82b8a9
+
+% 0 5 0 18b0644a9a5d3c821b9ea4fb39b8bc7f
+
+@ 0 8 0 14fd26704ec6ad2c11235ba8a2f37297
++ entry .ThreadSupervisor   her JVM ve Native denetleyicisinin paylaştığı, iş parçacığı tabanlı askıya alma ilkelleri
++     `strand()`'i `Strand.Threaded` olarak sarmalanmış geçerli `Thread` olan,
++     `park`'ı `LockSupport.park` ve `parkNanos` olan, `interrupted()`'ı
++     `Thread.interrupted()` olan ve `sleep`'i süre sınırına kadar tekrar tekrar park eden bir `Supervisor` —
++     çünkü `parkNanos` erken, sahte biçimde ya da önceki bir `unpark`'ın bıraktığı bir izinle dönebilir — ve
++     yalnızca iş parçacığı kesilirse erken durur. Alt sınıfa yalnızca `name` ve `fork`
++     bırakılır. `soundness` şemsiyesine aktarılmaz: iş parçacığı tabanlı özel bir denetleyici
++     `parasite.ThreadSupervisor`'ı genişletir.
+
+@ 0 4 0 098497949e6ecc8a14f0794f99bd12d5
++   entry .Eager   `Supervisor.Javascript` altında, çatallandığı anda sonuna kadar çalışmış bir görevin lifi
++       Onu kesmek, birleştirmek ve park durumundan çıkarmak hiçbir şey yapmaz: yapısı gereği iptal edilecek,
++       beklenecek ya da uyandırılacak çalışan hiçbir şey yoktur.
++   entry .Threaded   bir `java.lang.Thread` üzerinde bir lif
+
 @ 0 5 0 1dc17da76005e2130e67395d49b65b6a
 +       Görevler birleştirilebilir: `map` ve `bind` bir görevi diğerinden türetir, bir `List[Task[result]]`'ın
 +       `sequence`'i tüm sonuçlarının sırayla oluşturduğu tek bir görevdir, bir koleksiyonun `race()`'i ilk
@@ -56,3 +201,31 @@ jiku 2 language
 +       birleştiren ve aynı sırada bir `List[result]` üreten bir görevdir; dolayısıyla sonuçların sırası
 +       tamamlanma sırası hakkında hiçbir şey söylemez; görevler zaten paralel çalışır. İptal edilmiş ya da
 +       başarısız bir üye, dizinin `await`'inde bildirir. Bir `Monitor` ve bir `Probate.Shared` gerektirir.
+
+@ 0 11 0 126f6430a51718fb1f7969f991c22792
++   entry .platformThreads   her görev yeni bir platform iş parçacığında: `Supervisor.Platform`
++   entry .virtualThreads   her görev bir sanal iş parçacığında: `Supervisor.Virtual`
++       Java 21 gerektirir ve daha eski bir JVM'de çalışma zamanında başarısız olur; Loom'un olmadığı
++       Scala Native'de platform iş parçacıkları çatallar.
++   entry .adaptiveThreads   JVM'de varsa sanal iş parçacıkları, yoksa platform iş parçacıkları: `Supervisor.Adaptive`
++   entry .pooledThreads   görevler yeniden kullanılabilir taşıyıcı iş parçacıklarında: `Supervisor.Pooled`
++       Görev başına bir iş parçacığı başlatmanın baskın olacağı ince taneli yayılım için; bir görevin kendine ait
++       iş parçacığı yoktur, bu yüzden iş parçacığı yerel değerleri bir taşıyıcının çalıştırdığı görevler boyunca sürer.
++   entry .javascriptThreads   görevler çatallandıkları anda, tek bir lif üzerinde hevesle çalışır: `Supervisor.Javascript`
++       Scala.js için model, tek bir lifin sınırlarıyla: araya girme yok, anında biten
++       uykular ve hiçbir tamamlanmış görevin asla bitiremeyeceği bir bekleyişte panik.
+
+@ 0 4 0 1e61f6cdca4f9d4701614c4bc81fce76
++       Bir `Threading` yerine doğrudan bir denetleyici değerine ihtiyaç duyan kod için bir `Supervisor`
++       given'ı olan `globalSupervisor`'ı tutan bir nesne. Given'ları yeteneklerdir; bu yüzden birine erişen
++       genel bir tanım `uses parasite.supervisors` bildirir.
++   entry .globalSupervisor   bir `Supervisor` given'ı olarak `Supervisor.Platform`
+
+@ 0 4 0 12be2c833083eec21fd24db173821dfc
++       Hiçbir denetim kapsamının var olamayacağı çağrı noktaları — daemon yaşam döngüleri,
++       süreç ömrü boyunca süren beklemeler — için bilinçli, açıkça içe aktarılan bir kaçış kapısı: `orphanMonitor`,
++       `Supervisor.Platform` üzerinde, çağıran platform iş parçacığını park eden ve hiçbir şeyi denetlemeyen
++       bir `Root`'tur. Engelleyen bölge zaten kapsamlıysa her yerde `supervise` tercih edilmelidir.
+
+@ 0 1 0 10fb16dbd6ac12af164be22c901d3f9f
++   entry .orphanMonitor   `Supervisor.Platform` üzerinde, kapsamı olmayan kök bir `Monitor`

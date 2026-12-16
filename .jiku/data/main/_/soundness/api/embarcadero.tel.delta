@@ -12,3 +12,6 @@ jiku 2 release
 
 @ 1 0 0 184271708448b9a816c5e66845d3a5bb
 +         row  `MalformedDigest(text)`  10  _`text` is not a digest, which is an algorithm and an encoded value, as sha256:<hex>_
+
+@ 0 1 0 0b2f234aafe7436214086336c325c8a3
++         was linked against: xenophile's `Wit.Dialect.worlds(wit)(name)` gives a world whose

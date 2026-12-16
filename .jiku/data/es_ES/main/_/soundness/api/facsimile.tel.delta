@@ -1,0 +1,349 @@
+jiku 2 language
+
+@ 0 7 0 182143473a8960b605d996043fbfdfde
++     _Facsimile_ lee y escribe documentos [PDF](https://en.wikipedia.org/wiki/PDF) sin delegar
++     en una biblioteca PDF externa. La sintaxis de objetos de un documento (COS), sus tablas de
++     referencias cruzadas, sus filtros de flujo y su cifrado se implementan todos aquí, y lo que
++     ve un programa es tipado: las páginas y su geometría como valores `Pdf.Page` con cajas en
++     puntos, el texto dispuesto en ellas como `Text` o como `TextRun`s posicionados, las fuentes
++     como `Pdf.Font`, el diccionario de información como `Pdf.Info`, los marcadores como un
++     árbol de `Pdf.Bookmark`s, los enlaces y las notas como `Pdf.Annotation`s, y los ficheros incrustados
++     como `Pdf.Attachment`s.
+
+@ 0 7 0 1ae49c3b479cec4412264a57744c990b
++     Un documento se **abre** dentro de un ámbito. Al abrirlo se mapea el fichero y se leen su
++     cabecera y su cadena de referencias cruzadas (y, en un fichero cifrado, se comprueba la
++     contraseña), y el bloque se ejecuta con un `Pdf` contextual, al que se accede mediante el
++     accesor `pdf` del paquete. El `Pdf` es una capacidad que la comprobación de capturas
++     confina al bloque, igual que todo lo que todavía se resuelve a través de él (una `Pdf.Page`, un
++     `Attachment`, un `Stream.Source` sobre la carga útil de un flujo), mientras que todo lo
++     decodificado —`Data`, valores `Cos`, `Text`, `Pdf.Info`, `Pdf.Font`, `Pdf.Bookmark`s— es puro y
++     escapa libremente:
+
+@ 0 8 0 1276c5413045528b068222821a964576
++     - `facsimile.core`: todo lo relativo a un documento en memoria: `Pdf`, `Pdf.Page`, `Cos`,
++       `Pdf.Operator`, `Pdf.Font`, `Print` y las catorce fuentes estándar, las extensiones de
++       edición y `winAnsi`. Compila para la JVM y Scala Native (no para Scala.js, porque la capa
++       de cifrado usa la JCE).
++     - `facsimile.file`: el puente con el sistema de ficheros y con los bytes: `PdfFile`, el
++       localizador desde el que se abre un documento, y los givens `pdfPathOpenable`,
++       `pdfDataOpenable` y `pdfCreatable`, que permiten abrir una ruta o un `Data` como `Pdf` y
++       crear una ruta como `Pdf`. Solo para la JVM, porque los documentos en disco se leen a
++       través de una `Ram` mapeada en memoria.
+
+% 0 1 0 02e7eec258039f251aee9a83687af563
+
+% 1 1 0 03dfb102d5a9959d136cce8a19771678
+
+@ 0 7 0 0079c10478fab1ca086224a26e7bb6f9
++         Un `Pdf.Font` es un valor puro y completamente materializado —sobrevive al ámbito—
++         que `Pdf.Page#fonts` lee de los recursos `/Font` de una página, indexado por el nombre de
++         recurso al que se refiere un operador `SetFont` (`Tf`). Es un enum de los subtipos de
++         fuente de ISO 32000-2 §9: `Type1`, `MmType1`, `TrueType`, `Type3` (que lleva además su
++         `matrix`, la transformación del espacio de glifos al espacio de texto) y `Type0` (una
++         fuente compuesta, cuyos códigos ocupan dos bytes). Los cinco comparten `#baseFont`,
++         `#standard`, `#embedded`, `#descriptor`, `#width`, `#codes` y `#decode`.
+
+% 1 1 0 199f4bf8c60b6ad0140a79c9b9c32865
+
+@ 0 25 0 06155e2373035eb80bd46db11662f542
++           `CourierBold`, `CourierOblique`, `CourierBoldOblique`, `Symbol` y `ZapfDingbats`
++           (ISO 32000-2 §9.6.2.2). Una fuente cuyo `/BaseFont` es uno de estos nombres, o uno
++           de los alias de métricas compatibles (`ArialMT` para Helvetica,
++           `TimesNewRomanPSMT` para Times, `CourierNewPSMT` para Courier, con sus variantes
++           negrita y cursiva), con o sin una etiqueta de subconjunto como `ABCDEF+`, se
++           reconoce como `#standard`, y sus anchuras integradas se usan cuando el diccionario
++           no declara ninguna. `Print.standard` asigna un `Font in Print` a una de ellas.
++       entry #baseFont   el nombre PostScript que da a esta fuente una entrada `/BaseFont`, como `Helvetica-Bold`
++     entry #baseFont   el nombre `/BaseFont` de la fuente
++     entry #standard   cuál de las catorce estándar es, o `Unset` para cualquier otra fuente
++     entry #embedded   el programa de fuente incrustado como un `Sfnt`, si lo hay
++         El `/FontFile2` (o un `/FontFile3` de subtipo `OpenType`) del descriptor de la fuente,
++         analizado como un `Sfnt` de phoenicia: un `Truetype` para contornos cuadráticos, un
++         `Opentype` para CFF. En una fuente compuesta, el programa de la descendiente.
++     entry #descriptor   el diccionario `/FontDescriptor` en bruto, o un mapa vacío
++     entry #width   el avance de un código, en milésimas de em
++         Del array `/Widths` en una fuente simple, desplazado por `/FirstChar`; de `/W` (o
++         `/DW`, por defecto 1000) en una fuente compuesta; de las métricas integradas de una
++         fuente estándar cuando el diccionario no tiene anchura para el código; y, en otro
++         caso, `/MissingWidth`, o 500 cuando también falta.
++     entry #codes   los códigos de carácter de un operando de texto mostrado: bytes, o pares big-endian en una fuente compuesta
++     entry #decode   un operando de texto mostrado como texto Unicode, en la medida en que lo permite la fuente
++         Asigna cada código mediante `/ToUnicode`, `/Differences`, la codificación base y, por
++         último, el ASCII imprimible, en ese orden, y escribe U+FFFD para un código que no
++         cubre ninguno. Esta es la decodificación que usan `Pdf.Page#text` y `Pdf.Page#runs`.
+
+@ 0 6 0 1a419311d96a70c2056b74deb9e55c4f
++         El flujo de contenido de una página es una secuencia de operadores (ISO 32000-2
++         §8–9, §14.6), que `Pdf.Page#operators` lee como una `List[Pdf.Operator]` y a partir de la
++         cual escriben `setContents` y `appendPage`. Las coordenadas siguen siendo `Double`:
++         son valores del espacio de usuario, con significado solo bajo la matriz de
++         transformación actual. Los operandos de texto mostrado siguen siendo `Data`
++         codificado, porque traducirlos a texto requiere la fuente (`winAnsi` codifica texto
++         para una fuente WinAnsi simple). El enum es lo bastante simétrico como para
++         serializarse de vuelta con exactitud.
+
+% 1 1 0 0a19777646be8a2d104e939bdbc286c7
+
+@ 0 4 0 0537a7ca9510c62017e713e90e2725f5
++         `FillStrokeClip` y `Clip`, el operando de `SetRenderMode` (`Tr`) por ordinal, de 0 a
++         7. El texto en modo `Invisible` —la forma habitual de colocar una capa de OCR sobre una
++         página escaneada— lo sigue extrayendo `Pdf.Page#text`.
++   entry .Rect   un rectángulo en el espacio de usuario por defecto, como cuatro longitudes con tipos seguros en puntos
+
+@ 0 20 0 073471e8999d538e08623842866a754a
++   entry #version   la versión de la cabecera `%PDF-`
++   entry #trailer   el diccionario del tráiler, tal como lo dejó la sección de referencias cruzadas más reciente
++       Las entradas del tráiler más reciente, con las entradas de las secciones más antiguas
++       por debajo: `/Root`, `/Info`, `/ID`, `/Encrypt`, `/Size`. Un documento cuya tabla se
++       reconstruyó recorriendo el fichero tiene el tráiler recuperado de un diccionario
++       `trailer` superviviente o construido a partir del catálogo encontrado en el recorrido.
++   entry #encrypted   si el tráiler tiene una entrada `/Encrypt`
++       Un documento cifrado ya está desbloqueado cuando se ejecuta el bloque del ámbito —se
++       prueba la contraseña vacía cuando no se da ninguna, lo que cubre un fichero cifrado solo
++       para restringir permisos—, así que esto dice qué es el fichero, no si queda algo
++       bloqueado.
++   entry #catalog   el catálogo del documento, el diccionario `/Root`
++       Lanza `Pdf.Error` con `MissingEntry(Root)` si el tráiler no tiene `/Root` o si no es un
++       diccionario.
++   entry #page   la página en una posición ordinal del árbol de páginas aplanado
++       `pdf.page(Prim)` es la primera página. El árbol de páginas se recorre en profundidad en
++       orden de lectura, acumulando los atributos heredables —`/Resources`, `/MediaBox`,
++       `/CropBox` y `/Rotate`—, de modo que una `Pdf.Page` responde por ellos tanto si se fijaron
++       en la hoja como en un ancestro. Un árbol con ciclos lanza `Pdf.Error` con
++       `CircularPageTree`, y un ordinal más allá de la última página lanza `MissingPage` con
++       su número contado desde uno.
+
+@ 0 2 0 19e92c98cb19d9d51d00db7b94e3c640
++       La `Pdf.Page` captura el documento y no puede salir del ámbito; sus cajas, su texto, sus
++       fuentes y sus anotaciones sí pueden.
+
+@ 0 30 0 1d08f859e796c43a1212f12a9c0aeaac
++   entry #bookmarks   el esquema de marcadores del documento como un árbol de `Pdf.Bookmark`s
++       Recorre el árbol `/Outlines` a través de `/First` y `/Next`, materializando el título de
++       cada elemento, su destino (de `/Dest`, o del `/D` de una acción `/GoTo`, buscando el
++       destino con nombre) y sus hijos. Un ciclo en la cadena de hermanos o de hijos detiene el
++       recorrido en lugar de entrar en un bucle. El resultado es puro y escapa del ámbito;
++       `setBookmarks` escribe un árbol de vuelta.
++   entry #attachments   los ficheros incrustados en el documento, del árbol de nombres `/EmbeddedFiles`
++       Cada uno es un `Pdf.Attachment` cuyos metadatos se leen ahora y cuyo `data` todavía se
++       lee a través del documento, así que la lista queda confinada al ámbito.
++   entry #pageLabel   la etiqueta que muestra un visor para una página, de `/PageLabels`
++       La etiqueta de la página según el árbol de números `/PageLabels` del catálogo
++       (ISO 32000-2 §12.4.2): el prefijo `/P` y, después, el número con el estilo de `/S`
++       —`D` decimal, `R` y `r` romanos en mayúsculas y minúsculas, `A` y `a` alfabéticos en
++       mayúsculas y minúsculas—, contando desde `/St` (por defecto 1) al principio del rango.
++       Sin un árbol `/PageLabels`, o para una página anterior al primer rango, el simple número
++       de página contado desde uno.
++   entry #xmp   los bytes del flujo de metadatos XMP, si el catálogo tiene uno
++       La carga útil decodificada del flujo `/Metadata` del catálogo, que es XML, o `Unset` si
++       no lo hay.
++   entry #info   el diccionario de información como un `Pdf.Info`
++       Lee el `/Info` del tráiler, decodificando cada entrada de texto desde PDFDocEncoding o
++       UTF-16 y analizando cada fecha desde la forma `D:`. Un documento sin `/Info` da un
++       `Info` con todos los campos `Unset`.
++   entry #apply   un objeto por referencia, o por número y generación
++       `pdf(ref)` y `pdf(number, generation = 0)` resuelven un objeto indirecto: primero desde
++       la capa de escritura superpuesta (para que una edición en curso sea visible), después
++       desde la caché y después desde su desplazamiento registrado en el fichero, o desde el
++       flujo de objetos en el que está comprimido. Una entrada liberada, ausente o no válida, o
++       una generación que no coincide, es `Cos.Nil`, como establece ISO 32000-2 §7.3.10, no un
++       error. Un objeto cuyo desplazamiento registrado contiene otra cosa se busca recorriendo
++       el fichero. Un objeto que se refiere a sí mismo durante la carga lanza `Pdf.Error` con
++       `CircularReference`.
+
+@ 0 8 0 0714a445ec63d350123456cd4a0c24f6
++   entry #spring   los bytes decodificados de un flujo como un `Stream.Source` de fragmentos rematerializable
++       Mientras que `#payload` materializa un flujo entero, `spring` devuelve un
++       `Stream.Source[Data]` cada uno de cuyos `apply()` acuña un nuevo extremo de extracción que lee
++       el rango en bruto en fragmentos de 64 KiB y decodifica a través de la misma cadena de
++       filtros como una canalización de flujo (el descompresor inflate y el descompresor LZW de
++       pneumatic, con los predictores y los decodificadores ASCII reunidos tras ellos), de modo
++       que un fichero incrustado o una imagen de gran tamaño nunca se mantiene entero. El
++       extremo lee a través del documento y, por tanto, no puede sobrevivir al ámbito. Un flujo
++       cifrado se descifra entero antes de filtrarse, porque el cifrado abarca toda la carga
++       útil.
+
+@ 0 6 0 14721f0ded66d86f001ec1294c9d09e1
++         Un destino se lee de un array explícito, de un diccionario que envuelve uno en `/D`, o
++         de un nombre o una cadena que se busca entre los destinos con nombre del documento
++         (consultados una sola vez, de modo que un nombre autorreferente no puede entrar en un
++         bucle). `Pdf#destinations` da los que tienen nombre; `Pdf.Annotation.Link` y `Pdf.Bookmark`
++         llevan los suyos; `addLink` y `setBookmarks` los escriben.
++     refer facsimile.Pdf.Bookmark
++     refer facsimile.Pdf.Annotation
+
+@ 0 6 0 0bfb356afe1381240636bacdaf6fc90c
++   entry .Annotation   una anotación de página: un enlace, una nota, un widget de formulario o cualquier otro subtipo con su diccionario
++     detail
++         Una enumeración de lo que contiene el array `/Annots` de una página (ISO 32000-2 §12.5),
++         leída por `Pdf.Page#annotations`. Tres subtipos están tipados, y la veintena restante se
++         conserva como `Other`; cada caso lleva su rectángulo en puntos y su diccionario en bruto
++         como vía de escape.
+
+% 0 9 0 020b338598bac3840e832f7deca64d4f
+
+% 2 3 0 02ff43e45101e4191eb1e57b7d17f385
+
+% 0 6 0 1a63c02dda70c1b206b44636fc11f515
+
+@ 0 9 0 086733e5be223240173b6e16531ed8cd
++         `addLink` escribe una anotación de enlace; `setAnnotations` sustituye las anotaciones de
++         una página por diccionarios en bruto.
++     refer facsimile.Pdf.Page
++     refer facsimile.Pdf.Destination
++     refer facsimile.addLink
++     entry .rect   el rectángulo de la anotación en puntos, sea cual sea su caso
++         Una extensión sobre `Pdf.Annotation`, ya que cada caso tiene su propio campo `rect`.
++     entry .dictionary   el diccionario en bruto de la anotación, sea cual sea su caso
++         Una extensión sobre `Pdf.Annotation`.
+
+@ 0 6 0 0e5c90011f7d0cc00677194f293fe29b
++   entry .Bookmark   una entrada del esquema del documento, con su destino y sus hijos
++     detail
++         Los «outlines» de PDF son lo que todo visor presenta como marcadores. `Pdf#bookmarks` lee
++         el árbol como una `List[Pdf.Bookmark]`, materializada por completo, así que es un valor puro
++         que escapa del ámbito; `setBookmarks` escribe uno de vuelta, reconstruyendo todo el
++         enlazado `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count`.
+
+% 2 2 0 1eceea091dfd794c1dc976c2f6f9f886
+
+% 0 11 0 19769f90ec6d7bc41ce157bbeb3ca258
+
+@ 0 8 0 1462de265f0d29ed0c8d1db3804f0173
++   entry .Page   una página del documento, con sus atributos heredados aplicados
++     detail
++         Una `Pdf.Page` es una hoja del árbol de páginas, a la que se llega mediante `Pdf#page` en una
++         posición ordinal, con los atributos que el formato permite heredar a una página de sus
++         ancestros —`/Resources`, `/MediaBox`, `/CropBox`, `/Rotate`— ya resueltos; la entrada
++         propia de un hijo prevalece sobre la de un ancestro. Se resuelve de forma perezosa a
++         través del documento, así que captura el `Pdf` y no puede sobrevivir al ámbito; todo lo
++         que se extrae de ella —cajas, rotación, fuentes, texto, anotaciones— es puro y portable.
+
+% 2 3 0 03b713bcf0c6c4aa1c6f20750d7297e2
+
+% 0 5 0 110cbc05d162703e182b3cc2cc9f8780
+
+@ 0 6 0 1af65ba206cd116302e78b1ed7ed3eda
++         Las cajas siguen los valores por defecto del formato: se requiere un `/MediaBox` (en la
++         página o en un ancestro); la caja de recorte toma por defecto la caja de medios; y las
++         cajas de sangrado, de corte y de arte, que no son heredables, toman por defecto la caja
++         de recorte. Cada caja se escala por el `/UserUnit` de la página, así que lo que se lee
++         está en puntos. `#width` y `#height` son el tamaño mostrado: la caja de recorte, con sus
++         ejes intercambiados cuando la página está girada un cuarto de vuelta en cualquier
++         sentido.
+
+@ 0 3 0 057680506fce1062167d1a1e7835e44d
++         Las extensiones de edición reciben una `Pdf.Page` para indicar qué página modificar:
++         `setContents`, `setRotation`, `setBox`, `setPageEntry`, `addResource`, `useFont`,
++         `setAnnotations`, `addLink` y `removePage`.
+
+% 0 1 0 1577d908c442cedb1eeec324ffea1732
+
+% 1 1 0 0977226ee7a285ca141999277f003126
+
+% 1 1 0 1a0e54b811b9d45904dda1b090f917d5
+
+@ 0 23 0 095c5375627631210d9f498f74a5b767
++     entry .Rotation   cómo se gira una página para mostrarla: `None`, `Quarter`, `Half` o `ThreeQuarters`
++         El `/Rotate` de la página, que el formato da en grados en el sentido de las agujas del
++         reloj como múltiplo de 90, normalizado: `Quarter` es 90, `Half` 180, `ThreeQuarters`
++         270, y cualquier valor que no sea uno de estos (o la ausencia de entrada) es `None`.
++         `setRotation` escribe uno de vuelta.
++     entry #index   la posición ordinal de la página en la secuencia de páginas aplanada
++     entry #dictionary   el diccionario propio de la página, sin entradas heredadas
++     entry #userUnit   el tamaño de una unidad del espacio de usuario en múltiplos de 1/72 de pulgada: `/UserUnit`, por defecto 1
++         No es heredable. Cada caja de la página se multiplica por él, así que una página que
++         declara `/UserUnit 2` sobre una caja de medios de 300 puntos se lee con 600 puntos de
++         anchura.
++     entry #mediaBox   la caja de medios, en puntos: la de la propia página o una heredada
++         Lanza `Pdf.Error` con `MissingEntry(MediaBox)` cuando ni la página ni ningún ancestro
++         declaran una.
++     entry #cropBox   la caja de recorte, que por defecto es la caja de medios
++     entry #bleedBox   la caja de sangrado, que por defecto es la caja de recorte
++     entry #trimBox   la caja de corte, que por defecto es la caja de recorte
++     entry #artBox   la caja de arte, que por defecto es la caja de recorte
++     entry #rotation   la rotación de la página, propia o heredada
++     entry #width   la anchura mostrada: la anchura de la caja de recorte, o su altura cuando la página está girada un cuarto de vuelta
++     entry #height   la altura mostrada: la altura de la caja de recorte, o su anchura cuando la página está girada un cuarto de vuelta
++     entry #fonts   las fuentes de la página, indexadas por el nombre de recurso al que se refiere un operador `Tf`
++         Lee el diccionario `/Font` de los recursos de la página (propios o heredados) como
++         `Pdf.Font`s. Un diccionario de fuente que no puede interpretarse se omite en lugar de
++         fallar, porque las fuentes se consultan de forma oportunista durante la extracción de
++         texto.
+
+% 2 3 0 09a2ef04b6fe475604bfde6bb38a3e2a
+
+% 0 1 0 0c671da1c8b995e010e5f7eee292d5bc
+
+% 1 1 0 18cbaba260348411049d0fd64a366a94
+
+% 0 1 0 0ee67ec98e4fcccc1ca6a3c6da7fbe02
+
+% 1 1 0 030b07d6977da9ef025f0fbb64935abc
+
+@ 0 19 0 167d1b4356360f150cefbf229e12c91a
++     entry #content   el flujo de contenido de la página, decodificado
++         El `/Contents` de la página —un flujo, o un array de flujos que el formato exige tratar
++         como uno solo—, decodificado a través de los filtros de cada flujo y concatenado con un
++         salto de línea entre ellos, como bytes.
++     entry #operators   el flujo de contenido como `Pdf.Operator`s tipados
++         Analiza léxicamente `#content` e interpreta cada instrucción; da `Unrecognized` para un
++         operador que la biblioteca no conoce y lanza `Pdf.Error` con `MalformedOperator` para
++         uno que conoce cuyos operandos son erróneos.
++     entry #runs   cada operación de texto mostrado, decodificada y posicionada, como `TextRun`s
++         Ejecuta el estado de texto del flujo de contenido —fuentes, tamaños, matrices,
++         espaciado, elevación, interlineado— a través de `#operators` y da cada `ShowText`,
++         `ShowTexts`, `NextLineShow` y `NextLineShowSpaced` como un `TextRun` con su texto
++         Unicode, su fuente, su tamaño efectivo, el origen de su línea base y su avance, en
++         puntos. Para un lector que necesita coordenadas en lugar de un párrafo.
++     entry #text   el texto plano de la página, en el orden del contenido
++         Reconstruye el orden de lectura a partir de las posiciones de los glifos: las
++         operaciones de mostrar texto adyacentes se juntan, un hueco a lo largo de una línea base
++         se convierte en un espacio, y un cambio de línea base se convierte en un salto de línea:
++         la fidelidad de `pdftotext -raw`. Se incluye el texto en un modo de representación
++         invisible (una capa de OCR).
+
+% 2 3 0 026dd0015188370a1c59bce483dbdbca
+
+% 0 1 0 02459248ff653ba71502cc0089730302
+
+% 1 1 0 0b4256ecad2f521c19abfdf3a1cc0666
+
+% 0 1 0 167440e0aa2df78617dcbf4ab89c4d80
+
+% 1 1 0 1e884cdcb3c97500156029f5887bf247
+
+@ 0 5 0 11e8a2f3af2e38a50b4ff88b2135fb06
++     entry #annotations   las anotaciones de la página como `Pdf.Annotation`s tipadas
++         Lee el array `/Annots` de la página: un `/Link` con su destino (explícito, o a través de
++         una acción `/GoTo`, o con nombre) y su URI, una nota `/Text` con su contenido, un
++         `/Widget` con el nombre de su campo, y cualquier otra cosa como `Pdf.Annotation.Other` con su
++         subtipo. Cada una lleva su rectángulo en puntos y su diccionario en bruto.
+
+@ 0 5 0 1185326d18f5b36b076f9082994ed250
++       `Pdf.Page#runs` da un `TextRun` por cada operador `ShowText`, `ShowTexts`, `NextLineShow` o
++       `NextLineShowSpaced`: su `#text` Unicode, la `#font` con la que se representa, el `#size`
++       efectivo (el tamaño de la fuente escalado por las matrices de texto y de transformación),
++       el origen de su línea base `#x` e `#y` en el espacio de la página sin rotar, y su avance
++       `#width`, todo como `Quantity[Points[1]]`. Un `TextRun` es un valor puro y escapa del
++       ámbito.
+
+% 1 1 0 03c8b2a03228a32e1afb4599e1b5b921
+
+@ 0 3 0 10583a0dce539c5709c4a6275431b918
++ entry .setRotation   fija la rotación de una página
++     Una extensión sobre el descriptor con concesión de escritura. Escribe el `/Rotate` de la
++     página como 0, 90, 180 o 270 para `Pdf.Page.Rotation.None`, `Quarter`, `Half` y
++     `ThreeQuarters`.
+
+@ 0 5 0 1808097d435c6e880b8bf83b3d404bc0
++ entry .setBookmarks   sustituye el esquema del documento por un árbol de `Pdf.Bookmark`
++     Una extensión sobre el descriptor con concesión de escritura. El árbol se reconstruye como
++     objetos nuevos con todo el enlazado `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` y
++     cada destino como un array explícito, y el `/Outlines` del catálogo pasa a apuntar a la
++     nueva raíz. Los objetos del esquema anterior se quedan sin referenciar.
+
+% 0 1 0 1591e6c7a11285b41c469cfce5d696f2
+
+% 0 1 0 11c4c51217211f910500f3c85dcfdc21

@@ -2238,7 +2238,7 @@ object Tests extends Suite("simd", m"Phalanx tests"):
       . assert(_ == List(true))
 
       test(m"A backend must be known where its loop is written"):
-        def late(using backend: SimdBackend): List[Boolean] =
+        def late(using backend: Simd.Backend): List[Boolean] =
           demilitarize:
             data(1, 8).simd(byte => (byte == 0).count)
           . map(_.message.contains("known only when the loop runs"))

@@ -41,7 +41,7 @@ import rudiments.*
 import spectacular.*
 import symbolism.*
 import vacuous.*
-import harlequin.SourceCode.Token
+import harlequin.SourceCode.{Accent, Token}
 
 // A palette maps each accent to a colour, and nothing more. Whether a term or type token
 // is a binding or a usage is carried by the token's `Token.Role`, and any additional text

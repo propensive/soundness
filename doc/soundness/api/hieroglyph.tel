@@ -139,6 +139,18 @@ entry .Encoding   a named character encoding the platform supports, from which a
       `Codepage#encoded` passes this to `getBytes` rather than the name, since a lookup by name
       on every call is measurable in a byte-heavy pipeline.
 
+  entry .Sanitizer   what a `Codepage` does with a character its encoding cannot represent
+    detail
+        The encoding counterpart of `TextSanitizer`. The codepage calls `#unmappable` with each
+        character it cannot encode; if that returns, the encoding's substitute is written in
+        the character's place. An instance whose `#substitutes` is `true` is never called, and
+        the substitution is left to the JDK's encoder, which is the fast path the default
+        takes.
+    refer hieroglyph.encodingSanitizers
+    entry .substitute   the default: substitute silently
+    entry #substitutes   whether unencodable characters are replaced without `#unmappable` being called
+    entry #unmappable   called with each character which cannot be encoded, and the encoding
+
 entry .Charset   decodes bytes as text in one encoding, treating bad input as its sanitizer says
   detail
       A `Charset` is the decoding direction of an `Encoding`: `#decoded` turns `Data` into
@@ -299,7 +311,7 @@ entry .Codepage   encodes text as bytes in one encoding, whole or as a stream of
 
       A character the encoding cannot represent is replaced (with the encoding's substitute,
       `?` for ASCII) by default. Under `encodingSanitizers.strictEncodingSanitizer` it raises
-      `Codepage.Error` instead; the `EncodingSanitizer` in scope where the codepage is
+      `Codepage.Error` instead; the `Encoding.Sanitizer` in scope where the codepage is
       summoned decides. Encoding a stream is incremental
       and stages characters through a buffer, so a surrogate pair split across two chunks is
       encoded as one astral character, where encoding each chunk alone would corrupt it.
@@ -328,8 +340,8 @@ entry .Codepage   encodes text as bytes in one encoding, whole or as a stream of
     entry #encoding   the encoding which could not encode it
   entry #encoding   the encoding this codepage encodes with, known to be able to encode
       Typed `Encoding { type CanEncode = true }`.
-  entry #sanitizer   the `EncodingSanitizer` consulted at each character which cannot be encoded
-  entry #sanitized   the same codepage under another `EncodingSanitizer`
+  entry #sanitizer   the `Encoding.Sanitizer` consulted at each character which cannot be encoded
+  entry #sanitized   the same codepage under another `Encoding.Sanitizer`
   entry #Self   what this codepage consumes: `Text`
   entry #Form   what this codepage produces: `Data`
   entry #encoded   the bytes of a text, or a stream of bytes from a stream of text
@@ -338,7 +350,7 @@ entry .Codepage   encodes text as bytes in one encoding, whole or as a stream of
       encoding buffer-load by buffer-load: a surrogate pair whose halves fall in different
       chunks is carried across and encoded whole, a stateful encoding is flushed once at the
       end, and empty chunks are dropped from the output. Malformed or unmappable input is
-      replaced, or reported to the codepage's `EncodingSanitizer`, which the strict one
+      replaced, or reported to the codepage's `Encoding.Sanitizer`, which the strict one
       raises as `Codepage.Error`.
 
       ```scala
@@ -945,11 +957,11 @@ entry .codepages   the standard encoders, each a `Codepage` given to import by n
   entry .asciiCodepage   US-ASCII; a character above `0x7f` is written as `?`
   entry .iso88591Codepage   ISO-8859-1 (Latin-1); a character above `0xff` is written as `?`
 
-entry .encodingSanitizers   the policies for unencodable characters, each an `EncodingSanitizer` given to import by name
+entry .encodingSanitizers   the policies for unencodable characters, each an `Encoding.Sanitizer` given to import by name
   detail
-      A `Codepage` consults the `EncodingSanitizer` in scope where it is summoned for each
+      A `Codepage` consults the `Encoding.Sanitizer` in scope where it is summoned for each
       character its encoding cannot represent. Unlike a `TextSanitizer`, one is always
-      available: the default, in `EncodingSanitizer`'s companion, substitutes silently, so
+      available: the default, in `Encoding.Sanitizer`'s companion, substitutes silently, so
       importing from here is needed only to be strict.
 
       ```scala
@@ -959,22 +971,10 @@ entry .encodingSanitizers   the policies for unencodable characters, each an `En
 
       codepages.asciiCodepage.encoded(t"café")   // raises Codepage.Error('é', ASCII)
       ```
-  refer hieroglyph.EncodingSanitizer
+  refer hieroglyph.Encoding.Sanitizer
   refer hieroglyph.Codepage
   entry .strictEncodingSanitizer   an unencodable character raises `Codepage.Error`; needs a `Tactic[Codepage.Error]`
   entry .substituteEncodingSanitizer   an unencodable character is written as the encoding's substitute: the default, by name
-
-entry .EncodingSanitizer   what a `Codepage` does with a character its encoding cannot represent
-  detail
-      The encoding counterpart of `TextSanitizer`. The codepage calls `#unmappable` with each
-      character it cannot encode; if that returns, the encoding's substitute is written in
-      the character's place. An instance whose `#substitutes` is `true` is never called, and
-      the substitution is left to the JDK's encoder, which is the fast path the default
-      takes.
-  refer hieroglyph.encodingSanitizers
-  entry .substitute   the default: substitute silently
-  entry #substitutes   whether unencodable characters are replaced without `#unmappable` being called
-  entry #unmappable   called with each character which cannot be encoded, and the encoding
 
 entry .textSanitizers   the policies for undecodable bytes, each a `TextSanitizer` given to import by name
   detail

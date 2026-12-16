@@ -658,7 +658,7 @@ entry .Textualizable   a typeclass converting a value to `Text`, for APIs which 
 entry .Builder   a mutable accumulator which builds a textual value from appended pieces
   detail
       `Builder[textual]` is the abstract class behind `TextBuilder`, and behind Gossamer's
-      `AsciiBuilder`, `WritingBuilder` and the builders of other textual types, each obtained
+      `Ascii.Builder`, `Writing.Builder` and the builders of other textual types, each obtained
       from its `Textual#builder`. Pieces are added with `#append` (a value of the type, or a
       single `Char`), and the result is read with `#apply`. Gossamer's `build` runs a block in
       which the package-level `append` and `appendln` write to the builder as a contextual

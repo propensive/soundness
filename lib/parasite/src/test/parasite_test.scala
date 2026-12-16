@@ -229,7 +229,7 @@ object Tests extends Suite("threads", m"Parasite tests"):
         supervise:
           // Tasks from earlier suites may still be sleeping on carriers, so the invariant is
           // that this test leaves no more carriers active than it found.
-          val before = PooledSupervisor.active
+          val before = Supervisor.Pooled.active
           var round = 0
           while round < 100 do
             val task = async:
@@ -241,15 +241,15 @@ object Tests extends Suite("threads", m"Parasite tests"):
           // Every carrier returns to the idle list once its task has finished; a task stuck in
           // its own cancellation would hold one for ever.
           var waited = 0
-          while PooledSupervisor.active > before && waited < 100 do
+          while Supervisor.Pooled.active > before && waited < 100 do
             Thread.sleep(10)
             waited += 1
-          PooledSupervisor.active <= before
+          Supervisor.Pooled.active <= before
       . assert(_ == true)
 
       test(m"A task cancelled from outside and inside at once settles and releases"):
         supervise:
-          val before = PooledSupervisor.active
+          val before = Supervisor.Pooled.active
           var round = 0
           while round < 100 do
             val task = async:
@@ -259,10 +259,10 @@ object Tests extends Suite("threads", m"Parasite tests"):
             safely(task.await())
             round += 1
           var waited = 0
-          while PooledSupervisor.active > before && waited < 100 do
+          while Supervisor.Pooled.active > before && waited < 100 do
             Thread.sleep(10)
             waited += 1
-          PooledSupervisor.active <= before
+          Supervisor.Pooled.active <= before
       . assert(_ == true)
 
     suite(m"Waking"):

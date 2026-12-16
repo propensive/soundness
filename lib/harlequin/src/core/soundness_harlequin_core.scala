@@ -35,8 +35,7 @@ package soundness
 // `Completion`/`Completions` are intentionally not re-exported here: those names
 // already belong to `exoskeleton` in the `soundness` namespace, as `Fragment` does
 // to `honeycomb`. Reach harlequin's via `harlequin.Completion` / `harlequin.Fragment`.
-export harlequin.{Accent, Diagnostic, Highlight, Java, Depth, ProgrammingLanguage, Scala,
-    SourceCode}
+export harlequin.{Diagnostic, Highlight, Java, ProgrammingLanguage, Scala, SourceCode}
 
 package highlighting:
   export harlequin.highlighting.tokenizedScala

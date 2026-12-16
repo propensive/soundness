@@ -767,7 +767,7 @@ object Mcp:
       // dispatcher's catch, which answers it as an internal error.
       import threads.platformThreads
       import probates.cancelProbate
-      given Tactic[Async.Error] = ThrowTactic()
+      given Tactic[Async.Error] = Tactic.Throw()
 
       val messages = supervise(spec.invokePrompt(server, client, name, arguments.or(Map()))).map:
         case Discourse.Human(message) => PromptMessage(Role.User, TextContent(message))
@@ -803,15 +803,15 @@ object Mcp:
       // protocol failure: an unknown tool or a missing parameter is still a JSON-RPC error. As
       // in `prompts/get`, the method declares no tactic: a supervision failure throws in place
       // for the dispatcher's catch, and a protocol failure is rethrown the same way.
-      given Tactic[Async.Error] = ThrowTactic()
+      given Tactic[Async.Error] = Tactic.Throw()
       import probates.cancelProbate
 
       try
         val result = supervise(spec.invokeTool(server, client, name, arguments))
         CallTool(content = List(TextContent(result.show)), structuredContent = result)
       catch
-        case error: Mcp.Error     => ThrowTactic[Mcp.Error]().abort(error)
-        case error: JsonRpc.Error => ThrowTactic[JsonRpc.Error]().abort(error)
+        case error: Mcp.Error     => Tactic.Throw[Mcp.Error]().abort(error)
+        case error: JsonRpc.Error => Tactic.Throw[JsonRpc.Error]().abort(error)
 
         case Survivable(error) =>
           CallTool(content = List(TextContent(error.gist)), isError = true)

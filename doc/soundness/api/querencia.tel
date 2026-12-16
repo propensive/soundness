@@ -59,7 +59,7 @@ refer querencia.Pwa
 
 entry .Browser   the web browser as a foreign ecosystem, whose interfaces are the DOM's WebIDL
   detail
-      `Browser` is a xenophile `Ecosystem` whose grammar is the `WebIdlDialect`, and whose
+      `Browser` is a xenophile `Ecosystem` whose grammar is the `WebIdl.Dialect`, and whose
       interface definitions are the browser's, read from the bundled `/querencia/web.idl`. A
       value of type `Foreign of "HTMLElement" from Browser` is a reference to a DOM object
       whose WebIDL interface is `HTMLElement`; selecting its members yields further foreign
@@ -93,7 +93,7 @@ entry .Browser   the web browser as a foreign ecosystem, whose interfaces are th
       `Unset` crossing as `null`. A value with a `Constructible in Browser` instance is passed
       as the foreign value made of it.
   refer querencia.Javascript
-  entry #Grammar   the ecosystem's grammar: xenophile's `WebIdlDialect`
+  entry #Grammar   the ecosystem's grammar: xenophile's `WebIdl.Dialect`
   entry .document   the page's `document` global, a foreign `Document`
       `Foreign of "Document" from Browser`, rendering as the JavaScript identifier
       `document`. It is exported to the `soundness` package as a top-level name.

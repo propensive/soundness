@@ -34,7 +34,7 @@ parse
 ##
 5.25.pm on 2018-Aug-11
 key.uncloak(message.decrypt.as[Text])
-worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = FastForward.Never)
+worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = Git.FastForward.Never)
 path.open[Directory](Read & Exclusive)
 ```
 

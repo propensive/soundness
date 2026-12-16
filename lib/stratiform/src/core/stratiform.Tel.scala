@@ -70,6 +70,160 @@ import murmuration.to
 // without case analysis.
 
 object Tel extends Tel2, TelMutation, TelRevision:
+  object Reader:
+    // Sentinels of `keywordWord()`; impossible as packed keywords, whose bytes
+    // are all printable ASCII.
+    inline final val KeywordEnd = -1L
+    inline final val KeywordOpaque = -2L
+
+    // Only stratiform's read path (`Tel.parseDirect`) constructs readers, so
+    // the parser-pool invariants (one exclusive `Parser` per thread) and the
+    // resolution scope of the carried tactic are preserved by construction.
+    // The wrapped capabilities travel as neutral carriers (jacinta's
+    // `Json.Reader` pattern): the fields stay pure, and each accessor reasserts
+    // the type at the rim — the audited point.
+    private[stratiform] def apply(parser: Tel.Parser^, tactic: Tactic[Tel.Error]): Tel.Reader^ =
+      new Tel.Reader(Universal.cast[AnyRef](parser), Universal.cast[AnyRef](tactic))
+
+    // The rim cast as a static helper: inlined forwarders on a capture-erased
+    // reader (macro splices) would otherwise bind the accessor's fresh `^` to
+    // the erased receiver, whose capture set is read-only. Public because the
+    // forwarders inline into staged parsers generated in user modules.
+    def reveal(parser0: AnyRef): Tel.Parser^ = Universal.cast[Tel.Parser^](parser0)
+
+  // The public, restricted rim of the TEL parser, handed to `Tel.Parsable`
+  // instances so they can consume compound entries straight off the input
+  // without an intermediate document AST. An entry is a keyword line plus its
+  // subtree; `keyword(indent)` steps to the next entry at the given indent
+  // level (transparently consuming blanks, comments and tabulation headers),
+  // and exactly one of the other methods must then consume that entry in
+  // full. The reader carries its own `Tactic[Tel.Error]`, so instance `parse`
+  // bodies need no error vocabulary: malformed input aborts through the read
+  // call's ambient tactic.
+  //
+  // An exclusive, stateful capability, like the parser it wraps: it is owned
+  // by one `Tel.Parsable.parse` call at a time, for the duration of that
+  // call, and nothing of it may be retained afterwards.
+  final class Reader private (parser0: AnyRef, tactic0: AnyRef)
+  extends caps.ExclusiveCapability, caps.Stateful:
+    private inline def parser: Tel.Parser^ = Tel.Reader.reveal(parser0)
+
+    private[stratiform] inline def errorTactic: Tactic[Tel.Error] =
+      Universal.cast[Tactic[Tel.Error]](tactic0)
+
+    // The next entry's keyword at exactly `indent`, with the reader left
+    // positioned right after it, or `Unset` once the entry region ends (a
+    // shallower line, a document separator, or the end of the input).
+    // The quote-free forwarders are `inline` (enabled by the parser rim's
+    // `(using Tactic)` conventions and the toolchain's inline-update receiver
+    // fix); methods that appear inside stratiform's macro quotes stay
+    // non-inline — the spliced reader there is capture-erased, and an inline
+    // update method requires an exclusive receiver.
+    inline update def keyword(indent: Int): Optional[Text] =
+      Tel.Parser.erasedDirectKeyword(parser0, indent)(using errorTactic) match
+        case null                  => Unset
+        case next: Text @unchecked => next
+
+    // The next keyword step in packed form, for parsers that compare keywords
+    // against literal constants (staged parsers compile wire keywords to
+    // immediates): the keyword's bytes packed LSB-first (at most eight
+    // printable-ASCII bytes), `KeywordEnd` once the entry region ends, or
+    // `KeywordOpaque` for a keyword that cannot pack — the keyword is still
+    // consumed, and `keywordText` identifies it for a general dispatch. Public
+    // because staged parsers are generated into user modules.
+    update def keywordWord(indent: Int): Long =
+      parser.directKeywordWord(indent)(using errorTactic)
+
+    // The keyword most recently stepped to — the `KeywordOpaque` complement of
+    // `keywordWord`.
+    update def keywordText: Text = parser.directKeywordText
+
+    // Peeks (without consuming) whether the entry has substance — an inline
+    // atom or a child compound — the AST `optionalDecodable`'s emptiness test,
+    // for optional wrappers that map a bare keyword to an absent value.
+    inline update def hasSubstance: Boolean =
+      Tel.Parser.erasedDirectEntrySubstance(parser0)(using errorTactic)
+
+    // ── Entry consumers: each takes the whole entry (line remainder,
+    // source/literal continuation and child subtree), so the reader is left
+    // at the next sibling entry. ──
+
+    // The entry's primary atom — the first inline atom's text, `Unset` when
+    // the line carries none — mirroring `Tel#primaryAtom`. Backs the
+    // primitive parsers.
+    update def atom(): Optional[Text] = parser.directAtomText()(using errorTactic)
+
+    // The entry's primary atom parsed straight from its arena bytes as an
+    // integer / boolean, or `Unset` for a missing or wrong-shaped atom — the
+    // number/boolean readers, saving the value `String` the `atom()` path would
+    // materialize only for the primitive to re-scan. After an `Unset`,
+    // `primaryPresent` says whether an atom was there (missing → `Absent`,
+    // present-but-unparseable → `NotScalar`) and `primaryText` gives that atom's
+    // text for the error, matching the AST path byte-for-byte.
+    update def int(): Optional[Int] = parser.directAtomInt()(using errorTactic)
+    update def long(): Optional[Long] = parser.directAtomLong()(using errorTactic)
+    update def boolean(): Optional[Boolean] = parser.directAtomBoolean()(using errorTactic)
+
+    update def primaryPresent: Boolean = parser.directPrimaryPresent
+
+    update def primaryText: Optional[Text] =
+      val text = parser.directPrimaryText
+      if text == null then Unset else Optional(text.tt)
+
+    // Consumes only the entry's own line (and any source/literal
+    // continuation), leaving its children for the caller to parse one level
+    // deeper — the step before a nested record's field loop.
+    update def finishLine(): Unit = parser.directFinishLine()(using errorTactic)
+
+    // As `finishLine`, but returning the entry line's atoms (all presentation
+    // forms) for the derived record parser's §19.2 positional pre-pass.
+    update def lineAtoms(): Array[Tel.Atom]^{} = parser.directFinishLineAtoms()(using errorTactic)
+
+    // Skips the entry entirely: unknown keywords, and duplicate occurrences
+    // of a non-repeatable field (the AST's first-match-wins semantics).
+    update def skipEntry(indent: Int): Unit = parser.directSkipEntry(indent)(using errorTactic)
+
+    // ── The fallback seam: materialize one entry (or the whole remaining
+    // document) as a `Tel`, for field types that only have a
+    // `Tel.Decodable`. ──
+    inline update def value(indent: Int): Tel =
+      Tel.Parser.erasedDirectValue(parser0, indent)(using errorTactic)
+
+    private[stratiform] inline update def document(): Tel =
+      Tel.Parser.erasedDirectDocument(parser0)(using errorTactic)
+
+    // ── Spans ──
+    //
+    // A direct parse builds no AST, so a focus cannot be located after the fact
+    // the way `Tel#as` locates its own; it takes its span from here, while the
+    // parser is still on the entry. `entryOrdinal` numbers the entries, so a
+    // caller can tell whether the value extent currently on record still belongs
+    // to the entry it is interested in, or to something read since. All three are
+    // pure values — no capability leaves through the rim.
+
+    update def entryOrdinal: Int = parser.directEntrySeq
+
+    // The current entry's keyword.
+    update def keywordSpan: Span = parser.directKeywordSpan
+
+    // The inline-atom run of entry `ordinal`, or empty if what is on record
+    // describes a different entry, or that entry had no inline atoms.
+    update def valueSpan(ordinal: Int): Span = parser.directValueSpan(ordinal)
+
+    // Raise through the reader's tactic — for leaf instances that reject a
+    // well-formed entry's content, continuing with a sentinel under an
+    // accruing boundary exactly like the AST primitives. The error is located at
+    // the entry's value, or at its keyword when it has none, so a direct-path
+    // decode error carries a span just as a parse error does.
+    update def fault(reason: Tel.Error.Reason): Unit =
+      raise(Tel.Error(reason, parser.directEntrySpan))(using errorTactic)
+
+    // As `fault`, but for a field whose keyword never arrived: there is no entry
+    // of its own to point at, so it carries no span, exactly as an unresolvable
+    // pointer does on the AST path.
+    update def absentFault(reason: Tel.Error.Reason): Unit =
+      raise(Tel.Error(reason))(using errorTactic)
+
   // A schema layer (§20.3 of the TEL specification), declared once as a singleton object whose
   // name is part of its type, `object song extends Tel.Layer("song")`, so that the name can be
   // read from the type alone: `Tel.Name[song.type]` is `"song"`. `@assign` and `@retract` refer to
@@ -294,7 +448,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // atoms, hence absent).
   trait Parsing extends distillate.Parsable:
     type Transport = Tel
-    type Reader = TelReader
+    type Reader = Tel.Reader
     def shape(): Morphology
 
     // True for collection parsers: a repeated field, gathered occurrence by
@@ -322,9 +476,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
     def parseFlag()(using Tactic[Tel.Error]): Self =
       abort(Tel.Error(Tel.Error.Reason.AtomAtNonAssignablePos))
 
-    def parse(reader: TelReader^, indent: Int): Self
+    def parse(reader: Tel.Reader^, indent: Int): Self
 
-    def parse(reader: TelReader^): Self = absent()(using reader.errorTactic)
+    def parse(reader: Tel.Reader^): Self = absent()(using reader.errorTactic)
 
     // What a field of this type yields when no child compound carries its
     // keyword: an error unless overridden (the bridge delegates to its
@@ -337,7 +491,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // the bodies receive the reader as a neutral carrier, and the
     // capability is asserted here at the rim — the audited point — like the
     // reader's own accessors. (A generated override of `parse` itself would
-    // narrow the trait's `TelReader^` parameter to a pure type, which
+    // narrow the trait's `Tel.Reader^` parameter to a pure type, which
     // capture checking rejects at the instantiation site.)
     abstract class Direct[value] extends Tel.Parsable:
       type Self = value
@@ -347,10 +501,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
       protected def parseEntry(reader: AnyRef, indent: Int): value
       protected def parseWhole(reader: AnyRef): value
 
-      def parse(reader: TelReader^, indent: Int): value =
+      def parse(reader: Tel.Reader^, indent: Int): value =
         parseEntry(Universal.cast[AnyRef](reader), indent)
 
-      override def parse(reader: TelReader^): value = parseWhole(Universal.cast[AnyRef](reader))
+      override def parse(reader: Tel.Reader^): value = parseWhole(Universal.cast[AnyRef](reader))
 
     // The call points for a nominal `Parsing` instance in an entry position
     // of a *generated* parser (a recursive record's own `Parsable`, a
@@ -358,12 +512,13 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // neutral carriers — generated code is capture-erased — and the
     // capability is reasserted here, at the audited point.
     def parseField[value](parsing: AnyRef, reader: AnyRef, indent: Int): value =
-      Universal.cast[value is Tel.Parsing](parsing).parse(Universal.cast[TelReader^](reader), indent)
+      Universal.cast[value is Tel.Parsing](parsing)
+      . parse(Universal.cast[Tel.Reader^](reader), indent)
 
     def absentField[value](parsing: AnyRef)(using Tactic[Tel.Error]): value =
       Universal.cast[value is Tel.Parsing](parsing).absent()
 
-    def apply[value](shape0: => Morphology)(parser: (reader: TelReader^) => value)
+    def apply[value](shape0: => Morphology)(parser: (reader: Tel.Reader^) => value)
     :   ((value is Tel.Parsable)^{parser}) =
 
       // Shape-thunk laundering as in `Tel.Encodable.apply`.
@@ -373,7 +528,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       new Tel.Parsable:
         type Self = value
-        def parse(reader: TelReader^, indent: Int): value = parser(reader)
+        def parse(reader: Tel.Reader^, indent: Int): value = parser(reader)
         def shape(): Morphology = shape1()
 
     // The universal bridge from the AST world: materialize one entry (or, at
@@ -395,12 +550,12 @@ object Tel extends Tel2, TelMutation, TelRevision:
           override def nature: Tel.Nature = decodable.nature
           override def optional: Boolean = decodable.optional
 
-          def parse(reader: TelReader^, indent: Int): value =
+          def parse(reader: Tel.Reader^, indent: Int): value =
             decodable.decoded(reader.value(indent))
 
-          override def parse(reader: TelReader^): value = decodable.decoded(reader.document())
+          override def parse(reader: Tel.Reader^): value = decodable.decoded(reader.document())
           override def absent()(using Tactic[Tel.Error]): value = decodable.absent()
-          def parseElement(reader: TelReader^, indent: Int): Any = reader.value(indent)
+          def parseElement(reader: Tel.Reader^, indent: Int): Any = reader.value(indent)
 
           // A positional atom becomes a synthetic one-atom compound, exactly
           // the element form `gathered` re-assembles into its document.
@@ -421,10 +576,10 @@ object Tel extends Tel2, TelMutation, TelRevision:
           override def nature: Tel.Nature = decodable.nature
           override def optional: Boolean = decodable.optional
 
-          def parse(reader: TelReader^, indent: Int): value =
+          def parse(reader: Tel.Reader^, indent: Int): value =
             decodable.decoded(reader.value(indent))
 
-          override def parse(reader: TelReader^): value = decodable.decoded(reader.document())
+          override def parse(reader: Tel.Reader^): value = decodable.decoded(reader.document())
           override def absent()(using Tactic[Tel.Error]): value = decodable.absent()
 
           // The AST bridge for a positional atom: decode a synthetic
@@ -459,8 +614,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
       new Tel.Parsable:
         type Self = value
-        def parse(reader: TelReader^, indent: Int): value = field0.parse(reader, indent)
-        override def parse(reader: TelReader^): value = field0.parse(reader)
+        def parse(reader: Tel.Reader^, indent: Int): value = field0.parse(reader, indent)
+        override def parse(reader: Tel.Reader^): value = field0.parse(reader)
         def shape(): Morphology = field0.shape()
         override def repeatable: Boolean = field0.repeatable
         override def nature: Tel.Nature = field0.nature
@@ -478,7 +633,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // element parser or decoder, like any other `Parsing` instance.
     private[stratiform] trait Gathering:
       self: Tel.Parsing^ =>
-      def parseElement(reader: TelReader^, indent: Int): Any
+      def parseElement(reader: Tel.Reader^, indent: Int): Any
 
       // One element built from a positionally-assigned atom: §19.2 lets a
       // repeatable member's occurrences split between inline atoms on the
@@ -513,7 +668,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           override def nature: Tel.Nature = field.nature
           override def optional: Boolean = true
 
-          def parseElement(reader: TelReader^, indent: Int): Any = field.parse(reader, indent)
+          def parseElement(reader: Tel.Reader^, indent: Int): Any = field.parse(reader, indent)
 
           def parseAtomElement(text: Text)(using Tactic[Tel.Error]): Any = field.parseAtom(text)
 
@@ -524,14 +679,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
           // A single entry decoded as a collection: one element — the AST
           // collection decoder's behavior when handed a lone compound.
-          def parse(reader: TelReader^, indent: Int): collection[element] =
+          def parse(reader: Tel.Reader^, indent: Int): collection[element] =
             val builder = factory.newBuilder
             builder += field.parse(reader, indent)
             builder.result()
 
           // A whole document decoded as a collection: every top-level entry
           // is an element, whatever its keyword — as on the AST path.
-          override def parse(reader: TelReader^): collection[element] =
+          override def parse(reader: Tel.Reader^): collection[element] =
             val builder = factory.newBuilder
             var keyword = reader.keyword(0)
 
@@ -565,7 +720,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
           // Only absence is policed here: a fault surfaces mid-stream, where the entry has
           // been partly consumed and cannot be skipped whole, so it raises as it always has.
-          def parse(reader: TelReader^, indent: Int): value =
+          def parse(reader: Tel.Reader^, indent: Int): value =
             if reader.hasSubstance then field.parse(reader, indent)
             else
               reader.skipEntry(indent)
@@ -633,7 +788,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // A present entry whose atom was missing or unparseable: the byte-parsed
     // primitives' fault split — a missing atom is `Absent`, a
     // present-but-unparseable one `NotScalar` with the offending atom's text.
-    def scalarFault[value](reader: TelReader^, expected: Text, sentinel: value): value =
+    def scalarFault[value](reader: Tel.Reader^, expected: Text, sentinel: value): value =
       if reader.primaryPresent
       then
         reader.fault(Tel.Error.Reason.NotScalar(reader.primaryText.or(t""), expected))
@@ -652,7 +807,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     // value span is asked for afterwards against the ordinal captured with it:
     // it answers only if the entry read was this one. A leaf field gets its
     // value; a record field, whose block descended, gets its keyword.
-    inline def focusing[result](foci: Foci[Tel.Focus], reader: TelReader^, keyword: Text)
+    inline def focusing[result](foci: Foci[Tel.Focus], reader: Tel.Reader^, keyword: Text)
       ( inline block: => result )
     :   result =
 
@@ -692,7 +847,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       val actual = unwrap(parsing)
       actual.repeatable && actual.isInstanceOf[Gathering]
 
-    def parseElement(parsing: Tel.Parsing, reader: TelReader^, indent: Int): Any =
+    def parseElement(parsing: Tel.Parsing, reader: Tel.Reader^, indent: Int): Any =
       (unwrap(parsing): @unchecked) match
         case gathering: Gathering => gathering.parseElement(reader, indent)
 
@@ -859,15 +1014,15 @@ object Tel extends Tel2, TelMutation, TelRevision:
         // The value of a record field is its children, one level deeper than
         // its own entry line — after the entry line's own atoms fill fields
         // positionally (§19.2).
-        def parse(reader: TelReader^, indent: Int): derivation =
+        def parse(reader: Tel.Reader^, indent: Int): derivation =
           parseFields(reader, indent + 1, reader.lineAtoms())
 
         // A whole document's fields sit at indent zero; the root carries no
         // atoms (§20.2).
-        override def parse(reader: TelReader^): derivation =
+        override def parse(reader: Tel.Reader^): derivation =
           parseFields(reader, 0, Array.empty)
 
-        private def parseFields(reader: TelReader^, indent: Int, atoms: Array[Tel.Atom]^{})
+        private def parseFields(reader: Tel.Reader^, indent: Int, atoms: Array[Tel.Atom]^{})
         :   derivation =
 
           val entries = fields
@@ -1024,7 +1179,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           else make(Universal.cast[Array[Any]^{}](values))
 
   // The direct-parsing counterpart of `Tel.Decodable`: consumes compound
-  // entries from a `TelReader` instead of walking a materialized `Tel`, so
+  // entries from a `Tel.Reader` instead of walking a materialized `Tel`, so
   // `read[value in Tel]` can instantiate values without building the
   // document's AST. `Parsable` is the opt-in surface: explicit instances,
   // `Tel.Parsable.derived`, and the read trigger. It has no blanket fallback
@@ -1044,8 +1199,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
       private[stratiform] def source: value is Tel.Parsing =
         Universal.cast[value is Tel.Parsing](source0)
 
-      def parse(reader: TelReader^, indent: Int): value = source.parse(reader, indent)
-      override def parse(reader: TelReader^): value = source.parse(reader)
+      def parse(reader: Tel.Reader^, indent: Int): value = source.parse(reader, indent)
+      override def parse(reader: Tel.Reader^): value = source.parse(reader)
       def shape(): Morphology = source.shape()
       override def repeatable: Boolean = source.repeatable
       override def nature: Tel.Nature = source.nature
@@ -1061,7 +1216,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         Adapter[value](Universal.cast[AnyRef](parsing))
 
   // The operational face of direct parsing: how a field's value is read from
-  // a `TelReader`, whether directly or through the AST bridge. This is the
+  // a `Tel.Reader`, whether directly or through the AST bridge. This is the
   // typeclass the product derivation resolves per field: `Tel2` carries its
   // element-wise instances and `Tel3` the universal fallback — declared as
   // members of this companion (like `Tel2.decodable`) so Wisteria's wrapper
@@ -1086,9 +1241,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // Record an E2xx/E3xx validation error and continue with `continuation` —
     // the §19.5 `IgnoreErroneousNode` recovery: discard the offending node and
-    // keep validating siblings. Under the default `ThrowTactic` `raise` throws,
+    // keep validating siblings. Under the default `Tactic.Throw` `raise` throws,
     // preserving fail-fast validation; under a `validate[Tel.Focus]` boundary's
-    // `TrackTactic` it accrues and the continuation supplies the skipped value.
+    // `Tactic.Track` it accrues and the continuation supplies the skipped value.
     private inline def recoverNode[value](reason: Reason)(continuation: => value)
       ( using Tactic[Tel.Error], Foci[Tel.Focus] )
     :   value =
@@ -2278,7 +2433,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
                 Tactic[Error], Tactic[Tel.Error] )
       :   Typed[Tuple.Append[formats, format]] =
 
-        val schematic = summonInline[format is TelSchematic over Tels.Type]
+        val schematic = summonInline[format is Tels.Schematic over Tels.Type]
         val extra = lineage[format](nameOf[format])(using schematic)
         val added = alternative(extra, selfContained, anyPublished)
 
@@ -2341,7 +2496,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // The lineage a type's derived schema forms for acceptances (`Tels.Atoms.split`): the
     // base is its required members, and its optional members are atoms of the lineage.
-    def lineage[value](name: Text)(using schematic: value is TelSchematic over Tels.Type)
+    def lineage[value](name: Text)(using schematic: value is Tels.Schematic over Tels.Type)
       ( using Tactic[Bintel.Error], Tactic[Tels.Renderer.Error], Tactic[Tel.Error] )
     :   SchemaSignature.Lineage =
 
@@ -2399,7 +2554,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         case _: EmptyTuple => Nil
 
         case _: (head *: tail) =>
-          val schematic = summonInline[head is TelSchematic over Tels.Type]
+          val schematic = summonInline[head is Tels.Schematic over Tels.Type]
           lineage[head](nameOf[head])(using schematic) :: lineages[tail]
 
     // The decoders of a tuple of types, in order, each from the presented document.
@@ -3344,7 +3499,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     data => Universal.cast[value in Tel](parseDirect(data, parsable))
 
   // Direct-parsing counterpart of `parse`: drives a `Tel.Parsable` instance
-  // over the input through a `TelReader`, so no document AST is built for the
+  // over the input through a `Tel.Reader`, so no document AST is built for the
   // values the instance reads directly.
   //
   // There is no `PositionIndex` here — the result is the caller's value, not a
@@ -3371,7 +3526,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       case PositionTracking.Off => false
 
     parser.directProlog()
-    parsable.parse(TelReader(parser, tactic))
+    parsable.parse(Tel.Reader(parser, tactic))
 
   // Direct-parsing primitives, mirroring the `Tel2` primitive decodables
   // exactly: a missing atom is `Absent` and an unparseable one is
@@ -3379,7 +3534,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
   // continuation as `primitiveFault`, so per-field accrual under a
   // `validate[Tel.Focus]` boundary behaves identically on both paths.
   // Genuinely pure — parse-time raising happens through the tactic the
-  // `TelReader` carries.
+  // `Tel.Reader` carries.
   private def primitiveParsable[value](shape0: Morphology, expected: Text, sentinel: value)
     ( convert: Text -> Optional[value] )
   :   value is Tel.Parsable =
@@ -3389,7 +3544,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       def shape(): Morphology = shape0
       override def nature: Tel.Nature = Tel.Nature.Scalar
 
-      def parse(reader: TelReader^, indent: Int): value =
+      def parse(reader: Tel.Reader^, indent: Int): value =
         reader.atom().lay(reader.fault(Tel.Error.Reason.Absent) yet sentinel): atom =>
           convert(atom).or:
             reader.fault(Tel.Error.Reason.NotScalar(atom, expected)) yet sentinel
@@ -3425,7 +3580,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       def shape(): Morphology = Morphology.Whole
       override def nature: Tel.Nature = Tel.Nature.Scalar
 
-      def parse(reader: TelReader^, indent: Int): Int =
+      def parse(reader: Tel.Reader^, indent: Int): Int =
         reader.int().lay(Parsable.scalarFault(reader, t"Int", 0))(identity)
 
       override def absent()(using Tactic[Tel.Error]): Int =
@@ -3441,7 +3596,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       def shape(): Morphology = Morphology.Whole
       override def nature: Tel.Nature = Tel.Nature.Scalar
 
-      def parse(reader: TelReader^, indent: Int): Long =
+      def parse(reader: Tel.Reader^, indent: Int): Long =
         reader.long().lay(Parsable.scalarFault(reader, t"Long", 0L))(identity)
 
       override def absent()(using Tactic[Tel.Error]): Long =
@@ -3460,7 +3615,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       def shape(): Morphology = Morphology.Bool
       override def nature: Tel.Nature = Tel.Nature.Scalar
 
-      def parse(reader: TelReader^, indent: Int): Boolean =
+      def parse(reader: Tel.Reader^, indent: Int): Boolean =
         reader.boolean().lay(Parsable.scalarFault(reader, t"Boolean", false))(identity)
 
       override def absent()(using Tactic[Tel.Error]): Boolean =
@@ -3517,8 +3672,8 @@ object Tel extends Tel2, TelMutation, TelRevision:
       type Self = value
       def shape(): Morphology = Morphology.Str
       override def nature: Tel.Nature = Tel.Nature.Scalar
-      def parse(reader: TelReader^, indent: Int): value = codec.decoded(reader.atom().or(t""))
-      override def parse(reader: TelReader^): value = codec.decoded(t"")
+      def parse(reader: Tel.Reader^, indent: Int): value = codec.decoded(reader.atom().or(t""))
+      override def parse(reader: Tel.Reader^): value = codec.decoded(t"")
       override def absent()(using Tactic[Tel.Error]): value = codec.decoded(t"")
       override def parseAtom(text: Text)(using Tactic[Tel.Error]): value = codec.decoded(text)
 
@@ -3977,13 +4132,13 @@ object Tel extends Tel2, TelMutation, TelRevision:
   private[stratiform] object Parser:
     import scala.language.unsafeNulls
 
-    // The rim cast as a static helper (`TelReader.reveal`'s counterpart): a
+    // The rim cast as a static helper (`Tel.Reader.reveal`'s counterpart): a
     // fresh exclusive view of a parser reached through an erased reference,
     // sound by the pool's one-parser-per-thread construction guarantee.
     def reveal(parser: AnyRef): Parser^ = Universal.cast[Parser^](parser)
 
     // Checker-opaque rim variants of the four entry points that macro-staged
-    // parsers reach through a capture-erased `TelReader`: hosted on the
+    // parsers reach through a capture-erased `Tel.Reader`: hosted on the
     // companion (not the parser) so no exclusive `Parser.this` is in scope,
     // each re-asserts the pool's per-thread exclusivity via `reveal`. Public
     // because staged parsers are generated into user modules.
@@ -4802,9 +4957,9 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // Recoverable-error variants of `errorHere`/`errorAt`. They `raise` the error
     // (rather than `abort`) and continue with `continuation`, which realises the
-    // §19.5 `recoveryOf(reason)` strategy. Under the default `ThrowTactic` `raise`
+    // §19.5 `recoveryOf(reason)` strategy. Under the default `Tactic.Throw` `raise`
     // throws, so parsing stays fail-fast and identical to `errorHere`/`errorAt`;
-    // under a `validate`-installed `TrackTactic` the error accrues and parsing
+    // under a `validate`-installed `Tactic.Track` the error accrues and parsing
     // continues, so a document with several recoverable defects reports them all.
     // The continuation MUST advance the cursor past the offending input (or the
     // surrounding flow must), otherwise an enclosing scan loop would not progress.
@@ -7168,7 +7323,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
           directKeywordPacked = packed
           directEntryKeywordLazy = true
         else
-          directKeywordPacked = TelReader.KeywordOpaque
+          directKeywordPacked = Tel.Reader.KeywordOpaque
           directEntryKeywordLazy = false
           directEntryKeyword = if len == 0 then t"" else sliceText(startMark).tt
 
@@ -7218,7 +7373,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // ── Direct parsing rim ───────────────────────────────────────────────────
     //
-    // The token-level surface behind `TelReader`, letting a `Tel.Parsable`
+    // The token-level surface behind `Tel.Reader`, letting a `Tel.Parsable`
     // instance consume one compound entry at a time without materializing the
     // whole document's AST. The rim follows the AST parser's own recursive
     // structure: `directKeyword` plays the role of `parseChildren`'s dispatch
@@ -7251,7 +7406,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     var directKeywordLen:  Int = 0
 
     // The fast step's result — the keyword's packed cells, or
-    // `TelReader.KeywordOpaque` — and whether `directEntryKeyword` is stale,
+    // `Tel.Reader.KeywordOpaque` — and whether `directEntryKeyword` is stale,
     // its text pending lazy materialization from the fingerprint.
     var directKeywordPacked:    Long = 0L
     var directEntryKeywordLazy: Boolean = false
@@ -7440,7 +7595,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
       if value.exists then value else directKeywordSpan
 
     // The keyword most recently stepped to, as interned text — behind
-    // `TelReader.keywordText`, for staged parsers whose packed step reported
+    // `Tel.Reader.keywordText`, for staged parsers whose packed step reported
     // the keyword opaque (and for errors and the AST bridge). A fast-stepped
     // keyword materializes here, lazily, from its fingerprint.
     private[stratiform] update def directKeywordText: Text =
@@ -7452,14 +7607,14 @@ object Tel extends Tel2, TelMutation, TelRevision:
 
     // As `directKeyword`, but returning the keyword in packed form for staged
     // parsers that compare keywords against literal constants: the keyword's
-    // bytes 0–7, LSB-first (`TelReader.KeywordEnd` once the entry region
-    // ends, or `TelReader.KeywordOpaque` for a keyword that cannot pack —
+    // bytes 0–7, LSB-first (`Tel.Reader.KeywordEnd` once the entry region
+    // ends, or `Tel.Reader.KeywordOpaque` for a keyword that cannot pack —
     // empty, longer than eight cells, or carrying bytes outside printable
     // ASCII, whose packed form could alias a shorter keyword's or a
     // sentinel). An opaque keyword is still consumed: `directKeywordText`
     // identifies it for the caller's general dispatch.
     private[stratiform] update def directKeywordWord(indent: Int)(using Tactic[Tel.Error]): Long =
-      if !directKeywordAdvance(indent, textual = false) then TelReader.KeywordEnd
+      if !directKeywordAdvance(indent, textual = false) then Tel.Reader.KeywordEnd
       else directKeywordPacked
 
     // Consume the current entry in full — line remainder, source/literal
@@ -7967,7 +8122,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
     //
     // Aliased as `Tel.Position`. This is also the `Positionable` `Result` for
     // `tel.locate(pointer)`, so it
-    // extends zephyrine's `Format.Position` — `line`/`column` stay 1-based here
+    // extends zephyrine's `Parse.Format.Position` — `line`/`column` stay 1-based here
     // while the uniform, public `span` is 0-based (mirrors `Json.Ast.Position` /
     // `Yaml.Ast.Position`). `length` is the length in characters of the located
     // token (a compound's keyword), enabling precise LSP ranges.
@@ -7976,7 +8131,7 @@ object Tel extends Tel2, TelMutation, TelRevision:
         column:              Int,
         override val offset: Optional[Int] = Unset,
         override val length: Optional[Int] = Unset )
-    extends Format.Position derives Discernible:
+    extends Parse.Format.Position derives Discernible:
       def describe: Text = t"line $line, column $column"
 
       override def span: Span =

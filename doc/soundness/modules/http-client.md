@@ -176,7 +176,7 @@ import soundness.httpUrlSessional
 import socketBackends.javaBaseSockets
 
 val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil,
-    Spring[Data](Http.emptyBody()))
+    Stream.Source[Data](Http.emptyBody()))
 
 url"https://example.com".session: session ?=>
   session.fetch(request).status

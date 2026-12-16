@@ -1,0 +1,5 @@
+jiku 2 language
+
+@ 0 3 0 1857fdd4ea1b9dd30344905f14a0ccfe
++ `Parse.Error`는 범용 형식 파싱 오류입니다. 파싱 중인 `Parse.Format`, 파서가 위치해 있던
++ `Position`, 형식별 파서가 보고한 `Issue`를 담습니다.

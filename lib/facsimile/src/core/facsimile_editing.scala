@@ -76,23 +76,23 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
 
   // Replaces a page's content with the given operators: they are serialised to a fresh
   // content stream, and the page's `/Contents` is pointed at it.
-  def setContents(page: Page^, operators: List[Pdf.Operator])(using Tactic[Pdf.Error]): Unit =
+  def setContents(page: Pdf.Page^, operators: List[Pdf.Operator])(using Tactic[Pdf.Error]): Unit =
     val stream = pdf.allocate(pdf.newBody(Map(), ContentWriter.write(operators)))
 
     editPage(pdf, page): entries => entries.define(t"Contents", stream)
 
   // Sets a page's rotation.
-  def setRotation(page: Page^, rotation: Page.Rotation)(using Tactic[Pdf.Error]): Unit =
+  def setRotation(page: Pdf.Page^, rotation: Pdf.Page.Rotation)(using Tactic[Pdf.Error]): Unit =
     val degrees = rotation match
-      case Page.Rotation.None          => 0L
-      case Page.Rotation.Quarter       => 90L
-      case Page.Rotation.Half          => 180L
-      case Page.Rotation.ThreeQuarters => 270L
+      case Pdf.Page.Rotation.None          => 0L
+      case Pdf.Page.Rotation.Quarter       => 90L
+      case Pdf.Page.Rotation.Half          => 180L
+      case Pdf.Page.Rotation.ThreeQuarters => 270L
 
     editPage(pdf, page)(_.define(t"Rotate", Cos.Integral(degrees)))
 
   // Sets a page box (`/MediaBox`, `/CropBox`, …) to a rectangle in points.
-  def setBox(page: Page^, box: Text, rect: Pdf.Rect)(using Tactic[Pdf.Error]): Unit =
+  def setBox(page: Pdf.Page^, box: Text, rect: Pdf.Rect)(using Tactic[Pdf.Error]): Unit =
     val array =
       Cos.Sequence:
         List(rect.left, rect.bottom, rect.right, rect.top).map(_.value).map(number(_))
@@ -100,7 +100,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
     editPage(pdf, page)(_.define(box, array))
 
   // Sets an arbitrary entry in a page's dictionary.
-  def setPageEntry(page: Page^, key: Text, value: Cos)(using Tactic[Pdf.Error]): Unit =
+  def setPageEntry(page: Pdf.Page^, key: Text, value: Cos)(using Tactic[Pdf.Error]): Unit =
     editPage(pdf, page)(_.define(key, value))
 
   // Replaces the document information dictionary. The existing `/Info` object is edited if
@@ -132,7 +132,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
   // subset to `subset` if given — or declared by name as one of the standard fourteen fonts (or
   // as the reader's own, for another local provision), so the document never names a font its
   // reader cannot show.
-  def useFont(page: Page^, name: Text, font: Font in Print, subset: Optional[Text] = Unset)
+  def useFont(page: Pdf.Page^, name: Text, font: Font in Print, subset: Optional[Text] = Unset)
   ( using Tactic[Pdf.Error] )
   :   Unit =
 
@@ -164,7 +164,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
 
   // Registers a resource (a font, XObject, …) in a page's `/Resources` under a category and
   // name — the name content operators refer to, e.g. `/F1` for a font used by `Tf`.
-  def addResource(page: Page^, category: Text, name: Text, resource: Cos.Ref)
+  def addResource(page: Pdf.Page^, category: Text, name: Text, resource: Cos.Ref)
   ( using Tactic[Pdf.Error] )
   :   Unit =
 
@@ -183,14 +183,14 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
 
   // Sets a page's annotations from raw annotation dictionaries: each becomes an indirect
   // object, and the page's `/Annots` is set to the array of references.
-  def setAnnotations(page: Page^, annotations: List[Cos])(using Tactic[Pdf.Error]): Unit =
+  def setAnnotations(page: Pdf.Page^, annotations: List[Cos])(using Tactic[Pdf.Error]): Unit =
     val refs = annotations.map(pdf.allocate(_))
     editPage(pdf, page)(_.define(t"Annots", Cos.Sequence(refs)))
 
   // Adds a link annotation over a rectangle, targeting either a URI or an in-document
   // destination, appending it to the page's existing annotations.
   def addLink
-    ( page: Page^, rect: Pdf.Rect, uri: Optional[Text] = Unset,
+    ( page: Pdf.Page^, rect: Pdf.Rect, uri: Optional[Text] = Unset,
       destination: Optional[Pdf.Destination] = Unset )
   (using Tactic[Pdf.Error])
   :   Unit =
@@ -226,7 +226,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
   // Replaces the document outline (bookmarks). The tree is rebuilt as fresh objects with the
   // full `/First`/`/Last`/`/Next`/`/Prev`/`/Parent`/`/Count` linkage, and the catalog's
   // `/Outlines` is pointed at the new root.
-  def setBookmarks(bookmarks: List[Bookmark])(using Tactic[Pdf.Error]): Unit =
+  def setBookmarks(bookmarks: List[Pdf.Bookmark])(using Tactic[Pdf.Error]): Unit =
     val rootRef = pdf.allocate(Cos.Nil)
     val (first, last, total) = buildOutline(pdf, bookmarks, rootRef)
 
@@ -288,7 +288,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
   // Removes a page: unlinked from its parent's `/Kids`, `/Count` decremented, and its object
   // freed. Only single-level page trees are handled (the common case); a page nested deeper
   // is left in place.
-  def removePage(page: Page^)(using Tactic[Pdf.Error]): Unit =
+  def removePage(page: Pdf.Page^)(using Tactic[Pdf.Error]): Unit =
     page.number.let: pageNumber =>
       val parent = page.entries(t"Parent")
 
@@ -314,7 +314,7 @@ extension (pdf: (Pdf & Granting[Grant.Write])^)
             ()
 
 private def editPage
-  ( pdf: (Pdf & Granting[Grant.Write])^, page: Page^ )
+  ( pdf: (Pdf & Granting[Grant.Write])^, page: Pdf.Page^ )
   ( transform: Map[Text, Cos] => Map[Text, Cos] )
 (using Tactic[Pdf.Error])
 :   Unit =
@@ -332,7 +332,7 @@ def winAnsi(text: Text): Data = PdfEncoding.winAnsiEncode(text)
 // recursing into children — and returns the first and last child references and the total
 // descendant count (used for `/Count`).
 private def buildOutline
-  ( pdf: (Pdf & Granting[Grant.Write])^, items: List[Bookmark], parent: Cos.Ref )
+  ( pdf: (Pdf & Granting[Grant.Write])^, items: List[Pdf.Bookmark], parent: Cos.Ref )
 (using Tactic[Pdf.Error])
 :   (Optional[Cos.Ref], Optional[Cos.Ref], Int) =
 

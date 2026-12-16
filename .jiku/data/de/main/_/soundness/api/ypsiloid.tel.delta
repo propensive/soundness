@@ -1,0 +1,37 @@
+jiku 2 language
+
+@ 0 10 0 07719abe4f055010008b5c04db354da4
++           Die `Parse.Format.Position` eines YAML-Parsens, von jedem `Parse.Error` getragen und von
++           `locate` zurückgegeben. `line` und `column` sind einsbasiert, wie ein Editor sie
++           anzeigt; `span` ist der nullbasierte Bereich, den eine Diagnose hervorhebt. `describe`
++           rendert `line 2, column 10`.
++       entry #line   die einsbasierte Zeile
++       entry #column   die einsbasierte Spalte
++       entry #offset   der Zeichen-Offset vom Anfang der Quelle, sofern bekannt
++       entry #length   die Länge des Quelltextes des Knotens, sofern bekannt
++       entry #describe   die Position als Text: `line 2, column 10`
++       entry #span   die Position als nullbasierte `Span` von `length` Zeichen
++     entry .Issue   was ein Parsen als fehlerhaft finden kann, jeweils mit seiner Meldung
+
+@ 0 18 0 1142f8dcc1205a3117486d445bd3f001
++           Das `Parse.Format.Issue` eines YAML-Parsens: Das `issue` eines `Parse.Error` ist eines
++           davon, und `describe` liefert seine Meldung. Die Fälle decken die Dokumentstruktur ab
++           (ein fehlendes `---` zwischen Dokumenten, Inhalt nach `...`, eine falsch platzierte
++           oder fehlerhafte Direktive, ein wiederholtes `%YAML` oder eines ohne
++           `major.minor`-Version, `%TAG` ohne Handle und Präfix), Knoteneigenschaften (zwei Anker
++           oder zwei Tags an einem Knoten, ein Anker an einem Alias, ein nicht abgeschlossenes
++           Verbatim-Tag, `UndefinedTagHandle(handle)`, `UnknownAlias(name)`, ein reservierter
++           Indikator am Anfang eines Knotens), die Blockstruktur (ein Tabulator in der
++           Einrückung, ein Mapping, das auf der `---`-Zeile beginnt, eine Sequenz auf der Zeile
++           eines Schlüssels, ein Schlüssel ohne sein `:`, ein mehrzeiliger impliziter Schlüssel,
++           ein verketteter Wert auf einer Zeile, zu wenig eingerückte Fortsetzung), quotierte
++           Skalare (nicht abgeschlossene einfache oder doppelte Anführungszeichen, ein nicht
++           abgeschlossenes, ungültiges oder abgeschnittenes Escape, eine falsche Hexziffer,
++           nachfolgender Inhalt nach dem schließenden Anführungszeichen, eine Dokumentmarkierung
++           in einem mehrzeiligen Skalar), Flow-Collections (nicht abgeschlossenes `[` oder `{`,
++           ein leerer Eintrag, `,` oder die schließende Klammer erwartet, ein Schlüssel und sein
++           `:` auf verschiedenen Zeilen, zu wenig eingerückter Inhalt, eine Dokumentmarkierung im
++           Flow-Kontext), Blockskalare (ein ungültiger Header, ein Einrückungsindikator außerhalb
++           von 1–9 oder wiederholt, ein wiederholter Chomping-Indikator, zu weit eingerückte
++           führende Leerzeilen, ein Header-Kommentar ohne Leerraum davor) und einen Kommentar,
++           dem kein Leerraum vorangeht.

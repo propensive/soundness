@@ -12,7 +12,7 @@ frame
   code
       import codepages.utf8Codepage
 
-      def invite(guest: EmailAddress)(using courier: Courier, sender: Sender): courier.Result =
+      def invite(guest: EmailAddress)(using courier: Email.Courier, sender: Email.Sender): courier.Result =
         t"Pray come to the feast.".send(subject = t"A feast at the Capulets'", to = guest)
 frame
   label Many recipients
@@ -20,7 +20,7 @@ frame
   code
       import codepages.utf8Codepage
 
-      def invite(guests: List[EmailAddress])(using courier: Courier, sender: Sender)
+      def invite(guests: List[EmailAddress])(using courier: Email.Courier, sender: Email.Sender)
       :   courier.Result =
         t"Pray come to the feast.".send(subject = t"A feast at the Capulets'", to = guests)
 frame
@@ -29,7 +29,7 @@ frame
   code
       import codepages.utf8Codepage
 
-      def invite(guests: List[EmailAddress])(using courier: Courier, sender: Sender)
+      def invite(guests: List[EmailAddress])(using courier: Email.Courier, sender: Email.Sender)
       :   courier.Result =
         t"Pray come to the feast.".send
           ( subject = t"A feast at the Capulets'",

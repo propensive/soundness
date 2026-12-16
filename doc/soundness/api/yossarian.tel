@@ -44,14 +44,15 @@ detail
     is gone, so a test which must see all of a long output should make the `Pty` tall enough to
     hold it.
 
-    The library is one platform-neutral source set, `yossarian.core`. `Pty`, `Screen` and
-    `Style` are exported to the `soundness` umbrella; `Screen` and `Style` are declared in
-    `yossarian.internal`, where `Style` is an opaque type over a `Long`. The same `Screen`
-    buffer, with a different cell style, backs ultimatum's text user interfaces.
+    The library is one platform-neutral source set, `yossarian.core`. `Pty` and `Screen` are
+    exported to the `soundness` umbrella, and a cell's style is `Pty.Style`. `Screen` and the
+    style are declared in `yossarian.internal`, where the style is an opaque type over a
+    `Long`. The same `Screen` buffer, with a different cell style, backs ultimatum's text user
+    interfaces.
 
 refer yossarian.Pty
 refer yossarian.Screen
-refer yossarian.Style
+refer yossarian.Pty.Style
 
 entry .Pty   a terminal's state as an immutable value: its screen, cursor, modes and pending replies
   detail
@@ -114,7 +115,7 @@ entry .Pty   a terminal's state as an immutable value: its screen, cursor, modes
 
       Everything a program has set beyond the screen itself is in `#state`, a `Pty.State`.
   refer yossarian.Screen
-  refer yossarian.Style
+  refer yossarian.Pty.Style
   entry .apply   a blank terminal of the given width and height, with the default style
       `Pty(width, height)` makes a terminal whose every cell is a space in the default `Style`
       (white on black, both marked as the terminal's defaults), with the cursor at the top
@@ -200,7 +201,7 @@ entry .Pty   a terminal's state as an immutable value: its screen, cursor, modes
         Output read from a terminal arrives in chunks which may end partway through an escape
         sequence; `Pty#consume` keeps the unfinished part here and prefixes it to the next
         input, so the screen is the same however the output is divided.
-  entry #buffer   the screen: a `Screen[Style]` of graphemes, styles and hyperlinks, cell by cell
+  entry #buffer   the screen: a `Screen[Pty.Style]` of graphemes, styles and hyperlinks, cell by cell
       Read a cell with `char`, `grapheme`, `style` and `link`, each taking the column and then
       the row as `Ordinal`s, or the whole screen with `render`. The buffer is a mutable
       `Screen`, shared with this `Pty`: read it, but do not `set` or `scroll` it, or the `Pty`
@@ -254,9 +255,66 @@ entry .Pty   a terminal's state as an immutable value: its screen, cursor, modes
       controls are ignored. `ESC c` (`RIS`) resets the terminal to its initial state, so one
       `Pty` value may begin a fresh scenario.
 
+  entry .Style   a cell's appearance: eight attribute flags, two colors, and whether each color is the default
+    detail
+        `Pty.Style` is an opaque type over a `Long`, declared in `yossarian.internal` and
+        exported here, read with extension methods: `bold`, `faint`, `italic`, `underline`, `blink`,
+        `reverse`, `conceal` and `strike` are the flags, `foreground` and `background` the
+        colors as `Chroma`s, and `defaultForeground` and `defaultBackground` say whether each
+        color is the terminal's own default rather than one the output chose.
+
+        The distinction matters to a renderer. A fresh cell, and one written after `SGR 0`,
+        `SGR 39` or `SGR 49`, has the default colors: the `Chroma` is only what this emulator
+        shows for them (white on black), and a renderer drawing the screen in its own theme may
+        use its own. Any color the output sets explicitly clears the flag, even one equal to
+        the default chroma.
+
+        ```scala fuel
+        frame
+          label A fresh cell: both colours are the defaults
+          code
+              import soundness.*
+              import strategies.throwUnsafely
+
+              val esc = 0x1b.toChar
+              val style = Pty(10, 1).consume(t"A").buffer.style(Prim, Prim)
+              (style.defaultForeground, style.defaultBackground)   // (true, true)
+        frame
+          label SGR 31 sets a red foreground: only the background is still the default
+          code
+              import soundness.*
+              import strategies.throwUnsafely
+
+              val esc = 0x1b.toChar
+              val style = Pty(10, 1).consume(t"$esc[31mA").buffer.style(Prim, Prim)
+              (style.defaultForeground, style.defaultBackground)   // (false, true)
+              style.foreground                                     // Chroma(222, 56, 43)
+        frame
+          label SGR 39 restores the default foreground
+          code
+              import soundness.*
+              import strategies.throwUnsafely
+
+              val esc = 0x1b.toChar
+              val style = Pty(10, 1).consume(t"$esc[31m$esc[39mA").buffer.style(Prim, Prim)
+              (style.defaultForeground, style.defaultBackground)   // (true, true)
+        ##
+        ```
+
+        `SGR 30`–`37` and `40`–`47` choose from the sixteen-color palette, `90`–`97` and
+        `100`–`107` its bright half, `38;5;n` and `48;5;n` the 256-color palette (the sixteen,
+        a 6×6×6 cube and a 24-step gray ramp), and `38;2;r;g;b` and `48;2;r;g;b` any 24-bit
+        color. A style change affects the cells written afterwards, not those already on the
+        screen, as on a terminal.
+
+        A style inspects compactly as its flags (each name prefixed with `!` when off) and its two
+        colors, as `[Bo !F !I … DF DB … …]`.
+    refer yossarian.Pty
+    refer yossarian.Screen
+
 entry .Screen   a grid of cells, each a grapheme with a style and a hyperlink, readable cell by cell
   detail
-      A `Screen[styling]` is the buffer behind a `Pty` (as `Screen[Style]`) and behind
+      A `Screen[styling]` is the buffer behind a `Pty` (as `Screen[Pty.Style]`) and behind
       ultimatum's text user interfaces (with escapade's style words). `Screen` is declared in
       `yossarian.internal` and exported here. Each cell holds one grapheme cluster: an ASCII
       character, a combining sequence, an emoji, or the leading half of a wide character,
@@ -279,75 +337,17 @@ entry .Screen   a grid of cells, each a grapheme with a style and a hyperlink, r
       Unlike a `Pty`, a `Screen` is mutable: `set` and `scroll` change it in place, and `copy`
       makes an independent one.
   refer yossarian.Pty
-  refer yossarian.Style
-
-entry .Style   a cell's appearance: eight attribute flags, two colors, and whether each color is the default
-  detail
-      `Style` is an opaque type over a `Long`, declared in `yossarian.internal` and exported
-      here, read with extension methods: `bold`, `faint`, `italic`, `underline`, `blink`,
-      `reverse`, `conceal` and `strike` are the flags, `foreground` and `background` the
-      colors as `Chroma`s, and `defaultForeground` and `defaultBackground` say whether each
-      color is the terminal's own default rather than one the output chose.
-
-      The distinction matters to a renderer. A fresh cell, and one written after `SGR 0`,
-      `SGR 39` or `SGR 49`, has the default colors: the `Chroma` is only what this emulator
-      shows for them (white on black), and a renderer drawing the screen in its own theme may
-      use its own. Any color the output sets explicitly clears the flag, even one equal to
-      the default chroma.
-
-      ```scala fuel
-      frame
-        label A fresh cell: both colours are the defaults
-        code
-            import soundness.*
-            import strategies.throwUnsafely
-
-            val esc = 0x1b.toChar
-            val style = Pty(10, 1).consume(t"A").buffer.style(Prim, Prim)
-            (style.defaultForeground, style.defaultBackground)   // (true, true)
-      frame
-        label SGR 31 sets a red foreground: only the background is still the default
-        code
-            import soundness.*
-            import strategies.throwUnsafely
-
-            val esc = 0x1b.toChar
-            val style = Pty(10, 1).consume(t"$esc[31mA").buffer.style(Prim, Prim)
-            (style.defaultForeground, style.defaultBackground)   // (false, true)
-            style.foreground                                     // Chroma(222, 56, 43)
-      frame
-        label SGR 39 restores the default foreground
-        code
-            import soundness.*
-            import strategies.throwUnsafely
-
-            val esc = 0x1b.toChar
-            val style = Pty(10, 1).consume(t"$esc[31m$esc[39mA").buffer.style(Prim, Prim)
-            (style.defaultForeground, style.defaultBackground)   // (true, true)
-      ##
-      ```
-
-      `SGR 30`–`37` and `40`–`47` choose from the sixteen-color palette, `90`–`97` and
-      `100`–`107` its bright half, `38;5;n` and `48;5;n` the 256-color palette (the sixteen,
-      a 6×6×6 cube and a 24-step gray ramp), and `38;2;r;g;b` and `48;2;r;g;b` any 24-bit
-      color. A style change affects the cells written afterwards, not those already on the
-      screen, as on a terminal.
-
-      A style inspects compactly as its flags (each name prefixed with `!` when off) and its two
-      colors, as `[Bo !F !I … DF DB … …]`.
-  refer yossarian.Pty
-  refer yossarian.Screen
+  refer yossarian.Pty.Style
 
 entry .internal   the declarations of `Screen` and `Style`, and the extensions which read a style
   hidden
   detail
-      Not for direct use as a prefix: `Screen` and `Style` are exported from here to the
-      `yossarian` package, and the style extensions (`bold`, `foreground`, …) apply to any
-      `Style` without an import.
-  entry .Style   a cell's appearance, as an opaque `Long`; see `yossarian.Style`
+      Not for direct use as a prefix: `Screen` is exported from here to the `yossarian`
+      package and `Style` to `Pty`'s companion, and the style extensions (`bold`, `foreground`,
+      …) apply to any `Pty.Style` without an import.
+  entry .Style   a cell's appearance, as an opaque `Long`; see `yossarian.Pty.Style`
     detail
-        The opaque type `Style = Long`. Its page under the `yossarian` package has the full
-        account; its members, which encode and decode the bits, are here.
+        The opaque type `Style = Long`. Its page under `Pty` has the full account; its members, which encode and decode the bits, are here.
     entry .apply   the default style: white on black, with both colors marked as the defaults
     entry .Bits   reads and writes one 24-bit color field of a style
       detail
@@ -376,7 +376,7 @@ entry .internal   the declarations of `Screen` and `Style`, and the extensions w
     entry .apply   a blank screen of a width and height, with a given blank style, or the default `Style`
         `Screen(width, height, blank)` fills every cell with a space in the style `blank`, which
         is also the style a cell vacated by scrolling takes; it needs a `ClassTag` for the style
-        type. `Screen(width, height)` is the terminal emulator's screen, a `Screen[Style]`
+        type. `Screen(width, height)` is the terminal emulator's screen, a `Screen[Pty.Style]`
         blanked to the default `Style`.
     entry #width     the number of columns
     entry #capacity  the number of cells, width times height

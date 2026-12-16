@@ -1,0 +1,122 @@
+jiku 2 language
+
+@ 0 6 0 1f727263ac7a2bd30de4d28ed3c1b832
++     _Caduceus_ 用带类型的部分组成电子邮件——文本、HTML 或两者兼有的正文，内联内容和附件——并通过 `Email.Courier`（即投递服务，它是一个上下文值）发送。
++     MIME 结构由内容决定（文本加 HTML 为 `multipart/alternative`，带内联内容为 `multipart/related`，带附件为 `multipart/mixed`），地址是 urticose 的 `EmailAddress`，写成 `email"…"` 字面量时在代码编译时就被检查。
+
+@ 0 3 0 186bfbe6be58ac6e0f7852b7a656b2fd
++     任何 `Sendable` 的东西——`Text`、带有媒体类型的文档（例如 HTML 页面），或组合好的 `Email`——都用 `send` 发送，它接收主题和收件人，并要求作用域内有一个 `Email.Courier` 和一个 `Email.Sender`：
+
+% 8 7 0 055225db7833883d15da289f499e193d
+
+% 0 1 0 0a542794ff250848142365e4974178f7
+
+@ 0 4 0 0491553493881d961fecd3367ab9df8c
++     这个库有一个源集 `caduceus.core`：`Email`、`Email.Envelope`、`Email.Sender`、`Email.Courier`、类型类 `Sendable` 和 `Attachable`，以及扩展 `send`，全部导出到 `soundness` 伞包。
++     它不提供投递器：程序为自己使用的投递服务以 given 的形式提供一个。
+
+% 0 1 0 182be68f26ddaae91c6ae484b105b606
+
+@ 0 5 0 0f37065faf5f17ed0d5bf5198f08fe5e
++ entry .send   通过作用域内的 `Email.Courier`，把任何 `Sendable` 值作为电子邮件发送，带有主题和收件人
++     `value.send(subject, to, cc, bcc, replyTo)` 借助值的 `Sendable` 把它变成 `Email`，根据作用域内的 `Email.Sender` 和各个参数构建一个 `Email.Envelope`，再把两者交给作用域内的 `Email.Courier`。
++     `to`、`cc`、`bcc` 和 `replyTo` 中的每一个都接收单个 `EmailAddress` 或由它们组成的 `List`；除 `to` 之外，其余默认都为空。
+
+% 8 7 0 08815abf20859439055651348ce32792
+
+% 0 1 0 1337494b6fe7f2a91187dfdacb518c6a
+
+@ 0 2 0 159d9c5d1f7525f119edddd9a8ee0534
++     结果类型是投递器的 `Result`，失败由投递器负责报告：无法投递的投递器可以抛出 `Email.Courier.Error`。
+
+@ 0 5 0 173c7a96e3d2ceb70afbcb9e52cd38e1
++       `Email` 是一个由额外头部组成的映射加上一个 `Email.Message`，后者把一个 `Email.Content`（一个 `Email.Body` 和任意多个 `Email.Inline`）嵌套在一个附件列表中，每个附件是一个 `Asset`。
++       每一层都报告自己的 MIME 内容类型，它由该层所含的内容推导而来。
++       电子邮件是 `Documentary` 的，以 `Email.Envelope` 为元数据，因此投递器接收的是 `Document[Email]`。
+
+% 0 1 0 04e5f5a4860a091c10df6e4641b7055b
+
+@ 0 19 0 13c617a381e2e5fe1fcaa8a5b4d939b5
++         `Email.Content(body, inlines*)`。
++     entry #body   文本或 HTML 正文
++     entry #inlines   正文所引用的内联部分
++     entry #contentType   有内联内容时为 `multipart/related`，否则为正文的类型
++   entry .Message   电子邮件的内容，连同其附件
++     entry #content   正文及其内联部分
++     entry #attachments   附加的文件，按顺序
++     entry #contentType   有附件时为 `multipart/mixed`，否则为内容的类型
++   entry #headers   额外的头部，按名称
++   entry #message   正文、内联内容和附件
++   entry #Self   文档类型，即 `Email` 本身
++   entry #Metadata   电子邮件文档的元数据：一个 `Email.Envelope`
++   entry #html   正文的 HTML 版本；如果没有则为 `Unset`
++   entry #text   正文的文本版本；如果没有则为 `Unset`
++   entry #inlines   内容的内联部分
++   entry #attachments   附加的文件，按附加的顺序
++   entry #attach   在末尾添加了一个附件的电子邮件
++       接收任何 `Attachable` 值：一个 `Asset`，或任何具有名称、媒体类型和字节流的东西。
++       电子邮件是不可变的，因此 `attach` 返回一封新的电子邮件。
+
+@ 0 1 0 1363c756358eb6401649ab0fe85678a0
++   entry .Courier   电子邮件的投递服务，作为上下文值选定
+
+% 1 1 0 0592da70460a6ea40ef304542349d156
+
+@ 0 3 0 0119c23e2cf4c53c01c3d62cf5211f85
++         `Email.Courier` 发送一个 `Document[Email]`——电子邮件及其 `Email.Envelope`——并返回一个由它自己选择的 `Result`。
++         库中没有提供投递器；投递服务只需实现这一个方法即可接入：
+
+% 2 2 0 177ae985143eaced09c361d80643505f
+
+@ 0 1 0 1ab775028c7114f305edbd4cd41304dd
++         class DryRunCourier() extends Courier:
+
+% 0 1 0 0618dc16b05a84421b6d0431ac16a111
+
+% 0 1 0 11551d8e5bc712291ae73c1dbc04effa
+
+% 0 1 0 1bb760f431a02a36121a455e89612c32
+
+% 1 1 0 0c23a731d44f230e1c3d5a7613e2d697
+
+@ 0 3 0 18e4b375e996835814ab54e5bd400e14
++         投递器是一种能力：它由其他能力（一个 HTTP 客户端、一个 `Tactic`）构建，并保留它们。
++     entry .Error   投递器无法投递电子邮件时抛出
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 7 0 1e3dcfe4f111f4e20a0f23eb62780f80
++           错误 `↯/s.107.1`：_unable to send email from `from` to `to` with subject `subject`_。
++           它由投递器抛出，用于无法连接到其服务或无法读取响应的情况。
++           它指明一个收件人，例如信封的 `to` 中的第一个。
++       entry #from   发件人的地址
++       entry #to   第一个主要收件人的地址
++       entry #subject   电子邮件的主题
++     entry #send   投递一封电子邮件及其信封，返回投递器的 `Result`
+
+@ 0 1 0 19f34625fb332d4f144f2205951b5731
++   entry .Envelope   电子邮件的发件人、收件人和主题：投递器在消息之外所需的东西
+
+% 1 1 0 0160ac0271d5034803f9aa0bcbc9843a
+
+@ 0 12 0 13d9bfceb6d0e657075af26c538b6401
++         `Document[Email]` 的元数据：发件人，`to`、`cc`、`bcc` 和 `replyTo` 收件人，以及主题。
++         `send` 根据它的参数和作用域内的 `Email.Sender` 构建它；`Email.Courier` 从文档的 `metadata` 中读取它。
++     entry .many   单个值或由它们组成的列表，统一为列表
++         `Email.Envelope.many(address)` 为 `List(address)`，`Email.Envelope.many(addresses)` 就是该列表本身。
++         `send` 正是借此让每个收件人字段接受两种形式之一。
++     entry #from   发件人的地址
++     entry #to   主要收件人
++     entry #cc   抄送的收件人
++     entry #bcc   密送的收件人，不对其他人显示
++     entry #replyTo   回复应发往的地址，如果不是发件人的话
++     entry #subject   主题行
+
+@ 0 1 0 1d74a4581100490a001487f7a66b8c2e
++   entry .Sender   发送电子邮件所用的地址，作为上下文值
+
+% 1 1 0 0d70f3da7a9a07ae12febe3ad8292da4
+
+@ 0 4 0 0ebf9f23126ea0490c66bced6fbcc037
++         `given Email.Sender = Email.Sender(email"noreply@example.com")`：`send` 从作用域内的 `Email.Sender` 取得信封的 `from` 地址，因此它只需为一个程序或一个作用域选定一次，而不必在每次发送时重复。
++     entry #email   发件人的地址

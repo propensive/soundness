@@ -58,6 +58,31 @@ import zephyrine.*
 // `Method`, `Metadata` — don't crowd the top-level namespace, mirroring how
 // `telekinesis` groups its types under `Http` and under `Http2`.
 object Grpc:
+  // A scoped gRPC channel over `Http2.EndpointSessional`: the HTTP/2
+  // connection is opened and its handshake completed, the channel is lent to the lambda,
+  // and the connection (with its reader/writer daemons) is torn down when the scope ends —
+  // unlike `Grpc.Channel.apply`, whose connection is held open by a parked daemon until the
+  // enclosing `supervise` scope ends. A named instance class rather than an anonymous
+  // given: an anonymous subclass would freshen the capability types in its inferred
+  // `Result` member.
+  class Sessional[endpoint: {Connectable, Showable}]
+    ( using monitor:     Monitor,
+            probate:     Probate,
+            asyncError:  Tactic[Async.Error],
+            socketError: Tactic[Socket.Error],
+            loggable:    (Socket.Event is Loggable)^ )
+  extends aperture.Sessional:
+    type Self = Grpc.Endpoint[endpoint]
+
+    // A fresh capability (`^`, not `^{caps.any}`): each `session` call's handle is its own
+    // existential, so returning it (or anything capturing it) from the block is a level
+    // violation the capture checker rejects.
+    type Result = Grpc.Channel^
+
+    def session[result](target: Self)(lambda: (session: Result) ?=> result): result =
+      target.endpoint.session: connection ?=>
+        lambda(using new Grpc.Channel(connection, target.endpoint.authority, target.defaults))
+
   object Status:
     given communicable: Status is Communicable = status => m"${status.identifier}"
 
@@ -97,9 +122,9 @@ object Grpc:
           asyncError:  Tactic[Async.Error],
           socketError: Tactic[Socket.Error],
           loggable:    (Socket.Event is Loggable)^ )
-    =>  ( GrpcSessional[endpoint]^{monitor, asyncError, socketError, loggable, caps.any} ) =
+    =>  ( Sessional[endpoint]^{monitor, asyncError, socketError, loggable, caps.any} ) =
 
-      GrpcSessional()
+      Sessional()
 
   // A gRPC endpoint: the target of a scoped channel, `Grpc.Endpoint(endpoint).session:
   // channel ?=> …`, whose underlying HTTP/2 connection lives exactly as long as the
@@ -162,7 +187,7 @@ object Grpc:
           Http.Header(t"te", t"trailers") ::
           metadataHeaders
 
-      val body: Spring[Data] = new Spring[Data]:
+      val body: Stream.Source[Data] = new Stream.Source[Data]:
         def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
           Stream(Framing.encode(message))
 

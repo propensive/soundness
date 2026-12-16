@@ -40,8 +40,7 @@ import scala.caps
 export
   scintillate
   . { Acceptable, basicAuth, cookie, Frontend, Httpd, NoCache, NotFound, Reactor,
-      Redirect, request, RequestServable, Responder, SocketServer, Unfulfilled,
-      WebserverErrorPage }
+      Redirect, request, RequestServable, Responder, SocketServer, Unfulfilled }
 
 package frontends:
   export scintillate.frontends.{threadPerConnectionFrontend, reactiveFrontend}
@@ -54,7 +53,7 @@ package httpServers:
         monitor: parasite.Monitor,
         probate: parasite.Probate )
   =>  ( loggable:  scintillate.Httpd.Event is anticipation.Loggable,
-        errorPage: scintillate.WebserverErrorPage )
+        errorPage: scintillate.Httpd.ErrorPage )
   =>  ( (scintillate.httpServers.HttpdFor[port])^{tactic, monitor, caps.any} ) =
     Universal.cast[scintillate.httpServers.HttpdFor[port]]:
       // One erasing cast at the forwarding boundary (the wisteria `fieldInstance` pattern):
@@ -67,7 +66,7 @@ package httpServers:
         monitor: parasite.Monitor,
         probate: parasite.Probate )
   =>  ( loggable:  scintillate.Httpd.Event is anticipation.Loggable,
-        errorPage: scintillate.WebserverErrorPage )
+        errorPage: scintillate.Httpd.ErrorPage )
   =>  ( (scintillate.httpServers.HttpdFor[port])^{tactic, monitor, caps.any} ) =
     Universal.cast[scintillate.httpServers.HttpdFor[port]]:
       scintillate.httpServers.jdkHttpserverPublic[port]
@@ -77,7 +76,7 @@ package httpServers:
         monitor: parasite.Monitor,
         probate: parasite.Probate )
   =>  ( loggable:  scintillate.Httpd.Event is anticipation.Loggable,
-        errorPage: scintillate.WebserverErrorPage )
+        errorPage: scintillate.Httpd.ErrorPage )
   =>  ( (scintillate.httpServers.HttpdFor[port])^{tactic, monitor, caps.any} ) =
     Universal.cast[scintillate.httpServers.HttpdFor[port]]:
       scintillate.httpServers.soundnessHttpd[port]
@@ -87,7 +86,7 @@ package httpServers:
         monitor: parasite.Monitor,
         probate: parasite.Probate )
   =>  ( loggable:  scintillate.Httpd.Event is anticipation.Loggable,
-        errorPage: scintillate.WebserverErrorPage )
+        errorPage: scintillate.Httpd.ErrorPage )
   =>  ( (scintillate.httpServers.HttpdFor[port])^{tactic, monitor, caps.any} ) =
     Universal.cast[scintillate.httpServers.HttpdFor[port]]:
       scintillate.httpServers.soundnessHttpdPublic[port]

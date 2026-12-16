@@ -15,7 +15,7 @@ frame
       def watch(): Unit = cli:
         execute:
           trap:
-            case signal => SignalResponse.Accept
+            case signal => Signal.Response.Accept
 
           Exit.Ok
 frame
@@ -30,9 +30,9 @@ frame
           trap:
             case Signal(Interrupt.Winch, columns, rows, _) =>
               Out.println(t"now ${columns.or(0)}×${rows.or(0)}")
-              SignalResponse.Accept
+              Signal.Response.Accept
 
-            case signal => SignalResponse.Accept
+            case signal => Signal.Response.Accept
 
           Exit.Ok
 ##

@@ -64,7 +64,7 @@ object Http2Serve:
   private def runStreams
     ( connection: Http2.ServerConnection^, handler0: AnyRef, port: Int, secure: Boolean )
     ( using Monitor, Probate, (Httpd.Event is Loggable)^ )
-    ( using errorPage: WebserverErrorPage )
+    ( using errorPage: Httpd.ErrorPage )
   :   Unit =
 
     val connectionRef: AnyRef = Universal.cast[AnyRef](connection)
@@ -87,8 +87,8 @@ object Http2Serve:
           val entries = stream0.headers.await()
 
           // The request body streams the stream's inbound DATA frames, per the
-          // `Spring` re-lending contract.
-          val body: Spring[Data]^ = new Spring[Data]:
+          // `Stream.Source` re-lending contract.
+          val body: Stream.Source[Data]^ = new Stream.Source[Data]:
             def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
               zephyrine.Stream(stream0.body.stream.records)
 
@@ -172,7 +172,7 @@ object Http2Serve:
       out:     ji.OutputStream,
       port:    Int,
       secure:  Boolean = true )
-    ( using Monitor, Tactic[Async.Error], (Httpd.Event is Loggable)^, WebserverErrorPage )
+    ( using Monitor, Tactic[Async.Error], (Httpd.Event is Loggable)^, Httpd.ErrorPage )
   :   Unit =
 
     val connection = open(in, out)
@@ -188,7 +188,7 @@ object Http2Serve:
   // `AnyRef => Unit` rim (a session-scope function value re-hides otherwise).
   def serveSession
     ( scope0: AnyRef, in: ji.InputStream, out: ji.OutputStream, port: Int, secure: Boolean = true )
-    ( using Monitor, Tactic[Async.Error], (Httpd.Event is Loggable)^, WebserverErrorPage )
+    ( using Monitor, Tactic[Async.Error], (Httpd.Event is Loggable)^, Httpd.ErrorPage )
   :   Unit =
 
     val connection = open(in, out)

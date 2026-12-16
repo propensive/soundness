@@ -671,7 +671,7 @@ entry .Launcher   the launcher-to-daemon protocol: the `ethereal-launcher` TEL s
       entry #deadline   the milliseconds a Windows close, logoff or shutdown allows
     entry .SignalAck   whether the invocation accepted the signal last sent
       detail
-          `accept` is true when a trap answered `SignalResponse.Accept`; false — a trap which
+          `accept` is true when a trap answered `Signal.Response.Accept`; false — a trap which
           rejected or deferred it, no trap, or a trap too slow to answer — lets the launcher
           fall back to the operating system's default for the signal.
       entry #accept   whether the invocation accepted the signal

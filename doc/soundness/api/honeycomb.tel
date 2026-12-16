@@ -342,7 +342,7 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
         exactly where an `<li>` is.
     entry #apply   the element with the given children, its topic becoming their labels
   entry .name   the format's name, `HTML`, as `Parse.Error` reports it
-      `Html` is a `zephyrine.Format`, so a parse failure reads _the HTML was not valid at
+      `Html` is a `zephyrine.Parse.Format`, so a parse failure reads _the HTML was not valid at
       line 1, column 23 because the content ended while the tag `<ul>` was left open_.
   entry .text   converts a `Text` to an `Html of "#text"`, wherever text content is admitted
       The `Conversion` which lets `P(t"Hello")` and `h"<p>$name</p>"` take a `Text` where a
@@ -369,7 +369,7 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
       of text or of renderable values is a list of HTML where one is expected.
   entry .Issue   what the parser found wrong: the reason inside a `Parse.Error` from HTML
     detail
-        An enum of `zephyrine.Format.Issue`s, each with a `describe` message, carried in the
+        An enum of `zephyrine.Parse.Format.Issue`s, each with a `describe` message, carried in the
         `Parse.Error(Html, position, issue)` a strict read raises, with an `Html.Position`.
         The cases: `BadInsertion` (_a value cannot be inserted into HTML at this point_, an
         `h"…"` substitution in a position no value fits); `ExpectedMore` (_the content ended
@@ -406,7 +406,7 @@ entry .Html   an HTML value: one node or a sequence of nodes, typed by tag, cont
     entry #describe   the issue as a `Message`
   entry .Position   where in the source the parser was: line and column, with an offset and length
     detail
-        The `zephyrine.Format.Position` of an HTML parse: `line` and `column` are `Ordinal`s
+        The `zephyrine.Parse.Format.Position` of an HTML parse: `line` and `column` are `Ordinal`s
         (so `line.n1` is the 1-based number), and `offset` and `length` — present on an error
         with a known extent, and on every position `document.locate` returns — count chars
         from the start of the source. Lines and columns count code points, so a non-ASCII

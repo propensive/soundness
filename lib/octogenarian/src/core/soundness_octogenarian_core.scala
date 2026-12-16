@@ -34,5 +34,4 @@ package soundness
 
 export
   octogenarian
-  . { Commit, FastForward, Git, NoteRef, Notes, ReflogEntry,
-      ResetMode, SshUrl, target, namespace, content }
+  . { Git, NoteRef, Notes, SshUrl, target, namespace, content }

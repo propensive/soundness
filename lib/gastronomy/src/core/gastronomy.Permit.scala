@@ -37,7 +37,7 @@ import scala.caps
 
 // Capability evidence that a `concession` (a weak algorithm, key length or mode)
 // is permitted. Following NIST SP 800-131A's apply-vs-process distinction:
-// `ProcessingPermit` allows *processing already-protected* data (decrypt/verify),
+// `Permit.Processing` allows *processing already-protected* data (decrypt/verify),
 // while `Permit` (a subtype) additionally allows *applying new protection*
 // (encrypt/sign/hash). Both are erased — purely compile-time gates with no runtime
 // cost. Bring them into scope with a `cryptoPermits.permit…Crypto` import. Defined here in
@@ -46,16 +46,18 @@ import scala.caps
 
 // The messages are on the traits, where a failed search reads them, and name the concession
 // which is missing as well as the permits which grant one.
-object ProcessingPermit:
-  // [erased-evidence] erased crypto permit given
-  erased given acceptable: ProcessingPermit[Concession.Acceptable] = caps.unsafe.unsafeErasedValue
-
-@implicitNotFound("this operation uses an algorithm whose status is \"legacy use\" or worse, "+
-    "and needs a permit for ${concession}; import one (e.g. `cryptoPermits.permitLegacyCrypto` "+
-    "to process existing data, or `cryptoPermits.permitDisallowedCrypto`) to allow it")
-trait ProcessingPermit[concession]
-
 object Permit:
+  object Processing:
+    // [erased-evidence] erased crypto permit given
+    erased given acceptable: Permit.Processing[Concession.Acceptable] =
+      caps.unsafe.unsafeErasedValue
+
+  @implicitNotFound("this operation uses an algorithm whose status is \"legacy use\" or worse, "+
+      "and needs a permit for ${concession}; import one (e.g. "+
+      "`cryptoPermits.permitLegacyCrypto` to process existing data, or "+
+      "`cryptoPermits.permitDisallowedCrypto`) to allow it")
+  trait Processing[concession]
+
   // `Acceptable` crypto needs no permission, so this permit is always available.
   // [erased-evidence] erased crypto permit given
   erased given acceptable: Permit[Concession.Acceptable] = caps.unsafe.unsafeErasedValue
@@ -65,4 +67,4 @@ object Permit:
     "permit (`cryptoPermits.permitNonCryptographicHashes` for CRC-32/CRC-64/Adler-32, or "+
     "`cryptoPermits.permitUnauthenticatedCrypto`, `cryptoPermits.permitDeprecatedCrypto` or "+
     "`cryptoPermits.permitDisallowedCrypto`) to allow it")
-trait Permit[concession] extends ProcessingPermit[concession]
+trait Permit[concession] extends Permit.Processing[concession]

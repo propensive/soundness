@@ -41,6 +41,8 @@ import rudiments.*
 import spectacular.*
 import symbolism.*
 
+import phoenicia.Face.{Slant, Stretch, Variation}
+
 // The CSS generic family keywords, which `font-family` takes unquoted; any other name is quoted.
 private val genericFamilies: List[Text] =
   List

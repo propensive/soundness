@@ -37,12 +37,30 @@ import java.nio as jn, jn.charset as jnc
 import scala.jdk.CollectionConverters.SetHasAsScala
 
 import anticipation.*
+import beneficence.*
 import fulminate.*
 import rudiments.*
 import vacuous.*
 import murmuration.to
 
 object Encoding:
+  // What a `Codepage` does with a character its encoding cannot represent: the encoding
+  // counterpart of `TextSanitizer`. The default, in the companion, substitutes the encoding's own
+  // replacement silently; `encodingSanitizers.strictEncodingSanitizer` raises `Codepage.Error`.
+  object Sanitizer:
+    given substitute: Encoding.Sanitizer:
+      override def substitutes: Boolean = true
+      def unmappable(char: Char, encoding: Encoding): Unit = ()
+
+  trait Sanitizer extends Findable:
+    // Whether unmappable characters are replaced without `unmappable` being told of them, which
+    // lets a `Codepage` leave the replacement to the JDK's encoder.
+    def substitutes: Boolean = false
+
+    // Called for each character which cannot be encoded; if it returns, the encoding's
+    // replacement is written in the character's place.
+    def unmappable(char: Char, encoding: Encoding): Unit
+
   given textualizable: Encoding is Textualizable = _.name
   given communicable: Encoding is Communicable = encoding => Message(encoding.name)
 

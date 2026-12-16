@@ -43,7 +43,7 @@ import vacuous.*
 object Interaction:
   // Both widgets render through a `Board`: positioning is `move`/`put`, width
   // comes from `surface.width`, and the surface decides whether those map to
-  // relative motion at the prompt (a standalone `InlineBoard`) or absolute
+  // relative motion at the prompt (a standalone `Board.Inline`) or absolute
   // placement within a panel (an `Extent`). The surface is summoned from scope,
   // so a panel's `Extent` is used automatically when a widget runs inside one.
   // `new`-instance form (not a colon-body given): the synthesized given class does not admit

@@ -341,7 +341,7 @@ object internal:
   transparent inline def binding[collection, element, result]
     ( inline source:       collection,
       inline vectorizable: Vectorizable.For[collection, element],
-      inline backend:      SimdBackend )
+      inline backend:      Simd.Backend )
     ( inline body: Scope ?=> Lane[element] => result )
   :   Any =
 

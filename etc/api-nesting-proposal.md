@@ -40,7 +40,7 @@ does not split at all — it becomes a namespace for its own satellites.
   specification.
 - **R3 KEEP, NO NAMESPACE**: established compounds and sentence-like names with no
   satellites: `LineSeparation`, the filesystemOptions markers
-  (`CreateNonexistentParents`, `DeleteRecursively`, …), `InitializationVector`,
+  (`CreateParents`, `DeleteRecursively`, …), `InitializationVector`,
   `BloomFilter`, `LruCache`, `SshUrl`, `SourceCode`, `ProgrammingLanguage`, compass
   points, nomenclature's `Must*` constraint sentences.
 - **R4 SEMANTIC JOINT**: the joint may sit below the first word, producing two-level
@@ -738,3 +738,165 @@ Either general vocabulary or a library's principal type: `Data`, `Builder`, `Cac
 `Job`, `Credential`, `Catalog`, `Message`, `Session`, `Stream`, `Task`, `Promise`, `Path`,
 `Root`, `Query`, `Record`, `Url`, `Origin`, `Range`, `Span`, `Theme`, `Point`, `Segment`,
 `Series`, `Scale`, `Table`, `Sheet`, `Watch`, `Volume`, `Variant`.
+
+## Tenth-pass review (2026-12-14)
+
+A rescan of the main sources: 2,144 top-level type and object names, 729 of them compound, of
+which 1,867 type-level names are exported into `package soundness` (2,008 at the ninth pass) and
+421 of those are compound. Fifteen compound exports arrived since the inventory was last
+regenerated; ten keep their compounds as specification or proper names (`AesCbcHmac`,
+`AesKeyWrap`, `RsaOaep`, `RsaPss`, `WebAuthn`, `KeyDerivation`, `PerfectHash`,
+`TypographicPoint`, `MustNotBeReserved`, `ByteOrder`), and five are candidates below.
+
+### Compound names to nest (R1), owner in the same component
+
+| current | proposed |
+|---|---|
+| `KotlinDialect`, `KotlinFacade`, `KotlinInvoke` | `Kotlin.Dialect`, `Kotlin.Facade`, `Kotlin.Invoke` (as `CHeader.Dialect`) |
+| `TypescriptDialect`, `WitDialect`, `WebIdlDialect` | `Typescript.Dialect`, `Wit.Dialect`, `WebIdl.Dialect` |
+| `JsInvoke`, `WasmInvoke` | `Js.Invoke`, `Wasm.Invoke` |
+| `Http2Machine`, `FrameReader` | `Http2.Machine`, `Http2.FrameReader` |
+| `PcmFlag`, `RamFlag` | `Pcm.Flag`, `Ram.Flag` |
+| `SignalResponse` | `Signal.Response` |
+| `TerminalBoard`, `InlineBoard` | `Board.Terminal`, `Board.Inline` |
+| `WritingBuilder`, `AsciiBuilder` | `Writing.Builder`, `Ascii.Builder` |
+| `Ipv4Subnet`, `Ipv6Subnet` | `Ipv4.Subnet`, `Ipv6.Subnet` |
+| `LinkEvent` | `Link.Event` |
+| `TelReader` | `Tel.Reader` |
+| `PlaceholderKind` | `Placeholder.Kind` |
+| `ProcessingPermit` | `Permit.Processing` |
+| `UniformDistribution`, `PolarGaussian` | `Distribution.Uniform`, `Gaussian.Polar` |
+| `ReflogEntry`, `FastForward`, `ResetMode` | `Git.ReflogEntry`, `Git.FastForward`, `Git.Reset.Mode` |
+| `CellRef` | `Sheet.Cell` |
+| `PropertyDef` | `Css.Property` |
+| `WebserverErrorPage` | `Httpd.ErrorPage` |
+| `NumberMode` | `Json.NumberMode` |
+| `ChannelLayout` | `Audio.ChannelLayout` |
+| `StressSearch` | `Stress.Search` |
+| `EncodingSanitizer` | `Encoding.Sanitizer` |
+| `TemperatureScale` | `Temperature.Scale` |
+| `LspSessional`, `GrpcSessional`, `WsSessional` | `Lsp.Sessional`, `Grpc.Sessional`, `Websocket.Sessional` |
+
+Not nested but unexported: `PixelOpaque`, `Rgb12Opaque`, `Rgb32Opaque`, holders of opaque
+types. Wanting a ruling: the `*Supervisor` family under `Supervisor`, and
+`DecodableManifest`/`EncodableManifest` under `Manifest`. A synonym: aviation's `Endianness` is
+the order of a date's fields, not of bytes (zephyrine's `ByteOrder`), and wants `Date.*`.
+Still R6: `CanvasHandle`, `CliEvent`, `TarBuilder`, `DnsLabel`, `OciImage`, `OciConfiguration`,
+`NativeInvoke`, `PanamaInvoke`, `ForeignBuffer`, `ForeignLibrary`.
+
+### R8 candidates
+
+Strong: probably's re-exported `Min`, `Mean`, `Max`, `Cadential`, `Temporal` (as
+`Arithmetic`); galilei's `C`, `D` → `Drive.*`; facsimile's `Annotation`, `Bookmark`, `Page`,
+`Print` → `Pdf.*`; yossarian's `Screen`, `Style` → `Pty.*`; telekinesis's `Huffman` →
+`Hpack.Huffman`; savagery's `Circle`, `Stop`, `Sweep`, `Stroke` → `Svg.*`; ultimatum's `Form`,
+`Focus`, `Fixture`, `Extent` and their satellites → `Tui.*`; octogenarian's `Commit` →
+`Git.Commit`; anthology's `Edge` → `Toolchain.Edge`; gesticulate's `Certain`, `Likely`,
+`Plausible` → `Detection.*`; aviation's `Frequency` → `Recurrence.Frequency`; harlequin's
+`Depth`, `Accent`, `Highlight` → `SourceCode.*`; stenography's `Imports`, `Bindings`,
+`Designator` → `Syntax.*`; gossamer's `Ltr`, `Rtl` → `Bidi.*`.
+
+Wanting a ruling: gastronomy `Provider`; coaxial `Control`; zephyrine `Format`, `Datum`,
+`Records`, `Credit`, `Spring`; exoskeleton `Status`, `Setting`, `Help`, `Install`, `Shell`,
+`Switch`; vivisection `Namer`, `Evaluator`, `Purview`; caduceus `Courier`, `Envelope`, `Sender`;
+tasseomancy `Ruler`, `Samples`, `Weighted`, `Noted`; phoenicia `Weight`, `Slant`, `Stretch`;
+ambience `Property`, `Variable`; graffiti's page archetypes; and the ninth pass's list.
+
+### Unexported but public
+
+punctuation's 29 Markdown parser builders (`punctuation.BlockBuilder.scala`) are public in
+`package punctuation`, and want `private[punctuation]`.
+
+### Rulings (2026-12-14)
+
+Kept top-level: hieroglyph's control characters (`Cr`, `Lf`, `Esc`, …), cataclysm's unit values
+and their `Css*` unit types, and xenophile's `Interface`, `Prototype`, `Dialect`, `Facade`.
+
+### Applied (branch `api/tenth-pass`)
+
+Every R1 row above, with `ReflogEntry` as `Git.Reflog.Entry` and octogenarian's `Commit` as
+`Git.Commit`; the three `*Opaque` holders unexported; aviation's `Endianness` as
+`Date.Endianness`. xenophile's rows overturn two earlier blocks. `Kotlin.Facade` shadows the
+`Facade` trait inside `object Kotlin`, which therefore writes `xenophile.Facade` throughout. And
+`Kotlin.Invoke`, `Js.Invoke` and `Wasm.Invoke` are named in `Emission` by their binary names
+(`"xenophile.Wasm$Invoke"`), since the loader appends `$` and calls `Class.forName`. Both
+families were ruled to nest as well:
+
+- the `*Supervisor` family is now `Supervisor.Platform`, `.Virtual`, `.Adaptive`, `.Pooled`,
+  `.Pooling`, `.Stack` and `.Javascript`. The JVM and Scala Native each define `Virtual`,
+  `Adaptive` and `Pooled`, so each platform's sources declare a `PlatformSupervisors` trait,
+  which `object Supervisor` mixes in. Holding capabilities makes `object Supervisor` a capability
+  itself, so a `uses` clause names it. `ThreadSupervisor`, the base, is unchanged: as
+  `Supervisor.Thread` it would shadow `java.lang.Thread` in the companion.
+- `EncodableManifest` and `DecodableManifest` are now `Manifest.Encodable` and
+  `Manifest.Decodable`.
+
+Of the strong R8 rows:
+
+- probably's five re-exports dropped;
+- `Drive.C`, `Drive.D`;
+- `Pdf.Annotation`, `Pdf.Bookmark`, `Pdf.Page`;
+- `Hpack.Huffman`;
+- `Svg.Circle`, `Svg.Stop`;
+- `Toolchain.Edge`;
+- `Rrule.Frequency`, not `Recurrence.Frequency`: the `FREQ` belongs to an iCalendar rule, and
+  `Recurrence` is ISO 8601's repeating interval;
+- `Highlight.Depth` and `SourceCode.Accent`;
+- `Syntax.Designator`, `Syntax.Imports`, `Syntax.Bindings`;
+- in `Tui`: `Form`, `Focus`, `Fixture`, `ScrollFixture`, `Extent`, `FlowExtent`, `BorderStyle`,
+  `EditorField`, `MenuField`.
+
+Kept at the top level by ruling:
+
+- gesticulate's `Plausible`, `Likely` and `Certain`, which read better bare in detector types
+  such as `Media["image/png", Likely]`. They were nested as `Detection.*` and then restored.
+- gossamer's `Ltr` and `Rtl`.
+- hieroglyph's control characters.
+- cataclysm's units.
+- xenophile's single-word core names.
+
+Then, on a second look at the remaining rows:
+
+- savagery's `Sweep` as `Stroke.Sweep`, the direction of an arc;
+- ultimatum's `GaugePalette` as `Gaugeable.Palette`, beside `Gaugeable.Glyphs`;
+- yossarian's `Style` as `Pty.Style`.
+
+### Rulings (2026-12-16) and what they applied
+
+- contingency's tactics live in `Tactic`: `Tactic.Throw`, `.Unchecked`, `.Either`,
+  `.Optional`, `.Attempt`, `.Amalgamate`, `.Venture`, `.Track`, `.Halt`, and `FatalTactic` as
+  `Tactic.Fatal`. parasite's `AsyncTactic` is in another component (R6) and stays.
+- exoskeleton keeps `Switch`, `Status` and `Setting` at the top level; `Manual` is
+  `Manpages.Manual` and `Screenshot` is `Pane.Screenshot`.
+- caduceus's `Courier`, `Envelope` and `Sender` are `Email.*`.
+- tasseomancy's `Ruler` is no longer exported; the series modifiers stay.
+- phoenicia's `Weight`, `Slant`, `Stretch` and `Variation` are `Face.*`.
+- ambience's `Property` is `System.Property`, and `Variable` (with `Protovariable`)
+  `Environment.Variable`.
+- phalanx's `SimdBackend` is `Simd.Backend`, in a new `object Simd`.
+- graffiti's eight metadata archetypes are nested in `Archetype`.
+- cosmopolite's `Language` stays; anthology's, exported at last, is `ProgrammingLanguage`.
+  turbulence's `Document` stays, and gnossienne and anamnesis are left alone while their place in
+  Soundness is undecided.
+- anthology's `Importance` is `Compiler.Importance`.
+- zephyrine's `Format` is `Parse.Format`, and `Spring` is `Stream.Source`; `Records` is no
+  longer exported. `Datum` and `Credit` stay.
+- punctuation's 29 parser-internal classes are `private[punctuation]`.
+- exegesis's wire-protocol mixins are `Lsp.Protocol.*` (`Lsp.Workspace` was already a class).
+- stratiform's `TelSchematic` and `TelsDerivation` are `Tels.Schematic` and `Tels.Derivation`;
+  `Tel2`, `Tel3`, `Tel4` and `Tels2` are no longer exported. `TelMutation` and `TelRevision`
+  could not become `Tel.Mutation` and `Tel.Revision`: `object Tel` extends them, and they
+  provide the very objects `Tel.Mutation` and `Tel.Revision`; they are `private[stratiform]`.
+
+Open:
+
+- vivisection's `Namer`, `Purview` and `Evaluator`, ruled into a `Dap` object, are in the `eval`
+  component, below `dap`; only `Namer`, used by `DapSession` alone, could move.
+- telekinesis's `Context` and `Parameter` stay for now; the rest of that row, and the top-level
+  `Session` beside `Http.Session`, are deferred.
+- mercator's `Identity` and gastronomy's `Provider`.
+- facsimile's `Print`, a medium phoenicia names too, and its `Pdf.spring` method, now that
+  zephyrine's spring is a source.
+- savagery's `Stroke`, shared with facsimile; yossarian's `Screen`, also ultimatum's.
+- harlequin's `Highlight`, the typeclass a user names.
+- `Gaugeable` and `Gauging`; `TableFixture`, which is in another component (R6).

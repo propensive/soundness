@@ -55,7 +55,7 @@ class TokenServer(canned: () => Http.Response) extends Http.Backend:
   var lastBody: Optional[Text] = Unset
 
   def request
-     ( url: Text, method: Http.Method, headers: List[Http.Header], body: Spring[Data]^ )
+     ( url: Text, method: Http.Method, headers: List[Http.Header], body: Stream.Source[Data]^ )
      ( using Tactic[Connect.Error] )
   :   Http.Response =
     lastUrl = url

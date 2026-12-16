@@ -56,7 +56,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
     suite(m"URL sessions under capture checking"):
       import socketBackends.javaBaseSockets
       val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil,
-          Spring[Data](Http.emptyBody()))
+          Stream.Source[Data](Http.emptyBody()))
 
       test(m"A status read within a URL's session compiles"):
         demilitarize:
@@ -528,7 +528,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
       test(m"Streaming body is framed with chunked transfer-encoding"):
         val body = Http.Body.Flowing:
-          new Spring[Data]:
+          new Stream.Source[Data]:
             def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
               Stream(Chain(t"Hello".in[Data], t"World".in[Data]))
         wire(Http.Response(Http.Ok)(body))
@@ -541,7 +541,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
       test(m"Streaming body skips zero-length blocks"):
         val body = Http.Body.Flowing:
-          new Spring[Data]:
+          new Stream.Source[Data]:
             def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
               Stream(Chain(t"ab".in[Data], t"".in[Data], t"cd".in[Data]))
         wire(Http.Response(Http.Ok)(body))
@@ -650,7 +650,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
           ( t"http://127.0.0.1:$port$target",
             method,
             Nil,
-            new Spring[Data]:
+            new Stream.Source[Data]:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                 if body == t"" then Http.emptyBody() else body.in[Data].stream )
 
@@ -692,7 +692,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
         target.session: session ?=>
           val request = Http.Request(Http.Get, 1.1, t"127.0.0.1".as[Host], t"/port", Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody())
 
@@ -709,7 +709,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
         target.session: session ?=>
           val request = Http.Request(Http.Get, 1.1, t"127.0.0.1".as[Host], t"/fixed", Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody())
 
@@ -772,7 +772,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
         val response =
           backend.request(t"https://localhost:$port/tls", Http.Get, Nil,
-            new Spring[Data]:
+            new Stream.Source[Data]:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                 Http.emptyBody())
 
@@ -811,7 +811,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
             unsafely:
               val source = summon[(java.io.InputStream is Streamable by Data over Credit)^].stream(in)
-              val reader = FrameReader(source)
+              val reader = Http2.FrameReader(source)
               val hpack = Hpack()
               var continue = true
 
@@ -837,7 +837,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
         val response =
           backend.request(t"https://localhost:$port/", Http.Get, Nil,
-            new Spring[Data]:
+            new Stream.Source[Data]:
               def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                 Http.emptyBody())
 
@@ -853,7 +853,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
 
         val texts = target.session: session ?=>
           val request = Http.Request(Http.Get, 1.1, t"localhost".as[Host], t"/", Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody())
 
@@ -886,7 +886,7 @@ object Tests extends Suite("http", m"Telekinesis tests"):
             ( url,
               Http.Get,
               Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody() )
 

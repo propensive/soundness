@@ -1,0 +1,98 @@
+jiku 2 release
+
+@ 0 1 0 191cf9cfb3818a101dbe3861665e48c3
++     `2024-01-15`, needing a `RomanCalendar`; `date.show` needs a `Date.Endianness`, a
+
+@ 0 1 0 0da1c760b26f9c1512b640aeb5cb64f3
++     An anniversary shows with the `Date.Endianness`, `Months` and `Date.Separation` in scope
+
+@ 0 1 0 04e04942f3603a8e0f3424757922ba35
++     Rrule(2024-Jan-15, Rrule.Frequency.Monthly, count = 2).occurrences
+
+@ 0 1 0 04639b59b4b91085165bd7a0b7e81655
++       `Date.Endianness`, a `Date.Numerics`, a `Date.Separation` and a `Years` into a convention.
+
+@ 0 1 0 1fbc0d4cc0a8a8fd1fdd70268abe5efb
++       A `Date.Endianness`, one of the four parts `Timestamp.dateShowable`, `Anniversary.showable`
+
+@ 0 14 0 0604403200cd3d090a4b3cc3fabab99f
+
+@ 0 1 0 09fba0ac4ddbca1700ba0d8caa810fc7
++     entry .showable   `14 March` or `March 14`, from the `Date.Endianness`, `Months` and `Date.Separation` in scope
+
+@ 0 1 0 0ac7022a2cb0173c1b8271b332b7fcc3
++     entry .dateShowable   `date.show` from the `Date.Endianness`, `Date.Numerics`, `Date.Separation` and `Years` in scope
+
+@ 0 1 0 0400721a15d2e3e9172760fcc18b02ef
++     entry .monthShowable   `monthstamp.show`: the month and year from the `Months`, `Date.Separation`, `Date.Endianness` and `Years` in scope
+
+@ 1 0 0 0a2e393b2a5a24e112041100b6dc166e
++     entry .Endianness   the order of a date's fields: `BigEndian`, `LittleEndian` or `MiddleEndian`
++         `BigEndian` is year, month, day (ISO 8601); `LittleEndian` day, month, year (Europe);
++         `MiddleEndian` month, day, year (the United States). One of the four givens a composed
++         date rendering needs, imported from `dateEndianness` or bundled by `dateFormats`; an
++         `Anniversary` and a `Monthstamp` read it too, treating anything but `LittleEndian` as
++         month first.
+
+@ 0 1 0 14acd1fb84bb15e201bb4cf0eb6da0b8
++       ignored. A monthstamp shows (with a `Months`, a `Date.Separation`, a `Date.Endianness` and a
+
+@ 0 1 0 06988d74f6b58c541502b177b0cd6491
++       val weekly = Rrule(2024-Jan-1, Rrule.Frequency.Weekly, count = 4)
+
+@ 0 1 0 0d93f9fe45332cf2066ccee975c0eaa1
++       nextThree(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri, -1))))
+
+@ 0 1 0 0af695c85e2b532f0000252bbea04bc4
++       ordinal is meaningful only under `Rrule.Frequency.Monthly` and `Rrule.Frequency.Yearly`; under
+
+@ 0 1 0 1517caebddc2e8a815dee31934a1e594
++       Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Mon, 3)), count = 2).occurrences
+
+@ 0 1 0 1cc38c0efe0747e40d4e25dae1fedcea
++       `Rrule.Frequency` (`Secondly` to `Yearly`), an `interval`, a bound (`count` or `until`), and
+
+@ 0 1 0 1b112ec66807a40512854412bc2b30b1
++             Rrule(2024-Jan-1, Rrule.Frequency.Monthly).occurrences.keep(3)
+
+@ 0 1 0 030727729c7ca03500e76421e5e266e1
++             Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri))).occurrences.keep(3)
+
+@ 0 1 0 1d92e41ee0a52a8e09fcddb522ac76d5
++             Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byDay = List(WeekdayOrdinal(Fri, -1))).occurrences.keep(3)
+
+@ 0 1 0 12db38815dbc51cf15b51fda0158b64e
++             Rrule(2024-Jan-1, Rrule.Frequency.Monthly, interval = 2, byDay = List(WeekdayOrdinal(Fri, -1)))
+
+@ 0 1 0 0d4072bb6e698a4907be849aa4201294
++             val rule = Rrule(2024-Jan-1, Rrule.Frequency.Monthly, interval = 2, count = 2,
+
+@ 0 1 0 06185bd15f64a371074e4e2b98f9ea97
++   refer aviation.Rrule.Frequency
+
+@ 0 1 0 16afd5b5e01cea671412749a8ab10696
++       Rrule(Timestamp(2024-Jan-1, Clockface(0, 0, 0)), Rrule.Frequency.Daily, byHour = List(9, 17),
+
+@ 0 1 0 0cd8c21642ad865d1c0f678354de1533
++       Rrule(2024-Jan-1, Rrule.Frequency.Yearly, byMonth = List(Nov), byDay = List(WeekdayOrdinal(Thu, 4))).show
+
+@ 2 0 0 0e03b65a915a337d0d32a4c428cc31ae
++   entry .Frequency   the cadence of an `Rrule`: `Secondly` to `Yearly`
++       RFC 5545's `FREQ`: `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` or
++       `Yearly`, which the rule's `interval` multiplies, so `Rrule.Frequency.Weekly` with `interval =
++       2` is every other week. A rule over a `Date` uses `Daily` and above; the sub-day
++       frequencies apply to a rule over a `Timestamp`, where `byHour` and `byMinute` expand
++       within the day.
++
+
+@ 0 1 0 0af7b6fa8971ec9e1fca62a47a2394b5
++     `Rrule.Frequency` repeats in.
+
+@ 0 1 0 0cc8a6ca0aac6e6a0418b76968b7909d
++       Vernacular.english.rrule(Rrule(2024-Jan-1, Rrule.Frequency.Monthly, byMonthDay = List(-1)))
+
+@ 0 1 0 1bcd258c57d41846134d7df6499fd411
++   entry .unitOf   the `TimeUnit` a `Rrule.Frequency` repeats in: `Monthly` is `Months`
+
+@ 0 1 0 1e03e3b66315050110596701957b2c56
++     under the other (with a `Months`, a `Date.Separation` and a `Date.Endianness` also in scope).

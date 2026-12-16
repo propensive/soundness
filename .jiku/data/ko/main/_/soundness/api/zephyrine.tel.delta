@@ -79,8 +79,87 @@ jiku 2 language
 +       WebSocket 프레임의 마스크와 페이로드)에도 안전합니다. 스트림이 일찍 끝나면
 +       `otherwise`를 내놓습니다.
 
+@ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
++       예를 들어 `Json is Positionable by JsonPointer to Json.Ast.Position`에서 `Operand`는
++       경로 타입이고 `Result`는 구체적인 `Parse.Format.Position`입니다. 일관된 `locate`와
++       `locateKey` 확장이 이를 통해 디스패치하므로, 추적을 인식하는 모든 형식은 위치
++       조회를 같은 방식으로 드러냅니다. 범위 안에 `parsing.trackPositions` 없이 파싱된
++       값은 위치를 갖지 않으며, 모든 조회가 `Unset`입니다.
++   entry #Result   형식이 해석해 내는 위치 타입으로, `Parse.Format.Position`
++   entry #locate   경로가 가리키는 노드의 위치, 또는 `Unset`
++   entry #locateKey   경로의 마지막 세그먼트와 일치하는 키의 위치, 또는 `Unset`
+
+@ 0 1 0 0e315ac86f4f7fe81c7d349422349973
++   entry .Format   파싱된 형식의 이름, 그리고 그 파싱 오류가 담는 위치와 문제의 타입
+
+% 1 1 0 12fcfec835a9df48119f54c056c89ec6
+
+@ 0 3 0 1e492b79e9131cc817c41ca34a61f406
++         각 형식 객체(jacinta의 `Json`, stratiform의 `Tel`, …)는 `Parse.Format`이며, 자신의
++         `Position`(소스의 어디인지) 타입과 `Issue`(무엇이 잘못되었는지) 타입을 명시하므로
++         `Parse.Error`가 `the JSON was not valid at line 3, column 7 because …`를 일관되게
++         보고할 수 있습니다.
+
+% 0 1 0 052eb116e7e9eb700bee67bba0d6c0fa
+
+@ 0 1 0 1ecaf006a4218fc517c4095324bc80f8
++     entry .Position   소스에서 오류가 발견된 곳
+
+% 1 1 0 1a010fafe5a79f5c1b6b46211d5e93da
+
+@ 0 12 0 0cf82bf3318e96ba14d080ffd2dab285
++           `describe`는 위치를 렌더링합니다. `offset`과 `length`는 둘 다 기본값이 `Unset`이며
++           문자 범위를 주고, `span`은 공개 오류 API가 드러내는 일관된 `Span`으로, 줄을
++           추적하는 구현자가 재정의하지 않는 한 오프셋과 길이로 만들어집니다.
++       entry #describe   텍스트로 렌더링한 위치
++       entry #offset   알려져 있다면, 문자 오프셋
++       entry #length   알려져 있다면, 영향받은 범위의 길이
++       entry #span   `Span`으로 나타낸 위치
++     entry .Issue   입력에서 무엇이 잘못되었는지
++       entry #describe   메시지로 나타낸 문제
++     entry #name   오류 메시지에 나타나는 형식의 이름
++     entry #Position   형식의 위치 타입
++     entry #Issue   형식의 문제 타입
+
+@ 0 6 0 099f2f441b95c53308cacadbfb55fed9
++       발생시키는 쪽이 아니라 데이터의 상태를 따라 이름 지었습니다. `Stream.Source`의 당기기와
++       turbulence의 `Streamable`, `Writable`, `Sink`가 모두 이를 보고하므로, `Stream`,
++       `Stream.Source`과 함께 있습니다. turbulence가 이를 다시 내보내므로, `Truncation`은
++       `import soundness.*`와 `import turbulence.*` 어느 쪽으로도 해석됩니다.
++   entry .Error   오류 `↯/s.60.1`: _the stream was cut prematurely after `total`_
++     entry #total   스트림이 끊겼을 때까지 전달된 양
+
 @ 0 2 0 06f69d704bd490ce1aae212cede11c00
 +       JVM에서는 `java.lang.foreign.MemorySegment`입니다. Scala.js와 Scala Native에는 그런 타입이
 +       없으며, 값이 없습니다.
 
 @ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
+
+@ 0 1 0 1e41e63f1f5da1b2110f380520d96945
++   entry .Source   다시 구체화할 수 있는 스트림 원천: 당길 때마다 같은 내용 위에 새롭고 배타적인 엔드포인트를 만듦
+
+% 1 1 0 1f6f023275ff45b50e028f625cc7a3ae
+
+@ 0 8 0 0a5ecbddc485e548023b88ed438f314c
++         `Stream`은 한 번 읽히지만, `Stream.Source[medium]`은 몇 번이든 당길 수 있으며,
++         `apply()`할 때마다 같은 내용 위의 새 스트림을 줍니다. 이것이 함수 타입이 아니라
++         트레이트인 이유는, 메서드의 결과는 호출 지점마다 다시 수준이 매겨지는 반면 람다는
++         새로운 스코프 한정 케이퍼빌리티를 결과로 만들어 낼 수 없기 때문입니다. 또한
++         `apply`가 `Tactic[Truncation.Error]`를 받으므로(도중에 끊긴 원천은 당기는 시점에
++         보고됨), 람다는 소스로 변환되지 않습니다. `Stream.Source(expression)`은
++         `apply()`할 때마다 표현식을 새로 평가하는 소스를 만듭니다. 기대 타입만으로 타입
++         인자가 정해지지 않는 곳에서는 `Stream.Source[Data](…)`처럼 타입 인자를 줍니다.
++         익명 클래스도 됩니다.
+
+% 2 2 0 0d1655580824a46c1748ea7e9c7633f0
+
+% 4 1 0 0b08014efb2469c808296e31217f6f63
+
+% 0 1 0 05163ffe2d75ef6516d44825e935aaec
+
+% 0 1 0 1b1d71d63ed431761c1ef04ec38c40f7
+
+% 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
+
+@ 0 2 0 0901233f44361c160bcf551b7f99bd9e
++     entry #apply   내용 위의 새 스트림, 도중에 끊기면 `Truncation.Error`를 발생시킴

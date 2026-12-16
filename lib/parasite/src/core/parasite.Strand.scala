@@ -38,7 +38,7 @@ import scala.compiletime.asMatchable
 import scala.language.experimental.pureFunctions
 
 object Strand:
-  // The strand handle of an eagerly-completed task (`JavascriptSupervisor`): by construction
+  // The strand handle of an eagerly-completed task (`Supervisor.Javascript`): by construction
   // the task ran to completion at `fork` time, so joining is immediate, interruption has
   // nothing to cancel, and — since such a strand is never parked — unparking is empty. A
   // single object: on a single-threaded platform the calling strand is always the same one,

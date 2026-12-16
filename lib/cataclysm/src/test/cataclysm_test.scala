@@ -87,7 +87,7 @@ object Tests extends Suite("css", m"Cataclysm Tests"):
 
   // ── value-matcher helpers ────────────────────────────────────────────────
   def vm(property: Text, value: Text): Optional[Outcome] =
-    PropertyDef.of(property).let(Css.Syntax.Matcher.check(_, value))
+    Css.Property.of(property).let(Css.Syntax.Matcher.check(_, value))
 
   def vmatch(grammar: Css.Syntax, value: Text): Outcome = Css.Syntax.Matcher.check(grammar, value)
 
@@ -323,7 +323,7 @@ object Tests extends Suite("css", m"Cataclysm Tests"):
       . assert(_ == t"font-family: sans-serif; font-weight: 400")
 
       test(m"Variations and features are low-level settings"):
-        inter.face.varying(Variation.Axis.OpticalSize, 14.0).disabling(Face.Feature.Ligatures)
+        inter.face.varying(Face.Variation.Axis.OpticalSize, 14.0).disabling(Face.Feature.Ligatures)
         . style.text
       . assert(_ == t"font-family: \"Inter\"; font-weight: 400; font-variation-settings: "+
             t"\"opsz\" 14.0; font-feature-settings: \"liga\" 0")
@@ -332,7 +332,7 @@ object Tests extends Suite("css", m"Cataclysm Tests"):
         given (Typeface of "Inter") is Typesettable in Web =
           Web.linked
             ( Link(t"https://x/inter.woff2"),
-              Font.Coverage(weights = Weight.Thin to Weight.Black, italic = true),
+              Font.Coverage(weights = Face.Weight.Thin to Face.Weight.Black, italic = true),
               Typesettable.Source.Format.Woff2 )
 
         Css.fontFace(Web.font(inter.bold)).show
@@ -399,11 +399,11 @@ object Tests extends Suite("css", m"Cataclysm Tests"):
       . assert(_ == List(rule(t"a", decl(t"--my-color", t"red"))))
 
       test(m"a known property's value grammar is loaded"):
-        PropertyDef.of(t"color").let(_.syntax)
+        Css.Property.of(t"color").let(_.syntax)
       . assert(_ == t"<color>")
 
       test(m"an unknown property has no definition"):
-        PropertyDef.of(t"colour").absent
+        Css.Property.of(t"colour").absent
       . assert(_ == true)
 
     suite(m"Value Definition Css.Syntax"):
@@ -480,7 +480,7 @@ object Tests extends Suite("css", m"Cataclysm Tests"):
       . assert(_ == Css.Syntax.OneOf(List(Css.Syntax.Sequence(List(ty(t"a"), ty(t"b"))), ty(t"c"))))
 
       test(m"every property's value grammar parses"):
-        PropertyDef.list.map(_.grammar).size
+        Css.Property.list.map(_.grammar).size
       . assert(_ == 663)
 
     suite(m"Value tokenizer"):
@@ -976,7 +976,7 @@ object Tests extends Suite("css", m"Cataclysm Tests"):
       . assert(_.exists(_.contains("quickly is not a valid value")))
 
       test(m"every bundled descriptor has a grammar which parses"):
-        PropertyDef.descriptorList.map(_(1).grammar).size
+        Css.Property.descriptorList.map(_(1).grammar).size
       . assert(_ == 36)
 
       test(m"a rule after a descriptor block is still checked"):

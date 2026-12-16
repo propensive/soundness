@@ -74,7 +74,7 @@ private[stratiform] def bareCompound(tel: Tel): Boolean = tel.subtree match
 // `validate[Tel.Focus]` boundary. A field with no atom (the empty `Tel` handed
 // to a primitive by `conjunction` for an absent field) raises `Absent`; an atom
 // that fails to parse raises `NotScalar`, distinguishing "missing" from
-// "wrong shape". Outside a `validate` boundary the ambient `ThrowTactic` makes
+// "wrong shape". Outside a `validate` boundary the ambient `Tactic.Throw` makes
 // `raise` throw, preserving fail-fast decoding.
 // At file level (not a trait member) so the decoder SAMs that call it capture only their
 // tactic, not the enclosing `Tel2` instance.

@@ -4,4 +4,7 @@ jiku 2 release
 +     `String`, and a `Typeable` so that `case text: Text` matches a `String`. All are in implicit
 +     scope; none needs an import.
 
+@ 0 1 0 02d8af3470aecdb50fd49fcb7ec39c09
++       `Ascii.Builder`, `Writing.Builder` and the builders of other textual types, each obtained
+
 @ 0 4 0 08eadfeeee35ce321341cf90130c72c9

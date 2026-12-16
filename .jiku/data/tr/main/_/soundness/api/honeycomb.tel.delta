@@ -1,0 +1,71 @@
+jiku 2 language
+
+@ 0 33 0 05a71eecc698268e06e2d1be3acc15a6
++         Saydam bir öğe — `<a>`, `<ins>`, `<del>`, `<map>`, `<object>` ve benzerleri —
++         içerik modelini üst öğesinden alır; bu yüzden `A(Li("x"))`, `<li>`'nin konamayacağı bir `<div>`
++         içine konamaz. `Html.Transparent#apply`, alt öğelerin etiketlerini sonucun
++         `Topic`'i olarak kaydeder; böylece `A(Li("x"))` bir `Html.Element of "li"` olur ve
++         tam olarak bir `<li>`'nin kabul edildiği yerde kabul edilir.
++     entry #apply   verilen alt öğeleri içeren öğe; konusu onların etiketleri olur
++   entry .name   biçimin adı, `HTML`; `Parse.Error` bunu böyle bildirir
++       `Html` bir `zephyrine.Parse.Format`'tır; bu yüzden bir ayrıştırma hatası _the HTML was not valid at
++       line 1, column 23 because the content ended while the tag `<ul>` was left open_ biçiminde okunur.
++   entry .text   bir `Text`'i, metin içeriğinin kabul edildiği her yerde bir `Html of "#text"`'e dönüştürür
++       `P(t"Hello")` ve `h"<p>$name</p>"` ifadelerinin, bir cümle içeriği öğesinin alt öğesinin
++       beklendiği yerde bir `Text` almasını sağlayan `Conversion`: sonuç, konusu `"#text"`
++       `Phrasing`'in bir üyesi olan bir `Html.Text`'tir. İçeriği `"#text"`'i dışlayan bir `<ul>`
++       bunu reddeder.
++   entry .string   bir `String`'i, metin içeriğinin kabul edildiği her yerde bir `Html of "#text"`'e dönüştürür
++       `Html.text` gibidir, dize sabitleri için: `P("Hello world")`.
++   entry .conversion3   `content` etiketi içerdiğinde bir `Html of label`'ı bir `Html of content`'e genişletir
++       Bir `Html of "li"`'nin, bir `Html of "li" | "#text"`
++       ya da bir `Html of Flow` beklenen yerde durmasını sağlayan `Conversion`: etiket daha geniş birleşimin bir üyesi olmalıdır.
++   entry .comment   bir `Html.Comment`'i herhangi bir içerik türünden HTML'ye dönüştürür
++       Bir yorum her yerde görünebilir; bu yüzden her içerik türü için `Html of content`'e
++       dönüşür.
++   entry .string2   bir `String`'i yabancı metne, `Html of "#foreign"`'a dönüştürür
++       `Html.Element.foreign`'ın kurduğu biçimde, yabancı içerik (SVG, MathML) içindeki karakter verisi:
++       `Html.Element.foreign(t"mi", attributes, "π")`.
++   entry .renderable   `Renderable in content` olan herhangi bir değeri işlediği HTML'ye dönüştürür
++       Kapsamda bir `List[Text] is Renderable in "li"` varken bir `List[Text]`, bir
++       `Html of "li"`'nin kabul edildiği her yerde ona dönüşür — `Ul(items)`, `h"<ol>$items</ol>"` — ve
++       kabul edilmediği yerde dönüşmez.
++   entry .sequences   HTML'ye bir dönüşümü bir `List` üzerine yükseltir: `List[nodal]`'dan `List[html]`'e
++       Bir `Conversion[nodal, html]` verildiğinde bir `List[nodal]`'ın her öğesini dönüştürür; böylece
++       metinlerden ya da işlenebilir değerlerden oluşan bir liste, HTML listesi beklenen yerde HTML listesi olur.
++   entry .Issue   ayrıştırıcının neyi yanlış bulduğu: HTML'den gelen bir `Parse.Error` içindeki neden
+
+@ 0 4 0 02c2c6380e59784819b4a7eeca1ffada
++         Her biri bir `describe` iletisi taşıyan `zephyrine.Parse.Format.Issue`'lardan oluşan bir enum;
++         katı bir okumanın bildirdiği `Parse.Error(Html, position, issue)` içinde bir `Html.Position` ile taşınır.
++         Durumlar: `BadInsertion` (_a value cannot be inserted into HTML at this point_; hiçbir
++         değerin sığmadığı konumdaki bir `h"…"` yerleştirmesi); `ExpectedMore` (_the content ended
+
+@ 0 22 0 1fe23882d0b25f3f08c311ea030e619a
++         Bir HTML ayrıştırmasının `zephyrine.Parse.Format.Position`'ı: `line` ve `column` `Ordinal`'dır
++         (dolayısıyla `line.n1` 1 tabanlı numaradır); `offset` ve `length` ise — kapsamı bilinen bir hatada
++         ve `document.locate`'in döndürdüğü her konumda bulunur — kaynağın başından itibaren char sayar.
++         Satırlar ve sütunlar kod noktası sayar; bu yüzden ASCII olmayan bir
++         karakter bir sütundur; uzunluklar char sayar. Bir hatayla bildirilen sütun,
++         okunacak bir sonraki karakterin sütunudur.
++     entry #line   satır, bir `Ordinal` olarak
++     entry #column   satırdaki sütun, kod noktası sayan bir `Ordinal` olarak
++     entry #offset   biliniyorsa, kaynağın başından itibaren char uzaklığı
++     entry #length   biliniyorsa, char cinsinden kapsam
++     entry #describe   `Parse.Error`'ın bildirdiği biçimde `line 2, column 8`
++     entry #span   satır kipinde bir `Span` olarak konum
++   entry .PositionIndex   izlenen bir `load[Html]`'in belge üzerinde tuttuğu kaynak konumları kaydı
++       Her öğe ve öznitelik için bir tane olmak üzere tanımlayıcılardan oluşan dondurulmuş bir dizi üzerinde
++       bir opak tür; ayrıştırmadan sonra bitmiş ağaç dolaşılarak kurulur — HTML ağaç yapımı ataları
++       çıkararak, yanlış yerleştirilmiş tablo içeriğini dışarı taşıyarak ve biçimlendirme öğelerini yeniden kurarak
++       düğümleri yeniden sıralar; bu yüzden konumlar kaynak sırasıyla üretilemez. Yalnızca
++       `parsing.trackPositions` altında üretilir, `Html.Provenance#positionIndex` içinde tutulur ve
++       `document.locate(path)` tarafından `Html.positionable` aracılığıyla okunur; kendine ait
++       herkese açık üyesi yoktur. Ayrıştırıcının çıkardığı bir öğe, onu doğuran belirteçte başlar ve
++       hiçbir öznitelik konumu taşımaz.
++   entry .Provenance   bir `Document[Html]`'in üst verisi: ayrıştırıldığı DOM ve konum dizini
+
+@ 0 1 0 0b72cedfc5ce16fe0b01d39d12821505
+
+@ 0 3 0 00add16fb13d90b909b70665dc4b190a
++       entry .showable   bir değeri küçük harfli adı olarak çizer

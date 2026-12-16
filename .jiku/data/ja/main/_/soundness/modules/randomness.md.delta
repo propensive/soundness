@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 6 0 11d6892e02710a2a1eb102ad4ab6ae77
++ column  分布
++ column  パラメーター
++ column  引く元
++ row  `Gaussian`  `mean`（デフォルトは `0.0`）と `std`（デフォルトは `1.0`）  [正規分布](https://en.wikipedia.org/wiki/Normal_distribution)
++ row  `Distribution.Uniform`  `start` と `end`  平らな範囲
++ row  `Gamma`  `shape` と `scale`  [ガンマ分布](https://en.wikipedia.org/wiki/Gamma_distribution)

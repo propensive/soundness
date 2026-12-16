@@ -55,9 +55,9 @@ type WebIdlSample = Interface in WebIdl at "/xenophile/sample.idl"
 given webIdlSample: WebIdlSample = Interface[WebIdl](cp"/xenophile/sample.idl")
 
 // The real DOM source uses a second ecosystem so its `Interface` is summoned unambiguously
-// alongside the synthetic `sample.idl`; both share `WebIdlDialect` as their grammar.
+// alongside the synthetic `sample.idl`; both share `WebIdl.Dialect` as their grammar.
 trait WebIdlDom extends Ecosystem:
-  type Grammar = WebIdlDialect.type
+  type Grammar = WebIdl.Dialect.type
 
 type WebIdlDomSource = Interface in WebIdlDom at "/xenophile/dom.idl"
 given webIdlDom: WebIdlDomSource = Interface[WebIdlDom](cp"/xenophile/dom.idl")
@@ -592,7 +592,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
 
       test(m"an interface function is qualified with its package's module id"):
         val wit = t"package wasi:random@0.2.0; interface random { get-random-u64: func() -> u64; }"
-        WitDialect.parse(wit).at(t"random").let(_.at(t"get-random-u64")).let(_.module).or(t"")
+        Wit.Dialect.parse(wit).at(t"random").let(_.at(t"get-random-u64")).let(_.module).or(t"")
       . assert(_ == t"wasi:random/random@0.2.0")
 
     suite(m"Wit worlds"):
@@ -605,36 +605,36 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
             }"""
 
       test(m"a world's imports are read in order, as Component Model ids"):
-        unsafely(WitDialect.worlds(source)).at(t"service").lay(Nil)(_.imports)
+        unsafely(Wit.Dialect.worlds(source)).at(t"service").lay(Nil)(_.imports)
       . assert(_ == List(t"wasi:io/streams@0.2.0", t"wasi:clocks/monotonic-clock@0.2.0"))
 
       test(m"a world's exports are read separately from its imports"):
-        unsafely(WitDialect.worlds(source)).at(t"service").lay(Nil)(_.exports)
+        unsafely(Wit.Dialect.worlds(source)).at(t"service").lay(Nil)(_.exports)
       . assert(_ == List(t"wasi:http/incoming-handler@0.2.0"))
 
       test(m"a bare interface name is qualified with the package id"):
         val wit = t"package test:demo@1.0.0; world w { import helper; }"
-        unsafely(WitDialect.worlds(wit)).at(t"w").lay(Nil)(_.imports)
+        unsafely(Wit.Dialect.worlds(wit)).at(t"w").lay(Nil)(_.imports)
       . assert(_ == List(t"test:demo/helper@1.0.0"))
 
       test(m"an inline function import references no interface"):
         val wit = t"package test:demo@1.0.0; world w { import log: func(message: string); }"
-        unsafely(WitDialect.worlds(wit)).at(t"w").lay(Nil)(_.imports)
+        unsafely(Wit.Dialect.worlds(wit)).at(t"w").lay(Nil)(_.imports)
       . assert(_ == List())
 
       test(m"an inline interface export references no interface"):
         val wit = t"package test:demo@1.0.0; world w { export handler: interface { go: func(); } }"
-        unsafely(WitDialect.worlds(wit)).at(t"w").lay(Nil)(_.exports)
+        unsafely(Wit.Dialect.worlds(wit)).at(t"w").lay(Nil)(_.exports)
       . assert(_ == List())
 
       test(m"a world does not capture items from an interface beside it"):
         val wit = t"package test:demo@1.0.0; interface i { go: func(); } world w { import wasi:io/streams@0.2.0; }"
-        unsafely(WitDialect.worlds(wit)).at(t"w").lay(Nil)(_.imports)
+        unsafely(Wit.Dialect.worlds(wit)).at(t"w").lay(Nil)(_.imports)
       . assert(_ == List(t"wasi:io/streams@0.2.0"))
 
       test(m"every world in a source is read"):
         val wit = t"package test:demo@1.0.0; world a { export x:y/z@1.0.0; } world b { import p:q/r@1.0.0; }"
-        unsafely(WitDialect.worlds(wit)).keys.to[List].sort
+        unsafely(Wit.Dialect.worlds(wit)).keys.to[List].sort
       . assert(_ == List(t"a", t"b"))
 
     suite(m"WebIDL (synthetic sample)"):
@@ -719,12 +719,12 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
 
       test(m"a constructor is read apart from the members of its type"):
         val source = t"interface Play { constructor(DOMString title, optional long acts); };"
-        WebIdlDialect.constructors(source).at(t"Play").let: prototype =>
+        WebIdl.Dialect.constructors(source).at(t"Play").let: prototype =>
           (prototype.parameters.let(_.map(_.text)), prototype.result.text, prototype.optional)
       . assert(_ == (List(t"string", t"s32"), t"Play", 1))
 
       test(m"a type with no constructor has none"):
-        WebIdlDialect.constructors(t"interface Play { attribute DOMString title; };").at(t"Play")
+        WebIdl.Dialect.constructors(t"interface Play { attribute DOMString title; };").at(t"Play")
         . absent
       . assert(_ == true)
 
@@ -732,36 +732,36 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
         val source =
           t"interface Play { undefined stage(optional long act, long scene, optional long line); };"
 
-        WebIdlDialect.parse(source).at(t"Play").let(_.at(t"stage")).let(_.optional)
+        WebIdl.Dialect.parse(source).at(t"Play").let(_.at(t"stage")).let(_.optional)
       . assert(_ == 1)
 
       test(m"a default value which is a fraction is passed over"):
         val source = t"dictionary Storm { double thunder = 0.5; long lightning = 3; };"
-        WebIdlDialect.parse(source).at(t"Storm").let(_.at(t"lightning")).let(_.result.text)
+        WebIdl.Dialect.parse(source).at(t"Storm").let(_.at(t"lightning")).let(_.result.text)
       . assert(_ == t"s32")
 
       test(m"the prototypes of an overloaded operation are kept together"):
         val source =
           t"interface Play { undefined stage(long act); undefined stage(DOMString scene); };"
 
-        WebIdlDialect.parse(source).at(t"Play").let(_.at(t"stage")).let: prototype =>
+        WebIdl.Dialect.parse(source).at(t"Play").let(_.at(t"stage")).let: prototype =>
           (prototype :: prototype.alternatives).map(_.parameters.let(_.map(_.text)))
       . assert(_ == List(List(t"s32"), List(t"string")))
 
       test(m"the static members of an interface are those of its object"):
         val source = t"interface Play { static Play revive(); attribute DOMString title; };"
-        val types = WebIdlDialect.parse(source)
+        val types = WebIdl.Dialect.parse(source)
         (types.at(t"Play").let(_.at(t"revive")).absent, types.at(t"typeof Play").absent)
       . assert(_ == (true, false))
 
       test(m"an indexed getter is how a value of an interface is indexed"):
         val source = t"interface Cast { getter Player? item(unsigned long index); };"
-        WebIdlDialect.parse(source).at(t"Cast").let(_.at(Dialect.Index)).let(_.result.text)
+        WebIdl.Dialect.parse(source).at(t"Cast").let(_.at(Dialect.Index)).let(_.result.text)
       . assert(_ == t"Player|null")
 
       test(m"an interface is found in the scopes it is exposed in"):
         val source = t"[Exposed=(Window,Worker)] interface Play {}; dictionary Scene {};"
-        val scopes = WebIdlDialect.exposure(source)
+        val scopes = WebIdl.Dialect.exposure(source)
         (scopes.at(t"Play"), scopes.at(t"Scene").absent)
       . assert(_ == (List(t"Window", t"Worker"), true))
 
@@ -772,7 +772,7 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
             dictionary Speech : Scene { required DOMString line; DOMString aside; };
           """
 
-        WebIdlDialect.records(source).at(t"Speech")
+        WebIdl.Dialect.records(source).at(t"Speech")
       . assert(_ == List(t"line", t"act"))
 
       test(m"passing a WebIDL argument of the wrong foreign type is a compile error"):
@@ -1027,12 +1027,12 @@ object Tests extends Suite("ffi", m"Xenophile tests"):
     // The dialect projection, which the foreign-function macro reads.
 
     test(m"the dialect resolves a member inherited through extends"):
-      TypescriptDialect.parse(t"interface A { x: number; }\ninterface B extends A { y: number; }")
+      Typescript.Dialect.parse(t"interface A { x: number; }\ninterface B extends A { y: number; }")
       . at(t"B").lay(scala.Nil) { members => members.stdlib.keys.toList }
       . sortBy(_.s)
     . assert(_ == scala.List(t"x", t"y"))
 
     test(m"the dialect reads a generic interface the old grammar dropped"):
-      TypescriptDialect.parse(t"interface Box<T> { value: T; }")
+      Typescript.Dialect.parse(t"interface Box<T> { value: T; }")
       . at(t"Box").lay(scala.Nil) { members => members.stdlib.keys.toList }
     . assert(_ == scala.List(t"value"))

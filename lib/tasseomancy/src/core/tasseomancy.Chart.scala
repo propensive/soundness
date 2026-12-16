@@ -202,7 +202,7 @@ object Chart:
                   color, transforms ) )
 
     def marker(at: Point, color: Color in Srgb, series: Int): List[Figure] =
-      List(Circle(at, markerRadius.toFloat, style = filled(color)))
+      List(Svg.Circle(at, markerRadius.toFloat, style = filled(color)))
 
     def errorBar(x: Double, top: Double, bottom: Double, cap: Double, color: Color in Srgb)
     :   List[Figure] =

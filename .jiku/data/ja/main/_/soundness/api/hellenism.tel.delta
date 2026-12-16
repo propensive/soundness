@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 11 0 0ca501ae0021eec7079d330607823c55
++   entry .encodable   プラットフォームの区切り文字を使って、クラスパスを `java.class.path` のテキストとして描画する
++       `path.separator` プロパティのために、スコープ内に `System` が必要である。
++       プロパティにはそれを表す綴りがないので、`JavaRuntime` のエントリーは捨てられる。
++   entry .inspectable   デバッグ用の描画：`classpath⟨/x.jar:/a/b/⟩`。常に `:` を使う
++       `System` なしで常に使えるので、`.encodable` が生成するプラットフォームのテキストと取り違えられることはない：エントリーはプラットフォームによらず `:` で連結され、`JavaRuntime` は `‹jrt›` と表示される。
++   entry .decodable   `java.class.path` のテキストからクラスパスを読む
++       テキストをプラットフォームの `path.separator` で分割する（`System` が必要であり、それが設定されていなければ `System.Property.Error` を発生させる）。
++       `/` で終わる要素は `Directory`、`*.jar` に一致するものは `Jar`、それ以外は `Directory` である。

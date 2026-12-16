@@ -1,0 +1,65 @@
+jiku 2 release
+
+@ 0 1 0 18e02172927f842701cf313fd0b348ba
++     accruing strategy it reports every bad cell, each focused on a `Sheet.Cell`. The **direct
+
+@ 0 2 0 043252e57ba4682c02ac51e0f193f580
++       accruing strategy (`Validate[…, Sheet.Cell]`) every malformed or missing cell is reported,
++       each focused on the `Sheet.Cell` of its column, rather than only the first.
+
+@ 0 1 0 0fd4d7af4eca3bd91377666fbf8322e0
++   refer caesura.Sheet.Cell
+
+@ 0 1 0 0b6d21d91be3477f0039e25d4b281c54
++       inside a `focus(Sheet.Cell(…))`, and the record is constructed only when every field
+
+@ 0 1 0 170eb86bc078249e0d7aca26e7f96228
++         under an accruing strategy focuses each on a `Sheet.Cell` and builds the record only when
+
+@ 0 1 0 02692794061796a71934a35510cdcbd5
++         `#column` are `Prim`, `#offset` is `0`) but in the `Sheet.Cell` focus an accruing
+
+@ 0 1 0 183084f129f8f17f1a11933a5363beb8
++         position is carried by the `Sheet.Cell` it is focused on.
+
+@ 0 2 0 0cce986e7c9667480112c002ca3fd6fe
++       Needs a `Tactic[Dsv.Error]`, and accrues through the `Foci[Sheet.Cell]` in scope, which is
++       the default unless an accruing strategy such as `Validate[…, Sheet.Cell]` supplies one.
+
+@ 0 1 0 105e1df43da4910a0ca470c841e8bf60
++       Needs a `Tactic[Dsv.Error]` and a `Foci[Sheet.Cell]`, which is the default unless an
+
+@ 2 0 0 1581f242ae3e96391f53fbaa241b3907
++   entry .Cell   the position of a cell being decoded: the focus each accrued `Dsv.Error` is recorded with
++     detail
++         When a row decodes into a product under an accruing strategy, each field is decoded
++         inside a `focus(Sheet.Cell(…))`, so each error the strategy collects comes with the
++         `Sheet.Cell` of the column it was found in. `Validate[…, Sheet.Cell]` names it as the focus
++         type, and its handler reads it as `prior`.
++
++         ```scala
++         import soundness.*
++         import dsvFormats.csvWithHeaderFormat
++         import dysasymptotics.linearSize
++         import errorDiagnostics.stackTracesDiagnostics
++
++         case class Issues(items: List[(Text, Dsv.Error)] = Nil)(using Diagnostics)
++         extends Error(m"${items.size} decoding issues"):
++           def +(column: Text, error: Dsv.Error): Issues = Issues(items :+ (column, error))
++
++         case class Measurement(name: Text, age: Int, height: Int)
++
++         val damaged = t"name,age,height\nPercy,thirty,tall".read[Sheet].rows(Prim)
++
++         Validate[Issues, [r] =>> r raises Dsv.Error, Sheet.Cell]
++           ( Issues(),
++             { case error: Dsv.Error => accrual + (prior.let(_.column).or(t"#"), error) } )
++         . protect(damaged.let(_.as[Measurement]))
++         . items.map(_(0))   // List(t"age", t"height")
++         ```
++     refer caesura.Dsv.Error
++     entry #ordinal   the row of the cell; the derived decoder, which sees one row, always records `Prim`
++     entry #column   the name of the field being decoded, which is the column's name under a header
++
+
+@ 0 31 0 15c07ca2a2a10f60058473a5d663e2b9

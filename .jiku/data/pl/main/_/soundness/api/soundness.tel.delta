@@ -7,3 +7,36 @@ jiku 2 language
 +     samych powodów co `List`. Jej leniwe `keep` i `skip` mieszkają w jej obiekcie
 +     towarzyszącym, a własne `keep` i `skip` modułu zbiorczego są ukształtowane tak, by odbiorca
 +     `Chain` nadal do nich docierał.
+
+@ 0 6 0 18d85e4c9a2701d01bbadc158cc24813
++ entry .dispose   `handle.dispose()`: zwalnia uchwyt zasobu WIT, w kodzie kompilowanym do Wasm
++     Rozszerzenie inline dla `xenophile.Wasm.Handle`, wyłącznie w komponencie `wasm`
++     z xenophile. Rozwija się do `Wasm.Invoke.dispose`, które emituje import `[resource-drop]`
++     zasobu w Component Model; podobnie jak `invoke` jest zwykłym `inline`, więc import
++     materializuje się w miejscu wywołania konsolidowanym z Wasm dalej w potoku. Program
++     powinien zwolnić każdy uzyskany uchwyt, gdy skończy z niego korzystać, zwykle w `finally`.
+
+@ 0 3 0 02310577204d999e1e8dc1c15354b2ac
++ entry .supervisors   globalny nadzorca z parasite, jako given do zaimportowania po nazwie
++     Obiekt przekazujący `parasite.supervisors.globalSupervisor`, czyli `Supervisor.Platform`
++     jako given `Supervisor`, dla kodu, który potrzebuje bezpośrednio nadzorcy, a nie
+
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   rzuca każdy błąd jako zwykły wyjątek, bez wymaganej zdolności
++       Czysty `Tactic.Throw[Hazard]^{}` delegujący do `contingency.strategies.throwUnsafely`,
++       więc dzięki kontrawariancji spełnia naraz każdy `Tactic[error]`. Jest delegującym
++       givenem, a nie eksportowaną metodą przekazującą: metoda przekazująca jest metodą, a nazwa
++       givena-wartości w module zbiorczym trafiłaby do zbioru przechwytywania każdej instancji
++       `^{tactic}` przywołanej przez nią, gdzie metoda nie jest dozwoloną referencją
++       przechwytywania. Pasuje do skryptów i najbardziej zewnętrznej warstwy programu;
++       biblioteka powinna zamiast tego deklarować, co zgłasza.
+
+@ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
++       Pakiet wyboru `httpServers` modułu zbiorczego: to, który serwer odpowiada na
++       `tcp"8080".serve[Http]`, wybiera się, importując po nazwie jeden z nich. Wszystkie cztery
++       są zadeklarowane tutaj jako ręcznie napisane metody przekazujące do
++       `scintillate.httpServers`, ponieważ syntetyzowana eksportowana metoda przekazująca traci
++       rafinowane typy givenów z adnotacjami przechwytywania. Każdy ma typ
++       `scintillate.httpServers.HttpdFor[port]` dla portu 80, 443, 8080 albo 8000, przechwytuje
++       otrzymane `Tactic[Httpd.Error]` i `Monitor` oraz wymaga w zasięgu `Probate`,
++       `Httpd.Event is Loggable` i `Httpd.ErrorPage`.

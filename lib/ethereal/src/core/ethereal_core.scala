@@ -120,7 +120,7 @@ def cli[bus <: Matchable](using executive: Executive)
 
   val name: Text =
     recover:
-      case Property.Error(_) =>
+      case System.Property.Error(_) =>
         val jarFile: Path on Local = System.properties.java.`class`.path[Text]().pipe: jarFile =>
           safely(jarFile.as[Path on Local]).or:
             val work: Path on Local = workingDirectory
@@ -376,15 +376,15 @@ def cli[bus <: Matchable](using executive: Executive)
         // [closure-capture] monitor laundered for capture by signal dispatch def
         val monitor0: Monitor^{} = caps.unsafe.unsafeAssumePure(summon[Monitor])
 
-        def dispatch(signal: Signal): SignalResponse =
+        def dispatch(signal: Signal): Signal.Response =
           safely:
             val invocation = clientState.invocation.await(250.0*Milli(Second))
             Universal.cast[Cli](invocation).dispatchSignal(signal)
 
-          . or(SignalResponse.Reject)
+          . or(Signal.Response.Reject)
 
         // [closure-capture] local dispatch def laundered to pure function
-        val dispatch0: Signal -> SignalResponse = caps.unsafe.unsafeAssumePure(dispatch)
+        val dispatch0: Signal -> Signal.Response = caps.unsafe.unsafeAssumePure(dispatch)
         // [closure-capture] logging lambda laundered to pure function
         val log0: DaemonLogEvent -> Unit = caps.unsafe.unsafeAssumePure: event => Log.info(event)
         // A launcher which holds the `interrupts` layer has left a terminal's interrupt key

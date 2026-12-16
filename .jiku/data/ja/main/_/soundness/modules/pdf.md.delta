@@ -1,3 +1,22 @@
 jiku 2 language
 
 % 0 1 0 0c131bf97a341dec09efa36c41b87b4f
+
+% 0 1 0 1842f150f5cece85089477ddb7710845
+
+@ 0 4 0 1affb7ca1cb61a60103cdfbb2b4eb6f7
++ 文書情報辞書は `Pdf.Info` として読まれ、その日付は PDF の `D:` 形式から、与えられていればオフセットも含めてパースされる。
++ 不正な日付はエラーとしてではなく、存在しないものとして報告される。
++ 名前付きの移動先は、新しい名前ツリーか古い `/Dests` 辞書のどちらかを通じて解決され、しおりは `Pdf.Bookmark` の値のツリーを形づくる。
+
+@ 0 7 0 006921e8395f77e10b2ae31521a4f0a6
++ column  アクセサー
++ column  返すもの
++ row  `info`  文書情報で、`Pdf.Info` として
++ row  `destinations`  名前付きの移動先で、`Map[Text, Pdf.Destination]` として
++ row  `bookmarks`  アウトラインで、`Pdf.Bookmark` のツリーとして
++ row  `attachments`  埋め込まれたファイル
++ row  `annotations`（ページに対して）  ページの注釈で、`List[Pdf.Annotation]` として
+
+@ 0 2 0 0a2e300d15d92a921c0facf1344e609b
++ 注釈は、キーで調べる辞書ではなく、矩形と URI を持つ `Pdf.Annotation.Link` や内容を持つ `Pdf.Annotation.Note` のような型付きのケースである。

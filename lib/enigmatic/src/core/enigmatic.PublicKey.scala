@@ -38,7 +38,7 @@ import anticipation.*
 import contingency.*
 import distillate.*
 import fulminate.*
-import gastronomy.ProcessingPermit
+import gastronomy.Permit
 import gastronomy.Signing
 import gossamer.*
 import monotonous.*
@@ -123,7 +123,7 @@ object PublicKey:
 
 case class PublicKey[cipher <: Cipher](bytes: Data):
   def verify[encodable: Encodable in Data](value: encodable, signature: Signature[cipher])
-    ( using algorithm: cipher & Signing, erased weakness: ProcessingPermit[Weakness[cipher]] )
+    ( using algorithm: cipher & Signing, erased weakness: Permit.Processing[Weakness[cipher]] )
   :   Boolean =
 
     algorithm.verify(encodable.encode(value), signature.bytes, bytes)

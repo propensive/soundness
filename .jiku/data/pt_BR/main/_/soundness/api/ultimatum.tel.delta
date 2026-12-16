@@ -1,0 +1,926 @@
+jiku 2 language
+
+@ 0 7 0 12458e891ff356011912d13edeb3df23
++     _Ultimatum_ desenha uma interface de usuário de terminal do jeito que um motor de layout
++     desenha uma janela: uma árvore de **painéis** é resolvida contra o tamanho do terminal
++     em retângulos, cada painel pinta dentro do seu próprio retângulo, e um laço de eventos —
++     o **formulário** — resolve e repinta de novo à medida que o usuário digita, o terminal é
++     redimensionado ou uma tarefa em segundo plano muda o que um painel mostra. Ele não
++     entrega um cursor e uma tela; entrega a cada painel um `Tui.Extent` confinado ao seu
++     retângulo, que é ao mesmo tempo um `Board` onde desenhar e um `Stdio`, de modo que um
++     simples `Out.println` no corpo de um painel cai dentro daquele painel e em nenhum outro
++     lugar.
+
+@ 0 6 0 047240f2c608ff8418bb80f8cc3f3764
++     Tab alterna o foco entre os campos, Escape ou Ctrl-C encerra o formulário, e todo outro
++     evento vai para o campo em foco. O layout é _reativo_: um `Tui.Fixture` informa, a cada
++     resolução, o tamanho de que o seu conteúdo atual precisa, de modo que um editor que
++     quebra para uma segunda linha empurra os seus irmãos para baixo, uma tabela cujos dados
++     mudaram renegocia as suas colunas, e um contêiner `Tui.Panes` que recebe acréscimos
++     enquanto o formulário roda o reorganiza. Uma célula `Tui.Reading` atribuída a partir de
++     uma tarefa em segundo plano repinta o indicador que a mostra.
+
+@ 0 20 0 1842c20067f323860ad272742e2d53e7
++     - `ultimatum.core` — o modelo de layout (`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`,
++       `Tui.Arrangement`, `Tui.Frame`, `Tui.Placement`, `Tui.Region`), a DSL (`panel`,
++       `editor`, `menu`, `scrolling`, `stack`, `strip`, `grid`, `border`), os drivers
++       (`conduct`, `layout`, `paint`, `Tui.Form`), as superfícies (`Tui.Extent`, `Tui.FlowExtent`,
++       `Tui.Block`, `Tui.Screen`), as fixtures (`Tui.Fixture`, `Tui.Focus`, `Tui.EditorField`,
++       `Tui.MenuField`, `Tui.ScrollFixture`), o relógio de animação `Tui.Tick`, e as políticas de
++       renderização inline `Tui.Block.Anchoring`, `Tui.Block.Growth` e `Tui.Block.Shrink`,
++       com os seus pacotes de escolhas.
++     - e, também em `ultimatum.core`, os indicadores — spinners, barras de progresso,
++       medidores, sparklines, contadores, cronômetros e indicadores de etapas, escolhidos pelo
++       _tipo_ do status que exibem (`Tui.Fraction`, `Tui.Reckoning`, `Tui.Standing`,
++       `Duration`, `Tui.Countdown`, `Tui.Transfer`, `Tui.Meter`, `Sequence[Double]`,
++       `Sequence[Tui.Step]`, qualquer um deles `Tui.Captioned` ou `Optional`), guardados em
++       uma célula `Tui.Reading` e mostrados com `gauge` em um layout, com `whilst` no cursor
++       durante um bloco, ou com `gaugeLine`/`gaugeRows` como um quadro de texto. O design é
++       selecionado pelo given `Gaugeable` em escopo, as cores por um `Gaugeable.Palette` e o
++       repertório de caracteres por `Gauging`, cada um um import independente; ele depende de
++       `aviation` e `quantitative` para durações e quantidades de bytes, e é por isso que é
++       um componente separado.
++     - `ultimatum.tables` — `TableFixture` e `tabular`, uma `Tabulation` de escritoire como
++       um painel ao vivo que dispõe as suas colunas de novo a cada largura; separado para que
++       `escritoire` não seja imposto a todo usuário do núcleo.
+
+@ 0 7 0 0458560b04ba69fc1d4198b4566f2915
++     Tudo é exportado para o módulo guarda-chuva `soundness`, e os pacotes de escolhas se
++     fundem com os do próprio guarda-chuva; `border` é o único construtor da DSL que o
++     guarda-chuva não encaminha atualmente, então ele é acessado como `ultimatum.border`. Os
++     drivers interativos rodam dentro da sessão `interactive` de profanity, e por isso
++     precisam de um `Monitor` (de `supervise`) e de um `Probate`; as superfícies em memória
++     (`Tui.Screen(width, height)`, `Tui.Block(width, height)`, `Tui.FlowExtent`) precisam só de um
++     `Stdio`, e é assim que o layout é testado sem um terminal.
+
+% 0 2 0 02c3e2eae7c9c7f508b65ec60edbb44e
+
+@ 0 8 0 0af373342d66e3781c22a63a421266d8
++       `conduct(mode)(pane)` conduz um `Tui.Form` sobre o terminal da sessão `interactive` que o
++       envolve: resolve o layout, pinta cada painel e então itera sobre os eventos do terminal
++       até que Escape ou Ctrl-C (ou Ctrl-D) o encerre. Tab alterna o foco entre as fixtures
++       focáveis (`editor`, `menu`, `scrolling`), rastreadas por identidade para que o foco
++       sobreviva a um painel inserido antes dele; qualquer outro pressionamento de tecla vai
++       para a fixture em foco; um `Terminal.Info.WindowSize` reorganiza o layout para o novo
++       tamanho; e um `Terminal.Info.Redraw` — que uma mutação de `Tui.Panes`, uma atualização
++       de `Tui.Reading`, um `TableFixture#refresh` ou um tick de animação coloca na fila de
++       eventos — repinta.
+
+@ 0 6 0 078e68b0910b79690ef0870c3f2f7b15
++       Ele precisa de um `Terminal` (de `interactive`), de um `Monitor` (de `supervise`) e de
++       um `Probate` para a tarefa de repintura adiada, e de uma política `Tui.Block.Anchoring`,
++       `Tui.Block.Growth` e `Tui.Block.Shrink`, cada uma com um padrão no seu objeto
++       companheiro e substituída pela importação de um given de `inlineAnchoring`,
++       `inlineGrowth` ou `inlineShrink`. Um layout com um indicador animado arma um único
++       temporizador no período mais curto pedido por qualquer uma das suas fixtures; um layout
++       de painéis estáticos não arma nenhum e é puramente orientado a eventos.
+
+@ 0 4 0 1f0b3ed991b53e4b1faec3d92227d80b
++       O ponto de entrada se chama `conduct` em vez de `form` porque o renderizador de
++       formulários HTML de telekinesis é dono de `form` no módulo guarda-chuva `soundness`; a
++       classe que ele conduz mantém o nome `Tui.Form`.
++   refer ultimatum.Tui.Form
+
+@ 0 7 0 1b26fd8286a3dbe100b9e309510588a0
++ entry .layout   imprime um layout de painéis uma vez, como um bloco estático no cursor
++     `layout(pane)` resolve e pinta a árvore de painéis em um `Tui.Block` sobre o terminal da
++     sessão, apresenta-o como um bloco da altura de que o seu conteúdo precisa, e deixa o
++     cursor em uma linha nova abaixo dele — uma renderização de uso único sem laço de eventos,
++     para um relatório ou um resumo que é desenhado e depois rolado para cima como qualquer
++     outra saída. Ele precisa de um `Terminal` e das três políticas inline
++     (`Tui.Block.Anchoring`, `Tui.Block.Growth`, `Tui.Block.Shrink`), cujos padrões vêm dos
++     seus objetos companheiros.
+
+@ 0 8 0 02525efa431dc28c184b9fd117ad9526
++ entry .paint   resolve uma árvore de painéis contra um `Board` uma vez e pinta cada folha no seu retângulo
++     `paint(root, pane)` é a etapa de desenho por si só, sem sessão de terminal e sem laço de
++     eventos: o painel é projetado em um `Tui.Frame`, resolvido contra a largura da raiz (e,
++     para um `Tui.Block`, a altura que o conteúdo mede; para qualquer outro board, a altura do
++     board), e o conteúdo ou a fixture de cada folha é renderizado em um `Tui.FlowExtent` sobre o
++     seu retângulo, que é então composto sobre a raiz, e a raiz é descarregada. É assim que
++     um layout é renderizado em uma superfície em memória para testes, ou sobre um
++     `Board.Terminal` sem nenhum buffer.
+
+% 0 1 0 13bb4fb06c001f29111d20de4f60293e
+
+@ 0 3 0 17e2972cff76b3d10987d4a99d560460
++     Um `Tui.FlowExtent` usado como raiz é ele próprio um `Board`, e o seu `render` lê de volta a
++     grade composta como texto simples, uma linha de texto por linha da grade. Um `Tui.Fixture`
++     pintado assim recebe `focused = false`.
+
+@ 0 7 0 18868f3e58d4d0cb0387ee74a23a2857
++ entry .panel   um painel folha cujo conteúdo é desenhado no seu retângulo resolvido
++     `panel(fraction, minWidth, maxWidth, minHeight, maxHeight)(content)` é o bloco de
++     construção básico: um `Tui.Pane.Leaf` cujo `content` roda depois que o layout foi
++     resolvido e o retângulo do painel é conhecido, com o `Tui.Extent` desse retângulo no
++     contexto. O `Tui.Extent` é um `Board` — `move`, `put`, `clear` — e um `Stdio`, de modo que
++     `Out.print` dentro do corpo escreve no painel; o texto quebra na largura do painel e rola
++     quando excede a altura, como um pequeno terminal, e nunca vaza para um vizinho.
+
+% 0 1 0 055d1f3b8a2effa400332e2f9c439497
+
+@ 0 9 0 1526f6fe090fb49d15f9379342b7986a
++ entry .editor   um painel de editor de linha focável, cuja altura cresce à medida que o seu texto quebra
++     `editor(initial, fraction, minWidth, maxWidth, minHeight, maxHeight)` é um
++     `Tui.Pane.Widget` que hospeda um `Tui.EditorField` sobre um `LineEditor` de profanity. O
++     campo é desenhado pela `Interaction[Text, LineEditor]` compartilhada, mostra o cursor de
++     hardware enquanto tem foco e o esconde caso contrário, e informa como altura intrínseca o
++     número de linhas em que o seu valor quebra na largura que recebeu por último, de modo que
++     um editor que excede uma linha empurra para baixo os painéis abaixo dele. O seu valor é
++     lido de volta do `Tui.EditorField`, e é por isso que um formulário que precisa do texto
++     depois constrói o próprio campo e o envolve em `Tui.Pane.Widget`.
+
+% 0 1 0 18556ae75d01dfd21536c7a4bea3235e
+
+@ 0 7 0 13e8a9091d9fbd6b1d8c74c57e43a737
++ entry .menu   um painel de menu de seleção focável, uma linha por opção
++     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)` é um
++     `Tui.Pane.Widget` que hospeda um `Tui.MenuField` sobre um `SelectMenu` de profanity:
++     `options` são quaisquer valores `Showable` e `current` é o selecionado inicialmente. Up
++     e Down movem a seleção; a opção selecionada é marcada com `>` enquanto o menu tem foco e
++     com `·` quando não tem, de modo que a seleção está sempre visível e o menu em foco se
++     distingue. O cursor de hardware permanece escondido em um menu. A sua altura intrínseca
++     é o número de opções.
+
+@ 0 6 0 04109617c43e4f9b0782f182bd07a272
++ entry .scrolling   um painel viewport sobre um `Tui.ScrollFixture`, rolado com Up e Down quando em foco
++     `scrolling(fixture)` é um `Tui.Pane.Widget` com um `Tui.Sizing` padrão sobre um
++     `Tui.ScrollFixture` que quem chama já construiu: a fixture, e não o seu conteúdo, é o
++     parâmetro, de modo que quem chama mantém o handle e pode chamar `scroll`, `toBottom` e
++     `refresh` nela enquanto o formulário roda. Qualquer retângulo que o layout atribua se
++     torna o viewport, e uma barra de rolagem aparece na sua coluna mais à direita quando o
++     conteúdo é mais alto.
+
+% 0 1 0 15dd3fc32c6bfcf20c8d997b7580f39e
+
+@ 0 9 0 0a5dd6375ad6fc4c0666b0e8b9d4b4c5
++ entry .border   envolve um painel em uma borda de caracteres de desenho de caixa, nos lados pedidos
++     `border(style, top, right, bottom, left)(child)` cerca `child` com linhas desenhadas em
++     um `Tui.BorderStyle` (`Tui.BorderStyle.light` por padrão): cada lado pedido é um painel de uma
++     célula cuja linha é regenerada a partir do seu tamanho resolvido, de modo que uma aresta
++     sempre cobre exatamente a região com borda e se redesenha quando o layout é
++     redimensionado, e um canto só é desenhado onde dois lados pedidos se encontram. Uma borda
++     parcial é, portanto, uma linha simples: `border(top = false, left = false, right =
++     false)` sublinha um título com uma única linha e sem cantos. A borda reserva uma linha
++     ou coluna em cada lado que desenha, que o resolvedor soma ao tamanho mínimo do filho.
+
+% 0 1 0 083aebe82e1a0c6b05090a89b3b0ecfd
+
+@ 0 7 0 14a6d347085c275b182cef99a2776666
++         Um `Pane` é o que a DSL constrói e os drivers consomem. É um enum de três formas.
++         `Leaf(sizing, content)` é um painel (`panel`): um `Sizing` e uma função do `Tui.Extent^`
++         resolvido para `Unit`, executada depois que o retângulo é conhecido. `Widget(sizing,
++         fixture)` hospeda um `Fixture` ao vivo (`editor`, `menu`, `scrolling`, `gauge`,
++         `tabular`), que mantém o seu próprio estado, informa o seu tamanho intrínseco e pode
++         receber foco. `Branch(sizing, arrangement, panes)` divide o seu espaço entre os filhos
++         de um contêiner `Panes` segundo um `Arrangement` (`stack`, `strip`, `grid`).
+
+@ 0 5 0 0ec8beac37dbcae51adf940d723390cf
++         Uma árvore de painéis é pura: o conteúdo de uma folha é uma função pura do seu
++         `Tui.Extent`, que é ele próprio o `Board` e o `Stdio` em que ela desenha, de modo que os
++         painéis podem ser coletados e percorridos livremente. A árvore é projetada em um
++         `Frame` para resolução com `#frame` e percorrida em busca das suas folhas com
++         `#leaves`, na mesma ordem, de modo que as células de um `Placement` resolvido formam
++         pares, uma a uma, com as folhas.
+
+% 1 1 0 025aca27bdb4b7a503c6f5cce4a0316f
+
+@ 0 13 0 1fb04a648ea302e607dd6892c22e99a8
++     entry #sizing   como este painel é dimensionado dentro do seu pai: o seu peso e os seus limites
++     entry #frame   a estrutura de layout pura, com o conteúdo descartado, para o resolvedor
++         Um `Leaf` ou um `Widget` se torna um `Frame.Cell` apenas do seu `Sizing` declarado; um
++         `Branch` se torna um `Frame.Split` sobre o conteúdo _atual_ do seu contêiner, de modo
++         que um `Panes` alterado é resolvido de novo. Um `Tui.Form` em execução não usa essa
++         projeção diretamente: ele eleva o mínimo de cada widget ao tamanho que o seu conteúdo
++         mede na largura que ocupou por último, e é assim que um conteúdo que cresce empurra o
++         resto do layout.
++     entry #leaves   os painéis folha na ordem do frame: da esquerda para a direita em uma faixa, de cima para baixo em uma pilha
++         Um `Leaf` ou um `Widget` é a sua própria e única folha; um `Branch` produz as folhas
++         dos seus filhos concatenadas. A ordem corresponde às células do `Placement` em que
++         `#frame` se resolve.
++     entry #weight   uma cópia deste painel com um novo peso `fraction`, para uso como filho de uma divisão
++         O conteúdo, a fixture ou os filhos são compartilhados com o original; só a fração do
++         `Sizing` muda.
+
+@ 0 8 0 13e6ea79cca9d7b104511d3115c842b7
++   entry .Occupancy   quanto do terminal um layout interativo ocupa: inline ou tela cheia
++       O modo em que `conduct` e `Tui.Form` rodam. `Fullscreen` toma o terminal por meio do buffer
++       de tela alternativa (restaurado na saída), preenche a sua altura fixa e repinta só as
++       células que mudaram. `Inline` desenha um bloco de altura variável no cursor,
++       dimensionado para o seu conteúdo, sem o buffer alternativo, de modo que o scrollback do
++       terminal permanece intacto e o bloco continua na tela depois que o formulário termina,
++       com o cursor em uma linha nova abaixo dele. O enum se chamava `Mode`; foi renomeado
++       para não colidir com o `Mode` de aperture no módulo guarda-chuva `soundness`.
+
+@ 0 35 0 1cd990d19eb3cd3a0d772df7ea00ddd2
++     entry .apply   uma raiz sobre um terminal, lido ao vivo, ou uma raiz de tamanho fixo sobre um `Stdio`
++         `Block(terminal)` toma do contexto as três políticas inline e o `Stdio`, o
++         `knownColumns` e o `knownRows` do terminal, relidos a cada quadro; o seu resultado
++         captura o terminal. `Block(width, height)` toma do contexto um `Stdio` e as políticas,
++         e é uma raiz nova de tamanho fixo.
++     entry #anchor   guarda a resposta do terminal à consulta de cursor do redimensionamento, para a próxima apresentação redimensionada
++         `anchor(row, column)` registra onde o terminal deixou o cursor estacionado depois de
++         refazer a quebra da tela em um redimensionamento (coordenadas de tela a partir de um).
++         A próxima apresentação depois de `invalidate` a usa para calcular onde começa agora o
++         resíduo do bloco antigo — modelando tanto um terminal que refaz a quebra de cada linha
++         quanto um que trunca, cortando no lugar, e confiando no modelo que prevê a coluna da
++         resposta —, limpa a partir dali e acopla de novo, de modo que o scrollback acima do
++         bloco sobrevive. Uma resposta que não corresponde a nenhum dos modelos, ou a falta de
++         resposta, recorre à limpeza completa da política. A âncora é consumida por essa
++         apresentação, usada ou não. `Tui.Form` faz esse encanamento sozinho.
++     entry #width   a largura ao vivo, do terminal, relida a cada quadro
++     entry #reframe   redimensiona a grade para a altura medida do bloco, limitada às linhas do terminal
++         `reframe(width, height)` realoca e esvazia a grade antes que cada quadro seja
++         composto; o driver a chama com a altura que o conteúdo mede.
++     entry #cursor   registra se o cursor de hardware deve ficar visível, o que `flush` aplica
++     entry #reset   esquece tudo o que foi registrado sobre o que está na tela, de modo que o próximo quadro seja um primeiro quadro
++         Depois que quem chama limpou a tela por conta própria, isto faz a próxima apresentação
++         renderizar no cursor atual como se nada tivesse sido desenhado, em vez de relativa a um
++         bloco anterior ou acoplada a ele.
++     entry #showCaret   registra a célula do caret, local ao bloco; `flush` coloca o cursor de hardware ali
++     entry #flush   apresenta a grade em uma única escrita: um diff onde a geometria não mudou, senão um redesenho completo
++         Sob `Anchoring.Flow`, o bloco é desenhado relativamente ao cursor; sob todas as outras
++         ancoragens, é endereçado de forma absoluta. O redesenho completo acopla, cresce, encolhe
++         e limpa conforme dizem as políticas, apara cada linha até o seu conteúdo (o apagamento
++         do terminal limpou o resto) para que a quebra refeita em um redimensionamento seja
++         previsível, redefine o estilo depois de qualquer linha que emitiu cor para que nada
++         vaze, e estaciona o cursor na célula do caret — escondido ou não — para que um
++         redimensionamento posterior possa perguntar para onde o bloco foi.
++     entry #finish   leva o cursor para uma linha nova abaixo do bloco e o mostra de novo
++         Chamado quando o formulário termina, para que a saída seguinte continue depois do bloco
++         renderizado, como um prompt enviado. Sob `Anchoring.Fullscreen`, ele também sai do
++         buffer de tela alternativa, restaurando o que estava lá antes.
+
+% 0 1 0 0af6caa2f7c1f7f2191434f88444f7dc
+
+@ 0 9 0 16b3546e128e27f8195cd5df29b4e5b8
++         O motor por trás dos givens de `meters`, associado a `Meter`. Um medidor não é
++         progresso — ele pode tanto cair quanto subir —, então estes designs marcam a escala e
++         colorem a leitura conforme onde ela está nela, por meio de `Gaugeable.Palette#severity`.
++         `Battery` são células com tampa e um terminal saliente, que avermelha à medida que
++         *esvazia*; `Thermometer`, uma coluna de cinco linhas lida de baixo para cima com um
++         bulbo embaixo; `Needle`, um traço que se desloca ao longo de uma escala marcada, sem
++         nada preenchido atrás dele; `Bullet`, uma medida sobre um trilho qualitativo cujas
++         faixas sombreadas dizem o que conta como baixo, razoável e alto; `Column`, uma única
++         célula cuja altura de bloco é a leitura; e `Ascii`, a forma `[####----]`. Eles diferem
++         em altura e também em largura, e é por isso que `Meter` não tem design padrão.
+
+@ 0 5 0 194dd87aaf7f8eb905fab66e7211b3f2
++         `Gradient(stop1, stop2, …)` constrói uma rampa a partir de paradas igualmente
++         espaçadas, e `gradient(0.3)` interpola entre as duas paradas de cada lado dessa posição,
++         canal por canal em sRGB. Uma parada repetida achata aquela parte da rampa, e é assim
++         que `Gaugeable.Palette#severity` mantém uma cor em toda a metade inferior antes de começar a
++         subir. Um gradiente de uma parada devolve a sua parada em toda parte, e um vazio, preto.
+
+% 0 1 0 0f477d8720658f440f5554f06ff5b1d6
+
+@ 0 5 0 0b3ee1919fd7d31a064afd2472a55592
++         As amostras são escaladas para o seu próprio intervalo, a menos que `#scaled` fixe o
++         piso e o teto, e uma sparkline mais estreita do que a sua série é *dizimada* por
++         `.decimate` — cada célula mostra o máximo das amostras que cobre —, nunca truncada, já
++         que uma sparkline truncada mostraria só as amostras mais antigas enquanto parece a
++         série inteira. Cada célula é colorida pela sua altura por meio de
++         `Gaugeable.Palette#lengthwise`.
+
+@ 0 7 0 112097145e632a210b9a06dd804b982e
++         Um só vocabulário serve a um marcador de situação de uma célula, a um `Step` em uma
++         checklist e a uma busca de cor em uma paleta (`Gaugeable.Palette#colorOf`). Como status por
++         si só, um `Standing` é desenhado como um único glifo por meio de um design
++         `Standing.Marks`: o padrão do objeto companheiro é `standings.tickStanding`
++         (`✓ ✗ ! ‑ ⠋ ·`), e o pacote `standings` tem formas mais pesadas, quadradas, ASCII e
++         por extenso, importadas pelo nome. Todo design carrega a situação no seu *glifo* e não
++         só na sua cor, de modo que ela sobrevive a um terminal monocromático, a um stream
++         redirecionado e a um leitor que não distingue vermelho de verde.
+
+@ 0 22 0 02c8559d366048610b7f30ed95f6fe4f
++       entry #succeeded   o glifo para `Standing.Succeeded`
++       entry #failed   o glifo para `Standing.Failed`
++       entry #warned   o glifo para `Standing.Warned`
++       entry #skipped   o glifo para `Standing.Skipped`
++       entry #running   o glifo para `Standing.Running`
++       entry #pending   o glifo para `Standing.Pending`
++       entry #columns   a largura de cada glifo deste conjunto
++       entry #repertoire   o `Gaugeable.Glyphs` menos ousado que consegue desenhar estas marcas
++       entry #narrower   as marcas a que recorrer quando estas não couberem ou não forem permitidas
++       entry #apply   o glifo para uma situação
++       entry #fit   as primeiras marcas da cadeia de fallback que cabem em uma largura e são permitidas, se houver
++       entry #leastColumns   a menor largura da cadeia
++       entry #draw   uma situação como um glifo colorido, preenchido até uma largura
++           A cor é `Gaugeable.Palette#colorOf` para a situação; uma largura em que nenhuma das marcas
++           da cadeia cabe dá uma linha em branco.
++       entry #gaugeable   estas marcas como um `Standing is Gaugeable`, inelástico e de uma linha
++     entry .gaugeable   o design padrão, `standings.tickStanding`: o visto e o xis quase universais
++   entry .Step   uma etapa nomeada de um processo de várias etapas, com a sua situação e uma nota opcional
++       `Step(name, standing, detail = Unset)`. Uma série de etapas é uma simples
++       `Sequence[Step]`, que os givens de `processions` desenham como uma checklist, uma trilha
++       de navegação, uma corrente de contas, uma posição numerada ou uma faixa. O `detail` (um
++       erro, um artefato, uma duração) é carregado para um design que tenha espaço para
++       mostrá-lo ao lado da etapa.
+
+@ 0 9 0 1c95da4d3aae3865108bc05076f8f1fc
++     entry #write   uma duração em segundos como texto, neste estilo
++     entry #columns   as células que a duração escrita ocupa
++     entry #elapsed   este estilo como um `Duration is Gaugeable`, desenhado no papel `muted` da paleta
++         Tempo decorrido é material de referência, não um aviso. Inelástico e de uma linha.
++     entry #countdown   este estilo como um `Countdown is Gaugeable`, opcionalmente ficando vermelho à medida que o tempo se esgota
++         `countdown(urgent)`: com `urgent`, o número é colorido por `Gaugeable.Palette#severity` lida
++         de trás para frente ao longo do último minuto, de modo que ele passa pela cor de aviso
++         e fica vermelho ao se aproximar de zero; sem ele, é desenhado no papel `caption`.
++   entry .Transfer   bytes movidos em relação aos bytes a mover, com o tempo que isso levou
+
+@ 0 8 0 0e27e30c3d341c560b018f42fbe186fa
++   entry .BorderStyle   os seis glifos com que um `border` desenha: duas linhas divisórias e quatro cantos
++     detail
++         Um `Tui.BorderStyle` nomeia uma linha divisória horizontal, uma linha divisória vertical e
++         os cantos superior esquerdo, superior direito, inferior esquerdo e inferior direito,
++         cada um como `Text`. Uma borda preenche o seu retângulo repetindo a sua linha, de modo
++         que um único estilo serve para qualquer tamanho, e um canto só é desenhado onde dois
++         lados pedidos se encontram. Cinco estilos são fornecidos como valores do objeto
++         companheiro, e `.apply` constrói um a partir da tabela de desenho de caixas do
++         tessellate, para que qualquer espessura de linha tenha cantos coerentes.
+
+% 2 2 0 13319f7405e047f61bb038b56492392d
+
+@ 0 23 0 06b659b43e6fd5a7197c767f49a4373a
++         Tui.BorderStyle.light.topLeft     // t"┌"
++         Tui.BorderStyle.rounded.topLeft   // t"╭"
++         Tui.BorderStyle.heavy.horizontal  // t"━"
++         Tui.BorderStyle.double.vertical   // t"║"
++         Tui.BorderStyle.ascii.topLeft     // t"+"
++         ```
++     refer ultimatum.border
++     entry .apply   um estilo obtido de um `LineCharset` do tessellate e de uma espessura `BoxLine`
++         `Tui.BorderStyle(charset, line)` lê cada glifo do charset pelas espessuras das arestas que
++         se encontram nele — uma linha horizontal é `line` à esquerda e à direita, um canto
++         superior esquerdo é `line` à direita e embaixo, e assim por diante —, de modo que os
++         cantos sempre combinam com as linhas. `Tui.BorderStyle(LineCharset.Default, BoxLine.Thin)`
++         é `.light`.
++     entry .light   linhas simples finas com cantos retos; o padrão
++     entry .rounded   linhas simples finas com cantos arredondados
++     entry .heavy   linhas simples grossas com cantos retos
++     entry .double   linhas duplas
++     entry .ascii   `-`, `|` e `+`, para um terminal sem glifos de desenho de caixas
++     entry #horizontal   o glifo que uma linha divisória horizontal repete
++     entry #vertical   o glifo que uma linha divisória vertical repete
++     entry #topLeft   o canto superior esquerdo
++     entry #topRight   o canto superior direito
++     entry #bottomLeft   o canto inferior esquerdo
++     entry #bottomRight   o canto inferior direito
+
+@ 0 9 0 12dd3f1ccea924d217cee5d3b5fc1331
++   entry .Extent   um terminal virtual confinado a um retângulo: o `Board` e o `Stdio` em que um painel desenha
++     detail
++         Um `Tui.Extent` é o que o corpo de um `panel` recebe no contexto. Ele é um `Board`, então um
++         widget se posiciona com `move` e escreve com `put`, e é um `Stdio`, então um simples
++         `Out.println` no corpo flui para dentro do retângulo; por ser um `Stdio`, o extent no
++         corpo de um painel encobre qualquer `Stdio` de terminal inteiro em escopo, e é isso que
++         mantém a saída de um painel dentro do painel em vez de na tela inteira. `#region` é o
++         retângulo que ele cobre dentro da sua superfície pai. `Tui.FlowExtent` é a implementação
++         padrão.
+
+% 2 2 0 149afc1934b2d112116a370ba0ed76bb
+
+@ 0 8 0 0daeb1490434b8c511a67cd0024e31b9
++         val ruler: Tui.Pane = panel(minHeight = 1, maxHeight = 1):
++           val extent = summon[Extent]
++           extent.move(Prim, Prim)
++           extent.put(t"·"*extent.width)
++         ```
++     refer ultimatum.Tui.FlowExtent
++     refer ultimatum.panel
++     entry #region   o retângulo que este extent cobre dentro da sua superfície pai
+
+@ 0 11 0 013372522a40c43d067dcc959ef9726f
++   entry .FlowExtent   um `Board` confinado a um retângulo de uma superfície pai, sustentado por uma grade de caracteres
++     detail
++         `Tui.FlowExtent(parent, rect)` é o `Tui.Extent` que os drivers entregam a cada folha: as
++         escritas fluem e quebram dentro do retângulo (contando colunas de exibição, de modo que
++         um glifo CJK largo ocupa duas células e quebra inteiro em vez de ficar sobre a borda),
++         uma quebra de linha vai para o início da linha seguinte, a grade rola para cima quando
++         a última linha se enche, e `#flush` compõe a grade sobre o pai uma linha de cada vez por
++         meio dos próprios `move` e `put` do pai, de modo que o posicionamento é sempre expresso
++         pela interface `Board` e nunca como escapes inline. O pai não recebe flush do extent: o
++         driver apresenta a raiz uma vez depois que todo painel foi composto, de modo que um
++         quadro é emitido inteiro.
+
+% 2 2 0 0aeb0ec567132eef0d22e70b356f380d
+
+% 0 4 0 0cd2526eb1c970151873d0589b013a88
+
+% 0 3 0 10dee6d432f678e90e5a53b2a00793c9
+
+@ 0 16 0 1b931bf99ff4a69e16140f61c62128bf
++         Os membros sustentados pela grade que ele compartilha com as raízes — `width`,
++         `height`, `move`, `put` (para `Text` ou `Teletype`, de modo que a cor sobrevive),
++         `clear`, `clearLine`, `invalidate` e `render`, que lê a grade de volta como texto
++         simples com as linhas unidas por quebras de linha — são herdados da superfície comum.
++         Um `Tui.FlowExtent` sobre um `Board.Terminal` é a raiz em que os testes pintam e que leem de
++         volta com `render`.
++     refer ultimatum.Tui.Extent
++     refer ultimatum.paint
++     entry #region   o retângulo que este extent cobre dentro do seu pai
++     entry #cursor   mostra ou esconde o cursor de hardware, por meio do pai
++     entry #showCaret   deixa o cursor em uma célula local do extent, traduzida para as coordenadas do pai
++     entry #flush   compõe a grade sobre o pai, uma linha de cada vez, no deslocamento do retângulo
++     entry #termcap   o `Termcap` que o extent informa como `Stdio`: ANSI, true color, a largura do retângulo
++     entry #out   o stream de saída padrão do extent como `Stdio`: silenciado, já que a renderização passa por `flush`
++     entry #err   o stream de erro padrão do extent como `Stdio`: silenciado
++     entry #in   o stream de entrada padrão do extent como `Stdio`: silenciado
++     entry #print   a escrita do `Stdio`: dispõe o texto pelo mesmo modelo de cursor que `put`
+
+@ 0 1 0 17169b56cc0e04da1b61e4a61b93defa
++   entry .Fixture   um elemento ao vivo que o layout pode hospedar: guarda estado, renderiza a si mesmo e informa o seu tamanho
+
+% 1 1 0 07e6a01dfff7d1541c179cf18d0eb024
+
+@ 0 9 0 14d0287c6114c6e90f9ee7fbcf80f326
++         Um `Tui.Fixture` é o que um `Tui.Pane.Widget` carrega. Ele é dono do seu próprio estado
++         mutável, renderiza a si mesmo em qualquer `Board` que o driver lhe der — de modo que o
++         driver pode movê-lo para um novo retângulo ao refazer o layout — e informa por meio de
++         `#measure` o tamanho intrínseco de que o seu conteúdo atual precisa, que é o gancho que
++         o layout reativo usa para aumentar ou diminuir um painel: um `Tui.Form` em execução eleva a
++         largura e a altura mínimas de cada widget ao que ele mede na largura que ocupou por
++         último. `#period` é o contrato de animação: uma fixture que quer ser redesenhada por um
++         relógio diz com que frequência, o formulário arma um temporizador no menor período entre
++         as fixtures ativas, e não arma nenhum quando toda fixture é estática.
+
+@ 0 4 0 066336cfeba0c1841ba32f8b95ee352a
++         Uma fixture não precisa aceitar entrada: um indicador não aceita, e por isso fica fora
++         do ciclo do Tab. `Tui.Focus` acrescenta o tratamento de entrada por cima, e `Tui.EditorField`,
++         `Tui.MenuField` e `Tui.ScrollFixture` são as fixtures focáveis do núcleo; `TableFixture` e a
++         fixture de indicador são só de exibição.
+
+% 2 2 0 0d849012645f009c071fd845ee237a0c
+
+@ 0 1 0 136f954006762a0c081a6befaf0946af
++         class Clock extends Fixture:
+
+% 0 1 0 048d6f534650a0ce1b76801ad6d7b0ac
+
+% 0 1 0 0ea086c469569a920bc99bcbd4749ea1
+
+% 0 1 0 1a79843c11841b1900520c9243cc7e4a
+
+% 0 1 0 1460caedeb0be27d061cea6909b4b5d5
+
+% 0 1 0 0f3df0843afd7a8714b7d0f8c072b8c8
+
+% 0 1 0 0c18811268310e6701bff1c16262ea39
+
+% 1 1 0 149e4b29938c1c290c7b1bf7fd6bb6f4
+
+% 0 1 0 0d2b84d05f11ed8615757c1aa7a75917
+
+% 1 1 0 1d7efc923afab1460c6c7fb37c85d5ca
+
+% 0 1 0 1cf17864146e35b001614af9c3405ce5
+
+@ 0 12 0 07c8e28e1c3b35d21419b2be5cc6ea0b
++     entry #render   desenha a fixture em um board, informada se tem o foco no momento
++         `render(canvas, focused)`: o canvas é o `Tui.FlowExtent` sobre o retângulo resolvido da
++         fixture, de modo que o desenho é relativo ao seu canto superior esquerdo e recortado ao
++         seu tamanho. Um host conduzido por `paint` passa `focused = false`.
++     entry #measure   a largura e a altura mínimas de que o conteúdo atual da fixture precisa em uma dada largura
++         `measure(width)` devolve `(minWidth, minHeight)`; o formulário toma o maior de cada um
++         e do limite `Tui.Sizing` declarado do painel. Uma fixture que não reivindica tamanho
++         intrínseco devolve `(0, 1)` e fica com qualquer retângulo que o dimensionamento lhe der.
++     entry #period   quantos milissegundos até a fixture querer ser redesenhada de novo, ou `Unset` se só quando houver mudança
++         Um spinner devolve o seu intervalo entre quadros; uma barra, um editor ou uma tabela
++         devolve `Unset`. Uma fixture com período é repintada a cada quadro, tenha ou não mudado
++         qualquer outra coisa nela, já que a sua aparência depende do relógio.
+
+@ 0 1 0 038cb18eed7e811a1d92aaf17dd0a213
++   entry .Focus   uma fixture que aceita entrada: a categoria focável, alternada com Tab
+
+% 1 1 0 1438d71a2dcc6b73070924c8a973f6ef
+
+@ 0 6 0 00967e1bd99d096d136ba568885c6144
++         `Tui.Focus` estende `Tui.Fixture` com `#handle`, que incorpora um evento de terminal ao estado
++         da fixture. Um `Tui.Form` mantém as fixtures focáveis na ordem das folhas, move o foco entre
++         elas com Tab (rastreado por identidade, de modo que sobrevive a um painel inserido),
++         envia todo pressionamento de tecla que não seja Tab, Escape e Ctrl-C para a que tem o
++         foco, e repinta tanto o painel que perde o foco quanto o que o ganha. `Tui.EditorField`,
++         `Tui.MenuField` e `Tui.ScrollFixture` o implementam.
+
+% 1 1 0 0ac17c6eb27a92b50bdbbe2f55b53cdb
+
+% 0 1 0 0768f095bfa5c26104f682b24712f0ef
+
+% 0 1 0 0ba272863c0b804c003392a738a5c38b
+
+@ 0 1 0 19c1f1ddad9210d216e120a678145f6a
++     entry #handle   incorpora um evento de terminal ao estado da fixture
+
+@ 0 1 0 139dc0bc1e7d812b17168da278ed6c64
++   entry .EditorField   uma fixture focável que envolve um `LineEditor`, tão alta quanto o seu texto quebrado
+
+% 1 1 0 006894b97bf960f8033bda48fcacca0c
+
+@ 0 5 0 1c6dfe373602ed7d0094c8e8a8f6ed92
++         A fixture que `editor` constrói. Ela guarda um `LineEditor` do profanity, o desenha por
++         meio do `Interaction[Text, LineEditor]` compartilhado, que também posiciona o cursor,
++         mostra o cursor de hardware só enquanto tem o foco, e informa como sua altura as linhas
++         em que o seu valor quebra na largura que recebeu por último, de modo que um editor que
++         cresce além de uma linha empurra o resto do layout para baixo. `#value` é o texto atual.
+
+% 2 2 0 113792847601220713e0495ab00482f8
+
+% 0 1 0 0cd0fb091d6d1d6c02549d3c3fa92d54
+
+% 0 1 0 130c2b5df45c8fb80ed24b8936e98654
+
+% 0 1 0 0f6b69f7a5c3b7ea159f2b67a80ecc7d
+
+% 0 1 0 0c6fc8308f78d64c16000b10be6a7f09
+
+% 0 1 0 009941fb61fb03b70634582f7c2bc08b
+
+% 1 1 0 1bb4f9c5c877ae4e03b8590ad80c59cc
+
+% 0 1 0 0e40995b051323150c14481fb24e9e03
+
+@ 0 4 0 1e2466383c2e6b7d0f491569fca117cc
++     entry #value   o texto atual do editor
++     entry #render   desenha o editor e o seu cursor; o cursor de hardware só é mostrado quando tem o foco
++     entry #handle   aplica um pressionamento de tecla ou outro evento ao editor de linha
++     entry #measure   `(0, rows)`: sem largura mínima, e uma linha por linha quebrada do valor
+
+@ 0 1 0 0926c897c72ec3ab12feecf67ebe86e0
++   entry .MenuField   uma fixture focável que envolve um `SelectMenu`, uma linha por opção
+
+% 1 1 0 0cf71e6593d3c6620505c2469711ddbd
+
+@ 0 4 0 1b66d8bc24242c6d07cff0dc0ff21f14
++         A fixture que `menu` constrói, sobre um `SelectMenu` do profanity de itens `Showable`.
++         As setas para cima e para baixo movem a seleção; a opção selecionada é marcada com
++         ` > ` enquanto o menu tem o foco e com ` · ` caso contrário, toda outra opção é recuada
++         três células, e o cursor de hardware é mantido escondido, já que um menu não tem
++         cursor de texto. `#value` é o item selecionado.
+
+% 2 2 0 14bb1fa276ac550600bab94e0ebfc4e4
+
+% 0 1 0 151fa3fd852db35b1e6ae30a39a4d8a9
+
+% 0 1 0 16315ec91531c26b00e1f1f8a3594826
+
+% 0 1 0 13966c5886f737920f1638d8b4c8fd49
+
+% 1 1 0 0f387f5f41f8821a0a384aa082cb805e
+
+% 0 1 0 150665f0bf734d431dd459df184e2245
+
+@ 0 4 0 1a97c987619aff5b167d86f92175db47
++     entry #value   o item selecionado no momento
++     entry #render   desenha as opções com a seleção marcada, seta quando tem o foco e ponto quando não
++     entry #handle   aplica um pressionamento de tecla ao menu de seleção
++     entry #measure   `(0, options)`: sem largura mínima, e uma linha por opção
+
+@ 0 1 0 0bf119f3cc8346cc0122a2d2e3539785
++   entry .ScrollFixture   um viewport sobre conteúdo mais alto do que o seu espaço, com uma barra de rolagem e uma posição
+
+% 1 1 0 025969063b9b474f0892d950a49e7cd6
+
+@ 0 8 0 01459ef3f695f039003f29afb101bb24
++         `Tui.ScrollFixture(track, thumb)(content)` mostra a janela de `content` — uma lista by-name
++         de linhas `Teletype`, relida a cada renderização, de modo que um log que cresce é visto
++         enquanto cresce — que a sua posição de rolagem seleciona, e desenha uma barra de
++         rolagem na sua coluna mais à direita sempre que o conteúdo é mais alto do que o
++         viewport: uma trilha de glifos `track` (a linha divisória vertical fina por padrão) com
++         um `thumb` (a grossa) cuja altura é proporcional à fração visível e cuja posição é
++         proporcional ao deslocamento da rolagem. Quando o conteúdo cabe, nenhuma barra é
++         desenhada e a largura inteira é usada; o conteúdo é recortado à largura restante, de
++         modo que uma linha longa nunca quebra para dentro da barra.
+
+@ 0 5 0 05aa87110388a2f01351d7017fd96c09
++         A posição é ou _acoplada embaixo_, o estado inicial, em que o viewport segue o fim do
++         conteúdo enquanto ele cresce — um log ao vivo segue a sua cauda —, ou um deslocamento
++         explícito, que fica parado enquanto conteúdo é acrescentado. Rolar para baixo até o fim
++         reacopla. Sob um formulário, as setas para cima e para baixo rolam quando a fixture tem
++         o foco; um host conduzido por `paint` chama `#scroll` diretamente.
+
+% 2 2 0 07e26408ad759636199b19c6809a1002
+
+% 0 1 0 0f0e5ffdcb32ddda16c8e2b80d3fb08a
+
+% 0 1 0 1781d0a323f890d0083c30120310019b
+
+% 0 1 0 1c042582c0dde43b08ef21d48980277a
+
+% 0 1 0 115075b4e1a4ebc31cd011ae0fc3f3da
+
+% 0 1 0 0d827198dffcb0d10759509c167a31d7
+
+% 0 1 0 076e0423860f42b712e7686f3eb40adf
+
+% 1 1 0 16c6fe0c587daa340d036e1273804d45
+
+@ 0 2 0 1876bdb812c65fc0082203e905eafd38
++         A fixture guarda o fornecedor do conteúdo durante toda a sua vida, então o fornecedor
++         precisa continuar válido enquanto o formulário que a hospeda roda.
+
+% 0 1 0 0db63272a76a9c3812d74f09e93f4f57
+
+@ 0 1 0 19ad0f8c6b5e04e910ec80f3bc6ba960
++     entry .apply   um viewport sobre conteúdo by-name, com os glifos da trilha e do polegar da barra de rolagem
+
+% 0 1 0 0f04a0e4a1b4f559125f7a75342ab35d
+
+@ 0 9 0 07051226f9bc19c215f578eab510bd8d
++     entry #refresh   acorda o formulário em execução para renderizar de novo, depois que o conteúdo mudou
++     entry #atBottom   se o viewport está acoplado embaixo, acompanhando o crescimento
++     entry #toBottom   acopla o viewport embaixo de novo e acorda o formulário
++     entry #scroll   move o viewport por um número de linhas, negativo para cima; chegar ao fim reacopla
++         Rolar para cima a partir do estado acoplado primeiro materializa o deslocamento atual
++         do fim; o pedido é limitado ao comprimento do conteúdo e à altura do viewport
++         renderizados por último.
++     entry #handle   `Keypress.Up` rola uma linha para cima e `Keypress.Down` uma para baixo; outros eventos são ignorados
++     entry #measure   `(0, 1)`: sem tamanho intrínseco; qualquer retângulo que o dimensionamento der se torna o viewport
++     entry #render   desenha a janela visível de linhas e, quando elas transbordam, a barra de rolagem na última coluna
+
+@ 0 1 0 1305337e7bf57dcb1337c0f9e2bb887e
++   entry .Form   o driver interativo: resolve de novo, repinta e roteia eventos sobre uma árvore de painéis
+
+% 1 1 0 03dc9b29e482327e02562518a2169387
+
+@ 0 10 0 00b10e37d7e30f00009bec54ae82abf7
++         Um `Tui.Form` é o que `conduct` constrói e executa; ele é usado diretamente para conduzir um
++         layout sobre uma raiz escolhida por você — um `Tui.FlowExtent` ou `Tui.Screen` em memória
++         para um teste, com um iterador de eventos feito à mão. `Form(root, mode, pane, wake,
++         throttle, debounce, scheduleWake)` recebe o `Board` em que desenhar, o `Occupancy`, a
++         árvore de painéis, um callback `wake` que coloca um `Terminal.Info.Redraw` no spool de
++         eventos (ligado a todo `Tui.Panes` e `Tui.Fixture`, para que uma mudança em segundo plano
++         cause uma repintura), o `throttle` e o `debounce` de redimensionamento em milissegundos,
++         e `scheduleWake`, que providencia um despertar adiado depois de um atraso — a repintura
++         de redimensionamento com debounce e o tick de animação o usam. `#run` então percorre
++         um iterador de eventos até que ele se esgote ou o usuário saia.
+
+% 2 2 0 05477a9115c7d29c172b332421c22a93
+
+% 5 1 0 083983f3a1321ab50f5c3f34217af1b5
+
+% 0 1 0 05aac145ee9980d30959aa9db138e7b1
+
+% 0 1 0 1b0fc54a1c3d00b21686ed7dda669004
+
+% 0 1 0 0218f78ed154f51c15b274987a19a90c
+
+% 0 1 0 140c4537f38d4bcc0b2e90bcb699b785
+
+% 0 1 0 0bf3cd5176d0da4f1b95ba940e1490f2
+
+% 0 1 0 0ca5e130e3decf2f0e4a0459f90bb416
+
+@ 0 1 0 05cea2878006c3f519887cd503cc4fe3
++         Form(root, Tui.Occupancy.Fullscreen, stack(editor(), editor())).run(events.iterator)
+
+% 0 1 0 02c354c660c15add043aeefe70df44dd
+
+% 1 1 0 1c62dfa4903f17e5098bce1c02825529
+
+@ 0 12 0 1773e021afd2dc3d0d224bfe70686a60
++         A árvore de painéis é derivada de novo a partir dos seus contêineres ativos a cada
++         quadro, de modo que painéis acrescentados ou inseridos enquanto o formulário roda são
++         percebidos e o layout é reorganizado; o mínimo de cada widget é elevado ao tamanho que
++         o seu conteúdo mede. Em tela cheia, um quadro repinta só as folhas que `dirtyCells`
++         nomeia (mais toda fixture animada), limpando a tela antes quando o número de folhas
++         mudou ou a geometria está desatualizada; o inline mede de novo a altura do bloco e o
++         reapresenta inteiro. Um evento `WindowSize` marca a geometria como desatualizada e, com
++         um debounce, agrupa os eventos até que o arraste pare, e durante esse tempo um
++         pressionamento de tecla atualiza o seu widget mas não apresenta; a raiz inline também
++         recebe a resposta de posição do cursor, para poder recuperar a posição do bloco. Um
++         formulário é uma capability exclusiva e com estado: pertence à única chamada que o
++         executa, é guardado em uma variável local ou passado como `Tui.Form^`, e uma closure que o
++         captura não pode chamar `run`.
+
+% 1 1 0 1906070e885754280115501df36f46f1
+
+% 1 1 0 1220d1a035df13f11f0a2efcaf2dc956
+
+% 0 1 0 15fe0cc8f2d45b7100ee7c67c69d7253
+
+% 0 1 0 042afc4e614bcc96123835e9086a54c7
+
+@ 0 1 0 115b926e5c2fffcc1d73edb5ab808e21
++     entry .apply   um formulário novo sobre um board, um modo e uma árvore de painéis, com parâmetros opcionais de despertar e de tempo
+
+% 0 1 0 1bbd7ae535baf2db0ad25b25b9dcbb49
+
+@ 0 13 0 0730f7102b7eda3217082728e2f3dad7
++         devolve um `Tui.Form^` que retém a sua raiz e os seus callbacks de despertar. `conduct`
++         passa o spool do terminal como `wake`, uma tarefa de `snooze` seguido de redesenho como
++         `scheduleWake`, e `100`/`50` como o throttle e o debounce inline.
++     entry #run   conduz o formulário sobre um iterador de eventos de terminal até que ele se esgote ou o usuário saia
++         `run(events)` pinta o primeiro quadro e então, para cada evento: Tab move o foco para a
++         próxima fixture focável e repinta ambas; Escape, Ctrl-C ou Ctrl-D encerra o laço;
++         `Interrupt.Winch` e `Terminal.Info.WindowSize` iniciam uma repintura de
++         redimensionamento agrupada; `Terminal.Info.CursorPosition` é guardado como a âncora do
++         redimensionamento; `Terminal.Info.Redraw` repinta (ou reagenda o seu despertar enquanto
++         um redimensionamento ainda estiver pendente); qualquer outro `Interrupt` é ignorado; e
++         qualquer outro evento vai para o `handle` da fixture que tem o foco, cujo painel é então
++         repintado. Um `Tui.Block` recebe `finish` quando o laço termina. Os eventos são um
++         `Iterator` do murmuration, então uma origem feita à mão é
++         `new Iterator[Terminal.Event]` com `advance()` e `current`, ou `list.iterator`.
+
+% 0 1 0 122710a8b4c687a10394208dce6b5108
+
+% 1 1 0 03c9fd16b34b043e1d5a3ed6b9a3a041
+
+@ 0 14 0 03a6db1440168c6f05e8b50982779125
++         O adaptador por meio do qual um indicador se torna um painel que o layout pode
++         hospedar, construído por `gauge` e raramente nomeado diretamente:
++         `Gaugeable.Fixture(reading)` convoca o design do status onde é chamado, de modo que a
++         paleta, os glifos e a métrica com que ele desenha são os de quem chama. Ele mantém um
++         relógio monotônico próprio, de modo que um spinner não salta quando o relógio do sistema
++         é ajustado, e dois spinners iniciados em momentos diferentes permanecem com fases
++         independentes. Uma fixture não é um `Tui.Focus`, de modo que Tab a pula.
++     entry #measure   as colunas preferidas do design e o seu número de linhas em uma largura
++         A largura informada são as `columns` do design para o status atual, que o resolvedor
++         trata como mínimo; um design elástico recebe mais, se o layout tiver.
++     entry #render   pinta as linhas do status atual no canvas que recebe
++         Não desenha nada quando o canvas é mais estreito que o `minWidth` do design, em vez de
++         algo quebrado; as linhas além da altura do canvas são cortadas.
++     entry #period   o período de animação do design, para que o formulário possa armar um único timer para todos os seus indicadores
++   entry .Row   uma classe base para um design que ocupa exatamente uma linha
+
+@ 0 1 0 0d364b43d166a2911009430167128755
++   entry .Palette   as cores com que um indicador desenha, nomeadas pelo papel e não pelo matiz
+
+% 1 1 0 0ad889e695d6be5207f166cd611355d0
+
+@ 0 5 0 037e5adf4841f70f0d8d4a92762e61a7
++         Uma `Gaugeable.Palette` nomeia as suas cores pelo papel que cada uma desempenha — `#track`,
++         `#fill`, `#leadingEdge`, `#caption`, `#muted`, `#success`, `#warning` e `#danger`, com
++         `background` e `foreground` de `Palette` —, de modo que um design é renderizado sob
++         qualquer paleta e uma paleta serve a todo design. Dez vêm no pacote `palettes`,
++         importadas pelo nome; sem import, `.adaptive` escolhe uma a partir do que o terminal
++         informa.
+
+% 2 2 0 1a4770dc064b548a0b2946a1a19eec5c
+
+% 4 1 0 18ad3415970667350e5bb0b6f9540967
+
+% 0 1 0 1bad3cd5392c95a00e482d11421ad517
+
+% 0 1 0 07be90a5addcf48f04c6a27a466f6457
+
+% 1 1 0 092fc31d31473e7a010296cf26514f3c
+
+@ 0 4 0 1449a01cf8e3bc180df2c932e98d8fff
++         Duas rampas derivam dos papéis: `#lengthwise`, o preenchimento interpolado ao longo do
++         comprimento de uma barra, e `#severity`, o preenchimento como função do valor de uma
++         leitura, que é o que uma bateria ou um medidor de carga usa. Uma paleta sua implementa
++         as oito cores de papel (e as duas de `Palette`) e pode sobrescrever qualquer uma das
++         rampas.
+
+@ 0 2 0 1a8d7a8a687672b60a845fa968c56110
++         É um trait de verdade, e não um refinamento estrutural de `Palette`, já que a seleção
++         estrutural de membros passa por reflexão em tempo de execução, que Scala Native não tem.
+
+% 0 1 0 074a99d48e999c640e5b5222317375d7
+
+% 0 1 0 00517f6e3c75b52605e871e4209417cd
+
+@ 0 30 0 0bba0770a6870ac415eda2f4513b519f
++     entry .adaptive   a paleta sem import, escolhida a partir da profundidade de cor do terminal
++         Um given do objeto companheiro que precisa de um `Termcap` no escopo: um terminal que não
++         informa nenhuma cor ou oito cores indexadas recebe `palettes.monochromeGaugePalette`;
++         dezesseis cores ou o cubo de 4 níveis, `palettes.ansiSixteenGaugePalette`; e o cubo de 6
++         níveis ou true color, `palettes.slateGaugePalette`. Qualquer `import palettes.…` tem
++         precedência sobre ele, porque um given de escopo léxico vence um do objeto companheiro;
++         quem chama e nomeia uma paleta afirmou que sabe o que o seu terminal faz.
++     entry #Form   a forma de cor em que cada papel é dado: `Srgb`
++     entry #track   a parte não preenchida de uma barra, os pontos vazios, o trilho por onde um ponteiro passa
++     entry #fill   a parte preenchida de uma barra, e o glifo de um spinner
++     entry #leadingEdge   a ponta de uma barra em seta, a cabeça de um marcador e a etapa em execução
++         Mais brilhante que `#fill`, de modo que uma barra parece estar se movendo mesmo em uma
++         captura de tela estática. A célula de fronteira parcial de uma barra suave é desenhada em
++         `#fill` (ou em `#lengthwise`, na sua posição, em um design com gradiente), de modo que
++         combina com as células cheias à sua esquerda; apenas um `Tui.Bar.Glyphs#tip` recebe esta
++         cor.
++     entry #caption   rótulos, legendas e números
++     entry #muted   presente, mas sem competir: etapas concluídas, tempos decorridos, unidades, uma taxa
++     entry #success   uma etapa bem-sucedida, e o extremo calmo da rampa de severidade
++     entry #warning   uma etapa com aviso, e o meio da rampa de severidade
++     entry #danger   uma etapa que falhou, e o extremo oposto da rampa de severidade
++     entry #lengthwise   o preenchimento interpolado ao longo do comprimento de uma barra, como um `Gradient`
++         A posição 0 é a borda esquerda, e 1, a direita. Apenas um design com gradiente
++         (`bars.gradientBar`, as células de uma sparkline, um sombreado de uma célula) a consulta;
++         o padrão é a rampa de duas paradas de `#fill` a `#leadingEdge`.
++     entry #severity   o preenchimento como função do valor de uma leitura, de `success`, passando por `warning`, até `danger`
++         Mantido em `#success` ao longo da metade inferior, depois subindo por `#warning` até
++         `#danger`: `Tui.Gradient(success, success, warning, danger)`. Uma bateria a lê de trás
++         para a frente, já que uma bateria fica vermelha ao se esvaziar, e uma contagem
++         regressiva urgente a lê ao longo do seu último minuto.
++     entry #steps   um fundo por etapa de uma faixa, distribuídos ao longo da rampa longitudinal
++         `steps(count)` amostra `#lengthwise` em `count` posições igualmente espaçadas, para
+
+% 0 1 0 1ac467d36895e41002786ad633416c99
+
+@ 0 3 0 1084c0a5c7ce0e8b194fcff0d4cce8e3
++     entry #colorOf   a cor em que um `Standing` é desenhado
++         `Succeeded` é `#success`; `Failed`, `#danger`; `Warned`, `#warning`; `Skipped`, `#muted`;
++         `Pending`, `#track`; e `Running`, `#leadingEdge`.
+
+@ 0 5 0 05bf4a136d3030fb0e86b4ffa25f0ace
++       Todo given de design recebe um `Gauging`, montado por `.assembled` a partir de três
++       givens importáveis separadamente — uma `Gaugeable.Palette`, um `Gaugeable.Glyphs` e um
++       `Text is Measurable` —, de modo que quem chama sobrescreve qualquer um dos eixos (as
++       cores, os caracteres, a métrica de largura) sem nomear os outros dois. O design o captura
++       onde o seu given é convocado, de modo que os imports do usuário na linha que constrói o
++       indicador decidem a sua aparência.
+
+% 1 1 0 03d22dd74d1ba66e1d46f9e093cb67e4
+
+@ 0 19 0 09302da2d615b72401e22cb0e0810fb2
++   entry .assembled   o given que constrói um `Gauging` a partir da paleta, dos glifos e da métrica no escopo
++       No escopo implícito sem import. Precisa de uma `Gaugeable.Palette` (o given `adaptive` do
++       objeto companheiro, a partir do `Termcap` no escopo, a menos que uma seja importada de
++       `palettes`), de um `Gaugeable.Glyphs` (`Unicode` por padrão) e de um
++       `Text is Measurable` (importado pelo nome, como `textMetrics.uniformMetric` ou
++       `textMetrics.eastAsianScripts`).
++   entry #palette   as cores com que desenhar
++   entry #glyphs   o repertório que os designs podem usar
++   entry #metric   como a largura de um texto em células é medida
++   entry #tint   colore o primeiro plano de um fragmento a partir da paleta
++       `tint(color)(text)` envolve o `Teletype` em `Fg(color)`. Fazer toda cor passar por aqui
++       significa que um design não escreve nenhum escape ele próprio.
++   entry #wash   colore o fundo de um fragmento
++       `wash(color)(text)` envolve o `Teletype` em `Bg(color)`; uma barra cuja trilha é
++       desenhada como espaços mostra a trilha como fundo dessa forma.
++   entry #permits   se um repertório exigido está disponível sob o que está no escopo
++       Os repertórios se aninham: `Ascii` é sempre permitido, `Unicode` sempre que o escopo não
++       for `Ascii`, `Braille` sob `Braille` ou `Emoji`, e `Emoji` apenas sob `Emoji`. Um design
++       pergunta isto para escolher a sua melhor renderização disponível, ou para seguir a sua
++       cadeia de fallbacks.
++   entry #cells   a largura de exibição de um texto em células, sob a métrica no escopo
+
+@ 0 36 0 0b2648c776f0b6e900a220e0a91b0797
++   entry .smoothBar   o padrão: blocos cheios com uma célula de fronteira de um oitavo de largura, `█████▌    `
++       A célula de fronteira é um de `▏▎▍▌▋▊▉`, de modo que a borda da barra avança um oitavo de
++       célula por vez; a trilha é um espaço, mostrado como fundo na cor `track` da paleta.
++   entry .blockBar   blocos cheios sobre uma trilha `░`, avançando célula a célula: `████░░░░`
++   entry .shadedBar   blocos cheios com uma célula de fronteira `░▒▓` sobre uma trilha de espaços
++   entry .risingBar   a célula de fronteira sobe em vez de se alargar: `▁▂▃▄▅▆▇` e depois `█`
++       Uma leitura diferente da mesma fração, e a que se deve usar quando a barra é curta.
++   entry .fineBar   um traço grosso `━` com uma fronteira `╸`, sobre um traço da mesma espessura na cor da trilha
++   entry .dotBar   `●` sobre uma trilha `·`, avançando célula a célula
++   entry .railBar   um traço grosso `━` com uma fronteira `╸`, sobre um traço fino `─`
++   entry .squareBar   `■` sobre uma trilha `□`, avançando célula a célula
++   entry .brailleBar   células braille preenchendo-se ponto a ponto, `⣿` sobre uma trilha `⣀`
++       A sua célula de fronteira tem sete passos (`⡀⡄⡆⡇⣇⣧⣷`), como a da barra suave, no
++       repertório braille.
++   entry .capsuleBar   a barra suave entre os remates `▕` e `▏`, sobre uma trilha `░`
++       Os remates marcam a extensão, de modo que uma barra parcialmente preenchida em uma coluna
++       larga ainda se lê como proporção de algo; são as primeiras células abandonadas quando a
++       coluna se estreita.
++   entry .asciiBar   `[####----]`: sete bits, com remates
++       Abaixo de oito células os remates desaparecem, e ela ainda se preenche: `###---` com seis.
++   entry .equalsBar   `[====    ]`: sete bits, com remates e uma trilha de espaços
++   entry .arrowheadBar   o clássico `[===>    ]`, com a ponta na frente do preenchimento
++       A ponta de seta é um `Tui.Bar.Glyphs#tip` e não uma célula parcial: ela marca até onde o
++       preenchimento chegou em cada valor intermediário, desenhada na cor `leadingEdge` da
++       paleta, e só fica ausente quando a barra está vazia ou cheia.
++   entry .gradientBar   a barra suave com cada célula colorida pela sua posição ao longo da barra
++       A cor de preenchimento é tomada, por célula, de `Gaugeable.Palette#lengthwise`, de modo que a
++       barra traz um gradiente ao longo do seu comprimento em vez de uma única cor chapada.
++   entry .segmentedBar   vinte pontos, `▰` acesos e `▱` vazios, sem espaço entre eles
++       Mais grosseira que uma barra suave, mas legível de relance e contável. Em uma coluna mais
++       estreita, menos pontos são desenhados em vez de cortados.
++   entry .pipBar   dez pontos, `●` acesos e `○` vazios, separados por espaços
++   entry .markerBar   uma cabeça `◆` percorrendo um trilho `─`, sem nada preenchido atrás dela
++       Uma posição em vez de uma quantidade, para algo que se move para a frente e para trás.
++   entry .percentageBar   apenas o número, alinhado à direita: `  7%`, `100%`
++       Para uma coluna sem espaço para mais nada, e o design em que todas as outras barras se
++       degradam abaixo de quatro células. Quatro células é a sua largura preferida.
+
+@ 0 5 0 1015f70b81f962161d8e6eb4a88b8117
++       Um medidor é uma leitura em uma escala limitada que pode cair, assim como subir, de modo
++       que estes designs marcam a escala e colorem a leitura conforme a posição dela na escala,
++       por meio de `Gaugeable.Palette#severity`. `Tui.Meter` não tem design padrão: uma bateria, um
++       termômetro e um gráfico de bala não são substituíveis entre si, e dois deles nem sequer
++       têm a mesma altura, de modo que um é sempre importado pelo nome.
+
+@ 0 12 0 14995d0591d7af1312af7067f6c3d372
++   entry .checklistProcession   uma linha por passo, marcada `✓ ✗ ! ‑ ·` conforme a situação, com o marcador do passo em execução girando
++       No mínimo três células, e tão alta quanto a sequência; sua periodicidade de 80 ms anima o
++       marcador braille do passo em execução (`-\|/` sob ASCII). Os passos bem-sucedidos e os
++       pulados são esmaecidos para o `muted` da paleta.
++   entry .breadcrumbProcession   os nomes dos passos em uma linha, unidos por `›`, com os passos pendentes esmaecidos para a cor da trilha
++   entry .beadProcession   uma corrente com uma conta por passo (`○` pendente, `◐` em execução, `●` concluído) unida por `━`
++       Fixa em `2n - 1` células para `n` passos; anima a cada 80 ms.
++   entry .numberedProcession   `[2/3] compile`: quantos passos já começaram, e o nome do passo em execução
++   entry .ribbonProcession   uma faixa powerline de segmentos coloridos, um por passo
++       Os fundos vêm de `Gaugeable.Palette#steps`. É renderizada como tofu sem uma fonte com patch, e
++       nenhum `Termcap` consegue dizer se há uma instalada, então ela é de adesão e nunca é um
++       padrão.
+
+@ 0 7 0 1fab4b7872790b1d052706d47dbe2de4
++       As cores com que um indicador desenha são um eixo totalmente separado do design que ele
++       usa, então trocar qualquer um deles é uma importação, e nenhum perturba o outro. Sem
++       importação, `Gaugeable.Palette.adaptive` escolhe `monochromeGaugePalette`,
++       `ansiSixteenGaugePalette` ou `slateGaugePalette` a partir da profundidade de cor relatada
++       pelo terminal; nomear uma afirma que você sabe o que o seu terminal faz. Os membros têm o
++       sufixo `GaugePalette` porque este bloco se funde com o bloco `palettes` do guarda-chuva,
++       vindo de `iridescence`, então todo nome deve ser distinto em todo o `soundness`.
+
+% 1 1 0 19eb51492073551407c184c9a3211769

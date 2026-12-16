@@ -34,8 +34,7 @@ package soundness
 
 export
   jacinta
-  . { j, jp, Json, Json2, JsonPointer,
-      NumberMode }
+  . { j, jp, Json, Json2, JsonPointer }
 
 package formatting:
   export jacinta.formatting.{indentedJsonFormatting, compactJsonFormatting}

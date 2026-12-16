@@ -21,3 +21,18 @@ jiku 2 release
 
 @ 0 1 0 1376393a5e7d2802088322947a4a4bd4
 +     `cleartext.length` rather than `summon[Cleartext].length`, in the manner of parasite's
+
+@ 0 1 0 1680b30e3b21b0130090a961ca2b1b74
++     `Permit[Weakness[cipher]]`; `decrypt` and `verify` the weaker `Permit.Processing`, so
+
+@ 0 1 0 1c2ed4cf8fe9264d0fec1be3355ebe86
++       `key.public.verify(value, signature)`; needs a `Permit.Processing[Weakness[cipher]]`.
+
+@ 0 1 0 037a3ebf9627b8fe1e2de34b0d5c2537
++       Needs the cipher's given and a `Permit.Processing[Weakness[cipher]]`. `false` for a
+
+@ 0 1 0 0a95f1d10e5619c116208ff809402bf2
++       `uncloak`, the cipher's given, and a `Permit.Processing` for the cipher's `Weakness` and
+
+@ 0 1 0 09fa3beb31f306bc1e179f1f7ab4a030
++       `Permit.Processing[Weakness[cipher]]`. For a digest-taking scheme (RSA, ECDSA) the

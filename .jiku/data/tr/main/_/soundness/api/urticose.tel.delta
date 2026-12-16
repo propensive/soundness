@@ -1,0 +1,194 @@
+jiku 2 language
+
+% 0 1 0 00acea5360d884181e22d79f8394abae
+
+@ 0 6 0 0c71e0f37bca7f331d3db01e42d2e66b
++       `byte0`, `byte1`, `byte2` ve `byte3` genişletmeleri sekizlileri okur, `int` paketlenmiş
++       tamsayıyı verir, `subnet(size)` bir önek uzunluğunun `Ipv4.Subnet`'ini oluşturur (ana bilgisayar
++       bitlerini maskeleyerek) ve `bytes` dört sekizliyi ağ sırasıyla `Data` olarak verir; bunlar opak türün evi olan
++       `urticose.internal` içinde bildirilmiştir. Bir adres ayrıca `Data`'ya kodlanır ve ondan çözülür
++       (`in[Data]`, `data.as[Ipv4]`); bir çözümleyicinin ya da bir DNS `A` kaydının taşıdığı biçimde.
++       `ip"…"` interpolatörü her iki aileye de hizmet eder ve sonuç türünü sabit değerden alır.
+
+% 0 1 0 01071c547210bb570898e4c622e6e620
+
+@ 0 1 0 0f2b9c716620aacd0b3a445fc38b9ab6
++   entry .Subnet   bir IPv4 ağı: bir adres ve bir önek uzunluğu, `192.168.0.0/24` gibi
+
+% 1 1 0 1bb2d5cfae80131910c228cab4522782
+
+@ 0 4 0 01dfe34d757c597c0ca910410c1996de
++         Bir `Ipv4` üzerinde `address.subnet(size)` ile oluşturulur, `subnet"192.168.0.0/24"` olarak yazılır ya da
++         metinden `as[Ipv4.Subnet]` ile çözülür. Önekin altındaki ana bilgisayar bitleri oluşturma sırasında
++         maskelenerek atılır, böylece özensizce yazılmış bir alt ağ yanlış yorumlanmak yerine
++         düzeltilir: `subnet"255.123.143.0/12"`, `255.112.0.0/12` olarak gösterilir.
+
+% 2 3 0 1cde45923767c6530b40a9bf1e01ac24
+
+% 0 1 0 09725e3a826bbd251ece7586c7275c6c
+
+% 0 1 0 0e6ff756719e4cfc1dc552a7bfef90e9
+
+% 0 1 0 0b71ed4d0fa660250ab6f8ed8030bd24
+
+% 1 1 0 074ca999db84a1191d5306efc3a38f25
+
+@ 0 2 0 10343f0e4be7c23d0304ad23901ce9b5
++         Alanları ve companion nesnesinin üyeleri, dışa aktarıldığı `internal.Ipv4.Subnet` içinde
++         bildirilmiş ve orada belgelenmiştir.
+
+% 0 1 0 08988b4c6e84b1b513e5f54fbdb9223b
+
+% 1 1 0 167152fe2f0c941011e1a2d5b9adf721
+
+@ 0 5 0 09b94c2b935147ab10c53ae4e6e8716e
++       `subnet(size)` genişletmesi bir önek uzunluğunun `Ipv6.Subnet`'ini, `bytes` ise
++       on altı sekizliyi ağ sırasıyla verir; ikisi de `urticose.internal` içinde bildirilmiştir. Bir adres
++       `Data`'ya kodlanır ve ondan çözülür (`in[Data]`, `data.as[Ipv6]`); bir DNS `AAAA` kaydının taşıdığı
++       biçimde. Companion nesnesi ayrıca `Host` birleşimi için `hostShowable` ve
++       `hostDecodable` given'larını tutar, çünkü bir birleşimin kendine ait bir companion nesnesi yoktur.
+
+% 0 1 0 0881ff252cc820bd02313ae3219b0af5
+
+@ 0 1 0 16e6b0762142085901b6df27f1407e75
++   entry .Subnet   bir IPv6 ağı: bir adres ve bir önek uzunluğu, `2001:db8::/32` gibi
+
+% 1 1 0 053b3c737f0c61a909910efd80704a98
+
+@ 0 3 0 0e83cbc6c30c659f1b1823d0cad0147a
++         Bir `Ipv6` üzerinde `address.subnet(size)` ile oluşturulur, `subnet"2001:db8::/32"` olarak yazılır ya da
++         metinden `as[Ipv6.Subnet]` ile çözülür. Önekin altındaki ana bilgisayar bitleri oluşturma sırasında
++         maskelenerek atılır.
+
+% 2 3 0 0110d027514665dd04f4e4ace4cb33e7
+
+% 0 1 0 01d272081fc032941a7ef053ef8b3a6a
+
+% 0 1 0 1503d07de63339f71257c98adc24119c
+
+% 1 1 0 07f546d294ac22c8139622430840647b
+
+@ 0 2 0 121e35d016ca9a3d1087bb0755ba1eee
++         Alanları ve companion nesnesinin üyeleri, dışa aktarıldığı `internal.Ipv6.Subnet` içinde
++         bildirilmiş ve orada belgelenmiştir.
+
+% 0 1 0 08988b4c6e84b1b713e5f54fbdb9223d
+
+% 1 1 0 1e83c342824af7b0023f9807924ad034
+
+@ 0 5 0 14d23d5127f588701421abcc5ca1a58b
++         Hata `↯/s.100.2`: _the IP address is not valid because `reason`_. `as[Ipv4]`,
++         `as[Ipv6]`, `as[Ipv4.Subnet]` ve `as[Ipv6.Subnet]` tarafından, `Data` kod çözücüleri tarafından ve bir
++         derleme hatası olarak `ip"…"` ile `subnet"…"` tarafından bildirilir; ayrıca adres kısmı hatalı olan bir
++         `EmailAddress.Error` ya da `Url.Error`'ın nedeni olarak da sarmalanır.
++     entry .Reason   bir adresin ya da alt ağın neden reddedildiği
+
+@ 0 6 0 013e71ca74ddc8c80cae1df56dc53977
++ entry .subnet   `subnet"…"` interpolatörü: kod derlenirken denetlenen bir IPv4 ya da IPv6 alt ağı
++     `subnet"192.168.0.0/24"` bir `Ipv4.Subnet`, `subnet"2001:db8::/32"` ise bir `Ipv6.Subnet`'tir:
++     interpolatör transparent'tır ve ailesini adresin nokta içerip içermemesinden alır.
++     Önek, ailenin aralığına (0–32 ya da 0–128) göre denetlenir; bu yüzden olanaksız
++     bir maske derleme hatasıdır (`↯/s.100.2.9 … the prefix length 40 is not in the range 0-32`),
++     ve önekin altındaki ana makine bitleri maskelenerek atılır. Hiçbir yerine koyma almaz.
+
+@ 0 7 0 1a21996494667289143f8d03b05230c3
++       Doğrudan kullanım için değildir: bu object, opak türler `Ipv4`, `MacAddress`,
++       `DnsLabel` ve `Port` (`Opaques` içinde), `Ipv6`, `Ipv4.Subnet` ve
++       `Ipv6.Subnet` case class'ları ve bunların genişletme metotları için, opak türlerin
++       temsillerinin görünür olduğu kararlı bir ev bulunsun ve makroların da bir evi olsun diye vardır. Türler,
++       sayfalarının bulunduğu `urticose` paketine dışa aktarılır; burada bildirilen genişletme metotları
++       bu türler üzerinde, önekin örtük kapsamı aracılığıyla çözümlenir.
++   entry .Opaques   genişletmeleriyle birlikte `Ipv4`, `MacAddress`, `DnsLabel` ve `Port` opak türleri
+
+@ 0 18 0 1f355c63575997061f0d4eb08623e347
++             `Port over Tcp of 25`'in `prepositional`'ın `over` ve `of` inceltmeleri aracılığıyla ayarladığı
++             iki tür üyesine sahip sealed bir trait.
++         entry #Transport   protokol: `Tcp`, `Udp`, `Quic`, …
++         entry #Topic   numarası derleme zamanında bilinen bir port için sabit değer port numarası
++     entry .number   bir `Port`'un numarası
++     entry .privileged   bir `Port`'un 1024'ün altında olup olmadığı
++     entry .byte0   bir `MacAddress`'in ilk baytı ya da bir `Ipv4`'ün ilk sekizlisi
++     entry .byte1   bir `MacAddress`'in ikinci baytı ya da bir `Ipv4`'ün ikinci sekizlisi
++     entry .byte2   bir `MacAddress`'in üçüncü baytı ya da bir `Ipv4`'ün üçüncü sekizlisi
++     entry .byte3   bir `MacAddress`'in dördüncü baytı ya da bir `Ipv4`'ün dördüncü sekizlisi
++     entry .byte4   bir `MacAddress`'in beşinci baytı
++     entry .byte5   bir `MacAddress`'in altıncı baytı
++     entry .text   bir `DnsLabel`'ın metni ya da tirelerle ayrılmış altı onaltılık çift olarak bir `MacAddress`
++     entry .long   paketlenmiş `Long` değeri olarak bir `MacAddress`
++     entry .subnet   `ipv4.subnet(size)`: ana bilgisayar bitleri maskelenmiş, bir önek uzunluğunun `Ipv4.Subnet`'i
++     entry .int   paketlenmiş `Int` değeri olarak bir `Ipv4`
++   entry .subnetPrefix   alt ağ ayrıştırıcıları için metinden bir alt ağ önekini okur ve aralığını denetler
++   entry .Ipv4.Subnet   bir IPv4 alt ağı; bkz. `urticose.Ipv4.Subnet`
+
+@ 0 13 0 1b02d2fd64b8ec22142fef0ab7ff258a
++         `urticose` paketine dışa aktarılan `Ipv4.Subnet` case class'ı ve companion nesnesi.
++     entry .showable   bir alt ağı `address/prefix` olarak gösterir
++     entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
++     entry .encodable   bir alt ağı `address/prefix` metni olarak kodlar
++     entry .decodable   `address/prefix` metninden bir alt ağ okur, `IpAddress.Error` bildirir
++         Bir `Tactic[IpAddress.Error]` gerektirir: tam olarak bir `/` olmadığında `SubnetWrongFormat`,
++         `SubnetPrefixNotNumeric`, 32'nin ötesinde `Ipv4SubnetPrefixOutOfRange` ve adresin
++         kendi nedenleri.
++     entry .parse   `.decodable`'ın yaptığı gibi metinden bir alt ağ okur
++     entry #ipv4   ana bilgisayar bitleri sıfıra maskelenmiş ağ adresi
++     entry #size   önek uzunluğu, 0–32
++     entry #has   bir adresin alt ağın içine düşüp düşmediği; örneğin `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
++   entry .Ipv6   bir IPv6 adresi; bkz. `urticose.Ipv6`
+
+@ 0 33 0 11bc2c51f15b0f2f0d0a8962fc533b13
++         `urticose` paketine dışa aktarılan `Ipv6` case class'ı ve companion nesnesi.
++     entry .Localhost   geri döngü adresi `::1`
++     entry .dataEncodable   bir adresi ağ sırasıyla on altı sekizlisi olarak kodlar
++         Yüksek sekiz sekizli, `Ipv6.apply`'ın ilk dört grubu paketlediği biçimde `#highBits`'tir.
++     entry .dataDecodable   on altı sekizliden bir adres okur, aksi hâlde `IpAddress.Error` bildirir
++         Uzunluğu 16 olmayan her `Data` için `Ipv6WrongNumberOfBytes`.
++     entry .hostShowable   bir `Host` gösterir: bir ana bilgisayar adını ya da IPv4 adresini düz, bir IPv6 adresini köşeli parantez içinde
++         `Hostname | Ipv4 | Ipv6` birleşimi için `Showable`; bir birleşimin companion nesnesi olmadığı için
++         burada barındırılır. Bir IPv6 adresi, bir URL'nin yetki alanının aldığı biçim olan
++         `[2001:db8::1]` olarak gösterilir.
++     entry .hostDecodable   metinden bir `Host` okur: bir IPv6 adresi, değilse IPv4, değilse bir ana bilgisayar adı
++         Her birini sırayla dener ve metin hiçbiri değilse `Hostname.Error` bildirir; bir
++         `Tactic[Hostname.Error]` gerektirir.
++     entry .decodable   iki nokta üst üsteyle ayrılmış onaltılık metinden bir adres okur, `IpAddress.Error` bildirir
++         Bir `Tactic[IpAddress.Error]` gerektirir. Nedenler: sekiz grubu olmayan tam bir
++         adres için `Ipv6WrongNumberOfGroups`, yediden fazlasına sahip bir `::` adresi için `Ipv6TooManyNonzeroGroups`,
++         `Ipv6MultipleDoubleColons`, dörtten fazla basamaklı bir grup için `Ipv6GroupWrongLength`
++         ve `Ipv6GroupNotHex`.
++     entry .showable   bir adresi en uzun sıfır dizisi için `::` kullanarak en kısa biçiminde gösterir
++         Her grup baştaki sıfırlar olmadan küçük harfli onaltılıktır; iki ya da daha fazla sıfır grubundan oluşan
++         en uzun dizi `::` olarak daralır; böylece `::1`, `8::` ve `::` sırasıyla geri döngü adresi, yalnızca ilk grubu
++         ayarlı bir adres ve belirtilmemiş adrestir.
++     entry .inspectable   aynı en kısa biçimde bir hata ayıklama gösterimi
++     entry .apply   sekiz adet 16 bitlik gruptan bir adres
++         `Ipv6(g0, g1, g2, g3, g4, g5, g6, g7)`, her grup 16 bite maskelenir; case class
++         kurucusu `Ipv6(highBits, lowBits)` iki paketlenmiş yarıyı alır.
++     entry .parseGroup   bir ila dört onaltılık basamaktan oluşan bir grubu okur, `IpAddress.Error` bildirir
++     entry .pack   16 bitlik grupların bir listesini, yüksek grup önce olmak üzere bir `Long` içine paketler
++     entry .parse   `.decodable`'ın yaptığı gibi metinden bir adres okur
++     entry #highBits   bir `Long` içine paketlenmiş ilk dört grup
++     entry #lowBits   bir `Long` içine paketlenmiş son dört grup
++   entry .Ipv6.Subnet   bir IPv6 alt ağı; bkz. `urticose.Ipv6.Subnet`
+
+@ 0 22 0 1471101b4ab536f41846ca88b6d0872d
++         `urticose` paketine dışa aktarılan `Ipv6.Subnet` case class'ı ve companion nesnesi.
++     entry .showable   bir alt ağı, adres en kısa biçiminde olmak üzere `address/prefix` olarak gösterir
++     entry .inspectable   gösterilen biçimle aynı olan bir hata ayıklama gösterimi
++     entry .encodable   bir alt ağı `address/prefix` metni olarak kodlar
++     entry .decodable   `address/prefix` metninden bir alt ağ okur, `IpAddress.Error` bildirir
++         Bir `Tactic[IpAddress.Error]` gerektirir: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
++         128'in ötesinde `Ipv6SubnetPrefixOutOfRange` ve adresin kendi nedenleri.
++     entry .parse   `.decodable`'ın yaptığı gibi metinden bir alt ağ okur
++     entry #ipv6   ana bilgisayar bitleri sıfıra maskelenmiş ağ adresi
++     entry #size   önek uzunluğu, 0–128
++     entry #has   bir adresin alt ağın içine düşüp düşmediği; örneğin `subnet"2001:db8::/32".has(ip"2001:db8::1")`
++   entry .bytes   bir `Ipv4 | Ipv6`'nın sekizlileri, ağ sırasıyla, dört ya da on altı tane, `Data` olarak
++       Bir given bir birleşimi hedefleyemediği için birleşim üzerinde tek bir genişletme; böylece
++       tek başına her iki adres için de ve `Host` benzeri bir birleşim için de çözümlenir.
++   entry .subnet   `ipv6.subnet(size)`: bir önek uzunluğunun `Ipv6.Subnet`'i; ve `subnet"…"`'nin ardındaki makro
++   entry .emailAddress   `email"…"`'nin ardındaki makro
++   entry .hostname   `host"…"`'un ardındaki makro
++   entry .portService   `tcp"…"` ve `udp"…"`'nin ardındaki makro: bir numarayı ya da IANA hizmet adını bir porta dönüştürür
++       Bir adı, sınıf yolu kaynağı olarak birlikte gelen hizmet adları tablosunda (ya da
++       kaynak eksikse IANA'dan getirilerek) istenen taşıma için arar.
++   entry .ip   `ip"…"`'nin ardındaki makro
++   entry .mac   `mac"…"`'nin ardındaki makro

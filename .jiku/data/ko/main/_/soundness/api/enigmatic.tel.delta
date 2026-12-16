@@ -34,3 +34,69 @@ jiku 2 language
 + entry .cleartext   둘러싼 `Password#uncloak`이 빌려준 `Cleartext`로, 컨텍스트를 통해 도달함
 +     parasite의 `monitor`와 같은 방식으로 `summon[Cleartext].length` 대신
 +     `cleartext.length`라고 씁니다. `Password#uncloak` 블록 안에서만 의미가 있습니다.
+
+@ 0 3 0 0bb535be29cf03d10739cd5968e76ce2
++     `encrypt`와 `sign`은
++     `Permit[Weakness[cipher]]`를 요구하고, `decrypt`와 `verify`는 더 약한 `Permit.Processing`를
++     요구하므로, `cryptoPermits.permitLegacyCrypto`는 옛 데이터를 읽는 것은 허용하되 더 쓰는
++     것은 허용하지 않습니다.
+
+@ 0 14 0 01315374b34da3670ba80757901ac51f
++   entry .generate   스코프 안의 프로바이더로부터 얻는 `Symmetric` 암호의 새 무작위 키
++       암호의 given(따라서 `Crypto`, 그리고 블록 암호라면 모드와 패딩)과 `Cloak^`이
++       필요합니다. 결과는 클로크를 캡처합니다.
++   entry .apply   유도된 키나 테스트 벡터 같은 기존 키 자료를 대칭 키로 받아들임
++       `Data`를 받거나, 클로크로 감쌀 때 0으로 지워지는 가변 `scala.Array[Byte]`를 받으며,
++       후자는 클로크로 감싼 사본만 유일한 키 자료로 남깁니다. 자료가 가변이라면 배열
++       오버로드를 쓰십시오. 바이트는 그 암호에 유효한 키 길이여야 합니다. 잘못된 길이는 키를
++       쓸 때 사유가 `InvalidKey`인 `Crypto.Error`로 드러납니다. 타입은 호출자의 주장입니다:
++       `SymmetricKey[AesGcm[128]](bytes)`.
++   entry #verify   `HmacCipher`와 같은 `Signing` 대칭 암호에 대해, 이 키로 만든 서명을 검사함
++       `key.public.verify(value, signature)`이며, `Permit.Processing[Weakness[cipher]]`가
++       필요합니다.
++   entry #data   `Divulgence` 토큰을 제시하면 얻는 원시 키 바이트
++       불변 `Data`는 클로크가 0으로 지운 뒤에도 살아남으며, 그래서 이를 얻으려면 명시적인
++       `Divulgence` 인자가 필요합니다.
+
+@ 0 11 0 1b421a9ce95b95cf19d5ff7e703fd673
++     entry #reason   문서가 거부된 사유
++   entry #bytes   DER로 인코딩된 X.509 `SubjectPublicKeyInfo`
++   entry #verify   `Signing` 암호에 대해, 서명이 값에 대해 유효한지 여부
++       암호의 given과 `Permit.Processing[Weakness[cipher]]`가 필요합니다. 다른 내용에 대한
++       서명, 다른 키로 만든 서명, 스코프 안의 것과 다른 `Signature.Digest`로 만든 서명, 또는
++       디코딩할 수 없을 만큼 손상된 서명이면 `false`입니다. 값은 `PrivateKey#sign`이
++       인코딩했던 것처럼 그 `Encodable in Data`로 인코딩됩니다.
++   entry #pem   `PUBLIC KEY` PEM 블록으로 나타낸 키
++   entry #raw   원시 키, 즉 비트 문자열의 내용으로, 바이트가 `SubjectPublicKeyInfo`가 아니면 `Unset`
++       X25519나 Ed25519는 32바이트, EC 키는 압축되지 않은 점이며, `.raw`의 역연산입니다.
+
+@ 0 9 0 1164862db13996a41d5cc1d8e638ed2a
++       이름이 같은 두 확장 메서드입니다. `Data`에서 `data.decrypt[T]`는 모든 `Encryption`
++       암호에 대해 값 전체를 복호화하고(모드가 IV를 사용하면 앞의 IV를 읽음) 평문을
++       `Decodable in Data`인 임의의 타입으로 디코딩합니다. 예를 들어 스코프에 `Text` 디코더가
++       있으면 `decrypt.as[Text]`입니다. `(Stream[Data] over Credit)^`에서는 `BlockCipher`에 대해
++       IV 다음에 암호문이 오는 프레이밍을 지연 복호화하며, 평문을 사용할 수 있게 되는 대로
++       내놓습니다. 이 형식에는 `Buffering`이 필요합니다. 각각은 바깥 `uncloak`의
++       `Decryptor[cipher]`, 암호의 given, 그리고 암호의 `Weakness`와 `Authentication`에 대한
++       `Permit.Processing`를 받습니다. 따라서 오래된 데이터를 읽으려면 알고리즘에 대한
++       `cryptoPermits.permitLegacyCrypto`와 모드에 대한 인증되지 않은 암호용 허가만 있으면
++       됩니다.
+
+@ 0 18 0 017c7b89c6aeb33c1f757d1844ef8a5c
++     entry .communicable   각 사유를 메시지로 렌더링함
++     entry .Reason   `UnknownAlgorithm(digest)`, `BadPublicKey`, `BadSerialNumber` 또는 `BadValidity`, 1부터 4까지 번호가 매겨짐
++     entry #reason   실패에 대한 `Certificate.Error.Reason`
++   entry #asn1   `Asn1` 값으로서의 인증서: `Sequence(List(tbsCertificate, algorithm, BitString(signature, 0)))`
++       이 구조를 매칭하면 모든 필드에 접근할 수 있습니다. 첫 번째 요소는 서명이 덮는
++       `TBSCertificate`이며, 서명된 바이트로 정확히 다시 인코딩됩니다.
++   entry #pem   `CERTIFICATE` 레이블 아래에서 PEM으로 아머링된 인증서
++       `Pem(Pem.Label.Certificate, asn1.in[Der])`입니다. `pem.serialize`는 서버 설정이나 `.crt`
++       파일을 `cat`했을 때 보이는 텍스트입니다.
++   entry #verify   공개 키의 비공개 쪽 절반으로 이 인증서에 서명했는지 여부
++       `certificate.verify(issuer)`는 `TBSCertificate`를 다시 인코딩하고, 암호의 `verify`로
++       서명 비트 문자열을 `issuer`와 대조해 검사합니다. 자체 서명 인증서에서는 발급자가 자신의
++       키입니다. `cipher & Signing` given과 `Permit.Processing[Weakness[cipher]]`가 필요합니다.
++       다이제스트를 받는 방식(RSA, ECDSA)에서 사용하는 다이제스트는 인증서의 알고리즘 식별자가
++       명시하는 것이 아니라 스코프의 `Signature.Digest`이므로, 둘이 일치해야 합니다. ML-DSA와
++       Ed25519에는 맞출 다이제스트가 없습니다. 서명된 인증서가 가지는 세 요소 구조가 아닌
++       인증서, 변조된 인증서, 다른 키로 서명된 인증서는 `false`입니다.

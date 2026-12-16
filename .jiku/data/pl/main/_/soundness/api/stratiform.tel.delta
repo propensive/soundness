@@ -1,5 +1,9 @@
 jiku 2 language
 
+% 0 1 0 193d9759e6e16f4f072ab574d53d1a40
+
+% 1 1 0 07c12c0c7d3ffc3f15de0161a148061e
+
 @ 0 8 0 068fbeab8bd73313031bb1caeb61e9f5
 +   entry #modify   zastępuje związek pola w miejscu albo dopisuje go, jeśli go brak
 +       `tel.modify(t"name", Tel.scalar(t"Hal"))` zmienia klucz związku wartości na słowo
@@ -9,6 +13,448 @@ jiku 2 language
 +       dokumentu. Pole jest wskazywane przez `Text` i nie wymaga `Tel is Dynamical`: wymaga go
 +       dopiero odczyt pola po nazwie. Drobniejsze edycje – jeden
 +       atom wiersza, uwaga, flaga – to operacje `Mutation.Op` stosowane do `Tel.Pointer`.
+
+@ 0 12 0 0df4237754e31eee184525c5e9819b45
++     entry .apply   buduje dekoder z kształtu, opcjonalnej natury i opcjonalności oraz `Decodable in Tel`
++         `Tel.Decodable(() => Morphology.Str, Tel.Nature.Scalar)(tel => …)`, gdzie
++         `Decodable in Tel` zapisuje się zwykle jako lambdę nad `Tel`.
++     entry #shape   `Morphology` tego, co odczytuje ten dekoder
++     entry #repeatable   czy dekoduje on powtarzane pole, zbierając każdy element siostrzany o tym samym słowie kluczowym
++     entry #nature   `Tel.Nature` typu, która steruje pozycyjnym przypisaniem atomów: `Struct`, o ile nie nadpisano
++     entry #optional   czy pole tego typu może nie występować bez błędu; `false`, o ile nie nadpisano
++     entry #absent   wartość pola, którego słowo kluczowe nigdy się nie pojawiło: domyślnie wynik dekodowania pustego `Tel`
++         Typy prymitywne zgłaszają `Tel.Error(Absent)` z pustego węzła; `Optional` zwraca
++         `Unset`, chyba że w zasięgu jest `optionalityOptions.strictTelAbsence`; kolekcja jest
++         pusta.
++     entry #Form   postać, którą odczytuje ten dekoder: `Tel`
++   entry .Parsing   to, co łączy parser bezpośredni i parser pola: odczyt jednego wpisu z `Tel.Reader`
+
+@ 0 25 0 1fdc5d61fab122740d5a73fa649fd84d
++         Istota `Tel.Parsable` i `Tel.Field`, które nic do niej nie dodają i istnieją tylko po
++         to, by żaden z nich nie był podtypem drugiego. Tam, gdzie czytnik JSON stoi przy
++         samoopisującym się tokenie, wartość TEL jest *wpisem* – wierszem ze słowem kluczowym
++         i poddrzewem pod nim, którego zasięg zależy od wcięcia wpisu – więc działającą metodą
++         jest `#parse(reader, indent)`, wywoływana z czytnikiem tuż za słowem kluczowym;
++         instancja konsumuje resztę wiersza i poddrzewo. Wariant bez wcięcia, `#parse(reader)`,
++         odczytuje cały dokument. Parser niesie te same metadane `#shape`, `#nature`,
++         `#repeatable` i `#optional` co `Tel.Decodable`, a `#parseAtom` i `#parseFlag`
++         odczytują wartość, która przyszła jako atom pozycyjny w wierszu rodzica.
++     entry #shape   `Morphology` tego, co odczytuje ten parser
++     entry #repeatable   czy to parser kolekcji, zbierający kolejne wystąpienia
++     entry #nature   `Tel.Nature` typu: `Struct`, o ile nie nadpisano
++     entry #optional   czy pole tego typu może nie występować bez błędu
++     entry #parseAtom   wartość jednego atomu przypisanego pozycyjnie; przyjmuje go tylko natura `Scalar`
++         Domyślnie zgłasza `Tel.Error(AtomAtNonAssignablePos)` (303).
++     entry #parseFlag   wartość pola o naturze `Flag`, obecnego dzięki samemu atomowi zgodnemu z jego słowem kluczowym
++     entry #parse   odczytuje tę wartość z czytnika: jeden wpis przy danym wcięciu albo cały dokument
++         `parse(reader, indent)` konsumuje wpis, którego słowo kluczowe właśnie odczytano;
++         `parse(reader)` odczytuje dokument bez wiersza wpisu i domyślnie zwraca `#absent`.
++     entry #absent   wartość pola, którego słowo kluczowe nigdy nie nadeszło: błąd, o ile nie nadpisano
++         Zgłasza `Tel.Error(Absent)` (401); most AST deleguje do `absent()` własnego dekodera,
++         a `Optional` zwraca `Unset`.
++     entry #Transport   transport, z którego czyta czytnik: `Tel`
++     entry #Reader   typ czytnika: `Tel.Reader`
++   entry .Parsable   bezpośrednie parsowanie z bajtów bez drzewa dokumentu: dobrowolnie włączana powierzchnia `read[T in Tel]`
+
+@ 0 8 0 0adb7e5f61a8418c114dc8605f1f0cc5
++         `value is Tel.Parsable` odczytuje swoją wartość wprost z bajtów parsera przez
++         `Tel.Reader`, więc `source.read[T in Tel]` nigdy nie materializuje `Tel`. Celowo
++         wymaga to jawnego włączenia: nie ma ogólnego givena, więc żaden odczyt nie zmienia
++         zachowania, dopóki typ go nie zadeklaruje – ręcznie przez `.apply`, przez derywację
++         z `.derived`, jako wygenerowany monomorficzny parser z `.staged` lub jako most nad
++         istniejącym dekoderem z `.fromDecodable`. Typy prymitywne, sam `Tel` i kolekcje
++         elementów parsowalnych mają instancje w obiekcie towarzyszącym. Gdy typ ma taką
++         instancję, `.aggregableParsed` i `.readableParsed` wygrywają ze ścieżką budującą
++         drzewo; w przeciwnym razie `Tel.aggregableIn` parsuje drzewo i je dekoduje, dokładnie
++         tak jak wcześniej.
+
+@ 0 40 0 07bcf7c04154387b112323fcfa9dafdc
++         Pole derywowanego parsera rozwiązuje się przez `Tel.Field`: jego własny `Parsable`,
++         jeśli go ma, kodek tekstowy, derywację strukturalną albo most nad dowolnym
++         `Tel.Decodable`. Klasa case mająca zarówno `Reflection`, jak i ręcznie napisany
++         `Tel.Decodable` jest na tej ścieżce derywowana strukturalnie i przez to rozjeżdża się
++         ze swoim dekoderem; lekarstwem jest jeden wiersz, `given MyType is Tel.Parsable =
++         Tel.Parsable.fromDecodable(myDecodable)`. Trzy ścieżki dekodowania – drzewo, derywowany
++         parser bezpośredni i parser etapowany – zgadzają się co do słów kluczowych, atomów
++         pozycyjnych, wartości domyślnych i fokusów błędów. Pozostałe składowe obiektu
++         towarzyszącego (`wireKeywords`, `positionalTable`, `focusing`, `atomInt`, …) to punkty
++         wsparcia wywoływane przez kod wygenerowany przez etapowany parser; są publiczne tylko
++         dlatego, że ten kod rozwija się w modułach użytkownika, i nie są przeznaczone do
++         bezpośredniego użycia.
++     entry .apply   parser z kształtu i funkcji nad czytnikiem
++         `Tel.Parsable(Morphology.Str)(reader => …)`; funkcja otrzymuje `Tel.Reader` ustawiony
++         tuż za słowem kluczowym wpisu i musi skonsumować wpis.
++     entry .derived   jednowierszowe włączenie: `given MyType is Tel.Parsable = Tel.Parsable.derived`
++         Derywowany przez Wisterię parser bezpośredni dla produktu lub sumy (suma zawsze
++         przechodzi przez most drzewa, ponieważ słowa kluczowego jej wariantu nie da się poznać
++         przed odczytaniem wpisu), opakowany jako nominalny `Parsable`, aby wyzwalacz odczytu go
++         znalazł. To metoda, a nie given, aby typ był parsowany bezpośrednio dopiero wtedy, gdy
++         sam to zadeklaruje.
++     entry .staged   generowany przez makro monomorficzny parser dla klasy case, bez boxingu poszczególnych pól
++         `given MyType is Tel.Parsable = Tel.Parsable.staged` generuje parser, którego wartości
++         pól żyją w typowanych zmiennych lokalnych, którego słowa kluczowe są rozdzielane przez
++         porównanie spakowanych wartości `Long` i którego rekord jest budowany bezpośrednim
++         wywołaniem konstruktora. Jego semantyka dokładnie odpowiada `.derived`; jego `shape()`
++         to `Morphology.Any`. Wymaga klasy case zdefiniowanej na najwyższym poziomie lub
++         zagnieżdżonej w obiekcie, z jedną listą parametrów; sumy i klasy lokalne w metodach
++         używają `.derived`. Generator znajduje się w `stratiform.staged`.
++     entry .fromDecodable   łączy `Tel.Decodable` z parsowaniem bezpośrednim, materializując każdy wpis jako `Tel`
++         Uniwersalny most: jeden wpis (lub, na najwyższym poziomie, cały dokument) jest
++         budowany jako `Tel` i dekodowany. Zachowuje zbieranie wystąpień przez dekoder
++         powtarzalny, dekodując wszystkie wystąpienia razem jako syntetyczny dokument, i jest
++         furtką, gdy własny dekoder musi wygrać z derywowanym parserem bezpośrednim.
++     entry .fromField   nominalny `Parsable` delegujący do dowolnej instancji `Tel.Parsing`
++     entry .iterable   wspólny parser kolekcji dla dowolnego `Iterable` z `Factory`
++         Powtarzalny: derywowany parser produktu zbiera każde wystąpienie o tym samym słowie
++         kluczowym, a atom pozycyjny w wierszu rodzica również staje się elementem (§19.2).
++         Pojedynczy wpis dekodowany jako kolekcja to jeden element; cały dokument to każdy wpis
++         najwyższego poziomu.
++     entry .optionality   wspólny parser `Optional`: `Unset` dla brakującego słowa kluczowego lub pustego wpisu
++         Respektuje `optionalityOptions`: ścisła obsługa braku zgłasza `Tel.Error(Absent)`. Na
++         ścieżce bezpośredniej pilnuje się tylko braku; usterka wychodzi na jaw w środku
++         strumienia, gdy wpis jest już częściowo skonsumowany, więc zgłasza się ją tak, jak
++         robi to parser wewnętrzny.
++     entry .Direct   klasa bazowa wygenerowanego parsera: czytnik przychodzi jako neutralny nośnik
+
+@ 0 27 0 0d2b346660749f9c06caccc2f6fdd114
++     entry .parseField   wywołuje parser pola z czytnikiem jako neutralnym nośnikiem (kod wygenerowany)
++     entry .absentField   wywołuje `absent()` pola przez neutralny nośnik (kod wygenerowany)
++     entry .assemble   konstruuje produkt z wypełnionego bufora wartości przez jego `ProductReflection`
++     entry .wireKeywords   słowa kluczowe pól produktu w postaci przesyłowej: zmiany nazw przez `@name`, w przeciwnym razie zamiana camelCase na kebab-case
++     entry .missing   zgłasza `Absent` dla wymaganego pola prymitywnego, którego słowo kluczowe nie nadeszło, i kontynuuje z wartownikiem
++     entry .scalarFault   zgłasza `Absent` lub `NotScalar` dla obecnego wpisu bez użytecznego atomu
++     entry .focusing   opakowuje odczyt jednego pola w `Tel.Focus`, znikający przy kompilacji pod bezczynnym domyślnym `Foci`
++     entry .focusingUnlocated   jak `focusing`, dla pola bez własnego wpisu w źródle
++     entry .keywordIndex   liniowe rozdzielanie po słowach kluczowych w postaci przesyłowej pól produktu
++     entry .repeats   czy parser pola zbiera wystąpienia (jest powtarzalnym parserem kolekcji)
++     entry .parseElement   jeden element powtarzalnego pola, z czytnika
++     entry .parseAtomElement   jeden element powtarzalnego pola, z atomu pozycyjnego
++     entry .gathered   kolekcja zbudowana z zebranych elementów powtarzalnego pola
++     entry .positionalTable   profile poszczególnych pól używane w fazie atomów etapowanego parsera, budowane raz
++     entry .positionalAssign   wykonuje fazę atomów z §20.2 dla jednego wiersza wpisu nad tabelą profili
++     entry .positionalCount   ile atomów otrzymało pozycyjne miejsce
++     entry .positionalText   tekst jednego atomu w pozycyjnym miejscu
++     entry .duplicateFill   zgłasza `NonRepeatableTooMany` (308): pole wypełnione przez atom i ponownie przez potomka
++     entry .atomInt   `Int` z atomu pozycyjnego albo `NotScalar` z błędnym tekstem
++     entry .atomLong   `Long` z atomu pozycyjnego albo `NotScalar`
++     entry .atomBoolean   `true` lub `false` z atomu pozycyjnego albo `NotScalar`
++     entry .product   silnik derywowanego parsera produktu: pętla słów kluczowych, wstępny przebieg pozycyjny, wartości domyślne, fokusy
++         Przyjmuje thunk ze słowami kluczowymi pól w postaci przesyłowej, ich parserami
++         i wartościami domyślnymi oraz konstruktor nad wypełnionym buforem. Każde brakujące
++         wymagane pole kumuluje się w granicy `validate[Tel.Focus]`, ponieważ brakujące klucze
++         są znane dopiero po skonsumowaniu obszaru wpisu.
++   entry .Field   klasa typów, którą derywacja produktu rozwiązuje dla każdego pola: jak pole odczytuje się z `Tel.Reader`
+
+@ 0 35 0 0fff8edc0a1f7c560a5f9e2039d021bb
++   entry .aggregableParsed   `source.read[T in Tel]` dla typu z `Tel.Parsable`: parsowanie bezpośrednie, bez drzewa
++       W zasięgu niejawnym i wybierany zamiast `Tel.aggregableIn`, ilekroć typ ma
++       `Tel.Parsable`. Wartość jest parsowana wprost z bajtów przez `Tel.Reader`. Ponieważ nie
++       ma indeksu pozycji, względem którego można by rozwiązywać, `parsing.trackPositions`
++       sprawia zamiast tego, że każdy fokus i błąd biorą swój span od parsera w trakcie pracy.
++   entry .readableParsed   `data.read[T in Tel]` dla bajtów już dostępnych, przez `Tel.Parsable`
++       Konkretny dla `Data`, więc wygrywa ze złożonym potokiem strumieniowym, gdy cała treść
++       jest obecna: bajty są parsowane na miejscu, a nie opakowywane w jednoelementowy
++       strumień.
++   entry .textParsable   bezpośrednie parsowanie skalara `Text`: atom wpisu
++       Brakujący atom zgłasza `Absent` (401); wartością pola jest tekst atomu.
++   entry .stringParsable   bezpośrednie parsowanie skalara `String`
++   entry .intParsable   bezpośrednie parsowanie `Int`, odczytywanego z bajtów atomu bez budowania jego tekstu
++       Brakujący atom zgłasza `Absent`, a niedający się sparsować – `NotScalar(text, t"Int")`
++       (402), więc ścieżka bezpośrednia i ścieżka drzewa zgłaszają te same błędy.
++   entry .longParsable   bezpośrednie parsowanie `Long`, odczytywanego z bajtów atomu
++   entry .doubleParsable   bezpośrednie parsowanie `Double`, przez tekst atomu
++   entry .booleanParsable   bezpośrednie parsowanie `Boolean` z jawnego atomu `true` lub `false`
++   entry .telParsable   `Tel` odczytywany bezpośrednio, przez most drzewa nad `Tel.telDecodable`
++   entry .iterableParsable   kolekcja elementów parsowalnych bezpośrednio, dla dowolnego `Iterable` z `Factory`
++       Nominalny: typ elementu musi sam mieć `Tel.Parsable`, więc wyzwalacz odczytu pozostaje
++       dobrowolny. Zbierane jest każde wystąpienie o tym samym słowie kluczowym.
++   entry .listParsable   `List` elementów parsowalnych bezpośrednio
++   entry .setParsable   `Set` elementów parsowalnych bezpośrednio
++   entry .seriesParsable   `Sequence` elementów parsowalnych bezpośrednio
++   entry .listAggregable   `source.read[List[Tel]]`: każdy dokument źródła wielodokumentowego, parsowany zachłannie
++       TEL §6.1: dokumenty są rozdzielone wierszami `##`. Całe źródło jest parsowane przed
++       zwróceniem listy; `read[Chain[Tel]]` i rozszerzenie `documents` parsują leniwie.
++   entry .streamAggregable   `source.read[Chain[Tel]]`: dokumenty źródła wielodokumentowego, parsowane na żądanie
++       Bardziej szczegółowy niż ogólny aggregable `Chain` z turbulence, który w przeciwnym
++       razie opakowałby całe źródło jako pojedynczy element.
++   entry .loadable   `text.load[Tel]`: dokument z jego `Tel.Metadata`, parsowany z tekstu w miarę nadchodzenia
++       Tekst jest transkodowany do UTF-8, czyli własnego wejścia parsera, i parsowany w miarę
++       nadchodzenia; wynikiem jest `Document[Tel]` łączący wartość z jej dyrektywą
++       interpretera, pragmą, znakami końca wiersza i kontynuacją. Pod
++       `parsing.trackPositions` wczytany dokument zachowuje swój indeks pozycji.
+
+@ 0 1 0 04c6c7d5853dbaba070926f2daf9ae0c
++   entry .Reader   ograniczone obrzeże parsera TEL przekazywane instancji `Tel.Parsable`
+
+@ 0 9 0 1d5ba987f13efebc17cc33c0d4370825
++         Instancja `Tel.Parsable` pobiera złożone wpisy bezpośrednio z danych wejściowych, bez
++         pośredniego drzewa dokumentu, przez `Tel.Reader`. Wpis to wiersz ze słowem kluczowym
++         wraz z jego poddrzewem: `#keyword(indent)` przechodzi do następnego wpisu na danym
++         wcięciu (przezroczyście pobierając puste wiersze, komentarze i nagłówki tabulacji), a
++         następnie dokładnie jeden z konsumentów – `#atom`, `#int`, `#long`, `#boolean`,
++         `#finishLine`, `#lineAtoms`, `#skipEntry` lub `#value` – musi pobrać ten wpis w
++         całości, zostawiając czytnik przy następnym rodzeństwie. Czytnik niesie własną
++         `Tactic[Tel.Error]`, więc treść `parse` instancji nie potrzebuje słownictwa błędów:
++         zniekształcone dane wejściowe przerywają działanie przez otaczającą taktykę wywołania
++         odczytu, a `#fault` i `#absentFault` w ten sam sposób odrzucają zawartość poprawnie
++         zbudowanego wpisu.
+
+@ 0 51 0 1eff3824b3ff230903682422c00b70b2
++         Jest to zdolność na wyłączność, ze stanem, podobnie jak parser, który opakowuje: należy
++         do jednego wywołania `parse` na czas tego wywołania i nic z niej nie może zostać
++         zachowane później. Tworzy ją wyłącznie ścieżka odczytu biblioteki. Metody spakowanych
++         słów kluczowych (`#keywordWord`, `#keywordText`) i `.reveal` są publiczne, ponieważ
++         parsery etapowane są generowane do modułów użytkownika, a nie dlatego, że instancja
++         powinna wywoływać je ręcznie.
++     refer stratiform.Tel
++     entry .KeywordEnd   `-1`: wartownik `keywordWord` oznaczający koniec obszaru wpisów
++     entry .KeywordOpaque   `-2`: wartownik `keywordWord` dla słowa kluczowego, którego nie da się spakować w osiem bajtów
++     entry .reveal   opakowany parser, dla wstawianych metod przekazujących generowanych parserów
++         Nie do użytku ręcznego: istnieje po to, aby czytnik z wymazanymi przechwyceniami,
++         wstawiony do parsera etapowanego, mógł na obrzeżu ponownie potwierdzić typ parsera.
++     entry #keyword   słowo kluczowe następnego wpisu dokładnie na wcięciu `indent` lub `Unset`, gdy obszar się kończy
++         Czytnik zostaje ustawiony tuż za słowem kluczowym. Obszar kończy się na wierszu o
++         mniejszym wcięciu, na separatorze dokumentów lub na końcu danych wejściowych.
++     entry #keywordWord   następne słowo kluczowe spakowane w `Long`, do porównania ze stałymi literałami
++         Bajty słowa kluczowego spakowane od najmniej znaczącego (co najwyżej osiem drukowalnych
++         bajtów ASCII); `KeywordEnd`, gdy obszar się kończy, lub `KeywordOpaque` dla słowa
++         kluczowego, którego nie da się spakować, a które mimo to zostaje pobrane i można je
++         zidentyfikować przez `#keywordText`.
++     entry #keywordText   słowo kluczowe, do którego ostatnio przeszedł czytnik, jako tekst
++     entry #hasSubstance   czy bieżący wpis ma atom w wierszu lub dziecko, bez pobierania go
++         Test, którego opakowanie opcjonalne używa, aby odwzorować samo słowo kluczowe na
++         wartość nieobecną.
++     entry #atom   pobiera wpis i podaje tekst jego atomu głównego lub `Unset`, jeśli wiersz go nie ma
++         Odpowiada `Tel#primaryAtom`; na nim zbudowane są parsery prymitywne.
++     entry #int   pobiera wpis i parsuje jego atom główny jako `Int` lub `Unset`
++         Parsowany bezpośrednio z bajtów areny, bez materializowania tekstu. Po `Unset`
++         `#primaryPresent` mówi, czy atom w ogóle był, a `#primaryText` podaje jego tekst dla
++         błędu, więc niepowodzenie ścieżki bezpośredniej zgłasza dokładnie to, co zgłosiłaby
++         ścieżka drzewa.
++     entry #long   pobiera wpis i parsuje jego atom główny jako `Long` lub `Unset`
++     entry #boolean   pobiera wpis i parsuje jego atom główny jako `Boolean` lub `Unset`
++     entry #primaryPresent   czy ostatni odczyt liczbowy lub logiczny w ogóle znalazł atom
++     entry #primaryText   tekst atomu, którego ostatni odczyt liczbowy lub logiczny nie zdołał sparsować
++     entry #finishLine   pobiera własny wiersz wpisu, zostawiając jego dzieci wywołującemu
++         Łącznie z wszelką kontynuacją źródłową lub literałową: krok poprzedzający pętlę pól
++         zagnieżdżonego rekordu o jeden poziom głębiej.
++     entry #lineAtoms   jak `#finishLine`, ale zwraca atomy wiersza we wszystkich postaciach prezentacji
++         Dla wstępnego przebiegu pozycyjnego derywowanego parsera rekordów (§19.2).
++     entry #skipEntry   pomija wpis w całości: nieznane słowo kluczowe lub powtórzone pole niepowtarzalne
++     entry #value   materializuje jeden wpis na wcięciu `indent` jako `Tel`, dla typu pola, który ma tylko `Tel.Decodable`
++     entry #entryOrdinal   liczba porządkowa bieżącego wpisu, do rozróżniania spanów
++         Parsowanie bezpośrednie nie buduje drzewa, więc fokus pobiera swój span z czytnika,
++         dopóki parser jest jeszcze przy wpisie; liczba porządkowa mówi, czy zapisany zakres
++         nadal należy do interesującego wpisu.
++     entry #keywordSpan   span słowa kluczowego bieżącego wpisu
++     entry #valueSpan   ciąg atomów w wierszu wpisu o danej liczbie porządkowej lub pusty
++     entry #fault   zgłasza `Tel.Error` dla zawartości bieżącego wpisu, umiejscowiony przy jego wartości
++         Dla instancji liścia odrzucającej poprawnie zbudowany wpis: kontynuuje z wartownikiem w
++         granicy kumulującej, dokładnie tak jak prymitywy drzewa, umiejscowiony przy wartości
++         wpisu lub przy jego słowie kluczowym, gdy wartości nie ma.
++     entry #absentFault   zgłasza `Tel.Error` dla pola, którego słowo kluczowe nigdy się nie pojawiło
++         Nie ma wpisu, na który można by wskazać, więc błąd nie niesie spanu, tak jak
++         nierozwiązywalny wskaźnik na ścieżce drzewa.
+
+@ 0 11 0 1285968c458c53bc12094a975bfc05d2
++ entry .bintel   dokument, element lub wartość jako bajty treści BinTEL, prowadzone przez schemat
++     Trzy rozszerzenia. `tel.bintel(schema)` przypisuje typy dokumentowi względem schematu
++     (`Tel.Type.assign`) i koduje wynik; `element.bintel(schema)` koduje już typowany
++     `Tel.Element`; a `value.bintel`, dla wartości z `Tel.Encodable` i `Tels.Schematic`, koduje ją
++     pod schematem derywowanym z jej typu, z wewnętrzną nazwą, której treść BinTEL nigdy nie
++     osadza, więc dekoder derywujący schemat z tego samego typu zgadza się co do układu. Każde
++     ma przeciążenie przyjmujące `Tel.Codec.Bindings`, które zapisuje skalar z zadeklarowanym
++     kodowaniem jako bajty jego kodeka. Treść to sam korzeń dokumentu z TEL §7.1 – bez liczby
++     magicznej, bez sygnatury – i to właśnie haszuje `valueHash`; `bintelDocument`
++     i `Bintel.frame` czynią z niej samoramkujący się dokument. Zgłasza `Tel.Error` dla
++     dokumentu, który nie jest zgodny, i `Bintel.Error` dla błędu kodowania.
+
+@ 0 5 0 1e2a03b734915dc703a359e0477e7405
++       Mixin `Tels2` wnosi giveny `Tels.Schematic`, przez które typ derywuje swój schemat –
++       `text`, `int`, `optional`, `list`, `map`, `schematic`, … – oraz metodę `tels`, która
++       składa je w schemat. `Tels` je dziedziczy, więc znajdują się w zasięgu niejawnym
++       obiektu towarzyszącego, a derywowany schemat nie wymaga importu poza `soundness.*`.
+
+% 0 1 0 16752046cd6f9b15143fdc8405f0bcdd
+
+@ 0 1 0 0c99a83604d70a3e04da14b7c3a1975d
++   entry .Schematic   doprecyzowanie `Schematic` dla TEL: schemat typu z polaryzacją na poziomie pól i definicjami
+
+% 1 1 0 19a6396ba4717ba8103bc49487cc92c7
+
+@ 0 11 0 04079b00e04b8f1314130969c5c14c72
++         `Schematic over Tels.Type` mówi, jak reprezentowany jest schemat typu; `Tels.Schematic`
++         dodaje to, co TEL zapisuje na polu, a nie na typie – `#polarity` i `#repeatable`, tak
++         aby pole `Optional` było `Loose`, a pole `List` powtarzalne – oraz to, co typ wnosi do
++         przestrzeni nazw schematu: swoje `#identities`, `#definitions` i `#layers`, które
++         deklarują on i typy, do których się odwołuje, oraz `#fieldType`, z którym deklarowany
++         jest element jego typu (dla produktu jest to odwołanie do jego rekordu, ponieważ schemat
++         nazywa definicje i nigdy nie zagnieżdża struktur). `Tels.tels` zbiera je z instancji
++         typu głównego; givens w obiekcie towarzyszącym `Tels` (`Tels.text`, `Tels.optional`,
++         `Tels.list`, `Tels.schematic`, …) dostarczają instancji, a typ może napisać własną
++         ręcznie, `() => Tels.Scalar(Array(t"identifier"))`, aby ograniczyć sposób swojej
++         derywacji.
+
+@ 0 5 0 16285687c939232a1a16c22f1689f517
++         Definicje są nazywane przez `.Naming` z obiektu towarzyszącego, kluczowane
++         `.Identity` typu, a nie jego nazwą: typ zachowuje swoją prostą nazwę, chyba że dzieli
++         ją inny typ osiągalny z korzenia; wtedy każdy z grupy jest kwalifikowany swoimi typami
++         otaczającymi do najmniejszej głębokości, która je rozróżnia, więc nazwa zależy tylko od
++         tego, do których typów schemat dociera, a nigdy od kolejności, w jakiej do nich dociera.
+
+% 0 1 0 003a0b4eefe359ac05a7b900c316ccae
+
+@ 0 4 0 1fbc09165c2e9bf40060b47c4df88b4c
++     entry .Definitions   definicje rekordów i selectów, które wnosi typ
++       entry #records   definicje rekordów, najpierw własna definicja produktu
++       entry #selects   definicje selectów, najpierw własna definicja sumy
++     entry .Identity   tożsamość derywowanej definicji: prosta nazwa typu i nazwy go otaczające
+
+% 1 1 0 0ee16c18cbe9c0c60bb045222eaaf046
+
+@ 0 11 0 16e3c735fa734c2803485e5aa943c89d
++           `enclosing` wymienia pakiety, obiekty i klasy wokół typu, od najbliższego, z usuniętymi
++           przyrostkami `$` generowanymi przez kompilator. Kluczowanie typem zamiast nazwą
++           pozwala odróżnić `Phrase.Code` od `Element.Code`, a jednocześnie rozpoznać jeden typ
++           osiągnięty kilkoma ścieżkami.
++       entry #name   prosta nazwa typu
++       entry #enclosing   nazwy otaczających zasięgów, od najbliższego
++       entry #qualified   nazwa kwalifikowana `depth - 1` najbliższymi nazwami otaczającymi
++           Każda nazwa otaczająca wnosi swoje litery i cyfry ASCII, z wielką literą na początku,
++           jako część `TypeName`: `PhraseCode` dla `Phrase.Code` na głębokości 2,
++           `PkgPhraseCode` na głębokości 3. Zasięg anonimowy nie wnosi niczego.
++     entry .Naming   sposób nazywania definicji schematu, przy danej każdej tożsamości, do której dociera
+
+% 1 1 0 13034f4b918646101ee9234320e044ac
+
+@ 0 41 0 113c8b484508433b00edd3122e4e69ae
++           Budowany przez `Naming(identities)`: typy, których proste nazwy kolidują, są
++           grupowane, a każda grupa jest kwalifikowana (`Identity#qualified`) na coraz większej
++           głębokości, aż nazwy się rozróżnią lub przestaną się zmieniać. Nazwy, które mimo to się
++           pokrywają, są `#ambiguous`, a `Tels.tels` odrzuca schemat (E210), zamiast po cichu
++           złączyć dwa typy w jedną definicję.
++       entry .simple   każdy typ według jego prostej nazwy
++       entry .apply   nazewnictwo listy tożsamości, kwalifikujące tylko kolidujące grupy
++       entry #apply   nazwa definicji według jej tożsamości
++       entry #ambiguous   nazwy, które dwa różne typy nadal dzielą po kwalifikacji
++     entry .schemaOf   schemat elementu przy danym nazewnictwie, z `Schematic`, który może, ale nie musi być `Tels.Schematic`
++         Zwykły `Schematic` nie ma nazewnictwa do przekazania, więc jego `schema()` jest używane
++         bez zmian.
++     entry .fieldTypeOf   typ, z którym deklarowany jest element, przy danym nazewnictwie
++     entry .identitiesOf   tożsamości, które wnosi schemat elementu; żadne dla zwykłego `Schematic`
++     entry .definitionsOf   definicje, które wnosi schemat elementu; żadne dla zwykłego `Schematic`
++     entry .layersOf   warstwy, które wnosi schemat elementu; żadne dla zwykłego `Schematic`
++     entry .merge   warstwy o tej samej nazwie, wniesione przez kilka pól lub zagnieżdżonych rekordów, połączone w jedną
++         W kolejności pierwszego wystąpienia. Elementy i walidatory nakładki, rekordy i skalary są
++         konkatenowane; selecty o tej samej nazwie są łączone tak, że suma osiągnięta przez
++         kilka elementów wnosi każde ze swoich wykluczeń jeden raz.
++     entry .distinct   pierwsza definicja każdej nazwy
++     entry #Transport   reprezentacja schematu: `Tels.Type`
++     entry #polarity   polaryzacja osi wymagalności pola tego typu; `Implicit`, o ile nie nadpisano
++         `Loose` dla `Optional[T]` i dla kolekcji. Domyślnie `Implicit` zamiast `Tight`, aby
++         derywowany schemat haszował się tak jak schemat, który napisałby jego autor, bez
++         flagi `required`.
++     entry #repeatable   polaryzacja osi powtarzalności pola tego typu; `Loose` dla kolekcji
++     entry #schema   schemat typu, z definicjami nazwanymi przez `Naming`
++         Bezargumentowe `schema()` nazywa każdą definicję jej prostą nazwą, tak jak schemat bez
++         kolizji; `schema(naming)` jest tym, co wywołuje `Tels.tels`.
++     entry #fieldType   typ, z którym deklarowany jest element tego typu
++         Sam schemat dla skalara lub flagi; `Tels.Reference` do zarejestrowanego rekordu dla
++         produktu; odwołanie do rekordu opakowującego `<Sum>Value` dla sumy.
++     entry #selectDefinitions   definicje selectów, które wnosi suma; puste dla skalarów i produktów
++     entry #identities   każda tożsamość definicji, którą wnoszą ten typ i typy, do których się odwołuje
++         `seen` przerywa rekurencję przez typ rekurencyjny. `Tels.tels` nazywa je wszystkie
++         razem, więc dwa typy dzielące prostą nazwę zostają rozróżnione, zanim którykolwiek
++         zostanie zbudowany.
++     entry #definitions   każda definicja, którą wnoszą ten typ i typy, do których się odwołuje, przy danym nazewnictwie
++     entry #layers   warstwy, które tworzą pola `@assign` produktu, tak jak wnosi je zagnieżdżony rekord
++         Każda warstwa doprecyzowuje rekord o grupowane przez siebie pola; suma wnosi warstwy
++         wskazane przez jej przypadki `@retract`, każdą jako select o nazwie sumy wykluczający
++         te przypadki.
++     entry #rootLayers   te same warstwy w postaci wnoszonej przez dokument główny: jego własne pola w nakładce
+
+@ 0 1 0 09e1c168599a695c0b7c4c1f32220139
++   entry .Derivation   `Derivable` stojący za `Tels.schematic`: produkty na rekordy, sumy na selecty
+
+% 1 1 0 040c4357da7b2bda1734f4dbaeb09804
+
+% 2 1 0 003f2c77ca78957e134f75b4aaae7daf
+
+@ 0 10 0 1916a67ed183d4ce0a7fac4a8c2d6a19
++         Nie do bezpośredniego użytku: miejsce derywacji, do którego deleguje `Tels.schematic`.
++         `conjunction` derywuje produkt jako `Tels.Schematic`, którego `schema()` to struktura
++         jego pól spoza warstw, którego `fieldType` to odwołanie do jego rekordu i którego pola z
++         adnotacją `@assign` tworzą warstwy; `disjunction` derywuje sumę jako nazwany select
++         jej przypadków, z adnotacjami `@retract` tworzącymi warstwy, które wykluczają przypadki,
++         oraz z rekordem opakowującym `<Sum>Value` do użycia na pozycji elementu. Słowa kluczowe
++         pól to etykiety w kebab-case lub ich `@name`. Elementy są budowane leniwie, aby typ
++         rekurencyjny mógł przywołać własną instancję.
++     entry .conjunction   derywuje `Tels.Schematic` typu produktu
++     entry .disjunction   derywuje `Tels.Schematic` typu sumy
+
+@ 0 46 0 0c3a3303e5ed8f5412d85c5965d0b7bd
++       Wmieszany do obiektu towarzyszącego `Tels`, aby jego givens były w zasięgu niejawnym
++       `Tels.Type`; nie do bezpośredniego użytku. `Tels` dziedziczy jego elementy, do których
++       sięga się jako `Tels.tels` itd.: givens `encoded`, `text`, `string`, `int`, `long`,
++       `double`, `boolean`, `optional`, `list`, `set`, `sequence`, `map` i `schematic` oraz
++       metodę `tels`.
++   entry #encoded   derywuje schemat typu z zadeklarowanym kodowaniem BinTEL
++       Typ oznaczony `Tel.Encoded[name]` jest derywowany jako skalar, którego `encoding` to
++       `name`, więc ścieżka AST i etapowana ścieżka BinTEL z samej konstrukcji zgadzają się co
++       do jego postaci przesyłowej. W zasięgu niejawnym przez obiekt towarzyszący `Tels`.
++   entry #text   `Text` jest derywowany jako skalar bez ograniczeń
++   entry #string   `String` jest derywowany jako skalar bez ograniczeń
++   entry #int   `Int` jest derywowany jako skalar bez ograniczeń
++   entry #long   `Long` jest derywowany jako skalar bez ograniczeń
++   entry #double   `Double` jest derywowany jako skalar bez ograniczeń
++   entry #boolean   `Boolean` jest derywowany jako skalar bez ograniczeń zawierający `true` lub `false`
++       Pole `Boolean` jest skalarem, a nie `Flag`: dokument zapisuje `active true`, a samo
++       słowo kluczowe nie jest wartością.
++   entry #optional   pole `Optional[T]` jest derywowane jako schemat `T` z polaryzacją wymagalności `Loose`
++       Pole jest zapisywane jako `optional`; jego definicje, warstwy i tożsamości są tymi z `T`.
++   entry #list   pole `List[T]` jest derywowane jako powtarzalne, opcjonalne pole o schemacie `T`
++       TEL powtarza pole zamiast opakowywać je w kolekcję: `item 1`, `item 2`, `item 3` to
++       trzy wystąpienia jednego elementu `item`, zadeklarowanego jako `optional repeatable`.
++   entry #set   pole `Set[T]` jest derywowane jako powtarzalne, opcjonalne pole o schemacie `T`
++   entry #sequence   pole `Sequence[T]` jest derywowane jako powtarzalne, opcjonalne pole o schemacie `T`
++   entry #map   pole `Map[K, V]` jest derywowane jako powtarzalne `entries` złożone z `key` i `value`
++       Struktura `entries` jest wbudowana – nie ma własnego rekordu, do którego można by się
++       odwołać – więc schemat z polem `Map` typuje dokumenty, ale nie może zostać
++       przedstawiony przez `Tels.Renderer` (`InlineStruct`), zahaszowany ani podpisany.
++   entry #schematic   derywuje schemat dowolnego typu produktu lub sumy, przez `Tels.Derivation`
++       Klasa case jest derywowana jako rekord swoich pól, każde ze słowem kluczowym będącym
++       nazwą pola w kebab-case (lub jego `@name`), przy czym pola `Optional` i kolekcje są
++       rozluźniane tak, jak mówią `#optional` i `#list`, a pola `@assign(layer)` grupowane w
++       warstwy. Wyliczenie lub zapieczętowany trait jest derywowany jako select swoich
++       przypadków, przy czym przypadki `@retract(layer)` są wykluczane przez nazwaną warstwę;
++       na pozycji elementu do sumy sięga się przez rekord o nazwie `<Sum>Value` zawierający
++       jeden jej `select`, ponieważ pole nie może odwoływać się do selecta bezpośrednio
++       (E217).
++   entry #tels   składa schemat typu: `Tels.tels[T](name)`
++       Zbiera tożsamości każdej definicji, którą wnoszą dany typ i typy, do których się
++       odwołuje, nadaje im nazwy – typ zachowuje swoją prostą nazwę, chyba że dzieli ją inny
++       typ osiągalny z korzenia; wtedy każdy jest kwalifikowany swoimi typami otaczającymi
++       (`Phrase.Code` i `Element.Code` stają się `PhraseCode` i `ElementCode`), coraz głębiej,
++       aż się rozróżnią – rejestruje każdy rekord i select jeden raz, tworzy warstwy `@assign`
++       i `@retract` oraz wykonuje bazowe sprawdzenia `Tels.Validation`. Zgłasza `Tel.Error`:
++       `DuplicateDefinition` (E210), gdy dwóch typów nie da się rozróżnić kwalifikacją, oraz
++       wszystko, co znajdą sprawdzenia bazowe. Własny rekord typu głównego jest rejestrowany
++       tylko wtedy, gdy odwołuje się do niego jakiś element, czyli w przypadku rekurencyjnym.
+
+@ 0 13 0 1790692dbe54be271a80f7088423f486
++       `decode(data, schema, codecs, checkCanonical = false)` odczytuje bajty zakodowanego
++       skalara przez `Tel.Codec.Bindings`: `CodecUnresolved` (B13), gdy nazwa się nie
++       rozwiązuje lub nie skonfigurowano powiązania, `CodecDecodeFailed` (B14), gdy kodek
++       odrzuca bajty, a przy `checkCanonical` `CodecNoncanonical` (B15), gdy ponowne
++       zakodowanie zdekodowanego tekstu nie odtwarza bajtów.
++   entry .read   bajty treści BinTEL bezpośrednio do typowanej wartości, ze schematem derywowanym z typu
++       `Bintel.read[Person](bytes)` jest odwrotnością `person.bintel`: derywuje schemat przez
++       `Tels.tels[Person](t"root")`, dekoduje pod nim treść, przedstawia drzewo jako `Tel` i
++       dekoduje je przez `Tel.Decodable` typu. Typ potrzebuje `Tels.Schematic` (derywuje go
++       każda klasa case i zapieczętowana suma), a wywołanie – `Tactic[Bintel.Error]` dla bajtów
++       i `Tactic[Tel.Error]` dla wartości, które kumulują się przez zwykłe `Foci`.
++       Przeciążenie z `Tel.Codec.Bindings` i `checkCanonical` odczytuje zakodowane skalary przez
++       powiązanie, tak jak `.decode`.
 
 @ 0 72 0 1114d90cfe4ad48907931e57797846a9
 +       Obraz zawsze niesie swój złożony schemat wraz z jego sygnaturą, a obraz zapieczętowany
@@ -82,3 +528,52 @@ jiku 2 language
 +     entry #garbage   liczba bajtów poniżej zatwierdzonej długości, których nic nie używa i które odzyskuje przepakowanie
 +     entry #reserve   wydłuża obraz otwarty do zapisu tak, by miał tyle bajtów rezerwy
 +   entry .Row   jeden rekord, czytany na miejscu: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
+
+@ 0 19 0 16e786cd823143c9073ebd78414a0496
++       Nie do bezpośredniego użytku: obiekt istnieje po to, by makra miały stabilne miejsce.
++       (`object Tel`, obiekt towarzyszący `Tel`, jest zadeklarowany w tym samym pliku
++       źródłowym i udokumentowany pod `Tel`.)
++   entry .identityOf   makro stojące za `Tels.Schematic.Identity`: prosta nazwa typu i obejmujące go zasięgi, od najbardziej wewnętrznego
++       W ten sposób w schemacie derywowanym rozróżnia się dwa typy o tej samej prostej nazwie i
++       rozpoznaje typ osiągnięty dwukrotnie.
++   entry .assignments   odczytuje adnotacje `@assign(layer)` produktu jako pary `(field, layer)`
++       Warstwa musi być nazwana przez swój obiekt singletonowy, zadeklarowany jako `object name
++       extends Tel.Layer("name")`; cokolwiek innego jest błędem kompilacji przy argumencie.
++   entry .retractions   odczytuje adnotacje `@retract(layer)` sumy jako pary `(case, layer)`
++   entry .telp   makro stojące za `telp"…"`: parsuje literał za pomocą `Telp.parse` i wskazuje karetką błędny składnik
++   entry .interpolator   makro stojące za `tel"…"`: parsuje statyczne części w czasie kompilacji i wkleja luki
++       Podstawianie jest obsługiwane na pozycji atomu związku (`tel"name $percy"`); span
++       błędu parsowania jest odwzorowywany z powrotem na literał.
++   entry .extractor   makro stojące za wzorcem `tel"…"`: wzorzec czasu kompilacji z lukami jako miejscami przechwytywania
++   entry .matchDocument   dopasowywacz czasu wykonania wklejany przez ekstraktor: przechwycone wartości w kolejności z dokumentu, jeśli wejście pasuje
++   entry .stagedParsable   makro stojące za `Tel.Parsable.staged`: monomorficzny parser dla klasy case
++       Wymaga klasy case najwyższego poziomu lub zagnieżdżonej w obiekcie, z jedną listą
++       parametrów; słowa kluczowe kompilują się do porównań spakowanych słów, gdy żadna
++       adnotacja `@name` nie może zmienić ich nazwy.
+
+@ 0 5 0 07b67c1f19a302ea10c02cd463a8e8b1
++       `Inlinable.parsable[T]` generuje w czasie kompilacji monomorficzne `T is Tel.Parsable`
++       dla klasy case lub zapieczętowanej sumy, podobnie jak `Tel.Parsable.staged`, lecz
++       złożone z instancji `Inlinable`: zagnieżdżone rekordy, zbieranie kolekcji i własne
++       parsery liści są wstawiane inline do jednego płaskiego parsera nad `Tel.Reader`, bez
++       rozdziału w czasie wykonania, bez tablic instancji i bez przeskoków przez adaptery między
++       złożonymi parserami.
+
+% 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43
+
+@ 0 13 0 1352e733004bb1ec1cad2a2a0b7048e8
++   entry .apply   ujmuje `Duplex` w ramki dla typów komunikatów `inbound` i `outbound`
++       `Framed[Reply, Request](duplex)` derywuje oba schematy przez `Tels.tels`, więc oba typy
++       potrzebują `Tels.Schematic`, `inbound` – `Tel.Decodable`, a `outbound` – `Tel.Encodable`.
++       Iterator przychodzący jest otwierany przy pierwszym pobraniu, a nie w chwili ujęcia
++       połączenia w ramki, więc ramkowanie nigdy nie blokuje się na partnerze, który jeszcze
++       nic nie wysłał.
++   entry #send   koduje komunikat do BinTEL i wysyła go jako jedną ramkę z prefiksem długości
++       Zapisy są serializowane muteksem: ramki dwóch komunikatów przeplecione w postaci przesyłanej byłyby
++       nieczytelne, a `Duplex.send` pozostawia to wywołującemu.
++   entry #messages   komunikaty przychodzące jako jeden iterator, otwierany raz i potem zwracany ponownie
++       Kontrakt `Duplex` przewiduje jednego czytelnika, więc przy każdym wywołaniu zwracany jest
++       ten sam iterator; jego pobieranie dekoduje każdą ramkę według schematu przychodzącego.
++       Komunikaty wysłane, zanim którykolwiek zostanie odczytany, przychodzą po kolei, a
++       iterator kończy się, gdy partner zamyka połączenie.
++   entry #close   zamyka leżący pod spodem dupleks

@@ -61,6 +61,215 @@ import proscenium.dysasymptotics.linearSize
 import murmuration.to
 
 object Pdf:
+  object Page:
+    enum Rotation derives Discernible:
+      case None, Quarter, Half, ThreeQuarters
+
+    // The inheritable page-tree attributes (ISO 32000-2 §7.7.3.4): a child's own entry always
+    // wins over anything accumulated from its ancestors.
+    private[facsimile] case class Inherited
+      ( resources: Optional[Cos] = Unset,
+        mediaBox:  Optional[Cos] = Unset,
+        cropBox:   Optional[Cos] = Unset,
+        rotate:    Optional[Cos] = Unset ):
+
+      def update(node: Map[Text, Cos]): Inherited =
+        Inherited
+          ( node(t"Resources").or(resources),
+            node(t"MediaBox").or(mediaBox),
+            node(t"CropBox").or(cropBox),
+            node(t"Rotate").or(rotate) )
+
+  // A leaf of the page tree, with its inherited attributes applied. A `Page` resolves lazily
+  // through the document, so it captures the `Pdf` and cannot outlive the `open` scope;
+  // everything extracted from it — boxes, rotation, text — is pure and portable.
+  class Page private[facsimile]
+    ( private[facsimile] val pdf: Pdf,
+      val index: Ordinal,
+      private[facsimile] val number: Optional[Int],
+      private[facsimile] val entries: Map[Text, Cos],
+      private[facsimile] val inherited: Page.Inherited ):
+
+    def dictionary: Map[Text, Cos] = entries
+
+    // 1 default user-space unit is `userUnit`/72 inch; `/UserUnit` is not inheritable.
+    def userUnit(using Tactic[Pdf.Error]): Double =
+      entries(t"UserUnit").let(pdf.resolved(_).double).or(1.0)
+
+    def mediaBox(using Tactic[Pdf.Error]): Pdf.Rect =
+      box(entries(t"MediaBox").or(inherited.mediaBox))
+      . or(abort(Pdf.Error(Pdf.Error.Reason.MissingEntry(t"MediaBox"))))
+
+    def cropBox(using Tactic[Pdf.Error]): Pdf.Rect =
+      box(entries(t"CropBox").or(inherited.cropBox)).or(mediaBox)
+
+    // The bleed, trim and art boxes are not inheritable and default to the crop box.
+    def bleedBox(using Tactic[Pdf.Error]): Pdf.Rect = box(entries(t"BleedBox")).or(cropBox)
+    def trimBox(using Tactic[Pdf.Error]): Pdf.Rect = box(entries(t"TrimBox")).or(cropBox)
+    def artBox(using Tactic[Pdf.Error]): Pdf.Rect = box(entries(t"ArtBox")).or(cropBox)
+
+    def rotation(using Tactic[Pdf.Error]): Page.Rotation =
+      val degrees = entries(t"Rotate").or(inherited.rotate).let(pdf.resolved(_).long).or(0L)
+
+      ((degrees%360 + 360)%360) match
+        case 90L  => Page.Rotation.Quarter
+        case 180L => Page.Rotation.Half
+        case 270L => Page.Rotation.ThreeQuarters
+        case _    => Page.Rotation.None
+
+    // The page's displayed size: the crop box, with its axes exchanged when the page is
+    // rotated a quarter-turn either way.
+    def width(using Tactic[Pdf.Error]): Quantity[Points[1]] = rotation match
+      case Page.Rotation.Quarter | Page.Rotation.ThreeQuarters => cropBox.height
+      case _                                                   => cropBox.width
+
+    def height(using Tactic[Pdf.Error]): Quantity[Points[1]] = rotation match
+      case Page.Rotation.Quarter | Page.Rotation.ThreeQuarters => cropBox.width
+      case _                                                   => cropBox.height
+
+    // The page's fonts, keyed by resource name — the names `Tf` refers to.
+    def fonts(using Tactic[Pdf.Error]): Map[Text, Pdf.Font] =
+      val resources = pdf.resolved(entries(t"Resources").or(inherited.resources).or(Cos.Nil))
+        . dictionary.or(Map[Text, Cos]())
+
+      pdf.resolved(resources(t"Font").or(Cos.Nil)).dictionary.or(Map[Text, Cos]())
+      . to[List].bind: (name, value) =>
+          Pdf.Font.read(pdf.resolved(value))(using pdf).lay(List[(Text, Pdf.Font)]()): font =>
+            List(name -> font)
+
+      . to[Map]
+
+    // The page's content: its `/Contents` streams decoded and concatenated, which the
+    // specification requires to be treated as a single stream, with whitespace between.
+    def content(using Tactic[Pdf.Error]): Data =
+      val streams = pdf.resolved(entries(t"Contents").or(Cos.Nil)) match
+        case body: Cos.Body =>
+          List(body)
+
+        case Cos.Sequence(elements) =>
+          elements.flatMap: element =>
+            pdf.resolved(element) match
+              case body: Cos.Body => List(body)
+              case _              => List()
+
+        case _ =>
+          List()
+
+      // Taken apart as a head and a tail: a sequence pattern, `List(single)`, binds an array as
+      // one which may yet be written to, where this one is frozen.
+      streams.map(pdf.payload(_)) match
+        case Nil           => Array.empty[Byte]
+        case single :: Nil => single
+
+        case many =>
+          // `occupied` restores the non-emptiness proof `reduce` needs; the pattern above has
+          // already established that this branch holds two or more payloads.
+          many.map(_.stdlib).occupied.lay(Array.empty[Byte]): payloads =>
+            Array.from(payloads.reduce(_ ++ Data(0x0a.toByte).stdlib ++ _))
+
+    def operators(using Tactic[Pdf.Error]): List[Pdf.Operator] =
+      ContentTokens.read(content).map(Pdf.Operator.read(_))
+
+    // Every show-text operation, decoded and positioned in points.
+    def runs(using Tactic[Pdf.Error]): List[TextRun] =
+      TextExtractor.extract(operators, fonts, userUnit)(0)
+
+    // The page's plain text, in content order: spaces bridge gaps on a baseline, newlines mark
+    // baseline movement — the fidelity of `pdftotext -raw`; layout-aware ordering can come
+    // later as an additive option.
+    def text(using Tactic[Pdf.Error]): Text =
+      TextExtractor.extract(operators, fonts, userUnit)(1)
+
+    def annotations(using Tactic[Pdf.Error]): List[Annotation] =
+      val pages = pdf.pageNumbers
+      val named = pdf.rawDestinations
+      val scale = userUnit
+
+      pdf.resolved(entries(t"Annots").or(Cos.Nil)).elements.lay(List()): items =>
+        items.flatMap: item =>
+          Annotation.read(item, pages, named(_), scale)(using pdf).lay(List())(List(_))
+
+    private def box(value: Optional[Cos])(using Tactic[Pdf.Error]): Optional[Pdf.Rect] =
+      value.let(Pdf.Rect.read(_, userUnit)(using pdf))
+
+  // One entry of the document outline (ISO 32000-2 §12.3.3), fully materialized as a pure
+  // tree: PDF's "outlines" are what every viewer presents as bookmarks.
+  case class Bookmark
+    ( title:       Text,
+      destination: Optional[Pdf.Destination],
+      children:    List[Bookmark] )
+
+  object Annotation:
+    extension (annotation: Annotation)
+      def rect: Pdf.Rect = annotation match
+        case Link(rect, _, _, _)  => rect
+        case Note(rect, _, _, _)  => rect
+        case Widget(rect, _, _)   => rect
+        case Other(_, rect, _)    => rect
+
+      def dictionary: Map[Text, Cos] = annotation match
+        case Link(_, _, _, dictionary)  => dictionary
+        case Note(_, _, _, dictionary)  => dictionary
+        case Widget(_, _, dictionary)   => dictionary
+        case Other(_, _, dictionary)    => dictionary
+
+    private[facsimile] def read
+      ( value: Cos, pages: Map[Int, Ordinal], named: Text => Optional[Cos], scale: Double )
+      ( using pdf: Pdf )
+      ( using Tactic[Pdf.Error] )
+    :   Optional[Annotation] =
+
+      pdf.resolved(value) match
+        case Cos.Dictionary(entries) =>
+          Pdf.Rect.read(entries(t"Rect").or(Cos.Nil), scale).let: rect =>
+            val action = pdf.resolved(entries(t"A").or(Cos.Nil))
+            val kind = action(t"S").let(_.name).or(t"")
+
+            entries(t"Subtype").let(pdf.resolved(_).name).or(t"") match
+              case t"Link" =>
+                val target = entries(t"Dest")
+                  . or(if kind == t"GoTo" then action(t"D") else Unset)
+
+                val uri =
+                  if kind == t"URI" then action(t"URI").let(pdf.resolved(_).text) else Unset
+
+                Link(rect, target.let(Pdf.Destination.read(_, pages, named)), uri, entries)
+
+              case t"Text" =>
+                Note
+                  ( rect,
+                    entries(t"Contents").let(pdf.resolved(_).text),
+                    entries(t"Open").let(pdf.resolved(_).truth).or(false),
+                    entries )
+
+              case t"Widget" =>
+                Widget(rect, entries(t"T").let(pdf.resolved(_).text), entries)
+
+              case subtype =>
+                Other(subtype, rect, entries)
+
+        case _ =>
+          Unset
+
+  // A page annotation (ISO 32000-2 §12.5): links, sticky notes and form widgets as typed
+  // cases, and the remaining twenty-odd subtypes as `Other`, always with the raw dictionary
+  // as an escape hatch.
+  enum Annotation:
+    case Link
+      ( rect:        Pdf.Rect,
+        destination: Optional[Pdf.Destination],
+        uri:         Optional[Text],
+        dictionary:  Map[Text, Cos] )
+
+    case Note
+      ( rect:       Pdf.Rect,
+        contents:   Optional[Text],
+        open:       Boolean,
+        dictionary: Map[Text, Cos] )
+
+    case Widget(rect: Pdf.Rect, fieldName: Optional[Text], dictionary: Map[Text, Cos])
+    case Other(subtype: Text, rect: Pdf.Rect, dictionary: Map[Text, Cos])
+
   // A fresh, empty document: a catalog and an empty page tree, over which a creation scope's
   // edits accumulate before a full write. Built in memory so the write extensions — which
   // resolve through a `Pdf` — work identically to editing an existing file.
@@ -1167,11 +1376,11 @@ extends caps.ExclusiveCapability:
   // back to a page by reference.
   private[facsimile] def pageEntries
   (using Tactic[Pdf.Error])
-  :   Sequence[(Optional[Int], Map[Text, Cos], Page.Inherited)] =
+  :   Sequence[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)] =
 
     def recur
-      ( node: Cos, number: Optional[Int], inherited: Page.Inherited, visited: Pool[Int]^ )
-    :   Sequence[(Optional[Int], Map[Text, Cos], Page.Inherited)] =
+      ( node: Cos, number: Optional[Int], inherited: Pdf.Page.Inherited, visited: Pool[Int]^ )
+    :   Sequence[(Optional[Int], Map[Text, Cos], Pdf.Page.Inherited)] =
 
       node match
         case Cos.Ref(reference, _) =>
@@ -1193,17 +1402,17 @@ extends caps.ExclusiveCapability:
         case _ =>
           Sequence()
 
-    recur(catalog(t"Pages").or(Cos.Nil), Unset, Page.Inherited(), Pool[Int]())
+    recur(catalog(t"Pages").or(Cos.Nil), Unset, Pdf.Page.Inherited(), Pool[Int]())
 
-  // Pages are exposed by position rather than as a collection: a `Page` captures its
+  // Pages are exposed by position rather than as a collection: a `Pdf.Page` captures its
   // document, and capture-carrying elements do not yet flow through the opaque collections'
   // typeclass surface (their element positions box). Positional access is total through the
   // error channel every caller already carries.
-  def page(ordinal: Ordinal)(using Tactic[Pdf.Error]): Page^{this} =
+  def page(ordinal: Ordinal)(using Tactic[Pdf.Error]): Pdf.Page^{this} =
     val entries = pageEntries
 
     entries(ordinal).lay(abort(Pdf.Error(Pdf.Error.Reason.MissingPage(ordinal.n1)))): entry =>
-      Page(this, ordinal, entry(0), entry(1), entry(2))
+      Pdf.Page(this, ordinal, entry(0), entry(1), entry(2))
 
   def pageCount(using Tactic[Pdf.Error]): Int = pageEntries.size
 
@@ -1236,7 +1445,7 @@ extends caps.ExclusiveCapability:
 
     . to[Map]
 
-  def bookmarks(using Tactic[Pdf.Error]): List[Bookmark] =
+  def bookmarks(using Tactic[Pdf.Error]): List[Pdf.Bookmark] =
     val pages = pageNumbers
     val raw = rawDestinations
 
@@ -1247,23 +1456,26 @@ extends caps.ExclusiveCapability:
 
         if action(t"S").let(_.name).or(t"") == t"GoTo" then action(t"D") else Unset
 
-    def item(value: Cos, visited: Pool[Int]^)(using Tactic[Pdf.Error]): List[Bookmark] = value match
-      case Cos.Ref(number, _) =>
-        if visited.admit(number) then item(resolved(value), visited) else List()
+    def item(value: Cos, visited: Pool[Int]^)(using Tactic[Pdf.Error]): List[Pdf.Bookmark] =
+      value match
+        case Cos.Ref(number, _) =>
+          if visited.admit(number) then item(resolved(value), visited) else List()
 
-      case Cos.Dictionary(entries) =>
-        val title = entries(t"Title").let(resolved(_).text).or(t"")
+        case Cos.Dictionary(entries) =>
+          val title = entries(t"Title").let(resolved(_).text).or(t"")
 
-        val destination =
-          target(entries).let(Destination.read(_, pages, raw(_))(using this))
+          val destination =
+            target(entries).let(Destination.read(_, pages, raw(_))(using this))
 
-        val children = chain(entries(t"First"), visited)
-        Bookmark(title, destination, children) :: chain(entries(t"Next"), visited)
+          val children = chain(entries(t"First"), visited)
+          Pdf.Bookmark(title, destination, children) :: chain(entries(t"Next"), visited)
 
-      case _ =>
-        List()
+        case _ =>
+          List()
 
-    def chain(first: Optional[Cos], visited: Pool[Int]^)(using Tactic[Pdf.Error]): List[Bookmark] =
+    def chain(first: Optional[Cos], visited: Pool[Int]^)(using Tactic[Pdf.Error])
+    :   List[Pdf.Bookmark] =
+
       first.lay(List())(item(_, visited))
 
     chain(resolved(catalog(t"Outlines").or(Cos.Nil))(t"First"), Pool[Int]())
@@ -1447,7 +1659,7 @@ extends caps.ExclusiveCapability:
   // pull endpoint reading the raw range in chunks and decoding through the filter chain, so
   // a large image or embedded file is never materialized whole. The endpoint reads through
   // this document, so — like everything that does — it cannot outlive the `open` scope.
-  def spring(body: Cos.Body)(using tactic: Tactic[Pdf.Error]): Spring[Data]^{this, tactic} =
+  def spring(body: Cos.Body)(using tactic: Tactic[Pdf.Error]): Stream.Source[Data]^{this, tactic} =
     val chain =
       Filter.chain
         ( body.entries(t"Filter").let(deepResolved(_)),
@@ -1461,7 +1673,7 @@ extends caps.ExclusiveCapability:
     // so it starts the pipeline as one materialized chunk; a plain stream reads in chunks.
     val decrypted: Optional[Data] = if encryptedStream(body) then raw(body) else Unset
 
-    new Spring[Data]:
+    new Stream.Source[Data]:
       def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
         // Both branches build the pipeline over this document's own single-owner data.
         // [by-name-receiver] lay lambda builds pipeline over same document's data

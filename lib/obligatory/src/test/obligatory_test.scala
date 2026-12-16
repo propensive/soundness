@@ -229,7 +229,7 @@ object Tests extends Suite("rpc", m"Obligatory Tests"):
               case _ =>
                 skipped = 24
 
-            val reader = FrameReader(source)
+            val reader = Http2.FrameReader(source)
             val hpack = Hpack()
             var continue = true
 

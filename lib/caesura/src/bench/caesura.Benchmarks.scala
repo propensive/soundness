@@ -42,6 +42,7 @@ import fulminate.*
 import gossamer.*
 import hellenism.*, classloaders.threadContextClassloader
 import probably.*
+import probably.Baseline.Compare.Min
 import proscenium.*
 import rudiments.*
 import quantitative.*

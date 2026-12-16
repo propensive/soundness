@@ -433,11 +433,11 @@ object internal:
     var holes: List[(Ordinal, Html.Hole)] = Nil
     def capture(ordinal: Ordinal, hole: Hole) = holes ::= (ordinal, hole)
 
-    // Custom HaltTactic: translate parser Parse.Error positions to source-file ranges.
+    // Custom Tactic.Halt: translate parser Parse.Error positions to source-file ranges.
     val html: Html =
       given diagnostics: Diagnostics = Diagnostics.omit
 
-      given parseTactic: HaltTactic[Parse.Error, Html] = new HaltTactic[Parse.Error, Html]:
+      given parseTactic: Tactic.Halt[Parse.Error, Html] = new Tactic.Halt[Parse.Error, Html]:
         override def abort(error: Diagnostics ?=> Parse.Error): Nothing =
           val pe = error
           val off = pe.position.offset.or(0)

@@ -329,7 +329,7 @@ object Oci:
         val layoutBytes = document(t"oci-layout", Oci.Error.Reason.MissingLayout)
 
         val layout = decode(t"oci-layout"):
-          given tactic: Tactic[Hazard] = ThrowTactic()
+          given tactic: Tactic[Hazard] = Tactic.Throw()
           layoutBytes.read[Json].as[OciLayout]
 
         if !layout.imageLayoutVersion.s.startsWith("1.")
@@ -338,7 +338,7 @@ object Oci:
         val indexBytes = document(t"index.json", Oci.Error.Reason.MissingIndex)
 
         decode(t"index.json"):
-          given tactic: Tactic[Hazard] = ThrowTactic()
+          given tactic: Tactic[Hazard] = Tactic.Throw()
           indexBytes.read[Json].as[Index]
 
       // The index's first manifest, or the one a descriptor selects; the manifest blob is
@@ -353,7 +353,7 @@ object Oci:
         val bytes = verified(descriptor)
 
         decode(descriptor.digest.text):
-          given tactic: Tactic[Hazard] = ThrowTactic()
+          given tactic: Tactic[Hazard] = Tactic.Throw()
           bytes.read[Json].as[Oci.Manifest]
 
       // The decoded image config for a manifest (by default, the first).
@@ -363,7 +363,7 @@ object Oci:
         val bytes = verified(manifest.config)
 
         decode(manifest.config.digest.text):
-          given tactic: Tactic[Hazard] = ThrowTactic()
+          given tactic: Tactic[Hazard] = Tactic.Throw()
           bytes.read[Json].as[Image.Config]
 
       // The decoded Wasm artifact config for a manifest (by default, the first).
@@ -373,7 +373,7 @@ object Oci:
         val bytes = verified(manifest.config)
 
         decode(manifest.config.digest.text):
-          given tactic: Tactic[Hazard] = ThrowTactic()
+          given tactic: Tactic[Hazard] = Tactic.Throw()
           bytes.read[Json].as[WasmConfig]
 
       // The decoded config blob for a manifest (by default, the first), in whichever form the

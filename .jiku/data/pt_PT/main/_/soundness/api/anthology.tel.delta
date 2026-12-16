@@ -1,0 +1,34 @@
+jiku 2 language
+
+@ 0 1 0 17f530c2fcece6f216c02717ad182eb6
++     Cada componente é só JVM, e tudo é exportado para o guarda-chuva `soundness`, exceto dois
+
+@ 0 3 0 16f2b8a62b239e770101d75e7b3a2f40
++         por `Javac` e `Kotlinc` antes de serem executados. Um `Compiler.Event is Loggable` precisa de
++         estar no âmbito para cada compilação; `logging.silentLogging` descarta-os, e
++         `Event.relay` repassa-os para um canal de `Link.Event`.
+
+% 0 1 0 1f7ebc079d34c2ee188010f10ffbd0ba
+
+@ 0 1 0 10b240eab043e8f110f7ee59af714edf
++       `Ir` ou uma `Application` — `Toolchain.Edge` diz isso nos seus tipos.
+
+@ 0 1 0 096d0b84d5e95c251e083476213a73c2
++       regista no log `Link.Event.Start` antes da primeira ferramenta e `Link.Event.Linked` com o
+
+@ 0 12 0 1c17562639e047fa0e6cb29ed3247c2c
++   entry .Event   o que um toolchain regista no log enquanto linka: o início, cada mensagem e o caminho da saída
++     detail
++         Cada `Link.Event` carrega a tag `Log.Compiler`. `Toolchain#produce` regista `Start` em
++         `info` antes da primeira ferramenta e `Linked(path)` em `info` depois da última; cada
++         ferramenta repassa a saída do seu próprio linker como `Message(message)` — os erros e
++         avisos do linker do Scala.js em `warn`, as suas informações em `info` e o resto em `fine`;
++         os erros e avisos do D8 em `warn`; e, por meio de `Compiler.Event.relay`, os
++         `Compiler.Event`s de uma aresta de compilação nos seus próprios níveis. Um
++         `Link.Event is Loggable` precisa de estar no âmbito em todo `produce`.
++     entry .communicable   renderiza cada evento como uma mensagem
++         _starting linking_, _the linker reported: `message`_ e _linked output written to
++         `path`_.
+
+@ 0 1 0 079eb9f48ad06f4d1040315d6dcd7ef8
++       Os erros e avisos do D8 são registados no log como `Link.Event.Message`s em `warn`; uma

@@ -1,0 +1,75 @@
+jiku 2 language
+
+@ 0 3 0 144b552fe0e7981b02f7449a8b4705ff
++     - `revolution.core` — `Manifest`, typeclass `Manifest.Encodable` dan `Manifest.Decodable`-nya,
++       serta paket `manifestAttributes`;
++     - `revolution.semver` — `Semver`, `Compatibility`, dan interpolator `v"…"`.
+
+% 0 2 0 1041ce2196b935d01673f5acd19743f7
+
+% 0 2 0 08ac1bd720753a770e2d69ee31655aeb
+
+@ 0 10 0 053a3f876309f7ea01595812e910913c
++     entry #key   nama atribut, sebagaimana muncul dalam manifest
++     entry #parse   mendekode teks sebagai nilai atribut ini, melalui `Manifest.Decodable`-nya
++         `MainClass.parse(t"com.example.Main")` adalah `Fqcn`. Membutuhkan instans
++         `Manifest.Decodable` untuk tipe nilai tersebut, dan apa pun yang dibutuhkannya
++         (`Tactic[Fqcn.Error]` untuk sebuah `Fqcn`).
++     entry #apply   membuat entri manifest untuk nilai bertipe atribut ini
++         `MainClass(fqcn"com.example.Main")` adalah `Manifest.Entry`; tipe nilainya adalah
++         parameter tipe kedua atribut tersebut. Atribut yang nilainya `Unit`, seperti
++         `ManifestVersion`, diterapkan tanpa argumen: `ManifestVersion()`.
++   entry .Entry   satu atribut manifest, sebagai kunci dan teks terkodekannya
+
+@ 0 9 0 1d7444a4ea0f27bd00b205e86f66b62f
++         Dibuat oleh `Manifest.Attribute#apply`, seperti `MainClass(fqcn"com.example.Main")`,
++         dan dikumpulkan oleh `Manifest(entries*)` atau ditambahkan dengan `+`.
++     entry #key     nama atribut
++     entry #value   nilai atribut, dikodekan sebagai teks
++   entry #entries   nama dan teks setiap atribut, sebagai map
++   entry #apply   nilai sebuah atribut, didekode ke tipenya, atau `Unset` jika manifest tidak memilikinya
++       `manifest(MainClass)` adalah `Optional[Fqcn]`. Membutuhkan instans `Manifest.Decodable`
++       untuk tipe nilai tersebut.
++   entry #serialize   manifest sebagai byte berkas `MANIFEST.MF`, dibungkus sesuai tuntutan format
+
+@ 0 4 0 0efffa75817a9c0a120373c98b372266
++   entry .Encodable   typeclass untuk menulis nilai atribut manifest sebagai teks, dikunci oleh nama atribut
++     detail
++         Instans ditulis `"Main-Class" is Manifest.Encodable of Fqcn`: `Self` adalah nama atribut
++         sebagai tipe literal, dan `Topic` adalah tipe nilainya.
+
+@ 0 12 0 0d6a324634f17ef1113e912cc78de703
++         Objek pendamping memiliki instans untuk setiap nama atribut, untuk masing-masing tipe
++         `Text`, `Fqcn`, `Semver`, `Boolean`, dan `List[Text]`, serta satu instans khusus untuk
++         `Manifest-Version` (`Unit`, selalu ditulis sebagai `1.0`). Instans-instans ini mencakup
++         setiap atribut `manifestAttributes`.
++     refer revolution.Manifest.Attribute
++     refer revolution.Manifest.Decodable
++     entry .manifestVersion   menulis `Manifest-Version`, selalu sebagai `1.0`
++     entry .text   menulis atribut yang nilainya berupa teks
++     entry .fqcn   menulis atribut yang nilainya berupa `Fqcn`
++     entry .texts   menulis atribut yang nilainya berupa list teks, dengan spasi di antara elemennya
++     entry .semver   menulis atribut yang nilainya berupa `Semver`, sebagai teks SemVer-nya
++     entry .boolean   menulis atribut yang nilainya berupa `Boolean`, sebagai `true` atau `false`
++     entry #encode   menulis nilai sebagai teks atribut
+
+@ 0 4 0 0dc4e445e51015df1a9435cedfaa6e5e
++   entry .Decodable   typeclass untuk membaca teks atribut manifest sebagai nilai bertipe, dikunci oleh nama atribut
++     detail
++         Instans ditulis `"Main-Class" is Manifest.Decodable of Fqcn`: `Self` adalah nama atribut
++         sebagai tipe literal, dan `Topic` adalah tipe hasil dekode teksnya.
+
+@ 0 12 0 01316baed792374e0aab94449d772210
++         Objek pendamping memiliki instans untuk setiap nama atribut, untuk masing-masing tipe
++         `Text`, `Fqcn` (yang membutuhkan `Tactic[Fqcn.Error]`), `Semver` (yang membutuhkan
++         `Tactic[Semver.Error]`), `Boolean`, dan `List[Text]`. `Manifest-Version` tidak memilikinya,
++         sehingga membacanya melalui `Manifest#apply` tidak dapat dikompilasi; `Manifest#entries`
++         tetap menyimpan teksnya.
++     refer revolution.Manifest.Attribute
++     refer revolution.Manifest.Encodable
++     entry .text   membaca atribut yang nilainya berupa teks
++     entry .fqcn   membaca atribut sebagai `Fqcn`, memunculkan `Fqcn.Error` jika bukan nama kelas yang sah
++     entry .semver   membaca atribut sebagai `Semver`, memunculkan `Semver.Error` jika bukan versi semantik
++     entry .boolean   membaca atribut sebagai `Boolean`: `true`, dalam huruf besar atau kecil apa pun, dan `false` jika tidak
++     entry .texts   membaca atribut sebagai list teks, dipecah pada spasinya
++     entry #decoded   mendekode teks atribut menjadi nilainya

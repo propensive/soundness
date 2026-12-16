@@ -1,0 +1,49 @@
+jiku 2 release
+
+@ 0 1 0 1ba8be1351025a061313311b61d28a46
++     Which of the two a loop is, is the choice of a `Simd.Backend`, imported from
+
+@ 0 1 0 1c399a4549654a9b10b1adfd015bf1db
++     `Simd` (with its `Backend`) and `Reassociation` are exported to the `soundness` umbrella, with the
+
+@ 0 1 0 01151169ee9673670781c08282c04a7f
++ refer phalanx.Simd.Backend
+
+@ 0 1 0 0875a0046d62c4a6190101ae75133709
++       The loop is compiled for the `Simd.Backend` which is in scope, and does not compile
+
+@ 0 1 0 0337830178adaef80f41a2fd5e04eeb9
++   refer phalanx.Simd.Backend
+
+@ 0 7 0 114c77e08ca6d8f3061534161a82644d
++ entry .Simd   the SIMD vocabulary beside the `simd` extension: the choice of a backend
++   entry .Backend   how the loops of a scope are run: with the Vector API, without it, or with whichever is there
++     detail
++         A loop is compiled where it is written, and its backend decides the code which is
++         generated for it. So the backend is the one in scope at the loop, chosen by importing
++         a member of `simdBackends`, and it must be one of the three types here: a backend which
++         is known only when the loop runs, such as a `using` parameter of type `Simd.Backend`,
++         is a compile error.
+
+@ 0 4 0 16b3fe339587cc3e1e6c9f5183763f01
++         ```scala
++         import soundness.*
++         import codepages.utf8Codepage
++         import simdBackends.soundnessSimd
+
+@ 2 1 0 0012a2fce69fb7e70712a9c55fd0e366
++         val speech: Data = t"To be, or not to be".in[Data]
+
+@ 0 12 0 1a4db96f8edd42f2079b0717eaf3aa37
++         speech.simd(byte => (byte == ',').count)   // 1, counted one byte at a time
++         ```
++     refer phalanx.simdBackends
++     entry .Adaptive   the backend whose loops hold both vector instructions and a sequential loop, and choose as they run
++         A loop runs its vector instructions where `jdk.incubator.vector` was found and there
++         is at least a register's worth to do, and its sequential loop otherwise. The sweep of
++         a filtered lane always runs sequentially, as does a loop which keeps a running total.
++         On Scala.js and Scala Native every loop is the sequential one.
++     entry .JdkIncubatorVector   the backend whose loops are the vector instructions of `jdk.incubator.vector` alone
++         Its loops fail to link on a JVM started without `--add-modules jdk.incubator.vector`,
++         and it is a compile error on Scala.js and Scala Native.
++     entry .Soundness   the backend whose loops are sequential, and name nothing of the Vector API

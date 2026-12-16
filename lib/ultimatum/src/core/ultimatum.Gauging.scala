@@ -43,7 +43,7 @@ object Gauging:
   // the colours, the character repertoire, the width metric — without having to name the other
   // two. This is what keeps "which design", "which palette" and "which glyphs" three orthogonal
   // imports rather than one combinatorial choice.
-  given assembled: (palette0:  GaugePalette,
+  given assembled: (palette0:  Gaugeable.Palette,
                     glyphs0:   Gaugeable.Glyphs,
                     metric0:   Text is Measurable)
   =>  Gauging =
@@ -58,7 +58,7 @@ object Gauging:
 // `urticose`'s `urlTeletype` and `chiaroscuro`'s `juxtapositionTeletype`: resolution then happens
 // where the user summons the design, so the user's imports decide the appearance.
 trait Gauging:
-  def palette: GaugePalette
+  def palette: Gaugeable.Palette
   def glyphs: Gaugeable.Glyphs
   def metric: Text is Measurable
 

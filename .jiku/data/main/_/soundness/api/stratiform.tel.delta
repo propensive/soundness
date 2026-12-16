@@ -1,5 +1,11 @@
 jiku 2 release
 
+@ 0 1 0 07548e522919fa3b0419f335755fe004
++       `Tel.Revision`, `Patterns`, `Positional`, `Tel.Reader`, `Bintel`, `SchemaSignature`,
+
+@ 1 1 0 1b130fa7f36fc69601390c8bac4cc458
++   refer stratiform.Tel.Reader
+
 @ 0 1 0 184706bf12d4f9d7128af3a14367d50b
 +       `tel.modify(t"name", Tel.scalar(t"Hal"))` re-keys the value's compound to the field's
 
@@ -7,3 +13,213 @@ jiku 2 release
 +       block. A document-rooted value becomes a compound carrying the document's children. The
 +       field is named by a `Text`, and needs no `Tel is Dynamical`: only reading a field back
 +       by name does. Finer edits — one atom of a line, a
+
+@ 0 1 0 0fbed2641a00e2fb11a2e2a8df2a0c8c
++   entry .Parsing   what a direct parser and a field parser share: reading one entry from a `Tel.Reader`
+
+@ 0 1 0 0f4c336f98702876016e5bf947b57c36
++     entry #Reader   the reader type: `Tel.Reader`
+
+@ 0 1 0 08254120bf8d124b0ff8591ebcc27bc3
++         `Tel.Reader`, so `source.read[T in Tel]` never materializes a `Tel`. It is deliberately opt-in: there is no blanket given, so
+
+@ 0 1 0 1db1db658bcec0290a8d03b0809b3e2c
++         `Tel.Parsable(Morphology.Str)(reader => …)`; the function receives the `Tel.Reader`
+
+@ 0 1 0 1179ad1284a50b73062a430cef1c05ae
++   entry .Field   the typeclass the product derivation resolves per field: how a field reads from a `Tel.Reader`
+
+@ 0 1 0 10d2c94be6144d1e076145e2bd2f79f2
++       `Tel.Parsable`. The value is parsed straight from the bytes through a `Tel.Reader`.
+
+@ 2 0 0 09eefdc1f12a820d12460689b0165893
++   entry .Reader   the restricted rim of the TEL parser handed to a `Tel.Parsable` instance
++     detail
++         A `Tel.Parsable` instance consumes compound entries straight off the input, without an
++         intermediate document tree, through a `Tel.Reader`. An entry is a keyword line plus its
++         subtree: `#keyword(indent)` steps to the next entry at the given indentation
++         (transparently consuming blank lines, comments and tabulation headers), and exactly one
++         of the consumers — `#atom`, `#int`, `#long`, `#boolean`, `#finishLine`, `#lineAtoms`,
++         `#skipEntry` or `#value` — must then take that entry in full, leaving the reader at the
++         next sibling. The reader carries its own `Tactic[Tel.Error]`, so an instance's `parse`
++         body needs no error vocabulary: malformed input aborts through the read call's ambient
++         tactic, and `#fault` and `#absentFault` reject a well-formed entry's content the same way.
++
++         It is an exclusive, stateful capability, like the parser it wraps: owned by one
++         `parse` call for the duration of that call, and nothing of it may be retained
++         afterwards. Only the library's read path constructs one. The packed-keyword methods
++         (`#keywordWord`, `#keywordText`) and `.reveal` are public because staged parsers are
++         generated into user modules, not because an instance should call them by hand.
++     refer stratiform.Tel
++     entry .KeywordEnd   `-1`: the `keywordWord` sentinel for the end of the entry region
++     entry .KeywordOpaque   `-2`: the `keywordWord` sentinel for a keyword which cannot pack into eight bytes
++     entry .reveal   the wrapped parser, for the inlined forwarders of generated parsers
++         Not for use by hand: it exists so that a capture-erased reader spliced into a staged
++         parser can reassert the parser's type at the rim.
++     entry #keyword   the next entry's keyword at exactly `indent`, or `Unset` when the region ends
++         The reader is left positioned right after the keyword. The region ends at a shallower
++         line, a document separator or the end of the input.
++     entry #keywordWord   the next keyword packed into a `Long`, for comparison against literal constants
++         The keyword's bytes packed least-significant first (at most eight printable-ASCII
++         bytes); `KeywordEnd` once the region ends, or `KeywordOpaque` for a keyword which cannot
++         pack, which is still consumed and identified by `#keywordText`.
++     entry #keywordText   the keyword most recently stepped to, as text
++     entry #hasSubstance   whether the current entry has an inline atom or a child, without consuming it
++         The test an optional wrapper uses to map a bare keyword to an absent value.
++     entry #atom   consumes the entry and gives its primary atom's text, or `Unset` if the line carries none
++         Mirrors `Tel#primaryAtom`; the primitive parsers are built on it.
++     entry #int   consumes the entry and parses its primary atom as an `Int`, or `Unset`
++         Parsed straight from the arena bytes, without materializing the text. After an `Unset`,
++         `#primaryPresent` says whether an atom was there and `#primaryText` gives its text for
++         the error, so a direct-path failure reports exactly what the tree path would.
++     entry #long   consumes the entry and parses its primary atom as a `Long`, or `Unset`
++     entry #boolean   consumes the entry and parses its primary atom as a `Boolean`, or `Unset`
++     entry #primaryPresent   whether the last numeric or boolean read found an atom at all
++     entry #primaryText   the text of the atom the last numeric or boolean read could not parse
++     entry #finishLine   consumes the entry's own line, leaving its children for the caller
++         Including any source or literal continuation: the step before a nested record's field
++         loop one level deeper.
++     entry #lineAtoms   as `#finishLine`, but returning the line's atoms in every presentation form
++         For a derived record parser's positional pre-pass (§19.2).
++     entry #skipEntry   skips the entry entirely: an unknown keyword, or a repeated non-repeatable field
++     entry #value   materializes one entry at `indent` as a `Tel`, for a field type which only has a `Tel.Decodable`
++     entry #entryOrdinal   the ordinal of the current entry, for telling spans apart
++         A direct parse builds no tree, so a focus takes its span from the reader while the
++         parser is still on the entry; the ordinal says whether the extent on record still
++         belongs to the entry of interest.
++     entry #keywordSpan   the span of the current entry's keyword
++     entry #valueSpan   the inline-atom run of the entry with the given ordinal, or empty
++     entry #fault   raises a `Tel.Error` for the current entry's content, located at its value
++         For a leaf instance rejecting a well-formed entry: continues with a sentinel under an
++         accruing boundary, exactly like the tree primitives, located at the entry's value or
++         its keyword when it has none.
++     entry #absentFault   raises a `Tel.Error` for a field whose keyword never arrived
++         There is no entry to point at, so the error carries no span, as an unresolvable
++         pointer does on the tree path.
++
+
+@ 0 1 0 1508f02650d8a2ce0ea957f932d4e95d
++     `Tels.Schematic`, encodes it under the schema derived from its type, with an internal name
+
+@ 0 1 0 14074d8dc39f957a1a08e0b87b30e7db
++       The `Tels2` mixin contributes the `Tels.Schematic` givens by which a type derives its
+
+@ 0 1 0 13683cd768bc4d9c1ca7b3924ef0912a
++   refer stratiform.Tels.Schematic
+
+@ 2 0 0 10aa40e4825106550bd0d84001efb3c1
++   entry .Schematic   the TEL refinement of `Schematic`: a type's schema with field-level polarity and definitions
++     detail
++         `Schematic over Tels.Type` says how a type's schema is represented; `Tels.Schematic`
++         adds what TEL records on the field rather than the type — `#polarity` and
++         `#repeatable`, so that an `Optional` field is `Loose` and a `List` field repeatable —
++         and what a type contributes to the schema's namespace: its `#identities`, the
++         `#definitions` and `#layers` it and the types it references declare, and the
++         `#fieldType` a member of its type is declared with (a reference to its record, for a
++         product, since a schema names definitions and never nests structs). `Tels.tels` collects
++         these from the root type's instance; the givens in the `Tels` companion (`Tels.text`,
++         `Tels.optional`, `Tels.list`, `Tels.schematic`, …) supply the instances, and a type
++         may hand-write one, `() => Tels.Scalar(Array(t"identifier"))`, to constrain how it
++         derives.
++
++         Definitions are named by the companion's `.Naming`, keyed on a type's `.Identity`
++         rather than its name: a type keeps its simple name unless another type reached from the
++         root shares it, in which case each of the group is qualified by its enclosing types to
++         the shallowest depth which tells them apart, so a name depends only on which types the
++         schema reaches, never on the order it reaches them.
++     refer stratiform.Tels
++     entry .Definitions   the record and select definitions a type contributes
++       entry #records   record definitions, the product's own first
++       entry #selects   select definitions, the sum's own first
++     entry .Identity   a derived definition's identity: a type's simple name and its enclosing names
++       detail
++           `enclosing` lists the packages, objects and classes around the type, innermost first,
++           with compiler-generated `$` suffixes stripped. Keying on the type rather than the name
++           is what tells `Phrase.Code` from `Element.Code` while still recognizing one type
++           reached by several paths.
++       entry #name   the type's simple name
++       entry #enclosing   the enclosing scopes' names, innermost first
++       entry #qualified   the name qualified by the innermost `depth - 1` enclosing names
++           Each enclosing name contributes its ASCII letters and digits, capitalized, as part of
++           a `TypeName`: `PhraseCode` for `Phrase.Code` at depth 2, `PkgPhraseCode` at depth 3. An
++           anonymous scope contributes nothing.
++     entry .Naming   how a schema's definitions are named, given every identity it reaches
++       detail
++           Built with `Naming(identities)`: types whose simple names clash are grouped, and each
++           group is qualified (`Identity#qualified`) at increasing depth until the names differ
++           or stop changing. Names which coincide even so are `#ambiguous`, and `Tels.tels`
++           rejects the schema (E210) rather than silently collapse two types into one
++           definition.
++       entry .simple   every type by its simple name
++       entry .apply   the naming of a list of identities, qualifying only the clashing groups
++       entry #apply   the name of a definition, by its identity
++       entry #ambiguous   the names which two distinct types still share after qualification
++     entry .schemaOf   a member's schema under a naming, from a `Schematic` which may or may not be a `Tels.Schematic`
++         A plain `Schematic` has no naming to thread, so its `schema()` is used as is.
++     entry .fieldTypeOf   the type a member is declared with, under a naming
++     entry .identitiesOf   the identities a member's schematic contributes; none for a plain `Schematic`
++     entry .definitionsOf   the definitions a member's schematic contributes; none for a plain `Schematic`
++     entry .layersOf   the layers a member's schematic contributes; none for a plain `Schematic`
++     entry .merge   layers of the same name, contributed by several fields or nested records, merged into one
++         In order of first appearance. Overlay members and validators, records and scalars are
++         concatenated; selects of the same name are combined so that a sum reached through
++         several members contributes its excludes once each.
++     entry .distinct   the first definition of each name
++     entry #Transport   the schema representation: `Tels.Type`
++     entry #polarity   the required-axis polarity of a field of this type; `Implicit` unless overridden
++         `Loose` for `Optional[T]` and for collections. `Implicit` rather than `Tight` by
++         default, so a derived schema hashes as the schema its author would write, with no
++         `required` flag.
++     entry #repeatable   the repeatable-axis polarity of a field of this type; `Loose` for collections
++     entry #schema   the type's schema, with its definitions named by a `Naming`
++         The no-argument `schema()` names each definition by its simple name, as a schema without
++         clashes does; `schema(naming)` is what `Tels.tels` calls.
++     entry #fieldType   the type a member of this type is declared with
++         The schema itself for a scalar or flag; a `Tels.Reference` to the registered record for
++         a product; a reference to the `<Sum>Value` wrapper record for a sum.
++     entry #selectDefinitions   the select definitions a sum contributes; empty for scalars and products
++     entry #identities   every definition identity this type and the types it references contribute
++         `seen` cuts off the recursion through a recursive type. `Tels.tels` names all of them
++         together, so two types sharing a simple name are told apart before any is built.
++     entry #definitions   every definition this type and the types it references contribute, under a naming
++     entry #layers   the layers a product's `@assign` fields form, as a nested record contributes them
++         Each layer refines the record by the fields it groups; a sum contributes the layers its
++         `@retract` cases name, each a select of the sum's name excluding those cases.
++     entry #rootLayers   the same layers as the root document contributes them: its own fields in the overlay
++
++   entry .Derivation   the `Derivable` behind `Tels.schematic`: products to records, sums to selects
++     hidden
++     detail
++         Not for direct use: the derivation home `Tels.schematic` delegates to. `conjunction`
++         derives a product as a `Tels.Schematic` whose `schema()` is the struct of its unlayered
++         fields, whose `fieldType` is a reference to its record, and whose `@assign`-annotated
++         fields form layers; `disjunction` derives a sum as a named select of its cases, with
++         `@retract` annotations forming layers which exclude cases, and a `<Sum>Value` wrapper
++         record for use at a member position. Field keywords are the labels in kebab-case, or
++         their `@name`. Members are built lazily so that a recursive type can summon its own
++         instance.
++     entry .conjunction   derives a product type's `Tels.Schematic`
++     entry .disjunction   derives a sum type's `Tels.Schematic`
++
+
+@ 0 1 0 1cd65eec017989b90b2e005da748a108
++   entry #schematic   derives the schema of any product or sum type, through `Tels.Derivation`
+
+@ 0 93 0 1c226115736b925d0bf82f22f7295c67
+
+@ 0 64 0 0a37c734886615ef0e4cdae8b01c77c8
+
+@ 0 1 0 14e6ea4499228b1a1df25b6d252bcc01
++       and decodes that with the type's `Tel.Decodable`. The type needs a `Tels.Schematic` (every
+
+@ 0 1 0 1fc916d18a8750af052a074c70f900ee
++   entry .identityOf   the macro behind `Tels.Schematic.Identity`: a type's simple name and its enclosing scopes, innermost first
+
+@ 0 1 0 1ddcc60d3de8a3f7183f85486cd6aeaa
++       inline into one flat parser over the `Tel.Reader`, with no runtime dispatch, no instance
+
+@ 1 1 0 0d2182d500ca7efb00774ed850facb7d
++   refer stratiform.Tel.Reader
+
+@ 0 1 0 071a84fb9d6f21290447d140359edefc
++       need a `Tels.Schematic`, `inbound` a `Tel.Decodable` and `outbound` a `Tel.Encodable`. The

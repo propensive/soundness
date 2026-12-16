@@ -45,8 +45,8 @@ detail
     On the event stream sit two widgets, each a pure state machine (an event in, a new state
     out) driven by an `Interaction` which renders it: `LineEditor` for a line, or several, of
     text, and `SelectMenu` for a choice among options. Both draw through a `Board`, so the same
-    widget renders inline at the cursor (`InlineBoard`), across the whole terminal
-    (`TerminalBoard`) or inside a panel of a larger layout.
+    widget renders inline at the cursor (`Board.Inline`), across the whole terminal
+    (`Board.Terminal`) or inside a panel of a larger layout.
 
     ```scala fuel
     typecheck
@@ -306,7 +306,7 @@ entry .Console   the console a terminal session runs on: its standard streams, a
   entry .apply   a console over the given standard streams, which receives no signals
   entry #stdio   the console's standard streams
   entry #trap   registers a handler for the signals the console receives
-      A `PartialFunction[Signal, SignalResponse]`. A `Terminal` registers one for `WINCH`
+      A `PartialFunction[Signal, Signal.Response]`. A `Terminal` registers one for `WINCH`
       and `CONT`, to track resizes, and turns every other signal into an event. The console
       made by `Console(stdio)` discards the handler.
 
@@ -537,7 +537,7 @@ entry .Board   the surface a widget draws on: a cursor to move, text to put, and
   detail
       Every renderer draws through a `Board`, positioning only with `#move` and never by
       printing escape codes, so the same widget code draws inline at the cursor
-      (`InlineBoard`), across the whole terminal (`TerminalBoard`) or into a clipped region of
+      (`Board.Inline`), across the whole terminal (`Board.Terminal`) or into a clipped region of
       a larger layout. Coordinates are local to the surface, zero-based `Ordinal`s, the column
       before the row.
 
@@ -555,13 +555,13 @@ entry .Board   the surface a widget draws on: a cursor to move, text to put, and
       operation is an `update` method, callable only through an exclusive reference
       (`Board^`).
 
-      With a `Terminal` in context, `.inlineBoard`, in the companion, supplies an
-      `InlineBoard` over it; a panel supplies its own board in a nearer scope, which takes
+      With a `Terminal` in context, `.inlineBoard`, in the companion, supplies a
+      `Board.Inline` over it; a panel supplies its own board in a nearer scope, which takes
       precedence, which is how a `LineEditor` asked for inside a panel draws within it.
-  refer profanity.InlineBoard
-  refer profanity.TerminalBoard
+  refer profanity.Board.Inline
+  refer profanity.Board.Terminal
   refer profanity.Interaction
-  entry .inlineBoard   with a `Terminal` in context, an `InlineBoard` at its cursor
+  entry .inlineBoard   with a `Terminal` in context, a `Board.Inline` at its cursor
       In implicit scope, so a widget asked for in an `interactive` block draws in place at the
       prompt with nothing imported.
   entry #width   the surface's width in cells
@@ -576,49 +576,49 @@ entry .Board   the surface a widget draws on: a cursor to move, text to put, and
       a caret places it after `#flush`.
   entry #flush   commits a frame; nothing on a surface which is not buffered
 
-entry .InlineBoard   a `Board` at the terminal's cursor, drawn with relative motion so it stays at the prompt
-  detail
-      An `InlineBoard` draws a widget in place, where the cursor was when it began: row 0 is
-      that line and column 0 its left edge, and each `#move` becomes relative vertical motion
-      and an absolute column, so the widget redraws over itself rather than at the top of the
-      screen, and the scrollback above it is left alone. It keeps track of its own cursor,
-      counting a newline or a wrap at `#width` as a move to the next row. `put` of a
-      `Teletype` writes its plain text.
+  entry .Inline   a `Board` at the terminal's cursor, drawn with relative motion so it stays at the prompt
+    detail
+        A `Board.Inline` draws a widget in place, where the cursor was when it began: row 0 is
+        that line and column 0 its left edge, and each `#move` becomes relative vertical motion
+        and an absolute column, so the widget redraws over itself rather than at the top of the
+        screen, and the scrollback above it is left alone. It keeps track of its own cursor,
+        counting a newline or a wrap at `#width` as a move to the next row. `put` of a
+        `Teletype` writes its plain text.
 
-      With a `Terminal` in context, `Board.inlineBoard` supplies one over it, so this is the
-      board `LineEditor` and `SelectMenu` use in an `interactive` block.
-  refer profanity.Board
-  entry .apply   an inline board over a terminal, at its known width and height
-  entry #width   the width at which text wraps
-  entry #height   the height the board was made with
+        With a `Terminal` in context, `Board.inlineBoard` supplies one over it, so this is the
+        board `LineEditor` and `SelectMenu` use in an `interactive` block.
+    refer profanity.Board
+    entry .apply   an inline board over a terminal, at its known width and height
+    entry #width   the width at which text wraps
+    entry #height   the height the board was made with
 
-entry .TerminalBoard   a `Board` over the whole terminal, with absolute positioning and the live size
-  detail
-      Every `#move` is an absolute cursor position, so the board is the whole screen, as a
-      full-screen interface on the alternate screen wants. It keeps no cursor of its own,
-      letting the terminal advance it as text is written, and reads its size when asked, so
-      it follows a resize.
+  entry .Terminal   a `Board` over the whole terminal, with absolute positioning and the live size
+    detail
+        Every `#move` is an absolute cursor position, so the board is the whole screen, as a
+        full-screen interface on the alternate screen wants. It keeps no cursor of its own,
+        letting the terminal advance it as text is written, and reads its size when asked, so
+        it follows a resize.
 
-      ```scala fuel
-      typecheck
-      ##
-      import terminalFeatures.alternateScreenFeature
+        ```scala fuel
+        typecheck
+        ##
+        import terminalFeatures.alternateScreenFeature
 
-      interactive: terminal ?=>
-        val board = TerminalBoard(terminal)
-        board.clear()
-        board.move(Prim, Prim)
-        board.put(t"Full screen")
-      ```
+        interactive: terminal ?=>
+          val board = Board.Terminal(terminal)
+          board.clear()
+          board.move(Prim, Prim)
+          board.put(t"Full screen")
+        ```
 
-      The board captures its terminal only to read its size, so its capture set is
-      `{terminal.rd, caps.any}`: the size thunks given to the constructor may only read.
-  refer profanity.Board
-  entry .apply   a board over a terminal, sized live, or one of a fixed size over the `Stdio` in scope
-      `TerminalBoard(terminal)` reads `Terminal#knownColumns` and `Terminal#knownRows` each
-      time it is asked its size, and writes through the terminal's `Stdio`.
-      `TerminalBoard(width, height)` has a fixed size and writes through the `Stdio` in
-      context.
+        The board captures its terminal only to read its size, so its capture set is
+        `{terminal.rd, caps.any}`: the size thunks given to the constructor may only read.
+    refer profanity.Board
+    entry .apply   a board over a terminal, sized live, or one of a fixed size over the `Stdio` in scope
+        `Board.Terminal(terminal)` reads `Terminal#knownColumns` and `Terminal#knownRows` each
+        time it is asked its size, and writes through the terminal's `Stdio`.
+        `Board.Terminal(width, height)` has a fixed size and writes through the `Stdio` in
+        context.
 
 entry .Interaction   how a widget is drawn and answered: renders each state, and decides what submits it
   detail
@@ -822,9 +822,9 @@ entry .Signal   a signal as delivered to a program, with the terminal size or de
       ```scala
       import soundness.*
 
-      def handler: PartialFunction[Signal, SignalResponse] =
-        case Signal(Interrupt.Winch, columns, rows, _) => SignalResponse.Accept
-        case Signal(_: WindowsSignal, _, _, deadline)  => SignalResponse.Accept
+      def handler: PartialFunction[Signal, Signal.Response] =
+        case Signal(Interrupt.Winch, columns, rows, _) => Signal.Response.Accept
+        case Signal(_: WindowsSignal, _, _, deadline)  => Signal.Response.Accept
 
       Signal(Interrupt.Winch, 80, 24).size   // (80, 24)
       ```
@@ -832,7 +832,7 @@ entry .Signal   a signal as delivered to a program, with the terminal size or de
       A signal shows as its short name: `WINCH`, `CTRL_LOGOFF`.
   refer profanity.Interrupt
   refer profanity.WindowsSignal
-  refer profanity.SignalResponse
+  refer profanity.Signal.Response
   entry .showable   shows a signal as its short name, such as `WINCH` or `CTRL_CLOSE`
   entry #interrupt   the signal: an `Interrupt` (a POSIX signal) or a `WindowsSignal`
   entry #columns   the terminal's width, if the sender attached it
@@ -840,10 +840,10 @@ entry .Signal   a signal as delivered to a program, with the terminal size or de
   entry #deadline   the time before the system ends the process, if the sender attached it
   entry #size   the terminal's size as `(columns, rows)`, if the sender attached both
 
-entry .SignalResponse   how a signal handler answers: `Accept`, `Reject` or `Defer`
-    `Accept` says the handler has dealt with the signal; `Reject` that it has not, so the
-    signal's default action applies (a launcher dispatching to no handler answers `Reject`);
-    `Defer` that it will be dealt with later.
+  entry .Response   how a signal handler answers: `Accept`, `Reject` or `Defer`
+      `Accept` says the handler has dealt with the signal; `Reject` that it has not, so the
+      signal's default action applies (a launcher dispatching to no handler answers `Reject`);
+      `Defer` that it will be dealt with later.
 
 entry .Interrupt   a POSIX signal, `HUP` to `SYS`, with its name and number
   detail

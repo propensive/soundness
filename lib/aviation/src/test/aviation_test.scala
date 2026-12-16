@@ -41,6 +41,7 @@ import errorDiagnostics.stackTracesDiagnostics
 import abstractables.epochMillisecondsAbstractable
 import chronometries.unixChronometry
 import proscenium.dysasymptotics.linearSize
+import Rrule.Frequency
 
 object Tests extends Suite("time", m"Aviation Tests"):
   def run(): Unit =

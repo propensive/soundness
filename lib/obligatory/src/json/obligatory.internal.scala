@@ -109,7 +109,7 @@ object internal:
           // Minted per dispatch, on the thread that runs it: the dispatcher is retained by a
           // task, so it may hold no tactic of its own, and a decode failure is caught by the
           // serving loop as an error response.
-          given tactic: (Tactic[Json.Error]^) = ThrowTactic()
+          given tactic: (Tactic[Json.Error]^) = Tactic.Throw()
 
           (safely(json.method.as[Text]): @scala.unchecked) match
             case Unset =>
@@ -179,7 +179,7 @@ object internal:
                     val rhs: Term =
                       ' {
                           abort(JsonRpc.Error(JsonRpc.Error.Reason.UnknownMethod))
-                            ( using ThrowTactic() )
+                            ( using Tactic.Throw() )
                         }
 
                     Term.Case(Pattern.Wildcard(), rhs)
@@ -241,7 +241,7 @@ object internal:
                 // An explicit throwing tactic rather than `unsafely`, as in
                 // `client` below: the await's failure throws in place for the
                 // caller of the generated method, which declares no tactic.
-                val tactic: ThrowTactic[Async.Error]^ = ThrowTactic()
+                val tactic: Tactic.Throw[Async.Error]^ = Tactic.Throw()
 
                 val response =
                   JsonRpc.request($url, $methodName, json)
@@ -292,15 +292,15 @@ object internal:
             // The tactics are constructed and passed explicitly rather than through
             // `unsafely: …`, whose block is a context function; each generated method would
             // re-elaborate that context-function type, and the fresh root capabilities minted
-            // for its `ThrowTactic^`/`CanThrow` parameters are memoized from the first
+            // for its `Tactic.Throw^`/`CanThrow` parameters are memoized from the first
             // method's expansion, so a later method's block fails to conform (upstream
-            // #26547). A `ThrowTactic` throws in place — exactly `unsafely`'s behaviour for
+            // #26547). A `Tactic.Throw` throws in place — exactly `unsafely`'s behaviour for
             // a throwing tactic — so the semantics are unchanged. The result's decoder is
             // summoned here, under the call's own tactic: one derived at expansion would
             // retain the expansion site's, which a shared connection may not hold.
             ' {
-                val tactic: ThrowTactic[JsonRpc.Error]^ = ThrowTactic()
-                given decoding: (Tactic[Json.Error]^) = ThrowTactic()
+                val tactic: Tactic.Throw[JsonRpc.Error]^ = Tactic.Throw()
+                given decoding: (Tactic[Json.Error]^) = Tactic.Throw()
 
                 val response =
                   JsonRpc.outcome(JsonRpc.call($rpc, $methodName, $payload))

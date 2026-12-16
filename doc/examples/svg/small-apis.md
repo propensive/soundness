@@ -11,7 +11,7 @@ frame
   highlight in[Xml]  a circle, as XML
   code
       import strategies.throwUnsafely
-      import Svg.{Group, Rectangle}
+      import Svg.{Circle, Group, Rectangle}
 
       val moon = Circle((20, 20), 8)
       val shape = moon.in[Xml]
@@ -21,7 +21,7 @@ frame
     line 6
   code
       import strategies.throwUnsafely
-      import Svg.{Group, Rectangle}
+      import Svg.{Circle, Group, Rectangle}
 
       val moon = Circle((20, 20), 8)
       val shape = moon.in[Xml]
@@ -31,7 +31,7 @@ frame
   highlight read[Svg]  the method which reads JSON, bytes and files
   code
       import strategies.throwUnsafely
-      import Svg.{Group, Rectangle}
+      import Svg.{Circle, Group, Rectangle}
 
       val moon = Circle((20, 20), 8)
       val shape = moon.in[Xml]

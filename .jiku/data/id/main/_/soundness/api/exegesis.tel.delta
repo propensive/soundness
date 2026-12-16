@@ -1,0 +1,227 @@
+jiku 2 language
+
+@ 0 8 0 062f4e0bcaa65c6208cd34d65369f575
++     Kosakata protokol dimodelkan sebagai case class dan enum biasa di dalam `object Lsp` —
++     `Lsp.Position`, `Lsp.Range`, `Lsp.Diagnostic`, `Lsp.Hover`, `Lsp.CompletionList`,
++     `Lsp.ServerCapabilities` dan lainnya — masing-masing dengan codec JSON hasil derivasi,
++     sehingga handler menerima nilai bertipe dan mengembalikan nilai bertipe dan tidak pernah
++     merakit JSON secara manual. Permukaan transmisinya sendiri adalah tujuh trait `@rpc` di
++     `Lsp.Protocol` (`Lifecycle`, `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace`,
++     dan `Resolve`), yang digabungkan dalam trait `Lsp`; `Lsp.Dispatch` mengubah implementasi apa
++     pun darinya menjadi dispatcher JSON-RPC, dan `Lsp.Connection` memegang proksi klien hasil
++     generasi untuk masing-masing.
+
+@ 0 6 0 04ad430f0a7014f8084a3f992afc4040
++     - `exegesis.core` — semua yang di atas: `Lsp`, ketujuh trait transmisi, `Lsp.Sessional`,
++       `rewrite`, dan `upstream`. Hanya JVM (bergantung pada `obligatory.json`, yang tidak memiliki
++       build Scala.js).
++     - `exegesis.demo` — `DemoLspServer` dan `DemoLspProxy`, dua program lengkap dalam idiom
++       daemon residen (`cli`/`execute` milik ethereal), yang satu sebuah language server minimal
++       dan yang lain sebuah proksi yang meluncurkan server yang dinamai oleh argumennya.
+
+@ 0 5 0 03e4a360db4f13a20e0a72dfa3b93e77
++     `Lsp`, `rewrite`, dan `upstream` diekspor ke payung `soundness`. Trait
++     transmisi dan demo tidak, dan dicapai dengan `import exegesis.*`. Given yang dibutuhkan
++     sebuah sesi — `Lsp.Listener.quiet`, `Lsp.Observer.silent`, dan `Lsp.Server.sessional` —
++     berada di objek pendamping subjeknya, sehingga tidak ada yang diimpor berdasarkan nama;
++     listener atau observer buatan sendiri diikat sebagai `given` lokal dan mengungguli mereka.
+
+% 0 1 0 1aa71e46b4d2ffac00a607e37173d51c
+
+@ 0 6 0 16610e24070048b71ea9da68ba52b6c3
++       `Lsp` adalah dua hal yang berbagi satu nama. Sebagai **trait**, ia adalah seluruh
++       permukaan transmisi Language Server Protocol — gabungan tujuh trait dari `Lsp.Protocol`
++       (`Lifecycle`, `Language`, `Navigation`, `Editing`, `Advanced`, `Workspace`, dan `Resolve`),
++       dicampur dengan `JsonRpc` milik obligatory dan menetapkan `#Origin` ke `Lsp.Client` — yang
++       diimplementasikan oleh sesi `Lsp.listen` dan dilayani oleh `Lsp.Dispatch`. Implementasi
++       buatan sendiri dimungkinkan (`dispatcher` merutekannya), tetapi API pendaftaran adalah cara
++       yang dimaksudkan untuk membangun server.
+
+@ 0 7 0 19161085497950a9168c58ec73603692
++         Output standar sebuah server adalah transmisinya, sehingga server tidak dapat mencetak
++         log dari apa yang dipertukarkannya; sebagai gantinya, sebuah observer melihat setiap
++         pesan, sebagai body JSON yang membawanya — pesan masuk sebelum diurai, sehingga pesan
++         yang gagal didekode juga teramati, dan pesan keluar sebelum di-frame, sehingga kedua arah
++         terbaca serupa. `listen`, `proxy`, dan `Lsp.Sessional` menerima sebuah observer. Kedua
++         metodenya abstrak, dan observer dipanggil dari tugas penulis dan tugas pembaca
++         sekaligus, sehingga implementasinya harus aman dipanggil dari dua thread.
+
+@ 0 7 0 175ed90b003d164707c91c3bb3a7676d
++         `Observer.Silent` adalah bawaannya, dan `Observer.silent` menyediakannya secara
++         kontekstual kepada sebuah sesi.
++     entry .Silent   observer yang tidak melakukan apa-apa, sebagai nilai murni
++     entry .silent   given yang menyediakan `Silent` kepada sebuah `Lsp.Sessional`; dalam cakupan implisit
++     entry #received   dipanggil dengan setiap pesan yang dibaca dari transmisi, sebelum diurai
++     entry #sent   dipanggil dengan setiap pesan yang ditulis, sebagai body terkodekannya, sebelum di-frame
++   entry .Listener   apa yang dilakukan klien dengan pesan yang dikirim server tanpa diminta
+
+% 0 1 0 1d166e8a1e505c9c040bb44f1217ba6a
+
+@ 0 12 0 1e7543d04ba595e50150d02b6105926f
++     entry .apply   server yang diluncurkan sebagai subproses: `Lsp.Server(command)`
++     entry .streams   server yang sudah berjalan di balik sebuah stream input dan sebuah stream output
++         Stream mana yang mana dilihat dari sudut pandang proses ini: `input` adalah apa yang
++         ditulis server, `output` apa yang dibacanya.
++     entry .sessional   given yang membuka sesi dengan sebuah `Server`; dalam cakupan implisit
++         Sebuah `Lsp.Sessional`, yang dibangun dari konteks: ia membutuhkan `Monitor`, `Probate`,
++         `Diagnostics`, `WorkingDirectory`, dan `Environment` (untuk meluncurkan subproses),
++         sebuah `Tactic[Lsp.Error]`, serta `Listener^` dan `Observer^` — yang quiet dan silent
++         kecuali ada given buatan sendiri dalam cakupan. Listener atau observer disediakan dengan
++         mengikatnya sebagai given, tidak pernah dengan meneruskannya: instans yang meng-capture
++         monitor sesi tidak dapat diikat ke sebuah nama di lokasi penggunaan.
++   entry .proxy   melayani editor melalui stdio sambil meneruskan segalanya ke server upstream
+
+@ 0 6 0 1e5b1865a9f9f76d0a424715531a3d50
++         Metode-metode transmisi — `` `textDocument/publishDiagnostics` ``,
++         `` `window/showMessage` ``, `` `window/logMessage` ``, `` `telemetry/event` ``,
++         `` `$/logTrace` ``, `` `$/progress` ``, dan `` `$/cancelRequest` `` — adalah permukaan
++         `@rpc` yang diimplementasikan oleh proksi hasil generasi; metode-metode bernama
++         membungkusnya dengan bawaan yang lazim (tanpa versi, tingkat `Info` dan `Log`, tanpa trace
++         verbose). Klien yang *menerima* pesan-pesan ini — pembaca milik `Lsp.Sessional` —
++         men-dispatch trait yang sama ke sebuah `Lsp.Listener`.
+
+@ 0 20 0 082983f3e1fb9bc40805c2d9b820d337
++     entry #Origin   ujung jauh koneksi: `Lsp`
++     entry #lifecycle   klien hasil generasi untuk `Lsp.Protocol.Lifecycle`: inisialisasi, shutdown dan sinkronisasi dokumen
++     entry #language   klien hasil generasi untuk `Lsp.Protocol.Language`: completion, hover, definisi dan lainnya
++     entry #navigation   klien hasil generasi untuk `Lsp.Protocol.Navigation`: deklarasi, pelipatan, tautan, warna
++     entry #editing   klien hasil generasi untuk `Lsp.Protocol.Editing`: pemformatan rentang dan on-type, hierarki
++     entry #advanced   klien hasil generasi untuk `Lsp.Protocol.Advanced`: semantic tokens, inlay hint, diagnostik
++     entry #workspace   klien hasil generasi untuk `Lsp.Protocol.Workspace`: simbol, perintah, operasi berkas
++     entry #resolve   klien hasil generasi untuk `Lsp.Protocol.Resolve`: permintaan-permintaan `*/resolve`
++     entry #send   mengirim pesan persis seperti yang diberikan, tanpa mencetak id dan tanpa menunggu jawaban
++         Sambungan mentah yang menjadi jalur penerusan proksi, sehingga id milik editor sendiri dan
++         metode-metode yang tidak dimodelkan pustaka ini menyeberang tanpa perubahan.
++     entry #initialize   handshake: mengirim `initialize` dan mengembalikan kapabilitas server
++         `initialize(root, name, version, folders, capabilities)`: semuanya opsional; klien
++         melaporkan dirinya sebagai `soundness` tanpa versi dan tanpa kapabilitas kecuali diberi
++         tahu lain, dan jawaban server adalah `InitializeResult`. Ikuti dengan `#initialized`.
++     entry #initialized   memberi tahu server bahwa handshake sudah selesai
++     entry #shutdown   meminta server untuk shut down, dan menunggu konfirmasinya
++     entry #exit   memberi tahu server untuk keluar; notifikasi yang mengakhiri server yang berperilaku baik
++     entry #open   memberi tahu server bahwa sebuah dokumen terbuka, beserta bahasa, teks dan versinya
+
+@ 0 6 0 16c4ff9eb6b389a9033f49762879a794
++         Di sisi klien, permintaan-permintaan `Connection` memunculkannya untuk respons galat,
++         dengan alasan yang dipulihkan `.reason` dari kode transmisinya, dan `Lsp.Sessional`
++         memunculkan `Unstarted` bila perintah server tidak dapat di-fork. Membuatnya membutuhkan
++         `Diagnostics` dalam cakupan, seperti setiap galat fulminate.
++     entry .Reason   mengapa operasi itu gagal, masing-masing dengan `code` transmisi JSON-RPC-nya dan `number`-nya
++         Sebelas alasan di atas. `code` adalah kode transmisi, `number` adalah sub-nomor dari galat
+
+@ 0 1 0 0c1b9229957bf3d702a69cc0971110d4
++   entry .Sessional   instans `Sessional` yang membuka sesi dengan sebuah `Lsp.Server`
+
+% 1 1 0 04bec5146390acf6134fb5e28f8aba2b
+
+@ 0 6 0 10b890da876e697801601ae250ba787e
++         Yang dijalankan `session` pada sebuah `Lsp.Server`: ia mencetak kanal ke server — pipa
++         subproses yang di-fork untuk `Server.Process`, stream yang diberikan untuk
++         `Server.Streams` — memulai tugas penulis yang menguras pesan-pesan keluar koneksi ke kanal
++         itu dan tugas pembaca yang mengarahkan apa yang kembali, meminjamkan `Lsp.Connection^`
++         kepada blok, lalu membatalkan kedua tugas itu sesudahnya, menggugurkan subproses alih-alih
++         menunggunya. `Self`-nya adalah `Lsp.Server` dan `Result`-nya adalah `Lsp.Connection^`.
+
+@ 0 5 0 00a05656e8733cfc196d9a509d7f23d4
++         Pembaca men-dispatch apa yang dikirim server ke `Lsp.Listener` yang dipakai untuk membangun
++         instans itu: notifikasi yang dimodelkan trait `Lsp.Client` mencapai metode bernama milik
++         listener; metode lain apa pun adalah permintaan server kepada kliennya, yang dijawab oleh
++         `Listener#request`; respons dicocokkan dengan permintaan yang menunggunya. Observer melihat
++         setiap pesan di kedua arah.
+
+@ 0 3 0 133be69f765669f5011e56bbdc853bfd
++         Instans ambiennya adalah given `Lsp.Server.sessional`, yang dibangun dari given listener
++         dan observer dalam cakupan; buatlah satu secara eksplisit hanya untuk meneruskan listener
++         atau observer sebagai nilai, dan ikat sebagai given lokal:
+
+% 2 3 0 09c1a470351cf73305dd7bccccc89df3
+
+% 5 1 0 0e778e39443e4e6b126c573f9de390ee
+
+% 6 1 0 08fc84a1fc84287c01d7eb8fdacffc1c
+
+% 7 1 0 04c622a38d19515f12017ab52950e55f
+
+% 8 1 0 1cd8514b739d55c417e5cfa15752b724
+
+% 9 1 0 0aa9fa6808fe813a17b5220291ae4cdf
+
+% 0 1 0 1846b41d3c9f8e3f1ffd93905c59e6dc
+
+% 1 1 0 1f6ae1e9bc9a8f4a0f7ac3c352a7ae11
+
+% 2 1 0 0340efecbbb05a430eee8afac70b570e
+
+% 2 1 0 0a528b5acf948f2f16b60c3ed81da5f5
+
+% 0 1 0 0bb3403af6e346521ac43b912fba4312
+
+% 1 1 0 17bf0692ac64e7960f8c44c9a1a346ae
+
+% 0 1 0 1bea75dc5146f12212587f337099ddc0
+
+% 1 1 0 03deecf850d48d820098d806666dd630
+
+@ 0 5 0 001e63d1097e0bfa1ddec28021a5fe89
++         Ia membutuhkan `Monitor`, `Probate`, `Diagnostics`, `WorkingDirectory`, `Environment` dan
++         `Tactic[Lsp.Error]`: subproses yang tidak dapat diluncurkan dilaporkan sebagai
++         `Lsp.Error(Reason.Unstarted, details)` melalui taktik itu. Frame yang cacat atau stream yang
++         terpotong adalah kesalahan pembaca atau penulis, yang dilaporkan ke probate.
+
+% 1 1 0 00ae30e181e644e81e3aae87cac52c08
+
+% 1 1 0 1ae8a2ec744110d6009d0b5f39d5c0a4
+
+% 1 1 0 19425692e9d6351f042c604e964a3c8e
+
+% 0 1 0 10d0620d67f2936f0d0026d7673e1cb8
+
+@ 0 3 0 0a436eaebf4e4b71186ab3834cc382ca
++     entry #Self   subjeknya: `Lsp.Server`
++     entry #Result   apa yang dipinjamkan sesi: `Lsp.Connection^`
++     entry #session   membuka kanal ke sebuah server, meminjamkan koneksi kepada blok, dan menutupnya sesudahnya
+
+@ 0 44 0 1cd277d2484528701b7410d99573a1ba
++     entry .Lifecycle   trait transmisi untuk metode siklus hidup dan sinkronisasi dokumen
++         Salah satu dari tujuh trait `@rpc` yang, digabungkan dalam `Lsp`, membentuk permukaan
++         transmisi; dipisahkan agar `JsonRpc.serve` dan `JsonRpc.proxy` milik obligatory
++         menghasilkan kelas berukuran wajar per trait. Ia mendeklarasikan `initialize`,
++         `initialized`, `shutdown`, `exit`, `textDocument/didOpen`, `textDocument/didChange`,
++         `textDocument/didSave` dan `textDocument/didClose`, masing-masing menerima nama dan tipe
++         parameter milik protokol sendiri (`textDocument: Lsp.TextDocumentIdentifier`, dan
++         seterusnya). `Lsp.Connection#lifecycle` adalah klien hasil generasi untuknya, dan sesi
++         `Lsp.listen` mengimplementasikannya. Tidak diekspor ke payung `soundness`: dijangkau dengan
++         `import exegesis.*`, dan hanya dibutuhkan oleh server yang ditulis sebagai `Lsp` secara
++         manual atau klien yang memanggil metode transmisi secara langsung.
++         `textDocument/completion`, `textDocument/hover`, `textDocument/definition`,
++         `textDocument/references`, `textDocument/documentSymbol`, `textDocument/formatting`,
++         `textDocument/rename`, `textDocument/codeAction` dan `textDocument/signatureHelp`. Lihat
++         `Lifecycle` untuk alasan permukaannya dipisah; `Lsp.Connection#language` adalah kliennya.
++     entry .Navigation   trait transmisi untuk navigasi, pelipatan, tautan, lensa dan warna
++         `textDocument/declaration`, `textDocument/typeDefinition`,
++         `textDocument/implementation`, `textDocument/documentHighlight`,
++         `textDocument/foldingRange`, `textDocument/selectionRange`, `textDocument/documentLink`,
++         `textDocument/codeLens`, `textDocument/documentColor` dan
++         `textDocument/colorPresentation`. `Lsp.Connection#navigation` adalah kliennya.
++     entry .Editing   trait transmisi untuk pemformatan rentang dan on-type, persiapan rename, penyimpanan dan hierarki
++         `textDocument/rangeFormatting`, `textDocument/onTypeFormatting`,
++         `textDocument/prepareRename`, `textDocument/willSave`, `textDocument/willSaveWaitUntil`,
++         `textDocument/prepareCallHierarchy`, `callHierarchy/incomingCalls`,
++         `callHierarchy/outgoingCalls`, `textDocument/prepareTypeHierarchy`,
++         `typeHierarchy/supertypes` dan `typeHierarchy/subtypes`. `Lsp.Connection#editing` adalah
++         kliennya.
++     entry .Advanced   trait transmisi untuk semantic tokens, inlay hint, inline value, moniker dan diagnostik pull
++         `textDocument/semanticTokens/full`, `textDocument/semanticTokens/full/delta`,
++         `textDocument/semanticTokens/range`, `textDocument/inlayHint`,
++         `textDocument/inlineValue`, `textDocument/linkedEditingRange`, `textDocument/moniker`
++         dan `textDocument/diagnostic`. `Lsp.Connection#advanced` adalah kliennya.
++     entry .Workspace   trait transmisi untuk simbol workspace, perintah, konfigurasi dan operasi berkas
++         `workspace/symbol`, `workspace/executeCommand`, `workspace/didChangeConfiguration`,
++         `workspace/didChangeWatchedFiles`, `workspace/didChangeWorkspaceFolders`, keenam metode
++         `workspace/willCreateFiles`…`workspace/didDeleteFiles`, dan `$/setTrace`.
++         `Lsp.Connection#workspace` adalah kliennya.
++     entry .Resolve   trait transmisi untuk permintaan `*/resolve`
++         `completionItem/resolve`, `codeAction/resolve`, `codeLens/resolve`,
++         `documentLink/resolve`, `inlayHint/resolve` dan `workspaceSymbol/resolve`. Masing-masing
++         menerima item itu sendiri sebagai `params`-nya, bukan objek dengan field bernama, sehingga
++         parameternya ditandai `@bare`. `Lsp.Connection#resolve` adalah kliennya.

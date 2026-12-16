@@ -460,7 +460,7 @@ entry .Multipart   a `multipart/form-data` body parsed into its parts, each lent
     detail
         A `Part` is what `Multipart.parse` yields for each section of the body: the
         `#disposition` and the `#name` and `#filename` parameters from its `Content-Disposition`
-        header, all of its `#headers` by name, and its `#body`, a `Spring[Data]` lent from the
+        header, all of its `#headers` by name, and its `#body`, a `Stream.Source[Data]` lent from the
         input. A part `is Streamable by Data over Credit` (`.streamable`), so its body is read
         with the usual verbs — `part.read[Data]`, `part.read[Text]` with a `Charset` in scope,
         or `part.body()` for the stream itself.
@@ -501,7 +501,7 @@ entry .Multipart   a `multipart/form-data` body parsed into its parts, each lent
     entry #filename   the filename from the `Content-Disposition` header, or `Unset`
         Present for a file field of a form; absent for a text field.
     entry #body   the part's bytes, lent from the input: `body()` is the stream
-        A `Spring[Data]`: `body()` gives the `Stream[Data] over Credit` from wherever the
+        A `Stream.Source[Data]`: `body()` gives the `Stream[Data] over Credit` from wherever the
         previous read stopped, and needs a `Tactic[Truncation.Error]`. It reads as empty once
         the next part has been forced.
 

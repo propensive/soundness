@@ -1,0 +1,667 @@
+jiku 2 language
+
+@ 0 7 0 12458e891ff356011912d13edeb3df23
++     _Ultimatum_ は、レイアウトエンジンがウィンドウを描くのと同じやり方で端末のユーザーインターフェースを描く。
++     **ペイン**の木を端末の大きさに対して解いて矩形を得て、各ペインは自分の矩形に描画し、イベントループ（**フォーム**）は、ユーザーの入力、端末のサイズ変更、あるいはバックグラウンドのタスクによるペインの表示内容の変化に応じて、解き直しと再描画を行う。
++     カーソルと画面を手渡すのではない。各ペインには、その矩形に閉じ込められた `Tui.Extent` を渡す。これは描画先の `Board` であると同時に `Stdio` でもあるので、ペインの本体で素の `Out.println` を呼ぶと、そのペインの中にだけ出力される。
+
+@ 0 6 0 047240f2c608ff8418bb80f8cc3f3764
++     Tab はフィールドの間で入力フォーカスを巡回させ、Escape か Ctrl-C でフォームが終わり、その他のイベントはすべて入力フォーカスのあるフィールドに届く。
++     レイアウトは _リアクティブ_ である。`Tui.Fixture` は解くたびに現在の内容が必要とする大きさを報告するので、二行目に折り返したエディターは兄弟を押し下げ、データの変わった表は列の配分を交渉し直し、フォームの実行中に追加された `Tui.Panes` コンテナーはレイアウトを敷き直す。
++     バックグラウンドのタスクから代入された `Tui.Reading` のセルは、それを表示するゲージを再描画する。
+
+@ 0 20 0 1842c20067f323860ad272742e2d53e7
++     - `ultimatum.core` — レイアウトモデル（`Tui.Pane`、`Tui.Panes`、`Tui.Sizing`、`Tui.Arrangement`、`Tui.Frame`、`Tui.Placement`、`Tui.Region`）、DSL（`panel`、`editor`、`menu`、`scrolling`、`stack`、`strip`、`grid`、`border`）、ドライバー（`conduct`、`layout`、`paint`、`Tui.Form`）、描画面（`Tui.Extent`、`Tui.FlowExtent`、`Tui.Block`、`Tui.Screen`）、フィクスチャ（`Tui.Fixture`、`Tui.Focus`、`Tui.EditorField`、`Tui.MenuField`、`Tui.ScrollFixture`）、アニメーションの時計 `Tui.Tick`、そしてインライン描画のポリシー `Tui.Block.Anchoring`、`Tui.Block.Growth`、`Tui.Block.Shrink` とそれらの選択パッケージ。
++     - そして、同じく `ultimatum.core` にあるゲージ。スピナー、プログレスバー、メーター、スパークライン、カウンター、タイマー、ステップ表示であり、表示する状態の _型_（`Tui.Fraction`、`Tui.Reckoning`、`Tui.Standing`、`Duration`、`Tui.Countdown`、`Tui.Transfer`、`Tui.Meter`、`Sequence[Double]`、`Sequence[Tui.Step]`、およびそのいずれかの `Tui.Captioned` または `Optional`）によって選ばれる。状態は `Tui.Reading` のセルに保持され、レイアウト内では `gauge` で、ブロックの実行中はカーソル位置に `whilst` で、あるいはテキストの一フレームとして `gaugeLine`/`gaugeRows` で表示される。デザインはスコープ内の `Gaugeable` given で、色は `Gaugeable.Palette` で、文字のレパートリーは `Gauging` で選ばれ、それぞれ独立にインポートする。期間とバイト量のために `aviation` と `quantitative` に依存しているので、別のコンポーネントになっている。
++     - `ultimatum.tables` — `TableFixture` と `tabular`。escritoire の `Tabulation` を、幅が変わるたびに列を新たに配置する更新されるペインとして表示する。コアのすべての利用者に `escritoire` を課さないよう、分けられている。
+
+@ 0 7 0 0458560b04ba69fc1d4198b4566f2915
++     すべてが `soundness` アンブレラにエクスポートされ、選択パッケージはアンブレラ自身のものと統合される。`border` は、アンブレラが現在フォワードしていない唯一の DSL のコンストラクターなので、`ultimatum.border` として参照する。
++     対話的なドライバーは profanity の `interactive` セッションの中で動くので、`Monitor`（`supervise` から）と `Probate` を必要とする。メモリ上の描画面（`Tui.Screen(width, height)`、`Tui.Block(width, height)`、`Tui.FlowExtent`）は `Stdio` だけを必要とし、これによってレイアウトは端末なしでテストされる。
+
+% 0 2 0 02c3e2eae7c9c7f508b65ec60edbb44e
+
+@ 0 8 0 0af373342d66e3781c22a63a421266d8
++       `conduct(mode)(pane)` は、それを囲む `interactive` セッションの端末の上で `Tui.Form` を駆動する。レイアウトを解き、すべてのペインを描画し、Escape か Ctrl-C（または Ctrl-D）で終わるまで端末のイベントをループで処理する。
++       Tab は入力フォーカスを受け取れるフィクスチャ（`editor`、`menu`、`scrolling`）の間で入力フォーカスを巡回させる。入力フォーカスは同一性で追跡されるので、その前にペインが挿入されても失われない。その他のキー押下は入力フォーカスのあるフィクスチャに届く。`Terminal.Info.WindowSize` はレイアウトを新しい大きさに敷き直す。そして `Terminal.Info.Redraw` は再描画を行う。これは `Tui.Panes` の変更、`Tui.Reading` の更新、`TableFixture#refresh`、あるいはアニメーションのクロックティックがイベントのスプールに置くものである。
+
+@ 0 6 0 078e68b0910b79690ef0870c3f2f7b15
++       これには `Terminal`（`interactive` から）、`Monitor`（`supervise` から）、遅延再描画のタスクのための `Probate`、そして `Tui.Block.Anchoring`、`Tui.Block.Growth`、`Tui.Block.Shrink` のポリシーが必要である。ポリシーはそれぞれコンパニオンでデフォルトが与えられ、`inlineAnchoring`、`inlineGrowth`、`inlineShrink` から given を一つインポートすれば上書きされる。
++       アニメーションするゲージを持つレイアウトは、フィクスチャのいずれかが求める最も短い周期でタイマーを一つ設定する。静的なペインだけのレイアウトはタイマーを設定せず、純粋にイベント駆動である。
+
+@ 0 4 0 1f0b3ed991b53e4b1faec3d92227d80b
++       telekinesis の HTML フォームの描画器が `soundness` アンブレラで `form` という名前を持っているので、入口は `form` ではなく `conduct` という名前になっている。それが駆動するクラスは `Tui.Form` という名前のままである。
++   refer ultimatum.Tui.Form
+
+@ 0 7 0 1b26fd8286a3dbe100b9e309510588a0
++ entry .layout   ペインのレイアウトを、カーソル位置に静的なブロックとして一度だけ出力する
++     `layout(pane)` は、セッションの端末の上の `Tui.Block` にペインの木を解いて描画し、内容が必要とする高さのブロックとして表示し、カーソルをその下の新しい行に置く。これはイベントループを持たないワンショットの描画であり、描かれた後は他の出力と同じようにスクロールして過ぎていく報告や要約のためのものである。
++     `Terminal` と三つのインラインのポリシー（`Tui.Block.Anchoring`、`Tui.Block.Growth`、`Tui.Block.Shrink`）を必要とし、ポリシーはコンパニオンからデフォルトが与えられる。
+
+@ 0 8 0 02525efa431dc28c184b9fd117ad9526
++ entry .paint   ペインの木を `Board` に対して一度解き、すべての葉をその矩形に描画する
++     `paint(root, pane)` は、端末のセッションもイベントループも持たない、描画の段階だけを取り出したものである。ペインは `Tui.Frame` に射影され、ルートの幅（そして高さは、`Tui.Block` なら内容が測る高さ、それ以外のボードならボードの高さ）に対して解かれ、各葉の内容またはフィクスチャはその矩形の上の `Tui.FlowExtent` に描画され、それがルートに合成されてルートがフラッシュされる。
++     レイアウトはこうしてテストのためにメモリ上の描画面に描画され、あるいはバッファリングをまったく行わずに `Board.Terminal` に描画される。
+
+% 0 1 0 13bb4fb06c001f29111d20de4f60293e
+
+@ 0 3 0 17e2972cff76b3d10987d4a99d560460
++     ルートとして使う `Tui.FlowExtent` はそれ自体が `Board` であり、その `render` は合成されたグリッドを、一行に一列ずつ素のテキストとして読み戻す。
++     このように描画される `Tui.Fixture` には `focused = false` が与えられる。
+
+@ 0 7 0 18868f3e58d4d0cb0387ee74a23a2857
++ entry .panel   内容が解かれた矩形の中に描かれる葉のペイン
++     `panel(fraction, minWidth, maxWidth, minHeight, maxHeight)(content)` は基本の構成要素である。これは `Tui.Pane.Leaf` であり、その `content` はレイアウトが解かれてペインの矩形がわかった時点で、その矩形の `Tui.Extent` をコンテキストに置いて実行される。
++     `Tui.Extent` は `Board`（`move`、`put`、`clear`）であると同時に `Stdio` でもあるので、本体の中の `Out.print` はパネルに書き込む。テキストはパネルの幅で折り返し、高さをあふれると小さな端末のようにスクロールし、隣のペインにはみ出すことはない。
+
+% 0 1 0 055d1f3b8a2effa400332e2f9c439497
+
+@ 0 9 0 1526f6fe090fb49d15f9379342b7986a
++ entry .editor   入力フォーカスを受け取れる行エディターのペイン。テキストの折り返しに応じて高さが伸びる
++     `editor(initial, fraction, minWidth, maxWidth, minHeight, maxHeight)` は、profanity の `LineEditor` の上の `Tui.EditorField` を収める `Tui.Pane.Widget` である。
++     フィールドは共有の `Interaction[Text, LineEditor]` によって描かれ、入力フォーカスがある間はハードウェアカーソルを表示し、そうでなければ隠し、最後に与えられた幅で値が折り返す行数を固有の高さとして報告する。そのため、一行をあふれたエディターは下のペインを押し下げる。
++     値は `Tui.EditorField` から読み戻す。後でテキストを必要とするフォームが自らフィールドを作って `Tui.Pane.Widget` で包むのはこのためである。
+
+% 0 1 0 18556ae75d01dfd21536c7a4bea3235e
+
+@ 0 7 0 13e8a9091d9fbd6b1d8c74c57e43a737
++ entry .menu   入力フォーカスを受け取れる選択メニューのペイン。選択肢ごとに一行
++     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)` は、profanity の `SelectMenu` の上の `Tui.MenuField` を収める `Tui.Pane.Widget` である。`options` は任意の `Showable` の値であり、`current` は最初に選択されているものである。
++     Up と Down で選択を移動する。選択された選択肢には、メニューに入力フォーカスがある間は `>`、ないときは `·` の印が付くので、選択は常に見え、入力フォーカスのあるメニューも区別できる。
++     メニューの中ではハードウェアカーソルは隠れたままである。
++     固有の高さは選択肢の数である。
+
+@ 0 6 0 04109617c43e4f9b0782f182bd07a272
++ entry .scrolling   `Tui.ScrollFixture` の上のビューポートのペイン。入力フォーカスがあるときは Up と Down でスクロールする
++     `scrolling(fixture)` は、呼び出し側がすでに作った `Tui.ScrollFixture` の上の、デフォルトの `Tui.Sizing` を持つ `Tui.Pane.Widget` である。パラメーターは内容ではなくフィクスチャなので、呼び出し側はハンドルを保持し、フォームの実行中にそれに対して `scroll`、`toBottom`、`refresh` を呼べる。
++     レイアウトが割り当てた矩形がそのままビューポートとなり、内容のほうが高ければ、その右端の列にスクロールバーが現れる。
+
+% 0 1 0 15dd3fc32c6bfcf20c8d997b7580f39e
+
+@ 0 9 0 0a5dd6375ad6fc4c0666b0e8b9d4b4c5
++ entry .border   ペインを罫線の枠で囲む。求められた辺にだけ描く
++     `border(style, top, right, bottom, left)(child)` は、`Tui.BorderStyle`（デフォルトは `Tui.BorderStyle.light`）で描いた罫線で `child` を囲む。求められた各辺は、解かれた大きさから罫線を生成し直す一セル幅のパネルなので、辺は常に枠で囲まれた領域にちょうど一致し、レイアウトのサイズが変わると引き直される。角は求められた二辺が出会う所にだけ描かれる。
++     したがって部分的な枠は単なる罫線である。`border(top = false, left = false, right = false)` は見出しに角のない一本の下線を引く。
++     枠は描く辺ごとに一行または一列を確保し、ソルバーはそれを子の最小の大きさに加える。
+
+% 0 1 0 083aebe82e1a0c6b05090a89b3b0ecfd
+
+@ 0 7 0 14a6d347085c275b182cef99a2776666
++         `Pane` は DSL が作り、ドライバーが消費するものである。
++         三つの形を持つ列挙型である。
++         `Leaf(sizing, content)` はパネル（`panel`）であり、`Sizing` と、解かれた `Tui.Extent^` から `Unit` への関数からなり、関数は矩形がわかった時点で実行される。
++         `Widget(sizing, fixture)` は更新される `Tui.Fixture`（`editor`、`menu`、`scrolling`、`gauge`、`tabular`）を収める。フィクスチャは自らの状態を保ち、固有の大きさを報告し、入力フォーカスを受け取ることがある。
++         `Branch(sizing, arrangement, panes)` は、`Arrangement`（`stack`、`strip`、`grid`）に沿って、`Panes` コンテナーの子の間で空間を分割する。
+
+@ 0 5 0 0ec8beac37dbcae51adf940d723390cf
++         ペインの木は純粋である。葉の内容はその `Tui.Extent` の純粋な関数であり、`Tui.Extent` 自体が描画先の `Board` であり `Stdio` であるので、ペインは自由に集めて走査できる。
++         木は `#frame` で解くための `Frame` に射影され、`#leaves` で同じ順序に葉がたどられるので、解かれた `Placement` のセルは葉と一対一に対応する。
+
+% 1 1 0 025aca27bdb4b7a503c6f5cce4a0316f
+
+@ 0 13 0 1fb04a648ea302e607dd6892c22e99a8
++     entry #sizing   このペインが親の中でどう大きさを決められるか：その重みと境界
++     entry #frame   ソルバーのための、内容を捨てた純粋なレイアウト構造
++         `Leaf` や `Widget` は、宣言された `Sizing` だけを持つ `Frame.Cell` になる。`Branch` はそのコンテナーの _現在の_ 内容に対する `Frame.Split` になるので、変更された `Panes` は解き直される。
++         実行中の `Tui.Form` はこの射影を直接使わない。各ウィジェットの最小値を、最後に占めた幅でその内容が測る大きさまで引き上げる。成長する内容がレイアウトの残りを押しのけるのはこのためである。
++     entry #leaves   フレームの順序に並べた葉のペイン：ストリップでは左から右、スタックでは上から下
++         `Leaf` や `Widget` はそれ自身が唯一の葉である。`Branch` は子の葉を連結したものを返す。
++         この順序は、`#frame` を解いて得られる `Placement` のセルと一致する。
++     entry #weight   分割の子として使うために、新しい `fraction` で重みを付け直したこのペインのコピー
++         内容、フィクスチャ、子は元のものと共有される。変わるのは `Sizing` の重みだけである。
+
+@ 0 8 0 13e6ea79cca9d7b104511d3115c842b7
++   entry .Occupancy   対話的なレイアウトが端末をどれだけ占めるか：インラインか全画面か
++       `conduct` と `Tui.Form` が動作するモードである。
++       `Fullscreen` は代替画面バッファーを通じて端末を占有し（終了時に元に戻す）、その固定の高さいっぱいに広がり、変化したセルだけを再描画する。
++       `Inline` は、内容に合わせた可変の高さのブロックを、代替バッファーを使わずにカーソル位置に描くので、端末のスクロールバックはそのまま残り、フォームが終わった後もブロックは画面に残り、カーソルはその下の新しい行に置かれる。
++       この列挙型はかつて `Mode` という名前だったが、`soundness` アンブレラで aperture の `Mode` と衝突しないよう名前が変えられた。
+
+@ 0 35 0 1cd990d19eb3cd3a0d772df7ea00ddd2
++     entry .apply   その都度読まれる端末の上のルート、または `Stdio` の上の固定の大きさのルート
++         `Block(terminal)` は三つのインラインのポリシーをコンテキストから取り、端末の `Stdio`、`knownColumns`、`knownRows` をフレームごとに読み直す。その結果は端末をキャプチャする。
++         `Block(width, height)` は `Stdio` とポリシーをコンテキストから取り、固定の大きさの新しいルートとなる。
++     entry #anchor   サイズ変更時のカーソルの問い合わせに対する端末の応答を、次のサイズ変更後の表示のために取っておく
++         `anchor(row, column)` は、サイズ変更で画面を再配置した後に端末がパークしたカーソルをどこに残したかを記録する（一始まりの画面座標）。
++         `invalidate` の後の次の表示は、これを使って古いブロックの残骸がいまどこから始まるかを計算する。各行を折り返し直す再配置型の端末と、その場で切り詰める切り詰め型の端末の両方をモデル化し、応答の列を予測したほうのモデルを信頼する。そしてそこから消去して下端に寄せ直すので、ブロックより上のスクロールバックは残る。
++         どちらのモデルにも一致しない応答や、応答がない場合は、ポリシーによる全面的な消去にフォールバックする。
++         アンカーは、使われたかどうかにかかわらず、その表示で消費される。
++         `Tui.Form` はこの配線を自ら行う。
++     entry #width   端末から得る現在の幅。フレームごとに読み直す
++     entry #reframe   グリッドを測ったブロックの高さに合わせて大きさを変える。高さは端末の行数に収める
++         `reframe(width, height)` は、各フレームを合成する前にグリッドを確保し直して空白にする。ドライバーは内容が測る高さでこれを呼ぶ。
++     entry #cursor   ハードウェアカーソルを表示すべきかどうかを記録する。`flush` が適用する
++     entry #reset   画面上にあるものについて記録したことをすべて忘れ、次のフレームを最初のフレームとする
++         呼び出し側が自ら画面を消去した後にこれを呼ぶと、次の表示は、前のブロックに対する相対位置や前のブロックに寄せた位置ではなく、何も描かれていなかったかのように現在のカーソル位置に描画される。
++     entry #showCaret   キャレットのブロック内でのセルを記録する。`flush` がそこにハードウェアカーソルを置く
++     entry #flush   グリッドを一回の書き込みで表示する：配置が変わらなければ差分、そうでなければ全面的な再描画
++         `Anchoring.Flow` のもとではブロックはカーソルに対して相対的に描かれ、それ以外のすべての位置決めのもとでは絶対アドレスで指定される。
++         全面的な再描画は、ポリシーの指示に従って寄せ、伸び、縮み、消去する。各行はその内容まで切り詰められ（残りは端末の消去で消えている）、サイズ変更による再配置が予測できるようにする。色を出力した行の後ではスタイルをリセットして何もにじみ出ないようにし、カーソルを（隠れていてもいなくても）キャレットのセルにパークするので、後のサイズ変更のときにブロックがどこへ行ったかを問い合わせられる。
++     entry #finish   カーソルをブロックの下の新しい行に移し、再び表示する
++         フォームが終わったときに呼ばれるので、それに続く出力は、送信されたプロンプトのように、描画されたブロックの後に続く。
++         `Anchoring.Fullscreen` のもとでは代替画面バッファーからも抜け、以前にあったものを復元する。
+
+@ 0 3 0 1d6a039a4c9816870f0e8740dc28d864
++         どの描画にも、`gaugeGlyphs.asciiGlyphs` のもとでの ASCII の形（`+`、`x`、`!`、`-`、`.`、そして印には `-\|/`）があり、各ステップの色は `Gaugeable.Palette#colorOf` から得る。
+
+@ 0 9 0 16b3546e128e27f8195cd5df29b4e5b8
++         `Meter` をキーとする `meters` の given の背後にあるエンジンである。
++         メーターは進捗ではない。上がることも下がることもある。そのため、これらのデザインは目盛りを示し、読み取り値がその上のどこにあるかに応じて `Gaugeable.Palette#severity` を通じて色を付ける。
++         `Battery` は端子の突起を持つキャップ付きのセルで、*減る* につれて赤くなる。`Thermometer` は下から読む五行の柱で、下に球部がある。`Needle` は目盛りの付いた尺に沿って動く印で、後ろには何も埋めない。`Bullet` は定性的なトラックの上の計測値で、濃淡の帯が何を低い・普通・高いとみなすかを示す。`Column` は一つのセルで、ブロックの高さが読み取り値を表す。`Ascii` は `[####----]` の形である。
++         これらは幅だけでなく高さも異なるので、`Meter` にはデフォルトのデザインがない。
+
+@ 0 5 0 194dd87aaf7f8eb905fab66e7211b3f2
++         `Gradient(stop1, stop2, …)` は等間隔に置いた停止点からランプを作り、`gradient(0.3)` はその位置の両側にある二つの停止点の間を、sRGB でチャンネルごとに補間する。
++         停止点を繰り返すとランプのその部分が平らになる。`Gaugeable.Palette#severity` は、こうして下半分全体にわたって一つの色を保ってから上がり始める。
++         停止点が一つのグラデーションはどこでもその停止点を返し、空のものは黒を返す。
+
+% 0 1 0 0f477d8720658f440f5554f06ff5b1d6
+
+@ 0 5 0 0b3ee1919fd7d31a064afd2472a55592
++         `#scaled` が下限と上限を固定しない限り、標本はそれ自身の範囲に合わせて拡大縮小される。
++         系列より狭いスパークラインは `.decimate` によって*間引かれ*、各セルは自身が覆う標本の最大値を示す。決して切り詰められはしない。切り詰めたスパークラインは、系列全体に見えながら最も古い標本しか示さないからである。
++         各セルは、`Gaugeable.Palette#lengthwise` を通して自身の高さで色付けされる。
+
+@ 0 7 0 112097145e632a210b9a06dd804b982e
++         一つの語彙が、一セルの状態の印、チェックリストの中の `Step`、パレットでの色の参照（`Gaugeable.Palette#colorOf`）に使われる。
++         それ自体が状態であるとき、`Standing` は `Standing.Marks` のデザインを通して一つのグリフとして描かれる。コンパニオンのデフォルトは `standings.tickStanding`（`✓ ✗ ! ‑ ⠋ ·`）であり、`standings` パッケージには、より太い形、四角い形、ASCII の形、単語の形があり、名前でインポートする。
++         どのデザインも結果を色だけでなく*グリフ*にも込めるので、モノクロの端末、リダイレクトされたストリーム、赤と緑を見分けられない読み手にも伝わる。
+
+@ 0 22 0 02c8559d366048610b7f30ed95f6fe4f
++       entry #succeeded   `Standing.Succeeded` のグリフ
++       entry #failed   `Standing.Failed` のグリフ
++       entry #warned   `Standing.Warned` のグリフ
++       entry #skipped   `Standing.Skipped` のグリフ
++       entry #running   `Standing.Running` のグリフ
++       entry #pending   `Standing.Pending` のグリフ
++       entry #columns   この組の各グリフの幅
++       entry #repertoire   これらの印を描ける最も控えめな `Gaugeable.Glyphs`
++       entry #narrower   これらの印が収まらないか許されないときに後退する先の印
++       entry #apply   ある結果のグリフ
++       entry #fit   後退の連鎖のうち、ある幅に収まり許される最初の印（あれば）
++       entry #leastColumns   連鎖の中で最も狭い幅
++       entry #draw   一つの結果を、色付けしたグリフとして、ある幅までパディングして
++           色はその結果に対する `Gaugeable.Palette#colorOf` である。連鎖のどの印も収まらない幅では空白の行になる。
++       entry #gaugeable   これらの印を `Standing is Gaugeable` として。伸縮せず一行
++     entry .gaugeable   デフォルトのデザイン `standings.tickStanding`：ほぼ普遍的なチェックとバツ
++   entry .Step   多段階の工程の、名前の付いた一段階。その結果と、省略可能な注記をもつ
++       `Step(name, standing, detail = Unset)` である。
++       ステップの並びは単なる `Sequence[Step]` であり、`processions` の given がそれをチェックリスト、パンくずリスト、ビーズの連なり、番号付きの位置、リボンとして描く。
++       `detail`（エラー、成果物、期間）は、ステップの隣にそれを示す余地のあるデザインのために運ばれる。
+
+@ 0 9 0 1c95da4d3aae3865108bc05076f8f1fc
++     entry #write   このスタイルによる、テキストとしての秒単位の期間
++     entry #columns   書いた期間が占めるセル数
++     entry #elapsed   このスタイルを `Duration is Gaugeable` として。パレットの `muted` の役割で描く
++         経過時間は参考情報であり、警告ではない。
++         伸縮せず一行である。
++     entry #countdown   このスタイルを `Countdown is Gaugeable` として。選べば、時間が尽きるにつれて赤くなる
++         `countdown(urgent)` であり、`urgent` があれば数字は最後の一分にわたって逆向きに読んだ `Gaugeable.Palette#severity` で色付けされるので、警告の色を経てゼロに近づくにつれて赤くなる。なければ `caption` の役割で描かれる。
++   entry .Transfer   移すべきバイトに対して移したバイト。かかった時間をもつ
+
+@ 0 8 0 0e27e30c3d341c560b018f42fbe186fa
++   entry .BorderStyle   `border` が描くのに使う六つのグリフ：二つの罫線と四つの角
++     detail
++         `Tui.BorderStyle` は、水平の罫線、垂直の罫線、そして左上、右上、左下、右下の角を、それぞれ `Text` として名指す。
++         辺はその罫線を繰り返して矩形を埋めるので、一つのスタイルがどの大きさにも使え、角は要求された二辺が出会う場所にだけ描かれる。
++         五つのスタイルがコンパニオンの値として提供され、`.apply` は tessellate の罫線素片の表から一つを作るので、どの線の太さでも角が整合する。
+
+% 2 2 0 13319f7405e047f61bb038b56492392d
+
+@ 0 23 0 06b659b43e6fd5a7197c767f49a4373a
++         Tui.BorderStyle.light.topLeft     // t"┌"
++         Tui.BorderStyle.rounded.topLeft   // t"╭"
++         Tui.BorderStyle.heavy.horizontal  // t"━"
++         Tui.BorderStyle.double.vertical   // t"║"
++         Tui.BorderStyle.ascii.topLeft     // t"+"
++         ```
++     refer ultimatum.border
++     entry .apply   tessellate の `LineCharset` と `BoxLine` の太さから引いたスタイル
++         `Tui.BorderStyle(charset, line)` は、各グリフをそこで出会う辺の太さによって文字セットから読む。水平の罫線は左右が `line`、左上の角は右と下が `line`、といった具合なので、角は常に罫線に合う。
++         `Tui.BorderStyle(LineCharset.Default, BoxLine.Thin)` は `.light` である。
++     entry .light   四角い角の細い一重線。デフォルト
++     entry .rounded   丸い角の細い一重線
++     entry .heavy   四角い角の太い一重線
++     entry .double   二重線
++     entry .ascii   `-`、`|`、`+`。罫線素片のグリフをもたない端末のためのもの
++     entry #horizontal   水平の罫線が繰り返すグリフ
++     entry #vertical   垂直の罫線が繰り返すグリフ
++     entry #topLeft   左上の角
++     entry #topRight   右上の角
++     entry #bottomLeft   左下の角
++     entry #bottomRight   右下の角
+
+@ 0 9 0 12dd3f1ccea924d217cee5d3b5fc1331
++   entry .Extent   矩形に閉じ込めた仮想の端末：パネルが描き込む `Board` と `Stdio`
++     detail
++         `Tui.Extent` は、`panel` の本体がコンテキストで受け取るものである。
++         `Board` なので、ウィジェットは `move` で位置を決めて `put` で書く。`Stdio` でもあるので、本体の中の裸の `Out.println` は矩形の中へ流れ込む。`Stdio` であるがゆえに、パネルの本体の中のエクステントはスコープにある端末全体の `Stdio` を隠す。パネルの出力が画面全体ではなくパネルの中に留まるのはこのためである。
++         `#region` は、それが親の面の中で覆う矩形である。
++         `Tui.FlowExtent` が標準の実装である。
+
+% 2 2 0 149afc1934b2d112116a370ba0ed76bb
+
+@ 0 8 0 0daeb1490434b8c511a67cd0024e31b9
++         val ruler: Tui.Pane = panel(minHeight = 1, maxHeight = 1):
++           val extent = summon[Extent]
++           extent.move(Prim, Prim)
++           extent.put(t"·"*extent.width)
++         ```
++     refer ultimatum.Tui.FlowExtent
++     refer ultimatum.panel
++     entry #region   このエクステントが親の面の中で覆う矩形
+
+@ 0 11 0 013372522a40c43d067dcc959ef9726f
++   entry .FlowExtent   親の面の矩形に閉じ込めた `Board`。文字のグリッドに支えられる
++     detail
++         `Tui.FlowExtent(parent, rect)` は、ドライバーがすべての葉に渡す `Tui.Extent` である。
++         書き込みは矩形の中で流れて折り返し（表示幅で数えるので、幅の広い CJK のグリフは二セルを取り、縁をまたがずにまるごと折り返す）、改行は次の行の先頭へ移り、最後の行が埋まるとグリッドは上にスクロールする。そして `#flush` は親自身の `move` と `put` を通してグリッドを一行ずつ親に合成するので、位置決めは常に `Board` のインターフェースを通して表現され、インラインのエスケープとして表現されることはない。
++         エクステントは親をフラッシュしない。すべてのパネルが合成したあとでドライバーがルートを一度だけ表示するので、フレームはまるごと出力される。
+
+% 2 2 0 0aeb0ec567132eef0d22e70b356f380d
+
+% 0 4 0 0cd2526eb1c970151873d0589b013a88
+
+% 0 3 0 10dee6d432f678e90e5a53b2a00793c9
+
+@ 0 16 0 1b931bf99ff4a69e16140f61c62128bf
++         ルートと共有するグリッドに支えられたメンバー、すなわち `width`、`height`、`move`、`put`（`Text` または `Teletype` に対して。色が残る）、`clear`、`clearLine`、`invalidate`、そしてグリッドを改行で行をつないだプレーンテキストとして読み戻す `render` は、共通の面から継承される。
++         `Board.Terminal` の上の `Tui.FlowExtent` は、テストが描き込んで `render` で読み戻すルートである。
++     refer ultimatum.Tui.Extent
++     refer ultimatum.paint
++     entry #region   このエクステントが親の中で覆う矩形
++     entry #cursor   親を通して、ハードウェアカーソルを表示または非表示にする
++     entry #showCaret   キャレットをエクステント内のセルに置く。親の座標に変換される
++     entry #flush   グリッドを矩形のオフセットの位置で、一行ずつ親に合成する
++     entry #termcap   エクステントが `Stdio` として報告する `Termcap`：ANSI、トゥルーカラー、矩形の幅
++     entry #out   `Stdio` としてのエクステントの標準出力ストリーム：描画は `flush` を通るので、消音されている
++     entry #err   `Stdio` としてのエクステントの標準エラーストリーム：消音されている
++     entry #in   `Stdio` としてのエクステントの標準入力ストリーム：消音されている
++     entry #print   `Stdio` の書き込み：`put` と同じカーソルのモデルでテキストをレイアウトする
+
+@ 0 1 0 17169b56cc0e04da1b61e4a61b93defa
++   entry .Fixture   レイアウトが載せられる生きた要素：状態を保ち、自身を描画し、自身の大きさを報告する
+
+% 1 1 0 07e6a01dfff7d1541c179cf18d0eb024
+
+@ 0 9 0 14d0287c6114c6e90f9ee7fbcf80f326
++         `Tui.Fixture` は `Tui.Pane.Widget` が運ぶものである。
++         自身の可変の状態を所有し、ドライバーが与えるどの `Board` にも自身を描画する（そのため、ドライバーはレイアウトのやり直しで新しい矩形へそれを移せる）。そして `#measure` を通して、現在の内容が必要とする固有の大きさを報告する。これはリアクティブなレイアウトがペインを伸び縮みさせるために使う手がかりであり、実行中の `Tui.Form` は各ウィジェットの最小の幅と高さを、最後に占めた幅で測った値まで引き上げる。
++         `#period` はアニメーションの契約である。時計に合わせて描き直されたいフィクスチャはその頻度を示し、フォームは生きているフィクスチャのうち最も短い周期で一つのタイマーを用意し、すべてのフィクスチャが静的なら何も用意しない。
+
+@ 0 4 0 066336cfeba0c1841ba32f8b95ee352a
++         フィクスチャは入力を受け付けなくてもよい。ゲージは受け付けないので、Tab の巡回から外れる。
++         `Tui.Focus` はその上に入力の処理を加え、`Tui.EditorField`、`Tui.MenuField`、`Tui.ScrollFixture` がコアにある入力フォーカスを受け取れるフィクスチャである。`TableFixture` とゲージのフィクスチャは表示専用である。
+
+% 2 2 0 0d849012645f009c071fd845ee237a0c
+
+@ 0 1 0 136f954006762a0c081a6befaf0946af
++         class Clock extends Fixture:
+
+% 0 1 0 048d6f534650a0ce1b76801ad6d7b0ac
+
+% 0 1 0 0ea086c469569a920bc99bcbd4749ea1
+
+% 0 1 0 1a79843c11841b1900520c9243cc7e4a
+
+% 0 1 0 1460caedeb0be27d061cea6909b4b5d5
+
+% 0 1 0 0f3df0843afd7a8714b7d0f8c072b8c8
+
+% 0 1 0 0c18811268310e6701bff1c16262ea39
+
+% 1 1 0 149e4b29938c1c290c7b1bf7fd6bb6f4
+
+% 0 1 0 0d2b84d05f11ed8615757c1aa7a75917
+
+% 1 1 0 1d7efc923afab1460c6c7fb37c85d5ca
+
+% 0 1 0 1cf17864146e35b001614af9c3405ce5
+
+@ 0 12 0 07c8e28e1c3b35d21419b2be5cc6ea0b
++     entry #render   フィクスチャをボードに描く。現在入力フォーカスがあるかどうかを伝えられる
++         `render(canvas, focused)` であり、キャンバスはフィクスチャについて解かれた矩形の上の `Tui.FlowExtent` なので、描画はその左上の角に対して相対的であり、その大きさで切り取られる。
++         `paint` で駆動するホストは `focused = false` を渡す。
++     entry #measure   ある幅で、フィクスチャの現在の内容が必要とする最小の幅と高さ
++         `measure(width)` は `(minWidth, minHeight)` を返す。フォームは、それぞれについてこれとペインが宣言した `Tui.Sizing` の境界の大きいほうを取る。
++         固有の大きさを主張しないフィクスチャは `(0, 1)` を返し、サイズ指定が与えるどんな矩形でも受け取る。
++     entry #period   フィクスチャが再び描き直されたくなるまでのミリ秒。変化したときだけなら `Unset`
++         スピナーはフレームの間隔を返し、バー、エディター、表は `Unset` を返す。
++         周期をもつフィクスチャは、見た目が時計に依存するので、ほかに何も変わらなくても毎フレーム描き直される。
+
+@ 0 1 0 038cb18eed7e811a1d92aaf17dd0a213
++   entry .Focus   入力を受け付けるフィクスチャ：入力フォーカスを受け取れる種類で、Tab で巡回する
+
+% 1 1 0 1438d71a2dcc6b73070924c8a973f6ef
+
+@ 0 6 0 00967e1bd99d096d136ba568885c6144
++         `Tui.Focus` は `Tui.Fixture` を `#handle` で拡張する。これは一つの端末イベントをフィクスチャの状態に畳み込む。
++         `Tui.Form` は入力フォーカスを受け取れるフィクスチャを葉の順序で保ち、Tab でそれらの間に入力フォーカスを移し（同一性で追跡されるので、ペインが挿入されても失われない）、Tab、Escape、Ctrl-C 以外のすべてのキー押下を入力フォーカスのあるものに送り、入力フォーカスを失うペインと得るペインの両方を描き直す。
++         `Tui.EditorField`、`Tui.MenuField`、`Tui.ScrollFixture` がこれを実装する。
+
+% 1 1 0 0ac17c6eb27a92b50bdbbe2f55b53cdb
+
+% 0 1 0 0768f095bfa5c26104f682b24712f0ef
+
+% 0 1 0 0ba272863c0b804c003392a738a5c38b
+
+@ 0 1 0 19c1f1ddad9210d216e120a678145f6a
++     entry #handle   端末イベントをフィクスチャの状態に畳み込む
+
+@ 0 1 0 139dc0bc1e7d812b17168da278ed6c64
++   entry .EditorField   `LineEditor` を包む、入力フォーカスを受け取れるフィクスチャ。折り返したテキストと同じ高さをもつ
+
+% 1 1 0 006894b97bf960f8033bda48fcacca0c
+
+@ 0 5 0 1c6dfe373602ed7d0094c8e8a8f6ed92
++         `editor` が作るフィクスチャである。
++         profanity の `LineEditor` を保持し、キャレットの位置決めも行う共有の `Interaction[Text, LineEditor]` を通してそれを描き、入力フォーカスがあるあいだだけハードウェアカーソルを表示し、最後に与えられた幅で値が折り返される行数を自身の高さとして報告する。そのため、一行を超えて伸びたエディターはレイアウトの残りを押し下げる。
++         `#value` は現在のテキストである。
+
+% 2 2 0 113792847601220713e0495ab00482f8
+
+% 0 1 0 0cd0fb091d6d1d6c02549d3c3fa92d54
+
+% 0 1 0 130c2b5df45c8fb80ed24b8936e98654
+
+% 0 1 0 0f6b69f7a5c3b7ea159f2b67a80ecc7d
+
+% 0 1 0 0c6fc8308f78d64c16000b10be6a7f09
+
+% 0 1 0 009941fb61fb03b70634582f7c2bc08b
+
+% 1 1 0 1bb4f9c5c877ae4e03b8590ad80c59cc
+
+% 0 1 0 0e40995b051323150c14481fb24e9e03
+
+@ 0 4 0 1e2466383c2e6b7d0f491569fca117cc
++     entry #value   エディターの現在のテキスト
++     entry #render   エディターとそのキャレットを描く。ハードウェアカーソルは入力フォーカスがあるときだけ表示する
++     entry #handle   キー押下やほかのイベントをラインエディターに適用する
++     entry #measure   `(0, rows)`：最小の幅はなく、値の折り返した行一つにつき一行
+
+@ 0 1 0 0926c897c72ec3ab12feecf67ebe86e0
++   entry .MenuField   `SelectMenu` を包む、入力フォーカスを受け取れるフィクスチャ。選択肢一つにつき一行
+
+% 1 1 0 0cf71e6593d3c6620505c2469711ddbd
+
+@ 0 4 0 1b66d8bc24242c6d07cff0dc0ff21f14
++         `menu` が作るフィクスチャであり、`Showable` な項目からなる profanity の `SelectMenu` の上にある。
++         Up と Down が選択を動かす。選択された選択肢には、メニューに入力フォーカスがあるあいだは ` > `、そうでなければ ` · ` の印が付き、ほかの選択肢はすべて三セル字下げされる。メニューにはキャレットがないので、ハードウェアカーソルは隠したままにする。
++         `#value` は選択された項目である。
+
+% 2 2 0 14bb1fa276ac550600bab94e0ebfc4e4
+
+% 0 1 0 151fa3fd852db35b1e6ae30a39a4d8a9
+
+% 0 1 0 16315ec91531c26b00e1f1f8a3594826
+
+% 0 1 0 13966c5886f737920f1638d8b4c8fd49
+
+% 1 1 0 0f387f5f41f8821a0a384aa082cb805e
+
+% 0 1 0 150665f0bf734d431dd459df184e2245
+
+@ 0 4 0 1a97c987619aff5b167d86f92175db47
++     entry #value   現在選択されている項目
++     entry #render   選択に印を付けて選択肢を描く。入力フォーカスがあればポインター、なければ点
++     entry #handle   キー押下を選択メニューに適用する
++     entry #measure   `(0, options)`：最小の幅はなく、選択肢一つにつき一行
+
+@ 0 1 0 0bf119f3cc8346cc0122a2d2e3539785
++   entry .ScrollFixture   その場所より背の高い内容の上のビューポート。スクロールバーと位置をもつ
+
+% 1 1 0 025969063b9b474f0892d950a49e7cd6
+
+@ 0 8 0 01459ef3f695f039003f29afb101bb24
++         `Tui.ScrollFixture(track, thumb)(content)` は、スクロール位置が選ぶ `content` の窓を示す。`content` は名前渡しの `Teletype` の行のリストで、描画のたびに読み直されるので、伸びていくログは伸びるとおりに見える。
++         内容がビューポートより背が高いときは常に、最も右の列にスクロールバーを描く。`track` のグリフ（デフォルトは細い垂直の罫線）のトラックと、`thumb`（太いもの）のつまみであり、つまみの高さは見えている割合に比例し、その位置はスクロールのオフセットに比例する。
++         内容が収まるときはバーを描かず、幅全体を使う。内容は残りの幅で切り取られるので、長い行がバーへ折り返すことはない。
+
+@ 0 5 0 05aa87110388a2f01351d7017fd96c09
++         位置は、初期状態である _docked to the bottom_ か、明示的なオフセットのどちらかである。前者ではビューポートは伸びていく内容の終わりを追う（生きたログはその末尾を追う）。後者は内容が追加されても動かない。
++         下端までスクロールすると、再び下端に固定される。
++         フォームのもとでは、フィクスチャに入力フォーカスがあるとき Up と Down のキーがスクロールする。`paint` で駆動するホストは `#scroll` を直接呼ぶ。
+
+% 2 2 0 07e26408ad759636199b19c6809a1002
+
+% 0 1 0 0f0e5ffdcb32ddda16c8e2b80d3fb08a
+
+% 0 1 0 1781d0a323f890d0083c30120310019b
+
+% 0 1 0 1c042582c0dde43b08ef21d48980277a
+
+% 0 1 0 115075b4e1a4ebc31cd011ae0fc3f3da
+
+% 0 1 0 0d827198dffcb0d10759509c167a31d7
+
+% 0 1 0 076e0423860f42b712e7686f3eb40adf
+
+% 1 1 0 16c6fe0c587daa340d036e1273804d45
+
+@ 0 2 0 1876bdb812c65fc0082203e905eafd38
++         フィクスチャはその生存期間のあいだ内容の供給元を保持するので、供給元は載せているフォームが実行されているあいだ有効でなければならない。
+
+% 0 1 0 0db63272a76a9c3812d74f09e93f4f57
+
+@ 0 11 0 1e4ef3b90cbf41fd1bca5dde68dbc7a2
++     entry .apply   名前渡しの内容の上のビューポート。スクロールバーのトラックとつまみのグリフを伴う
++         `Tui.ScrollFixture(track = Tui.BorderStyle.light.vertical, thumb = Tui.BorderStyle.heavy.vertical)(content)` のように使う。
++     entry #refresh   内容が変わったあとで、実行中のフォームを起こして描画し直させる
++     entry #atBottom   ビューポートが下端に固定され、伸びを追っているかどうか
++     entry #toBottom   ビューポートを再び下端に固定し、フォームを起こす
++     entry #scroll   ビューポートを行数だけ動かす。負なら上へ。下端に達すると再び固定される
++         固定された状態から上にスクロールすると、まず現在の下端のオフセットが実体化される。要求は、最後に描画したときの内容の長さとビューポートの高さに収められる。
++     entry #handle   `Keypress.Up` は一行上へ、`Keypress.Down` は一行下へスクロールする。ほかのイベントは無視する
++     entry #measure   `(0, 1)`：固有の大きさはなく、サイズ指定が与えるどんな矩形でもビューポートになる
++     entry #render   見えている行の窓を描き、行があふれるときは最後の列にスクロールバーを描く
+
+@ 0 1 0 1305337e7bf57dcb1337c0f9e2bb887e
++   entry .Form   対話的なドライバー：ペインのツリーの上で、解き直し、描き直し、イベントを振り分ける
+
+% 1 1 0 03dc9b29e482327e02562518a2169387
+
+@ 0 10 0 00b10e37d7e30f00009bec54ae82abf7
++         `Tui.Form` は `conduct` が作って実行するものである。自分で選んだルートの上でレイアウトを駆動するためにも直接使う。テストなら、メモリー上の `Tui.FlowExtent` や `Tui.Screen` と、手作りのイベントのイテレーターである。
++         `Tui.Form(root, mode, pane, wake, throttle, debounce, scheduleWake)` は、描く先の `Board`、`Occupancy`、ペインのツリー、イベントのスプールに `Terminal.Info.Redraw` を置く `wake` コールバック（バックグラウンドでの変更が描き直しを起こすように、すべての `Tui.Panes` と `Tui.Fixture` に結びつけられる）、ミリ秒単位のサイズ変更の `throttle` と `debounce`、そして遅延のあとに起こすことを手配する `scheduleWake` を取る。デバウンスしたサイズ変更の描き直しとアニメーションのクロックティックの両方がこれを使う。
++         そのあと `#run` は、イテレーターが尽きるかユーザーが終了するまで、イベントのイテレーターの上でループする。
+
+% 2 2 0 05477a9115c7d29c172b332421c22a93
+
+% 5 1 0 083983f3a1321ab50f5c3f34217af1b5
+
+% 0 1 0 05aac145ee9980d30959aa9db138e7b1
+
+% 0 1 0 1b0fc54a1c3d00b21686ed7dda669004
+
+% 0 1 0 0218f78ed154f51c15b274987a19a90c
+
+% 0 1 0 140c4537f38d4bcc0b2e90bcb699b785
+
+% 0 1 0 0bf3cd5176d0da4f1b95ba940e1490f2
+
+% 0 1 0 0ca5e130e3decf2f0e4a0459f90bb416
+
+@ 0 1 0 05cea2878006c3f519887cd503cc4fe3
++         Form(root, Tui.Occupancy.Fullscreen, stack(editor(), editor())).run(events.iterator)
+
+% 0 1 0 02c354c660c15add043aeefe70df44dd
+
+% 1 1 0 1c62dfa4903f17e5098bce1c02825529
+
+@ 0 12 0 1773e021afd2dc3d0d224bfe70686a60
++         ペインのツリーは毎フレーム生きたコンテナーから導出し直されるので、フォームの実行中に追加または挿入されたペインは取り込まれ、レイアウトは敷き直される。各ウィジェットの最小値は、その内容が測る大きさまで引き上げられる。
++         全画面では、フレームは `dirtyCells` が名指す葉（と、アニメーションするすべてのフィクスチャ）だけを描き直し、葉の数が変わったか形状が古くなったときは先に画面を消去する。インラインではブロックの高さを測り直し、まるごと表示し直す。
++         `WindowSize` イベントは形状を古いものとして印を付け、デバウンスによってドラッグが止まるまでまとめる。そのあいだ、キー押下はそのウィジェットを更新するが表示はしない。インラインのルートにはカーソルの応答も渡されるので、ブロックの位置を復元できる。
++         フォームは状態をもつ排他的なケイパビリティである。それを実行する一つの呼び出しが所有し、ローカルに保持されるか `Tui.Form^` として渡され、それをキャプチャするクロージャーは `run` を呼べない。
+
+% 1 1 0 1906070e885754280115501df36f46f1
+
+% 1 1 0 1220d1a035df13f11f0a2efcaf2dc956
+
+% 0 1 0 15fe0cc8f2d45b7100ee7c67c69d7253
+
+% 0 1 0 042afc4e614bcc96123835e9086a54c7
+
+@ 0 15 0 0a3292745bc054f31a2cc303157e3336
++     entry .apply   ボード、モード、ペインのツリーの上の新しいフォーム。起こすためのパラメーターとタイミングのパラメーターは省略可能
++         `Tui.Form(root, mode, pane, wake = () => (), throttle = 0, debounce = 0, scheduleWake = _ => ())` は、ルートと起こすためのコールバックを保持する `Tui.Form^` を返す。
++         `conduct` は、端末のスプールを `wake` として、`snooze` してから再描画するタスクを `scheduleWake` として、`100`/`50` をインラインのスロットルとデバウンスとして渡す。
++     entry #run   端末イベントのイテレーターの上で、それが尽きるかユーザーが終了するまでフォームを駆動する
++         `run(events)` は最初のフレームを描き、それから各イベントについて次のように動く。Tab は入力フォーカスを次の入力フォーカスを受け取れるフィクスチャへ移して両方を描き直す。Escape、Ctrl-C、Ctrl-D はループを終える。`Interrupt.Winch` と `Terminal.Info.WindowSize` は、まとめられたサイズ変更の描き直しを始める。`Terminal.Info.CursorPosition` はサイズ変更の基準として保存される。`Terminal.Info.Redraw` は描き直す（サイズ変更がまだ保留中なら、起こすことを予定し直す）。ほかの `Interrupt` は無視される。そして、ほかのイベントは入力フォーカスのあるフィクスチャの `handle` へ行き、そのペインが描き直される。
++         ループが終わると、`Tui.Block` は `finish` される。
++         イベントは murmuration の `Iterator` なので、自作の供給元は `advance()` と `current` をもつ `new Iterator[Terminal.Event]`、または `list.iterator` である。
+
+% 0 1 0 122710a8b4c687a10394208dce6b5108
+
+% 1 1 0 03c9fd16b34b043e1d5a3ed6b9a3a041
+
+@ 0 14 0 03a6db1440168c6f05e8b50982779125
++         ゲージをレイアウトが載せられるペインにするためのアダプターであり、`gauge` が構築し、直接名指すことはまれである。
++         `Gaugeable.Fixture(reading)` は呼び出された場所で状態のデザインを召喚するので、描画に使うパレット、グリフ、メトリックは呼び出し側のものになる。
++         独自の単調時計を持つので、システムの時計が調整されてもスピナーが飛ぶことはなく、異なる時刻に開始した二つのスピナーは独立した位相を保つ。
++         フィクスチャは `Tui.Focus` ではないので、Tab はこれを飛ばす。
++     entry #measure   ある幅でのデザインの望む列数と行数
++         報告される幅は現在の状態に対するデザインの `columns` であり、ソルバーはこれを最小値として扱う。伸縮するデザインは、レイアウトに余裕があればより多くを与えられる。
++     entry #render   現在の状態の行を、与えられたキャンバスに描く
++         キャンバスがデザインの `minWidth` より狭いときは、壊れたものを描くのではなく何も描かない。キャンバスの高さを超える行は切り取られる。
++     entry #period   デザインのアニメーションの周期。フォームがすべてのゲージに対して一つのタイマーを用意できるようにする
++   entry .Row   ちょうど一行を占めるデザインのための基底クラス
+
+@ 0 1 0 0d364b43d166a2911009430167128755
++   entry .Palette   ゲージが描くのに使う色。色相ではなく役割で名付けられる
+
+% 1 1 0 0ad889e695d6be5207f166cd611355d0
+
+@ 0 5 0 037e5adf4841f70f0d8d4a92762e61a7
++         `Gaugeable.Palette` は、その色をそれぞれが果たす部分によって名付ける。`#track`、`#fill`、`#leadingEdge`、`#caption`、`#muted`、`#success`、`#warning`、`#danger`、そして `Palette` から来る `background` と `foreground` である。そのため、一つのデザインがどのパレットのもとでも描画でき、一つのパレットがすべてのデザインに使える。
++         `palettes` パッケージには十のパレットがあり、名前でインポートする。インポートがなければ、`.adaptive` が端末の報告するものから一つを選ぶ。
+
+% 2 2 0 1a4770dc064b548a0b2946a1a19eec5c
+
+% 4 1 0 18ad3415970667350e5bb0b6f9540967
+
+% 0 1 0 1bad3cd5392c95a00e482d11421ad517
+
+% 0 1 0 07be90a5addcf48f04c6a27a466f6457
+
+% 1 1 0 092fc31d31473e7a010296cf26514f3c
+
+@ 0 4 0 1449a01cf8e3bc180df2c932e98d8fff
++         役割からは二つの傾斜が導かれる。
++         `#lengthwise` はバーの長さに沿って補間された塗りであり、`#severity` は読み取り値の関数としての塗りで、バッテリーや負荷のメーターが使うものである。
++         独自のパレットは八つの役割の色（と `Palette` からの二つ）を実装し、どちらの傾斜も上書きできる。
+
+@ 0 2 0 1a8d7a8a687672b60a845fa968c56110
++         これは `Palette` の構造的な細分化ではなく本物のトレイトである。構造的なメンバーの選択は実行時のリフレクションを通るが、Scala Native にはそれがないからである。
+
+% 0 1 0 074a99d48e999c640e5b5222317375d7
+
+% 0 1 0 00517f6e3c75b52605e871e4209417cd
+
+@ 0 34 0 0caedf03d16b53601f3975c1d4a85ff8
++     entry .adaptive   インポートなしのパレット。端末の色深度から選ばれる
++         スコープ内に `Termcap` を必要とするコンパニオンの given である。
++         色がないか八つのインデックス色を報告する端末には `palettes.monochromeGaugePalette` が、十六色または 4 段階のキューブには `palettes.ansiSixteenGaugePalette` が、6 段階のキューブまたはトゥルーカラーには `palettes.slateGaugePalette` が与えられる。
++         どの `import palettes.…` もこれに優先する。レキシカルスコープの given はコンパニオンの given に勝つからである。パレットを名指す呼び出し側は、自分の端末が何をするかを知っていると表明したことになる。
++     entry #Form   すべての役割が与えられる色の形式：`Srgb`
++     entry #track   バーの塗られていない部分、中空の点、針が動く軌道
++     entry #fill   バーの塗られた部分と、スピナーのグリフ
++     entry #leadingEdge   矢じり型のバーの先端、マーカーの頭、実行中のステップ
++         `#fill` より明るいので、静止したスクリーンショットでもバーが動いているように見える。
++         滑らかなバーの部分的な境界のセルは `#fill`（グラデーションのデザインではその位置での `#lengthwise`）で描かれるので、左側の満たされたセルと一致する。この色を取るのは `Tui.Bar.Glyphs#tip` だけである。
++     entry #caption   ラベル、キャプション、数値
++     entry #muted   存在するが目立たないもの：完了したステップ、経過時間、単位、レート
++     entry #success   成功したステップと、深刻度の傾斜の穏やかな端
++     entry #warning   警告のあったステップと、深刻度の傾斜の中間
++     entry #danger   失敗したステップと、深刻度の傾斜の遠い端
++     entry #lengthwise   バーの長さに沿って補間された塗りを `Gradient` として
++         位置 0 は左端、1 は右端である。
++         これを参照するのはグラデーションのデザイン（`bars.gradientBar`、スパークラインのセル、一セルの濃淡）だけである。既定は `#fill` から `#leadingEdge` への二点の傾斜である。
++     entry #severity   読み取り値の関数としての塗り。`success` から `warning` を経て `danger` へ
++         下半分にわたって `#success` に留まり、それから `#warning` を経て `#danger` へ上がる：`Tui.Gradient(success, success, warning, danger)`。
++         バッテリーは空になるにつれて赤くなるので、これを逆向きに読む。緊急のカウントダウンは最後の一分間にわたってこれを読む。
++     entry #steps   リボンのステップごとに一つの背景。長さ方向の傾斜に沿って広げられる
++         `steps(count)` は `processions.ribbonProcession` のために、`#lengthwise` を等間隔の `count` 個の位置で標本化する。
++     entry #colorOf   `Standing` を描く色
++         `Succeeded` は `#success`、`Failed` は `#danger`、`Warned` は `#warning`、`Skipped` は `#muted`、`Pending` は `#track`、`Running` は `#leadingEdge` である。
+
+@ 0 5 0 05bf4a136d3030fb0e86b4ffa25f0ace
++       どのデザインの given も `Gauging` を取る。これは `.assembled` が、個別にインポートできる三つの given（`Gaugeable.Palette`、`Gaugeable.Glyphs`、`Text is Measurable`）から組み立てるものなので、呼び出し側は残りの二つを名指さずに、どれか一つの軸（色、文字、幅のメトリック）を上書きできる。
++       デザインはその given が召喚される場所でこれを捕捉するので、ゲージを構築する行でのユーザーのインポートがその見た目を決める。
+
+% 1 1 0 03d22dd74d1ba66e1d46f9e093cb67e4
+
+@ 0 19 0 09302da2d615b72401e22cb0e0810fb2
++   entry .assembled   スコープ内のパレット、グリフ、メトリックから `Gauging` を構築する given
++       インポートなしで暗黙のスコープにある。
++       `Gaugeable.Palette`（`palettes` からインポートしない限り、スコープ内の `Termcap` から得られるコンパニオンの `adaptive` given）、`Gaugeable.Glyphs`（既定は `Unicode`）、`Text is Measurable`（`textMetrics.uniformMetric` や `textMetrics.eastAsianScripts` のように名前でインポートする）を必要とする。
++   entry #palette   描くための色
++   entry #glyphs   デザインが使ってよいレパートリー
++   entry #metric   テキストのセル単位の幅をどう測るか
++   entry #tint   パレットから断片の前景に色を付ける
++       `tint(color)(text)` は `Teletype` を `Fg(color)` で包む。
++       すべての色をここに通すことで、デザインは自らエスケープを書かずに済む。
++   entry #wash   断片の背景に色を付ける
++       `wash(color)(text)` は `Teletype` を `Bg(color)` で包む。トラックを空白として描くバーは、こうしてトラックを背景として示す。
++   entry #permits   必要なレパートリーが、スコープ内のレパートリーのもとで利用できるかどうか
++       レパートリーは入れ子になっている。`Ascii` は常に許され、`Unicode` はスコープが `Ascii` でない限り許され、`Braille` は `Braille` または `Emoji` のもとで、`Emoji` は `Emoji` のもとでのみ許される。
++       デザインはこれを問い合わせて、利用できる最良の描画を選ぶか、代替の連鎖をたどる。
++   entry #cells   スコープ内のメトリックのもとでの、テキストのセル単位の表示幅
+
+@ 0 36 0 0b2648c776f0b6e900a220e0a91b0797
++   entry .smoothBar   既定：八分の一の幅の境界セルを伴う満たされたブロック、`█████▌    `
++       境界のセルは `▏▎▍▌▋▊▉` のいずれかなので、バーの端は一度に八分の一セルずつ進む。トラックは空白であり、パレットの `track` の背景として表示される。
++   entry .blockBar   `░` のトラックの上の満たされたブロック。一セルずつ進む：`████░░░░`
++   entry .shadedBar   空白のトラックの上の、`░▒▓` の境界セルを伴う満たされたブロック
++   entry .risingBar   境界のセルが広がるのではなく上がる：`▁▂▃▄▅▆▇`、そして `█`
++       同じ割合の別の読み方であり、バーが短いときに使うものである。
++   entry .fineBar   `╸` の境界を伴う太い罫線 `━`。トラックの色の同じ太さの罫線の上に描く
++   entry .dotBar   `·` のトラックの上の `●`。一セルずつ進む
++   entry .railBar   `╸` の境界を伴う太い罫線 `━`。細い罫線 `─` の上に描く
++   entry .squareBar   `□` のトラックの上の `■`。一セルずつ進む
++   entry .brailleBar   一点ずつ埋まっていく点字のセル。`⣀` のトラックの上の `⣿`
++       その境界のセルは、滑らかなバーと同じく七段階（`⡀⡄⡆⡇⣇⣧⣷`）を持ち、点字のレパートリーに属する。
++   entry .capsuleBar   `▕` と `▏` のキャップの間にある、`░` のトラックの上の滑らかなバー
++       キャップが範囲を示すので、広い列の中の一部だけ満たされたバーも、何かに対する割合として読める。列が狭くなると最初に手放されるセルである。
++   entry .asciiBar   `[####----]`：7 ビットで、キャップ付き
++       八セル未満ではキャップがなくなるが、それでも埋まっていく。六セルでは `###---` である。
++   entry .equalsBar   `[====    ]`：7 ビットで、キャップと空白のトラック付き
++   entry .arrowheadBar   古典的な `[===>    ]`。塗りの先頭に先端がある
++       矢じりは部分ではなく `Tui.Bar.Glyphs#tip` である。すべての中間の値で塗りがどこまで達したかを示し、パレットの `leadingEdge` で描かれ、バーが空か満杯のときにだけなくなる。
++   entry .gradientBar   各セルをバーに沿った位置で色付けした滑らかなバー
++       塗りの色はセルごとに `Gaugeable.Palette#lengthwise` から取られるので、バーは一つの平坦な色ではなく、長さに沿ったグラデーションを持つ。
++   entry .segmentedBar   点灯した `▰` と中空の `▱` からなる二十の点。間に隙間はない
++       滑らかなバーより粗いが、一目で読めて数えられる。
++       より狭い列では、切り取られるのではなく、より少ない点が描かれる。
++   entry .pipBar   点灯した `●` と中空の `○` からなる十の点。空白で区切られる
++   entry .markerBar   `─` の軌道に沿って動く `◆` の頭。後ろには何も塗られない
++       量ではなく位置であり、前後に行き来するもののためのものである。
++   entry .percentageBar   右揃えにした数値だけ：`  7%`、`100%`
++       ほかに何も入る余地のない列のためのものであり、ほかのすべてのバーが四セル未満で縮退して行き着くデザインである。
++       望む幅は四セルである。
+
+@ 0 5 0 1015f70b81f962161d8e6eb4a88b8117
++       メーターは、上がりも下がりもする有界の尺度の上の読み取り値なので、これらのデザインは尺度を示し、読み取り値を尺度の上のどこにあるかによって `Gaugeable.Palette#severity` を通して色付けする。
++       `Tui.Meter` には既定のデザインがない。バッテリー、温度計、ブレットチャートは互いに代替できず、そのうち二つは高さすら同じではないので、常にどれかを名前でインポートする。
+
+@ 0 12 0 14995d0591d7af1312af7067f6c3d372
++   entry .checklistProcession   ステップごとに一行。状態に応じて `✓ ✗ ! ‑ ·` で印を付け、実行中のステップのマーカーは回転する
++       最小で三セル、高さは列と同じである。80 ms の周期で、実行中のステップの点字のマーカー（ASCII では `-\|/`）を動かす。
++       成功したステップと飛ばされたステップは、パレットの `muted` に薄められる。
++   entry .breadcrumbProcession   ステップ名を `›` でつないで一行に並べる。保留中のステップはトラックの色に薄められる
++   entry .beadProcession   ステップごとに一つの玉（保留中は `○`、実行中は `◐`、完了は `●`）を `━` でつないだ鎖
++       `n` 個のステップに対して `2n - 1` セルに固定される。80 ms で動く。
++   entry .numberedProcession   `[2/3] compile`：開始したステップの数と、実行中のステップの名前
++   entry .ribbonProcession   ステップごとに一つの色付きセグメントからなる、powerline 風のリボン
++       背景は `Gaugeable.Palette#steps` から来る。
++       パッチを当てたフォントがなければ豆腐として描画され、それがインストールされているかをどの `Termcap` も言えないので、オプトインであり、決して既定にはならない。
+
+@ 0 7 0 1fab4b7872790b1d052706d47dbe2de4
++       ゲージをどの色で描くかは、どのデザインを使うかとはまったく別の軸である。
++       だからどちらを替えるのも import 一つで済み、どちらも他方を乱さない。
++       import がなければ、`Gaugeable.Palette.adaptive` が端末の報告する色深度から `monochromeGaugePalette`、`ansiSixteenGaugePalette`、`slateGaugePalette` のいずれかを選ぶ。
++       一つを名指しすることは、自分の端末が何をするか分かっていると表明することである。
++       メンバーに `GaugePalette` という接尾辞が付くのは、このブロックがアンブレラで `iridescence` の `palettes` ブロックと併合されるため、`soundness` 全体で名前がすべて異なっていなければならないからである。
+
+% 1 1 0 19eb51492073551407c184c9a3211769

@@ -1,0 +1,7 @@
+jiku 2 language
+
+@ 0 3 0 0616e82e328e64de1065c7d85dce5c89
++     detail
++         Découpe le texte selon le `path.separator` de la plateforme (ce qui nécessite un `System`,
++         et lève `System.Property.Error` s'il n'est pas défini). Un élément se terminant par `/` est un
++         `Directory`, un élément correspondant à `*.jar` un `Jar`, et tout le reste un `Directory`.

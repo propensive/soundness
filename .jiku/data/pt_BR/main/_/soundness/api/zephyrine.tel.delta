@@ -80,8 +80,88 @@ jiku 2 language
 +       depois o payload de um quadro WebSocket, chegando um byte por chunk). Se o stream
 +       terminar antes, produz `otherwise`.
 
+@ 0 8 0 162fcfb93c2390fe023e9f0faec6a98a
++       `Json is Positionable by JsonPointer to Json.Ast.Position`, por exemplo: `Operand` é o
++       tipo de caminho, e `Result`, o `Parse.Format.Position` concreto. As extensões uniformes `locate`
++       e `locateKey` despacham por meio dele, de modo que todo formato capaz de acompanhar
++       posições expõe a consulta de posições da mesma forma. Um valor analisado sem
++       `parsing.trackPositions` no escopo não carrega posições, e toda consulta resulta em `Unset`.
++   entry #Result   o tipo de posição em que o formato se resolve, um `Parse.Format.Position`
++   entry #locate   a posição do nó que um caminho endereça, ou `Unset`
++   entry #locateKey   a posição da chave correspondente ao segmento final do caminho, ou `Unset`
+
+@ 0 1 0 0e315ac86f4f7fe81c7d349422349973
++   entry .Format   o nome de um formato analisado e os tipos de posição e de problema que seus erros de análise carregam
+
+% 1 1 0 12fcfec835a9df48119f54c056c89ec6
+
+@ 0 3 0 1e492b79e9131cc817c41ca34a61f406
++         Cada objeto de formato (o `Json` de jacinta, o `Tel` de stratiform, …) é um `Parse.Format`, que
++         nomeia seus tipos `Position` (onde no código-fonte) e `Issue` (o que estava errado), para
++         que `Parse.Error` possa relatar `the JSON was not valid at line 3, column 7 because …` de
++         maneira uniforme.
+
+% 0 1 0 052eb116e7e9eb700bee67bba0d6c0fa
+
+@ 0 1 0 1ecaf006a4218fc517c4095324bc80f8
++     entry .Position   onde no código-fonte um erro foi encontrado
+
+% 1 1 0 1a010fafe5a79f5c1b6b46211d5e93da
+
+@ 0 12 0 0cf82bf3318e96ba14d080ffd2dab285
++           `describe` renderiza a posição; `offset` e `length`, ambos `Unset` por padrão, dão um
++           intervalo de caracteres; e `span` é o `Span` uniforme que a API pública de erros expõe,
++           construído a partir do deslocamento e do comprimento, a menos que um implementador que
++           acompanha linhas o sobrescreva.
++       entry #describe   a posição, renderizada como texto
++       entry #offset   o deslocamento em caracteres, se conhecido
++       entry #length   o comprimento do intervalo afetado, se conhecido
++       entry #span   a posição como um `Span`
++     entry .Issue   o que estava errado com a entrada
++       entry #describe   o problema, como uma mensagem
++     entry #name   o nome do formato, como aparece em uma mensagem de erro
++     entry #Position   o tipo de posição do formato
++     entry #Issue   o tipo de problema do formato
+
+@ 0 6 0 099f2f441b95c53308cacadbfb55fed9
++       O nome descreve o estado dos dados, e não quem lança o erro: o pull de um `Stream.Source` e os
++       `Streamable`, `Writable` e `Sink` de turbulence o relatam, por isso ele fica junto de
++       `Stream` e `Stream.Source`. turbulence o reexporta, de modo que `Truncation` se resolve tanto
++       por `import soundness.*` quanto por `import turbulence.*`.
++   entry .Error   erro `↯/s.60.1`: _the stream was cut prematurely after `total`_
++     entry #total   quanto tinha sido entregue quando o stream foi cortado
+
 @ 0 2 0 06f69d704bd490ce1aae212cede11c00
 +       Na JVM é `java.lang.foreign.MemorySegment`. Em Scala.js e Scala Native não existe esse tipo, e
 +       ele não tem valores.
 
 @ 1 1 0 174fbd5473faad4c0e32b7421ca8e9a5
+
+@ 0 1 0 1e41e63f1f5da1b2110f380520d96945
++   entry .Source   uma origem de streams rematerializável: cada pull cria um endpoint novo e exclusivo sobre o mesmo conteúdo
+
+% 1 1 0 1f6f023275ff45b50e028f625cc7a3ae
+
+@ 0 8 0 0a5ecbddc485e548023b88ed438f314c
++         Um `Stream` é lido uma única vez; um `Stream.Source[medium]` pode ser puxado quantas
++         vezes se quiser, e cada `apply()` dá um novo stream sobre o mesmo conteúdo. É um trait, e
++         não um tipo de função, porque uma lambda não pode criar uma capability com escopo nova
++         como seu resultado, enquanto o resultado de um método é renivelado em cada ponto de
++         chamada; e, como `apply` recebe uma `Tactic[Truncation.Error]` (o pull é onde uma origem
++         cortada antes do fim é relatada), uma lambda não se converte em uma origem.
++         `Stream.Source(expression)` cria uma origem que avalia a expressão de novo a cada
++         `apply()`; dê o argumento de tipo, como `Stream.Source[Data](…)`, onde o tipo esperado
++         sozinho não o fixa. Uma classe anônima também funciona.
+
+% 2 2 0 0d1655580824a46c1748ea7e9c7633f0
+
+% 4 1 0 0b08014efb2469c808296e31217f6f63
+
+% 0 1 0 05163ffe2d75ef6516d44825e935aaec
+
+% 0 1 0 1b1d71d63ed431761c1ef04ec38c40f7
+
+% 1 1 0 0c7bb8203f27cdb71d7e34b3713428af
+
+@ 0 2 0 0901233f44361c160bcf551b7f99bd9e
++     entry #apply   um stream novo sobre o conteúdo, lançando `Truncation.Error` se ele for cortado antes do fim

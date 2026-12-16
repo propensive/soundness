@@ -1,0 +1,41 @@
+jiku 2 language
+
+@ 0 4 0 1bf108e678b89de10ffca3c11d99bf73
++       `Drive('C')`는 루트 `C:\`입니다. 플레인이 `Windows`인 serpentine `Root`이므로
++       `Drive('C') / "Windows"`는 Windows 경로이며, `Windows.eradicable`이 `C:\…`의 앞부분에서
++       디코딩하는 것이 이것입니다. 두 드라이브는 문자가 같으면 같습니다. 컴패니언은 가장 흔한 두
++       드라이브로 `Drive.C`와 `Drive.D`를 정의합니다.
+
+% 0 1 0 18c51b9aaf7727501529846b3ae6f6e0
+
+@ 0 8 0 0e152725f4e95fba1d0cf9335cb1af02
++   entry .apply   `Drive(letter)`: 그 문자의 드라이브
++   entry .unapply   드라이브와 일치하면 그 문자를 추출함
++   entry .D   `Drive('D')`로서의 드라이브 `D:\`
++   entry .submissible   `Drive`가 `/`로 만든 `Path on Windows`의 루트가 되게 함
++   entry #letter   드라이브의 문자
++   entry #Plane   드라이브가 루트가 되는 플레인: `Windows`
+
+% 0 1 0 0a08aca33d82473b0d306aecadd3786d
+
+@ 0 3 0 01343dfbe92c82c91b72379a1f67a9ce
++       `path.create[Ram](Ram.Flag.Size(n))`은 정확히 그 크기의 새 파일을 만들어 스코프 동안
++       읽기-쓰기로 매핑하고, 스코프가 실패하면 제거합니다. 빈 매핑은 쓸모가 없으므로 크기는
++       필수입니다.
+
+% 0 1 0 1c876974c2af61841657bde06dcd5443
+
+@ 0 6 0 035b9acfded0dd5213900a822a0f2fd9
++         `.openable`이 인스턴스화하는 이름 있는 클래스입니다. `Exclusive` 모드는 쓰기 가능한
++         채널(OS 배타적 잠금에 필요함)과 스코프 동안 유지되는 잠금을 뜻하며, 충돌하면
++         `Busy`와 함께 `Io.Error`가 발생합니다.
++     entry #open   스코프 동안 파일을 매핑하고 `RamHandle`과 함께 블록을 실행함
++   entry .openable   임의의 플랫폼 경로에 대한 `path.open[Ram](…)`, `Tactic[Io.Error]`가 필요함
++   entry .RamCreatable   `path.create[Ram](Ram.Flag.Size(n), flags*)`를 뒷받침하는 `Creatable` 인스턴스
+
+@ 0 6 0 0bb9632ae7ffbca01bddb3141bc0530e
++     detail
++         매핑된 파일을 만들려면 크기를 미리 알아야 하므로, `Ram.Flag.Size(n)`이 다른
++         `CreateFlag`와 함께 플래그 가운데 있어야 합니다. `galilei.jvm`에 있습니다.
++     entry .Size   `Ram.Flag.Size(bytes)`: 만들고 매핑할 파일의 크기
++       entry #bytes   바이트 단위의 크기

@@ -1,0 +1,7 @@
+jiku 2 release
+
+@ 0 1 0 06e5b614b4655d7a139c8ebe13a0b736
++           The `Parse.Format.Position` of a YAML parse, carried by every `Parse.Error` and returned
+
+@ 0 1 0 02858da451ad874c162c3b98affd0152
++           The `Parse.Format.Issue` of a YAML parse: a `Parse.Error`'s `issue` is one of these, and

@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 2 0 09088dac9c3fd45f00c99dd046a28cc0
+
+@ 0 5 0 07c7ae87ac93c56316387c61761da28d
++ `record` y `play` sirven para un uso sin límite definido, en el que el dispositivo se retiene
++ mientras el programa lo quiera. Cuando el dispositivo debe retenerse durante exactamente un
++ bloque, se *abre* en su lugar una línea, como se hace con [un fichero](filesystem.md). La línea
++ dura exactamente lo que dura el ámbito. La disposición y la configuración se dan como la forma y
++ sus indicadores, que son `Pcm.Flag.Rate`, `Pcm.Flag.Bits` y `Pcm.Flag.Chunk`:
+
+% 0 1 0 08163bb1439476fd0af9b01ba7d81097

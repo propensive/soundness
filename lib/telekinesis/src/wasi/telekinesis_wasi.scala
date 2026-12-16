@@ -77,7 +77,7 @@ package httpBackends:
       ( url:     Text,
         method:  Http.Method,
         headers: List[Http.Header],
-        body:    Spring[Data] )
+        body:    Stream.Source[Data] )
       ( using Tactic[Connect.Error] )
     :   Http.Response =
 
@@ -269,7 +269,7 @@ object WasiHttpServer:
           Localhost,
           target,
           textHeaders,
-          new Spring[Data]:
+          new Stream.Source[Data]:
             def apply()(using Tactic[Truncation.Error]): Stream[Data] over Credit =
               Stream(Iterator(content)) )
 

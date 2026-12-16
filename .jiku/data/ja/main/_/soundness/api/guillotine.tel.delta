@@ -1,0 +1,12 @@
+jiku 2 language
+
+@ 0 11 0 18ec833964d24aaf16febae730604a08
++   entry .showable   pid を `↯` とそれに続く数値として描画する
++   entry .encodable   pid をテキストに `↯1234` としてエンコードする
++   entry .inspectable   デバッグ用の表示。同じく `↯1234`
++   entry .decodable   テキスト中の十進数から pid を読む。そうでなければ `Number.Error` を発生させる
++       `t"42".as[Pid]` は `Pid(42L)` である。テキストは `Long` としてパースされ、不正な値は `Tactic[Number.Error]` を通じて `Number.Error(text, Long, Unparseable)` を発生させる。
++   entry .sshAgentPid   `Pid` として読まれる環境変数 `SSH_AGENT_PID`
++       ambience の `Environment.Variable["sshAgentPid", Pid]` であり、したがって（スコープ内に `Environment` があれば）`Environment.sshAgentPid` は実行中の SSH エージェントの pid である。変数が数値でなければ `Number.Error` を発生させる。
++       `Tactic[Number.Error]` を必要とする。
++   entry .Error   与えられた pid のプロセスが実行中でないときに発生する

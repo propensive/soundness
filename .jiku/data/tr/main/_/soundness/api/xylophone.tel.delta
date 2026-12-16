@@ -1,0 +1,24 @@
+jiku 2 language
+
+@ 0 8 0 0e994b42f446c46f1a8068b93e9c5420
++         `Span`'i konum kipinde olan bir `Parse.Format.Position` — bir XPath'in satırları olmadığından
++         ifade içinde bir karakter indeksi — ve sıfır uzunlukludur, çünkü ayrıştırıcı bir hatayı
++         bir aralık üzerinde değil bir noktada saptar. `xp"…"` interpolatörü onu kaynak dosyada
++         bir imlece geri eşler.
++     entry .at   bir karakter konumundaki nokta, sıfır uzunluklu bir aralık olarak
++     entry #span   aralık; konum kipinde ve sıfır uzunlukta
++     entry #describe   konum metin olarak: `character 7` ya da `an unknown position`
++   entry .Axis   on üç XPath 1.0 ekseni, her biri anahtar sözcüğüyle
+
+@ 0 11 0 185747d842867e6c1c3aa34f2306a0c6
++         `UnexpectedCharacter`, `UnterminatedLiteral`, `UnknownAxis` (on üç eksenden
++         biri değil), `ExpectedNodeTest`, `ExpectedExpression`, `ExpectedCloseParen`,
++         `ExpectedCloseBracket`, `UnexpectedEnd` ve `UnexpectedToken`. Her biri bir `describe`
++         iletisi olan bir `Parse.Format.Issue`'dur; konum, ayrıştırıcının onu saptadığı
++         `XPath.Position`'dır.
++     entry #describe   sorun bir ileti olarak, örneğin _the string literal is not terminated_
++   entry #expression   ifade ağacı; hiçbiri verilmediğinde boş bir mutlak yol, `/`
++   entry #scope   yolun ad testlerinin kullandığı önekleri bağlayan `Xml.Scope`
++       Varsayılanı, yalnızca ayrılmış `xml` önekini bağlayan `Xml.Scope.xml`'dir. Önekli bir ad
++       testi, öneki burada bağlıysa çözümlenmiş ada göre, aksi hâlde ham etikete göre eşleşir.
++   entry #in   öneki başka bir kapsama yeniden bağlanmış aynı yol

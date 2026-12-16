@@ -753,7 +753,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
             commitFile(t"b", t"b\n", t"second")
             val head = worktree.head()
             sh"git -C ${worktree.stem} commit --allow-empty -q -m external".exec[Exit]()
-            capture[Git.Error](worktree.reset(ResetMode.Soft, Git.Revision.head(1), head)).reason match
+            capture[Git.Error](worktree.reset(Git.Reset.Mode.Soft, Git.Revision.head(1), head)).reason match
               case Git.Error.Reason.Moved(t"HEAD", _, _) => true
               case _                                     => false
         .assert(_ == true)
@@ -931,7 +931,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
           withWorktree: worktree ?=>
             commitFile(t"a", t"a\n", t"first")
             commitFile(t"b", t"b\n", t"second")
-            worktree.reset(ResetMode.Soft, Git.Revision.head(1), worktree.head())
+            worktree.reset(Git.Reset.Mode.Soft, Git.Revision.head(1), worktree.head())
             messages.size == 1 && (worktree.stem / "b").existent()
         .assert(_ == true)
 
@@ -939,7 +939,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
           withWorktree: worktree ?=>
             commitFile(t"a", t"a\n", t"first")
             commitFile(t"b", t"b\n", t"second")
-            worktree.reset(ResetMode.Soft, Git.Revision.head(1), worktree.head())
+            worktree.reset(Git.Reset.Mode.Soft, Git.Revision.head(1), worktree.head())
             worktree.status().value.exists: e =>
               e.path == planePath(t"b") && e.index == Git.Status.Added
         .assert(_ == true)
@@ -948,7 +948,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
           withWorktree: worktree ?=>
             commitFile(t"a", t"a\n", t"first")
             commitFile(t"b", t"b\n", t"second")
-            worktree.reset(ResetMode.Mixed, Git.Revision.head(1), worktree.head())
+            worktree.reset(Git.Reset.Mode.Mixed, Git.Revision.head(1), worktree.head())
             worktree.status().value.exists: e =>
               e.path == planePath(t"b") && e.index == Git.Status.Untracked
         .assert(_ == true)
@@ -957,7 +957,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
           withWorktree: worktree ?=>
             commitFile(t"a", t"a\n", t"first")
             commitFile(t"b", t"b\n", t"second")
-            worktree.reset(ResetMode.Hard, Git.Revision.head(1), worktree.head())
+            worktree.reset(Git.Reset.Mode.Hard, Git.Revision.head(1), worktree.head())
             !(worktree.stem / "b").existent() && worktree.status().value.nil
         .assert(_ == true)
 
@@ -1108,7 +1108,7 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
           withWorktree: worktree ?=>
             commitFile(t"a", t"a\n", t"first")
             commitFile(t"b", t"b\n", t"second")
-            worktree.reset(ResetMode.Soft, Git.Revision.head(1), worktree.head())
+            worktree.reset(Git.Reset.Mode.Soft, Git.Revision.head(1), worktree.head())
             worktree.reflog().value.head.lay(false)(_.message.starts(t"reset:"))
         .assert(_ == true)
 
@@ -1192,21 +1192,21 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
         test(m"merge fast-forwards onto a branch ahead of HEAD"):
           withWorktree: worktree ?=>
             val feature = diverged()
-            val outcome = worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = FastForward.Only)
+            val outcome = worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = Git.FastForward.Only)
             (outcome == Git.Merge.Outcome.FastForwarded(feature), messages.size)
         .assert(_ == ((true, 2)))
 
-        test(m"merge with FastForward.Auto fast-forwards a clean lineage"):
+        test(m"merge with Git.FastForward.Auto fast-forwards a clean lineage"):
           withWorktree: worktree ?=>
             diverged()
             worktree.merge(Git.Branch(t"feature"), worktree.head())
             worktree.log().value.map(_.parents.size)
         .assert(_ == List(1, 0))
 
-        test(m"merge with FastForward.Never creates a merge commit"):
+        test(m"merge with Git.FastForward.Never creates a merge commit"):
           withWorktree: worktree ?=>
             diverged()
-            val outcome = worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = FastForward.Never, message = t"merge")
+            val outcome = worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = Git.FastForward.Never, message = t"merge")
             (worktree.log().value.head.lay(0)(_.parents.size), outcome.isInstanceOf[Git.Merge.Outcome.Merged])
         .assert(_ == ((2, true)))
 
@@ -1217,11 +1217,11 @@ object Tests extends Suite("git", m"Octogenarian Tests"):
             worktree.merge(Git.Branch(t"feature"), worktree.head())
         .assert(_ == Git.Merge.Outcome.UpToDate)
 
-        test(m"merge with FastForward.Only refuses a non-fast-forward"):
+        test(m"merge with Git.FastForward.Only refuses a non-fast-forward"):
           withWorktree: worktree ?=>
             diverged()
             commitFile(t"c", t"c\n", t"main work")
-            capture[Git.Error](worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = FastForward.Only)).reason
+            capture[Git.Error](worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = Git.FastForward.Only)).reason
         .assert(_ == Git.Error.Reason.NotFastForward)
 
         test(m"a conflicting merge stops, naming the conflicting path"):

@@ -1,0 +1,20 @@
+jiku 2 language
+
+% 0 1 0 1fdde057707a701f1a69c696223938bc
+
+@ 0 8 0 12c7e42c1fee7f6d022bf1e97641d036
++ column  Атрибут
++ column  Значения
++ column  Задаётся с помощью
++ row  насыщенность  1–1000, шкала, общая для CSS и OpenType, от `Face.Weight.Thin` до `Face.Weight.Black`  `thin` … `black`, `weighing(weight)`
++ row  наклон  `Upright`, `Italic` или `Oblique` под углом  `upright`, `italic`, `oblique(angle)`, `slanted(slant)`
++ row  ширина  процент от нормальной ширины  `condensed`, `expanded`, `stretched(stretch)`
++ row  вариация  положение на оси вариативного шрифта  `varying(axis, value)`
++ row  функции  функции раскладки OpenType, включённые или выключенные  `enabling`, `disabling`, `featuring`
+
+@ 0 5 0 03ff42507a1edf1915b167a158367fb0
++ Зарегистрированные оси насыщенности, ширины и курсива вариативного шрифта задаются через первые
++ три атрибута, так что статический и вариативный шрифты запрашиваются одинаково. `Face.Variation`
++ предназначена для оптического размера и собственных осей шрифта. Функции называются своими
++ тегами OpenType. Стилистические наборы, `Face.Feature.stylisticSet(n)`, и варианты символов,
++ `Face.Feature.characterVariant(n)`, нумеруются:

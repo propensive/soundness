@@ -269,7 +269,7 @@ object internal:
         val result: Option[result] = boundary[Option[result]]: label ?=>
           $ {
               val tactics: List[Term] = within("track".tt, track).toList.map: _ =>
-                '{TrackTactic(label, $track.initial, foci)(using $diagnostics)}.untyped
+                '{Tactic.Track(label, $track.initial, foci)(using $diagnostics)}.untyped
 
               val value = applyTactics[context, result]('{$lambda(using foci)}.term, tactics)
               '{Some($value)}
@@ -302,7 +302,7 @@ object internal:
         boundary[Any]: label ?=>
           $ {
               val tactics: List[Term] = within("validate".tt, validate).toList.map: _ =>
-                '{TrackTactic(label, $validate.initial, foci)(using $diagnostics)}.untyped
+                '{Tactic.Track(label, $validate.initial, foci)(using $diagnostics)}.untyped
 
               applyTactics[context, Any]('{$lambda(using foci)}.term, tactics)
             }

@@ -1,0 +1,70 @@
+jiku 2 language
+
+@ 0 3 0 175beaaf7d90bd4f10e67db034085ced
++     温度は任意のゼロから測られる唯一の量なので、独自の不透明型 `Temperature` を持つ。
++     温度は温度スケール（`Celsius(30)`、`Fahrenheit(86)`、`Kelvin(303.15)`）の上で作られ、`temperatureScales` からインポートされた `Temperature.Scale` の given の温度スケールで表示される。
+
+@ 0 7 0 053747106aa556a9113765f69ba1eab1
++       温度は任意のゼロから測られるので、30 度に 30 度を足しても何かの 60 度にはならない。
++       温度は*オフセット*量であり、`Temperature`（ケルビン単位の `Double` である不透明型 `quantitative.internal.Temperature`）は、温度の*差*を測る `Quantity[Kelvins[1]]` とこれを区別する。
++       温度は温度スケールの上で、`Celsius(30)`、`Fahrenheit(86)`、`Kelvin(303.15)`（最後のものは、その `apply` がアンブレラにないため `import quantitative.*` が必要である）、または `Temperature(303.15)` として作られ、`temperatureScales` からインポートされた `Temperature.Scale` の温度スケールで表示される。
+
+% 0 1 0 1386f4062c54a3f81eefa906ccc18d73
+
+@ 0 1 0 05c7c83bb64334be053095daa1c8e5cf
++   entry .Scale   `Temperature` を読む温度スケール。その接尾辞と読み
+
+% 1 1 0 07824c018deb17870cf18938c6976b7a
+
+@ 0 6 0 10723240ad5d6fd11121b2086dc62355
++         四つの温度スケール（`Celsius`、`Fahrenheit`、`Rankine`、そして `temperatureScales` で与えられるケルビンの温度スケール）が実装するトレイトであり、`Temperature.showable` がスコープに必要とする given である。
++         `suffix` は読みの後に書かれる（`°C`）。
++         `reading(temperature)` は、温度の*この温度スケールでの*読みである（`Celsius.reading(Celsius(30))` は 30.0）。
++         `unapply` によって温度スケールを抽出子として `case Celsius(reading) =>` のように使える。
++         各温度スケールのオブジェクトは、その温度スケールでの読みから `Temperature` を作る `apply` も持つ。
+
+% 0 1 0 0736f6e964903a081bacff06e9528bfe
+
+@ 0 3 0 17e4079a3c4f49d610dfb1bd4a176cd5
++     entry #suffix   読みの後に書かれるテキスト。`K`、`°C`、`°F`、`°R`
++     entry #reading   この温度スケールでの温度の読み。`Double` として返す
++     entry #unapply   この温度スケールでの読みを取り出す。`case Celsius(degrees) =>`
+
+@ 0 6 0 018a20cee47043801730090664b42ea3
++       記号は `°R`。1 ケルビンは 1.8 ランキン度である（`.ratio`）。
++       ケルビンと同様に絶対零度から測られるので、`Quantity[Rankines[1]]` は温度差であると同時に、`Temperature` に足し引きできる量でもある。
++       対応する `Temperature.Scale` は `Rankine` である。
++   entry .designation   記号 `°R`
++   entry .ratio   `Ratio[Rankines[1] & Kelvins[-1], 1.8]`。1 ケルビンは 1.8 ランキン度
+
+@ 0 4 0 17463164a9de7397116c738db9155252
++       `Temperature.showable` はスコープにある `Temperature.Scale` で温度を描画し、その選択が暗黙に行われることはない。
++       `import soundness.*` はこれらのどれも持ち込まないので、一つを名前でインポートする。
++       同じ温度でも、手で変換を書くことなく、それぞれのもとで異なる読みになる。
+
+@ 0 26 0 17bcee71dd05fc170b251743f8cc47aa
++         不透明型 `Temperature` のコンパニオンであり、型とともに `quantitative` パッケージへエクスポートされる。
++     entry .apply   `Temperature(kelvins)`。ケルビンでの読みから温度を作る
++     entry .showable   温度をスコープ内の `Temperature.Scale` で描画する。`30.0 °C` など
++         `Temperature.Scale` の given（`temperatureScales` の一つ）と `Decimalizer` が必要である。
++         その温度スケールでの読みを書き、その後に接尾辞を付ける。
++     entry .zeroic   `zero[Temperature]`。絶対零度
++     entry .addable   `temperature + kelvins`。温度を `Quantity[Kelvins[1]]` だけ上げる
++     entry .addable2   `temperature + rankines`。温度を `Quantity[Rankines[1]]` だけ上げる
++     entry .subtractable   `temperature - kelvins`。温度を `Quantity[Kelvins[1]]` だけ下げる
++     entry .subtractable2   `temperature - rankines`。温度を `Quantity[Rankines[1]]` だけ下げる
++     entry .subtractable3   `temperature - temperature`。差であり、`Quantity[Kelvins[1]]` になる
++   entry .kelvin   温度のケルビンでの読み
++       `Celsius(30).kelvin` は 303.15 であり、格納されている値そのものである。
++   entry .celsius   温度のセルシウス度での読み。ケルビンから 273.15 を引いたもの
++   entry .fahrenheit   温度のファーレンハイト度での読み
++   entry .rankine   温度のランキン度での読み。ケルビンに 5 分の 9 を掛けたもの
++   entry .underlying   量が包む `Double`。メソッドとして
++       `quantity.underlying` は単位を忘れた裸の数であり、マクロが算術を組み立てるのに使う。
++       `value` はそのインライン版である。
++   entry .value   量が包む `Double`。インライン
++       `(5*Metre).value` は単位のない 5.0 である。
++       数を取り出す唯一の方法である。
++       インラインなので、コストはかからない。
++   entry .amount   `quantity.amount[name]`。量の測度の物理的な名前を返すマクロ
++       `Amount[units]` と同じで、`Amount` の given から得た名前か、コンパイルエラー _the name of this amount is not known_ になる。

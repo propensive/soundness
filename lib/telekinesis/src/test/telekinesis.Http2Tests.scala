@@ -52,52 +52,52 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
     suite(m"Huffman (RFC 7541 Appendix C)"):
       // C.4.1: "www.example.com" → Huffman
       test(m"encode www.example.com"):
-        hex(Huffman.encode(ascii(t"www.example.com")))
+        hex(Hpack.Huffman.encode(ascii(t"www.example.com")))
       . assert(_ == t"f1e3c2e5f23a6ba0ab90f4ff")
 
       test(m"decode www.example.com"):
-        Huffman.decode(bytes(t"f1e3c2e5f23a6ba0ab90f4ff")).to[List]
+        Hpack.Huffman.decode(bytes(t"f1e3c2e5f23a6ba0ab90f4ff")).to[List]
       . assert(_ == ascii(t"www.example.com").to[List])
 
       // C.4.2: "no-cache"
       test(m"encode no-cache"):
-        hex(Huffman.encode(ascii(t"no-cache")))
+        hex(Hpack.Huffman.encode(ascii(t"no-cache")))
       . assert(_ == t"a8eb10649cbf")
 
       test(m"decode no-cache"):
-        Huffman.decode(bytes(t"a8eb10649cbf")).to[List]
+        Hpack.Huffman.decode(bytes(t"a8eb10649cbf")).to[List]
       . assert(_ == ascii(t"no-cache").to[List])
 
       // C.4.3: "custom-key" and "custom-value"
       test(m"encode custom-key"):
-        hex(Huffman.encode(ascii(t"custom-key")))
+        hex(Hpack.Huffman.encode(ascii(t"custom-key")))
       . assert(_ == t"25a849e95ba97d7f")
 
       test(m"encode custom-value"):
-        hex(Huffman.encode(ascii(t"custom-value")))
+        hex(Hpack.Huffman.encode(ascii(t"custom-value")))
       . assert(_ == t"25a849e95bb8e8b4bf")
 
       // C.6.1: "302" status, "private", a date, and a URL — exercises digits + EOS pad
       test(m"encode 302"):
-        hex(Huffman.encode(ascii(t"302")))
+        hex(Hpack.Huffman.encode(ascii(t"302")))
       . assert(_ == t"6402")
 
       test(m"encode private"):
-        hex(Huffman.encode(ascii(t"private")))
+        hex(Hpack.Huffman.encode(ascii(t"private")))
       . assert(_ == t"aec3771a4b")
 
       test(m"decode private"):
-        Huffman.decode(bytes(t"aec3771a4b")).to[List]
+        Hpack.Huffman.decode(bytes(t"aec3771a4b")).to[List]
       . assert(_ == ascii(t"private").to[List])
 
       test(m"round-trip a long date string"):
         val date = ascii(t"Mon, 21 Oct 2013 20:13:21 GMT")
-        Huffman.decode(Huffman.encode(date)).to[List] == date.to[List]
+        Hpack.Huffman.decode(Hpack.Huffman.encode(date)).to[List] == date.to[List]
       . assert(_ == true)
 
       test(m"round-trip all 256 byte values"):
         val every = Array.from((0 until 256).map(_.toByte))
-        Huffman.decode(Huffman.encode(every)).to[List] == every.to[List]
+        Hpack.Huffman.decode(Hpack.Huffman.encode(every)).to[List] == every.to[List]
       . assert(_ == true)
 
     suite(m"HPACK decode (RFC 7541 Appendix C.3 — without Huffman)"):
@@ -252,7 +252,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
             case _ =>
               skipped = 24
 
-          val reader = FrameReader(source)
+          val reader = Http2.FrameReader(source)
           val hpack = Hpack()
           var continue = true
 
@@ -282,7 +282,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
 
           val request = Http.Request(Http.Post, 2.0, unsafely(t"unix".as[Host]),
               t"/echo.Service/Call", Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Stream(ascii(t"ping")))
 
@@ -317,7 +317,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
 
           val request = Http.Request(Http.Get, 2.0, unsafely(t"unix".as[Host]),
               t"/echo.Service/Call", Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Iterator.empty[Data].stream)
 
@@ -342,7 +342,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
               server0.accepted.stream.records.each: stream =>
                 unsafely:
                   val entries = stream.headers.await()
-                  val empty: Spring[Data] = new Spring[Data]:
+                  val empty: Stream.Source[Data] = new Stream.Source[Data]:
                     def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                       Http.emptyBody()
 
@@ -362,7 +362,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           serverStarted.await()
 
           val request = Http.Request(Http.Get, 2.0, unsafely(t"unix".as[Host]), t"/hello", Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody())
 
@@ -402,7 +402,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           serverStarted.await()
 
           val request = Http.Request(Http.Post, 2.0, unsafely(t"unix".as[Host]), t"/call", Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Stream(ascii(t"ping")))
 
@@ -478,7 +478,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           serverStarted.await()
 
           val request = Http.Request(Http.Get, 2.0, unsafely(t"unix".as[Host]), t"/big", Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody())
 
@@ -524,7 +524,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           serverStarted.await()
 
           val request = Http.Request(Http.Get, 2.0, unsafely(t"unix".as[Host]), t"/slow", Nil,
-              new Spring[Data]:
+              new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                   Http.emptyBody())
 
@@ -579,7 +579,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
                 case _ =>
                   skipped = 24
 
-              val reader = FrameReader(source)
+              val reader = Http2.FrameReader(source)
               var continue = true
 
               while continue do (reader.next(): @unchecked) match
@@ -599,7 +599,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
 
           val request = Http.Request(Http.Post, 2.0, unsafely(t"unix".as[Host]), t"/upload",
               Nil,
-                new Spring[Data]:
+                new Stream.Source[Data]:
                   def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                     Stream(payload))
 
@@ -667,7 +667,7 @@ object Http2Tests extends Suite("http2", m"Telekinesis HTTP/2 Tests"):
           endpoint.session: connection ?=>
             val request = Http.Request(Http.Post, 2.0, unsafely(t"unix".as[Host]),
                 t"/echo.Service/Call", Nil,
-                new Spring[Data]:
+                new Stream.Source[Data]:
                   def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
                     Stream(ascii(t"ping")))
 

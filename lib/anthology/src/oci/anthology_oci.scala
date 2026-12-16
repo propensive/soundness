@@ -52,7 +52,7 @@ import turbulence.*
 import vacuous.*
 import xenophile.*
 import zephyrine.*
-import anthology.Toolchain.Tool
+import anthology.Toolchain.{Edge, Tool}
 import systems.javaBaseSystem
 
 object ociOptions:
@@ -97,7 +97,7 @@ object ociEdges:
         entryPoints: List[EntryPoint],
         out:         Path on Local )
       ( using Monitor, System, WorkingDirectory )
-      ( using Tactic[Link.Error], LinkEvent is Loggable )
+      ( using Tactic[Link.Error], Link.Event is Loggable )
     :   Deliverable =
 
       val component = input.product(OciImage)
@@ -109,7 +109,7 @@ object ociEdges:
       world:     Wasi.World,
       component: Path on Local,
       out:       Path on Local )
-  :   Path on Local logs LinkEvent raises Link.Error =
+  :   Path on Local logs Link.Event raises Link.Error =
 
     val (imports, exports) = interfaces(world)
 
@@ -147,7 +147,7 @@ object ociEdges:
   private def interfaces(world: Wasi.World): (List[Text], List[Text]) =
     val files = jnf.Paths.get(world.directory.encode.s).nn.toFile.nn.listFiles.nn
 
-    def search(index: Int): Optional[WitDialect.World] =
+    def search(index: Int): Optional[Wit.Dialect.World] =
       if index >= files.length then Unset else
         val file = files(index).nn
 
@@ -155,6 +155,6 @@ object ociEdges:
           val text = String(jnf.Files.readAllBytes(file.toPath.nn).nn, "UTF-8").tt
 
           // A file that does not parse, like one without the world, contributes nothing.
-          safely(WitDialect.worlds(text).at(world.world)).or(search(index + 1))
+          safely(Wit.Dialect.worlds(text).at(world.world)).or(search(index + 1))
 
     search(0).lay((Nil, Nil)): found => (found.imports, found.exports)

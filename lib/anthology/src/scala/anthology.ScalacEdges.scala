@@ -44,12 +44,12 @@ import parasite.*
 import prepositional.*
 import serpentine.*
 
-import anthology.Toolchain.{Tool, Universe}
+import anthology.Toolchain.{Edge, Tool, Universe}
 import errorDiagnostics.emptyDiagnostics
 import probates.cancelProbate
 
-// The Scala compile edges of a toolchain: `Language.Scala` to each universe the compiler can
-// emit. Each edge carries the `Scalac` it drives — options and all — so the compiler's own
+// The Scala compile edges of a toolchain: `ProgrammingLanguage.Scala` to each universe the compiler
+// can emit. Each edge carries the `Scalac` it drives — options and all — so the compiler's own
 // configuration stays where the caller wrote it, and the edge's settings are empty.
 object scalacEdges:
   def classfile[version <: Scalac.Versions](scalac: Scalac[version, ?]): Edge =
@@ -68,7 +68,7 @@ object scalacEdges:
     ( using Universe.Emission[universe] )
   :   Edge =
 
-    Edge(Language.Scala, universe, ScalacTool(scalac.targeting[universe], universe))
+    Edge(ProgrammingLanguage.Scala, universe, ScalacTool(scalac.targeting[universe], universe))
 
   private case class ScalacTool[version <: Scalac.Versions, universe <: Universe]
     ( scalac: Scalac[version, universe], universe: universe )
@@ -85,7 +85,7 @@ object scalacEdges:
         entryPoints: List[EntryPoint],
         out:         Path on Local )
       ( using Monitor, System, WorkingDirectory )
-      ( using tactic: Tactic[Link.Error], linkEvents: (LinkEvent is Loggable)^ )
+      ( using tactic: Tactic[Link.Error], linkEvents: (Link.Event is Loggable)^ )
     :   Deliverable =
 
       val (sources, classpath) = input.sources(universe)

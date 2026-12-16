@@ -36,7 +36,7 @@ import anticipation.*
 import contingency.*
 import distillate.*
 import fulminate.*
-import gastronomy.{Permit, ProcessingPermit}
+import gastronomy.Permit
 import prepositional.*
 import vacuous.*
 
@@ -93,8 +93,8 @@ extension (consume stream: (zephyrine.Stream[Data] over zephyrine.Credit)^)
             algorithm:  cipher & Encryption,
             buffering:  zephyrine.Buffering,
             tactic:     Tactic[Crypto.Error],
-            erased weakness: ProcessingPermit[Weakness[cipher]],
-            erased authentication: ProcessingPermit[Authentication[cipher]] )
+            erased weakness: Permit.Processing[Weakness[cipher]],
+            erased authentication: Permit.Processing[Authentication[cipher]] )
   :   (zephyrine.Stream[Data] over zephyrine.Credit)^ =
 
     algorithm.decrypt(stream, decryptor.bytes)
@@ -103,8 +103,8 @@ extension (data: Data)
   def decrypt[decodable: Decodable in Data, cipher <: Cipher]
     ( using decryptor: Decryptor[cipher],
             algorithm: cipher & Encryption,
-            erased weakness: ProcessingPermit[Weakness[cipher]],
-            erased authentication: ProcessingPermit[Authentication[cipher]] )
+            erased weakness: Permit.Processing[Weakness[cipher]],
+            erased authentication: Permit.Processing[Authentication[cipher]] )
   :   decodable raises Crypto.Error =
 
     def detail(error: Throwable): Optional[Text] = error.getMessage match

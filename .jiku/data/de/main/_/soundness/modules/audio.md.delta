@@ -1,0 +1,12 @@
+jiku 2 language
+
+% 0 2 0 09088dac9c3fd45f00c99dd046a28cc0
+
+@ 0 5 0 07c7ae87ac93c56316387c61761da28d
++ `record` und `play` eignen sich für eine offene Nutzung, bei der das Gerät so lange gehalten
++ wird, wie das Programm es will. Wo das Gerät genau für einen Block gehalten werden soll, wird
++ stattdessen eine Leitung *geöffnet*, wie [eine Datei](filesystem.md). Die Leitung besteht genau
++ so lange wie der Geltungsbereich. Anordnung und Konfiguration werden als die Form und ihre Flags
++ angegeben, nämlich `Pcm.Flag.Rate`, `Pcm.Flag.Bits` und `Pcm.Flag.Chunk`:
+
+% 0 1 0 08163bb1439476fd0af9b01ba7d81097

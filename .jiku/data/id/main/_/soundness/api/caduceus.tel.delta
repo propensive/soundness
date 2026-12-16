@@ -1,0 +1,142 @@
+jiku 2 language
+
+@ 0 6 0 1f727263ac7a2bd30de4d28ed3c1b832
++     _Caduceus_ menyusun email dari bagian-bagian bertipe — body berupa teks, HTML, atau keduanya,
++     konten inline, dan lampiran — dan mengirimkannya melalui `Email.Courier`, layanan pengiriman, yang
++     merupakan nilai kontekstual. Struktur MIME mengikuti kontennya (`multipart/alternative` untuk
++     teks dengan HTML, `multipart/related` dengan konten inline, `multipart/mixed` dengan
++     lampiran), dan alamat-alamatnya adalah `EmailAddress` milik urticose, yang diperiksa saat kode
++     dikompilasi ketika ditulis sebagai literal `email"…"`.
+
+@ 0 3 0 186bfbe6be58ac6e0f7852b7a656b2fd
++     Apa pun yang `Sendable` — `Text`, dokumen dengan tipe media seperti halaman HTML, atau `Email`
++     yang telah disusun — dikirim dengan `send`, yang menerima subjek dan penerima serta memerlukan
++     `Email.Courier` dan `Email.Sender` dalam cakupan:
+
+% 8 1 0 030073d4295c9f2806b1cd35e84011b0
+
+% 0 1 0 0a542794ff250848142365e4974178f7
+
+@ 0 4 0 0491553493881d961fecd3367ab9df8c
++     Pustaka ini memiliki satu source set, `caduceus.core`: `Email`, `Email.Envelope`, `Email.Sender`,
++     `Email.Courier`, typeclass `Sendable` dan `Attachable`, serta ekstensi `send`, semuanya diekspor
++     ke payung `soundness`. Pustaka ini tidak menyediakan kurir: sebuah program memasoknya,
++     sebagai given, untuk layanan pengiriman yang dipakainya.
+
+% 0 1 0 182be68f26ddaae91c6ae484b105b606
+
+@ 0 5 0 0f37065faf5f17ed0d5bf5198f08fe5e
++ entry .send   mengirim nilai `Sendable` apa pun sebagai email, dengan subjek dan penerima, melalui `Email.Courier` dalam cakupan
++     `value.send(subject, to, cc, bcc, replyTo)` mengubah nilai itu menjadi `Email` dengan
++     `Sendable`-nya, membangun `Email.Envelope` dari `Email.Sender` dalam cakupan dan argumen-argumennya, lalu
++     menyerahkan keduanya kepada `Email.Courier` dalam cakupan. Masing-masing dari `to`, `cc`, `bcc`, dan
++     `replyTo` menerima satu `EmailAddress` atau `List` berisi alamat-alamat itu; semuanya kecuali
++     `to` secara bawaan kosong.
+
+% 8 1 0 156787fb1ff1412b088798a606eed3ea
+
+% 0 1 0 1337494b6fe7f2a91187dfdacb518c6a
+
+@ 0 2 0 159d9c5d1f7525f119edddd9a8ee0534
++     Tipe hasilnya adalah `Result` milik kurir, dan melaporkan kegagalan adalah urusan kurir:
++     kurir yang tidak dapat mengirimkan email boleh memunculkan `Email.Courier.Error`.
+
+@ 0 5 0 173c7a96e3d2ceb70afbcb9e52cd38e1
++       `Email` adalah map berisi header tambahan dan sebuah `Email.Message`, yang menyarangkan
++       `Email.Content` (sebuah `Email.Body` dan `Email.Inline` apa pun) di dalam list lampiran,
++       masing-masing berupa `Asset`. Setiap lapisan melaporkan tipe konten MIME-nya sendiri, yang
++       diturunkan dari apa yang dimuatnya. Email bersifat `Documentary` dengan `Email.Envelope` sebagai
++       metadatanya, sehingga kurir menerima `Document[Email]`.
+
+% 0 1 0 04e5f5a4860a091c10df6e4641b7055b
+
+@ 0 18 0 119158200ee8cc2710f282c8859da959
++     entry #body   body teks atau HTML
++     entry #inlines   bagian-bagian inline yang dirujuk oleh body
++     entry #contentType   `multipart/related` jika ada bagian inline, dan selain itu tipe milik body
++   entry .Message   konten email beserta lampirannya
++     entry #content   body dan bagian-bagian inline-nya
++     entry #attachments   berkas-berkas yang dilampirkan, secara berurutan
++     entry #contentType   `multipart/mixed` jika ada lampiran, dan selain itu tipe milik konten
++   entry #headers   header tambahan, berdasarkan nama
++   entry #message   body, konten inline, dan lampiran
++   entry #Self   tipe dokumenter, yaitu `Email` itu sendiri
++   entry #Metadata   metadata dokumen email: sebuah `Email.Envelope`
++   entry #html   versi HTML dari body, atau `Unset` jika tidak ada
++   entry #text   versi teks dari body, atau `Unset` jika tidak ada
++   entry #inlines   bagian-bagian inline dari konten
++   entry #attachments   berkas-berkas yang dilampirkan, dalam urutan saat dilampirkan
++   entry #attach   email dengan satu lampiran ditambahkan di akhir
++       Menerima nilai `Attachable` apa pun: sebuah `Asset`, atau apa pun yang memiliki nama, tipe
++       media, dan stream byte. Email bersifat imutabel, sehingga `attach` mengembalikan email
++       baru.
+
+@ 0 1 0 1363c756358eb6401649ab0fe85678a0
++   entry .Courier   layanan pengiriman email, yang dipilih sebagai nilai kontekstual
+
+% 1 1 0 0592da70460a6ea40ef304542349d156
+
+@ 0 3 0 0119c23e2cf4c53c01c3d62cf5211f85
++         Sebuah `Email.Courier` mengirimkan `Document[Email]` — email beserta `Email.Envelope`-nya — dan
++         mengembalikan `Result` pilihannya sendiri. Tidak ada yang disediakan; sebuah layanan
++         pengiriman dipasang dengan mengimplementasikan satu metode ini:
+
+% 2 2 0 177ae985143eaced09c361d80643505f
+
+@ 0 1 0 1ab775028c7114f305edbd4cd41304dd
++         class DryRunCourier() extends Courier:
+
+% 0 1 0 0618dc16b05a84421b6d0431ac16a111
+
+% 0 1 0 11551d8e5bc712291ae73c1dbc04effa
+
+% 0 1 0 1bb760f431a02a36121a455e89612c32
+
+% 1 1 0 0c23a731d44f230e1c3d5a7613e2d697
+
+@ 0 3 0 18e4b375e996835814ab54e5bd400e14
++         Sebuah kurir adalah kapabilitas: kurir dibangun dari kapabilitas-kapabilitas lain (klien
++         HTTP, sebuah `Tactic`) dan menyimpannya.
++     entry .Error   dimunculkan ketika sebuah kurir tidak dapat mengirimkan email
+
+% 0 1 0 0f0c06beeb68e4ca19dd934fb64b22c4
+
+@ 0 7 0 1e3dcfe4f111f4e20a0f23eb62780f80
++           Galat `↯/s.107.1`: _unable to send email from `from` to `to` with subject `subject`_.
++           Memunculkannya adalah urusan kurir, untuk kegagalan koneksi ke layanannya atau respons
++           yang tidak dapat dibacanya. Galat ini menyebutkan satu penerima, misalnya yang pertama
++           dari `to` dalam amplop.
++       entry #from   alamat pengirim
++       entry #to   alamat penerima utama pertama
++       entry #subject   subjek email
++     entry #send   mengirimkan email beserta amplopnya, dan mengembalikan `Result` milik kurir
+
+@ 0 1 0 19f34625fb332d4f144f2205951b5731
++   entry .Envelope   dari siapa dan kepada siapa sebuah email, serta subjeknya: apa yang dibutuhkan kurir selain pesannya
+
+% 1 1 0 0160ac0271d5034803f9aa0bcbc9843a
+
+@ 0 12 0 13d9bfceb6d0e657075af26c538b6401
++         Metadata dari `Document[Email]`: pengirim, penerima `to`, `cc`, `bcc`, dan `replyTo`, serta
++         subjek. `send` membangunnya dari argumen-argumennya dan `Email.Sender` dalam cakupan; `Email.Courier`
++         membacanya dari `metadata` dokumen.
++     entry .many   satu nilai atau list berisi nilai-nilai, sebagai list
++         `Email.Envelope.many(address)` adalah `List(address)`, dan `Email.Envelope.many(addresses)` adalah list
++         itu sendiri. Dengan cara inilah `send` menerima kedua bentuk untuk setiap field penerima.
++     entry #from   alamat pengirim
++     entry #to   penerima utama
++     entry #cc   penerima salinan
++     entry #bcc   penerima salinan tersembunyi, yang tidak ditampilkan kepada penerima lain
++     entry #replyTo   alamat tujuan balasan, jika bukan pengirim
++     entry #subject   baris subjek
+
+@ 0 1 0 1d74a4581100490a001487f7a66b8c2e
++   entry .Sender   alamat asal pengiriman email, sebagai nilai kontekstual
+
+% 1 1 0 0d70f3da7a9a07ae12febe3ad8292da4
+
+@ 0 4 0 0ebf9f23126ea0490c66bced6fbcc037
++         `given Email.Sender = Email.Sender(email"noreply@example.com")`: `send` mengambil alamat `from` amplop
++         dari `Email.Sender` dalam cakupan, sehingga alamat itu dipilih sekali untuk sebuah program atau
++         cakupan alih-alih diulang di setiap pengiriman.
++     entry #email   alamat pengirim

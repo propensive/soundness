@@ -525,16 +525,16 @@ extends Git.Backend:
   // A repository with no commits has no reflog, which git reports as an error.
   def reflog(gitDir: Path on Local, ref: Optional[Text])
     ( using Tactic[Git.Error] )
-  :   List[ReflogEntry] =
+  :   List[Git.Reflog.Entry] =
 
     val arguments = List(t"reflog", t"show", t"--format=%H %gd %ct %gs") + ref.let(List(_)).or(Nil)
     val outcome = run(dirArgs(gitDir) + arguments)
     if outcome.ok then collect(outcome.lines)(reflogEntry(_)) else Nil
 
-  private def reflogEntry(line: Text): Optional[ReflogEntry] = line match
+  private def reflogEntry(line: Text): Optional[Git.Reflog.Entry] = line match
 
     case r"$hash([a-f0-9]{40}) $selector(\S+) $time([0-9]+) $message(.*)" =>
-      ReflogEntry(Git.Hash.unsafe(hash), selector, safely(time.as[Long]).or(0L), message)
+      Git.Reflog.Entry(Git.Hash.unsafe(hash), selector, safely(time.as[Long]).or(0L), message)
 
     case _ =>
       Unset
@@ -737,12 +737,12 @@ extends Git.Backend:
   def writeTree(gitDir: Path on Local, worktree: Path on Local)(using Tactic[Git.Error]): Git.Hash =
     Git.Hash.unsafe(expect(run(dirArgs(gitDir, worktree) + List(t"write-tree"))).stdout.trim)
 
-  def readTree(gitDir: Path on Local, worktree: Path on Local, mode: ResetMode)
+  def readTree(gitDir: Path on Local, worktree: Path on Local, mode: Git.Reset.Mode)
     ( using Tactic[Git.Error] )
   :   Unit =
 
     mode match
-      case ResetMode.Soft => ()
+      case Git.Reset.Mode.Soft => ()
 
       case other =>
         expect(run(dirArgs(gitDir, worktree) + List(t"reset", t"-q", other.flag, t"HEAD")))
@@ -806,15 +806,15 @@ extends Git.Backend:
         abort(Git.Error(Commandline.reason(outcome.stderr), outcome.stderr.trim))
 
   def merge
-    ( gitDir: Path on Local, worktree: Path on Local, revision: Text, ff: FastForward,
+    ( gitDir: Path on Local, worktree: Path on Local, revision: Text, ff: Git.FastForward,
       message: Optional[Text], sign: Boolean )
     ( using Tactic[Git.Error] )
   :   Git.Merge.Outcome =
 
     val ffArgs = ff match
-      case FastForward.Auto  => Nil
-      case FastForward.Only  => List(t"--ff-only")
-      case FastForward.Never => List(t"--no-ff")
+      case Git.FastForward.Auto  => Nil
+      case Git.FastForward.Only  => List(t"--ff-only")
+      case Git.FastForward.Never => List(t"--no-ff")
 
     val arguments =
       List(t"merge", t"--no-edit") +

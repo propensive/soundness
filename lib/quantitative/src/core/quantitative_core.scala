@@ -36,11 +36,11 @@ import anticipation.*
 import gossamer.*
 
 package temperatureScales:
-  given kelvinScale: TemperatureScale:
+  given kelvinScale: Temperature.Scale:
     def suffix: Text = t"K"
     def apply(value: Double): Temperature = Temperature(value)
     def reading(value: Temperature): Double = value.kelvin
 
-  given celsiusScale: TemperatureScale = Celsius
-  given rankineScale: TemperatureScale = Rankine
-  given fahrenheitScale: TemperatureScale = Fahrenheit
+  given celsiusScale: Temperature.Scale = Celsius
+  given rankineScale: Temperature.Scale = Rankine
+  given fahrenheitScale: Temperature.Scale = Fahrenheit

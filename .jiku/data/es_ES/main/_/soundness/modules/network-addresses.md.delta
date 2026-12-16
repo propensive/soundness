@@ -1,0 +1,11 @@
+jiku 2 language
+
+@ 0 8 0 133f2aca1f2262791c22688842e08e04
++ row  URL  `url"…"`  `Url`, o `HttpUrl` para HTTP  `Url.Error`
++ row  nombre de host  `host"…"`  `Hostname`  `Hostname.Error`
++ row  dirección IP  `ip"…"`  `Ipv4` o `Ipv6`  `IpAddress.Error`
++ row  subred  `subnet"…"`  `Ipv4.Subnet` o `Ipv6.Subnet`  `IpAddress.Error`
++ row  dirección de correo electrónico  `email"…"`  `EmailAddress`  `EmailAddress.Error`
++ row  puerto  `tcp"…"`, `udp"…"`  `Port`  `Port.Error`
++ row  dirección MAC  `mac"…"`  `MacAddress`  `MacAddress.Error`
++ row  nombre DNS  `dns"…"`  `Dns.Name`  `Dns.Error`

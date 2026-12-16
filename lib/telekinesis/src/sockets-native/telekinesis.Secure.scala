@@ -58,7 +58,7 @@ private[telekinesis] object Secure:
       target:  Text,
       method:  Http.Method,
       headers: List[Http.Header],
-      body:    Spring[Data] )
+      body:    Stream.Source[Data] )
     ( using online: Online, options: Every[Socket.Option.Tcp], buffering: Buffering, tls: Tls )
     ( using Tactic[Connect.Error] )
   :   Http.Response =

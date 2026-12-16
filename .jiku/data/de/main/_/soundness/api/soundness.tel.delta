@@ -7,3 +7,38 @@ jiku 2 language
 +     weitergeleitet wie `List`. Ihr lazy `keep` und `skip` liegen in ihrem Begleitobjekt, und das
 +     eigene `keep` und `skip` des Umbrella sind so gestaltet, dass ein `Chain`-Empfänger sie
 +     weiterhin erreicht.
+
+@ 0 6 0 18d85e4c9a2701d01bbadc158cc24813
++ entry .dispose   `handle.dispose()`: gibt ein WIT-Ressourcen-Handle frei, in nach Wasm kompiliertem Code
++     Eine Inline-Erweiterungsmethode auf `xenophile.Wasm.Handle`, nur in der `wasm`-Komponente
++     von xenophile. Sie expandiert zu `Wasm.Invoke.dispose`, das den `[resource-drop]`-Import des
++     Component Model für die Ressource ausgibt; wie `invoke` ist sie schlicht `inline`, sodass der
++     Import an der nach Wasm gelinkten Aufrufstelle stromabwärts materialisiert wird. Ein
++     Programm sollte jedes Handle, das es erhält, freigeben, wenn es damit fertig ist,
++     typischerweise in einem `finally`.
+
+@ 0 4 0 0a3ae6cc5638d11c08f5173574663657
++ entry .supervisors   der globale Supervisor von parasite, als Given, das namentlich importiert wird
++     Ein Objekt, das `parasite.supervisors.globalSupervisor` weiterleitet, den
++     `Supervisor.Platform` als `Supervisor`-Given, für Code, der direkt einen Supervisor braucht
++     statt eines `Threading`.
+
+@ 0 7 0 0d5030394dd93d971bc69174dfedaa2a
++   entry .throwUnsafely   wirft jeden Fehler als gewöhnliche Exception, ohne dass eine Capability nötig ist
++       Ein reines `Tactic.Throw[Hazard]^{}`, das an `contingency.strategies.throwUnsafely`
++       delegiert, sodass es durch Kontravarianz jede `Tactic[error]` auf einmal erfüllt. Es ist
++       ein delegierendes Given statt eines Export-Weiterleiters: Ein Weiterleiter ist eine
++       Methode, und der Umbrella-Name eines Wert-Givens landete im Capture-Set jeder über ihn
++       herbeigerufenen `^{tactic}`-Instanz, wo eine Methode keine zulässige Capture-Referenz ist.
++       Geeignet für Skripte und die äußerste Schicht eines Programms; eine Bibliothek sollte
++       stattdessen angeben, was sie auslöst.
+
+@ 0 7 0 0e529c752dbfa2b302115fbaf9ec4254
++       Das Auswahlpaket `httpServers` des Umbrella: Welcher Server `tcp"8080".serve[Http]`
++       beantwortet, wird gewählt, indem man einen davon namentlich importiert. Alle vier werden
++       hier als handgeschriebene Weiterleiter zu `scintillate.httpServers` deklariert, weil ein
++       synthetisierter Export-Weiterleiter die Capture-annotierten verfeinerten Typen der Givens
++       verliert. Jeder ist als `scintillate.httpServers.HttpdFor[port]` für einen Port 80, 443,
++       8080 oder 8000 typisiert, erfasst die `Tactic[Httpd.Error]` und den `Monitor`, die er
++       erhält, und braucht eine `Probate`, ein `Httpd.Event is Loggable` und eine
++       `Httpd.ErrorPage` im Geltungsbereich.

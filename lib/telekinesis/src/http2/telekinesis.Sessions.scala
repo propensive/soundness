@@ -124,7 +124,7 @@ private[telekinesis] object Sessions:
         val framedRef: AnyRef = Universal.cast[AnyRef](framed)
         pending = framedRef
 
-        val spring: Spring[Data]^ = new Spring[Data]:
+        val spring: Stream.Source[Data]^ = new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ =
             Universal.cast[(Stream[Data] over Credit)^](framedRef)
 

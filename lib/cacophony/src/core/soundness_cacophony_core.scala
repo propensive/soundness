@@ -33,5 +33,5 @@
 package soundness
 
 export cacophony
-. { Audio, Audible, Wave, Aiff, Aifc, Au, Snd, ChannelLayout, Monaural, Stereo,
-    Surround, Sonation, Pcm, PcmFlag, Recording, Playback }
+. { Audio, Audible, Wave, Aiff, Aifc, Au, Snd, Monaural, Stereo,
+    Surround, Sonation, Pcm, Recording, Playback }

@@ -1,0 +1,25 @@
+jiku 2 language
+
+@ 0 8 0 0e994b42f446c46f1a8068b93e9c5420
++         Uma `Parse.Format.Position` cujo `Span` está no modo de deslocamento — um índice de caractere
++         na expressão, já que um XPath não tem linhas — e tem comprimento zero, já que o parser
++         detecta uma falha em um ponto e não ao longo de um intervalo. O interpolador `xp"…"` a
++         mapeia de volta para um circunflexo no arquivo-fonte.
++     entry .at   a posição em um deslocamento de caractere, como um trecho de comprimento zero
++     entry #span   o trecho, no modo de deslocamento e de comprimento zero
++     entry #describe   a posição como texto: `character 7`, ou `an unknown position`
++   entry .Axis   os treze eixos do XPath 1.0, cada um com a sua palavra-chave
+
+@ 0 11 0 185747d842867e6c1c3aa34f2306a0c6
++         `UnexpectedCharacter`, `UnterminatedLiteral`, `UnknownAxis` (não é um dos treze
++         eixos), `ExpectedNodeTest`, `ExpectedExpression`, `ExpectedCloseParen`,
++         `ExpectedCloseBracket`, `UnexpectedEnd` e `UnexpectedToken`. Cada um é um
++         `Parse.Format.Issue` com uma mensagem `describe`; a posição é a `XPath.Position` em que o
++         parser o detectou.
++     entry #describe   o problema como uma mensagem, como _the string literal is not terminated_
++   entry #expression   a árvore de expressão; um caminho absoluto vazio, `/`, quando nenhuma é dada
++   entry #scope   o `Xml.Scope` que vincula os prefixos que os testes de nome do caminho usam
++       O padrão é `Xml.Scope.xml`, que vincula apenas o prefixo reservado `xml`. Um teste de
++       nome com prefixo casa pelo nome resolvido quando o seu prefixo está vinculado aqui, e
++       pelo rótulo bruto caso contrário.
++   entry #in   o mesmo caminho com os seus prefixos revinculados a outro escopo

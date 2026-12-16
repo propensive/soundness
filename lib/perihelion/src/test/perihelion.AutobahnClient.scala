@@ -73,7 +73,7 @@ object AutobahnClient:
               safely(connection.channel.close(error.reason.closeCode))
 
           . protect:
-              val inbound: Spring[Data] = new Spring[Data]:
+              val inbound: Stream.Source[Data] = new Stream.Source[Data]:
                 def apply()(using Tactic[Truncation.Error])
                 :   zephyrine.Stream[Data] over zephyrine.Credit =
 

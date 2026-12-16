@@ -75,7 +75,7 @@ object SmartHttp:
       List(protocol) + userinfo.let(List(_)).or(Nil).map(basic(_)) + extra
 
     private def request
-      ( target: Text, method: Http.Method, headers: List[Http.Header], body: Spring[Data] )
+      ( target: Text, method: Http.Method, headers: List[Http.Header], body: Stream.Source[Data] )
       ( using tactic: Tactic[Git.Error] )
     :   Pktline.Reader =
 
@@ -105,7 +105,7 @@ object SmartHttp:
     // front, skipped.
     def advertise(service: Text)(using Tactic[Git.Error]): Pktline.Reader =
       val target = t"$base/info/refs?service=$service"
-      val empty: Spring[Data] = Spring[Data](Http.emptyBody())
+      val empty: Stream.Source[Data] = Stream.Source[Data](Http.emptyBody())
 
       val reader = request(target, Http.Get, headers(service, Nil), empty)
       val input = java.io.PushbackInputStream(reader.underlying, 65540)
@@ -129,7 +129,7 @@ object SmartHttp:
           ( Http.Header(t"content-type", t"application/x-$service-request"),
             Http.Header(t"accept", t"application/x-$service-result") )
 
-      val body: Spring[Data] = Spring[Data](request.stream)
+      val body: Stream.Source[Data] = Stream.Source[Data](request.stream)
 
       this.request(t"$base/$service", Http.Post, headers(service, extra), body)
 

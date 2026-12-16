@@ -53,10 +53,10 @@ import denominative.size
 // Panama downcall). It turns a fully-applied `Foreign` navigation into a real Scala Native call:
 // the C symbol is resolved at runtime with `dlsym`, wrapped as a `CFuncPtr`, and invoked.
 //
-// As with `WasmInvoke`/`JsInvoke`, every Scala Native entry point is looked up in the *downstream*
-// classpath by name (`Symbol.Method.named`, `Symbol.Class.named`), so this module compiles for the
-// JVM (where the macro itself runs) without any dependency on the Native runtime; the call it
-// emits is only ever expanded — and linked — at a downstream `.native` call site.
+// As with `Wasm.Invoke`/`Js.Invoke`, every Scala Native entry point is looked up in the
+// *downstream* classpath by name (`Symbol.Method.named`, `Symbol.Class.named`), so this module
+// compiles for the JVM (where the macro itself runs) without any dependency on the Native runtime;
+// the call it emits is only ever expanded — and linked — at a downstream `.native` call site.
 //
 // Materializes a call of any arity whose parameters and result are C primitives (`int`, `long`,
 // `short`, `char`, `double`, `float`, `bool`, `void`) or C strings (`char*` ↔ `Text`): each Scala

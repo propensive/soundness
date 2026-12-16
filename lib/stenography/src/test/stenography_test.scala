@@ -42,6 +42,7 @@ import hypotenuse.*
 import prepositional.*
 import probably.*
 import spectacular.*
+import stenography.Syntax.{Designator, Imports}
 import symbolism.*
 
 // Capture sets are written in terms of capabilities, so the tests which render them need some

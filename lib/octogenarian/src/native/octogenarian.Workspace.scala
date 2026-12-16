@@ -629,7 +629,7 @@ private[octogenarian] object Workspace:
       commonDir: Path on Local,
       objects: Path on Local,
       worktree: Path on Local,
-      mode: ResetMode )
+      mode: Git.Reset.Mode )
     ( using Tactic[Git.Error], Tactic[Io.Error], Settings )
   :   Unit =
 
@@ -637,9 +637,9 @@ private[octogenarian] object Workspace:
     val contents = Index.read(gitDir)
 
     mode match
-      case ResetMode.Soft => ()
+      case Git.Reset.Mode.Soft => ()
 
-      case ResetMode.Mixed =>
+      case Git.Reset.Mode.Mixed =>
         def entry(path: Text): Index.Entry =
           val (mode, hash) = target.at(path).or(abort(Git.Error(Reason.Unexpected)))
           // Stat data is left unverified, so the next status hashes the file.
@@ -648,7 +648,7 @@ private[octogenarian] object Workspace:
         val entries = target.keys.to[List].map(entry(_))
         Index.write(gitDir, Index.Contents(contents.version, entries, contents.extensions))
 
-      case ResetMode.Hard =>
+      case Git.Reset.Mode.Hard =>
         val entries =
           checkoutFiles(objects, worktree, workingSnapshot(gitDir, worktree, contents), target)
 

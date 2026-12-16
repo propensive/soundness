@@ -38,7 +38,7 @@ import errorDiagnostics.stackTracesDiagnostics
 import iridescence.WebColors.{Red, Blue, Green, Black, White}
 import strategies.throwUnsafely
 import proscenium.dysasymptotics.linearSize
-import savagery.Svg.{Ellipse, Group, Lettering, Outline, Polyline, Rectangle}
+import savagery.Svg.{Circle, Ellipse, Group, Lettering, Outline, Polyline, Rectangle, Stop}
 
 object Tests extends Suite("svg", m"Savagery tests"):
   def run(): Unit =
@@ -194,7 +194,7 @@ object Tests extends Suite("svg", m"Savagery tests"):
 
       test(m"A font in an optional field is paired from the provision in scope"):
         Lettering((0, 0), t"x", font = Font(Typeface["Menlo"].bold)).font.let(_.face.weight)
-      . assert(_ == Weight.Bold)
+      . assert(_ == Face.Weight.Bold)
 
       test(m"An SVG carries one @font-face per typeface its lettering names"):
         val svg =

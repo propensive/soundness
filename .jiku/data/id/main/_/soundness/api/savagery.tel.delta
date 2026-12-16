@@ -1,0 +1,86 @@
+jiku 2 language
+
+% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
+
+@ 0 7 0 19348d214a9ab58b183e0739500bd495
++     Figur-figurnya adalah `Svg.Rectangle`, `Svg.Ellipse` (dan `Svg.Circle`, yang membuat elips),
++     `Svg.Outline`, `Svg.Polyline`, `Svg.Lettering` dan `Svg.Group`, semuanya `Svg.Figure`;
++     masing-masing dapat membawa sebuah `id` (sebuah `Svg.Id`), `style` CSS yang bertipe, dan
++     list `transforms`. `font` milik `Svg.Lettering` adalah `Font in Web`, yang hanya ada untuk
++     typeface yang memiliki penyediaan dalam cakupan, sehingga `Svg` yang membawa teks itu juga
++     membawa `@font-face` yang membuat typeface itu tersedia. Definisi berupa `Svg.Def` —
++     `Svg.LinearGradient` berisi `Svg.Stop` — dan sebuah `Svg` merangkai definisi dan figur dengan
++     sebuah ukuran, `unit`, dan `viewBox`.
+
+% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+
+@ 0 2 0 129ff604f4126afd0f54ad29d9174b4c
++         `Svg.LinearGradient(id, stops*)`, dengan setiap `Svg.Stop` berupa offset dalam `[0, 1]` dan
++         warna bertipe `Chromatic` apa pun. Gradien hasil urai memiliki stop `Color in Srgb`.
+
+% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+
+% 0 1 0 19e587a7f1c6d8910b3282c007398da0
+
+@ 0 4 0 05d4032272422569038d770a94deb22e
++         `Ellipse(center, xRadius, yRadius, angle, transforms = Nil, style = Unset, id =
++         Unset)`. `angle` disimpan pada nilai itu tetapi belum ditulis ke elemen: elips
++         ditampilkan dengan `cx`, `cy`, `rx` dan `ry` (atau `r`, sebagai `<circle>`, bila
++         `#circle` bernilai true). `Svg.Circle` membuat elips dengan jari-jari yang sama dan sudut
++         nol, dan `<circle>` hasil urai juga merupakan `Ellipse`.
+
+% 0 1 0 1e2e637ec21b47330c1f2af10273408f
+
+% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
+
+@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
++   entry .Circle   membuat `Ellipse` dengan jari-jari yang sama: sebuah `<circle>`
++     detail
++         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` adalah
++         `Svg.Ellipse` dengan kedua jari-jarinya sebesar radius itu dan sudut nol. Tidak ada tipe
++         `Svg.Circle`: pencocokan atas figur-figur melihat `Svg.Ellipse` yang `circle`-nya bernilai
++         true.
+
+% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
+
+@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
++         Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
++         Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
++         ```
++     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`: elips dengan jari-jari itu
+
+@ 0 1 0 041f6ee14b254fcc09baa47bc1128793
++   entry .Stop   stop warna sebuah gradien: offset dalam `[0, 1]` dan warna bertipe `Chromatic` apa pun
+
+% 1 1 0 028a353d0849c6ce0501623f21fa9d39
+
+@ 0 4 0 0770b2438995153c10af3c584ed87204
++         `Svg.Stop(offset, color)`, dengan offset berupa cardinality `0.0 ~ 1.0` — bilangan terbatas,
++         sehingga offset di luar jangkauan itu tidak dapat dikompilasi — dan warna berupa tipe
++         apa pun yang memiliki instans `Chromatic`, seperti nilai `WebColors` atau `Srgb`. Saat
++         ditampilkan sebagai `stop.in[Xml]`, warnanya berupa enam digit heksadesimal.
+
+% 2 2 0 105e74a827aac3ff16bb78bdff518868
+
+@ 0 1 0 00e4d92fb138a71e17484b0c773c2f01
++         Stop(0.25, WebColors.White).in[Xml].show   // <stop offset="0.25" stop-color="#ffffff"/>
+
+% 1 1 0 17d5b2409cb8aac913d51140650f3ef1
+
+% 0 1 0 06e140bf460ac1bb139f3ae05a9657cf
+
+@ 0 6 0 1e69b519f5b7e88e0a88430b57586c02
++     entry .encodable   elemen `<stop>` dengan warnanya sebagai `#rrggbb`, sebagai `stop.in[Xml]`
++         Dibatasi sebagai `stop <: Stop[color]` alih-alih atas parameter telanjang, sehingga lebih
++         spesifik daripada encoder XML catch-all milik xylophone.
++     entry #offset   letak stop di sepanjang gradien, dari `0.0` sampai `1.0`
++     entry #color   warnanya
++     entry #chromatic   instans `Chromatic` milik tipe warna itu, ditangkap saat konstruksi
+
+% 0 1 0 031749472f72ae93052a180a7d46a2c3
+
+% 0 1 0 158513f4f1642e8501fc97d92efc7755
+
+@ 0 2 0 0fca1c8b7891541e1c5e252726916611
++   entry .Sweep   arah sebuah busur: `Clockwise` atau `Counterclockwise`
++       Flag sweep dari `Stroke.ArcTo` dan `Stroke.Arc`: `Clockwise` adalah flag sweep `1` pada SVG.

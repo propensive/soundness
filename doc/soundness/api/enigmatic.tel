@@ -603,7 +603,7 @@ entry .Weakness   the concession a cipher type needs a permit for, as a match ty
     ```
 
     `encrypt` and `sign` demand a
-    `Permit[Weakness[cipher]]`; `decrypt` and `verify` the weaker `ProcessingPermit`, so
+    `Permit[Weakness[cipher]]`; `decrypt` and `verify` the weaker `Permit.Processing`, so
     `cryptoPermits.permitLegacyCrypto` allows reading old data without writing more of it.
 
 entry .Authentication   whether a cipher type is unauthenticated, as a match type
@@ -652,7 +652,7 @@ entry .SymmetricKey   a cipher's key, held by a `Cloak`, lent to a block as both
       surfaces when the key is used, as a `Crypto.Error` with reason `InvalidKey` — and the
       type is the caller's claim: `SymmetricKey[AesGcm[128]](bytes)`.
   entry #verify   checks a signature made with this key, for a `Signing` symmetric cipher such as `HmacCipher`
-      `key.public.verify(value, signature)`; needs a `ProcessingPermit[Weakness[cipher]]`.
+      `key.public.verify(value, signature)`; needs a `Permit.Processing[Weakness[cipher]]`.
   entry #data   the raw key bytes, on presentation of the `Divulgence` token
       The immutable `Data` outlives the cloak's zeroing, which is why obtaining it demands the
       explicit `Divulgence` argument.
@@ -862,7 +862,7 @@ entry .PublicKey   the public half of a key pair: verifies signatures, encrypts 
     entry #reason   why the document was refused
   entry #bytes   the X.509 `SubjectPublicKeyInfo`, DER-encoded
   entry #verify   whether a signature is valid over a value, for a `Signing` cipher
-      Needs the cipher's given and a `ProcessingPermit[Weakness[cipher]]`. `false` for a
+      Needs the cipher's given and a `Permit.Processing[Weakness[cipher]]`. `false` for a
       signature over different content, from a different key, under a different
       `Signature.Digest` than the one in scope, or one too corrupt to decode. The value is
       encoded with its `Encodable in Data`, as `PrivateKey#sign` encoded it.
@@ -1532,7 +1532,7 @@ entry .decrypt   decrypts `Data` or a `Stream[Data]` with the `Decryptor` lent b
       `Encryption` cipher. On a `(Stream[Data] over Credit)^` it is lazy decryption of the
       IV-then-ciphertext framing for a `BlockCipher`, yielding plaintext as it becomes
       available; it needs a `Buffering`. Each takes the `Decryptor[cipher]` from the enclosing
-      `uncloak`, the cipher's given, and a `ProcessingPermit` for the cipher's `Weakness` and
+      `uncloak`, the cipher's given, and a `Permit.Processing` for the cipher's `Weakness` and
       `Authentication`, so reading old data needs only `cryptoPermits.permitLegacyCrypto` for
       the algorithm and the unauthenticated permit for the mode.
 
@@ -2894,7 +2894,7 @@ entry .Certificate   an X.509 certificate, held as the ASN.1 value it is
       `certificate.verify(issuer)` re-encodes the `TBSCertificate` and checks the signature
       bit string against `issuer` with the cipher's `verify`; for a self-signed certificate
       the issuer is its own key. It needs the `cipher & Signing` given and a
-      `ProcessingPermit[Weakness[cipher]]`. For a digest-taking scheme (RSA, ECDSA) the
+      `Permit.Processing[Weakness[cipher]]`. For a digest-taking scheme (RSA, ECDSA) the
       digest used is the `Signature.Digest` in scope, not the one the certificate's
       algorithm identifier names, so the two must agree; ML-DSA and Ed25519 have no digest
       to agree on. A certificate which is not the three-element structure a signed

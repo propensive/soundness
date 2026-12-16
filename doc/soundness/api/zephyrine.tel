@@ -803,11 +803,11 @@ entry .parsing   the given which switches position tracking on, imported by name
 entry .Positionable   links a parsed value to the path type which addresses its nodes and the position each resolves to
   detail
       `Json is Positionable by JsonPointer to Json.Ast.Position`, for example: `Operand` is
-      the path type, `Result` the concrete `Format.Position`. The uniform `locate` and
+      the path type, `Result` the concrete `Parse.Format.Position`. The uniform `locate` and
       `locateKey` extensions dispatch through it, so every tracking-aware format exposes
       position lookup the same way. A value parsed without `parsing.trackPositions` in scope
       carries no positions, and every lookup is `Unset`.
-  entry #Result   the position type the format resolves to, a `Format.Position`
+  entry #Result   the position type the format resolves to, a `Parse.Format.Position`
   entry #locate   the position of the node a path addresses, or `Unset`
   entry #locateKey   the position of the key matching the path's final segment, or `Unset`
 
@@ -829,27 +829,6 @@ entry .locate   the source position of the node a path addresses within a parsed
 entry .locateKey   the source position of the object or mapping key a path's final segment names, or `Unset`
     As `locate`, but for the key rather than its value.
 
-entry .Format   a parsed format's name and the position and issue types its parse errors carry
-  detail
-      Each format object (jacinta's `Json`, stratiform's `Tel`, …) is a `Format`, naming its
-      `Position` (where in the source) and `Issue` (what was wrong) types so that `Parse.Error`
-      can report `the JSON was not valid at line 3, column 7 because …` uniformly.
-  refer zephyrine.Parse
-  entry .Position   where in the source an error was found
-    detail
-        `describe` renders the position; `offset` and `length`, both `Unset` by default, give a
-        character range; and `span` is the uniform `Span` the public error API exposes, built
-        from the offset and length unless a line-tracking implementor overrides it.
-    entry #describe   the position, rendered as text
-    entry #offset   the character offset, if known
-    entry #length   the length of the affected range, if known
-    entry #span   the position as a `Span`
-  entry .Issue   what was wrong with the input
-    entry #describe   the issue, as a message
-  entry #name   the format's name, as it reads in an error message
-  entry #Position   the format's position type
-  entry #Issue   the format's issue type
-
 entry .Parse   the error every format parser raises
   detail
       `Parse.Error(format, position, issue)` is error `↯/s.60.2`, _the `name` was not valid at
@@ -862,6 +841,27 @@ entry .Parse   the error every format parser raises
     entry #issue   why it was rejected
     entry #span   the position as a uniform `Span`
 
+  entry .Format   a parsed format's name and the position and issue types its parse errors carry
+    detail
+        Each format object (jacinta's `Json`, stratiform's `Tel`, …) is a `Parse.Format`, naming its
+        `Position` (where in the source) and `Issue` (what was wrong) types so that `Parse.Error`
+        can report `the JSON was not valid at line 3, column 7 because …` uniformly.
+    refer zephyrine.Parse
+    entry .Position   where in the source an error was found
+      detail
+          `describe` renders the position; `offset` and `length`, both `Unset` by default, give a
+          character range; and `span` is the uniform `Span` the public error API exposes, built
+          from the offset and length unless a line-tracking implementor overrides it.
+      entry #describe   the position, rendered as text
+      entry #offset   the character offset, if known
+      entry #length   the length of the affected range, if known
+      entry #span   the position as a `Span`
+    entry .Issue   what was wrong with the input
+      entry #describe   the issue, as a message
+    entry #name   the format's name, as it reads in an error message
+    entry #Position   the format's position type
+    entry #Issue   the format's issue type
+
 entry .Formatting   the marker trait of a serializer's output-formatting configuration
     Indentation, line wrapping, trailing newlines and the like. Each format defines its own
     subtype with the parameters which suit it (YAML forbids tab indentation; HTML whitespace
@@ -869,9 +869,9 @@ entry .Formatting   the marker trait of a serializer's output-formatting configu
 
 entry .Truncation   a stream which ended before it had delivered everything
   detail
-      Named for the state of the data rather than for a raiser: a `Spring`'s pull and
+      Named for the state of the data rather than for a raiser: a `Stream.Source`'s pull and
       turbulence's `Streamable`, `Writable` and `Sink` all report it, so it sits with
-      `Stream` and `Spring`. turbulence re-exports it, so `Truncation` resolves through
+      `Stream` and `Stream.Source`. turbulence re-exports it, so `Truncation` resolves through
       `import soundness.*` and `import turbulence.*` alike.
   entry .Error   error `↯/s.60.1`: _the stream was cut prematurely after `total`_
     entry #total   how much had been delivered when the stream was cut
@@ -1026,28 +1026,6 @@ entry .Surveyable   the typeclass of a form which is read in place from a view o
       view as a form.
   entry #survey   opens a view as the form, with flags, and provides the handle contextually for the length of a block
 
-entry .Spring   a re-materializable source of streams: each pull mints a fresh, exclusive endpoint over the same content
-  detail
-      A `Stream` is read once; a `Spring[medium]` can be pulled any number of times, each
-      `apply()` giving a new stream over the same content. It is a trait rather than a
-      function type because a lambda may not mint a fresh scoped capability as its result,
-      where a method's result is re-leveled at each call site; and since `apply` takes a
-      `Tactic[Truncation.Error]` (the pull is where a source cut short is reported), a lambda
-      does not convert to one. `Spring(expression)` makes a spring which evaluates the
-      expression anew at each `apply()`; give the type argument, as `Spring[Data](…)`, where
-      the expected type alone does not fix it. An anonymous class also works.
-
-      ```scala
-      import soundness.*
-      import codepages.utf8Codepage
-
-      val payload: Data = t"body".in[Data]
-
-      val spring: Spring[Data] = Spring[Data](payload.stream)
-      ```
-  entry .apply   `Spring(expression)`: a spring whose every pull evaluates the expression for a fresh stream
-  entry #apply   a fresh stream over the content, raising `Truncation.Error` if it is cut short
-
 entry .Stream   the pull endpoint of a pipeline: a buffer whose readable region is lent zero-copy to one consumer
   detail
       A `Stream[medium] over transport` is read by calling `#refill(demand)` with the amount
@@ -1122,6 +1100,28 @@ entry .Stream   the pull endpoint of a pipeline: a buffer whose readable region 
       (`Stream(value)`, `streamOf(expanse, …)`), so a fan-out may share ranges by reference
       rather than copying. A stream which reuses its buffer must never claim it.
   entry #close   releases the stream's resources, propagating upstream through the whole chain
+
+  entry .Source   a re-materializable source of streams: each pull mints a fresh, exclusive endpoint over the same content
+    detail
+        A `Stream` is read once; a `Stream.Source[medium]` can be pulled any number of times, each
+        `apply()` giving a new stream over the same content. It is a trait rather than a
+        function type because a lambda may not mint a fresh scoped capability as its result,
+        where a method's result is re-leveled at each call site; and since `apply` takes a
+        `Tactic[Truncation.Error]` (the pull is where a source cut short is reported), a lambda
+        does not convert to one. `Stream.Source(expression)` makes a source which evaluates the
+        expression anew at each `apply()`; give the type argument, as `Stream.Source[Data](…)`, where
+        the expected type alone does not fix it. An anonymous class also works.
+
+        ```scala
+        import soundness.*
+        import codepages.utf8Codepage
+
+        val payload: Data = t"body".in[Data]
+
+        val source: Stream.Source[Data] = Stream.Source[Data](payload.stream)
+        ```
+    entry .apply   `Stream.Source(expression)`: a source whose every pull evaluates the expression for a fresh stream
+    entry #apply   a fresh stream over the content, raising `Truncation.Error` if it is cut short
 
 entry .stream   `value.stream` or `iterator.stream`: an in-memory pull stream, fluently
     Two extensions: on any `Addressable` value, `Stream(value)`; on a `murmuration.Iterator`

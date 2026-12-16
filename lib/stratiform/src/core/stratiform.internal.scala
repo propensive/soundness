@@ -138,7 +138,7 @@ object internal:
   // The identity of the definition `derivation` derives to: its simple name, as wisteria names the
   // definition, and the names of the packages, objects and classes enclosing it, innermost first.
   // Two types of one simple name are told apart by it, and a type reached twice is recognised.
-  def identityOf[derivation: Lucid]: Macro[TelSchematic.Identity] =
+  def identityOf[derivation: Lucid]: Macro[Tels.Schematic.Identity] =
     def sum(tpe: Type): Boolean = tpe.symbol match
       case Symbol.Class(symbol) => !symbol.children.nil
       case _                    => false
@@ -171,7 +171,7 @@ object internal:
       '{${Term(segment)}.tt}
 
     ' {
-        TelSchematic.Identity
+        Tels.Schematic.Identity
           ( $name.tt, proscenium.List(${Term.variadic[Text](segments.to(proscenium.List))}*) )
       }
 
@@ -190,7 +190,7 @@ object internal:
   // from the annotations' trees, so each must be a literal; and what can be seen to be a mistake
   // where the type is declared is a compile error there, in the words the schema's own
   // validation would use of it.
-  def storage[product: Lucid]: Macro[scala.List[(Text, TelSchematic.Storage)]] =
+  def storage[product: Lucid]: Macro[scala.List[(Text, Tels.Schematic.Storage)]] =
     // The literals among an annotation's arguments, in the order they are written.
     def literals(annotation: Term): List[Any] =
       listed(annotation.sweep { case Term.Literal(constant) => constant })
@@ -208,7 +208,7 @@ object internal:
         case Symbol.Class(symbol) => symbol.caseClass || symbol.sealedClass || symbol.enumeration
         case _                    => false
 
-    val pairs: List[(String, Term of TelSchematic.Storage)] =
+    val pairs: List[(String, Term of Tels.Schematic.Storage)] =
       parameters(productClass(Type[product])).flatMap: (parameter, symbols) =>
         // An annotation may sit on the constructor parameter and on the field alike; a symbol
         // gives its annotations last first, and they are wanted in the order they are written.
@@ -281,9 +281,9 @@ object internal:
           val key: Term of Boolean = Term(keys.nonEmpty)
           val intern: Term of Boolean = Term(interns.nonEmpty)
 
-          val storage: Term of TelSchematic.Storage =
+          val storage: Term of Tels.Schematic.Storage =
             ' {
-                TelSchematic.Storage
+                Tels.Schematic.Storage
                   ( $key,
                     proscenium.List
                       ( ${Term.variadic[proscenium.List[Text]](paths.to(proscenium.List))}* ),
@@ -294,8 +294,8 @@ object internal:
 
           List(label -> storage)
 
-    paired[TelSchematic.Storage]:
-      pairs.map[Term of (Text, TelSchematic.Storage)]: (field, storage) =>
+    paired[Tels.Schematic.Storage]:
+      pairs.map[Term of (Text, Tels.Schematic.Storage)]: (field, storage) =>
         '{(${Term(field)}.tt, $storage)}
 
   // The `@retract` layers of each case of the sum `sum`, as (case, layer) pairs. Retracting every
@@ -451,7 +451,7 @@ object internal:
 
       // `record` is overridden too: the parser reports recoverable errors (e.g. odd
       // indentation) by raising rather than aborting, and both must land positioned.
-      given HaltTactic[Tel.Error, Tel.Document] = new HaltTactic[Tel.Error, Tel.Document]:
+      given Tactic.Halt[Tel.Error, Tel.Document] = new Tactic.Halt[Tel.Error, Tel.Document]:
         private def fail(telError: Tel.Error): Nothing =
           halt
             ( m"${telError.bolt.label} the tel\"…\" literal is invalid because ${telError.reason}",
@@ -654,7 +654,7 @@ object internal:
     locally:
       given Diagnostics = Diagnostics.omit
 
-      given HaltTactic[Tel.Error, Tel.Document] = new HaltTactic[Tel.Error, Tel.Document]:
+      given Tactic.Halt[Tel.Error, Tel.Document] = new Tactic.Halt[Tel.Error, Tel.Document]:
         private def fail(telError: Tel.Error): Nothing =
           halt
             ( m"${telError.bolt.label} the tel\"…\" pattern is invalid because ${telError.reason}",
@@ -979,7 +979,7 @@ object internal:
     // which is known only to be readable, and that does not conform to a bound which is frozen
     // unless it is boxed, as it is in an `Expr`.
     def body
-      ( reader:      Term of (? <: TelReader),
+      ( reader:      Term of (? <: Tel.Reader),
         indent:      Term of Int,
         foci:        Term of (? <: Foci[Tel.Focus]),
         tactic:      Term of (? <: Tactic[Tel.Error]),
@@ -1278,7 +1278,7 @@ object internal:
 
       val resolve: Term =
         if literalKeys then
-          Term.If('{$wordRef == TelReader.KeywordOpaque}, textStep, dispatch)
+          Term.If('{$wordRef == Tel.Reader.KeywordOpaque}, textStep, dispatch)
         else
           textStep
 
@@ -1287,7 +1287,7 @@ object internal:
       val step: Term =
         block(word):
           Term.If
-            ( '{$wordRef == TelReader.KeywordEnd},
+            ( '{$wordRef == Tel.Reader.KeywordEnd},
               Term.Assign(run.ref, Term(false)),
               block(found)(Term.Match(found.ref, (arms :+ fallthrough).to(proscenium.List))) )
 
@@ -1432,7 +1432,7 @@ object internal:
             type Self = value
             def shape(): Morphology = Morphology.Any
 
-            def parse(reader: TelReader^, indent: Int): value =
+            def parse(reader: Tel.Reader^, indent: Int): value =
               val atoms = reader.lineAtoms()
 
               $ {
@@ -1443,7 +1443,7 @@ object internal:
 
             // The document root carries no atoms (§20.2), so the whole-input
             // form generates no positional pre-pass at all.
-            override def parse(reader: TelReader^): value =
+            override def parse(reader: Tel.Reader^): value =
               $ {
                   body
                     ( '{reader}, '{0}, '{foci}, '{tactic}, '{keys}, '{instances},

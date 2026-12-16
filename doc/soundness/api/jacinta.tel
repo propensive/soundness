@@ -46,13 +46,13 @@ detail
     source positions for every value when `parsing.trackPositions` is in scope (`locate` and
     `locateKey`), dynamic field access (`json.name`) licensed by `dynamicAccess.dynamicJson` or a
     `dynamically[Json]` block, lenses and optics over documents (`json.lens(_.a.b = …)`, with
-    `Each` and `Filter` from the `optics` package), a `NumberMode` deciding what becomes of a
+    `Each` and `Filter` from the `optics` package), a `Json.NumberMode` deciding what becomes of a
     number too long for a `Long` or `Double`, and `Json.Provider`, which reads a JSON Schema
     document as the code compiles and yields typed records from matching JSON.
 
     The library is split into five source sets:
 
-    - `jacinta.core` — `Json` and everything above; `JsonPointer`, `NumberMode`, `Inlinable`,
+    - `jacinta.core` — `Json` and everything above; `JsonPointer`, `Json.NumberMode`, `Inlinable`,
       the `j"…"` and `jp"…"` interpolators, and the choice packages `formatting`,
       `numberModes`, `optionalityOptions`, `discriminables`, `dynamicAccess` and `conversions`.
       Compiles for the JVM, Scala.js and Scala Native.
@@ -79,7 +79,7 @@ refer jacinta.Json
 refer jacinta.JsonPointer
 refer jacinta.JsonSchema
 refer jacinta.Inlinable
-refer jacinta.NumberMode
+refer jacinta.Json.NumberMode
 
 entry .Json   an immutable JSON value, and the companion which parses, builds, converts and streams it
   detail
@@ -319,7 +319,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
   entry .JsonString   the tree's representation of a JSON string: a `String`
   entry .JsonNumber   the tree's representations of a JSON number: `Long`, `Double`, `Bcd` or a packed `Int`
       A number up to about fifteen digits parses to a `Long` or a `Double`; a longer one becomes
-      a `Bcd` (every digit kept) under the default `NumberMode`. The `Int` form is a *packed*
+      a `Bcd` (every digit kept) under the default `Json.NumberMode`. The `Int` form is a *packed*
       small binary-coded decimal of up to seven nibbles, not an integer, which is why
       `Json(int)` widens an `Int` to a `Long` rather than storing it raw.
   entry .JsonBoolean   the tree's representation of a JSON boolean: a `Boolean`
@@ -883,7 +883,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
         the two numeric representations, `.isBcd` and `.isSmallBcd` the two packed ones, and
         `.isNumber` covers all four. The accessors raise `Json.Error(NotType(found, expected))`
         for a node of the wrong kind, and `Absent` for an absent one. `Json.Ast` is also a
-        zephyrine `Format`, which gives it the `Position` and `Issue` types every parse error
+        zephyrine `Parse.Format`, which gives it the `Position` and `Issue` types every parse error
         carries. The low-level parsers in `.parse` build a tree from bytes; ordinary reading
         goes through `read[Json]`.
     refer jacinta.Json
@@ -901,7 +901,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
     entry .arrayPad   the sentinel which pads an even-length array so it is distinguishable from an object
         Never part of an array's visible contents; `.arrayLength` excludes it.
     entry .parse   parses a tree from `Data` or from an iterator of `Data` blocks
-        Four overloads, each taking the `NumberMode` in scope and raising `Parse.Error`: over a
+        Four overloads, each taking the `Json.NumberMode` in scope and raising `Parse.Error`: over a
         single `Data` or a consumed `Iterator[Data]`, each with or without `holes`, which
         admits the `j"…"` interpolator's hole markers. The underlying engine of `read[Json]`;
         public reading goes through the `Aggregable` instances.
@@ -926,7 +926,7 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       entry #bcd   writes a `Bcd` as canonical JSON-number text
     entry .Position   a value's place in the source: line and column, with its offset and length
       detail
-          The `Format.Position` of JSON: `#line` and `#column` are 1-based; `#span` is the
+          The `Parse.Format.Position` of JSON: `#line` and `#column` are 1-based; `#span` is the
           0-based range. A `Parse.Error` carries one for the fault, and `json.locate(pointer)`
           returns one for a value of a tracked document, spanning the whole value.
       entry #line   the 1-based line
@@ -1133,6 +1133,41 @@ entry .Json   an immutable JSON value, and the companion which parses, builds, c
       t"""{"a": 1, "b": 2}""".read[Json].as[Map[Text, Int]] // Map(t"a" -> 1, t"b" -> 2)
       t"null".read[Json].as[Unit]                           // ()
       ```
+
+  entry .NumberMode   what becomes of a JSON number too long for the parser's fast path
+    detail
+        A number of up to about fifteen digits is decoded identically whatever the mode, as a
+        `Long` or a `Double`. The mode decides the rest, and is a given chosen by importing one
+        of the `numberModes` package by name; `.default` is `Full`.
+
+        `Full` keeps every digit, accumulating them as a binary-coded decimal (`Bcd`) at the cost
+        of one allocation for that number: the default, because losing digits silently is the
+        wrong thing to do by default. `Double` drops the overflow and computes an IEEE-754
+        `Double` from the leading digits — what Jawn, Circe, Jsoniter and Jackson do — for a
+        like-for-like throughput comparison, or data known to be within a double's range. `Bcd`
+        also drops the overflow but emits the raw packed accumulator as a `Long` with no
+        allocation at all: the `Long` carries BCD nibbles rather than the number's value, so
+        those numbers must be treated as opaque.
+
+        ```scala fuel
+        alternative `Full`
+          code
+              import soundness.*
+              import strategies.throwUnsafely
+              import numberModes.fullNumberMode
+
+              Json.unseal(t"12345678901234567890".read[Json]).isBcd   // true
+        alternative `Double`
+          code
+              import soundness.*
+              import strategies.throwUnsafely
+              import numberModes.doubleNumberMode
+
+              Json.unseal(t"12345678901234567890".read[Json]).isDouble   // true
+        ##
+        ```
+    refer jacinta.numberModes
+    entry .default   the mode in scope when none is imported: `Full`
 
 entry .Json1   the mixin holding the direct-path givens of `Json`'s companion
   hidden
@@ -1472,44 +1507,9 @@ entry .JsonPointer   an RFC 6901 JSON Pointer: a path into a document, written `
   entry #path   the pointer as a `Path on JsonPointer`
   entry #apply   the pointer extended by a key (`Text`) or an index (`Ordinal`)
 
-entry .NumberMode   what becomes of a JSON number too long for the parser's fast path
-  detail
-      A number of up to about fifteen digits is decoded identically whatever the mode, as a
-      `Long` or a `Double`. The mode decides the rest, and is a given chosen by importing one
-      of the `numberModes` package by name; `.default` is `Full`.
-
-      `Full` keeps every digit, accumulating them as a binary-coded decimal (`Bcd`) at the cost
-      of one allocation for that number: the default, because losing digits silently is the
-      wrong thing to do by default. `Double` drops the overflow and computes an IEEE-754
-      `Double` from the leading digits — what Jawn, Circe, Jsoniter and Jackson do — for a
-      like-for-like throughput comparison, or data known to be within a double's range. `Bcd`
-      also drops the overflow but emits the raw packed accumulator as a `Long` with no
-      allocation at all: the `Long` carries BCD nibbles rather than the number's value, so
-      those numbers must be treated as opaque.
-
-      ```scala fuel
-      alternative `Full`
-        code
-            import soundness.*
-            import strategies.throwUnsafely
-            import numberModes.fullNumberMode
-
-            Json.unseal(t"12345678901234567890".read[Json]).isBcd   // true
-      alternative `Double`
-        code
-            import soundness.*
-            import strategies.throwUnsafely
-            import numberModes.doubleNumberMode
-
-            Json.unseal(t"12345678901234567890".read[Json]).isDouble   // true
-      ##
-      ```
-  refer jacinta.numberModes
-  entry .default   the mode in scope when none is imported: `Full`
-
 entry .Bcd   hypotenuse's binary-coded decimal, exported here: the exact form of a long JSON number
     `export hypotenuse.Bcd`. A number with more digits than a `Long` or `Double` can hold
-    parses to a `Bcd` under the default `NumberMode`, and `Json.Ast.bcd` reads any number as
+    parses to a `Bcd` under the default `Json.NumberMode`, and `Json.Ast.bcd` reads any number as
     one. Its own page is in the `hypotenuse` package.
 
 entry .j   the `j"…"` interpolator: a JSON literal checked as it compiles, with holes, spreads and merges
@@ -1574,9 +1574,9 @@ entry .formatting   the two standard `Json.Formatting`s, each a given to import 
   entry .compactJsonFormatting   no whitespace, no trailing newline: `{"a":1}`
   entry .indentedJsonFormatting   two spaces per nesting level, newlines between members, no trailing newline
 
-entry .numberModes   the three `NumberMode`s, each a given to import by name
+entry .numberModes   the three `Json.NumberMode`s, each a given to import by name
   detail
-      How a number too long for a `Long` or `Double` is parsed: see `NumberMode`. Without an
+      How a number too long for a `Long` or `Double` is parsed: see `Json.NumberMode`. Without an
       import the default is `fullNumberMode`.
   entry .fullNumberMode   every digit kept as a `Bcd`; the default
   entry .doubleNumberMode   the leading digits as a `Double`, as Jackson and Circe do
@@ -2348,7 +2348,7 @@ entry .Parser   the streaming JSON tokenizer behind every `read[Json]`: one excl
       and `#resetData` must be called before `#parse`.
 
       What it produces is `Json.Ast`: a `String`, a `Long`, a `Double`, a `Bcd` (for numbers
-      beyond fifteen digits, as the `NumberMode` in scope says), `true`/`false`,
+      beyond fifteen digits, as the `Json.NumberMode` in scope says), `true`/`false`,
       `Json.JsonNull`, an `Array[Any]` for an object or a mixed array, and a packed
       `Array[Int]` or `Array[Long]` for an array of nothing but small numbers, which decodes
       to the same values as the boxed form but costs one allocation. Object keys of up to
@@ -2371,7 +2371,7 @@ entry .Parser   the streaming JSON tokenizer behind every `read[Json]`: one excl
       skip the tree altogether.
   refer jacinta.Json
   refer jacinta.Inlinable
-  refer jacinta.NumberMode
+  refer jacinta.Json.NumberMode
   entry #Region   a marked position in the input, `Cursor.Mark`, as the parser's own alias
       A `Region` is an absolute position in the input, taken when a token begins and used to
       slice the token's bytes once it ends or to report an error's range. It is `Cursor.Mark`

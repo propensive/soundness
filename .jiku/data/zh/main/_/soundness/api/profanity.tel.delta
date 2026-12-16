@@ -1,0 +1,75 @@
+jiku 2 language
+
+@ 0 5 0 020a1efa17fb6eae00cace5b4eedf35a
++     事件流之上有两个部件，每个都是一个纯状态机（输入一个事件，输出一个新状态），由渲染它的 `Interaction` 驱动：用于一行或多行文本的 `LineEditor`，以及用于在若干选项中选择的 `SelectMenu`。
++     两者都通过 `Board` 绘制，因此同一个部件可以在光标处内联渲染（`Board.Inline`）、横跨整个终端渲染（`Board.Terminal`），或在更大布局的一个面板中渲染。
+
+@ 0 6 0 1fe36ff5e6462db50270b2fed547d63b
++   entry .apply   基于给定标准流的控制台，不接收任何信号
++   entry #stdio   控制台的标准流
++   entry #trap   为控制台接收的信号注册一个处理函数
++       一个 `PartialFunction[Signal, Signal.Response]`。
++       `Terminal` 为 `WINCH` 和 `CONT` 注册一个处理函数以跟踪尺寸变化，并把其他每个信号都转换为事件。
++       由 `Console(stdio)` 创建的控制台会丢弃该处理函数。
+
+@ 0 5 0 0cd6b41acf6b72f216fe5035951c7b7b
++       每个渲染器都通过 `Board` 绘制，只用 `#move` 定位，从不打印转义码，因此同一份部件代码可以在光标处内联绘制（`Board.Inline`）、横跨整个终端绘制（`Board.Terminal`），或绘制到更大布局中的一个裁剪区域。
++       坐标相对于表面本身，是从零开始的 `Ordinal`，列在行之前。
+
+@ 0 5 0 1980a68736ed22d3115eae9faead784d
++       上下文中有 `Terminal` 时，伴生对象中的 `.inlineBoard` 在其上提供一个 `Board.Inline`；面板在更近的作用域中提供自己的 board，它具有优先权，这正是在面板内请求的 `LineEditor` 在面板之内绘制的原因。
++   refer profanity.Board.Inline
++   refer profanity.Board.Terminal
+
+@ 0 14 0 000906e46bb331631cedb80750f5bd93
++   entry .inlineBoard   上下文中有 `Terminal` 时，位于其光标处的 `Board.Inline`
++       位于隐式作用域中，因此在 `interactive` 代码块中请求的部件无需导入任何东西就能在提示符处原地绘制。
++   entry #width   表面的宽度，以单元格计
++   entry #height   表面的高度，以单元格计
++   entry #move   把光标移到一个单元格，先列后行
++   entry #put   在光标处写入文本或带样式的 `Teletype` 文本，并使光标前进
++   entry #clear   擦除整个表面
++   entry #clearLine   从光标处起擦除当前行
++   entry #cursor   显示或隐藏硬件光标
++   entry #showCaret   一帧绘制完成后，把可见光标留在某个单元格上
++       带缓冲的表面在写出一帧时可能会移动光标，因此显示插入符的部件在 `#flush` 之后再放置它。
++   entry #flush   提交一帧；对不带缓冲的表面不做任何事
+
+@ 0 8 0 0f6c9ea6b935e08a0da994e76119f356
++   entry .Inline   位于终端光标处的 `Board`，以相对移动绘制，因而停留在提示符处
++     detail
++         `Board.Inline` 在开始时光标所在的位置原地绘制部件：第 0 行就是那一行，第 0 列是其左边缘，每次 `#move` 都变为相对的垂直移动加上绝对的列，因此部件在自身之上重绘，而不是在屏幕顶部重绘，其上方的回滚内容也不受影响。
++         它自己跟踪光标，把换行或在 `#width` 处的自动换行算作移到下一行。
++         对 `Teletype` 调用 `put` 会写出其纯文本。
+
+@ 0 6 0 116cef7515aa531a1266a98e67bb8c77
++         上下文中有 `Terminal` 时，`Board.inlineBoard` 在其上提供一个 `InlineBoard`，因此这就是 `LineEditor` 和 `SelectMenu` 在 `interactive` 代码块中使用的 board。
++     refer profanity.Board
++     entry .apply   终端之上的内联 board，采用其已知的宽度和高度
++     entry #width   文本自动换行的宽度
++     entry #height   创建 board 时的高度
+
+@ 0 6 0 0f41f264c7b1c50e1e259fdc6453711d
++   entry .Terminal   覆盖整个终端的 `Board`，采用绝对定位和实时尺寸
++     detail
++         每次 `#move` 都是一个绝对光标位置，因此这个 board 就是整个屏幕，正如备用屏幕上的全屏界面所需要的。
++         它不保留自己的光标，而是让终端在写入文本时推进光标，并在被询问时读取尺寸，因此它会跟随尺寸变化。
+
+% 0 4 0 196581284c3bedb81465f6d8b031b50b
+
+% 0 6 0 1d3f4841a4e0f3b7085a15a4450bf5d9
+
+@ 0 8 0 1d6f68b65e59f7f5019fb6e300ec8bd5
++         这个 board 捕获其终端只是为了读取尺寸，因此它的捕获集是 `{terminal.rd, caps.any}`：传给构造器的尺寸 thunk 只能读取。
++     refer profanity.Board
++     entry .apply   基于终端、尺寸实时变化的 board，或基于作用域中 `Stdio`、尺寸固定的 board
++         `Board.Terminal(terminal)` 每次被询问尺寸时都读取 `Terminal#knownColumns` 和 `Terminal#knownRows`，并通过终端的 `Stdio` 写入。
++         `Board.Terminal(width, height)` 的尺寸固定，并通过上下文中的 `Stdio` 写入。
+
+% 0 3 0 0f4f15a0d794e40a07e1775eb2024a07
+
+% 0 1 0 0df4cad254e8a0bb1db2e546b846f583
+
+@ 0 4 0 0d042296ce27d8ac0cf56e6fdb6d1180
++   entry .Response   信号处理函数如何应答：`Accept`、`Reject` 或 `Defer`
++       `Accept` 表示处理函数已经处理了该信号；`Reject` 表示没有处理，因此适用该信号的默认动作（没有处理函数可分派的启动器应答 `Reject`）；`Defer` 表示稍后再处理。

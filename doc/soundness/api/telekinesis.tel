@@ -63,10 +63,10 @@ detail
       domain-socket client (`udsFetchable`, `udsHttpClient`,
       `requestTransmissible`).
     - `telekinesis.http2` — the HTTP/2 layer (JVM only): `Http2` with its `Connection`,
-      `Stream`, `Frame`, `Event` and `Error`, the `Hpack` and `Huffman` codecs, `FrameReader`
-      and `PseudoHeaders`, the `Http.Session` implementations and the `httpUrlSessional`
-      given which opens a session on a URL (`url.session: session ?=> …`). Each has its own
-      page.
+      `Stream`, `Frame`, `Event` and `Error`, the `Hpack` and `Hpack.Huffman` codecs,
+      `Http2.FrameReader` and `PseudoHeaders`, the `Http.Session` implementations and the
+      `httpUrlSessional` given which opens a session on a URL (`url.session: session ?=> …`).
+      Each has its own page.
     - `telekinesis.wasi` — `httpBackends.wasiHttp`, a backend over `wasi:http` for a Wasm
       component, `WasiHttpServer` for serving from one, and `wasiApis.wasiHttpApi`.
 
@@ -245,22 +245,22 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
       export of `Http.Status`'s members.
   entry .emptyBody   a fresh, already-empty request body stream
       `Http.emptyBody()` is the `Stream[Data] over Credit` with nothing in it, built anew on
-      each call so that a request body `Spring` which returns it can be re-materialized
-      (for a redirect, or for logging) as the `Spring` contract requires.
+      each call so that a request body `Stream.Source` which returns it can be re-materialized
+      (for a redirect, or for logging) as the `Stream.Source` contract requires.
 
       ```scala
       import soundness.*
       import strategies.throwUnsafely
 
-      val empty = new Spring[Data]:
+      val empty = new Stream.Source[Data]:
         def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ = Http.emptyBody()
 
       val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil, empty)
       ```
   entry .Body   a message body: streamed from a spring, a fixed block of bytes, or nothing
     detail
-        An enum of three cases. `Flowing(source: Spring[Data]^)` is a body produced on demand
-        by a `Spring`, which can mint a fresh stream each time it is asked (a request body
+        An enum of three cases. `Flowing(source: Stream.Source[Data]^)` is a body produced on demand
+        by a `Stream.Source`, which can mint a fresh stream each time it is asked (a request body
         may be sent more than once, after a redirect) or, for a response read off a live
         connection, re-lend a single stream which resumes where the last reader stopped.
         `Fixed(data)` is a body whose bytes are already in hand, and `Empty` has none. A
@@ -287,7 +287,7 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
     detail
         A request as the client sends it and as the server receives it. It is built directly
         (`Http.Request(method, version, host, target, headers, body)`, the body a
-        `Spring[Data]` which mints a fresh stream on each call) or parsed off a connection
+        `Stream.Source[Data]` which mints a fresh stream on each call) or parsed off a connection
         with `.parse`. The `fetch` and `submit` macros build one from a URL and its named
         header arguments.
 
@@ -378,7 +378,7 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
     entry #host   the host the request is addressed to, from its `Host` header
     entry #target   the request target as written: path, and query if any
     entry #textHeaders   every header field, in order, as `Http.Header`s
-    entry #body   the body as a `Spring[Data]`: call it for a fresh stream
+    entry #body   the body as a `Stream.Source[Data]`: call it for a fresh stream
         `request.body()` mints a stream (needing a `Tactic[Truncation.Error]`); for a parsed
         request it lends the remainder of the input, so read it once or `memoize` it.
     entry #request   the request itself, for a handler's context-function receiver
@@ -422,7 +422,7 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
         import strategies.throwUnsafely
 
         val backend: Http.Backend = summon[Http.Backend]
-        val empty = new Spring[Data]:
+        val empty = new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ = Http.emptyBody()
 
         val response = backend.request(t"http://127.0.0.1:8080/", Http.Get, Nil, empty)
@@ -715,7 +715,7 @@ entry .Http   the HTTP model: methods, statuses, headers, bodies, requests, resp
         import socketBackends.javaBaseSockets
         import strategies.throwUnsafely
 
-        val empty = new Spring[Data]:
+        val empty = new Stream.Source[Data]:
           def apply()(using Tactic[Truncation.Error]): (Stream[Data] over Credit)^ = Http.emptyBody()
 
         val request = Http.Request(Http.Get, 1.1, t"example.com".as[Host], t"/", Nil, empty)
@@ -1797,14 +1797,14 @@ entry .Http2   the HTTP/2 engine: frames, HPACK-coded headers, and the client an
       ##
       ```
 
-      `Connection#fetch` does all of this for an `Http.Request`, and `FrameReader` and
+      `Connection#fetch` does all of this for an `Http.Request`, and `Http2.FrameReader` and
       `Hpack#decode` are the inverse on the receiving side. Server push is not supported (the
       client's `SETTINGS` disable it), and a `PUSH_PROMISE` from a peer is ignored.
   refer telekinesis.Http2.Connection
   refer telekinesis.Http2.ServerConnection
   refer telekinesis.Http2.Endpoint
   refer telekinesis.Hpack
-  refer telekinesis.FrameReader
+  refer telekinesis.Http2.FrameReader
   refer telekinesis.PseudoHeaders
   entry .Connection   the client role: a multiplexed HTTP/2 connection over a `Duplex`, opening a stream per request
     detail
@@ -2190,8 +2190,8 @@ entry .Http2   the HTTP/2 engine: frames, HPACK-coded headers, and the client an
         ```
 
         A program speaking the protocol by hand sends `frame.serialize` on a `Duplex` and reads
-        with a `FrameReader`, which reassembles frames from a socket's arbitrary chunks.
-    refer telekinesis.FrameReader
+        with a `Http2.FrameReader`, which reassembles frames from a socket's arbitrary chunks.
+    refer telekinesis.Http2.FrameReader
     refer telekinesis.Http2.FrameType
     refer telekinesis.Http2.Flags
     entry .decode   decodes one frame from bytes at an offset, returning it and the offset just past it
@@ -2264,9 +2264,9 @@ entry .Http2   the HTTP/2 engine: frames, HPACK-coded headers, and the client an
     entry #value   the parameter's value, as an unsigned 32-bit number in a `Long`
   entry .Error   raised for a malformed or protocol-violating HTTP/2 exchange, with a `Reason`
     detail
-        _the HTTP/2 operation failed because `reason`_. Raised by `Frame.decode`, `FrameReader`,
-        `Hpack#decode`, `Huffman.decode` and `PseudoHeaders` through a `Tactic[Http2.Error]`,
-        and by `Connection#fetch` for the exchange it drives. Inside a connection's reader
+        _the HTTP/2 operation failed because `reason`_. Raised by `Frame.decode`,
+        `Http2.FrameReader`, `Hpack#decode`, `Hpack.Huffman.decode` and `PseudoHeaders` through a
+        `Tactic[Http2.Error]`, and by `Connection#fetch` for the exchange it drives. Inside a connection's reader
         daemon the error tears that one connection down rather than escaping; an `https`
         session reports it as a `Connect.Error`.
     entry .Reason   why an HTTP/2 operation failed
@@ -2298,6 +2298,52 @@ entry .Http2   the HTTP/2 engine: frames, HPACK-coded headers, and the client an
         processed stream was `lastStream`_ — before it stops. An `Http2.Event is Loggable` must
         be in scope for a fetch; `logging.silentLogging` discards them.
     entry .communicable   renders each event as a message
+
+  entry .FrameReader   reassembles whole HTTP/2 frames from a byte stream which arrives in arbitrary chunks
+    detail
+        A socket delivers bytes in whatever chunks the network makes, and a frame may span several
+        or share one. `Http2.FrameReader(source)` takes ownership of a `Stream[Data] over Credit` — a
+        `Duplex`'s `source` — buffers what it has read, and refills until a frame's nine-byte
+        header and its declared payload are both present, so `#next` returns one decoded `Frame`
+        at a time and `Unset` at a clean end of stream. It is the connection's single reader: an
+        exclusive, stateful capability which consumes the endpoint it is given, like a parser.
+
+        ```scala fuel
+        typecheck
+        ##
+        import soundness.*
+        import strategies.throwUnsafely
+
+        def frames(duplex: Duplex): List[Http2.Frame] =
+          val reader: Http2.FrameReader^ = Http2.FrameReader(duplex.source)
+          var frames: List[Http2.Frame] = Nil
+          var continue = true
+
+          while continue do reader.next() match
+            case frame: Http2.Frame => frames = frame :: frames
+            case _                  => continue = false
+
+          frames.reverse
+        ```
+
+        A server reads the client's 24-byte connection preface with `#expectPreface` before its
+        first `#next`. A `Buffering` must be in scope, which sizes the reads.
+    refer telekinesis.Http2.Frame
+    refer telekinesis.Http2.ServerConnection
+    entry .apply   a reader over a pull endpoint, which it consumes: `Http2.FrameReader(duplex.source)`
+        Takes the endpoint by `consume`, so the caller gives up its own use of it: the reader is
+        now its only reader. Needs a `Buffering` in scope. The result is `Http2.FrameReader^`, a fresh
+        exclusive capability.
+    entry #expectPreface   consumes and checks a connection preface ahead of the first frame
+        `reader.expectPreface(preface)` reads exactly `preface.length` bytes and compares them: a
+        mismatch, or the stream ending within them, raises `Http2.Error` with the `Protocol`
+        reason _bad connection preface_. The server role's first read on a new connection, with
+        the client preface `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`. An update method.
+    entry #next   the next whole frame, or `Unset` at a clean end of stream
+        Blocks, refilling the endpoint, until a frame header and its declared payload are
+        buffered, then decodes them with `Http2.Frame.decode`. A stream ending after a header but
+        before its payload is complete raises `Http2.Error` with reason `Truncated`; a stream
+        ending between frames is `Unset`. Needs a `Tactic[Http2.Error]`. An update method.
 
 entry .Hpack   an HPACK codec: compresses and decompresses HTTP/2 header blocks with a dynamic table of its own
   detail
@@ -2376,7 +2422,7 @@ entry .Hpack   an HPACK codec: compresses and decompresses HTTP/2 header blocks 
       `PseudoHeaders` arranges.
   refer telekinesis.Hpack.Entry
   refer telekinesis.Hpack.Table
-  refer telekinesis.Huffman
+  refer telekinesis.Hpack.Huffman
   refer telekinesis.Http2
   entry .apply   a fresh codec with an empty dynamic table, as `Hpack()` or `Hpack(maxTableSize)`
       The table's byte limit is 4096 by default, the protocol's initial `SETTINGS_HEADER_TABLE_SIZE`.
@@ -2438,75 +2484,29 @@ entry .Hpack   an HPACK codec: compresses and decompresses HTTP/2 header blocks 
       order given, so pseudo-headers must come first. An update method: the codec must be held
       exclusively.
 
-entry .Huffman   the HPACK Huffman code: compresses and decompresses the strings of a header block
-  detail
-      The canonical code of RFC 7541 Appendix B, over the 256 byte values and an end-of-string
-      symbol. `Hpack` uses it for every name and value where it is shorter than the raw bytes;
-      a program needs it directly only to speak HPACK by hand.
+  entry .Huffman   the HPACK Huffman code: compresses and decompresses the strings of a header block
+    detail
+        The canonical code of RFC 7541 Appendix B, over the 256 byte values and an end-of-string
+        symbol. `Hpack` uses it for every name and value where it is shorter than the raw bytes;
+        a program needs it directly only to speak HPACK by hand.
 
-      ```scala
-      import soundness.*
-      import strategies.throwUnsafely
-      import codepages.asciiCodepage
+        ```scala
+        import soundness.*
+        import strategies.throwUnsafely
+        import codepages.asciiCodepage
 
-      val coded: Data = Huffman.encode(t"www.example.com".in[Data])   // 12 bytes, from 15
-      Huffman.decode(coded).utf8                                        // t"www.example.com"
-      ```
-  refer telekinesis.Hpack
-  entry .encode   Huffman-codes bytes, padding the final byte with one-bits
-      Most-significant bit first, with the last partial byte padded with the leading bits of the
-      end-of-string symbol, as the RFC requires. Never fails.
-  entry .decode   decodes a Huffman-coded string back to its bytes
-      Walks the bits against the code table, accepting and discarding the trailing padding.
-      Needs a `Tactic[Http2.Error]`, raised with reason `BadHuffman` for a run of more than 30
-      bits matching no symbol, or for padding which is eight bits or more or not all ones. The
-      decoder is a linear scan of the table per bit, so it is correct rather than fast.
-
-entry .FrameReader   reassembles whole HTTP/2 frames from a byte stream which arrives in arbitrary chunks
-  detail
-      A socket delivers bytes in whatever chunks the network makes, and a frame may span several
-      or share one. `FrameReader(source)` takes ownership of a `Stream[Data] over Credit` — a
-      `Duplex`'s `source` — buffers what it has read, and refills until a frame's nine-byte
-      header and its declared payload are both present, so `#next` returns one decoded `Frame`
-      at a time and `Unset` at a clean end of stream. It is the connection's single reader: an
-      exclusive, stateful capability which consumes the endpoint it is given, like a parser.
-
-      ```scala fuel
-      typecheck
-      ##
-      import soundness.*
-      import strategies.throwUnsafely
-
-      def frames(duplex: Duplex): List[Http2.Frame] =
-        val reader: FrameReader^ = FrameReader(duplex.source)
-        var frames: List[Http2.Frame] = Nil
-        var continue = true
-
-        while continue do reader.next() match
-          case frame: Http2.Frame => frames = frame :: frames
-          case _                  => continue = false
-
-        frames.reverse
-      ```
-
-      A server reads the client's 24-byte connection preface with `#expectPreface` before its
-      first `#next`. A `Buffering` must be in scope, which sizes the reads.
-  refer telekinesis.Http2.Frame
-  refer telekinesis.Http2.ServerConnection
-  entry .apply   a reader over a pull endpoint, which it consumes: `FrameReader(duplex.source)`
-      Takes the endpoint by `consume`, so the caller gives up its own use of it: the reader is
-      now its only reader. Needs a `Buffering` in scope. The result is `FrameReader^`, a fresh
-      exclusive capability.
-  entry #expectPreface   consumes and checks a connection preface ahead of the first frame
-      `reader.expectPreface(preface)` reads exactly `preface.length` bytes and compares them: a
-      mismatch, or the stream ending within them, raises `Http2.Error` with the `Protocol`
-      reason _bad connection preface_. The server role's first read on a new connection, with
-      the client preface `PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n`. An update method.
-  entry #next   the next whole frame, or `Unset` at a clean end of stream
-      Blocks, refilling the endpoint, until a frame header and its declared payload are
-      buffered, then decodes them with `Http2.Frame.decode`. A stream ending after a header but
-      before its payload is complete raises `Http2.Error` with reason `Truncated`; a stream
-      ending between frames is `Unset`. Needs a `Tactic[Http2.Error]`. An update method.
+        val coded: Data = Hpack.Huffman.encode(t"www.example.com".in[Data])  // 12 bytes, from 15
+        Hpack.Huffman.decode(coded).utf8                                       // t"www.example.com"
+        ```
+    refer telekinesis.Hpack
+    entry .encode   Huffman-codes bytes, padding the final byte with one-bits
+        Most-significant bit first, with the last partial byte padded with the leading bits of the
+        end-of-string symbol, as the RFC requires. Never fails.
+    entry .decode   decodes a Huffman-coded string back to its bytes
+        Walks the bits against the code table, accepting and discarding the trailing padding.
+        Needs a `Tactic[Http2.Error]`, raised with reason `BadHuffman` for a run of more than 30
+        bits matching no symbol, or for padding which is eight bits or more or not all ones. The
+        decoder is a linear scan of the table per bit, so it is correct rather than fast.
 
 entry .PseudoHeaders   translates between `Http.Request`/`Http.Response` and HTTP/2 header blocks, in both directions
   detail
@@ -2546,7 +2546,7 @@ entry .PseudoHeaders   translates between `Http.Request`/`Http.Response` and HTT
       `PseudoHeaders.requestOf(headerBlock, body)`: `:method` and `:path` become the method and
       target, `:authority` becomes the host (any port stripped, as for an HTTP/1.1 `Host`
       header), other pseudo-headers are dropped, and the remaining fields become the request's
-      headers; the version is 2.0. The body is a `Spring[Data]` the request takes ownership of,
+      headers; the version is 2.0. The body is a `Stream.Source[Data]` the request takes ownership of,
       typically one over the stream's inbound `DATA` frames. Needs a `Tactic[Http2.Error]`,
       raised with a `Protocol` reason for a block missing `:authority`, `:path` or `:method`, or
       whose `:authority` is not a host. The server role's inverse of `.request`.

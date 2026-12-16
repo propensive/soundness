@@ -36,16 +36,63 @@ import java.io as ji
 import java.util.jar as juj
 
 import anticipation.*
+import contingency.*
 import denominative.*
+import digression.*
+import distillate.*
+import gossamer.*
+import murmuration.to
 import prepositional.*
 import rudiments.*
 import symbolism.*
 import turbulence.*
 import vacuous.*
 import zephyrine.Credit
-import murmuration.to
 
 object Manifest:
+  object Decodable:
+    // As for `Encodable`: how a value is read depends on its type, whatever the attribute.
+    given text: [label <: Label] => label is Decodable of Text = identity(_)
+
+    given fqcn: [label <: Label] => (tactic: Tactic[Fqcn.Error])
+    =>  ( (label is Decodable of Fqcn)^{tactic} ) =
+      Fqcn(_)
+
+    given semver: [label <: Label] => (tactic: Tactic[Semver.Error])
+    =>  ( (label is Decodable of Semver)^{tactic} ) =
+      _.as[Semver]
+
+    given boolean: [label <: Label] => label is Decodable of Boolean = _.lower == t"true"
+
+    given texts: [label <: Label] => label is Decodable of List[Text] =
+      _.cut(t" ").filter(_ != t"")
+
+  trait Decodable extends Typeclass, Topical:
+    type Self <: Label
+
+    def decoded(text: Text): Topic
+
+  object Encodable:
+    // The format has one version, so the attribute has nothing to be told.
+    given manifestVersion: ("Manifest-Version" is Encodable of Unit) = _ => "1.0".tt
+
+    // An attribute says what its value is in its own type, `Manifest.Attribute[label, topic]`, so
+    // how a value is written depends on that type alone, whatever the attribute.
+    given text: [label <: Label] => label is Encodable of Text = identity(_)
+    given fqcn: [label <: Label] => label is Encodable of Fqcn = _.text
+    given texts: [label <: Label] => label is Encodable of List[Text] = _.join(t" ")
+
+    given semver: [label <: Label] => label is Encodable of Semver =
+      Semver.encodable.encoded(_)
+
+    given boolean: [label <: Label] => label is Encodable of Boolean =
+      if _ then t"true" else t"false"
+
+  trait Encodable extends Topical:
+    type Self <: Label
+
+    def encode(value: Topic): Text
+
   protected def parse[streamable: Streamable by Data over Credit](source: streamable): Manifest =
     val java = juj.Manifest(source.source[Data].inputStream)
 
@@ -82,14 +129,14 @@ object Manifest:
     type Topic = topic
     val key: Text = valueOf[label].tt
 
-    def parse(value: Text)(using decoder: (label is DecodableManifest of topic)^): topic =
+    def parse(value: Text)(using decoder: (label is Decodable of topic)^): topic =
       decoder.decoded(value)
 
-    def apply(value: topic)(using encoder: label is EncodableManifest of topic): Manifest.Entry =
+    def apply(value: topic)(using encoder: label is Encodable of topic): Manifest.Entry =
       Manifest.Entry(key, encoder.encode(value))
 
     // An attribute which has only one value, as `Manifest-Version` has, is written without one.
-    def apply()(using encoder: label is EncodableManifest of Unit): Manifest.Entry =
+    def apply()(using encoder: label is Encodable of Unit): Manifest.Entry =
       Manifest.Entry(key, encoder.encode(()))
 
   // ManifestEntry → Manifest.Entry
@@ -97,7 +144,7 @@ object Manifest:
 
 case class Manifest(entries: Map[Text, Text]):
   def apply[key <: Label](attribute: Manifest.Attribute[key, ?])
-    ( using decoder: (key is DecodableManifest of attribute.Topic)^ )
+    ( using decoder: (key is Manifest.Decodable of attribute.Topic)^ )
   :   Optional[attribute.Topic] =
 
     entries(attribute.key).let(decoder.decoded(_))

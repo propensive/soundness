@@ -82,14 +82,14 @@ private[octogenarian] object Objects:
 
     (headers.to(List), message)
 
-  def parseCommit(hash: Git.Hash, data: Data)(using Tactic[Git.Error]): Commit =
+  def parseCommit(hash: Git.Hash, data: Data)(using Tactic[Git.Error]): Git.Commit =
     val (headers, message) = split(data)
     def header(name: Text): Optional[Text] = headers.reap { case (`name`, value) => value }
 
     def signature(name: Text): Git.Signature =
       header(name).let(Git.Signature.parse(_)).or(abort(Git.Error(Reason.NoSuchObject(hash.text))))
 
-    Commit
+    Git.Commit
       ( hash,
         Git.Hash.unsafe(header(t"tree").or(abort(Git.Error(Reason.NoSuchObject(hash.text))))),
         headers.sweep { case (t"parent", value) => Git.Hash.unsafe(value) },

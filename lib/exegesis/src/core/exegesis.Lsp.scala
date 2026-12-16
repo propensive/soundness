@@ -74,7 +74,7 @@ object Lsp:
     given encodable: Range is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: Range is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
     def from(span: Span): Optional[Range] = span.startLine.let: startLine =>
@@ -93,7 +93,7 @@ object Lsp:
     given encodable: Location is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: Location is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class Location(uri: Text, range: Range)
@@ -104,7 +104,7 @@ object Lsp:
     given encodable: Envelope is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: Envelope is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   // Any JSON-RPC message, read only for the two members that decide how it is handled: the method
@@ -187,7 +187,7 @@ object Lsp:
     given encodable: InitializeResult is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: InitializeResult is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class InitializeResult
@@ -209,7 +209,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class CompletionItem
@@ -226,7 +226,7 @@ object Lsp:
     given encodable: CompletionList is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: CompletionList is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class CompletionList(isIncomplete: Boolean = false, items: List[CompletionItem] = Nil)
@@ -237,7 +237,7 @@ object Lsp:
     given encodable: Hover is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: Hover is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class Hover(contents: MarkupContent, range: Optional[Range] = Unset)
@@ -250,7 +250,7 @@ object Lsp:
     given encodable: DocumentSymbol is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: DocumentSymbol is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class DocumentSymbol
@@ -268,7 +268,7 @@ object Lsp:
     given encodable: TextEdit is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: TextEdit is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class TextEdit(range: Range, newText: Text)
@@ -283,7 +283,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class WorkspaceEdit(changes: Optional[Map[Text, List[TextEdit]]] = Unset)
@@ -300,7 +300,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class CodeAction
@@ -322,7 +322,7 @@ object Lsp:
     given encodable: SignatureHelp is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: SignatureHelp is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class SignatureHelp
@@ -336,7 +336,7 @@ object Lsp:
     given encodable: DocumentHighlight is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: DocumentHighlight is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class DocumentHighlight(range: Range, kind: Optional[DocumentHighlightKind] = Unset)
@@ -347,7 +347,7 @@ object Lsp:
     given encodable: FoldingRange is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: FoldingRange is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class FoldingRange
@@ -364,7 +364,7 @@ object Lsp:
     given encodable: SelectionRange is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: SelectionRange is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class SelectionRange(range: Range, parent: Optional[SelectionRange] = Unset)
@@ -385,7 +385,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class CodeLens
@@ -401,7 +401,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class DocumentLink
@@ -419,7 +419,7 @@ object Lsp:
     given encodable: ColorInformation is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: ColorInformation is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class ColorInformation(range: Range, color: Color)
@@ -430,7 +430,7 @@ object Lsp:
     given encodable: ColorPresentation is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: ColorPresentation is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class ColorPresentation
@@ -450,7 +450,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class CallHierarchyItem
@@ -469,7 +469,7 @@ object Lsp:
     given encodable: CallHierarchyIncomingCall is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: CallHierarchyIncomingCall is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class CallHierarchyIncomingCall(from: CallHierarchyItem, fromRanges: List[Range])
@@ -479,7 +479,7 @@ object Lsp:
     given encodable: CallHierarchyOutgoingCall is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: CallHierarchyOutgoingCall is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class CallHierarchyOutgoingCall(to: CallHierarchyItem, fromRanges: List[Range])
@@ -494,7 +494,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class TypeHierarchyItem
@@ -516,7 +516,7 @@ object Lsp:
     given encodable: SemanticTokens is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: SemanticTokens is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class SemanticTokens(resultId: Optional[Text] = Unset, data: List[Int] = Nil)
@@ -528,7 +528,7 @@ object Lsp:
     given encodable: SemanticTokensDelta is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: SemanticTokensDelta is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class SemanticTokensDelta
@@ -546,7 +546,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class InlayHint
@@ -568,7 +568,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class InlineValueContext(frameId: Int, stoppedLocation: Range)
@@ -578,7 +578,7 @@ object Lsp:
     given encodable: InlineValueText is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: InlineValueText is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class InlineValueText(range: Range, text: Text)
@@ -589,7 +589,7 @@ object Lsp:
     given encodable: LinkedEditingRanges is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: LinkedEditingRanges is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class LinkedEditingRanges(ranges: List[Range], wordPattern: Optional[Text] = Unset)
@@ -599,7 +599,7 @@ object Lsp:
     given encodable: Moniker is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: Moniker is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class Moniker(scheme: Text, identifier: Text, unique: Text, kind: Optional[Text] = Unset)
@@ -612,7 +612,7 @@ object Lsp:
     given encodable: DocumentDiagnosticReport is Json.Encodable = Json.EncodableDerivation.derived
 
     given decodable: DocumentDiagnosticReport is Json.Decodable =
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class DocumentDiagnosticReport
@@ -630,7 +630,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class WorkspaceSymbol
@@ -651,7 +651,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class FileEvent(uri: Text, `type`: FileChangeType)
@@ -667,7 +667,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class WorkspaceFoldersChangeEvent(added: List[Folder], removed: List[Folder])
@@ -682,7 +682,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class FileCreate(uri: Text)
@@ -697,7 +697,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class FileRename(oldUri: Text, newUri: Text)
@@ -712,7 +712,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class FileDelete(uri: Text)
@@ -729,7 +729,7 @@ object Lsp:
       // inside the derivation's field thunks cannot flow into their capture roots), and a
       // decode failure surfaces as a `Json.Error` handled at the transport. Sealed pure so the
       // instance can live in this object: a tracked field would make the object a capability.
-      given tactic: Tactic[Json.Error] = ThrowTactic()
+      given tactic: Tactic[Json.Error] = Tactic.Throw()
       Json.DecodableDerivation.derived
 
   case class Diagnostic
@@ -1558,10 +1558,153 @@ object Lsp:
     // message that is not a request.
     case Answer(result: Json)
 
+  // Establishes a session with a language server: opens the channel to it, starts a writer draining
+  // the connection's outgoing messages onto it and a reader routing what comes back, lends the
+  // connection, and tears everything down afterwards.
+  //
+  // The reader is its own task, which is what lets a caller block on a response: a request awaits
+  // its promise while the reader goes on reading, so several requests may be in flight at once and
+  // may be answered out of order. (A server, whose handlers run on the thread reading its input,
+  // cannot do the same — hence the notifications-only restriction documented on `Lsp.Client`, which
+  // does not apply in this direction.)
+  object Sessional:
+    // A free function, not a method: the reader is supplied as a partly-applied `pump`, whose
+    // closure captures the observer, and a method of the session would have that same observer in
+    // its own prefix — an overlap separation checking rejects.
+    // The two sides of a transport, as the exchange's tasks run them: the sink and the channel
+    // are minted *inside* the writer and reader tasks, each under its task's own tactic, so a
+    // truncated write or read, or a malformed frame, is that task's fault, reported to the
+    // probate, and neither task retains a tactic from outside. An instance captures only what a
+    // task may retain: the observer, a stream or a job.
+    private[exegesis] trait Writing:
+      def sink(using Tactic[Truncation.Error]): (Intake[Data] over Credit)^
+
+    private[exegesis] trait Reading:
+      def read(receive: Text => Unit)(using Tactic[Framing.Error | Truncation.Error]): Unit
+
+    private[exegesis] def exchange[result]
+      ( listener: Lsp.Listener,
+        observer: Lsp.Observer,
+        writing:  Writing^{caps.any.only[anticipation.Durable]},
+        reading:  Reading^{caps.any.only[anticipation.Durable]} )
+      ( lambda: Lsp.Connection => result )
+      ( using Monitor, Probate, Diagnostics )
+    :   result =
+
+      import Json.jsonEncodableInText
+
+      // Sealed: the connection captures this session's monitor and diagnostics, and an honest
+      // `Lsp.Connection^` would hide them from the writer and reader that serve it. It is a local
+      // of this method, lent to `lambda` and dead once `lambda` returns.
+      // [construction-fresh] fresh connection sealed so writer/reader share it
+      val connection: Lsp.Connection = caps.unsafe.unsafeAssumePure(Lsp.Connection())
+      val inbound: Lsp.Client = LspInbound(listener)
+
+      // As in `Lsp.listen`, the dispatch closure is a local of this method and its target is
+      // confined to it.
+      // Pure: the dispatcher closes only over the (pure-typed) inbound client.
+      val dispatch: Json ->{caps.any.only[anticipation.Durable]} Optional[Json] =
+        JsonRpc.serve[Lsp.Client](inbound)
+
+      val notifications: List[Text] = JsonRpc.methods[Lsp.Client]
+
+      // A single writer, so writes never interleave. The observer sees the encoded body, not the
+      // framing, matching `listen`.
+      // The writer task owns the sink it frames messages onto.
+      val writer = async[Relenting[Unit], Truncation.Error]: (_, tactic) ?=>
+        val sink0 = writing.sink(using tactic)
+
+        // The stdlib view is drained element by element, without memoizing the live chain; the
+        // sink is finished when the drain ends, or when the task is cancelled.
+        try
+          connection.outgoing.each: json =>
+            val body: Text = json.encode
+            observer.sent(body)
+            sink0.put(LspTransport.frame(body))
+            sink0.flush()
+        finally sink0.finish()
+
+        relent()
+
+      // The channel is read by a partly-applied `pump`, rather than by handing the stream over: the
+      // stream is single-owner, so it is minted and consumed within the reader task, which also
+      // keeps this thread off the channel's first refill — a blocking read that would otherwise
+      // happen before the writer that unblocks it has started.
+      val reader = async[Relenting[Unit], Framing.Error | Truncation.Error]: (_, tactic) ?=>
+        given Tactic[Framing.Error | Truncation.Error] = tactic
+
+        reading.read: message =>
+          safely(message.as[Json]).let: json =>
+            if listener.intercept(json) then Unset
+            else Lsp.method(json).lay(dispatch(json)): method =>
+              // A method this client models is dispatched to the listener's handler; anything else
+              // is a request the server makes of its client, which the listener answers, or a
+              // notification it is free to ignore.
+              if notifications.has(method) then dispatch(json) else Lsp.requestId(json).let: id =>
+                val params: Json = Lsp.params(json)
+                val answer = listener.request(method, params).or(Json.ast(Json.Ast(Unset)))
+                connection.put(JsonRpc.Response("2.0", answer, id).in[Json])
+
+        relent()
+
+      try lambda(connection) finally
+        reader.cancel()
+        writer.cancel()
+
+  class Sessional
+    ( listener: Lsp.Listener = Lsp.Listener.Quiet,
+      observer: Lsp.Observer = Lsp.Observer.Silent )
+    ( using Monitor, Probate, Diagnostics, WorkingDirectory, Environment, Tactic[Lsp.Error] )
+  extends aperture.Sessional:
+    type Self = Lsp.Server
+    type Result = Lsp.Connection^
+
+    def session[result](target: Lsp.Server)(lambda: (session: Result) ?=> result): result =
+      target match
+        case Lsp.Server.Streams(input, output) =>
+          // The sink and the channel are minted by the exchange's writer and reader tasks, each
+          // under its own tactic (see `exchange`).
+          val writing = new Sessional.Writing:
+            def sink(using Tactic[Truncation.Error]): (Intake[Data] over Credit)^ =
+              summon[(ji.OutputStream is Sink by Data over Credit)^].intake(output)
+
+          val reading = new Sessional.Reading:
+            def read(receive: Text => Unit)(using Tactic[Framing.Error | Truncation.Error]): Unit =
+              val streamable = summon[(ji.InputStream is Streamable by Data over Credit)^]
+              LspTransport.pump(streamable.stream(input), observer)(receive)
+
+          Sessional.exchange(listener, observer, writing, reading)(lambda(using _))
+
+        case Lsp.Server.Process(command) =>
+          // Launched with a silent logger — an exec log has no channel to reach, since a language
+          // server owns standard output — and a failure to launch reported as `Unstarted` through
+          // the session's tactic, since `Sessional#session` fixes the signature.
+          import eucalyptus.logging.silentLogging
+
+          val job =
+            mitigate:
+              case error: Exec.Error =>
+                Lsp.Error(Lsp.Error.Reason.Unstarted, error.message.text)(using error.diagnostics)
+
+            . protect(command.fork[Exit]())
+
+          // The child is killed rather than waited for: a server that ignores `exit`, or that never
+          // receives it because the exchange ended early, would otherwise outlive the session it
+          // was lent to.
+          val writing = new Sessional.Writing:
+            def sink(using Tactic[Truncation.Error]): (Intake[Data] over Credit)^ = job.intake
+
+          val reading = new Sessional.Reading:
+            def read(receive: Text => Unit)(using Tactic[Framing.Error | Truncation.Error]): Unit =
+              LspTransport.pump(job.stdout(), observer)(receive)
+
+          try Sessional.exchange(listener, observer, writing, reading)(lambda(using _))
+          finally job.abort()
+
   object Server:
     // Named, not anonymous: an anonymous subclass would freshen the capability types in the
     // instance's inferred `Result` (see the note on coaxial's `Sessional` instance). A listener or
-    // an observer is supplied by constructing an `LspSessional` explicitly and binding it as a
+    // an observer is supplied by constructing an `Lsp.Sessional` explicitly and binding it as a
     // given; the ambient instance is the silent one.
     // The listener and the observer come from the context rather than from the target: a value
     // capturing the session's monitor may not be bound to a name at the use site, and an instance
@@ -1574,12 +1717,12 @@ object Lsp:
                       tactic:      Tactic[Lsp.Error],
                       listener:    Lsp.Listener^,
                       observer:    Lsp.Observer^)
-    =>  ( LspSessional^{monitor, tactic} ) =
+    =>  ( Sessional^{monitor, tactic} ) =
       // The listener and the observer are sealed into the instance: both are used only while the
       // session is open — which the lambda `session` lends to bounds — and admitting them to the
       // instance's type would put a capability in the type of anything that summons it, including
       // a static object's method.
-      LspSessional
+      Sessional
         // [field-purity] listener and observer sealed into sessional instance
         ( caps.unsafe.unsafeAssumePure(listener), caps.unsafe.unsafeAssumePure(observer) )
 
@@ -1761,19 +1904,26 @@ object Lsp:
     // are this connection and the Lsp object, both already reachable through the member that
     // holds it, so the pure interface type loses nothing that is not confined here anyway.
     // [quote-wall]
-    val lifecycle:  LspLifecycle  = caps.unsafe.unsafeAssumePure(channel.proxy[LspLifecycle])
+    val lifecycle: Protocol.Lifecycle =
+      caps.unsafe.unsafeAssumePure(channel.proxy[Protocol.Lifecycle])
     // [quote-wall]
-    val language:   LspLanguage   = caps.unsafe.unsafeAssumePure(channel.proxy[LspLanguage])
+    val language: Protocol.Language =
+      caps.unsafe.unsafeAssumePure(channel.proxy[Protocol.Language])
     // [quote-wall]
-    val navigation: LspNavigation = caps.unsafe.unsafeAssumePure(channel.proxy[LspNavigation])
+    val navigation: Protocol.Navigation =
+      caps.unsafe.unsafeAssumePure(channel.proxy[Protocol.Navigation])
     // [quote-wall]
-    val editing:    LspEditing    = caps.unsafe.unsafeAssumePure(channel.proxy[LspEditing])
+    val editing: Protocol.Editing =
+      caps.unsafe.unsafeAssumePure(channel.proxy[Protocol.Editing])
     // [quote-wall]
-    val advanced:   LspAdvanced   = caps.unsafe.unsafeAssumePure(channel.proxy[LspAdvanced])
+    val advanced: Protocol.Advanced =
+      caps.unsafe.unsafeAssumePure(channel.proxy[Protocol.Advanced])
     // [quote-wall]
-    val workspace:  LspWorkspace  = caps.unsafe.unsafeAssumePure(channel.proxy[LspWorkspace])
+    val workspace: Protocol.Workspace =
+      caps.unsafe.unsafeAssumePure(channel.proxy[Protocol.Workspace])
     // [quote-wall]
-    val resolve:    LspResolve    = caps.unsafe.unsafeAssumePure(channel.proxy[LspResolve])
+    val resolve: Protocol.Resolve =
+      caps.unsafe.unsafeAssumePure(channel.proxy[Protocol.Resolve])
 
     // A fault the server reports as an error response arrives as a `JsonRpc.Error` carrying the
     // wire code, which is exactly the vocabulary of `Lsp.Error.Reason`; a code outside the standard
@@ -1944,7 +2094,7 @@ object Lsp:
   object Dispatch:
     private object lifecycleRoute:
       def apply(server: Lsp): Json => Optional[Json] =
-        JsonRpc.serve[LspLifecycle](server)
+        JsonRpc.serve[Protocol.Lifecycle](server)
 
     // Materialized here because the `JsonRpc.serve` macro's `Expr.summon` cannot
     // expand jacinta's inline `encodable` given for the opaque `List` alias.
@@ -1956,27 +2106,27 @@ object Lsp:
 
     private object languageRoute:
       def apply(server: Lsp): Json => Optional[Json] =
-        JsonRpc.serve[LspLanguage](server)
+        JsonRpc.serve[Protocol.Language](server)
 
     private object navigationRoute:
       def apply(server: Lsp): Json => Optional[Json] =
-        JsonRpc.serve[LspNavigation](server)
+        JsonRpc.serve[Protocol.Navigation](server)
 
     private object editingRoute:
       def apply(server: Lsp): Json => Optional[Json] =
-        JsonRpc.serve[LspEditing](server)
+        JsonRpc.serve[Protocol.Editing](server)
 
     private object advancedRoute:
       def apply(server: Lsp): Json => Optional[Json] =
-        JsonRpc.serve[LspAdvanced](server)
+        JsonRpc.serve[Protocol.Advanced](server)
 
     private object workspaceRoute:
       def apply(server: Lsp): Json => Optional[Json] =
-        JsonRpc.serve[LspWorkspace](server)
+        JsonRpc.serve[Protocol.Workspace](server)
 
     private object resolveRoute:
       def apply(server: Lsp): Json => Optional[Json] =
-        JsonRpc.serve[LspResolve](server)
+        JsonRpc.serve[Protocol.Resolve](server)
 
     def apply(server: Lsp): Json => Optional[Json] =
       import dynamicAccess.dynamicJson
@@ -1985,13 +2135,13 @@ object Lsp:
       // rather than a list of tuples: an expected type at the expansion site freshens the opaque
       // `Text` inside the result, and function values in an invariant container hit boxed-capture
       // mismatches under capture checking.
-      val lifecycleMethods = JsonRpc.methods[LspLifecycle]
-      val languageMethods = JsonRpc.methods[LspLanguage]
-      val navigationMethods = JsonRpc.methods[LspNavigation]
-      val editingMethods = JsonRpc.methods[LspEditing]
-      val advancedMethods = JsonRpc.methods[LspAdvanced]
-      val workspaceMethods = JsonRpc.methods[LspWorkspace]
-      val resolveMethods = JsonRpc.methods[LspResolve]
+      val lifecycleMethods = JsonRpc.methods[Protocol.Lifecycle]
+      val languageMethods = JsonRpc.methods[Protocol.Language]
+      val navigationMethods = JsonRpc.methods[Protocol.Navigation]
+      val editingMethods = JsonRpc.methods[Protocol.Editing]
+      val advancedMethods = JsonRpc.methods[Protocol.Advanced]
+      val workspaceMethods = JsonRpc.methods[Protocol.Workspace]
+      val resolveMethods = JsonRpc.methods[Protocol.Resolve]
 
       val lifecycle = lifecycleRoute(server)
       val language = languageRoute(server)
@@ -2680,304 +2830,308 @@ object Lsp:
     @scala.caps.unsafe.untrackedCaptures
     var connected0: AnyRef | Null = null
 
-// The Language Server Protocol request/notification surface. It is split into several sub-traits
-// purely so that each can be compiled into its own JSON-RPC dispatcher class: `JsonRpc.serve`
-// inlines a schema-carrying codec for every method it covers, so a single dispatcher for the whole
-// protocol would overflow the JVM per-class constant-pool limit. `LspServer.dispatcher` routes each
-// request to the sub-dispatcher whose interface declares its method (see `JsonRpc.methods`).
-
-trait LspLifecycle:
-
-  @rpc
-  def initialize
-    ( processId:        Optional[Int],
-      clientInfo:       Optional[Lsp.ClientInfo],
-      locale:           Optional[Text],
-      rootUri:          Optional[Text],
-      capabilities:     Json,
-      workspaceFolders: Optional[List[Lsp.Folder]] )
-  :   Lsp.InitializeResult
-
-  @rpc
-  def initialized(): Unit
-
-  @rpc
-  def shutdown(): Json
-
-  @rpc
-  def exit(): Unit
-
-  @rpc
-  def `textDocument/didOpen`(textDocument: Lsp.TextDocumentItem): Unit
-
-  @rpc
-  def `textDocument/didChange`
-    ( textDocument:   Lsp.VersionedTextDocumentIdentifier,
-      contentChanges: List[Lsp.TextDocumentContentChangeEvent] )
-  :   Unit
-
-  @rpc
-  def `textDocument/didSave`
-    ( textDocument: Lsp.TextDocumentIdentifier, text: Optional[Text] )
-  :   Unit
-
-  @rpc
-  def `textDocument/didClose`(textDocument: Lsp.TextDocumentIdentifier): Unit
-
-trait LspLanguage:
-
-  @rpc
-  def `textDocument/completion`
-    ( textDocument: Lsp.TextDocumentIdentifier,
-      position:     Lsp.Position,
-      context:      Optional[Lsp.CompletionContext] )
-  :   Lsp.CompletionList
-
-  @rpc
-  def `textDocument/hover`(textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position)
-  :   Optional[Lsp.Hover]
-
-  @rpc
-  def `textDocument/definition`(textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position)
-  :   List[Lsp.Location]
-
-  @rpc
-  def `textDocument/references`
-    ( textDocument: Lsp.TextDocumentIdentifier,
-      position:     Lsp.Position,
-      context:      Lsp.ReferenceContext )
-  :   List[Lsp.Location]
-
-  @rpc
-  def `textDocument/documentSymbol`(textDocument: Lsp.TextDocumentIdentifier)
-  :   List[Lsp.DocumentSymbol]
-
-  @rpc
-  def `textDocument/formatting`
-    ( textDocument: Lsp.TextDocumentIdentifier, options: Lsp.FormattingOptions )
-  :   List[Lsp.TextEdit]
-
-  @rpc
-  def `textDocument/rename`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position, newName: Text )
-  :   Lsp.WorkspaceEdit
-
-  @rpc
-  def `textDocument/codeAction`
-    ( textDocument: Lsp.TextDocumentIdentifier,
-      range:        Lsp.Range,
-      context:      Lsp.CodeActionContext )
-  :   List[Lsp.CodeAction]
-
-  @rpc
-  def `textDocument/signatureHelp`(textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position)
-  :   Optional[Lsp.SignatureHelp]
-
-trait LspNavigation:
-
-  @rpc
-  def `textDocument/declaration`(textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position)
-  :   List[Lsp.Location]
-
-  @rpc
-  def `textDocument/typeDefinition`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-  :   List[Lsp.Location]
-
-  @rpc
-  def `textDocument/implementation`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-  :   List[Lsp.Location]
-
-  @rpc
-  def `textDocument/documentHighlight`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-  :   List[Lsp.DocumentHighlight]
-
-  @rpc
-  def `textDocument/foldingRange`(textDocument: Lsp.TextDocumentIdentifier)
-  :   List[Lsp.FoldingRange]
-
-  @rpc
-  def `textDocument/selectionRange`
-    ( textDocument: Lsp.TextDocumentIdentifier, positions: List[Lsp.Position] )
-  :   List[Lsp.SelectionRange]
-
-  @rpc
-  def `textDocument/documentLink`(textDocument: Lsp.TextDocumentIdentifier)
-  :   List[Lsp.DocumentLink]
-
-  @rpc
-  def `textDocument/codeLens`(textDocument: Lsp.TextDocumentIdentifier): List[Lsp.CodeLens]
-
-  @rpc
-  def `textDocument/documentColor`(textDocument: Lsp.TextDocumentIdentifier)
-  :   List[Lsp.ColorInformation]
-
-  @rpc
-  def `textDocument/colorPresentation`
-    ( textDocument: Lsp.TextDocumentIdentifier, color: Lsp.Color, range: Lsp.Range )
-  :   List[Lsp.ColorPresentation]
-
-trait LspEditing:
-
-  @rpc
-  def `textDocument/rangeFormatting`
-    ( textDocument: Lsp.TextDocumentIdentifier,
-      range:        Lsp.Range,
-      options:      Lsp.FormattingOptions )
-  :   List[Lsp.TextEdit]
-
-  @rpc
-  def `textDocument/onTypeFormatting`
-    ( textDocument: Lsp.TextDocumentIdentifier,
-      position:     Lsp.Position,
-      ch:           Text,
-      options:      Lsp.FormattingOptions )
-  :   List[Lsp.TextEdit]
-
-  @rpc
-  def `textDocument/prepareRename`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-  :   Optional[Lsp.Range]
-
-  @rpc
-  def `textDocument/willSave`
-    ( textDocument: Lsp.TextDocumentIdentifier, reason: Lsp.TextDocumentSaveReason )
-  :   Unit
-
-  @rpc
-  def `textDocument/willSaveWaitUntil`
-    ( textDocument: Lsp.TextDocumentIdentifier, reason: Lsp.TextDocumentSaveReason )
-  :   List[Lsp.TextEdit]
-
-  @rpc
-  def `textDocument/prepareCallHierarchy`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-  :   List[Lsp.CallHierarchyItem]
-
-  @rpc
-  def `callHierarchy/incomingCalls`(item: Lsp.CallHierarchyItem)
-  :   List[Lsp.CallHierarchyIncomingCall]
-
-  @rpc
-  def `callHierarchy/outgoingCalls`(item: Lsp.CallHierarchyItem)
-  :   List[Lsp.CallHierarchyOutgoingCall]
-
-  @rpc
-  def `textDocument/prepareTypeHierarchy`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-  :   List[Lsp.TypeHierarchyItem]
-
-  @rpc
-  def `typeHierarchy/supertypes`(item: Lsp.TypeHierarchyItem): List[Lsp.TypeHierarchyItem]
-
-  @rpc
-  def `typeHierarchy/subtypes`(item: Lsp.TypeHierarchyItem): List[Lsp.TypeHierarchyItem]
-
-trait LspAdvanced:
+  // The Language Server Protocol request/notification surface. It is split into several
+  // sub-traits purely so that each can be compiled into its own JSON-RPC dispatcher class:
+  // `JsonRpc.serve` inlines a schema-carrying codec for every method it covers, so a single
+  // dispatcher for the whole protocol would overflow the JVM per-class constant-pool limit.
+  // `LspServer.dispatcher` routes each request to the sub-dispatcher whose interface declares its
+  // method (see `JsonRpc.methods`).
+  object Protocol:
+    trait Lifecycle:
+
+      @rpc
+      def initialize
+        ( processId:        Optional[Int],
+          clientInfo:       Optional[Lsp.ClientInfo],
+          locale:           Optional[Text],
+          rootUri:          Optional[Text],
+          capabilities:     Json,
+          workspaceFolders: Optional[List[Lsp.Folder]] )
+      :   Lsp.InitializeResult
+
+      @rpc
+      def initialized(): Unit
+
+      @rpc
+      def shutdown(): Json
+
+      @rpc
+      def exit(): Unit
+
+      @rpc
+      def `textDocument/didOpen`(textDocument: Lsp.TextDocumentItem): Unit
+
+      @rpc
+      def `textDocument/didChange`
+        ( textDocument:   Lsp.VersionedTextDocumentIdentifier,
+          contentChanges: List[Lsp.TextDocumentContentChangeEvent] )
+      :   Unit
+
+      @rpc
+      def `textDocument/didSave`
+        ( textDocument: Lsp.TextDocumentIdentifier, text: Optional[Text] )
+      :   Unit
+
+      @rpc
+      def `textDocument/didClose`(textDocument: Lsp.TextDocumentIdentifier): Unit
+
+    trait Language:
+
+      @rpc
+      def `textDocument/completion`
+        ( textDocument: Lsp.TextDocumentIdentifier,
+          position:     Lsp.Position,
+          context:      Optional[Lsp.CompletionContext] )
+      :   Lsp.CompletionList
+
+      @rpc
+      def `textDocument/hover`(textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position)
+      :   Optional[Lsp.Hover]
+
+      @rpc
+      def `textDocument/definition`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   List[Lsp.Location]
+
+      @rpc
+      def `textDocument/references`
+        ( textDocument: Lsp.TextDocumentIdentifier,
+          position:     Lsp.Position,
+          context:      Lsp.ReferenceContext )
+      :   List[Lsp.Location]
+
+      @rpc
+      def `textDocument/documentSymbol`(textDocument: Lsp.TextDocumentIdentifier)
+      :   List[Lsp.DocumentSymbol]
+
+      @rpc
+      def `textDocument/formatting`
+        ( textDocument: Lsp.TextDocumentIdentifier, options: Lsp.FormattingOptions )
+      :   List[Lsp.TextEdit]
+
+      @rpc
+      def `textDocument/rename`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position, newName: Text )
+      :   Lsp.WorkspaceEdit
+
+      @rpc
+      def `textDocument/codeAction`
+        ( textDocument: Lsp.TextDocumentIdentifier,
+          range:        Lsp.Range,
+          context:      Lsp.CodeActionContext )
+      :   List[Lsp.CodeAction]
+
+      @rpc
+      def `textDocument/signatureHelp`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   Optional[Lsp.SignatureHelp]
+
+    trait Navigation:
+
+      @rpc
+      def `textDocument/declaration`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   List[Lsp.Location]
+
+      @rpc
+      def `textDocument/typeDefinition`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   List[Lsp.Location]
+
+      @rpc
+      def `textDocument/implementation`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   List[Lsp.Location]
+
+      @rpc
+      def `textDocument/documentHighlight`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   List[Lsp.DocumentHighlight]
+
+      @rpc
+      def `textDocument/foldingRange`(textDocument: Lsp.TextDocumentIdentifier)
+      :   List[Lsp.FoldingRange]
+
+      @rpc
+      def `textDocument/selectionRange`
+        ( textDocument: Lsp.TextDocumentIdentifier, positions: List[Lsp.Position] )
+      :   List[Lsp.SelectionRange]
+
+      @rpc
+      def `textDocument/documentLink`(textDocument: Lsp.TextDocumentIdentifier)
+      :   List[Lsp.DocumentLink]
+
+      @rpc
+      def `textDocument/codeLens`(textDocument: Lsp.TextDocumentIdentifier): List[Lsp.CodeLens]
+
+      @rpc
+      def `textDocument/documentColor`(textDocument: Lsp.TextDocumentIdentifier)
+      :   List[Lsp.ColorInformation]
+
+      @rpc
+      def `textDocument/colorPresentation`
+        ( textDocument: Lsp.TextDocumentIdentifier, color: Lsp.Color, range: Lsp.Range )
+      :   List[Lsp.ColorPresentation]
+
+    trait Editing:
+
+      @rpc
+      def `textDocument/rangeFormatting`
+        ( textDocument: Lsp.TextDocumentIdentifier,
+          range:        Lsp.Range,
+          options:      Lsp.FormattingOptions )
+      :   List[Lsp.TextEdit]
+
+      @rpc
+      def `textDocument/onTypeFormatting`
+        ( textDocument: Lsp.TextDocumentIdentifier,
+          position:     Lsp.Position,
+          ch:           Text,
+          options:      Lsp.FormattingOptions )
+      :   List[Lsp.TextEdit]
+
+      @rpc
+      def `textDocument/prepareRename`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   Optional[Lsp.Range]
+
+      @rpc
+      def `textDocument/willSave`
+        ( textDocument: Lsp.TextDocumentIdentifier, reason: Lsp.TextDocumentSaveReason )
+      :   Unit
+
+      @rpc
+      def `textDocument/willSaveWaitUntil`
+        ( textDocument: Lsp.TextDocumentIdentifier, reason: Lsp.TextDocumentSaveReason )
+      :   List[Lsp.TextEdit]
+
+      @rpc
+      def `textDocument/prepareCallHierarchy`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   List[Lsp.CallHierarchyItem]
+
+      @rpc
+      def `callHierarchy/incomingCalls`(item: Lsp.CallHierarchyItem)
+      :   List[Lsp.CallHierarchyIncomingCall]
+
+      @rpc
+      def `callHierarchy/outgoingCalls`(item: Lsp.CallHierarchyItem)
+      :   List[Lsp.CallHierarchyOutgoingCall]
+
+      @rpc
+      def `textDocument/prepareTypeHierarchy`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   List[Lsp.TypeHierarchyItem]
+
+      @rpc
+      def `typeHierarchy/supertypes`(item: Lsp.TypeHierarchyItem): List[Lsp.TypeHierarchyItem]
+
+      @rpc
+      def `typeHierarchy/subtypes`(item: Lsp.TypeHierarchyItem): List[Lsp.TypeHierarchyItem]
+
+    trait Advanced:
 
-  @rpc
-  def `textDocument/semanticTokens/full`(textDocument: Lsp.TextDocumentIdentifier)
-  :   Lsp.SemanticTokens
-
-  @rpc
-  def `textDocument/semanticTokens/full/delta`
-    ( textDocument: Lsp.TextDocumentIdentifier, previousResultId: Text )
-  :   Lsp.SemanticTokensDelta
-
-  @rpc
-  def `textDocument/semanticTokens/range`
-    ( textDocument: Lsp.TextDocumentIdentifier, range: Lsp.Range )
-  :   Lsp.SemanticTokens
-
-  @rpc
-  def `textDocument/inlayHint`(textDocument: Lsp.TextDocumentIdentifier, range: Lsp.Range)
-  :   List[Lsp.InlayHint]
-
-  @rpc
-  def `textDocument/inlineValue`
-    ( textDocument: Lsp.TextDocumentIdentifier,
-      range:        Lsp.Range,
-      context:      Lsp.InlineValueContext )
-  :   List[Lsp.InlineValueText]
-
-  @rpc
-  def `textDocument/linkedEditingRange`
-    ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
-  :   Optional[Lsp.LinkedEditingRanges]
-
-  @rpc
-  def `textDocument/moniker`(textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position)
-  :   List[Lsp.Moniker]
-
-  @rpc
-  def `textDocument/diagnostic`
-    ( textDocument:     Lsp.TextDocumentIdentifier,
-      identifier:       Optional[Text],
-      previousResultId: Optional[Text] )
-  :   Lsp.DocumentDiagnosticReport
-
-trait LspWorkspace:
-
-  @rpc
-  def `workspace/symbol`(query: Text): List[Lsp.WorkspaceSymbol]
-
-  @rpc
-  def `workspace/executeCommand`(command: Text, arguments: Optional[List[Json]]): Optional[Json]
-
-  @rpc
-  def `workspace/didChangeConfiguration`(settings: Json): Unit
-
-  @rpc
-  def `workspace/didChangeWatchedFiles`(changes: List[Lsp.FileEvent]): Unit
-
-  @rpc
-  def `workspace/didChangeWorkspaceFolders`(event: Lsp.WorkspaceFoldersChangeEvent): Unit
-
-  @rpc
-  def `workspace/willCreateFiles`(files: List[Lsp.FileCreate]): Optional[Lsp.WorkspaceEdit]
-
-  @rpc
-  def `workspace/didCreateFiles`(files: List[Lsp.FileCreate]): Unit
-
-  @rpc
-  def `workspace/willRenameFiles`(files: List[Lsp.FileRename]): Optional[Lsp.WorkspaceEdit]
-
-  @rpc
-  def `workspace/didRenameFiles`(files: List[Lsp.FileRename]): Unit
-
-  @rpc
-  def `workspace/willDeleteFiles`(files: List[Lsp.FileDelete]): Optional[Lsp.WorkspaceEdit]
-
-  @rpc
-  def `workspace/didDeleteFiles`(files: List[Lsp.FileDelete]): Unit
-
-  @rpc
-  def `$/setTrace`(value: Text): Unit
-
-// The `*/resolve` requests: the client sends back an item it received earlier for the server to
-// fill in lazily-computed fields. Their wire `params` is the bare item, not a `params` object with
-// named fields, so each parameter is marked `@bare` (see `obligatory.bare`).
-trait LspResolve:
-
-  @rpc
-  def `completionItem/resolve`(@bare item: Lsp.CompletionItem): Lsp.CompletionItem
-
-  @rpc
-  def `codeAction/resolve`(@bare codeAction: Lsp.CodeAction): Lsp.CodeAction
-
-  @rpc
-  def `codeLens/resolve`(@bare codeLens: Lsp.CodeLens): Lsp.CodeLens
-
-  @rpc
-  def `documentLink/resolve`(@bare documentLink: Lsp.DocumentLink): Lsp.DocumentLink
-
-  @rpc
-  def `inlayHint/resolve`(@bare inlayHint: Lsp.InlayHint): Lsp.InlayHint
-
-  @rpc
-  def `workspaceSymbol/resolve`(@bare workspaceSymbol: Lsp.WorkspaceSymbol): Lsp.WorkspaceSymbol
+      @rpc
+      def `textDocument/semanticTokens/full`(textDocument: Lsp.TextDocumentIdentifier)
+      :   Lsp.SemanticTokens
+
+      @rpc
+      def `textDocument/semanticTokens/full/delta`
+        ( textDocument: Lsp.TextDocumentIdentifier, previousResultId: Text )
+      :   Lsp.SemanticTokensDelta
+
+      @rpc
+      def `textDocument/semanticTokens/range`
+        ( textDocument: Lsp.TextDocumentIdentifier, range: Lsp.Range )
+      :   Lsp.SemanticTokens
+
+      @rpc
+      def `textDocument/inlayHint`(textDocument: Lsp.TextDocumentIdentifier, range: Lsp.Range)
+      :   List[Lsp.InlayHint]
+
+      @rpc
+      def `textDocument/inlineValue`
+        ( textDocument: Lsp.TextDocumentIdentifier,
+          range:        Lsp.Range,
+          context:      Lsp.InlineValueContext )
+      :   List[Lsp.InlineValueText]
+
+      @rpc
+      def `textDocument/linkedEditingRange`
+        ( textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position )
+      :   Optional[Lsp.LinkedEditingRanges]
+
+      @rpc
+      def `textDocument/moniker`(textDocument: Lsp.TextDocumentIdentifier, position: Lsp.Position)
+      :   List[Lsp.Moniker]
+
+      @rpc
+      def `textDocument/diagnostic`
+        ( textDocument:     Lsp.TextDocumentIdentifier,
+          identifier:       Optional[Text],
+          previousResultId: Optional[Text] )
+      :   Lsp.DocumentDiagnosticReport
+
+    trait Workspace:
+
+      @rpc
+      def `workspace/symbol`(query: Text): List[Lsp.WorkspaceSymbol]
+
+      @rpc
+      def `workspace/executeCommand`(command: Text, arguments: Optional[List[Json]]): Optional[Json]
+
+      @rpc
+      def `workspace/didChangeConfiguration`(settings: Json): Unit
+
+      @rpc
+      def `workspace/didChangeWatchedFiles`(changes: List[Lsp.FileEvent]): Unit
+
+      @rpc
+      def `workspace/didChangeWorkspaceFolders`(event: Lsp.WorkspaceFoldersChangeEvent): Unit
+
+      @rpc
+      def `workspace/willCreateFiles`(files: List[Lsp.FileCreate]): Optional[Lsp.WorkspaceEdit]
+
+      @rpc
+      def `workspace/didCreateFiles`(files: List[Lsp.FileCreate]): Unit
+
+      @rpc
+      def `workspace/willRenameFiles`(files: List[Lsp.FileRename]): Optional[Lsp.WorkspaceEdit]
+
+      @rpc
+      def `workspace/didRenameFiles`(files: List[Lsp.FileRename]): Unit
+
+      @rpc
+      def `workspace/willDeleteFiles`(files: List[Lsp.FileDelete]): Optional[Lsp.WorkspaceEdit]
+
+      @rpc
+      def `workspace/didDeleteFiles`(files: List[Lsp.FileDelete]): Unit
+
+      @rpc
+      def `$/setTrace`(value: Text): Unit
+
+    // The `*/resolve` requests: the client sends back an item it received earlier for the server to
+    // fill in lazily-computed fields. Their wire `params` is the bare item, not a `params` object
+    // with named fields, so each parameter is marked `@bare` (see `obligatory.bare`).
+    trait Resolve:
+
+      @rpc
+      def `completionItem/resolve`(@bare item: Lsp.CompletionItem): Lsp.CompletionItem
+
+      @rpc
+      def `codeAction/resolve`(@bare codeAction: Lsp.CodeAction): Lsp.CodeAction
+
+      @rpc
+      def `codeLens/resolve`(@bare codeLens: Lsp.CodeLens): Lsp.CodeLens
+
+      @rpc
+      def `documentLink/resolve`(@bare documentLink: Lsp.DocumentLink): Lsp.DocumentLink
+
+      @rpc
+      def `inlayHint/resolve`(@bare inlayHint: Lsp.InlayHint): Lsp.InlayHint
+
+      @rpc
+      def `workspaceSymbol/resolve`(@bare workspaceSymbol: Lsp.WorkspaceSymbol): Lsp.WorkspaceSymbol
 
 // The full protocol: the union of every sub-interface, fixing `Origin` to `Lsp.Client`. `LspServer`
 // implements this; `LspServer.dispatcher` serves each sub-interface separately, routing by method.
@@ -2987,12 +3141,12 @@ trait LspResolve:
 // module cannot inherit `JsonRpc`'s abstract `Origin`. Serving is unaffected — `JsonRpc.serve`
 // takes the implementation as an argument, and an `Lsp` conforms to each part.
 trait Lsp
-extends LspLifecycle,
-  LspLanguage,
-  LspNavigation,
-  LspEditing,
-  LspAdvanced,
-  LspWorkspace,
-  LspResolve,
+extends Lsp.Protocol.Lifecycle,
+  Lsp.Protocol.Language,
+  Lsp.Protocol.Navigation,
+  Lsp.Protocol.Editing,
+  Lsp.Protocol.Advanced,
+  Lsp.Protocol.Workspace,
+  Lsp.Protocol.Resolve,
   JsonRpc:
   type Origin = Lsp.Client

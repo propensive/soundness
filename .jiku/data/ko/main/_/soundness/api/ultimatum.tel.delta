@@ -1,0 +1,865 @@
+jiku 2 language
+
+@ 0 7 0 12458e891ff356011912d13edeb3df23
++     _Ultimatum_은 레이아웃 엔진이 창을 그리는 방식으로 터미널 사용자 인터페이스를 그립니다.
++     **창**의 트리를 터미널 크기에 맞추어 풀어 사각형들을 얻고, 각 창은 자신의 사각형 안에
++     그리며, 이벤트 루프인 **폼**은 사용자가 타이핑하거나, 터미널 크기가 바뀌거나, 백그라운드
++     작업이 창이 보여 주는 내용을 바꿀 때마다 다시 풀고 다시 그립니다. 커서와 화면을 나눠 주는
++     것이 아니라, 각 창에 그 사각형 안으로 한정된 `Tui.Extent`를 건네는데, 이것은 그림을 그릴
++     `Board`이면서 동시에 `Stdio`이므로, 창 본문 안의 맨 `Out.println`은 그 창 안에만, 다른 어디도
++     아닌 그곳에 떨어집니다.
+
+@ 0 6 0 047240f2c608ff8418bb80f8cc3f3764
++     Tab은 필드 사이에서 포커스를 순환시키고, Escape나 Ctrl-C는 폼을 끝내며, 그 밖의 모든
++     이벤트는 포커스된 필드로 갑니다. 레이아웃은 _반응형_입니다. `Tui.Fixture`는 풀이할 때마다 현재
++     내용에 필요한 크기를 보고하므로, 두 번째 줄로 넘어가는 편집기는 형제들을 아래로 밀어내고,
++     데이터가 바뀐 표는 열을 다시 협상하며, 폼이 실행되는 동안 항목이 덧붙여진 `Tui.Panes`
++     컨테이너는 다시 타일링됩니다. 백그라운드 작업에서 값을 할당한 `Tui.Reading` 셀은 그것을
++     보여 주는 게이지를 다시 그립니다.
+
+@ 0 20 0 1842c20067f323860ad272742e2d53e7
++     - `ultimatum.core`: 레이아웃 모델(`Tui.Pane`, `Tui.Panes`, `Tui.Sizing`, `Tui.Arrangement`,
++       `Tui.Frame`, `Tui.Placement`, `Tui.Region`), DSL(`panel`, `editor`, `menu`, `scrolling`,
++       `stack`, `strip`, `grid`, `border`), 드라이버(`conduct`, `layout`, `paint`, `Tui.Form`),
++       표면(`Tui.Extent`, `Tui.FlowExtent`, `Tui.Block`, `Tui.Screen`), 픽스처(`Tui.Fixture`, `Tui.Focus`,
++       `Tui.EditorField`, `Tui.MenuField`, `Tui.ScrollFixture`), 애니메이션 시계 `Tui.Tick`, 그리고
++       인라인 렌더링 정책 `Tui.Block.Anchoring`, `Tui.Block.Growth`, `Tui.Block.Shrink`와 그
++       선택 패키지들.
++     - 그리고 역시 `ultimatum.core`에 있는 게이지: 스피너, 진행 막대, 미터, 스파크라인, 카운터,
++       타이머, 단계 표시기로, 표시하는 상태의 _타입_(`Tui.Fraction`, `Tui.Reckoning`,
++       `Tui.Standing`, `Duration`, `Tui.Countdown`, `Tui.Transfer`, `Tui.Meter`,
++       `Sequence[Double]`, `Sequence[Tui.Step]`, 그리고 이들 각각의 `Tui.Captioned`나
++       `Optional`)에 따라 선택됩니다. 게이지는 `Tui.Reading` 셀에 담기며, 레이아웃 안에서는
++       `gauge`로, 블록이 실행되는 동안 커서 위치에서는 `whilst`로, 텍스트 한 프레임으로는
++       `gaugeLine`/`gaugeRows`로 보여 줍니다. 디자인은 스코프에 있는 `Gaugeable` given이, 색은
++       `Gaugeable.Palette`가, 문자 레퍼토리는 `Gauging`이 고르며, 각각 독립적인 임포트입니다. 지속
++       시간과 바이트 양을 위해 `aviation`과 `quantitative`에 의존하며, 그래서 별도의
++       컴포넌트로 되어 있습니다.
++     - `ultimatum.tables`: `TableFixture`와 `tabular`, 즉 escritoire의 `Tabulation`을 폭이
++       바뀔 때마다 열을 새로 배치하는 살아 있는 창으로 보여 줍니다. 코어를 쓰는 모든
++       사용자에게 `escritoire`를 강요하지 않도록 따로 분리되어 있습니다.
+
+@ 0 7 0 0458560b04ba69fc1d4198b4566f2915
++     모든 것이 `soundness` 우산 패키지로 내보내지며, 선택 패키지들은 우산 패키지 자신의 선택
++     패키지와 병합됩니다. `border`는 우산 패키지가 현재 전달하지 않는 유일한 DSL 생성자이므로
++     `ultimatum.border`로 접근합니다. 대화형 드라이버는 profanity의 `interactive` 세션 안에서
++     실행되므로 (`supervise`에서 오는) `Monitor`와 `Probate`가 필요합니다. 메모리 내 표면
++     (`Tui.Screen(width, height)`, `Tui.Block(width, height)`, `Tui.FlowExtent`)에는 `Stdio`만
++     필요하며, 터미널 없이 레이아웃을 테스트하는 방법이 이것입니다.
+
+% 0 2 0 02c3e2eae7c9c7f508b65ec60edbb44e
+
+@ 0 8 0 0af373342d66e3781c22a63a421266d8
++       `conduct(mode)(pane)`은 둘러싼 `interactive` 세션의 터미널 위에서 `Tui.Form`을 구동합니다.
++       레이아웃을 풀고, 모든 창을 그린 다음, Escape나 Ctrl-C(또는 Ctrl-D)가 끝낼 때까지 터미널의
++       이벤트를 돌며 처리합니다. Tab은 포커스를 받을 수 있는 픽스처(`editor`, `menu`,
++       `scrolling`) 사이에서 포커스를 순환시키며, 포커스는 동일성으로 추적되므로 앞에 창이
++       삽입되어도 유지됩니다. 그 밖의 키 입력은 포커스된 픽스처로 가고,
++       `Terminal.Info.WindowSize`는 레이아웃을 새 크기에 맞게 다시 타일링하며,
++       `Terminal.Info.Redraw`(`Tui.Panes`의 변경, `Tui.Reading`의 갱신,
++       `TableFixture#refresh`, 애니메이션 틱이 이벤트 스풀에 넣는 것)는 다시 그립니다.
+
+@ 0 6 0 078e68b0910b79690ef0870c3f2f7b15
++       (`interactive`에서 오는) `Terminal`, (`supervise`에서 오는) `Monitor`, 지연된 다시 그리기
++       작업을 위한 `Probate`, 그리고 `Tui.Block.Anchoring`, `Tui.Block.Growth`,
++       `Tui.Block.Shrink` 정책이 필요합니다. 각 정책은 컴패니언에 기본값이 있고,
++       `inlineAnchoring`, `inlineGrowth`, `inlineShrink`에서 given 하나를 임포트하여
++       오버라이드합니다. 애니메이션 게이지가 있는 레이아웃은 픽스처들이 요구하는 가장 짧은
++       주기로 타이머 하나를 설정하며, 정적인 창들로 된 레이아웃은 타이머를 설정하지 않고 순전히
++       이벤트로 구동됩니다.
+
+@ 0 4 0 1f0b3ed991b53e4b1faec3d92227d80b
++       진입점의 이름이 `form`이 아니라 `conduct`인 것은 `soundness` 우산 패키지에서
++       telekinesis의 HTML 폼 렌더러가 `form`을 소유하기 때문입니다. 그것이 구동하는 클래스는
++       `Tui.Form`이라는 이름을 유지합니다.
++   refer ultimatum.Tui.Form
+
+@ 0 7 0 1b26fd8286a3dbe100b9e309510588a0
++ entry .layout   창 레이아웃을 커서 위치에 정적인 블록으로 한 번 출력함
++     `layout(pane)`은 세션의 터미널 위의 `Tui.Block`에 창 트리를 풀어 그리고, 그것을 내용에
++     필요한 높이의 블록으로 표시한 뒤, 그 아래 새 줄에 커서를 둡니다. 이벤트 루프가 없는 일회성
++     렌더링으로, 그려진 뒤 다른 출력처럼 스크롤되어 지나가는 보고서나 요약을 위한 것입니다.
++     `Terminal`과 세 가지 인라인 정책(`Tui.Block.Anchoring`, `Tui.Block.Growth`,
++     `Tui.Block.Shrink`)이 필요하며, 정책은 컴패니언에서 기본값을 얻습니다.
+
+@ 0 8 0 02525efa431dc28c184b9fd117ad9526
++ entry .paint   창 트리를 `Board`에 대해 한 번 풀고 모든 리프를 그 사각형 안에 그림
++     `paint(root, pane)`은 터미널 세션도 이벤트 루프도 없는, 그리기 단계 그 자체입니다. 창은
++     `Tui.Frame`으로 투영되어 루트의 너비(그리고 높이는, `Tui.Block`이면 내용을 측정한 높이,
++     다른 보드면 보드의 높이)에 대해 풀이되며, 각 리프의 내용이나 픽스처는 그 사각형 위의
++     `Tui.FlowExtent`에 렌더링된 뒤 루트 위에 합성되고, 루트가 플러시됩니다. 테스트를 위해
++     레이아웃을 메모리 내 표면에 렌더링하거나, 버퍼링 없이 `Board.Terminal`에 렌더링하는 방법이
++     이것입니다.
+
+% 0 1 0 13bb4fb06c001f29111d20de4f60293e
+
+@ 0 3 0 17e2972cff76b3d10987d4a99d560460
++     루트로 쓰인 `Tui.FlowExtent`는 그 자체로 `Board`이며, 그 `render`는 합성된 격자를 한 행에 한
++     줄씩 평범한 텍스트로 읽어 돌려줍니다. 이렇게 그려진 `Tui.Fixture`에는 `focused = false`가
++     주어집니다.
+
+@ 0 7 0 18868f3e58d4d0cb0387ee74a23a2857
++ entry .panel   풀린 사각형 안에 내용을 그리는 말단 창
++     `panel(fraction, minWidth, maxWidth, minHeight, maxHeight)(content)`는 기본 구성 요소입니다.
++     레이아웃이 풀려 창의 사각형이 정해지면 `content`가 한 번 실행되는 `Tui.Pane.Leaf`이며,
++     이때 그 사각형의 `Tui.Extent`가 컨텍스트에 있습니다. `Tui.Extent`는 `Board`(`move`, `put`,
++     `clear`)이면서 `Stdio`이므로, 본문 안의 `Out.print`는 패널에 씁니다. 텍스트는 작은
++     터미널처럼 패널 폭에서 줄바꿈되고 높이를 넘치면 스크롤되며, 이웃한 창으로 번지는 일은
++     없습니다.
+
+% 0 1 0 055d1f3b8a2effa400332e2f9c439497
+
+@ 0 9 0 1526f6fe090fb49d15f9379342b7986a
++ entry .editor   포커스를 받을 수 있는 줄 편집기 창으로, 텍스트가 줄 바꿈되면 높이가 늘어남
++     `editor(initial, fraction, minWidth, maxWidth, minHeight, maxHeight)`는 profanity의
++     `LineEditor` 위의 `Tui.EditorField`를 담는 `Tui.Pane.Widget`입니다. 필드는 공유된
++     `Interaction[Text, LineEditor]`가 그리며, 포커스가 있는 동안 하드웨어 커서를 보여 주고
++     그렇지 않으면 숨깁니다. 그리고 마지막으로 주어진 너비에서 값이 줄 바꿈되는 행 수를 고유
++     높이로 보고하므로, 한 줄을 넘치는 편집기는 그 아래 창들을 아래로 밀어냅니다. 값은
++     `Tui.EditorField`에서 읽어 오며, 이 때문에 나중에 텍스트가 필요한 폼은 필드를 직접 만들어
++     `Tui.Pane.Widget`으로 감쌉니다.
+
+% 0 1 0 18556ae75d01dfd21536c7a4bea3235e
+
+@ 0 7 0 13e8a9091d9fbd6b1d8c74c57e43a737
++ entry .menu   포커스를 받을 수 있는 선택 메뉴 창으로, 옵션마다 한 행
++     `menu(options, current, fraction, minWidth, maxWidth, minHeight, maxHeight)`는 profanity의
++     `SelectMenu` 위의 `Tui.MenuField`를 담는 `Tui.Pane.Widget`입니다. `options`는 아무
++     `Showable` 값이나 될 수 있고 `current`는 처음에 선택된 값입니다. Up과 Down이 선택을
++     옮기며, 선택된 옵션은 메뉴에 포커스가 있는 동안 `>`로, 없을 때는 `·`로 표시되므로, 선택은
++     항상 보이고 포커스된 메뉴가 구별됩니다. 메뉴 안에서는 하드웨어 커서가 숨겨진 채로
++     있습니다. 고유 높이는 옵션의 개수입니다.
+
+@ 0 6 0 04109617c43e4f9b0782f182bd07a272
++ entry .scrolling   `Tui.ScrollFixture` 위의 뷰포트 창으로, 포커스되면 Up과 Down으로 스크롤됨
++     `scrolling(fixture)`는 호출자가 이미 만든 `Tui.ScrollFixture` 위의, 기본 `Tui.Sizing`을 갖는
++     `Tui.Pane.Widget`입니다. 매개변수는 내용이 아니라 픽스처이므로, 호출자는 핸들을 유지하여
++     폼이 실행되는 동안 그것의 `scroll`, `toBottom`, `refresh`를 호출할 수 있습니다.
++     레이아웃이 할당하는 사각형이 무엇이든 뷰포트가 되며, 내용이 더 길면 가장 오른쪽 열에
++     스크롤바가 나타납니다.
+
+% 0 1 0 15dd3fc32c6bfcf20c8d997b7580f39e
+
+@ 0 9 0 0a5dd6375ad6fc4c0666b0e8b9d4b4c5
++ entry .border   창을 요청한 변에 상자 그리기 테두리로 감쌈
++     `border(style, top, right, bottom, left)(child)`는 `child`를 `Tui.BorderStyle`(기본값
++     `Tui.BorderStyle.light`)로 그린 괘선으로 둘러쌉니다. 요청된 각 변은 풀이된 크기에서 괘선을
++     다시 만들어 내는 한 셀 너비의 패널이므로, 가장자리는 항상 테두리 안 영역에 정확히 걸치고
++     레이아웃 크기가 바뀌면 괘선을 다시 그으며, 모서리는 요청된 두 변이 만나는 곳에만
++     그려집니다. 따라서 부분 테두리는 평범한 괘선입니다.
++     `border(top = false, left = false, right = false)`는 모서리 없이 한 줄로 제목에 밑줄을
++     긋습니다. 테두리는 그리는 각 변에 한 행이나 한 열을 예약하며, 솔버는 이것을 자식의 최소
++     크기에 더합니다.
+
+% 0 1 0 083aebe82e1a0c6b05090a89b3b0ecfd
+
+@ 0 7 0 14a6d347085c275b182cef99a2776666
++         `Pane`은 DSL이 만들고 드라이버가 소비하는 것입니다. 세 가지 형태의 열거형입니다.
++         `Leaf(sizing, content)`는 패널(`panel`)로, `Sizing`과, 사각형이 알려지면 실행되는,
++         풀이된 `Tui.Extent^`에서 `Unit`으로 가는 함수입니다. `Widget(sizing, fixture)`는 자체
++         상태를 유지하고, 고유 크기를 보고하며, 포커스를 받을 수 있는 실시간 `Tui.Fixture`(`editor`,
++         `menu`, `scrolling`, `gauge`, `tabular`)를 담습니다. `Branch(sizing, arrangement,
++         panes)`는 자신의 공간을 `Arrangement`(`stack`, `strip`, `grid`)에 따라 `Panes`
++         컨테이너의 자식들에게 나눕니다.
+
+@ 0 5 0 0ec8beac37dbcae51adf940d723390cf
++         창 트리는 순수합니다. 리프의 내용은 그 `Tui.Extent`의 순수 함수이고, 이것은 그 자체로
++         리프가 그리는 `Board`이자 `Stdio`이므로, 창들은 자유롭게 모으고 순회할 수 있습니다.
++         트리는 `#frame`으로 풀이용 `Frame`으로 투영되고 `#leaves`로 리프들을 같은 순서로
++         훑으므로, 풀이된 `Placement`의 셀들은 리프들과 일대일로 짝지어집니다.
+
+% 1 1 0 025aca27bdb4b7a503c6f5cce4a0316f
+
+@ 0 13 0 1fb04a648ea302e607dd6892c22e99a8
++     entry #sizing   이 창이 부모 안에서 크기가 정해지는 방식: 가중치와 경계
++     entry #frame   솔버를 위해 내용을 버린 순수한 레이아웃 구조
++         `Leaf`나 `Widget`은 선언된 `Sizing`만 가진 `Frame.Cell`이 되고, `Branch`는 컨테이너의
++         _현재_ 내용 위의 `Frame.Split`이 되므로, 변경된 `Panes`는 다시 풀이됩니다. 실행 중인
++         `Tui.Form`은 이 투영을 그대로 쓰지 않습니다. 각 위젯의 최솟값을 마지막으로 차지했던
++         너비에서 그 내용을 측정한 크기로 끌어올리며, 늘어나는 내용이 레이아웃의 나머지를
++         밀어내는 방식이 이것입니다.
++     entry #leaves   프레임 순서의 리프 창들: 스트립에서는 왼쪽에서 오른쪽으로, 스택에서는 위에서 아래로
++         `Leaf`나 `Widget`은 그 자체로 하나뿐인 리프이고, `Branch`는 자식들의 리프를 이어 붙여
++         내놓습니다. 순서는 `#frame`이 풀이되어 나오는 `Placement`의 셀들과 일치합니다.
++     entry #weight   분할의 자식으로 쓰기 위해 새 `fraction`으로 가중치를 다시 매긴 이 창의 복사본
++         내용, 픽스처, 자식들은 원본과 공유되며, `Sizing`의 fraction만 바뀝니다.
+
+@ 0 8 0 13e6ea79cca9d7b104511d3115c842b7
++   entry .Occupancy   대화형 레이아웃이 터미널을 얼마나 차지하는지: 인라인 또는 전체 화면
++       `conduct`와 `Tui.Form`이 실행되는 모드입니다. `Fullscreen`은 대체 화면 버퍼를 통해 터미널을
++       차지하고(끝날 때 복원됩니다), 그 고정된 높이를 채우며, 바뀐 셀만 다시 그립니다.
++       `Inline`은 대체 버퍼 없이 커서 위치에 내용 크기에 맞춘 가변 높이 블록을 그리므로,
++       터미널의 스크롤백이 그대로 남고, 폼이 끝난 뒤에도 블록이 화면에 남으며 커서는 그 아래
++       새 줄에 놓입니다. 이 열거형은 한때 `Mode`라는 이름이었으나, `soundness` 우산 패키지에서
++       aperture의 `Mode`와 충돌하지 않도록 이름을 바꾸었습니다.
+
+@ 0 35 0 1cd990d19eb3cd3a0d772df7ea00ddd2
++     entry .apply   실시간으로 읽는 터미널 위의 루트, 또는 `Stdio` 위의 고정 크기 루트
++         `Block(terminal)`은 세 가지 인라인 정책을 컨텍스트에서 받고, 터미널의 `Stdio`,
++         `knownColumns`, `knownRows`를 프레임마다 다시 읽습니다. 그 결과는 터미널을
++         캡처합니다. `Block(width, height)`는 `Stdio`와 정책들을 컨텍스트에서 받으며 고정
++         크기의 새 루트입니다.
++     entry #anchor   크기 변경 커서 질의에 대한 터미널의 응답을, 크기가 바뀐 다음 표시를 위해 보관함
++         `anchor(row, column)`은 크기 변경으로 화면을 다시 흘린 뒤 터미널이 대기시켜 둔
++         커서를 어디에 남겼는지를 기록합니다(1부터 시작하는 화면 좌표). `invalidate` 다음의
++         표시는 이를 써서 옛 블록의 잔여물이 이제 어디서 시작하는지 계산합니다. 각 줄을 다시
++         감싸는 재배치 터미널과 제자리에서 잘라 내는 절단 터미널을 모두 모델링하고, 응답의
++         열을 예측하는 쪽 모델을 믿습니다. 그 지점부터 지우고 다시 도킹하므로 블록 위의
++         스크롤백은 살아남습니다. 어느 모델과도 맞지 않는 응답이나 응답이 없으면 정책의 전체
++         지우기로 대체합니다. 앵커는 쓰였든 쓰이지 않았든 그 표시에서 소비됩니다. `Tui.Form`은 이
++         배관 작업을 스스로 처리합니다.
++     entry #width   터미널에서 프레임마다 다시 읽는 실시간 폭
++     entry #reframe   격자의 크기를 측정한 블록 높이로 바꾸되, 터미널의 행 수로 제한함
++         `reframe(width, height)`는 각 프레임을 합성하기 전에 격자를 다시 할당하고 비웁니다.
++         드라이버는 내용이 측정한 높이로 이를 호출합니다.
++     entry #cursor   하드웨어 커서를 보일지 여부를 기록하며, `flush`가 적용함
++     entry #reset   화면에 있는 것에 대해 기록한 모든 것을 잊으므로, 다음 프레임이 첫 프레임이 됨
++         호출하는 쪽이 화면을 직접 지운 뒤에 이를 쓰면, 다음 표시가 이전 블록을 기준으로 하거나
++         거기에 도킹하는 대신 아무것도 그려지지 않은 것처럼 현재 커서 위치에서 렌더링됩니다.
++     entry #showCaret   블록 내부 기준의 캐럿 칸을 기록하며, `flush`가 하드웨어 커서를 그곳에 놓음
++     entry #flush   격자를 한 번의 쓰기로 표시함: 기하가 그대로면 차이만, 아니면 전체를 다시 그림
++         `Anchoring.Flow`에서는 블록을 커서 기준으로 그리고, 그 밖의 모든 고정 방식에서는 절대
++         주소로 지정합니다. 전체 다시 그리기는 정책에 따라 도킹하고, 늘이고, 줄이고, 지우며,
++         각 행을 내용 길이로 잘라(나머지는 터미널의 지우기가 이미 지웠음) 크기 변경 시의
++         재배치를 예측 가능하게 하고, 색을 내보낸 모든 행 뒤에서 스타일을 초기화해 아무것도
++         번지지 않게 하며, 커서를 캐럿 칸에 숨겼든 아니든 대기시켜 두어 나중의 크기 변경이
++         블록이 어디로 갔는지 물을 수 있게 합니다.
++     entry #finish   커서를 블록 아래의 새 줄로 내리고 다시 보이게 함
++         폼이 끝날 때 호출되므로, 제출된 프롬프트처럼 이어지는 출력이 렌더링된 블록 다음에
++         계속됩니다. `Anchoring.Fullscreen`에서는 대체 화면 버퍼에서도 나와 그 전에 있던
++         내용을 복원합니다.
+
+@ 0 3 0 1d6a039a4c9816870f0e8740dc28d864
++         모든 렌더링에는 `gaugeGlyphs.asciiGlyphs` 아래의 ASCII 형태(`+`, `x`, `!`, `-`, `.`,
++         그리고 표시용 `-\|/`)가 있으며, 각 단계의 색은 `Gaugeable.Palette#colorOf`에서 옵니다.
+
+@ 0 9 0 16b3546e128e27f8195cd5df29b4e5b8
++         `Meter`를 키로 하는 `meters` given들 뒤에 있는 엔진입니다. 미터는 진행이 아닙니다.
++         올라갈 수도 있고 내려갈 수도 있으므로, 이 디자인들은 눈금을 표시하고
++         `Gaugeable.Palette#severity`를 통해 측정값이 눈금의 어디에 있는지에 따라 색을 입힙니다.
++         `Battery`는 단자 돌기가 달린 캡 씌운 칸들로, *비어 갈수록* 붉어집니다. `Thermometer`는
++         아래에서부터 읽는 다섯 행짜리 기둥이며 아래에 구가 있습니다. `Needle`은 표시된 눈금을
++         따라 이동하는 눈금 표시로, 뒤에 아무것도 채우지 않습니다. `Bullet`은 정성적 트랙 위의
++         측정값으로, 음영 띠가 무엇이 낮음, 보통, 높음인지를 알려 줍니다. `Column`은 블록
++         높이가 곧 측정값인 한 칸이고, `Ascii`는 `[####----]` 형태입니다. 이들은 폭뿐 아니라
++         높이도 다르므로 `Meter`에는 기본 디자인이 없습니다.
+
+@ 0 5 0 194dd87aaf7f8eb905fab66e7211b3f2
++         `Gradient(stop1, stop2, …)`는 고르게 배치된 정지점들로 램프를 만들고, `gradient(0.3)`은
++         그 위치 양쪽의 두 정지점 사이를 sRGB에서 채널별로 보간합니다. 정지점을 반복하면 램프의
++         그 부분이 평평해지며, `Gaugeable.Palette#severity`가 올라가기 시작하기 전에 아래쪽 절반
++         전체에서 한 색을 유지하는 방법이 바로 이것입니다. 정지점이 하나인 그레이디언트는 어디서나
++         그 정지점을, 빈 그레이디언트는 검은색을 돌려줍니다.
+
+% 0 1 0 0f477d8720658f440f5554f06ff5b1d6
+
+@ 0 5 0 0b3ee1919fd7d31a064afd2472a55592
++         `#scaled`가 바닥과 천장을 고정하지 않는 한 표본은 자기 범위에 맞춰 축척됩니다.
++         계열보다 좁은 스파크라인은 `.decimate`로 *솎아 내며*(각 칸은 자신이 덮는 표본들의
++         최댓값을 보여 줌) 결코 잘라 내지 않습니다. 잘라 낸 스파크라인은 계열 전체처럼 보이면서
++         가장 오래된 표본만 보여 주기 때문입니다. 각 칸은 `Gaugeable.Palette#lengthwise`를 통해
++         높이에 따라 색이 입혀집니다.
+
+@ 0 7 0 112097145e632a210b9a06dd804b982e
++         하나의 어휘가 한 칸짜리 상태 표시, 체크리스트의 `Step`, 팔레트의 색 조회
++         (`Gaugeable.Palette#colorOf`)에 두루 쓰입니다. 그 자체로 상태일 때 `Standing`은
++         `Standing.Marks` 디자인을 통해 글리프 하나로 그려집니다. 컴패니언의 기본값은
++         `standings.tickStanding`(`✓ ✗ ! ‑ ⠋ ·`)이며, `standings` 패키지에는 굵은 형태, 사각형
++         형태, ASCII 형태, 단어 형태가 있고 이름으로 임포트합니다. 모든 디자인은 진행 상태를
++         색깔만이 아니라 *글리프*로도 나타내므로, 흑백 터미널에서도, 리디렉션된 스트림에서도,
++         빨강과 초록을 구별하지 못하는 독자에게도 그대로 전달됩니다.
+
+@ 0 22 0 02c8559d366048610b7f30ed95f6fe4f
++       entry #succeeded   `Standing.Succeeded`의 글리프
++       entry #failed   `Standing.Failed`의 글리프
++       entry #warned   `Standing.Warned`의 글리프
++       entry #skipped   `Standing.Skipped`의 글리프
++       entry #running   `Standing.Running`의 글리프
++       entry #pending   `Standing.Pending`의 글리프
++       entry #columns   이 집합에 있는 모든 글리프의 폭
++       entry #repertoire   이 표시들을 그릴 수 있는 가장 보수적인 `Gaugeable.Glyphs`
++       entry #narrower   이 표시들이 들어가지 않거나 허용되지 않을 때 대체할 표시들
++       entry #apply   진행 상태에 해당하는 글리프
++       entry #fit   대체 사슬에서 폭에 들어가고 허용되는 첫 표시들(있는 경우)
++       entry #leastColumns   사슬에서 가장 좁은 폭
++       entry #draw   진행 상태 하나를 색을 입힌 글리프로, 폭에 맞춰 채워 그림
++           색은 해당 진행 상태에 대한 `Gaugeable.Palette#colorOf`입니다. 사슬의 어떤 표시도 들어가지
++           않는 폭이면 빈 행이 됩니다.
++       entry #gaugeable   이 표시들을 `Standing is Gaugeable`로 나타냄, 비탄력적이고 한 행
++     entry .gaugeable   기본 디자인 `standings.tickStanding`: 거의 어디서나 통하는 체크와 가위표
++   entry .Step   여러 단계로 된 과정의 이름 붙은 한 단계, 진행 상태와 선택적 메모를 가짐
++       `Step(name, standing, detail = Unset)`. 단계들의 연속은 평범한 `Sequence[Step]`이며,
++       `processions` given들이 이를 체크리스트, 이동 경로, 구슬 사슬, 번호 붙은 위치, 리본으로
++       그립니다. `detail`(오류, 산출물, 지속 시간)은 단계 옆에 이를 보여 줄 공간이 있는
++       디자인을 위해 함께 실립니다.
+
+@ 0 9 0 1c95da4d3aae3865108bc05076f8f1fc
++     entry #write   초 단위 지속 시간을 이 스타일의 텍스트로 나타냄
++     entry #columns   작성된 지속 시간이 차지하는 칸 수
++     entry #elapsed   이 스타일을 `Duration is Gaugeable`로 나타냄, 팔레트의 `muted` 역할로 그려짐
++         경과 시간은 경고가 아니라 참고 자료입니다. 비탄력적이고 한 행입니다.
++     entry #countdown   이 스타일을 `Countdown is Gaugeable`로 나타냄, 선택적으로 시간이 다해 갈수록 붉어짐
++         `countdown(urgent)`: `urgent`이면 수치가 마지막 1분 동안 거꾸로 읽은
++         `Gaugeable.Palette#severity`로 색이 입혀지므로, 경고 색을 지나 0에 가까워질수록 붉어집니다.
++         그렇지 않으면 `caption` 역할로 그려집니다.
++   entry .Transfer   옮겨야 할 바이트 대비 옮긴 바이트, 그리고 걸린 시간
+
+@ 0 8 0 0e27e30c3d341c560b018f42fbe186fa
++   entry .BorderStyle   `border`가 그릴 때 쓰는 여섯 글리프: 괘선 둘과 모서리 넷
++     detail
++         `Tui.BorderStyle`은 가로 괘선, 세로 괘선, 그리고 왼쪽 위, 오른쪽 위, 왼쪽 아래, 오른쪽 아래
++         모서리를 각각 `Text`로 지정합니다. 가장자리는 괘선을 반복하여 사각형을 채우므로 스타일
++         하나로 어떤 크기에도 쓸 수 있으며, 모서리는 요청된 두 변이 만나는 곳에만 그려집니다.
++         다섯 스타일이 컴패니언 값으로 제공되며, `.apply`는 tessellate의 상자 그리기 표에서
++         스타일을 만들어 어떤 선 굵기든 일관된 모서리를 가지게 합니다.
+
+% 2 2 0 13319f7405e047f61bb038b56492392d
+
+@ 0 23 0 06b659b43e6fd5a7197c767f49a4373a
++         Tui.BorderStyle.light.topLeft     // t"┌"
++         Tui.BorderStyle.rounded.topLeft   // t"╭"
++         Tui.BorderStyle.heavy.horizontal  // t"━"
++         Tui.BorderStyle.double.vertical   // t"║"
++         Tui.BorderStyle.ascii.topLeft     // t"+"
++         ```
++     refer ultimatum.border
++     entry .apply   tessellate `LineCharset`과 `BoxLine` 굵기에서 조회한 스타일
++         `Tui.BorderStyle(charset, line)`은 모든 글리프를 그 자리에서 만나는 가장자리들의 굵기로
++         문자 집합에서 읽습니다. 가로 괘선은 왼쪽과 오른쪽이 `line`이고, 왼쪽 위 모서리는
++         오른쪽과 아래쪽이 `line`인 식이므로, 모서리는 항상 괘선과 맞습니다.
++         `Tui.BorderStyle(LineCharset.Default, BoxLine.Thin)`이 `.light`입니다.
++     entry .light   모서리가 각진 가는 홑선: 기본값
++     entry .rounded   모서리가 둥근 가는 홑선
++     entry .heavy   모서리가 각진 굵은 홑선
++     entry .double   겹선
++     entry .ascii   상자 그리기 글리프가 없는 터미널을 위한 `-`, `|`, `+`
++     entry #horizontal   가로 괘선이 반복하는 글리프
++     entry #vertical   세로 괘선이 반복하는 글리프
++     entry #topLeft   왼쪽 위 모서리
++     entry #topRight   오른쪽 위 모서리
++     entry #bottomLeft   왼쪽 아래 모서리
++     entry #bottomRight   오른쪽 아래 모서리
+
+@ 0 9 0 12dd3f1ccea924d217cee5d3b5fc1331
++   entry .Extent   사각형 안에 한정된 가상 터미널: 패널이 그려 넣는 `Board`이자 `Stdio`
++     detail
++         `Tui.Extent`는 `panel` 본문이 컨텍스트로 받는 것입니다. 이것은 `Board`이므로 위젯은 `move`로
++         위치를 잡고 `put`으로 쓰며, `Stdio`이기도 하므로 본문의 맨 `Out.println`은 사각형 안으로
++         흘러듭니다. `Stdio`이기 때문에 패널 본문의 extent는 스코프에 있는 터미널 전체의 `Stdio`를
++         가리며, 이 덕분에 패널의 출력이 화면 전체가 아니라 패널 안에 머뭅니다. `#region`은 부모
++         표면 안에서 이것이 덮는 사각형입니다. `Tui.FlowExtent`가 표준 구현입니다.
+
+% 2 2 0 149afc1934b2d112116a370ba0ed76bb
+
+@ 0 8 0 0daeb1490434b8c511a67cd0024e31b9
++         val ruler: Tui.Pane = panel(minHeight = 1, maxHeight = 1):
++           val extent = summon[Extent]
++           extent.move(Prim, Prim)
++           extent.put(t"·"*extent.width)
++         ```
++     refer ultimatum.Tui.FlowExtent
++     refer ultimatum.panel
++     entry #region   부모 표면 안에서 이 extent가 덮는 사각형
+
+@ 0 11 0 013372522a40c43d067dcc959ef9726f
++   entry .FlowExtent   부모 표면의 사각형 안에 한정되고 문자 격자를 바탕으로 하는 `Board`
++     detail
++         `Tui.FlowExtent(parent, rect)`는 드라이버가 모든 리프에 건네는 `Tui.Extent`입니다. 쓰기는
++         사각형 안에서 흐르고 줄 바꿈되며(표시 열 수를 세므로, 넓은 CJK 글리프는 두 셀을 차지하고
++         가장자리에 걸치지 않고 통째로 줄 바꿈됩니다), 줄 바꿈 문자는 다음 행의 시작으로 옮기고,
++         마지막 행이 차면 격자가 위로 스크롤되며, `#flush`는 부모 자신의 `move`와 `put`을 통해 한
++         행씩 격자를 부모 위에 합성합니다. 따라서 위치 지정은 항상 `Board` 인터페이스를 통해
++         표현되며 결코 인라인 이스케이프로 표현되지 않습니다. 부모는 extent가 플러시하지 않습니다.
++         모든 패널이 합성된 뒤에 드라이버가 루트를 한 번 내보내므로, 프레임은 통째로 출력됩니다.
+
+% 2 2 0 0aeb0ec567132eef0d22e70b356f380d
+
+% 0 4 0 0cd2526eb1c970151873d0589b013a88
+
+% 0 3 0 10dee6d432f678e90e5a53b2a00793c9
+
+@ 0 16 0 1b931bf99ff4a69e16140f61c62128bf
++         루트와 공유하는 격자 기반 멤버들, 즉 `width`, `height`, `move`, `put`(`Text`나
++         `Teletype`용이므로 색이 유지됨), `clear`, `clearLine`, `invalidate`, 그리고 격자를 행을
++         줄바꿈으로 이은 일반 텍스트로 다시 읽어 들이는 `render`는 공통 표면에서 상속됩니다.
++         `Board.Terminal` 위의 `Tui.FlowExtent`는 테스트가 그려 넣고 `render`로 다시 읽어 들이는
++         루트입니다.
++     refer ultimatum.Tui.Extent
++     refer ultimatum.paint
++     entry #region   부모 안에서 이 익스텐트가 덮는 사각형
++     entry #cursor   부모를 통해 하드웨어 커서를 보이거나 숨김
++     entry #showCaret   캐럿을 익스텐트 기준 칸에 두며, 부모의 좌표로 변환함
++     entry #flush   격자를 사각형의 오프셋 위치에서 한 행씩 부모 위에 합성함
++     entry #termcap   익스텐트가 `Stdio`로서 보고하는 `Termcap`: ANSI, 트루 컬러, 사각형의 폭
++     entry #out   `Stdio`로서의 익스텐트 표준 출력 스트림: 렌더링은 `flush`를 거치므로 음소거됨
++     entry #err   `Stdio`로서의 익스텐트 표준 오류 스트림: 음소거됨
++     entry #in   `Stdio`로서의 익스텐트 표준 입력 스트림: 음소거됨
++     entry #print   `Stdio` 쓰기: `put`과 같은 커서 모델로 텍스트를 배치함
+
+@ 0 1 0 17169b56cc0e04da1b61e4a61b93defa
++   entry .Fixture   레이아웃이 담을 수 있는 살아 있는 요소: 상태를 유지하고, 스스로를 렌더링하며, 크기를 보고함
+
+% 1 1 0 07e6a01dfff7d1541c179cf18d0eb024
+
+@ 0 9 0 14d0287c6114c6e90f9ee7fbcf80f326
++         `Tui.Fixture`는 `Tui.Pane.Widget`이 담는 것입니다. 자신의 가변 상태를 소유하고, 드라이버가
++         주는 어떤 `Board`에든 스스로를 렌더링하며(그래서 드라이버는 레이아웃을 다시 할 때 이를 새
++         사각형으로 옮길 수 있습니다), 현재 내용에 필요한 고유 크기를 `#measure`로 보고합니다. 이것이
++         반응형 레이아웃이 창을 키우거나 줄이는 데 쓰는 훅입니다. 실행 중인 `Tui.Form`은 각 위젯의 최소
++         너비와 높이를 위젯이 마지막으로 차지한 너비에서 측정한 값까지 올립니다. `#period`는
++         애니메이션 계약입니다. 시계에 맞춰 다시 그려지기를 원하는 fixture는 얼마나 자주인지 말하고,
++         폼은 살아 있는 fixture들 가운데 가장 짧은 주기로 타이머 하나를 설정하며, 모든 fixture가
++         정적이면 아무 타이머도 설정하지 않습니다.
+
+@ 0 4 0 066336cfeba0c1841ba32f8b95ee352a
++         fixture가 입력을 받을 필요는 없습니다. 게이지는 입력을 받지 않으므로 Tab 순환에서
++         빠집니다. `Tui.Focus`는 그 위에 입력 처리를 더하며, `Tui.EditorField`, `Tui.MenuField`,
++         `Tui.ScrollFixture`가 코어의 포커스 가능한 fixture들입니다. `TableFixture`와 게이지 fixture는
++         표시 전용입니다.
+
+% 2 2 0 0d849012645f009c071fd845ee237a0c
+
+@ 0 1 0 136f954006762a0c081a6befaf0946af
++         class Clock extends Fixture:
+
+% 0 1 0 048d6f534650a0ce1b76801ad6d7b0ac
+
+% 0 1 0 0ea086c469569a920bc99bcbd4749ea1
+
+% 0 1 0 1a79843c11841b1900520c9243cc7e4a
+
+% 0 1 0 1460caedeb0be27d061cea6909b4b5d5
+
+% 0 1 0 0f3df0843afd7a8714b7d0f8c072b8c8
+
+% 0 1 0 0c18811268310e6701bff1c16262ea39
+
+% 1 1 0 149e4b29938c1c290c7b1bf7fd6bb6f4
+
+% 0 1 0 0d2b84d05f11ed8615757c1aa7a75917
+
+% 1 1 0 1d7efc923afab1460c6c7fb37c85d5ca
+
+% 0 1 0 1cf17864146e35b001614af9c3405ce5
+
+@ 0 12 0 07c8e28e1c3b35d21419b2be5cc6ea0b
++     entry #render   현재 포커스가 있는지 알려 받으며 fixture를 보드 위에 그림
++         `render(canvas, focused)`: 캔버스는 fixture의 확정된 사각형 위의 `Tui.FlowExtent`이므로,
++         그리기는 그 왼쪽 위 모서리를 기준으로 하며 그 크기로 잘립니다. `paint`로 구동되는 호스트는
++         `focused = false`를 넘깁니다.
++     entry #measure   주어진 너비에서 fixture의 현재 내용에 필요한 최소 너비와 높이
++         `measure(width)`는 `(minWidth, minHeight)`를 돌려줍니다. 폼은 각각에 대해 이 값과 창에
++         선언된 `Tui.Sizing` 경계 중 큰 쪽을 취합니다. 고유 크기를 주장하지 않는 fixture는
++         `(0, 1)`을 돌려주고 크기 지정이 주는 어떤 사각형이든 받습니다.
++     entry #period   fixture가 다시 그려지기를 원하기까지의 밀리초, 또는 변경 시에만이라면 `Unset`
++         스피너는 프레임 간격을 돌려주고, 막대, 편집기, 표는 `Unset`을 돌려줍니다. 주기가 있는
++         fixture는 그 외모가 시계에 달려 있으므로, 다른 무엇이 바뀌었든 아니든 매 프레임 다시
++         그려집니다.
+
+@ 0 1 0 038cb18eed7e811a1d92aaf17dd0a213
++   entry .Focus   입력을 받는 fixture: Tab으로 순환하는 포커스 가능한 종류
+
+% 1 1 0 1438d71a2dcc6b73070924c8a973f6ef
+
+@ 0 6 0 00967e1bd99d096d136ba568885c6144
++         `Tui.Focus`는 `Tui.Fixture`에 `#handle`을 더하며, 이는 터미널 이벤트 하나를 fixture의 상태에
++         접어 넣습니다. `Tui.Form`은 포커스 가능한 fixture들을 리프 순서로 유지하고, Tab에서 이들
++         사이로 포커스를 옮기며(정체성으로 추적하므로 창이 삽입되어도 유지됨), Tab, Escape, Ctrl-C
++         이외의 모든 키 입력을 포커스된 것에 보내고, 포커스를 잃는 창과 얻는 창을 모두 다시
++         그립니다. `Tui.EditorField`, `Tui.MenuField`, `Tui.ScrollFixture`가 이를 구현합니다.
+
+% 1 1 0 0ac17c6eb27a92b50bdbbe2f55b53cdb
+
+% 0 1 0 0768f095bfa5c26104f682b24712f0ef
+
+% 0 1 0 0ba272863c0b804c003392a738a5c38b
+
+@ 0 1 0 19c1f1ddad9210d216e120a678145f6a
++     entry #handle   터미널 이벤트 하나를 fixture의 상태에 접어 넣음
+
+@ 0 1 0 139dc0bc1e7d812b17168da278ed6c64
++   entry .EditorField   `LineEditor`를 감싸는 포커스 가능한 fixture로, 줄 바꿈된 텍스트만큼의 높이를 가짐
+
+% 1 1 0 006894b97bf960f8033bda48fcacca0c
+
+@ 0 5 0 1c6dfe373602ed7d0094c8e8a8f6ed92
++         `editor`가 만드는 fixture입니다. profanity `LineEditor`를 담고, 캐럿의 위치도 잡는 공유
++         `Interaction[Text, LineEditor]`를 통해 이를 그리며, 포커스가 있는 동안에만 하드웨어 커서를
++         보이고, 마지막으로 받은 너비에서 그 값이 줄 바꿈되어 차지하는 행 수를 높이로 보고합니다.
++         그래서 한 줄을 넘어 자라는 편집기는 레이아웃의 나머지를 아래로 밀어냅니다. `#value`는
++         현재 텍스트입니다.
+
+% 2 2 0 113792847601220713e0495ab00482f8
+
+% 0 1 0 0cd0fb091d6d1d6c02549d3c3fa92d54
+
+% 0 1 0 130c2b5df45c8fb80ed24b8936e98654
+
+% 0 1 0 0f6b69f7a5c3b7ea159f2b67a80ecc7d
+
+% 0 1 0 0c6fc8308f78d64c16000b10be6a7f09
+
+% 0 1 0 009941fb61fb03b70634582f7c2bc08b
+
+% 1 1 0 1bb4f9c5c877ae4e03b8590ad80c59cc
+
+% 0 1 0 0e40995b051323150c14481fb24e9e03
+
+@ 0 4 0 1e2466383c2e6b7d0f491569fca117cc
++     entry #value   편집기의 현재 텍스트
++     entry #render   편집기와 그 캐럿을 그림: 하드웨어 커서는 포커스가 있을 때만 보임
++     entry #handle   키 입력이나 다른 이벤트를 줄 편집기에 적용함
++     entry #measure   `(0, rows)`: 최소 너비는 없고, 값의 줄 바꿈된 줄마다 한 행
+
+@ 0 1 0 0926c897c72ec3ab12feecf67ebe86e0
++   entry .MenuField   `SelectMenu`를 감싸는 포커스 가능한 fixture로, 선택지마다 한 행
+
+% 1 1 0 0cf71e6593d3c6620505c2469711ddbd
+
+@ 0 4 0 1b66d8bc24242c6d07cff0dc0ff21f14
++         `menu`가 만드는 fixture로, `Showable` 항목들의 profanity `SelectMenu` 위에 놓입니다. 위와
++         아래 키가 선택을 옮깁니다. 선택된 선택지는 메뉴에 포커스가 있는 동안 ` > `로, 그 밖에는
++         ` · `로 표시되고, 다른 모든 선택지는 세 셀 들여 쓰며, 메뉴에는 캐럿이 없으므로 하드웨어
++         커서는 숨겨진 채로 유지됩니다. `#value`는 선택된 항목입니다.
+
+% 2 2 0 14bb1fa276ac550600bab94e0ebfc4e4
+
+% 0 1 0 151fa3fd852db35b1e6ae30a39a4d8a9
+
+% 0 1 0 16315ec91531c26b00e1f1f8a3594826
+
+% 0 1 0 13966c5886f737920f1638d8b4c8fd49
+
+% 1 1 0 0f387f5f41f8821a0a384aa082cb805e
+
+% 0 1 0 150665f0bf734d431dd459df184e2245
+
+@ 0 4 0 1a97c987619aff5b167d86f92175db47
++     entry #value   현재 선택된 항목
++     entry #render   선택을 표시하여 선택지들을 그림: 포커스가 있으면 포인터, 없으면 점
++     entry #handle   키 입력을 선택 메뉴에 적용함
++     entry #measure   `(0, options)`: 최소 너비는 없고, 선택지마다 한 행
+
+@ 0 1 0 0bf119f3cc8346cc0122a2d2e3539785
++   entry .ScrollFixture   자기 공간보다 높은 내용 위의 뷰포트로, 스크롤바와 위치를 가짐
+
+% 1 1 0 025969063b9b474f0892d950a49e7cd6
+
+@ 0 8 0 01459ef3f695f039003f29afb101bb24
++         `Tui.ScrollFixture(track, thumb)(content)`는 스크롤 위치가 고르는 `content`의 윈도를
++         보여 줍니다. 내용은 이름에 의한 전달로 받는 `Teletype` 줄들의 리스트로, 렌더링할 때마다
++         다시 읽으므로 자라는 로그는 자라는 대로 보입니다. 내용이 뷰포트보다 높을 때마다 가장
++         오른쪽 열에 스크롤바를 그립니다. 스크롤바는 `track` 글리프들(기본값은 가는 세로 괘선)로
++         된 트랙과 `thumb`(굵은 세로 괘선)으로 이루어지며, thumb의 높이는 보이는 비율에, 위치는
++         스크롤 오프셋에 비례합니다. 내용이 들어가면 막대를 그리지 않고 전체 너비를 씁니다. 내용은
++         남은 너비로 잘리므로 긴 줄이 막대 안으로 줄 바꿈되는 일은 없습니다.
+
+@ 0 5 0 05aa87110388a2f01351d7017fd96c09
++         위치는 초기 상태인 _아래에 도킹된_ 상태, 즉 내용이 자라는 동안 뷰포트가 내용의 끝을
++         따라가는 상태(살아 있는 로그가 그 꼬리를 따라감)이거나, 내용이 덧붙여져도 가만히 있는
++         명시적 오프셋입니다. 맨 아래까지 아래로 스크롤하면 다시 도킹됩니다. 폼 아래에서는 fixture에
++         포커스가 있을 때 위와 아래 키가 스크롤하며, `paint`로 구동되는 호스트는 `#scroll`을 직접
++         호출합니다.
+
+% 2 2 0 07e26408ad759636199b19c6809a1002
+
+% 0 1 0 0f0e5ffdcb32ddda16c8e2b80d3fb08a
+
+% 0 1 0 1781d0a323f890d0083c30120310019b
+
+% 0 1 0 1c042582c0dde43b08ef21d48980277a
+
+% 0 1 0 115075b4e1a4ebc31cd011ae0fc3f3da
+
+% 0 1 0 0d827198dffcb0d10759509c167a31d7
+
+% 0 1 0 076e0423860f42b712e7686f3eb40adf
+
+% 1 1 0 16c6fe0c587daa340d036e1273804d45
+
+@ 0 2 0 1876bdb812c65fc0082203e905eafd38
++         픽스처는 수명 내내 내용 공급자를 붙잡고 있으므로, 공급자는 이를 호스팅하는 폼이 실행되는
++         동안 유효해야 합니다.
+
+% 0 1 0 0db63272a76a9c3812d74f09e93f4f57
+
+@ 0 1 0 19ad0f8c6b5e04e910ec80f3bc6ba960
++     entry .apply   이름에 의한 내용 위의 뷰포트, 스크롤바의 트랙과 엄지 글리프를 가짐
+
+% 0 1 0 0f04a0e4a1b4f559125f7a75342ab35d
+
+@ 0 9 0 07051226f9bc19c215f578eab510bd8d
++     entry #refresh   내용이 바뀐 뒤 실행 중인 폼을 깨워 다시 렌더링하게 함
++     entry #atBottom   뷰포트가 바닥에 도킹되어 늘어나는 내용을 따라가는지 여부
++     entry #toBottom   뷰포트를 다시 바닥에 도킹하고 폼을 깨움
++     entry #scroll   뷰포트를 줄 수만큼 이동함, 음수는 위쪽; 바닥에 닿으면 다시 도킹함
++         도킹된 상태에서 위로 스크롤하면 먼저 현재 바닥 오프셋을 구체화합니다. 요청은 마지막으로
++         렌더링한 내용 길이와 뷰포트 높이로 제한됩니다.
++     entry #handle   `Keypress.Up`은 한 줄 위로, `Keypress.Down`은 한 줄 아래로 스크롤함; 다른 이벤트는 무시함
++     entry #measure   `(0, 1)`: 고유한 크기가 없음; 크기 지정이 주는 사각형이 그대로 뷰포트가 됨
++     entry #render   보이는 줄 창을 그리고, 줄이 넘치면 마지막 열에 스크롤바를 그림
+
+@ 0 1 0 1305337e7bf57dcb1337c0f9e2bb887e
++   entry .Form   대화형 드라이버: 창 트리 위에서 다시 풀고, 다시 그리고, 이벤트를 전달함
+
+% 1 1 0 03dc9b29e482327e02562518a2169387
+
+@ 0 10 0 00b10e37d7e30f00009bec54ae82abf7
++         `Tui.Form`은 `conduct`가 만들고 실행하는 것입니다. 직접 고른 루트, 예컨대 테스트를 위한
++         메모리 안의 `Tui.FlowExtent`나 `Tui.Screen`과 손으로 만든 이벤트 이터레이터 위에서 레이아웃을
++         구동할 때 직접 씁니다. `Tui.Form(root, mode, pane, wake, throttle, debounce, scheduleWake)`는
++         그릴 `Board`, `Occupancy`, 창 트리, 이벤트 스풀에 `Terminal.Info.Redraw`를 넣는 `wake`
++         콜백(백그라운드 변경이 다시 그리도록 모든 `Tui.Panes`와 `Tui.Fixture`에 묶임), 밀리초 단위의
++         크기 변경 `throttle`과 `debounce`, 그리고 지연 뒤의 깨우기를 마련하는 `scheduleWake`를
++         받습니다. 디바운스된 크기 변경 다시 그리기와 애니메이션 틱이 모두 이것을 씁니다. 그런 다음
++         `#run`은 이벤트 이터레이터가 소진되거나 사용자가 나갈 때까지 그 위를 반복합니다.
+
+% 2 2 0 05477a9115c7d29c172b332421c22a93
+
+% 5 1 0 083983f3a1321ab50f5c3f34217af1b5
+
+% 0 1 0 05aac145ee9980d30959aa9db138e7b1
+
+% 0 1 0 1b0fc54a1c3d00b21686ed7dda669004
+
+% 0 1 0 0218f78ed154f51c15b274987a19a90c
+
+% 0 1 0 140c4537f38d4bcc0b2e90bcb699b785
+
+% 0 1 0 0bf3cd5176d0da4f1b95ba940e1490f2
+
+% 0 1 0 0ca5e130e3decf2f0e4a0459f90bb416
+
+@ 0 1 0 05cea2878006c3f519887cd503cc4fe3
++         Form(root, Tui.Occupancy.Fullscreen, stack(editor(), editor())).run(events.iterator)
+
+% 0 1 0 02c354c660c15add043aeefe70df44dd
+
+% 1 1 0 1c62dfa4903f17e5098bce1c02825529
+
+@ 0 12 0 1773e021afd2dc3d0d224bfe70686a60
++         창 트리는 매 프레임 살아 있는 컨테이너들로부터 다시 유도되므로, 폼이 실행되는 동안 덧붙이거나
++         삽입한 창이 반영되고 레이아웃이 다시 타일링됩니다. 각 위젯의 최소값은 그 내용이 측정한
++         크기까지 올라갑니다. 전체 화면에서는 한 프레임이 `dirtyCells`가 지목하는 리프들(그리고
++         애니메이션되는 모든 fixture)만 다시 그리며, 리프 수가 바뀌었거나 기하 정보가 낡았으면 먼저
++         화면을 지웁니다. 인라인에서는 블록의 높이를 다시 측정하고 블록 전체를 다시 내보냅니다.
++         `WindowSize` 이벤트는 기하 정보를 낡은 것으로 표시하고, 디바운스와 함께 드래그가 멈출
++         때까지 합쳐지며, 그동안 키 입력은 위젯을 갱신하지만 내보내지는 않습니다. 인라인 루트는
++         블록의 위치를 복구할 수 있도록 커서 응답도 건네받습니다. 폼은 상태를 가진 배타적
++         케이퍼빌리티입니다. 폼은 그것을 실행하는 한 호출이 소유하며, 지역 변수에 담기거나
++         `Tui.Form^`로 전달되고, 폼을 캡처한 클로저는 `run`을 호출할 수 없습니다.
+
+% 1 1 0 1906070e885754280115501df36f46f1
+
+% 1 1 0 1220d1a035df13f11f0a2efcaf2dc956
+
+% 0 1 0 15fe0cc8f2d45b7100ee7c67c69d7253
+
+% 0 1 0 042afc4e614bcc96123835e9086a54c7
+
+@ 0 15 0 0a3292745bc054f31a2cc303157e3336
++     entry .apply   보드, 모드, 창 트리 위의 새 폼으로, 선택적 깨우기와 타이밍 매개변수를 가짐
++         `Tui.Form(root, mode, pane, wake = () => (), throttle = 0, debounce = 0, scheduleWake = _ => ())`는
++         루트와 깨우기 콜백들을 보유하는 `Tui.Form^`를 돌려줍니다. `conduct`는 터미널의 스풀을
++         `wake`로, `snooze`한 뒤 다시 그리는 작업을 `scheduleWake`로, `100`/`50`을 인라인
++         스로틀과 디바운스로 넘깁니다.
++     entry #run   터미널 이벤트 이터레이터가 소진되거나 사용자가 나갈 때까지 그 위에서 폼을 구동함
++         `run(events)`는 첫 프레임을 그린 뒤 각 이벤트에 대해 다음과 같이 합니다. Tab은 포커스를
++         다음 포커스 가능한 fixture로 옮기고 둘 다 다시 그립니다. Escape, Ctrl-C, Ctrl-D는 루프를
++         끝냅니다. `Interrupt.Winch`와 `Terminal.Info.WindowSize`는 합쳐진 크기 변경 다시 그리기를
++         시작합니다. `Terminal.Info.CursorPosition`은 크기 변경 기준점으로 보관됩니다.
++         `Terminal.Info.Redraw`는 다시 그립니다(또는 크기 변경이 아직 대기 중이면 깨우기를 다시
++         예약합니다). 다른 모든 `Interrupt`는 무시됩니다. 그리고 그 밖의 모든 이벤트는 포커스된
++         fixture의 `handle`로 가며, 그 창이 다시 그려집니다. 루프가 끝나면 `Tui.Block`은
++         `finish`됩니다. 이벤트는 murmuration `Iterator`이므로, 직접 만든 소스는 `advance()`와
++         `current`를 가진 `new Iterator[Terminal.Event]`이거나 `list.iterator`입니다.
+
+% 0 1 0 122710a8b4c687a10394208dce6b5108
+
+% 1 1 0 03c9fd16b34b043e1d5a3ed6b9a3a041
+
+@ 0 14 0 03a6db1440168c6f05e8b50982779125
++         게이지가 레이아웃이 담을 수 있는 창이 되는 어댑터로, `gauge`가 만들며 직접 이름을
++         부르는 일은 드뭅니다. `Gaugeable.Fixture(reading)`은 호출된 곳에서 상태의 디자인을
++         소환하므로, 그리는 데 쓰는 팔레트, 글리프, 측정 기준은 호출자의 것입니다. 자신만의 단조
++         시계를 유지하므로, 시스템 시계가 조정되어도 스피너가 튀지 않고 서로 다른 순간에 시작한
++         두 스피너는 독립적인 위상을 유지합니다. fixture는 `Tui.Focus`가 아니므로 Tab은 이를
++         건너뜁니다.
++     entry #measure   한 너비에서 디자인이 선호하는 열 수와 그 행 수
++         보고하는 너비는 현재 상태에 대한 디자인의 `columns`이며, 해결기는 이를 최소값으로
++         다룹니다. 탄력적인 디자인은 레이아웃에 여유가 있으면 더 많이 받습니다.
++     entry #render   현재 상태의 행들을 주어진 캔버스에 그림
++         캔버스가 디자인의 `minWidth`보다 좁으면 망가진 것을 그리는 대신 아무것도 그리지
++         않습니다. 캔버스의 높이를 넘는 행은 잘립니다.
++     entry #period   디자인의 애니메이션 주기로, 폼이 모든 게이지를 위해 타이머 하나를 설정할 수 있게 함
++   entry .Row   정확히 한 행을 차지하는 디자인을 위한 기반 클래스
+
+@ 0 1 0 0d364b43d166a2911009430167128755
++   entry .Palette   게이지가 그릴 때 쓰는 색들, 색상이 아니라 역할로 이름 붙임
+
+% 1 1 0 0ad889e695d6be5207f166cd611355d0
+
+@ 0 5 0 037e5adf4841f70f0d8d4a92762e61a7
++         `Gaugeable.Palette`는 각 색이 맡는 역할로 이름을 붙입니다. `#track`, `#fill`, `#leadingEdge`,
++         `#caption`, `#muted`, `#success`, `#warning`, `#danger`이 있고, `background`와
++         `foreground`는 `Palette`에서 옵니다. 따라서 하나의 디자인이 어떤 팔레트로도 렌더링되고,
++         하나의 팔레트가 모든 디자인에 쓰입니다. `palettes` 패키지에 열 가지가 들어 있으며
++         이름으로 임포트합니다. 임포트하지 않으면 `.adaptive`가 터미널이 보고하는 내용에 따라
++         하나를 고릅니다.
+
+% 2 2 0 1a4770dc064b548a0b2946a1a19eec5c
+
+% 4 1 0 18ad3415970667350e5bb0b6f9540967
+
+% 0 1 0 1bad3cd5392c95a00e482d11421ad517
+
+% 0 1 0 07be90a5addcf48f04c6a27a466f6457
+
+% 1 1 0 092fc31d31473e7a010296cf26514f3c
+
+@ 0 4 0 1449a01cf8e3bc180df2c932e98d8fff
++         역할에서 두 램프가 유도됩니다. `#lengthwise`는 막대 길이를 따라 보간한 채움이고,
++         `#severity`는 측정값의 함수로 나타낸 채움으로, 배터리나 부하 미터가 쓰는 것입니다. 직접
++         만든 팔레트는 여덟 가지 역할 색(과 `Palette`의 두 색)을 구현하며, 어느 램프든 재정의할 수
++         있습니다.
+
+@ 0 2 0 1a8d7a8a687672b60a845fa968c56110
++         `Palette`의 구조적 정제가 아니라 실제 트레이트입니다. 구조적 멤버 선택은 런타임
++         리플렉션을 거치는데, Scala Native에는 이것이 없기 때문입니다.
+
+% 0 1 0 074a99d48e999c640e5b5222317375d7
+
+% 0 1 0 00517f6e3c75b52605e871e4209417cd
+
+@ 0 34 0 0caedf03d16b53601f3975c1d4a85ff8
++     entry .adaptive   임포트하지 않을 때의 팔레트, 터미널의 색 깊이에 따라 고름
++         스코프에 `Termcap`이 필요한 컴패니언 given입니다. 색이 없거나 여덟 가지 인덱스 색이라고
++         보고하는 터미널은 `palettes.monochromeGaugePalette`를, 16색이나 4단계 큐브는
++         `palettes.ansiSixteenGaugePalette`를, 6단계 큐브나 트루 컬러는
++         `palettes.slateGaugePalette`를 받습니다. 어휘적 스코프의 given이 컴패니언의 given보다
++         우선하므로 어떤 `import palettes.…`든 이보다 우선합니다. 팔레트 이름을 직접 쓰는 호출자는
++         터미널이 무엇을 하는지 안다고 단언한 것입니다.
++     entry #Form   모든 역할 색이 주어지는 색 형식: `Srgb`
++     entry #track   막대의 채워지지 않은 부분, 속이 빈 핍, 바늘이 이동하는 레일
++     entry #fill   막대의 채워진 부분, 그리고 스피너의 글리프
++     entry #leadingEdge   화살촉 막대의 끝, 표시의 머리, 실행 중인 단계
++         `#fill`보다 밝으므로, 정지된 스크린숏에서도 막대가 움직이는 것처럼 읽힙니다. 부드러운
++         막대의 부분 경계 칸은 `#fill`(그레이디언트 디자인에서는 그 위치의 `#lengthwise`)로
++         그려지므로 왼쪽의 꽉 찬 칸들과 어울립니다. 이 색을 쓰는 것은 `Tui.Bar.Glyphs#tip`뿐입니다.
++     entry #caption   레이블, 캡션, 수치
++     entry #muted   있되 눈길을 다투지 않는 것: 완료된 단계, 경과 시간, 단위, 속도
++     entry #success   성공한 단계, 그리고 심각도 램프의 차분한 끝
++     entry #warning   경고가 난 단계, 그리고 심각도 램프의 중간
++     entry #danger   실패한 단계, 그리고 심각도 램프의 먼 끝
++     entry #lengthwise   막대 길이를 따라 보간한 채움, `Gradient`로 나타냄
++         위치 0은 왼쪽 가장자리, 1은 오른쪽 가장자리입니다. 그레이디언트 디자인(`bars.gradientBar`,
++         스파크라인의 칸, 한 칸짜리 음영)만 이를 참조합니다. 기본값은 `#fill`에서
++         `#leadingEdge`로 가는 정지점 두 개짜리 램프입니다.
++     entry #severity   측정값의 함수로 나타낸 채움, `success`에서 `warning`을 거쳐 `danger`까지
++         아래쪽 절반에서는 `#success`로 유지되다가 `#warning`을 거쳐 `#danger`로 올라갑니다.
++         `Tui.Gradient(success, success, warning, danger)`입니다. 배터리는 비어 갈수록 붉어지므로
++         이를 거꾸로 읽고, 긴박한 카운트다운은 마지막 1분 동안 이를 읽습니다.
++     entry #steps   리본의 단계마다 하나씩, 길이 방향 램프를 따라 펼친 배경색
++         `steps(count)`는 `processions.ribbonProcession`을 위해 `#lengthwise`에서 고르게 배치한
++         `count`개의 위치마다 표본을 얻습니다.
++     entry #colorOf   `Standing`을 그리는 색
++         `Succeeded`는 `#success`, `Failed`는 `#danger`, `Warned`는 `#warning`, `Skipped`는
++         `#muted`, `Pending`은 `#track`, `Running`은 `#leadingEdge`입니다.
+
+@ 0 5 0 05bf4a136d3030fb0e86b4ffa25f0ace
++       모든 디자인 given은 `Gauging`을 받으며, 이는 `.assembled`가 따로 임포트할 수 있는 세
++       given, 즉 `Gaugeable.Palette`, `Gaugeable.Glyphs`, `Text is Measurable`로부터 조립합니다.
++       따라서 호출하는 쪽은 나머지 둘을 지정하지 않고도 어느 한 축(색, 문자, 폭 측정 방식)을
++       재정의할 수 있습니다. 디자인은 자신의 given이 소환되는 곳에서 이를 캡처하므로, 게이지를
++       만드는 줄에서 사용자가 한 임포트가 그 모양을 결정합니다.
+
+% 1 1 0 03d22dd74d1ba66e1d46f9e093cb67e4
+
+@ 0 19 0 09302da2d615b72401e22cb0e0810fb2
++   entry .assembled   스코프에 있는 팔레트, 글리프, 측정 방식으로 `Gauging`을 만드는 given
++       임포트 없이 암시적 스코프에 있습니다. `Gaugeable.Palette`(`palettes`에서 하나를 임포트하지
++       않는 한 스코프의 `Termcap`에서 얻는 컴패니언의 `adaptive` given), `Gaugeable.Glyphs`
++       (기본값은 `Unicode`), `Text is Measurable`(`textMetrics.uniformMetric`이나
++       `textMetrics.eastAsianScripts`처럼 이름으로 임포트함)이 필요합니다.
++   entry #palette   그릴 때 쓰는 색들
++   entry #glyphs   디자인이 쓸 수 있는 레퍼토리
++   entry #metric   텍스트의 폭을 칸 단위로 측정하는 방식
++   entry #tint   팔레트에서 얻은 색으로 조각의 전경을 칠함
++       `tint(color)(text)`는 `Teletype`을 `Fg(color)`로 감쌉니다. 모든 색을 여기로 거치게 하므로
++       디자인은 이스케이프를 스스로 쓰지 않습니다.
++   entry #wash   조각의 배경을 칠함
++       `wash(color)(text)`는 `Teletype`을 `Bg(color)`로 감쌉니다. 트랙을 공백으로 그리는 막대는
++       이 방법으로 트랙을 배경으로 보여 줍니다.
++   entry #permits   필요한 레퍼토리를 스코프에 있는 레퍼토리 아래에서 쓸 수 있는지 여부
++       레퍼토리는 포개집니다. `Ascii`는 언제나 허용되고, `Unicode`는 스코프가 `Ascii`가 아니면,
++       `Braille`은 `Braille`이나 `Emoji` 아래에서, `Emoji`는 `Emoji` 아래에서만 허용됩니다.
++       디자인은 이를 물어 쓸 수 있는 가장 좋은 렌더링을 고르거나 대체 사슬을 따라갑니다.
++   entry #cells   스코프에 있는 측정 방식 아래에서 텍스트의 표시 폭(칸 수)
+
+@ 0 36 0 0b2648c776f0b6e900a220e0a91b0797
++   entry .smoothBar   기본값: 꽉 찬 블록과 8분의 1 폭 경계 칸, `█████▌    `
++       경계 칸은 `▏▎▍▌▋▊▉` 중 하나이므로 막대의 가장자리가 한 번에 칸의 8분의 1씩 나아갑니다.
++       트랙은 공백이며, 팔레트의 `track` 색 배경으로 보입니다.
++   entry .blockBar   `░` 트랙 위의 꽉 찬 블록, 한 칸씩 나아감: `████░░░░`
++   entry .shadedBar   공백 트랙 위의 꽉 찬 블록과 `░▒▓` 경계 칸
++   entry .risingBar   경계 칸이 넓어지는 대신 높아짐: `▁▂▃▄▅▆▇` 다음 `█`
++       같은 비율을 달리 읽는 방식이며, 막대가 짧을 때 쓸 디자인입니다.
++   entry .fineBar   `╸` 경계가 있는 굵은 선 `━`, 트랙 색으로 그린 같은 굵기의 선 위에 놓임
++   entry .dotBar   `·` 트랙 위의 `●`, 한 칸씩 나아감
++   entry .railBar   `╸` 경계가 있는 굵은 선 `━`, 가는 선 `─` 위에 놓임
++   entry .squareBar   `□` 트랙 위의 `■`, 한 칸씩 나아감
++   entry .brailleBar   점 하나씩 채워지는 점자 칸, `⣀` 트랙 위의 `⣿`
++       경계 칸에는 부드러운 막대처럼 일곱 단계(`⡀⡄⡆⡇⣇⣧⣷`)가 있으며, 점자 레퍼토리에 속합니다.
++   entry .capsuleBar   `▕`와 `▏` 캡 사이의 부드러운 막대, `░` 트랙 위에 놓임
++       캡이 범위를 표시하므로, 넓은 열에서 일부만 채워진 막대도 무언가의 비율로 읽힙니다. 열이
++       좁아지면 가장 먼저 포기하는 칸입니다.
++   entry .asciiBar   `[####----]`: 7비트, 캡이 있음
++       여덟 칸 미만에서는 캡이 빠지지만 여전히 채워집니다. 여섯 칸에서는 `###---`입니다.
++   entry .equalsBar   `[====    ]`: 7비트, 캡과 공백 트랙이 있음
++   entry .arrowheadBar   고전적인 `[===>    ]`, 채움의 머리에 끝이 있음
++       화살촉은 부분 칸이 아니라 `Tui.Bar.Glyphs#tip`입니다. 모든 중간 값에서 채움이 도달한
++       곳을 표시하고, 팔레트의 `leadingEdge`로 그려지며, 막대가 비었거나 가득 찼을 때만 없습니다.
++   entry .gradientBar   각 칸이 막대를 따라 놓인 위치에 따라 색이 입혀지는 부드러운 막대
++       채움 색을 칸마다 `Gaugeable.Palette#lengthwise`에서 가져오므로, 막대는 한 가지 단색이 아니라
++       길이를 따라 그레이디언트를 띱니다.
++   entry .segmentedBar   핍 스무 개, 켜진 `▰`와 속이 빈 `▱`, 사이에 간격 없음
++       부드러운 막대보다 거칠지만 한눈에 읽을 수 있고 셀 수 있습니다. 더 좁은 열에서는 핍을
++       잘라 내지 않고 더 적게 그립니다.
++   entry .pipBar   핍 열 개, 켜진 `●`와 속이 빈 `○`, 공백으로 구분됨
++   entry .markerBar   `─` 레일을 따라 이동하는 `◆` 머리, 뒤에 아무것도 채우지 않음
++       양이 아니라 위치를 나타내며, 앞뒤로 오가는 것을 위한 디자인입니다.
++   entry .percentageBar   오른쪽 정렬된 수치만: `  7%`, `100%`
++       다른 것을 넣을 공간이 없는 열을 위한 것이며, 다른 모든 막대가 네 칸 미만에서 저하되어
++       도달하는 디자인입니다. 선호 폭은 네 칸입니다.
+
+@ 0 5 0 1015f70b81f962161d8e6eb4a88b8117
++       미터는 올라갈 수도 내려갈 수도 있는, 한계가 있는 눈금 위의 측정값이므로, 이 디자인들은
++       눈금을 표시하고 `Gaugeable.Palette#severity`를 통해 측정값이 눈금의 어디에 있는지에 따라 색을
++       입힙니다. `Tui.Meter`에는 기본 디자인이 없습니다. 배터리, 온도계, 불릿 차트는 서로 대신할
++       수 없고, 그중 둘은 높이조차 같지 않으므로 언제나 하나를 이름으로 임포트합니다.
+
+@ 0 12 0 14995d0591d7af1312af7067f6c3d372
++   entry .checklistProcession   단계마다 한 행, 진행 상태에 따라 `✓ ✗ ! ‑ ·`로 표시하고 실행 중인 단계의 표시는 회전함
++       최소 세 칸이며 높이는 연속의 길이와 같습니다. 80 ms 주기로 실행 중인 단계의 점자
++       표시를 애니메이션합니다(ASCII에서는 `-\|/`). 성공한 단계와 건너뛴 단계는 팔레트의
++       `muted` 색으로 흐리게 그려집니다.
++   entry .breadcrumbProcession   단계 이름들을 `›`로 이어 한 행에 표시하고, 대기 중인 단계는 트랙 색으로 흐리게 그림
++   entry .beadProcession   단계마다 구슬 하나(`○` 대기, `◐` 실행 중, `●` 완료)를 `━`로 이은 사슬
++       `n`개의 단계에 대해 `2n - 1`칸으로 고정되며, 80 ms 주기로 애니메이션됩니다.
++   entry .numberedProcession   `[2/3] compile`: 시작된 단계의 수와 실행 중인 단계의 이름
++   entry .ribbonProcession   단계마다 하나씩 색칠된 구간으로 이루어진 파워라인 리본
++       배경색은 `Gaugeable.Palette#steps`에서 옵니다. 패치된 글꼴이 없으면 두부 문자(tofu)로
++       그려지며, 그런 글꼴이 설치되어 있는지 알려 줄 수 있는 `Termcap`은 없으므로 명시적으로
++       선택해야 하고 결코 기본값이 되지 않습니다.
+
+@ 0 7 0 1fab4b7872790b1d052706d47dbe2de4
++       게이지가 어떤 색으로 그려지는지는 어떤 디자인을 쓰는지와 완전히 별개의 축이므로, 둘 중
++       어느 것을 바꾸든 임포트 하나로 충분하고 어느 쪽도 다른 쪽을 건드리지 않습니다.
++       임포트하지 않으면 `Gaugeable.Palette.adaptive`가 터미널이 보고한 색 깊이에 따라
++       `monochromeGaugePalette`, `ansiSixteenGaugePalette`, `slateGaugePalette` 중 하나를
++       고릅니다. 팔레트 이름을 직접 쓰는 것은 터미널이 무엇을 하는지 알고 있다고 단언하는
++       것입니다. 이 블록은 우산 패키지에서 `iridescence`의 `palettes` 블록과 합쳐지므로
++       `soundness` 전체에서 모든 이름이 달라야 하며, 그래서 멤버 이름에 `GaugePalette`라는
++       접미어가 붙습니다.
+
+% 1 1 0 19eb51492073551407c184c9a3211769

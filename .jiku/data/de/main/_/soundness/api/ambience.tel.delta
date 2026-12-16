@@ -1,0 +1,230 @@
+jiku 2 language
+
+@ 0 9 0 01013528350ac8441fa09b9840605676
++     Jede Quelle ist ein kleiner Trait: Ein `Environment` beantwortet den Namen einer Variable
++     mit ihrem optionalen Text, ein `System` den Namen einer Eigenschaft, ein `WorkingDirectory`
++     und ein `TemporaryDirectory` benennen je ein Verzeichnis. Eine Methode, die aus einer davon
++     liest, nimmt sie als `using`-Parameter, sodass ihre Abhängigkeit von ihrer Umgebung in ihrer
++     Signatur sichtbar ist, und ein Test, eine Sandbox oder ein Daemon, der viele Shells bedient,
++     kann eine andere liefern. Das Lesen ist typisiert: Eine Variable wird als Member von
++     `Environment` gelesen (`Environment.editor[Text]`, wobei der Name in Camel Case zu `EDITOR`
++     wird), eine Eigenschaft als gepunkteter Member-Pfad von `System.properties`
++     (`System.properties.user.home[Text]()`), und jede wird in den angeforderten Typ dekodiert
++     und löst `Environment.Error` oder `System.Property.Error` aus, wenn der Wert nicht gesetzt ist.
+
+% 0 1 0 164e1479f60a83a10dbb550e509843b4
+
+@ 0 8 0 1a3d60359dc266bc0ea0bea2ecae3fd5
++       Über das Begleitobjekt wird eine Variable gelesen. `Environment.editor[Text]` liest
++       `EDITOR`: Ein Member-Name in Camel Case wird zum üblichen Variablennamen in Upper Snake
++       Case (`xdgConfigHome` ist `XDG_CONFIG_HOME`), und das Typargument gibt an, wozu der Wert
++       dekodiert werden soll, über eine `Environment.Variable`-Instanz für diesen Namen und Typ. Das
++       Begleitobjekt von `Environment.Variable` hat Instanzen für die bekannten Variablen (`home`, `path`,
++       `shell`, die XDG-Variablen), als Pfade typisiert, `columns` als `Int` und einen
++       generischen Rückfall für jeden Namen als `Text` oder als beliebigen Typ, der
++       `Decodable in Text` ist. Ein Name, der kein gültiger Bezeichner ist oder erst zur
++       Laufzeit bekannt ist, wird mit `Environment[Text](t"NAME")` gelesen.
+
+% 0 1 0 140a588921c01bed09f9bfec5f17f867
+
+@ 0 20 0 073b5c58d21ae31313848e2fd32dd248
++   entry .apply   liest eine Variable anhand ihres Laufzeitnamens, dekodiert in den angeforderten Typ
++       `Environment[Text](t"HOME")` liest die durch den Text benannte Variable, über die Instanz
++       `Environment.Variable[Label, T]` für den Typ (`Text` oder ein beliebiger Typ, der `Decodable in Text`
++       ist), und löst `Environment.Error` aus, wenn sie nicht definiert ist. Es braucht ein
++       `Environment` im Geltungsbereich. Dies ist die Form für einen Namen, der erst zur Laufzeit
++       bekannt ist oder kein Bezeichner ist; eine bekannte Variable ist einfacher ein
++       Member-Zugriff, `Environment.home[Text]`.
++   entry .selectDynamic   die Form des Member-Zugriffs: `Environment.xdgConfigHome[Text]` liest `XDG_CONFIG_HOME`
++       Jeder Bezeichner ist ein Member von `Environment`: Der Name in Camel Case wird vom
++       `defaultName` der `Environment.Variable`-Instanz in Upper Snake Case übersetzt (`xdgConfigHome` zu
++       `XDG_CONFIG_HOME`, `term` zu `TERM`), die Variable wird aus dem `Environment` im
++       Geltungsbereich gelesen, und ihr Text wird von der Instanz für den Namen und das
++       Typargument dekodiert. `Environment.Error` wird über die `Tactic` im Geltungsbereich
++       ausgelöst, wenn die Variable nicht definiert ist. Das Typargument wird gewöhnlich
++       gebraucht: `Environment.home[Text]` oder `Environment.home[Path on Linux]`, wo die Instanz
++       `Environment.Variable.home` einen Pfad eines beliebigen Typs liest, der
++       `Instantiable across Paths from Text` ist.
++   entry .provided   ein `Environment` aus einem beliebigen `Environment.Provider` im Geltungsbereich
++       Ein Given im Begleitobjekt, braucht also keinen Import: Wo immer ein `Provider` — etwa ein
++       CLI-Aufruf, der die Umgebung trägt, aus der er aufgerufen wurde — ein Given ist, lässt sich
++       ein `Environment` direkt herbeirufen.
++   entry .Provider   etwas, das eine kanonische Umgebung trägt, etwa ein CLI-Aufruf
+
+@ 0 6 0 19ac3cbb7eec910d156f48dc9dd5c104
++   entry .Variable   wie eine Umgebungsvariable anhand ihrer Beschriftung in Camel Case benannt und dekodiert wird
++     detail
++         `Environment.Variable[alias, T]` ist die Typklasse hinter `Environment.alias[T]`: Für eine
++         Beschriftung wie `"xdgConfigHome"` kennt sie den tatsächlichen Namen der Variable
++         (`#defaultName`, also `#name`, wenn die Instanz ihn überschreibt, sonst die Beschriftung in
++         Upper Snake Case) und weiß, wie ihr Text mit `#read` als `T` zu lesen ist.
+
+@ 0 9 0 0234ef1dfb87adc3028e2f190fafd7a7
++         Das Begleitobjekt hat Instanzen für die bekannten Variablen, jede nach ihrer Beschriftung:
++         `home`, `mail`, `shell`, `oldpwd`, `windowid`, `editor`, `pager`, `manpager`,
++         `sshAuthSock`, `xdgDataHome`, `xdgConfigHome`, `xdgBinHome`, `xdgStateHome`,
++         `xdgCacheHome` und `xdgRuntimeDir` lesen einen einzelnen Pfad eines beliebigen Typs, der
++         `Instantiable across Paths from Text` ist; `path`, `xdgDataDirs` und `xdgConfigDirs`
++         lesen eine Liste von Pfaden, getrennt an der Eigenschaft `path.separator` des `System` im
++         Geltungsbereich (oder an `:`, wo es keine hat); `columns` liest ein `Int`; und `lang`,
++         `display` und `term` lesen `Text`. Vom Elternteil `Environment.Protovariable` stammen die beiden
++         Rückfälle für jede Beschriftung: `generic` liest den Text, wie er ist, und `decoder` liest
++         ihn als einen beliebigen Typ, der `Decodable in Text` ist.
+
+% 0 5 0 18c678740a82e9820c62b2f36a004254
+
+% 0 4 0 0bb1b08e15791a6803b878ce6755885f
+
+@ 0 31 0 08863e8ecdfe5b590fc97a26c89bcca0
++         Ein Programm kann eine eigene Instanz für eine Variable deklarieren, als Given
++         `Environment.Variable["myVar", MyType]`, und `Environment.myVar[MyType]` liest sie.
++     refer ambience.Environment
++     refer ambience.Environment.Protovariable
++     entry .path   `PATH`, als Liste von Pfaden, getrennt am Pfadtrenner der Plattform
++         Braucht ein `System` für die Eigenschaft `path.separator`, mit `:` als Rückfall.
++     entry .xdgDataDirs   `XDG_DATA_DIRS`, als Liste von Pfaden
++     entry .xdgConfigDirs   `XDG_CONFIG_DIRS`, als Liste von Pfaden
++     entry .xdgDataHome   `XDG_DATA_HOME`, als Pfad
++     entry .xdgConfigHome   `XDG_CONFIG_HOME`, als Pfad
++     entry .xdgBinHome   `XDG_BIN_HOME`, als Pfad
++     entry .xdgStateHome   `XDG_STATE_HOME`, als Pfad
++     entry .xdgCacheHome   `XDG_CACHE_HOME`, als Pfad
++     entry .xdgRuntimeDir   `XDG_RUNTIME_DIR`, als Pfad
++     entry .home   `HOME`, als Pfad
++     entry .mail   `MAIL`, als Pfad
++     entry .shell   `SHELL`, als Pfad
++     entry .oldpwd   `OLDPWD`, als Pfad
++     entry .windowid   `WINDOWID`, als Pfad
++     entry .editor   `EDITOR`, als Pfad
++     entry .pager   `PAGER`, als Pfad
++     entry .manpager   `MANPAGER`, als Pfad
++     entry .sshAuthSock   `SSH_AUTH_SOCK`, als Pfad
++     entry .columns   `COLUMNS`, als `Int`
++     entry .lang   `LANG`, als Text
++     entry .display   `DISPLAY`, als Text
++     entry .term   `TERM`, als Text
++     entry #defaultName   der tatsächliche Name der Variable: `#name`, falls gesetzt, sonst die Beschriftung in Upper Snake Case
++         `"xdgDataHome"` wird zu `XDG_DATA_HOME` und `"term"` zu `TERM`.
++     entry #name   ein expliziter Variablenname, der den abgeleiteten überschreibt; standardmäßig `Unset`
++     entry #read   dekodiert den Text der Variable in den Typ der Instanz
+
+@ 0 9 0 166cf7c7ba39a533010ede4c52e3e312
++   entry .Protovariable   die `Environment.Variable`-Instanzen als Rückfall für jede Beschriftung: als Text oder als beliebiger dekodierbarer Typ
++     detail
++         Das Elternteil des Begleitobjekts von `Environment.Variable`, das die beiden Instanzen enthält, die für
++         jede Beschriftung gelten, mit niedrigerer Priorität als die benannten in `Environment.Variable` selbst:
++         So liest `Environment.anything[Text]` jede Variable als Text, und
++         `Environment.anything[Int]` dekodiert sie mit der Instanz `Int is Decodable in Text`.
++         Normalerweise nicht direkt angesprochen.
++     entry #generic   jede Variable, als ihr roher Text
++     entry #decoder   jede Variable, dekodiert in einen Typ, der `Decodable in Text` ist
+
+@ 0 7 0 0a1a20614b4d5286191f5fcf7a224c06
++       Eigenschaften werden über `.properties` gelesen, wobei der gepunktete Name als Pfad von
++       Membern geschrieben wird, der mit einer Anwendung endet, deren Typargument angibt, wozu der
++       Wert dekodiert wird: `System.properties.user.home[Text]()`,
++       `System.properties.file.separator[Char]()`. Die `System.Property`-Instanzen des Begleitobjekts
++       kennen die Typen der Standardeigenschaften (`java.home` und `user.home` als Pfade,
++       `os.arch` als `Architecture`, `java.class.version` als `Int`), und jede andere Eigenschaft
++       wird als `Text` oder als beliebiger Typ gelesen, der `Decodable in Text` ist. Eine nicht
++       definierte Eigenschaft löst `System.Property.Error` aus.
+
+% 0 1 0 177527058cccd7cb1ffcc1302e3b247a
+
+@ 0 4 0 0070470d4ca239110f0f1ffe9c302a1e
++         `System.properties.a.b.c[T]()` liest die Eigenschaft `a.b.c`: Jeder Member-Zugriff
++         erweitert einen `System.Property.Access` um ein weiteres Segment, und die abschließende
++         Anwendung liest die Eigenschaft aus dem `System` im Geltungsbereich über die
++         `System.Property`-Instanz für diesen Namen und Typ. `System.properties[T](t"a.b.c")` liest eine
++         Eigenschaft anhand ihres Laufzeitnamens.
+
+@ 0 6 0 1894e886231bcdd703b36f0643d8df10
++     entry .apply   liest eine Eigenschaft anhand ihres Laufzeitnamens, dekodiert in den angeforderten Typ
++         Braucht ein `System` und eine `System.Property`-Instanz für den Typ: `Text` oder einen
++         beliebigen Typ, der `Decodable in Text` ist. Löst `System.Property.Error` aus, wenn die
++         Eigenschaft nicht definiert ist.
++     entry .selectDynamic   beginnt einen gepunkteten Eigenschaftsnamen: `System.properties.user` ist ein `System.Property.Access["user"]`
++   entry #apply   der Wert einer Eigenschaft anhand ihres Namens, oder `Unset`, wenn sie nicht definiert ist
++       Die einzige abstrakte Methode, der rohe Text. Die typisierten Lesungen rufen sie auf und
++       dekodieren das Ergebnis.
+
+@ 0 13 0 17d15028cf7cf92713aa77270414d22d
++   entry .Property   wie eine Systemeigenschaft anhand ihres gepunkteten Namens in einen Typ dekodiert wird
++     detail
++         `name is System.Property of T` ist die Typklasse hinter `System.properties.<name>[T]()`: Für den
++         literalen Eigenschaftsnamen weiß sie, wie der optionale Text mit `#read` als `T` zu lesen
++         ist und was bei fehlender Eigenschaft geschehen soll. Das Begleitobjekt hat Instanzen für
++         die Standardeigenschaften der JVM, sodass jede als ihr natürlicher Typ gelesen wird:
++         `java.home`, `user.home` und `user.dir` als Pfad eines beliebigen Typs, der
++         `Instantiable across Paths from Text` ist; `file.separator` und `path.separator` als
++         `Char`; `os.arch` als `Architecture`; `java.class.version` als `Int` (`65` für Java 21);
++         und `java.version`, `java.vendor`, `java.vendor.url`, `java.runtime.version`,
++         `line.separator`, `user.name`, `os.name` und `os.version` als `Text`. Jede andere
++         Eigenschaft wird als `Text` (`.generic`) oder als beliebiger Typ gelesen, der
++         `Decodable in Text` ist (`.decoder`), wobei jede `System.Property.Error` über die `Tactic` im
++         Geltungsbereich auslöst, wenn sie nicht definiert ist.
+
+@ 0 3 0 1b5d4232256739a200f1798d8125573b
++         Die Standardinstanzen mit festem Typ lösen bei einer fehlenden Eigenschaft eine Panic aus,
++         statt einen Fehler auszulösen, da eine JVM sie immer definiert; die generischen sowie
++         `javaRuntimeVersion` und `javaClassVersion` brauchen eine `Tactic[System.Property.Error]`.
+
+% 0 5 0 09dde1dd796deddd1ee27c5619d60faa
+
+% 0 4 0 002d7f567c2f732b1eb5f19cb0c83f14
+
+@ 0 44 0 0cf27626a2313f7e0c7046b11d69aa3c
++         Ein Eigenschaftsname, der ein Scala-Schlüsselwort ist, etwa `class` in `java.class.path`,
++         wird in Backticks geschrieben.
++     refer ambience.System
++     entry .apply   erzeugt eine `System.Property`-Instanz aus einer Funktion über dem Text der Eigenschaft
++         `System.Property[name, T](text => …)` ist die Instanz, die eine definierte Eigenschaft mit der
++         Funktion dekodiert und eine Panic auslöst, wenn sie nicht definiert ist; so sind die
++         Instanzen mit festem Typ im Begleitobjekt geschrieben, und so deklariert ein Programm den
++         Typ einer eigenen Eigenschaft.
++     entry .generic   jede Eigenschaft, als ihr roher Text; löst `System.Property.Error` aus, wenn sie nicht definiert ist
++     entry .decoder   jede Eigenschaft, dekodiert in einen Typ, der `Decodable in Text` ist; löst `System.Property.Error` aus, wenn sie nicht definiert ist
++     entry .javaHome   `java.home`, als Pfad beliebigen Typs
++     entry .javaVersion   `java.version`, als Text
++     entry .javaVendor   `java.vendor`, als Text
++     entry .javaVendorUrl   `java.vendor.url`, als Text
++     entry .javaRuntimeVersion   `java.runtime.version`, als Text (`21.0.2+13-LTS`); löst `System.Property.Error` aus, wenn sie nicht definiert ist
++     entry .javaClassVersion   `java.class.version`, als Hauptversion des Classfile-Formats (`65` für Java 21)
++         Die Eigenschaft ist eine Dezimalzahl wie `65.0`; gewünscht ist ihr ganzzahliger Teil. Löst
++         `System.Property.Error` aus, wenn die Eigenschaft nicht definiert ist oder sich nicht parsen lässt.
++     entry .fileSeparator   `file.separator`, als `Char`
++     entry .pathSeparator   `path.separator`, als `Char`
++     entry .lineSeparator   `line.separator`, als Text
++     entry .userName   `user.name`, als Text
++     entry .userHome   `user.home`, als Pfad beliebigen Typs
++     entry .userDir   `user.dir`, als Pfad beliebigen Typs
++     entry .osName   `os.name`, als Text; `System.os` dekodiert es als `Os`
++     entry .osVersion   `os.version`, als Text
++     entry .osArch   `os.arch`, als `Architecture`
++     entry .Access   ein teilweise geschriebener gepunkteter Eigenschaftsname, durch Member-Zugriff erweitert und durch Anwendung gelesen
++       detail
++           `System.properties.user` ist ein `System.Property.Access["user"]`; `.home` erweitert ihn zu
++           `System.Property.Access["user.home"]`, und `[Text]()` liest ihn. Der Name wird im Typ
++           mitgeführt, sodass die `System.Property`-Instanz zur Kompilierzeit anhand des vollständigen
++           gepunkteten Namens gewählt wird.
++       entry #selectDynamic   erweitert den Namen um ein gepunktetes Segment
++       entry #applyDynamic   erweitert den Namen um ein Segment und liest die Eigenschaft in einem Schritt
++       entry #property   der bisher geschriebene gepunktete Eigenschaftsname, als String
++       entry #apply   liest die benannte Eigenschaft aus dem `System` im Geltungsbereich, dekodiert in das Typargument
++     entry .Error   ausgelöst, wenn eine gelesene Eigenschaft nicht definiert ist
++       detail
++           Fehler `↯/s.62.1`: _the system property `property` was not defined_. Von den
++           Instanzen `generic` und `decoder` sowie von `javaRuntimeVersion` und
++           `javaClassVersion` über die `Tactic[System.Property.Error]` im Geltungsbereich ausgelöst; auch
++           von anderen Bibliotheken, die eine benötigte Eigenschaft lesen, etwa `LocalClasspath`
++           beim Lesen von `path.separator`.
++       entry #property   der gepunktete Name der nicht definierten Eigenschaft
++     entry #read   dekodiert den optionalen Text einer Eigenschaft, mit ihrem Namen, in den Typ der Instanz
++     entry #Self   der Name der Eigenschaft, als literaler String-Typ
+
+@ 0 5 0 17f6b139d2c8f20105a427726baf27f9
++   entry .javaBaseSystem   die Eigenschaften der JVM, aus `java.lang.System.getProperty`
++   entry .emptySystem   ein System, das keine Eigenschaften definiert
++       Für einen Test, der nicht von der JVM abhängen darf, unter der er läuft: Jedes Lesen ist
++       `Unset`, daher löst jedes typisierte Lesen `System.Property.Error` aus oder, bei den
++       Standardeigenschaften mit festem Typ, eine Panic.

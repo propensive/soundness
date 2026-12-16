@@ -1,0 +1,29 @@
+jiku 2 language
+
+@ 0 1 0 071e4a82030ddc44049226ad9fe76bc3
++   entry .Builder   le `Builder` pour `Writing`
+
+% 1 1 0 1c2283477ddfb841066dea9d9aeb4bbd
+
+@ 0 4 0 02a2680277501d5915a2abc08142e4bf
++         Accumule le texte de chaque `Writing` ajouté et recalcule les limites des graphèmes de
++         l'ensemble quand le résultat est lu ; `#length` compte donc des caractères pendant la
++         construction, et non des graphèmes.
++     entry #length   le nombre de caractères ajoutés jusqu'ici
+
+@ 0 1 0 1fa3ead4612e5fc700333449cfa88c79
++   entry .Builder   le `Builder` pour `Ascii`, qui accumule des octets
+
+% 1 1 0 0c6919834431df0e072baf1856096c05
+
+@ 0 4 0 0576a8a18203bd2608539431a126f4d4
++         Chaque `Char` ajouté est tronqué à son octet de poids faible ; un `Ascii` ajouté apporte
++         ses octets. L'instance de `Textual` d'`Ascii` l'utilise pour chaque opération de
++         construction.
++     entry #put   ajoute un caractère sous forme d'octet
++     entry #length   le nombre d'octets ajoutés jusqu'ici
+
+@ 0 2 0 14ba64dad7d82144143841dd2e0267e1
++         detail
++             `apply(text)` encode le texte dans la page de codes du système, `segment` et `concat`
++             copient des octets, et le builder est un `Ascii.Builder`.

@@ -6,3 +6,6 @@ jiku 2 language
 +     pelos mesmos motivos de `List`. Os seus `keep` e `skip` preguiçosos ficam no seu objeto
 +     companheiro, e os próprios `keep` e `skip` do guarda-chuva têm uma forma tal que um
 +     recetor `Chain` ainda os alcança.
+
+@ 0 1 0 17447e4263fa7c911ea209dc18befb94
++     xenophile. Ela expande-se em `Wasm.Invoke.dispose`, que emite o import `[resource-drop]` do

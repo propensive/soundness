@@ -54,13 +54,13 @@ object Codepage:
 
 class Codepage
   ( val encoding:  Encoding { type CanEncode = true },
-    val sanitizer: EncodingSanitizer = EncodingSanitizer.substitute )
+    val sanitizer: Encoding.Sanitizer = Encoding.Sanitizer.substitute )
 extends Encodable, Findable:
   type Self = Text
   type Form = Data
 
   // The same codepage under another sanitizer; itself, if nothing would change.
-  def sanitized(sanitizer: EncodingSanitizer): Codepage =
+  def sanitized(sanitizer: Encoding.Sanitizer): Codepage =
     if sanitizer.substitutes == this.sanitizer.substitutes && sanitizer.substitutes then this
     else Codepage(encoding, sanitizer)
 

@@ -40,7 +40,7 @@ import prophesy.ScalaKeywords
 import proscenium.*
 import rudiments.*
 import vacuous.*
-import harlequin.SourceCode.Token
+import harlequin.SourceCode.{Accent, Token}
 import murmuration.to
 
 // Analysis of a code fragment around a cursor: the pure-text and tokenized splitting a

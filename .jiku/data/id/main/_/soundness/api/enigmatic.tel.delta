@@ -35,3 +35,73 @@ jiku 2 language
 + entry .cleartext   `Cleartext` yang dipinjamkan oleh `Password#uncloak` yang melingkupinya, dijangkau secara kontekstual
 +     `cleartext.length` alih-alih `summon[Cleartext].length`, seperti `monitor` milik parasite.
 +     Hanya bermakna di dalam blok `Password#uncloak`.
+
+@ 0 3 0 0bb535be29cf03d10739cd5968e76ce2
++     `encrypt` dan `sign` menuntut sebuah `Permit[Weakness[cipher]]`; `decrypt` dan `verify`
++     menuntut `Permit.Processing` yang lebih lemah, sehingga `cryptoPermits.permitLegacyCrypto`
++     mengizinkan pembacaan data lama tanpa menulis lebih banyak data seperti itu.
+
+@ 0 14 0 01315374b34da3670ba80757901ac51f
++   entry .generate   kunci acak baru untuk cipher `Symmetric`, dari penyedia dalam cakupan
++       Memerlukan given milik cipher (dan karenanya sebuah `Crypto`, dan untuk block cipher
++       sebuah mode dan padding) serta sebuah `Cloak^`. Hasilnya meng-capture cloak tersebut.
++   entry .apply   mengadopsi materi kunci yang sudah ada — kunci turunan, vektor tes — sebagai kunci simetris
++       Menerima `Data`, atau sebuah `scala.Array[Byte]` mutabel yang dinolkan saat di-cloak,
++       sehingga salinan ber-cloak menjadi satu-satunya materi kunci; utamakan overload array
++       ketika materinya mutabel. Byte-nya harus memiliki panjang kunci yang sah untuk cipher itu —
++       panjang yang tidak sah baru muncul ketika kunci digunakan, sebagai `Crypto.Error` dengan
++       alasan `InvalidKey` — dan tipenya adalah klaim pemanggil:
++       `SymmetricKey[AesGcm[128]](bytes)`.
++   entry #verify   memeriksa tanda tangan yang dibuat dengan kunci ini, untuk cipher simetris `Signing` seperti `HmacCipher`
++       `key.public.verify(value, signature)`; memerlukan sebuah
++       `Permit.Processing[Weakness[cipher]]`.
++   entry #data   byte kunci mentah, dengan menunjukkan token `Divulgence`
++       `Data` imutabel itu hidup lebih lama daripada penolan oleh cloak, dan karena itulah
++       memperolehnya menuntut argumen `Divulgence` yang eksplisit.
+
+@ 0 10 0 084612e252e5a37111c6cbaa49f88267
++     entry #reason   mengapa dokumen ditolak
++   entry #bytes   `SubjectPublicKeyInfo` X.509, terkodekan DER
++   entry #verify   apakah sebuah tanda tangan sah atas sebuah nilai, untuk cipher `Signing`
++       Memerlukan given milik cipher dan sebuah `Permit.Processing[Weakness[cipher]]`. Bernilai
++       `false` untuk tanda tangan atas konten yang berbeda, dari kunci yang berbeda, di bawah
++       `Signature.Digest` yang berbeda dari yang ada dalam cakupan, atau tanda tangan yang terlalu
++       rusak untuk didekode. Nilai dikodekan dengan `Encodable in Data`-nya, sebagaimana
++       `PrivateKey#sign` mengodekannya.
++   entry #pem   kunci sebagai blok PEM `PUBLIC KEY`
++   entry #raw   kunci mentah, yaitu isi bit string, atau `Unset` jika byte-nya bukan `SubjectPublicKeyInfo`
++       32 byte untuk X25519 atau Ed25519, titik tak terkompresi untuk kunci EC; kebalikan dari
+
+@ 0 9 0 1164862db13996a41d5cc1d8e638ed2a
++       Dua ekstensi dengan nama yang sama. Pada `Data`, `data.decrypt[T]` mendekripsi seluruh
++       nilai (membaca IV di depan bila mode itu memakainya) dan mendekode plaintext sebagai tipe
++       apa pun yang `Decodable in Data` — `decrypt.as[Text]`, dengan decoder `Text` dalam
++       cakupan — untuk cipher `Encryption` apa pun. Pada `(Stream[Data] over Credit)^`, ekstensi
++       ini berupa dekripsi lazy atas framing IV-lalu-ciphertext untuk sebuah `BlockCipher`, yang
++       menghasilkan plaintext begitu tersedia; ekstensi ini memerlukan sebuah `Buffering`.
++       Masing-masing mengambil `Decryptor[cipher]` dari `uncloak` yang melingkupinya, given milik
++       cipher, dan sebuah `Permit.Processing` untuk `Weakness` dan `Authentication` milik cipher,
++       sehingga membaca data lama hanya memerlukan `cryptoPermits.permitLegacyCrypto` untuk
++       algoritmanya dan izin tanpa autentikasi untuk modenya.
+
+@ 0 18 0 017c7b89c6aeb33c1f757d1844ef8a5c
++     entry .communicable   menampilkan setiap alasan sebagai pesan
++     entry .Reason   `UnknownAlgorithm(digest)`, `BadPublicKey`, `BadSerialNumber`, atau `BadValidity`, bernomor 1 sampai 4
++     entry #reason   `Certificate.Error.Reason` untuk kegagalan itu
++   entry #asn1   sertifikat sebagai nilai `Asn1`: `Sequence(List(tbsCertificate, algorithm, BitString(signature, 0)))`
++       Setiap field dapat dijangkau dengan mencocokkan struktur ini; elemen pertama adalah
++       `TBSCertificate` yang dicakup tanda tangan, dan dikodekan ulang menjadi persis byte yang
++       ditandatangani.
++   entry #pem   sertifikat yang di-armor sebagai PEM, di bawah label `CERTIFICATE`
++       `Pem(Pem.Label.Certificate, asn1.in[Der])`; `pem.serialize` adalah teks yang ditampilkan
++       oleh konfigurasi server atau `cat` atas berkas `.crt`.
++   entry #verify   apakah tanda tangan dibuat atas sertifikat ini oleh separuh privat dari sebuah kunci publik
++       `certificate.verify(issuer)` mengodekan ulang `TBSCertificate` dan memeriksa bit string
++       tanda tangan terhadap `issuer` dengan `verify` milik cipher; untuk sertifikat
++       bertanda tangan sendiri, penerbitnya adalah kuncinya sendiri. Ini memerlukan given
++       `cipher & Signing` dan `Permit.Processing[Weakness[cipher]]`. Untuk skema yang menerima
++       digest (RSA, ECDSA), digest yang dipakai adalah `Signature.Digest` dalam cakupan, bukan
++       yang disebut oleh identifier algoritma sertifikat, sehingga keduanya harus sepakat;
++       ML-DSA dan Ed25519 tidak memiliki digest yang perlu disepakati. Sertifikat yang bukan
++       struktur tiga elemen sebagaimana sertifikat bertanda tangan, sertifikat yang
++       diutak-atik, atau yang ditandatangani oleh kunci lain, bernilai `false`.

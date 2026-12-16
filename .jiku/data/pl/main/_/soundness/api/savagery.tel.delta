@@ -1,0 +1,83 @@
+jiku 2 language
+
+% 0 1 0 1dd593a934dc98bb1a942a59a3f76b7c
+
+@ 0 7 0 19348d214a9ab58b183e0739500bd495
++     Figurami są `Svg.Rectangle`, `Svg.Ellipse` (oraz `Svg.Circle`, który ją tworzy), `Svg.Outline`,
++     `Svg.Polyline`, `Svg.Lettering` i `Svg.Group`, wszystkie będące `Svg.Figure`; każda może
++     nieść `id` (typu `Svg.Id`), typowany `style` CSS i listę `transforms`. `font` w
++     `Svg.Lettering` to `Font in Web`, który istnieje tylko dla kroju pisma z udostępnieniem w
++     zasięgu, więc `Svg` niosący tekst niesie też `@font-face`, które udostępnia ten krój pisma.
++     Definicje to `Svg.Def` – `Svg.LinearGradient` złożony ze `Svg.Stop` – a `Svg` składa definicje i
++     figury z rozmiarem, jednostką `unit` i `viewBox`.
+
+% 0 1 0 03f46493a56dc5c6025b5b7bd4b91522
+
+@ 0 2 0 129ff604f4126afd0f54ad29d9174b4c
++         `Svg.LinearGradient(id, stops*)`, gdzie każdy `Svg.Stop` to przesunięcie w `[0, 1]` i kolor
++         dowolnego typu `Chromatic`. Sparsowane gradienty mają punkty `Color in Srgb`.
+
+% 0 1 0 1efdf46a77b43ce0183233369fd6b3a5
+
+% 0 1 0 19e587a7f1c6d8910b3282c007398da0
+
+@ 0 3 0 0fd063b6c5c69a490d0631b040725757
++         `angle` jest przechowywany w wartości, ale jeszcze nie zapisywany do elementu: elipsa
++         renderuje się z `cx`, `cy`, `rx` i `ry` (albo z `r`, jako `<circle>`, gdy `#circle` jest
++         prawdą). `Svg.Circle` tworzy elipsę o równych promieniach i zerowym kącie, a sparsowany
++         `<circle>` też jest `Ellipse`.
+
+% 0 1 0 1e2e637ec21b47330c1f2af10273408f
+
+% 0 1 0 11c8b22c4a41cfe50d980b184d2b512d
+
+@ 0 5 0 07c2cf2c968aa4490ff114764b6e03f4
++   entry .Circle   tworzy `Ellipse` o równych promieniach: `<circle>`
++     detail
++         `Svg.Circle(center, radius, transforms = Nil, style = Unset, id = Unset)` to `Svg.Ellipse` z
++         oboma promieniami równymi promieniowi i zerowym kątem. Nie ma typu `Svg.Circle`: dopasowanie
++         po figurach widzi `Svg.Ellipse`, którego `circle` jest prawdą.
+
+% 2 2 0 03020d4bb7a43a910549ec750cb4e5d7
+
+@ 0 4 0 1fd02dc8bf1abde11a17e159faf6a1dc
++         Circle((10, 20), 3).in[Xml].show                                        // <circle cx="10.0" cy="20.0" r="3.0"/>
++         Circle((0, 0), 1, style = Css.Style(stroke = Srgb(0, 0, 1))).in[Xml].show
++         ```
++     entry .apply   `Svg.Circle(center, radius, transforms, style, id)`: elipsa o tym promieniu
+
+@ 0 1 0 041f6ee14b254fcc09baa47bc1128793
++   entry .Stop   punkt koloru gradientu: przesunięcie w `[0, 1]` i kolor dowolnego typu `Chromatic`
+
+% 1 1 0 028a353d0849c6ce0501623f21fa9d39
+
+@ 0 4 0 0770b2438995153c10af3c584ed87204
++         `Svg.Stop(offset, color)`, gdzie przesunięcie to `0.0 ~ 1.0` z cardinality – liczba
++         ograniczona, więc przesunięcie spoza zakresu się nie kompiluje – a kolor to dowolny typ z
++         instancją `Chromatic`, np. wartość `WebColors` lub `Srgb`. Po wyrenderowaniu jako
++         `stop.in[Xml]` kolor ma postać sześciu cyfr szesnastkowych.
+
+% 2 2 0 105e74a827aac3ff16bb78bdff518868
+
+@ 0 1 0 00e4d92fb138a71e17484b0c773c2f01
++         Stop(0.25, WebColors.White).in[Xml].show   // <stop offset="0.25" stop-color="#ffffff"/>
+
+% 1 1 0 17d5b2409cb8aac913d51140650f3ef1
+
+% 0 1 0 06e140bf460ac1bb139f3ae05a9657cf
+
+@ 0 6 0 1e69b519f5b7e88e0a88430b57586c02
++     entry .encodable   element `<stop>` z kolorem jako `#rrggbb`, jako `stop.in[Xml]`
++         Ograniczony jako `stop <: Stop[color]`, a nie przez goły parametr, więc jest bardziej
++         szczegółowy niż uniwersalny koder XML z xylophone.
++     entry #offset   miejsce na gradiencie, w którym leży punkt, od `0.0` do `1.0`
++     entry #color   kolor
++     entry #chromatic   instancja `Chromatic` typu koloru, przechwycona przy konstrukcji
+
+% 0 1 0 031749472f72ae93052a180a7d46a2c3
+
+% 0 1 0 158513f4f1642e8501fc97d92efc7755
+
+@ 0 2 0 0fca1c8b7891541e1c5e252726916611
++   entry .Sweep   kierunek łuku: `Clockwise` lub `Counterclockwise`
++       Flaga kierunku w `Stroke.ArcTo` i `Stroke.Arc`: `Clockwise` to flaga sweep `1` w SVG.

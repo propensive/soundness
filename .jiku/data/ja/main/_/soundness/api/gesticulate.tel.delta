@@ -1,0 +1,23 @@
+jiku 2 language
+
+@ 0 6 0 1f29fcb158d6ec760d23f70b794f54e8
++         `Part` は、`Multipart.parse` が本文の各セクションについて返すものである。
++         `#disposition` と、`Content-Disposition` ヘッダーからの `#name` と `#filename` のパラメーター、名前によるすべての `#headers`、そして入力から貸し出される `Stream.Source[Data]` である `#body` を持つ。
++         パートは `is Streamable by Data over Credit`（`.streamable`）なので、本文はいつもの動詞で読む。
++         `part.read[Data]`、スコープに `Charset` があれば `part.read[Text]`、ストリームそのものなら `part.body()` である。
+
+@ 0 14 0 05db1547903b180d1925b70d48e80fb8
++     entry .streamable   `Part is Streamable by Data over Credit`：`read[Data]` やその他のストリームの動詞のための、パートの本文
++         暗黙のスコープにある。
++         入力が閉じの境界の前に終わる本文のために `Tactic[Truncation.Error]` を必要とし、インスタンスはそれを保持する。
++     entry #disposition   `Inline`、`Attachment`、`FormData`。パートに `Content-Disposition` がなければ `Unset`
++     entry #headers   パートのすべてのヘッダー。書かれたとおりの名前で
++         ヘッダー名は、本文に現れるとおりに正確に照合される。
++         `content-type` ではなく `Content-Type` である。
++     entry #name   `Content-Disposition` ヘッダーからのフィールド名。なければ `Unset`
++     entry #filename   `Content-Disposition` ヘッダーからのファイル名。なければ `Unset`
++         フォームのファイルのフィールドにはあり、テキストのフィールドにはない。
++     entry #body   入力から貸し出されたパートのバイト：`body()` がストリームである
++         `Stream.Source[Data]` である。
++         `body()` は前回の読み込みが止まったところからの `Stream[Data] over Credit` を返し、`Tactic[Truncation.Error]` を必要とする。
++         次のパートが強制されると、空として読まれる。

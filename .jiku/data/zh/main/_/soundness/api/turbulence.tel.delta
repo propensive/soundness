@@ -1,0 +1,44 @@
+jiku 2 language
+
+@ 0 7 0 06f0cfc8417c1a9a1d0c1767e15a6236
++       无需任何自身实例即可流式传输的值：`Data` 和 `Text`（`.bytes`、`.text`，以及通过作用域中的 `Codepage` 将文本作为字节流式传输的 `.textData`），由数据块构成的 `Chain[Data]` 或 `Chain[Text]`，`HttpStreams.Body`，zephyrine 的 `Stream.Source[Data]`，以及 JDK 的 `InputStream`、`ReadableByteChannel` 和 `Reader`。
++       从 JDK 源打开的流，若源在读取中途失败，会通过 given 所捕获的 `Tactic` 抛出 `Truncation.Error`，并在结束时关闭源。
+
+@ 0 43 0 122b734714aa6c3c01e33ce3a78e4a25
++   entry #Transport   拉取流所用的需求类型：这里的每个实例都是 `Credit`
++   entry #stream   将值打开为一个全新的拉取端点
++       每次调用都生成一个新的 `(Stream[Operand] over Transport)^`；该流是一种独占的能力，由一个消费者排空。
++       `value.source[element]` 是其流畅写法。
++   entry #contramap   通过先将 `self2` 转换为 `Self`，为 `self2` 得到一个实例
++       `streamable.contramap(lambda)` 是 `self2 is Streamable by Operand over Transport`，流式传输 `lambda(value)`。
++       结果同时捕获原实例和该 lambda。
++   entry .bytes   `Data` 以自身流式传输，只有一个窗口
++       `Data is Streamable by Data over Credit`：即 `Stream(data)`，一个区域稳定的流，其唯一的窗口就是该数组本身，按引用共享，从不复制。
++   entry .sizedBytes   `Data & Sized[length]` 以其字节流式传输
++       带大小的块是 `Data` 的一个细化，精确匹配 `Self` 的 `.bytes` 实例不匹配它，因此它有一个行为相同的自身实例。
++   entry .transported   带有格式标签的字节 `Data over transport` 作为普通字节流式传输
++       `value.in[Data over Protobuf]` 写出的内容通过普通的字节管道读回：标签是幻影类型，流即 `Stream(data)`。
++   entry .text   `Text`（或其任何子类型）以自身流式传输，只有一个窗口
++       对每个 `textual <: Text` 都有 `textual is Streamable by Text over Credit`，因此细化的或带品牌的文本无需自己的实例。
++   entry .textData   `Text` 作为字节流式传输，通过作用域中的 `Codepage` 编码
++       需要一个 `Codepage` 和一个 `Buffering`。
++       文本通过编码器管道增量编码，因此 `text.source[Data]` 和 `text.read[Data]` 从不一次持有整个编码结果。
++       作用域中有 `Codepage` 时，`load` 与 `read` 一样，对 `Text` 源优先选择这条字节路径。
++   entry .chainData   由数据块构成的惰性 `Chain[Data]` 是一个字节源
++       每个数据块成为一个窗口。
++       链的生产不受流的需求控制——`Chain` 由构建它的人产生——因此额度只限制每个数据块一次暴露多少。
++   entry .chainText   由数据块构成的惰性 `Chain[Text]` 是一个文本源
++   entry .httpBody   `HttpStreams.Body`（HTTP 正文交换协议）是一个字节源
++       需要一个 `Buffering`。
++       每次重新填充都向正文请求一个块大小的数据块，因此请求或响应的正文可以直接 `read`，而无需先物化。
++   entry .spring   zephyrine 的 `Stream.Source[Data]` 是一个字节源，每次拉取都生成一个全新的端点
++       需要一个 `Tactic[Truncation.Error]`，由实例捕获：源被截断时，spring 的 `apply()` 会抛出它，因此请求正文或 multipart 的某一部分可以直接 `read`，或原样交给解析器。
++   entry .inputStream   任何 `java.io.InputStream` 都是一个字节源
++       需要一个 `Tactic[Truncation.Error]` 和一个 `Buffering`。
++       读取通过该流之上的通道进行，直接读入流自身的存储，每次至多一个被授予的块（`buffering.capacity(Substrate.Bytes)`）。
++       输入结束时关闭 `InputStream`；读取中途发生 `IOException` 时关闭它，并以携带已交付字节的 `Truncation.Error` 中止。
+
+@ 0 6 0 180e9cd71d4e72f017d0e2843dbafb8d
++       `Truncation.Error(total)` 是错误 `↯/s.60.1`，即 _the stream was cut prematurely after `total`_，其中 `total` 是截断前已递送的 `Memory`。
++       `Stream.Source` 的拉取以及针对 JDK 源的 `Streamable` given 通过 `Tactic` 以它中止；针对 JDK 目标的 `Writable` 和 `Sink` given 则通过 `Emit` 来 `raise` 它，因为写入者只报告截断，从不中止。
++       该类型位于 zephyrine 中，与 `Stream` 和 `Stream.Source` 并列；这个导出使得对用到它的模块来说，`import turbulence.*` 仍然足够。

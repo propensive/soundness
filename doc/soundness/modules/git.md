@@ -122,7 +122,7 @@ tip.
 
 ### Inspecting history
 
-`log` gives the commits as a list, newest first. Each is a `Commit` with its hash, author,
+`log` gives the commits as a list, newest first. Each is a `Git.Commit` with its hash, author,
 parents and message. The list is `Stale`, since the branch it follows may move:
 
 ```scala fuel
@@ -322,7 +322,7 @@ row  `Stopped(operation)`  the merge stopped on a conflict
 run
 ##
 directory.open[Git.Worktree](Read & Write): worktree ?=>
-  Out.println(worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = FastForward.Only).inspect)
+  Out.println(worktree.merge(Git.Branch(t"feature"), worktree.head(), ff = Git.FastForward.Only).inspect)
 ```
 
 A conflict is not an error. The operation stops, and the `Stopped` outcome carries a

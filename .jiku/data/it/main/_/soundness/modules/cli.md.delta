@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 4 0 19c161143d52091f0da045a48d193644
++ Tutto ciò che viene scoperto viene documentato. Uno `Status` restituito da un blocco `execute`
++ compare sotto *Exit status*, e una variabile d'ambiente letta nel preludio compare sotto
++ *Environment*. Le descrizioni che la scoperta non può fornire, come il significato di una
++ variabile d'ambiente o un esempio di invocazione, si aggiungono tramite un `Manpages.Manual`:
+
+% 0 3 0 1176ced37c0a50f4010d31a996beea61

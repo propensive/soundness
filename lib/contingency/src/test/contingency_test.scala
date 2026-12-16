@@ -550,7 +550,7 @@ object Tests extends Suite("errors", m"Contingency"):
         catch case _: ErrorA => "threw"
       . assert(_ == "threw")
 
-      test(m"certify is a no-op for ThrowTactic"):
+      test(m"certify is a no-op for Tactic.Throw"):
         try
           certify[ErrorA]()
           "ok"
@@ -875,22 +875,22 @@ object Tests extends Suite("errors", m"Contingency"):
 
 
     suite(m"Tactic shape"):
-      test(m"ThrowTactic.certify is a no-op"):
+      test(m"Tactic.Throw.certify is a no-op"):
         import unsafeExceptions.canThrowAny
-        val t = new ThrowTactic[ErrorA]()
+        val t = new Tactic.Throw[ErrorA]()
         t.certify()
         "ok"
       . assert(_ == "ok")
 
-      test(m"ThrowTactic.record throws the error immediately"):
+      test(m"Tactic.Throw.record throws the error immediately"):
         import unsafeExceptions.canThrowAny
-        val t = new ThrowTactic[ErrorA]()
+        val t = new Tactic.Throw[ErrorA]()
         try { t.record(ErrorA(2)); -1 } catch case e: ErrorA => e.value
       . assert(_ == 2)
 
       test(m"Tactic.contramap routes records through the transform"):
         import unsafeExceptions.canThrowAny
-        val outer = ThrowTactic[ErrorB]()
+        val outer = Tactic.Throw[ErrorB]()
         val inner = outer.contramap[ErrorA](a => ErrorB(a.value + 100))
         try { inner.record(ErrorA(5)); -1 } catch case e: ErrorB => e.value
       . assert(_ == 105)

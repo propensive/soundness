@@ -45,7 +45,7 @@ import spectacular.*
 import symbolism.*
 import vacuous.*
 
-import harlequin.SourceCode.Token
+import harlequin.SourceCode.{Accent, Token}
 import htmlDoms.whatwg, whatwg.*
 
 trait CommonFormattable extends Formattable:

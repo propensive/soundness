@@ -124,7 +124,7 @@ object internal:
     val regex =
       given Diagnostics = Diagnostics.omit
 
-      given HaltTactic[Regex.Error, Regex] = new HaltTactic[Regex.Error, Regex]:
+      given Tactic.Halt[Regex.Error, Regex] = new Tactic.Halt[Regex.Error, Regex]:
         override def abort(error: Diagnostics ?=> Regex.Error): Nothing = fail(error)
 
       Regex.parse(parts.map(Text(_)))
@@ -154,7 +154,7 @@ object internal:
       if !re2Backend then None else
         given Diagnostics = Diagnostics.omit
 
-        given HaltTactic[Motif.Error, Motif] = new HaltTactic[Motif.Error, Motif]:
+        given Tactic.Halt[Motif.Error, Motif] = new Tactic.Halt[Motif.Error, Motif]:
           override def abort(error: Diagnostics ?=> Motif.Error): Nothing =
             val failure = error
             val length = parts.map(_.length).total

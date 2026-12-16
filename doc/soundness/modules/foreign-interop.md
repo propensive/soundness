@@ -46,11 +46,11 @@ grammar is a `Dialect` which the ecosystem names:
 column  Definitions
 column  Ecosystem
 column  Dialect
-row  TypeScript declarations  `Typescript`  `TypescriptDialect`
+row  TypeScript declarations  `Typescript`  `Typescript.Dialect`
 row  C headers  `Native`  `CHeader.Dialect`
-row  WebIDL  `WebIdl`  `WebIdlDialect`
-row  WIT  `Wit`  `WitDialect`
-row  Kotlin `@Metadata` in classfiles  `Kotlin`  `KotlinDialect`
+row  WebIDL  `WebIdl`  `WebIdl.Dialect`
+row  WIT  `Wit`  `Wit.Dialect`
+row  Kotlin `@Metadata` in classfiles  `Kotlin`  `Kotlin.Dialect`
 ```
 
 A TypeScript interface, for example:

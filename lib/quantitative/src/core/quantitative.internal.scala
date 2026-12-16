@@ -58,12 +58,19 @@ object internal extends protointernal:
     def rankine: Double = temperature*9/5
 
   object Temperature extends Temperature2:
+    trait Scale:
+      def suffix: Text
+      def reading(value: Temperature): Double
+      def unapply(value: Temperature): Some[Double] = Some(reading(value))
+
     def apply(value: Double): Temperature = value
 
     // By the bits of its kelvins, as a `Quantity` is compared.
     given discernible: Temperature is Discernible = summon[Double is Discernible]
 
-    given showable: (scale: TemperatureScale, decimalizer: Decimalizer) => Temperature is Showable =
+    given showable: (scale: Temperature.Scale, decimalizer: Decimalizer)
+    =>  Temperature is Showable =
+
       temperature => t"${scale.reading(temperature)} ${scale.suffix}"
 
     given zeroic: Temperature is Zeroic:

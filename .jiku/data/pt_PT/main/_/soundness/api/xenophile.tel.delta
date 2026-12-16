@@ -1,0 +1,274 @@
+jiku 2 language
+
+@ 0 2 0 1050f866d527981a1bbba06195d2779f
++     import do Component Model num componente Wasm (`Wasm.Invoke`), uma chamada `js.Dynamic` no
++     Scala.js (`Js.Invoke`) ou uma chamada direta da JVM para Kotlin (`Kotlin.Invoke`). Qual deles é
+
+@ 0 2 0 03a497dd7f79dd651aa25589135e6e92
++       gerida manualmente), apoiadas no Panama.
++     - `xenophile.scalanative` — `Native.Invoke`, o backend Scala Native para C, com os gémeos
+
+@ 0 2 0 118861dfcc55770305eb3a697d4c5c7c
++     - `xenophile.wit` e `xenophile.wasm` — o ecossistema `Wit` e `Wit.Dialect`, e o backend Wasm:
++       `Wasm.Invoke`, a forma de marshalling `Wasm` com os seus codecs, e `Wasm.Handle`, `Wasm.Case`,
+
+@ 0 2 0 12a34713029902de180d02dcd8085c23
++       `Typescript` e `WebIdl` com os seus dialetos, e `Js.Invoke` com a forma `Js`, o backend
++       Scala.js partilhado por ambos.
+
+@ 0 2 0 0ca95c34696415a70bcde59d6c3c8693
++     - `xenophile.kotlin` — o ecossistema `Kotlin`, cujo `Kotlin.Dialect` lê declarações de
++       classfiles no classpath de compilação em vez de um ficheiro, `Kotlin.Invoke`, e a `Facade`
+
+@ 0 5 0 04e17115a9f03462148fcb777b03aab5
++   entry #parse   as definições numa fonte, como um mapa do nome do tipo para os protótipos dos membros
++   entry #resolves   se este dialeto responde a `resolve` por tipo, em vez de analisar um ficheiro
++       `false` por omissão. Um dialeto cujas definições vivem em artefactos compilados no
++       classpath — `Kotlin.Dialect`, que lê `@Metadata` de classfiles — devolve `true`, não precisa
++       de `Interface` (não há `Locus`) e não regista nenhum `Locus` nos tipos que produz.
+
+@ 0 7 0 16968b471a6df52806044fef5c974c79
++   entry .Invoke   o backend JavaScript: uma chamada WebIDL ou TypeScript navegada torna-se uma chamada dinâmica do Scala.js
++     detail
++         O `Materializer` para os ecossistemas JavaScript, em `xenophile.js`. Uma navegação
++         totalmente aplicada `Foreign["Math", WebIdl].random()` com `call[…]()` torna-se
++         `js.Dynamic.global.Math.random()`: o proprietário registado no `Select` da navegação é a
++         propriedade global a ler, e o membro é aplicado sobre ela. O resultado é descodificado pelo
++         codec `Decodable in Js` do tipo pedido, que lê o valor `js.Dynamic` no seu tipo `Carrier`.
+
+@ 0 4 0 0ed8915894ef249b04be485d47604c92
++         Os pontos de entrada de `js.Dynamic` são procurados pelo nome no classpath a jusante, de
++         modo que o módulo não precisa de dependência da biblioteca do Scala.js e a macro é executada
++         na JVM; a chamada é rebaixada pelo Scala.js no momento do link, de modo que `call` sobre uma
++         navegação JavaScript só se materializa numa compilação `.js`.
+
+@ 0 6 0 062f7669cbf374f207c130b61f6a5e05
++         Este backend materializa chamadas sem argumentos, `receiver.method()`; o marshalling de
++         argumentos por meio de `Encodable in Js` ainda não é fornecido. Não é para uso direto:
++         `call` alcança-o pelo nome.
++     refer xenophile.Js
++     refer xenophile.call
++     entry .materialize   emite a chamada `js.Dynamic` para um método JavaScript navegado
+
+@ 0 2 0 0b16b79fa51645c70c5a3d733a1cca27
++         descodificador que `Wasm.Invoke` emite para um resultado `result<ok, err>` quando o import
++         devolve o braço `err`. O valor do erro (um caso do `error-code` de `wasi:filesystem`, por
+
+@ 0 2 0 03d9c253cdd9f21b11dae3bb12b345a9
++         `Wasm.Invoke.dispose` — emite o import `[resource-drop]` do resource. Cada handle que um
++         programa obtém deve ser descartado quando ele termina de usá-lo, normalmente num
+
+@ 0 10 0 0378215008a255c81e562c11a1c8ea53
++   entry .Invoke   o backend Wasm: uma chamada WIT navegada torna-se um import do Component Model
++     detail
++         O `Materializer` para o ecossistema `Wit`, em `xenophile.wasm`. Uma navegação totalmente
++         aplicada — `Foreign["random", Wit]` selecionando `get-random-u64` — com `call[U64]()`
++         torna-se uma `witImportCall` do id de módulo da função (`wasi:random/random@0.2.0`, o `module`
++         do protótipo) e do seu nome no Component Model — `name`, `[method]resource.name`,
++         `[static]resource.name` ou `[constructor]resource` —, que o compilador scala-wasm rebaixa a
++         um import. A assinatura do import é descrita estruturalmente a partir da declaração `.wit`,
++         de modo que formas aninhadas como `list<tuple<string, string>>` mantêm os seus tipos
++         exatos.
+
+@ 0 8 0 017fded91557b1821cc559f8e0288b32
++         O tipo de resultado pedido conduz a descodificação, recursivamente pelo resultado WIT: um
++         `result<…>` é verificado e o seu `err` lançado como `Wasm.Error`; uma `option<T>` torna-se
++         um `Optional`; um resource pedido como `Wasm.Handle of "name"` é embrulhado; um `tuple<…>`
++         ou um record pedido como uma tupla Scala é descodificado elemento a elemento; uma `list<T>`
++         pedida como uma `List[T]`, da mesma forma; uma variante pedida como `Wasm.Case of "name"` dá
++         o nome do caso; uma função `unit` pedida como `Unit` não descodifica nada; e uma folha usa o
++         `Decodable in Wasm` do tipo. Pedir `Unit` de qualquer coisa que não seja um `result` ou uma
++         função void dá _xenophile: `call[Unit]` requires a WIT `result<…>` or void function_.
+
+@ 0 11 0 0b8440283819f39119057e65a2f5e27e
++         Cada símbolo do scala-wasm é procurado pelo nome no classpath a jusante, de modo que o
++         módulo compila na JVM, onde a macro é executada, e a chamada só se materializa num local
++         de chamada linkado para Wasm. Não é para uso direto: `call` alcança-o pelo nome.
++     refer xenophile.Wasm
++     refer xenophile.call
++     entry .materialize   emite a chamada de import do Component Model para uma função WIT navegada
++     entry .dispose   a macro por trás de `handle.dispose()`: emite o import `[resource-drop]` de um resource
++         Lê o tipo do resource a partir do `Topic` do `Wasm.Handle`, encontra o seu módulo nas
++         definições WIT que a `Interface in Wit` no âmbito nomeia e emite `[resource-drop]name` com
++         o handle como único parâmetro. A extensão `dispose()` sobre `Wasm.Handle` que a chama é
++         declarada no pacote `soundness`, de modo que fica disponível depois de `import soundness.*`.
+
+@ 0 1 0 0c4f8cc20c95e2d30759dd481cdc9d07
++       `Kotlin.Dialect`), e materializa-se imediatamente como uma chamada direta e estaticamente
+
+@ 0 14 0 04a8ad690ef2ce4415decb81199c9367
++   entry .Dialect   a gramática Kotlin: os membros de um tipo, lidos sob demanda do `@Metadata` no classpath de compilação
++     detail
++         `Kotlin.Dialect` é o `Dialect` que dá ao ecossistema `Kotlin` as suas definições. Ele é
++         autorresolvente (`#resolves` é verdadeiro): em vez de analisar um recurso de texto,
++         `#resolve` carrega a classe nomeada por meio do classloader de macros — sem executar os
++         seus inicializadores estáticos —, lê a sua anotação `kotlin.Metadata` com o
++         kotlin-metadata-jvm e devolve os membros como `Prototype`s neutros quanto ao ecossistema:
++         funções, propriedades `val` e `var` (por meio dos seus getters, ou como campos simples para
++         `const` e `@JvmField`) e construtores (sob o nome `<init>`). Os membros de uma facade
++         multificheiro são reunidos a partir das suas classes parciais; uma classe aninhada pode ser
++         nomeada com pontos (`Regex.Companion`), e o nome binário separado por `$` é derivado. As
++         funções suspensas são omitidas, já que a sua forma na JVM recebe um parâmetro de
++         continuação oculto, de modo que o diagnóstico para uma delas é `no member`. As resoluções
++         são postas em cache por nome de tipo durante toda uma compilação.
+
+@ 0 8 0 01fea3f888521ef10c9741aa9f19d84c
++         Os tipos são mapeados para o modelo estrangeiro como o Kotlin os nomeia: uma classe pelo
++         seu nome totalmente qualificado, uma aplicação genérica por meio de `Applied`, um `T?`
++         anulável como a união com `"null"`, e uma referência a parâmetro de tipo como `#<id>`, que
++         `Facade` resolve contra os argumentos de tipo do recetor. Uma classe sem metadados Kotlin —
++         o JDK, o `android.jar`, qualquer biblioteca Java simples — recorre ao mesmo modelo
++         construído por reflexão sobre os seus métodos, campos e construtores públicos, com os
++         primitivos do Java e `String` lidos sob os seus nomes Kotlin; o Java não declara
++         anulabilidade, de modo que qualquer tipo de referência é lido como definido.
+
+@ 0 30 0 19443df9f874bc3308735eac3638bdec
++     refer xenophile.Kotlin
++     refer xenophile.Facade
++     entry .parse   sempre vazio: este dialeto nunca analisa um recurso de texto
++         O contrato de `Dialect` exige-o; uma definição Kotlin vive em classfiles, de modo que
++         `parse` devolve um `Map` vazio e `#resolve` faz o trabalho.
++     entry .resolves   `true`: o dialeto responde a `resolve` sob demanda, por nome de tipo
++     entry .resolve   os membros de uma classe Kotlin ou Java pelo seu nome totalmente qualificado, ou `Unset` se nenhuma puder ser carregada
++         `Kotlin.Dialect.resolve(t"kotlin.text.Regex")` é um `Map` de nome de membro para
++         `Prototype` (a primeira declaração vence onde um nome é sobrecarregado), ou `Unset` quando
++         nenhuma classe com esse nome está no classpath de compilação.
++     entry .JvmMember   a identidade de um membro no nível da JVM: proprietário, nome, descritor, categoria e valores predefinidos
++       detail
++           A entrada da tabela auxiliar a partir da qual os materializadores emitem. Ela regista a
++           classe declarante (`#owner`, que para uma facade multificheiro é a classe parcial), o
++           `#jvmName` e o `#descriptor` da JVM, se o membro é `#static`, uma `#property`, alcançado
++           diretamente como um `#field`, a sua `#arity`, quais parâmetros declaram `#defaults`, os
++           nomes dos parâmetros (`#parameters`, para argumentos nomeados) e se ele é `#vararg`. Os
++           membros de uma value class carregam nomes mutilados que contêm `-`, que é como a facade
++           os reconhece e os rejeita.
++       entry #owner   o nome da classe declarante
++       entry #jvmName   o nome do membro no classfile
++       entry #descriptor   o descritor JVM do membro, `(Ljava/lang/String;)Z`
++       entry #static   se o membro é estático (uma função de nível superior ou `@JvmStatic`)
++       entry #property   se o membro é uma propriedade, e não uma função
++       entry #field   se a propriedade é lida diretamente como um campo (`const`, `@JvmField`)
++       entry #arity   o número de parâmetros declarados
++       entry #defaults   para cada parâmetro, se ele declara um valor predefinido
++       entry #parameters   os nomes dos parâmetros declarados, em ordem
++       entry #vararg   se o último parâmetro é um `vararg`
++   entry .Invoke   o materializador que transforma uma navegação `Foreign` de Kotlin numa chamada direta na JVM
+
+@ 0 14 0 1b15e4747e4f31950dbc361b5bad0281
++         a sobrecarga cujo descritor os tipos Scala dos argumentos satisfazem (os primitivos precisam de
++         de uma facade multificheiro são package-private na kotlin-stdlib, então uma chamada resolvida
++     refer xenophile.Kotlin
++     refer xenophile.Facade
++     entry .materialize   emite uma chamada estática na JVM para uma navegação, convertida para o tipo de resultado pedido
+
+% 0 9 0 0f7f43b8f6e24cb611e450def9e38e21
+
+@ 0 11 0 080744c00d4de9220620f685e579f62d
++   entry .Dialect   a gramática TypeScript para a navegação estrangeira: declarações projetadas no modelo estrangeiro
++     detail
++         O adaptador `Dialect` sobre `Typescript.Parser`, e a `Grammar` do ecossistema `Typescript`.
++         `#parse` lê um código-fonte `.d.ts` e projeta as suas interfaces e classes na forma plana que
++         uma navegação `Foreign` lê: um `Map` do nome de cada tipo, qualificado pelo âmbito, para os
++         `Prototype`s dos seus membros. A projeção tem perdas por design — um protótipo descreve
++         apenas o que um ponto de chamada precisa para fazer o marshalling — mas o parsing por baixo
++         dela não tem: interfaces genéricas são lidas, e um membro herdado por `extends` (ou pelo
++         `extends` e `implements` de uma classe) é resolvido contra as declarações do mesmo ficheiro,
++         de modo que `B extends A` também oferece os membros de `A`. Uma base que o ficheiro não
++         declara não contribui com nada, mas também não remove nada.
+
+@ 0 7 0 1ddb577d182c643f03d4341e508c6c20
++         Assinaturas de índice, de chamada e de construção não têm nome que uma seleção possa usar, e
++         um membro `private` não cabe ao consumidor chamar, então nenhum deles é projetado. Uma
++         propriedade ou um getter projeta-se como campo; um método ou um setter, como função,
++         tomando a *primeira* assinatura declarada quando é sobrecarregado (um protótipo regista uma
++         aridade, e o TypeScript resolve contra as assinaturas em ordem); um membro ou parâmetro
++         opcional torna-se a união com `undefined`; `T[]` torna-se `Array` aplicado a `T`; um tipo literal
++         torna-se um tipo nomeado com o seu valor; e `null` é lido como `undefined`.
+
+@ 0 8 0 101ad6edef83392b0ec66b84c124092b
++         `parse` é total: um código-fonte que não passa pelo parser não define nada (um `Map` vazio)
++         em vez de lançar um erro, e a macro de navegação então informa _the foreign type is not
++         defined_. Código que calcula uma alegação de compatibilidade não deve seguir esse caminho, e
++         chama `Typescript.Parser.parse` diretamente, onde uma declaração ilegível é um erro.
++     refer xenophile.Typescript
++     refer xenophile.Dialect
++     entry .parse   cada interface e classe de um código-fonte `.d.ts`, por nome qualificado, com os protótipos dos seus membros
++         Total: um código-fonte ilegível resulta num `Map` vazio.
+
+@ 0 3 0 0de9780e48c6fcfa00b18919020d7672
++       campos, operações aplicam-se com os seus argumentos verificados, e herança, mixins e partials
++       são resolvidos por `WebIdl.Dialect`, a `#Grammar`. Uma navegação materializa-se pelo backend
++       JS nomeado por `#Emission` (`xenophile.Js.Invoke`).
+
+@ 0 8 0 1e1466f15c203ae915a877f77417b409
++   entry .Dialect   a gramática WebIDL para a navegação estrangeira: interfaces achatadas, aliases resolvidos
++     detail
++         O `Dialect` sobre `WebIdl.Parser`, e a `Grammar` do ecossistema `WebIdl`. `#parse` lê um
++         fragmento e projeta-o na forma plana que uma navegação `Foreign` lê: um `Map` do nome de
++         cada tipo para os `Prototype`s dos seus membros. Uma `interface` (ou um `namespace`) torna-se um
++         tipo navegável cujos membros são os seus atributos, constantes e operações nomeadas; um
++         `dictionary`, um tipo cujos membros são os seus campos; um `enum` resolve-se para `string`.
++         Construtores, operações especiais anónimas e declarações intrínsecas não são navegáveis.
+
+@ 0 7 0 14bee2f0bd3782f314b377b560ccbccf
++         O que o parser manteve separado, o dialeto mescla, e é isso que torna o DOM real navegável:
++         a herança é achatada, de modo que os membros de cada tipo incluem os de toda a sua cadeia
++         de bases (`HTMLElement` oferece o `nodeName` de `Node`) e os de cada mixin aplicado com
++         `includes`, com os membros próprios do tipo sobrescrevendo os herdados de mesmo nome; o
++         corpo de uma `partial interface` mescla-se ao tipo que ela estende; e os aliases `typedef`
++         e `enum` resolvem-se transitivamente, de modo que um atributo de um
++         `typedef (DOMString or long) Identifier` é lido como a união `string | s32`.
+
+@ 0 7 0 14737fd1c6d6e6521867dbcfabe01c9f
++         `parse` é total: um fragmento que não passa pelo parser não define nada (um `Map` vazio) em
++         vez de lançar um erro, e uma navegação nele informa _the foreign type is not defined_;
++         `WebIdl.Parser.parse` é a chamada que informa o porquê.
++     refer xenophile.WebIdl
++     refer xenophile.Dialect
++     entry .parse   cada interface, namespace e dicionário de um fragmento, por nome, com os membros herdados e vindos de mixins
++         Total: um fragmento ilegível resulta num `Map` vazio.
+
+@ 0 2 0 0bf848c4eb7fd9b4078f70356a8afeea
++       resource. Cada aplicação é verificada contra a declaração por `Wit.Dialect`, a `#Grammar`, e
++       `invoke` materializa-a pelo backend Wasm nomeado por `#Emission` (`xenophile.Wasm.Invoke`, no
+
+@ 0 1 0 0933c9fe4e1c2d7306f28f1b8a3e2559
++         nome pareado com a sua função, ausente no caso de uma interface inline. `Wit.Dialect.worlds`
+
+@ 0 18 0 052c35a81d624f57080c8ccbaef9c791
++   entry .Dialect   a gramática WIT para a navegação estrangeira: declarações projetadas no vocabulário de marshalling, e worlds
++     detail
++         O `Dialect` sobre `Wit.Parser`, e a `Grammar` do ecossistema `Wit`. `#parse` lê um
++         código-fonte e projeta-o na forma plana contra a qual o backend Wasm faz o marshalling: um
++         `Map` do nome de cada tipo para os `Prototype`s dos seus membros. As funções de uma
++         interface tornam-se membros de um tipo com o nome da interface, cada uma qualificada com o id
++         de módulo do Component Model da interface — o pacote `wasi:random@0.2.0` e a interface
++         `random` dão `wasi:random/random@0.2.0` — que é como o backend endereça o import do
++         componente; os campos de um `record` tornam-se os membros de um tipo com o nome do record; os
++         métodos de um `resource` tornam-se os seus membros, registando o resource e se cada um é `static`
++         ou um construtor, para que uma invocação possa passar adiante o handle do recetor. Um
++         `enum` reduz-se ao discriminante sem sinal que contém os seus casos (`u8` até 256, `u16` até
++         65536, `u32` além disso), `flags` ao vetor de bits que contém os seus membros (`b8`, `b16`,
++         `b32` ou `b64`), `option<T>` à união `T | none`, um `result` sempre tem exatamente dois
++         braços (os que faltam são preenchidos com `_`), e os aliases `type` resolvem-se
++         transitivamente. Um variant ou um resource sem corpo não tem membros navegáveis, mas ainda
++         regista o módulo que o define, de modo que uma função em outro lugar que o mencione se
++         resolve.
+
+@ 0 16 0 0eae8a2e846bf4d41b3a63d77b33467d
++         `parse` é total: um código-fonte que não passa pelo parser não define nada (um `Map` vazio)
++         em vez de lançar um erro; `Wit.Parser.parse` é a chamada que informa o porquê. `#worlds` é
++         o outro leitor: cada `world` de um código-fonte, com os seus imports e exports como ids do
++         Component Model totalmente qualificados, que é o que a configuração de um Wasm OCI Artifact
++         regista sobre um componente.
++     refer xenophile.Wit
++     refer xenophile.Dialect
++     entry .parse   cada interface, record, resource e variant de um código-fonte, por nome, com os protótipos dos seus membros
++         Total: um código-fonte ilegível resulta num `Map` vazio.
++     entry .worlds   cada `world` de um código-fonte, por nome, com os seus imports e exports como ids do Component Model
++         Um nome simples de interface (`import monotonic-clock;`, que nomeia uma interface do mesmo
++         pacote) é qualificado com o id do pacote, de modo que cada id no resultado é um
++         `namespace:package/interface@version` completo; um `import name: func(…)` ou
++         `export name: interface { … }` inline não referencia interface alguma e não aparece. Lança
++         `Wit.Error` se o código-fonte não puder ser lido, então quem chama e tolera um ficheiro que
++         não passa pelo parser escreve `safely(Wit.Dialect.worlds(source))`.

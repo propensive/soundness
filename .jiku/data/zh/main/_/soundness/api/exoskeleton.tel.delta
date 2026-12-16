@@ -1,0 +1,174 @@
+jiku 2 language
+
+@ 0 14 0 15d4139beb83357d1353c7762bf1fb33
++     - `exoskeleton.args`——参数模型及其类型类：`Cli`、`Argument`、`Commandline`、`Flag`、
++       `Switch`、`Setting`、`Subcommand`、`CommandGroup`、`Status`、`Interpretable`、
++       `Discoverable`、`Suggestible`、`Suggestion`、`interpreters` 包，以及
++       `Effectful`/`Speculative` 标记。与平台无关。
++     - `exoskeleton.core`——入口点和执行器模型：`application`、`Application`、`Executive`、
++       `Invocation`、`Entrypoint`、`Backstop`，`backstops` 和 `executives`（`directExecutive`）包，
++       以及 `Help` 和 `Install`。
++     - `exoskeleton.completions`——仅限 JVM 和 Native：`Completion`、`Completions`（shell
++       脚本及其安装）、`execute`、`Execution`、`explain`、`helpTree`、`Pathname`、
++       `pathnameDiscoverable`、`CliEvent` 和 `executives.completionsExecutive`。
++     - `exoskeleton.manpage`——`Manpages` 及其 `Manual`，以及 `Help` 上的 `roff` 扩展方法。
++     - `exoskeleton.rig`——一个测试装置，不属于总括包的常规接口：`Enclave` 将应用打包为
++       由守护进程支持的可执行文件，`Pane` 在伪终端或 tmux 会话中驱动一个真实的 shell，
++       以便对 Tab 补全显示的内容进行断言。
+
+@ 0 69 0 18a2db147257c00b08925b2ede0ba451
++   entry .prepare   重置 `{admin} await` 信箱：清空已记录的消息，并设置一个新的触发器
++       由补全执行器在等待之前调用；该信箱在进程中是全局的，因此一次只服务一个 `await`。
++   entry .log   向 `{admin} await` 信箱追加一条消息
++       作为守护进程运行的应用可以在这里记录诊断信息行；`done` 触发时，下一次 `{admin} await` 调用会将它们打印出来。
++   entry .done   释放一个挂起的 `{admin} await`
++   entry .await   最多等待十秒以等到 `done`，然后按顺序返回已记录的消息
++       需要作用域中有一个 `Monitor`。
++       超时不是错误：已记录的内容都会被返回。
++   entry #arguments   本次调用的参数，每个都是带有位置的 `Argument`
++       对于 `Completion`，这些是命令名之后的参数，按 shell 的切分方式排列；`Completion#fullArguments` 保留原始的 `{completions}` 请求。
++   entry #environment   调用的环境变量
++       在守护进程下，这是*客户端*的环境，而不是常驻 JVM 的环境，这就是 `Completions.install` 和 `Manpages.install` 从 `Cli` 而不是从 `environments.javaBaseEnvironment` 取得其 `Environment` 的原因。
++   entry #workingDirectory   运行命令时所在的目录
++   entry #proceed   应用自身的主体是否应当运行
++       当执行器已经自行处理了这次调用时——即补全执行器的 `{admin}` 子命令——为 `false`，普通运行时为 `true`。
++   entry #login   运行命令的用户：一个带有用户名以及（若已知）`UserId` 的 `Login`
++   entry #register   记录代码查询了某个标志，以及其操作数的 `Discoverable` 和占位符
++       每次读取 `Flag` 或 `Setting` 都会调用它，因此程序检查的标志就是 `Completion` 提供的标志。
++       声明为 `secret = true` 的标志会被查询，但从不被记录。
++       在 `Invocation` 上是空操作。
++   entry #record   记录 `execute` 代码块可能返回的退出状态
++       由 `execute` 调用，传入从代码块结果类型具化得到的 `Status.Admissible` 列表，因此 `Completion` 和 `Help` 探测无需运行代码块即可得知这些状态。
++   entry #present   记录某个标志已在命令行上指定
++       `Completion` 借此停止提供已经出现过的不可重复标志。
++   entry #demand   记录某个标志是必需的，以及它是否已给出
++       要求是累积的，从不快速失败：`Invocation` 收集缺失的标志，供 `execute` 一并报告；`Completion` 则为帮助记下必需性，同时继续提供建议，因为补全一个必需标志尚未全部出现的命令是常见情形。
++   entry #fault   记录某个标志已给出，但其操作数无法解码，以及原因
++       与 `#demand` 一样，错误是累积的，供 `execute` 一并报告，并且从不妨碍补全。
++       调用它的是 `Flag#validate`。
++   entry #locate   标志的原始操作数参数，若标志根本没有给出则为 `Unset`
++       区分带有格式错误操作数的标志与缺失的标志，这是 `Flag#validate` 所需要的；在特质上默认为 `Unset`，两种实现都委托给 `Interpreter`。
++   entry #explain   为当前子命令部分附加一段帮助
++       `update` 函数以具名上下文值（`prior`）的形式接收先前的说明，并返回新的说明；通常通过顶层的 `explain` 调用它。
++       只有 `Completion` 会记录它，用于 zsh 的补全标题和帮助。
++   entry #matched   记录某个 `Subcommand` 在分派过程中匹配了一个参数
++   entry #matches   迄今为止匹配的子命令名称，作为从第一个参数开始的连续序列
++       在 `Invocation` 上，记录的匹配会去重，并在第一个空缺处截断，因此仅与后面某个参数的匹配无法伪造出错误的前缀；结果就是 `Help#local` 用来找到当前子命令部分的路径。
++   entry #trap   为本次调用的剩余部分安装一个信号处理函数
++       接受一个 `PartialFunction[Signal, Signal.Response]`；`#dispatchSignal` 按从新到旧的顺序查询处理函数，回答 `Signal.Response.Defer` 的处理函数会把信号传给下一个。
++       处理函数匹配一个 `Signal`，因此一个分支写作 `case Signal(Interrupt.Int, _, _, _) => …`。
++       顶层的 `trap` 是对作用域中 `Cli` 的同一调用。
++   entry #dispatchSignal   将信号按从新到旧的顺序交给已安装的处理函数
++       返回第一个作出决定的 `Signal.Response`，若没有处理函数认领该信号，则返回 `Signal.Response.Reject`。
++       `application` 将每个请求的 `UnixSignal` 连接到这里。
++   entry #parameter   通过 `Interpreter` 读取标志的操作数，作为操作数类型的 `Optional`
++       抽象方法：`Invocation` 和 `Completion` 都通过解释器的 `read` 解析它，后者在解析的同时注册该标志。
++       `Flag#apply` 及其同类方法是它的类型化前端。
++   entry #suggest   为光标处的参数提供建议
++       除 `Completion` 外均为空操作；在 `Completion` 上，若该参数正是被补全的那个，就记录候选项。
++       `Argument#suggest` 根据参数的格式计算前缀和后缀，然后调用它。
+
+@ 0 4 0 0bf19a50dfa4b78f1e5479789e23c9bc
++ entry .trap   在作用域中的 `Cli` 上安装一个信号处理函数
++     `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` 就是 `summon[Cli].trap(handler)`：参见 `Cli#trap`。
++     只有在 `application` 的 `signals` 列表中列出的信号才会被传递。
+
+% 1 1 0 04e51facc491166c00d178688352a55f
+
+@ 0 1 0 1fb2eae36ca5804e0982370901454e4a
++ entry .roff   将 `Help` 树渲染为手册页，附带 `Manpages.Manual` 的元数据
+
+@ 0 8 0 0d94462e36aa2e45172f3654bc4649f0
++       `Help` 上的扩展方法：`help.roff`（或 `help.roff(using manual)`，默认使用空的 `Manpages.Manual`）是一个 virility `Roff` 页面，其 `serialize` 是 troff 文本。
++       其结构——NAME、SYNOPSIS、DESCRIPTION、OPTIONS（带子命令的工具为 GLOBAL OPTIONS 和 OPTIONS）、为每个 `CommandGroup` 设一个小节的 COMMANDS、EXAMPLES、EXIT STATUS、ENVIRONMENT、FILES、AUTHORS、BUGS、SEE ALSO——来自该树和手册，每一节只在有内容时出现，因此 `--help` 和 `man` 不会不一致。
++       状态和变量从树中的每个命令收集而来。
++       描述中的样式会被去除。
+
+% 0 1 0 1bccb7f984e10a56042469dc5190e5e0
+
+% 1 1 0 07b141e18f87de37109719681db02091
+
+@ 0 1 0 07d2344e884b88480abe1c267e14ecde
++   entry .Manual   手册页在 `Help` 树所发现的内容之外还需要的静态元数据
+
+% 1 1 0 017aaa65f3c9c36c1eaffdd5ef632133
+
+@ 0 6 0 19d65118ebc5bb6e0af01d3f3727ae87
++         只声明一次，作为 `given Manpages.Manual` 或传给 `roff`；每个字段都是可选的，因此没有它的应用仍会渲染出一个完整的（虽然简朴的）页面。
++         每个命令和每个标志的描述不属于这里——它们保留在树已经携带的 `Subcommand`、`Flag` 和 `CommandGroup` 声明上。
++         `Manpages.Manual` 补充的是发现过程无法提供的内容：环境变量的含义、调用示例、作者、文件、缺陷，以及页面的节、版本和日期。
+
+% 0 2 0 11621829530a7bef0191b6af5796467c
+
+@ 0 1 0 06151668a1ab7946050303f42e13eea6
++         val manual = Manual
+
+% 0 1 0 070713c8209e263b0e1d8413dfce04d2
+
+% 0 1 0 1dab261536474586095ee8d43eed07da
+
+% 0 1 0 0a1ef452f383d1da1e606ab553df07cf
+
+% 0 1 0 1cfdc36875e16d3d1d19df2acd95ca14
+
+% 1 1 0 020d5843497ae34f11de9d52d110415b
+
+@ 0 3 0 0c23b934f467c61b117a5eef81241261
++         在 `exitStatuses` 中声明的状态与从 `execute` 代码块发现的状态可能共用一个代码；此时手写的描述胜出。
++         在这里描述的变量与发现的变量按名称合并。
+
+% 0 1 0 1e9375ae0c2ad7ea1ff44175bcce029c
+
+% 0 1 0 0bd5d81e21a014a508d37c838970fb6c
+
+@ 0 1 0 045885bc26bfebfc11ece869c6549400
++     entry .Section   页面所属的手册节：用户命令、系统调用……
+
+% 1 1 0 182749bcc08926b20e1864d4ab0a098b
+
+@ 0 32 0 19b5d0310bb9d0c616657fc4902da76c
++           包含八个标准节的枚举，从 `UserCommands` 到 `SystemAdministration`，每个都知道自己的 `#number`（1 到 8）和 `#title`。
++       entry #number   该节的编号，`UserCommands` 为 1
++       entry #title   该节的标题，例如 `User Commands`
++     entry .Reference   一个 `SEE ALSO` 条目：页面名称及其节，默认为 1
++       entry #name   所引用的页面
++       entry #section   其节编号
++     entry .ExitStatus   手写的退出状态：一个代码及其描述
++       entry #code   退出码
++       entry #description   它的含义
++     entry .EnvironmentVariable   带描述的环境变量，用于 `ENVIRONMENT` 节
++       entry #name   变量名
++       entry #description   它控制什么
++     entry .ManFile   程序使用的文件，用于 `FILES` 节
++       entry #path   文件的路径，以斜体显示
++       entry #description   它存放什么
++     entry .Example   调用示例，带有可选的说明文字
++       entry #caption   引出该示例的句子（如果有）
++       entry #command   显示的命令行
++     entry #synopsisName   名称之后的一行摘要；默认为树的描述
++     entry #section   手册节；默认为 `UserCommands`
++     entry #version   程序的版本，在页脚中显示为 `command version`
++     entry #date   页面的日期，以 ISO-8601 格式显示
++     entry #prose   用于 `DESCRIPTION` 节的一段文字，位于树的描述之后
++     entry #authors   `AUTHORS` 中每位作者一段
++     entry #examples   `EXAMPLES` 节
++     entry #exitStatuses   手写的状态，按代码与发现的状态合并
++     entry #environment   带描述的变量，按名称与发现的变量合并
++     entry #files   `FILES` 节
++     entry #seeAlso   `SEE ALSO` 引用
++     entry #bugs   `BUGS` 节
++     entry #homepage   一个 URL，在引用之后显示为 `Homepage: …`
+
+% 0 1 0 16902b79724bd3061c037693285aa049
+
+@ 0 11 0 1f00e596d22638b3156db7b94fc2df2a
++   entry .Screenshot   窗格的屏幕：其各行、尺寸和光标
++     detail
++         `#screen` 是每行一个 `Text`，已去除行尾空格；`#size` 是 `(columns, rows)`，`#cursor` 是作为序数的 `(column, row)`。
++         `apply()` 用换行符连接各行。
++     entry #screen   各行
++     entry #size   列数和行数
++     entry #cursor   光标所在的列和行
++     entry #apply   作为一段文本的屏幕，各行以换行符连接
++     entry #currentLine   光标所在的行，已修剪，光标下的字符加以标示
++         `Pane.progress` 读取的就是 `screenshot.currentLine(_ => t"^")`。

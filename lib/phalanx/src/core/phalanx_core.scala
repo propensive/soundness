@@ -56,12 +56,12 @@ import zephyrine.*
 // A frozen collection cannot be stored into: capture checking finds that where the collection
 // is lent to the loop, since `Updatable#entrust` takes an exclusive reference.
 //
-// A loop is compiled for the `SimdBackend` in scope, which is one of `simdBackends`: there is
+// A loop is compiled for the `Simd.Backend` in scope, which is one of `simdBackends`: there is
 // no loop without one.
 extension [collection](inline source: collection)
   transparent inline def simd[element, result]
     ( using inline vectorizable: Vectorizable.For[collection, element],
-            inline backend:      SimdBackend )
+            inline backend:      Simd.Backend )
     ( inline body: phalanx.internal.Scope ?=> Lane[element] => result )
   :   Any =
 
@@ -77,7 +77,7 @@ extension [collection](inline source: collection)
 // collection, which a loop can read and cannot store into.
 extension (region: Region[Data])
   transparent inline def simd[result](range: Interval in region.type)
-    ( using inline backend: SimdBackend )
+    ( using inline backend: Simd.Backend )
     ( inline body: phalanx.internal.Scope ?=> Lane[Byte] => result )
   :   Any =
 
@@ -88,7 +88,7 @@ extension (region: Region[Data])
 extension (slate: Slate[Data])
   @targetName("simdSlate")
   transparent inline def simd[result](space: Interval in slate.type)
-    ( using inline backend: SimdBackend )
+    ( using inline backend: Simd.Backend )
     ( inline body: phalanx.internal.Scope ?=> Lane[Byte] => result )
   :   Any =
 
@@ -98,7 +98,7 @@ extension (slate: Slate[Data])
 // lambda makes of the element at the same place in its input. The lambda is read as a loop
 // body is, and every step of the duct is one loop, over as much as it is given at a time.
 extension (duct: Duct.type)
-  transparent inline def simd[element](using inline backend: SimdBackend)
+  transparent inline def simd[element](using inline backend: Simd.Backend)
     ( inline body: Lane[element] => Lane[element] )
   :   Any =
 
@@ -108,6 +108,6 @@ package simdPermits:
   given permitReassociation: Reassociation = Reassociation()
 
 package simdBackends:
-  given jdkIncubatorVector: SimdBackend.JdkIncubatorVector = SimdBackend.JdkIncubatorVector()
-  given soundnessSimd: SimdBackend.Soundness = SimdBackend.Soundness()
-  given adaptiveSimd: SimdBackend.Adaptive = SimdBackend.Adaptive()
+  given jdkIncubatorVector: Simd.Backend.JdkIncubatorVector = Simd.Backend.JdkIncubatorVector()
+  given soundnessSimd: Simd.Backend.Soundness = Simd.Backend.Soundness()
+  given adaptiveSimd: Simd.Backend.Adaptive = Simd.Backend.Adaptive()

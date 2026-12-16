@@ -38,8 +38,8 @@ package soundness
 // them from `zephyrine` directly.
 export zephyrine.{Addressable, Buffering, Conduit, Credit, Cursor, Datum,
     Duct, Ductile, Expanse, Malleable, Pace,
-    Format, Formatting, Intake, Lineation, Parse, PositionTracking, Producer, Positionable,
-    Records, records, Regulation, Spring, Stream, Substrate, Surveyable, Offheap, Holding,
+    Formatting, Intake, Lineation, Parse, PositionTracking, Producer, Positionable,
+    records, Regulation, Stream, Substrate, Surveyable, Offheap, Holding,
     Truncation, Viewable, chunks,
     discard, drain, gather, locate,
     locateKey, memoize, pump, ingest, stream, streamOf, chain, truncate,

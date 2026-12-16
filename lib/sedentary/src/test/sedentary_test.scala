@@ -65,7 +65,7 @@ def listing(): Runner[Unit] =
 
   Runner(probably.Selection.parse(List(t"--list")))
 
-// One window of a simulated `StressSearch`: the worker count it ran at, and whether it was an
+// One window of a simulated `Stress.Search`: the worker count it ran at, and whether it was an
 // extended (confirmation) window.
 case class Window(count: Int, extended: Boolean) derives Discernible
 
@@ -75,7 +75,7 @@ case class Outcome(throughput: Double, ok: Boolean = true, exhausted: Boolean = 
 
 // Drives `search` to completion against a simulated workload, returning every window it ran
 // and the winning one, if any. The cap on windows stops a broken search from looping forever.
-def drive(search: StressSearch)(workload: Window => Outcome): (List[Window], Optional[Window]) =
+def drive(search: Stress.Search)(workload: Window => Outcome): (List[Window], Optional[Window]) =
   var windows: List[Window] = Nil
   val byOrdinal = scala.collection.mutable.ArrayBuffer[Window]()
 
@@ -153,28 +153,28 @@ object Tests extends Suite("bench", m"Sedentary Tests"):
       def counts(windows: List[Window]): List[Int] = windows.map(_.count)
 
       test(m"a plain sweep doubles up to its cap"):
-        counts(drive(StressSearch(1, 64, false, false))(humped(20))(0))
+        counts(drive(Stress.Search(1, 64, false, false))(humped(20))(0))
       . assert(_ == List(1, 2, 4, 8, 16, 32, 64))
 
       test(m"a plain sweep lands exactly on a cap which is not a power of two"):
-        counts(drive(StressSearch(1, 100, false, false))(humped(20))(0))
+        counts(drive(Stress.Search(1, 100, false, false))(humped(20))(0))
       . assert(_ == List(1, 2, 4, 8, 16, 32, 64, 100))
 
       test(m"a plain sweep stops at a window which exhausted memory"):
-        val (windows, _) = drive(StressSearch(1, 256, false, false)): window =>
+        val (windows, _) = drive(Stress.Search(1, 256, false, false)): window =>
           Outcome(1.0, ok = window.count < 32, exhausted = window.count >= 32)
 
         counts(windows)
       . assert(_ == List(1, 2, 4, 8, 16, 32))
 
       test(m"a plain sweep has no winner"):
-        drive(StressSearch(1, 64, false, false))(humped(20))(1)
+        drive(Stress.Search(1, 64, false, false))(humped(20))(1)
       . assert(_ == Unset)
 
       // Compliant up to 50 workers: the ascent brackets the boundary between 32 and 64, and
       // the boundary search narrows it to within 12% before confirming.
       test(m"a capacity search confirms the largest compliant count"):
-        val (windows, winner) = drive(StressSearch(1, 1024, true, false)): window =>
+        val (windows, winner) = drive(Stress.Search(1, 1024, true, false)): window =>
           Outcome(window.count.toDouble, ok = window.count <= 50)
 
         (winner.let(_.count).or(-1), winner.let(_.extended).or(false), windows.last == winner)
@@ -182,77 +182,77 @@ object Tests extends Suite("bench", m"Sedentary Tests"):
           extended && last && count <= 50 && count >= 50 - 50/8
 
       test(m"a capacity search with nothing compliant stops after one window"):
-        drive(StressSearch(1, 1024, true, false))(window => Outcome(1.0, ok = false))
+        drive(Stress.Search(1, 1024, true, false))(window => Outcome(1.0, ok = false))
       . assert(_ == (List(Window(1, false)), Unset))
 
       test(m"a capacity search steps down when its confirmation fails"):
-        val (windows, winner) = drive(StressSearch(1, 1024, true, false)): window =>
+        val (windows, winner) = drive(Stress.Search(1, 1024, true, false)): window =>
           Outcome(window.count.toDouble, ok = window.count <= 50 && !window.extended)
 
         (windows.filter(_.extended).size, winner)
       . assert(_ == (3, Unset))
 
       test(m"a refined sweep finds a peak between two powers of two"):
-        drive(StressSearch(1, 256, false, true))(humped(37))(1).let(_.count).or(-1)
+        drive(Stress.Search(1, 256, false, true))(humped(37))(1).let(_.count).or(-1)
       . assert(count => Math.abs(count - 37) <= 3)
 
       test(m"a refined sweep's winner is a confirmation window"):
-        drive(StressSearch(1, 256, false, true))(humped(37))(1).let(_.extended).or(false)
+        drive(Stress.Search(1, 256, false, true))(humped(37))(1).let(_.extended).or(false)
       . assert(_ == true)
 
       test(m"a refined sweep probes counts which are not powers of two"):
-        counts(drive(StressSearch(1, 256, false, true))(humped(37))(0))
+        counts(drive(Stress.Search(1, 256, false, true))(humped(37))(0))
         . exists(count => Integer.bitCount(count) > 1)
       . assert(_ == true)
 
       // With throughput proportional to N there is no plateau, so the optimum is the smallest
       // count within 5% of the cap's throughput: about 244, to the search's 6% resolution.
       test(m"a refined sweep with rising throughput chooses a count near its cap"):
-        drive(StressSearch(1, 256, false, true))(window => Outcome(window.count.toDouble))(1)
+        drive(Stress.Search(1, 256, false, true))(window => Outcome(window.count.toDouble))(1)
         . let(_.count).or(-1)
       . assert(count => count >= 243 - 16 && count <= 256)
 
       test(m"a refined sweep reports the knee of a plateau"):
-        drive(StressSearch(1, 256, false, true))(plateau(12))(1).let(_.count).or(-1)
+        drive(Stress.Search(1, 256, false, true))(plateau(12))(1).let(_.count).or(-1)
       . assert(_ == 12)
 
       test(m"a refined sweep finds a knee between two powers of two"):
-        drive(StressSearch(1, 256, false, true))(plateau(100))(1).let(_.count).or(-1)
+        drive(Stress.Search(1, 256, false, true))(plateau(100))(1).let(_.count).or(-1)
       . assert(count => count >= 95 - 6 && count <= 100)
 
       test(m"a plateau reaching the first window chooses one worker"):
-        drive(StressSearch(1, 256, false, true))(window => Outcome(1000.0))(1)
+        drive(Stress.Search(1, 256, false, true))(window => Outcome(1000.0))(1)
         . let(_.count).or(-1)
       . assert(_ == 1)
 
       test(m"a refined capacity search reports the knee below its SLO boundary"):
-        drive(StressSearch(1, 1024, true, true)): window =>
+        drive(Stress.Search(1, 1024, true, true)): window =>
           plateau(12)(window).copy(ok = window.count <= 50)
 
         . apply(1).let(_.count).or(-1)
       . assert(_ == 12)
 
       test(m"a refined sweep with falling throughput chooses one worker"):
-        drive(StressSearch(1, 256, false, true))(window => Outcome(1000.0 - window.count))(1)
+        drive(Stress.Search(1, 256, false, true))(window => Outcome(1000.0 - window.count))(1)
         . let(_.count).or(-1)
       . assert(_ == 1)
 
       test(m"a refined sweep never probes beyond its cap"):
-        counts(drive(StressSearch(1, 256, false, true))(window => Outcome(window.count.toDouble))(0))
+        counts(drive(Stress.Search(1, 256, false, true))(window => Outcome(window.count.toDouble))(0))
         . all(_ <= 256)
       . assert(_ == true)
 
       test(m"a refined sweep never probes a count twice before confirming"):
-        val probes = drive(StressSearch(1, 256, false, true))(humped(37))(0).filter(!_.extended)
+        val probes = drive(Stress.Search(1, 256, false, true))(humped(37))(0).filter(!_.extended)
         probes.map(_.count).to[Set].size
-      . assert(_ == drive(StressSearch(1, 256, false, true))(humped(37))(0).filter(!_.extended).size)
+      . assert(_ == drive(Stress.Search(1, 256, false, true))(humped(37))(0).filter(!_.extended).size)
 
       test(m"a refined sweep stays within its window budget"):
-        drive(StressSearch(1, 256, false, true))(humped(37))(0).size
-      . assert(_ <= 9 + 2*StressSearch.MaxProbes + 3)
+        drive(Stress.Search(1, 256, false, true))(humped(37))(0).size
+      . assert(_ <= 9 + 2*Stress.Search.MaxProbes + 3)
 
       test(m"a refined sweep treats exhausted windows as a bound, not a candidate"):
-        val (windows, winner) = drive(StressSearch(1, 256, false, true)): window =>
+        val (windows, winner) = drive(Stress.Search(1, 256, false, true)): window =>
           if window.count >= 48 then Outcome(99999.0, ok = false, exhausted = true)
           else Outcome(window.count.toDouble)
 
@@ -262,14 +262,14 @@ object Tests extends Suite("bench", m"Sedentary Tests"):
       // Throughput peaks at 20 workers, but latency stays compliant up to 50: the best
       // compliant throughput is at 20, not at the largest compliant count.
       test(m"a refined capacity search prefers throughput to concurrency"):
-        drive(StressSearch(1, 1024, true, true)): window =>
+        drive(Stress.Search(1, 1024, true, true)): window =>
           humped(20)(window).copy(ok = window.count <= 50)
 
         . apply(1).let(_.count).or(-1)
       . assert(count => Math.abs(count - 20) <= 2)
 
       test(m"a refined capacity search never chooses a non-compliant count"):
-        drive(StressSearch(1, 1024, true, true)): window =>
+        drive(Stress.Search(1, 1024, true, true)): window =>
           Outcome(window.count.toDouble, ok = window.count <= 50)
 
         . apply(1).let(_.count).or(-1)
@@ -279,7 +279,7 @@ object Tests extends Suite("bench", m"Sedentary Tests"):
       // but the extended re-measurement sees the truth, so the winner is chosen by what the
       // confirmation windows measured.
       test(m"a lucky window does not decide the winner"):
-        val (windows, winner) = drive(StressSearch(1, 256, false, true)): window =>
+        val (windows, winner) = drive(Stress.Search(1, 256, false, true)): window =>
           if window.count == 64 && !window.extended then Outcome(100000.0)
           else humped(37)(window)
 
@@ -291,7 +291,7 @@ object Tests extends Suite("bench", m"Sedentary Tests"):
       // The same lucky window on a plateau steers the knee search towards 64; the extended
       // re-measurement of 64 exposes it, and the search starts again from the truth.
       test(m"a lucky window on a plateau does not move the knee"):
-        drive(StressSearch(1, 256, false, true)): window =>
+        drive(Stress.Search(1, 256, false, true)): window =>
           if window.count == 64 && !window.extended then Outcome(100000.0)
           else plateau(12)(window)
 
@@ -299,13 +299,13 @@ object Tests extends Suite("bench", m"Sedentary Tests"):
       . assert(_ == 12)
 
       test(m"a peak which reproduces does not restart the search"):
-        drive(StressSearch(1, 256, false, true))(plateau(12))(0).filter(_.extended).size
+        drive(Stress.Search(1, 256, false, true))(plateau(12))(0).filter(_.extended).size
       . assert(_ == 3)
 
       // Probes are compliant up to 50 workers, but extended windows only up to 45: none of the
       // confirmations near 50 holds, and the first ~12% step down does.
       test(m"a refined search falls back to stepping down when no confirmation holds"):
-        val (windows, winner) = drive(StressSearch(1, 1024, true, true)): window =>
+        val (windows, winner) = drive(Stress.Search(1, 1024, true, true)): window =>
           val ok = if window.extended then window.count <= 45 else window.count <= 50
           Outcome(window.count.toDouble, ok = ok)
 
@@ -316,7 +316,7 @@ object Tests extends Suite("bench", m"Sedentary Tests"):
       // Extended windows only hold up to 30 workers, well below where the probes put the knee:
       // the failed confirmations are discarded and the search starts again lower down.
       test(m"a refined search starts again when its confirmations all fail"):
-        drive(StressSearch(1, 1024, true, true)): window =>
+        drive(Stress.Search(1, 1024, true, true)): window =>
           val ok = if window.extended then window.count <= 30 else window.count <= 50
           Outcome(window.count.toDouble, ok = ok)
 
@@ -324,7 +324,7 @@ object Tests extends Suite("bench", m"Sedentary Tests"):
       . assert(_ == (true, true))
 
       test(m"a refined search gives up when no extended window ever holds"):
-        drive(StressSearch(1, 1024, true, true)): window =>
+        drive(Stress.Search(1, 1024, true, true)): window =>
           Outcome(window.count.toDouble, ok = !window.extended && window.count <= 50)
 
         . apply(1)

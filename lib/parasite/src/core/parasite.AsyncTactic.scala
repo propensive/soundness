@@ -40,7 +40,7 @@ import fulminate.*
 import unsafeExceptions.canThrowAny
 
 // The `Tactic` supplied by `async`/`task`/`daemon` to the body it evaluates. Unlike the
-// `boundary`-based tactics (`OptionalTactic`, `AttemptTactic`, …) it never breaks a stack-confined
+// `boundary`-based tactics (`Tactic.Optional`, `Tactic.Attempt`, …) it never breaks a stack-confined
 // `boundary.Label`, so it is safe to invoke on the forked worker thread: both `record` and `abort`
 // simply throw the pure error. The worker's `try`/`catch` then stores it as `Fulfillment.Failed`,
 // whence it is delivered — still typed — at the join (`Task#await`) or to the trap (`Probate`).

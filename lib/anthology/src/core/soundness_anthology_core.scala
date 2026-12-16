@@ -34,5 +34,5 @@ package soundness
 
 export
   anthology
-  . { Artifact, Compilation, Compiler, Component, Deliverable, Edge, EntryPoint, Importance, Link,
-      LinkEvent, NirPlugin, Toolchain, WasmObject }
+  . { Artifact, Compilation, Compiler, Component, Deliverable, EntryPoint, Link,
+      NirPlugin, ProgrammingLanguage, Toolchain, WasmObject }

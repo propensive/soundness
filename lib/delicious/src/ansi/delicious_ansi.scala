@@ -38,6 +38,7 @@ import gossamer.*
 import harlequin.*
 import rudiments.*
 import stenography.*
+import stenography.Syntax.Imports
 import vacuous.*
 import syntaxHighlighting.unnumberedTeletypeable
 

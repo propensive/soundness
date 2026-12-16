@@ -1,0 +1,168 @@
+jiku 2 language
+
+@ 0 5 0 0e72aaf95a006e8918f776033b395431
++     该库是一个平台中立的源集 `yossarian.core`。`Pty` 和 `Screen` 导出到 `soundness`
++     总括包，单元格的样式是 `Pty.Style`。`Screen` 和该样式在 `yossarian.internal` 中声明，
++     其中该样式是基于 `Long` 的不透明类型。同一个 `Screen` 缓冲区，配以不同的单元格样式，
++     支撑着 ultimatum 的文本用户界面。
+
+% 0 1 0 04474c441581b05f08972c6324419cf0
+
+% 1 1 0 0c55e34a5657e04b164febde0d306f84
+
+@ 0 42 0 1aeae1491fa5a58518eea5446f7e02f4
++         新终端的状态中，光标位于 `Prim`，样式为默认 `Pty.Style`，焦点开启，所有模式关闭；`Pty.apply` 把 `scrollBottom` 设为最后一行。
++     entry #cursor               光标的位置，即指向逐行读取的屏幕的单元格索引
++     entry #savedCursor          由 `CSI s` 或 `ESC 7` 保存、由 `CSI u` 或 `ESC 8` 恢复的位置
++     entry #savedStyle           由 `ESC 7`（`DECSC`）随光标保存、由 `ESC 8` 恢复的样式
++     entry #savedLink            由 `ESC 7`（`DECSC`）随光标保存、由 `ESC 8` 恢复的超链接
++     entry #style                下一个写入的字符将采用的样式，即 `SGR` 序列留下的样式
++     entry #focusDetectionMode   程序是否通过 `CSI ? 1004 h` 要求获知焦点变化
++     entry #focus                终端是否拥有焦点，以 `CSI I` 和 `CSI O` 最后的设置为准
++     entry #bracketedPasteMode   括号粘贴是否由 `CSI ? 2004 h` 开启
++     entry #hideCursor           程序是否通过 `CSI ? 25 l`（`DECTCEM`）隐藏了光标
++     entry #title                窗口标题，以 `OSC 0` 或 `OSC 2` 最后的设置为准
++     entry #link                 下一个写入的字符将携带的超链接，由 `OSC 8` 设置
++         没有打开的链接时为空：`OSC 8 ; ; url` 打开一个链接，不带 URL 的 `OSC 8` 关闭它。
++         链接打开期间写入的每个单元格都携带该 URL，用 `Screen#link` 读取。
++     entry #scrollTop            滚动区域的第一行，由 `CSI r`（`DECSTBM`）设置
++     entry #scrollBottom         滚动区域的最后一行，由 `CSI r`（`DECSTBM`）设置
++     entry #pendingWrap          光标是否停在最后一列，等待在下一个字符处换行
++     entry #mainScreen           主屏幕，在显示备用屏幕期间被搁置，否则为 `Unset`
++         进入备用屏幕（`CSI ? 1049 h`、`? 1047 h` 或 `? 47 h`）时把主屏幕存放在这里并清空显示；离开时把主屏幕恢复原样。
++         模式 1049 还会在 `#mainCursor` 中保存和恢复光标。
++     entry #mainCursor           主屏幕的光标，在通过模式 1049 进入备用屏幕时保存
++     entry #pending              上一次输入末尾的不完整转义序列，下次继续处理
++         从终端读取的输出以块的形式到达，块可能在转义序列中途结束；`Pty#consume` 把未完成的部分保留在这里，并把它加在下一次输入之前，因此无论输出如何划分，屏幕都相同。
++   entry #buffer   屏幕：由字素、样式和超链接组成的 `Screen[Pty.Style]`，逐单元格
++       用 `char`、`grapheme`、`style` 和 `link` 读取单元格，它们都依次以 `Ordinal` 接受列和行；或者用 `render` 读取整个屏幕。
++       该缓冲区是与此 `Pty` 共享的可变 `Screen`：可以读取它，但不要对它 `set` 或 `scroll`，否则持有它的 `Pty` 也会改变。
++   entry #state    终端在屏幕之外的设置：一个 `Pty.State`
++   entry #output   终端放置设备查询回复的中继
++       光标位置报告（`CSI 6 n`）放置 `ESC [ row ; column R`，主设备属性查询（`CSI c`）放置 `ESC [ ? 1 ; 2 c`，次设备属性查询（`CSI > c`）放置 `ESC [ > 0 ; 0 ; 0 c`。
++       从同一次 `Pty.apply` 派生的所有状态共享这个中继，因此它持有迄今为止的所有回复。
++       以 `#stream` 读取它；如果需要一次取得全部内容，先对它调用 `stop()`。
++   entry #stream   终端对设备查询的回复，作为惰性文本流
++       `#output` 作为 `Chain[Text]` 的视图，在被强制求值时拉取回复。
++       要读取迄今为止的每个回复，先停止中继，否则该链会等待更多内容：
+
+@ 0 1 0 0b26d281a37a145d0e7467ac45411fe7
++   entry .Style   单元格的外观：八个属性标志、两种颜色，以及每种颜色是否为默认值
+
+% 1 1 0 05970eacd55292471a20644ff1befeb5
+
+@ 0 5 0 17608a72627581441e098c39918b2149
++         `Pty.Style` 是基于 `Long` 的不透明类型，在 `yossarian.internal` 中声明并在这里导出，通过扩展方法读取：`bold`、`faint`、`italic`、`underline`、`blink`、`reverse`、`conceal` 和 `strike` 是标志，`foreground` 和 `background` 是以 `Chroma` 表示的颜色，`defaultForeground` 和 `defaultBackground` 表明每种颜色是终端自身的默认值，还是输出所选的颜色。
+
+@ 0 5 0 0e43926e3689c80001759c9303ab583a
++         这一区别对渲染器很重要。
++         新单元格，以及在 `SGR 0`、`SGR 39` 或 `SGR 49` 之后写入的单元格，具有默认颜色：其 `Chroma` 只是本模拟器为它们显示的颜色（黑底白字），以自己的主题绘制屏幕的渲染器可以使用自己的颜色。
++         输出显式设置的任何颜色都会清除该标志，即使它与默认色度相同。
+
+% 0 1 0 0af85d2d4584af9d12bb8605bb68e43c
+
+% 1 1 0 158e85274d8cd94c0c04d4c98d8066a7
+
+@ 0 1 0 1c8a34843bbb28f107afb627f7b723eb
++           label 新单元格：两种颜色都是默认值
+
+% 1 1 0 0ada2c5f655e52a515e77116e4d59242
+
+% 2 1 0 1934dcdf08536c600a5fd873bb60674e
+
+% 3 1 0 0663efb4a1e31156074a2829613399a9
+
+% 5 1 0 1aa7975f5f8687b5101ceda5b8fb40dd
+
+% 0 1 0 0296336ea26d6d680c57aa144c2e1fc2
+
+% 1 1 0 0d61ebeac3ce20ce17c0393e44d568c8
+
+% 1 1 0 05f948b2a31434d90733e800132ab284
+
+@ 0 1 0 0e00e177794b175f191d8ca95c8b030c
++           label SGR 31 设置红色前景：只有背景仍是默认值
+
+% 1 1 0 139eea79e139931d0ea39eb9bde05e6d
+
+% 2 1 0 00475d0354650b4601b2a63a067988a9
+
+% 3 1 0 16b79d30adab280406b09ded0a21166a
+
+% 5 1 0 1ed13cd5533647d417853be111a6a0b3
+
+% 0 1 0 0425df5607a5eed31139c29f3dc68783
+
+% 0 1 0 085f2516c41d376c04eb823c13998365
+
+% 0 1 0 1e1318d5116f016a11c07b5c18e809c0
+
+% 1 1 0 13b3d6de673f832007473deea91f993f
+
+@ 0 1 0 023bd3df3427eb5c067e702c4de354ef
++           label SGR 39 恢复默认前景色
+
+% 1 1 0 1d60a076e46c74a8164ac1201c8f8eba
+
+% 2 1 0 185f2dba3bc906ff1c1c7d5da80b4ecc
+
+% 3 1 0 008fc01fc13ee17018fc74c9e9932bf6
+
+% 5 1 0 1901f2fab0b4d3131eae15bce5f8747a
+
+% 0 1 0 0a579e0d1420064f0aa0c35ce0f193ee
+
+% 1 1 0 00d358d6d79ad5df13c29697ad75e424
+
+% 0 1 0 06815e163f7fc80707491a0170cb6846
+
+% 1 1 0 15f916aeae550be3198d58aa0afe3867
+
+@ 0 5 0 043eecc6b79bc8b316945e6150903da7
++         `SGR 30`–`37` 和 `40`–`47` 从十六色调色板中选择，`90`–`97` 和 `100`–`107` 选择其亮色的一半，`38;5;n` 和 `48;5;n` 选择 256 色调色板（十六色、一个 6×6×6 立方和一个 24 级灰阶），`38;2;r;g;b` 和 `48;2;r;g;b` 选择任意 24 位颜色。
++         与终端上一样，样式变化影响之后写入的单元格，而不影响已在屏幕上的单元格。
+
+@ 0 2 0 144055e05c0a3bfe00a47dba9c408787
++         样式检视时紧凑地显示为其标志（关闭的标志名称前加 `!`）和两种颜色，如 `[Bo !F !I … DF DB … …]`。
+
+% 0 1 0 16ddf2bfa6943b2209f053fab7172e72
+
+% 0 1 0 012c0307cd0946391a1292d53bcaf491
+
+@ 0 6 0 1c18fe2fadd4c23f0c1b8c88e11389fe
++       `Screen[styling]` 是 `Pty` 背后的缓冲区（作为 `Screen[Pty.Style]`），也是 ultimatum 文本用户界面背后的缓冲区（使用 escapade 的样式词）。
++       `Screen` 在 `yossarian.internal` 中声明，并在这里导出。
++       每个单元格持有一个字素簇：一个 ASCII 字符、一个组合序列、一个表情符号，或宽字符的前半部分，其后半单元格持有空字素（`isWideTrailing`）。
++       单元格先按列再按行定位，两者都是 `Ordinal`。
+
+% 1 1 0 12237f4000f133ee01b1199cd4f87f4d
+
+@ 0 4 0 0f98014be0876d3919feca4ecfc7ed64
++   entry .Style   以不透明 `Long` 表示的单元格外观；参见 `yossarian.Pty.Style`
+
+@ 0 3 0 008f6b950b7a7bdd02c262af0362158c
++     entry .apply   默认样式：黑底白字，两种颜色都标记为默认值
++     entry .Bits   读写样式中一个 24 位颜色字段
+
+@ 0 26 0 04c34a8de14909da0c8a56024ff90162
++         类 `Screen[styling]`，对每个单元格持有的样式泛型。
++         它在 `yossarian` 包下的页面有完整说明；其成员在这里。
++     entry .apply   给定宽度和高度的空白屏幕，使用给定的空白样式或默认 `Pty.Style`
++         `Screen(width, height, blank)` 以样式 `blank` 的空格填充每个单元格，因滚动而腾空的单元格也采用这一样式；它需要该样式类型的 `ClassTag`。
++         `Screen(width, height)` 是终端模拟器的屏幕，一个以默认 `Pty.Style` 清空的 `Screen[Pty.Style]`。
++     entry #width     列数
++     entry #capacity  单元格数，即宽度乘以高度
++     entry #height    行数
++     entry #offset    按列和行给出的单元格索引，指向逐行读取的屏幕
++     entry #style     某列某行单元格的样式
++     entry #link      某列某行单元格的超链接，没有时为空文本
++     entry #grapheme  某列某行单元格中的字素，宽字素的后半部分为空
++     entry #char      某列某行单元格的第一个字符，宽字素的后半部分为空格
++         便于对窄文本作断言：持有组合序列或表情符号的单元格只给出其第一个 `Char`，因此这些情况请使用 `#grapheme`。
++     entry #isWideTrailing   该单元格是否为宽字素的后半部分，该字素位于其左侧单元格
++     entry #line      整个屏幕作为一行，与此屏幕共享单元格
++     entry #render    屏幕的文本，各行以换行符连接，宽字素只出现一次
++         每一行都完整渲染，包括末尾的空格，因此持有 `hi` 的十列行渲染为 `hi` 后跟八个空格。
++     entry #find      文本在屏幕上首次出现处的单元格，作为单行屏幕，或者为 `Unset`
++         把屏幕作为一行来搜索，因此匹配可以从一行末尾延续到下一行。
++         结果持有所匹配单元格样式和链接的副本，因此测试可以找到一个词并检查它是如何绘制的：

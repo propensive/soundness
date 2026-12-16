@@ -22,3 +22,7 @@ jiku 2 language
 
 @ 0 1 0 171a3b2f6530646e1c7710a698c11473
 +   entry #offset   a linha e a coluna registadas quando uma marca foi feita, lidas dentro de um hold
+
+@ 0 2 0 0f807c7105394a1e039ee55f2da234f0
++       `Streamable`, `Writable` e `Sink` de turbulence relatam-no, por isso ele fica junto de
++       `Stream` e `Stream.Source`. turbulence reexporta-o, de modo que `Truncation` se resolve tanto

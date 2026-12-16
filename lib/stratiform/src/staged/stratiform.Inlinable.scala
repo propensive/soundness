@@ -67,7 +67,7 @@ object Inlinable:
     type Self = value
     private[stratiform] def delegate: value is Inlinable = delegate0
 
-    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[value])
+    def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[value])
     :   Term of value =
 
       delegate0.parse(reader, indent)
@@ -82,7 +82,7 @@ object Inlinable:
 
     // A record field's value is its children, one level deeper than its own
     // entry line — the derived engine's `parse(reader, indent)`.
-    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[product])
+    def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[product])
     :   Term of product =
 
       ' {
@@ -99,7 +99,7 @@ object Inlinable:
   private[stratiform] final class SumInlinable[sum]() extends Inlinable:
     type Self = sum
 
-    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[sum])
+    def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[sum])
     :   Term of sum =
 
       stagedInternal.sumBody[sum](reader, indent)
@@ -113,7 +113,7 @@ object Inlinable:
     // *field* position the deriving generator never calls this: it gathers
     // each occurrence of the keyword through the element's own generator.
     def parse
-      ( reader: Term of (? <: TelReader), indent: Term of Int )
+      ( reader: Term of (? <: Tel.Reader), indent: Term of Int )
       ( using Quotes, Lucid[Iterable[element]] )
     :   Term of Iterable[element] =
 
@@ -128,7 +128,7 @@ object Inlinable:
   given int: (Int is Inlinable) = new Inlinable:
     type Self = Int
 
-    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[Int])
+    def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[Int])
     :   Term of Int =
 
       '{$reader.int().lay(Tel.Parsable.scalarFault($reader, t"Int", 0)) { value => value}}
@@ -141,7 +141,7 @@ object Inlinable:
   given long: (Long is Inlinable) = new Inlinable:
     type Self = Long
 
-    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[Long])
+    def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[Long])
     :   Term of Long =
 
       '{$reader.long().lay(Tel.Parsable.scalarFault($reader, t"Long", 0L)) { value => value}}
@@ -154,7 +154,7 @@ object Inlinable:
   given boolean: (Boolean is Inlinable) = new Inlinable:
     type Self = Boolean
 
-    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[Boolean])
+    def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[Boolean])
     :   Term of Boolean =
 
       ' {
@@ -170,7 +170,7 @@ object Inlinable:
   given double: (Double is Inlinable) = new Inlinable:
     type Self = Double
 
-    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[Double])
+    def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[Double])
     :   Term of Double =
 
       ' {
@@ -188,7 +188,7 @@ object Inlinable:
   given text: (Text is Inlinable) = new Inlinable:
     type Self = Text
 
-    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[Text])
+    def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[Text])
     :   Term of Text =
 
       '{$reader.atom().lay({ $reader.fault(Tel.Error.Reason.Absent); t"" }) { atom => atom}}
@@ -201,7 +201,7 @@ object Inlinable:
   given string: (String is Inlinable) = new Inlinable:
     type Self = String
 
-    def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[String])
+    def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[String])
     :   Term of String =
 
       '{$reader.atom().lay({ $reader.fault(Tel.Error.Reason.Absent); "" }) { atom => atom.s}}
@@ -236,7 +236,7 @@ object Inlinable:
 // an earlier run than the expansion; same-run instances degrade to a spliced
 // runtime call through `Tel.Field`.
 trait Inlinable extends Typeclass:
-  def parse(reader: Term of (? <: TelReader), indent: Term of Int)(using Quotes, Lucid[Self])
+  def parse(reader: Term of (? <: Tel.Reader), indent: Term of Int)(using Quotes, Lucid[Self])
   :   Term of Self
 
   // What a field of this type yields when its keyword never arrives,

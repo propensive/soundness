@@ -412,9 +412,9 @@ project s soundness
 
   subdivision 62 ambience
     error 1 property
-      symbol Property.Error
+      symbol System.Property.Error
       summary  System property not defined
-      source lib/ambience/src/core/ambience.Property.scala
+      source lib/ambience/src/core/ambience.System.scala
     error 2 environment
       symbol Environment.Error
       summary  Environment variable not defined
@@ -940,8 +940,8 @@ project s soundness
 
   subdivision 107 caduceus
     error 1 courier
-      symbol Courier.Error
-      source lib/caduceus/src/core/caduceus.Courier.scala
+      symbol Email.Courier.Error
+      source lib/caduceus/src/core/caduceus.Email.scala
 
   subdivision 108 eucalyptus
 

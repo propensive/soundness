@@ -69,7 +69,7 @@ detail
     - `exoskeleton.completions` — JVM and Native only: `Completion`, `Completions` (the
       shell scripts and their installation), `execute`, `Execution`, `explain`, `helpTree`,
       `Pathname`, `pathnameDiscoverable`, `CliEvent` and `executives.completionsExecutive`.
-    - `exoskeleton.manpage` — `Manual`, the `roff` extension on `Help`, and `Manpages`.
+    - `exoskeleton.manpage` — `Manpages`, with its `Manual`, and the `roff` extension on `Help`.
     - `exoskeleton.rig` — a test rig, not part of the umbrella's ordinary surface: `Enclave`
       packages an application as a daemon-backed executable and `Pane` drives a real shell
       in a pseudo-terminal or tmux session to assert on what tab completion shows.
@@ -259,13 +259,13 @@ entry .Cli   the context of one command-line invocation: its arguments, environm
       a match against a later argument alone cannot fabricate a false prefix; the result is
       the path `Help#local` takes to find the current subcommand's section.
   entry #trap   installs a signal handler for the rest of the invocation
-      Takes a `PartialFunction[Signal, SignalResponse]`; handlers are consulted most recent
-      first by `#dispatchSignal`, and one answering `SignalResponse.Defer` passes the signal
+      Takes a `PartialFunction[Signal, Signal.Response]`; handlers are consulted most recent
+      first by `#dispatchSignal`, and one answering `Signal.Response.Defer` passes the signal
       on to the next. A handler matches a `Signal`, so a case reads
       `case Signal(Interrupt.Int, _, _, _) => …`. The top-level `trap` is the same call on the
       `Cli` in scope.
   entry #dispatchSignal   routes a signal through the installed handlers, most recent first
-      Returns the first decided `SignalResponse`, or `SignalResponse.Reject` when no handler
+      Returns the first decided `Signal.Response`, or `Signal.Response.Reject` when no handler
       claims the signal. `application` wires each requested `UnixSignal` to this.
   entry #parameter   reads a flag's operand through the `Interpreter`, as an `Optional` of the operand type
       Abstract: `Invocation` and `Completion` both resolve it through the interpreter's
@@ -457,7 +457,7 @@ entry .executives   the executives: how an entry point's body is run, each a giv
     entry #help   the `Help` tree of a body, built with `helpTree`
 
 entry .trap   installs a signal handler on the `Cli` in scope
-    `trap { case Signal(Interrupt.Int, _, _, _) => SignalResponse.Reject }` is
+    `trap { case Signal(Interrupt.Int, _, _, _) => Signal.Response.Reject }` is
     `summon[Cli].trap(handler)`: see `Cli#trap`. Only the signals named in `application`'s
     `signals` list are delivered.
 
@@ -1265,7 +1265,7 @@ entry .Help   the interface of a command as a tree: its flags, subcommands, stat
       `(required)`; a repeatable one `...`; an operand `<name>`.
   refer exoskeleton.helpTree
   refer exoskeleton.roff
-  refer exoskeleton.Manual
+  refer exoskeleton.Manpages.Manual
   refer exoskeleton.Status
   entry .Param   one flag of a command, as help shows it
     detail
@@ -1626,69 +1626,10 @@ entry .pathnameDiscoverable   completes a `Flag[Path on Local]`'s operand as a f
     def file(using Cli): Boolean = Flag[Path on Local](t"file").present
     ```
 
-entry .Manual   the static metadata a manpage needs beyond what the `Help` tree discovers
-  detail
-      Declared once, as a `given Manual` or passed to `roff`; every field is optional, so
-      an application without one still renders a complete, if spartan, page. Per-command
-      and per-flag descriptions do not belong here — they stay on the `Subcommand`, `Flag`
-      and `CommandGroup` declarations the tree already carries. A `Manual` adds what
-      discovery cannot supply: what an environment variable means, an example invocation,
-      the authors, the files, the bugs, and the page's section, version and date.
-
-      ```scala
-      import soundness.*
-
-      val manual = Manual
-        ( prose       = t"mytool builds the project.",
-          examples    = List(Manual.Example(t"build with four jobs", t"mytool build --jobs 4")),
-          environment = List(Manual.EnvironmentVariable(t"MYTOOL_HOME", t"the home directory")),
-          seeAlso     = List(Manual.Reference(t"make")) )
-      ```
-
-      A status declared in `exitStatuses` and one discovered from an `execute` block may
-      share a code; the hand-written description wins. A variable described here and one
-      discovered are merged by name.
-  refer exoskeleton.roff
-  refer exoskeleton.Help
-  entry .Section   the manual section the page belongs to: user commands, system calls, …
-    detail
-        An enum of the eight standard sections, `UserCommands` through
-        `SystemAdministration`, each knowing its `#number` (1 to 8) and `#title`.
-    entry #number   the section's number, from 1 for `UserCommands`
-    entry #title   the section's heading, such as `User Commands`
-  entry .Reference   a `SEE ALSO` entry: a page name and its section, 1 by default
-    entry #name   the page referred to
-    entry #section   its section number
-  entry .ExitStatus   a hand-written exit status: a code and its description
-    entry #code   the exit code
-    entry #description   what it means
-  entry .EnvironmentVariable   a described environment variable, for the `ENVIRONMENT` section
-    entry #name   the variable's name
-    entry #description   what it controls
-  entry .ManFile   a file the program uses, for the `FILES` section
-    entry #path   the file's path, shown in italics
-    entry #description   what it holds
-  entry .Example   an example invocation, with an optional caption
-    entry #caption   a sentence introducing the example, if any
-    entry #command   the command line shown
-  entry #synopsisName   the one-line summary after the name; the tree's description by default
-  entry #section   the manual section; `UserCommands` by default
-  entry #version   the program's version, shown in the page footer as `command version`
-  entry #date   the page's date, shown ISO-8601
-  entry #prose   a paragraph for the `DESCRIPTION` section, after the tree's description
-  entry #authors   one paragraph each in `AUTHORS`
-  entry #examples   the `EXAMPLES` section
-  entry #exitStatuses   hand-written statuses, merged with the discovered ones by code
-  entry #environment   described variables, merged with the discovered ones by name
-  entry #files   the `FILES` section
-  entry #seeAlso   the `SEE ALSO` references
-  entry #bugs   the `BUGS` section
-  entry #homepage   a URL, shown as `Homepage: …` after the references
-
-entry .roff   renders a `Help` tree as a manpage, with a `Manual`'s metadata
+entry .roff   renders a `Help` tree as a manpage, with a `Manpages.Manual`'s metadata
   detail
       An extension on `Help`: `help.roff` (or `help.roff(using manual)`, defaulting to an
-      empty `Manual`) is a virility `Roff` page, whose `serialize` is the troff text. The
+      empty `Manpages.Manual`) is a virility `Roff` page, whose `serialize` is the troff text. The
       structure — NAME, SYNOPSIS, DESCRIPTION, OPTIONS (GLOBAL OPTIONS and OPTIONS for a
       tool with subcommands), COMMANDS with a subsection per `CommandGroup`, EXAMPLES, EXIT
       STATUS, ENVIRONMENT, FILES, AUTHORS, BUGS, SEE ALSO — comes from the tree and the
@@ -1700,11 +1641,11 @@ entry .roff   renders a `Help` tree as a manpage, with a `Manual`'s metadata
       import soundness.*
 
       val help: Help = Help(t"mytool", t"a build tool", Nil, List(Help(t"build", t"compile", Nil, Nil)))
-      help.roff(using Manual(authors = List(t"William Shakespeare"))).serialize
+      help.roff(using Manpages.Manual(authors = List(t"William Shakespeare"))).serialize
       ```
 
       `Manpages.install` writes the page into the XDG man hierarchy.
-  refer exoskeleton.Manual
+  refer exoskeleton.Manpages.Manual
   refer exoskeleton.Manpages
 
 entry .Manpages   installs a rendered manpage into the XDG man hierarchy
@@ -1740,6 +1681,65 @@ entry .Manpages   installs a rendered manpage into the XDG man hierarchy
         An enum with a `Communicable` rendering each as a sentence.
     entry .communicable   renders the result as a sentence
     entry #pathname   the path of the page, for `Installed` and `AlreadyInstalled`; else `Unset`
+
+  entry .Manual   the static metadata a manpage needs beyond what the `Help` tree discovers
+    detail
+        Declared once, as a `given Manpages.Manual` or passed to `roff`; every field is optional, so
+        an application without one still renders a complete, if spartan, page. Per-command
+        and per-flag descriptions do not belong here — they stay on the `Subcommand`, `Flag`
+        and `CommandGroup` declarations the tree already carries. A `Manpages.Manual` adds what
+        discovery cannot supply: what an environment variable means, an example invocation,
+        the authors, the files, the bugs, and the page's section, version and date.
+
+        ```scala
+        import soundness.*
+
+        val manual = Manpages.Manual
+          ( prose       = t"mytool builds the project.",
+            examples    = List(Manpages.Manual.Example(t"build with four jobs", t"mytool build --jobs 4")),
+            environment = List(Manpages.Manual.EnvironmentVariable(t"MYTOOL_HOME", t"the home directory")),
+            seeAlso     = List(Manpages.Manual.Reference(t"make")) )
+        ```
+
+        A status declared in `exitStatuses` and one discovered from an `execute` block may
+        share a code; the hand-written description wins. A variable described here and one
+        discovered are merged by name.
+    refer exoskeleton.roff
+    refer exoskeleton.Help
+    entry .Section   the manual section the page belongs to: user commands, system calls, …
+      detail
+          An enum of the eight standard sections, `UserCommands` through
+          `SystemAdministration`, each knowing its `#number` (1 to 8) and `#title`.
+      entry #number   the section's number, from 1 for `UserCommands`
+      entry #title   the section's heading, such as `User Commands`
+    entry .Reference   a `SEE ALSO` entry: a page name and its section, 1 by default
+      entry #name   the page referred to
+      entry #section   its section number
+    entry .ExitStatus   a hand-written exit status: a code and its description
+      entry #code   the exit code
+      entry #description   what it means
+    entry .EnvironmentVariable   a described environment variable, for the `ENVIRONMENT` section
+      entry #name   the variable's name
+      entry #description   what it controls
+    entry .ManFile   a file the program uses, for the `FILES` section
+      entry #path   the file's path, shown in italics
+      entry #description   what it holds
+    entry .Example   an example invocation, with an optional caption
+      entry #caption   a sentence introducing the example, if any
+      entry #command   the command line shown
+    entry #synopsisName   the one-line summary after the name; the tree's description by default
+    entry #section   the manual section; `UserCommands` by default
+    entry #version   the program's version, shown in the page footer as `command version`
+    entry #date   the page's date, shown ISO-8601
+    entry #prose   a paragraph for the `DESCRIPTION` section, after the tree's description
+    entry #authors   one paragraph each in `AUTHORS`
+    entry #examples   the `EXAMPLES` section
+    entry #exitStatuses   hand-written statuses, merged with the discovered ones by code
+    entry #environment   described variables, merged with the discovered ones by name
+    entry #files   the `FILES` section
+    entry #seeAlso   the `SEE ALSO` references
+    entry #bugs   the `BUGS` section
+    entry #homepage   a URL, shown as `Homepage: …` after the references
 
 entry .Enclave   the test rig: packages an application as a daemon-backed executable and runs it in a sandbox
   detail
@@ -1882,7 +1882,7 @@ entry .Pane   a terminal pane running a shell for a test: keys are typed at it a
   refer exoskeleton.pane
   refer exoskeleton.tmux
   refer exoskeleton.Enclave
-  refer exoskeleton.Screenshot
+  refer exoskeleton.Pane.Screenshot
   entry .keys   the key names a test may type, as tmux names them, and the bytes each sends
       `Left`, `Right`, `Up`, `Down`, `BSpace`, `Enter`, `Tab`, `Escape`, `C-m`, `C-l` and
       `C-c`; any other text is typed literally.
@@ -1962,17 +1962,17 @@ entry .Pane   a terminal pane running a shell for a test: keys are typed at it a
   entry #screenshot   the screen now
   entry #resize   resizes the pane, delivering `SIGWINCH` to the shell
 
-entry .Screenshot   the screen of a pane: its lines, its size and the cursor
-  detail
-      `#screen` is one `Text` per row with trailing spaces trimmed, `#size` is `(columns,
-      rows)` and `#cursor` is `(column, row)` as ordinals. `apply()` joins the rows with
-      newlines.
-  entry #screen   the rows
-  entry #size   the columns and rows
-  entry #cursor   the cursor's column and row
-  entry #apply   the screen as one text, rows joined by newlines
-  entry #currentLine   the row the cursor is on, trimmed, with the character under the cursor decorated
-      `screenshot.currentLine(_ => t"^")` is what `Pane.progress` reads.
+  entry .Screenshot   the screen of a pane: its lines, its size and the cursor
+    detail
+        `#screen` is one `Text` per row with trailing spaces trimmed, `#size` is `(columns,
+        rows)` and `#cursor` is `(column, row)` as ordinals. `apply()` joins the rows with
+        newlines.
+    entry #screen   the rows
+    entry #size   the columns and rows
+    entry #cursor   the cursor's column and row
+    entry #apply   the screen as one text, rows joined by newlines
+    entry #currentLine   the row the cursor is on, trimmed, with the character under the cursor decorated
+        `screenshot.currentLine(_ => t"^")` is what `Pane.progress` reads.
 
 entry .Tmux   a pane in a tmux session, an independent terminal emulator
   detail

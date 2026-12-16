@@ -1,0 +1,26 @@
+jiku 2 language
+
+@ 0 6 0 1f29fcb158d6ec760d23f70b794f54e8
++         `Part` — это то, что `Multipart.parse` выдаёт для каждого раздела тела: `#disposition`
++         и параметры `#name` и `#filename` из её заголовка `Content-Disposition`, все её
++         `#headers` по имени и её `#body` — `Stream.Source[Data]`, предоставленный на время из входных
++         данных. Часть `is Streamable by Data over Credit` (`.streamable`), поэтому её тело
++         читается обычными глаголами — `part.read[Data]`, `part.read[Text]` с `Charset` в
++         области видимости или `part.body()` для самого потока данных.
+
+@ 0 14 0 05db1547903b180d1925b70d48e80fb8
++     entry .streamable   `Part is Streamable by Data over Credit`: тело части для `read[Data]` и других глаголов потоков данных
++         Находится в неявной области видимости. Требует `Tactic[Truncation.Error]`, которую
++         экземпляр удерживает, — для тела, входные данные которого заканчиваются до
++         закрывающей границы.
++     entry #disposition   `Inline`, `Attachment` или `FormData` либо `Unset`, если у части не было `Content-Disposition`
++     entry #headers   все заголовки части по имени, как оно записано
++         Имена заголовков сопоставляются в точности так, как они записаны в теле: `Content-Type`,
++         а не `content-type`.
++     entry #name   имя поля из заголовка `Content-Disposition` или `Unset`
++     entry #filename   имя файла из заголовка `Content-Disposition` или `Unset`
++         Присутствует для файлового поля формы; отсутствует для текстового поля.
++     entry #body   байты части, предоставленные на время из входных данных: `body()` — это поток данных
++         `Stream.Source[Data]`: `body()` даёт `Stream[Data] over Credit` с того места, где
++         остановилось предыдущее чтение, и требует `Tactic[Truncation.Error]`. После
++         вычисления следующей части читается как пустое.

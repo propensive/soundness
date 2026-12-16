@@ -40,6 +40,7 @@ import hellenism.*, classloaders.threadContextClassloader
 import hypotenuse.arithmeticOptions.uncheckedDivision, hypotenuse.arithmeticOptions.uncheckedOverflow
 import prepositional.*
 import probably.*
+import probably.Baseline.Compare.Min
 import proscenium.*
 import quantitative.*
 import sedentary.*

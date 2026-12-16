@@ -212,8 +212,8 @@ entry .Randomizable   the typeclass of types whose values can be drawn at random
   entry .double   draws a `Double` through the `Distribution` in scope
       There is no default distribution: a `Double` cannot be drawn until the code says what
       kind of `Double` it means, which prevents treating a uniform draw as if it were normal.
-      Import one from `randomDistributions` or declare a `Gaussian`, `PolarGaussian`,
-      `UniformDistribution` or `Gamma` as a given.
+      Import one from `randomDistributions` or declare a `Gaussian`, `Gaussian.Polar`,
+      `Distribution.Uniform` or `Gamma` as a given.
   entry .conjunction   the derived instance of a product: each field drawn in turn from the same `Random`
   entry .disjunction   the derived instance of a sum: a variant chosen uniformly, then drawn from the same `Random`
       The variant is chosen by its index, which cannot fail, so an enumeration derives an
@@ -255,8 +255,8 @@ entry .Seed   the seed of a reproducible generator: some bytes, usually from a `
 entry .Distribution   the shape a random `Double` is drawn from: Gaussian, uniform, gamma, …
   detail
       A single-method trait: `#transform` draws a `Double` from a `Random`. A random `Double`
-      needs one in scope (`Randomizable.double`). `Gaussian`, `PolarGaussian`,
-      `UniformDistribution` and `Gamma` are the built-in shapes, and `randomDistributions` has
+      needs one in scope (`Randomizable.double`). `Gaussian`, `Gaussian.Polar`,
+      `Distribution.Uniform` and `Gamma` are the built-in shapes, and `randomDistributions` has
       four ready-made givens.
 
       ```scala
@@ -264,16 +264,24 @@ entry .Distribution   the shape a random `Double` is drawn from: Gaussian, unifo
       import randomization.unseededRandomization
 
       stochastic:
-        given Distribution = UniformDistribution(4.0, 6.0)
+        given Distribution = Distribution.Uniform(4.0, 6.0)
         List.fill(100)(arbitrary[Double]())
       ```
   refer capricious.randomDistributions
   entry #transform   draws a `Double` from a `Random`, in this distribution's shape
 
+  entry .Uniform   the flat distribution between a start and an end
+    detail
+        A case class of `start` and `end`: every value in the range is equally likely.
+        `randomDistributions.uniformUnitIntervalDistribution` is the range 0 to 1 and
+        `uniformSymmetricUnitIntervalDistribution` the range −1 to 1.
+    entry #start   the lower end of the range
+    entry #end   the upper end of the range
+
 entry .Gaussian   the normal distribution of a mean and a standard deviation, by the Box–Muller transform
   detail
       A case class of `mean` (default 0) and `std` (default 1), drawing two uniform values from
-      the unit interval for each sample. `PolarGaussian` is the same distribution by the polar
+      the unit interval for each sample. `Gaussian.Polar` is the same distribution by the polar
       method.
 
       ```scala
@@ -287,21 +295,13 @@ entry .Gaussian   the normal distribution of a mean and a standard deviation, by
   entry #mean   the distribution's mean
   entry #std   the distribution's standard deviation
 
-entry .PolarGaussian   the normal distribution of a mean and a standard deviation, by the polar method
-  detail
-      A case class of `mean` (default 0) and `std` (default 1). The Marsaglia polar method draws
-      pairs of values from the symmetric unit interval, rejecting those outside the unit circle,
-      and so avoids the trigonometry of `Gaussian`'s Box–Muller transform.
-  entry #mean   the distribution's mean
-  entry #std   the distribution's standard deviation
-
-entry .UniformDistribution   the flat distribution between a start and an end
-  detail
-      A case class of `start` and `end`: every value in the range is equally likely.
-      `randomDistributions.uniformUnitIntervalDistribution` is the range 0 to 1 and
-      `uniformSymmetricUnitIntervalDistribution` the range −1 to 1.
-  entry #start   the lower end of the range
-  entry #end   the upper end of the range
+  entry .Polar   the normal distribution of a mean and a standard deviation, by the polar method
+    detail
+        A case class of `mean` (default 0) and `std` (default 1). The Marsaglia polar method draws
+        pairs of values from the symmetric unit interval, rejecting those outside the unit circle,
+        and so avoids the trigonometry of `Gaussian`'s Box–Muller transform.
+    entry #mean   the distribution's mean
+    entry #std   the distribution's standard deviation
 
 entry .Gamma   the gamma distribution of a shape and a scale, by the Marsaglia–Tsang method
   detail
@@ -374,7 +374,7 @@ entry .randomization   the standard sources of randomness, each a given to impor
 entry .randomDistributions   ready-made distributions for random `Double`s, each a given to import by name
   detail
       A random `Double` needs a `Distribution` in scope. These cover the common cases; any
-      `Gaussian`, `PolarGaussian`, `UniformDistribution` or `Gamma` can be declared as a given
+      `Gaussian`, `Gaussian.Polar`, `Distribution.Uniform` or `Gamma` can be declared as a given
       instead. `import soundness.*` does not import givens, so each is imported by name.
 
       ```scala

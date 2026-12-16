@@ -140,7 +140,7 @@ class FakeModel(route: (Http.Method, Text, Int) -> Http.Response) extends Http.B
   var exchanges: List[FakeModel.Exchange] = Nil
 
   def request
-    ( url: Text, method: Http.Method, headers: List[Http.Header], body: Spring[Data]^ )
+    ( url: Text, method: Http.Method, headers: List[Http.Header], body: Stream.Source[Data]^ )
     ( using Tactic[Connect.Error] )
   :   Http.Response =
 

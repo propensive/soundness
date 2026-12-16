@@ -33,7 +33,7 @@
 package cacophony
 
 object Monaural:
-  given channelLayout: Monaural is ChannelLayout:
+  given channelLayout: Monaural is Audio.ChannelLayout:
     def channels = 1
 
 sealed trait Monaural

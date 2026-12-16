@@ -1,0 +1,100 @@
+jiku 2 language
+
+@ 0 5 0 020a1efa17fb6eae00cace5b4eedf35a
++     Sobre el flujo de eventos se asientan dos widgets, cada uno una máquina de estados pura
++     (entra un evento, sale un estado nuevo) dirigida por una `Interaction` que lo representa:
++     `LineEditor` para una línea de texto, o varias, y `SelectMenu` para elegir entre opciones.
++     Ambos dibujan a través de un `Board`, de modo que el mismo widget se representa en línea en
++     el cursor (`Board.Inline`), sobre todo el terminal (`Board.Terminal`) o dentro de un panel de
++     una disposición mayor.
+
+@ 0 6 0 1fe36ff5e6462db50270b2fed547d63b
++   entry .apply   una consola sobre los flujos estándar dados, que no recibe ninguna señal
++   entry #stdio   los flujos estándar de la consola
++   entry #trap   registra un manejador para las señales que recibe la consola
++       Una `PartialFunction[Signal, Signal.Response]`. Un `Terminal` registra uno para `WINCH` y
++       `CONT`, para seguir los cambios de tamaño, y convierte cualquier otra señal en un evento.
++       La consola creada por `Console(stdio)` descarta el manejador.
+
+@ 0 5 0 0cd6b41acf6b72f216fe5035951c7b7b
++       Todo representador dibuja a través de un `Board`, posicionándose solo con `#move` y nunca
++       imprimiendo códigos de escape, de modo que el mismo código de widget dibuja en línea en el
++       cursor (`Board.Inline`), sobre todo el terminal (`Board.Terminal`) o en una región recortada
++       de una disposición mayor. Las coordenadas son locales a la superficie, `Ordinal`s que
++       empiezan en cero, la columna antes que la fila.
+
+@ 0 3 0 1c6c50531654e1db0cc38a800ceece53
++       Con un `Terminal` en el contexto, `.inlineBoard`, en el objeto compañero, proporciona un
++       `Board.Inline` sobre él; un panel proporciona su propio tablero en un ámbito más cercano,
++       que tiene prioridad, y así es como un `LineEditor` que se pide dentro de un panel dibuja
++       dentro de él.
+
+% 0 2 0 1fd5b96090916d12150998aa0323f9b9
+
+@ 0 14 0 000906e46bb331631cedb80750f5bd93
++   entry .inlineBoard   con un `Terminal` en el contexto, un `Board.Inline` en su cursor
++       Está en el ámbito implícito, así que un widget que se pide en un bloque `interactive`
++       dibuja en su sitio, en el prompt, sin importar nada.
++   entry #width   la anchura de la superficie en celdas
++   entry #height   la altura de la superficie en celdas
++   entry #move   mueve el cursor a una celda, por columna y después por fila
++   entry #put   escribe texto, o texto con estilo `Teletype`, en el cursor, haciéndolo avanzar
++   entry #clear   borra toda la superficie
++   entry #clearLine   borra la fila actual desde el cursor en adelante
++   entry #cursor   muestra u oculta el cursor de hardware
++   entry #showCaret   deja el cursor visible en una celda, una vez dibujada una trama
++       Una superficie con búfer puede mover el cursor mientras escribe una trama, así que un
++       widget que muestra un cursor de inserción lo coloca después de `#flush`.
++   entry #flush   confirma una trama; no hace nada sobre una superficie sin búfer
+
+@ 0 8 0 0f6c9ea6b935e08a0da994e76119f356
++   entry .Inline   un `Board` en el cursor del terminal, dibujado con movimiento relativo para que se quede en el prompt
++     detail
++         Un `Board.Inline` dibuja un widget en su sitio, donde estaba el cursor cuando empezó: la
++         fila 0 es esa línea y la columna 0 su borde izquierdo, y cada `#move` se convierte en
++         movimiento vertical relativo y una columna absoluta, de modo que el widget se vuelve a
++         dibujar sobre sí mismo en lugar de en la parte superior de la pantalla, y el historial de
++         desplazamiento de encima queda intacto. Lleva la cuenta de su propio cursor, contando un
++         salto de línea o un ajuste en `#width` como un paso a la fila siguiente. `put` de un
++         `Teletype` escribe su texto simple.
+
+@ 0 6 0 116cef7515aa531a1266a98e67bb8c77
++         Con un `Terminal` en el contexto, `Board.inlineBoard` proporciona uno sobre él, así que
++         este es el tablero que usan `LineEditor` y `SelectMenu` en un bloque `interactive`.
++     refer profanity.Board
++     entry .apply   un tablero en línea sobre un terminal, con su anchura y altura conocidas
++     entry #width   la anchura a la que se ajusta el texto
++     entry #height   la altura con la que se creó el tablero
+
+@ 0 6 0 0f41f264c7b1c50e1e259fdc6453711d
++   entry .Terminal   un `Board` sobre todo el terminal, con posicionamiento absoluto y el tamaño actual
++     detail
++         Cada `#move` es una posición absoluta del cursor, así que el tablero es toda la pantalla,
++         como quiere una interfaz a pantalla completa en la pantalla alternativa. No lleva cursor
++         propio, sino que deja que el terminal lo haga avanzar a medida que se escribe texto, y lee
++         su tamaño cuando se le pregunta, de modo que sigue los cambios de tamaño.
+
+% 0 4 0 196581284c3bedb81465f6d8b031b50b
+
+% 0 6 0 1d3f4841a4e0f3b7085a15a4450bf5d9
+
+@ 0 8 0 1d6f68b65e59f7f5019fb6e300ec8bd5
++         El tablero captura su terminal solo para leer su tamaño, así que su conjunto de capturas
++         es `{terminal.rd, caps.any}`: las funciones de tamaño que se dan al constructor solo
++         pueden leer.
++     refer profanity.Board
++     entry .apply   un tablero sobre un terminal, con el tamaño actual, o uno de tamaño fijo sobre el `Stdio` del ámbito
++         `Board.Terminal(terminal)` lee `Terminal#knownColumns` y `Terminal#knownRows` cada vez que
++         se le pregunta su tamaño, y escribe a través del `Stdio` del terminal.
++         `Board.Terminal(width, height)` tiene un tamaño fijo y escribe a través del `Stdio` del
++         contexto.
+
+% 0 3 0 0f4f15a0d794e40a07e1775eb2024a07
+
+% 0 1 0 0df4cad254e8a0bb1db2e546b846f583
+
+@ 0 4 0 0d042296ce27d8ac0cf56e6fdb6d1180
++   entry .Response   cómo responde un manejador de señales: `Accept`, `Reject` o `Defer`
++       `Accept` dice que el manejador se ha ocupado de la señal; `Reject`, que no, de modo que se
++       aplica la acción por defecto de la señal (un lanzador que no despacha a ningún manejador
++       responde `Reject`); `Defer`, que se ocupará de ella más tarde.

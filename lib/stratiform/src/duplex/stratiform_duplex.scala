@@ -44,7 +44,7 @@ extension (duplex: Duplex)
   // Frame this connection for BinTEL messages, reading `inbound` values and sending `outbound`
   // ones: `duplex.framed[Reply, Request]` is a `Framed from Reply to Request`.
   def framed[inbound: Tel.Decodable, outbound: Tel.Encodable]
-    ( using inbound is TelSchematic over Tels.Type, outbound is TelSchematic over Tels.Type )
+    ( using inbound is Tels.Schematic over Tels.Type, outbound is Tels.Schematic over Tels.Type )
     ( using buffering: Buffering,
             framing:   Tactic[Framing.Error],
             bintel:    Tactic[Bintel.Error],

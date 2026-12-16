@@ -34,6 +34,7 @@ package zephyrine
 
 import scala.caps
 
+import contingency.*
 import denominative.*
 import prepositional.*
 import rudiments.*
@@ -49,6 +50,29 @@ import vacuous.*
 // threads and no synchronization, executing as nested calls on the consumer's
 // thread.
 object Stream:
+  object Source:
+    // `Source(expression)`: a source which evaluates `expression` anew at each `apply()`. Inline,
+    // so that the expression becomes the body of a method, which may mint a fresh stream where
+    // a function value may not.
+    transparent inline def apply[medium]
+      ( inline stream: Tactic[Truncation.Error] ?=> (Stream[medium] over Credit)^ )
+    :   Source[medium]^ =
+
+      new Source[medium]:
+        def apply()(using Tactic[Truncation.Error]): (Stream[medium] over Credit)^ = stream
+
+  // A re-materializable source of streams: each `apply()` mints a fresh,
+  // exclusive pull endpoint over the same content. This is a named trait rather
+  // than the function type `() => (Stream[medium] over Credit)^` because
+  // `Stream` is a scoped capability: a lambda may not mint a fresh scoped
+  // capability as its result (the closure's fresh is not visible from the
+  // function type's result capture at the binder's level), but a method may —
+  // its result is re-leveled at each call site. A lambda does not convert to a
+  // `Source`, since `apply` has a second, contextual parameter clause; write
+  // `Stream.Source(….stream)`, which the companion expands to the anonymous class.
+  trait Source[medium]:
+    def apply()(using Tactic[Truncation.Error]): (Stream[medium] over Credit)^
+
   // A single-chunk in-memory stream. An immutable medium that exposes its backing
   // (`Data`) is shared by reference — the same zero-copy hand-off `Conduit`, `Cursor`
   // and `Duct` already make, and regions of this stream are only ever read (see

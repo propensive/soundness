@@ -71,7 +71,7 @@ object Repackager:
   object BurdockVerbosity extends Manifest.Attribute["Burdock-Verbosity", Text]
   object BurdockRequire extends Manifest.Attribute["Burdock-Require", List[Requirement]]
 
-  given burdockRequire: ("Burdock-Require" is EncodableManifest of List[Requirement]) =
+  given burdockRequire: ("Burdock-Require" is Manifest.Encodable of List[Requirement]) =
     _.map(_.text).join(t" ")
 
   case class Requirement(url: into[HttpUrl], digest: Text):

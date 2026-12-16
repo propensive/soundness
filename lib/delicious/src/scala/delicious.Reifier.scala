@@ -53,6 +53,7 @@ import gossamer.*
 import hellenism.*
 import rudiments.*
 import stenography.*
+import stenography.Syntax.{Designator, Imports}
 import vacuous.*
 import murmuration.to
 

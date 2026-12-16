@@ -113,7 +113,7 @@ column  Named in
 column  For example
 column  When missing
 row  environment variables  the shell that started the process  upper case  `PATH`, `XDG_CONFIG_HOME`  `Environment.Error`
-row  system properties  `-D` arguments to `java` itself  dotted lower- or camel-case  `default.log.directory`  `Property.Error`
+row  system properties  `-D` arguments to `java` itself  dotted lower- or camel-case  `default.log.directory`  `System.Property.Error`
 ```
 
 Both arrive as text, in a format which only the reading program knows. That is the argument
@@ -131,7 +131,7 @@ val os: Text = System.properties.os.name()
 val separator: Char = System.properties.file.separator()
 ```
 
-A property which is not defined raises a `Property.Error`, which is handled like any other
+A property which is not defined raises a `System.Property.Error`, which is handled like any other
 error.
 
 ### The working directory

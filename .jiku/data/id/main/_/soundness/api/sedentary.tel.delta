@@ -1,0 +1,85 @@
+jiku 2 language
+
+@ 0 9 0 1e12953f7030709b1b5dc1da8b0515d5
++     - sebuah `Bench` mengukur **kecepatan**: berapa lama satu operasi berlangsung bila diulang
++       secara serial, beserta sebarannya, interval kepercayaannya, alokasinya per operasi, dan,
++       bila diberi `OperationSize`, throughput-nya dalam byte atau karakter per detik;
++     - sebuah `Stress` mengukur **perilaku di bawah beban**: operasi dijalankan secara konkuren
++       pada banyak worker selama satu jendela waktu jam dinding, melaporkan alokasi, puncak heap,
++       live set yang dipertahankan, garbage collection, dan persentil latensi sebagai `Strain`,
++       dan secara opsional menyapu atau mencari jumlah worker untuk throughput berkelanjutan
++       terbaik (`Stress.Search`);
++     - sebuah `Profile` mengukur **ke mana waktunya pergi**: operasi dijalankan di bawah rekaman
++       JFR di dalam proses, dan metode-metode terpanasnya dilaporkan sebagai `Hotspots`.
+
+@ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
++       Satu jendela adalah satu pengukuran. Tiga pengaturan `#apply` mengubahnya menjadi pencarian
++       atas jumlah worker, dengan jumlah untuk setiap jendela dipilih oleh `Stress.Search` dari
++       hasil jendela-jendela sebelumnya, dan setiap jendela dilaporkan sebagai sel pada sumbu `N`
++       milik tes, sehingga sebuah pencarian terbaca sebagai kurva terhadap `N` dalam satu tes,
++       bukan sebagai banyak tes:
+
+% 0 1 0 03ed2964ac19971f17b6081ff64ccf8d
+
+@ 0 5 0 106d19ce5fd0fdac0662c864f4271cb9
++   entry .Search   memilih jumlah worker untuk setiap jendela dari pencarian `Stress`, berdasarkan jendela-jendela sebelumnya
++     detail
++         Pencarian yang dilakukan oleh `Stress` dengan `sweep`, `threshold` dan `compliance`, atau
++         `refine`. Ia berjalan di dalam JVM pengukuran, dipanggil dari loop hasil stage, tetapi
++         merupakan kelas biasa, sehingga sebuah pencarian dapat dites terhadap beban kerja simulasi
++         tanpa men-stage apa pun:
+
+% 0 2 0 11621829530a7bef0191b6af5796467c
+
+% 0 2 0 0465f1702c90e4fd0bc8b7098740260a
+
+% 0 3 0 1482c9887ef6a5180630ff1dd61effa7
+
+% 0 2 0 0e8a02b4f9b7cb691df8b2d96276c699
+
+@ 0 3 0 04409a9f472994d60df621d8dba74026
++         Konstruktornya menerima jumlah worker pertama, jumlah terbesar, apakah ada sasaran latensi
++         (SLO), dan apakah perlu melakukan penyempurnaan. Setiap pencarian dimulai dengan sebuah
++         **pendakian**, melipatgandakan jumlahnya, dan mendarat tepat pada batas atas bahkan ketika
++         batas itu bukan pangkat dua:
+
+@ 0 36 0 161544dc3cb36a0d09333103d6955485
++         - Tanpa SLO, pendakian adalah keseluruhan sapuan biasa, berhenti pada batas atas atau pada
++           jendela yang menghabiskan memori atau mengalami thrashing. Sapuan biasa tidak memiliki
++           pemenang.
++         - Dengan SLO, pendakian berhenti pada jendela pertama yang meleset dari sasaran, dan batas
++           antara jumlah memenuhi syarat terbesar dan jumlah tidak memenuhi syarat terkecil dicari
++           secara biner hingga sekitar 12%. Jumlah memenuhi syarat terbesar dikonfirmasi selama
++           jendela yang diperpanjang, dengan turun sekitar 12% setiap kali, hingga tiga kali, jika
++           konfirmasinya gagal. Jika jendela pertama pun meleset, pencarian berhenti di sana, tanpa
++           pemenang.
++         - Dengan `refine`, setelah pendakian (dan pencarian batas, jika ada) ia memeriksa titik
++           tengah celah-celah di sekitar jumlah layak tercepat hingga celah itu berada dalam sekitar
++           6% — pertama **puncak**, lalu **lutut**, jumlah terkecil yang berada dalam `.Plateau` dari
++           yang tercepat — dan mengukur ulang lutut, jumlah di bawahnya, dan puncak selama jendela
++           yang diperpanjang. Yang terkecil di antaranya yang berada dalam 5% dari pengukuran ulang
++           tercepat menjadi pemenang. Jika pengukuran ulang puncak tertinggal lebih dari 5%, puncak
++           itu adalah jendela yang kebetulan beruntung: pengukuran ulang menggantikan pengukuran
++           pertama dan pencarian dimulai lagi, hingga `.Restarts` kali. Jendela yang gagal atau
++           meleset dari SLO membatasi pemeriksaan, tetapi tidak pernah menjadi kandidat.
++     refer sedentary.Stress
++     entry .MaxProbes   jumlah jendela terbanyak yang dipakai untuk memeriksa sekitar puncak, dan sekali lagi sekitar lutut: 12
++     entry .Plateau   pecahan dari throughput terbaik yang di dalamnya sebuah jumlah dianggap sama baiknya dengan yang terbaik: 0.05
++     entry .Restarts   berapa kali pencarian yang disempurnakan dimulai lagi setelah menemukan puncak yang kebetulan: 2
++     entry .Phase   tahap tempat sebuah pencarian berada, dari pendakiannya hingga selesai
++         `Ascent` melipatgandakan jumlahnya; `Boundary` mencari batas SLO secara biner; `Peak` dan
++         `Knee` memeriksa titik optimal dalam pencarian yang disempurnakan; `Confirmation` mengukur
++         ulang kandidat selama jendela yang diperpanjang; `StepDown` mundur sekitar 12% setiap kali
++         dari konfirmasi yang gagal; dan `Done` mengakhiri pencarian.
++     entry #done   apakah pencarian telah selesai, sehingga tidak ada jendela lagi yang perlu dijalankan
++     entry #current   jumlah worker untuk menjalankan jendela berikutnya
++     entry #extended   apakah jendela berikutnya adalah konfirmasi, yang dijalankan tiga kali lebih lama dari target
++     entry #winner   ordinal jendela pemenang, dengan menghitung setiap jendela yang dicatat mulai dari nol, atau -1
++         Sapuan biasa, dan pencarian yang tidak satu pun konfirmasinya bertahan, tidak memiliki
++         pemenang. Sebuah `Stress` menandai baris jendela pemenang dengan `sustained`.
++     entry #record   mencatat hasil jendela yang baru saja dijalankan dengan `#current` worker
++         `record(throughput, ok, exhausted)`: throughput jendela itu dalam operasi per nanodetik;
++         apakah jendela itu layak — tanpa kegagalan, tanpa kehabisan memori, tanpa thrashing, dan
++         dalam SLO jika ada; serta apakah ia kehabisan memori atau mengalami thrashing, yang
++         mengakhiri pendakian sapuan biasa. Pencarian kemudian memilih `#current` berikutnya, atau
++         selesai.

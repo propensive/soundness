@@ -1,5 +1,9 @@
 jiku 2 language
 
+% 0 1 0 193d9759e6e16f4f072ab574d53d1a40
+
+% 1 1 0 07c12c0c7d3ffc3f15de0161a148061e
+
 @ 0 8 0 068fbeab8bd73313031bb1caeb61e9f5
 +   entry #modify   필드의 컴파운드를 제자리에서 교체하거나, 없으면 덧붙임
 +       `tel.modify(t"name", Tel.scalar(t"Hal"))`은 값의 컴파운드 키워드를 필드의 케밥 케이스
@@ -9,6 +13,414 @@ jiku 2 language
 +       `Tel is Dynamical`이 필요 없습니다. 필드를 이름으로 다시 읽을 때만 필요합니다.
 +       더 세밀한 편집, 즉 한 줄의 아톰 하나, 리마크, 플래그는
 +       `Tel.Pointer`에 적용하는 `Mutation.Op`입니다.
+
+@ 0 12 0 0df4237754e31eee184525c5e9819b45
++     entry .apply   형태, 선택적 성질과 선택성, 그리고 `Decodable in Tel`로부터 디코더를 만듦
++         `Tel.Decodable(() => Morphology.Str, Tel.Nature.Scalar)(tel => …)`이며,
++         `Decodable in Tel`은 보통 `Tel`에 대한 람다로 작성합니다.
++     entry #shape   이 디코더가 읽는 것의 `Morphology`
++     entry #repeatable   이것이 같은 키워드의 형제를 모두 수집하며 반복 필드를 디코딩하는지 여부
++     entry #nature   타입의 `Tel.Nature`, 위치 기반 아톰 할당을 구동함: 재정의하지 않으면 `Struct`
++     entry #optional   이 타입의 필드가 오류 없이 없어도 되는지 여부, 재정의하지 않으면 `false`
++     entry #absent   키워드가 한 번도 나타나지 않은 필드의 값: 기본적으로 빈 `Tel`을 디코딩한 것
++         기본 타입은 빈 노드에서 `Tel.Error(Absent)`를 발생시킵니다. `Optional`은
++         `optionalityOptions.strictTelAbsence`가 스코프에 없으면 `Unset`을 내고, 컬렉션은
++         비어 있습니다.
++     entry #Form   이 디코더가 읽는 형식: `Tel`
++   entry .Parsing   직접 파서와 필드 파서가 공유하는 것: `Tel.Reader`에서 항목 하나를 읽기
+
+@ 0 25 0 1fdc5d61fab122740d5a73fa649fd84d
++         `Tel.Parsable`과 `Tel.Field`의 실체로, 이 둘은 여기에 아무것도 더하지 않으며 어느
++         쪽도 다른 쪽의 하위 타입이 되지 않도록 하기 위해서만 존재합니다. JSON 리더가 스스로를
++         기술하는 토큰에 놓이는 것과 달리, TEL 값은 *항목*(키워드 줄과 그 아래의 하위 트리로,
++         범위가 항목의 들여쓰기에 따라 정해짐)이므로, 핵심 메서드는 리더가 키워드 바로 뒤에 있을
++         때 호출되는 `#parse(reader, indent)`이며, 인스턴스는 줄의 나머지와 하위 트리를
++         소비합니다. 들여쓰기가 없는 `#parse(reader)`는 문서 전체를 읽습니다. 파서는
++         `Tel.Decodable`과 같은 `#shape`, `#nature`, `#repeatable`, `#optional` 메타데이터를
++         지니며, `#parseAtom`과 `#parseFlag`는 부모의 줄에 위치 아톰으로 도착한 값을 읽습니다.
++     entry #shape   이 파서가 읽는 것의 `Morphology`
++     entry #repeatable   이것이 출현마다 수집하는 컬렉션 파서인지 여부
++     entry #nature   타입의 `Tel.Nature`: 재정의하지 않으면 `Struct`
++     entry #optional   이 타입의 필드가 오류 없이 없어도 되는지 여부
++     entry #parseAtom   위치로 할당된 아톰 하나의 값, `Scalar` 성질만 그것을 받아들임
++         기본 구현은 `Tel.Error(AtomAtNonAssignablePos)`(303)를 발생시킵니다.
++     entry #parseFlag   키워드와 일치하는 맨 아톰에 의해 있게 된, `Flag` 성질 필드의 값
++     entry #parse   리더에서 이 값을 읽음: 한 들여쓰기의 항목 하나, 또는 문서 전체
++         `parse(reader, indent)`는 키워드를 방금 읽은 항목을 소비합니다. `parse(reader)`는 항목
++         줄이 없는 문서를 읽으며, 기본적으로 `#absent`를 냅니다.
++     entry #absent   키워드가 끝내 도착하지 않은 필드의 값: 재정의하지 않으면 오류
++         `Tel.Error(Absent)`(401)를 발생시킵니다. AST 브리지는 자기 디코더의 `absent()`에
++         위임하며, `Optional`은 `Unset`을 냅니다.
++     entry #Transport   리더가 읽는 전송 형식: `Tel`
++     entry #Reader   리더 타입: `Tel.Reader`
++   entry .Parsable   문서 트리 없이 바이트에서 직접 파싱하기: `read[T in Tel]`의 선택적 표면
+
+@ 0 8 0 0adb7e5f61a8418c114dc8605f1f0cc5
++         `value is Tel.Parsable`은 `Tel.Reader`를 통해 파서의 바이트에서 바로 값을 읽으므로,
++         `source.read[T in Tel]`은 `Tel`을 결코 구체화하지 않습니다. 의도적으로 선택적입니다.
++         일괄 적용되는 given이 없으므로, 타입이 인스턴스를 선언하기 전에는 어떤 읽기도 동작이
++         바뀌지 않습니다. 선언은 `.apply`로 손으로 하거나, `.derived`로 파생하거나, `.staged`로
++         단형 파서를 생성하거나, `.fromDecodable`로 기존 디코더에서 연결합니다. 기본 타입, `Tel`
++         자체, 파싱 가능한 요소의 컬렉션은 컴패니언에 인스턴스가 있습니다. 타입에 인스턴스가
++         있으면 `.aggregableParsed`와 `.readableParsed`가 트리를 만드는 경로보다 우선하며,
++         그렇지 않으면 `Tel.aggregableIn`이 이전과 똑같이 트리를 파싱하고 디코딩합니다.
+
+@ 0 40 0 07bcf7c04154387b112323fcfa9dafdc
++         파생된 파서의 필드는 `Tel.Field`를 통해 해석됩니다. 필드 자신의 `Parsable`이 있으면
++         그것을, 그다음 텍스트 코덱, 구조적 파생, 또는 임의의 `Tel.Decodable`을 잇는 다리를
++         씁니다. `Reflection`과 손으로 작성한 `Tel.Decodable`을 모두 가진 case 클래스는 이
++         경로에서 구조적으로 파생되므로 그 디코더와 어긋나게 됩니다. 해결책은 한 줄,
++         `given MyType is Tel.Parsable = Tel.Parsable.fromDecodable(myDecodable)`입니다. 세 디코딩
++         경로(트리, 파생된 직접 파서, 스테이징된 파서)는 키워드, 위치 아톰, 기본값, 오류 포커스에
++         대해 일치합니다. 컴패니언의 나머지 멤버들(`wireKeywords`, `positionalTable`,
++         `focusing`, `atomInt`, …)은 스테이징된 파서가 생성한 코드가 호출하는 지원 지점입니다.
++         그 코드가 사용자 모듈 안으로 전개되기 때문에 공개되어 있을 뿐이며, 직접 사용하기 위한
++         것이 아닙니다.
++     entry .apply   형태와 리더 위의 함수로 만든 파서
++         `Tel.Parsable(Morphology.Str)(reader => …)`. 함수는 항목의 키워드 바로 뒤에 위치한
++         `Tel.Reader`를 받으며, 그 항목을 소비해야 합니다.
++     entry .derived   한 줄짜리 선택: `given MyType is Tel.Parsable = Tel.Parsable.derived`
++         곱 또는 합에 대해 Wisteria로 파생한 직접 파서로(합은 항목을 읽기 전에는 그 변형
++         키워드를 알 수 없으므로 언제나 트리 다리를 거칩니다), 읽기 트리거가 찾을 수 있도록
++         명목적 `Parsable`로 감싸져 있습니다. given이 아니라 메서드이므로, 타입은 그렇게 하겠다고
++         밝힌 뒤에야 직접 파싱됩니다.
++     entry .staged   필드별 박싱이 없는, case 클래스를 위한 매크로 생성 단형 파서
++         `given MyType is Tel.Parsable = Tel.Parsable.staged`는 필드 값이 타입이 있는 지역 변수에
++         머물고, 키워드가 패킹된 `Long` 비교로 분기하며, 레코드가 직접 생성자 호출로 만들어지는
++         파서를 생성합니다. 의미는 `.derived`와 정확히 같으며, 그 `shape()`는 `Morphology.Any`입니다.
++         매개변수 목록이 하나뿐인 최상위 또는 객체 안에 중첩된 case 클래스가 필요하며, 합과
++         메서드 지역 클래스는 `.derived`를 씁니다. 생성기는 `stratiform.staged`에 있습니다.
++     entry .fromDecodable   각 항목을 `Tel`로 구체화해 `Tel.Decodable`을 직접 파싱에 잇는 다리
++         보편적인 다리입니다. 항목 하나(최상위에서는 문서 전체)를 `Tel`로 만들어 디코딩합니다.
++         반복 가능한 디코더의 모으기를 유지해 모든 출현을 하나의 합성 문서로 함께 디코딩하며,
++         사용자 정의 디코더가 파생된 직접 파서를 이겨야 할 때의 탈출구입니다.
++     entry .fromField   임의의 `Tel.Parsing` 인스턴스에 위임하는 명목적 `Parsable`
++     entry .iterable   `Factory`가 있는 모든 `Iterable`을 위한 공유 컬렉션 파서
++         반복 가능합니다. 파생된 곱 파서는 같은 키워드의 모든 출현을 모으며, 부모의 줄에 있는
++         위치 아톰도 요소가 됩니다(§19.2). 컬렉션으로 디코딩되는 단일 항목은 요소 하나이고,
++         문서 전체는 모든 최상위 항목입니다.
++     entry .optionality   공유 `Optional` 파서: 키워드가 없거나 항목이 비어 있으면 `Unset`
++         `optionalityOptions`를 따릅니다. 엄격한 부재는 `Tel.Error(Absent)`를 발생시킵니다.
++         직접 경로에서는 부재만 감시합니다. 결함은 항목이 일부 소비된 스트림 도중에 드러나므로,
++         내부 파서가 하는 대로 발생합니다.
++     entry .Direct   생성된 파서의 기반 클래스: 리더가 중립적인 캐리어로 도착함
+
+@ 0 27 0 0d2b346660749f9c06caccc2f6fdd114
++     entry .parseField   리더를 중립적인 캐리어로 하여 필드의 파서를 호출함(생성된 코드용)
++     entry .absentField   중립적인 캐리어를 통해 필드의 `absent()`를 호출함(생성된 코드용)
++     entry .assemble   채워진 값 버퍼로부터 `ProductReflection`을 통해 곱을 생성함
++     entry .wireKeywords   곱의 필드들의 전송 키워드: `@name`이 이름을 바꾸며, 그 밖에는 카멜에서 케밥으로
++     entry .missing   키워드가 끝내 도착하지 않은 필수 기본 타입에 대해 `Absent`를 발생시키고, 센티널로 계속함
++     entry .scalarFault   쓸 수 있는 아톰이 없는, 존재하는 항목에 대해 `Absent` 또는 `NotScalar`를 발생시킴
++     entry .focusing   필드 하나의 읽기를 `Tel.Focus`로 감싸며, 비활성 기본 `Foci` 아래에서는 컴파일 시 제거됨
++     entry .focusingUnlocated   `focusing`과 같되, 소스에 자신의 항목이 없는 필드를 위한 것
++     entry .keywordIndex   곱의 전송 키워드에 대한 선형 키워드 분기
++     entry .repeats   필드 파서가 출현들을 모으는지(반복 가능한 컬렉션 파서인지) 여부
++     entry .parseElement   리더에서 읽은, 반복 가능한 필드의 요소 하나
++     entry .parseAtomElement   위치 아톰에서 읽은, 반복 가능한 필드의 요소 하나
++     entry .gathered   반복 가능한 필드에서 모은 요소들로 만든 컬렉션
++     entry .positionalTable   스테이징된 파서의 아톰 단계가 쓰는 필드별 프로필, 한 번만 만들어짐
++     entry .positionalAssign   항목 줄 하나에 대해 프로필 테이블 위에서 §20.2 아톰 단계를 실행함
++     entry .positionalCount   위치 슬롯 하나가 받은 아톰의 수
++     entry .positionalText   위치 슬롯에 있는 아톰 하나의 텍스트
++     entry .duplicateFill   `NonRepeatableTooMany`(308)를 발생시킴: 아톰으로 채워지고 자식으로 다시 채워진 필드
++     entry .atomInt   위치 아톰에서 읽은 `Int`, 또는 문제가 된 텍스트를 담은 `NotScalar`
++     entry .atomLong   위치 아톰에서 읽은 `Long`, 또는 `NotScalar`
++     entry .atomBoolean   위치 아톰에서 읽은 `true` 또는 `false`, 또는 `NotScalar`
++     entry .product   파생된 곱 파서의 엔진: 키워드 루프, 위치 사전 처리, 기본값, 포커스
++         필드들의 전송 키워드, 파서, 기본값에 대한 썽크와, 채워진 버퍼 위의 생성자를 받습니다.
++         없는 키는 항목 영역이 소비된 뒤에야 알 수 있으므로, 빠진 필수 필드는 모두
++         `validate[Tel.Focus]` 경계 아래에 누적됩니다.
++   entry .Field   곱 파생이 필드마다 해석하는 타입클래스: 필드가 `Tel.Reader`에서 읽히는 방식
+
+@ 0 35 0 0fff8edc0a1f7c560a5f9e2039d021bb
++   entry .aggregableParsed   `Tel.Parsable`이 있는 타입에 대한 `source.read[T in Tel]`: 트리 없는 직접 파싱
++       암시적 스코프에 있으며, 타입에 `Tel.Parsable`이 있으면 언제나 `Tel.aggregableIn`보다
++       먼저 선택됩니다. 값은 `Tel.Reader`를 통해 바이트에서 곧바로 파싱됩니다. 대조할 위치
++       색인이 없으므로, `parsing.trackPositions`는 대신 각 포커스와 오류가 파서가 진행하는
++       동안 파서로부터 스팬을 얻게 합니다.
++   entry .readableParsed   이미 가진 바이트에 대한 `data.read[T in Tel]`, `Tel.Parsable`을 통함
++       `Data`에 대해 구체적이므로, 내용 전체가 있을 때는 합성된 스트림 파이프라인보다 우선합니다.
++       바이트는 요소 하나짜리 스트림으로 감싸지지 않고 그 자리에서 파싱됩니다.
++   entry .textParsable   `Text` 스칼라의 직접 파싱: 항목의 아톰
++       아톰이 없으면 `Absent`(401)를 발생시키며, 필드의 값은 아톰 텍스트입니다.
++   entry .stringParsable   `String` 스칼라의 직접 파싱
++   entry .intParsable   `Int`의 직접 파싱, 텍스트를 만들지 않고 아톰의 바이트에서 읽음
++       아톰이 없으면 `Absent`를, 파싱할 수 없으면 `NotScalar(text, t"Int")`(402)를 발생시키므로,
++       직접 경로와 트리 경로가 같은 오류를 보고합니다.
++   entry .longParsable   `Long`의 직접 파싱, 아톰의 바이트에서 읽음
++   entry .doubleParsable   `Double`의 직접 파싱, 아톰의 텍스트를 거침
++   entry .booleanParsable   명시적인 `true` 또는 `false` 아톰에서 읽는 `Boolean`의 직접 파싱
++   entry .telParsable   `Tel.telDecodable` 위의 트리 다리를 거쳐 직접 읽는 `Tel`
++   entry .iterableParsable   직접 파싱 가능한 요소의 컬렉션, `Factory`가 있는 모든 `Iterable`에 대해
++       명목적입니다. 요소 타입 자체에 `Tel.Parsable`이 있어야 하므로, 읽기 트리거는 계속
++       옵트인으로 남습니다. 같은 키워드의 출현은 모두 모읍니다.
++   entry .listParsable   직접 파싱 가능한 요소의 `List`
++   entry .setParsable   직접 파싱 가능한 요소의 `Set`
++   entry .seriesParsable   직접 파싱 가능한 요소의 `Sequence`
++   entry .listAggregable   `source.read[List[Tel]]`: 여러 문서로 된 소스의 모든 문서, 즉시 파싱
++       TEL §6.1: 문서는 `##` 줄로 구분됩니다. 리스트를 반환하기 전에 소스 전체를 파싱합니다.
++       `read[Chain[Tel]]`와 `documents` 확장은 지연 파싱합니다.
++   entry .streamAggregable   `source.read[Chain[Tel]]`: 여러 문서로 된 소스의 문서들, 필요할 때 파싱
++       turbulence의 일반 `Chain` aggregable보다 구체적입니다. 그렇지 않으면 그것이 소스 전체를
++       요소 하나로 감쌀 것입니다.
++   entry .loadable   `text.load[Tel]`: `Tel.Metadata`와 함께, 텍스트가 도착하는 대로 파싱한 문서
++       텍스트는 파서 고유의 입력인 UTF-8로 변환되어 도착하는 대로 파싱되며, 결과는 값과 그
++       인터프리터 지시문, 프래그마, 줄 끝, 연속 지점을 짝지은 `Document[Tel]`입니다.
++       `parsing.trackPositions` 아래에서는 불러온 문서가 위치 색인을 유지합니다.
+
+@ 0 1 0 04c6c7d5853dbaba070926f2daf9ae0c
++   entry .Reader   `Tel.Parsable` 인스턴스에 건네지는 TEL 파서의 제한된 테두리
+
+@ 0 9 0 1d5ba987f13efebc17cc33c0d4370825
++         `Tel.Parsable` 인스턴스는 중간 문서 트리 없이 `Tel.Reader`를 통해 입력에서 곧바로 컴파운드
++         항목을 소비합니다. 항목은 키워드 줄과 그 하위 트리입니다. `#keyword(indent)`는 주어진
++         들여쓰기의 다음 항목으로 나아가며(빈 줄, 주석, 태뷸레이션 헤더는 투명하게 소비함), 그다음
++         소비자 `#atom`, `#int`, `#long`, `#boolean`, `#finishLine`, `#lineAtoms`, `#skipEntry`,
++         `#value` 가운데 정확히 하나가 그 항목을 온전히 가져가야 하며, 읽기 장치는 다음 형제 위치에
++         남습니다. 읽기 장치는 자신의 `Tactic[Tel.Error]`를 지니므로, 인스턴스의 `parse` 본문에는
++         오류 어휘가 필요 없습니다. 잘못된 입력은 읽기 호출의 주변 전술을 통해 중단되고, `#fault`와
++         `#absentFault`도 같은 방식으로 올바른 형태의 항목 내용을 거부합니다.
+
+@ 0 51 0 1eff3824b3ff230903682422c00b70b2
++         이것은 자신이 감싸는 파서처럼 배타적이고 상태를 가진 케이퍼빌리티입니다. 한 번의 `parse`
++         호출이 그 호출 동안 소유하며, 그 뒤에는 이것의 어떤 부분도 보관할 수 없습니다. 이것을
++         생성하는 것은 라이브러리의 읽기 경로뿐입니다. 패킹된 키워드 메서드(`#keywordWord`,
++         `#keywordText`)와 `.reveal`이 공개된 것은 스테이징된 파서가 사용자 모듈 안에 생성되기
++         때문이지, 인스턴스가 그것들을 손으로 호출해야 하기 때문이 아닙니다.
++     refer stratiform.Tel
++     entry .KeywordEnd   `-1`: 항목 영역의 끝을 나타내는 `keywordWord` 센티널
++     entry .KeywordOpaque   `-2`: 8바이트로 패킹할 수 없는 키워드를 나타내는 `keywordWord` 센티널
++     entry .reveal   감싸인 파서, 생성된 파서의 인라인된 포워더를 위한 것
++         손으로 쓰기 위한 것이 아닙니다. 스테이징된 파서에 스플라이스된, 캡처가 소거된 리더가
++         테두리에서 파서의 타입을 다시 단언할 수 있도록 존재합니다.
++     entry #keyword   정확히 `indent`에 있는 다음 항목의 키워드, 영역이 끝나면 `Unset`
++         리더는 키워드 바로 뒤에 위치한 채로 남습니다. 영역은 더 얕은 줄, 문서 구분자, 또는
++         입력의 끝에서 끝납니다.
++     entry #keywordWord   리터럴 상수와 비교하기 위해 `Long`으로 패킹한 다음 키워드
++         키워드의 바이트를 최하위부터 패킹한 것입니다(최대 8개의 출력 가능한 ASCII 바이트).
++         영역이 끝나면 `KeywordEnd`이고, 패킹할 수 없는 키워드에 대해서는 `KeywordOpaque`인데,
++         그 키워드도 소비되며 `#keywordText`로 식별됩니다.
++     entry #keywordText   가장 최근에 나아간 키워드, 텍스트로
++     entry #hasSubstance   현재 항목에 소비하지 않고 인라인 아톰이나 자식이 있는지 여부
++         선택적 래퍼가 맨 키워드를 값이 없는 것으로 매핑할 때 쓰는 검사입니다.
++     entry #atom   항목을 소비하고 그 주 아톰의 텍스트를 내줌, 줄에 아톰이 없으면 `Unset`
++         `Tel#primaryAtom`에 대응하며, 기본 타입 파서들이 이것 위에 만들어져 있습니다.
++     entry #int   항목을 소비하고 그 주 아톰을 `Int`로 파싱함, 또는 `Unset`
++         텍스트를 구체화하지 않고 아레나 바이트에서 바로 파싱합니다. `Unset` 뒤에는
++         `#primaryPresent`가 아톰이 있었는지를 알려 주고 `#primaryText`가 오류를 위해 그 텍스트를
++         제공하므로, 직접 경로의 실패는 트리 경로가 보고할 것을 정확히 보고합니다.
++     entry #long   항목을 소비하고 그 주 아톰을 `Long`으로 파싱함, 또는 `Unset`
++     entry #boolean   항목을 소비하고 그 주 아톰을 `Boolean`으로 파싱함, 또는 `Unset`
++     entry #primaryPresent   마지막 수치 또는 불리언 읽기가 아톰을 찾기라도 했는지 여부
++     entry #primaryText   마지막 수치 또는 불리언 읽기가 파싱하지 못한 아톰의 텍스트
++     entry #finishLine   항목 자신의 줄을 소비하고, 그 자식들은 호출하는 쪽에 남겨 둠
++         소스나 리터럴 연속 부분도 포함합니다. 한 단계 더 깊은 중첩 레코드의 필드 루프 앞에 오는
++         단계입니다.
++     entry #lineAtoms   `#finishLine`과 같되, 그 줄의 아톰들을 모든 표현 형태로 반환함
++         파생된 레코드 파서의 위치 사전 처리(§19.2)를 위한 것입니다.
++     entry #skipEntry   항목을 통째로 건너뜀: 알 수 없는 키워드, 또는 반복된 반복 불가능 필드
++     entry #value   `indent`에 있는 항목 하나를 `Tel`로 구체화함, `Tel.Decodable`만 있는 필드 타입을 위한 것
++     entry #entryOrdinal   스팬을 구별하기 위한, 현재 항목의 서수
++         직접 파싱은 트리를 만들지 않으므로, 포커스는 파서가 아직 항목 위에 있는 동안 리더에서
++         스팬을 가져옵니다. 서수는 기록된 범위가 여전히 관심 있는 항목에 속하는지를 알려 줍니다.
++     entry #keywordSpan   현재 항목 키워드의 스팬
++     entry #valueSpan   주어진 서수를 가진 항목의 인라인 아톰 런, 또는 빈 것
++     entry #fault   현재 항목의 내용에 대해 그 값의 위치로 `Tel.Error`를 발생시킴
++         형식이 올바른 항목을 거부하는 리프 인스턴스를 위한 것입니다. 트리 기본 연산과 똑같이
++         누적형 경계 아래에서는 센티널로 계속하며, 위치는 항목의 값, 값이 없으면 그 키워드입니다.
++     entry #absentFault   키워드가 끝내 도착하지 않은 필드에 대해 `Tel.Error`를 발생시킴
++         가리킬 항목이 없으므로, 트리 경로에서 해석할 수 없는 포인터가 그렇듯 오류는 스팬을
++         지니지 않습니다.
+
+@ 0 11 0 1285968c458c53bc12094a975bfc05d2
++ entry .bintel   스키마의 안내에 따라, 문서, 요소, 값을 BinTEL 본문 바이트로 나타냄
++     세 가지 확장이 있습니다. `tel.bintel(schema)`는 문서를 스키마에 대해 타입 할당하고
++     (`Tel.Type.assign`) 그 결과를 인코딩합니다. `element.bintel(schema)`는 이미 타입이 정해진
++     `Tel.Element`를 인코딩합니다. 그리고 `Tel.Encodable`과 `Tels.Schematic`이 있는 값에 대한
++     `value.bintel`은 그 타입에서 파생된 스키마 아래에서 값을 인코딩하는데, BinTEL 본문에는
++     결코 포함되지 않는 내부 이름을 쓰므로, 같은 타입에서 스키마를 파생하는 디코더는 배치에
++     동의합니다. 각각 `Tel.Codec.Bindings`를 받는 오버로드가 있으며, 이는 인코딩이 선언된
++     스칼라를 그 코덱의 바이트로 씁니다. 본문은 TEL §7.1의 문서 루트뿐이며(매직 넘버도
++     시그니처도 없음), `valueHash`가 해시하는 것이 이것입니다. `bintelDocument`와
++     `Bintel.frame`은 이를 스스로 프레이밍하는 문서로 만듭니다. 적합하지 않은 문서에 대해서는
++     `Tel.Error`를, 인코딩 결함에 대해서는 `Bintel.Error`를 발생시킵니다.
+
+@ 0 5 0 1e2a03b734915dc703a359e0477e7405
++       `Tels2` 믹스인은 타입이 스키마를 파생할 때 쓰는 `Tels.Schematic` given(`text`, `int`,
++       `optional`, `list`, `map`, `schematic`, …)과 이들을 스키마로 조립하는 `tels` 메서드를
++       기여합니다. `Tels`가 이들을 상속하므로 컴패니언의 암시적 스코프에 있으며, 파생된
++       스키마에는 `soundness.*` 외의 임포트가 필요 없습니다.
+
+% 0 1 0 16752046cd6f9b15143fdc8405f0bcdd
+
+@ 0 1 0 0c99a83604d70a3e04da14b7c3a1975d
++   entry .Schematic   `Schematic`의 TEL 세분화: 필드 수준 극성과 정의를 갖춘 타입의 스키마
+
+% 1 1 0 19a6396ba4717ba8103bc49487cc92c7
+
+@ 0 11 0 04079b00e04b8f1314130969c5c14c72
++         `Schematic over Tels.Type`은 타입의 스키마를 어떻게 나타낼지를 말합니다. `Tels.Schematic`은
++         TEL이 타입이 아니라 필드에 기록하는 것, 즉 `Optional` 필드가 `Loose`이고 `List` 필드가
++         반복 가능하도록 하는 `#polarity`와 `#repeatable`을 더하고, 타입이 스키마 네임스페이스에
++         기여하는 것, 즉 그 `#identities`, 그것과 그것이 참조하는 타입들이 선언하는 `#definitions`와
++         `#layers`, 그리고 그 타입의 멤버가 선언될 때 쓰는 `#fieldType`(곱 타입이면 그 레코드에 대한
++         참조인데, 스키마는 정의에 이름을 붙이고 구조체를 결코 중첩하지 않기 때문임)을 더합니다.
++         `Tels.tels`는 루트 타입의 인스턴스에서 이것들을 모읍니다. `Tels` 컴패니언의 given들
++         (`Tels.text`, `Tels.optional`, `Tels.list`, `Tels.schematic`, …)이 인스턴스를 제공하며,
++         타입은 파생 방식을 제약하기 위해 `() => Tels.Scalar(Array(t"identifier"))`처럼 인스턴스를
++         손으로 쓸 수도 있습니다.
+
+@ 0 5 0 16285687c939232a1a16c22f1689f517
++         정의의 이름은 컴패니언의 `.Naming`이 붙이며, 타입의 이름이 아니라 `.Identity`를 키로
++         합니다. 타입은 루트에서 닿는 다른 타입이 같은 단순 이름을 공유하지 않는 한 자신의 단순
++         이름을 유지하며, 공유한다면 그 그룹의 각 타입이 서로 구별되는 가장 얕은 깊이까지 바깥
++         타입들로 한정됩니다. 따라서 이름은 스키마가 어떤 타입들에 닿는지에만 의존하며, 닿는
++         순서에는 결코 의존하지 않습니다.
+
+% 0 1 0 003a0b4eefe359ac05a7b900c316ccae
+
+@ 0 4 0 1fbc09165c2e9bf40060b47c4df88b4c
++     entry .Definitions   타입이 기여하는 레코드 정의와 선택형 정의
++       entry #records   레코드 정의들, 곱 자신의 것이 먼저
++       entry #selects   선택형 정의들, 합 자신의 것이 먼저
++     entry .Identity   파생된 정의의 정체성: 타입의 단순 이름과 그 바깥 이름들
+
+% 1 1 0 0ee16c18cbe9c0c60bb045222eaaf046
+
+@ 0 11 0 16e3c735fa734c2803485e5aa943c89d
++           `enclosing`은 타입을 둘러싼 패키지, 객체, 클래스를 가장 안쪽 것부터 나열하며,
++           컴파일러가 생성한 `$` 접미사는 제거됩니다. 이름이 아니라 타입을 키로 삼기 때문에
++           `Phrase.Code`와 `Element.Code`를 구별하면서도, 여러 경로로 닿은 하나의 타입을 같은
++           것으로 알아볼 수 있습니다.
++       entry #name   타입의 단순 이름
++       entry #enclosing   바깥 스코프들의 이름, 가장 안쪽 것이 먼저
++       entry #qualified   가장 안쪽의 `depth - 1`개 바깥 이름으로 한정한 이름
++           각 바깥 이름은 그 ASCII 문자와 숫자를 첫 글자를 대문자로 바꿔 `TypeName`의 일부로
++           보탭니다. 깊이 2에서 `Phrase.Code`는 `PhraseCode`, 깊이 3에서는 `PkgPhraseCode`입니다.
++           익명 스코프는 아무것도 보태지 않습니다.
++     entry .Naming   스키마가 닿는 모든 정체성이 주어졌을 때, 그 정의들의 이름을 붙이는 방식
+
+% 1 1 0 13034f4b918646101ee9234320e044ac
+
+@ 0 41 0 113c8b484508433b00edd3122e4e69ae
++           `Naming(identities)`로 만듭니다. 단순 이름이 충돌하는 타입들을 묶고, 각 그룹을 이름이
++           달라지거나 더 이상 바뀌지 않을 때까지 깊이를 늘려 가며 한정합니다
++           (`Identity#qualified`). 그래도 겹치는 이름은 `#ambiguous`이며, `Tels.tels`는 두 타입을
++           조용히 하나의 정의로 합치는 대신 그 스키마를 거부합니다(E210).
++       entry .simple   모든 타입을 단순 이름으로
++       entry .apply   정체성 목록의 이름 붙이기, 충돌하는 그룹만 한정함
++       entry #apply   정체성으로 찾은 정의의 이름
++       entry #ambiguous   한정한 뒤에도 서로 다른 두 타입이 여전히 공유하는 이름들
++     entry .schemaOf   이름 붙이기 아래에서 멤버의 스키마. `Tels.Schematic`일 수도 아닐 수도 있는 `Schematic`에서
++         일반 `Schematic`에는 넘겨줄 이름 붙이기가 없으므로 그 `schema()`를 그대로 씁니다.
++     entry .fieldTypeOf   이름 붙이기 아래에서 멤버가 선언되는 타입
++     entry .identitiesOf   멤버의 스키매틱이 기여하는 정체성들. 일반 `Schematic`이면 없음
++     entry .definitionsOf   멤버의 스키매틱이 기여하는 정의들. 일반 `Schematic`이면 없음
++     entry .layersOf   멤버의 스키매틱이 기여하는 계층들. 일반 `Schematic`이면 없음
++     entry .merge   여러 필드나 중첩된 레코드가 기여한 같은 이름의 계층들을 하나로 합침
++         처음 나타난 순서대로입니다. 오버레이 멤버와 검증기, 레코드와 스칼라는 이어 붙이며, 같은
++         이름의 선택형은 여러 멤버를 거쳐 닿은 합이 그 제외 항목을 각각 한 번씩만 기여하도록
++         결합합니다.
++     entry .distinct   각 이름의 첫 번째 정의
++     entry #Transport   스키마 표현: `Tels.Type`
++     entry #polarity   이 타입 필드의 필수 축 극성. 재정의하지 않으면 `Implicit`
++         `Optional[T]`와 컬렉션에서는 `Loose`입니다. 기본값이 `Tight`가 아니라 `Implicit`이므로,
++         파생된 스키마는 `required` 플래그 없이 작성자가 썼을 스키마와 같은 해시를 갖습니다.
++     entry #repeatable   이 타입 필드의 반복 가능 축 극성. 컬렉션이면 `Loose`
++     entry #schema   `Naming`이 정의에 이름을 붙인, 타입의 스키마
++         인자 없는 `schema()`는 충돌이 없는 스키마가 하듯이 각 정의를 단순 이름으로 부르며,
++         `schema(naming)`은 `Tels.tels`가 호출하는 것입니다.
++     entry #fieldType   이 타입의 멤버가 선언되는 타입
++         스칼라나 플래그에서는 스키마 자체, 곱에서는 등록된 레코드에 대한 `Tels.Reference`, 합에서는
++         `<Sum>Value` 래퍼 레코드에 대한 참조입니다.
++     entry #selectDefinitions   합이 기여하는 선택형 정의들. 스칼라와 곱에서는 비어 있음
++     entry #identities   이 타입과 그것이 참조하는 타입들이 기여하는 모든 정의 정체성
++         `seen`은 재귀 타입을 거치는 재귀를 끊습니다. `Tels.tels`가 이것들 모두의 이름을 함께
++         붙이므로, 단순 이름을 공유하는 두 타입은 어느 것이든 만들어지기 전에 구별됩니다.
++     entry #definitions   이름 붙이기 아래에서, 이 타입과 그것이 참조하는 타입들이 기여하는 모든 정의
++     entry #layers   곱의 `@assign` 필드들이 이루는 계층들, 중첩된 레코드가 기여하는 방식으로
++         각 계층은 자신이 묶는 필드들로 레코드를 세분화합니다. 합은 그 `@retract` 케이스들이
++         명시하는 계층들을 기여하며, 각각은 그 케이스들을 제외한, 합의 이름을 가진 선택형입니다.
++     entry #rootLayers   루트 문서가 기여하는 방식의 같은 계층들: 오버레이 안의 자기 필드들
+
+@ 0 1 0 09e1c168599a695c0b7c4c1f32220139
++   entry .Derivation   `Tels.schematic` 뒤의 `Derivable`: 곱 타입은 레코드로, 합 타입은 선택형으로
+
+% 1 1 0 040c4357da7b2bda1734f4dbaeb09804
+
+% 2 1 0 003f2c77ca78957e134f75b4aaae7daf
+
+@ 0 10 0 1916a67ed183d4ce0a7fac4a8c2d6a19
++         직접 사용하지 않습니다. `Tels.schematic`이 위임하는 파생의 본거지입니다. `conjunction`은 곱
++         타입을 `Tels.Schematic`으로 파생하는데, 그 `schema()`는 계층에 속하지 않은 필드들의 구조체이고,
++         `fieldType`은 그 레코드에 대한 참조이며, `@assign` 애너테이션이 붙은 필드들은 계층을
++         이룹니다. `disjunction`은 합 타입을 그 케이스들의 이름 붙은 선택형으로 파생하며,
++         `@retract` 애너테이션은 케이스를 제외하는 계층을 이루고, 멤버 위치에서 쓰기 위한
++         `<Sum>Value` 래퍼 레코드가 만들어집니다. 필드 키워드는 레이블의 케밥 케이스이거나 그
++         `@name`입니다. 멤버는 지연되어 만들어지므로, 재귀 타입이 자기 인스턴스를 소환할 수 있습니다.
++     entry .conjunction   곱 타입의 `Tels.Schematic`을 파생함
++     entry .disjunction   합 타입의 `Tels.Schematic`을 파생함
+
+@ 0 46 0 0c3a3303e5ed8f5412d85c5965d0b7bd
++       given들이 `Tels.Type`의 암시적 스코프에 있도록 `Tels` 컴패니언에 섞여 들어가며, 직접
++       사용하지 않습니다. `Tels`가 그 멤버들을 상속하며, 이는 `Tels.tels` 등으로 접근합니다.
++       given `encoded`, `text`, `string`, `int`, `long`, `double`, `boolean`, `optional`,
++       `list`, `set`, `sequence`, `map`, `schematic`과 메서드 `tels`입니다.
++   entry #encoded   BinTEL 인코딩이 선언된 타입의 스키마를 파생함
++       `Tel.Encoded[name]`으로 표시된 타입은 `encoding`이 `name`인 스칼라로 파생되므로, AST
++       경로와 스테이징된 BinTEL 경로는 구성상 그 전송 형식에 대해 합의합니다. `Tels` 컴패니언을
++       통해 암시적 스코프에 있습니다.
++   entry #text   `Text`는 제약 없는 스칼라로 파생됨
++   entry #string   `String`은 제약 없는 스칼라로 파생됨
++   entry #int   `Int`는 제약 없는 스칼라로 파생됨
++   entry #long   `Long`은 제약 없는 스칼라로 파생됨
++   entry #double   `Double`은 제약 없는 스칼라로 파생됨
++   entry #boolean   `Boolean`은 `true`나 `false`를 담는 제약 없는 스칼라로 파생됨
++       `Boolean` 필드는 `Flag`가 아니라 스칼라입니다. 문서에는 `active true`라고 쓰며, 맨
++       키워드는 값이 아닙니다.
++   entry #optional   `Optional[T]` 필드는 필수 극성이 `Loose`인 `T`의 스키마로 파생됨
++       필드는 `optional`로 쓰이며, 그 정의, 계층, 정체성은 `T`의 것입니다.
++   entry #list   `List[T]` 필드는 `T`의 스키마로 된 반복 가능한 선택적 필드로 파생됨
++       TEL은 필드를 컬렉션으로 감싸지 않고 반복합니다. `item 1`, `item 2`, `item 3`은
++       `optional repeatable`로 선언된 `item` 멤버 하나의 세 출현입니다.
++   entry #set   `Set[T]` 필드는 `T`의 스키마로 된 반복 가능한 선택적 필드로 파생됨
++   entry #sequence   `Sequence[T]` 필드는 `T`의 스키마로 된 반복 가능한 선택적 필드로 파생됨
++   entry #map   `Map[K, V]` 필드는 `key`와 `value`로 된 반복 가능한 `entries`로 파생됨
++       `entries` 구조체는 인라인이므로(참조할 자체 레코드가 없음), `Map` 필드가 있는 스키마는
++       문서에 타입을 할당할 수는 있지만 `Tels.Renderer`로 렌더링하거나(`InlineStruct`) 해시하거나
++       시그니처를 만들 수 없습니다.
++   entry #schematic   `Tels.Derivation`을 통해 임의의 곱 타입이나 합 타입의 스키마를 파생함
++       case 클래스는 필드들의 레코드로 파생되며, 각 키워드는 필드 이름의 케밥 케이스(또는 그
++       `@name`)이고, `Optional`과 컬렉션 필드는 `#optional`과 `#list`가 말하는 대로 느슨해지며,
++       `@assign(layer)` 필드는 계층으로 묶입니다. enum이나 봉인된 트레이트는 그 케이스들의
++       선택형으로 파생되며, `@retract(layer)` 케이스는 이름 붙은 계층에서 제외됩니다. 필드는
++       선택형을 직접 참조할 수 없으므로(E217), 멤버 위치에서 합 타입에는 그 `select` 하나를 담은
++       `<Sum>Value`라는 이름의 레코드를 통해 닿습니다.
++   entry #tels   타입의 스키마를 조립함: `Tels.tels[T](name)`
++       타입과 그것이 참조하는 타입들이 기여하는 모든 정의의 정체성을 모으고, 이름을 붙이며(루트에서
++       닿는 다른 타입이 같은 단순 이름을 공유하지 않는 한 타입은 단순 이름을 유지하고, 공유하면 각각
++       바깥 타입들로 한정되어 `Phrase.Code`와 `Element.Code`가 `PhraseCode`와 `ElementCode`가
++       되며, 서로 달라질 때까지 깊어짐), 각 레코드와 선택형을 한 번씩 등록하고, `@assign`과
++       `@retract` 계층을 이루며, `Tels.Validation`의 기반 검사를 실행합니다. `Tel.Error`를
++       일으킵니다. 두 타입을 한정으로 구별할 수 없을 때는 `DuplicateDefinition`(E210)이고, 그 밖에는
++       기반 검사가 찾아낸 것입니다. 루트 타입 자신의 레코드는 어떤 멤버가 그것을 참조할 때만
++       등록되며, 이는 재귀적인 경우입니다.
+
+@ 0 13 0 1790692dbe54be271a80f7088423f486
++       `decode(data, schema, codecs, checkCanonical = false)`는 인코딩된 스칼라의 바이트를
++       `Tel.Codec.Bindings`를 통해 읽습니다. 이름이 해석되지 않거나 바인딩이 설정되지 않았으면
++       `CodecUnresolved`(B13), 코덱이 바이트를 거부하면 `CodecDecodeFailed`(B14), 그리고
++       `checkCanonical`이 있을 때 디코딩된 텍스트를 다시 인코딩해도 그 바이트가 재현되지 않으면
++       `CodecNoncanonical`(B15)입니다.
++   entry .read   BinTEL 본문 바이트를 곧바로 타입 있는 값으로, 타입에서 스키마를 파생함
++       `Bintel.read[Person](bytes)`는 `person.bintel`의 역입니다. `Tels.tels[Person](t"root")`로
++       스키마를 파생하고, 그 아래에서 본문을 디코딩하고, 트리를 `Tel`로 제시한 뒤, 타입의
++       `Tel.Decodable`로 디코딩합니다. 타입에는 `Tels.Schematic`이 필요하고(모든 case 클래스와 봉인된
++       합 타입이 이를 파생함), 호출에는 바이트를 위한 `Tactic[Bintel.Error]`와 값을 위한
++       `Tactic[Tel.Error]`가 필요하며, 값의 오류는 평소의 `Foci`를 통해 누적됩니다.
++       `Tel.Codec.Bindings`와 `checkCanonical`을 받는 오버로드는 `.decode`처럼 인코딩된 스칼라를
++       바인딩을 통해 읽습니다.
 
 @ 0 72 0 1114d90cfe4ad48907931e57797846a9
 +       이미지는 항상 합성된 스키마를 그 시그니처와 함께 지니며, 봉인된 이미지는 문서의 값 해시를
@@ -79,3 +491,48 @@ jiku 2 language
 +     entry #garbage   커밋된 길이 아래에서 아무것도 쓰지 않는, 다시 묶기로 회수되는 바이트 수
 +     entry #reserve   쓰기용으로 열린 이미지를 그만큼의 예비 바이트를 갖도록 확장함
 +   entry .Row   제자리에서 읽는 레코드 하나: `text`, `data`, `texts`, `flag`, `count`, `record`, `/`, `has`, `holds`, `as`
+
+@ 0 19 0 16e786cd823143c9073ebd78414a0496
++       직접 사용하기 위한 것이 아닙니다. 이 객체는 매크로들이 안정적인 거처를 갖도록 존재합니다.
++       (`Tel`의 컴패니언인 `object Tel`은 같은 소스 파일에 선언되며 `Tel` 아래에 문서화되어
++       있습니다.)
++   entry .identityOf   `Tels.Schematic.Identity` 뒤의 매크로: 타입의 단순 이름과 그 바깥 스코프들, 가장 안쪽 것이 먼저
++       파생된 스키마에서 단순 이름이 같은 두 타입을 구별하고, 두 번 닿은 타입을 같은 것으로
++       알아보는 방법입니다.
++   entry .assignments   곱의 `@assign(layer)` 애너테이션을 `(field, layer)` 쌍으로 읽음
++       계층은 `object name extends Tel.Layer("name")`으로 선언된 싱글턴 객체로 명시해야 하며,
++       그 밖의 것은 인자 위치에서 컴파일 오류가 됩니다.
++   entry .retractions   합의 `@retract(layer)` 애너테이션을 `(case, layer)` 쌍으로 읽음
++   entry .telp   `telp"…"` 뒤의 매크로: 리터럴을 `Telp.parse`로 파싱하고 잘못된 구성 요소를 캐럿으로 가리킴
++   entry .interpolator   `tel"…"` 뒤의 매크로: 정적 부분을 컴파일 타임에 파싱하고 구멍을 스플라이스함
++       치환은 컴파운드의 아톰 위치에서 지원됩니다(`tel"name $percy"`). 파싱 실패의 스팬은
++       리터럴 안으로 다시 매핑됩니다.
++   entry .extractor   `tel"…"` 패턴 뒤의 매크로: 구멍을 캡처 위치로 삼는 컴파일 타임 패턴
++   entry .matchDocument   추출자가 스플라이스하는 런타임 매처: 입력이 일치하면 문서 순서대로의 캡처들
++   entry .stagedParsable   `Tel.Parsable.staged` 뒤의 매크로: case 클래스를 위한 단형 파서
++       매개변수 목록이 하나뿐인 최상위 또는 객체 안에 중첩된 case 클래스가 필요합니다. `@name`
++       애너테이션이 이름을 바꿀 수 없을 때 키워드는 패킹된 워드 비교로 컴파일됩니다.
+
+@ 0 5 0 07b67c1f19a302ea10c02cd463a8e8b1
++       `Inlinable.parsable[T]`는 case 클래스나 봉인된 합 타입에 대한 단형 `T is Tel.Parsable`을
++       컴파일 타임에 생성합니다. `Tel.Parsable.staged`와 비슷하지만 `Inlinable` 인스턴스를 통해
++       합성됩니다. 중첩된 레코드, 컬렉션 수집, 사용자 정의 리프 파서가 모두 `Tel.Reader`에 대한
++       평탄한 파서 하나로 인라인되며, 런타임 분기도, 인스턴스 배열도, 합성된 파서 사이의 어댑터
++       도약도 없습니다.
+
+% 1 1 0 19cf9f398a9ab4a3151c43ae45f60d43
+
+@ 0 13 0 1352e733004bb1ec1cad2a2a0b7048e8
++   entry .apply   `inbound`와 `outbound` 메시지 타입을 위해 `Duplex`를 프레이밍함
++       `Framed[Reply, Request](duplex)`는 `Tels.tels`로 두 스키마를 파생하므로, 두 타입 모두
++       `Tels.Schematic`이 필요하고, `inbound`는 `Tel.Decodable`이, `outbound`는 `Tel.Encodable`이
++       필요합니다. 들어오는 이터레이터는 연결이 프레이밍될 때가 아니라 처음 당길 때 열리므로,
++       프레이밍은 아직 아무것도 보내지 않은 피어 때문에 블록되지 않습니다.
++   entry #send   메시지를 BinTEL로 인코딩해 길이 접두 프레임 하나로 보냄
++       쓰기는 뮤텍스로 직렬화됩니다. 두 메시지의 프레임이 전송 중에 뒤섞이면 읽을 수 없게
++       되며, `Duplex.send`는 그것을 호출자에게 맡기기 때문입니다.
++   entry #messages   들어오는 메시지들, 한 번 열고 그 뒤로는 그것을 돌려주는 이터레이터 하나로
++       `Duplex` 계약은 단일 리더이므로, 매 호출마다 같은 이터레이터가 반환됩니다. 그것을
++       당기면 각 프레임을 들어오는 스키마로 디코딩합니다. 아무것도 읽기 전에 보낸 메시지는
++       순서대로 도착하며, 피어가 닫으면 이터레이터가 끝납니다.
++   entry #close   내부 듀플렉스를 닫음

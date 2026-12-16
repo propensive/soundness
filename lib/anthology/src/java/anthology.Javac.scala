@@ -83,10 +83,10 @@ case class Javac(options: List[Javac.Option]):
       def report(diagnostic: jt.Diagnostic[? <: jt.JavaFileObject] | Null): Unit =
         if diagnostic != null then
           val importance = diagnostic.getKind match
-            case jt.Diagnostic.Kind.ERROR             => Importance.Error
-            case jt.Diagnostic.Kind.WARNING           => Importance.Warning
-            case jt.Diagnostic.Kind.MANDATORY_WARNING => Importance.Warning
-            case _                                    => Importance.Info
+            case jt.Diagnostic.Kind.ERROR             => Compiler.Importance.Error
+            case jt.Diagnostic.Kind.WARNING           => Compiler.Importance.Warning
+            case jt.Diagnostic.Kind.MANDATORY_WARNING => Compiler.Importance.Warning
+            case _                                    => Compiler.Importance.Info
 
           val span: Optional[Span] =
             if diagnostic.getPosition == jt.Diagnostic.NOPOS then Unset else

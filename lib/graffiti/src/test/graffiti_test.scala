@@ -64,8 +64,9 @@ class WideVerso extends Archetype, VersoPanel:
 // A fuller page: the regions (hero, masthead, mainstay, colophon) plus a head full of metadata.
 class FullPage(title: Text)
 extends Archetype, Mainstay, Masthead, Colophon, Hero(t"Big Headline"), Headline(title),
-    StandardMetadata(t"A demo page"), Author(t"Jon Pretty"), Keywords(t"scala", t"html"),
-    Favicon(t"/icon.png"), Canonical(t"https://example.com/"):
+    Archetype.StandardMetadata(t"A demo page"), Archetype.Author(t"Jon Pretty"),
+    Archetype.Keywords(t"scala", t"html"), Archetype.Favicon(t"/icon.png"),
+    Archetype.Canonical(t"https://example.com/"):
   def content: Html of (? <: Flow) = P("Main body")
   override def masthead: Html of (? <: Flow) = P("Site name")
   override def colophon: Html of (? <: Flow) = P("Copyright")
@@ -76,7 +77,7 @@ class LinkedPage extends Archetype, VersoPanel:
   override def stylesheetUrl: Optional[Text] = t"/site.css"
 
 // A page carrying only the aggregated standard metadata.
-class MetaPage extends Archetype, StandardMetadata(t"Just a description"):
+class MetaPage extends Archetype, Archetype.StandardMetadata(t"Just a description"):
   def content: Html of (? <: Flow) = P("x")
 
 // Two features that each introduce a `sidebar` slot of their own — a genuinely incompatible pair:

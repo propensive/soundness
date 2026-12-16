@@ -40,6 +40,10 @@ object Drive:
   def apply(letter: Char): Drive = new Drive(letter)
   def unapply(drive: Drive): Some[Char] = Some(drive.letter)
 
+  // The two commonest drives, so that `Drive.C / "Windows"` reads as a Windows path.
+  final val C: Drive = Drive('C')
+  final val D: Drive = Drive('D')
+
   given submissible: Drive is Submissible on Windows = _ => ()
 
 class Drive(val letter: Char) extends Root(t"$letter:\\"):

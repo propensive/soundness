@@ -32,15 +32,49 @@
                                                                                                   */
 package caduceus
 
+import scala.caps
+
 import anticipation.*
+import beneficence.*
 import denominative.*
+import fulminate.*
+import gesticulate.*
+import prepositional.*
 import proscenium.dysasymptotics.linearSize
 import rudiments.:+
-import gesticulate.*
 import turbulence.*
+import urticose.*
 import vacuous.*
 
 object Email:
+  object Courier:
+    // CourierError → Courier.Error
+    case class Error(from: EmailAddress, to: EmailAddress, subject: Text)(using Diagnostics)
+    extends fulminate.Error(107, 1, 0)
+      ( m"unable to send email from $from to $to with subject $subject" )
+
+  // A `Courier` is a capability: its instances are constructed from other capabilities (an HTTP
+  // client, a `Tactic`, logging) which they retain — a given that takes capabilities as parameters
+  // produces a capability (Jon, 2026-07-06; see rep/DECISIONS.md).
+  trait Courier extends Resultant, Findable, caps.ExclusiveCapability:
+    def send(message: Document[Email]): Result
+
+  object Envelope:
+    def many[entity: Distinct from List[Any]](value: entity | List[entity]): List[entity] =
+      value match
+        case many: List[`entity`] @unchecked => many
+        case one: (`entity` @unchecked)      => List(one)
+
+  case class Envelope
+    ( from:    EmailAddress,
+      to:      List[EmailAddress],
+      cc:      List[EmailAddress],
+      bcc:     List[EmailAddress],
+      replyTo: List[EmailAddress],
+      subject: Text )
+
+  case class Sender(email: EmailAddress)
+
   def apply[sendable: Sendable](value: sendable): Email = sendable.email(value)
 
   object Body:
@@ -79,7 +113,7 @@ object Email:
 
 case class Email(headers: Map[Text, Text], message: Email.Message) extends Documentary:
   type Self = Email
-  type Metadata = Envelope
+  type Metadata = Email.Envelope
 
   def html: Optional[Text] = message.content.body.html
   def text: Optional[Text] = message.content.body.text

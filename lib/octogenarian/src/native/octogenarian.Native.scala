@@ -353,7 +353,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
 
   def reflog(gitDir: Path on Local, ref: Optional[Text])
     ( using Tactic[Git.Error] )
-  :   List[ReflogEntry] =
+  :   List[Git.Reflog.Entry] =
 
     io(Refstore.reflog(gitDir, commonDir(gitDir), ref.or(t"HEAD")))
 
@@ -469,7 +469,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
   def writeTree(gitDir: Path on Local, worktree: Path on Local)(using Tactic[Git.Error]): Git.Hash =
     io(Workspace.writeTree(gitDir, objects(gitDir)))
 
-  def readTree(gitDir: Path on Local, worktree: Path on Local, mode: ResetMode)
+  def readTree(gitDir: Path on Local, worktree: Path on Local, mode: Git.Reset.Mode)
     ( using Tactic[Git.Error] )
   :   Unit =
 
@@ -546,7 +546,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
     ( gitDir: Path on Local,
       worktree: Path on Local,
       revision: Text,
-      ff: FastForward,
+      ff: Git.FastForward,
       message: Optional[Text],
       sign: Boolean )
     ( using Tactic[Git.Error] )
@@ -603,7 +603,7 @@ class Native(transports: List[Transport] = Nil) extends Git.Backend:
     io(Sequencer.stash(context(gitDir, worktree), message, includeUntracked, keepIndex))
 
   def stashes(gitDir: Path on Local)(using Tactic[Git.Error]): List[Git.Stash.Entry] = io:
-    def recur(remaining: List[ReflogEntry], index: Int, acc: List[Git.Stash.Entry])
+    def recur(remaining: List[Git.Reflog.Entry], index: Int, acc: List[Git.Stash.Entry])
     :   List[Git.Stash.Entry] =
 
       remaining match

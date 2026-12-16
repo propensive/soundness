@@ -1,0 +1,6 @@
+jiku 2 language
+
+@ 0 3 0 1857fdd4ea1b9dd30344905f14a0ccfe
++ `Parse.Error` genel bir biçim ayrıştırma hatasıdır. Ayrıştırılan
++ `Parse.Format`'ı, ayrıştırıcının bulunduğu `Position`'ı ve biçime özgü
++ ayrıştırıcının bildirdiği `Issue`'yu taşır.

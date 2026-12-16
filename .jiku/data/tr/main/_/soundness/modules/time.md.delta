@@ -1,0 +1,42 @@
+jiku 2 language
+
+@ 0 17 0 17bf6cd0daeafb500049806fed62313a
++ column  Alan
++ column  Tür
++ column  Varsayılan
++ column  Verdiği
++ row  `start`  nokta türü  yok  gerçekleşmelerin alanlarını varsayılan olarak aldığı ilk nokta
++ row  `frequency`  `Rrule.Frequency`  yok  `Secondly`, `Minutely`, `Hourly`, `Daily`, `Weekly`, `Monthly` ya da `Yearly`
++ row  `interval`  `Int`  `1`  her adımın sıklığın kaç dönemini kapsadığı
++ row  `count`  `Optional[Int]`  `Unset`  kaç gerçekleşme olduğu
++ row  `until`  `Optional` nokta  `Unset`  gerçekleşmelerin bittiği nokta
++ row  `byMonth`  `List[Month]`  `Nil`  seçilen aylar
++ row  `byMonthDay`  `List[Int]`  `Nil`  ayın seçilen günleri
++ row  `byDay`  `List[WeekdayOrdinal]`  `Nil`  isteğe bağlı olarak sıra numarasıyla, seçilen hafta günleri
++ row  `byYearDay`  `List[Int]`  `Nil`  yılın seçilen günleri
++ row  `byWeekNo`  `List[Int]`  `Nil`  yılın seçilen haftaları
++ row  `byHour`, `byMinute`, `bySecond`  `List[Int]`  `Nil`  seçilen saatler, dakikalar ve saniyeler
++ row  `bySetPos`  `List[Int]`  `Nil`  her dönemin açılımı içindeki konumlar
++ row  `weekStart`  `Weekday`  `Mon`  haftanın ilk günü
+
+% 0 1 0 11602445c6d9f26d13e85bfb67d5d822
+
+% 0 2 0 048f64f1a553fd011789ec5987177d2c
+
+% 0 1 0 0ac1e04f073776b60f027ce89eb43e53
+
+% 0 1 0 1c04ba4b729a15981a22f6c4a879b6f2
+
+% 0 1 0 18430c9fa82740740522d43d155554d9
+
+% 0 1 0 04b0f130cfc6ee620b0db1a4d45b5b15
+
+% 0 1 0 152e5e5dab655d310dcbca56c2423ad4
+
+% 0 1 0 0e5613b28ee3877b150dfd080de781d7
+
+% 0 1 0 165b8aae43bea5c11381a1aaf2de0aad
+
+% 0 1 0 144d251fd7e65bc702143bb8961baa9c
+
+% 0 1 0 073c06c79e0fd6710215864f99656440

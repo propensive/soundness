@@ -1,0 +1,9 @@
+jiku 2 language
+
+@ 0 5 0 130d0a45c558aac41f7794496e005583
++           `accept` es verdadero cuando un trap respondió `Signal.Response.Accept`; falso (un trap
++           que la rechazó o la aplazó, ningún trap, o un trap demasiado lento en responder)
++           permite al lanzador recurrir al comportamiento predeterminado del sistema operativo
++           para la señal.
++       entry #accept   si la invocación aceptó la señal
++     entry .Mode   pide al lanzador que ponga el terminal del cliente en modo canónico o crudo

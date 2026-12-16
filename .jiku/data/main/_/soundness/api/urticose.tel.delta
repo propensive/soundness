@@ -1,10 +1,99 @@
 jiku 2 release
 
+@ 0 1 0 0d083d63cac4d0f505b64e25c195a899
++     - `urticose.core` — `Hostname`, `DnsLabel`, `Ipv4`, `Ipv6`, `Ipv4.Subnet`, `Ipv6.Subnet`,
+
 @ 0 1 0 1719e4cfb25b132e0f7086b523645bf0
 +   entry .quotable   writes a hostname out as a term, for macros which build one
+
+@ 0 1 0 092a4e9f8c2f2a8a0956378135334108
++       integer, `subnet(size)` makes the `Ipv4.Subnet` of a prefix length (masking the host
+
+@ 0 1 0 036fbcdd1fc3de900fe78555ee143dcf
++   refer urticose.Ipv4.Subnet
+
+@ 2 0 0 0dd4d2ff317e04ef06c3a65c162eaad3
++   entry .Subnet   an IPv4 network: an address and a prefix length, as `192.168.0.0/24`
++     detail
++         Made with `address.subnet(size)` on an `Ipv4`, written `subnet"192.168.0.0/24"` or
++         decoded from text with `as[Ipv4.Subnet]`. The host bits below the prefix are masked
++         away on construction, so a subnet written carelessly is corrected rather than
++         misinterpreted: `subnet"255.123.143.0/12"` shows as `255.112.0.0/12`.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
++         t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
++         t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
++         ```
++
++         Its fields and its companion's members are declared in `internal.Ipv4.Subnet`, from which
++         it is exported, and documented there.
++     refer urticose.Ipv4
++     refer urticose.subnet
++
+
+@ 0 1 0 0cb3d308c361a9ef0995f446725f29da
++       The `subnet(size)` extension makes the `Ipv6.Subnet` of a prefix length, and `bytes` the
+
+@ 0 1 0 0f6557a52016eece0179d63a6b1cc554
++   refer urticose.Ipv6.Subnet
+
+@ 2 0 0 15d503a0996c87ec168e6e58b4056016
++   entry .Subnet   an IPv6 network: an address and a prefix length, as `2001:db8::/32`
++     detail
++         Made with `address.subnet(size)` on an `Ipv6`, written `subnet"2001:db8::/32"` or
++         decoded from text with `as[Ipv6.Subnet]`. The host bits below the prefix are masked away
++         on construction.
++
++         ```scala
++         import soundness.*
++         import strategies.throwUnsafely
++
++         subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
++         t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
++         ```
++
++         Its fields and its companion's members are declared in `internal.Ipv6.Subnet`, from which
++         it is exported, and documented there.
++     refer urticose.Ipv6
++     refer urticose.subnet
++
+
+@ 0 1 0 19e2031b5eda468d1e5342b164522d5f
++         `as[Ipv6]`, `as[Ipv4.Subnet]` and `as[Ipv6.Subnet]`, by the `Data` decoders, and as a
+
+@ 0 40 0 1c8a5b4947be37f70848beac27a890fe
+
+@ 0 1 0 0431945055807e650ece508c9bafc218
++     `subnet"192.168.0.0/24"` is an `Ipv4.Subnet` and `subnet"2001:db8::/32"` an `Ipv6.Subnet`:
 
 @ 0 1 0 0704cd40ff2aa7fc1874a3cc7c7a242b
 +     entry .quotable   writes a name out as a term, for macros which build one
 
+@ 0 2 0 0bda75d8fdedab631a67f2c8c325d031
++       `DnsLabel` and `Port` (in `Opaques`), the case classes `Ipv6`, `Ipv4.Subnet` and
++       `Ipv6.Subnet`, and their extension methods have a stable home where the opaque types'
+
+@ 0 1 0 1e50fd7878576f6f17ee0327f1875bb2
++     entry .subnet   `ipv4.subnet(size)`: the `Ipv4.Subnet` of a prefix length, host bits masked
+
+@ 0 1 0 0210956e337efea60b4466d8ad9e15bd
++   entry .Ipv4.Subnet   an IPv4 subnet; see `urticose.Ipv4.Subnet`
+
+@ 0 1 0 044a134c8ccc3fcd0d726ecb5bc00ed7
++         The case class `Ipv4.Subnet` and its companion, exported to the `urticose` package.
+
 @ 0 1 0 1712e071621ab8c40eed3f66a1151e32
 +     entry .quotable   writes an address out as a term, for macros which build one
+
+@ 0 1 0 0253c0bea51c04f8095b6d93fc6dbb10
++   entry .Ipv6.Subnet   an IPv6 subnet; see `urticose.Ipv6.Subnet`
+
+@ 0 1 0 0e233f66984888981e6900103eea3285
++         The case class `Ipv6.Subnet` and its companion, exported to the `urticose` package.
+
+@ 0 1 0 13d69e205aeb645014547bb2809c059a
++   entry .subnet   `ipv6.subnet(size)`: the `Ipv6.Subnet` of a prefix length; and the macro behind `subnet"…"`

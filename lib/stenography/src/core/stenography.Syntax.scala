@@ -35,7 +35,12 @@ package stenography
 private def sciList[element](elements: element*): scala.collection.immutable.List[element] =
   scala.collection.immutable.List(elements*)
 
+import java.util.IdentityHashMap
+
+import scala.collection.immutable as sci
+import scala.collection.mutable as scm
 import scala.quoted.*
+import scala.util.control.NonFatal
 
 import anticipation.*
 import denominative.*
@@ -64,6 +69,247 @@ private def joined
   builder().s
 
 object Syntax:
+  object Designator:
+    // Every designator is interned: the constructors of its cases are private, and `top`, `term`
+    // and `member` (and so `apply`, `child`, `companionObject` and `companionType`) are the only
+    // ways to one. So two designators which are the same name are the same instance, and each
+    // is told apart by the serial number it was given when it was first made. Rendering a name
+    // looks designators up in the sets of an `Imports` many times over, and comparing nested
+    // designators structurally was prominent in the cost of explaining a missing given (#2318).
+    //
+    // A designator is found by what it is made of: which case it is, its parent's number and
+    // its name. The table holds each weakly, so it keeps no designator alive, and forgets the
+    // key of one which has been collected. A number is never used twice, and is not the same
+    // from one run to the next.
+    given discernible: Designator is Discernible = Discernible.by[Designator](_.id)
+
+    private case class Key(form: Int, parent: Long, name: Text)
+
+    private final class Entry
+      ( designator: Designator, val key: Key, queue: java.lang.ref.ReferenceQueue[Designator] )
+    extends java.lang.ref.WeakReference[Designator](designator, queue)
+
+    private val interned: java.util.HashMap[Key, Entry] = java.util.HashMap()
+    private val collected: java.lang.ref.ReferenceQueue[Designator] = java.lang.ref.ReferenceQueue()
+
+    private val serial: java.util.concurrent.atomic.AtomicLong =
+      java.util.concurrent.atomic.AtomicLong()
+
+    private val mutex: Mutex = Mutex()
+
+    private[stenography] def next(): Long = serial.incrementAndGet()
+
+    private def intern(form: Int, parent: Long, name: Text)(make: => Designator)
+    :   Designator =
+
+      mutex:
+        var stale = collected.poll()
+
+        // Terminated by the queue's own state.
+        while stale != null do
+          val entry = Universal.cast[Entry](stale)
+          interned.remove(entry.key, entry)
+          stale = collected.poll()
+
+        val key = Key(form, parent, name)
+        val existing = interned.get(key)
+        val instance = if existing == null then null else existing.get()
+
+        if instance != null then instance else
+          val designator = make
+          interned.put(key, Entry(designator, key, collected))
+          designator
+
+    def top(name: Text): Designator = intern(0, 0L, name)(new Top(name))
+
+    def term(parent: Designator, name: Text): Designator =
+      intern(1, parent.id, name)(new Term(parent, name))
+
+    def member(parent: Designator, name: Text): Designator =
+      intern(2, parent.id, name)(new Type(parent, name))
+
+    def apply(text: Text): Designator =
+      def recur(i: Ordinal, start: Ordinal, designator: Optional[Designator]): Designator =
+        def next = text.segment(start thru i - 1)
+
+        text(i) match
+          case Unset => designator.lay(top(next))(term(_, next))
+          case '.'   => recur(i + 1, i + 1, designator.lay(top(next))(term(_, next)))
+          case '#'   => recur(i + 1, i + 1, designator.lay(top(next))(member(_, next)))
+          case char  => recur(i + 1, start, designator)
+
+      recur(Prim, Prim, Unset)
+
+  enum Designator:
+    case Top private[stenography] (name: Text)
+    case Term private[stenography] (parent0: Designator, name: Text)
+    case Type private[stenography] (parent0: Designator, name: Text)
+
+    // The number this designator was given when it was made, which no other has.
+    val id: Long = Designator.next()
+
+    // Interning makes a designator the only one of its name, so it is equal to itself alone:
+    // the instance compares the number, and a standard-library set or map which is still keyed
+    // by designators compares references, which is the same.
+
+    def name: Text
+
+    def child(name: Text, isType: Boolean) =
+      if isType then Designator.member(this, name) else Designator.term(this, name)
+
+    def qualified: Text = text(using Imports.empty)
+
+    def companionObject: Designator = this match
+      case Type(parent, name) => Designator.term(parent, name)
+      case other              => other
+
+    def companionType: Designator = this match
+      case Term(parent, name) => Designator.member(parent, name)
+      case other              => other
+
+    def parent: Optional[Designator] = this match
+      case Type(parent, _) => parent
+      case Term(parent, _) => parent
+      case Top(_)          => Unset
+
+    def symbol(typeSymbol: Text = "#", termSymbol: Text = "."): Text = parent match
+      case Type(_, _) => typeSymbol
+      case Term(_, _) => termSymbol
+      case Top(_)     => termSymbol
+      case _          => ""
+
+    def render: Text = this match
+      case Top(name)          => name
+      case Type(parent, name) => s"${parent.render}${symbol("⌗")}$name".tt
+      case Term(parent, name) => s"${parent.render}${symbol("⌗")}$name".tt
+
+    def text(using imports: Imports): Text =
+      if imports.hasDirect(this) then name else parent.lay(name): parent =>
+        if imports.has(parent) then name else s"${parent.text}${symbol("#")}$name".tt
+
+  object Imports:
+    val empty: Imports = Imports(sci.Set(), sci.Set())
+
+    // A designator's fully-qualified dotted name, as the compiler's denotations look it up.
+    private def path(designator: Designator): String =
+      designator.parent.lay(designator.name.s): parent => s"${path(parent)}.${designator.name}"
+
+    // The designators reachable by their leaf name through the `export` aliases declared in
+    // `scope`, a package or object such as `soundness`: each alias's target type, and its
+    // companion. This is the non-macro counterpart of the harvest `internal.name` performs for
+    // every wildcard import at a macro expansion site, for callers which render types outside
+    // any macro (a REPL abbreviating a diagnostic against the session's imports) and so must
+    // build their `Imports` by hand. Rendering a target goes through `Syntax`, which needs the
+    // quote cache installed on the context — a macro's context has it; a standalone one must
+    // install it, as `delicious.Reifier` does. A scope which does not resolve, or whose
+    // declarations cannot be read, contributes nothing: a rendering must never throw.
+    def exports(scope: Designator)(using context: dotty.tools.dotc.core.Contexts.Context)
+    :   sci.Set[Designator] =
+
+      import dotty.tools.dotc.core.Denotations
+      import dotty.tools.dotc.core.Names.termName
+
+      try
+        val denotation = Denotations.staticRef(termName(path(scope)), generateStubs = false)
+
+        if !denotation.exists then sci.Set() else
+          given quotes: scala.quoted.Quotes = scala.quoted.runtime.impl.QuotesImpl()
+          given Bindings = Bindings()
+          stenography.internal.scopeInfo(denotation.symbol)(0).toSet
+      catch case NonFatal(_) => sci.Set()
+
+    // `Imports(designators, direct)`, with `direct` extended by the `exports` of every one of
+    // `designators`, so that a type reached through a wildcard-imported prelude renders as the
+    // user would write it.
+    // The infix type aliases declared in `scope` which each refine a single type member, by that
+    // member's name: what lets `Play { type Form = Json }` be written `Play in Json` where `scope`
+    // is wildcard-imported. Where two aliases claim a member, the one first by name wins, as in
+    // a macro's harvest.
+    def infixAliases(scope: Designator)(using context: dotty.tools.dotc.core.Contexts.Context)
+    :   sci.Map[String, Text] =
+
+      import dotty.tools.dotc.core.Denotations
+      import dotty.tools.dotc.core.Names.termName
+
+      try
+        val denotation = Denotations.staticRef(termName(path(scope)), generateStubs = false)
+
+        if !denotation.exists then sci.Map() else
+          given quotes: scala.quoted.Quotes = scala.quoted.runtime.impl.QuotesImpl()
+          given Bindings = Bindings()
+
+          stenography.internal.scopeInfo(denotation.symbol)(1).groupBy(_(0)).view
+          . mapValues: candidates => candidates.map(_(1).s).min.tt
+          . toMap
+      catch case NonFatal(_) => sci.Map()
+
+    def resolve(designators: sci.Set[Designator], direct: sci.Set[Designator])
+      ( using dotty.tools.dotc.core.Contexts.Context )
+    :   Imports =
+
+      val aliases: sci.Map[String, Text] =
+        designators.toList.flatMap(infixAliases(_).toList).groupBy(_(0)).view.mapValues:
+          candidates => candidates.map(_(1).s).min.tt
+
+        . toMap
+
+      Imports(designators, direct ++ designators.flatMap(exports), aliases)
+
+  // `aliases` maps a refined member's name to the infix type alias in scope which refines it,
+  // for `Syntax.text` to prefer; empty unless resolved against a compiler context.
+  //
+  // `pureFuns` records whether the code being written to has pure functions enabled (which
+  // capture checking implies). It decides how a function type with no capture set is written:
+  // as `->` when pure functions are on, and as `=>` when they are off, since `A => B` desugars to
+  // `ImpureFunctionN` only in the former case. Without a compiler context to consult, the
+  // pure-functions reading is assumed, so that `->` and `=>` at least stay distinguishable.
+  case class Imports
+    ( designators: sci.Set[Designator],
+      direct:      sci.Set[Designator],
+      aliases:     sci.Map[String, Text] = sci.Map(),
+      pureFuns:    Boolean               = true ):
+
+    def has(designator: Designator): Boolean = designators.contains(designator)
+    def hasDirect(designator: Designator): Boolean = direct.contains(designator)
+
+  // The state shared by the construction of `Syntax` trees: the names given to the binders of
+  // recursive types, and a cache of the trees already built. Nothing in it depends on where a tree
+  // will be written, since every choice which does (the qualification of names, the arrows of
+  // function types, and infix type aliases) is made by `Syntax.text` against an `Imports`; so
+  // `internal.name` shares one `Bindings` across a compilation run.
+  final class Bindings():
+    private val names = IdentityHashMap[AnyRef, Text]()
+    private val counters = scm.HashMap[Text, Int]()
+    private[stenography] val cache = scm.HashMap[Any, Syntax]()
+
+    // Each `export` forwarder met while building a tree, with the type at the end of its chain of
+    // forwarders. A forwarder is recorded rather than replaced by its target, because whether the
+    // target is any shorter to write depends on the scope, which a tree does not know.
+    private[stenography] val forwarders = scm.HashMap[Designator, Designator]()
+
+    // The forwarders, and their companions, whose target `reachable` says can be written by its
+    // leaf alone, and which have that same leaf: they name the same type, so are written likewise.
+    def forwarded(reachable: Designator => Boolean): scala.collection.immutable.List[Designator] =
+      forwarders.iterator.collect:
+        case (forwarder, target) if forwarder.name == target.name && reachable(target) =>
+          scala.collection.immutable.List(forwarder, forwarder.companionObject)
+
+      . flatten.toList
+
+    def nameFor(binder: Matchable, candidate: => Text): Text =
+      val key = Universal.cast[AnyRef](binder)
+      val existing = names.get(key)
+
+      if existing != null then existing
+      else
+        val base = candidate
+        val n = counters.getOrElse(base, 0)
+        counters(base) = n + 1
+        val fresh = if n == 0 then base else s"$base${n + 1}".tt
+        names.put(key, fresh)
+
+        fresh
+
   inline def name[designator <: AnyKind]: Text = ${stenography.internal.designator[designator]}
 
   // Capture sets survive into a macro's view of a type as ordinary annotations, since a macro
@@ -740,7 +986,7 @@ object Syntax:
           if retry then apply(repr.typeSymbol.typeRef, false) else Primitive("<unknown>")
 
 enum Syntax derives Discernible:
-  case Simple(designator: Designator)
+  case Simple(designator: Syntax.Designator)
   case Symbolic(text: Text)
   case Primitive(text: Text)
   case Projection(base: Syntax, text: Text)
@@ -753,7 +999,7 @@ enum Syntax derives Discernible:
   case Named(isUsing: Boolean, name: Text, syntax: Syntax)
   case Sequence(style: '(' | '[' | '{', syntaxes: List[Syntax])
   case Declaration(method: Boolean, syntaxes: List[Syntax], result: Syntax)
-  case Value(designator: Designator)
+  case Value(designator: Syntax.Designator)
   case Compound(syntaxes: List[Syntax])
   case Match(scrutinee: Syntax, cases: List[Syntax])
 
@@ -804,21 +1050,21 @@ enum Syntax derives Discernible:
         case char if char.isLetter => 0
         case _                     => 9
 
-  def qualified: Text = text(using Imports.empty)
+  def qualified: Text = text(using Syntax.Imports.empty)
 
   // An infix alias is written infix when it can be written unqualified: its parent is imported,
   // or it is reachable by its leaf through an export. The choice is made here, apart from the
   // rendering, so that a rendering which parenthesises by the precedence of what it encloses
   // can make it first.
-  private def infixed(using imports: Imports): Syntax = this match
-    case Application(Simple(Designator.Type(parent, name)), List(first, second), true)
-    if imports.has(parent) || imports.hasDirect(Designator.member(parent, name)) =>
+  private def infixed(using imports: Syntax.Imports): Syntax = this match
+    case Application(Simple(Syntax.Designator.Type(parent, name)), List(first, second), true)
+    if imports.has(parent) || imports.hasDirect(Syntax.Designator.member(parent, name)) =>
       Infix(first, name, second)
 
     case other =>
       other
 
-  def text(using imports: Imports): Text = this match
+  def text(using imports: Syntax.Imports): Text = this match
     case Simple(designator)                      => designator.text
     case Symbolic(text)                          => text
     case Primitive(text)                         => text

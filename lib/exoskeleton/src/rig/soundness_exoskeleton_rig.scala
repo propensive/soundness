@@ -32,4 +32,4 @@
                                                                                                   */
 package soundness
 
-export exoskeleton.{Enclave, Pane, Screenshot, Tmux, pane, tmux}
+export exoskeleton.{Enclave, Pane, Tmux, pane, tmux}

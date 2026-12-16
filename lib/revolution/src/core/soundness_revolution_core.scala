@@ -32,9 +32,7 @@
                                                                                                   */
 package soundness
 
-export
-  revolution
-  . { DecodableManifest, EncodableManifest, Manifest }
+export revolution.Manifest
 
 package manifestAttributes:
   export

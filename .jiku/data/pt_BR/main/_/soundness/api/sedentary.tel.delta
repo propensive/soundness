@@ -1,0 +1,80 @@
+jiku 2 language
+
+@ 0 9 0 1e12953f7030709b1b5dc1da8b0515d5
++     - um `Bench` mede **velocidade**: quanto tempo uma operação leva quando é repetida em
++       série, com sua dispersão, seu intervalo de confiança, sua alocação por operação e, dado
++       um `OperationSize`, sua vazão em bytes ou caracteres por segundo;
++     - um `Stress` mede o **comportamento sob carga**: a operação executada simultaneamente em
++       muitos workers durante uma janela de tempo de relógio de parede, relatando alocação, pico
++       de heap, o conjunto vivo retido, coleta de lixo e percentis de latência como um `Strain`,
++       e, opcionalmente, varrendo ou buscando o número de workers com a melhor vazão sustentada
++       (`Stress.Search`);
++     - um `Profile` mede **para onde vai o tempo**: a operação executada sob uma gravação JFR
++       no próprio processo, com seus métodos mais quentes relatados como `Hotspots`.
+
+@ 0 4 0 0ebbba9999d1091a0964d6a05c16ed62
++       Uma única janela é uma medição. Três configurações de `#apply` a transformam numa busca
++       sobre o número de workers, com o número de cada janela escolhido por um `Stress.Search` a
++       partir do resultado das janelas anteriores, e cada janela relatada como uma célula no
++       eixo `N` do teste, de modo que uma busca se lê como uma curva em função de `N` num único
++       teste, e não como muitos testes:
+
+% 0 1 0 03ed2964ac19971f17b6081ff64ccf8d
+
+@ 0 5 0 106d19ce5fd0fdac0662c864f4271cb9
++   entry .Search   escolhe o número de workers de cada janela de uma busca de `Stress`, a partir das janelas anteriores
++     detail
++         A busca que um `Stress` com `sweep`, `threshold` e `compliance`, ou `refine`, realiza. Ela
++         roda dentro da JVM de medição, chamada a partir do laço em estágios, mas é uma classe
++         comum, de modo que uma busca pode ser testada contra uma carga de trabalho simulada sem
++         executar nada em estágios:
+
+% 0 2 0 11621829530a7bef0191b6af5796467c
+
+% 0 2 0 0465f1702c90e4fd0bc8b7098740260a
+
+% 0 3 0 1482c9887ef6a5180630ff1dd61effa7
+
+% 0 2 0 0e8a02b4f9b7cb691df8b2d96276c699
+
+@ 0 3 0 04409a9f472994d60df621d8dba74026
++         O construtor recebe o primeiro número de workers, o maior, se há um objetivo de latência
++         (um SLO) e se deve refinar. Toda busca começa com uma **subida**, dobrando o número e
++         chegando exatamente ao teto mesmo quando ele não é uma potência de dois:
+
+@ 0 36 0 161544dc3cb36a0d09333103d6955485
++         - Sem um SLO, a subida é toda a varredura simples, parando no teto ou numa janela que
++           esgotou a memória ou entrou em thrashing. Uma varredura simples não tem vencedor.
++         - Com um SLO, a subida para na primeira janela que não cumpre o objetivo, e a fronteira
++           entre o maior número conforme e o menor não conforme é buscada binariamente até cerca
++           de 12%. O maior número conforme é confirmado numa janela estendida, descendo cerca de
++           12% de cada vez, até três vezes, se a confirmação falhar. Se até a primeira janela não
++           cumprir o objetivo, a busca para ali, sem vencedor.
++         - Com `refine`, após a subida (e qualquer busca de fronteira) ela sonda a meio caminho
++           dos intervalos em torno do número viável mais rápido até que fiquem dentro de cerca de
++           6% — primeiro o **pico**, depois o **joelho**, o menor número dentro de `.Plateau` do
++           mais rápido — e mede de novo o joelho, o número abaixo dele e o pico em janelas
++           estendidas. O menor deles dentro de 5% da nova medição mais rápida vence. Se a nova
++           medição do pico ficar mais de 5% abaixo, o pico foi uma janela de sorte: as novas
++           medições substituem as primeiras e a busca recomeça, até `.Restarts` vezes. Uma janela
++           que falhou ou não cumpriu o SLO delimita a sondagem, mas nunca é candidata.
++     refer sedentary.Stress
++     entry .MaxProbes   o máximo de janelas gastas sondando em torno do pico, e de novo em torno do joelho: 12
++     entry .Plateau   a fração da melhor vazão dentro da qual um número é tão bom quanto o melhor: 0.05
++     entry .Restarts   quantas vezes uma busca refinada recomeça depois de encontrar um pico de sorte: 2
++     entry .Phase   o estágio em que uma busca está, da subida até o fim
++         `Ascent` dobra o número; `Boundary` faz a busca binária da fronteira do SLO; `Peak` e
++         `Knee` sondam o ótimo numa busca refinada; `Confirmation` mede de novo os candidatos em
++         janelas estendidas; `StepDown` recua cerca de 12% de cada vez a partir de uma confirmação
++         que falhou; e `Done` encerra a busca.
++     entry #done   se a busca terminou, de modo que nenhuma outra janela deve rodar
++     entry #current   o número de workers com que a próxima janela deve rodar
++     entry #extended   se a próxima janela é uma confirmação, executada por três vezes o alvo
++     entry #winner   o ordinal da janela vencedora, contando cada janela registrada a partir de zero, ou -1
++         Uma varredura simples, e uma busca em que nenhuma confirmação se manteve, não têm
++         vencedor. Um `Stress` marca a linha da janela vencedora como `sustained`.
++     entry #record   registra o resultado da janela que acabou de rodar com `#current` workers
++         `record(throughput, ok, exhausted)`: a vazão da janela em operações por nanossegundo; se
++         ela foi viável — sem falha, sem esgotamento de memória, sem thrashing e dentro do SLO, se
++         houver um; e se ficou sem memória ou entrou em thrashing, o que encerra a subida de uma
++         varredura simples. A busca então escolhe o próximo `#current`, ou termina.

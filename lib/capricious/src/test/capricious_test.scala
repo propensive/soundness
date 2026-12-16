@@ -198,7 +198,7 @@ object Tests extends Suite("random", m"Capricious Tests"):
     suite(m"Uniform distribution"):
       test(m"draws lie within the stated range"):
         stochastic:
-          given Distribution = UniformDistribution(-1.0, 1.0)
+          given Distribution = Distribution.Uniform(-1.0, 1.0)
           List.fill(4096)(arbitrary[Double]())
 
         . all { value => value >= -1.0 && value <= 1.0 }
@@ -206,7 +206,7 @@ object Tests extends Suite("random", m"Capricious Tests"):
 
       test(m"the mean is the midpoint of the range"):
         stochastic:
-          given Distribution = UniformDistribution(4.0, 6.0)
+          given Distribution = Distribution.Uniform(4.0, 6.0)
           List.fill(65536)(arbitrary[Double]())
 
         . mean.lay(false)(_ === 5.0 +/- 0.02)

@@ -1,0 +1,10 @@
+jiku 2 release
+
+@ 0 1 0 15b2d6e96f1af27d01dc1c9323392d00
++       `Html` is a `zephyrine.Parse.Format`, so a parse failure reads _the HTML was not valid at
+
+@ 0 1 0 03e5eeb5a994e56b06a56da24dbdf857
++         An enum of `zephyrine.Parse.Format.Issue`s, each with a `describe` message, carried in the
+
+@ 0 1 0 1de2c5ff2527b6fb1bf641f620650524
++         The `zephyrine.Parse.Format.Position` of an HTML parse: `line` and `column` are `Ordinal`s

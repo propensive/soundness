@@ -34,5 +34,10 @@ package capricious
 
 import scala.language.experimental.genericNumberLiterals
 
+object Distribution:
+  case class Uniform(start: Double, end: Double) extends Distribution:
+    def transform(random: Random): Double =
+      ((random.long().toDouble/2)/Long.MaxValue)*(end - start) + (end + start)/2
+
 trait Distribution:
   def transform(random: Random): Double

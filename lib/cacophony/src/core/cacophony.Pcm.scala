@@ -45,6 +45,11 @@ import rudiments.reap
 import vacuous.or
 
 object Pcm:
+  enum Flag:
+    case Rate(hertz: Int)
+    case Bits(bits: Int)
+    case Chunk(bytes: Int)
+
   class PcmInput[layout] private[cacophony] (line: jss.TargetDataLine, chunkBytes: Int)
   extends caps.ExclusiveCapability:
 
@@ -108,22 +113,22 @@ object Pcm:
 
   // Named classes rather than anonymous given instances, for the reasons documented on
   // galilei's `FileOpenable`.
-  class FeedOpenable[layout: ChannelLayout as channelLayout](using Tactic[Feed.Error])
+  class FeedOpenable[layout: Audio.ChannelLayout as channelLayout](using Tactic[Feed.Error])
   extends Openable:
 
     type Self = Feed
     type Form = Pcm across layout
-    type Operand = PcmFlag
+    type Operand = Pcm.Flag
     type Result = PcmInput[layout]
 
     def open[grants <: Grant, result]
-      ( value: Feed, mode: Mode granting grants, flags: List[PcmFlag] )
+      ( value: Feed, mode: Mode granting grants, flags: List[Pcm.Flag] )
       ( block: ((PcmInput[layout] & Granting[grants])^) ?=> result )
     :   result =
 
-      val rate = flags.reap { case PcmFlag.Rate(hertz) => hertz }.or(44100)
-      val bits = flags.reap { case PcmFlag.Bits(bits) => bits }.or(16)
-      val chunk = flags.reap { case PcmFlag.Chunk(bytes) => bytes }.or(65536)
+      val rate = flags.reap { case Pcm.Flag.Rate(hertz) => hertz }.or(44100)
+      val bits = flags.reap { case Pcm.Flag.Bits(bits) => bits }.or(16)
+      val chunk = flags.reap { case Pcm.Flag.Chunk(bytes) => bytes }.or(65536)
 
       val bytesPerFrame = channelLayout.channels*(bits/8)
 
@@ -162,18 +167,18 @@ object Pcm:
   class OutletOpenable(using Tactic[Outlet.Error]) extends Openable:
     type Self = Outlet
     type Form = Pcm
-    type Operand = PcmFlag
+    type Operand = Pcm.Flag
     type Result = PcmOutput
 
     def open[grants <: Grant, result]
-      ( value: Outlet, mode: Mode granting grants, flags: List[PcmFlag] )
+      ( value: Outlet, mode: Mode granting grants, flags: List[Pcm.Flag] )
       ( block: ((PcmOutput & Granting[grants])^) ?=> result )
     :   result =
 
-      val chunk = flags.reap { case PcmFlag.Chunk(bytes) => bytes }.or(65536)
+      val chunk = flags.reap { case Pcm.Flag.Chunk(bytes) => bytes }.or(65536)
       block(using new PcmOutput(value.mixerInfo, value.name, chunk) with Granting[grants] {})
 
-  given feedOpenable: [layout: ChannelLayout]
+  given feedOpenable: [layout: Audio.ChannelLayout]
   =>  ( tactic: Tactic[Feed.Error] )
   =>  ( FeedOpenable[layout]^{tactic} ) =
     FeedOpenable[layout]
@@ -182,15 +187,10 @@ object Pcm:
     OutletOpenable()
 
 // The form for scoped PCM audio-line access. A `Feed` (an input device) opens as
-// `Pcm across layout` for capture -- `feed.open[Pcm across Stereo](Read, PcmFlag.Rate(48000))`
+// `Pcm across layout` for capture -- `feed.open[Pcm across Stereo](Read, Pcm.Flag.Rate(48000))`
 // -- providing a handle streaming `Audio` chunks for as long as the scope lasts; an `Outlet`
 // (an output device) opens as plain `Pcm` for playback, whose `play` operation requires the
 // `Write` grant and plays each `Audio` synchronously. In both cases the OS line is confined to
 // the scope, released however it ends. The long-lived `Feed.record`/`Outlet.play` APIs remain
 // for open-ended use.
 trait Pcm extends Domainal
-
-enum PcmFlag:
-  case Rate(hertz: Int)
-  case Bits(bits: Int)
-  case Chunk(bytes: Int)

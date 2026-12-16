@@ -56,8 +56,8 @@ import zephyrine.*
 // the connection therefore captures them, and says so.
 object Framed:
   def apply[inbound: Tel.Decodable, outbound: Tel.Encodable](duplex: Duplex)
-    ( using inboundSchematic:  inbound is TelSchematic over Tels.Type,
-            outboundSchematic: outbound is TelSchematic over Tels.Type )
+    ( using inboundSchematic:  inbound is Tels.Schematic over Tels.Type,
+            outboundSchematic: outbound is Tels.Schematic over Tels.Type )
     ( using buffering: Buffering,
             framing:   Tactic[Framing.Error],
             bintel:    Tactic[Bintel.Error],
