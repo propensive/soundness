@@ -37,6 +37,8 @@ import soundness.collationComparable
 import soundness.localeCollation
 import soundness.sortingAlgorithms.timsort
 
+import languages.{de, en, es, fr, pl}
+
 object Tests extends Suite("i18n", m"Cosmopolite tests"):
   def run(): Unit =
     suite(m"Language sort orders"):
@@ -83,10 +85,10 @@ object Tests extends Suite("i18n", m"Cosmopolite tests"):
       . assert(_ == proscenium.List(t"cote", t"coté", t"côte", t"côté"))
 
     suite(m"Locale integration"):
-      test(m"a locale is decoded from its primary subtag, in any case"):
-        proscenium.List(t"FR", t"fr-CA", t"de_AT", t"pl", t"xx").map: code =>
-          code.as[Locale[en & pl & fr & de & es]].language.code
-      . assert(_ == proscenium.List(t"fr", t"fr", t"de", t"pl", t"en"))
+      test(m"a locale of several languages sorts as the one it holds"):
+        given Locale[pl & es] = Locale(pl)
+        proscenium.List(t"pod", t"ó", t"oz").sort
+      . assert(_ == proscenium.List(t"oz", t"ó", t"pod"))
 
       test(m"a via-typed value sees its language's collation"):
         // `minimum` rather than sorting and taking the first: the smallest element is what the
@@ -120,3 +122,72 @@ object Tests extends Suite("i18n", m"Cosmopolite tests"):
         demilitarize:
           val locale: Locale[en & fr] = Locale(de)
       . assert(!_.nil)
+
+    suite(m"Decoding a locale"):
+      test(m"a locale is decoded from its primary subtag, in any case"):
+        import strategies.throwUnsafely
+        proscenium.List(t"FR", t"fr-CA", t"de_AT", t"pl", t"en").map: code =>
+          code.as[Locale[en & pl & fr & de & es]].language.code
+      . assert(_ == proscenium.List(t"fr", t"fr", t"de", t"pl", t"en"))
+
+      test(m"a locale is decoded as one of any set of languages"):
+        import strategies.throwUnsafely
+        t"fr".as[Locale[en & fr]].language.name
+      . assert(_ == t"French")
+
+      test(m"a locale is decoded as a single language"):
+        import strategies.throwUnsafely
+        t"cy-GB".as[Locale[languages.cy]].language.name
+      . assert(_ == t"Welsh")
+
+      test(m"the set of languages may be named by an alias"):
+        import strategies.throwUnsafely
+        type Supported = en & de
+        t"de".as[Locale[Supported]].language.code
+      . assert(_ == t"de")
+
+      test(m"a language which is not supported is an error naming those which are"):
+        val error = capture[Locale.Error](t"it".as[Locale[en & fr]])
+        (error.code, error.supported)
+      . assert(_ == (t"it", proscenium.List(t"en", t"fr")))
+
+      test(m"the error says which languages are supported"):
+        capture[Locale.Error](t"it".as[Locale[en & fr]]).message.text
+      . assert(_ == t"the language it is not one of the supported languages: en, fr")
+
+      test(m"a language which no code names is an error"):
+        capture[Locale.Error](t"xx".as[Locale[en]]).code
+      . assert(_ == t"xx")
+
+      test(m"a type which is not a language cannot be decoded as a locale"):
+        demilitarize:
+          import strategies.throwUnsafely
+          t"en".as[Locale[Text]]
+        . map(_.message)
+      . assert:
+          _ == proscenium.List
+                ( t"the type Text is not a language: no value of the same name beside it is a "
+                  + t"language whose Code is Text" )
+
+      test(m"decoding a locale needs somewhere to raise its error"):
+        demilitarize:
+          t"en".as[Locale[en & fr]]
+        . map(_.message.tt.contains(t"contingency.Tactic[cosmopolite.Locale.Error]"))
+      . assert(_ == proscenium.List(true))
+
+    suite(m"The languages"):
+      test(m"a language has its name in English"):
+        (fr.name, pl.name, languages.cy.name, languages.nb.name)
+      . assert(_ == (t"French", t"Polish", t"Welsh", t"Norwegian Bokmål"))
+
+      test(m"a language whose code is a word elsewhere is imported under another name"):
+        import languages.is as icelandic
+        val greeting: Polyglot[Text, en & icelandic] = en(t"Hello") | icelandic(t"Halló")
+        given Locale[en & icelandic] = Locale(icelandic)
+        greeting()
+      . assert(_ == t"Halló")
+
+      test(m"a language with no sort order of its own uses the root collation"):
+        given Locale[languages.it] = Locale(languages.it)
+        proscenium.List(t"caff", t"café", t"cafe").sort
+      . assert(_ == proscenium.List(t"cafe", t"café", t"caff"))

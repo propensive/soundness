@@ -33,6 +33,7 @@
 package cosmopolite
 
 import anticipation.*
+import gossamer.*
 
 // By its code: a language is one object, and its code names it. The given stays at the top level,
 // since a companion `object Language` would be a term which shadows a consumer's own `Language`
@@ -42,8 +43,13 @@ private val languageCoded: Language is Discernible = Discernible.by[Language](_.
 given cosmopoliteLanguageDiscernible: [language <: Language] => (language is Discernible) =
   scala.Universal.cast[language is Discernible](languageCoded)
 
-transparent trait Language(val code: Text) extends scala.caps.Pure:
+// A natural language: its code, as a BCP 47 language tag has it, its name in English, and how
+// it sorts text. Its `Code` is the type which stands for it in the type of a `Polyglot` or a
+// `Locale`.
+transparent trait Language(val code: Text, val name: Text) extends scala.caps.Pure:
   type Code
+
+  def collation: Collation
 
   def apply[value](value: Locale[Code] ?=> value): Polyglot[value, Code] =
     Polyglot(Map[Language, value](this -> value(using Locale(this))))

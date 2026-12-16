@@ -32,5 +32,7 @@
                                                                                                   */
 package soundness
 
-export cosmopolite.{Collatable, cosmopoliteLanguageDiscernible, de, en, es, fr, Language, Locale,
-    localeCollation, pl, Polyglot, via}
+// A language is imported by name from `languages`, `import languages.{en, fr}`: many of the
+// codes are also words used elsewhere.
+export cosmopolite.{Collatable, cosmopoliteLanguageDiscernible, Language, languages, Locale,
+    localeCollation, Polyglot, via}

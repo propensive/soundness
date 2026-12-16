@@ -36,6 +36,7 @@ import soundness.*
 
 
 import soundness.sortingAlgorithms.timsort
+import languages.{de, en, es, fr}
 import strategies.throwUnsafely
 import errorDiagnostics.stackTracesDiagnostics
 import abstractables.epochMillisecondsAbstractable
