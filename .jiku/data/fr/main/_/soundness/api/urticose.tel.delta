@@ -78,15 +78,19 @@ jiku 2 language
 
 % 1 1 0 0bba69aedc244d800d5d3b8c2e3c16f8
 
-!             Made with `address.subnet(size)` on an `Ipv4`, written `subnet"192.168.0.0/24"` or
-!             decoded from text with `as[Ipv4.Subnet]`. The host bits below the prefix are masked
-!             away on construction, so a subnet written carelessly is corrected rather than
-!             misinterpreted: `subnet"255.123.143.0/12"` shows as `255.112.0.0/12`.
 @ 0 5 0 1ea5732c505b93c30497e6b6a80c427f
-+             Se crée avec `address.subnet(size)` sur une `Ipv4`, s'écrit `subnet"192.168.0.0/24"` ou
-+             se décode depuis du texte avec `as[Ipv4.Subnet]`. Les bits d'hôte sous le préfixe sont
-+             masqués à la construction, de sorte qu'un sous-réseau écrit négligemment est corrigé
-+             plutôt que mal interprété : `subnet"255.123.143.0/12"` s'affiche `255.112.0.0/12`.
++             Se crée avec `address.subnet(size)` sur une `Ipv4` ou avec `Ipv4.Subnet(address, size)`,
++             s'écrit `subnet"192.168.0.0/24"` ou se décode depuis du texte avec `as[Ipv4.Subnet]`. Les
++             bits d'hôte sous le préfixe sont masqués à la construction, de sorte qu'un sous-réseau écrit
++             négligemment est corrigé plutôt que mal interprété : `subnet"255.123.143.0/12"` s'affiche
++             `255.112.0.0/12`.
+
+@ 0 5 0 15e5a243670f146910111571ba262cfe
++             Le constructeur est privé, de sorte que tout sous-réseau a une longueur de préfixe de 0 à 32
++             et aucun bit d'hôte. Un `size` écrit comme un littéral est vérifié à la compilation du
++             code : dans la plage, il ne requiert aucune `Tactic`, et hors de celle-ci le code ne compile
++             pas. Tout autre `size` est vérifié à l'exécution du programme, et requiert une
++             `Tactic[IpAddress.Error]` là où le sous-réseau est créé.
 
 % 0 1 0 1eb058c41dab351a1f57cae0a7668e0f
 
@@ -95,6 +99,8 @@ jiku 2 language
 % 2 1 0 0cf6c7ffe973738d06a66e236713f5dd
 
 % 0 1 0 16c070f46aeafeb3059721ab8002737c
+
+% 0 1 0 1b67181adb87304e1dc2547b6317e92f
 
 % 0 1 0 08fe1bb20c71173201f2c78bfb1067a9
 
@@ -110,17 +116,6 @@ jiku 2 language
 
 % 0 1 0 02d84b715deb44fd016575db7305e707
 
-!         entry .showable   renders a subnet as `address/prefix`
-!         entry .inspectable   a debug rendering, the same as the shown form
-!         entry .encodable   encodes a subnet as `address/prefix` text
-!         entry .decodable   reads a subnet from `address/prefix` text, raising `IpAddress.Error`
-!             Needs a `Tactic[IpAddress.Error]`: `SubnetWrongFormat` without exactly one `/`,
-!             `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` beyond 32, and the address's
-!             own reasons.
-!         entry .parse   reads a subnet from text, as `.decodable` does
-!         entry #ipv4   the network address, with its host bits masked to zero
-!         entry #size   the prefix length, 0–32
-!         entry #has   whether an address falls within the subnet, as `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
 @ 0 16 0 1bcd7c8c1495e2491dd96fb96a26afb2
 +         entry .showable   rend un sous-réseau sous la forme `address/prefix`
 +         entry .inspectable   un rendu de débogage, identique à la forme affichée
@@ -130,6 +125,11 @@ jiku 2 language
 +             exactement un `/`, `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange`
 +             au-delà de 32, et les raisons propres à l'adresse.
 +         entry .parse   lit un sous-réseau depuis du texte, comme le fait `.decodable`
++         entry .apply   `Ipv4.Subnet(address, size)` : le sous-réseau d'une longueur de préfixe, tel que le crée `ipv4.subnet(size)`
++         entry .checked   le sous-réseau d'une longueur de préfixe vérifiée à l'exécution du programme, en levant `IpAddress.Error`
++         entry .masked   le sous-réseau d'une longueur de préfixe dont on sait qu'elle est dans la plage, bits d'hôte masqués
++             Il est privé à `urticose` ; c'est ce qu'appellent les macros et les analyseurs une fois la
++             longueur vérifiée.
 +         entry #ipv4   l'adresse réseau, avec ses bits d'hôte masqués à zéro
 +         entry #size   la longueur du préfixe, de 0 à 32
 +         entry #has   si une adresse fait partie du sous-réseau, comme `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
@@ -137,28 +137,14 @@ jiku 2 language
 @ 0 1 0 1b899af8749e97d119481ea9559c1f13
 +   entry .Ipv6.Subnet   un réseau IPv6 : une adresse et une longueur de préfixe, comme `2001:db8::/32`
 
-!     detail
-!         Made with `address.subnet(size)` on an `Ipv6`, written `subnet"2001:db8::/32"` or
-!         decoded from text with `as[Ipv6.Subnet]`. The host bits below the prefix are masked away
-!         on construction.
-!
-!         ```scala
-!         import soundness.*
-!         import strategies.throwUnsafely
-!
-!         subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
-!         t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
-!         ```
-!
-!         The case class and its companion are declared here, and exported to the `urticose`
-!         package with `Ipv6`.
-!     refer urticose.Ipv6
-!     refer urticose.subnet
 @ 0 19 0 13d51a20be8cb1a106e102187cceae6c
 +     detail
-+         Se crée avec `address.subnet(size)` sur une `Ipv6`, s'écrit
-+         `subnet"2001:db8::/32"` ou se décode depuis du texte avec `as[Ipv6.Subnet]`.
-+         Les bits d'hôte sous le préfixe sont masqués à la construction.
++         Se crée avec `address.subnet(size)` sur une `Ipv6` ou avec `Ipv6.Subnet(address, size)`,
++         s'écrit `subnet"2001:db8::/32"` ou se décode depuis du texte avec `as[Ipv6.Subnet]`. Les
++         bits d'hôte sous le préfixe sont masqués à la construction. Le constructeur est privé, et
++         `size` est vérifié par rapport à la plage de 0 à 128 comme pour un `Ipv4.Subnet` : un
++         littéral à la compilation du code, et tout autre à l'exécution du programme, ce qui requiert
++         une `Tactic[IpAddress.Error]`.
 +
 +         ```scala
 +         import soundness.*
@@ -173,9 +159,14 @@ jiku 2 language
 +     refer urticose.Ipv6
 +     refer urticose.subnet
 
-!   entry .subnet   `ipv6.subnet(size)`: the `Ipv6.Subnet` of a prefix length; and the macro behind `subnet"…"`
+@ 0 3 0 08d92429bcbf1c320523c406e7628ead
++     entry .apply   `Ipv6.Subnet(address, size)` : le sous-réseau d'une longueur de préfixe, tel que le crée `ipv6.subnet(size)`
++     entry .checked   le sous-réseau d'une longueur de préfixe vérifiée à l'exécution du programme, en levant `IpAddress.Error`
++     entry .masked   le sous-réseau d'une longueur de préfixe dont on sait qu'elle est dans la plage, bits d'hôte masqués
+
 @ 0 5 0 0b9c4df6f57831c70481214f0927c867
-+   entry .subnet
-+     info
-+         `ipv6.subnet(size)` : l'`Ipv6.Subnet` d'une longueur de préfixe ; et la macro derrière
-+         `subnet"…"`
++   entry .subnet   `address.subnet(size)` : le sous-réseau d'une longueur de préfixe ; et la macro derrière `subnet"…"`
++       Une extension inline sur une `Ipv4` et sur une `Ipv6`. Un `size` littéral est vérifié à la
++       compilation du code ; tout autre requiert une `Tactic[IpAddress.Error]`.
++   entry .ipv4Subnet   la macro derrière `ipv4.subnet(size)` et `Ipv4.Subnet(address, size)`
++   entry .ipv6Subnet   la macro derrière `ipv6.subnet(size)` et `Ipv6.Subnet(address, size)`

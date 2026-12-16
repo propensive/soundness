@@ -86,57 +86,6 @@ jiku 2 language
 +       si risolvono su quei tipi tramite l'ambito implicito del loro prefisso.
 +   entry .Opaques   i tipi opachi `Ipv4`, `MacAddress`, `DnsLabel` e `Port`, con le loro estensioni
 
-!           The companion of the opaque type `Ipv4`, exported with it to the `urticose` package.
-!       entry .underlying   declares the opaque type's representation, `Int`, for the generic machinery
-!       entry .showable   renders an address in dotted-quad form, `192.168.0.1`
-!       entry .inspectable   a debug rendering, the dotted-quad form
-!           Dotted-quad notation identifies an IPv4 address on sight; without this instance an
-!           address would inspect as the `Int` it erases to.
-!       entry .encodable   encodes an address as its dotted-quad text
-!       entry .decodable   reads an address from dotted-quad text, raising `IpAddress.Error`
-!           Needs a `Tactic[IpAddress.Error]`; the given captures it. Four dot-separated groups are
-!           required (`Ipv4WrongNumberOfGroups`), each a number (`Ipv4ByteNotNumeric`) in the range
-!           0–255 (`Ipv4ByteOutOfRange`).
-!       entry .dataEncodable   encodes an address as its four octets in network order
-!       entry .dataDecodable   reads an address from four octets, raising `IpAddress.Error` otherwise
-!           `Ipv4WrongNumberOfBytes` for any `Data` whose length is not 4.
-!       entry .Localhost   the loopback address `127.0.0.1`
-!       entry .apply   an address from four octets, or from its packed `Int`
-!           `Ipv4(192, 168, 0, 1)` packs four octets (each masked to its low eight bits);
-!           `Ipv4(int)` reinterprets a packed integer, as `Ipv4#int` produces.
-!       entry .parse   reads an address from dotted-quad text, as `.decodable` does
-!       entry .Subnet   an IPv4 network: an address and a prefix length, as `192.168.0.0/24`
-!         detail
-!             Made with `address.subnet(size)` on an `Ipv4`, written `subnet"192.168.0.0/24"` or
-!             decoded from text with `as[Ipv4.Subnet]`. The host bits below the prefix are masked
-!             away on construction, so a subnet written carelessly is corrected rather than
-!             misinterpreted: `subnet"255.123.143.0/12"` shows as `255.112.0.0/12`.
-!
-!             ```scala
-!             import soundness.*
-!             import strategies.throwUnsafely
-!
-!             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
-!             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
-!             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
-!             ```
-!
-!             The case class and its companion are declared here, within `Ipv4`'s own companion, and
-!             reached as `Ipv4.Subnet` through the export of `Ipv4` to the `urticose` package.
-!         refer urticose.Ipv4
-!         refer urticose.subnet
-!         entry .showable   renders a subnet as `address/prefix`
-!         entry .inspectable   a debug rendering, the same as the shown form
-!         entry .encodable   encodes a subnet as `address/prefix` text
-!         entry .decodable   reads a subnet from `address/prefix` text, raising `IpAddress.Error`
-!             Needs a `Tactic[IpAddress.Error]`: `SubnetWrongFormat` without exactly one `/`,
-!             `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` beyond 32, and the address's
-!             own reasons.
-!         entry .parse   reads a subnet from text, as `.decodable` does
-!         entry #ipv4   the network address, with its host bits masked to zero
-!         entry #size   the prefix length, 0–32
-!         entry #has   whether an address falls within the subnet, as `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
-!     entry .MacAddress   a MAC address over `Long`; see `urticose.MacAddress`
 @ 0 64 0 0840b808c93f0ffc0e05f8abb3337dba
 +           L'oggetto compagno del tipo opaco `Ipv4`, esportato con esso nel package `urticose`.
 +       entry .underlying   dichiara la rappresentazione del tipo opaco, `Int`, per il meccanismo generico
@@ -159,16 +108,24 @@ jiku 2 language
 +       entry .parse   legge un indirizzo da un testo in notazione decimale puntata, come fa `.decodable`
 +       entry .Subnet   una rete IPv4: un indirizzo e una lunghezza di prefisso, come `192.168.0.0/24`
 +         detail
-+             Si crea con `address.subnet(size)` su un `Ipv4`, si scrive `subnet"192.168.0.0/24"` o si
-+             decodifica da testo con `as[Ipv4.Subnet]`. I bit dell'host sotto il prefisso vengono
-+             mascherati alla costruzione, perciò una sottorete scritta con poca cura viene corretta
-+             anziché fraintesa: `subnet"255.123.143.0/12"` viene mostrata come `255.112.0.0/12`.
++             Si crea con `address.subnet(size)` su un `Ipv4` o con `Ipv4.Subnet(address, size)`, si
++             scrive `subnet"192.168.0.0/24"` o si decodifica da testo con `as[Ipv4.Subnet]`. I bit
++             dell'host sotto il prefisso vengono mascherati alla costruzione, perciò una sottorete
++             scritta con poca cura viene corretta anziché fraintesa: `subnet"255.123.143.0/12"` viene
++             mostrata come `255.112.0.0/12`.
++
++             Il costruttore è privato, perciò ogni sottorete ha una lunghezza di prefisso da 0 a 32 e
++             nessun bit dell'host. Una `size` scritta come letterale viene verificata durante la
++             compilazione del codice: entro l'intervallo non richiede alcuna `Tactic`, e al di fuori il
++             codice non compila. Ogni altra `size` viene verificata quando il programma è in esecuzione,
++             e richiede una `Tactic[IpAddress.Error]` là dove la sottorete viene creata.
 +
 +             ```scala
 +             import soundness.*
 +             import strategies.throwUnsafely
 +
 +             subnet"192.168.0.0/24" == ip"192.168.0.0".subnet(24)
++             ip"192.168.0.0".subnet(33)           // does not compile
 +             t"10.0.0.0/8".as[Ipv4.Subnet].show   // t"10.0.0.0/8"
 +             t"10.0.0.0/40".as[Ipv4.Subnet]       // raises IpAddress.Error (Ipv4SubnetPrefixOutOfRange(40))
 +             ```
@@ -185,29 +142,16 @@ jiku 2 language
 +             `SubnetPrefixNotNumeric`, `Ipv4SubnetPrefixOutOfRange` oltre 32, e i motivi propri
 +             dell'indirizzo.
 +         entry .parse   legge una sottorete da un testo, come fa `.decodable`
++         entry .apply   `Ipv4.Subnet(address, size)`: la sottorete di una lunghezza di prefisso, come la crea `ipv4.subnet(size)`
++         entry .checked   la sottorete di una lunghezza di prefisso verificata quando il programma è in esecuzione, sollevando `IpAddress.Error`
++         entry .masked   la sottorete di una lunghezza di prefisso nota per essere nell'intervallo, con i bit di host mascherati
++             È privato rispetto a `urticose`, ed è ciò che le macro e i parser chiamano una volta che la
++             lunghezza è stata verificata.
 +         entry #ipv4   l'indirizzo di rete, con i bit di host mascherati a zero
 +         entry #size   la lunghezza del prefisso, 0–32
 +         entry #has   se un indirizzo rientra nella sottorete, come `subnet"10.0.16.0/20".has(ip"10.0.31.255")`
 +     entry .MacAddress   un indirizzo MAC su `Long`; vedi `urticose.MacAddress`
 
-!             A sealed trait with two type members, which `Port over Tcp of 25` sets through the
-!             `over` and `of` refinements of `prepositional`.
-!         entry #Transport   the protocol: `Tcp`, `Udp`, `Quic`, …
-!         entry #Topic   the literal port number, for a port whose number is known at compile time
-!     entry .number   a `Port`'s number
-!     entry .privileged   whether a `Port` is below 1024
-!     entry .byte0   the first byte of a `MacAddress`, or the first octet of an `Ipv4`
-!     entry .byte1   the second byte of a `MacAddress`, or the second octet of an `Ipv4`
-!     entry .byte2   the third byte of a `MacAddress`, or the third octet of an `Ipv4`
-!     entry .byte3   the fourth byte of a `MacAddress`, or the fourth octet of an `Ipv4`
-!     entry .byte4   the fifth byte of a `MacAddress`
-!     entry .byte5   the sixth byte of a `MacAddress`
-!     entry .text   a `DnsLabel`'s text, or a `MacAddress` as six dashed hexadecimal pairs
-!     entry .long   a `MacAddress` as its packed `Long`
-!     entry .subnet   `ipv4.subnet(size)`: the `Ipv4.Subnet` of a prefix length, host bits masked
-!     entry .int   an `Ipv4` as its packed `Int`
-!   entry .subnetPrefix   reads a subnet prefix from text and checks its range, for the subnet parsers
-!   entry .Ipv6   an IPv6 address; see `urticose.Ipv6`
 @ 0 17 0 1dfbb8e0ae97405b165c97b8bb00f1ad
 +             Un sealed trait con due membri di tipo, che `Port over Tcp of 25` imposta tramite i
 +             raffinamenti `over` e `of` di `prepositional`.
@@ -223,7 +167,6 @@ jiku 2 language
 +     entry .byte5   il sesto byte di un `MacAddress`
 +     entry .text   il testo di una `DnsLabel`, oppure un `MacAddress` come sei coppie esadecimali con trattini
 +     entry .long   un `MacAddress` come il suo `Long` impacchettato
-+     entry .subnet   `ipv4.subnet(size)`: la `Ipv4.Subnet` di una lunghezza di prefisso, con i bit di host mascherati
 +     entry .int   un `Ipv4` come il suo `Int` impacchettato
 +   entry .subnetPrefix   legge un prefisso di sottorete da un testo e ne verifica l'intervallo, per i parser di sottorete
 +   entry .Ipv6   un indirizzo IPv6; vedi `urticose.Ipv6`
@@ -262,47 +205,13 @@ jiku 2 language
 +     entry #lowBits   gli ultimi quattro gruppi, impacchettati in un `Long`
 +   entry .Ipv6.Subnet   una rete IPv6: un indirizzo e una lunghezza di prefisso, come `2001:db8::/32`
 
-!         Made with `address.subnet(size)` on an `Ipv6`, written `subnet"2001:db8::/32"` or
-!         decoded from text with `as[Ipv6.Subnet]`. The host bits below the prefix are masked away
-!         on construction.
-!
-!         ```scala
-!         import soundness.*
-!         import strategies.throwUnsafely
-!
-!         subnet"2001:db8::/32" == ip"2001:db8::".subnet(32)
-!         t"2001:db8::/130".as[Ipv6.Subnet]   // raises IpAddress.Error (Ipv6SubnetPrefixOutOfRange(130))
-!         ```
-!
-!         The case class and its companion are declared here, and exported to the `urticose`
-!         package with `Ipv6`.
-!     refer urticose.Ipv6
-!     refer urticose.subnet
-!     entry .showable   renders a subnet as `address/prefix`, the address in its shortest form
-!     entry .inspectable   a debug rendering, the same as the shown form
-!     entry .encodable   encodes a subnet as `address/prefix` text
-!     entry .decodable   reads a subnet from `address/prefix` text, raising `IpAddress.Error`
-!         Needs a `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
-!         `Ipv6SubnetPrefixOutOfRange` beyond 128, and the address's own reasons.
-!     entry .parse   reads a subnet from text, as `.decodable` does
-!     entry #ipv6   the network address, with its host bits masked to zero
-!     entry #size   the prefix length, 0–128
-!     entry #has   whether an address falls within the subnet, as `subnet"2001:db8::/32".has(ip"2001:db8::1")`
-!   entry .bytes   the octets of an `Ipv4 | Ipv6` in network order, four or sixteen, as `Data`
-!       One extension over the union, since a given cannot target a union, so it resolves for
-!       either address alone and for a `Host`-like union.
-!   entry .subnet   `ipv6.subnet(size)`: the `Ipv6.Subnet` of a prefix length; and the macro behind `subnet"…"`
-!   entry .emailAddress   the macro behind `email"…"`
-!   entry .hostname   the macro behind `host"…"`
-!   entry .portService   the macro behind `tcp"…"` and `udp"…"`: a number or IANA service name to a port
-!       Looks a name up in the service-names table bundled as a classpath resource (or
-!       fetched from IANA if the resource is missing), for the transport asked.
-!   entry .ip   the macro behind `ip"…"`
-!   entry .mac   the macro behind `mac"…"`
 @ 0 46 0 04432cb939b80e8c09970fa4f89483ce
-+         Si crea con `address.subnet(size)` su un `Ipv6`, si scrive `subnet"2001:db8::/32"` o si
-+         decodifica da testo con `as[Ipv6.Subnet]`. I bit dell'host sotto il prefisso vengono
-+         mascherati alla costruzione.
++         Si crea con `address.subnet(size)` su un `Ipv6` o con `Ipv6.Subnet(address, size)`, si
++         scrive `subnet"2001:db8::/32"` o si decodifica da testo con `as[Ipv6.Subnet]`. I bit
++         dell'host sotto il prefisso vengono mascherati alla costruzione. Il costruttore è privato, e
++         `size` viene verificata rispetto all'intervallo da 0 a 128 come per una `Ipv4.Subnet`: un
++         letterale durante la compilazione del codice, e ogni altra quando il programma è in
++         esecuzione, il che richiede una `Tactic[IpAddress.Error]`.
 +
 +         ```scala
 +         import soundness.*
@@ -323,13 +232,20 @@ jiku 2 language
 +         Richiede una `Tactic[IpAddress.Error]`: `SubnetWrongFormat`, `SubnetPrefixNotNumeric`,
 +         `Ipv6SubnetPrefixOutOfRange` oltre 128, e i motivi propri dell'indirizzo.
 +     entry .parse   legge una sottorete da un testo, come fa `.decodable`
++     entry .apply   `Ipv6.Subnet(address, size)`: la sottorete di una lunghezza di prefisso, come la crea `ipv6.subnet(size)`
++     entry .checked   la sottorete di una lunghezza di prefisso verificata quando il programma è in esecuzione, sollevando `IpAddress.Error`
++     entry .masked   la sottorete di una lunghezza di prefisso nota per essere nell'intervallo, con i bit di host mascherati
 +     entry #ipv6   l'indirizzo di rete, con i bit di host mascherati a zero
 +     entry #size   la lunghezza del prefisso, 0–128
 +     entry #has   se un indirizzo rientra nella sottorete, come `subnet"2001:db8::/32".has(ip"2001:db8::1")`
 +   entry .bytes   gli ottetti di un `Ipv4 | Ipv6` nell'ordine di rete, quattro o sedici, come `Data`
 +       Un'unica estensione sull'unione, poiché un given non può avere come bersaglio un'unione;
 +       si risolve quindi per ciascuno dei due indirizzi da solo e per un'unione simile a `Host`.
-+   entry .subnet   `ipv6.subnet(size)`: la `Ipv6.Subnet` di una lunghezza di prefisso; e la macro dietro `subnet"…"`
++   entry .subnet   `address.subnet(size)`: la sottorete di una lunghezza di prefisso; e la macro dietro `subnet"…"`
++       Un'estensione inline su un `Ipv4` e su un `Ipv6`. Una `size` letterale viene verificata
++       durante la compilazione del codice; ogni altra richiede una `Tactic[IpAddress.Error]`.
++   entry .ipv4Subnet   la macro dietro `ipv4.subnet(size)` e `Ipv4.Subnet(address, size)`
++   entry .ipv6Subnet   la macro dietro `ipv6.subnet(size)` e `Ipv6.Subnet(address, size)`
 +   entry .emailAddress   la macro dietro `email"…"`
 +   entry .hostname   la macro dietro `host"…"`
 +   entry .portService   la macro dietro `tcp"…"` e `udp"…"`: da un numero o un nome di servizio IANA a una porta
